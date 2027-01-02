@@ -72,34 +72,18 @@ def tb_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM,
     case Rt.Env{_, tb, _, _, _, _, _, _, _}:
       tb
 
-def nd_go(+N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, -n: Da.NM, +l: Se.Lts, -count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  -i: U32, +k: Mg.Name, a: Rn.At<l, i, k>, +its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l), -r: R.Named, x: Rm.Dense<l, N, dn, k, r>) -> Nd<ds, w, m, l, count, d, dn, kp, k, its, st, r>:
-  match x:
-    case Rm.Dense.no{n2, eq, z}:
-      Nd.no{n2, eq, z}
-    case Rm.Dense.old{n2, y, eq, tb, h, g}:
-      Nd.on{N, n2, y, eq, env_tb(N, ds, w, m, n, n2, l, l, count, d, dn, kp, tb, en), h, g, sk}
-    case Rm.Dense.new{n2, y, eq, tb, h, g, no, lt}:
-      Nd.on{Rk.Named(N, k), n2, y, eq, Rt.env_named(N, ds, w, m, n, n2, l, count, d, dn, kp, i, k, a, no, lt, tb, en), h, g,
-        Ss.sk_named(its, st, N, ds, w, l, Lb.names_ok(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en)), k, sk)}
-
 def nd(+N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, -count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
   +i: U32, +k: Mg.Name, +a: Rn.At<l, i, k>, +its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) -> Nd<ds, w, m, l, count, d, dn, kp, k, its, st, R.Name.dense(Da.na(n), i)>:
   +tb = tb_of(N, ds, w, m, n, l, count, d, dn, kp, en)
-  nd_go(N, ds, w, m, n, l, count, d, dn, kp, en, i, k, a, its, st, sk, R.Name.dense(Da.na(n), i), Rm.number_tables(n, l, N, dn, tb, i, k, a, tb))
+  {\{Rm.Dense.no: n2 => eq => z => Nd.no{n2, eq, z}; \{Rm.Dense.old: n2 => y => eq => tb2 => h => g => Nd.on{N, n2, y, eq, env_tb(N, ds, w, m, n, n2, l, l, count, d, dn, kp, tb2, en), h, g, sk}; \{Rm.Dense.new: n2 => y => eq => tb2 => h => g => no => lt => Nd.on{Rk.Named(N, k), n2, y, eq, Rt.env_named(N, ds, w, m, n, n2, l, count, d, dn, kp, i, k, a, no, lt, tb2, en), h, g, Ss.sk_named(its, st, N, ds, w, l, Lb.names_ok(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en)), k, sk)}; \{}}}} : @x2: Rm.Dense<l, N, dn, k, R.Name.dense(Da.na(n), i)> -> Nd<ds, w, m, l, count, d, dn, kp, k, its, st, R.Name.dense(Da.na(n), i)>}(Rm.number_tables(n, l, N, dn, tb, i, k, a, tb))
 
 def no_room(-n: Da.NM, z: {Ov.NM.room(n) == 0 : U32}) -> {U32.is_zero(Ov.NM.room(n)) == True{} : Bool}:
   %Equal.sym(U32, Ov.NM.room(n), 0, z) : {U32.is_zero(_) == True{} : Bool}
   {==}
 
-def leaf_en(-t: U32, -k: U32, -i: U32, r: B.RefIs<t, k, i, 0, False{}>) -> {Mg.Ref.is_new(t) == False{} : Bool}:
-  match r:
-    case B.RefIs{_, _, _, en}:
-      en
-
 # the leaf of the kind kd with the number i has no bit 31
 def leaf_old(+kd: U32, +i: U32, h: {U32.is_lt(i, 16777216) == True{} : Bool}, sk: B.Shape5<kd>) -> {Mg.Ref.is_new(S.Ref.leaf(kd, i)) == False{} : Bool}:
-  leaf_en(S.Ref.leaf(kd, i), kd, i, B.leaf_is(kd, i, sk, Si.shape_lt(i, h)))
+  {\{B.RefIs: _ => _ => _ => en => en; \{}} : @r2: B.RefIs<S.Ref.leaf(kd, i), kd, i, 0, False{}> -> {Mg.Ref.is_new(S.Ref.leaf(kd, i)) == False{} : Bool}}(B.leaf_is(kd, i, sk, Si.shape_lt(i, h)))
 
 def named_lab(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +k: Mg.Name, +its: List<&2, Bk.Item>, +st: List<&2, U32>, x: Nd<ds, w, m, l, count, d, dn, kp, k, its, st, r>) ->
   Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Lab{k}}, its}}, R.Reader.named(r, St.st(m), Ar.arr(U32, order), count, st, 15), d, dn, kp>:

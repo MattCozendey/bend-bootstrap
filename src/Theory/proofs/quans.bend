@@ -3,6 +3,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../../Shared/proofs/kit.bend as K
+import ../../Shared/proofs/split.bend as By
 
 # The quantity of an application
 # ==============================
@@ -110,27 +111,6 @@ def live_nq(q: Bk.Quan) -> {Ev.Quan.live(q) == Ev.Quan.live(nq(q)) : Bool}:
     case Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q2{}:
-      {==}
-
-def lives_nq(p: Bk.Quan, q: Bk.Quan) -> {Ev.Quan.lives_as(p, q) == Ev.Quan.lives_as(p, nq(q)) : Bool}:
-  match p q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       {==}
 
 def fld_nq(r: Bk.Quan, q: Bk.Quan) -> {nq(Ev.Quan.fld(r, q)) == nq(Ev.Quan.fld(r, nq(q))) : Bk.Quan}:
@@ -319,25 +299,10 @@ def nrm_sub(e: List<&2, Bk.Term>, i: Nat) -> {nrm(Ev.Env.sub(e, i)) == Ev.Env.su
     case Con{_, rest} 1n+j:
       nrm_sub(rest, j)
 
-def nrm_lift.at(lt: Bool, +i: Nat, -v: Bk.Term, -w: Bk.Term, e: {nrm(v) == w : Bk.Term}) -> {nrm(Ev.Term.lift.at(lt, i, v)) == Ev.Term.lift.at(lt, i, w) : Bk.Term}:
-  match lt:
-    case True{}:
-      {==}
-    case False{}:
-      e
-
-def nrm_lift(+e: List<&2, Bk.Term>, d: Nat, +i: Nat) -> {nrm(Ev.Term.lift(e, d, i)) == Ev.Term.lift(nE(e), d, i) : Bk.Term}:
-  match d:
-    case 0n:
-      nrm_sub(e, i)
-    case 1n++p:
-      nrm_lift.at(Nat.is_lt(i, 1n+p), i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), Ev.Term.shift(Ev.Env.sub(nE(e), Nat.sub(i, 1n+p)), 1n+p, 0n),
-        (%nrm_sub(e, Nat.sub(i, 1n+p)) : {nrm(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)) == Ev.Term.shift(_, 1n+p, 0n) : Bk.Term}; nrm_shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)))
-
 def nrm_subst(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {nrm(Ev.Term.subst(t, e, d)) == Ev.Term.subst(nrm(t), nE(e), d) : Bk.Term}:
   match t:
     case Bk.Term.Var{+z0}:
-      nrm_lift(e, d, z0)
+      By.nat(d, d2 => {nrm(Ev.Term.lift(e, d2, z0)) == Ev.Term.lift(nE(e), d2, z0) : Bk.Term}, nrm_sub(e, z0), +p => By.bool(Nat.is_lt(z0, 1n+p), lt => {nrm(Ev.Term.lift.at(lt, z0, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, 1n+p)), 1n+p, 0n))) == Ev.Term.lift.at(lt, z0, Ev.Term.shift(Ev.Env.sub(nE(e), Nat.sub(z0, 1n+p)), 1n+p, 0n)) : Bk.Term}, {==}, (%nrm_sub(e, Nat.sub(z0, 1n+p)) : {nrm(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, 1n+p)), 1n+p, 0n)) == Ev.Term.shift(_, 1n+p, 0n) : Bk.Term}; nrm_shift(Ev.Env.sub(e, Nat.sub(z0, 1n+p)), 1n+p, 0n))))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, +z1}:
@@ -406,13 +371,6 @@ def nrm_spine(xs: List<&2, Ev.Arg>, +t: Bk.Term) -> {nrm(Ev.Term.spine(xs, t)) =
       {==}
     case Con{Ev.Arg{+q, +x}, rest}:
       nrm_spine(rest, Bk.Term.App{q, t, x})
-
-def inst_same(+f: Bk.Term, +x: Bk.Term) -> {nrm(Ev.Term.inst(f, x)) == nrm(Ev.Term.inst(nrm(f), nrm(x))) : Bk.Term}:
-  Equal.trans(Bk.Term, nrm(Ev.Term.inst(f, x)), Ev.Term.inst(nrm(f), nrm(x)), nrm(Ev.Term.inst(nrm(f), nrm(x))), nrm_subst(f, Con{x, Nil{}}, 0n),
-    (%Equal.sym(Bk.Term, nrm(Ev.Term.inst(nrm(f), nrm(x))), Ev.Term.inst(nrm(nrm(f)), nrm(nrm(x))), nrm_subst(nrm(f), Con{nrm(x), Nil{}}, 0n)) : {Ev.Term.inst(nrm(f), nrm(x)) == _ : Bk.Term};
-      %nrm2(f) : {Ev.Term.inst(nrm(f), nrm(x)) == Ev.Term.inst(_, nrm(nrm(x))) : Bk.Term};
-      %nrm2(x) : {Ev.Term.inst(nrm(f), nrm(x)) == Ev.Term.inst(nrm(f), _) : Bk.Term};
-      {==}))
 
 def leaf_nrm(+u: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nrm(Ev.Term.spine(xs, Ev.Term.subst(u, e, 0n))) == Ev.Term.spine(nX(xs), Ev.Term.subst(nrm(u), nE(e), 0n)) : Bk.Term}:
   %nrm_subst(u, e, 0n) : {nrm(Ev.Term.spine(xs, Ev.Term.subst(u, e, 0n))) == Ev.Term.spine(nX(xs), _) : Bk.Term}
@@ -489,39 +447,15 @@ def fits_same(q: Bk.Quan, +x: Bk.Term) -> {Ev.Quan.fits(q, x) == Ev.Quan.fits(q,
       data_same(x)
 
 def binds_same(+p: Bk.Quan, +q: Bk.Quan, +x: Bk.Term) -> {Ev.Quan.binds(p, q, x) == Ev.Quan.binds(p, nq(q), nrm(x)) : Bool}:
-  and_eq(Ev.Quan.lives_as(p, q), Ev.Quan.lives_as(p, nq(q)), Ev.Quan.fits(p, x), Ev.Quan.fits(p, nrm(x)), lives_nq(p, q), fits_same(p, x))
-
-# Walks
-# -----
-
-def if_same.at(b: Bool, -r: Maybe<Maybe<Bk.Term>>, -s: Maybe<Maybe<Bk.Term>>, h: {nW(r) == nW(s) : Maybe<Maybe<Bk.Term>>}) -> {nW(Ev.Eval.walk.if(b, r)) == nW(Ev.Eval.walk.if(b, s)) : Maybe<Maybe<Bk.Term>>}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
+  and_eq(Ev.Quan.lives_as(p, q), Ev.Quan.lives_as(p, nq(q)), Ev.Quan.fits(p, x), Ev.Quan.fits(p, nrm(x)), {\{Bk.Quan.Q0: \{Bk.Quan.Q0: {==}; \{Bk.Quan.Q1: {==}; \{Bk.Quan.Q2: {==}; \{}}}}; \{Bk.Quan.Q1: \{Bk.Quan.Q0: {==}; \{Bk.Quan.Q1: {==}; \{Bk.Quan.Q2: {==}; \{}}}}; \{Bk.Quan.Q2: \{Bk.Quan.Q0: {==}; \{Bk.Quan.Q1: {==}; \{Bk.Quan.Q2: {==}; \{}}}}; \{}}}} : @p2: Bk.Quan -> @q2: Bk.Quan -> {Ev.Quan.lives_as(p2, q2) == Ev.Quan.lives_as(p2, nq(q2)) : Bool}}(p, q), fits_same(p, x))
 
 def if_same(+b: Bool, -c: Bool, -r: Maybe<Maybe<Bk.Term>>, -s: Maybe<Maybe<Bk.Term>>, e: {b == c : Bool}, h: {nW(r) == nW(s) : Maybe<Maybe<Bk.Term>>}) -> {nW(Ev.Eval.walk.if(b, r)) == nW(Ev.Eval.walk.if(c, s)) : Maybe<Maybe<Bk.Term>>}:
   %e : {nW(Ev.Eval.walk.if(b, r)) == nW(Ev.Eval.walk.if(_, s)) : Maybe<Maybe<Bk.Term>>}
-  if_same.at(b, r, s, h)
-
-def pick_same(b: Bool, -r: Maybe<Maybe<Bk.Term>>, -s: Maybe<Maybe<Bk.Term>>, -r2: Maybe<Maybe<Bk.Term>>, -s2: Maybe<Maybe<Bk.Term>>, h: {nW(r) == nW(r2) : Maybe<Maybe<Bk.Term>>}, g: {nW(s) == nW(s2) : Maybe<Maybe<Bk.Term>>}) -> {nW(Ev.Eval.walk.pick(b, r, s)) == nW(Ev.Eval.walk.pick(b, r2, s2)) : Maybe<Maybe<Bk.Term>>}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      g
+  By.bool(b, b2 => {nW(Ev.Eval.walk.if(b2, r)) == nW(Ev.Eval.walk.if(b2, s)) : Maybe<Maybe<Bk.Term>>}, h, {==})
 
 def some_same(-u: Bk.Term, -v: Bk.Term, e: {nrm(u) == nrm(v) : Bk.Term}) -> {nW(Some{Some{u}}) == nW(Some{Some{v}}) : Maybe<Maybe<Bk.Term>>}:
   %e : {Some{Some{nrm(u)}} == Some{Some{_}} : Maybe<Maybe<Bk.Term>>}
   {==}
-
-def app_same(b: Bool, -r: Maybe<Maybe<Bk.Term>>, -s: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, -v: Bk.Term, h: {nW(r) == nW(s) : Maybe<Maybe<Bk.Term>>}, e: {nrm(u) == nrm(v) : Bk.Term}) -> {nW(Ev.Eval.walk.app(b, r, u)) == nW(Ev.Eval.walk.app(b, s, v)) : Maybe<Maybe<Bk.Term>>}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      some_same(u, v, e)
 
 # two walks whose arguments are the same but for quantities
 def near(+h: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +A: List<&2, Ev.Arg>, +A2: List<&2, Ev.Arg>, l: {nW(Ev.Eval.walk(h, e, A)) == nW(Ev.Eval.walk(h, nE(e), nX(A))) : Maybe<Maybe<Bk.Term>>}, m: {nW(Ev.Eval.walk(h, e2, A2)) == nW(Ev.Eval.walk(h, nE(e2), nX(A2))) : Maybe<Maybe<Bk.Term>>}, ee: {nE(e) == nE(e2) : List<&2, Bk.Term>}, ea: {nX(A) == nX(A2) : List<&2, Ev.Arg>}) -> {nW(Ev.Eval.walk(h, e, A)) == nW(Ev.Eval.walk(h, e2, A2)) : Maybe<Maybe<Bk.Term>>}:
@@ -529,22 +463,8 @@ def near(+h: Bk.Term, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, +A: List<&2
     (%ee : {nW(Ev.Eval.walk(h, e, A)) == nW(Ev.Eval.walk(h, _, nX(A2))) : Maybe<Maybe<Bk.Term>>}; %ea : {nW(Ev.Eval.walk(h, e, A)) == nW(Ev.Eval.walk(h, nE(e), _)) : Maybe<Maybe<Bk.Term>>}; l),
     Equal.sym(Maybe<Maybe<Bk.Term>>, nW(Ev.Eval.walk(h, e2, A2)), nW(Ev.Eval.walk(h, nE(e2), nX(A2))), m))
 
-def fields_same(+r: Bk.Quan, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +rest: List<&2, Ev.Arg>) -> {nX(Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}) == nX(Con{Ev.Arg{Ev.Quan.fld(r, nq(q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, nX(rest)}}) : List<&2, Ev.Arg>}:
-  %fld_nq(r, q) : {Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, nX(rest)}} == Con{Ev.Arg{_, nrm(nrm(a))}, Con{Ev.Arg{nq(nq(q)), nrm(nrm(b))}, nX(nX(rest))}} : List<&2, Ev.Arg>}
-  %nrm2(a) : {Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), _}, Con{Ev.Arg{nq(nq(q)), nrm(nrm(b))}, nX(nX(rest))}} : List<&2, Ev.Arg>}
-  %nq2(q) : {Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{_, nrm(nrm(b))}, nX(nX(rest))}} : List<&2, Ev.Arg>}
-  %nrm2(b) : {Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), _}, nX(nX(rest))}} : List<&2, Ev.Arg>}
-  %nX2(rest) : {Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(r, q)), nrm(a)}, Con{Ev.Arg{nq(q), nrm(b)}, _}} : List<&2, Ev.Arg>}
-  {==}
-
-def var_same(+q: Bk.Quan, +e: List<&2, Bk.Term>, +v: Nat, +ys: List<&2, Ev.Arg>) -> {nX(Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}) == nX(Con{Ev.Arg{q, Ev.Env.sub(nE(e), v)}, nX(ys)}) : List<&2, Ev.Arg>}:
-  %nrm_sub(e, v) : {Con{Ev.Arg{nq(q), nrm(Ev.Env.sub(e, v))}, nX(ys)} == Con{Ev.Arg{nq(q), nrm(_)}, nX(nX(ys))} : List<&2, Ev.Arg>}
-  %nrm2(Ev.Env.sub(e, v)) : {Con{Ev.Arg{nq(q), nrm(Ev.Env.sub(e, v))}, nX(ys)} == Con{Ev.Arg{nq(q), _}, nX(nX(ys))} : List<&2, Ev.Arg>}
-  %nX2(ys) : {Con{Ev.Arg{nq(q), nrm(Ev.Env.sub(e, v))}, nX(ys)} == Con{Ev.Arg{nq(q), nrm(Ev.Env.sub(e, v))}, _} : List<&2, Ev.Arg>}
-  {==}
-
 # the walk of a case tree goes to the same leaf
-def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.walk(b, e, xs)) == nW(Ev.Eval.walk(b, nE(e), nX(xs))) : Maybe<Maybe<Bk.Term>>}:
+def walk_same(+b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.walk(b, e, xs)) == nW(Ev.Eval.walk(b, nE(e), nX(xs))) : Maybe<Maybe<Bk.Term>>}:
   match b:
     case Bk.Term.Var{+z0}:
       some_same(Ev.Term.spine(xs, Ev.Term.subst(b, e, 0n)), Ev.Term.spine(nX(xs), Ev.Term.subst(b, nE(e), 0n)), leaf_same(b, e, xs))
@@ -569,7 +489,7 @@ def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(E
     case Bk.Term.App{+z0, +z1, +z2}:
       match z2:
         case Bk.Term.Var{+w0}:
-          app_same(Ev.Term.takes(Ev.Term.head(z1)), Ev.Eval.walk(z1, e, Con{Ev.Arg{z0, Ev.Env.sub(e, w0)}, xs}), Ev.Eval.walk(z1, nE(e), Con{Ev.Arg{z0, Ev.Env.sub(nE(e), w0)}, nX(xs)}), Ev.Term.spine(xs, Ev.Term.subst(b, e, 0n)), Ev.Term.spine(nX(xs), Ev.Term.subst(b, nE(e), 0n)), near(z1, e, nE(e), Con{Ev.Arg{z0, Ev.Env.sub(e, w0)}, xs}, Con{Ev.Arg{z0, Ev.Env.sub(nE(e), w0)}, nX(xs)}, walk_same(z1, e, Con{Ev.Arg{z0, Ev.Env.sub(e, w0)}, xs}), walk_same(z1, nE(e), Con{Ev.Arg{z0, Ev.Env.sub(nE(e), w0)}, nX(xs)}), nE2(e), var_same(z0, e, w0, xs)), leaf_same(b, e, xs))
+          By.bool(Ev.Term.takes(Ev.Term.head(z1)), b3 => {nW(Ev.Eval.walk.app(b3, Ev.Eval.walk(z1, e, Con{Ev.Arg{z0, Ev.Env.sub(e, w0)}, xs}), Ev.Term.spine(xs, Ev.Term.subst(b, e, 0n)))) == nW(Ev.Eval.walk.app(b3, Ev.Eval.walk(z1, nE(e), Con{Ev.Arg{z0, Ev.Env.sub(nE(e), w0)}, nX(xs)}), Ev.Term.spine(nX(xs), Ev.Term.subst(b, nE(e), 0n)))) : Maybe<Maybe<Bk.Term>>}, near(z1, e, nE(e), Con{Ev.Arg{z0, Ev.Env.sub(e, w0)}, xs}, Con{Ev.Arg{z0, Ev.Env.sub(nE(e), w0)}, nX(xs)}, walk_same(z1, e, Con{Ev.Arg{z0, Ev.Env.sub(e, w0)}, xs}), walk_same(z1, nE(e), Con{Ev.Arg{z0, Ev.Env.sub(nE(e), w0)}, nX(xs)}), nE2(e), (%nrm_sub(e, w0) : {Con{Ev.Arg{nq(z0), nrm(Ev.Env.sub(e, w0))}, nX(xs)} == Con{Ev.Arg{nq(z0), nrm(_)}, nX(nX(xs))} : List<&2, Ev.Arg>}; %nrm2(Ev.Env.sub(e, w0)) : {Con{Ev.Arg{nq(z0), nrm(Ev.Env.sub(e, w0))}, nX(xs)} == Con{Ev.Arg{nq(z0), _}, nX(nX(xs))} : List<&2, Ev.Arg>}; %nX2(xs) : {Con{Ev.Arg{nq(z0), nrm(Ev.Env.sub(e, w0))}, nX(xs)} == Con{Ev.Arg{nq(z0), nrm(Ev.Env.sub(e, w0))}, _} : List<&2, Ev.Arg>}; {==})), some_same(Ev.Term.spine(xs, Ev.Term.subst(b, e, 0n)), Ev.Term.spine(nX(xs), Ev.Term.subst(b, nE(e), 0n)), leaf_same(b, e, xs)))
         case Bk.Term.Ref{+w0}:
           some_same(Ev.Term.spine(xs, Ev.Term.subst(b, e, 0n)), Ev.Term.spine(nX(xs), Ev.Term.subst(b, nE(e), 0n)), leaf_same(b, e, xs))
         case Bk.Term.Ann{+w0, +w1}:
@@ -637,7 +557,7 @@ def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(E
             case Bk.Term.Sig{_, _, _}:
               {==}
             case Bk.Term.Tup{+w0, +w1, +w2}:
-              if_same(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.walk(z0, e, Con{Ev.Arg{Ev.Quan.fld(w0, q), w1}, Con{Ev.Arg{q, w2}, rest}}), Ev.Eval.walk(z0, nE(e), Con{Ev.Arg{Ev.Quan.fld(w0, nq(q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}}), live_nq(q), near(z0, e, nE(e), Con{Ev.Arg{Ev.Quan.fld(w0, q), w1}, Con{Ev.Arg{q, w2}, rest}}, Con{Ev.Arg{Ev.Quan.fld(w0, nq(q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}}, walk_same(z0, e, Con{Ev.Arg{Ev.Quan.fld(w0, q), w1}, Con{Ev.Arg{q, w2}, rest}}), walk_same(z0, nE(e), Con{Ev.Arg{Ev.Quan.fld(w0, nq(q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}}), nE2(e), fields_same(w0, q, w1, w2, rest)))
+              if_same(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.walk(z0, e, Con{Ev.Arg{Ev.Quan.fld(w0, q), w1}, Con{Ev.Arg{q, w2}, rest}}), Ev.Eval.walk(z0, nE(e), Con{Ev.Arg{Ev.Quan.fld(w0, nq(q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}}), live_nq(q), near(z0, e, nE(e), Con{Ev.Arg{Ev.Quan.fld(w0, q), w1}, Con{Ev.Arg{q, w2}, rest}}, Con{Ev.Arg{Ev.Quan.fld(w0, nq(q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}}, walk_same(z0, e, Con{Ev.Arg{Ev.Quan.fld(w0, q), w1}, Con{Ev.Arg{q, w2}, rest}}), walk_same(z0, nE(e), Con{Ev.Arg{Ev.Quan.fld(w0, nq(q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}}), nE2(e), (%fld_nq(w0, q) : {Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}} == Con{Ev.Arg{_, nrm(nrm(w1))}, Con{Ev.Arg{nq(nq(q)), nrm(nrm(w2))}, nX(nX(rest))}} : List<&2, Ev.Arg>}; %nrm2(w1) : {Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), _}, Con{Ev.Arg{nq(nq(q)), nrm(nrm(w2))}, nX(nX(rest))}} : List<&2, Ev.Arg>}; %nq2(q) : {Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{_, nrm(nrm(w2))}, nX(nX(rest))}} : List<&2, Ev.Arg>}; %nrm2(w2) : {Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), _}, nX(nX(rest))}} : List<&2, Ev.Arg>}; %nX2(rest) : {Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, nX(rest)}} == Con{Ev.Arg{nq(Ev.Quan.fld(w0, q)), nrm(w1)}, Con{Ev.Arg{nq(q), nrm(w2)}, _}} : List<&2, Ev.Arg>}; {==})))
             case Bk.Term.Prj{_}:
               {==}
             case Bk.Term.Enu{_}:
@@ -691,7 +611,7 @@ def walk_same(b: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>) -> {nW(E
             case Bk.Term.Enu{_}:
               {==}
             case Bk.Term.Lab{+w0}:
-              if_same(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.walk.pick(Sd.Name.is_eq(w0, z0), Ev.Eval.walk(z1, e, rest), Ev.Eval.walk(z2, e, xs)), Ev.Eval.walk.pick(Sd.Name.is_eq(w0, z0), Ev.Eval.walk(z1, nE(e), nX(rest)), Ev.Eval.walk(z2, nE(e), Con{Ev.Arg{nq(q), x}, nX(rest)})), live_nq(q), pick_same(Sd.Name.is_eq(w0, z0), Ev.Eval.walk(z1, e, rest), Ev.Eval.walk(z2, e, xs), Ev.Eval.walk(z1, nE(e), nX(rest)), Ev.Eval.walk(z2, nE(e), Con{Ev.Arg{nq(q), x}, nX(rest)}), walk_same(z1, e, rest), walk_same(z2, e, xs)))
+              if_same(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.walk.pick(Sd.Name.is_eq(w0, z0), Ev.Eval.walk(z1, e, rest), Ev.Eval.walk(z2, e, xs)), Ev.Eval.walk.pick(Sd.Name.is_eq(w0, z0), Ev.Eval.walk(z1, nE(e), nX(rest)), Ev.Eval.walk(z2, nE(e), Con{Ev.Arg{nq(q), x}, nX(rest)})), live_nq(q), By.bool(Sd.Name.is_eq(w0, z0), b2 => {nW(Ev.Eval.walk.pick(b2, Ev.Eval.walk(z1, e, rest), Ev.Eval.walk(z2, e, xs))) == nW(Ev.Eval.walk.pick(b2, Ev.Eval.walk(z1, nE(e), nX(rest)), Ev.Eval.walk(z2, nE(e), Con{Ev.Arg{nq(q), x}, nX(rest)}))) : Maybe<Maybe<Bk.Term>>}, walk_same(z1, e, rest), walk_same(z2, e, xs)))
             case Bk.Term.Mat{_, _, _}:
               {==}
             case Bk.Term.Efq{}:
@@ -797,58 +717,10 @@ def args_nrm(t: Bk.Term, +xs: List<&2, Ev.Arg>) -> {nX(Ev.Term.args(t, xs)) == E
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
-def call_def(m: Maybe<Bk.Def>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.callWalk.def(m, xs)) == nW(Ev.Eval.callWalk.def(m, nX(xs))) : Maybe<Maybe<Bk.Term>>}:
-  match m:
-    case None{}:
-      {==}
-    case Some{Bk.Def{_, _, +v, _}}:
-      walk_same(v, Nil{}, xs)
-
-def call_head(h: Bk.Term, +ds: List<&2, Bk.Def>, +xs: List<&2, Ev.Arg>) -> {nW(Ev.Eval.callWalk.head(ds, h, xs)) == nW(Ev.Eval.callWalk.head(ds, nrm(h), nX(xs))) : Maybe<Maybe<Bk.Term>>}:
-  match h:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{+z0}:
-      call_def(Ev.Book.get(ds, z0), xs)
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
-
 def call_walk(+ds: List<&2, Bk.Def>, +t: Bk.Term) -> {nW(Ev.Eval.callWalk(ds, t)) == nW(Ev.Eval.callWalk(ds, nrm(t))) : Maybe<Maybe<Bk.Term>>}:
   %head_nrm(t) : {nW(Ev.Eval.callWalk(ds, t)) == nW(Ev.Eval.callWalk.head(ds, _, Ev.Term.args(nrm(t), Nil{}))) : Maybe<Maybe<Bk.Term>>}
   %args_nrm(t, Nil{}) : {nW(Ev.Eval.callWalk(ds, t)) == nW(Ev.Eval.callWalk.head(ds, nrm(Ev.Term.head(t)), _)) : Maybe<Maybe<Bk.Term>>}
-  call_head(Ev.Term.head(t), ds, Ev.Term.args(t, Nil{}))
+  {\{Bk.Term.Var: _ => {==}; \{Bk.Term.Ref: +z0 => {\{None: {==}; \{Some: \{Bk.Def: _ => _ => +v => _ => walk_same(v, Nil{}, Ev.Term.args(t, Nil{})); \{}}; \{}}} : @m2: Maybe<Bk.Def> -> {nW(Ev.Eval.callWalk.def(m2, Ev.Term.args(t, Nil{}))) == nW(Ev.Eval.callWalk.def(m2, nX(Ev.Term.args(t, Nil{})))) : Maybe<Maybe<Bk.Term>>}}(Ev.Book.get(ds, z0)); \{Bk.Term.Ann: _ => _ => {==}; \{Bk.Term.Let: _ => _ => _ => {==}; \{Bk.Term.Typ: _ => {==}; \{Bk.Term.Min: _ => _ => {==}; \{Bk.Term.All: _ => _ => _ => {==}; \{Bk.Term.Lam: _ => _ => {==}; \{Bk.Term.App: _ => _ => _ => {==}; \{Bk.Term.Sig: _ => _ => _ => {==}; \{Bk.Term.Tup: _ => _ => _ => {==}; \{Bk.Term.Prj: _ => {==}; \{Bk.Term.Enu: _ => {==}; \{Bk.Term.Lab: _ => {==}; \{Bk.Term.Mat: _ => _ => _ => {==}; \{Bk.Term.Efq: {==}; \{Bk.Term.Eql: _ => _ => _ => {==}; \{Bk.Term.Rfl: {==}; \{Bk.Term.Rwt: _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}} : @h2: Bk.Term -> {nW(Ev.Eval.callWalk.head(ds, h2, Ev.Term.args(t, Nil{}))) == nW(Ev.Eval.callWalk.head(ds, nrm(h2), nX(Ev.Term.args(t, Nil{})))) : Maybe<Maybe<Bk.Term>>}}(Ev.Term.head(t))
 
 def waits_nw(r: Maybe<Maybe<Bk.Term>>) -> {Ev.Eval.waits(nW(r)) == Ev.Eval.waits(r) : Bool}:
   match r:
@@ -858,11 +730,6 @@ def waits_nw(r: Maybe<Maybe<Bk.Term>>) -> {Ev.Eval.waits(nW(r)) == Ev.Eval.waits
       {==}
     case Some{Some{_}}:
       {==}
-
-def waits_same(+ds: List<&2, Bk.Def>, +t: Bk.Term) -> {Ev.Eval.waits(Ev.Eval.callWalk(ds, t)) == Ev.Eval.waits(Ev.Eval.callWalk(ds, nrm(t))) : Bool}:
-  %waits_nw(Ev.Eval.callWalk(ds, t)) : {_ == Ev.Eval.waits(Ev.Eval.callWalk(ds, nrm(t))) : Bool}
-  %waits_nw(Ev.Eval.callWalk(ds, nrm(t))) : {Ev.Eval.waits(nW(Ev.Eval.callWalk(ds, t))) == _ : Bool}
-  Equal.cong(Maybe<Maybe<Bk.Term>>, Bool, r => Ev.Eval.waits(r), nW(Ev.Eval.callWalk(ds, t)), nW(Ev.Eval.callWalk(ds, nrm(t))), call_walk(ds, t))
 
 # Values
 # ------
@@ -875,7 +742,7 @@ def vals_app(b: Bool, -a: Bool, -c: Bool, -r: Maybe<Maybe<Bk.Term>>, -s: Maybe<M
       and_eq(a, c, Ev.Eval.waits(r), Ev.Eval.waits(s), e, f)
 
 # t is a value as nrm(t) is
-def vals_same(t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool) -> {Ev.Eval.vals(ds, t, b) == Ev.Eval.vals(ds, nrm(t), b) : Bool}:
+def vals_same(+t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool) -> {Ev.Eval.vals(ds, t, b) == Ev.Eval.vals(ds, nrm(t), b) : Bool}:
   match t:
     case Bk.Term.Var{_}:
       {==}
@@ -894,7 +761,7 @@ def vals_same(t: Bk.Term, +ds: List<&2, Bk.Def>, b: Bool) -> {Ev.Eval.vals(ds, t
     case Bk.Term.Lam{_, _}:
       {==}
     case Bk.Term.App{+z0, +z1, +z2}:
-      vals_app(b, Bool.and(Ev.Eval.vals(ds, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z2, False{}))), Bool.and(Ev.Eval.vals(ds, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds, nrm(z2), False{}))), Ev.Eval.callWalk(ds, t), Ev.Eval.callWalk(ds, nrm(t)), and_eq(Ev.Eval.vals(ds, z1, True{}), Ev.Eval.vals(ds, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z2, False{})), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds, nrm(z2), False{})), vals_same(z1, ds, True{}), or_eq(Ev.Quan.live(z0), Ev.Quan.live(nq(z0)), Ev.Eval.vals(ds, z2, False{}), Ev.Eval.vals(ds, nrm(z2), False{}), live_nq(z0), vals_same(z2, ds, False{}))), waits_same(ds, t))
+      vals_app(b, Bool.and(Ev.Eval.vals(ds, z1, True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z2, False{}))), Bool.and(Ev.Eval.vals(ds, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds, nrm(z2), False{}))), Ev.Eval.callWalk(ds, t), Ev.Eval.callWalk(ds, nrm(t)), and_eq(Ev.Eval.vals(ds, z1, True{}), Ev.Eval.vals(ds, nrm(z1), True{}), Bool.or(Bool.not(Ev.Quan.live(z0)), Ev.Eval.vals(ds, z2, False{})), Bool.or(Bool.not(Ev.Quan.live(nq(z0))), Ev.Eval.vals(ds, nrm(z2), False{})), vals_same(z1, ds, True{}), or_eq(Ev.Quan.live(z0), Ev.Quan.live(nq(z0)), Ev.Eval.vals(ds, z2, False{}), Ev.Eval.vals(ds, nrm(z2), False{}), live_nq(z0), vals_same(z2, ds, False{}))), (%waits_nw(Ev.Eval.callWalk(ds, t)) : {_ == Ev.Eval.waits(Ev.Eval.callWalk(ds, nrm(t))) : Bool}; %waits_nw(Ev.Eval.callWalk(ds, nrm(t))) : {Ev.Eval.waits(nW(Ev.Eval.callWalk(ds, t))) == _ : Bool}; Equal.cong(Maybe<Maybe<Bk.Term>>, Bool, r => Ev.Eval.waits(r), nW(Ev.Eval.callWalk(ds, t)), nW(Ev.Eval.callWalk(ds, nrm(t))), call_walk(ds, t))))
     case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
@@ -945,34 +812,9 @@ def call_same(+ds: List<&2, Bk.Def>, +t: Bk.Term) -> {nM(Ev.Eval.call(ds, t)) ==
   %call_walk(ds, t) : {Ev.Eval.call.if(Ev.Eval.vals(ds, t, True{}), nW(Ev.Eval.callWalk(ds, t))) == Ev.Eval.call.if(Ev.Eval.vals(ds, t, True{}), _) : Maybe<Bk.Term>}
   {==}
 
-def redex_if.at(b: Bool, -u: Bk.Term, -v: Bk.Term, h: {nrm(u) == nrm(v) : Bk.Term}) -> {nM(Ev.Eval.redex.if(b, u)) == nM(Ev.Eval.redex.if(b, v)) : Maybe<Bk.Term>}:
-  match b:
-    case True{}:
-      %h : {Some{nrm(u)} == Some{_} : Maybe<Bk.Term>}
-      {==}
-    case False{}:
-      {==}
-
 def redex_if(+b: Bool, -c: Bool, -u: Bk.Term, -v: Bk.Term, e: {b == c : Bool}, h: {nrm(u) == nrm(v) : Bk.Term}) -> {nM(Ev.Eval.redex.if(b, u)) == nM(Ev.Eval.redex.if(c, v)) : Maybe<Bk.Term>}:
   %e : {nM(Ev.Eval.redex.if(b, u)) == nM(Ev.Eval.redex.if(_, v)) : Maybe<Bk.Term>}
-  redex_if.at(b, u, v, h)
-
-def split_same(+q: Bk.Quan, +r: Bk.Quan, +h: Bk.Term, +a: Bk.Term, +b: Bk.Term) -> {nrm(Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h, a}, b}) == nrm(Bk.Term.App{nq(q), Bk.Term.App{Ev.Quan.fld(r, nq(q)), nrm(h), nrm(a)}, nrm(b)}) : Bk.Term}:
-  %nq2(q) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), nrm(a)}, nrm(b)} == Bk.Term.App{_, Bk.Term.App{nq(Ev.Quan.fld(r, nq(q))), nrm(nrm(h)), nrm(nrm(a))}, nrm(nrm(b))} : Bk.Term}
-  %fld_nq(r, q) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), nrm(a)}, nrm(b)} == Bk.Term.App{nq(q), Bk.Term.App{_, nrm(nrm(h)), nrm(nrm(a))}, nrm(nrm(b))} : Bk.Term}
-  %nrm2(h) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), nrm(a)}, nrm(b)} == Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), _, nrm(nrm(a))}, nrm(nrm(b))} : Bk.Term}
-  %nrm2(a) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), nrm(a)}, nrm(b)} == Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), _}, nrm(nrm(b))} : Bk.Term}
-  %nrm2(b) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), nrm(a)}, nrm(b)} == Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(r, q)), nrm(h), nrm(a)}, _} : Bk.Term}
-  {==}
-
-def pick_nrm(b: Bool, +h: Bk.Term, +q: Bk.Quan, +m: Bk.Term, +j: List<&2, Word(8n)>) -> {nrm(Ev.Eval.redex.pick(b, h, Bk.Term.App{q, m, Bk.Term.Lab{j}})) == nrm(Ev.Eval.redex.pick(b, nrm(h), Bk.Term.App{nq(q), nrm(m), Bk.Term.Lab{j}})) : Bk.Term}:
-  match b:
-    case True{}:
-      nrm2(h)
-    case False{}:
-      %nq2(q) : {Bk.Term.App{nq(q), nrm(m), Bk.Term.Lab{j}} == Bk.Term.App{_, nrm(nrm(m)), Bk.Term.Lab{j}} : Bk.Term}
-      %nrm2(m) : {Bk.Term.App{nq(q), nrm(m), Bk.Term.Lab{j}} == Bk.Term.App{nq(q), _, Bk.Term.Lab{j}} : Bk.Term}
-      {==}
+  By.bool(b, b2 => {nM(Ev.Eval.redex.if(b2, u)) == nM(Ev.Eval.redex.if(b2, v)) : Maybe<Bk.Term>}, (%h : {Some{nrm(u)} == Some{_} : Maybe<Bk.Term>}; {==}), {==})
 
 def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {nM(Ev.Eval.redex(ds, q, f, x)) == nM(Ev.Eval.redex(ds, nq(q), nrm(f), nrm(x))) : Maybe<Bk.Term>}:
   match f:
@@ -991,7 +833,7 @@ def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {
     case Bk.Term.All{+z0, +z1, +z2}:
       call_same(ds, Bk.Term.App{q, f, x})
     case Bk.Term.Lam{+z0, +z1}:
-      redex_if(Ev.Quan.binds(z0, q, x), Ev.Quan.binds(z0, nq(q), nrm(x)), Ev.Term.inst(z1, x), Ev.Term.inst(nrm(z1), nrm(x)), binds_same(z0, q, x), inst_same(z1, x))
+      redex_if(Ev.Quan.binds(z0, q, x), Ev.Quan.binds(z0, nq(q), nrm(x)), Ev.Term.inst(z1, x), Ev.Term.inst(nrm(z1), nrm(x)), binds_same(z0, q, x), Equal.trans(Bk.Term, nrm(Ev.Term.inst(z1, x)), Ev.Term.inst(nrm(z1), nrm(x)), nrm(Ev.Term.inst(nrm(z1), nrm(x))), nrm_subst(z1, Con{x, Nil{}}, 0n), (%Equal.sym(Bk.Term, nrm(Ev.Term.inst(nrm(z1), nrm(x))), Ev.Term.inst(nrm(nrm(z1)), nrm(nrm(x))), nrm_subst(nrm(z1), Con{nrm(x), Nil{}}, 0n)) : {Ev.Term.inst(nrm(z1), nrm(x)) == _ : Bk.Term}; %nrm2(z1) : {Ev.Term.inst(nrm(z1), nrm(x)) == Ev.Term.inst(_, nrm(nrm(x))) : Bk.Term}; %nrm2(x) : {Ev.Term.inst(nrm(z1), nrm(x)) == Ev.Term.inst(nrm(z1), _) : Bk.Term}; {==})))
     case Bk.Term.App{+z0, +z1, +z2}:
       call_same(ds, Bk.Term.App{q, f, x})
     case Bk.Term.Sig{+z0, +z1, +z2}:
@@ -1021,7 +863,7 @@ def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {
         case Bk.Term.Sig{+w0, +w1, +w2}:
           call_same(ds, Bk.Term.App{q, f, x})
         case Bk.Term.Tup{+w0, +w1, +w2}:
-          redex_if(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(w0, q), z0, w1}, w2}, Bk.Term.App{nq(q), Bk.Term.App{Ev.Quan.fld(w0, nq(q)), nrm(z0), nrm(w1)}, nrm(w2)}, live_nq(q), split_same(q, w0, z0, w1, w2))
+          redex_if(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(w0, q), z0, w1}, w2}, Bk.Term.App{nq(q), Bk.Term.App{Ev.Quan.fld(w0, nq(q)), nrm(z0), nrm(w1)}, nrm(w2)}, live_nq(q), (%nq2(q) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), nrm(w1)}, nrm(w2)} == Bk.Term.App{_, Bk.Term.App{nq(Ev.Quan.fld(w0, nq(q))), nrm(nrm(z0)), nrm(nrm(w1))}, nrm(nrm(w2))} : Bk.Term}; %fld_nq(w0, q) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), nrm(w1)}, nrm(w2)} == Bk.Term.App{nq(q), Bk.Term.App{_, nrm(nrm(z0)), nrm(nrm(w1))}, nrm(nrm(w2))} : Bk.Term}; %nrm2(z0) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), nrm(w1)}, nrm(w2)} == Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), _, nrm(nrm(w1))}, nrm(nrm(w2))} : Bk.Term}; %nrm2(w1) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), nrm(w1)}, nrm(w2)} == Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), _}, nrm(nrm(w2))} : Bk.Term}; %nrm2(w2) : {Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), nrm(w1)}, nrm(w2)} == Bk.Term.App{nq(q), Bk.Term.App{nq(Ev.Quan.fld(w0, q)), nrm(z0), nrm(w1)}, _} : Bk.Term}; {==}))
         case Bk.Term.Prj{+w0}:
           call_same(ds, Bk.Term.App{q, f, x})
         case Bk.Term.Enu{+w0}:
@@ -1071,7 +913,7 @@ def redex_same(+ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Term, +x: Bk.Term) -> {
         case Bk.Term.Enu{+w0}:
           call_same(ds, Bk.Term.App{q, f, x})
         case Bk.Term.Lab{+w0}:
-          redex_if(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.redex.pick(Sd.Name.is_eq(w0, z0), z1, Bk.Term.App{q, z2, x}), Ev.Eval.redex.pick(Sd.Name.is_eq(w0, z0), nrm(z1), Bk.Term.App{nq(q), nrm(z2), x}), live_nq(q), pick_nrm(Sd.Name.is_eq(w0, z0), z1, q, z2, w0))
+          redex_if(Ev.Quan.live(q), Ev.Quan.live(nq(q)), Ev.Eval.redex.pick(Sd.Name.is_eq(w0, z0), z1, Bk.Term.App{q, z2, x}), Ev.Eval.redex.pick(Sd.Name.is_eq(w0, z0), nrm(z1), Bk.Term.App{nq(q), nrm(z2), x}), live_nq(q), By.bool(Sd.Name.is_eq(w0, z0), b => {nrm(Ev.Eval.redex.pick(b, z1, Bk.Term.App{q, z2, Bk.Term.Lab{w0}})) == nrm(Ev.Eval.redex.pick(b, nrm(z1), Bk.Term.App{nq(q), nrm(z2), Bk.Term.Lab{w0}})) : Bk.Term}, nrm2(z1), (%nq2(q) : {Bk.Term.App{nq(q), nrm(z2), Bk.Term.Lab{w0}} == Bk.Term.App{_, nrm(nrm(z2)), Bk.Term.Lab{w0}} : Bk.Term}; %nrm2(z2) : {Bk.Term.App{nq(q), nrm(z2), Bk.Term.Lab{w0}} == Bk.Term.App{nq(q), _, Bk.Term.Lab{w0}} : Bk.Term}; {==})))
         case Bk.Term.Mat{+w0, +w1, +w2}:
           call_same(ds, Bk.Term.App{q, f, x})
         case Bk.Term.Efq{}:
@@ -1143,53 +985,12 @@ def push_tup(-q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, l: Bool, sa: Maybe<Bk.Term>,
     case True{} None{} False{}:
       {==}
 
-def push_cast(e: Bk.Term, -f: Bk.Term) -> {nM(Ev.Eval.step.cast(e, f)) == Ev.Eval.step.cast(nrm(e), nrm(f)) : Maybe<Bk.Term>}:
-  match e:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
-
 def push_rwt(+e: Bk.Term, -P: Bk.Term, -f: Bk.Term, se: Maybe<Bk.Term>, ve: Bool) -> {nM(Ev.Eval.step.rwt(e, P, f, se, ve)) == Ev.Eval.step.rwt(nrm(e), nrm(P), nrm(f), nM(se), ve) : Maybe<Bk.Term>}:
   match se ve:
     case Some{_} _:
       {==}
     case None{} True{}:
-      push_cast(e, f)
+      {\{Bk.Term.Var: _ => {==}; \{Bk.Term.Ref: _ => {==}; \{Bk.Term.Ann: _ => _ => {==}; \{Bk.Term.Let: _ => _ => _ => {==}; \{Bk.Term.Typ: _ => {==}; \{Bk.Term.Min: _ => _ => {==}; \{Bk.Term.All: _ => _ => _ => {==}; \{Bk.Term.Lam: _ => _ => {==}; \{Bk.Term.App: _ => _ => _ => {==}; \{Bk.Term.Sig: _ => _ => _ => {==}; \{Bk.Term.Tup: _ => _ => _ => {==}; \{Bk.Term.Prj: _ => {==}; \{Bk.Term.Enu: _ => {==}; \{Bk.Term.Lab: _ => {==}; \{Bk.Term.Mat: _ => _ => _ => {==}; \{Bk.Term.Efq: {==}; \{Bk.Term.Eql: _ => _ => _ => {==}; \{Bk.Term.Rfl: {==}; \{Bk.Term.Rwt: _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}} : @e2: Bk.Term -> {nM(Ev.Eval.step.cast(e2, f)) == Ev.Eval.step.cast(nrm(e2), nrm(f)) : Maybe<Bk.Term>}}(e)
     case None{} False{}:
       {==}
 
@@ -1204,85 +1005,6 @@ def push_min(-a: Bk.Term, -b: Bk.Term, sa: Maybe<Bk.Term>, va: Bool, sb: Maybe<B
     case None{} True{} None{} True{}:
       {==}
     case None{} True{} None{} False{}:
-      {==}
-
-def meet_same(a: Bk.Term, b: Bk.Term) -> {nM(Ev.Eval.meet(a, b)) == nM(Ev.Eval.meet(nrm(a), nrm(b))) : Maybe<Bk.Term>}:
-  match a:
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      match b:
-        case Bk.Term.Var{_}:
-          {==}
-        case Bk.Term.Ref{_}:
-          {==}
-        case Bk.Term.Ann{_, _}:
-          {==}
-        case Bk.Term.Let{_, _, _}:
-          {==}
-        case Bk.Term.Typ{_}:
-          {==}
-        case Bk.Term.Min{_, _}:
-          {==}
-        case Bk.Term.All{_, _, _}:
-          {==}
-        case Bk.Term.Lam{_, _}:
-          {==}
-        case Bk.Term.App{_, _, _}:
-          {==}
-        case Bk.Term.Sig{_, _, _}:
-          {==}
-        case Bk.Term.Tup{_, _, _}:
-          {==}
-        case Bk.Term.Prj{_}:
-          {==}
-        case Bk.Term.Enu{_}:
-          {==}
-        case Bk.Term.Lab{_}:
-          {==}
-        case Bk.Term.Mat{_, _, _}:
-          {==}
-        case Bk.Term.Efq{}:
-          {==}
-        case Bk.Term.Eql{_, _, _}:
-          {==}
-        case Bk.Term.Rfl{}:
-          {==}
-        case Bk.Term.Rwt{_, _, _}:
-          {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
       {==}
 
 # a step of t is one of nrm(t)
@@ -1315,7 +1037,7 @@ def step_same(t: Bk.Term, +ds: List<&2, Bk.Def>) -> {nM(Ev.Eval.step(ds, t)) == 
       %vals_same(z0, ds, False{}) : {Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), nM(Ev.Eval.meet(z0, z1))) == Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), _, nM(Ev.Eval.step(ds, nrm(z1))), Ev.Eval.vals(ds, nrm(z1), False{}), nM(Ev.Eval.meet(nrm(z0), nrm(z1)))) : Maybe<Bk.Term>}
       %step_same(z1, ds) : {Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), nM(Ev.Eval.meet(z0, z1))) == Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), _, Ev.Eval.vals(ds, nrm(z1), False{}), nM(Ev.Eval.meet(nrm(z0), nrm(z1)))) : Maybe<Bk.Term>}
       %vals_same(z1, ds, False{}) : {Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), nM(Ev.Eval.meet(z0, z1))) == Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), _, nM(Ev.Eval.meet(nrm(z0), nrm(z1)))) : Maybe<Bk.Term>}
-      %meet_same(z0, z1) : {Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), nM(Ev.Eval.meet(z0, z1))) == Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), _) : Maybe<Bk.Term>}
+      %{\{Bk.Term.Var: _ => b2 => {==}; \{Bk.Term.Ref: _ => b2 => {==}; \{Bk.Term.Ann: _ => _ => b2 => {==}; \{Bk.Term.Let: _ => _ => _ => b2 => {==}; \{Bk.Term.Typ: _ => b2 => {==}; \{Bk.Term.Min: _ => _ => b2 => {==}; \{Bk.Term.All: _ => _ => _ => b2 => {==}; \{Bk.Term.Lam: _ => _ => b2 => {==}; \{Bk.Term.App: _ => _ => _ => b2 => {==}; \{Bk.Term.Sig: _ => _ => _ => b2 => {==}; \{Bk.Term.Tup: _ => _ => _ => b2 => {==}; \{Bk.Term.Prj: _ => b2 => {==}; \{Bk.Term.Enu: _ => b2 => {==}; \{Bk.Term.Lab: _ => \{Bk.Term.Var: _ => {==}; \{Bk.Term.Ref: _ => {==}; \{Bk.Term.Ann: _ => _ => {==}; \{Bk.Term.Let: _ => _ => _ => {==}; \{Bk.Term.Typ: _ => {==}; \{Bk.Term.Min: _ => _ => {==}; \{Bk.Term.All: _ => _ => _ => {==}; \{Bk.Term.Lam: _ => _ => {==}; \{Bk.Term.App: _ => _ => _ => {==}; \{Bk.Term.Sig: _ => _ => _ => {==}; \{Bk.Term.Tup: _ => _ => _ => {==}; \{Bk.Term.Prj: _ => {==}; \{Bk.Term.Enu: _ => {==}; \{Bk.Term.Lab: _ => {==}; \{Bk.Term.Mat: _ => _ => _ => {==}; \{Bk.Term.Efq: {==}; \{Bk.Term.Eql: _ => _ => _ => {==}; \{Bk.Term.Rfl: {==}; \{Bk.Term.Rwt: _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}; \{Bk.Term.Mat: _ => _ => _ => b2 => {==}; \{Bk.Term.Efq: b2 => {==}; \{Bk.Term.Eql: _ => _ => _ => b2 => {==}; \{Bk.Term.Rfl: b2 => {==}; \{Bk.Term.Rwt: _ => _ => _ => b2 => {==}; \{}}}}}}}}}}}}}}}}}}}} : @a2: Bk.Term -> @b2: Bk.Term -> {nM(Ev.Eval.meet(a2, b2)) == nM(Ev.Eval.meet(nrm(a2), nrm(b2))) : Maybe<Bk.Term>}}(z0, z1) : {Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), nM(Ev.Eval.meet(z0, z1))) == Ev.Eval.step.min(nrm(z0), nrm(z1), nM(Ev.Eval.step(ds, z0)), Ev.Eval.vals(ds, z0, False{}), nM(Ev.Eval.step(ds, z1)), Ev.Eval.vals(ds, z1, False{}), _) : Maybe<Bk.Term>}
       {==}
     case Bk.Term.All{_, _, _}:
       {==}

@@ -33,6 +33,7 @@ import ./sim_tests.bend as Se
 import ./good.bend as Go
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/counts.bend as Ct
+import ../../../../Shared/proofs/split.bend as By
 
 # Operands
 # --------
@@ -143,9 +144,6 @@ def same(n: Nat, w: Word(n)) -> {Sd.Word.resize(n, n, w) == w : Word(n)}:
     case 0n WNil{}: {==}
     case 1n++p WCon{+b, +t}: Equal.cong(Word(p), Word(1n+p), x => WCon{b, x}, Sd.Word.resize(p, p, t), t, same(p, t))
 
-def same32(+w: Word(32n)) -> {U32{w} == U32{Sd.Word.resize(32n, 32n, w)} : U32}:
-  Equal.cong(Word(32n), U32, x => U32{x}, w, Sd.Word.resize(32n, 32n, w), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, w), w, same(32n, w)))
-
 # a number that there is when b, for the same c and j
 def number.if(b: Bool, -x: Nt.Number, +p: Pc.Pl, +ps: Pc.Is(), -su: Pc.Els(), -st: Pc.Els(), -h: U32, -l: U32, +o: Nt.Op, k: @+e: {b == True{} : Bool} -> Done(p, ps, su, st, h, l, o, Some{Nt.Number.wd(x)})) ->
   Done(p, ps, su, st, h, l, o, Nt.Number.some(Nt.Number.if(b, x))):
@@ -174,17 +172,6 @@ def Prim.Mid(q: Nt.Prim, hx: U32, lx: U32) -> Fg.El:
     case Nt.Prim.u32_mul{}: Fg.El.u{lx}
     case _: Fg.El.w{hx, lx}
 
-def sub.fits.if(b: Bool, +a: Nat, +c: Nat, +e: {Nat.is_le(c, a) == b : Bool}, h: {N.fits(32n, a) == True{} : Bool}) -> {N.fits(32n, Nat.sub(a, c)) == True{} : Bool}:
-  match b:
-    case True{}:
-      N.fits.part(c, 32n, Nat.sub(a, c), (%Equal.sym(Nat, Nat.add(c, Nat.sub(a, c)), a, K.le.sub(c, a, e)) : {N.fits(32n, _) == b : Bool}; h : {N.fits(32n, Nat.add(c, Nat.sub(a, c))) == b : Bool}))
-    case False{}:
-      %Equal.sym(Nat, Nat.sub(a, c), 0n, Pn.sub.none(a, c, e)) : {N.fits(32n, _) == True{} : Bool}
-      {==}
-
-def sub.fits(+a: Nat, +c: Nat, h: {N.fits(32n, a) == True{} : Bool}) -> {Nt.Nat.fits(Nat.sub(a, c)) == True{} : Bool}:
-  Lm.fits.back(Nat.sub(a, c), sub.fits.if(Nat.is_le(c, a), a, c, {==}, h))
-
 # floats: of words of 32 bits
 def flo.hi(+n: Nat, e: {Nat.is_eq(n, 32n) == True{} : Bool}) -> {Rl.Hw(n) == 6416 : U32}:
   %Equal.sym(Nat, n, 32n, K.eq.nat(n, 32n, e)) : {Rl.Hw(_) == 6416 : U32}
@@ -196,36 +183,11 @@ def Flo.Fin(+o: F32.Flo, +p: Pc.Pl, +ps: Pc.Is()) -> Pc.Is():
 def Flo.Frs(o: F32.Flo) -> List<&2, Fg.Fr>:
   [Fg.Fr.flo{o}, Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}]
 
-def flo.ends(two: Bool, +o: F32.Flo, +c: Word(32n), su: Pc.Els(), -st: Pc.Els(), h: {F32.Flo.is_two(o) == two : Bool}, e: {Fg.Flo.exec(two, o, su) == Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}, -h1: U32, -l1: U32) ->
-  {Fg.Fr.exec(Flo.Frs(o), su, h1, l1) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}:
-  %Equal.sym(Bool, F32.Flo.is_two(o), two, h) : {Fg.Then.mc(Fg.Flo.exec(_, o, su), st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}
-  %Equal.sym(Maybe<&2, Fg.Mc>, Fg.Flo.exec(two, o, su), Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}}, e) : {Fg.Then.mc(_, st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}
-  {==}
-
 def flo.gives(two: Bool, +o: F32.Flo, +c: Word(32n), +p: Pc.Pl, +ps: Pc.Is(), +su: Pc.Els(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), k: {F32.Flo.is_two(o) == two : Bool}, e: {Fg.Flo.exec(two, o, su) == Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}) ->
   Go.Good(p, Flo.Fin(o, p, ps), su, h, l, ps, Nt.Wd.word{32n, c}, st):
   Go.with(p, Flo.Fin(o, p, ps), su, h, l, ps, st, Nt.Wd.word{32n, c}, 6416, U32{c}, ({==}, Unit{}), {==}, Equal.cong(Word(32n), U32, x => U32{x}, c, Sd.Word.resize(32n, 32n, c), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, c), c, same(32n, c))),
     Op.as(p, Flo.Fin(o, p, ps), su, h, l, ps, st, U32.or(0, 6416), U32.or(U32{c}, 0), 6416, U32{c}, {==}, H.u32.or.zero(U32{c}),
-      Pc.frag(p, Flo.Fin(o, p, ps), ps, Flo.Frs(o), su, h, l, Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}, r, {==}, flo.ends(two, o, c, su, st, k, e, h, l))))
-
-def flo.two(b: Bool, c: Bool, +o: F32.Flo, +n: Nat, +x: Word(n), +m: Nat, +y: Word(m), +eb: {Nat.is_eq(n, 32n) == b : Bool}, +ec: {Nat.is_eq(m, 32n) == c : Bool}, +k: {F32.Flo.is_two(o) == True{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
-  Done(p, ps, Con{Fg.El.w{Rl.Hw(m), Wo.Low(m, y)}, Con{Fg.El.w{Rl.Hw(n), Wo.Low(n, x)}, st}}, st, h, l, Nt.Op.prim{Nt.Prim.f32{o}}, Nt.Number.some(Nt.Flo.number(True{}, o, Nt.Float.if(b, Sd.Word.resize(n, 32n, x)), Nt.Float.if(c, Sd.Word.resize(m, 32n, y))))):
-  match b c:
-    case True{} True{}: _ =>
-      %Equal.sym(U32, Rl.Hw(n), 6416, flo.hi(n, eb)) : Go.Good(p, Fin(Nt.Prim.f32{o}, p, ps), Con{Fg.El.w{Rl.Hw(m), Wo.Low(m, y)}, Con{Fg.El.w{_, Wo.Low(n, x)}, st}}, h, l, ps, Nt.Wd.word{32n, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(m, 32n, y))}, st)
-      %Equal.sym(U32, Rl.Hw(m), 6416, flo.hi(m, ec)) : Go.Good(p, Fin(Nt.Prim.f32{o}, p, ps), Con{Fg.El.w{_, Wo.Low(m, y)}, Con{Fg.El.w{6416, Wo.Low(n, x)}, st}}, h, l, ps, Nt.Wd.word{32n, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(m, 32n, y))}, st)
-      flo.gives(True{}, o, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(m, 32n, y)), p, ps, Con{Fg.El.w{6416, Wo.Low(m, y)}, Con{Fg.El.w{6416, Wo.Low(n, x)}, st}}, st, h, l, r, k, {==})
-    case True{} False{}: _ => Unit{}
-    case False{} True{}: _ => Unit{}
-    case False{} False{}: _ => Unit{}
-
-def flo.one(b: Bool, +o: F32.Flo, +n: Nat, +x: Word(n), +eb: {Nat.is_eq(n, 32n) == b : Bool}, +k: {F32.Flo.is_two(o) == False{} : Bool}, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
-  Done(p, ps, Con{Fg.El.w{Rl.Hw(n), Wo.Low(n, x)}, st}, st, h, l, Nt.Op.prim{Nt.Prim.f32{o}}, Nt.Number.some(Nt.Flo.number(False{}, o, Nt.Float.if(b, Sd.Word.resize(n, 32n, x)), None{}))):
-  match b:
-    case True{}: _ =>
-      %Equal.sym(U32, Rl.Hw(n), 6416, flo.hi(n, eb)) : Go.Good(p, Fin(Nt.Prim.f32{o}, p, ps), Con{Fg.El.w{_, Wo.Low(n, x)}, st}, h, l, ps, Nt.Wd.word{32n, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(n, 32n, x))}, st)
-      flo.gives(False{}, o, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(n, 32n, x)), p, ps, Con{Fg.El.w{6416, Wo.Low(n, x)}, st}, st, h, l, r, k, {==})
-    case False{}: _ => Unit{}
+      Pc.frag(p, Flo.Fin(o, p, ps), ps, Flo.Frs(o), su, h, l, Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}, r, {==}, (%Equal.sym(Bool, F32.Flo.is_two(o), two, k) : {Fg.Then.mc(Fg.Flo.exec(_, o, su), st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}; %Equal.sym(Maybe<&2, Fg.Mc>, Fg.Flo.exec(two, o, su), Some{Fg.Mc{Con{Fg.El.w{0, U32{c}}, st}, 0, U32{c}}}, e) : {Fg.Then.mc(_, st1 => h2 => l2 => Fg.Fr.exec([Fg.Fr.as{C.As.i64{6416, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], st1, h2, l2)) == Some{Fg.Mc{Con{Fg.El.w{U32.or(0, 6416), U32.or(U32{c}, 0)}, st}, 0, U32{c}}} : Maybe<&2, Fg.Mc>}; {==}))))
 
 # an operation on two numbers of which one is no float
 def no.x(fy: Maybe<&2, Word(32n)>, -o: F32.Flo) -> {Nt.Number.some(Nt.Flo.number(True{}, o, None{}, fy)) == None{} : Maybe<&2, Nt.Wd>}:
@@ -247,7 +209,7 @@ def flo(two: Bool, +o: F32.Flo, a: Nt.Number, b: Nt.Arg.Of(Bool.pick(Nt.Arg, two
   Known(Nt.Arg.number{}, a, Pc.Pl.n(p), hx, lx, hx => lx => Known(Bool.pick(Nt.Arg, two, Nt.Arg.number{}, Nt.Arg.none{}), b, Pc.Pl.n(p), hy, ly, hy => ly =>
     Done(p, ps, Se.Opnds(Nt.Arg.is_word(Bool.pick(Nt.Arg, two, Nt.Arg.number{}, Nt.Arg.none{})), hy, ly, Fg.El.w{hx, lx}, st), st, h, l, Nt.Op.prim{Nt.Prim.f32{o}}, Nt.Number.some(Nt.Flo.value(two, o, a, b))))):
   match two a b:
-    case True{} Nt.Number.word{+n, +x} Nt.Number.word{+m, +y}: _ => _ => flo.two(Nat.is_eq(n, 32n), Nat.is_eq(m, 32n), o, n, x, m, y, {==}, {==}, k, p, ps, st, h, l, r)
+    case True{} Nt.Number.word{+n, +x} Nt.Number.word{+m, +y}: _ => _ => {\{True: \{True: +eb2 => +ec2 => (_ => (%Equal.sym(U32, Rl.Hw(n), 6416, flo.hi(n, eb2)) : Go.Good(p, Fin(Nt.Prim.f32{o}, p, ps), Con{Fg.El.w{Rl.Hw(m), Wo.Low(m, y)}, Con{Fg.El.w{_, Wo.Low(n, x)}, st}}, h, l, ps, Nt.Wd.word{32n, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(m, 32n, y))}, st); %Equal.sym(U32, Rl.Hw(m), 6416, flo.hi(m, ec2)) : Go.Good(p, Fin(Nt.Prim.f32{o}, p, ps), Con{Fg.El.w{_, Wo.Low(m, y)}, Con{Fg.El.w{6416, Wo.Low(n, x)}, st}}, h, l, ps, Nt.Wd.word{32n, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(m, 32n, y))}, st); flo.gives(True{}, o, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(m, 32n, y)), p, ps, Con{Fg.El.w{6416, Wo.Low(m, y)}, Con{Fg.El.w{6416, Wo.Low(n, x)}, st}}, st, h, l, r, k, {==}))); \{False: +eb2 => +ec2 => (_ => Unit{}); \{}}}; \{False: \{True: +eb2 => +ec2 => (_ => Unit{}); \{False: +eb2 => +ec2 => (_ => Unit{}); \{}}}; \{}}} : @b3: Bool -> @c2: Bool -> @+eb2: {Nat.is_eq(n, 32n) == b3 : Bool} -> @+ec2: {Nat.is_eq(m, 32n) == c2 : Bool} -> Done(p, ps, Con{Fg.El.w{Rl.Hw(m), Wo.Low(m, y)}, Con{Fg.El.w{Rl.Hw(n), Wo.Low(n, x)}, st}}, st, h, l, Nt.Op.prim{Nt.Prim.f32{o}}, Nt.Number.some(Nt.Flo.number(True{}, o, Nt.Float.if(b3, Sd.Word.resize(n, 32n, x)), Nt.Float.if(c2, Sd.Word.resize(m, 32n, y)))))}(Nat.is_eq(n, 32n), Nat.is_eq(m, 32n), {==}, {==})
     case True{} Nt.Number.word{+n, +x} Nt.Number.nat{+m}: _ => _ => flo.no(Nt.Number.some(Nt.Flo.number(True{}, o, Nt.Float.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, x)), None{})), no.y(Nt.Float.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, x)), o), o, Nt.Wd.word{n, x}, Nt.Wd.nat{m}, p, ps, st, h, l)
     case True{} Nt.Number.word{+n, +x} Nt.Number.u32{U32{+m}}: _ => _ => flo.no(Nt.Number.some(Nt.Flo.number(True{}, o, Nt.Float.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, x)), None{})), no.y(Nt.Float.if(Nat.is_eq(n, 32n), Sd.Word.resize(n, 32n, x)), o), o, Nt.Wd.word{n, x}, Nt.Wd.u32{m}, p, ps, st, h, l)
     case True{} Nt.Number.nat{+n} Nt.Number.word{+m, +y}: _ => _ => flo.no(Nt.Number.some(Nt.Flo.number(True{}, o, None{}, Nt.Float.if(Nat.is_eq(m, 32n), Sd.Word.resize(m, 32n, y)))), no.x(Nt.Float.if(Nat.is_eq(m, 32n), Sd.Word.resize(m, 32n, y)), o), o, Nt.Wd.nat{n}, Nt.Wd.word{m, y}, p, ps, st, h, l)
@@ -256,7 +218,7 @@ def flo(two: Bool, +o: F32.Flo, a: Nt.Number, b: Nt.Arg.Of(Bool.pick(Nt.Arg, two
     case True{} Nt.Number.nat{_} Nt.Number.u32{_}: _ => _ => _ => Unit{}
     case True{} Nt.Number.u32{_} Nt.Number.nat{_}: _ => _ => _ => Unit{}
     case True{} Nt.Number.u32{_} Nt.Number.u32{_}: _ => _ => _ => Unit{}
-    case False{} Nt.Number.word{+n, +x} _: _ => flo.one(Nat.is_eq(n, 32n), o, n, x, {==}, k, p, ps, st, h, l, r)
+    case False{} Nt.Number.word{+n, +x} _: _ => By.bool.of(Nat.is_eq(n, 32n), b2 => Done(p, ps, Con{Fg.El.w{Rl.Hw(n), Wo.Low(n, x)}, st}, st, h, l, Nt.Op.prim{Nt.Prim.f32{o}}, Nt.Number.some(Nt.Flo.number(False{}, o, Nt.Float.if(b2, Sd.Word.resize(n, 32n, x)), None{}))), +eb => _ => (%Equal.sym(U32, Rl.Hw(n), 6416, flo.hi(n, eb)) : Go.Good(p, Fin(Nt.Prim.f32{o}, p, ps), Con{Fg.El.w{_, Wo.Low(n, x)}, st}, h, l, ps, Nt.Wd.word{32n, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(n, 32n, x))}, st); flo.gives(False{}, o, F32.Flo.run(o, Sd.Word.resize(n, 32n, x), Sd.Word.resize(n, 32n, x)), p, ps, Con{Fg.El.w{6416, Wo.Low(n, x)}, st}, st, h, l, r, k, {==})), +eb => _ => Unit{})
     case False{} Nt.Number.nat{_} _: _ => _ => Unit{}
     case False{} Nt.Number.u32{_} _: _ => _ => Unit{}
 
@@ -267,7 +229,7 @@ def prim(q: Nt.Prim, a: Nt.Arg.Of(Nt.Prim.first(q)), b: Nt.Arg.Of(Nt.Prim.second
   match q a b:
     case Nt.Prim.nat_add{} +a +b: +ox => +oy => _ => nat.res(Nt.Nat.fits(Nat.add(a, b)), Nat.add(a, b), p, Fin(Nt.Prim.nat_add{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(b)}, Con{Fg.El.w{2064, U32.from_nat(a)}, st}}, h, l, ps, st, {==}, Pn.nat_add(p, ps, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(b, Pc.Pl.n(p), oy), st, h, l, r))
     case Nt.Prim.nat_mul{} +a +b: +ox => +oy => _ => nat.res(Nt.Nat.fits(Nat.mul(a, b)), Nat.mul(a, b), p, Fin(Nt.Prim.nat_mul{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(b)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, st, {==}, Pn.nat_mul(p, ps, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(b, Pc.Pl.n(p), oy), st, h, l, r))
-    case Nt.Prim.nat_sub{} +a +b: +ox => +oy => _ => nat.fine(Nat.sub(a, b), p, Fin(Nt.Prim.nat_sub{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(b)}, Con{Fg.El.w{2064, U32.from_nat(a)}, st}}, h, l, ps, st, sub.fits(a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox)), Pn.nat_sub(p, ps, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(b, Pc.Pl.n(p), oy), st, h, l, r))
+    case Nt.Prim.nat_sub{} +a +b: +ox => +oy => _ => nat.fine(Nat.sub(a, b), p, Fin(Nt.Prim.nat_sub{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(b)}, Con{Fg.El.w{2064, U32.from_nat(a)}, st}}, h, l, ps, st, Lm.fits.back(Nat.sub(a, b), By.bool.of(Nat.is_le(b, a), b2 => {N.fits(32n, Nat.sub(a, b)) == True{} : Bool}, +e2 => N.fits.part(b, 32n, Nat.sub(a, b), (%Equal.sym(Nat, Nat.add(b, Nat.sub(a, b)), a, K.le.sub(b, a, e2)) : {N.fits(32n, _) == True{} : Bool}; Cm.nat.fits(a, Pc.Pl.n(p), ox) : {N.fits(32n, Nat.add(b, Nat.sub(a, b))) == True{} : Bool})), +e2 => (%Equal.sym(Nat, Nat.sub(a, b), 0n, Pn.sub.none(a, b, e2)) : {N.fits(32n, _) == True{} : Bool}; {==}))), Pn.nat_sub(p, ps, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(b, Pc.Pl.n(p), oy), st, h, l, r))
     case Nt.Prim.nat_div{} +a +b: +ox => +oy => _ => nat.fine(Nat.div(a, b), p, Fin(Nt.Prim.nat_div{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(b)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, st, Lm.fits.back(Nat.div(a, b), Dv.div.fits(32n, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox))), Sv.div.of(p, ps, Em.Kind.nat(), 2064, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(b, Pc.Pl.n(p), oy), st, h, l, r))
     case Nt.Prim.nat_mod{} +a +b: +ox => +oy => _ => nat.fine(Nat.mod(a, b), p, Fin(Nt.Prim.nat_mod{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(b)}, Con{Fg.El.w{0, U32.from_nat(a)}, st}}, h, l, ps, st, Lm.fits.back(Nat.mod(a, b), Dv.mod.fits(32n, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox))), Sv.rem.of(p, ps, Em.Kind.nat(), 2064, a, b, Cm.nat.fits(a, Pc.Pl.n(p), ox), Cm.nat.fits(b, Pc.Pl.n(p), oy), st, h, l, r))
     case Nt.Prim.nat_double{} +a _: +ox => _ => nat.res(Nt.Nat.fits(Nat.double(a)), Nat.double(a), p, Fin(Nt.Prim.nat_double{}, p, ps), Con{Fg.El.w{2064, U32.from_nat(a)}, st}, h, l, ps, st, {==}, Pn.nat_double(p, ps, a, Cm.nat.fits(a, Pc.Pl.n(p), ox), st, h, l, r))
@@ -292,7 +254,7 @@ def prim(q: Nt.Prim, a: Nt.Arg.Of(Nt.Prim.first(q)), b: Nt.Arg.Of(Nt.Prim.second
       (%Equal.sym(U32, U32.from_nat(U32.to_nat(U32{a})), U32{a}, U321.back(U32{a})) : Op.Gives(p, Fin(Nt.Prim.u32_to_nat{}, p, ps), Con{Fg.El.w{2192, U32{a}}, st}, h, l, ps, 2064, _, st); Pu.u32_to_nat(p, ps, U32{a}, st, h, l, r)))
     case Nt.Prim.u32_count{+c} U32{+a} _: _ => _ => nat.fine(Nt.Count.get(c, U32{a}), p, Fin(Nt.Prim.u32_count{c}, p, ps), Con{Fg.El.w{2192, U32{a}}, st}, h, l, ps, st, Ct.fits(c, U32{a}), Pu.u32_count(c, p, ps, U32{a}, st, h, l, r))
     case Nt.Prim.u32_fit{+m} U32{+a} _: _ => number.if(Nat.is_le(m, 32n), Nt.Number.word{m, Sd.Word.resize(32n, m, a)}, p, ps, Con{Fg.El.w{2192, U32{a}}, st}, st, h, l, Nt.Op.prim{Nt.Prim.u32_fit{m}}, _ => +f => ((f, Unit{}), Pu.u32_fit(p, ps, a, m, st, h, l, r)))
-    case Nt.Prim.u32_word{} U32{+a} _: _ => +f => ((f, Unit{}), (%same32(a) : Op.Gives(p, Fin(Nt.Prim.u32_word{}, p, ps), Con{Fg.El.w{2192, U32{a}}, st}, h, l, ps, 6416, _, st); Pu.u32_word(p, ps, U32{a}, st, h, l, r)))
+    case Nt.Prim.u32_word{} U32{+a} _: _ => +f => ((f, Unit{}), (%Equal.cong(Word(32n), U32, x2 => U32{x2}, a, Sd.Word.resize(32n, 32n, a), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, a), a, same(32n, a))) : Op.Gives(p, Fin(Nt.Prim.u32_word{}, p, ps), Con{Fg.El.w{2192, U32{a}}, st}, h, l, ps, 6416, _, st); Pu.u32_word(p, ps, U32{a}, st, h, l, r)))
     case Nt.Prim.word_u32{+m} Nt.Bits{+c, +x} _: +ox => number.if(Nat.is_eq(m, c), Nt.Number.u32{U32{Sd.Word.resize(c, 32n, x)}}, p, ps, Con{Fg.El.w{Rl.Hw(c), Wo.Low(c, x)}, st}, st, h, l, Nt.Op.prim{Nt.Prim.word_u32{m}}, +e => +f =>
       %Equal.sym(Nat, m, c, K.eq.nat(m, c, e)) : Go.Good(p, Fin(Nt.Prim.word_u32{_}, p, ps), Con{Fg.El.w{Rl.Hw(c), Wo.Low(c, x)}, st}, h, l, ps, Nt.Number.wd(Nt.Number.u32{U32{Sd.Word.resize(c, 32n, x)}}), st)
       (({==}, Unit{}), Pu.word_u32(p, ps, Wo.Low(c, x), c, few(c, x, Pc.Pl.n(p), ox), st, h, l, r)))
@@ -305,22 +267,6 @@ def prim(q: Nt.Prim, a: Nt.Arg.Of(Nt.Prim.first(q)), b: Nt.Arg.Of(Nt.Prim.second
       %Equal.sym(Nat, m, c, K.eq.nat(m, c, e)) : Go.Good(p, Fin(Nt.Prim.word_tail{_}, p, ps), Con{Fg.El.w{Rl.Hw(1n+c), Wo.Low(1n+c, WCon{d, x})}, st}, h, l, ps, Nt.Number.wd(Nt.Number.word{c, x}), st)
       ((f, Unit{}), (%Pu.tail.low(d, c, x, K.le.lt(c, 32n, few(1n+c, WCon{d, x}, Pc.Pl.n(p), ox))) : Op.Gives(p, Fin(Nt.Prim.word_tail{c}, p, ps), Con{Fg.El.w{Rl.Hw(1n+c), Wo.Low(1n+c, WCon{d, x})}, st}, h, l, ps, Rl.Hw(c), _, st); Pu.word_tail(p, ps, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{d, x}), c, st, h, l, r))))
     case Nt.Prim.f32{+o} +a b: flo(F32.Flo.is_two(o), o, a, b, {==}, hx, lx, hy, ly, p, ps, st, h, l, r)
-
-# Any operation
-# -------------
-
-def operand(b: Bool, -n: Nu.Nums, -w: Nt.Wd, -hx: U32, -lx: U32, r: Re.Is(n, w, hx, lx)) -> Se.Second(b, n, w, hx, lx):
-  match b:
-    case True{}: r
-    case False{}: Unit{}
-
-def done.of(-m: Maybe<&2, Nt.Wd>, -m2: Maybe<&2, Nt.Wd>, +p: Pc.Pl, +ps: Pc.Is(), -su: Pc.Els(), -st: Pc.Els(), -h: U32, -l: U32, +o: Nt.Op, e: {m == m2 : Maybe<&2, Nt.Wd>}, d: Done(p, ps, su, st, h, l, o, m)) -> Done(p, ps, su, st, h, l, o, m2):
-  %e : Done(p, ps, su, st, h, l, o, _)
-  d
-
-def done(-m: Maybe<&2, Nt.Wd>, -w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), -su: Pc.Els(), -st: Pc.Els(), -h: U32, -l: U32, +o: Nt.Op, e: {m == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}, d: Done(p, ps, su, st, h, l, o, m)) -> Go.Good(p, Em.Op.fin(o, Pc.Pl.t(p), ps), su, h, l, ps, w, st):
-  done.of(m, Some{w}, p, ps, su, st, h, l, o, e, d)(f)
-
 
 # the bit that x is
 def Bit(x: Nt.Wd) -> Bool:
@@ -348,12 +294,6 @@ def Mid(o: Nt.Op, x: Nt.Wd, hx: U32, lx: U32) -> Fg.El:
 def Arm(+o: Nt.Op, +a: Nt.Arg.Of(Nt.Op.first(o)), +b: Nt.Arg.Of(Nt.Op.second(o)), +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +hx: U32, +lx: U32, +hy: U32, +ly: U32, -st: Pc.Els(), -h: U32, -l: U32) -> Type:
   Known(Nt.Op.first(o), a, Pc.Pl.n(p), hx, lx, hx => lx => Known(Nt.Op.second(o), b, Pc.Pl.n(p), hy, ly, hy => ly => Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, Nt.Op.value(o, a, b))))
 
-def arm(+o: Nt.Op, +a: Nt.Arg.Of(Nt.Op.first(o)), +b: Nt.Arg.Of(Nt.Op.second(o)), +x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, -st: Pc.Els(), -h: U32, -l: U32,
-  rx: Re.Is(Pc.Pl.n(p), Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), ry: Se.Second(Nt.Op.is_two(o), Pc.Pl.n(p), Nt.Arg.wd(Nt.Op.second(o), b, y), hy, ly), k: Arm(o, a, b, p, ps, x, hx, lx, hy, ly, st, h, l)) ->
-  Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, Nt.Op.value(o, a, b)):
-  known(Nt.Op.second(o), b, y, Pc.Pl.n(p), hy, ly, hy => ly => Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, Nt.Op.value(o, a, b)), ry,
-    known(Nt.Op.first(o), a, x, Pc.Pl.n(p), hx, lx, hx => lx => Known(Nt.Op.second(o), b, Pc.Pl.n(p), hy, ly, hy => ly => Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, Nt.Op.value(o, a, b))), operand(Nt.Arg.is_word(Nt.Op.first(o)), Pc.Pl.n(p), Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx, rx), k))
-
 # The code of o leaves the word that Native gives for x and y, when it does so for the operands of its shapes
 def op(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, -st: Pc.Els(), -h: U32, -l: U32,
   rx: Re.Is(Pc.Pl.n(p), x, hx, lx), ry: Se.Second(Nt.Op.is_two(o), Pc.Pl.n(p), y, hy, ly), e: {Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, +f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>},
@@ -361,4 +301,4 @@ def op(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx:
   Go.Good(p, Em.Op.fin(o, Pc.Pl.t(p), ps), Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, x, hx, lx), st), h, l, ps, w, st):
   Nc.calc(o, x, y, w, u => v => Re.Is(Pc.Pl.n(p), u, hx, lx) -> Se.Second(Nt.Op.is_two(o), Pc.Pl.n(p), v, hy, ly) -> Go.Good(p, Em.Op.fin(o, Pc.Pl.t(p), ps), Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, u, hx, lx), st), h, l, ps, w, st), e,
     +a => +b => +ev => ra => rb =>
-      done(Nt.Op.value(o, a, b), w, p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, ev, f, arm(o, a, b, x, y, p, ps, hx, lx, hy, ly, st, h, l, ra, rb, k(a, b))))(rx)(ry)
+      {(%ev : Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, _); known(Nt.Op.second(o), b, y, Pc.Pl.n(p), hy, ly, hy2 => ly2 => Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy2, ly2, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, Nt.Op.value(o, a, b)), rb, known(Nt.Op.first(o), a, x, Pc.Pl.n(p), hx, lx, hx2 => lx2 => Known(Nt.Op.second(o), b, Pc.Pl.n(p), hy, ly, hy2 => ly2 => Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy2, ly2, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx2, lx2), st), st, h, l, o, Nt.Op.value(o, a, b))), By.bool(Nt.Arg.is_word(Nt.Op.first(o)), b2 => Se.Second(b2, Pc.Pl.n(p), Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), ra, Unit{}), k(a, b)))) : Done(p, ps, Se.Opnds(Nt.Op.is_two(o), hy, ly, Mid(o, Nt.Arg.wd(Nt.Op.first(o), a, x), hx, lx), st), st, h, l, o, Some{w})}(f))(rx)(ry)

@@ -14,6 +14,7 @@ import ./sim_rstart.bend as Rs
 import ./sim_makes.bend as Mk
 import ./sim_tail.bend as Tl
 import ./sim_words.bend as Wo
+import ../../../Shared/proofs/split.bend as By
 
 # Ends
 # ----
@@ -35,10 +36,6 @@ def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
       Inr{Inr{Inr{Inr{Inr{(d, (p, (e, (rank, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))}}}}}
 
-def run.none(+bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, e: {t == Fl.Step.next{s} : Fl.Step}) -> {Fl.State.run(0n, bs, t) == Fl.Step.next{s} : Fl.Step}:
-  %Equal.sym(Fl.Step, t, Fl.Step.next{s}, e) : {Fl.State.run(0n, bs, _) == Fl.Step.next{s} : Fl.Step}
-  {==}
-
 # Flow goes from c to the state s, which calls d
 def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
   words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
@@ -46,7 +43,7 @@ def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res
     case Inl{Tuple{+n0, more}}:
       Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
     case Inr{Tuple{+p, Tuple{+np, +is2}}}:
-      Inr{Inr{Inr{Inr{Inl{(0n, (s, (d, (p, (run.none(Ss.Fix.bs(x), Ss.Call.step(Ss.Fix.bs(x), c), s, e1), (e2, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))))}}}}}
+      Inr{Inr{Inr{Inr{Inl{(0n, (s, (d, (p, ((%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.next{s}, e1) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.next{s} : Fl.Step}; {==}), (e2, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))))}}}}}
 
 # both are stuck
 def halt(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.stuck{} : Fl.Step}, g: {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
@@ -74,46 +71,9 @@ def give.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, fs: List<&2, Fl.Frame>) -> {F
     case Con{Fl.Frame{_, _}, _}:
       {==}
 
-def eval.not(+bs: List<&2, Fl.Block>, v: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {Fl.Val.is_data(v) == False{} : Bool}) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v, fs)) : Fl.Step}:
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
-
-def eval.if(b: Bool, +bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +e: {Fl.Val.is_data(v) == b : Bool}) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(b, v, fs)) : Fl.Step}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, Fl.Val.is_data(v), b, e) : {Fl.Step.eval.if(_, bs, v, fs) == Ss.Call.step(bs, Ss.Give.call(v, fs)) : Fl.Step}
-      give.step(bs, v, fs)
-    case False{}:
-      eval.not(bs, v, fs, e)
-
 # the call that evaluates v does what Flow does for it
 def eval.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(Fl.Val.is_data(v), v, fs)) : Fl.Step}:
-  eval.if(Fl.Val.is_data(v), bs, v, fs, {==})
+  By.bool.of(Fl.Val.is_data(v), b => {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(b, v, fs)) : Fl.Step}, +e => (%Equal.sym(Bool, Fl.Val.is_data(v), True{}, e) : {Fl.Step.eval.if(_, bs, v, fs) == Ss.Call.step(bs, Ss.Give.call(v, fs)) : Fl.Step}; give.step(bs, v, fs)), +e => {\{Fl.Val.lab: _ => +e2 => {==}; \{Fl.Val.rfl: +e2 => {==}; \{Fl.Val.opq: +e2 => {==}; \{Fl.Val.tup: _ => _ => _ => +e2 => {==}; \{Fl.Val.ctor: _ => _ => +e2 => {==}; \{Fl.Val.nat: _ => +e2 => {==}; \{Fl.Val.u32: _ => +e2 => {==}; \{Fl.Val.word: _ => _ => +e2 => {==}; \{Fl.Val.odd: _ => +e2 => {==}; \{Fl.Val.fun: _ => _ => +e2 => {==}; \{Fl.Val.exp: _ => _ => +e2 => {==}; \{Fl.Val.nil: +e2 => {==}; \{Fl.Val.con: _ => _ => +e2 => {==}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> @+e2: {Fl.Val.is_data(v2) == False{} : Bool} -> {Fl.Step.eval(bs, v2, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v2, fs)) : Fl.Step}}(v, e))
 
 # the state that evaluates v, and nothing else
 def Eval.state(v: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.State:

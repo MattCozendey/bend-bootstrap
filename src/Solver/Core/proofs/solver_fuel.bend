@@ -13,6 +13,7 @@ import ./top_nums.bend as Tn
 # =================================================
 
 # These three stand here, since the files that have them load laws that are not proven there
+
 def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_le(b, a) == True{} : Bool}:
   match a b:
     case 0n 0n:
@@ -23,11 +24,6 @@ def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_
       {==}
     case 1n+p 1n+q:
       le.other(p, q, h)
-
-def lit.cmp(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
-  match a b:
-    case U32{+x} U32{+y}:
-      Q.cmp.to(32n, x, y)
 
 def lit.fits(a: U32) -> {N.fits(32n, U32.to_nat(a)) == True{} : Bool}:
   match a:
@@ -46,6 +42,12 @@ def No(b: Bool) -> Data:
 def Need(p: Nat, q: Nat) -> Nat:
   Mg.Most(1n, Nat.sub(p, q))
 
+# The numbers
+# -----------
+
+def n(x: U32) -> Nat:
+  U32.to_nat(x)
+
 def add_zero(a: Nat) -> {Nat.add(a, 0n) == a : Nat}:
   match a:
     case 0n:
@@ -60,15 +62,12 @@ def sub_zero(a: Nat) -> {Nat.sub(a, 0n) == a : Nat}:
     case 1n+_:
       {==}
 
-def sub_none(f: Nat) -> {0n == Nat.sub(0n, f) : Nat}:
-  {==}
-
 def sub_add(p: Nat, q: Nat, +f: Nat) -> {Nat.sub(p, Nat.add(q, f)) == Nat.sub(Nat.sub(p, q), f) : Nat}:
   match p q:
     case +p 0n:
       Equal.cong(Nat, Nat, n => Nat.sub(n, f), p, Nat.sub(p, 0n), Equal.sym(Nat, Nat.sub(p, 0n), p, sub_zero(p)))
     case 0n 1n+q:
-      sub_none(f)
+      {==}
     case 1n+p 1n+q:
       sub_add(p, q, f)
 
@@ -146,14 +145,8 @@ def add_assoc(a: Nat, -b: Nat, -c: Nat) -> {Nat.add(Nat.add(a, b), c) == Nat.add
     case 1n+a:
       Equal.cong(Nat, Nat, n => 1n+n, Nat.add(Nat.add(a, b), c), Nat.add(a, Nat.add(b, c)), add_assoc(a, b, c))
 
-# The numbers
-# -----------
-
-def n(x: U32) -> Nat:
-  U32.to_nat(x)
-
 def le_is(x: U32, y: U32) -> {U32.is_le(x, y) == Nat.is_le(n(x), n(y)) : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_le(c), U32.cmp(x, y), Nat.cmp(n(x), n(y)), lit.cmp(x, y))
+  Equal.cong(Cmp, Bool, c => Cmp.is_le(c), U32.cmp(x, y), Nat.cmp(n(x), n(y)), {\{U32: +x2 => \{U32: +y2 => Q.cmp.to(32n, x2, y2); \{}}; \{}} : @a2: U32 -> @b2: U32 -> {U32.cmp(a2, b2) == Nat.cmp(U32.to_nat(a2), U32.to_nat(b2)) : Cmp}}(x, y))
 
 def add_is(+x: U32, +y: U32, +h: Is(N.fits(32n, Nat.add(n(x), n(y))))) -> {n(U32.add(x, y)) == Nat.add(n(x), n(y)) : Nat}:
   +s = Nat.add(n(x), n(y))
@@ -226,31 +219,18 @@ def paid_after(+p: U32, +q: U32, +f: U32, +g: U32, +k: U32, +ek: Sum(k, f, g), +
       add_is(U32.add(q, f), g, (%Equal.sym(Nat, Nat.add(n(U32.add(q, f)), n(g)), Nat.add(n(q), n(k)), e) : Is(N.fits(32n, _)); w)),
       Equal.trans(Nat, Nat.add(n(U32.add(q, f)), n(g)), Nat.add(n(q), n(k)), n(U32.add(q, k)), e, Equal.sym(Nat, n(U32.add(q, k)), Nat.add(n(q), n(k)), add_is(q, k, w)))))
 
-# A price that f is enough for
-# ----------------------------
-
-def most_l(d: Nat) -> Is(Nat.is_le(1n, Mg.Most(1n, d))):
-  match d:
-    case 0n:
-      {==}
-    case 1n+(+d):
-      K.le.of_zero(d)
-
 # there is always a unit to pay
 def need_one(+p: U32, +q: U32) -> Is(Nat.is_le(1n, n(T.U32.less(p, q)))):
   %Equal.sym(Nat, n(T.U32.less(p, q)), Need(n(p), n(q)), need_is(p, q)) : Is(Nat.is_le(1n, _))
-  most_l(Nat.sub(n(p), n(q)))
-
-def le_more(+a: Nat, f: Nat, g: Nat, h: Is(Nat.is_le(a, f))) -> Is(Nat.is_le(a, Nat.add(f, g))):
-  +f = f
-  +g = g
-  K.le.trans(a, f, Nat.add(f, g), h, (%add_zero(f) : Is(Nat.is_le(_, Nat.add(f, g))); %Equal.sym(Bool, Nat.is_le(Nat.add(f, 0n), Nat.add(f, g)), Nat.is_le(0n, g), le_add(f, 0n, g)) : Is(_); K.le.of_zero(g)))
+  {\{Zero: {==}; \{Succ: +d2 => K.le.of_zero(d2); \{}}} : @d3: Nat -> Is(Nat.is_le(1n, Mg.Most(1n, d3)))}(Nat.sub(n(p), n(q)))
 
 # k is enough too, and what is left of it is what is left of f, and g
 def enough_more(+a: U32, +f: U32, +g: U32, +k: U32, ek: Sum(k, f, g), h: Is(U32.is_le(a, f))) -> Is(U32.is_le(a, k)):
   %Equal.sym(Bool, U32.is_le(a, k), Nat.is_le(n(a), n(k)), le_is(a, k)) : Is(_)
   %Equal.sym(Nat, n(k), Nat.add(n(f), n(g)), ek) : Is(Nat.is_le(n(a), _))
-  le_more(n(a), n(f), n(g), (%le_is(a, f) : Is(_); h))
+  +f2 = n(f)
+  +g2 = n(g)
+  K.le.trans(n(a), f2, Nat.add(f2, g2), (%le_is(a, f) : Is(_); h), (%add_zero(f2) : Is(Nat.is_le(_, Nat.add(f2, g2))); %Equal.sym(Bool, Nat.is_le(Nat.add(f2, 0n), Nat.add(f2, g2)), Nat.is_le(0n, g2), le_add(f2, 0n, g2)) : Is(_); K.le.of_zero(g2)))
 
 def sub_more(a: Nat, f: Nat, g: Nat, h: Is(Nat.is_le(a, f))) -> {Nat.sub(Nat.add(f, g), a) == Nat.add(Nat.sub(f, a), g) : Nat}:
   match a f:

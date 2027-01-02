@@ -29,23 +29,17 @@ import ./eval_need.bend as Ne
 import ./eval_rest.bend as Re
 import ./eval_fast.bend as Fa
 import ./eval_count.bend as Co
+import ../../../Shared/proofs/split.bend as By
 
 # The machine
 # ===========
 
 # no step is left
-def halted_go(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, hc: Su.Checks(c), -T0: Bk.Term, -r: S.St, h: Sl.Halted<c, w, m, r>
-) -> J.Got(c, w, m, T0, (r, S.RFL())):
-  match h:
-    case Sl.Halted{m2, e, ok, la, o}:
-      %Equal.sym(S.St, r, St.st(m2), e) : J.Got(c, w, m, T0, (_, S.RFL()))
-      St.Ran{w, m2, S.RFL(), Bk.Term.Rfl{}, {==}, ok, la, Sl.is_rfl(c, w), J.older(c, S.RFL(), hc), {==}, St.May.dead{o}}
 
 def halted(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), -T0: Bk.Term
 ) -> J.Got(c, w, m, T0, (S.St.halt(St.st(m)), S.RFL())):
-  halted_go(c, w, m, hc, T0, S.St.halt(St.st(m)), Sl.halt(c, w, m, ok))
+  {\{Sl.Halted: m2 => e => ok2 => la => o => (%Equal.sym(S.St, S.St.halt(St.st(m)), St.st(m2), e) : J.Got(c, w, m, T0, (_, S.RFL())); St.Ran{w, m2, S.RFL(), Bk.Term.Rfl{}, {==}, ok2, la, Sl.is_rfl(c, w), J.older(c, S.RFL(), hc), {==}, St.May.dead{o}}); \{}} : @h2: Sl.Halted<c, w, m, S.St.halt(St.st(m))> -> J.Got(c, w, m, T0, (S.St.halt(St.st(m)), S.RFL()))}(Sl.halt(c, w, m, ok))
 
 def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), -T0: Bk.Term, -j: E.Job, jo: J.Jobs<c, w, m, T0, j>) -> J.Got(c, w, m, T0, E.Job.halt(j)):
   match jo:
@@ -89,23 +83,6 @@ def halt(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c
       %Equal.sym(E.Job, j, E.Job.mulc{St.st(m), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y0, ys}}, body, k, a, y}, e) : J.Got(c, w, m, T0, E.Job.halt(_))
       halted(c, w, m, ok, hc, T0)
 
-def tight_rwt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, +A: Bk.Term, +B: Bk.Term, +D: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS>) -> Sl.Tight(A):
-  match he:
-    case J.Here{_, _, th, _, _}:
-      A.tight_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 2n), A.tight_l(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 2n)), Mg.Term.loose(D), th))
-
-def tight_min(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -T0: Bk.Term, -t0: U32, -h: U32, -xs: E.Args, +A: Bk.Term, +B: Bk.Term, -XS: List<&2, Sp.Call>, he: J.Here<c, w, m, T0, t0, h, xs, Bk.Term.Min{A, B}, XS>) -> Sl.Tight(A):
-  match he:
-    case J.Here{_, _, th, _, _}:
-      A.tight_l(Mg.Term.loose(A), Mg.Term.loose(B), th)
-
-def not_false(b: Bool, h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
-  match b:
-    case True{}:
-      Kt.ft({False{} == b : Bool}, h)
-    case False{}:
-      {==}
-
 def first_term(-c: St.Ctx, -w: Mg.Rows, -xs: E.Args, -XS: List<&2, Sp.Call>, f: Fa.First<c, w, xs, XS>) -> Bk.Term:
   match f:
     case Fa.First{Z, _, _, _}:
@@ -141,11 +118,11 @@ def run(
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.rwt{+t0, +h, +xs, +a, +b, +d, +A, +B, +D, +XS, e, +he, +pa, +pb, +pd}}:
       %Equal.sym(E.Job, j, E.Job.rwt{St.st(m2), t0, h, xs, a, b, d}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.rwt{St.st(m2), t0, h, xs, a, b, d}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.rwt(E.Eval.run(p, E.Want.of(St.st(m2), a)), t0, h, xs, a, b, d),
-        Re.after_rwt(c, w2, m2, hc, T0, t0, h, xs, a, b, d, A, B, D, XS, he, pb, pd, E.Eval.run(p, E.Want.of(St.st(m2), a)), run(p, c, w2, m2, hc, ba, A, E.Want.of(St.st(m2), a), A.want(c, w2, m2, ok, a, A, pa, tight_rwt(c, w2, m2, T0, t0, h, xs, A, B, D, XS, he))))))
+        Re.after_rwt(c, w2, m2, hc, T0, t0, h, xs, a, b, d, A, B, D, XS, he, pb, pd, E.Eval.run(p, E.Want.of(St.st(m2), a)), run(p, c, w2, m2, hc, ba, A, E.Want.of(St.st(m2), a), A.want(c, w2, m2, ok, a, A, pa, {\{J.Here: _ => _ => th => _ => _ => A.tight_l(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 2n), A.tight_l(Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(B), 2n)), Mg.Term.loose(D), th)); \{}} : @he2: J.Here<c, w2, m2, T0, t0, h, xs, Bk.Term.Rwt{A, B, D}, XS> -> Sl.Tight(A)}(he))))))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.min{+t0, +h, +xs, +a, +b, +A, +B, +XS, e, +he, +pa, +pb}}:
       %Equal.sym(E.Job, j, E.Job.min{St.st(m2), t0, h, xs, a, b}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.min{St.st(m2), t0, h, xs, a, b}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.min(E.Eval.run(p, E.Want.of(St.st(m2), a)), t0, xs, b),
-        Re.after_min(c, w2, m2, T0, t0, h, xs, b, A, B, XS, he, pb, E.Eval.run(p, E.Want.of(St.st(m2), a)), run(p, c, w2, m2, hc, ba, A, E.Want.of(St.st(m2), a), A.want(c, w2, m2, ok, a, A, pa, tight_min(c, w2, m2, T0, t0, h, xs, A, B, XS, he))))))
+        Re.after_min(c, w2, m2, T0, t0, h, xs, b, A, B, XS, he, pb, E.Eval.run(p, E.Want.of(St.st(m2), a)), run(p, c, w2, m2, hc, ba, A, E.Want.of(St.st(m2), a), A.want(c, w2, m2, ok, a, A, pa, {\{J.Here: _ => _ => th2 => _ => _ => A.tight_l(Mg.Term.loose(A), Mg.Term.loose(B), th2); \{}} : @he3: J.Here<c, w2, m2, T0, t0, h, xs, Bk.Term.Min{A, B}, XS> -> Sl.Tight(A)}(he))))))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.min2{+t0, +xs, +a, +b, +A, +B, +XS, e, +p0, +px, +pa, +ta, +pb, +tb, +q}}:
       %Equal.sym(E.Job, j, E.Job.min2{St.st(m2), t0, xs, a, b}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.min2{St.st(m2), t0, xs, a, b}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.min2(E.Eval.run(p, E.Want.of(St.st(m2), b)), t0, xs, a),
@@ -167,7 +144,7 @@ def run(
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.fast2{+t0, +h, +f, +body, +k, +r, +H, +q, +z, +q2, +y, +ys, +Z, +Y, +X, +YS, e, +he, +fa, +hf, _, _, _, +py, +ty, _, +ps, +pr, +tr, +hk, +lk, +rz}}:
       %Equal.sym(E.Job, j, E.Job.fast2{St.st(m2), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.fast2{St.st(m2), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.fast2(E.Eval.run(p, E.Want.of(St.st(m2), y)), t0, h, E.Args.arg{q, z, E.Args.arg{q2, y, ys}}, f, body, k, r),
-        Fa.after_fast2(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, f, body, fa, hf, ps, k, r, X, pr, tr, lk, rz, Ne.not_zero(k, not_false(U32.is_zero(k), hk)), E.Eval.run(p, E.Want.of(St.st(m2), y)), run(p, c, w2, m2, hc, ba, Y, E.Want.of(St.st(m2), y), A.want(c, w2, m2, ok, y, Y, py, ty)))))
+        Fa.after_fast2(c, w2, m2, hc, ba, T0, t0, h, q, z, q2, y, ys, H, Z, Y, YS, he, f, body, fa, hf, ps, k, r, X, pr, tr, lk, rz, Ne.not_zero(k, By.bool(U32.is_zero(k), b2 => @h2: {b2 == False{} : Bool} -> {Bool.not(b2) == True{} : Bool}, h2 => Kt.ft({False{} == True{} : Bool}, h2), h2 => {==})(hk)), E.Eval.run(p, E.Want.of(St.st(m2), y)), run(p, c, w2, m2, hc, ba, Y, E.Want.of(St.st(m2), y), A.want(c, w2, m2, ok, y, Y, py, ty)))))
     case 1n++p J.Stepped{w2, +m2, +ok, +la, J.Jobs.count{+t0, +h, +body, +k, +r, +H, +q, +z, +ys, +Z, +X, +YS, e, +he, +fa, +eH, +bs, +ps, +pr, +tr, +n, +ek, +rz}}:
       %Equal.sym(E.Job, j, E.Job.count{St.st(m2), t0, h, E.Args.arg{q, z, ys}, body, k, r}, e) : J.Got(c, w, m, T0, E.Eval.run(1n+p, _))
       J.ran_later(c, w, m, w2, m2, E.Eval.run(1n+p, E.Job.count{St.st(m2), t0, h, E.Args.arg{q, z, ys}, body, k, r}), R => Sl.Tight(R), R => J.Runs(c, T0, R), la, run(p, c, w2, m2, hc, ba, T0, E.After.count(E.Eval.run(p, E.Want.of(St.st(m2), r)), t0, h, E.Args.arg{q, z, ys}, body, k),

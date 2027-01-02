@@ -7,6 +7,7 @@ import ../../impl.bend as Ma
 import ../run.bend as R
 import ../words.bend as Wo
 import ../operand.bend as O
+import ../../../../../Shared/proofs/split.bend as By
 
 # The variables of the operations on floats
 # =========================================
@@ -107,34 +108,15 @@ def V(+o: Frame, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: 
 def At(+o: Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32) -> R.End():
   Some{Me.St{V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m}}
 
-# Two ways
-# --------
-
-def if.of(c: Bool, -P: R.End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, h: R.Is(t, vs, m, x), +e: {U32.is_ne(x, 0) == c : Bool},
-  yes: {U32.is_ne(x, 0) == True{} : Bool} -> P(R.Then(R.Run(a, 0, 0, vs, m), d, 0, 0)), no: {U32.is_ne(x, 0) == False{} : Bool} -> P(R.Then(R.Run(b, 0, 0, vs, m), d, 0, 0))) -> P(R.Run(Sh.Code.if{t, a, b, d}, 0, 0, vs, m)):
-  match c:
-    case True{}:
-      R.if.yes(P, t, a, b, d, 0, 0, vs, m, x, h, e, yes(e))
-    case False{}:
-      R.if.no(P, t, a, b, d, 0, 0, vs, m, x, h, e, no(e))
-
 # by a word that is 0 or not
-def if.word(-P: R.End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, h: R.Is(t, vs, m, x),
+def if.word(-P: R.End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, +h: R.Is(t, vs, m, x),
   yes: {U32.is_ne(x, 0) == True{} : Bool} -> P(R.Then(R.Run(a, 0, 0, vs, m), d, 0, 0)), no: {U32.is_ne(x, 0) == False{} : Bool} -> P(R.Then(R.Run(b, 0, 0, vs, m), d, 0, 0))) -> P(R.Run(Sh.Code.if{t, a, b, d}, 0, 0, vs, m)):
-  if.of(U32.is_ne(x, 0), P, t, a, b, d, vs, m, x, h, {==}, yes, no)
-
-def if.bit.of(c: Bool, -P: R.End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: Bool, h: R.Is(t, vs, m, Me.Bit(x)), +e: {x == c : Bool},
-  yes: {x == True{} : Bool} -> P(R.Then(R.Run(a, 0, 0, vs, m), d, 0, 0)), no: {x == False{} : Bool} -> P(R.Then(R.Run(b, 0, 0, vs, m), d, 0, 0))) -> P(R.Run(Sh.Code.if{t, a, b, d}, 0, 0, vs, m)):
-  match c:
-    case True{}:
-      R.if.yes(P, t, a, b, d, 0, 0, vs, m, Me.Bit(x), h, Wo.bit.yes(x, e), yes(e))
-    case False{}:
-      R.if.no(P, t, a, b, d, 0, 0, vs, m, Me.Bit(x), h, Wo.bit.no(x, e), no(e))
+  By.bool.of(U32.is_ne(x, 0), c => P(R.Run(Sh.Code.if{t, a, b, d}, 0, 0, vs, m)), +e => R.if.yes(P, t, a, b, d, 0, 0, vs, m, x, h, e, yes(e)), +e => R.if.no(P, t, a, b, d, 0, 0, vs, m, x, h, e, no(e)))
 
 # by a test
-def if.bit(-P: R.End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: Bool, h: R.Is(t, vs, m, Me.Bit(x)),
+def if.bit(-P: R.End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers, +x: Bool, +h: R.Is(t, vs, m, Me.Bit(x)),
   yes: {x == True{} : Bool} -> P(R.Then(R.Run(a, 0, 0, vs, m), d, 0, 0)), no: {x == False{} : Bool} -> P(R.Then(R.Run(b, 0, 0, vs, m), d, 0, 0))) -> P(R.Run(Sh.Code.if{t, a, b, d}, 0, 0, vs, m)):
-  if.bit.of(x, P, t, a, b, d, vs, m, x, h, {==}, yes, no)
+  By.bool.of(x, c => P(R.Run(Sh.Code.if{t, a, b, d}, 0, 0, vs, m)), +e => R.if.yes(P, t, a, b, d, 0, 0, vs, m, Me.Bit(x), h, Wo.bit.yes(x, e), yes(e)), +e => R.if.no(P, t, a, b, d, 0, 0, vs, m, Me.Bit(x), h, Wo.bit.no(x, e), no(e)))
 
 def pick.yes(+c: Bool, +a: U32, +b: U32, +r: U32, h: {c == True{} : Bool}, e: {Bool.pick(U32, c, a, b) == r : U32}) -> {a == r : U32}:
   %e : {a == _ : U32}

@@ -62,53 +62,17 @@ def Def.or(m: Maybe<Bk.Def>, d: Bk.Def) -> Bk.Def:
     case None{}:
       d
 
-def Def.is(m: Maybe<Bk.Def>) -> Bool:
-  match m:
-    case Some{_}:
-      True{}
-    case None{}:
-      False{}
-
 def none_some(-P: Type, -d: Bk.Def, e: {None{} == Some{d} : Maybe<Bk.Def>}) -> P:
-  K.ff(P, Equal.cong(Maybe<Bk.Def>, Bool, m => Def.is(m), None{}, Some{d}, e))
+  K.ff(P, Equal.cong(Maybe<Bk.Def>, Bool, m => {\{Some: _ => True{}; \{None: False{}; \{}}} : @m2: Maybe<Bk.Def> -> Bool}(m), None{}, Some{d}, e))
 
-def got_next(-ds2: List<&2, Bk.Def>, -k: Name(), -k1: Name(), -T1: Bk.Term, -v2: Bk.Term, -o2: Bool, -n: Name(), -T: Bk.Term, -v: Bk.Term, eb: {Sd.Name.is_eq(k1, k) == False{} : Bool}, g: Got<ds2, k, n, T, v>) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
-  match g:
-    case Got{v3, o3, e, en, b}:
-      Got{v3, o3, (%Equal.sym(Bool, Sd.Name.is_eq(k1, k), False{}, eb) : {Ev.Book.get.if(_, Bk.Def{k1, T1, v2, o2}, Ev.Book.get(ds2, k)) == Some{Bk.Def{n, T, v3, o3}} : Maybe<Bk.Def>}; e), en, b}
-
-def got_here(-ds2: List<&2, Bk.Def>, +k: Name(), +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +v2: Bk.Term, +o2: Bool, +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool,
-  +eb: {Sd.Name.is_eq(k1, k) == True{} : Bool}, bo: BodyOf<k1, v1, v2>, +ed: {Bk.Def{k1, T1, v1, o1} == Bk.Def{n, T, v, o} : Bk.Def}) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
-  +ek = Equal.cong(Bk.Def, Name(), d => Def.name(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, ed)
-  +eT = Equal.cong(Bk.Def, Bk.Term, d => Def.type(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, ed)
-  +ev = Equal.cong(Bk.Def, Bk.Term, d => Def.body(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, ed)
-  Got{v2, o2,
-    (%Equal.sym(Bool, Sd.Name.is_eq(k1, k), True{}, eb) : {Ev.Book.get.if(_, Bk.Def{k1, T1, v2, o2}, Ev.Book.get(ds2, k)) == Some{Bk.Def{n, T, v2, o2}} : Maybe<Bk.Def>};
-     %ek : {Some{Bk.Def{k1, T1, v2, o2}} == Some{Bk.Def{_, T, v2, o2}} : Maybe<Bk.Def>};
-     %eT : {Some{Bk.Def{k1, T1, v2, o2}} == Some{Bk.Def{k1, _, v2, o2}} : Maybe<Bk.Def>};
-     {==}),
-    (%ek : {_ == k : Name()}; Nr.name.eq(k1, k, eb)),
-    (%ek : BodyOf<_, v, v2>; %ev : BodyOf<k1, _, v2>; bo)}
-
-def got_at(b: Bool, -ds2: List<&2, Bk.Def>, +k: Name(), +k1: Name(), +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +v2: Bk.Term, +o2: Bool, -m: Maybe<Bk.Def>, +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool,
-  eb: {Sd.Name.is_eq(k1, k) == b : Bool}, bo: BodyOf<k1, v1, v2>,
-  eg: {Ev.Book.get.if(b, Bk.Def{k1, T1, v1, o1}, m) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>},
-  later: @e: {m == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>} -> Got<ds2, k, n, T, v>) -> Got<Con{Bk.Def{k1, T1, v2, o2}, ds2}, k, n, T, v>:
-  match b:
-    case True{}:
-      got_here(ds2, k, k1, T1, v1, o1, v2, o2, n, T, v, o, eb, bo,
-        Equal.cong(Maybe<Bk.Def>, Bk.Def, m => Def.or(m, Bk.Def{k1, T1, v1, o1}), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{n, T, v, o}}, eg))
-    case False{}:
-      got_next(ds2, k, k1, T1, v2, o2, n, T, v, eb, later(eg))
-
-def got(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name(), +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Got<ds2, k, n, T, v>:
+def got(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name(), +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Got<ds2, k, n, T, v>:
   match ds ds2 h:
     case Nil{} ds2 _:
       none_some(Got<ds2, k, n, T, v>, Bk.Def{n, T, v, o}, eg)
     case Con{Bk.Def{+k1, +T1, +v1, +o1}, +rest} Con{Bk.Def{_, +T2, +v2, +o2}, +rest2} Tuple{ek, Tuple{eT, Tuple{b, h}}}:
       %ek : Got<Con{Bk.Def{_, T2, v2, o2}, rest2}, k, n, T, v>
       %eT : Got<Con{Bk.Def{k1, _, v2, o2}, rest2}, k, n, T, v>
-      got_at(Sd.Name.is_eq(k1, k), rest2, k, k1, T1, v1, o1, v2, o2, Ev.Book.get(rest, k), n, T, v, o, {==}, b, eg, e => got(rest, rest2, h, k, n, T, v, o, e))
+      {\{True: +eb2 => +eg2 => (+ek2 = Equal.cong(Bk.Def, Name(), d => Def.name(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, Equal.cong(Maybe<Bk.Def>, Bk.Def, m2 => Def.or(m2, Bk.Def{k1, T1, v1, o1}), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{n, T, v, o}}, eg2)); +eT2 = Equal.cong(Bk.Def, Bk.Term, d => Def.type(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, Equal.cong(Maybe<Bk.Def>, Bk.Def, m2 => Def.or(m2, Bk.Def{k1, T1, v1, o1}), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{n, T, v, o}}, eg2)); +ev = Equal.cong(Bk.Def, Bk.Term, d => Def.body(d), Bk.Def{k1, T1, v1, o1}, Bk.Def{n, T, v, o}, Equal.cong(Maybe<Bk.Def>, Bk.Def, m2 => Def.or(m2, Bk.Def{k1, T1, v1, o1}), Some{Bk.Def{k1, T1, v1, o1}}, Some{Bk.Def{n, T, v, o}}, eg2)); Got{v2, o2, (%Equal.sym(Bool, Sd.Name.is_eq(k1, k), True{}, eb2) : {Ev.Book.get.if(_, Bk.Def{k1, T1, v2, o2}, Ev.Book.get(rest2, k)) == Some{Bk.Def{n, T, v2, o2}} : Maybe<Bk.Def>}; %ek2 : {Some{Bk.Def{k1, T1, v2, o2}} == Some{Bk.Def{_, T, v2, o2}} : Maybe<Bk.Def>}; %eT2 : {Some{Bk.Def{k1, T1, v2, o2}} == Some{Bk.Def{k1, _, v2, o2}} : Maybe<Bk.Def>}; {==}), (%ek2 : {_ == k : Name()}; Nr.name.eq(k1, k, eb2)), (%ek2 : BodyOf<_, v, v2>; %ev : BodyOf<k1, _, v2>; b)}); \{False: +eb2 => +eg2 => {\{Got: v3 => o3 => e2 => en => b2 => Got{v3, o3, (%Equal.sym(Bool, Sd.Name.is_eq(k1, k), False{}, eb2) : {Ev.Book.get.if(_, Bk.Def{k1, T1, v2, o2}, Ev.Book.get(rest2, k)) == Some{Bk.Def{n, T, v3, o3}} : Maybe<Bk.Def>}; e2), en, b2}; \{}} : @g2: Got<rest2, k, n, T, v> -> Got<Con{Bk.Def{k1, T1, v2, o2}, rest2}, k, n, T, v>}(got(rest, rest2, h, k, n, T, v, o, eg2)); \{}}} : @b3: Bool -> @+eb2: {Sd.Name.is_eq(k1, k) == b3 : Bool} -> @+eg2: {Ev.Book.get.if(b3, Bk.Def{k1, T1, v1, o1}, Ev.Book.get(rest, k)) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>} -> Got<Con{Bk.Def{k1, T1, v2, o2}, rest2}, k, n, T, v>}(Sd.Name.is_eq(k1, k), {==}, eg)
     case Con{_, _} Nil{} h:
       Empty.absurd(Got<ds2, k, n, T, v>, h)
 

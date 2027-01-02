@@ -12,6 +12,7 @@ import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
 import ../impl.bend as Fa
 import ./run_code.bend as C
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -46,13 +47,6 @@ def no.lt(-G: Type, n: Nat, h: {Nat.is_lt(n, 0n) == True{} : Bool}) -> G:
     case 1n+_:
       B.ff(G, h)
 
-def lt.zero(n: Nat) -> {Nat.is_lt(n, 0n) == False{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def lt.add(j: Nat, w: Nat, -v: Nat, h: {Nat.is_lt(j, w) == True{} : Bool}) -> {Nat.is_lt(j, Nat.add(w, v)) == True{} : Bool}:
   match j w:
     case +i 0n:
@@ -82,56 +76,11 @@ def ge.sub(j: Nat, w: Nat, +v: Nat, h: {Nat.is_lt(j, w) == False{} : Bool}) -> {
     case 1n+i 1n+x:
       ge.sub(i, x, v, h)
 
-# Trees
-# -----
-
-# two trees of the same size and the new element are one tree: seen from the last element,
-# the old ones follow the new one
-def joined.at(-A: Data, b: Bool, +w: Nat, +v: Nat, +t: Lv.Tree<A>, +u: Lv.Tree<A>, +rest: Lv.Trees<A>, +j: Nat, +z: A, +e: {Nat.is_lt(j, w) == b : Bool}) ->
-  {Lv.Near.if(A, Nat.is_lt(j, Nat.add(w, v)), y => Lv.Near.if(A, b, y1 => Lv.Tree.at(A, t, j, z), y1 => Lv.Tree.at(A, u, Nat.sub(j, w), z)), y => Lv.Trees.at(A, rest, Nat.sub(j, Nat.add(w, v)), z)) ==
-    Lv.Near.if(A, b, y => Lv.Tree.at(A, t, j, z), y => Lv.Trees.at(A, Lv.Trees.con{v, u, rest}, Nat.sub(j, w), z)) : A}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, Nat.is_lt(j, Nat.add(w, v)), b, lt.add(j, w, v, e)) :
-        {Lv.Near.if(A, _, y => Lv.Tree.at(A, t, j, z), y => Lv.Trees.at(A, rest, Nat.sub(j, Nat.add(w, v)), z)) == Lv.Tree.at(A, t, j, z) : A}
-      {==}
-    case False{}:
-      %Equal.sym(Bool, Nat.is_lt(j, Nat.add(w, v)), Nat.is_lt(Nat.sub(j, w), v), ge.lt(j, w, v, e)) :
-        {Lv.Near.if(A, _, y => Lv.Tree.at(A, u, Nat.sub(j, w), z), y => Lv.Trees.at(A, rest, Nat.sub(j, Nat.add(w, v)), z)) == Lv.Trees.at(A, Lv.Trees.con{v, u, rest}, Nat.sub(j, w), z) : A}
-      %Equal.sym(Nat, Nat.sub(j, Nat.add(w, v)), Nat.sub(Nat.sub(j, w), v), ge.sub(j, w, v, e)) :
-        {Lv.Near.if(A, Nat.is_lt(Nat.sub(j, w), v), y => Lv.Tree.at(A, u, Nat.sub(j, w), z), y => Lv.Trees.at(A, rest, _, z)) == Lv.Trees.at(A, Lv.Trees.con{v, u, rest}, Nat.sub(j, w), z) : A}
-      {==}
-
 def one.at(-A: Data, +x: A, +ts: Lv.Trees<A>, +j: Nat, +z: A) -> {Lv.Trees.at(A, Lv.Trees.con{1n, Lv.Tree.node{0n, x, Lv.Tree.tip{}, Lv.Tree.tip{}}, ts}, 1n+j, z) == Lv.Trees.at(A, ts, j, z) : A}:
   +one = {Lv.Tree.node{0n, x, Lv.Tree.tip{}, Lv.Tree.tip{}} : Lv.Tree<A>}
-  %Equal.sym(Bool, Nat.is_lt(j, 0n), False{}, lt.zero(j)) : {Lv.Near.if(A, _, y => Lv.Tree.at(A, one, 1n+j, z), y => Lv.Trees.at(A, ts, Nat.sub(j, 0n), z)) == Lv.Trees.at(A, ts, j, z) : A}
+  %Equal.sym(Bool, Nat.is_lt(j, 0n), False{}, By.nat(j, n => {Nat.is_lt(n, 0n) == False{} : Bool}, {==}, _ => {==})) : {Lv.Near.if(A, _, y => Lv.Tree.at(A, one, 1n+j, z), y => Lv.Trees.at(A, ts, Nat.sub(j, 0n), z)) == Lv.Trees.at(A, ts, j, z) : A}
   %Equal.sym(Nat, Nat.sub(j, 0n), j, sub.zero(j)) : {Lv.Trees.at(A, ts, _, z) == Lv.Trees.at(A, ts, j, z) : A}
   {==}
-
-def push.if(-A: Data, b: Bool, +x: A, +w: Nat, +t: Lv.Tree<A>, +v: Nat, +u: Lv.Tree<A>, +rest: Lv.Trees<A>, +j: Nat, +z: A) ->
-  {Lv.Trees.at(A, Lv.Trees.push.if(A, b, x, w, t, v, u, rest), 1n+j, z) == Lv.Trees.at(A, Lv.Trees.con{w, t, Lv.Trees.con{v, u, rest}}, j, z) : A}:
-  match b:
-    case True{}:
-      joined.at(A, Nat.is_lt(j, w), w, v, t, u, rest, j, z, {==})
-    case False{}:
-      one.at(A, x, Lv.Trees.con{w, t, Lv.Trees.con{v, u, rest}}, j, z)
-
-# the element that has 1 + j others after it had j before
-def push.old(-A: Data, ts: Lv.Trees<A>, +x: A, +j: Nat, +z: A) -> {Lv.Trees.at(A, Lv.Trees.push(A, ts, x), 1n+j, z) == Lv.Trees.at(A, ts, j, z) : A}:
-  match ts:
-    case Lv.Trees.nil{}:
-      one.at(A, x, ts, j, z)
-    case Lv.Trees.con{+w, +t, Lv.Trees.nil{}}:
-      one.at(A, x, ts, j, z)
-    case Lv.Trees.con{+w, +t, Lv.Trees.con{+v, +u, +rest}}:
-      push.if(A, Nat.is_eq(w, v), x, w, t, v, u, rest, j, z)
-
-def push.new.if(-A: Data, b: Bool, +x: A, -w: Nat, -t: Lv.Tree<A>, -v: Nat, -u: Lv.Tree<A>, -rest: Lv.Trees<A>, -z: A) -> {Lv.Trees.at(A, Lv.Trees.push.if(A, b, x, w, t, v, u, rest), 0n, z) == x : A}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def push.new(-A: Data, ts: Lv.Trees<A>, +x: A, -z: A) -> {Lv.Trees.at(A, Lv.Trees.push(A, ts, x), 0n, z) == x : A}:
   match ts:
@@ -140,7 +89,7 @@ def push.new(-A: Data, ts: Lv.Trees<A>, +x: A, -z: A) -> {Lv.Trees.at(A, Lv.Tree
     case Lv.Trees.con{_, _, Lv.Trees.nil{}}:
       {==}
     case Lv.Trees.con{+w, t, Lv.Trees.con{+v, u, rest}}:
-      push.new.if(A, Nat.is_eq(w, v), x, w, t, v, u, rest, z)
+      By.bool(Nat.is_eq(w, v), b => {Lv.Trees.at(A, Lv.Trees.push.if(A, b, x, w, t, v, u, rest), 0n, z) == x : A}, {==}, {==})
 
 # Pushes
 # ------
@@ -180,7 +129,7 @@ def pushes.old(-A: Data, xs: List<&2, A>, +ts: Lv.Trees<A>, +i: Nat, +m: Nat, +z
     case Con{+x, +rest}:
       +ts2 = Lv.Trees.push(A, ts, x)
       Equal.trans(A, Lv.Levels.at(A, pushes(A, rest, Lv.Levels{2n+Nat.add(i, m), ts2}), i, z), Lv.Trees.at(A, ts2, 1n+m, z), Lv.Trees.at(A, ts, m, z),
-        (%W.add.succ(i, m) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+_, ts2}), i, z) == Lv.Trees.at(A, ts2, 1n+m, z) : A}; pushes.old(A, rest, ts2, i, 1n+m, z)), push.old(A, ts, x, m, z))
+        (%W.add.succ(i, m) : {Lv.Levels.at(A, pushes(A, rest, Lv.Levels{1n+_, ts2}), i, z) == Lv.Trees.at(A, ts2, 1n+m, z) : A}; pushes.old(A, rest, ts2, i, 1n+m, z)), {\{Lv.Trees.nil: one.at(A, x, Lv.Trees.nil{}, m, z); \{Lv.Trees.con: +w => +t => \{Lv.Trees.nil: one.at(A, x, Lv.Trees.con{w, t, Lv.Trees.nil{}}, m, z); \{Lv.Trees.con: +v => +u => +rest2 => By.bool(Nat.is_eq(w, v), b => {Lv.Trees.at(A, Lv.Trees.push.if(A, b, x, w, t, v, u, rest2), 1n+m, z) == Lv.Trees.at(A, Lv.Trees.con{w, t, Lv.Trees.con{v, u, rest2}}, m, z) : A}, By.bool.of(Nat.is_lt(m, w), b2 => {Lv.Near.if(A, Nat.is_lt(m, Nat.add(w, v)), y => Lv.Near.if(A, b2, y1 => Lv.Tree.at(A, t, m, z), y1 => Lv.Tree.at(A, u, Nat.sub(m, w), z)), y => Lv.Trees.at(A, rest2, Nat.sub(m, Nat.add(w, v)), z)) == Lv.Near.if(A, b2, y => Lv.Tree.at(A, t, m, z), y => Lv.Trees.at(A, Lv.Trees.con{v, u, rest2}, Nat.sub(m, w), z)) : A}, +e => (%Equal.sym(Bool, Nat.is_lt(m, Nat.add(w, v)), True{}, lt.add(m, w, v, e)) : {Lv.Near.if(A, _, y => Lv.Tree.at(A, t, m, z), y => Lv.Trees.at(A, rest2, Nat.sub(m, Nat.add(w, v)), z)) == Lv.Tree.at(A, t, m, z) : A}; {==}), +e => (%Equal.sym(Bool, Nat.is_lt(m, Nat.add(w, v)), Nat.is_lt(Nat.sub(m, w), v), ge.lt(m, w, v, e)) : {Lv.Near.if(A, _, y => Lv.Tree.at(A, u, Nat.sub(m, w), z), y => Lv.Trees.at(A, rest2, Nat.sub(m, Nat.add(w, v)), z)) == Lv.Trees.at(A, Lv.Trees.con{v, u, rest2}, Nat.sub(m, w), z) : A}; %Equal.sym(Nat, Nat.sub(m, Nat.add(w, v)), Nat.sub(Nat.sub(m, w), v), ge.sub(m, w, v, e)) : {Lv.Near.if(A, Nat.is_lt(Nat.sub(m, w), v), y => Lv.Tree.at(A, u, Nat.sub(m, w), z), y => Lv.Trees.at(A, rest2, _, z)) == Lv.Trees.at(A, Lv.Trees.con{v, u, rest2}, Nat.sub(m, w), z) : A}; {==})), one.at(A, x, Lv.Trees.con{w, t, Lv.Trees.con{v, u, rest2}}, m, z)); \{}}}; \{}}} : @ts3: Lv.Trees<A> -> {Lv.Trees.at(A, Lv.Trees.push(A, ts3, x), 1n+m, z) == Lv.Trees.at(A, ts3, m, z) : A}}(ts))
 
 # LEMMA: after the n elements of l come those of xs
 def pushes.at(-A: Data, xs: List<&2, A>, +n: Nat, +ts: Lv.Trees<A>, j: Nat, +z: A) -> {Lv.Levels.at(A, pushes(A, xs, Lv.Levels{n, ts}), Nat.add(n, j), z) == get(A, xs, j, z) : A}:

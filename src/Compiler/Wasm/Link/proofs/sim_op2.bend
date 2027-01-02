@@ -157,20 +157,6 @@ def build.cell(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +q: Nat, +g: {Nat.is_lt(q, 15n)
     Equal.cong(U32, U32, x => U32.or(0, x), Bool.pick(U32, U32.is_zero(U32.from_nat(1n+q)), 0, 0), 0, pick.same(U32.is_zero(U32.from_nat(1n+q)), 0)),
     Pc.frag(p, Em.Op.fin(Nt.Op.build{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.i64{0, 32}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shl{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.i64{16, 0}}, Fg.Fr.as{C.As.i64{32, 0}}, Fg.Fr.get{}, Fg.Fr.as{C.As.op{C.Op.eqz{}}}, Fg.Fr.as{C.As.op{C.Op.select{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{0, U32.from_nat(1n+q)}, Con{Fg.El.w{U32.shln(k, 7n), 0}, st}}, h, l, Con{Fg.El.w{U32.or(U32.or(U32.shln(k, 7n), U32.from_nat(1n+q)), Bool.pick(U32, U32.is_zero(U32.from_nat(1n+q)), 16, 32)), U32.or(0, Bool.pick(U32, U32.is_zero(U32.from_nat(1n+q)), 0, 0))}, st}, 0, U32.from_nat(1n+q), r, {==}, {==}))
 
-# Numbers
-# -------
-
-# one more, when it fits
-def next.carry(+c: Nat, +f: {N.fits(32n, 1n+c) == True{} : Bool}) -> {H.carry(U.U(c), 1) == False{} : Bool}:
-  %Equal.sym(Bool, H.carry(U.U(c), U.U(1n)), Bool.not(N.fits(32n, Nat.add(c, 1n))), U.carry(c, 1n, N.fits.pred(32n, c, f), {==})) : {_ == False{} : Bool}
-  %K.add.comm(1n, c) : {Bool.not(N.fits(32n, _)) == False{} : Bool}
-  %Equal.sym(Bool, N.fits(32n, 1n+c), True{}, f) : {Bool.not(_) == False{} : Bool}
-  {==}
-
-def next.add(+c: Nat) -> {U32.add(U.U(c), 1) == U.U(1n+c) : U32}:
-  %K.add.comm(c, 1n) : {U32.add(U.U(c), 1) == U.U(_) : U32}
-  U.add(c, 1n)
-
 def succ(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +c: Nat, +f: {N.fits(32n, 1n+c) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.I64(0, 1, Em.Put.add(ps)), Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, ps, hx, U32.from_nat(1n+c), st):
-  Op.as(p, Em.I64(0, 1, Em.Put.add(ps)), Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, ps, st, H.plus(hx, 0, H.carry(U32.from_nat(c), 1)), U32.add(U32.from_nat(c), 1), hx, U32.from_nat(1n+c), (%Equal.sym(Bool, H.carry(U.U(c), 1), False{}, next.carry(c, f)) : {H.plus(hx, 0, _) == hx : U32}; %Equal.sym(U32, H.plus(hx, 0, False{}), U32.add(hx, 0), H.plus.f(hx, 0)) : {_ == hx : U32}; H.u32.add.zero(hx) : {H.plus(hx, 0, H.carry(U32.from_nat(c), 1)) == hx : U32}), next.add(c),
+  Op.as(p, Em.I64(0, 1, Em.Put.add(ps)), Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, ps, st, H.plus(hx, 0, H.carry(U32.from_nat(c), 1)), U32.add(U32.from_nat(c), 1), hx, U32.from_nat(1n+c), (%Equal.sym(Bool, H.carry(U.U(c), 1), False{}, (%Equal.sym(Bool, H.carry(U.U(c), U.U(1n)), Bool.not(N.fits(32n, Nat.add(c, 1n))), U.carry(c, 1n, N.fits.pred(32n, c, f), {==})) : {_ == False{} : Bool}; %K.add.comm(1n, c) : {Bool.not(N.fits(32n, _)) == False{} : Bool}; %Equal.sym(Bool, N.fits(32n, 1n+c), True{}, f) : {Bool.not(_) == False{} : Bool}; {==})) : {H.plus(hx, 0, _) == hx : U32}; %Equal.sym(U32, H.plus(hx, 0, False{}), U32.add(hx, 0), H.plus.f(hx, 0)) : {_ == hx : U32}; H.u32.add.zero(hx) : {H.plus(hx, 0, H.carry(U32.from_nat(c), 1)) == hx : U32}), (%K.add.comm(c, 1n) : {U32.add(U.U(c), 1) == U.U(_) : U32}; U.add(c, 1n)),
     Pc.frag(p, Em.I64(0, 1, Em.Put.add(ps)), ps, [Fg.Fr.as{C.As.i64{0, 1}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{hx, U32.from_nat(c)}, st}, h, l, Con{Fg.El.w{H.plus(hx, 0, H.carry(U32.from_nat(c), 1)), U32.add(U32.from_nat(c), 1)}, st}, h, l, r, {==}, {==}))

@@ -16,6 +16,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
 import ./check_base.bend as B
+import ../../../Shared/proofs/split.bend as By
 
 # The type of a call by its argument
 # ==================================
@@ -24,22 +25,11 @@ import ./check_base.bend as B
 # --------------------------
 
 # the index d of T, which T lacks, may be any term
-def lacks_var(+i: Nat, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, h: {Mg.Term.lacks(Bk.Term.Var{i}, d) == True{} : Bool}, w: MS.Tri<i, d>) -> {Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}:
-  match w:
-    case MS.Tri.lt{+h2}:
-      %Sb.lift_lt(Con{a, es}, d, i, h2) : {_ == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}
-      Sb.lift_lt(Con{b, es}, d, i, h2)
-    case MS.Tri.eq{e}:
-      K.ft({Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}, Equal.sym(Bool, False{}, True{}, (%K.eq.refl(i) : {Bool.not(_) == True{} : Bool}; (%e : {Bool.not(Nat.is_eq(i, _)) == True{} : Bool}; h))))
-    case MS.Tri.gt{+m, e, +h3}:
-      %e : {Ev.Term.lift(Con{a, es}, d, _) == Ev.Term.lift(Con{b, es}, d, _) : Bk.Term}
-      %Equal.sym(Bk.Term, Ev.Term.lift(Con{b, es}, d, 1n+m), Ev.Term.lift(es, d, m), Fr.lift_tail(b, es, d, m, h3)) : {Ev.Term.lift(Con{a, es}, d, 1n+m) == _ : Bk.Term}
-      Fr.lift_tail(a, es, d, m, h3)
 
 def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Mg.Term.lacks(t, d) == True{} : Bool}) -> {Ev.Term.subst(t, Con{a, es}, d) == Ev.Term.subst(t, Con{b, es}, d) : Bk.Term}:
   match t:
     case Bk.Term.Var{+i}:
-      lacks_var(i, a, b, es, d, h, MS.Tri.of(i, d))
+      {\{MS.Tri.lt: +h2 => (%Sb.lift_lt(Con{a, es}, d, i, h2) : {_ == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}; Sb.lift_lt(Con{b, es}, d, i, h2)); \{MS.Tri.eq: e => K.ft({Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}, Equal.sym(Bool, False{}, True{}, (%K.eq.refl(i) : {Bool.not(_) == True{} : Bool}; (%e : {Bool.not(Nat.is_eq(i, _)) == True{} : Bool}; h)))); \{MS.Tri.gt: +m => e => +h3 => (%e : {Ev.Term.lift(Con{a, es}, d, _) == Ev.Term.lift(Con{b, es}, d, _) : Bk.Term}; %Equal.sym(Bk.Term, Ev.Term.lift(Con{b, es}, d, 1n+m), Ev.Term.lift(es, d, m), Fr.lift_tail(b, es, d, m, h3)) : {Ev.Term.lift(Con{a, es}, d, 1n+m) == _ : Bk.Term}; Fr.lift_tail(a, es, d, m, h3)); \{}}}} : @w2: MS.Tri<i, d> -> {Ev.Term.lift(Con{a, es}, d, i) == Ev.Term.lift(Con{b, es}, d, i) : Bk.Term}}(MS.Tri.of(i, d))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
@@ -83,26 +73,6 @@ def lacks_subst(+t: Bk.Term, +a: Bk.Term, +b: Bk.Term, +es: List<&2, Bk.Term>, +
 def quan_shape(+q: U32, +h: B.IsQuan(q)) -> SB.Shape2<q>:
   SB.shape2(q, (%h : {SB.Fits(2n, _) == True{} : Bool}; SB.mquan_fits(q)), SB.bits(q))
 
-def quan_keep.at(b0: Bool, b1: Bool) -> {S.Mask.keep(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}) : U32}:
-  match b0 b1:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
-def quan_keep.go(+q: U32, s: SB.Shape2<q>) -> {S.Mask.keep(q) == q : U32}:
-  match s:
-    case SB.Shape2{+b0, +b1, +e}:
-      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {S.Mask.keep(_) == _ : U32}
-      quan_keep.at(b0, b1)
-
-def quan_keep(+q: U32, h: B.IsQuan(q)) -> {S.Mask.keep(q) == q : U32}:
-  quan_keep.go(q, quan_shape(q, h))
-
 def older(-c: St.Ctx, hc: Su.Checks(c), -t: U32) -> St.Older(c, t):
   %Equal.sym(Bool, St.Ctx.checks(c), True{}, hc) : {Bool.or(_, Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
   {==}
@@ -113,13 +83,6 @@ def older(-c: St.Ctx, hc: Su.Checks(c), -t: U32) -> St.Older(c, t):
 def bool_ft(-G: Type, -b: Bool, h: {b == False{} : Bool}, e: {b == True{} : Bool}) -> G:
   K.ft(G, (%h : {True{} == _ : Bool}; Equal.sym(Bool, b, True{}, e)))
 
-def or_right(a: Bool, -b: Bool, h: {Bool.or(a, b) == True{} : Bool}, e: {a == False{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      K.ft({b == a : Bool}, e)
-    case False{}:
-      h
-
 # when its type is not named, any two arguments give the same
 def cod_any(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, +K0: Bk.Term, p: B.CodIs(c, w, k, K0), +a: Bk.Term, +b: Bk.Term, e: {Ch.Cod.is_named(k) == False{} : Bool}) -> {Ev.Term.inst(K0, a) == Ev.Term.inst(K0, b) : Bk.Term}:
   match k p:
@@ -127,7 +90,7 @@ def cod_any(-c: St.Ctx, -w: Mg.Rows, k: Ch.Cod, +K0: Bk.Term, p: B.CodIs(c, w, k
       %Equal.sym(Bk.Term, K0, Ev.Term.subst(P, es, 1n), eK) : {Ev.Term.inst(_, a) == Ev.Term.inst(_, b) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.subst(P, es, 1n), a), Ev.Term.subst(P, Con{a, es}, 0n), Sb.subst_inst(P, es, a)) : {_ == Ev.Term.inst(Ev.Term.subst(P, es, 1n), b) : Bk.Term}
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.subst(P, es, 1n), b), Ev.Term.subst(P, Con{b, es}, 0n), Sb.subst_inst(P, es, b)) : {Ev.Term.subst(P, Con{a, es}, 0n) == _ : Bk.Term}
-      lacks_subst(P, a, b, es, 0n, or_right(named, Mg.Term.lacks(P, 0n), nm, e))
+      lacks_subst(P, a, b, es, 0n, By.bool(named, a2 => @h: {Bool.or(a2, Mg.Term.lacks(P, 0n)) == True{} : Bool} -> @e2: {a2 == False{} : Bool} -> {Mg.Term.lacks(P, 0n) == True{} : Bool}, h => e2 => K.ft({Mg.Term.lacks(P, 0n) == True{} : Bool}, e2), h => e2 => h)(nm)(e))
     case Ch.Cod.fst{_, _, _, _, _} _:
       K.ft({Ev.Term.inst(K0, a) == Ev.Term.inst(K0, b) : Bk.Term}, e)
     case Ch.Cod.snd{+q, _, +k2} B.SndIs{+X, +K2, _, _, _, pk, eK}:
@@ -153,10 +116,6 @@ def made_tight(-T: Bk.Term, -X: Bk.Term, p: Sl.Made<T, X>, h: Sl.Tight(X)) -> Sl
       %Equal.sym(Bk.Term, T, Bk.Term.Rfl{}, e) : Sl.Tight(_)
       {==}
 
-def tight_two(+A: Bk.Term, +C: Bk.Term, +q: Bk.Quan, ha: Sl.Tight(A), hb: Sl.Tight(C)) -> Sl.Tight(Bk.Term.Tup{q, A, C}):
-  %Equal.sym(Nat, Mg.Term.loose(A), 0n, ha) : {Mg.Most(_, Mg.Term.loose(C)) == 0n : Nat}
-  hb
-
 def snd_go(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, la: St.Later<w, m, w1, m1>, -r: Ch.Want, -Y: Bk.Term, -Z: Bk.Term, q: St.May<m1, {Y == Z : Bk.Term}>, p: Went<c, w1, m1, r, Y>) -> Went<c, w, m, r, Z>:
   match p:
     case Went{w2, +m2, +y, +Y2, e, ok, +l2, py, so}:
@@ -172,19 +131,6 @@ def cod_tup.made(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -K2: Bk.Term
   match p:
     case St.Ran{w2, +m2, +t, +T, e, ok, la, pt, _, md, so}:
       Tupled{w2, m2, t, T, e, ok, la, pt, made_tight(T, Z, md, tz), B.may_map(m2, {T == Z : Bk.Term}, {Ev.Term.inst(K2, T) == Ev.Term.inst(K2, Z) : Bk.Term}, h => Equal.cong(Bk.Term, Bk.Term, h => Ev.Term.inst(K2, h), T, Z, h), so)}
-
-# the pair of X0 and X, or any term when k2 is not named
-def cod_tup(
-  -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, k2: Ch.Cod, +K2: Bk.Term, pk: B.CodIs(c, w, k2, K2), named: Bool, en: {Ch.Cod.is_named(k2) == named : Bool},
-  +q: U32, +x0: U32, +X0: Bk.Term, +x: U32, +X: Bk.Term, hq: B.IsQuan(q), p0: St.Is(c, w, x0, X0), t0: Sl.Tight(X0), px: St.Is(c, w, x, X), tx: Sl.Tight(X)
-) -> Tupled<c, w, m, Ch.Cod.tup(named, (St.st(m), x), q, x0), K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}>:
-  match named:
-    case True{}:
-      cod_tup.made(c, w, m, S.Mk.tup(St.st(m), q, x0, x), K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}, tight_two(X0, X, Mg.Quan.of(q), t0, tx),
-        Sl.mk_tup(c, w, m, ok, q, x0, x, X0, X, quan_keep(q, hq), p0, px, older(c, hc, x0), older(c, hc, x)))
-    case False{}:
-      Tupled{w, m, S.RFL(), Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), {==},
-        St.May.yes{cod_any(c, w, k2, K2, pk, Bk.Term.Rfl{}, Bk.Term.Tup{Mg.Quan.of(q), X0, X}, en)}}
 
 def Next(-c: St.Ctx, -k: Ch.Cod, -K0: Bk.Term) -> Type:
   @-w: Mg.Rows -> @+m: St.M -> @+ok: St.Ok<c, w, m> -> @p: B.CodIs(c, w, k, K0) -> @+x: U32 -> @+X: Bk.Term ->
@@ -224,4 +170,4 @@ def cod_go(
       %Equal.sym(Bk.Term, Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(K2, 1n, 1n), Bk.Term.Tup{Mg.Quan.of(q), Th.Term.up(X0), Bk.Term.Var{0n}}), X), Ev.Term.inst(K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}), TO.pair_inst(Mg.Quan.of(q), K2, X0, X)) : Went<c, w, m, Ch.Cod.go(k2, Ch.Cod.tup(Ch.Cod.is_named(k2), (St.st(m), x), q, x0)), _>
       cod_snd(c, w, m, Ch.Cod.tup(Ch.Cod.is_named(k2), (St.st(m), x), q, x0), k2, K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}, pk,
         w2 => m2 => ok2 => p => x2 => X2 => px2 => tx2 => cod_go(c, hc, k2, w2, m2, ok2, K2, p, x2, X2, px2, tx2),
-        cod_tup(c, hc, w, m, ok, k2, K2, pk, Ch.Cod.is_named(k2), {==}, q, x0, X0, x, X, hq, p0, t0, px, tx))
+        By.bool.of(Ch.Cod.is_named(k2), named => Tupled<c, w, m, Ch.Cod.tup(named, (St.st(m), x), q, x0), K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}>, en => cod_tup.made(c, w, m, S.Mk.tup(St.st(m), q, x0, x), K2, Bk.Term.Tup{Mg.Quan.of(q), X0, X}, (%Equal.sym(Nat, Mg.Term.loose(X0), 0n, t0) : {Mg.Most(_, Mg.Term.loose(X)) == 0n : Nat}; tx), Sl.mk_tup(c, w, m, ok, q, x0, x, X0, X, {\{SB.Shape2: +b0 => +b1 => +e2 => (%Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e2) : {S.Mask.keep(_) == _ : U32}; {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @b02: Bool -> @b12: Bool -> {S.Mask.keep(SB.W(b02, b12, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})) == SB.W(b02, b12, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}) : U32}}(b0, b1)); \{}} : @s2: SB.Shape2<q> -> {S.Mask.keep(q) == q : U32}}(quan_shape(q, hq)), p0, px, older(c, hc, x0), older(c, hc, x))), en => Tupled{w, m, S.RFL(), Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), {==}, St.May.yes{cod_any(c, w, k2, K2, pk, Bk.Term.Rfl{}, Bk.Term.Tup{Mg.Quan.of(q), X0, X}, en)}}))

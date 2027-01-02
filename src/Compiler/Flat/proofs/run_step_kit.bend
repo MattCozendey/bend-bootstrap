@@ -20,6 +20,7 @@ import ../../Drive/proofs/world_rounds.bend as Wr
 import ../impl.bend as Fa
 # the law run.sane is filled in this file
 import ../../Drive/proofs/run_sane.bend as Rs
+import ../../../Shared/proofs/split.bend as By
 
 # Codes that are stuck
 # --------------------
@@ -174,19 +175,10 @@ def or.use(c: Fl.Code, d: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -P: Fl.Cod
     case Fl.Code.min{_, _} _:
       b
 
-# the state s, from which the program does not go on, is the end of its run
-def runs.end.of(j: Nat, +p: Fs.Prog, +s: Fl.State, +e: Fl.State, -G: Fl.State -> Data, r: {Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step}, +k: {Kt.is_next(Fl.State.step(Fs.Prog.blocks(p), s)) == False{} : Bool}, g: G(e)) -> G(s):
-  match j:
-    case 0n:
-      %Equal.sym(Fl.State, s, e, Kt.next.inj(s, e, r)) : G(_)
-      g
-    case 1n+(+i):
-      Kt.no.next(G(s), i, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), s), k, e, r)
-
 def runs.end(+p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, +s: Fl.State, h: N.Runs(p, x, n, q, s), k: {Kt.is_next(Fl.State.step(Fs.Prog.blocks(p), s)) == False{} : Bool}) -> N.End.right(s, x, n, q):
   match h:
     case Tuple{+j, Tuple{+e, Tuple{r, Tuple{_, g}}}}:
-      runs.end.of(j, p, s, e, z => N.End.right(z, x, n, q), r, k, g)
+      By.nat(j, j2 => @r2: {Fl.State.run(j2, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step} -> N.End.right(s, x, n, q), r2 => (%Equal.sym(Fl.State, s, e, Kt.next.inj(s, e, r2)) : N.End.right(_, x, n, q); g), +i => r2 => Kt.no.next(N.End.right(s, x, n, q), i, Fs.Prog.blocks(p), Fl.State.step(Fs.Prog.blocks(p), s), k, e, r2))(r)
 
 # K is stuck where a right code is
 def stuck.back(+p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: N.Runs(p, x, n, q, Fl.State{Fl.Code.stuck{}, env, fs})) -> R.Stuck(x):

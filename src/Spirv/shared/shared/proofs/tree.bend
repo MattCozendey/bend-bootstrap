@@ -1,5 +1,6 @@
 import Base
 import ../tree.bend as Tr
+import ../../../../Shared/proofs/split.bend as By
 
 # Facts about the map from numbers
 # ================================
@@ -63,24 +64,8 @@ def Is(b: Bool) -> Type:
 def clash(-G: Type, h: {True{} == False{} : Bool}) -> G:
   Empty.absurd(G, (%h : Is(_); Unit{}))
 
-# the first bit is the last one that an order looks at
-def cmp.same(b: Bool, c: Cmp) -> {Cmp.is_eq(Word.cmp.fin(b, b, c)) == Cmp.is_eq(c) : Bool}:
-  match b c:
-    case True{} LT{}:
-      {==}
-    case True{} EQ{}:
-      {==}
-    case True{} GT{}:
-      {==}
-    case False{} LT{}:
-      {==}
-    case False{} EQ{}:
-      {==}
-    case False{} GT{}:
-      {==}
-
 def cmp.rest(b: Bool, +c: Cmp, h: {Cmp.is_eq(Word.cmp.fin(b, b, c)) == False{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
-  %cmp.same(b, c) : {_ == False{} : Bool}
+  %By.bool(b, b2 => {Cmp.is_eq(Word.cmp.fin(b2, b2, c)) == Cmp.is_eq(c) : Bool}, By.cmp(c, c2 => {Cmp.is_eq(Word.cmp.fin(True{}, True{}, c2)) == Cmp.is_eq(c2) : Bool}, {==}, {==}, {==}), By.cmp(c, c2 => {Cmp.is_eq(Word.cmp.fin(False{}, False{}, c2)) == Cmp.is_eq(c2) : Bool}, {==}, {==}, {==})) : {_ == False{} : Bool}
   h
 
 # what is at j after x went to another place k
@@ -124,15 +109,8 @@ def other(-V: Data, j: U32, k: U32, +x: V, t: Tr.Tree<V>, h: {U32.is_eq(j, k) ==
     case U32{a} U32{b}:
       other.go(V, 32n, a, b, x, t, h)
 
-def some.is(-V: Data, +x: V, m: Maybe<&2, V>) -> V:
-  match m:
-    case None{}:
-      x
-    case Some{y}:
-      y
-
 def some.inj(-V: Data, +x: V, +y: V, h: {Some{x} == Some{y} : Maybe<&2, V>}) -> {x == y : V}:
-  Equal.cong(Maybe<&2, V>, V, m => some.is(V, x, m), Some{x}, Some{y}, h)
+  Equal.cong(Maybe<&2, V>, V, m => By.maybe(V, m, m2 => V, x, y2 => y2), Some{x}, Some{y}, h)
 
 def Is.some(-V: Data, m: Maybe<&2, V>) -> Type:
   match m:

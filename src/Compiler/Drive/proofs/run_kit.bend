@@ -8,6 +8,7 @@ import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_nat.bend as T
 import ./run.bend as N
+import ../../../Shared/proofs/split.bend as By
 
 # Words
 # -----
@@ -15,17 +16,6 @@ import ./run.bend as N
 # no words are few
 def ever.zero(+x: R.Cx) -> R.Ever(x, 0n):
   (0n, (True{}, (R.Cx.words(x), ({==}, {==}))))
-
-def max.one.s(b: Bool, +v: Nat, +w: Nat, e: R.Data.if(b, {Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat})) -> N.Alt({Nat.max(1n+v, 1n+w) == 1n+v : Nat}, {Nat.max(1n+v, 1n+w) == 1n+w : Nat}):
-  match b:
-    case True{}:
-      (b, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v, w), v, e))
-    case False{}:
-      (b, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v, w), w, e))
-
-def max.one.of(+v: Nat, +w: Nat, h: N.Alt({Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat})) -> N.Alt({Nat.max(1n+v, 1n+w) == 1n+v : Nat}, {Nat.max(1n+v, 1n+w) == 1n+w : Nat}):
-  (b, e) = h
-  max.one.s(b, v, w, e)
 
 # the larger number is one of the two
 def max.one(v: Nat, w: Nat) -> N.Alt({Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat}):
@@ -35,23 +25,10 @@ def max.one(v: Nat, w: Nat) -> N.Alt({Nat.max(v, w) == v : Nat}, {Nat.max(v, w) 
     case 1n+v0 0n:
       (True{}, {==})
     case 1n+(+v0) 1n+(+w0):
-      max.one.of(v0, w0, max.one(v0, w0))
-
-def ever.max.if(b: Bool, +x: R.Cx, +v: Nat, +w: Nat, hv: R.Ever(x, v), hw: R.Ever(x, w), e: R.Data.if(b, {Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat})) -> R.Ever(x, Nat.max(v, w)):
-  match b:
-    case True{}:
-      %Equal.sym(Nat, Nat.max(v, w), v, e) : R.Ever(x, _)
-      hv
-    case False{}:
-      %Equal.sym(Nat, Nat.max(v, w), w, e) : R.Ever(x, _)
-      hw
-
-def ever.max.of(+x: R.Cx, +v: Nat, +w: Nat, hv: R.Ever(x, v), hw: R.Ever(x, w), h: N.Alt({Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat})) -> R.Ever(x, Nat.max(v, w)):
-  (b, e) = h
-  ever.max.if(b, x, v, w, hv, hw, e)
+      {\{Tuple: b => e => By.bool(b, b2 => @e2: R.Data.if(b2, {Nat.max(v0, w0) == v0 : Nat}, {Nat.max(v0, w0) == w0 : Nat}) -> N.Alt({Nat.max(1n+v0, 1n+w0) == 1n+v0 : Nat}, {Nat.max(1n+v0, 1n+w0) == 1n+w0 : Nat}), e2 => (True{}, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v0, w0), v0, e2)), e2 => (False{}, Equal.cong(Nat, Nat, n => 1n+n, Nat.max(v0, w0), w0, e2)))(e); \{}} : @h2: N.Alt({Nat.max(v0, w0) == v0 : Nat}, {Nat.max(v0, w0) == w0 : Nat}) -> N.Alt({Nat.max(1n+v0, 1n+w0) == 1n+v0 : Nat}, {Nat.max(1n+v0, 1n+w0) == 1n+w0 : Nat})}(max.one(v0, w0))
 
 def ever.max(+x: R.Cx, +v: Nat, +w: Nat, hv: R.Ever(x, v), hw: R.Ever(x, w)) -> R.Ever(x, Nat.max(v, w)):
-  ever.max.of(x, v, w, hv, hw, max.one(v, w))
+  {\{Tuple: b => e => By.bool(b, b2 => @e2: R.Data.if(b2, {Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat}) -> R.Ever(x, Nat.max(v, w)), e2 => (%Equal.sym(Nat, Nat.max(v, w), v, e2) : R.Ever(x, _); hv), e2 => (%Equal.sym(Nat, Nat.max(v, w), w, e2) : R.Ever(x, _); hw))(e); \{}} : @h2: N.Alt({Nat.max(v, w) == v : Nat}, {Nat.max(v, w) == w : Nat}) -> R.Ever(x, Nat.max(v, w))}(max.one(v, w))
 
 # Runs
 # ----

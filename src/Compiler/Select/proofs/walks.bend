@@ -11,6 +11,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Sl
 import ./same.bend as Sm
 import ../../Native/proofs/same.bend as Sam
+import ../../../Shared/proofs/split.bend as By
 
 # Blocks
 # ------
@@ -108,42 +109,11 @@ def Is.new(+h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block) -> Data:
 def Made(+h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +f: Nt.Fun) -> Data:
   Either<&2, &2, {f == Sl.Block.fun(b) : Nt.Fun}, K.P2(Is.new(h, all, b), {f == Sl.Fun.fast(b) : Nt.Fun})>
 
-def new.is(b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>, +u: Nat, +v: Nat, +e: {Sl.Walk.is(Sl.Walk.new{u, v}, h, all, b) == True{} : Bool}) -> Is.new(h, all, b):
-  match b:
-    case Fl.Block{+f, +w, +n, +c}:
-      +a = Sl.Block.same(b, f, Fl.Way.run{}, 3n, Sl.Code.new(f, Nt.Home.fn(h, u)))
-      +b1 = Sl.Blocks.has(all, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}})
-      +b2 = Sl.Blocks.has(all, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})
-      +e2 = {K.and.r(a, b1 && b2, e) : {(b1 && b2) == True{} : Bool}}
-      (f, (u, (v, ((has.eq(List.get(&2, Fl.Block, all, u), Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}, K.and.l(b1, b2, e2)),
-        has.eq(List.get(&2, Fl.Block, all, v), Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}, K.and.r(b1, b2, e2))),
-        block.eq(b, f, Fl.Way.run{}, 3n, Sl.Code.new(f, Nt.Home.fn(h, u)), K.and.l(a, b1 && b2, e))))))
-
-def walk.made(t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +e: {Sl.Walk.is(t, h, all, b) == True{} : Bool}) -> Made(h, all, b, Sl.Fun.walk(t, b)):
-  match t:
-    case Sl.Walk.new{+u, +v}:
-      Inr{(new.is(b, h, all, u, v, e), {==})}
-    case Sl.Walk.size{_, _}:
-      Inl{{==}}
-    case Sl.Walk.get{_, _}:
-      Inl{{==}}
-    case Sl.Walk.set{_, _}:
-      Inl{{==}}
-    case Sl.Walk.none{}:
-      Inl{{==}}
-
-def sure.made(z: Bool, +t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, +e: {Sl.Walk.is(t, h, all, b) == z : Bool}) -> Made(h, all, b, Sl.Fun.walk(Sl.Walk.if(z, t), b)):
-  match z:
-    case True{}:
-      walk.made(t, h, all, b, e)
-    case False{}:
-      Inl{{==}}
-
-def block.made(b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Made(h, all, b, Sl.Fun.walk(Sl.Walk.of(h, all, b), b)):
+def block.made(+b: Fl.Block, +h: Nt.Home, +all: List<&2, Fl.Block>) -> Made(h, all, b, Sl.Fun.walk(Sl.Walk.of(h, all, b), b)):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
       +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
-      sure.made(Sl.Walk.is(t, h, all, b), t, h, all, b, {==})
+      By.bool.of(Sl.Walk.is(t, h, all, b), z => Made(h, all, b, Sl.Fun.walk(Sl.Walk.if(z, t), b)), +e => {\{Sl.Walk.new: +u => +v => +e4 => Inr{({\{Fl.Block: +f2 => +w2 => +n2 => +c2 => +e3 => (+a = Sl.Block.same(Fl.Block{f2, w2, n2, c2}, f2, Fl.Way.run{}, 3n, Sl.Code.new(f2, Nt.Home.fn(h, u))); +b1 = Sl.Blocks.has(all, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f2, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}); +b2 = Sl.Blocks.has(all, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}); +e2 = {K.and.r(a, b1 && b2, e3) : {(b1 && b2) == True{} : Bool}}; (f2, (u, (v, ((has.eq(List.get(&2, Fl.Block, all, u), Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f2, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}, K.and.l(b1, b2, e2)), has.eq(List.get(&2, Fl.Block, all, v), Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}, K.and.r(b1, b2, e2))), block.eq(Fl.Block{f2, w2, n2, c2}, f2, Fl.Way.run{}, 3n, Sl.Code.new(f2, Nt.Home.fn(h, u)), K.and.l(a, b1 && b2, e3))))))); \{}} : @b3: Fl.Block -> @+e3: {Sl.Walk.is(Sl.Walk.new{u, v}, h, all, b3) == True{} : Bool} -> Is.new(h, all, b3)}(b, e4), {==})}; \{Sl.Walk.size: _ => _ => +e4 => Inl{{==}}; \{Sl.Walk.get: _ => _ => +e4 => Inl{{==}}; \{Sl.Walk.set: _ => _ => +e4 => Inl{{==}}; \{Sl.Walk.none: +e4 => Inl{{==}}; \{}}}}}} : @t2: Sl.Walk -> @+e4: {Sl.Walk.is(t2, h, all, b) == True{} : Bool} -> Made(h, all, b, Sl.Fun.walk(t2, b))}(t, e), +e => Inl{{==}})
 
 def Each(+h: Nt.Home, +all: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>) -> Data:
   match bs fs:
@@ -168,13 +138,6 @@ def walk.are(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>) -> E
     case Con{+b, +r}:
       (block.made(b, h, all), walk.are(r, h, all))
 
-def if.are(z: Bool, +bs: List<&2, Fl.Block>) -> Each(Sl.Blocks.home(bs), bs, bs, Sl.Funs.if(z, bs)):
-  match z:
-    case True{}:
-      walk.are(bs, Sl.Blocks.home(bs), bs)
-    case False{}:
-      each.are(bs, Sl.Blocks.home(bs), bs)
-
 # FACT
 def funs.are(+bs: List<&2, Fl.Block>) -> Each(Sl.Blocks.home(bs), bs, bs, Sl.Blocks.sel(bs)):
-  if.are(Sl.Blocks.are_open(bs), bs)
+  By.bool(Sl.Blocks.are_open(bs), z => Each(Sl.Blocks.home(bs), bs, bs, Sl.Funs.if(z, bs)), walk.are(bs, Sl.Blocks.home(bs), bs), each.are(bs, Sl.Blocks.home(bs), bs))

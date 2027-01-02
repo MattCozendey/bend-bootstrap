@@ -190,19 +190,11 @@ law atoms.ok:
   for e: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs)
   Got.is(Dr.Tab.atoms(t, ss), x, env, r, xs)
 
-# Templates
-# ---------
-
-# the template h with the values as is the function or the thunk v
-def Closes(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -x: R.Cx, -env: Fl.Val, -v: Cd.Val) -> Data:
-  Sigma<&2, &2, Fl.Val, us => Sigma<&2, &2, Cd.Val, ys =>
-    R.P2(R.Atoms.are(R.Cx.env(x), env, as, us, ys), R.Is(R.Clo.den(h, R.Cx.defs(x), us, ys), v))>>
-
 # m makes the function or the thunk v, or a name must be built first
 def Made.closes(m: Dr.Made, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
   match m:
     case Dr.Made.ok{h, as}:
-      Closes(h, as, x, env, v)
+      Sigma<&2, &2, Fl.Val, us => Sigma<&2, &2, Cd.Val, ys => R.P2(R.Atoms.are(R.Cx.env(x), env, as, us, ys), R.Is(R.Clo.den(h, R.Cx.defs(x), us, ys), v))>>
     case Dr.Made.miss{i, _}:
       R.Named(r, i)
     case Dr.Made.no{}:

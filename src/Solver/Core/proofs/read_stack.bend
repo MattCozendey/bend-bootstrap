@@ -118,20 +118,10 @@ def tm_rows(-N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, -t: U32, 
     case Tm{p, o}:
       Tm{Mg.Is.up(N, w, w2, x, t, T, p), o}
 
-def ls_rows(-N: Mg.Names, -w: Mg.Rows, -w2: Mg.Rows, x: Mg.Ext<w, w2>, -t: U32, -ks: List<&2, Mg.Name>, p: Ls<N, w, t, ks>) -> Ls<N, w2, t, ks>:
-  match p:
-    case Ls{p, c, o}:
-      Ls{Mg.Labs.up(N, w, w2, x, Mg.Idx(t), ks, p), c, o}
-
 def tm_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Tm<N, w, t, T>) -> Tm<Rk.Named(N, k), w, t, T>:
   match p:
     case Tm{p, o}:
       Tm{Rk.is_named(N, no, k, w, t, T, p), o}
-
-def ls_named(-N: Mg.Names, no: St.NamesOk<N>, -k: Mg.Name, -w: Mg.Rows, -t: U32, -ks: List<&2, Mg.Name>, p: Ls<N, w, t, ks>) -> Ls<Rk.Named(N, k), w, t, ks>:
-  match p:
-    case Ls{p, c, o}:
-      Ls{Rk.labs_named(N, no, k, w, Mg.Idx(t), ks, p), c, o}
 
 def at_sub(-l: Se.Lts, -l2: Se.Lts, s: Se.Sub<l, l2>, -i: U32, -k: Mg.Name, a: Rn.At<l, i, k>) -> Rn.At<l2, i, k>:
   match a:
@@ -149,7 +139,7 @@ def sk_rows(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<
     case Con{Bk.Item.name{+k}, +its}:
       top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => p, r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
     case Con{Bk.Item.names{+ks}, +its}:
-      top_map(x => Ls<N, w, x, ks>, x => Ls<N, w2, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => ls_rows(N, w, w2, e, x, ks, p), r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
+      top_map(x => Ls<N, w, x, ks>, x => Ls<N, w2, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => {\{Ls: p2 => c => o2 => Ls{Mg.Labs.up(N, w, w2, e, Mg.Idx(x), ks, p2), c, o2}; \{}} : @p3: Ls<N, w, x, ks> -> Ls<N, w2, x, ks>}(p), r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
     case Con{Bk.Item.bool{+b}, +its}:
       top_map(x => {x == Fl(b) : U32}, x => {x == Fl(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => p, r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
     case Con{Bk.Item.term{+T}, +its}:
@@ -170,7 +160,7 @@ def sk_named(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List
     case Con{Bk.Item.name{+k}, +its}:
       top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.names{+ks}, +its}:
-      top_map(x => Ls<N, w, x, ks>, x => Ls<Rk.Named(N, k0), w, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => ls_named(N, no, k0, w, x, ks, p), r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
+      top_map(x => Ls<N, w, x, ks>, x => Ls<Rk.Named(N, k0), w, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => {\{Ls: p2 => c => o2 => Ls{Rk.labs_named(N, no, k0, w, Mg.Idx(x), ks, p2), c, o2}; \{}} : @p3: Ls<N, w, x, ks> -> Ls<Rk.Named(N, k0), w, x, ks>}(p), r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.bool{+b}, +its}:
       top_map(x => {x == Fl(b) : U32}, x => {x == Fl(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.term{+T}, +its}:

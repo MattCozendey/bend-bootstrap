@@ -10,6 +10,7 @@ import ../impl.bend as Dr
 import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./code_kit.bend as Ki
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -198,18 +199,10 @@ def parts.at(ps: List<&2, Dr.Part>, +hi: Nat, -E: List<&2, Dr.Sym>, +i: Nat, h: 
           e => tree.at(t, lo, hi, E, i, g, e, b),
           e => parts.at(rest, lo, E, i, k, le.no(lo, i, e))))
 
-def env.at(e: Dr.Env, +E: List<&2, Dr.Sym>, +i: Nat, h: Env.has(e, E)) -> {Dr.Env.at(e, i) == Dr.Syms.at(E, i) : Dr.Sym}:
-  match e:
-    case Dr.Env{+n, +ps}:
-      Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), {Dr.Env.at(Dr.Env{n, ps}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, q => g =>
-        pick.is(~Dr.Sym, Nat.is_lt(i, n), Dr.Parts.at(ps, i), Dr.Sym.nil(), Dr.Syms.at(E, i),
-          e => parts.at(ps, n, E, i, g, e),
-          e => at.end(E, i, (%q : {Nat.is_lt(i, _) == False{} : Bool}; e))))
-
 def env.sym(+e: Dr.Env, +E: List<&2, Dr.Sym>, a: Cd.Atom, h: Env.has(e, E)) -> {Dr.Env.sym(e, a) == Dr.Atom.sym(E, a) : Dr.Sym}:
   match a:
     case Cd.Atom.loc{+i}:
-      env.at(e, E, i, h)
+      {\{Dr.Env: +n => +ps => h2 => Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), {Dr.Env.at(Dr.Env{n, ps}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h2, q => g => pick.is(~Dr.Sym, Nat.is_lt(i, n), Dr.Parts.at(ps, i), Dr.Sym.nil(), Dr.Syms.at(E, i), e2 => parts.at(ps, n, E, i, g, e2), e2 => at.end(E, i, (%q : {Nat.is_lt(i, _) == False{} : Bool}; e2)))); \{}} : @e3: Dr.Env -> @h2: Env.has(e3, E) -> {Dr.Env.at(e3, i) == Dr.Syms.at(E, i) : Dr.Sym}}(e, h)
     case Cd.Atom.lab{_}:
       {==}
     case Cd.Atom.rfl{}:
@@ -244,22 +237,13 @@ def parts.more(ps: List<&2, Dr.Part>, -hi: Nat, +E: List<&2, Dr.Sym>, -s: Dr.Sym
       (a, c) = h
       (tree.more(t, b, hi, E, s, a), parts.more(rest, b, E, s, c))
 
-def pick.parts(z: Bool, -a: List<&2, Dr.Part>, -b: List<&2, Dr.Part>, -hi: Nat, -E: List<&2, Dr.Sym>, x: Parts.has(a, hi, E), y: Parts.has(b, hi, E)) -> Parts.has(Dr.Bit.pick(~List<&2, Dr.Part>, z, u => a, u => b), hi, E):
-  match z:
-    case True{}:
-      x
-    case False{}:
-      y
-
 def parts.add(ps: List<&2, Dr.Part>, +z: Nat, +b: Nat, +t: Dr.Tree, -hi: Nat, -E: List<&2, Dr.Sym>, h: Parts.has(ps, b, E), +g: Tree.has(t, b, hi, E)) -> Parts.has(Dr.Parts.add(ps, z, b, t), hi, E):
   match ps:
     case Nil{}:
       (g, h)
     case Con{Dr.Part{+y, +a, +s}, +rest}:
       Ki.p2.use(Tree.has(s, a, b, E), Parts.has(rest, a, E), Parts.has(Dr.Parts.add(ps, z, b, t), hi, E), h, k => q =>
-        pick.parts(Nat.is_eq(y, z), Dr.Parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}), Con{Dr.Part{z, b, t}, ps}, hi, E,
-          parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}, hi, E, q, (k, g)),
-          (g, (k, q))))
+        By.bool(Nat.is_eq(y, z), z2 => Parts.has(Dr.Bit.pick(~List<&2, Dr.Part>, z2, u => Dr.Parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}), u => Con{Dr.Part{z, b, t}, ps}), hi, E), parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}, hi, E, q, (k, g)), (g, (k, q))))
 
 def env.add(e: Dr.Env, +E: List<&2, Dr.Sym>, +s: Dr.Sym, h: Env.has(e, E)) -> Env.has(Dr.Env.add(e, s), Dr.Syms.snoc(E, s)):
   match e:
@@ -294,18 +278,11 @@ def tree.syms(t: Dr.Tree, +lo: Nat, +hi: Nat, +E: List<&2, Dr.Sym>, h: Tree.has(
       %Equal.sym(List<&2, Dr.Sym>, Dr.Tree.syms(r, From(hi, E)), From(m, E), tree.syms(r, m, hi, E, b)) : {Dr.Tree.syms(l, _) == From(lo, E) : List<&2, Dr.Sym>}
       tree.syms(l, lo, m, E, a)
 
-def from.zero(E: List<&2, Dr.Sym>) -> {From(0n, E) == E : List<&2, Dr.Sym>}:
-  match E:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def parts.syms(ps: List<&2, Dr.Part>, +hi: Nat, +E: List<&2, Dr.Sym>, h: Parts.has(ps, hi, E)) -> {Dr.Parts.syms(ps, From(hi, E)) == E : List<&2, Dr.Sym>}:
   match ps:
     case Nil{}:
       %Equal.sym(Nat, hi, 0n, h) : {From(_, E) == E : List<&2, Dr.Sym>}
-      from.zero(E)
+      {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @E2: List<&2, Dr.Sym> -> {From(0n, E2) == E2 : List<&2, Dr.Sym>}}(E)
     case Con{Dr.Part{_, +b, +t}, +rest}:
       (a, c) = h
       %Equal.sym(List<&2, Dr.Sym>, Dr.Tree.syms(t, From(hi, E)), From(b, E), tree.syms(t, b, hi, E, a)) : {Dr.Parts.syms(rest, _) == E : List<&2, Dr.Sym>}

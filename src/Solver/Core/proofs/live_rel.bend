@@ -16,6 +16,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # The guards of the core as guards of the kernel
 # ==============================================
@@ -294,40 +295,17 @@ def Ghits(g: L.Guard) -> L.Hits:
 def Under(-g: L.Guard, -k: Nat, -l: U32) -> Data:
   {U32.to_nat(l) == Nat.add(U32.to_nat(Gdepth(g)), k) : Nat}
 
-def under_sub(+depth: U32, +k: Nat, +l: U32, +h: {U32.to_nat(l) == Nat.add(U32.to_nat(depth), k) : Nat}) -> {U32.sub(l, depth) == U.U(k) : U32}:
-  +d = U32.to_nat(depth)
-  %u_to(l) : {U32.sub(_, depth) == U.U(k) : U32}
-  %u_to(depth) : {U32.sub(U.U(U32.to_nat(l)), _) == U.U(k) : U32}
-  %Equal.sym(Nat, U32.to_nat(l), Nat.add(d, k), h) : {U32.sub(U.U(_), U.U(U32.to_nat(depth))) == U.U(k) : U32}
-  Equal.trans(U32, U32.sub(U.U(Nat.add(d, k)), U.U(d)), U.U(Nat.sub(Nat.add(d, k), d)), U.U(k),
-    U.sub(Nat.add(d, k), d, K.le.add(d, k)),
-    Equal.cong(Nat, U32, x => U.U(x), Nat.sub(Nat.add(d, k), d), k, K.sub.add(d, k)))
-
-def under_fits(+depth: U32, +k: Nat, +l: U32, +h: {U32.to_nat(l) == Nat.add(U32.to_nat(depth), k) : Nat}) -> Tr(N.fits(32n, k)):
-  N.fits.part(U32.to_nat(depth), 32n, k, (%h : Tr(N.fits(32n, _)); Dou.fits.u32(l)))
-
-def tag_if(b: Bool, +tags: List<&2, L.Tag>, +i: U32, +k: Nat, +fk: Tr(N.fits(32n, k)), +e: {Nat.is_lt(U32.to_nat(i), k) == b : Bool}) -> {tg(L.Tag.if(b, tags, U32.sub(i, U.U(k)))) == Past(b, tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      +n = U32.to_nat(i)
-      %u_to(i) : {tg(L.Tags.get(tags, U32.to_nat(U32.sub(_, U.U(k))))) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
-      %Equal.sym(U32, U32.sub(U.U(n), U.U(k)), U.U(Nat.sub(n, k)), U.sub(n, k, K.lt.not(n, k, e))) : {tg(L.Tags.get(tags, U32.to_nat(_))) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
-      %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(n, k))), Nat.sub(n, k), U321.to.from(Nat.sub(n, k), N.fits.le(32n, Nat.sub(n, k), n, sub_le(n, k), Dou.fits.u32(i)))) : {tg(L.Tags.get(tags, _)) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}
-      tags_get(tags, Nat.sub(n, k))
-
 def tag_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -d: Nat, g: L.Guard, +k: Nat, +l: U32, +i: U32, h: Under(g, k, l)) -> {tg(L.Guard.tag(g, l, i)) == Lv.Tags.at(Lv.Guard.tags(gd(N, ds, d, g, k)), U32.to_nat(i)) : Maybe<&2, Lv.Piece>}:
   match g:
     case L.Guard{+depth, +tags, _, _, _}:
       +h = h
-      +fk = under_fits(depth, k, l, h)
+      +fk = N.fits.part(U32.to_nat(depth), 32n, k, (%h : Tr(N.fits(32n, _)); Dou.fits.u32(l)))
       %Equal.sym(Maybe<&2, Lv.Piece>, Lv.Tags.at(Nones(k, tgs(tags)), U32.to_nat(i)), Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)), at_nones(k, tgs(tags), U32.to_nat(i))) : {tg(L.Tag.if(U32.is_lt(i, U32.sub(l, depth)), tags, U32.sub(i, U32.sub(l, depth)))) == _ : Maybe<&2, Lv.Piece>}
-      %Equal.sym(U32, U32.sub(l, depth), U.U(k), under_sub(depth, k, l, h)) : {tg(L.Tag.if(U32.is_lt(i, _), tags, U32.sub(i, _))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
+      %Equal.sym(U32, U32.sub(l, depth), U.U(k), (+d2 = U32.to_nat(depth); %u_to(l) : {U32.sub(_, depth) == U.U(k) : U32}; %u_to(depth) : {U32.sub(U.U(U32.to_nat(l)), _) == U.U(k) : U32}; %Equal.sym(Nat, U32.to_nat(l), Nat.add(d2, k), h) : {U32.sub(U.U(_), U.U(U32.to_nat(depth))) == U.U(k) : U32}; Equal.trans(U32, U32.sub(U.U(Nat.add(d2, k)), U.U(d2)), U.U(Nat.sub(Nat.add(d2, k), d2)), U.U(k), U.sub(Nat.add(d2, k), d2, K.le.add(d2, k)), Equal.cong(Nat, U32, x => U.U(x), Nat.sub(Nat.add(d2, k), d2), k, K.sub.add(d2, k))))) : {tg(L.Tag.if(U32.is_lt(i, _), tags, U32.sub(i, _))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
       %Equal.sym(Bool, U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), k),
         (%U321.to.from(k, fk) : Bl(U32.is_lt(i, U.U(k)), Nat.is_lt(U32.to_nat(i), _)); lt_u(i, U.U(k)))
         ) : {tg(L.Tag.if(_, tags, U32.sub(i, U.U(k)))) == Past(Nat.is_lt(U32.to_nat(i), k), tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}
-      tag_if(Nat.is_lt(U32.to_nat(i), k), tags, i, k, fk, {==})
+      By.bool.of(Nat.is_lt(U32.to_nat(i), k), b => {tg(L.Tag.if(b, tags, U32.sub(i, U.U(k)))) == Past(b, tgs(tags), Nat.sub(U32.to_nat(i), k)) : Maybe<&2, Lv.Piece>}, +e => {==}, +e => (+n = U32.to_nat(i); %u_to(i) : {tg(L.Tags.get(tags, U32.to_nat(U32.sub(_, U.U(k))))) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}; %Equal.sym(U32, U32.sub(U.U(n), U.U(k)), U.U(Nat.sub(n, k)), U.sub(n, k, K.lt.not(n, k, e))) : {tg(L.Tags.get(tags, U32.to_nat(_))) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}; %Equal.sym(Nat, U32.to_nat(U.U(Nat.sub(n, k))), Nat.sub(n, k), U321.to.from(Nat.sub(n, k), N.fits.le(32n, Nat.sub(n, k), n, sub_le(n, k), Dou.fits.u32(i)))) : {tg(L.Tags.get(tags, _)) == Lv.Tags.at(tgs(tags), Nat.sub(n, k)) : Maybe<&2, Lv.Piece>}; tags_get(tags, Nat.sub(n, k))))
 
 def tag_is(t: L.Tag, +j: U32, +p: L.Path) -> Bl(L.Tag.is(t, j, p), Lv.Piece.is(tg(t), U32.to_nat(j), pth(p))):
   match t:
@@ -352,47 +330,6 @@ def known_is(-c: St.Ctx, no: St.NamesOk<St.Ctx.N(c)>) -> {Known(c, no) == St.Ctx
 def Same(+N: Mg.Names, i: U32, j: U32) -> Bool:
   Sd.Name.is_eq(Mg.Names.get(N, i), Mg.Names.get(N, j))
 
-def name_up(-c: St.Ctx, -N: Mg.Names, en: {N == St.Ctx.N(c) : Mg.Names}, -i: U32, -j: U32, e: {Mg.Names.get(N, i) == Mg.Names.get(N, j) : Mg.Name}) -> {Mg.Names.get(St.Ctx.N(c), i) == Mg.Names.get(St.Ctx.N(c), j) : Mg.Name}:
-  %en : {Mg.Names.get(_, i) == Mg.Names.get(_, j) : Mg.Name}
-  e
-
-def name_no(b: Bool, -c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, +i: U32, +j: U32, hi: Tr(Mg.Names.has(St.Ctx.N(c), i)), hj: Tr(Mg.Names.has(St.Ctx.N(c), j)), ne: Fa(U32.is_eq(i, j)), +e: {Same(Known(c, no), i, j) == b : Bool}) -> Fa(b):
-  match b:
-    case True{}:
-      +N = Known(c, no)
-      x = name_up(c, N, known_is(c, no), i, j, Np.name.eq(Mg.Names.get(N, i), Mg.Names.get(N, j), e))
-      %ne : Bl(b, _)
-      %Sl.name_ne(c, no, i, j, hi, hj, x) : Bl(b, U32.is_eq(i, _))
-      sym_b(U32.is_eq(i, i), b, Q.eq.same(i))
-    case False{}:
-      {==}
-
-def name_go(b: Bool, -c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, +i: U32, +j: U32, hi: Tr(Mg.Names.has(St.Ctx.N(c), i)), hj: Tr(Mg.Names.has(St.Ctx.N(c), j)), +e: {U32.is_eq(i, j) == b : Bool}) -> Bl(Same(Known(c, no), i, j), b):
-  match b:
-    case True{}:
-      %Q.eq.of(i, j, e) : Tr(Same(Known(c, no), i, _))
-      Np.name.refl(Mg.Names.get(Known(c, no), i))
-    case False{}:
-      name_no(Same(Known(c, no), i, j), c, no, i, j, hi, hj, e, {==})
-
-# numbers of names are the same as their names are
-def name_is(-c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, +i: U32, +j: U32, hi: Tr(Mg.Names.has(St.Ctx.N(c), i)), hj: Tr(Mg.Names.has(St.Ctx.N(c), j))) -> Bl(Same(St.Ctx.N(c), i, j), U32.is_eq(i, j)):
-  %known_is(c, no) : Bl(Same(_, i, j), U32.is_eq(i, j))
-  name_go(U32.is_eq(i, j), c, no, i, j, hi, hj, {==})
-
-def and_swap(a: Bool, b: Bool, c: Bool) -> Bl(Bool.and(Bool.and(a, b), c), Bool.and(Bool.and(a, c), b)):
-  match a b c:
-    case True{} True{} True{}:
-      {==}
-    case True{} True{} False{}:
-      {==}
-    case True{} False{} True{}:
-      {==}
-    case True{} False{} False{}:
-      {==}
-    case False{} b c:
-      {==}
-
 def hits_has(-c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, hits: L.Hits, +j: U32, +p: L.Path, +k: U32, +hk: Tr(Mg.Names.has(St.Ctx.N(c), k)), +ho: HitsOk(St.Ctx.N(c), hits)) -> Bl(L.Hits.has(hits, j, p, k), Lv.Hits.has(hs(St.Ctx.N(c), hits), U32.to_nat(j), pth(p), Mg.Names.get(St.Ctx.N(c), k))):
   match hits:
     case L.Hits.nil{}:
@@ -400,7 +337,7 @@ def hits_has(-c: St.Ctx, +no: St.NamesOk<St.Ctx.N(c)>, hits: L.Hits, +j: U32, +p
     case L.Hits.at{+i, +q, +h, +rest}:
       +hh = fst(Tr(Mg.Names.has(St.Ctx.N(c), h)), HitsOk(St.Ctx.N(c), rest), ho)
       %hits_has(c, no, rest, j, p, k, hk, snd(Tr(Mg.Names.has(St.Ctx.N(c), h)), HitsOk(St.Ctx.N(c), rest), ho)) : Bl(L.Hits.has(hits, j, p, k), Bool.or(Bool.and(Bool.and(Nat.is_eq(U32.to_nat(i), U32.to_nat(j)), Lv.Path.is_eq(pth(q), pth(p))), Same(St.Ctx.N(c), h, k)), _))
-      %sym_b(Same(St.Ctx.N(c), h, k), U32.is_eq(h, k), name_is(c, no, h, k, hh, hk)) : Bl(L.Hits.has(hits, j, p, k), Bool.or(Bool.and(Bool.and(Nat.is_eq(U32.to_nat(i), U32.to_nat(j)), Lv.Path.is_eq(pth(q), pth(p))), _), L.Hits.has(rest, j, p, k)))
+      %sym_b(Same(St.Ctx.N(c), h, k), U32.is_eq(h, k), (%known_is(c, no) : Bl(Same(_, h, k), U32.is_eq(h, k)); By.bool.of(U32.is_eq(h, k), b => Bl(Same(Known(c, no), h, k), b), +e => (%Q.eq.of(h, k, e) : Tr(Same(Known(c, no), h, _)); Np.name.refl(Mg.Names.get(Known(c, no), h))), +e => By.bool.of(Same(Known(c, no), h, k), b2 => Fa(b2), +e2 => (+N = Known(c, no); x2 = {(%known_is(c, no) : {Mg.Names.get(_, h) == Mg.Names.get(_, k) : Mg.Name}; Np.name.eq(Mg.Names.get(N, h), Mg.Names.get(N, k), e2)) : {Mg.Names.get(St.Ctx.N(c), h) == Mg.Names.get(St.Ctx.N(c), k) : Mg.Name}}; %e : Bl(True{}, _); %Sl.name_ne(c, no, h, k, hh, hk, x2) : Bl(True{}, U32.is_eq(h, _)); sym_b(U32.is_eq(h, h), True{}, Q.eq.same(h))), +e2 => {==})))) : Bl(L.Hits.has(hits, j, p, k), Bool.or(Bool.and(Bool.and(Nat.is_eq(U32.to_nat(i), U32.to_nat(j)), Lv.Path.is_eq(pth(q), pth(p))), _), L.Hits.has(rest, j, p, k)))
       %path_flip(p, q) : Bl(L.Hits.has(hits, j, p, k), Bool.or(Bool.and(Bool.and(Nat.is_eq(U32.to_nat(i), U32.to_nat(j)), _), U32.is_eq(h, k)), L.Hits.has(rest, j, p, k)))
       %eq_u(i, j) : Bl(L.Hits.has(hits, j, p, k), Bool.or(Bool.and(Bool.and(_, L.Path.same(p, q)), U32.is_eq(h, k)), L.Hits.has(rest, j, p, k)))
-      Equal.cong(Bool, Bool, x => Bool.or(x, L.Hits.has(rest, j, p, k)), Bool.and(Bool.and(U32.is_eq(i, j), U32.is_eq(h, k)), L.Path.same(p, q)), Bool.and(Bool.and(U32.is_eq(i, j), L.Path.same(p, q)), U32.is_eq(h, k)), and_swap(U32.is_eq(i, j), U32.is_eq(h, k), L.Path.same(p, q)))
+      Equal.cong(Bool, Bool, x => Bool.or(x, L.Hits.has(rest, j, p, k)), Bool.and(Bool.and(U32.is_eq(i, j), U32.is_eq(h, k)), L.Path.same(p, q)), Bool.and(Bool.and(U32.is_eq(i, j), L.Path.same(p, q)), U32.is_eq(h, k)), {\{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: b3 => c2 => {==}; \{}}} : @a2: Bool -> @b4: Bool -> @c3: Bool -> Bl(Bool.and(Bool.and(a2, b4), c3), Bool.and(Bool.and(a2, c3), b4))}(U32.is_eq(i, j), U32.is_eq(h, k), L.Path.same(p, q)))

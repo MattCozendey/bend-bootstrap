@@ -17,26 +17,14 @@ import ../spec.bend as Sp
 import ../../../Build/proofs/kit.bend as K
 import ./walk_codes.bend as Cd
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 def Fs() -> Data:
   Maybe<&2, List<&2, Sp.Function>>
 
-# Numbers
-# -------
-
-def ne.if(b: Bool, +n: Nat, +m: Nat, +fn: {Nw.fits(32n, n) == True{} : Bool}, +fm: {Nw.fits(32n, m) == True{} : Bool}, h: {Nat.is_eq(m, n) == False{} : Bool}, e: {U32.is_eq(U32.from_nat(n), U32.from_nat(m)) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      +s = {Q.eq.of(U32.from_nat(n), U32.from_nat(m), e) : {U32.from_nat(n) == U32.from_nat(m) : U32}}
-      +q = {Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, fn)),
-        (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), s) : {U32.to_nat(_) == m : Nat}; U321.to.from(m, fm))) : {n == m : Nat}}
-      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Nat.is_eq(m, n), False{}, Equal.sym(Bool, Nat.is_eq(m, n), b, (%Equal.sym(Nat, n, m, q) : {Nat.is_eq(m, _) == b : Bool}; Kt.eq.refl(m))), h))
-    case False{}:
-      {==}
-
 # two numbers of a module differ in 32 bits too
 def later.ne(+m: Nat, +n: Nat, lt: {Nat.is_lt(m, n) == True{} : Bool}, +fn: {Nw.fits(32n, n) == True{} : Bool}, +fm: {Nw.fits(32n, m) == True{} : Bool}) -> {U32.is_eq(U32.from_nat(n), U32.from_nat(m)) == False{} : Bool}:
-  ne.if(U32.is_eq(U32.from_nat(n), U32.from_nat(m)), n, m, fn, fm, Kt.lt.ne(m, n, lt), {==})
+  By.bool.of(U32.is_eq(U32.from_nat(n), U32.from_nat(m)), b => {b == False{} : Bool}, e => (+s = {Q.eq.of(U32.from_nat(n), U32.from_nat(m), e) : {U32.from_nat(n) == U32.from_nat(m) : U32}}; +q = {Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, fn)), (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), s) : {U32.to_nat(_) == m : Nat}; U321.to.from(m, fm))) : {n == m : Nat}}; K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(m, n), False{}, Equal.sym(Bool, Nat.is_eq(m, n), True{}, (%Equal.sym(Nat, n, m, q) : {Nat.is_eq(m, _) == True{} : Bool}; Kt.eq.refl(m))), Kt.lt.ne(m, n, lt)))), e => {==})
 
 # Names of later numbers
 # ----------------------

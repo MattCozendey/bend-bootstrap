@@ -7,6 +7,7 @@ import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../impl.bend as Th
 import ./par.bend as P
 import ./meta_par.bend as MP
+import ../../Shared/proofs/split.bend as By
 
 # Confluence
 # ==========
@@ -559,60 +560,18 @@ def Tri.split(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +r: Bk.Quan, +h2: Bk.Term, +a2
       %Equal.sym(Bk.Term, DX, Bk.Term.Tup{r, A, B}, e2) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, Bk.Term.Tup{r, a2, b2}}, Dev.prj(q, Bk.Term.Prj{H}, _)>
       Th.Par.split{q, r, h2, H, a2, A, b2, B, ph, pa, pb, {==}, {==}}
 
-def Tri.case.if(b: Bool, -ds: List<&2, Bk.Def>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h2: Bk.Term, +m2: Bk.Term, +H: Bk.Term, +M: Bk.Term, ph: Th.Par<ds, h2, H>, pm: Th.Par<ds, m2, M>, +hb: {b == Sd.Name.is_eq(j, k) : Bool}) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.if(b, H, Bk.Term.App{q, M, Bk.Term.Lab{j}})>:
-  match b:
-    case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Pk.name.eq(j, k, Equal.sym(Bool, b, Sd.Name.is_eq(j, k), hb))) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{_}}, H>
-      Th.Par.hit{q, k, h2, m2, ph, {==}}
-    case False{}:
-      Th.Par.miss{q, j, k, h2, m2, M, pm, Equal.sym(Bool, b, Sd.Name.is_eq(j, k), hb), {==}, {==}}
-
 def Tri.case(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h2: Bk.Term, +m2: Bk.Term, -DF: Bk.Term, i: InvMat<ds, k, h2, m2, DF>) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.case(q, j, DF)>:
   match i:
     case InvMat{+H, +M, ph, pm, e}:
       %Equal.sym(Bk.Term, DF, Bk.Term.Mat{k, H, M}, e) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.case(q, j, _)>
-      Tri.case.if(Sd.Name.is_eq(j, k), ds, q, j, k, h2, m2, H, M, ph, pm, {==})
-
-def Tri.ref.if(b: Bool, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, e: {Some{Bk.Def{n, T, v, o}} == Ev.Book.get(ds, k) : Maybe<Bk.Def>}, hb: {b == Th.Term.is_closed(v, 0n) : Bool}) -> Th.Par<ds, Bk.Term.Ref{k}, Dev.if(b, v, Bk.Term.Ref{k})>:
-  match b:
-    case True{}:
-      Th.Par.delta{k, n, T, o, Equal.sym(Maybe<Bk.Def>, Some{Bk.Def{n, T, v, o}}, Ev.Book.get(ds, k), e), Equal.sym(Bool, b, Th.Term.is_closed(v, 0n), hb), {==}}
-    case False{}:
-      Th.Par.ref{k, {==}, {==}}
+      By.bool(Sd.Name.is_eq(j, k), b => @+hb: {b == Sd.Name.is_eq(j, k) : Bool} -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.if(b, H, Bk.Term.App{q, M, Bk.Term.Lab{j}})>, +hb => (%Equal.sym(List<&2, Word(8n)>, j, k, Pk.name.eq(j, k, Equal.sym(Bool, True{}, Sd.Name.is_eq(j, k), hb))) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{_}}, H>; Th.Par.hit{q, k, h2, m2, ph, {==}}), +hb => Th.Par.miss{q, j, k, h2, m2, M, pm, Equal.sym(Bool, False{}, Sd.Name.is_eq(j, k), hb), {==}, {==}})({==})
 
 def Tri.ref(-ds: List<&2, Bk.Def>, m: Maybe<Bk.Def>, +k: List<&2, Word(8n)>, e: {m == Ev.Book.get(ds, k) : Maybe<Bk.Def>}) -> Th.Par<ds, Bk.Term.Ref{k}, Dev.ref(m, k)>:
   match m:
     case None{}:
       Th.Par.ref{k, {==}, {==}}
     case Some{Bk.Def{+n, +T, +v, +o}}:
-      Tri.ref.if(Th.Term.is_closed(v, 0n), ds, k, n, T, v, o, e, {==})
-
-def Tri.same(-ds: List<&2, Bk.Def>, -u: Bk.Term, g: MP.Got<u>) -> Th.Par<ds, u, u>:
-  match g:
-    case MP.Got{+v, e}:
-      %e : Th.Par<ds, _, _>
-      P.refl(ds, v)
-
-def Tri.lams(p: Bk.Quan, q: Bk.Quan, ep: {Th.Quan.lams_as(p, q) == True{} : Bool}) -> {Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}:
-  match p q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      {==}
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      {==}
+      By.bool(Th.Term.is_closed(v, 0n), b => @hb: {b == Th.Term.is_closed(v, 0n) : Bool} -> Th.Par<ds, Bk.Term.Ref{k}, Dev.if(b, v, Bk.Term.Ref{k})>, hb => Th.Par.delta{k, n, T, o, Equal.sym(Maybe<Bk.Def>, Some{Bk.Def{n, T, v, o}}, Ev.Book.get(ds, k), e), Equal.sym(Bool, True{}, Th.Term.is_closed(v, 0n), hb), {==}}, hb => Th.Par.ref{k, {==}, {==}})({==})
 
 # the meets of two steps make a step (Lean: qmin_par)
 def qmin_par(-ds: List<&2, Bk.Def>, +a: Bk.Term, +A: Bk.Term, +b: Bk.Term, +B: Bk.Term, pa: Th.Par<ds, a, A>, pb: Th.Par<ds, b, B>, v: MP.QV<a, b>) -> Th.Par<ds, Th.Term.qmin(a, b), Th.Term.qmin(A, B)>:
@@ -1037,7 +996,7 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
     case MP.Step.lam{+q, +p, +f, +f2, +pf, +ep, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Lam{q, f}, et) : Th.Par<ds, u, dev(ds, _)>
       %Equal.sym(Bk.Term, u, Bk.Term.Lam{p, f2}, eu) : Th.Par<ds, _, dev(ds, Bk.Term.Lam{q, f})>
-      Th.Par.lam{p, Th.Quan.lin(q), f2, dev(ds, f), tri(ds, f, f2, pf), Tri.lams(p, q, ep), {==}, {==}}
+      Th.Par.lam{p, Th.Quan.lin(q), f2, dev(ds, f), tri(ds, f, f2, pf), {\{Bk.Quan.Q0: \{Bk.Quan.Q0: ep2 => {==}; \{Bk.Quan.Q1: ep2 => K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q1{}), Bk.Quan.Q0{}) == True{} : Bool}, ep2); \{Bk.Quan.Q2: ep2 => K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q2{}), Bk.Quan.Q0{}) == True{} : Bool}, ep2); \{}}}}; \{Bk.Quan.Q1: \{Bk.Quan.Q0: ep2 => K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q0{}), Bk.Quan.Q1{}) == True{} : Bool}, ep2); \{Bk.Quan.Q1: ep2 => {==}; \{Bk.Quan.Q2: ep2 => {==}; \{}}}}; \{Bk.Quan.Q2: \{Bk.Quan.Q0: ep2 => K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q0{}), Bk.Quan.Q2{}) == True{} : Bool}, ep2); \{Bk.Quan.Q1: ep2 => K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q1{}), Bk.Quan.Q2{}) == True{} : Bool}, ep2); \{Bk.Quan.Q2: ep2 => {==}; \{}}}}; \{}}}} : @p2: Bk.Quan -> @q3: Bk.Quan -> @ep2: {Th.Quan.lams_as(p2, q3) == True{} : Bool} -> {Th.Quan.lams_as(Th.Quan.lin(q3), p2) == True{} : Bool}}(p, q, ep), {==}, {==}}
     case MP.Step.app{+q, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : Th.Par<ds, u, dev(ds, _)>
       %Equal.sym(Bk.Term, u, Bk.Term.App{q, f2, x2}, eu) : Th.Par<ds, _, dev(ds, Bk.Term.App{q, f, x})>
@@ -1086,7 +1045,7 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : Th.Par<ds, u, dev(ds, _)>
       %Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Some{Bk.Def{n, T, u, o}}, eg) : Th.Par<ds, u, Dev.ref(_, k)>
       %Equal.sym(Bool, Th.Term.is_closed(u, 0n), True{}, ec) : Th.Par<ds, u, Dev.if(_, u, Bk.Term.Ref{k})>
-      Tri.same(ds, u, MP.Got.of(u, Ev.Book.get(ds, k), n, T, o, eg))
+      {\{MP.Got: +v3 => e3 => (%e3 : Th.Par<ds, _, _>; P.refl(ds, v3)); \{}} : @g2: MP.Got<u> -> Th.Par<ds, u, u>}(MP.Got.of(u, Ev.Book.get(ds, k), n, T, o, eg))
     case MP.Step.unann{+x, +T, +px, +et}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Th.Par<ds, u, dev(ds, _)>
       tri(ds, x, u, px)
@@ -1126,46 +1085,27 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
 type Strip<-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term> is Type:
   Strip{d: Bk.Term, pb: Th.Pars<ds, b, d>, pc: Th.Par<ds, c, d>}
 
-def Strip.pre(-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term, +m: Bk.Term, p: Th.Par<ds, b, m>, r: Strip<ds, m, c>) -> Strip<ds, b, c>:
-  match r:
-    case Strip{d, pb, pc}:
-      Strip{d, Th.Pars.step{m, p, pb}, pc}
-
 # the strip lemma (Lean: strip); a1 and b1 are a and b as values
 def strip(+ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -c: Bk.Term, ps: Th.Pars<ds, a, c>, h: Th.Par<ds, a, b>, +a1: Bk.Term, +b1: Bk.Term, +ea: {a == a1 : Bk.Term}, +eb: {b1 == b : Bk.Term}) -> Strip<ds, b, c>:
   match ps:
     case Th.Pars.refl{e}:
       Strip{b1, Th.Pars.refl{Equal.sym(Bk.Term, b1, b, eb)}, (%Equal.sym(Bk.Term, b1, b, eb) : Th.Par<ds, c, _>; %e : Th.Par<ds, _, b>; h)}
     case Th.Pars.step{+m, s, rest}:
-      Strip.pre(ds, b, c, dev(ds, a1), (%Equal.cong(Bk.Term, Bk.Term, x => dev(ds, x), a, a1, ea) : Th.Par<ds, b, _>; tri(ds, a, b, MP.Step.of(ds, a, b, h))), (%Equal.cong(Bk.Term, Bk.Term, x => dev(ds, x), a, a1, ea) : Strip<ds, _, c>; strip(ds, m, dev(ds, a), c, rest, tri(ds, a, m, MP.Step.of(ds, a, m, s)), m, dev(ds, a1), {==}, Equal.sym(Bk.Term, dev(ds, a), dev(ds, a1), Equal.cong(Bk.Term, Bk.Term, x => dev(ds, x), a, a1, ea)))))
+      {\{Strip: d => pb => pc => Strip{d, Th.Pars.step{dev(ds, a1), (%Equal.cong(Bk.Term, Bk.Term, x => dev(ds, x), a, a1, ea) : Th.Par<ds, b, _>; tri(ds, a, b, MP.Step.of(ds, a, b, h))), pb}, pc}; \{}} : @r2: Strip<ds, dev(ds, a1), c> -> Strip<ds, b, c>}((%Equal.cong(Bk.Term, Bk.Term, x => dev(ds, x), a, a1, ea) : Strip<ds, _, c>; strip(ds, m, dev(ds, a), c, rest, tri(ds, a, m, MP.Step.of(ds, a, m, s)), m, dev(ds, a1), {==}, Equal.sym(Bk.Term, dev(ds, a), dev(ds, a1), Equal.cong(Bk.Term, Bk.Term, x => dev(ds, x), a, a1, ea)))))
 
 # a term that b and c both reach
 type Join<-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term> is Type:
   Join{d: Bk.Term, pb: Th.Pars<ds, b, d>, pc: Th.Pars<ds, c, d>}
-
-def Join.of(-ds: List<&2, Bk.Def>, -m: Bk.Term, +d: Bk.Term, -c: Bk.Term, st: Strip<ds, m, d>, h2: Th.Pars<ds, c, d>) -> Join<ds, m, c>:
-  match st:
-    case Strip{+d2, pb, pc}:
-      Join{d2, pb, P.trans(ds, c, d, d2, h2, P.one(ds, d, d2, pc))}
 
 def Join.go(+ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, -c: Bk.Term, p: Th.Pars<ds, a, b>, w: Join<ds, a, c>, +a1: Bk.Term, +ea: {a == a1 : Bk.Term}) -> Join<ds, b, c>:
   match p w:
     case Th.Pars.refl{e} Join{d, h1, h2}:
       Join{d, (%e : Th.Pars<ds, _, d>; h1), h2}
     case Th.Pars.step{+m, s, rest} Join{+d, h1, h2}:
-      Join.go(ds, m, b, c, rest, Join.of(ds, m, d, c, strip(ds, a, m, d, h1, s, a1, m, ea, {==}), h2), m, {==})
-
-# confluence (Lean: confluent): two runs of steps from one term reach one term
-def confluent(+ds: List<&2, Bk.Def>, +a: Bk.Term, -b: Bk.Term, +c: Bk.Term, p: Th.Pars<ds, a, b>, q: Th.Pars<ds, a, c>) -> Join<ds, b, c>:
-  Join.go(ds, a, b, c, p, Join{c, q, Th.Pars.refl{{==}}}, a, {==})
-
-def conv_trans.of(-ds: List<&2, Bk.Def>, -a: Bk.Term, -c: Bk.Term, -m1: Bk.Term, -m2: Bk.Term, j: Join<ds, m1, m2>, h1: Th.Pars<ds, a, m1>, h4: Th.Pars<ds, c, m2>) -> Th.Conv<ds, a, c>:
-  match j:
-    case Join{+d, h5, h6}:
-      Th.Conv{d, P.trans(ds, a, m1, d, h1, h5), P.trans(ds, c, m2, d, h4, h6)}
+      Join.go(ds, m, b, c, rest, {\{Strip: +d2 => pb => pc => Join{d2, pb, P.trans(ds, c, d, d2, h2, P.one(ds, d, d2, pc))}; \{}} : @st2: Strip<ds, m, d> -> Join<ds, m, c>}(strip(ds, a, m, d, h1, s, a1, m, ea, {==})), m, {==})
 
 # conversion is transitive (Lean: conv_trans)
 def conv_trans(+ds: List<&2, Bk.Def>, -a: Bk.Term, +b: Bk.Term, -c: Bk.Term, x: Th.Conv<ds, a, b>, y: Th.Conv<ds, b, c>) -> Th.Conv<ds, a, c>:
   match x y:
     case Th.Conv{m1, h1, h2} Th.Conv{+m2, h3, h4}:
-      conv_trans.of(ds, a, c, m1, m2, confluent(ds, b, m1, m2, h2, h3), h1, h4)
+      {\{Join: +d => h5 => h6 => Th.Conv{d, P.trans(ds, a, m1, d, h1, h5), P.trans(ds, c, m2, d, h4, h6)}; \{}} : @j2: Join<ds, m1, m2> -> Th.Conv<ds, a, c>}(Join.go(ds, b, m1, m2, h2, Join{m2, h3, Th.Pars.refl{{==}}}, b, {==}))

@@ -158,29 +158,12 @@ def Letters(ps: Pieces()) -> Data:
     case Con{Lk.Piece{+k, _, _}, rest}:
       K.P2({Sd.Byte.to_u32(Sd.Byte.from_u32(k)) == k : U32}, Letters(rest))
 
-def letters.put(p: Lk.Patch, +r: Pieces(), h: Letters(r)) -> Letters(List.append(&2, Lk.Piece, Lk.Patch.pieces(p), r)):
-  match p:
-    case Lk.Patch.fn{_, _, _}:
-      ({==}, h)
-    case Lk.Patch.count{_, _}:
-      ({==}, ({==}, h))
-    case Lk.Patch.start{_, _, _}:
-      ({==}, h)
-    case Lk.Patch.table{_, _, _}:
-      ({==}, h)
-    case Lk.Patch.code{_, _}:
-      ({==}, h)
-    case Lk.Patch.names{_, _}:
-      ({==}, h)
-    case Lk.Patch.part{Lk.Part{_, _, _}, _}:
-      ({==}, ({==}, ({==}, h)))
-
 def letters.all(xs: Patches(), +r: Pieces(), h: Letters(r)) -> Letters(All(xs, r)):
   match xs:
     case Nil{}:
       h
     case Con{+x, +rest}:
-      letters.all(rest, List.append(&2, Lk.Piece, Lk.Patch.pieces(x), r), letters.put(x, r, h))
+      letters.all(rest, List.append(&2, Lk.Piece, Lk.Patch.pieces(x), r), {\{Lk.Patch.fn: _ => _ => _ => ({==}, h); \{Lk.Patch.count: _ => _ => ({==}, ({==}, h)); \{Lk.Patch.start: _ => _ => _ => ({==}, h); \{Lk.Patch.table: _ => _ => _ => ({==}, h); \{Lk.Patch.code: _ => _ => ({==}, h); \{Lk.Patch.names: _ => _ => ({==}, h); \{Lk.Patch.part: \{Lk.Part: _ => _ => _ => _ => ({==}, ({==}, ({==}, h))); \{}}; \{}}}}}}}} : @p2: Lk.Patch -> Letters(List.append(&2, Lk.Piece, Lk.Patch.pieces(p2), r))}(x))
 
 def Len(xs: Sp.Bytes()) -> Nat:
   List.length(&2, Word(8n), xs)
@@ -197,14 +180,11 @@ def Piece.bytes(p: Lk.Piece) -> Sp.Bytes():
     case Lk.Piece{_, _, bs}:
       bs
 
-def piece.len.is(+k: U32, +i: U32, +bs: Sp.Bytes(), +r: Sp.Bytes()) -> {Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)) == Nat.add(9n, Nat.add(Len(bs), Len(r))) : Nat}:
-  Equal.cong(Nat, Nat, n => Nat.add(9n, n), Len(List.append(&2, Word(8n), bs, r)), Nat.add(Len(bs), Len(r)), K.len.app(Word(8n), bs, r))
-
 # how many bytes a piece takes before the bytes r
 def piece.len(p: Lk.Piece, +r: Sp.Bytes()) -> K.P2(Yes(Nat.is_le(Len(Piece.bytes(p)), Len(Lk.Piece.put(p, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(p, r))))):
   match p:
     case Lk.Piece{+k, +i, +bs}:
-      +e = {Equal.sym(Nat, Len(Lk.Piece.put(p, r)), Nat.add(9n, Nat.add(Len(bs), Len(r))), piece.len.is(k, i, bs, r)) : {Nat.add(9n, Nat.add(Len(bs), Len(r))) == Len(Lk.Piece.put(p, r)) : Nat}}
+      +e = {Equal.sym(Nat, Len(Lk.Piece.put(p, r)), Nat.add(9n, Nat.add(Len(bs), Len(r))), Equal.cong(Nat, Nat, n => Nat.add(9n, n), Len(List.append(&2, Word(8n), bs, r)), Nat.add(Len(bs), Len(r)), K.len.app(Word(8n), bs, r))) : {Nat.add(9n, Nat.add(Len(bs), Len(r))) == Len(Lk.Piece.put(p, r)) : Nat}}
       ((%e : Yes(Nat.is_le(Len(bs), _)); le.more(9n, Len(bs), Nat.add(Len(bs), Len(r)), K.le.add(Len(bs), Len(r)))),
        (%e : Yes(Nat.is_le(1n+Len(r), _)); le.more(8n, Len(r), Nat.add(Len(bs), Len(r)), le.more(Len(bs), Len(r), Len(r), K.le.refl(Len(r))))))
 

@@ -27,29 +27,12 @@ def kept(-e: Fl.Val, -a: Fl.Atom, -g: Fl.Val, -b: Fl.Atom, h: Kn.Held(e, a, g, b
     case Tuple{_, y}:
       y
 
-# Operations
-# ----------
-
-def op.words(+o: Fl.Op, +o1: Fl.Op, +c: Fl.Code, +c2: Fl.Code, +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +x: Fl.Val, h: Kn.Ops(o, o1, e, g), +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}, +r2: {Fl.Op.run(o1, g) == Some{x} : E.Mv()}) ->
-  {Fs.State.words(Fl.State{Fl.Code.op{o1, c2}, g, F}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}:
-  match h:
-    case Tuple{+bs, Tuple{_, +q}}:
-      %q : {Fs.State.words(Fl.State{Fl.Code.op{_, c2}, g, F}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}
-      I.op.words(o, c, c2, e, g, F, F, bs, x, r, (%Equal.sym(Fl.Op, Sl.Op.on(o, bs), o1, q) : {Fl.Op.run(_, g) == Some{x} : E.Mv()}; r2))
-
-def op.go(+p: Js.Twin, +o: Fl.Op, +o1: Fl.Op, +c: Fl.Code, +c2: Fl.Code, +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +h: Kn.Ops(o, o1, e, g), +x: Fl.Val, +r: {Fl.Op.run(o, e) == Some{x} : E.Mv()}, +r2: {Fl.Op.run(o1, g) == Some{x} : E.Mv()},
-  k: @+x: Fl.Val -> @+r: {Fl.Op.run(o, e) == Some{x} : E.Mv()} -> @+r2: {Fl.Op.run(o1, g) == Some{x} : E.Mv()} -> Rn.Seg(p, St.At(c, Fl.Val.snoc(e, x), F), St.At(c2, Fl.Val.snoc(g, x), F))) -> Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), St.At(Fl.Code.op{o1, c2}, g, F)):
-  Rn.both.do(p, Fl.State{Fl.Code.op{o, c}, e, F}, Fl.State{Fl.Code.op{o1, c2}, g, F}, La.le.eq(Fs.State.words(Fl.State{Fl.Code.op{o1, c2}, g, F}), Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}), op.words(o, o1, c, c2, e, g, F, x, h, r, r2)), t => Kn.ops.fine(o, o1, e, g, h, t),
-    t => (%Equal.sym(E.Mv(), Fl.Op.run(o, e), Some{x}, r) : Rn.Seg(p, Fl.Step.with(_, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(e, w), F}}), Fl.Step.with(Fl.Op.run(o1, g), w => Fl.Step.next{Fl.State{c2, Fl.Val.snoc(g, w), F}}));
-      %Equal.sym(E.Mv(), Fl.Op.run(o1, g), Some{x}, r2) : Rn.Seg(p, Fl.Step.with(Some{x}, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(e, w), F}}), Fl.Step.with(_, w => Fl.Step.next{Fl.State{c2, Fl.Val.snoc(g, w), F}}));
-      k(x, r, r2)))
-
 # both codes do the same operation
 def op.both(+p: Js.Twin, +o: Fl.Op, +o1: Fl.Op, +c: Fl.Code, +c2: Fl.Code, +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +h: Kn.Ops(o, o1, e, g),
   k: @+x: Fl.Val -> @+r: {Fl.Op.run(o, e) == Some{x} : E.Mv()} -> @+r2: {Fl.Op.run(o1, g) == Some{x} : E.Mv()} -> Rn.Seg(p, St.At(c, Fl.Val.snoc(e, x), F), St.At(c2, Fl.Val.snoc(g, x), F))) -> Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), St.At(Fl.Code.op{o1, c2}, g, F)):
   E.opt(Fl.Val, Fl.Op.run(o, e), Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), St.At(Fl.Code.op{o1, c2}, g, F)),
     q => La.none(p, Fl.State{Fl.Code.op{o, c}, e, F}, St.At(Fl.Code.op{o1, c2}, g, F), (%Equal.sym(E.Mv(), Fl.Op.run(o, e), None{}, q) : {Fl.Step.with(_, w => Fl.Step.next{Fl.State{c, Fl.Val.snoc(e, w), F}}) == Fl.Step.wrong{} : Fl.Step}; {==})),
-    +x => +r => op.go(p, o, o1, c, c2, e, g, F, h, x, r, Kn.ops.run(o, o1, e, g, x, h, r), k))
+    +x => +r => Rn.both.do(p, Fl.State{Fl.Code.op{o, c}, e, F}, Fl.State{Fl.Code.op{o1, c2}, g, F}, La.le.eq(Fs.State.words(Fl.State{Fl.Code.op{o1, c2}, g, F}), Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}), {\{Tuple: +bs => \{Tuple: _ => +q2 => (%q2 : {Fs.State.words(Fl.State{Fl.Code.op{_, c2}, g, F}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}; I.op.words(o, c, c2, e, g, F, F, bs, x, r, (%Equal.sym(Fl.Op, Sl.Op.on(o, bs), o1, q2) : {Fl.Op.run(_, g) == Some{x} : E.Mv()}; Kn.ops.run(o, o1, e, g, x, h, r)))); \{}}; \{}} : @h2: Kn.Ops(o, o1, e, g) -> {Fs.State.words(Fl.State{Fl.Code.op{o1, c2}, g, F}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}}(h)), t => Kn.ops.fine(o, o1, e, g, h, t), t => (%Equal.sym(E.Mv(), Fl.Op.run(o, e), Some{x}, r) : Rn.Seg(p, Fl.Step.with(_, w2 => Fl.Step.next{Fl.State{c, Fl.Val.snoc(e, w2), F}}), Fl.Step.with(Fl.Op.run(o1, g), w2 => Fl.Step.next{Fl.State{c2, Fl.Val.snoc(g, w2), F}})); %Equal.sym(E.Mv(), Fl.Op.run(o1, g), Some{x}, Kn.ops.run(o, o1, e, g, x, h, r)) : Rn.Seg(p, Fl.Step.with(Some{x}, w2 => Fl.Step.next{Fl.State{c, Fl.Val.snoc(e, w2), F}}), Fl.Step.with(_, w2 => Fl.Step.next{Fl.State{c2, Fl.Val.snoc(g, w2), F}})); k(x, r, Kn.ops.run(o, o1, e, g, x, h, r)))))
 
 # the old code does an operation, and the new one waits
 def op.old(+p: Js.Twin, +o: Fl.Op, +c: Fl.Code, +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, k: @+x: Fl.Val -> @+r: {Fl.Op.run(o, e) == Some{x} : E.Mv()} -> Rn.Seg(p, St.At(c, Fl.Val.snoc(e, x), F), t)) -> Rn.Seg(p, St.At(Fl.Code.op{o, c}, e, F), t):

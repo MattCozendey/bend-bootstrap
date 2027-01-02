@@ -7,6 +7,7 @@ import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../impl.bend as Th
 import ./par.bend as P
 import ./meta_subst.bend as MS
+import ../../Shared/proofs/split.bend as By
 
 # Reduction under shift and substitution
 # ======================================
@@ -44,18 +45,6 @@ def Got.of(-u: Bk.Term, m: Maybe<Bk.Def>, -n: List<&2, Word(8n)>, -T: Bk.Term, -
       Empty.absurd(Got<u>, (%e : Got.none(_); Unit{} : Empty))
     case Some{+d}:
       Got{Got.body(m), Equal.cong(Maybe<Bk.Def>, Bk.Term, x => Got.body(x), m, Some{Bk.Def{n, T, u, o}}, e)}
-
-def Got.shift(-u: Bk.Term, g: Got<u>, +d: Nat, +c: Nat, ec: {Th.Term.is_closed(u, 0n) == True{} : Bool}) -> {u == Ev.Term.shift(u, d, c) : Bk.Term}:
-  match g:
-    case Got{+v, +e}:
-      %e : {_ == Ev.Term.shift(_, d, c) : Bk.Term}
-      MS.closed_up(v, d, c, (%Equal.sym(Bk.Term, v, u, e) : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ec))
-
-def Got.subst(-u: Bk.Term, g: Got<u>, +e2: List<&2, Bk.Term>, +d: Nat, ec: {Th.Term.is_closed(u, 0n) == True{} : Bool}) -> {u == Ev.Term.subst(u, e2, d) : Bk.Term}:
-  match g:
-    case Got{+v, +e}:
-      %e : {_ == Ev.Term.subst(_, e2, d) : Bk.Term}
-      MS.closed_any(v, e2, d, (%Equal.sym(Bk.Term, v, u, e) : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ec))
 
 # Steps as Data
 # -------------
@@ -289,40 +278,17 @@ def QV.go(b1: Bool, b2: Bool, b3: Bool, b4: Bool, b5: Bool, +a: Bk.Term, +b: Bk.
 def QV.of(+a: Bk.Term, +b: Bk.Term) -> QV<a, b>:
   QV.go(Th.Term.is_quan(a, Bk.Quan.Q2{}), Th.Term.is_quan(b, Bk.Quan.Q2{}), Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b, {==}, {==}, {==}, {==}, {==})
 
-def qmin_r2.if(bx: Bool, +x: Bk.Term, +h: {bx == Th.Term.is_quan(x, Bk.Quan.Q2{}) : Bool}) -> {x == Th.Term.qmin.pick(bx, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q2{}), Bk.Quan.Q2{}), Th.Term.is_quan(x, Bk.Quan.Q0{}), Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q2{}), Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(x, Bk.Quan.Q1{}), Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q2{}), Bk.Quan.Q1{})), x, Th.Term.quan(Bk.Quan.Q2{})) : Bk.Term}:
-  match bx:
-    case True{}:
-      Equal.sym(Bk.Term, Th.Term.quan(Bk.Quan.Q2{}), x, is_quan_lab(x, Bk.Quan.Q2{}, h))
-    case False{}:
-      {==}
-
 # the meet with the label of 2 on the right (Lean: qmin_eq)
 def qmin_r2(+x: Bk.Term) -> {x == Th.Term.qmin(x, Th.Term.quan(Bk.Quan.Q2{})) : Bk.Term}:
-  qmin_r2.if(Th.Term.is_quan(x, Bk.Quan.Q2{}), x, {==})
-
-def qmin_l0.if(bx: Bool, -x: Bk.Term) -> {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin.pick(Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q2{}), bx, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q0{}), Th.Term.is_quan(x, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q1{}), Th.Term.is_quan(x, Bk.Quan.Q1{})), Th.Term.quan(Bk.Quan.Q0{}), x) : Bk.Term}:
-  match bx:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  By.bool(Th.Term.is_quan(x, Bk.Quan.Q2{}), bx => @+h: {bx == Th.Term.is_quan(x, Bk.Quan.Q2{}) : Bool} -> {x == Th.Term.qmin.pick(bx, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q2{}), Bk.Quan.Q2{}), Th.Term.is_quan(x, Bk.Quan.Q0{}), Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q2{}), Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(x, Bk.Quan.Q1{}), Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q2{}), Bk.Quan.Q1{})), x, Th.Term.quan(Bk.Quan.Q2{})) : Bk.Term}, +h => Equal.sym(Bk.Term, Th.Term.quan(Bk.Quan.Q2{}), x, is_quan_lab(x, Bk.Quan.Q2{}, h)), +h => {==})({==})
 
 # the meet with the label of 0 on the left (Lean: qmin_eq)
 def qmin_l0(+x: Bk.Term) -> {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin(Th.Term.quan(Bk.Quan.Q0{}), x) : Bk.Term}:
-  qmin_l0.if(Th.Term.is_quan(x, Bk.Quan.Q2{}), x)
-
-def qmin_r0.if(bx: Bool, by: Bool, -x: Bk.Term) -> {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin.pick(bx, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q2{}), by, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(x, Bk.Quan.Q1{}), Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q1{})), x, Th.Term.quan(Bk.Quan.Q0{})) : Bk.Term}:
-  match bx by:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
+  By.bool(Th.Term.is_quan(x, Bk.Quan.Q2{}), bx => {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin.pick(Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q2{}), bx, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q0{}), Th.Term.is_quan(x, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q1{}), Th.Term.is_quan(x, Bk.Quan.Q1{})), Th.Term.quan(Bk.Quan.Q0{}), x) : Bk.Term}, {==}, {==})
 
 # the meet with the label of 0 on the right (Lean: qmin_eq)
 def qmin_r0(+x: Bk.Term) -> {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin(x, Th.Term.quan(Bk.Quan.Q0{})) : Bk.Term}:
-  qmin_r0.if(Th.Term.is_quan(x, Bk.Quan.Q2{}), Th.Term.is_quan(x, Bk.Quan.Q0{}), x)
+  {\{True: _ => {==}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @bx2: Bool -> @by2: Bool -> {Th.Term.quan(Bk.Quan.Q0{}) == Th.Term.qmin.pick(bx2, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q2{}), by2, Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(x, Bk.Quan.Q1{}), Th.Term.is_quan(Th.Term.quan(Bk.Quan.Q0{}), Bk.Quan.Q1{})), x, Th.Term.quan(Bk.Quan.Q0{})) : Bk.Term}}(Th.Term.is_quan(x, Bk.Quan.Q2{}), Th.Term.is_quan(x, Bk.Quan.Q0{}))
 
 # Shift
 # -----
@@ -385,7 +351,7 @@ def par_shift(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
     case Th.Par.rwt{+e, +e2, +P, +P2, +f, +f2, pe, pP, pf, +et, +eu}:
       Th.Par.rwt{Ev.Term.shift(e, d, c), Ev.Term.shift(e2, d, c), Ev.Term.shift(P, d, 2n+c), Ev.Term.shift(P2, d, 2n+c), Ev.Term.shift(f, d, c), Ev.Term.shift(f2, d, c), par_shift(ds, e, e2, pe, d, c), par_shift(ds, P, P2, pP, d, 2n+c), par_shift(ds, f, f2, pf, d, c), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, d, c), t, Bk.Term.Rwt{e, P, f}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, d, c), u, Bk.Term.Rwt{e2, P2, f2}, eu)}
     case Th.Par.delta{+k, +n, +T, +o, +eg, +ec, +et}:
-      %Got.shift(u, Got.of(u, Ev.Book.get(ds, k), n, T, o, eg), d, c, ec) : Th.Par<ds, Ev.Term.shift(t, d, c), _>
+      %{\{Got: +v3 => +e3 => (%e3 : {_ == Ev.Term.shift(_, d, c) : Bk.Term}; MS.closed_up(v3, d, c, (%Equal.sym(Bk.Term, v3, u, e3) : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ec))); \{}} : @g2: Got<u> -> {u == Ev.Term.shift(u, d, c) : Bk.Term}}(Got.of(u, Ev.Book.get(ds, k), n, T, o, eg)) : Th.Par<ds, Ev.Term.shift(t, d, c), _>
       Th.Par.delta{k, n, T, o, eg, ec, Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, d, c), t, Bk.Term.Ref{k}, et)}
     case Th.Par.unann{+x, +T, px, +et}:
       Th.Par.unann{Ev.Term.shift(x, d, c), Ev.Term.shift(T, d, c), par_shift(ds, x, u, px, d, c), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.shift(s, d, c), t, Bk.Term.Ann{x, T}, et)}
@@ -429,20 +395,6 @@ def Steps.get(-ds: List<&2, Bk.Def>, -e: List<&2, Bk.Term>, -e2: List<&2, Bk.Ter
       %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : Th.Par<ds, Ev.Env.sub(Con{x, r}, 1n+j), Ev.Env.sub(_, 1n+j)>
       Steps.get(ds, r, r2, pr, j)
 
-def Steps.lift.at(lt: Bool, +ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, pe: Steps<ds, e, e2>, +p: Nat, +i: Nat) -> Th.Par<ds, Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)), Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(e2, Nat.sub(i, 1n+p)), 1n+p, 0n))>:
-  match lt:
-    case True{}:
-      Th.Par.var{i, {==}, {==}}
-    case False{}:
-      par_shift(ds, Ev.Env.sub(e, Nat.sub(i, 1n+p)), Ev.Env.sub(e2, Nat.sub(i, 1n+p)), Steps.get(ds, e, e2, pe, Nat.sub(i, 1n+p)), 1n+p, 0n)
-
-def Steps.lift(+ds: List<&2, Bk.Def>, +e: List<&2, Bk.Term>, +e2: List<&2, Bk.Term>, pe: Steps<ds, e, e2>, d: Nat, +i: Nat) -> Th.Par<ds, Ev.Term.lift(e, d, i), Ev.Term.lift(e2, d, i)>:
-  match d:
-    case 0n:
-      Steps.get(ds, e, e2, pe, i)
-    case 1n++p:
-      Steps.lift.at(Nat.is_lt(i, 1n+p), ds, e, e2, pe, p, i)
-
 def meet.subst(-ds: List<&2, Bk.Def>, +A: Bk.Term, +B: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, +en2: List<&2, Bk.Term>, +d: Nat, pa: Th.Par<ds, A, Ev.Term.subst(a2, en2, d)>, pb: Th.Par<ds, B, Ev.Term.subst(b2, en2, d)>, v: QV<a2, b2>) -> Th.Par<ds, Bk.Term.Min{A, B}, Ev.Term.subst(Th.Term.qmin(a2, b2), en2, d)>:
   match v:
     case QV.l2{ea}:
@@ -465,7 +417,7 @@ def par_subst(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
     case Th.Par.var{+i, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : Th.Par<ds, Ev.Term.subst(_, en, d), Ev.Term.subst(u, en2, d)>
       %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : Th.Par<ds, Ev.Term.lift(en, d, i), Ev.Term.subst(_, en2, d)>
-      Steps.lift(ds, en, en2, pn, d, i)
+      By.nat(d, d2 => Th.Par<ds, Ev.Term.lift(en, d2, i), Ev.Term.lift(en2, d2, i)>, Steps.get(ds, en, en2, pn, i), +p2 => By.bool(Nat.is_lt(i, 1n+p2), lt => Th.Par<ds, Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(en, Nat.sub(i, 1n+p2)), 1n+p2, 0n)), Ev.Term.lift.at(lt, i, Ev.Term.shift(Ev.Env.sub(en2, Nat.sub(i, 1n+p2)), 1n+p2, 0n))>, Th.Par.var{i, {==}, {==}}, par_shift(ds, Ev.Env.sub(en, Nat.sub(i, 1n+p2)), Ev.Env.sub(en2, Nat.sub(i, 1n+p2)), Steps.get(ds, en, en2, pn, Nat.sub(i, 1n+p2)), 1n+p2, 0n)))
     case Th.Par.ref{+k, +et, +eu}:
       Th.Par.ref{k, Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.subst(s, en, d), t, Bk.Term.Ref{k}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.subst(s, en2, d), u, Bk.Term.Ref{k}, eu)}
     case Th.Par.ann{+x, +x2, +T, +T2, px, pT, +et, +eu}:
@@ -503,7 +455,7 @@ def par_subst(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
     case Th.Par.rwt{+e, +e2, +P, +P2, +f, +f2, pe, pP, pf, +et, +eu}:
       Th.Par.rwt{Ev.Term.subst(e, en, d), Ev.Term.subst(e2, en2, d), Ev.Term.subst(P, en, 2n+d), Ev.Term.subst(P2, en2, 2n+d), Ev.Term.subst(f, en, d), Ev.Term.subst(f2, en2, d), par_subst(ds, e, e2, pe, en, en2, pn, d), par_subst(ds, P, P2, pP, en, en2, pn, 2n+d), par_subst(ds, f, f2, pf, en, en2, pn, d), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.subst(s, en, d), t, Bk.Term.Rwt{e, P, f}, et), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.subst(s, en2, d), u, Bk.Term.Rwt{e2, P2, f2}, eu)}
     case Th.Par.delta{+k, +n, +T, +o, +eg, +ec, +et}:
-      %Got.subst(u, Got.of(u, Ev.Book.get(ds, k), n, T, o, eg), en2, d, ec) : Th.Par<ds, Ev.Term.subst(t, en, d), _>
+      %{\{Got: +v3 => +e3 => (%e3 : {_ == Ev.Term.subst(_, en2, d) : Bk.Term}; MS.closed_any(v3, en2, d, (%Equal.sym(Bk.Term, v3, u, e3) : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ec))); \{}} : @g2: Got<u> -> {u == Ev.Term.subst(u, en2, d) : Bk.Term}}(Got.of(u, Ev.Book.get(ds, k), n, T, o, eg)) : Th.Par<ds, Ev.Term.subst(t, en, d), _>
       Th.Par.delta{k, n, T, o, eg, ec, Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.subst(s, en, d), t, Bk.Term.Ref{k}, et)}
     case Th.Par.unann{+x, +T, px, +et}:
       Th.Par.unann{Ev.Term.subst(x, en, d), Ev.Term.subst(T, en, d), par_subst(ds, x, u, px, en, en2, pn, d), Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.subst(s, en, d), t, Bk.Term.Ann{x, T}, et)}
@@ -532,12 +484,9 @@ def Steps.refl(-ds: List<&2, Bk.Def>, e: List<&2, Bk.Term>) -> Steps<ds, e, e>:
     case Con{+x, +r}:
       Steps.con{x, x, r, r, Step.of(ds, x, x, P.refl(ds, x)), Steps.refl(ds, r), {==}, {==}}
 
-def Steps.one(-ds: List<&2, Bk.Def>, +v: Bk.Term, +v2: Bk.Term, pv: Th.Par<ds, v, v2>) -> Steps<ds, Con{v, Nil{}}, Con{v2, Nil{}}>:
-  Steps.con{v, v2, Nil{}, Nil{}, Step.of(ds, v, v2, pv), Steps.nil{{==}, {==}}, {==}, {==}}
-
 # a step of two bodies and a step of two values is a step of the instances (Lean: par_inst)
 def par_inst(+ds: List<&2, Bk.Def>, -f: Bk.Term, -f2: Bk.Term, +v: Bk.Term, +v2: Bk.Term, pf: Th.Par<ds, f, f2>, pv: Th.Par<ds, v, v2>) -> Th.Par<ds, Ev.Term.inst(f, v), Ev.Term.inst(f2, v2)>:
-  par_subst(ds, f, f2, pf, Con{v, Nil{}}, Con{v2, Nil{}}, Steps.one(ds, v, v2, pv), 0n)
+  par_subst(ds, f, f2, pf, Con{v, Nil{}}, Con{v2, Nil{}}, Steps.con{v, v2, Nil{}, Nil{}, Step.of(ds, v, v2, pv), Steps.nil{{==}, {==}}, {==}, {==}}, 0n)
 
 # Runs of steps
 # -------------

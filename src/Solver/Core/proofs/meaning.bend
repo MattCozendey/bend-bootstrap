@@ -2,6 +2,7 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../store.bend as S
+import ../../../Shared/proofs/split.bend as By
 
 # The meaning of a number
 # =======================
@@ -50,19 +51,12 @@ def Names.get(N: Names, x: U32) -> Name:
 def Idx(t: U32) -> U32:
   U32.and(t, 2164260863)
 
-def bool_and_assoc(x: Bool, y: Bool, z: Bool) -> {Bool.and(Bool.and(x, y), z) == Bool.and(x, Bool.and(y, z)) : Bool}:
-  match x:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def word_and_assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.and(n, a, b), c) == Word.and(n, a, Word.and(n, b, c)) : Word(n)}:
   match n a b c:
     case 0n WNil{} WNil{} WNil{}:
       {==}
     case 1n++p WCon{+x, +at} WCon{+y, +bt} WCon{+z, +ct}:
-      %Equal.sym(Bool, Bool.and(Bool.and(x, y), z), Bool.and(x, Bool.and(y, z)), bool_and_assoc(x, y, z)) : {WCon{_, Word.and(p, Word.and(p, at, bt), ct)} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
+      %Equal.sym(Bool, Bool.and(Bool.and(x, y), z), Bool.and(x, Bool.and(y, z)), By.bool(x, x2 => {Bool.and(Bool.and(x2, y), z) == Bool.and(x2, Bool.and(y, z)) : Bool}, {==}, {==})) : {WCon{_, Word.and(p, Word.and(p, at, bt), ct)} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
       %Equal.sym(Word(p), Word.and(p, Word.and(p, at, bt), ct), Word.and(p, at, Word.and(p, bt, ct)), word_and_assoc(p, at, bt, ct)) : {WCon{Bool.and(x, Bool.and(y, z)), _} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
       {==}
 

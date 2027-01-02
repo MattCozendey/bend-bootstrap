@@ -11,6 +11,7 @@ import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/sums.bend as S
 import ../../../Solver/Core/write.bend as W
 import ../size.bend as Z
+import ../../../Shared/proofs/split.bend as By
 
 # Size: the count is right
 # ========================
@@ -42,42 +43,17 @@ def lt.nat(+a: U32, +b: U32, +r: Bool, e: {U32.is_lt(a, b) == r : Bool}) -> {Nat
   %Nm.lit.cmp(a, b) : {Cmp.is_lt(_) == r : Bool}
   e
 
-def sum(+a: U32, +b: U32, h: {N.fits(32n, Nat.add(U32.to_nat(a), U32.to_nat(b))) == True{} : Bool}) -> {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(U32.add(a, b)) : Nat}:
-  +x = U32.to_nat(a)
-  +y = U32.to_nat(b)
-  %Nm.from.to(Nat.add(x, y), h) : {_ == U32.to_nat(U32.add(a, b)) : Nat}
-  %S.add(x, y) : {U32.to_nat(_) == U32.to_nat(U32.add(a, b)) : Nat}
-  %Equal.sym(U32, U32.from_nat(x), a, Nm.lit.from(a)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(a, b)) : Nat}
-  %Equal.sym(U32, U32.from_nat(y), b, Nm.lit.from(b)) : {U32.to_nat(U32.add(a, _)) == U32.to_nat(U32.add(a, b)) : Nat}
-  {==}
-
 def two(+n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, M) == True{} : Bool}, c: {U32.to_nat(n) == l : Nat}) -> {U32.to_nat(U32.add(n, 2)) == 2n+l : Nat}:
   +x = U32.to_nat(n)
   +m = U32.to_nat(M)
   +i = {L.le([x, m], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.P{L.V{0n}, L.C{2n}}, L.P{L.V{1n}, L.C{2n}}, (Rf.lt.le(x, m, lt.nat(n, M, True{}, e)), {==})) : L.Le(Nat.add(x, 2n), Nat.add(m, 2n))}
   +f = {(%Equal.sym(Nat, Nat.add(m, 2n), U32.to_nat(U32.add(M, 2)), Nm.lit.add(M, 2, u)) : {N.fits(32n, _) == True{} : Bool}; Nm.lit.fits(U32.add(M, 2))) : {N.fits(32n, Nat.add(m, 2n)) == True{} : Bool}}
-  %sum(n, 2, N.fits.le(32n, Nat.add(x, 2n), Nat.add(m, 2n), i, f)) : {_ == 2n+l : Nat}
+  %{(+x2 = U32.to_nat(n); +y = U32.to_nat(2); %Nm.from.to(Nat.add(x2, y), N.fits.le(32n, Nat.add(x, 2n), Nat.add(m, 2n), i, f)) : {_ == U32.to_nat(U32.add(n, 2)) : Nat}; %S.add(x2, y) : {U32.to_nat(_) == U32.to_nat(U32.add(n, 2)) : Nat}; %Equal.sym(U32, U32.from_nat(x2), n, Nm.lit.from(n)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(n, 2)) : Nat}; %Equal.sym(U32, U32.from_nat(y), 2, Nm.lit.from(2)) : {U32.to_nat(U32.add(n, _)) == U32.to_nat(U32.add(n, 2)) : Nat}; {==}) : {Nat.add(U32.to_nat(n), U32.to_nat(2)) == U32.to_nat(U32.add(n, 2)) : Nat}} : {_ == 2n+l : Nat}
   %c : {Nat.add(U32.to_nat(n), 2n) == 2n+_ : Nat}
   L.eq([x], [], L.P{L.V{0n}, L.C{2n}}, L.P{L.C{2n}, L.V{0n}}, {==})
 
-def exact(b: Bool, +n: U32, +M: U32, +l: Nat, e: {U32.is_lt(n, M) == b : Bool}, +c: {U32.to_nat(n) == l : Nat}) -> Counts.if(b, n, M, l):
-  match b:
-    case True{}:
-      c
-    case False{}:
-      %c : L.Le(U32.to_nat(M), _)
-      Rf.lt.not(U32.to_nat(n), U32.to_nat(M), lt.nat(n, M, b, e))
-
-def token.if(b: Bool, +n: U32, +M: U32, +l: Nat, +u: Room(M), +e: {U32.is_lt(n, M) == b : Bool}, c: Counts.if(b, n, M, l)) -> Counts(Bool.pick(U32, b, U32.add(n, 2), n), M, 2n+l):
-  match b:
-    case True{}:
-      exact(U32.is_lt(U32.add(n, 2), M), U32.add(n, 2), M, 2n+l, {==}, two(n, M, l, u, e, c))
-    case False{}:
-      %Equal.sym(Bool, U32.is_lt(n, M), b, e) : Counts.if(_, n, M, 2n+l)
-      L.le([U32.to_nat(M), l], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{2n}, L.V{1n}}, (c, {==}))
-
 def token(+n: U32, +M: U32, +l: Nat, +u: Room(M), c: Counts(n, M, l)) -> Counts(Z.Size.token(n, M), M, 2n+l):
-  token.if(U32.is_lt(n, M), n, M, l, u, {==}, c)
+  By.bool.of(U32.is_lt(n, M), b => @+c2: Counts.if(b, n, M, l) -> Counts(Bool.pick(U32, b, U32.add(n, 2), n), M, 2n+l), +e => +c2 => By.bool.of(U32.is_lt(U32.add(n, 2), M), b2 => Counts.if(b2, U32.add(n, 2), M, 2n+l), e2 => two(n, M, l, u, e, c2), e2 => (%two(n, M, l, u, e, c2) : L.Le(U32.to_nat(M), _); Rf.lt.not(U32.to_nat(U32.add(n, 2)), U32.to_nat(M), lt.nat(U32.add(n, 2), M, False{}, e2)))), +e => +c2 => (%Equal.sym(Bool, U32.is_lt(n, M), False{}, e) : Counts.if(_, n, M, 2n+l); L.le([U32.to_nat(M), l], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.C{2n}, L.V{1n}}, (c2, {==}))))(c)
 
 # Books
 # -----
@@ -89,13 +65,6 @@ def quan(q: Bk.Quan, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), c
     case Bk.Quan.Q1{}:
       token(n, M, Len(rest), u, c)
     case Bk.Quan.Q2{}:
-      token(n, M, Len(rest), u, c)
-
-def flag(b: Bool, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), c: Counts(n, M, Len(rest))) -> Counts(Z.Size.token(n, M), M, Len(W.Write.flag(b, rest))):
-  match b:
-    case False{}:
-      token(n, M, Len(rest), u, c)
-    case True{}:
       token(n, M, Len(rest), u, c)
 
 def nat(i: Nat, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), c: Counts(n, M, Len(rest))) -> Counts(Z.Size.nat(i, n, M), M, Len(W.Write.nat(i, rest))):
@@ -161,10 +130,10 @@ def term(t: Bk.Term, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), c
     case Bk.Term.Rwt{+e, +P, +f}:
       term(e, Z.Size.term(P, Z.Size.term(f, Z.Size.token(n, M), M), M), M, W.Write.term(P, W.Write.term(f, W.Write.token(32, rest))), u, term(P, Z.Size.term(f, Z.Size.token(n, M), M), M, W.Write.term(f, W.Write.token(32, rest)), u, term(f, Z.Size.token(n, M), M, W.Write.token(32, rest), u, token(n, M, Len(rest), u, c))))
 
-def defn(d: Bk.Def, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), c: Counts(n, M, Len(rest))) -> Counts(Z.Size.def(d, n, M), M, Len(W.Write.def(d, rest))):
+def defn(d: Bk.Def, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), +c: Counts(n, M, Len(rest))) -> Counts(Z.Size.def(d, n, M), M, Len(W.Write.def(d, rest))):
   match d:
     case Bk.Def{+k, +T, +v, +o}:
-      name(k, Z.Size.term(T, Z.Size.term(v, Z.Size.token(Z.Size.token(n, M), M), M), M), M, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), u, term(T, Z.Size.term(v, Z.Size.token(Z.Size.token(n, M), M), M), M, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), u, term(v, Z.Size.token(Z.Size.token(n, M), M), M, W.Write.flag(o, W.Write.token(13, rest)), u, flag(o, Z.Size.token(n, M), M, W.Write.token(13, rest), u, token(n, M, Len(rest), u, c)))))
+      name(k, Z.Size.term(T, Z.Size.term(v, Z.Size.token(Z.Size.token(n, M), M), M), M), M, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), u, term(T, Z.Size.term(v, Z.Size.token(Z.Size.token(n, M), M), M), M, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), u, term(v, Z.Size.token(Z.Size.token(n, M), M), M, W.Write.flag(o, W.Write.token(13, rest)), u, By.bool(o, b => Counts(Z.Size.token(Z.Size.token(n, M), M), M, Len(W.Write.flag(b, W.Write.token(13, rest)))), token(Z.Size.token(n, M), M, Len(W.Write.token(13, rest)), u, token(n, M, Len(rest), u, c)), token(Z.Size.token(n, M), M, Len(W.Write.token(13, rest)), u, token(n, M, Len(rest), u, c))))))
 
 def defs(ds: List<&2, Bk.Def>, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: Room(M), c: Counts(n, M, Len(rest))) -> Counts(Z.Size.defs(ds, n, M), M, Len(W.Write.defs(ds, rest))):
   match ds:
@@ -180,26 +149,7 @@ def defs(ds: List<&2, Bk.Def>, +n: U32, +M: U32, +rest: List<&2, Word(8n)>, +u: 
 def no(+a: Nat, +b: Nat, -X: Type, +l: {Nat.is_lt(a, b) == True{} : Bool}, +g: L.Le(b, a)) -> X:
   K.ff(X, L.le([a, b], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (Rf.lt.le(a, b, l), (g, {==}))))
 
-# n counts p. F: the most bytes that are few; M: one more
-def few.if(b: Bool, a: Bool, +n: U32, +M: U32, +p: List<&2, Word(8n)>, +F: U32, +q: {F == 67108863 : U32}, +o: {U32.to_nat(M) == 1n+U32.to_nat(F) : Nat}, +i: {U32.is_lt(n, M) == b : Bool}, +e: {Bd.Bytes.are_few(p, 0) == a : Bool}, +c: Counts.if(b, n, M, Len(p))) -> {b == a : Bool}:
-  match b a:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      no(Len(p), U32.to_nat(M), {b == a : Bool},
-        (%c : {Nat.is_lt(_, U32.to_nat(M)) == b : Bool}; lt.nat(n, M, b, i)),
-        Rf.few.no.of(p, F, M, q, o, e))
-    case False{} True{}:
-      no(Len(p), U32.to_nat(M), {b == a : Bool},
-        Rf.few.yes.of(p, F, M, q, o, e), c)
-
-def under.of(+ds: List<&2, Bk.Def>, +M: U32, +F: U32, +q: {F == 67108863 : U32}, +o: {U32.to_nat(M) == 1n+U32.to_nat(F) : Nat}, +u: Room(M), z: {U32.is_lt(0, M) == True{} : Bool}) -> {Z.Size.is_under(ds, M) == Bd.Bytes.are_few(W.Write.book(ds), 0) : Bool}:
-  +n = Z.Size.defs(ds, 0, M)
-  few.if(U32.is_lt(n, M), Bd.Bytes.are_few(W.Write.book(ds), 0), n, M, W.Write.book(ds), F, q, o, {==}, {==},
-    defs(ds, 0, M, Nil{}, u, (%Equal.sym(Bool, U32.is_lt(0, M), True{}, z) : Counts.if(_, 0, M, 0n); {==})))
-
 # the compiler finds a book small just when the gate does
 def is_under_right(+ds: List<&2, Bk.Def>) -> {Z.Size.is_under(ds, 67108864) == Bd.Bytes.are_few(W.Write.book(ds), 0) : Bool}:
-  under.of(ds, 67108864, 67108863, {==}, Rf.lit.next(67108863, 67108864, {==}, {==}), {==}, {==})
+  +n = Z.Size.defs(ds, 0, 67108864)
+  By.bool.of(U32.is_lt(n, 67108864), b => @+c: Counts.if(b, n, 67108864, Len(W.Write.book(ds))) -> {b == Bd.Bytes.are_few(W.Write.book(ds), 0) : Bool}, +i => By.bool.of(Bd.Bytes.are_few(W.Write.book(ds), 0), a => @+c: Counts.if(True{}, n, 67108864, Len(W.Write.book(ds))) -> {True{} == a : Bool}, +e => +c => {==}, +e => +c => no(Len(W.Write.book(ds)), U32.to_nat(67108864), {True{} == False{} : Bool}, (%c : {Nat.is_lt(_, U32.to_nat(67108864)) == True{} : Bool}; lt.nat(n, 67108864, True{}, i)), Rf.few.no.of(W.Write.book(ds), 67108863, 67108864, {==}, Rf.lit.next(67108863, 67108864, {==}, {==}), e))), +i => By.bool.of(Bd.Bytes.are_few(W.Write.book(ds), 0), a => @+c: Counts.if(False{}, n, 67108864, Len(W.Write.book(ds))) -> {False{} == a : Bool}, +e => +c => no(Len(W.Write.book(ds)), U32.to_nat(67108864), {False{} == True{} : Bool}, Rf.few.yes.of(W.Write.book(ds), 67108863, 67108864, {==}, Rf.lit.next(67108863, 67108864, {==}, {==}), e), c), +e => +c => {==}))(defs(ds, 0, 67108864, Nil{}, {==}, (%Equal.sym(Bool, U32.is_lt(0, 67108864), True{}, {==}) : Counts.if(_, 0, 67108864, 0n); {==})))

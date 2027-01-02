@@ -125,23 +125,11 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
         out.same(e, Bd.Term.names(f, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(f, ks, sf, sh, names.rest(e, Bd.Term.names(f, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
 
-def code.of(s: Nv.Sig, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +v: Bk.Term, h: K.Same(Nv.Sig, Bd.Term.names(v, Nil{}), sf, sh)) ->
-  {Nv.Def.code.of(s, sf, k, v) == Nv.Def.code.of(s, sh, k, v) : Cd.Def}:
-  match s:
-    case Nv.Sig.fun{_}:
-      Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Nv.Out.code(x0)}},
-        Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]),
-        out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]))
-    case Nv.Sig.run{}:
-      Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(x0)}},
-        Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, Nil{}), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, Nil{}),
-        out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, Nil{}))
-
 # two maps that say the same of the names in the term of d give the same code
 def code.same(d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Nv.Def.code(sf, d) == Nv.Def.code(sh, d) : Cd.Def}:
   match d:
     case Bk.Def{+k, _, +v, _}:
-      code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sf, sh, k, v, h)
+      {\{Nv.Sig.fun: _ => Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Nv.Out.code(x0)}}, Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])); \{Nv.Sig.run: Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(x0)}}, Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, Nil{}), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, Nil{}), out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, Nil{})); \{}}} : @s2: Nv.Sig -> {Nv.Def.code.of(s2, sf, k, v) == Nv.Def.code.of(s2, sh, k, v) : Cd.Def}}(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)))
 
 # so does the code that Build compiles for d, whatever our solver found (fd)
 def whole.same(+fd: Bool, d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Bd.Def.code(fd, sf, d) == Bd.Def.code(fd, sh, d) : Cd.Def}:

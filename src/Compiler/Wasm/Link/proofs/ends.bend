@@ -40,15 +40,6 @@ def Blocks(bs: Labels()) -> Data:
 def Depth(bs: Labels()) -> Nat:
   List.length(&2, Ex.Wasm.Label, bs)
 
-def last.block(+b: Ex.Wasm.Label, +rest: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks(), +v: Sx.Wasm.Value, +st: Pc.Values(), +ls: Pc.Values(), +s: Ex.Wasm.Store, h: Block(b),
-  g: R.Goes(fx, S.At(S.Env{rest, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(rest), 0n)) ->
-  R.Goes(fx, S.At(S.Env{Con{b, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 2n+Depth(rest), 0n):
-  (+q, h1) = h
-  (+m, h2) = h1
-  (+u, e) = h2
-  %Equal.sym(Ex.Wasm.Label, b, Ex.Wasm.Label{q, m, Nil{}, u, Nil{}}, e) : R.Goes(fx, S.At(S.Env{Con{_, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 2n+Depth(rest), 0n)
-  R.then(fx, S.At(S.Env{Con{Ex.Wasm.Label{q, m, Nil{}, u, Nil{}}, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), S.At(S.Env{rest, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(rest), 0n, {==}, g)
-
 # the word v at the end is what the caller gets
 def last(bs: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks(), +v: Sx.Wasm.Value, +st: Pc.Values(), +ls: Pc.Values(), +s: Ex.Wasm.Store, h: Blocks(bs)) ->
   R.Goes(fx, S.At(S.Env{bs, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(bs), 0n):
@@ -57,7 +48,11 @@ def last(bs: Labels(), +fx: Ex.Wasm.Fixed, +callers: Do.Frames(), +cs: Do.Asks()
       R.one(fx, S.At(S.Env.top(callers, cs), bs, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 0n, S.last(fx, callers, cs, v, st, ls, s))
     case Con{+b, +rest}:
       (h1, h2) = h
-      last.block(b, rest, fx, callers, cs, v, st, ls, s, h1, last(rest, fx, callers, cs, v, st, ls, s, h2))
+      (+q, h12) = h1
+      (+m, h22) = h12
+      (+u, e) = h22
+      %Equal.sym(Ex.Wasm.Label, b, Ex.Wasm.Label{q, m, Nil{}, u, Nil{}}, e) : R.Goes(fx, S.At(S.Env{Con{_, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 2n+Depth(rest), 0n)
+      R.then(fx, S.At(S.Env{Con{Ex.Wasm.Label{q, m, Nil{}, u, Nil{}}, rest}, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), S.At(S.Env{rest, 1n, callers, cs}, Nil{}, Con{v, st}, ls, s), R.Cfg.returned([v], callers, s, cs), 1n+Depth(rest), 0n, {==}, last(rest, fx, callers, cs, v, st, ls, s, h2))
 
 # Code
 # ----

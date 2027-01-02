@@ -26,30 +26,6 @@ def join(-w: Bk.Term, -w1: Bk.Term, -w2: Bk.Term, -d: Bk.Term, +r: Bk.Term, +k: 
   %ed : {w == Bk.Term.Tup{Bk.Quan.Q1{}, _, w1} : Bk.Term}
   e1
 
-# Requests with swapped calls
-# ---------------------------
-
-# What a turn does
-# ----------------
-
-def step_out(s: Maybe<&2, Ss.Session.Step>) -> List<&2, Word(8n)>:
-  match s:
-    case Some{Ss.Session.Step.halt{x}}:
-      x
-    case Some{Ss.Session.Step.do{x, _}}:
-      x
-    case None{}:
-      Nil{}
-
-def step_k(s: Maybe<&2, Ss.Session.Step>) -> Bk.Term:
-  match s:
-    case Some{Ss.Session.Step.do{_, k}}:
-      k
-    case Some{Ss.Session.Step.halt{_}}:
-      Bk.Term.Rfl{}
-    case None{}:
-      Bk.Term.Rfl{}
-
 def step_kind(s: Maybe<&2, Ss.Session.Step>) -> Nat:
   match s:
     case None{}:
@@ -65,24 +41,6 @@ def steps_apart(-J: Type, -a: Maybe<&2, Ss.Session.Step>, -b: Maybe<&2, Ss.Sessi
 # v asks for req and hands on k
 type IsDo<-v: Bk.Term, -req: List<&2, Word(8n)>, -k: Bk.Term> is Data:
   IsDo{rq: Bk.Term, e: {v == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Ss.Session.name.do()}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}, b: {Pg.Program.unbytes(rq) == Some{req} : Maybe<&2, List<&2, Word(8n)>>}}
-
-def is_do.names(+j: List<&2, Word(8n)>, +u: List<&2, Word(8n)>, +rq: Bk.Term, +k: Bk.Term, ej: {Sd.Name.is_eq(j, Ss.Session.name.do()) == True{} : Bool}, eu: {Sd.Name.is_eq(u, Pg.Program.name.unit()) == True{} : Bool}) -> {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{u}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Ss.Session.name.do()}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}:
-  %Np.name.eq(j, Ss.Session.name.do(), ej) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{u}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}
-  %Np.name.eq(u, Pg.Program.name.unit(), eu) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{u}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, k, Bk.Term.Lab{_}}}} : Bk.Term}
-  {==}
-
-def is_do.of(ok: Bool, m: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, +u: List<&2, Word(8n)>, +rq: Bk.Term, +c: Bk.Term, -req: List<&2, Word(8n)>, -k: Bk.Term, eo: {Bool.and(Sd.Name.is_eq(j, Ss.Session.name.do()), Sd.Name.is_eq(u, Pg.Program.name.unit())) == ok : Bool}, em: {Pg.Program.unbytes(rq) == m : Maybe<&2, List<&2, Word(8n)>>}, h: {Ss.Session.unstep.from_do(Ss.Session.unstep.do(ok, m, c)) == Some{Ss.Session.Step.do{req, k}} : Maybe<&2, Ss.Session.Step>}) -> IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, k>:
-  match ok m:
-    case True{} Some{+bs}:
-      +o1 = eo
-      +h1 = h
-      %Equal.cong(Maybe<&2, Ss.Session.Step>, Bk.Term, s => step_k(s), Some{Ss.Session.Step.do{bs, c}}, Some{Ss.Session.Step.do{req, k}}, h1) : IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, _>
-      IsDo{rq, is_do.names(j, u, rq, c, K.and.l(Sd.Name.is_eq(j, Ss.Session.name.do()), Sd.Name.is_eq(u, Pg.Program.name.unit()), o1), K.and.r(Sd.Name.is_eq(j, Ss.Session.name.do()), Sd.Name.is_eq(u, Pg.Program.name.unit()), o1)),
-        (%Equal.cong(Maybe<&2, Ss.Session.Step>, List<&2, Word(8n)>, s => step_out(s), Some{Ss.Session.Step.do{bs, c}}, Some{Ss.Session.Step.do{req, k}}, h1) : {Pg.Program.unbytes(rq) == Some{_} : Maybe<&2, List<&2, Word(8n)>>}; em)}
-    case True{} None{}:
-      steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, k>, m, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
-    case False{} _:
-      steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, rq, Bk.Term.Tup{Bk.Quan.Q1{}, c, Bk.Term.Lab{u}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
 
 def is_do(t: Bk.Term, -req: List<&2, Word(8n)>, -k: Bk.Term, h: {Ss.Session.unstep.from_do(Ss.Session.unstep.as_do(t)) == Some{Ss.Session.Step.do{req, k}} : Maybe<&2, Ss.Session.Step>}) -> IsDo<t, req, k>:
   match t:
@@ -219,7 +177,7 @@ def is_do(t: Bk.Term, -req: List<&2, Word(8n)>, -k: Bk.Term, h: {Ss.Session.unst
                                 case Bk.Term.Enu{+ya60}:
                                   steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Lab{+k61}:
-                                  is_do.of(Sd.Name.is_eq(k25, Ss.Session.name.do()) && Sd.Name.is_eq(k61, Pg.Program.name.unit()), Pg.Program.unbytes(a36), k25, k61, a36, a47, req, k, {==}, {==}, h)
+                                  {\{True: \{Some: +bs => eo2 => em2 => h2 => (+o1 = eo2; +h1 = h2; %Equal.cong(Maybe<&2, Ss.Session.Step>, Bk.Term, s => {\{Some: \{Ss.Session.Step.do: _ => k2 => k2; \{Ss.Session.Step.halt: _ => Bk.Term.Rfl{}; \{}}}; \{None: Bk.Term.Rfl{}; \{}}} : @s3: Maybe<&2, Ss.Session.Step> -> Bk.Term}(s), Some{Ss.Session.Step.do{bs, a47}}, Some{Ss.Session.Step.do{req, k}}, h1) : IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{k61}}}}, req, _>; IsDo{a36, (%Np.name.eq(k25, Ss.Session.name.do(), K.and.l(Sd.Name.is_eq(k25, Ss.Session.name.do()), Sd.Name.is_eq(k61, Pg.Program.name.unit()), o1)) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{k61}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{Pg.Program.name.unit()}}}} : Bk.Term}; %Np.name.eq(k61, Pg.Program.name.unit(), K.and.r(Sd.Name.is_eq(k25, Ss.Session.name.do()), Sd.Name.is_eq(k61, Pg.Program.name.unit()), o1)) : {Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{k61}}}} == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{_}}}} : Bk.Term}; {==}), (%Equal.cong(Maybe<&2, Ss.Session.Step>, List<&2, Word(8n)>, s => {\{Some: \{Ss.Session.Step.halt: x => x; \{Ss.Session.Step.do: x => _ => x; \{}}}; \{None: Nil{}; \{}}} : @s2: Maybe<&2, Ss.Session.Step> -> List<&2, Word(8n)>}(s), Some{Ss.Session.Step.do{bs, a47}}, Some{Ss.Session.Step.do{req, k}}, h1) : {Pg.Program.unbytes(a36) == Some{_} : Maybe<&2, List<&2, Word(8n)>>}; em2)}); \{None: eo2 => em2 => h2 => steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{k61}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h2, {==}, {==}); \{}}}; \{False: _ => eo2 => em2 => h2 => steps_apart(IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{k61}}}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h2, {==}, {==}); \{}}} : @ok2: Bool -> @m2: Maybe<&2, List<&2, Word(8n)>> -> @eo2: {Bool.and(Sd.Name.is_eq(k25, Ss.Session.name.do()), Sd.Name.is_eq(k61, Pg.Program.name.unit())) == ok2 : Bool} -> @em2: {Pg.Program.unbytes(a36) == m2 : Maybe<&2, List<&2, Word(8n)>>} -> @h2: {Ss.Session.unstep.from_do(Ss.Session.unstep.do(ok2, m2, a47)) == Some{Ss.Session.Step.do{req, k}} : Maybe<&2, Ss.Session.Step>} -> IsDo<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k25}, Bk.Term.Tup{Bk.Quan.Q1{}, a36, Bk.Term.Tup{Bk.Quan.Q1{}, a47, Bk.Term.Lab{k61}}}}, req, k>}(Sd.Name.is_eq(k25, Ss.Session.name.do()) && Sd.Name.is_eq(k61, Pg.Program.name.unit()), Pg.Program.unbytes(a36), {==}, {==}, h)
                                 case Bk.Term.Mat{+ya62, +yb62, +yc62}:
                                   steps_apart(IsDo<Bk.Term.Tup{q47, a11, Bk.Term.Tup{q47, a36, b36}}, req, k>, None{}, Some{Ss.Session.Step.do{req, k}}, h, {==}, {==})
                                 case Bk.Term.Efq{}:
@@ -355,18 +313,9 @@ def bytes_alive(i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>) -> {A.Term.alive(P
     case Con{+x, +rest}:
       K.and.i(A.Term.alive(Pg.Program.word(8n, x), ds, Nil{}), Bool.and(A.Term.alive(Pg.Program.bytes(rest), ds, Nil{}), True{}), word_alive(8n, x, ds), K.and.i(A.Term.alive(Pg.Program.bytes(rest), ds, Nil{}), True{}, bytes_alive(rest, ds), {==}))
 
-def when_true(q: Bk.Quan, -b: Bool, h: {b == True{} : Bool}) -> {A.Quan.when(q, b) == True{} : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{}:
-      h
-
 # k takes the answer r
 def on_good(+ds: List<&2, Bk.Def>, +p: Bk.Quan, +k: Bk.Term, +r: List<&2, Word(8n)>, g: {RL.Term.good(k, ds) == True{} : Bool}) -> {Cl.Term.is_live(ds, Bk.Term.App{p, k, Pg.Program.bytes(r)}) == True{} : Bool}:
-  RL.good.live(ds, Bk.Term.App{p, k, Pg.Program.bytes(r)}, RL.good.app(p, k, Pg.Program.bytes(r), ds, g, bytes_closed(r), when_true(p, A.Term.alive(Pg.Program.bytes(r), ds, Nil{}), bytes_alive(r, ds))))
+  RL.good.live(ds, Bk.Term.App{p, k, Pg.Program.bytes(r)}, RL.good.app(p, k, Pg.Program.bytes(r), ds, g, bytes_closed(r), {\{Bk.Quan.Q0: {==}; \{Bk.Quan.Q1: bytes_alive(r, ds); \{Bk.Quan.Q2: bytes_alive(r, ds); \{}}}} : @q2: Bk.Quan -> {A.Quan.when(q2, A.Term.alive(Pg.Program.bytes(r), ds, Nil{})) == True{} : Bool}}(p)))
 
 # The next turn
 # -------------

@@ -77,10 +77,6 @@ def Free.at(x: Ss.Fix, h: Ss.Here) -> Nat:
     case Ss.Fix{+y, _, _, _, _} Ss.Here{_, +r, _, _, _}:
       Hp.Regs.free(y, r)
 
-# in the nursery hp is below the old space, and the bytes go past this space
-def nursery.sum(+room: Nat, +hp: Nat, +lim: Nat, +spare: Nat, +old: Nat, +top: Nat, +b: Gc.Le(room, spare), +c: Gc.Le(hp, lim), +e: Gc.Le(Nat.add(spare, lim), old), +t: Gc.Le(old, top)) -> Gc.Le(Nat.add(room, hp), top):
-  L.le([room, hp, lim, spare, old, top], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{2n}}, L.V{4n}}, L.F{L.V{4n}, L.V{5n}}], L.P{L.V{0n}, L.V{1n}}, L.V{5n}, (b, (c, (e, (t, {==})))))
-
 def lim.old(+y: Rt.Layout, +fine: Gc.Layout.fine(y)) -> Gc.Le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y)):
   (_, (_, (n, _))) = fine
   L.eq.le(Nat.add(Rt.Layout.spare(y), Rt.Layout.lim(y)), Rt.Layout.old(y), K.le.sub(Rt.Layout.spare(y), Rt.Layout.old(y), K.le.trans(Rt.Layout.spare(y), Rt.Layout.nursery(y), Rt.Layout.old(y), n, L.le.up(Rt.Layout.start(y), Rt.Layout.nursery(y)))))
@@ -93,18 +89,13 @@ def spare.room(+y: Rt.Layout, fine: Gc.Layout.fine(y)) -> Gc.Le(Fl.Split.room(),
   (_, (s, _)) = fine
   s
 
-def spare.here(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, room: Gc.Regs.room(r, 0n)) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.most(y, r)):
-  match r:
-    case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
-      L.le.sum(Fl.Split.room(), Rt.Layout.spare(y), hp, lim, spare.room(y, fine), room)
-
 def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +room: Gc.Regs.room(r, 0n)) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r)), Hp.Regs.free(y, r)):
   match r fit:
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (el, (_, (_, (fo, _)))) = in
       +rs = {r : Gc.Regs}
       free.le(y, rs, True{}, Nat.add(Fl.Split.room(), hp), Wr.small.yes(y, rs, new, old, in),
-        nursery.sum(Fl.Split.room(), hp, lim, Rt.Layout.spare(y), Rt.Layout.old(y), top, spare.room(y, fine), room, (%Equal.sym(Nat, lim, Rt.Layout.lim(y), el) : Gc.Le(Nat.add(Rt.Layout.spare(y), _), Rt.Layout.old(y)); lim.old(y, fine)), Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo)))
+        L.le([Fl.Split.room(), hp, lim, Rt.Layout.spare(y), Rt.Layout.old(y), top], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{2n}}, L.V{4n}}, L.F{L.V{4n}, L.V{5n}}], L.P{L.V{0n}, L.V{1n}}, L.V{5n}, (spare.room(y, fine), (room, ((%Equal.sym(Nat, lim, Rt.Layout.lim(y), el) : Gc.Le(Nat.add(Rt.Layout.spare(y), _), Rt.Layout.old(y)); lim.old(y, fine)), (Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo), {==}))))))
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
       +rs = {r : Gc.Regs}
       free.le(y, rs, False{}, Nat.add(Fl.Split.room(), hp), Wr.small.no(y, fine, rs, new, old, in), L.le.sum(Fl.Split.room(), Rt.Layout.spare(y), hp, hp, spare.room(y, fine), K.le.refl(hp)))
@@ -113,7 +104,7 @@ def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2
 def frame(x: Ss.Fix, fine: Ss.Fix.fine(x), h: Ss.Here, tight: Ss.Here.tight(x, h)) -> Dl.Frame(x, h, Free.at(x, h), None{}):
   match x fine h tight:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old} Tuple{+live, +room}:
-      (spare.here(y, layout, r, room), (past.free(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live)), room), ({==}, Unit{})))
+      ({\{Gc.Regs: +hp => +lim => _ => _ => _ => _ => _ => _ => room2 => L.le.sum(Fl.Split.room(), Rt.Layout.spare(y), hp, lim, spare.room(y, layout), room2); \{}} : @r2: Gc.Regs -> @room2: Gc.Regs.room(r2, 0n) -> Gc.Le(Nat.add(Fl.Split.room(), Gc.Regs.hp(r2)), Hp.Regs.most(y, r2))}(r, room), (past.free(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live)), room), ({==}, Unit{})))
 
 # Reg.next
 # --------
@@ -144,24 +135,6 @@ def keep.frame(x: Ss.Fix, c: Ss.Here, +a: Nat, +w: Nt.Wd, +t: Gc.Tree, f: Dl.Fra
     case Ss.Fix{_, _, _, _, _} Ss.Here{_, Gc.Regs{_, _, _, _, _, _, _, _}, _, _, _} Tuple{s, Tuple{p, Tuple{e, _}}}:
       (s, (p, (e, h)))
 
-# The call of Rt.output
-# ---------------------
-
-def free.exp(x: Ss.Fix, fine: Ss.Fix.fine(x), c: Ss.Here, live: Ss.Here.live(x, c), +a: Nat, +ls: List<&2, Nt.Wd>, e: Dl.Here.free(x, c, a)) -> {Nt.State.exp(Ss.Here.state(c), Rt.Exp.free(Layout.of(x)), ls) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
-  match x fine c:
-    case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Ss.Here{+m, +r, +g, +new, +old}:
-      %e : {Nt.State.exp(Hp.State.of(m, r, g), Rt.Exp.free(y), ls) == Some{Nt.Wd.adr{_}} : Maybe<&2, Nt.Wd>}
-      Hp.free(y, layout, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), ls)
-
-def out.exps(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +free: Dl.Here.free(x, c, a), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.State.exps(Ss.Here.state(c), [e, Rt.Exp.free(Layout.of(x)), Rt.N(0n), Rt.W(s)], ls) == Some{[w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s]} : Maybe<&2, List<&2, Nt.Wd>>}:
-  Rk.exps.con(c, e, [Rt.Exp.free(Layout.of(x)), Rt.N(0n), Rt.W(s)], ls, w, [Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], ev,
-    Rk.exps.con(c, Rt.Exp.free(Layout.of(x)), [Rt.N(0n), Rt.W(s)], ls, Nt.Wd.adr{a}, [Nt.Wd.num{0n}, s], free.exp(x, fine, c, live, a, ls, free),
-      Rk.exps.two(c, Rt.N(0n), Rt.W(s), ls, Nt.Wd.num{0n}, s, Rk.exp.imm(c, Nt.Wd.num{0n}, ls), Rk.exp.imm(c, s, ls))))
-
-def out.run(+p: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +free: Dl.Here.free(x, c, a), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Rf.Runs(x, 1n+p, Out.code(Layout.of(x), e, s), ls, c) == Ss.Helper.run(x, p, Rt.Rt.output(), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], c) : Nt.Res}:
-  Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.output()}, [e, Rt.Exp.free(Layout.of(x)), Rt.N(0n), Rt.W(s)], ls, Ss.Here.state(c), Ss.Fix.fs(x), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], out.exps(x, fine, c, live, a, free, ls, e, w, s, ev))
-
 # How the run ends
 # ----------------
 
@@ -176,27 +149,8 @@ def goal.eq(-x: Ss.Fix, -v: Fl.Val, -n: Nat, -r: Nt.Res, -r2: Nt.Res, e: {r == r
   %Equal.sym(Nt.Res, r, r2, e) : Goal(x, v, n, _)
   g
 
-# n steps after the first one. a, b: the parts of the output and of v, s: the steps of a grow
-def steps.next(+a: Nat, +b: Nat, +n: Nat, +s: Nat, le: Gc.Le(a, b), lt: Gc.Lt(n, Nat.add(a, Nat.add(255n, s)))) -> Gc.Lt(1n+n, Nat.add(b, Nat.add(256n, s))):
-  K.le.lt(1n+n, Nat.add(b, Nat.add(256n, s)), L.le([a, b, n, s], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, (le, (K.lt.le(n, Nat.add(a, Nat.add(255n, s)), lt), {==}))))
-
 def steps.few(+n: Nat, +b: Nat, +s: Nat, lt: Gc.Lt(n, 1n+s)) -> Gc.Lt(n, Nat.add(b, Nat.add(256n, s))):
   K.le.lt(n, Nat.add(b, Nat.add(256n, s)), L.le([n, b, s], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{2n}}}, (K.lt.le(n, 1n+s, lt), {==})))
-
-# u: the list that Rt.output takes, v itself or its request
-def goal.up(+x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Val, +n: Nat, +r: Nt.Res, le: Gc.Le(Ds.Val.size(u), Ds.Val.size(v)), g: Dn.Goal(x, z, s, Nil{}, u, n, r), ends: (Dn.Out(x, z, s, Nil{}, Fs.Val.bytes(u), r) -> Ds.Ended(x, Fs.Val.turn(v), r))) -> Goal(x, v, 1n+n, r):
-  match g:
-    case Inl{Tuple{e, lt}}:
-      Inl{(e, steps.next(Ds.Val.size(u), Ds.Val.size(v), n, Gc.Steps(Ss.Fix.max(x)), le, lt))}
-    case Inr{Inl{_}}:
-      g
-    case Inr{Inr{o}}:
-      Inr{Inr{ends(o)}}
-
-def bytes.nil(c: Ss.Here, -a: Nat) -> Dl.Here.bytes(c, a, Nil{}):
-  match c:
-    case Ss.Here{_, _, _, _, _}:
-      ({==}, Unit{})
 
 # LEMMA: the call of Rt.output ends the turn, when what this function gives does
 def out.goal(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +u: Fl.Val, +good: Ss.T(Fl.Val.is_term(u) && Re.Val.is_good(u, Re.Place.value{})), +c: Ss.Here, +live: Ss.Here.live(x, c), +a: Nat, +frame: Dl.Frame(x, c, a, z), +ls: List<&2, Nt.Wd>, +e: Nt.Exp, +w: Nt.Wd, +s: Nt.Wd, +ev: {Nt.State.exp(Ss.Here.state(c), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
@@ -207,8 +161,8 @@ def out.goal(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +v: Fl.Val, +z: Maybe<&2
       Inl{({==}, steps.few(0n, Ds.Val.size(v), Gc.Steps(Ss.Fix.max(x)), {==}))}
     case 1n+(+p):
       +r = Ss.Helper.run(x, p, Rt.Rt.output(), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], c)
-      goal.eq(x, v, 1n+p, Rf.Runs(x, 1n+p, Out.code(Layout.of(x), e, s), ls, c), r, out.run(p, x, fine, c, live, a, Dl.frame.free(x, c, a, z, frame), ls, e, w, s, ev),
-        goal.up(x, v, z, s, u, p, r, le, Dn.output(x, fine, a, z, s, c, (live, (frame, bytes.nil(c, a))), u, good, w, holds, need, p), ends(r)))
+      goal.eq(x, v, 1n+p, Rf.Runs(x, 1n+p, Out.code(Layout.of(x), e, s), ls, c), r, Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.output()}, [e, Rt.Exp.free(Layout.of(x)), Rt.N(0n), Rt.W(s)], ls, Ss.Here.state(c), Ss.Fix.fs(x), [w, Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], Rk.exps.con(c, e, [Rt.Exp.free(Layout.of(x)), Rt.N(0n), Rt.W(s)], ls, w, [Nt.Wd.adr{a}, Nt.Wd.num{0n}, s], ev, Rk.exps.con(c, Rt.Exp.free(Layout.of(x)), [Rt.N(0n), Rt.W(s)], ls, Nt.Wd.adr{a}, [Nt.Wd.num{0n}, s], {\{Ss.Fix: +y => +q => +max => +st => +ps => \{Tuple: +layout => _ => \{Ss.Here: +m => +r2 => +g => +new => +old => live2 => e2 => (%e2 : {Nt.State.exp(Hp.State.of(m, r2, g), Rt.Exp.free(y), ls) == Some{Nt.Wd.adr{_}} : Maybe<&2, Nt.Wd>}; Hp.free(y, layout, q, max, m, r2, g, new, old, Sh.live.out(y, q, max, st, ps, m, r2, g, new, old, live2), ls)); \{}}; \{}}; \{}} : @x2: Ss.Fix -> @fine2: Ss.Fix.fine(x2) -> @c2: Ss.Here -> @live2: Ss.Here.live(x2, c2) -> @e2: Dl.Here.free(x2, c2, a) -> {Nt.State.exp(Ss.Here.state(c2), Rt.Exp.free(Layout.of(x2)), ls) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}}(x, fine, c, live, Dl.frame.free(x, c, a, z, frame)), Rk.exps.two(c, Rt.N(0n), Rt.W(s), ls, Nt.Wd.num{0n}, s, Rk.exp.imm(c, Nt.Wd.num{0n}, ls), Rk.exp.imm(c, s, ls))))),
+        {\{Inl: \{Tuple: e3 => lt => Inl{(e3, K.le.lt(1n+p, Nat.add(Ds.Val.size(v), Nat.add(256n, Gc.Steps(Ss.Fix.max(x)))), L.le([Ds.Val.size(u), Ds.Val.size(v), p, Gc.Steps(Ss.Fix.max(x))], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{2n}}, L.P{L.V{0n}, L.P{L.C{255n}, L.V{3n}}}}], L.P{L.C{2n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{256n}, L.V{3n}}}, (le, (K.lt.le(p, Nat.add(Ds.Val.size(u), Nat.add(255n, Gc.Steps(Ss.Fix.max(x)))), lt), {==})))))}; \{}}; \{Inr: \{Inl: +w1907 => Inr{Inl{w1907}}; \{Inr: o => Inr{Inr{ends(r)(o)}}; \{}}}; \{}}} : @g2: Dn.Goal(x, z, s, Nil{}, u, p, r) -> Goal(x, v, 1n+p, r)}(Dn.output(x, fine, a, z, s, c, (live, (frame, {\{Ss.Here: _ => _ => _ => _ => _ => ({==}, Unit{}); \{}} : @c3: Ss.Here -> Dl.Here.bytes(c3, a, Nil{})}(c))), u, good, w, holds, need, p)))
 
 # A value that is no request
 # --------------------------

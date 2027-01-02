@@ -12,6 +12,7 @@ import ./kit.bend as K
 import ./ghost.bend as Gh
 import ../../../Program/impl.bend as Pg
 import ../spec.bend as Sp
+import ../../../Shared/proofs/split.bend as By
 
 # The terms that Term.of gives
 # ----------------------------
@@ -150,13 +151,6 @@ def runs.nf(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool})
     case Bk.Term.Rfl{}:
       K.ff({Bk.Term.Efq{} == nf(El.Term.subst(t, e, 0n)) : Bk.Term}, h)
 
-def rt.nf(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {Bk.Term.Efq{} == nf(Gh.rt(xs, k)) : Bk.Term}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{El.Arg{_, _}, _}:
-      {==}
-
 def of.val(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> {Sp.Term.of(Gh.val(sg, g)) == nf(Gh.tm(g)) : Bk.Term}:
   match g:
     case Gh.G.lab{_}:
@@ -178,7 +172,7 @@ def of.val(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)
       (ht, _) = h
       node.nf(u, Gh.te(es), ht)
     case Gh.G.par{+k, _, +xs, _, _}:
-      rt.nf(Gh.xa(xs), k)
+      {\{Nil: {==}; \{Con: \{El.Arg: _ => _ => _ => {==}; \{}}; \{}}} : @xs2: List<&2, El.Arg> -> {Bk.Term.Efq{} == nf(Gh.rt(xs2, k)) : Bk.Term}}(Gh.xa(xs))
     case Gh.G.thk{+u, +es}:
       (hr, _) = h
       runs.nf(u, Gh.te(es), hr)
@@ -918,13 +912,6 @@ def or.t(d: Bool, b: Bool, c: Bool, h: {b == True{} : Bool}, g: {c == True{} : B
     case False{} False{} False{}:
       K.ff({d == True{} : Bool}, h)
 
-def gd.tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, x: GD<a, sg, ds>, y: GD<b, sg, ds>) -> GD<Bk.Term.Tup{q, a, b}, sg, ds>:
-  match x y:
-    case GD.mk{t1, v1, f1, w1} GD.mk{t2, v2, f2, w2}:
-      GD.mk{(%Equal.sym(Bk.Term, Gh.tm(gd(a)), a, t1) : {Bk.Term.Tup{q, _, Gh.tm(gd(b))} == Bk.Term.Tup{q, a, b} : Bk.Term}; (%Equal.sym(Bk.Term, Gh.tm(gd(b)), b, t2) : {Bk.Term.Tup{q, a, _} == Bk.Term.Tup{q, a, b} : Bk.Term}; {==} : {Bk.Term.Tup{q, a, Gh.tm(gd(b))} == Bk.Term.Tup{q, a, b} : Bk.Term}) : {Gh.tm(gd(Bk.Term.Tup{q, a, b})) == Bk.Term.Tup{q, a, b} : Bk.Term}),
-        (%v1 : {Cd.Val.tup{q, Gh.val(sg, gd(a)), Gh.val(sg, gd(b))} == Cd.Val.tup{q, _, Sp.Val.of(b)} : Cd.Val}; (%v2 : {Cd.Val.tup{q, Gh.val(sg, gd(a)), Gh.val(sg, gd(b))} == Cd.Val.tup{q, Gh.val(sg, gd(a)), _} : Cd.Val}; {==} : {Cd.Val.tup{q, Gh.val(sg, gd(a)), Gh.val(sg, gd(b))} == Cd.Val.tup{q, Gh.val(sg, gd(a)), Sp.Val.of(b)} : Cd.Val}) : {Gh.val(sg, gd(Bk.Term.Tup{q, a, b})) == Sp.Val.of(Bk.Term.Tup{q, a, b}) : Cd.Val}),
-        or.t(Cd.Quan.is_dead(q), Gh.full(gd(a)), Gh.full(gd(b)), f1, f2), (w1, w2)}
-
 def gd.ok(t: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +h: {isd(t) == True{} : Bool}) -> GD<t, sg, ds>:
   match t:
     case Bk.Term.Lab{_}:
@@ -932,7 +919,7 @@ def gd.ok(t: Bk.Term, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +h: {isd(t) =
     case Bk.Term.Rfl{}:
       GD.mk{{==}, {==}, {==}, {==}}
     case Bk.Term.Tup{+q, +a, +b}:
-      gd.tup(q, a, b, sg, ds, gd.ok(a, sg, ds, K.and.l(isd(a), isd(b), h)), gd.ok(b, sg, ds, K.and.r(isd(a), isd(b), h)))
+      {\{GD.mk: t1 => v1 => f1 => w1 => \{GD.mk: t2 => v2 => f2 => w2 => GD.mk{(%Equal.sym(Bk.Term, Gh.tm(gd(a)), a, t1) : {Bk.Term.Tup{q, _, Gh.tm(gd(b))} == Bk.Term.Tup{q, a, b} : Bk.Term}; (%Equal.sym(Bk.Term, Gh.tm(gd(b)), b, t2) : {Bk.Term.Tup{q, a, _} == Bk.Term.Tup{q, a, b} : Bk.Term}; {==} : {Bk.Term.Tup{q, a, Gh.tm(gd(b))} == Bk.Term.Tup{q, a, b} : Bk.Term}) : {Gh.tm(gd(Bk.Term.Tup{q, a, b})) == Bk.Term.Tup{q, a, b} : Bk.Term}), (%v1 : {Cd.Val.tup{q, Gh.val(sg, gd(a)), Gh.val(sg, gd(b))} == Cd.Val.tup{q, _, Sp.Val.of(b)} : Cd.Val}; (%v2 : {Cd.Val.tup{q, Gh.val(sg, gd(a)), Gh.val(sg, gd(b))} == Cd.Val.tup{q, Gh.val(sg, gd(a)), _} : Cd.Val}; {==} : {Cd.Val.tup{q, Gh.val(sg, gd(a)), Gh.val(sg, gd(b))} == Cd.Val.tup{q, Gh.val(sg, gd(a)), Sp.Val.of(b)} : Cd.Val}) : {Gh.val(sg, gd(Bk.Term.Tup{q, a, b})) == Sp.Val.of(Bk.Term.Tup{q, a, b}) : Cd.Val}), or.t(Cd.Quan.is_dead(q), Gh.full(gd(a)), Gh.full(gd(b)), f1, f2), (w1, w2)}; \{}}; \{}} : @x2: GD<a, sg, ds> -> @y2: GD<b, sg, ds> -> GD<Bk.Term.Tup{q, a, b}, sg, ds>}(gd.ok(a, sg, ds, K.and.l(isd(a), isd(b), h)), gd.ok(b, sg, ds, K.and.r(isd(a), isd(b), h)))
     case Bk.Term.Var{_}:
       K.ff(GD<t, sg, ds>, h)
     case Bk.Term.Ref{_}:
@@ -1090,13 +1077,6 @@ def runs.isd(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}
     case Bk.Term.Rfl{}:
       K.ff({False{} == isd(El.Term.subst(t, e, 0n)) : Bool}, h)
 
-def rt.isd(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {False{} == isd(Gh.rt(xs, k)) : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{El.Arg{_, _}, _}:
-      {==}
-
 def isd.no(-X: Type, -t: Bk.Term, e: {False{} == isd(t) : Bool}, d: {isd(t) == True{} : Bool}) -> X:
   K.ff(X, Equal.trans(Bool, False{}, isd(t), True{}, e, d))
 
@@ -1121,7 +1101,7 @@ def val.data(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, d
       (ht, _) = h
       isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.tm(g)) : Cd.Val}, El.Term.subst(u, Gh.te(es), 0n), node.isd(u, Gh.te(es), ht), d)
     case Gh.G.par{+k, +v, +xs, +u, +es}:
-      isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.rt(Gh.xa(xs), k)) : Cd.Val}, Gh.rt(Gh.xa(xs), k), rt.isd(Gh.xa(xs), k), d)
+      isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.rt(Gh.xa(xs), k)) : Cd.Val}, Gh.rt(Gh.xa(xs), k), {\{Nil: {==}; \{Con: \{El.Arg: _ => _ => _ => {==}; \{}}; \{}}} : @xs2: List<&2, El.Arg> -> {False{} == isd(Gh.rt(xs2, k)) : Bool}}(Gh.xa(xs)), d)
     case Gh.G.thk{+u, +es}:
       (hr, _) = h
       isd.no({Gh.val(sg, g) == Sp.Val.of(Gh.tm(g)) : Cd.Val}, El.Term.subst(u, Gh.te(es), 0n), runs.isd(u, Gh.te(es), hr), d)
@@ -1132,16 +1112,6 @@ def val.data(g: Gh.G, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, d
     case Gh.G.arg{_, +a, _}:
       K.ff({Gh.val(sg, g) == Cd.Val.opq{} : Cd.Val}, d)
 
-# The bytes of a program
-# ----------------------
-
-def bit.d(b: Bool) -> {isd(Pg.Program.bit(b)) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def word.d(n: Nat, w: Word(n)) -> {isd(Pg.Program.word(n, w)) == True{} : Bool}:
   match n:
     case 0n:
@@ -1149,7 +1119,7 @@ def word.d(n: Nat, w: Word(n)) -> {isd(Pg.Program.word(n, w)) == True{} : Bool}:
     case 1n++p:
       match w:
         case WCon{+b, +t}:
-          K.and.i(isd(Pg.Program.bit(b)), Bool.and(isd(Pg.Program.word(p, t)), True{}), bit.d(b), K.and.i(isd(Pg.Program.word(p, t)), True{}, word.d(p, t), {==}))
+          K.and.i(isd(Pg.Program.bit(b)), Bool.and(isd(Pg.Program.word(p, t)), True{}), By.bool(b, b2 => {isd(Pg.Program.bit(b2)) == True{} : Bool}, {==}, {==}), K.and.i(isd(Pg.Program.word(p, t)), True{}, word.d(p, t), {==}))
 
 def bytes.d(i: List<&2, Word(8n)>) -> {isd(Pg.Program.bytes(i)) == True{} : Bool}:
   match i:

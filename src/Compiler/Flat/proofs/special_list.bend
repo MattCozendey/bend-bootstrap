@@ -153,34 +153,31 @@ def terms.zip(ds: List<&2, Bool>, ys: Cd.Val, +h: R.True(Ks.Val.are_terms(ys))) 
     case Con{_, _} Cd.Val.pap{_, _, _}:
       {==}
 
-def long.con(ys: Cd.Val, -d: Bool, +r: List<&2, Bool>, +h: R.True(D.Val.is_long(1n, ys))) -> R.True(D.Val.is_long(1n, Ta.zip(Con{d, r}, ys))):
-  match ys:
-    case Cd.Val.con{+y, +zs}:
-      K.and.i(Ks.Val.is_term(y), Ks.Val.are_terms(Ta.zip(r, zs)), K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), h), terms.zip(r, zs, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), h)))
-    case Cd.Val.nil{}:
-      h
-    case Cd.Val.lab{_}:
-      h
-    case Cd.Val.rfl{}:
-      h
-    case Cd.Val.opq{}:
-      h
-    case Cd.Val.tup{_, _, _}:
-      h
-    case Cd.Val.fun{_, _, _}:
-      h
-    case Cd.Val.exp{_, _}:
-      h
-    case Cd.Val.pap{_, _, _}:
-      h
-
 # the list of all arguments has a value, if there is one argument
-def long.zip(ds: List<&2, Bool>, -m: Nat, +ys: Cd.Val, l: {List.length(&2, Bool, ds) == 1n+m : Nat}, h: R.True(D.Val.is_long(1n, ys))) -> R.True(D.Val.is_long(1n, Ta.zip(ds, ys))):
+def long.zip(ds: List<&2, Bool>, -m: Nat, +ys: Cd.Val, l: {List.length(&2, Bool, ds) == 1n+m : Nat}, +h: R.True(D.Val.is_long(1n, ys))) -> R.True(D.Val.is_long(1n, Ta.zip(ds, ys))):
   match ds:
     case Nil{}:
       Mv.zero.no(R.True(D.Val.is_long(1n, Ta.zip(ds, ys))), m, l)
     case Con{+d, +r}:
-      long.con(ys, d, r, h)
+      match ys:
+        case Cd.Val.con{+y, +zs}:
+          K.and.i(Ks.Val.is_term(y), Ks.Val.are_terms(Ta.zip(r, zs)), K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), h), terms.zip(r, zs, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), h)))
+        case Cd.Val.nil{}:
+          h
+        case Cd.Val.lab{_}:
+          h
+        case Cd.Val.rfl{}:
+          h
+        case Cd.Val.opq{}:
+          h
+        case Cd.Val.tup{_, _, _}:
+          h
+        case Cd.Val.fun{_, _, _}:
+          h
+        case Cd.Val.exp{_, _}:
+          h
+        case Cd.Val.pap{_, _, _}:
+          h
 
 # Lists of Flow
 # -------------

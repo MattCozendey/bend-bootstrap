@@ -43,38 +43,12 @@ type Way<-a: U32, -b: U32, -n: Nat> is Data:
   Way.pairs{e: {n == 1n : Nat}, s: Ch.Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}>}
   Way.no{e: {n == 2n : Nat}}
 
-def way_at(+a: U32, +b: U32, y: Bool, +e: {U32.is_eq(S.Ref.kind(a), S.Ref.kind(b)) == y : Bool}, h: Bool, z: Bool, +ez: {Bool.and(S.Ref.is_pair(a), S.Ref.is_pair(b)) == z : Bool}) -> Way<a, b, Bool.pick(Nat, y, Bool.pick(Nat, h, 0n, 2n), Bool.pick(Nat, z, 1n, 2n))>:
-  match y h z:
-    case True{} True{} _:
-      Way.rows{{==}, Nq.eq.of(S.Ref.kind(a), S.Ref.kind(b), e)}
-    case True{} False{} _:
-      Way.no{{==}}
-    case False{} _ True{}:
-      Way.pairs{{==}, Ch.side_if(S.Ref.kind(a), S.Ref.kind(b), ez, e, U32.is_eq(S.Ref.kind(a), 14), {==}, U32.is_eq(S.Ref.kind(b), 14), {==})}
-    case False{} _ False{}:
-      Way.no{{==}}
-
-def way(+a: U32, +b: U32) -> Way<a, b, Cv.Ask.way(a, b)>:
-  way_at(a, b, U32.is_eq(S.Ref.kind(a), S.Ref.kind(b)), {==}, Cv.Kind.has_parts(S.Ref.kind(a)), Bool.and(S.Ref.is_pair(a), S.Ref.is_pair(b)), {==})
-
-def shapes(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +n: Nat, h: Way<a, b, n>) -> Ca.Asked<c, w, m, Cv.Ask.shapes(n, St.st(m), l, a, b, S.Ref.kind(a)), Q>:
-  match h:
-    case Way.rows{e, +k}:
-      %Equal.sym(Nat, n, 0n, e) : Ca.Asked<c, w, m, Cv.Ask.shapes(_, St.st(m), l, a, b, S.Ref.kind(a)), Q>
-      Ch.ask_rows(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, k)
-    case Way.pairs{e, +s}:
-      %Equal.sym(Nat, n, 1n, e) : Ca.Asked<c, w, m, Cv.Ask.shapes(_, St.st(m), l, a, b, S.Ref.kind(a)), Q>
-      Ch.pairs_at(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, s, Sl.parts(c, w, m, ok, a, A, Ca.one_p(c, w, m, l, a, A, oa), Cs.old(c, a, hc)))
-    case Way.no{e}:
-      %Equal.sym(Nat, n, 2n, e) : Ca.Asked<c, w, m, Cv.Ask.shapes(_, St.st(m), l, a, b, S.Ref.kind(a)), Q>
-      Ca.ask_no(c, w, m, ok, Q)
-
 def heads_go(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, y: Bool, +e: {U32.is_eq(a, b) == y : Bool}, z: Bool) -> Ca.Asked<c, w, m, Cv.Ask.heads.go(Bool.pick(Nat, y, 0n, Bool.pick(Nat, z, 1n, 2n)), St.st(m), l, a, b), Q>:
   match y z:
     case True{} _:
       Ca.ask_yes(c, w, m, ok, Q, Ca.mays_use(m, TD.ConvD<St.Ctx.ds(c), A, B>, Q, i, St.May.yes{Ca.one_conv(c, w, m, ok, a, b, A, B, Ca.one_p(c, w, m, l, a, A, oa), Ca.one_p(c, w, m, l, b, B, ob), Nq.eq.of(a, b, e))}))
     case False{} True{}:
-      shapes(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Cv.Ask.way(a, b), way(a, b))
+      {\{Way.rows: e3 => +k => (%Equal.sym(Nat, Cv.Ask.way(a, b), 0n, e3) : Ca.Asked<c, w, m, Cv.Ask.shapes(_, St.st(m), l, a, b, S.Ref.kind(a)), Q>; Ch.ask_rows(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, k)); \{Way.pairs: e3 => +s => (%Equal.sym(Nat, Cv.Ask.way(a, b), 1n, e3) : Ca.Asked<c, w, m, Cv.Ask.shapes(_, St.st(m), l, a, b, S.Ref.kind(a)), Q>; Ch.pairs_at(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, s, Sl.parts(c, w, m, ok, a, A, Ca.one_p(c, w, m, l, a, A, oa), Cs.old(c, a, hc)))); \{Way.no: e3 => (%Equal.sym(Nat, Cv.Ask.way(a, b), 2n, e3) : Ca.Asked<c, w, m, Cv.Ask.shapes(_, St.st(m), l, a, b, S.Ref.kind(a)), Q>; Ca.ask_no(c, w, m, ok, Q)); \{}}}} : @h3: Way<a, b, Cv.Ask.way(a, b)> -> Ca.Asked<c, w, m, Cv.Ask.shapes(Cv.Ask.way(a, b), St.st(m), l, a, b, S.Ref.kind(a)), Q>}({\{True: +e2 => \{True: _ => +ez2 => Way.rows{{==}, Nq.eq.of(S.Ref.kind(a), S.Ref.kind(b), e2)}; \{False: _ => +ez2 => Way.no{{==}}; \{}}}; \{False: +e2 => _ => \{True: +ez2 => Way.pairs{{==}, Ch.side_if(S.Ref.kind(a), S.Ref.kind(b), ez2, e2, U32.is_eq(S.Ref.kind(a), 14), {==}, U32.is_eq(S.Ref.kind(b), 14), {==})}; \{False: +ez2 => Way.no{{==}}; \{}}}; \{}}} : @y2: Bool -> @+e2: {U32.is_eq(S.Ref.kind(a), S.Ref.kind(b)) == y2 : Bool} -> @h2: Bool -> @z2: Bool -> @+ez2: {Bool.and(S.Ref.is_pair(a), S.Ref.is_pair(b)) == z2 : Bool} -> Way<a, b, Bool.pick(Nat, y2, Bool.pick(Nat, h2, 0n, 2n), Bool.pick(Nat, z2, 1n, 2n))>}(U32.is_eq(S.Ref.kind(a), S.Ref.kind(b)), {==}, Cv.Kind.has_parts(S.Ref.kind(a)), Bool.and(S.Ref.is_pair(a), S.Ref.is_pair(b)), {==}))
     case False{} False{}:
       Ca.ask_of(c, w, m, ok, l, a, b, A, B, oa, ob, Q, i)
 
@@ -111,12 +85,6 @@ def heads(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks
 type Stays<-m: St.M, -r: S.St & U32> is Data:
   Stays{t: U32, e: {r == (St.st(m), t) : S.St & U32}}
 
-def climb_at(p: Nat, +m: St.M, +t: U32, s: Ch.Seen<m, t>, ih: @+u: U32 -> Stays<m, Cv.Climb.go(p, Cv.Climb.of(St.st(m), u))>) -> Stays<m, Cv.Climb.go(p, Cv.Climb.next(S.Row.view(St.st(m), t)))>:
-  match s:
-    case Ch.Seen{+mm, +a, +b, +d, +e}:
-      %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, d}, e) : Stays<m, Cv.Climb.go(p, Cv.Climb.next(_))>
-      ih(a)
-
 def climb(n: Nat, +m: St.M, +t: U32, y: Bool) -> Stays<m, Cv.Climb.go(n, Cv.Climb{St.st(m), t, y})>:
   match n y:
     case 0n _:
@@ -124,25 +92,10 @@ def climb(n: Nat, +m: St.M, +t: U32, y: Bool) -> Stays<m, Cv.Climb.go(n, Cv.Clim
     case 1n+p False{}:
       Stays{t, {==}}
     case 1n++p True{}:
-      climb_at(p, m, t, Ch.seen(m, t), u => climb(p, m, u, E.Ref.is_call(u)))
+      {\{Ch.Seen: +mm => +a => +b => +d => +e => (%Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, d}, e) : Stays<m, Cv.Climb.go(p, Cv.Climb.next(_))>; climb(p, m, a, E.Ref.is_call(a))); \{}} : @s2: Ch.Seen<m, t> -> Stays<m, Cv.Climb.go(p, Cv.Climb.next(S.Row.view(St.st(m), t)))>}(Ch.seen(m, t))
 
 def call_head(+m: St.M, +t: U32) -> Stays<m, Cv.Call.head(St.st(m), t)>:
   climb(S.Steps.of(t), m, t, E.Ref.is_call(t))
-
-# Two calls of one def
-# --------------------
-
-# c2 and d are calls that are parts of a and b. When they convert, so do a and b
-def calls_if(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +f: U32, +x: U32, +g: U32, +y: U32, +F: Bk.Term, +X: Bk.Term, +G: Bk.Term, +Y: Bk.Term,
-  +of: Ca.One<c, w, m, l, f, F>, +ox: Ca.One<c, w, m, l, x, X>, +og: Ca.One<c, w, m, l, g, G>, +oy: Ca.One<c, w, m, l, y, Y>,
-  z: Bool, j: {z == True{} : Bool} -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), F, G> -> TD.ConvD<St.Ctx.ds(c), X, Y> -> TD.ConvD<St.Ctx.ds(c), A, B>>
-) -> Ca.Asked<c, w, m, Cv.Calls.if(z, St.st(m), l, f, x, g, y, a, b), Q>:
-  match z:
-    case True{}:
-      Ca.Asked{w, m, ok, Sl.later_refl(w, m), Ca.Ask.Of.calls{l, f, x, g, y, a, b, F, X, G, Y, A, B, {==}, of, ox, og, oy, oa, ob, j({==}), i}}
-    case False{}:
-      heads(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i)
 
 def calls_app(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +t: U32, +d: U32, +T: Bk.Term, +D: Bk.Term, +ot: Ca.One<c, w, m, l, t, T>, +od: Ca.One<c, w, m, l, d, D>, j: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), T, D> -> TD.ConvD<St.Ctx.ds(c), A, B>>,
@@ -156,46 +109,16 @@ def calls_app(
       +t2: Sl.Tight(Bk.Term.App{Mg.Quan.of(m2), X2, Y2}) = (%eq2 : Sl.Tight(_); Ca.one_t(c, w, m, l, d, D, od))
       +h1: St.May<m, Co.Low(Bk.Term.App{Mg.Quan.of(m1), X1, Y1}, l)> = (%eq1 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, t, T, ot))
       +h2: St.May<m, Co.Low(Bk.Term.App{Mg.Quan.of(m2), X2, Y2}, l)> = (%eq2 : St.May<m, Co.Low(_, l)>; Ca.one_b(c, w, m, l, d, D, od))
-      calls_if(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, a1, b1, a2, b2, X1, Y1, X2, Y2, Ca.One{pa1, Cp.most_zl(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_l(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, Ca.One{pb1, Cp.most_zr(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_r(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, Ca.One{pa2, Cp.most_zl(Mg.Term.loose(X2), Mg.Term.loose(Y2), t2), Cp.may_l(m, Mg.Term.below(X2, U32.to_nat(l)), Mg.Term.below(Y2, U32.to_nat(l)), h2)}, Ca.One{pb2, Cp.most_zr(Mg.Term.loose(X2), Mg.Term.loose(Y2), t2), Cp.may_r(m, Mg.Term.below(X2, U32.to_nat(l)), Mg.Term.below(Y2, U32.to_nat(l)), h2)}, Cv.Quan.same(m1, m2),
-        h => Cp.mays_map(m, TD.ConvD<St.Ctx.ds(c), T, D> -> TD.ConvD<St.Ctx.ds(c), A, B>, TD.ConvD<St.Ctx.ds(c), X1, X2> -> TD.ConvD<St.Ctx.ds(c), Y1, Y2> -> TD.ConvD<St.Ctx.ds(c), A, B>, j,
-          f => p => q => f(Cp.cv_at(St.Ctx.ds(c), T, D, Bk.Term.App{Mg.Quan.of(m1), X1, Y1}, Bk.Term.App{Mg.Quan.of(m2), X2, Y2}, eq1, eq2, Cp.cq_app(St.Ctx.ds(c), m1, m2, X1, X2, Y1, Y2, h, p, q)))))
+      {\{True: j2 => Ca.Asked{w, m, ok, Sl.later_refl(w, m), Ca.Ask.Of.calls{l, a1, b1, a2, b2, a, b, X1, Y1, X2, Y2, A, B, {==}, Ca.One{pa1, Cp.most_zl(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_l(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, Ca.One{pb1, Cp.most_zr(Mg.Term.loose(X1), Mg.Term.loose(Y1), t1), Cp.may_r(m, Mg.Term.below(X1, U32.to_nat(l)), Mg.Term.below(Y1, U32.to_nat(l)), h1)}, Ca.One{pa2, Cp.most_zl(Mg.Term.loose(X2), Mg.Term.loose(Y2), t2), Cp.may_l(m, Mg.Term.below(X2, U32.to_nat(l)), Mg.Term.below(Y2, U32.to_nat(l)), h2)}, Ca.One{pb2, Cp.most_zr(Mg.Term.loose(X2), Mg.Term.loose(Y2), t2), Cp.may_r(m, Mg.Term.below(X2, U32.to_nat(l)), Mg.Term.below(Y2, U32.to_nat(l)), h2)}, oa, ob, j2({==}), i}}; \{False: j2 => heads(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i); \{}}} : @z2: Bool -> @j2: ({z2 == True{} : Bool} -> Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), X1, X2> -> TD.ConvD<St.Ctx.ds(c), Y1, Y2> -> TD.ConvD<St.Ctx.ds(c), A, B>>) -> Ca.Asked<c, w, m, Cv.Calls.if(z2, St.st(m), l, a1, b1, a2, b2, a, b), Q>}(Cv.Quan.same(m1, m2), h => Cp.mays_map(m, TD.ConvD<St.Ctx.ds(c), T, D> -> TD.ConvD<St.Ctx.ds(c), A, B>, TD.ConvD<St.Ctx.ds(c), X1, X2> -> TD.ConvD<St.Ctx.ds(c), Y1, Y2> -> TD.ConvD<St.Ctx.ds(c), A, B>, j, f => p => q => f(Cp.cv_at(St.Ctx.ds(c), T, D, Bk.Term.App{Mg.Quan.of(m1), X1, Y1}, Bk.Term.App{Mg.Quan.of(m2), X2, Y2}, eq1, eq2, Cp.cq_app(St.Ctx.ds(c), m1, m2, X1, X2, Y1, Y2, h, p, q)))))
 
 def knd_app(+t: U32, h: {S.Ref.is(t, S.K.APP()) == True{} : Bool}) -> {Mg.Knd(t) == 1n : Nat}:
   Equal.cong(U32, Nat, x => U32.to_nat(x), S.Ref.kind(t), 1, Nq.eq.of(S.Ref.kind(t), 1, h))
 
-def calls_go(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +t: U32, +d: U32, +T: Bk.Term, +D: Bk.Term, +ot: Ca.One<c, w, m, l, t, T>, +od: Ca.One<c, w, m, l, d, D>, j: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), T, D> -> TD.ConvD<St.Ctx.ds(c), A, B>>,
-  y: Bool, +e: {U32.is_eq(t, d) == y : Bool}, z: Bool, +ez: {Bool.and(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP())) == z : Bool}
-) -> Ca.Asked<c, w, m, Cv.Calls.go(Bool.pick(Nat, y, 0n, Bool.pick(Nat, z, 1n, 2n)), St.st(m), l, t, d, a, b), Q>:
-  match y z:
-    case True{} _:
-      Ca.ask_yes(c, w, m, ok, Q, Ca.mays_use(m, TD.ConvD<St.Ctx.ds(c), A, B>, Q, i, Ca.mays_use(m, TD.ConvD<St.Ctx.ds(c), T, D>, TD.ConvD<St.Ctx.ds(c), A, B>, j, St.May.yes{Ca.one_conv(c, w, m, ok, t, d, T, D, Ca.one_p(c, w, m, l, t, T, ot), Ca.one_p(c, w, m, l, d, D, od), Nq.eq.of(t, d, e))})))
-    case False{} True{}:
-      calls_app(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, t, d, T, D, ot, od, j,
-        Mg.Is.view(St.Ctx.N(c), w, t, T, Ca.one_p(c, w, m, l, t, T, ot), 1n, knd_app(t, K.and.l(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP()), ez))),
-        Mg.Is.view(St.Ctx.N(c), w, d, D, Ca.one_p(c, w, m, l, d, D, od), 1n, knd_app(d, K.and.r(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP()), ez))))
-    case False{} False{}:
-      heads(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i)
-
 def calls_of(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +t: U32, +d: U32, +T: Bk.Term, +D: Bk.Term, +ot: Ca.One<c, w, m, l, t, T>, +od: Ca.One<c, w, m, l, d, D>, j: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), T, D> -> TD.ConvD<St.Ctx.ds(c), A, B>>
 ) -> Ca.Asked<c, w, m, Cv.Calls.of(St.st(m), l, t, d, a, b), Q>:
-  calls_go(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, t, d, T, D, ot, od, j, U32.is_eq(t, d), {==}, Bool.and(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP())), {==})
-
-def start_if(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, y: Bool) -> Ca.Asked<c, w, m, Cv.Ask.start.if(y, St.st(m), l, a, b), Q>:
-  match y:
-    case True{}:
-      calls_of(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, a, b, A, B, oa, ob, Ca.Mays.yes{x => x})
-    case False{}:
-      heads(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i)
-
-def start_at(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, ha: Stays<m, Cv.Call.head(St.st(m), a)>, hb: Stays<m, Cv.Call.head(St.st(m), b)>) -> Ca.Asked<c, w, m, Cv.Ask.start(St.st(m), l, a, b), Q>:
-  match ha hb:
-    case Stays{+x, +ex} Stays{+y, +ey}:
-      %Equal.sym(S.St & U32, Cv.Call.head(St.st(m), a), (St.st(m), x), ex) : Ca.Asked<c, w, m, Cv.Ask.start.a(_, l, a, b), Q>
-      %Equal.sym(S.St & U32, Cv.Call.head(St.st(m), b), (St.st(m), y), ey) : Ca.Asked<c, w, m, Cv.Ask.start.b(_, l, a, b, x), Q>
-      start_if(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, Bool.and(S.Ref.is(x, S.K.REF()), U32.is_eq(x, y)))
+  {\{True: +e2 => _ => +ez2 => Ca.ask_yes(c, w, m, ok, Q, Ca.mays_use(m, TD.ConvD<St.Ctx.ds(c), A, B>, Q, i, Ca.mays_use(m, TD.ConvD<St.Ctx.ds(c), T, D>, TD.ConvD<St.Ctx.ds(c), A, B>, j, St.May.yes{Ca.one_conv(c, w, m, ok, t, d, T, D, Ca.one_p(c, w, m, l, t, T, ot), Ca.one_p(c, w, m, l, d, D, od), Nq.eq.of(t, d, e2))}))); \{False: +e2 => \{True: +ez2 => calls_app(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, t, d, T, D, ot, od, j, Mg.Is.view(St.Ctx.N(c), w, t, T, Ca.one_p(c, w, m, l, t, T, ot), 1n, knd_app(t, K.and.l(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP()), ez2))), Mg.Is.view(St.Ctx.N(c), w, d, D, Ca.one_p(c, w, m, l, d, D, od), 1n, knd_app(d, K.and.r(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP()), ez2)))); \{False: +ez2 => heads(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i); \{}}}; \{}}} : @y2: Bool -> @+e2: {U32.is_eq(t, d) == y2 : Bool} -> @z2: Bool -> @+ez2: {Bool.and(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP())) == z2 : Bool} -> Ca.Asked<c, w, m, Cv.Calls.go(Bool.pick(Nat, y2, 0n, Bool.pick(Nat, z2, 1n, 2n)), St.st(m), l, t, d, a, b), Q>}(U32.is_eq(t, d), {==}, Bool.and(S.Ref.is(t, S.K.APP()), S.Ref.is(d, S.K.APP())), {==})
 
 def start(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>) -> Ca.Asked<c, w, m, Cv.Ask.start(St.st(m), l, a, b), Q>:
-  start_at(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, call_head(m, a), call_head(m, b))
+  {\{Stays: +x => +ex => \{Stays: +y => +ey => (%Equal.sym(S.St & U32, Cv.Call.head(St.st(m), a), (St.st(m), x), ex) : Ca.Asked<c, w, m, Cv.Ask.start.a(_, l, a, b), Q>; %Equal.sym(S.St & U32, Cv.Call.head(St.st(m), b), (St.st(m), y), ey) : Ca.Asked<c, w, m, Cv.Ask.start.b(_, l, a, b, x), Q>; {\{True: calls_of(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i, a, b, A, B, oa, ob, Ca.Mays.yes{x2 => x2}); \{False: heads(c, w, m, ok, hc, ba, l, a, b, A, B, oa, ob, Q, i); \{}}} : @y2: Bool -> Ca.Asked<c, w, m, Cv.Ask.start.if(y2, St.st(m), l, a, b), Q>}(Bool.and(S.Ref.is(x, S.K.REF()), U32.is_eq(x, y)))); \{}}; \{}} : @ha2: Stays<m, Cv.Call.head(St.st(m), a)> -> @hb2: Stays<m, Cv.Call.head(St.st(m), b)> -> Ca.Asked<c, w, m, Cv.Ask.start(St.st(m), l, a, b), Q>}(call_head(m, a), call_head(m, b))
 

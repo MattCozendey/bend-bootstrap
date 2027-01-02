@@ -115,13 +115,8 @@ def gives.trim(+me: Maybe<&2, List<&2, Word(8n)>>, +a: List<&2, Bool>, +b: List<
   {Ps.Code.gives(Nv.Code.trim(me, a, b, e, n, ps, p, c)) == Ps.Code.gives(c) : Bool}:
   gives.ops.enter(me, Nv.Ops.trim(a, b, e, n, Nil{}), ps, p, c)
 
-def gives.wait.of(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code) -> {Ps.Code.gives(Nv.Code.wait.of(o, a, b, f, c)) == Ps.Code.gives(f) : Bool}:
-  match o:
-    case Nv.Ops{+ops, +x, +n}:
-      gives.ops(ops, Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)}, Unit{})
-
 def gives.wait(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code) -> {Ps.Code.gives(Nv.Code.wait(a, b, f, c)) == Ps.Code.gives(f) : Bool}:
-  gives.wait.of(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), a, b, f, c)
+  {\{Nv.Ops: +ops => +x => +n => gives.ops(ops, Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)}, Unit{}); \{}} : @o2: Nv.Ops -> {Ps.Code.gives(Nv.Code.wait.of(o2, a, b, f, c)) == Ps.Code.gives(f) : Bool}}(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}))
 
 # Environments
 # ------------
@@ -200,18 +195,6 @@ def pv.ext(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&
       (hp, ha) = h
       (O.sees.ext(p, kd, X, Y, K.Sh.list{cnt(ps)}, x, hp), O.sees.ext(Nv.Atom.all(), kd, X, Y, K.Sh.list{all(m)}, x, ha))
 
-# a list of atoms whose shapes are known
-def one.at(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -s: K.Sh, -F: List<&2, K.Sh> -> Data, h: O.As(a, kd, X, s), g: F([s])) -> K.With(K.Atoms.shs([a], kd, X), F):
-  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{s}, h) : K.With(K.Shs.con(_, Some{Nil{}}), F)
-  g
-
-def three.at(-a: Cd.Atom, -b: Cd.Atom, -c: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -r: K.Sh, -s: K.Sh, -t: K.Sh, -F: List<&2, K.Sh> -> Data,
-  ha: O.As(a, kd, X, r), hb: O.As(b, kd, X, s), hc: O.As(c, kd, X, t), g: F([r, s, t])) -> K.With(K.Atoms.shs([a, b, c], kd, X), F):
-  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{r}, ha) : K.With(K.Shs.con(_, K.Shs.con(K.Atom.sh(b, kd, X), K.Shs.con(K.Atom.sh(c, kd, X), Some{Nil{}}))), F)
-  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(b, kd, X), Some{s}, hb) : K.With(K.Shs.con(Some{r}, K.Shs.con(_, K.Shs.con(K.Atom.sh(c, kd, X), Some{Nil{}}))), F)
-  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(c, kd, X), Some{t}, hc) : K.With(K.Shs.con(Some{r}, K.Shs.con(Some{s}, K.Shs.con(_, Some{Nil{}}))), F)
-  g
-
 # one captured value
 def one.held(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -s: K.Sh, -h: K.Sh, -F: List<&2, K.Sh> -> Data, e: O.As(a, kd, X, s), i: {K.Sh.held(Some{s}) == Some{h} : Maybe<&2, K.Sh>}, g: F([h])) ->
   K.With(K.Atoms.held([a], kd, X), F):
@@ -222,14 +205,18 @@ def one.held(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -s: K.Sh, -
 # c with the lists a and p
 def cut.one(+a: Cd.Atom, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +w: K.Sh, +g: Bool, h: O.Sees(a, kd, X, w), k: K.Kd(c, kd, [w], g)) -> K.Kd(Cd.Code.cut{[a], c}, kd, X, g):
   (+s, (e, l)) = h
-  one.at(a, kd, X, s, {vs => K.Kd(c, kd, vs, g) : List<&2, K.Sh> -> Data}, e, Mo.mono(c, kd, [w], [s], g, (l, Unit{}), k))
+  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{s}, e) : K.With(K.Shs.con(_, Some{Nil{}}), {vs => K.Kd(c, kd, vs, g) : List<&2, K.Sh> -> Data})
+  Mo.mono(c, kd, [w], [s], g, (l, Unit{}), k)
 
 def cut.three(+a: Cd.Atom, +b: Cd.Atom, +d: Cd.Atom, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +u: K.Sh, +v: K.Sh, +w: K.Sh, +g: Bool,
   ha: O.Sees(a, kd, X, u), hb: O.Sees(b, kd, X, v), hc: O.Sees(d, kd, X, w), k: K.Kd(c, kd, [u, v, w], g)) -> K.Kd(Cd.Code.cut{[a, b, d], c}, kd, X, g):
   (+r, (e, l)) = ha
   (+s, (f, m)) = hb
   (+t, (i, n)) = hc
-  three.at(a, b, d, kd, X, r, s, t, {vs => K.Kd(c, kd, vs, g) : List<&2, K.Sh> -> Data}, e, f, i, Mo.mono(c, kd, [u, v, w], [r, s, t], g, (l, (m, (n, Unit{}))), k))
+  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{r}, e) : K.With(K.Shs.con(_, K.Shs.con(K.Atom.sh(b, kd, X), K.Shs.con(K.Atom.sh(d, kd, X), Some{Nil{}}))), {vs => K.Kd(c, kd, vs, g) : List<&2, K.Sh> -> Data})
+  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(b, kd, X), Some{s}, f) : K.With(K.Shs.con(Some{r}, K.Shs.con(_, K.Shs.con(K.Atom.sh(d, kd, X), Some{Nil{}}))), {vs => K.Kd(c, kd, vs, g) : List<&2, K.Sh> -> Data})
+  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(d, kd, X), Some{t}, i) : K.With(K.Shs.con(Some{r}, K.Shs.con(Some{s}, K.Shs.con(_, Some{Nil{}}))), {vs => K.Kd(c, kd, vs, g) : List<&2, K.Sh> -> Data})
+  Mo.mono(c, kd, [u, v, w], [r, s, t], g, (l, (m, (n, Unit{}))), k)
 
 def enter.kd(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +a: Cd.Atom, +p: Cd.Atom, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +s: List<&2, Bool>, +g: Bool,
   ha: O.Sees(a, kd, X, M.Wk(s)), hp: Pv(ps, me, kd, X, p), k: K.Kd(c, kd, Env(s, ps, me), g)) -> K.Kd(Nv.Code.enter(ps, me, a, p, c), kd, X, g):
@@ -270,13 +257,6 @@ def wait.held(+f: Cd.Code, -c2: Cd.Code, -x: Cd.Atom, +kd: List<&2, Cd.Def>, -X:
   one.held(x, kd, X, z, y, vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, w), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(w)]), g)), e, i,
     (gf, (kc, Mo.mono(f, kd, [u, K.Sh.first(w)], [y, K.Sh.first(w)], g, (l, (L.le.refl(K.Sh.first(w)), Unit{})), kf))))
 
-# a frame that captures one list
-def wait.push(+a: List<&2, Bool>, +f: Cd.Code, +c2: Cd.Code, +x: Cd.Atom, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +g: Bool, +w: Bool, +ga: K.True(M.good(a)), hx: O.Sees(x, kd, X, M.Wk(a)),
-  gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c2) == w : Bool}, kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c2, kd, X, w)) -> K.Kd(Cd.Code.push{f, [x], c2}, kd, X, g):
-  (+z, (+e, l)) = hx
-  %Equal.sym(Bool, Ps.Code.gives(c2), w, gc) : K.With(K.Atoms.held([x], kd, X), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), g)))
-  wait.held(f, c2, x, kd, X, g, w, M.Wk(a), z, e, M.held.wk(a, z, ga, l), gf, kf, kc)
-
 def wait.of(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, +g: Bool, +w: Bool, ga: K.True(M.good(a)),
   t: O.Tr(kd, E1(Nv.Mask.or(a, b)), E1(Nv.Mask.or(a, b)), o, M.Wk(a)), gf: {Ps.Code.gives(f) == g : Bool}, gc: {Ps.Code.gives(c) == w : Bool}, kf: K.Kd(f, kd, [M.Wk(a), K.Sh.first(w)], g), kc: K.Kd(c, kd, E1(b), w)) ->
   K.Kd(Nv.Code.wait.of(o, a, b, f, c), kd, E1(Nv.Mask.or(a, b)), g):
@@ -286,8 +266,7 @@ def wait.of(o: Nv.Ops, +a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: 
       +X0 = E1(Nv.Mask.or(a, b))
       +c2 = Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)
       O.ex.kd(ops, kd, X0, X, Cd.Code.push{f, [x], c2}, g, he,
-        wait.push(a, f, c2, x, kd, X, g, w, ga, ha, gf, Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), w, gives.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c), gc), kf,
-          trim.kd(Nil{}, None{}, b, a, Nv.Atom.e(), n, Nv.Atom.p(), c, kd, X, w, as.comm(Nv.Atom.e(), kd, X, a, b, O.as.ext(Nv.Atom.e(), kd, X0, X, M.Wk(Nv.Mask.or(a, b)), hx, {==})), hn, Unit{}, kc)))
+        {\{Tuple: +z => \{Tuple: +e => l => (%Equal.sym(Bool, Ps.Code.gives(c2), w, Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), w, gives.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c), gc)) : K.With(K.Atoms.held([x], kd, X), vs => K.P3({Ps.Code.gives(f) == g : Bool}, K.Kd(c2, kd, X, _), K.Kd(f, kd, K.Shs.append(vs, [K.Sh.first(_)]), g))); wait.held(f, c2, x, kd, X, g, w, M.Wk(a), z, e, M.held.wk(a, z, ga, l), gf, kf, trim.kd(Nil{}, None{}, b, a, Nv.Atom.e(), n, Nv.Atom.p(), c, kd, X, w, as.comm(Nv.Atom.e(), kd, X, a, b, O.as.ext(Nv.Atom.e(), kd, X0, X, M.Wk(Nv.Mask.or(a, b)), hx, {==})), hn, Unit{}, kc))); \{}}; \{}} : @hx2: O.Sees(x, kd, X, M.Wk(a)) -> K.Kd(Cd.Code.push{f, [x], c2}, kd, X, g)}(ha))
 
 # LEMMA: c, then the frame f, which waits for a list (w) or a term
 def wait.kd(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code, +kd: List<&2, Cd.Def>, +g: Bool, +w: Bool, ga: K.True(M.good(a)),

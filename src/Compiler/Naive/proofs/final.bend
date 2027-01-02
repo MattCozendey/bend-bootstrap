@@ -17,6 +17,7 @@ import ./eval.bend as E
 import ./state3.bend as S3
 import ./fwd.bend as Fw
 import ./turn.bend as Tn
+import ../../../Shared/proofs/split.bend as By
 
 # the call of main starts after two steps, and that run ends with e too
 def run0(+i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +n: Nat, +e: Cd.Step, h: {S3.nx(e) == False{} : Bool}, r: {Sp.Book.run(n, ds, i) == e : Cd.Step}) -> {Cd.State.run(n, Nv.Book.code(ds), Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i))) == e : Cd.Step}:
@@ -27,42 +28,19 @@ def run0(+i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +n: Nat, +e: Cd.Step, h:
   %Equal.sym(Cd.Step, Cd.State.run(n, Nv.Book.code(ds), b), e, r) : {Cd.State.run(2n, Nv.Book.code(ds), _) == e : Cd.Step}
   Fw.end.run(e, 2n, Nv.Book.code(ds), h)
 
-# Results
-# -------
-
-# the result of a run of Eval that ends at the value u
-def res.of(+ds: List<&2, Bk.Def>, +u: Bk.Term, -r: Maybe<Bk.Term>, -o: List<&2, Word(8n)>, hv: E.Vl(ds, u), e: {r == Some{u} : Maybe<Bk.Term>}, b: {Pg.Program.unbytes(u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> {Pg.Program.result(ds, r) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  %Equal.sym(Maybe<Bk.Term>, r, Some{u}, e) : {Pg.Program.result(ds, _) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-  %Equal.sym(Bool, El.Eval.vals(ds, u, False{}), True{}, hv) : {Pg.Program.result.if(_, u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-  b
-
 # what a result says
 type RE<-ds: List<&2, Bk.Def>, -r: Maybe<Bk.Term>, -o: List<&2, Word(8n)>> is Data:
   RE.mk{u: Bk.Term, e: {r == Some{u} : Maybe<Bk.Term>}, hv: E.Vl(ds, u), b: {Pg.Program.unbytes(u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}}
 
-def some.is(m: Maybe<&2, List<&2, Word(8n)>>) -> Bool:
-  match m:
-    case Some{_}:
-      True{}
-    case None{}:
-      False{}
-
 def res.no(-X: Type, -o: List<&2, Word(8n)>, e: {None{} == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> X:
-  K.ff(X, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => some.is(m), None{}, Some{o}, e))
-
-def res.vals(b: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, -o: List<&2, Word(8n)>, eb: {El.Eval.vals(ds, u, False{}) == b : Bool}, h: {Pg.Program.result.if(b, u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> RE<ds, Some{u}, o>:
-  match b:
-    case True{}:
-      RE.mk{u, {==}, eb, h}
-    case False{}:
-      res.no(RE<ds, Some{u}, o>, o, h)
+  K.ff(X, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => By.maybe(List<&2, Word(8n)>, m, m2 => Bool, False{}, _ => True{}), None{}, Some{o}, e))
 
 def res.in(r: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, -o: List<&2, Word(8n)>, h: {Pg.Program.result(ds, r) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> RE<ds, r, o>:
   match r:
     case None{}:
       res.no(RE<ds, r, o>, o, h)
     case Some{+u}:
-      res.vals(El.Eval.vals(ds, u, False{}), ds, u, o, {==}, h)
+      By.bool.of(El.Eval.vals(ds, u, False{}), b => @h2: {Pg.Program.result.if(b, u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>} -> RE<ds, Some{u}, o>, eb => h2 => RE.mk{u, {==}, eb, h2}, eb => h2 => res.no(RE<ds, Some{u}, o>, o, h2))(h)
 
 # The laws
 # --------
@@ -70,24 +48,16 @@ def res.in(r: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, -o: List<&2, Word(8n)>, h: 
 def sound.of(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +v: Cd.Val, +o: List<&2, Word(8n)>, b: {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
   h: Sigma<&2, &2, Bk.Term, u => K.P2(Tn.Gets(ds, Pg.Program.start(i), u), Tn.Of(ds, v, u))>) -> &m: Nat -> {Pg.Program.result(ds, El.Eval.steps(m, ds, Pg.Program.start(i))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   (+u, (+m, em), +hv) = h
-  (m, res.of(ds, u, El.Eval.steps(m, ds, Pg.Program.start(i)), o, Tn.vl(ds, v, u, hv), em,
-    (%Tn.out(ds, v, u, hv) : {_ == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; b : {Pg.Program.unbytes(u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>})))
+  (m, (%Equal.sym(Maybe<Bk.Term>, El.Eval.steps(m, ds, Pg.Program.start(i)), Some{u}, em) : {Pg.Program.result(ds, _) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; %Equal.sym(Bool, El.Eval.vals(ds, u, False{}), True{}, Tn.vl(ds, v, u, hv)) : {Pg.Program.result.if(_, u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; (%Tn.out(ds, v, u, hv) : {_ == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; b : {Pg.Program.unbytes(u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>})))
 
 def Sp.naive.sound(ds, i, n, v, o, h, b):
   sound.of(ds, i, v, o, b, Tn.sound(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i), Tn.first(ds, i), n, v, run0(i, ds, n, Cd.Step.done{v}, {==}, h)))
-
-def complete.of(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +u: Bk.Term, +o: List<&2, Word(8n)>, b: {Pg.Program.unbytes(u) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-  h: Sigma<&2, &2, Cd.Val, v => K.P2(Tn.Ends(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), v), Tn.Of(ds, v, u))>) ->
-  &n: Nat -> &v: Cd.Val -> {Sp.Book.run(n, ds, i) == Cd.Step.done{v} : Cd.Step} & {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  (+v, (+n, en), +hv) = h
-  (2n+n, v, Equal.trans(Cd.Step, Sp.Book.run(2n+n, ds, i), Cd.State.run(n, Nv.Book.code(ds), Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i))), Cd.Step.done{v}, K.run_add(2n, n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), en),
-    Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(v), Pg.Program.unbytes(u), Some{o}, Tn.out(ds, v, u, hv), b))
 
 def complete.re(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: Nat, +o: List<&2, Word(8n)>, h: RE<ds, El.Eval.steps(m, ds, Pg.Program.start(i)), o>) ->
   &n: Nat -> &v: Cd.Val -> {Sp.Book.run(n, ds, i) == Cd.Step.done{v} : Cd.Step} & {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   match h:
     case RE.mk{+u, e, +hv, b}:
-      complete.of(ds, i, u, o, b, Tn.complete(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i), Tn.first(ds, i), m, u, hv, e))
+      {\{Tuple: +v2 => \{Tuple: \{Tuple: +n2 => en => +hv2 => (2n+n2, v2, Equal.trans(Cd.Step, Sp.Book.run(2n+n2, ds, i), Cd.State.run(n2, Nv.Book.code(ds), Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i))), Cd.Step.done{v2}, K.run_add(2n, n2, Nv.Book.code(ds), Sp.Book.begin(ds, i)), en), Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(v2), Pg.Program.unbytes(u), Some{o}, Tn.out(ds, v2, u, hv2), b)); \{}}; \{}}; \{}} : @h2: Sigma<&2, &2, Cd.Val, v3 => K.P2(Tn.Ends(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), v3), Tn.Of(ds, v3, u))> -> &n3: Nat -> &v3: Cd.Val -> {Sp.Book.run(n3, ds, i) == Cd.Step.done{v3} : Cd.Step} & {Sp.Val.bytes(v3) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}}(Tn.complete(ds, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i), Tn.first(ds, i), m, u, hv, e))
 
 def Sp.naive.complete(ds, i, m, o, h):
   complete.re(ds, i, m, o, res.in(El.Eval.steps(m, ds, Pg.Program.start(i)), ds, o, h))
@@ -105,16 +75,9 @@ def words.of(+kd: List<&2, Cd.Def>, t: Cd.Step) -> Maybe<&2, Nat>:
     case _:
       None{}
 
-def nat.is(m: Maybe<&2, Nat>) -> Bool:
-  match m:
-    case Some{_}:
-      True{}
-    case None{}:
-      False{}
-
 # no block ends in the state of the step a
 def words.no(-X: Type, +kd: List<&2, Cd.Def>, +a: Cd.Step, +s: Cd.State, -w: Nat, ha: {words.of(kd, a) == None{} : Maybe<&2, Nat>}, hs: {a == Cd.Step.next{s} : Cd.Step}, hw: {Sp.State.words(kd, s) == Some{w} : Maybe<&2, Nat>}) -> X:
-  K.ff(X, Equal.cong(Maybe<&2, Nat>, Bool, z => nat.is(z), None{}, Some{w}, Equal.trans(Maybe<&2, Nat>, None{}, words.of(kd, a), Some{w}, Equal.sym(Maybe<&2, Nat>, words.of(kd, a), None{}, ha),
+  K.ff(X, Equal.cong(Maybe<&2, Nat>, Bool, z => By.maybe(Nat, z, m => Bool, False{}, _ => True{}), None{}, Some{w}, Equal.trans(Maybe<&2, Nat>, None{}, words.of(kd, a), Some{w}, Equal.sym(Maybe<&2, Nat>, words.of(kd, a), None{}, ha),
     Equal.trans(Maybe<&2, Nat>, words.of(kd, a), Sp.State.words(kd, s), Some{w}, Equal.cong(Cd.Step, Maybe<&2, Nat>, z => words.of(kd, z), a, Cd.Step.next{s}, hs), hw))))
 
 def memory.of(n: Nat, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), +e: {El.Eval.steps(m, ds, Pg.Program.start(i)) == Some{u} : Maybe<Bk.Term>}, +s: Cd.State, +w: Nat,

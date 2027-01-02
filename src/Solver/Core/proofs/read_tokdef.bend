@@ -53,19 +53,13 @@ import ./read_token.bend as Rt
 import ./read_tokname.bend as Tn
 import ./store_fill.bend as Fi
 import ./read_tokmore.bend as Tm
+import ../../../Shared/proofs/split.bend as By
 
 # A def
 # =====
 
 def Dx(count: U32, t: U32, b: U32, o: Bool) -> S.Def:
   S.Def{U32.sub(R.DEFS(), count), t, b, Ss.Fl(o)}
-
-def fl_pick(o: Bool) -> {Bool.pick(U32, o, 1, 0) == Ss.Fl(o) : U32}:
-  match o:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def put_full(m: St.M, +dn: Nat, +k: U32, -x: S.Def, f: P.Full(S.Def, dn, St.World.defs(St.M.w(m)))) -> P.Full(S.Def, dn, St.World.defs(St.M.w(Ov.With.def(m, k, x)))):
   match m:
@@ -105,7 +99,7 @@ def put_ok(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM
       +c0 = U.U(List.length(&2, Bk.Def, ds))
       %g : Put<N, Con{Bk.Def{_, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), d>
       %Equal.sym(U32, count, c0, ec) : Put<N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, Dx(_, t, b, o)), d>
-      %fl_pick(o) : Put<N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), c0), t, b, _}), d>
+      %By.bool(o, o2 => {Bool.pick(U32, o2, 1, 0) == Ss.Fl(o2) : U32}, {==}, {==}) : Put<N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), c0), t, b, _}), d>
       as_put(N, Con{Bk.Def{Mg.Names.get(N, k), T, v, o}, ds}, w, Ov.With.def(m, k, S.Def{U32.sub(R.DEFS(), c0), t, b, Bool.pick(U32, o, 1, 0)}), d,
         Rk.ok_def(N, ds, w, d, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), pl, k, t, b, o, T, v, hk, pt, pb, ct, cb, nt, nb, (%ec : {U32.is_lt(_, R.DEFS()) == True{} : Bool}; lt), fl))
 
@@ -160,7 +154,7 @@ def def_one(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
       def_two(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, hs, pb, Tm.un_top(x => Ss.Tm<N, w, x, T>, r => Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, r, N, ds, w, l), t, [0], z))
 
 def named_def(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +K: Mg.Name, +t: U32, +b: U32, +o: Bool, +T: Bk.Term, +v: Bk.Term,
-  hs: {Mg.Name.below(K, 0n) == True{} : Bool}, x: Tn.Nd<ds, w, m, l, count, d, dn, kp, K, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.defs{ds}, Nil{}}}}, Con{b, Con{t, [0]}}, r>) ->
+  hs: {Mg.Name.below(K, 0n) == True{} : Bool}, +x: Tn.Nd<ds, w, m, l, count, d, dn, kp, K, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.defs{ds}, Nil{}}}}, Con{b, Con{t, [0]}}, r>) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Reader.closed(r, Bool.and(S.Ref.is_closed(t), S.Ref.is_closed(b)), St.st(m), Ar.arr(U32, order), count, Nil{}, Ss.Fl(o), b, t), d, dn, kp>:
   match x:
     case Tn.Nd.no{+n, eq, z}:

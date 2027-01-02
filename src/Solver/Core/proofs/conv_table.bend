@@ -16,6 +16,7 @@ import ./store.bend as Sl
 import ./facts.bend as Fa
 import ./sealed.bend as Se
 import ../eval.bend as E
+import ../../../Shared/proofs/split.bend as By
 
 # The table of comparisons
 # ========================
@@ -35,31 +36,6 @@ def tl(n: Nat, w: Word(1n+n)) -> Word(n):
     case WCon{_, r}:
       r
 
-def or_l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def or_r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False{} : Bool}:
-  match a:
-    case True{}:
-      Ar.no({b == False{} : Bool}, Equal.sym(Bool, a, False{}, h))
-    case False{}:
-      h
-
-def xor_eq(a: Bool, b: Bool, h: {Bool.xor(a, b) == False{} : Bool}) -> {a == b : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      h
-    case False{} True{}:
-      Equal.sym(Bool, b, a, h)
-
 def con_eq(-n: Nat, -a: Bool, -b: Bool, -x: Word(n), -y: Word(n), e: {a == b : Bool}, f: {x == y : Word(n)}) -> {WCon{a, x} == WCon{b, y} : Word(1n+n)}:
   %e : {WCon{a, x} == WCon{_, y} : Word(1n+n)}
   %f : {WCon{a, x} == WCon{a, _} : Word(1n+n)}
@@ -72,7 +48,7 @@ def w_or_l(n: Nat, a: Word(n), b: Word(n), h: {Word.or(n, a, b) == Word.zero(n) 
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
       +z = h
       con_eq(p, x, False{}, t, Word.zero(p),
-        or_l(x, y, Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.or(x, y), Word.or(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
+        By.bool(x, a2 => @h2: {Bool.or(a2, y) == False{} : Bool} -> {a2 == False{} : Bool}, h2 => h2, h2 => {==})(Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.or(x, y), Word.or(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
         w_or_l(p, t, u, Equal.cong(Word(1n+p), Word(p), w => tl(p, w), WCon{Bool.or(x, y), Word.or(p, t, u)}, WCon{False{}, Word.zero(p)}, z)))
 
 def w_or_r(n: Nat, a: Word(n), b: Word(n), h: {Word.or(n, a, b) == Word.zero(n) : Word(n)}) -> {b == Word.zero(n) : Word(n)}:
@@ -82,7 +58,7 @@ def w_or_r(n: Nat, a: Word(n), b: Word(n), h: {Word.or(n, a, b) == Word.zero(n) 
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
       +z = h
       con_eq(p, y, False{}, u, Word.zero(p),
-        or_r(x, y, Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.or(x, y), Word.or(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
+        By.bool(x, a2 => @h2: {Bool.or(a2, y) == False{} : Bool} -> {y == False{} : Bool}, h2 => Ar.no({y == False{} : Bool}, Equal.sym(Bool, True{}, False{}, h2)), h2 => h2)(Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.or(x, y), Word.or(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
         w_or_r(p, t, u, Equal.cong(Word(1n+p), Word(p), w => tl(p, w), WCon{Bool.or(x, y), Word.or(p, t, u)}, WCon{False{}, Word.zero(p)}, z)))
 
 def w_xor(n: Nat, a: Word(n), b: Word(n), h: {Word.xor(n, a, b) == Word.zero(n) : Word(n)}) -> {a == b : Word(n)}:
@@ -92,7 +68,7 @@ def w_xor(n: Nat, a: Word(n), b: Word(n), h: {Word.xor(n, a, b) == Word.zero(n) 
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
       +z = h
       con_eq(p, x, y, t, u,
-        xor_eq(x, y, Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.xor(x, y), Word.xor(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
+        {\{True: \{True: h2 => {==}; \{False: h2 => h2; \{}}}; \{False: \{False: h2 => {==}; \{True: h2 => Equal.sym(Bool, True{}, False{}, h2); \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @h2: {Bool.xor(a2, b2) == False{} : Bool} -> {a2 == b2 : Bool}}(x, y, Equal.cong(Word(1n+p), Bool, w => hd(p, w), WCon{Bool.xor(x, y), Word.xor(p, t, u)}, WCon{False{}, Word.zero(p)}, z)),
         w_xor(p, t, u, Equal.cong(Word(1n+p), Word(p), w => tl(p, w), WCon{Bool.xor(x, y), Word.xor(p, t, u)}, WCon{False{}, Word.zero(p)}, z)))
 
 def bits_of(x: U32) -> Word(32n):
@@ -259,51 +235,9 @@ def said_from(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -m1: St.M, -r: S.St & Bool, -Q:
     case St.Said{w2, m2, b, e, ok, la2, y}:
       St.Said{w2, m2, b, e, ok, Sl.later_trans(w, m, w, m1, w2, m2, la, la2), y}
 
-def fact_put.if(
-  -c: St.Ctx, -w: Mg.Rows, +hc: {St.Ctx.checks(c) == True{} : Bool}, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32,
-  +book: Ar.Tree<S.Head>, +bm: U32, +defs: Ar.Tree<S.Def>, +same: Ar.Tree<S.Same>, +seen: Ar.Tree<U32>, +log: Ar.Tree<U32>, +logged: U32, +turn: U32, +mark: U32, +wtop: U32, +wera: U32, +open: Bool,
-  +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}>, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), +v: St.May<St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, TD.ConvD<St.Ctx.ds(c), A, B>>, hf: {E.Fact.is_far(U32.or(a, b)) == True{} : Bool}, z: Bool,
-  ez: {Bool.not(U32.is_zero(U32.mul(Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same())), left))) == z : Bool}
-) -> St.Said<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, (S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs),
-    E.Fact.put.if(z, Ar.arr(S.Same, same), E.FACT.same(), Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same())), a, b, 1), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}}, True{}), TD.ConvD<St.Ctx.ds(c), A, B>>:
-  match z:
-    case False{}:
-      St.Said{w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, True{}, {==}, ok, Sl.later_refl(w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}), St.If.yes{v}}
-    case True{}:
-      +stamp = Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same()))
-      +y = {S.Same{stamp, a, b, 1} : S.Same}
-      +i = E.Fact.slot(E.FACT.same(), a, b)
-      +hm = K.not.t(U32.is_zero(U32.mul(stamp, left)), ez)
-      +conv = may_get(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, left, {==}, Fa.mul_nz_r(stamp, left, hm), TD.ConvD<St.Ctx.ds(c), A, B>, v)
-      +se = Fa.sealed_eq(St.Ctx.ds(c), St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, open, wera, E.FACT.same(), {==}, {==}, Fa.sames_fo(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, ok_same(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok)), Fa.mul_nz_l(stamp, left, hm))
-      %Equal.sym(Array<S.Same>, Array.set(S.Same, Ar.arr(S.Same, same), i, y), Ar.arr(S.Same, P.With(S.Same, same, i, y)), P.set_is(S.Same, same, i, y)) : St.Said<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, (S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), _, Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}}, z), TD.ConvD<St.Ctx.ds(c), A, B>>
-      St.Said{w, Placed(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i, y), z, {==},
-        fact_ok(c, w, hc, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok, E.FACT.same(), a, b, y,
-          St.FactS.is{stamp, a, b, 1, {==}, Fa.mul_nz_l(stamp, left, hm), A, B, pa, pb, (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(St.Ctx.ds(c)), St.Ctx.ds(c), se) : TD.ConvD<_, A, B>; conv), conv, Rb.far_new(U32.or(a, b), hf)}),
-        set_later(w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i, y), St.If.yes{set_may(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i, y, TD.ConvD<St.Ctx.ds(c), A, B>, v)}}
-
-# a fact of all defs for a and b that convert
-def fact_put(-c: St.Ctx, -w: Mg.Rows, +hc: {St.Ctx.checks(c) == True{} : Bool}, +m: St.M, +ok: St.Ok<c, w, m>, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B),
-  +v: St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, hf: {E.Fact.is_far(U32.or(a, b)) == True{} : Bool}) -> St.Said<c, w, m, (E.Fact.put(St.st(m), E.FACT.same(), a, b, 1), True{}), TD.ConvD<St.Ctx.ds(c), A, B>>:
-  match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +wtop, +wera, +open}}:
-      fact_put.if(c, w, hc, rows, heads, mask, weak, n, g, new, left, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open, ok, a, b, A, B, pa, pb, v, hf,
-        Bool.not(U32.is_zero(U32.mul(Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same())), left))), {==})
-
-# a comparison that converts goes to the table of this check, and to the facts when both terms are of the book or its arena
-def keep_far(-c: St.Ctx, -w: Mg.Rows, +hc: {St.Ctx.checks(c) == True{} : Bool}, +m: St.M, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B),
-  +ok1: St.Ok<c, w, Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1})>, +v: St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>, z: Bool, ez: {E.Fact.is_far(U32.or(a, b)) == z : Bool}
-) -> St.Said<c, w, m, (Cv.Same.keep.if(z, St.st(Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1})), a, b), True{}), TD.ConvD<St.Ctx.ds(c), A, B>>:
-  match z:
-    case False{}:
-      St.Said{w, Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), True{}, {==}, ok1, set_later(w, m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), St.If.yes{set_may(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}, TD.ConvD<St.Ctx.ds(c), A, B>, v)}}
-    case True{}:
-      said_from(c, w, m, Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), (E.Fact.put(St.st(Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1})), E.FACT.same(), a, b, 1), z), TD.ConvD<St.Ctx.ds(c), A, B>, set_later(w, m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}),
-        fact_put(c, w, hc, Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), ok1, a, b, A, B, Mg.Is.up(St.Ctx.N(c), w, w, Mg.Ext.same{{==}}, a, A, pa), pb, set_may(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}, TD.ConvD<St.Ctx.ds(c), A, B>, v), ez))
-
 # a comparison that ended goes to the table
 def keep(
-  -c: St.Ctx, -w: Mg.Rows, +hc: {St.Ctx.checks(c) == True{} : Bool}, +m: St.M, ok: St.Ok<c, w, m>, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
+  -c: St.Ctx, -w: Mg.Rows, +hc: {St.Ctx.checks(c) == True{} : Bool}, +m: St.M, +ok: St.Ok<c, w, m>, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term,
   +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, B), r: Bool, q: St.If<r, St.May<m, TD.ConvD<St.Ctx.ds(c), A, B>>>
 ) -> St.Said<c, w, m, Cv.Ask.keep((St.st(m), r), a, b), TD.ConvD<St.Ctx.ds(c), A, B>>:
   match r q:
@@ -320,7 +254,7 @@ def keep(
       +i = Cv.Same.slot(a, b)
       %Equal.sym(S.St, Cv.Same.kept(St.st(m), a, b, 1), St.st(Placed(m, i, x)), set_is(m, a, b, 1)) :
         St.Said<c, w, m, (Cv.Same.keep.if(E.Fact.is_far(U32.or(a, b)), _, a, b), r), TD.ConvD<St.Ctx.ds(c), A, B>>
-      keep_far(c, w, hc, m, a, b, A, B, pa, pb, set_ok(c, w, hc, m, ok, a, b, x, St.SameOk.now{a, b, 1, {==}, A, B, pa, pb, v}), v, E.Fact.is_far(U32.or(a, b)), {==})
+      By.bool.of(E.Fact.is_far(U32.or(a, b)), z => St.Said<c, w, m, (Cv.Same.keep.if(z, St.st(Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1})), a, b), True{}), TD.ConvD<St.Ctx.ds(c), A, B>>, ez => said_from(c, w, m, Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), (E.Fact.put(St.st(Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1})), E.FACT.same(), a, b, 1), True{}), TD.ConvD<St.Ctx.ds(c), A, B>, set_later(w, m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), {\{St.M: +rows => +heads => +mask => +weak => +n => +g => +new => +left => \{St.World: +book => +bm => +defs => +same => +seen => +log => +logged => +turn => +mark => +wtop => +wera => +open => +ok2 => +v2 => By.bool.of(Bool.not(U32.is_zero(U32.mul(Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same())), left))), z2 => St.Said<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, (S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), E.Fact.put.if(z2, Ar.arr(S.Same, same), E.FACT.same(), Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same())), a, b, 1), Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}}, True{}), TD.ConvD<St.Ctx.ds(c), A, B>>, ez2 => (+stamp = Bool.pick(U32, Bool.or(open, U32.is_zero(wera)), 0, U32.add(U32.shln(wera, 2n), E.FACT.same())); +y = {S.Same{stamp, a, b, 1} : S.Same}; +i2 = E.Fact.slot(E.FACT.same(), a, b); +hm = K.not.t(U32.is_zero(U32.mul(stamp, left)), ez2); +conv = may_get(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, left, {==}, Fa.mul_nz_r(stamp, left, hm), TD.ConvD<St.Ctx.ds(c), A, B>, v2); +se = Fa.sealed_eq(St.Ctx.ds(c), St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, open, wera, E.FACT.same(), {==}, {==}, Fa.sames_fo(St.Ctx.N(c), St.Ctx.ds(c), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, ok_same(c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok2)), Fa.mul_nz_l(stamp, left, hm)); %Equal.sym(Array<S.Same>, Array.set(S.Same, Ar.arr(S.Same, same), i2, y), Ar.arr(S.Same, P.With(S.Same, same, i2, y)), P.set_is(S.Same, same, i2, y)) : St.Said<c, w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, (S.St{Ar.arr(S.Row, rows), left, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), _, Ar.arr(U32, seen), Ar.arr(U32, log), logged, turn, mark, wtop, wera, open}}}, True{}), TD.ConvD<St.Ctx.ds(c), A, B>>; St.Said{w, Placed(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i2, y), True{}, {==}, fact_ok(c, w, hc, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, ok2, E.FACT.same(), a, b, y, St.FactS.is{stamp, a, b, 1, {==}, Fa.mul_nz_l(stamp, left, hm), A, B, Mg.Is.up(St.Ctx.N(c), w, w, Mg.Ext.same{{==}}, a, A, pa), pb, (%Equal.sym(List<&2, Bk.Def>, Se.Sealed(St.Ctx.ds(c)), St.Ctx.ds(c), se) : TD.ConvD<_, A, B>; conv), conv, Rb.far_new(U32.or(a, b), ez)}), set_later(w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i2, y), St.If.yes{set_may(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, i2, y, TD.ConvD<St.Ctx.ds(c), A, B>, v2)}}), ez2 => St.Said{w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}, True{}, {==}, ok2, Sl.later_refl(w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open}}), St.If.yes{v2}}); \{}}; \{}} : @+m2: St.M -> @+ok2: St.Ok<c, w, m2> -> @+v2: St.May<m2, TD.ConvD<St.Ctx.ds(c), A, B>> -> St.Said<c, w, m2, (E.Fact.put(St.st(m2), E.FACT.same(), a, b, 1), True{}), TD.ConvD<St.Ctx.ds(c), A, B>>}(Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), set_ok(c, w, hc, m, ok, a, b, x, St.SameOk.now{a, b, 1, {==}, A, B, pa, pb, v}), set_may(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}, TD.ConvD<St.Ctx.ds(c), A, B>, v))), ez => St.Said{w, Placed(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), True{}, {==}, set_ok(c, w, hc, m, ok, a, b, x, St.SameOk.now{a, b, 1, {==}, A, B, pa, pb, v}), set_later(w, m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}), St.If.yes{set_may(m, Cv.Same.slot(a, b), S.Same{St.M.g(m), a, b, 1}, TD.ConvD<St.Ctx.ds(c), A, B>, v)}})
 
 def lt_no(+a: U32, -b: U32, -G: Type, h: {St.Lt(a, b) == True{} : Bool}, e: {b == a : U32}) -> G:
   K.ff(G, Equal.trans(Bool, False{}, Nat.is_eq(U32.to_nat(a), U32.to_nat(a)), True{},

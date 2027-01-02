@@ -20,6 +20,7 @@ import ./solver_work.bend as Wk
 import ./solver_went.bend as Wt
 import ./solver_stay.bend as St
 import ./solver_edit.bend as Ed
+import ../../../Shared/proofs/split.bend as By
 
 # The solver meets the contract: Law.Meets
 # ========================================
@@ -59,13 +60,6 @@ type Side<-next: Nat, -at: Nat> is Data:
   Side.low{lt: {Nat.is_lt(at, next) == True{} : Bool}}
   Side.high{j: Nat, e: {at == Nat.add(next, j) : Nat}}
 
-def side_succ(-n: Nat, -a: Nat, x: Side<n, a>) -> Side<1n+n, 1n+a>:
-  match x:
-    case Side.low{_}:
-      x
-    case Side.high{+j, e}:
-      Side.high{j, Equal.cong(Nat, Nat, z => 1n+z, a, Nat.add(n, j), e)}
-
 def side(next: Nat, at: Nat) -> Side<next, at>:
   match next at:
     case 0n +at:
@@ -73,47 +67,25 @@ def side(next: Nat, at: Nat) -> Side<next, at>:
     case 1n+n 0n:
       Side.low{{==}}
     case 1n+n 1n+a:
-      side_succ(n, a, side(n, a))
-
-# The questions that are left
-# ---------------------------
-
-def drop_nil(n: Nat) -> {D.Questions.drop(n, Nil{}) == Nil{} : Qs()}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
+      {\{Side.low: +w1 => Side.low{w1}; \{Side.high: +j => e => Side.high{j, Equal.cong(Nat, Nat, z => 1n+z, a, Nat.add(n, j), e)}; \{}}} : @x2: Side<n, a> -> Side<1n+n, 1n+a>}(side(n, a))
 
 def drop_add(n: Nat, +m: Nat, +qs: Qs()) -> {D.Questions.drop(m, D.Questions.drop(n, qs)) == D.Questions.drop(Nat.add(n, m), qs) : Qs()}:
   match n qs:
     case 0n +qs:
       Equal.cong(Qs(), Qs(), x => D.Questions.drop(m, x), D.Questions.drop(0n, qs), qs, P.drop_zero(qs))
     case 1n+_ Nil{}:
-      drop_nil(m)
+      By.nat(m, n2 => {D.Questions.drop(n2, Nil{}) == Nil{} : Qs()}, {==}, _ => {==})
     case 1n+p Con{_, rest}:
       drop_add(p, m, rest)
 
 type SomeQ<-m: Maybe<&1, D.Question>> is Data:
   SomeQ{q: D.Question, e: {m == Some{q} : Maybe<&1, D.Question>}}
 
-def some_q(m: Maybe<&1, D.Question>, h: {Maybe.is_some(&1, D.Question, m) == True{} : Bool}) -> SomeQ<m>:
-  match m:
-    case None{}:
-      K.ff(SomeQ<m>, h)
-    case Some{+q}:
-      SomeQ{q, {==}}
-
 # The page
 # --------
 
 def Answered(p: V.Page, at: Nat) -> Type:
   Sigma<Contract.Verdict, v => Sp.Gives<p, at, v>>
-
-def answered(-ys: List<&2, V.Say>, next: Nat, -j: Nat, y: V.Say, -at: Nat, ea: {at == Nat.add(next, j) : Nat}, e: {List.get(&2, V.Say, ys, j) == Some{y} : Maybe<&2, V.Say>}) -> Answered(V.Page{next, ys}, at):
-  +y = y
-  %Equal.sym(Nat, at, Nat.add(next, j), ea) : Answered(V.Page{next, ys}, _)
-  Tuple{Sp.Say.verdict(y), Sp.Gives{y, Rd.spot_at(next, ys, j, y, e), {==}}}
 
 def Range(ys: List<&2, V.Say>, +from: Nat) -> List<&1, Nat>:
   match ys:
@@ -141,36 +113,10 @@ def range_in(ys: List<&2, V.Say>, +from: Nat, j: Nat, -y: V.Say, e: {List.get(&2
       %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), Rd.add_succ(from, p)) : Contract.In(Nat, Range(ys, from), _)
       Inr{range_in(rest, 1n+from, p, y, e)}
 
-def range_spot(+ys: List<&2, V.Say>, +from: Nat, -at: Nat, -y: V.Say, x: Rd.Spot<ys, from, at, y>) -> Contract.In(Nat, Range(ys, from), at):
-  match x:
-    case Rd.Spot{+j, ej, get}:
-      %ej : Contract.In(Nat, Range(ys, from), _)
-      range_in(ys, from, j, y, get)
-
 def range_all(+ys: List<&2, V.Say>, +from: Nat, +at: Nat, a: Answered(V.Page{from, ys}, at)) -> Contract.In(Nat, Range(ys, from), at):
   match a:
     case Tuple{_, Sp.Gives{+y, e, _}}:
-      range_spot(ys, from, at, y, Rd.spot(from, ys, at, y, e))
-
-# a found of the page, and the question that it is of
-def found_true(-c: V.Compiled, +i: D.Instance, +q: D.Question, -room: Bool, -told: Maybe<&2, World()>, x: F.Found<i, q, room, told>) -> Contract.Found(D.domain(), i, q):
-  match x:
-    case F.Found{+w, +v, _, _}:
-      Tuple{w, ats => F.matches(i, q, w, v, ats)}
-
-def say_true(y: V.Say, +c: V.Compiled, +i: D.Instance, +q: D.Question, +room: Bool, e: {V.Say.of(c, q, room) == y : V.Say}, r: Sp.Represents(c, i)) -> Contract.Verdict.True(D.domain(), i, q, Sp.Say.verdict(y)):
-  match y:
-    case V.Say.found{+told}:
-      found_true(c, i, q, room, told, F.found(c, i, q, room, told, e, r))
-    case V.Say.unknown{_}:
-      Unit{}
-
-def gives_true(+c: V.Compiled, +i: D.Instance, -batch: Qs(), +room: Bool, -at: Nat, +y: V.Say, -v: Contract.Verdict, r: Sp.Represents(c, i), ev: {Sp.Say.verdict(y) == v : Contract.Verdict}, x: Rw.Of<batch, c, room, at, y>) ->
-  Contract.Asked(D.domain(), batch, at, q => Contract.Verdict.True(D.domain(), i, q, v)):
-  match x:
-    case Rw.Of{+q, eq, ey}:
-      %ev : Contract.Asked(D.domain(), batch, at, q => Contract.Verdict.True(D.domain(), i, q, _))
-      Tuple{q, Tuple{eq, say_true(y, c, i, q, room, ey, r)}}
+      {\{Rd.Spot: +j => ej => get => (%ej : Contract.In(Nat, Range(ys, from), _); range_in(ys, from, j, y, get)); \{}} : @x2: Rd.Spot<ys, from, at, y> -> Contract.In(Nat, Range(ys, from), at)}(Rd.spot(from, ys, at, y, e))
 
 def The(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +room: Bool) -> V.Page:
   V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}
@@ -179,7 +125,7 @@ def gives(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +i: D.Instance, +ro
   Contract.Asked(D.domain(), batch, at, q => Contract.Verdict.True(D.domain(), i, q, v)):
   match g:
     case Sp.Gives{+y, e, ev}:
-      gives_true(c, i, batch, room, at, y, v, r, ev, Rw.of_page(m, batch, next, at, c, room, y, e))
+      {\{Rw.Of: +q2 => eq => ey => (%ev : Contract.Asked(D.domain(), batch, at, q2 => Contract.Verdict.True(D.domain(), i, q2, _)); Tuple{q2, Tuple{eq, {\{V.Say.found: +told => e2 => {\{F.Found: +w => +v2 => _ => _ => Tuple{w, ats => F.matches(i, q2, w, v2, ats)}; \{}} : @x2: F.Found<i, q2, room, told> -> Contract.Found(D.domain(), i, q2)}(F.found(c, i, q2, room, told, e2, r)); \{V.Say.unknown: _ => e2 => Unit{}; \{}}} : @y2: V.Say -> @e2: {V.Say.of(c, q2, room) == y2 : V.Say} -> Contract.Verdict.True(D.domain(), i, q2, Sp.Say.verdict(y2))}(y, ey)}}); \{}} : @x3: Rw.Of<batch, c, room, at, y> -> Contract.Asked(D.domain(), batch, at, q3 => Contract.Verdict.True(D.domain(), i, q3, v))}(Rw.of_page(m, batch, next, at, c, room, y, e))
 
 # The witnesses
 # -------------
@@ -191,24 +137,10 @@ def At.list(m: Maybe<&2, V.Say>) -> List<&1, World()>:
     case _:
       Nil{}
 
-def told_room(room: Bool, -w0: World(), -w: World(), e: {V.Told.of(room, w0) == Some{w} : Maybe<&2, World()>}) -> {room == True{} : Bool}:
-  match room:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff({room == True{} : Bool}, Equal.cong(Maybe<&2, World()>, Bool, x => Maybe.is_some(&2, World(), x), None{}, Some{w}, e))
-
-def World.or(m: Maybe<&2, World()>, w: World()) -> World():
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      w
-
 def told_eq(room: Bool, +w0: World(), -w: World(), e: {V.Told.of(room, w0) == Some{w} : Maybe<&2, World()>}) -> {w0 == w : World()}:
   match room:
     case True{}:
-      Equal.cong(Maybe<&2, World()>, World(), x => World.or(x, w0), Some{w0}, Some{w}, e)
+      Equal.cong(Maybe<&2, World()>, World(), x => By.maybe(World(), x, m => World(), w0, x2 => x2), Some{w0}, Some{w}, e)
     case False{}:
       K.ff({w0 == w : World()}, Equal.cong(Maybe<&2, World()>, Bool, x => Maybe.is_some(&2, World(), x), None{}, Some{w}, e))
 
@@ -218,20 +150,13 @@ def one_le(-m: Nat, x: An.Pred<m>) -> {Nat.is_le(1n, m) == True{} : Bool}:
       %Equal.sym(Nat, m, 1n+k, e) : {Nat.is_le(1n, _) == True{} : Bool}
       Nums.zero_le(k)
 
-def not_zero(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      K.ff({b == False{} : Bool}, h)
-
 def room_le(+a: U32, h: {Bool.not(U32.is_zero(a)) == True{} : Bool}) -> {Nat.is_le(1n, U32.to_nat(a)) == True{} : Bool}:
-  one_le(U32.to_nat(a), An.pred(U32.to_nat(a), a, {==}, not_zero(U32.is_zero(a), h)))
+  one_le(U32.to_nat(a), An.pred(U32.to_nat(a), a, {==}, By.bool(U32.is_zero(a), b => @h2: {Bool.not(b) == True{} : Bool} -> {b == False{} : Bool}, h2 => K.ff({True{} == False{} : Bool}, h2), h2 => {==})(h)))
 
 def found_room(+i: D.Instance, -q: D.Question, +a: U32, -w: World(), x: F.Found<i, q, Bool.not(U32.is_zero(a)), Some{w}>) -> {Nat.is_le(1n, U32.to_nat(a)) == True{} : Bool}:
   match x:
     case F.Found{+w0, _, _, et}:
-      room_le(a, told_room(Bool.not(U32.is_zero(a)), w0, w, et))
+      room_le(a, By.bool(Bool.not(U32.is_zero(a)), room => @e: {V.Told.of(room, w0) == Some{w} : Maybe<&2, World()>} -> {room == True{} : Bool}, e => {==}, e => K.ff({False{} == True{} : Bool}, Equal.cong(Maybe<&2, World()>, Bool, x2 => Maybe.is_some(&2, World(), x2), None{}, Some{w}, e)))(et))
 
 def of_room(-batch: Qs(), -at: Nat, +c: V.Compiled, +i: D.Instance, +a: U32, +w: World(), r: Sp.Represents(c, i), x: Rw.Of<batch, c, Bool.not(U32.is_zero(a)), at, V.Say.found{Some{w}}>) -> {Nat.is_le(1n, U32.to_nat(a)) == True{} : Bool}:
   match x:
@@ -308,30 +233,8 @@ type Seen<-m: Nat, -batch: Qs(), -next: Nat, -c: V.Compiled, -room: Bool, -at: N
   Seen.now{a: Answered(The(m, batch, next, c, room), at)}
   Seen.later{k: Nat, -q: D.Question, ea: {at == Nat.add(next, Nat.add(m, k)) : Nat}, e: P.At(D.Questions.drop(m, D.Questions.drop(next, batch)), k, q)}
 
-def seen_turn(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +room: Bool, -at: Nat, +j: Nat, +q: D.Question, +ea: {at == Nat.add(next, j) : Nat}, t: P.Turn<m, D.Questions.drop(next, batch), j, q, c, room>) -> Seen<m, batch, next, c, room, at>:
-  match t:
-    case P.Turn.here{_, e}:
-      Seen.now{answered(V.Says.of(m, D.Questions.drop(next, batch), c, room), next, j, V.Say.of(c, q, room), at, ea, e)}
-    case P.Turn.later{+k, ej, e}:
-      Seen.later{k, q, (%ej : {at == Nat.add(next, _) : Nat}; ea), e}
-
-def seen_high(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +room: Bool, -at: Nat, +j: Nat, +ea: {at == Nat.add(next, j) : Nat}, x: SomeQ<D.question_at(D.Questions.drop(next, batch), j)>) -> Seen<m, batch, next, c, room, at>:
-  match x:
-    case SomeQ{+q, e}:
-      seen_turn(m, batch, next, c, room, at, j, q, ea, P.turn(m, D.Questions.drop(next, batch), j, q, c, room, e))
-
-def seen_side(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +room: Bool, -at: Nat, asks: Sp.Asks(batch, at), x: Side<next, at>) -> Seen<m, batch, next, c, room, at>:
-  match x:
-    case Side.low{lt}:
-      Seen.old{lt}
-    case Side.high{+j, +ea}:
-      seen_high(m, batch, next, c, room, at, j, ea, some_q(D.question_at(D.Questions.drop(next, batch), j),
-        (%Equal.sym(Maybe<&1, D.Question>, D.question_at(D.Questions.drop(next, batch), j), D.question_at(batch, Nat.add(next, j)), Rw.at_drop(next, batch, j)) : {Maybe.is_some(&1, D.Question, _) == True{} : Bool}
-        %ea : Sp.Asks(batch, _)
-        asks)))
-
 def seen(+m: Nat, +batch: Qs(), +next: Nat, +c: V.Compiled, +room: Bool, +at: Nat, asks: Sp.Asks(batch, at)) -> Seen<m, batch, next, c, room, at>:
-  seen_side(m, batch, next, c, room, at, asks, side(next, at))
+  {\{Side.low: lt => Seen.old{lt}; \{Side.high: +j => +ea => {\{SomeQ: +q2 => e => {\{P.Turn.here: _ => e2 => Seen.now{(+y2 = V.Say.of(c, q2, room); %Equal.sym(Nat, at, Nat.add(next, j), ea) : Answered(V.Page{next, V.Says.of(m, D.Questions.drop(next, batch), c, room)}, _); Tuple{Sp.Say.verdict(y2), Sp.Gives{y2, Rd.spot_at(next, V.Says.of(m, D.Questions.drop(next, batch), c, room), j, y2, e2), {==}}})}; \{P.Turn.later: +k => ej => e2 => Seen.later{k, q2, (%ej : {at == Nat.add(next, _) : Nat}; ea), e2}; \{}}} : @t2: P.Turn<m, D.Questions.drop(next, batch), j, q2, c, room> -> Seen<m, batch, next, c, room, at>}(P.turn(m, D.Questions.drop(next, batch), j, q2, c, room, e)); \{}} : @x2: SomeQ<D.question_at(D.Questions.drop(next, batch), j)> -> Seen<m, batch, next, c, room, at>}({\{None: h2 => K.ff(SomeQ<None{}>, h2); \{Some: +q => h2 => SomeQ{q, {==}}; \{}}} : @m2: Maybe<&1, D.Question> -> @h2: {Maybe.is_some(&1, D.Question, m2) == True{} : Bool} -> SomeQ<m2>}(D.question_at(D.Questions.drop(next, batch), j), (%Equal.sym(Maybe<&1, D.Question>, D.question_at(D.Questions.drop(next, batch), j), D.question_at(batch, Nat.add(next, j)), Rw.at_drop(next, batch, j)) : {Maybe.is_some(&1, D.Question, _) == True{} : Bool} %ea : Sp.Asks(batch, _) asks))); \{}}} : @x3: Side<next, at> -> Seen<m, batch, next, c, room, at>}(side(next, at))
 
 def Old(c: V.Compiled, +batch: Qs(), +next: Nat, again: Bool) -> V.Session:
   V.Session{c, batch, D.Questions.drop(next, batch), next, again}
@@ -352,25 +255,11 @@ def left(again: Bool, -c0: V.Compiled, +m: Nat, +batch: Qs(), +next: Nat, +c: V.
     case False{} Seen.later{k, q, ea, e}:
       Empty.absurd(Left(c0, batch, next, again, The(m, batch, next, c, room), i, implied, at), no({==}, k, q, ea, e))
 
-def no_nil(-m: Nat, -batch: Qs(), -next: Nat, er: {Nil{} == D.Questions.drop(m, D.Questions.drop(next, batch)) : Qs()}, -k: Nat, -q: D.Question, e: P.At(D.Questions.drop(m, D.Questions.drop(next, batch)), k, q)) -> Empty:
-  P.no_question(Empty, q, (%Equal.sym(Qs(), Nil{}, D.Questions.drop(m, D.Questions.drop(next, batch)), er) : P.At(_, k, q); e))
-
-def no_past(+again: Bool, +m: Nat, +next: Nat, -at: Nat, +k: Nat, ea: {at == Nat.add(next, Nat.add(m, k)) : Nat}, eg: {again == False{} : Bool}, h: {Bool.or(again, Nat.is_lt(at, Nat.add(next, m))) == True{} : Bool}) -> Empty:
-  +h2 : {Nat.is_lt(at, Nat.add(next, m)) == True{} : Bool} = (%eg : {Bool.or(_, Nat.is_lt(at, Nat.add(next, m))) == True{} : Bool}; h)
-  +h3 : {Nat.is_lt(Nat.add(next, Nat.add(m, k)), Nat.add(next, m)) == True{} : Bool} = (%ea : {Nat.is_lt(_, Nat.add(next, m)) == True{} : Bool}; h2)
-  K.ft(Empty, Equal.trans(Bool, True{}, Nat.is_lt(Nat.add(next, Nat.add(m, k)), Nat.add(next, m)), False{}, Equal.sym(Bool, Nat.is_lt(Nat.add(next, Nat.add(m, k)), Nat.add(next, m)), True{}, h3), lt_past(next, m, k)))
-
-def cover_nil(-c0: V.Compiled, +m: Nat, +batch: Qs(), +next: Nat, +again: Bool, +c: V.Compiled, +room: Bool, -i: D.Instance, -implied: Contract.ImpliedVerdict, +er: {Nil{} == D.Questions.drop(m, D.Questions.drop(next, batch)) : Qs()}, +at: Nat,
-  h: Sp.Covers(V.Session{c, batch, batch, 0n, True{}}, at)) -> Left(c0, batch, next, again, The(m, batch, next, c, room), i, implied, at):
-  match h:
-    case Sp.And{+asks, _}:
-      left(again, c0, m, batch, next, c, room, i, implied, at, asks, seen(m, batch, next, c, room, at, asks), eg => k => q => ea => e => no_nil(m, batch, next, er, k, q, e))
-
 def cover_con(-c0: V.Compiled, +m: Nat, +batch: Qs(), +next: Nat, +again: Bool, +c: V.Compiled, +room: Bool, -i: D.Instance, -implied: Contract.ImpliedVerdict, -rest: Qs(), +at: Nat,
   h: Sp.Covers(V.Session{c, batch, rest, Nat.add(next, m), again}, at)) -> Left(c0, batch, next, again, The(m, batch, next, c, room), i, implied, at):
   match h:
     case Sp.And{+asks, +lt}:
-      left(again, c0, m, batch, next, c, room, i, implied, at, asks, seen(m, batch, next, c, room, at, asks), eg => k => q => ea => e => no_past(again, m, next, at, k, ea, eg, lt))
+      left(again, c0, m, batch, next, c, room, i, implied, at, asks, seen(m, batch, next, c, room, at, asks), eg => +k => q => ea => e => (+h2 : {Nat.is_lt(at, Nat.add(next, m)) == True{} : Bool} = (%eg : {Bool.or(_, Nat.is_lt(at, Nat.add(next, m))) == True{} : Bool}; lt); +h3 : {Nat.is_lt(Nat.add(next, Nat.add(m, k)), Nat.add(next, m)) == True{} : Bool} = (%ea : {Nat.is_lt(_, Nat.add(next, m)) == True{} : Bool}; h2); K.ft(Empty, Equal.trans(Bool, True{}, Nat.is_lt(Nat.add(next, Nat.add(m, k)), Nat.add(next, m)), False{}, Equal.sym(Bool, Nat.is_lt(Nat.add(next, Nat.add(m, k)), Nat.add(next, m)), True{}, h3), lt_past(next, m, k)))))
 
 def Out(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, batch: Qs(), implied: Contract.ImpliedVerdict, s: Se.Session<X>, fuel: U32, limits: Contract.Limits, x: P.Solved(X)) -> Type:
   Contract.GetPageAndNextSessionAndRemainingFuelAndDoneFromSessionAndFuelAndLimits.Sound.Of(D.domain(), Sp.solver(~X, ~make, ~edit, ~propose, ~steps), i, batch, implied, s, fuel, limits, x)
@@ -382,7 +271,7 @@ def session(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
   match rest:
     case Nil{}:
       Tuple{lf, Tuple{Tuple{Sp.Serves.Of{r, {==}, Equal.sym(Qs(), D.Questions.drop(0n, batch), batch, P.drop_zero(batch))}, hs}, Tuple{page(~X, ~make, ~edit, ~propose, ~steps, batch, next, c, i, limits, r), Tuple{
-        at => h => cover_nil(c0, P.Limits.m(limits), batch, next, again, c, P.Limits.room(limits), i, implied, er, at, h),
+        +at => h => {\{Sp.And: +asks2 => _ => left(again, c0, P.Limits.m(limits), batch, next, c, P.Limits.room(limits), i, implied, at, asks2, seen(P.Limits.m(limits), batch, next, c, P.Limits.room(limits), at, asks2), eg => k => q2 => ea => e => P.no_question(Empty, q2, (%Equal.sym(Qs(), Nil{}, D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)), er) : P.At(_, k, q2); e))); \{}} : @h2: Sp.Covers(V.Session{c, batch, batch, 0n, True{}}, at) -> Left(c0, batch, next, again, The(P.Limits.m(limits), batch, next, c, P.Limits.room(limits)), i, implied, at)}(h),
         done => at => asks => Sp.And{asks, {==}}}}}}
     case Con{+q, +more}:
       Tuple{lf, Tuple{Tuple{Sp.Serves.Of{r, {==}, Equal.trans(Qs(), rest, D.Questions.drop(P.Limits.m(limits), D.Questions.drop(next, batch)), D.Questions.drop(Nat.add(next, P.Limits.m(limits)), batch), er, drop_add(next, P.Limits.m(limits), batch))}, hs},

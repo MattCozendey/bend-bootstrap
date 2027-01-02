@@ -290,12 +290,6 @@ def hdr.bits(a: Word(18n)) -> Tg.Few(U32.or(15, U32.shln(U32{W.cat(18n, 14n, a, 
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}:
       {==}
 
-def hdr.few(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> Tg.Few(Em.Kind.hdr(m)):
-  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : Tg.Few(U32.or(15, U32.shln(_, 6n)))
-  %N.pad(m, 18n, 14n, h) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
-  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
-  hdr.bits(N.from(18n, m))
-
 def cell.few(t: Nt.Cell, +n: Nu.Nums, m: Nu.Made(n)) -> Tg.Few(Cell.kind(n, t)):
   match t:
     case Nt.Cell.ctor{+k, _}:
@@ -348,7 +342,10 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
       word.few(j, word.fits(j, x, w, e))
     case Nt.Wd.hdr{+j, _}:
       (_, h) = o
-      hdr.few(j, h)
+      %Equal.sym(U32, U32.from_nat(j), U32{N.from(32n, j)}, N.u32.from(j)) : Tg.Few(U32.or(15, U32.shln(_, 6n)))
+      %N.pad(j, 18n, 14n, h) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
+      %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, j)), W.cat(18n, 14n, N.from(18n, j), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, j))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
+      hdr.bits(N.from(18n, j))
     case Nt.Wd.arr{+a, +s, +k, +uw843}:
       Re.arr.few(n, a, s, k, uw843, o)
     case Nt.Wd.lab{_}:

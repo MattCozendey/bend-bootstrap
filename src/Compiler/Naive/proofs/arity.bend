@@ -10,6 +10,7 @@ import ../../../Eval/impl.bend as El
 import ../impl.bend as Nv
 import ./kit.bend as K
 import ./walk.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 def is_leaf(w: W.WR) -> Bool:
   match w:
@@ -62,13 +63,6 @@ def lt.min(l: Nat, x: Nat, y: Nat, h: {Nat.is_lt(l, Nat.min(x, y)) == True{} : B
     case 1n+l0 1n+x0 1n+y0:
       lt.min(l0, x0, y0, h)
 
-def few.lam(n: Maybe<&2, Nat>, l: Nat, h: {few(Nv.Arity.lam(n), 1n+l) == True{} : Bool}) -> {few(n, l) == True{} : Bool}:
-  match n:
-    case Some{_}:
-      h
-    case None{}:
-      {==}
-
 def few.prj(n: Maybe<&2, Nat>, +l: Nat, h: {few(Nv.Arity.prj(n), 1n+l) == True{} : Bool}) -> {few(n, 2n+l) == True{} : Bool}:
   match n:
     case Some{2n+m}:
@@ -104,15 +98,6 @@ def few.miss(a: Maybe<&2, Nat>, b: Maybe<&2, Nat>, +l: Nat, h: {few(Nv.Arity.mat
     case None{} Some{1n++y}:
       h
     case None{} None{}:
-      {==}
-
-def few.app(n: Maybe<&2, Nat>, +l: Nat, h: {few(Nv.Arity.app(n), l) == True{} : Bool}) -> {few(n, 1n+l) == True{} : Bool}:
-  match n:
-    case Some{1n+m}:
-      h
-    case Some{0n}:
-      lt0({few(n, 1n+l) == True{} : Bool}, l, h)
-    case None{}:
       {==}
 
 # a term whose head is no node takes no argument
@@ -202,22 +187,6 @@ def nl.if(b: Bool, r: W.WR, h: {is_leaf(r) == False{} : Bool}) -> {is_leaf(W.WP.
     case False{}:
       {==}
 
-def nl.pick(b: Bool, r: W.WR, s: W.WR, h: {is_leaf(r) == False{} : Bool}, g: {is_leaf(s) == False{} : Bool}) -> {is_leaf(W.WP.pick(b, r, s)) == False{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      g
-
-def nl.app(+b: Bool, -r: W.WR, +f: Bk.Term, -u: Bk.Term, -e: List<&2, Bk.Term>, -ys: List<&2, El.Arg>, +l: Nat,
-  eb: {El.Term.takes(El.Term.head(f)) == b : Bool}, h: {is_leaf(r) == False{} : Bool}, hf: {few(Nv.Arity.app(Nv.Term.arity(f)), l) == True{} : Bool}) ->
-  {is_leaf(W.WP.app(b, r, u, e, ys)) == False{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      lt0({True{} == b : Bool}, l, (%ar.zero(f, eb) : {few(Nv.Arity.app(_), l) == True{} : Bool}; hf : {few(Some{0n}, l) == True{} : Bool}))
-
 def no_leaf(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, h: {few(Nv.Term.arity(t), alen(xs)) == True{} : Bool}) -> {is_leaf(W.WP(t, e, xs)) == False{} : Bool}:
   match t:
     case Bk.Term.Lam{+p, +f}:
@@ -225,7 +194,7 @@ def no_leaf(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, h: {few(N
         case Nil{}:
           {==}
         case Con{El.Arg{+q, +x}, +rest}:
-          nl.if(El.Quan.binds(p, q, x), W.WP(f, Con{x, e}, rest), no_leaf(f, Con{x, e}, rest, few.lam(Nv.Term.arity(f), alen(rest), h)))
+          nl.if(El.Quan.binds(p, q, x), W.WP(f, Con{x, e}, rest), no_leaf(f, Con{x, e}, rest, By.maybe(Nat, Nv.Term.arity(f), n => @h2: {few(Nv.Arity.lam(n), 1n+alen(rest)) == True{} : Bool} -> {few(n, alen(rest)) == True{} : Bool}, h2 => {==}, _ => h2 => h2)(h)))
     case Bk.Term.Prj{+g}:
       match xs:
         case Nil{}:
@@ -281,9 +250,7 @@ def no_leaf(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, h: {few(N
               +ys = {xs : List<&2, El.Arg>}
               +hf = {h : {few(Nv.Arity.mat(Nv.Term.arity(a), Nv.Term.arity(m)), 1n+alen(rest)) == True{} : Bool}}
               nl.if(El.Quan.live(q), W.WP.pick(Sd.Name.is_eq(j, k), W.WP(a, e, rest), W.WP(m, e, ys)),
-                nl.pick(Sd.Name.is_eq(j, k), W.WP(a, e, rest), W.WP(m, e, ys),
-                  no_leaf(a, e, rest, few.hit(Nv.Term.arity(a), Nv.Term.arity(m), alen(rest), hf)),
-                  no_leaf(m, e, ys, few.miss(Nv.Term.arity(a), Nv.Term.arity(m), alen(rest), hf))))
+                By.bool(Sd.Name.is_eq(j, k), b2 => {is_leaf(W.WP.pick(b2, W.WP(a, e, rest), W.WP(m, e, ys))) == False{} : Bool}, no_leaf(a, e, rest, few.hit(Nv.Term.arity(a), Nv.Term.arity(m), alen(rest), hf)), no_leaf(m, e, ys, few.miss(Nv.Term.arity(a), Nv.Term.arity(m), alen(rest), hf))))
             case Bk.Term.Var{_}:
               {==}
             case Bk.Term.Ref{_}:
@@ -325,8 +292,7 @@ def no_leaf(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, h: {few(N
         case Bk.Term.Var{+v}:
           +ys = {Con{El.Arg{q, El.Env.sub(e, v)}, xs} : List<&2, El.Arg>}
           +hf = {h : {few(Nv.Arity.app(Nv.Term.arity(f)), alen(xs)) == True{} : Bool}}
-          nl.app(El.Term.takes(El.Term.head(f)), W.WP(f, e, ys), f, t, e, xs, alen(xs), {==},
-            no_leaf(f, e, ys, few.app(Nv.Term.arity(f), alen(xs), hf)), hf)
+          By.bool.of(El.Term.takes(El.Term.head(f)), b3 => {is_leaf(W.WP.app(b3, W.WP(f, e, ys), t, e, xs)) == False{} : Bool}, eb => no_leaf(f, e, ys, {\{Some: \{Succ: m2 => h3 => h3; \{Zero: h3 => lt0({few(Some{0n}, 1n+alen(xs)) == True{} : Bool}, alen(xs), h3); \{}}}; \{None: h3 => {==}; \{}}} : @n2: Maybe<&2, Nat> -> @h3: {few(Nv.Arity.app(n2), alen(xs)) == True{} : Bool} -> {few(n2, 1n+alen(xs)) == True{} : Bool}}(Nv.Term.arity(f), hf)), eb => lt0({True{} == False{} : Bool}, alen(xs), (%ar.zero(f, eb) : {few(Nv.Arity.app(_), alen(xs)) == True{} : Bool}; hf : {few(Some{0n}, alen(xs)) == True{} : Bool})))
         case Bk.Term.Ref{_}:
           lt0({is_leaf(W.WP(t, e, xs)) == False{} : Bool}, alen(xs), h)
         case Bk.Term.Ann{_, _}:

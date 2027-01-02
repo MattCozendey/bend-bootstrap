@@ -21,17 +21,6 @@ def le_right(+m: Nat, +k: Nat, +p: Nat, h: {Nat.is_lt(Nat.add(m, k), p) == True{
     case 1n+m:
       le_right(m, k, p, K.lt.pred(Nat.add(m, k), p, h))
 
-# with one more page to come, the question is among the first p of what is left
-def lt_left(-m: Nat, +m0: Nat, +k: Nat, +p: Nat, -j: Nat, em: {m == 1n+m0 : Nat}, ej: {j == Nat.add(m, k) : Nat}, h: {Nat.is_lt(j, 1n+p) == True{} : Bool}) -> {Nat.is_lt(k, p) == True{} : Bool}:
-  le_right(m0, k, p, (%em : {Nat.is_lt(Nat.add(_, k), 1n+p) == True{} : Bool}
-    %ej : {Nat.is_lt(_, 1n+p) == True{} : Bool}
-    h))
-
-def at_left(+next: Nat, +m: Nat, +k: Nat, -j: Nat, -at: Nat, ea: {at == Nat.add(next, j) : Nat}, ej: {j == Nat.add(m, k) : Nat}) -> {at == Nat.add(Nat.add(next, m), k) : Nat}:
-  %Equal.sym(Nat, Nat.add(Nat.add(next, m), k), Nat.add(next, Nat.add(m, k)), K.add.assoc(next, m, k)) : {at == _ : Nat}
-  %ej : {at == Nat.add(next, _) : Nat}
-  ea
-
 def Rest(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: Nat, +fuel: U32, +limits: Contract.Limits, +at: Nat, s: F.Session<X>) -> Type:
   P.Pages(~X, ~make, ~edit, ~propose, ~steps, p, s, fuel, limits, at)
 
@@ -47,7 +36,7 @@ def step(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
         P.answered(~X, ~make, ~edit, ~propose, ~steps, V.Says.of(P.Limits.m(limits), left, c, P.Limits.room(limits)), next, j, V.Say.of(c, q, P.Limits.room(limits)), at, ea, e))
     case P.Turn.later{+k, +ej, +e}:
       P.on_next(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(P.Limits.m(limits), left), c, held, batch, Nat.add(next, P.Limits.m(limits)), again, P.The(c, left, next, limits), spare, st, y => P.Answered.On(~X, ~make, ~edit, ~propose, ~steps, at, y), s => Rest(~X, ~make, ~edit, ~propose, ~steps, p, fuel, limits, at, s),
-        k, q, e, go(k, lt_left(P.Limits.m(limits), m0, k, p, j, em, ej, lt), e, at_left(next, P.Limits.m(limits), k, j, at, ea, ej)))
+        k, q, e, go(k, le_right(m0, k, p, (%em : {Nat.is_lt(Nat.add(_, k), 1n+p) == True{} : Bool} %ej : {Nat.is_lt(_, 1n+p) == True{} : Bool} lt)), e, (%Equal.sym(Nat, Nat.add(Nat.add(next, P.Limits.m(limits)), k), Nat.add(next, Nat.add(P.Limits.m(limits), k)), K.add.assoc(next, P.Limits.m(limits), k)) : {at == _ : Nat}; %ej : {at == Nat.add(next, _) : Nat}; ea)))
 
 def walk(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, n: Nat, +c: V.Compiled, held: P.Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +fuel: U32, +limits: Contract.Limits, st: V.Stay, +j: Nat, +q: D.Question, +at: Nat, +m0: Nat,
   +em: {P.Limits.m(limits) == 1n+m0 : Nat}, +lt: {Nat.is_lt(j, n) == True{} : Bool}, +h: P.At(left, j, q), +ea: {at == Nat.add(next, j) : Nat}) ->

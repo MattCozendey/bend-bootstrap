@@ -41,6 +41,9 @@ def P5(-A: Data, -B: Data, -C: Data, -E: Data, -F: Data) -> Data:
 def P6(-A: Data, -B: Data, -C: Data, -E: Data, -F: Data, -G: Data) -> Data:
   P2(A, P5(B, C, E, F, G))
 
+def True(-b: Bool) -> Data:
+  {b == True{} : Bool}
+
 def Data.if(b: Bool, A: Data, B: Data) -> Data:
   match b:
     case True{}:
@@ -51,9 +54,6 @@ def Data.if(b: Bool, A: Data, B: Data) -> Data:
 # the value v is x
 def Is(-v: Maybe<&2, Cd.Val>, -x: Cd.Val) -> Data:
   {v == Some{x} : Maybe<&2, Cd.Val>}
-
-def True(-b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # The run
 # -------
@@ -592,17 +592,6 @@ def Way.num(v: Maybe<&2, Fl.Val>, t: Nt.Num, env: Fl.Val) -> Way:
     case None{}:
       Way.wrong{}
 
-def Fork.way.of(f: Dr.Fork, +env: Fl.Val) -> Way:
-  match f:
-    case Dr.Fork.test{r, a, b}:
-      Way.test(Fl.Rel.maybe(r, Fl.Atom.val(env, a), Fl.Atom.val(env, b)), env)
-    case Dr.Fork.mat{a, k}:
-      Way.mat(Fl.Atom.val(env, a), k, env)
-    case Dr.Fork.arm{a, k, n}:
-      Way.arm(Fl.Atom.val(env, a), k, n, env)
-    case Dr.Fork.num{t, a}:
-      Way.num(Fl.Atom.val(env, a), t, env)
-
 def Way.if(fine: Bool, w: Way) -> Way:
   match fine:
     case True{}:
@@ -612,7 +601,7 @@ def Way.if(fine: Bool, w: Way) -> Way:
 
 # Flow has a rule for the test only when its values are what it asks for
 def Fork.way(+f: Dr.Fork, +env: Fl.Val) -> Way:
-  Way.if(Fl.State.is_fine(Fl.State{Dr.Fork.code(f, Fl.Code.stuck{}, Fl.Code.stuck{}, Fl.Code.stuck{}), env, Nil{}}), Fork.way.of(f, env))
+  Way.if(Fl.State.is_fine(Fl.State{Dr.Fork.code(f, Fl.Code.stuck{}, Fl.Code.stuck{}, Fl.Code.stuck{}), env, Nil{}}), {\{Dr.Fork.test: r => a => b => Way.test(Fl.Rel.maybe(r, Fl.Atom.val(env, a), Fl.Atom.val(env, b)), env); \{Dr.Fork.mat: a => k => Way.mat(Fl.Atom.val(env, a), k, env); \{Dr.Fork.arm: a => k => n => Way.arm(Fl.Atom.val(env, a), k, n, env); \{Dr.Fork.num: t => a => Way.num(Fl.Atom.val(env, a), t, env); \{}}}}} : @f2: Dr.Fork -> Way}(f))
 
 # h and m: the states for yes and no. A constructor with other fields is stuck
 def Way.is(w: Way, -x: Cx, -env: Fl.Val, -h: Dr.St, -m: Dr.St) -> Data:

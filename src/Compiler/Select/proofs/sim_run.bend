@@ -6,6 +6,7 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../../Runtime/proofs/gc_spec.bend as Gc
+import ../../../Shared/proofs/split.bend as By
 
 # Instructions with no call
 # -------------------------
@@ -79,26 +80,9 @@ def run.ret(n: Nat, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2
     case 1n+_:
       res.word(Nt.State.exp(s, e, ls), w, w => Nt.Res.ret{w, s}, h)
 
-# Calls that come back
-# --------------------
-
-def code.then(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res) -> {Nt.Res.code(m, b => Nt.Res.then(g(b), f)) == Nt.Res.then(Nt.Res.code(m, g), f) : Nt.Res}:
-  match m:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
-def code.need(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -f: Nt.Wd -> Nt.State -> Nt.Res) -> {Nt.Res.code(m, b => Nt.Res.need(g(b), f)) == Nt.Res.need(Nt.Res.code(m, g), f) : Nt.Res}:
-  match m:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
 # a call, by what its function gives
 def run.call(+p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +r: Nt.Res,
-  a: {Nt.State.exps(s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, b: {Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs) == r : Nt.Res}) ->
+  a: {Nt.State.exps(s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +b: {Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs) == r : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Nt.Ins.call{u, es, d}, ls, s, fs) == Nt.Res.then(r, w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}:
   %b : {Nt.Ins.run(1n+p, Nt.Ins.call{u, es, d}, ls, s, fs) == Nt.Res.then(_, w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}
   Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Nt.Ins.call{u, es, d}, ls, s, fs),
@@ -106,7 +90,7 @@ def run.call(+p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, 
     Nt.Res.then(Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
     res.words(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)),
       b => Nt.Res.then(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), a),
-    code.then(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)))
+    By.maybe(Nt.Ins, Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), m => {Nt.Res.code(m, b2 => Nt.Res.then(Nt.Ins.run(p, b2, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))) == Nt.Res.then(Nt.Res.code(m, b => Nt.Ins.run(p, b, ws, s, fs)), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}, {==}, _ => {==}))
 
 def res.fix(-w: Maybe<&2, Bool>, b: Bool, -a: Maybe<&2, Nt.Wd>, -f: Nt.Wd -> Nt.Res, -g: Unit -> Nt.Res, e: {w == Some{b} : Maybe<&2, Bool>}) ->
   {Nt.Res.fix(w, a, f, g) == Bool.pick(Nt.Res, b, Nt.Res.word(a, f), g(Unit{})) : Nt.Res}:
@@ -135,7 +119,7 @@ def run.fix.has(n: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat
 
 # one that does, by what the function gives
 def run.fix.call(+p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: Nat, +es: List<&2, Nt.Exp>, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +ws: List<&2, Nt.Wd>, +r: Nt.Res,
-  e: {Nt.State.test(s, o, x, y, ls) == Some{False{}} : Maybe<&2, Bool>}, h: {Nt.State.exps(s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, b: {Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs) == r : Nt.Res}) ->
+  e: {Nt.State.test(s, o, x, y, ls) == Some{False{}} : Maybe<&2, Bool>}, h: {Nt.State.exps(s, es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}, +b: {Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs) == r : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.need(r, w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}:
   %b : {Nt.Ins.run(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs) == Nt.Res.need(_, w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}
   Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Nt.Ins.fix{o, x, y, a, u, es, d}, ls, s, fs),
@@ -147,7 +131,7 @@ def run.fix.call(+p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +u: N
       Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))),
       Nt.Res.need(Gc.Fn.run(p, Nt.Fn.rt{u}, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)),
       res.words(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))), h),
-      code.need(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(p, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))))
+      By.maybe(Nt.Ins, Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), m => {Nt.Res.code(m, b2 => Nt.Res.need(Nt.Ins.run(p, b2, ws, s, fs), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs))) == Nt.Res.need(Nt.Res.code(m, b => Nt.Ins.run(p, b, ws, s, fs)), w => s2 => Nt.Ins.run(1n+p, d, Nt.Wds.snoc(ls, w), s2, fs)) : Nt.Res}, {==}, _ => {==})))
 
 # a word that is not none goes on
 def need.some(-w: Nt.Wd, -s: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, e: {Nt.Test.run(Nt.Test.none{}, w, w) == Some{False{}} : Maybe<&2, Bool>}) -> {Nt.Res.need(Nt.Res.ret{w, s}, f) == f(w, s) : Nt.Res}:

@@ -14,6 +14,7 @@ import ./walk.bend as W
 import ./kind.bend as Kd
 import ./eval.bend as E
 import ./ghost.bend as Gh
+import ../../../Shared/proofs/split.bend as By
 
 def isT(t: Bk.Term) -> Bool:
   match t:
@@ -524,58 +525,20 @@ def runs.lab(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
-def rt.data(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {El.Term.is_data(Gh.rt(xs, k)) == False{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{El.Arg{_, _}, _}:
-      {==}
-
-def rt.tup(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isT(Gh.rt(xs, k)) == False{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{El.Arg{_, _}, _}:
-      {==}
-
-def rt.lab(xs: List<&2, El.Arg>, -k: List<&2, Word(8n)>) -> {isL(Gh.rt(xs, k)) == False{} : Bool}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{El.Arg{_, _}, _}:
-      {==}
-
-# Data
-# ----
-
-def tup.data.q(q: Bk.Quan, -x: Bool, -y: Bool) ->
-  {Bool.and(Bool.or(Cd.Quan.is_dead(q), x), y) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), x), y) : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
-
-def tup.data(q: Bk.Quan, -x: Bool, -y: Bool, -a: Bool, -b: Bool, ha: {x == a : Bool}, hb: {y == b : Bool}) ->
-  {Bool.and(Bool.or(Cd.Quan.is_dead(q), x), y) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), a), b) : Bool}:
-  %ha : {Bool.and(Bool.or(Cd.Quan.is_dead(q), x), y) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), _), b) : Bool}
-  %hb : {Bool.and(Bool.or(Cd.Quan.is_dead(q), x), y) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), x), _) : Bool}
-  tup.data.q(q, x, y)
-
 def data.eq(g: Gh.G, -sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) -> {Cd.Val.is_data(Gh.val(sg, g)) == El.Term.is_data(Gh.tm(g)) : Bool}:
   match g:
     case Gh.G.tup{+q, +a, +b}:
       (ha, hb) = h
-      tup.data(q, Cd.Val.is_data(Gh.val(sg, a)), Cd.Val.is_data(Gh.val(sg, b)), El.Term.is_data(Gh.tm(a)), El.Term.is_data(Gh.tm(b)), data.eq(a, sg, ds, ha), data.eq(b, sg, ds, hb))
+      %data.eq(a, sg, ds, ha) : {Bool.and(Bool.or(Cd.Quan.is_dead(q), Cd.Val.is_data(Gh.val(sg, a))), Cd.Val.is_data(Gh.val(sg, b))) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), _), El.Term.is_data(Gh.tm(b))) : Bool}
+      %data.eq(b, sg, ds, hb) : {Bool.and(Bool.or(Cd.Quan.is_dead(q), Cd.Val.is_data(Gh.val(sg, a))), Cd.Val.is_data(Gh.val(sg, b))) == Bool.and(Bool.or(Bool.not(El.Quan.live(q)), Cd.Val.is_data(Gh.val(sg, a))), _) : Bool}
+      {\{Bk.Quan.Q0: {==}; \{Bk.Quan.Q1: {==}; \{Bk.Quan.Q2: {==}; \{}}}} : @q2: Bk.Quan -> {Bool.and(Bool.or(Cd.Quan.is_dead(q2), Cd.Val.is_data(Gh.val(sg, a))), Cd.Val.is_data(Gh.val(sg, b))) == Bool.and(Bool.or(Bool.not(El.Quan.live(q2)), Cd.Val.is_data(Gh.val(sg, a))), Cd.Val.is_data(Gh.val(sg, b))) : Bool}}(q)
     case Gh.G.opq{t}:
       Equal.sym(Bool, El.Term.is_data(t), False{}, ty.data(t, h))
     case Gh.G.fun{u, es}:
       (hu, _) = h
       Equal.sym(Bool, El.Term.is_data(El.Term.subst(u, Gh.te(es), 0n)), False{}, node.data(u, Gh.te(es), hu))
     case Gh.G.par{k, _, xs, _, _}:
-      Equal.sym(Bool, El.Term.is_data(Gh.rt(Gh.xa(xs), k)), False{}, rt.data(Gh.xa(xs), k))
+      Equal.sym(Bool, El.Term.is_data(Gh.rt(Gh.xa(xs), k)), False{}, {\{Nil: {==}; \{Con: \{El.Arg: _ => _ => _ => {==}; \{}}; \{}}} : @xs2: List<&2, El.Arg> -> {El.Term.is_data(Gh.rt(xs2, k)) == False{} : Bool}}(Gh.xa(xs)))
     case Gh.G.thk{u, es}:
       (hu, _) = h
       Equal.sym(Bool, El.Term.is_data(El.Term.subst(u, Gh.te(es), 0n)), False{}, runs.data(u, Gh.te(es), hu))
@@ -624,7 +587,7 @@ def tv(g: Gh.G, -sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) ->
       (hu, _) = h
       TV.no{node.tup(u, Gh.te(es), hu), {==}}
     case Gh.G.par{k, _, xs, _, _}:
-      TV.no{rt.tup(Gh.xa(xs), k), {==}}
+      TV.no{{\{Nil: {==}; \{Con: \{El.Arg: _ => _ => _ => {==}; \{}}; \{}}} : @xs2: List<&2, El.Arg> -> {isT(Gh.rt(xs2, k)) == False{} : Bool}}(Gh.xa(xs)), {==}}
     case Gh.G.thk{u, es}:
       (hu, _) = h
       TV.no{runs.tup(u, Gh.te(es), hu), {==}}
@@ -653,7 +616,7 @@ def lv(g: Gh.G, -sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, h: Gh.wf(g, ds)) ->
       (hu, _) = h
       LV.no{node.lab(u, Gh.te(es), hu), {==}}
     case Gh.G.par{k, _, xs, _, _}:
-      LV.no{rt.lab(Gh.xa(xs), k), {==}}
+      LV.no{{\{Nil: {==}; \{Con: \{El.Arg: _ => _ => _ => {==}; \{}}; \{}}} : @xs2: List<&2, El.Arg> -> {isL(Gh.rt(xs2, k)) == False{} : Bool}}(Gh.xa(xs)), {==}}
     case Gh.G.thk{u, es}:
       (hu, _) = h
       LV.no{runs.lab(u, Gh.te(es), hu), {==}}
@@ -712,23 +675,13 @@ def mt.is(m: Maybe<Bk.Term>) -> Type:
     case None{}:
       Empty
 
-def mt.no(-X: Type, -t: Bk.Term, e: {None{} == Some{t} : Maybe<Bk.Term>}) -> X:
-  Empty.absurd(X, (%Equal.sym(Maybe<Bk.Term>, None{}, Some{t}, e) : mt.is(_); Unit{} : Empty))
-
-def mt.get(+d: Bk.Term, m: Maybe<Bk.Term>) -> Bk.Term:
-  match m:
-    case Some{t}:
-      t
-    case None{}:
-      d
-
 def cw.bod(m: Maybe<Bk.Def>, +v: Bk.Term, +xs: List<&2, El.Arg>, e: {Gh.bod(m) == Some{v} : Maybe<Bk.Term>}) -> {El.Eval.callWalk.def(m, xs) == El.Eval.walk(v, Nil{}, xs) : Maybe<Maybe<Bk.Term>>}:
   match m:
     case Some{Bk.Def{_, _, +w, _}}:
-      %Equal.cong(Maybe<Bk.Term>, Bk.Term, z => mt.get(w, z), Some{w}, Some{v}, e) : {El.Eval.walk(w, Nil{}, xs) == El.Eval.walk(_, Nil{}, xs) : Maybe<Maybe<Bk.Term>>}
+      %Equal.cong(Maybe<Bk.Term>, Bk.Term, z => {\{Some: t => t; \{None: w; \{}}} : @m2: Maybe<Bk.Term> -> Bk.Term}(z), Some{w}, Some{v}, e) : {El.Eval.walk(w, Nil{}, xs) == El.Eval.walk(_, Nil{}, xs) : Maybe<Maybe<Bk.Term>>}
       {==}
     case None{}:
-      mt.no({m == El.Eval.walk(v, Nil{}, xs) : Maybe<Maybe<Bk.Term>>}, v, e)
+      Empty.absurd({m == El.Eval.walk(v, Nil{}, xs) : Maybe<Maybe<Bk.Term>>}, (%Equal.sym(Maybe<Bk.Term>, None{}, Some{v}, e) : mt.is(_); Unit{} : Empty))
 
 # the walk of a spine of the def k
 def rt.walk(+xs: List<&2, El.Arg>, +k: List<&2, Word(8n)>, +v: Bk.Term, +ds: List<&2, Bk.Def>, h: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) ->
@@ -747,39 +700,6 @@ def rt.vl(+xs: List<&2, El.Arg>, +k: List<&2, Word(8n)>, +v: Bk.Term, +ds: List<
     (%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Gh.rt(xs, k)), W.ev(W.WP(v, Nil{}, Gh.rapp(xs, Nil{}))), rt.walk(xs, k, v, ds, h)) : {El.Eval.waits(_) == True{} : Bool};
       (%Equal.sym(W.WR, W.WP(v, Nil{}, Gh.rapp(xs, Nil{})), W.WR.waits{u, e}, hw) : {El.Eval.waits(W.ev(_)) == True{} : Bool}; {==} : {El.Eval.waits(W.ev(W.WP(v, Nil{}, Gh.rapp(xs, Nil{})))) == True{} : Bool})
       : {El.Eval.waits(El.Eval.callWalk(ds, Gh.rt(xs, k))) == True{} : Bool}))
-
-# Full ghosts are values
-# ----------------------
-
-def tup.vl(q: Bk.Quan, fa: Bool, fb: Bool, -ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, ha: Gh.Imp(fa, E.Vl(ds, a)), hb: Gh.Imp(fb, E.Vl(ds, b))) ->
-  Gh.Imp(Bool.or(Cd.Quan.is_dead(q), fa) && fb, E.Vl(ds, Bk.Term.Tup{q, a, b})):
-  match q fa fb:
-    case Bk.Quan.Q0{} True{} True{}:
-      hb
-    case Bk.Quan.Q0{} False{} True{}:
-      hb
-    case Bk.Quan.Q1{} True{} True{}:
-      %Equal.sym(Bool, El.Eval.vals(ds, a, False{}), fa, ha) : {Bool.and(_, El.Eval.vals(ds, b, False{})) == fa : Bool}
-      hb
-    case Bk.Quan.Q2{} True{} True{}:
-      %Equal.sym(Bool, El.Eval.vals(ds, a, False{}), fa, ha) : {Bool.and(_, El.Eval.vals(ds, b, False{})) == fa : Bool}
-      hb
-    case Bk.Quan.Q1{} False{} True{}:
-      {==}
-    case Bk.Quan.Q2{} False{} True{}:
-      {==}
-    case Bk.Quan.Q0{} True{} False{}:
-      {==}
-    case Bk.Quan.Q0{} False{} False{}:
-      {==}
-    case Bk.Quan.Q1{} True{} False{}:
-      {==}
-    case Bk.Quan.Q1{} False{} False{}:
-      {==}
-    case Bk.Quan.Q2{} True{} False{}:
-      {==}
-    case Bk.Quan.Q2{} False{} False{}:
-      {==}
 
 # a live part is a value
 def lv.or(q: Bk.Quan, fa: Bool, -ds: List<&2, Bk.Def>, -a: Bk.Term, h: {Bool.or(Cd.Quan.is_dead(q), fa) == True{} : Bool}, ha: Gh.Imp(fa, E.Vl(ds, a))) ->
@@ -805,20 +725,16 @@ def VF(g: Gh.G, m: Gh.Md, -ds: List<&2, Bk.Def>) -> Data:
     case Gh.Md.args{}:
       {vargs(ds, Gh.xa(g)) == True{} : Bool}
 
-def ref.vl(+k: List<&2, Word(8n)>, +v: Bk.Term, +ds: List<&2, Bk.Def>, hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, h: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u, e} : W.WR}>>) -> E.Vl(ds, Bk.Term.Ref{k}):
-  (+u, +e, hw) = h
-  rt.vl(Nil{}, k, v, ds, u, e, hb, hw, {==})
-
 def vf(g: Gh.G, m: Gh.Md, +ds: List<&2, Bk.Def>, h: Gh.wfm(g, m, ds)) -> VF(g, m, ds):
   match g m:
     case Gh.G.opq{t} Gh.Md.val{}:
       ty.vl(t, ds, h)
     case Gh.G.tup{+q, +a, +b} Gh.Md.val{}:
       (ha, hb) = h
-      tup.vl(q, Gh.full(a), Gh.full(b), ds, Gh.tm(a), Gh.tm(b), vf(a, m, ds, ha), vf(b, m, ds, hb))
+      {\{Bk.Quan.Q0: \{True: \{True: ha2 => hb2 => hb2; \{False: ha2 => hb2 => {==}; \{}}}; \{False: \{True: ha2 => hb2 => hb2; \{False: ha2 => hb2 => {==}; \{}}}; \{}}}; \{Bk.Quan.Q1: \{True: \{True: ha2 => hb2 => (%Equal.sym(Bool, El.Eval.vals(ds, Gh.tm(a), False{}), True{}, ha2) : {Bool.and(_, El.Eval.vals(ds, Gh.tm(b), False{})) == True{} : Bool}; hb2); \{False: ha2 => hb2 => {==}; \{}}}; \{False: \{True: ha2 => hb2 => {==}; \{False: ha2 => hb2 => {==}; \{}}}; \{}}}; \{Bk.Quan.Q2: \{True: \{True: ha2 => hb2 => (%Equal.sym(Bool, El.Eval.vals(ds, Gh.tm(a), False{}), True{}, ha2) : {Bool.and(_, El.Eval.vals(ds, Gh.tm(b), False{})) == True{} : Bool}; hb2); \{False: ha2 => hb2 => {==}; \{}}}; \{False: \{True: ha2 => hb2 => {==}; \{False: ha2 => hb2 => {==}; \{}}}; \{}}}; \{}}}} : @q2: Bk.Quan -> @fa2: Bool -> @fb2: Bool -> @ha2: Gh.Imp(fa2, E.Vl(ds, Gh.tm(a))) -> @hb2: Gh.Imp(fb2, E.Vl(ds, Gh.tm(b))) -> Gh.Imp(Bool.or(Cd.Quan.is_dead(q2), fa2) && fb2, E.Vl(ds, Bk.Term.Tup{q2, Gh.tm(a), Gh.tm(b)}))}(q, Gh.full(a), Gh.full(b), vf(a, m, ds, ha), vf(b, m, ds, hb))
     case Gh.G.ref{+k, +v} Gh.Md.val{}:
       (hb, hu) = h
-      ref.vl(k, v, ds, hb, Kd.wr.wait(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hu)))
+      {\{Tuple: +u2 => \{Tuple: +e2 => hw2 => rt.vl(Nil{}, k, v, ds, u2, e2, hb, hw2, {==}); \{}}; \{}} : @h2: Sigma<&2, &2, Bk.Term, u3 => Sigma<&2, &2, List<&2, Bk.Term>, e3 => {W.WP(v, Nil{}, Nil{}) == W.WR.waits{u3, e3} : W.WR}>> -> E.Vl(ds, Bk.Term.Ref{k})}(Kd.wr.wait(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hu)))
     case Gh.G.fun{u, es} Gh.Md.val{}:
       (hu, _) = h
       node.vl(u, ds, Gh.te(es), hu)
@@ -889,15 +805,8 @@ def vf(g: Gh.G, m: Gh.Md, +ds: List<&2, Bk.Def>, h: Gh.wfm(g, m, ds)) -> VF(g, m
     case Gh.G.arg{_, _, _} Gh.Md.env{}:
       {==}
 
-def imp.t(b: Bool, -A: Data, h: Gh.Imp(b, A), e: {b == True{} : Bool}) -> A:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      K.ff(A, e)
-
 def vl.full(+g: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wf(g, ds), e: {Gh.full(g) == True{} : Bool}) -> E.Vl(ds, Gh.tm(g)):
-  imp.t(Gh.full(g), E.Vl(ds, Gh.tm(g)), vf(g, Gh.Md.val{}, ds, h), e)
+  By.bool(Gh.full(g), b => @h2: Gh.Imp(b, E.Vl(ds, Gh.tm(g))) -> @e2: {b == True{} : Bool} -> E.Vl(ds, Gh.tm(g)), h2 => e2 => h2, h2 => e2 => K.ff(E.Vl(ds, Gh.tm(g)), e2))(vf(g, Gh.Md.val{}, ds, h))(e)
 
 def args.full(+R: Gh.G, +ds: List<&2, Bk.Def>, h: Gh.wa(R, ds)) -> {vargs(ds, Gh.xa(R)) == True{} : Bool}:
   vf(R, Gh.Md.args{}, ds, h)

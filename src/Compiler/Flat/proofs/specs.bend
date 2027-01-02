@@ -309,22 +309,12 @@ def Code.sites(c: Cd.Code, +ls: List<&2, Lv>, +n: Nat) -> List<&2, Site>:
     case _:
       Nil{}
 
-# Templates
-# ---------
-
-def Sym.of(a: Fl.Atom) -> Dr.Sym:
-  match a:
-    case Fl.Atom.loc{i}:
-      Dr.Sym.nam{i}
-    case Fl.Atom.imm{v}:
-      Dr.Sym.imm{v}
-
 def Syms.of(ls: List<&2, Lv>) -> List<&2, Dr.Sym>:
   match ls:
     case Nil{}:
       ls
     case Con{l, rest}:
-      Con{Sym.of(Lv.at(l)), Syms.of(rest)}
+      Con{{\{Fl.Atom.loc: i => Dr.Sym.nam{i}; \{Fl.Atom.imm: v => Dr.Sym.imm{v}; \{}}} : @a2: Fl.Atom -> Dr.Sym}(Lv.at(l)), Syms.of(rest)}
 
 # a block for the code f with the levels ls, then the value that it waits for
 def Way.tpl(w: Fl.Way, f: Cd.Code, +ls: List<&2, Lv>) -> Dr.Tpl:

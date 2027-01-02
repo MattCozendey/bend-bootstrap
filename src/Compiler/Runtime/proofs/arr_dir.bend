@@ -25,13 +25,6 @@ def olds.refl(+es: List<&2, A.Row()>, us: List<&2, A.Old>, +p: Nat) -> A.Olds.af
     case Con{_, _}:
       Inl{({==}, {==})}
 
-def ents.refl(vs: List<&2, A.Ent>) -> A.Ents.after(vs, vs):
-  match vs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      Inl{{==}}
-
 def blk.refl(x: A.Blk, +b: Nat) -> A.Blk.after(x, x, b):
   match x:
     case A.Blk{_, _, +es, +us}:
@@ -39,7 +32,7 @@ def blk.refl(x: A.Blk, +b: Nat) -> A.Blk.after(x, x, b):
     case A.Gap{_}:
       {==}
     case A.Log{_, +vs}:
-      ({==}, ents.refl(vs))
+      ({==}, {\{Nil: {==}; \{Con: _ => _ => Inl{{==}}; \{}}} : @vs2: List<&2, A.Ent> -> A.Ents.after(vs2, vs2)}(vs))
 
 def blks.refl(ds: List<&2, A.Blk>) -> A.Blks.after(ds, ds):
   match ds:
@@ -47,11 +40,6 @@ def blks.refl(ds: List<&2, A.Blk>) -> A.Blks.after(ds, ds):
       Unit{}
     case Con{x, +rest}:
       (blk.refl(x, A.Dir.end(rest)), blks.refl(rest))
-
-# versions that are there stay
-def sees.up(+v: A.Old, +rest: List<&2, A.Old>, +fs: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, new: A.Olds.fresh(A.Old.adr(v), rest, p), +at: {A.Vers.at(rest, A.Els.undo(fs, v), p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Vers.at(Con{v, rest}, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
-  %Equal.sym(Bool, Nat.is_eq(A.Old.adr(v), a), False{}, Ae.vers.fresh(rest, A.Els.undo(fs, v), p, a, ea, A.Old.adr(v), new, at)) : {A.Pick(_, fs, A.Vers.at(rest, A.Els.undo(fs, v), p, a)) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
-  at
 
 def olds.sees(+es: List<&2, A.Row()>, +us: List<&2, A.Old>, vs: List<&2, A.Old>, +fs: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, h: A.Olds.after(es, us, vs, fs, p), +at: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Vers.at(vs, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
   match vs h:
@@ -63,8 +51,9 @@ def olds.sees(+es: List<&2, A.Row()>, +us: List<&2, A.Old>, vs: List<&2, A.Old>,
       %e : {A.Vers.at(vs, _, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
       %g : {A.Vers.at(_, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
       at
-    case Con{+v, +rest} Inr{Tuple{new, more}}:
-      sees.up(v, rest, fs, p, a, ea, new, olds.sees(es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at))
+    case Con{+v, +rest} Inr{Tuple{new, +more}}:
+      %Equal.sym(Bool, Nat.is_eq(A.Old.adr(v), a), False{}, Ae.vers.fresh(rest, A.Els.undo(fs, v), p, a, ea, A.Old.adr(v), new, olds.sees(es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at))) : {A.Pick(_, fs, A.Vers.at(rest, A.Els.undo(fs, v), p, a)) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
+      olds.sees(es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at)
 
 def blk.sees(x: A.Blk, y: A.Blk, +b: Nat, +a: Nat, +ea: List<&2, A.Row()>, h: A.Blk.after(x, y, b), at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Blk.at(y, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
   match x y h:
@@ -151,23 +140,9 @@ def blks.has(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, h: A.
     case Con{_, _} Nil{} r _:
       Empty.absurd(A.Later(x, b, xs), r)
 
-def gap.later(+xs: List<&2, A.Blk>, +b: Nat, +n: Nat, y: A.Blk, has: A.Dir.has(xs, b, y), h: A.Blk.after(A.Gap{n}, y, b)) -> A.Dir.has(xs, b, A.Gap{n}):
-  match y:
-    case A.Gap{+m}:
-      %Equal.sym(Nat, n, m, h) : A.Dir.has(xs, b, A.Gap{_})
-      has
-    case A.Blk{_, _, _, _}:
-      Empty.absurd(A.Dir.has(xs, b, A.Gap{n}), h)
-    case A.Log{_, _}:
-      Empty.absurd(A.Dir.has(xs, b, A.Gap{n}), h)
-
-def later.gap(+xs: List<&2, A.Blk>, +b: Nat, +n: Nat, h: A.Later(A.Gap{n}, b, xs)) -> A.Dir.has(xs, b, A.Gap{n}):
-  (+y, (g, af)) = h
-  gap.later(xs, b, n, y, g, af)
-
 # new versions keep the gaps
 def blks.gap(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +b: Nat, +n: Nat, h: A.Blks.after(ds, xs), has: A.Dir.has(ds, b, A.Gap{n})) -> A.Dir.has(xs, b, A.Gap{n}):
-  later.gap(xs, b, n, blks.has(ds, xs, b, A.Gap{n}, h, has))
+  {\{Tuple: +y => \{Tuple: g => af => {\{A.Gap: +m => has2 => h2 => (%Equal.sym(Nat, n, m, h2) : A.Dir.has(xs, b, A.Gap{_}); has2); \{A.Blk: _ => _ => _ => _ => has2 => h2 => Empty.absurd(A.Dir.has(xs, b, A.Gap{n}), h2); \{A.Log: _ => _ => has2 => h2 => Empty.absurd(A.Dir.has(xs, b, A.Gap{n}), h2); \{}}}} : @y2: A.Blk -> @has2: A.Dir.has(xs, b, y2) -> @h2: A.Blk.after(A.Gap{n}, y2, b) -> A.Dir.has(xs, b, A.Gap{n})}(y, g, af); \{}}; \{}} : @h3: A.Later(A.Gap{n}, b, xs) -> A.Dir.has(xs, b, A.Gap{n})}(blks.has(ds, xs, b, A.Gap{n}, h, has))
 
 def after.up(ds: List<&2, A.Blk>, +y: A.Blk, +xs: List<&2, A.Blk>, h: A.Dir.after(ds, xs)) -> A.Dir.after(ds, Con{y, xs}):
   match ds h:
@@ -204,10 +179,6 @@ def dir.has(ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, h: A.
     case Con{_, +rest} Tuple{_, more} Inr{h2}:
       dir.has(rest, xs, b, x, more, h2)
 
-def sees.of(-xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, l: A.Later(x, b, xs), sh: {A.Blk.sh(x) == t : A.Sh}, at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> A.Dir.sees(xs, a, t, ea):
-  (+y, (has, +af)) = l
-  (b, (y, (has, (Equal.trans(A.Sh, A.Blk.sh(y), A.Blk.sh(x), t, Equal.sym(A.Sh, A.Blk.sh(x), A.Blk.sh(y), blk.sh(x, y, b, af)), sh), blk.sees(x, y, b, a, ea, af, at)))))
-
 def gap.sees(-G: Data, x: A.Blk, +b: Nat, +a: Nat, +ea: List<&2, A.Row()>, g: {A.Blk.is_gap(x) == True{} : Bool}, at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> G:
   match x:
     case A.Blk{_, _, _, _}:
@@ -217,17 +188,10 @@ def gap.sees(-G: Data, x: A.Blk, +b: Nat, +a: Nat, +ea: List<&2, A.Row()>, g: {A
     case A.Log{_, _}:
       K.none.some(List<&2, A.Row()>, G, ea, at)
 
-def dir.sees.of(+xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, h: Sp.Alt({A.Blk.is_gap(x) == True{} : Bool}, A.Later(x, b, xs)), sh: {A.Blk.sh(x) == t : A.Sh}, at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> A.Dir.sees(xs, a, t, ea):
-  match h:
-    case Inl{g}:
-      gap.sees(A.Dir.sees(xs, a, t, ea), x, b, a, ea, g, at)
-    case Inr{l}:
-      sees.of(xs, b, x, a, t, ea, l, sh, at)
-
 # LAW: a version that is there stays as it is
 def dir.sees(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, h: A.Dir.after(ds, xs), s: A.Dir.sees(ds, a, t, ea)) -> A.Dir.sees(xs, a, t, ea):
   (+b, (+x, (has, (sh, at)))) = s
-  dir.sees.of(xs, b, x, a, t, ea, dir.has(ds, xs, b, x, h, has), sh, at)
+  {\{Inl: g => gap.sees(A.Dir.sees(xs, a, t, ea), x, b, a, ea, g, at); \{Inr: \{Tuple: +y => \{Tuple: has2 => +af => (b, (y, (has2, (Equal.trans(A.Sh, A.Blk.sh(y), A.Blk.sh(x), t, Equal.sym(A.Sh, A.Blk.sh(x), A.Blk.sh(y), blk.sh(x, y, b, af)), sh), blk.sees(x, y, b, a, ea, af, at))))); \{}}; \{}}; \{}}} : @h2: Sp.Alt({A.Blk.is_gap(x) == True{} : Bool}, A.Later(x, b, xs)) -> A.Dir.sees(xs, a, t, ea)}(dir.has(ds, xs, b, x, h, has))
 
 # Growth of growth
 # ----------------
@@ -288,27 +252,10 @@ def blk.trans(x: A.Blk, y: A.Blk, z: A.Blk, +b: Nat, a: A.Blk.after(x, y, b), h:
     case A.Log{_, _} A.Log{_, _} A.Gap{_} _ e:
       Empty.absurd(A.Blk.after(x, z, b), e)
 
-def gap.after(x: A.Blk, y: A.Blk, -b: Nat, g: {A.Blk.is_gap(y) == True{} : Bool}, h: A.Blk.after(x, y, b)) -> {A.Blk.is_gap(x) == True{} : Bool}:
-  match x y:
-    case A.Gap{_} _:
-      {==}
-    case A.Blk{_, _, _, _} A.Blk{_, _, _, _}:
-      g
-    case A.Log{_, _} A.Log{_, _}:
-      g
-    case A.Blk{_, _, _, _} A.Gap{_}:
-      Empty.absurd({False{} == True{} : Bool}, h)
-    case A.Blk{_, _, _, _} A.Log{_, _}:
-      Empty.absurd({False{} == True{} : Bool}, h)
-    case A.Log{_, _} A.Blk{_, _, _, _}:
-      Empty.absurd({False{} == True{} : Bool}, h)
-    case A.Log{_, _} A.Gap{_}:
-      Empty.absurd({False{} == True{} : Bool}, h)
-
 def later.trans(+x: A.Blk, +y: A.Blk, +b: Nat, +zs: List<&2, A.Blk>, +af: A.Blk.after(x, y, b), h: Sp.Alt({A.Blk.is_gap(y) == True{} : Bool}, A.Later(y, b, zs))) -> Sp.Alt({A.Blk.is_gap(x) == True{} : Bool}, A.Later(x, b, zs)):
   match h:
     case Inl{g}:
-      Inl{gap.after(x, y, b, g, af)}
+      Inl{{\{A.Gap: _ => _ => g2 => h2 => {==}; \{A.Blk: _ => _ => _ => _ => \{A.Blk: _ => _ => _ => _ => g2 => h2 => g2; \{A.Gap: _ => g2 => h2 => Empty.absurd({False{} == True{} : Bool}, h2); \{A.Log: _ => _ => g2 => h2 => Empty.absurd({False{} == True{} : Bool}, h2); \{}}}}; \{A.Log: _ => _ => \{A.Log: _ => _ => g2 => h2 => g2; \{A.Blk: _ => _ => _ => _ => g2 => h2 => Empty.absurd({False{} == True{} : Bool}, h2); \{A.Gap: _ => g2 => h2 => Empty.absurd({False{} == True{} : Bool}, h2); \{}}}}; \{}}}} : @x2: A.Blk -> @y2: A.Blk -> @g2: {A.Blk.is_gap(y2) == True{} : Bool} -> @h2: A.Blk.after(x2, y2, b) -> {A.Blk.is_gap(x2) == True{} : Bool}}(x, y, g, af)}
     case Inr{l}:
       (+z, (has, af2)) = l
       Inr{(z, (has, blk.trans(x, y, z, b, af, af2)))}
@@ -337,27 +284,10 @@ def ents.up(us: List<&2, A.Ent>, +vs: List<&2, A.Ent>, +b: Nat, +a: Nat, +e: A.E
     case Con{_, +rest} Inr{more}:
       Inr{ents.up(rest, vs, b, a, e, more, has)}
 
-def later.logs(+xs: List<&2, A.Blk>, +c: Nat, +n: Nat, +vs: List<&2, A.Ent>, +a: Nat, +e: A.Ent, y: A.Blk, has: A.Dir.has(xs, c, y), af: A.Blk.after(A.Log{n, vs}, y, c), h: A.Ents.has(vs, c, a, e)) -> A.Dir.logs(xs, a, e):
-  match y af:
-    case A.Log{+m, +us} Tuple{_, more}:
-      (c, (m, (us, (has, ents.up(us, vs, c, a, e, more, h)))))
-    case A.Gap{_} g:
-      Empty.absurd(A.Dir.logs(xs, a, e), g)
-    case A.Blk{_, _, _, _} g:
-      Empty.absurd(A.Dir.logs(xs, a, e), g)
-
-def logs.of(+xs: List<&2, A.Blk>, +c: Nat, +n: Nat, +vs: List<&2, A.Ent>, +a: Nat, +e: A.Ent, l: Sp.Alt({False{} == True{} : Bool}, A.Later(A.Log{n, vs}, c, xs)), h: A.Ents.has(vs, c, a, e)) -> A.Dir.logs(xs, a, e):
-  match l:
-    case Inl{g}:
-      K.ft(A.Dir.logs(xs, a, e), Equal.sym(Bool, False{}, True{}, g))
-    case Inr{g}:
-      (+y, (has, af)) = g
-      later.logs(xs, c, n, vs, a, e, y, has, af, h)
-
 # a version of the log stays
 def logs.up(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +a: Nat, +e: A.Ent, af: A.Dir.after(ds, xs), h: A.Dir.logs(ds, a, e)) -> A.Dir.logs(xs, a, e):
   (+c, (+n, (+vs, (has, g)))) = h
-  logs.of(xs, c, n, vs, a, e, dir.has(ds, xs, c, A.Log{n, vs}, af, has), g)
+  {\{Inl: g3 => K.ft(A.Dir.logs(xs, a, e), Equal.sym(Bool, False{}, True{}, g3)); \{Inr: \{Tuple: +y => \{Tuple: has3 => af3 => {\{A.Log: +m => +us => has2 => \{Tuple: _ => more => (c, (m, (us, (has2, ents.up(us, vs, c, a, e, more, g))))); \{}}; \{A.Gap: _ => has2 => g2 => Empty.absurd(A.Dir.logs(xs, a, e), g2); \{A.Blk: _ => _ => _ => _ => has2 => g2 => Empty.absurd(A.Dir.logs(xs, a, e), g2); \{}}}} : @y2: A.Blk -> @has2: A.Dir.has(xs, c, y2) -> @af2: A.Blk.after(A.Log{n, vs}, y2, c) -> A.Dir.logs(xs, a, e)}(y, has3, af3); \{}}; \{}}; \{}}} : @l2: Sp.Alt({False{} == True{} : Bool}, A.Later(A.Log{n, vs}, c, xs)) -> A.Dir.logs(xs, a, e)}(dir.has(ds, xs, c, A.Log{n, vs}, af, has))
 
 def olds.up(+t: A.Sh, us: List<&2, A.Old>, +b: Nat, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +af: A.Dir.after(ds, xs), h: A.Olds.linked(t, us, b, ds)) -> A.Olds.linked(t, us, b, xs):
   match us h:
@@ -366,38 +296,12 @@ def olds.up(+t: A.Sh, us: List<&2, A.Old>, +b: Nat, +ds: List<&2, A.Blk>, +xs: L
     case Con{A.Old{+a, +j, +w}, +rest} Tuple{l, more}:
       (logs.up(ds, xs, a, A.Ent{t, b, A.Olds.top(rest, 2n+b), j, w}, af, l), olds.up(t, rest, b, ds, xs, af, more))
 
-def blk.up(x: A.Blk, +b: Nat, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +af: A.Dir.after(ds, xs), h: A.Blk.linked(x, b, ds)) -> A.Blk.linked(x, b, xs):
-  match x:
-    case A.Blk{+t, _, _, +us}:
-      olds.up(t, us, b, ds, xs, af, h)
-    case A.Gap{_}:
-      Unit{}
-    case A.Log{_, _}:
-      Unit{}
-
 def linked.up(zs: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +af: A.Dir.after(ds, xs), h: A.Dir.linked(zs, ds)) -> A.Dir.linked(zs, xs):
   match zs h:
     case Nil{} _:
       Unit{}
     case Con{+x, +rest} Tuple{l, more}:
-      (blk.up(x, A.Dir.end(rest), ds, xs, af, l), linked.up(rest, ds, xs, af, more))
-
-def chunk.later(+xs: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +c: Nat, +n: Nat, +vs: List<&2, A.Ent>, i: A.Is(ws, 5n, Nt.Wd.num{c}), y: A.Blk, has: A.Dir.has(xs, c, y), af: A.Blk.after(A.Log{n, vs}, y, c)) -> A.Chunk.at(xs, ws):
-  match y af:
-    case A.Log{+m, +us} _:
-      Inr{(c, (m, (us, (has, i))))}
-    case A.Gap{_} g:
-      Empty.absurd(A.Chunk.at(xs, ws), g)
-    case A.Blk{_, _, _, _} g:
-      Empty.absurd(A.Chunk.at(xs, ws), g)
-
-def chunk.of(+xs: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +c: Nat, +n: Nat, +vs: List<&2, A.Ent>, i: A.Is(ws, 5n, Nt.Wd.num{c}), l: Sp.Alt({False{} == True{} : Bool}, A.Later(A.Log{n, vs}, c, xs))) -> A.Chunk.at(xs, ws):
-  match l:
-    case Inl{g}:
-      K.ft(A.Chunk.at(xs, ws), Equal.sym(Bool, False{}, True{}, g))
-    case Inr{g}:
-      (+y, (has, af)) = g
-      chunk.later(xs, ws, c, n, vs, i, y, has, af)
+      ({\{A.Blk: +t => _ => _ => +us => h2 => olds.up(t, us, A.Dir.end(rest), ds, xs, af, h2); \{A.Gap: _ => h2 => Unit{}; \{A.Log: _ => _ => h2 => Unit{}; \{}}}} : @x2: A.Blk -> @h2: A.Blk.linked(x2, A.Dir.end(rest), ds) -> A.Blk.linked(x2, A.Dir.end(rest), xs)}(x, l), linked.up(rest, ds, xs, af, more))
 
 # the chunk of the word 5 stays
 def chunk.up(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, af: A.Dir.after(ds, xs), h: A.Chunk.at(ds, ws)) -> A.Chunk.at(xs, ws):
@@ -406,7 +310,7 @@ def chunk.up(+ds: List<&2, A.Blk>, +xs: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, a
       h
     case Inr{g}:
       (+c, (+n, (+vs, (has, i)))) = g
-      chunk.of(xs, ws, c, n, vs, i, dir.has(ds, xs, c, A.Log{n, vs}, af, has))
+      {\{Inl: g3 => K.ft(A.Chunk.at(xs, ws), Equal.sym(Bool, False{}, True{}, g3)); \{Inr: \{Tuple: +y => \{Tuple: has3 => af3 => {\{A.Log: +m => +us => has2 => _ => Inr{(c, (m, (us, (has2, i))))}; \{A.Gap: _ => has2 => g2 => Empty.absurd(A.Chunk.at(xs, ws), g2); \{A.Blk: _ => _ => _ => _ => has2 => g2 => Empty.absurd(A.Chunk.at(xs, ws), g2); \{}}}} : @y2: A.Blk -> @has2: A.Dir.has(xs, c, y2) -> @af2: A.Blk.after(A.Log{n, vs}, y2, c) -> A.Chunk.at(xs, ws)}(y, has3, af3); \{}}; \{}}; \{}}} : @l2: Sp.Alt({False{} == True{} : Bool}, A.Later(A.Log{n, vs}, c, xs)) -> A.Chunk.at(xs, ws)}(dir.has(ds, xs, c, A.Log{n, vs}, af, has))
 
 # Blocks that stay
 # ----------------
@@ -581,11 +485,6 @@ def swap.ents(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +x: A.Blk, +y: 
 def Changed(+ds: List<&2, A.Blk>, +ws2: List<&2, Nt.Wd>, +b: Nat, +x: A.Blk, +y: A.Blk) -> Data:
   Hp.Ex(List<&2, A.Blk>, xs => Sp.And(A.Dir.in(xs, ws2), Swap(ds, xs, b, x, y)))
 
-def changed.up(+x0: A.Blk, +rest: List<&2, A.Blk>, +ws2: List<&2, Nt.Wd>, +b: Nat, +x: A.Blk, +y: A.Blk, +sz: {A.Blk.size(x) == A.Blk.size(y) : Nat}, fine: A.Blk.fine(x0, A.Dir.end(rest)), in: A.Blk.in(x0, ws2, A.Dir.end(rest)), h: Changed(rest, ws2, b, x, y)) -> Changed(Con{x0, rest}, ws2, b, x, y):
-  (+xs, (d, +sw)) = h
-  +e = {swap.end(rest, xs, b, x, y, sz, sw) : {A.Dir.end(rest) == A.Dir.end(xs) : Nat}}
-  (Con{x0, xs}, (((%e : A.Blk.fine(x0, _); fine), (%e : A.Blk.in(x0, ws2, _); in)), d), Inr{({==}, sw)})
-
 # LAW: writes in one block change this block only
 def dir.push(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, +b: Nat, +x: A.Blk, +y: A.Blk, +sz: {A.Blk.size(x) == A.Blk.size(y) : Nat}, +inside: Au.Inside(ps, b, Nat.add(A.Blk.size(x), b)), fine: A.Blk.fine(y, b), new: A.Blk.in(y, Am.Puts(ps, ws), b),
   in: A.Dir.in(ds, ws), has: A.Dir.has(ds, b, x)) -> Changed(ds, Am.Puts(ps, ws), b, x, y):
@@ -598,8 +497,7 @@ def dir.push(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, +
         Inl{({==}, (e, (g, {==})))}))
     case Con{+x0, +rest} Tuple{Tuple{+f0, i0}, more} Inr{+h}:
       +d = A.Dir.end(rest)
-      changed.up(x0, rest, Am.Puts(ps, ws), b, x, y, sz, f0, Am.blk.out(x0, ps, ws, d, f0, Au.out.above(ps, b, Nat.add(A.Blk.size(x), b), d, Nat.add(A.Blk.size(x0), d), Al.has.low(rest, b, x, h), inside), i0),
-        dir.push(rest, ws, ps, b, x, y, sz, inside, fine, new, more, h))
+      {\{Tuple: +xs => \{Tuple: d2 => +sw => (+e2 = {swap.end(rest, xs, b, x, y, sz, sw) : {A.Dir.end(rest) == A.Dir.end(xs) : Nat}}; (Con{x0, xs}, (((%e2 : A.Blk.fine(x0, _); f0), (%e2 : A.Blk.in(x0, Am.Puts(ps, ws), _); Am.blk.out(x0, ps, ws, d, f0, Au.out.above(ps, b, Nat.add(A.Blk.size(x), b), d, Nat.add(A.Blk.size(x0), d), Al.has.low(rest, b, x, h), inside), i0))), d2), Inr{({==}, sw)})); \{}}; \{}} : @h2: Changed(rest, Am.Puts(ps, ws), b, x, y) -> Changed(Con{x0, rest}, Am.Puts(ps, ws), b, x, y)}(dir.push(rest, ws, ps, b, x, y, sz, inside, fine, new, more, h))
 
 # A new version
 # -------------
@@ -627,33 +525,9 @@ def Log.vs(x: A.Blk) -> List<&2, A.Ent>:
     case _:
       Nil{}
 
-def ent.pos(e: A.Ent) -> Sp.Le(1n, A.Ent.size(e)):
-  match e:
-    case A.Ent{_, _, _, _, _}:
-      {==}
-
-def fresh.log.go(+n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +e: A.Ent, +d: Nat, +m: Nat, +us: List<&2, A.Ent>, +a: Nat, +l: Sp.Le(3n+d, a), +u: Sp.Le(Nat.add(A.Ent.size(e), a), A.Ents.end(us, d)), +pos: Sp.Le(1n, A.Ent.size(e)), +fine: Sp.Le(A.Ents.end(us, d), 3n+Nat.add(m, d)),
-  h: Sp.Alt(Sp.And({c == d : Nat}, {A.Log{n, vs} == A.Log{m, us} : A.Blk}), Sp.Alt(Sp.Le(Nat.add(3n+n, c), d), Sp.Le(Nat.add(3n+m, d), c)))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
-  match h:
-    case Inl{Tuple{i, j}}:
-      +g = {(%Equal.sym(Nat, c, d, i) : {A.Ents.end(vs, _) == A.Ents.end(us, d) : Nat}; Equal.cong(A.Blk, Nat, z => A.Ents.end(Log.vs(z), d), A.Log{n, vs}, A.Log{m, us}, j)) : {A.Ents.end(vs, c) == A.Ents.end(us, d) : Nat}}
-      %Equal.sym(Nat, A.Ents.end(vs, c), A.Ents.end(us, d), g) : {Nat.is_eq(_, a) == False{} : Bool}
-      M.ne.gt(A.Ents.end(us, d), a, L.le([A.Ent.size(e), a, A.Ents.end(us, d)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (u, (pos, {==}))))
-    case Inr{g}:
-      fresh.apart(n, c, A.Ents.end(vs, c), d, A.Log{m, us}, a, Am.ents.low(vs, c), room, L.le([d, a], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (l, {==})), L.le([A.Ent.size(e), a, A.Ents.end(us, d), m, d], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.V{4n}}}}], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{4n}}, (u, (pos, (fine, {==})))), g)
-
-def fresh.log.in(+ds: List<&2, A.Blk>, -ws: List<&2, Nt.Wd>, +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, +d: Nat, +m: Nat, +us: List<&2, A.Ent>, +has2: A.Dir.has(ds, d, A.Log{m, us}), +fine: Sp.Le(A.Ents.end(us, d), 3n+Nat.add(m, d)),
-  w: Sp.And(A.Ent.in(e, ws, a), Sp.And(Sp.Le(3n+d, a), Sp.Le(Nat.add(A.Ent.size(e), a), A.Ents.end(us, d))))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
-  (_, (l, u)) = w
-  fresh.log.go(n, vs, c, room, e, d, m, us, a, l, u, ent.pos(e), fine, apart(ds, c, A.Log{n, vs}, d, A.Log{m, us}, has, has2))
-
-def fresh.log.at(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, +d: Nat, +m: Nat, +us: List<&2, A.Ent>, +has2: A.Dir.has(ds, d, A.Log{m, us}), g: A.Ents.has(us, d, a, e), b: Al.Block.is(A.Log{m, us}, d, ws, A.Dir.end(ds))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
-  (((+fine, _), (_, (_, (_, in)))), _) = b
-  fresh.log.in(ds, ws, n, vs, c, room, has, a, e, d, m, us, has2, fine, Al.ents.word(us, ws, d, a, e, in, g))
-
 def fresh.log(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +a: Nat, +e: A.Ent, h: A.Dir.logs(ds, a, e)) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}:
   (+d, (+m, (+us, (+has2, g)))) = h
-  fresh.log.at(ds, ws, n, vs, c, room, has, a, e, d, m, us, has2, g, Al.dir.block(ds, ws, d, A.Log{m, us}, in, has2))
+  {\{Tuple: \{Tuple: \{Tuple: +fine => _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => in2 => _ => {\{Tuple: +_ => \{Tuple: l => +u => {\{Inl: \{Tuple: i => j => (+g2 = {(%Equal.sym(Nat, c, d, i) : {A.Ents.end(vs, _) == A.Ents.end(us, d) : Nat}; Equal.cong(A.Blk, Nat, z => A.Ents.end(Log.vs(z), d), A.Log{n, vs}, A.Log{m, us}, j)) : {A.Ents.end(vs, c) == A.Ents.end(us, d) : Nat}}; %Equal.sym(Nat, A.Ents.end(vs, c), A.Ents.end(us, d), g2) : {Nat.is_eq(_, a) == False{} : Bool}; M.ne.gt(A.Ents.end(us, d), a, L.le([A.Ent.size(e), a, A.Ents.end(us, d)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (u, ({\{A.Ent: _ => _ => _ => _ => _ => {==}; \{}} : @e2: A.Ent -> Sp.Le(1n, A.Ent.size(e2))}(e), {==}))))); \{}}; \{Inr: g2 => fresh.apart(n, c, A.Ents.end(vs, c), d, A.Log{m, us}, a, Am.ents.low(vs, c), room, L.le([d, a], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (l, {==})), L.le([A.Ent.size(e), a, A.Ents.end(us, d), m, d], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.V{4n}}}}], L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{3n}}, L.V{4n}}, (u, ({\{A.Ent: _ => _ => _ => _ => _ => {==}; \{}} : @e2: A.Ent -> Sp.Le(1n, A.Ent.size(e2))}(e), (fine, {==})))), g2); \{}}} : @h2: Sp.Alt(Sp.And({c == d : Nat}, {A.Log{n, vs} == A.Log{m, us} : A.Blk}), Sp.Alt(Sp.Le(Nat.add(3n+n, c), d), Sp.Le(Nat.add(3n+m, d), c))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}}(apart(ds, c, A.Log{n, vs}, d, A.Log{m, us}, has, has2)); \{}}; \{}} : @w2: Sp.And(A.Ent.in(e, ws, a), Sp.And(Sp.Le(3n+d, a), Sp.Le(Nat.add(A.Ent.size(e), a), A.Ents.end(us, d)))) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}}(Al.ents.word(us, ws, d, a, e, in2, g)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @b2: Al.Block.is(A.Log{m, us}, d, ws, A.Dir.end(ds)) -> {Nat.is_eq(A.Ents.end(vs, c), a) == False{} : Bool}}(Al.dir.block(ds, ws, d, A.Log{m, us}, in, has2))
 
 def Log.no(x: A.Blk) -> Bool:
   match x:
@@ -661,13 +535,6 @@ def Log.no(x: A.Blk) -> Bool:
       True{}
     case _:
       False{}
-
-def fresh.first.go(+n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +b: Nat, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, h: Sp.Alt(Sp.And({c == b : Nat}, {A.Log{n, vs} == A.Blk{t, k, es, us} : A.Blk}), Sp.Alt(Sp.Le(Nat.add(3n+n, c), b), Sp.Le(Nat.add(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), b), c)))) -> {Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}:
-  match h:
-    case Inl{Tuple{_, j}}:
-      K.ft({Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, Equal.cong(A.Blk, Bool, z => Log.no(z), A.Log{n, vs}, A.Blk{t, k, es, us}, j))
-    case Inr{g}:
-      fresh.apart(n, c, A.Ents.end(vs, c), b, A.Blk{t, k, es, us}, 2n+b, Am.ents.low(vs, c), room, L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([b, Nat.mul(Nt.Flat.size(k), A.Sh.r(t))], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), g)
 
 def fresh.olds(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +t: A.Sh, us: List<&2, A.Old>, +b: Nat, first: {Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, l: A.Olds.linked(t, us, b, ds)) -> A.Olds.fresh(A.Ents.end(vs, c), us, 2n+b):
   match us l:
@@ -678,4 +545,4 @@ def fresh.olds(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws)
 
 # LAW: the free room of a chunk is the address of no version of a block
 def fresh.is(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +in: A.Dir.in(ds, ws), +n: Nat, +vs: List<&2, A.Ent>, +c: Nat, +room: Sp.Le(1n+A.Ents.end(vs, c), 3n+Nat.add(n, c)), +has: A.Dir.has(ds, c, A.Log{n, vs}), +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +b: Nat, has2: A.Dir.has(ds, b, A.Blk{t, k, es, us}), l: A.Olds.linked(t, us, b, ds)) -> A.Olds.fresh(A.Ents.end(vs, c), us, 2n+b):
-  fresh.olds(ds, ws, in, n, vs, c, room, has, t, us, b, fresh.first.go(n, vs, c, room, b, t, k, es, us, apart(ds, c, A.Log{n, vs}, b, A.Blk{t, k, es, us}, has, has2)), l)
+  fresh.olds(ds, ws, in, n, vs, c, room, has, t, us, b, {\{Inl: \{Tuple: _ => j => K.ft({Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}, Equal.cong(A.Blk, Bool, z => Log.no(z), A.Log{n, vs}, A.Blk{t, k, es, us}, j)); \{}}; \{Inr: g => fresh.apart(n, c, A.Ents.end(vs, c), b, A.Blk{t, k, es, us}, 2n+b, Am.ents.low(vs, c), room, L.le([b], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([b, Nat.mul(Nt.Flat.size(k), A.Sh.r(t))], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), g); \{}}} : @h2: Sp.Alt(Sp.And({c == b : Nat}, {A.Log{n, vs} == A.Blk{t, k, es, us} : A.Blk}), Sp.Alt(Sp.Le(Nat.add(3n+n, c), b), Sp.Le(Nat.add(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), b), c))) -> {Nat.is_eq(A.Ents.end(vs, c), 2n+b) == False{} : Bool}}(apart(ds, c, A.Log{n, vs}, b, A.Blk{t, k, es, us}, has, has2)), l)

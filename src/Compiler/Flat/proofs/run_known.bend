@@ -149,9 +149,6 @@ def gone.none(a: List<&2, Bool>, b: List<&2, Bool>, e: {Nv.Mask.gone(a, b) == 0n
     case Con{True{}, +xs} Con{_, +ys}:
       Equal.cong(Nat, Nat, n => 1n+n, M.count(Nv.Mask.or(xs, ys)), M.count(xs), gone.none(xs, ys, e))
 
-def pred(+m: Nat, +n: Nat, e: {1n+m == 1n+n : Nat}) -> {m == n : Nat}:
-  Equal.cong(Nat, Nat, x => Ps.Nat.less(x), 1n+m, 1n+n, e)
-
 def zero.no(-G: Type, +n: Nat, e: {0n == 1n+n : Nat}) -> G:
   L.nat.no(G, n, Equal.sym(Nat, 0n, 1n+n, e))
 
@@ -176,7 +173,7 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
       +m = M.count(Nv.Mask.or(a2, b2))
       +V = Xo(m)
       tr.ext(kd, X0, X, V, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), Fs(O.acc(xs, M.count(a2))),
-        tr.trim.go(a2, b2, r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, K.Shs.append(X, V), pred(Nv.Mask.gone(a2, b2), r2, er), open.ex(kd, X0, X, e, ops, m, he, hb), O.len.app(X, V, n, hn),
+        tr.trim.go(a2, b2, r2, kd, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, K.Shs.append(X, V), Equal.cong(Nat, Nat, x => Ps.Nat.less(x), 1n+Nv.Mask.gone(a2, b2), 1n+r2, er), open.ex(kd, X0, X, e, ops, m, he, hb), O.len.app(X, V, n, hn),
           O.at.new(X, V, 1n, n, Fs(m), hn, {==}), bads.app(xs, kd, X, V, hw)))
     case Con{False{}, +a2} Con{False{}, +b2} 1n+(+r2):
       tr.trim.go(a2, b2, 1n+r2, kd, e, n, ops, xs, X0, X, er, he, hn, hb, hw)

@@ -26,16 +26,10 @@ import ./memstep.bend as Ms
 import ./calls.bend as Ca
 import ./table.bend as Tb
 import ./inst.bend as In
+import ../../../../Shared/proofs/split.bend as By
 
 # Items by index
 # --------------
-
-def at.if(-A: Data, z: Bool, -x: A, -a: Maybe<&2, A>, -b: Maybe<&2, A>, h: {a == b : Maybe<&2, A>}) -> {Ex.Wasm.at.if(A, z, x, u => a) == Vd.Wasm.at.if(A, z, x, u => b) : Maybe<&2, A>}:
-  match z:
-    case True{}:
-      {==}
-    case False{}:
-      h
 
 # the validator and the run find items in the same way
 def at.same(-A: Data, xs: List<&2, A>, +i: U32) -> {Ex.Wasm.at(A, xs, i) == Vd.Wasm.at(A, xs, i) : Maybe<&2, A>}:
@@ -43,7 +37,7 @@ def at.same(-A: Data, xs: List<&2, A>, +i: U32) -> {Ex.Wasm.at(A, xs, i) == Vd.W
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      at.if(A, U32.is_zero(i), x, Ex.Wasm.at(A, rest, U32.sub(i, 1)), Vd.Wasm.at(A, rest, U32.sub(i, 1)), at.same(A, rest, U32.sub(i, 1)))
+      By.bool(U32.is_zero(i), z => {Ex.Wasm.at.if(A, z, x, u => Ex.Wasm.at(A, rest, U32.sub(i, 1))) == Vd.Wasm.at.if(A, z, x, u => Vd.Wasm.at(A, rest, U32.sub(i, 1))) : Maybe<&2, A>}, {==}, at.same(A, rest, U32.sub(i, 1)))
 
 def funcs.get(fs: List<&2, F.Fn>, i: Nat, -f: F.Fn, h: {List.get(&2, F.Fn, fs, i) == Some{f} : Maybe<&2, F.Fn>}) -> {List.get(&2, Sx.Wasm.Func, F.Fns.funcs(fs), i) == Some{F.Fn.func(f)} : Maybe<&2, Sx.Wasm.Func>}:
   match fs i:
@@ -72,19 +66,10 @@ def func(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, -f: F.Fn, +h
       Equal.trans(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, F.Fns.funcs(fs), U32.from_nat(i)), List.get(&2, Sx.Wasm.Func, F.Fns.funcs(fs), i), Some{F.Fn.func(f)},
         I.at(Sx.Wasm.Func, F.Fns.funcs(fs), i, hi), funcs.get(fs, i, f, h))
 
-def sig(m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +t: U32, +ty: It.Ty, +h: Types(m, t, ty)) ->
-  {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(In.Fx(m, lim, bits)), t) == Some{It.Ty.type(ty)} : Maybe<&2, Sx.Wasm.Functype>}:
-  match m:
-    case M.Mod{+ts, _, _, _, _, _}:
-      Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), Some{It.Ty.type(ty)},
-        at.same(Sx.Wasm.Functype, It.Tys.types(ts), t),
-        Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), V.Type.of(Vd.Wasm.at(It.Ty, ts, t)), Some{It.Ty.type(ty)},
-          V.types.at(ts, t), Equal.cong(Maybe<&2, It.Ty>, Maybe<&2, Sx.Wasm.Functype>, x => V.Type.of(x), Vd.Wasm.at(It.Ty, ts, t), Some{ty}, h)))
-
 # the function i, for a call from the code of a function
 def fun(+m: M.Mod, -lim: Word(64n), -bits: List<&2, Bool>, +i: Nat, +t: U32, -ls: Maybe<&2, U32>, -xs: List<&2, C.As>, +p: Nat, +hi: {N.fits(32n, i) == True{} : Bool}, +hf: Has(m, i, F.Fn{t, ls, xs}),
   +ht: Types(m, t, It.Ty{p, True{}})) -> Ca.Is(In.Fx(m, lim, bits), U32.from_nat(i), t, List.replicate(Sx.Wasm.Valtype, p, C.i64()), F.Locals.types(ls), C.As.code(xs, Nil{})):
-  (func(m, lim, bits, i, F.Fn{t, ls, xs}, hi, hf), sig(m, lim, bits, t, It.Ty{p, True{}}, ht))
+  (func(m, lim, bits, i, F.Fn{t, ls, xs}, hi, hf), {\{M.Mod: +ts => _ => _ => _ => _ => _ => +h2 => Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), Some{It.Ty.type(It.Ty{p, True{}})}, at.same(Sx.Wasm.Functype, It.Tys.types(ts), t), Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), t), V.Type.of(Vd.Wasm.at(It.Ty, ts, t)), Some{It.Ty.type(It.Ty{p, True{}})}, V.types.at(ts, t), Equal.cong(Maybe<&2, It.Ty>, Maybe<&2, Sx.Wasm.Functype>, x => V.Type.of(x), Vd.Wasm.at(It.Ty, ts, t), Some{It.Ty{p, True{}}}, h2))); \{}} : @m2: M.Mod -> @+h2: Types(m2, t, It.Ty{p, True{}}) -> {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(In.Fx(m2, lim, bits)), t) == Some{It.Ty.type(It.Ty{p, True{}})} : Maybe<&2, Sx.Wasm.Functype>}}(m, ht))
 
 # The table
 # ---------
@@ -100,14 +85,6 @@ def entry(+m: M.Mod, -bits: List<&2, Bool>, -gs: List<&2, Sx.Wasm.Value>, -p: Na
 # a call of a function by the host: the engine's first answer grants its frame
 def Begin(fr: Ex.Wasm.Frame, s: Ex.Wasm.Store, +cs: List<&2, Nat>) -> R.Cfg:
   R.Cfg.called(Wm.Wasm.grants.call(cs, 1n), [fr], s, List.drop(&2, Nat, cs, 1n))
-
-def pushed(ok: Bool, -fuel: Nat, -fx: Ex.Wasm.Fixed, -frs: List<&2, Ex.Wasm.Frame>, -s: Ex.Wasm.Store, -cs: List<&2, Nat>) ->
-  {Wm.Wasm.call.pushed(ok, frs, s, cs, a => b => c => Wm.Wasm.call.go(fuel, 0n, fx, a, b, c)) == Ml.resume(fuel, 0n, fx, R.Cfg.called(ok, frs, s, cs)) : Wm.Wasm.Call}:
-  match ok:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 # what the host gets of a call of the export nm, the function x
 def invoked(-fuel: Nat, +fx: Ex.Wasm.Fixed, -s: Ex.Wasm.Store, +cs: List<&2, Nat>, -nm: List<&2, Word(8n)>, -x: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>, -q: Sx.Wasm.Valtype, -vs: List<&2, Sx.Wasm.Valtype>, -body: List<&2, Sx.Wasm.Instr>,
@@ -126,4 +103,4 @@ def invoked(-fuel: Nat, +fx: Ex.Wasm.Fixed, -s: Ex.Wasm.Store, +cs: List<&2, Nat
   Equal.cong(Wm.Wasm.Call, Wm.Wasm.Invoked, c => Wm.Wasm.invoked(c, fx),
     Wm.Wasm.call.pushed(Wm.Wasm.grants.call(cs, 1n), [Ca.Callee(body, Ca.Locals(args, vs))], s, List.drop(&2, Nat, cs, 1n), a => b => c => Wm.Wasm.call.go(fuel, 0n, fx, a, b, c)),
     Ml.resume(fuel, 0n, fx, Begin(Ca.Callee(body, Ca.Locals(args, vs)), s, cs)),
-    pushed(Wm.Wasm.grants.call(cs, 1n), fuel, fx, [Ca.Callee(body, Ca.Locals(args, vs))], s, List.drop(&2, Nat, cs, 1n)))
+    By.bool(Wm.Wasm.grants.call(cs, 1n), ok => {Wm.Wasm.call.pushed(ok, [Ca.Callee(body, Ca.Locals(args, vs))], s, List.drop(&2, Nat, cs, 1n), a2 => b2 => c2 => Wm.Wasm.call.go(fuel, 0n, fx, a2, b2, c2)) == Ml.resume(fuel, 0n, fx, R.Cfg.called(ok, [Ca.Callee(body, Ca.Locals(args, vs))], s, List.drop(&2, Nat, cs, 1n))) : Wm.Wasm.Call}, {==}, {==}))

@@ -28,6 +28,7 @@ import ./proofs/seals.bend as Se
 import ./proofs/size.bend as Sz
 import ./spec.bend as S
 import ../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../Shared/proofs/split.bend as By
 
 # Gate: the proof of its law
 # ==========================
@@ -76,26 +77,12 @@ def if.good(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.left(P.Bo
     case Con{+k, _}:
       error.no(Whole(G.Written.book{ds}, m), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
 
-def fast.good(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.Def>,
-  et: {t == Bd.Defs.of(P.Book.part(ds)) : Nm.Trie<Bk.Def>},
-  +eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool},
-  e: {G.Module.fast(ok, P.Book.part(ds), t) == m : Bs()},
-  no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(G.Written.book{ds}, m):
-  match ok:
-    case True{}:
-      +q = P.Book.part(ds)
-      gave(m, ds, q, Fst.fast_good(Bd.Known.work(t), q, eo), Pp.part_right(ds),
-        Equal.trans(Bs(), G.Module.build(q), G.Module.build.in(q, t, ok), m,
-          Equal.sym(Bs(), G.Module.build.in(q, t, ok), G.Module.build(q), Fst.fast_build(q, t, et, eo)), e))
-    case False{}:
-      if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
-
 def of.good(w: G.Written, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Whole(w, m):
   match w:
     case G.Written.book{+ds}:
       +q = P.Book.part(ds)
       +t = Bd.Defs.of(q)
-      fast.good(Fa.Book.fast(Bd.Known.work(t), q), ds, m, t, {==}, {==}, e, no)
+      By.bool(Fa.Book.fast(Bd.Known.work(t), q), ok => @+eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool} -> @e2: {G.Module.fast(ok, P.Book.part(ds), t) == m : Bs()} -> Whole(G.Written.book{ds}, m), +eo => e2 => (+q2 = P.Book.part(ds); gave(m, ds, q2, Fst.fast_good(Bd.Known.work(t), q2, eo), Pp.part_right(ds), Equal.trans(Bs(), G.Module.build(q2), G.Module.build.in(q2, t, True{}), m, Equal.sym(Bs(), G.Module.build.in(q2, t, True{}), G.Module.build(q2), Fst.fast_build(q2, t, {==}, eo)), e2))), +eo => e2 => if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e2, no))({==})(e)
     case G.Written.refused{+why}:
       error.no(Whole(w, m), why, m, e, no)
     case G.Written.short{+bs}:
@@ -149,24 +136,10 @@ def sealed.fast(+m: Bs(), +ds: List<&2, Bk.Def>, +q: List<&2, Bk.Def>, +k: Nat, 
     case (+js, (x, (y, z))):
       sealed.fast.of(m, ds, q, js, k, x, y, z, e, h)
 
-def fast.seals(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.Def>,
-  et: {t == Bd.Defs.of(P.Book.part(ds)) : Nm.Trie<Bk.Def>},
-  +eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool},
-  e: {G.Module.fast(ok, P.Book.part(ds), t) == m : Bs()},
-  no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> Sealed(ds, m):
-  match ok:
-    case True{}:
-      +q = P.Book.part(ds)
-      sealed.fast(m, ds, q, Bd.Known.work(t), Pp.part_right(ds),
-        Equal.trans(Bs(), G.Module.build(q), G.Module.build.in(q, t, ok), m,
-          Equal.sym(Bs(), G.Module.build.in(q, t, ok), G.Module.build(q), Fst.fast_build(q, t, et, eo)), e), eo)
-    case False{}:
-      if.seals(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
-
 def of.seals(w: G.Written, +ds: List<&2, Bk.Def>, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}, +ew: {w == G.Written.book{ds} : G.Written}) -> Sealed(ds, m):
   +q = P.Book.part(ds)
   +t = Bd.Defs.of(q)
-  fast.seals(Fa.Book.fast(Bd.Known.work(t), q), ds, m, t, {==}, {==}, (%ew : {G.Module.of(_, True{}) == m : Bs()}; e), no)
+  By.bool(Fa.Book.fast(Bd.Known.work(t), q), ok => @+eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool} -> @e2: {G.Module.fast(ok, P.Book.part(ds), t) == m : Bs()} -> Sealed(ds, m), +eo => e2 => (+q2 = P.Book.part(ds); sealed.fast(m, ds, q2, Bd.Known.work(t), Pp.part_right(ds), Equal.trans(Bs(), G.Module.build(q2), G.Module.build.in(q2, t, True{}), m, Equal.sym(Bs(), G.Module.build.in(q2, t, True{}), G.Module.build(q2), Fst.fast_build(q2, t, {==}, eo)), e2), eo)), +eo => e2 => if.seals(A.Book.left(P.Book.part(ds)), ds, m, {==}, e2, no))({==})((%ew : {G.Module.of(_, True{}) == m : Bs()}; e))
 
 def Law.Module.Seals() -> S.Law.Module.Seals():
   write => files => +m => e => no => +ds => ew => of.seals(write(files), ds, m, e, no, ew)
@@ -207,26 +180,12 @@ def spirv.if.good(js: A.Names(), +ds: List<&2, Bk.Def>, +m: Bs(), i: {A.Book.lef
     case Con{+k, _}:
       error.no(SpirvWhole(G.Written.book{ds}, m), X.Bytes.cat(k, X.Bytes.of(": expected a def that the solver finds")), m, e, no)
 
-def spirv.fast.good(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.Def>,
-  et: {t == Bd.Defs.of(P.Book.part(ds)) : Nm.Trie<Bk.Def>},
-  +eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool},
-  e: {G.Spirv.fast(ok, P.Book.part(ds), t) == m : Bs()},
-  no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> SpirvWhole(G.Written.book{ds}, m):
-  match ok:
-    case True{}:
-      +q = P.Book.part(ds)
-      spirv.gave(m, ds, q, Fst.fast_good(Bd.Known.work(t), q, eo), Pp.part_right(ds),
-        Equal.trans(Bs(), G.Spirv.build(q), G.Spirv.build.in(q, t, ok), m,
-          Equal.sym(Bs(), G.Spirv.build.in(q, t, ok), G.Spirv.build(q), Fst.fast_spirv_build(q, t, et, eo)), e))
-    case False{}:
-      spirv.if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
-
 def spirv.of.good(w: G.Written, +m: Bs(), e: {G.Spirv.of(w) == m : Bs()}, no: {S.Bytes.begin(X.Bytes.of("Error: "), m) == False{} : Bool}) -> SpirvWhole(w, m):
   match w:
     case G.Written.book{+ds}:
       +q = P.Book.part(ds)
       +t = Bd.Defs.of(q)
-      spirv.fast.good(Fa.Book.fast(Bd.Known.work(t), q), ds, m, t, {==}, {==}, e, no)
+      By.bool(Fa.Book.fast(Bd.Known.work(t), q), ok => @+eo: {Fa.Book.fast(Bd.Known.work(t), P.Book.part(ds)) == ok : Bool} -> @e2: {G.Spirv.fast(ok, P.Book.part(ds), t) == m : Bs()} -> SpirvWhole(G.Written.book{ds}, m), +eo => e2 => (+q2 = P.Book.part(ds); spirv.gave(m, ds, q2, Fst.fast_good(Bd.Known.work(t), q2, eo), Pp.part_right(ds), Equal.trans(Bs(), G.Spirv.build(q2), G.Spirv.build.in(q2, t, True{}), m, Equal.sym(Bs(), G.Spirv.build.in(q2, t, True{}), G.Spirv.build(q2), Fst.fast_spirv_build(q2, t, {==}, eo)), e2))), +eo => e2 => spirv.if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e2, no))({==})(e)
     case G.Written.refused{+why}:
       error.no(SpirvWhole(w, m), why, m, e, no)
     case G.Written.short{+bs}:

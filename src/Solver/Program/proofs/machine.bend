@@ -12,6 +12,7 @@ import ../protocol.bend as P
 import ../spec.bend as W
 import ./once.bend as O
 import ../compact.bend as Cp
+import ../../../Shared/proofs/split.bend as By
 
 # The machine has what was sent, and its founds are true
 # ======================================================
@@ -398,26 +399,12 @@ def some_at(m: Maybe<Bk.Def>, -i: D.Instance, -k: Name(), h: {Maybe.is_some(&1, 
     case None{}:
       K.ff(Holds.at(m, i, k), h)
 
-def some_if(b: Bool, -d: Bk.Def, -m: Maybe<Bk.Def>, -c: Nat, h: {Sl.Defs.count.if(b, c) == 1n : Nat}, go: {c == 1n : Nat} -> {Maybe.is_some(&1, Bk.Def, m) == True{} : Bool}) -> {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, d, m)) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      go(h)
-
-def Num.zero(n: Nat) -> Bool:
-  match n:
-    case 0n:
-      True{}
-    case 1n+_:
-      False{}
-
 def there(ds: List<&2, Bk.Def>, +k: Name(), h: {Sl.Defs.count(ds, k) == 1n : Nat}) -> {Maybe.is_some(&1, Bk.Def, Ev.Book.get(ds, k)) == True{} : Bool}:
   match ds:
     case Nil{}:
-      K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, x => Num.zero(x), 0n, 1n, h))
+      K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, x => By.nat(x, n2 => Bool, True{}, _ => False{}), 0n, 1n, h))
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      some_if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(r, k), Sl.Defs.count(r, k), h, a => there(r, k, a))
+      By.bool(Sd.Name.is_eq(n, k), b => @h2: {Sl.Defs.count.if(b, Sl.Defs.count(r, k)) == 1n : Nat} -> {Maybe.is_some(&1, Bk.Def, Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(r, k))) == True{} : Bool}, h2 => {==}, h2 => there(r, k, h2))(h)
 
 def filled_count(+i: D.Instance, +w: World(), +k: Name()) -> {Sl.Defs.count(D.Instance.fill(i, w), k) == Sl.Defs.count(Sl.Instance.book(i), k) : Nat}:
   %Equal.sym(Nat, Sl.Defs.count(D.Instance.fill(i, w), k), Oe.Count(Sl.Defs.names(D.Instance.fill(i, w)), k), Oe.count_names(D.Instance.fill(i, w), k)) : {_ == Sl.Defs.count(Sl.Instance.book(i), k) : Nat}

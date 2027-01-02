@@ -53,20 +53,12 @@ def dl.some(+c: Nat, +h: {N.fits(32n, 1n+c) == True{} : Bool}) -> {Dl(U.U(1n+c))
   %Equal.sym(Bool, U32.is_zero(U.U(1n+c)), False{}, not.zero(c, h)) : {Bool.pick(U32, Bool.not(_), U32.and(U.U(1n+c), 4294967295), 0) == U.U(1n+c) : U32}
   H.u32.and.ones(U.U(1n+c))
 
-# Quotients
-# ---------
-
-# the halves of a result of 32 bits, with the kind k
-def div.res(+k: U32, -w: Word(64n), +q: U32, +e: {w == H.W64(0, q) : Word(64n)}) -> K.P2({U32.or(H.hi(w), k) == k : U32}, {U32.or(H.lo(w), 0) == q : U32}):
-  %Equal.sym(Word(64n), w, H.W64(0, q), e) : K.P2({U32.or(H.hi(_), k) == k : U32}, {U32.or(H.lo(_), 0) == q : U32})
-  ((%Equal.sym(U32, H.hi(H.W64(0, q)), 0, H.hi.of(0, q)) : {U32.or(_, k) == k : U32}; H.u32.zero.or(k)), (%Equal.sym(U32, H.lo(H.W64(0, q)), q, H.lo.of(0, q)) : {U32.or(_, 0) == q : U32}; H.u32.or.zero(q)))
-
 # by a divisor that is not 0
 def div.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U32, +e: {Bool.and(U32.is_zero(dh), U32.is_zero(dl)) == False{} : Bool}, +i: {H.Quot(0, x, dh, dl) == H.W64(0, q) : Word(64n)}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
   Op.Gives(p, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, Em.Hi(k, Em.Flag.data()), q, st):
   +w = H.Quot(0, x, dh, dl)
   +g = Em.Hi(k, Em.Flag.data())
-  Op.both(p, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, st, U32.or(H.hi(w), g), U32.or(H.lo(w), 0), g, q, div.res(g, w, q, i),
+  Op.both(p, After(Em.Opcode.div{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, st, U32.or(H.hi(w), g), U32.or(H.lo(w), 0), g, q, (%Equal.sym(Word(64n), w, H.W64(0, q), i) : K.P2({U32.or(H.hi(_), g) == g : U32}, {U32.or(H.lo(_), 0) == q : U32}); ((%Equal.sym(U32, H.hi(H.W64(0, q)), 0, H.hi.of(0, q)) : {U32.or(_, g) == g : U32}; H.u32.zero.or(g)), (%Equal.sym(U32, H.lo(H.W64(0, q)), q, H.lo.of(0, q)) : {U32.or(_, 0) == q : U32}; H.u32.or.zero(q)))),
     Pc.frag(p, After(Em.Opcode.div{}, k, ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.div{False{}}}}}, Fg.Fr.as{C.As.i64{g, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}],
       Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, Con{Fg.El.w{U32.or(H.hi(w), g), U32.or(H.lo(w), 0)}, st}, h, l, r, {==},
       (%Equal.sym(Bool, Bool.and(U32.is_zero(dh), U32.is_zero(dl)), False{}, e) :
@@ -86,20 +78,12 @@ def div.of(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +g: U32, +a: Nat, b: Nat, +fa: {N.f
           divisor(p, ps, Em.Opcode.div{}, k, g, U.U(a), U.U(1n+c), st, h, l, r)),
         +h2 => +l2 => div.by(p, ps, k, U.U(a), 0, U.U(1n+c), U.U(Nat.div(a, 1n+c)), not.zero(c, fb), Dv.quot(a, c, fa, fb), st, h2, l2, r))
 
-# Remainders
-# ----------
-
-# the halves of a result of 32 bits, with the kind k
-def rem.res(+k: U32, -w: Word(64n), +q: U32, +e: {w == H.W64(0, q) : Word(64n)}) -> K.P2({U32.or(H.hi(w), k) == k : U32}, {U32.or(H.lo(w), 0) == q : U32}):
-  %Equal.sym(Word(64n), w, H.W64(0, q), e) : K.P2({U32.or(H.hi(_), k) == k : U32}, {U32.or(H.lo(_), 0) == q : U32})
-  ((%Equal.sym(U32, H.hi(H.W64(0, q)), 0, H.hi.of(0, q)) : {U32.or(_, k) == k : U32}; H.u32.zero.or(k)), (%Equal.sym(U32, H.lo(H.W64(0, q)), q, H.lo.of(0, q)) : {U32.or(_, 0) == q : U32}; H.u32.or.zero(q)))
-
 # by a divisor that is not 0
 def rem.by(+p: Pc.Pl, +ps: Pc.Is(), +k: U32, +x: U32, +dh: U32, +dl: U32, +q: U32, +e: {Bool.and(U32.is_zero(dh), U32.is_zero(dl)) == False{} : Bool}, +i: {H.Rest(0, x, dh, dl) == H.W64(0, q) : Word(64n)}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) ->
   Op.Gives(p, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, Em.Hi(k, Em.Flag.data()), q, st):
   +w = H.Rest(0, x, dh, dl)
   +g = Em.Hi(k, Em.Flag.data())
-  Op.both(p, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, st, U32.or(H.hi(w), g), U32.or(H.lo(w), 0), g, q, rem.res(g, w, q, i),
+  Op.both(p, After(Em.Opcode.rem{}, k, ps), Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, ps, st, U32.or(H.hi(w), g), U32.or(H.lo(w), 0), g, q, (%Equal.sym(Word(64n), w, H.W64(0, q), i) : K.P2({U32.or(H.hi(_), g) == g : U32}, {U32.or(H.lo(_), 0) == q : U32}); ((%Equal.sym(U32, H.hi(H.W64(0, q)), 0, H.hi.of(0, q)) : {U32.or(_, g) == g : U32}; H.u32.zero.or(g)), (%Equal.sym(U32, H.lo(H.W64(0, q)), q, H.lo.of(0, q)) : {U32.or(_, 0) == q : U32}; H.u32.or.zero(q)))),
     Pc.frag(p, After(Em.Opcode.rem{}, k, ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.rem{False{}}}}}, Fg.Fr.as{C.As.i64{g, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}],
       Con{Fg.El.w{dh, dl}, Con{Fg.El.w{0, x}, st}}, h, l, Con{Fg.El.w{U32.or(H.hi(w), g), U32.or(H.lo(w), 0)}, st}, h, l, r, {==},
       (%Equal.sym(Bool, Bool.and(U32.is_zero(dh), U32.is_zero(dl)), False{}, e) :

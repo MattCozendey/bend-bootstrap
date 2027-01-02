@@ -11,6 +11,7 @@ import ../../../Eval/impl.bend as El
 import ../../../Shared/shared.bend as Sd
 import ../impl.bend as Pm
 import ./rn_name.bend as N
+import ../../../Shared/proofs/split.bend as By
 
 # What a Ren does to the parts of Eval
 # ------------------------------------
@@ -142,31 +143,11 @@ def sub(+r: Pm.Ren, e: List<&2, Bk.Term>, i: Nat) -> {Pm.Term.ren(r, El.Env.sub(
     case Con{_, rest} 1n+j:
       sub(r, rest, j)
 
-def lift.at.ren(lt: Bool, +r: Pm.Ren, +i: Nat, v: Bk.Term) -> {Pm.Term.ren(r, El.Term.lift.at(lt, i, v)) == El.Term.lift.at(lt, i, Pm.Term.ren(r, v)) : Bk.Term}:
-  match lt:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-# FACT
-def lift(+r: Pm.Ren, +e: List<&2, Bk.Term>, d: Nat, +i: Nat) -> {Pm.Term.ren(r, El.Term.lift(e, d, i)) == El.Term.lift(Env.ren(r, e), d, i) : Bk.Term}:
-  match d:
-    case 0n:
-      sub(r, e, i)
-    case 1n+(+p):
-      +j = Nat.sub(i, 1n+p)
-      +x = El.Env.sub(e, j)
-      +lt = Nat.is_lt(i, 1n+p)
-      %sub(r, e, j) : {Pm.Term.ren(r, El.Term.lift.at(lt, i, El.Term.shift(x, 1n+p, 0n))) == El.Term.lift.at(lt, i, El.Term.shift(_, 1n+p, 0n)) : Bk.Term}
-      %shift(r, x, 1n+p, 0n) : {Pm.Term.ren(r, El.Term.lift.at(lt, i, El.Term.shift(x, 1n+p, 0n))) == El.Term.lift.at(lt, i, _) : Bk.Term}
-      lift.at.ren(lt, r, i, El.Term.shift(x, 1n+p, 0n))
-
 # FACT
 def subst(+r: Pm.Ren, t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {Pm.Term.ren(r, El.Term.subst(t, e, d)) == El.Term.subst(Pm.Term.ren(r, t), Env.ren(r, e), d) : Bk.Term}:
   match t:
     case Bk.Term.Var{+i}:
-      lift(r, e, d, i)
+      By.nat(d, d2 => {Pm.Term.ren(r, El.Term.lift(e, d2, i)) == El.Term.lift(Env.ren(r, e), d2, i) : Bk.Term}, sub(r, e, i), +p => (+j = Nat.sub(i, 1n+p); +x2 = El.Env.sub(e, j); +lt = Nat.is_lt(i, 1n+p); %sub(r, e, j) : {Pm.Term.ren(r, El.Term.lift.at(lt, i, El.Term.shift(x2, 1n+p, 0n))) == El.Term.lift.at(lt, i, El.Term.shift(_, 1n+p, 0n)) : Bk.Term}; %shift(r, x2, 1n+p, 0n) : {Pm.Term.ren(r, El.Term.lift.at(lt, i, El.Term.shift(x2, 1n+p, 0n))) == El.Term.lift.at(lt, i, _) : Bk.Term}; By.bool(lt, lt2 => {Pm.Term.ren(r, El.Term.lift.at(lt2, i, El.Term.shift(x2, 1n+p, 0n))) == El.Term.lift.at(lt2, i, Pm.Term.ren(r, El.Term.shift(x2, 1n+p, 0n))) : Bk.Term}, {==}, {==})))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+x, +T}:
@@ -453,16 +434,6 @@ def takes(+r: Pm.Ren, t: Bk.Term) -> {El.Term.takes(Pm.Term.ren(r, t)) == El.Ter
     case Bk.Term.Rwt{_, +P, _}:
       {==}
 
-# Books
-# -----
-
-def get.if.ren(b: Bool, +r: Pm.Ren, d: Bk.Def, m: Maybe<Bk.Def>) -> {El.Book.get.if(b, Def.ren(r, d), Mdef.ren(r, m)) == Mdef.ren(r, El.Book.get.if(b, d, m)) : Maybe<Bk.Def>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # FACT
 def get(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> {El.Book.get(Defs.ren(r, ds), Pm.Ren.name(r, k)) == Mdef.ren(r, El.Book.get(ds, k)) : Maybe<Bk.Def>}:
   match ds:
@@ -473,7 +444,7 @@ def get(+r: Pm.Ren, +h: N.Ok(r), ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -
         {El.Book.get.if(_, Bk.Def{Pm.Ren.name(r, n), Pm.Term.ren(r, T), Pm.Term.ren(r, v), o}, El.Book.get(Defs.ren(r, rest), Pm.Ren.name(r, k))) == Mdef.ren(r, El.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, El.Book.get(rest, k))) : Maybe<Bk.Def>}
       %Equal.sym(Maybe<Bk.Def>, El.Book.get(Defs.ren(r, rest), Pm.Ren.name(r, k)), Mdef.ren(r, El.Book.get(rest, k)), get(r, h, rest, k)) :
         {El.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{Pm.Ren.name(r, n), Pm.Term.ren(r, T), Pm.Term.ren(r, v), o}, _) == Mdef.ren(r, El.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, El.Book.get(rest, k))) : Maybe<Bk.Def>}
-      get.if.ren(Sd.Name.is_eq(n, k), r, Bk.Def{n, T, v, o}, El.Book.get(rest, k))
+      By.bool(Sd.Name.is_eq(n, k), b => {El.Book.get.if(b, Def.ren(r, Bk.Def{n, T, v, o}), Mdef.ren(r, El.Book.get(rest, k))) == Mdef.ren(r, El.Book.get.if(b, Bk.Def{n, T, v, o}, El.Book.get(rest, k))) : Maybe<Bk.Def>}, {==}, {==})
 
 # FACT: r undoes itself on a term
 def term.inv(+r: Pm.Ren, +ok: N.Ok(r), t: Bk.Term) -> {Pm.Term.ren(r, Pm.Term.ren(r, t)) == t : Bk.Term}:
@@ -614,17 +585,6 @@ def names(+r: Pm.Ren, t: Bk.Term, +ns: List<&2, List<&2, Word(8n)>>) -> {Pm.Term
       %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Term.names(Pm.Term.ren(r, f), Pm.Ren.names(r, ns)), Pm.Ren.names(r, Pm.Term.names(f, ns)), names(r, f, ns)) : {Pm.Term.names(Pm.Term.ren(r, e), _) == Pm.Ren.names(r, Pm.Term.names(e, Pm.Term.names(f, ns))) : List<&2, List<&2, Word(8n)>>}
       names(r, e, Pm.Term.names(f, ns))
 
-def add.if.ren(b: Bool, +r: Pm.Ren, +m: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>,
-  ih: {Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n)) == Pm.Ren.names(r, Pm.Names.add(rest, n)) : List<&2, List<&2, Word(8n)>>}) ->
-  {Pm.Names.add.if(b, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add.if(b, m, rest, u => Pm.Names.add(rest, n))) : List<&2, List<&2, Word(8n)>>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n)), Pm.Ren.names(r, Pm.Names.add(rest, n)), ih) :
-        {Con{Pm.Ren.name(r, m), _} == Pm.Ren.names(r, Con{m, Pm.Names.add(rest, n)}) : List<&2, List<&2, Word(8n)>>}
-      {==}
-
 # FACT
 def add.ren(+r: Pm.Ren, +h: N.Ok(r), ms: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>) ->
   {Pm.Names.add(Pm.Ren.names(r, ms), Pm.Ren.name(r, n)) == Pm.Ren.names(r, Pm.Names.add(ms, n)) : List<&2, List<&2, Word(8n)>>}:
@@ -634,7 +594,7 @@ def add.ren(+r: Pm.Ren, +h: N.Ok(r), ms: List<&2, List<&2, Word(8n)>>, +n: List<
     case Con{+m, +rest}:
       %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, m), Pm.Ren.name(r, n)), Sd.Name.is_eq(m, n), N.inj(r, h, m, n)) :
         {Pm.Names.add.if(_, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add(ms, n)) : List<&2, List<&2, Word(8n)>>}
-      add.if.ren(Sd.Name.is_eq(m, n), r, m, rest, n, add.ren(r, h, rest, n))
+      By.bool(Sd.Name.is_eq(m, n), b => {Pm.Names.add.if(b, Pm.Ren.name(r, m), Pm.Ren.names(r, rest), u2 => Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n))) == Pm.Ren.names(r, Pm.Names.add.if(b, m, rest, u2 => Pm.Names.add(rest, n))) : List<&2, List<&2, Word(8n)>>}, {==}, (%Equal.sym(List<&2, List<&2, Word(8n)>>, Pm.Names.add(Pm.Ren.names(r, rest), Pm.Ren.name(r, n)), Pm.Ren.names(r, Pm.Names.add(rest, n)), add.ren(r, h, rest, n)) : {Con{Pm.Ren.name(r, m), _} == Pm.Ren.names(r, Con{m, Pm.Names.add(rest, n)}) : List<&2, List<&2, Word(8n)>>}; {==}))
 
 # FACT
 def join.ren(+r: Pm.Ren, +h: N.Ok(r), ns: List<&2, List<&2, Word(8n)>>, +ms: List<&2, List<&2, Word(8n)>>) ->

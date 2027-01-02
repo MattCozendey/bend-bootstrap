@@ -30,6 +30,7 @@ import ../program.bend as Spb
 import ../../Code/impl.bend as Cd
 import ./status.bend as St
 import ./plain_code.bend as Plc
+import ../../../../Shared/proofs/split.bend as By
 
 # Section 1: Arithmetic and Lk.Frames.pages bridge
 # ------------------------------------------------
@@ -95,13 +96,6 @@ def double.le(a: Nat, b: Nat, h: Le(a, b)) -> Le(Nat.double(a), Nat.double(b)):
     case 1n+p 1n+q:
       double.le(p, q, h)
 
-def bit.le(b: Bool, +n: Nat) -> Le(Nat.double(n), Q.bit(b, n)):
-  match b:
-    case False{}:
-      K.le.refl(Nat.double(n))
-    case True{}:
-      K.le.succ(Nat.double(n), Nat.double(n), K.le.refl(Nat.double(n)))
-
 def times2.halved(k: Nat, +x: Nat) -> Le(Q.times2(k, Q.halved(k, x)), x):
   match k:
     case 0n:
@@ -110,17 +104,14 @@ def times2.halved(k: Nat, +x: Nat) -> Le(Q.times2(k, Q.halved(k, x)), x):
       %Q.times2.out(j, Q.halved(j, Q.half(x))) : Le(_, x)
       K.le.trans(Nat.double(Q.times2(j, Q.halved(j, Q.half(x)))), Nat.double(Q.half(x)), x,
         double.le(Q.times2(j, Q.halved(j, Q.half(x))), Q.half(x), times2.halved(j, Q.half(x))),
-        (%Q.halves(x) : Le(Nat.double(Q.half(x)), _); bit.le(Q.odd(x), Q.half(x))))
-
-def times2.double.mul(+k: Nat, +n: Nat) -> {Nat.double(Nat.mul(k, n)) == Nat.mul(Nat.double(k), n) : Nat}:
-  Equal.sym(Nat, Nat.mul(Nat.double(k), n), Nat.double(Nat.mul(k, n)), U.mul.even(k, n))
+        (%Q.halves(x) : Le(Nat.double(Q.half(x)), _); By.bool(Q.odd(x), b => Le(Nat.double(Q.half(x)), Q.bit(b, Q.half(x))), K.le.succ(Nat.double(Q.half(x)), Nat.double(Q.half(x)), K.le.refl(Nat.double(Q.half(x)))), K.le.refl(Nat.double(Q.half(x))))))
 
 def times2.mul.step(j: Nat, +k: Nat, +n: Nat) -> {Q.times2(j, Nat.mul(k, n)) == Nat.mul(Q.times2(j, k), n) : Nat}:
   match j:
     case 0n:
       {==}
     case 1n+(+p):
-      %Equal.sym(Nat, Nat.double(Nat.mul(k, n)), Nat.mul(Nat.double(k), n), times2.double.mul(k, n)) :
+      %Equal.sym(Nat, Nat.double(Nat.mul(k, n)), Nat.mul(Nat.double(k), n), Equal.sym(Nat, Nat.mul(Nat.double(k), n), Nat.double(Nat.mul(k, n)), U.mul.even(k, n))) :
         {Q.times2(p, _) == Nat.mul(Q.times2(p, Nat.double(k)), n) : Nat}
       times2.mul.step(p, Nat.double(k), n)
 
@@ -136,46 +127,12 @@ def fits.times2(k: Nat, +w: Nat, +n: Nat, h: {N.fits(w, n) == True{} : Bool}) ->
       %Q.times2.out(p, n) : {N.fits(1n+Nat.add(p, w), _) == True{} : Bool}
       Q.fits.double(Q.times2(p, n), Nat.add(p, w), fits.times2(p, w, n, h))
 
-def fill16.eq() -> {N.to(16n, Sd.Word.fill(16n, True{})) == 65535n : Nat}:
-  +w16 = Sd.Word.fill(16n, True{})
-  +w32 = Sd.Word.pad(16n, 16n, w16)
-  +einc : {U32.to_nat(65536) == 1n+N.to(32n, w32) : Nat} = N.inc.nat(32n, w32)
-  +epad : {N.to(32n, w32) == N.to(16n, w16) : Nat} = N.to.pad(16n, 16n, w16)
-  +e1 : {1n+N.to(16n, w16) == 1n+65535n : Nat} =
-    Equal.trans(Nat, 1n+N.to(16n, w16), 1n+N.to(32n, w32), 1n+65535n,
-      Equal.cong(Nat, Nat, x => 1n+x, N.to(16n, w16), N.to(32n, w32), Equal.sym(Nat, N.to(32n, w32), N.to(16n, w16), epad)),
-      Equal.trans(Nat, 1n+N.to(32n, w32), U32.to_nat(65536), 1n+65535n,
-        Equal.sym(Nat, U32.to_nat(65536), 1n+N.to(32n, w32), einc),
-        K.most.number()))
-  K.succ.inj(N.to(16n, w16), 65535n, e1)
-
 def fits16.max() -> {N.fits(16n, 65535n) == True{} : Bool}:
   +w16 = Sd.Word.fill(16n, True{})
   +h : {N.fits(16n, N.to(16n, w16)) == True{} : Bool} =
     N.eq.fits(16n, N.to(16n, w16), Equal.cong(Word(16n), Nat, x => N.to(16n, x), N.from(16n, N.to(16n, w16)), w16, Q.inc.to(16n, w16)))
-  %Equal.sym(Nat, N.to(16n, w16), 65535n, fill16.eq()) : {N.fits(16n, _) == True{} : Bool}
+  %Equal.sym(Nat, N.to(16n, w16), 65535n, (+w162 = Sd.Word.fill(16n, True{}); +w32 = Sd.Word.pad(16n, 16n, w162); +einc : {U32.to_nat(65536) == 1n+N.to(32n, w32) : Nat} = N.inc.nat(32n, w32); +epad : {N.to(32n, w32) == N.to(16n, w162) : Nat} = N.to.pad(16n, 16n, w162); +e1 : {1n+N.to(16n, w162) == 1n+65535n : Nat} = Equal.trans(Nat, 1n+N.to(16n, w162), 1n+N.to(32n, w32), 1n+65535n, Equal.cong(Nat, Nat, x2 => 1n+x2, N.to(16n, w162), N.to(32n, w32), Equal.sym(Nat, N.to(32n, w32), N.to(16n, w162), epad)), Equal.trans(Nat, 1n+N.to(32n, w32), U32.to_nat(65536), 1n+65535n, Equal.sym(Nat, U32.to_nat(65536), 1n+N.to(32n, w32), einc), K.most.number())); K.succ.inj(N.to(16n, w162), 65535n, e1))) : {N.fits(16n, _) == True{} : Bool}
   h
-
-def fits32.pages(+m: Word(64n)) -> {N.fits(32n, Nat.mul(8192n, Ls.Pages(m))) == True{} : Bool}:
-  +p = Ls.Pages(m)
-  +hp16 : {N.fits(16n, p) == True{} : Bool} = N.fits.le(16n, p, 65535n, min.le.r(Word.to_nat(64n, m), 65535n), fits16.max())
-  +ht29 : {N.fits(29n, Q.times2(13n, p)) == True{} : Bool} = fits.times2(13n, 16n, p, hp16)
-  +hm29 : {N.fits(29n, Nat.mul(8192n, p)) == True{} : Bool} =
-    (%times2.thirteen(p) : {N.fits(29n, _) == True{} : Bool}; ht29)
-  N.fits.more(29n, 3n, Nat.mul(8192n, p), hm29)
-
-def const.budget.u32() -> Li.Le(Nat.add(8192n, Nat.add(63n, Nat.mul(2n, 8192n))), U32.to_nat(1051000)):
-  +e8192 : {U32.to_nat(8192) == 8192n : Nat} = {==}
-  +e63 : {U32.to_nat(63) == 63n : Nat} = {==}
-  +u1 = Gn.Times(2n, 8192)
-  +u2 = U32.add(63, u1)
-  +u3 = U32.add(8192, u2)
-  %e8192 : Li.Le(Nat.add(_, Nat.add(63n, Nat.mul(2n, _))), U32.to_nat(1051000))
-  %e63 : Li.Le(Nat.add(U32.to_nat(8192), Nat.add(_, Nat.mul(2n, U32.to_nat(8192)))), U32.to_nat(1051000))
-  %Equal.sym(Nat, Nat.mul(2n, U32.to_nat(8192)), U32.to_nat(u1), Gn.lit.mul(2n, 8192, {==})) : Li.Le(Nat.add(U32.to_nat(8192), Nat.add(U32.to_nat(63), _)), U32.to_nat(1051000))
-  %Equal.sym(Nat, Nat.add(U32.to_nat(63), U32.to_nat(u1)), U32.to_nat(u2), Gn.lit.add(63, u1, {==})) : Li.Le(Nat.add(U32.to_nat(8192), _), U32.to_nat(1051000))
-  %Equal.sym(Nat, Nat.add(U32.to_nat(8192), U32.to_nat(u2)), U32.to_nat(u3), Gn.lit.add(8192, u2, {==})) : Li.Le(_, U32.to_nat(1051000))
-  Gn.lit.le(u3, 1051000, {==})
 
 def const.budget.go(+a: Nat, +u262: Nat, +u1051: Nat, +c: Nat,
   h1: Li.Le(a, u1051),
@@ -186,32 +143,10 @@ def const.budget.go(+a: Nat, +u262: Nat, +u1051: Nat, +c: Nat,
   Me.le.of(Nat.mul(8n, a), c,
     K.le.trans(Nat.mul(8n, a), Nat.mul(8n, b), c, mul.le.r(8n, a, b, Me.le.to(a, b, hab)), Me.le.to(Nat.mul(8n, b), c, h2)))
 
-def const.budget() -> Li.Le(Nat.mul(8n, Nat.add(8192n, Nat.add(63n, Nat.mul(2n, 8192n)))), 16777216n):
-  const.budget.go(Nat.add(8192n, Nat.add(63n, Nat.mul(2n, 8192n))), U32.to_nat(262144), U32.to_nat(1051000), 16777216n, const.budget.u32(), Bg.enough())
-
-def big.to.frames.ineq(+S: Nat, +L: Nat, +P: Nat, +top: Nat, +C16: Nat, +Y: Nat, +Z: Nat, +W: Nat,
-  hconst: Li.Le(Nat.mul(8n, Nat.add(W, Nat.add(63n, Nat.mul(2n, W)))), C16),
-  htop: Li.Le(Nat.mul(16n, top), Nat.add(Nat.mul(64n, S), W)),
-  hbig: Li.Le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(S, L)), C16), Nat.mul(960n, S)), Y),
-  hY: Li.Le(Y, Nat.mul(8n, Z))) ->
-  Li.Le(Nat.add(W, Nat.add(63n, Nat.mul(32n, top))), Z):
-  +h8 : Li.Le(Nat.mul(8n, Nat.add(W, Nat.add(63n, Nat.mul(32n, top)))), Nat.mul(8n, Z)) =
-    Li.le([S, L, P, top, C16, W, Y, Z], [Li.F{Li.M{8n, Li.P{Li.V{5n}, Li.P{Li.C{63n}, Li.M{2n, Li.V{5n}}}}}, Li.V{4n}},
-       Li.W{16n, Li.M{16n, Li.V{3n}}, Li.P{Li.M{64n, Li.V{0n}}, Li.V{5n}}},
-       Li.F{Li.P{Li.P{Li.M{64n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{4n}}, Li.M{960n, Li.V{0n}}}, Li.V{6n}},
-       Li.F{Li.V{6n}, Li.M{8n, Li.V{7n}}}], Li.M{8n, Li.P{Li.V{5n}, Li.P{Li.C{63n}, Li.M{32n, Li.V{3n}}}}}, Li.M{8n, Li.V{7n}}, (hconst, (htop, (hbig, (hY, {==})))))
-  Me.le.of(Nat.add(W, Nat.add(63n, Nat.mul(32n, top))), Z,
-    cancel.mul(7n, Nat.add(W, Nat.add(63n, Nat.mul(32n, top))), Z, Me.le.to(Nat.mul(8n, Nat.add(W, Nat.add(63n, Nat.mul(32n, top)))), Nat.mul(8n, Z), h8)))
-
-def u32.mul.k32(+top: Nat) -> {U32.mul(32, U32.from_nat(top)) == U32.from_nat(Nat.mul(32n, top)) : U32}:
-  %Equal.sym(U32, U32.from_nat(top), U32{N.from(32n, top)}, N.u32.from(top)) : {U32.mul(32, _) == U32.from_nat(Nat.mul(32n, top)) : U32}
-  %Equal.sym(U32, U32.from_nat(Nat.mul(32n, top)), U32{N.from(32n, Nat.mul(32n, top))}, N.u32.from(Nat.mul(32n, top))) : {U32.mul(32, U32{N.from(32n, top)}) == _ : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, 32n), N.from(32n, top)), N.from(32n, Nat.mul(32n, top)), U.mul(32n, 32n, top, {==}))
-
 def frames.pages.eq(+top: Nat, hx: {N.fits(32n, Nat.add(63n, Nat.mul(32n, top))) == True{} : Bool}) ->
   {Lk.Frames.pages(U32.from_nat(top)) == U32.from_nat(1n+Q.halved(13n, Nat.add(63n, Nat.mul(32n, top)))) : U32}:
   +x = Nat.add(63n, Nat.mul(32n, top))
-  +em : {U32.mul(32, U32.from_nat(top)) == U32.from_nat(Nat.mul(32n, top)) : U32} = u32.mul.k32(top)
+  +em : {U32.mul(32, U32.from_nat(top)) == U32.from_nat(Nat.mul(32n, top)) : U32} = {(%Equal.sym(U32, U32.from_nat(top), U32{N.from(32n, top)}, N.u32.from(top)) : {U32.mul(32, _) == U32.from_nat(Nat.mul(32n, top)) : U32}; %Equal.sym(U32, U32.from_nat(Nat.mul(32n, top)), U32{N.from(32n, Nat.mul(32n, top))}, N.u32.from(Nat.mul(32n, top))) : {U32.mul(32, U32{N.from(32n, top)}) == _ : U32}; Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, 32n), N.from(32n, top)), N.from(32n, Nat.mul(32n, top)), U.mul(32n, 32n, top, {==}))) : {U32.mul(32, U32.from_nat(top)) == U32.from_nat(Nat.mul(32n, top)) : U32}}
   +ea : {U32.add(63, U32.from_nat(Nat.mul(32n, top))) == U32.from_nat(x) : U32} = U.add(63n, Nat.mul(32n, top))
   +es : {U32.shrn(U32.from_nat(x), 13n) == U32.from_nat(Q.halved(13n, x)) : U32} = U321.shrn(13n, x, hx)
   %Equal.sym(U32, U32.mul(32, U32.from_nat(top)), U32.from_nat(Nat.mul(32n, top)), em) :
@@ -229,16 +164,14 @@ def frames.pages.le(+S: Nat, +L: Nat, +m: Word(64n), +top: Nat,
   +P = Ls.Pages(m)
   +hbig = Me.le.of(Nat.add(Nat.add(Nat.mul(64n, Nat.add(S, L)), 16777216n), Nat.mul(960n, S)), Nat.mul(65536n, P), big)
   +hineq0 : Li.Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n)) =
-    big.to.frames.ineq(S, L, P, top, 16777216n, Nat.mul(65536n, P), Nat.mul(P, 8192n), 8192n,
-      const.budget(), Me.le.of(Nat.mul(16n, top), Nat.add(Nat.mul(64n, S), 8192n), htop), hbig,
-      Me.pages.words(P, 65536n, Nt.Page.words(), Me.page()))
+    {(+h8 : Li.Le(Nat.mul(8n, Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top)))), Nat.mul(8n, Nat.mul(P, 8192n))) = Li.le([S, L, P, top, 16777216n, 8192n, Nat.mul(65536n, P), Nat.mul(P, 8192n)], [Li.F{Li.M{8n, Li.P{Li.V{5n}, Li.P{Li.C{63n}, Li.M{2n, Li.V{5n}}}}}, Li.V{4n}}, Li.W{16n, Li.M{16n, Li.V{3n}}, Li.P{Li.M{64n, Li.V{0n}}, Li.V{5n}}}, Li.F{Li.P{Li.P{Li.M{64n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{4n}}, Li.M{960n, Li.V{0n}}}, Li.V{6n}}, Li.F{Li.V{6n}, Li.M{8n, Li.V{7n}}}], Li.M{8n, Li.P{Li.V{5n}, Li.P{Li.C{63n}, Li.M{32n, Li.V{3n}}}}}, Li.M{8n, Li.V{7n}}, (const.budget.go(Nat.add(8192n, Nat.add(63n, Nat.mul(2n, 8192n))), U32.to_nat(262144), U32.to_nat(1051000), 16777216n, (+e8192 : {U32.to_nat(8192) == 8192n : Nat} = {==}; +e63 : {U32.to_nat(63) == 63n : Nat} = {==}; +u1 = Gn.Times(2n, 8192); +u2 = U32.add(63, u1); +u3 = U32.add(8192, u2); %e8192 : Li.Le(Nat.add(_, Nat.add(63n, Nat.mul(2n, _))), U32.to_nat(1051000)); %e63 : Li.Le(Nat.add(U32.to_nat(8192), Nat.add(_, Nat.mul(2n, U32.to_nat(8192)))), U32.to_nat(1051000)); %Equal.sym(Nat, Nat.mul(2n, U32.to_nat(8192)), U32.to_nat(u1), Gn.lit.mul(2n, 8192, {==})) : Li.Le(Nat.add(U32.to_nat(8192), Nat.add(U32.to_nat(63), _)), U32.to_nat(1051000)); %Equal.sym(Nat, Nat.add(U32.to_nat(63), U32.to_nat(u1)), U32.to_nat(u2), Gn.lit.add(63, u1, {==})) : Li.Le(Nat.add(U32.to_nat(8192), _), U32.to_nat(1051000)); %Equal.sym(Nat, Nat.add(U32.to_nat(8192), U32.to_nat(u2)), U32.to_nat(u3), Gn.lit.add(8192, u2, {==})) : Li.Le(_, U32.to_nat(1051000)); Gn.lit.le(u3, 1051000, {==})), Bg.enough()), (Me.le.of(Nat.mul(16n, top), Nat.add(Nat.mul(64n, S), 8192n), htop), (hbig, (Me.pages.words(P, 65536n, Nt.Page.words(), Me.page()), {==}))))); Me.le.of(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n), cancel.mul(7n, Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n), Me.le.to(Nat.mul(8n, Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top)))), Nat.mul(8n, Nat.mul(P, 8192n)), h8)))) : Li.Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n))}
   +hineq : Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(8192n, P)) =
     (%Me.mul.comm(P, 8192n) : Le(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), _);
      Me.le.to(Nat.add(8192n, Nat.add(63n, Nat.mul(32n, top))), Nat.mul(P, 8192n), hineq0))
   +x = Nat.add(63n, Nat.mul(32n, top))
   +hxle : Le(x, Nat.mul(8192n, P)) =
     K.le.trans(x, Nat.add(8192n, x), Nat.mul(8192n, P), Li.le([x, 8192n], Nil{}, Li.V{0n}, Li.P{Li.V{1n}, Li.V{0n}}, {==}), hineq)
-  +hxfits : {N.fits(32n, x) == True{} : Bool} = N.fits.le(32n, x, Nat.mul(8192n, P), hxle, fits32.pages(m))
+  +hxfits : {N.fits(32n, x) == True{} : Bool} = N.fits.le(32n, x, Nat.mul(8192n, P), hxle, (+p = Ls.Pages(m); +hp16 : {N.fits(16n, p) == True{} : Bool} = N.fits.le(16n, p, 65535n, min.le.r(Word.to_nat(64n, m), 65535n), fits16.max()); +ht29 : {N.fits(29n, Q.times2(13n, p)) == True{} : Bool} = fits.times2(13n, 16n, p, hp16); +hm29 : {N.fits(29n, Nat.mul(8192n, p)) == True{} : Bool} = (%times2.thirteen(p) : {N.fits(29n, _) == True{} : Bool}; ht29); N.fits.more(29n, 3n, Nat.mul(8192n, p), hm29)))
   +q = Q.halved(13n, x)
   +hqle1 : Le(Nat.mul(8192n, q), x) =
     (%times2.thirteen(q) : Le(_, x); times2.halved(13n, x))
@@ -267,17 +200,12 @@ def top.more(-A: Data, +t: Nat, +s: Nat, h: K.P2(A, Le(Nat.mul(16n, t), Nat.add(
   K.le.trans(Nat.mul(16n, t), Nat.add(Nat.mul(64n, s), 5256n), Nat.add(Nat.mul(64n, s), 8192n), h2,
     Li.le([s], Nil{}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{5256n}}, Li.P{Li.M{64n, Li.V{0n}}, Li.C{8192n}}, {==}))
 
-def source.top.le.lay(+y: Rt.Layout, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +once: {Bup.Homes.are_once(hs) == True{} : Bool}) ->
-  Le(Nat.mul(16n, Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)), Nat.add(Nat.mul(64n, Pg.Form.size.defs(ds)), 8192n)):
-  top.more(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(0n, 0n, 0n, 0n, 0n, 0n, 0n), 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))),
-    Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n), Pg.Form.size.defs(ds), Plc.source.len.top(0n, 0n, 0n, 0n, 0n, 0n, 0n, y, ds, hs, 0, once))
-
 def program.plain.frames.lay(+y: Rt.Layout, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +L: Nat, +m: Word(64n), once: {Bup.Homes.are_once(hs) == True{} : Bool},
   big: {Nat.is_le(Nat.add(Nat.add(Nat.mul(64n, Nat.add(Pg.Form.size.defs(ds), L)), 16777216n), Nat.mul(960n, Pg.Form.size.defs(ds))), Nat.mul(65536n, Ls.Pages(m))) == True{} : Bool}) ->
   {Nat.is_le(U32.to_nat(Lk.Frames.pages(U32.from_nat(Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n)))), Ls.Pages(m)) == True{} : Bool}:
   frames.pages.le(Pg.Form.size.defs(ds), L, m,
     Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n),
-    source.top.le.lay(y, ds, hs, once), big)
+    top.more(Le(Nat.add(St.Bodies.len(Con{Cd.Out.body(Lk.Boot.out.of(St.Regs8(0n, 0n, 0n, 0n, 0n, 0n, 0n), 0), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))})}}), 5n), Nat.add(60000n, Nat.mul(256n, Pg.Form.size.defs(ds)))), Lk.Bodies.top(Ls.Source.bodies(Rup.Source{Rt.Runtime.funs.of(y), Sl.Home.funs(Bup.Start.blocks(Bd.Known.of(0n, ds))), Ss.Parts.native(Bup.Homes.parts(hs, Bd.Defs.of(ds), Bd.Known.of(0n, ds)))}), 8n), Pg.Form.size.defs(ds), Plc.source.len.top(0n, 0n, 0n, 0n, 0n, 0n, 0n, y, ds, hs, 0, once)), big)
 
 # FACT: Spb.program.plain.frames
 def Spb.program.plain.frames(ds, hs, hs.ok, L, m, big):

@@ -26,6 +26,7 @@ import ./act_spec.bend as A
 import ./name_sort.bend as S
 import ./name_pair.bend as N
 import ./name_tab.bend as Tb
+import ../../../Shared/proofs/split.bend as By
 
 # Live pairs of K
 # ---------------
@@ -77,15 +78,11 @@ def con.hd(-a: Cd.Val, -y: Cd.Val, -zs: Cd.Val, -ys: Cd.Val, e: {Cd.Val.con{a, z
 def con.tl(-a: Cd.Val, -y: Cd.Val, -zs: Cd.Val, -ys: Cd.Val, e: {Cd.Val.con{a, zs} == Cd.Val.con{y, ys} : Cd.Val}) -> {zs == ys : Cd.Val}:
   Equal.cong(Cd.Val, Cd.Val, v => Con.tl(v), Cd.Val.con{a, zs}, Cd.Val.con{y, ys}, e)
 
-def more.of(+q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, -n: Nat, -y: Cd.Val, +ys: Cd.Val, d: {Cd.Quan.is_dead(q) == False{} : Bool}, +zs: Cd.Val, f: R.Is(Cd.Val.fields(n, b), zs), +e: {Cd.Val.con{a, zs} == Cd.Val.con{y, ys} : Cd.Val}) ->
-  Fields.more(Cd.Val.tup{q, a, b}, n, y, ys):
-  (q, (b, (Equal.cong(Cd.Val, Cd.Val, v => Cd.Val.tup{q, v, b}, a, y, con.hd(a, y, zs, ys, e)), (d, (%con.tl(a, y, zs, ys, e) : R.Is(Cd.Val.fields(n, b), _); f)))))
-
 def fields.more(t: Cd.Val, +n: Nat, -y: Cd.Val, +ys: Cd.Val, h: R.Is(Cd.Val.fields(1n+n, t), Cd.Val.con{y, ys})) -> Fields.more(t, n, y, ys):
   match t:
     case Cd.Val.tup{+q, +a, +b}:
       F.more.use(Cd.Quan.is_dead(q), a, Cd.Val.fields(n, b), z => @e: {z == Cd.Val.con{y, ys} : Cd.Val} -> Fields.more(t, n, y, ys), Cd.Val.con{y, ys}, h,
-        d => zs => f => e => more.of(q, a, b, n, y, ys, d, zs, f, e))({==})
+        d => +zs => f => +e => (q, (b, (Equal.cong(Cd.Val, Cd.Val, v => Cd.Val.tup{q, v, b}, a, y, con.hd(a, y, zs, ys, e)), (d, (%con.tl(a, y, zs, ys, e) : R.Is(Cd.Val.fields(n, b), _); f))))))({==})
     case Cd.Val.lab{+a0}:
       K.no.use(Fields.more(t, n, y, ys), Cd.Val.con{y, ys}, h)
     case Cd.Val.rfl{}:
@@ -103,18 +100,11 @@ def fields.more(t: Cd.Val, +n: Nat, -y: Cd.Val, +ys: Cd.Val, h: R.Is(Cd.Val.fiel
     case Cd.Val.con{+a0, +a1}:
       K.no.use(Fields.more(t, n, y, ys), Cd.Val.con{y, ys}, h)
 
-def zero.of(ok: Bool, +k: List<&2, Word(8n)>, -ys: Cd.Val, e: {Cd.Val.is_unit(Cd.Val.lab{k}) == ok : Bool}, h: R.Is(Cd.Val.fields.end(ok), ys)) -> {Cd.Val.lab{k} == D.K.row(Cd.Val.nil{}) : Cd.Val}:
-  match ok:
-    case True{}:
-      Equal.cong(List<&2, Word(8n)>, Cd.Val, j => Cd.Val.lab{j}, k, Cd.Name.unit(), K.name.eq(k, Cd.Name.unit(), e))
-    case False{}:
-      K.no.use({Cd.Val.lab{k} == D.K.row(Cd.Val.nil{}) : Cd.Val}, ys, h)
-
 # t has no fields: it is the label ()
 def fields.zero(t: Cd.Val, -ys: Cd.Val, h: R.Is(Cd.Val.fields(0n, t), ys)) -> {t == D.K.row(Cd.Val.nil{}) : Cd.Val}:
   match t:
     case Cd.Val.lab{+k}:
-      zero.of(Cd.Val.is_unit(t), k, ys, {==}, h)
+      By.bool(Cd.Val.is_unit(t), ok => @e: {Cd.Val.is_unit(Cd.Val.lab{k}) == ok : Bool} -> @h2: R.Is(Cd.Val.fields.end(ok), ys) -> {Cd.Val.lab{k} == D.K.row(Cd.Val.nil{}) : Cd.Val}, e => h2 => Equal.cong(List<&2, Word(8n)>, Cd.Val, j => Cd.Val.lab{j}, k, Cd.Name.unit(), K.name.eq(k, Cd.Name.unit(), e)), e => h2 => K.no.use({Cd.Val.lab{k} == D.K.row(Cd.Val.nil{}) : Cd.Val}, ys, h2))({==})(h)
     case Cd.Val.rfl{}:
       K.no.use({t == D.K.row(Cd.Val.nil{}) : Cd.Val}, ys, h)
     case Cd.Val.opq{}:
@@ -198,24 +188,6 @@ def live.is(m: Dr.Named, +a: Dr.Sym, -s: Dr.Sym, +x: R.Cx, -env: Fl.Val, +r: D.R
       (k, hb) = h2
       (p, (q, (y, (z, (g, (k, (e, (quan.live(R.Cx.defs(x), p, q, d), (T.sym.grow(R.Cx.defs(x), r, p, g, a, y, ha), hb)))))))))
 
-# the components of the live pair of the name i get two names. The first one is Data
-def parts.of(t: Dr.Tab, +i: Nat, +so: Dr.Sort, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, +hi: R.Is(D.Rho.at(r, i), Cd.Val.tup{q, y, z}), +d: {Cd.Quan.is_dead(q) == False{} : Bool},
-  dy: R.True(Cd.Val.is_data(y)), +c: R.True(Bool.and(Ks.Val.is_clean(y), Ks.Val.is_clean(z))), k: R.Sorted(Dr.Sort.part(so), None{}, x, 1n+D.Rho.length(r), env, z)) -> A.Parts.is(Dr.Tab.parts(t, i, so), s, x, env, r, Cd.Val.tup{q, y, z}):
-  match t:
-    case Dr.Tab{+es, +m, +n}:
-      (_, h1) = h
-      (+e, _) = h1
-      +kd = R.Cx.defs(x)
-      +p = Tb.snoc2(r, y, z)
-      +g = Tb.snoc2.grown(r, y, z)
-      +hp = {T.sym.grow(kd, r, p, g, Dr.Sym.nam{i}, Cd.Val.tup{q, y, z}, hi) : R.Is(D.Sym.den(kd, p, Dr.Sym.nam{i}), Cd.Val.tup{q, y, z})}
-      +a1 = {(%Equal.sym(Nat, m, D.Rho.length(r), e) : R.Is(D.Rho.at(p, _), y); Tb.snoc2.fst(r, y, z)) : R.Is(D.Rho.at(p, m), y)}
-      +a2 = {(%Equal.sym(Nat, m, D.Rho.length(r), e) : R.Is(D.Rho.at(p, 1n+_), z); Tb.snoc2.snd(r, y, z)) : R.Is(D.Rho.at(p, 1n+m), z)}
-      (p, (q, (y, (z, (g, (Tb.tab.add2(t, x, env, r, h, Dr.Ent{None{}, Dr.Node.part{Dr.Sym.nam{i}, True{}, Some{1n+m}}, Dr.Sort.data{}, None{}}, y, Dr.Ent{None{}, Dr.Node.part{Dr.Sym.nam{i}, False{}, Some{m}}, Dr.Sort.part(so), None{}}, z,
-          (K.and.l(Ks.Val.is_clean(y), Ks.Val.is_clean(z), c), (Unit{}, ((q, (y, (z, (hp, (d, ({==}, a2)))))), (dy, (Unit{}, Unit{}))))),
-          (K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(z), c), (Unit{}, ((q, (y, (z, (hp, (d, ({==}, a1)))))), (k, (Unit{}, Unit{})))))),
-        ({==}, (quan.live(kd, p, q, d), (a1, a2)))))))))
-
 # What a node says of a pair
 # --------------------------
 
@@ -233,52 +205,49 @@ def shows.lab(+q: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, -k: List<&2, Word
   (q, ((%Equal.cong(Maybe<&2, R.Ctor>, List<&2, Word(8n)>, c => N.Ctor.name(c, j), Some{R.Ctor{j, b}}, Some{R.Ctor{k, z}}, e) : {Cd.Val.tup{q, Cd.Val.lab{j}, b} == Cd.Val.tup{q, Cd.Val.lab{_}, z} : Cd.Val};
     Equal.cong(Cd.Val, Cd.Val, y => Cd.Val.tup{q, Cd.Val.lab{j}, y}, b, z, Equal.cong(Maybe<&2, R.Ctor>, Cd.Val, c => N.Ctor.rest(c), Some{R.Ctor{j, b}}, Some{R.Ctor{k, z}}, e))), d))
 
-def view.live(q: Bk.Quan, y: Cd.Val, +b: Cd.Val, -k: List<&2, Word(8n)>, -z: Cd.Val, e: {R.K.view(Cd.Val.tup{q, y, b}) == Some{R.Ctor{k, z}} : Maybe<&2, R.Ctor>}) -> Shows(Cd.Val.tup{q, y, b}, k, z):
-  match q y:
-    case Bk.Quan.Q0{} +y0:
-      shows.no(Cd.Val.tup{q, y0, b}, k, z, Vm.view.dead(y0, b), e)
-    case Bk.Quan.Q1{} Cd.Val.lab{+j}:
-      shows.lab(q, j, b, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.rfl{}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.opq{}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.tup{+a0, +a1, +a2}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.fun{+a0, +a1, +a2}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.exp{+a0, +a1}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.pap{+a0, +a1, +a2}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.nil{}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q1{} Cd.Val.con{+a0, +a1}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.lab{+j}:
-      shows.lab(q, j, b, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.rfl{}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.opq{}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.tup{+a0, +a1, +a2}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.fun{+a0, +a1, +a2}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.exp{+a0, +a1}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.pap{+a0, +a1, +a2}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.nil{}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-    case Bk.Quan.Q2{} Cd.Val.con{+a0, +a1}:
-      shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
-
 # what a case sees of v
 def view.pair(v: Cd.Val, -k: List<&2, Word(8n)>, -z: Cd.Val, e: {R.K.view(v) == Some{R.Ctor{k, z}} : Maybe<&2, R.Ctor>}) -> Shows(v, k, z):
   match v:
     case Cd.Val.tup{+q, +y, +b}:
-      view.live(q, y, b, k, z, e)
+      match q y:
+        case Bk.Quan.Q0{} +y0:
+          shows.no(Cd.Val.tup{q, y0, b}, k, z, Vm.view.dead(y0, b), e)
+        case Bk.Quan.Q1{} Cd.Val.lab{+j}:
+          shows.lab(q, j, b, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.rfl{}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.opq{}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.tup{+a02, +a12, +a22}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.fun{+a02, +a12, +a22}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.exp{+a02, +a12}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.pap{+a02, +a12, +a22}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.nil{}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q1{} Cd.Val.con{+a02, +a12}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.lab{+j}:
+          shows.lab(q, j, b, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.rfl{}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.opq{}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.tup{+a02, +a12, +a22}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.fun{+a02, +a12, +a22}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.exp{+a02, +a12}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.pap{+a02, +a12, +a22}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.nil{}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
+        case Bk.Quan.Q2{} Cd.Val.con{+a02, +a12}:
+          shows.no(Cd.Val.tup{q, y, b}, k, z, {==}, e)
     case Cd.Val.lab{+a0}:
       shows.no(v, k, z, {==}, e)
     case Cd.Val.rfl{}:
@@ -298,15 +267,6 @@ def view.pair(v: Cd.Val, -k: List<&2, Word(8n)>, -z: Cd.Val, e: {R.K.view(v) == 
 
 def Seen(-v: Cd.Val) -> Data:
   Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Cd.Val, z => {R.K.view(v) == Some{R.Ctor{k, z}} : Maybe<&2, R.Ctor>}>>
-
-def label.of(-v: Cd.Val, +k: List<&2, Word(8n)>, +z: Cd.Val, h: Shows(v, k, z)) -> Labelled(v):
-  (q, a) = h
-  (q, (k, (z, a)))
-
-def seen.label(+v: Cd.Val, h: Seen(v)) -> Labelled(v):
-  (+k, h1) = h
-  (+z, e) = h1
-  label.of(v, k, z, view.pair(v, k, z, e))
 
 # a value that has a normal form
 def norm.seen(y: Fl.Val, -E: D.Env, -v: Cd.Val, h: R.Norm(y, E, v)) -> Seen(v):
@@ -465,31 +425,20 @@ def ctor.label(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> Labelled(v):
     case Cd.Val.con{_, _}:
       K.ff(Labelled(v), h)
 
-def num.label.of(-v: Cd.Val, -z: Nt.Number, e: {v == D.K.num(z) : Cd.Val}, c: Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Cd.Val, ys => R.P2({D.K.num(z) == D.K.ctor(k, ys) : Cd.Val}, R.True(Ks.Val.are_terms(ys)))>>) -> Labelled(v):
-  (+k, c1) = c
-  (+ys, c2) = c1
-  (g, _) = c2
-  (Bk.Quan.Q1{}, (k, (D.K.row(ys), (Equal.trans(Cd.Val, v, D.K.num(z), D.K.ctor(k, ys), e, g), {==}))))
-
 # a value that is a number
 def num.label(-v: Cd.Val, -t: Nt.Num, h: S.Says(Dr.Sort.num{t}, v)) -> Labelled(v):
   (+z, h1) = h
   (e, _) = h1
-  num.label.of(v, z, e, N.num.ctor(z))
+  {\{Tuple: +k => \{Tuple: +ys => \{Tuple: g => _ => (Bk.Quan.Q1{}, (k, (D.K.row(ys), (Equal.trans(Cd.Val, v, D.K.num(z), D.K.ctor(k, ys), e, g), {==})))); \{}}; \{}}; \{}} : @c3: Sigma<&2, &2, List<&2, Word(8n)>, k2 => Sigma<&2, &2, Cd.Val, ys2 => R.P2({D.K.num(z) == D.K.ctor(k2, ys2) : Cd.Val}, R.True(Ks.Val.are_terms(ys2)))>> -> Labelled(v)}(N.num.ctor(z))
 
-# the two halves of the name i, which is a live pair with a label
-def halves.of(+i: Nat, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, g: R.Sorted(so, at, x, i, env, v),
-  +q: Bk.Quan, +k: List<&2, Word(8n)>, +z: Cd.Val, +e: {v == Cd.Val.tup{q, Cd.Val.lab{k}, z} : Cd.Val}, d: {Cd.Quan.is_dead(q) == False{} : Bool}) -> A.Parts.is(Dr.Tab.parts(t, i, so), s, x, env, r, v):
-  %Equal.sym(Cd.Val, v, Cd.Val.tup{q, Cd.Val.lab{k}, z}, e) : A.Parts.is(Dr.Tab.parts(t, i, so), s, x, env, r, _)
-  parts.of(t, i, so, s, x, env, r, h, q, Cd.Val.lab{k}, z, (%e : R.Is(D.Rho.at(r, i), _); hi), d, {==}, (%e : R.True(Ks.Val.is_clean(_)); c), part.sorted(so, at, x, i, 1n+D.Rho.length(r), env, v, q, Cd.Val.lab{k}, z, e, g))
-
-def halves(+i: Nat, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, g: R.Sorted(so, at, x, i, env, v),
+def halves(+i: Nat, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, g: R.Sorted(so, at, x, i, env, v),
   l: Labelled(v)) -> A.Parts.is(Dr.Tab.parts(t, i, so), s, x, env, r, v):
   (+q, l1) = l
   (+k, l2) = l1
   (+z, l3) = l2
-  (e, d) = l3
-  halves.of(i, so, t, s, x, env, r, h, v, hi, c, at, g, q, k, z, e, d)
+  (+e, +d) = l3
+  %Equal.sym(Cd.Val, v, Cd.Val.tup{q, Cd.Val.lab{k}, z}, e) : A.Parts.is(Dr.Tab.parts(t, i, so), s, x, env, r, _)
+  {\{Dr.Tab: +es => +m => +n => \{Tuple: +w1348 => \{Tuple: +e2 => +w1349 => (+kd = R.Cx.defs(x); +p = Tb.snoc2(r, Cd.Val.lab{k}, z); +g2 = Tb.snoc2.grown(r, Cd.Val.lab{k}, z); +hp = {T.sym.grow(kd, r, p, g2, Dr.Sym.nam{i}, Cd.Val.tup{q, Cd.Val.lab{k}, z}, (%e : R.Is(D.Rho.at(r, i), _); hi)) : R.Is(D.Sym.den(kd, p, Dr.Sym.nam{i}), Cd.Val.tup{q, Cd.Val.lab{k}, z})}; +a1 = {(%Equal.sym(Nat, m, D.Rho.length(r), e2) : R.Is(D.Rho.at(p, _), Cd.Val.lab{k}); Tb.snoc2.fst(r, Cd.Val.lab{k}, z)) : R.Is(D.Rho.at(p, m), Cd.Val.lab{k})}; +a2 = {(%Equal.sym(Nat, m, D.Rho.length(r), e2) : R.Is(D.Rho.at(p, 1n+_), z); Tb.snoc2.snd(r, Cd.Val.lab{k}, z)) : R.Is(D.Rho.at(p, 1n+m), z)}; (p, (q, (Cd.Val.lab{k}, (z, (g2, (Tb.tab.add2(Dr.Tab{es, m, n}, x, env, r, (w1348, (e2, w1349)), Dr.Ent{None{}, Dr.Node.part{Dr.Sym.nam{i}, True{}, Some{1n+m}}, Dr.Sort.data{}, None{}}, Cd.Val.lab{k}, Dr.Ent{None{}, Dr.Node.part{Dr.Sym.nam{i}, False{}, Some{m}}, Dr.Sort.part(so), None{}}, z, (K.and.l(Ks.Val.is_clean(Cd.Val.lab{k}), Ks.Val.is_clean(z), (%e : R.True(Ks.Val.is_clean(_)); c)), (Unit{}, ((q, (Cd.Val.lab{k}, (z, (hp, (d, ({==}, a2)))))), ({==}, (Unit{}, Unit{}))))), (K.and.r(Ks.Val.is_clean(Cd.Val.lab{k}), Ks.Val.is_clean(z), (%e : R.True(Ks.Val.is_clean(_)); c)), (Unit{}, ((q, (Cd.Val.lab{k}, (z, (hp, (d, ({==}, a1)))))), (part.sorted(so, at, x, i, 1n+D.Rho.length(r), env, v, q, Cd.Val.lab{k}, z, e, g), (Unit{}, Unit{})))))), ({==}, (quan.live(kd, p, q, d), (a1, a2)))))))))); \{}}; \{}}; \{}} : @t2: Dr.Tab -> @+h2: R.TabOk(t2, x, env, r) -> A.Parts.is(Dr.Tab.parts(t2, i, so), s, x, env, r, Cd.Val.tup{q, Cd.Val.lab{k}, z})}(t, h)
 
 # Constants
 # ---------
@@ -503,64 +452,47 @@ def fields.is(+k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +t: Dr.Tab, -s: Dr.
 def imm.single(+v0: Fl.Val, +x: R.Cx, +v: Cd.Val, h: R.Is(D.Imm.den(R.Cx.defs(x), v0), v)) -> V.Two.is(Fl.Val.two(v0), R.Cx.env(x), v):
   V.val.two(R.Cx.env(x), v0, v, V.val.imm(R.Cx.env(x), v0, v, h))
 
-def nat.parts(n: Nat, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), -v: Cd.Val, e: R.Is(Some{D.K.nat(n)}, v)) -> A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.nat{n}), t), s, x, env, r, v):
-  match n:
-    case 0n:
-      fields.is(Nt.Name.zero(), Nil{}, t, s, x, env, r, h, Cd.Val.nil{}, {==}, {==}, {==}, v, e)
-    case 1n+(+m):
-      fields.is(Nt.Name.succ(), [Dr.Sym.imm{Fl.Val.nat{m}}], t, s, x, env, r, h, D.K.one(D.K.nat(m)), {==}, K.and.i(Ks.Val.is_term(D.K.nat(m)), True{}, Vd.nat.term(m), {==}), K.and.i(Ks.Val.is_clean(D.K.nat(m)), True{}, Vd.nat.clean(m), {==}), v, e)
-
-def bool.den(b: Bool, -kd: List<&2, Cd.Def>) -> R.Is(D.Imm.den(kd, Fl.Val.bool(b)), D.K.bool(b)):
-  {==}
-
-def word.parts(n: Nat, w: Word(n), +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), -v: Cd.Val, e: R.Is(Some{D.K.word(n, w)}, v)) -> A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.word{n, w}), t), s, x, env, r, v):
-  match n w:
-    case 0n WNil{}:
-      fields.is(Pg.Program.name.wnil(), Nil{}, t, s, x, env, r, h, Cd.Val.nil{}, {==}, {==}, {==}, v, e)
-    case 1n+(+m) WCon{+b, +u}:
-      +kd = R.Cx.defs(x)
-      fields.is(Pg.Program.name.wcon(), [Dr.Sym.imm{Fl.Val.bool(b)}, Dr.Sym.imm{Fl.Val.word{m, u}}], t, s, x, env, r, h, Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(m, u))},
-        K.con.mk(D.Imm.den(kd, Fl.Val.bool(b)), Some{D.K.one(D.K.word(m, u))}, D.K.bool(b), D.K.one(D.K.word(m, u)), bool.den(b, kd), {==}),
-        K.and.i(Ks.Val.is_term(D.K.word(m, u)), True{}, Vd.word.term(m, u), {==}), K.and.i(Ks.Val.is_clean(D.K.word(m, u)), True{}, Vd.word.clean(m, u), {==}), v, e)
-
-def ctor.parts(+k: List<&2, Word(8n)>, vs: Fl.Val, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), -v: Cd.Val, e: R.Is(D.Imm.den(R.Cx.defs(x), Fl.Val.ctor{k, vs}), v)) ->
-  A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v):
-  match vs:
-    case Fl.Val.nil{}:
-      fields.is(k, Nil{}, t, s, x, env, r, h, Cd.Val.nil{}, {==}, {==}, {==}, v, e)
-    case Fl.Val.lab{+b0}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.rfl{}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.opq{}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.tup{+b0, +b1, +b2}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.ctor{+b0, +b1}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.nat{+b0}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.u32{+b0}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.word{+b0, +b1}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.odd{+b0}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.fun{+b0, +b1}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.exp{+b0, +b1}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-    case Fl.Val.con{+b0, +b1}:
-      K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
-
 def imm.parts(v0: Fl.Val, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, e: R.Is(D.Imm.den(R.Cx.defs(x), v0), v)) -> A.Parts.is(Dr.View.parts(Fl.Val.view(v0), t), s, x, env, r, v):
   match v0:
     case Fl.Val.ctor{+k, +vs}:
-      ctor.parts(k, vs, t, s, x, env, r, h, v, e)
+      match vs:
+        case Fl.Val.nil{}:
+          fields.is(k, Nil{}, t, s, x, env, r, h, Cd.Val.nil{}, {==}, {==}, {==}, v, e)
+        case Fl.Val.lab{+b02}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.rfl{}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.opq{}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.tup{+b02, +b12, +b2}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.ctor{+b02, +b12}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.nat{+b02}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.u32{+b02}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.word{+b02, +b12}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.odd{+b02}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.fun{+b02, +b12}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.exp{+b02, +b12}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
+        case Fl.Val.con{+b02, +b12}:
+          K.no.use(A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.ctor{k, vs}), t), s, x, env, r, v), v, e)
     case Fl.Val.nat{+n}:
-      nat.parts(n, t, s, x, env, r, h, v, e)
+      By.nat(n, n2 => @e2: R.Is(Some{D.K.nat(n2)}, v) -> A.Parts.is(Dr.View.parts(Fl.Val.view(Fl.Val.nat{n2}), t), s, x, env, r, v), e2 => fields.is(Nt.Name.zero(), Nil{}, t, s, x, env, r, h, Cd.Val.nil{}, {==}, {==}, {==}, v, e2), +m => e2 => fields.is(Nt.Name.succ(), [Dr.Sym.imm{Fl.Val.nat{m}}], t, s, x, env, r, h, D.K.one(D.K.nat(m)), {==}, K.and.i(Ks.Val.is_term(D.K.nat(m)), True{}, Vd.nat.term(m), {==}), K.and.i(Ks.Val.is_clean(D.K.nat(m)), True{}, Vd.nat.clean(m), {==}), v, e2))(e)
     case Fl.Val.word{+n, +w}:
-      word.parts(n, w, t, s, x, env, r, h, v, e)
+      match n w:
+        case 0n WNil{}:
+          fields.is(Pg.Program.name.wnil(), Nil{}, t, s, x, env, r, h, Cd.Val.nil{}, {==}, {==}, {==}, v, e)
+        case 1n+(+m2) WCon{+b, +u}:
+          +kd = R.Cx.defs(x)
+          fields.is(Pg.Program.name.wcon(), [Dr.Sym.imm{Fl.Val.bool(b)}, Dr.Sym.imm{Fl.Val.word{m2, u}}], t, s, x, env, r, h, Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(m2, u))},
+            K.con.mk(D.Imm.den(kd, Fl.Val.bool(b)), Some{D.K.one(D.K.word(m2, u))}, D.K.bool(b), D.K.one(D.K.word(m2, u)), {==}, {==}),
+            K.and.i(Ks.Val.is_term(D.K.word(m2, u)), True{}, Vd.word.term(m2, u), {==}), K.and.i(Ks.Val.is_clean(D.K.word(m2, u)), True{}, Vd.word.clean(m2, u), {==}), v, e)
     case Fl.Val.u32{U32{+w}}:
       fields.is(Nt.Name.u32(), [Dr.Sym.imm{Fl.Val.word{32n, w}}], t, s, x, env, r, h, D.K.one(D.K.word(32n, w)), {==}, K.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, Vd.word.term(32n, w), {==}),
         K.and.i(Ks.Val.is_clean(D.K.word(32n, w)), True{}, Vd.word.clean(32n, w), {==}), v, e)
@@ -583,26 +515,6 @@ def imm.parts(v0: Fl.Val, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.
     case Fl.Val.nil{}:
       imm.single(v0, x, v, e)
 
-# Nodes
-# -----
-
-# the first field y of a tail, and what follows it
-def tail.next(+s0: Dr.Sym, +i0: Nat, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hr: R.Is(R.K.rest(i0, D.Sym.den(R.Cx.defs(x), r, s0)), v),
-  +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, -i: Nat, g: R.Sorted(so, at, x, i, env, v), +y: Cd.Val, +ys: Cd.Val, ha: R.Is(D.Sym.den(R.Cx.defs(x), r, a), y), d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys), +q: Bk.Quan, +w: Cd.Val,
-  +e: {v == Cd.Val.tup{q, y, w} : Cd.Val}, +dq: {Cd.Quan.is_dead(q) == False{} : Bool}, f: R.Is(Cd.Val.fields(List.length(&2, Dr.Sym, as), w), ys)) -> A.Parts.is(Dr.Parts.live(a, Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so))), s, x, env, r, v):
-  live.is(Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so)), a, s, x, env, r, q, y, w, v, e, dq, ha,
-    tail.named(as, t, x, env, r, h, s0, 1n+i0, Dr.Sort.part(so), w, rest.next(i0, D.Sym.den(R.Cx.defs(x), r, s0), v, w, hr, (%Equal.sym(Cd.Val, v, Cd.Val.tup{q, y, w}, e) : R.Is(R.K.live(_), w); live.of(q, y, w, dq))), ys, d, f,
-      K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(w), (%e : R.True(Ks.Val.is_clean(_)); c)), part.sorted(so, at, x, i, D.Rho.length(r), env, v, q, y, w, e, g)))
-
-def tail.of(+s0: Dr.Sym, +i0: Nat, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hr: R.Is(R.K.rest(i0, D.Sym.den(R.Cx.defs(x), r, s0)), v),
-  +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, -i: Nat, g: R.Sorted(so, at, x, i, env, v), +y: Cd.Val, +ys: Cd.Val, ha: R.Is(D.Sym.den(R.Cx.defs(x), r, a), y), d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys), m: Fields.more(v, List.length(&2, Dr.Sym, as), y, ys)) ->
-  A.Parts.is(Dr.Parts.live(a, Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so))), s, x, env, r, v):
-  (+q, m1) = m
-  (+w, m2) = m1
-  (e, m3) = m2
-  (dq, f) = m3
-  tail.next(s0, i0, a, as, so, t, s, x, env, r, h, v, hr, c, at, i, g, y, ys, ha, d, q, w, e, dq, f)
-
 def node.tail(+s0: Dr.Sym, +i0: Nat, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, -i: Nat, g: R.Sorted(so, at, x, i, env, v),
   k: R.Known(Dr.Node.tail{s0, i0, Con{a, as}}, R.Cx.env(x), env, r, v)) -> A.Parts.is(Dr.Parts.live(a, Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so))), s, x, env, r, v):
   (hr, k1) = k
@@ -610,21 +522,7 @@ def node.tail(+s0: Dr.Sym, +i0: Nat, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.
   (d, f) = k2
   +n = List.length(&2, Dr.Sym, as)
   K.con.use(D.Sym.den(R.Cx.defs(x), r, a), D.Syms.den(R.Cx.defs(x), r, as), z => @f0: R.Is(Cd.Val.fields(1n+n, v), z) -> A.Parts.is(Dr.Parts.live(a, Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so))), s, x, env, r, v), xs, d,
-    +y => +ys => +ha => +hs => f0 => tail.of(s0, i0, a, as, so, t, s, x, env, r, h, v, hr, c, at, i, g, y, ys, ha, hs, fields.more(v, n, y, ys, f0)))(f)
-
-# a constructor that a case took apart
-def view.next(+i: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, g: R.Sorted(so, at, x, i, env, v),
-  +ys: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys), +z: Cd.Val, f: R.Is(Cd.Val.fields(List.length(&2, Dr.Sym, as), z), ys), +q: Bk.Quan, +e: {v == Cd.Val.tup{q, Cd.Val.lab{k}, z} : Cd.Val}, +dq: {Cd.Quan.is_dead(q) == False{} : Bool}) ->
-  A.Parts.is(Dr.Parts.live(Dr.Sym.lab(k), Dr.Tail.named(t, Dr.Sym.nam{i}, 0n, as, Dr.Sort.part(so))), s, x, env, r, v):
-  live.is(Dr.Tail.named(t, Dr.Sym.nam{i}, 0n, as, Dr.Sort.part(so)), Dr.Sym.lab(k), s, x, env, r, q, Cd.Val.lab{k}, z, v, e, dq, {==},
-    tail.named(as, t, x, env, r, h, Dr.Sym.nam{i}, 0n, Dr.Sort.part(so), z, (%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(r, i), Some{v}, hi) : R.Is(R.K.rest(0n, _), z); (%Equal.sym(Cd.Val, v, Cd.Val.tup{q, Cd.Val.lab{k}, z}, e) : R.Is(R.K.live(_), z); live.of(q, Cd.Val.lab{k}, z, dq))),
-      ys, d, f, (%e : R.True(Ks.Val.is_clean(_)); c), part.sorted(so, at, x, i, D.Rho.length(r), env, v, q, Cd.Val.lab{k}, z, e, g)))
-
-def view.of(+i: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, g: R.Sorted(so, at, x, i, env, v),
-  +ys: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys), +z: Cd.Val, f: R.Is(Cd.Val.fields(List.length(&2, Dr.Sym, as), z), ys), p: Shows(v, k, z)) -> A.Parts.is(Dr.Parts.live(Dr.Sym.lab(k), Dr.Tail.named(t, Dr.Sym.nam{i}, 0n, as, Dr.Sort.part(so))), s, x, env, r, v):
-  (+q, p1) = p
-  (e, dq) = p1
-  view.next(i, k, as, so, t, s, x, env, r, h, v, hi, c, at, g, ys, d, z, f, q, e, dq)
+    +y => +ys => +ha => +hs => f0 => {\{Tuple: +q => \{Tuple: +w => \{Tuple: +e => \{Tuple: +dq => f2 => live.is(Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so)), a, s, x, env, r, q, y, w, v, e, dq, ha, tail.named(as, t, x, env, r, h, s0, 1n+i0, Dr.Sort.part(so), w, rest.next(i0, D.Sym.den(R.Cx.defs(x), r, s0), v, w, hr, (%Equal.sym(Cd.Val, v, Cd.Val.tup{q, y, w}, e) : R.Is(R.K.live(_), w); live.of(q, y, w, dq))), ys, hs, f2, K.and.r(Ks.Val.is_clean(y), Ks.Val.is_clean(w), (%e : R.True(Ks.Val.is_clean(_)); c)), part.sorted(so, at, x, i, D.Rho.length(r), env, v, q, y, w, e, g))); \{}}; \{}}; \{}}; \{}} : @m4: Fields.more(v, List.length(&2, Dr.Sym, as), y, ys) -> A.Parts.is(Dr.Parts.live(a, Dr.Tail.named(t, s0, 1n+i0, as, Dr.Sort.part(so))), s, x, env, r, v)}(fields.more(v, n, y, ys, f0)))(f)
 
 def node.view(+i: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), +c: R.True(Ks.Val.is_clean(v)), -at: Maybe<&2, Fl.Atom>, g: R.Sorted(so, at, x, i, env, v),
   n: R.Known(Dr.Node.view{k, as}, R.Cx.env(x), env, r, v)) -> A.Parts.is(Dr.Parts.live(Dr.Sym.lab(k), Dr.Tail.named(t, Dr.Sym.nam{i}, 0n, as, Dr.Sort.part(so))), s, x, env, r, v):
@@ -632,7 +530,7 @@ def node.view(+i: Nat, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +so: Dr.So
   (d, n2) = n1
   (+z, n3) = n2
   (e, f) = n3
-  view.of(i, k, as, so, t, s, x, env, r, h, v, hi, c, at, g, ys, d, z, f, view.pair(v, k, z, e))
+  {\{Tuple: +q => \{Tuple: +e2 => +dq => live.is(Dr.Tail.named(t, Dr.Sym.nam{i}, 0n, as, Dr.Sort.part(so)), Dr.Sym.lab(k), s, x, env, r, q, Cd.Val.lab{k}, z, v, e2, dq, {==}, tail.named(as, t, x, env, r, h, Dr.Sym.nam{i}, 0n, Dr.Sort.part(so), z, (%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(r, i), Some{v}, hi) : R.Is(R.K.rest(0n, _), z); (%Equal.sym(Cd.Val, v, Cd.Val.tup{q, Cd.Val.lab{k}, z}, e2) : R.Is(R.K.live(_), z); live.of(q, Cd.Val.lab{k}, z, dq))), ys, d, f, (%e2 : R.True(Ks.Val.is_clean(_)); c), part.sorted(so, at, x, i, D.Rho.length(r), env, v, q, Cd.Val.lab{k}, z, e2, g))); \{}}; \{}} : @p2: Shows(v, k, z) -> A.Parts.is(Dr.Parts.live(Dr.Sym.lab(k), Dr.Tail.named(t, Dr.Sym.nam{i}, 0n, as, Dr.Sort.part(so))), s, x, env, r, v)}(view.pair(v, k, z, e))
 
 def node.row(+a: Dr.Sym, +as: List<&2, Dr.Sym>, +t: Dr.Tab, -s: Dr.Sym, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +v: Cd.Val, c: R.True(Ks.Val.is_clean(v)), k: R.Known(Dr.Node.row{Con{a, as}}, R.Cx.env(x), env, r, v)) ->
   A.Parts.is(Dr.Parts.live(a, Dr.Rest.named(as, t)), s, x, env, r, v):
@@ -667,7 +565,7 @@ def closure(m: Maybe<&2, Cd.Val>, -f: Cd.Val -> Cd.Val, -v: Cd.Val, h: R.Is(D.Va
 def norm.is(+v: Cd.Val, -E: D.Env, -env: Fl.Val, -a: Fl.Atom, h: Sigma<&2, &2, Fl.Val, y => R.P2({Fl.Atom.val(env, a) == Some{y} : Maybe<&2, Fl.Val>}, R.Norm(y, E, v))>) -> Labelled(v):
   (+y, h1) = h
   (_, n) = h1
-  seen.label(v, norm.seen(y, E, v, n))
+  {\{Tuple: +k => \{Tuple: +z => e => {\{Tuple: q => a2 => (q, (k, (z, a2))); \{}} : @h2: Shows(v, k, z) -> Labelled(v)}(view.pair(v, k, z, e)); \{}}; \{}} : @h3: Seen(v) -> Labelled(v)}(norm.seen(y, E, v, n))
 
 def pick.is(+o: Nt.Rel, +a: Dr.Sym, +b: Dr.Sym, +y: Dr.Sym, +z: Dr.Sym, +v: Cd.Val, -E: D.Env, -env: Fl.Val, -r: D.Rho(), h: R.Known(Dr.Node.pick{o, a, b, y, z}, E, env, r, v)) -> Labelled(v):
   (_, h1) = h

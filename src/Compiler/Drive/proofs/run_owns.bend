@@ -27,6 +27,7 @@ import ./run_homes.bend as H
 import ./run_known.bend as Kn
 import ./made_values.bend as Mv
 import ./made_calls.bend as Mc
+import ../../../Shared/proofs/split.bend as By
 
 # The templates of the last world
 # -------------------------------
@@ -50,10 +51,6 @@ def get.past(xs: List<&2, Bool>, u: Nat, l: T.Le(List.length(&2, Bool, xs), u)) 
     case Con{_, +rest} 1n+(+v):
       get.past(rest, v, l)
 
-def value.past(+xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +u: Nat, l: T.Le(List.length(&2, Bool, xs), u)) -> {D.Value.tpl(xs, k, u) == None{} : Maybe<&2, Dr.Tpl>}:
-  %Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, xs, u), None{}, get.past(xs, u, l)) : {D.Value.tpl.of(_, k, u, xs) == None{} : Maybe<&2, Dr.Tpl>}
-  {==}
-
 # lo: how many arguments the def k has
 def owns.value(td: List<&2, Dr.Todo>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +c: Cd.Def, +ns: Dr.Infos, +u: Nat, +lo: Nat, +l: {List.length(&2, Bool, Fc.Info.args(D.Info.of(ds, k))) == lo : Nat}, +g: R.True(S.Todos.go_down(td, u, lo)),
   a: Li.All(B.Todos.specs(td, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, c, ns}), ts)) -> S.Todos.own(td, Dr.Ctx{Nt.Home.def{Nt.Side.value{}, k}, c, ns}, D.Env{ds, ts}):
@@ -63,7 +60,7 @@ def owns.value(td: List<&2, Dr.Todo>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spe
     case Con{Dr.Todo{+v, +t}, +rest}:
       (h, a2) = a
       +g2 = {K.and.r(Nat.is_eq(u, 1n+v), S.Todos.go_down(rest, v, lo), g) : R.True(S.Todos.go_down(rest, v, lo))}
-      (Sx.own.value(ds, ts, k, v, t, value.past(Fc.Info.args(D.Info.of(ds, k)), k, v, (%Equal.sym(Nat, List.length(&2, Bool, Fc.Info.args(D.Info.of(ds, k))), lo, l) : T.Le(_, v); Sx.down.le(rest, v, lo, g2))), h),
+      (Sx.own.value(ds, ts, k, v, t, (%Equal.sym(Maybe<&2, Bool>, List.get(&2, Bool, Fc.Info.args(D.Info.of(ds, k)), v), None{}, get.past(Fc.Info.args(D.Info.of(ds, k)), v, (%Equal.sym(Nat, List.length(&2, Bool, Fc.Info.args(D.Info.of(ds, k))), lo, l) : T.Le(_, v); Sx.down.le(rest, v, lo, g2)))) : {D.Value.tpl.of(_, k, v, Fc.Info.args(D.Info.of(ds, k))) == None{} : Maybe<&2, Dr.Tpl>}; {==}), h),
         owns.value(rest, ds, ts, k, c, ns, v, lo, l, g2, a2))
 
 # The first blocks
@@ -79,23 +76,12 @@ def first.call(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8
   own.entry(D.Env{ds, ts}, Nt.Fn.call(k), S.Call.entry(ds, d), (%Kn.args(ds, k, d, at) :
     R.P3({D.Spec.at(D.Env{ds, ts}, Nt.Fn.call(k)) == Some{Dr.Def.entry(_, Dr.Def.code(S.Def.code(ds, d)))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(D.Env{ds, ts}, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(D.Env{ds, ts}, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}); en(k, S.Def.code(ds, d), Kn.code(ds, k, d, at))))
 
-def part.fun(m: Maybe<&2, Bool>, -k: List<&2, Word(8n)>, -u: Nat, -xs: List<&2, Bool>, -t: Dr.Tpl, -b: Unit -> Bool, e: {D.Value.tpl.of(m, k, u, xs) == Some{t} : Maybe<&2, Dr.Tpl>}) -> {N.Tpl.gives(Some{t}, b) == False{} : Bool}:
-  match m:
-    case Some{x}:
-      %K.some.inj(Dr.Tpl, Dr.Def.part(k, x, u, xs), t, e) : {N.Tpl.gives(Some{_}, b) == False{} : Bool}
-      {==}
-    case None{}:
-      K.none.some(Dr.Tpl, {N.Tpl.gives(Some{t}, b) == False{} : Bool}, t, e)
-
 # a function that waits for an argument
 def own.part(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +e: {D.Value.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) -> S.Own(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.value{}, k, u}, t):
   +f = {Nt.Fn.def{Nt.Side.value{}, k, u} : Nt.Fn}
   +xs = Fc.Info.args(D.Info.of(ds, k))
   +a = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Value.tpl(xs, k, u), Some{t}, e) : {D.Tpl.or(_, z => D.Spec.find(ts, f)) == Some{t} : Maybe<&2, Dr.Tpl>}; {==}) : {D.Spec.at(D.Env{ds, ts}, f) == Some{t} : Maybe<&2, Dr.Tpl>}}
-  (a, ({==}, ({==}, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(D.Env{ds, ts}, f), Some{t}, a) : {N.Tpl.gives(_, z => N.Specs.gives(ts, f)) == False{} : Bool}; part.fun(List.get(&2, Bool, xs, u), k, u, xs, t, z => N.Specs.gives(ts, f), e)))))
-
-def first.values(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +d: Bk.Def, +at: S.Def.at(ds, k, d)) -> S.Values.own(ds, k, d, D.Env{ds, ts}):
-  u => t => e => own.part(ds, ts, k, u, t, (%Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(ds, k)), Dr.Info.ds(S.Def.info(ds, d)), Kn.args(ds, k, d, at)) : {D.Value.tpl(_, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; e))
+  (a, ({==}, ({==}, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(D.Env{ds, ts}, f), Some{t}, a) : {N.Tpl.gives(_, z => N.Specs.gives(ts, f)) == False{} : Bool}; By.maybe(Bool, List.get(&2, Bool, xs, u), m => @e2: {D.Value.tpl.of(m, k, u, xs) == Some{t} : Maybe<&2, Dr.Tpl>} -> {N.Tpl.gives(Some{t}, z => N.Specs.gives(ts, f)) == False{} : Bool}, e2 => K.none.some(Dr.Tpl, {N.Tpl.gives(Some{t}, z => N.Specs.gives(ts, f)) == False{} : Bool}, t, e2), x => e2 => (%K.some.inj(Dr.Tpl, Dr.Def.part(k, x, u, xs), t, e2) : {N.Tpl.gives(Some{_}, z => N.Specs.gives(ts, f)) == False{} : Bool}; {==}))(e)))))
 
 # The optimizer's blocks are right
 # --------------------------------
@@ -117,4 +103,4 @@ def values.done(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.D
   S.values.ok(ds, Name(ds, d), d, at, or, z, bs, w, h, q, B.Book.env(n, ds, hs), {==},
     owns.value(S.World.todos(w), ds, H.Tpls(n, ds, hs), Name(ds, d), S.Def.code(ds, d), B.Def.infos(ds, d), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))),
       Equal.cong(List<&2, Bool>, Nat, xs => List.length(&2, Bool, xs), Fc.Info.args(D.Info.of(ds, Name(ds, d))), Dr.Info.ds(S.Def.info(ds, d)), Kn.args(ds, Name(ds, d), d, at)), g, a),
-    first.values(ds, H.Tpls(n, ds, hs), Name(ds, d), d, at), B.book.entries(n, ds, hs), p, u, b, has)
+    u2 => t => e => own.part(ds, H.Tpls(n, ds, hs), Name(ds, d), u2, t, (%Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(ds, Name(ds, d))), Dr.Info.ds(S.Def.info(ds, d)), Kn.args(ds, Name(ds, d), d, at)) : {D.Value.tpl(_, Name(ds, d), u2) == Some{t} : Maybe<&2, Dr.Tpl>}; e)), B.book.entries(n, ds, hs), p, u, b, has)

@@ -12,6 +12,7 @@ import ../../Emit/impl.bend as Em
 import ../../shared/flo.bend as Fo
 import ../../Link/impl.bend as Lk
 import ./status_code.bend as Sc
+import ../../../../Shared/proofs/split.bend as By
 
 def le.two(+a: Nat, +b: Nat, +c: Nat, +d: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(c, d) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, c), Nat.add(b, d)) == True{} : Bool}:
   Kt.le.trans(Nat.add(a, c), Nat.add(b, c), Nat.add(b, d), Sc.le.mono.l(a, b, c, h), Kt.le.mono(b, c, d, g))
@@ -40,26 +41,6 @@ def sleb.le(n: Nat, +hi: U32, +lo: U32) -> {Nat.is_le(Sc.Sleb.room(n, hi, lo), n
     case 1n++p:
       %Sc.sleb.if(p, U32.is_zero(hi) && U32.is_lt(lo, 64), hi, lo) : {Nat.is_le(_, 1n+p) == True{} : Bool}
       room.if(U32.is_zero(hi) && U32.is_lt(lo, 64), Sc.Sleb.room(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)), p, sleb.le(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo)))
-
-def fn.le(f: Nt.Fn) -> {Nat.is_le(Sc.Fn.size(f), 5n) == True{} : Bool}:
-  match f:
-    case Nt.Fn.def{_, _, _}:
-      {==}
-    case Nt.Fn.rt{+u}:
-      room.le(5n, U32.from_nat(u))
-
-def mask.le(m: Em.Mask) -> {Nat.is_le(Sc.Mask.size(m), 6n) == True{} : Bool}:
-  match m:
-    case Em.Mask.none{}:
-      {==}
-    case Em.Mask.aligned{}:
-      {==}
-    case Em.Mask.high{}:
-      {==}
-    case Em.Mask.no_data{}:
-      {==}
-    case Em.Mask.no_u{}:
-      {==}
 
 # Codes
 # -----
@@ -223,11 +204,11 @@ def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs
     case Con{Em.Instr.br{+u}, +rest}:
       le.two(Lk.Uleb.room(u), 5n, Sc.Code.size(rest), Code.most(rest), room.le(5n, u), code.le(rest))
     case Con{Em.Instr.jump{+f}, +rest}:
-      le.two(Sc.Fn.size(f), 5n, Sc.Code.size(rest), Code.most(rest), fn.le(f), code.le(rest))
+      le.two(Sc.Fn.size(f), 5n, Sc.Code.size(rest), Code.most(rest), {\{Nt.Fn.def: _ => _ => _ => {==}; \{Nt.Fn.rt: +u2 => room.le(5n, U32.from_nat(u2)); \{}}} : @f2: Nt.Fn -> {Nat.is_le(Sc.Fn.size(f2), 5n) == True{} : Bool}}(f), code.le(rest))
     case Con{Em.Instr.goto{+y}, +rest}:
       le.two(Lk.Uleb.room(y), 5n, 1n+Sc.Code.size(rest), 1n+Code.most(rest), room.le(5n, y), code.le(rest))
     case Con{Em.Instr.mask{+m}, +rest}:
-      le.two(Sc.Mask.size(m), 6n, Sc.Code.size(rest), Code.most(rest), mask.le(m), code.le(rest))
+      le.two(Sc.Mask.size(m), 6n, Sc.Code.size(rest), Code.most(rest), {\{Em.Mask.none: {==}; \{Em.Mask.aligned: {==}; \{Em.Mask.high: {==}; \{Em.Mask.no_data: {==}; \{Em.Mask.no_u: {==}; \{}}}}}} : @m2: Em.Mask -> {Nat.is_le(Sc.Mask.size(m2), 6n) == True{} : Bool}}(m), code.le(rest))
     case Con{Em.Instr.i32{_}, +rest}:
       code.le(rest)
     case Con{Em.Instr.lab{_}, +rest}:
@@ -251,16 +232,6 @@ def code.le(xs: List<&2, Em.Instr>) -> {Nat.is_le(Sc.Code.size(xs), Code.most(xs
     case Con{Em.Instr.flat_grow{}, +rest}:
       code.le(rest)
 
-# Functions
-# ---------
-
-def locals.le(ls: Maybe<&2, U32>) -> {Nat.is_le(Sc.Locals.size(ls), 7n) == True{} : Bool}:
-  match ls:
-    case None{}:
-      {==}
-    case Some{+n}:
-      le.two(Lk.Uleb.room(n), 5n, 1n, 1n, room.le(5n, n), {==})
-
 # at most how many bytes the function b is, with its size before it
 def Fun.most(b: Em.Body) -> Nat:
   match b:
@@ -281,5 +252,5 @@ def fun.le(b: Em.Body) -> {Nat.is_le(Lk.Sized.room(Sc.Fun.size(b)), Fun.most(b))
   match b:
     case Em.Body{_, +ls, +xs}:
       +c = Nat.add(Sc.Code.size(xs), 1n)
-      sized.le(Nat.add(Sc.Locals.size(ls), c), 8n+Code.most(xs), le.two(Sc.Locals.size(ls), 7n, c, 1n+Code.most(xs), locals.le(ls),
+      sized.le(Nat.add(Sc.Locals.size(ls), c), 8n+Code.most(xs), le.two(Sc.Locals.size(ls), 7n, c, 1n+Code.most(xs), By.maybe(U32, ls, ls2 => {Nat.is_le(Sc.Locals.size(ls2), 7n) == True{} : Bool}, {==}, +n => le.two(Lk.Uleb.room(n), 5n, 1n, 1n, room.le(5n, n), {==})),
         (%Kt.add.comm(1n, Sc.Code.size(xs)) : {Nat.is_le(_, 1n+Code.most(xs)) == True{} : Bool}; code.le(xs))))

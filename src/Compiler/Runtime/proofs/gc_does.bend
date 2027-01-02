@@ -77,10 +77,6 @@ def adr.to(-w: Maybe<&2, Nat>, -v: Nat, -f: Nat -> Nt.Res, -r: Nt.Res, e: {w == 
   %Equal.sym(Maybe<&2, Nat>, w, Some{v}, e) : {Nt.Res.adr(_, f) == r : Nt.Res}
   h
 
-def place.to(-w: Maybe<&2, Nt.Place>, -v: Nt.Place, -f: Nt.Place -> Nt.Res, -r: Nt.Res, e: {w == Some{v} : Maybe<&2, Nt.Place>}, h: {f(v) == r : Nt.Res}) -> {Nt.Res.place(w, f) == r : Nt.Res}:
-  %Equal.sym(Maybe<&2, Nt.Place>, w, Some{v}, e) : {Nt.Res.place(_, f) == r : Nt.Res}
-  h
-
 def state.to(-w: Maybe<&2, Nt.State>, -v: Nt.State, -f: Nt.State -> Nt.Res, -r: Nt.Res, e: {w == Some{v} : Maybe<&2, Nt.State>}, h: {f(v) == r : Nt.Res}) -> {Nt.Res.state(w, f) == r : Nt.Res}:
   %Equal.sym(Maybe<&2, Nt.State>, w, Some{v}, e) : {Nt.Res.state(_, f) == r : Nt.Res}
   h
@@ -89,22 +85,8 @@ def num.to(-w: Maybe<&2, Nt.Wd>, -v: Nat, -f: Nat -> Nt.Res, -r: Nt.Res, e: {w =
   %Equal.sym(Maybe<&2, Nt.Wd>, w, Some{Nt.Wd.num{v}}, e) : {Nt.Res.num(_, f) == r : Nt.Res}
   h
 
-def byte.to(-w: Maybe<&2, Nt.Wd>, -v: Word(8n), -f: Word(8n) -> Nt.Res, -r: Nt.Res, e: {w == Some{Nt.Wd.word{8n, v}} : Maybe<&2, Nt.Wd>}, h: {f(v) == r : Nt.Res}) -> {Nt.Res.byte(w, f) == r : Nt.Res}:
-  %Equal.sym(Maybe<&2, Nt.Wd>, w, Some{Nt.Wd.word{8n, v}}, e) : {Nt.Res.byte(_, f) == r : Nt.Res}
-  h
-
 def made.to(-w: Nt.Made, -v: Nt.Wd, -t: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, -r: Nt.Res, e: {w == Nt.Made{v, t} : Nt.Made}, h: {f(v, t) == r : Nt.Res}) -> {Nt.Res.made(w, f) == r : Nt.Res}:
   %Equal.sym(Nt.Made, w, Nt.Made{v, t}, e) : {Nt.Res.made(_, f) == r : Nt.Res}
-  h
-
-def then.to(-w: Nt.Res, -v: Nt.Wd, -t: Nt.State, -f: Nt.Wd -> Nt.State -> Nt.Res, -r: Nt.Res, e: {w == Nt.Res.ret{v, t} : Nt.Res}, h: {f(v, t) == r : Nt.Res}) -> {Nt.Res.then(w, f) == r : Nt.Res}:
-  %Equal.sym(Nt.Res, w, Nt.Res.ret{v, t}, e) : {Nt.Res.then(_, f) == r : Nt.Res}
-  h
-
-def need.to(-w: Nt.Res, -v: Nt.Wd, -t: Nt.State, -b: Bool, -f: Nt.Wd -> Nt.State -> Nt.Res, -r: Nt.Res, e: {w == Nt.Res.ret{v, t} : Nt.Res}, g: {Nt.Test.run(Nt.Test.none{}, v, v) == Some{b} : Maybe<&2, Bool>},
-  h: {Nt.Res.need.if(Some{b}, v, t, f) == r : Nt.Res}) -> {Nt.Res.need(w, f) == r : Nt.Res}:
-  %Equal.sym(Nt.Res, w, Nt.Res.ret{v, t}, e) : {Nt.Res.need(_, f) == r : Nt.Res}
-  %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.none{}, v, v), Some{b}, g) : {Nt.Res.need.if(_, v, t, f) == r : Nt.Res}
   h
 
 def if.to(-w: Maybe<&2, Bool>, -b: Bool, -f: Unit -> Nt.Res, -g: Unit -> Nt.Res, -r: Nt.Res, e: {w == Some{b} : Maybe<&2, Bool>}, h: {Nt.Res.if(Some{b}, f, g) == r : Nt.Res}) -> {Nt.Res.if(w, f, g) == r : Nt.Res}:
@@ -132,7 +114,8 @@ def code.then(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -v: Nt.Wd, -t: Nt.Stat
   {Nt.Res.code(m, b => Nt.Res.then(g(b), f)) == r : Nt.Res}:
   match m:
     case Some{+c}:
-      then.to(g(c), v, t, f, r, e, h)
+      %Equal.sym(Nt.Res, g(c), Nt.Res.ret{v, t}, e) : {Nt.Res.then(_, f) == r : Nt.Res}
+      h
     case None{}:
       K.ft({Nt.Res.wrong{} == r : Nt.Res}, Equal.cong(Nt.Res, Bool, x => is_wrong(x), Nt.Res.wrong{}, Nt.Res.ret{v, t}, e))
 
@@ -140,7 +123,9 @@ def code.need(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -v: Nt.Wd, -t: Nt.Stat
   n: {Nt.Test.run(Nt.Test.none{}, v, v) == Some{b} : Maybe<&2, Bool>}, h: {Nt.Res.need.if(Some{b}, v, t, f) == r : Nt.Res}) -> {Nt.Res.code(m, c => Nt.Res.need(g(c), f)) == r : Nt.Res}:
   match m:
     case Some{+c}:
-      need.to(g(c), v, t, b, f, r, e, n, h)
+      %Equal.sym(Nt.Res, g(c), Nt.Res.ret{v, t}, e) : {Nt.Res.need(_, f) == r : Nt.Res}
+      %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.none{}, v, v), Some{b}, n) : {Nt.Res.need.if(_, v, t, f) == r : Nt.Res}
+      h
     case None{}:
       K.ft({Nt.Res.wrong{} == r : Nt.Res}, Equal.cong(Nt.Res, Bool, x => is_wrong(x), Nt.Res.wrong{}, Nt.Res.ret{v, t}, e))
 
@@ -165,9 +150,9 @@ def does.ok(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2
     case Nt.Ins.set{+i, +e, +d} Tuple{+w, Tuple{g, k}}:
       word.to(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(1n+q, d, ls, Nt.State.set(s, i, w), fs), r, g, does.ok(d, q, ls, Nt.State.set(s, i, w), fs, r, k))
     case Nt.Ins.put{+a, +x, +e, +d} Tuple{+p, Tuple{+b, Tuple{+t, Tuple{g1, Tuple{g2, Tuple{g3, k}}}}}}:
-      place.to(Nt.Wd.place(Nt.State.exp(s, a, ls), Nt.State.exp(s, x, ls)), p, p => Nt.Res.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, p, b), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs))), r, g1,
-        byte.to(Nt.State.exp(s, e, ls), b, b => Nt.Res.state(Nt.State.put(s, p, b), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), r, g2,
-          state.to(Nt.State.put(s, p, b), t, s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), r, g3, does.ok(d, q, ls, t, fs, r, k))))
+      %Equal.sym(Maybe<&2, Nt.Place>, Nt.Wd.place(Nt.State.exp(s, a, ls), Nt.State.exp(s, x, ls)), Some{p}, g1) : {Nt.Res.place(_, p => Nt.Res.byte(Nt.State.exp(s, e, ls), b => Nt.Res.state(Nt.State.put(s, p, b), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)))) == r : Nt.Res}
+      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, e, ls), Some{Nt.Wd.word{8n, b}}, g2) : {Nt.Res.byte(_, b => Nt.Res.state(Nt.State.put(s, p, b), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs))) == r : Nt.Res}
+      state.to(Nt.State.put(s, p, b), t, s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), r, g3, does.ok(d, q, ls, t, fs, r, k))
     case Nt.Ins.grow{+e, +d} Tuple{+n, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}}:
       num.to(Nt.State.exp(s, e, ls), n, n => Nt.Res.made(Nt.State.grow(s, n), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)), r, g1,
         made.to(Nt.State.grow(s, n), w, t, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))

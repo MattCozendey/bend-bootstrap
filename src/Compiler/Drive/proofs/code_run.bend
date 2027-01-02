@@ -48,18 +48,6 @@ def Gets(-kd: List<&2, Cd.Def>, -s: Cd.State, -t: Cd.State) -> Data:
 def gets.refl(-kd: List<&2, Cd.Def>, -s: Cd.State) -> Gets(kd, s, s):
   (0n, {==})
 
-def gets.trans(+kd: List<&2, Cd.Def>, +a: Cd.State, -b: Cd.State, -c: Cd.State, h: Gets(kd, a, b), g: Gets(kd, b, c)) -> Gets(kd, a, c):
-  (+i, e) = h
-  (+j, f) = g
-  (Nat.add(i, j), Equal.trans(Cd.Step, Cd.State.run(Nat.add(i, j), kd, Cd.Step.next{a}), Cd.State.run(j, kd, Cd.State.run(i, kd, Cd.Step.next{a})), Cd.Step.next{c},
-    K.run_add(i, j, kd, Cd.Step.next{a}),
-    (%Equal.sym(Cd.Step, Cd.State.run(i, kd, Cd.Step.next{a}), Cd.Step.next{b}, e) : {Cd.State.run(j, kd, _) == Cd.Step.next{c} : Cd.Step}; f)))
-
-# the first step goes to b
-def gets.step(+kd: List<&2, Cd.Def>, +a: Cd.State, -b: Cd.State, -c: Cd.State, e: {Cd.State.step(kd, a) == Cd.Step.next{b} : Cd.Step}, g: Gets(kd, b, c)) -> Gets(kd, a, c):
-  (+j, f) = g
-  (1n+j, (%Equal.sym(Cd.Step, Cd.State.step(kd, a), Cd.Step.next{b}, e) : {Cd.State.run(j, kd, _) == Cd.Step.next{c} : Cd.Step}; f))
-
 # the run from the state s gets to a state that ends with the value v, and holds its
 # words and those of the frames fs
 def Ends(-kd: List<&2, Cd.Def>, -s: Cd.State, -v: Cd.Val, -fs: List<&2, Cd.Frame>) -> Data:
@@ -68,19 +56,14 @@ def Ends(-kd: List<&2, Cd.Def>, -s: Cd.State, -v: Cd.Val, -fs: List<&2, Cd.Frame
 def ends.step(+kd: List<&2, Cd.Def>, +a: Cd.State, -b: Cd.State, -v: Cd.Val, -fs: List<&2, Cd.Frame>, e: {Cd.State.step(kd, a) == Cd.Step.next{b} : Cd.Step}, h: Ends(kd, b, v, fs)) -> Ends(kd, a, v, fs):
   (+t, p) = h
   (g, q) = p
-  (t, (gets.step(kd, a, b, t, e, g), q))
-
-def ends.gets(+kd: List<&2, Cd.Def>, +a: Cd.State, -b: Cd.State, -v: Cd.Val, -fs: List<&2, Cd.Frame>, g: Gets(kd, a, b), h: Ends(kd, b, v, fs)) -> Ends(kd, a, v, fs):
-  (+t, p) = h
-  (f, q) = p
-  (t, (gets.trans(kd, a, b, t, g, f), q))
+  (t, ({\{Tuple: +j => f => (1n+j, (%Equal.sym(Cd.Step, Cd.State.step(kd, a), Cd.Step.next{b}, e) : {Cd.State.run(j, kd, _) == Cd.Step.next{t} : Cd.Step}; f)); \{}} : @g2: Gets(kd, b, t) -> Gets(kd, a, t)}(g), q))
 
 # s ends with a value that a frame gets, which goes on with b
 def ends.then(+kd: List<&2, Cd.Def>, +s: Cd.State, -u: Cd.Val, -gs: List<&2, Cd.Frame>, +b: Cd.State, -v: Cd.Val, -fs: List<&2, Cd.Frame>, h: Ends(kd, s, u, gs),
   e: {Cd.Step.ret(u, gs) == Cd.Step.next{b} : Cd.Step}, g: Ends(kd, b, v, fs)) -> Ends(kd, s, v, fs):
   Ki.sig.use(Cd.State, t => R.P3(Gets(kd, s, t), {Cd.State.step(kd, t) == Cd.Step.ret(u, gs) : Cd.Step}, {Sp.State.words(kd, t) == Some{R.Hands(u, gs)} : Maybe<&2, Nat>}), Ends(kd, s, v, fs), h,
     t => p => Ki.p3.use(Gets(kd, s, t), {Cd.State.step(kd, t) == Cd.Step.ret(u, gs) : Cd.Step}, {Sp.State.words(kd, t) == Some{R.Hands(u, gs)} : Maybe<&2, Nat>}, Ends(kd, s, v, fs), p,
-      p1 => p2 => _ => ends.gets(kd, s, t, v, fs, p1, ends.step(kd, t, b, v, fs, Equal.trans(Cd.Step, Cd.State.step(kd, t), Cd.Step.ret(u, gs), Cd.Step.next{b}, p2, e), g))))
+      p1 => p2 => _ => {\{Tuple: +t2 => \{Tuple: f => q => (t2, ({\{Tuple: +i => e2 => \{Tuple: +j => f2 => (Nat.add(i, j), Equal.trans(Cd.Step, Cd.State.run(Nat.add(i, j), kd, Cd.Step.next{s}), Cd.State.run(j, kd, Cd.State.run(i, kd, Cd.Step.next{s})), Cd.Step.next{t2}, K.run_add(i, j, kd, Cd.Step.next{s}), (%Equal.sym(Cd.Step, Cd.State.run(i, kd, Cd.Step.next{s}), Cd.Step.next{t}, e2) : {Cd.State.run(j, kd, _) == Cd.Step.next{t2} : Cd.Step}; f2))); \{}}; \{}} : @h2: Gets(kd, s, t) -> @g2: Gets(kd, t, t2) -> Gets(kd, s, t2)}(p1, f), q)); \{}}; \{}} : @h3: Ends(kd, t, v, fs) -> Ends(kd, s, v, fs)}(ends.step(kd, t, b, v, fs, Equal.trans(Cd.Step, Cd.State.step(kd, t), Cd.Step.ret(u, gs), Cd.Step.next{b}, p2, e), g))))
 
 # Pairs
 # -----
@@ -212,17 +195,12 @@ def at.next(x: R.Cx, +n: Nat, +t: Cd.State, e: {R.Cx.at(x, n) == Cd.Step.next{t}
     case R.Cx{+E, +s0, _, _, _, _}:
       run.next(n, D.Env.defs(E), s0, t, e)
 
-def run.gets(+kd: List<&2, Cd.Def>, +s0: Cd.Step, +n: Nat, +s: Cd.State, +t: Cd.State, e: {Cd.State.run(n, kd, s0) == Cd.Step.next{s} : Cd.Step}, g: Gets(kd, s, t)) ->
-  Sigma<&2, &2, Nat, j => {Cd.State.run(Nat.add(n, j), kd, s0) == Cd.Step.next{t} : Cd.Step}>:
-  (+j, f) = g
-  (j, Equal.trans(Cd.Step, Cd.State.run(Nat.add(n, j), kd, s0), Cd.State.run(j, kd, Cd.State.run(n, kd, s0)), Cd.Step.next{t}, K.run_add(n, j, kd, s0),
-    (%Equal.sym(Cd.Step, Cd.State.run(n, kd, s0), Cd.Step.next{s}, e) : {Cd.State.run(j, kd, _) == Cd.Step.next{t} : Cd.Step}; f)))
-
 def at.gets(x: R.Cx, +n: Nat, +s: Cd.State, +t: Cd.State, e: {R.Cx.at(x, n) == Cd.Step.next{s} : Cd.Step}, g: Gets(R.Cx.defs(x), s, t)) ->
   Sigma<&2, &2, Nat, j => {R.Cx.at(x, Nat.add(n, j)) == Cd.Step.next{t} : Cd.Step}>:
   match x:
     case R.Cx{+E, +s0, _, _, _, _}:
-      run.gets(D.Env.defs(E), s0, n, s, t, e, g)
+      (+j2, f) = g
+      (j2, Equal.trans(Cd.Step, Cd.State.run(Nat.add(n, j2), D.Env.defs(E), s0), Cd.State.run(j2, D.Env.defs(E), Cd.State.run(n, D.Env.defs(E), s0)), Cd.Step.next{t}, K.run_add(n, j2, D.Env.defs(E), s0), (%Equal.sym(Cd.Step, Cd.State.run(n, D.Env.defs(E), s0), Cd.Step.next{s}, e) : {Cd.State.run(j2, D.Env.defs(E), _) == Cd.Step.next{t} : Cd.Step}; f)))
 
 # Memory
 # ------

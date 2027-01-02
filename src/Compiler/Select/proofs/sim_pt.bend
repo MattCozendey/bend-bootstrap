@@ -12,16 +12,10 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_heap.bend as Sh
 import ./sim_env.bend as Se
+import ../../../Shared/proofs/split.bend as By
 
 # Trees
 # -----
-
-def ctor.value(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree) -> Ss.T(Sh.Is.value(Re.Ctor.tree(n, k, d, xs))):
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def held.value(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, h: Ss.T(Gc.Wd.is_plain(w))) -> Ss.T(Sh.Is.value(Re.Held.tree(n, w, t, f, xs))):
   match n:
@@ -30,42 +24,39 @@ def held.value(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, h: Ss.T(
     case 1n+_:
       {==}
 
-def list.value(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, h: Ss.T(Sh.Is.value(x))) -> Ss.T(Sh.Is.value(Re.List.tree(b, x, y))):
-  match b:
-    case Fl.Val.nil{}:
-      h
-    case Fl.Val.con{_, _}:
-      {==}
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-
 # each value has a tree that one word holds
 def tree.value(v: Fl.Val) -> Ss.T(Sh.Is.value(Re.Tree.of(v))):
   match v:
     case Fl.Val.con{+a, +b}:
-      list.value(b, Re.Tree.of(a), Re.Tree.of(b), tree.value(a))
+      match b:
+        case Fl.Val.nil{}:
+          tree.value(a)
+        case Fl.Val.con{_, _}:
+          {==}
+        case Fl.Val.lab{_}:
+          {==}
+        case Fl.Val.rfl{}:
+          {==}
+        case Fl.Val.opq{}:
+          {==}
+        case Fl.Val.tup{_, _, _}:
+          {==}
+        case Fl.Val.ctor{_, _}:
+          {==}
+        case Fl.Val.nat{_}:
+          {==}
+        case Fl.Val.u32{_}:
+          {==}
+        case Fl.Val.word{_, _}:
+          {==}
+        case Fl.Val.odd{_}:
+          {==}
+        case Fl.Val.fun{_, _}:
+          {==}
+        case Fl.Val.exp{_, _}:
+          {==}
     case Fl.Val.ctor{+k, +vs}:
-      ctor.value(Fl.Val.length(vs), k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}))
+      By.nat(Fl.Val.length(vs), n => Ss.T(Sh.Is.value(Re.Ctor.tree(n, k, Fl.Val.is_data(v), Re.Val.tree(vs, True{})))), {==}, _ => {==})
     case Fl.Val.fun{+f, +vs}:
       held.value(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==})
     case Fl.Val.exp{+f, +vs}:

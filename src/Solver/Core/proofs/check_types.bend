@@ -18,6 +18,7 @@ import ./subst.bend as Su
 import ./eval.bend as El
 import ./check_base.bend as B
 import ./check_cod.bend as Cd
+import ../../../Shared/proofs/split.bend as By
 
 # Types in their weak heads
 # =========================
@@ -137,39 +138,12 @@ def inst_valued(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.C
       %Equal.sym(Bk.Term, R, Ev.Term.subst(T, es, 0n), eT) : St.Ran<c, w, m, E.Inst.of(St.st(m), t, e), X => Sl.Tight(X), X => {X == _ : Bk.Term}>
       Su.inst(c, w, m, ok, hc, t, e, T, es, pt, pe, cv)
 
-def got_go(way: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.go(way, St.st(m), t, e), R>:
-  match way:
-    case 0n:
-      GotIs{w, m, t, e, R, {==}, ok, Sl.later_refl(w, m), p, St.May.yes{MF.Run.refl{{==}}}}
-    case 1n+_:
-      got_weak(c, w, m, hc, ba, R, E.Inst.of(St.st(m), t, e), inst_valued(c, w, m, ok, hc, t, e, R, p))
-
-def got_type(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.type(St.st(m), t, e), R>:
-  got_go(Bool.pick(Nat, Ch.Kind.is_type(S.Ref.kind(t)), 0n, 1n), c, w, m, ok, hc, ba, t, e, R, p)
-
-# The parts of a ∀, of a Σ and of an equation
-# -------------------------------------------
-
-def quan_is.at(b0: Bool, b1: Bool) -> B.IsQuan(SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{})):
-  match b0 b1:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
-def quan_is.go(+q: U32, s: SB.Shape2<q>) -> B.IsQuan(q):
-  match s:
-    case SB.Shape2{+b0, +b1, +e}:
-      %Equal.sym(U32, q, SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.IsQuan(_)
-      quan_is.at(b0, b1)
+def got_type(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +e: List<&2, U32>, +R: Bk.Term, +p: B.Valued<c, w, t, e, R>) -> GotIs<c, w, m, Ch.Got.type(St.st(m), t, e), R>:
+  By.nat(Bool.pick(Nat, Ch.Kind.is_type(S.Ref.kind(t)), 0n, 1n), way => GotIs<c, w, m, Ch.Got.go(way, St.st(m), t, e), R>, GotIs{w, m, t, e, R, {==}, ok, Sl.later_refl(w, m), p, St.May.yes{MF.Run.refl{{==}}}}, _ => got_weak(c, w, m, hc, ba, R, E.Inst.of(St.st(m), t, e), inst_valued(c, w, m, ok, hc, t, e, R, p)))
 
 # the quantity of a row
 def quan_is(+n: U32) -> B.IsQuan(S.Quan.of(n)):
-  quan_is.go(S.Quan.of(n), SB.shape2(S.Quan.of(n), SB.mquan_fits(n), SB.bits(S.Quan.of(n))))
+  {\{SB.Shape2: +b0 => +b1 => +e => (%Equal.sym(U32, S.Quan.of(n), SB.W(b0, b1, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : B.IsQuan(_); {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @b02: Bool -> @b12: Bool -> B.IsQuan(SB.W(b02, b12, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))}(b0, b1)); \{}} : @s2: SB.Shape2<S.Quan.of(n)> -> B.IsQuan(S.Quan.of(n))}(SB.shape2(S.Quan.of(n), SB.mquan_fits(n), SB.bits(S.Quan.of(n))))
 
 def quan_same(+n: U32) -> {Mg.Quan.of(S.Quan.of(n)) == Mg.Quan.of(n) : Bk.Quan}:
   Equal.cong(U32, Bk.Quan, x => Mg.Quan.up(U32.to_nat(x)), S.Quan.of(S.Quan.of(n)), S.Quan.of(n), quan_is(n))

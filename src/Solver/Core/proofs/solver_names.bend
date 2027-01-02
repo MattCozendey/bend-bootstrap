@@ -9,6 +9,7 @@ import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ./solver_every.bend as E
+import ../../../Shared/proofs/split.bend as By
 
 # The names in a term and in a book
 # =================================
@@ -38,14 +39,11 @@ def or_has(a: Bool, -b: Bool, -G: Data, h: {Bool.or(a, b) == True{} : Bool}, l: 
     case False{}:
       r(h)
 
-def has_eq(+ks: List<&2, List<&2, Word(8n)>>, +n: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, h: Has(ks, n), e: {Sd.Name.is_eq(n, k) == True{} : Bool}) -> Has(ks, k):
-  %Np.name.eq(n, k, e) : {Th.Names.has(ks, _) == True{} : Bool}
-  h
-
 def named_within(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +w: {Sl.Term.within(t, ks) == True{} : Bool}, h: {Sp.Term.names_it(t, k) == True{} : Bool}) -> Has(ks, k):
   match t:
     case Bk.Term.Ref{+n}:
-      has_eq(ks, n, k, w, h)
+      %Np.name.eq(n, k, h) : {Th.Names.has(ks, _) == True{} : Bool}
+      w
     case Bk.Term.Ann{+t1, +t2}:
       or_has(Sp.Term.names_it(t1, k), Sp.Term.names_it(t2, k), Has(ks, k), h, x2 => named_within(t1, ks, k, K.and.l(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), x2), y2 => named_within(t2, ks, k, K.and.r(Sl.Term.within(t1, ks), Sl.Term.within(t2, ks), w), y2))
     case Bk.Term.Let{_, +t1, +t2}:
@@ -120,34 +118,8 @@ type Bad<-names: Nm.Trie<Bool>, -here: Bool, -rest: Maybe<&2, V.Misnamed>, -m: V
   Bad.here{e: {here == True{} : Bool}, ok: Misnamed.Ok(names, m)}
   Bad.rest{e: {rest == Some{m} : Maybe<&2, V.Misnamed>}}
 
-def some_or(x: Maybe<&2, V.Misnamed>, d: V.Misnamed) -> V.Misnamed:
-  match x:
-    case Some{a}:
-      a
-    case None{}:
-      d
-
 def some_eq(+a: V.Misnamed, -b: V.Misnamed, h: {Some{a} == Some{b} : Maybe<&2, V.Misnamed>}) -> {a == b : V.Misnamed}:
-  Equal.cong(Maybe<&2, V.Misnamed>, V.Misnamed, x => some_or(x, a), Some{a}, Some{b}, h)
-
-def name_bad(+names: Nm.Trie<Bool>, +k: List<&2, Word(8n)>, x: Maybe<&2, Bool>, -rest: Maybe<&2, V.Misnamed>, +m: V.Misnamed, ex: {Nm.Trie.get(Bool, k, names) == x : Maybe<&2, Bool>},
-  h: {V.Name.bad(x, k, rest) == Some{m} : Maybe<&2, V.Misnamed>}) -> Bad<names, Sd.Name.is_eq(k, Misnamed.k(m)), rest, m>:
-  match x:
-    case Some{False{}}:
-      Bad.rest{h}
-    case Some{True{}}:
-      %some_eq(V.Misnamed{True{}, k}, m, h) : Bad<names, Sd.Name.is_eq(k, Misnamed.k(_)), rest, _>
-      Bad.here{Np.name.refl(k), ex}
-    case None{}:
-      %some_eq(V.Misnamed{False{}, k}, m, h) : Bad<names, Sd.Name.is_eq(k, Misnamed.k(_)), rest, _>
-      Bad.here{Np.name.refl(k), ex}
-
-def bad_right(-names: Nm.Trie<Bool>, a: Bool, -b: Bool, -rest: Maybe<&2, V.Misnamed>, -m: V.Misnamed, x: Bad<names, b, rest, m>) -> Bad<names, Bool.or(a, b), rest, m>:
-  match x:
-    case Bad.here{e, ok}:
-      Bad.here{or.r(a, b, e), ok}
-    case Bad.rest{_}:
-      x
+  Equal.cong(Maybe<&2, V.Misnamed>, V.Misnamed, x => By.maybe(V.Misnamed, x, x2 => V.Misnamed, a, a2 => a2), Some{a}, Some{b}, h)
 
 # a names it, or else what follows a says who does
 def bad_then(-names: Nm.Trie<Bool>, a: Bool, -b: Bool, -mid: Maybe<&2, V.Misnamed>, -rest: Maybe<&2, V.Misnamed>, -m: V.Misnamed, x: Bad<names, a, mid, m>,
@@ -156,13 +128,13 @@ def bad_then(-names: Nm.Trie<Bool>, a: Bool, -b: Bool, -mid: Maybe<&2, V.Misname
     case Bad.here{e, ok}:
       Bad.here{or.l(a, b, e), ok}
     case Bad.rest{e}:
-      bad_right(names, a, b, rest, m, go(e))
+      {\{Bad.here: e2 => ok2 => Bad.here{or.r(a, b, e2), ok2}; \{Bad.rest: +w2976 => Bad.rest{w2976}; \{}}} : @x2: Bad<names, b, rest, m> -> Bad<names, Bool.or(a, b), rest, m>}(go(e))
 
 def term_bad(t: Bk.Term, +names: Nm.Trie<Bool>, -rest: Maybe<&2, V.Misnamed>, +m: V.Misnamed, h: {V.Term.bad(t, names, rest) == Some{m} : Maybe<&2, V.Misnamed>}) ->
   Bad<names, Sp.Term.names_it(t, Misnamed.k(m)), rest, m>:
   match t:
     case Bk.Term.Ref{+k}:
-      name_bad(names, k, Nm.Trie.get(Bool, k, names), rest, m, {==}, h)
+      {\{Some: \{False: ex2 => h2 => Bad.rest{h2}; \{True: ex2 => h2 => (%some_eq(V.Misnamed{True{}, k}, m, h2) : Bad<names, Sd.Name.is_eq(k, Misnamed.k(_)), rest, _>; Bad.here{Np.name.refl(k), ex2}); \{}}}; \{None: ex2 => h2 => (%some_eq(V.Misnamed{False{}, k}, m, h2) : Bad<names, Sd.Name.is_eq(k, Misnamed.k(_)), rest, _>; Bad.here{Np.name.refl(k), ex2}); \{}}} : @x4: Maybe<&2, Bool> -> @ex2: {Nm.Trie.get(Bool, k, names) == x4 : Maybe<&2, Bool>} -> @h2: {V.Name.bad(x4, k, rest) == Some{m} : Maybe<&2, V.Misnamed>} -> Bad<names, Sd.Name.is_eq(k, Misnamed.k(m)), rest, m>}(Nm.Trie.get(Bool, k, names), {==}, h)
     case Bk.Term.Ann{+t1, +t2}:
       bad_then(names, Sp.Term.names_it(t1, Misnamed.k(m)), Sp.Term.names_it(t2, Misnamed.k(m)), V.Term.bad(t2, names, rest), rest, m, term_bad(t1, names, V.Term.bad(t2, names, rest), m, h), x2 => term_bad(t2, names, rest, m, x2))
     case Bk.Term.Let{_, +t1, +t2}:

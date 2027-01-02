@@ -88,39 +88,6 @@ def flat.dir(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, h: A.Flat.is(f, ds, max
 def not.blk(+n: Nat, +vs: List<&2, A.Ent>, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, e: {A.Log{n, vs} == A.Blk{t, k, es, us} : A.Blk}) -> Empty:
   K.ft(Empty, Equal.cong(A.Blk, Bool, x => Ad.Log.no(x), A.Log{n, vs}, A.Blk{t, k, es, us}, e))
 
-def enter.go(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +b: Nat, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +e: A.Ent, +has: Aw.Has(f, Au.Logged(c, e, A.Ents.end(vs, c)), g), +hc: A.Dir.has(ds, c, A.Log{m, vs}), +hb: A.Dir.has(ds, b, A.Blk{t, k, es, us}),
-  +room: Sp.Le(Nat.add(A.Ent.size(e), A.Ents.end(vs, c)), 3n+Nat.add(m, c)), +flat: A.Flat.is(f, ds, max), l: A.Log.is(ds, Nt.Flat.ws(f)), h: Ad.Changed(ds, Am.Puts(Au.Logged(c, e, A.Ents.end(vs, c)), Nt.Flat.ws(f)), c, A.Log{m, vs}, A.Log{m, Con{e, vs}})) -> Entered(ds, g, max, b, A.Blk{t, k, es, us}, A.Ents.end(vs, c), e):
-  (_, (link0, few0)) = l
-  (+xs, (+in, +sw)) = h
-  +link = {link0 : A.Dir.linked(ds, ds)}
-  +few = {few0 : Sp.Le(A.Dir.vers(ds), A.Dir.ents(ds))}
-  +x = {A.Log{m, vs} : A.Blk}
-  +y = {A.Log{m, Con{e, vs}} : A.Blk}
-  +q = A.Ents.end(vs, c)
-  +af = {({==}, Inr{K.p2.snd({m == m : Nat}, A.Ents.after(vs, vs), Ad.blk.refl(A.Log{m, vs}, c))}) : A.Blk.after(x, y, c)}
-  +da = {Ad.after.blks(ds, xs, Ad.swap.blks(ds, xs, c, x, y, af, sw)) : A.Dir.after(ds, xs)}
-  +lx = {Ad.swap.linked(ds, xs, c, x, y, xs, {==}, Unit{}, sw, Ad.linked.up(ds, ds, xs, da, link)) : A.Dir.linked(xs, xs)}
-  +n = A.Ents.len(vs)
-  +v0 = A.Dir.vers(ds)
-  +v1 = A.Dir.vers(xs)
-  +e0 = A.Dir.ents(ds)
-  +e1 = A.Dir.ents(xs)
-  +hv = {L.eq.le(v1, v0, Ad.swap.vers(ds, xs, c, x, y, sw)) : Sp.Le(v1, v0)}
-  +he = {L.eq.le(1n+Nat.add(n, e0), Nat.add(n, e1), Equal.sym(Nat, Nat.add(n, e1), 1n+Nat.add(n, e0), Ad.swap.ents(ds, xs, c, x, y, sw))) : Sp.Le(1n+Nat.add(n, e0), Nat.add(n, e1))}
-  +more = {L.le([v0, v1, e0, e1, n], [L.F{L.V{1n}, L.V{0n}}, L.F{L.V{0n}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{4n}, L.V{2n}}}, L.P{L.V{4n}, L.V{3n}}}], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, (hv, (few, (he, {==})))) : Sp.Le(1n+v1, e1)}
-  (xs, (swap.flat(f, g, ds, xs, max, Au.Logged(c, e, q), c, x, y, {==}, has, Al.has.from(ds, c, x, hc), Au.logged.inside(c, m, e, q, Am.ents.low(vs, c), L.le([A.Ent.size(e), q, m, c], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, (room, {==}))), hc, af, sw, in, lx, L.le([v1, e1], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (more, {==})), flat),
-    (da, (swap.other(ds, xs, c, x, y, {==}, b, A.Blk{t, k, es, us}, e => not.blk(m, vs, t, k, es, us, e), sw, hb), ((c, (m, (Con{e, vs}, (Ad.swap.has(ds, xs, c, x, y, sw), Inl{({==}, {==})})))), more)))))
-
-# LAW: the words of an entry in the free room of a chunk give one more version of the log
-def ents.fine(e: A.Ent, +vs: List<&2, A.Ent>, h: A.Ents.fine([e]), g: A.Ents.fine(vs)) -> A.Ents.fine(Con{e, vs}):
-  match e h:
-    case A.Ent{_, _, _, _, _} Tuple{l, _}:
-      (l, g)
-
-def log.fine(+m: Nat, +c: Nat, +vs: List<&2, A.Ent>, h: A.Blk.fine(A.Log{m, vs}, c)) -> A.Ents.fine(vs):
-  (_, a) = h
-  a
-
 def enter.flat(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +m: Nat, +vs: List<&2, A.Ent>, +b: Nat, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +e: A.Ent, +has: Aw.Has(f, Au.Logged(c, e, A.Ents.end(vs, c)), g), +hc: A.Dir.has(ds, c, A.Log{m, vs}), +hb: A.Dir.has(ds, b, A.Blk{t, k, es, us}),
   +room: Sp.Le(Nat.add(A.Ent.size(e), A.Ents.end(vs, c)), 3n+Nat.add(m, c)), +fit: A.Ents.fine([e]), +flat: A.Flat.is(f, ds, max)) -> Entered(ds, g, max, b, A.Blk{t, k, es, us}, A.Ents.end(vs, c), e):
   +x = {A.Log{m, vs} : A.Blk}
@@ -129,8 +96,7 @@ def enter.flat(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +
   +in = {flat.dir(f, ds, max, flat) : A.Dir.in(ds, ws)}
   +is0 = {Al.dir.block(ds, ws, c, x, in, hc) : Al.Block.is(x, c, ws, A.Dir.end(ds))}
   +bi = {K.p2.snd(A.Blk.fine(x, c), A.Blk.in(x, ws, c), K.p2.fst(Sp.And(A.Blk.fine(x, c), A.Blk.in(x, ws, c)), Sp.And(Sp.Le(8n, c), Sp.Le(Nat.add(A.Blk.size(x), c), A.Dir.end(ds))), is0)) : A.Blk.in(x, ws, c)}
-  enter.go(f, g, ds, max, c, m, vs, b, t, k, es, us, e, has, hc, hb, room, flat, flat.log(f, ds, max, flat),
-    Ad.dir.push(ds, ws, Au.Logged(c, e, q), c, x, A.Log{m, Con{e, vs}}, {==}, Au.logged.inside(c, m, e, q, Am.ents.low(vs, c), room), (room, ents.fine(e, vs, fit, log.fine(m, c, vs, K.p2.fst(A.Blk.fine(x, c), A.Blk.in(x, ws, c), K.p2.fst(Sp.And(A.Blk.fine(x, c), A.Blk.in(x, ws, c)), Sp.And(Sp.Le(8n, c), Sp.Le(Nat.add(A.Blk.size(x), c), A.Dir.end(ds))), is0))))), Au.log.push(c, m, vs, e, ws, bi), in, hc))
+  {\{Tuple: _ => \{Tuple: link0 => few0 => \{Tuple: +xs => \{Tuple: +in2 => +sw => (+link = {link0 : A.Dir.linked(ds, ds)}; +few = {few0 : Sp.Le(A.Dir.vers(ds), A.Dir.ents(ds))}; +x2 = {A.Log{m, vs} : A.Blk}; +y = {A.Log{m, Con{e, vs}} : A.Blk}; +q2 = A.Ents.end(vs, c); +af = {({==}, Inr{K.p2.snd({m == m : Nat}, A.Ents.after(vs, vs), Ad.blk.refl(A.Log{m, vs}, c))}) : A.Blk.after(x2, y, c)}; +da = {Ad.after.blks(ds, xs, Ad.swap.blks(ds, xs, c, x2, y, af, sw)) : A.Dir.after(ds, xs)}; +lx = {Ad.swap.linked(ds, xs, c, x2, y, xs, {==}, Unit{}, sw, Ad.linked.up(ds, ds, xs, da, link)) : A.Dir.linked(xs, xs)}; +n = A.Ents.len(vs); +v0 = A.Dir.vers(ds); +v1 = A.Dir.vers(xs); +e0 = A.Dir.ents(ds); +e1 = A.Dir.ents(xs); +hv = {L.eq.le(v1, v0, Ad.swap.vers(ds, xs, c, x2, y, sw)) : Sp.Le(v1, v0)}; +he = {L.eq.le(1n+Nat.add(n, e0), Nat.add(n, e1), Equal.sym(Nat, Nat.add(n, e1), 1n+Nat.add(n, e0), Ad.swap.ents(ds, xs, c, x2, y, sw))) : Sp.Le(1n+Nat.add(n, e0), Nat.add(n, e1))}; +more = {L.le([v0, v1, e0, e1, n], [L.F{L.V{1n}, L.V{0n}}, L.F{L.V{0n}, L.V{2n}}, L.F{L.P{L.C{1n}, L.P{L.V{4n}, L.V{2n}}}, L.P{L.V{4n}, L.V{3n}}}], L.P{L.C{1n}, L.V{1n}}, L.V{3n}, (hv, (few, (he, {==})))) : Sp.Le(1n+v1, e1)}; (xs, (swap.flat(f, g, ds, xs, max, Au.Logged(c, e, q2), c, x2, y, {==}, has, Al.has.from(ds, c, x2, hc), Au.logged.inside(c, m, e, q2, Am.ents.low(vs, c), L.le([A.Ent.size(e), q2, m, c], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{3n}, L.P{L.V{2n}, L.V{3n}}}, (room, {==}))), hc, af, sw, in2, lx, L.le([v1, e1], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (more, {==})), flat), (da, (swap.other(ds, xs, c, x2, y, {==}, b, A.Blk{t, k, es, us}, e2 => not.blk(m, vs, t, k, es, us, e2), sw, hb), ((c, (m, (Con{e, vs}, (Ad.swap.has(ds, xs, c, x2, y, sw), Inl{({==}, {==})})))), more)))))); \{}}; \{}}; \{}}; \{}} : @l2: A.Log.is(ds, Nt.Flat.ws(f)) -> @h2: Ad.Changed(ds, Am.Puts(Au.Logged(c, e, A.Ents.end(vs, c)), Nt.Flat.ws(f)), c, A.Log{m, vs}, A.Log{m, Con{e, vs}}) -> Entered(ds, g, max, b, A.Blk{t, k, es, us}, A.Ents.end(vs, c), e)}(flat.log(f, ds, max, flat), Ad.dir.push(ds, ws, Au.Logged(c, e, q), c, x, A.Log{m, Con{e, vs}}, {==}, Au.logged.inside(c, m, e, q, Am.ents.low(vs, c), room), (room, {\{A.Ent: _ => _ => _ => _ => _ => \{Tuple: l => _ => (l, {\{Tuple: _ => a => a; \{}} : @h4: A.Blk.fine(A.Log{m, vs}, c) -> A.Ents.fine(vs)}(K.p2.fst(A.Blk.fine(x, c), A.Blk.in(x, ws, c), K.p2.fst(Sp.And(A.Blk.fine(x, c), A.Blk.in(x, ws, c)), Sp.And(Sp.Le(8n, c), Sp.Le(Nat.add(A.Blk.size(x), c), A.Dir.end(ds))), is0)))); \{}}; \{}} : @e3: A.Ent -> @h3: A.Ents.fine([e3]) -> A.Ents.fine(Con{e3, vs})}(e, fit)), Au.log.push(c, m, vs, e, ws, bi), in, hc))
 
 # The block
 # ---------
@@ -138,25 +104,6 @@ def enter.flat(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +c: Nat, +
 # the block at b is y
 def Newest(+ds: List<&2, A.Blk>, +g: Nt.Wd, +max: Nat, +b: Nat, +y: A.Blk) -> Data:
   Hp.Ex(List<&2, A.Blk>, xs => Sp.And(A.Flat.is(g, xs, max), Sp.And(A.Dir.after(ds, xs), A.Dir.has(xs, b, y))))
-
-def newer.go(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +b: Nat, +t: A.Sh, +k: Nat, +es: List<&2, A.Row()>, +us: List<&2, A.Old>, +q: Nat, +j: Nat, +w: A.Row(), +v: A.Row(), +has: Aw.Has(f, Au.Newer(A.Sh.r(t), b, j, v, q), g), +hb: A.Dir.has(ds, b, A.Blk{t, k, es, us}), +ins: Au.Inside(Au.Newer(A.Sh.r(t), b, j, v, q), b, Nat.add(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), b)),
-  +af: A.Blk.after(A.Blk{t, k, es, us}, Au.Pushed(t, k, es, us, q, j, w, v), b), +logs: A.Dir.logs(ds, q, A.Ent{t, b, A.Olds.top(us, 2n+b), j, w}), +more: Sp.Le(1n+A.Dir.vers(ds), A.Dir.ents(ds)), +flat: A.Flat.is(f, ds, max), l: A.Log.is(ds, Nt.Flat.ws(f)),
-  h: Ad.Changed(ds, Am.Puts(Au.Newer(A.Sh.r(t), b, j, v, q), Nt.Flat.ws(f)), b, A.Blk{t, k, es, us}, Au.Pushed(t, k, es, us, q, j, w, v))) -> Newest(ds, g, max, b, Au.Pushed(t, k, es, us, q, j, w, v)):
-  (_, (+link, _)) = l
-  (+xs, (+in, +sw)) = h
-  +x = {A.Blk{t, k, es, us} : A.Blk}
-  +y = {Au.Pushed(t, k, es, us, q, j, w, v) : A.Blk}
-  +da = {Ad.after.blks(ds, xs, Ad.swap.blks(ds, xs, b, x, y, af, sw)) : A.Dir.after(ds, xs)}
-  +lk = {(Ad.logs.up(ds, xs, q, A.Ent{t, b, A.Olds.top(us, 2n+b), j, w}, da, logs), Ad.olds.up(t, us, b, ds, xs, da, linked.at(ds, ds, b, x, link, hb))) : A.Blk.linked(y, b, xs)}
-  +lx = {Ad.swap.linked(ds, xs, b, x, y, xs, {==}, lk, sw, Ad.linked.up(ds, ds, xs, da, link)) : A.Dir.linked(xs, xs)}
-  +n = A.Olds.len(us)
-  +v0 = A.Dir.vers(ds)
-  +v1 = A.Dir.vers(xs)
-  +e0 = A.Dir.ents(ds)
-  +e1 = A.Dir.ents(xs)
-  +hv = {L.eq.le(Nat.add(n, v1), 1n+Nat.add(n, v0), Ad.swap.vers(ds, xs, b, x, y, sw)) : Sp.Le(Nat.add(n, v1), 1n+Nat.add(n, v0))}
-  +he = {L.eq.le(e0, e1, Equal.sym(Nat, e1, e0, Ad.swap.ents(ds, xs, b, x, y, sw))) : Sp.Le(e0, e1)}
-  (xs, (swap.flat(f, g, ds, xs, max, Au.Newer(A.Sh.r(t), b, j, v, q), b, x, y, {==}, has, Al.has.from(ds, b, x, hb), ins, hb, af, sw, in, lx, L.le([v0, v1, e0, e1, n], [L.F{L.P{L.V{4n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.V{4n}, L.V{0n}}}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.V{1n}, L.V{3n}, (hv, (more, (he, {==})))), flat), (da, Ad.swap.has(ds, xs, b, x, y, sw))))
 
 # LAW: the fields v in place of the element j, and the address q of an entry of the log at the
 # head: the block has the version q
@@ -172,5 +119,4 @@ def newer.flat(+f: Nt.Wd, +g: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +b: Nat, +
   +fi = {K.p2.fst(A.Blk.fine(x, b), A.Blk.in(x, ws, b), both) : A.Blk.fine(x, b)}
   +fe = {K.p2.fst(A.Els.fine(r, es), A.Olds.fine(r, us), K.p2.snd(A.Blk.fits(x), Sp.And(A.Els.fine(r, es), A.Olds.fine(r, us)), fi)) : A.Els.fine(r, es)}
   +ins = {Au.newer.inside(r, b, Nt.Flat.size(k), j, v, q, K.p2.fst({List.length(&2, Nt.Wd, v) == r : Nat}, A.Row.fine(v), rv), lt) : Au.Inside(ps, b, Nat.add(A.Block.size(r, Nt.Flat.size(k)), b))}
-  newer.go(f, g, ds, max, b, t, k, es, us, q, j, w, v, has, hb, ins, Ad.after.push(t, k, es, us, q, j, w, v, b, get, new), logs, more, flat, flat.log(f, ds, max, flat),
-    Ad.dir.push(ds, ws, ps, b, x, Au.Pushed(t, k, es, us, q, j, w, v), {==}, ins, Ad.fine.push(t, k, es, us, b, q, j, w, v, rv, get, fi), Au.blk.push(t, k, es, us, q, j, w, v, b, ws, rv, fe, K.p2.snd(A.Blk.fine(x, b), A.Blk.in(x, ws, b), both)), in, hb))
+  {\{Tuple: _ => \{Tuple: +link => _ => \{Tuple: +xs => \{Tuple: +in2 => +sw => (+x2 = {A.Blk{t, k, es, us} : A.Blk}; +y = {Au.Pushed(t, k, es, us, q, j, w, v) : A.Blk}; +da = {Ad.after.blks(ds, xs, Ad.swap.blks(ds, xs, b, x2, y, Ad.after.push(t, k, es, us, q, j, w, v, b, get, new), sw)) : A.Dir.after(ds, xs)}; +lk = {(Ad.logs.up(ds, xs, q, A.Ent{t, b, A.Olds.top(us, 2n+b), j, w}, da, logs), Ad.olds.up(t, us, b, ds, xs, da, linked.at(ds, ds, b, x2, link, hb))) : A.Blk.linked(y, b, xs)}; +lx = {Ad.swap.linked(ds, xs, b, x2, y, xs, {==}, lk, sw, Ad.linked.up(ds, ds, xs, da, link)) : A.Dir.linked(xs, xs)}; +n = A.Olds.len(us); +v0 = A.Dir.vers(ds); +v1 = A.Dir.vers(xs); +e0 = A.Dir.ents(ds); +e1 = A.Dir.ents(xs); +hv = {L.eq.le(Nat.add(n, v1), 1n+Nat.add(n, v0), Ad.swap.vers(ds, xs, b, x2, y, sw)) : Sp.Le(Nat.add(n, v1), 1n+Nat.add(n, v0))}; +he = {L.eq.le(e0, e1, Equal.sym(Nat, e1, e0, Ad.swap.ents(ds, xs, b, x2, y, sw))) : Sp.Le(e0, e1)}; (xs, (swap.flat(f, g, ds, xs, max, Au.Newer(A.Sh.r(t), b, j, v, q), b, x2, y, {==}, has, Al.has.from(ds, b, x2, hb), ins, hb, Ad.after.push(t, k, es, us, q, j, w, v, b, get, new), sw, in2, lx, L.le([v0, v1, e0, e1, n], [L.F{L.P{L.V{4n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.V{4n}, L.V{0n}}}}, L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.V{1n}, L.V{3n}, (hv, (more, (he, {==})))), flat), (da, Ad.swap.has(ds, xs, b, x2, y, sw))))); \{}}; \{}}; \{}}; \{}} : @l2: A.Log.is(ds, Nt.Flat.ws(f)) -> @h2: Ad.Changed(ds, Am.Puts(Au.Newer(A.Sh.r(t), b, j, v, q), Nt.Flat.ws(f)), b, A.Blk{t, k, es, us}, Au.Pushed(t, k, es, us, q, j, w, v)) -> Newest(ds, g, max, b, Au.Pushed(t, k, es, us, q, j, w, v))}(flat.log(f, ds, max, flat), Ad.dir.push(ds, ws, ps, b, x, Au.Pushed(t, k, es, us, q, j, w, v), {==}, ins, Ad.fine.push(t, k, es, us, b, q, j, w, v, rv, get, fi), Au.blk.push(t, k, es, us, q, j, w, v, b, ws, rv, fe, K.p2.snd(A.Blk.fine(x, b), A.Blk.in(x, ws, b), both)), in, hb))

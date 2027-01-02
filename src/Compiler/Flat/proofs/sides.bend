@@ -14,6 +14,7 @@ import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./good.bend as G
 import ./calm.bend as C
+import ../../../Shared/proofs/split.bend as By
 
 def Sigs() -> Data:
   G.Sigs
@@ -90,32 +91,8 @@ def zip.fit(ds: List<&2, Bool>, xs: List<&2, Fl.Atom>, h: G.Ok(Fl.Atoms.fit(xs))
 def atoms.fit(+i: Nat) -> G.Ok(Fl.Atoms.fit(Fa.Vals.atoms(i))):
   app.fit(Fa.Atoms.levels(i, 1n), [Fl.Atom.loc{0n}], levels.fit(i, 1n), {==})
 
-def atoms.length(+i: Nat) -> {List.length(&2, Fl.Atom, Fa.Vals.atoms(i)) == 1n+i : Nat}:
-  +n = List.length(&2, Fl.Atom, Fa.Atoms.levels(i, 1n))
-  Equal.trans(Nat, List.length(&2, Fl.Atom, Fa.Vals.atoms(i)), Nat.add(n, 1n), 1n+i, app.length(Fa.Atoms.levels(i, 1n), [Fl.Atom.loc{0n}]),
-    %Equal.sym(Nat, n, i, levels.length(i, 1n)) : {Nat.add(_, 1n) == 1n+i : Nat}
-    Equal.trans(Nat, Nat.add(i, 1n), 1n+Nat.add(i, 0n), 1n+i, K.add.succ(i, 0n), Equal.cong(Nat, Nat, m => 1n+m, Nat.add(i, 0n), i, K.add.zero(i))))
-
-# Values
-# ------
-
-# a cell holds the function and up to 18 of its arguments
-def held.way(n: Nat, h: G.Ok(Nat.is_le(n, 19n))) -> G.Ok(Fl.Held.fits(n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      K.le.trans(2n+p, 20n, Nt.Cell.limit(), h, {==})
-
 def fun.way(-d: Bool, +n: Nat, h: G.Ok(Nat.is_le(n, 19n))) -> G.Ok(Fl.Way.fits(Fl.Way.fun{d}, n)):
-  held.way(n, h)
-
-# the last of the functions that the def k is: it calls k with its n arguments
-def last.good(+k: List<&2, Word(8n)>, +i: Nat, +n: Nat, -sg: Sigs(), -ns: Infos(), +e: {1n+i == n : Nat}, l: G.Known(Nt.Fn.call(k), n, sg, ns)) -> G.Good(Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(i)}, sg, ns):
-  (atoms.fit(i),
-    %Equal.sym(Nat, List.length(&2, Fl.Atom, Fa.Vals.atoms(i)), 1n+i, atoms.length(i)) : G.Known(Nt.Fn.call(k), _, sg, ns)
-    %Equal.sym(Nat, 1n+i, n, e) : G.Known(Nt.Fn.call(k), _, sg, ns)
-    l)
+  By.nat(n, n2 => @h2: G.Ok(Nat.is_le(n2, 19n)) -> G.Ok(Fl.Held.fits(n2)), h2 => {==}, +p => h2 => K.le.trans(2n+p, 20n, Nt.Cell.limit(), h2, {==}))(h)
 
 def add.one(i: Nat) -> {Nat.add(i, 1n) == 1n+i : Nat}:
   match i:
@@ -135,7 +112,7 @@ def values.good(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<
       {==}
     case Con{+d, Nil{}}:
       +n = List.length(&2, Bool, all)
-      ((fun.way(d, 1n+i, one.more(i, 0n, n, e, few)), last.good(k, i, n, sg, ns, Equal.trans(Nat, 1n+i, Nat.add(i, 1n), n, Equal.sym(Nat, Nat.add(i, 1n), 1n+i, add.one(i)), e), l)), {==})
+      ((fun.way(d, 1n+i, one.more(i, 0n, n, e, few)), (atoms.fit(i), %Equal.sym(Nat, List.length(&2, Fl.Atom, Fa.Vals.atoms(i)), 1n+i, (+n2 = List.length(&2, Fl.Atom, Fa.Atoms.levels(i, 1n)); Equal.trans(Nat, List.length(&2, Fl.Atom, Fa.Vals.atoms(i)), Nat.add(n2, 1n), 1n+i, app.length(Fa.Atoms.levels(i, 1n), [Fl.Atom.loc{0n}]), %Equal.sym(Nat, n2, i, levels.length(i, 1n)) : {Nat.add(_, 1n) == 1n+i : Nat} Equal.trans(Nat, Nat.add(i, 1n), 1n+Nat.add(i, 0n), 1n+i, K.add.succ(i, 0n), Equal.cong(Nat, Nat, m2 => 1n+m2, Nat.add(i, 0n), i, K.add.zero(i)))))) : G.Known(Nt.Fn.call(k), _, sg, ns) %Equal.sym(Nat, 1n+i, n, Equal.trans(Nat, 1n+i, Nat.add(i, 1n), n, Equal.sym(Nat, Nat.add(i, 1n), 1n+i, add.one(i)), e)) : G.Known(Nt.Fn.call(k), _, sg, ns) l)), {==})
     case Con{+d, Con{+d2, +rest}}:
       +m = List.length(&2, Bool, rest)
       +n = List.length(&2, Bool, all)
@@ -156,10 +133,6 @@ def pap.good(+k: List<&2, Word(8n)>, +d: Bool, sg: Sigs(), -ns: Infos()) -> One(
     case G.Sigs{+any, +g}:
       ({==}, ({==}, G.list.good([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Fl.Atom.loc{0n}], 2n, p => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, p]}, sg, ns, {==},
         +p => +m => h => (K.and.i(Fl.Atom.fits(p), True{}, h, {==}), G.or.r(any, True{}, {==})))))
-
-def tree.good(+k: List<&2, Word(8n)>, +sg: Sigs(), +ns: Infos(), +f: G.Fun(k, sg)) ->
-  G.Goods([Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}], sg, ns):
-  (pap.good(k, False{}, sg, ns), (pap.good(k, True{}, sg, ns), (({==}, ({==}, G.known.tree(k, sg, ns, f))), {==})))
 
 # what the signature of the def d says
 def Self(d: Cd.Def, sg: Sigs()) -> Data:
@@ -201,7 +174,7 @@ def side.good(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +sg: Sigs(), +ns: Info
       +o = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.loc{0n}])
       blocks.good(Fa.Code.flat(c, Fa.Place{o, ns}, env, 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{s, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}],
-        sg, ns, G.flat.nice(c, o, sg, ns, env, 1n, Nil{}, 4n, h, G.of.fits([Fl.Atom.loc{0n}], {==}), {==}), tree.good(k, sg, ns, f), {==})
+        sg, ns, G.flat.nice(c, o, sg, ns, env, 1n, Nil{}, 4n, h, G.of.fits([Fl.Atom.loc{0n}], {==}), {==}), (pap.good(k, False{}, sg, ns), (pap.good(k, True{}, sg, ns), (({==}, ({==}, G.known.tree(k, sg, ns, f))), {==}))), {==})
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       {==}
     case Nt.Side.value{} +e:
@@ -219,20 +192,11 @@ def take.few(n: Nat, ds: List<&2, Bool>) -> G.Ok(Nat.is_le(List.length(&2, Bool,
     case 0n _:
       {==}
 
-def first.few(-d: Bool, r: Maybe<&2, List<&2, Bool>>) -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Flags.first(d, r)), 19n)):
-  match r:
-    case Some{Con{_, +rest}}:
-      take.few(18n, rest)
-    case Some{Nil{}}:
-      {==}
-    case None{}:
-      {==}
-
 # the calls of a def give at most 19 arguments at once
 def args.few(takes: Bool, +v: Bk.Term) -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Def.args(takes, v)), 19n)):
   match takes:
     case True{}:
-      first.few(Nv.Term.is_dead_fun(v), Fc.Term.flags(v))
+      {\{Some: \{Con: _ => +rest => take.few(18n, rest); \{Nil: {==}; \{}}}; \{None: {==}; \{}}} : @r2: Maybe<&2, List<&2, Bool>> -> G.Ok(Nat.is_le(List.length(&2, Bool, Fc.Flags.first(Nv.Term.is_dead_fun(v), r2)), 19n))}(Fc.Term.flags(v))
     case False{}:
       {==}
 

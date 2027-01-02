@@ -457,9 +457,6 @@ def Names.solid(N: Mg.Names) -> Bool:
 def Uncut(N: Mg.Names) -> Data:
   {Mg.Names.go(N, 0n) == Nil{} : Mg.Name}
 
-def cut_nil(i: Nat) -> {Mg.Cut.at(Nil{}, i) == False{} : Bool}:
-  {==}
-
 # a name that is cut is not open
 def cut_open(-P: Data, -b: Bool, h: {b == True{} : Bool}, g: {b == False{} : Bool}) -> P:
   Ar.no(P, Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, g), h))
@@ -475,7 +472,7 @@ def shut_no(-N: Mg.Names, -b: Bool, h: {Shut(N) == False{} : Bool}) -> {Bool.and
 
 def uncut_open(-N: Mg.Names, +x: U32, u: Uncut(N)) -> {Mg.Names.cut(N, x) == False{} : Bool}:
   %Equal.sym(Mg.Name, Mg.Names.go(N, 0n), Nil{}, u) : {Mg.Cut.at(_, U32.to_nat(x)) == False{} : Bool}
-  cut_nil(U32.to_nat(x))
+  {==}
 
 # 0 is the number of no name, and those from 1 on are Kt.names and then others
 type NamesOk<-N: Mg.Names> is Data:
@@ -605,15 +602,6 @@ def ent_row(e: Mg.Ent, next: U32) -> S.Row:
     case Mg.Ent{_, m, a, b, c}:
       S.Row{m, a, b, c, next}
 
-def row_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
-  match ok:
-    case Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, _, +ea, _, at, _, _, _, _}:
-      Held{next,
-        (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(_)) == S.Row{m, a, b, c, next} : S.Row};
-         %Equal.sym(S.Row, S.Row{m, a, b, c, next}, S.Row{m2, a2, b2, c2, next}, Equal.cong(Mg.Ent, S.Row, h => ent_row(h, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(i2)) == _ : S.Row};
-         %Equal.sym(U32, S.Ref.at(i2), U.U(PlaceN(M, Mg.Ref.is_new(i2), t)), ea) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row};
-         at)}
-
 def row_rest(-k: Bool, -M: Nat, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, ok: Rows.Ok(k, M, Con{h, t}, all, rows)) -> Rows.Ok(k, M, t, all, rows):
   match ok:
     case Row.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, _, r}:
@@ -622,7 +610,7 @@ def row_rest(-k: Bool, -M: Nat, -h: Mg.Ent, -t: Mg.Rows, -all: Mg.Rows, -rows: A
 def row_held(-k: Bool, -M: Nat, -w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, in: Mg.In<w, Mg.Ent{i, m, a, b, c}>, ok: Rows.Ok(k, M, w, all, rows)) -> Held<rows, S.Ref.at(i), m, a, b, c>:
   match in:
     case Mg.In.here{t, eq}:
-      row_here(k, M, t, all, rows, i, m, a, b, c, (%eq : Rows.Ok(k, M, _, all, rows); ok))
+      {\{Row.Ok: +i2 => m2 => a2 => b2 => c2 => +next => +ee => _ => +ea => _ => at => _ => _ => _ => _ => Held{next, (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(_)) == S.Row{m, a, b, c, next} : S.Row}; %Equal.sym(S.Row, S.Row{m, a, b, c, next}, S.Row{m2, a2, b2, c2, next}, Equal.cong(Mg.Ent, S.Row, h2 => ent_row(h2, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(i2)) == _ : S.Row}; %Equal.sym(U32, S.Ref.at(i2), U.U(PlaceN(M, Mg.Ref.is_new(i2), t)), ea) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row}; at)}; \{}} : @ok2: Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows) -> Held<rows, S.Ref.at(i), m, a, b, c>}((%eq : Rows.Ok(k, M, _, all, rows); ok))
     case Mg.In.there{h, t, p, eq}:
       row_held(k, M, t, all, rows, i, m, a, b, c, p, row_rest(k, M, h, t, all, rows, (%eq : Rows.Ok(k, M, _, all, rows); ok)))
 

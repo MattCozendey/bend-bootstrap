@@ -18,15 +18,9 @@ def shader.ks() -> {Tt.Shader.ks(Ma.Machine.shader()) == KS() : List<&2, U32>}:
 def Ids0() -> Sh.Ids:
   Sh.Ids{KS(), 92}
 
-def ids.of.ks() -> {Tt.Ids.of(KS()) == Ids0() : Sh.Ids}:
-  {==}
-
-def ids.open(+s: Sh.Shader) -> {Tt.Shader.ids(s) == Tt.Ids.of(Tt.Shader.ks(s)) : Sh.Ids}:
-  {==}
-
 def shader.ids() -> {Tt.Shader.ids(Ma.Machine.shader()) == Ids0() : Sh.Ids}:
   Equal.trans(Sh.Ids, Tt.Shader.ids(Ma.Machine.shader()), Tt.Ids.of(Tt.Shader.ks(Ma.Machine.shader())), Ids0(),
-    ids.open(Ma.Machine.shader()),
+    {==},
     Equal.trans(Sh.Ids, Tt.Ids.of(Tt.Shader.ks(Ma.Machine.shader())), Tt.Ids.of(KS()), Ids0(),
       Equal.cong(List<&2, U32>, Sh.Ids, ks => Tt.Ids.of(ks), Tt.Shader.ks(Ma.Machine.shader()), KS(), shader.ks()),
-      ids.of.ks()))
+      {==}))

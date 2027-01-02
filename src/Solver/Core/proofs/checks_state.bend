@@ -37,11 +37,8 @@ import ../../../Shared/proofs/order.bend as Ord1
 # The states of a question over the pages, without the glances
 # ============================================================
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
 def Names() -> Data:
-  List<&2, Name()>
+  List<&2, (List<&2, Word(8n)>)>
 
 def Defs() -> Data:
   List<&2, Bk.Def>
@@ -61,13 +58,10 @@ def pays_of(-mx: U32, -book: Defs(), -r: Names(), h: Sl.Pays(mx, List.length(&2,
     case Inr{e}:
       Pays.most{e}
 
-def big_most(+mx: U32, +em: {mx == Ord.Page.never() : U32}, -c: V.Part) -> Go.Big(U32.to_nat(mx), c):
-  +m => h => _ => (%U321.to.from(m, h) : Go.Le(_, U32.to_nat(mx)); Q.le.nat(U32.from_nat(m), mx, (%Equal.sym(U32, mx, Ord.Page.never(), em) : {U32.is_le(U32.from_nat(m), _) == True{} : Bool}; Ord1.never.le(U32.from_nat(m)))))
-
 def big(+mx: U32, +book: Defs(), +r: Names(), +c: V.Part, h: Pays<mx, book, r>, +hc: Go.Le(V.Part.size(c), List.length(&2, Bk.Def, D.Defs.keep(book, r)))) -> Go.Big(U32.to_nat(mx), c):
   match h:
     case Pays.most{+e}:
-      big_most(mx, e, c)
+      +m2 => h2 => _ => (%U321.to.from(m2, h2) : Go.Le(_, U32.to_nat(mx)); Q.le.nat(U32.from_nat(m2), mx, (%Equal.sym(U32, mx, Ord.Page.never(), e) : {U32.is_le(U32.from_nat(m2), _) == True{} : Bool}; Ord1.never.le(U32.from_nat(m2)))))
     case Pays.least{+h}:
       +n = List.length(&2, Bk.Def, D.Defs.keep(book, r))
       +m => _ => l => K.le.trans(m, Pc.Units(c), U32.to_nat(mx), l,

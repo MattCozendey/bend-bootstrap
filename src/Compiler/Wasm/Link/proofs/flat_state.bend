@@ -20,6 +20,7 @@ import ./writes.bend as Wr
 # ---------
 
 # k words from the word j on are in p pages
+
 def In(k: Nat, j: Nat, p: Nat) -> Data:
   {Nat.is_le(Nat.add(k, j), A.Pages.words(p)) == True{} : Bool}
 
@@ -55,6 +56,11 @@ def get(k: Nat, ws: Sa.Wds(), i: Nat, +j: Nat, +mem: Mm.Wasm.Bytes, -n: Nu.Nums,
       (_, b) = h
       %K.add.succ(p, j) : Re.Is(n, At(rest, p), H.hi(A.Mem.word(_, mem)), H.lo(A.Mem.word(_, mem)))
       get(k2, rest, p, 1n+j, mem, n, b, l)
+
+def few(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +hm: A.Few(max), h: Sa.Arrays(f, max, mem, n)) -> A.Few(Ms.Two.q(mem)):
+  (_, r) = h
+  (c, _) = r
+  A.few.in(Ms.Two.q(mem), K.le.trans(Ms.Two.q(mem), max, U32.to_nat(65536), c, A.few.le(max, hm)))
 
 # words after the word i
 def after(k: Nat, ws: Sa.Wds(), +j: Nat, +i: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +v: Word(64n), -n: Nu.Nums, +few: A.Few(p), +hi: A.Has(p, i), +l: {Nat.is_lt(i, j) == True{} : Bool}, +q: In(k, j, p), h: Sa.Cells(k, j, ws, mem, n)) -> Sa.Cells(k, j, ws, A.Mem.set(i, mem, v), n):
@@ -111,20 +117,11 @@ def ghost(m: Sa.Wds(), +mem: Mm.Wasm.Bytes, -n: Nu.Nums, +ws: Sa.Wds(), +q: Nat,
       (_, c) = b
       (a, (Unit{}, c))
 
-def got(m: Sa.Wds(), +w: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m, Nt.Flat.at(), w), Nt.Flat.at()) == w : Nt.Wd}:
-  match m:
-    case Nil{}:
-      {==}
-    case Con{_, Nil{}}:
-      {==}
-    case Con{_, Con{_, _}}:
-      {==}
-
 def within.new(+m: Sa.Wds(), +pages: Nat, +max: Nat, +mem: Ms.Two, +mem2: Ms.Two, +n: Nu.Nums, +ws: Sa.Wds(), +q: Nat, h: Sa.Within(m, pages, max, mem, n), a: Sa.Arrays(Nt.Wd.flat{ws, q}, max, mem2, n)) -> Sa.Within(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), pages, max, mem2, n):
   (i, r) = h
   (c, _) = r
   +c2 = {c : A.Has(pages, Nt.Flat.at())}
-  (Wr.set.in(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}, pages, i, c2), (c2, (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), Nt.Flat.at()), Nt.Wd.flat{ws, q}, got(m, Nt.Wd.flat{ws, q})) : Sa.Arrays(_, max, mem2, n); a : Sa.Arrays(Nt.Mem.get(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), Nt.Flat.at()), max, mem2, n))))
+  (Wr.set.in(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}, pages, i, c2), (c2, (%Equal.sym(Nt.Wd, Nt.Mem.get(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), Nt.Flat.at()), Nt.Wd.flat{ws, q}, {\{Nil: {==}; \{Con: _ => \{Nil: {==}; \{Con: _ => _ => {==}; \{}}}; \{}}} : @m2: Sa.Wds() -> {Nt.Mem.get(Nt.Wds.set(m2, Nt.Flat.at(), Nt.Wd.flat{ws, q}), Nt.Flat.at()) == Nt.Wd.flat{ws, q} : Nt.Wd}}(m)) : Sa.Arrays(_, max, mem2, n); a : Sa.Arrays(Nt.Mem.get(Nt.Wds.set(m, Nt.Flat.at(), Nt.Wd.flat{ws, q}), Nt.Flat.at()), max, mem2, n))))
 
 def arrays(-m: Sa.Wds(), -pages: Nat, -max: Nat, -mem: Ms.Two, -n: Nu.Nums, h: Sa.Within(m, pages, max, mem, n)) -> Sa.Arrays(Nt.Mem.get(m, Nt.Flat.at()), max, mem, n):
   (_, r) = h
@@ -148,11 +145,6 @@ def has.max(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +a: Nat, l: A.Has(M
   (_, r) = h
   (c, _) = r
   Wr.has.grown(a, Ms.Two.q(mem), max, l, c)
-
-def few(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +hm: A.Few(max), h: Sa.Arrays(f, max, mem, n)) -> A.Few(Ms.Two.q(mem)):
-  (_, r) = h
-  (c, _) = r
-  A.few.in(Ms.Two.q(mem), K.le.trans(Ms.Two.q(mem), max, U32.to_nat(65536), c, A.few.le(max, hm)))
 
 def read(+f: Nt.Wd, +max: Nat, +mem: Ms.Two, -n: Nu.Nums, +a: Nat, l: A.Has(max, a), h: Sa.Arrays(f, max, mem, n)) -> Re.Is(n, At(Nt.Flat.ws(f), a), H.hi(A.Mem.word(a, Ms.Two.f(mem))), H.lo(A.Mem.word(a, Ms.Two.f(mem)))):
   (_, r) = h

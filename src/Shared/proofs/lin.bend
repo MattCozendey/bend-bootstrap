@@ -8,6 +8,15 @@ import ./kit.bend as K
 # side are counted. Every module that compares numbers uses this.
 
 # a sum of the numbers in a list, by their places
+
+def twice(n: Nat) -> {Nat.add(n, n) == Nat.double(n) : Nat}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {1n+_ == 2n+Nat.double(p) : Nat}
+      Equal.cong(Nat, Nat, k => 2n+k, Nat.add(p, p), Nat.double(p), twice(p))
+
 type E is Data:
   V{i: Nat}
   C{n: Nat}
@@ -213,14 +222,6 @@ def val.mul(+n: Nat, a: Terms, +xs: List<&2, Nat>) -> {Val(Terms.mul(n, a), xs) 
       %dot.times(n, cs, xs) : {Nat.add(Nat.mul(n, c), Dot(Times(n, cs), xs)) == Nat.add(Nat.mul(n, c), _) : Nat}
       {==}
 
-def twice(n: Nat) -> {Nat.add(n, n) == Nat.double(n) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      %Equal.sym(Nat, Nat.add(p, 1n+p), 1n+Nat.add(p, p), K.add.succ(p, p)) : {1n+_ == 2n+Nat.double(p) : Nat}
-      Equal.cong(Nat, Nat, k => 2n+k, Nat.add(p, p), Nat.double(p), twice(p))
-
 def ev(e: E, +xs: List<&2, Nat>) -> {Val(Norm(e), xs) == Ev(e, xs) : Nat}:
   match e:
     case V{i}:
@@ -366,15 +367,10 @@ def le.cancel(c: Nat, +a: Nat, +b: Nat, h: Le(Nat.add(c, a), Nat.add(c, b))) -> 
 def Sound(+hs: List<&2, Hy>, +a: E, +b: E) -> Bool:
   Terms.less(Norm(P{Rights(hs), a}), Norm(P{Lefts(hs), b}))
 
-def norm.le(+a: E, +b: E, +xs: List<&2, Nat>, h: {Terms.less(Norm(a), Norm(b)) == True{} : Bool}) -> Le(Ev(a, xs), Ev(b, xs)):
-  %ev(a, xs) : Le(_, Ev(b, xs))
-  %ev(b, xs) : Le(Val(Norm(a), xs), _)
-  terms.less(Norm(a), Norm(b), xs, h)
-
 def le.of(+xs: List<&2, Nat>, +hs: List<&2, Hy>, +a: E, +b: E, h: Given(hs, xs), c: {Sound(hs, a, b) == True{} : Bool}) -> Le(Ev(a, xs), Ev(b, xs)):
   le.cancel(Ev(Rights(hs), xs), Ev(a, xs), Ev(b, xs),
     K.le.trans(Nat.add(Ev(Rights(hs), xs), Ev(a, xs)), Nat.add(Ev(Lefts(hs), xs), Ev(b, xs)), Nat.add(Ev(Rights(hs), xs), Ev(b, xs)),
-      norm.le(P{Rights(hs), a}, P{Lefts(hs), b}, xs, c),
+      (%ev(P{Rights(hs), a}, xs) : Le(_, Ev(P{Lefts(hs), b}, xs)); %ev(P{Lefts(hs), b}, xs) : Le(Val(Norm(P{Rights(hs), a}), xs), _); terms.less(Norm(P{Rights(hs), a}), Norm(P{Lefts(hs), b}), xs, c)),
       le.sum(Ev(Lefts(hs), xs), Ev(Rights(hs), xs), Ev(b, xs), Ev(b, xs), given(hs, xs, h), K.le.refl(Ev(b, xs)))))
 
 # A where b computes to True

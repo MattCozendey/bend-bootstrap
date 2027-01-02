@@ -12,6 +12,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
+import ../../../Shared/proofs/split.bend as By
 
 # Nat.divmod
 # ----------
@@ -49,10 +50,6 @@ def past(-G: Type, +c: Nat, +x: Nat, +r: Nat, +r2: Nat, h: {Nat.is_le(r, c) == T
   +g = {(%e : {Nat.is_le(_, c) == True{} : Bool}; h) : {Nat.is_le(Nat.add(1n+Nat.add(c, x), r2), c) == True{} : Bool}}
   K.ff(G, Li.lin([c, x, r2], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.v{0n}}], Li.Ex.k{1n}, Li.Ex.k{0n}, {==}, (g, {==})))
 
-def uniq.up(-p: Nat, -s: Nat, -r: Nat, -r2: Nat, i: K.P2({p == s : Nat}, {r == r2 : Nat})) -> K.P2({1n+p == 1n+s : Nat}, {r == r2 : Nat}):
-  (a, b) = i
-  (Equal.cong(Nat, Nat, x => 1n+x, p, s, a), b)
-
 def uniq(q: Nat, +r: Nat, q2: Nat, +r2: Nat, +c: Nat, +e: {Nat.add(Nat.mul(q, 1n+c), r) == Nat.add(Nat.mul(q2, 1n+c), r2) : Nat}, +h: {Nat.is_le(r, c) == True{} : Bool}, +h2: {Nat.is_le(r2, c) == True{} : Bool}) -> K.P2({q == q2 : Nat}, {r == r2 : Nat}):
   match q q2:
     case 0n 0n:
@@ -64,59 +61,33 @@ def uniq(q: Nat, +r: Nat, q2: Nat, +r2: Nat, +c: Nat, +e: {Nat.add(Nat.mul(q, 1n
     case 1n++p 1n++s:
       +x = Nat.mul(p, 1n+c)
       +y = Nat.mul(s, 1n+c)
-      uniq.up(p, s, r, r2, uniq(p, r, s, r2, c, Li.cancel(1n+c, Nat.add(x, r), Nat.add(y, r2),
-        Equal.trans(Nat, Nat.add(Nat.add(x, r), 1n+c), Nat.add(1n+Nat.add(c, x), r), Nat.add(Nat.add(y, r2), 1n+c), Li.lineq([x, r, c], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==}),
-          Equal.trans(Nat, Nat.add(1n+Nat.add(c, x), r), Nat.add(1n+Nat.add(c, y), r2), Nat.add(Nat.add(y, r2), 1n+c), e, Li.lineq([c, y, r2], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==})))), h, h2))
-
-def divmod.two(+a: Nat, +q: Nat, +c: Nat, +r: Nat, +e: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +h: {Nat.is_le(r, c) == True{} : Bool}, j: Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c))) -> K.P2({Nat.div(a, 1n+c) == q : Nat}, {Nat.mod(a, 1n+c) == r : Nat}):
-  (f, g) = j
-  uniq(Nat.div(a, 1n+c), Nat.mod(a, 1n+c), q, r, c, Equal.trans(Nat, Nat.add(Nat.mul(Nat.div(a, 1n+c), 1n+c), Nat.mod(a, 1n+c)), a, Nat.add(Nat.mul(q, 1n+c), r), Equal.sym(Nat, a, Nat.add(Nat.mul(Nat.div(a, 1n+c), 1n+c), Nat.mod(a, 1n+c)), f), e), g, h)
+      {\{Tuple: a => b => (Equal.cong(Nat, Nat, x2 => 1n+x2, p, s, a), b); \{}} : @i2: K.P2({p == s : Nat}, {r == r2 : Nat}) -> K.P2({1n+p == 1n+s : Nat}, {r == r2 : Nat})}(uniq(p, r, s, r2, c, Li.cancel(1n+c, Nat.add(x, r), Nat.add(y, r2), Equal.trans(Nat, Nat.add(Nat.add(x, r), 1n+c), Nat.add(1n+Nat.add(c, x), r), Nat.add(Nat.add(y, r2), 1n+c), Li.lineq([x, r, c], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.v{0n}}}, Li.Ex.v{1n}}, {==}), Equal.trans(Nat, Nat.add(1n+Nat.add(c, x), r), Nat.add(1n+Nat.add(c, y), r2), Nat.add(Nat.add(y, r2), 1n+c), e, Li.lineq([c, y, r2], Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{1n}}}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.add{Li.Ex.v{1n}, Li.Ex.v{2n}}, Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}}, {==})))), h, h2))
 
 # so these are the quotient and the remainder
 def divmod.of(+a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a, q, c, r)) -> K.P2({Nat.div(a, 1n+c) == q : Nat}, {Nat.mod(a, 1n+c) == r : Nat}):
   (+e, +h) = i
-  divmod.two(a, q, c, r, e, h, divmod.is(a, c))
-
-# A shift that keeps the last bit
-# -------------------------------
-
-def bool.same(a: Bool, b: Bool, f: {a == True{} : Bool} -> {b == True{} : Bool}, g: {b == True{} : Bool} -> {a == True{} : Bool}) -> {a == b : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      Equal.sym(Bool, b, a, f({==}))
-    case False{} True{}:
-      g({==})
-    case False{} False{}:
-      {==}
-
-def fits.next(+b: Bool, +n: Nat, +w: Nat) -> {N.fits(w, n) == N.fits(1n+w, Q.bit(b, n)) : Bool}:
-  bool.same(N.fits(w, n), N.fits(1n+w, Q.bit(b, n)), h => Q.fits.bit(b, n, w, h), h => Q.fits.unbit(b, n, w, h))
+  {\{Tuple: f => g => uniq(Nat.div(a, 1n+c), Nat.mod(a, 1n+c), q, r, c, Equal.trans(Nat, Nat.add(Nat.mul(Nat.div(a, 1n+c), 1n+c), Nat.mod(a, 1n+c)), a, Nat.add(Nat.mul(q, 1n+c), r), Equal.sym(Nat, a, Nat.add(Nat.mul(Nat.div(a, 1n+c), 1n+c), Nat.mod(a, 1n+c)), f), e), g, h); \{}} : @j2: Is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c)) -> K.P2({Nat.div(a, 1n+c) == q : Nat}, {Nat.mod(a, 1n+c) == r : Nat})}(divmod.is(a, c))
 
 # the pair of the bit that a shift of r puts out, and the word that stays
 def Out(+w: Nat, +n: Nat) -> Bool & Word(w):
   (Bool.not(N.fits(w, n)), N.from(w, n))
 
-def shl_out.none(c: Bool, r: Nat, h: {N.fits(0n, r) == True{} : Bool}) -> {Word.shl.out(0n, c, N.from(0n, r)) == Out(0n, Q.bit(c, r)) : Bool & Word(0n)}:
-  match c r:
-    case False{} 0n:
-      {==}
-    case True{} 0n:
-      {==}
-    case +c0 1n+(+p):
-      K.ff({Word.shl.out(0n, c0, N.from(0n, 1n+p)) == Out(0n, Q.bit(c0, 1n+p)) : Bool & Word(0n)}, h)
-
 def shl_out(w: Nat, +c: Bool, +r: Nat, +h: {N.fits(w, r) == True{} : Bool}) -> {Word.shl.out(w, c, N.from(w, r)) == Out(w, Q.bit(c, r)) : Bool & Word(w)}:
   match w:
     case 0n:
-      shl_out.none(c, r, h)
+      match c r:
+        case False{} 0n:
+          {==}
+        case True{} 0n:
+          {==}
+        case +c0 1n+(+p2):
+          K.ff({Word.shl.out(0n, c0, N.from(0n, 1n+p2)) == Out(0n, Q.bit(c0, 1n+p2)) : Bool & Word(0n)}, h)
     case 1n++p:
       %Equal.sym(Word(1n+p), N.from(1n+p, r), WCon{Q.odd(r), N.from(p, Q.half(r))}, Q.from.half(r, p)) : {Word.shl.out(1n+p, c, _) == Out(1n+p, Q.bit(c, r)) : Bool & Word(1n+p)}
       %Equal.sym(Bool & Word(p), Word.shl.out(p, Q.odd(r), N.from(p, Q.half(r))), Out(p, Q.bit(Q.odd(r), Q.half(r))), shl_out(p, Q.odd(r), Q.half(r), Q.fits.half(r, p, h))) :
         {Word.shl.out.con(p, c, _) == Out(1n+p, Q.bit(c, r)) : Bool & Word(1n+p)}
       %Equal.sym(Nat, Q.bit(Q.odd(r), Q.half(r)), r, Q.halves(r)) : {Word.shl.out.con(p, c, Out(p, _)) == Out(1n+p, Q.bit(c, r)) : Bool & Word(1n+p)}
-      %fits.next(c, r, p) : {Word.shl.out.con(p, c, Out(p, r)) == (Bool.not(_), N.from(1n+p, Q.bit(c, r))) : Bool & Word(1n+p)}
+      %{{\{True: \{True: f2 => g2 => {==}; \{False: f2 => g2 => Equal.sym(Bool, False{}, True{}, f2({==})); \{}}}; \{False: \{True: f2 => g2 => g2({==}); \{False: f2 => g2 => {==}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @f2: ({a2 == True{} : Bool} -> {b2 == True{} : Bool}) -> @g2: ({b2 == True{} : Bool} -> {a2 == True{} : Bool}) -> {a2 == b2 : Bool}}(N.fits(p, r), N.fits(1n+p, Q.bit(c, r)), h2 => Q.fits.bit(c, r, p, h2), h2 => Q.fits.unbit(c, r, p, h2)) : {N.fits(p, r) == N.fits(1n+p, Q.bit(c, r)) : Bool}} : {Word.shl.out.con(p, c, Out(p, r)) == (Bool.not(_), N.from(1n+p, Q.bit(c, r))) : Bool & Word(1n+p)}
       %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(c, r)), WCon{c, N.from(p, r)}, Q.from.bit(c, r, p)) : {Word.shl.out.con(p, c, Out(p, r)) == (Bool.not(N.fits(p, r)), _) : Bool & Word(1n+p)}
       {==}
 
@@ -149,50 +120,12 @@ def le.other(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_
     case 1n+p 1n+q:
       le.other(p, q, h)
 
-def le.total(+a: Nat, +b: Nat, c: Bool, e: {Nat.is_le(a, b) == c : Bool}) -> Either<&2, &2, {Nat.is_le(a, b) == True{} : Bool}, {Nat.is_le(b, a) == True{} : Bool}>:
-  match c:
-    case True{}:
-      Inl{e}
-    case False{}:
-      Inr{le.other(a, b, e)}
-
-def goes.past(+w: Nat, +n: Nat, +b: Nat, +hb: {N.fits(w, b) == True{} : Bool}, e: {N.fits(w, n) == False{} : Bool}, t: Either<&2, &2, {Nat.is_le(b, n) == True{} : Bool}, {Nat.is_le(n, b) == True{} : Bool}>) -> {Nat.is_le(b, n) == True{} : Bool}:
-  match t:
-    case Inl{h}:
-      h
-    case Inr{+h}:
-      K.ft({Nat.is_le(b, n) == True{} : Bool}, (%N.fits.le(w, n, b, h, hb) : {_ == False{} : Bool}; e))
-
-def goes.if(f: Bool, +w: Nat, +n: Nat, +b: Nat, +hb: {N.fits(w, b) == True{} : Bool}, +e: {N.fits(w, n) == f : Bool}) -> {Bool.or(Bool.not(f), Cmp.is_ge(Word.cmp(w, N.from(w, n), N.from(w, b)))) == Nat.is_le(b, n) : Bool}:
-  match f:
-    case True{}:
-      %Equal.sym(Cmp, Word.cmp(w, N.from(w, n), N.from(w, b)), Nat.cmp(n, b), Q.cmp(w, n, b, e, hb)) : {Cmp.is_ge(_) == Nat.is_le(b, n) : Bool}
-      ge.le(n, b)
-    case False{}:
-      Equal.sym(Bool, Nat.is_le(b, n), True{}, goes.past(w, n, b, hb, e, le.total(b, n, Nat.is_le(b, n), {==})))
-
-def goes(+w: Nat, +n: Nat, +b: Nat, +hb: {N.fits(w, b) == True{} : Bool}) -> {Goes(w, n, b) == Nat.is_le(b, n) : Bool}:
-  goes.if(N.fits(w, n), w, n, b, hb, {==})
-
 def Left(g: Bool, n: Nat, b: Nat) -> Nat:
   match g:
     case True{}:
       Nat.sub(n, b)
     case False{}:
       n
-
-def fin(g: Bool, +p: Nat, +w: Nat, +q: Nat, +n: Nat, +b: Nat, +e: {Nat.is_le(b, n) == g : Bool}) ->
-  {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (N.from(1n+p, Q.bit(g, q)), N.from(w, Left(g, n, b))) : Word(1n+p) & Word(w)}:
-  match g:
-    case True{}:
-      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(g, q)), WCon{g, N.from(p, q)}, Q.from.bit(g, q, p)) :
-        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (_, N.from(w, Nat.sub(n, b))) : Word(1n+p) & Word(w)}
-      %N.sub.le(n, b, w, e) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (WCon{g, N.from(p, q)}, _) : Word(1n+p) & Word(w)}
-      {==}
-    case False{}:
-      %Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(g, q)), WCon{g, N.from(p, q)}, Q.from.bit(g, q, p)) :
-        {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, b), g) == (_, N.from(w, n)) : Word(1n+p) & Word(w)}
-      {==}
 
 # The numbers of a step
 # ---------------------
@@ -230,34 +163,6 @@ def le.less(c: Nat, n: Nat, h: {Nat.is_le(1n+c, n) == False{} : Bool}) -> {Nat.i
     case 1n+p 1n+q:
       le.less(p, q, h)
 
-def one.le(o: Bool) -> {Nat.is_le(one(o), 1n) == True{} : Bool}:
-  match o:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-# what is left of n = bit(o, r) after 1 + c went in
-def rest.le(+o: Bool, +r: Nat, +c: Nat, +t: Nat, h: {Nat.is_le(r, c) == True{} : Bool}, +e: {Nat.add(1n+c, t) == Q.bit(o, r) : Nat}) -> {Nat.is_le(t, c) == True{} : Bool}:
-  +g = {(%Equal.sym(Nat, Nat.add(1n+c, t), Q.bit(o, r), e) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; (%Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; K.le.refl(Nat.add(one(o), Nat.add(r, r))))) : {Nat.is_le(Nat.add(1n+c, t), Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}}
-  Li.lin([c, t, one(o), r], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{1n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.v{0n}}], Li.Ex.v{1n}, Li.Ex.v{0n}, {==}, (g, (one.le(o), (h, {==}))))
-
-def next(g: Bool, +o: Bool, +a: Nat, +q: Nat, +c: Nat, +r: Nat, +h: {a == Nat.add(Nat.mul(q, 1n+c), r) : Nat}, +l: {Nat.is_le(r, c) == True{} : Bool}, +e: {Nat.is_le(1n+c, Q.bit(o, r)) == g : Bool}) -> Is(Q.bit(o, a), Q.bit(g, q), c, Left(g, Q.bit(o, r), 1n+c)):
-  match g:
-    case True{}:
-      +n = Q.bit(o, r)
-      +m = Nat.mul(q, 1n+c)
-      +t = Nat.sub(n, 1n+c)
-      +s = {K.le.sub(1n+c, n, e) : {Nat.add(1n+c, t) == n : Nat}}
-      (Equal.trans(Nat, Q.bit(o, a), Nat.add(Nat.add(m, m), n), Nat.add(Nat.add(1n+c, Nat.mul(Nat.double(q), 1n+c)), t), more(o, a, m, r, h),
-          (%s : {Nat.add(Nat.add(m, m), _) == Nat.add(Nat.add(1n+c, Nat.mul(Nat.double(q), 1n+c)), t) : Nat};
-            %Equal.sym(Nat, Nat.mul(Nat.double(q), 1n+c), Nat.add(m, m), mul.twice(q, 1n+c)) : {Nat.add(Nat.add(m, m), Nat.add(1n+c, t)) == Nat.add(Nat.add(1n+c, _), t) : Nat};
-            Li.lineq([m, c, t], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}, {==}))),
-        rest.le(o, r, c, t, l, s))
-    case False{}:
-      +m = Nat.mul(q, 1n+c)
-      ((%Equal.sym(Nat, Nat.mul(Nat.double(q), 1n+c), Nat.add(m, m), mul.twice(q, 1n+c)) : {Q.bit(o, a) == Nat.add(_, Q.bit(o, r)) : Nat}; more(o, a, m, r, h)), le.less(c, Q.bit(o, r), e))
-
 # Divisions of words
 # ------------------
 
@@ -271,30 +176,23 @@ def step(+p: Nat, +w: Nat, +o: Bool, +a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a
   +n = Q.bit(o, r)
   +g = Nat.is_le(1n+c, n)
   +hr = {N.fits.le(w, r, 1n+c, K.le.succ(r, c, l), hb) : {N.fits(w, r) == True{} : Bool}}
-  +j = {divmod.of(Q.bit(o, a), Q.bit(g, q), c, Left(g, n, 1n+c), next(g, o, a, q, c, r, h, l, {==})) : K.P2({Nat.div(Q.bit(o, a), 1n+c) == Q.bit(g, q) : Nat}, {Nat.mod(Q.bit(o, a), 1n+c) == Left(g, n, 1n+c) : Nat})}
+  +j = {divmod.of(Q.bit(o, a), Q.bit(g, q), c, Left(g, n, 1n+c), By.bool(g, g3 => @+e2: {Nat.is_le(1n+c, Q.bit(o, r)) == g3 : Bool} -> Is(Q.bit(o, a), Q.bit(g3, q), c, Left(g3, Q.bit(o, r), 1n+c)), +e2 => (+n2 = Q.bit(o, r); +m = Nat.mul(q, 1n+c); +t = Nat.sub(n2, 1n+c); +s = {K.le.sub(1n+c, n2, e2) : {Nat.add(1n+c, t) == n2 : Nat}}; (Equal.trans(Nat, Q.bit(o, a), Nat.add(Nat.add(m, m), n2), Nat.add(Nat.add(1n+c, Nat.mul(Nat.double(q), 1n+c)), t), more(o, a, m, r, h), (%s : {Nat.add(Nat.add(m, m), _) == Nat.add(Nat.add(1n+c, Nat.mul(Nat.double(q), 1n+c)), t) : Nat}; %Equal.sym(Nat, Nat.mul(Nat.double(q), 1n+c), Nat.add(m, m), mul.twice(q, 1n+c)) : {Nat.add(Nat.add(m, m), Nat.add(1n+c, t)) == Nat.add(Nat.add(1n+c, _), t) : Nat}; Li.lineq([m, c, t], Li.Ex.add{Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.v{2n}}}, Li.Ex.add{Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{0n}, Li.Ex.v{0n}}}, Li.Ex.v{2n}}, {==}))), (+g4 = {(%Equal.sym(Nat, Nat.add(1n+c, t), Q.bit(o, r), s) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; (%Equal.sym(Nat, Q.bit(o, r), Nat.add(one(o), Nat.add(r, r)), bit.sum(o, r)) : {Nat.is_le(_, Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}; K.le.refl(Nat.add(one(o), Nat.add(r, r))))) : {Nat.is_le(Nat.add(1n+c, t), Nat.add(one(o), Nat.add(r, r))) == True{} : Bool}}; Li.lin([c, t, one(o), r], [Li.Hy{1n, Li.Ex.add{Li.Ex.add{Li.Ex.k{1n}, Li.Ex.v{0n}}, Li.Ex.v{1n}}, Li.Ex.add{Li.Ex.v{2n}, Li.Ex.add{Li.Ex.v{3n}, Li.Ex.v{3n}}}}, Li.Hy{1n, Li.Ex.v{2n}, Li.Ex.k{1n}}, Li.Hy{2n, Li.Ex.v{3n}, Li.Ex.v{0n}}], Li.Ex.v{1n}, Li.Ex.v{0n}, {==}, (g4, (By.bool(o, o2 => {Nat.is_le(one(o2), 1n) == True{} : Bool}, {==}, {==}), (l, {==}))))))), +e2 => (+m = Nat.mul(q, 1n+c); ((%Equal.sym(Nat, Nat.mul(Nat.double(q), 1n+c), Nat.add(m, m), mul.twice(q, 1n+c)) : {Q.bit(o, a) == Nat.add(_, Q.bit(o, r)) : Nat}; more(o, a, m, r, h)), le.less(c, Q.bit(o, r), e2))))({==})) : K.P2({Nat.div(Q.bit(o, a), 1n+c) == Q.bit(g, q) : Nat}, {Nat.mod(Q.bit(o, a), 1n+c) == Left(g, n, 1n+c) : Nat})}
   %Equal.sym(Nat, Nat.div(Q.bit(o, a), 1n+c), Q.bit(g, q), K.p2.fst({Nat.div(Q.bit(o, a), 1n+c) == Q.bit(g, q) : Nat}, {Nat.mod(Q.bit(o, a), 1n+c) == Left(g, n, 1n+c) : Nat}, j)) :
     {Sd.Word.divmod.rec(p, w, o, N.from(w, 1n+c), Parts(p, w, q, r)) == Parts(1n+p, w, _, Nat.mod(Q.bit(o, a), 1n+c)) : Word(1n+p) & Word(w)}
   %Equal.sym(Nat, Nat.mod(Q.bit(o, a), 1n+c), Left(g, n, 1n+c), K.p2.snd({Nat.div(Q.bit(o, a), 1n+c) == Q.bit(g, q) : Nat}, {Nat.mod(Q.bit(o, a), 1n+c) == Left(g, n, 1n+c) : Nat}, j)) :
     {Sd.Word.divmod.rec(p, w, o, N.from(w, 1n+c), Parts(p, w, q, r)) == Parts(1n+p, w, Q.bit(g, q), _) : Word(1n+p) & Word(w)}
   %Equal.sym(Bool & Word(w), Word.shl.out(w, o, N.from(w, r)), Out(w, n), shl_out(w, o, r, hr)) :
     {Sd.Word.divmod.shl(p, w, N.from(p, q), N.from(w, 1n+c), _) == Parts(1n+p, w, Q.bit(g, q), Left(g, n, 1n+c)) : Word(1n+p) & Word(w)}
-  %Equal.sym(Bool, Goes(w, n, 1n+c), g, goes(w, n, 1n+c, hb)) :
+  %Equal.sym(Bool, Goes(w, n, 1n+c), g, By.bool.of(N.fits(w, n), f => {Bool.or(Bool.not(f), Cmp.is_ge(Word.cmp(w, N.from(w, n), N.from(w, 1n+c)))) == Nat.is_le(1n+c, n) : Bool}, +e3 => (%Equal.sym(Cmp, Word.cmp(w, N.from(w, n), N.from(w, 1n+c)), Nat.cmp(n, 1n+c), Q.cmp(w, n, 1n+c, e3, hb)) : {Cmp.is_ge(_) == Nat.is_le(1n+c, n) : Bool}; ge.le(n, 1n+c)), +e3 => Equal.sym(Bool, Nat.is_le(1n+c, n), True{}, {\{Inl: h2 => h2; \{Inr: +h2 => K.ft({Nat.is_le(1n+c, n) == True{} : Bool}, (%N.fits.le(w, n, 1n+c, h2, hb) : {_ == False{} : Bool}; e3)); \{}}} : @t2: Either<&2, &2, {Nat.is_le(1n+c, n) == True{} : Bool}, {Nat.is_le(n, 1n+c) == True{} : Bool}> -> {Nat.is_le(1n+c, n) == True{} : Bool}}(By.bool.of(Nat.is_le(1n+c, n), c2 => Either<&2, &2, {Nat.is_le(1n+c, n) == True{} : Bool}, {Nat.is_le(n, 1n+c) == True{} : Bool}>, e22 => Inl{e22}, e22 => Inr{le.other(1n+c, n, e22)}))))) :
     {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, 1n+c), _) == Parts(1n+p, w, Q.bit(g, q), Left(g, n, 1n+c)) : Word(1n+p) & Word(w)}
-  fin(g, p, w, q, n, 1n+c, {==})
-
-def none(a: Nat, +w: Nat, +c: Nat, h: {N.fits(0n, a) == True{} : Bool}) -> {Sd.Word.divmod(w, 0n, N.from(0n, a), N.from(w, 1n+c)) == Parts(0n, w, Nat.div(a, 1n+c), Nat.mod(a, 1n+c)) : Word(0n) & Word(w)}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      K.ff({Sd.Word.divmod(w, 0n, N.from(0n, 1n+p), N.from(w, 1n+c)) == Parts(0n, w, Nat.div(1n+p, 1n+c), Nat.mod(1n+p, 1n+c)) : Word(0n) & Word(w)}, h)
+  By.bool(g, g2 => @+e: {Nat.is_le(1n+c, n) == g2 : Bool} -> {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, 1n+c), g2) == (N.from(1n+p, Q.bit(g2, q)), N.from(w, Left(g2, n, 1n+c))) : Word(1n+p) & Word(w)}, +e => (%Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(True{}, q)), WCon{True{}, N.from(p, q)}, Q.from.bit(True{}, q, p)) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, 1n+c), True{}) == (_, N.from(w, Nat.sub(n, 1n+c))) : Word(1n+p) & Word(w)}; %N.sub.le(n, 1n+c, w, e) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, 1n+c), True{}) == (WCon{True{}, N.from(p, q)}, _) : Word(1n+p) & Word(w)}; {==}), +e => (%Equal.sym(Word(1n+p), N.from(1n+p, Q.bit(False{}, q)), WCon{False{}, N.from(p, q)}, Q.from.bit(False{}, q, p)) : {Sd.Word.divmod.fin(p, w, N.from(p, q), N.from(w, n), N.from(w, 1n+c), False{}) == (_, N.from(w, n)) : Word(1n+p) & Word(w)}; {==}))({==})
 
 # FACT: the words of a and of 1 + c
 def words(+w: Nat, m: Nat, +a: Nat, +c: Nat, +ha: {N.fits(m, a) == True{} : Bool}, +hb: {N.fits(w, 1n+c) == True{} : Bool}) ->
   {Sd.Word.divmod(w, m, N.from(m, a), N.from(w, 1n+c)) == Parts(m, w, Nat.div(a, 1n+c), Nat.mod(a, 1n+c)) : Word(m) & Word(w)}:
   match m:
     case 0n:
-      none(a, w, c, ha)
+      By.nat(a, a2 => @h2: {N.fits(0n, a2) == True{} : Bool} -> {Sd.Word.divmod(w, 0n, N.from(0n, a2), N.from(w, 1n+c)) == Parts(0n, w, Nat.div(a2, 1n+c), Nat.mod(a2, 1n+c)) : Word(0n) & Word(w)}, h2 => {==}, +p2 => h2 => K.ff({Sd.Word.divmod(w, 0n, N.from(0n, 1n+p2), N.from(w, 1n+c)) == Parts(0n, w, Nat.div(1n+p2, 1n+c), Nat.mod(1n+p2, 1n+c)) : Word(0n) & Word(w)}, h2))(ha)
     case 1n++p:
       +o = Q.odd(a)
       +h = Q.half(a)
@@ -313,28 +211,13 @@ def As(+m: Nat, r: Word(m) & Word(32n)) -> Word(m) & U32:
   (q, w) = r
   (q, U32{w})
 
-def same.fin(-p: Nat, q: Word(p), s: Word(32n), b: Word(32n), g: Bool) -> {U32.divmod.go.fin(p, q, U32{s}, U32{b}, g) == As(1n+p, Sd.Word.divmod.fin(p, 32n, q, s, b, g)) : Word(1n+p) & U32}:
-  match g:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def same.shl(+p: Nat, +q: Word(p), +b: Word(32n), t: Bool & Word(32n)) -> {U32.divmod.go.shl(p, q, U32{b}, t) == As(1n+p, Sd.Word.divmod.shl(p, 32n, q, b, t)) : Word(1n+p) & U32}:
-  (+c, +s) = t
-  same.fin(p, q, s, b, Bool.or(c, Cmp.is_ge(Word.cmp(32n, s, b))))
-
-def same.rec(+p: Nat, +a: Bool, +b: Word(32n), r: Word(p) & Word(32n)) -> {U32.divmod.go.rec(p, a, U32{b}, As(p, r)) == As(1n+p, Sd.Word.divmod.rec(p, 32n, a, b, r)) : Word(1n+p) & U32}:
-  (+q, +w) = r
-  same.shl(p, q, b, Word.shl.out(32n, a, w))
-
 def same(m: Nat, a: Word(m), +b: Word(32n)) -> {U32.divmod.go(m, a, U32{b}) == As(m, Sd.Word.divmod(32n, m, a, b)) : Word(m) & U32}:
   match m a:
     case 0n WNil{}:
       {==}
     case 1n++p WCon{+x, +h}:
       %Equal.sym(Word(p) & U32, U32.divmod.go(p, h, U32{b}), As(p, Sd.Word.divmod(32n, p, h, b)), same(p, h, b)) : {U32.divmod.go.rec(p, x, U32{b}, _) == As(1n+p, Sd.Word.divmod.rec(p, 32n, x, b, Sd.Word.divmod(32n, p, h, b))) : Word(1n+p) & U32}
-      same.rec(p, x, b, Sd.Word.divmod(32n, p, h, b))
+      {\{Tuple: +q => +w => {\{Tuple: +c => +s => By.bool(Bool.or(c, Cmp.is_ge(Word.cmp(32n, s, b))), g => {U32.divmod.go.fin(p, q, U32{s}, U32{b}, g) == As(1n+p, Sd.Word.divmod.fin(p, 32n, q, s, b, g)) : Word(1n+p) & U32}, {==}, {==}); \{}} : @t2: Bool & Word(32n) -> {U32.divmod.go.shl(p, q, U32{b}, t2) == As(1n+p, Sd.Word.divmod.shl(p, 32n, q, b, t2)) : Word(1n+p) & U32}}(Word.shl.out(32n, x, w)); \{}} : @r2: Word(p) & Word(32n) -> {U32.divmod.go.rec(p, x, U32{b}, As(p, r2)) == As(1n+p, Sd.Word.divmod.rec(p, 32n, x, b, r2)) : Word(1n+p) & U32}}(Sd.Word.divmod(32n, p, h, b))
 
 # FACT: quotient and remainder of the numbers a and 1 + c
 def u32.words(+a: Nat, +c: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, 1n+c) == True{} : Bool}) ->
@@ -360,16 +243,8 @@ def div.is(+a: Nat, +q: Nat, +c: Nat, +r: Nat, i: Is(a, q, c, r)) -> K.P2({Nat.i
   +m = Nat.mul(q, 1n+c)
   (K.le.trans(q, m, a, le.mul(q, c), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(m, _) == True{} : Bool}; K.le.add(m, r))), (%Equal.sym(Nat, a, Nat.add(m, r), h) : {Nat.is_le(r, _) == True{} : Bool}; le.right(m, r)))
 
-# neither is more than the number
-def div.le(+a: Nat, b: Nat) -> {Nat.is_le(Nat.div(a, b), a) == True{} : Bool}:
-  match b:
-    case 0n:
-      K.le.of_zero(a)
-    case 1n+(+c):
-      K.p2.fst({Nat.is_le(Nat.div(a, 1n+c), a) == True{} : Bool}, {Nat.is_le(Nat.mod(a, 1n+c), a) == True{} : Bool}, div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))
-
 def div.fits(+w: Nat, +a: Nat, +b: Nat, h: {N.fits(w, a) == True{} : Bool}) -> {N.fits(w, Nat.div(a, b)) == True{} : Bool}:
-  N.fits.le(w, Nat.div(a, b), a, div.le(a, b), h)
+  N.fits.le(w, Nat.div(a, b), a, By.nat(b, b2 => {Nat.is_le(Nat.div(a, b2), a) == True{} : Bool}, K.le.of_zero(a), +c => K.p2.fst({Nat.is_le(Nat.div(a, 1n+c), a) == True{} : Bool}, {Nat.is_le(Nat.mod(a, 1n+c), a) == True{} : Bool}, div.is(a, Nat.div(a, 1n+c), c, Nat.mod(a, 1n+c), divmod.is(a, c)))), h)
 
 # Numbers of 32 bits
 # ------------------

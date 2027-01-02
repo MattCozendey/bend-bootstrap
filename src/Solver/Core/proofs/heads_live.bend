@@ -5,6 +5,7 @@ import ../../../Eval/impl.bend as Ev
 import ../../../Theory/live.bend as Lv
 import ../../../Shared/proofs/kit.bend as K
 import ./heads_typed.bend as Hd
+import ../../../Shared/proofs/split.bend as By
 
 # The live check in a book with heads
 # ===================================
@@ -58,16 +59,9 @@ def guard_at(+x: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>
     case Bk.Term.Rwt{_, +P1, _}:
       {==}
 
-def fields_go(a: Bool, -f: Unit -> Lv.Walked, -g: Unit -> Lv.Walked, ef: {f(Unit{}) == g(Unit{}) : Lv.Walked}) -> {Lv.Pat.walk.fields(a, f) == Lv.Pat.walk.fields(a, g) : Lv.Walked}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      ef
-
 def fields_same(+a: Bool, -b: Bool, e: {a == b : Bool}, -f: Unit -> Lv.Walked, -g: Unit -> Lv.Walked, ef: {f(Unit{}) == g(Unit{}) : Lv.Walked}) -> {Lv.Pat.walk.fields(a, f) == Lv.Pat.walk.fields(b, g) : Lv.Walked}:
   %e : {Lv.Pat.walk.fields(a, f) == Lv.Pat.walk.fields(_, g) : Lv.Walked}
-  fields_go(a, f, g, ef)
+  By.bool(a, a2 => {Lv.Pat.walk.fields(a2, f) == Lv.Pat.walk.fields(a2, g) : Lv.Walked}, {==}, ef)
 
 def first_same(q: Bool, -f: Unit -> Lv.Walked, -g: Unit -> Lv.Walked, -a: Unit -> Bool, -b: Unit -> Bool, ef: {f(Unit{}) == g(Unit{}) : Lv.Walked}, ea: {a(Unit{}) == b(Unit{}) : Bool}) -> {Lv.Pat.walk.first(q, f, a) == Lv.Pat.walk.first(q, g, b) : Lv.Walked}:
   match q:
@@ -76,37 +70,13 @@ def first_same(q: Bool, -f: Unit -> Lv.Walked, -g: Unit -> Lv.Walked, -a: Unit -
     case False{}:
       Equal.cong(Bool, Lv.Walked, x => Lv.Walked.bool{x}, a(Unit{}), b(Unit{}), ea)
 
-def pair_go(w: Lv.Walked, -path: List<&2, Bool>, -f: Cmp -> Lv.Walked, -g: Cmp -> Lv.Walked, ef: @+c: Cmp -> {f(c) == g(c) : Lv.Walked}) -> {Lv.Pat.walk.pair(w, path, f) == Lv.Pat.walk.pair(w, path, g) : Lv.Walked}:
-  match w:
-    case Lv.Walked.cmp{GT{}}:
-      {==}
-    case Lv.Walked.cmp{LT{}}:
-      ef(LT{})
-    case Lv.Walked.cmp{EQ{}}:
-      ef(EQ{})
-    case Lv.Walked.bool{True{}}:
-      ef(EQ{})
-    case Lv.Walked.bool{False{}}:
-      {==}
-    case Lv.Walked.bad{_}:
-      {==}
-
 def pair_same(+a: Lv.Walked, -b: Lv.Walked, e: {a == b : Lv.Walked}, -path: List<&2, Bool>, -f: Cmp -> Lv.Walked, -g: Cmp -> Lv.Walked, ef: @+c: Cmp -> {f(c) == g(c) : Lv.Walked}) -> {Lv.Pat.walk.pair(a, path, f) == Lv.Pat.walk.pair(b, path, g) : Lv.Walked}:
   %e : {Lv.Pat.walk.pair(a, path, f) == Lv.Pat.walk.pair(_, path, g) : Lv.Walked}
-  pair_go(a, path, f, g, ef)
-
-def cmp_go(w: Lv.Walked, -f: List<&2, Bool> -> Lv.Walked, -g: List<&2, Bool> -> Lv.Walked, ef: @+p: List<&2, Bool> -> {f(p) == g(p) : Lv.Walked}) -> {Lv.Pat.walk.cmp(w, f) == Lv.Pat.walk.cmp(w, g) : Lv.Walked}:
-  match w:
-    case Lv.Walked.cmp{_}:
-      {==}
-    case Lv.Walked.bool{_}:
-      {==}
-    case Lv.Walked.bad{+p}:
-      Equal.cong(Lv.Walked, Lv.Walked, x => Lv.Pat.walk.visited(x), f(p), g(p), ef(p))
+  {\{Lv.Walked.cmp: \{GT: {==}; \{LT: ef(LT{}); \{EQ: ef(EQ{}); \{}}}}; \{Lv.Walked.bool: \{True: ef(EQ{}); \{False: {==}; \{}}}; \{Lv.Walked.bad: _ => {==}; \{}}}} : @w2: Lv.Walked -> {Lv.Pat.walk.pair(w2, path, f) == Lv.Pat.walk.pair(w2, path, g) : Lv.Walked}}(a)
 
 def cmp_same(+a: Lv.Walked, -b: Lv.Walked, e: {a == b : Lv.Walked}, -f: List<&2, Bool> -> Lv.Walked, -g: List<&2, Bool> -> Lv.Walked, ef: @+p: List<&2, Bool> -> {f(p) == g(p) : Lv.Walked}) -> {Lv.Pat.walk.cmp(a, f) == Lv.Pat.walk.cmp(b, g) : Lv.Walked}:
   %e : {Lv.Pat.walk.cmp(a, f) == Lv.Pat.walk.cmp(_, g) : Lv.Walked}
-  cmp_go(a, f, g, ef)
+  {\{Lv.Walked.cmp: _ => {==}; \{Lv.Walked.bool: _ => {==}; \{Lv.Walked.bad: +p2 => Equal.cong(Lv.Walked, Lv.Walked, x => Lv.Pat.walk.visited(x), f(p2), g(p2), ef(p2)); \{}}}} : @w2: Lv.Walked -> {Lv.Pat.walk.cmp(w2, f) == Lv.Pat.walk.cmp(w2, g) : Lv.Walked}}(a)
 
 def found_go(w: Lv.Walked, -f: Unit -> Lv.Walked, -g: Unit -> Lv.Walked, ef: {f(Unit{}) == g(Unit{}) : Lv.Walked}) -> {Lv.Pat.walk.found(w, f) == Lv.Pat.walk.found(w, g) : Lv.Walked}:
   match w:
@@ -242,51 +212,16 @@ def walk(+p: Lv.Pat, step: Nat, mode: Lv.Walk, +ds: List<&2, Bk.Def>, +i: Nat, +
           Con{False{}, path}, c => Lv.Pat.walk.then(c, Lv.Pat.walk(b, 0n, mode, Lv.Guard{ds, i, cols, tags, hits}, j, Con{True{}, path}, xb)), c => Lv.Pat.walk.then(c, Lv.Pat.walk(b, 0n, mode, Lv.Guard{ds2, i2, cols, tags, hits}, j, Con{True{}, path}, xb)),
           +c => Equal.cong(Lv.Walked, Lv.Walked, x => Lv.Pat.walk.then(c, x), Lv.Pat.walk(b, 0n, mode, Lv.Guard{ds, i, cols, tags, hits}, j, Con{True{}, path}, xb), Lv.Pat.walk(b, 0n, mode, Lv.Guard{ds2, i2, cols, tags, hits}, j, Con{True{}, path}, xb), walk(b, 0n, mode, ds, i, ds2, i2, cols, tags, hits, j, Con{True{}, path}, xb))))
 
-def of_same(m: Maybe<&2, Bool>, l: Bool, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {Lv.Arg.cmp.of(m, l, f) == Lv.Arg.cmp.of(m, l, g) : Cmp}:
-  match m l:
-    case Some{True{}} True{}:
-      ef
-    case Some{True{}} False{}:
-      {==}
-    case Some{False{}} False{}:
-      {==}
-    case Some{False{}} True{}:
-      {==}
-    case None{} True{}:
-      {==}
-    case None{} False{}:
-      {==}
-
-def arg_same(+q: Bk.Quan, +x: Bk.Term, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat) -> {Lv.Arg.cmp(Lv.Guard{ds, i, cols, tags, hits}, j, Ev.Arg{q, x}) == Lv.Arg.cmp(Lv.Guard{ds2, i2, cols, tags, hits}, j, Ev.Arg{q, x}) : Cmp}:
-  of_same(Lv.Cols.at(cols, j), Ev.Quan.live(q), u => Lv.Pat.cmp(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), Lv.Guard{ds, i, cols, tags, hits}, j, Nil{}, x), u => Lv.Pat.cmp(Lv.Guard.pat(Lv.Guard{ds2, i2, cols, tags, hits}, j), Lv.Guard{ds2, i2, cols, tags, hits}, j, Nil{}, x),
-    Equal.cong(Lv.Walked, Cmp, w => Lv.Walked.cmp(w), Lv.Pat.walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, Lv.Guard{ds, i, cols, tags, hits}, j, Nil{}, x), Lv.Pat.walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, Lv.Guard{ds2, i2, cols, tags, hits}, j, Nil{}, x), walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, ds, i, ds2, i2, cols, tags, hits, j, Nil{}, x)))
-
-def pick_go(c: Cmp, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {Lv.Arg.descend.pick(c, f) == Lv.Arg.descend.pick(c, g) : Cmp}:
-  match c:
-    case EQ{}:
-      ef
-    case LT{}:
-      {==}
-    case GT{}:
-      {==}
-
 def pick_same(+c: Cmp, -d: Cmp, e: {c == d : Cmp}, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {Lv.Arg.descend.pick(c, f) == Lv.Arg.descend.pick(d, g) : Cmp}:
   %e : {Lv.Arg.descend.pick(c, f) == Lv.Arg.descend.pick(_, g) : Cmp}
-  pick_go(c, f, g, ef)
+  By.cmp(c, c2 => {Lv.Arg.descend.pick(c2, f) == Lv.Arg.descend.pick(c2, g) : Cmp}, {==}, ef, {==})
 
 def descend(xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +i: Nat, +ds2: List<&2, Bk.Def>, +i2: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +j: Nat) -> {Lv.Arg.descend(xs, Lv.Guard{ds, i, cols, tags, hits}, j) == Lv.Arg.descend(xs, Lv.Guard{ds2, i2, cols, tags, hits}, j) : Cmp}:
   match xs:
     case Nil{}:
       {==}
     case Con{Ev.Arg{+q, +x}, +rest}:
-      pick_same(Lv.Arg.cmp(Lv.Guard{ds, i, cols, tags, hits}, j, Ev.Arg{q, x}), Lv.Arg.cmp(Lv.Guard{ds2, i2, cols, tags, hits}, j, Ev.Arg{q, x}), arg_same(q, x, ds, i, ds2, i2, cols, tags, hits, j), u => Lv.Arg.descend(rest, Lv.Guard{ds, i, cols, tags, hits}, 1n+j), u => Lv.Arg.descend(rest, Lv.Guard{ds2, i2, cols, tags, hits}, 1n+j), descend(rest, ds, i, ds2, i2, cols, tags, hits, 1n+j))
-
-# Calls
-# -----
-
-def index_go(b: Bool, -m: Maybe<&2, Nat>, -m2: Maybe<&2, Nat>, e: {m == m2 : Maybe<&2, Nat>}) -> {Lv.Book.index.if(b, m) == Lv.Book.index.if(b, m2) : Maybe<&2, Nat>}:
-  %e : {Lv.Book.index.if(b, m) == Lv.Book.index.if(b, _) : Maybe<&2, Nat>}
-  {==}
+      pick_same(Lv.Arg.cmp(Lv.Guard{ds, i, cols, tags, hits}, j, Ev.Arg{q, x}), Lv.Arg.cmp(Lv.Guard{ds2, i2, cols, tags, hits}, j, Ev.Arg{q, x}), {\{Some: \{True: \{True: Equal.cong(Lv.Walked, Cmp, w => Lv.Walked.cmp(w), Lv.Pat.walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, Lv.Guard{ds, i, cols, tags, hits}, j, Nil{}, x), Lv.Pat.walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, Lv.Guard{ds2, i2, cols, tags, hits}, j, Nil{}, x), walk(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), 1n, Lv.Walk.cmp{}, ds, i, ds2, i2, cols, tags, hits, j, Nil{}, x)); \{False: {==}; \{}}}; \{False: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{None: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @m2: Maybe<&2, Bool> -> @l2: Bool -> {Lv.Arg.cmp.of(m2, l2, u2 => Lv.Pat.cmp(Lv.Guard.pat(Lv.Guard{ds, i, cols, tags, hits}, j), Lv.Guard{ds, i, cols, tags, hits}, j, Nil{}, x)) == Lv.Arg.cmp.of(m2, l2, u2 => Lv.Pat.cmp(Lv.Guard.pat(Lv.Guard{ds2, i2, cols, tags, hits}, j), Lv.Guard{ds2, i2, cols, tags, hits}, j, Nil{}, x)) : Cmp}}(Lv.Cols.at(cols, j), Ev.Quan.live(q)), u => Lv.Arg.descend(rest, Lv.Guard{ds, i, cols, tags, hits}, 1n+j), u => Lv.Arg.descend(rest, Lv.Guard{ds2, i2, cols, tags, hits}, 1n+j), descend(rest, ds, i, ds2, i2, cols, tags, hits, 1n+j))
 
 def index(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, hd: Hd.Heads(ds, ds2), +k: List<&2, Word(8n)>) -> {Lv.Book.index(ds, k) == Lv.Book.index(ds2, k) : Maybe<&2, Nat>}:
   match ds ds2 hd:
@@ -294,18 +229,12 @@ def index(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, hd: Hd.Heads(ds, ds2), +k
       {==}
     case Con{Bk.Def{+k1, T1, _, _}, +rest} Con{Bk.Def{_, T2, _, _}, +rest2} Tuple{ek, Tuple{_, Tuple{_, hd}}}:
       %ek : {Lv.Book.index.if(Sd.Name.is_eq(k1, k), Lv.Book.index(rest, k)) == Lv.Book.index.if(Sd.Name.is_eq(_, k), Lv.Book.index(rest2, k)) : Maybe<&2, Nat>}
-      index_go(Sd.Name.is_eq(k1, k), Lv.Book.index(rest, k), Lv.Book.index(rest2, k), index(rest, rest2, hd, k))
+      %index(rest, rest2, hd, k) : {Lv.Book.index.if(Sd.Name.is_eq(k1, k), Lv.Book.index(rest, k)) == Lv.Book.index.if(Sd.Name.is_eq(k1, k), _) : Maybe<&2, Nat>}
+      {==}
     case Nil{} Con{_, _} hd:
       Empty.absurd({Lv.Book.index(ds, k) == Lv.Book.index(ds2, k) : Maybe<&2, Nat>}, hd)
     case Con{_, _} Nil{} hd:
       Empty.absurd({Lv.Book.index(ds, k) == Lv.Book.index(ds2, k) : Maybe<&2, Nat>}, hd)
-
-def own_same(b: Bool, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {Lv.Term.called.own(b, f) == Lv.Term.called.own(b, g) : Bool}:
-  match b:
-    case True{}:
-      Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), f(Unit{}), g(Unit{}), ef)
-    case False{}:
-      {==}
 
 def or_same(b: Bool, -f: Unit -> Bool, -g: Unit -> Bool, ef: {f(Unit{}) == g(Unit{}) : Bool}) -> {Lv.Bool.or_else(b, f) == Lv.Bool.or_else(b, g) : Bool}:
   match b:
@@ -319,7 +248,7 @@ def at_same(m: Maybe<&2, Nat>, +i: Nat, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f
     case None{}:
       {==}
     case Some{+n}:
-      or_same(Nat.is_lt(n, i), u => Lv.Term.called.own(Nat.is_eq(n, i), f), u => Lv.Term.called.own(Nat.is_eq(n, i), g), own_same(Nat.is_eq(n, i), f, g, ef))
+      or_same(Nat.is_lt(n, i), u => Lv.Term.called.own(Nat.is_eq(n, i), f), u => Lv.Term.called.own(Nat.is_eq(n, i), g), By.bool(Nat.is_eq(n, i), b => {Lv.Term.called.own(b, f) == Lv.Term.called.own(b, g) : Bool}, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), f(Unit{}), g(Unit{}), ef), {==}))
 
 def head_same(t: Bk.Term, +xs: List<&2, Ev.Arg>, +ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Hd.Heads(ds, ds2), +i: Nat, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>) -> {Lv.Term.called.head(t, xs, Lv.Guard{ds, i, cols, tags, hits}) == Lv.Term.called.head(t, xs, Lv.Guard{ds2, i, cols, tags, hits}) : Bool}:
   match t:

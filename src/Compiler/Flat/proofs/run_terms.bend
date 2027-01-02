@@ -22,6 +22,7 @@ import ./run_codes.bend as C
 import ./run_outs.bend as Ou
 import ./run_nodes.bend as N
 import ./run_apps.bend as A
+import ../../../Shared/proofs/split.bend as By
 
 # Names
 # -----
@@ -41,28 +42,11 @@ def var.k(+i: Nat, t: Maybe<&2, Bool>, -kd: List<&2, Cd.Def>) -> Ou.OutK(Nv.Var.
     case 1n+_ None{}:
       ({==}, (({==}, Unit{}), (({==}, {==}), Unit{})))
 
-def ref.sig(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, -v: Bk.Term, +kd: List<&2, Cd.Def>,
-  e: {Cd.Def.find(kd, k) == Some{Nv.Def.code.of(g, sg, k, v)} : Maybe<&2, Cd.Def>}) -> Ou.OutK(Nv.Ref.out(k, Some{g}), kd, Nil{}, None{}):
-  match g:
-    case Nv.Sig.fun{+n}:
-      +h = {Equal.cong(Maybe<&2, Cd.Def>, Bool, d => K.Sh.is_term(K.Sh.when(K.Def.is_fun(d))), Cd.Def.find(kd, k), Some{Nv.Def.code.of(g, sg, k, v)}, e) : K.True(K.Sh.is_term(K.Sh.when(K.Def.is_fun(Cd.Def.find(kd, k)))))}
-      ({==}, (({==}, h), (({==}, h), {==})))
-    case Nv.Sig.run{}:
-      Ou.run.k(Nil{}, Cd.Code.jump{k}, kd, {==}, ({==}, {==}))
-
-def ref.of(m: Maybe<Bk.Term>, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +kd: List<&2, Cd.Def>, e: {Cd.Def.find(kd, k) == Sg.dfm(m, sg, k) : Maybe<&2, Cd.Def>}) ->
-  Ou.OutK(Nv.Ref.out(k, Sg.sgm(m)), kd, Nil{}, None{}):
-  match m:
-    case Some{+v}:
-      ref.sig(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, k, v, kd, e)
-    case None{}:
-      Ou.run.k(Nil{}, Cd.Code.stuck{}, kd, {==}, ({==}, Unit{}))
-
 # the def k of the book ds
 def ref.k(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Ou.OutK(Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), Nv.Book.code(ds), Nil{}, None{}):
   +sg = Nv.Sigs.of(ds)
   %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Sg.sgm(Gh.bod(El.Book.get(ds, k))), Sg.sig.get(ds, k)) : Ou.OutK(Nv.Ref.out(k, _), Nv.Book.code(ds), Nil{}, None{})
-  ref.of(Gh.bod(El.Book.get(ds, k)), sg, k, Nv.Book.code(ds), Sg.find.code(ds, sg, k))
+  {\{Some: +v => e3 => {\{Nv.Sig.fun: +n => e2 => (+h = {Equal.cong(Maybe<&2, Cd.Def>, Bool, d => K.Sh.is_term(K.Sh.when(K.Def.is_fun(d))), Cd.Def.find(Nv.Book.code(ds), k), Some{Nv.Def.code.of(Nv.Sig.fun{n}, sg, k, v)}, e2) : K.True(K.Sh.is_term(K.Sh.when(K.Def.is_fun(Cd.Def.find(Nv.Book.code(ds), k)))))}; ({==}, (({==}, h), (({==}, h), {==})))); \{Nv.Sig.run: e2 => Ou.run.k(Nil{}, Cd.Code.jump{k}, Nv.Book.code(ds), {==}, ({==}, {==})); \{}}} : @g2: Nv.Sig -> @e2: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Nv.Def.code.of(g2, sg, k, v)} : Maybe<&2, Cd.Def>} -> Ou.OutK(Nv.Ref.out(k, Some{g2}), Nv.Book.code(ds), Nil{}, None{})}(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), e3); \{None: e3 => Ou.run.k(Nil{}, Cd.Code.stuck{}, Nv.Book.code(ds), {==}, ({==}, Unit{})); \{}}} : @m2: Maybe<Bk.Term> -> @e3: {Cd.Def.find(Nv.Book.code(ds), k) == Sg.dfm(m2, sg, k) : Maybe<&2, Cd.Def>} -> Ou.OutK(Nv.Ref.out(k, Sg.sgm(m2)), Nv.Book.code(ds), Nil{}, None{})}(Gh.bod(El.Book.get(ds, k)), Sg.find.code(ds, sg, k))
 
 # Terms with parts that run first
 # -------------------------------
@@ -86,24 +70,12 @@ def let.wait(+q: Bk.Quan, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>
     (Equal.trans(Bool, Ps.Code.gives(Nv.Code.wait(a, sv, f, cv)), Ps.Code.gives(f), False{}, C.gives.wait(a, sv, f, cv), gw),
       C.wait.kd(a, sv, f, cv, kd, False{}, False{}, M.tail.good(sf, gf), gw, gc, Mo.right(K.False(Ps.Code.gives(f)), K.Kd(f, kd, X, False{}), K.Kd(f, kd, X, False{}), w, e => e), kc)))
 
-def let.dead(sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +rv: Cd.Code, +kd: List<&2, Cd.Def>, +gf: K.True(M.good(sf)), +gv: K.True(M.good(sv)), +kf: Ou.Fits(cf, kd, C.E1(sf)), kv: Ou.Fits(rv, kd, C.E1(sv))) ->
-  Ou.OutK(Nv.Let.dead(Nv.Mask.head(sf), sf, cf, sv, rv), kd, Nil{}, None{}):
-  match sf:
-    case Nil{}:
-      Ou.run.k(sf, cf, kd, {==}, kf)
-    case Con{True{}, +m}:
-      let.wait(Bk.Quan.Q0{}, sf, cf, sv, rv, kd, gf, gv, kf, kv)
-    case Con{False{}, Nil{}}:
-      B.ff(Ou.OutK(Nv.Let.dead(False{}, [False{}], cf, sv, rv), kd, Nil{}, None{}), gf)
-    case Con{False{}, Con{+b, +m}}:
-      Ou.run.k(Con{b, m}, cf, kd, gf, kf)
-
 def let.k(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +kd: List<&2, Cd.Def>, hv: Ou.OutK(v, kd, Nil{}, None{}), hf: Ou.OutK(f, kd, Nil{}, None{})) -> Ou.OutK(Nv.Let.out(q, v, f), kd, Nil{}, None{}):
   match q v f:
     case Bk.Quan.Q0{} Nv.Out{+sv, _, +rv, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (gv, (_, (kr, _))) = hv
-      (gf, (kf, _)) = hf
-      let.dead(sf, cf, sv, rv, kd, gf, gv, kf, kr)
+      (+gf, (+kf, _)) = hf
+      {\{Nil: +gf2 => +kf2 => Ou.run.k(Nil{}, cf, kd, {==}, kf2); \{Con: \{True: +m => +gf2 => +kf2 => let.wait(Bk.Quan.Q0{}, Con{True{}, m}, cf, sv, rv, kd, gf2, gv, kf2, kr); \{False: \{Nil: +gf2 => +kf2 => B.ff(Ou.OutK(Nv.Let.dead(False{}, [False{}], cf, sv, rv), kd, Nil{}, None{}), gf2); \{Con: +b => +m => +gf2 => +kf2 => Ou.run.k(Con{b, m}, cf, kd, gf2, kf2); \{}}}; \{}}}; \{}}} : @sf2: List<&2, Bool> -> @+gf2: K.True(M.good(sf2)) -> @+kf2: Ou.Fits(cf, kd, C.E1(sf2)) -> Ou.OutK(Nv.Let.dead(Nv.Mask.head(sf2), sf2, cf, sv, rv), kd, Nil{}, None{})}(sf, gf, kf)
     case Bk.Quan.Q1{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (gv, (kv, _)) = hv
       (gf, (kf, _)) = hf
@@ -204,22 +176,12 @@ def tup.wait(+q: Bk.Quan, +sa: List<&2, Bool>, +sb: List<&2, Bool>, +b: Cd.Code,
   Ou.Fits(Nv.Code.wait(sb, sa, Nv.Code.then(Cd.Code.pair_b(q), b), a), kd, C.E1(Nv.Mask.or(sa, sb))):
   A.two.k(sb, sa, Cd.Code.pair_b(q), b, a, kd, gb, {==}, ({==}, ({==}, {==})), kb, ka)
 
-def tup.of(v: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: List<&2, Bool>, +ca: Cd.Code, +ra: Cd.Code, +sb: List<&2, Bool>, +cb: Cd.Code, +rb: Cd.Code, +kd: List<&2, Cd.Def>, hv: Te.Const(v), +ga: K.True(M.good(sa)), +gb: K.True(M.good(sb)),
-  kca: Ou.Fits(ca, kd, C.E1(sa)), +kra: Ou.Fits(ra, kd, C.E1(sa)), kcb: Ou.Fits(cb, kd, C.E1(sb)), krb: Ou.Fits(rb, kd, C.E1(sb))) ->
-  Ou.OutK(Nv.Tup.out.of(v, q, sa, ca, ra, sb, cb, rb), kd, Nil{}, None{}):
-  match v:
-    case Some{x}:
-      Ou.value.k(Nil{}, Cd.Code.lit{x}, kd, Nil{}, None{}, {==}, ({==}, ({==}, hv)))
-    case None{}:
-      (M.or.good(sa, sb, ga, gb), (tup.wait(q, sa, sb, cb, Nv.Code.pick(Cd.Quan.is_dead(q), ca, ra), kd, gb, kcb, A.pick.k(Cd.Quan.is_dead(q), ca, ra, kd, C.E1(sa), kca, kra)), (tup.wait(q, sa, sb, rb, ra, kd, gb, krb, kra), Unit{})))
-
 def tup.k(+q: Bk.Quan, a: Nv.Out, b: Nv.Out, +kd: List<&2, Cd.Def>, ha: Ou.OutK(a, kd, Nil{}, None{}), hb: Ou.OutK(b, kd, Nil{}, None{})) -> Ou.OutK(Nv.Tup.out(q, a, b), kd, Nil{}, None{}):
   match a b:
     case Nv.Out{+sa, +ca, +ra, _, _} Nv.Out{+sb, +cb, +rb, _, _}:
       (ga, (kca, (+kra, _))) = ha
-      (gb, (kcb, (+krb, _))) = hb
-      tup.of(Nv.Tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb)), q, sa, ca, ra, sb, cb, rb, kd,
-        Te.tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb), const.k(ra, kd, C.E1(sa), kra), const.k(rb, kd, C.E1(sb), krb)), ga, gb, kca, kra, kcb, krb)
+      (+gb, (kcb, (+krb, _))) = hb
+      By.maybe(Cd.Val, Nv.Tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb)), v => @hv: Te.Const(v) -> Ou.OutK(Nv.Tup.out.of(v, q, sa, ca, ra, sb, cb, rb), kd, Nil{}, None{}), hv => (M.or.good(sa, sb, ga, gb), (tup.wait(q, sa, sb, cb, Nv.Code.pick(Cd.Quan.is_dead(q), ca, ra), kd, gb, kcb, A.pick.k(Cd.Quan.is_dead(q), ca, ra, kd, C.E1(sa), kca, kra)), (tup.wait(q, sa, sb, rb, ra, kd, gb, krb, kra), Unit{}))), x => hv => Ou.value.k(Nil{}, Cd.Code.lit{x}, kd, Nil{}, None{}, {==}, ({==}, ({==}, hv))))(Te.tup.const(q, Nv.Code.const(ra), Nv.Code.const(rb), const.k(ra, kd, C.E1(sa), kra), const.k(rb, kd, C.E1(sb), krb)))
 
 # What a term may find in front
 # -----------------------------
@@ -302,32 +264,10 @@ def lam.ok(ps: List<&2, Nv.Pend>, -q: Bk.Quan, -b: Bk.Term, h: PendOk(Bk.Term.La
       (i, _) = h
       B.none.some(Nat, PendOk(b, rest), n, i)
 
-def less.of(m: Maybe<&2, Nat>) -> Maybe<&2, Nat>:
-  match m:
-    case Some{n}:
-      Some{Ps.Nat.less(n)}
-    case None{}:
-      m
-
-def lam.fields(dead: Bool, m: Maybe<&2, Nat>, +n: Nat, e: {Nv.Mat.fields.lam(dead, m) == Some{1n+n} : Maybe<&2, Nat>}) -> K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}):
-  match dead m:
-    case False{} Some{+j}:
-      ({==}, Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, x => less.of(x), Some{1n+j}, Some{1n+n}, e))
-    case False{} None{}:
-      B.none.some(Nat, K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
-    case True{} Some{+j}:
-      B.none.some(Nat, K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
-    case True{} None{}:
-      B.none.some(Nat, K.P2(K.False(dead), {m == Some{n} : Maybe<&2, Nat>}), 1n+n, e)
-
-def lam.field(-q: Bk.Quan, -b: Bk.Term, -n: Nat, -t: Bool, -rest: List<&2, Nv.Pend>, h: K.P2(K.False(Cd.Quan.is_dead(q)), {Nv.Mat.fields(b) == Some{n} : Maybe<&2, Nat>}), pl: Ou.Plain(rest)) -> FieldOk(Bk.Term.Lam{q, b}, Con{Nv.Pend.fields{n, t}, rest}):
-  (e, i) = h
-  (e, (i, pl))
-
 def prj.fields(h: Bk.Term, +n: Nat, +t: Bool, +rest: List<&2, Nv.Pend>, e: {Nv.Mat.fields(Bk.Term.Prj{h}) == Some{1n+n} : Maybe<&2, Nat>}, pl: Ou.Plain(rest)) -> FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}):
   match h:
     case Bk.Term.Lam{+q, +b}:
-      lam.field(q, b, n, t, rest, lam.fields(Cd.Quan.is_dead(q), Nv.Mat.fields(b), n, e), pl)
+      {\{Tuple: e3 => i2 => (e3, (i2, pl)); \{}} : @h2: K.P2(K.False(Cd.Quan.is_dead(q)), {Nv.Mat.fields(b) == Some{n} : Maybe<&2, Nat>}) -> FieldOk(Bk.Term.Lam{q, b}, Con{Nv.Pend.fields{n, t}, rest})}({\{False: \{Some: +j2 => e2 => ({==}, Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, x2 => By.maybe(Nat, x2, m2 => Maybe<&2, Nat>, None{}, n2 => Some{Ps.Nat.less(n2)}), Some{1n+j2}, Some{1n+n}, e2)); \{None: e2 => B.none.some(Nat, K.P2(K.False(False{}), {None{} == Some{n} : Maybe<&2, Nat>}), 1n+n, e2); \{}}}; \{True: \{Some: +j2 => e2 => B.none.some(Nat, K.P2(K.False(True{}), {Some{j2} == Some{n} : Maybe<&2, Nat>}), 1n+n, e2); \{None: e2 => B.none.some(Nat, K.P2(K.False(True{}), {None{} == Some{n} : Maybe<&2, Nat>}), 1n+n, e2); \{}}}; \{}}} : @dead2: Bool -> @m3: Maybe<&2, Nat> -> @e2: {Nv.Mat.fields.lam(dead2, m3) == Some{1n+n} : Maybe<&2, Nat>} -> K.P2(K.False(dead2), {m3 == Some{n} : Maybe<&2, Nat>})}(Cd.Quan.is_dead(q), Nv.Mat.fields(b), e))
     case Bk.Term.Var{+i}:
       B.none.some(Nat, FieldOk(h, Con{Nv.Pend.fields{n, t}, rest}), 1n+n, e)
     case Bk.Term.Ref{+k}:

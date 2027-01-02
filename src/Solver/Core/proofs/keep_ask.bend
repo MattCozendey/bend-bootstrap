@@ -11,6 +11,7 @@ import ../solver.bend as V
 import ./edit_refs.bend as R
 import ./solver_check.bend as Ck
 import ./solver_named.bend as Bo
+import ../../../Shared/proofs/split.bend as By
 
 # What a question within some names asks
 # ======================================
@@ -70,31 +71,12 @@ def asked_in(asked: Asked(), +ks: R.Names(), +h: {Sl.Asked.within(asked, ks) == 
 def None_(m: Maybe<&2, V.Misnamed>) -> Data:
   {m == None{} : Maybe<&2, V.Misnamed>}
 
-def found_step(m: Maybe<&2, Bool>, +k: R.Name(), +rest: Maybe<&2, V.Misnamed>, h: {Ck.is_marked(m) == True{} : Bool}, r: None_(rest)) -> None_(V.Name.missing(m, k, rest)):
-  match m:
-    case Some{_}:
-      r
-    case None{}:
-      K.ff(None_(Some{V.Misnamed{False{}, k}}), h)
-
 def none_bad(asked: Asked(), +ns: R.Names(), +h: {Th.Names.within(Sl.Asked.names(asked), ns) == True{} : Bool}) -> None_(V.Asked.bad(asked, V.Names.of(ns))):
   match asked:
     case Nil{}:
       {==}
     case Con{S.Asked{S.Position{+k, _}, _}, +rest}:
-      found_step(Nm.Trie.get(Bool, k, V.Names.of(ns)), k, V.Asked.bad(rest, V.Names.of(ns)),
-        (%Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ns)), Th.Names.has(ns, k), Bo.named(ns, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)),
-        none_bad(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
-
-def not_none(-G: Type, -m: V.Misnamed, h: None_(Some{m})) -> G:
-  K.ft(G, Equal.cong(Maybe<&2, V.Misnamed>, Bool, x => Maybe.is_some(&2, V.Misnamed, x), Some{m}, None{}, h))
-
-def named_step(m: Maybe<&2, Bool>, +k: R.Name(), +rest: Maybe<&2, V.Misnamed>, -b: Bool, h: None_(V.Name.missing(m, k, rest)), go: None_(rest) -> {b == True{} : Bool}) -> {Bool.and(Ck.is_marked(m), b) == True{} : Bool}:
-  match m:
-    case Some{_}:
-      go(h)
-    case None{}:
-      not_none({False{} == True{} : Bool}, V.Misnamed{False{}, k}, h)
+      By.maybe(Bool, Nm.Trie.get(Bool, k, V.Names.of(ns)), m => @h2: {Ck.is_marked(m) == True{} : Bool} -> None_(V.Name.missing(m, k, V.Asked.bad(rest, V.Names.of(ns)))), h2 => K.ff(None_(Some{V.Misnamed{False{}, k}}), h2), _ => h2 => none_bad(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))((%Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ns)), Th.Names.has(ns, k), Bo.named(ns, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
 
 def bad_named(asked: Asked(), +ns: R.Names(), h: None_(V.Asked.bad(asked, V.Names.of(ns)))) -> {Th.Names.within(Sl.Asked.names(asked), ns) == True{} : Bool}:
   match asked:
@@ -102,7 +84,7 @@ def bad_named(asked: Asked(), +ns: R.Names(), h: None_(V.Asked.bad(asked, V.Name
       {==}
     case Con{S.Asked{S.Position{+k, _}, _}, +rest}:
       %Bo.named(ns, k) : {Bool.and(_, Th.Names.within(Sl.Asked.names(rest), ns)) == True{} : Bool}
-      named_step(Nm.Trie.get(Bool, k, V.Names.of(ns)), k, V.Asked.bad(rest, V.Names.of(ns)), Th.Names.within(Sl.Asked.names(rest), ns), h, x => bad_named(rest, ns, x))
+      By.maybe(Bool, Nm.Trie.get(Bool, k, V.Names.of(ns)), m => @h2: None_(V.Name.missing(m, k, V.Asked.bad(rest, V.Names.of(ns)))) -> {Bool.and(Ck.is_marked(m), Th.Names.within(Sl.Asked.names(rest), ns)) == True{} : Bool}, h2 => K.ft({False{} == True{} : Bool}, Equal.cong(Maybe<&2, V.Misnamed>, Bool, x => Maybe.is_some(&2, V.Misnamed, x), Some{V.Misnamed{False{}, k}}, None{}, h2)), _ => h2 => bad_named(rest, ns, h2))(h)
 
 # The question
 # ------------

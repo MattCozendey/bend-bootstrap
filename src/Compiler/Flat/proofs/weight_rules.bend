@@ -20,17 +20,8 @@ def Head(x: By.Know, +z: Pc.Size) -> Data:
 def P(x: By.Know, +z: Pc.Size) -> Nat:
   By.Price(x, Pc.Size.r(z))
 
-def most(z: Pc.Size) -> L.Le(8n, Pc.Size.pick(z, 8n, 8n, 10n)):
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
 def head.of(+x: By.Know, +z: Pc.Size, h: L.Le(P(x, z), 8n)) -> Head(x, z):
-  K.le.trans(P(x, z), 8n, Pc.Size.pick(z, 8n, 8n, 10n), h, most(z))
+  K.le.trans(P(x, z), 8n, Pc.Size.pick(z, 8n, 8n, 10n), h, {\{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}} : @z2: Pc.Size -> L.Le(8n, Pc.Size.pick(z2, 8n, 8n, 10n))}(z))
 
 # a list takes 8 bytes at most
 def eight(x: By.Know, z: Pc.Size, h: Pc.Is.list(x, z)) -> L.Le(P(x, z), 8n):
@@ -139,27 +130,10 @@ def new.list(z: Pc.Size) -> Pc.Is.list(By.Know.loc(Pc.Size.r(z)), z):
     case Pc.Size.large{}:
       {==}
 
-def open.of(x: By.Know, +z: Pc.Size, +d: Cd.Code, +env: List<&2, By.Know>, +k: Nat, +g: Nat, +m: Nat, +p: Pay, +hx: Pc.Is.list(x, z), h: Rest(z, d, env, k, g, m, p)) ->
-  L.Le(Nat.add(g, By.Open.cost(x, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(x, z), Pc.Size.r(z)), m)):
-  match x:
-    case By.Know.list{+a, +b}:
-      (+ha, +hb) = hx
-      open.known(z, p, Nat.add(g, Pc.Cost(d, z, By.Env.with(env, [a, b]), k, False{})), m, P(a, z), P(b, z), ha, eight(b, z, hb), h(a, b, ha, hb))
-    case By.Know.at{+w}:
-      +v = By.Know.loc(Pc.Size.r(z))
-      open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, w, eight(x, z, hx), h(v, v, new.head(z), new.list(z)))
-    case By.Know.nil{}:
-      +v = By.Know.loc(Pc.Size.r(z))
-      open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, 8n, {==}, h(v, v, new.head(z), new.list(z)))
-    case By.Know.lab{}:
-      K.ff(L.Le(Nat.add(g, By.Open.cost(x, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(x, z), Pc.Size.r(z)), m)), hx)
-    case By.Know.imm{}:
-      K.ff(L.Le(Nat.add(g, By.Open.cost(x, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(x, z), Pc.Size.r(z)), m)), hx)
-
 # a list taken apart, and then the code d
 def open(+z: Pc.Size, +i: Nat, +d: Cd.Code, +env: List<&2, By.Know>, +k: Nat, +g: Nat, +m: Nat, +p: Pay, +hx: Pc.Is.list(By.Atom.know(Cd.Atom.loc{i}, env), z), h: Rest(z, d, env, k, g, m, p)) ->
   L.Le(Nat.add(g, Pc.Cost(Cd.Code.open{Cd.Atom.loc{i}, d}, z, env, k, False{})), Nat.add(Pay.list(p, P(By.Atom.know(Cd.Atom.loc{i}, env), z), Pc.Size.r(z)), m)):
-  open.of(By.Atom.know(Cd.Atom.loc{i}, env), z, d, env, k, g, m, p, hx, h)
+  {\{By.Know.list: +a => +b => \{Tuple: +ha => +hb => open.known(z, p, Nat.add(g, Pc.Cost(d, z, By.Env.with(env, [a, b]), k, False{})), m, P(a, z), P(b, z), ha, eight(b, z, hb), h(a, b, ha, hb)); \{}}; \{By.Know.at: +w => +hx2 => (+v = By.Know.loc(Pc.Size.r(z)); open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, w, eight(By.Know.at{w}, z, hx2), h(v, v, new.head(z), new.list(z)))); \{By.Know.nil: +hx2 => (+v = By.Know.loc(Pc.Size.r(z)); open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, 8n, {==}, h(v, v, new.head(z), new.list(z)))); \{By.Know.lab: +hx2 => K.ff(L.Le(Nat.add(g, By.Open.cost(By.Know.lab{}, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(By.Know.lab{}, z), Pc.Size.r(z)), m)), hx2); \{By.Know.imm: +hx2 => K.ff(L.Le(Nat.add(g, By.Open.cost(By.Know.imm{}, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(By.Know.imm{}, z), Pc.Size.r(z)), m)), hx2); \{}}}}}} : @x2: By.Know -> @+hx2: Pc.Is.list(x2, z) -> L.Le(Nat.add(g, By.Open.cost(x2, Pc.Size.r(z), Pc.Size.o(z), False{}, a2 => b2 => l2 => Pc.Cost(d, z, By.Env.with(env, [a2, b2]), k, l2))), Nat.add(Pay.list(p, P(x2, z), Pc.Size.r(z)), m))}(By.Atom.know(Cd.Atom.loc{i}, env), hx)
 
 def max.sum(a: Nat, b: Nat) -> L.Le(Nat.max(a, b), Nat.add(a, b)):
   match a b:

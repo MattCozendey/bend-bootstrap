@@ -6,6 +6,7 @@ import ../laws.bend as L
 import ../solver_laws.bend as Sl
 import ../write.bend as W
 import ./write.bend as Wp
+import ../../../Shared/proofs/split.bend as By
 
 # A whole book in commands
 # ========================
@@ -46,13 +47,6 @@ def names_app(x: List<&2, List<&2, Word(8n)>>, +r: List<&2, Word(8n)>, +s: List<
       Equal.trans(List<&2, Word(8n)>, List.append(&2, Word(8n), W.Write.names(more, W.Write.name(k, W.Write.token(8, r))), s), W.Write.names(more, List.append(&2, Word(8n), W.Write.name(k, W.Write.token(8, r)), s)), W.Write.names(more, W.Write.name(k, W.Write.token(8, List.append(&2, Word(8n), r, s)))),
         names_app(more, W.Write.name(k, W.Write.token(8, r)), s),
         Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => W.Write.names(more, z), List.append(&2, Word(8n), W.Write.name(k, W.Write.token(8, r)), s), W.Write.name(k, W.Write.token(8, List.append(&2, Word(8n), r, s))), name_app(k, W.Write.token(8, r), s)))
-
-def flag_app(x: Bool, +r: List<&2, Word(8n)>, +s: List<&2, Word(8n)>) -> {List.append(&2, Word(8n), W.Write.flag(x, r), s) == W.Write.flag(x, List.append(&2, Word(8n), r, s)) : List<&2, Word(8n)>}:
-  match x:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
 
 def term_app(x: Bk.Term, +r: List<&2, Word(8n)>, +s: List<&2, Word(8n)>) -> {List.append(&2, Word(8n), W.Write.term(x, r), s) == W.Write.term(x, List.append(&2, Word(8n), r, s)) : List<&2, Word(8n)>}:
   match x:
@@ -120,7 +114,7 @@ def def_app(x: Bk.Def, +r: List<&2, Word(8n)>, +s: List<&2, Word(8n)>) -> {List.
       Equal.trans(List<&2, Word(8n)>, List.append(&2, Word(8n), W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, r))))), s), W.Write.name(k, List.append(&2, Word(8n), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, r)))), s)), W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s)))))), name_app(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, r)))), s),
         Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => W.Write.name(k, z), List.append(&2, Word(8n), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, r)))), s), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s))))), Equal.trans(List<&2, Word(8n)>, List.append(&2, Word(8n), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, r)))), s), W.Write.term(T, List.append(&2, Word(8n), W.Write.term(v, W.Write.flag(o, W.Write.token(13, r))), s)), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s))))), term_app(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, r))), s),
         Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => W.Write.term(T, z), List.append(&2, Word(8n), W.Write.term(v, W.Write.flag(o, W.Write.token(13, r))), s), W.Write.term(v, W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s)))), Equal.trans(List<&2, Word(8n)>, List.append(&2, Word(8n), W.Write.term(v, W.Write.flag(o, W.Write.token(13, r))), s), W.Write.term(v, List.append(&2, Word(8n), W.Write.flag(o, W.Write.token(13, r)), s)), W.Write.term(v, W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s)))), term_app(v, W.Write.flag(o, W.Write.token(13, r)), s),
-        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => W.Write.term(v, z), List.append(&2, Word(8n), W.Write.flag(o, W.Write.token(13, r)), s), W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s))), flag_app(o, W.Write.token(13, r), s)))))))
+        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => W.Write.term(v, z), List.append(&2, Word(8n), W.Write.flag(o, W.Write.token(13, r)), s), W.Write.flag(o, W.Write.token(13, List.append(&2, Word(8n), r, s))), By.bool(o, x2 => {List.append(&2, Word(8n), W.Write.flag(x2, W.Write.token(13, r)), s) == W.Write.flag(x2, List.append(&2, Word(8n), W.Write.token(13, r), s)) : List<&2, Word(8n)>}, {==}, {==})))))))
 
 def defs_app(x: List<&2, Bk.Def>, +r: List<&2, Word(8n)>, +s: List<&2, Word(8n)>) -> {List.append(&2, Word(8n), W.Write.defs(x, r), s) == W.Write.defs(x, List.append(&2, Word(8n), r, s)) : List<&2, Word(8n)>}:
   match x:
@@ -144,11 +138,6 @@ def defs_book(ds: List<&2, Bk.Def>, +cs: List<&2, List<&2, Word(8n)>>) -> {L.Com
         defs_book(more, Con{Con{Sd.Byte.from_u32(66), b}, cs}),
         Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => L.Commands.book(cs, z), List.append(&2, Word(8n), W.Write.defs(more, Nil{}), b), W.Write.defs(more, b), defs_app(more, Nil{}, b)))
 
-def whole_book(n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> {L.Commands.book(Sl.Commands.whole(n, ds), Nil{}) == W.Write.book(ds) : List<&2, Word(8n)>}:
-  match n:
-    case Sl.Sizes{_, _, _, _}:
-      defs_book(ds, Nil{})
-
 def whole_read(+n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> {Bk.Book.read(L.Commands.book(Sl.Commands.whole(n, ds), Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>}:
-  %Equal.sym(List<&2, Word(8n)>, L.Commands.book(Sl.Commands.whole(n, ds), Nil{}), W.Write.book(ds), whole_book(n, ds)) : {Bk.Book.read(_) == Some{ds} : Maybe<List<&2, Bk.Def>>}
+  %Equal.sym(List<&2, Word(8n)>, L.Commands.book(Sl.Commands.whole(n, ds), Nil{}), W.Write.book(ds), {\{Sl.Sizes: _ => _ => _ => _ => defs_book(ds, Nil{}); \{}} : @n2: Sl.Sizes -> {L.Commands.book(Sl.Commands.whole(n2, ds), Nil{}) == W.Write.book(ds) : List<&2, Word(8n)>}}(n)) : {Bk.Book.read(_) == Some{ds} : Maybe<List<&2, Bk.Def>>}
   Wp.read_write(ds)

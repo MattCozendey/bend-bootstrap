@@ -30,6 +30,7 @@ import ./val_kit.bend as K
 import ./call_defs.bend as Cf
 import ./code_kit.bend as Ki
 import ./prog_ctx.bend as X
+import ../../../Shared/proofs/split.bend as By
 
 # The calls of the def k of the book ds give n values
 # ---------------------------------------------------
@@ -50,37 +51,9 @@ def part.takes(i: Maybe<&2, Fc.Info>, -j: Maybe<&2, Fc.Info>, -n: Nat, h: R.Info
     case None{}:
       K.ff(R.True(Pl.Info.takes(j, n)), t)
 
-# the calls of a def that is no function give nothing
-def run.none(-v: Bk.Term, -k: List<&2, Word(8n)>, -ds: List<&2, Bk.Def>, e: {Nv.Term.is_fun(v) == False{} : Bool}) -> R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)):
-  %Equal.sym(Bool, Nv.Term.is_fun(v), False{}, e) : R.True(Nat.is_eq(List.length(&2, Bool, Fc.Def.args(_, v)), 0n))
-  {==}
-
-def fun.sig(n: Maybe<&2, Nat>) -> {Pl.Sig.is_run(Some{Nv.Sig.of(True{}, n)}) == False{} : Bool}:
-  match n:
-    case None{}:
-      {==}
-    case Some{0n}:
-      {==}
-    case Some{1n+_}:
-      {==}
-
-def run.body(b: Bool, +n: Maybe<&2, Nat>, -v: Bk.Term, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, e: {Nv.Term.is_fun(v) == b : Bool}, h: R.True(Pl.Sig.is_run(Some{Nv.Sig.of(b, n)}))) -> R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)):
-  match b:
-    case True{}:
-      K.ft(R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)), Equal.trans(Bool, b, Pl.Sig.is_run(Some{Nv.Sig.of(b, n)}), False{}, Equal.sym(Bool, Pl.Sig.is_run(Some{Nv.Sig.of(b, n)}), b, h), fun.sig(n)))
-    case False{}:
-      run.none(v, k, ds, e)
-
-def run.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: R.True(Pl.Sig.is_run(Sg.sgm(m)))) -> R.True(Pl.Info.takes(D.Info.made(Cf.core.of(m, k), ds), 0n)):
-  match m:
-    case None{}:
-      K.ff(R.True(Pl.Info.takes(D.Info.made(Cf.core.of(m, k), ds), 0n)), h)
-    case Some{+v}:
-      run.body(Nv.Term.is_fun(v), Nv.Term.arity(v), v, ds, k, {==}, h)
-
 def run.takes(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: R.True(Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))))) -> Calls(ds, k, 0n):
   %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Cf.core.of(Gh.bod(El.Book.get(ds, k)), k), Cf.get(ds, k)) : R.True(Pl.Info.takes(D.Info.made(_, ds), 0n))
-  run.of(Gh.bod(El.Book.get(ds, k)), ds, k, (%Sg.sig.get(ds, k) : R.True(Pl.Sig.is_run(_)); h))
+  {\{None: h3 => K.ff(R.True(Pl.Info.takes(D.Info.made(Cf.core.of(None{}, k), ds), 0n)), h3); \{Some: +v => h3 => By.bool.of(Nv.Term.is_fun(v), b => @h2: R.True(Pl.Sig.is_run(Some{Nv.Sig.of(b, Nv.Term.arity(v))})) -> R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)), e => h2 => K.ft(R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)), Equal.trans(Bool, True{}, Pl.Sig.is_run(Some{Nv.Sig.of(True{}, Nv.Term.arity(v))}), False{}, Equal.sym(Bool, Pl.Sig.is_run(Some{Nv.Sig.of(True{}, Nv.Term.arity(v))}), True{}, h2), {\{None: {==}; \{Some: \{Zero: {==}; \{Succ: _ => {==}; \{}}}; \{}}} : @n2: Maybe<&2, Nat> -> {Pl.Sig.is_run(Some{Nv.Sig.of(True{}, n2)}) == False{} : Bool}}(Nv.Term.arity(v)))), e => h2 => (%Equal.sym(Bool, Nv.Term.is_fun(v), False{}, e) : R.True(Nat.is_eq(List.length(&2, Bool, Fc.Def.args(_, v)), 0n)); {==}))(h3); \{}}} : @m2: Maybe<Bk.Term> -> @h3: R.True(Pl.Sig.is_run(Sg.sgm(m2))) -> R.True(Pl.Info.takes(D.Info.made(Cf.core.of(m2, k), ds), 0n))}(Gh.bod(El.Book.get(ds, k)), (%Sg.sig.get(ds, k) : R.True(Pl.Sig.is_run(_)); h))
 
 # What the code of an object knows
 # --------------------------------
@@ -170,33 +143,11 @@ def Blocks.land(bs: List<&2, Fl.Block>, -cs: List<&2, Fl.Block>, -ds: List<&2, B
     case Con{Fl.Block{_, _, _, c}, rest}:
       R.P2(Code.land(c, cs, ds), Blocks.land(rest, cs, ds))
 
-# The plain code
-# --------------
-
-# a def that is no function: its calls give nothing
-def zero.takes(n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, e: R.True(Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)))))) -> Calls(ds, k, n):
-  match n:
-    case 0n:
-      run.takes(ds, k, e)
-    case 1n+(+p):
-      K.ff(Calls(ds, k, 1n+p), e)
-
-def call.of(a: Bool, b: Bool, +n: Nat, +k: List<&2, Word(8n)>, -cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(o, ds), ea: {Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n) == a : Bool},
-  eb: {Pl.Info.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), n) == b : Bool}, e: R.True(Bool.or(a, Bool.or(Bool.and(b, Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)))), Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)))))))) ->
-  Lands(Nt.Fn.call(k), n, cs, ds):
-  match a b:
-    case True{} _:
-      (a, ea)
-    case False{} True{}:
-      (a, (b, (k, ({==}, part.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), D.Info.of(ds, k), n, infos.ok(o, js, ds, h, k), eb)))))
-    case False{} False{}:
-      (a, (True{}, (k, ({==}, zero.takes(n, ds, k, e)))))
-
 # a jump of the plain code
 def plain.jump(f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(o, ds), +e: R.True(Pl.Jump.is_known(Pl.Jump{f, n}, cs, Nv.Sigs.of(ds), Known.infos(o, js, ds)))) -> Lands(f, n, cs, ds):
   match f:
     case Nt.Fn.def{Nt.Side.call{}, +k, 0n}:
-      call.of(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n), Pl.Info.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), n), n, k, cs, ds, o, js, h, {==}, {==}, e)
+      {\{True: _ => ea2 => eb2 => e3 => (True{}, ea2); \{False: \{True: ea2 => eb2 => e3 => (False{}, (True{}, (k, ({==}, part.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), D.Info.of(ds, k), n, infos.ok(o, js, ds, h, k), eb2))))); \{False: ea2 => eb2 => e3 => (False{}, (True{}, (k, ({==}, By.nat(n, n2 => @e2: R.True(Bool.and(Nat.is_eq(n2, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))))) -> Calls(ds, k, n2), e2 => run.takes(ds, k, e2), +p => e2 => K.ff(Calls(ds, k, 1n+p), e2))(e3))))); \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @ea2: {Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n) == a2 : Bool} -> @eb2: {Pl.Info.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), n) == b2 : Bool} -> @e3: R.True(Bool.or(a2, Bool.or(Bool.and(b2, Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)))), Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))))))) -> Lands(Nt.Fn.call(k), n, cs, ds)}(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n), Pl.Info.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), n), {==}, {==}, e)
     case Nt.Fn.def{Nt.Side.call{}, _, 1n+_}:
       (True{}, e)
     case Nt.Fn.def{Nt.Side.tree{}, +k, 0n}:
@@ -353,13 +304,9 @@ def plain.jump(f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>
 def Told(-j2: List<&2, Pl.Jump>, -cs: List<&2, Fl.Block>, -ds: List<&2, Bk.Def>, -o: Maybe<&2, Own>, -js: List<&2, List<&2, Word(8n)>>) -> Data:
   R.True(Pl.Jumps.are_known(j2, cs, Nv.Sigs.of(ds), Known.infos(o, js, ds)))
 
-def pair.up(-A: Data, -B: Data, -C: Data, a: A, p: R.P2(B, C)) -> R.P2(R.P2(A, B), C):
-  (b, c) = p
-  ((a, b), c)
-
 def two.of(-A: Data, -B: Data, -C: Data, -T: Data, h: R.P2(A, T), k: T -> R.P2(B, C)) -> R.P2(R.P2(A, B), C):
   (a, t) = h
-  pair.up(A, B, C, a, k(t))
+  {\{Tuple: b => c => ((a, b), c); \{}} : @p2: R.P2(B, C) -> R.P2(R.P2(A, B), C)}(k(t))
 
 def plain.code(c: Fl.Code, +r: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(o, ds), +e: Told(Pl.Code.jumps(c, r), cs, ds, o, js)) -> R.P2(Code.land(c, cs, ds), Told(r, cs, ds, o, js)):
   match c:

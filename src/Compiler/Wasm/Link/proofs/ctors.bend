@@ -25,6 +25,7 @@ import ./range.bend as Ra
 import ./kinds.bend as Kd
 import ./equal.bend as Eq
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 # Words
 # -----
@@ -469,25 +470,6 @@ def counts(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(
     case Nt.Wd.arr{_, _, _, True{}}:
       Tg.count.some(i, hi)
 
-def and.twice(a: Bool) -> {Bool.and(Bool.and(a, True{}), True{}) == a : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def flags.ne.of(b: Bool, +u: Bool, +d: Bool, +c: Nat, h: {Nat.is_lt(c, 16n) == True{} : Bool}, e: {U32.is_eq(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      %Tg.owned.no_cell(u, d, c, h) : {b == _ : Bool}
-      %Equal.sym(U32, Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16, Q.eq.of(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16, e)) : {b == U32.is_eq(U32.and(_, 63), 16) : Bool}
-      {==}
-
-def flags.ne(+u: Bool, +d: Bool, +c: Nat, h: {Nat.is_lt(c, 16n) == True{} : Bool}) -> {U32.is_eq(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16) == False{} : Bool}:
-  flags.ne.of(U32.is_eq(Tg.Owned(u, Em.Wd.ptr.flags(d, c)), 16), u, d, c, h, {==})
-
 # words of other flags are not the same
 def by_flags(+x: Nt.Wd, +n: Nu.Nums, +j: U32, +g: U32, +m: Nu.Made(n), +o: Re.Ok(n, x), t: {Lk.Wd.is_tagged(x) == True{} : Bool}, hj: Tg.Few(j), hg: Tg.Seven(g), -c: Bool, k: {U32.is_eq(Lk.Wd.flags(x), g) == False{} : Bool}) ->
   {Bool.and(U32.is_eq(Re.Hi(n, x), Em.Hi(j, g)), c) == False{} : Bool}:
@@ -503,7 +485,7 @@ def bare(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x)
       (_, h) = o
       (u, h2) = h
       (h0, h3) = h2
-      by_flags(x, n, Nu.Lab(n, j), 16, m, o, {==}, Re.few(n, j, m), {==}, U32.is_eq(Re.Lw(n, x), 0), flags.ne(uw548, d, c, h3))
+      by_flags(x, n, Nu.Lab(n, j), 16, m, o, {==}, Re.few(n, j, m), {==}, U32.is_eq(Re.Lw(n, x), 0), By.bool.of(U32.is_eq(Tg.Owned(uw548, Em.Wd.ptr.flags(d, c)), 16), b => {b == False{} : Bool}, e => (%Tg.owned.no_cell(uw548, d, c, h3) : {True{} == _ : Bool}; %Equal.sym(U32, Tg.Owned(uw548, Em.Wd.ptr.flags(d, c)), 16, Q.eq.of(Tg.Owned(uw548, Em.Wd.ptr.flags(d, c)), 16, e)) : {True{} == U32.is_eq(U32.and(_, 63), 16) : Bool}; {==}), e => {==}))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, +d, +a, +uw549}:
       Eq.no(x, n, Nu.Lab(n, j), 16, m, o, {==}, Re.few(n, j, m), {==}, U32.is_eq(Re.Lw(n, x), 0), Q.eq.sym(Nu.Lab(n, j), Lk.Wd.kind(n, x), False{}, Re.lab.ne(n, j, Lk.Wd.kind(n, x), m, uj, {==})))
     case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, +d, +a, +uw550}:
@@ -522,7 +504,7 @@ def bare(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x)
       (_, u) = o
       (%Equal.sym(Bool, U32.is_eq(Em.Hi(Nu.Lab(n, k), 16), Em.Hi(Nu.Lab(n, j), 16)), Bool.and(U32.is_eq(Nu.Lab(n, k), Nu.Lab(n, j)), U32.is_eq(16, 16)), Tg.eq(Nu.Lab(n, k), 16, Nu.Lab(n, j), 16, Re.few(n, k, m), {==}, Re.few(n, j, m), {==})) : {Bool.and(_, U32.is_eq(0, 0)) == Sd.Name.is_eq(k, j) : Bool};
         %Equal.sym(Bool, U32.is_eq(Nu.Lab(n, k), Nu.Lab(n, j)), Sd.Name.is_eq(k, j), Re.lab.eq(n, k, j, m, u, uj)) : {Bool.and(Bool.and(_, U32.is_eq(16, 16)), U32.is_eq(0, 0)) == Sd.Name.is_eq(k, j) : Bool};
-        and.twice(Sd.Name.is_eq(k, j)) : {Bool.and(U32.is_eq(Re.Hi(n, x), Em.Hi(Nu.Lab(n, j), 16)), U32.is_eq(Re.Lw(n, x), 0)) == Sd.Name.is_eq(k, j) : Bool})
+        By.bool(Sd.Name.is_eq(k, j), a2 => {Bool.and(Bool.and(a2, True{}), True{}) == a2 : Bool}, {==}, {==}) : {Bool.and(U32.is_eq(Re.Hi(n, x), Em.Hi(Nu.Lab(n, j), 16)), U32.is_eq(Re.Lw(n, x), 0)) == Sd.Name.is_eq(k, j) : Bool})
     case Nt.Wd.odd{+k}:
       by_flags(x, n, Nu.Lab(n, j), 16, m, o, {==}, Re.few(n, j, m), {==}, U32.is_eq(Re.Lw(n, x), 0), {==})
     case Nt.Wd.lab{+k}:
@@ -566,69 +548,6 @@ def bare(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_value(x)
     case Nt.Wd.arr{+a, +s, +k, +uw556}:
       Eq.no(x, n, Nu.Lab(n, j), 16, m, o, {==}, Re.few(n, j, m), {==}, U32.is_eq(Re.Lw(n, x), 0), Re.arr.lab(n, a, s, k, uw556, j, m, o))
 
-def celled.and(x: Nt.Wd, +j: Tb.Key(), +i: Nat) -> {Bool.and(Lab(x, j), Counts(x, i)) == Celled(x, j, i) : Bool}:
-  match x:
-    case Nt.Wd.ptr{Nt.Cell.ctor{_, _}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q0{}}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q1{}}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.pair{Bk.Quan.Q2{}}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.con{}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.fun{}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.exp{}, _, _, _}:
-      {==}
-    case Nt.Wd.ptr{Nt.Cell.frame{}, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{+k}:
-      K.and.f(Sd.Name.is_eq(k, j))
-    case Nt.Wd.odd{+k}:
-      K.and.f(Sd.Name.is_eq(k, j))
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{0n}:
-      {==}
-    case Nt.Wd.nat{1n++c}:
-      {==}
-    case Nt.Wd.word{0n, WNil{}}:
-      {==}
-    case Nt.Wd.word{1n++c, WCon{_, _}}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      {==}
-    case Nt.Wd.num{_}:
-      {==}
-    case Nt.Wd.slot{_, _}:
-      {==}
-    case Nt.Wd.raw{_}:
-      {==}
-    case Nt.Wd.flat{_, _}:
-      {==}
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
-
 def celled(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {is_value(x) == True{} : Bool}, +t: {Lk.Wd.is_tagged(x) == True{} : Bool}, +j: Tb.Key(), +uj: Nu.Used(n, j), +i: Nat, +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
   {U32.is_eq(U32.and(Re.Hi(n, x), 4294967215), Em.Hi(Nu.Lab(n, j), Tg.Count(i))) == Celled(x, j, i) : Bool}:
   +a = Lk.Wd.kind(n, x)
@@ -639,7 +558,7 @@ def celled(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {is_valu
   %Equal.sym(Bool, U32.is_eq(Em.Hi(a, U32.and(f, 47)), Em.Hi(l, Tg.Count(i))), Bool.and(U32.is_eq(a, l), U32.is_eq(U32.and(f, 47), Tg.Count(i))), Tg.eq(a, U32.and(f, 47), l, Tg.Count(i), Lk.few(x, n, m, o), Tg.and.six(f, Lk.seven(x, n, o)), Re.few(n, j, m), Tg.count.six(i, hi))) : {_ == Celled(x, j, i) : Bool}
   %Equal.sym(Bool, U32.is_eq(a, l), Lab(x, j), label(x, n, m, o, seen(x, v), j, uj)) : {Bool.and(_, U32.is_eq(U32.and(f, 47), Tg.Count(i))) == Celled(x, j, i) : Bool}
   %Equal.sym(Bool, U32.is_eq(U32.and(f, 47), Tg.Count(i)), Counts(x, i), counts(x, n, m, o, v, i, hi)) : {Bool.and(Lab(x, j), _) == Celled(x, j, i) : Bool}
-  celled.and(x, j, i)
+  {\{Nt.Wd.ptr: \{Nt.Cell.ctor: _ => _ => _ => _ => _ => {==}; \{Nt.Cell.pair: \{Bk.Quan.Q0: _ => _ => _ => {==}; \{Bk.Quan.Q1: _ => _ => _ => {==}; \{Bk.Quan.Q2: _ => _ => _ => {==}; \{}}}}; \{Nt.Cell.con: _ => _ => _ => {==}; \{Nt.Cell.fun: _ => _ => _ => {==}; \{Nt.Cell.exp: _ => _ => _ => {==}; \{Nt.Cell.frame: _ => _ => _ => {==}; \{}}}}}}}; \{Nt.Wd.ctor: +k => K.and.f(Sd.Name.is_eq(k, j)); \{Nt.Wd.odd: +k => K.and.f(Sd.Name.is_eq(k, j)); \{Nt.Wd.lab: _ => {==}; \{Nt.Wd.rfl: {==}; \{Nt.Wd.opq: {==}; \{Nt.Wd.nil: {==}; \{Nt.Wd.nat: \{Zero: {==}; \{Succ: +c => {==}; \{}}}; \{Nt.Wd.word: \{Zero: \{WNil: {==}; \{}}; \{Succ: +c => \{WCon: _ => _ => {==}; \{}}; \{}}}; \{Nt.Wd.u32: _ => {==}; \{Nt.Wd.fun: _ => {==}; \{Nt.Wd.exp: _ => {==}; \{Nt.Wd.none: {==}; \{Nt.Wd.hdr: _ => _ => {==}; \{Nt.Wd.fwd: _ => {==}; \{Nt.Wd.adr: _ => {==}; \{Nt.Wd.num: _ => {==}; \{Nt.Wd.slot: _ => _ => {==}; \{Nt.Wd.raw: _ => {==}; \{Nt.Wd.flat: _ => _ => {==}; \{Nt.Wd.arr: _ => _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}}} : @x2: Nt.Wd -> {Bool.and(Lab(x2, j), Counts(x2, i)) == Celled(x2, j, i) : Bool}}(x)
 
 def zero(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) == True{} : Bool}) -> {Bool.and(U32.is_eq(Re.Hi(n, x), 2064), U32.is_eq(Re.Lw(n, x), 0)) == Is(Nt.Special.zero{}, x) : Bool}:
   match x:
@@ -914,34 +833,19 @@ def u32(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) =
 def Next(+h: U32, +l: U32) -> Bool:
   U321.Lt(H.minus(h, 2064, U32.is_ge(l, 1)), U32.sub(l, 1), 0, 4294967295)
 
-def next.ne(b: Bool, +h: U32, +l: U32, +e: {U32.is_eq(h, 2064) == False{} : Bool}, +g: {U32.is_eq(h, 2065) == False{} : Bool}) -> {U32.is_eq(H.minus(h, 2064, b), 0) == False{} : Bool}:
-  match b:
-    case True{}:
-      %Equal.sym(U32, H.minus(h, 2064, b), U32.sub(h, 2064), H.minus.t(h, 2064)) : {U32.is_eq(_, 0) == False{} : Bool}
-      Q.sub.ne(h, 2064, e)
-    case False{}:
-      Q.minus.ne(h, 2064, g)
-
 def next.no(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +t: {Lk.Wd.is_tagged(x) == True{} : Bool}, +k: {U32.is_eq(Lk.Wd.kind(n, x), 16) == False{} : Bool}) -> {Next(Re.Hi(n, x), Re.Lw(n, x)) == False{} : Bool}:
   +h = Re.Hi(n, x)
   +l = Re.Lw(n, x)
   +s = H.minus(h, 2064, U32.is_ge(l, 1))
   +r = U32.is_lt(U32.sub(l, 1), 4294967295)
-  %Equal.sym(Bool, U32.is_eq(s, 0), False{}, next.ne(U32.is_ge(l, 1), h, l, Eq.hi.ne(x, n, 16, 16, m, o, t, {==}, {==}, k), Eq.hi.ne(x, n, 16, 17, m, o, t, {==}, {==}, k))) : {Bool.or(U32.is_lt(s, 0), Bool.and(_, r)) == False{} : Bool}
+  %Equal.sym(Bool, U32.is_eq(s, 0), False{}, By.bool(U32.is_ge(l, 1), b => {U32.is_eq(H.minus(h, 2064, b), 0) == False{} : Bool}, (%Equal.sym(U32, H.minus(h, 2064, True{}), U32.sub(h, 2064), H.minus.t(h, 2064)) : {U32.is_eq(_, 0) == False{} : Bool}; Q.sub.ne(h, 2064, Eq.hi.ne(x, n, 16, 16, m, o, t, {==}, {==}, k))), Q.minus.ne(h, 2064, Eq.hi.ne(x, n, 16, 17, m, o, t, {==}, {==}, k)))) : {Bool.or(U32.is_lt(s, 0), Bool.and(_, r)) == False{} : Bool}
   %Equal.sym(Bool, U32.is_lt(s, 0), False{}, Tg.ge.lt(U32.cmp(s, 0), H.ge.zero(s))) : {Bool.or(_, False{}) == False{} : Bool}
   {==}
-
-def ge.zero(c: Nat) -> {Cmp.is_ge(Nat.cmp(c, 0n)) == True{} : Bool}:
-  match c:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def next.nat(+c: Nat, +f: {N.fits(32n, 1n+c) == True{} : Bool}) -> {Next(2064, U.U(1n+c)) == True{} : Bool}:
   %Equal.sym(U32, U32.sub(U.U(1n+c), 1), U.U(c), U321.succ.pred(c)) : {U321.Lt(H.minus(2064, 2064, U32.is_ge(U.U(1n+c), 1)), _, 0, 4294967295) == True{} : Bool}
   %Equal.sym(Cmp, U32.cmp(U.U(1n+c), U.U(1n)), Nat.cmp(1n+c, 1n), U.cmp(1n+c, 1n, f, {==})) : {U321.Lt(H.minus(2064, 2064, Cmp.is_ge(_)), U.U(c), 0, 4294967295) == True{} : Bool}
-  %Equal.sym(Bool, Cmp.is_ge(Nat.cmp(c, 0n)), True{}, ge.zero(c)) : {U321.Lt(H.minus(2064, 2064, _), U.U(c), 0, 4294967295) == True{} : Bool}
+  %Equal.sym(Bool, Cmp.is_ge(Nat.cmp(c, 0n)), True{}, By.nat(c, c2 => {Cmp.is_ge(Nat.cmp(c2, 0n)) == True{} : Bool}, {==}, _ => {==})) : {U321.Lt(H.minus(2064, 2064, _), U.U(c), 0, 4294967295) == True{} : Bool}
   Equal.trans(Bool, U32.is_lt(U.U(c), 4294967295), N.fits(32n, 1n+c), True{}, Q.below.top(c, N.fits.pred(32n, c, f)), f)
 
 def succ(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: {is_seen(x) == True{} : Bool}) -> {Next(Re.Hi(n, x), Re.Lw(n, x)) == Is(Nt.Special.succ{}, x) : Bool}:

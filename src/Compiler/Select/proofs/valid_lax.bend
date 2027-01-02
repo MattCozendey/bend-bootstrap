@@ -9,6 +9,7 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./valid.bend as V
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -163,19 +164,12 @@ def wd.num(w: Nt.Wd, e: V.T(Wd.is_num(w)), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd
     case Nt.Wd.raw{_}:
       K.ff(V.T(Nt.Wd.is_const(w)), e)
 
-def wd.strict(b: Bool, +w: Nt.Wd, e: {Wd.is_num(w) == b : Bool}, h: V.T(Bool.or(b, Nt.Wd.is_const(w))), g: Nums.fit(Wd.nums(w))) -> V.T(Nt.Wd.is_const(w)):
-  match b:
-    case True{}:
-      wd.num(w, e, g)
-    case False{}:
-      h
-
 def exp.strict(e: Nt.Exp, +n: Nat, +h: V.T(Exp.lax(e, n)), +g: Nums.fit(Exp.nums(e))) -> V.T(Nt.Exp.is_valid(e, n)):
   match e:
     case Nt.Exp.loc{_}:
       h
     case Nt.Exp.imm{+w}:
-      wd.strict(Wd.is_num(w), w, {==}, h, g)
+      By.bool.of(Wd.is_num(w), b2 => @h5: V.T(Bool.or(b2, Nt.Wd.is_const(w))) -> V.T(Nt.Wd.is_const(w)), e2 => h5 => wd.num(w, e2, g), e2 => h5 => h5)(h)
     case Nt.Exp.reg{_}:
       h
     case Nt.Exp.load{+x, _}:

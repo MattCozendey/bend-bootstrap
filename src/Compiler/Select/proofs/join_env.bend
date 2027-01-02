@@ -8,6 +8,7 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
+import ../../../Shared/proofs/split.bend as By
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -15,29 +16,16 @@ def T(b: Bool) -> Data:
 def Mv() -> Data:
   Maybe<&2, Fl.Val>
 
-# Cases
-# -----
-
-def opt.go(-A: Data, +m: Maybe<&2, A>, -G: Type, r: Maybe<&2, A>, e: {m == r : Maybe<&2, A>}, n: {m == None{} : Maybe<&2, A>} -> G, s: @+x: A -> @+e: {m == Some{x} : Maybe<&2, A>} -> G) -> G:
-  match r:
-    case None{}:
-      n(e)
-    case Some{+x}:
-      s(x, e)
-
 # a value that is there or not
 def opt(-A: Data, +m: Maybe<&2, A>, -G: Type, n: {m == None{} : Maybe<&2, A>} -> G, s: @+x: A -> @+e: {m == Some{x} : Maybe<&2, A>} -> G) -> G:
-  opt.go(A, m, G, m, {==}, n, s)
-
-def two.go(+b: Bool, -G: Type, r: Bool, e: {b == r : Bool}, t: {b == True{} : Bool} -> G, f: {b == False{} : Bool} -> G) -> G:
-  match r:
-    case True{}:
-      t(e)
-    case False{}:
-      f(e)
+  match m:
+    case None{}:
+      n({==})
+    case Some{+x2}:
+      s(x2, {==})
 
 def two(+b: Bool, -G: Type, t: {b == True{} : Bool} -> G, f: {b == False{} : Bool} -> G) -> G:
-  two.go(b, G, b, {==}, t, f)
+  By.bool.of(b, r => G, e => t(e), e => f(e))
 
 # More levels
 # -----------
@@ -511,15 +499,8 @@ def num.not.nil(+g: Fl.Val, +b: Fl.Atom, +X: U32, +h: {Fl.Atom.val(g, b) == Some
 def Kept(+a: Fl.Atom, +b: Fl.Atom) -> Data:
   T(Bool.or(Bool.not(Fl.Atom.is_nil(a)), Fl.Atom.is_nil(b)))
 
-def kept.if(z: Bool) -> T(Bool.or(Bool.not(z), z)):
-  match z:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def kept.self(+a: Fl.Atom) -> Kept(a, a):
-  kept.if(Fl.Atom.is_nil(a))
+  By.bool(Fl.Atom.is_nil(a), z => T(Bool.or(Bool.not(z), z)), {==}, {==})
 
 def kept.no(-b: Fl.Atom, +a: Fl.Atom, e: {Fl.Atom.is_nil(a) == False{} : Bool}) -> Kept(a, b):
   %Equal.sym(Bool, Fl.Atom.is_nil(a), False{}, e) : T(Bool.or(Bool.not(_), Fl.Atom.is_nil(b)))
@@ -538,10 +519,6 @@ def Vals(as: List<&2, Fl.Atom>, +e: Fl.Val, bs: List<&2, Fl.Atom>, +g: Fl.Val) -
 def Atms() -> Data:
   List<&2, Fl.Atom>
 
-def held.ext(+a: Fl.Atom, +e: Fl.Val, +b: Fl.Atom, +g: Fl.Val, +g2: Fl.Val, x: Ext(g, g2), h: K.P2(Hold(Fl.Atom.val(e, a), g, b), Kept(a, b))) -> K.P2(Hold(Fl.Atom.val(e, a), g2, b), Kept(a, b)):
-  (p, k) = h
-  (hold.ext(Fl.Atom.val(e, a), g, g2, b, x, p), k)
-
 def held.of(-a: Fl.Atom, -e: Fl.Val, -b: Fl.Atom, -g: Fl.Val, h: K.P2(Hold(Fl.Atom.val(e, a), g, b), Kept(a, b))) -> Hold(Fl.Atom.val(e, a), g, b):
   (p, _) = h
   p
@@ -552,7 +529,7 @@ def vals.ext(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +g2: Fl.Val, +x: Ex
       Unit{}
     case Con{+a, +as1} Con{+b, +bs1}:
       (p, q) = h
-      (held.ext(a, e, b, g, g2, x, p), vals.ext(as1, e, bs1, g, g2, x, q))
+      ({\{Tuple: p2 => k => (hold.ext(Fl.Atom.val(e, a), g, g2, b, x, p2), k); \{}} : @h2: K.P2(Hold(Fl.Atom.val(e, a), g, b), Kept(a, b)) -> K.P2(Hold(Fl.Atom.val(e, a), g2, b), Kept(a, b))}(p), vals.ext(as1, e, bs1, g, g2, x, q))
     case Nil{} Con{_, _}:
       Empty.absurd(Vals(as, e, bs, g2), h)
     case Con{_, _} Nil{}:
@@ -584,16 +561,8 @@ def vals.hold(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, +vs: Fl.Val, h: Va
     case Con{+a, _} Nil{}:
       Empty.absurd({Fl.Atom.vals(g, bs) == Some{vs} : Mv()}, h)
 
-# an atom that is a term
-def term.get.go(m: Maybe<&2, Fl.Val>, +q: Maybe<&2, Fl.Val>, -G: Type, e: {q == m : Mv()}, h: T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, m, Fl.Val.nil{}))), k: @+v: Fl.Val -> @a: {q == Some{v} : Mv()} -> @b: T(Fl.Val.is_term(v)) -> G) -> G:
-  match m:
-    case Some{+v}:
-      k(v, e, h)
-    case None{}:
-      K.ff(G, h)
-
 def term.get(+e: Fl.Val, +a: Fl.Atom, -G: Type, h: T(Fl.Atom.is_term(e, a)), k: @+v: Fl.Val -> @x: {Fl.Atom.val(e, a) == Some{v} : Mv()} -> @y: T(Fl.Val.is_term(v)) -> G) -> G:
-  term.get.go(Fl.Atom.val(e, a), Fl.Atom.val(e, a), G, {==}, h, k)
+  By.maybe(Fl.Val, Fl.Atom.val(e, a), m => @e2: {Fl.Atom.val(e, a) == m : Mv()} -> @h2: T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, m, Fl.Val.nil{}))) -> G, e2 => h2 => K.ff(G, h2), +v2 => e2 => h2 => k(v2, e2, h2))({==})(h)
 
 def term.put(+e: Fl.Val, +a: Fl.Atom, +v: Fl.Val, x: {Fl.Atom.val(e, a) == Some{v} : Mv()}, h: T(Fl.Val.is_term(v))) -> T(Fl.Atom.is_term(e, a)):
   %Equal.sym(Mv(), Fl.Atom.val(e, a), Some{v}, x) : T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))
@@ -614,20 +583,13 @@ def terms.hold(as: Atms(), +e: Fl.Val, bs: Atms(), +g: Fl.Val, h: Vals(as, e, bs
     case Con{_, _} Nil{}:
       {==}
 
-def self.go(m: Maybe<&2, Fl.Val>, +e: Fl.Val, +g: Fl.Val, +a: Fl.Atom, x: Ext(e, g), h: {Fl.Atom.val(e, a) == m : Mv()}) -> Hold(m, g, a):
-  match m:
-    case Some{+v}:
-      ext.val(e, g, a, v, x, h)
-    case None{}:
-      Unit{}
-
 # atoms of g are themselves in more levels
 def vals.self(as: Atms(), +e: Fl.Val, +g: Fl.Val, +x: Ext(e, g)) -> Vals(as, e, as, g):
   match as:
     case Nil{}:
       Unit{}
     case Con{+a, +as1}:
-      ((self.go(Fl.Atom.val(e, a), e, g, a, x, {==}), kept.self(a)), vals.self(as1, e, g, x))
+      ((By.maybe(Fl.Val, Fl.Atom.val(e, a), m => @h: {Fl.Atom.val(e, a) == m : Mv()} -> Hold(m, g, a), h => Unit{}, +v => h => ext.val(e, g, a, v, x, h))({==}), kept.self(a)), vals.self(as1, e, g, x))
 
 # a write that is fine
 # --------------------
@@ -665,24 +627,10 @@ def skips.if(z: Bool, z2: Bool, m: Maybe<&2, Fl.Val>, +v: Fl.Val, +g: Fl.Val, +b
     case False{} +z3 _:
       K.ff(T(Fl.Val.skips(z3, v, Fl.Atom.val(g, b))), t)
 
-def put.skips(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +g: Fl.Val, +a2: Fl.Atom, +n2: Fl.Atom, +i2: Fl.Atom, +v: Fl.Val, +ea: {Fl.Atom.val(e, a) == Some{v} : Mv()}, +ha: Hold(Fl.Atom.val(e, a), g, a2), kn: Kept(n, n2), hi: Hold(Fl.Atom.val(e, i), g, i2),
-  t: T(Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i)))) -> T(Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, Fl.Atom.val(g, a2), Fl.Val.nil{}), Fl.Atom.val(g, i2))):
-  %Equal.sym(Mv(), Fl.Atom.val(g, a2), Some{v}, hold.of(Fl.Atom.val(e, a), g, a2, v, ha, ea)) : T(Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}), Fl.Atom.val(g, i2)))
-  skips.if(Fl.Atom.is_nil(n), Fl.Atom.is_nil(n2), Fl.Atom.val(e, i), v, g, i2, kn, hi, (%ea : T(Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}), Fl.Atom.val(e, i))); t))
-
-def or.case(a: Bool, +c: Bool, +b: Bool, -G: Type, q: {c == a : Bool}, h: T(a || b), l: T(c) -> G, r: T(b) -> G) -> G:
-  match a:
-    case True{}:
-      l(q)
-    case False{}:
-      r(h)
-
 def put.hold(+e: Fl.Val, +a: Fl.Atom, +n: Fl.Atom, +i: Fl.Atom, +x: Fl.Atom, +g: Fl.Val, +a2: Fl.Atom, +n2: Fl.Atom, +i2: Fl.Atom, +x2: Fl.Atom, +ha: Hold(Fl.Atom.val(e, a), g, a2), kn: Kept(n, n2), hi: Hold(Fl.Atom.val(e, i), g, i2), hx: Hold(Fl.Atom.val(e, x), g, x2), +t: T(Fine.put(e, a, n, i, x))) -> T(Fine.put(g, a2, n2, i2, x2)):
   +s = Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, Fl.Atom.val(e, a), Fl.Val.nil{}), Fl.Atom.val(e, i))
   +s2 = Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, Fl.Atom.val(g, a2), Fl.Val.nil{}), Fl.Atom.val(g, i2))
   +ta = {K.and.l(Fl.Atom.is_term(e, a), Fl.Atom.is_term(e, x) || s, t) : T(Fl.Atom.is_term(e, a))}
   +tx = {K.and.r(Fl.Atom.is_term(e, a), Fl.Atom.is_term(e, x) || s, t) : T(Fl.Atom.is_term(e, x) || s)}
   K.and.i(Fl.Atom.is_term(g, a2), Fl.Atom.is_term(g, x2) || s2, term.hold(e, a, g, a2, ha, ta),
-    or.case(Fl.Atom.is_term(e, x), Fl.Atom.is_term(e, x), s, T(Fl.Atom.is_term(g, x2) || s2), {==}, tx,
-      p => or.l(Fl.Atom.is_term(g, x2), s2, term.hold(e, x, g, x2, hx, p)),
-      p => term.get(e, a, T(Fl.Atom.is_term(g, x2) || s2), ta, v => ea => w => or.r(Fl.Atom.is_term(g, x2), s2, put.skips(e, a, n, i, g, a2, n2, i2, v, ea, ha, kn, hi, p)))))
+    By.bool.of(Fl.Atom.is_term(e, x), a3 => @h: T(a3 || s) -> T(Fl.Atom.is_term(g, x2) || s2), q => h => or.l(Fl.Atom.is_term(g, x2), s2, term.hold(e, x, g, x2, hx, q)), q => h => term.get(e, a, T(Fl.Atom.is_term(g, x2) || s2), ta, +v => +ea => w => or.r(Fl.Atom.is_term(g, x2), s2, (%Equal.sym(Mv(), Fl.Atom.val(g, a2), Some{v}, hold.of(Fl.Atom.val(e, a), g, a2, v, ha, ea)) : T(Fl.Val.skips(Fl.Atom.is_nil(n2), Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}), Fl.Atom.val(g, i2))); skips.if(Fl.Atom.is_nil(n), Fl.Atom.is_nil(n2), Fl.Atom.val(e, i), v, g, i2, kn, hi, (%ea : T(Fl.Val.skips(Fl.Atom.is_nil(n), Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}), Fl.Atom.val(e, i))); h))))))(tx))

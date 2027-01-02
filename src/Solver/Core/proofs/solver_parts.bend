@@ -22,6 +22,7 @@ import ./solver_out.bend as O
 import ./solver_rest.bend as R
 import ./solver_told.bend as To
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # The part of a question in the part of a run
 # ===========================================
@@ -74,19 +75,9 @@ def names_known(+ds: Defs(), +ks: Names()) -> O.In(R.Of(ds, ks), Sl.Defs.names(d
   %Equal.sym(Y.Rest, Y.Rest.go(xs, Y.Rest{Nil{}, V.Marks.of(ks)}), R.At(xs, ks), R.go_is(xs, ks, Nil{})) : O.In(Y.Rest.more(List.length(&2, Bk.Def, xs), 0n, xs, _), Sl.Defs.names(ds))
   more_known(List.length(&2, Bk.Def, xs), 0n, xs, ds, ks, turn_names(ds, Nil{}, Sl.Defs.names(ds), O.in_self(Sl.Defs.names(ds)), {==}))
 
-# The part of fewer names
-# -----------------------
-
-def there_if(b: Bool, +ds: Defs(), +ks: Names(), +r: Names(), +k: Name(), +e: {Th.Names.has(ks, k) == b : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, hd: Has(Sl.Defs.names(ds), k)) -> {Bool.or(Bool.not(b), Th.Names.has(r, k)) == True{} : Bool}:
-  match b:
-    case True{}:
-      R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(ks, r, Sl.Defs.names(ds), k, cv, e), hd)
-    case False{}:
-      {==}
-
 # js: the names in r, and the names ks. A name of js that a def has is in r
 def in_part(+ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}, +k: Name(), +hd: Has(Sl.Defs.names(ds), k), h: Has(To.Refs(D.Defs.keep(ds, r), ks), k)) -> Has(r, k):
-  To.defs_in(D.Defs.keep(ds, r), ks, r, H.Known(ds), k, hc, H.is_known(ds, k, hd), there_if(Th.Names.has(ks, k), ds, ks, r, k, {==}, cv, hd), h)
+  To.defs_in(D.Defs.keep(ds, r), ks, r, H.Known(ds), k, hc, H.is_known(ds, k, hd), By.bool.of(Th.Names.has(ks, k), b => {Bool.or(Bool.not(b), Th.Names.has(r, k)) == True{} : Bool}, +e => R.cover_in(k, r, Sl.Defs.names(ds), R.cover_at(ks, r, Sl.Defs.names(ds), k, cv, e), hd), +e => {==}), h)
 
 def js_closed(xs: Defs(), +ds: Defs(), +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +js: Names(), +ej: {js == To.Refs(D.Defs.keep(ds, r), ks) : Names()}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool},
   +hn: O.In(Sl.Defs.names(xs), Sl.Defs.names(ds)), +h: O.In(To.Refs(D.Defs.keep(xs, r), ks), js)) -> {R.Closed(xs, js, js) == True{} : Bool}:
@@ -148,13 +139,6 @@ def Heard.why(x: V.Heard) -> List<&2, V.Why>:
     case V.Heard{why, _}:
       why
 
-def put_every(bad: Bool, -P: V.Why -> Data, +k: Name(), +j: Nat, +b: Word(8n), +why: List<&2, V.Why>, h: Sp.Every(V.Why, V.Why.put(bad, k, j, b, why), P)) -> Sp.Every(V.Why, why, P):
-  match bad:
-    case True{}:
-      E.And.r(P(V.Why{j, k, b}), Sp.Every(V.Why, why, P), h)
-    case False{}:
-      h
-
 # what holds of all that is told holds of what was told before
 def heard_every(ds: Defs(), bs: Bytes(), -P: V.Why -> Data, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, h: Sp.Every(V.Why, Heard.why(V.Heard.of(ds, bs, from, why, clean)), P)) -> Sp.Every(V.Why, why, P):
   match ds bs:
@@ -164,8 +148,7 @@ def heard_every(ds: Defs(), bs: Bytes(), -P: V.Why -> Data, +from: Nat, +why: Li
       h
     case Con{+d, +rest} Con{+b, +more}:
       +bad = Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b)))
-      put_every(bad, P, La.Def.name(d), from, b, why,
-        heard_every(rest, more, P, 1n+from, V.Why.put(bad, La.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)), h))
+      By.bool(bad, bad2 => @h2: Sp.Every(V.Why, V.Why.put(bad2, La.Def.name(d), from, b, why), P) -> Sp.Every(V.Why, why, P), h2 => E.And.r(P(V.Why{from, La.Def.name(d), b}), Sp.Every(V.Why, why, P), h2), h2 => h2)(heard_every(rest, more, P, 1n+from, V.Why.put(bad, La.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)), h))
 
 def put_here(+b: Word(8n), -P: V.Why -> Data, +k: Name(), +from: Nat, +why: List<&2, V.Why>, +no: {V.Byte.is_one(b) == False{} : Bool}, +hf: {V.Index.fits(from) == True{} : Bool},
   h: Sp.Every(V.Why, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), k, from, b, why), P)) -> P(V.Why{from, k, b}):

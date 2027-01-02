@@ -16,6 +16,7 @@ import ../../Drive/proofs/run_blocks.bend as Bs
 import ../impl.bend as Sl
 import ./join_env.bend as E
 import ./join_spec.bend as J
+import ../../../Shared/proofs/split.bend as By
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -29,16 +30,6 @@ def Pts() -> Data:
 def May() -> Data:
   Maybe<&2, Fl.Block>
 
-# Homes
-# -----
-
-def home.fn(h: Nt.Home, +u: Nat) -> {P.Fn.home(Nt.Home.fn(h, u)) == h : Nt.Home}:
-  match h:
-    case Nt.Home.def{_, _}:
-      {==}
-    case Nt.Home.rt{}:
-      {==}
-
 def Name.of(b: Fl.Block) -> Nt.Fn:
   match b:
     case Fl.Block{f, _, _, _}:
@@ -48,19 +39,6 @@ def at.name(b: Fl.Block, +f: Nt.Fn, h: T(Fl.Block.is_at(b, f))) -> {Name.of(b) =
   match b:
     case Fl.Block{+g, _, _, _}:
       Ne.fn.eq(g, f, h)
-
-# an open list has the home of its first block
-def open.home(bs: Bls(), +h: Nt.Home, +u: Nat, +n: T(Fs.Blocks.are_of(bs, h, u)), o: T(Sl.Blocks.are_open(bs))) -> {Sl.Blocks.home(bs) == h : Nt.Home}:
-  match bs:
-    case Nil{}:
-      K.ff({Sl.Blocks.home(bs) == h : Nt.Home}, o)
-    case Con{Fl.Block{Nt.Fn.def{+s, +k, +i}, +w, +m, +c}, +rest}:
-      +b = {Fl.Block{Nt.Fn.def{s, k, i}, w, m, c} : Fl.Block}
-      Equal.trans(Nt.Home, Nt.Home.def{s, k}, P.Fn.home(Nt.Home.fn(h, u)), h,
-        Equal.cong(Nt.Fn, Nt.Home, f => P.Fn.home(f), Nt.Fn.def{s, k, i}, Nt.Home.fn(h, u), at.name(b, Nt.Home.fn(h, u), K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n))),
-        home.fn(h, u))
-    case Con{Fl.Block{Nt.Fn.rt{_}, _, _, _}, _}:
-      K.ff({Nt.Home.rt{} == h : Nt.Home}, o)
 
 # the blocks of the start are not open
 def start.shut(st: Bls(), +u: Nat, +n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, u))) -> {Sl.Blocks.are_open(st) == False{} : Bool}:
@@ -76,18 +54,12 @@ def start.same(+st: Bls(), +u: Nat, n: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, u)))
   %Equal.sym(Bool, Sl.Blocks.are_open(st), False{}, start.shut(st, u, n)) : {st == Sl.Open.blocks(_, st) : Bls()}
   {==}
 
-# Each block
-# ----------
-
-def One(+p: Fs.Prog, +b: Fl.Block, +b2: Fl.Block) -> Data:
-  K.P2({Name.of(b) == Name.of(b2) : Nt.Fn}, J.Becomes(p, b, b2))
-
 def Each(+p: Fs.Prog, as: Bls(), bs: Bls()) -> Data:
   match as bs:
     case Nil{} Nil{}:
       Unit
     case Con{+a, r} Con{+b, s}:
-      K.P2(One(p, a, b), Each(p, r, s))
+      K.P2(K.P2({Name.of(a) == Name.of(b) : Nt.Fn}, J.Becomes(p, a, b)), Each(p, r, s))
     case _ _:
       Empty
 
@@ -110,17 +82,6 @@ def each.app(as: Bls(), bs: Bls(), +cs: Bls(), +ds: Bls(), +p: Fs.Prog, h: Each(
       (x, y) = h
       (x, each.app(r, s, cs, ds, p, y, k))
 
-# more parts
-def becomes.more(+st: Bls(), +q: Fs.Part, +ps: Pts(), +a: Fl.Block, +b: Fl.Block, h: J.Becomes(Fs.Prog{st, ps}, a, b)) -> J.Becomes(Fs.Prog{st, Con{q, ps}}, a, b):
-  match q h:
-    case Fs.Part{_, _} Inl{e}:
-      Inl{e}
-    case Fs.Part{_, _} Inr{w}:
-      (+h0, w1) = w
-      (+all, w2) = w1
-      (i, e) = w2
-      Inr{(h0, (all, (Inr{i}, e)))}
-
 def each.more(as: Bls(), bs: Bls(), +st: Bls(), +q: Fs.Part, +ps: Pts(), h: Each(Fs.Prog{st, ps}, as, bs)) -> Each(Fs.Prog{st, Con{q, ps}}, as, bs):
   match as bs:
     case Nil{} Nil{}:
@@ -132,40 +93,17 @@ def each.more(as: Bls(), bs: Bls(), +st: Bls(), +q: Fs.Part, +ps: Pts(), h: Each
     case Con{+a, +r} Con{+b, +s}:
       (x, y) = h
       (n, z) = x
-      ((n, becomes.more(st, q, ps, a, b, z)), each.more(r, s, st, q, ps, y))
-
-# Joining a home
-# --------------
-
-def join.name(b: Fl.Block, +h: Nt.Home, +all: Bls()) -> {Name.of(b) == Name.of(Sl.Block.join(b, h, all)) : Nt.Fn}:
-  match b:
-    case Fl.Block{_, _, _, _}:
-      {==}
+      ((n, {\{Fs.Part: _ => _ => \{Inl: e => Inl{e}; \{Inr: \{Tuple: +h0 => \{Tuple: +all => \{Tuple: i => e => Inr{(h0, (all, (Inr{i}, e)))}; \{}}; \{}}; \{}}; \{}}}; \{}} : @+q2: Fs.Part -> @h2: J.Becomes(Fs.Prog{st, ps}, a, b) -> J.Becomes(Fs.Prog{st, Con{q2, ps}}, a, b)}(q, z)), each.more(r, s, st, q, ps, y))
 
 def each.join(bs: Bls(), +p: Fs.Prog, +h: Nt.Home, +all: Bls(), +i: J.In(p, h, all)) -> Each(p, bs, Sl.Blocks.join.go(bs, h, all)):
   match bs:
     case Nil{}:
       Unit{}
     case Con{+b, +r}:
-      ((join.name(b, h, all), Inr{(h, (all, (i, {==})))}), each.join(r, p, h, all, i))
-
-def joined.if(fit: Bool, +js: Bls(), +bs: Bls(), +p: Fs.Prog, h: Each(p, bs, js)) -> Each(p, bs, Sl.Joined.if(fit, js, bs)):
-  match fit:
-    case True{}:
-      h
-    case False{}:
-      each.refl(bs, p)
-
-def open.if(o: Bool, +bs: Bls(), +p: Fs.Prog, +h: Nt.Home, +n: T(Fs.Blocks.are_of(bs, h, 0n)), +e: {Sl.Blocks.are_open(bs) == o : Bool}, +i: J.In(p, h, bs)) -> Each(p, bs, Sl.Open.blocks(o, bs)):
-  match o:
-    case True{}:
-      joined.if(Sl.Blocks.fit(Sl.Blocks.join(bs)), Sl.Blocks.join(bs), bs, p,
-        (%Equal.sym(Nt.Home, Sl.Blocks.home(bs), h, open.home(bs, h, 0n, n, e)) : Each(p, bs, Sl.Blocks.join.go(bs, _, bs)); each.join(bs, p, h, bs, i)))
-    case False{}:
-      each.refl(bs, p)
+      (({\{Fl.Block: _ => _ => _ => _ => {==}; \{}} : @b2: Fl.Block -> {Name.of(b2) == Name.of(Sl.Block.join(b2, h, all)) : Nt.Fn}}(b), Inr{(h, (all, (i, {==})))}), each.join(r, p, h, all, i))
 
 def home.each(+bs: Bls(), +p: Fs.Prog, +h: Nt.Home, n: T(Fs.Blocks.are_of(bs, h, 0n)), i: J.In(p, h, bs)) -> Each(p, bs, Sl.Home.joined(bs)):
-  open.if(Sl.Blocks.are_open(bs), bs, p, h, n, {==}, i)
+  By.bool.of(Sl.Blocks.are_open(bs), o => Each(p, bs, Sl.Open.blocks(o, bs)), +e => By.bool(Sl.Blocks.fit(Sl.Blocks.join(bs)), fit => Each(p, bs, Sl.Joined.if(fit, Sl.Blocks.join(bs), bs)), (%Equal.sym(Nt.Home, Sl.Blocks.home(bs), h, {\{Nil: +n2 => o2 => K.ff({Sl.Blocks.home(Nil{}) == h : Nt.Home}, o2); \{Con: \{Fl.Block: \{Nt.Fn.def: +s => +k => +i2 => +w => +m => +c => +rest => +n2 => o2 => (+b = {Fl.Block{Nt.Fn.def{s, k, i2}, w, m, c} : Fl.Block}; Equal.trans(Nt.Home, Nt.Home.def{s, k}, P.Fn.home(Nt.Home.fn(h, 0n)), h, Equal.cong(Nt.Fn, Nt.Home, f => P.Fn.home(f), Nt.Fn.def{s, k, i2}, Nt.Home.fn(h, 0n), at.name(b, Nt.Home.fn(h, 0n), K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, 0n)), Fs.Blocks.are_of(rest, h, 1n+0n), n2))), {\{Nt.Home.def: _ => _ => {==}; \{Nt.Home.rt: {==}; \{}}} : @h2: Nt.Home -> {P.Fn.home(Nt.Home.fn(h2, 0n)) == h2 : Nt.Home}}(h))); \{Nt.Fn.rt: _ => _ => _ => _ => _ => +n2 => o2 => K.ff({Nt.Home.rt{} == h : Nt.Home}, o2); \{}}}; \{}}; \{}}} : @bs2: Bls() -> @+n2: T(Fs.Blocks.are_of(bs2, h, 0n)) -> @o2: T(Sl.Blocks.are_open(bs2)) -> {Sl.Blocks.home(bs2) == h : Nt.Home}}(bs, n, e)) : Each(p, bs, Sl.Blocks.join.go(bs, _, bs)); each.join(bs, p, h, bs, i)), each.refl(bs, p)), +e => each.refl(bs, p))
 
 def named.rest(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{Fs.Part{h, bs}, rest}))) -> T(Fs.Parts.are_named(rest)):
   K.and.r(Bool.and(Bool.and(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, h))), Fs.Blocks.are_of(bs, h, 0n)), Fs.Parts.are_named(rest), n)
@@ -178,9 +116,6 @@ def named.of(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{
 
 def named.two(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{Fs.Part{h, bs}, rest}))) -> T(Bool.and(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, h)))):
   K.and.l(Bool.and(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, h))), Fs.Blocks.are_of(bs, h, 0n), named.three(h, bs, rest, n))
-
-def named.rt(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{Fs.Part{h, bs}, rest}))) -> T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))):
-  K.and.l(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, h)), named.two(h, bs, rest, n))
 
 def named.new(+h: Nt.Home, +bs: Bls(), +rest: Pts(), n: T(Fs.Parts.are_named(Con{Fs.Part{h, bs}, rest}))) -> {Fs.Parts.has(rest, h) == False{} : Bool}:
   P.not.false(Fs.Parts.has(rest, h), K.and.r(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, h)), named.two(h, bs, rest, n)))
@@ -218,13 +153,6 @@ def is.same(+a: Fl.Block, +b: Fl.Block, +f: Nt.Fn, e: {Name.of(a) == Name.of(b) 
   %e : {Fl.Block.is_at(a, f) == Nt.Fn.is_eq(_, f) : Bool}
   is.name(a, f)
 
-def pairs.if(hit: Bool, +p: Fs.Prog, +a: Fl.Block, +b: Fl.Block, +x: May(), +y: May(), h: J.Becomes(p, a, b), k: J.Pairs(p, x, y)) -> J.Pairs(p, Fl.Block.find.if(hit, a, u => x), Fl.Block.find.if(hit, b, u => y)):
-  match hit:
-    case True{}:
-      h
-    case False{}:
-      k
-
 def pairs(as: Bls(), bs: Bls(), +p: Fs.Prog, +f: Nt.Fn, h: Each(p, as, bs)) -> J.Pairs(p, Fl.Block.find(as, f), Fl.Block.find(bs, f)):
   match as bs:
     case Nil{} Nil{}:
@@ -237,7 +165,7 @@ def pairs(as: Bls(), bs: Bls(), +p: Fs.Prog, +f: Nt.Fn, h: Each(p, as, bs)) -> J
       (x, y) = h
       (n, z) = x
       %is.same(a, b, f, n) : J.Pairs(p, Fl.Block.find.if(Fl.Block.is_at(a, f), a, u => Fl.Block.find(r, f)), Fl.Block.find.if(_, b, u => Fl.Block.find(s, f)))
-      pairs.if(Fl.Block.is_at(a, f), p, a, b, Fl.Block.find(r, f), Fl.Block.find(s, f), z, pairs(r, s, p, f, y))
+      By.bool(Fl.Block.is_at(a, f), hit => J.Pairs(p, Fl.Block.find.if(hit, a, u2 => Fl.Block.find(r, f)), Fl.Block.find.if(hit, b, u2 => Fl.Block.find(s, f))), z, pairs(r, s, p, f, y))
 
 # Well formed programs
 # --------------------
@@ -272,16 +200,6 @@ def J.a_joined_block_is_the_block(p, ok, f):
     case Fs.Prog{+st, +ps}:
       same(st, ps, ok, f)
 
-# The blocks of a home
-# --------------------
-
-def or.right(a: Bool, -b: Bool, h: T(b)) -> T(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def among.has(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all)) -> T(Fs.Parts.has(ps, h)):
   match ps:
     case Nil{}:
@@ -294,7 +212,7 @@ def among.has(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all)) -> T(
           %Equal.sym(Bool, Nt.Home.is_eq(h, h), True{}, O.fn.refl(Nt.Home.fn(h, 0n))) : T(Bool.or(_, Fs.Parts.has(rest, h)))
           {==}
         case Inr{j}:
-          or.right(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), among.has(rest, h, all, j))
+          By.bool(Nt.Home.is_eq(g, h), a => T(Bool.or(a, Fs.Parts.has(rest, h))), {==}, among.has(rest, h, all, j))
 
 def among.of(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all), +n: T(Fs.Parts.are_named(ps))) -> K.P2(T(Fs.Blocks.are_of(all, h, 0n)), T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})))):
   match ps:
@@ -306,18 +224,9 @@ def among.of(ps: Pts(), +h: Nt.Home, +all: Bls(), i: J.Among(ps, h, all), +n: T(
           (e, q) = x
           %e : K.P2(T(Fs.Blocks.are_of(all, _, 0n)), T(Bool.not(Nt.Home.is_eq(_, Nt.Home.rt{}))))
           %q : K.P2(T(Fs.Blocks.are_of(_, g, 0n)), T(Bool.not(Nt.Home.is_eq(g, Nt.Home.rt{}))))
-          (named.of(g, bs, rest, n), named.rt(g, bs, rest, n))
+          (named.of(g, bs, rest, n), K.and.l(Bool.not(Nt.Home.is_eq(g, Nt.Home.rt{})), Bool.not(Fs.Parts.has(rest, g)), named.two(g, bs, rest, n)))
         case Inr{j}:
           among.of(rest, h, all, j, named.rest(g, bs, rest, n))
-
-# a home of the parts after g is another one
-def other.go(z: Bool, +g: Nt.Home, +h: Nt.Home, +rest: Pts(), +e: {Nt.Home.is_eq(g, h) == z : Bool}, a: {Fs.Parts.has(rest, g) == False{} : Bool}, b: T(Fs.Parts.has(rest, h))) -> {z == False{} : Bool}:
-  match z:
-    case False{}:
-      {==}
-    case True{}:
-      K.ft({z == False{} : Bool}, Equal.trans(Bool, z, Fs.Parts.has(rest, h), False{}, Equal.sym(Bool, Fs.Parts.has(rest, h), z, b),
-        (%P.home.eq(g, h, e) : {Fs.Parts.has(rest, _) == False{} : Bool}; a)))
 
 def among.find(ps: Pts(), +h: Nt.Home, +all: Bls(), +u: Nat, i: J.Among(ps, h, all), +n: T(Fs.Parts.are_named(ps))) -> {Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) == Fl.Block.find(all, Nt.Home.fn(h, u)) : May()}:
   match ps:
@@ -332,7 +241,7 @@ def among.find(ps: Pts(), +h: Nt.Home, +all: Bls(), +u: Nat, i: J.Among(ps, h, a
           P.find.first(bs, Fs.Parts.blocks(rest), Nt.Home.fn(g, u), P.parts.none(rest, g, u, named.new(g, bs, rest, n), named.rest(g, bs, rest, n)))
         case Inr{+j}:
           Equal.trans(May(), Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(rest), Nt.Home.fn(h, u)), Fl.Block.find(all, Nt.Home.fn(h, u)),
-            P.find.skip(bs, Fs.Parts.blocks(rest), Nt.Home.fn(h, u), P.find.other(bs, g, 0n, h, u, other.go(Nt.Home.is_eq(g, h), g, h, rest, {==}, named.new(g, bs, rest, n), among.has(rest, h, all, j)), named.of(g, bs, rest, n))),
+            P.find.skip(bs, Fs.Parts.blocks(rest), Nt.Home.fn(h, u), P.find.other(bs, g, 0n, h, u, By.bool.of(Nt.Home.is_eq(g, h), z => {z == False{} : Bool}, +e2 => K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Fs.Parts.has(rest, h), False{}, Equal.sym(Bool, Fs.Parts.has(rest, h), True{}, among.has(rest, h, all, j)), (%P.home.eq(g, h, e2) : {Fs.Parts.has(rest, _) == False{} : Bool}; named.new(g, bs, rest, n)))), +e2 => {==}), named.of(g, bs, rest, n))),
             among.find(rest, h, all, u, j, named.rest(g, bs, rest, n)))
 
 # the block at the place i of a home has the number i
@@ -363,24 +272,8 @@ def get.find(bs: Bls(), +h: Nt.Home, +m: Nat, i: Nat, +b: Fl.Block, +n: T(Fs.Blo
 def At(+all: Bls(), +f: Nt.Fn, +h: Nt.Home, +b: Fl.Block) -> Data:
   K.P2({f == Nt.Home.fn(h, Sl.Fn.num(f)) : Nt.Fn}, {List.get(&2, Fl.Block, all, Sl.Fn.num(f)) == Some{b} : May()})
 
-def at.if(z: Bool, +all: Bls(), +f: Nt.Fn, +h: Nt.Home, +b: Fl.Block, +q: {Nt.Fn.is_eq(f, Nt.Home.fn(h, Sl.Fn.num(f))) == z : Bool}, e: {Sl.Block.at.if(z, List.get(&2, Fl.Block, all, Sl.Fn.num(f))) == Some{b} : May()}) -> At(all, f, h, b):
-  match z:
-    case True{}:
-      (Ne.fn.eq(f, Nt.Home.fn(h, Sl.Fn.num(f)), q), e)
-    case False{}:
-      K.none.some(Fl.Block, At(all, f, h, b), b, e)
-
 def at.get(+all: Bls(), +f: Nt.Fn, +h: Nt.Home, +b: Fl.Block, e: {Sl.Block.at(all, f, h) == Some{b} : May()}) -> At(all, f, h, b):
-  at.if(Nt.Fn.is_eq(f, Nt.Home.fn(h, Sl.Fn.num(f))), all, f, h, b, {==}, e)
-
-# the blocks of a home of a def are not among those of the start
-def raw.skip(h: Nt.Home, +st: Bls(), +ps: Pts(), +u: Nat, +a: T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())), r: T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{})))) ->
-  {Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Home.fn(h, u)) == Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) : May()}:
-  match h:
-    case Nt.Home.def{+s, +k}:
-      P.find.skip(st, Fs.Parts.blocks(ps), Nt.Fn.def{s, k, u}, P.find.other(st, Nt.Home.rt{}, Fs.Prog.start(), h, u, {==}, a))
-    case Nt.Home.rt{}:
-      K.ff({Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Fn.rt{u}) == Fl.Block.find(Fs.Parts.blocks(ps), Nt.Fn.rt{u}) : May()}, r)
+  By.bool.of(Nt.Fn.is_eq(f, Nt.Home.fn(h, Sl.Fn.num(f))), z => @e2: {Sl.Block.at.if(z, List.get(&2, Fl.Block, all, Sl.Fn.num(f))) == Some{b} : May()} -> At(all, f, h, b), +q => e2 => (Ne.fn.eq(f, Nt.Home.fn(h, Sl.Fn.num(f)), q), e2), +q => e2 => K.none.some(Fl.Block, At(all, f, h, b), b, e2))(e)
 
 def there(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +f: Nt.Fn, +b: Fl.Block, +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps})), +i: J.Among(ps, h, all), at: At(all, f, h, b)) ->
   {Fl.Block.find(J.Raw(Fs.Prog{st, ps}), f) == Some{b} : May()}:
@@ -392,7 +285,7 @@ def there(+st: Bls(), +ps: Pts(), +h: Nt.Home, +all: Bls(), +f: Nt.Fn, +b: Fl.Bl
   +o1 = K.p2.fst(T(Fs.Blocks.are_of(all, h, 0n)), T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), o)
   +o2 = K.p2.snd(T(Fs.Blocks.are_of(all, h, 0n)), T(Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))), o)
   %Equal.sym(Nt.Fn, f, Nt.Home.fn(h, u), e) : {Fl.Block.find(J.Raw(Fs.Prog{st, ps}), _) == Some{b} : May()}
-  Equal.trans(May(), Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)), Some{b}, raw.skip(h, st, ps, u, a, o2),
+  Equal.trans(May(), Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)), Some{b}, {\{Nt.Home.def: +s => +k => r2 => P.find.skip(st, Fs.Parts.blocks(ps), Nt.Fn.def{s, k, u}, P.find.other(st, Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, a)); \{Nt.Home.rt: r2 => K.ff({Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Fn.rt{u}) == Fl.Block.find(Fs.Parts.blocks(ps), Nt.Fn.rt{u}) : May()}, r2); \{}}} : @h2: Nt.Home -> @r2: T(Bool.not(Nt.Home.is_eq(h2, Nt.Home.rt{}))) -> {Fl.Block.find(J.Raw(Fs.Prog{st, ps}), Nt.Home.fn(h2, u)) == Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h2, u)) : May()}}(h, o2),
     Equal.trans(May(), Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)), Fl.Block.find(all, Nt.Home.fn(h, u)), Some{b}, among.find(ps, h, all, u, i, n),
       (%K.add.zero(u) : {Fl.Block.find(all, Nt.Home.fn(h, _)) == Some{b} : May()}; get.find(all, h, 0n, u, b, o1, g))))
 

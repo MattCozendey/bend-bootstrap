@@ -175,10 +175,6 @@ def least.l(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(a, Nat.add(c, Nat.add(a, b)
 def least.r(+a: Nat, +b: Nat, +c: Nat) -> {Nat.is_le(b, Nat.add(c, Nat.add(a, b))) == True{} : Bool}:
   L.le([a, b, c], Nil{}, L.V{1n}, L.P{L.V{2n}, L.P{L.V{0n}, L.V{1n}}}, {==})
 
-def room(+r: Nat, few: Lt(r, 16n)) -> {Nat.is_le(Nat.add(r, 0n), 16n) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : {Nat.is_le(_, 16n) == True{} : Bool}
-  K.lt.weak(r, 16n, few)
-
 # The induction
 # -------------
 
@@ -256,7 +252,7 @@ def fits(c: Cd.Code, +o: Fa.Place, +env: Fa.Env(), +kn: List<&2, By.Know>, +n: N
       (sh, sm) = s2
       %Equal.sym(Nat, p, 0n, calm.none(late, l, p, cs, calm)) : Fi.Fits(Fa.Code.flat(Cd.Code.case{a, j, r, h, m}, o, env, n, bs, u), z, n, es, k, l, t, w, _, Nat.add(By.Code.cost(Cd.Code.case{a, j, r, h, m}, Fi.Cls.r(z), Fi.Cls.o(z), kn, nk, late), Fi.Load(bs)))
       Wa.ctor(Fa.Code.flat(h, o, Fa.Env.levels(r, 1n+n, env), Nat.add(r, 1n+n), bs, u), bs2 => u2 => Fa.Code.flat(m, o, env, 1n+n, bs2, u2), z, n, es, k, l, t, w, bs, u, Fa.Atom.flat(env, a), j, r, By.Atom.price(a, kn, Fi.Cls.r(z)), By.Code.cost(h, Fi.Cls.r(z), Fi.Cls.o(z), By.Env.with(kn, By.Loads.know(r, Fi.Cls.r(z))), nk, False{}), By.Code.cost(m, Fi.Cls.r(z), Fi.Cls.o(z), kn, nk, False{}), few, Sa.atom.near(a, env, kn, n, es, l, Fi.Cls.r(z), st),
-        fits(h, o, Fa.Env.levels(r, 1n+n, env), By.Env.with(kn, By.Loads.know(r, Fi.Cls.r(z))), Nat.add(r, 1n+n), Ca.Arm.es(Ca.Arm.f(j, r), r, l, es), bs, u, z, k, nk, False{}, Ca.Arm.l(Ca.Arm.f(j, r), r, l), t, w, 0n, sh, Sa.arm(Ca.Arm.f(j, r), r, env, kn, n, es, l, Fi.Cls.r(z), room(r, few), st), En.near.up(k, nk, l, Ca.Arm.l(Ca.Arm.f(j, r), r, l), Fi.Cls.r(z), K.le.trans(l, 1n+l, Ca.Arm.l(Ca.Arm.f(j, r), r, l), Sa.next(l), Sa.arm.l(Ca.Arm.f(j, r), r, l)), hk), none(Ca.Arm.l(Ca.Arm.f(j, r), r, l)), Unit{}),
+        fits(h, o, Fa.Env.levels(r, 1n+n, env), By.Env.with(kn, By.Loads.know(r, Fi.Cls.r(z))), Nat.add(r, 1n+n), Ca.Arm.es(Ca.Arm.f(j, r), r, l, es), bs, u, z, k, nk, False{}, Ca.Arm.l(Ca.Arm.f(j, r), r, l), t, w, 0n, sh, Sa.arm(Ca.Arm.f(j, r), r, env, kn, n, es, l, Fi.Cls.r(z), (%Equal.sym(Nat, Nat.add(r, 0n), r, K.add.zero(r)) : {Nat.is_le(_, 16n) == True{} : Bool}; K.lt.weak(r, 16n, few)), st), En.near.up(k, nk, l, Ca.Arm.l(Ca.Arm.f(j, r), r, l), Fi.Cls.r(z), K.le.trans(l, 1n+l, Ca.Arm.l(Ca.Arm.f(j, r), r, l), Sa.next(l), Sa.arm.l(Ca.Arm.f(j, r), r, l)), hk), none(Ca.Arm.l(Ca.Arm.f(j, r), r, l)), Unit{}),
         bs2 => u2 => fits(m, o, env, kn, 1n+n, Con{Nt.Exp.loc{l}, es}, bs2, u2, z, k, nk, False{}, 1n+l, t, w, 0n, sm, Sa.word(env, kn, n, es, Nt.Exp.loc{l}, l, 1n+l, Fi.Cls.r(z), Sa.next(l), st), En.near.up(k, nk, l, 1n+l, Fi.Cls.r(z), Sa.next(l), hk), none(1n+l), Unit{}))
     case Cd.Code.rfl{+a, +d}:
       Wa.rfl(Fa.Code.flat(d, o, env, n, bs, u), z, late, n, es, k, l, t, w, p, bs, u, cs, Fa.Atom.flat(env, a), By.Atom.price(a, kn, Fi.Cls.r(z)), By.Code.cost(d, Fi.Cls.r(z), Fi.Cls.o(z), kn, nk, late), Sa.atom.near(a, env, kn, n, es, l, Fi.Cls.r(z), st), fits(d, o, env, kn, n, es, bs, u, z, k, nk, late, l, t, w, p, slim, st, hk, cs, calm.le(late, 1n+By.Code.saves(d), By.Code.saves(d), calm, Sa.next(By.Code.saves(d)))))

@@ -18,6 +18,7 @@ import ./store_chain.bend as Ch
 
 import ./store_fill.bend as Fi
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # A state with fewer steps, and a finder that grows
 # =================================================
@@ -30,41 +31,12 @@ def back(u: U32) -> {U.U(U32.to_nat(u)) == u : U32}:
     case U32{+x}:
       Equal.trans(U32, U32.from_nat(N.to(32n, x)), U32{N.from(32n, N.to(32n, x))}, u, N.u32.from(N.to(32n, x)), Equal.cong(Word(32n), U32, y => U32{y}, N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)))
 
-def lt_u32(a: U32, b: U32, h: {St.Lt(a, b) == True{} : Bool}) -> {U32.is_lt(a, b) == True{} : Bool}:
-  match a b:
-    case U32{+x} U32{+y}:
-      %Equal.sym(Cmp, Word.cmp(32n, x, y), Nat.cmp(N.to(32n, x), N.to(32n, y)), Q.cmp.to(32n, x, y)) : {Cmp.is_lt(_) == True{} : Bool}
-      h
-
-def nat_back(u: U32) -> {N.to(32n, N.from(32n, U32.to_nat(u))) == U32.to_nat(u) : Nat}:
-  match u:
-    case U32{+x}:
-      Equal.cong(Word(32n), Nat, y => N.to(32n, y), N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x))
-
 def nat_ok(+u: U32) -> {N.fits(32n, U32.to_nat(u)) == True{} : Bool}:
-  N.eq.fits(32n, U32.to_nat(u), nat_back(u))
-
-def inc_lt(+g: U32, h: {St.Lt(g, 4294967290) == True{} : Bool}) -> {St.Lt(g, U32.inc(g)) == True{} : Bool}:
-  +q = U32.to_nat(g)
-  +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, nat_ok(g))),
-    (%Equal.sym(U32, U.U(q), g, back(g)) : {U32.is_lt(_, 4294967295) == True{} : Bool}; Q.lt.trans(g, 4294967290, 4294967295, lt_u32(g, 4294967290, h), {==})))
-  %back(g) : {Nat.is_lt(q, U32.to_nat(U32.inc(_))) == True{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(U.U(1n+q)), 1n+q, U321.to.from(1n+q, f)) : {Nat.is_lt(q, _) == True{} : Bool}
-  K.le.lt(q, 1n+q, K.le.refl(1n+q))
-
-def pred_go(n: Nat, -l: U32, +e: {U.U(n) == l : U32}, f: {N.fits(32n, n) == True{} : Bool}, nz: {U32.is_zero(l) == False{} : Bool}) -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
-  match n:
-    case 0n:
-      Ar.no({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, Equal.sym(Bool, True{}, False{}, (%Equal.sym(U32, 0, l, e) : {U32.is_zero(_) == False{} : Bool}; nz)))
-    case 1n++p:
-      %e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}
-      %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}
-      %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}
-      {==}
+  N.eq.fits(32n, U32.to_nat(u), {\{U32: +x => Equal.cong(Word(32n), Nat, y => N.to(32n, y), N.from(32n, N.to(32n, x)), x, Q.inc.to(32n, x)); \{}} : @u2: U32 -> {N.to(32n, N.from(32n, U32.to_nat(u2))) == U32.to_nat(u2) : Nat}}(u))
 
 # one step less
 def pred(+l: U32, nz: {U32.is_zero(l) == False{} : Bool}) -> {U32.to_nat(l) == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}:
-  pred_go(U32.to_nat(l), l, back(l), nat_ok(l), nz)
+  By.nat(U32.to_nat(l), n => @+e: {U.U(n) == l : U32} -> @f: {N.fits(32n, n) == True{} : Bool} -> {n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, +e => f => Ar.no({0n == 1n+U32.to_nat(U32.sub(l, 1)) : Nat}, Equal.sym(Bool, True{}, False{}, (%Equal.sym(U32, 0, l, e) : {U32.is_zero(_) == False{} : Bool}; nz))), +p => +e => f => (%e : {1n+p == 1n+U32.to_nat(U32.sub(_, 1)) : Nat}; %Equal.sym(U32, U32.sub(U.U(1n+p), 1), U.U(p), U321.succ.pred(p)) : {1n+p == 1n+U32.to_nat(_) : Nat}; %Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, N.fits.part(1n, 32n, p, f))) : {1n+p == 1n+_ : Nat}; {==}))(back(l))(nat_ok(l))
 
 def dead_same(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
   match b:
@@ -136,11 +108,6 @@ def fewer(
 type Grown<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -t: U32> is Data:
   Grown{m2: St.M, e: {r == (St.st(m2), t) : S.St & U32}, ok: St.Ok<c, w, m2>, la: St.Later<w, m, w, m2>}
 
-def mark_is(v: St.World) -> {S.World.mark(St.wo(v)) == (St.wo(v), St.World.mark(v)) : S.World & U32}:
-  match v:
-    case St.World{_, _, _, _, _, _, _, _, _, _, _, _}:
-      {==}
-
 def grow_filled(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32,
   +hc: {St.Ctx.checks(c) == True{} : Bool}, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +hg: {St.Lt(g, U32.inc(g)) == True{} : Bool},
@@ -166,14 +133,6 @@ def grow_filled(
           Kp.world_up(St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, w, Mg.Ext.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, v}, m2, s, dead_same(U32.is_zero(left)), v, wk)},
         St.Later{Mg.Ext.same{{==}}, St.Kept.same{{==}}, {==}, {==}, {==}}}
 
-# the finder is filled from the rows of the book on
-# the rows of a check, from its first one on
-def bounds_of(+M: Nat, +w: Mg.Rows, +d: Nat, +l: Nat, ro: {Nat.is_le(Nat.add(Nat.add(St.Nc(w), M), l), P.Pow(d)) == True{} : Bool}, tm: {Nat.is_le(1n+St.Nb(w), M) == True{} : Bool}) -> Fi.Bounds<M, w, d>:
-  +hc = K.le.trans(Nat.add(St.Nc(w), M), Nat.add(Nat.add(St.Nc(w), M), l), P.Pow(d), K.le.add(Nat.add(St.Nc(w), M), l), ro)
-  +hm = K.le.trans(M, Nat.add(St.Nc(w), M), P.Pow(d), R.le_add(St.Nc(w), M), hc)
-  +lt = K.le.lt(St.Nb(w), M, tm)
-  Fi.Bounds{R.lt_le_lt(St.Nb(w), M, P.Pow(d), lt, hm), hc, lt}
-
 # the finder is filled from the first row of the check on
 def grow_parts(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32, ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, +hg: {St.Lt(g, U32.inc(g)) == True{} : Bool}, +hc: {St.Ctx.checks(c) == True{} : Bool}, hl: {Nat.is_lt(0n, St.Nc(w)) == True{} : Bool},
@@ -184,13 +143,13 @@ def grow_parts(
       Ar.no(Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow(True{}, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, left, St.wo(v), t), t>, Equal.trans(Bool, False{}, St.Ctx.checks(c), True{}, Equal.sym(Bool, St.Ctx.checks(c), False{}, e), hc))
     case St.Ok{_, _, +d, St.Room{+hd, +eh}, fr, rk, +en, ro, hs, _, nw, _, _, St.Based.check{_, _, _, tm, _, _, _, _, _, _, _}, _}:
       +M = U32.to_nat(St.World.mark(v))
-      %Equal.sym(S.World & U32, S.World.mark(St.wo(v)), (St.wo(v), St.World.mark(v)), mark_is(v)) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow.at(_, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), Ar.arr(S.Weak, weak), n, g, new, left, t), t>
+      %Equal.sym(S.World & U32, S.World.mark(St.wo(v)), (St.wo(v), St.World.mark(v)), {\{St.World: _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @v2: St.World -> {S.World.mark(St.wo(v2)) == (St.wo(v2), St.World.mark(v2)) : S.World & U32}}(v)) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grow.at(_, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), Ar.arr(S.Weak, weak), n, g, new, left, t), t>
       %back(St.World.mark(v)) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(S.Finder.fill(S.Steps.of(n), False{}, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), _, n, U32.inc(g), new), Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>
       %Equal.sym(U32, n, U.U(Nat.add(St.Nc(w), M)), (%hc : {n == U.U(St.Next(_, M, w)) : U32}; en)) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(S.Finder.fill(S.Steps.of(n), False{}, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), U.U(M), _, U32.inc(g), new), Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>
       +nw2 : {new == 2147483648 : U32} = (%hc : {new == Bool.pick(U32, _, 2147483648, 0) : U32}; nw)
       %Equal.sym(U32, new, 2147483648, nw2) : Grown<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}, S.Finder.grown(S.Finder.fill(S.Steps.of(n), False{}, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), U.U(M), U.U(Nat.add(St.Nc(w), M)), U32.inc(g), _), Ar.arr(S.Weak, weak), n, U32.inc(g), new, left, St.wo(v), t), t>
       grow_filled(c, w, rows, heads, mask, weak, n, g, new, left, v, t, hc, ok2, hg, d, eh, S.Finder.fill(S.Steps.of(n), False{}, (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)), U.U(M), U.U(Nat.add(St.Nc(w), M)), U32.inc(g), 2147483648),
-        Fi.fill_ok(S.Steps.of(n), False{}, M, w, d, hd, bounds_of(M, w, d, U32.to_nat(left), (%hc : {Nat.is_le(Nat.add(St.Next(_, M, w), U32.to_nat(left)), P.Pow(d)) == True{} : Bool}; ro), tm), U32.inc(g), (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)),
+        Fi.fill_ok(S.Steps.of(n), False{}, M, w, d, hd, (+hc2 = K.le.trans(Nat.add(St.Nc(w), M), Nat.add(Nat.add(St.Nc(w), M), U32.to_nat(left)), P.Pow(d), K.le.add(Nat.add(St.Nc(w), M), U32.to_nat(left)), (%hc : {Nat.is_le(Nat.add(St.Next(_, M, w), U32.to_nat(left)), P.Pow(d)) == True{} : Bool}; ro)); +hm = K.le.trans(M, Nat.add(St.Nc(w), M), P.Pow(d), R.le_add(St.Nc(w), M), hc2); +lt = K.le.lt(St.Nb(w), M, tm); Fi.Bounds{R.lt_le_lt(St.Nb(w), M, P.Pow(d), lt, hm), hc2, lt}), U32.inc(g), (Ar.arr(S.Row, rows), Ar.arr(S.Head, heads)),
           Fi.Filled{rows, heads, {==}, fr, (%hc : St.Rows.Ok(_, M, w, w, rows); St.rows_ok(St.Ctx.checks(c), M, w, rows, rk)),
             Kp.heads_up(True{}, w, w, Mg.Ext.same{{==}}, g, U32.inc(g), Kp.Stamp.more{hg}, heads, (%hc : Ar.All<S.Head, h => St.HeadOk<_, w, g, h>, heads>; hs))},
           0n, hl))
@@ -208,13 +167,12 @@ def small_c(-c: St.Ctx, -w: Mg.Rows, +m: St.M, hf: {U32.is_eq(St.M.mask(m), S.Ma
     case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, mk, _, _}:
       or_no(U32.is_eq(St.M.mask(m), S.Mask.small()), St.Ctx.checks(c), mk, hf)
 
-def small_g(-c: St.Ctx, -w: Mg.Rows, +m: St.M, hf: {U32.is_eq(St.M.mask(m), S.Mask.small()) == True{} : Bool}, ok: St.Ok<c, w, m>) -> {St.Lt(St.M.g(m), 4294967290) == True{} : Bool}:
-  match ok:
-    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, gb, _, _, _}:
-      or_no(U32.is_eq(St.M.mask(m), S.Mask.small()), St.Lt(St.M.g(m), 4294967290), gb, hf)
-
 def small_inc(-c: St.Ctx, -w: Mg.Rows, +m: St.M, hf: {U32.is_eq(St.M.mask(m), S.Mask.small()) == True{} : Bool}, ok: St.Ok<c, w, m>) -> {St.Lt(St.M.g(m), U32.inc(St.M.g(m))) == True{} : Bool}:
-  inc_lt(St.M.g(m), small_g(c, w, m, hf, ok))
+  +q = U32.to_nat(St.M.g(m))
+  +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, nat_ok(St.M.g(m)))), (%Equal.sym(U32, U.U(q), St.M.g(m), back(St.M.g(m))) : {U32.is_lt(_, 4294967295) == True{} : Bool}; Q.lt.trans(St.M.g(m), 4294967290, 4294967295, {\{U32: +x => \{U32: +y => h2 => (%Equal.sym(Cmp, Word.cmp(32n, x, y), Nat.cmp(N.to(32n, x), N.to(32n, y)), Q.cmp.to(32n, x, y)) : {Cmp.is_lt(_) == True{} : Bool}; h2); \{}}; \{}} : @a2: U32 -> @b2: U32 -> @h2: {St.Lt(a2, b2) == True{} : Bool} -> {U32.is_lt(a2, b2) == True{} : Bool}}(St.M.g(m), 4294967290, {\{St.Ok: _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => gb => _ => _ => _ => or_no(U32.is_eq(St.M.mask(m), S.Mask.small()), St.Lt(St.M.g(m), 4294967290), gb, hf); \{}} : @ok2: St.Ok<c, w, m> -> {St.Lt(St.M.g(m), 4294967290) == True{} : Bool}}(ok)), {==})))
+  %back(St.M.g(m)) : {Nat.is_lt(q, U32.to_nat(U32.inc(_))) == True{} : Bool}
+  %Equal.sym(Nat, U32.to_nat(U.U(1n+q)), 1n+q, U321.to.from(1n+q, f)) : {Nat.is_lt(q, _) == True{} : Bool}
+  K.le.lt(q, 1n+q, K.le.refl(1n+q))
 
 def grow_ok(
   -c: St.Ctx, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +heads: Ar.Tree<S.Head>, +mask: U32, +weak: Ar.Tree<S.Weak>, +n: U32, +g: U32, +new: U32, +left: U32, +v: St.World, +t: U32, +ok: St.Ok<c, w, St.M{rows, heads, mask, weak, n, g, new, left, v}>, full: Bool, +hf: {Bool.or(Bool.not(full), U32.is_eq(mask, S.Mask.small())) == True{} : Bool}, hl: {St.Ctx.checks(c) == True{} : Bool} -> {Nat.is_lt(0n, St.Nc(w)) == True{} : Bool}

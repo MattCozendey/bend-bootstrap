@@ -5,6 +5,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
+import ../../../Shared/proofs/split.bend as By
 
 # Pairs
 # -----
@@ -84,54 +85,11 @@ def is_none2(-A: Data, m: Maybe<&2, A>) -> Type:
 def ns2(-A: Data, -x: A, -G: Type, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   Empty.absurd(G, (%h : is_none2(A, _); Unit{}))
 
-def or_else(-A: Data, d: A, m: Maybe<A>) -> A:
-  match m:
-    case None{}:
-      d
-    case Some{x}:
-      x
-
 def inj(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<A>}) -> {x == y : A}:
-  Equal.cong(Maybe<A>, A, m => or_else(A, x, m), Some{x}, Some{y}, h)
-
-def or_else2(-A: Data, d: A, m: Maybe<&2, A>) -> A:
-  match m:
-    case None{}:
-      d
-    case Some{x}:
-      x
+  Equal.cong(Maybe<A>, A, m => {\{None: x; \{Some: x2 => x2; \{}}} : @m2: Maybe<A> -> A}(m), Some{x}, Some{y}, h)
 
 def inj2(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => or_else2(A, x, m), Some{x}, Some{y}, h)
-
-# Words and names
-# ---------------
-
-def cmp.fin.eq(x: Bool, y: Bool, c: Cmp, h: {Cmp.is_eq(Word.cmp.fin(x, y, c)) == True{} : Bool}) -> {Cmp.is_eq(c) == True{} : Bool}:
-  match c:
-    case LT{}:
-      h
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
-
-def cmp.fin.bit(c: Cmp, x: Bool, y: Bool, h: {Cmp.is_eq(Word.cmp.fin(x, y, c)) == True{} : Bool}) -> {x == y : Bool}:
-  match c:
-    case LT{}:
-      ff({x == y : Bool}, h)
-    case EQ{}:
-      match x y:
-        case True{} True{}:
-          {==}
-        case False{} False{}:
-          {==}
-        case True{} False{}:
-          ff({x == y : Bool}, h)
-        case False{} True{}:
-          h
-    case GT{}:
-      ff({x == y : Bool}, h)
+  Equal.cong(Maybe<&2, A>, A, m => By.maybe(A, m, m2 => A, x, x2 => x2), Some{x}, Some{y}, h)
 
 # words that compare equal are equal
 def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) == True{} : Bool}) -> {a == b : Word(n)}:
@@ -144,8 +102,8 @@ def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) ==
       match a b:
         case WCon{+x, +at} WCon{+y, +bt}:
           +c = Word.cmp(p, at, bt)
-          %cmp.fin.bit(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {a == WCon{x, _} : Word(1n+p)}
+          %{\{LT: x2 => y2 => h3 => ff({x2 == y2 : Bool}, h3); \{EQ: \{True: \{True: h3 => {==}; \{False: h3 => ff({True{} == False{} : Bool}, h3); \{}}}; \{False: \{False: h3 => {==}; \{True: h3 => h3; \{}}}; \{}}}; \{GT: x2 => y2 => h3 => ff({x2 == y2 : Bool}, h3); \{}}}} : @c3: Cmp -> @x2: Bool -> @y2: Bool -> @h3: {Cmp.is_eq(Word.cmp.fin(x2, y2, c3)) == True{} : Bool} -> {x2 == y2 : Bool}}(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
+          %word.eq(p, at, bt, By.cmp(c, c2 => @h2: {Cmp.is_eq(Word.cmp.fin(x, y, c2)) == True{} : Bool} -> {Cmp.is_eq(c2) == True{} : Bool}, h2 => h2, h2 => {==}, h2 => h2)(h)) : {a == WCon{x, _} : Word(1n+p)}
           {==}
 
 # names that compare equal are equal

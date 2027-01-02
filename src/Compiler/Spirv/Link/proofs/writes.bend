@@ -18,6 +18,7 @@ import ./state.bend as St
 import ./frames.bend as Fr
 import ./step.bend as Sp
 import ./refs.bend as Rf
+import ../../../../Shared/proofs/split.bend as By
 
 # Inv preservation across memory, array, register, local, alt, and call-stack writes
 # ==================================================================================
@@ -93,19 +94,6 @@ def le.half(x: Nat, y: Nat, h: L.Le(1n+Nat.double(x), Nat.double(y))) -> L.Le(1n
     case 1n+p 1n+q h0:
       le.half(p, q, h0)
 
-def half.split.succ(b: Bool, +h: Nat) -> {2n+Q.bit(b, h) == Q.bit(b, 1n+h) : Nat}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
-
-def half.split.go(+p: Nat, h: Sigma<&2, &2, Bool, b => {p == Q.bit(b, Q.half(p)) : Nat}>) ->
-  Sigma<&2, &2, Bool, b => {2n+p == Q.bit(b, 1n+Q.half(p)) : Nat}>:
-  (+b, e) = h
-  (b, Equal.trans(Nat, 2n+p, 2n+Q.bit(b, Q.half(p)), Q.bit(b, 1n+Q.half(p)),
-    Equal.cong(Nat, Nat, x => 2n+x, p, Q.bit(b, Q.half(p)), e), half.split.succ(b, Q.half(p))))
-
 def half.split(n: Nat) -> Sigma<&2, &2, Bool, b => {n == Q.bit(b, Q.half(n)) : Nat}>:
   match n:
     case 0n:
@@ -113,19 +101,13 @@ def half.split(n: Nat) -> Sigma<&2, &2, Bool, b => {n == Q.bit(b, Q.half(n)) : N
     case 1n+0n:
       (True{}, {==})
     case 1n+(1n++p):
-      half.split.go(p, half.split(p))
+      {\{Tuple: +b3 => e => (b3, Equal.trans(Nat, 2n+p, 2n+Q.bit(b3, Q.half(p)), Q.bit(b3, 1n+Q.half(p)), Equal.cong(Nat, Nat, x => 2n+x, p, Q.bit(b3, Q.half(p)), e), By.bool(b3, b2 => {2n+Q.bit(b2, Q.half(p)) == Q.bit(b2, 1n+Q.half(p)) : Nat}, {==}, {==}))); \{}} : @h2: Sigma<&2, &2, Bool, b4 => {p == Q.bit(b4, Q.half(p)) : Nat}> -> Sigma<&2, &2, Bool, b4 => {2n+p == Q.bit(b4, 1n+Q.half(p)) : Nat}>}(half.split(p))
 
-def lt.fits.zero(n: Nat, h: L.Le(1n+n, 1n)) -> {N.fits(0n, n) == True{} : Bool}:
-  match n h:
-    case 0n _:
-      {==}
-    case 1n+p h0:
-      K.ff({N.fits(0n, 1n+p) == True{} : Bool}, h0)
-
-def lt.fits.step(b: Bool, +p: Nat, +n: Nat, h1: L.Le(1n+n, Nat.double(Q.times2(p, 1n))),
-  +eh: {n == Q.bit(b, Q.half(n)) : Nat},
+def lt.fits.step.of(+p: Nat, +n: Nat, h1: L.Le(1n+n, Nat.double(Q.times2(p, 1n))),
+  sp: Sigma<&2, &2, Bool, b => {n == Q.bit(b, Q.half(n)) : Nat}>,
   rec: @+k: Nat -> L.Le(1n+k, Q.times2(p, 1n)) -> {N.fits(p, k) == True{} : Bool}) ->
   {N.fits(1n+p, n) == True{} : Bool}:
+  (+b, eh) = sp
   match b eh:
     case False{} +eh0:
       +le : L.Le(1n+Q.half(n), Q.times2(p, 1n)) =
@@ -139,17 +121,10 @@ def lt.fits.step(b: Bool, +p: Nat, +n: Nat, h1: L.Le(1n+n, Nat.double(Q.times2(p
       %Equal.sym(Nat, n, 1n+Nat.double(Q.half(n)), eh0) : {N.fits(1n+p, _) == b : Bool}
       Q.fits.bit(b, Q.half(n), p, rec(Q.half(n))(le))
 
-def lt.fits.step.of(+p: Nat, +n: Nat, h1: L.Le(1n+n, Nat.double(Q.times2(p, 1n))),
-  sp: Sigma<&2, &2, Bool, b => {n == Q.bit(b, Q.half(n)) : Nat}>,
-  rec: @+k: Nat -> L.Le(1n+k, Q.times2(p, 1n)) -> {N.fits(p, k) == True{} : Bool}) ->
-  {N.fits(1n+p, n) == True{} : Bool}:
-  (+b, eh) = sp
-  lt.fits.step(b, p, n, h1, eh, rec)
-
 def lt.fits.of(w: Nat, +n: Nat, h: L.Le(1n+n, Q.times2(w, 1n))) -> {N.fits(w, n) == True{} : Bool}:
   match w h:
     case 0n h0:
-      lt.fits.zero(n, h0)
+      {\{Zero: _ => {==}; \{Succ: p2 => h02 => K.ff({N.fits(0n, 1n+p2) == True{} : Bool}, h02); \{}}} : @n2: Nat -> @h2: L.Le(1n+n2, 1n) -> {N.fits(0n, n2) == True{} : Bool}}(n, h0)
     case 1n++p h0:
       +e = Q.times2.out(p, 1n)
       +h1 : L.Le(1n+n, Nat.double(Q.times2(p, 1n))) = (%Equal.sym(Nat, Nat.double(Q.times2(p, 1n)), Q.times2(1n+p, 1n), e) : L.Le(1n+n, _); h0)
@@ -194,34 +169,6 @@ def inv.put.mem(+n: Re.Nums, +top: Nat, +two: U32, +ws: List<&2, Nt.Wd>, +gs: Li
      (St.words.put.buf(vs, m, 1, St.At(2n+a), lo, hi, m2, n, 0, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank), p, {==}, hvs),
       calls.put.buf(cs, n, top, m, 1, St.At(2n+a), lo, hi, m2, p, {==}, hcalls)))))
 
-# Writing to buffer 0 at alt-bank slot Alt(sp, top, bank) + i preserves Inv
-# -------------------------------------------------------------------------
-
-def words.disjoint.alt(+vs: List<&2, Nt.Wd>, +sp: Nat, +top: Nat, bank: Bool, +i: Nat,
-  +m: Mm.Buffers, +l0: U32, +h0: U32, +m2: Mm.Buffers, +n: Re.Nums,
-  +p: W.Put(m, 0, St.At(Nat.add(Fr.Alt(sp, top, bank), i)), l0, h0, m2),
-  +hk: {N.fits(31n, Nat.add(Fr.Alt(sp, top, bank), i)) == True{} : Bool},
-  +hfp_fit: {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(sp, top, bank))) == True{} : Bool},
-  +hvs: L.Le(List.length(&2, Nt.Wd, vs), top),
-  +hi: L.Le(1n+i, top),
-  h: St.Words(vs, n, m, 0, Fr.Fp(sp, top, bank))) -> St.Words(vs, n, m2, 0, Fr.Fp(sp, top, bank)):
-  match bank:
-    case False{}:
-      # Fp = Base, Alt = Base + top; k = Base + top + i >= len(vs) + Base
-      +hle = L.le([List.length(&2, Nt.Wd, vs), top, Fr.Base(sp, top), i], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}, (hvs, {==}))
-      St.words.put.above(vs, m, 0, Nat.add(Nat.add(Fr.Base(sp, top), top), i), l0, h0, m2, n, Fr.Base(sp, top), p, hk, hle, h)
-    case True{}:
-      # Fp = Base + top, Alt = Base; 1 + Base + i <= Base + top
-      +hlt = L.le([Fr.Base(sp, top), i, top], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{0n}, L.V{2n}}, (hi, {==}))
-      Rf.words.put.below(vs, m, 0, Nat.add(Fr.Base(sp, top), i), l0, h0, m2, n, Nat.add(Fr.Base(sp, top), top), p, hk, hfp_fit, hlt, h)
-
-def alt.ge.base(+sp: Nat, +top: Nat, bank: Bool) -> L.Le(Fr.Base(sp, top), Fr.Alt(sp, top, bank)):
-  match bank:
-    case False{}:
-      L.le([Fr.Base(sp, top), top], [], L.V{0n}, L.P{L.V{0n}, L.V{1n}}, {==})
-    case True{}:
-      K.le.refl(Fr.Base(sp, top))
-
 def alt.lt.end(+sp: Nat, +top: Nat, bank: Bool, +i: Nat, hsp: L.Le(1n+sp, 16n), hi: L.Le(1n+i, top)) ->
   L.Le(1n+Nat.add(Fr.Alt(sp, top, bank), i), Fr.Frame.end(top)):
   match bank:
@@ -243,7 +190,7 @@ def inv.put.alt(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, N
   +sp = List.length(&2, Fr.Saved, cs)
   +k = Nat.add(Fr.Alt(sp, top, bank), i)
   +hk = Fr.room.fits(m, top, k, hroom, alt.lt.end(sp, top, bank, i, hsp, hi))
-  +hbase = alt.ge.base(sp, top, bank)
+  +hbase = By.bool(bank, bank3 => L.Le(Fr.Base(sp, top), Fr.Alt(sp, top, bank3)), K.le.refl(Fr.Base(sp, top)), L.le([Fr.Base(sp, top), top], [], L.V{0n}, L.P{L.V{0n}, L.V{1n}}, {==}))
   +h64 = L.le([Fr.Base(sp, top), Fr.Alt(sp, top, bank), Nat.mul(sp, Nat.double(top))], [L.F{L.P{L.C{64n}, L.V{2n}}, L.V{1n}}], L.C{64n}, L.V{1n}, (hbase, {==}))
   +hge6 = L.le([Fr.Alt(sp, top, bank), i], [L.F{L.C{64n}, L.V{0n}}], L.C{6n}, L.P{L.V{0n}, L.V{1n}}, (h64, {==}))
   +hge20 = L.le([Fr.Alt(sp, top, bank), i], [L.F{L.C{64n}, L.V{0n}}], L.C{20n}, L.P{L.V{0n}, L.V{1n}}, (h64, {==}))
@@ -255,7 +202,7 @@ def inv.put.alt(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, N
   (St.calm.put.ctl(m, k, l0, h0, m2, two, p, hk, hge6, hcalm),
    (Fr.room.put(m, 0, St.At(k), l0, h0, m2, top, p, hroom),
     (St.is.put.ctl(m, k, l0, h0, m2, n, s, p, hk, hge20, hregs, his),
-     (words.disjoint.alt(vs, sp, top, bank, i, m, l0, h0, m2, n, p, hk, hfp_fit, hvs, hi, hwords),
+     (By.bool(bank, bank2 => @+p2: W.Put(m, 0, St.At(Nat.add(Fr.Alt(sp, top, bank2), i)), l0, h0, m2) -> @+hk2: {N.fits(31n, Nat.add(Fr.Alt(sp, top, bank2), i)) == True{} : Bool} -> @+hfp_fit2: {N.fits(31n, Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(sp, top, bank2))) == True{} : Bool} -> @h: St.Words(vs, n, m, 0, Fr.Fp(sp, top, bank2)) -> St.Words(vs, n, m2, 0, Fr.Fp(sp, top, bank2)), +p2 => +hk2 => +hfp_fit2 => h => (+hlt = L.le([Fr.Base(sp, top), i, top], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{0n}, L.V{2n}}, (hi, {==})); Rf.words.put.below(vs, m, 0, Nat.add(Fr.Base(sp, top), i), l0, h0, m2, n, Nat.add(Fr.Base(sp, top), top), p2, hk2, hfp_fit2, hlt, h)), +p2 => +hk2 => +hfp_fit2 => h => (+hle = L.le([List.length(&2, Nt.Wd, vs), top, Fr.Base(sp, top), i], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}, (hvs, {==})); St.words.put.above(vs, m, 0, Nat.add(Nat.add(Fr.Base(sp, top), top), i), l0, h0, m2, n, Fr.Base(sp, top), p2, hk2, hle, h)))(p)(hk)(hfp_fit)(hwords),
       Fr.calls.put.above(cs, n, top, m, k, l0, h0, m2, p, hk, hsp16, hbk, hcalls)))))
 
 # Return alt-bank algebra: 2*Base(d, top) + top - Fp(d, top, bank) == Alt(d, top, bank)
@@ -267,23 +214,6 @@ def u32.mul.nat(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}) ->
   %Equal.sym(U32, U32.from_nat(b), Gr.U(b), N.u32.from(b)) : {U32.mul(Gr.U(a), _) == Gr.U(Nat.mul(a, b)) : U32}
   Equal.cong(Word(32n), U32, w => U32{w}, Word.mul(32n, N.from(32n, a), N.from(32n, b)), N.from(32n, Nat.mul(a, b)),
     Su.mul(32n, a, b, ha))
-
-def return.alt.bank(bank: Bool, +d: Nat, +top: Nat) ->
-  {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), U32.from_nat(Fr.Fp(d, top, bank))) ==
-    U32.from_nat(Fr.Alt(d, top, bank)) : U32}:
-  match bank:
-    case False{}:
-      %Equal.sym(U32, U32.from_nat(Fr.Base(d, top)), Gr.U(Fr.Base(d, top)), N.u32.from(Fr.Base(d, top))) :
-        {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), _) == U32.from_nat(Nat.add(Fr.Base(d, top), top)) : U32}
-      %Equal.sym(U32, U32.from_nat(Nat.add(Fr.Base(d, top), top)), Gr.U(Nat.add(Fr.Base(d, top), top)), N.u32.from(Nat.add(Fr.Base(d, top), top))) :
-        {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), Gr.U(Fr.Base(d, top))) == _ : U32}
-      Gr.eq([Fr.Base(d, top), top], [], Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{0n}}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.V{0n}}}, Gr.G.n{L.P{L.V{0n}, L.V{1n}}}, {==})
-    case True{}:
-      %Equal.sym(U32, U32.from_nat(Nat.add(Fr.Base(d, top), top)), Gr.U(Nat.add(Fr.Base(d, top), top)), N.u32.from(Nat.add(Fr.Base(d, top), top))) :
-        {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), _) == U32.from_nat(Fr.Base(d, top)) : U32}
-      %Equal.sym(U32, U32.from_nat(Fr.Base(d, top)), Gr.U(Fr.Base(d, top)), N.u32.from(Fr.Base(d, top))) :
-        {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), Gr.U(Nat.add(Fr.Base(d, top), top))) == _ : U32}
-      Gr.eq([Fr.Base(d, top), top], [], Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{0n}}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.P{L.V{0n}, L.V{1n}}}}, Gr.G.n{L.V{0n}}, {==})
 
 # Writing to buffer 2 (flat arrays) updates the flat word in ws[1]
 # ----------------------------------------------------------------
@@ -512,4 +442,4 @@ def return.alt(+d: Nat, +top: Nat, +bank: Bool, +hd: {N.fits(32n, d) == True{} :
     {U32.sub(U32.add(_, O.Right(U32.from_nat(Nat.double(top)), 1n)), U32.from_nat(Fr.Fp(d, top, bank))) == U32.from_nat(Fr.Alt(d, top, bank)) : U32}
   %Equal.sym(U32, O.Right(U32.from_nat(Nat.double(top)), 1n), Gr.U(top), eright) :
     {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), _), U32.from_nat(Fr.Fp(d, top, bank))) == U32.from_nat(Fr.Alt(d, top, bank)) : U32}
-  return.alt.bank(bank, d, top)
+  By.bool(bank, bank2 => {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), U32.from_nat(Fr.Fp(d, top, bank2))) == U32.from_nat(Fr.Alt(d, top, bank2)) : U32}, (%Equal.sym(U32, U32.from_nat(Nat.add(Fr.Base(d, top), top)), Gr.U(Nat.add(Fr.Base(d, top), top)), N.u32.from(Nat.add(Fr.Base(d, top), top))) : {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), _) == U32.from_nat(Fr.Base(d, top)) : U32}; %Equal.sym(U32, U32.from_nat(Fr.Base(d, top)), Gr.U(Fr.Base(d, top)), N.u32.from(Fr.Base(d, top))) : {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), Gr.U(Nat.add(Fr.Base(d, top), top))) == _ : U32}; Gr.eq([Fr.Base(d, top), top], [], Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{0n}}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.P{L.V{0n}, L.V{1n}}}}, Gr.G.n{L.V{0n}}, {==})), (%Equal.sym(U32, U32.from_nat(Fr.Base(d, top)), Gr.U(Fr.Base(d, top)), N.u32.from(Fr.Base(d, top))) : {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), _) == U32.from_nat(Nat.add(Fr.Base(d, top), top)) : U32}; %Equal.sym(U32, U32.from_nat(Nat.add(Fr.Base(d, top), top)), Gr.U(Nat.add(Fr.Base(d, top), top)), N.u32.from(Nat.add(Fr.Base(d, top), top))) : {U32.sub(U32.add(U32.add(Gr.U(Fr.Base(d, top)), Gr.U(Fr.Base(d, top))), Gr.U(top)), Gr.U(Fr.Base(d, top))) == _ : U32}; Gr.eq([Fr.Base(d, top), top], [], Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{0n}}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.V{0n}}}, Gr.G.n{L.P{L.V{0n}, L.V{1n}}}, {==})))

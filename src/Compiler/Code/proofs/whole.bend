@@ -17,9 +17,11 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Eval/impl.bend as El
 import ./kinds.bend as K
 import ./step.bend as S
+import ../../../Shared/proofs/split.bend as By
 
 # the value v with Quan.whole on each of its pairs, also those of the code of a function
 # or a thunk that it holds
+
 def Val.all(v: Cd.Val) -> Cd.Val:
   match v:
     case Cd.Val.tup{q, a, b}:
@@ -158,39 +160,13 @@ def append(e: Cd.Val, +vs: Cd.Val) -> {Val.all(Cd.Val.append(e, vs)) == Cd.Val.a
     case Cd.Val.nil{}:
       {==}
 
-def name(d: Cd.Def) -> {Cd.Def.name(d) == Cd.Def.name(Cd.Def.whole(d)) : List<&2, Word(8n)>}:
-  match d:
-    case Cd.Def.fun{_, _, _}:
-      {==}
-    case Cd.Def.run{_, _}:
-      {==}
-
-def find.if(hit: Bool, +d: Cd.Def, -rest: Unit -> Maybe<&2, Cd.Def>, -rw: Unit -> Maybe<&2, Cd.Def>, h: {Df.whole(rest(Unit{})) == rw(Unit{}) : Maybe<&2, Cd.Def>}) ->
-  {Df.whole(Cd.Def.find.if(hit, d, rest)) == Cd.Def.find.if(hit, Cd.Def.whole(d), rw) : Maybe<&2, Cd.Def>}:
-  match hit:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def find(ds: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {Df.whole(Cd.Def.find(ds, k)) == Cd.Def.find(Defs.whole(ds), k) : Maybe<&2, Cd.Def>}:
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      %name(d) : {Df.whole(Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, u => Cd.Def.find(rest, k))) == Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(Defs.whole(rest), k)) : Maybe<&2, Cd.Def>}
-      find.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, u => Cd.Def.find(rest, k), u => Cd.Def.find(Defs.whole(rest), k), find(rest, k))
-
-def glo(m: Maybe<&2, Cd.Def>) -> {Mb.all(Cd.Val.glo(m)) == Cd.Val.glo(Df.whole(m)) : Maybe<&2, Cd.Val>}:
-  match m:
-    case Some{d}:
-      match d:
-        case Cd.Def.fun{_, _, _}:
-          {==}
-        case Cd.Def.run{_, _}:
-          {==}
-    case None{}:
-      {==}
+      %{\{Cd.Def.fun: _ => _ => _ => {==}; \{Cd.Def.run: _ => _ => {==}; \{}}} : @d2: Cd.Def -> {Cd.Def.name(d2) == Cd.Def.name(Cd.Def.whole(d2)) : List<&2, Word(8n)>}}(d) : {Df.whole(Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(d), k), d, u => Cd.Def.find(rest, k))) == Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(Defs.whole(rest), k)) : Maybe<&2, Cd.Def>}
+      By.bool(Sd.Name.is_eq(Cd.Def.name(d), k), hit => {Df.whole(Cd.Def.find.if(hit, d, u => Cd.Def.find(rest, k))) == Cd.Def.find.if(hit, Cd.Def.whole(d), u => Cd.Def.find(Defs.whole(rest), k)) : Maybe<&2, Cd.Def>}, {==}, find(rest, k))
 
 def atom(+ds: List<&2, Cd.Def>, +e: Cd.Val, a: Cd.Atom) -> {Mb.all(Cd.Atom.val(ds, e, a)) == Cd.Atom.val(Defs.whole(ds), Val.all(e), a) : Maybe<&2, Cd.Val>}:
   match a:
@@ -206,24 +182,9 @@ def atom(+ds: List<&2, Cd.Def>, +e: Cd.Val, a: Cd.Atom) -> {Mb.all(Cd.Atom.val(d
       {==}
     case Cd.Atom.glo{+k}:
       %find(ds, k) : {Mb.all(Cd.Val.glo(Cd.Def.find(ds, k))) == Cd.Val.glo(_) : Maybe<&2, Cd.Val>}
-      glo(Cd.Def.find(ds, k))
+      {\{Some: \{Cd.Def.fun: _ => _ => _ => {==}; \{Cd.Def.run: _ => _ => {==}; \{}}}; \{None: {==}; \{}}} : @m2: Maybe<&2, Cd.Def> -> {Mb.all(Cd.Val.glo(m2)) == Cd.Val.glo(Df.whole(m2)) : Maybe<&2, Cd.Val>}}(Cd.Def.find(ds, k))
     case Cd.Atom.bad{}:
       {==}
-
-def vals.con(x: Maybe<&2, Cd.Val>, y: Maybe<&2, Cd.Val>) -> {Mb.all(Cd.Atom.vals.con(x, y)) == Cd.Atom.vals.con(Mb.all(x), Mb.all(y)) : Maybe<&2, Cd.Val>}:
-  match x:
-    case Some{_}:
-      match y:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
-    case None{}:
-      match y:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
 
 def vals(+ds: List<&2, Cd.Def>, +e: Cd.Val, as: List<&2, Cd.Atom>) -> {Mb.all(Cd.Atom.vals(ds, e, as)) == Cd.Atom.vals(Defs.whole(ds), Val.all(e), as) : Maybe<&2, Cd.Val>}:
   match as:
@@ -232,7 +193,7 @@ def vals(+ds: List<&2, Cd.Def>, +e: Cd.Val, as: List<&2, Cd.Atom>) -> {Mb.all(Cd
     case Con{+a, +rest}:
       %atom(ds, e, a) : {Mb.all(Cd.Atom.vals.con(Cd.Atom.val(ds, e, a), Cd.Atom.vals(ds, e, rest))) == Cd.Atom.vals.con(_, Cd.Atom.vals(Defs.whole(ds), Val.all(e), rest)) : Maybe<&2, Cd.Val>}
       %vals(ds, e, rest) : {Mb.all(Cd.Atom.vals.con(Cd.Atom.val(ds, e, a), Cd.Atom.vals(ds, e, rest))) == Cd.Atom.vals.con(Mb.all(Cd.Atom.val(ds, e, a)), _) : Maybe<&2, Cd.Val>}
-      vals.con(Cd.Atom.val(ds, e, a), Cd.Atom.vals(ds, e, rest))
+      {\{Some: _ => \{Some: _ => {==}; \{None: {==}; \{}}}; \{None: \{Some: _ => {==}; \{None: {==}; \{}}}; \{}}} : @x2: Maybe<&2, Cd.Val> -> @y2: Maybe<&2, Cd.Val> -> {Mb.all(Cd.Atom.vals.con(x2, y2)) == Cd.Atom.vals.con(Mb.all(x2), Mb.all(y2)) : Maybe<&2, Cd.Val>}}(Cd.Atom.val(ds, e, a), Cd.Atom.vals(ds, e, rest))
 
 def env2(+e: Cd.Val, +a: Cd.Val, +b: Cd.Val) -> {Val.all(Cd.Val.snoc(Cd.Val.snoc(e, a), b)) == Cd.Val.snoc(Cd.Val.snoc(Val.all(e), Val.all(a)), Val.all(b)) : Cd.Val}:
   %snoc(e, a) : {Val.all(Cd.Val.snoc(Cd.Val.snoc(e, a), b)) == Cd.Val.snoc(_, Val.all(b)) : Cd.Val}
@@ -267,60 +228,17 @@ def is_data(v: Cd.Val) -> {Cd.Val.is_data(v) == Cd.Val.is_data(Val.all(v)) : Boo
     case Cd.Val.con{_, _}:
       {==}
 
-def is_unit(v: Cd.Val) -> {Cd.Val.is_unit(v) == Cd.Val.is_unit(Val.all(v)) : Bool}:
-  match v:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def fields.end(ok: Bool) -> {Mb.all(Cd.Val.fields.end(ok)) == Cd.Val.fields.end(ok) : Maybe<&2, Cd.Val>}:
-  match ok:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def fields.con(dd: Bool, +a: Cd.Val, r: Maybe<&2, Cd.Val>) -> {Mb.all(Cd.Val.fields.con(dd, a, r)) == Cd.Val.fields.con(dd, Val.all(a), Mb.all(r)) : Maybe<&2, Cd.Val>}:
-  match dd:
-    case False{}:
-      match r:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
-    case True{}:
-      match r:
-        case Some{_}:
-          {==}
-        case None{}:
-          {==}
-
 def fields(n: Nat, +v: Cd.Val) -> {Mb.all(Cd.Val.fields(n, v)) == Cd.Val.fields(n, Val.all(v)) : Maybe<&2, Cd.Val>}:
   match n:
     case 0n:
-      %is_unit(v) : {Mb.all(Cd.Val.fields.end(Cd.Val.is_unit(v))) == Cd.Val.fields.end(_) : Maybe<&2, Cd.Val>}
-      fields.end(Cd.Val.is_unit(v))
+      %{\{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @v2: Cd.Val -> {Cd.Val.is_unit(v2) == Cd.Val.is_unit(Val.all(v2)) : Bool}}(v) : {Mb.all(Cd.Val.fields.end(Cd.Val.is_unit(v))) == Cd.Val.fields.end(_) : Maybe<&2, Cd.Val>}
+      By.bool(Cd.Val.is_unit(v), ok => {Mb.all(Cd.Val.fields.end(ok)) == Cd.Val.fields.end(ok) : Maybe<&2, Cd.Val>}, {==}, {==})
     case 1n++p:
       match v:
         case Cd.Val.tup{+q, +a, +b}:
           %dead(q) : {Mb.all(Cd.Val.fields.con(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b))) == Cd.Val.fields.con(_, Val.all(a), Cd.Val.fields(p, Val.all(b))) : Maybe<&2, Cd.Val>}
           %fields(p, b) : {Mb.all(Cd.Val.fields.con(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b))) == Cd.Val.fields.con(Cd.Quan.is_dead(q), Val.all(a), _) : Maybe<&2, Cd.Val>}
-          fields.con(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b))
+          {\{False: \{Some: _ => {==}; \{None: {==}; \{}}}; \{True: \{Some: _ => {==}; \{None: {==}; \{}}}; \{}}} : @dd2: Bool -> @r2: Maybe<&2, Cd.Val> -> {Mb.all(Cd.Val.fields.con(dd2, a, r2)) == Cd.Val.fields.con(dd2, Val.all(a), Mb.all(r2)) : Maybe<&2, Cd.Val>}}(Cd.Quan.is_dead(q), Cd.Val.fields(p, b))
         case Cd.Val.lab{_}:
           {==}
         case Cd.Val.rfl{}:
@@ -380,42 +298,13 @@ def ret(+v: Cd.Val, fs: List<&2, Cd.Frame>) -> {Cd.Step.ret(Val.all(v), Frames.w
         case Cd.Frame{+f, +vs}:
           next.snoc(f, vs, v, rest)
 
-def lit(v: Cd.Val, +fs: List<&2, Cd.Frame>, h: K.True(Ks.Val.is_const(v))) -> {Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{+k}:
-      ret(v, fs)
-    case Cd.Val.rfl{}:
-      ret(v, fs)
-    case Cd.Val.opq{}:
-      ret(v, fs)
-    case Cd.Val.nil{}:
-      ret(v, fs)
-    case Cd.Val.fun{+d, +f, +vs}:
-      S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, h)
-    case Cd.Val.exp{+f, +vs}:
-      S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, h)
-    case Cd.Val.con{+a, +b}:
-      S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, h)
-
-def eval.tup(dd: Bool, -q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.eval.tup(dd, Cd.Quan.whole(q), Val.all(a), Val.all(b), Frames.whole(fs)) == Step.whole(Cd.Step.eval.tup(dd, q, a, b, fs)) : Cd.Step}:
-  match dd:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def eval(v: Cd.Val, +fs: List<&2, Cd.Frame>) -> {Cd.Step.eval(Val.all(v), Frames.whole(fs)) == Step.whole(Cd.Step.eval(v, fs)) : Cd.Step}:
   match v:
     case Cd.Val.exp{_, _}:
       {==}
     case Cd.Val.tup{+q, +a, +b}:
       %dead(q) : {Cd.Step.eval.tup(_, Cd.Quan.whole(q), Val.all(a), Val.all(b), Frames.whole(fs)) == Step.whole(Cd.Step.eval(v, fs)) : Cd.Step}
-      eval.tup(Cd.Quan.is_dead(q), q, a, b, fs)
+      By.bool(Cd.Quan.is_dead(q), dd => {Cd.Step.eval.tup(dd, Cd.Quan.whole(q), Val.all(a), Val.all(b), Frames.whole(fs)) == Step.whole(Cd.Step.eval.tup(dd, q, a, b, fs)) : Cd.Step}, {==}, {==})
     case Cd.Val.lab{+k}:
       ret(v, fs)
     case Cd.Val.rfl{}:
@@ -438,22 +327,6 @@ def pass(ok: Bool, -s: Cd.State) -> {Cd.Step.if(ok, State.whole(s)) == Step.whol
     case False{}:
       {==}
 
-def data.if(+v: Cd.Val, +c: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.if(Cd.Val.is_data(Val.all(v)), Cd.State{Cd.Code.whole(c), Val.all(e), Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Val.is_data(v), Cd.State{c, e, fs})) : Cd.Step}:
-  %is_data(v) : {Cd.Step.if(_, Cd.State{Cd.Code.whole(c), Val.all(e), Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Val.is_data(v), Cd.State{c, e, fs})) : Cd.Step}
-  pass(Cd.Val.is_data(v), Cd.State{c, e, fs})
-
-def jump(d: Maybe<&2, Cd.Def>, -fs: List<&2, Cd.Frame>) -> {Cd.Step.jump(Df.whole(d), Frames.whole(fs)) == Step.whole(Cd.Step.jump(d, fs)) : Cd.Step}:
-  match d:
-    case Some{x}:
-      match x:
-        case Cd.Def.run{_, _}:
-          {==}
-        case Cd.Def.fun{_, _, _}:
-          {==}
-    case None{}:
-      {==}
-
 def call(d: Maybe<&2, Cd.Def>, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Cd.Step.call(Df.whole(d), Val.all(vs), Frames.whole(fs)) == Step.whole(Cd.Step.call(d, vs, fs)) : Cd.Step}:
   match d:
     case Some{x}:
@@ -465,17 +338,6 @@ def call(d: Maybe<&2, Cd.Def>, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Cd.Step
     case None{}:
       {==}
 
-def app.pap(ok: Bool, +ds: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +vs: Cd.Val, +d: Bool, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.app.pap(ok, Defs.whole(ds), k, Val.all(vs), d, Val.all(x), Frames.whole(fs)) == Step.whole(Cd.Step.app.pap(ok, ds, k, vs, d, x, fs)) : Cd.Step}:
-  match ok:
-    case True{}:
-      +y = {Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}} : Cd.Val}
-      %find(ds, k) : {Cd.Step.call(_, Cd.Val.append(Val.all(vs), Val.all(y)), Frames.whole(fs)) == Step.whole(Cd.Step.call(Cd.Def.find(ds, k), Cd.Val.append(vs, y), fs)) : Cd.Step}
-      %append(vs, y) : {Cd.Step.call(Df.whole(Cd.Def.find(ds, k)), _, Frames.whole(fs)) == Step.whole(Cd.Step.call(Cd.Def.find(ds, k), Cd.Val.append(vs, y), fs)) : Cd.Step}
-      call(Cd.Def.find(ds, k), Cd.Val.append(vs, y), fs)
-    case False{}:
-      {==}
-
 def app(+ds: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.app(Defs.whole(ds), d, Val.all(f), Val.all(x), Frames.whole(fs)) == Step.whole(Cd.Step.app(ds, d, f, x, fs)) : Cd.Step}:
   match f:
@@ -483,7 +345,7 @@ def app(+ds: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd
       %snoc(vs, x) : {Cd.Step.if(Cd.Bool.is_eq(d, d2), Cd.State{Cd.Code.whole(g), _, Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), fs})) : Cd.Step}
       pass(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), fs})
     case Cd.Val.pap{+k, +d2, +vs}:
-      app.pap(Cd.Bool.is_eq(d, d2), ds, k, vs, d, x, fs)
+      By.bool(Cd.Bool.is_eq(d, d2), ok => {Cd.Step.app.pap(ok, Defs.whole(ds), k, Val.all(vs), d, Val.all(x), Frames.whole(fs)) == Step.whole(Cd.Step.app.pap(ok, ds, k, vs, d, x, fs)) : Cd.Step}, (+y = {Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}} : Cd.Val}; %find(ds, k) : {Cd.Step.call(_, Cd.Val.append(Val.all(vs), Val.all(y)), Frames.whole(fs)) == Step.whole(Cd.Step.call(Cd.Def.find(ds, k), Cd.Val.append(vs, y), fs)) : Cd.Step}; %append(vs, y) : {Cd.Step.call(Df.whole(Cd.Def.find(ds, k)), _, Frames.whole(fs)) == Step.whole(Cd.Step.call(Cd.Def.find(ds, k), Cd.Val.append(vs, y), fs)) : Cd.Step}; call(Cd.Def.find(ds, k), Cd.Val.append(vs, y), fs)), {==})
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -499,9 +361,12 @@ def app(+ds: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd
     case Cd.Val.con{_, _}:
       {==}
 
-def apply.rest(t: Bool, xs: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Frames.whole(Cd.Step.apply.rest(t, xs, fs)) == Cd.Step.apply.rest(t, Val.all(xs), Frames.whole(fs)) : List<&2, Cd.Frame>}:
-  match xs:
+def more(v: Cd.Val, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>) ->
+  {Cd.Step.more(Val.all(v), Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.more(v, h, m, e, fs)) : Cd.Step}:
+  match v:
     case Cd.Val.con{_, _}:
+      {==}
+    case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
       {==}
@@ -517,18 +382,6 @@ def apply.rest(t: Bool, xs: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Frames.whole(Cd
       {==}
     case Cd.Val.pap{_, _, _}:
       {==}
-    case Cd.Val.nil{}:
-      {==}
-
-def apply.if(+ds: List<&2, Cd.Def>, dead: Bool, t: Bool, +f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.apply.if(Defs.whole(ds), dead, t, Val.all(f), Val.all(x), Frames.whole(fs)) == Step.whole(Cd.Step.apply.if(ds, dead, t, f, x, fs)) : Cd.Step}:
-  match dead t:
-    case True{} _:
-      app(ds, dead, f, x, fs)
-    case False{} False{}:
-      app(ds, dead, f, x, fs)
-    case False{} True{}:
-      {==}
 
 def apply(+ds: List<&2, Cd.Def>, +t: Bool, +f: Cd.Val, xs: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.apply(Defs.whole(ds), t, Val.all(f), Val.all(xs), Frames.whole(fs)) == Step.whole(Cd.Step.apply(ds, t, f, xs, fs)) : Cd.Step}:
@@ -540,9 +393,9 @@ def apply(+ds: List<&2, Cd.Def>, +t: Bool, +f: Cd.Val, xs: Cd.Val, +fs: List<&2,
         case Cd.Val.lab{+q}:
           match b:
             case Cd.Val.con{+x, +more}:
-              %apply.rest(t, more, fs) : {Cd.Step.apply.if(Defs.whole(ds), Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, Val.all(f), Val.all(x), _) ==
+              %{\{Cd.Val.con: _ => _ => {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.nil: {==}; \{}}}}}}}}}} : @xs2: Cd.Val -> {Frames.whole(Cd.Step.apply.rest(t, xs2, fs)) == Cd.Step.apply.rest(t, Val.all(xs2), Frames.whole(fs)) : List<&2, Cd.Frame>}}(more) : {Cd.Step.apply.if(Defs.whole(ds), Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, Val.all(f), Val.all(x), _) ==
                 Step.whole(Cd.Step.apply.if(ds, Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, f, x, Cd.Step.apply.rest(t, more, fs))) : Cd.Step}
-              apply.if(ds, Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, f, x, Cd.Step.apply.rest(t, more, fs))
+              {\{True: _ => app(ds, True{}, f, x, Cd.Step.apply.rest(t, more, fs)); \{False: \{False: app(ds, False{}, f, x, Cd.Step.apply.rest(t, more, fs)); \{True: {==}; \{}}}; \{}}} : @dead2: Bool -> @t2: Bool -> {Cd.Step.apply.if(Defs.whole(ds), dead2, t2, Val.all(f), Val.all(x), Frames.whole(Cd.Step.apply.rest(t, more, fs))) == Step.whole(Cd.Step.apply.if(ds, dead2, t2, f, x, Cd.Step.apply.rest(t, more, fs))) : Cd.Step}}(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t)
             case Cd.Val.lab{_}:
               {==}
             case Cd.Val.rfl{}:
@@ -590,149 +443,6 @@ def apply(+ds: List<&2, Cd.Def>, +t: Bool, +f: Cd.Val, xs: Cd.Val, +fs: List<&2,
     case Cd.Val.pap{_, _, _}:
       {==}
 
-def more(v: Cd.Val, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.more(Val.all(v), Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.more(v, h, m, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def opens(v: Cd.Val, +c: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.open(Val.all(v), Cd.Code.whole(c), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.open(v, c, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.con{+a, +b}:
-      %env2(e, a, b) : {Cd.Step.next{Cd.State{Cd.Code.whole(c), _, Frames.whole(fs)}} == Step.whole(Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(e, a), b), fs}}) : Cd.Step}
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def split(+d: Bool, v: Cd.Val, +c: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.split(d, Val.all(v), Cd.Code.whole(c), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.split(d, v, c, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.tup{+q, +a, +b}:
-      +s = {Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(e, a), b), fs} : Cd.State}
-      %dead(q) : {Cd.Step.if(Cd.Bool.is_eq(d, _), Cd.State{Cd.Code.whole(c), Cd.Val.snoc(Cd.Val.snoc(Val.all(e), Val.all(a)), Val.all(b)), Frames.whole(fs)}) ==
-        Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)), s)) : Cd.Step}
-      %env2(e, a, b) : {Cd.Step.if(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)), Cd.State{Cd.Code.whole(c), _, Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)), s)) : Cd.Step}
-      pass(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)), s)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def unpair(v: Cd.Val, +c: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.unpair(Val.all(v), Cd.Code.whole(c), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.unpair(v, c, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.tup{+q, +a, +b}:
-      +r = {Step.whole(Cd.Step.unpair(v, c, e, fs)) : Cd.Step}
-      %dead(q) : {Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(Val.all(e), Cd.Val.lab{Cd.Name.quan(_)}), Val.all(a)), Val.all(b)), Frames.whole(fs)}} == r : Cd.Step}
-      %env3(e, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, a, b) : {Cd.Step.next{Cd.State{Cd.Code.whole(c), _, Frames.whole(fs)}} == r : Cd.Step}
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def pick(hit: Bool, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.pick(hit, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.pick(hit, h, m, e, fs)) : Cd.Step}:
-  match hit:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def mat(v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.mat(Val.all(v), k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.mat(v, k, h, m, e, fs)) : Cd.Step}:
-  match v:
-    case Cd.Val.lab{+j}:
-      pick(Sd.Name.is_eq(j, k), h, m, e, fs)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def case.hit(vs: Maybe<&2, Cd.Val>, +h: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.case.hit(Mb.all(vs), Cd.Code.whole(h), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.case.hit(vs, h, e, fs)) : Cd.Step}:
-  match vs:
-    case Some{+xs}:
-      %append(e, xs) : {Cd.Step.next{Cd.State{Cd.Code.whole(h), _, Frames.whole(fs)}} == Step.whole(Cd.Step.next{Cd.State{h, Cd.Val.append(e, xs), fs}}) : Cd.Step}
-      {==}
-    case None{}:
-      {==}
-
-def case.if(hit: Bool, vs: Maybe<&2, Cd.Val>, +h: Cd.Code, -m: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.case.if(hit, Mb.all(vs), Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.case.if(hit, vs, h, m, e, fs)) : Cd.Step}:
-  match hit:
-    case True{}:
-      case.hit(vs, h, e, fs)
-    case False{}:
-      {==}
-
 def case.lab(x: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, +e: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, Val.all(x), Val.all(t)}, k, n, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) ==
     Step.whole(Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, x, t}, k, n, h, m, e, fs)) : Cd.Step}:
@@ -740,30 +450,7 @@ def case.lab(x: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code
     case Cd.Val.lab{+j}:
       %fields(n, t) : {Cd.Step.case.if(Sd.Name.is_eq(j, k), _, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) ==
         Step.whole(Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, t), h, m, e, fs)) : Cd.Step}
-      case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, t), h, m, e, fs)
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def case.dead(x: Cd.Val, -t: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, Val.all(x), Val.all(t)}, k, n, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) ==
-    Step.whole(Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, x, t}, k, n, h, m, e, fs)) : Cd.Step}:
-  match x:
-    case Cd.Val.lab{_}:
-      {==}
+      By.bool(Sd.Name.is_eq(j, k), hit => {Cd.Step.case.if(hit, Mb.all(Cd.Val.fields(n, t)), Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.case.if(hit, Cd.Val.fields(n, t), h, m, e, fs)) : Cd.Step}, By.maybe(Cd.Val, Cd.Val.fields(n, t), vs2 => {Cd.Step.case.hit(Mb.all(vs2), Cd.Code.whole(h), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.case.hit(vs2, h, e, fs)) : Cd.Step}, {==}, +xs => (%append(e, xs) : {Cd.Step.next{Cd.State{Cd.Code.whole(h), _, Frames.whole(fs)}} == Step.whole(Cd.Step.next{Cd.State{h, Cd.Val.append(e, xs), fs}}) : Cd.Step}; {==})), {==})
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.tup{_, _, _}:
@@ -787,7 +474,25 @@ def cases(v: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, 
     case Cd.Val.tup{q, +x, +t}:
       match q:
         case Bk.Quan.Q0{}:
-          case.dead(x, t, k, n, h, m, e, fs)
+          match x:
+            case Cd.Val.lab{_}:
+              {==}
+            case Cd.Val.nil{}:
+              {==}
+            case Cd.Val.tup{_, _, _}:
+              {==}
+            case Cd.Val.rfl{}:
+              {==}
+            case Cd.Val.opq{}:
+              {==}
+            case Cd.Val.con{_, _}:
+              {==}
+            case Cd.Val.fun{_, _, _}:
+              {==}
+            case Cd.Val.exp{_, _}:
+              {==}
+            case Cd.Val.pap{_, _, _}:
+              {==}
         case Bk.Quan.Q1{}:
           case.lab(x, t, k, n, h, m, e, fs)
         case Bk.Quan.Q2{}:
@@ -796,111 +501,6 @@ def cases(v: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, 
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def rfl(v: Cd.Val, -s: Cd.State) -> {Cd.Step.rfl(Val.all(v), State.whole(s)) == Step.whole(Cd.Step.rfl(v, s)) : Cd.Step}:
-  match v:
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
-def min.of(m: Maybe<Bk.Term>, +fs: List<&2, Cd.Frame>) -> {Cd.Step.min.of(m, Frames.whole(fs)) == Step.whole(Cd.Step.min.of(m, fs)) : Cd.Step}:
-  match m:
-    case Some{t}:
-      match t:
-        case Bk.Term.Lab{+k}:
-          ret(Cd.Val.lab{k}, fs)
-        case Bk.Term.Var{_}:
-          {==}
-        case Bk.Term.Ref{_}:
-          {==}
-        case Bk.Term.Ann{_, _}:
-          {==}
-        case Bk.Term.Let{_, _, _}:
-          {==}
-        case Bk.Term.Typ{_}:
-          {==}
-        case Bk.Term.Min{_, _}:
-          {==}
-        case Bk.Term.All{_, _, _}:
-          {==}
-        case Bk.Term.Lam{_, _}:
-          {==}
-        case Bk.Term.App{_, _, _}:
-          {==}
-        case Bk.Term.Sig{_, _, _}:
-          {==}
-        case Bk.Term.Tup{_, _, _}:
-          {==}
-        case Bk.Term.Prj{_}:
-          {==}
-        case Bk.Term.Enu{_}:
-          {==}
-        case Bk.Term.Mat{_, _, _}:
-          {==}
-        case Bk.Term.Efq{}:
-          {==}
-        case Bk.Term.Eql{_, _, _}:
-          {==}
-        case Bk.Term.Rfl{}:
-          {==}
-        case Bk.Term.Rwt{_, _, _}:
-          {==}
-    case None{}:
-      {==}
-
-def min(a: Cd.Val, b: Cd.Val, +fs: List<&2, Cd.Frame>) -> {Cd.Step.min(Val.all(a), Val.all(b), Frames.whole(fs)) == Step.whole(Cd.Step.min(a, b, fs)) : Cd.Step}:
-  match a:
-    case Cd.Val.lab{+i}:
-      match b:
-        case Cd.Val.lab{+j}:
-          min.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), fs)
-        case Cd.Val.nil{}:
-          {==}
-        case Cd.Val.tup{_, _, _}:
-          {==}
-        case Cd.Val.rfl{}:
-          {==}
-        case Cd.Val.opq{}:
-          {==}
-        case Cd.Val.con{_, _}:
-          {==}
-        case Cd.Val.fun{_, _, _}:
-          {==}
-        case Cd.Val.exp{_, _}:
-          {==}
-        case Cd.Val.pap{_, _, _}:
-          {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.rfl{}:
       {==}
@@ -926,7 +526,25 @@ def step.whole(+ds: List<&2, Cd.Def>, +s: Cd.State, f: {Ks.State.is_fine(ds, s) 
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.ret(v, Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
           with1(Cd.Atom.val(ds, e, a), v => Cd.Step.ret(v, fs), v => Cd.Step.ret(v, Frames.whole(fs)), +v => ret(v, fs))
         case Cd.Code.lit{v}:
-          lit(v, fs, f)
+          match v:
+            case Cd.Val.tup{_, _, _}:
+              {==}
+            case Cd.Val.lab{+k2}:
+              ret(v, fs)
+            case Cd.Val.rfl{}:
+              ret(v, fs)
+            case Cd.Val.opq{}:
+              ret(v, fs)
+            case Cd.Val.nil{}:
+              ret(v, fs)
+            case Cd.Val.fun{+d2, +f3, +vs2}:
+              S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, f)
+            case Cd.Val.exp{+f3, +vs2}:
+              S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, f)
+            case Cd.Val.pap{+k2, +d2, +vs2}:
+              S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, f)
+            case Cd.Val.con{+a2, +b2}:
+              S.no({Cd.Step.lit(Cd.Val.whole(v), Frames.whole(fs)) == Step.whole(Cd.Step.lit(v, fs)) : Cd.Step}, f)
         case Cd.Code.eval{+a}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.eval(v, Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
           with1(Cd.Atom.val(ds, e, a), v => Cd.Step.eval(v, fs), v => Cd.Step.eval(v, Frames.whole(fs)), +v => eval(v, fs))
@@ -944,7 +562,7 @@ def step.whole(+ds: List<&2, Cd.Def>, +s: Cd.State, f: {Ks.State.is_fine(ds, s) 
           with1(Cd.Atom.vals(ds, e, as), vs => Cd.Step.call(Cd.Def.find(ds, k), vs, fs), vs => Cd.Step.call(Df.whole(Cd.Def.find(ds, k)), vs, Frames.whole(fs)), +vs => call(Cd.Def.find(ds, k), vs, fs))
         case Cd.Code.jump{+k}:
           %find(ds, k) : {Cd.Step.jump(_, Frames.whole(fs)) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          jump(Cd.Def.find(ds, k), fs)
+          {\{Some: \{Cd.Def.run: _ => _ => {==}; \{Cd.Def.fun: _ => _ => _ => {==}; \{}}}; \{None: {==}; \{}}} : @d3: Maybe<&2, Cd.Def> -> {Cd.Step.jump(Df.whole(d3), Frames.whole(fs)) == Step.whole(Cd.Step.jump(d3, fs)) : Cd.Step}}(Cd.Def.find(ds, k))
         case Cd.Code.push{+f2, +as, +c2}:
           %vals(ds, e, as) : {Cd.Step.with(_, vs => Cd.Step.next{Cd.State{Cd.Code.whole(c2), Val.all(e), Con{Cd.Frame{Cd.Code.whole(f2), vs}, Frames.whole(fs)}}}) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
           with1(Cd.Atom.vals(ds, e, as), vs => Cd.Step.next{Cd.State{c2, e, Con{Cd.Frame{f2, vs}, fs}}}, vs => Cd.Step.next{Cd.State{Cd.Code.whole(c2), Val.all(e), Con{Cd.Frame{Cd.Code.whole(f2), vs}, Frames.whole(fs)}}}, +vs => {==})
@@ -967,29 +585,29 @@ def step.whole(+ds: List<&2, Cd.Def>, +s: Cd.State, f: {Ks.State.is_fine(ds, s) 
           with1(Cd.Atom.val(ds, e, a), xs => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.pap{k, d, xs}), fs}}, xs => Cd.Step.next{Cd.State{Cd.Code.whole(c2), Cd.Val.snoc(Val.all(e), Cd.Val.pap{k, d, xs}), Frames.whole(fs)}}, +xs => next.snoc(c2, e, Cd.Val.pap{k, d, xs}, fs))
         case Cd.Code.open{+a, +c2}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.open(v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.open(v, c2, e, fs), v => Cd.Step.open(v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)), +v => opens(v, c2, e, fs))
+          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.open(v, c2, e, fs), v => Cd.Step.open(v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)), +v => {\{Cd.Val.con: +a3 => +b3 => (%env2(e, a3, b3) : {Cd.Step.next{Cd.State{Cd.Code.whole(c2), _, Frames.whole(fs)}} == Step.whole(Cd.Step.next{Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(e, a3), b3), fs}}) : Cd.Step}; {==}); \{Cd.Val.nil: {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}} : @v2: Cd.Val -> {Cd.Step.open(Val.all(v2), Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.open(v2, c2, e, fs)) : Cd.Step}}(v))
         case Cd.Code.split{+d, +a, +c2}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.split(d, v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.split(d, v, c2, e, fs), v => Cd.Step.split(d, v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)), +v => split(d, v, c2, e, fs))
+          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.split(d, v, c2, e, fs), v => Cd.Step.split(d, v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)), +v => {\{Cd.Val.tup: +q2 => +a4 => +b4 => (+s2 = {Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(e, a4), b4), fs} : Cd.State}; %dead(q2) : {Cd.Step.if(Cd.Bool.is_eq(d, _), Cd.State{Cd.Code.whole(c2), Cd.Val.snoc(Cd.Val.snoc(Val.all(e), Val.all(a4)), Val.all(b4)), Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q2)), s2)) : Cd.Step}; %env2(e, a4, b4) : {Cd.Step.if(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q2)), Cd.State{Cd.Code.whole(c2), _, Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q2)), s2)) : Cd.Step}; pass(Cd.Bool.is_eq(d, Cd.Quan.is_dead(q2)), s2)); \{Cd.Val.nil: {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.con: _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}} : @v3: Cd.Val -> {Cd.Step.split(d, Val.all(v3), Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.split(d, v3, c2, e, fs)) : Cd.Step}}(v))
         case Cd.Code.unpair{+a, +c2}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.unpair(v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.unpair(v, c2, e, fs), v => Cd.Step.unpair(v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)), +v => unpair(v, c2, e, fs))
+          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.unpair(v, c2, e, fs), v => Cd.Step.unpair(v, Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)), +v => {\{Cd.Val.tup: +q3 => +a5 => +b5 => (+r = {Step.whole(Cd.Step.unpair(Cd.Val.tup{q3, a5, b5}, c2, e, fs)) : Cd.Step}; %dead(q3) : {Cd.Step.next{Cd.State{Cd.Code.whole(c2), Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(Val.all(e), Cd.Val.lab{Cd.Name.quan(_)}), Val.all(a5)), Val.all(b5)), Frames.whole(fs)}} == r : Cd.Step}; %env3(e, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q3))}, a5, b5) : {Cd.Step.next{Cd.State{Cd.Code.whole(c2), _, Frames.whole(fs)}} == r : Cd.Step}; {==}); \{Cd.Val.nil: {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.con: _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}} : @v4: Cd.Val -> {Cd.Step.unpair(Val.all(v4), Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.unpair(v4, c2, e, fs)) : Cd.Step}}(v))
         case Cd.Code.data{+a, +c2}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)})) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{c2, e, fs}), v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)}), +v => data.if(v, c2, e, fs))
+          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{c2, e, fs}), v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)}), +v => (%is_data(v) : {Cd.Step.if(_, Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)}) == Step.whole(Cd.Step.if(Cd.Val.is_data(v), Cd.State{c2, e, fs})) : Cd.Step}; pass(Cd.Val.is_data(v), Cd.State{c2, e, fs})))
         case Cd.Code.mat{+a, +k, +h, +m}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.mat(v, k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.mat(v, k, h, m, e, fs), v => Cd.Step.mat(v, k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)), +v => mat(v, k, h, m, e, fs))
+          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.mat(v, k, h, m, e, fs), v => Cd.Step.mat(v, k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)), +v => {\{Cd.Val.lab: +j => By.bool(Sd.Name.is_eq(j, k), hit => {Cd.Step.pick(hit, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.pick(hit, h, m, e, fs)) : Cd.Step}, {==}, {==}); \{Cd.Val.nil: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.con: _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}} : @v5: Cd.Val -> {Cd.Step.mat(Val.all(v5), k, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)) == Step.whole(Cd.Step.mat(v5, k, h, m, e, fs)) : Cd.Step}}(v))
         case Cd.Code.case{+a, +k, +n, +h, +m}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.case(v, k, n, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
           with1(Cd.Atom.val(ds, e, a), v => Cd.Step.case(v, k, n, h, m, e, fs), v => Cd.Step.case(v, k, n, Cd.Code.whole(h), Cd.Code.whole(m), Val.all(e), Frames.whole(fs)), +v => cases(v, k, n, h, m, e, fs))
         case Cd.Code.rfl{+a, +c2}:
           %atom(ds, e, a) : {Cd.Step.with(_, v => Cd.Step.rfl(v, Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)})) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.rfl(v, Cd.State{c2, e, fs}), v => Cd.Step.rfl(v, Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)}), +v => rfl(v, Cd.State{c2, e, fs}))
+          with1(Cd.Atom.val(ds, e, a), v => Cd.Step.rfl(v, Cd.State{c2, e, fs}), v => Cd.Step.rfl(v, Cd.State{Cd.Code.whole(c2), Val.all(e), Frames.whole(fs)}), +v => {\{Cd.Val.rfl: {==}; \{Cd.Val.nil: {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.opq: {==}; \{Cd.Val.con: _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}} : @v6: Cd.Val -> {Cd.Step.rfl(Val.all(v6), State.whole(Cd.State{c2, e, fs})) == Step.whole(Cd.Step.rfl(v6, Cd.State{c2, e, fs})) : Cd.Step}}(v))
         case Cd.Code.min{+a, +b}:
           %atom(ds, e, a) : {Cd.Step.with2(_, Cd.Atom.val(Defs.whole(ds), Val.all(e), b), x => y => Cd.Step.min(x, y, Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
           %atom(ds, e, b) : {Cd.Step.with2(Mb.all(Cd.Atom.val(ds, e, a)), _, x => y => Cd.Step.min(x, y, Frames.whole(fs))) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
-          with2(Cd.Atom.val(ds, e, a), Cd.Atom.val(ds, e, b), x => y => Cd.Step.min(x, y, fs), x => y => Cd.Step.min(x, y, Frames.whole(fs)), +x => +y => min(x, y, fs))
+          with2(Cd.Atom.val(ds, e, a), Cd.Atom.val(ds, e, b), x => y => Cd.Step.min(x, y, fs), x => y => Cd.Step.min(x, y, Frames.whole(fs)), +x => +y => {\{Cd.Val.lab: +i => \{Cd.Val.lab: +j2 => {\{Some: \{Bk.Term.Lab: +k3 => ret(Cd.Val.lab{k3}, fs); \{Bk.Term.Var: _ => {==}; \{Bk.Term.Ref: _ => {==}; \{Bk.Term.Ann: _ => _ => {==}; \{Bk.Term.Let: _ => _ => _ => {==}; \{Bk.Term.Typ: _ => {==}; \{Bk.Term.Min: _ => _ => {==}; \{Bk.Term.All: _ => _ => _ => {==}; \{Bk.Term.Lam: _ => _ => {==}; \{Bk.Term.App: _ => _ => _ => {==}; \{Bk.Term.Sig: _ => _ => _ => {==}; \{Bk.Term.Tup: _ => _ => _ => {==}; \{Bk.Term.Prj: _ => {==}; \{Bk.Term.Enu: _ => {==}; \{Bk.Term.Mat: _ => _ => _ => {==}; \{Bk.Term.Efq: {==}; \{Bk.Term.Eql: _ => _ => _ => {==}; \{Bk.Term.Rfl: {==}; \{Bk.Term.Rwt: _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}; \{None: {==}; \{}}} : @m2: Maybe<Bk.Term> -> {Cd.Step.min.of(m2, Frames.whole(fs)) == Step.whole(Cd.Step.min.of(m2, fs)) : Cd.Step}}(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j2})); \{Cd.Val.nil: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.con: _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}}; \{Cd.Val.nil: b6 => {==}; \{Cd.Val.tup: _ => _ => _ => b6 => {==}; \{Cd.Val.rfl: b6 => {==}; \{Cd.Val.opq: b6 => {==}; \{Cd.Val.con: _ => _ => b6 => {==}; \{Cd.Val.fun: _ => _ => _ => b6 => {==}; \{Cd.Val.exp: _ => _ => b6 => {==}; \{Cd.Val.pap: _ => _ => _ => b6 => {==}; \{}}}}}}}}}} : @a6: Cd.Val -> @b6: Cd.Val -> {Cd.Step.min(Val.all(a6), Val.all(b6), Frames.whole(fs)) == Step.whole(Cd.Step.min(a6, b6, fs)) : Cd.Step}}(x, y))
         case Cd.Code.cut{+as, +c2}:
           %vals(ds, e, as) : {Cd.Step.with(_, vs => Cd.Step.next{Cd.State{Cd.Code.whole(c2), vs, Frames.whole(fs)}}) == Step.whole(Cd.State.step(ds, s)) : Cd.Step}
           with1(Cd.Atom.vals(ds, e, as), vs => Cd.Step.next{Cd.State{c2, vs, fs}}, vs => Cd.Step.next{Cd.State{Cd.Code.whole(c2), vs, Frames.whole(fs)}}, +vs => {==})
@@ -1007,27 +625,6 @@ def step.whole(+ds: List<&2, Cd.Def>, +s: Cd.State, f: {Ks.State.is_fine(ds, s) 
 
 def vwords.list(b: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.words(Val.all(b), n, r) == Sp.List.words(b, n, r) : Nat}:
   match b:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def vwords.entry(a: Cd.Val, -n: Nat, -r: Nat) -> {Sp.Entry.words(Val.all(a), n, r) == Sp.Entry.words(a, n, r) : Nat}:
-  match a:
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -1067,7 +664,7 @@ def vwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Val.all(v), env) == Sp.Val.wor
         case True{}:
           %vwords(a, False{}) : {Sp.Entry.words(Val.all(a), Sp.Val.words(Val.all(a), False{}), Sp.Val.words(Val.all(b), env)) == Sp.Entry.words(a, _, Sp.Val.words(b, env)) : Nat}
           %vwords(b, env) : {Sp.Entry.words(Val.all(a), Sp.Val.words(Val.all(a), False{}), Sp.Val.words(Val.all(b), env)) == Sp.Entry.words(a, Sp.Val.words(Val.all(a), False{}), _) : Nat}
-          vwords.entry(a, Sp.Val.words(Val.all(a), False{}), Sp.Val.words(Val.all(b), env))
+          {\{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @a2: Cd.Val -> {Sp.Entry.words(Val.all(a2), Sp.Val.words(Val.all(a), False{}), Sp.Val.words(Val.all(b), env)) == Sp.Entry.words(a2, Sp.Val.words(Val.all(a), False{}), Sp.Val.words(Val.all(b), env)) : Nat}}(a)
         case False{}:
           %vwords(a, env) : {Sp.List.words(Val.all(b), Sp.Val.words(Val.all(a), env), Sp.Val.words(Val.all(b), env)) == Sp.List.words(b, _, Sp.Val.words(b, env)) : Nat}
           %vwords(b, env) : {Sp.List.words(Val.all(b), Sp.Val.words(Val.all(a), env), Sp.Val.words(Val.all(b), env)) == Sp.List.words(b, Sp.Val.words(Val.all(a), env), _) : Nat}
@@ -1079,48 +676,6 @@ def vwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Val.all(v), env) == Sp.Val.wor
     case Cd.Val.opq{}:
       {==}
     case Cd.Val.nil{}:
-      {==}
-
-def cwords.list(b: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.words(Cd.Val.whole(b), n, r) == Sp.List.words(b, n, r) : Nat}:
-  match b:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def cwords.entry(a: Cd.Val, -n: Nat, -r: Nat) -> {Sp.Entry.words(Cd.Val.whole(a), n, r) == Sp.Entry.words(a, n, r) : Nat}:
-  match a:
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
       {==}
 
 def cwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Cd.Val.whole(v), env) == Sp.Val.words(v, env) : Nat}:
@@ -1140,11 +695,11 @@ def cwords(v: Cd.Val, env: Bool) -> {Sp.Val.words(Cd.Val.whole(v), env) == Sp.Va
         case True{}:
           %cwords(a, False{}) : {Sp.Entry.words(Cd.Val.whole(a), Sp.Val.words(Cd.Val.whole(a), False{}), Sp.Val.words(Cd.Val.whole(b), env)) == Sp.Entry.words(a, _, Sp.Val.words(b, env)) : Nat}
           %cwords(b, env) : {Sp.Entry.words(Cd.Val.whole(a), Sp.Val.words(Cd.Val.whole(a), False{}), Sp.Val.words(Cd.Val.whole(b), env)) == Sp.Entry.words(a, Sp.Val.words(Cd.Val.whole(a), False{}), _) : Nat}
-          cwords.entry(a, Sp.Val.words(Cd.Val.whole(a), False{}), Sp.Val.words(Cd.Val.whole(b), env))
+          {\{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @a2: Cd.Val -> {Sp.Entry.words(Cd.Val.whole(a2), Sp.Val.words(Cd.Val.whole(a), False{}), Sp.Val.words(Cd.Val.whole(b), env)) == Sp.Entry.words(a2, Sp.Val.words(Cd.Val.whole(a), False{}), Sp.Val.words(Cd.Val.whole(b), env)) : Nat}}(a)
         case False{}:
           %cwords(a, env) : {Sp.List.words(Cd.Val.whole(b), Sp.Val.words(Cd.Val.whole(a), env), Sp.Val.words(Cd.Val.whole(b), env)) == Sp.List.words(b, _, Sp.Val.words(b, env)) : Nat}
           %cwords(b, env) : {Sp.List.words(Cd.Val.whole(b), Sp.Val.words(Cd.Val.whole(a), env), Sp.Val.words(Cd.Val.whole(b), env)) == Sp.List.words(b, Sp.Val.words(Cd.Val.whole(a), env), _) : Nat}
-          cwords.list(b, Sp.Val.words(Cd.Val.whole(a), env), Sp.Val.words(Cd.Val.whole(b), env))
+          {\{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @b2: Cd.Val -> {Sp.List.words(Cd.Val.whole(b2), Sp.Val.words(Cd.Val.whole(a), env), Sp.Val.words(Cd.Val.whole(b), env)) == Sp.List.words(b2, Sp.Val.words(Cd.Val.whole(a), env), Sp.Val.words(Cd.Val.whole(b), env)) : Nat}}(b)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -1176,10 +731,6 @@ def awords(+ds: List<&2, Cd.Def>, +e: Cd.Val, +a: Cd.Atom) -> {Sp.Maybe.words(Cd
   %atom(ds, e, a) : {Sp.Maybe.words(_) == Sp.Maybe.words(Cd.Atom.val(ds, e, a)) : Nat}
   mwords(Cd.Atom.val(ds, e, a))
 
-def aswords(+ds: List<&2, Cd.Def>, +e: Cd.Val, +as: List<&2, Cd.Atom>) -> {Sp.Maybe.words(Cd.Atom.vals(Defs.whole(ds), Val.all(e), as)) == Sp.Maybe.words(Cd.Atom.vals(ds, e, as)) : Nat}:
-  %vals(ds, e, as) : {Sp.Maybe.words(_) == Sp.Maybe.words(Cd.Atom.vals(ds, e, as)) : Nat}
-  mwords(Cd.Atom.vals(ds, e, as))
-
 def add2(-a: Nat, -b: Nat, -c: Nat, -d: Nat, h: {a == c : Nat}, g: {b == d : Nat}) -> {Nat.add(a, b) == Nat.add(c, d) : Nat}:
   %h : {Nat.add(a, b) == Nat.add(_, d) : Nat}
   %g : {Nat.add(a, b) == Nat.add(a, _) : Nat}
@@ -1208,7 +759,7 @@ def words.whole(+ds: List<&2, Cd.Def>, +s: Cd.State) ->
         case Cd.Code.min{+a, +b}:
           some(Nat.add(Nat.add(Sp.Maybe.words(Cd.Atom.val(Defs.whole(ds), Val.all(e), a)), Sp.Maybe.words(Cd.Atom.val(Defs.whole(ds), Val.all(e), b))), Sp.Frames.words(Frames.whole(fs))), Nat.add(Nat.add(Sp.Maybe.words(Cd.Atom.val(ds, e, a)), Sp.Maybe.words(Cd.Atom.val(ds, e, b))), Sp.Frames.words(fs)), add2(Nat.add(Sp.Maybe.words(Cd.Atom.val(Defs.whole(ds), Val.all(e), a)), Sp.Maybe.words(Cd.Atom.val(Defs.whole(ds), Val.all(e), b))), Sp.Frames.words(Frames.whole(fs)), Nat.add(Sp.Maybe.words(Cd.Atom.val(ds, e, a)), Sp.Maybe.words(Cd.Atom.val(ds, e, b))), Sp.Frames.words(fs), add2(Sp.Maybe.words(Cd.Atom.val(Defs.whole(ds), Val.all(e), a)), Sp.Maybe.words(Cd.Atom.val(Defs.whole(ds), Val.all(e), b)), Sp.Maybe.words(Cd.Atom.val(ds, e, a)), Sp.Maybe.words(Cd.Atom.val(ds, e, b)), awords(ds, e, a), awords(ds, e, b)), fwords(fs)))
         case Cd.Code.call{_, +as}:
-          some(Nat.add(Sp.Maybe.words(Cd.Atom.vals(Defs.whole(ds), Val.all(e), as)), Sp.Frames.words(Frames.whole(fs))), Nat.add(Sp.Maybe.words(Cd.Atom.vals(ds, e, as)), Sp.Frames.words(fs)), add2(Sp.Maybe.words(Cd.Atom.vals(Defs.whole(ds), Val.all(e), as)), Sp.Frames.words(Frames.whole(fs)), Sp.Maybe.words(Cd.Atom.vals(ds, e, as)), Sp.Frames.words(fs), aswords(ds, e, as), fwords(fs)))
+          some(Nat.add(Sp.Maybe.words(Cd.Atom.vals(Defs.whole(ds), Val.all(e), as)), Sp.Frames.words(Frames.whole(fs))), Nat.add(Sp.Maybe.words(Cd.Atom.vals(ds, e, as)), Sp.Frames.words(fs)), add2(Sp.Maybe.words(Cd.Atom.vals(Defs.whole(ds), Val.all(e), as)), Sp.Frames.words(Frames.whole(fs)), Sp.Maybe.words(Cd.Atom.vals(ds, e, as)), Sp.Frames.words(fs), (%vals(ds, e, as) : {Sp.Maybe.words(_) == Sp.Maybe.words(Cd.Atom.vals(ds, e, as)) : Nat}; mwords(Cd.Atom.vals(ds, e, as))), fwords(fs)))
         case Cd.Code.jump{_}:
           some(Sp.Frames.words(Frames.whole(fs)), Sp.Frames.words(fs), fwords(fs))
         case Cd.Code.push{_, _, _}:
@@ -1244,33 +795,9 @@ def words.whole(+ds: List<&2, Cd.Def>, +s: Cd.State) ->
         case Cd.Code.stuck{}:
           {==}
 
-# Bytes
-# -----
-
-# Starts
-# ------
-
-def ref.out(+k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>) -> {Nv.Out.code(Nv.Ref.out(k, g)) == Cd.Code.whole(Nv.Out.code(Nv.Ref.out(k, g))) : Cd.Code}:
-  match g:
-    case Some{x}:
-      match x:
-        case Nv.Sig.fun{_}:
-          {==}
-        case Nv.Sig.run{}:
-          {==}
-    case None{}:
-      {==}
-
 def start(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) -> {Nv.Book.start(sg, k) == Cd.Code.whole(Nv.Book.start(sg, k)) : Cd.Code}:
-  %ref.out(k, Nm.Trie.get(Nv.Sig, k, sg)) : {Nv.Book.start(sg, k) == Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], _}} : Cd.Code}
+  %{\{Some: \{Nv.Sig.fun: _ => {==}; \{Nv.Sig.run: {==}; \{}}}; \{None: {==}; \{}}} : @g2: Maybe<&2, Nv.Sig> -> {Nv.Out.code(Nv.Ref.out(k, g2)) == Cd.Code.whole(Nv.Out.code(Nv.Ref.out(k, g2))) : Cd.Code}}(Nm.Trie.get(Nv.Sig, k, sg)) : {Nv.Book.start(sg, k) == Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], _}} : Cd.Code}
   {==}
-
-def of.bit(b: Bool) -> {Sp.Val.of(Pg.Program.bit(b)) == Val.all(Sp.Val.of(Pg.Program.bit(b))) : Cd.Val}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def of.word(n: Nat, w: Word(n)) -> {Sp.Val.of(Pg.Program.word(n, w)) == Val.all(Sp.Val.of(Pg.Program.word(n, w))) : Cd.Val}:
   match n:
@@ -1282,7 +809,7 @@ def of.word(n: Nat, w: Word(n)) -> {Sp.Val.of(Pg.Program.word(n, w)) == Val.all(
           +l = {Cd.Val.lab{Pg.Program.name.wcon()} : Cd.Val}
           +u = {Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}
           +r = {Sp.Val.of(Pg.Program.word(1n+p, w)) : Cd.Val}
-          %of.bit(b) : {r == Cd.Val.tup{Bk.Quan.Q1{}, l, Cd.Val.tup{Bk.Quan.Q1{}, _, Cd.Val.tup{Bk.Quan.Q1{}, Val.all(Sp.Val.of(Pg.Program.word(p, t))), u}}} : Cd.Val}
+          %By.bool(b, b2 => {Sp.Val.of(Pg.Program.bit(b2)) == Val.all(Sp.Val.of(Pg.Program.bit(b2))) : Cd.Val}, {==}, {==}) : {r == Cd.Val.tup{Bk.Quan.Q1{}, l, Cd.Val.tup{Bk.Quan.Q1{}, _, Cd.Val.tup{Bk.Quan.Q1{}, Val.all(Sp.Val.of(Pg.Program.word(p, t))), u}}} : Cd.Val}
           %of.word(p, t) : {r == Cd.Val.tup{Bk.Quan.Q1{}, l, Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(Pg.Program.bit(b)), Cd.Val.tup{Bk.Quan.Q1{}, _, u}}} : Cd.Val}
           {==}
 

@@ -11,6 +11,7 @@ import ../../../../Wasm/shared/shared/memory.bend as Mm
 import ../../../../Wasm/shared/exec.bend as Ex
 import ../../../../Shared/proofs/kit.bend as K
 import ./blind.bend as Bl
+import ../../../../Shared/proofs/split.bend as By
 
 def With(s: Ex.Wasm.Store, b: List<&2, Bool>) -> Ex.Wasm.Store:
   Ex.Wasm.Store.with_bits(s, b)
@@ -60,22 +61,6 @@ def push(g: Maybe<&2, Sx.Wasm.Value>, -st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.
     case Some{_}:
       {==}
 
-def drop(st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.drop(st, With(s, b)) == Plain.with(Ex.Wasm.exec.drop(st, s), b) : Ex.Wasm.Plain}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def eqz(+st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.eqz(st, With(s, b)) == Plain.with(Ex.Wasm.exec.eqz(st, s), b) : Ex.Wasm.Plain}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{x, r}:
-      push(Ex.Wasm.eqz(x), r, s, b)
-
 def relop(+o: Sx.Wasm.Relop, +st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.relop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.relop(o, st, s), b) : Ex.Wasm.Plain}:
   match st:
@@ -85,84 +70,6 @@ def relop(+o: Sx.Wasm.Relop, +st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b
       {==}
     case Con{y, Con{x, r}}:
       push(Ex.Wasm.relop(o, x, y), r, s, b)
-
-def select.val(v: Sx.Wasm.Value, -y: Sx.Wasm.Value, -x: Sx.Wasm.Value, -r: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.select(Con{v, Con{y, Con{x, r}}}, With(s, b)) == Plain.with(Ex.Wasm.exec.select(Con{v, Con{y, Con{x, r}}}, s), b) : Ex.Wasm.Plain}:
-  match v:
-    case Sx.Wasm.Value.i32{_}:
-      {==}
-    case Sx.Wasm.Value.i64{_}:
-      {==}
-    case Sx.Wasm.Value.f32{_}:
-      {==}
-    case Sx.Wasm.Value.f64{_}:
-      {==}
-    case Sx.Wasm.Value.v128{_}:
-      {==}
-    case Sx.Wasm.Value.null{_}:
-      {==}
-    case Sx.Wasm.Value.func{_}:
-      {==}
-    case Sx.Wasm.Value.exn{_}:
-      {==}
-    case Sx.Wasm.Value.extern{_}:
-      {==}
-
-def select.val1(v: Sx.Wasm.Value, -y: Sx.Wasm.Value, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.select(Con{v, Con{y, Nil{}}}, With(s, b)) == Plain.with(Ex.Wasm.exec.select(Con{v, Con{y, Nil{}}}, s), b) : Ex.Wasm.Plain}:
-  match v:
-    case Sx.Wasm.Value.i32{_}:
-      {==}
-    case Sx.Wasm.Value.i64{_}:
-      {==}
-    case Sx.Wasm.Value.f32{_}:
-      {==}
-    case Sx.Wasm.Value.f64{_}:
-      {==}
-    case Sx.Wasm.Value.v128{_}:
-      {==}
-    case Sx.Wasm.Value.null{_}:
-      {==}
-    case Sx.Wasm.Value.func{_}:
-      {==}
-    case Sx.Wasm.Value.exn{_}:
-      {==}
-    case Sx.Wasm.Value.extern{_}:
-      {==}
-
-def select.val0(v: Sx.Wasm.Value, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.select(Con{v, Nil{}}, With(s, b)) == Plain.with(Ex.Wasm.exec.select(Con{v, Nil{}}, s), b) : Ex.Wasm.Plain}:
-  match v:
-    case Sx.Wasm.Value.i32{_}:
-      {==}
-    case Sx.Wasm.Value.i64{_}:
-      {==}
-    case Sx.Wasm.Value.f32{_}:
-      {==}
-    case Sx.Wasm.Value.f64{_}:
-      {==}
-    case Sx.Wasm.Value.v128{_}:
-      {==}
-    case Sx.Wasm.Value.null{_}:
-      {==}
-    case Sx.Wasm.Value.func{_}:
-      {==}
-    case Sx.Wasm.Value.exn{_}:
-      {==}
-    case Sx.Wasm.Value.extern{_}:
-      {==}
-
-def select(st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.select(st, With(s, b)) == Plain.with(Ex.Wasm.exec.select(st, s), b) : Ex.Wasm.Plain}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{v, Nil{}}:
-      select.val0(v, s, b)
-    case Con{v, Con{y, Nil{}}}:
-      select.val1(v, y, s, b)
-    case Con{v, Con{y, Con{x, r}}}:
-      select.val(v, y, x, r, s, b)
 
 def How.is_plain(h: Bl.How) -> Bool:
   match h:
@@ -198,22 +105,14 @@ def unop(+o: Sx.Wasm.Unop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.unop(o, st) 
     case Con{Sx.Wasm.Value.extern{_}, _}:
       dead({Ex.Wasm.exec.unop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.unop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.unop(o, st), h, {==})
 
-def binop.i64(m: Maybe<&2, Word(64n)>, -r: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(With(s, b))), r, With(s, b)) == Plain.with(Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(s)), r, s), b) : Ex.Wasm.Plain}:
-  match m:
-    case None{}:
-      pushed(m, r, s, b)
-    case Some{w}:
-      pushed(Some{Sx.Wasm.Value.i64{w}}, r, s, b)
-
-def binop(+o: Sx.Wasm.Binop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.binop(o, st) == Bl.How.plain{} : Bl.How}, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
+def binop(+o: Sx.Wasm.Binop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.binop(o, st) == Bl.How.plain{} : Bl.How}, +s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}:
   match st:
     case Nil{}:
       {==}
     case Con{_, Nil{}}:
       {==}
-    case Con{Sx.Wasm.Value.i32{y}, Con{Sx.Wasm.Value.i32{x}, r}}:
+    case Con{Sx.Wasm.Value.i32{y}, Con{Sx.Wasm.Value.i32{x}, +r}}:
       pushed(Maybe.map(&2, U32, Sx.Wasm.Value, u => Sx.Wasm.Value.i32{u}, Ex.Wasm.op(o, x, y)), r, s, b)
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.i64{_}, _}}:
       dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
@@ -233,8 +132,8 @@ def binop(+o: Sx.Wasm.Binop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.binop(o, s
       dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.i32{_}, _}}:
       dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
-    case Con{Sx.Wasm.Value.i64{y}, Con{Sx.Wasm.Value.i64{x}, r}}:
-      binop.i64(Ex.Wasm.ibinop(64n, o, x, y), r, s, b)
+    case Con{Sx.Wasm.Value.i64{y}, Con{Sx.Wasm.Value.i64{x}, +r}}:
+      By.maybe(Word(64n), Ex.Wasm.ibinop(64n, o, x, y), m => {Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(With(s, b))), r, With(s, b)) == Plain.with(Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(s)), r, s), b) : Ex.Wasm.Plain}, pushed(None{}, r, s, b), w => pushed(Some{Sx.Wasm.Value.i64{w}}, r, s, b))
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.f32{_}, _}}:
       dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.f64{_}, _}}:
@@ -307,22 +206,6 @@ def cvtop(+t: Sx.Wasm.Numtype, +o: Sx.Wasm.Cvtop, +st: List<&2, Sx.Wasm.Value>, 
       dead({Ex.Wasm.exec.cvtop(t, o, st2, With(s, b)) == Plain.with(Ex.Wasm.exec.cvtop(t, o, st2, s), b) : Ex.Wasm.Plain}, Bl.How.cvtop(o), h, {==})
     case Sx.Wasm.Cvtop.demote{} st2:
       dead({Ex.Wasm.exec.cvtop(t, o, st2, With(s, b)) == Plain.with(Ex.Wasm.exec.cvtop(t, o, st2, s), b) : Ex.Wasm.Plain}, Bl.How.cvtop(o), h, {==})
-
-def global_get(+i: U32, -st: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.global_get(i, st, With(s, b)) == Plain.with(Ex.Wasm.exec.global_get(i, st, s), b) : Ex.Wasm.Plain}:
-  match s:
-    case Ex.Wasm.Store{_, _, +gs, _, _, _, _, _}:
-      push(Ex.Wasm.at(Sx.Wasm.Value, gs, i), st, s, b)
-
-def global_set(-i: U32, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.global_set(i, st, With(s, b)) == Plain.with(Ex.Wasm.exec.global_set(i, st, s), b) : Ex.Wasm.Plain}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      match s:
-        case Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
-          {==}
 
 def loaded(-n: Nat, r: Maybe<&2, Word(n)>, -f: Word(n) -> Sx.Wasm.Value, -st: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.loaded(n, r, f, st, With(s, b)) == Plain.with(Ex.Wasm.loaded(n, r, f, st, s), b) : Ex.Wasm.Plain}:
@@ -626,27 +509,11 @@ def load.at(mem: Maybe<&2, Mm.Wasm.Mem>, t: Sx.Wasm.Numtype, pack: Maybe<&2, Sx.
     case Some{+m} +t2 Some{Sx.Wasm.Pack{+k, +sx}}:
       load.int(t2, k, sx, m, a, o, st, s, b)
 
-def load32.peeked(r: Ex.Wasm.Peek<U32>, -x: U32, -pages: Word(64n), -max: Maybe<&2, Word(64n)>, -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.load32.peeked(r, x, pages, max, st, With(s, b)) == Plain.with(Ex.Wasm.load32.peeked(r, x, pages, max, st, s), b) : Ex.Wasm.Plain}:
-  match r:
-    case Ex.Wasm.Peek{_, _}:
-      match s:
-        case Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
-          {==}
-
-def load32(ok: Bool, +wide: Bool, +ea: U32, +x: U32, +pages: Word(64n), +max: Maybe<&2, Word(64n)>, +bytes: Mm.Wasm.Bytes, +st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.load32.loaded(ok, wide, ea, x, pages, max, bytes, st, With(s, b)) == Plain.with(Ex.Wasm.load32.loaded(ok, wide, ea, x, pages, max, bytes, st, s), b) : Ex.Wasm.Plain}:
-  match ok:
-    case True{}:
-      load32.peeked(Ex.Wasm.load.of(wide, bytes, ea), x, pages, max, st, s, b)
-    case False{}:
-      {==}
-
-def load.old(+w: U32, m: Mm.Wasm.Mem, +x: U32, +a: U32, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
+def load.old(+w: U32, m: Mm.Wasm.Mem, +x: U32, +a: U32, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.load.old(w, m, x, a, o, st, With(s, b)) == Plain.with(Ex.Wasm.load.old(w, m, x, a, o, st, s), b) : Ex.Wasm.Plain}:
   match m:
     case Mm.Wasm.Mem{_, +pages, +max, +bytes}:
-      load32(Ex.Wasm.inside(Ex.Wasm.u32(pages), a, Ex.Wasm.u32(o), w), U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), x, pages, max, bytes, st, s, b)
+      By.bool(Ex.Wasm.inside(Ex.Wasm.u32(pages), a, Ex.Wasm.u32(o), w), ok => {Ex.Wasm.load32.loaded(ok, U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), x, pages, max, bytes, st, With(s, b)) == Plain.with(Ex.Wasm.load32.loaded(ok, U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), x, pages, max, bytes, st, s), b) : Ex.Wasm.Plain}, {\{Ex.Wasm.Peek: _ => _ => \{Ex.Wasm.Store: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @r2: Ex.Wasm.Peek<U32> -> @s2: Ex.Wasm.Store -> {Ex.Wasm.load32.peeked(r2, x, pages, max, st, With(s2, b)) == Plain.with(Ex.Wasm.load32.peeked(r2, x, pages, max, st, s2), b) : Ex.Wasm.Plain}}(Ex.Wasm.load.of(U32.is_eq(w, 4), bytes, U32.add(a, Ex.Wasm.u32(o))), s), {==})
 
 def load.by(k: Nat, a: Sx.Wasm.Value, +m: Mm.Wasm.Mem, +x: U32, +t: Sx.Wasm.Numtype, +pack: Maybe<&2, Sx.Wasm.Pack>, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.load.by(k, a, m, x, t, pack, o, st, With(s, b)) == Plain.with(Ex.Wasm.load.by(k, a, m, x, t, pack, o, st, s), b) : Ex.Wasm.Plain}:
@@ -698,21 +565,13 @@ def load.by(k: Nat, a: Sx.Wasm.Value, +m: Mm.Wasm.Mem, +x: U32, +t: Sx.Wasm.Numt
     case _ +a2:
       load.at(Some{m}, t, pack, Ex.Wasm.addr(a2), o, st, s, b)
 
-def load.mem(mem: Maybe<&2, Mm.Wasm.Mem>, +x: U32, +t: Sx.Wasm.Numtype, +pack: Maybe<&2, Sx.Wasm.Pack>, +a: Sx.Wasm.Value, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.load.mem(mem, x, t, pack, a, o, st, With(s, b)) == Plain.with(Ex.Wasm.load.mem(mem, x, t, pack, a, o, st, s), b) : Ex.Wasm.Plain}:
-  match mem:
-    case None{}:
-      {==}
-    case Some{Mm.Wasm.Mem{+im, +pages, +max, +bytes}}:
-      load.by(Bool.pick(Nat, im, 0n, Ex.Wasm.load.kind(t, pack)), a, Mm.Wasm.Mem{im, pages, max, bytes}, x, t, pack, o, st, s, b)
-
 def load(+t: Sx.Wasm.Numtype, +pack: Maybe<&2, Sx.Wasm.Pack>, ma: Sx.Wasm.Memarg, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.load(t, pack, ma, st, With(s, b)) == Plain.with(Ex.Wasm.exec.load(t, pack, ma, st, s), b) : Ex.Wasm.Plain}:
   match ma st:
     case Sx.Wasm.Memarg{+x, _, +o} Con{+a, +r}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          load.mem(Ex.Wasm.at(Mm.Wasm.Mem, ms, x), x, t, pack, a, o, r, s, b)
+          {\{None: {==}; \{Some: \{Mm.Wasm.Mem: +im => +pages => +max => +bytes => load.by(Bool.pick(Nat, im, 0n, Ex.Wasm.load.kind(t, pack)), a, Mm.Wasm.Mem{im, pages, max, bytes}, x, t, pack, o, r, s, b); \{}}; \{}}} : @mem2: Maybe<&2, Mm.Wasm.Mem> -> {Ex.Wasm.load.mem(mem2, x, t, pack, a, o, r, With(s, b)) == Plain.with(Ex.Wasm.load.mem(mem2, x, t, pack, a, o, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x))
     case Sx.Wasm.Memarg{_, _, _} Nil{}:
       {==}
 
@@ -1990,21 +1849,11 @@ def store.at(bits: Maybe<&2, Nat>, v: Sx.Wasm.Value, mem: Maybe<&2, Mm.Wasm.Mem>
     case Some{33n+q} Sx.Wasm.Value.extern{_} Some{_}:
       {==}
 
-def store32(ok: Bool, -wide: Bool, -ea: U32, -v: U32, -x: U32, -pages: Word(64n), -max: Maybe<&2, Word(64n)>, -bytes: Mm.Wasm.Bytes, -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.store32.stored(ok, wide, ea, v, x, pages, max, bytes, st, With(s, b)) == Plain.with(Ex.Wasm.store32.stored(ok, wide, ea, v, x, pages, max, bytes, st, s), b) : Ex.Wasm.Plain}:
-  match ok:
-    case True{}:
-      match s:
-        case Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
-          {==}
-    case False{}:
-      {==}
-
 def store.old(+w: U32, m: Mm.Wasm.Mem, -x: U32, +a: U32, +o: Word(64n), -v: U32, -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.store.old(w, m, x, a, o, v, st, With(s, b)) == Plain.with(Ex.Wasm.store.old(w, m, x, a, o, v, st, s), b) : Ex.Wasm.Plain}:
   match m:
     case Mm.Wasm.Mem{_, +pages, max, bytes}:
-      store32(Ex.Wasm.inside(Ex.Wasm.u32(pages), a, Ex.Wasm.u32(o), w), U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), v, x, pages, max, bytes, st, s, b)
+      {\{True: \{Ex.Wasm.Store: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{False: s2 => {==}; \{}}} : @ok2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.store32.stored(ok2, U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), v, x, pages, max, bytes, st, With(s2, b)) == Plain.with(Ex.Wasm.store32.stored(ok2, U32.is_eq(w, 4), U32.add(a, Ex.Wasm.u32(o)), v, x, pages, max, bytes, st, s2), b) : Ex.Wasm.Plain}}(Ex.Wasm.inside(Ex.Wasm.u32(pages), a, Ex.Wasm.u32(o), w), s)
 
 def store.by(k: Nat, v: Sx.Wasm.Value, a: Sx.Wasm.Value, +m: Mm.Wasm.Mem, +x: U32, +bits: Maybe<&2, Nat>, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.store.by(k, v, a, m, x, bits, o, st, With(s, b)) == Plain.with(Ex.Wasm.store.by(k, v, a, m, x, bits, o, st, s), b) : Ex.Wasm.Plain}:
@@ -2088,21 +1937,13 @@ def store.by(k: Nat, v: Sx.Wasm.Value, a: Sx.Wasm.Value, +m: Mm.Wasm.Mem, +x: U3
     case _ +v2 +a2:
       store.at(bits, v2, Some{m}, x, Ex.Wasm.addr(a2), o, st, s, b)
 
-def store.mem(mem: Maybe<&2, Mm.Wasm.Mem>, +x: U32, +bits: Maybe<&2, Nat>, +v: Sx.Wasm.Value, +a: Sx.Wasm.Value, +o: Word(64n), +st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.store.mem(mem, x, bits, v, a, o, st, With(s, b)) == Plain.with(Ex.Wasm.store.mem(mem, x, bits, v, a, o, st, s), b) : Ex.Wasm.Plain}:
-  match mem:
-    case None{}:
-      {==}
-    case Some{Mm.Wasm.Mem{+im, +pages, +max, +bytes}}:
-      store.by(Bool.pick(Nat, im, 0n, Ex.Wasm.store.kind(bits, v)), v, a, Mm.Wasm.Mem{im, pages, max, bytes}, x, bits, o, st, s, b)
-
 def store(+bits: Maybe<&2, Nat>, ma: Sx.Wasm.Memarg, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.store(bits, ma, st, With(s, b)) == Plain.with(Ex.Wasm.exec.store(bits, ma, st, s), b) : Ex.Wasm.Plain}:
   match ma st:
     case Sx.Wasm.Memarg{+x, _, +o} Con{+v, Con{+a, +r}}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          store.mem(Ex.Wasm.at(Mm.Wasm.Mem, ms, x), x, bits, v, a, o, r, s, b)
+          {\{None: {==}; \{Some: \{Mm.Wasm.Mem: +im => +pages => +max => +bytes => store.by(Bool.pick(Nat, im, 0n, Ex.Wasm.store.kind(bits, v)), v, a, Mm.Wasm.Mem{im, pages, max, bytes}, x, bits, o, r, s, b); \{}}; \{}}} : @mem2: Maybe<&2, Mm.Wasm.Mem> -> {Ex.Wasm.store.mem(mem2, x, bits, v, a, o, r, With(s, b)) == Plain.with(Ex.Wasm.store.mem(mem2, x, bits, v, a, o, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x))
     case Sx.Wasm.Memarg{_, _, _} Con{_, Nil{}}:
       {==}
     case Sx.Wasm.Memarg{_, _, _} Nil{}:
@@ -2116,31 +1957,11 @@ def grow.given(g: Bool, -x: U32, -p: U32, -n: U32, -max: Maybe<&2, Word(64n)>, -
     case False{} Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
       {==}
 
-def grow32(in: Bool, -x: U32, -p: U32, -n: U32, -max: Maybe<&2, Word(64n)>, -bytes: Mm.Wasm.Bytes, -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in, With(s, b)), x, p, n, max, bytes, st) == Plain.with(Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in, s), x, p, n, max, bytes, st), b) : Ex.Wasm.Plain}:
-  match in:
-    case True{}:
-      match s:
-        case Ex.Wasm.Store{ts, ms, gs, es, ds, xs, +ws, bs}:
-          grow.given(Ex.Wasm.grants(ws), x, p, n, max, bytes, st, Ex.Wasm.Store{ts, ms, gs, es, ds, xs, List.drop(&2, Bool, ws, 1n), bs}, b)
-    case False{}:
-      grow.given(in, x, p, n, max, bytes, st, s, b)
-
 def grow.grown(r: Mm.Wasm.Mem & Word(64n), -x: U32, -im: Bool, -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.memory_grow.grown(r, x, im, st, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow.grown(r, x, im, st, s), b) : Ex.Wasm.Plain}:
   match r s:
     case (_, _) Ex.Wasm.Store{_, _, _, _, _, _, _, _}:
       {==}
-
-def grow.done(in: Bool, -x: U32, +m: Mm.Wasm.Mem, -im: Bool, +n: Word(64n), -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in, With(s, b)), x, m, im, n, st) == Plain.with(Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in, s), x, m, im, n, st), b) : Ex.Wasm.Plain}:
-  match in:
-    case True{}:
-      match s:
-        case Ex.Wasm.Store{ts, ms, gs, es, ds, xs, +ws, bs}:
-          grow.grown(Mm.Wasm.Mem.grow(m, n, Ex.Wasm.grants(ws)), x, im, st, Ex.Wasm.Store{ts, ms, gs, es, ds, xs, List.drop(&2, Bool, ws, 1n), bs}, b)
-    case False{}:
-      grow.grown(Mm.Wasm.Mem.grow(m, n, in), x, im, st, s, b)
 
 def grow.of(m: Maybe<&2, Mm.Wasm.Mem>, -x: U32, +lim: Word(64n), +n: Word(64n), -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.memory_grow.of(m, x, lim, n, st, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow.of(m, x, lim, n, st, s), b) : Ex.Wasm.Plain}:
@@ -2149,35 +1970,7 @@ def grow.of(m: Maybe<&2, Mm.Wasm.Mem>, -x: U32, +lim: Word(64n), +n: Word(64n), 
       {==}
     case Some{Mm.Wasm.Mem{+im, +pages, +max, +bytes}}:
       +new = Word.add(80n, Mm.Wasm.Mem.wide(pages), Mm.Wasm.Mem.wide(n))
-      grow.done(Mm.Wasm.Mem.grow.max(new, max) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.grow.limit(im))) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.wide(lim))), x, Mm.Wasm.Mem{im, pages, max, bytes}, im, n, st, s, b)
-
-def grow.by(m: Maybe<&2, Mm.Wasm.Mem>, n: Sx.Wasm.Value, -x: U32, +lim: Word(64n), -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.memory_grow.by(m, n, x, lim, st, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow.by(m, n, x, lim, st, s), b) : Ex.Wasm.Plain}:
-  match m n:
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.i32{+d}:
-      +p = Ex.Wasm.u32(pages)
-      +n2 = U32.add(p, d)
-      grow32(U32.is_ge(n2, p) && U32.is_le(n2, Ex.Wasm.limit32(lim, max)), x, p, n2, max, bytes, st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.i64{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.f32{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.f64{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.v128{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.null{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.func{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.exn{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}} Sx.Wasm.Value.extern{+w}:
-      grow.of(m, x, lim, Ex.Wasm.addr(n), st, s, b)
-    case Some{Mm.Wasm.Mem{True{}, +pages, +max, +bytes}} +n2:
-      grow.of(m, x, lim, Ex.Wasm.addr(n2), st, s, b)
-    case None{} _:
-      {==}
+      {\{True: \{Ex.Wasm.Store: ts => ms => gs => es => ds => xs => +ws => bs => grow.grown(Mm.Wasm.Mem.grow(Mm.Wasm.Mem{im, pages, max, bytes}, n, Ex.Wasm.grants(ws)), x, im, st, Ex.Wasm.Store{ts, ms, gs, es, ds, xs, List.drop(&2, Bool, ws, 1n), bs}, b); \{}}; \{False: s2 => grow.grown(Mm.Wasm.Mem.grow(Mm.Wasm.Mem{im, pages, max, bytes}, n, False{}), x, im, st, s2, b); \{}}} : @in2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in2, With(s2, b)), x, Mm.Wasm.Mem{im, pages, max, bytes}, im, n, st) == Plain.with(Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in2, s2), x, Mm.Wasm.Mem{im, pages, max, bytes}, im, n, st), b) : Ex.Wasm.Plain}}(Mm.Wasm.Mem.grow.max(new, max) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.grow.limit(im))) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.wide(lim))), s)
 
 def memory_grow(+lim: Word(64n), +x: U32, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.memory_grow(lim, x, st, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow(lim, x, st, s), b) : Ex.Wasm.Plain}:
@@ -2187,7 +1980,7 @@ def memory_grow(+lim: Word(64n), +x: U32, st: List<&2, Sx.Wasm.Value>, s: Ex.Was
     case Con{+n, r}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          grow.by(Ex.Wasm.at(Mm.Wasm.Mem, ms, x), n, x, lim, r, s, b)
+          {\{Some: \{Mm.Wasm.Mem: \{False: +pages => +max => +bytes => \{Sx.Wasm.Value.i32: +d => (+p = Ex.Wasm.u32(pages); +n2 = U32.add(p, d); {\{True: \{Ex.Wasm.Store: ts2 => ms2 => gs2 => es2 => ds2 => xs2 => +ws2 => bs2 => grow.given(Ex.Wasm.grants(ws2), x, p, n2, max, bytes, r, Ex.Wasm.Store{ts2, ms2, gs2, es2, ds2, xs2, List.drop(&2, Bool, ws2, 1n), bs2}, b); \{}}; \{False: s2 => grow.given(False{}, x, p, n2, max, bytes, r, s2, b); \{}}} : @in2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in2, With(s2, b)), x, p, n2, max, bytes, r) == Plain.with(Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in2, s2), x, p, n2, max, bytes, r), b) : Ex.Wasm.Plain}}(U32.is_ge(n2, p) && U32.is_le(n2, Ex.Wasm.limit32(lim, max)), s)); \{Sx.Wasm.Value.i64: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.i64{w}), r, s, b); \{Sx.Wasm.Value.f32: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.f32{w}), r, s, b); \{Sx.Wasm.Value.f64: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.f64{w}), r, s, b); \{Sx.Wasm.Value.v128: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.v128{w}), r, s, b); \{Sx.Wasm.Value.null: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.null{w}), r, s, b); \{Sx.Wasm.Value.func: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.func{w}), r, s, b); \{Sx.Wasm.Value.exn: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.exn{w}), r, s, b); \{Sx.Wasm.Value.extern: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.extern{w}), r, s, b); \{}}}}}}}}}}; \{True: +pages => +max => +bytes => +n2 => grow.of(Some{Mm.Wasm.Mem{True{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(n2), r, s, b); \{}}}; \{}}; \{None: _ => {==}; \{}}} : @m2: Maybe<&2, Mm.Wasm.Mem> -> @n3: Sx.Wasm.Value -> {Ex.Wasm.exec.memory_grow.by(m2, n3, x, lim, r, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow.by(m2, n3, x, lim, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x), n)
 
 def end(lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.end(lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.end(lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
@@ -2197,38 +1990,13 @@ def end(lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls
     case Con{Ex.Wasm.Label{_, _, _, _, _}, _}:
       {==}
 
-def br.to(-n: Nat, lp: Maybe<&2, List<&2, Sx.Wasm.Instr>>, -k: List<&2, Sx.Wasm.Instr>, -h: Nat, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.br.to(n, lp, k, h, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.br.to(n, lp, k, h, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match lp:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
 def br(lb: List<&2, Ex.Wasm.Label>, -rn: Nat, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.br(lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.br(lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
   match lb:
     case Nil{}:
       {==}
-    case Con{Ex.Wasm.Label{+n, lp, k, +h, _}, r}:
-      br.to(n, lp, k, h, r, rn, List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, n),
-          List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), h))), ls, s, b)
-
-def set(-i: U32, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.set(i, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.set(i, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def tee(-i: U32, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.tee(i, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.tee(i, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
+    case Con{Ex.Wasm.Label{+n, lp, +k, +h, _}, +r}:
+      By.maybe(List<&2, Sx.Wasm.Instr>, lp, lp2 => {Ex.Wasm.step.br.to(n, lp2, k, h, r, rn, List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), h))), ls, With(s, b)) == Step.with(Ex.Wasm.step.br.to(n, lp2, k, h, r, rn, List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), h))), ls, s), b) : Ex.Wasm.Step}, {==}, _ => {==})
 
 def block(t: Maybe<&2, Sx.Wasm.Functype>, -lp: Maybe<&2, List<&2, Sx.Wasm.Instr>>, -cs: List<&2, Sx.Wasm.Catch>, -body: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.block(t, lp, cs, body, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.block(t, lp, cs, body, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
@@ -2236,30 +2004,6 @@ def block(t: Maybe<&2, Sx.Wasm.Functype>, -lp: Maybe<&2, List<&2, Sx.Wasm.Instr>
     case None{}:
       {==}
     case Some{Sx.Wasm.Functype{_, _}}:
-      {==}
-
-def if(t: Maybe<&2, Sx.Wasm.Functype>, -then: List<&2, Sx.Wasm.Instr>, -else: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.if(t, then, else, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.if(t, then, else, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match st:
-    case Nil{}:
-      {==}
-    case Con{Sx.Wasm.Value.i32{c}, r}:
-      block(t, None{}, Nil{}, Bool.pick(List<&2, Sx.Wasm.Instr>, U32.is_zero(c), else, then), k, lb, rn, r, ls, s, b)
-    case Con{Sx.Wasm.Value.i64{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.f32{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.f64{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.v128{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.null{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.func{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.exn{_}, _}:
-      {==}
-    case Con{Sx.Wasm.Value.extern{_}, _}:
       {==}
 
 def called(tl: Bool, -f: Ex.Wasm.Frame, -g: Ex.Wasm.Frame, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
@@ -2289,47 +2033,7 @@ def invoke(+fx: Ex.Wasm.Fixed, f: Maybe<&2, Sx.Wasm.Func>, tl: Bool, -k: List<&2
     case Some{Sx.Wasm.Func{x, vs, body}}:
       invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x), vs, body, tl, k, lb, rn, st, ls, s, b)
 
-def checked.if(ok: Bool, t: Maybe<&2, Sx.Wasm.Functype>, -vs: List<&2, Sx.Wasm.Valtype>, -body: List<&2, Sx.Wasm.Instr>, tl: Bool, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.checked.if(ok, With(s, b), s2 => Ex.Wasm.step.invoke.of(t, vs, body, tl, k, lb, rn, st, ls, s2)) == Step.with(Ex.Wasm.step.checked.if(ok, s, s2 => Ex.Wasm.step.invoke.of(t, vs, body, tl, k, lb, rn, st, ls, s2)), b) : Ex.Wasm.Step}:
-  match ok:
-    case True{}:
-      invoke.of(t, vs, body, tl, k, lb, rn, st, ls, s, b)
-    case False{}:
-      {==}
-
-def checked(+fx: Ex.Wasm.Fixed, f: Maybe<&2, Sx.Wasm.Func>, y: U32, tl: Bool, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.checked(fx, f, y, tl, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.checked(fx, f, y, tl, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match f:
-    case None{}:
-      {==}
-    case Some{Sx.Wasm.Func{+x, vs, body}}:
-      checked.if(Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), x, y), Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x), vs, body, tl, k, lb, rn, st, ls, s, b)
-
-def indirect(+fx: Ex.Wasm.Fixed, m: Maybe<&2, Sx.Wasm.Value>, y: U32, tl: Bool, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.indirect(fx, m, y, tl, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.indirect(fx, m, y, tl, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
-  match m:
-    case None{}:
-      {==}
-    case Some{Sx.Wasm.Value.i32{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.i64{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.f32{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.f64{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.v128{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.null{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.func{w}}:
-      checked(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), w), y, tl, k, lb, rn, st, ls, s, b)
-    case Some{Sx.Wasm.Value.exn{_}}:
-      {==}
-    case Some{Sx.Wasm.Value.extern{_}}:
-      {==}
-
-def call_indirect(+fx: Ex.Wasm.Fixed, +x: U32, y: U32, tl: Bool, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
+def call_indirect(+fx: Ex.Wasm.Fixed, +x: U32, y: U32, +tl: Bool, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.call_indirect(fx, x, y, tl, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.call_indirect(fx, x, y, tl, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
   match st:
     case Nil{}:
@@ -2337,20 +2041,12 @@ def call_indirect(+fx: Ex.Wasm.Fixed, +x: U32, y: U32, tl: Bool, -k: List<&2, Sx
     case Con{+i, r}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          indirect(fx, Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, ts, x), Ex.Wasm.addr(i)), y, tl, k, lb, rn, r, ls, s, b)
-
-def plain(p: Ex.Wasm.Plain, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -ls: List<&2, Sx.Wasm.Value>, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.plain(Plain.with(p, b), k, lb, rn, ls) == Step.with(Ex.Wasm.step.plain(p, k, lb, rn, ls), b) : Ex.Wasm.Step}:
-  match p:
-    case Ex.Wasm.Plain.ok{_, _}:
-      {==}
-    case Ex.Wasm.Plain.trap{_}:
-      {==}
+          {\{None: {==}; \{Some: \{Sx.Wasm.Value.i32: _ => {==}; \{Sx.Wasm.Value.i64: _ => {==}; \{Sx.Wasm.Value.f32: _ => {==}; \{Sx.Wasm.Value.f64: _ => {==}; \{Sx.Wasm.Value.v128: _ => {==}; \{Sx.Wasm.Value.null: _ => {==}; \{Sx.Wasm.Value.func: w => {\{None: {==}; \{Some: \{Sx.Wasm.Func: +x2 => +vs => +body => By.bool(Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), x2, y), ok => {Ex.Wasm.step.checked.if(ok, With(s, b), s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x2), vs, body, tl, k, lb, rn, r, ls, s2)) == Step.with(Ex.Wasm.step.checked.if(ok, s, s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x2), vs, body, tl, k, lb, rn, r, ls, s2)), b) : Ex.Wasm.Step}, invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x2), vs, body, tl, k, lb, rn, r, ls, s, b), {==}); \{}}; \{}}} : @f2: Maybe<&2, Sx.Wasm.Func> -> {Ex.Wasm.step.checked(fx, f2, y, tl, k, lb, rn, r, ls, With(s, b)) == Step.with(Ex.Wasm.step.checked(fx, f2, y, tl, k, lb, rn, r, ls, s), b) : Ex.Wasm.Step}}(Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), w)); \{Sx.Wasm.Value.exn: _ => {==}; \{Sx.Wasm.Value.extern: _ => {==}; \{}}}}}}}}}}; \{}}} : @m2: Maybe<&2, Sx.Wasm.Value> -> {Ex.Wasm.step.indirect(fx, m2, y, tl, k, lb, rn, r, ls, With(s, b)) == Step.with(Ex.Wasm.step.indirect(fx, m2, y, tl, k, lb, rn, r, ls, s), b) : Ex.Wasm.Step}}(Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, ts, x), Ex.Wasm.addr(i)))
 
 def plain.eq(+p: Ex.Wasm.Plain, -q: Ex.Wasm.Plain, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -ls: List<&2, Sx.Wasm.Value>, -b: List<&2, Bool>, e: {q == Plain.with(p, b) : Ex.Wasm.Plain}) ->
   {Ex.Wasm.step.plain(q, k, lb, rn, ls) == Step.with(Ex.Wasm.step.plain(p, k, lb, rn, ls), b) : Ex.Wasm.Step}:
   %Equal.sym(Ex.Wasm.Plain, q, Plain.with(p, b), e) : {Ex.Wasm.step.plain(_, k, lb, rn, ls) == Step.with(Ex.Wasm.step.plain(p, k, lb, rn, ls), b) : Ex.Wasm.Step}
-  plain(p, k, lb, rn, ls, b)
+  {\{Ex.Wasm.Plain.ok: _ => _ => {==}; \{Ex.Wasm.Plain.trap: _ => {==}; \{}}} : @p2: Ex.Wasm.Plain -> {Ex.Wasm.step.plain(Plain.with(p2, b), k, lb, rn, ls) == Step.with(Ex.Wasm.step.plain(p2, k, lb, rn, ls), b) : Ex.Wasm.Step}}(p)
 
 def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: List<&2, Sx.Wasm.Value>, +ls: List<&2, Sx.Wasm.Value>, h: {Bl.How.of(x, st) == Bl.How.plain{} : Bl.How}, +s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
@@ -2362,7 +2058,7 @@ def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb
     case Sx.Wasm.Instr.binop{_, +o}:
       plain.eq(Ex.Wasm.exec.binop(o, st, s), Ex.Wasm.exec.binop(o, st, With(s, b)), k, lb, rn, ls, b, binop(o, st, h, s, b))
     case Sx.Wasm.Instr.eqz{_}:
-      plain.eq(Ex.Wasm.exec.eqz(st, s), Ex.Wasm.exec.eqz(st, With(s, b)), k, lb, rn, ls, b, eqz(st, s, b))
+      plain.eq(Ex.Wasm.exec.eqz(st, s), Ex.Wasm.exec.eqz(st, With(s, b)), k, lb, rn, ls, b, {\{Nil: {==}; \{Con: x2 => r => push(Ex.Wasm.eqz(x2), r, s, b); \{}}} : @+st3: List<&2, Sx.Wasm.Value> -> {Ex.Wasm.exec.eqz(st3, With(s, b)) == Plain.with(Ex.Wasm.exec.eqz(st3, s), b) : Ex.Wasm.Plain}}(st))
     case Sx.Wasm.Instr.relop{_, +o}:
       plain.eq(Ex.Wasm.exec.relop(o, st, s), Ex.Wasm.exec.relop(o, st, With(s, b)), k, lb, rn, ls, b, relop(o, st, s, b))
     case Sx.Wasm.Instr.cvtop{+t, +o, _}:
@@ -2372,19 +2068,27 @@ def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb
     case Sx.Wasm.Instr.unreachable{}:
       {==}
     case Sx.Wasm.Instr.drop{}:
-      plain.eq(Ex.Wasm.exec.drop(st, s), Ex.Wasm.exec.drop(st, With(s, b)), k, lb, rn, ls, b, drop(st, s, b))
+      plain.eq(Ex.Wasm.exec.drop(st, s), Ex.Wasm.exec.drop(st, With(s, b)), k, lb, rn, ls, b, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @st2: List<&2, Sx.Wasm.Value> -> {Ex.Wasm.exec.drop(st2, With(s, b)) == Plain.with(Ex.Wasm.exec.drop(st2, s), b) : Ex.Wasm.Plain}}(st))
     case Sx.Wasm.Instr.select{_}:
-      plain.eq(Ex.Wasm.exec.select(st, s), Ex.Wasm.exec.select(st, With(s, b)), k, lb, rn, ls, b, select(st, s, b))
+      plain.eq(Ex.Wasm.exec.select(st, s), Ex.Wasm.exec.select(st, With(s, b)), k, lb, rn, ls, b, {\{Nil: {==}; \{Con: v => \{Nil: {\{Sx.Wasm.Value.i32: _ => {==}; \{Sx.Wasm.Value.i64: _ => {==}; \{Sx.Wasm.Value.f32: _ => {==}; \{Sx.Wasm.Value.f64: _ => {==}; \{Sx.Wasm.Value.v128: _ => {==}; \{Sx.Wasm.Value.null: _ => {==}; \{Sx.Wasm.Value.func: _ => {==}; \{Sx.Wasm.Value.exn: _ => {==}; \{Sx.Wasm.Value.extern: _ => {==}; \{}}}}}}}}}} : @v4: Sx.Wasm.Value -> {Ex.Wasm.exec.select(Con{v4, Nil{}}, With(s, b)) == Plain.with(Ex.Wasm.exec.select(Con{v4, Nil{}}, s), b) : Ex.Wasm.Plain}}(v); \{Con: y2 => \{Nil: {\{Sx.Wasm.Value.i32: _ => {==}; \{Sx.Wasm.Value.i64: _ => {==}; \{Sx.Wasm.Value.f32: _ => {==}; \{Sx.Wasm.Value.f64: _ => {==}; \{Sx.Wasm.Value.v128: _ => {==}; \{Sx.Wasm.Value.null: _ => {==}; \{Sx.Wasm.Value.func: _ => {==}; \{Sx.Wasm.Value.exn: _ => {==}; \{Sx.Wasm.Value.extern: _ => {==}; \{}}}}}}}}}} : @v3: Sx.Wasm.Value -> {Ex.Wasm.exec.select(Con{v3, Con{y2, Nil{}}}, With(s, b)) == Plain.with(Ex.Wasm.exec.select(Con{v3, Con{y2, Nil{}}}, s), b) : Ex.Wasm.Plain}}(v); \{Con: x3 => r2 => {\{Sx.Wasm.Value.i32: _ => {==}; \{Sx.Wasm.Value.i64: _ => {==}; \{Sx.Wasm.Value.f32: _ => {==}; \{Sx.Wasm.Value.f64: _ => {==}; \{Sx.Wasm.Value.v128: _ => {==}; \{Sx.Wasm.Value.null: _ => {==}; \{Sx.Wasm.Value.func: _ => {==}; \{Sx.Wasm.Value.exn: _ => {==}; \{Sx.Wasm.Value.extern: _ => {==}; \{}}}}}}}}}} : @v2: Sx.Wasm.Value -> {Ex.Wasm.exec.select(Con{v2, Con{y2, Con{x3, r2}}}, With(s, b)) == Plain.with(Ex.Wasm.exec.select(Con{v2, Con{y2, Con{x3, r2}}}, s), b) : Ex.Wasm.Plain}}(v); \{}}}; \{}}}; \{}}} : @st4: List<&2, Sx.Wasm.Value> -> {Ex.Wasm.exec.select(st4, With(s, b)) == Plain.with(Ex.Wasm.exec.select(st4, s), b) : Ex.Wasm.Plain}}(st))
     case Sx.Wasm.Instr.local_get{_}:
       {==}
     case Sx.Wasm.Instr.local_set{i}:
-      set(i, k, lb, rn, st, ls, s, b)
+      match st:
+        case Nil{}:
+          {==}
+        case Con{_, _}:
+          {==}
     case Sx.Wasm.Instr.local_tee{i}:
-      tee(i, k, lb, rn, st, ls, s, b)
+      match st:
+        case Nil{}:
+          {==}
+        case Con{_, _}:
+          {==}
     case Sx.Wasm.Instr.global_get{+i}:
-      plain.eq(Ex.Wasm.exec.global_get(i, st, s), Ex.Wasm.exec.global_get(i, st, With(s, b)), k, lb, rn, ls, b, global_get(i, st, s, b))
+      plain.eq(Ex.Wasm.exec.global_get(i, st, s), Ex.Wasm.exec.global_get(i, st, With(s, b)), k, lb, rn, ls, b, {\{Ex.Wasm.Store: +w758 => +w759 => +gs => +w760 => +w761 => +w762 => +w763 => +w764 => push(Ex.Wasm.at(Sx.Wasm.Value, gs, i), st, Ex.Wasm.Store{w758, w759, gs, w760, w761, w762, w763, w764}, b); \{}} : @+s2: Ex.Wasm.Store -> {Ex.Wasm.exec.global_get(i, st, With(s2, b)) == Plain.with(Ex.Wasm.exec.global_get(i, st, s2), b) : Ex.Wasm.Plain}}(s))
     case Sx.Wasm.Instr.global_set{+i}:
-      plain.eq(Ex.Wasm.exec.global_set(i, st, s), Ex.Wasm.exec.global_set(i, st, With(s, b)), k, lb, rn, ls, b, global_set(i, st, s, b))
+      plain.eq(Ex.Wasm.exec.global_set(i, st, s), Ex.Wasm.exec.global_set(i, st, With(s, b)), k, lb, rn, ls, b, {\{Nil: s3 => {==}; \{Con: _ => _ => \{Ex.Wasm.Store: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}}} : @st5: List<&2, Sx.Wasm.Value> -> @s3: Ex.Wasm.Store -> {Ex.Wasm.exec.global_set(i, st5, With(s3, b)) == Plain.with(Ex.Wasm.exec.global_set(i, st5, s3), b) : Ex.Wasm.Plain}}(st, s))
     case Sx.Wasm.Instr.load{+t, +pack, +ma}:
       plain.eq(Ex.Wasm.exec.load(t, pack, ma, st, s), Ex.Wasm.exec.load(t, pack, ma, st, With(s, b)), k, lb, rn, ls, b, load(t, pack, ma, st, s, b))
     case Sx.Wasm.Instr.store{_, +bits, +ma}:
@@ -2396,7 +2100,27 @@ def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb
     case Sx.Wasm.Instr.loop{bt, body}:
       block(Ex.Wasm.blocktype(Ex.Wasm.Fixed.types(fx), bt), Some{body}, Nil{}, body, k, lb, rn, st, ls, s, b)
     case Sx.Wasm.Instr.if{bt, then, else}:
-      if(Ex.Wasm.blocktype(Ex.Wasm.Fixed.types(fx), bt), then, else, k, lb, rn, st, ls, s, b)
+      match st:
+        case Nil{}:
+          {==}
+        case Con{Sx.Wasm.Value.i32{c}, r3}:
+          block(Ex.Wasm.blocktype(Ex.Wasm.Fixed.types(fx), bt), None{}, Nil{}, Bool.pick(List<&2, Sx.Wasm.Instr>, U32.is_zero(c), else, then), k, lb, rn, r3, ls, s, b)
+        case Con{Sx.Wasm.Value.i64{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.f32{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.f64{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.v128{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.null{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.func{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.exn{_}, _}:
+          {==}
+        case Con{Sx.Wasm.Value.extern{_}, _}:
+          {==}
     case Sx.Wasm.Instr.br{l}:
       br(List.drop(&2, Ex.Wasm.Label, lb, U32.to_nat(l)), rn, st, ls, s, b)
     case Sx.Wasm.Instr.return{}:

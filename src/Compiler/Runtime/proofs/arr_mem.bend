@@ -63,13 +63,6 @@ def Out(ps: List<&2, Put>, +lo: Nat, +hi: Nat) -> Data:
     case Con{Put{+x, _}, rest}:
       Sp.And(Sp.Alt(Sp.Le(1n+x, lo), Sp.Le(hi, x)), Out(rest, lo, hi))
 
-def ne.out(+x: Nat, +lo: Nat, +hi: Nat, +y: Nat, +a: Sp.Le(lo, y), +b: Sp.Le(1n+y, hi), h: Sp.Alt(Sp.Le(1n+x, lo), Sp.Le(hi, x))) -> {Nat.is_eq(x, y) == False{} : Bool}:
-  match h:
-    case Inl{+l}:
-      M.ne.lt(x, y, L.le([x, y, lo], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, (a, {==}))))
-    case Inr{+l}:
-      M.ne.gt(x, y, L.le([y, x, hi], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (b, (l, {==}))))
-
 def puts.out(ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +y: Nat, +a: Sp.Le(lo, y), +b: Sp.Le(1n+y, hi), out: Out(ps, lo, hi)) -> {A.At(Puts(ps, ws), y) == A.At(ws, y) : Nt.Wd}:
   match ps:
     case Nil{}:
@@ -77,7 +70,7 @@ def puts.out(ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +y: Na
     case Con{Put{+x, +w}, +rest}:
       (o, more) = out
       Equal.trans(Nt.Wd, A.At(Puts(rest, Nt.Flat.sets(ws, x, w)), y), A.At(Nt.Flat.sets(ws, x, w), y), A.At(ws, y),
-        puts.out(rest, Nt.Flat.sets(ws, x, w), lo, hi, y, a, b, more), sets.other(ws, x, y, w, ne.out(x, lo, hi, y, a, b, o)))
+        puts.out(rest, Nt.Flat.sets(ws, x, w), lo, hi, y, a, b, more), sets.other(ws, x, y, w, {\{Inl: +l => M.ne.lt(x, y, L.le([x, y, lo], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (l, (a, {==})))); \{Inr: +l => M.ne.gt(x, y, L.le([y, x, hi], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.V{2n}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (b, (l, {==})))); \{}}} : @h2: Sp.Alt(Sp.Le(1n+x, lo), Sp.Le(hi, x)) -> {Nat.is_eq(x, y) == False{} : Bool}}(o)))
 
 # a word that stays
 def is.out(+ps: List<&2, Put>, +ws: List<&2, Nt.Wd>, +lo: Nat, +hi: Nat, +y: Nat, +w: Nt.Wd, +a: Sp.Le(lo, y), +b: Sp.Le(1n+y, hi), out: Out(ps, lo, hi), h: A.Is(ws, y, w)) -> A.Is(Puts(ps, ws), y, w):

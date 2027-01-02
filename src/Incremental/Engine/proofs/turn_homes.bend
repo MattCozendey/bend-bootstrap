@@ -20,6 +20,7 @@ import ../../../Compiler/Wasm/Link/proofs/num_again.bend as Ag
 import ../../../Shared/proofs/kit.bend as K
 import ./turns.bend as Tn
 import ./laws.bend as La
+import ../../../Shared/proofs/split.bend as By
 
 # Turns that are right
 # --------------------
@@ -85,13 +86,6 @@ def on.runtime(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, 
 def anew.runtime(+m: Lk.Linked, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Mk.Anew(m, deep), rt):
   on.runtime(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), Lk.Linked.runtime(m), Mk.Again(m)), Mk.Again(m), deep, rt, e)
 
-def if.runtime(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +rt: Ob.Obj, e: {Lk.Linked.runtime(m) == rt : Ob.Obj}) -> Runs(Lk.Step.if(b, l, m, es, deep), rt):
-  match b:
-    case True{}:
-      on.runtime(l, m, es, deep, rt, e)
-    case False{}:
-      anew.runtime(m, deep, rt, e)
-
 def again.runtime(b: Bool, +s: Lk.Step, +deep: Nat, +rt: Ob.Obj, e: Runs(s, rt)) -> Runs(Lk.Step.again(b, s, deep), rt):
   match b:
     case True{}:
@@ -108,7 +102,7 @@ def step.runtime(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>) -> Runs(Lk.
   +d = Lk.Pages.depth()
   +s = Mk.Tried(l, rt, es, d)
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(s), s, d), Mk.step.is(l, rt, es)) : Runs(_, rt)
-  again.runtime(Lk.Step.keeps(s), s, d, rt, if.runtime(Mk.Starts(l, rt, es), l, Lk.Linked.edited(l, rt, es), es, d, rt, edited.runtime(l, rt, es)))
+  again.runtime(Lk.Step.keeps(s), s, d, rt, By.bool(Mk.Starts(l, rt, es), b => Runs(Lk.Step.if(b, l, Lk.Linked.edited(l, rt, es), es, d), rt), on.runtime(l, Lk.Linked.edited(l, rt, es), es, d, rt, edited.runtime(l, rt, es)), anew.runtime(Lk.Linked.edited(l, rt, es), d, rt, edited.runtime(l, rt, es))))
 
 # LAW
 def La.the_turns_runtime(t, ts):
@@ -147,34 +141,16 @@ def anew.its(+m: Lk.Linked, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.S
       edited.its(Lk.Linked.empty(), Lk.Linked.runtime(m), es, Nil{}, h, d, Unit{}, (%Ag.again.is(m) : E.Fair(_, Nil{}); Ag.again.fair(ms)), Mb.empty.obj(h)),
       (%Ag.again.is(m) : {G.Get(G.Reg.edits(_, Nil{}), h) == Its(m, h) : G.Obj()}; Ag.again.get(ms, h, d))))
 
-def if.its(b: Bool, +l: Lk.Linked, +m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Step.if(b, l, m, es, deep)), h) == Its(m, h) : G.Obj()}:
-  match b:
-    case True{}:
-      on.its(l, m, es, deep, h)
-    case False{}:
-      anew.its(m, deep, h, d)
-
-def again.its(b: Bool, +s: Lk.Step, +deep: Nat, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Step.again(b, s, deep)), h) == Its(Lk.Step.linked(s), h) : G.Obj()}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      anew.its(Lk.Step.linked(s), deep, h, d)
-
-# FACT: the objects after a step are those after its edits
-def step.its(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Lk.Step.linked(Lk.Linked.step(l, rt, es)), h) == Its(Lk.Linked.edited(l, rt, es), h) : G.Obj()}:
-  +dp = Lk.Pages.depth()
-  +m = Lk.Linked.edited(l, rt, es)
-  +s = Mk.Tried(l, rt, es, dp)
-  %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(s), s, dp), Mk.step.is(l, rt, es)) : {Its(Lk.Step.linked(_), h) == Its(m, h) : G.Obj()}
-  Equal.trans(G.Obj(), Its(Lk.Step.linked(Lk.Step.again(Lk.Step.keeps(s), s, dp)), h), Its(Lk.Step.linked(s), h), Its(m, h), again.its(Lk.Step.keeps(s), s, dp, h, d), if.its(Mk.Starts(l, rt, es), l, m, es, dp, h, d))
-
 def next.its(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +f: E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(ts)), e: {Its(Tn.Turns.linked(ts), h) == G.Get(Tn.Turns.homes(ts), h) : G.Obj()}) ->
   {Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) == G.Get(Tn.Turns.homes(Con{t, ts}), h) : G.Obj()}:
   edited.its(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), Tn.Turns.homes(ts), h, d, turns.is(ts), f, e)
 
 def turn.its(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h)) -> {Its(Tn.Turns.linked(Con{t, ts}), h) == Its(Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), h) : G.Obj()}:
-  step.its(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), h, d)
+  +dp = Lk.Pages.depth()
+  +m = Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))
+  +s = Mk.Tried(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), dp)
+  %Equal.sym(Lk.Step, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Lk.Step.again(Lk.Step.keeps(s), s, dp), Mk.step.is(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))) : {Its(Lk.Step.linked(_), h) == Its(m, h) : G.Obj()}
+  Equal.trans(G.Obj(), Its(Lk.Step.linked(Lk.Step.again(Lk.Step.keeps(s), s, dp)), h), Its(Lk.Step.linked(s), h), Its(m, h), By.bool(Lk.Step.keeps(s), b2 => {Its(Lk.Step.linked(Lk.Step.again(b2, s, dp)), h) == Its(Lk.Step.linked(s), h) : G.Obj()}, {==}, anew.its(Lk.Step.linked(s), dp, h, d)), By.bool(Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), b => {Its(Lk.Step.linked(Lk.Step.if(b, Tn.Turns.linked(ts), m, Tn.Turn.edits(t), dp)), h) == Its(m, h) : G.Obj()}, on.its(Tn.Turns.linked(ts), m, Tn.Turn.edits(t), dp, h), anew.its(m, dp, h, d)))
 
 def turns.its(ts: Tn.Turns(), +h: Nt.Home, +d: Ol.Def(h), +r: Tn.Right(ts)) -> {Its(Tn.Turns.linked(ts), h) == G.Get(Tn.Turns.homes(ts), h) : G.Obj()}:
   match ts:
@@ -215,10 +191,6 @@ def Edited(+t: Tn.Turn, +ts: Tn.Turns()) -> Lk.Linked:
 def Stepped(+t: Tn.Turn, +ts: Tn.Turns(), +deep: Nat) -> Lk.Linked:
   Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Edited(t, ts), Tn.Turn.edits(t), deep))
 
-def anew.get(+m: Lk.Linked, +h: Nt.Home, +d: Ol.Def(h)) -> {G.Get(G.Reg.edits(Mk.Again(m), Nil{}), h) == Its(m, h) : G.Obj()}:
-  %Ag.again.is(m) : {G.Get(G.Reg.edits(_, Nil{}), h) == Its(m, h) : G.Obj()}
-  Ag.again.get(Lk.Linked.members(m), h, d)
-
 def anew.homed(+m: Lk.Linked) -> Ag.Homed(G.Reg.edits(Mk.Again(m), Nil{})):
   %Ag.again.is(m) : Ag.Homed(G.Reg.edits(_, Nil{}))
   Ag.edits.homed(Ag.Again(Lk.Linked.members(m)), Nil{}, Nil{}, Ag.again.fair(Lk.Linked.members(m)), Unit{})
@@ -236,7 +208,7 @@ def comes.homed(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts)) -> Ag.Homed(T
 
 # m has the objects of the turn, so it is made again with its homes
 def anew.same(+m: Lk.Linked, +t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: Nt.Home, +d: Ol.Def(h), e: {Its(m, h) == Its(Edited(t, ts), h) : G.Obj()}) -> {G.Get(G.Reg.edits(Mk.Again(m), Nil{}), h) == G.Get(Tn.Turns.homes(Con{t, ts}), h) : G.Obj()}:
-  Equal.trans(G.Obj(), G.Get(G.Reg.edits(Mk.Again(m), Nil{}), h), Its(m, h), G.Get(Tn.Turns.homes(Con{t, ts}), h), anew.get(m, h, d),
+  Equal.trans(G.Obj(), G.Get(G.Reg.edits(Mk.Again(m), Nil{}), h), Its(m, h), G.Get(Tn.Turns.homes(Con{t, ts}), h), (%Ag.again.is(m) : {G.Get(G.Reg.edits(_, Nil{}), h) == Its(m, h) : G.Obj()}; Ag.again.get(Lk.Linked.members(m), h, d)),
     Equal.trans(G.Obj(), Its(m, h), Its(Edited(t, ts), h), G.Get(Tn.Turns.homes(Con{t, ts}), h), e, comes.its(t, ts, c, h, d)))
 
 def Ctx.edited(x: Ctx()) -> G.Reg():

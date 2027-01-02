@@ -20,6 +20,7 @@ import ./evn.bend as Ev
 import ./pend.bend as Pd
 import ./kwt.bend as Kt
 import ./mask.bend as Mk
+import ../../../Shared/proofs/split.bend as By
 
 # Leaves
 # ------
@@ -30,22 +31,6 @@ def LO(-sg: Nm.Trie<Nv.Sig>, -u: Bk.Term, -tn: List<&2, Bool>, -me: Maybe<&2, Li
 
 def SO(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +o: Nv.Out, +dl: List<&2, Nv.Pend>, vs: Cd.Val, p: Cd.Val, kf: List<&2, Cd.Frame>) -> Cd.Step:
   N.St(Nv.Out.code(o), P.env2(dl, me, Z, P.pick(N.ms(o), vs), p), kf)
-
-def or.dup(t: Bool, -b: Bool) -> {Bool.or(t, b) == Bool.or(t, Bool.or(t, b)) : Bool}:
-  match t:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-# the code of a leaf pushes the arguments; it knows of one, or there is none
-def leaf.nil(me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +kd: List<&2, Cd.Def>, +o: Nv.Out, +vs: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KR(kd, SO(me, Z, Nv.Out.leaf(Nil{}, me, o), Nil{}, vs, Cd.Val.nil{}, kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf)):
-  match me:
-    case None{}:
-      K.kr.refl(kd, N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf))
-    case Some{+k}:
-      K.kr.of1(kd, SO(me, Z, Nv.Out.leaf(Nil{}, me, o), Nil{}, vs, Cd.Val.nil{}, kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf), L.leaf.tree(k, Z, o, kd, vs, Cd.Val.nil{}, kf))
 
 # at a leaf, the code knows of all arguments
 def all(p: Pd.Pn, Y: List<&2, Pd.FI>) -> Bool:
@@ -59,7 +44,7 @@ def leaf.k(p: Pd.Pn, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2
   K.KR(kd, SO(me, Z, Nv.Out.leaf(Pd.sd(p), me, o), Pd.sd(p), vs, Pd.pl(sg, p, Y), kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Pd.apf(sg, Pd.cat(Pd.flat(p), Y), kf))):
   match p Y:
     case Pd.Pn.args{Nil{}} Nil{}:
-      leaf.nil(me, Z, kd, o, vs, kf)
+      By.maybe(List<&2, Word(8n)>, me, me2 => K.KR(kd, SO(me2, Z, Nv.Out.leaf(Nil{}, me2, o), Nil{}, vs, Cd.Val.nil{}, kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf)), K.kr.refl(kd, N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf)), +k => K.kr.of1(kd, SO(Some{k}, Z, Nv.Out.leaf(Nil{}, Some{k}, o), Nil{}, vs, Cd.Val.nil{}, kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), kf), L.leaf.tree(k, Z, o, kd, vs, Cd.Val.nil{}, kf)))
     case Pd.Pn.args{Nil{}} Con{_, +Y2}:
       K.ff(K.KR(kd, SO(me, Z, Nv.Out.leaf(Nil{}, me, o), Nil{}, vs, Pd.pl(sg, p, Y), kf), N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Pd.apf(sg, Pd.cat(Nil{}, Y), kf))), ha)
     case Pd.Pn.args{Con{Pd.AI{+t, +q, +x}, +xs}} +Y0:
@@ -75,7 +60,7 @@ def leaf.k(p: Pd.Pn, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2
       +s2 = N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Con{Cd.Frame{Cd.Code.apply{Nv.Pend.is_raw(dl), Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(w)}, kf})
       %Pd.raw.cat(Pd.flat(p1), Y0) : K.KR(kd, SO(me, Z, Nv.Out.leaf(dl, me, o), dl, vs, Pd.pl(sg, p1, Y0), kf),
         N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Con{Cd.Frame{Cd.Code.apply{_, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(w)}, kf}))
-      %or.dup(t, Nv.Pend.is_raw(Pd.sdx(xs))) : K.KR(kd, SO(me, Z, Nv.Out.leaf(dl, me, o), dl, vs, Pd.pl(sg, p1, Y0), kf),
+      %By.bool(t, t2 => {Bool.or(t2, Nv.Pend.is_raw(Pd.sdx(xs))) == Bool.or(t2, Bool.or(t2, Nv.Pend.is_raw(Pd.sdx(xs)))) : Bool}, {==}, {==}) : K.KR(kd, SO(me, Z, Nv.Out.leaf(dl, me, o), dl, vs, Pd.pl(sg, p1, Y0), kf),
         N.St(Nv.Out.code(o), P.en1(P.pick(N.ms(o), vs)), Con{Cd.Frame{Cd.Code.apply{_, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(w)}, kf}))
       K.kr.of1(kd, SO(me, Z, Nv.Out.leaf(dl, me, o), dl, vs, Pd.pl(sg, p1, Y0), kf), s2, L.leaf.run(me, Z, Nv.Pend.two{t}, Pd.sdx(xs), o, kd, vs, Pd.pl(sg, p1, Y0), w, kf, Pd.flat.pl(p1, Y0, sg, tree, ds, h, {==})))
     case Pd.Pn.fds{+t, +q, +fs, +xs} +Y0:
@@ -105,17 +90,6 @@ def leaf.all(p: Pd.Pn, Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -u
     case Pd.Pn.fld{_, _, _, _, _, _} _ _:
       {==}
 
-def leaf.e(tree: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, +es: Gh.G, +xs: List<&2, Pd.AI>, -ys: List<&2, El.Arg>, +w: Nat, +F: Nat, +ea: {Pd.agx(xs) == ys : List<&2, El.Arg>},
-  ew: Gh.Imp(tree, {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), ys} : W.WR}), hw: {w == 1n+Wt.uw(u, Wt.gws(es), Pd.wX(xs, F)) : Nat}) ->
-  Kt.EL(tree, ds, El.Term.spine(ys, El.Term.subst(u, Gh.te(es), 0n)), w, W.WP(u, Gh.te(es), ys), u, es, xs, F):
-  match tree:
-    case True{}:
-      %Equal.sym(List<&2, El.Arg>, Pd.agx(xs), ys, ea) : {W.WP(u, Gh.te(es), ys) == W.WR.leaf{u, Gh.te(es), _} : W.WR}
-      ew
-    case False{}:
-      %ea : Cx.Pg<ds, El.Term.spine(_, El.Term.subst(u, Gh.te(es), 0n)), w, El.Term.spine(Pd.agx(xs), El.Term.subst(u, Gh.te(es), 0n)), Wt.uw(u, Wt.gws(es), Pd.wX(xs, F))>
-      Cx.Pg.same{{==}, 0n, hw}
-
 # the walk ends at u at once
 def k.leaf(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +u: Bk.Term, +p: Pd.Pn, hs: Gh.we(es, ds), +hp: Pd.POk(p, Y, Nv.Me.tree(me), ds), +hn: {Pd.not.fl(p) == True{} : Bool}, eo: LO(sg, u, Gh.tns(es), me, Pd.sd(p)),
   ew: Gh.Imp(Nv.Me.tree(me), {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}), hw: {w == Kt.uwP(u, es, p, Y, F) : Nat}, ha: {all(p, Y) == True{} : Bool}) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, u, es, p, w):
@@ -124,11 +98,7 @@ def k.leaf(+ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +
   Kt.KW.leaf{u, es, xs, hs, Pd.flat.ok(p, Y, Nv.Me.tree(me), ds, hp, hn),
     (%Equal.sym(Nv.Out, Pd.OU(sg, u, es, me, Pd.sd(p)), Nv.Out.leaf(Pd.sd(p), me, o), eo) : K.KR(kd, SO(me, Z, _, Pd.sd(p), Gh.val(sg, es), Pd.pl(sg, p, Y), kf), Pd.stE(sg, u, es, Pd.apf(sg, xs, kf)));
       leaf.k(p, me, Z, Y, sg, kd, o, Gh.val(sg, es), kf, Nv.Me.tree(me), ds, hp, hn, ha) : K.KR(kd, SO(me, Z, Pd.OU(sg, u, es, me, Pd.sd(p)), Pd.sd(p), Gh.val(sg, es), Pd.pl(sg, p, Y), kf), Pd.stE(sg, u, es, Pd.apf(sg, xs, kf)))),
-    leaf.e(Nv.Me.tree(me), ds, u, es, xs, Pd.ag(p, Y), w, F, Pd.flat.ag(p, Y, hn), ew, hw)}
-
-def vx.fst(+tree: Bool, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>, +Y: List<&2, Pd.FI>, +ds: List<&2, Bk.Def>, +h: Pd.XOk(Pd.cat(Pd.flat(Pd.Pn.two{t, q, r, a, b, xs}), Y), tree, ds)) -> Ev.Vx(tree, ds, El.Quan.fld(r, q), Gh.tm(a)):
-  ((+hv, +hw), _) = h
-  Kt.vx.of(tree, t, El.Quan.fld(r, q), a, ds, (hv, hw))
+    By.bool(Nv.Me.tree(me), tree => @ew2: Gh.Imp(tree, {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), Pd.ag(p, Y)} : W.WR}) -> Kt.EL(tree, ds, El.Term.spine(Pd.ag(p, Y), El.Term.subst(u, Gh.te(es), 0n)), w, W.WP(u, Gh.te(es), Pd.ag(p, Y)), u, es, xs, F), ew2 => (%Equal.sym(List<&2, El.Arg>, Pd.agx(xs), Pd.ag(p, Y), Pd.flat.ag(p, Y, hn)) : {W.WP(u, Gh.te(es), Pd.ag(p, Y)) == W.WR.leaf{u, Gh.te(es), _} : W.WR}; ew2), ew2 => (%Pd.flat.ag(p, Y, hn) : Cx.Pg<ds, El.Term.spine(_, El.Term.subst(u, Gh.te(es), 0n)), w, El.Term.spine(Pd.agx(xs), El.Term.subst(u, Gh.te(es), 0n)), Wt.uw(u, Wt.gws(es), Pd.wX(xs, F))>; Cx.Pg.same{{==}, 0n, hw}))(ew)}
 
 # Efq
 # ---
@@ -148,65 +118,11 @@ def k.efq(p: Pd.Pn, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, C
     case Pd.Pn.two{+t, +q, +r, +a, +b, +xs}:
       (+hq, +h1, +h2) = hp
       Kt.KW.none{(1n, {==}), Ev.efq.no(Nv.Me.tree(me), ds, Gh.te(es), El.Quan.fld(r, q), Gh.tm(a), Pd.agx(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y)),
-        vx.fst(Nv.Me.tree(me), t, q, r, a, b, xs, Y, ds, Pd.flat.ok(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds, (hq, h1, h2), {==})))}
+        {\{Tuple: \{Tuple: +hv => +hw2 => _ => Kt.vx.of(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds, (hv, hw2)); \{}}; \{}} : @+h3: Pd.XOk(Pd.cat(Pd.flat(Pd.Pn.two{t, q, r, a, b, xs}), Y), Nv.Me.tree(me), ds) -> Ev.Vx(Nv.Me.tree(me), ds, El.Quan.fld(r, q), Gh.tm(a))}(Pd.flat.ok(Pd.Pn.two{t, q, r, a, b, xs}, Y, Nv.Me.tree(me), ds, (hq, h1, h2), {==})))}
     case Pd.Pn.fds{+t, +q, +fs, +xs}:
       Pd.mn.no(Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Efq{}, es, Pd.Pn.fds{t, q, fs, xs}, w), Pd.flen(fs), hf)
     case Pd.Pn.fld{+t, +q, +r, +a, +fs, +xs}:
       Pd.mn.no(Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Efq{}, es, Pd.Pn.fld{t, q, r, a, fs, xs}, w), 1n+Pd.flen(fs), hf)
-
-# App: f and x run first
-# ----------------------
-
-def mode.mono(tree: Bool, tk: Bool, x: Bk.Term, +dead: Bool, -tn: List<&2, Bool>, e: {Nv.Call.mode(tk, Bool.or(tree, dead), x, tn) == Nv.Call.run{} : Nv.Call}, n: {Bool.and(Bool.or(tree, dead), Bool.and(tk, Mk.is_var(x))) == False{} : Bool}) ->
-  {Nv.Call.mode(tk, dead, x, tn) == Nv.Call.run{} : Nv.Call}:
-  match tree tk x:
-    case False{} _ _:
-      e
-    case True{} False{} +y:
-      Mk.cm.f(y, dead, tn)
-    case True{} True{} Bk.Term.Var{_}:
-      K.ft({Nv.Call.mode(tree, dead, x, tn) == Nv.Call.run{} : Nv.Call}, n)
-    case True{} True{} Bk.Term.Ref{_}:
-      {==}
-    case True{} True{} Bk.Term.Ann{_, _}:
-      {==}
-    case True{} True{} Bk.Term.Let{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Typ{_}:
-      {==}
-    case True{} True{} Bk.Term.Min{_, _}:
-      {==}
-    case True{} True{} Bk.Term.All{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Lam{_, _}:
-      {==}
-    case True{} True{} Bk.Term.App{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Sig{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Tup{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Prj{_}:
-      {==}
-    case True{} True{} Bk.Term.Enu{_}:
-      {==}
-    case True{} True{} Bk.Term.Lab{_}:
-      {==}
-    case True{} True{} Bk.Term.Mat{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Efq{}:
-      {==}
-    case True{} True{} Bk.Term.Eql{_, _, _}:
-      {==}
-    case True{} True{} Bk.Term.Rfl{}:
-      {==}
-    case True{} True{} Bk.Term.Rwt{_, _, _}:
-      {==}
-
-def app.leaf(+me: Maybe<&2, List<&2, Word(8n)>>, +dead: Bool, +dl: List<&2, Nv.Pend>, f: Nv.Out, x: Nv.Out) -> {Nv.App.out(me, Nv.Call.run{}, dead, dl, f, x) == Nv.Out.leaf(dl, me, Nv.App.out(None{}, Nv.Call.run{}, dead, Nil{}, f, x)) : Nv.Out}:
-  match f x:
-    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
-      {==}
 
 def AO(+sg: Nm.Trie<Nv.Sig>, +q: Bk.Quan, +f: Bk.Term, x: Bk.Term, +tn: List<&2, Bool>, +me: Maybe<&2, List<&2, Word(8n)>>, +dl: List<&2, Nv.Pend>, +o: Nv.Call) -> Nv.Out:
   Nv.App.out(me, o, Cd.Quan.is_dead(q), dl, Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{El.Term.takes(El.Term.head(f))}, Nv.Call.args(o, dl)), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))
@@ -216,57 +132,53 @@ def app.lo(+sg: Nm.Trie<Nv.Sig>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +tn: Lis
   LO(sg, Bk.Term.App{q, f, x}, tn, me, dl):
   +tk = El.Term.takes(El.Term.head(f))
   %Equal.sym(Nv.Call, Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), Cd.Quan.is_dead(q)), x, tn), Nv.Call.run{}, e) : {AO(sg, q, f, x, tn, me, dl, _) == Nv.Out.leaf(dl, me, AO(sg, q, f, x, tn, None{}, Nil{}, Nv.Call.mode(tk, Cd.Quan.is_dead(q), x, tn))) : Nv.Out}
-  %Equal.sym(Nv.Call, Nv.Call.mode(tk, Cd.Quan.is_dead(q), x, tn), Nv.Call.run{}, mode.mono(Nv.Me.tree(me), tk, x, Cd.Quan.is_dead(q), tn, e, n)) : {AO(sg, q, f, x, tn, me, dl, Nv.Call.run{}) == Nv.Out.leaf(dl, me, AO(sg, q, f, x, tn, None{}, Nil{}, _)) : Nv.Out}
-  app.leaf(me, Cd.Quan.is_dead(q), dl, Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))
-
-def app.wp(x: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +e: List<&2, Bk.Term>, +ys: List<&2, El.Arg>, n: {Bool.and(El.Term.takes(El.Term.head(f)), Mk.is_var(x)) == False{} : Bool}) ->
-  {W.WP(Bk.Term.App{q, f, x}, e, ys) == W.WR.leaf{Bk.Term.App{q, f, x}, e, ys} : W.WR}:
-  match x:
-    case Bk.Term.Var{+v}:
-      %Equal.sym(Bool, El.Term.takes(El.Term.head(f)), False{}, Ev.and.t(El.Term.takes(El.Term.head(f)), n)) :
-        {W.WP.app(_, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, ys}), Bk.Term.App{q, f, x}, e, ys) == W.WR.leaf{Bk.Term.App{q, f, x}, e, ys} : W.WR}
-      {==}
-    case Bk.Term.Ref{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
+  %Equal.sym(Nv.Call, Nv.Call.mode(tk, Cd.Quan.is_dead(q), x, tn), Nv.Call.run{}, {\{False: _ => _ => e2 => n2 => e2; \{True: \{False: +y => e2 => n2 => Mk.cm.f(y, Cd.Quan.is_dead(q), tn); \{True: \{Bk.Term.Var: +w109 => e2 => n2 => K.ft({Nv.Call.mode(True{}, Cd.Quan.is_dead(q), Bk.Term.Var{w109}, tn) == Nv.Call.run{} : Nv.Call}, n2); \{Bk.Term.Ref: _ => e2 => n2 => {==}; \{Bk.Term.Ann: _ => _ => e2 => n2 => {==}; \{Bk.Term.Let: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Typ: _ => e2 => n2 => {==}; \{Bk.Term.Min: _ => _ => e2 => n2 => {==}; \{Bk.Term.All: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Lam: _ => _ => e2 => n2 => {==}; \{Bk.Term.App: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Sig: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Tup: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Prj: _ => e2 => n2 => {==}; \{Bk.Term.Enu: _ => e2 => n2 => {==}; \{Bk.Term.Lab: _ => e2 => n2 => {==}; \{Bk.Term.Mat: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Efq: e2 => n2 => {==}; \{Bk.Term.Eql: _ => _ => _ => e2 => n2 => {==}; \{Bk.Term.Rfl: e2 => n2 => {==}; \{Bk.Term.Rwt: _ => _ => _ => e2 => n2 => {==}; \{}}}}}}}}}}}}}}}}}}}}; \{}}}; \{}}} : @tree2: Bool -> @tk2: Bool -> @x2: Bk.Term -> @e2: {Nv.Call.mode(tk2, Bool.or(tree2, Cd.Quan.is_dead(q)), x2, tn) == Nv.Call.run{} : Nv.Call} -> @n2: {Bool.and(Bool.or(tree2, Cd.Quan.is_dead(q)), Bool.and(tk2, Mk.is_var(x2))) == False{} : Bool} -> {Nv.Call.mode(tk2, Cd.Quan.is_dead(q), x2, tn) == Nv.Call.run{} : Nv.Call}}(Nv.Me.tree(me), tk, x, e, n)) : {AO(sg, q, f, x, tn, me, dl, Nv.Call.run{}) == Nv.Out.leaf(dl, me, AO(sg, q, f, x, tn, None{}, Nil{}, _)) : Nv.Out}
+  {\{Nv.Out: _ => _ => _ => _ => _ => \{Nv.Out: _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @f2: Nv.Out -> @x3: Nv.Out -> {Nv.App.out(me, Nv.Call.run{}, Cd.Quan.is_dead(q), dl, f2, x3) == Nv.Out.leaf(dl, me, Nv.App.out(None{}, Nv.Call.run{}, Cd.Quan.is_dead(q), Nil{}, f2, x3)) : Nv.Out}}(Nv.Term.out(sg, f, tn, None{}, Some{tk}, Nil{}), Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}))
 
 def app.ew(tree: Bool, +x: Bk.Term, +q: Bk.Quan, +f: Bk.Term, +e: List<&2, Bk.Term>, +ys: List<&2, El.Arg>, n: {Bool.and(Bool.or(tree, Cd.Quan.is_dead(q)), Bool.and(El.Term.takes(El.Term.head(f)), Mk.is_var(x))) == False{} : Bool}) ->
   Gh.Imp(tree, {W.WP(Bk.Term.App{q, f, x}, e, ys) == W.WR.leaf{Bk.Term.App{q, f, x}, e, ys} : W.WR}):
   match tree:
     case True{}:
-      app.wp(x, q, f, e, ys, n)
+      match x:
+        case Bk.Term.Var{+v}:
+          %Equal.sym(Bool, El.Term.takes(El.Term.head(f)), False{}, Ev.and.t(El.Term.takes(El.Term.head(f)), n)) :
+            {W.WP.app(_, W.WP(f, e, Con{El.Arg{q, El.Env.sub(e, v)}, ys}), Bk.Term.App{q, f, x}, e, ys) == W.WR.leaf{Bk.Term.App{q, f, x}, e, ys} : W.WR}
+          {==}
+        case Bk.Term.Ref{_}:
+          {==}
+        case Bk.Term.Ann{_, _}:
+          {==}
+        case Bk.Term.Let{_, _, _}:
+          {==}
+        case Bk.Term.Typ{_}:
+          {==}
+        case Bk.Term.Min{_, _}:
+          {==}
+        case Bk.Term.All{_, _, _}:
+          {==}
+        case Bk.Term.Lam{_, _}:
+          {==}
+        case Bk.Term.App{_, _, _}:
+          {==}
+        case Bk.Term.Sig{_, _, _}:
+          {==}
+        case Bk.Term.Tup{_, _, _}:
+          {==}
+        case Bk.Term.Prj{_}:
+          {==}
+        case Bk.Term.Enu{_}:
+          {==}
+        case Bk.Term.Lab{_}:
+          {==}
+        case Bk.Term.Mat{_, _, _}:
+          {==}
+        case Bk.Term.Efq{}:
+          {==}
+        case Bk.Term.Eql{_, _, _}:
+          {==}
+        case Bk.Term.Rfl{}:
+          {==}
+        case Bk.Term.Rwt{_, _, _}:
+          {==}
     case False{}:
       {==}

@@ -14,6 +14,7 @@ import ./val_kit.bend as Vk
 import ./tab_kit.bend as K
 import ./tab_names.bend as N
 import ./tab_syms.bend as S
+import ../../../Shared/proofs/split.bend as By
 
 type Form is Data:
   Form.lab{}
@@ -69,25 +70,6 @@ def flow.form(v: Fl.Val) -> Form:
 
 def Of(-u: Cd.Val, -k: Form) -> Data:
   {form(u) == k : Form}
-
-def nat.kind(n: Nat) -> Of(D.K.nat(n), Form.pair{}):
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def word.kind(n: Nat, w: Word(n)) -> Of(D.K.word(n, w), Form.pair{}):
-  match n w:
-    case 0n _:
-      {==}
-    case 1n+_ WCon{_, _}:
-      {==}
-
-def u32.kind(x: U32) -> Of(D.K.u32(x), Form.pair{}):
-  match x:
-    case U32{_}:
-      {==}
 
 def fun.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -d: Bool, -u: Cd.Val, h: R.Is(D.Fun.den.body(b, kd, r, d), u)) -> Of(u, Form.fun{}):
   match b:
@@ -163,11 +145,11 @@ def kind(v: Fl.Val, +E: D.Env, +u: Cd.Val, d: R.Is(D.Val.den(E, v), u)) -> Of(u,
     case Fl.Val.ctor{+k, +vs}:
       Vk.ctor.use(k, D.Val.den(E, vs), z => Of(z, Form.pair{}), u, d, zs => i => t => {==})
     case Fl.Val.nat{+n}:
-      Vk.is.use(D.K.nat(n), z => Of(z, Form.pair{}), u, d, nat.kind(n))
+      Vk.is.use(D.K.nat(n), z => Of(z, Form.pair{}), u, d, By.nat(n, n2 => Of(D.K.nat(n2), Form.pair{}), {==}, _ => {==}))
     case Fl.Val.u32{+x}:
-      Vk.is.use(D.K.u32(x), z => Of(z, Form.pair{}), u, d, u32.kind(x))
+      Vk.is.use(D.K.u32(x), z => Of(z, Form.pair{}), u, d, {\{U32: _ => {==}; \{}} : @x2: U32 -> Of(D.K.u32(x2), Form.pair{})}(x))
     case Fl.Val.word{+n, +w}:
-      Vk.is.use(D.K.word(n, w), z => Of(z, Form.pair{}), u, d, word.kind(n, w))
+      Vk.is.use(D.K.word(n, w), z => Of(z, Form.pair{}), u, d, {\{Zero: _ => {==}; \{Succ: _ => \{WCon: _ => _ => {==}; \{}}; \{}}} : @n3: Nat -> @w2: Word(n3) -> Of(D.K.word(n3, w2), Form.pair{})}(n, w))
     case Fl.Val.odd{_}:
       K.no(Of(u, Form.pair{}), u, d)
     case Fl.Val.fun{+f, +vs}:

@@ -31,9 +31,6 @@ import ./solver_core.bend as Co
 # The new session gets the core that stays from the last one, and a page with no fuel leaves it as it is, so the next
 # page of both asks the same core.
 
-def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
-
 def Held(X: Type) -> Type:
   P.Held(X)
 
@@ -43,12 +40,6 @@ def idle(c: V.Compiled, +qs: List<&2, D.Question>, +again: Bool, -st: V.Stay) ->
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def ran_idle(+c: V.Compiled, +qs: List<&2, D.Question>, +again: Bool, -st: V.Stay) -> {P.Ran(c, 0, qs, again, st) == V.Paid{c, 0} : V.Paid}:
-  Equal.cong(V.Paid & V.Stay, V.Paid, z => Pair.fst(V.Paid, V.Stay, z), V.Compiled.work(c, 0, qs, again, st), (V.Paid{c, 0}, st), idle(c, qs, again, st))
-
-def stays_idle(+c: V.Compiled, +qs: List<&2, D.Question>, +again: Bool, -st: V.Stay) -> {P.Stays(c, 0, qs, again, st) == st : V.Stay}:
-  Equal.cong(V.Paid & V.Stay, V.Stay, z => Pair.snd(V.Paid, V.Stay, z), V.Compiled.work(c, 0, qs, again, st), (V.Paid{c, 0}, st), idle(c, qs, again, st))
-
 # the page of the new session with the fuel, from s3 that is near the instance s2 of the last one, with the same core that stays
 def goes_at(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +over: Nm.Trie<Bool>, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +tt: Sp.Tried.Ok(i, t), +w1: Ad.Wld(i, t), +s3: V.Compiled, held: Held(X), +batch: List<&2, D.Question>, +left: List<&2, D.Question>, -next: Nat, +b: U32, +l1: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
   +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Ad.Closed(i, pk), +read: Lst.Reads(cm, Ad.Part(i, pk)), +fi: Sp.Stay.Fits(i, Ad.S0(cm, pk, i)), f3: Al.Fit<i, s3>, nr: U.Near(Al.Comp(i, over, t, more, turns), s3),
@@ -56,7 +47,7 @@ def goes_at(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
   Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s3, batch, batch, 0n, True{}}, held, Ad.S0(cm, pk, i)}, b, l3), q, n):
   +d = Al.Comp(i, over, G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), more, turns)
   +u = U32.min(U32.from_nat(Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))), b)
-  +hy : Is(Nat.is_le(Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), U32.to_nat(b))) = Br.all_least(U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), Ad.S0(cm, pk, i))
+  +hy : {Nat.is_le(Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), U32.to_nat(b)) == True{} : Bool} = Br.all_least(U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, True{}, Co.Fits(i), Ad.S0(cm, pk, i))
   +oy : Sp.Tried.Ok(i, G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))) = (%Ad.worked_is(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))) : Wk.Worked.Ok(i, _); Ad.w_ok(i, t, Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)), Ad.went(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i), tt, Ad.ok_at(cm, pk, i, closed, read, fi), w1)))
   +cp = {Ad.Copy{pk, closed, Lst.Copy{cm, {==}, read}, fi} : Ad.Copy<Ad.S0(cm, pk, i), i>}
   h2 : Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, Ad.Of((V.Worked{Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))}, Ad.Snd(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), i, over, more, turns, b)), held, batch, True{}), batch, left, next, True{}, l1, Pair.snd(V.Paid, V.Stay, Ad.Of((V.Worked{Br.Worked.n(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), G.Worked.t(Ad.Fst(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))))}, Ad.Snd(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i)))), i, over, more, turns, b))), q, n) = (%Ad.pair_of(Ad.All(U32.to_nat(b), t, i, over, batch, True{}, Ad.S0(cm, pk, i))) : Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, Ad.Of(_, i, over, more, turns, b)), held, batch, True{}), batch, left, next, True{}, l1, Pair.snd(V.Paid, V.Stay, Ad.Of(_, i, over, more, turns, b))), q, n); h)
@@ -104,9 +95,9 @@ def took_at(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
       +s3 = P.Seen(s2, batch, l2)
       %Equal.sym(P.Solved(X), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s2, batch, batch, 0n, False{}}, held, Ad.S0(cm, pk, i)}, 0, l2), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, P.Ran(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), held, batch, False{}), batch, batch, 0n, False{}, l2, P.Stays(s2, 0, batch, False{}, Ad.S0(cm, pk, i))), P.paged(~X, ~make, ~edit, ~propose, ~steps, s2, held, batch, batch, 0n, False{}, 0, l2, Ad.S0(cm, pk, i))) :
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), _, s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
-      %Equal.sym(V.Paid, P.Ran(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), V.Paid{s2, 0}, ran_idle(s2, batch, False{}, Ad.S0(cm, pk, i))) :
+      %Equal.sym(V.Paid, P.Ran(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), V.Paid{s2, 0}, Equal.cong(V.Paid & V.Stay, V.Paid, z => Pair.fst(V.Paid, V.Stay, z), V.Compiled.work(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), (V.Paid{s2, 0}, Ad.S0(cm, pk, i)), idle(s2, batch, False{}, Ad.S0(cm, pk, i)))) :
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, _, held, batch, False{}), batch, batch, 0n, False{}, l2, P.Stays(s2, 0, batch, False{}, Ad.S0(cm, pk, i))), s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
-      %Equal.sym(V.Stay, P.Stays(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), Ad.S0(cm, pk, i), stays_idle(s2, batch, False{}, Ad.S0(cm, pk, i))) :
+      %Equal.sym(V.Stay, P.Stays(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), Ad.S0(cm, pk, i), Equal.cong(V.Paid & V.Stay, V.Stay, z2 => Pair.snd(V.Paid, V.Stay, z2), V.Compiled.work(s2, 0, batch, False{}, Ad.S0(cm, pk, i)), (V.Paid{s2, 0}, Ad.S0(cm, pk, i)), idle(s2, batch, False{}, Ad.S0(cm, pk, i)))) :
         Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), P.After(X, P.Work(~X, ~make, ~edit, ~propose, ~steps, V.Paid{s2, 0}, held, batch, False{}), batch, batch, 0n, False{}, l2, _), s => Ad.HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, b, l3), q, n))
       begins(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(U32.to_nat(m), batch), s3, held, batch, Nat.add(0n, U32.to_nat(m)), P.The(s3, batch, 0n, l2), 0, Ad.S0(cm, pk, i), b, l3, q, n,
         goes(~X, ~make, ~edit, ~propose, ~steps, i, s2, r2, s3, Al.fit_seen(i, s2, U32.to_nat(m), batch, Al.fit_of(i, s2, r2)), Al.near_back(s3, s2, Al.seen_near(s2, U32.to_nat(m), batch)), held, batch, left, next, b, l1, l3, q, n, k, cm, pk, closed, read, fi, h))
@@ -169,13 +160,6 @@ def takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
       %eb : Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, left, next, again}, held, st}, a, l0), s => Then(~X, ~make, ~edit, ~propose, ~steps, s, _, implied, b, l1, l2, l3, q, n))
       takes_kept(~X, ~make, ~edit, ~propose, ~steps, i, c, r, held, asked, left, next, again, st, Ad.copy_of(st, i, hst), a, b, l0, l1, l2, l3, implied, q, n, k)
 
-def u32_eq_of_zero(+b2: U32, +b: U32, eb: {U32.to_nat(b2) == Nat.add(U32.to_nat(b), U32.to_nat(0)) : Nat}) -> {b2 == b : U32}:
-  +e1 = Equal.trans(Nat, U32.to_nat(b2), Nat.add(U32.to_nat(b), 0n), U32.to_nat(b), eb, K.add.zero(U32.to_nat(b)))
-  Equal.trans(U32, b2, U32.from_nat(U32.to_nat(b2)), b,
-    Equal.sym(U32, U32.from_nat(U32.to_nat(b2)), b2, Sn.from.to(b2)),
-    Equal.trans(U32, U32.from_nat(U32.to_nat(b2)), U32.from_nat(U32.to_nat(b)), b,
-      Equal.cong(Nat, U32, x => U32.from_nat(x), U32.to_nat(b2), U32.to_nat(b), e1), Sn.from.to(b)))
-
 def takes_at_b2(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, hs: Sp.Session.Serves(X, s, i, batch, implied), +a: U32, +b: U32, +b2: U32, eb: {b2 == b : U32}, l0: Contract.Limits, +l1: Contract.Limits, l2: Contract.Limits, +l3: Contract.Limits, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n)) ->
   Sl.Takes.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, a, l0), next =>
     Sl.Has.Next(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows, F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, next, b, l1), q, n) ->
@@ -191,4 +175,4 @@ def takes_at_b2(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change ->
 
 def law_takes(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Takes(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
   +i => +batch => implied => +q => +n => k => s => hs => +a => +b => +b2 => eb => l0 => +l1 => l2 => +l3 =>
-    takes_at_b2(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, b2, u32_eq_of_zero(b2, b, eb), l0, l1, l2, l3, q, n, k)
+    takes_at_b2(~X, ~make, ~edit, ~propose, ~steps, s, i, batch, implied, hs, a, b, b2, (+e1 = Equal.trans(Nat, U32.to_nat(b2), Nat.add(U32.to_nat(b), 0n), U32.to_nat(b), eb, K.add.zero(U32.to_nat(b))); Equal.trans(U32, b2, U32.from_nat(U32.to_nat(b2)), b, Equal.sym(U32, U32.from_nat(U32.to_nat(b2)), b2, Sn.from.to(b2)), Equal.trans(U32, U32.from_nat(U32.to_nat(b2)), U32.from_nat(U32.to_nat(b)), b, Equal.cong(Nat, U32, x => U32.from_nat(x), U32.to_nat(b2), U32.to_nat(b), e1), Sn.from.to(b)))), l0, l1, l2, l3, q, n, k)

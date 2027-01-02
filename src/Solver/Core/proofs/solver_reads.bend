@@ -7,6 +7,7 @@ import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
+import ../../../Shared/proofs/split.bend as By
 
 # A caller reads all that a page says: Law.Reads
 # ==============================================
@@ -35,11 +36,6 @@ def nothing(-G: Type, -y: V.Say, h: {None{} == Some{y} : Maybe<&2, V.Say>}) -> G
 type Spot<-says: List<&2, V.Say>, -from: Nat, -at: Nat, -y: V.Say> is Data:
   Spot{j: Nat, ej: {Nat.add(from, j) == at : Nat}, get: {List.get(&2, V.Say, says, j) == Some{y} : Maybe<&2, V.Say>}}
 
-def spot_succ(-f: Nat, -says: List<&2, V.Say>, -a: Nat, -y: V.Say, s: Spot<says, f, a, y>) -> Spot<says, 1n+f, 1n+a, y>:
-  match s:
-    case Spot{+j, ej, get}:
-      Spot{j, Equal.cong(Nat, Nat, x => 1n+x, Nat.add(f, j), a, ej), get}
-
 def spot(from: Nat, -says: List<&2, V.Say>, at: Nat, -y: V.Say, e: {V.Says.at(says, from, at) == Some{y} : Maybe<&2, V.Say>}) -> Spot<says, from, at, y>:
   match from at:
     case 0n at:
@@ -47,7 +43,7 @@ def spot(from: Nat, -says: List<&2, V.Say>, at: Nat, -y: V.Say, e: {V.Says.at(sa
     case 1n+f 0n:
       nothing(Spot<says, 1n+f, 0n, y>, y, e)
     case 1n+f 1n+a:
-      spot_succ(f, says, a, y, spot(f, says, a, y, e))
+      {\{Spot: +j => ej => get => Spot{j, Equal.cong(Nat, Nat, x => 1n+x, Nat.add(f, j), a, ej), get}; \{}} : @s2: Spot<says, f, a, y> -> Spot<says, 1n+f, 1n+a, y>}(spot(f, says, a, y, e))
 
 def spot_at(from: Nat, -says: List<&2, V.Say>, -j: Nat, -y: V.Say, get: {List.get(&2, V.Say, says, j) == Some{y} : Maybe<&2, V.Say>}) -> {V.Says.at(says, from, Nat.add(from, j)) == Some{y} : Maybe<&2, V.Say>}:
   match from:
@@ -56,23 +52,13 @@ def spot_at(from: Nat, -says: List<&2, V.Say>, -j: Nat, -y: V.Say, get: {List.ge
     case 1n+f:
       spot_at(f, says, j, y, get)
 
-# The rows
-# --------
-
-def Say.or(m: Maybe<&2, V.Say>, x: V.Say) -> V.Say:
-  match m:
-    case Some{y}:
-      y
-    case None{}:
-      x
-
 def listed(says: List<&2, V.Say>, +from: Nat, j: Nat, -y: V.Say, get: {List.get(&2, V.Say, says, j) == Some{y} : Maybe<&2, V.Say>}) -> Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, Nat.add(from, j))):
   match says j:
     case Nil{} +j:
       nothing(Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, Nat.add(from, j))), y, get)
     case Con{+x, _} 0n:
       %Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
-      Inl{Equal.cong(Maybe<&2, V.Say>, Sl.Row, m => V.Say.row(Say.or(m, x), from), Some{x}, Some{y}, get)}
+      Inl{Equal.cong(Maybe<&2, V.Say>, Sl.Row, m => V.Say.row(By.maybe(V.Say, m, m2 => V.Say, x, y2 => y2), from), Some{x}, Some{y}, get)}
     case Con{_, +rest} 1n++p:
       %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), add_succ(from, p)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
       Inr{listed(rest, 1n+from, p, y, get)}
@@ -81,11 +67,6 @@ def listed(says: List<&2, V.Say>, +from: Nat, j: Nat, -y: V.Say, get: {List.get(
 type Row.Of<-says: List<&2, V.Say>, -from: Nat, -r: Sl.Row> is Data:
   Row.Of{j: Nat, y: V.Say, get: {List.get(&2, V.Say, says, j) == Some{y} : Maybe<&2, V.Say>}, er: {V.Say.row(y, Nat.add(from, j)) == r : Sl.Row}}
 
-def row_next(-x: V.Say, -rest: List<&2, V.Say>, +from: Nat, -r: Sl.Row, h: Row.Of<rest, 1n+from, r>) -> Row.Of<Con{x, rest}, from, r>:
-  match h:
-    case Row.Of{+j, +y, get, er}:
-      Row.Of{1n+j, y, get, (%Equal.sym(Nat, Nat.add(from, 1n+j), 1n+Nat.add(from, j), add_succ(from, j)) : {V.Say.row(y, _) == r : Sl.Row}; er)}
-
 def row_of(says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, l: Sl.Lists(Sl.Row, V.Says.rows(says, from), r)) -> Row.Of<says, from, r>:
   match says l:
     case Nil{} l:
@@ -93,7 +74,7 @@ def row_of(says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, l: Sl.Lists(Sl.Row, V.
     case Con{+x, _} Inl{e}:
       Row.Of{0n, x, {==}, (%Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : {V.Say.row(x, _) == r : Sl.Row}; e)}
     case Con{x, rest} Inr{m}:
-      row_next(x, rest, from, r, row_of(rest, 1n+from, r, m))
+      {\{Row.Of: +j => +y => get => er => Row.Of{1n+j, y, get, (%Equal.sym(Nat, Nat.add(from, 1n+j), 1n+Nat.add(from, j), add_succ(from, j)) : {V.Say.row(y, _) == r : Sl.Row}; er)}; \{}} : @h2: Row.Of<rest, 1n+from, r> -> Row.Of<Con{x, rest}, from, r>}(row_of(rest, 1n+from, r, m))
 
 # The page
 # --------

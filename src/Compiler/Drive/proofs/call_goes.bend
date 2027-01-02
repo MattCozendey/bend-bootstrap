@@ -34,6 +34,7 @@ import ./call_words.bend as Wo
 # --------------------------
 
 # the name of the value p
+
 def ent(p: Nat) -> Dr.Ent:
   Dr.Ent{Some{Fl.Atom.loc{p}}, Dr.Node.any{}, Dr.Sort.any{}, None{}}
 
@@ -112,6 +113,13 @@ def cut.zero(gs: D.Rho()) -> {Nil{} == cut(gs, 0n) : D.Rho()}:
     case Con{_, _}:
       {==}
 
+def rest(gs: D.Rho()) -> D.Rho():
+  match gs:
+    case Con{_, t}:
+      t
+    case Nil{}:
+      gs
+
 def cut.next(gs: D.Rho(), p: Nat, h: R.True(Nat.is_lt(p, D.Rho.length(gs)))) -> {D.Rho.snoc(cut(gs, p), D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}:
   match gs p:
     case Nil{} +q:
@@ -157,34 +165,13 @@ def past.zero(gs: D.Rho()) -> {past(gs, 0n) == gs : D.Rho()}:
     case Con{_, _}:
       {==}
 
-def is_con(gs: D.Rho()) -> Bool:
-  match gs:
-    case Con{_, _}:
-      True{}
-    case Nil{}:
-      False{}
-
-def head(gs: D.Rho()) -> Maybe<&2, Cd.Val>:
-  match gs:
-    case Con{v, _}:
-      v
-    case Nil{}:
-      None{}
-
-def rest(gs: D.Rho()) -> D.Rho():
-  match gs:
-    case Con{_, t}:
-      t
-    case Nil{}:
-      gs
-
 # the name i stands for the first one of the values from i on
 def past.at(gs: D.Rho(), i: Nat, -v: Maybe<&2, Cd.Val>, -q: D.Rho(), +e: {past(gs, i) == Con{v, q} : D.Rho()}) -> R.P2({D.Rho.at(gs, i) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == q : D.Rho()}):
   match gs i:
     case Nil{} +j:
-      K.ff(R.P2({D.Rho.at(gs, j) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+j) == q : D.Rho()}), Equal.cong(D.Rho(), Bool, z => is_con(z), gs, Con{v, q}, e))
+      K.ff(R.P2({D.Rho.at(gs, j) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+j) == q : D.Rho()}), Equal.cong(D.Rho(), Bool, z => {\{Con: _ => _ => True{}; \{Nil: False{}; \{}}} : @gs2: D.Rho() -> Bool}(z), gs, Con{v, q}, e))
     case Con{+w, +t} 0n:
-      (Equal.cong(D.Rho(), Maybe<&2, Cd.Val>, z => head(z), gs, Con{v, q}, e),
+      (Equal.cong(D.Rho(), Maybe<&2, Cd.Val>, z => {\{Con: v2 => _ => v2; \{Nil: None{}; \{}}} : @gs3: D.Rho() -> Maybe<&2, Cd.Val>}(z), gs, Con{v, q}, e),
         Equal.trans(D.Rho(), past(t, 0n), t, q, past.zero(t), Equal.cong(D.Rho(), D.Rho(), z => rest(z), gs, Con{v, q}, e)))
     case Con{_, +t} 1n+(+j):
       past.at(t, j, v, q, e)

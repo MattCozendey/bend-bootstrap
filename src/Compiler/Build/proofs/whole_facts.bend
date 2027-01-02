@@ -30,6 +30,7 @@ import ../../Facts/proofs/groups.bend as Gr
 import ../../Facts/proofs/bridge.bend as Br
 import ../impl.bend as Bd
 import ./whole_bytes.bend as B
+import ../../../Shared/proofs/split.bend as By
 
 # What the solver's answer gives
 # ------------------------------
@@ -101,25 +102,6 @@ def main.af(m: Maybe<&2, Bk.Def>, +k: U32, +n: Nat, +t: Nm.Trie<Bk.Def>, em: {Nm
         (%Li.walk(n, t) : {F.Question.whole(F.Walk.question(T, _, on)) == True{} : Bool};
           (%en : {F.Question.whole(F.Walk.question(T, F.Links.walk(_, ls), on)) == True{} : Bool}; hw : {F.Question.whole(F.Walk.question(T, F.Links.walk(n, ls), on)) == True{} : Bool})))
 
-def if.af(k: Nat, +t: Nm.Trie<Bk.Def>, +n: Nat, en: {F.Walk.room() == n : Nat}, h: {F.Found.if(k, u => t) == True{} : Bool}, hw: {F.Question.whole(F.Links.question(F.Trie.links(t))) == True{} : Bool}) -> Use2<t, n>:
-  match k:
-    case 0n:
-      K.ff(Use2<t, n>, h)
-    case 1n++p:
-      main.af(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t), U32.from_nat(1n+p), n, t, {==}, en, F.Links.on(F.Link.starts(F.Link.may(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), t))), F.Trie.links(t)),
-        (%Li.get.links(t, Pg.Program.name.main()) : {F.Question.is_found(U32.from_nat(1n+p), F.Main.question(_, F.Trie.links(t), F.Links.on(F.Link.starts(_), F.Trie.links(t)))) == True{} : Bool}; h),
-        (%Li.get.links(t, Pg.Program.name.main()) : {F.Question.whole(F.Main.question(_, F.Trie.links(t), F.Links.on(F.Link.starts(_), F.Trie.links(t)))) == True{} : Bool}; hw))
-
-# Names
-# -----
-
-def then.l(a: Bool, -b: Unit -> Bool, h: {F.And.then(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def back.get(out: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +j: Nat) -> {List.get(&2, Bk.Def, F.Defs.back(out, xs), Nat.add(K.len(Bk.Def, out), j)) == List.get(&2, Bk.Def, xs, j) : Maybe<&2, Bk.Def>}:
   match out:
     case Nil{}:
@@ -128,78 +110,20 @@ def back.get(out: List<&2, Bk.Def>, +xs: List<&2, Bk.Def>, +j: Nat) -> {List.get
       %K.add.succ(K.len(Bk.Def, r), j) : {List.get(&2, Bk.Def, F.Defs.back(r, Con{d, xs}), _) == List.get(&2, Bk.Def, xs, j) : Maybe<&2, Bk.Def>}
       back.get(r, Con{d, xs}, 1n+j)
 
-def idx.first(m: Maybe<&2, Bk.Def>) -> Maybe<Bk.Def>:
-  match m:
-    case Some{_}:
-      m
-    case None{}:
-      m
-
-def idx.next(m: Maybe<&2, Nat>, +n0: List<&2, Word(8n)>, +T1: Bk.Term, +v1: Bk.Term, +o1: Bool, +rest: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +i: Nat, -d: Bk.Def, +em: {Lv.Book.index(rest, k) == m : Maybe<&2, Nat>},
-  hi: {Lv.Book.index.if(False{}, m) == Some{i} : Maybe<&2, Nat>}, hg: {List.get(&2, Bk.Def, Con{Bk.Def{n0, T1, v1, o1}, rest}, i) == Some{d} : Maybe<&2, Bk.Def>},
-  rec: @+i0: Nat -> {Lv.Book.index(rest, k) == Some{i0} : Maybe<&2, Nat>} -> {List.get(&2, Bk.Def, rest, i0) == Some{d} : Maybe<&2, Bk.Def>} -> {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}) ->
-  {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}:
-  match m:
-    case None{}:
-      K.none.some(Nat, {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}, i, hi)
-    case Some{+i0}:
-      rec(i0, em, (%Equal.sym(Nat, 1n+i0, i, K.some.inj(Nat, 1n+i0, i, hi)) : {List.get(&2, Bk.Def, Con{Bk.Def{n0, T1, v1, o1}, rest}, _) == Some{d} : Maybe<&2, Bk.Def>}; hg))
-    
-def idx.at(b: Bool, +n: List<&2, Word(8n)>, +T0: Bk.Term, +v: Bk.Term, +o: Bool, +rest: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +i: Nat, -d: Bk.Def, +eb: {Sd.Name.is_eq(n, k) == b : Bool},
-  hi: {Lv.Book.index.if(b, Lv.Book.index(rest, k)) == Some{i} : Maybe<&2, Nat>}, hg: {List.get(&2, Bk.Def, Con{Bk.Def{n, T0, v, o}, rest}, i) == Some{d} : Maybe<&2, Bk.Def>},
-  rec: @+i0: Nat -> {Lv.Book.index(rest, k) == Some{i0} : Maybe<&2, Nat>} -> {List.get(&2, Bk.Def, rest, i0) == Some{d} : Maybe<&2, Bk.Def>} -> {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}) ->
-  {Ev.Book.get.if(b, Bk.Def{n, T0, v, o}, Ev.Book.get(rest, k)) == Some{d} : Maybe<Bk.Def>}:
-  match b:
-    case True{}:
-      Equal.cong(Maybe<&2, Bk.Def>, Maybe<Bk.Def>, x => idx.first(x), Some{Bk.Def{n, T0, v, o}}, Some{d},
-        (%Equal.sym(Nat, 0n, i, K.some.inj(Nat, 0n, i, hi)) : {List.get(&2, Bk.Def, Con{Bk.Def{n, T0, v, o}, rest}, _) == Some{d} : Maybe<&2, Bk.Def>}; hg))
-    case False{}:
-      (idx.next(Lv.Book.index(rest, k), n, T0, v, o, rest, k, i, d, {==}, hi, hg, rec) : {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>})
-
 # the first def of a name is the def at its index
-def idx.get(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +i: Nat, -d: Bk.Def, hi: {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, hg: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}) ->
+def idx.get(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +i: Nat, -d: Bk.Def, hi: {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, +hg: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}) ->
   {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}:
   match ds:
     case Nil{}:
       K.none.some(Nat, {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}, i, hi)
     case Con{Bk.Def{+n, +T0, +v, +o}, +rest}:
-      idx.at(Sd.Name.is_eq(n, k), n, T0, v, o, rest, k, i, d, {==}, hi, hg, +i0 => h1 => h2 => idx.get(rest, k, i0, d, h1, h2))
+      By.bool.of(Sd.Name.is_eq(n, k), b => @hi3: {Lv.Book.index.if(b, Lv.Book.index(rest, k)) == Some{i} : Maybe<&2, Nat>} -> {Ev.Book.get.if(b, Bk.Def{n, T0, v, o}, Ev.Book.get(rest, k)) == Some{d} : Maybe<Bk.Def>}, +eb => hi3 => Equal.cong(Maybe<&2, Bk.Def>, Maybe<Bk.Def>, x => {\{Some: +w2654 => Some{w2654}; \{None: None{}; \{}}} : @m2: Maybe<&2, Bk.Def> -> Maybe<Bk.Def>}(x), Some{Bk.Def{n, T0, v, o}}, Some{d}, (%Equal.sym(Nat, 0n, i, K.some.inj(Nat, 0n, i, hi3)) : {List.get(&2, Bk.Def, Con{Bk.Def{n, T0, v, o}, rest}, _) == Some{d} : Maybe<&2, Bk.Def>}; hg)), +eb => hi3 => (By.maybe.of(Nat, Lv.Book.index(rest, k), m => @hi2: {Lv.Book.index.if(False{}, m) == Some{i} : Maybe<&2, Nat>} -> {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}, +em => hi2 => K.none.some(Nat, {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}, i, hi2), +i02 => +em => hi2 => idx.get(rest, k, i02, d, em, (%Equal.sym(Nat, 1n+i02, i, K.some.inj(Nat, 1n+i02, i, hi2)) : {List.get(&2, Bk.Def, Con{Bk.Def{n, T0, v, o}, rest}, _) == Some{d} : Maybe<&2, Bk.Def>}; hg)))(hi3) : {Ev.Book.get(rest, k) == Some{d} : Maybe<Bk.Def>}))(hi)
 
 # a def of the start of es is the def of its name there
 def start.at(+out: List<&2, Bk.Def>, +T: Bk.Term, +j: Nat, +d: Bk.Def, hj: {List.get(&2, Bk.Def, F.Start.defs(T), j) == Some{d} : Maybe<&2, Bk.Def>}, +hn: {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}) ->
   {Ev.Book.get(F.Used.book(T, out), La.Def.name(d)) == Some{d} : Maybe<Bk.Def>}:
   +g = {Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, F.Used.book(T, out), Nat.add(K.len(Bk.Def, out), j)), List.get(&2, Bk.Def, F.Start.defs(T), j), Some{d}, back.get(out, F.Start.defs(T), j), hj) : {List.get(&2, Bk.Def, F.Used.book(T, out), Nat.add(K.len(Bk.Def, out), j)) == Some{d} : Maybe<&2, Bk.Def>}}
   idx.get(F.Used.book(T, out), La.Def.name(d), Nat.add(K.len(Bk.Def, out), j), d, Gr.distinct(F.Used.book(T, out), hn)(Nat.add(K.len(Bk.Def, out), j), d, g), g)
-
-def starts(+out: List<&2, Bk.Def>, +T: Bk.Term, +hn: {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}) -> B.Starts<F.Used.book(T, out)>:
-  B.Starts{
-    start.at(out, T, 0n, F.Def.own(Pg.Program.name.nil(), F.Type.bytes(), Pg.Program.ctor(Pg.Program.name.nil(), [])), {==}, hn),
-    start.at(out, T, 1n, F.Def.own(Pg.Program.name.true(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(True{})), {==}, hn),
-    start.at(out, T, 2n, F.Def.own(Pg.Program.name.false(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(False{})), {==}, hn),
-    start.at(out, T, 3n, F.Def.own(Pg.Program.name.wnil(), F.Type.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), [])), {==}, hn),
-    start.at(out, T, 4n, F.Def.wcon(), {==}, hn),
-    start.at(out, T, 5n, F.Def.con(), {==}, hn)}
-
-# The end of the start
-# --------------------
-
-def main.ends(b: Bool, +q: Bk.Quan, +A: Bk.Term, +C: Bk.Term, +out: List<&2, Bk.Def>, +eb: {F.Term.is_list(C) == b : Bool}, +hn: {F.Defs.are_new(F.Used.book(Bk.Term.All{q, A, C}, out), Nm.Trie.empty{}) == True{} : Bool},
-  +hw: {F.Whole.ends(b, F.Used.book(Bk.Term.All{q, A, C}, out), C) == True{} : Bool}) ->
-  Main<F.Used.book(Bk.Term.All{q, A, C}, out)>:
-  match b:
-    case True{}:
-      Main.list{q, start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, F.Type.bytes()),
-        (%Equal.sym(Bool, F.Term.is_list(C), b, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, F.Type.bytes())} : Maybe<&2, Bk.Def>}; {==}), hn), hw}
-    case False{}:
-      +es = F.Used.book(Bk.Term.All{q, A, C}, out)
-      +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{})
-      +hha = K.and.r(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw)
-      Main.session{q, C,
-        start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, C), (%Equal.sym(Bool, F.Term.is_list(C), b, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, C)} : Maybe<&2, Bk.Def>}; {==}), hn),
-        start.at(out, Bk.Term.All{q, A, C}, 7n, F.Def.turn(C), (%Equal.sym(Bool, F.Term.is_list(C), b, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 1n) == Some{F.Def.turn(C)} : Maybe<&2, Bk.Def>}; {==}), hn),
-        K.and.l(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw),
-        K.and.l(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha),
-        K.and.r(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha)}
 
 def main.efq(+T: Bk.Term, +out: List<&2, Bk.Def>, e: {List.get(&2, Bk.Def, F.Type.ends(T), 0n) == Some{F.Def.main(Bk.Quan.Q1{}, Bk.Term.Efq{})} : Maybe<&2, Bk.Def>},
   +hn: {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}) -> Main<F.Used.book(T, out)>:
@@ -208,7 +132,7 @@ def main.efq(+T: Bk.Term, +out: List<&2, Bk.Def>, e: {List.get(&2, Bk.Def, F.Typ
 def main.of(T: Bk.Term, +out: List<&2, Bk.Def>, +hn: {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}, +hw: {F.Whole.type(F.Used.book(T, out), T) == True{} : Bool}) -> Main<F.Used.book(T, out)>:
   match T:
     case Bk.Term.All{+q, +A, +C}:
-      main.ends(F.Term.is_list(C), q, A, C, out, {==}, hn, hw)
+      By.bool.of(F.Term.is_list(C), b => @+hw2: {F.Whole.ends(b, F.Used.book(Bk.Term.All{q, A, C}, out), C) == True{} : Bool} -> Main<F.Used.book(Bk.Term.All{q, A, C}, out)>, +eb => +hw2 => Main.list{q, start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, F.Type.bytes()), (%Equal.sym(Bool, F.Term.is_list(C), True{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, F.Type.bytes())} : Maybe<&2, Bk.Def>}; {==}), hn), hw2}, +eb => +hw2 => (+es = F.Used.book(Bk.Term.All{q, A, C}, out); +bk = Sw.Book.reach(256n, Sw.Term.refs(C, Nil{}), es, Nil{}); +hha = K.and.r(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw2); Main.session{q, C, start.at(out, Bk.Term.All{q, A, C}, 6n, F.Def.main(q, C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 0n) == Some{F.Def.main(q, C)} : Maybe<&2, Bk.Def>}; {==}), hn), start.at(out, Bk.Term.All{q, A, C}, 7n, F.Def.turn(C), (%Equal.sym(Bool, F.Term.is_list(C), False{}, eb) : {List.get(&2, Bk.Def, F.Ends.defs(_, q, C), 1n) == Some{F.Def.turn(C)} : Maybe<&2, Bk.Def>}; {==}), hn), K.and.l(Th.Term.is_closed(C, 0n), Bool.and(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C))), hw2), K.and.l(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha), K.and.r(F.Halt.is_type(bk, Sw.Type.form(bk, C)), F.Ask.is_type(bk, Sw.Type.form(bk, C)), hha)}))(hw)
     case Bk.Term.Var{+z0}:
       main.efq(T, out, {==}, hn)
     case Bk.Term.Ref{+z0}:
@@ -246,19 +170,6 @@ def main.of(T: Bk.Term, +out: List<&2, Bk.Def>, +hn: {F.Defs.are_new(F.Used.book
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       main.efq(T, out, {==}, hn)
 
-# main is a def of es, as the walk put it down
-def main.get.at(+ds: List<&2, Bk.Def>, +out: List<&2, Bk.Def>, +T: Bk.Term, +j: List<&2, Word(8n)>, +v: Bk.Term, +o: Bool,
-  em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, +h: Kb.P2({Nn.has(Wk.names(out), Pg.Program.name.main()) == True{} : Bool}, Wk.Wholes(out, ds, Wk.names(out)))) ->
-  {Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()) == Some{Bk.Def{j, T, v, o}} : Maybe<Bk.Def>}:
-  (+hm, +all) = h
-  (
-    Equal.trans(Maybe<Bk.Def>, Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()), Ev.Book.get(ds, Pg.Program.name.main()), Some{Bk.Def{j, T, v, o}},
-      Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, Pg.Program.name.main()), Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()),
-        R.same(Pg.Program.name.main(), Wk.names(out), ds, F.Used.book(T, out), R.at(Wk.names(out), Pg.Program.name.main(), Wk.names(out), ds, F.Used.book(T, out), Wk.agree(out, out, F.Start.defs(T), ds, all, all, Nn.sub.refl(Wk.names(out))), hm))),
-      Equal.trans(Maybe<Bk.Def>, Ev.Book.get(ds, Pg.Program.name.main()), Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Some{Bk.Def{j, T, v, o}},
-        Equal.sym(Maybe<Bk.Def>, Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Ev.Book.get(ds, Pg.Program.name.main()), Wk.gets(ds, Pg.Program.name.main())),
-        Equal.cong(Maybe<&2, Bk.Def>, Maybe<Bk.Def>, x => Wk.first(x), Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)), Some{Bk.Def{j, T, v, o}}, em))))
-
 # What the answer gives
 # ---------------------
 
@@ -267,24 +178,13 @@ def found.typed(+ds: List<&2, Bk.Def>, +T: Bk.Term, +out: List<&2, Bk.Def>, +hn:
   a: R.Agree(Wk.names(out), Wk.names(out), ds, F.Used.book(T, out)), hm: {Nn.has(Wk.names(out), Pg.Program.name.main()) == True{} : Bool},
   x: Sigma<&2, &2, Cl.Defs.Typed(F.Used.book(T, out), F.Used.book(T, out)), _ => {Cl.Book.is_live(F.Used.book(T, out)) == True{} : Bool}>) -> Found<ds>:
   (+typed, +live) = x
-  Found{F.Used.book(T, out), typed, live, starts(out, T, hn), main.of(T, out, hn, (%eg : {F.Whole.def(F.Used.book(T, out), _) == True{} : Bool}; hw)), SM.got_has(F.Used.book(T, out), Pg.Program.name.main(), Bk.Def{j, T, v, o}, eg), runs, Wk.names(out), a, hm}
-
-def found.walk(+ds: List<&2, Bk.Def>, +k: U32, +ls: F.Links, +j: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, +seen: Nm.Trie<Unit>, +out: List<&2, Bk.Def>, +more: List<&2, List<&2, Word(8n)>>,
-  +em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, +ew: {F.Used.walk(F.Walk.room(), F.Defs.of(ds)) == F.Walk{seen, out, more, True{}} : F.Walk},
-  +af: {F.Defs.are_found(k, F.Used.book(T, out), ls) == True{} : Bool}, +hw: {F.Book.whole(F.Used.book(T, out)) == True{} : Bool},
-  +wh: Kb.P2({Nn.has(Wk.names(out), Pg.Program.name.main()) == True{} : Bool}, Wk.Wholes(out, ds, Wk.names(out)))) -> Found<ds>:
-  (+hm, +all) = wh
-  +hn = {then.l(F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}), u0 => F.Groups.are_found(k, F.Groups.of(F.Used.book(T, out)), F.Defs.shelf(F.Used.book(T, out)), ls), af) : {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}}
-  found.typed(ds, T, out, hn, j, v, o, main.get.at(ds, out, T, j, v, o, em, wh), hw,
-    +m => +i => Wk.runs(F.Walk.room(), ds, seen, out, more, ew, T, m, i),
-    Wk.agree(out, out, F.Start.defs(T), ds, all, all, Nn.sub.refl(Wk.names(out))), hm,
-    Br.found.typed(k, F.Used.book(T, out), ls, af))
+  Found{F.Used.book(T, out), typed, live, B.Starts{ start.at(out, T, 0n, F.Def.own(Pg.Program.name.nil(), F.Type.bytes(), Pg.Program.ctor(Pg.Program.name.nil(), [])), {==}, hn), start.at(out, T, 1n, F.Def.own(Pg.Program.name.true(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(True{})), {==}, hn), start.at(out, T, 2n, F.Def.own(Pg.Program.name.false(), Bk.Term.Ref{F.Name.bool()}, Pg.Program.bit(False{})), {==}, hn), start.at(out, T, 3n, F.Def.own(Pg.Program.name.wnil(), F.Type.word(F.Term.of_nat(0n)), Pg.Program.ctor(Pg.Program.name.wnil(), [])), {==}, hn), start.at(out, T, 4n, F.Def.wcon(), {==}, hn), start.at(out, T, 5n, F.Def.con(), {==}, hn)}, main.of(T, out, hn, (%eg : {F.Whole.def(F.Used.book(T, out), _) == True{} : Bool}; hw)), SM.got_has(F.Used.book(T, out), Pg.Program.name.main(), Bk.Def{j, T, v, o}, eg), runs, Wk.names(out), a, hm}
 
 def found.use(+ds: List<&2, Bk.Def>, u: Use2<F.Defs.of(ds), F.Walk.room()>) -> Found<ds>:
   match u:
     case Use2{+k, +ls, +j, +T, +v, +o, +seen, +out, +more, +em, +ew, +af, +hw}:
-      found.walk(ds, k, ls, j, T, v, o, seen, out, more, em, ew, af, hw, Wk.whole.used(F.Walk.room(), ds, seen, out, more, ew))
+      {\{Tuple: +hm => +all => (+hn = {By.bool(F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}), a => @h: {F.And.then(a, u0 => F.Groups.are_found(k, F.Groups.of(F.Used.book(T, out)), F.Defs.shelf(F.Used.book(T, out)), ls)) == True{} : Bool} -> {a == True{} : Bool}, h => {==}, h => h)(af) : {F.Defs.are_new(F.Used.book(T, out), Nm.Trie.empty{}) == True{} : Bool}}; found.typed(ds, T, out, hn, j, v, o, {\{Tuple: +hm2 => +all2 => ( Equal.trans(Maybe<Bk.Def>, Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()), Ev.Book.get(ds, Pg.Program.name.main()), Some{Bk.Def{j, T, v, o}}, Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, Pg.Program.name.main()), Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()), R.same(Pg.Program.name.main(), Wk.names(out), ds, F.Used.book(T, out), R.at(Wk.names(out), Pg.Program.name.main(), Wk.names(out), ds, F.Used.book(T, out), Wk.agree(out, out, F.Start.defs(T), ds, all2, all2, Nn.sub.refl(Wk.names(out))), hm2))), Equal.trans(Maybe<Bk.Def>, Ev.Book.get(ds, Pg.Program.name.main()), Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Some{Bk.Def{j, T, v, o}}, Equal.sym(Maybe<Bk.Def>, Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Ev.Book.get(ds, Pg.Program.name.main()), Wk.gets(ds, Pg.Program.name.main())), Equal.cong(Maybe<&2, Bk.Def>, Maybe<Bk.Def>, x => Wk.first(x), Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)), Some{Bk.Def{j, T, v, o}}, em)))); \{}} : @+h2: Kb.P2({Nn.has(Wk.names(out), Pg.Program.name.main()) == True{} : Bool}, Wk.Wholes(out, ds, Wk.names(out))) -> {Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()) == Some{Bk.Def{j, T, v, o}} : Maybe<Bk.Def>}}((hm, all)), hw, +m => +i => Wk.runs(F.Walk.room(), ds, seen, out, more, ew, T, m, i), Wk.agree(out, out, F.Start.defs(T), ds, all, all, Nn.sub.refl(Wk.names(out))), hm, Br.found.typed(k, F.Used.book(T, out), ls, af))); \{}} : @+wh2: Kb.P2({Nn.has(Wk.names(out), Pg.Program.name.main()) == True{} : Bool}, Wk.Wholes(out, ds, Wk.names(out))) -> Found<ds>}(Wk.whole.used(F.Walk.room(), ds, seen, out, more, ew))
 
 def found.of(+m: Nat, +ds: List<&2, Bk.Def>, fd: {Bd.Known.found(Bd.Known.of(m, ds)) == True{} : Bool}, hw: {F.Book.is_whole(ds) == True{} : Bool}) -> Found<ds>:
   +k = Bd.Known.work(Bd.Defs.of(ds))
-  found.use(ds, if.af(k, F.Defs.of(ds), F.Walk.room(), {==}, K.and.l(F.Book.is_found(k, ds), F.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd)), hw))
+  found.use(ds, By.nat(k, k2 => @h: {F.Found.if(k2, u => F.Defs.of(ds)) == True{} : Bool} -> Use2<F.Defs.of(ds), F.Walk.room()>, h => K.ff(Use2<F.Defs.of(ds), F.Walk.room()>, h), +p => h => main.af(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)), U32.from_nat(1n+p), F.Walk.room(), F.Defs.of(ds), {==}, {==}, F.Links.on(F.Link.starts(F.Link.may(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)))), F.Trie.links(F.Defs.of(ds))), (%Li.get.links(F.Defs.of(ds), Pg.Program.name.main()) : {F.Question.is_found(U32.from_nat(1n+p), F.Main.question(_, F.Trie.links(F.Defs.of(ds)), F.Links.on(F.Link.starts(_), F.Trie.links(F.Defs.of(ds))))) == True{} : Bool}; h), (%Li.get.links(F.Defs.of(ds), Pg.Program.name.main()) : {F.Question.whole(F.Main.question(_, F.Trie.links(F.Defs.of(ds)), F.Links.on(F.Link.starts(_), F.Trie.links(F.Defs.of(ds))))) == True{} : Bool}; hw)))(K.and.l(F.Book.is_found(k, ds), F.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd))))

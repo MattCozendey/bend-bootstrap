@@ -26,6 +26,7 @@ import ../impl.bend as En
 import ../../../Shared/proofs/bools.bend as Boo
 import ../../../Compiler/Build/proofs/fun_names.bend as Fun
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Shared/proofs/split.bend as By
 
 # Tables
 # ------
@@ -71,22 +72,9 @@ def found.put(t: O.Tab(), +b: U32, +h: U32, +k: Fun.Name(), +v: Maybe<&2, Ob.Pla
       put.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, x, v, lo, hi, Nm.Trie.put(Ob.Place, lo, U32.shr(b), h, k, v), Nm.Trie.put(Ob.Place, hi, U32.shr(b), h, k, v), u,
         a, l, g, found.put(lo, U32.shr(b), h, k, v, u, n, l), found.put(hi, U32.shr(b), h, k, v, u, n, g))
 
-def set.new(+k: Fun.Name(), +q: Ob.Place, +t: O.Tab()) -> Boo.True(O.Tab.has(Nm.Trie.set(Ob.Place, k, Some{q}, t), k)):
-  %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, k, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, k, Some{q}, t)) : Boo.True(Maybe.is_some(&2, Ob.Place, _))
-  {==}
-
-def add.if(m: Maybe<&2, Ob.Place>, +k: Fun.Name(), +t: O.Tab(), f: Found(t, t)) -> Found(O.Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), O.Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t))):
-  match m:
-    case Some{_}:
-      f
-    case None{}:
-      +h = Nm.Name.hash(k)
-      +q = Ob.Table.free(t, h)
-      found.put(t, h, h, k, Some{q}, Nm.Trie.set(Ob.Place, k, Some{q}, t), set.new(k, q, t), found.keep(t, t, k, q, f))
-
-def add.found(+k: Fun.Name(), +t: O.Tab(), f: Found(t, t)) -> Found(O.Added.t(Ob.Table.add(k, t)), O.Added.t(Ob.Table.add(k, t))):
+def add.found(+k: Fun.Name(), +t: O.Tab(), +f: Found(t, t)) -> Found(O.Added.t(Ob.Table.add(k, t)), O.Added.t(Ob.Table.add(k, t))):
   %Np.get.find(Ob.Place, k, t) : Found(O.Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)), O.Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)))
-  add.if(Nm.Trie.get(Ob.Place, k, t), k, t, f)
+  By.maybe(Ob.Place, Nm.Trie.get(Ob.Place, k, t), m => Found(O.Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), O.Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t))), (+h = Nm.Name.hash(k); +q = Ob.Table.free(t, h); found.put(t, h, h, k, Some{q}, Nm.Trie.set(Ob.Place, k, Some{q}, t), (%Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, k, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, k, Some{q}, t)) : Boo.True(Maybe.is_some(&2, Ob.Place, _)); {==}), found.keep(t, t, k, q, f))), _ => f)
 
 # Codes
 # -----
@@ -97,16 +85,10 @@ def Full(tb: Ob.Tables) -> Data:
     case Ob.Tables{_, +cs, +vs, +ts}:
       K.P2(Found(cs, cs), K.P2(Found(vs, vs), Found(ts, ts)))
 
-def label.of(a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, h: Full(Ob.Tables{ls, cs, vs, ts})) ->
-  Full(Ot.tabs(Ob.Out.part(Ob.Added.named(a, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z))):
-  match a:
-    case Ob.Added{_, _}:
-      h
-
 def label.full(o: Ob.Out, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.label(j, f, o))):
   match o:
     case Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      label.of(Ob.Table.add(j, ls), ls, cs, vs, ts, f, n, w, ps, z, h)
+      {\{Ob.Added: _ => _ => h; \{}} : @a2: Ob.Added -> Full(Ot.tabs(Ob.Out.part(Ob.Added.named(a2, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z)))}(Ob.Table.add(j, ls))
 
 def def.of(t: Nt.Side, a: Ob.Added, +ls: O.Tab(), +cs: O.Tab(), +vs: O.Tab(), +ts: O.Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, h: Full(O.Side.set(t, O.Added.t(a), Ob.Tables{ls, cs, vs, ts}))) ->
   Full(Ot.tabs(Ob.Out.part(O.Side.named(t, a, Ob.Tables{ls, cs, vs, ts}, f), n, w, ps, z))):
@@ -164,53 +146,19 @@ def toks.full(ts: List<&2, To.Tok>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.
     case Con{+t, +rest}:
       toks.full(rest, To.Tok.out(t, o), tok.full(t, o, h))
 
-def code.full(+xs: List<&2, Em.Instr>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.code(xs, o))):
-  %To.out(xs, Nil{}, o) : Full(Ot.tabs(_))
-  toks.full(To.toks(xs, Nil{}), o, h)
-
-# Objects
-# -------
-
-def with.full(o: Ob.Out, -t: U32, -n: Nat, -size: Nat, -bs: List<&2, Ob.Body>, h: Full(Ot.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.with(o, t, n, size, bs))):
-  match o:
-    case Ob.Out{_, _, _, _, _}:
-      h
-
-def locals.full(ls: Maybe<&2, U32>, +o: Ob.Out, h: Full(Ot.tabs(o))) -> Full(Ot.tabs(Ob.Out.locals(ls, o))):
-  match ls:
-    case None{}:
-      tok.full(To.Tok.byte{0}, o, h)
-    case Some{+n}:
-      tok.full(To.Tok.byte{126}, Ob.Out.uleb(n, Ob.Out.byte(1, o)), tok.full(To.Tok.uleb{n}, Ob.Out.byte(1, o), tok.full(To.Tok.byte{1}, o, h)))
-
-def body.full(b: Em.Body, o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.add(b, o))):
-  match b o:
-    case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
-      +o0 = {Ob.Out{0n, 0, Nil{}, 0n, tb} : Ob.Out}
-      +o1 = Ob.Out.locals(ls, o0)
-      with.full(Ob.Out.byte(11, Ob.Out.code(xs, o1)), t, n, size, bs, tok.full(To.Tok.byte{11}, Ob.Out.code(xs, o1), code.full(xs, o1, locals.full(ls, o0, h))))
-
-def funs.full(fs: List<&2, Nt.Fun>, +o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.funs(fs, o))):
+def funs.full(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +h: Full(O.Obj.tabs(o))) -> Full(O.Obj.tabs(Ob.Obj.funs(fs, o))):
   match fs:
     case Nil{}:
       h
     case Con{+f, +rest}:
-      funs.full(rest, Ob.Obj.add(Em.Fun.put(f), o), body.full(Em.Fun.put(f), o, h))
-
-def of.full(+fs: List<&2, Nt.Fun>) -> Full(O.Obj.tabs(Ob.Obj.of(fs))):
-  funs.full(fs, Ob.Obj.empty(), (Unit{}, (Unit{}, Unit{})))
-
-def opt.full(o: Dr.Opt, -ks: List<&2, List<&2, Word(8n)>>) -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Out.of(o, ks)))):
-  match o:
-    case Dr.Opt{+bs, _}:
-      of.full(Sl.Home.funs(bs))
+      funs.full(rest, Ob.Obj.add(Em.Fun.put(f), o), {\{Em.Body: +t => +ls => +xs => \{Ob.Obj: +n => +size => +bs => +tb => +h3 => (+o0 = {Ob.Out{0n, 0, Nil{}, 0n, tb} : Ob.Out}; +o1 = Ob.Out.locals(ls, o0); {\{Ob.Out: _ => _ => _ => _ => _ => h2 => h2; \{}} : @o2: Ob.Out -> @h2: Full(Ot.tabs(o2)) -> Full(O.Obj.tabs(Ob.Obj.with(o2, t, n, size, bs)))}(Ob.Out.byte(11, Ob.Out.code(xs, o1)), tok.full(To.Tok.byte{11}, Ob.Out.code(xs, o1), (%To.out(xs, Nil{}, o1) : Full(Ot.tabs(_)); toks.full(To.toks(xs, Nil{}), o1, By.maybe(U32, ls, ls2 => Full(Ot.tabs(Ob.Out.locals(ls2, o0))), tok.full(To.Tok.byte{0}, o0, h3), +n2 => tok.full(To.Tok.byte{126}, Ob.Out.uleb(n2, Ob.Out.byte(1, o0)), tok.full(To.Tok.uleb{n2}, Ob.Out.byte(1, o0), tok.full(To.Tok.byte{1}, o0, h3))))))))); \{}}; \{}} : @b2: Em.Body -> @o3: Ob.Obj -> @+h3: Full(O.Obj.tabs(o3)) -> Full(O.Obj.tabs(Ob.Obj.add(b2, o3)))}(Em.Fun.put(f), o, h))
 
 # FACT: one finds each def that the object of a def lists
 def out.full(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Known.out(kn, s, d)))):
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
       +r = Bd.Scope.of(Bd.Def.names(d), ifs)
-      opt.full(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d), Bd.Scope.names(r))
+      {\{Dr.Opt: +bs => _ => funs.full(Sl.Home.funs(bs), Ob.Obj.empty(), (Unit{}, (Unit{}, Unit{}))); \{}} : @o2: Dr.Opt -> Full(O.Obj.tabs(Bui.Out.obj(Bui.Out.of(o2, Bd.Scope.names(r)))))}(Bd.Def.opt(s, n, fd, sg, r, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), ifs)), d))
 
 # Homes
 # -----
@@ -232,15 +180,6 @@ def Side.tab(o: Ob.Obj, s: Nt.Side) -> O.Tab():
     case Ob.Obj{_, _, _, Ob.Tables{_, _, _, ts}} Nt.Side.tree{}:
       ts
 
-def names.is(o: Ob.Obj, s: Nt.Side, -k: Fun.Name()) -> {En.Obj.names(o, Nt.Home.def{s, k}) == O.Tab.has(Side.tab(o, s), k) : Bool}:
-  match o s:
-    case Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Nt.Side.call{}:
-      {==}
-    case Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Nt.Side.value{}:
-      {==}
-    case Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Nt.Side.tree{}:
-      {==}
-
 def table.names(t: O.Tab(), +s: Nt.Side, +r: List<&2, Nt.Home>, +o: Ob.Obj, f: Found(t, Side.tab(o, s)), n: Names(r, o)) -> Names(Ob.Table.homes(s, t, r), o):
   match t:
     case Nm.Trie.empty{}:
@@ -248,7 +187,7 @@ def table.names(t: O.Tab(), +s: Nt.Side, +r: List<&2, Nt.Home>, +o: Ob.Obj, f: F
     case Nm.Trie.node{_, +k, _, +lo, +hi}:
       (a, x) = f
       (b, c) = x
-      ((%Equal.sym(Bool, En.Obj.names(o, Nt.Home.def{s, k}), O.Tab.has(Side.tab(o, s), k), names.is(o, s, k)) : Boo.True(_); a), table.names(lo, s, Ob.Table.homes(s, hi, r), o, b, table.names(hi, s, r, o, c, n)))
+      ((%Equal.sym(Bool, En.Obj.names(o, Nt.Home.def{s, k}), O.Tab.has(Side.tab(o, s), k), {\{Ob.Obj: _ => _ => _ => \{Ob.Tables: _ => _ => _ => _ => \{Nt.Side.call: {==}; \{Nt.Side.value: {==}; \{Nt.Side.tree: {==}; \{}}}}; \{}}; \{}} : @o2: Ob.Obj -> @s2: Nt.Side -> {En.Obj.names(o2, Nt.Home.def{s2, k}) == O.Tab.has(Side.tab(o2, s2), k) : Bool}}(o, s)) : Boo.True(_); a), table.names(lo, s, Ob.Table.homes(s, hi, r), o, b, table.names(hi, s, r, o, c, n)))
 
 def obj.names(o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Names(Ob.Obj.homes(o, Nil{}), o):
   match o:
@@ -259,15 +198,6 @@ def obj.names(o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Names(Ob.Obj.homes(o, Nil{})
       table.names(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), o0, a,
         table.names(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), o0, b, table.names(ts, Nt.Side.tree{}, Nil{}, o0, c, Unit{})))
 
-def names.if(hit: Bool, +j: Nt.Home, -rest: List<&2, Nt.Home>, -o: Ob.Obj, +h: Nt.Home, e: {Nt.Home.is_eq(j, h) == hit : Bool}, a: Boo.True(En.Obj.names(o, j)), has: Boo.True(Bool.or(hit, Bp.Homes.has(rest, h))),
-  next: Boo.True(Bp.Homes.has(rest, h)) -> Boo.True(En.Obj.names(o, h))) -> Boo.True(En.Obj.names(o, h)):
-  match hit:
-    case True{}:
-      %H.home.eq(j, h, e) : Boo.True(En.Obj.names(o, _))
-      a
-    case False{}:
-      next(has)
-
 # FACT: a home of the list is a home that o names
 def names.at(hs: List<&2, Nt.Home>, +o: Ob.Obj, +h: Nt.Home, n: Names(hs, o), has: Boo.True(Bp.Homes.has(hs, h))) -> Boo.True(En.Obj.names(o, h)):
   match hs:
@@ -275,4 +205,4 @@ def names.at(hs: List<&2, Nt.Home>, +o: Ob.Obj, +h: Nt.Home, n: Names(hs, o), ha
       K.ff(Boo.True(En.Obj.names(o, h)), has)
     case Con{+j, +rest}:
       (a, b) = n
-      names.if(Nt.Home.is_eq(j, h), j, rest, o, h, {==}, a, has, x => names.at(rest, o, h, b, x))
+      By.bool.of(Nt.Home.is_eq(j, h), hit => @has2: Boo.True(Bool.or(hit, Bp.Homes.has(rest, h))) -> Boo.True(En.Obj.names(o, h)), e => has2 => (%H.home.eq(j, h, e) : Boo.True(En.Obj.names(o, _)); a), e => has2 => names.at(rest, o, h, b, has2))(has)

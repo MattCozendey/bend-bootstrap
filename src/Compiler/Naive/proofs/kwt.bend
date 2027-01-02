@@ -21,6 +21,7 @@ import ./raw.bend as Rw
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes4.bend as L
+import ../../../Shared/proofs/split.bend as By
 
 # the measure of u with the arguments p and then Y, before the walk
 def uwP(u: Bk.Term, +es: Gh.G, p: Pd.Pn, +Y: List<&2, Pd.FI>, +F: Nat) -> Nat:
@@ -90,14 +91,6 @@ def hl.map(Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -u: Bk.Term, -
       %f(ini(rest, y)) : {Ar.is_leaf(_) == False{} : Bool}
       h
 
-# the code learns of the first argument of Y
-def hl.more(Y: List<&2, Pd.FI>, -k: List<&2, Word(8n)>, -q: Bk.Quan, -x: Gh.G, -u: Bk.Term, -es: Gh.G, h: HL(Con{Pd.FI{q, x}, Y}, Some{k}, u, es, Pd.Pn.args{Nil{}})) -> HL(Y, Some{k}, u, es, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}):
-  match Y:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      h
-
 # Moves before the walk
 # ---------------------
 
@@ -115,22 +108,6 @@ def lk.es(tree: Bool, -ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -R: W.WR, -t2
       e
     case False{}:
       Cx.Pg.steps{0n, e}
-
-def el.map(tree: Bool, +ds: List<&2, Bk.Def>, +t: Bk.Term, -w: Nat, -R: W.WR, -t2: Bk.Term, -w2: Nat, -R2: W.WR, +u: Bk.Term, +es: Gh.G, +xs: List<&2, Pd.AI>, +F: Nat,
-  l: LK(tree, ds, t, w, R, t2, w2, R2), e: EL(tree, ds, t2, w2, R2, u, es, xs, F)) -> EL(tree, ds, t, w, R, u, es, xs, F):
-  match tree:
-    case True{}:
-      Equal.trans(W.WR, R, R2, W.WR.leaf{u, Gh.te(es), Pd.agx(xs)}, l, e)
-    case False{}:
-      Cx.pg.trans(ds, t, w, t2, w2, El.Term.spine(Pd.agx(xs), El.Term.subst(u, Gh.te(es), 0n)), Wt.uw(u, Wt.gws(es), Pd.wX(xs, F)), l, e)
-
-def ew.map(tree: Bool, +ds: List<&2, Bk.Def>, +t: Bk.Term, -w: Nat, -R: W.WR, -t2: Bk.Term, -w2: Nat, -R2: W.WR, +u: Bk.Term, +es: Gh.G, +F: Nat,
-  l: LK(tree, ds, t, w, R, t2, w2, R2), e: EW(tree, ds, t2, w2, R2, u, es, F)) -> EW(tree, ds, t, w, R, u, es, F):
-  match tree:
-    case True{}:
-      Equal.trans(W.WR, R, R2, W.WR.waits{u, Gh.te(es)}, l, e)
-    case False{}:
-      Cx.pg.trans(ds, t, w, t2, w2, El.Term.subst(u, Gh.te(es), 0n), F, l, e)
 
 def stk.pg(+ds: List<&2, Bk.Def>, +t: Bk.Term, -w: Nat, -t2: Bk.Term, -w2: Nat, l: Cx.Pg<ds, t, w, t2, w2>, h: Ev.Stk(ds, t2)) -> Ev.Stk(ds, t):
   match l:
@@ -155,9 +132,9 @@ def kw.map(+sg: Nm.Trie<Nv.Sig>, +kf: List<&2, Cd.Frame>, +me: Maybe<&2, List<&2
   k: K.KR(kd, s, s2), l: LK(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2), r: KW<ds, sg, kd, me, Z, s2, t2, w2, R2, kf, F>) -> KW<ds, sg, kd, me, Z, s, t, w, R, kf, F>:
   match r:
     case KW.leaf{+u, +es, +xs, hs, hx, k2, e}:
-      KW.leaf{u, es, xs, hs, hx, K.kr.trans(kd, s, s2, Pd.stE(sg, u, es, Pd.apf(sg, xs, kf)), k, k2), el.map(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2, u, es, xs, F, l, e)}
+      KW.leaf{u, es, xs, hs, hx, K.kr.trans(kd, s, s2, Pd.stE(sg, u, es, Pd.apf(sg, xs, kf)), k, k2), By.bool(Nv.Me.tree(me), tree => @l2: LK(tree, ds, t, w, R, t2, w2, R2) -> @e2: EL(tree, ds, t2, w2, R2, u, es, xs, F) -> EL(tree, ds, t, w, R, u, es, xs, F), l2 => e2 => Equal.trans(W.WR, R, R2, W.WR.leaf{u, Gh.te(es), Pd.agx(xs)}, l2, e2), l2 => e2 => Cx.pg.trans(ds, t, w, t2, w2, El.Term.spine(Pd.agx(xs), El.Term.subst(u, Gh.te(es), 0n)), Wt.uw(u, Wt.gws(es), Pd.wX(xs, F)), l2, e2))(l)(e)}
     case KW.wait{+u, +es, ht, hs, k2, e}:
-      KW.wait{u, es, ht, hs, K.ke.pre(kd, s, s2, Cd.Step.ret(Pd.wv(sg, u, es, me, Z), kf), K.rw(Pd.wv(sg, u, es, me, Z), kf), k, k2), ew.map(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2, u, es, F, l, e)}
+      KW.wait{u, es, ht, hs, K.ke.pre(kd, s, s2, Cd.Step.ret(Pd.wv(sg, u, es, me, Z), kf), K.rw(Pd.wv(sg, u, es, me, Z), kf), k, k2), By.bool(Nv.Me.tree(me), tree2 => @l3: LK(tree2, ds, t, w, R, t2, w2, R2) -> @e3: EW(tree2, ds, t2, w2, R2, u, es, F) -> EW(tree2, ds, t, w, R, u, es, F), l3 => e3 => Equal.trans(W.WR, R, R2, W.WR.waits{u, Gh.te(es)}, l3, e3), l3 => e3 => Cx.pg.trans(ds, t, w, t2, w2, El.Term.subst(u, Gh.te(es), 0n), F, l3, e3))(l)(e)}
     case KW.none{k2, e}:
       KW.none{K.kr.trans(kd, s, s2, Cd.Step.stuck{}, k, k2), en.map(Nv.Me.tree(me), ds, t, w, R, t2, w2, R2, l, e)}
 
@@ -242,35 +219,16 @@ def wait.e(tree: Bool, -ds: List<&2, Bk.Def>, +u: Bk.Term, +es: Gh.G, +w: Nat, +
     case False{}:
       Cx.Pg.same{{==}, 1n, Equal.trans(Nat, w, 1n+Wt.uw(u, Wt.gws(es), F), 2n+F, hw, Equal.cong(Nat, Nat, n => 1n+n, Wt.uw(u, Wt.gws(es), F), 1n+F, uw.nd(u, Wt.gws(es), F, ht)))}
 
-# a node of the case tree of k that finds no argument
-def pap.lam(+q: Bk.Quan, o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, q, o)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, Nil{}, q, o)), vs), Cd.Val.nil{}), kf), Cd.Val.pap{k, Cd.Quan.is_dead(q), Z}, kf):
-  match o:
-    case Nv.Out{_, _, _, _, _}:
-      (2n, {==})
-
-def pap.prj(o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Prj.out(Some{k}, Nil{}, o)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, Nil{}, o)), vs), Cd.Val.nil{}), kf), Cd.Val.pap{k, False{}, Z}, kf):
-  match o:
-    case Nv.Out{_, _, _, _, _}:
-      (2n, {==})
-
-def pap.mat(+m: Nv.Mode, +j: List<&2, Word(8n)>, a: Nv.Out, b: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KV(kd, N.St(Nv.Out.code(Nv.Mat.out(Some{k}, Nil{}, m, j, a, b)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, Nil{}, m, j, a, b)), vs), Cd.Val.nil{}), kf), Cd.Val.pap{k, False{}, Z}, kf):
-  match a b:
-    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
-      (2n, {==})
-
 def pap.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, +Z: Cd.Val, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
   K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf):
   match u:
     case Bk.Term.Lam{+q0, +b}:
-      pap.lam(q0, Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q0), L.arg0()), Gh.tns(es)}, Some{k}, None{}, Nv.Lam.rest(L.arg0())), k, kd, Gh.val(sg, es), Z, kf)
+      {\{Nv.Out: _ => _ => _ => _ => _ => (2n, {==}); \{}} : @o2: Nv.Out -> K.KV(kd, N.St(Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, q0, o2)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, Nil{}, q0, o2)), Gh.val(sg, es)), Cd.Val.nil{}), kf), Cd.Val.pap{k, Cd.Quan.is_dead(q0), Z}, kf)}(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q0), L.arg0()), Gh.tns(es)}, Some{k}, None{}, Nv.Lam.rest(L.arg0())))
     case Bk.Term.Prj{+f}:
-      pap.prj(Nv.Term.out(sg, f, Gh.tns(es), Some{k}, None{}, Nv.Prj.rest(L.arg0())), k, kd, Gh.val(sg, es), Z, kf)
+      {\{Nv.Out: _ => _ => _ => _ => _ => (2n, {==}); \{}} : @o3: Nv.Out -> K.KV(kd, N.St(Nv.Out.code(Nv.Prj.out(Some{k}, Nil{}, o3)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, Nil{}, o3)), Gh.val(sg, es)), Cd.Val.nil{}), kf), Cd.Val.pap{k, False{}, Z}, kf)}(Nv.Term.out(sg, f, Gh.tns(es), Some{k}, None{}, Nv.Prj.rest(L.arg0())))
     case Bk.Term.Mat{+j, +a, +m}:
       +o = Nv.Mat.mode(L.arg0(), Nv.Mat.fields(a))
-      pap.mat(o, j, Nv.Term.out(sg, a, Gh.tns(es), Some{k}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), Some{k}, None{}, Nv.Mat.miss(o, L.arg0())), k, kd, Gh.val(sg, es), Z, kf)
+      {\{Nv.Out: _ => _ => _ => _ => _ => \{Nv.Out: _ => _ => _ => _ => _ => (2n, {==}); \{}}; \{}} : @a2: Nv.Out -> @b2: Nv.Out -> K.KV(kd, N.St(Nv.Out.code(Nv.Mat.out(Some{k}, Nil{}, o, j, a2, b2)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, Nil{}, o, j, a2, b2)), Gh.val(sg, es)), Cd.Val.nil{}), kf), Cd.Val.pap{k, False{}, Z}, kf)}(Nv.Term.out(sg, a, Gh.tns(es), Some{k}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), Some{k}, None{}, Nv.Mat.miss(o, L.arg0())))
     case Bk.Term.Efq{}:
       (2n, {==})
     case Bk.Term.Var{_}:
@@ -304,38 +262,16 @@ def pap.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>,
     case Bk.Term.Rwt{_, _, _}:
       K.ff(K.KV(kd, Pd.stP(sg, u, es, Some{k}, Z, Nil{}, Pd.Pn.args{Nil{}}, kf), Cd.Val.pap{k, Nv.Term.is_dead_fun(u), Z}, kf), h)
 
-# and one that finds the argument x: its code is the code that knows of x
-def go.lam(+q: Bk.Quan, o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, q, o)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, Nil{}, q, o)), vs), Cd.Val.con{a, b}), kf),
-    N.St(Nv.Out.code(Nv.Lam.out(Some{k}, L.arg0(), q, o)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, L.arg0(), q, o)), vs), Cd.Val.con{a, b}), kf)):
-  match o:
-    case Nv.Out{_, _, _, _, _}:
-      (0n, {==})
-
-def go.prj(o: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Prj.out(Some{k}, Nil{}, o)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, Nil{}, o)), vs), Cd.Val.con{a, b}), kf),
-    N.St(Nv.Out.code(Nv.Prj.out(Some{k}, L.arg0(), o)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, L.arg0(), o)), vs), Cd.Val.con{a, b}), kf)):
-  match o:
-    case Nv.Out{_, _, _, _, _}:
-      (0n, {==})
-
-def go.mat(+m: Nv.Mode, +j: List<&2, Word(8n)>, h: Nv.Out, d: Nv.Out, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, +vs: Cd.Val, +a: Cd.Val, +b: Cd.Val, +Z: Cd.Val, +kf: List<&2, Cd.Frame>) ->
-  K.KR1(kd, N.St(Nv.Out.code(Nv.Mat.out(Some{k}, Nil{}, m, j, h, d)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, Nil{}, m, j, h, d)), vs), Cd.Val.con{a, b}), kf),
-    N.St(Nv.Out.code(Nv.Mat.out(Some{k}, L.arg0(), m, j, h, d)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, L.arg0(), m, j, h, d)), vs), Cd.Val.con{a, b}), kf)):
-  match h d:
-    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
-      (0n, {==})
-
 def go.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, +Z: Cd.Val, +q: Bk.Quan, +x: Gh.G, +Y: List<&2, Pd.FI>, -kd: List<&2, Cd.Def>, +kf: List<&2, Cd.Frame>, h: {El.Term.takes(u) == True{} : Bool}) ->
   K.KR1(kd, Pd.stP(sg, u, es, Some{k}, Z, Con{Pd.FI{q, x}, Y}, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, Some{k}, Z, Y, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}}, kf)):
   match u:
     case Bk.Term.Lam{+q0, +b}:
-      go.lam(q0, Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q0), L.arg0()), Gh.tns(es)}, Some{k}, None{}, Nv.Lam.rest(L.arg0())), k, kd, Gh.val(sg, es), N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}, Z, kf)
+      {\{Nv.Out: _ => _ => _ => _ => _ => (0n, {==}); \{}} : @o2: Nv.Out -> K.KR1(kd, N.St(Nv.Out.code(Nv.Lam.out(Some{k}, Nil{}, q0, o2)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, Nil{}, q0, o2)), Gh.val(sg, es)), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}}), kf), N.St(Nv.Out.code(Nv.Lam.out(Some{k}, L.arg0(), q0, o2)), N.en2(Z, P.pick(N.ms(Nv.Lam.out(Some{k}, L.arg0(), q0, o2)), Gh.val(sg, es)), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}}), kf))}(Nv.Term.out(sg, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q0), L.arg0()), Gh.tns(es)}, Some{k}, None{}, Nv.Lam.rest(L.arg0())))
     case Bk.Term.Prj{+f}:
-      go.prj(Nv.Term.out(sg, f, Gh.tns(es), Some{k}, None{}, Nv.Prj.rest(L.arg0())), k, kd, Gh.val(sg, es), N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}, Z, kf)
+      {\{Nv.Out: _ => _ => _ => _ => _ => (0n, {==}); \{}} : @o3: Nv.Out -> K.KR1(kd, N.St(Nv.Out.code(Nv.Prj.out(Some{k}, Nil{}, o3)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, Nil{}, o3)), Gh.val(sg, es)), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}}), kf), N.St(Nv.Out.code(Nv.Prj.out(Some{k}, L.arg0(), o3)), N.en2(Z, P.pick(N.ms(Nv.Prj.out(Some{k}, L.arg0(), o3)), Gh.val(sg, es)), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}}), kf))}(Nv.Term.out(sg, f, Gh.tns(es), Some{k}, None{}, Nv.Prj.rest(L.arg0())))
     case Bk.Term.Mat{+j, +a, +m}:
       +o = Nv.Mat.mode(L.arg0(), Nv.Mat.fields(a))
-      go.mat(o, j, Nv.Term.out(sg, a, Gh.tns(es), Some{k}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), Some{k}, None{}, Nv.Mat.miss(o, L.arg0())), k, kd, Gh.val(sg, es), N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}, Z, kf)
+      {\{Nv.Out: _ => _ => _ => _ => _ => \{Nv.Out: _ => _ => _ => _ => _ => (0n, {==}); \{}}; \{}} : @h2: Nv.Out -> @d2: Nv.Out -> K.KR1(kd, N.St(Nv.Out.code(Nv.Mat.out(Some{k}, Nil{}, o, j, h2, d2)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, Nil{}, o, j, h2, d2)), Gh.val(sg, es)), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}}), kf), N.St(Nv.Out.code(Nv.Mat.out(Some{k}, L.arg0(), o, j, h2, d2)), N.en2(Z, P.pick(N.ms(Nv.Mat.out(Some{k}, L.arg0(), o, j, h2, d2)), Gh.val(sg, es)), Cd.Val.con{N.fl(Cd.Quan.is_dead(q)), Cd.Val.con{Gh.val(sg, x), Pd.plx(sg, Pd.ay(Y))}}), kf))}(Nv.Term.out(sg, a, Gh.tns(es), Some{k}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), Some{k}, None{}, Nv.Mat.miss(o, L.arg0())))
     case Bk.Term.Efq{}:
       (0n, {==})
     case Bk.Term.Var{_}:
@@ -387,20 +323,10 @@ def k.nil(Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +u:
       +Y1 = {Y : List<&2, Pd.FI>}
       kw.pre(sg, kf, me, Z, ds, kd, Pd.stP(sg, u, es, me, Z, Y1, Pd.Pn.args{Nil{}}, kf), El.Term.spine(Pd.ag(p1, rest), El.Term.subst(u, Gh.te(es), 0n)), w, W.WP(u, Gh.te(es), Pd.ag(p1, rest)), Pd.stP(sg, u, es, me, Z, rest, p1, kf), F,
         K.kr.of1(kd, Pd.stP(sg, u, es, me, Z, Y1, Pd.Pn.args{Nil{}}, kf), Pd.stP(sg, u, es, me, Z, rest, p1, kf), go.run(u, sg, es, k, Z, q, x, rest, kd, kf, ht)),
-        f(q, x, rest, hp, hl.more(rest, k, q, x, u, es, hl)))
-
-# Values
-# ------
-
-def imp.mk(b: Bool, -A: Data, f: @e: {b == True{} : Bool} -> A) -> Gh.Imp(b, A):
-  match b:
-    case True{}:
-      f({==})
-    case False{}:
-      {==}
+        f(q, x, rest, hp, {\{Nil: h2 => {==}; \{Con: _ => _ => h2 => h2; \{}}} : @Y3: List<&2, Pd.FI> -> @h2: HL(Con{Pd.FI{q, x}, Y3}, Some{k}, u, es, Pd.Pn.args{Nil{}}) -> HL(Y3, Some{k}, u, es, Pd.Pn.args{Con{Pd.AI{False{}, q, x}, Nil{}}})}(rest, hl)))
 
 def vl.imp(+x: Gh.G, +ds: List<&2, Bk.Def>, +h: Gh.wf(x, ds)) -> Gh.Imp(Gh.full(x), E.Vl(ds, Gh.tm(x))):
-  imp.mk(Gh.full(x), E.Vl(ds, Gh.tm(x)), e => G2.vl.full(x, ds, h, e))
+  By.bool(Gh.full(x), b => @f: (@e: {b == True{} : Bool} -> E.Vl(ds, Gh.tm(x))) -> Gh.Imp(b, E.Vl(ds, Gh.tm(x))), f => f({==}), f => {==})(e => G2.vl.full(x, ds, h, e))
 
 # an argument that is as it should be has no step to take
 def vx.of(tree: Bool, +t: Bool, +q: Bk.Quan, +x: Gh.G, +ds: List<&2, Bk.Def>, h: Pd.IOk(tree, t, q, x, ds)) -> Ev.Vx(tree, ds, q, Gh.tm(x)):

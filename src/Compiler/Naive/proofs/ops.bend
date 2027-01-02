@@ -44,55 +44,9 @@ def ops.one(op: Nv.Op, c: Cd.Code) -> Cd.Code:
     case Nv.Op.unpair{a}:
       Cd.Code.unpair{a, c}
 
-def op.step(+kd: List<&2, Cd.Def>, op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: OpS(op, kd, X, Y)) ->
-  {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{ops.one(op, c), X, fs}}) == Cd.Step.next{Cd.State{c, Y, fs}} : Cd.Step}:
-  match op:
-    case Nv.Op.open{+a}:
-      (+v, +vs, e, g) = h
-      %g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.open{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.con{v, vs}}, e) :
-        {Cd.Step.with(_, x => Cd.Step.open(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(X, v), vs), fs}} : Cd.Step}
-      {==}
-    case Nv.Op.con{+a, +b}:
-      (+v, +w, e, i, g) = h
-      %g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.con{a, b, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, e) :
-        {Cd.Step.with2(_, Cd.Atom.val(kd, X, b), x => y => Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{x, y}), fs}}) ==
-          Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{v, w}), fs}} : Cd.Step}
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, b), Some{w}, i) :
-        {Cd.Step.with2(Some{v}, _, x => y => Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{x, y}), fs}}) ==
-          Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{v, w}), fs}} : Cd.Step}
-      {==}
-    case Nv.Op.unpair{+a}:
-      (+q, +v, +w, e, g) = h
-      %g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.unpair{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}
-      %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.tup{q, v, w}}, e) :
-        {Cd.Step.with(_, x => Cd.Step.unpair(x, c, X, fs)) ==
-          Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}), v), w), fs}} : Cd.Step}
-      {==}
-
-def op.mid(op: Nv.Op, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: Cd.Val, -fs: List<&2, Cd.Frame>) -> {Sp.State.words(kd, Cd.State{ops.one(op, c), X, fs}) == None{} : Maybe<&2, Nat>}:
-  match op:
-    case Nv.Op.open{_}:
-      {==}
-    case Nv.Op.con{_, _}:
-      {==}
-    case Nv.Op.unpair{_}:
-      {==}
-
 def op.run(+kd: List<&2, Cd.Def>, +op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: OpS(op, kd, X, Y)) ->
   {K.path(1n, kd, Cd.Step.next{Cd.State{ops.one(op, c), X, fs}}) == K.At{Cd.Step.next{Cd.State{c, Y, fs}}, 0n} : K.At}:
-  K.one(kd, Cd.State{ops.one(op, c), X, fs}, Cd.Step.next{Cd.State{c, Y, fs}}, op.step(kd, op, X, Y, c, fs, h), op.mid(op, c, kd, X, fs))
-
-def ops.code_con(op: Nv.Op, +rest: List<&2, Nv.Op>, +c: Cd.Code) ->
-  {Nv.Ops.code(rest, ops.one(op, c)) == Nv.Ops.code(Con{op, rest}, c) : Cd.Code}:
-  match op:
-    case Nv.Op.open{_}:
-      {==}
-    case Nv.Op.con{_, _}:
-      {==}
-    case Nv.Op.unpair{_}:
-      {==}
+  K.one(kd, Cd.State{ops.one(op, c), X, fs}, Cd.Step.next{Cd.State{c, Y, fs}}, {\{Nv.Op.open: +a => \{Tuple: +v => \{Tuple: +vs => \{Tuple: e => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.open{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.con{v, vs}}, e) : {Cd.Step.with(_, x => Cd.Step.open(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(X, v), vs), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{Nv.Op.con: +a => +b => \{Tuple: +v => \{Tuple: +w => \{Tuple: e => \{Tuple: i => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.con{a, b, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, e) : {Cd.Step.with2(_, Cd.Atom.val(kd, X, b), x => y => Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{x, y}), fs}}) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{v, w}), fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, b), Some{w}, i) : {Cd.Step.with2(Some{v}, _, x => y => Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{x, y}), fs}}) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{v, w}), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{}}; \{Nv.Op.unpair: +a => \{Tuple: +q => \{Tuple: +v => \{Tuple: +w => \{Tuple: e => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.unpair{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.tup{q, v, w}}, e) : {Cd.Step.with(_, x => Cd.Step.unpair(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}), v), w), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{}}; \{}}}} : @op2: Nv.Op -> @h2: OpS(op2, kd, X, Y) -> {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{ops.one(op2, c), X, fs}}) == Cd.Step.next{Cd.State{c, Y, fs}} : Cd.Step}}(op, h), {\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op3: Nv.Op -> {Sp.State.words(kd, Cd.State{ops.one(op3, c), X, fs}) == None{} : Maybe<&2, Nat>}}(op))
 
 def ex.run(ops: List<&2, Nv.Op>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, -X: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: Ex(ops, kd, X0, X)) ->
   K.KR(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, c), X0, fs}}, Cd.Step.next{Cd.State{c, X, fs}}):
@@ -102,7 +56,7 @@ def ex.run(ops: List<&2, Nv.Op>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, -X: Cd.Val,
       K.kr.refl(kd, Cd.Step.next{Cd.State{c, X0, fs}})
     case Con{+op, +rest}:
       (+X1, he, ho) = h
-      %ops.code_con(op, rest, c) : K.KR(kd, Cd.Step.next{Cd.State{_, X0, fs}}, Cd.Step.next{Cd.State{c, X, fs}})
+      %{\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op2: Nv.Op -> {Nv.Ops.code(rest, ops.one(op2, c)) == Nv.Ops.code(Con{op2, rest}, c) : Cd.Code}}(op) : K.KR(kd, Cd.Step.next{Cd.State{_, X0, fs}}, Cd.Step.next{Cd.State{c, X, fs}})
       K.kr.trans(kd, Cd.Step.next{Cd.State{Nv.Ops.code(rest, ops.one(op, c)), X0, fs}}, Cd.Step.next{Cd.State{ops.one(op, c), X1, fs}}, Cd.Step.next{Cd.State{c, X, fs}},
         ex.run(rest, kd, X0, X1, ops.one(op, c), fs, he),
         (1n, op.run(kd, op, X1, X, c, fs, ho)))

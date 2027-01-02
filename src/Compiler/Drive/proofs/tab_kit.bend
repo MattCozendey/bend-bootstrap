@@ -5,6 +5,7 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Flow/impl.bend as Fl
 import ./rel.bend as R
+import ../../../Shared/proofs/split.bend as By
 
 # Pairs
 # -----
@@ -71,18 +72,11 @@ def is_some(-A: Data, m: Maybe<&2, A>) -> Bool:
     case None{}:
       False{}
 
-def or_else(-A: Data, m: Maybe<&2, A>, d: A) -> A:
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      d
-
 def none.some(-A: Data, -G: Type, -x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   ff(G, Equal.cong(Maybe<&2, A>, Bool, m => is_some(A, m), None{}, Some{x}, h))
 
 def some.inj(-A: Data, -x: A, -y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => or_else(A, m, x), Some{x}, Some{y}, h)
+  Equal.cong(Maybe<&2, A>, A, m => By.maybe(A, m, m2 => A, x, x2 => x2), Some{x}, Some{y}, h)
 
 # nothing is no value
 def no(-G: Type, -v: Cd.Val, h: R.Is(None{}, v)) -> G:
@@ -139,13 +133,6 @@ def Spot(last: Bool, -l: Nat, -i: Nat) -> Data:
     case False{}:
       R.P2({Nat.sub(l, i) == 1n+Nat.sub(l, 1n+i) : Nat}, R.True(Nat.is_lt(i, l)))
 
-def spot.up(-l: Nat, -i: Nat, p: Sigma<&2, &2, Bool, b => Spot(b, l, i)>) -> Sigma<&2, &2, Bool, c => Spot(c, 1n+l, 1n+i)>:
-  match p:
-    case (True{}, (a, q)):
-      (True{}, (Equal.cong(Nat, Nat, n => 1n+n, i, l, a), q))
-    case (False{}, h):
-      (False{}, h)
-
 def spot(l: Nat, i: Nat, h: R.True(Nat.is_lt(i, 1n+l))) -> Sigma<&2, &2, Bool, b => Spot(b, l, i)>:
   match l i:
     case 0n 0n:
@@ -155,7 +142,7 @@ def spot(l: Nat, i: Nat, h: R.True(Nat.is_lt(i, 1n+l))) -> Sigma<&2, &2, Bool, b
     case 1n+(+k) 0n:
       (False{}, (Equal.cong(Nat, Nat, n => 1n+n, k, Nat.sub(k, 0n), Equal.sym(Nat, Nat.sub(k, 0n), k, sub.zero(k))), {==}))
     case 1n+(+k) 1n+(+j):
-      spot.up(k, j, spot(k, j, h))
+      {\{Tuple: \{True: \{Tuple: a => q => (True{}, (Equal.cong(Nat, Nat, n2 => 1n+n2, j, k, a), q)); \{}}; \{False: h2 => (False{}, h2); \{}}}; \{}} : @p2: Sigma<&2, &2, Bool, b2 => Spot(b2, k, j)> -> Sigma<&2, &2, Bool, c => Spot(c, 1n+k, 1n+j)>}(spot(k, j, h))
 
 # Values of Flow
 # --------------

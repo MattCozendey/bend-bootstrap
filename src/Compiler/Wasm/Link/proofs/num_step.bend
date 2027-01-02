@@ -21,6 +21,7 @@ import ./num_count.bend as C
 import ./num_form.bend as Fo
 import ./num_made.bend as Mk
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../../Shared/proofs/split.bend as By
 
 # A tree without pages
 # --------------------
@@ -68,17 +69,6 @@ def layout.eq(y: Lk.Layout, z: Lk.Layout, h: {Lk.Layout.is_eq(y, z) == True{} : 
 def Wide(n: Nat) -> U32:
   Lk.Form.count(Lk.Form.of(U32.from_nat(n)))
 
-# the tree of the program o for another layout, when the step can start from it
-def turn(b: Bool, +deep: Nat, +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Pages, eb: {Nat.is_eq(n, 0n) == b : Bool}, h: {Bool.or(b, Lk.Layout.is_eq(y, z)) == True{} : Bool}, +g: R.Good(deep, U32.to_nat(Wide(n)), 0n, y, deep, t)) -> R.Good(deep, U32.to_nat(Wide(n)), 0n, z, deep, t):
-  match b:
-    case True{}:
-      +e = K.eq.nat(n, 0n, eb)
-      %Equal.sym(Nat, n, 0n, e) : R.Good(deep, U32.to_nat(Wide(_)), 0n, z, deep, t)
-      good.none(deep, 0n, y, z, deep, t, (%e : R.Good(deep, U32.to_nat(Wide(_)), 0n, y, deep, t); g))
-    case False{}:
-      %layout.eq(y, z, h) : R.Good(deep, U32.to_nat(Wide(n)), 0n, _, deep, t)
-      g
-
 # Pages for all functions
 # -----------------------
 
@@ -106,7 +96,7 @@ def layout.of(+rt: Ob.Obj, +n: Nat) -> Lk.Layout:
 
 # the pages of before, for the layout of after
 def turned(+deep: Nat, +g: G.Reg(), +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Pages, h: {Bool.or(Nat.is_eq(n, 0n), Lk.Layout.is_eq(y, z)) == True{} : Bool}, +r: Pa.Right(deep, g, Wide(n), y, t)) -> Pa.Right(deep, g, Wide(n), z, t):
-  (turn(Nat.is_eq(n, 0n), deep, n, y, z, t, {==}, h, Pa.right.good(deep, g, Wide(n), y, t, r)), (Pa.right.sound(deep, g, Wide(n), y, t, r), Pa.right.whole(deep, g, Wide(n), y, t, r)))
+  (By.bool.of(Nat.is_eq(n, 0n), b => @h2: {Bool.or(b, Lk.Layout.is_eq(y, z)) == True{} : Bool} -> R.Good(deep, U32.to_nat(Wide(n)), 0n, z, deep, t), eb => h2 => (+e = K.eq.nat(n, 0n, eb); %Equal.sym(Nat, n, 0n, e) : R.Good(deep, U32.to_nat(Wide(_)), 0n, z, deep, t); good.none(deep, 0n, y, z, deep, t, (%e : R.Good(deep, U32.to_nat(Wide(_)), 0n, y, deep, t); Pa.right.good(deep, g, Wide(n), y, t, r)))), eb => h2 => (%layout.eq(y, z, h2) : R.Good(deep, U32.to_nat(Wide(n)), 0n, _, deep, t); Pa.right.good(deep, g, Wide(n), y, t, r)))(h), (Pa.right.sound(deep, g, Wide(n), y, t, r), Pa.right.whole(deep, g, Wide(n), y, t, r)))
 
 # FACT: after a step the pages are those of the homes after the edits
 def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),

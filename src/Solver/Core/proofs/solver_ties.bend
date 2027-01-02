@@ -19,13 +19,6 @@ def Silent() -> Sl.Solver():
 def Ask() -> D.Question:
   D.Question{Nil{}, Contract.Ignore{}}
 
-def silent_page(p: Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), Empty>) -> Empty:
-  match p:
-    case Inl{a}:
-      Vac.no_answer(D.domain(), 0n, a)
-    case Inr{e}:
-      e
-
 def Implied.none(v: Contract.ImpliedVerdict) -> Type:
   match v:
     case Contract.ImpliedVerdict.None{}:
@@ -33,22 +26,9 @@ def Implied.none(v: Contract.ImpliedVerdict) -> Type:
     case _:
       Unit
 
-def silent_said(p: Sl.Silence.True(D.Instance{Nil{}, Nil{}}, Ask(), Contract.ImpliedVerdict.Nothing{})) -> Empty:
-  match p:
-    case Tuple{e, _}:
-      %e : Implied.none(_)
-      Unit{}
-
-def silent_all(p: Either<Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), Empty>, Sl.Silence.True(D.Instance{Nil{}, Nil{}}, Ask(), Contract.ImpliedVerdict.Nothing{})>) -> Empty:
-  match p:
-    case Inl{a}:
-      silent_page(a)
-    case Inr{e}:
-      silent_said(e)
-
 # the vacuous solver, which meets the contract, breaks Law.Answers
 def silence_is_no_answer(l: Sl.Law.Answers(Silent())) -> Empty:
-  silent_all(l(D.Instance{Nil{}, Nil{}}, Unit{}, Unit{}, [Ask()], Contract.ImpliedVerdict.Nothing{}, 0, Contract.Limits{1, 1, 1, 1}, {==}, 0n, Ask(), {==}))
+  {\{Inl: \{Inl: a2 => Vac.no_answer(D.domain(), 0n, a2); \{Inr: e2 => e2; \{}}}; \{Inr: \{Tuple: e3 => _ => (%e3 : Implied.none(_); Unit{}); \{}}; \{}}} : @p2: Either<Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), Empty>, Sl.Silence.True(D.Instance{Nil{}, Nil{}}, Ask(), Contract.ImpliedVerdict.Nothing{})> -> Empty}(l(D.Instance{Nil{}, Nil{}}, Unit{}, Unit{}, [Ask()], Contract.ImpliedVerdict.Nothing{}, 0, Contract.Limits{1, 1, 1, 1}, {==}, 0n, Ask(), {==}))
 
 # laziness
 # --------
@@ -57,11 +37,6 @@ def silence_is_no_answer(l: Sl.Law.Answers(Silent())) -> Empty:
 
 type Turn is Data:
   Turn{i: D.Instance, batch: List<&2, D.Question>, at: Nat}
-
-def Turn.page(s: Turn) -> Contract.Solved<Turn, Turn>:
-  match s:
-    case Turn{+i, +batch, +at}:
-      Contract.Solved{s, Turn{i, batch, 1n+at}, 0, False{}}
 
 def Turn.end(s: Turn) -> D.Instance & List<&2, D.Question>:
   match s:
@@ -83,7 +58,7 @@ def Lazy() -> Sl.Solver():
     D.Instance, Turn, Turn, Unit,
     c => i => {c == i : D.Instance}, s => i => b => _ => Turn.serves(s, i, b), s => _ => Empty,
     Turn.gives, p => _ => w => Empty, p => _ => c => Empty, c => _ => Empty,
-    i => fuel => (i, fuel), c => b => _ => Turn{c, b, 0n}, s => _ => l => Turn.page(s), Turn.end}
+    i => fuel => (i, fuel), c => b => _ => Turn{c, b, 0n}, s => _ => l => {\{Turn: +i2 => +batch => +at => Contract.Solved{Turn{i2, batch, at}, Turn{i2, batch, 1n+at}, 0, False{}}; \{}} : @s2: Turn -> Contract.Solved<Turn, Turn>}(s), Turn.end}
 
 def Verdict.unknown(v: Contract.Verdict) -> Type:
   match v:
@@ -92,39 +67,18 @@ def Verdict.unknown(v: Contract.Verdict) -> Type:
     case _:
       Empty
 
-def lazy_page(p: Turn, g: Turn.gives(p, 0n, Contract.Verdict.Found{})) -> Empty:
-  match p g:
-    case Turn{_, _, _} Tuple{e, _}:
-      %e : Verdict.unknown(_)
-      Unit{}
-
 def lazy_pages(n: Nat, t: Turn, -fuel: U32, -l: Contract.Limits, p: Sl.Pages.Say(n, Lazy(), t, fuel, l, x => Turn.gives(x, 0n, Contract.Verdict.Found{}))) -> Empty:
   match n t p:
     case 0n _ e:
       e
     case 1n+m Turn{_, _, _} Inl{g}:
-      lazy_page(t, g)
+      {\{Turn: _ => _ => _ => \{Tuple: e2 => _ => (%e2 : Verdict.unknown(_); Unit{}); \{}}; \{}} : @p2: Turn -> @g2: Turn.gives(p2, 0n, Contract.Verdict.Found{}) -> Empty}(t, g)
     case 1n+m Turn{i, b, at} Inr{r}:
       lazy_pages(m, Turn{i, b, 1n+at}, fuel, l, r)
 
 def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(D.Instance{Nil{}, Nil{}}, Ask(), js)) -> {Th.Names.within(Nil{}, js) == True{} : Bool}:
   {==}
 
-def lazy_none(
-  -rows: Turn -> List<&2, Sl.Row>,
-  p: Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Sl.Holds.more(D.Instance{Nil{}, Nil{}}, Nil{}, js), _ => Sigma<Sl.Sizes, n => Sigma<
-    Sl.Sizes.Fit(n, Nil{}, Nil{}),
-    _ => Sigma<
-      Sl.Comes.found(Lazy(), D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{}),
-      _ => Sl.Comes.refused(Lazy(), rows, D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{})>>>>>
-) -> Empty:
-  match p:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{f, _}}}}}:
-      lazy_pages(3n, Turn{D.Instance{Nil{}, Nil{}}, [Ask()], 0n}, 4294967295, Contract.Limits{1, 1, 1, 1}, f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==}))
-
 # it breaks Law.Checks with the empty book
 def laziness_is_no_check(-rows: Turn -> List<&2, Sl.Row>, l: Sl.Law.Checks(Lazy(), rows)) -> Empty:
-  lazy_none(
-    rows,
-    l(D.Instance{Nil{}, Nil{}}, D.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}}, 4294967295, Inr{{==}})
-  )
+  {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: f => _ => lazy_pages(3n, Turn{D.Instance{Nil{}, Nil{}}, [Ask()], 0n}, 4294967295, Contract.Limits{1, 1, 1, 1}, f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==})); \{}}; \{}}; \{}}; \{}}; \{}} : @p2: Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Sl.Holds.more(D.Instance{Nil{}, Nil{}}, Nil{}, js), _2 => Sigma<Sl.Sizes, n => Sigma< Sl.Sizes.Fit(n, Nil{}, Nil{}), _2 => Sigma< Sl.Comes.found(Lazy(), D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{}), _2 => Sl.Comes.refused(Lazy(), rows, D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{})>>>>> -> Empty}(l(D.Instance{Nil{}, Nil{}}, D.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}}, 4294967295, Inr{{==}}))

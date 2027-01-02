@@ -20,6 +20,7 @@ import ./test_ent.bend as En
 # the laws of other packages that the proofs use are filled in these files
 import ./val_imm.bend as Vi
 import ./val_den.bend as Vd
+import ../../../Shared/proofs/split.bend as By
 
 # Places
 # ------
@@ -49,32 +50,11 @@ def clean.term(v: Cd.Val, h: R.True(Ks.Val.is_clean(v))) -> R.True(Ks.Val.is_ter
 def At(-a: Fl.Atom, -E: D.Env, -env: Fl.Val, -v: Cd.Val, -u: Fl.Val) -> Data:
   R.P2({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))
 
-def loc.at(m: Maybe<&2, Fl.Val>, -E: D.Env, -v: Cd.Val, h: R.Is(D.Vals.den(m, E), v)) -> Sigma<&2, &2, Fl.Val, u => R.P2({m == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))>:
-  match m:
-    case Some{+u}:
-      (u, ({==}, h))
-    case None{}:
-      Sy.no.use(Sigma<&2, &2, Fl.Val, u => R.P2({m == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))>, v, h)
-
-def imm.at(clo: Bool, +E: D.Env, +u: Fl.Val, +v: Cd.Val, h: R.Imm.is(clo, E, u, v)) -> V.Is(E, u, v):
-  match clo:
-    case True{}:
-      h
-    case False{}:
-      V.val.imm(E, u, v, h)
-
-def built.at(a: Fl.Atom, +nd: Dr.Node, +E: D.Env, +env: Fl.Val, +v: Cd.Val, h: R.Built(Some{a}, nd, E, env, v)) -> Sigma<&2, &2, Fl.Val, u => At(a, E, env, v, u)>:
-  match a:
-    case Fl.Atom.loc{+j}:
-      loc.at(Fl.Val.at(env, j), E, v, h)
-    case Fl.Atom.imm{+u}:
-      (u, ({==}, imm.at(R.Node.is_closure(nd), E, u, v, h)))
-
 # the value of a name whose entry e has the place a
 def place.use(+e: Dr.Ent, +a: Fl.Atom, +x: R.Cx, -i: Nat, +env: Fl.Val, -r: D.Rho(), +v: Cd.Val, -G: Type, +h: R.EntOk(e, x, i, env, r, v), q: {Ac.Ent.at(e) == Some{a} : Maybe<&2, Fl.Atom>},
   f: @+u: Fl.Val -> @+p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>} -> @+d: V.Is(R.Cx.env(x), u, v) -> @+t: R.True(Fl.Val.is_term(u)) -> G) -> G:
   Ki.sig.use(Fl.Val, u => At(a, R.Cx.env(x), env, v, u), G,
-    built.at(a, Dr.Ent.node(e), R.Cx.env(x), env, v, (%q : R.Built(_, Dr.Ent.node(e), R.Cx.env(x), env, v); En.ent.built(e, x, i, env, r, v, h) : R.Built(Some{a}, Dr.Ent.node(e), R.Cx.env(x), env, v))),
+    {\{Fl.Atom.loc: +j => h4 => By.maybe(Fl.Val, Fl.Val.at(env, j), m => @h2: R.Is(D.Vals.den(m, R.Cx.env(x)), v) -> Sigma<&2, &2, Fl.Val, u2 => R.P2({m == Some{u2} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u2, v))>, h2 => Sy.no.use(Sigma<&2, &2, Fl.Val, u2 => R.P2({None{} == Some{u2} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u2, v))>, v, h2), +u2 => h2 => (u2, ({==}, h2)))(h4); \{Fl.Atom.imm: +u3 => h4 => (u3, ({==}, By.bool(R.Node.is_closure(Dr.Ent.node(e)), clo => @h3: R.Imm.is(clo, R.Cx.env(x), u3, v) -> V.Is(R.Cx.env(x), u3, v), h3 => h3, h3 => V.val.imm(R.Cx.env(x), u3, v, h3))(h4))); \{}}} : @a2: Fl.Atom -> @h4: R.Built(Some{a2}, Dr.Ent.node(e), R.Cx.env(x), env, v) -> Sigma<&2, &2, Fl.Val, u4 => At(a2, R.Cx.env(x), env, v, u4)>}(a, (%q : R.Built(_, Dr.Ent.node(e), R.Cx.env(x), env, v); En.ent.built(e, x, i, env, r, v, h) : R.Built(Some{a}, Dr.Ent.node(e), R.Cx.env(x), env, v))),
     u => w => Ki.p2.use({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u, v), G, w,
       p => d => f(u, p, d, Equal.trans(Bool, Fl.Val.is_term(u), Ks.Val.is_term(v), True{}, V.val.term(R.Cx.env(x), u, v, d), clean.term(v, En.ent.clean(e, x, i, env, r, v, h))))))
 

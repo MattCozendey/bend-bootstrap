@@ -21,6 +21,7 @@ import ./good.bend as Go
 import ./tag.bend as Tg
 import ./flat.bend as Ft
 import ./flat_ops.bend as Fo
+import ../../../../Shared/proofs/split.bend as By
 
 # The code
 # --------
@@ -137,29 +138,10 @@ def counted(x: U32, +p: Pc.Pl, -xs: Pc.Is(), -su: Pc.Els(), -h: U32, -l: U32, -p
     case U32{_}:
       (({==}, Unit{}), g)
 
-def logged.up(z: Maybe<&2, Nat>, +n: Nat, +k: Nat, +en: {Nat.is_eq(Nat.double(Nt.Nat.half(n)), n) == True{} : Bool}, e: {Maybe.map(&2, Nat, Nat, j => 1n+j, z) == Some{k} : Maybe<&2, Nat>}, next: @+j: Nat -> {z == Some{j} : Maybe<&2, Nat>} -> {Nt.Flat.size(j) == Nt.Nat.half(n) : Nat}) -> {Nt.Flat.size(k) == n : Nat}:
-  match z:
-    case None{}:
-      K.none.some(Nat, {Nt.Flat.size(k) == n : Nat}, k, e)
-    case Some{+j}:
-      %K.some.inj(Nat, 1n+j, k, e) : {Nt.Flat.size(_) == n : Nat}
-      %K.eq.nat(Nat.double(Nt.Nat.half(n)), n, en) : {Nat.double(Nt.Flat.size(j)) == _ : Nat}
-      Equal.cong(Nat, Nat, x => Nat.double(x), Nt.Flat.size(j), Nt.Nat.half(n), next(j, {==}))
-
-def logged.if(b: Bool, c: Bool, +z: Maybe<&2, Nat>, +n: Nat, +k: Nat, +eb: {Nat.is_eq(n, 1n) == b : Bool}, +ec: {Nat.is_eq(Nat.double(Nt.Nat.half(n)), n) == c : Bool}, e: {Nt.Flat.log.if(b, c, z) == Some{k} : Maybe<&2, Nat>}, next: @+j: Nat -> {z == Some{j} : Maybe<&2, Nat>} -> {Nt.Flat.size(j) == Nt.Nat.half(n) : Nat}) -> {Nt.Flat.size(k) == n : Nat}:
-  match b c:
-    case True{} _:
-      %K.some.inj(Nat, 0n, k, e) : {Nt.Flat.size(_) == n : Nat}
-      Equal.sym(Nat, n, 1n, K.eq.nat(n, 1n, eb))
-    case False{} True{}:
-      logged.up(z, n, k, ec, e, next)
-    case False{} False{}:
-      K.none.some(Nat, {Nt.Flat.size(k) == n : Nat}, k, e)
-
 # the log is right
 def logged(m: Nat, +n: Nat, +k: Nat, e: {Nt.Flat.log(m, n) == Some{k} : Maybe<&2, Nat>}) -> {Nt.Flat.size(k) == n : Nat}:
   match m:
     case 0n:
       K.none.some(Nat, {Nt.Flat.size(k) == n : Nat}, k, e)
     case 1n++p:
-      logged.if(Nat.is_eq(n, 1n), Nat.is_eq(Nat.double(Nt.Nat.half(n)), n), Nt.Flat.log(p, Nt.Nat.half(n)), n, k, {==}, {==}, e, j => g => logged(p, Nt.Nat.half(n), j, g))
+      {\{True: _ => +eb2 => +ec2 => e3 => (%K.some.inj(Nat, 0n, k, e3) : {Nt.Flat.size(_) == n : Nat}; Equal.sym(Nat, n, 1n, K.eq.nat(n, 1n, eb2))); \{False: \{True: +eb2 => +ec2 => e3 => By.maybe(Nat, Nt.Flat.log(p, Nt.Nat.half(n)), z2 => @e2: {Maybe.map(&2, Nat, Nat, j2 => 1n+j2, z2) == Some{k} : Maybe<&2, Nat>} -> @next2: (@+j2: Nat -> {z2 == Some{j2} : Maybe<&2, Nat>} -> {Nt.Flat.size(j2) == Nt.Nat.half(n) : Nat}) -> {Nt.Flat.size(k) == n : Nat}, e2 => next2 => K.none.some(Nat, {Nt.Flat.size(k) == n : Nat}, k, e2), +j2 => e2 => next2 => (%K.some.inj(Nat, 1n+j2, k, e2) : {Nt.Flat.size(_) == n : Nat}; %K.eq.nat(Nat.double(Nt.Nat.half(n)), n, ec2) : {Nat.double(Nt.Flat.size(j2)) == _ : Nat}; Equal.cong(Nat, Nat, x => Nat.double(x), Nt.Flat.size(j2), Nt.Nat.half(n), next2(j2, {==}))))(e3)(j => g => logged(p, Nt.Nat.half(n), j, g)); \{False: +eb2 => +ec2 => e3 => K.none.some(Nat, {Nt.Flat.size(k) == n : Nat}, k, e3); \{}}}; \{}}} : @b2: Bool -> @c2: Bool -> @+eb2: {Nat.is_eq(n, 1n) == b2 : Bool} -> @+ec2: {Nat.is_eq(Nat.double(Nt.Nat.half(n)), n) == c2 : Bool} -> @e3: {Nt.Flat.log.if(b2, c2, Nt.Flat.log(p, Nt.Nat.half(n))) == Some{k} : Maybe<&2, Nat>} -> {Nt.Flat.size(k) == n : Nat}}(Nat.is_eq(n, 1n), Nat.is_eq(Nat.double(Nt.Nat.half(n)), n), {==}, {==}, e)

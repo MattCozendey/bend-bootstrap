@@ -11,6 +11,7 @@ import ../../../Solver/Core/impl.bend as C
 import ../../../Solver/Core/laws.bend as La
 import ../../../Solver/Core/write.bend as W
 import ../impl.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -51,13 +52,6 @@ def names(ks: List<&2, Bs()>, -a: Bs(), -r: Bs()) -> {Both(W.Write.names(ks, a),
     case Con{+k, more}:
       Equal.trans(Bs(), Both(W.Write.names(more, W.Write.name(k, W.Write.token(8, a))), r), W.Write.names(more, Both(W.Write.name(k, W.Write.token(8, a)), r)), W.Write.names(more, W.Write.name(k, W.Write.token(8, Both(a, r)))),
         names(more, W.Write.name(k, W.Write.token(8, a)), r), Equal.cong(Bs(), Bs(), z => W.Write.names(more, z), Both(W.Write.name(k, W.Write.token(8, a)), r), W.Write.name(k, W.Write.token(8, Both(a, r))), name(k, W.Write.token(8, a), r)))
-
-def flag(b: Bool, -a: Bs(), -r: Bs()) -> {Both(W.Write.flag(b, a), r) == W.Write.flag(b, Both(a, r)) : Bs()}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
 
 def term(t: Bk.Term, -s: Bs(), -r: Bs()) -> {Both(W.Write.term(t, s), r) == W.Write.term(t, Both(s, r)) : Bs()}:
   match t:
@@ -104,7 +98,7 @@ def term(t: Bk.Term, -s: Bs(), -r: Bs()) -> {Both(W.Write.term(t, s), r) == W.Wr
 def one(d: Bk.Def, -a: Bs(), -r: Bs()) -> {Both(W.Write.def(d, W.Write.token(12, a)), r) == W.Write.def(d, W.Write.token(12, Both(a, r))) : Bs()}:
   match d:
     case Bk.Def{+k, +T, +v, +o}:
-      Equal.trans(Bs(), Both(W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))))), r), W.Write.name(k, Both(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r)), W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r))))))), name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r), Equal.cong(Bs(), Bs(), z => W.Write.name(k, z), Both(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r)))))), Equal.trans(Bs(), Both(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r), W.Write.term(T, Both(W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r)), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r)))))), term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r), Equal.cong(Bs(), Bs(), z => W.Write.term(T, z), Both(W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r), W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r))))), Equal.trans(Bs(), Both(W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r), W.Write.term(v, Both(W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))), r)), W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r))))), term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))), r), Equal.cong(Bs(), Bs(), z => W.Write.term(v, z), Both(W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))), r), W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r)))), flag(o, W.Write.token(13, W.Write.token(12, a)), r)))))))
+      Equal.trans(Bs(), Both(W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))))), r), W.Write.name(k, Both(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r)), W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r))))))), name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r), Equal.cong(Bs(), Bs(), z => W.Write.name(k, z), Both(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r)))))), Equal.trans(Bs(), Both(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))))), r), W.Write.term(T, Both(W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r)), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r)))))), term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r), Equal.cong(Bs(), Bs(), z => W.Write.term(T, z), Both(W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r), W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r))))), Equal.trans(Bs(), Both(W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a)))), r), W.Write.term(v, Both(W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))), r)), W.Write.term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r))))), term(v, W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))), r), Equal.cong(Bs(), Bs(), z => W.Write.term(v, z), Both(W.Write.flag(o, W.Write.token(13, W.Write.token(12, a))), r), W.Write.flag(o, W.Write.token(13, W.Write.token(12, Both(a, r)))), By.bool(o, b => {Both(W.Write.flag(b, W.Write.token(13, W.Write.token(12, a))), r) == W.Write.flag(b, Both(W.Write.token(13, W.Write.token(12, a)), r)) : Bs()}, {==}, {==})))))))
 
 def defs(ds: List<&2, Bk.Def>, -a: Bs(), -r: Bs()) -> {Both(W.Write.defs(ds, a), r) == W.Write.defs(ds, Both(a, r)) : Bs()}:
   match ds:
@@ -136,12 +130,9 @@ def feed(rs: List<&2, Bk.Def>, -c: C.Core) -> {F.Defs.feed(rs, c) == La.Core.aft
     case Con{d, rest}:
       feed(rest, La.Reply.core(C.Core.run(F.Command.def(d), c)))
 
-def start(rs: List<&2, Bk.Def>, -i: Bs(), -j: Bs(), -c: C.Core) -> {F.Defs.feed(rs, La.Reply.core(C.Core.run(j, La.Reply.core(C.Core.run(i, c))))) == La.Core.after(Con{i, Con{j, Parts(rs)}}, c) : C.Core}:
-  feed(rs, La.Reply.core(C.Core.run(j, La.Reply.core(C.Core.run(i, c)))))
-
 # FACT: the solver with the book is the one after the commands
 def core(-rows: U32, -e: U32, +ds: List<&2, Bk.Def>, -c: C.Core) -> {F.Book.core(rows, e, ds, c) == La.Core.after(Commands(rows, e, ds), c) : C.Core}:
-  start(F.Defs.back(ds, Nil{}), F.Command.sizes(rows, e), F.Command.more(W.Write.token(11, Nil{})), c)
+  feed(F.Defs.back(ds, Nil{}), La.Reply.core(C.Core.run(F.Command.more(W.Write.token(11, Nil{})), La.Reply.core(C.Core.run(F.Command.sizes(rows, e), c)))))
 
 def parts(ds: List<&2, Bk.Def>, +out: List<&2, Bk.Def>) -> {La.Commands.book(Parts(F.Defs.back(ds, out)), W.Write.token(11, Nil{})) == La.Commands.book(Parts(out), W.Write.defs(ds, Nil{})) : Bs()}:
   match ds:

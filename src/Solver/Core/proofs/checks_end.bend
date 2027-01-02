@@ -37,11 +37,8 @@ import ./solver_told.bend as To
 # From the last state of a question to the law
 # ============================================
 
-def Name() -> Data:
-  List<&2, Word(8n)>
-
 def Names() -> Data:
-  List<&2, Name()>
+  List<&2, (List<&2, Word(8n)>)>
 
 def Defs() -> Data:
   List<&2, Bk.Def>
@@ -121,22 +118,6 @@ def held(+book: Defs(), +open: Names(), +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf
   %Equal.sym(V.Part, V.Names.part(ks, x), V.Part.of(Pt.C(x, ks)), Pt.part_is(x, ds, sf, ks)) : {Y.Names.in(ks, V.Part.s(_)) == True{} : Bool}
   Ru.marks_in(ks, Pt.C(x, ks), held_go(ks, ds, x, sf, ks, O.in_self(ks), (%Equal.sym(Names(), Sl.Defs.names(ds), Sl.Defs.names(book), H.fill_names(book, open, w)) : O.In(ks, _); h)))
 
-def more_of(-book: Defs(), -open: Names(), -w: Terms(), -x: Sh.Shelf, -q: D.Question, -r: Names(), -ks: Names(), m: Cs.More<D.Instance{book, open}, w, x, q, r, ks>) -> O.In(r, Cs.Js(D.Instance{book, open}, w, x, ks)):
-  match m:
-    case Cs.More{more, _, _}:
-      more
-
-def end_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +ks: Names(), +r: Names(), +hr: O.In(Pt.C(V.Tried.x(t), ks), r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +hk: Go.Part.held(ks, V.Tried.x(t)),
-  +hs: O.In(r, Cs.Js(D.Instance{book, open}, w, V.Tried.x(t), ks)), +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(D.Instance{book, open}, w, V.Tried.x(t), f)), +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, +q: D.Question, e: Ls.End<t, ks, open>) -> Sa.Tells(book, open, t, ks, r):
-  match e:
-    case Ls.End.all{h}:
-      Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_left(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
-    case Ls.End.clear{h}:
-      Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_right(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h))
-    case Ls.End.last{Ls.Last{+f, +m, +sv, +kind}}:
-      +x = V.Tried.x(t)
-      Sa.last_tells(book, open, w, t, sf, ks, r, hr, ap, hk, hs, ok, f, m, sv, Ru.last_facts(book, open, w, x, sf, ks, r, hr, ap, hk, f, sv, kind, Sa.pick(V.Tried.fails(t), f, D.Instance{book, open}, w, x, ok, m)), q)
-
 # after three units of work the state tells all that the law asks for
 def stage_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp.Shelf.For<V.Tried.x(t), D.Defs.fill(book, open, w)>, +q: D.Question, +r: Names(), +kn: {Cs.Asked.known(q, Sl.Defs.names(book)) == True{} : Bool}, +hq: {Sl.Question.within(q, r) == True{} : Bool},
   +hc: {Sl.Defs.within(D.Defs.keep(book, r), r) == True{} : Bool}, least: Sa.Least(book, open, q, r), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +ok: Sp.Every(V.Failed, V.Tried.fails(t), f => Sp.Failed.Ok(D.Instance{book, open}, w, V.Tried.x(t), f)),
@@ -145,6 +126,4 @@ def stage_tells(+book: Defs(), +open: Names(), +w: Terms(), +t: V.Tried, +sf: Sp
   +ks = Qs(q)
   +hr = Cs.own_in(book, open, w, x, sf, q, r, hq, hc, ap)
   +hk = held(book, open, w, x, sf, ks, known_all(q, Sl.Defs.names(book), kn))
-  end_tells(book, open, w, t, sf, ks, r, hr, ap, hk, more_of(book, open, w, x, q, r, ks, Cs.more_in(book, open, w, x, sf, q, r, ks, kn, hq, least, Cs.js_cover(book, open, w, x, sf, ks), Cs.own_shut(book, open, w, x, sf, q, r, hq, hc, ap))), ok, hc, q,
-    Ls.end_of(t, ks, open, V.Open.over(open, x), Ru.no_meet(book, open, w, x, sf, ks, r, hr, ap), Ov.not_holed(ks, open, x, D.Defs.fill(book, open, w), sf, r, Cs.question_names(q, r, hq), ap,
-      (%Equal.sym(Defs(), D.Defs.keep(D.Defs.fill(book, open, w), r), D.Defs.keep(book, r), Cs.fill_same(book, open, w, r, Cs.shuts_apart(book, r, open, ap))) : {Sl.Defs.within(_, r) == True{} : Bool}; hc)), s))
+  {\{Ls.End.all: h => Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_left(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h)); \{Ls.End.clear: h => Sa.clear_tells(book, open, t, ks, r, hc, Ls.or_right(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Fails.clear(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t))), h)); \{Ls.End.last: \{Ls.Last: +f2 => +m => +sv => +kind => (+x2 = V.Tried.x(t); Sa.last_tells(book, open, w, t, sf, ks, r, hr, ap, hk, {\{Cs.More: more => _ => _ => more; \{}} : @m2: Cs.More<D.Instance{book, open}, w, x, q, r, ks> -> O.In(r, Cs.Js(D.Instance{book, open}, w, x, ks))}(Cs.more_in(book, open, w, x, sf, q, r, ks, kn, hq, least, Cs.js_cover(book, open, w, x, sf, ks), Cs.own_shut(book, open, w, x, sf, q, r, hq, hc, ap))), ok, f2, m, sv, Ru.last_facts(book, open, w, x2, sf, ks, r, hr, ap, hk, f2, sv, kind, Sa.pick(V.Tried.fails(t), f2, D.Instance{book, open}, w, x2, ok, m)), q)); \{}}; \{}}}} : @e2: Ls.End<t, ks, open> -> Sa.Tells(book, open, t, ks, r)}(Ls.end_of(t, ks, open, V.Open.over(open, x), Ru.no_meet(book, open, w, x, sf, ks, r, hr, ap), Ov.not_holed(ks, open, x, D.Defs.fill(book, open, w), sf, r, Cs.question_names(q, r, hq), ap, (%Equal.sym(Defs(), D.Defs.keep(D.Defs.fill(book, open, w), r), D.Defs.keep(book, r), Cs.fill_same(book, open, w, r, Cs.shuts_apart(book, r, open, ap))) : {Sl.Defs.within(_, r) == True{} : Bool}; hc)), s))

@@ -66,9 +66,6 @@ def adr.goes(+p: Nat, +ls: List<&2, Nt.Wd>, +j: Nat, +v: Nt.Wd, +d: Nt.Ins, +m: 
 def snoc.one(+ws: List<&2, Nt.Wd>, +a: Nat, +f: Nt.Fn, +w: Nt.Wd) -> {Nt.Wds.snoc(Ls(ws, a, f, []), w) == Ls(ws, a, f, [w]) : List<&2, Nt.Wd>}:
   Lo.snoc.app(ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}], w)
 
-def snoc.two(+ws: List<&2, Nt.Wd>, +a: Nat, +f: Nt.Fn, +v: Nt.Wd, +w: Nt.Wd) -> {Nt.Wds.snoc(Ls(ws, a, f, [v]), w) == Ls(ws, a, f, [v, w]) : List<&2, Nt.Wd>}:
-  Lo.snoc.app(ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, v], w)
-
 # Rt.reserve needs more steps
 def first.more(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +f: Nt.Fn, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, h: {Rs.Reserve(p, n, m, r, g, fs) == Nt.Res.more{} : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Code.all(n), Ls(ws, a, f, []), Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res}:
@@ -84,13 +81,6 @@ def first.none(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt
       none.ends(p, ls, 2n+n, Nt.Status.memory(), Rt.Ins.save(n, Rt.L(2n+n), 0n, Code.gather(n)), t, fs, Lo.local(ws, n, 2n, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, Nt.Wd.none{}], len))
       : {Nt.Ins.run(1n+p, Code.saved(n), Nt.Wds.snoc(Ls(ws, a, f, []), Nt.Wd.none{}), t, fs) == Nt.Res.ret{Nt.Status.memory(), t} : Nt.Res}))
 
-def saves.all(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +m: List<&2, Nt.Wd>, +fs: List<&2, Nt.Fun>, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat, +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +le: Sp.Le(Nat.add(n, at), end), +two: Sp.Le(2n, at)) ->
-  {Nt.Ins.run(1n+p, Rt.Ins.save(n, Rt.L(2n+n), 0n, Code.gather(n)), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(m, r1, h), fs) == Nt.Ins.run(1n+p, Code.gather(n), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs) : Nt.Res}:
-  +xs = {[Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, Nt.Wd.adr{at}] : List<&2, Nt.Wd>}
-  +ls = Lo.app(ws, xs)
-  %len : {Nt.Ins.run(1n+p, Rt.Ins.save(_, Rt.L(2n+n), 0n, Code.gather(n)), ls, Hp.State.of(m, r1, h), fs) == Nt.Ins.run(1n+p, Code.gather(n), ls, Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs) : Nt.Res}
-  Lo.saves(ws, p, 2n+n, 0n, Code.gather(n), ls, m, r1, h, fs, at, end, pg, Lo.local(ws, n, 2n, xs, len), Lo.gets.app(ws, xs), (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, len) : Sp.Le(Nat.add(_, at), end); le : Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), at), end)), two)
-
 # it gives the address at, and the words go there
 def first.goes(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +at: Nat, +r1: Sp.Regs, +h: Hp.Eng, +end: Nat,
   +pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, +le: Sp.Le(Nat.add(n, at), end), +two: Sp.Le(2n, at), +run: {Rs.Reserve(p, n, m, r, g, fs) == Nt.Res.ret{Nt.Wd.adr{at}, Hp.State.of(m, r1, h)} : Nt.Res}) ->
@@ -104,7 +94,7 @@ def first.goes(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt
     St.call.step(p, Rt.Rt.reserve(), [Rt.N(n)], Code.saved(n), ls0, Hp.State.of(m, r, g), fs, [Nt.Wd.num{n}], Nt.Wd.adr{at}, t, {==}, run),
     (%Equal.sym(List<&2, Nt.Wd>, Nt.Wds.snoc(ls0, Nt.Wd.adr{at}), ls, snoc.one(ws, a, f, Nt.Wd.adr{at})) : {Nt.Ins.run(1n+p, Code.saved(n), _, t, fs) == res : Nt.Res};
       Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Code.saved(n), ls, t, fs), Nt.Ins.run(1n+p, save, ls, t, fs), res, adr.goes(p, ls, 2n+n, Nt.Status.memory(), save, m, r1, h, fs, at, Lo.local(ws, n, 2n, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, Nt.Wd.adr{at}], len)),
-        saves.all(p, n, ws, len, a, f, m, fs, at, r1, h, end, pg, le, two))
+        (+xs = {[Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, Nt.Wd.adr{at}] : List<&2, Nt.Wd>}; +ls2 = Lo.app(ws, xs); %len : {Nt.Ins.run(1n+p, Rt.Ins.save(_, Rt.L(2n+n), 0n, Code.gather(n)), ls2, Hp.State.of(m, r1, h), fs) == Nt.Ins.run(1n+p, Code.gather(n), ls2, Hp.State.of(Nt.Mem.put(ws, m, at), r1, h), fs) : Nt.Res}; Lo.saves(ws, p, 2n+n, 0n, Code.gather(n), ls2, m, r1, h, fs, at, end, pg, Lo.local(ws, n, 2n, xs, len), Lo.gets.app(ws, xs), (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, len) : Sp.Le(Nat.add(_, at), end); le : Sp.Le(Nat.add(List.length(&2, Nt.Wd, ws), at), end)), two)))
       : {Nt.Ins.run(1n+p, Code.saved(n), Nt.Wds.snoc(ls0, Nt.Wd.adr{at}), t, fs) == res : Nt.Res}))
 
 # The second call
@@ -124,16 +114,11 @@ def four(-a: Maybe<&2, Nt.Wd>, -b: Maybe<&2, Nt.Wd>, -c: Maybe<&2, Nt.Wd>, -d: M
   %Equal.sym(Maybe<&2, Nt.Wd>, d, Some{w}, h) : {Nt.Wds.cons(Some{x}, Nt.Wds.cons(Some{y}, Nt.Wds.cons(Some{z}, Nt.Wds.cons(_, Some{Nil{}})))) == Some{[x, y, z, w]} : Maybe<&2, List<&2, Nt.Wd>>}
   {==}
 
-def full.at(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(Hp.State.of(m, r, g), Rt.Reg(Nt.Reg.full()), ls) == Some{Nt.Wd.adr{Rs.Regs.full(r)}} : Maybe<&2, Nt.Wd>}:
-  match r:
-    case Sp.Regs{_, _, _, _, _, _, _, _}:
-      {==}
-
 def gather.exps(+n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +at: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng) ->
   {Nt.State.exps(Hp.State.of(m, r, g), Code.args(n), Ls(ws, a, f, [Nt.Wd.adr{at}])) == Some{Gather.words(at, n, a, Rs.Regs.full(r))} : Maybe<&2, List<&2, Nt.Wd>>}:
   +xs = {[Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, Nt.Wd.adr{at}] : List<&2, Nt.Wd>}
   four(Nt.Wds.get(Lo.app(ws, xs), 2n+n), Some{Nt.Wd.num{n}}, Nt.Wds.get(Lo.app(ws, xs), n), Nt.State.exp(Hp.State.of(m, r, g), Rt.Reg(Nt.Reg.full()), Lo.app(ws, xs)), Nt.Wd.adr{at}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{Rs.Regs.full(r)},
-    Lo.local(ws, n, 2n, xs, len), {==}, Lo.local(ws, n, 0n, xs, len), full.at(m, r, g, Lo.app(ws, xs)))
+    Lo.local(ws, n, 2n, xs, len), {==}, Lo.local(ws, n, 0n, xs, len), {\{Sp.Regs: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @r2: Sp.Regs -> {Nt.State.exp(Hp.State.of(m, r2, g), Rt.Reg(Nt.Reg.full()), Lo.app(ws, xs)) == Some{Nt.Wd.adr{Rs.Regs.full(r2)}} : Maybe<&2, Nt.Wd>}}(r))
 
 def second.more(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +at: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, h: {Gather(p, at, n, a, m, r, g, fs) == Nt.Res.more{} : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Code.gather(n), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res}:
@@ -142,7 +127,7 @@ def second.more(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, N
 def second.step(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +at: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, +t: Nt.State,
   h: {Gather(p, at, n, a, m, r, g, fs) == Nt.Res.ret{w, t} : Nt.Res}) ->
   {Nt.Ins.run(1n+p, Code.gather(n), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(m, r, g), fs) == Nt.Ins.run(1n+p, Code.loaded(n), Ls(ws, a, f, [Nt.Wd.adr{at}, w]), t, fs) : Nt.Res}:
-  %snoc.two(ws, a, f, Nt.Wd.adr{at}, w) : {Nt.Ins.run(1n+p, Code.gather(n), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(m, r, g), fs) == Nt.Ins.run(1n+p, Code.loaded(n), _, t, fs) : Nt.Res}
+  %Lo.snoc.app(ws, [Nt.Wd.num{a}, Nt.Wd.hdr{0n, f}, Nt.Wd.adr{at}], w) : {Nt.Ins.run(1n+p, Code.gather(n), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(m, r, g), fs) == Nt.Ins.run(1n+p, Code.loaded(n), _, t, fs) : Nt.Res}
   St.call.step(p, Rt.Rt.tidy(), Code.args(n), Code.loaded(n), Ls(ws, a, f, [Nt.Wd.adr{at}]), Hp.State.of(m, r, g), fs, Gather.words(at, n, a, Rs.Regs.full(r)), w, t, gather.exps(n, ws, len, a, f, at, m, r, g), h)
 
 def second.none(+p: Nat, +n: Nat, +ws: List<&2, Nt.Wd>, +len: {List.length(&2, Nt.Wd, ws) == n : Nat}, +a: Nat, +f: Nt.Fn, +at: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +t: Nt.State,

@@ -150,24 +150,16 @@ def Again.sum(+n: Nat, +s: Nat) -> L.E:
   +x = {L.P{L.V{n}, L.V{s}} : L.E}
   L.P{L.P{x, L.P{x, L.C{0n}}}, L.C{126n}}
 
-def late.few(+l: Nat, +a: Nat, +old: Nat, +nur: Nat, +spare: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
-  +few: Sp.Le(Nat.add(l, old), a)) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
-  L.le([l, a, old, nur, spare, grow, end, cap], [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, Again.sum(3n, 4n)}, L.P{L.V{2n}, L.V{6n}}}, L.F{L.V{6n}, L.V{7n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], L.P{L.V{5n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, L.C{0n}}}, L.V{1n}}}}, L.V{7n}, (ready, (he, (turn, (few, {==})))))
-
-def late.many(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +cap: Nat, +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(240n, grow))))), cap),
-  +many: Sp.Le(a, Nat.add(l, old))) -> Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
-  +z = {L.C{0n} : L.E}
-  +x = {L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}} : L.E}
-  L.le([l, k, a, old, spare, slack, nur, grow, cap], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{3n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{7n}}}}}}, L.V{8n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.V{7n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, z}}, L.V{2n}}}}, L.V{8n}, (need, (many, {==})))
-
 def late.le(+l: Nat, +k: Nat, +a: Nat, +old: Nat, +spare: Nat, +slack: Nat, +nur: Nat, +grow: Nat, +end: Nat, +cap: Nat, +ready: Sp.Le(Nat.add(Nat.add(a, a), Nat.add(Nat.mul(2n, Nat.add(nur, spare)), 126n)), Nat.add(old, end)), +he: Sp.Le(end, cap), +turn: Sp.Le(grow, Nat.mul(2n, nur)),
   +need: Sp.Le(Nat.add(Nat.mul(3n, l), Nat.add(Nat.mul(2n, k), Nat.add(old, Nat.add(Nat.mul(2n, Nat.add(slack, Nat.add(nur, spare))), Nat.add(240n, grow))))), cap), o: Sp.Alt(Sp.Le(Nat.add(l, old), a), Sp.Le(1n+a, Nat.add(l, old)))) ->
   Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap):
   match o:
     case Inl{few}:
-      late.few(l, a, old, nur, spare, grow, end, cap, ready, he, turn, few)
+      L.le([l, a, old, nur, spare, grow, end, cap], [L.F{L.P{L.P{L.V{1n}, L.V{1n}}, Again.sum(3n, 4n)}, L.P{L.V{2n}, L.V{6n}}}, L.F{L.V{6n}, L.V{7n}}, L.F{L.V{5n}, L.P{L.V{3n}, L.P{L.V{3n}, L.C{0n}}}}, L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], L.P{L.V{5n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, L.C{0n}}}, L.V{1n}}}}, L.V{7n}, (ready, (he, (turn, (few, {==})))))
     case Inr{many}:
-      late.many(l, k, a, old, spare, slack, nur, grow, cap, need, K.le.trans(a, 1n+a, Nat.add(l, old), K.le.succ(a, a, K.le.refl(a)), many))
+      +z = {L.C{0n} : L.E}
+      +x = {L.P{L.V{5n}, L.P{L.V{6n}, L.V{4n}}} : L.E}
+      L.le([l, k, a, old, spare, slack, nur, grow, cap], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, z}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, z}}, L.P{L.V{3n}, L.P{L.P{x, L.P{x, z}}, L.P{L.C{240n}, L.V{7n}}}}}}, L.V{8n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.V{7n}, L.P{L.V{0n}, L.P{L.P{L.V{4n}, L.P{L.V{4n}, z}}, L.V{2n}}}}, L.V{8n}, (need, (K.le.trans(a, 1n+a, Nat.add(l, old), K.le.succ(a, a, K.le.refl(a)), many), {==})))
 
 # the two addresses of an output: the end of the old space, or past a room
 def late.top(+l: Nat, +a: Nat, +spare: Nat, +grow: Nat, +cap: Nat, +h: Sp.Le(Nat.add(grow, Nat.add(l, Nat.add(Nat.mul(2n, spare), a))), cap)) -> Sp.Le(Nat.add(grow, Nat.add(l, a)), cap):

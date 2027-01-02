@@ -101,21 +101,6 @@ def ap.raw(-kd: List<&2, Cd.Def>, d: Bool, h: {d == False{} : Bool}, -f: Cd.Val,
       K.ft({Cd.Step.apply(kd, d, f, N.ar(d, x, r), kf) ==
         Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{x, Cd.Val.nil{}}, Con{Cd.Frame{Cd.Code.app{d, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, Cd.Val.con{f, Cd.Val.nil{}}}, Cd.Step.apply.rest(d, r, kf)}}} : Cd.Step}, h)
 
-def ap.w1(q: Bk.Quan, t: Bool, h: {Bool.or(Cd.Quan.is_dead(q), Bool.not(t)) == True{} : Bool}, -t0: Bool, +x: Gh.G, -xs: List<&2, Pd.AI>, -F: Nat) -> {S.aw(t, Con{Pd.AI{t0, q, x}, xs}, F) == 3n+S.aw(t, xs, F) : Nat}:
-  match q t:
-    case Bk.Quan.Q0{} True{}:
-      {==}
-    case Bk.Quan.Q0{} False{}:
-      {==}
-    case Bk.Quan.Q1{} False{}:
-      {==}
-    case Bk.Quan.Q2{} False{}:
-      {==}
-    case Bk.Quan.Q1{} True{}:
-      K.ff({S.aw(t, Con{Pd.AI{t0, q, x}, xs}, F) == 3n+S.aw(t, xs, F) : Nat}, h)
-    case Bk.Quan.Q2{} True{}:
-      K.ff({S.aw(t, Con{Pd.AI{t0, q, x}, xs}, F) == 3n+S.aw(t, xs, F) : Nat}, h)
-
 def ap.w2(d: Bool, h: {d == False{} : Bool}, +g: Nat, +b: Nat) -> {3n+Wt.ifw(d, b, Nat.add(g, b)) == 1n+Nat.add(g, 2n+b) : Nat}:
   match d:
     case True{}:
@@ -153,7 +138,7 @@ def ap.cal(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +fs: List<&
         Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), S.kfs(Nv.Sigs.of(ds), fs2, kf)), ap.step(Nv.Book.code(ds), q, t, h, Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf)),
         Equal.cong(List<&2, Cd.Frame>, Cd.Step, z => Cd.Step.app(Nv.Book.code(ds), Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), g), Gh.val(Nv.Sigs.of(ds), x), z), Cd.Step.apply.rest(t, Pd.plx(Nv.Sigs.of(ds), xs), S.kfs(Nv.Sigs.of(ds), fs, kf)), S.kfs(Nv.Sigs.of(ds), fs2, kf), apfs.k(t, xs, Nv.Sigs.of(ds), fs, kf))), k0),
     rv.same(ds, s, fs, hf, El.Term.spine(Pd.agx(xs), t2), ea, et, 1n+S.fw(fs2), 1n,
-      Equal.trans(Nat, S.mw(s), S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)), 3n+S.fw(fs2), ew, Equal.trans(Nat, S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)), 3n+S.aw(t, xs, S.fw(fs)), 3n+S.fw(fs2), ap.w1(q, t, h, t, x, xs, S.fw(fs)),
+      Equal.trans(Nat, S.mw(s), S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)), 3n+S.fw(fs2), ew, Equal.trans(Nat, S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)), 3n+S.aw(t, xs, S.fw(fs)), 3n+S.fw(fs2), {\{Bk.Quan.Q0: \{True: h2 => {==}; \{False: h2 => {==}; \{}}}; \{Bk.Quan.Q1: \{False: h2 => {==}; \{True: h2 => K.ff({S.aw(True{}, Con{Pd.AI{t, Bk.Quan.Q1{}, x}, xs}, S.fw(fs)) == 3n+S.aw(True{}, xs, S.fw(fs)) : Nat}, h2); \{}}}; \{Bk.Quan.Q2: \{False: h2 => {==}; \{True: h2 => K.ff({S.aw(True{}, Con{Pd.AI{t, Bk.Quan.Q2{}, x}, xs}, S.fw(fs)) == 3n+S.aw(True{}, xs, S.fw(fs)) : Nat}, h2); \{}}}; \{}}}} : @q2: Bk.Quan -> @t3: Bool -> @h2: {Bool.or(Cd.Quan.is_dead(q2), Bool.not(t3)) == True{} : Bool} -> {S.aw(t3, Con{Pd.AI{t, q2, x}, xs}, S.fw(fs)) == 3n+S.aw(t3, xs, S.fw(fs)) : Nat}}(q, t, h),
         Equal.cong(Nat, Nat, n => 3n+n, S.aw(t, xs, S.fw(fs)), S.fw(fs2), apfs.fw(t, xs, fs)))),
       S.al(fs2), apfs.al(t, xs, fs), Cx.plugs(S.cx(fs2), t2), apfs.tm(t, xs, fs, t2))}
 

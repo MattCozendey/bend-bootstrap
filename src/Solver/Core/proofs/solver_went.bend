@@ -75,29 +75,10 @@ def tried_more(ts: List<&2, V.Tried>, +js: List<&2, List<&2, Word(8n)>>, +room: 
     case Con{+t, +more}:
       if_more(V.Tried.has(t, js), room, room2, V.Tried.world(t), u => V.Tried.say(more, js, room, rest), u => V.Tried.say(more, js, room2, rest), tried_more(more, js, room, room2, rest))
 
-def glance_more(k: V.Glance, +i: D.Instance, +names: Nm.Trie<Bool>, +whole: Bool, +world: List<&2, Bk.Term>, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, +js: List<&2, List<&2, Word(8n)>>) ->
-  Y.More<V.Goals.say(k, i, names, whole, world, more, turns, room, js), V.Goals.say(k, i, names, whole, world, more, turns, room2, js)>:
-  match k:
-    case V.Glance{_, +clear, +hints}:
-      +hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(js, names), V.Names.within(js, Sl.Instance.open(i)))), i, V.Turns.hints(turns, js, hints))
-      if_more(clear, room, room2, world, u => V.Tried.say(more, js, room, u => V.Say.unknown{hs}), u => V.Tried.say(more, js, room2, u => V.Say.unknown{hs}), tried_more(more, js, room, room2, u => V.Say.unknown{hs}))
-
-def ask_more(a: V.Ask, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool) ->
-  Y.More<V.Ask.say(a, i, names, bad, whole, t, more, turns, room), V.Ask.say(a, i, names, bad, whole, t, more, turns, room2)>:
-  match a:
-    case V.Ask.bad{+m}:
-      self_more(V.Say.unknown{[V.Misnamed.hint(m, None{})]})
-    case V.Ask.open{+at, +tag}:
-      self_more(V.Say.unknown{[Sl.Hint.open{at, tag}]})
-    case V.Ask.goals{+js}:
-      +k = V.Glance.get(t, Sl.Instance.open(i), names, bad, js)
-      if_more(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js),
-        glance_more(k, i, names, whole, V.Tried.world(t), more, turns, room, room2, js))
-
 def same_say(c: V.Compiled, +q: D.Question, +room: Bool, +room2: Bool) -> Y.More<V.Say.of(c, q, room), V.Say.of(c, q, room2)>:
   match c:
     case V.Compiled{+i, +names, +bad, +whole, _, +t, +more, +turns}:
-      ask_more(V.Question.ask(q, names), t, i, names, bad, whole, more, turns, room, room2)
+      {\{V.Ask.bad: +m => self_more(V.Say.unknown{[V.Misnamed.hint(m, None{})]}); \{V.Ask.open: +at => +tag => self_more(V.Say.unknown{[Sl.Hint.open{at, tag}]}); \{V.Ask.goals: +js => (+k = V.Glance.get(t, Sl.Instance.open(i), names, bad, js); if_more(V.Known.all(js, V.Tried.parts(t), V.Tried.ones(t)), room, room2, V.Tried.world(t), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room, js), u => V.Goals.say(k, i, names, whole, V.Tried.world(t), more, turns, room2, js), {\{V.Glance: _ => +clear => +hints => (+hs = V.Goals.put(Bool.and(whole, Bool.and(V.Names.are_once(js, names), V.Names.within(js, Sl.Instance.open(i)))), i, V.Turns.hints(turns, js, hints)); if_more(clear, room, room2, V.Tried.world(t), u2 => V.Tried.say(more, js, room, u2 => V.Say.unknown{hs}), u2 => V.Tried.say(more, js, room2, u2 => V.Say.unknown{hs}), tried_more(more, js, room, room2, u2 => V.Say.unknown{hs}))); \{}} : @k2: V.Glance -> Y.More<V.Goals.say(k2, i, names, whole, V.Tried.world(t), more, turns, room, js), V.Goals.say(k2, i, names, whole, V.Tried.world(t), more, turns, room2, js)>}(k))); \{}}}} : @a2: V.Ask -> Y.More<V.Ask.say(a2, i, names, bad, whole, t, more, turns, room), V.Ask.say(a2, i, names, bad, whole, t, more, turns, room2)>}(V.Question.ask(q, names))
 
 def same(-i: D.Instance, +c: V.Compiled, +fuel: U32, r: Sp.Represents(c, i)) -> Rw.Went<i, c, fuel, c, fuel>:
   Rw.Went{r, Nums.u32_le_refl(fuel), +q => +room => +room2 => same_say(c, q, room, room2)}
@@ -108,12 +89,6 @@ def same(-i: D.Instance, +c: V.Compiled, +fuel: U32, r: Sp.Represents(c, i)) -> 
 def turn_ok(+i: D.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), +asks: Asks(), +fuel: U32, price: U32 -> U32, ha: Tt.Asking(i, asks)) -> Tt.Turned(i, c, fuel, T.Compiled.turn(c, asks, fuel, price)):
   Tt.turn_ok(asks, i, c, r, fuel, price, ha, +f => le => Rw.Went{r, le, +q => +room => +room2 => same_say(c, q, room, room2)})
 
-def asked(-X: Type, +i: D.Instance, -c: V.Compiled, +fuel: U32, +c2: V.Compiled, +fuel2: U32, +ks: List<&2, List<&2, Word(8n)>>, +filled: List<&2, Sl.Choice>, r: X & Proposals(), w: Rw.Went<i, c, fuel, c2, fuel2>, -R: F.Step<X> -> Type, k: To(X, i, c, fuel, R)) ->
-  R(F.Step.asked(X, r, c2, ks, filled, fuel2)):
-  match r w:
-    case Tuple{x, +ps} Rw.Went{+rep, _, _}:
-      k(T.Compiled.give(c2, ks, ps), Some{F.Held{x, ks, filled}}, fuel2, U32.is_lt(0, fuel2), then(i, c, fuel, c2, fuel2, T.Compiled.give(c2, ks, ps), fuel2, w, give_ok(i, c2, rep, fuel2, ks, ps)))
-
 def next(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, x: T.Next, +i: D.Instance, +c: V.Compiled, r: Sp.Represents(c, i), held: P.Held(X), +fuel: U32, -R: F.Step<X> -> Type, h: Tt.Turned(i, c, fuel, x), k: To(X, i, c, fuel, R)) -> R(F.Step.of(~X, ~make, ~edit, ~propose, x, c, held, fuel)):
   match x:
     case T.Next.done{}:
@@ -123,7 +98,7 @@ def next(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
     case T.Next.went{c2, +fuel2}:
       k(c2, held, fuel2, U32.is_lt(0, fuel2), h)
     case T.Next.ask{+c2, +fuel2, T.Order{+ks, +filled, holes, n, ds}}:
-      asked(X, i, c, fuel, c2, fuel2, ks, filled, propose(F.Held.for(~X, ~make, ~edit, held, ks, filled, ds), holes, n), h, R, k)
+      {\{Tuple: x2 => +ps => \{Rw.Went: +rep => +w3108 => +w3109 => k(T.Compiled.give(c2, ks, ps), Some{F.Held{x2, ks, filled}}, fuel2, U32.is_lt(0, fuel2), then(i, c, fuel, c2, fuel2, T.Compiled.give(c2, ks, ps), fuel2, Rw.Went{rep, w3108, w3109}, give_ok(i, c2, rep, fuel2, ks, ps))); \{}}; \{}} : @r2: X & Proposals() -> @w2: Rw.Went<i, c, fuel, c2, fuel2> -> R(F.Step.asked(X, r2, c2, ks, filled, fuel2))}(propose(F.Held.for(~X, ~make, ~edit, held, ks, filled, ds), holes, n), h)
 
 def step(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +r: Sp.Represents(c, i), held: P.Held(X), +asks: Asks(), ha: Tt.Asking(i, asks), +fuel: U32, -R: F.Step<X> -> Type, k: To(X, i, c, fuel, R)) -> R(F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, asks, fuel)):
   match held:

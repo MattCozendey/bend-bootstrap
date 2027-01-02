@@ -17,6 +17,7 @@ import ./weight_spec.bend as Ws
 import ./weight_kit.bend as Kw
 import ./weight_ops.bend as Os
 import ./weight_trim.bend as Tr
+import ../../../Shared/proofs/split.bend as Sz
 
 # States
 # ------
@@ -62,10 +63,6 @@ def entry.with(+a: Cd.Atom, +env: Os.Env(), +more: Os.Env(), +z: Pc.Size, h: Ent
   (+u, v) = h
   (Tr.old.with(a, env, more, u), (%Equal.sym(By.Know, By.Atom.know(a, Os.with(env, more)), By.Atom.know(a, env), Os.know.old(a, env, more, u)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; v))
 
-def listed.with(+a: Cd.Atom, +env: Os.Env(), +more: Os.Env(), +z: Pc.Size, h: Listed(a, env, z)) -> Listed(a, Os.with(env, more), z):
-  (+u, v) = h
-  (Tr.old.with(a, env, more, u), (%Equal.sym(By.Know, By.Atom.know(a, Os.with(env, more)), By.Atom.know(a, env), Os.know.old(a, env, more, u)) : Pc.Is.list(_, z); v))
-
 # Steps
 # -----
 
@@ -108,12 +105,6 @@ def Open(-P: Type, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +s: S
   @+u: By.Know -> @+v: By.Know -> @+x2: Nat -> @+l2: Bool -> @+h: Run(z, env0, late, Sx.open(e, u, v, x2, l2, s)) -> @+ea: Entry(Cd.Atom.loc{Sx.n(s)}, Sx.env(Sx.open(e, u, v, x2, l2, s)), z) -> @+lb: Listed(Cd.Atom.loc{1n+Sx.n(s)}, Sx.env(Sx.open(e, u, v, x2, l2, s)), z) ->
     @+t: {Nat.is_le(Spent(z, Sx.open(e, u, v, x2, l2, s)), Nat.add(Spent(z, s), Nat.add(29n, Nat.mul(5n, Tr.R(z))))) == True{} : Bool} -> P
 
-def next.old(+env: Os.Env(), +u: By.Know, +v: By.Know, +n: Nat, e: {Os.size(env) == n : Nat}) -> Pc.Ok(Ws.Atom.is_old(Cd.Atom.loc{1n+n}, Os.size(Os.with(env, [u, v])))):
-  %e : {Nat.is_lt(1n+_, Os.size(Os.with(env, [u, v]))) == True{} : Bool}
-  %Equal.sym(Nat, Os.size(Os.with(env, [u, v])), Nat.add(Os.size(env), 2n), Os.size.with(env, [u, v])) : {Nat.is_lt(1n+Os.size(env), _) == True{} : Bool}
-  %Equal.sym(Nat, Nat.add(Os.size(env), 2n), 1n+Nat.add(Os.size(env), 1n), K.add.succ(Os.size(env), 1n)) : {Nat.is_lt(1n+Os.size(env), _) == True{} : Bool}
-  Tr.lt.more(Os.size(env), 0n)
-
 def open(-P: Type, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, h: Run(z, env0, late, s), ie: Pc.Is.list(By.Atom.know(e, Sx.env(s)), z), next: Open(P, e, z, env0, late, s)) -> P:
   match s:
     case Sx{+ops, +n, +x, +env, +l, +more}:
@@ -122,7 +113,7 @@ def open(-P: Type, +e: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx
       Tr.opened(P, By.Atom.know(e, env), z, late, x, env, l, ie, Tr.at.late(z, env0, late, ops, n, x, env, l, more, h0),
         +u => +v => +x2 => +l2 => +eq => +pu => +iv => +i => +g => next(u, v, x2, l2, Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.open{e}, x2, [u, v], l2, h0, eq, i),
           (Tr.new.old(env, u, [v], n, sz), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{n}, Os.with(env, [u, v])), u, Os.know.here(env, u, [v], n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; pu)),
-          (next.old(env, u, v, n, sz), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{1n+n}, Os.with(env, [u, v])), v, Os.know.next(env, u, v, Nil{}, n, sz)) : Pc.Is.list(_, z); iv)),
+          ((%sz : {Nat.is_lt(1n+_, Os.size(Os.with(env, [u, v]))) == True{} : Bool}; %Equal.sym(Nat, Os.size(Os.with(env, [u, v])), Nat.add(Os.size(env), 2n), Os.size.with(env, [u, v])) : {Nat.is_lt(1n+Os.size(env), _) == True{} : Bool}; %Equal.sym(Nat, Nat.add(Os.size(env), 2n), 1n+Nat.add(Os.size(env), 1n), K.add.succ(Os.size(env), 1n)) : {Nat.is_lt(1n+Os.size(env), _) == True{} : Bool}; Tr.lt.more(Os.size(env), 0n)), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{1n+n}, Os.with(env, [u, v])), v, Os.know.next(env, u, v, Nil{}, n, sz)) : Pc.Is.list(_, z); iv)),
           L.le([x2, Tr.Late(l2, z), By.Price(u, Tr.R(z)), x, Tr.Late(l, z), Tr.R(z)], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.C{29n}, L.M{5n, L.V{5n}}}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.C{29n}, L.M{5n, L.V{5n}}}}, (g, {==}))))
 
 # The variable
@@ -170,28 +161,11 @@ def Three(+z: Pc.Size, +env0: Os.Env(), +late: Bool, +a: Cd.Atom, +s: Sx) -> Dat
   +t = Sx.unpair(a, z, s)
   K.P2(Run(z, env0, late, t), K.P2(K.P2(Entry(Cd.Atom.loc{Sx.n(s)}, Sx.env(t), z), K.P2(Entry(Cd.Atom.loc{1n+Sx.n(s)}, Sx.env(t), z), Entry(Cd.Atom.loc{2n+Sx.n(s)}, Sx.env(t), z))), {Nat.is_le(Spent(z, t), Nat.add(Spent(z, s), Nat.add(88n, Nat.mul(6n, Tr.R(z))))) == True{} : Bool}))
 
-def unpair(+a: Cd.Atom, +z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, h: Run(z, env0, late, s), ea: Entry(a, Sx.env(s), z)) -> Three(z, env0, late, a, s):
-  match s:
-    case Sx{+ops, +n, +x, +env, +l, +more}:
-      (_, +pa) = ea
-      +h0 = {h : Tr.At(z, env0, late, ops, n, x, env, l, more)}
-      +new = {[By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))] : Os.Env()}
-      +sz = Tr.at.size(z, env0, late, ops, n, x, env, l, more, h0)
-      (Tr.at.step(z, env0, late, ops, n, x, env, l, more, Nv.Op.unpair{a}, Nat.add(x, Nat.add(Nat.add(58n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(a, env, Tr.R(z))))), new, False{}, h0, {==}, {==}),
-        (((at.old(env, new, 0n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(0n, n)}, Os.with(env, new)), By.Know.loc(Tr.R(z)), Os.know.at(env, new, 0n, n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.loc.most(z))),
-           ((at.old(env, new, 1n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(1n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 1n, n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.load.most(z))),
-            (at.old(env, new, 2n, n, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(2n, n)}, Os.with(env, new)), By.Know.load(Tr.R(z)), Os.know.at(env, new, 2n, n, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.load.most(z))))),
-          L.le([By.Atom.price(a, env, Tr.R(z)), Tr.Most(z), x, Tr.R(z), Tr.Late(l, z)], [L.W{3n, L.V{0n}, L.V{1n}}, L.W{3n, L.V{1n}, L.C{10n}}], L.P{L.P{L.V{2n}, L.P{L.P{L.C{58n}, L.M{6n, L.V{3n}}}, L.M{3n, L.V{0n}}}}, L.C{0n}}, L.P{L.P{L.V{2n}, L.V{4n}}, L.P{L.C{88n}, L.M{6n, L.V{3n}}}}, (pa, (Tr.most.small(z), {==})))))
-
-def unpair.entry(+a: Cd.Atom, +z: Pc.Size, +c: Cd.Atom, s: Sx, h: Entry(c, Sx.env(s), z)) -> Entry(c, Sx.env(Sx.unpair(a, z, s)), z):
-  match s:
-    case Sx{_, _, _, +env, _, _}:
-      entry.with(c, env, [By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))], z, h)
-
 def unpair.listed(+a: Cd.Atom, +z: Pc.Size, +c: Cd.Atom, s: Sx, h: Listed(c, Sx.env(s), z)) -> Listed(c, Sx.env(Sx.unpair(a, z, s)), z):
   match s:
     case Sx{_, _, _, +env, _, _}:
-      listed.with(c, env, [By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))], z, h)
+      (+u, v) = h
+      (Tr.old.with(c, env, [By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))], u), (%Equal.sym(By.Know, By.Atom.know(c, Os.with(env, [By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))])), By.Atom.know(c, env), Os.know.old(c, env, [By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))], u)) : Pc.Is.list(_, z); v))
 
 def made.run(-a: Cd.Atom, -b: Cd.Atom, -z: Pc.Size, -env0: Os.Env(), -late: Bool, -s: Sx, m: Made(a, b, z, env0, late, s)) -> Run(z, env0, late, Sx.con(a, b, z, s)):
   (x, _) = m
@@ -223,7 +197,7 @@ def pair.lists(-P: Nv.Ops -> Type, +z: Pc.Size, +env0: Os.Env(), +late: Bool, +a
       +s0 = {s1 : Sx}
       +s2 = Sx.unpair(Cd.Atom.loc{m}, z, s0)
       +l2 = unpair.listed(Cd.Atom.loc{m}, z, Cd.Atom.loc{1n+m}, s0, lb)
-      +a2 = unpair.entry(Cd.Atom.loc{m}, z, a, s0, ea)
+      +a2 = {\{Sx: _ => _ => _ => +env2 => _ => _ => h3 => entry.with(a, env2, [By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))], z, h3); \{}} : @s7: Sx -> @h3: Entry(a, Sx.env(s7), z) -> Entry(a, Sx.env(Sx.unpair(Cd.Atom.loc{m}, z, s7)), z)}(s0, ea)
       +m3 = con(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, env0, late, s2, h2, e2, l2)
       +s3 = Sx.con(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, s2)
       +e13 = con.entry(Cd.Atom.loc{2n+n}, Cd.Atom.loc{1n+m}, z, Cd.Atom.loc{1n+n}, s2, e1)
@@ -254,7 +228,7 @@ def args(-P: Nv.Ops -> Type, ds: List<&2, Nv.Pend>, +p: Cd.Atom, +z: Pc.Size, +e
     case Con{Nv.Pend.two{+q}, +rest} Sx{+ops, +n, +x, +env, +l, +more}:
       +s0 = {s : Sx}
       open(P(Nv.Pend.args.ops(ds, p, n, ops)), p, z, env0, late, s0, h, K.p2.snd(Pc.Ok(Ws.Atom.is_old(p, Os.size(env))), Pc.Is.list(By.Atom.know(p, env), z), lp),
-        +u => +v => +x2 => +l2 => +h1 => +e1 => +l1 => +g => pair.lists(P, z, env0, late, a, n, Sx.open(p, u, v, x2, l2, s0), top, unpair(Cd.Atom.loc{n}, z, env0, late, Sx.open(p, u, v, x2, l2, s0), h1, e1), l1, entry.with(a, env, [u, v], z, ea),
+        +u => +v => +x2 => +l2 => +h1 => +e1 => +l1 => +g => pair.lists(P, z, env0, late, a, n, Sx.open(p, u, v, x2, l2, s0), top, {\{Sx: +ops2 => +n2 => +x3 => +env2 => +l3 => +more2 => h2 => \{Tuple: _ => +pa => (+h0 = {h2 : Tr.At(z, env0, late, ops2, n2, x3, env2, l3, more2)}; +new = {[By.Know.loc(Tr.R(z)), By.Know.load(Tr.R(z)), By.Know.load(Tr.R(z))] : Os.Env()}; +sz = Tr.at.size(z, env0, late, ops2, n2, x3, env2, l3, more2, h0); (Tr.at.step(z, env0, late, ops2, n2, x3, env2, l3, more2, Nv.Op.unpair{Cd.Atom.loc{n}}, Nat.add(x3, Nat.add(Nat.add(58n, Nat.mul(6n, Tr.R(z))), Nat.mul(3n, By.Atom.price(Cd.Atom.loc{n}, env2, Tr.R(z))))), new, False{}, h0, {==}, {==}), (((at.old(env2, new, 0n, n2, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(0n, n2)}, Os.with(env2, new)), By.Know.loc(Tr.R(z)), Os.know.at(env2, new, 0n, n2, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.loc.most(z))), ((at.old(env2, new, 1n, n2, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(1n, n2)}, Os.with(env2, new)), By.Know.load(Tr.R(z)), Os.know.at(env2, new, 1n, n2, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.load.most(z))), (at.old(env2, new, 2n, n2, sz, {==}), (%Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{Nat.add(2n, n2)}, Os.with(env2, new)), By.Know.load(Tr.R(z)), Os.know.at(env2, new, 2n, n2, sz)) : {Nat.is_le(By.Price(_, Tr.R(z)), Tr.Most(z)) == True{} : Bool}; Tr.load.most(z))))), L.le([By.Atom.price(Cd.Atom.loc{n}, env2, Tr.R(z)), Tr.Most(z), x3, Tr.R(z), Tr.Late(l3, z)], [L.W{3n, L.V{0n}, L.V{1n}}, L.W{3n, L.V{1n}, L.C{10n}}], L.P{L.P{L.V{2n}, L.P{L.P{L.C{58n}, L.M{6n, L.V{3n}}}, L.M{3n, L.V{0n}}}}, L.C{0n}}, L.P{L.P{L.V{2n}, L.V{4n}}, L.P{L.C{88n}, L.M{6n, L.V{3n}}}}, (pa, (Tr.most.small(z), {==})))))); \{}}; \{}} : @s2: Sx -> @h2: Run(z, env0, late, s2) -> @ea2: Entry(Cd.Atom.loc{n}, Sx.env(s2), z) -> Three(z, env0, late, Cd.Atom.loc{n}, s2)}(Sx.open(p, u, v, x2, l2, s0), h1, e1), l1, entry.with(a, env, [u, v], z, ea),
           L.le([Spent(z, Sx.open(p, u, v, x2, l2, s0)), Spent(z, s0), Tr.R(z), top], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.C{29n}, L.M{5n, L.V{2n}}}}}, L.F{L.P{L.V{1n}, L.C{308n}}, L.V{3n}}, L.W{5n, L.V{2n}, L.C{5n}}], L.P{L.V{0n}, L.C{254n}}, L.V{3n}, (g, (t, (Tr.r.small(z), {==})))), next))
     case Con{Nv.Pend.field{_}, _} +s0:
       K.ff(P(Nv.Pend.args.ops(ds, p, Sx.n(s0), Sx.ops(s0))), ok)
@@ -279,21 +253,6 @@ def Sx.more(s: Sx) -> Os.Env():
     case Sx{_, _, _, _, _, more}:
       more
 
-def run.cost(+z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +h: Run(z, env0, late, s), +d: Cd.Code, +k: Nat) -> {Pc.Cost(Nv.Ops.code(Sx.ops(s), d), z, env0, k, late) == Nat.add(Sx.x(s), Pc.Cost(d, z, Sx.env(s), k, Sx.l(s))) : Nat}:
-  match s:
-    case Sx{+ops, +n, +x, +env, +l, +more}:
-      Tr.at.cost(z, env0, late, ops, n, x, env, l, more, h, d, k)
-
-def run.size(+z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +h: Run(z, env0, late, s)) -> {Os.size(Sx.env(s)) == Sx.n(s) : Nat}:
-  match s:
-    case Sx{+ops, +n, +x, +env, +l, +more}:
-      Tr.at.size(z, env0, late, ops, n, x, env, l, more, h)
-
-def run.env(+z: Pc.Size, +env0: Os.Env(), +late: Bool, s: Sx, +h: Run(z, env0, late, s)) -> {Sx.env(s) == Os.with(env0, Sx.more(s)) : Os.Env()}:
-  match s:
-    case Sx{+ops, +n, +x, +env, +l, +more}:
-      Tr.at.env(z, env0, late, ops, n, x, env, l, more, h)
-
 def lt.self(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
   match n:
     case 0n:
@@ -310,38 +269,6 @@ def first.lt(+j: Nat, +e: By.Know, +p: By.Know, +a: By.Know, +env: Os.Env(), +mo
 # what the code of the function costs behind its arguments
 def Own(+q: Nat, +z: Pc.Size, +sm: Pc.Mask(), +c: Cd.Code, +a: By.Know, +k: Nat, +most: Nat) -> Type:
   @+y: By.Know -> @+g: By.Know -> Pc.Is.env(sm, y, z) -> Pc.Is.list(g, z) -> {Nat.is_le(Nat.add(q, Pc.Cost(c, z, [y, g, a], k, False{})), most) == True{} : Bool}
-
-def own.at(l: Bool, +q: Nat, +z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: List<&2, Nv.Pend>, +sm: Pc.Mask(), +c: Cd.Code, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +most: Nat, +env: Os.Env(), +more: Os.Env(), +b: Cd.Atom, +y: By.Know, h: {env == Os.with([e, p, a], more) : Os.Env()}, i: Pc.Ok(Bool.or(Bool.not(l), False{})),
-  iy: Pc.Is.env(sm, y, z), ib: Pc.Is.list(By.Atom.know(b, env), z), own: Own(q, z, sm, c, a, k, most)) -> {Nat.is_le(Nat.add(q, Pc.Cost(c, z, Pc.Env.of(Con{Nv.Pend.arg{t}, rest}, me, y, By.Atom.know(b, env), By.Atom.know(Cd.Atom.loc{2n}, env)), k, l)), most) == True{} : Bool}:
-  match l:
-    case True{}:
-      K.ff({Nat.is_le(Nat.add(q, Pc.Cost(c, z, Pc.Env.of(Con{Nv.Pend.arg{t}, rest}, me, y, By.Atom.know(b, env), By.Atom.know(Cd.Atom.loc{2n}, env)), k, l)), most) == l : Bool}, i)
-    case False{}:
-      +ha = {(%Equal.sym(Os.Env(), env, Os.with([e, p, a], more), h) : {By.Atom.know(Cd.Atom.loc{2n}, _) == a : By.Know}; {==}) : {By.Atom.know(Cd.Atom.loc{2n}, env) == a : By.Know}}
-      %Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{2n}, env), a, ha) : {Nat.is_le(Nat.add(q, Pc.Cost(c, z, [y, By.Atom.know(b, env), _], k, l)), most) == True{} : Bool}
-      own(y, By.Atom.know(b, env), iy, ib)
-
-# FACT: the variable x before the list b, and then the function with its part of the environment list
-def put(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: List<&2, Nv.Pend>, +dead: Bool, +sm: Pc.Mask(), +v: Pc.Mask(), +c: Cd.Code, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +most: Nat, +top: Nat, s: Sx, +b: Cd.Atom, +xv: Cd.Atom,
-  +h: Run(z, [e, p, a], late, s), +lb: Listed(b, Sx.env(s), z), +ex: Entry(xv, Sx.env(s), z), +ts: {Nat.is_le(Nat.add(Spent(z, s), 68n), top) == True{} : Bool}, +list: Pc.Is.env(Nv.Mask.or(sm, v), e, z), own: Own(q, z, sm, c, a, k, most)) ->
-  {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, Nv.Ops{Sx.ops(s), b, Sx.n(s)}, dead, sm, v, xv, Con{Nv.Pend.arg{t}, rest}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}:
-  match s:
-    case Sx{+ops, +n, +x, +env, +l, +more}:
-      +s0 = {s : Sx}
-      +fl = Nv.Atom.flag(dead)
-      +m4 = con(xv, b, z, [e, p, a], late, s0, h, ex, lb)
-      +s4 = Sx.con(xv, b, z, s0)
-      +m5 = con(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, made.run(xv, b, z, [e, p, a], late, s0, m4), ({==}, Tr.eight.most(z)), made.listed(xv, b, z, [e, p, a], late, s0, m4))
-      +s5 = Sx.con(fl, Cd.Atom.loc{n}, z, s4)
-      +h5 = made.run(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5)
-      +tr = Nv.Code.trim(me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{1n+n}, c)
-      +es = run.env(z, [e, p, a], late, s5, h5)
-      +sz = {run.size(z, [e, p, a], late, s5, h5) : {Os.size(Sx.env(s5)) == 2n+n : Nat}}
-      %Equal.sym(Nat, Pc.Cost(Nv.Ops.code(Sx.ops(s5), tr), z, [e, p, a], k, late), Nat.add(Sx.x(s5), Pc.Cost(tr, z, Sx.env(s5), k, False{})), run.cost(z, [e, p, a], late, s5, h5, tr, k)) : {Nat.is_le(Nat.add(q, _), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}
-      L.le([q, Pc.Cost(tr, z, Sx.env(s5), k, False{}), Pc.Cut(z, sm, v), most, Sx.x(s5), Spent(z, s4), Tr.R(z), Spent(z, s0), top], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.P{L.V{4n}, L.C{0n}}, L.P{L.V{5n}, L.P{L.C{24n}, L.M{2n, L.V{6n}}}}}, L.F{L.V{5n}, L.P{L.V{7n}, L.P{L.C{24n}, L.M{2n, L.V{6n}}}}}, L.F{L.P{L.V{7n}, L.C{68n}}, L.V{8n}}, L.W{4n, L.V{6n}, L.C{5n}}], L.P{L.V{0n}, L.P{L.V{4n}, L.V{1n}}}, L.P{L.V{8n}, L.P{L.V{2n}, L.V{3n}}}, (Tr.trim.sum(q, z, me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, rest}, Cd.Atom.loc{1n+n}, c, Sx.env(s5), k, False{}, most, sz,
-            K.and.i(Nat.is_lt(1n+n, 2n+n), Nat.is_lt(2n, 2n+n), lt.self(n), first.lt(2n, e, p, a, Sx.env(s5), Sx.more(s5), 2n+n, sz, es, {==})),
-            (%Equal.sym(Os.Env(), Sx.env(s5), Os.with([e, p, a], Sx.more(s5)), es) : Pc.Is.env(Nv.Mask.or(sm, v), By.Atom.know(Cd.Atom.loc{0n}, _), z); list),
-            y => l5 => iy => i => own.at(l5, q, z, me, t, rest, sm, c, e, p, a, k, most, Sx.env(s5), Sx.more(s5), Cd.Atom.loc{1n+n}, y, es, i, iy, K.p2.snd(Pc.Ok(Ws.Atom.is_old(Cd.Atom.loc{1n+n}, Os.size(Sx.env(s5)))), Pc.Is.list(By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), z), made.listed(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5)), own)), (made.spent(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5), (made.spent(xv, b, z, [e, p, a], late, s0, m4), (ts, (Tr.r.small(z), {==}))))))
 
 # Masks
 # -----
@@ -415,13 +342,6 @@ def first.small(z: Pc.Size) -> {Nat.is_le(Pc.Size.pick(z, 58n, 67n, 93n), 93n) =
     case Pc.Size.large{}:
       {==}
 
-def cut.small(m: Nat, +z: Pc.Size) -> {Nat.is_le(Pc.Cut.of(z, m), Nat.mul(128n, m)) == True{} : Bool}:
-  match m:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      L.le([Pc.Size.pick(z, 58n, 67n, 93n), p], [L.F{L.V{0n}, L.C{93n}}], L.P{L.V{0n}, L.M{Nu.n128(), L.V{1n}}}, L.M{Nu.n128(), L.P{L.C{1n}, L.V{1n}}}, (first.small(z), {==}))
-
 def cut.none(a: Pc.Mask(), +z: Pc.Size) -> {Nat.is_le(Pc.Cut(z, a, Nil{}), 0n) == True{} : Bool}:
   match a:
     case Nil{}:
@@ -443,14 +363,6 @@ def Over(v: Maybe<&2, Nat>, +sm: Pc.Mask(), +z: Pc.Size) -> Nat:
       Nat.add(445n, Nat.add(Nat.mul(54n, Nv.Mask.rank(sm, i)), Pc.Cut(z, sm, Nv.Mask.one(i))))
     case None{}:
       391n
-
-def over(v: Maybe<&2, Nat>, +sm: Pc.Mask(), +z: Pc.Size) -> {Nat.is_le(Nat.add(Over(v, sm, z), Pc.Charge(Nv.Call.arg.needs(v, sm))), Nat.add(Pc.Charge(sm), Nat.add(701n, Nat.mul(256n, Var.index(v))))) == True{} : Bool}:
-  match v:
-    case Some{+i}:
-      +m = Nat.min(Pc.Len(sm), Pc.Len(Nv.Mask.one(i)))
-      L.le([Nv.Mask.rank(sm, i), m, Pc.Len(Nv.Mask.or(sm, Nv.Mask.one(i))), Pc.Len(sm), i, Pc.Cut(z, sm, Nv.Mask.one(i)), Pc.Charge(sm), Pc.Charge(Nv.Mask.or(sm, Nv.Mask.one(i)))], [L.F{L.P{L.P{L.M{54n, L.V{0n}}, L.M{Nu.n128(), L.V{1n}}}, L.M{Nu.n256(), L.V{2n}}}, L.P{L.M{Nu.n256(), L.V{3n}}, L.P{L.C{Nu.n256()}, L.M{Nu.n256(), L.V{4n}}}}}, L.F{L.V{5n}, L.M{Nu.n128(), L.V{1n}}}, L.F{L.M{Nu.n256(), L.V{3n}}, L.P{L.C{Nu.n256()}, L.V{6n}}}, L.F{L.P{L.C{Nu.n256()}, L.V{7n}}, L.M{Nu.n256(), L.V{2n}}}], L.P{L.P{L.C{445n}, L.P{L.M{54n, L.V{0n}}, L.V{5n}}}, L.V{7n}}, L.P{L.V{6n}, L.P{L.C{701n}, L.M{Nu.n256(), L.V{4n}}}}, (masks(sm, i), (cut.small(m, z), (charge.up(sm), (charge.of(sm, i), {==})))))
-    case None{}:
-      L.le([Pc.Charge(sm)], Nil{}, L.P{L.C{391n}, L.V{0n}}, L.P{L.V{0n}, L.P{L.C{701n}, L.C{0n}}}, {==})
 
 # The code of the call
 # --------------------
@@ -482,20 +394,12 @@ def some.list(s: Pc.Mask(), i: Nat, +e: By.Know, +z: Pc.Size, h: Pc.Is.env(Nv.Ma
     case Con{_, _} 1n+_:
       h
 
-# the list of the arguments is there from the start
-def pending(+z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +late: Bool, s: Sx, +h: Run(z, [e, p, a], late, s), +ip: Pc.Is.list(p, z)) -> Listed(Cd.Atom.loc{1n}, Sx.env(s), z):
-  match s:
-    case Sx{+ops, +n, +x, +env, +l, +more}:
-      +sz = Tr.at.size(z, [e, p, a], late, ops, n, x, env, l, more, h)
-      +es = Tr.at.env(z, [e, p, a], late, ops, n, x, env, l, more, h)
-      ((%Equal.sym(Nat, Os.size(env), n, sz) : {Nat.is_lt(1n, _) == True{} : Bool}; first.lt(1n, e, p, a, env, more, n, sz, es, {==})), (%Equal.sym(Os.Env(), env, Os.with([e, p, a], more), es) : Pc.Is.list(By.Atom.know(Cd.Atom.loc{1n}, _), z); ip))
-
 # from the variable xv on: the arguments, and the function
 def found(+q: Nat, +z: Pc.Size, +me: Pc.Me(), +ds: List<&2, Nv.Pend>, +t: Bool, +dead: Bool, +sm: Pc.Mask(), +v: Pc.Mask(), +c: Cd.Code, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +most: Nat, +top: Nat, +ok: Pc.Ok(Pc.Pends.ok(ds)), +s: Sx, +xv: Cd.Atom,
   +h: Run(z, [e, p, a], late, s), +ex: Entry(xv, Sx.env(s), z), +ts: {Nat.is_le(Nat.add(Spent(z, s), 376n), top) == True{} : Bool}, +list: Pc.Is.env(Nv.Mask.or(sm, v), e, z), +ip: Pc.Is.list(p, z), own: Own(q, z, sm, c, a, k, most)) ->
   {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.found(me, Nv.Ops{Sx.ops(s), xv, Sx.n(s)}, dead, sm, v, t, ds, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}:
-  args(o => {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, o, dead, sm, v, xv, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}, ds, Cd.Atom.loc{1n}, z, [e, p, a], late, s, xv, Nat.add(Spent(z, s), 308n), ok, h, pending(z, e, p, a, late, s, h, ip), ex, K.le.refl(Nat.add(Spent(z, s), 308n)),
-    +b => +s2 => +h2 => +lb => +e2 => +t2 => put(q, z, me, t, Nv.Pend.args(ds), dead, sm, v, c, e, p, a, k, late, most, top, s2, b, xv, h2, lb, e2, L.le([Spent(z, s2), Spent(z, s), top], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{308n}}}, L.F{L.P{L.V{1n}, L.C{376n}}, L.V{2n}}], L.P{L.V{0n}, L.C{68n}}, L.V{2n}, (t2, (ts, {==}))), list, own))
+  args(o => {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, o, dead, sm, v, xv, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}, ds, Cd.Atom.loc{1n}, z, [e, p, a], late, s, xv, Nat.add(Spent(z, s), 308n), ok, h, {\{Sx: +ops5 => +n5 => +x5 => +env5 => +l7 => +more5 => +h7 => (+sz2 = Tr.at.size(z, [e, p, a], late, ops5, n5, x5, env5, l7, more5, h7); +es2 = Tr.at.env(z, [e, p, a], late, ops5, n5, x5, env5, l7, more5, h7); ((%Equal.sym(Nat, Os.size(env5), n5, sz2) : {Nat.is_lt(1n, _) == True{} : Bool}; first.lt(1n, e, p, a, env5, more5, n5, sz2, es2, {==})), (%Equal.sym(Os.Env(), env5, Os.with([e, p, a], more5), es2) : Pc.Is.list(By.Atom.know(Cd.Atom.loc{1n}, _), z); ip))); \{}} : @s8: Sx -> @+h7: Run(z, [e, p, a], late, s8) -> Listed(Cd.Atom.loc{1n}, Sx.env(s8), z)}(s, h), ex, K.le.refl(Nat.add(Spent(z, s), 308n)),
+    +b => +s2 => +h2 => +lb => +e2 => +t2 => {\{Sx: +ops => +n => +x => +env => +l => +more => +h6 => +lb2 => +ex2 => +ts2 => (+s0 = {Sx{ops, n, x, env, l, more} : Sx}; +fl = Nv.Atom.flag(dead); +m4 = con(xv, b, z, [e, p, a], late, s0, h6, ex2, lb2); +s4 = Sx.con(xv, b, z, s0); +m5 = con(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, made.run(xv, b, z, [e, p, a], late, s0, m4), ({==}, Tr.eight.most(z)), made.listed(xv, b, z, [e, p, a], late, s0, m4)); +s5 = Sx.con(fl, Cd.Atom.loc{n}, z, s4); +h5 = made.run(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5); +tr = Nv.Code.trim(me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n}, c); +es = {\{Sx: +ops4 => +n4 => +x4 => +env4 => +l6 => +more4 => +h4 => Tr.at.env(z, [e, p, a], late, ops4, n4, x4, env4, l6, more4, h4); \{}} : @s6: Sx -> @+h4: Run(z, [e, p, a], late, s6) -> {Sx.env(s6) == Os.with([e, p, a], Sx.more(s6)) : Os.Env()}}(s5, h5); +sz = {{\{Sx: +ops3 => +n3 => +x3 => +env3 => +l4 => +more3 => +h3 => Tr.at.size(z, [e, p, a], late, ops3, n3, x3, env3, l4, more3, h3); \{}} : @s3: Sx -> @+h3: Run(z, [e, p, a], late, s3) -> {Os.size(Sx.env(s3)) == Sx.n(s3) : Nat}}(s5, h5) : {Os.size(Sx.env(s5)) == 2n+n : Nat}}; %Equal.sym(Nat, Pc.Cost(Nv.Ops.code(Sx.ops(s5), tr), z, [e, p, a], k, late), Nat.add(Sx.x(s5), Pc.Cost(tr, z, Sx.env(s5), k, False{})), {\{Sx: +ops2 => +n2 => +x2 => +env2 => +l3 => +more2 => +h22 => Tr.at.cost(z, [e, p, a], late, ops2, n2, x2, env2, l3, more2, h22, tr, k); \{}} : @s22: Sx -> @+h22: Run(z, [e, p, a], late, s22) -> {Pc.Cost(Nv.Ops.code(Sx.ops(s22), tr), z, [e, p, a], k, late) == Nat.add(Sx.x(s22), Pc.Cost(tr, z, Sx.env(s22), k, Sx.l(s22))) : Nat}}(s5, h5)) : {Nat.is_le(Nat.add(q, _), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}; L.le([q, Pc.Cost(tr, z, Sx.env(s5), k, False{}), Pc.Cut(z, sm, v), most, Sx.x(s5), Spent(z, s4), Tr.R(z), Spent(z, s0), top], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.P{L.V{4n}, L.C{0n}}, L.P{L.V{5n}, L.P{L.C{24n}, L.M{2n, L.V{6n}}}}}, L.F{L.V{5n}, L.P{L.V{7n}, L.P{L.C{24n}, L.M{2n, L.V{6n}}}}}, L.F{L.P{L.V{7n}, L.C{68n}}, L.V{8n}}, L.W{4n, L.V{6n}, L.C{5n}}], L.P{L.V{0n}, L.P{L.V{4n}, L.V{1n}}}, L.P{L.V{8n}, L.P{L.V{2n}, L.V{3n}}}, (Tr.trim.sum(q, z, me, sm, v, Cd.Atom.loc{0n}, 2n+n, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n}, c, Sx.env(s5), k, False{}, most, sz, K.and.i(Nat.is_lt(1n+n, 2n+n), Nat.is_lt(2n, 2n+n), lt.self(n), first.lt(2n, e, p, a, Sx.env(s5), Sx.more(s5), 2n+n, sz, es, {==})), (%Equal.sym(Os.Env(), Sx.env(s5), Os.with([e, p, a], Sx.more(s5)), es) : Pc.Is.env(Nv.Mask.or(sm, v), By.Atom.know(Cd.Atom.loc{0n}, _), z); list), y => l5 => iy => i => Sz.bool(l5, l2 => @i2: Pc.Ok(Bool.or(Bool.not(l2), False{})) -> {Nat.is_le(Nat.add(q, Pc.Cost(c, z, Pc.Env.of(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, y, By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), By.Atom.know(Cd.Atom.loc{2n}, Sx.env(s5))), k, l2)), most) == True{} : Bool}, i2 => K.ff({Nat.is_le(Nat.add(q, Pc.Cost(c, z, Pc.Env.of(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, y, By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), By.Atom.know(Cd.Atom.loc{2n}, Sx.env(s5))), k, True{})), most) == True{} : Bool}, i2), i2 => (+ha = {(%Equal.sym(Os.Env(), Sx.env(s5), Os.with([e, p, a], Sx.more(s5)), es) : {By.Atom.know(Cd.Atom.loc{2n}, _) == a : By.Know}; {==}) : {By.Atom.know(Cd.Atom.loc{2n}, Sx.env(s5)) == a : By.Know}}; %Equal.sym(By.Know, By.Atom.know(Cd.Atom.loc{2n}, Sx.env(s5)), a, ha) : {Nat.is_le(Nat.add(q, Pc.Cost(c, z, [y, By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), _], k, False{})), most) == True{} : Bool}; own(y, By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), iy, K.p2.snd(Pc.Ok(Ws.Atom.is_old(Cd.Atom.loc{1n+n}, Os.size(Sx.env(s5)))), Pc.Is.list(By.Atom.know(Cd.Atom.loc{1n+n}, Sx.env(s5)), z), made.listed(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5)))))(i)), (made.spent(fl, Cd.Atom.loc{n}, z, [e, p, a], late, s4, m5), (made.spent(xv, b, z, [e, p, a], late, s0, m4), (ts2, (Tr.r.small(z), {==}))))))); \{}} : @s7: Sx -> @+h6: Run(z, [e, p, a], late, s7) -> @+lb2: Listed(b, Sx.env(s7), z) -> @+ex2: Entry(xv, Sx.env(s7), z) -> @+ts2: {Nat.is_le(Nat.add(Spent(z, s7), 68n), top) == True{} : Bool} -> {Nat.is_le(Nat.add(q, Pc.Cost(Nv.Call.arg.enter(me, Nv.Ops{Sx.ops(s7), b, Sx.n(s7)}, dead, sm, v, xv, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c), z, [e, p, a], k, late)), Nat.add(top, Nat.add(Pc.Cut(z, sm, v), most))) == True{} : Bool}}(s2, h2, lb, e2, L.le([Spent(z, s2), Spent(z, s), top], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{308n}}}, L.F{L.P{L.V{1n}, L.C{376n}}, L.V{2n}}], L.P{L.V{0n}, L.C{68n}}, L.V{2n}, (t2, (ts, {==})))))
 
 def Start(+e: By.Know, +p: By.Know, +a: By.Know, late: Bool) -> Sx:
   Sx{Nil{}, 3n, 0n, [e, p, a], late, Nil{}}
@@ -534,7 +438,7 @@ def claim(+z: Pc.Size, +ds: List<&2, Nv.Pend>, +me: Pc.Me(), +path: Bool, +n: Na
   +q = Nat.add(320n, Nat.add(Pc.Path.pay(path, n, z), Pc.Charge(sm)))
   +most = Nat.add(w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z))
   L.le([Pc.Path.pay(path, n, z), Pc.Charge(sm), Pc.Cost(Code(ds, me, v, t, dead, sm, c), z, [e, p, a], k, late), Over(v, sm, z), w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z), Pc.Charge(Nv.Call.arg.needs(v, sm)), Var.index(v), i], [L.F{L.P{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, L.F{L.P{L.V{3n}, L.V{6n}}, L.P{L.V{1n}, L.P{L.C{701n}, L.M{Nu.n256(), L.V{7n}}}}}, L.W{Nu.n256(), L.V{7n}, L.V{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{2n}, L.V{6n}}}}, L.P{L.P{L.P{L.C{701n}, L.M{Nu.n256(), L.V{8n}}}, L.V{4n}}, L.V{5n}}, (core(q, z, me, ds, t, dead, sm, v, c, e, p, a, k, late, most, ok, list, ip,
-        y => g => iy => ig => L.le([Pc.Path.pay(path, n, z), Pc.Cost(c, z, [y, g, a], k, False{}), Pc.Charge(sm), w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z)], [L.F{L.P{L.C{Nu.n320()}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.V{2n}}}, L.V{1n}}, L.P{L.V{3n}, L.V{4n}}, (fun(y, g, a, k, False{}, ((iy, ig), ((ha, hk), {==}))), {==}))), (over(v, sm, z), (le, {==}))))
+        y => g => iy => ig => L.le([Pc.Path.pay(path, n, z), Pc.Cost(c, z, [y, g, a], k, False{}), Pc.Charge(sm), w, Pc.Pot(Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, me, path, sm, z)], [L.F{L.P{L.C{Nu.n320()}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.V{2n}}}, L.V{1n}}, L.P{L.V{3n}, L.V{4n}}, (fun(y, g, a, k, False{}, ((iy, ig), ((ha, hk), {==}))), {==}))), ({\{Some: +i2 => (+m = Nat.min(Pc.Len(sm), Pc.Len(Nv.Mask.one(i2))); L.le([Nv.Mask.rank(sm, i2), m, Pc.Len(Nv.Mask.or(sm, Nv.Mask.one(i2))), Pc.Len(sm), i2, Pc.Cut(z, sm, Nv.Mask.one(i2)), Pc.Charge(sm), Pc.Charge(Nv.Mask.or(sm, Nv.Mask.one(i2)))], [L.F{L.P{L.P{L.M{54n, L.V{0n}}, L.M{Nu.n128(), L.V{1n}}}, L.M{Nu.n256(), L.V{2n}}}, L.P{L.M{Nu.n256(), L.V{3n}}, L.P{L.C{Nu.n256()}, L.M{Nu.n256(), L.V{4n}}}}}, L.F{L.V{5n}, L.M{Nu.n128(), L.V{1n}}}, L.F{L.M{Nu.n256(), L.V{3n}}, L.P{L.C{Nu.n256()}, L.V{6n}}}, L.F{L.P{L.C{Nu.n256()}, L.V{7n}}, L.M{Nu.n256(), L.V{2n}}}], L.P{L.P{L.C{445n}, L.P{L.M{54n, L.V{0n}}, L.V{5n}}}, L.V{7n}}, L.P{L.V{6n}, L.P{L.C{701n}, L.M{Nu.n256(), L.V{4n}}}}, (masks(sm, i2), (Sz.nat(m, m2 => {Nat.is_le(Pc.Cut.of(z, m2), Nat.mul(128n, m2)) == True{} : Bool}, {==}, +p2 => L.le([Pc.Size.pick(z, 58n, 67n, 93n), p2], [L.F{L.V{0n}, L.C{93n}}], L.P{L.V{0n}, L.M{Nu.n128(), L.V{1n}}}, L.M{Nu.n128(), L.P{L.C{1n}, L.V{1n}}}, (first.small(z), {==}))), (charge.up(sm), (charge.of(sm, i2), {==})))))); \{None: L.le([Pc.Charge(sm)], Nil{}, L.P{L.C{391n}, L.V{0n}}, L.P{L.V{0n}, L.P{L.C{701n}, L.C{0n}}}, {==}); \{}}} : @v2: Maybe<&2, Nat> -> {Nat.is_le(Nat.add(Over(v2, sm, z), Pc.Charge(Nv.Call.arg.needs(v2, sm))), Nat.add(Pc.Charge(sm), Nat.add(701n, Nat.mul(256n, Var.index(v2))))) == True{} : Bool}}(v), (le, {==}))))
 
 def var.le(v: Maybe<&2, Nat>, +i: Nat, h: Pc.Ok(Ws.Var.is(v, i))) -> {Nat.is_le(Var.index(v), i) == True{} : Bool}:
   match v:
@@ -661,15 +565,6 @@ def six(late: Bool, +k: Nat, +z: Pc.Size, h: Pc.State(k, late, z)) -> {Nat.is_le
     case True{}:
       L.le([k, Tr.R(z)], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.F{L.V{1n}, L.C{5n}}], L.V{0n}, L.C{6n}, (h, (Tr.r.small(z), {==})))
 
-def o.small(z: Pc.Size) -> {Nat.is_le(Pc.Size.o(z), 5n) == True{} : Bool}:
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
 def env.list(s: Pc.Mask(), +e: By.Know, +z: Pc.Size, h: Pc.Is.env(s, e, z)) -> Pc.Is.list(e, z):
   match s:
     case Nil{}:
@@ -688,26 +583,23 @@ def Held(e: By.Know) -> By.Know:
     case e0:
       e0
 
-def held.list(e: By.Know, +z: Pc.Size, +y: Pc.Size, h: Pc.Is.list(e, z)) -> Pc.Is.list(Held(e), y):
-  match e:
-    case By.Know.at{_}:
-      {==}
-    case By.Know.list{_, _}:
-      {==}
-    case By.Know.lab{}:
-      h
-    case By.Know.nil{}:
-      {==}
-    case By.Know.imm{}:
-      h
-
 def held.env(s: Pc.Mask(), +e: By.Know, +z: Pc.Size, +y: Pc.Size, h: Pc.Is.env(s, e, z)) -> Pc.Is.env(s, Held(e), y):
   match s:
     case Nil{}:
       %Equal.sym(By.Know, e, By.Know.nil{}, h) : {Held(_) == By.Know.nil{} : By.Know}
       {==}
     case Con{_, _}:
-      held.list(e, z, y, h)
+      match e:
+        case By.Know.at{_}:
+          {==}
+        case By.Know.list{_, _}:
+          {==}
+        case By.Know.lab{}:
+          h
+        case By.Know.nil{}:
+          {==}
+        case By.Know.imm{}:
+          h
 
 # a thunk with the code c, whose three forms cost x, y and u
 def thunk.sum(+q: Nat, +h: Nat, +rt: Nat, +x: Nat, +y: Nat, +u: Nat, +ch: Nat, +m: Nat, +sum: {Nat.is_le(Nat.add(h, rt), 107n) == True{} : Bool}, +one: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), Nat.add(x, ch))), Nat.add(q, 300n)) == True{} : Bool}, +two: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), Nat.add(y, ch))), Nat.add(q, 300n)) == True{} : Bool}, +three: {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(0n, 0n), Nat.add(u, ch))), Nat.add(q, 500n)) == True{} : Bool}, +mo: {Nat.is_le(Nat.add(q, 453n), m) == True{} : Bool}) ->
@@ -720,7 +612,7 @@ def thunk.sum(+q: Nat, +h: Nat, +rt: Nat, +x: Nat, +y: Nat, +u: Nat, +ch: Nat, +
 
 # what the thunk itself costs, with the list e and with none
 def hold.some(+z: Pc.Size, +b: Nat, +k: Nat, +hb: {Nat.is_le(b, 7n) == True{} : Bool}, +hk: {Nat.is_le(k, 6n) == True{} : Bool}) -> {Nat.is_le(Nat.add(Nat.add(Nat.add(23n, Nat.add(Nat.mul(3n, Tr.R(z)), Pc.Size.o(z))), Nat.add(Nat.add(4n, Nat.add(Tr.R(z), Pc.Size.o(z))), Nat.add(b, 0n))), Nat.add(8n, Nat.add(Tr.Late(True{}, z), Nat.add(Nat.mul(2n, k), 1n+Tr.R(z))))), 107n) == True{} : Bool}:
-  L.le([b, k, Tr.R(z), Pc.Size.o(z), Tr.Late(True{}, z)], [L.F{L.V{0n}, L.C{7n}}, L.W{2n, L.V{1n}, L.C{6n}}, L.W{5n, L.V{2n}, L.C{5n}}, L.W{2n, L.V{3n}, L.C{5n}}, L.F{L.V{4n}, L.C{15n}}], L.P{L.P{L.P{L.C{23n}, L.P{L.M{3n, L.V{2n}}, L.V{3n}}}, L.P{L.P{L.C{4n}, L.P{L.V{2n}, L.V{3n}}}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.C{8n}, L.P{L.V{4n}, L.P{L.M{2n, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}}}}, L.C{Nu.n107()}, (hb, (hk, (Tr.r.small(z), (o.small(z), (late.small(z, True{}), {==}))))))
+  L.le([b, k, Tr.R(z), Pc.Size.o(z), Tr.Late(True{}, z)], [L.F{L.V{0n}, L.C{7n}}, L.W{2n, L.V{1n}, L.C{6n}}, L.W{5n, L.V{2n}, L.C{5n}}, L.W{2n, L.V{3n}, L.C{5n}}, L.F{L.V{4n}, L.C{15n}}], L.P{L.P{L.P{L.C{23n}, L.P{L.M{3n, L.V{2n}}, L.V{3n}}}, L.P{L.P{L.C{4n}, L.P{L.V{2n}, L.V{3n}}}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.C{8n}, L.P{L.V{4n}, L.P{L.M{2n, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}}}}, L.C{Nu.n107()}, (hb, (hk, (Tr.r.small(z), ({\{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}} : @z2: Pc.Size -> {Nat.is_le(Pc.Size.o(z2), 5n) == True{} : Bool}}(z), (late.small(z, True{}), {==}))))))
 
 def hold.none(+z: Pc.Size, +k: Nat, +late: Bool, +hk: {Nat.is_le(k, 6n) == True{} : Bool}) -> {Nat.is_le(Nat.add(0n, Nat.add(8n, Nat.add(Tr.Late(late, z), Nat.add(Nat.mul(2n, k), 8n)))), 107n) == True{} : Bool}:
   L.le([k, Tr.Late(late, z)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.C{15n}}], L.P{L.C{0n}, L.P{L.C{8n}, L.P{L.V{1n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}}, L.C{Nu.n107()}, (hk, (late.small(z, late), {==})))

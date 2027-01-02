@@ -14,21 +14,10 @@ import ../../../Native/impl.bend as Nt
 import ../../../Build/impl.bend as Bui
 import ../../../Build/program.bend as Bp
 import ../../../Build/proofs/kit.bend as K
+import ../../../../Shared/proofs/split.bend as By
 
 def Name() -> Data:
   List<&2, Word(8n)>
-
-# Home equality
-# -------------
-
-def side.refl(s: Nt.Side) -> Boo.True(Nt.Side.is_eq(s, s)):
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
 
 def side.eq(s: Nt.Side, t: Nt.Side, e: Boo.True(Nt.Side.is_eq(s, t))) -> {s == t : Nt.Side}:
   match s t:
@@ -57,7 +46,7 @@ def home.refl(h: Nt.Home) -> Boo.True(Nt.Home.is_eq(h, h)):
       {==}
     case Nt.Home.def{+s, +k}:
       Boo.and.i(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), True{},
-        Boo.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), side.refl(s), Np.name.refl(k)), {==})
+        Boo.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), {\{Nt.Side.call: {==}; \{Nt.Side.value: {==}; \{Nt.Side.tree: {==}; \{}}}} : @s2: Nt.Side -> Boo.True(Nt.Side.is_eq(s2, s2))}(s), Np.name.refl(k)), {==})
 
 def home.eq(g: Nt.Home, h: Nt.Home, e: Boo.True(Nt.Home.is_eq(g, h))) -> {g == h : Nt.Home}:
   match g h:
@@ -117,31 +106,13 @@ def names.keep(-V: Data, t: Nm.Trie<V>, +r: List<&2, Name()>, +k: Name(), h: Boo
     case Nm.Trie.node{_, +j, _, +lo, +hi}:
       names.keep(V, lo, Trie.names(V, hi, Con{j, r}), k, names.keep(V, hi, Con{j, r}, k, Boo.or.r(Sd.Name.is_eq(j, k), Names.has(r, k), h)))
 
-def find.if(-V: Data, has: Bool, zero: Bool, -v: Maybe<&2, V>, -a: Maybe<&2, V>, -b: Maybe<&2, V>, -G: Type,
-  e: Boo.True(Maybe.is_some(&2, V, Nm.Find.if(V, has, zero, v, u => a, u => b))),
-  f: @h: Boo.True(has) -> G, g: @h: Boo.True(Maybe.is_some(&2, V, a)) -> G, k: @h: Boo.True(Maybe.is_some(&2, V, b)) -> G) -> G:
-  match has zero:
-    case True{} _:
-      f({==})
-    case False{} True{}:
-      g(e)
-    case False{} False{}:
-      k(e)
-
 def names.find(-V: Data, t: Nm.Trie<V>, +r: List<&2, Name()>, +b: U32, +h: U32, +k: Name(),
   e: Boo.True(Maybe.is_some(&2, V, Nm.Trie.find(V, t, b, h, k)))) -> Boo.True(Names.has(Trie.names(V, t, r), k)):
   match t:
     case Nm.Trie.empty{}:
       K.ff(Boo.True(Names.has(r, k)), e)
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
-      find.if(V, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(V, lo, U32.shr(b), h, k), Nm.Trie.find(V, hi, U32.shr(b), h, k),
-        Boo.True(Names.has(Trie.names(V, lo, Trie.names(V, hi, Con{j, r})), k)), e,
-        a => names.keep(V, lo, Trie.names(V, hi, Con{j, r}), k, names.keep(V, hi, Con{j, r}, k, Boo.or.l(Sd.Name.is_eq(j, k), Names.has(r, k), Np.same.t(U32.is_eq(i, h), j, k, a)))),
-        a => names.find(V, lo, Trie.names(V, hi, Con{j, r}), U32.shr(b), h, k, a),
-        a => names.keep(V, lo, Trie.names(V, hi, Con{j, r}), k, names.find(V, hi, Con{j, r}, U32.shr(b), h, k, a)))
-
-def names.get(-V: Data, +t: Nm.Trie<V>, +k: Name(), e: Boo.True(Maybe.is_some(&2, V, Nm.Trie.get(V, k, t)))) -> Boo.True(Names.has(Trie.names(V, t, Nil{}), k)):
-  names.find(V, t, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(V, m => Boo.True(Maybe.is_some(&2, V, m)), k, t, e))
+      {\{True: _ => e2 => f2 => f2({==}); \{False: \{True: e2 => f2 => names.find(V, lo, Trie.names(V, hi, Con{j, r}), U32.shr(b), h, k, e2); \{False: e2 => f2 => names.keep(V, lo, Trie.names(V, hi, Con{j, r}), k, names.find(V, hi, Con{j, r}, U32.shr(b), h, k, e2)); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @e2: Boo.True(Maybe.is_some(&2, V, Nm.Find.if(V, has2, zero2, v, u => Nm.Trie.find(V, lo, U32.shr(b), h, k), u => Nm.Trie.find(V, hi, U32.shr(b), h, k)))) -> @f2: (@h2: Boo.True(has2) -> Boo.True(Names.has(Trie.names(V, lo, Trie.names(V, hi, Con{j, r})), k))) -> Boo.True(Names.has(Trie.names(V, lo, Trie.names(V, hi, Con{j, r})), k))}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), e, a => names.keep(V, lo, Trie.names(V, hi, Con{j, r}), k, names.keep(V, hi, Con{j, r}, k, Boo.or.l(Sd.Name.is_eq(j, k), Names.has(r, k), Np.same.t(U32.is_eq(i, h), j, k, a)))))
 
 # The homes of all defs
 # ---------------------
@@ -166,14 +137,6 @@ def sides.len(-s: Nt.Side, ks: List<&2, Name()>, +r: List<&2, Nt.Home>) -> {coun
     case Con{_, +rest}:
       Equal.cong(Nat, Nat, n => 1n+n, count(Sides(s, rest, r)), Nat.add(len(rest), count(r)), sides.len(s, rest, r))
 
-def all.len(+ks: List<&2, Name()>) -> {count(All(ks)) == Nat.mul(3n, len(ks)) : Nat}:
-  +c = Sides(Nt.Side.tree{}, ks, Nil{})
-  +b = Sides(Nt.Side.value{}, ks, c)
-  %Equal.sym(Nat, count(Sides(Nt.Side.call{}, ks, b)), Nat.add(len(ks), count(b)), sides.len(Nt.Side.call{}, ks, b)) : {_ == Nat.mul(3n, len(ks)) : Nat}
-  %Equal.sym(Nat, count(b), Nat.add(len(ks), count(c)), sides.len(Nt.Side.value{}, ks, c)) : {Nat.add(len(ks), _) == Nat.mul(3n, len(ks)) : Nat}
-  %Equal.sym(Nat, count(c), Nat.add(len(ks), 0n), sides.len(Nt.Side.tree{}, ks, Nil{})) : {Nat.add(len(ks), Nat.add(len(ks), _)) == Nat.mul(3n, len(ks)) : Nat}
-  {==}
-
 def sides.keep(+s: Nt.Side, ks: List<&2, Name()>, +r: List<&2, Nt.Home>, +h: Nt.Home, e: Boo.True(Bp.Homes.has(r, h))) -> Boo.True(Bp.Homes.has(Sides(s, ks, r), h)):
   match ks:
     case Nil{}:
@@ -181,20 +144,12 @@ def sides.keep(+s: Nt.Side, ks: List<&2, Name()>, +r: List<&2, Nt.Home>, +h: Nt.
     case Con{+k, +rest}:
       Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s, k}, h), Bp.Homes.has(Sides(s, rest, r), h), sides.keep(s, rest, r, h, e))
 
-def sides.if(hit: Bool, +s: Nt.Side, +j: Name(), +k: Name(), -r: Bool, -n: Bool, eq: {Sd.Name.is_eq(j, k) == hit : Bool},
-  e: Boo.True(Bool.or(hit, n)), f: @x: Boo.True(n) -> Boo.True(r)) -> Boo.True(Bool.or(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r)):
-  match hit:
-    case True{}:
-      Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r, (%Np.name.eq(j, k, eq) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); home.refl(Nt.Home.def{s, j})))
-    case False{}:
-      Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), r, f(e))
-
 def sides.in(+s: Nt.Side, ks: List<&2, Name()>, +r: List<&2, Nt.Home>, +k: Name(), e: Boo.True(Names.has(ks, k))) -> Boo.True(Bp.Homes.has(Sides(s, ks, r), Nt.Home.def{s, k})):
   match ks:
     case Nil{}:
       K.ff(Boo.True(Bp.Homes.has(r, Nt.Home.def{s, k})), e)
     case Con{+j, +rest}:
-      sides.if(Sd.Name.is_eq(j, k), s, j, k, Bp.Homes.has(Sides(s, rest, r), Nt.Home.def{s, k}), Names.has(rest, k), {==}, e, a => sides.in(s, rest, r, k, a))
+      By.bool.of(Sd.Name.is_eq(j, k), hit => @e2: Boo.True(Bool.or(hit, Names.has(rest, k))) -> Boo.True(Bool.or(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), Bp.Homes.has(Sides(s, rest, r), Nt.Home.def{s, k}))), eq => e2 => Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), Bp.Homes.has(Sides(s, rest, r), Nt.Home.def{s, k}), (%Np.name.eq(j, k, eq) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); home.refl(Nt.Home.def{s, j}))), eq => e2 => Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k}), Bp.Homes.has(Sides(s, rest, r), Nt.Home.def{s, k}), sides.in(s, rest, r, k, e2)))(e)
 
 def all.in(s: Nt.Side, +ks: List<&2, Name()>, +k: Name(), e: Boo.True(Names.has(ks, k))) -> Boo.True(Bp.Homes.has(All(ks), Nt.Home.def{s, k})):
   match s:
@@ -222,50 +177,23 @@ def less(hs: List<&2, Nt.Home>, +h: Nt.Home) -> List<&2, Nt.Home>:
     case Con{+g, +rest}:
       less.if(Nt.Home.is_eq(g, h), g, rest, u => less(rest, h))
 
-def len.if(hit: Bool, -g: Nt.Home, -h: Nt.Home, -rest: List<&2, Nt.Home>, e: Boo.True(Bool.or(hit, Bp.Homes.has(rest, h))),
-  f: @x: Boo.True(Bp.Homes.has(rest, h)) -> {count(rest) == 1n+count(less(rest, h)) : Nat}) ->
-  {1n+count(rest) == 1n+count(less.if(hit, g, rest, u => less(rest, h))) : Nat}:
-  match hit:
-    case False{}:
-      (%f(e) : {1n+List.length(&2, Nt.Home, rest) == 1n+_ : Nat}; {==})
-    case True{}:
-      {==}
-
 def less.len(hs: List<&2, Nt.Home>, +h: Nt.Home, e: Boo.True(Bp.Homes.has(hs, h))) -> {count(hs) == 1n+count(less(hs, h)) : Nat}:
   match hs:
     case Nil{}:
       K.ff({count(hs) == 1n+count(less(hs, h)) : Nat}, e)
-    case Con{head, tail}:
-      len.if(Nt.Home.is_eq(head, h), head, h, tail, e, x => less.len(tail, h, x))
+    case Con{+head, +tail}:
+      By.bool(Nt.Home.is_eq(head, h), hit => @e2: Boo.True(Bool.or(hit, Bp.Homes.has(tail, h))) -> {1n+count(tail) == 1n+count(less.if(hit, head, tail, u => less(tail, h))) : Nat}, e2 => {==}, e2 => (%less.len(tail, h, e2) : {1n+List.length(&2, Nt.Home, tail) == 1n+_ : Nat}; {==}))(e)
 
 def ne.has(-x: Nt.Home, -g: Nt.Home, -r: Bool, n: {Nt.Home.is_eq(x, g) == False{} : Bool}, e: Boo.True(Bool.or(Nt.Home.is_eq(x, g), r))) -> Boo.True(r):
   %n : Boo.True(Bool.or(_, r))
   e
 
-def or.on(a: Bool, -b: Bool, -c: Bool, e: Boo.True(Bool.or(a, b)), f: @x: Boo.True(b) -> Boo.True(c)) -> Boo.True(Bool.or(a, c)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      f(e)
-
-def less.has.if(hit: Bool, +x: Nt.Home, +g: Nt.Home, +h: Nt.Home, +rest: List<&2, Nt.Home>,
-  eq: {Nt.Home.is_eq(x, h) == hit : Bool}, n: {Nt.Home.is_eq(g, h) == False{} : Bool},
-  e: Boo.True(Bool.or(Nt.Home.is_eq(x, g), Bp.Homes.has(rest, g))),
-  f: @a: Boo.True(Bp.Homes.has(rest, g)) -> Boo.True(Bp.Homes.has(less(rest, h), g))) ->
-  Boo.True(Bp.Homes.has(less.if(hit, x, rest, u => less(rest, h)), g)):
-  match hit:
-    case True{}:
-      ne.has(x, g, Bp.Homes.has(rest, g), (%Equal.sym(Nt.Home, x, h, home.eq(x, h, eq)) : {Nt.Home.is_eq(_, g) == False{} : Bool}; home.ne(g, h, Nt.Home.is_eq(h, g), {==}, n)), e)
-    case False{}:
-      or.on(Nt.Home.is_eq(x, g), Bp.Homes.has(rest, g), Bp.Homes.has(less(rest, h), g), e, f)
-
-def less.has(hs: List<&2, Nt.Home>, +g: Nt.Home, +h: Nt.Home, +n: {Nt.Home.is_eq(g, h) == False{} : Bool}, e: Boo.True(Bp.Homes.has(hs, g))) -> Boo.True(Bp.Homes.has(less(hs, h), g)):
+def less.has(hs: List<&2, Nt.Home>, +g: Nt.Home, +h: Nt.Home, +n: {Nt.Home.is_eq(g, h) == False{} : Bool}, +e: Boo.True(Bp.Homes.has(hs, g))) -> Boo.True(Bp.Homes.has(less(hs, h), g)):
   match hs:
     case Nil{}:
       e
     case Con{+x, +rest}:
-      less.has.if(Nt.Home.is_eq(x, h), x, g, h, rest, {==}, n, e, a => less.has(rest, g, h, n, a))
+      By.bool.of(Nt.Home.is_eq(x, h), hit => Boo.True(Bp.Homes.has(less.if(hit, x, rest, u => less(rest, h)), g)), eq => ne.has(x, g, Bp.Homes.has(rest, g), (%Equal.sym(Nt.Home, x, h, home.eq(x, h, eq)) : {Nt.Home.is_eq(_, g) == False{} : Bool}; home.ne(g, h, Nt.Home.is_eq(h, g), {==}, n)), e), eq => By.bool(Nt.Home.is_eq(x, g), a2 => @e2: Boo.True(Bool.or(a2, Bp.Homes.has(rest, g))) -> Boo.True(Bool.or(a2, Bp.Homes.has(less(rest, h), g))), e2 => {==}, e2 => less.has(rest, g, h, n, e2))(e))
 
 def Each(xs: List<&2, Nt.Home>, -ys: List<&2, Nt.Home>) -> Data:
   match xs:
@@ -306,18 +234,11 @@ def each.less(xs: List<&2, Nt.Home>, +ys: List<&2, Nt.Home>, +h: Nt.Home,
       +nr = or.false.r(Nt.Home.is_eq(g, h), Bp.Homes.has(rest, h), n)
       (less.has(ys, g, h, ng, a), each.less(rest, ys, h, nr, b))
 
-def le.zero(n: Nat) -> Boo.True(Nat.is_le(0n, n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def pigeon(xs: List<&2, Nt.Home>, +ys: List<&2, Nt.Home>,
   +once: Boo.True(Bp.Homes.are_once(xs)), e: Each(xs, ys)) -> Boo.True(Nat.is_le(count(xs), count(ys))):
   match xs:
     case Nil{}:
-      le.zero(count(ys))
+      By.nat(count(ys), n => Boo.True(Nat.is_le(0n, n)), {==}, _ => {==})
     case Con{+h, +rest}:
       (+a, e2) = e
       +nh = not.false(Bp.Homes.has(rest, h), K.and.l(Bool.not(Bp.Homes.has(rest, h)), Bp.Homes.are_once(rest), once))
@@ -335,20 +256,13 @@ def AllKnown(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>) -> Data:
     case Con{h, rest}:
       K.P2(Boo.True(Bp.Home.is_known(h, t)), AllKnown(rest, t))
 
-def known.in(h: Nt.Home, +t: Nm.Trie<Bk.Def>, hk: Boo.True(Bp.Home.is_known(h, t))) -> Boo.True(Bp.Homes.has(All(Trie.names(Bk.Def, t, Nil{})), h)):
-  match h:
-    case Nt.Home.rt{}:
-      K.ff(Boo.True(Bp.Homes.has(All(Trie.names(Bk.Def, t, Nil{})), h)), hk)
-    case Nt.Home.def{+s, +k}:
-      all.in(s, Trie.names(Bk.Def, t, Nil{}), k, names.get(Bk.Def, t, k, hk))
-
 def known.each(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, hk: AllKnown(hs, t)) -> Each(hs, All(Trie.names(Bk.Def, t, Nil{}))):
   match hs:
     case Nil{}:
       Unit{}
     case Con{+h, +rest}:
       (a, b) = hk
-      (known.in(h, t, a), known.each(rest, t, b))
+      ({\{Nt.Home.rt: hk2 => K.ff(Boo.True(Bp.Homes.has(All(Trie.names(Bk.Def, t, Nil{})), Nt.Home.rt{})), hk2); \{Nt.Home.def: +s => +k => hk2 => all.in(s, Trie.names(Bk.Def, t, Nil{}), k, names.find(Bk.Def, t, Nil{}, Nm.Name.hash(k), Nm.Name.hash(k), k, Np.to.find(Bk.Def, m => Boo.True(Maybe.is_some(&2, Bk.Def, m)), k, t, hk2))); \{}}} : @h2: Nt.Home -> @hk2: Boo.True(Bp.Home.is_known(h2, t)) -> Boo.True(Bp.Homes.has(All(Trie.names(Bk.Def, t, Nil{})), h2))}(h, a), known.each(rest, t, b))
 
 # FACT: distinct known homes are at most 3 * size(t)
 def homes.few(+hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>,
@@ -356,5 +270,5 @@ def homes.few(+hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>,
   Boo.True(Nat.is_le(count(hs), Nat.mul(3n, Bui.Trie.size(Bk.Def, t, 0n)))):
   +ks = Trie.names(Bk.Def, t, Nil{})
   %names.len(Bk.Def, t, Nil{}) : Boo.True(Nat.is_le(count(hs), Nat.mul(3n, _)))
-  %all.len(ks) : Boo.True(Nat.is_le(count(hs), _))
+  %{(+c = Sides(Nt.Side.tree{}, ks, Nil{}); +b = Sides(Nt.Side.value{}, ks, c); %Equal.sym(Nat, count(Sides(Nt.Side.call{}, ks, b)), Nat.add(len(ks), count(b)), sides.len(Nt.Side.call{}, ks, b)) : {_ == Nat.mul(3n, len(ks)) : Nat}; %Equal.sym(Nat, count(b), Nat.add(len(ks), count(c)), sides.len(Nt.Side.value{}, ks, c)) : {Nat.add(len(ks), _) == Nat.mul(3n, len(ks)) : Nat}; %Equal.sym(Nat, count(c), Nat.add(len(ks), 0n), sides.len(Nt.Side.tree{}, ks, Nil{})) : {Nat.add(len(ks), Nat.add(len(ks), _)) == Nat.mul(3n, len(ks)) : Nat}; {==}) : {count(All(ks)) == Nat.mul(3n, len(ks)) : Nat}} : Boo.True(Nat.is_le(count(hs), _))
   pigeon(hs, All(ks), once, known.each(hs, t, hk))

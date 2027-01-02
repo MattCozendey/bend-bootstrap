@@ -113,50 +113,13 @@ def word.inj(n: Nat, v: Word(n), w: Word(n), +h: {Word.to_nat(n, v) == Word.to_n
             {v == WCon{b, _} : Word(1n+p)}
           {==}
 
-def u32.eq(a: U32, b: U32, h: R.True(U32.is_eq(a, b))) -> {a == b : U32}:
-  match a:
-    case U32{data}:
-      match b:
-        case U32{data1}:
-          (%K.word.eq(32n, data, data1, h) : {a == U32{_} : U32}; {==})
-
-# Functions
-# ---------
-
-def side.eq(s: Nt.Side, t: Nt.Side, h: R.True(Nt.Side.is_eq(s, t))) -> {s == t : Nt.Side}:
-  match s:
-    case Nt.Side.call{}:
-      match t:
-        case Nt.Side.call{}:
-          {==}
-        case Nt.Side.value{}:
-          Empty.absurd({s == t : Nt.Side}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Nt.Side.tree{}:
-          Empty.absurd({s == t : Nt.Side}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Nt.Side.value{}:
-      match t:
-        case Nt.Side.call{}:
-          Empty.absurd({s == t : Nt.Side}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Nt.Side.value{}:
-          {==}
-        case Nt.Side.tree{}:
-          Empty.absurd({s == t : Nt.Side}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Nt.Side.tree{}:
-      match t:
-        case Nt.Side.call{}:
-          Empty.absurd({s == t : Nt.Side}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Nt.Side.value{}:
-          Empty.absurd({s == t : Nt.Side}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Nt.Side.tree{}:
-          {==}
-
 def fn.eq(f: Nt.Fn, g: Nt.Fn, +h: R.True(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}:
   match f g:
     case Nt.Fn.def{+s, +k, +i} Nt.Fn.def{+t, +j, +l}:
       +a = Nt.Side.is_eq(s, t)
       +b = Sd.Name.is_eq(k, j)
       +c = Nat.is_eq(i, l)
-      %side.eq(s, t, K.and.l(a, b, K.and.l(Bool.and(a, b), c, h))) : {f == Nt.Fn.def{_, j, l} : Nt.Fn}
+      %{\{Nt.Side.call: \{Nt.Side.call: h2 => {==}; \{Nt.Side.value: h2 => Empty.absurd({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, {(%h2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Nt.Side.tree: h2 => Empty.absurd({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, {(%h2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{}}}}; \{Nt.Side.value: \{Nt.Side.call: h2 => Empty.absurd({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, {(%h2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Nt.Side.value: h2 => {==}; \{Nt.Side.tree: h2 => Empty.absurd({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, {(%h2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{}}}}; \{Nt.Side.tree: \{Nt.Side.call: h2 => Empty.absurd({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, {(%h2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Nt.Side.value: h2 => Empty.absurd({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, {(%h2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Nt.Side.tree: h2 => {==}; \{}}}}; \{}}}} : @s2: Nt.Side -> @t2: Nt.Side -> @h2: R.True(Nt.Side.is_eq(s2, t2)) -> {s2 == t2 : Nt.Side}}(s, t, K.and.l(a, b, K.and.l(Bool.and(a, b), c, h))) : {f == Nt.Fn.def{_, j, l} : Nt.Fn}
       %K.name.eq(k, j, K.and.r(a, b, K.and.l(Bool.and(a, b), c, h))) : {f == Nt.Fn.def{s, _, l} : Nt.Fn}
       %N.eq.nat(i, l, K.and.r(Bool.and(a, b), c, h)) : {f == Nt.Fn.def{s, k, _} : Nt.Fn}
       {==}
@@ -168,255 +131,37 @@ def fn.eq(f: Nt.Fn, g: Nt.Fn, +h: R.True(Nt.Fn.is_eq(f, g))) -> {f == g : Nt.Fn}
     case Nt.Fn.rt{_} Nt.Fn.def{_, _, _}:
       K.ff({f == g : Nt.Fn}, h)
 
-# Constants
-# ---------
-
-def lab.eq(+k: List<&2, Word(8n)>, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.lab{k}, b))) -> {Fl.Val.lab{k} == b : Fl.Val}:
-  match b:
-    case Fl.Val.lab{+l}:
-      %K.same.eq(k, l, h) : {Fl.Val.lab{k} == Fl.Val.lab{_} : Fl.Val}
-      {==}
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
-
-def rfl.eq(b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.rfl{}, b))) -> {Fl.Val.rfl{} == b : Fl.Val}:
-  match b:
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
-
-def opq.eq(b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.opq{}, b))) -> {Fl.Val.opq{} == b : Fl.Val}:
-  match b:
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
-
-def nil.eq(b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.nil{}, b))) -> {Fl.Val.nil{} == b : Fl.Val}:
-  match b:
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
-
-def nat.eq(+m: Nat, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.nat{m}, b))) -> {Fl.Val.nat{m} == b : Fl.Val}:
-  match b:
-    case Fl.Val.nat{+n}:
-      %N.eq.nat(m, n, h) : {Fl.Val.nat{m} == Fl.Val.nat{_} : Fl.Val}
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
-
-def u32v.eq(+x: U32, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.u32{x}, b))) -> {Fl.Val.u32{x} == b : Fl.Val}:
-  match b:
-    case Fl.Val.u32{+y}:
-      %u32.eq(x, y, h) : {Fl.Val.u32{x} == Fl.Val.u32{_} : Fl.Val}
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
-
-# the Words v of m bits and w of n
-def word.same(+m: Nat, -n: Nat, e: {m == n : Nat}) -> @+v: Word(m) -> @+w: Word(n) -> @h: R.True(Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w))) -> {Fl.Val.word{m, v} == Fl.Val.word{n, w} : Fl.Val}:
-  %e : @+v: Word(m) -> @+w: Word(_) -> @h: R.True(Nat.is_eq(Word.to_nat(m, v), Word.to_nat(_, w))) -> {Fl.Val.word{m, v} == Fl.Val.word{_, w} : Fl.Val}
-  +v => +w => h => Equal.cong(Word(m), Fl.Val, u => Fl.Val.word{m, u}, v, w, word.inj(m, v, w, N.eq.nat(Word.to_nat(m, v), Word.to_nat(m, w), h)))
-
-def word.eq(+m: Nat, +v: Word(m), b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.word{m, v}, b))) -> {Fl.Val.word{m, v} == b : Fl.Val}:
-  match b:
-    case Fl.Val.word{+n, +w}:
-      +a = Nat.is_eq(m, n)
-      word.same(m, n, N.eq.nat(m, n, all.l(a, u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w)), h)))(v, w, all.r(a, u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n, w)), h))
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.nil{}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
-
-def ctor.nil(+k: List<&2, Word(8n)>, +l: List<&2, Word(8n)>, us: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, Fl.Val.ctor{l, us}))) -> {Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}:
-  match us:
-    case Fl.Val.nil{}:
-      %K.same.eq(k, l, h) : {Fl.Val.ctor{k, us} == Fl.Val.ctor{_, us} : Fl.Val}
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
-
 def ctor.eq.nil(+k: List<&2, Word(8n)>, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.ctor{k, Fl.Val.nil{}}, b))) -> {Fl.Val.ctor{k, Fl.Val.nil{}} == b : Fl.Val}:
   match b:
     case Fl.Val.ctor{+l, +us}:
-      ctor.nil(k, l, us, h)
+      match us:
+        case Fl.Val.nil{}:
+          %K.same.eq(k, l, h) : {Fl.Val.ctor{k, us} == Fl.Val.ctor{_, us} : Fl.Val}
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == Fl.Val.ctor{l, us} : Fl.Val}, h)
     case Fl.Val.lab{_}:
       K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == b : Fl.Val}, h)
     case Fl.Val.rfl{}:
@@ -442,69 +187,37 @@ def ctor.eq.nil(+k: List<&2, Word(8n)>, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Va
     case Fl.Val.con{_, _}:
       K.ff({Fl.Val.ctor{k, Fl.Val.nil{}} == b : Fl.Val}, h)
 
-def ctor.eq(+k: List<&2, Word(8n)>, vs: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.ctor{k, vs}, b))) -> {Fl.Val.ctor{k, vs} == b : Fl.Val}:
-  match vs:
-    case Fl.Val.nil{}:
-      ctor.eq.nil(k, b, h)
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
-
-def fun.nil(+f: Nt.Fn, +g: Nt.Fn, us: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Val.fun{g, us}))) -> {Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}:
-  match us:
-    case Fl.Val.nil{}:
-      %fn.eq(f, g, h) : {Fl.Val.fun{f, us} == Fl.Val.fun{_, us} : Fl.Val}
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
-
 def fun.eq.nil(+f: Nt.Fn, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.fun{f, Fl.Val.nil{}}, b))) -> {Fl.Val.fun{f, Fl.Val.nil{}} == b : Fl.Val}:
   match b:
     case Fl.Val.fun{+g, +us}:
-      fun.nil(f, g, us, h)
+      match us:
+        case Fl.Val.nil{}:
+          %fn.eq(f, g, h) : {Fl.Val.fun{f, us} == Fl.Val.fun{_, us} : Fl.Val}
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == Fl.Val.fun{g, us} : Fl.Val}, h)
     case Fl.Val.lab{_}:
       K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == b : Fl.Val}, h)
     case Fl.Val.rfl{}:
@@ -530,69 +243,37 @@ def fun.eq.nil(+f: Nt.Fn, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.fun{f, Fl.Va
     case Fl.Val.con{_, _}:
       K.ff({Fl.Val.fun{f, Fl.Val.nil{}} == b : Fl.Val}, h)
 
-def fun.eq(+f: Nt.Fn, vs: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.fun{f, vs}, b))) -> {Fl.Val.fun{f, vs} == b : Fl.Val}:
-  match vs:
-    case Fl.Val.nil{}:
-      fun.eq.nil(f, b, h)
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
-
-def exp.nil(+f: Nt.Fn, +g: Nt.Fn, us: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Val.exp{g, us}))) -> {Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}:
-  match us:
-    case Fl.Val.nil{}:
-      %fn.eq(f, g, h) : {Fl.Val.exp{f, us} == Fl.Val.exp{_, us} : Fl.Val}
-      {==}
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
-
 def exp.eq.nil(+f: Nt.Fn, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.exp{f, Fl.Val.nil{}}, b))) -> {Fl.Val.exp{f, Fl.Val.nil{}} == b : Fl.Val}:
   match b:
     case Fl.Val.exp{+g, +us}:
-      exp.nil(f, g, us, h)
+      match us:
+        case Fl.Val.nil{}:
+          %fn.eq(f, g, h) : {Fl.Val.exp{f, us} == Fl.Val.exp{_, us} : Fl.Val}
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == Fl.Val.exp{g, us} : Fl.Val}, h)
     case Fl.Val.lab{_}:
       K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == b : Fl.Val}, h)
     case Fl.Val.rfl{}:
@@ -618,58 +299,293 @@ def exp.eq.nil(+f: Nt.Fn, b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.exp{f, Fl.Va
     case Fl.Val.con{_, _}:
       K.ff({Fl.Val.exp{f, Fl.Val.nil{}} == b : Fl.Val}, h)
 
-def exp.eq(+f: Nt.Fn, vs: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(Fl.Val.exp{f, vs}, b))) -> {Fl.Val.exp{f, vs} == b : Fl.Val}:
-  match vs:
-    case Fl.Val.nil{}:
-      exp.eq.nil(f, b, h)
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-    case Fl.Val.con{_, _}:
-      K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
-
 # constants that compare equal are equal
 def val.eq(a: Fl.Val, +b: Fl.Val, +h: R.True(Dr.Val.is_eq(a, b))) -> {a == b : Fl.Val}:
   match a:
     case Fl.Val.lab{+k}:
-      lab.eq(k, b, h)
+      match b:
+        case Fl.Val.lab{+l}:
+          %K.same.eq(k, l, h) : {Fl.Val.lab{k} == Fl.Val.lab{_} : Fl.Val}
+          {==}
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.nil{}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.lab{k} == b : Fl.Val}, h)
     case Fl.Val.rfl{}:
-      rfl.eq(b, h)
+      match b:
+        case Fl.Val.rfl{}:
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.nil{}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.rfl{} == b : Fl.Val}, h)
     case Fl.Val.opq{}:
-      opq.eq(b, h)
+      match b:
+        case Fl.Val.opq{}:
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.nil{}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.opq{} == b : Fl.Val}, h)
     case Fl.Val.nil{}:
-      nil.eq(b, h)
+      match b:
+        case Fl.Val.nil{}:
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.nil{} == b : Fl.Val}, h)
     case Fl.Val.nat{+m}:
-      nat.eq(m, b, h)
+      match b:
+        case Fl.Val.nat{+n}:
+          %N.eq.nat(m, n, h) : {Fl.Val.nat{m} == Fl.Val.nat{_} : Fl.Val}
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.nil{}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.nat{m} == b : Fl.Val}, h)
     case Fl.Val.u32{+x}:
-      u32v.eq(x, b, h)
+      match b:
+        case Fl.Val.u32{+y}:
+          %{\{U32: +data => \{U32: data1 => h2 => (%K.word.eq(32n, data, data1, h2) : {U32{data} == U32{_} : U32}; {==}); \{}}; \{}} : @a2: U32 -> @b2: U32 -> @h2: R.True(U32.is_eq(a2, b2)) -> {a2 == b2 : U32}}(x, y, h) : {Fl.Val.u32{x} == Fl.Val.u32{_} : Fl.Val}
+          {==}
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.nil{}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.u32{x} == b : Fl.Val}, h)
     case Fl.Val.word{+m, +v}:
-      word.eq(m, v, b, h)
+      match b:
+        case Fl.Val.word{+n2, +w}:
+          +a3 = Nat.is_eq(m, n2)
+          {(%N.eq.nat(m, n2, all.l(a3, u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n2, w)), h)) : @+v2: Word(m) -> @+w2: Word(_) -> @h22: R.True(Nat.is_eq(Word.to_nat(m, v2), Word.to_nat(_, w2))) -> {Fl.Val.word{m, v2} == Fl.Val.word{_, w2} : Fl.Val}; +v2 => +w2 => h22 => Equal.cong(Word(m), Fl.Val, u2 => Fl.Val.word{m, u2}, v2, w2, word.inj(m, v2, w2, N.eq.nat(Word.to_nat(m, v2), Word.to_nat(m, w2), h22)))) : @+v3: Word(m) -> @+w3: Word(n2) -> @h3: R.True(Nat.is_eq(Word.to_nat(m, v3), Word.to_nat(n2, w3))) -> {Fl.Val.word{m, v3} == Fl.Val.word{n2, w3} : Fl.Val}}(v, w, all.r(a3, u => Nat.is_eq(Word.to_nat(m, v), Word.to_nat(n2, w)), h))
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.nil{}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.word{m, v} == b : Fl.Val}, h)
     case Fl.Val.ctor{+k, +vs}:
-      ctor.eq(k, vs, b, h)
+      match vs:
+        case Fl.Val.nil{}:
+          ctor.eq.nil(k, b, h)
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.ctor{k, vs} == b : Fl.Val}, h)
     case Fl.Val.fun{+f, +vs}:
-      fun.eq(f, vs, b, h)
+      match vs:
+        case Fl.Val.nil{}:
+          fun.eq.nil(f, b, h)
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.fun{f, vs} == b : Fl.Val}, h)
     case Fl.Val.exp{+f, +vs}:
-      exp.eq(f, vs, b, h)
+      match vs:
+        case Fl.Val.nil{}:
+          exp.eq.nil(f, b, h)
+        case Fl.Val.lab{_}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.rfl{}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.opq{}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.tup{_, _, _}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.ctor{_, _}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.nat{_}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.u32{_}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.word{_, _}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.odd{_}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.fun{_, _}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.exp{_, _}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
+        case Fl.Val.con{_, _}:
+          K.ff({Fl.Val.exp{f, vs} == b : Fl.Val}, h)
     case Fl.Val.tup{_, _, _}:
       K.ff({a == b : Fl.Val}, h)
     case Fl.Val.odd{_}:

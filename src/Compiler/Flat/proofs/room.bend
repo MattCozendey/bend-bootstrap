@@ -26,6 +26,7 @@ import ./sides.bend as S
 import ./cost.bend as C
 import ./asks.bend as A
 import ./words.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -77,9 +78,6 @@ def words.spare(t: Bk.Term) -> {Nat.is_le(Nat.add(C.Lam.spare(t), C.Term.words(t
       L.le([Pg.Form.size.term(a), Pg.Form.size.term(b), Pg.Form.size.term(T)], Nil{}, L.C{8n}, L.M{4n, L.P{L.C{6n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}}, {==})
     case Bk.Term.Rfl{}:
       {==}
-
-def words.form(+t: Bk.Term) -> {Nat.is_le(C.Term.words(t), Nat.mul(4n, Pg.Form.size.term(t))) == True{} : Bool}:
-  K.le.trans(C.Term.words(t), Nat.add(C.Lam.spare(t), C.Term.words(t)), Nat.mul(4n, Pg.Form.size.term(t)), L.le([C.Lam.spare(t), C.Term.words(t)], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==}), words.spare(t))
 
 def one.up(+w: Nat, +u: Nat, +h: {Nat.is_le(w, u) == True{} : Bool}) -> K.P2({Nat.is_le(w, u) == True{} : Bool}, {Nat.is_le(w, 1n+u) == True{} : Bool}):
   (h, K.le.trans(w, u, 1n+u, h, K.le.succ(u, u, K.le.refl(u))))
@@ -191,20 +189,13 @@ def args.low(+k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +xs: List<&2, Fl.Atom>
   %Equal.sym(Nat, Nat.add(Nat.double(l), 0n), Nat.double(l), K.add.zero(Nat.double(l))) : {Nat.is_le(_, 76n) == True{} : Bool}
   double.le(l, 38n, K.le.trans(l, Nat.double(List.length(&2, Bool, ds)), 38n, zip.few(ds, xs), double.le(List.length(&2, Bool, ds), 19n, few)))
 
-def val.low(last: Bool, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, few: {Nat.is_le(List.length(&2, Bool, all), 19n) == True{} : Bool}) -> {Nat.is_le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 76n) == True{} : Bool}:
-  match last:
-    case True{}:
-      {==}
-    case False{}:
-      args.low(k, all, Fa.Vals.atoms(i), 1n+i, few)
-
 def vals.low(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, all), 19n) == True{} : Bool}, +most: Nat, +h: {Nat.is_le(76n, most) == True{} : Bool}) -> A.Lows(Fa.Vals.blocks(ds, k, i, all), most):
   match ds:
     case Nil{}:
       {==}
     case Con{_, +rest}:
       +c = Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)
-      (K.le.trans(Fl.Code.room(c), 76n, most, val.low(Fa.Bools.is_nil(rest), k, i, all, few), h), vals.low(rest, k, 1n+i, all, few, most, h))
+      (K.le.trans(Fl.Code.room(c), 76n, most, By.bool(Fa.Bools.is_nil(rest), last => {Nat.is_le(Fl.Code.room(Fa.Val.code(last, k, i, all)), 76n) == True{} : Bool}, {==}, args.low(k, all, Fa.Vals.atoms(i), 1n+i, few)), h), vals.low(rest, k, 1n+i, all, few, most, h))
 
 # the naive code of a def, and each code in it, costs at most most words
 def Def.asks(d: Cd.Def, +most: Nat) -> Data:
@@ -294,7 +285,7 @@ def bound.le(d: Bk.Def) -> {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))
     case Bk.Def{+k, +T, +v, _}:
       +p = U32.to_nat(4096)
       +n = Pg.Form.size.name(k)
-      L.le([p, C.Term.words(v), Pg.Form.size.term(v), n, Pg.Form.size.term(T)], [L.F{L.C{128n}, L.V{0n}}, L.F{L.V{1n}, L.M{4n, L.V{2n}}}], L.P{L.C{128n}, L.V{1n}}, L.P{L.V{0n}, L.M{4n, L.P{L.C{2n}, L.P{L.P{L.C{7n}, L.P{L.C{3n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{2n}}}}}, L.C{3n}}}}}, (N.lit.le(128, 4096, {==}), (words.form(v), {==})))
+      L.le([p, C.Term.words(v), Pg.Form.size.term(v), n, Pg.Form.size.term(T)], [L.F{L.C{128n}, L.V{0n}}, L.F{L.V{1n}, L.M{4n, L.V{2n}}}], L.P{L.C{128n}, L.V{1n}}, L.P{L.V{0n}, L.M{4n, L.P{L.C{2n}, L.P{L.P{L.C{7n}, L.P{L.C{3n}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{2n}}}}}, L.C{3n}}}}}, (N.lit.le(128, 4096, {==}), (K.le.trans(C.Term.words(v), Nat.add(C.Lam.spare(v), C.Term.words(v)), Nat.mul(4n, Pg.Form.size.term(v)), L.le([C.Lam.spare(v), C.Term.words(v)], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==}), words.spare(v)), {==})))
 
 def Sp.room(s, sg, ns, d):
   +bs = Pl.Plain.blocks(s, sg, ns, d)
@@ -446,19 +437,14 @@ def lt.le(a: Nat, b: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}) -> {Nat.is_le(N
 def twice(+a: U32, +b: U32, h: {H.carry(a, a) == False{} : Bool}, e: {U32.add(a, a) == b : U32}) -> {Nat.add(U32.to_nat(a), U32.to_nat(a)) == U32.to_nat(b) : Nat}:
   Equal.trans(Nat, Nat.add(U32.to_nat(a), U32.to_nat(a)), U32.to_nat(U32.add(a, a)), U32.to_nat(b), N.lit.add(a, a, h), Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(a, a), b, e))
 
-def most.sum(+w: Nat, +u: Nat, +n: Nat, +n1: Nat, +n2: Nat, +n3: Nat, +n4: Nat, +n5: Nat, h: {Nat.is_le(w, Nat.mul(31n, u)) == True{} : Bool}, g: {Nat.is_le(Nat.add(1n, u), n) == True{} : Bool}, f: {Nat.is_le(128n, n) == True{} : Bool},
-  e1: {Nat.add(n, n) == n1 : Nat}, e2: {Nat.add(n1, n1) == n2 : Nat}, e3: {Nat.add(n2, n2) == n3 : Nat}, e4: {Nat.add(n3, n3) == n4 : Nat}, e5: {Nat.add(n4, n4) == n5 : Nat}) -> {Nat.is_le(Nat.add(128n, w), n5) == True{} : Bool}:
-  %e5 : {Nat.is_le(Nat.add(128n, w), _) == True{} : Bool}
-  %e4 : {Nat.is_le(Nat.add(128n, w), Nat.add(_, _)) == True{} : Bool}
-  %e3 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(_, _), Nat.add(_, _))) == True{} : Bool}
-  %e2 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _)))) == True{} : Bool}
-  %e1 : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))))) == True{} : Bool}
-  L.le([w, u, n], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.W{31n, L.P{L.C{1n}, L.V{1n}}, L.V{2n}}, L.F{L.C{128n}, L.V{2n}}], L.P{L.C{128n}, L.V{0n}}, L.P{L.P{L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}}, L.P{L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}}}, (h, (g, (f, {==}))))
-
 # 128 words more than the words of a term of fewer than 2^25 units are at most 2^30
 def most.le(+w: Nat, +u: Nat, h: {Nat.is_le(w, Nat.mul(31n, u)) == True{} : Bool}, small: {Nat.is_lt(u, U32.to_nat(33554432)) == True{} : Bool}) -> {Nat.is_le(Nat.add(128n, w), U32.to_nat(Fs.Room.most())) == True{} : Bool}:
-  most.sum(w, u, U32.to_nat(33554432), U32.to_nat(67108864), U32.to_nat(134217728), U32.to_nat(268435456), U32.to_nat(536870912), U32.to_nat(Fs.Room.most()), h, lt.le(u, U32.to_nat(33554432), small), N.lit.le(128, 33554432, {==}),
-    twice(33554432, 67108864, {==}, {==}), twice(67108864, 134217728, {==}, {==}), twice(134217728, 268435456, {==}, {==}), twice(268435456, 536870912, {==}, {==}), twice(536870912, Fs.Room.most(), {==}, {==}))
+  %twice(536870912, Fs.Room.most(), {==}, {==}) : {Nat.is_le(Nat.add(128n, w), _) == True{} : Bool}
+  %twice(268435456, 536870912, {==}, {==}) : {Nat.is_le(Nat.add(128n, w), Nat.add(_, _)) == True{} : Bool}
+  %twice(134217728, 268435456, {==}, {==}) : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(_, _), Nat.add(_, _))) == True{} : Bool}
+  %twice(67108864, 134217728, {==}, {==}) : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _)))) == True{} : Bool}
+  %twice(33554432, 67108864, {==}, {==}) : {Nat.is_le(Nat.add(128n, w), Nat.add(Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))), Nat.add(Nat.add(Nat.add(_, _), Nat.add(_, _)), Nat.add(Nat.add(_, _), Nat.add(_, _))))) == True{} : Bool}
+  L.le([w, u, U32.to_nat(33554432)], [L.F{L.V{0n}, L.M{31n, L.V{1n}}}, L.W{31n, L.P{L.C{1n}, L.V{1n}}, L.V{2n}}, L.F{L.C{128n}, L.V{2n}}], L.P{L.C{128n}, L.V{0n}}, L.P{L.P{L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}}, L.P{L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}, L.P{L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}, L.P{L.P{L.V{2n}, L.V{2n}}, L.P{L.V{2n}, L.V{2n}}}}}}, (h, (lt.le(u, U32.to_nat(33554432), small), (N.lit.le(128, 33554432, {==}), {==}))))
 
 def Sp.fits(s, sg, ns, d, small):
   +bs = Pl.Plain.blocks(s, sg, ns, d)

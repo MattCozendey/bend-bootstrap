@@ -4,6 +4,7 @@ import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../eval.bend as E
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers of 32 bits below a power of two
 # =======================================
@@ -35,25 +36,13 @@ def fin_lt(b: Bool, x: Cmp, h: {Cmp.is_lt(Word.cmp.fin(b, False{}, x)) == True{}
     case _ GT{}:
       h
 
-def lt_fin(-b: Bool, x: Cmp, h: {Cmp.is_lt(x) == True{} : Bool}) -> {Cmp.is_lt(Word.cmp.fin(b, False{}, x)) == True{} : Bool}:
-  match x:
-    case LT{}:
-      {==}
-    case EQ{}:
-      Kt.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, x)) == True{} : Bool}, h)
-    case GT{}:
-      h
-
-def fits_none(n: Nat, e: {n == 0n : Nat}) -> {N.fits(0n, n) == True{} : Bool}:
-  %Equal.sym(Nat, n, 0n, e) : {N.fits(0n, _) == True{} : Bool}
-  {==}
-
 def below(j: Nat, w: Nat, +n: Nat, +hn: {N.fits(w, n) == True{} : Bool}, h: {Cmp.is_lt(Word.cmp(w, N.from(w, n), Bit(j, w))) == True{} : Bool}) -> {N.fits(j, n) == True{} : Bool}:
   match j w:
     case j 0n:
       Kt.ff({N.fits(j, n) == True{} : Bool}, h)
     case 0n 1n++p:
-      fits_none(n, Kt.lt.one(n, (%Kt.lt.cmp(n, 1n) : {_ == True{} : Bool}; (%Q.cmp(1n+p, n, 1n, hn, fits_one(p)) : {Cmp.is_lt(_) == True{} : Bool}; h))))
+      %Equal.sym(Nat, n, 0n, Kt.lt.one(n, (%Kt.lt.cmp(n, 1n) : {_ == True{} : Bool}; (%Q.cmp(1n+p, n, 1n, hn, fits_one(p)) : {Cmp.is_lt(_) == True{} : Bool}; h)))) : {N.fits(0n, _) == True{} : Bool}
+      {==}
     case 1n++i 1n++p:
       %Q.halves(n) : {N.fits(1n+i, _) == True{} : Bool}
       Q.fits.bit(Q.odd(n), Q.half(n), i, below(i, p, Q.half(n), Q.fits.half(n, p, hn),
@@ -76,7 +65,7 @@ def above(j: Nat, w: Nat, +n: Nat, hj: {Nat.is_lt(j, w) == True{} : Bool}, h: {N
       {==}
     case 1n++i 1n++p:
       %Equal.sym(Word(1n+p), N.from(1n+p, n), WCon{Q.odd(n), N.from(p, Q.half(n))}, Q.from.half(n, p)) : {Cmp.is_lt(Word.cmp(1n+p, _, Bit(1n+i, 1n+p))) == True{} : Bool}
-      lt_fin(Q.odd(n), Word.cmp(p, N.from(p, Q.half(n)), Bit(i, p)), above(i, p, Q.half(n), hj, Q.fits.half(n, i, h)))
+      By.cmp(Word.cmp(p, N.from(p, Q.half(n)), Bit(i, p)), x => @h2: {Cmp.is_lt(x) == True{} : Bool} -> {Cmp.is_lt(Word.cmp.fin(Q.odd(n), False{}, x)) == True{} : Bool}, h2 => {==}, h2 => Kt.ff({Cmp.is_lt(Word.cmp.fin(Q.odd(n), False{}, EQ{})) == True{} : Bool}, h2), h2 => h2)(above(i, p, Q.half(n), hj, Q.fits.half(n, i, h)))
 
 def small(+j: Nat, +n: Nat, +k: U32, ek: {k == U32{Bit(j, 32n)} : U32}, hn: {N.fits(32n, n) == True{} : Bool}, h: {U32.is_lt(U.U(n), k) == True{} : Bool}) -> {N.fits(j, n) == True{} : Bool}:
   below(j, 32n, n, hn, (%ek : {Cmp.is_lt(U32.cmp(U32{N.from(32n, n)}, _)) == True{} : Bool}; (%N.u32.from(n) : {Cmp.is_lt(U32.cmp(_, k)) == True{} : Bool}; h)))
@@ -129,18 +118,6 @@ def mul_fits(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.f
 type Common<-a: Nat, -b: Nat, -k: U32> is Data:
   Common{c: Nat, a2: Nat, b2: Nat, ek: {k == U.U(1n+c) : U32}, ea: {Nat.add(1n+c, a2) == a : Nat}, eb: {Nat.add(1n+c, b2) == b : Nat}}
 
-def pick_min(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), a, b) : U32}:
-  match a b:
-    case U32{_} U32{_}:
-      {==}
-
-def common_go(c: Bool, +a: Nat, +b: Nat, ha: {N.fits(32n, 1n+a) == True{} : Bool}, hb: {N.fits(32n, 1n+b) == True{} : Bool}, +e: {Nat.is_lt(1n+a, 1n+b) == c : Bool}) -> Common<1n+a, 1n+b, Bool.pick(U32, c, U.U(1n+a), U.U(1n+b))>:
-  match c:
-    case True{}:
-      Common{a, 0n, Nat.sub(b, a), {==}, Kt.add.zero(1n+a), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(a, Nat.sub(b, a)), b, Kt.le.sub(a, b, Kt.lt.weak(a, b, e)))}
-    case False{}:
-      Common{b, Nat.sub(a, b), 0n, {==}, Equal.cong(Nat, Nat, x => 1n+x, Nat.add(b, Nat.sub(a, b)), a, Kt.le.sub(b, a, Kt.lt.not(a, b, e))), Kt.add.zero(1n+b)}
-
 def common(+a: Nat, +b: Nat, +ha: {N.fits(32n, 1n+a) == True{} : Bool}, +hb: {N.fits(32n, 1n+b) == True{} : Bool}) -> Common<1n+a, 1n+b, U32.min(U.U(1n+a), U.U(1n+b))>:
-  %Equal.sym(U32, U32.min(U.U(1n+a), U.U(1n+b)), Bool.pick(U32, U32.is_lt(U.U(1n+a), U.U(1n+b)), U.U(1n+a), U.U(1n+b)), pick_min(U.U(1n+a), U.U(1n+b))) : Common<1n+a, 1n+b, _>
-  common_go(U32.is_lt(U.U(1n+a), U.U(1n+b)), a, b, ha, hb, (%Kt.lt.cmp(1n+a, 1n+b) : {_ == U32.is_lt(U.U(1n+a), U.U(1n+b)) : Bool}; Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), Nat.cmp(1n+a, 1n+b), U32.cmp(U.U(1n+a), U.U(1n+b)), Equal.sym(Cmp, U32.cmp(U.U(1n+a), U.U(1n+b)), Nat.cmp(1n+a, 1n+b), U.cmp(1n+a, 1n+b, ha, hb)))))
+  %Equal.sym(U32, U32.min(U.U(1n+a), U.U(1n+b)), Bool.pick(U32, U32.is_lt(U.U(1n+a), U.U(1n+b)), U.U(1n+a), U.U(1n+b)), {\{U32: _ => \{U32: _ => {==}; \{}}; \{}} : @a2: U32 -> @b2: U32 -> {U32.min(a2, b2) == Bool.pick(U32, U32.is_lt(a2, b2), a2, b2) : U32}}(U.U(1n+a), U.U(1n+b))) : Common<1n+a, 1n+b, _>
+  By.bool(U32.is_lt(U.U(1n+a), U.U(1n+b)), c => @+e: {Nat.is_lt(1n+a, 1n+b) == c : Bool} -> Common<1n+a, 1n+b, Bool.pick(U32, c, U.U(1n+a), U.U(1n+b))>, +e => Common{a, 0n, Nat.sub(b, a), {==}, Kt.add.zero(1n+a), Equal.cong(Nat, Nat, x2 => 1n+x2, Nat.add(a, Nat.sub(b, a)), b, Kt.le.sub(a, b, Kt.lt.weak(a, b, e)))}, +e => Common{b, Nat.sub(a, b), 0n, {==}, Equal.cong(Nat, Nat, x2 => 1n+x2, Nat.add(b, Nat.sub(a, b)), a, Kt.le.sub(b, a, Kt.lt.not(a, b, e))), Kt.add.zero(1n+b)})((%Kt.lt.cmp(1n+a, 1n+b) : {_ == U32.is_lt(U.U(1n+a), U.U(1n+b)) : Bool}; Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), Nat.cmp(1n+a, 1n+b), U32.cmp(U.U(1n+a), U.U(1n+b)), Equal.sym(Cmp, U32.cmp(U.U(1n+a), U.U(1n+b)), Nat.cmp(1n+a, 1n+b), U.cmp(1n+a, 1n+b, ha, hb)))))

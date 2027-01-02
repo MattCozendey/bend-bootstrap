@@ -10,6 +10,7 @@ import ./vals.bend as V
 import ./ops.bend as O
 import ./pick.bend as P
 import ./nodes.bend as N
+import ../../../Shared/proofs/split.bend as By
 
 # The pending list with no pair
 # -----------------------------
@@ -65,33 +66,6 @@ def len.win(W: List<&2, Cd.Val>, +X: Cd.Val, +n: Nat, hn: {V.len(X) == n : Nat})
       %K.add_succ(List.length(&2, Cd.Val, ws), n) : {V.len(V.snocs(ws, Cd.Val.snoc(X, w))) == _ : Nat}
       len.win(ws, Cd.Val.snoc(X, w), 1n+n, V.len.snoc2(X, w, n, hn))
 
-# the pending list of the arguments, from the atom p
-def tr.two(+t: Bool, +rest: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, +X: Cd.Val, +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>,
-  +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val,
-  he: O.Ex(ops, kd, X0, X), +hn: {V.len(X) == n : Nat}, hp: {Cd.Atom.val(kd, X, p) == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>}) ->
-  O.Tr(kd, X0, X, Nv.Pend.args.ops(Con{Nv.Pend.two{t}, rest}, p, n, ops), N.ar(Cd.Quan.is_dead(q), a, N.ar(False{}, b, r))):
-  +f = N.fl(Cd.Quan.is_dead(q))
-  +pr = {Cd.Val.tup{q, a, b} : Cd.Val}
-  +c5 = {Cd.Val.con{b, r} : Cd.Val}
-  +c6 = {Cd.Val.con{N.fl(False{}), c5} : Cd.Val}
-  +c7 = {Cd.Val.con{a, c6} : Cd.Val}
-  +c8 = {Cd.Val.con{f, c7} : Cd.Val}
-  (V.snocs([pr, r, f, a, b, c5, c6, c7, c8], X),
-    (V.snocs([pr, r, f, a, b, c5, c6, c7], X),
-      (V.snocs([pr, r, f, a, b, c5, c6], X),
-        (V.snocs([pr, r, f, a, b, c5], X),
-          (V.snocs([pr, r, f, a, b], X),
-            (V.snocs([pr, r], X),
-              (X, he, (pr, r, hp, {==})),
-              (q, a, b, win([pr, r], 0n, X, n, pr, hn, {==}), {==})),
-            (b, r, win([pr, r, f, a, b], 4n, X, n, b, hn, {==}), win([pr, r, f, a, b], 1n, X, n, r, hn, {==}), {==})),
-          (N.fl(False{}), c5, {==}, win([pr, r, f, a, b, c5], 5n, X, n, c5, hn, {==}), {==})),
-        (a, c6, win([pr, r, f, a, b, c5, c6], 3n, X, n, a, hn, {==}), win([pr, r, f, a, b, c5, c6], 6n, X, n, c6, hn, {==}), {==})),
-      (f, c7, win([pr, r, f, a, b, c5, c6, c7], 2n, X, n, f, hn, {==}), win([pr, r, f, a, b, c5, c6, c7], 7n, X, n, c7, hn, {==}), {==})),
-    ([pr, r, f, a, b, c5, c6, c7, c8], {==}),
-    win([pr, r, f, a, b, c5, c6, c7, c8], 8n, X, n, c8, hn, {==}),
-    len.win([pr, r, f, a, b, c5, c6, c7, c8], X, n, hn))
-
 def tr.args(ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, +X: Cd.Val, +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, -v: Cd.Val, -w: Cd.Val,
   he: O.Ex(ops, kd, X0, X), +hn: {V.len(X) == n : Nat}, hp: {Cd.Atom.val(kd, X, p) == Some{v} : Maybe<&2, Cd.Val>}, h: ArgsOk(ds, v, w)) ->
   O.Tr(kd, X0, X, Nv.Pend.args.ops(ds, p, n, ops), w):
@@ -101,9 +75,13 @@ def tr.args(ds: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, +X: Cd.Va
     case Con{Nv.Pend.two{+t}, +rest}:
       (+q, +a, +b, +r, e, g) = h
       %g : O.Tr(kd, X0, X, Nv.Pend.args.ops(ds, p, n, ops), _)
-      tr.two(t, rest, kd, X0, X, p, n, ops, q, a, b, r, he, hn,
-        Equal.trans(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, p), Some{v}, Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}}, hp,
-          (%e : {Some{_} == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>}; {==} : {Some{v} == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>})))
+      +f = N.fl(Cd.Quan.is_dead(q))
+      +pr = {Cd.Val.tup{q, a, b} : Cd.Val}
+      +c5 = {Cd.Val.con{b, r} : Cd.Val}
+      +c6 = {Cd.Val.con{N.fl(False{}), c5} : Cd.Val}
+      +c7 = {Cd.Val.con{a, c6} : Cd.Val}
+      +c8 = {Cd.Val.con{f, c7} : Cd.Val}
+      (V.snocs([pr, r, f, a, b, c5, c6, c7, c8], X), (V.snocs([pr, r, f, a, b, c5, c6, c7], X), (V.snocs([pr, r, f, a, b, c5, c6], X), (V.snocs([pr, r, f, a, b, c5], X), (V.snocs([pr, r, f, a, b], X), (V.snocs([pr, r], X), (X, he, (pr, r, Equal.trans(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, p), Some{v}, Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}}, hp, (%e : {Some{_} == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>}; {==} : {Some{v} == Some{Cd.Val.con{Cd.Val.tup{q, a, b}, r}} : Maybe<&2, Cd.Val>})), {==})), (q, a, b, win([pr, r], 0n, X, n, pr, hn, {==}), {==})), (b, r, win([pr, r, f, a, b], 4n, X, n, b, hn, {==}), win([pr, r, f, a, b], 1n, X, n, r, hn, {==}), {==})), (N.fl(False{}), c5, {==}, win([pr, r, f, a, b, c5], 5n, X, n, c5, hn, {==}), {==})), (a, c6, win([pr, r, f, a, b, c5, c6], 3n, X, n, a, hn, {==}), win([pr, r, f, a, b, c5, c6], 6n, X, n, c6, hn, {==}), {==})), (f, c7, win([pr, r, f, a, b, c5, c6, c7], 2n, X, n, f, hn, {==}), win([pr, r, f, a, b, c5, c6, c7], 7n, X, n, c7, hn, {==}), {==})), ([pr, r, f, a, b, c5, c6, c7, c8], {==}), win([pr, r, f, a, b, c5, c6, c7, c8], 8n, X, n, c8, hn, {==}), len.win([pr, r, f, a, b, c5, c6, c7, c8], X, n, hn))
     case Con{Nv.Pend.arg{_}, _}:
       tr.none(kd, X0, X, ops, p, v, w, n, he, hn, hp, h)
     case Con{Nv.Pend.field{_}, _}:
@@ -200,13 +178,6 @@ def argv(v: Maybe<&2, Nat>, vs: Cd.Val) -> Cd.Val:
     case None{}:
       Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}
 
-def or_nil(s: List<&2, Bool>) -> {Nv.Mask.or(s, Nil{}) == s : List<&2, Bool>}:
-  match s:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 # App q f x, when f takes the variable x: the code of f, with x in front of
 # the pending list
 def arg.run(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, v: Maybe<&2, Nat>, +dead: Bool, +s: List<&2, Bool>, +t: Bool, +ds: List<&2, Nv.Pend>, +c: Cd.Code,
@@ -226,7 +197,7 @@ def arg.run(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, v: Maybe<&2, Nat>, +
       +X0 = N.en2(Z, l, p)
       found.arg(me, Z, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, s, Nil{}, t, ds, c, kd, X0, Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, p, w, vs, fs,
         (X0, {==}, V.ext.refl(X0), {==}, {==}),
-        (%Equal.sym(List<&2, Bool>, Nv.Mask.or(s, Nil{}), s, or_nil(s)) : {Cd.Atom.val(kd, X0, Nv.Atom.e()) == Some{P.pick(_, vs)} : Maybe<&2, Cd.Val>};
+        (%Equal.sym(List<&2, Bool>, Nv.Mask.or(s, Nil{}), s, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @s2: List<&2, Bool> -> {Nv.Mask.or(s2, Nil{}) == s2 : List<&2, Bool>}}(s)) : {Cd.Atom.val(kd, X0, Nv.Atom.e()) == Some{P.pick(_, vs)} : Maybe<&2, Cd.Val>};
           {==} : {Cd.Atom.val(kd, X0, Nv.Atom.e()) == Some{P.pick(Nv.Mask.or(s, Nil{}), vs)} : Maybe<&2, Cd.Val>}),
         {==}, {==}, ha)
 
@@ -272,19 +243,11 @@ def bool.eq.t(a: Bool, b: Bool, h: {Cd.Bool.is_eq(a, b) == True{} : Bool}) -> {a
     case False{} True{}:
       K.ff({a == b : Bool}, h)
 
-def call.go(-kd: List<&2, Cd.Def>, dead: Bool, +c: Cd.Code, +E: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  K.KR1(kd, Cd.Step.app(kd, dead, Cd.Val.fun{dead, Nv.Fun.code(dead, c), P.en1(E)}, x, fs), N.St(c, N.en2(Cd.Val.nil{}, E, N.ar(dead, x, Cd.Val.nil{})), fs)):
-  match dead:
-    case True{}:
-      (2n, {==})
-    case False{}:
-      (2n, {==})
-
 # a call of a function
 def call.run(-kd: List<&2, Cd.Def>, +d: Bool, +dead: Bool, +o: Nv.Out, +vs: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>, h: {Cd.Bool.is_eq(d, dead) == True{} : Bool}) ->
   K.KR1(kd, Cd.Step.app(kd, d, clov(dead, o, vs), x, fs), N.St(Nv.Out.code(o), N.en2(Cd.Val.nil{}, P.pick(N.ms(o), vs), N.ar(d, x, Cd.Val.nil{})), fs)):
   %bool.eq.t(d, dead, h) : K.KR1(kd, Cd.Step.app(kd, d, clov(_, o, vs), x, fs), N.St(Nv.Out.code(o), N.en2(Cd.Val.nil{}, P.pick(N.ms(o), vs), N.ar(d, x, Cd.Val.nil{})), fs))
-  call.go(kd, d, Nv.Out.code(o), P.pick(N.ms(o), vs), x, fs)
+  By.bool(d, dead2 => K.KR1(kd, Cd.Step.app(kd, dead2, Cd.Val.fun{dead2, Nv.Fun.code(dead2, Nv.Out.code(o)), P.en1(P.pick(N.ms(o), vs))}, x, fs), N.St(Nv.Out.code(o), N.en2(Cd.Val.nil{}, P.pick(N.ms(o), vs), N.ar(dead2, x, Cd.Val.nil{})), fs)), (2n, {==}), (2n, {==}))
 
 def call.bad(-kd: List<&2, Cd.Def>, d: Bool, dead: Bool, -f: Cd.Code, -vs: Cd.Val, -x: Cd.Val, -fs: List<&2, Cd.Frame>, h: {Cd.Bool.is_eq(d, dead) == False{} : Bool}) ->
   {Cd.Step.app(kd, d, Cd.Val.fun{dead, f, vs}, x, fs) == Cd.Step.stuck{} : Cd.Step}:

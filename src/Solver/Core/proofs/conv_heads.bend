@@ -38,13 +38,8 @@ import ./eval.bend as El
 type Seen<-m: St.M, -t: U32> is Data:
   Seen{mm: U32, a: U32, b: U32, d: U32, e: {S.Row.view(St.st(m), t) == S.View{St.st(m), mm, a, b, d} : S.View}}
 
-def seen_at(+m: St.M, +t: U32, x: S.Row, +e: {P.At(S.Row, St.M.rows(m), S.Ref.at(t)) == x : S.Row}) -> Seen<m, t>:
-  match x:
-    case S.Row{+mm, +a, +b, +d, +next}:
-      Seen{mm, a, b, d, St.row_view(m, t, mm, a, b, d, St.Held{next, e})}
-
 def seen(+m: St.M, +t: U32) -> Seen<m, t>:
-  seen_at(m, t, P.At(S.Row, St.M.rows(m), S.Ref.at(t)), {==})
+  {\{S.Row: +mm => +a => +b => +d => +next => +e2 => Seen{mm, a, b, d, St.row_view(m, t, mm, a, b, d, St.Held{next, e2})}; \{}} : @x2: S.Row -> @+e2: {P.At(S.Row, St.M.rows(m), S.Ref.at(t)) == x2 : S.Row} -> Seen<m, t>}(P.At(S.Row, St.M.rows(m), S.Ref.at(t)), {==})
 
 # a kind with no parts to compare
 def Blank(k: Nat) -> Bool:
@@ -198,39 +193,12 @@ def Part.q(p: S.Parts) -> U32:
     case S.Parts{_, q, _, _}:
       q
 
-def suc_b_q(r: S.St & U32) -> {Part.q(S.Parts.suc.b(r)) == 1 : U32}:
-  match r:
-    case (_, _):
-      {==}
-
-def suc_a_q(r: S.St & U32) -> {Part.q(S.Parts.suc.a(r)) == 1 : U32}:
-  match r:
-    case (s, x):
-      suc_b_q(S.Mk.two(s, 13, 1, x, S.Lab.unit(), 0))
-
-def suc_view_q(v: S.View) -> {Part.q(S.Parts.suc(v)) == 1 : U32}:
-  match v:
-    case S.View{s, _, +n, x, _}:
-      suc_a_q(S.Mk.suc(s, U32.sub(n, 1), x))
-
-# the parts of a successor
-def suc_q(+m: St.M, +x: U32, h: {S.Ref.kind(x) == 14 : U32}) -> {Part.q(S.Parts.of(St.st(m), x)) == 1 : U32}:
-  %Equal.sym(U32, S.Ref.kind(x), 14, h) : {Part.q(S.Parts.go(Bool.pick(Nat, U32.is_eq(_, S.K.TUP()), 0n, Bool.pick(Nat, U32.is_eq(_, S.K.SUC()), 1n, 2n)), St.st(m), x)) == 1 : U32}
-  suc_view_q(S.Row.view(St.st(m), x))
-
 def when_off(+c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, -Q: Data, y: Bool, -gs: Cv.Goals, no: {y == True{} : Bool} -> Empty) -> Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>:
   match y:
     case True{}:
       Empty.absurd(Ca.Asked<c, w, m, Cv.Ask.when(y, St.st(m), l, gs), Q>, no({==}))
     case False{}:
       Ca.ask_no(c, w, m, ok, Q)
-
-def nat_zero(n: Nat, h: {Nat.is_le(n, 0n) == True{} : Bool}) -> {n == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+n:
-      K.ff({1n+n == 0n : Nat}, h)
 
 def or_f(b: Bool, h: {Bool.or(b, False{}) == True{} : Bool}) -> {b == True{} : Bool}:
   match b:
@@ -244,7 +212,7 @@ type Side<-A: Data, -B: Data> is Data:
   Side.r{y: B}
 
 def part_tight(+X: Bk.Term, -A: Bk.Term, h: {Nat.is_le(Mg.Term.loose(X), Mg.Term.loose(A)) == True{} : Bool}, t: Sl.Tight(A)) -> Sl.Tight(X):
-  nat_zero(Mg.Term.loose(X), (%t : {Nat.is_le(Mg.Term.loose(X), _) == True{} : Bool}; h))
+  {\{Zero: h2 => {==}; \{Succ: n2 => h2 => K.ff({1n+n2 == 0n : Nat}, h2); \{}}} : @n3: Nat -> @h2: {Nat.is_le(n3, 0n) == True{} : Bool} -> {n3 == 0n : Nat}}(Mg.Term.loose(X), (%t : {Nat.is_le(Mg.Term.loose(X), _) == True{} : Bool}; h))
 
 def low_l(+A: Bk.Term, +l: U32, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, e: {A == Bk.Term.Tup{q, X, Y} : Bk.Term}, h: Co.Low(A, l)) -> Co.Low(X, l):
   K.and.l(Mg.Term.below(X, U32.to_nat(l)), Mg.Term.below(Y, U32.to_nat(l)), (%e : Co.Low(_, l); h))
@@ -252,17 +220,13 @@ def low_l(+A: Bk.Term, +l: U32, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, e: {A == 
 def low_r(+A: Bk.Term, +l: U32, +q: Bk.Quan, +X: Bk.Term, +Y: Bk.Term, e: {A == Bk.Term.Tup{q, X, Y} : Bk.Term}, h: Co.Low(A, l)) -> Co.Low(Y, l):
   K.and.r(Mg.Term.below(X, U32.to_nat(l)), Mg.Term.below(Y, U32.to_nat(l)), (%e : Co.Low(_, l); h))
 
-def cv_pair(-ds: List<&2, Bk.Def>, +q: U32, -r: U32, e: {q == r : U32}, +X1: Bk.Term, +X2: Bk.Term, +Y1: Bk.Term, +Y2: Bk.Term, x: TD.ConvD<ds, X1, X2>, y: TD.ConvD<ds, Y1, Y2>) -> TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(q), X1, Y1}, Bk.Term.Tup{Mg.Quan.of(r), X2, Y2}>:
-  %e : TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(q), X1, Y1}, Bk.Term.Tup{Mg.Quan.of(_), X2, Y2}>
-  Cp.cv_tup(ds, Mg.Quan.of(q), X1, X2, Y1, Y2, x, y)
-
 # no quantity is 3 or more, and less than 3
 def far(-q: U32, -r: U32, hq: {U32.is_lt(q, 3) == False{} : Bool}, hr: {U32.is_lt(r, 3) == True{} : Bool}, e: {q == r : U32}) -> Empty:
   Ar.no(Empty, Equal.trans(Bool, False{}, U32.is_lt(r, 3), True{}, (%e : {False{} == U32.is_lt(_, 3) : Bool}; Equal.sym(Bool, U32.is_lt(q, 3), False{}, hq)), hr))
 
 # a successor has the quantity 1
 def suc_near(+m: St.M, +x: U32, h: {S.Ref.kind(x) == 14 : U32}, -q: U32, -a: U32, -b: U32, -s: S.St, e: {S.Parts.of(St.st(m), x) == S.Parts{s, q, a, b} : S.Parts}, hq: {U32.is_lt(q, 3) == False{} : Bool}) -> Empty:
-  far(q, 1, hq, {==}, (%e : {Part.q(_) == 1 : U32}; suc_q(m, x, h)))
+  far(q, 1, hq, {==}, (%e : {Part.q(_) == 1 : U32}; (%Equal.sym(U32, S.Ref.kind(x), 14, h) : {Part.q(S.Parts.go(Bool.pick(Nat, U32.is_eq(_, S.K.TUP()), 0n, Bool.pick(Nat, U32.is_eq(_, S.K.SUC()), 1n, 2n)), St.st(m), x)) == 1 : U32}; {\{S.View: s3 => _ => +n => x3 => _ => {\{Tuple: s2 => x2 => {\{Tuple: _ => _ => {==}; \{}} : @r2: S.St & U32 -> {Part.q(S.Parts.suc.b(r2)) == 1 : U32}}(S.Mk.two(s2, 13, 1, x2, S.Lab.unit(), 0)); \{}} : @r3: S.St & U32 -> {Part.q(S.Parts.suc.a(r3)) == 1 : U32}}(S.Mk.suc(s3, U32.sub(n, 1), x3)); \{}} : @v2: S.View -> {Part.q(S.Parts.suc(v2)) == 1 : U32}}(S.Row.view(St.st(m), x)))))
 
 # a and its parts, in a later state
 type Halves<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -l: U32, -q: U32, -x: U32, -y: U32, -X: Bk.Term, -Y: Bk.Term, -A: Bk.Term> is Data:
@@ -277,27 +241,6 @@ def halves(
     Ca.One{px, part_tight(X, A, tx, ta), Ca.may_zip(m, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}, Co.Low(A, l), Co.Low(X, l), h, la, e => b => low_l(A, l, Mg.Quan.of(q), X, Y, e, b))},
     Ca.One{py, part_tight(Y, A, ty, ta), Ca.may_zip(m, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}, Co.Low(A, l), Co.Low(Y, l), h, la, e => b => low_r(A, l, Mg.Quan.of(q), X, Y, e, b))}, h}
 
-def halves_later(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +la: St.Later<w, m, w2, m2>, -l: U32, -q: U32, -x: U32, -y: U32, -X: Bk.Term, -Y: Bk.Term, -A: Bk.Term, h: Halves<c, w, m, l, q, x, y, X, Y, A>
-) -> Halves<c, w2, m2, l, q, x, y, X, Y, A>:
-  match h:
-    case Halves{ox, oy, h}:
-      Halves{Ca.one_later(c, w, m, w2, m2, la, l, x, X, ox), Ca.one_later(c, w, m, w2, m2, la, l, y, Y, oy), Sl.may_later(w, m, w2, m2, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}, la, h)}
-
-def pairs_both(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +A: Bk.Term, +B: Bk.Term, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
-  +q: U32, +x: U32, +y: U32, +X: Bk.Term, +Y: Bk.Term, h: Halves<c, w, m, l, q, x, y, X, Y, A>,
-  +r: U32, +z: U32, +v: U32, +Z: Bk.Term, +V: Bk.Term, k: Halves<c, w, m, l, r, z, v, Z, V, B>
-) -> Ca.Asked<c, w, m, Cv.Ask.when(U32.is_eq(q, r), St.st(m), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q>:
-  match h k:
-    case Halves{ox, oy, +eA} Halves{oz, ov, +eB}:
-      Cp.ask_when(c, w, m, ok, l, Q, U32.is_eq(q, r), Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}, Con{Ca.Eq{X, Z}, Con{Ca.Eq{Y, V}, Nil{}}},
-        Cp.goals_two(c, w, m, l, x, z, X, Z, ox, oz, y, v, Y, V, oy, ov),
-        e => Ca.mays_app(m, {B == Bk.Term.Tup{Mg.Quan.of(r), Z, V} : Bk.Term}, TD.ConvD<St.Ctx.ds(c), X, Z> -> TD.ConvD<St.Ctx.ds(c), Y, V> -> Q,
-          Ca.mays_app(m, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}, {B == Bk.Term.Tup{Mg.Quan.of(r), Z, V} : Bk.Term} -> TD.ConvD<St.Ctx.ds(c), X, Z> -> TD.ConvD<St.Ctx.ds(c), Y, V> -> Q,
-            Cp.mays_map(m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term} -> {B == Bk.Term.Tup{Mg.Quan.of(r), Z, V} : Bk.Term} -> TD.ConvD<St.Ctx.ds(c), X, Z> -> TD.ConvD<St.Ctx.ds(c), Y, V> -> Q, i,
-              f => ea => eb => s => t => f(Cp.cv_at(St.Ctx.ds(c), A, B, Bk.Term.Tup{Mg.Quan.of(q), X, Y}, Bk.Term.Tup{Mg.Quan.of(r), Z, V}, ea, eb, cv_pair(St.Ctx.ds(c), q, r, Nq.eq.of(q, r, e), X, Z, Y, V, s, t)))), eA), eB))
-
 # a is a pair
 def pairs_yes(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +tb: Sl.Tight(B), +lb: St.May<m, Co.Low(B, l)>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>,
@@ -310,8 +253,7 @@ def pairs_yes(
     case Sl.Parted.yes{w2, +m2, +r, +z, +v, +Z, +V, +e, +ok2, +la, _, +pz, +pv, +tz, +tv, +hB}:
       %Equal.sym(S.Parts, S.Parts.of(St.st(m), b), S.Parts{St.st(m2), r, z, v}, e) : Ca.Asked<c, w, m, Cv.Ask.pairs.b(_, l, q, x, y), Q>
       Ca.asked_from(c, w, m, w2, m2, la, Cv.Ask.when(U32.is_eq(q, r), St.st(m2), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q,
-        pairs_both(c, w2, m2, ok2, l, A, B, Q, Ca.mays_later(w, m, w2, m2, TD.ConvD<St.Ctx.ds(c), A, B> -> Q, la, i), q, x, y, X, Y, halves_later(c, w, m, w2, m2, la, l, q, x, y, X, Y, A, h),
-          r, z, v, Z, V, halves(c, w2, m2, l, r, z, v, Z, V, B, tb, Sl.may_later(w, m, w2, m2, Co.Low(B, l), la, lb), pz, pv, tz, tv, hB)))
+        {\{Halves: ox2 => oy2 => +eA => \{Halves: oz => ov => +eB => Cp.ask_when(c, w2, m2, ok2, l, Q, U32.is_eq(q, r), Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}, Con{Ca.Eq{X, Z}, Con{Ca.Eq{Y, V}, Nil{}}}, Cp.goals_two(c, w2, m2, l, x, z, X, Z, ox2, oz, y, v, Y, V, oy2, ov), e2 => Ca.mays_app(m2, {B == Bk.Term.Tup{Mg.Quan.of(r), Z, V} : Bk.Term}, TD.ConvD<St.Ctx.ds(c), X, Z> -> TD.ConvD<St.Ctx.ds(c), Y, V> -> Q, Ca.mays_app(m2, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}, {B == Bk.Term.Tup{Mg.Quan.of(r), Z, V} : Bk.Term} -> TD.ConvD<St.Ctx.ds(c), X, Z> -> TD.ConvD<St.Ctx.ds(c), Y, V> -> Q, Cp.mays_map(m2, TD.ConvD<St.Ctx.ds(c), A, B> -> Q, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term} -> {B == Bk.Term.Tup{Mg.Quan.of(r), Z, V} : Bk.Term} -> TD.ConvD<St.Ctx.ds(c), X, Z> -> TD.ConvD<St.Ctx.ds(c), Y, V> -> Q, Ca.mays_later(w, m, w2, m2, TD.ConvD<St.Ctx.ds(c), A, B> -> Q, la, i), f => ea => eb => s => t => f(Cp.cv_at(St.Ctx.ds(c), A, B, Bk.Term.Tup{Mg.Quan.of(q), X, Y}, Bk.Term.Tup{Mg.Quan.of(r), Z, V}, ea, eb, (%Nq.eq.of(q, r, e2) : TD.ConvD<St.Ctx.ds(c), Bk.Term.Tup{Mg.Quan.of(q), X, Y}, Bk.Term.Tup{Mg.Quan.of(_), Z, V}>; Cp.cv_tup(St.Ctx.ds(c), Mg.Quan.of(q), X, Z, Y, V, s, t))))), eA), eB)); \{}}; \{}} : @h4: Halves<c, w2, m2, l, q, x, y, X, Y, A> -> @k2: Halves<c, w2, m2, l, r, z, v, Z, V, B> -> Ca.Asked<c, w2, m2, Cv.Ask.when(U32.is_eq(q, r), St.st(m2), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q>}({\{Halves: ox => oy => h2 => Halves{Ca.one_later(c, w, m, w2, m2, la, l, x, X, ox), Ca.one_later(c, w, m, w2, m2, la, l, y, Y, oy), Sl.may_later(w, m, w2, m2, {A == Bk.Term.Tup{Mg.Quan.of(q), X, Y} : Bk.Term}, la, h2)}; \{}} : @h3: Halves<c, w, m, l, q, x, y, X, Y, A> -> Halves<c, w2, m2, l, q, x, y, X, Y, A>}(h), halves(c, w2, m2, l, r, z, v, Z, V, B, tb, Sl.may_later(w, m, w2, m2, Co.Low(B, l), la, lb), pz, pv, tz, tv, hB)))
 
 # a is none, as far as its number says
 def pairs_no(
@@ -328,20 +270,13 @@ def pairs_no(
       Ca.asked_from(c, w, m, w2, m2, la, Cv.Ask.when(U32.is_eq(q, r), St.st(m2), l, Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}), Q,
         when_off(c, w2, m2, ok2, l, Q, U32.is_eq(q, r), Cv.Goals.eq{x, z, Cv.Ask.one(y, v)}, g => far(q, r, hq, hr, Nq.eq.of(q, r, g))))
 
-def side_of(+m: St.M, +a: U32, -b: U32, hs: Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}>, -q: U32, -x: U32, -y: U32, e: {S.Parts.of(St.st(m), a) == S.Parts{St.st(m), q, x, y} : S.Parts}, hq: {U32.is_lt(q, 3) == False{} : Bool}) -> Side<Empty, {S.Ref.kind(b) == 14 : U32}>:
-  match hs:
-    case Side.l{ka}:
-      Side.l{suc_near(m, a, ka, q, x, y, St.st(m), e, hq)}
-    case Side.r{_}:
-      hs
-
 def pairs_at(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +l: U32, +a: U32, +b: U32, +A: Bk.Term, +B: Bk.Term, +oa: Ca.One<c, w, m, l, a, A>, +ob: Ca.One<c, w, m, l, b, B>, -Q: Data, i: Ca.Mays<m, TD.ConvD<St.Ctx.ds(c), A, B> -> Q>, +hs: Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}>, p: Sl.Parted<c, w, m, S.Parts.of(St.st(m), a), A>
 ) -> Ca.Asked<c, w, m, Cv.Ask.pairs(S.Parts.of(St.st(m), a), l, b), Q>:
   match p:
     case Sl.Parted.no{+q, +x, +y, +e, +hq}:
       %Equal.sym(S.Parts, S.Parts.of(St.st(m), a), S.Parts{St.st(m), q, x, y}, e) : Ca.Asked<c, w, m, Cv.Ask.pairs(_, l, b), Q>
-      pairs_no(c, w, m, ok, l, b, B, Q, q, x, y, hq, side_of(m, a, b, hs, q, x, y, e, hq), Sl.parts(c, w, m, ok, b, B, Ca.one_p(c, w, m, l, b, B, ob), Cs.old(c, b, hc)))
+      pairs_no(c, w, m, ok, l, b, B, Q, q, x, y, hq, {\{Side.l: ka => Side.l{suc_near(m, a, ka, q, x, y, St.st(m), e, hq)}; \{Side.r: +w2917 => Side.r{w2917}; \{}}} : @hs2: Side<{S.Ref.kind(a) == 14 : U32}, {S.Ref.kind(b) == 14 : U32}> -> Side<Empty, {S.Ref.kind(b) == 14 : U32}>}(hs), Sl.parts(c, w, m, ok, b, B, Ca.one_p(c, w, m, l, b, B, ob), Cs.old(c, b, hc)))
     case Sl.Parted.yes{w2, +m2, +q, +x, +y, +X, +Y, +e, +ok2, +la, +hq, +px, +py, +tx, +ty, +hA}:
       %Equal.sym(S.Parts, S.Parts.of(St.st(m), a), S.Parts{St.st(m2), q, x, y}, e) : Ca.Asked<c, w, m, Cv.Ask.pairs(_, l, b), Q>
       Ca.asked_from(c, w, m, w2, m2, la, Cv.Ask.pairs.b(S.Parts.of(St.st(m2), b), l, q, x, y), Q,

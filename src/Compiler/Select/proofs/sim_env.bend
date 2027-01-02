@@ -30,13 +30,8 @@ def Load.holds(e: Nt.Exp, +i: Nat, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Her
     case _:
       Empty
 
-# e is half of the array in a local, which has the tree z for that half
-def Half.of(+e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +l: Nat, +first: Bool, +w: Nt.Wd, +d: Bool, +zs: Gc.Tree) -> Data:
-  Gc.And({e == Sl.Exp.half(l, first) : Nt.Exp}, Gc.And({Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>},
-    Gc.And(Ss.Here.holds(h, Gc.Tree.cell{Sy.Node(), d, zs}, w), {Hp.Tree.at(zs, Af.Half.i(first)) == Some{z} : Maybe<&2, Gc.Tree>})))
-
 def Half.holds(+e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here) -> Data:
-  Hp.Ex(Nat, l => Hp.Ex(Bool, first => Hp.Ex(Nt.Wd, w => Hp.Ex(Bool, d => Hp.Ex(Gc.Tree, zs => Half.of(e, z, ls, h, l, first, w, d, zs))))))
+  Hp.Ex(Nat, +l => Hp.Ex(Bool, +first => Hp.Ex(Nt.Wd, +w => Hp.Ex(Bool, d => Hp.Ex(Gc.Tree, +zs => Gc.And({e == Sl.Exp.half(l, first) : Nt.Exp}, Gc.And({Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, Gc.And(Ss.Here.holds(h, Gc.Tree.cell{Sy.Node(), d, zs}, w), {Hp.Tree.at(zs, Af.Half.i(first)) == Some{z} : Maybe<&2, Gc.Tree>}))))))))
 
 # e gives a word that holds the tree z. An environment has only constants, locals, words
 # of cells in locals, and halves of arrays in locals
@@ -114,10 +109,6 @@ def load.next(e: Nt.Exp, +i: Nat, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here
     case Nt.Exp.if{_, _, _, _, _} _:
       Empty.absurd(Empty, holds)
 
-def half.next(+e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.Here, -a: Nat, +after: Ss.Here.after(a, h, k), +x: Nt.Wd, holds: Half.holds(e, z, ls, h)) -> Half.holds(e, z, Nt.Wds.snoc(ls, x), k):
-  (+l, (+first, (+w, (+d, (+zs, (e1, (g, (c, at)))))))) = holds
-  (l, (first, (w, (d, (zs, (e1, (get.snoc(ls, l, x, w, g), (Sh.keep(a, h, k, after, Gc.Tree.cell{Sy.Node(), d, zs}, w, c), at))))))))
-
 def exp.next(e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.Here, -a: Nat, +after: Ss.Here.after(a, h, k), +x: Nt.Wd, holds: Exp.holds(e, z, ls, h)) -> Exp.holds(e, z, Nt.Wds.snoc(ls, x), k):
   match e holds:
     case Nt.Exp.loc{+i} Tuple{+w, Tuple{g, c}}:
@@ -135,7 +126,8 @@ def exp.next(e: Nt.Exp, +z: Gc.Tree, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +k: Ss.H
     case Nt.Exp.op{_, _, _} _:
       Empty.absurd(Empty, holds)
     case Nt.Exp.if{+o, +e1, +e2, +e3, +e4} c:
-      half.next(e, z, ls, h, k, a, after, x, c)
+      (+l, (+first, (+w2, (+d, (+zs, (e12, (g2, (c2, at)))))))) = c
+      (l, (first, (w2, (d, (zs, (e12, (get.snoc(ls, l, x, w2, g2), (Sh.keep(a, h, k, after, Gc.Tree.cell{Sy.Node(), d, zs}, w2, c2), at))))))))
 
 # The word of an expression
 # -------------------------
@@ -174,11 +166,6 @@ def load.eval(e: Nt.Exp, +i: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here
     case Nt.Exp.if{_, _, _, _, _} _:
       Empty.absurd(Evals(Nt.Exp.load{e, i}, z, ls, h), holds)
 
-def half.eval(+e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Half.holds(e, z, ls, h)) -> Evals(e, z, ls, h):
-  (+l, (+first, (+w, (+d, (+zs, (e1, (g, (c, at)))))))) = holds
-  %Equal.sym(Nt.Exp, e, Sl.Exp.half(l, first), e1) : Evals(_, z, ls, h)
-  Sy.half(x, fine, h, live, first, l, ls, w, d, zs, z, value, g, c, at)
-
 def exp.eval(e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +z: Gc.Tree, +value: Ss.T(Sh.Is.value(z)), +ls: List<&2, Nt.Wd>, holds: Exp.holds(e, z, ls, h)) -> Evals(e, z, ls, h):
   match e holds:
     case Nt.Exp.loc{+i} Tuple{+w, Tuple{g, c}}:
@@ -196,7 +183,9 @@ def exp.eval(e: Nt.Exp, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: S
     case Nt.Exp.op{_, _, _} _:
       Empty.absurd(Evals(e, z, ls, h), holds)
     case Nt.Exp.if{+o, +u, +v, +a, +b} c:
-      half.eval(e, x, fine, h, live, z, value, ls, c)
+      (+l, (+first, (+w2, (+d, (+zs, (e1, (g2, (c2, at)))))))) = c
+      %Equal.sym(Nt.Exp, e, Sl.Exp.half(l, first), e1) : Evals(_, z, ls, h)
+      Sy.half(x, fine, h, live, first, l, ls, w2, d, zs, z, value, g2, c2, at)
 
 # Environments
 # ------------
@@ -216,23 +205,6 @@ def sub.self(n: Nat) -> {Nat.sub(n, n) == 0n : Nat}:
       {==}
     case 1n+m:
       sub.self(m)
-
-def at.old(env: Sl.Env, +e: Nt.Exp, +i: Nat, lt: Gc.Lt(i, Env.size(env))) -> {Sl.Env.at(Sl.Env.snoc(env, e), i) == Sl.Env.at(env, i) : Nt.Exp}:
-  match env:
-    case Sl.Env{+n, +es}:
-      %Equal.sym(Nat, Nat.sub(n, i), 1n+Nat.sub(n, 1n+i), sub.step(n, i, lt)) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == Sl.Exp.or(List.get(&2, Nt.Exp, es, Nat.sub(n, 1n+i))) : Nt.Exp}
-      {==}
-
-def at.new(env: Sl.Env, +e: Nt.Exp) -> {Sl.Env.at(Sl.Env.snoc(env, e), Env.size(env)) == e : Nt.Exp}:
-  match env:
-    case Sl.Env{+n, +es}:
-      %Equal.sym(Nat, Nat.sub(n, n), 0n, sub.self(n)) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == e : Nt.Exp}
-      {==}
-
-def size.snoc(env: Sl.Env, +e: Nt.Exp) -> {Env.size(Sl.Env.snoc(env, e)) == 1n+Env.size(env) : Nat}:
-  match env:
-    case Sl.Env{_, _}:
-      {==}
 
 def lt.sum(+a: Nat, +i: Nat) -> Gc.Lt(i, 1n+Nat.add(a, i)):
   K.le.lt(i, 1n+Nat.add(a, i), Sh.le.up(a, i))
@@ -303,29 +275,14 @@ def rel.lt(+rest: Fl.Val, +env: Sl.Env, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.He
   %Equal.sym(Nat, Nat.add(Fl.Val.length(rest), 1n+i), 1n+Nat.add(Fl.Val.length(rest), i), K.add.succ(Fl.Val.length(rest), i)) : Gc.Lt(i, _)
   lt.sum(Fl.Val.length(rest), i)
 
-def rel.old(+u: Fl.Val, +env: Sl.Env, +x: Nt.Exp, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, lt: Gc.Lt(i, Env.size(env)), c: Exp.holds(Sl.Env.at(env, i), Re.Tree.of(u), ls, h)) ->
-  Exp.holds(Sl.Env.at(Sl.Env.snoc(env, x), i), Re.Tree.of(u), ls, h):
-  %Equal.sym(Nt.Exp, Sl.Env.at(Sl.Env.snoc(env, x), i), Sl.Env.at(env, i), at.old(env, x, i, lt)) : Exp.holds(_, Re.Tree.of(u), ls, h)
-  c
-
-def rel.new(+v: Fl.Val, +env: Sl.Env, +x: Nt.Exp, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +r: {i == Env.size(env) : Nat}, c: Exp.holds(x, Re.Tree.of(v), ls, h)) ->
-  Exp.holds(Sl.Env.at(Sl.Env.snoc(env, x), i), Re.Tree.of(v), ls, h):
-  %Equal.sym(Nat, i, Env.size(env), r) : Exp.holds(Sl.Env.at(Sl.Env.snoc(env, x), _), Re.Tree.of(v), ls, h)
-  %Equal.sym(Nt.Exp, Sl.Env.at(Sl.Env.snoc(env, x), Env.size(env)), x, at.new(env, x)) : Exp.holds(_, Re.Tree.of(v), ls, h)
-  c
-
-def rel.end(+env: Sl.Env, +x: Nt.Exp, +i: Nat, r: {i == Env.size(env) : Nat}) -> {1n+i == Env.size(Sl.Env.snoc(env, x)) : Nat}:
-  %Equal.sym(Nat, Env.size(Sl.Env.snoc(env, x)), 1n+Env.size(env), size.snoc(env, x)) : {1n+i == _ : Nat}
-  Equal.cong(Nat, Nat, n => 1n+n, i, Env.size(env), r)
-
 # one more value v, which the expression x gives
 def rel.more(e: Fl.Val, +env: Sl.Env, +x: Nt.Exp, +v: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, rel: Env.rel(e, env, i, ls, h), +holds: Exp.holds(x, Re.Tree.of(v), ls, h)) ->
   Env.rel(Fl.Val.snoc(e, v), Sl.Env.snoc(env, x), i, ls, h):
   match e rel:
     case Fl.Val.con{+u, +rest} Tuple{c, +r}:
-      (rel.old(u, env, x, i, ls, h, rel.lt(rest, env, i, ls, h, r), c), rel.more(rest, env, x, v, 1n+i, ls, h, r, holds))
+      ((%Equal.sym(Nt.Exp, Sl.Env.at(Sl.Env.snoc(env, x), i), Sl.Env.at(env, i), {\{Sl.Env: +n => +es => lt2 => (%Equal.sym(Nat, Nat.sub(n, i), 1n+Nat.sub(n, 1n+i), sub.step(n, i, lt2)) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{x, es}, _)) == Sl.Exp.or(List.get(&2, Nt.Exp, es, Nat.sub(n, 1n+i))) : Nt.Exp}; {==}); \{}} : @env2: Sl.Env -> @lt2: Gc.Lt(i, Env.size(env2)) -> {Sl.Env.at(Sl.Env.snoc(env2, x), i) == Sl.Env.at(env2, i) : Nt.Exp}}(env, rel.lt(rest, env, i, ls, h, r))) : Exp.holds(_, Re.Tree.of(u), ls, h); c), rel.more(rest, env, x, v, 1n+i, ls, h, r, holds))
     case Fl.Val.nil{} +r:
-      (rel.new(v, env, x, i, ls, h, r, holds), rel.end(env, x, i, r))
+      ((%Equal.sym(Nat, i, Env.size(env), r) : Exp.holds(Sl.Env.at(Sl.Env.snoc(env, x), _), Re.Tree.of(v), ls, h); %Equal.sym(Nt.Exp, Sl.Env.at(Sl.Env.snoc(env, x), Env.size(env)), x, {\{Sl.Env: +n2 => +es2 => (%Equal.sym(Nat, Nat.sub(n2, n2), 0n, sub.self(n2)) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{x, es2}, _)) == x : Nt.Exp}; {==}); \{}} : @env22: Sl.Env -> {Sl.Env.at(Sl.Env.snoc(env22, x), Env.size(env22)) == x : Nt.Exp}}(env)) : Exp.holds(_, Re.Tree.of(v), ls, h); holds), (%Equal.sym(Nat, Env.size(Sl.Env.snoc(env, x)), 1n+Env.size(env), {\{Sl.Env: _ => _ => {==}; \{}} : @env23: Sl.Env -> {Env.size(Sl.Env.snoc(env23, x)) == 1n+Env.size(env23) : Nat}}(env)) : {1n+i == _ : Nat}; Equal.cong(Nat, Nat, n3 => 1n+n3, i, Env.size(env), r)))
     case Fl.Val.lab{_} _:
       Empty.absurd(Env.rel(Fl.Val.snoc(e, v), Sl.Env.snoc(env, x), i, ls, h), rel)
     case Fl.Val.rfl{} _:

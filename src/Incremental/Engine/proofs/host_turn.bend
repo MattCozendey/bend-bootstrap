@@ -15,6 +15,7 @@ import ./turns.bend as Tn
 import ./host_at.bend as A
 import ./host_fns.bend as Fn
 import ./host_step.bend as St
+import ../../../Shared/proofs/split.bend as By
 
 # the changes of the pages in a step from o
 def Cs(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) -> Lk.Changes:
@@ -31,24 +32,6 @@ def on.is(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) ->
 
 def on.linked(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) -> {Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)) == Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)) : Lk.Linked}:
   {==}
-
-# the pages of the new program
-def with.changed(o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +cs: Lk.Changes, +ps: List<&2, Lk.Put>, +deep: Nat) -> St.Changed(deep, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), cs, deep), ps), cs):
-  match o:
-    case Lk.Linked{_, _, _, _, _}:
-      {==}
-
-# FACT: a step in explicit form
-def on.changed(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat) -> St.Changed(deep, o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), Cs(o, rt, es, deep)):
-  %on.linked(o, rt, es, deep) : St.Changed(deep, o, _, Cs(o, rt, es, deep))
-  with.changed(o, rt, es, Cs(o, rt, es, deep), Ps(o, rt, es, deep), deep)
-
-def on.patches(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, +hs: Fn.Homes(), h: {Lk.Step.patches(Lk.Step{o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), es, Ps(o, rt, es, deep), Cs(o, rt, es, deep)}, hs) ==
-  St.Sent(deep, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep), hs) : A.Patches()}) ->
-  {Lk.Step.patches(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), hs) == St.Sent(deep, o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), Cs(o, rt, es, deep), hs) : A.Patches()}:
-  %on.linked(o, rt, es, deep) : {Lk.Step.patches(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), hs) == St.Sent(deep, o, _, Cs(o, rt, es, deep), hs) : A.Patches()}
-  %on.is(o, rt, es, deep) : {Lk.Step.patches(_, hs) == St.Sent(deep, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep), hs) : A.Patches()}
-  h
 
 # The two cases
 # -------------
@@ -77,26 +60,9 @@ def Case(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns()) -> Data:
 def made(+deep: Nat, +ed: Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +m: Lk.Linked, e: {Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == Mk.Anew(m, Lk.Pages.depth()) : Lk.Step}) -> Case(deep, t, ts):
   Inr{(m, (%ed : {Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == Mk.Anew(m, _) : Lk.Step}; e))}
 
-def kept(+deep: Nat, +ed: Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +s: {Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == True{} : Bool}, +e: {Lk.Step.keeps(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), Lk.Pages.depth())) == True{} : Bool}) -> Case(deep, t, ts):
-  Inl{(s, ((%ed : {Lk.Step.keeps(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), _)) == True{} : Bool}; e), (%ed : {Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), _) : Lk.Step}; Mk.step.on(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), s, e))))}
-
-def cases.keep(k: Bool, +deep: Nat, +ed: Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +s: {Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == True{} : Bool}, e: {Lk.Step.keeps(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), Lk.Pages.depth())) == k : Bool}) -> Case(deep, t, ts):
-  match k:
-    case True{}:
-      kept(deep, ed, t, ts, s, e)
-    case False{}:
-      made(deep, ed, t, ts, Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), Lk.Pages.depth())), Mk.step.named(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), s, e))
-
-def cases.start(b: Bool, +deep: Nat, +ed: Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), e: {Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == b : Bool}) -> Case(deep, t, ts):
-  match b:
-    case True{}:
-      cases.keep(Lk.Step.keeps(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), Lk.Pages.depth())), deep, ed, t, ts, e, {==})
-    case False{}:
-      made(deep, ed, t, ts, Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Mk.step.new(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), e))
-
 # FACT
 def cases(+deep: Nat, +ed: Is(deep), +t: Tn.Turn, +ts: Tn.Turns()) -> Case(deep, t, ts):
-  cases.start(Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), deep, ed, t, ts, {==})
+  By.bool.of(Mk.Starts(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), b => Case(deep, t, ts), +e => By.bool.of(Lk.Step.keeps(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), Lk.Pages.depth())), k => Case(deep, t, ts), +e2 => Inl{(e, ((%ed : {Lk.Step.keeps(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), _)) == True{} : Bool}; e2), (%ed : {Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)) == Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), _) : Lk.Step}; Mk.step.on(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), e, e2))))}, e2 => made(deep, ed, t, ts, Lk.Step.linked(Lk.Step.on(Tn.Turns.linked(ts), Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.edits(t), Lk.Pages.depth())), Mk.step.named(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), e, e2))), +e => made(deep, ed, t, ts, Lk.Linked.edited(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Mk.step.new(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t), e)))
 
 # the homes that go out
 def Hs(+t: Tn.Turn, +ts: Tn.Turns()) -> Fn.Homes():
@@ -105,30 +71,19 @@ def Hs(+t: Tn.Turn, +ts: Tn.Turns()) -> Fn.Homes():
 def now.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Step.linked(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t))) == Tn.Turns.linked(Con{t, ts}) : Lk.Linked}:
   {==}
 
-def turn.patches(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Step.patches(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Hs(t, ts)) == Tn.Turn.patches(t, ts) : A.Patches()}:
-  {==}
-
-# a step in explicit form
-def explicit(+deep: Nat, +ed: Is(deep), +o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2, Lk.Put>, +cs: Lk.Changes, +hs: Fn.Homes()) -> {Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, hs) == St.Sent(deep, o, l, cs, hs) : A.Patches()}:
-  %ed : {Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, hs) == St.Sent(_, o, l, cs, hs) : A.Patches()}
-  St.patches.is(o, l, es, ps, cs, hs)
-
-# the program of the step s from o
-def step.sent(+deep: Nat, +ed: Is(deep), +s: Lk.Step, +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +hs: Fn.Homes(), g: {s == Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep) : Lk.Step}) -> {Lk.Step.patches(s, hs) == St.Sent(deep, o, Lk.Step.linked(s), Cs(o, rt, es, deep), hs) : A.Patches()}:
-  %Equal.sym(Lk.Step, s, Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), g) : {Lk.Step.patches(_, hs) == St.Sent(deep, o, Lk.Step.linked(_), Cs(o, rt, es, deep), hs) : A.Patches()}
-  on.patches(o, rt, es, deep, hs, explicit(deep, ed, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), es, Ps(o, rt, es, deep), Cs(o, rt, es, deep), hs))
-
-def step.changed(+deep: Nat, +s: Lk.Step, +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, g: {s == Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep) : Lk.Step}) -> St.Changed(deep, o, Lk.Step.linked(s), Cs(o, rt, es, deep)):
-  %Equal.sym(Lk.Step, s, Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), g) : St.Changed(deep, o, Lk.Step.linked(_), Cs(o, rt, es, deep))
-  on.changed(o, rt, es, deep)
-
 # FACT: the patches of a turn
 def patches.of(+deep: Nat, +ed: Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, g: Goes(deep, t, ts, o, rt, es)) -> {Tn.Turn.patches(t, ts) == St.Sent(deep, o, Tn.Turns.linked(Con{t, ts}), Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}:
-  %turn.patches(t, ts) : {_ == St.Sent(deep, o, Tn.Turns.linked(Con{t, ts}), Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
+  %{{==} : {Lk.Step.patches(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Hs(t, ts)) == Tn.Turn.patches(t, ts) : A.Patches()}} : {_ == St.Sent(deep, o, Tn.Turns.linked(Con{t, ts}), Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
   %now.is(t, ts) : {Lk.Step.patches(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Hs(t, ts)) == St.Sent(deep, o, _, Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
-  step.sent(deep, ed, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), o, rt, es, Hs(t, ts), g)
+  %Equal.sym(Lk.Step, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), g) : {Lk.Step.patches(_, Hs(t, ts)) == St.Sent(deep, o, Lk.Step.linked(_), Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
+  %on.linked(o, rt, es, deep) : {Lk.Step.patches(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), Hs(t, ts)) == St.Sent(deep, o, _, Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
+  %on.is(o, rt, es, deep) : {Lk.Step.patches(_, Hs(t, ts)) == St.Sent(deep, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
+  %ed : {Lk.Step.patches(Lk.Step{o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), es, Ps(o, rt, es, deep), Cs(o, rt, es, deep)}, Hs(t, ts)) == St.Sent(_, o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep), Hs(t, ts)) : A.Patches()}
+  St.patches.is(o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), es, Ps(o, rt, es, deep), Cs(o, rt, es, deep), Hs(t, ts))
 
 # FACT: the pages after it
 def changed.of(+deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, g: Goes(deep, t, ts, o, rt, es)) -> St.Changed(deep, o, Tn.Turns.linked(Con{t, ts}), Cs(o, rt, es, deep)):
   %now.is(t, ts) : St.Changed(deep, o, _, Cs(o, rt, es, deep))
-  step.changed(deep, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), o, rt, es, g)
+  %Equal.sym(Lk.Step, Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), g) : St.Changed(deep, o, Lk.Step.linked(_), Cs(o, rt, es, deep))
+  %on.linked(o, rt, es, deep) : St.Changed(deep, o, _, Cs(o, rt, es, deep))
+  {\{Lk.Linked: _ => _ => _ => _ => _ => {==}; \{}} : @o2: Lk.Linked -> St.Changed(deep, o2, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o2, rt, es), Lk.Linked.pages(o2), Cs(o, rt, es, deep), deep), Ps(o, rt, es, deep)), Cs(o, rt, es, deep))}(o)

@@ -10,6 +10,7 @@ import ../../../Compiler/Wasm/Object/impl.bend as Ob
 import ../../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
+import ../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -203,14 +204,6 @@ def part.same(qs: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, o: Only(qs, q,
       %pick.same(Patch.sends(p, Index(q)), w) : {New(rest, Row.kind(r), Index(q), _) == Row.bytes(r, q, n) : Bs()}
       part.same(rest, r, q, n, b)
 
-def sent.if(b: Bool, +rest: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, +d: Bs(), o: Only(rest, q, n), h: {Bool.or(b, Sends(rest, Index(q))) == True{} : Bool}, ih: {Sends(rest, Index(q)) == True{} : Bool} -> {New(rest, Row.kind(r), Index(q), d) == Row.bytes(r, q, n) : Bs()}) ->
-  {New(rest, Row.kind(r), Index(q), Bool.pick(Bs(), b, Row.bytes(r, q, n), d)) == Row.bytes(r, q, n) : Bs()}:
-  match b:
-    case True{}:
-      part.same(rest, r, q, n, o)
-    case False{}:
-      ih(h)
-
 # FACT: a part that is sent is there
 def part.sent(qs: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, +d: Bs(), o: Only(qs, q, n), h: {Sends(qs, Index(q)) == True{} : Bool}) -> {New(qs, Row.kind(r), Index(q), d) == Row.bytes(r, q, n) : Bs()}:
   match qs:
@@ -219,7 +212,7 @@ def part.sent(qs: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, +d: Bs(), o: O
     case Con{+p, +rest}:
       (a, +b) = o
       %Equal.sym(Bs(), Put(Lk.Patch.pieces(p), Row.kind(r), Index(q), d), Bool.pick(Bs(), Patch.sends(p, Index(q)), Row.bytes(r, q, n), d), put.part(p, r, q, n, d, a)) : {New(rest, Row.kind(r), Index(q), _) == Row.bytes(r, q, n) : Bs()}
-      sent.if(Patch.sends(p, Index(q)), rest, r, q, n, d, b, h, g => part.sent(rest, r, q, n, d, b, g))
+      By.bool(Patch.sends(p, Index(q)), b2 => @h2: {Bool.or(b2, Sends(rest, Index(q))) == True{} : Bool} -> {New(rest, Row.kind(r), Index(q), Bool.pick(Bs(), b2, Row.bytes(r, q, n), d)) == Row.bytes(r, q, n) : Bs()}, h2 => part.same(rest, r, q, n, b), h2 => part.sent(rest, r, q, n, d, b, h2))(h)
 
 # Functions
 # ---------
@@ -282,13 +275,6 @@ def fn.same(qs: Patches(), +x: U32, +w: Bs(), o: Gives(qs, x, w)) -> {New(qs, 70
       %pick.same(Patch.makes(p, x), w) : {New(rest, 70, x, _) == w : Bs()}
       fn.same(rest, x, w, b)
 
-def made.if(b: Bool, +rest: Patches(), +x: U32, +w: Bs(), +d: Bs(), o: Gives(rest, x, w), h: {Bool.or(b, Makes(rest, x)) == True{} : Bool}, ih: {Makes(rest, x) == True{} : Bool} -> {New(rest, 70, x, d) == w : Bs()}) -> {New(rest, 70, x, Bool.pick(Bs(), b, w, d)) == w : Bs()}:
-  match b:
-    case True{}:
-      fn.same(rest, x, w, o)
-    case False{}:
-      ih(h)
-
 # FACT: a function that is sent is there
 def fn.sent(qs: Patches(), +x: U32, +w: Bs(), +d: Bs(), o: Gives(qs, x, w), h: {Makes(qs, x) == True{} : Bool}) -> {New(qs, 70, x, d) == w : Bs()}:
   match qs:
@@ -297,7 +283,7 @@ def fn.sent(qs: Patches(), +x: U32, +w: Bs(), +d: Bs(), o: Gives(qs, x, w), h: {
     case Con{+p, +rest}:
       (a, +b) = o
       %Equal.sym(Bs(), Put(Lk.Patch.pieces(p), 70, x, d), Bool.pick(Bs(), Patch.makes(p, x), w, d), put.fn(p, x, w, d, a)) : {New(rest, 70, x, _) == w : Bs()}
-      made.if(Patch.makes(p, x), rest, x, w, d, b, h, g => fn.sent(rest, x, w, d, b, g))
+      By.bool(Patch.makes(p, x), b2 => @h2: {Bool.or(b2, Makes(rest, x)) == True{} : Bool} -> {New(rest, 70, x, Bool.pick(Bs(), b2, w, d)) == w : Bs()}, h2 => fn.same(rest, x, w, b), h2 => fn.sent(rest, x, w, d, b, h2))(h)
 
 # Heads
 # -----

@@ -13,6 +13,7 @@ import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
 import ./ghost.bend as Gh
+import ../../../Shared/proofs/split.bend as By
 
 # Signatures
 # ----------
@@ -24,26 +25,13 @@ def sgm(m: Maybe<Bk.Term>) -> Maybe<&2, Nv.Sig>:
     case None{}:
       m
 
-def sig.get.go(b: Bool, +n: List<&2, Word(8n)>, -T: Bk.Term, +v: Bk.Term, -o: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Nv.Sig>, r: Maybe<Bk.Def>,
-  +e: {Sd.Name.is_eq(n, k) == b : Bool}, h: {Nm.Trie.get(Nv.Sig, k, t) == sgm(Gh.bod(r)) : Maybe<&2, Nv.Sig>}) ->
-  {Nm.Trie.get(Nv.Sig, k, Nm.Trie.set(Nv.Sig, n, Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, t)) == sgm(Gh.bod(El.Book.get.if(b, Bk.Def{n, T, v, o}, r))) : Maybe<&2, Nv.Sig>}:
-  match b:
-    case True{}:
-      +g = {Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))} : Maybe<&2, Nv.Sig>}
-      %Rn.name.eq(n, k, e) : {Nm.Trie.get(Nv.Sig, _, Nm.Trie.set(Nv.Sig, n, g, t)) == g : Maybe<&2, Nv.Sig>}
-      Rn.get.same(Nv.Sig, n, g, t)
-    case False{}:
-      +g = {Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))} : Maybe<&2, Nv.Sig>}
-      Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nm.Trie.set(Nv.Sig, n, g, t)), Nm.Trie.get(Nv.Sig, k, t), sgm(Gh.bod(r)),
-        Rn.get.other(Nv.Sig, k, n, g, t, Rn.name.sym(n, k, e)), h)
-
 # the signature of k is that of its body
 def sig.get(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)) == sgm(Gh.bod(El.Book.get(ds, k))) : Maybe<&2, Nv.Sig>}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      sig.get.go(Sd.Name.is_eq(n, k), n, T, v, o, k, Nv.Sigs.of(rest), El.Book.get(rest, k), {==}, sig.get(rest, k))
+      By.bool.of(Sd.Name.is_eq(n, k), b => {Nm.Trie.get(Nv.Sig, k, Nm.Trie.set(Nv.Sig, n, Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Nv.Sigs.of(rest))) == sgm(Gh.bod(El.Book.get.if(b, Bk.Def{n, T, v, o}, El.Book.get(rest, k)))) : Maybe<&2, Nv.Sig>}, +e => (+g = {Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))} : Maybe<&2, Nv.Sig>}; %Rn.name.eq(n, k, e) : {Nm.Trie.get(Nv.Sig, _, Nm.Trie.set(Nv.Sig, n, g, Nv.Sigs.of(rest))) == g : Maybe<&2, Nv.Sig>}; Rn.get.same(Nv.Sig, n, g, Nv.Sigs.of(rest))), +e => (+g = {Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))} : Maybe<&2, Nv.Sig>}; Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nm.Trie.set(Nv.Sig, n, g, Nv.Sigs.of(rest))), Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(rest)), sgm(Gh.bod(El.Book.get(rest, k))), Rn.get.other(Nv.Sig, k, n, g, Nv.Sigs.of(rest), Rn.name.sym(n, k, e)), sig.get(rest, k))))
 
 # Codes of defs
 # -------------
@@ -62,16 +50,6 @@ def name.of(g: Nv.Sig, -sg: Nm.Trie<Nv.Sig>, -n: List<&2, Word(8n)>, -v: Bk.Term
     case Nv.Sig.run{}:
       {==}
 
-def find.end(b: Bool, +n: List<&2, Word(8n)>, -T: Bk.Term, +v: Bk.Term, -o: Bool, +k: List<&2, Word(8n)>, +sg: Nm.Trie<Nv.Sig>, r: Maybe<Bk.Def>, -rest: List<&2, Cd.Def>,
-  e: {Sd.Name.is_eq(n, k) == b : Bool}, h: {Cd.Def.find(rest, k) == dfm(Gh.bod(r), sg, k) : Maybe<&2, Cd.Def>}) ->
-  {Cd.Def.find.if(b, Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, n, v), u => Cd.Def.find(rest, k)) == dfm(Gh.bod(El.Book.get.if(b, Bk.Def{n, T, v, o}, r)), sg, k) : Maybe<&2, Cd.Def>}:
-  match b:
-    case True{}:
-      %Rn.name.eq(n, k, e) : {Some{Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, n, v)} == Some{Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, _, v)} : Maybe<&2, Cd.Def>}
-      {==}
-    case False{}:
-      h
-
 # the code of k is that of its body
 def find.code(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) -> {Cd.Def.find(Nv.Book.code.go(ds, sg), k) == dfm(Gh.bod(El.Book.get(ds, k)), sg, k) : Maybe<&2, Cd.Def>}:
   match ds:
@@ -81,7 +59,7 @@ def find.code(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>
       +d = Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, n, v)
       %name.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, n, v) :
         {Cd.Def.find.if(Sd.Name.is_eq(_, k), d, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k)) == dfm(Gh.bod(El.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, El.Book.get(rest, k))), sg, k) : Maybe<&2, Cd.Def>}
-      find.end(Sd.Name.is_eq(n, k), n, T, v, o, k, sg, El.Book.get(rest, k), Nv.Book.code.go(rest, sg), {==}, find.code(rest, sg, k))
+      By.bool.of(Sd.Name.is_eq(n, k), b => {Cd.Def.find.if(b, Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, n, v), u2 => Cd.Def.find(Nv.Book.code.go(rest, sg), k)) == dfm(Gh.bod(El.Book.get.if(b, Bk.Def{n, T, v, o}, El.Book.get(rest, k))), sg, k) : Maybe<&2, Cd.Def>}, e => (%Rn.name.eq(n, k, e) : {Some{Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, n, v)} == Some{Nv.Def.code.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), sg, _, v)} : Maybe<&2, Cd.Def>}; {==}), e => find.code(rest, sg, k))
 
 # A function and a code to run
 # ----------------------------

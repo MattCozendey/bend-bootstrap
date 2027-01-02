@@ -20,6 +20,7 @@ import ../../Machine/proofs/host/awake.bend as Aw
 import ./rel.bend as Re
 import ./state.bend as St
 import ./frames.bend as Fr
+import ../../../../Shared/proofs/split.bend as By
 
 # One-step L8 execution engine and end-to-end `move`
 # ==================================================
@@ -51,70 +52,20 @@ def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Re
   +r4_7 = Equal.trans(Maybe<&2, U32>, Me.Read(m7, 3, 4), Me.Read(m6, 3, 4), Some{two}, W.other(m6, 0, 2, U32.from_nat(t), m7, 3, 4, w2, {==}), r4_6)
   (g7, (r0_7, (r1_7, r4_7)))
 
-def wake.idle.of(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +a: U32, +n: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  +m5: Mm.Buffers, e: {Md.Step(c, most) == Md.Serve(0, m5, a, n, Md.Rest{ts, gs, xs, qs}, most) : Md.Cfg},
-  k: Ov.Kept(m5, pc, fp, alt, sp, acc), +l: Lo.Lows(Ov.Keeps(pc, fp, alt, sp, acc), m, m5)) ->
-  WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
-  +t = Sv.Spirv.turn(ts)
-  +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l))
-  +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l, {==}, one)
-  +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l, {==}), r4)
-  (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts),
-    ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l, Ov.ready(m5, t, g5)),
-      (calm.ready(m5, t, two, g5, one5, r4_5),
-       (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e,
-          Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k)),
-        Na.bits.le(t)))))))))))
-
-def wake.idle.in(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32, +a: U32, +n: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  h: Ac.Served(c, m, pc, fp, alt, sp, acc, Md.Rest{ts, gs, xs, qs}, most, 0, a, n)) ->
-  WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
-  (+m5, h1) = h
-  (e, h2) = h1
-  (k, l) = h2
-  wake.idle.of(c, m, pc, fp, alt, sp, two, acc, ts, gs, xs, qs, most, a, n, g, nz, one, r4, m5, e, k, l)
-
-def wake.idle(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +left: U32, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +g: Lo.Big(m), nz: Ov.Yes(U32.is_ne(fp, 0)), st: Ov.Reads(m, 0, 0, 0), one: Ov.Reads(m, 0, 1, 0), r4: Ov.Reads(m, 3, 4, two),
-  l: Lv.Live(c, T.Kept{0, left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}),
-  h3: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)>, h4: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)>) ->
-  WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
-  (+a, i) = h3
-  (+n, j) = h4
-  wake.idle.in(c, m, pc, fp, alt, sp, two, acc, ts, gs, xs, qs, most, a, n, g, nz, one, r4,
-    Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}, most, 0, a, n, g, l, st, i, j))
-
-def wake.calm.of(up: Bool, +c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
-  +left: U32, +b: Nat, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  +g: Lo.Big(m), +st: Ov.Reads(m, 0, 0, 0), +one: Ov.Reads(m, 0, 1, 0), +r4: Ov.Reads(m, 3, 4, two), nz: Ov.Yes(U32.is_ne(fp, 0)),
-  l: Lv.Live(c, T.Kept{Bool.pick(U32, up, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}),
-  h: Bool.pick(Data, up, L.Le(1n+U32.to_nat(left), b), Unit)) ->
-  WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
-  match up:
-    case True{}:
-      (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, ((g, (st, (one, r4))), (l, h))))))))))
-    case False{}:
-      wake.idle(c, m, pc, fp, alt, sp, two, acc, left, b, ts, gs, xs, qs, most, g, nz, st, one, r4, l, Aw.word(m, 3, g, {==}), Aw.word(m, 4, g, {==}))
-
 # LAW: waking up from a Calm At state gives a Calm Up state in at most 1 step
 def wake.calm(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
   k: Aw.Calm(m, two), nz: Ov.Yes(U32.is_ne(fp, 0)), h: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
   WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
-  (g, k1) = k
-  (st, k2) = k1
-  (one, r4) = k2
+  (+g, k1) = k
+  (+st, k2) = k1
+  (+one, +r4) = k2
   (+up, h1) = h
   (+left, h2) = h1
   (+b, h3) = h2
   (+ts, h4) = h3
   (l, h5) = h4
-  wake.calm.of(up, c, m, pc, fp, alt, sp, two, acc, left, b, ts, gs, xs, qs, most, g, st, one, r4, nz, l, h5)
+  By.bool(up, up2 => @l2: Lv.Live(c, T.Kept{Bool.pick(U32, up2, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}) -> @h6: Bool.pick(Data, up2, L.Le(1n+U32.to_nat(left), b), Unit) -> WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most), l2 => h6 => (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, ((g, (st, (one, r4))), (l2, h6)))))))))), l2 => h6 => {\{Tuple: +a => i => \{Tuple: +n => j => {\{Tuple: +m5 => \{Tuple: e => \{Tuple: k3 => +l22 => (+t = Sv.Spirv.turn(ts); +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l22)); +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l22, {==}, one); +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l22, {==}), r4); (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts), ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l22, Ov.ready(m5, t, g5)), (calm.ready(m5, t, two, g5, one5, r4_5), (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e, Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k3)), Na.bits.le(t)))))))))))); \{}}; \{}}; \{}} : @h52: Ac.Served(c, m, pc, fp, alt, sp, acc, Md.Rest{ts, gs, xs, qs}, most, 0, a, n) -> WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most)}(Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}, most, 0, a, n, g, l2, st, i, j)); \{}}; \{}} : @h32: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)> -> @h42: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)> -> WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most)}(Aw.word(m, 3, g, {==}), Aw.word(m, 4, g, {==})))(l)(h5)
 
 # Machine state invariant (Inv)
 # -----------------------------

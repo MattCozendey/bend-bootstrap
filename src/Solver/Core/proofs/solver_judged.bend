@@ -85,20 +85,13 @@ def last_mid(xs: Hints(), +new: Hints(), +rest: Hints(), h: Is(Lt.Last(List.appe
     case Con{+x, +more}:
       or_go(V.Hint.lasts(x), Lt.Last(List.append(&2, Sl.Hint, more, rest)), Lt.Last(List.append(&2, Sl.Hint, List.append(&2, Sl.Hint, more, new), rest)), h, y => last_mid(more, new, rest, y))
 
-def kept_last(cs: List<&2, Sl.Choice>, +hints: Hints(), +new: Hints(), +rest: Hints(), h: Is(Lt.Last(List.append(&2, Sl.Hint, hints, rest)))) -> Is(Lt.Last(List.append(&2, Sl.Hint, T.Hints.kept(cs, hints, new), rest))):
-  match cs:
-    case Nil{}:
-      last_mid(hints, new, rest, h)
-    case Con{_, _}:
-      h
-
 def turn_grown(j: T.Judged, t: V.Turn, +i: D.Instance, +ks: Fi.Names(), +left: List<&2, V.Try>, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, g: Good(i, ks, T.Turn.stay(t), T.Turn.split(t), j)) -> Tu.Grown<t, T.Judged.turn(j, T.Turn.rest(t, left), cs, goals, step)>:
   match j t g:
     case T.Judged.found{_} V.Turn{_, _, _, _, _, _, _, _, _} _:
       Tu.Grown{{==}, +rest => h => h}
     case T.Judged.stays{_, +b, +new} V.Turn{_, _, _, _, _, +hints, _, +stay, +split} Sp.And{_, Sp.And{_, Sp.And{+w, _}}}:
       Tu.Grown{{==}, +rest => h => put_wins(stay, b, V.Best.put(split, List.append(&2, Sl.Hint, hints, rest)), V.Best.put(split, List.append(&2, Sl.Hint, T.Hints.kept(cs, hints, new), rest)), w,
-        y => put_go(split, List.append(&2, Sl.Hint, hints, rest), List.append(&2, Sl.Hint, T.Hints.kept(cs, hints, new), rest), z => kept_last(cs, hints, new, rest, z), y), h)}
+        y => put_go(split, List.append(&2, Sl.Hint, hints, rest), List.append(&2, Sl.Hint, T.Hints.kept(cs, hints, new), rest), z => {\{Nil: last_mid(hints, new, rest, z); \{Con: _ => _ => z; \{}}} : @cs2: List<&2, Sl.Choice> -> Is(Lt.Last(List.append(&2, Sl.Hint, T.Hints.kept(cs2, hints, new), rest)))}(cs), y), h)}
     case T.Judged.split{+b} V.Turn{_, _, _, _, _, +hints, _, +stay, +split} Sp.And{_, +w}:
       Tu.Grown{{==}, +rest => h => put_go(stay, V.Best.put(split, List.append(&2, Sl.Hint, hints, rest)), V.Best.put(b, List.append(&2, Sl.Hint, hints, rest)),
         y => put_wins(split, b, List.append(&2, Sl.Hint, hints, rest), List.append(&2, Sl.Hint, hints, rest), w, z => z, y), h)}
@@ -108,19 +101,12 @@ def turn_grown(j: T.Judged, t: V.Turn, +i: D.Instance, +ks: Fi.Names(), +left: L
       Tu.Grown{{==}, +rest => h => put_go(stay, V.Best.put(split, List.append(&2, Sl.Hint, hints, rest)), V.Best.put(split, List.append(&2, Sl.Hint, List.append(&2, Sl.Hint, hints, new), rest)),
         y => put_go(split, List.append(&2, Sl.Hint, hints, rest), List.append(&2, Sl.Hint, List.append(&2, Sl.Hint, hints, new), rest), z => last_mid(hints, new, rest, z), y), h)}
 
-def kept_ok(cs: List<&2, Sl.Choice>, +hints: Hints(), +new: Hints(), +i: D.Instance, h: H.Listed(i, hints), g: H.Listed(i, new)) -> H.Listed(i, T.Hints.kept(cs, hints, new)):
-  match cs:
-    case Nil{}:
-      H.append_all(hints, i, new, h, g)
-    case Con{_, _}:
-      h
-
 def turn_good(j: T.Judged, t: V.Turn, +i: D.Instance, +left: List<&2, V.Try>, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, g: Good(i, T.Turn.ks(t), T.Turn.stay(t), T.Turn.split(t), j), h: Sp.Turn.Ok(i, t)) -> Sp.Turn.Ok(i, T.Judged.turn(j, T.Turn.rest(t, left), cs, goals, step)):
   match j t g h:
     case T.Judged.found{_} V.Turn{_, _, _, _, _, _, _, _, _} _ h:
       h
     case T.Judged.stays{_, _, +new} V.Turn{_, _, _, _, _, +hints, _, _, _} Sp.And{a, Sp.And{ob, Sp.And{_, l}}} Sp.And{_, Sp.And{_, Sp.And{sp, hs}}}:
-      Sp.And{a, Sp.And{ob, Sp.And{sp, kept_ok(cs, hints, new, i, hs, l)}}}
+      Sp.And{a, Sp.And{ob, Sp.And{sp, {\{Nil: H.append_all(hints, i, new, hs, l); \{Con: _ => _ => hs; \{}}} : @cs2: List<&2, Sl.Choice> -> H.Listed(i, T.Hints.kept(cs2, hints, new))}(cs)}}}
     case T.Judged.split{_} V.Turn{_, _, _, _, _, _, _, _, _} Sp.And{ob, _} Sp.And{f, Sp.And{st, Sp.And{_, hs}}}:
       Sp.And{f, Sp.And{st, Sp.And{ob, hs}}}
     case T.Judged.more{} V.Turn{_, _, _, _, _, _, _, _, _} _ h:

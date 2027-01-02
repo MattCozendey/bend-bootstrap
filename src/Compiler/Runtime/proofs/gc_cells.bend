@@ -96,20 +96,6 @@ def keeps.add(small: Bool, +p: Sp.Spot, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.S
     case False{}:
       (Kp.same.refl(new, m), (Kp.same.refl(old, m), (Kp.more.refl(new), (Kp.more.con(p, old), {==}))))
 
-# no cell is in the nursery when new ones go to a room
-def room.new(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, h: Sp.Regs.in_room(y, r, new, old)) -> {new == Nil{} : List<&2, Sp.Spot>}:
-  match r:
-    case Sp.Regs{_, _, _, _, _, _, _, _}:
-      (_, (e, _)) = h
-      e
-
-# a cell at hp in a room may point to all cells
-def room.gen(+y: Rt.Layout, r: Sp.Regs, -new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +k: Nat, some: Sp.Le(1n, k), h: Sp.Regs.in_room(y, r, new, old)) ->
-  {Sp.Spots.gen(Con{Sp.Spot{Sp.Regs.hp(r), k}, old}, Sp.Regs.hp(r)) == Con{Sp.Spot{Sp.Regs.hp(r), k}, old} : List<&2, Sp.Spot>}:
-  match r h:
-    case Sp.Regs{+hp, _, +from, +to, _, _, _, _} Tuple{_, Tuple{_, Tuple{fo, _}}}:
-      Wr.gen.new(from, to, old, Rt.Layout.old(y), hp, k, some, fo)
-
 # where the new cell is
 def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +t: Nt.Cell, +xs: Sp.Tree, +some: Sp.Le(1n, Sp.Tree.count(xs)),
   small: Bool, +e: {Hp.Regs.is_small(y, r) == small : Bool},
@@ -123,8 +109,8 @@ def add.where(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +m: List<&2,
     case Inr{+in} False{}:
       +a = Sp.Regs.hp(r)
       +ps = {Con{Sp.Spot{a, Sp.Tree.count(xs)}, old} : List<&2, Sp.Spot>}
-      Inr{Inl{(Inl{({==}, {==})}, (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(ps, a), ps, room.gen(y, r, new, old, Sp.Tree.count(xs), some, in)) : Sp.Holds.list(xs, m, Nil{}, _, a);
-        %room.new(y, r, new, old, in) : Sp.Holds.list(xs, m, _, ps, a); h : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(ps, a), a)))}}
+      Inr{Inl{(Inl{({==}, {==})}, (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(ps, a), ps, {\{Sp.Regs: +hp => _ => +from => +to => _ => _ => _ => _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: fo => _ => Wr.gen.new(from, to, old, Rt.Layout.old(y), hp, Sp.Tree.count(xs), some, fo); \{}}; \{}}; \{}}; \{}} : @r3: Sp.Regs -> @h3: Sp.Regs.in_room(y, r3, new, old) -> {Sp.Spots.gen(Con{Sp.Spot{Sp.Regs.hp(r3), Sp.Tree.count(xs)}, old}, Sp.Regs.hp(r3)) == Con{Sp.Spot{Sp.Regs.hp(r3), Sp.Tree.count(xs)}, old} : List<&2, Sp.Spot>}}(r, in)) : Sp.Holds.list(xs, m, Nil{}, _, a);
+        %{\{Sp.Regs: _ => _ => _ => _ => _ => _ => _ => _ => \{Tuple: _ => \{Tuple: e2 => _ => e2; \{}}; \{}}; \{}} : @r2: Sp.Regs -> @h2: Sp.Regs.in_room(y, r2, new, old) -> {new == Nil{} : List<&2, Sp.Spot>}}(r, in) : Sp.Holds.list(xs, m, _, ps, a); h : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(ps, a), a)))}}
 
 def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size, some, u):
   +a = Sp.Regs.hp(r)

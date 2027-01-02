@@ -17,6 +17,7 @@ import ./val_num.bend as N
 import ./val_fields.bend as F
 import ./val_den.bend as V
 import ./val_view.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 # Rows
 # ----
@@ -71,21 +72,12 @@ def Fields.is(w: Maybe<&2, Fl.Val>, -n: Nat, -E: D.Env, -t: Cd.Val) -> Data:
     case None{}:
       {R.K.count(n, t) == w : Maybe<&2, Nat>}
 
-def count.lab(n: Nat, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(k, Pg.Program.name.unit()) == False{} : Bool}) -> {R.K.count(n, Cd.Val.lab{k}) == None{} : Maybe<&2, Nat>}:
-  match n:
-    case 0n:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), False{}, e) : {R.K.count.end(_) == None{} : Maybe<&2, Nat>}
-      {==}
-    case 1n+_:
-      %Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), False{}, e) : {R.K.count.end(_) == None{} : Maybe<&2, Nat>}
-      {==}
-
 def end.ok(ok: Bool, +n: Nat, -E: D.Env, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(k, Pg.Program.name.unit()) == ok : Bool}) -> Fields.is(Fl.Fields.end(ok), n, E, Cd.Val.lab{k}):
   match ok:
     case True{}:
       (Cd.Val.nil{}, {==}, (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), ok, e) : R.Is(Cd.Val.fields.end(_), Cd.Val.nil{}); {==} : R.Is(Cd.Val.fields(0n, Cd.Val.lab{k}), Cd.Val.nil{})))
     case False{}:
-      count.lab(n, k, e)
+      By.nat(n, n2 => {R.K.count(n2, Cd.Val.lab{k}) == None{} : Maybe<&2, Nat>}, (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), False{}, e) : {R.K.count.end(_) == None{} : Maybe<&2, Nat>}; {==}), _ => (%Equal.sym(Bool, Sd.Name.is_eq(k, Pg.Program.name.unit()), False{}, e) : {R.K.count.end(_) == None{} : Maybe<&2, Nat>}; {==}))
 
 # a live pair before the fields w
 def more.ok(w: Maybe<&2, Fl.Val>, -p: Nat, +E: D.Env, +a: Fl.Val, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, +d: {Cd.Quan.is_dead(q) == False{} : Bool}, i: S.Is(E, a, y), j: Fields.is(w, p, E, z)) ->
@@ -114,26 +106,6 @@ def lt.flip(a: Nat, b: Nat, h: {Nat.is_lt(a, 1n+b) == False{} : Bool}) -> R.True
     case 1n+p 1n+q:
       lt.flip(p, q, h)
 
-# a constructor of more than n - 1 fields
-def count.ctor(n: Nat, +k: List<&2, Word(8n)>, +xs: Cd.Val, h: {Nat.is_lt(F.Val.length(xs), n) == False{} : Bool}) -> {R.K.count(n, D.K.ctor(k, xs)) == None{} : Maybe<&2, Nat>}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %Equal.sym(Maybe<&2, Nat>, R.K.count(p, D.K.row(xs)), None{}, F.row.many(p, xs, lt.flip(F.Val.length(xs), p, h))) : {R.K.count.con(False{}, _) == None{} : Maybe<&2, Nat>}
-      {==}
-
-# a constructor: its label is the first field
-def ctor.ok(ok: Bool, +n: Nat, +E: D.Env, +k: List<&2, Word(8n)>, +vs: Fl.Val, +xs: Cd.Val, +i: S.Is(E, vs, xs), +t: R.True(Ks.Val.are_terms(xs)), +e: {Nat.is_lt(Fl.Val.length(vs), n) == ok : Bool}) ->
-  Fields.is(Fl.Fields.ctor(ok, Fl.Val.con{Fl.Val.lab{k}, vs}), n, E, D.K.ctor(k, xs)):
-  match ok:
-    case True{}:
-      (Cd.Val.con{Cd.Val.lab{k}, xs}, K.con.mk(Some{Cd.Val.lab{k}}, D.Val.den(E, vs), Cd.Val.lab{k}, xs, {==}, i),
-        (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Fl.Val.length(vs), D.K.row(xs)), Some{xs}, S.fields.row(vs, xs, E, i, t)) : R.Is(Cd.Val.fields.con(False{}, Cd.Val.lab{k}, _), Cd.Val.con{Cd.Val.lab{k}, xs}); {==}
-          : R.Is(Cd.Val.fields(1n+Fl.Val.length(vs), D.K.ctor(k, xs)), Cd.Val.con{Cd.Val.lab{k}, xs})))
-    case False{}:
-      count.ctor(n, k, xs, (%Equal.sym(Nat, F.Val.length(xs), Fl.Val.length(vs), length.same(vs, E, xs, i)) : {Nat.is_lt(_, n) == ok : Bool}; e))
-
 # the value t, which is no constructor, is no list of fields
 def Nothing(w: Maybe<&2, Fl.View>, -n: Nat, -t: Cd.Val) -> Data:
   match w:
@@ -148,7 +120,7 @@ def view.ok(w: Maybe<&2, Fl.View>, +n: Nat, +E: D.Env, -t: Cd.Val, h: S.View.is(
     case Some{Fl.View{+k, +vs}}:
       (+xs, +i, +t2, e) = h
       %Equal.sym(Cd.Val, t, D.K.ctor(k, xs), e) : Fields.is(Fl.Fields.ctor(Nat.is_lt(Fl.Val.length(vs), n), Fl.Val.con{Fl.Val.lab{k}, vs}), n, E, _)
-      ctor.ok(Nat.is_lt(Fl.Val.length(vs), n), n, E, k, vs, xs, i, t2, {==})
+      By.bool.of(Nat.is_lt(Fl.Val.length(vs), n), ok => Fields.is(Fl.Fields.ctor(ok, Fl.Val.con{Fl.Val.lab{k}, vs}), n, E, D.K.ctor(k, xs)), +e2 => (Cd.Val.con{Cd.Val.lab{k}, xs}, K.con.mk(Some{Cd.Val.lab{k}}, D.Val.den(E, vs), Cd.Val.lab{k}, xs, {==}, i), (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Fl.Val.length(vs), D.K.row(xs)), Some{xs}, S.fields.row(vs, xs, E, i, t2)) : R.Is(Cd.Val.fields.con(False{}, Cd.Val.lab{k}, _), Cd.Val.con{Cd.Val.lab{k}, xs}); {==} : R.Is(Cd.Val.fields(1n+Fl.Val.length(vs), D.K.ctor(k, xs)), Cd.Val.con{Cd.Val.lab{k}, xs}))), +e2 => By.nat(n, n2 => @h2: {Nat.is_lt(F.Val.length(xs), n2) == False{} : Bool} -> {R.K.count(n2, D.K.ctor(k, xs)) == None{} : Maybe<&2, Nat>}, h2 => {==}, +p => h2 => (%Equal.sym(Maybe<&2, Nat>, R.K.count(p, D.K.row(xs)), None{}, F.row.many(p, xs, lt.flip(F.Val.length(xs), p, h2))) : {R.K.count.con(False{}, _) == None{} : Maybe<&2, Nat>}; {==}))((%Equal.sym(Nat, F.Val.length(xs), Fl.Val.length(vs), length.same(vs, E, xs, i)) : {Nat.is_lt(_, n) == False{} : Bool}; e2)))
     case None{}:
       g
 

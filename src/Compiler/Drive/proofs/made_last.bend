@@ -72,13 +72,6 @@ def same.last(ds: List<&2, Bool>, u: Nat, +zs: Cd.Val, +y: Cd.Val, lo: Nf.Long(u
     case Con{+e, +r} 1n+(+p):
       Nf.con.long(p, zs, lo, w => Ta.Same(ds, Cd.Val.snoc(w, y)), a => b => k => same.last(r, p, b, y, k, Equal.cong(Nat, Nat, m => Mv.pred(m), 1n+List.length(&2, Bool, r), 2n+p, l)))
 
-def zip.nil(ds: List<&2, Bool>) -> {Ta.zip(ds, Cd.Val.nil{}) == Cd.Val.nil{} : Cd.Val}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 # the list of all arguments. d: the flag of the last one
 def zip.last(ds: List<&2, Bool>, u: Nat, +zs: Cd.Val, +y: Cd.Val, +d: Bool, lo: Nf.Long(u, zs), +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}) -> {Cd.Val.append(Ta.zip(ds, zs), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(zs, y)) : Cd.Val}:
   match ds u:
@@ -86,7 +79,7 @@ def zip.last(ds: List<&2, Bool>, u: Nat, +zs: Cd.Val, +y: Cd.Val, +d: Bool, lo: 
       Ki.none.some(Bool, {Cd.Val.append(Ta.zip(ds, zs), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(zs, y)) : Cd.Val}, d, g)
     case Con{+e, +r} 0n:
       Nf.nil.long(zs, lo, w => {Cd.Val.append(Ta.zip(ds, w), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(w, y)) : Cd.Val},
-        (%Ki.some.inj(Bool, e, d, g) : {No.ar(_, y, Cd.Val.nil{}) == No.ar(e, y, Ta.zip(r, Cd.Val.nil{})) : Cd.Val}; Equal.cong(Cd.Val, Cd.Val, z => No.ar(e, y, z), Cd.Val.nil{}, Ta.zip(r, Cd.Val.nil{}), Equal.sym(Cd.Val, Ta.zip(r, Cd.Val.nil{}), Cd.Val.nil{}, zip.nil(r)))))
+        (%Ki.some.inj(Bool, e, d, g) : {No.ar(_, y, Cd.Val.nil{}) == No.ar(e, y, Ta.zip(r, Cd.Val.nil{})) : Cd.Val}; Equal.cong(Cd.Val, Cd.Val, z => No.ar(e, y, z), Cd.Val.nil{}, Ta.zip(r, Cd.Val.nil{}), Equal.sym(Cd.Val, Ta.zip(r, Cd.Val.nil{}), Cd.Val.nil{}, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @ds2: List<&2, Bool> -> {Ta.zip(ds2, Cd.Val.nil{}) == Cd.Val.nil{} : Cd.Val}}(r)))))
     case Con{+e, +r} 1n+(+p):
       Nf.con.long(p, zs, lo, w => {Cd.Val.append(Ta.zip(ds, w), No.ar(d, y, Cd.Val.nil{})) == Ta.zip(ds, Cd.Val.snoc(w, y)) : Cd.Val},
         a => b => l => Equal.cong(Cd.Val, Cd.Val, z => No.ar(e, a, z), Cd.Val.append(Ta.zip(r, b), No.ar(d, y, Cd.Val.nil{})), Ta.zip(r, Cd.Val.snoc(b, y)), zip.last(r, p, b, y, d, l, g)))
@@ -226,103 +219,14 @@ def part.words(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +
     {Nat.add(D.Maybe.words(_, True{}), Sp.Frames.words(kf)) == z : Nat}
   {==}
 
-# The jump
-# --------
-
-# a def with an argument: K's call starts its code
-def call.step(ds: List<&2, Bool>, +u: Nat, l: {List.length(&2, Bool, ds) == 1n+u : Nat}, +dd: Cd.Def, +E: D.Env, +k: List<&2, Word(8n)>, -xs: Cd.Val, -kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  na: {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == ds : List<&2, Bool>}) -> {Cd.Step.call(Cd.Def.find(D.Env.defs(E), k), xs, kf) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(xs), kf}} : Cd.Step}:
-  match ds:
-    case Con{+e, +r}:
-      Ma.def.call(dd, E, k, xs, kf, hd, e, r, na)
-    case Nil{}:
-      Mv.zero.no({Cd.Step.call(Cd.Def.find(D.Env.defs(E), k), xs, kf) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(xs), kf}} : Cd.Step}, u, l)
-
-# K is at the start of the def's code, with the list of all arguments
-def at.code(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +x: R.Cx, -n: Nat, +env: Fl.Val, +y: Cd.Val, +zs: Cd.Val, +kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  na: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, +dy: R.Is(D.Val.den(R.Cx.env(x), env), Cd.Val.con{y, zs}), +lo: Nf.Long(u, zs),
-  t: R.True(Ks.Val.are_terms(Cd.Val.con{y, zs})), l: {Fl.Val.length(env) == 1n+u : Nat}, at: {D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), env, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>}) ->
-  {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, Cd.Val.snoc(zs, y))), kf}} : Cd.Step}:
-  %zip.last(ds, u, zs, y, d, lo, g) : {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(_), kf}} : Cd.Step}
-  Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), list(ds, d, y, zs), kf), Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(list(ds, d, y, zs)), kf}},
-    Ki.some.inj(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), list(ds, d, y, zs), kf), Equal.trans(Maybe<&2, Cd.Step>, Some{R.Cx.at(x, n)}, D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), env, kf), Some{Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), list(ds, d, y, zs), kf)},
-      Equal.sym(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), env, kf), Some{R.Cx.at(x, n)}, at), part.pos(ds, k, d, u, R.Cx.env(x), env, y, zs, kf, dy, lo, t, l))),
-    call.step(ds, u, ln, dd, R.Cx.env(x), k, list(ds, d, y, zs), kf, hd, na))
-
-# what the block of the calls starts with. us: the values, which are ws in K; w: the words
-# of the list of all arguments
-def call.place(+ds: List<&2, Bool>, +c: Cd.Code, +x: R.Cx, +n: Nat, +us: Fl.Val, +ws: Cd.Val, +kf: List<&2, Cd.Frame>, +du: R.Is(D.Val.den(R.Cx.env(x), us), ws), +s: Ta.Same(ds, ws), t: R.True(Ks.Val.are_terms(ws)),
-  +e: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, ws)), kf}} : Cd.Step}, +h: R.Held(x, n, 4n, Nat.add(Wo.all(Sy.one(Ta.zip(ds, ws))), Sp.Frames.words(kf)))) -> N.Place(D.Fit.terms{}, Dr.Def.entry(ds, c), x, n, us, kf):
-  +f = Sp.Frames.words(kf)
-  +w = Nat.add(Wo.all(Sy.one(Ta.zip(ds, ws))), f)
-  +le = {Ki.le.plus(Wo.all(ws), Wo.all(Sy.one(Ta.zip(ds, ws))), f, f, Ki.le.trans(Wo.all(ws), Wo.one(Ta.zip(ds, ws)), Wo.all(Sy.one(Ta.zip(ds, ws))), Wo.all.zip(ds, ws, s), Wo.all.first(Ta.zip(ds, ws), Cd.Val.nil{})), Ki.le.refl(f)) : Ki.Le(Nat.add(Wo.all(ws), f), w)}
-  (Equal.trans(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.entry(ds, c), R.Cx.env(x), us, kf), Some{Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, ws)), kf}}}, Some{R.Cx.at(x, n)}, Go.pos.ok(ds, c, R.Cx.env(x), us, ws, kf, du, s, t),
-      Equal.cong(Cd.Step, Maybe<&2, Cd.Step>, z => Some{z}, Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, ws)), kf}}, R.Cx.at(x, n), Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, ws)), kf}}, e))),
-    (Rk.held.le(x, n, 4n, D.Tpl.words(Dr.Def.entry(ds, c), R.Cx.env(x), us, kf), w, Ki.le.trans(D.Tpl.words(Dr.Def.entry(ds, c), R.Cx.env(x), us, kf), Nat.add(Wo.all(ws), f), w, Go.words.ok(ds, c, R.Cx.env(x), us, ws, kf, du, s), le), h),
-      (ws, (du, Rk.held.more(x, n, 4n, 5n, R.Gives(ws, kf), {==}, Rk.held.le(x, n, 4n, R.Gives(ws, kf), w, le, h))))))
-
 # the block f gets what the template says, and gives a term
 def gets.value(E: D.Env, -k: List<&2, Word(8n)>, -u: Nat) -> {D.Fn.gets(E, Nt.Fn.value(k, u)) == D.Fit.terms{} : D.Fit}:
   match E:
     case D.Env{_, _}:
       {==}
 
-def last.vals(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +p: Fs.Prog, +x: R.Cx, +n: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +v: Fl.Val, +vs: Fl.Val, +y: Cd.Val, +zs: Cd.Val, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  +na: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, +ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, cp: R.P3({D.Spec.at(R.Cx.env(x), Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}), be: N.Below(R.Cx.env(x), False{}, fs, kf),
-  +dv: R.Is(D.Val.den(R.Cx.env(x), v), y), +dr: R.Is(D.Val.den(R.Cx.env(x), vs), zs), +ty: R.True(Ks.Val.is_term(y)), +tr: R.True(Ks.Val.are_terms(zs)), +lr: {Fl.Val.length(vs) == u : Nat},
-  at: {D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), Fl.Val.con{v, vs}, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>}, h: R.Held(x, n, 4n, D.Tpl.words(Dr.Def.part(k, d, u, ds), R.Cx.env(x), Fl.Val.con{v, vs}, kf))) ->
-  N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, Fl.Val.con{v, vs}, fs}):
-  (spec, cp1) = cp
-  (gives, gets) = cp1
-  +lo = {long.of(u, vs, zs, R.Cx.env(x), dr, tr, lr) : Nf.Long(u, zs)}
-  +us = Fl.Val.snoc(vs, v)
-  +ws = Cd.Val.snoc(zs, y)
-  +f = Sp.Frames.words(kf)
-  +dy = {Sy.con.mk(D.Val.den(R.Cx.env(x), v), D.Val.den(R.Cx.env(x), vs), y, zs, dv, dr) : R.Is(D.Val.den(R.Cx.env(x), Fl.Val.con{v, vs}), Cd.Val.con{y, zs})}
-  +e = {at.code(ds, k, d, u, dd, x, n, Fl.Val.con{v, vs}, y, zs, kf, hd, na, g, ln, dy, lo, K.and.i(Ks.Val.is_term(y), Ks.Val.are_terms(zs), ty, tr), Equal.cong(Nat, Nat, m => 1n+m, Fl.Val.length(vs), u, lr), at) :
-    {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}} : Cd.Step}}
-  +h2 = {(%zip.last(ds, u, zs, y, d, lo, g) : R.Held(x, n, 4n, Nat.add(Wo.all(Sy.one(_)), f)); (%part.words(ds, k, d, u, R.Cx.env(x), Fl.Val.con{v, vs}, y, zs, kf, dy, lo) : R.Held(x, n, 4n, _); h)) : R.Held(x, n, 4n, Nat.add(Wo.all(Sy.one(Ta.zip(ds, ws))), f))}
-  Rk.end(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, Fl.Val.con{v, vs}, fs}, (us, (atoms.last(u, vs, zs, R.Cx.env(x), Fl.Val.con{v, vs}, v, 1n, dr, tr, lr, {==}, {==}), (Dr.Def.entry(ds, Dr.Def.code(dd)), (n, (kf, ({==},
-    (Ma.later.same(n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), N.Rank.of(Nt.Fn.call(k), Dr.Def.entry(ds, Dr.Def.code(dd))), {==}),
-      (spec, ((%Equal.sym(Bool, N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)), False{}, gives) : N.Below(R.Cx.env(x), _, fs, kf); be),
-        ((%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)), D.Fit.terms{}, gets) : N.Place(_, Dr.Def.entry(ds, Dr.Def.code(dd)), x, n, us, kf);
-            call.place(ds, Dr.Def.code(dd), x, n, us, ws, kf, den.last(u, vs, zs, v, y, R.Cx.env(x), dr, tr, lr, dv), same.last(ds, u, zs, y, lo, ln), terms.last(u, zs, y, lo, tr, ty), e, h2)),
-          (%Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}}, e) : R.Held(x, n, 4n, R.Step.size(_)); h2))))))))))))
-
-# The block
-# ---------
-
-def last.fits(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  +na: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, +ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, cp: R.P3({D.Spec.at(R.Cx.env(x), Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}), be: N.Below(R.Cx.env(x), False{}, fs, kf), +ys: Cd.Val, dy: R.Is(D.Val.den(R.Cx.env(x), env), ys), at: {D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), env, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>}, h: R.Held(x, n, 4n, D.Tpl.words(Dr.Def.part(k, d, u, ds), R.Cx.env(x), env, kf)),
-  fit: R.P2(R.True(D.Vals.fit(D.Fit.start(D.Fit.terms{}, R.Tpl.way(Dr.Def.part(k, d, u, ds))), ys)), {Fl.Val.length(env) == Dr.Tpl.count(Dr.Def.part(k, d, u, ds)) : Nat})) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs}):
-  (t, l) = fit
-  Mv.more.use(env, ys, R.Cx.env(x), u, e => w => @+at: {D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), e, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>} -> @+h: R.Held(x, n, 4n, D.Tpl.words(Dr.Def.part(k, d, u, ds), R.Cx.env(x), e, kf)) ->
-      N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, e, fs}), dy, t,
-    Equal.trans(Nat, Fl.Val.length(env), Dr.Tpl.count(Dr.Def.part(k, d, u, ds)), 1n+u, l, Equal.cong(Dr.Tab, Nat, z => Dr.Tab.vals(z), Dr.Tab.args(1n+u), tab(u), Go.args.tab(1n+u))),
-    v => vs => y => zs => dv => dr => ty => tr => lr => at => h => last.vals(ds, k, d, u, dd, p, x, n, fs, kf, v, vs, y, zs, hd, na, g, ln, cp, be, dv, dr, ty, tr, lr, at, h))(at, h)
-
-def last.open(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  +na: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, +ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, cp: R.P3({D.Spec.at(R.Cx.env(x), Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}), be: N.Below(R.Cx.env(x), False{}, fs, kf), pl: N.Place(D.Fit.terms{}, Dr.Def.part(k, d, u, ds), x, n, env, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs}):
-  (+at, q) = pl
-  (h, q1) = q
-  (+ys, q2) = q1
-  (+dy, _) = q2
-  last.fits(ds, k, d, u, dd, p, x, n, env, fs, kf, hd, na, g, ln, cp, be, ys, dy, at, h, Pl.fits(Dr.Def.part(k, d, u, ds), D.Fit.terms{}, R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), dy, at))
-
-def last.begins(+ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +hd: {Cd.Def.find(R.Cx.defs(x), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  +na: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds : List<&2, Bool>}, +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, +ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, cp: R.P3({D.Spec.at(R.Cx.env(x), Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}), b: N.Begins(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), x, n, env, fs, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs}):
-  (spec, b1) = b
-  (bl, b2) = b1
-  (pl, _) = b2
-  last.open(ds, k, d, u, dd, p, x, n, env, fs, kf, hd, na, g, ln, cp, (%Sa.gives.fun(R.Cx.env(x), Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), d, spec, {==}) : N.Below(R.Cx.env(x), _, fs, kf); bl), (%gets.value(R.Cx.env(x), k, u) : N.Place(_, Dr.Def.part(k, d, u, ds), x, n, env, kf); pl))
-
-def last.of(+E: D.Env, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +e: {R.Cx.env(x) == E : D.Env}, hd: {Cd.Def.find(D.Env.defs(E), k) == Some{dd} : Maybe<&2, Cd.Def>},
-  na: {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == ds : List<&2, Bool>}, g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, cp: R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}), b: N.Begins(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), x, n, env, fs, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs}):
-  +s = Equal.sym(D.Env, R.Cx.env(x), E, e)
-  last.begins(ds, k, d, u, dd, p, x, n, env, fs, kf, (%s : {Cd.Def.find(D.Env.defs(_), k) == Some{dd} : Maybe<&2, Cd.Def>}; hd), (%s : {Fc.Info.args(D.Info.of(D.Env.book(_), k)) == ds : List<&2, Bool>}; na), g, ln, (%s : R.P3({D.Spec.at(_, Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(_, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(_, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}); cp), b)
-
 # LEMMA: the last block of the value of the def k does what K does, in the plain code too.
 # ds: the arguments of k; u, d: the place and the flag of the last one; r is not used
 def last.right(+E: D.Env, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +u: Nat, +dd: Cd.Def, +p: Fs.Prog, -r: List<&2, Bool>, +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{dd} : Maybe<&2, Cd.Def>}, +na: {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == ds : List<&2, Bool>},
   +g: {List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, +ln: {List.length(&2, Bool, ds) == 1n+u : Nat}, calls: W.Entries(E)) -> N.Block.right(p, E, Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), Fa.Val.code(True{}, k, u, r)):
-  x => n => env => fs => kf => e => b => real => last.of(E, ds, k, d, u, dd, p, x, n, env, fs, kf, e, hd, na, g, ln, (%na : R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{Dr.Def.entry(_, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}); calls(k, dd, hd)), b)
+  +x => +n => +env => +fs => +kf => e => b => real => (+s = Equal.sym(D.Env, R.Cx.env(x), E, e); {\{Tuple: spec => \{Tuple: bl => \{Tuple: pl => _ => {\{Tuple: +at => \{Tuple: h => \{Tuple: +ys => \{Tuple: +dy => _ => {\{Tuple: t => l => Mv.more.use(env, ys, R.Cx.env(x), u, e4 => w => @+at2: {D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), e4, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>} -> @+h3: R.Held(x, n, 4n, D.Tpl.words(Dr.Def.part(k, d, u, ds), R.Cx.env(x), e4, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, e4, fs}), dy, t, Equal.trans(Nat, Fl.Val.length(env), Dr.Tpl.count(Dr.Def.part(k, d, u, ds)), 1n+u, l, Equal.cong(Dr.Tab, Nat, z => Dr.Tab.vals(z), Dr.Tab.args(1n+u), tab(u), Go.args.tab(1n+u))), +v => +vs => +y => +zs => +dv => +dr => +ty => +tr => +lr => at2 => h3 => {\{Tuple: spec2 => \{Tuple: gives => gets => (+lo = {long.of(u, vs, zs, R.Cx.env(x), dr, tr, lr) : Nf.Long(u, zs)}; +us = Fl.Val.snoc(vs, v); +ws = Cd.Val.snoc(zs, y); +f = Sp.Frames.words(kf); +dy2 = {Sy.con.mk(D.Val.den(R.Cx.env(x), v), D.Val.den(R.Cx.env(x), vs), y, zs, dv, dr) : R.Is(D.Val.den(R.Cx.env(x), Fl.Val.con{v, vs}), Cd.Val.con{y, zs})}; +e3 = {(%zip.last(ds, u, zs, y, d, lo, g) : {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(_), kf}} : Cd.Step}; Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), list(ds, d, y, zs), kf), Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(list(ds, d, y, zs)), kf}}, Ki.some.inj(Cd.Step, R.Cx.at(x, n), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), list(ds, d, y, zs), kf), Equal.trans(Maybe<&2, Cd.Step>, Some{R.Cx.at(x, n)}, D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), Fl.Val.con{v, vs}, kf), Some{Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), list(ds, d, y, zs), kf)}, Equal.sym(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.part(k, d, u, ds), R.Cx.env(x), Fl.Val.con{v, vs}, kf), Some{R.Cx.at(x, n)}, at2), part.pos(ds, k, d, u, R.Cx.env(x), Fl.Val.con{v, vs}, y, zs, kf, dy2, lo, K.and.i(Ks.Val.is_term(y), Ks.Val.are_terms(zs), ty, tr), Equal.cong(Nat, Nat, m => 1n+m, Fl.Val.length(vs), u, lr)))), {\{Con: +e2 => +r2 => l2 => na2 => Ma.def.call(dd, R.Cx.env(x), k, list(ds, d, y, zs), kf, (%s : {Cd.Def.find(D.Env.defs(_), k) == Some{dd} : Maybe<&2, Cd.Def>}; hd), e2, r2, na2); \{Nil: l2 => na2 => Mv.zero.no({Cd.Step.call(Cd.Def.find(D.Env.defs(R.Cx.env(x)), k), list(ds, d, y, zs), kf) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(list(ds, d, y, zs)), kf}} : Cd.Step}, u, l2); \{}}} : @ds2: List<&2, Bool> -> @l2: {List.length(&2, Bool, ds2) == 1n+u : Nat} -> @na2: {Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)) == ds2 : List<&2, Bool>} -> {Cd.Step.call(Cd.Def.find(D.Env.defs(R.Cx.env(x)), k), list(ds, d, y, zs), kf) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(list(ds, d, y, zs)), kf}} : Cd.Step}}(ds, ln, (%s : {Fc.Info.args(D.Info.of(D.Env.book(_), k)) == ds : List<&2, Bool>}; na)))) : {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}} : Cd.Step}}; +h2 = {(%zip.last(ds, u, zs, y, d, lo, g) : R.Held(x, n, 4n, Nat.add(Wo.all(Sy.one(_)), f)); (%part.words(ds, k, d, u, R.Cx.env(x), Fl.Val.con{v, vs}, y, zs, kf, dy2, lo) : R.Held(x, n, 4n, _); h3)) : R.Held(x, n, 4n, Nat.add(Wo.all(Sy.one(Ta.zip(ds, ws))), f))}; Rk.end(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, Fl.Val.con{v, vs}, fs}, (us, (atoms.last(u, vs, zs, R.Cx.env(x), Fl.Val.con{v, vs}, v, 1n, dr, tr, lr, {==}, {==}), (Dr.Def.entry(ds, Dr.Def.code(dd)), (n, (kf, ({==}, (Ma.later.same(n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), N.Rank.of(Nt.Fn.call(k), Dr.Def.entry(ds, Dr.Def.code(dd))), {==}), (spec2, ((%Equal.sym(Bool, N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)), False{}, gives) : N.Below(R.Cx.env(x), _, fs, kf); (%Sa.gives.fun(R.Cx.env(x), Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), d, spec, {==}) : N.Below(R.Cx.env(x), _, fs, kf); bl)), ((%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)), D.Fit.terms{}, gets) : N.Place(_, Dr.Def.entry(ds, Dr.Def.code(dd)), x, n, us, kf); (+f2 = Sp.Frames.words(kf); +w2 = Nat.add(Wo.all(Sy.one(Ta.zip(ds, ws))), f2); +le = {Ki.le.plus(Wo.all(ws), Wo.all(Sy.one(Ta.zip(ds, ws))), f2, f2, Ki.le.trans(Wo.all(ws), Wo.one(Ta.zip(ds, ws)), Wo.all(Sy.one(Ta.zip(ds, ws))), Wo.all.zip(ds, ws, same.last(ds, u, zs, y, lo, ln)), Wo.all.first(Ta.zip(ds, ws), Cd.Val.nil{})), Ki.le.refl(f2)) : Ki.Le(Nat.add(Wo.all(ws), f2), w2)}; (Equal.trans(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.entry(ds, Dr.Def.code(dd)), R.Cx.env(x), us, kf), Some{Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}}}, Some{R.Cx.at(x, n)}, Go.pos.ok(ds, Dr.Def.code(dd), R.Cx.env(x), us, ws, kf, den.last(u, vs, zs, v, y, R.Cx.env(x), dr, tr, lr, dv), same.last(ds, u, zs, y, lo, ln), terms.last(u, zs, y, lo, tr, ty)), Equal.cong(Cd.Step, Maybe<&2, Cd.Step>, z2 => Some{z2}, Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}}, R.Cx.at(x, n), Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}}, e3))), (Rk.held.le(x, n, 4n, D.Tpl.words(Dr.Def.entry(ds, Dr.Def.code(dd)), R.Cx.env(x), us, kf), w2, Ki.le.trans(D.Tpl.words(Dr.Def.entry(ds, Dr.Def.code(dd)), R.Cx.env(x), us, kf), Nat.add(Wo.all(ws), f2), w2, Go.words.ok(ds, Dr.Def.code(dd), R.Cx.env(x), us, ws, kf, den.last(u, vs, zs, v, y, R.Cx.env(x), dr, tr, lr, dv), same.last(ds, u, zs, y, lo, ln)), le), h2), (ws, (den.last(u, vs, zs, v, y, R.Cx.env(x), dr, tr, lr, dv), Rk.held.more(x, n, 4n, 5n, R.Gives(ws, kf), {==}, Rk.held.le(x, n, 4n, R.Gives(ws, kf), w2, le, h2)))))))), (%Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{Dr.Def.code(dd), Sy.one(Ta.zip(ds, ws)), kf}}, e3) : R.Held(x, n, 4n, R.Step.size(_)); h2))))))))))))); \{}}; \{}} : @cp2: R.P3({D.Spec.at(R.Cx.env(x), Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(R.Cx.env(x), Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(R.Cx.env(x), Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, Fl.Val.con{v, vs}, fs})}((%s : R.P3({D.Spec.at(_, Nt.Fn.call(k)) == Some{Dr.Def.entry(ds, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(_, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(_, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}); (%na : R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{Dr.Def.entry(_, Dr.Def.code(dd))} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}); calls(k, dd, hd)))))(at, h); \{}} : @fit2: R.P2(R.True(D.Vals.fit(D.Fit.start(D.Fit.terms{}, R.Tpl.way(Dr.Def.part(k, d, u, ds))), ys)), {Fl.Val.length(env) == Dr.Tpl.count(Dr.Def.part(k, d, u, ds)) : Nat}) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs})}(Pl.fits(Dr.Def.part(k, d, u, ds), D.Fit.terms{}, R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), dy, at)); \{}}; \{}}; \{}}; \{}} : @pl2: N.Place(D.Fit.terms{}, Dr.Def.part(k, d, u, ds), x, n, env, kf) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs})}((%gets.value(R.Cx.env(x), k, u) : N.Place(_, Dr.Def.part(k, d, u, ds), x, n, env, kf); pl)); \{}}; \{}}; \{}} : @b3: N.Begins(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds), x, n, env, fs, kf) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds)), Fl.State{Fl.Code.jump{Nt.Fn.call(k), Fa.Vals.atoms(u)}, env, fs})}(b))

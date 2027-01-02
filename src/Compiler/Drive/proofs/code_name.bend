@@ -15,6 +15,7 @@ import ./act_spec.bend as A
 import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
 import ./code_st.bend as St
+import ../../../Shared/proofs/split.bend as By
 
 # Names
 # -----
@@ -63,19 +64,8 @@ def makes.node(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x
   k: R.Known(nd, R.Cx.env(x), env, D.Rho.snoc(r, Some{v}), v)) -> A.Makes(Dr.Tab.node(t, nd, Dr.Sort.any{}), x, env, r, v):
   (D.Rho.snoc(r, Some{v}), (grown.snoc(r, Some{v}), (T.tab.add(t, x, env, r, h, Dr.Ent{None{}, nd, Dr.Sort.any{}, None{}}, v, (c, (s, (k, (Unit{}, (Unit{}, Unit{})))))), next.den(t, x, env, r, h, v))))
 
-# States
-# ------
-
-# s, once the name i is built when it is big
-def big.ok(big: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +i: Nat, h: R.StOk(s, x, env, r, n), k: R.Named(r, i)) -> R.Right(Dr.St.big(big, s, i), x, env):
-  match big:
-    case True{}:
-      (r, (n, T.st.task(s, x, env, r, n, h, i, k)))
-    case False{}:
-      (r, (n, h))
-
-def trim.ok(+s: Dr.St, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(s, x, env, r, n), k: R.Named(r, i)) -> R.Right(Dr.St.trim(s, t, i), x, env):
-  big.ok(Nat.is_eq(Dr.Tab.left(Dr.Node.room(Dr.Ent.node(Dr.Tab.at(t, i))), t, [Dr.Sym.nam{i}]), 0n), s, x, env, r, n, i, h, k)
+def trim.ok(+s: Dr.St, +t: Dr.Tab, +i: Nat, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), k: R.Named(r, i)) -> R.Right(Dr.St.trim(s, t, i), x, env):
+  By.bool(Nat.is_eq(Dr.Tab.left(Dr.Node.room(Dr.Ent.node(Dr.Tab.at(t, i))), t, [Dr.Sym.nam{i}]), 0n), big => R.Right(Dr.St.big(big, s, i), x, env), (r, (n, T.st.task(s, x, env, r, n, h, i, k))), (r, (n, h)))
 
 # s goes on with the code c2, whose environment gets the value v that m names
 def named.next(m: Dr.Named, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n),

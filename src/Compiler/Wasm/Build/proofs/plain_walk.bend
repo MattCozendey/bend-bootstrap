@@ -27,6 +27,7 @@ import ../../../Build/proofs/whole.bend as Bw
 import ./walk_homes.bend as H
 import ./walk_ends.bend as E
 import ../impl.bend as Bui
+import ../../../../Shared/proofs/split.bend as By
 
 def Qs() -> Data:
   List<&2, H.Item>
@@ -103,13 +104,6 @@ def At(+g: Nt.Home, +a: Nat, qs: Qs()) -> Nat:
     case Con{H.Item{s, k, _}, rest}:
       Nat.add(Pick(Nt.Home.is_eq(Nt.Home.def{s, k}, g), a), At(g, a, rest))
 
-def pick.no(b: Bool, +a: Nat, h: {b == False{} : Bool}) -> {Nat.is_le(Pick(b, a), 0n) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({Nat.is_le(a, 0n) == b : Bool}, h)
-    case False{}:
-      {==}
-
 def none(qs: Qs(), +g: Nt.Home, +a: Nat, h: {H.Items.find(qs, g) == None{} : Maybe<&2, Bui.Seen>}) -> {Nat.is_le(At(g, a, qs), 0n) == True{} : Bool}:
   match qs:
     case Nil{}:
@@ -117,14 +111,7 @@ def none(qs: Qs(), +g: Nt.Home, +a: Nat, h: {H.Items.find(qs, g) == None{} : May
     case Con{H.Item{+s, +k, +v}, +rest}:
       +b = Nt.Home.is_eq(Nt.Home.def{s, k}, g)
       +n = {E.none.ne(b, v, H.Items.find(rest, g), h) : K.P2({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>})}
-      L.le([Pick(b, a), At(g, a, rest)], [L.F{L.V{0n}, L.C{0n}}, L.F{L.V{1n}, L.C{0n}}], L.P{L.V{0n}, L.V{1n}}, L.C{0n}, (pick.no(b, a, K.p2.fst({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), (none(rest, g, a, K.p2.snd({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), {==})))
-
-def once.if(b: Bool, +s: Nt.Side, +k: Key(), +g: Nt.Home, +a: Nat, +rest: Qs(), eb: {Nt.Home.is_eq(Nt.Home.def{s, k}, g) == b : Bool}, n: {H.Items.find(rest, Nt.Home.def{s, k}) == None{} : Maybe<&2, Bui.Seen>}, ih: {Nat.is_le(At(g, a, rest), a) == True{} : Bool}) -> {Nat.is_le(Nat.add(Pick(b, a), At(g, a, rest)), a) == True{} : Bool}:
-  match b:
-    case True{}:
-      L.le([At(g, a, rest), a], [L.F{L.V{0n}, L.C{0n}}], L.P{L.V{1n}, L.V{0n}}, L.V{1n}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(rest, _) == None{} : Maybe<&2, Bui.Seen>}; n)), {==}))
-    case False{}:
-      ih
+      L.le([Pick(b, a), At(g, a, rest)], [L.F{L.V{0n}, L.C{0n}}, L.F{L.V{1n}, L.C{0n}}], L.P{L.V{0n}, L.V{1n}}, L.C{0n}, (By.bool(b, b2 => @h2: {b2 == False{} : Bool} -> {Nat.is_le(Pick(b2, a), 0n) == True{} : Bool}, h2 => K.ft({Nat.is_le(a, 0n) == True{} : Bool}, h2), h2 => {==})(K.p2.fst({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), (none(rest, g, a, K.p2.snd({b == False{} : Bool}, {H.Items.find(rest, g) == None{} : Maybe<&2, Bui.Seen>}, n)), {==})))
 
 # an item has the home g once at most
 def once(qs: Qs(), +g: Nt.Home, +a: Nat, o: E.Once(qs)) -> {Nat.is_le(At(g, a, qs), a) == True{} : Bool}:
@@ -133,7 +120,7 @@ def once(qs: Qs(), +g: Nt.Home, +a: Nat, o: E.Once(qs)) -> {Nat.is_le(At(g, a, q
       K.le.of_zero(a)
     case Con{H.Item{+s, +k, _}, +rest}:
       (n, r) = o
-      once.if(Nt.Home.is_eq(Nt.Home.def{s, k}, g), s, k, g, a, rest, {==}, n, once(rest, g, a, r))
+      By.bool.of(Nt.Home.is_eq(Nt.Home.def{s, k}, g), b => {Nat.is_le(Nat.add(Pick(b, a), At(g, a, rest)), a) == True{} : Bool}, eb => L.le([At(g, a, rest), a], [L.F{L.V{0n}, L.C{0n}}], L.P{L.V{1n}, L.V{0n}}, L.V{1n}, (none(rest, g, a, (%H.home.eq(Nt.Home.def{s, k}, g, eb) : {H.Items.find(rest, _) == None{} : Maybe<&2, Bui.Seen>}; n)), {==})), eb => once(rest, g, a, r))
 
 # One def more
 # ------------

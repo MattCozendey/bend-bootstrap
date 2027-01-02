@@ -20,14 +20,6 @@ import ../../../../Shared/proofs/u32.bend as U321
 def Bs() -> Data:
   List<&2, Word(8n)>
 
-# The parts so far
-# ----------------
-
-def parts(o: Ob.Out) -> List<&2, Ob.Part>:
-  match o:
-    case Ob.Out{m, w, ps, _, _}:
-      Ob.Wait.parts(m, w, ps)
-
 def tabs(o: Ob.Out) -> Ob.Tables:
   match o:
     case Ob.Out{_, _, _, _, t}:
@@ -40,7 +32,7 @@ def size(o: Ob.Out) -> Nat:
 
 # the bytes of o, then r. t: the tables of the whole object
 def Bytes(o: Ob.Out, n: Nu.Nums, t: Ob.Tables, r: Bs()) -> Bs():
-  Ob.Parts.bytes(parts(o), Nu.Rows(n, t), r)
+  Ob.Parts.bytes({\{Ob.Out: m => w => ps => _ => _ => Ob.Wait.parts(m, w, ps); \{}} : @o2: Ob.Out -> List<&2, Ob.Part>}(o), Nu.Rows(n, t), r)
 
 def Wr(-a: Ob.Out, -b: Ob.Out, -n: Nu.Nums, -t: Ob.Tables, -r: Bs(), -s: Bs()) -> Data:
   K.P2({tabs(b) == tabs(a) : Ob.Tables}, K.P2({Bytes(b, n, t, r) == Bytes(a, n, t, s) : Bs()}, {Nat.add(size(b), F.len(r)) == Nat.add(size(a), F.len(s)) : Nat}))
@@ -80,24 +72,12 @@ def low7.cut(+a: Word(7n), +c: Word(25n), h: {c == Word.zero(25n) : Word(25n)}) 
   %Equal.sym(Word(25n), c, Word.zero(25n), h) : {U32.and(L.cut(a, _), 127) == L.cut(a, _) : U32}
   L.and127(a, Word.zero(25n))
 
-# a number of 7 bits
-def low7(x: U32, h: {U32.is_lt(x, 128) == True{} : Bool}) -> {U32.and(x, 127) == x : U32}:
-  match x:
-    case U32{+w}:
-      +a = Sd.Word.low(7n, 25n, w)
-      +c = Sd.Word.high(7n, 25n, w)
-      %W.cat.eta(7n, 25n, w) : {U32.and(U32{_}, 127) == U32{_} : U32}
-      low7.cut(a, c, L.lt128(a, c, (%Equal.sym(Word(32n), W.cat(7n, 25n, a, c), w, W.cat.eta(7n, 25n, w)) : {U32.is_lt(U32{_}, 128) == True{} : Bool}; h : {U32.is_lt(L.cut(a, c), 128) == True{} : Bool})))
-
-def low6.cut(+a: Word(6n), +q: Bool, +b: Word(25n), h: {WCon{q, b} == Word.zero(26n) : Word(26n)}) -> {U32.and(L.cut(S.six(a, q), b), 127) == L.cut(S.six(a, q), b) : U32}:
-  low7.cut(S.six(a, q), b, Equal.cong(Word(26n), Word(25n), w => S.tail(25n, w), WCon{q, b}, Word.zero(26n), h))
-
 # a number of 6 bits
 def low6(x: U32, h: {U32.is_lt(x, 64) == True{} : Bool}) -> {U32.and(x, 127) == x : U32}:
   match x:
     case U32{WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, +b}}}}}}}}:
       +a = {WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WNil{}}}}}}} : Word(6n)}
-      low6.cut(a, a6, b, S.lt64(a, a6, b, h))
+      low7.cut(S.six(a, a6), b, Equal.cong(Word(26n), Word(25n), w => S.tail(25n, w), WCon{a6, b}, Word.zero(26n), S.lt64(a, a6, b, h)))
 
 def uleb.if(+p: Nat, last: Bool, +x: U32, +o: Ob.Out) -> {Ob.Out.leb.if(last, x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o) == Ob.Out.uleb.at(1n+p, last, x, o) : Ob.Out}:
   match last:
@@ -131,7 +111,7 @@ def uleb.go(k: Nat, +x: U32, +o: Ob.Out, +n: Nu.Nums, +t: Ob.Tables, +r: Bs()) -
     case 1n++p:
       %uleb.if(p, U32.is_lt(x, 128), x, o) : Wr(o, _, n, t, r, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+p, x, r))
       %L.unsigned.if(p, U32.is_lt(x, 128), x, r) : Wr(o, Ob.Out.leb.if(U32.is_lt(x, 128), x, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), o), n, t, r, _)
-      leb.if(U32.is_lt(x, 128), x, o, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), n, t, r, h => low7(x, h),
+      leb.if(U32.is_lt(x, 128), x, o, u => Ob.Out.uleb.go(p, U32.shrn(x, 7n), u), s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), s), n, t, r, h => {\{U32: +w => h2 => (+a = Sd.Word.low(7n, 25n, w); +c = Sd.Word.high(7n, 25n, w); %W.cat.eta(7n, 25n, w) : {U32.and(U32{_}, 127) == U32{_} : U32}; low7.cut(a, c, L.lt128(a, c, (%Equal.sym(Word(32n), W.cat(7n, 25n, a, c), w, W.cat.eta(7n, 25n, w)) : {U32.is_lt(U32{_}, 128) == True{} : Bool}; h2 : {U32.is_lt(L.cut(a, c), 128) == True{} : Bool})))); \{}} : @x2: U32 -> @h2: {U32.is_lt(x2, 128) == True{} : Bool} -> {U32.and(x2, 127) == x2 : U32}}(x, h),
         uleb.go(p, U32.shrn(x, 7n), Ob.Out.byte(Lb.Leb.more(x), o), n, t, r), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, p, U32.shrn(x, 7n), r), {==})
 
 def sleb.go(k: Nat, +hi: U32, +lo: U32, +o: Ob.Out, +n: Nu.Nums, +t: Ob.Tables, +r: Bs()) -> Wr(o, Ob.Out.sleb.go(k, hi, lo, o), n, t, r, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, hi, lo, r)):

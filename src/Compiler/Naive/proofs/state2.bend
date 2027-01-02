@@ -16,6 +16,7 @@ import ./ctx.bend as Cx
 import ./evn.bend as Ev
 import ./kwt.bend as Kt
 import ./state.bend as S
+import ../../../Shared/proofs/split.bend as By
 
 # Counts
 # ------
@@ -79,34 +80,12 @@ def alen.xa(R: Gh.G) -> {Ar.alen(Gh.xa(R)) == S.rln(R) : Nat}:
     case Gh.G.con{_, _, _}:
       {==}
 
-# The walk of a def on the arguments R
-# ------------------------------------
-
-def wr.none(w: W.WR, h: {Ar.is_wait(w) == False{} : Bool}, g: {Ar.is_leaf(w) == False{} : Bool}) -> {w == W.WR.none{} : W.WR}:
-  match w:
-    case W.WR.waits{_, _}:
-      K.ft({w == W.WR.none{} : W.WR}, h)
-    case W.WR.leaf{_, _, _}:
-      K.ft({w == W.WR.none{} : W.WR}, g)
-    case W.WR.none{}:
-      {==}
-
 def rwp(v: Bk.Term, R: Gh.G) -> W.WR:
   W.WP(v, Nil{}, Gh.rapp(Gh.xa(R), Nil{}))
 
-def rt.val.go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds), h: Sigma<&2, &2, Bk.Term, u => Sigma<&2, &2, List<&2, Bk.Term>, e => {rwp(v, R) == W.WR.waits{u, e} : W.WR}>>) -> E.Vl(ds, Gh.rt(Gh.xa(R), k)):
-  (hb, _) = hd
-  (+u, +e, hw) = h
-  G2.rt.vl(Gh.xa(R), k, v, ds, u, e, hb, hw, G2.args.full(R, ds, hr))
-
 # the call is a value
 def rt.val(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +R: Gh.G, hd: S.DefOk(ds, k, v), hr: Gh.wa(R, ds), h: {S.isw(v, R) == True{} : Bool}) -> E.Vl(ds, Gh.rt(Gh.xa(R), k)):
-  rt.val.go(ds, k, v, R, hd, hr, Kd.wr.wait(rwp(v, R), h))
-
-def few.rapp(+v: Bk.Term, +R: Gh.G, hf: {Ar.few(Nv.Term.arity(v), S.rln(R)) == True{} : Bool}) -> {Ar.few(Nv.Term.arity(v), Ar.alen(Gh.rapp(Gh.xa(R), Nil{}))) == True{} : Bool}:
-  %Equal.sym(Nat, Ar.alen(Gh.rapp(Gh.xa(R), Nil{})), S.rln(R), Equal.trans(Nat, Ar.alen(Gh.rapp(Gh.xa(R), Nil{})), Nat.add(Ar.alen(Gh.xa(R)), 0n), S.rln(R), alen.rapp(Gh.xa(R), Nil{}),
-      Equal.trans(Nat, Nat.add(Ar.alen(Gh.xa(R)), 0n), Ar.alen(Gh.xa(R)), S.rln(R), K.add_zero(Ar.alen(Gh.xa(R))), alen.xa(R)))) : {Ar.few(Nv.Term.arity(v), _) == True{} : Bool}
-  hf
+  {\{Tuple: hb => _ => \{Tuple: +u => \{Tuple: +e => hw => G2.rt.vl(Gh.xa(R), k, v, ds, u, e, hb, hw, G2.args.full(R, ds, hr)); \{}}; \{}}; \{}} : @hd2: S.DefOk(ds, k, v) -> @h2: Sigma<&2, &2, Bk.Term, u2 => Sigma<&2, &2, List<&2, Bk.Term>, e2 => {rwp(v, R) == W.WR.waits{u2, e2} : W.WR}>> -> E.Vl(ds, Gh.rt(Gh.xa(R), k))}(hd, Kd.wr.wait(rwp(v, R), h))
 
 def wait.nl(w: W.WR, h: {Ar.is_wait(w) == True{} : Bool}) -> {Ar.is_leaf(w) == False{} : Bool}:
   match w:
@@ -121,7 +100,7 @@ def wait.nl(w: W.WR, h: {Ar.is_wait(w) == True{} : Bool}) -> {Ar.is_leaf(w) == F
 def nl(R: Gh.G, +v: Bk.Term, hv: {Nv.Term.is_fun(v) == True{} : Bool}, hf: S.Few(S.rln(R), v)) -> {Ar.is_leaf(rwp(v, R)) == False{} : Bool}:
   match R:
     case Gh.G.arg{+q, +a, +b}:
-      Ar.no_leaf(v, Nil{}, Gh.rapp(Gh.xa(R), Nil{}), few.rapp(v, R, hf))
+      Ar.no_leaf(v, Nil{}, Gh.rapp(Gh.xa(R), Nil{}), (%Equal.sym(Nat, Ar.alen(Gh.rapp(Gh.xa(R), Nil{})), S.rln(R), Equal.trans(Nat, Ar.alen(Gh.rapp(Gh.xa(R), Nil{})), Nat.add(Ar.alen(Gh.xa(R)), 0n), S.rln(R), alen.rapp(Gh.xa(R), Nil{}), Equal.trans(Nat, Nat.add(Ar.alen(Gh.xa(R)), 0n), Ar.alen(Gh.xa(R)), S.rln(R), K.add_zero(Ar.alen(Gh.xa(R))), alen.xa(R)))) : {Ar.few(Nv.Term.arity(v), _) == True{} : Bool}; hf))
     case Gh.G.lab{_}:
       wait.nl(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hv))
     case Gh.G.rfl{}:
@@ -146,18 +125,7 @@ def nl(R: Gh.G, +v: Bk.Term, hv: {Nv.Term.is_fun(v) == True{} : Bool}, hf: S.Few
       wait.nl(W.WP(v, Nil{}, Nil{}), Kd.fun.waits(v, hv))
 
 def rwp.none(+v: Bk.Term, +R: Gh.G, hv: {Nv.Term.is_fun(v) == True{} : Bool}, hf: S.Few(S.rln(R), v), h: {S.isw(v, R) == False{} : Bool}) -> {rwp(v, R) == W.WR.none{} : W.WR}:
-  wr.none(rwp(v, R), h, nl(R, v, hv, hf))
-
-def few.s(n: Maybe<&2, Nat>, +i: Nat, h: {Ar.few(n, 1n+i) == True{} : Bool}) -> {Ar.few(n, i) == True{} : Bool}:
-  few.add(n, i, 1n, (%Equal.sym(Nat, Nat.add(i, 1n), 1n+i, Equal.trans(Nat, Nat.add(i, 1n), 1n+Nat.add(i, 0n), 1n+i, K.add_succ(i, 0n), Equal.cong(Nat, Nat, n2 => 1n+n2, Nat.add(i, 0n), i, K.add_zero(i)))) :
-    {Ar.few(n, _) == True{} : Bool}; h : {Ar.few(n, Nat.add(i, 1n)) == True{} : Bool}))
-
-def fw.s(i: Nat, +v: Bk.Term, h: S.Few(1n+i, v)) -> S.Few(i, v):
-  match i:
-    case 0n:
-      {==}
-    case 1n+a:
-      few.s(Nv.Term.arity(v), 1n+a, h)
+  {\{W.WR.waits: +w312 => +w313 => h2 => g2 => K.ft({W.WR.waits{w312, w313} == W.WR.none{} : W.WR}, h2); \{W.WR.leaf: +w314 => +w315 => +w316 => h2 => g2 => K.ft({W.WR.leaf{w314, w315, w316} == W.WR.none{} : W.WR}, g2); \{W.WR.none: h2 => g2 => {==}; \{}}}} : @w2: W.WR -> @h2: {Ar.is_wait(w2) == False{} : Bool} -> @g2: {Ar.is_leaf(w2) == False{} : Bool} -> {w2 == W.WR.none{} : W.WR}}(rwp(v, R), h, nl(R, v, hv, hf))
 
 # App q f x of a value f has the step of its redex
 def app.no(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +hf: E.Vl(ds, f), hx: {Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})) == True{} : Bool},
@@ -167,13 +135,6 @@ def app.no(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +hf: E.
    (%Equal.sym(Bool, El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, x})), False{}, hw) : {Bool.and(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))), _) == False{} : Bool};
      E.and.f(Bool.and(El.Eval.vals(ds, f, True{}), Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{}))))
      : {El.Eval.vals(ds, Bk.Term.App{q, f, x}, False{}) == False{} : Bool}))
-
-def call.none(ok: Bool) -> {El.Eval.call.if(ok, None{}) == None{} : Maybe<Bk.Term>}:
-  match ok:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def vargs.of(+ds: List<&2, Bk.Def>, +R: Gh.G, +k: List<&2, Word(8n)>, hr: Gh.wa(R, ds)) -> {El.Eval.vals(ds, Gh.rt(Gh.xa(R), k), True{}) == True{} : Bool}:
   %G2.rt.args(Gh.xa(R), k, ds) : {_ == True{} : Bool}
@@ -190,7 +151,7 @@ def rt.no.last(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: B
   app.no(ds, q, f, x, hv, G2.lv.or(q, Gh.full(a), ds, Gh.tm(a), hq, Kt.vl.imp(a, ds, ha)),
     Equal.trans(Maybe<Bk.Term>, El.Eval.redex(ds, q, f, x), El.Eval.call(ds, Bk.Term.App{q, f, x}), None{}, E.redex.call(ds, q, f, x, vargs.of(ds, R, k, hR)),
       (%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Bk.Term.App{q, f, x}), None{}, ew) : {El.Eval.call.if(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), _) == None{} : Maybe<Bk.Term>};
-        call.none(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{})) : {El.Eval.call(ds, Bk.Term.App{q, f, x}) == None{} : Maybe<Bk.Term>})),
+        By.bool(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), ok => {El.Eval.call.if(ok, None{}) == None{} : Maybe<Bk.Term>}, {==}, {==}) : {El.Eval.call(ds, Bk.Term.App{q, f, x}) == None{} : Maybe<Bk.Term>})),
     (%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Bk.Term.App{q, f, x}), None{}, ew) : {El.Eval.waits(_) == False{} : Bool}; {==} : {El.Eval.waits(El.Eval.callWalk(ds, Bk.Term.App{q, f, x})) == False{} : Bool}))
 
 # the parts of what a function's def is
@@ -202,15 +163,6 @@ def df.f(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -v: Bk.Term, h: S.DefOk(
   (_, f) = h
   f
 
-def rt.no.arg(b: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +hd: S.DefOk(ds, k, v), +hr: Gh.wa(Gh.G.arg{q, a, R}, ds), +hf: S.Few(1n+S.rln(R), v),
-  hn: {S.isw(v, Gh.G.arg{q, a, R}) == False{} : Bool}, eb: {S.isw(v, R) == b : Bool}, ih: @e: {S.isw(v, R) == False{} : Bool} -> E.No(ds, Gh.rt(Gh.xa(R), k))) -> E.No(ds, Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k)):
-  match b:
-    case True{}:
-      (_, _, hR) = hr
-      rt.no.last(ds, k, v, q, a, R, df.b(ds, k, v, hd), hr, rt.val(ds, k, v, R, hd, hR, eb), rwp.none(v, Gh.G.arg{q, a, R}, df.f(ds, k, v, hd), hf, hn))
-    case False{}:
-      Cx.args.no([El.Arg{q, Gh.tm(a)}], ds, Gh.rt(Gh.xa(R), k), ih(eb))
-
 def isw.nil(+v: Bk.Term, -X: Data, ht: {Nv.Term.is_fun(v) == True{} : Bool}, h: {Ar.is_wait(W.WP(v, Nil{}, Nil{})) == False{} : Bool}) -> X:
   K.ft(X, Equal.trans(Bool, True{}, Ar.is_wait(W.WP(v, Nil{}, Nil{})), False{}, Equal.sym(Bool, Ar.is_wait(W.WP(v, Nil{}, Nil{})), True{}, Kd.fun.waits(v, ht)), h))
 
@@ -219,7 +171,7 @@ def rt.no(R: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +
   match R:
     case Gh.G.arg{+q, +a, +b}:
       (_, _, hR) = hr
-      rt.no.arg(S.isw(v, b), ds, k, v, q, a, b, hd, hr, hf, hn, {==}, e => rt.no(b, ds, k, v, hd, hR, fw.s(S.rln(b), v, hf), e))
+      {\{True: \{Tuple: +w317 => \{Tuple: +w318 => +hR2 => eb2 => rt.no.last(ds, k, v, q, a, b, df.b(ds, k, v, hd), (w317, (w318, hR2)), rt.val(ds, k, v, b, hd, hR2, eb2), rwp.none(v, Gh.G.arg{q, a, b}, df.f(ds, k, v, hd), hf, hn)); \{}}; \{}}; \{False: +hr2 => eb2 => Cx.args.no([El.Arg{q, Gh.tm(a)}], ds, Gh.rt(Gh.xa(b), k), rt.no(b, ds, k, v, hd, hR, By.nat(S.rln(b), i => @h: S.Few(1n+i, v) -> S.Few(i, v), h => {==}, +a2 => h => few.add(Nv.Term.arity(v), 1n+a2, 1n, (%Equal.sym(Nat, Nat.add(1n+a2, 1n), 1n+(1n+a2), Equal.trans(Nat, Nat.add(1n+a2, 1n), 1n+Nat.add(1n+a2, 0n), 1n+(1n+a2), K.add_succ(1n+a2, 0n), Equal.cong(Nat, Nat, n2 => 1n+n2, Nat.add(1n+a2, 0n), 1n+a2, K.add_zero(1n+a2)))) : {Ar.few(Nv.Term.arity(v), _) == True{} : Bool}; h : {Ar.few(Nv.Term.arity(v), Nat.add(1n+a2, 1n)) == True{} : Bool})))(hf), eb2)); \{}}} : @b2: Bool -> @+hr2: Gh.wa(Gh.G.arg{q, a, b}, ds) -> @eb2: {S.isw(v, b) == b2 : Bool} -> E.No(ds, Gh.rt(Gh.xa(Gh.G.arg{q, a, b}), k))}(S.isw(v, b), hr, {==})
     case Gh.G.lab{_}:
       isw.nil(v, E.No(ds, Bk.Term.Ref{k}), df.f(ds, k, v, hd), hn)
     case Gh.G.rfl{}:

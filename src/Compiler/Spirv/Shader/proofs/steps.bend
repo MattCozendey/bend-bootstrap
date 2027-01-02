@@ -114,34 +114,6 @@ def place(+r: U32, +t: Sx.Ty, +p: U32, +z: U32, +x: U32, +b: U32, +i: U32, +l: L
           == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, i))}, bs}} : Maybe<&2, Ln.Stepped>}
       {==}
 
-# the number at the byte of the word i
-def leaf(+d: Mm.Buffer, +i: U32, +a: U32, +n: Nat, +k: Mm.Clock, h: Yes(Al.Buffer.own(a, d)), g: Yes(U32.is_lt(i, Mm.Buffer.size(d))), +f: Yes(U32.is_lt(i, 1073741824))) ->
-  {Ln.Buffer.leaf(d, Ln.Bits.w32{}, U32.add(Sp.Four(i), 0), Mm.Self{a, n, k}, True{})
-    == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}:
-  %Equal.sym(U32, U32.add(Sp.Four(i), 0), Sp.Four(i), H.u32.add.zero(Sp.Four(i))) :
-    {Ln.Buffer.leaf(d, Ln.Bits.w32{}, _, Mm.Self{a, n, k}, True{}) == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}
-  %Equal.sym(Bool, Ln.U32.fits(Sp.Four(i), 3), True{}, Sp.fits(i)) :
-    {Bool.pick(Maybe<&2, Ln.Loaded>, _, Maybe.bind(&2, Mm.Read, Ln.Loaded, Mm.Buffer.load(d, Ln.U32.div4(Sp.Four(i)), Mm.Self{a, n, k}, True{}),
-      r => Ln.Loaded.of(Ln.Bits.w32{}, r, Sp.Four(i), Mm.Self{a, n, k}, True{})), None{})
-      == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}
-  %Equal.sym(U32, Ln.U32.div4(Sp.Four(i)), i, Sp.back(i, f)) :
-    {Maybe.bind(&2, Mm.Read, Ln.Loaded, Mm.Buffer.load(d, _, Mm.Self{a, n, k}, True{}), r => Ln.Loaded.of(Ln.Bits.w32{}, r, Sp.Four(i), Mm.Self{a, n, k}, True{}))
-      == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}
-  %Equal.sym(Maybe<&2, Mm.Read>, Mm.Buffer.load(d, i, Mm.Self{a, n, k}, True{}), Some{Mm.Read{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), Mm.Buffer.word(d, i)}}, Al.load(d, i, a, n, k, h, g)) :
-    {Maybe.bind(&2, Mm.Read, Ln.Loaded, _, r => Ln.Loaded.of(Ln.Bits.w32{}, r, Sp.Four(i), Mm.Self{a, n, k}, True{}))
-      == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}
-  {==}
-
-def put_leaf(+d: Mm.Buffer, +i: U32, +w: Word(32n), +a: U32, +n: Nat, +k: Mm.Clock, h: Yes(Al.Buffer.own(a, d)), g: Yes(U32.is_lt(i, Mm.Buffer.size(d))), +f: Yes(U32.is_lt(i, 1073741824))) ->
-  {Ln.Buffer.put_leaf(d, Sx.Val.w32{w}, Ln.Bits.w32{}, U32.add(Sp.Four(i), 0), Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}:
-  %Equal.sym(U32, U32.add(Sp.Four(i), 0), Sp.Four(i), H.u32.add.zero(Sp.Four(i))) :
-    {Ln.Buffer.put_leaf(d, Sx.Val.w32{w}, Ln.Bits.w32{}, _, Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}
-  %Equal.sym(Bool, Ln.U32.fits(Sp.Four(i), 3), True{}, Sp.fits(i)) :
-    {Bool.pick(Maybe<&2, Mm.Buffer>, _, Mm.Buffer.store(d, Ln.U32.div4(Sp.Four(i)), w, Mm.Self{a, n, k}, True{}), None{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}
-  %Equal.sym(U32, Ln.U32.div4(Sp.Four(i)), i, Sp.back(i, f)) :
-    {Mm.Buffer.store(d, _, w, Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}
-  Al.store(d, i, w, a, n, k, h, g)
-
 def Self.of(l: Ln.Lane, a: U32, n: Nat, k: Mm.Clock) -> Data:
   {Ln.Lane.me(l) == Mm.Self{a, n, k} : Mm.Self}
 
@@ -161,7 +133,7 @@ def load.word(+r: U32, +t: Sx.Ty, +p: U32, +b: U32, +i: U32, +d: Mm.Buffer, +l: 
       Ln.Buffer.leaves([Ln.Leaf{0, Sx.Shape.int{False{}, False{}}}], d, Sp.Four(i), _, True{})))
       == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Sx.Val.w32{Mm.Buffer.word(d, i)})}, Mm.Buffers.with(bs, b, Al.Buffer.read_by(d, i, Mm.Self{a, n, k}))}} : Maybe<&2, Ln.Stepped>}
   %Equal.sym(Maybe<&2, Ln.Loaded>, Ln.Buffer.leaf(d, Ln.Bits.w32{}, U32.add(Sp.Four(i), 0), Mm.Self{a, n, k}, True{}),
-    Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}}, leaf(d, i, a, n, k, o, g, f)) :
+    Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}}, (%Equal.sym(U32, U32.add(Sp.Four(i), 0), Sp.Four(i), H.u32.add.zero(Sp.Four(i))) : {Ln.Buffer.leaf(d, Ln.Bits.w32{}, _, Mm.Self{a, n, k}, True{}) == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}; %Equal.sym(Bool, Ln.U32.fits(Sp.Four(i), 3), True{}, Sp.fits(i)) : {Bool.pick(Maybe<&2, Ln.Loaded>, _, Maybe.bind(&2, Mm.Read, Ln.Loaded, Mm.Buffer.load(d, Ln.U32.div4(Sp.Four(i)), Mm.Self{a, n, k}, True{}), r2 => Ln.Loaded.of(Ln.Bits.w32{}, r2, Sp.Four(i), Mm.Self{a, n, k}, True{})), None{}) == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}; %Equal.sym(U32, Ln.U32.div4(Sp.Four(i)), i, Sp.back(i, f)) : {Maybe.bind(&2, Mm.Read, Ln.Loaded, Mm.Buffer.load(d, _, Mm.Self{a, n, k}, True{}), r2 => Ln.Loaded.of(Ln.Bits.w32{}, r2, Sp.Four(i), Mm.Self{a, n, k}, True{})) == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}; %Equal.sym(Maybe<&2, Mm.Read>, Mm.Buffer.load(d, i, Mm.Self{a, n, k}, True{}), Some{Mm.Read{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), Mm.Buffer.word(d, i)}}, Al.load(d, i, a, n, k, o, g)) : {Maybe.bind(&2, Mm.Read, Ln.Loaded, _, r2 => Ln.Loaded.of(Ln.Bits.w32{}, r2, Sp.Four(i), Mm.Self{a, n, k}, True{})) == Some{Ln.Loaded{Al.Buffer.read_by(d, i, Mm.Self{a, n, k}), [Sx.Val.w32{Mm.Buffer.word(d, i)}]}} : Maybe<&2, Ln.Loaded>}; {==})) :
     {Maybe.map(&2, Ln.Got, Ln.Stepped, x => Ln.Got.load(x, l, r), Maybe.map(&2, Ln.Loaded, Ln.Got, z => Ln.Got.of(b, Tt.Ty.word(), bs, z),
       Maybe.bind(&2, Ln.Loaded, Ln.Loaded, _, +z => Maybe.map(&2, Ln.Loaded, Ln.Loaded, q => Ln.Loaded.then(z, q), Ln.Buffer.leaves(Nil{}, Ln.Loaded.buffer(z), Sp.Four(i), Mm.Self{a, n, k}, True{})))))
       == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Sx.Val.w32{Mm.Buffer.word(d, i)})}, Mm.Buffers.with(bs, b, Al.Buffer.read_by(d, i, Mm.Self{a, n, k}))}} : Maybe<&2, Ln.Stepped>}
@@ -186,7 +158,7 @@ def store.word(+p: U32, +x: U32, +b: U32, +i: U32, +w: Word(32n), +d: Mm.Buffer,
       Ln.Buffer.put_leaves([Ln.Leaf{0, Sx.Shape.int{False{}, False{}}}], [Sx.Val.w32{w}], d, Sp.Four(i), _, True{}))
       == Some{Ln.Stepped{Some{l}, Mm.Buffers.with(bs, b, Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k}))}} : Maybe<&2, Ln.Stepped>}
   %Equal.sym(Maybe<&2, Mm.Buffer>, Ln.Buffer.put_leaf(d, Sx.Val.w32{w}, Ln.Bits.w32{}, U32.add(Sp.Four(i), 0), Mm.Self{a, n, k}, True{}),
-    Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})}, put_leaf(d, i, w, a, n, k, o, g, f)) :
+    Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})}, (%Equal.sym(U32, U32.add(Sp.Four(i), 0), Sp.Four(i), H.u32.add.zero(Sp.Four(i))) : {Ln.Buffer.put_leaf(d, Sx.Val.w32{w}, Ln.Bits.w32{}, _, Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}; %Equal.sym(Bool, Ln.U32.fits(Sp.Four(i), 3), True{}, Sp.fits(i)) : {Bool.pick(Maybe<&2, Mm.Buffer>, _, Mm.Buffer.store(d, Ln.U32.div4(Sp.Four(i)), w, Mm.Self{a, n, k}, True{}), None{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}; %Equal.sym(U32, Ln.U32.div4(Sp.Four(i)), i, Sp.back(i, f)) : {Mm.Buffer.store(d, _, w, Mm.Self{a, n, k}, True{}) == Some{Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k})} : Maybe<&2, Mm.Buffer>}; Al.store(d, i, w, a, n, k, o, g))) :
     {Maybe.map(&2, Mm.Buffer, Ln.Stepped, z => Ln.Stepped{Some{l}, Mm.Buffers.with(bs, b, z)},
       Maybe.bind(&2, Mm.Buffer, Mm.Buffer, _, z => Ln.Buffer.put_leaves(Nil{}, Nil{}, z, Sp.Four(i), Mm.Self{a, n, k}, True{})))
       == Some{Ln.Stepped{Some{l}, Mm.Buffers.with(bs, b, Al.Buffer.written_by(d, i, w, Mm.Self{a, n, k}))}} : Maybe<&2, Ln.Stepped>}

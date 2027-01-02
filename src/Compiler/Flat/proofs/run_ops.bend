@@ -11,6 +11,7 @@ import ./run_kind.bend as K
 import ./run_less.bend as L
 import ./run_mono.bend as Mo
 import ./run_mask.bend as M
+import ../../../Shared/proofs/split.bend as By
 
 # Environments that grow
 # ----------------------
@@ -111,14 +112,6 @@ def sees.ext(+a: Cd.Atom, -kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, -Y: List<&2
   (s, (e, l)) = h
   (s, (as.ext(a, kd, X, Y, s, x, e), l))
 
-# the value of a term has a shape
-def term.some(s: Maybe<&2, K.Sh>, h: K.True(K.Sh.is_term(s))) -> Sigma<&2, &2, K.Sh, x => K.P2({s == Some{x} : Maybe<&2, K.Sh>}, K.True(K.Sh.is_term(Some{x})))>:
-  match s:
-    case Some{+x}:
-      (x, ({==}, h))
-    case None{}:
-      B.ff(Sigma<&2, &2, K.Sh, x => K.P2({s == Some{x} : Maybe<&2, K.Sh>}, K.True(K.Sh.is_term(Some{x})))>, h)
-
 def got(s: Maybe<&2, K.Sh>) -> K.Sh:
   match s:
     case Some{x}:
@@ -126,31 +119,9 @@ def got(s: Maybe<&2, K.Sh>) -> K.Sh:
     case None{}:
       K.Sh.term{}
 
-def got.is(s: Maybe<&2, K.Sh>, h: K.True(K.Sh.is_term(s))) -> {s == Some{got(s)} : Maybe<&2, K.Sh>}:
-  match s:
-    case Some{_}:
-      {==}
-    case None{}:
-      B.ff({s == Some{K.Sh.term{}} : Maybe<&2, K.Sh>}, h)
-
-def got.term(s: Maybe<&2, K.Sh>, h: K.True(K.Sh.is_term(s))) -> K.True(K.Sh.is_term(Some{got(s)})):
-  match s:
-    case Some{_}:
-      h
-    case None{}:
-      {==}
-
 def term.of(-a: Cd.Atom, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -s: K.Sh, e: As(a, kd, X, s), h: K.True(K.Sh.is_term(Some{s}))) -> K.True(K.Sh.is_term(K.Atom.sh(a, kd, X))):
   %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{s}, e) : K.True(K.Sh.is_term(_))
   h
-
-def term.app.of(+a: Cd.Atom, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, h: Sigma<&2, &2, K.Sh, x => K.P2(As(a, kd, X, x), K.True(K.Sh.is_term(Some{x})))>) ->
-  K.True(K.Sh.is_term(K.Atom.sh(a, kd, K.Shs.append(X, Y)))):
-  (s, (e, t)) = h
-  term.of(a, kd, K.Shs.append(X, Y), s, as.app(a, kd, X, Y, s, e), t)
-
-def term.app(+a: Cd.Atom, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, h: K.True(K.Sh.is_term(K.Atom.sh(a, kd, X)))) -> K.True(K.Sh.is_term(K.Atom.sh(a, kd, K.Shs.append(X, Y)))):
-  term.app.of(a, kd, X, Y, term.some(K.Atom.sh(a, kd, X), h))
 
 def terms.app(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +Y: List<&2, K.Sh>, +h: K.True(K.Atoms.are_terms(as, kd, X))) -> K.True(K.Atoms.are_terms(as, kd, K.Shs.append(X, Y))):
   match as:
@@ -158,7 +129,7 @@ def terms.app(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, 
       {==}
     case Con{+a, +rest}:
       B.and.i(K.Sh.is_term(K.Atom.sh(a, kd, K.Shs.append(X, Y))), K.Atoms.are_terms(rest, kd, K.Shs.append(X, Y)),
-        term.app(a, kd, X, Y, B.and.l(K.Sh.is_term(K.Atom.sh(a, kd, X)), K.Atoms.are_terms(rest, kd, X), h)), terms.app(rest, kd, X, Y, B.and.r(K.Sh.is_term(K.Atom.sh(a, kd, X)), K.Atoms.are_terms(rest, kd, X), h)))
+        {\{Tuple: s2 => \{Tuple: e => t => term.of(a, kd, K.Shs.append(X, Y), s2, as.app(a, kd, X, Y, s2, e), t); \{}}; \{}} : @h3: Sigma<&2, &2, K.Sh, x2 => K.P2(As(a, kd, X, x2), K.True(K.Sh.is_term(Some{x2})))> -> K.True(K.Sh.is_term(K.Atom.sh(a, kd, K.Shs.append(X, Y))))}(By.maybe(K.Sh, K.Atom.sh(a, kd, X), s => @h2: K.True(K.Sh.is_term(s)) -> Sigma<&2, &2, K.Sh, x => K.P2({s == Some{x} : Maybe<&2, K.Sh>}, K.True(K.Sh.is_term(Some{x})))>, h2 => B.ff(Sigma<&2, &2, K.Sh, x => K.P2({None{} == Some{x} : Maybe<&2, K.Sh>}, K.True(K.Sh.is_term(Some{x})))>, h2), +x => h2 => (x, ({==}, h2)))(B.and.l(K.Sh.is_term(K.Atom.sh(a, kd, X)), K.Atoms.are_terms(rest, kd, X), h))), terms.app(rest, kd, X, Y, B.and.r(K.Sh.is_term(K.Atom.sh(a, kd, X)), K.Atoms.are_terms(rest, kd, X), h)))
 
 # Runs of instructions
 # --------------------
@@ -196,10 +167,6 @@ def con.kd(-a: Cd.Atom, -b: Cd.Atom, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: Lis
   %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(b, kd, X), Some{y}, hb) : K.Made(Some{x}, _, s => K.Kd(c, kd, K.Shs.append(X, [s]), g))
   (ta, (tb, kd.eq(c, kd, K.Shs.append(X, [K.Sh.con{x, y}]), Y, g, e, k)))
 
-def unpair.kd(-a: Cd.Atom, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sh>, -Y: List<&2, K.Sh>, -g: Bool, ha: As(a, kd, X, K.Sh.term{}), e: {K.Shs.append(X, K.Shs.terms(3n)) == Y : List<&2, K.Sh>}, k: K.Kd(c, kd, Y, g)) -> K.Kd(Cd.Code.unpair{a, c}, kd, X, g):
-  %Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X), Some{K.Sh.term{}}, ha) : K.Apart(_, K.Kd(c, kd, K.Shs.append(X, K.Shs.terms(3n)), g))
-  kd.eq(c, kd, K.Shs.append(X, K.Shs.terms(3n)), Y, g, e, k)
-
 # the instructions ops, then c
 def ex.kd(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, -X: List<&2, K.Sh>, +c: Cd.Code, -g: Bool, h: Ex(ops, kd, X0, X), k: K.Kd(c, kd, X, g)) -> K.Kd(Nv.Ops.code(ops, c), kd, X0, g):
   match ops:
@@ -213,7 +180,7 @@ def ex.kd(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: List<&2, K.Sh>, -X: 
       ex.kd(rest, kd, X0, X1, Cd.Code.con{a, b, c}, g, he, con.kd(a, b, c, kd, X1, X, g, x, y, ha, ta, hb, tb, e, k))
     case Con{Nv.Op.unpair{+a}, +rest}:
       (X1, (he, (ha, e))) = h
-      ex.kd(rest, kd, X0, X1, Cd.Code.unpair{a, c}, g, he, unpair.kd(a, c, kd, X1, X, g, ha, e, k))
+      ex.kd(rest, kd, X0, X1, Cd.Code.unpair{a, c}, g, he, (%Equal.sym(Maybe<&2, K.Sh>, K.Atom.sh(a, kd, X1), Some{K.Sh.term{}}, ha) : K.Apart(_, K.Kd(c, kd, K.Shs.append(X1, K.Shs.terms(3n)), g)); kd.eq(c, kd, K.Shs.append(X1, K.Shs.terms(3n)), X, g, e, k)))
 
 # What instructions give
 # ----------------------
@@ -262,11 +229,11 @@ def tr.rebuild(xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X0: List<&2, K.Sh>
       +t = K.Atoms.are_terms(rest, kd, X)
       +s = got(K.Atom.sh(x, kd, X))
       +hx = {B.and.l(K.Sh.is_term(K.Atom.sh(x, kd, X)), t, hw) : K.True(K.Sh.is_term(K.Atom.sh(x, kd, X)))}
-      +ts = {got.term(K.Atom.sh(x, kd, X), hx) : K.True(K.Sh.is_term(Some{s}))}
+      +ts = {By.maybe(K.Sh, K.Atom.sh(x, kd, X), s3 => @h2: K.True(K.Sh.is_term(s3)) -> K.True(K.Sh.is_term(Some{got(s3)})), h2 => {==}, _ => h2 => h2)(hx) : K.True(K.Sh.is_term(Some{s}))}
       +V = {[K.Sh.con{s, y}] : List<&2, K.Sh>}
       tr.ext(kd, X0, X, V, Nv.Ops.rebuild(rest, Cd.Atom.loc{n}, 1n+n, Con{Nv.Op.con{x, b}, ops}), K.Sh.list{acc(rest, 1n+m)},
         tr.rebuild(rest, kd, X0, K.Shs.append(X, V), Cd.Atom.loc{n}, 1n+n, Con{Nv.Op.con{x, b}, ops}, K.Sh.con{s, y}, 1n+m,
-          (X, (he, (s, (y, ((got.is(K.Atom.sh(x, kd, X), hx), ts), (hb, (L.list.le(Some{K.Sh.list{m}}, Some{y}, hy, {==}), {==}))))))), len.app(X, V, n, hn), at.new(X, V, 0n, n, K.Sh.con{s, y}, hn, {==}), (ts, hy),
+          (X, (he, (s, (y, ((By.maybe(K.Sh, K.Atom.sh(x, kd, X), s2 => @h: K.True(K.Sh.is_term(s2)) -> {s2 == Some{got(s2)} : Maybe<&2, K.Sh>}, h => B.ff({None{} == Some{K.Sh.term{}} : Maybe<&2, K.Sh>}, h), _ => h => {==})(hx), ts), (hb, (L.list.le(Some{K.Sh.list{m}}, Some{y}, hy, {==}), {==}))))))), len.app(X, V, n, hn), at.new(X, V, 0n, n, K.Sh.con{s, y}, hn, {==}), (ts, hy),
           terms.app(rest, kd, X, V, B.and.r(K.Sh.is_term(K.Atom.sh(x, kd, X)), t, hw))))
 
 # Parts of a list

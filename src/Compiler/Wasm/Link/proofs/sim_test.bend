@@ -168,21 +168,14 @@ def unique(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +s
     Sh.Fin(p, Em.Test.fin(Nt.Test.unique{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
   Sh.unique(p, ps, hx, lx, st, h, l, r)
 
-# Constructors
-# ------------
-
-# a word is below the first one of the kind j when its kind is
-def lt.first(+h: U32, +l: U32, +k: U32, +f: U32, +j: U32, eh: {h == Em.Hi(k, f) : U32}, hk: Tg.Few(k), hf: Tg.Seven(f), hj: Tg.Few(j)) -> {U321.Lt(h, l, Em.Hi(j, 0), 0) == U32.is_lt(k, j) : Bool}:
-  +g = Em.Hi(j, 0)
-  %Equal.sym(Bool, U32.is_lt(l, 0), False{}, Tg.ge.lt(U32.cmp(l, 0), H.ge.zero(l))) : {Bool.or(U32.is_lt(h, g), Bool.and(U32.is_eq(h, g), _)) == U32.is_lt(k, j) : Bool}
-  %Equal.sym(Bool, Bool.and(U32.is_eq(h, g), False{}), False{}, K.and.f(U32.is_eq(h, g))) : {Bool.or(U32.is_lt(h, g), _) == U32.is_lt(k, j) : Bool}
-  %Equal.sym(Bool, Bool.or(U32.is_lt(h, g), False{}), U32.is_lt(h, g), K.or.f(U32.is_lt(h, g))) : {_ == U32.is_lt(k, j) : Bool}
-  %Equal.sym(U32, h, Em.Hi(k, f), eh) : {U32.is_lt(_, g) == U32.is_lt(k, j) : Bool}
-  Tg.lt(k, f, j, hk, hf, hj)
-
 def below(+n: Nu.Nums, +x: Nt.Wd, +hx: U32, +lx: U32, +j: U32, +m: Nu.Made(n), +w: Re.Whole(n, x, hx, lx), +t: {Lk.Wd.is_tagged(x) == True{} : Bool}, hj: Tg.Few(j)) -> {U321.Lt(hx, lx, Em.Hi(j, 0), 0) == U32.is_lt(Lk.Wd.kind(n, x), j) : Bool}:
   +k = Se.Whole.ok(n, x, hx, lx, w)
-  lt.first(hx, lx, Lk.Wd.kind(n, x), Lk.Wd.flags(x), j, Se.high(n, x, hx, lx, w, t), Lk.few(x, n, m, k), Lk.seven(x, n, k), hj)
+  +g = Em.Hi(j, 0)
+  %Equal.sym(Bool, U32.is_lt(lx, 0), False{}, Tg.ge.lt(U32.cmp(lx, 0), H.ge.zero(lx))) : {Bool.or(U32.is_lt(hx, g), Bool.and(U32.is_eq(hx, g), _)) == U32.is_lt(Lk.Wd.kind(n, x), j) : Bool}
+  %Equal.sym(Bool, Bool.and(U32.is_eq(hx, g), False{}), False{}, K.and.f(U32.is_eq(hx, g))) : {Bool.or(U32.is_lt(hx, g), _) == U32.is_lt(Lk.Wd.kind(n, x), j) : Bool}
+  %Equal.sym(Bool, Bool.or(U32.is_lt(hx, g), False{}), U32.is_lt(hx, g), K.or.f(U32.is_lt(hx, g))) : {_ == U32.is_lt(Lk.Wd.kind(n, x), j) : Bool}
+  %Equal.sym(U32, hx, Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Se.high(n, x, hx, lx, w, t)) : {U32.is_lt(_, g) == U32.is_lt(Lk.Wd.kind(n, x), j) : Bool}
+  Tg.lt(Lk.Wd.kind(n, x), Lk.Wd.flags(x), j, Lk.few(x, n, m, k), Lk.seven(x, n, k), hj)
 
 def is_ctor(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.is_ctor{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> Sh.Fin(p, Em.Test.fin(Nt.Test.is_ctor{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st):
   +n = Pc.Pl.n(p)

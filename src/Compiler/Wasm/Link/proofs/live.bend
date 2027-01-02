@@ -22,6 +22,7 @@ import ./place.bend as Pc
 import ./steps.bend as Ps
 import ./state.bend as Sa
 import ./does.bend as Do
+import ../../../../Shared/proofs/split.bend as By
 
 # Which local is for what
 # -----------------------
@@ -47,9 +48,6 @@ def Live(+fx: Ex.Wasm.Fixed, +n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Val
 
 def few.of(+pages: Nat, +max: Nat, +lim: Nat, +h: {Nat.is_le(pages, max) == True{} : Bool}, +e: {max == lim : Nat}, +f: A.Few(lim)) -> A.Few(pages):
   A.few.in(pages, K.le.trans(pages, lim, U32.to_nat(65536), (%e : {Nat.is_le(pages, _) == True{} : Bool}; h : {Nat.is_le(pages, lim) == True{} : Bool}), A.few.le(lim, f)))
-
-def few(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, +lim: Word(64n), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(64n)}, h: {Nat.is_le(pages, max) == True{} : Bool}, e: {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}) -> A.Few(pages):
-  few.of(pages, max, Gw.Limit(lim), h, (%el : {max == Gw.Limit(_) : Nat}; e : {max == Gw.Limit(lim) : Nat}), Gw.limit.few(lim))
 
 def next.ne(+a: Nat, +b: Nat, e: {b == 1n+a : Nat}) -> {Nat.is_eq(a, b) == False{} : Bool}:
   %Equal.sym(Nat, b, 1n+a, e) : {Nat.is_eq(a, _) == False{} : Bool}
@@ -89,57 +87,15 @@ def Apart(hp: Em.Hp, +k: Nat) -> Data:
     case Em.Hp.local{h, _}:
       {Nat.is_eq(k, U32.to_nat(h)) == False{} : Bool}
 
-def when.set(b: Bool, +i: Nat, +k: Nat, +ls: Pc.Values(), +v: Sx.Wasm.Value, -x: Sx.Wasm.Value, ne: {Nat.is_eq(k, i) == False{} : Bool}, h: Sa.When(b, Sa.At(ls, i, x))) -> Sa.When(b, Sa.At(List.set(&2, Sx.Wasm.Value, ls, k, v), i, x)):
-  match b:
-    case False{}:
-      Unit{}
-    case True{}:
-      %h :
-        {List.get(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, k, v), i) == _ : Maybe<&2, Sx.Wasm.Value>}
-      I.get.other(Sx.Wasm.Value, ls, k, i, v, ne)
-
-def hp.set(hp: Em.Hp, +g: Nt.Wd, +k: Nat, -x: Sx.Wasm.Value, +ls: Pc.Values(), -n: Nu.Nums, +v: Sx.Wasm.Value, +ne: Apart(hp, k), h: Sa.Hold(hp, g, x, ls, n)) -> Sa.Hold(hp, g, x, List.set(&2, Sx.Wasm.Value, ls, k, v), n):
-  match hp:
-    case Em.Hp.global{}:
-      h
-    case Em.Hp.local{+j, +k0}:
-      (e, h0) = h
-      (+q, h1) = h0
-      (a, h2) = h1
-      (b, h3) = h2
-      (when.set(U32.is_zero(k0), U32.to_nat(j), k, ls, v, x, ne, e), (q, (a, (b, hold.set(q, g, U32.to_nat(j), k, ls, n, v, ne, h3)))))
-
-def regs.set(+hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +k: Nat, +ls: Pc.Values(), -n: Nu.Nums, +v: Sx.Wasm.Value, ne: Apart(hp, k), h: Sa.Regs(hp, gs, gl, ls, n)) -> Sa.Regs(hp, gs, gl, List.set(&2, Sx.Wasm.Value, ls, k, v), n):
+def regs.set(+hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +k: Nat, +ls: Pc.Values(), -n: Nu.Nums, +v: Sx.Wasm.Value, +ne: Apart(hp, k), h: Sa.Regs(hp, gs, gl, ls, n)) -> Sa.Regs(hp, gs, gl, List.set(&2, Sx.Wasm.Value, ls, k, v), n):
   match gs gl:
     case Con{+g, _} Con{+x, _}:
       (a, b) = h
-      (hp.set(hp, g, k, x, ls, n, v, ne, a), b)
+      ({\{Em.Hp.global: +ne2 => h5 => h5; \{Em.Hp.local: +j => +k0 => +ne2 => \{Tuple: e => \{Tuple: +q => \{Tuple: a2 => \{Tuple: b3 => h3 => (By.bool(U32.is_zero(k0), b2 => @h4: Sa.When(b2, Sa.At(ls, U32.to_nat(j), x)) -> Sa.When(b2, Sa.At(List.set(&2, Sx.Wasm.Value, ls, k, v), U32.to_nat(j), x)), h4 => (%h4 : {List.get(&2, Sx.Wasm.Value, List.set(&2, Sx.Wasm.Value, ls, k, v), U32.to_nat(j)) == _ : Maybe<&2, Sx.Wasm.Value>}; I.get.other(Sx.Wasm.Value, ls, k, U32.to_nat(j), v, ne2)), h4 => Unit{})(e), (q, (a2, (b3, hold.set(q, g, U32.to_nat(j), k, ls, n, v, ne2, h3))))); \{}}; \{}}; \{}}; \{}}; \{}}} : @hp2: Em.Hp -> @+ne2: Apart(hp2, k) -> @h5: Sa.Hold(hp2, g, x, ls, n) -> Sa.Hold(hp2, g, x, List.set(&2, Sx.Wasm.Value, ls, k, v), n)}(hp, ne, a), b)
     case Nil{} _:
       h
     case Con{_, _} Nil{}:
       h
-
-def below.ne(+a: Nat, +b: Nat, +c: Nat, +h: {Nat.is_le(a, b) == True{} : Bool}, e: {c == 1n+b : Nat}) -> {Nat.is_eq(a, c) == False{} : Bool}:
-  %Equal.sym(Nat, c, 1n+b, e) : {Nat.is_eq(a, _) == False{} : Bool}
-  K.lt.ne(a, 1n+b, K.le.lt(a, 1n+b, h))
-
-# the local k <= t is not the one of the register hp
-def hp.below(hp: Em.Hp, +t: U32, -ls: Pc.Values(), +k: Nat, +l: {Nat.is_le(k, U32.to_nat(t)) == True{} : Bool}, h: HpAt(hp, t, ls)) -> Apart(hp, k):
-  match hp:
-    case Em.Hp.global{}:
-      Unit{}
-    case Em.Hp.local{+j, _}:
-      (e, _) = h
-      below.ne(k, U32.to_nat(t), U32.to_nat(j), l, e)
-
-def at.set(hp: Em.Hp, +t: U32, +ls: Pc.Values(), +k: Nat, +v: Sx.Wasm.Value, h: HpAt(hp, t, ls)) -> HpAt(hp, t, List.set(&2, Sx.Wasm.Value, ls, k, v)):
-  match hp:
-    case Em.Hp.global{}:
-      %Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, k, v)) : {Nat.is_lt(1n+U32.to_nat(t), _) == True{} : Bool}
-      h
-    case Em.Hp.local{+j, _}:
-      (a, b) = h
-      (a, (%Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, k, v)) : {Nat.is_lt(U32.to_nat(j), _) == True{} : Bool}; b : {Nat.is_lt(U32.to_nat(j), Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, k, v))) == True{} : Bool}))
 
 # there are two locals after the words
 def at.room(hp: Em.Hp, +t: U32, +ls: Pc.Values(), h: HpAt(hp, t, ls)) -> {Nat.is_lt(1n+U32.to_nat(t), Sa.LenV(ls)) == True{} : Bool}:
@@ -167,9 +123,9 @@ def bind(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, +hp: Em.Hp, +ws: Sa.Wds(), +ls: Pc.Val
   +i = Sa.Len(ws)
   +us = List.set(&2, Sx.Wasm.Value, ls, i, v)
   (Sa.locs.snoc(ws, ls, n, w, v, h1, K.lt.le.lt(i, U32.to_nat(t), Sa.LenV(ls), l, K.lt.weak(U32.to_nat(t), Sa.LenV(ls), h8)), hv),
-    (regs.set(hp, gs, gl, i, ls, n, v, hp.below(hp, t, ls, i, K.lt.weak(i, U32.to_nat(t), l), h9), h2), (h3, (h4, (h5, (h6,
+    (regs.set(hp, gs, gl, i, ls, n, v, {\{Em.Hp.global: h7 => Unit{}; \{Em.Hp.local: +j => _ => \{Tuple: e => _ => (%Equal.sym(Nat, U32.to_nat(j), 1n+U32.to_nat(t), e) : {Nat.is_eq(i, _) == False{} : Bool}; K.lt.ne(i, 1n+U32.to_nat(t), K.le.lt(i, 1n+U32.to_nat(t), K.lt.weak(i, U32.to_nat(t), l)))); \{}}; \{}}} : @hp2: Em.Hp -> @h7: HpAt(hp2, t, ls) -> Apart(hp2, i)}(hp, h9), h2), (h3, (h4, (h5, (h6,
       ((%Equal.sym(Nat, Sa.Len(Nt.Wds.snoc(ws, w)), 1n+i, Sa.snoc.len(ws, w)) : {Nat.is_le(_, U32.to_nat(t)) == True{} : Bool}; K.lt.le(i, U32.to_nat(t), l) : {Nat.is_le(Sa.Len(Nt.Wds.snoc(ws, w)), U32.to_nat(t)) == True{} : Bool}),
-        ((%Equal.sym(Nat, Sa.LenV(us), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, i, v)) : {Nat.is_lt(U32.to_nat(t), _) == True{} : Bool}; h8 : Fg.InLocals(t, us)), at.set(hp, t, ls, i, v, h9)))))))))
+        ((%Equal.sym(Nat, Sa.LenV(us), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, i, v)) : {Nat.is_lt(U32.to_nat(t), _) == True{} : Bool}; h8 : Fg.InLocals(t, us)), {\{Em.Hp.global: h10 => (%Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, i, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, i, v)) : {Nat.is_lt(1n+U32.to_nat(t), _) == True{} : Bool}; h10); \{Em.Hp.local: +j2 => _ => \{Tuple: a => b => (a, (%Equal.sym(Nat, Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, i, v)), Sa.LenV(ls), I.set.len(Sx.Wasm.Value, ls, i, v)) : {Nat.is_lt(U32.to_nat(j2), _) == True{} : Bool}; b : {Nat.is_lt(U32.to_nat(j2), Sa.LenV(List.set(&2, Sx.Wasm.Value, ls, i, v))) == True{} : Bool})); \{}}; \{}}} : @hp3: Em.Hp -> @h10: HpAt(hp3, t, ls) -> HpAt(hp3, t, List.set(&2, Sx.Wasm.Value, ls, i, v))}(hp, h9)))))))))
 
 # What the state gives
 # --------------------
@@ -237,23 +193,18 @@ def shape.tmp(-hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, h: Shape(hp,
   (a, _) = h
   a
 
-def shape.ready(-hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, h: Shape(hp, ws, ls, t)) -> Fg.InLocals(t, ls):
-  (_, b) = h
-  (a, _) = b
-  a
-
 def shape.hp(-hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, h: Shape(hp, ws, ls, t)) -> HpAt(hp, t, ls):
   (_, b) = h
   (_, a) = b
   a
 
 def ready(-fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), -pages: Nat, -max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> Fg.InLocals(t, ls):
-  shape.ready(hp, ws, ls, t, shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h))
+  {\{Tuple: _ => \{Tuple: a => _ => a; \{}}; \{}} : @h2: Shape(hp, ws, ls, t) -> Fg.InLocals(t, ls)}(shape(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h))
 
 # a memory never has too many pages
 def few.pages(-fx: Ex.Wasm.Fixed, +pages: Nat, +max: Nat, h: K.P2({Nat.is_le(pages, max) == True{} : Bool}, {max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}), +lim: Word(64n), +el: {Ex.Wasm.Fixed.pages(fx) == lim : Word(64n)}) -> A.Few(pages):
   (a, b) = h
-  few(fx, pages, max, lim, el, a, b)
+  few.of(pages, max, Gw.Limit(lim), a, (%el : {max == Gw.Limit(_) : Nat}; b : {max == Gw.Limit(lim) : Nat}), Gw.limit.few(lim))
 
 def is_few(+fx: Ex.Wasm.Fixed, -n: Nu.Nums, -hp: Em.Hp, -ws: Sa.Wds(), -ls: Pc.Values(), -t: U32, -gl: Pc.Values(), -mem: Ms.Two, -m: Sa.Wds(), -gs: Sa.Wds(), +pages: Nat, +max: Nat, h: Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max)) -> A.Few(pages):
   few.pages(fx, pages, max, most(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max, h), Ex.Wasm.Fixed.pages(fx), {==})

@@ -1,6 +1,7 @@
 import Base
 import ../../Term/impl.bend as T
 import ../kernel.bend as Kr
+import ../../../Shared/proofs/split.bend as By
 
 # Uses: the shortcuts give what the plain defs give
 # =================================================
@@ -18,13 +19,6 @@ def Uses.join.spec(us: T.Tab<U32>, +live: Bool, vs: T.Tab<U32>) -> T.Tab<U32>:
     case T.Bin{x, l, r} T.Bin{y, m, s}:
       T.Bin{Kr.Maybe.sum(live, x, y), Uses.join.spec(l, live, m), Uses.join.spec(r, live, s)}
 
-def sum.live(x: Maybe<&2, U32>) -> {Kr.Maybe.sum(True{}, x, None{}) == x : Maybe<&2, U32>}:
-  match x:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
 # a live join with nothing gives us back
 def join.none(us: T.Tab<U32>) -> {Uses.join.spec(us, True{}, T.Tip{}) == us : Tab()}:
   match us:
@@ -35,7 +29,7 @@ def join.none(us: T.Tab<U32>) -> {Uses.join.spec(us, True{}, T.Tip{}) == us : Ta
         {T.Bin{Kr.Maybe.sum(True{}, v, None{}), _, Uses.join.spec(r, True{}, T.Tip{})} == us : Tab()}
       %Equal.sym(Tab(), Uses.join.spec(r, True{}, T.Tip{}), r, join.none(r)) :
         {T.Bin{Kr.Maybe.sum(True{}, v, None{}), l, _} == us : Tab()}
-      %Equal.sym(Maybe<&2, U32>, Kr.Maybe.sum(True{}, v, None{}), v, sum.live(v)) :
+      %Equal.sym(Maybe<&2, U32>, Kr.Maybe.sum(True{}, v, None{}), v, By.maybe(U32, v, x => {Kr.Maybe.sum(True{}, x, None{}) == x : Maybe<&2, U32>}, {==}, _ => {==})) :
         {T.Bin{_, l, r} == us : Tab()}
       {==}
 

@@ -14,6 +14,7 @@ import ./run.bend as N
 import ./val_kit.bend as K
 import ./name_eq.bend as E
 import ./code_kit.bend as Ki
+import ../../../Shared/proofs/split.bend as By
 
 # Lists of blocks
 # ---------------
@@ -25,37 +26,18 @@ def Find.or(m: Maybe<&2, Fl.Block>, n: Maybe<&2, Fl.Block>) -> Maybe<&2, Fl.Bloc
     case None{}:
       n
 
-def append.if(hit: Bool, -b: Fl.Block, -r: Maybe<&2, Fl.Block>, -s: Maybe<&2, Fl.Block>, -n: Maybe<&2, Fl.Block>, e: {s == Find.or(r, n) : Maybe<&2, Fl.Block>}) -> {Fl.Block.find.if(hit, b, u => s) == Find.or(Fl.Block.find.if(hit, b, u => r), n) : Maybe<&2, Fl.Block>}:
-  match hit:
-    case True{}:
-      {==}
-    case False{}:
-      e
-
 def find.append(as: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +f: Nt.Fn) -> {Fl.Block.find(List.append(&2, Fl.Block, as, bs), f) == Find.or(Fl.Block.find(as, f), Fl.Block.find(bs, f)) : Maybe<&2, Fl.Block>}:
   match as:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      append.if(Fl.Block.is_at(b, f), b, Fl.Block.find(rest, f), Fl.Block.find(List.append(&2, Fl.Block, rest, bs), f), Fl.Block.find(bs, f), find.append(rest, bs, f))
-
-# Homes
-# -----
-
-def and.third(a: Bool, b: Bool, c: Bool, h: {Bool.and(Bool.and(a, b), True{}) == False{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == False{} : Bool}:
-  match a b:
-    case True{} True{}:
-      K.ft({c == False{} : Bool}, h)
-    case True{} False{}:
-      {==}
-    case False{} _:
-      {==}
+      By.bool(Fl.Block.is_at(b, f), hit => {Fl.Block.find.if(hit, b, u => Fl.Block.find(List.append(&2, Fl.Block, rest, bs), f)) == Find.or(Fl.Block.find.if(hit, b, u => Fl.Block.find(rest, f)), Fl.Block.find(bs, f)) : Maybe<&2, Fl.Block>}, {==}, find.append(rest, bs, f))
 
 # functions of two homes are not the same
 def home.other(h: Nt.Home, g: Nt.Home, +u: Nat, +v: Nat, e: {Nt.Home.is_eq(h, g) == False{} : Bool}) -> {Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(g, v)) == False{} : Bool}:
   match h g:
     case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
-      and.third(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), Nat.is_eq(u, v), e)
+      {\{True: \{True: h2 => K.ft({Nat.is_eq(u, v) == False{} : Bool}, h2); \{False: h2 => {==}; \{}}}; \{False: _ => h2 => {==}; \{}}} : @a2: Bool -> @b2: Bool -> @h2: {Bool.and(Bool.and(a2, b2), True{}) == False{} : Bool} -> {Bool.and(Bool.and(a2, b2), Nat.is_eq(u, v)) == False{} : Bool}}(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), e)
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       {==}
     case Nt.Home.rt{} Nt.Home.def{_, _}:
@@ -157,47 +139,17 @@ def or.false(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> R.P2({a
     case False{}:
       ({==}, h)
 
-def none.con(+g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, +e: {Bool.or(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h)) == False{} : Bool},
-  n: R.P3({Fs.Parts.has(rest, g) == False{} : Bool}, R.True(Fs.Blocks.are_of(bs, g, 0n)), R.True(Fs.Parts.are_named(rest))),
-  k: {Fs.Parts.has(rest, h) == False{} : Bool} -> R.True(Fs.Parts.are_named(rest)) -> {Fl.Block.find(Fs.Parts.blocks(rest), Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}) ->
-  {Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}:
-  (_, m) = n
-  (a, b) = m
-  Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(rest), Nt.Home.fn(h, u)), None{},
-    find.skip(bs, Fs.Parts.blocks(rest), Nt.Home.fn(h, u), find.other(bs, g, 0n, h, u, Ki.fst({Nt.Home.is_eq(g, h) == False{} : Bool}, {Fs.Parts.has(rest, h) == False{} : Bool}, or.false(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), e)), a)),
-    k(Ki.snd({Nt.Home.is_eq(g, h) == False{} : Bool}, {Fs.Parts.has(rest, h) == False{} : Bool}, or.false(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), e)), b))
-
 # a home that is not there has no blocks
 def parts.none(ps: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, +e: {Fs.Parts.has(ps, h) == False{} : Bool}, +n: R.True(Fs.Parts.are_named(ps))) -> {Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}:
   match ps:
     case Nil{}:
       {==}
     case Con{Fs.Part{+g, +bs}, +rest}:
-      none.con(g, bs, rest, h, u, e, named.parts(g, bs, rest, n), i => j => parts.none(rest, h, u, i, j))
+      {\{Tuple: _ => \{Tuple: a => b => Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(rest), Nt.Home.fn(h, u)), None{}, find.skip(bs, Fs.Parts.blocks(rest), Nt.Home.fn(h, u), find.other(bs, g, 0n, h, u, Ki.fst({Nt.Home.is_eq(g, h) == False{} : Bool}, {Fs.Parts.has(rest, h) == False{} : Bool}, or.false(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), e)), a)), parts.none(rest, h, u, Ki.snd({Nt.Home.is_eq(g, h) == False{} : Bool}, {Fs.Parts.has(rest, h) == False{} : Bool}, or.false(Nt.Home.is_eq(g, h), Fs.Parts.has(rest, h), e)), b)); \{}}; \{}} : @n2: R.P3({Fs.Parts.has(rest, g) == False{} : Bool}, R.True(Fs.Blocks.are_of(bs, g, 0n)), R.True(Fs.Parts.are_named(rest))) -> {Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}}(named.parts(g, bs, rest, n))
 
 # what a program with the parts ps has for the home h
 def At(-ps: List<&2, Fs.Part>, -h: Nt.Home, -u: Nat) -> Data:
   Sigma<&2, &2, List<&2, Fl.Block>, cs => R.P2(Has(ps, h, cs), {Fl.Block.find(Fs.Parts.blocks(ps), Nt.Home.fn(h, u)) == Fl.Block.find(cs, Nt.Home.fn(h, u)) : Maybe<&2, Fl.Block>})>
-
-def find.later(+g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, e: {Nt.Home.is_eq(g, h) == False{} : Bool}, o: R.True(Fs.Blocks.are_of(bs, g, 0n)), r: At(rest, h, u)) -> At(Con{Fs.Part{g, bs}, rest}, h, u):
-  (+cs, q) = r
-  (i, j) = q
-  (cs, ((False{}, i), Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(rest), Nt.Home.fn(h, u)), Fl.Block.find(cs, Nt.Home.fn(h, u)),
-    find.skip(bs, Fs.Parts.blocks(rest), Nt.Home.fn(h, u), find.other(bs, g, 0n, h, u, e, o)), j)))
-
-# the first part has the home h (b), or another one has it
-def find.if(b: Bool, +g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, +e: {Nt.Home.is_eq(g, h) == b : Bool}, c: R.True(Bool.or(b, Fs.Parts.has(rest, h))),
-  n: R.P3({Fs.Parts.has(rest, g) == False{} : Bool}, R.True(Fs.Blocks.are_of(bs, g, 0n)), R.True(Fs.Parts.are_named(rest))), k: R.True(Fs.Parts.has(rest, h)) -> R.True(Fs.Parts.are_named(rest)) -> At(rest, h, u)) -> At(Con{Fs.Part{g, bs}, rest}, h, u):
-  match b:
-    case True{}:
-      (a, m) = n
-      (_, d) = m
-      %home.eq(g, h, e) : At(Con{Fs.Part{g, bs}, rest}, _, u)
-      (bs, ((b, ({==}, {==})), find.first(bs, Fs.Parts.blocks(rest), Nt.Home.fn(g, u), parts.none(rest, g, u, a, d))))
-    case False{}:
-      (_, m) = n
-      (o, d) = m
-      find.later(g, bs, rest, h, u, e, o, k(c, d))
 
 # the program has the blocks of its parts
 def parts.find(ps: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, +e: R.True(Fs.Parts.has(ps, h)), +n: R.True(Fs.Parts.are_named(ps))) -> At(ps, h, u):
@@ -205,4 +157,4 @@ def parts.find(ps: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, +e: R.True(Fs.Parts.
     case Nil{}:
       K.ff(At(ps, h, u), e)
     case Con{Fs.Part{+g, +bs}, +rest}:
-      find.if(Nt.Home.is_eq(g, h), g, bs, rest, h, u, {==}, e, named.parts(g, bs, rest, n), i => j => parts.find(rest, h, u, i, j))
+      {\{True: +e2 => c2 => \{Tuple: a => \{Tuple: _ => d => (%home.eq(g, h, e2) : At(Con{Fs.Part{g, bs}, rest}, _, u); (bs, ((True{}, ({==}, {==})), find.first(bs, Fs.Parts.blocks(rest), Nt.Home.fn(g, u), parts.none(rest, g, u, a, d))))); \{}}; \{}}; \{False: +e2 => c2 => \{Tuple: _ => \{Tuple: o => d => {\{Tuple: +cs => \{Tuple: i2 => j2 => (cs, ((False{}, i2), Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest)), Nt.Home.fn(h, u)), Fl.Block.find(Fs.Parts.blocks(rest), Nt.Home.fn(h, u)), Fl.Block.find(cs, Nt.Home.fn(h, u)), find.skip(bs, Fs.Parts.blocks(rest), Nt.Home.fn(h, u), find.other(bs, g, 0n, h, u, e2, o)), j2))); \{}}; \{}} : @r2: At(rest, h, u) -> At(Con{Fs.Part{g, bs}, rest}, h, u)}(parts.find(rest, h, u, c2, d)); \{}}; \{}}; \{}}} : @b2: Bool -> @+e2: {Nt.Home.is_eq(g, h) == b2 : Bool} -> @c2: R.True(Bool.or(b2, Fs.Parts.has(rest, h))) -> @n2: R.P3({Fs.Parts.has(rest, g) == False{} : Bool}, R.True(Fs.Blocks.are_of(bs, g, 0n)), R.True(Fs.Parts.are_named(rest))) -> At(Con{Fs.Part{g, bs}, rest}, h, u)}(Nt.Home.is_eq(g, h), {==}, e, named.parts(g, bs, rest, n))

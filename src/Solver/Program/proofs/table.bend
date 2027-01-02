@@ -10,6 +10,7 @@ import ../../Core/proofs/top_nums.bend as Tn
 import ../../Core/proofs/eval_store.bend as Es
 import ../reader.bend as J
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # The table of ../reader.bend
 # ===========================
@@ -345,29 +346,13 @@ def get_same(n: Nat, +i: U32, +x: Bk.Item, +t: J.Table) -> {J.Table.get(n, i, J.
       %Equal.sym(J.Table, J.Table.pick(w, J.Table.with(w, J.Table.put(m, i, x, u), t)), J.Table.put(m, i, x, u), pick_with(w, J.Table.put(m, i, x, u), t)) : {J.Table.get(m, i, _) == x : Bk.Item}
       get_same(m, i, x, u)
 
-def get_step(b: Bool, +m: Nat, +i: U32, +j: U32, +x: Bk.Item, +t: J.Table, +e: {Nat.is_eq(J.Table.way(m, i), J.Table.way(m, j)) == b : Bool}, s: {Bool.and(b, Same(m, i, j)) == False{} : Bool},
-  ih: @+u: J.Table -> @q: {Same(m, i, j) == False{} : Bool} -> {J.Table.get(m, j, J.Table.put(m, i, x, u)) == J.Table.get(m, j, u) : Bk.Item}) ->
-  {J.Table.get(1n+m, j, J.Table.put(1n+m, i, x, t)) == J.Table.get(1n+m, j, t) : Bk.Item}:
-  match b:
-    case True{}:
-      +w = J.Table.way(m, i)
-      +u = J.Table.pick(w, t)
-      %K.eq.nat(w, J.Table.way(m, j), e) : {J.Table.get(m, j, J.Table.pick(_, J.Table.with(w, J.Table.put(m, i, x, u), t))) == J.Table.get(m, j, J.Table.pick(_, t)) : Bk.Item}
-      %Equal.sym(J.Table, J.Table.pick(w, J.Table.with(w, J.Table.put(m, i, x, u), t)), J.Table.put(m, i, x, u), pick_with(w, J.Table.put(m, i, x, u), t)) : {J.Table.get(m, j, _) == J.Table.get(m, j, u) : Bk.Item}
-      ih(u)(s)
-    case False{}:
-      +w = J.Table.way(m, i)
-      +v = J.Table.way(m, j)
-      Equal.cong(J.Table, Bk.Item, r => J.Table.get(m, j, r), J.Table.pick(v, J.Table.with(w, J.Table.put(m, i, x, J.Table.pick(w, t)), t)), J.Table.pick(v, t),
-        pick_other(t, w, v, J.Table.put(m, i, x, J.Table.pick(w, t)), way_lt(m, i), way_lt(m, j), e))
-
 # the number j keeps its item when i goes another way
 def get_other(n: Nat, +i: U32, +j: U32, +x: Bk.Item, +t: J.Table, s: {Same(n, i, j) == False{} : Bool}) -> {J.Table.get(n, j, J.Table.put(n, i, x, t)) == J.Table.get(n, j, t) : Bk.Item}:
   match n:
     case 0n:
       Ar.no({J.Table.get(0n, j, J.Table.put(0n, i, x, t)) == J.Table.get(0n, j, t) : Bk.Item}, Equal.sym(Bool, True{}, False{}, s))
     case 1n++m:
-      get_step(Nat.is_eq(J.Table.way(m, i), J.Table.way(m, j)), m, i, j, x, t, {==}, s, u => q => get_other(m, i, j, x, u, q))
+      By.bool.of(Nat.is_eq(J.Table.way(m, i), J.Table.way(m, j)), b => @s2: {Bool.and(b, Same(m, i, j)) == False{} : Bool} -> {J.Table.get(1n+m, j, J.Table.put(1n+m, i, x, t)) == J.Table.get(1n+m, j, t) : Bk.Item}, +e => s2 => (+w = J.Table.way(m, i); +u2 = J.Table.pick(w, t); %K.eq.nat(w, J.Table.way(m, j), e) : {J.Table.get(m, j, J.Table.pick(_, J.Table.with(w, J.Table.put(m, i, x, u2), t))) == J.Table.get(m, j, J.Table.pick(_, t)) : Bk.Item}; %Equal.sym(J.Table, J.Table.pick(w, J.Table.with(w, J.Table.put(m, i, x, u2), t)), J.Table.put(m, i, x, u2), pick_with(w, J.Table.put(m, i, x, u2), t)) : {J.Table.get(m, j, _) == J.Table.get(m, j, u2) : Bk.Item}; get_other(m, i, j, x, u2, s2)), +e => s2 => (+w = J.Table.way(m, i); +v = J.Table.way(m, j); Equal.cong(J.Table, Bk.Item, r => J.Table.get(m, j, r), J.Table.pick(v, J.Table.with(w, J.Table.put(m, i, x, J.Table.pick(w, t)), t)), J.Table.pick(v, t), pick_other(t, w, v, J.Table.put(m, i, x, J.Table.pick(w, t)), way_lt(m, i), way_lt(m, j), e))))(s)
 
 # Numbers below 2^d
 # -----------------

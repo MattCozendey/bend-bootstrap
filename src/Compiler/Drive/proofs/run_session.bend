@@ -116,24 +116,6 @@ def is_wrong(e: Nt.End) -> Bool:
     case _:
       False{}
 
-# it is wrong only when the rest is
-def after.wrong(-q: List<&2, Word(8n)>, e: Nt.End, h: R.True(is_wrong(Nt.End.after(q, e)))) -> R.True(is_wrong(e)):
-  match e:
-    case Nt.End.halt{_, _}:
-      h
-    case Nt.End.yield{_}:
-      h
-    case Nt.End.memory{}:
-      h
-    case Nt.End.none{}:
-      h
-    case Nt.End.trap{}:
-      h
-    case Nt.End.wrong{}:
-      {==}
-    case Nt.End.more{}:
-      h
-
 # Turn by turn
 # ------------
 
@@ -167,44 +149,17 @@ def known.of(t: Fs.Turn, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, o: Of(ds
 def Halts(-a: List<&2, Word(8n)>, -ds: List<&2, Bk.Def>, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, Nat, j => {Nu.Book.turn(j, ds, u, i) == Nu.Turn.halt{a} : Nu.Turn}>
 
-def halts.at(b: Nu.Turn, +a: List<&2, Word(8n)>, -ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>, +j: Nat, e: {Nu.Book.turn(j, ds, u, i) == b : Nu.Turn}, h: B.Turn.same(Fs.Turn.halt{a}, b, E, p)) -> Halts(a, ds, u, i):
-  match b:
-    case Nu.Turn.halt{+a2}:
-      (j, (%Equal.sym(List<&2, Word(8n)>, a, a2, h) : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.halt{_} : Nu.Turn}; e))
-    case Nu.Turn.ask{_, _}:
-      Empty.absurd(Halts(a, ds, u, i), h)
-    case Nu.Turn.none{}:
-      Empty.absurd(Halts(a, ds, u, i), h)
-    case Nu.Turn.wrong{}:
-      Empty.absurd(Halts(a, ds, u, i), h)
-    case Nu.Turn.more{}:
-      Empty.absurd(Halts(a, ds, u, i), h)
-
 def halts.of(+a: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, h: Known(Fs.Turn.halt{a}, ds, p, E, u, i)) -> Halts(a, ds, u, i):
   (+j, g) = h
-  halts.at(Nu.Book.turn(j, ds, u, i), a, ds, p, E, u, i, j, {==}, g)
+  {\{Nu.Turn.halt: +a2 => e2 => h2 => (j, (%Equal.sym(List<&2, Word(8n)>, a, a2, h2) : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.halt{_} : Nu.Turn}; e2)); \{Nu.Turn.ask: _ => _ => e2 => h2 => Empty.absurd(Halts(a, ds, u, i), h2); \{Nu.Turn.none: e2 => h2 => Empty.absurd(Halts(a, ds, u, i), h2); \{Nu.Turn.wrong: e2 => h2 => Empty.absurd(Halts(a, ds, u, i), h2); \{Nu.Turn.more: e2 => h2 => Empty.absurd(Halts(a, ds, u, i), h2); \{}}}}}} : @b2: Nu.Turn -> @e2: {Nu.Book.turn(j, ds, u, i) == b2 : Nu.Turn} -> @h2: B.Turn.same(Fs.Turn.halt{a}, b2, E, p) -> Halts(a, ds, u, i)}(Nu.Book.turn(j, ds, u, i), {==}, g)
 
 # the turn of u asks for the same, and the two functions wait for the same answer
 def Asks(-q: List<&2, Word(8n)>, -f: Fl.Val, -ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, Nat, j => Sigma<&2, &2, Cd.Val, g => R.P2({Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}, B.Waiting(Some{f}, Some{g}, E, p))>>
 
-def asks.at(b: Nu.Turn, +q: List<&2, Word(8n)>, -f: Fl.Val, -ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>, +j: Nat, e: {Nu.Book.turn(j, ds, u, i) == b : Nu.Turn}, h: B.Turn.same(Fs.Turn.ask{q, f}, b, E, p)) -> Asks(q, f, ds, p, E, u, i):
-  match b:
-    case Nu.Turn.ask{+q2, +g}:
-      (eq, w) = h
-      (j, (g, ((%Equal.sym(List<&2, Word(8n)>, q, q2, eq) : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{_, g} : Nu.Turn}; e), w)))
-    case Nu.Turn.halt{_}:
-      Empty.absurd(Asks(q, f, ds, p, E, u, i), h)
-    case Nu.Turn.none{}:
-      Empty.absurd(Asks(q, f, ds, p, E, u, i), h)
-    case Nu.Turn.wrong{}:
-      Empty.absurd(Asks(q, f, ds, p, E, u, i), h)
-    case Nu.Turn.more{}:
-      Empty.absurd(Asks(q, f, ds, p, E, u, i), h)
-
 def asks.of(+q: List<&2, Word(8n)>, -f: Fl.Val, +ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, h: Known(Fs.Turn.ask{q, f}, ds, p, E, u, i)) -> Asks(q, f, ds, p, E, u, i):
   (+j, g) = h
-  asks.at(Nu.Book.turn(j, ds, u, i), q, f, ds, p, E, u, i, j, {==}, g)
+  {\{Nu.Turn.ask: +q2 => +g2 => e2 => \{Tuple: eq => w => (j, (g2, ((%Equal.sym(List<&2, Word(8n)>, q, q2, eq) : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{_, g2} : Nu.Turn}; e2), w))); \{}}; \{Nu.Turn.halt: _ => e2 => h2 => Empty.absurd(Asks(q, f, ds, p, E, u, i), h2); \{Nu.Turn.none: e2 => h2 => Empty.absurd(Asks(q, f, ds, p, E, u, i), h2); \{Nu.Turn.wrong: e2 => h2 => Empty.absurd(Asks(q, f, ds, p, E, u, i), h2); \{Nu.Turn.more: e2 => h2 => Empty.absurd(Asks(q, f, ds, p, E, u, i), h2); \{}}}}}} : @b2: Nu.Turn -> @e2: {Nu.Book.turn(j, ds, u, i) == b2 : Nu.Turn} -> @h2: B.Turn.same(Fs.Turn.ask{q, f}, b2, E, p) -> Asks(q, f, ds, p, E, u, i)}(Nu.Book.turn(j, ds, u, i), {==}, g)
 
 # g waits for the next input
 def waits.next(+js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +j: Nat, +q: List<&2, Word(8n)>, +g: Cd.Val, w: Nu.Waits(js, u, ds), e: {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}) -> Nu.Waits(Con{i, js}, Some{g}, ds):
@@ -217,130 +172,38 @@ def waits.next(+js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +ds: Li
 def Till(-rs: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>, -u: Maybe<&2, Cd.Val>, -i: List<&2, Word(8n)>, -e: Nt.End) -> Type:
   Sigma<&2, &1, Nat, n => @+k: Nat -> @l: T.Le(n, k) -> {Nu.Book.turns(rs, Nu.Book.turn(k, ds, u, i), k, ds) == e : Nt.End}>
 
-def turns.halt(rs: List<&2, List<&2, Word(8n)>>, +a: List<&2, Word(8n)>, -k: Nat, -ds: List<&2, Bk.Def>) -> {Nu.Book.turns(rs, Nu.Turn.halt{a}, k, ds) == Nt.End.halt{Nil{}, a} : Nt.End}:
-  match rs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def till.halt(+rs: List<&2, List<&2, Word(8n)>>, +a: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, h: Halts(a, ds, u, i)) -> Till(rs, ds, u, i, Nt.End.halt{Nil{}, a}):
   (+j, +e) = h
-  (j, k => l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k, ds, u, i), Nu.Turn.halt{a}, turn.later(j, k, ds, u, i, Nu.Turn.halt{a}, e, {==}, l)) : {Nu.Book.turns(rs, _, k, ds) == Nt.End.halt{Nil{}, a} : Nt.End}; turns.halt(rs, a, k, ds)))
-
-def till.last(+q: List<&2, Word(8n)>, -f: Fl.Val, +ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, h: Asks(q, f, ds, p, E, u, i)) -> Till(Nil{}, ds, u, i, Nt.End.yield{[q]}):
-  (+j, (+g, (e0, _))) = h
-  +e = {e0 : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}}
-  (j, k => l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k, ds, u, i), Nu.Turn.ask{q, g}, turn.later(j, k, ds, u, i, Nu.Turn.ask{q, g}, e, {==}, l)) : {Nu.Book.turns(Nil{}, _, k, ds) == Nt.End.yield{[q]} : Nt.End}; {==}))
-
-def till.join(+q: List<&2, Word(8n)>, +g: Cd.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +j: Nat, +e: {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}, +x: Nt.End, h: Till(rest, ds, Some{g}, r, x)) ->
-  Till(Con{r, rest}, ds, u, i, Nt.End.after(q, x)):
-  (+n, f) = h
-  (Nat.add(j, n), k => +l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k, ds, u, i), Nu.Turn.ask{q, g}, turn.later(j, k, ds, u, i, Nu.Turn.ask{q, g}, e, {==}, T.le.trans(j, Nat.add(j, n), k, M.add.le.l(j, n), l))) : {Nu.Book.turns(Con{r, rest}, _, k, ds) == Nt.End.after(q, x) : Nt.End};
-    (%Equal.sym(Nt.End, Nu.Book.turns(rest, Nu.Book.turn(k, ds, Some{g}, r), k, ds), x, f(k, T.le.trans(n, Nat.add(j, n), k, T.le.more(j, n), l))) : {Nt.End.after(q, _) == Nt.End.after(q, x) : Nt.End}; {==})))
+  (j, k => l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k, ds, u, i), Nu.Turn.halt{a}, turn.later(j, k, ds, u, i, Nu.Turn.halt{a}, e, {==}, l)) : {Nu.Book.turns(rs, _, k, ds) == Nt.End.halt{Nil{}, a} : Nt.End}; {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @rs2: List<&2, List<&2, Word(8n)>> -> {Nu.Book.turns(rs2, Nu.Turn.halt{a}, k, ds) == Nt.End.halt{Nil{}, a} : Nt.End}}(rs)))
 
 # the claim for the turns after the answer r
 def After(+m: Nat, -r: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, -E: D.Env, js: List<&2, List<&2, Word(8n)>>) -> Type:
   @+f: Fl.Val -> @+g: Cd.Val -> @w: Nu.Waits(js, Some{g}, ds) -> @h: B.Waiting(Some{f}, Some{g}, E, p) -> @o: R.True(Bp.End.is_answer(Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p)))) ->
     Till(rest, ds, Some{g}, r, Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p)))
 
-def sound.next(+m: Nat, +q: List<&2, Word(8n)>, +f: Fl.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  a: Asks(q, f, ds, p, E, u, i), o: R.True(Bp.End.is_answer(Nt.End.after(q, Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p))))), ih: After(m, r, rest, ds, p, E, Con{i, js})) ->
-  Till(Con{r, rest}, ds, u, i, Nt.End.after(q, Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p)))):
-  (+j, (+g, (e0, h))) = a
-  +e = {e0 : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}}
-  +x = Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p))
-  till.join(q, g, r, rest, ds, u, i, j, e, x, ih(f, g, waits.next(js, u, ds, i, j, q, g, w, e), h, after.answer(q, x, o)))
-
-def sound.con(t: Fs.Turn, +m: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  h: Known(t, ds, p, E, u, i), o: R.True(Bp.End.is_answer(Fs.Flow.turns(Con{r, rest}, t, m, Fs.Prog.blocks(p)))), ih: After(m, r, rest, ds, p, E, Con{i, js})) -> Till(Con{r, rest}, ds, u, i, Fs.Flow.turns(Con{r, rest}, t, m, Fs.Prog.blocks(p))):
-  match t:
-    case Fs.Turn.halt{+a}:
-      till.halt(Con{r, rest}, a, ds, u, i, halts.of(a, ds, p, E, u, i, h))
-    case Fs.Turn.ask{+q, +f}:
-      sound.next(m, q, f, r, rest, ds, p, E, js, u, i, w, asks.of(q, f, ds, p, E, u, i, h), o, ih)
-    case Fs.Turn.none{}:
-      no.answer(Till(Con{r, rest}, ds, u, i, Nt.End.none{}), o)
-    case Fs.Turn.wrong{}:
-      no.answer(Till(Con{r, rest}, ds, u, i, Nt.End.wrong{}), o)
-    case Fs.Turn.more{}:
-      no.answer(Till(Con{r, rest}, ds, u, i, Nt.End.more{}), o)
-
-def sound.nil(t: Fs.Turn, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, h: Known(t, ds, p, E, u, i), o: R.True(Bp.End.is_answer(Fs.Flow.turns(Nil{}, t, m, Fs.Prog.blocks(p))))) -> Till(Nil{}, ds, u, i, Fs.Flow.turns(Nil{}, t, m, Fs.Prog.blocks(p))):
-  match t:
-    case Fs.Turn.halt{+a}:
-      till.halt(Nil{}, a, ds, u, i, halts.of(a, ds, p, E, u, i, h))
-    case Fs.Turn.ask{+q, +f}:
-      till.last(q, f, ds, p, E, u, i, asks.of(q, f, ds, p, E, u, i, h))
-    case Fs.Turn.none{}:
-      no.answer(Till(Nil{}, ds, u, i, Nt.End.none{}), o)
-    case Fs.Turn.wrong{}:
-      no.answer(Till(Nil{}, ds, u, i, Nt.End.wrong{}), o)
-    case Fs.Turn.more{}:
-      no.answer(Till(Nil{}, ds, u, i, Nt.End.more{}), o)
-
 def sound.all(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +a: Of(ds, p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +w: Nu.Waits(js, u, ds), h: B.Waiting(k, u, E, p), +i: List<&2, Word(8n)>,
   o: R.True(Bp.End.is_answer(Fs.Flow.turns(rs, Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), m, Fs.Prog.blocks(p))))) -> Till(rs, ds, u, i, Fs.Flow.turns(rs, Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), m, Fs.Prog.blocks(p))):
   match rs:
     case Nil{}:
       +t = Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)
-      sound.nil(t, m, ds, p, E, u, i, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o)
+      {\{Fs.Turn.halt: +a4 => h5 => o2 => till.halt(Nil{}, a4, ds, u, i, halts.of(a4, ds, p, E, u, i, h5)); \{Fs.Turn.ask: +q2 => +f => h5 => o2 => {\{Tuple: +j2 => \{Tuple: +g => \{Tuple: e02 => _ => (+e2 = {e02 : {Nu.Book.turn(j2, ds, u, i) == Nu.Turn.ask{q2, g} : Nu.Turn}}; (j2, k3 => l2 => (%Equal.sym(Nu.Turn, Nu.Book.turn(k3, ds, u, i), Nu.Turn.ask{q2, g}, turn.later(j2, k3, ds, u, i, Nu.Turn.ask{q2, g}, e2, {==}, l2)) : {Nu.Book.turns(Nil{}, _, k3, ds) == Nt.End.yield{[q2]} : Nt.End}; {==}))); \{}}; \{}}; \{}} : @h2: Asks(q2, f, ds, p, E, u, i) -> Till(Nil{}, ds, u, i, Nt.End.yield{[q2]})}(asks.of(q2, f, ds, p, E, u, i, h5)); \{Fs.Turn.none: h5 => o2 => no.answer(Till(Nil{}, ds, u, i, Nt.End.none{}), o2); \{Fs.Turn.wrong: h5 => o2 => no.answer(Till(Nil{}, ds, u, i, Nt.End.wrong{}), o2); \{Fs.Turn.more: h5 => o2 => no.answer(Till(Nil{}, ds, u, i, Nt.End.more{}), o2); \{}}}}}} : @t3: Fs.Turn -> @h5: Known(t3, ds, p, E, u, i) -> @o2: R.True(Bp.End.is_answer(Fs.Flow.turns(Nil{}, t3, m, Fs.Prog.blocks(p)))) -> Till(Nil{}, ds, u, i, Fs.Flow.turns(Nil{}, t3, m, Fs.Prog.blocks(p)))}(t, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o)
     case Con{+r, +rest}:
       +t = Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)
-      sound.con(t, m, r, rest, ds, p, E, js, u, i, w, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o,
-        f => g => +w2 => h2 => o2 => sound.all(rest, m, ds, p, E, a, Con{i, js}, Some{f}, Some{g}, w2, h2, r, o2))
-
-# The program is never wrong
-# --------------------------
-
-def safe.nil(t: Fs.Turn, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, h: Known(t, ds, p, E, u, i), o: R.True(is_wrong(Fs.Flow.turns(Nil{}, t, m, Fs.Prog.blocks(p))))) -> Empty:
-  match t:
-    case Fs.Turn.halt{_}:
-      K.ff(Empty, o)
-    case Fs.Turn.ask{_, _}:
-      K.ff(Empty, o)
-    case Fs.Turn.none{}:
-      K.ff(Empty, o)
-    case Fs.Turn.wrong{}:
-      (_, g) = h
-      g
-    case Fs.Turn.more{}:
-      K.ff(Empty, o)
+      {\{Fs.Turn.halt: +a3 => h4 => o3 => till.halt(Con{r, rest}, a3, ds, u, i, halts.of(a3, ds, p, E, u, i, h4)); \{Fs.Turn.ask: +q => +f3 => h4 => o3 => {\{Tuple: +j => \{Tuple: +g2 => \{Tuple: e0 => h3 => (+e = {e0 : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g2} : Nu.Turn}}; +x = Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f3}, r), m, Fs.Prog.blocks(p)); {\{Tuple: +n => f2 => (Nat.add(j, n), k2 => +l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k2, ds, u, i), Nu.Turn.ask{q, g2}, turn.later(j, k2, ds, u, i, Nu.Turn.ask{q, g2}, e, {==}, T.le.trans(j, Nat.add(j, n), k2, M.add.le.l(j, n), l))) : {Nu.Book.turns(Con{r, rest}, _, k2, ds) == Nt.End.after(q, x) : Nt.End}; (%Equal.sym(Nt.End, Nu.Book.turns(rest, Nu.Book.turn(k2, ds, Some{g2}, r), k2, ds), x, f2(k2, T.le.trans(n, Nat.add(j, n), k2, T.le.more(j, n), l))) : {Nt.End.after(q, _) == Nt.End.after(q, x) : Nt.End}; {==}))); \{}} : @h22: Till(rest, ds, Some{g2}, r, x) -> Till(Con{r, rest}, ds, u, i, Nt.End.after(q, x))}(sound.all(rest, m, ds, p, E, a, Con{i, js}, Some{f3}, Some{g2}, waits.next(js, u, ds, i, j, q, g2, w, e), h3, r, after.answer(q, x, o3)))); \{}}; \{}}; \{}} : @a2: Asks(q, f3, ds, p, E, u, i) -> Till(Con{r, rest}, ds, u, i, Nt.End.after(q, Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f3}, r), m, Fs.Prog.blocks(p))))}(asks.of(q, f3, ds, p, E, u, i, h4)); \{Fs.Turn.none: h4 => o3 => no.answer(Till(Con{r, rest}, ds, u, i, Nt.End.none{}), o3); \{Fs.Turn.wrong: h4 => o3 => no.answer(Till(Con{r, rest}, ds, u, i, Nt.End.wrong{}), o3); \{Fs.Turn.more: h4 => o3 => no.answer(Till(Con{r, rest}, ds, u, i, Nt.End.more{}), o3); \{}}}}}} : @t2: Fs.Turn -> @h4: Known(t2, ds, p, E, u, i) -> @o3: R.True(Bp.End.is_answer(Fs.Flow.turns(Con{r, rest}, t2, m, Fs.Prog.blocks(p)))) -> Till(Con{r, rest}, ds, u, i, Fs.Flow.turns(Con{r, rest}, t2, m, Fs.Prog.blocks(p)))}(t, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o)
 
 # the claim for the turns after the answer r
 def AfterSafe(+m: Nat, -r: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, -E: D.Env, js: List<&2, List<&2, Word(8n)>>) -> Type:
   @+f: Fl.Val -> @+g: Cd.Val -> @w: Nu.Waits(js, Some{g}, ds) -> @h: B.Waiting(Some{f}, Some{g}, E, p) -> @o: R.True(is_wrong(Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p)))) -> Empty
-
-def safe.next(+m: Nat, +q: List<&2, Word(8n)>, +f: Fl.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  a: Asks(q, f, ds, p, E, u, i), o: R.True(is_wrong(Nt.End.after(q, Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p))))), ih: AfterSafe(m, r, rest, ds, p, E, Con{i, js})) -> Empty:
-  (+j, (+g, (e, h))) = a
-  ih(f, g, waits.next(js, u, ds, i, j, q, g, w, e), h, after.wrong(q, Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f}, r), m, Fs.Prog.blocks(p)), o))
-
-def safe.con(t: Fs.Turn, +m: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  h: Known(t, ds, p, E, u, i), o: R.True(is_wrong(Fs.Flow.turns(Con{r, rest}, t, m, Fs.Prog.blocks(p)))), ih: AfterSafe(m, r, rest, ds, p, E, Con{i, js})) -> Empty:
-  match t:
-    case Fs.Turn.halt{_}:
-      K.ff(Empty, o)
-    case Fs.Turn.ask{+q, +f}:
-      safe.next(m, q, f, r, rest, ds, p, E, js, u, i, w, asks.of(q, f, ds, p, E, u, i, h), o, ih)
-    case Fs.Turn.none{}:
-      K.ff(Empty, o)
-    case Fs.Turn.wrong{}:
-      (_, g) = h
-      g
-    case Fs.Turn.more{}:
-      K.ff(Empty, o)
 
 def safe.all(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +a: Of(ds, p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +w: Nu.Waits(js, u, ds), h: B.Waiting(k, u, E, p), +i: List<&2, Word(8n)>,
   o: R.True(is_wrong(Fs.Flow.turns(rs, Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), m, Fs.Prog.blocks(p))))) -> Empty:
   match rs:
     case Nil{}:
       +t = Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)
-      safe.nil(t, m, ds, p, E, u, i, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o)
+      {\{Fs.Turn.halt: _ => h3 => o3 => K.ff(Empty, o3); \{Fs.Turn.ask: _ => _ => h3 => o3 => K.ff(Empty, o3); \{Fs.Turn.none: h3 => o3 => K.ff(Empty, o3); \{Fs.Turn.wrong: \{Tuple: _ => g2 => o3 => g2; \{}}; \{Fs.Turn.more: h3 => o3 => K.ff(Empty, o3); \{}}}}}} : @t2: Fs.Turn -> @h3: Known(t2, ds, p, E, u, i) -> @o3: R.True(is_wrong(Fs.Flow.turns(Nil{}, t2, m, Fs.Prog.blocks(p)))) -> Empty}(t, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o)
     case Con{+r, +rest}:
       +t = Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)
-      safe.con(t, m, r, rest, ds, p, E, js, u, i, w, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o,
-        f => g => +w2 => h2 => o2 => safe.all(rest, m, ds, p, E, a, Con{i, js}, Some{f}, Some{g}, w2, h2, r, o2))
+      {\{Fs.Turn.halt: _ => h4 => o4 => K.ff(Empty, o4); \{Fs.Turn.ask: +q => +f2 => h4 => o4 => {\{Tuple: +j => \{Tuple: +g22 => \{Tuple: e => h32 => safe.all(rest, m, ds, p, E, a, Con{i, js}, Some{f2}, Some{g22}, waits.next(js, u, ds, i, j, q, g22, w, e), h32, r, {\{Nt.End.halt: _ => _ => h22 => h22; \{Nt.End.yield: _ => h22 => h22; \{Nt.End.memory: h22 => h22; \{Nt.End.none: h22 => h22; \{Nt.End.trap: h22 => h22; \{Nt.End.wrong: h22 => {==}; \{Nt.End.more: h22 => h22; \{}}}}}}}} : @e2: Nt.End -> @h22: R.True(is_wrong(Nt.End.after(q, e2))) -> R.True(is_wrong(e2))}(Fs.Flow.turns(rest, Fs.Flow.turn(m, Fs.Prog.blocks(p), Some{f2}, r), m, Fs.Prog.blocks(p)), o4)); \{}}; \{}}; \{}} : @a2: Asks(q, f2, ds, p, E, u, i) -> Empty}(asks.of(q, f2, ds, p, E, u, i, h4)); \{Fs.Turn.none: h4 => o4 => K.ff(Empty, o4); \{Fs.Turn.wrong: \{Tuple: _ => g3 => o4 => g3; \{}}; \{Fs.Turn.more: h4 => o4 => K.ff(Empty, o4); \{}}}}}} : @t3: Fs.Turn -> @h4: Known(t3, ds, p, E, u, i) -> @o4: R.True(is_wrong(Fs.Flow.turns(Con{r, rest}, t3, m, Fs.Prog.blocks(p)))) -> Empty}(t, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), o)
 
 # What the plain code answers, the program does
 # ---------------------------------------------
@@ -374,121 +237,39 @@ def knownk.of(t: Nu.Turn, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, o: Of(d
 def HaltsK(-a: List<&2, Word(8n)>, -p: Fs.Prog, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, Nat, m => {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == Fs.Turn.halt{a} : Fs.Turn}>
 
-def haltsk.at(b: Fs.Turn, +a: List<&2, Word(8n)>, -p: Fs.Prog, -E: D.Env, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, +m: Nat, e: {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == b : Fs.Turn}, h: B.Turn.same(b, Nu.Turn.halt{a}, E, p)) -> HaltsK(a, p, k, i):
-  match b:
-    case Fs.Turn.halt{_}:
-      (m, (%h : {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == Fs.Turn.halt{_} : Fs.Turn}; e))
-    case Fs.Turn.ask{_, _}:
-      Empty.absurd(HaltsK(a, p, k, i), h)
-    case Fs.Turn.none{}:
-      Empty.absurd(HaltsK(a, p, k, i), h)
-    case Fs.Turn.wrong{}:
-      Empty.absurd(HaltsK(a, p, k, i), h)
-    case Fs.Turn.more{}:
-      Empty.absurd(HaltsK(a, p, k, i), h)
-
 def haltsk.of(+a: List<&2, Word(8n)>, +p: Fs.Prog, -E: D.Env, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: KnownK(Nu.Turn.halt{a}, p, E, k, i)) -> HaltsK(a, p, k, i):
   (+m, g) = h
-  haltsk.at(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), a, p, E, k, i, m, {==}, g)
+  {\{Fs.Turn.halt: _ => e2 => h2 => (m, (%h2 : {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == Fs.Turn.halt{_} : Fs.Turn}; e2)); \{Fs.Turn.ask: _ => _ => e2 => h2 => Empty.absurd(HaltsK(a, p, k, i), h2); \{Fs.Turn.none: e2 => h2 => Empty.absurd(HaltsK(a, p, k, i), h2); \{Fs.Turn.wrong: e2 => h2 => Empty.absurd(HaltsK(a, p, k, i), h2); \{Fs.Turn.more: e2 => h2 => Empty.absurd(HaltsK(a, p, k, i), h2); \{}}}}}} : @b2: Fs.Turn -> @e2: {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == b2 : Fs.Turn} -> @h2: B.Turn.same(b2, Nu.Turn.halt{a}, E, p) -> HaltsK(a, p, k, i)}(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), {==}, g)
 
 def AsksK(-q: List<&2, Word(8n)>, -g: Cd.Val, -p: Fs.Prog, -E: D.Env, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>) -> Data:
   Sigma<&2, &2, Nat, m => Sigma<&2, &2, Fl.Val, f => R.P2({Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == Fs.Turn.ask{q, f} : Fs.Turn}, B.Waiting(Some{f}, Some{g}, E, p))>>
 
-def asksk.at(b: Fs.Turn, +q: List<&2, Word(8n)>, -g: Cd.Val, -p: Fs.Prog, -E: D.Env, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, +m: Nat, e: {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == b : Fs.Turn}, h: B.Turn.same(b, Nu.Turn.ask{q, g}, E, p)) -> AsksK(q, g, p, E, k, i):
-  match b:
-    case Fs.Turn.ask{_, +f}:
-      (eq, w) = h
-      (m, (f, ((%eq : {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == Fs.Turn.ask{_, f} : Fs.Turn}; e), w)))
-    case Fs.Turn.halt{_}:
-      Empty.absurd(AsksK(q, g, p, E, k, i), h)
-    case Fs.Turn.none{}:
-      Empty.absurd(AsksK(q, g, p, E, k, i), h)
-    case Fs.Turn.wrong{}:
-      Empty.absurd(AsksK(q, g, p, E, k, i), h)
-    case Fs.Turn.more{}:
-      Empty.absurd(AsksK(q, g, p, E, k, i), h)
-
 def asksk.of(+q: List<&2, Word(8n)>, +g: Cd.Val, +p: Fs.Prog, -E: D.Env, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: KnownK(Nu.Turn.ask{q, g}, p, E, k, i)) -> AsksK(q, g, p, E, k, i):
   (+m, w) = h
-  asksk.at(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), q, g, p, E, k, i, m, {==}, w)
+  {\{Fs.Turn.ask: _ => +f => e2 => \{Tuple: eq => w2 => (m, (f, ((%eq : {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == Fs.Turn.ask{_, f} : Fs.Turn}; e2), w2))); \{}}; \{Fs.Turn.halt: _ => e2 => h2 => Empty.absurd(AsksK(q, g, p, E, k, i), h2); \{Fs.Turn.none: e2 => h2 => Empty.absurd(AsksK(q, g, p, E, k, i), h2); \{Fs.Turn.wrong: e2 => h2 => Empty.absurd(AsksK(q, g, p, E, k, i), h2); \{Fs.Turn.more: e2 => h2 => Empty.absurd(AsksK(q, g, p, E, k, i), h2); \{}}}}}} : @b2: Fs.Turn -> @e2: {Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i) == b2 : Fs.Turn} -> @h2: B.Turn.same(b2, Nu.Turn.ask{q, g}, E, p) -> AsksK(q, g, p, E, k, i)}(Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), {==}, w)
 
 # from some number of steps on, the run of k ends with e
 def TillK(-rs: List<&2, List<&2, Word(8n)>>, -p: Fs.Prog, -k: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, -e: Nt.End) -> Type:
   Sigma<&2, &1, Nat, n => @+m: Nat -> @l: T.Le(n, m) -> {Fs.Flow.turns(rs, Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i), m, Fs.Prog.blocks(p)) == e : Nt.End}>
 
-def flow.halt(rs: List<&2, List<&2, Word(8n)>>, +a: List<&2, Word(8n)>, -m: Nat, -bs: List<&2, Fl.Block>) -> {Fs.Flow.turns(rs, Fs.Turn.halt{a}, m, bs) == Nt.End.halt{Nil{}, a} : Nt.End}:
-  match rs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def tillk.halt(+rs: List<&2, List<&2, Word(8n)>>, +a: List<&2, Word(8n)>, +p: Fs.Prog, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: HaltsK(a, p, k, i)) -> TillK(rs, p, k, i, Nt.End.halt{Nil{}, a}):
   (+n, +e) = h
   +bs = Fs.Prog.blocks(p)
-  (n, m => l => (%Equal.sym(Fs.Turn, Fs.Flow.turn(m, bs, k, i), Fs.Turn.halt{a}, flow.later(n, m, bs, k, i, Fs.Turn.halt{a}, e, {==}, l)) : {Fs.Flow.turns(rs, _, m, bs) == Nt.End.halt{Nil{}, a} : Nt.End}; flow.halt(rs, a, m, bs)))
-
-def tillk.last(+q: List<&2, Word(8n)>, -g: Cd.Val, +p: Fs.Prog, -E: D.Env, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: AsksK(q, g, p, E, k, i)) -> TillK(Nil{}, p, k, i, Nt.End.yield{[q]}):
-  (+n, (+f, (e0, _))) = h
-  +bs = Fs.Prog.blocks(p)
-  +e = {e0 : {Fs.Flow.turn(n, bs, k, i) == Fs.Turn.ask{q, f} : Fs.Turn}}
-  (n, m => l => (%Equal.sym(Fs.Turn, Fs.Flow.turn(m, bs, k, i), Fs.Turn.ask{q, f}, flow.later(n, m, bs, k, i, Fs.Turn.ask{q, f}, e, {==}, l)) : {Fs.Flow.turns(Nil{}, _, m, bs) == Nt.End.yield{[q]} : Nt.End}; {==}))
-
-def tillk.join(+q: List<&2, Word(8n)>, +f: Fl.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +p: Fs.Prog, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +j: Nat, +e: {Fs.Flow.turn(j, Fs.Prog.blocks(p), k, i) == Fs.Turn.ask{q, f} : Fs.Turn}, +x: Nt.End, h: TillK(rest, p, Some{f}, r, x)) ->
-  TillK(Con{r, rest}, p, k, i, Nt.End.after(q, x)):
-  (+n, c) = h
-  +bs = Fs.Prog.blocks(p)
-  (Nat.add(j, n), m => +l => (%Equal.sym(Fs.Turn, Fs.Flow.turn(m, bs, k, i), Fs.Turn.ask{q, f}, flow.later(j, m, bs, k, i, Fs.Turn.ask{q, f}, e, {==}, T.le.trans(j, Nat.add(j, n), m, M.add.le.l(j, n), l))) : {Fs.Flow.turns(Con{r, rest}, _, m, bs) == Nt.End.after(q, x) : Nt.End};
-    (%Equal.sym(Nt.End, Fs.Flow.turns(rest, Fs.Flow.turn(m, bs, Some{f}, r), m, bs), x, c(m, T.le.trans(n, Nat.add(j, n), m, T.le.more(j, n), l))) : {Nt.End.after(q, _) == Nt.End.after(q, x) : Nt.End}; {==})))
+  (n, m => l => (%Equal.sym(Fs.Turn, Fs.Flow.turn(m, bs, k, i), Fs.Turn.halt{a}, flow.later(n, m, bs, k, i, Fs.Turn.halt{a}, e, {==}, l)) : {Fs.Flow.turns(rs, _, m, bs) == Nt.End.halt{Nil{}, a} : Nt.End}; {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @rs2: List<&2, List<&2, Word(8n)>> -> {Fs.Flow.turns(rs2, Fs.Turn.halt{a}, m, bs) == Nt.End.halt{Nil{}, a} : Nt.End}}(rs)))
 
 def AfterK(+j: Nat, r: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, -p: Fs.Prog, -E: D.Env, js: List<&2, List<&2, Word(8n)>>) -> Type:
   @+f: Fl.Val -> @+g: Cd.Val -> @w: Nu.Waits(js, Some{g}, ds) -> @h: B.Waiting(Some{f}, Some{g}, E, p) -> @o: R.True(Bp.End.is_answer(Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g}, r), j, ds))) ->
     TillK(rest, p, Some{f}, r, Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g}, r), j, ds))
-
-def complete.next(+j: Nat, +q: List<&2, Word(8n)>, +g: Cd.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  a: AsksK(q, g, p, E, k, i), e: {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}, o: R.True(Bp.End.is_answer(Nt.End.after(q, Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g}, r), j, ds)))), ih: AfterK(j, r, rest, ds, p, E, Con{i, js})) ->
-  TillK(Con{r, rest}, p, k, i, Nt.End.after(q, Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g}, r), j, ds))):
-  (+n, (+f, (e0, h))) = a
-  +x = Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g}, r), j, ds)
-  tillk.join(q, f, r, rest, p, k, i, n, e0, x, ih(f, g, waits.next(js, u, ds, i, j, q, g, w, e), h, after.answer(q, x, o)))
-
-def complete.con(t: Nu.Turn, +j: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  h: KnownK(t, p, E, k, i), e: {Nu.Book.turn(j, ds, u, i) == t : Nu.Turn}, o: R.True(Bp.End.is_answer(Nu.Book.turns(Con{r, rest}, t, j, ds))), ih: AfterK(j, r, rest, ds, p, E, Con{i, js})) -> TillK(Con{r, rest}, p, k, i, Nu.Book.turns(Con{r, rest}, t, j, ds)):
-  match t:
-    case Nu.Turn.halt{+a}:
-      tillk.halt(Con{r, rest}, a, p, k, i, haltsk.of(a, p, E, k, i, h))
-    case Nu.Turn.ask{+q, +g}:
-      complete.next(j, q, g, r, rest, ds, p, E, js, k, u, i, w, asksk.of(q, g, p, E, k, i, h), e, o, ih)
-    case Nu.Turn.none{}:
-      no.answer(TillK(Con{r, rest}, p, k, i, Nt.End.none{}), o)
-    case Nu.Turn.wrong{}:
-      no.answer(TillK(Con{r, rest}, p, k, i, Nt.End.wrong{}), o)
-    case Nu.Turn.more{}:
-      no.answer(TillK(Con{r, rest}, p, k, i, Nt.End.more{}), o)
-
-def complete.nil(t: Nu.Turn, +j: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: KnownK(t, p, E, k, i), o: R.True(Bp.End.is_answer(Nu.Book.turns(Nil{}, t, j, ds)))) -> TillK(Nil{}, p, k, i, Nu.Book.turns(Nil{}, t, j, ds)):
-  match t:
-    case Nu.Turn.halt{+a}:
-      tillk.halt(Nil{}, a, p, k, i, haltsk.of(a, p, E, k, i, h))
-    case Nu.Turn.ask{+q, +g}:
-      tillk.last(q, g, p, E, k, i, asksk.of(q, g, p, E, k, i, h))
-    case Nu.Turn.none{}:
-      no.answer(TillK(Nil{}, p, k, i, Nt.End.none{}), o)
-    case Nu.Turn.wrong{}:
-      no.answer(TillK(Nil{}, p, k, i, Nt.End.wrong{}), o)
-    case Nu.Turn.more{}:
-      no.answer(TillK(Nil{}, p, k, i, Nt.End.more{}), o)
 
 def complete.all(rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +a: Of(ds, p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +w: Nu.Waits(js, u, ds), h: B.Waiting(k, u, E, p), +i: List<&2, Word(8n)>,
   o: R.True(Bp.End.is_answer(Nu.Book.turns(rs, Nu.Book.turn(j, ds, u, i), j, ds)))) -> TillK(rs, p, k, i, Nu.Book.turns(rs, Nu.Book.turn(j, ds, u, i), j, ds)):
   match rs:
     case Nil{}:
       +t = Nu.Book.turn(j, ds, u, i)
-      complete.nil(t, j, ds, p, E, k, i, knownk.of(t, ds, p, E, a, js, k, u, w, h, i, j, {==}), o)
+      {\{Nu.Turn.halt: +a4 => h5 => o2 => tillk.halt(Nil{}, a4, p, k, i, haltsk.of(a4, p, E, k, i, h5)); \{Nu.Turn.ask: +q2 => +g => h5 => o2 => {\{Tuple: +n3 => \{Tuple: +f => \{Tuple: e02 => _ => (+bs2 = Fs.Prog.blocks(p); +e = {e02 : {Fs.Flow.turn(n3, bs2, k, i) == Fs.Turn.ask{q2, f} : Fs.Turn}}; (n3, m2 => l2 => (%Equal.sym(Fs.Turn, Fs.Flow.turn(m2, bs2, k, i), Fs.Turn.ask{q2, f}, flow.later(n3, m2, bs2, k, i, Fs.Turn.ask{q2, f}, e, {==}, l2)) : {Fs.Flow.turns(Nil{}, _, m2, bs2) == Nt.End.yield{[q2]} : Nt.End}; {==}))); \{}}; \{}}; \{}} : @h2: AsksK(q2, g, p, E, k, i) -> TillK(Nil{}, p, k, i, Nt.End.yield{[q2]})}(asksk.of(q2, g, p, E, k, i, h5)); \{Nu.Turn.none: h5 => o2 => no.answer(TillK(Nil{}, p, k, i, Nt.End.none{}), o2); \{Nu.Turn.wrong: h5 => o2 => no.answer(TillK(Nil{}, p, k, i, Nt.End.wrong{}), o2); \{Nu.Turn.more: h5 => o2 => no.answer(TillK(Nil{}, p, k, i, Nt.End.more{}), o2); \{}}}}}} : @t3: Nu.Turn -> @h5: KnownK(t3, p, E, k, i) -> @o2: R.True(Bp.End.is_answer(Nu.Book.turns(Nil{}, t3, j, ds))) -> TillK(Nil{}, p, k, i, Nu.Book.turns(Nil{}, t3, j, ds))}(t, knownk.of(t, ds, p, E, a, js, k, u, w, h, i, j, {==}), o)
     case Con{+r, +rest}:
       +t = Nu.Book.turn(j, ds, u, i)
-      complete.con(t, j, r, rest, ds, p, E, js, k, u, i, w, knownk.of(t, ds, p, E, a, js, k, u, w, h, i, j, {==}), {==}, o,
-        f => g => +w2 => h2 => o2 => complete.all(rest, j, ds, p, E, a, Con{i, js}, Some{f}, Some{g}, w2, h2, r, o2))
+      {\{Nu.Turn.halt: +a3 => h4 => e2 => o3 => tillk.halt(Con{r, rest}, a3, p, k, i, haltsk.of(a3, p, E, k, i, h4)); \{Nu.Turn.ask: +q => +g2 => h4 => e2 => o3 => {\{Tuple: +n => \{Tuple: +f2 => \{Tuple: e0 => h3 => (+x = Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g2}, r), j, ds); {\{Tuple: +n2 => c => (+bs = Fs.Prog.blocks(p); (Nat.add(n, n2), m => +l => (%Equal.sym(Fs.Turn, Fs.Flow.turn(m, bs, k, i), Fs.Turn.ask{q, f2}, flow.later(n, m, bs, k, i, Fs.Turn.ask{q, f2}, e0, {==}, T.le.trans(n, Nat.add(n, n2), m, M.add.le.l(n, n2), l))) : {Fs.Flow.turns(Con{r, rest}, _, m, bs) == Nt.End.after(q, x) : Nt.End}; (%Equal.sym(Nt.End, Fs.Flow.turns(rest, Fs.Flow.turn(m, bs, Some{f2}, r), m, bs), x, c(m, T.le.trans(n2, Nat.add(n, n2), m, T.le.more(n, n2), l))) : {Nt.End.after(q, _) == Nt.End.after(q, x) : Nt.End}; {==})))); \{}} : @h22: TillK(rest, p, Some{f2}, r, x) -> TillK(Con{r, rest}, p, k, i, Nt.End.after(q, x))}(complete.all(rest, j, ds, p, E, a, Con{i, js}, Some{f2}, Some{g2}, waits.next(js, u, ds, i, j, q, g2, w, e2), h3, r, after.answer(q, x, o3)))); \{}}; \{}}; \{}} : @a2: AsksK(q, g2, p, E, k, i) -> TillK(Con{r, rest}, p, k, i, Nt.End.after(q, Nu.Book.turns(rest, Nu.Book.turn(j, ds, Some{g2}, r), j, ds)))}(asksk.of(q, g2, p, E, k, i, h4)); \{Nu.Turn.none: h4 => e2 => o3 => no.answer(TillK(Con{r, rest}, p, k, i, Nt.End.none{}), o3); \{Nu.Turn.wrong: h4 => e2 => o3 => no.answer(TillK(Con{r, rest}, p, k, i, Nt.End.wrong{}), o3); \{Nu.Turn.more: h4 => e2 => o3 => no.answer(TillK(Con{r, rest}, p, k, i, Nt.End.more{}), o3); \{}}}}}} : @t2: Nu.Turn -> @h4: KnownK(t2, p, E, k, i) -> @e2: {Nu.Book.turn(j, ds, u, i) == t2 : Nu.Turn} -> @o3: R.True(Bp.End.is_answer(Nu.Book.turns(Con{r, rest}, t2, j, ds))) -> TillK(Con{r, rest}, p, k, i, Nu.Book.turns(Con{r, rest}, t2, j, ds))}(t, knownk.of(t, ds, p, E, a, js, k, u, w, h, i, j, {==}), {==}, o)
 
 # What the program holds
 # ----------------------
@@ -523,12 +304,6 @@ def words.mono(n: Nat, m: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, l: T.Le(n, m))
     case 1n+_ 1n+_ Cd.Step.wrong{}:
       {==}
 
-def turn.mono(+n: Nat, +m: Nat, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, l: T.Le(n, m)) -> T.Le(Nu.Turn.words(n, ds, u, i), Nu.Turn.words(m, ds, u, i)):
-  +a = Nu.Start.words(u, i)
-  +b = Nu.Run.words(n, Nv.Book.code(ds), Nu.Turn.start(u, ds, i))
-  +c = Nu.Run.words(m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i))
-  max.le(a, b, Nat.max(a, c), Rk.max.l(a, c), T.le.trans(b, c, Nat.max(a, c), words.mono(n, m, Nv.Book.code(ds), Nu.Turn.start(u, ds, i), l), Rk.max.r(a, c)))
-
 # from some number of steps on, the session of u holds w words but for 8
 def Holds(-w: Nat, rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> Type:
   Sigma<&2, &1, Nat, n => @+k: Nat -> @l: T.Le(n, k) -> T.Le(w, 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))>
@@ -540,21 +315,15 @@ def Rest(-w: Nat, rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: M
 def holds.join(+v: Nat, +w: Nat, +rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, a: Sigma<&2, &2, Nat, j => T.Le(v, 8n+Nu.Turn.words(j, ds, u, i))>, b: Rest(w, rs, ds, u, i)) -> Holds(Nat.max(v, w), rs, ds, u, i):
   (+j, +g) = a
   (+n, f) = b
-  (Nat.add(j, n), k => +l => max.le(v, w, 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
+  (Nat.add(j, n), +k => +l => max.le(v, w, 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
     T.le.trans(v, 8n+Nu.Turn.words(j, ds, u, i), 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)), g,
       T.le.trans(Nu.Turn.words(j, ds, u, i), Nu.Turn.words(k, ds, u, i), Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
-        turn.mono(j, k, ds, u, i, T.le.trans(j, Nat.add(j, n), k, M.add.le.l(j, n), l)), Rk.max.l(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))),
+        (+a2 = Nu.Start.words(u, i); +b2 = Nu.Run.words(j, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)); +c = Nu.Run.words(k, Nv.Book.code(ds), Nu.Turn.start(u, ds, i)); max.le(a2, b2, Nat.max(a2, c), Rk.max.l(a2, c), T.le.trans(b2, c, Nat.max(a2, c), words.mono(j, k, Nv.Book.code(ds), Nu.Turn.start(u, ds, i), T.le.trans(j, Nat.add(j, n), k, M.add.le.l(j, n), l)), Rk.max.r(a2, c)))), Rk.max.l(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))),
     T.le.trans(w, 8n+Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds), 8n+Nat.max(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)),
       f(k, T.le.trans(n, Nat.add(j, n), k, T.le.more(j, n), l)), Rk.max.r(Nu.Turn.words(k, ds, u, i), Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))))
 
 def rest.none(+rs: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> Rest(0n, rs, ds, u, i):
   (0n, k => l => T.le.zero(8n+Nu.Book.turns.words(rs, Nu.Book.turn(k, ds, u, i), k, ds)))
-
-def rest.ask(+w: Nat, +q: List<&2, Word(8n)>, +g: Cd.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, +j: Nat, +e: {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}, h: Holds(w, rest, ds, Some{g}, r)) ->
-  Rest(w, Con{r, rest}, ds, u, i):
-  (+n, f) = h
-  (Nat.add(j, n), k => +l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k, ds, u, i), Nu.Turn.ask{q, g}, turn.later(j, k, ds, u, i, Nu.Turn.ask{q, g}, e, {==}, T.le.trans(j, Nat.add(j, n), k, M.add.le.l(j, n), l))) : T.Le(w, 8n+Nu.Book.turns.words(Con{r, rest}, _, k, ds));
-    f(k, T.le.trans(n, Nat.add(j, n), k, T.le.more(j, n), l))))
 
 # the words of the turns from the one of k on
 def Flow.held(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +bs: List<&2, Fl.Block>, +k: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>) -> Nat:
@@ -562,26 +331,6 @@ def Flow.held(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +bs: List<&2, Fl.Block>
 
 def AfterWords(+m: Nat, +r: List<&2, Word(8n)>, rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, -E: D.Env, js: List<&2, List<&2, Word(8n)>>) -> Type:
   @+f: Fl.Val -> @+g: Cd.Val -> @w: Nu.Waits(js, Some{g}, ds) -> @h: B.Waiting(Some{f}, Some{g}, E, p) -> Holds(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f}, r), rest, ds, Some{g}, r)
-
-def rest.next(+m: Nat, +q: List<&2, Word(8n)>, +f: Fl.Val, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  a: Asks(q, f, ds, p, E, u, i), ih: AfterWords(m, r, rest, ds, p, E, Con{i, js})) -> Rest(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f}, r), Con{r, rest}, ds, u, i):
-  (+j, (+g, (e0, h))) = a
-  +e = {e0 : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g} : Nu.Turn}}
-  rest.ask(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f}, r), q, g, r, rest, ds, u, i, j, e, ih(f, g, waits.next(js, u, ds, i, j, q, g, w, e), h))
-
-def rest.of(t: Fs.Turn, +m: Nat, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +js: List<&2, List<&2, Word(8n)>>, +u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Nu.Waits(js, u, ds),
-  h: Known(t, ds, p, E, u, i), ih: AfterWords(m, r, rest, ds, p, E, Con{i, js})) -> Rest(Fs.Flow.turns.words(Con{r, rest}, t, m, Fs.Prog.blocks(p)), Con{r, rest}, ds, u, i):
-  match t:
-    case Fs.Turn.ask{+q, +f}:
-      rest.next(m, q, f, r, rest, ds, p, E, js, u, i, w, asks.of(q, f, ds, p, E, u, i, h), ih)
-    case Fs.Turn.halt{_}:
-      rest.none(Con{r, rest}, ds, u, i)
-    case Fs.Turn.none{}:
-      rest.none(Con{r, rest}, ds, u, i)
-    case Fs.Turn.wrong{}:
-      rest.none(Con{r, rest}, ds, u, i)
-    case Fs.Turn.more{}:
-      rest.none(Con{r, rest}, ds, u, i)
 
 def words.all(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +ds: List<&2, Bk.Def>, +p: Fs.Prog, +E: D.Env, +a: Of(ds, p, E), +js: List<&2, List<&2, Word(8n)>>, +k: Maybe<&2, Fl.Val>, +u: Maybe<&2, Cd.Val>, +w: Nu.Waits(js, u, ds), +h: B.Waiting(k, u, E, p), +i: List<&2, Word(8n)>) ->
   Holds(Flow.held(rs, m, Fs.Prog.blocks(p), k, i), rs, ds, u, i):
@@ -591,4 +340,4 @@ def words.all(rs: List<&2, List<&2, Word(8n)>>, +m: Nat, +ds: List<&2, Bk.Def>, 
     case Con{+r, +rest}:
       +t = Fs.Flow.turn(m, Fs.Prog.blocks(p), k, i)
       holds.join(Fs.Turn.words(m, Fs.Prog.blocks(p), k, i), Fs.Flow.turns.words(rs, t, m, Fs.Prog.blocks(p)), rs, ds, u, i, of.words(ds, p, E, a)(js, k, u, w, h, i, m),
-        rest.of(t, m, r, rest, ds, p, E, js, u, i, w, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==}), f => g => +w2 => +h2 => words.all(rest, m, ds, p, E, a, Con{i, js}, Some{f}, Some{g}, w2, h2, r)))
+        {\{Fs.Turn.ask: +q => +f3 => h4 => {\{Tuple: +j => \{Tuple: +g2 => \{Tuple: e0 => h3 => (+e = {e0 : {Nu.Book.turn(j, ds, u, i) == Nu.Turn.ask{q, g2} : Nu.Turn}}; {\{Tuple: +n => f2 => (Nat.add(j, n), k2 => +l => (%Equal.sym(Nu.Turn, Nu.Book.turn(k2, ds, u, i), Nu.Turn.ask{q, g2}, turn.later(j, k2, ds, u, i, Nu.Turn.ask{q, g2}, e, {==}, T.le.trans(j, Nat.add(j, n), k2, M.add.le.l(j, n), l))) : T.Le(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f3}, r), 8n+Nu.Book.turns.words(Con{r, rest}, _, k2, ds)); f2(k2, T.le.trans(n, Nat.add(j, n), k2, T.le.more(j, n), l)))); \{}} : @h22: Holds(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f3}, r), rest, ds, Some{g2}, r) -> Rest(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f3}, r), Con{r, rest}, ds, u, i)}(words.all(rest, m, ds, p, E, a, Con{i, js}, Some{f3}, Some{g2}, waits.next(js, u, ds, i, j, q, g2, w, e), h3, r))); \{}}; \{}}; \{}} : @a2: Asks(q, f3, ds, p, E, u, i) -> Rest(Flow.held(rest, m, Fs.Prog.blocks(p), Some{f3}, r), Con{r, rest}, ds, u, i)}(asks.of(q, f3, ds, p, E, u, i, h4)); \{Fs.Turn.halt: _ => h4 => rest.none(Con{r, rest}, ds, u, i); \{Fs.Turn.none: h4 => rest.none(Con{r, rest}, ds, u, i); \{Fs.Turn.wrong: h4 => rest.none(Con{r, rest}, ds, u, i); \{Fs.Turn.more: h4 => rest.none(Con{r, rest}, ds, u, i); \{}}}}}} : @t2: Fs.Turn -> @h4: Known(t2, ds, p, E, u, i) -> Rest(Fs.Flow.turns.words(Con{r, rest}, t2, m, Fs.Prog.blocks(p)), Con{r, rest}, ds, u, i)}(t, known.of(t, ds, p, E, a, js, k, u, w, h, i, m, {==})))

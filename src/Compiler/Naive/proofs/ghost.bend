@@ -16,6 +16,7 @@ import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes4.bend as L
 import ./walk.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 type G is Data:
   G.lab{k: List<&2, Word(8n)>}
@@ -454,16 +455,6 @@ def mb.is(m: Maybe<&2, Bool>) -> Type:
 def mb.no(-X: Type, -b: Bool, e: {None{} == Some{b} : Maybe<&2, Bool>}) -> X:
   Empty.absurd(X, (%Equal.sym(Maybe<&2, Bool>, None{}, Some{b}, e) : mb.is(_); Unit{} : Empty))
 
-def mb.no2(-X: Type, -b: Bool, e: {Some{b} == None{} : Maybe<&2, Bool>}) -> X:
-  Empty.absurd(X, (%e : mb.is(_); Unit{} : Empty))
-
-def mb.get(m: Maybe<&2, Bool>) -> Bool:
-  match m:
-    case Some{b}:
-      b
-    case None{}:
-      True{}
-
 # a variable that is not tainted holds a value of Eval
 def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds), e: {List.get(&2, Bool, tns(es), i) == Some{False{}} : Maybe<&2, Bool>}) -> {full(ng(es, i)) == True{} : Bool}:
   match es:
@@ -471,7 +462,7 @@ def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds), e: {List.get(&2
       match i:
         case 0n:
           (hf, _, _) = h
-          (%Equal.cong(Maybe<&2, Bool>, Bool, m => mb.get(m), Some{t}, Some{False{}}, e) : {Bool.or(_, full(a)) == True{} : Bool};
+          (%Equal.cong(Maybe<&2, Bool>, Bool, m => By.maybe(Bool, m, m2 => Bool, True{}, b2 => b2), Some{t}, Some{False{}}, e) : {Bool.or(_, full(a)) == True{} : Bool};
             hf : {Bool.or(False{}, full(a)) == True{} : Bool})
         case 1n+p:
           (_, _, hb) = h
@@ -505,7 +496,7 @@ def ng.none(es: G, i: Nat, e: {List.get(&2, Bool, tns(es), i) == None{} : Maybe<
     case G.con{+t, +a, +b}:
       match i:
         case 0n:
-          mb.no2(Sigma<&2, &2, Nat, j => {a == G.bad{j} : G}>, t, e)
+          Empty.absurd(Sigma<&2, &2, Nat, j => {a == G.bad{j} : G}>, (%e : mb.is(_); Unit{} : Empty))
         case 1n+p:
           ng.none(b, p, e)
     case G.lab{_}:

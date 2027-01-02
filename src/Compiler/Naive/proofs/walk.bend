@@ -8,6 +8,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
+import ../../../Shared/proofs/split.bend as By
 
 type WR is Data:
   # a term that is no node, with its environment and the arguments left
@@ -74,21 +75,6 @@ def ev(w: WR) -> Maybe<Maybe<Bk.Term>>:
       None{}
 
 def ev.if(b: Bool, r: WR) -> {El.Eval.walk.if(b, ev(r)) == ev(WP.if(b, r)) : Maybe<Maybe<Bk.Term>>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def ev.pick(b: Bool, r: WR, s: WR) -> {El.Eval.walk.pick(b, ev(r), ev(s)) == ev(WP.pick(b, r, s)) : Maybe<Maybe<Bk.Term>>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def ev.app(b: Bool, r: WR, -u: Bk.Term, -e: List<&2, Bk.Term>, -ys: List<&2, El.Arg>) ->
-  {El.Eval.walk.app(b, ev(r), El.Term.spine(ys, El.Term.subst(u, e, 0n))) == ev(WP.app(b, r, u, e, ys)) : Maybe<Maybe<Bk.Term>>}:
   match b:
     case True{}:
       {==}
@@ -165,7 +151,7 @@ def wp.eval(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>) -> {El.Ev
                 {El.Eval.walk.if(El.Quan.live(q), El.Eval.walk.pick(b, _, El.Eval.walk(m, e, ys))) == ev(WP.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, ys)))) : Maybe<Maybe<Bk.Term>>}
               %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.walk(m, e, ys), ev(WP(m, e, ys)), wp.eval(m, e, ys)) :
                 {El.Eval.walk.if(El.Quan.live(q), El.Eval.walk.pick(b, ev(WP(h, e, rest)), _)) == ev(WP.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, ys)))) : Maybe<Maybe<Bk.Term>>}
-              %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.walk.pick(b, ev(WP(h, e, rest)), ev(WP(m, e, ys))), ev(WP.pick(b, WP(h, e, rest), WP(m, e, ys))), ev.pick(b, WP(h, e, rest), WP(m, e, ys))) :
+              %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.walk.pick(b, ev(WP(h, e, rest)), ev(WP(m, e, ys))), ev(WP.pick(b, WP(h, e, rest), WP(m, e, ys))), By.bool(b, b2 => {El.Eval.walk.pick(b2, ev(WP(h, e, rest)), ev(WP(m, e, ys))) == ev(WP.pick(b2, WP(h, e, rest), WP(m, e, ys))) : Maybe<Maybe<Bk.Term>>}, {==}, {==})) :
                 {El.Eval.walk.if(El.Quan.live(q), _) == ev(WP.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, ys)))) : Maybe<Maybe<Bk.Term>>}
               ev.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, ys)))
             case Bk.Term.Var{_}:
@@ -211,7 +197,7 @@ def wp.eval(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>) -> {El.Ev
           +u = {t : Bk.Term}
           %Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.walk(f, e, ys), ev(WP(f, e, ys)), wp.eval(f, e, ys)) :
             {El.Eval.walk.app(El.Term.takes(El.Term.head(f)), _, El.Term.spine(xs, El.Term.subst(u, e, 0n))) == ev(WP.app(El.Term.takes(El.Term.head(f)), WP(f, e, ys), u, e, xs)) : Maybe<Maybe<Bk.Term>>}
-          ev.app(El.Term.takes(El.Term.head(f)), WP(f, e, ys), u, e, xs)
+          By.bool(El.Term.takes(El.Term.head(f)), b3 => {El.Eval.walk.app(b3, ev(WP(f, e, ys)), El.Term.spine(xs, El.Term.subst(u, e, 0n))) == ev(WP.app(b3, WP(f, e, ys), u, e, xs)) : Maybe<Maybe<Bk.Term>>}, {==}, {==})
         case Bk.Term.Ref{_}:
           {==}
         case Bk.Term.Ann{_, _}:
@@ -310,21 +296,6 @@ def cont.if(b: Bool, r: WR, -ys: List<&2, El.Arg>) -> {WP.if(b, cont(r, ys)) == 
     case False{}:
       {==}
 
-def cont.pick(b: Bool, r: WR, s: WR, -ys: List<&2, El.Arg>) -> {WP.pick(b, cont(r, ys), cont(s, ys)) == cont(WP.pick(b, r, s), ys) : WR}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def cont.app(b: Bool, r: WR, -u: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, El.Arg>, -ys: List<&2, El.Arg>) ->
-  {WP.app(b, cont(r, ys), u, e, app(xs, ys)) == cont(WP.app(b, r, u, e, xs), ys) : WR}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def wp.app(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +ys: List<&2, El.Arg>) -> {WP(t, e, app(xs, ys)) == cont(WP(t, e, xs), ys) : WR}:
   match t:
     case Bk.Term.Lam{+p, +f}:
@@ -395,7 +366,7 @@ def wp.app(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +ys: List<
                 {WP.if(El.Quan.live(q), WP.pick(b, _, WP(m, e, app(zs, ys)))) == cont(WP.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, zs))), ys) : WR}
               %Equal.sym(WR, WP(m, e, app(zs, ys)), cont(WP(m, e, zs), ys), wp.app(m, e, zs, ys)) :
                 {WP.if(El.Quan.live(q), WP.pick(b, cont(WP(h, e, rest), ys), _)) == cont(WP.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, zs))), ys) : WR}
-              %Equal.sym(WR, WP.pick(b, cont(WP(h, e, rest), ys), cont(WP(m, e, zs), ys)), cont(WP.pick(b, WP(h, e, rest), WP(m, e, zs)), ys), cont.pick(b, WP(h, e, rest), WP(m, e, zs), ys)) :
+              %Equal.sym(WR, WP.pick(b, cont(WP(h, e, rest), ys), cont(WP(m, e, zs), ys)), cont(WP.pick(b, WP(h, e, rest), WP(m, e, zs)), ys), By.bool(b, b2 => {WP.pick(b2, cont(WP(h, e, rest), ys), cont(WP(m, e, zs), ys)) == cont(WP.pick(b2, WP(h, e, rest), WP(m, e, zs)), ys) : WR}, {==}, {==})) :
                 {WP.if(El.Quan.live(q), _) == cont(WP.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, zs))), ys) : WR}
               cont.if(El.Quan.live(q), WP.pick(b, WP(h, e, rest), WP(m, e, zs)), ys)
             case Bk.Term.Var{_}:
@@ -441,7 +412,7 @@ def wp.app(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, El.Arg>, +ys: List<
           +u = {t : Bk.Term}
           %Equal.sym(WR, WP(f, e, app(zs, ys)), cont(WP(f, e, zs), ys), wp.app(f, e, zs, ys)) :
             {WP.app(El.Term.takes(El.Term.head(f)), _, u, e, app(xs, ys)) == cont(WP.app(El.Term.takes(El.Term.head(f)), WP(f, e, zs), u, e, xs), ys) : WR}
-          cont.app(El.Term.takes(El.Term.head(f)), WP(f, e, zs), u, e, xs, ys)
+          By.bool(El.Term.takes(El.Term.head(f)), b3 => {WP.app(b3, cont(WP(f, e, zs), ys), u, e, app(xs, ys)) == cont(WP.app(b3, WP(f, e, zs), u, e, xs), ys) : WR}, {==}, {==})
         case Bk.Term.Ref{_}:
           {==}
         case Bk.Term.Ann{_, _}:

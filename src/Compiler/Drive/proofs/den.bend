@@ -22,6 +22,7 @@ import ../../Prims/impl.bend as Pm
 import ../../Build/impl.bend as Bd
 import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
+import ../../../Shared/proofs/split.bend as By
 
 # Constructors of K
 # -----------------
@@ -519,18 +520,11 @@ def Rt.gets(u: Nat) -> Fit:
     case _:
       Fit.terms{}
 
-def Rt.gets.or(t: Maybe<&2, Dr.Tpl>, u: Nat, other: Unit -> Fit) -> Fit:
-  match t:
-    case Some{_}:
-      Rt.gets(u)
-    case None{}:
-      other(Unit{})
-
 # what the block f gets
 def Fn.gets(E: Env, f: Nt.Fn) -> Fit:
   match E f:
     case Env{_, ts} Nt.Fn.rt{+u}:
-      Rt.gets.or(Rt.tpl(u), u, z => Specs.gets(ts, f))
+      By.maybe(Dr.Tpl, Rt.tpl(u), t => Fit, Specs.gets(ts, f), _ => Rt.gets(u))
     # the first arguments of a def, each one alone
     case _ Nt.Fn.def{Nt.Side.value{}, _, _}:
       Fit.terms{}

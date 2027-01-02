@@ -22,6 +22,7 @@ import ./ops_base.bend as Ob
 import ./ops_op.bend as Op
 import ./tests.bend as Ts
 import ./exp.bend as Ex
+import ../../../../Shared/proofs/split.bend as By
 
 # L8 Expression Witness Bridge
 # ============================
@@ -32,16 +33,6 @@ import ./exp.bend as Ex
 
 # Section 1: Label, Compat, and RefMatch helpers
 # ----------------------------------------------
-
-def bool.labels(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ob.BoolLabels(n):
-  match n hb:
-    case Re.Nums{_, _} hb0:
-      hb0
-
-def bools.ok(n: Re.Nums, hb: Ln.Bools(Ex.Nums.ls(n))) -> Ts.BoolsOk(n):
-  match n hb:
-    case Re.Nums{_, _} hb0:
-      hb0
 
 def labels.inj(n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n))) -> Ts.LabelsInj(n):
   match n hu:
@@ -219,135 +210,6 @@ def CalcNoLocalZ(c: Cd.Calc) -> Data:
     case Cd.Calc.two{_, _, _, _, z}:
       Ex.RefNoLocal(z)
 
-def prim.calc.no_local_z(p: Nt.Prim, +xr: Cd.Ref, +yr: Cd.Ref) -> CalcNoLocalZ(Cd.Prim.calc(p, xr, yr)):
-  match p:
-    case Nt.Prim.nat_add{}: Unit{}
-    case Nt.Prim.nat_sub{}: Unit{}
-    case Nt.Prim.nat_mul{}: Unit{}
-    case Nt.Prim.nat_double{}: Unit{}
-    case Nt.Prim.nat_pred{}: Unit{}
-    case Nt.Prim.nat_div{}: Unit{}
-    case Nt.Prim.nat_mod{}: Unit{}
-    case Nt.Prim.u32_add{}: Unit{}
-    case Nt.Prim.u32_sub{}: Unit{}
-    case Nt.Prim.u32_mul{}: Unit{}
-    case Nt.Prim.u32_div{}: Unit{}
-    case Nt.Prim.u32_mod{}: Unit{}
-    case Nt.Prim.u32_and{}: Unit{}
-    case Nt.Prim.u32_or{}: Unit{}
-    case Nt.Prim.u32_xor{}: Unit{}
-    case Nt.Prim.u32_not{}: Unit{}
-    case Nt.Prim.u32_inc{}: Unit{}
-    case Nt.Prim.u32_shl{}: Unit{}
-    case Nt.Prim.u32_shr{}: Unit{}
-    case Nt.Prim.u32_shln{}: Unit{}
-    case Nt.Prim.u32_shrn{}: Unit{}
-    case Nt.Prim.u32_to_nat{}: Unit{}
-    case Nt.Prim.u32_count{_}: Unit{}
-    case Nt.Prim.u32_from_nat{}: Unit{}
-    case Nt.Prim.u32_fit{_}: Unit{}
-    case Nt.Prim.word_u32{_}: Unit{}
-    case Nt.Prim.word_nat{_}: Unit{}
-    case Nt.Prim.u32_word{}: Unit{}
-    case Nt.Prim.word_tail{_}: Unit{}
-    case Nt.Prim.f32{_}: Unit{}
-
-def op.calc.no_local_z(o: Nt.Op, +xr: Cd.Ref, +yr: Cd.Ref) -> CalcNoLocalZ(Cd.Op.calc(o, xr, yr)):
-  match o:
-    case Nt.Op.q1{}: Unit{}
-    case Nt.Op.succ{}: Unit{}
-    case Nt.Op.cons{}: Unit{}
-    case Nt.Op.snoc{}: Unit{}
-    case Nt.Op.to_u32{}: Unit{}
-    case Nt.Op.label{}: Unit{}
-    case Nt.Op.build{}: Unit{}
-    case Nt.Op.odd{}: Unit{}
-    case Nt.Op.data{}: Unit{}
-    case Nt.Op.prim{p}: prim.calc.no_local_z(p, xr, yr)
-    case Nt.Op.move{}: Unit{}
-    case Nt.Op.adr{}: Unit{}
-    case Nt.Op.fwd{}: Unit{}
-    case Nt.Op.size{}: Unit{}
-    case Nt.Op.plus{}: Unit{}
-    case Nt.Op.minus{}: Unit{}
-    case Nt.Op.at{}: Unit{}
-    case Nt.Op.span{}: Unit{}
-    case Nt.Op.add{}: Unit{}
-    case Nt.Op.sub{}: Unit{}
-    case Nt.Op.half{}: Unit{}
-    case Nt.Op.words{}: Unit{}
-    case Nt.Op.slot{}: Unit{}
-    case Nt.Op.left{}: Unit{}
-    case Nt.Op.right{}: Unit{}
-    case Nt.Op.from{}: Unit{}
-    case Nt.Op.count{}: Unit{}
-    case Nt.Op.arr{}: Unit{}
-    case Nt.Op.num{}: Unit{}
-    case Nt.Op.mul{}: Unit{}
-    case Nt.Op.u32_of_num{}: Unit{}
-    case Nt.Op.share{}: Unit{}
-    case Nt.Op.keep{}: Unit{}
-    case Nt.Op.own{}: Unit{}
-    case Nt.Op.fresh{}: Unit{}
-
-def calc.two.second(+p: Ma.Op, +rz: Cd.Ref, +sz: Ob.Src, +xr: Cd.Ref, +yr: Cd.Ref,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +tl: U32, +th: U32, +rl: U32, +rh: U32,
-  +m2: Mm.Buffers, +x1: U32, +x2: U32, +y1: U32, +y2: U32,
-  +ez: {rz == Ob.Src.ref(sz, xr, yr) : Cd.Ref},
-  +nax: Ex.NotAny(xr), +nay: Ex.NotAny(yr),
-  +vx1: {x1 == tl : U32}, +vx2: {x2 == th : U32},
-  vy: Ex.IsVal(rz, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh), y1, y2),
-  t2: Ob.Src.bind(sz, xl, xh, yl, yh, +azl => +azh => Ob.OpTurn(p, tl, th, azl, azh, rl, rh))) ->
-  Ex.GiveTurn(p, x1, x2, y1, y2, rl, rh, m2):
-  +vy2 : Ex.IsVal(Ob.Src.ref(sz, xr, yr), Src.lo(sz, xl, yl), Src.hi(sz, xh, yh), y1, y2) =
-    (%ez : Ex.IsVal(_, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh), y1, y2); vy)
-  op.turn.to.give(p, x1, x2, y1, y2, rl, rh, m2,
-    (%Equal.sym(U32, x1, tl, vx1) : Ob.OpTurn(p, _, x2, y1, y2, rl, rh);
-     %Equal.sym(U32, x2, th, vx2) : Ob.OpTurn(p, tl, _, y1, y2, rl, rh);
-     src.apply(sz, xr, yr, xl, xh, yl, yh, y1, y2, +azl => +azh => Ob.OpTurn(p, tl, th, azl, azh, rl, rh), nax, nay, vy2, t2)))
-
-def calc.ok.ready(c: Cd.Calc, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +top: Nat,
-  +xr: Cd.Ref, +yr: Cd.Ref, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +w: Nt.Wd,
-  +nlz: CalcNoLocalZ(c),
-  +nax: Ex.NotAny(xr), +nay: Ex.NotAny(yr), +hcomp: Ex.Compat(xr, yr),
-  +rbx: Ex.RefBound(xr, top), +rby: Ex.RefBound(yr, top),
-  +rmx: Ex.RefMatch(xr, n, m, fp, xl, xh), +rmy: Ex.RefMatch(yr, n, m, fp, yl, yh),
-  cok: Ob.CalcOk(c, n, xr, yr, xl, xh, yl, yh, w)) ->
-  Ex.CalcReady(c, n, m, fp, top, w):
-  match c nlz cok:
-    case Cd.Calc{+op, +rx, +ry} _ cok0:
-      (+sx, c1) = cok0
-      (+sy, c2) = c1
-      (+rl, c3) = c2
-      (+rh, c4) = c3
-      ((+ex, (+ey, rw)), bt) = c4
-      R => k =>
-        k(rl)(rh)(rw)(give.ready.of_srcs(op, rx, ry, sx, sy, xr, yr, n, m, fp, top, xl, xh, yl, yh, rl, rh, ex, ey, nax, nay, hcomp, rbx, rby, rmx, rmy, bt))
-    case Cd.Calc.two{+op, +rx, +ry, +p, +rz} +nlz0 cok0:
-      (+sx, c1) = cok0
-      (+sy, c2) = c1
-      (+sz, c3) = c2
-      (+tl, c4) = c3
-      (+th, c5) = c4
-      (+rl, c6) = c5
-      (+rh, c7) = c6
-      ((+ex, (+ey, (+ez, rw))), (t1, t2)) = c7
-      +rmz : Ex.RefMatch(rz, n, m, fp, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh)) =
-        (%Equal.sym(Cd.Ref, rz, Ob.Src.ref(sz, xr, yr), ez) : Ex.RefMatch(_, n, m, fp, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh));
-         src.match(sz, xr, yr, n, m, fp, xl, xh, yl, yh, rmx, rmy))
-      gr1 = give.ready.of_srcs(op, rx, ry, sx, sy, xr, yr, n, m, fp, top, xl, xh, yl, yh, tl, th, ex, ey, nax, nay, hcomp, rbx, rby, rmx, rmy, t1)
-      R => k =>
-        k(tl)(th)(Src.lo(sz, xl, yl))(Src.hi(sz, xh, yh))(rl)(rh)(gr1)(nlz0)(rmz)(rw)(+m1 => +ws => +m2 => +x1 => +x2 => +y1 => +y2 => _ => _ => vx1 => vx2 => vy =>
-          calc.two.second(p, rz, sz, xr, yr, xl, xh, yl, yh, tl, th, rl, rh, m2, x1, x2, y1, y2, ez, nax, nay, vx1, vx2, vy, t2))
-
-# Deliverable 1: Concrete OpTurn1 witness from ops_op.bend
-def op.turn1(+o: Nt.Op, +n: Re.Nums) -> Ex.OpTurn1(o, n):
-  +xr => +yr => +xw => +yw => +w => +xl => +xh => +yl => +yh => +m => +fp => +top =>
-    +hbool => +nax => +nay => +hcomp => +rbx => +rby => +rmx => +rmy => irx => iry => +erun =>
-      calc.ok.ready(Cd.Op.calc(o, xr, yr), n, m, fp, top, xr, yr, xl, xh, yl, yh, w,
-        op.calc.no_local_z(o, xr, yr), nax, nay, hcomp, rbx, rby, rmx, rmy,
-        Op.op(o, n, xr, yr, xl, xh, yl, yh, xw, yw, w, bool.labels(n, hbool), irx, iry, erun))
-
 # Section 3: TestVal1 bridge (tests.bend -> exp.bend StepsEval)
 # -------------------------------------------------------------
 
@@ -379,45 +241,6 @@ def Nat.drop8(n: Nat) -> Nat:
   match n:
     case 8n+p: p
     case _: 0n
-
-def reg.idx.inj(+k1: Nat, +k2: Nat, +ridx: U32,
-  h1: L.Le(1n+k1, 8n), h2: L.Le(1n+k2, 8n),
-  e1: {ridx == U32.add(8, U32.from_nat(k1)) : U32},
-  e2: {ridx == U32.add(8, U32.from_nat(k2)) : U32}) -> {k1 == k2 : Nat}:
-  +eu : {U32.add(8, U32.from_nat(k1)) == U32.add(8, U32.from_nat(k2)) : U32} =
-    Equal.trans(U32, U32.add(8, U32.from_nat(k1)), ridx, U32.add(8, U32.from_nat(k2)),
-      Equal.sym(U32, ridx, U32.add(8, U32.from_nat(k1)), e1), e2)
-  +en : {Nat.add(8n, k1) == Nat.add(8n, k2) : Nat} =
-    Equal.trans(Nat, Nat.add(8n, k1), U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k2),
-      Equal.sym(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k1), reg.to_nat(k1, h1)),
-      Equal.trans(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), U32.to_nat(U32.add(8, U32.from_nat(k2))), Nat.add(8n, k2),
-        Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(8, U32.from_nat(k1)), U32.add(8, U32.from_nat(k2)), eu),
-        reg.to_nat(k2, h2)))
-  Equal.cong(Nat, Nat, x => Nat.drop8(x), Nat.add(8n, k1), Nat.add(8n, k2), en)
-
-def ref.match.det(r: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +lo1: U32, +hi1: U32, +lo2: U32, +hi2: U32,
-  na: Ex.NotAny(r),
-  rm1: Ex.RefMatch(r, n, m, fp, lo1, hi1),
-  rm2: Ex.RefMatch(r, n, m, fp, lo2, hi2)) ->
-  K.P2({lo1 == lo2 : U32}, {hi1 == hi2 : U32}):
-  match r na rm1 rm2:
-    case Cd.Ref.any{} e _ _:
-      Empty.absurd(K.P2({lo1 == lo2 : U32}, {hi1 == hi2 : U32}), e)
-    case Cd.Ref.local{+i} _ h1 h2:
-      two.det(m, 0, St.At(Nat.add(i, fp)), lo1, hi1, lo2, hi2, h1, h2)
-    case Cd.Ref.const{+wl, +wh} _ Tuple{el1, eh1} Tuple{el2, eh2}:
-      (Equal.trans(U32, lo1, Re.Number(n, wl), lo2, el1, Equal.sym(U32, lo2, Re.Number(n, wl), el2)),
-       Equal.trans(U32, hi1, Re.Number(n, wh), hi2, eh1, Equal.sym(U32, hi2, Re.Number(n, wh), eh2)))
-    case Cd.Ref.cell{+j, +i} _ Tuple{+p1, Tuple{_, Tuple{ap1, ot1}}} Tuple{+p2, Tuple{_, Tuple{ap2, ot2}}}:
-      +ep = at.det(m, 0, St.At(Nat.add(j, fp)), p1, p2, ap1, ap2)
-      +ot2b : O.Two(m, 1, U32.add(O.Right(p1, 2n), O.Left(U32.from_nat(i), 1n)), lo2, hi2) =
-        (%Equal.sym(U32, p1, p2, ep) : O.Two(m, 1, U32.add(O.Right(_, 2n), O.Left(U32.from_nat(i), 1n)), lo2, hi2); ot2)
-      two.det(m, 1, U32.add(O.Right(p1, 2n), O.Left(U32.from_nat(i), 1n)), lo1, hi1, lo2, hi2, ot1, ot2b)
-    case Cd.Ref.reg{+ridx} _ Tuple{+k1, Tuple{e1, Tuple{lt1, wh1}}} Tuple{+k2, Tuple{e2, Tuple{lt2, wh2}}}:
-      +ek = reg.idx.inj(k1, k2, ridx, lt1, lt2, e1, e2)
-      +wh2b : W.Holds(m, 0, St.At(Nat.add(k1, 8n)), lo2, hi2) =
-        (%Equal.sym(Nat, k1, k2, ek) : W.Holds(m, 0, St.At(Nat.add(_, 8n)), lo2, hi2); wh2)
-      two.det(m, 0, St.At(Nat.add(k1, 8n)), lo1, hi1, lo2, hi2, wh1, wh2b)
 
 def ref.ok.x(xr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
   nax: Ex.NotAny(xr), rmx: Ex.RefMatch(xr, n, m, fp, xl, xh)) ->
@@ -452,68 +275,9 @@ def ref.ok.y.nonconst(b: Bool, +xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buf
     case True{} +et:
       +eyx = Ts.ref.eq.of(yr, xr, et)
       +rmy2 : Ex.RefMatch(xr, n, m, fp, yl, yh) = (%eyx : Ex.RefMatch(_, n, m, fp, yl, yh); rmy)
-      +det = ref.match.det(xr, n, m, fp, xl, xh, yl, yh, nax, rmx, rmy2)
+      +det = {\{Cd.Ref.any: e => _ => _ => Empty.absurd(K.P2({xl == yl : U32}, {xh == yh : U32}), e); \{Cd.Ref.local: +i => _ => h1 => h2 => two.det(m, 0, St.At(Nat.add(i, fp)), xl, xh, yl, yh, h1, h2); \{Cd.Ref.const: +wl => +wh => _ => \{Tuple: el1 => eh1 => \{Tuple: el2 => eh2 => (Equal.trans(U32, xl, Re.Number(n, wl), yl, el1, Equal.sym(U32, yl, Re.Number(n, wl), el2)), Equal.trans(U32, xh, Re.Number(n, wh), yh, eh1, Equal.sym(U32, yh, Re.Number(n, wh), eh2))); \{}}; \{}}; \{Cd.Ref.cell: +j => +i => _ => \{Tuple: +p1 => \{Tuple: _ => \{Tuple: ap1 => ot1 => \{Tuple: +p2 => \{Tuple: _ => \{Tuple: ap2 => ot2 => (+ep = at.det(m, 0, St.At(Nat.add(j, fp)), p1, p2, ap1, ap2); +ot2b : O.Two(m, 1, U32.add(O.Right(p1, 2n), O.Left(U32.from_nat(i), 1n)), yl, yh) = (%Equal.sym(U32, p1, p2, ep) : O.Two(m, 1, U32.add(O.Right(_, 2n), O.Left(U32.from_nat(i), 1n)), yl, yh); ot2); two.det(m, 1, U32.add(O.Right(p1, 2n), O.Left(U32.from_nat(i), 1n)), xl, xh, yl, yh, ot1, ot2b)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Cd.Ref.reg: +ridx => _ => \{Tuple: +k1 => \{Tuple: e1 => \{Tuple: lt1 => wh1 => \{Tuple: +k2 => \{Tuple: e2 => \{Tuple: lt2 => wh2 => (+ek = {(+eu : {U32.add(8, U32.from_nat(k1)) == U32.add(8, U32.from_nat(k2)) : U32} = Equal.trans(U32, U32.add(8, U32.from_nat(k1)), ridx, U32.add(8, U32.from_nat(k2)), Equal.sym(U32, ridx, U32.add(8, U32.from_nat(k1)), e1), e2); +en : {Nat.add(8n, k1) == Nat.add(8n, k2) : Nat} = Equal.trans(Nat, Nat.add(8n, k1), U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k2), Equal.sym(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), Nat.add(8n, k1), reg.to_nat(k1, lt1)), Equal.trans(Nat, U32.to_nat(U32.add(8, U32.from_nat(k1))), U32.to_nat(U32.add(8, U32.from_nat(k2))), Nat.add(8n, k2), Equal.cong(U32, Nat, u => U32.to_nat(u), U32.add(8, U32.from_nat(k1)), U32.add(8, U32.from_nat(k2)), eu), reg.to_nat(k2, lt2))); Equal.cong(Nat, Nat, x => Nat.drop8(x), Nat.add(8n, k1), Nat.add(8n, k2), en)) : {k1 == k2 : Nat}}; +wh2b : W.Holds(m, 0, St.At(Nat.add(k1, 8n)), yl, yh) = (%Equal.sym(Nat, k1, k2, ek) : W.Holds(m, 0, St.At(Nat.add(_, 8n)), yl, yh); wh2); two.det(m, 0, St.At(Nat.add(k1, 8n)), xl, xh, yl, yh, wh1, wh2b)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}}}}} : @r2: Cd.Ref -> @na2: Ex.NotAny(r2) -> @rm12: Ex.RefMatch(r2, n, m, fp, xl, xh) -> @rm22: Ex.RefMatch(r2, n, m, fp, yl, yh) -> K.P2({xl == yl : U32}, {xh == yh : U32})}(xr, nax, rmx, rmy2)
       ((%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), b, et) : {Bool.pick(U32, _, xl, yl) == yl : U32}; K.p2.fst({xl == yl : U32}, {xh == yh : U32}, det)),
        (%Equal.sym(Bool, Ts.Ref.is_eq(yr, xr), b, et) : {Bool.pick(U32, _, xh, yh) == yh : U32}; K.p2.snd({xl == yl : U32}, {xh == yh : U32}, det)))
-
-def ref.ok.y(+xr: Cd.Ref, yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  nax: Ex.NotAny(xr), nay: Ex.NotAny(yr),
-  rmx: Ex.RefMatch(xr, n, m, fp, xl, xh), rmy: Ex.RefMatch(yr, n, m, fp, yl, yh)) ->
-  K.P2({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}):
-  match yr nay rmy:
-    case Cd.Ref.any{} e _:
-      Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}), e)
-    case Cd.Ref.const{+wl, +wh} _ Tuple{el, eh}:
-      (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Number(n, wh), eh))
-    case Cd.Ref.local{+i} _ rmy0:
-      ref.ok.y.nonconst(Ts.Ref.is_eq(yr, xr), xr, yr, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
-    case Cd.Ref.cell{+j, +i} _ rmy0:
-      ref.ok.y.nonconst(Ts.Ref.is_eq(yr, xr), xr, yr, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
-    case Cd.Ref.reg{+i} _ rmy0:
-      ref.ok.y.nonconst(Ts.Ref.is_eq(yr, xr), xr, yr, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0)
-
-def ref.ok.of(+xr: Cd.Ref, +yr: Cd.Ref, +n: Re.Nums, +m: Mm.Buffers, +fp: Nat, +xl: U32, +xh: U32, +yl: U32, +yh: U32,
-  +nax: Ex.NotAny(xr), +nay: Ex.NotAny(yr),
-  +rmx: Ex.RefMatch(xr, n, m, fp, xl, xh), +rmy: Ex.RefMatch(yr, n, m, fp, yl, yh)) ->
-  Ts.RefOk(n, xr, yr, xl, xh, yl, yh):
-  +px = ref.ok.x(xr, n, m, fp, xl, xh, yl, yh, nax, rmx)
-  +py = ref.ok.y(xr, yr, n, m, fp, xl, xh, yl, yh, nax, nay, rmx, rmy)
-  (K.p2.fst({Ts.Ref.lo(n, xr, xl, yl, xr) == xl : U32}, {Ts.Ref.hi(n, xr, xh, yh, xr) == xh : U32}, px),
-   (K.p2.snd({Ts.Ref.lo(n, xr, xl, yl, xr) == xl : U32}, {Ts.Ref.hi(n, xr, xh, yh, xr) == xh : U32}, px),
-    (K.p2.fst({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}, py),
-     K.p2.snd({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}, py))))
-
-def test.ok.of(o: Nt.Test, +n: Re.Nums, hok: Ex.TestOk(o, n), hv: {Nt.Test.is_valid(o) == True{} : Bool}) -> Ts.TestOk(n, o):
-  match o hok hv:
-    case Nt.Test.ctor{_} hl _: hl
-    case Nt.Test.exact{_, _} hl _: hl
-    case Nt.Test.lab{_} hl _: hl
-    case Nt.Test.num{Nt.Num.word{_}} _ hle: hle
-    case Nt.Test.num{Nt.Num.nat{}} _ _: Unit{}
-    case Nt.Test.num{Nt.Num.u32{}} _ _: Unit{}
-    case Nt.Test.eq{} _ _: Unit{}
-    case Nt.Test.lt{} _ _: Unit{}
-    case Nt.Test.is_ctor{} _ _: Unit{}
-    case Nt.Test.count{_, _} _ _: Unit{}
-    case Nt.Test.is_pair{} _ _: Unit{}
-    case Nt.Test.pair{_} _ _: Unit{}
-    case Nt.Test.live{} _ _: Unit{}
-    case Nt.Test.fun{} _ _: Unit{}
-    case Nt.Test.exp{} _ _: Unit{}
-    case Nt.Test.is_lab{} _ _: Unit{}
-    case Nt.Test.same{} _ _: Unit{}
-    case Nt.Test.rfl{} _ _: Unit{}
-    case Nt.Test.nil{} _ _: Unit{}
-    case Nt.Test.con{} _ _: Unit{}
-    case Nt.Test.none{} _ _: Unit{}
-    case Nt.Test.small{} _ _: Unit{}
-    case Nt.Test.bits{} _ _: Unit{}
-    case Nt.Test.rel{_} _ _: Unit{}
-    case Nt.Test.ptr{} _ _: Unit{}
-    case Nt.Test.data{} _ _: Unit{}
-    case Nt.Test.fwd{} _ _: Unit{}
-    case Nt.Test.arr{} _ _: Unit{}
-    case Nt.Test.unique{} _ _: Unit{}
 
 # Structural characterization of step operands and test opcodes in Cd.Test.steps
 type RefTag is Data:
@@ -768,12 +532,6 @@ def steps.good.pick(b: Bool, +xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>, +xr
     case True{}: hx
     case False{}: hy
 
-def step.good.pick(b: Bool, +s1: Cd.Step, +s2: Cd.Step, +xr: Cd.Ref, +yr: Cd.Ref,
-  h1: StepGood(s1, xr, yr), h2: StepGood(s2, xr, yr)) -> StepGood(Bool.pick(Cd.Step, b, s1, s2), xr, yr):
-  match b:
-    case True{}: h1
-    case False{}: h2
-
 def steps.good.special(s: Nt.Special, +xr: Cd.Ref, +yr: Cd.Ref) -> StepsGood(Cd.Special.is(s, xr), xr, yr):
   match s:
     case Nt.Special.zero{}:
@@ -802,115 +560,17 @@ def steps.good.count(m: Nat, +xr: Cd.Ref, +yr: Cd.Ref) -> StepsGood(Cd.Count.is(
 
 def steps.good.fields.sp(+s0: Nt.Special, +m: Nat, +xr: Cd.Ref, +yr: Cd.Ref) ->
   StepsGood(Con{Bool.pick(Cd.Step, Nat.is_eq(Cd.Special.count(s0), m), Cd.Step.hit{Ma.Op.kind{}, xr, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, xr, Cd.Packed()}), Cd.Count.is(m, xr)}, xr, yr):
-  (step.good.pick(Nat.is_eq(Cd.Special.count(s0), m),
-     Cd.Step.hit{Ma.Op.kind{}, xr, Cd.Packed()},
-     Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, xr, Cd.Packed()}, xr, yr,
-     (Ex.BaseTest.kind{}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{64}}, ({==}, ({==}, {==}))))),
-     (Ex.TestOp{Ex.BaseTest.kind{}, True{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{64}}, ({==}, ({==}, {==})))))),
+  (By.bool(Nat.is_eq(Cd.Special.count(s0), m), b => StepGood(Bool.pick(Cd.Step, b, Cd.Step.hit{Ma.Op.kind{}, xr, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, xr, Cd.Packed()}), xr, yr), (Ex.BaseTest.kind{}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{64}}, ({==}, ({==}, {==}))))), (Ex.TestOp{Ex.BaseTest.kind{}, True{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{64}}, ({==}, ({==}, {==})))))),
    steps.good.count(m, xr, yr))
-
-def steps.good.fields(s: Nt.Special, +m: Nat, +xr: Cd.Ref, +yr: Cd.Ref) -> StepsGood(Cd.Fields.is(s, m, xr), xr, yr):
-  match s:
-    case Nt.Special.none{}: steps.good.count(m, xr, yr)
-    case Nt.Special.zero{}: steps.good.fields.sp(Nt.Special.zero{}, m, xr, yr)
-    case Nt.Special.succ{}: steps.good.fields.sp(Nt.Special.succ{}, m, xr, yr)
-    case Nt.Special.wnil{}: steps.good.fields.sp(Nt.Special.wnil{}, m, xr, yr)
-    case Nt.Special.wcon{}: steps.good.fields.sp(Nt.Special.wcon{}, m, xr, yr)
-    case Nt.Special.u32{}: steps.good.fields.sp(Nt.Special.u32{}, m, xr, yr)
-
-def steps.good.cell(m: Nat, +k: Re.Bs(), +xr: Cd.Ref, +yr: Cd.Ref) -> StepsGood(Cd.Cell.is(m, k, xr), xr, yr):
-  match m:
-    case 0n:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.high{k, 16}}, ({==}, ({==}, {==}))))), Unit{})
-    case 1n++p:
-      steps.good.pick(Nat.is_lt(p, 15n),
-        [Cd.Step.need{Ma.Op.high{}, xr, Cd.Ref.const{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p))}}}],
-        Cd.Never(xr), xr, yr,
-        ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p))}}, ({==}, ({==}, {==}))))), Unit{}),
-        ((Ex.TestOp{Ex.BaseTest.lt{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{0}}, ({==}, ({==}, {==}))))), Unit{}))
-
-def steps.good.rel(r: Nt.Rel, +xr: Cd.Ref, +yr: Cd.Ref) -> StepsGood(Cd.Rel.steps(r, xr, yr), xr, yr):
-  match r:
-    case Nt.Rel.eq{}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Rel.lt{}:
-      ((Ex.TestOp{Ex.BaseTest.lt{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Rel.bit{}:
-      ((Ex.TestOp{Ex.BaseTest.low{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{1}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-
-def steps.good.test(o: Nt.Test, +xr: Cd.Ref, +yr: Cd.Ref) -> StepsGood(Cd.Test.steps(o, xr, yr), xr, yr):
-  match o:
-    case Nt.Test.eq{}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.lt{}:
-      ((Ex.TestOp{Ex.BaseTest.lt{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.is_ctor{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{16}, Cd.Word32.k{33554416}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.ctor{+k}:
-      steps.good.append(Cd.Special.is(Nt.Special.of(k), xr), [Cd.Step.need{Ma.Op.kind{}, xr, Cd.Label(k)}], xr, yr,
-        steps.good.special(Nt.Special.of(k), xr, yr),
-        ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.label{k}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}))
-    case Nt.Test.count{+k, +m}:
-      steps.good.fields(Nt.Special.of(k), m, xr, yr)
-    case Nt.Test.exact{+k, +m}:
-      steps.good.append(
-        Bool.pick(List<&2, Cd.Step>, Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), m), Cd.Special.is(Nt.Special.of(k), xr), Nil{}),
-        Cd.Cell.is(m, k, xr), xr, yr,
-        steps.good.pick(Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), m), Cd.Special.is(Nt.Special.of(k), xr), Nil{}, xr, yr,
-          steps.good.special(Nt.Special.of(k), xr, yr), Unit{}),
-        steps.good.cell(m, k, xr, yr))
-    case Nt.Test.is_pair{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{6}, Cd.Word32.k{3}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.pair{+q}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{Wo.Kind.pair(q)}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.live{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{7}, Cd.Word32.k{2}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.fun{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{10}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.exp{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{11}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.is_lab{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{5}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.lab{+k}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.label{k}, Cd.Word32.k{Wo.High(5, 16)}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.same{}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.rfl{}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{Wo.High(2, 16)}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.nil{}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{Wo.High(4, 0)}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.con{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{9}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.none{}:
-      ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{4294967295}, Cd.Word32.k{4294967295}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.small{}:
-      ((Ex.TestOp{Ex.BaseTest.near{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{Wo.High(16, 16)}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.bits{}:
-      ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{4294967167}, Cd.Word32.k{Wo.Word.false()}}, ({==}, ({==}, {==}))))),
-       ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.y{}, (RefTag.k{Cd.Word32.k{18}, Cd.Word32.k{32}}, ({==}, ({==}, {==}))))), Unit{}))
-    case Nt.Test.num{+t}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{Wo.Num.kind(t)}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.rel{r}:
-      steps.good.rel(r, xr, yr)
-    case Nt.Test.ptr{}:
-      ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{32}, Cd.Word32.k{32}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.data{}:
-      ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{16}, Cd.Word32.k{16}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.fwd{}:
-      ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{13}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.arr{}:
-      ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{2147483648}, Cd.Word32.k{2147483648}}, ({==}, ({==}, {==}))))), Unit{})
-    case Nt.Test.unique{}:
-      ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{64}, Cd.Word32.k{64}}, ({==}, ({==}, {==}))))), Unit{})
 
 # Deliverable 2: Concrete TestVal1 witness from tests.bend (requires Nt.Test.is_valid(o))
 def test.val1(+o: Nt.Test, +n: Re.Nums, hinj: Ts.LabelsInj(n), +hv: {Nt.Test.is_valid(o) == True{} : Bool}) -> Ex.TestVal1(o, n):
   +xr => +yr => +xw => +yw => +res => +xl => +xh => +yl => +yh => +m => +fp => +top =>
     +hbool => htok => +nax => +nay => +hcomp => +rbx => +rby => +rmx => +rmy => hx => hy => hrun =>
-      +hr = ref.ok.of(xr, yr, n, m, fp, xl, xh, yl, yh, nax, nay, rmx, rmy)
-      +hres = Ts.test.sound(o, n, xr, yr, xw, yw, xl, xh, yl, yh, res, hinj, bools.ok(n, hbool), test.ok.of(o, n, htok, hv), hr, hx, hy, hrun)
+      +hr = {(+px = ref.ok.x(xr, n, m, fp, xl, xh, yl, yh, nax, rmx); +py = {\{Cd.Ref.any: e => _ => Empty.absurd(K.P2({Ts.Ref.lo(n, xr, xl, yl, Cd.Ref.any{}) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, Cd.Ref.any{}) == yh : U32}), e); \{Cd.Ref.const: +wl => +wh => _ => \{Tuple: el => eh => (Equal.sym(U32, yl, Re.Number(n, wl), el), Equal.sym(U32, yh, Re.Number(n, wh), eh)); \{}}; \{Cd.Ref.local: +i => _ => rmy0 => ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.local{i}, xr), xr, Cd.Ref.local{i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0); \{Cd.Ref.cell: +j => +i => _ => rmy0 => ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.cell{j, i}, xr), xr, Cd.Ref.cell{j, i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0); \{Cd.Ref.reg: +i => _ => rmy0 => ref.ok.y.nonconst(Ts.Ref.is_eq(Cd.Ref.reg{i}, xr), xr, Cd.Ref.reg{i}, n, m, fp, xl, xh, yl, yh, {==}, nax, rmx, rmy0); \{}}}}}} : @yr2: Cd.Ref -> @nay2: Ex.NotAny(yr2) -> @rmy2: Ex.RefMatch(yr2, n, m, fp, yl, yh) -> K.P2({Ts.Ref.lo(n, xr, xl, yl, yr2) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr2) == yh : U32})}(yr, nay, rmy); (K.p2.fst({Ts.Ref.lo(n, xr, xl, yl, xr) == xl : U32}, {Ts.Ref.hi(n, xr, xh, yh, xr) == xh : U32}, px), (K.p2.snd({Ts.Ref.lo(n, xr, xl, yl, xr) == xl : U32}, {Ts.Ref.hi(n, xr, xh, yh, xr) == xh : U32}, px), (K.p2.fst({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}, py), K.p2.snd({Ts.Ref.lo(n, xr, xl, yl, yr) == yl : U32}, {Ts.Ref.hi(n, xr, xh, yh, yr) == yh : U32}, py))))) : Ts.RefOk(n, xr, yr, xl, xh, yl, yh)}
+      +hres = Ts.test.sound(o, n, xr, yr, xw, yw, xl, xh, yl, yh, res, hinj, {\{Re.Nums: _ => _ => hb0 => hb0; \{}} : @n2: Re.Nums -> @hb2: Ln.Bools(Ex.Nums.ls(n2)) -> Ts.BoolsOk(n2)}(n, hbool), {\{Nt.Test.ctor: _ => hl => _ => hl; \{Nt.Test.exact: _ => _ => hl => _ => hl; \{Nt.Test.lab: _ => hl => _ => hl; \{Nt.Test.num: \{Nt.Num.word: _ => _ => hle => hle; \{Nt.Num.nat: _ => _ => Unit{}; \{Nt.Num.u32: _ => _ => Unit{}; \{}}}}; \{Nt.Test.eq: _ => _ => Unit{}; \{Nt.Test.lt: _ => _ => Unit{}; \{Nt.Test.is_ctor: _ => _ => Unit{}; \{Nt.Test.count: _ => _ => _ => _ => Unit{}; \{Nt.Test.is_pair: _ => _ => Unit{}; \{Nt.Test.pair: _ => _ => _ => Unit{}; \{Nt.Test.live: _ => _ => Unit{}; \{Nt.Test.fun: _ => _ => Unit{}; \{Nt.Test.exp: _ => _ => Unit{}; \{Nt.Test.is_lab: _ => _ => Unit{}; \{Nt.Test.same: _ => _ => Unit{}; \{Nt.Test.rfl: _ => _ => Unit{}; \{Nt.Test.nil: _ => _ => Unit{}; \{Nt.Test.con: _ => _ => Unit{}; \{Nt.Test.none: _ => _ => Unit{}; \{Nt.Test.small: _ => _ => Unit{}; \{Nt.Test.bits: _ => _ => Unit{}; \{Nt.Test.rel: _ => _ => _ => Unit{}; \{Nt.Test.ptr: _ => _ => Unit{}; \{Nt.Test.data: _ => _ => Unit{}; \{Nt.Test.fwd: _ => _ => Unit{}; \{Nt.Test.arr: _ => _ => Unit{}; \{Nt.Test.unique: _ => _ => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o2: Nt.Test -> @hok2: Ex.TestOk(o2, n) -> @hv2: {Nt.Test.is_valid(o2) == True{} : Bool} -> Ts.TestOk(n, o2)}(o, htok, hv), hr, hx, hy, hrun)
       steps.result.eval(Cd.Test.steps(o, xr, yr), xr, yr, n, m, fp, top, xl, xh, yl, yh, res, nax, nay, hcomp, rbx, rby, hr, rmx, rmy,
-        steps.good.test(o, xr, yr), hres)
+        {\{Nt.Test.eq: ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.lt: ((Ex.TestOp{Ex.BaseTest.lt{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.is_ctor: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{16}, Cd.Word32.k{33554416}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.ctor: +k => steps.good.append(Cd.Special.is(Nt.Special.of(k), xr), [Cd.Step.need{Ma.Op.kind{}, xr, Cd.Label(k)}], xr, yr, steps.good.special(Nt.Special.of(k), xr, yr), ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.label{k}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{})); \{Nt.Test.count: +k => +m3 => {\{Nt.Special.none: steps.good.count(m3, xr, yr); \{Nt.Special.zero: steps.good.fields.sp(Nt.Special.zero{}, m3, xr, yr); \{Nt.Special.succ: steps.good.fields.sp(Nt.Special.succ{}, m3, xr, yr); \{Nt.Special.wnil: steps.good.fields.sp(Nt.Special.wnil{}, m3, xr, yr); \{Nt.Special.wcon: steps.good.fields.sp(Nt.Special.wcon{}, m3, xr, yr); \{Nt.Special.u32: steps.good.fields.sp(Nt.Special.u32{}, m3, xr, yr); \{}}}}}}} : @s2: Nt.Special -> StepsGood(Cd.Fields.is(s2, m3, xr), xr, yr)}(Nt.Special.of(k)); \{Nt.Test.exact: +k => +m3 => steps.good.append( Bool.pick(List<&2, Cd.Step>, Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), m3), Cd.Special.is(Nt.Special.of(k), xr), Nil{}), Cd.Cell.is(m3, k, xr), xr, yr, steps.good.pick(Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), m3), Cd.Special.is(Nt.Special.of(k), xr), Nil{}, xr, yr, steps.good.special(Nt.Special.of(k), xr, yr), Unit{}), By.nat(m3, m2 => StepsGood(Cd.Cell.is(m2, k, xr), xr, yr), ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.high{k, 16}}, ({==}, ({==}, {==}))))), Unit{}), +p => steps.good.pick(Nat.is_lt(p, 15n), [Cd.Step.need{Ma.Op.high{}, xr, Cd.Ref.const{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p))}}}], Cd.Never(xr), xr, yr, ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p))}}, ({==}, ({==}, {==}))))), Unit{}), ((Ex.TestOp{Ex.BaseTest.lt{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{0}}, ({==}, ({==}, {==}))))), Unit{})))); \{Nt.Test.is_pair: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{6}, Cd.Word32.k{3}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.pair: +q => ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{Wo.Kind.pair(q)}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.live: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{7}, Cd.Word32.k{2}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.fun: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{10}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.exp: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{11}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.is_lab: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{5}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.lab: +k => ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.label{k}, Cd.Word32.k{Wo.High(5, 16)}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.same: ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.rfl: ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{Wo.High(2, 16)}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.nil: ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{Wo.High(4, 0)}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.con: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{9}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.none: ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{4294967295}, Cd.Word32.k{4294967295}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.small: ((Ex.TestOp{Ex.BaseTest.near{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{0}, Cd.Word32.k{Wo.High(16, 16)}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.bits: ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{4294967167}, Cd.Word32.k{Wo.Word.false()}}, ({==}, ({==}, {==}))))), ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.y{}, (RefTag.k{Cd.Word32.k{18}, Cd.Word32.k{32}}, ({==}, ({==}, {==}))))), Unit{})); \{Nt.Test.num: +t => ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{Wo.Num.kind(t)}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.rel: \{Nt.Rel.eq: ((Ex.TestOp{Ex.BaseTest.eq{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Rel.lt: ((Ex.TestOp{Ex.BaseTest.lt{}, False{}}, (RefTag.x{}, (RefTag.y{}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Rel.bit: ((Ex.TestOp{Ex.BaseTest.low{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{1}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{}}}}; \{Nt.Test.ptr: ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{32}, Cd.Word32.k{32}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.data: ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{16}, Cd.Word32.k{16}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.fwd: ((Ex.TestOp{Ex.BaseTest.kind{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{13}, Cd.Word32.k{1}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.arr: ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{2147483648}, Cd.Word32.k{2147483648}}, ({==}, ({==}, {==}))))), Unit{}); \{Nt.Test.unique: ((Ex.TestOp{Ex.BaseTest.high{}, False{}}, (RefTag.x{}, (RefTag.k{Cd.Word32.k{64}, Cd.Word32.k{64}}, ({==}, ({==}, {==}))))), Unit{}); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o3: Nt.Test -> StepsGood(Cd.Test.steps(o3, xr, yr), xr, yr)}(o), hres)
 
 # Section 4: ExpWits tree builder and exp.put.real / exp.need.real wrappers
 # -------------------------------------------------------------------------
@@ -982,7 +642,7 @@ def exp.wits(e: Nt.Exp, +n: Re.Nums, +hu: Ln.Inj(Ex.Nums.ls(n)), +hv: {ExpTestsV
         exp.wits(y, n, hu, K.and.r(ExpTestsValid(x), ExpTestsValid(y), hv0)))
     case Nt.Exp.op{+o, +x, +y} +hv0:
       Ex.pair_t(Ex.OpTurn1(o, n), Ex.PairT(Ex.ExpWits(x, n), Ex.ExpWits(y, n)),
-        op.turn1(o, n),
+        +xr => +yr => +xw => +yw => +w => +xl => +xh => +yl => +yh => +m => +fp => +top => +hbool => +nax => +nay => +hcomp => +rbx => +rby => +rmx => +rmy => irx => iry => +erun => {\{Cd.Calc: +op => +rx => +ry => _ => \{Tuple: +sx => \{Tuple: +sy => \{Tuple: +rl => \{Tuple: +rh => \{Tuple: \{Tuple: +ex => \{Tuple: +ey => rw => bt => (R => k => k(rl)(rh)(rw)(give.ready.of_srcs(op, rx, ry, sx, sy, xr, yr, n, m, fp, top, xl, xh, yl, yh, rl, rh, ex, ey, nax, nay, hcomp, rbx, rby, rmx, rmy, bt))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Cd.Calc.two: +op => +rx => +ry => +p => +rz => +nlz0 => \{Tuple: +sx => \{Tuple: +sy => \{Tuple: +sz => \{Tuple: +tl => \{Tuple: +th => \{Tuple: +rl => \{Tuple: +rh => \{Tuple: \{Tuple: +ex => \{Tuple: +ey => \{Tuple: +ez => rw => \{Tuple: t1 => t2 => (+rmz : Ex.RefMatch(rz, n, m, fp, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh)) = (%Equal.sym(Cd.Ref, rz, Ob.Src.ref(sz, xr, yr), ez) : Ex.RefMatch(_, n, m, fp, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh)); src.match(sz, xr, yr, n, m, fp, xl, xh, yl, yh, rmx, rmy)); gr1 = give.ready.of_srcs(op, rx, ry, sx, sy, xr, yr, n, m, fp, top, xl, xh, yl, yh, tl, th, ex, ey, nax, nay, hcomp, rbx, rby, rmx, rmy, t1); R => k => k(tl)(th)(Src.lo(sz, xl, yl))(Src.hi(sz, xh, yh))(rl)(rh)(gr1)(nlz0)(rmz)(rw)(+m1 => +ws => +m2 => +x1 => +x2 => +y1 => +y2 => _ => _ => vx1 => vx2 => vy => (+vy2 : Ex.IsVal(Ob.Src.ref(sz, xr, yr), Src.lo(sz, xl, yl), Src.hi(sz, xh, yh), y1, y2) = (%ez : Ex.IsVal(_, Src.lo(sz, xl, yl), Src.hi(sz, xh, yh), y1, y2); vy); op.turn.to.give(p, x1, x2, y1, y2, rl, rh, m2, (%Equal.sym(U32, x1, tl, vx1) : Ob.OpTurn(p, _, x2, y1, y2, rl, rh); %Equal.sym(U32, x2, th, vx2) : Ob.OpTurn(p, tl, _, y1, y2, rl, rh); src.apply(sz, xr, yr, xl, xh, yl, yh, y1, y2, +azl => +azh => Ob.OpTurn(p, tl, th, azl, azh, rl, rh), nax, nay, vy2, t2)))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}} : @c8: Cd.Calc -> @+nlz2: CalcNoLocalZ(c8) -> @cok2: Ob.CalcOk(c8, n, xr, yr, xl, xh, yl, yh, w) -> Ex.CalcReady(c8, n, m, fp, top, w)}(Cd.Op.calc(o, xr, yr), {\{Nt.Op.q1: Unit{}; \{Nt.Op.succ: Unit{}; \{Nt.Op.cons: Unit{}; \{Nt.Op.snoc: Unit{}; \{Nt.Op.to_u32: Unit{}; \{Nt.Op.label: Unit{}; \{Nt.Op.build: Unit{}; \{Nt.Op.odd: Unit{}; \{Nt.Op.data: Unit{}; \{Nt.Op.prim: \{Nt.Prim.nat_add: Unit{}; \{Nt.Prim.nat_sub: Unit{}; \{Nt.Prim.nat_mul: Unit{}; \{Nt.Prim.nat_double: Unit{}; \{Nt.Prim.nat_pred: Unit{}; \{Nt.Prim.nat_div: Unit{}; \{Nt.Prim.nat_mod: Unit{}; \{Nt.Prim.u32_add: Unit{}; \{Nt.Prim.u32_sub: Unit{}; \{Nt.Prim.u32_mul: Unit{}; \{Nt.Prim.u32_div: Unit{}; \{Nt.Prim.u32_mod: Unit{}; \{Nt.Prim.u32_and: Unit{}; \{Nt.Prim.u32_or: Unit{}; \{Nt.Prim.u32_xor: Unit{}; \{Nt.Prim.u32_not: Unit{}; \{Nt.Prim.u32_inc: Unit{}; \{Nt.Prim.u32_shl: Unit{}; \{Nt.Prim.u32_shr: Unit{}; \{Nt.Prim.u32_shln: Unit{}; \{Nt.Prim.u32_shrn: Unit{}; \{Nt.Prim.u32_to_nat: Unit{}; \{Nt.Prim.u32_count: _ => Unit{}; \{Nt.Prim.u32_from_nat: Unit{}; \{Nt.Prim.u32_fit: _ => Unit{}; \{Nt.Prim.word_u32: _ => Unit{}; \{Nt.Prim.word_nat: _ => Unit{}; \{Nt.Prim.u32_word: Unit{}; \{Nt.Prim.word_tail: _ => Unit{}; \{Nt.Prim.f32: _ => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}; \{Nt.Op.move: Unit{}; \{Nt.Op.adr: Unit{}; \{Nt.Op.fwd: Unit{}; \{Nt.Op.size: Unit{}; \{Nt.Op.plus: Unit{}; \{Nt.Op.minus: Unit{}; \{Nt.Op.at: Unit{}; \{Nt.Op.span: Unit{}; \{Nt.Op.add: Unit{}; \{Nt.Op.sub: Unit{}; \{Nt.Op.half: Unit{}; \{Nt.Op.words: Unit{}; \{Nt.Op.slot: Unit{}; \{Nt.Op.left: Unit{}; \{Nt.Op.right: Unit{}; \{Nt.Op.from: Unit{}; \{Nt.Op.count: Unit{}; \{Nt.Op.arr: Unit{}; \{Nt.Op.num: Unit{}; \{Nt.Op.mul: Unit{}; \{Nt.Op.u32_of_num: Unit{}; \{Nt.Op.share: Unit{}; \{Nt.Op.keep: Unit{}; \{Nt.Op.own: Unit{}; \{Nt.Op.fresh: Unit{}; \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o2: Nt.Op -> CalcNoLocalZ(Cd.Op.calc(o2, xr, yr))}(o), Op.op(o, n, xr, yr, xl, xh, yl, yh, xw, yw, w, {\{Re.Nums: _ => _ => hb0 => hb0; \{}} : @n2: Re.Nums -> @hb2: Ln.Bools(Ex.Nums.ls(n2)) -> Ob.BoolLabels(n2)}(n, hbool), irx, iry, erun)),
         Ex.pair_t(Ex.ExpWits(x, n), Ex.ExpWits(y, n),
           exp.wits(x, n, hu, K.and.l(ExpTestsValid(x), ExpTestsValid(y), hv0)),
           exp.wits(y, n, hu, K.and.r(ExpTestsValid(x), ExpTestsValid(y), hv0))))

@@ -20,6 +20,7 @@ import ./run.bend as R
 import ./fine.bend as F
 import ./book.bend as B
 import ./starts.bend as St
+import ../../../Shared/proofs/split.bend as By
 
 # Values that a run gives
 # -----------------------
@@ -28,13 +29,6 @@ import ./starts.bend as St
 # -----
 
 # an input
-def input.wf(i: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>) -> K.Wf(Sp.Val.of(Pg.Program.bytes(i)), kd, K.Shape.one{K.Sort.term{}}):
-  B.data.wf(Pg.Program.bytes(i), kd)
-
-# the value f on the value x, with no frames; d: x is dead
-def call.wp(+ds: List<&2, Bk.Def>, +d: Bool, +f: Cd.Val, +x: Cd.Val, wf: K.Wf(f, Nv.Book.code(ds), K.Shape.one{K.Sort.term{}}), wx: K.Wf(x, Nv.Book.code(ds), K.Shape.one{K.Sort.term{}})) ->
-  K.Wp(Cd.Step.app(Nv.Book.code(ds), d, f, x, Nil{}), Nv.Book.code(ds)):
-  St.fun.wp(ds, d, f, x, Nil{}, wf, wx, {==})
 
 # Turns
 # -----
@@ -51,7 +45,7 @@ def Wk(k: Maybe<&2, Cd.Val>, -kd: List<&2, Cd.Def>) -> Data:
 def turn.wp(+ds: List<&2, Bk.Def>, k: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Wk(k, Nv.Book.code(ds))) -> K.Wp(Nu.Turn.start(k, ds, i), Nv.Book.code(ds)):
   match k:
     case Some{+f}:
-      call.wp(ds, False{}, f, Sp.Val.of(Pg.Program.bytes(i)), w, input.wf(i, Nv.Book.code(ds)))
+      St.fun.wp(ds, False{}, f, Sp.Val.of(Pg.Program.bytes(i)), Nil{}, w, B.data.wf(Pg.Program.bytes(i), Nv.Book.code(ds)), {==})
     case None{}:
       B.begin.wp(ds, i)
 
@@ -71,164 +65,16 @@ def Wt(t: Nu.Turn, -kd: List<&2, Cd.Def>) -> Data:
     case _:
       Unit
 
-def ask.if(ok: Bool, req: Maybe<&2, List<&2, Word(8n)>>, -k: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(k, kd, K.Shape.one{K.Sort.term{}})) -> Wt(Nu.Ask.if(ok, req, k), kd):
-  match ok req:
-    case True{} Some{_}:
-      w
-    case True{} None{}:
-      Unit{}
-    case False{} _:
-      Unit{}
-
-def ask.end(e: Cd.Val, +j: List<&2, Word(8n)>, +r: Cd.Val, +k: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(k, kd, K.Shape.one{K.Sort.term{}})) ->
-  Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, r, Cd.Val.tup{Bk.Quan.Q1{}, k, e}}}), kd):
-  match e:
-    case Cd.Val.lab{+u}:
-      ask.if(Sd.Name.is_eq(j, Sn.Session.name.do()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), Sp.Val.bytes(r), k, kd, w)
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.tup{_, _, _}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
-
-def ask.fun(c: Cd.Val, +j: List<&2, Word(8n)>, +r: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(c, kd, K.Shape.one{K.Sort.term{}})) ->
-  Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, r, c}}), kd):
-  match c:
-    case Cd.Val.tup{Bk.Quan.Q1{}, +k, +e}:
-      (wk, _) = w
-      ask.end(e, j, r, k, kd, wk)
-    case Cd.Val.tup{Bk.Quan.Q0{}, _, _}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q2{}, _, _}:
-      Unit{}
-    case Cd.Val.lab{_}:
-      Unit{}
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
-
-def ask.req(b: Cd.Val, +j: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, w: K.Wf(b, kd, K.Shape.one{K.Sort.term{}})) -> Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, b}), kd):
-  match b:
-    case Cd.Val.tup{Bk.Quan.Q1{}, +r, +c}:
-      (_, wc) = w
-      ask.fun(c, j, r, kd, wc)
-    case Cd.Val.tup{Bk.Quan.Q0{}, _, _}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q2{}, _, _}:
-      Unit{}
-    case Cd.Val.lab{_}:
-      Unit{}
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
-
-def ask.lab(a: Cd.Val, +b: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(b, kd, K.Shape.one{K.Sort.term{}})) -> Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, a, b}), kd):
-  match a:
-    case Cd.Val.lab{+j}:
-      ask.req(b, j, kd, w)
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.tup{_, _, _}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
-
-# the function of the request that v is
-def ask.wf(v: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(v, kd, K.Shape.one{K.Sort.term{}})) -> Wt(Nu.Val.ask(v), kd):
-  match v:
-    case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b}:
-      (_, wb) = w
-      ask.lab(a, b, kd, wb)
-    case Cd.Val.tup{Bk.Quan.Q0{}, _, _}:
-      Unit{}
-    case Cd.Val.tup{Bk.Quan.Q2{}, _, _}:
-      Unit{}
-    case Cd.Val.lab{_}:
-      Unit{}
-    case Cd.Val.rfl{}:
-      Unit{}
-    case Cd.Val.opq{}:
-      Unit{}
-    case Cd.Val.fun{_, _, _}:
-      Unit{}
-    case Cd.Val.exp{_, _}:
-      Unit{}
-    case Cd.Val.pap{_, _, _}:
-      Unit{}
-    case Cd.Val.nil{}:
-      Unit{}
-    case Cd.Val.con{_, _}:
-      Unit{}
-
-def turn.of(bs: Maybe<&2, List<&2, Word(8n)>>, +v: Cd.Val, -kd: List<&2, Cd.Def>, w: K.Wf(v, kd, K.Shape.one{K.Sort.term{}})) -> Wt(Nu.Val.turn.of(bs, v), kd):
-  match bs:
-    case Some{_}:
-      Unit{}
-    case None{}:
-      ask.wf(v, kd, w)
-
 def step.turn(s: Cd.Step, -kd: List<&2, Cd.Def>, w: K.Wp(s, kd)) -> Wt(Nu.Step.turn(s), kd):
   match s:
     case Cd.Step.next{_}:
       Unit{}
     case Cd.Step.done{+v}:
-      turn.of(Sp.Val.bytes(v), v, kd, w)
+      By.maybe(List<&2, Word(8n)>, Sp.Val.bytes(v), bs => Wt(Nu.Val.turn.of(bs, v), kd), {\{Cd.Val.tup: \{Bk.Quan.Q1: +a => +b => \{Tuple: _ => wb => {\{Cd.Val.lab: +j => \{Cd.Val.tup: \{Bk.Quan.Q1: +r => +c => \{Tuple: _ => wc => {\{Cd.Val.tup: \{Bk.Quan.Q1: +k => +e => \{Tuple: wk => _ => {\{Cd.Val.lab: +u => By.bool(Sd.Name.is_eq(j, Sn.Session.name.do()) && Sd.Name.is_eq(u, Pg.Program.name.unit()), ok => Wt(Nu.Ask.if(ok, Sp.Val.bytes(r), k), kd), By.maybe(List<&2, Word(8n)>, Sp.Val.bytes(r), req => Wt(Nu.Ask.if(True{}, req, k), kd), Unit{}, _ => wk), By.maybe(List<&2, Word(8n)>, Sp.Val.bytes(r), req => Wt(Nu.Ask.if(False{}, req, k), kd), Unit{}, _ => Unit{})); \{Cd.Val.rfl: Unit{}; \{Cd.Val.opq: Unit{}; \{Cd.Val.tup: _ => _ => _ => Unit{}; \{Cd.Val.fun: _ => _ => _ => Unit{}; \{Cd.Val.exp: _ => _ => Unit{}; \{Cd.Val.pap: _ => _ => _ => Unit{}; \{Cd.Val.nil: Unit{}; \{Cd.Val.con: _ => _ => Unit{}; \{}}}}}}}}}} : @e2: Cd.Val -> Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, r, Cd.Val.tup{Bk.Quan.Q1{}, k, e2}}}), kd)}(e); \{}}; \{Bk.Quan.Q0: _ => _ => w2 => Unit{}; \{Bk.Quan.Q2: _ => _ => w2 => Unit{}; \{}}}}; \{Cd.Val.lab: _ => w2 => Unit{}; \{Cd.Val.rfl: w2 => Unit{}; \{Cd.Val.opq: w2 => Unit{}; \{Cd.Val.fun: _ => _ => _ => w2 => Unit{}; \{Cd.Val.exp: _ => _ => w2 => Unit{}; \{Cd.Val.pap: _ => _ => _ => w2 => Unit{}; \{Cd.Val.nil: w2 => Unit{}; \{Cd.Val.con: _ => _ => w2 => Unit{}; \{}}}}}}}}}} : @c2: Cd.Val -> @w2: K.Wf(c2, kd, K.Shape.one{K.Sort.term{}}) -> Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, Cd.Val.tup{Bk.Quan.Q1{}, r, c2}}), kd)}(c, wc); \{}}; \{Bk.Quan.Q0: _ => _ => w3 => Unit{}; \{Bk.Quan.Q2: _ => _ => w3 => Unit{}; \{}}}}; \{Cd.Val.lab: _ => w3 => Unit{}; \{Cd.Val.rfl: w3 => Unit{}; \{Cd.Val.opq: w3 => Unit{}; \{Cd.Val.fun: _ => _ => _ => w3 => Unit{}; \{Cd.Val.exp: _ => _ => w3 => Unit{}; \{Cd.Val.pap: _ => _ => _ => w3 => Unit{}; \{Cd.Val.nil: w3 => Unit{}; \{Cd.Val.con: _ => _ => w3 => Unit{}; \{}}}}}}}}}}; \{Cd.Val.rfl: +b2 => w3 => Unit{}; \{Cd.Val.opq: +b2 => w3 => Unit{}; \{Cd.Val.tup: _ => _ => _ => +b2 => w3 => Unit{}; \{Cd.Val.fun: _ => _ => _ => +b2 => w3 => Unit{}; \{Cd.Val.exp: _ => _ => +b2 => w3 => Unit{}; \{Cd.Val.pap: _ => _ => _ => +b2 => w3 => Unit{}; \{Cd.Val.nil: +b2 => w3 => Unit{}; \{Cd.Val.con: _ => _ => +b2 => w3 => Unit{}; \{}}}}}}}}}} : @a2: Cd.Val -> @+b2: Cd.Val -> @w3: K.Wf(b2, kd, K.Shape.one{K.Sort.term{}}) -> Wt(Nu.Val.ask(Cd.Val.tup{Bk.Quan.Q1{}, a2, b2}), kd)}(a, b, wb); \{}}; \{Bk.Quan.Q0: _ => _ => w4 => Unit{}; \{Bk.Quan.Q2: _ => _ => w4 => Unit{}; \{}}}}; \{Cd.Val.lab: _ => w4 => Unit{}; \{Cd.Val.rfl: w4 => Unit{}; \{Cd.Val.opq: w4 => Unit{}; \{Cd.Val.fun: _ => _ => _ => w4 => Unit{}; \{Cd.Val.exp: _ => _ => w4 => Unit{}; \{Cd.Val.pap: _ => _ => _ => w4 => Unit{}; \{Cd.Val.nil: w4 => Unit{}; \{Cd.Val.con: _ => _ => w4 => Unit{}; \{}}}}}}}}}} : @v2: Cd.Val -> @w4: K.Wf(v2, kd, K.Shape.one{K.Sort.term{}}) -> Wt(Nu.Val.ask(v2), kd)}(v, w), _ => Unit{})
     case Cd.Step.stuck{}:
       Unit{}
     case Cd.Step.wrong{}:
       Unit{}
-
-# the function that a turn gives for the next one
-def turn.next(+ds: List<&2, Bk.Def>, +n: Nat, +k: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, w: Wk(k, Nv.Book.code(ds))) -> Wt(Nu.Book.turn(n, ds, k, i), Nv.Book.code(ds)):
-  step.turn(Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i)), Nv.Book.code(ds), R.run.wp(n, Nv.Book.code(ds), Nu.Turn.start(k, ds, i), B.book.k(ds), turn.wp(ds, k, i, w)))
-
-# the same, when the turn is known
-def turn.ask(+ds: List<&2, Bk.Def>, +n: Nat, +k: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>, -req: List<&2, Word(8n)>, -f: Cd.Val, w: Wk(k, Nv.Book.code(ds)),
-  h: {Nu.Book.turn(n, ds, k, i) == Nu.Turn.ask{req, f} : Nu.Turn}) -> Wk(Some{f}, Nv.Book.code(ds)):
-  (%h : Wt(_, Nv.Book.code(ds)); turn.next(ds, n, k, i, w) : Wt(Nu.Turn.ask{req, f}, Nv.Book.code(ds)))
 
 # The law
 # -------
@@ -242,7 +88,7 @@ def waits.wk(js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, -k: Maybe<
     case Con{+i, rest}:
       (+k0, +n, req, f, w0, e, ek) = w
       %Equal.sym(Maybe<&2, Cd.Val>, k, Some{f}, ek) : Wk(_, Nv.Book.code(ds))
-      turn.ask(ds, n, k0, i, req, f, waits.wk(rest, ds, k0, w0), e)
+      (%e : Wt(_, Nv.Book.code(ds)); step.turn(Cd.State.run(n, Nv.Book.code(ds), Nu.Turn.start(k0, ds, i)), Nv.Book.code(ds), R.run.wp(n, Nv.Book.code(ds), Nu.Turn.start(k0, ds, i), B.book.k(ds), turn.wp(ds, k0, i, waits.wk(rest, ds, k0, w0)))) : Wt(Nu.Turn.ask{req, f}, Nv.Book.code(ds)))
 
 def Nu.turn.fine(ds, js, k, w, i, n, s, h):
   start.fine(ds, k, i, n, s, waits.wk(js, ds, k, w), h)

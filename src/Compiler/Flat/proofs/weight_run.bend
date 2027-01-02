@@ -16,6 +16,7 @@ import ./weight_place.bend as Pc
 import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
 import ./weight_two.bend as Tw
+import ../../../Shared/proofs/split.bend as Sz
 
 def Mask() -> Data:
   List<&2, Bool>
@@ -175,18 +176,8 @@ def spine.le(ds: Mask(), z: Pc.Size, +l: Cd.Atom, +n: Nat, +nm: Name(), +as: Ato
 def Call(+nm: Name(), +dead: Bool, +e0: Bool, +rest: Mask()) -> Cd.Code:
   Nv.Spine.call(Con{dead, Con{e0, rest}}, Nv.Atom.e(), 1n, nm, Nil{})
 
-# FACT: the claim for the list keeps enough for it
-def call.block(+nm: Name(), +dead: Bool, +e0: Bool, +rest: Mask()) -> {Nat.is_le(Lo.Block(Call(nm, dead, e0, rest), [By.Know.at{2n}], 2n, 6n), Nat.add(43n, Nat.mul(150n, 1n+Pc.Len(rest)))) == True{} : Bool}:
-  Lo.block.near(0n, Call(nm, dead, e0, rest), [By.Know.at{2n}], 2n, 6n, Nat.add(43n, Nat.mul(150n, 1n+Pc.Len(rest))),
-    L.le([Pc.Cost(Call(nm, dead, e0, rest), Pc.Size.small{}, [By.Know.at{2n}], 6n, False{}), Pc.Len(rest)], [L.F{L.V{0n}, L.P{L.C{19n}, L.P{L.C{0n}, L.M{Nu.n56(), L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}}}}], L.P{L.C{Nu.n42()}, L.P{L.C{4n}, L.V{0n}}}, L.P{L.C{43n}, L.M{n150(), L.P{L.C{1n}, L.V{1n}}}}, (spine.le(Con{dead, Con{e0, rest}}, Pc.Size.small{}, Nv.Atom.e(), 1n, nm, Nil{}, [By.Know.at{2n}], 2n, {==}, {==}, {==}, ({==}, Unit{})), {==})),
-    L.le([Pc.Cost(Call(nm, dead, e0, rest), Pc.Size.mid{}, [By.Know.at{2n}], 6n, False{}), Pc.Len(rest)], [L.F{L.V{0n}, L.P{L.C{19n}, L.P{L.C{0n}, L.M{Nu.n68(), L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}}}}], L.P{L.C{Nu.n47()}, L.P{L.C{4n}, L.V{0n}}}, L.P{L.C{Nu.n123()}, L.P{L.C{43n}, L.M{n150(), L.P{L.C{1n}, L.V{1n}}}}}, (spine.le(Con{dead, Con{e0, rest}}, Pc.Size.mid{}, Nv.Atom.e(), 1n, nm, Nil{}, [By.Know.at{2n}], 2n, {==}, {==}, {==}, ({==}, Unit{})), {==})),
-    L.le([Pc.Cost(Call(nm, dead, e0, rest), Pc.Size.large{}, [By.Know.at{2n}], 6n, False{}), Pc.Len(rest)], [L.F{L.V{0n}, L.P{L.C{19n}, L.P{L.C{0n}, L.M{n104(), L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}}}}], L.P{L.C{Nu.n61()}, L.P{L.C{4n}, L.V{0n}}}, L.P{L.C{Nu.n300()}, L.P{L.C{43n}, L.M{n150(), L.P{L.C{1n}, L.V{1n}}}}}, (spine.le(Con{dead, Con{e0, rest}}, Pc.Size.large{}, Nv.Atom.e(), 1n, nm, Nil{}, [By.Know.at{2n}], 2n, {==}, {==}, {==}, ({==}, Unit{})), {==})))
-
 def Named(+nm: Name(), +dead: Bool) -> Cd.Code:
   Cd.Code.call{nm, [Nv.Atom.flag(dead), Cd.Atom.loc{0n}]}
-
-def named.block(+nm: Name(), +dead: Bool) -> {Nat.is_le(Lo.Block(Named(nm, dead), [By.Know.at{2n}], 2n, 6n), 95n) == True{} : Bool}:
-  {==}
 
 # One argument
 # ------------
@@ -299,16 +290,6 @@ def next.sum(a: Mask(), b: Mask(), z: Pc.Size, +c: Cd.Code, +e: By.Know, +k: Nat
 def Next(+c: Cd.Code) -> Cd.Code:
   Nv.Code.then(Nv.Spine.next(), c)
 
-def kept.le(+n: Nat, +x: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(Nat.add(n, Nat.add(x, c)), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(Nat.add(n, c), x), m) == True{} : Bool}:
-  L.le([n, x, c, m], [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}, L.V{3n}, (h, {==}))
-
-def app.block(dead: Bool) -> {Nat.is_le(Lo.Block(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, [By.Know.at{6n}, By.Know.at{2n}], 2n, 6n), 88n) == True{} : Bool}:
-  match dead:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
-
 def runs.call(raw: Bool, +z: Pc.Size, +s: Mask(), +c: Cd.Code, +a: Cd.Code, +p: Nv.Spine, +w: Nat, lows: Lo.Lows(s, c, w)) -> Pc.Low(raw, s, Pc.Out.of(raw, Nv.Out.call(s, c, a, p)), w, z):
   match raw:
     case False{}:
@@ -321,16 +302,16 @@ def args.at(+z: Pc.Size, +nm: Name(), +e0: Bool, +rest: Mask(), +r: Nat, +sf: Ma
   {Nat.is_le(Nat.add(Nat.add(Nat.mul(150n, 1n+Pc.Len(rest)), Pc.Charge(sf)), Pc.Cost(Nv.Code.wait(sx, sf, f, af), z, [e], k, late)), Nat.add(Tw.Made(z, sx, sf, k, Tw.Top(sx, f)), v)) == True{} : Bool}:
   +q = Nat.mul(150n, 1n+Pc.Len(rest))
   Tw.core(z, sx, sf, f, af, e, k, late, Nat.add(q, Pc.Charge(sf)), v, Tw.env.swap(sx, sf, e, z, he),
-    +x => +l => i => kept.le(q, Pc.Cost(af, z, [x], 1n+Pc.Size.r(z), l), Pc.Charge(sf), v, K.p2.snd(Pc.Ok(True{}), {Nat.is_le(Nat.add(q, Nat.add(Pc.Cost(af, z, [x], 1n+Pc.Size.r(z), l), Pc.Charge(sf))), v) == True{} : Bool}, list({==}, x, 1n+Pc.Size.r(z), l, i, Tw.state.rest(l, z)))))
+    +x => +l => i => L.le([q, Pc.Cost(af, z, [x], 1n+Pc.Size.r(z), l), Pc.Charge(sf), v], [L.F{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.V{3n}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}, L.V{3n}, (K.p2.snd(Pc.Ok(True{}), {Nat.is_le(Nat.add(q, Nat.add(Pc.Cost(af, z, [x], 1n+Pc.Size.r(z), l), Pc.Charge(sf))), v) == True{} : Bool}, list({==}, x, 1n+Pc.Size.r(z), l, i, Tw.state.rest(l, z))), {==})))
 
 def plain.low(+z: Pc.Size, +dead: Bool, +raw: Bool, +sf: Mask(), +cf: Cd.Code, +sx: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, fun: Pc.Claims(Nil{}, None{}, False{}, 0n, sf, cf, v), val: Pc.Claims(Nil{}, None{}, False{}, 0n, sx, c, w)) ->
   Pc.Low(raw, Nv.Mask.or(sf, sx), Pc.Out.of(raw, Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, c), cf))), Nat.add(576n, Nat.add(v, w)), z):
   +h = {Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
   +f = Nv.Code.then(h, c)
-  Lo.runs(raw, z, Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, f, cf), Nat.add(576n, Nat.add(v, w)), Tw.lows.two(sx, sf, f, cf, v, w, 184n, 576n, Tw.then.own(sx, h, c, w, 88n, val, app.block(dead)), {==}, fun))
+  Lo.runs(raw, z, Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, f, cf), Nat.add(576n, Nat.add(v, w)), Tw.lows.two(sx, sf, f, cf, v, w, 184n, 576n, Tw.then.own(sx, h, c, w, 88n, val, Sz.bool(dead, dead2 => {Nat.is_le(Lo.Block(Cd.Code.app{dead2, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, [By.Know.at{6n}, By.Know.at{2n}], 2n, 6n), 88n) == True{} : Bool}, {==}, {==})), {==}, fun))
 
 def one.at(+z: Pc.Size, +nm: Name(), +dead: Bool, +sx: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, val: Pc.Claim(Nil{}, None{}, False{}, 0n, sx, c, w, z)) -> Pc.Low(False{}, sx, Push(Named(nm, dead), c), Nat.add(576n, Nat.add(v, w)), z):
-  +e => +k => +late => he => hk => push.low(sx, z, Named(nm, dead), c, e, k, late, v, w, named.block(nm, dead), Lo.state.le(k, late, z, hk), val(e, By.Know.nil{}, By.Know.nil{}, 1n+Pc.Size.r(z), True{}, (he, Tw.state.rest(True{}, z))))
+  +e => +k => +late => he => hk => push.low(sx, z, Named(nm, dead), c, e, k, late, v, w, {==}, Lo.state.le(k, late, z, hk), val(e, By.Know.nil{}, By.Know.nil{}, 1n+Pc.Size.r(z), True{}, (he, Tw.state.rest(True{}, z))))
 
 def one.lows(+nm: Name(), +dead: Bool, +sx: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, val: Pc.Claims(Nil{}, None{}, False{}, 0n, sx, c, w)) -> Lo.Lows(sx, Push(Named(nm, dead), c), Nat.add(576n, Nat.add(v, w))):
   (g1, g2) = val
@@ -341,7 +322,7 @@ def more.at(+z: Pc.Size, +nm: Name(), +dead: Bool, +e0: Bool, +rest: Mask(), +r:
   +own: {Nat.is_le(Nat.add(Nat.add(320n, Pc.Charge(sx)), Tw.Top(sx, Next(c))), Nat.add(w, Nat.add(Nat.add(96n, 84n), Pc.Bare(sx, 264n, 170n)))) == True{} : Bool}) ->
   Pc.Low(False{}, Nv.Mask.or(sf, sx), Push(Call(nm, dead, e0, rest), Nv.Code.wait(sx, sf, Next(c), af)), Nat.add(576n, Nat.add(v, w)), z):
   +e => +k => +late => he => hk => more.sum(sx, sf, z, Call(nm, dead, e0, rest), Nv.Code.wait(sx, sf, Next(c), af), e, k, late, Tw.Top(sx, Next(c)), Pc.Len(rest), v, w,
-    args.at(z, nm, e0, rest, r, sf, af, sx, Next(c), v, e, 1n+Pc.Size.r(z), True{}, list, he), Lo.state.le(k, late, z, hk), call.block(nm, dead, e0, rest), own)
+    args.at(z, nm, e0, rest, r, sf, af, sx, Next(c), v, e, 1n+Pc.Size.r(z), True{}, list, he), Lo.state.le(k, late, z, hk), Lo.block.near(0n, Call(nm, dead, e0, rest), [By.Know.at{2n}], 2n, 6n, Nat.add(43n, Nat.mul(150n, 1n+Pc.Len(rest))), L.le([Pc.Cost(Call(nm, dead, e0, rest), Pc.Size.small{}, [By.Know.at{2n}], 6n, False{}), Pc.Len(rest)], [L.F{L.V{0n}, L.P{L.C{19n}, L.P{L.C{0n}, L.M{Nu.n56(), L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}}}}], L.P{L.C{Nu.n42()}, L.P{L.C{4n}, L.V{0n}}}, L.P{L.C{43n}, L.M{n150(), L.P{L.C{1n}, L.V{1n}}}}, (spine.le(Con{dead, Con{e0, rest}}, Pc.Size.small{}, Nv.Atom.e(), 1n, nm, Nil{}, [By.Know.at{2n}], 2n, {==}, {==}, {==}, ({==}, Unit{})), {==})), L.le([Pc.Cost(Call(nm, dead, e0, rest), Pc.Size.mid{}, [By.Know.at{2n}], 6n, False{}), Pc.Len(rest)], [L.F{L.V{0n}, L.P{L.C{19n}, L.P{L.C{0n}, L.M{Nu.n68(), L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}}}}], L.P{L.C{Nu.n47()}, L.P{L.C{4n}, L.V{0n}}}, L.P{L.C{Nu.n123()}, L.P{L.C{43n}, L.M{n150(), L.P{L.C{1n}, L.V{1n}}}}}, (spine.le(Con{dead, Con{e0, rest}}, Pc.Size.mid{}, Nv.Atom.e(), 1n, nm, Nil{}, [By.Know.at{2n}], 2n, {==}, {==}, {==}, ({==}, Unit{})), {==})), L.le([Pc.Cost(Call(nm, dead, e0, rest), Pc.Size.large{}, [By.Know.at{2n}], 6n, False{}), Pc.Len(rest)], [L.F{L.V{0n}, L.P{L.C{19n}, L.P{L.C{0n}, L.M{n104(), L.P{L.C{1n}, L.P{L.C{1n}, L.V{1n}}}}}}}], L.P{L.C{Nu.n61()}, L.P{L.C{4n}, L.V{0n}}}, L.P{L.C{Nu.n300()}, L.P{L.C{43n}, L.M{n150(), L.P{L.C{1n}, L.V{1n}}}}}, (spine.le(Con{dead, Con{e0, rest}}, Pc.Size.large{}, Nv.Atom.e(), 1n, nm, Nil{}, [By.Know.at{2n}], 2n, {==}, {==}, {==}, ({==}, Unit{})), {==}))), own)
 
 def more.lows(+nm: Name(), +dead: Bool, +e0: Bool, +rest: Mask(), +r: Nat, +sf: Mask(), +cf: Cd.Code, +rf: Cd.Code, +af: Cd.Code, +sx: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, list: Ws.Lists(Nv.Out{sf, cf, rf, af, Nv.Spine.of{nm, Con{e0, rest}, 1n+r}}, v),
   +own: {Nat.is_le(Nat.add(Nat.add(320n, Pc.Charge(sx)), Tw.Top(sx, Next(c))), Nat.add(w, Nat.add(Nat.add(96n, 84n), Pc.Bare(sx, 264n, 170n)))) == True{} : Bool}) ->
@@ -380,16 +361,6 @@ def Ws.run(z, dead, raw, f, x, v, w, fun, list, val):
     case True{} Nv.Out{+sf, +cf, +rf, +af, +p} Nv.Out{+sx, _, +rx, _, _}:
       run.by(p, z, dead, raw, sf, cf, rf, af, sx, rx, v, w, fun, list, val)
 
-# one more in the list
-def one.list(+z: Pc.Size, +nm: Name(), +r: Nat, +dead: Bool, +sx: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, val: Pc.Claim(Nil{}, None{}, False{}, 0n, sx, c, w, z)) -> Pc.Listed(Nv.Spine.of{nm, Con{dead, Nil{}}, r}, sx, Push(Nv.Spine.first(), c), Nat.add(576n, Nat.add(v, w)), z):
-  _ => +e => +k => +late => he => hk => ({==}, push.list(sx, z, Nv.Spine.first(), c, e, k, late, v, w, {==}, Lo.state.le(k, late, z, hk), val(e, By.Know.nil{}, By.Know.nil{}, 1n+Pc.Size.r(z), True{}, (he, Tw.state.rest(True{}, z)))))
-
-def more.list(+z: Pc.Size, +nm: Name(), +dead: Bool, +e0: Bool, +rest: Mask(), +r: Nat, +sf: Mask(), +af: Cd.Code, +sx: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, list: Pc.Listed(Nv.Spine.of{nm, Con{e0, rest}, 1n+r}, sf, af, v, z),
-  +own: {Nat.is_le(Nat.add(Nat.add(320n, Pc.Charge(sx)), Tw.Top(sx, Next(c))), Nat.add(w, Nat.add(Nat.add(96n, 84n), Pc.Bare(sx, 264n, 170n)))) == True{} : Bool}) ->
-  Pc.Listed(Nv.Spine.of{nm, Con{dead, Con{e0, rest}}, r}, Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Next(c), af), Nat.add(576n, Nat.add(v, w)), z):
-  _ => +e => +k => +late => he => hk => ({==}, next.sum(sx, sf, z, Nv.Code.wait(sx, sf, Next(c), af), e, k, late, Tw.Top(sx, Next(c)), Pc.Len(rest), v, w,
-    args.at(z, nm, e0, rest, r, sf, af, sx, Next(c), v, e, k, late, list, he), Lo.state.le(k, late, z, hk), own))
-
 # the claim for one size out of three
 def three(z: Pc.Size, -P: Pc.Size -> Type, a: P(Pc.Size.small{}), b: P(Pc.Size.mid{}), c: P(Pc.Size.large{})) -> P(z):
   match z:
@@ -399,11 +370,6 @@ def three(z: Pc.Size, -P: Pc.Size -> Type, a: P(Pc.Size.small{}), b: P(Pc.Size.m
       b
     case Pc.Size.large{}:
       c
-
-def pick.claim(z: Pc.Size, -s: Mask(), -c: Cd.Code, -w: Nat, val: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, w)) -> Pc.Claim(Nil{}, None{}, False{}, 0n, s, c, w, z):
-  (g1, g2) = val
-  (g3, g4) = g2
-  three(z, y => Pc.Claim(Nil{}, None{}, False{}, 0n, s, c, w, y), g1, g3, g4)
 
 def pick.list(z: Pc.Size, -f: Nv.Out, -w: Nat, list: Ws.Lists(f, w)) -> Pc.Listed(Pc.Out.spine(f), Pc.Out.needs(f), Pc.Out.args(f), w, z):
   (g1, g2) = list
@@ -424,9 +390,9 @@ def list.by(p: Nv.Spine, +z: Pc.Size, +dead: Bool, +sf: Mask(), +cf: Cd.Code, +r
     case Nv.Spine.of{+nm, Nil{}, 1n+(+r)}:
       %Equal.sym(Mask(), sf, Nil{}, bare.free(nm, r, sf, cf, rf, af, v, list)) :
         Pc.Listed(Nv.Spine.of{nm, Con{dead, Nil{}}, r}, Nv.Mask.or(_, sx), Push(Nv.Spine.first(), c), Nat.add(576n, Nat.add(v, w)), z)
-      one.list(z, nm, r, dead, sx, c, v, w, pick.claim(z, sx, c, w, val))
+      (_ => +e => +k => +late => he => hk => ({==}, push.list(sx, z, Nv.Spine.first(), c, e, k, late, v, w, {==}, Lo.state.le(k, late, z, hk), {\{Tuple: g1 => \{Tuple: g3 => g4 => three(z, y => Pc.Claim(Nil{}, None{}, False{}, 0n, sx, c, w, y), g1, g3, g4); \{}}; \{}} : @val2: Pc.Claims(Nil{}, None{}, False{}, 0n, sx, c, w) -> Pc.Claim(Nil{}, None{}, False{}, 0n, sx, c, w, z)}(val)(e, By.Know.nil{}, By.Know.nil{}, 1n+Pc.Size.r(z), True{}, (he, Tw.state.rest(True{}, z))))))
     case Nv.Spine.of{+nm, Con{+e0, +rest}, 1n+(+r)}:
-      more.list(z, nm, dead, e0, rest, r, sf, af, sx, c, v, w, pick.list(z, Nv.Out{sf, cf, rf, af, Nv.Spine.of{nm, Con{e0, rest}, 1n+r}}, v, list), next.own(sx, c, w, val))
+      _ => +e2 => +k2 => +late2 => he2 => hk2 => ({==}, next.sum(sx, sf, z, Nv.Code.wait(sx, sf, Next(c), af), e2, k2, late2, Tw.Top(sx, Next(c)), Pc.Len(rest), v, w, args.at(z, nm, e0, rest, r, sf, af, sx, Next(c), v, e2, k2, late2, pick.list(z, Nv.Out{sf, cf, rf, af, Nv.Spine.of{nm, Con{e0, rest}, 1n+r}}, v, list), he2), Lo.state.le(k2, late2, z, hk2), next.own(sx, c, w, val)))
 
 def Ws.run_list(z, dead, f, x, v, w, list, val):
   match dead f x:

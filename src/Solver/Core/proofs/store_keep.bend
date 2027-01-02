@@ -13,6 +13,7 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # What a good state keeps
 # =======================
@@ -136,17 +137,10 @@ def heads_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g
 def Dead(-m: St.M, -m2: St.M) -> Data:
   {Bool.or(Bool.not(U32.is_zero(St.M.left(m))), U32.is_zero(St.M.left(m2))) == True{} : Bool}
 
-def dead_go(b: Bool, -d: Bool, h: {Bool.or(Bool.not(b), d) == True{} : Bool}, e: {b == True{} : Bool}) -> {d == True{} : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      Ar.no({d == True{} : Bool}, e)
-
 def may_up(+m: St.M, -m2: St.M, dd: Dead(m, m2), -P: Data, p: St.May<m, P>) -> St.May<m2, P>:
   match p:
     case St.May.dead{e}:
-      St.May.dead{dead_go(U32.is_zero(St.M.left(m)), U32.is_zero(St.M.left(m2)), dd, e)}
+      St.May.dead{By.bool(U32.is_zero(St.M.left(m)), b => @h: {Bool.or(Bool.not(b), U32.is_zero(St.M.left(m2))) == True{} : Bool} -> @e2: {b == True{} : Bool} -> {U32.is_zero(St.M.left(m2)) == True{} : Bool}, h => e2 => h, h => e2 => Ar.no({U32.is_zero(St.M.left(m2)) == True{} : Bool}, e2))(dd)(e)}
     case St.May.yes{_}:
       p
 

@@ -101,36 +101,20 @@ def wrong.of(+ds: List<&2, Bk.Def>, -t: Bk.Term, h: Fw.So(True{}, ds, Nil{}, t, 
 def never_wrong(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +n: Nat, r: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.wrong{} : Cd.Step}) -> Empty:
   wrong.of(ds, t, so(ds, Nil{}, s, t, h, n, Cd.Step.wrong{}, {==}, r))
 
-def mid.of(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, -s: Cd.Step, -u: Bk.Term, +G: Nat, h: Bw.Co(ds, kf, s, u, G)) -> Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, kf, s, v, G), Of(ds, v, u))>:
-  (+g, +hf, +hw, +et, k) = h
-  (Gh.val(Nv.Sigs.of(ds), g), k, (g, hf, hw, {==}, et))
-
 # what Eval gives, the machine gives to the frames kf
 def mid(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, kf, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) ->
   Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, kf, s, v, Pg.Program.largest.go(m, ds, t)), Of(ds, v, u))>:
   (+c, +ok, +a, +ks, +kt) = h
   +G = Pg.Program.largest.go(m, ds, t)
-  mid.of(ds, kf, s, u, G, (%ks : Bw.Co(ds, kf, _, u, G);
-    Bw.complete(m, S.mw(c), ds, kf, c, ok, a, u, G, hv, (m, 0n, {==}, (%Equal.sym(Bk.Term, S.tms(c), t, kt) : {El.Eval.run(m, ds, Some{_}) == Some{u} : Maybe<Bk.Term>}; r : {El.Eval.run(m, ds, Some{S.tms(c)}) == Some{u} : Maybe<Bk.Term>}),
-      (%Equal.sym(Bk.Term, S.tms(c), t, kt) : L.Le(Bw.Lg(m, ds, _), G); Si.le.refl(G) : L.Le(Bw.Lg(m, ds, S.tms(c)), G))), (0n, {==}))
-    : Bw.Co(ds, kf, s, u, G)))
-
-def complete.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
-  (+v, (+w, (+j, ej), _), hv) = h
-  (v, (j, K.run.of(j, Nv.Book.code(ds), s, Cd.Step.done{v}, w, ej)), hv)
+  {\{Tuple: +g => \{Tuple: +hf => \{Tuple: +hw => \{Tuple: +et => k => (Gh.val(Nv.Sigs.of(ds), g), k, (g, hf, hw, {==}, et)); \{}}; \{}}; \{}}; \{}} : @h2: Bw.Co(ds, kf, s, u, G) -> Sigma<&2, &2, Cd.Val, v3 => K.P2(To(ds, kf, s, v3, G), Of(ds, v3, u))>}((%ks : Bw.Co(ds, kf, _, u, G); Bw.complete(m, S.mw(c), ds, kf, c, ok, a, u, G, hv, (m, 0n, {==}, (%Equal.sym(Bk.Term, S.tms(c), t, kt) : {El.Eval.run(m, ds, Some{_}) == Some{u} : Maybe<Bk.Term>}; r : {El.Eval.run(m, ds, Some{S.tms(c)}) == Some{u} : Maybe<Bk.Term>}), (%Equal.sym(Bk.Term, S.tms(c), t, kt) : L.Le(Bw.Lg(m, ds, _), G); Si.le.refl(G) : L.Le(Bw.Lg(m, ds, S.tms(c)), G))), (0n, {==})) : Bw.Co(ds, kf, s, u, G)))
 
 def complete(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>}) -> Sigma<&2, &2, Cd.Val, v => K.P2(Ends(ds, s, v), Of(ds, v, u))>:
-  complete.of(ds, s, u, Pg.Program.largest.go(m, ds, t), mid(ds, Nil{}, s, t, h, m, u, hv, r))
-
-def memory.of(+ds: List<&2, Bk.Def>, +s: Cd.Step, -u: Bk.Term, +G: Nat, h: Sigma<&2, &2, Cd.Val, v => K.P2(To(ds, Nil{}, s, v, G), Of(ds, v, u))>, +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> L.Le(Nat.mul(2n, w), Nat.mul(5n, G)):
-  (+v, k, _) = h
-  %K.add_zero(Nat.mul(5n, G)) : L.Le(Nat.mul(2n, w), _)
-  Pk.way(Nv.Book.code(ds), s, v, Bw.BG(G, Nil{}), k, n, x, w, er, ew)
+  {\{Tuple: +v2 => \{Tuple: \{Tuple: +w => \{Tuple: \{Tuple: +j => ej => _ => hv2 => (v2, (j, K.run.of(j, Nv.Book.code(ds), s, Cd.Step.done{v2}, w, ej)), hv2); \{}}; \{}}; \{}}; \{}}; \{}} : @h2: Sigma<&2, &2, Cd.Val, v3 => K.P2(To(ds, Nil{}, s, v3, Pg.Program.largest.go(m, ds, t)), Of(ds, v3, u))> -> Sigma<&2, &2, Cd.Val, v3 => K.P2(Ends(ds, s, v3), Of(ds, v3, u))>}(mid(ds, Nil{}, s, t, h, m, u, hv, r))
 
 # the words that K holds at the end of a block, on the way to what Eval gives
 def memory(+ds: List<&2, Bk.Def>, +s: Cd.Step, +t: Bk.Term, +h: Same(ds, Nil{}, s, t), +m: Nat, +u: Bk.Term, +hv: E.Vl(ds, u), r: {El.Eval.run(m, ds, Some{t}) == Some{u} : Maybe<Bk.Term>},
   +n: Nat, +x: Cd.State, +w: Nat, er: {Cd.State.run(n, Nv.Book.code(ds), s) == Cd.Step.next{x} : Cd.Step}, ew: {Sp.State.words(Nv.Book.code(ds), x) == Some{w} : Maybe<&2, Nat>}) -> L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, t))):
-  memory.of(ds, s, u, Pg.Program.largest.go(m, ds, t), mid(ds, Nil{}, s, t, h, m, u, hv, r), n, x, w, er, ew)
+  {\{Tuple: +v => \{Tuple: k => _ => (%K.add_zero(Nat.mul(5n, Pg.Program.largest.go(m, ds, t))) : L.Le(Nat.mul(2n, w), _); Pk.way(Nv.Book.code(ds), s, v, Bw.BG(Pg.Program.largest.go(m, ds, t), Nil{}), k, n, x, w, er, ew)); \{}}; \{}} : @h2: Sigma<&2, &2, Cd.Val, v2 => K.P2(To(ds, Nil{}, s, v2, Pg.Program.largest.go(m, ds, t)), Of(ds, v2, u))> -> L.Le(Nat.mul(2n, w), Nat.mul(5n, Pg.Program.largest.go(m, ds, t)))}(mid(ds, Nil{}, s, t, h, m, u, hv, r))
 
 # a value has room in its term
 def room(+ds: List<&2, Bk.Def>, -v: Cd.Val, -t: Bk.Term, +h: Of(ds, v, t)) -> L.Le(Nat.add(Nat.mul(2n, Sp.Val.words(v, False{})), 5n), Nat.mul(5n, Pg.Term.size(t))):
@@ -158,31 +142,9 @@ def call(+ds: List<&2, Bk.Def>, -f: Cd.Val, -tf: Bk.Term, -x: Cd.Val, -tx: Bk.Te
 def main() -> List<&2, Word(8n)>:
   Pg.Program.name.main()
 
-def first.of(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>, +h: Of(ds, Sp.Val.of(Pg.Program.bytes(i)), Pg.Program.bytes(i))) ->
-  Same(ds, Nil{}, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i)):
-  (+y, +yf, +yw, +yv, +yt) = h
-  +c = {S.Cf.ev{Bk.Term.Ref{main()}, Gh.G.nil{}, [S.Fr.start{y}]} : S.Cf}
-  +o = Nv.Ref.out(main(), Nm.Trie.get(Nv.Sig, main(), Nv.Sigs.of(ds)))
-  +A = {Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
-  (c, ({==}, ((yf, yw), {==})), {==},
-    (%yv : {S.kst(ds, c, Nil{}) == N.St(Nv.Out.code(o), P.en1(Cd.Val.nil{}), [Cd.Frame{A, P.en1(_)}]) : Cd.Step};
-      (%Equal.sym(List<&2, Bool>, N.ms(o), Nil{}, Sz.ref.ms(Nm.Trie.get(Nv.Sig, main(), Nv.Sigs.of(ds)), main())) :
-          {N.St(Nv.Out.code(o), P.en1(P.pick(_, Cd.Val.nil{})), [Cd.Frame{A, P.en1(Gh.val(Nv.Sigs.of(ds), y))}]) == N.St(Nv.Out.code(o), P.en1(Cd.Val.nil{}), [Cd.Frame{A, P.en1(Gh.val(Nv.Sigs.of(ds), y))}]) : Cd.Step}; {==}
-        : {S.kst(ds, c, Nil{}) == N.St(Nv.Out.code(o), P.en1(Cd.Val.nil{}), [Cd.Frame{A, P.en1(Gh.val(Nv.Sigs.of(ds), y))}]) : Cd.Step})
-      : {S.kst(ds, c, Nil{}) == Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)) : Cd.Step}),
-    Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{main()}, z}, Gh.tm(y), Pg.Program.bytes(i), yt))
-
-# Values
-# ------
-
-def data.of(+ds: List<&2, Bk.Def>, +t: Bk.Term, h: By.GD<t, Nv.Sigs.of(ds), ds>) -> Of(ds, Sp.Val.of(t), t):
-  match h:
-    case By.GD.mk{ht, hv, hf, hw}:
-      (By.gd(t), hf, hw, hv, ht)
-
 # pairs, labels and Rfl
 def data(+ds: List<&2, Bk.Def>, +t: Bk.Term, h: {By.isd(t) == True{} : Bool}) -> Of(ds, Sp.Val.of(t), t):
-  data.of(ds, t, By.gd.ok(t, Nv.Sigs.of(ds), ds, h))
+  {\{By.GD.mk: ht => hv => hf => hw => (By.gd(t), hf, hw, hv, ht); \{}} : @h2: By.GD<t, Nv.Sigs.of(ds), ds> -> Of(ds, Sp.Val.of(t), t)}(By.gd.ok(t, Nv.Sigs.of(ds), ds, h))
 
 # the input
 def input(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> Of(ds, Sp.Val.of(Pg.Program.bytes(i)), Pg.Program.bytes(i)):
@@ -190,7 +152,7 @@ def input(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> Of(ds, Sp.Val.of(Pg.
 
 # the call of main on the input i
 def first(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> Same(ds, Nil{}, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i)):
-  first.of(ds, i, input(ds, i))
+  {\{Tuple: +y => \{Tuple: +yf => \{Tuple: +yw => \{Tuple: +yv => +yt => (+c = {S.Cf.ev{Bk.Term.Ref{main()}, Gh.G.nil{}, [S.Fr.start{y}]} : S.Cf}; +o = Nv.Ref.out(main(), Nm.Trie.get(Nv.Sig, main(), Nv.Sigs.of(ds))); +A = {Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}; (c, ({==}, ((yf, yw), {==})), {==}, (%yv : {S.kst(ds, c, Nil{}) == N.St(Nv.Out.code(o), P.en1(Cd.Val.nil{}), [Cd.Frame{A, P.en1(_)}]) : Cd.Step}; (%Equal.sym(List<&2, Bool>, N.ms(o), Nil{}, Sz.ref.ms(Nm.Trie.get(Nv.Sig, main(), Nv.Sigs.of(ds)), main())) : {N.St(Nv.Out.code(o), P.en1(P.pick(_, Cd.Val.nil{})), [Cd.Frame{A, P.en1(Gh.val(Nv.Sigs.of(ds), y))}]) == N.St(Nv.Out.code(o), P.en1(Cd.Val.nil{}), [Cd.Frame{A, P.en1(Gh.val(Nv.Sigs.of(ds), y))}]) : Cd.Step}; {==} : {S.kst(ds, c, Nil{}) == N.St(Nv.Out.code(o), P.en1(Cd.Val.nil{}), [Cd.Frame{A, P.en1(Gh.val(Nv.Sigs.of(ds), y))}]) : Cd.Step}) : {S.kst(ds, c, Nil{}) == Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)) : Cd.Step}), Equal.cong(Bk.Term, Bk.Term, z => Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{main()}, z}, Gh.tm(y), Pg.Program.bytes(i), yt))); \{}}; \{}}; \{}}; \{}} : @+h2: Of(ds, Sp.Val.of(Pg.Program.bytes(i)), Pg.Program.bytes(i)) -> Same(ds, Nil{}, Cd.State.run(2n, Nv.Book.code(ds), Sp.Book.begin(ds, i)), Pg.Program.start(i))}(input(ds, i))
 
 # related values hold the same bytes
 def out(+ds: List<&2, Bk.Def>, -v: Cd.Val, -t: Bk.Term, +h: Of(ds, v, t)) -> {Sp.Val.bytes(v) == Pg.Program.unbytes(t) : Maybe<&2, List<&2, Word(8n)>>}:

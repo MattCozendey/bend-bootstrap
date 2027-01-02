@@ -11,6 +11,7 @@ import ../rest.bend as Y
 import ../solver_laws.bend as Sl
 import ../solver_spec.bend as Sp
 import ../edit.bend as E
+import ../../../Shared/proofs/split.bend as By
 
 # What a typed term names
 # =======================
@@ -70,27 +71,13 @@ def and_both(-a: Bool, -b: Bool, ea: {a == True{} : Bool}, eb: {b == True{} : Bo
   %Equal.sym(Bool, a, True{}, ea) : {Bool.and(_, b) == True{} : Bool}
   eb
 
-def ann_within(-ks: Names(), -t: Bk.Term, -x: Bk.Term, -T: Bk.Term, +et: {t == Bk.Term.Ann{x, T} : Bk.Term}, +hx: Within(x, ks), +hT: Within(T, ks)) -> Within(t, ks):
-  %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Within(_, ks)
-  and_both(Sl.Term.within(x, ks), Sl.Term.within(T, ks), hx, hT)
-
-def get_step(b: Bool, -ks: Names(), +n: Name(), -d0: Bk.Def, -more: List<&2, Bk.Def>, +k: Name(), -d: Bk.Def, eb: {Sd.Name.is_eq(n, k) == b : Bool}, hn: {Th.Names.has(ks, n) == True{} : Bool},
-  h: {Ev.Book.get.if(b, d0, Ev.Book.get(more, k)) == Some{d} : Maybe<Bk.Def>}, ih: {Ev.Book.get(more, k) == Some{d} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}) -> {Th.Names.has(ks, k) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Np.name.eq(n, k, eb) : {Th.Names.has(ks, _) == b : Bool}
-      hn
-    case False{}:
-      ih(h)
-
 # a def that is found in a book has one of the names of the book
 def get_in(ds: List<&2, Bk.Def>, +ks: Names(), +hw: {Th.Names.within(Sl.Defs.names(ds), ks) == True{} : Bool}, +k: Name(), -d: Bk.Def, h: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}) -> {Th.Names.has(ks, k) == True{} : Bool}:
   match ds:
     case Nil{}:
       K.ff({Th.Names.has(ks, k) == True{} : Bool}, Equal.cong(Maybe<Bk.Def>, Bool, m => Maybe.is_some(&1, Bk.Def, m), None{}, Some{d}, h))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      get_step(Sd.Name.is_eq(n, k), ks, n, Bk.Def{n, T, v, o}, rest, k, d, {==}, K.and.l(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(rest), ks), hw), h,
-        x => get_in(rest, ks, K.and.r(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(rest), ks), hw), k, d, x))
+      By.bool.of(Sd.Name.is_eq(n, k), b => @h2: {Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Some{d} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}, eb => h2 => (%Np.name.eq(n, k, eb) : {Th.Names.has(ks, _) == True{} : Bool}; K.and.l(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(rest), ks), hw)), eb => h2 => get_in(rest, ks, K.and.r(Th.Names.has(ks, n), Th.Names.within(Sl.Defs.names(rest), ks), hw), k, d, h2))(h)
 
 # a typed term names only defs of its book
 def typed_within(+ds: List<&2, Bk.Def>, +ks: Names(), +hw: {Th.Names.within(Sl.Defs.names(ds), ks) == True{} : Bool}, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, h: Th.Typed<ds, G, t, T>) -> Within(t, ks):
@@ -152,7 +139,8 @@ def typed_within(+ds: List<&2, Bk.Def>, +ks: Names(), +hw: {Th.Names.within(Sl.D
     case Th.Typed.conv{U, p, _}:
       typed_within(ds, ks, hw, G, t, U, p)
     case Th.Typed.ann{+x, pT, px, +et}:
-      ann_within(ks, t, x, T, et, typed_within(ds, ks, hw, G, x, T, px), typed_within(ds, ks, hw, G, T, Th.Term.T1(), pT))
+      %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Within(_, ks)
+      and_both(Sl.Term.within(x, ks), Sl.Term.within(T, ks), typed_within(ds, ks, hw, G, x, T, px), typed_within(ds, ks, hw, G, T, Th.Term.T1(), pT))
 
 # Without some names
 # ------------------
@@ -171,28 +159,13 @@ def or_r(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {b == False
     case False{}:
       h
 
-def out_step(m: Bool, b: Bool, +j: Name(), -more: Names(), +k: Name(), h: {Bool.or(b, Th.Names.has(more, k)) == True{} : Bool}, +eb: {Sd.Name.is_eq(j, k) == b : Bool}, +gone: Nm.Trie<Bool>,
-  em: {Y.Marks.has(j, gone) == m : Bool}, hg: {Y.Marks.has(k, gone) == False{} : Bool}, -js: Names(), ih: {Th.Names.has(more, k) == True{} : Bool} -> {Th.Names.has(js, k) == True{} : Bool}) ->
-  {Th.Names.has(E.Names.out.if(m, j, js), k) == True{} : Bool}:
-  match m b:
-    case True{} True{}:
-      K.ff({Th.Names.has(js, k) == m : Bool}, (%hg : {_ == m : Bool}; %Np.name.eq(j, k, eb) : {Y.Marks.has(_, gone) == m : Bool}; em))
-    case True{} False{}:
-      ih(h)
-    case False{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Bool.or(_, Th.Names.has(js, k)) == b : Bool}
-      {==}
-    case False{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), m, eb) : {Bool.or(_, Th.Names.has(js, k)) == True{} : Bool}
-      ih(h)
-
 # each name of ks that is not in gone is in the rest
 def out_has(ks: Names(), +gone: Nm.Trie<Bool>, +k: Name(), h: {Th.Names.has(ks, k) == True{} : Bool}, +hg: {Y.Marks.has(k, gone) == False{} : Bool}) -> {Th.Names.has(E.Names.out(ks, gone), k) == True{} : Bool}:
   match ks:
     case Nil{}:
       h
     case Con{+j, +more}:
-      out_step(Y.Marks.has(j, gone), Sd.Name.is_eq(j, k), j, more, k, h, {==}, gone, {==}, hg, E.Names.out(more, gone), x => out_has(more, gone, k, x, hg))
+      {\{True: \{True: h2 => +eb2 => em2 => K.ff({Th.Names.has(E.Names.out(more, gone), k) == True{} : Bool}, (%hg : {_ == True{} : Bool}; %Np.name.eq(j, k, eb2) : {Y.Marks.has(_, gone) == True{} : Bool}; em2)); \{False: h2 => +eb2 => em2 => out_has(more, gone, k, h2, hg); \{}}}; \{False: \{True: h2 => +eb2 => em2 => (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb2) : {Bool.or(_, Th.Names.has(E.Names.out(more, gone), k)) == True{} : Bool}; {==}); \{False: h2 => +eb2 => em2 => (%Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb2) : {Bool.or(_, Th.Names.has(E.Names.out(more, gone), k)) == True{} : Bool}; out_has(more, gone, k, h2, hg)); \{}}}; \{}}} : @m2: Bool -> @b2: Bool -> @h2: {Bool.or(b2, Th.Names.has(more, k)) == True{} : Bool} -> @+eb2: {Sd.Name.is_eq(j, k) == b2 : Bool} -> @em2: {Y.Marks.has(j, gone) == m2 : Bool} -> {Th.Names.has(E.Names.out.if(m2, j, E.Names.out(more, gone)), k) == True{} : Bool}}(Y.Marks.has(j, gone), Sd.Name.is_eq(j, k), h, {==}, {==})
 
 def within_rest(t: Bk.Term, +ks: Names(), +gone: Nm.Trie<Bool>, +w: Within(t, ks), +h: {E.Term.hits(t, gone) == False{} : Bool}) -> Within(t, E.Names.out(ks, gone)):
   match t:
@@ -239,21 +212,12 @@ def within_rest(t: Bk.Term, +ks: Names(), +gone: Nm.Trie<Bool>, +w: Within(t, ks
 def Apart(js: Names(), gone: Nm.Trie<Bool>) -> Data:
   Sp.Every(Name(), js, k => {Y.Marks.has(k, gone) == False{} : Bool})
 
-def every_step(b: Bool, +j: Name(), +more: Names(), +k: Name(), -P: Name() -> Data, p: P(j), h: {Bool.or(b, Th.Names.has(more, k)) == True{} : Bool}, eb: {Sd.Name.is_eq(j, k) == b : Bool},
-  go: {Th.Names.has(more, k) == True{} : Bool} -> P(k)) -> P(k):
-  match b:
-    case True{}:
-      %Np.name.eq(j, k, eb) : P(_)
-      p
-    case False{}:
-      go(h)
-
 def every_has(ks: Names(), +k: Name(), -P: Name() -> Data, e: Sp.Every(Name(), ks, P), h: {Th.Names.has(ks, k) == True{} : Bool}) -> P(k):
   match ks e:
     case Nil{} _:
       K.ff(P(k), h)
     case Con{+j, +more} Sp.And{p, e}:
-      every_step(Sd.Name.is_eq(j, k), j, more, k, P, p, h, {==}, x => every_has(more, k, P, e, x))
+      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: {Bool.or(b, Th.Names.has(more, k)) == True{} : Bool} -> P(k), eb => h2 => (%Np.name.eq(j, k, eb) : P(_); p), eb => h2 => every_has(more, k, P, e, h2))(h)
 
 def or_no(-a: Bool, -b: Bool, ea: {a == False{} : Bool}, eb: {b == False{} : Bool}) -> {Bool.or(a, b) == False{} : Bool}:
   %Equal.sym(Bool, a, False{}, ea) : {Bool.or(_, b) == False{} : Bool}
@@ -308,17 +272,12 @@ def type_at(d: Bk.Def) -> Bk.Term:
     case Bk.Def{_, T, _, _}:
       T
 
-def body_at(d: Bk.Def) -> Bk.Term:
-  match d:
-    case Bk.Def{_, _, v, _}:
-      v
-
 # a def that is typed in the book ds names only defs of ds
 def def_within(+ds: List<&2, Bk.Def>, +ks: Names(), +hw: {Th.Names.within(Sl.Defs.names(ds), ks) == True{} : Bool}, -k: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, x: Th.Def.Typed<ds, Bk.Def{k, T, v, o}>) -> Sp.And<Within(T, ks), Within(v, ks)>:
   match x:
     case Th.Def.Typed{k2, T2, v2, o2, pT, pv, _, +ed}:
       +eT = Equal.cong(Bk.Def, Bk.Term, d => type_at(d), Bk.Def{k, T, v, o}, Bk.Def{k2, T2, v2, o2}, ed)
-      +ev = Equal.cong(Bk.Def, Bk.Term, d => body_at(d), Bk.Def{k, T, v, o}, Bk.Def{k2, T2, v2, o2}, ed)
+      +ev = Equal.cong(Bk.Def, Bk.Term, d => {\{Bk.Def: _ => _ => v3 => _ => v3; \{}} : @d2: Bk.Def -> Bk.Term}(d), Bk.Def{k, T, v, o}, Bk.Def{k2, T2, v2, o2}, ed)
       Sp.And{
         (%Equal.sym(Bk.Term, T, T2, eT) : Within(_, ks); typed_within(ds, ks, hw, Nil{}, T2, Th.Term.T1(), pT)),
         (%Equal.sym(Bk.Term, v, v2, ev) : Within(_, ks); typed_within(ds, ks, hw, Nil{}, v2, T2, pv))}

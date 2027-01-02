@@ -26,6 +26,7 @@ import ./conv_open.bend as Co
 import ./conv_parts.bend as Cp
 import ./conv_kinds.bend as Ck
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # Two runs of successors
 # ======================
@@ -35,27 +36,13 @@ import ../../../Shared/proofs/u32.bend as U321
 # Runs
 # ----
 
-def most_zero(a: Nat) -> {Mg.Most(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+a:
-      {==}
-
-def and_true(a: Bool) -> {Bool.and(a, True{}) == a : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def loose_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term) -> {Mg.Term.loose(Mg.Sucs(n, s, u, X)) == Mg.Term.loose(X) : Nat}:
   match n:
     case 0n:
       {==}
     case 1n++n:
       %Equal.sym(Nat, Mg.Term.loose(Mg.Sucs(n, s, u, X)), Mg.Term.loose(X), loose_sucs(n, s, u, X)) : {Mg.Most(_, 0n) == Mg.Term.loose(X) : Nat}
-      most_zero(Mg.Term.loose(X))
+      By.nat(Mg.Term.loose(X), a => {Mg.Most(a, 0n) == a : Nat}, {==}, a => {==})
 
 def below_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +l: Nat) -> {Mg.Term.below(Mg.Sucs(n, s, u, X), l) == Mg.Term.below(X, l) : Bool}:
   match n:
@@ -63,7 +50,7 @@ def below_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +l: Nat) -> {Mg.Te
       {==}
     case 1n++n:
       %Equal.sym(Bool, Mg.Term.below(Mg.Sucs(n, s, u, X), l), Mg.Term.below(X, l), below_sucs(n, s, u, X, l)) : {Bool.and(_, True{}) == Mg.Term.below(X, l) : Bool}
-      and_true(Mg.Term.below(X, l))
+      By.bool(Mg.Term.below(X, l), a => {Bool.and(a, True{}) == a : Bool}, {==}, {==})
 
 def sucs_add(m: Nat, +n: Nat, -s: Mg.Name, -u: Mg.Name, -x: Bk.Term) -> {Mg.Sucs(m, s, u, Mg.Sucs(n, s, u, x)) == Mg.Sucs(Nat.add(m, n), s, u, x) : Bk.Term}:
   match m:
@@ -185,19 +172,6 @@ def old(+c: St.Ctx, +t: U32, h: Su.Checks(c)) -> St.Older(c, t):
   %Equal.sym(Bool, St.Ctx.checks(c), True{}, h) : {Bool.or(_, Bool.not(Mg.Ref.is_new(t))) == True{} : Bool}
   {==}
 
-# what is said of the terms that are left is said of all of them
-def sucs_back(+c: St.Ctx, +k: U32, +n: U32, +X: Bk.Term, +Y: Bk.Term, +T: Bk.Term, +R: Bk.Term,
-  et: {T == Sl.Suced(c, U32.sub(k, U32.min(k, n)), X) : Bk.Term}, er: {R == Sl.Suced(c, U32.sub(n, U32.min(k, n)), Y) : Bk.Term}, x: TD.ConvD<St.Ctx.ds(c), T, R>
-) -> TD.ConvD<St.Ctx.ds(c), Sl.Suced(c, k, X), Sl.Suced(c, n, Y)>:
-  +s = Mg.Names.get(St.Ctx.N(c), 5)
-  +u = Mg.Names.get(St.Ctx.N(c), 4)
-  +d = U32.min(k, n)
-  +X2 = Sl.Suced(c, U32.sub(k, d), X)
-  +Y2 = Sl.Suced(c, U32.sub(n, d), Y)
-  %Equal.sym(Bk.Term, Sl.Suced(c, k, X), Mg.Sucs(U32.to_nat(d), s, u, X2), sucs_split(k, d, s, u, X, min_l(k, n))) : TD.ConvD<St.Ctx.ds(c), _, Sl.Suced(c, n, Y)>
-  %Equal.sym(Bk.Term, Sl.Suced(c, n, Y), Mg.Sucs(U32.to_nat(d), s, u, Y2), sucs_split(n, d, s, u, Y, min_r(k, n))) : TD.ConvD<St.Ctx.ds(c), Mg.Sucs(U32.to_nat(d), s, u, X2), _>
-  cv_sucs(St.Ctx.ds(c), U32.to_nat(d), s, u, X2, Y2, Co.conv_eq(St.Ctx.ds(c), T, R, X2, Y2, et, er, x))
-
 def few_l(+a: U32, -b: Bool, h: {Bool.and(Bool.not(U32.is_zero(a)), b) == True{} : Bool}) -> {b == True{} : Bool}:
   K.and.r(Bool.not(U32.is_zero(a)), b, h)
 
@@ -230,7 +204,7 @@ def ask_sucs(
                  Ca.mays_app(m2, {T == X2 : Bk.Term}, {R == Y2 : Bk.Term} -> TD.ConvD<St.Ctx.ds(c), T, R> -> Q,
                    Cp.mays_map(m2, TD.ConvD<St.Ctx.ds(c), Sl.Suced(c, k, X), Sl.Suced(c, n, Y)> -> Q, {T == X2 : Bk.Term} -> {R == Y2 : Bk.Term} -> TD.ConvD<St.Ctx.ds(c), T, R> -> Q,
                      Ca.mays_later(w, m, w2, m2, TD.ConvD<St.Ctx.ds(c), Sl.Suced(c, k, X), Sl.Suced(c, n, Y)> -> Q, la, i),
-                     f => et => er => z => f(sucs_back(c, k, n, X, Y, T, R, et, er, z))),
+                     f => et => er => z => f((+s = Mg.Names.get(St.Ctx.N(c), 5); +u = Mg.Names.get(St.Ctx.N(c), 4); +d2 = U32.min(k, n); +X2 = Sl.Suced(c, U32.sub(k, d2), X); +Y2 = Sl.Suced(c, U32.sub(n, d2), Y); %Equal.sym(Bk.Term, Sl.Suced(c, k, X), Mg.Sucs(U32.to_nat(d2), s, u, X2), sucs_split(k, d2, s, u, X, min_l(k, n))) : TD.ConvD<St.Ctx.ds(c), _, Sl.Suced(c, n, Y)>; %Equal.sym(Bk.Term, Sl.Suced(c, n, Y), Mg.Sucs(U32.to_nat(d2), s, u, Y2), sucs_split(n, d2, s, u, Y, min_r(k, n))) : TD.ConvD<St.Ctx.ds(c), Mg.Sucs(U32.to_nat(d2), s, u, X2), _>; cv_sucs(St.Ctx.ds(c), U32.to_nat(d2), s, u, X2, Y2, Co.conv_eq(St.Ctx.ds(c), T, R, X2, Y2, et, er, z))))),
                    Sl.may_later(w1, m1, w2, m2, {T == X2 : Bk.Term}, la2, qt)),
                  qr))))))
 

@@ -18,6 +18,7 @@ import ./nums.bend as Nu
 import ./slots.bend as Sl
 import ./homes.bend as Hm
 import ../../../Native/proofs/same.bend as Sam
+import ../../../../Shared/proofs/split.bend as By
 
 # Homes
 # -----
@@ -78,48 +79,23 @@ def objs(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>) -
 def Is(-hs: List<&2, Home>, -h: Nt.Home, -o: Ob.Obj) -> Data:
   Sigma<&2, &2, Hm.Ss(), ts => K.P2({Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, {Hm.Obj(ts) == o : Ob.Obj})>
 
-def find.if(b: Bool, +ts: Hm.Ss(), +o: Ob.Obj, -m: Maybe<&2, Ob.Obj>, -l: Maybe<&2, Hm.Ss()>, e: {Nb.Parts.find.if(b, Hm.Obj(ts), u => m) == Some{o} : Maybe<&2, Ob.Obj>},
-  ih: {m == Some{o} : Maybe<&2, Ob.Obj>} -> Sigma<&2, &2, Hm.Ss(), us => K.P2({l == Some{us} : Maybe<&2, Hm.Ss()>}, {Hm.Obj(us) == o : Ob.Obj})>) ->
-  Sigma<&2, &2, Hm.Ss(), us => K.P2({Find.if(b, ts, u => l) == Some{us} : Maybe<&2, Hm.Ss()>}, {Hm.Obj(us) == o : Ob.Obj})>:
-  match b:
-    case True{}:
-      (ts, ({==}, K.some.inj(Ob.Obj, Hm.Obj(ts), o, e)))
-    case False{}:
-      ih(e)
-
 def find(hs: List<&2, Home>, +h: Nt.Home, +o: Ob.Obj, e: {Nb.Parts.find(Objs(hs), h) == Some{o} : Maybe<&2, Ob.Obj>}) -> Is(hs, h, o):
   match hs:
     case Nil{}:
       K.none.some(Ob.Obj, Is(hs, h, o), o, e)
     case Con{Home{+i, +ts}, +rest}:
-      find.if(Nb.Home.is_eq(h, i), ts, o, Nb.Parts.find(Objs(rest), h), Find(rest, h), e, x => find(rest, h, o, x))
-
-def found.if(b: Bool, +ts: Hm.Ss(), +us: Hm.Ss(), -m: Maybe<&2, Ob.Obj>, -l: Maybe<&2, Hm.Ss()>, e: {Find.if(b, ts, u => l) == Some{us} : Maybe<&2, Hm.Ss()>}, ih: {l == Some{us} : Maybe<&2, Hm.Ss()>} -> {m == Some{Hm.Obj(us)} : Maybe<&2, Ob.Obj>}) ->
-  {Nb.Parts.find.if(b, Hm.Obj(ts), u => m) == Some{Hm.Obj(us)} : Maybe<&2, Ob.Obj>}:
-  match b:
-    case True{}:
-      Equal.cong(Hm.Ss(), Maybe<&2, Ob.Obj>, x => Some{Hm.Obj(x)}, ts, us, K.some.inj(Hm.Ss(), ts, us, e))
-    case False{}:
-      ih(e)
+      By.bool(Nb.Home.is_eq(h, i), b => @e2: {Nb.Parts.find.if(b, Hm.Obj(ts), u => Nb.Parts.find(Objs(rest), h)) == Some{o} : Maybe<&2, Ob.Obj>} -> Sigma<&2, &2, Hm.Ss(), us => K.P2({Find.if(b, ts, u => Find(rest, h)) == Some{us} : Maybe<&2, Hm.Ss()>}, {Hm.Obj(us) == o : Ob.Obj})>, e2 => (ts, ({==}, K.some.inj(Ob.Obj, Hm.Obj(ts), o, e2))), e2 => find(rest, h, o, e2))(e)
 
 def found(hs: List<&2, Home>, +h: Nt.Home, +us: Hm.Ss(), e: {Find(hs, h) == Some{us} : Maybe<&2, Hm.Ss()>}) -> {Nb.Parts.find(Objs(hs), h) == Some{Hm.Obj(us)} : Maybe<&2, Ob.Obj>}:
   match hs:
     case Nil{}:
       K.none.some(Hm.Ss(), {None{} == Some{Hm.Obj(us)} : Maybe<&2, Ob.Obj>}, us, e)
     case Con{Home{+i, +ts}, +rest}:
-      found.if(Nb.Home.is_eq(h, i), ts, us, Nb.Parts.find(Objs(rest), h), Find(rest, h), e, x => found(rest, h, us, x))
-
-def home.no.if(b: Bool, +g: Nt.Home, +h: Nt.Home, n: {Nt.Home.is_eq(g, h) == False{} : Bool}, e: {Nb.Home.is_eq(g, h) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      Equal.trans(Bool, b, Nt.Home.is_eq(g, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, g), b, Sam.home.refl(g)),
-        (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Lt.is.eq(Lk.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n))
-    case False{}:
-      {==}
+      By.bool(Nb.Home.is_eq(h, i), b => @e2: {Find.if(b, ts, u => Find(rest, h)) == Some{us} : Maybe<&2, Hm.Ss()>} -> {Nb.Parts.find.if(b, Hm.Obj(ts), u => Nb.Parts.find(Objs(rest), h)) == Some{Hm.Obj(us)} : Maybe<&2, Ob.Obj>}, e2 => Equal.cong(Hm.Ss(), Maybe<&2, Ob.Obj>, x2 => Some{Hm.Obj(x2)}, ts, us, K.some.inj(Hm.Ss(), ts, us, e2)), e2 => found(rest, h, us, e2))(e)
 
 # two homes that differ for Native differ for the linker
 def home.no(+g: Nt.Home, +h: Nt.Home, n: {Nt.Home.is_eq(g, h) == False{} : Bool}) -> {Nb.Home.is_eq(g, h) == False{} : Bool}:
-  home.no.if(Nb.Home.is_eq(g, h), g, h, n, {==})
+  By.bool.of(Nb.Home.is_eq(g, h), b => {b == False{} : Bool}, e => Equal.trans(Bool, True{}, Nt.Home.is_eq(g, g), False{}, Equal.sym(Bool, Nt.Home.is_eq(g, g), True{}, Sam.home.refl(g)), (%Equal.sym(Nt.Home, g, h, O.home.eq(g, h, Lt.is.eq(Lk.Home.cmp(g, h), e))) : {Nt.Home.is_eq(g, _) == False{} : Bool}; n)), e => {==})
 
 def or.l(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> {a == False{} : Bool}:
   match a:
@@ -201,13 +177,6 @@ def apart.more(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +h: Nt.Home, +o: O
       ((%Equal.sym(Bool, Nb.Home.is_eq(i, h), False{}, home.no(i, h, or.l(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(_, o, u => Nb.Parts.find(qs, i))) == False{} : Bool}; a1),
         apart.more(rest, qs, h, o, or.r(Nt.Home.is_eq(i, h), Nt.Parts.has(rest, h), n), a2))
 
-def not.of(b: Bool, h: {b == False{} : Bool}) -> {Bool.not(b) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({False{} == b : Bool}, h)
-    case False{}:
-      {==}
-
 def new.of(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +n: {Nt.Parts.are_named(ps) == True{} : Bool}, a: Apart(ps, qs)) -> {Nb.Parts.are_new(Ls.Parts.objs(ps), qs) == True{} : Bool}:
   match ps:
     case Nil{}:
@@ -216,7 +185,7 @@ def new.of(ps: List<&2, Nt.Part>, +qs: List<&2, Nb.Part>, +n: {Nt.Parts.are_name
       (a1, a2) = a
       +o = Ob.Obj.of(fs)
       +b = Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))
-      K.and.i(Bool.not(b), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{h, o}, qs}), not.of(b, a1),
+      K.and.i(Bool.not(b), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{h, o}, qs}), By.bool(b, b2 => @h2: {b2 == False{} : Bool} -> {Bool.not(b2) == True{} : Bool}, h2 => K.ft({False{} == True{} : Bool}, h2), h2 => {==})(a1),
         new.of(rest, Con{Nb.Part{h, o}, qs}, named.rest(h, fs, rest, n), apart.more(rest, qs, h, o, named.no(h, fs, rest, n), a2)))
 
 # the homes ps, after the runtime with the functions gs and the object o

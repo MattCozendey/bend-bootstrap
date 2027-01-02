@@ -20,62 +20,12 @@ import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ./sim_val.bend as Sv
 import ../../../Shared/f32.bend as F32
+import ../../../Shared/proofs/split.bend as By
 
 # Relations
 # ---------
 
-def word.bit(same: Bool, -a: Nat, -b: Nat) -> {Nt.Rel.word(same, Nt.Rel.bit{}, a, b) == None{} : Maybe<&2, Bool>}:
-  match same:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # a relation that looks at one number gives the same for any second one
-def rel.bit(x: Nt.Number, y: Nt.Number, z: Nt.Number, +b: Bool, e: {Nt.Rel.run(Nt.Rel.bit{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Nt.Rel.run(Nt.Rel.bit{}, x, z) == Some{b} : Maybe<&2, Bool>}:
-  match x y z:
-    case Nt.Number.nat{0n} Nt.Number.nat{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.nat{0n} Nt.Number.u32{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.nat{0n} Nt.Number.word{_, _} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.nat{1n+(+i)} Nt.Number.nat{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{1n+i}, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.nat{1n+(+i)} Nt.Number.u32{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{1n+i}, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.nat{1n+(+i)} Nt.Number.word{_, _} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{1n+i}, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.u32{U32{+q}} Nt.Number.nat{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.u32{U32{+q}} Nt.Number.u32{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.u32{U32{+q}} Nt.Number.word{_, _} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.word{0n, +q} Nt.Number.nat{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.word{0n, +q} Nt.Number.u32{_} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, e)
-    case Nt.Number.word{0n, +q} Nt.Number.word{+j, +q1} +z0:
-      K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, x, z0) == Some{b} : Maybe<&2, Bool>}, b, (%word.bit(Nat.is_eq(0n, j), Word.to_nat(0n, q), Word.to_nat(j, q1)) : {_ == Some{b} : Maybe<&2, Bool>}; e))
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.nat{_} Nt.Number.nat{_}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.nat{_} Nt.Number.u32{_}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.nat{_} Nt.Number.word{_, _}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.u32{_} Nt.Number.nat{_}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.u32{_} Nt.Number.u32{_}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.u32{_} Nt.Number.word{_, _}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.word{_, _} Nt.Number.nat{_}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.word{_, _} Nt.Number.u32{_}:
-      e
-    case Nt.Number.word{1n+(_), WCon{_, _}} Nt.Number.word{_, _} Nt.Number.word{_, _}:
-      e
 
 def rel.maybe(r: Nt.Rel, +x: Nt.Number, +y: Nt.Number, +z: Maybe<&2, Nt.Number>, +b: Bool, second: Nc.Second(Nt.Rel.is_two(r), y, z), e: {Nt.Rel.run(r, x, y) == Some{b} : Maybe<&2, Bool>}) ->
   {Nt.Rel.maybe(r, Some{x}, z) == Some{b} : Maybe<&2, Bool>}:
@@ -87,7 +37,7 @@ def rel.maybe(r: Nt.Rel, +x: Nt.Number, +y: Nt.Number, +z: Maybe<&2, Nt.Number>,
       %Equal.sym(Maybe<&2, Nt.Number>, z, Some{y}, second) : {Nt.Rel.maybe(r, Some{x}, _) == Some{b} : Maybe<&2, Bool>}
       e
     case Nt.Rel.bit{}:
-      rel.bit(x, y, x, b, e)
+      {\{Nt.Number.nat: \{Zero: \{Nt.Number.nat: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{0n}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.u32: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{0n}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.word: _ => _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{0n}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{}}}}; \{Succ: +i => \{Nt.Number.nat: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{1n+i}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.u32: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{1n+i}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.word: _ => _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.nat{1n+i}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{}}}}; \{}}}; \{Nt.Number.u32: \{U32: +q => \{Nt.Number.nat: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.u32{U32{q}}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.u32: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.u32{U32{q}}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.word: _ => _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.u32{U32{q}}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{}}}}; \{}}; \{Nt.Number.word: \{Zero: +q => \{Nt.Number.nat: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.word{0n, q}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.u32: _ => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.word{0n, q}, z0) == Some{b} : Maybe<&2, Bool>}, b, e2); \{Nt.Number.word: +j => +q1 => +z0 => e2 => K.none.some(Bool, {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.word{0n, q}, z0) == Some{b} : Maybe<&2, Bool>}, b, (%By.bool(Nat.is_eq(0n, j), same => {Nt.Rel.word(same, Nt.Rel.bit{}, Word.to_nat(0n, q), Word.to_nat(j, q1)) == None{} : Maybe<&2, Bool>}, {==}, {==}) : {_ == Some{b} : Maybe<&2, Bool>}; e2)); \{}}}}; \{Succ: _ => \{WCon: _ => _ => \{Nt.Number.nat: _ => \{Nt.Number.nat: _ => e2 => e2; \{Nt.Number.u32: _ => e2 => e2; \{Nt.Number.word: _ => _ => e2 => e2; \{}}}}; \{Nt.Number.u32: _ => \{Nt.Number.nat: _ => e2 => e2; \{Nt.Number.u32: _ => e2 => e2; \{Nt.Number.word: _ => _ => e2 => e2; \{}}}}; \{Nt.Number.word: _ => _ => \{Nt.Number.nat: _ => e2 => e2; \{Nt.Number.u32: _ => e2 => e2; \{Nt.Number.word: _ => _ => e2 => e2; \{}}}}; \{}}}}; \{}}; \{}}}; \{}}}} : @x2: Nt.Number -> @y2: Nt.Number -> @z2: Nt.Number -> @e2: {Nt.Rel.run(Nt.Rel.bit{}, x2, y2) == Some{b} : Maybe<&2, Bool>} -> {Nt.Rel.run(Nt.Rel.bit{}, x2, z2) == Some{b} : Maybe<&2, Bool>}}(x, y, x, e)
 
 # whether the value v can be the second operand
 def Second.ok(two: Bool, v: Fl.Val) -> Bool:
@@ -96,13 +46,6 @@ def Second.ok(two: Bool, v: Fl.Val) -> Bool:
       Maybe.is_some(&2, Nt.Number, Fl.Val.number(v))
     case False{}:
       True{}
-
-def second.some(m: Maybe<&2, Nt.Number>, -z: Maybe<&2, Nt.Number>, h: Ss.T(Maybe.is_some(&2, Nt.Number, m)), e: {z == m : Maybe<&2, Nt.Number>}) -> {z == Some{Fl.Number.or(m)} : Maybe<&2, Nt.Number>}:
-  match m:
-    case Some{_}:
-      e
-    case None{}:
-      K.ff({z == Some{Fl.Number.or(m)} : Maybe<&2, Nt.Number>}, h)
 
 # the word of a number has this number
 def number.word(v: Fl.Val, +a: Sv.Ad, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(v)))) -> {Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
@@ -142,7 +85,7 @@ def second.word(two: Bool, +v: Fl.Val, +a: Sv.Ad, h: Ss.T(Second.ok(two, v))) ->
   match two:
     case True{}:
       +g = h
-      second.some(Fl.Val.number(v), Nt.Wd.number(Sv.Val.word(v, a)), g, number.word(v, a, g))
+      By.maybe(Nt.Number, Fl.Val.number(v), m => @h2: Ss.T(Maybe.is_some(&2, Nt.Number, m)) -> @e: {Nt.Wd.number(Sv.Val.word(v, a)) == m : Maybe<&2, Nt.Number>} -> {Nt.Wd.number(Sv.Val.word(v, a)) == Some{Fl.Number.or(m)} : Maybe<&2, Nt.Number>}, h2 => e => K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Some{Fl.Number.or(None{})} : Maybe<&2, Nt.Number>}, h2), _ => h2 => e => e)(g)(number.word(v, a, g))
     case False{}:
       Unit{}
 

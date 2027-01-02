@@ -86,66 +86,10 @@ def store.adr(b: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +eb: {y0 == b : Maybe<
     case None{}:
       Unit{}
 
-# the word x is the address, or a pointer
-def store.at(x: Nt.Wd, +b: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +i: Nat, +e: Nt.Exp, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +ys: Pc.Is(), +tl: En.Blocks(bs), +md: Nu.Made(n), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +hx: U32, +lx: U32, +c0: R.Cfg, +q0: Nat, pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hx, lx}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z)), rx: Re.Is(n, x, hx, lx), ge: @+w: Nt.Wd -> @ew: {y0 == Some{w} : Maybe<&2, Nt.Wd>} -> @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.store{Em.Eight(i)}, ys}, Con{Fg.El.u{y}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) -> Do.Does(Nt.Res.adr(Nt.Wd.plus(Some{x}, i), j => Nt.Res.word(b, w => Nt.Res.state(Nt.State.store(Nt.State{m, gs, pages, max, oks}, j, w), f))), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
-  match x:
-    case Nt.Wd.ptr{+t0, +d0, +a0, +uw656}:
-      store.adr(b, y0, eb, f, a0, i, e, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, hx, c0, q0, (%Sl.low.is(n, x, hx, lx, a0, rx, Ot.cell.lo(t0, d0, a0, uw656, n)) : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hx, _}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z)); pre : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hx, Em.Eight(a0)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z))),
-        w => ew => h2 => l2 => ge(w, ew, Em.Eight(a0), h2, l2), w => ih(Nt.Wds.set(m, Nat.add(i, a0), w)))
-    case Nt.Wd.ctor{_}:
-      Unit{}
-    case Nt.Wd.odd{_}:
-      Unit{}
-    case Nt.Wd.lab{_}:
-      Unit{}
-    case Nt.Wd.rfl{}:
-      Unit{}
-    case Nt.Wd.opq{}:
-      Unit{}
-    case Nt.Wd.nil{}:
-      Unit{}
-    case Nt.Wd.nat{_}:
-      Unit{}
-    case Nt.Wd.word{_, _}:
-      Unit{}
-    case Nt.Wd.u32{_}:
-      Unit{}
-    case Nt.Wd.fun{_}:
-      Unit{}
-    case Nt.Wd.exp{_}:
-      Unit{}
-    case Nt.Wd.none{}:
-      Unit{}
-    case Nt.Wd.hdr{_, _}:
-      Unit{}
-    case Nt.Wd.fwd{_}:
-      Unit{}
-    case Nt.Wd.adr{+a0}:
-      store.adr(b, y0, eb, f, a0, i, e, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, hx, c0, q0, (%Sl.low.is(n, x, hx, lx, a0, rx, {==}) : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hx, _}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z)); pre : R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hx, Em.Eight(a0)}, Nil{}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z))),
-        w => ew => h2 => l2 => ge(w, ew, Em.Eight(a0), h2, l2), w => ih(Nt.Wds.set(m, Nat.add(i, a0), w)))
-    case Nt.Wd.num{_}:
-      Unit{}
-    case Nt.Wd.slot{_, _}:
-      Unit{}
-    case Nt.Wd.raw{_}:
-      Unit{}
-    case Nt.Wd.flat{_, _}:
-      Unit{}
-    case Nt.Wd.arr{_, _, _, _}:
-      Unit{}
-
-def store.first(+x: Nt.Wd, +b: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +i: Nat, +e: Nt.Exp, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +tl: En.Blocks(bs), +md: Nu.Made(n), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), q: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Nil{}, x), ge: @+w: Nt.Wd -> @ew: {y0 == Some{w} : Maybe<&2, Nt.Wd>} -> @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.store{Em.Eight(i)}, ys}, Con{Fg.El.u{y}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) -> En.Code(Nt.Res.adr(Nt.Wd.plus(Some{x}, i), j => Nt.Res.word(b, w => Nt.Res.state(Nt.State.store(Nt.State{m, gs, pages, max, oks}, j, w), f))), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
-  (+hi, q1) = q
-  (+lo, q2) = q1
-  (ri, q3) = q2
-  (+h2, q4) = q3
-  (+l2, to) = q4
-  store.at(x, b, y0, eb, f, i, e, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h2, l2, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, hi, lo, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), to, ri, ge, ih)
-
 # Ins.store. a, b: the words of its two expressions; f: what comes after it
 def store(a: Maybe<&2, Nt.Wd>, +b: Maybe<&2, Nt.Wd>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Nt.Wd>, +ea: {x0 == a : Maybe<&2, Nt.Wd>}, +eb: {y0 == b : Maybe<&2, Nt.Wd>}, f: Nt.State -> Nt.Res, +i: Nat, +e: Nt.Exp, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +xs: Pc.Is(), +ys: Pc.Is(), +tl: En.Blocks(bs), +md: Nu.Made(n), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), gx: @+x: Nt.Wd -> @ex: {x0 == Some{x} : Maybe<&2, Nt.Wd>} -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Nil{}, x), ge: @+w: Nt.Wd -> @ew: {y0 == Some{w} : Maybe<&2, Nt.Wd>} -> @+y: U32 -> @+h2: U32 -> @+l2: U32 -> Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys}), Con{Fg.El.u{y}, Nil{}}, h2, l2, Con{Em.Instr.store{Em.Eight(i)}, ys}, Con{Fg.El.u{y}, Nil{}}, w), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) -> En.Code(Nt.Res.adr(Nt.Wd.plus(a, i), j => Nt.Res.word(b, w => Nt.Res.state(Nt.State.store(Nt.State{m, gs, pages, max, oks}, j, w), f))), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs):
   match a:
     case Some{+x}:
-      store.first(x, b, y0, eb, f, i, e, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, xs, ys, tl, md, lv, gx(x, ea), ge, ih)
+      {\{Tuple: +hi => \{Tuple: +lo => \{Tuple: ri => \{Tuple: +h23 => \{Tuple: +l23 => to => {\{Nt.Wd.ptr: +t0 => +d0 => +a0 => +uw656 => rx2 => store.adr(b, y0, eb, f, a0, i, e, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h23, l23, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, hi, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), (%Sl.low.is(n, Nt.Wd.ptr{t0, d0, a0, uw656}, hi, lo, a0, rx2, Ot.cell.lo(t0, d0, a0, uw656, n)) : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hi, _}, Nil{}}, base, ls, t, h23, l23, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z)); to : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hi, Em.Eight(a0)}, Nil{}}, base, ls, t, h23, l23, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z))), w2 => ew2 => h22 => l22 => ge(w2, ew2, Em.Eight(a0), h22, l22), w2 => ih(Nt.Wds.set(m, Nat.add(i, a0), w2))); \{Nt.Wd.ctor: _ => rx2 => Unit{}; \{Nt.Wd.odd: _ => rx2 => Unit{}; \{Nt.Wd.lab: _ => rx2 => Unit{}; \{Nt.Wd.rfl: rx2 => Unit{}; \{Nt.Wd.opq: rx2 => Unit{}; \{Nt.Wd.nil: rx2 => Unit{}; \{Nt.Wd.nat: _ => rx2 => Unit{}; \{Nt.Wd.word: _ => _ => rx2 => Unit{}; \{Nt.Wd.u32: _ => rx2 => Unit{}; \{Nt.Wd.fun: _ => rx2 => Unit{}; \{Nt.Wd.exp: _ => rx2 => Unit{}; \{Nt.Wd.none: rx2 => Unit{}; \{Nt.Wd.hdr: _ => _ => rx2 => Unit{}; \{Nt.Wd.fwd: _ => rx2 => Unit{}; \{Nt.Wd.adr: +a0 => rx2 => store.adr(b, y0, eb, f, a0, i, e, k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h23, l23, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, hi, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), (%Sl.low.is(n, Nt.Wd.adr{a0}, hi, lo, a0, rx2, {==}) : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hi, _}, Nil{}}, base, ls, t, h23, l23, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z)); to : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Con{Fg.El.w{hi, Em.Eight(a0)}, Nil{}}, base, ls, t, h23, l23, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(xs, n, z), Mo.Cost(Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), n, z))), w2 => ew2 => h22 => l22 => ge(w2, ew2, Em.Eight(a0), h22, l22), w2 => ih(Nt.Wds.set(m, Nat.add(i, a0), w2))); \{Nt.Wd.num: _ => rx2 => Unit{}; \{Nt.Wd.slot: _ => _ => rx2 => Unit{}; \{Nt.Wd.raw: _ => rx2 => Unit{}; \{Nt.Wd.flat: _ => _ => rx2 => Unit{}; \{Nt.Wd.arr: _ => _ => _ => _ => rx2 => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}} : @x2: Nt.Wd -> @rx2: Re.Is(n, x2, hi, lo) -> Do.Does(Nt.Res.adr(Nt.Wd.plus(Some{x2}, i), j3 => Nt.Res.word(b, w3 => Nt.Res.state(Nt.State.store(Nt.State{m, gs, pages, max, oks}, j3, w3), f))), k, fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, xs, Nil{}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Nat.add(En.Depth(bs), Mo.Cost(xs, n, z)), o, n, callers, cs)}(x, ri); \{}}; \{}}; \{}}; \{}}; \{}} : @q5: Sr.Gets(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, xs, Nil{}, h, l, Em.Put.wrap(Em.Exp.put(e, Em.At{t, hp}, Con{Em.Instr.store{Em.Eight(i)}, ys})), Nil{}, x) -> En.Code(Nt.Res.adr(Nt.Wd.plus(Some{x}, i), j4 => Nt.Res.word(b, w5 => Nt.Res.state(Nt.State.store(Nt.State{m, gs, pages, max, oks}, j4, w5), f))), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, pages, oks, xs)}(gx(x, ea))
     case None{}:
       Unit{}

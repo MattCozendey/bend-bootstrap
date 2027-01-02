@@ -262,32 +262,15 @@ def fits.lt(w: Nat, +n: Nat, +h: {Nat.is_lt(n, Q.times2(w, 1n)) == True{} : Bool
          h
          : {Nat.is_lt(Q.bit(Q.odd(n), Q.half(n)), Nat.double(Q.times2(p, 1n))) == True{} : Bool}))))
 
-def index.of(+k: Nat, +j: Nat, +p: Nat, +h: Has(p, j), +l: {Nat.is_le(p, Q.times2(k, 1n)) == True{} : Bool}) -> {N.fits(Nat.add(k, 13n), j) == True{} : Bool}:
-  fits.lt(Nat.add(k, 13n), j, K.lt.le.lt(j, Pages.words(p), Q.times2(Nat.add(k, 13n), 1n), has.lt(p, j, h),
-    (%Equal.sym(Nat, Pages.words(p), Q.times2(13n, p), pages.words(p)) : {Nat.is_le(_, Q.times2(Nat.add(k, 13n), 1n)) == True{} : Bool};
-     %Equal.sym(Nat, Q.times2(Nat.add(k, 13n), 1n), Q.times2(13n, Q.times2(k, 1n)), times2.twice(k, 13n, 1n)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool};
-     Dou.times2.le(13n, p, Q.times2(k, 1n), l)
-     : {Nat.is_le(Pages.words(p), Q.times2(Nat.add(k, 13n), 1n)) == True{} : Bool})))
-
-# 2^16 n, for any n: the checker never counts to it
-def shifted(+n: Nat, -c: Word(32n), e: {c == Sd.Word.cat(16n, 16n, Word.zero(16n), N.from(16n, n)) : Word(32n)}) -> {c == N.from(32n, Q.times2(16n, n)) : Word(32n)}:
-  Equal.trans(Word(32n), c, Sd.Word.cat(16n, 16n, Word.zero(16n), N.from(16n, n)), N.from(32n, Q.times2(16n, n)), e, zeros(16n, 16n, n))
-
-def shifted.fits(+n: Nat, h: {N.fits(16n, n) == True{} : Bool}) -> {N.fits(32n, Q.times2(16n, n)) == True{} : Bool}:
-  Dou.fits.times2(16n, 16n, n, h)
-
-def most.word(+n: Nat, e: {H.bits(65536) == N.from(32n, n) : Word(32n)}) -> {65536 == U32{N.from(32n, n)} : U32}:
-  Equal.cong(Word(32n), U32, w => U32{w}, H.bits(65536), N.from(32n, n), e)
-
 # the most pages of a memory
 def most() -> {U32.to_nat(65536) == Q.times2(16n, 1n) : Nat}:
   Equal.trans(Nat, U32.to_nat(65536), U32.to_nat(U32{N.from(32n, Q.times2(16n, 1n))}), Q.times2(16n, 1n),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), 65536, U32{N.from(32n, Q.times2(16n, 1n))}, most.word(Q.times2(16n, 1n), shifted(1n, H.bits(65536), {==}))),
-    Dou.u32.number(Q.times2(16n, 1n), shifted.fits(1n, {==})))
+    Equal.cong(U32, Nat, u => U32.to_nat(u), 65536, U32{N.from(32n, Q.times2(16n, 1n))}, Equal.cong(Word(32n), U32, w => U32{w}, H.bits(65536), N.from(32n, Q.times2(16n, 1n)), Equal.trans(Word(32n), H.bits(65536), Sd.Word.cat(16n, 16n, Word.zero(16n), N.from(16n, 1n)), N.from(32n, Q.times2(16n, 1n)), {==}, zeros(16n, 16n, 1n)))),
+    Dou.u32.number(Q.times2(16n, 1n), Dou.fits.times2(16n, 16n, 1n, {==})))
 
 # the index of a word of a memory has 29 bits
 def index.fits(+j: Nat, +p: Nat, +h: Has(p, j), +l: Few(p)) -> {N.fits(29n, j) == True{} : Bool}:
-  index.of(16n, j, p, h, (%most() : {Nat.is_le(p, _) == True{} : Bool}; few.le(p, l) : {Nat.is_le(p, Q.times2(16n, 1n)) == True{} : Bool}))
+  fits.lt(Nat.add(16n, 13n), j, K.lt.le.lt(j, Pages.words(p), Q.times2(Nat.add(16n, 13n), 1n), has.lt(p, j, h), (%Equal.sym(Nat, Pages.words(p), Q.times2(13n, p), pages.words(p)) : {Nat.is_le(_, Q.times2(Nat.add(16n, 13n), 1n)) == True{} : Bool}; %Equal.sym(Nat, Q.times2(Nat.add(16n, 13n), 1n), Q.times2(13n, Q.times2(16n, 1n)), times2.twice(16n, 13n, 1n)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool}; Dou.times2.le(13n, p, Q.times2(16n, 1n), (%most() : {Nat.is_le(p, _) == True{} : Bool}; few.le(p, l) : {Nat.is_le(p, Q.times2(16n, 1n)) == True{} : Bool})) : {Nat.is_le(Pages.words(p), Q.times2(Nat.add(16n, 13n), 1n)) == True{} : Bool})))
 
 # two indices, two words
 def other(+i: Nat, +j: Nat, +hi: {N.fits(29n, i) == True{} : Bool}, +hj: {N.fits(29n, j) == True{} : Bool}, h: {Nat.is_eq(j, i) == False{} : Bool}) -> M.Other(29n, N.from(29n, j), N.from(29n, i)):

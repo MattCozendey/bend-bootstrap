@@ -26,16 +26,10 @@ def append.assoc(as: List<&2, Dr.Todo>, -bs: List<&2, Dr.Todo>, -cs: List<&2, Dr
     case Con{head, tail}:
       %Equal.sym(List<&2, Dr.Todo>, List.append(&2, Dr.Todo, tail, List.append(&2, Dr.Todo, bs, cs)), List.append(&2, Dr.Todo, List.append(&2, Dr.Todo, tail, bs), cs), append.assoc(tail, bs, cs)) : {head <> _ == List.append(&2, Dr.Todo, List.append(&2, Dr.Todo, head <> tail, bs), cs) : List<&2, Dr.Todo>}; {==}
 
-def append.trans(+p: List<&2, Dr.Todo>, +q: List<&2, Dr.Todo>, -a: List<&2, Dr.Todo>, -b: List<&2, Dr.Todo>, -c: List<&2, Dr.Todo>, h: {b == List.append(&2, Dr.Todo, p, a) : List<&2, Dr.Todo>}, k: {c == List.append(&2, Dr.Todo, q, b) : List<&2, Dr.Todo>}) ->
-  {c == List.append(&2, Dr.Todo, List.append(&2, Dr.Todo, q, p), a) : List<&2, Dr.Todo>}:
-  %append.assoc(q, p, a) :
-    {c == _ : List<&2, Dr.Todo>}
-  Equal.trans(List<&2, Dr.Todo>, c, List.append(&2, Dr.Todo, q, b), List.append(&2, Dr.Todo, q, List.append(&2, Dr.Todo, p, a)), k, (%h : {List.append(&2, Dr.Todo, q, b) == List.append(&2, Dr.Todo, q, _) : List<&2, Dr.Todo>}; {==}))
-
 def grows.trans(-a: Dr.World, -b: Dr.World, -c: Dr.World, h: W.World.grows(a, b), k: W.World.grows(b, c)) -> W.World.grows(a, c):
   (+p, e) = h
   (+q, f) = k
-  (List.append(&2, Dr.Todo, q, p), append.trans(p, q, W.World.todos(a), W.World.todos(b), W.World.todos(c), e, f))
+  (List.append(&2, Dr.Todo, q, p), (%append.assoc(q, p, W.World.todos(a)) : {W.World.todos(c) == _ : List<&2, Dr.Todo>}; Equal.trans(List<&2, Dr.Todo>, W.World.todos(c), List.append(&2, Dr.Todo, q, W.World.todos(b)), List.append(&2, Dr.Todo, q, List.append(&2, Dr.Todo, p, W.World.todos(a))), f, (%e : {List.append(&2, Dr.Todo, q, W.World.todos(b)) == List.append(&2, Dr.Todo, q, _) : List<&2, Dr.Todo>}; {==}))))
 
 # Numbers
 # -------
@@ -88,18 +82,6 @@ def lt.not(m: Nat, n: Nat, h: R.True(Nat.is_lt(m, n))) -> {Nat.is_eq(n, m) == Fa
         case 1n+np:
           lt.not(mp, np, h)
 
-# Blocks
-# ------
-
-def less.if(b: Bool, +v: Nat, +n: Nat, -t2: Dr.Tpl, -t: Dr.Tpl, -r: Maybe<&2, Dr.Tpl>, e: {W.Todos.find.if(b, t2, z => r) == Some{t} : Maybe<&2, Dr.Tpl>}, q: {Nat.is_eq(v, n) == b : Bool}, ih: @e: {r == Some{t} : Maybe<&2, Dr.Tpl>} -> R.True(Nat.is_lt(n, v))) ->
-  R.True(Nat.is_lt(n, 1n+v)):
-  match b:
-    case True{}:
-      %nat.eq(v, n, q) : R.True(Nat.is_lt(_, 1n+v))
-      lt.self(v)
-    case False{}:
-      lt.up(n, v, ih(e))
-
 # the blocks have numbers below u
 def find.less(td: List<&2, Dr.Todo>, +u: Nat, +lo: Nat, +n: Nat, +t: Dr.Tpl, +d: R.True(W.Todos.go_down(td, u, lo)), e: {W.Todos.find(td, n) == Some{t} : Maybe<&2, Dr.Tpl>}) -> R.True(Nat.is_lt(n, u)):
   match td:
@@ -107,7 +89,7 @@ def find.less(td: List<&2, Dr.Todo>, +u: Nat, +lo: Nat, +n: Nat, +t: Dr.Tpl, +d:
       Ki.none.some(Dr.Tpl, R.True(Nat.is_lt(n, u)), t, e)
     case Con{Dr.Todo{+v, +t2}, +rest}:
       %Equal.sym(Nat, u, 1n+v, nat.eq(u, 1n+v, K.and.l(Nat.is_eq(u, 1n+v), W.Todos.go_down(rest, v, lo), d))) : R.True(Nat.is_lt(n, _))
-      less.if(Nat.is_eq(v, n), v, n, t2, t, W.Todos.find(rest, n), e, {==}, e2 => find.less(rest, v, lo, n, t, K.and.r(Nat.is_eq(u, 1n+v), W.Todos.go_down(rest, v, lo), d), e2))
+      {\{True: e3 => q2 => ih2 => (%nat.eq(v, n, q2) : R.True(Nat.is_lt(_, 1n+v)); lt.self(v)); \{False: e3 => q2 => ih2 => lt.up(n, v, ih2(e3)); \{}}} : @b2: Bool -> @e3: {W.Todos.find.if(b2, t2, z => W.Todos.find(rest, n)) == Some{t} : Maybe<&2, Dr.Tpl>} -> @q2: {Nat.is_eq(v, n) == b2 : Bool} -> @ih2: (@e3: {W.Todos.find(rest, n) == Some{t} : Maybe<&2, Dr.Tpl>} -> R.True(Nat.is_lt(n, v))) -> R.True(Nat.is_lt(n, 1n+v))}(Nat.is_eq(v, n), e, {==}, e2 => find.less(rest, v, lo, n, t, K.and.r(Nat.is_eq(u, 1n+v), W.Todos.go_down(rest, v, lo), d), e2))
 
 # the block n of td is not one of the new ones
 def find.append(new: List<&2, Dr.Todo>, +td: List<&2, Dr.Todo>, +u: Nat, +lo: Nat, +n: Nat, +t: Dr.Tpl, +d: R.True(W.Todos.go_down(List.append(&2, Dr.Todo, new, td), u, lo)), +e: {W.Todos.find(td, n) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
@@ -121,16 +103,11 @@ def find.append(new: List<&2, Dr.Todo>, +td: List<&2, Dr.Todo>, +u: Nat, +lo: Na
       %Equal.sym(Bool, Nat.is_eq(v, n), False{}, lt.not(n, v, find.less(List.append(&2, Dr.Todo, rest, td), v, lo, n, t, d2, ih))) : {W.Todos.find.if(_, t2, z => W.Todos.find(List.append(&2, Dr.Todo, rest, td), n)) == Some{t} : Maybe<&2, Dr.Tpl>}
       ih
 
-def more.of(+p: List<&2, Dr.Todo>, +td: List<&2, Dr.Todo>, -td2: List<&2, Dr.Todo>, +u: Nat, +lo: Nat, +n: Nat, +t: Dr.Tpl, +f: {td2 == List.append(&2, Dr.Todo, p, td) : List<&2, Dr.Todo>}, d: R.True(W.Todos.go_down(td2, u, lo)),
-  e: {W.Todos.find(td, n) == Some{t} : Maybe<&2, Dr.Tpl>}) -> {W.Todos.find(td2, n) == Some{t} : Maybe<&2, Dr.Tpl>}:
-  %Equal.sym(List<&2, Dr.Todo>, td2, List.append(&2, Dr.Todo, p, td), f) : {W.Todos.find(_, n) == Some{t} : Maybe<&2, Dr.Tpl>}
-  find.append(p, td, u, lo, n, t, (%f : R.True(W.Todos.go_down(_, u, lo)); d), e)
-
 # what w says of the number n stays true in w2, which has all blocks of w
 def find.more(+w: Dr.World, +w2: Dr.World, +lo: Nat, +n: Nat, +t: Dr.Tpl, h: W.World.grows(w, w2), +d: R.True(W.Todos.go_down(W.World.todos(w2), Dr.World.count(w2), lo)), +e: {W.Todos.find(W.World.todos(w), n) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   {W.Todos.find(W.World.todos(w2), n) == Some{t} : Maybe<&2, Dr.Tpl>}:
   Ki.sig.use(List<&2, Dr.Todo>, p => {W.World.todos(w2) == List.append(&2, Dr.Todo, p, W.World.todos(w)) : List<&2, Dr.Todo>}, {W.Todos.find(W.World.todos(w2), n) == Some{t} : Maybe<&2, Dr.Tpl>}, h,
-    p => f => more.of(p, W.World.todos(w), W.World.todos(w2), Dr.World.count(w2), lo, n, t, f, d, e))
+    +p => +f => (%Equal.sym(List<&2, Dr.Todo>, W.World.todos(w2), List.append(&2, Dr.Todo, p, W.World.todos(w)), f) : {W.Todos.find(_, n) == Some{t} : Maybe<&2, Dr.Tpl>}; find.append(p, W.World.todos(w), Dr.World.count(w2), lo, n, t, (%f : R.True(W.Todos.go_down(_, Dr.World.count(w2), lo)); d), e)))
 
 # The blocks that E has
 # ---------------------
@@ -150,16 +127,6 @@ def own.less(-w: Dr.World, -w2: Dr.World, -cx: Dr.Ctx, -E: D.Env, h: W.World.gro
   (p, f) = h
   own.append(p, W.World.todos(w), cx, E, (%f : W.Todos.own(_, cx, E); k))
 
-def own.if(b: Bool, +v: Nat, +n: Nat, -t2: Dr.Tpl, -t: Dr.Tpl, -r: Maybe<&2, Dr.Tpl>, -cx: Dr.Ctx, -E: D.Env, e: {W.Todos.find.if(b, t2, z => r) == Some{t} : Maybe<&2, Dr.Tpl>}, q: {Nat.is_eq(v, n) == b : Bool},
-  o: W.Own(E, Dr.Ctx.fn(cx, v), t2), k: @e: {r == Some{t} : Maybe<&2, Dr.Tpl>} -> W.Own(E, Dr.Ctx.fn(cx, n), t)) -> W.Own(E, Dr.Ctx.fn(cx, n), t):
-  match b:
-    case True{}:
-      %Ki.some.inj(Dr.Tpl, t2, t, e) : W.Own(E, Dr.Ctx.fn(cx, n), _)
-      %nat.eq(v, n, q) : W.Own(E, Dr.Ctx.fn(cx, _), t2)
-      o
-    case False{}:
-      k(e)
-
 # the block n of td is one of E
 def own.find(td: List<&2, Dr.Todo>, +n: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -E: D.Env, e: {W.Todos.find(td, n) == Some{t} : Maybe<&2, Dr.Tpl>}, h: W.Todos.own(td, cx, E)) -> W.Own(E, Dr.Ctx.fn(cx, n), t):
   match td:
@@ -167,4 +134,4 @@ def own.find(td: List<&2, Dr.Todo>, +n: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -E: D.Env,
       Ki.none.some(Dr.Tpl, W.Own(E, Dr.Ctx.fn(cx, n), t), t, e)
     case Con{Dr.Todo{+v, +t2}, +rest}:
       (o, os) = h
-      own.if(Nat.is_eq(v, n), v, n, t2, t, W.Todos.find(rest, n), cx, E, e, {==}, o, e2 => own.find(rest, n, t, cx, E, e2, os))
+      {\{True: e3 => q2 => k2 => (%Ki.some.inj(Dr.Tpl, t2, t, e3) : W.Own(E, Dr.Ctx.fn(cx, n), _); %nat.eq(v, n, q2) : W.Own(E, Dr.Ctx.fn(cx, _), t2); o); \{False: e3 => q2 => k2 => k2(e3); \{}}} : @b2: Bool -> @e3: {W.Todos.find.if(b2, t2, z => W.Todos.find(rest, n)) == Some{t} : Maybe<&2, Dr.Tpl>} -> @q2: {Nat.is_eq(v, n) == b2 : Bool} -> @k2: (@e3: {W.Todos.find(rest, n) == Some{t} : Maybe<&2, Dr.Tpl>} -> W.Own(E, Dr.Ctx.fn(cx, n), t)) -> W.Own(E, Dr.Ctx.fn(cx, n), t)}(Nat.is_eq(v, n), e, {==}, e2 => own.find(rest, n, t, cx, E, e2, os))

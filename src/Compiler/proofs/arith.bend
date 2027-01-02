@@ -40,17 +40,9 @@ def no.less(n: Nat, -X: Type, h: Li.Le(1n+n, n)) -> X:
     case 1n+p:
       no.less(p, X, h)
 
-def le.eighth.of(+a: Nat, +b: Nat, +h: Li.Le(Nat.mul(8n, a), Nat.mul(8n, b)), t: Li.Le(a, b) | Li.Le(1n+b, a)) -> Li.Le(a, b):
-  match t:
-    case Inl{g}:
-      g
-    case Inr{+g}:
-      no.less(Nat.mul(8n, b), Li.Le(a, b),
-        Li.le([a, b], [Li.W{8n, Sum(Li.C{1n}, V(1n)), V(0n)}, Li.F{Mul(8n, V(0n)), Mul(8n, V(1n))}], Sum(Li.C{1n}, Mul(8n, V(1n))), Mul(8n, V(1n)), (g, (h, {==}))))
-
 # half of a half of a half
 def le.eighth(+a: Nat, +b: Nat, +h: Li.Le(Nat.mul(8n, a), Nat.mul(8n, b))) -> Li.Le(a, b):
-  le.eighth.of(a, b, h, total(a, b))
+  {\{Inl: g => g; \{Inr: +g => no.less(Nat.mul(8n, b), Li.Le(a, b), Li.le([a, b], [Li.W{8n, Sum(Li.C{1n}, V(1n)), V(0n)}, Li.F{Mul(8n, V(0n)), Mul(8n, V(1n))}], Sum(Li.C{1n}, Mul(8n, V(1n))), Mul(8n, V(1n)), (g, (h, {==})))); \{}}} : @t2: Li.Le(a, b) | Li.Le(1n+b, a) -> Li.Le(a, b)}(total(a, b))
 
 # W: the most words that the run in Flow holds; R: the most that a block or an input asks
 # for; S: the program's size; L: the largest term; I: the most that an input asks for. c, r

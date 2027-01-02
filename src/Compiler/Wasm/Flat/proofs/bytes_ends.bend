@@ -22,10 +22,6 @@ def max.same(l: Nat) -> {Nat.max(l, Nat.max(l, 0n)) == Nat.max(l, 0n) : Nat}:
     case 1n+(+p):
       Equal.cong(Nat, Nat, x => 1n+x, Nat.max(p, p), p, Fi.max.less(p, p, K.le.refl(p)))
 
-def max.thrice(+l: Nat) -> {Nat.max(l, Nat.max(l, Nat.max(l, 0n))) == Nat.max(l, 0n) : Nat}:
-  %Equal.sym(Nat, Nat.max(l, Nat.max(l, 0n)), Nat.max(l, 0n), max.same(l)) : {Nat.max(l, _) == Nat.max(l, 0n) : Nat}
-  max.same(l)
-
 # Calls of functions
 # ------------------
 
@@ -169,7 +165,7 @@ def give(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat
 # run the word e
 def eval(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +e: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +cs: Fi.Cells(late, l, p), +he: En.Near(e, a, l, Fi.Cls.r(z)), +hk: En.Near(k, b, l, Fi.Cls.r(z))) ->
   Fi.Gen.fits(Sl.Gen{Sl.Ins.eval(e, k), 0n}, z, l, t, w, p, s, Nat.add(Nat.add(50n, Nat.add(Nat.mul(3n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(4n, b), Nat.mul(8n, a)))), s)):
-  Fi.end.fits(Sl.Ins.eval(e, k), z, l, t, w, p, s, Nat.add(50n, Nat.add(Nat.mul(3n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(4n, b), Nat.mul(8n, a)))), max.thrice(l), g => In.eval(Fi.Cls.r(z), Fi.Cls.o(z), late, l, t, w, p, e, k, a, b, Fi.ctx(z, late, l, l, t, w, p, g, K.le.refl(l), cs), En.real(e, a, l, z, l, t, w, g, K.le.refl(l), he), En.real(k, b, l, z, l, t, w, g, K.le.refl(l), hk)))
+  Fi.end.fits(Sl.Ins.eval(e, k), z, l, t, w, p, s, Nat.add(50n, Nat.add(Nat.mul(3n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(4n, b), Nat.mul(8n, a)))), (%Equal.sym(Nat, Nat.max(l, Nat.max(l, 0n)), Nat.max(l, 0n), max.same(l)) : {Nat.max(l, _) == Nat.max(l, 0n) : Nat}; max.same(l)), g => In.eval(Fi.Cls.r(z), Fi.Cls.o(z), late, l, t, w, p, e, k, a, b, Fi.ctx(z, late, l, l, t, w, p, g, K.le.refl(l), cs), En.real(e, a, l, z, l, t, w, g, K.le.refl(l), he), En.real(k, b, l, z, l, t, w, g, K.le.refl(l), hk)))
 
 # call the function f, whose argument is dead (d) or not
 def app(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +d: Bool, +f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +c: Nat, +cs: Fi.Cells(late, l, p), +hf: En.Near(f, a, l, Fi.Cls.r(z)), +hx: En.Near(x, c, l, Fi.Cls.r(z)), +hk: En.Near(k, b, l, Fi.Cls.r(z))) ->
@@ -190,16 +186,11 @@ def jump1(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Na
   Fi.Gen.fits(Sl.Gen{Nt.Ins.jump{Nt.Fn.def{j, q, u}, [e, k]}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(5n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(a, b))), s)):
   Fi.end.fits(Nt.Ins.jump{Nt.Fn.def{j, q, u}, [e, k]}, z, l, t, w, p, s, Nat.add(5n, Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(a, b))), {==}, g => In.jump1(Fi.Cls.r(z), Fi.Cls.o(z), late, l, t, w, p, j, q, u, e, k, a, b, Fi.ctx(z, late, l, l, t, w, p, g, K.le.refl(l), cs), En.real(e, a, l, z, l, t, w, g, K.le.refl(l), he), En.real(k, b, l, z, l, t, w, g, K.le.refl(l), hk)))
 
-# the word e for the frame k, unless e is none
-def found(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +e: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +cs: Fi.Cells(late, l, p), +he: En.Near(e, a, l, Fi.Cls.r(z)), +hk: En.Near(k, b, l, Fi.Cls.r(z))) ->
-  Fi.Gen.fits(Sl.Gen{Nt.Ins.if{Nt.Test.none{}, e, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(e, k)}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, a), Nat.mul(2n, b)))), s)):
-  Fi.end.fits(Nt.Ins.if{Nt.Test.none{}, e, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(e, k)}, z, l, t, w, p, s, Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, a), Nat.mul(2n, b)))), max.same(l), g => In.found(Fi.Cls.r(z), Fi.Cls.o(z), late, l, t, w, p, e, k, a, b, Fi.ctx(z, late, l, l, t, w, p, g, K.le.refl(l), cs), En.real(e, a, l, z, l, t, w, g, K.le.refl(l), he), En.real(k, b, l, z, l, t, w, g, K.le.refl(l), hk)))
-
 # the label that a and b meet at, for the frame k
 def least(+z: Fi.Cls, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nat, +a: Nt.Exp, +b: Nt.Exp, +k: Nt.Exp, +na: Nat, +nb: Nat, +nk: Nat, +cs: Fi.Cells(late, l, p), +ha: En.Near(a, na, l, Fi.Cls.r(z)), +hb: En.Near(b, nb, l, Fi.Cls.r(z)), +hk: En.Near(k, nk, l, Fi.Cls.r(z))) ->
   Fi.Gen.fits(Sl.Gen{Nt.Ins.call{Sl.Rt.min(), [a, b], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(Nat.add(25n, Nat.mul(4n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, nk), Nat.add(na, nb)))), s)):
   Fi.gen.up(Sl.Gen{Nt.Ins.call{Sl.Rt.min(), [a, b], Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}}, 0n}, z, l, t, w, p, s, Nat.add(Nat.add(Nat.add(6n, Nat.mul(2n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, nb))), Nat.add(Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, 1n+Fi.Cls.r(z)), Nat.mul(2n, nk)))), s)), Nat.add(Nat.add(Nat.add(25n, Nat.mul(4n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(Nat.mul(2n, nk), Nat.add(na, nb)))), s),
     St.pre.fits(Sl.Gen{Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, 0n}, St.Pre.least{a, b}, 0n, z, l, 1n+l, t, w, p, 0n, s, Nat.add(Nat.add(6n, Nat.mul(2n, Fi.Cls.r(z))), Nat.add(By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), Nat.add(na, nb))), Nat.add(Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, 1n+Fi.Cls.r(z)), Nat.mul(2n, nk)))), s),
-      found(z, False{}, 1n+l, t, w, 0n, s, Nt.Exp.loc{l}, k, 1n+Fi.Cls.r(z), nk, ({==}, K.le.of_zero(Nat.mul(24n, 1n+l))), En.near.loc(l, Fi.Cls.r(z)), En.near.up(k, nk, l, 1n+l, Fi.Cls.r(z), K.le.succ(l, l, K.le.refl(l)), hk)),
+      Fi.end.fits(Nt.Ins.if{Nt.Test.none{}, Nt.Exp.loc{l}, Sl.Exp.any(), Sl.Ins.stuck(), Sl.Ins.give(Nt.Exp.loc{l}, k)}, z, 1n+l, t, w, 0n, s, Nat.add(17n, Nat.add(Nat.mul(2n, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))), Nat.add(Nat.mul(2n, 1n+Fi.Cls.r(z)), Nat.mul(2n, nk)))), max.same(1n+l), g => In.found(Fi.Cls.r(z), Fi.Cls.o(z), False{}, 1n+l, t, w, 0n, Nt.Exp.loc{l}, k, 1n+Fi.Cls.r(z), nk, Fi.ctx(z, False{}, 1n+l, 1n+l, t, w, 0n, g, K.le.refl(1n+l), ({==}, K.le.of_zero(Nat.mul(24n, 1n+l)))), En.real(Nt.Exp.loc{l}, 1n+Fi.Cls.r(z), 1n+l, z, 1n+l, t, w, g, K.le.refl(1n+l), En.near.loc(l, Fi.Cls.r(z))), En.real(k, nk, 1n+l, z, 1n+l, t, w, g, K.le.refl(1n+l), En.near.up(k, nk, l, 1n+l, Fi.Cls.r(z), K.le.succ(l, l, K.le.refl(l)), hk)))),
       L.le([l], Nil{}, L.P{L.C{0n}, L.M{32n, L.V{0n}}}, L.M{32n, L.P{L.C{1n}, L.V{0n}}}, {==}), i => {==}, i => St.step.least(z, late, l, t, w, p, a, b, na, nb, cs, ha, hb, i)),
     L.le([Fi.Cls.r(z), By.Late(late, Fi.Cls.r(z), Fi.Cls.o(z)), na, nb, nk, s, By.Late(False{}, Fi.Cls.r(z), Fi.Cls.o(z))], [L.W{2n, L.V{6n}, L.C{0n}}], L.P{L.P{L.P{L.C{6n}, L.M{2n, L.V{0n}}}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.P{L.C{17n}, L.P{L.M{2n, L.V{6n}}, L.P{L.M{2n, L.P{L.C{1n}, L.V{0n}}}, L.M{2n, L.V{4n}}}}}, L.V{5n}}}, L.P{L.P{L.P{L.C{25n}, L.M{4n, L.V{0n}}}, L.P{L.V{1n}, L.P{L.M{2n, L.V{4n}}, L.P{L.V{2n}, L.V{3n}}}}}, L.V{5n}}, ({==}, {==})))

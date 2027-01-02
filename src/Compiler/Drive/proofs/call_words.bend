@@ -82,11 +82,7 @@ def one.in(v: Cd.Val) -> Ki.Le(one(v), in(v)):
     case Cd.Val.con{+x, +y}:
       Ki.le.after(2n, one(v))
 
-# One argument more
-# -----------------
-
-# the list b ends with an argument more, so it has a cell
-def list.more(b: Cd.Val, -d: Bool, -y: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.words(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})), n, r) == 2n+Nat.add(n, r) : Nat}:
+def snoc.con(+a: Cd.Val, +b: Cd.Val, +d: Bool, +y: Cd.Val) -> {one(Cd.Val.append(Cd.Val.con{a, b}, N.ar(d, y, Cd.Val.nil{}))) == 2n+Nat.add(one(a), one(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})))) : Nat}:
   match b:
     case Cd.Val.tup{_, _, _}:
       {==}
@@ -106,9 +102,6 @@ def list.more(b: Cd.Val, -d: Bool, -y: Cd.Val, -n: Nat, -r: Nat) -> {Sp.List.wor
       {==}
     case Cd.Val.con{_, _}:
       {==}
-
-def snoc.con(+a: Cd.Val, +b: Cd.Val, +d: Bool, +y: Cd.Val) -> {one(Cd.Val.append(Cd.Val.con{a, b}, N.ar(d, y, Cd.Val.nil{}))) == 2n+Nat.add(one(a), one(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{})))) : Nat}:
-  list.more(b, d, y, one(a), one(Cd.Val.append(b, N.ar(d, y, Cd.Val.nil{}))))
 
 # the list vs with the argument y more
 def snoc.le(vs: Cd.Val, +d: Bool, +y: Cd.Val) -> Ki.Le(one(Cd.Val.append(vs, N.ar(d, y, Cd.Val.nil{}))), 2n+Nat.add(in(vs), one(y))):
@@ -184,62 +177,35 @@ def entry.le(a: Cd.Val, +n: Nat, +r: Nat) -> Ki.Le(Sp.Entry.words(a, n, r), 1n+N
     case Cd.Val.con{_, _}:
       Ki.le.refl(1n+Nat.add(n, r))
 
-def entry.rest(a: Cd.Val, +n: Nat, +r: Nat) -> Ki.Le(r, Sp.Entry.words(a, n, r)):
-  match a:
-    case Cd.Val.nil{}:
-      Ki.le.refl(r)
-    case Cd.Val.tup{_, _, _}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.lab{_}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.rfl{}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.opq{}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.fun{_, _, _}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.exp{_, _}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.pap{_, _, _}:
-      Ki.le.after(1n+n, r)
-    case Cd.Val.con{_, _}:
-      Ki.le.after(1n+n, r)
-
-def entry.one(a: Cd.Val, +r: Nat) -> Ki.Le(one(a), Sp.Entry.words(a, one(a), r)):
-  match a:
-    case Cd.Val.nil{}:
-      Kt.le.of_zero(r)
-    case Cd.Val.tup{+q, +x, +y}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.lab{+k}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.rfl{}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.opq{}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.fun{+e, +f, +us}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.exp{+f, +us}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.pap{+k, +e, +us}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-    case Cd.Val.con{+x, +y}:
-      Ki.le.up(one(a), Nat.add(one(a), r), Kt.le.add(one(a), r))
-
 # the first value of a list, and the others
 def all.first(+x: Cd.Val, +ys: Cd.Val) -> Ki.Le(one(x), all(Cd.Val.con{x, ys})):
-  entry.one(x, all(ys))
+  match x:
+    case Cd.Val.nil{}:
+      Kt.le.of_zero(all(ys))
+    case Cd.Val.tup{+q, +x2, +y}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.lab{+k}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.rfl{}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.opq{}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.fun{+e, +f, +us}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.exp{+f, +us}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.pap{+k, +e, +us}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
+    case Cd.Val.con{+x2, +y}:
+      Ki.le.up(one(x), Nat.add(one(x), all(ys)), Kt.le.add(one(x), all(ys)))
 
 def all.rest(+x: Cd.Val, +ys: Cd.Val) -> Ki.Le(all(ys), all(Cd.Val.con{x, ys})):
-  entry.rest(x, one(x), all(ys))
+  {\{Cd.Val.nil: Ki.le.refl(all(ys)); \{Cd.Val.tup: _ => _ => _ => Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.lab: _ => Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.rfl: Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.opq: Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.fun: _ => _ => _ => Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.exp: _ => _ => Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.pap: _ => _ => _ => Ki.le.after(1n+one(x), all(ys)); \{Cd.Val.con: _ => _ => Ki.le.after(1n+one(x), all(ys)); \{}}}}}}}}}} : @a2: Cd.Val -> Ki.Le(all(ys), Sp.Entry.words(a2, one(x), all(ys)))}(x)
 
 # a list as the only value of an environment
 def all.one(+xs: Cd.Val) -> Ki.Le(all(Cd.Val.con{xs, Cd.Val.nil{}}), 1n+one(xs)):
   %K.add_zero(one(xs)) : Ki.Le(all(Cd.Val.con{xs, Cd.Val.nil{}}), 1n+_)
   entry.le(xs, one(xs), 0n)
-
-def zip.con(+d: Bool, +x: Cd.Val, +zs: Cd.Val) -> {one(N.ar(d, x, zs)) == 2n+Nat.add(one(x), in(zs)) : Nat}:
-  Equal.cong(Nat, Nat, z => 2n+z, one(Cd.Val.con{x, zs}), Nat.add(one(x), in(zs)), one.con(x, zs))
 
 # the values of a list of arguments, each one alone
 def all.zip(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> Ki.Le(all(vs), one(Ta.zip(ds, vs))):
@@ -248,7 +214,7 @@ def all.zip(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> Ki.Le(all(vs)
       {==}
     case Con{+d, +rest} Cd.Val.con{+x, +ys}:
       +zs = Ta.zip(rest, ys)
-      %Equal.sym(Nat, one(N.ar(d, x, zs)), 2n+Nat.add(one(x), in(zs)), zip.con(d, x, zs)) : Ki.Le(all(vs), _)
+      %Equal.sym(Nat, one(N.ar(d, x, zs)), 2n+Nat.add(one(x), in(zs)), Equal.cong(Nat, Nat, z => 2n+z, one(Cd.Val.con{x, zs}), Nat.add(one(x), in(zs)), one.con(x, zs))) : Ki.Le(all(vs), _)
       L.le([all(vs), one(x), all(ys), one(zs), in(zs)], [L.F{L.V{0n}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, L.F{L.V{2n}, L.V{3n}}, L.F{L.V{3n}, L.V{4n}}], L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{4n}}}, (entry.le(x, one(x), all(ys)), (all.zip(rest, ys, s), (one.in(zs), {==}))))
     case Nil{} Cd.Val.tup{_, _, _}:
       Empty.absurd(Ki.Le(all(vs), one(Ta.zip(ds, vs))), s)

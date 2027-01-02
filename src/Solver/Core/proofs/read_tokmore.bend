@@ -52,6 +52,7 @@ import ./store_bits.bend as B
 import ./read_token.bend as Rt
 import ./read_tokname.bend as Tn
 import ./store_fill.bend as Fi
+import ../../../Shared/proofs/split.bend as By
 
 # More tokens
 # ===========
@@ -59,25 +60,11 @@ import ./store_fill.bend as Fi
 type Two<-A: Data, -B: Data> is Data:
   Two{a: A, b: B}
 
-def hd(z: List<&2, U32>) -> U32:
-  match z:
-    case Nil{}:
-      0
-    case Con{x, _}:
-      x
-
-def tl(z: List<&2, U32>) -> List<&2, U32>:
-  match z:
-    case Nil{}:
-      z
-    case Con{_, r}:
-      r
-
 def un_top(-F: U32 -> Data, -G: List<&2, U32> -> Data, -x: U32, -rest: List<&2, U32>, t: Ss.Top<Con{x, rest}, F, G>) -> Two<F(x), G(rest)>:
   match t:
     case Ss.Top{y, r, +e, p, g}:
-      Two{(%Equal.sym(U32, x, y, Equal.cong(List<&2, U32>, U32, z => hd(z), Con{x, rest}, Con{y, r}, e)) : F(_); p),
-        (%Equal.sym(List<&2, U32>, rest, r, Equal.cong(List<&2, U32>, List<&2, U32>, z => tl(z), Con{x, rest}, Con{y, r}, e)) : G(_); g)}
+      Two{(%Equal.sym(U32, x, y, Equal.cong(List<&2, U32>, U32, z => {\{Nil: 0; \{Con: x2 => _ => x2; \{}}} : @z2: List<&2, U32> -> U32}(z), Con{x, rest}, Con{y, r}, e)) : F(_); p),
+        (%Equal.sym(List<&2, U32>, rest, r, Equal.cong(List<&2, U32>, List<&2, U32>, z => {\{Nil: Nil{}; \{Con: _ => r2 => r2; \{}}} : @z3: List<&2, U32> -> List<&2, U32>}(z), Con{x, rest}, Con{y, r}, e)) : G(_); g)}
 
 def mat_go(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
   +k: Mg.Name, +H: Bk.Term, +M: Bk.Term, +a: U32, +b: U32, +its: List<&2, Bk.Item>, +st: List<&2, U32>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}, g: {Mg.Names.get(N, x) == k : Mg.Name},
@@ -124,16 +111,6 @@ def tk_listed(-r: S.St & U32, +js: List<&2, Mg.Name>, +N: Mg.Names, +ds: List<&2
         Rt.On{N, ds, w2, m2, n, l, Con{t, st}, order, count, {==}, Rt.env_later(N, ds, w, m, w2, m2, n, l, count, d, dn, kp, la, ok2, en),
           Ss.Top{t, st, {==}, Ss.Ls{(%q : Mg.Labs<N, w2, Mg.Idx(t), _>; p), tt, Rt.not_new(Mg.Ref.is_new(t), ot)}, Ss.sk_rows(its, st, N, ds, w, l, w2, Rt.later_ext(w, m, w2, m2, la), sk)}}}
 
-def label_on(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
-  +k: Mg.Name, +ks: List<&2, Mg.Name>, +a: U32, +its: List<&2, Bk.Item>, +st: List<&2, U32>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}, g: {Mg.Names.get(N, x) == k : Mg.Name},
-  t: Two<Ss.Ls<N, w, a, ks>, Ss.Sk(its, st, N, ds, w, l)>) ->
-  Rt.Tk<Some{Con{Bk.Item.names{Con{k, ks}}, its}}, R.Reader.made(S.Mk(St.st(m), 24, 0, x, a, 0, 0), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match t:
-    case Two{Ss.Ls{pa, ca, oa}, sk}:
-      tk_listed(S.Mk(St.st(m), 24, 0, x, a, 0, 0), Con{k, ks}, N, ds, w, m, n, l, order, count, d, dn, kp, en, its, st, sk,
-        (%g : Lb.Listed<Rr.Cx(N, ds, d), w, m, S.Mk(St.st(m), 24, 0, x, a, 0, 0), Con{_, ks}>;
-         Sl.mk_label(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), x, a, ks, pa, ca, h, Rt.older(Rr.Cx(N, ds, d), a, {==}, oa))))
-
 def named_label(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +k: Mg.Name, +ks: List<&2, Mg.Name>, +a: U32, +its: List<&2, Bk.Item>, +st: List<&2, U32>,
   x: Tn.Nd<ds, w, m, l, count, d, dn, kp, k, Con{Bk.Item.names{ks}, its}, Con{a, st}, r>) ->
   Rt.Tk<Some{Con{Bk.Item.names{Con{k, ks}}, its}}, R.Reader.with_name(0n, r, St.st(m), Ar.arr(U32, order), count, st, a, 0), d, dn, kp>:
@@ -142,39 +119,12 @@ def named_label(-r: R.Named, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +l: S
       Rt.Tk.over{Ov.with_label(m, r, Ov.NamedOut{n, 0, eq, Ov.Out.room{Tn.no_room(n, z)}}, order, count, st, a, 0)}
     case Tn.Nd.on{+N, +n, +x, eq, +en, +h, +g, sk}:
       %Equal.sym(R.Named, r, R.Named{Da.na(n), x}, eq) : Rt.Tk<Some{Con{Bk.Item.names{Con{k, ks}}, its}}, R.Reader.with_name(0n, _, St.st(m), Ar.arr(U32, order), count, st, a, 0), d, dn, kp>
-      label_on(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, ks, a, its, st, x, h, g, un_top(x => Ss.Ls<N, w, x, ks>, r => Ss.Sk(its, r, N, ds, w, l), a, st, sk))
+      {\{Two: \{Ss.Ls: pa => ca => oa => sk2 => tk_listed(S.Mk(St.st(m), 24, 0, x, a, 0, 0), Con{k, ks}, N, ds, w, m, n, l, order, count, d, dn, kp, en, its, st, sk2, (%g : Lb.Listed<Rr.Cx(N, ds, d), w, m, S.Mk(St.st(m), 24, 0, x, a, 0, 0), Con{_, ks}>; Sl.mk_label(Rr.Cx(N, ds, d), w, m, Rt.ok_en(N, ds, w, m, n, l, count, d, dn, kp, en), x, a, ks, pa, ca, h, Rt.older(Rr.Cx(N, ds, d), a, {==}, oa)))); \{}}; \{}} : @t2: Two<Ss.Ls<N, w, a, ks>, Ss.Sk(its, st, N, ds, w, l)> -> Rt.Tk<Some{Con{Bk.Item.names{Con{k, ks}}, its}}, R.Reader.made(S.Mk(St.st(m), 24, 0, x, a, 0, 0), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>}(un_top(x => Ss.Ls<N, w, x, ks>, r => Ss.Sk(its, r, N, ds, w, l), a, st, sk))
 
 def new_of(-t: U32, -k: U32, -i: U32, -l: U32, -b: Bool, r: B.RefIs<t, k, i, l, b>) -> {Mg.Ref.is_new(t) == b : Bool}:
   match r:
     case B.RefIs{_, _, _, en}:
       en
-
-def enum_tm(-N: Mg.Names, -w: Mg.Rows, +x: U32, +ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}) -> Ss.Tm<N, w, S.Labels.enum(x), Bk.Term.Enu{ks}>:
-  Ss.Tm{
-    Lb.enum_as(N, w, x, S.Labels.enum(x), ks, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), U.zero.eq(S.Ref.loose(x), Si.closed_zero(x, c)), {==}, {==}, B.enum_is(x), p),
-    Equal.trans(Bool, Mg.Ref.is_new(S.Labels.enum(x)), Mg.Ref.is_new(x), False{}, new_of(S.Labels.enum(x), 20, S.Ref.at(x), S.Ref.loose(x), Mg.Ref.is_new(x), B.enum_is(x)), o)}
-
-# A byte
-# ------
-
-def byte_on(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), +k: Mg.Name, +its: List<&2, Bk.Item>, +st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l), -r: R.Named, b: Rl.Byte<l, N, dn, Con{bt, k}, r>) ->
-  Rt.Tk<Some{Con{Bk.Item.name{Con{bt, k}}, its}}, R.Token.name(r, St.st(m), Ar.arr(U32, order), count, st), d, dn, kp>:
-  match b:
-    case Rl.Byte.no{+n2, eq, z}:
-      Rt.Tk.over{Ov.token_name(m, r, Ov.NamedOut{n2, 0, eq, Ov.Out.room{Tn.no_room(n2, z)}}, order, count, st)}
-    case Rl.Byte.on{+n2, +l2, +x, eq, up, tb, at}:
-      %Equal.sym(R.Named, r, R.Named{Da.na(n2), x}, eq) : Rt.Tk<Some{Con{Bk.Item.name{Con{bt, k}}, its}}, R.Token.name(_, St.st(m), Ar.arr(U32, order), count, st), d, dn, kp>
-      Rt.tk_push(N, ds, w, m, n2, l2, order, count, d, dn, kp, Tn.env_tb(N, ds, w, m, n, n2, l, l2, count, d, dn, kp, tb, en), Bk.Item.name{Con{bt, k}}, its, x, st,
-        Ss.Top{x, st, {==}, at, Ss.sk_sub(its, st, N, ds, w, l, l2, up, sk)})
-
-def byte_if(z: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), +i: U32, +k: Mg.Name, a: Rn.At<l, i, k>, +its: List<&2, Bk.Item>, +st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l), +ez: {U32.is_zero(Sd.Byte.to_u32(bt)) == z : Bool}) ->
-  Rt.Tk<Some{Con{Bk.Item.name{Con{bt, k}}, its}}, R.Token.byte.if(z, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, st, i), d, dn, kp>:
-  match z:
-    case True{}:
-      Rt.Tk.over{Ov.no(m, n, order, count)}
-    case False{}:
-      +tb = Tn.tb_of(N, ds, w, m, n, l, count, d, dn, kp, en)
-      byte_on(N, ds, w, m, n, l, order, count, d, dn, kp, en, bt, k, its, st, sk, R.Name.byte(Da.na(n), Sd.Byte.to_u32(bt), i), Rl.byte_tables(n, l, N, dn, tb, bt, i, k, ez, a, tb))
 
 # A variable
 # ----------
@@ -194,34 +144,13 @@ def cap_eq(n: Nat) -> {Ss.Cap(n) == CapL(S.LEVELS(), n) : U32}:
     case 1n+p:
       Equal.cong(U32, U32, z => U32.min(U32.inc(z), S.LEVELS()), Ss.Cap(p), CapL(S.LEVELS(), p), cap_eq(p))
 
-def cap_le(+L: U32, n: Nat) -> {Nat.is_le(U32.to_nat(CapL(L, n)), U32.to_nat(L)) == True{} : Bool}:
-  match n:
-    case 0n:
-      K.le.of_zero(U32.to_nat(L))
-    case 1n+p:
-      T.min_le(U32.inc(CapL(L, p)), L)
-
 def min_as(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), a, b) : U32}:
   match a b:
     case U32{_} U32{_}:
       {==}
 
-def cap_go(b: Bool, +c: U32, +L: U32, +p: Nat, +ec: {U32.to_nat(U32.inc(c)) == 1n+U32.to_nat(c) : Nat}, +hc: {U32.is_lt(U32.inc(c), L) == b : Bool}, h: {U32.is_lt(Bool.pick(U32, b, U32.inc(c), L), L) == True{} : Bool},
-  f: @g: {U32.is_lt(c, L) == True{} : Bool} -> {U32.to_nat(c) == p : Nat}) -> {U32.to_nat(Bool.pick(U32, b, U32.inc(c), L)) == 1n+p : Nat}:
-  match b:
-    case True{}:
-      Equal.trans(Nat, U32.to_nat(U32.inc(c)), 1n+U32.to_nat(c), 1n+p, ec, Equal.cong(Nat, Nat, z => 1n+z, U32.to_nat(c), p,
-        f((%Equal.sym(Bool, U32.is_lt(c, L), Nat.is_lt(U32.to_nat(c), U32.to_nat(L)), Lo.lt_nat(c, L)) : {_ == b : Bool};
-           K.lt.pred(U32.to_nat(c), U32.to_nat(L), (%ec : {Nat.is_lt(_, U32.to_nat(L)) == b : Bool}; %Lo.lt_nat(U32.inc(c), L) : {_ == b : Bool}; hc))))))
-    case False{}:
-      Rl.lt_not({U32.to_nat(L) == 1n+p : Nat}, U32.to_nat(L), (%Lo.lt_nat(L, L) : {_ == True{} : Bool}; h))
-
-def le_top(+c: U32, +L: U32, +t: U32, h: {Nat.is_le(U32.to_nat(c), U32.to_nat(L)) == True{} : Bool}, hl: {U32.is_lt(L, t) == True{} : Bool}) -> {U32.is_lt(c, t) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_lt(c, t), Nat.is_lt(U32.to_nat(c), U32.to_nat(t)), Lo.lt_nat(c, t)) : {_ == True{} : Bool}
-  K.le.lt(U32.to_nat(c), U32.to_nat(t), K.le.trans(1n+U32.to_nat(c), 1n+U32.to_nat(L), U32.to_nat(t), K.le.both(U32.to_nat(c), U32.to_nat(L), h), K.lt.le(U32.to_nat(L), U32.to_nat(t), (%Lo.lt_nat(L, t) : {_ == True{} : Bool}; hl))))
-
 def cap_inc(+c: U32, +L: U32, h: {Nat.is_le(U32.to_nat(c), U32.to_nat(L)) == True{} : Bool}, +hl: {U32.is_lt(L, 4294967295) == True{} : Bool}) -> {U32.to_nat(U32.inc(c)) == 1n+U32.to_nat(c) : Nat}:
-  Lo.inc_nat(c, le_top(c, L, 4294967295, h, hl))
+  Lo.inc_nat(c, (%Equal.sym(Bool, U32.is_lt(c, 4294967295), Nat.is_lt(U32.to_nat(c), U32.to_nat(4294967295)), Lo.lt_nat(c, 4294967295)) : {_ == True{} : Bool}; K.le.lt(U32.to_nat(c), U32.to_nat(4294967295), K.le.trans(1n+U32.to_nat(c), 1n+U32.to_nat(L), U32.to_nat(4294967295), K.le.both(U32.to_nat(c), U32.to_nat(L), h), K.lt.le(U32.to_nat(L), U32.to_nat(4294967295), (%Lo.lt_nat(L, 4294967295) : {_ == True{} : Bool}; hl))))))
 
 def cap_nat(n: Nat, +L: U32, +hl: {U32.is_lt(L, 4294967295) == True{} : Bool}, h: {U32.is_lt(CapL(L, n), L) == True{} : Bool}) -> {U32.to_nat(CapL(L, n)) == n : Nat}:
   match n:
@@ -230,24 +159,7 @@ def cap_nat(n: Nat, +L: U32, +hl: {U32.is_lt(L, 4294967295) == True{} : Bool}, h
     case 1n++p:
       +c = CapL(L, p)
       %Equal.sym(U32, U32.min(U32.inc(c), L), Bool.pick(U32, U32.is_lt(U32.inc(c), L), U32.inc(c), L), min_as(U32.inc(c), L)) : {U32.to_nat(_) == 1n+p : Nat}
-      cap_go(U32.is_lt(U32.inc(c), L), c, L, p, cap_inc(c, L, cap_le(L, p), hl), {==},
-        (%min_as(U32.inc(c), L) : {U32.is_lt(_, L) == True{} : Bool}; h), g => cap_nat(p, L, hl, g))
-
-def cap_real(+n: Nat, h: {U32.is_lt(Ss.Cap(n), S.LEVELS()) == True{} : Bool}) -> {U32.to_nat(Ss.Cap(n)) == n : Nat}:
-  %Equal.sym(U32, Ss.Cap(n), CapL(S.LEVELS(), n), cap_eq(n)) : {U32.to_nat(_) == n : Nat}
-  cap_nat(n, S.LEVELS(), {==}, (%cap_eq(n) : {U32.is_lt(_, S.LEVELS()) == True{} : Bool}; h))
-
-def var_new(+i: U32, h: {U32.is_lt(i, S.LEVELS()) == True{} : Bool}) -> {Mg.Ref.is_new(S.Ref.var(i)) == False{} : Bool}:
-  new_of(S.Ref.var(i), 23, i, U32.min(U32.inc(i), 3), False{}, B.var_is(i, U32.min(U32.inc(i), 3), Si.shape_lt(i, Q.lt.trans(i, S.LEVELS(), 16777216, h, {==})), Fi.min_shape(U32.inc(i))))
-
-def var_if(z: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +i: Nat, +its: List<&2, Bk.Item>, +st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l), +ez: {U32.is_lt(Ss.Cap(i), S.LEVELS()) == z : Bool}) ->
-  Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Var{i}}, its}}, R.Reader.var(z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st, Ss.Cap(i)), d, dn, kp>:
-  match z:
-    case False{}:
-      Rt.Tk.over{Ov.no(m, n, order, count)}
-    case True{}:
-      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Var{i}}, its, S.Ref.var(Ss.Cap(i)), st,
-        Ss.Top{S.Ref.var(Ss.Cap(i)), st, {==}, Ss.Tm{(%cap_real(i, ez) : Mg.Is<N, w, S.Ref.var(Ss.Cap(i)), Bk.Term.Var{_}>; Sl.is_var(Rr.Cx(N, ds, d), w, Ss.Cap(i), ez)), var_new(Ss.Cap(i), ez)}, sk})
+      By.bool.of(U32.is_lt(U32.inc(c), L), b => @h2: {U32.is_lt(Bool.pick(U32, b, U32.inc(c), L), L) == True{} : Bool} -> {U32.to_nat(Bool.pick(U32, b, U32.inc(c), L)) == 1n+p : Nat}, +hc => h2 => Equal.trans(Nat, U32.to_nat(U32.inc(c)), 1n+U32.to_nat(c), 1n+p, cap_inc(c, L, By.nat(p, n2 => {Nat.is_le(U32.to_nat(CapL(L, n2)), U32.to_nat(L)) == True{} : Bool}, K.le.of_zero(U32.to_nat(L)), p2 => T.min_le(U32.inc(CapL(L, p2)), L)), hl), Equal.cong(Nat, Nat, z => 1n+z, U32.to_nat(c), p, cap_nat(p, L, hl, (%Equal.sym(Bool, U32.is_lt(c, L), Nat.is_lt(U32.to_nat(c), U32.to_nat(L)), Lo.lt_nat(c, L)) : {_ == True{} : Bool}; K.lt.pred(U32.to_nat(c), U32.to_nat(L), (%cap_inc(c, L, By.nat(p, n2 => {Nat.is_le(U32.to_nat(CapL(L, n2)), U32.to_nat(L)) == True{} : Bool}, K.le.of_zero(U32.to_nat(L)), p2 => T.min_le(U32.inc(CapL(L, p2)), L)), hl) : {Nat.is_lt(_, U32.to_nat(L)) == True{} : Bool}; %Lo.lt_nat(U32.inc(c), L) : {_ == True{} : Bool}; hc)))))), +hc => h2 => Rl.lt_not({U32.to_nat(L) == 1n+p : Nat}, U32.to_nat(L), (%Lo.lt_nat(L, L) : {_ == True{} : Bool}; h2)))((%min_as(U32.inc(c), L) : {U32.is_lt(_, L) == True{} : Bool}; h))
 
 def t_mat(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.mat(its), R.Token.high(12n, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
@@ -350,13 +262,13 @@ def t_names(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
     case Con{Bk.Item.name{_}, Con{Bk.Item.defs{_}, _}} _:
       Rt.Tk.lost{{==}}
 
-def t_byte(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_byte(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +bt: Word(8n), +its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.byte(its, bt), R.Token.of(6n, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match its sk:
     case Con{Bk.Item.name{+I1}, +its} Ss.Top{+x1, +r1, e1, +a1, sk}:
       +en = en
       %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.name{Con{bt, I1}}, its}}, R.Token.of(6n, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      byte_if(U32.is_zero(Sd.Byte.to_u32(bt)), N, ds, w, m, n, l, order, count, d, dn, kp, en, bt, x1, I1, a1, its, r1, sk, {==})
+      By.bool.of(U32.is_zero(Sd.Byte.to_u32(bt)), z => Rt.Tk<Some{Con{Bk.Item.name{Con{bt, I1}}, its}}, R.Token.byte.if(z, Sd.Byte.to_u32(bt), St.st(m), Da.na(n), Ar.arr(U32, order), count, r1, x1), d, dn, kp>, +ez => Rt.Tk.over{Ov.no(m, n, order, count)}, +ez => (+tb = Tn.tb_of(N, ds, w, m, n, l, count, d, dn, kp, en); {\{Rl.Byte.no: +n2 => eq => z2 => Rt.Tk.over{Ov.token_name(m, R.Name.byte(Da.na(n), Sd.Byte.to_u32(bt), x1), Ov.NamedOut{n2, 0, eq, Ov.Out.room{Tn.no_room(n2, z2)}}, order, count, r1)}; \{Rl.Byte.on: +n2 => +l2 => +x => eq => up => tb2 => at => (%Equal.sym(R.Named, R.Name.byte(Da.na(n), Sd.Byte.to_u32(bt), x1), R.Named{Da.na(n2), x}, eq) : Rt.Tk<Some{Con{Bk.Item.name{Con{bt, I1}}, its}}, R.Token.name(_, St.st(m), Ar.arr(U32, order), count, r1), d, dn, kp>; Rt.tk_push(N, ds, w, m, n2, l2, order, count, d, dn, kp, Tn.env_tb(N, ds, w, m, n, n2, l, l2, count, d, dn, kp, tb2, en), Bk.Item.name{Con{bt, I1}}, its, x, r1, Ss.Top{x, r1, {==}, at, Ss.sk_sub(its, r1, N, ds, w, l, l2, up, sk)})); \{}}} : @b2: Rl.Byte<l, N, dn, Con{bt, I1}, R.Name.byte(Da.na(n), Sd.Byte.to_u32(bt), x1)> -> Rt.Tk<Some{Con{Bk.Item.name{Con{bt, I1}}, its}}, R.Token.name(R.Name.byte(Da.na(n), Sd.Byte.to_u32(bt), x1), St.st(m), Ar.arr(U32, order), count, r1), d, dn, kp>}(Rl.byte_tables(n, l, N, dn, tb, bt, x1, I1, ez, a1, tb))))
     case Nil{} _:
       Rt.Tk.lost{{==}}
     case Con{Bk.Item.quan{_}, _} _:
@@ -374,14 +286,14 @@ def t_byte(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM
     case Con{Bk.Item.defs{_}, _} _:
       Rt.Tk.lost{{==}}
 
-def t_var(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
+def t_var(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, +its: List<&2, Bk.Item>, -st: List<&2, U32>, sk: Ss.Sk(its, st, N, ds, w, l)) ->
   Rt.Tk<Bk.Book.read.var(its), R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, st), d, dn, kp>:
   match its sk:
     case Con{Bk.Item.nat{+I1}, +its} Ss.Top{+x1, +r1, e1, +q1, sk}:
       +en = en
       %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Var{I1}}, its}}, R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
       %Equal.sym(U32, x1, Ss.Cap(I1), q1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Var{I1}}, its}}, R.Token.of(14n, z, St.st(m), Da.na(n), Ar.arr(U32, order), count, Con{_, r1}), d, dn, kp>
-      var_if(U32.is_lt(Ss.Cap(I1), S.LEVELS()), N, ds, w, m, n, l, order, count, d, dn, kp, en, I1, its, r1, sk, {==})
+      By.bool.of(U32.is_lt(Ss.Cap(I1), S.LEVELS()), z2 => Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Var{I1}}, its}}, R.Reader.var(z2, St.st(m), Da.na(n), Ar.arr(U32, order), count, r1, Ss.Cap(I1)), d, dn, kp>, +ez => Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Var{I1}}, its, S.Ref.var(Ss.Cap(I1)), r1, Ss.Top{S.Ref.var(Ss.Cap(I1)), r1, {==}, Ss.Tm{(%{(%Equal.sym(U32, Ss.Cap(I1), CapL(S.LEVELS(), I1), cap_eq(I1)) : {U32.to_nat(_) == I1 : Nat}; cap_nat(I1, S.LEVELS(), {==}, (%cap_eq(I1) : {U32.is_lt(_, S.LEVELS()) == True{} : Bool}; ez))) : {U32.to_nat(Ss.Cap(I1)) == I1 : Nat}} : Mg.Is<N, w, S.Ref.var(Ss.Cap(I1)), Bk.Term.Var{_}>; Sl.is_var(Rr.Cx(N, ds, d), w, Ss.Cap(I1), ez)), new_of(S.Ref.var(Ss.Cap(I1)), 23, Ss.Cap(I1), U32.min(U32.inc(Ss.Cap(I1)), 3), False{}, B.var_is(Ss.Cap(I1), U32.min(U32.inc(Ss.Cap(I1)), 3), Si.shape_lt(Ss.Cap(I1), Q.lt.trans(Ss.Cap(I1), S.LEVELS(), 16777216, ez, {==})), Fi.min_shape(U32.inc(Ss.Cap(I1)))))}, sk}), +ez => Rt.Tk.over{Ov.no(m, n, order, count)})
     case Nil{} _:
       Rt.Tk.lost{{==}}
     case Con{Bk.Item.quan{_}, _} _:
@@ -430,7 +342,7 @@ def t_enu(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM,
     case Con{Bk.Item.names{+I1}, +its} Ss.Top{+x1, +r1, e1, Ss.Ls{+p1, +c1, +o1}, sk}:
       +en = en
       %Equal.sym(List<&2, U32>, st, Con{x1, r1}, e1) : Rt.Tk<Some{Con{Bk.Item.term{Bk.Term.Enu{I1}}, its}}, R.Token.high(10n, St.st(m), Da.na(n), Ar.arr(U32, order), count, _), d, dn, kp>
-      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Enu{I1}}, its, S.Labels.enum(x1), r1, Ss.Top{S.Labels.enum(x1), r1, {==}, enum_tm(N, w, x1, I1, p1, c1, o1), sk})
+      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Enu{I1}}, its, S.Labels.enum(x1), r1, Ss.Top{S.Labels.enum(x1), r1, {==}, Ss.Tm{ Lb.enum_as(N, w, x1, S.Labels.enum(x1), I1, S.Ref.at(x1), S.Ref.loose(x1), Mg.Ref.is_new(x1), U.zero.eq(S.Ref.loose(x1), Si.closed_zero(x1, c1)), {==}, {==}, B.enum_is(x1), p1), Equal.trans(Bool, Mg.Ref.is_new(S.Labels.enum(x1)), Mg.Ref.is_new(x1), False{}, new_of(S.Labels.enum(x1), 20, S.Ref.at(x1), S.Ref.loose(x1), Mg.Ref.is_new(x1), B.enum_is(x1)), o1)}, sk})
     case Nil{} _:
       Rt.Tk.lost{{==}}
     case Con{Bk.Item.quan{_}, _} _:

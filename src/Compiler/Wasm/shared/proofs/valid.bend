@@ -16,6 +16,7 @@ import ./code.bend as C
 import ./items.bend as It
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 # Contexts
 # --------
@@ -323,47 +324,15 @@ def grow(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2
 def arg.far.is() -> {Sx.Wasm.Memarg{1, 3, H.W64(0, 0)} == C.arg.far() : Sx.Wasm.Memarg}:
   {==}
 
-def far.load.at(+pk: Maybe<&2, Sx.Wasm.Pack>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(pk)) == Some{b} : Maybe<&2, Nat>},
-  ea: {Vd.Wasm.valid.is_align(al, b) == True{} : Bool}, eo: {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off) == True{} : Bool}) ->
-  {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, pk, Sx.Wasm.Memarg{1, al, off}}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
-  match n:
-    case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      %Equal.sym(Maybe<&2, Nat>, Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(pk)), Some{b}, ep) :
-        {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(n, w, lb), Vd.Wasm.valid.memop(Cx(n, w, lb), Sx.Wasm.Memarg{1, al, off}, _, at => Sx.Wasm.Functype{[at], [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}), St(w, Con{False{}, vs}, k)), s => go(r, n, w, lb, s)) ==
-          go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
-      %Equal.sym(Bool, Vd.Wasm.valid.is_align(al, b), True{}, ea) :
-        {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(n, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, Bool.and(_, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off)), Sx.Wasm.Functype{[Vd.Wasm.valid.i32()], [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}), St(w, Con{False{}, vs}, k)), s => go(r, n, w, lb, s)) ==
-          go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
-      %Equal.sym(Bool, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off), True{}, eo) :
-        {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(n, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, _, Sx.Wasm.Functype{[Vd.Wasm.valid.i32()], [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}), St(w, Con{False{}, vs}, k)), s => go(r, n, w, lb, s)) ==
-          go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
-      {==}
-
-def far.store.at(+pk: Maybe<&2, Nat>, +b: Nat, +al: U32, +off: Word(64n), n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code(), ep: {Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, pk) == Some{b} : Maybe<&2, Nat>},
-  ea: {Vd.Wasm.valid.is_align(al, b) == True{} : Bool}, eo: {Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off) == True{} : Bool}) ->
-  {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, pk, Sx.Wasm.Memarg{1, al, off}}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}:
-  match n:
-    case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      %Equal.sym(Maybe<&2, Nat>, Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, pk), Some{b}, ep) :
-        {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(n, w, lb), Vd.Wasm.valid.memop(Cx(n, w, lb), Sx.Wasm.Memarg{1, al, off}, _, at => Sx.Wasm.Functype{[at, Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}], []}), St(w, Con{True{}, Con{False{}, vs}}, k)), s => go(r, n, w, lb, s)) ==
-          go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}
-      %Equal.sym(Bool, Vd.Wasm.valid.is_align(al, b), True{}, ea) :
-        {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(n, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, Bool.and(_, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off)), Sx.Wasm.Functype{[Vd.Wasm.valid.i32(), Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}], []}), St(w, Con{True{}, Con{False{}, vs}}, k)), s => go(r, n, w, lb, s)) ==
-          go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}
-      %Equal.sym(Bool, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, off), True{}, eo) :
-        {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(n, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, _, Sx.Wasm.Functype{[Vd.Wasm.valid.i32(), Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}], []}), St(w, Con{True{}, Con{False{}, vs}}, k)), s => go(r, n, w, lb, s)) ==
-          go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}
-      {==}
-
 def far_load(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   %arg.far.is() : {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, _}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}
-  far.load.at(None{}, 64n, 3, H.W64(0, 0), n, w, lb, vs, k, r, {==}, aligned8(), offset(0))
+  {\{Cn: +ts => +canon => +fs => +tl => +ml => +g => +refs => (%Equal.sym(Maybe<&2, Nat>, Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, Vd.Wasm.valid.pack.bits(None{})), Some{64n}, {==}) : {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Vd.Wasm.valid.memop(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Sx.Wasm.Memarg{1, 3, H.W64(0, 0)}, _, at => Sx.Wasm.Functype{[at], [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}), St(w, Con{False{}, vs}, k)), s => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, s)) == go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}; %Equal.sym(Bool, Vd.Wasm.valid.is_align(3, 64n), True{}, aligned8()) : {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, Bool.and(_, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, H.W64(0, 0))), Sx.Wasm.Functype{[Vd.Wasm.valid.i32()], [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}), St(w, Con{False{}, vs}, k)), s => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, s)) == go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}; %Equal.sym(Bool, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, H.W64(0, 0)), True{}, offset(0)) : {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, _, Sx.Wasm.Functype{[Vd.Wasm.valid.i32()], [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}), St(w, Con{False{}, vs}, k)), s => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, s)) == go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}; {==}); \{}} : @n2: Cn -> {go(Con{Sx.Wasm.Instr.load{Sx.Wasm.Numtype.i64{}, None{}, Sx.Wasm.Memarg{1, 3, H.W64(0, 0)}}, r}, n2, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n2, w, lb, St(w, Con{True{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}}(n)
 
 def far_store(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, C.arg.far()}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   %arg.far.is() : {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, _}, r}, n, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}
-  far.store.at(None{}, 64n, 3, H.W64(0, 0), n, w, lb, vs, k, r, {==}, aligned8(), offset(0))
+  {\{Cn: +ts => +canon => +fs => +tl => +ml => +g => +refs => (%Equal.sym(Maybe<&2, Nat>, Vd.Wasm.valid.pack(Sx.Wasm.Numtype.i64{}, None{}), Some{64n}, {==}) : {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Vd.Wasm.valid.memop(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Sx.Wasm.Memarg{1, 3, H.W64(0, 0)}, _, at => Sx.Wasm.Functype{[at, Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}], []}), St(w, Con{True{}, Con{False{}, vs}}, k)), s => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, s)) == go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}; %Equal.sym(Bool, Vd.Wasm.valid.is_align(3, 64n), True{}, aligned8()) : {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, Bool.and(_, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, H.W64(0, 0))), Sx.Wasm.Functype{[Vd.Wasm.valid.i32(), Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}], []}), St(w, Con{True{}, Con{False{}, vs}}, k)), s => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, s)) == go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}; %Equal.sym(Bool, Vd.Wasm.valid.is_offset(Sx.Wasm.Addrtype.i32{}, H.W64(0, 0)), True{}, offset(0)) : {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.apply(Cx(Cn{ts, canon, fs, tl, ml, g, refs}, w, lb), Vd.Wasm.valid.when(Sx.Wasm.Functype, _, Sx.Wasm.Functype{[Vd.Wasm.valid.i32(), Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}], []}), St(w, Con{True{}, Con{False{}, vs}}, k)), s => go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, s)) == go(r, Cn{ts, canon, fs, tl, ml, g, refs}, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}; {==}); \{}} : @n2: Cn -> {go(Con{Sx.Wasm.Instr.store{Sx.Wasm.Numtype.i64{}, None{}, Sx.Wasm.Memarg{1, 3, H.W64(0, 0)}}, r}, n2, w, lb, St(w, Con{True{}, Con{False{}, vs}}, k)) == go(r, n2, w, lb, St(w, vs, k)) : Maybe<&2, Vd.Wasm.Stack>}}(n)
 
 def far_grow(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, -r: Code()) ->
   {go(Con{Sx.Wasm.Instr.memory_grow{1}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, St(w, Con{False{}, vs}, k)) : Maybe<&2, Vd.Wasm.Stack>}:
@@ -395,38 +364,17 @@ def Cn.type(n: Cn, t: U32) -> Maybe<&2, It.Ty>:
 def Type.of(t: Maybe<&2, It.Ty>) -> Maybe<&2, Sx.Wasm.Functype>:
   Maybe.map(&2, It.Ty, Sx.Wasm.Functype, x => It.Ty.type(x), t)
 
-def types.at.if(zero: Bool, -t: It.Ty, -a: Maybe<&2, Sx.Wasm.Functype>, -b: Maybe<&2, It.Ty>, h: {a == Type.of(b) : Maybe<&2, Sx.Wasm.Functype>}) ->
-  {Vd.Wasm.at.if(Sx.Wasm.Functype, zero, It.Ty.type(t), u => a) == Type.of(Vd.Wasm.at.if(It.Ty, zero, t, u => b)) : Maybe<&2, Sx.Wasm.Functype>}:
-  match zero:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def types.at(ts: List<&2, It.Ty>, +x: U32) -> {Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(ts), x) == Type.of(Vd.Wasm.at(It.Ty, ts, x)) : Maybe<&2, Sx.Wasm.Functype>}:
   match ts:
     case Nil{}:
       {==}
     case Con{+t, +rest}:
-      types.at.if(U32.is_zero(x), t, Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(rest), U32.sub(x, 1)), Vd.Wasm.at(It.Ty, rest, U32.sub(x, 1)), types.at(rest, U32.sub(x, 1)))
+      By.bool(U32.is_zero(x), zero => {Vd.Wasm.at.if(Sx.Wasm.Functype, zero, It.Ty.type(t), u => Vd.Wasm.at(Sx.Wasm.Functype, It.Tys.types(rest), U32.sub(x, 1))) == Type.of(Vd.Wasm.at.if(It.Ty, zero, t, u => Vd.Wasm.at(It.Ty, rest, U32.sub(x, 1)))) : Maybe<&2, Sx.Wasm.Functype>}, {==}, types.at(rest, U32.sub(x, 1)))
 
-def func.at(+ts: List<&2, It.Ty>, t: Maybe<&2, U32>, -c: Vd.Wasm.Ctx, h: {Vd.Wasm.Ctx.types(c) == It.Tys.types(ts) : List<&2, Sx.Wasm.Functype>}) -> {Vd.Wasm.valid.func.of(c, t) == Type.of(Sig.of(ts, t)) : Maybe<&2, Sx.Wasm.Functype>}:
-  match t:
-    case None{}:
-      {==}
-    case Some{+x}:
-      %Equal.sym(List<&2, Sx.Wasm.Functype>, Vd.Wasm.Ctx.types(c), It.Tys.types(ts), h) : {Vd.Wasm.at(Sx.Wasm.Functype, _, x) == Type.of(Vd.Wasm.at(It.Ty, ts, x)) : Maybe<&2, Sx.Wasm.Functype>}
-      types.at(ts, x)
-
-def func(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +f: U32) -> {Vd.Wasm.valid.func(Cx(n, w, lb), f) == Type.of(Cn.sig(n, f)) : Maybe<&2, Sx.Wasm.Functype>}:
+def func(+n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +f: U32) -> {Vd.Wasm.valid.func(Cx(n, w, lb), f) == Type.of(Cn.sig(n, f)) : Maybe<&2, Sx.Wasm.Functype>}:
   match n:
     case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      func.at(ts, Vd.Wasm.at(U32, fs, f), Cx(n, w, lb), {==})
-
-def functype(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +t: U32) -> {Vd.Wasm.valid.functype(Cx(n, w, lb), t) == Type.of(Cn.type(n, t)) : Maybe<&2, Sx.Wasm.Functype>}:
-  match n:
-    case Cn{+ts, _, _, _, _, _, _}:
-      types.at(ts, t)
+      By.maybe(U32, Vd.Wasm.at(U32, fs, f), t => {Vd.Wasm.valid.func.of(Cx(n, w, lb), t) == Type.of(Sig.of(ts, t)) : Maybe<&2, Sx.Wasm.Functype>}, {==}, +x => (%Equal.sym(List<&2, Sx.Wasm.Functype>, Vd.Wasm.Ctx.types(Cx(n, w, lb)), It.Tys.types(ts), {==}) : {Vd.Wasm.at(Sx.Wasm.Functype, _, x) == Type.of(Vd.Wasm.at(It.Ty, ts, x)) : Maybe<&2, Sx.Wasm.Functype>}; types.at(ts, x)))
 
 def same(a: Bool, b: Bool) -> Bool:
   match a b:
@@ -448,14 +396,6 @@ def same.eq(a: Bool, b: Bool, h: {same(a, b) == True{} : Bool}) -> {a == b : Boo
     case False{} True{}:
       K.ff({a == b : Bool}, h)
 
-# vs without p operands of the width v on top
-def Pops.if(ok: Bool, r: Maybe<&2, List<&2, Bool>>) -> Maybe<&2, List<&2, Bool>>:
-  match ok:
-    case True{}:
-      r
-    case False{}:
-      None{}
-
 def Pops(p: Nat, +v: Bool, vs: List<&2, Bool>) -> Maybe<&2, List<&2, Bool>>:
   match p vs:
     case 0n us:
@@ -463,7 +403,7 @@ def Pops(p: Nat, +v: Bool, vs: List<&2, Bool>) -> Maybe<&2, List<&2, Bool>>:
     case 1n+_ Nil{}:
       None{}
     case 1n+q Con{b, us}:
-      Pops.if(same(b, v), Pops(q, v, us))
+      By.bool(same(b, v), ok => Maybe<&2, List<&2, Bool>>, Pops(q, v, us), None{})
 
 def Pops.st(r: Maybe<&2, List<&2, Bool>>, +l: List<&2, Vd.Wasm.Local>) -> Maybe<&2, Vd.Wasm.Stack>:
   Maybe.map(&2, List<&2, Bool>, Vd.Wasm.Stack, us => Vd.Wasm.Stack{Os(us), False{}, l}, r)
@@ -486,11 +426,6 @@ def pops.go(p: Nat, v: Bool, vs: List<&2, Bool>, -canon: List<&2, U32>, -l: List
     case 1n+q False{} Con{False{}, us}:
       pops.go(q, v, us, canon, l)
 
-def rep.reverse(p: Nat, +x: Sx.Wasm.Valtype) -> {List.reverse(&2, Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, p, x)) == List.replicate(Sx.Wasm.Valtype, p, x) : List<&2, Sx.Wasm.Valtype>}:
-  +q = p
-  Equal.trans(List<&2, Sx.Wasm.Valtype>, List.reverse(&2, Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, q, x)), K.app(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, q, x), Nil{}), List.replicate(Sx.Wasm.Valtype, q, x),
-    K.rep.rev(Sx.Wasm.Valtype, q, x, Nil{}), K.app.nil(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, q, x)))
-
 def rev.snoc(xs: List<&2, Sx.Wasm.Valtype>, +y: Sx.Wasm.Valtype, +ys: List<&2, Sx.Wasm.Valtype>) ->
   {K.rev(Sx.Wasm.Valtype, List.append(&2, Sx.Wasm.Valtype, xs, [y]), ys) == Con{y, K.rev(Sx.Wasm.Valtype, xs, ys)} : List<&2, Sx.Wasm.Valtype>}:
   match xs:
@@ -502,7 +437,7 @@ def rev.snoc(xs: List<&2, Sx.Wasm.Valtype>, +y: Sx.Wasm.Valtype, +ys: List<&2, S
 # the parameters of a type, taken from the operands
 def pops(+n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +p: Nat, +v: Bool, +vs: List<&2, Bool>, +us: List<&2, Bool>, -l: List<&2, Vd.Wasm.Local>, e: {Pops(p, v, vs) == Some{us} : Maybe<&2, List<&2, Bool>>}) ->
   {Vd.Wasm.valid.pops(Cx(n, w, lb), Vd.Wasm.Stack{Os(vs), False{}, l}, List.replicate(Sx.Wasm.Valtype, p, It.Width.type(v))) == Some{Vd.Wasm.Stack{Os(us), False{}, l}} : Maybe<&2, Vd.Wasm.Stack>}:
-  %Equal.sym(List<&2, Sx.Wasm.Valtype>, List.reverse(&2, Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, p, It.Width.type(v))), List.replicate(Sx.Wasm.Valtype, p, It.Width.type(v)), rep.reverse(p, It.Width.type(v))) :
+  %Equal.sym(List<&2, Sx.Wasm.Valtype>, List.reverse(&2, Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, p, It.Width.type(v))), List.replicate(Sx.Wasm.Valtype, p, It.Width.type(v)), (+q = p; Equal.trans(List<&2, Sx.Wasm.Valtype>, List.reverse(&2, Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, q, It.Width.type(v))), K.app(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, q, It.Width.type(v)), Nil{}), List.replicate(Sx.Wasm.Valtype, q, It.Width.type(v)), K.rep.rev(Sx.Wasm.Valtype, q, It.Width.type(v), Nil{}), K.app.nil(Sx.Wasm.Valtype, List.replicate(Sx.Wasm.Valtype, q, It.Width.type(v)))))) :
     {Vd.Wasm.valid.pops.go(Vd.Wasm.Ctx.canon(Cx(n, w, lb)), _, Vd.Wasm.Stack{Os(vs), False{}, l}) == Some{Vd.Wasm.Stack{Os(us), False{}, l}} : Maybe<&2, Vd.Wasm.Stack>}
   %Equal.sym(Maybe<&2, Vd.Wasm.Stack>, Vd.Wasm.valid.pops.go(Vd.Wasm.Ctx.canon(Cx(n, w, lb)), List.replicate(Sx.Wasm.Valtype, p, It.Width.type(v)), Vd.Wasm.Stack{Os(vs), False{}, l}), Pops.st(Pops(p, v, vs), l), pops.go(p, v, vs, Vd.Wasm.Ctx.canon(Cx(n, w, lb)), l)) :
     {_ == Some{Vd.Wasm.Stack{Os(us), False{}, l}} : Maybe<&2, Vd.Wasm.Stack>}
@@ -537,18 +472,11 @@ def unreachable(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: 
     case Cn{_, _, _, _, _, _, _}:
       {==}
 
-def is_result(n: Cn, w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>) -> {Vd.Wasm.valid.is_subs(Vd.Wasm.Ctx.canon(Cx(n, w, lb)), [It.Width.type(w)], Vd.Wasm.Ctx.ret(Cx(n, w, lb))) == True{} : Bool}:
-  match n w:
-    case Cn{_, _, _, _, _, _, _} True{}:
-      {==}
-    case Cn{_, _, _, _, _, _, _} False{}:
-      {==}
-
 # a tail call of a function of the type (ps) -> w, whose parameters are there
 def last(+n: Cn, +w: Bool, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +k: Nat, +r: Code(), +ps: List<&2, Sx.Wasm.Valtype>, +s: Vd.Wasm.Stack, -us: List<&2, Bool>,
   e: {Vd.Wasm.valid.pops(Cx(n, w, lb), s, ps) == Some{St(w, us, k)} : Maybe<&2, Vd.Wasm.Stack>}) ->
   {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.return_call(Cx(n, w, lb), Some{Sx.Wasm.Functype{ps, [It.Width.type(w)]}}, s), t => go(r, n, w, lb, t)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}:
-  %Equal.sym(Bool, Vd.Wasm.valid.is_subs(Vd.Wasm.Ctx.canon(Cx(n, w, lb)), [It.Width.type(w)], Vd.Wasm.Ctx.ret(Cx(n, w, lb))), True{}, is_result(n, w, lb)) :
+  %Equal.sym(Bool, Vd.Wasm.valid.is_subs(Vd.Wasm.Ctx.canon(Cx(n, w, lb)), [It.Width.type(w)], Vd.Wasm.Ctx.ret(Cx(n, w, lb))), True{}, {\{Cn: _ => _ => _ => _ => _ => _ => _ => \{True: {==}; \{False: {==}; \{}}}; \{}} : @n2: Cn -> @w2: Bool -> {Vd.Wasm.valid.is_subs(Vd.Wasm.Ctx.canon(Cx(n2, w2, lb)), [It.Width.type(w2)], Vd.Wasm.Ctx.ret(Cx(n2, w2, lb))) == True{} : Bool}}(n, w)) :
     {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.if(_, u => Vd.Wasm.valid.br(Cx(n, w, lb), Some{ps}, s)), t => go(r, n, w, lb, t)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}
   Equal.cong(Maybe<&2, Vd.Wasm.Stack>, Maybe<&2, Vd.Wasm.Stack>,
     m => Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Maybe.map(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, b => Vd.Wasm.valid.unreachable(b), m), t => go(r, n, w, lb, t)),
@@ -564,32 +492,18 @@ def tail(+n: Cn, +w: Bool, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +vs: List<&
     {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.return_call(Cx(n, w, lb), Type.of(_), St(w, vs, k)), t => go(r, n, w, lb, t)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}
   last(n, w, lb, k, r, List.replicate(Sx.Wasm.Valtype, p, It.Width.type(w)), St(w, vs, k), us, pops(n, w, lb, p, w, vs, us, Ls(w, k), e))
 
-def indirect.pops(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, -vs: List<&2, Bool>, -k: Nat, +ps: List<&2, Sx.Wasm.Valtype>) ->
-  {Vd.Wasm.valid.pops(Cx(n, w, lb), St(w, Con{False{}, vs}, k), List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()])) == Vd.Wasm.valid.pops(Cx(n, w, lb), St(w, vs, k), ps) : Maybe<&2, Vd.Wasm.Stack>}:
-  match n:
-    case Cn{_, +canon, _, _, _, _, _}:
-      Equal.cong(List<&2, Sx.Wasm.Valtype>, Maybe<&2, Vd.Wasm.Stack>, qs => Vd.Wasm.valid.pops.go(canon, qs, St(w, Con{False{}, vs}, k)),
-        List.reverse(&2, Sx.Wasm.Valtype, List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()])), Con{Vd.Wasm.valid.i32(), List.reverse(&2, Sx.Wasm.Valtype, ps)}, rev.snoc(ps, Vd.Wasm.valid.i32(), Nil{}))
-
-def indirect.type(n: Cn, -w: Bool, -lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +t: U32, -ps: List<&2, Sx.Wasm.Valtype>, -rs: List<&2, Sx.Wasm.Valtype>, h: {Vd.Wasm.valid.functype(Cx(n, w, lb), t) == Some{Sx.Wasm.Functype{ps, rs}} : Maybe<&2, Sx.Wasm.Functype>}) ->
-  {Vd.Wasm.valid.type(Cx(n, w, lb), Sx.Wasm.Instr.call_indirect{0, t}) == Some{Sx.Wasm.Functype{List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()]), rs}} : Maybe<&2, Sx.Wasm.Functype>}:
-  match n:
-    case Cn{+ts, +canon, +fs, +tl, +ml, +g, +refs}:
-      Equal.cong(Maybe<&2, Sx.Wasm.Functype>, Maybe<&2, Sx.Wasm.Functype>, m => Vd.Wasm.valid.call_indirect.of(canon, Some{Sx.Wasm.Tabletype{Sx.Wasm.Addrtype.i32{}, tl, True{}, Sx.Wasm.Heaptype.func{}}}, m),
-        Vd.Wasm.valid.functype(Cx(n, w, lb), t), Some{Sx.Wasm.Functype{ps, rs}}, h)
-
 # go on with a function of the type t, whose number is on the stack
 def goto(+n: Cn, +w: Bool, +lb: List<&2, List<&2, Sx.Wasm.Valtype>>, +vs: List<&2, Bool>, +us: List<&2, Bool>, +k: Nat, +r: Code(), +t: U32, +p: Nat,
   h: {Cn.type(n, t) == Some{It.Ty{p, w}} : Maybe<&2, It.Ty>}, e: {Pops(p, w, vs) == Some{us} : Maybe<&2, List<&2, Bool>>}) ->
   {go(Con{Sx.Wasm.Instr.return_call_indirect{0, t}, r}, n, w, lb, St(w, Con{False{}, vs}, k)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}:
   +ps = List.replicate(Sx.Wasm.Valtype, p, It.Width.type(w))
-  +ft = Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.valid.functype(Cx(n, w, lb), t), Type.of(Cn.type(n, t)), Some{Sx.Wasm.Functype{ps, [It.Width.type(w)]}}, functype(n, w, lb, t),
+  +ft = Equal.trans(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.valid.functype(Cx(n, w, lb), t), Type.of(Cn.type(n, t)), Some{Sx.Wasm.Functype{ps, [It.Width.type(w)]}}, {\{Cn: +ts => _ => _ => _ => _ => _ => _ => types.at(ts, t); \{}} : @n2: Cn -> {Vd.Wasm.valid.functype(Cx(n2, w, lb), t) == Type.of(Cn.type(n2, t)) : Maybe<&2, Sx.Wasm.Functype>}}(n),
     Equal.cong(Maybe<&2, It.Ty>, Maybe<&2, Sx.Wasm.Functype>, m => Type.of(m), Cn.type(n, t), Some{It.Ty{p, w}}, h))
-  %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.valid.type(Cx(n, w, lb), Sx.Wasm.Instr.call_indirect{0, t}), Some{Sx.Wasm.Functype{List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()]), [It.Width.type(w)]}}, indirect.type(n, w, lb, t, ps, [It.Width.type(w)], ft)) :
+  %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Vd.Wasm.valid.type(Cx(n, w, lb), Sx.Wasm.Instr.call_indirect{0, t}), Some{Sx.Wasm.Functype{List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()]), [It.Width.type(w)]}}, {\{Cn: +ts2 => +canon2 => +fs => +tl => +ml => +g => +refs => h2 => Equal.cong(Maybe<&2, Sx.Wasm.Functype>, Maybe<&2, Sx.Wasm.Functype>, m2 => Vd.Wasm.valid.call_indirect.of(canon2, Some{Sx.Wasm.Tabletype{Sx.Wasm.Addrtype.i32{}, tl, True{}, Sx.Wasm.Heaptype.func{}}}, m2), Vd.Wasm.valid.functype(Cx(Cn{ts2, canon2, fs, tl, ml, g, refs}, w, lb), t), Some{Sx.Wasm.Functype{ps, [It.Width.type(w)]}}, h2); \{}} : @n4: Cn -> @h2: {Vd.Wasm.valid.functype(Cx(n4, w, lb), t) == Some{Sx.Wasm.Functype{ps, [It.Width.type(w)]}} : Maybe<&2, Sx.Wasm.Functype>} -> {Vd.Wasm.valid.type(Cx(n4, w, lb), Sx.Wasm.Instr.call_indirect{0, t}) == Some{Sx.Wasm.Functype{List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()]), [It.Width.type(w)]}} : Maybe<&2, Sx.Wasm.Functype>}}(n, ft)) :
     {Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.return_call(Cx(n, w, lb), _, St(w, Con{False{}, vs}, k)), s => go(r, n, w, lb, s)) == go(r, n, w, lb, Dead(w, k)) : Maybe<&2, Vd.Wasm.Stack>}
   last(n, w, lb, k, r, List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()]), St(w, Con{False{}, vs}, k), us,
     Equal.trans(Maybe<&2, Vd.Wasm.Stack>, Vd.Wasm.valid.pops(Cx(n, w, lb), St(w, Con{False{}, vs}, k), List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()])), Vd.Wasm.valid.pops(Cx(n, w, lb), St(w, vs, k), ps), Some{St(w, us, k)},
-      indirect.pops(n, w, lb, vs, k, ps), pops(n, w, lb, p, w, vs, us, Ls(w, k), e)))
+      {\{Cn: _ => +canon => _ => _ => _ => _ => _ => Equal.cong(List<&2, Sx.Wasm.Valtype>, Maybe<&2, Vd.Wasm.Stack>, qs => Vd.Wasm.valid.pops.go(canon, qs, St(w, Con{False{}, vs}, k)), List.reverse(&2, Sx.Wasm.Valtype, List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()])), Con{Vd.Wasm.valid.i32(), List.reverse(&2, Sx.Wasm.Valtype, ps)}, rev.snoc(ps, Vd.Wasm.valid.i32(), Nil{})); \{}} : @n3: Cn -> {Vd.Wasm.valid.pops(Cx(n3, w, lb), St(w, Con{False{}, vs}, k), List.append(&2, Sx.Wasm.Valtype, ps, [Vd.Wasm.valid.i32()])) == Vd.Wasm.valid.pops(Cx(n3, w, lb), St(w, vs, k), ps) : Maybe<&2, Vd.Wasm.Stack>}}(n), pops(n, w, lb, p, w, vs, us, Ls(w, k), e)))
 
 # Blocks
 # ------

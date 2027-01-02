@@ -22,6 +22,7 @@ import ../../Machine/proofs/values.bend as V
 import ../../Machine/proofs/floats/group.bend as Gr
 import ../../Code/impl.bend as Cd
 import ./rel.bend as Re
+import ../../../../Shared/proofs/split.bend as By
 
 # Shared foundations for pure word-level operation soundness
 # ==========================================================
@@ -64,9 +65,6 @@ def plain.turn(+o: Ma.Op, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh:
 def DT2(-A: Data, -B: Type) -> Type:
   Sigma<&2, &1, A, _ => B>
 
-def T2(-A: Type, -B: Type) -> Type:
-  Sigma<&1, &1, A, _ => B>
-
 # Bind an operand's machine halves according to its Src
 def Src.bind(s: Src, +xl: U32, +xh: U32, +yl: U32, +yh: U32, P: @+a: U32 -> @+b: U32 -> Type) -> Type:
   match s:
@@ -94,12 +92,7 @@ def CalcOk(c: Cd.Calc, +n: Re.Nums, +x: Cd.Ref, +y: Cd.Ref, +xl: U32, +xh: U32, 
         Sigma<&2, &1, U32, tl => Sigma<&2, &1, U32, th =>
           Sigma<&2, &1, U32, rl => Sigma<&2, &1, U32, rh =>
             DT2(K.P2({rx == Src.ref(sx, x, y) : Cd.Ref}, K.P2({ry == Src.ref(sy, x, y) : Cd.Ref}, K.P2({rz == Src.ref(sz, x, y) : Cd.Ref}, Re.Is(n, w, rl, rh)))),
-              T2(
-                Src.bind(sx, xl, xh, yl, yh, +axl => +axh =>
-                  Src.bind(sy, xl, xh, yl, yh, +ayl => +ayh =>
-                    OpTurn(o, axl, axh, ayl, ayh, tl, th))),
-                Src.bind(sz, xl, xh, yl, yh, +azl => +azh =>
-                  OpTurn(p, tl, th, azl, azh, rl, rh))))>>>>>>>
+              Sigma<&1, &1, Src.bind(sx, xl, xh, yl, yh, +axl => +axh => Src.bind(sy, xl, xh, yl, yh, +ayl => +ayh => OpTurn(o, axl, axh, ayl, ayh, tl, th))), _ => Src.bind(sz, xl, xh, yl, yh, +azl => +azh => OpTurn(p, tl, th, azl, azh, rl, rh))>)>>>>>>>
 
 # Bool label hypothesis: False -> 64, True -> 65
 def BoolLabels(n: Re.Nums) -> Data:
@@ -117,14 +110,6 @@ def fit.ok(b: Bool, +w: Nt.Wd, +v: Nt.Wd, e: {Nt.Op.fit(b, w) == Some{v} : Maybe
       ({==}, K.some.inj(Nt.Wd, w, v, e))
     case False{}:
       K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {w == v : Nt.Wd}), v, e)
-
-def run.split(m: Maybe<&2, Nt.Wd>, +r: Nt.Wd, e: {Maybe.bind(&2, Nt.Wd, Nt.Wd, m, w => Nt.Wd.fit(w)) == Some{r} : Maybe<&2, Nt.Wd>}) ->
-  Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>:
-  match m:
-    case None{}:
-      K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, r, e)
-    case Some{+w}:
-      (w, ({==}, e))
 
 def fit.eq(+w: Nt.Wd, +r: Nt.Wd, e: {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {w == r : Nt.Wd}:
   match w:
@@ -171,17 +156,9 @@ def fit.eq(+w: Nt.Wd, +r: Nt.Wd, e: {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>}
     case Nt.Wd.flat{_, _}:
       K.some.inj(Nt.Wd, w, r, e)
 
-def run.of.aux(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd,
-  s: Sigma<&2, &2, Nt.Wd, w => K.P2({Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>) ->
-  K.P2({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}):
-  (+w, (ec, +ef)) = s
-  +ew = fit.eq(w, r, ef)
-  ((%ew : {Nt.Op.calc(o, x, y) == Some{_} : Maybe<&2, Nt.Wd>}; ec),
-   (%ew : {Nt.Wd.fit(_) == Some{r} : Maybe<&2, Nt.Wd>}; ef))
-
 def run.of(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +r: Nt.Wd, e: {Nt.Op.run(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}) ->
   K.P2({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}):
-  run.of.aux(o, x, y, r, run.split(Nt.Op.calc(o, x, y), r, e))
+  {\{Tuple: +w2 => \{Tuple: ec => +ef => (+ew = fit.eq(w2, r, ef); ((%ew : {Nt.Op.calc(o, x, y) == Some{_} : Maybe<&2, Nt.Wd>}; ec), (%ew : {Nt.Wd.fit(_) == Some{r} : Maybe<&2, Nt.Wd>}; ef))); \{}}; \{}} : @s2: Sigma<&2, &2, Nt.Wd, w3 => K.P2({Nt.Op.calc(o, x, y) == Some{w3} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w3) == Some{r} : Maybe<&2, Nt.Wd>})> -> K.P2({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>})}(By.maybe(Nt.Wd, Nt.Op.calc(o, x, y), m => @e2: {Maybe.bind(&2, Nt.Wd, Nt.Wd, m, w => Nt.Wd.fit(w)) == Some{r} : Maybe<&2, Nt.Wd>} -> Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, e2 => K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, w => K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, r, e2), +w => e2 => (w, ({==}, e2)))(e))
 
 def nat.fits.of(+n: Re.Nums, +a: Nat, +lo: U32, +hi: U32, r: Re.Is(n, Nt.Wd.nat{a}, lo, hi)) -> {N.fits(32n, a) == True{} : Bool}:
   ((ef, _), _) = r
@@ -282,17 +259,6 @@ def out.zero.l(n: Nat, w: Word(n)) -> {W.out(n, Word.zero(n), w, False{}, False{
     case 1n++p WCon{True{}, +t}:
       out.zero.l(p, t)
 
-def add.cat7.lo(+wf: Word(7n), +wk: Word(25n)) ->
-  {Word.add(32n, Cat7(Word.zero(7n), wk), Pad7(wf)) == Cat7(wf, wk) : Word(32n)}:
-  %Equal.sym(Word(32n), Word.adc(32n, Cat7(Word.zero(7n), wk), Cat7(wf, Word.zero(25n)), False{}, False{}),
-    Cat7(Word.adc(7n, Word.zero(7n), wf, False{}, False{}), Word.adc(25n, wk, Word.zero(25n), False{}, W.out(7n, Word.zero(7n), wf, False{}, False{}))),
-    W.adc.cat(7n, 25n, Word.zero(7n), wf, wk, Word.zero(25n), False{}, False{})) : {_ == Cat7(wf, wk) : Word(32n)}
-  %Equal.sym(Word(7n), Word.adc(7n, Word.zero(7n), wf, False{}, False{}), wf, N.zero.add(7n, wf)) :
-    {Cat7(_, Word.adc(25n, wk, Word.zero(25n), False{}, W.out(7n, Word.zero(7n), wf, False{}, False{}))) == Cat7(wf, wk) : Word(32n)}
-  %Equal.sym(Bool, W.out(7n, Word.zero(7n), wf, False{}, False{}), False{}, out.zero.l(7n, wf)) : {Cat7(wf, Word.adc(25n, wk, Word.zero(25n), False{}, _)) == Cat7(wf, wk) : Word(32n)}
-  %Equal.sym(Word(25n), Word.adc(25n, wk, Word.zero(25n), False{}, False{}), wk, W.adc.zero(25n, wk)) : {Cat7(wf, _) == Cat7(wf, wk) : Word(32n)}
-  {==}
-
 def high.add_flags(+k: U32, +f: U32, +hk: {N.fits(25n, U32.to_nat(k)) == True{} : Bool}, +hf: {N.fits(7n, U32.to_nat(f)) == True{} : Bool}) ->
   {U32.add(O.Left(k, 7n), f) == Wo.High(k, f) : U32}:
   +wk = N.from(25n, U32.to_nat(k))
@@ -301,7 +267,7 @@ def high.add_flags(+k: U32, +f: U32, +hk: {N.fits(25n, U32.to_nat(k)) == True{} 
   %Equal.sym(U32, k, U32{Pad25(wk)}, u32.pad25(k, hk)) : {U32.add(O.Left(_, 7n), f) == U32{Cat7(wf, wk)} : U32}
   %Equal.sym(U32, f, U32{Pad7(wf)}, u32.pad7(f, hf)) : {U32.add(O.Left(U32{Pad25(wk)}, 7n), _) == U32{Cat7(wf, wk)} : U32}
   %Equal.sym(U32, O.Left(U32{Pad25(wk)}, 7n), U32{Cat7(Word.zero(7n), wk)}, left7.pad25(wk)) : {U32.add(_, U32{Pad7(wf)}) == U32{Cat7(wf, wk)} : U32}
-  Equal.cong(Word(32n), U32, v => U32{v}, Word.add(32n, Cat7(Word.zero(7n), wk), Pad7(wf)), Cat7(wf, wk), add.cat7.lo(wf, wk))
+  Equal.cong(Word(32n), U32, v => U32{v}, Word.add(32n, Cat7(Word.zero(7n), wk), Pad7(wf)), Cat7(wf, wk), (%Equal.sym(Word(32n), Word.adc(32n, Cat7(Word.zero(7n), wk), Cat7(wf, Word.zero(25n)), False{}, False{}), Cat7(Word.adc(7n, Word.zero(7n), wf, False{}, False{}), Word.adc(25n, wk, Word.zero(25n), False{}, W.out(7n, Word.zero(7n), wf, False{}, False{}))), W.adc.cat(7n, 25n, Word.zero(7n), wf, wk, Word.zero(25n), False{}, False{})) : {_ == Cat7(wf, wk) : Word(32n)}; %Equal.sym(Word(7n), Word.adc(7n, Word.zero(7n), wf, False{}, False{}), wf, N.zero.add(7n, wf)) : {Cat7(_, Word.adc(25n, wk, Word.zero(25n), False{}, W.out(7n, Word.zero(7n), wf, False{}, False{}))) == Cat7(wf, wk) : Word(32n)}; %Equal.sym(Bool, W.out(7n, Word.zero(7n), wf, False{}, False{}), False{}, out.zero.l(7n, wf)) : {Cat7(wf, Word.adc(25n, wk, Word.zero(25n), False{}, _)) == Cat7(wf, wk) : Word(32n)}; %Equal.sym(Word(25n), Word.adc(25n, wk, Word.zero(25n), False{}, False{}), wk, W.adc.zero(25n, wk)) : {Cat7(wf, _) == Cat7(wf, wk) : Word(32n)}; {==}))
 
 def high.add_hi(+wf: Word(7n), +wk: Word(25n), +wd: Word(25n)) ->
   {Word.add(32n, Cat7(wf, wk), Cat7(Word.zero(7n), wd)) == Cat7(wf, Word.add(25n, wk, wd)) : Word(32n)}:
@@ -378,30 +344,9 @@ def resize.same(n: Nat, w: Word(n)) -> {Sd.Word.resize(n, n, w) == w : Word(n)}:
     case 1n++p WCon{+b, +t}:
       W.con.eq(p, b, Sd.Word.resize(p, p, t), t, resize.same(p, t))
 
-def resize.mask.of(+m: Nat, +k: Nat, +w: Word(Nat.add(m, k))) ->
-  {Word.and(Nat.add(m, k), w, Sd.Word.resize(m, Nat.add(m, k), W.ones(m))) == Sd.Word.resize(m, Nat.add(m, k), Sd.Word.resize(Nat.add(m, k), m, w)) : Word(Nat.add(m, k))}:
-  %Equal.sym(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), W.ones(m)), W.cat(m, k, W.ones(m), Word.zero(k)),
-    Equal.trans(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), W.ones(m)), Sd.Word.pad(m, k, W.ones(m)), W.cat(m, k, W.ones(m), Word.zero(k)),
-      W.resize.pad(m, k, W.ones(m)), W.pad.cat(m, k, W.ones(m)))) :
-    {Word.and(Nat.add(m, k), w, _) == Sd.Word.resize(m, Nat.add(m, k), Sd.Word.resize(Nat.add(m, k), m, w)) : Word(Nat.add(m, k))}
-  %Equal.sym(Word(m), Sd.Word.resize(Nat.add(m, k), m, w), Sd.Word.low(m, k, w), W.resize.low(m, k, w)) :
-    {Word.and(Nat.add(m, k), w, W.cat(m, k, W.ones(m), Word.zero(k))) == Sd.Word.resize(m, Nat.add(m, k), _) : Word(Nat.add(m, k))}
-  %Equal.sym(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), Sd.Word.low(m, k, w)), W.cat(m, k, Sd.Word.low(m, k, w), Word.zero(k)),
-    Equal.trans(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), Sd.Word.low(m, k, w)), Sd.Word.pad(m, k, Sd.Word.low(m, k, w)), W.cat(m, k, Sd.Word.low(m, k, w), Word.zero(k)),
-      W.resize.pad(m, k, Sd.Word.low(m, k, w)), W.pad.cat(m, k, Sd.Word.low(m, k, w)))) :
-    {Word.and(Nat.add(m, k), w, W.cat(m, k, W.ones(m), Word.zero(k))) == _ : Word(Nat.add(m, k))}
-  %W.cat.eta(m, k, w) : {Word.and(Nat.add(m, k), _, W.cat(m, k, W.ones(m), Word.zero(k))) == W.cat(m, k, Sd.Word.low(m, k, w), Word.zero(k)) : Word(Nat.add(m, k))}
-  W.mask.low(m, k, Sd.Word.low(m, k, w), Sd.Word.high(m, k, w))
-
-def resize.mask.fn(+m: Nat, +h: {Nat.is_le(m, 32n) == True{} : Bool}) ->
-  @+w0: Word(32n) -> {Word.and(32n, w0, Sd.Word.resize(m, 32n, W.ones(m))) == Sd.Word.resize(m, 32n, Sd.Word.resize(32n, m, w0)) : Word(32n)}:
-  +k = Nat.sub(32n, m)
-  %K.le.sub(m, 32n, h) : @+w0: Word(_) -> {Word.and(_, w0, Sd.Word.resize(m, _, W.ones(m))) == Sd.Word.resize(m, _, Sd.Word.resize(_, m, w0)) : Word(_)}
-  +w0 => resize.mask.of(m, k, w0)
-
 def resize.mask(+m: Nat, +w: Word(32n), +h: {Nat.is_le(m, 32n) == True{} : Bool}) ->
   {Word.and(32n, w, Sd.Word.resize(m, 32n, W.ones(m))) == Sd.Word.resize(m, 32n, Sd.Word.resize(32n, m, w)) : Word(32n)}:
-  resize.mask.fn(m, h)(w)
+  {(+k = Nat.sub(32n, m); %K.le.sub(m, 32n, h) : @+w0: Word(_) -> {Word.and(_, w0, Sd.Word.resize(m, _, W.ones(m))) == Sd.Word.resize(m, _, Sd.Word.resize(_, m, w0)) : Word(_)}; +w0 => (%Equal.sym(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), W.ones(m)), W.cat(m, k, W.ones(m), Word.zero(k)), Equal.trans(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), W.ones(m)), Sd.Word.pad(m, k, W.ones(m)), W.cat(m, k, W.ones(m), Word.zero(k)), W.resize.pad(m, k, W.ones(m)), W.pad.cat(m, k, W.ones(m)))) : {Word.and(Nat.add(m, k), w0, _) == Sd.Word.resize(m, Nat.add(m, k), Sd.Word.resize(Nat.add(m, k), m, w0)) : Word(Nat.add(m, k))}; %Equal.sym(Word(m), Sd.Word.resize(Nat.add(m, k), m, w0), Sd.Word.low(m, k, w0), W.resize.low(m, k, w0)) : {Word.and(Nat.add(m, k), w0, W.cat(m, k, W.ones(m), Word.zero(k))) == Sd.Word.resize(m, Nat.add(m, k), _) : Word(Nat.add(m, k))}; %Equal.sym(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), Sd.Word.low(m, k, w0)), W.cat(m, k, Sd.Word.low(m, k, w0), Word.zero(k)), Equal.trans(Word(Nat.add(m, k)), Sd.Word.resize(m, Nat.add(m, k), Sd.Word.low(m, k, w0)), Sd.Word.pad(m, k, Sd.Word.low(m, k, w0)), W.cat(m, k, Sd.Word.low(m, k, w0), Word.zero(k)), W.resize.pad(m, k, Sd.Word.low(m, k, w0)), W.pad.cat(m, k, Sd.Word.low(m, k, w0)))) : {Word.and(Nat.add(m, k), w0, W.cat(m, k, W.ones(m), Word.zero(k))) == _ : Word(Nat.add(m, k))}; %W.cat.eta(m, k, w0) : {Word.and(Nat.add(m, k), _, W.cat(m, k, W.ones(m), Word.zero(k))) == W.cat(m, k, Sd.Word.low(m, k, w0), Word.zero(k)) : Word(Nat.add(m, k))}; W.mask.low(m, k, Sd.Word.low(m, k, w0), Sd.Word.high(m, k, w0)))) : @+w02: Word(32n) -> {Word.and(32n, w02, Sd.Word.resize(m, 32n, W.ones(m))) == Sd.Word.resize(m, 32n, Sd.Word.resize(32n, m, w02)) : Word(32n)}}(w)
 
 def shr_pad.resize(k: Nat, m: Nat, w: Word(k), h: {Nat.is_le(k, m) == True{} : Bool}) ->
   {Word.shr.pad(m, Sd.Word.resize(k, m, w)) == Sd.Word.resize(k, 1n+m, w) : Word(1n+m)}:
@@ -498,27 +443,21 @@ def bits.lt32(k: Nat, h: {Nat.is_lt(k, 32n) == True{} : Bool}) -> {Mw.Bits(U32.f
     case 32n++p:
       lt.zero(p, {Mw.Bits(U32.from_nat(32n+p)) == 32n+p : Nat}, h)
 
-def shl32(x: U32) -> {U32.shln(x, 32n) == 0 : U32}:
-  match x:
-    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      {==}
-
-def shr32(x: U32) -> {U32.shrn(x, 32n) == 0 : U32}:
-  match x:
-    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      {==}
-
 def shl.ge32(j: Nat, +x: U32) -> {U32.shln(x, Nat.add(j, 32n)) == 0 : U32}:
   match j:
     case 0n:
-      shl32(x)
+      match x:
+        case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+          {==}
     case 1n++p:
       Equal.cong(U32, U32, u => U32.shl(u), U32.shln(x, Nat.add(p, 32n)), 0, shl.ge32(p, x))
 
 def shr.ge32(j: Nat, +x: U32) -> {U32.shrn(x, Nat.add(j, 32n)) == 0 : U32}:
   match j:
     case 0n:
-      shr32(x)
+      match x:
+        case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+          {==}
     case 1n++p:
       Equal.cong(U32, U32, u => U32.shr(u), U32.shrn(x, Nat.add(p, 32n)), 0, shr.ge32(p, x))
 

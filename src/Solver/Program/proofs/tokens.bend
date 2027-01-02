@@ -1,6 +1,7 @@
 import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/split.bend as By
 
 # Tokens and the stack
 # ====================
@@ -141,35 +142,7 @@ def rwt_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.rwt(st), Bk.Boo
     top(s => Below(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, s}), Bk.Book.read.rwt(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
       top(s => Below(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
 
-def token32_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.token32(n, st), Bk.Book.read.token32(n, K.app(Bk.Item, st, more)), more):
-  match n:
-    case 0n:
-      rwt_below(st, more)
-    case 1n+_:
-      Unit{}
-
-def token24_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.token24(n, st), Bk.Book.read.token24(n, K.app(Bk.Item, st, more)), more):
-  match n:
-    case 0n:
-      tup_below(st, more)
-    case 1n:
-      prj_below(st, more)
-    case 2n:
-      enu_below(st, more)
-    case 3n:
-      lab_below(st, more)
-    case 4n:
-      mat_below(st, more)
-    case 5n:
-      {==}
-    case 6n:
-      eql_below(st, more)
-    case 7n:
-      {==}
-    case 8n+p:
-      token32_below(p, st, more)
-
-def token16_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.token16(n, st), Bk.Book.read.token16(n, K.app(Bk.Item, st, more)), more):
+def token16_below(n: Nat, +st: Items(), -more: Items()) -> Below(Bk.Book.read.token16(n, st), Bk.Book.read.token16(n, K.app(Bk.Item, st, more)), more):
   match n:
     case 0n:
       ann_below(st, more)
@@ -188,7 +161,25 @@ def token16_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.tok
     case 7n:
       sig_below(st, more)
     case 8n+p:
-      token24_below(p, st, more)
+      match p:
+        case 0n:
+          tup_below(st, more)
+        case 1n:
+          prj_below(st, more)
+        case 2n:
+          enu_below(st, more)
+        case 3n:
+          lab_below(st, more)
+        case 4n:
+          mat_below(st, more)
+        case 5n:
+          {==}
+        case 6n:
+          eql_below(st, more)
+        case 7n:
+          {==}
+        case 8n+p2:
+          By.nat(p2, n2 => Below(Bk.Book.read.token32(n2, st), Bk.Book.read.token32(n2, K.app(Bk.Item, st, more)), more), rwt_below(st, more), _ => Unit{})
 
 def token8_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.token8(n, st), Bk.Book.read.token8(n, K.app(Bk.Item, st, more)), more):
   match n:

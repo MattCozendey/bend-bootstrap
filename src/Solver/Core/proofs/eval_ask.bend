@@ -67,29 +67,15 @@ def if_both(b: Bool, -d: Bool, -P: Data, -Q: Data, p: St.If<b, P>, q: St.If<d, Q
     case True{} St.If.yes{p} St.If.yes{q}:
       St.If.yes{Ar.Both{p, q}}
 
-def asked_got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: U32, -r: E.Got, b: Bool, -P: Data, p: St.If<b, P>, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, v: Es.Viewed<c, w, m, k, True{}, r>)
-  -> Asked<c, w, m, E.Asked.of(r, b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>:
-  match v:
-    case Es.Viewed{+x, d, m2, +o, e, so, ok, la}:
-      +m2 = m2
-      +b = b
-      %Equal.sym(E.Got, r, E.Got{St.st(m2), Es.Part(True{}, o, x), Es.Rule(x)}, e) : Asked<c, w, m, E.Asked.of(_, b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>
-      Asked{m2, Bool.and(b, Bool.not(U32.is_zero(Es.Part(True{}, o, x)))), {==}, ok, la, if_both(b, Bool.not(U32.is_zero(Es.Part(True{}, o, x))), P, Nu.Has<St.Ctx.ds(c), nm, B>, p, dep_has(c, w, k, x, o, nm, en, B, h, so, d))}
-
 def asked(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: U32, b: Bool, -P: Data, p: St.If<b, P>, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool})
   -> Asked<c, w, m, E.Asked.of(E.Def.body(St.st(m), k), b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>:
   +b = b
   %Es.ask_body(St.st(m), k) : Asked<c, w, m, E.Asked.of(_, b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>
-  asked_got(c, w, m, k, Es.Def.ask(St.st(m), k, 1, True{}), b, P, p, nm, en, B, h, Es.viewed(c, w, m, ok, k, 1, True{}, hk))
-
-def asked_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -m1: St.M, -r: S.St & Bool, -P: Data, la: St.Later<w, m, w, m1>, a: Asked<c, w, m1, r, P>) -> Asked<c, w, m, r, P>:
-  match a:
-    case Asked{m2, b, e, ok, la2, q}:
-      Asked{m2, b, e, ok, Sl.later_trans(w, m, w, m1, w, m2, la, la2), q}
+  {\{Es.Viewed: +x => d => m2 => +o => e => so => ok2 => la => (+m2 = m2; +b2 = b; %Equal.sym(E.Got, Es.Def.ask(St.st(m), k, 1, True{}), E.Got{St.st(m2), Es.Part(True{}, o, x), Es.Rule(x)}, e) : Asked<c, w, m, E.Asked.of(_, b2), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>; Asked{m2, Bool.and(b2, Bool.not(U32.is_zero(Es.Part(True{}, o, x)))), {==}, ok2, la, if_both(b2, Bool.not(U32.is_zero(Es.Part(True{}, o, x))), P, Nu.Has<St.Ctx.ds(c), nm, B>, p, dep_has(c, w, k, x, o, nm, en, B, h, so, d))}); \{}} : @v2: Es.Viewed<c, w, m, k, True{}, Es.Def.ask(St.st(m), k, 1, True{})> -> Asked<c, w, m, E.Asked.of(Es.Def.ask(St.st(m), k, 1, True{}), b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>}(Es.viewed(c, w, m, ok, k, 1, True{}, hk))
 
 def asked_next(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +k: U32, -P: Data, -nm: Mg.Name, en: {Mg.Names.get(St.Ctx.N(c), k) == nm : Mg.Name}, -B: Bk.Term, h: St.Dep<St.Ctx.N(c), St.Ctx.ds(c), nm, B>, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, -r: S.St & Bool, a: Asked<c, w, m, r, P>)
   -> Asked<c, w, m, E.Asked.next(r, k), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>:
   match a:
     case Asked{+m2, +b, e, ok, la, q}:
       %Equal.sym(S.St & Bool, r, (St.st(m2), b), e) : Asked<c, w, m, E.Asked.next(_, k), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>>
-      asked_later(c, w, m, m2, E.Asked.of(E.Def.body(St.st(m2), k), b), Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>, la, asked(c, w, m2, ok, k, b, P, q, nm, en, B, h, hk))
+      {\{Asked: m22 => b2 => e2 => ok2 => la2 => q2 => Asked{m22, b2, e2, ok2, Sl.later_trans(w, m, w, m2, w, m22, la, la2), q2}; \{}} : @a2: Asked<c, w, m2, E.Asked.of(E.Def.body(St.st(m2), k), b), (Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>)> -> Asked<c, w, m, E.Asked.of(E.Def.body(St.st(m2), k), b), (Ar.Both<P, Nu.Has<St.Ctx.ds(c), nm, B>>)>}(asked(c, w, m2, ok, k, b, P, q, nm, en, B, h, hk))

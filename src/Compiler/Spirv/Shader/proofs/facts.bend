@@ -10,6 +10,7 @@ import ../../../../Spirv/shared/proofs/alone.bend as Al
 import ../impl.bend as Sh
 import ./tree.bend as Tt
 import ./steps.bend as Sp
+import ../../../../Shared/proofs/split.bend as By
 
 # What holds while a lane runs a shader
 # =====================================
@@ -169,17 +170,6 @@ def not.of(b: Bool, h: Yes(Bool.not(b))) -> {b == False{} : Bool}:
     case False{}:
       {==}
 
-def apart.of(b: Bool, +x: U32, +r: U32, +n0: U32, e: {U32.is_eq(x, r) == b : Bool}, h: Yes(U32.is_lt(x, n0)), g: {U32.is_lt(r, n0) == False{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      T.clash({b == False{} : Bool}, Equal.trans(Bool, b, U32.is_lt(x, n0), False{}, Equal.sym(Bool, U32.is_lt(x, n0), b, h),
-        (%Equal.sym(U32, x, r, U.u32.eq(x, r, e)) : {U32.is_lt(_, n0) == False{} : Bool}; g)))
-
-def apart(+x: U32, +r: U32, +n0: U32, h: Yes(U32.is_lt(x, n0)), g: {U32.is_lt(r, n0) == False{} : Bool}) -> {U32.is_eq(x, r) == False{} : Bool}:
-  apart.of(U32.is_eq(x, r), x, r, n0, {==}, h, g)
-
 def keep(+f: Fix, +vals: Vals(), +r: U32, +v: Sx.Val, +x: U32, +w: Sx.Val, h: Has(f, vals, x, w), g: {U32.is_eq(x, r) == False{} : Bool}) ->
   Has(f, Tr.Tree.set(Sx.Val, vals, r, v), x, w):
   %Equal.sym(Maybe<&2, Sx.Val>, Tr.Tree.get(Sx.Val, Tr.Tree.set(Sx.Val, vals, r, v), x), Tr.Tree.get(Sx.Val, vals, x), T.other(Sx.Val, x, r, v, vals, g)) :
@@ -192,7 +182,7 @@ def Old(f: Fix, r: U32) -> Data:
 def low.keep(+f: Fix, +vals: Vals(), +r: U32, +v: Sx.Val, +x: U32, +w: Sx.Val, h: Low(f, vals, x, w), g: Old(f, r)) -> Low(f, Tr.Tree.set(Sx.Val, vals, r, v), x, w):
   match h:
     case (a, +b):
-      (keep(f, vals, r, v, x, w, a, apart(x, r, Fix.n0(f), b, g)), b)
+      (keep(f, vals, r, v, x, w, a, By.bool.of(U32.is_eq(x, r), b2 => {b2 == False{} : Bool}, e => T.clash({True{} == False{} : Bool}, Equal.trans(Bool, True{}, U32.is_lt(x, Fix.n0(f)), False{}, Equal.sym(Bool, U32.is_lt(x, Fix.n0(f)), True{}, b), (%Equal.sym(U32, x, r, U.u32.eq(x, r, e)) : {U32.is_lt(_, Fix.n0(f)) == False{} : Bool}; g))), e => {==})), b)
 
 def consts.keep(ks: List<&2, U32>, +id: U32, +f: Fix, +vals: Vals(), +r: U32, +v: Sx.Val, h: Consts(ks, id, f, vals), +g: Old(f, r)) -> Consts(ks, id, f, Tr.Tree.set(Sx.Val, vals, r, v)):
   match ks h:

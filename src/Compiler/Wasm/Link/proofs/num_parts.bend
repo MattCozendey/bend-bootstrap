@@ -198,11 +198,6 @@ def plus.assoc(a: Lk.Sum, b: Lk.Sum, c: Lk.Sum) -> {Plus(Plus(a, b), c) == Plus(
       sum.eq(Nat.add(Nat.add(z, y), x), Nat.add(Nat.add(t, u), v), Nat.add(Nat.add(e, f), g), U32.max(U32.max(p, q), r), Nat.add(z, Nat.add(y, x)), Nat.add(t, Nat.add(u, v)), Nat.add(e, Nat.add(f, g)), U32.max(p, U32.max(q, r)),
         K.add.assoc(z, y, x), K.add.assoc(t, u, v), K.add.assoc(e, f, g), L.max.assoc(p, q, r))
 
-def zero.plus(s: Lk.Sum) -> {Plus(Zero(), s) == Core(s) : Lk.Sum}:
-  match s:
-    case Lk.Sum{+z, +t, +e, _, +p, _, _}:
-      sum.eq(z, t, e, U32.max(0, p), z, t, e, p, {==}, {==}, {==}, L.max.zero(p))
-
 def plus.zero(s: Lk.Sum) -> {Plus(s, Zero()) == Core(s) : Lk.Sum}:
   match s:
     case Lk.Sum{+z, +t, +e, _, +p, _, _}:
@@ -213,15 +208,8 @@ def core.plus(a: Lk.Sum, b: Lk.Sum) -> {Core(Plus(a, b)) == Plus(a, b) : Lk.Sum}
     case Lk.Sum{_, _, _, _, _, _, _} Lk.Sum{_, _, _, _, _, _, _}:
       {==}
 
-def core.sum(ps: Ps()) -> {Core(Sum(ps)) == Sum(ps) : Lk.Sum}:
-  match ps:
-    case Nil{}:
-      {==}
-    case Con{Lk.Part{_, +i, +ss}, +rest}:
-      core.plus(Lk.Slots.sum(ss, i), Sum(rest))
-
 def sum.zero(+ps: Ps()) -> {Plus(Zero(), Sum(ps)) == Sum(ps) : Lk.Sum}:
-  Equal.trans(Lk.Sum, Plus(Zero(), Sum(ps)), Core(Sum(ps)), Sum(ps), zero.plus(Sum(ps)), core.sum(ps))
+  Equal.trans(Lk.Sum, Plus(Zero(), Sum(ps)), Core(Sum(ps)), Sum(ps), {\{Lk.Sum: +z => +t => +e => _ => +p => _ => _ => sum.eq(z, t, e, U32.max(0, p), z, t, e, p, {==}, {==}, {==}, L.max.zero(p)); \{}} : @s2: Lk.Sum -> {Plus(Zero(), s2) == Core(s2) : Lk.Sum}}(Sum(ps)), {\{Nil: {==}; \{Con: \{Lk.Part: _ => +i => +ss => +rest => core.plus(Lk.Slots.sum(ss, i), Sum(rest)); \{}}; \{}}} : @ps2: Ps() -> {Core(Sum(ps2)) == Sum(ps2) : Lk.Sum}}(ps))
 
 # the largest type of ns, or x
 def top.from(ns: L.Ns(), +x: U32) -> {Nb.Slots.top(ns, x) == U32.max(x, Nb.Slots.top(ns, 0)) : U32}:

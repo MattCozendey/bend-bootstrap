@@ -10,6 +10,7 @@ import ../../Drive/proofs/tab_kit.bend as B
 import ../../Drive/proofs/tab_nat.bend as W
 import ./run_kind.bend as K
 import ./run_less.bend as L
+import ../../../Shared/proofs/split.bend as By
 
 # how many variables m has
 def count(m: List<&2, Bool>) -> Nat:
@@ -49,17 +50,6 @@ def or.nil(a: List<&2, Bool>) -> {Nv.Mask.or(a, Nil{}) == a : List<&2, Bool>}:
     case Con{_, _}:
       {==}
 
-def bool.comm(x: Bool, y: Bool) -> {Bool.or(x, y) == Bool.or(y, x) : Bool}:
-  match x y:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
 def or.comm(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nv.Mask.or(a, b) == Nv.Mask.or(b, a) : List<&2, Bool>}:
   match a b:
     case Nil{} Nil{}:
@@ -69,7 +59,7 @@ def or.comm(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nv.Mask.or(a, b) == Nv.Mas
     case Con{_, _} Nil{}:
       {==}
     case Con{+x, +xs} Con{+y, +ys}:
-      %Equal.sym(Bool, Bool.or(x, y), Bool.or(y, x), bool.comm(x, y)) : {Con{_, Nv.Mask.or(xs, ys)} == Con{Bool.or(y, x), Nv.Mask.or(ys, xs)} : List<&2, Bool>}
+      %Equal.sym(Bool, Bool.or(x, y), Bool.or(y, x), By.bool(x, x2 => {Bool.or(x2, y) == Bool.or(y, x2) : Bool}, By.bool(y, y2 => {Bool.or(True{}, y2) == Bool.or(y2, True{}) : Bool}, {==}, {==}), By.bool(y, y2 => {Bool.or(False{}, y2) == Bool.or(y2, False{}) : Bool}, {==}, {==}))) : {Con{_, Nv.Mask.or(xs, ys)} == Con{Bool.or(y, x), Nv.Mask.or(ys, xs)} : List<&2, Bool>}
       Equal.cong(List<&2, Bool>, List<&2, Bool>, m => Con{Bool.or(y, x), m}, Nv.Mask.or(xs, ys), Nv.Mask.or(ys, xs), or.comm(xs, ys))
 
 # a union has the variables of its first part
@@ -86,13 +76,6 @@ def count.or(a: List<&2, Bool>, b: List<&2, Bool>) -> W.Le(count(a), count(Nv.Ma
     case Con{False{}, xs} Con{False{}, ys}:
       count.or(xs, ys)
 
-def true.or.l(x: Bool, -y: Bool, h: K.True(x)) -> K.True(Bool.or(x, y)):
-  match x:
-    case True{}:
-      {==}
-    case False{}:
-      B.ff(K.True(Bool.or(x, y)), h)
-
 def or.good(a: List<&2, Bool>, b: List<&2, Bool>, h: K.True(good(a)), g: K.True(good(b))) -> K.True(good(Nv.Mask.or(a, b))):
   match a b:
     case Nil{} _:
@@ -100,7 +83,7 @@ def or.good(a: List<&2, Bool>, b: List<&2, Bool>, h: K.True(good(a)), g: K.True(
     case Con{_, _} Nil{}:
       h
     case Con{+x, Nil{}} Con{+y, Nil{}}:
-      true.or.l(x, y, h)
+      By.bool(x, x2 => @h2: K.True(x2) -> K.True(Bool.or(x2, y)), h2 => {==}, h2 => B.ff(K.True(Bool.or(False{}, y)), h2))(h)
     case Con{_, Nil{}} Con{_, Con{_, _}}:
       g
     case Con{_, Con{_, _}} Con{_, Nil{}}:
@@ -173,24 +156,21 @@ def held.some(n: Nat, +s: K.Sh, +p: W.Le(1n, n), h: L.Le(K.Sh.list{n}, s)) -> Si
     case 1n+(+m):
       held.of(K.Sh.held(Some{s}), m, L.held.one(Some{K.Sh.list{1n+m}}, Some{s}, h))
 
-def nil.only(s: K.Sh, h: L.Le(K.Sh.nil{}, s)) -> Held(Nil{}, Some{s}):
-  match s:
-    case K.Sh.nil{}:
-      (s, ({==}, Unit{}))
-    case K.Sh.term{}:
-      Empty.absurd(Held(Nil{}, Some{s}), h)
-    case K.Sh.lab{_}:
-      Empty.absurd(Held(Nil{}, Some{s}), h)
-    case K.Sh.bad{}:
-      Empty.absurd(Held(Nil{}, Some{s}), h)
-    case K.Sh.list{_}:
-      Empty.absurd(Held(Nil{}, Some{s}), h)
-    case K.Sh.con{_, _}:
-      Empty.absurd(Held(Nil{}, Some{s}), h)
-
 def held.wk(m: List<&2, Bool>, +s: K.Sh, g: K.True(good(m)), h: L.Le(Wk(m), s)) -> Held(m, Some{s}):
   match m:
     case Nil{}:
-      nil.only(s, h)
+      match s:
+        case K.Sh.nil{}:
+          (s, ({==}, Unit{}))
+        case K.Sh.term{}:
+          Empty.absurd(Held(Nil{}, Some{s}), h)
+        case K.Sh.lab{_}:
+          Empty.absurd(Held(Nil{}, Some{s}), h)
+        case K.Sh.bad{}:
+          Empty.absurd(Held(Nil{}, Some{s}), h)
+        case K.Sh.list{_}:
+          Empty.absurd(Held(Nil{}, Some{s}), h)
+        case K.Sh.con{_, _}:
+          Empty.absurd(Held(Nil{}, Some{s}), h)
     case Con{+b, +rest}:
       held.some(count(m), s, count.some(m, g, Unit{}), h)

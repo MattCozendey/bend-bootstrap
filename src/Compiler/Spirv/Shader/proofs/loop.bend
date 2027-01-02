@@ -134,12 +134,7 @@ def leave.go(left: Nat, +w: X.Here, +vals: F.Vals(), +bs: Mm.Buffers, le: L.Le(1
         L.After(Ln.Lane.finish(_, F.Lane.at(X.Here.f(w), vals, X.Here.vt(w), X.Here.b(w), Nil{}, _, p), X.C(w), bs), l => ds => L.Goes(0n, X.C(w), F.Fix.t(X.Here.f(w)), l, ds), F.Fix.t(X.Here.f(w)))
       g
 
-def mem.is(-a: U32, -bs: Mm.Buffers, -m: Mm.Buffers, h: E.Mem(a, bs, m)) -> {Mm.Buffers.settle(bs) == m : Mm.Buffers}:
-  match h:
-    case (_, s):
-      s
-
 # the lane ends, and leaves the buffers m
 def leave(+f: F.Fix, +vs: List<&2, U32>, +m: Mm.Buffers, +h: {m == F.Fix.t(f) : Mm.Buffers}) -> J.Then(f, Tt.Tail.leave(), vs, m, 1n):
   vt => b => vals => bs => left => env => le => leave.go(left, X.Here{f, b, Sx.Term.leave{}, vs, vt, m}, vals, bs, le, {==},
-    Equal.trans(Mm.Buffers, Mm.Buffers.settle(bs), m, F.Fix.t(f), mem.is(F.Fix.a(f), bs, m, X.env.mem(X.Here{f, b, Sx.Term.leave{}, vs, vt, m}, Nil{}, Nil{}, vals, bs, env)), h))
+    Equal.trans(Mm.Buffers, Mm.Buffers.settle(bs), m, F.Fix.t(f), {\{Tuple: _ => s => s; \{}} : @h2: E.Mem(F.Fix.a(f), bs, m) -> {Mm.Buffers.settle(bs) == m : Mm.Buffers}}(X.env.mem(X.Here{f, b, Sx.Term.leave{}, vs, vt, m}, Nil{}, Nil{}, vals, bs, env)), h))

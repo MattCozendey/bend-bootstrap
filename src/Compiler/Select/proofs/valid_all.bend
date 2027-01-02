@@ -24,18 +24,6 @@ import ../../Runtime/program.bend as Rup
 # The program's own blocks
 # ------------------------
 
-def own.depth.of(+j: Nat) -> {Nt.Fn.depth(Nt.Fn.rt{Nat.add(127n, j)}, V.Depths()) == Nt.Call.limit() : Nat}:
-  {==}
-
-# one of these may be in as many calls as the stack holds
-def own.depth(f: Nt.Fn, h: V.T(F.Fn.is_own(f))) -> {Nt.Fn.depth(f, V.Depths()) == Nt.Call.limit() : Nat}:
-  match f:
-    case Nt.Fn.def{_, _, _}:
-      {==}
-    case Nt.Fn.rt{+u}:
-      %K.le.sub(127n, u, h) : {Nt.Fn.depth(Nt.Fn.rt{_}, V.Depths()) == Nt.Call.limit() : Nat}
-      own.depth.of(Nat.sub(u, 127n))
-
 # the function g of the block b
 def made.valid(+w: Nt.Home, +us: List<&2, Fl.Block>, +b: Fl.Block, +g: Nt.Fun, m: Ws.Made(w, us, b, g), +y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +fe: {F.Prog.funs(y, st, ps) == fs : List<&2, Nt.Fun>}, +named: F.Named(st, ps),
   +fits: V.T(Fl.Block.fits(b, Fs.Room.most())), +jumps: V.T(Fs.Block.jumps(b, Fs.Prog.blocks(Fs.Prog{st, ps}))), +depth: {Nt.Fn.depth(F.Name.of(b), V.Depths()) == Nt.Call.limit() : Nat}) -> V.T(U.Fun.is_valid(g, fs)):
@@ -67,7 +55,7 @@ def each.valid(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: L
       +is_ok = K.and.l(Fs.Block.is_ok(b, all), Fs.Blocks.are_ok(rest, all), ok)
       U.all.con(g, r, fs,
         made.valid(w, us, b, g, m, y, st, ps, fs, fe, named, K.and.l(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, all), is_ok), K.and.r(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, all), is_ok),
-          (%Equal.sym(Nt.Fn, F.Name.of(b), Nt.Home.fn(h, u), F.at.name(b, Nt.Home.fn(h, u), at)) : {Nt.Fn.depth(_, V.Depths()) == Nt.Call.limit() : Nat}; own.depth(Nt.Home.fn(h, u), l))),
+          (%Equal.sym(Nt.Fn, F.Name.of(b), Nt.Home.fn(h, u), F.at.name(b, Nt.Home.fn(h, u), at)) : {Nt.Fn.depth(_, V.Depths()) == Nt.Call.limit() : Nat}; {\{Nt.Fn.def: _ => _ => _ => h2 => {==}; \{Nt.Fn.rt: +u2 => h2 => (%K.le.sub(127n, u2, h2) : {Nt.Fn.depth(Nt.Fn.rt{_}, V.Depths()) == Nt.Call.limit() : Nat}; {==}); \{}}} : @f2: Nt.Fn -> @h2: V.T(F.Fn.is_own(f2)) -> {Nt.Fn.depth(f2, V.Depths()) == Nt.Call.limit() : Nat}}(Nt.Home.fn(h, u), l))),
         each.valid(rest, r, w, us, next, h, 1n+u, y, st, ps, fs, fe, named, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n), F.own.next(h, u, l),
           K.and.r(Fs.Block.is_ok(b, all), Fs.Blocks.are_ok(rest, all), ok)))
 
@@ -109,11 +97,6 @@ def parts.valid(qs: List<&2, Fs.Part>, +y: Rt.Layout, +st: List<&2, Fl.Block>, +
           ok.app.l(bs, Fs.Parts.blocks(rest), all, ok)),
         parts.valid(rest, y, st, ps, fs, fe, named, K.and.r(t2, Fs.Parts.are_named(rest), n), ok.app.r(bs, Fs.Parts.blocks(rest), all, ok)))
 
-# with any functions r of the runtime, so that Bend does not unfold them
-def whole.valid(+r: List<&2, Nt.Fun>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fs: List<&2, Nt.Fun>, +a: V.T(Nt.Fun.all_valid(r, fs, V.Depths())),
-  +b: V.T(Nt.Fun.all_valid(Sl.Blocks.sel(st), fs, V.Depths())), c: V.T(Nt.Fun.all_valid(Nt.Parts.funs(Raw.Parts.sel(ps)), fs, V.Depths()))) -> V.T(Nt.Fun.all_valid(F.Prog.whole(r, st, ps), fs, V.Depths())):
-  U.all.app(List.append(&2, Nt.Fun, r, Sl.Blocks.sel(st)), Nt.Parts.funs(Raw.Parts.sel(ps)), fs, U.all.app(r, Sl.Blocks.sel(st), fs, a, b), c)
-
 # all functions of the program
 def all.valid(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +named: F.Named(st, ps), start: R.Start(st, ps),
   +ok: V.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
@@ -123,17 +106,7 @@ def all.valid(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.Bloc
   +n1 = K.p2.fst(F.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())), F.T(Fs.Parts.are_named(ps)), named)
   +n2 = K.p2.snd(F.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())), F.T(Fs.Parts.are_named(ps)), named)
   %Fo.whole.eq(y, st, ps) : V.T(Nt.Fun.all_valid(_, fs, V.Depths()))
-  whole.valid(Rt.Runtime.funs.of(y), st, ps, fs, R.funs.valid(Rt.Runtime.funs.of(y), fs, R.rt.ok(y, fits, st, ps, named, start)),
-    blocks.valid(st, Nt.Home.rt{}, Fs.Prog.start(), y, st, ps, fs, {==}, named, n1, {==}, ok.app.l(st, Fs.Parts.blocks(ps), all, ok)),
-    parts.valid(ps, y, st, ps, fs, {==}, named, n2, ok.app.r(st, Fs.Parts.blocks(ps), all, ok)))
-
-# Names
-# -----
-
-def are.con(d: Nt.Fun, +rest: List<&2, Nt.Fun>, +h: Nt.Home, +u: Nat, a: V.T(Nt.Fun.is_at(d, Nt.Home.fn(h, u))), b: V.T(Nt.Fun.are_of(rest, h, 1n+u))) -> V.T(Nt.Fun.are_of(Con{d, rest}, h, u)):
-  match d:
-    case Nt.Fun{+f, _, _}:
-      V.both(Nt.Fn.is_eq(f, Nt.Home.fn(h, u)), Nt.Fun.are_of(rest, h, 1n+u), a, b)
+  U.all.app(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st)), Nt.Parts.funs(Raw.Parts.sel(ps)), fs, U.all.app(Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), fs, R.funs.valid(Rt.Runtime.funs.of(y), fs, R.rt.ok(y, fits, st, ps, named, start)), blocks.valid(st, Nt.Home.rt{}, Fs.Prog.start(), y, st, ps, fs, {==}, named, n1, {==}, ok.app.l(st, Fs.Parts.blocks(ps), all, ok))), parts.valid(ps, y, st, ps, fs, {==}, named, n2, ok.app.r(st, Fs.Parts.blocks(ps), all, ok)))
 
 def are.each(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: List<&2, Fl.Block>, each: Ws.Each(w, us, bs, gs), +h: Nt.Home, +u: Nat, +n: V.T(Fs.Blocks.are_of(bs, h, u))) -> V.T(Nt.Fun.are_of(gs, h, u)):
   match bs gs:
@@ -145,10 +118,7 @@ def are.each(bs: List<&2, Fl.Block>, gs: List<&2, Nt.Fun>, +w: Nt.Home, +us: Lis
       {==}
     case Con{+b, +rest} Con{+g, +r}:
       (m, next) = each
-      are.con(g, r, h, u,
-        (%Equal.sym(Bool, Nt.Fun.is_at(g, Nt.Home.fn(h, u)), Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fo.made.at(w, us, b, g, Nt.Home.fn(h, u), m)) : V.T(_);
-         K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)),
-        are.each(rest, r, w, us, next, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)))
+      {\{Nt.Fun: +f => _ => _ => a2 => V.both(Nt.Fn.is_eq(f, Nt.Home.fn(h, u)), Nt.Fun.are_of(r, h, 1n+u), a2, are.each(rest, r, w, us, next, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n))); \{}} : @d2: Nt.Fun -> @a2: V.T(Nt.Fun.is_at(d2, Nt.Home.fn(h, u))) -> V.T(Nt.Fun.are_of(Con{d2, r}, h, u))}(g, (%Equal.sym(Bool, Nt.Fun.is_at(g, Nt.Home.fn(h, u)), Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fo.made.at(w, us, b, g, Nt.Home.fn(h, u), m)) : V.T(_); K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), n)))
 
 def are.of(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +n: V.T(Fs.Blocks.are_of(bs, h, u))) -> V.T(Nt.Fun.are_of(Sl.Blocks.sel(bs), h, u)):
   are.each(bs, Sl.Blocks.sel(bs), Sl.Blocks.home(bs), bs, Ws.funs.are(bs), h, u, n)
@@ -190,16 +160,12 @@ def native.named(ps: List<&2, Fs.Part>, +n: V.T(Fs.Parts.are_named(ps))) -> V.T(
           are.of(bs, h, 0n, K.and.r(t1, Fs.Blocks.are_of(bs, h, 0n), n2))),
         native.named(rest, K.and.r(t2, Fs.Parts.are_named(rest), n)))
 
-# the functions of the runtime have the numbers that come first
-def rt.names(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, h: V.T(Nt.Fun.are_of(fs, Nt.Home.rt{}, 127n))) -> V.T(Nt.Fun.are_of(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), fs), Nt.Home.rt{}, 0n)):
-  h
-
 def all.named(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n1: V.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, 127n)), +n2: V.T(Fs.Parts.are_named(ps))) ->
   V.T(Nt.Parts.are_named(Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st))}, Raw.Parts.sel(ps)})):
   +new = Bool.not(Nt.Parts.has(Raw.Parts.sel(ps), Nt.Home.rt{}))
   +own = Nt.Fun.are_of(List.append(&2, Nt.Fun, Rt.Runtime.funs.of(y), Sl.Blocks.sel(st)), Nt.Home.rt{}, 0n)
   V.both(new && own, Nt.Parts.are_named(Raw.Parts.sel(ps)),
-    V.both(new, own, (%Equal.sym(Bool, Nt.Parts.has(Raw.Parts.sel(ps), Nt.Home.rt{}), False{}, has.rt(ps, n2)) : V.T(Bool.not(_)); {==}), rt.names(y, Sl.Blocks.sel(st), are.of(st, Nt.Home.rt{}, 127n, n1))),
+    V.both(new, own, (%Equal.sym(Bool, Nt.Parts.has(Raw.Parts.sel(ps), Nt.Home.rt{}), False{}, has.rt(ps, n2)) : V.T(Bool.not(_)); {==}), are.of(st, Nt.Home.rt{}, 127n, n1)),
     native.named(ps, n2))
 
 # Programs

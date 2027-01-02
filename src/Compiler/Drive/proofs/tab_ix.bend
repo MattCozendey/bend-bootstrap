@@ -8,6 +8,7 @@ import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/divide.bend as Dv
 import ../../../Shared/proofs/kit.bend as Wk
 import ../impl.bend as Dr
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -33,14 +34,6 @@ def nat.refl(a: Nat) -> {Nat.is_eq(a, a) == True{} : Bool}:
 # a number is twice its half, and its last bit
 def half(+p: Nat) -> {p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}:
   K.p2.fst({p == Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)) : Nat}, {Nat.is_le(Nat.mod(p, 2n), 1n) == True{} : Bool}, Dv.divmod.is(p, 1n))
-
-# two numbers with the same half and the same last bit are the same
-def half.same(+p: Nat, +q: Nat, h: {Nat.div(p, 2n) == Nat.div(q, 2n) : Nat}, b: {Nat.mod(p, 2n) == Nat.mod(q, 2n) : Nat}) -> {p == q : Nat}:
-  +aq = Nat.add(Nat.mul(Nat.div(q, 2n), 2n), Nat.mod(q, 2n))
-  +ap = Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n))
-  +s1 = {(%Equal.sym(Nat, Nat.mod(p, 2n), Nat.mod(q, 2n), b) : {Nat.add(Nat.mul(Nat.div(q, 2n), 2n), _) == aq : Nat}; {==}) : {Nat.add(Nat.mul(Nat.div(q, 2n), 2n), Nat.mod(p, 2n)) == aq : Nat}}
-  +s2 = {(%Equal.sym(Nat, Nat.div(p, 2n), Nat.div(q, 2n), h) : {Nat.add(Nat.mul(_, 2n), Nat.mod(p, 2n)) == aq : Nat}; s1) : {ap == aq : Nat}}
-  Equal.trans(Nat, p, ap, q, half(p), Equal.trans(Nat, ap, aq, q, s2, Equal.sym(Nat, q, aq, half(q))))
 
 def Le(-a: Nat, -b: Nat) -> Data:
   {Nat.is_le(a, b) == True{} : Bool}
@@ -108,35 +101,13 @@ def bit.one(x: Nat, h: Le(x, 1n), ne: {Nat.is_eq(x, 0n) == False{} : Bool}) -> {
 def bit.zero(x: Nat, h: {Nat.is_eq(x, 0n) == True{} : Bool}) -> {x == 0n : Nat}:
   nat.eq(x, 0n, h)
 
-# two numbers on the same side have the same last bit
-def bits.same(l: Bool, +p: Nat, +q: Nat, hi: {l == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool}, hj: {l == Nat.is_eq(Nat.mod(q, 2n), 0n) : Bool}) -> {Nat.mod(p, 2n) == Nat.mod(q, 2n) : Nat}:
-  match l:
-    case True{}:
-      Equal.trans(Nat, Nat.mod(p, 2n), 0n, Nat.mod(q, 2n), bit.zero(Nat.mod(p, 2n), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(p, 2n), 0n), hi)),
-        Equal.sym(Nat, Nat.mod(q, 2n), 0n, bit.zero(Nat.mod(q, 2n), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(q, 2n), 0n), hj))))
-    case False{}:
-      Equal.trans(Nat, Nat.mod(p, 2n), 1n, Nat.mod(q, 2n), bit.one(Nat.mod(p, 2n), bit.le(p), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(p, 2n), 0n), hi)),
-        Equal.sym(Nat, Nat.mod(q, 2n), 1n, bit.one(Nat.mod(q, 2n), bit.le(q), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(q, 2n), 0n), hj))))
-
-def kids.ne.if(c: Bool, +p: Nat, +q: Nat, +b: {Nat.mod(p, 2n) == Nat.mod(q, 2n) : Nat}, ec: {Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == c : Bool}, ne: {Nat.is_eq(p, q) == False{} : Bool}) ->
-  {Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}:
-  match c:
-    case False{}:
-      ec
-    case True{}:
-      +e = half.same(p, q, nat.eq(Nat.div(p, 2n), Nat.div(q, 2n), ec), b)
-      K.ft({Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}, Equal.trans(Bool, c, Nat.is_eq(p, q), False{}, (%e : {c == Nat.is_eq(p, _) : Bool}; Equal.sym(Bool, Nat.is_eq(p, p), c, nat.refl(p))), ne))
-
 # two other numbers on the same side are other numbers on the next level
 def kids.ne(l: Bool, +p: Nat, +q: Nat, hi: {l == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool}, hj: {l == Nat.is_eq(Nat.mod(q, 2n), 0n) : Bool}, ne: {Nat.is_eq(p, q) == False{} : Bool}) ->
   {Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}:
-  kids.ne.if(Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)), p, q, bits.same(l, p, q, hi, hj), {==}, ne)
-
-def side.of(+p: Nat) -> {Dr.Ix.side(1n+p) == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool}:
-  {==}
+  By.bool.of(Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)), c => {Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}, ec => (+e = {(+aq = Nat.add(Nat.mul(Nat.div(q, 2n), 2n), Nat.mod(q, 2n)); +ap = Nat.add(Nat.mul(Nat.div(p, 2n), 2n), Nat.mod(p, 2n)); +s1 = {(%Equal.sym(Nat, Nat.mod(p, 2n), Nat.mod(q, 2n), By.bool(l, l2 => @hi2: {l2 == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool} -> @hj2: {l2 == Nat.is_eq(Nat.mod(q, 2n), 0n) : Bool} -> {Nat.mod(p, 2n) == Nat.mod(q, 2n) : Nat}, hi2 => hj2 => Equal.trans(Nat, Nat.mod(p, 2n), 0n, Nat.mod(q, 2n), bit.zero(Nat.mod(p, 2n), Equal.sym(Bool, True{}, Nat.is_eq(Nat.mod(p, 2n), 0n), hi2)), Equal.sym(Nat, Nat.mod(q, 2n), 0n, bit.zero(Nat.mod(q, 2n), Equal.sym(Bool, True{}, Nat.is_eq(Nat.mod(q, 2n), 0n), hj2)))), hi2 => hj2 => Equal.trans(Nat, Nat.mod(p, 2n), 1n, Nat.mod(q, 2n), bit.one(Nat.mod(p, 2n), bit.le(p), Equal.sym(Bool, False{}, Nat.is_eq(Nat.mod(p, 2n), 0n), hi2)), Equal.sym(Nat, Nat.mod(q, 2n), 1n, bit.one(Nat.mod(q, 2n), bit.le(q), Equal.sym(Bool, False{}, Nat.is_eq(Nat.mod(q, 2n), 0n), hj2)))))(hi)(hj)) : {Nat.add(Nat.mul(Nat.div(q, 2n), 2n), _) == aq : Nat}; {==}) : {Nat.add(Nat.mul(Nat.div(q, 2n), 2n), Nat.mod(p, 2n)) == aq : Nat}}; +s2 = {(%Equal.sym(Nat, Nat.div(p, 2n), Nat.div(q, 2n), nat.eq(Nat.div(p, 2n), Nat.div(q, 2n), ec)) : {Nat.add(Nat.mul(_, 2n), Nat.mod(p, 2n)) == aq : Nat}; s1) : {ap == aq : Nat}}; Equal.trans(Nat, p, ap, q, half(p), Equal.trans(Nat, ap, aq, q, s2, Equal.sym(Nat, q, aq, half(q))))) : {p == q : Nat}}; K.ft({Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(p, q), False{}, (%e : {True{} == Nat.is_eq(p, _) : Bool}; Equal.sym(Bool, Nat.is_eq(p, p), True{}, nat.refl(p))), ne))), ec => ec)
 
 def side.is(-l: Bool, +p: Nat, h: {l == Dr.Ix.side(1n+p) : Bool}) -> {l == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool}:
-  Equal.trans(Bool, l, Dr.Ix.side(1n+p), Nat.is_eq(Nat.mod(p, 2n), 0n), h, side.of(p))
+  Equal.trans(Bool, l, Dr.Ix.side(1n+p), Nat.is_eq(Nat.mod(p, 2n), 0n), h, {==})
 
 # the path of n steps for i holds nothing at another number j
 def one.other(n: Nat, li: Bool, +i: Nat, lj: Bool, +j: Nat, -e: Dr.Ent, hi: {li == Dr.Ix.side(i) : Bool}, hj: {lj == Dr.Ix.side(j) : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->

@@ -39,20 +39,12 @@ def spread.of(m: Maybe<&2, Fl.Val>, k: Maybe<&2, Fl.Val>, +a: Fl.Atom, +bs: List
     case None{} +k0:
       K.none.some(Fl.Val, G(ys), vs, e)
 
-# the values ys at the atoms a and bs, one by one
-def spread.con(+a: Fl.Atom, +bs: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, -ys: Cd.Val, h: O.Spread(Con{a, bs}, E, env, ys), -G: Cd.Val -> Type,
-  f: @+y: Cd.Val -> @+zs: Cd.Val -> @+w: Fl.Val -> @+e: {Fl.Atom.val(env, a) == Some{w} : Maybe<&2, Fl.Val>} -> @+d: R.Is(D.Val.den(E, w), y) -> @+r: O.Spread(bs, E, env, zs) -> G(Cd.Val.con{y, zs})) -> G(ys):
-  match h:
-    case (+vs, (e, d)):
-      spread.of(Fl.Atom.val(env, a), Fl.Atom.vals(env, bs), a, bs, E, env, ys, vs, {==}, {==}, e, d, G, f)
-
 def atoms.terms(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, h: O.Spread(as, E, env, ys), t: R.True(Ks.Val.are_terms(ys))) -> R.True(Fl.Atoms.are_terms(env, as)):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +bs}:
-      spread.con(a, bs, E, env, ys, h, z => @t2: R.True(Ks.Val.are_terms(z)) -> R.True(Fl.Atoms.are_terms(env, as)), y => zs => w => e => d => r => +t2 =>
-        K.and.i(Fl.Atom.is_term(env, a), Fl.Atoms.are_terms(env, bs), atom.term(a, env, E, w, y, e, d, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t2)), atoms.terms(bs, E, env, zs, r, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t2))))(t)
+      {\{Tuple: +vs => \{Tuple: e2 => d2 => spread.of(Fl.Atom.val(env, a), Fl.Atom.vals(env, bs), a, bs, E, env, ys, vs, {==}, {==}, e2, d2, z => @t2: R.True(Ks.Val.are_terms(z)) -> R.True(Fl.Atoms.are_terms(env, as)), y => zs => w => e => d => r => +t2 => K.and.i(Fl.Atom.is_term(env, a), Fl.Atoms.are_terms(env, bs), atom.term(a, env, E, w, y, e, d, K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t2)), atoms.terms(bs, E, env, zs, r, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(zs), t2)))); \{}}; \{}} : @h2: O.Spread(Con{a, bs}, E, env, ys) -> (@t2: R.True(Ks.Val.are_terms(ys)) -> R.True(Fl.Atoms.are_terms(env, as)))}(h)(t)
 
 # a number is at the atom a, stored as one
 def Num.at(-a: Fl.Atom, -env: Fl.Val, -z: Nt.Number) -> Data:
@@ -67,30 +59,10 @@ def second.fine(two: Bool, +env: Fl.Val, +a: Fl.Atom, +z: Nt.Number, h: Num.at(a
     case False{}:
       {==}
 
-# Pairs and constructors
-# ----------------------
-
-def tup.two(+q: Bk.Quan, +a: Dr.Sym, +b: Dr.Sym, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +c: Fl.Atom, +as: List<&2, Fl.Atom>, +y: Cd.Val, +z: Cd.Val, +w: Fl.Val, +ew: {Fl.Atom.val(env, c) == Some{w} : Maybe<&2, Fl.Val>}, +dw: R.Is(D.Val.den(R.Cx.env(x), w), y),
-  h: O.Cons(as, R.Cx.env(x), env, z, Cd.Val.nil{}), +ty: R.True(Ks.Val.is_term(y)), +tz: R.True(Ks.Val.is_term(z)), st: @w: Fl.Val -> O.Stores(so, Cd.Val.tup{q, y, z}, w)) -> O.Does(Dr.Tup.op(q, Con{c, as}), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z}):
-  match h:
-    case (+d, (+bs, (+u, (e1, (+eu, (+du, _)))))):
-      %Equal.sym(List<&2, Fl.Atom>, as, Con{d, bs}, e1) : O.Does(Dr.Tup.op(q, Con{c, _}), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z})
-      (Fl.Val.tup{q, w, u}, (K.and.i(Fl.Atom.is_term(env, c), Fl.Atom.is_term(env, d), atom.term(c, env, R.Cx.env(x), w, y, ew, dw, ty), atom.term(d, env, R.Cx.env(x), u, z, eu, du, tz)),
-        ((%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, c), Some{w}, ew) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, v => Maybe.bind(&2, Fl.Val, Fl.Val, Fl.Atom.val(env, d), v2 => Some{Fl.Val.tup{q, v, v2}})) == Some{Fl.Val.tup{q, w, u}} : Maybe<&2, Fl.Val>};
-          (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, d), Some{u}, eu) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, v2 => Some{Fl.Val.tup{q, w, v2}}) == Some{Fl.Val.tup{q, w, u}} : Maybe<&2, Fl.Val>}; {==})),
-          (K.pair.mk(q, D.Val.den(R.Cx.env(x), w), D.Val.den(R.Cx.env(x), u), y, z, dw, du, K.and.i(Ks.Val.is_term(y), Ks.Val.is_term(z), ty, tz)), (st(Fl.Val.tup{q, w, u}), (Unit{}, O.ever.none(x)))))))
-
-def tup.one(+q: Bk.Quan, +a: Dr.Sym, +b: Dr.Sym, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +as: List<&2, Fl.Atom>, +y: Cd.Val, +z: Cd.Val, h: O.Cons(as, R.Cx.env(x), env, y, Cd.Val.con{z, Cd.Val.nil{}}), ty: R.True(Ks.Val.is_term(y)), tz: R.True(Ks.Val.is_term(z)),
-  st: @w: Fl.Val -> O.Stores(so, Cd.Val.tup{q, y, z}, w)) -> O.Does(Dr.Tup.op(q, as), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z}):
-  match h:
-    case (+c, (+bs, (+w, (e1, (ew, (dw, r)))))):
-      %Equal.sym(List<&2, Fl.Atom>, as, Con{c, bs}, e1) : O.Does(Dr.Tup.op(q, _), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z})
-      tup.two(q, a, b, so, x, env, c, bs, y, z, w, ew, dw, O.atoms.con(bs, R.Cx.env(x), env, z, Cd.Val.nil{}, r), ty, tz, st)
-
 # the pair of the values y and z
-def does.tup(+q: Bk.Quan, +a: Dr.Sym, +b: Dr.Sym, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +as: List<&2, Fl.Atom>, +y: Cd.Val, +z: Cd.Val, h: O.Spread(as, R.Cx.env(x), env, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}), ty: R.True(Ks.Val.is_term(y)), tz: R.True(Ks.Val.is_term(z)),
+def does.tup(+q: Bk.Quan, +a: Dr.Sym, +b: Dr.Sym, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +as: List<&2, Fl.Atom>, +y: Cd.Val, +z: Cd.Val, h: O.Spread(as, R.Cx.env(x), env, Cd.Val.con{y, Cd.Val.con{z, Cd.Val.nil{}}}), +ty: R.True(Ks.Val.is_term(y)), +tz: R.True(Ks.Val.is_term(z)),
   st: @w: Fl.Val -> O.Stores(so, Cd.Val.tup{q, y, z}, w)) -> O.Does(Dr.Tup.op(q, as), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z}):
-  tup.one(q, a, b, so, x, env, as, y, z, O.atoms.con(as, R.Cx.env(x), env, y, Cd.Val.con{z, Cd.Val.nil{}}, h), ty, tz, st)
+  {\{Tuple: +c => \{Tuple: +bs => \{Tuple: +w2 => \{Tuple: e1 => \{Tuple: +ew => \{Tuple: +dw => r => (%Equal.sym(List<&2, Fl.Atom>, as, Con{c, bs}, e1) : O.Does(Dr.Tup.op(q, _), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z}); {\{Tuple: +d => \{Tuple: +bs2 => \{Tuple: +u => \{Tuple: e12 => \{Tuple: +eu => \{Tuple: +du => _ => (%Equal.sym(List<&2, Fl.Atom>, bs, Con{d, bs2}, e12) : O.Does(Dr.Tup.op(q, Con{c, _}), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z}); (Fl.Val.tup{q, w2, u}, (K.and.i(Fl.Atom.is_term(env, c), Fl.Atom.is_term(env, d), atom.term(c, env, R.Cx.env(x), w2, y, ew, dw, ty), atom.term(d, env, R.Cx.env(x), u, z, eu, du, tz)), ((%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, c), Some{w2}, ew) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, v => Maybe.bind(&2, Fl.Val, Fl.Val, Fl.Atom.val(env, d), v2 => Some{Fl.Val.tup{q, v, v2}})) == Some{Fl.Val.tup{q, w2, u}} : Maybe<&2, Fl.Val>}; (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, d), Some{u}, eu) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, v2 => Some{Fl.Val.tup{q, w2, v2}}) == Some{Fl.Val.tup{q, w2, u}} : Maybe<&2, Fl.Val>}; {==})), (K.pair.mk(q, D.Val.den(R.Cx.env(x), w2), D.Val.den(R.Cx.env(x), u), y, z, dw, du, K.and.i(Ks.Val.is_term(y), Ks.Val.is_term(z), ty, tz)), (st(Fl.Val.tup{q, w2, u}), (Unit{}, O.ever.none(x)))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: O.Cons(bs, R.Cx.env(x), env, z, Cd.Val.nil{}) -> O.Does(Dr.Tup.op(q, Con{c, bs}), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z})}(O.atoms.con(bs, R.Cx.env(x), env, z, Cd.Val.nil{}, r))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h3: O.Cons(as, R.Cx.env(x), env, y, Cd.Val.con{z, Cd.Val.nil{}}) -> O.Does(Dr.Tup.op(q, as), Dr.Node.tup{q, a, b}, so, x, env, Cd.Val.tup{q, y, z})}(O.atoms.con(as, R.Cx.env(x), env, y, Cd.Val.con{z, Cd.Val.nil{}}, h))
 
 # the constructor k of the values vs
 def does.ctor(+k: List<&2, Word(8n)>, +nd: Dr.Node, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, +as: List<&2, Fl.Atom>, +ys: Cd.Val, +vs: Fl.Val, +e: {Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, +d: R.Is(D.Val.den(R.Cx.env(x), vs), ys), +t: R.True(Ks.Val.are_terms(ys)),
@@ -99,30 +71,12 @@ def does.ctor(+k: List<&2, Word(8n)>, +nd: Dr.Node, +so: Dr.Sort, +x: R.Cx, +env
     ((%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(env, as), Some{vs}, e) : {Maybe.map(&2, Fl.Val, Fl.Val, us => Fl.Val.pack(k, us), _) == Some{Fl.Val.pack(k, vs)} : Maybe<&2, Fl.Val>}; {==}),
       (V.val.pack(R.Cx.env(x), k, vs, ys, d, t), (st, (pk, O.ever.none(x)))))))
 
-# Arithmetic
-# ----------
-
-def num.words(z: Nt.Number, +x: R.Cx, +i: Nat, +m: Nat, f: R.Few(z, x, i), l: R.True(Nat.is_lt(i, m)), sh: {Nt.Nat.fits(Nat.double(m)) == True{} : Bool}) -> R.Ever(x, Fs.Val.words(Fl.Number.val(z), False{})):
-  match z:
-    case Nt.Number.nat{+n}:
-      O.ever.nat(n, x, i, m, f, l, sh)
-    case Nt.Number.u32{_}:
-      O.ever.none(x)
-    case Nt.Number.word{_, _}:
-      O.ever.none(x)
-
-def prim.is(+p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +env: Fl.Val, +za: Nt.Number, +zb: Nt.Number, +z: Nt.Number, ha: Num.at(a, env, za), hb: Num.at(b, env, zb), e: {Nt.Prim.run(p, za, zb) == Some{z} : Maybe<&2, Nt.Number>}) ->
-  {Fl.Op.run(Fl.Op.prim{p, a, b}, env) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}:
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{Fl.Number.val(za)}, ha) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, v => Maybe.bind(&2, Fl.Val, Fl.Val, Fl.Atom.val(env, b), w => Fl.Prim.run(p, v, w))) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, b), Some{Fl.Number.val(zb)}, hb) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, w => Fl.Prim.run(p, Fl.Number.val(za), w)) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}
-  Vn.prim.gives(p, za, zb, z, e)
-
 # the number z that p gives for the numbers at a and b
 def does.prim(+p: Nt.Prim, +a: Fl.Atom, +b: Fl.Atom, +nd: Dr.Node, +t: Nt.Num, +x: R.Cx, +i: Nat, +m: Nat, +env: Fl.Val, +za: Nt.Number, +zb: Nt.Number, +z: Nt.Number, -v: Cd.Val, ha: Num.at(a, env, za), +hb: Num.at(b, env, zb), e: {Nt.Prim.run(p, za, zb) == Some{z} : Maybe<&2, Nt.Number>},
   +ev: {v == D.K.num(z) : Cd.Val}, f: R.Few(z, x, i), l: R.True(Nat.is_lt(i, m)), sh: {Nt.Nat.fits(Nat.double(m)) == True{} : Bool}, pk: O.Picks(nd, Fl.Number.val(z))) -> O.Does(Fl.Op.prim{p, a, b}, nd, Dr.Sort.num{t}, x, env, v):
-  +r = {prim.is(p, a, b, env, za, zb, z, ha, hb, e) : {Fl.Op.run(Fl.Op.prim{p, a, b}, env) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}}
+  +r = {(%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{Fl.Number.val(za)}, ha) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, v2 => Maybe.bind(&2, Fl.Val, Fl.Val, Fl.Atom.val(env, b), w => Fl.Prim.run(p, v2, w))) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}; %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, b), Some{Fl.Number.val(zb)}, hb) : {Maybe.bind(&2, Fl.Val, Fl.Val, _, w => Fl.Prim.run(p, Fl.Number.val(za), w)) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}; Vn.prim.gives(p, za, zb, z, e)) : {Fl.Op.run(Fl.Op.prim{p, a, b}, env) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}}
   (Fl.Number.val(z), (second.fine(Nt.Prim.is_two(p), env, b, zb, hb), (r, ((%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.Is(D.Val.den(R.Cx.env(x), Fl.Number.val(z)), _); V.val.number(R.Cx.env(x), z)), ((z, (ev, {==})), (pk,
-    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Op.run(Fl.Op.prim{p, a, b}, env), Some{Fl.Number.val(z)}, r) : R.Ever(x, Fs.Maybe.words(_, False{})); num.words(z, x, i, m, f, l, sh))))))))
+    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Op.run(Fl.Op.prim{p, a, b}, env), Some{Fl.Number.val(z)}, r) : R.Ever(x, Fs.Maybe.words(_, False{})); {\{Nt.Number.nat: +n => f2 => O.ever.nat(n, x, i, m, f2, l, sh); \{Nt.Number.u32: _ => f2 => O.ever.none(x); \{Nt.Number.word: _ => _ => f2 => O.ever.none(x); \{}}}} : @z2: Nt.Number -> @f2: R.Few(z2, x, i) -> R.Ever(x, Fs.Val.words(Fl.Number.val(z2), False{}))}(z, f))))))))
 
 # Picks
 # -----

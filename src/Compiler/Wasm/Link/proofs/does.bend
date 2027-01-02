@@ -20,6 +20,7 @@ import ../../shared/proofs/grow.bend as Gw
 import ./nums.bend as Nu
 import ./place.bend as Pc
 import ./state.bend as Sa
+import ../../../../Shared/proofs/split.bend as By
 
 def Frames() -> Data:
   List<&2, Ex.Wasm.Frame>
@@ -38,15 +39,8 @@ def Holds(cs: Asks()) -> Bool:
 def Keeps(+cs: Asks(), +ds: Asks()) -> Data:
   Either<&2, &2, {Holds(cs) == False{} : Bool}, {Holds(ds) == True{} : Bool}>
 
-def keeps.if(b: Bool, +cs: Asks(), e: {Holds(cs) == b : Bool}) -> Keeps(cs, cs):
-  match b:
-    case True{}:
-      Inr{e}
-    case False{}:
-      Inl{e}
-
 def keeps.same(+cs: Asks()) -> Keeps(cs, cs):
-  keeps.if(Holds(cs), cs, {==})
+  By.bool.of(Holds(cs), b => Keeps(cs, cs), e => Inr{e}, e => Inl{e})
 
 def keeps.then(+cs: Asks(), +ds: Asks(), +es: Asks(), p: Keeps(cs, ds), q: Keeps(ds, es)) -> Keeps(cs, es):
   match p q:
@@ -125,23 +119,13 @@ def trap.step(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +a: Nat, +b: Nat, g: R.G
   (+ds, h3) = h2
   (s, (ds, R.trans(fx, c, d, R.Cfg.off{R.End.trap{}, s, ds}, a, b, 0n, g, h3)))
 
-def gives.step(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +a: Nat, +b: Nat, +o: Ms.Out, +n: Nu.Nums, +callers: Frames(), +cs: Asks(), +w: Nt.Wd, +s: Nt.State, g: R.Goes(fx, c, d, a, b), h: Gives(fx, d, b, o, n, callers, cs, w, s)) -> Gives(fx, c, a, o, n, callers, cs, w, s):
-  (+v, h1) = h
-  (+gl, h2) = h1
-  (+mem, h3) = h2
-  (+ds, h4) = h3
-  (x, h5) = h4
-  (y, h6) = h5
-  (z, h7) = h6
-  (v, (gl, (mem, (ds, (x, (y, (z, R.trans(fx, c, d, R.Cfg.returned([v], callers, Store(o, gl, mem, s), ds), a, b, 0n, g, h7))))))))
-
 def ret.step(+fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, +b: Nat, +o: Ms.Out, +n: Nu.Nums, +callers: Frames(), +cs: Asks(), +w: Nt.Wd, +s: Nt.State, g: R.Goes(fx, c, d, a, b), h: Either<&2, &2, Refuse(fx, d, b, cs), Gives(fx, d, b, o, n, callers, cs, w, s)>) ->
   Either<&2, &2, Refuse(fx, c, a, cs), Gives(fx, c, a, o, n, callers, cs, w, s)>:
   match h:
     case Inl{x}:
       Inl{refuse.step(fx, c, d, a, b, cs, g, x)}
     case Inr{x}:
-      Inr{gives.step(fx, c, d, a, b, o, n, callers, cs, w, s, g, x)}
+      Inr{{\{Tuple: +v => \{Tuple: +gl => \{Tuple: +mem => \{Tuple: +ds => \{Tuple: x2 => \{Tuple: y => \{Tuple: z => h7 => (v, (gl, (mem, (ds, (x2, (y, (z, R.trans(fx, c, d, R.Cfg.returned([v], callers, Store(o, gl, mem, s), ds), a, b, 0n, g, h7)))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h8: Gives(fx, d, b, o, n, callers, cs, w, s) -> Gives(fx, c, a, o, n, callers, cs, w, s)}(x)}
 
 def traps.step(+fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, +b: Nat, +cs: Asks(), g: R.Goes(fx, c, d, a, b), h: Either<&2, &2, Refuse(fx, d, b, cs), Trap(fx, d, b)>) -> Either<&2, &2, Refuse(fx, c, a, cs), Trap(fx, c, a)>:
   match h:
@@ -149,13 +133,6 @@ def traps.step(+fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, +b: Nat, +cs: 
       Inl{refuse.step(fx, c, d, a, b, cs, g, x)}
     case Inr{x}:
       Inr{trap.step(fx, c, d, a, b, g, x)}
-
-def more.step(+k: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, +b: Nat, +cs: Asks(), g: R.Goes(fx, c, d, a, b), h: Either<&2, &2, Refuse(fx, d, b, cs), R.Long(k, fx, d)>) -> Either<&2, &2, Refuse(fx, c, a, cs), R.Long(k, fx, c)>:
-  match h:
-    case Inl{x}:
-      Inl{refuse.step(fx, c, d, a, b, cs, g, x)}
-    case Inr{x}:
-      Inr{R.long(k, fx, c, d, a, b, g, x)}
 
 def step(r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, +b: Nat, +o: Ms.Out, +n: Nu.Nums, +callers: Frames(), +cs: Asks(), g: R.Goes(fx, c, d, a, b), h: Does(r, k, fx, d, b, o, n, callers, cs)) -> Does(r, k, fx, c, a, o, n, callers, cs):
   match r:
@@ -166,7 +143,11 @@ def step(r: Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +d: R.Cfg, +a: Nat, 
     case Nt.Res.wrong{}:
       Unit{}
     case Nt.Res.more{}:
-      more.step(k, fx, c, d, a, b, cs, g, h)
+      match h:
+        case Inl{x}:
+          Inl{refuse.step(fx, c, d, a, b, cs, g, x)}
+        case Inr{x}:
+          Inr{R.long(k, fx, c, d, a, b, g, x)}
 
 # The engine's answers left
 # -------------------------
@@ -187,16 +168,6 @@ def refuse.before(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, +cs: Asks(), +ds: Asks
   (x, y) = h
   (keeps.not(cs, ds, p, x), y)
 
-def gives.before(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, -n: Nu.Nums, -callers: Frames(), +cs: Asks(), +ds: Asks(), -w: Nt.Wd, -s: Nt.State, p: Keeps(cs, ds), h: Gives(fx, c, a, o, n, callers, ds, w, s)) -> Gives(fx, c, a, o, n, callers, cs, w, s):
-  (+v, h1) = h
-  (+gl, h2) = h1
-  (+mem, h3) = h2
-  (+es, h4) = h3
-  (x, h5) = h4
-  (y, h6) = h5
-  (q, z) = h6
-  (v, (gl, (mem, (es, (x, (y, (keeps.then(cs, ds, es, p, q), z)))))))
-
 # ds are the answers of cs that are left
 def before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Out, -n: Nu.Nums, -callers: Frames(), +cs: Asks(), +ds: Asks(), p: Keeps(cs, ds), h: Does(r, k, fx, c, a, o, n, callers, ds)) -> Does(r, k, fx, c, a, o, n, callers, cs):
   match r:
@@ -205,7 +176,7 @@ def before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Ou
         case Inl{x}:
           Inl{refuse.before(fx, c, a, cs, ds, p, x)}
         case Inr{x}:
-          Inr{gives.before(fx, c, a, o, n, callers, cs, ds, w, s, p, x)}
+          Inr{{\{Tuple: +v => \{Tuple: +gl => \{Tuple: +mem => \{Tuple: +es => \{Tuple: x2 => \{Tuple: y => \{Tuple: q => z => (v, (gl, (mem, (es, (x2, (y, (keeps.then(cs, ds, es, p, q), z))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h7: Gives(fx, c, a, o, n, callers, ds, w, s) -> Gives(fx, c, a, o, n, callers, cs, w, s)}(x)}
     case Nt.Res.trap{}:
       match h:
         case Inl{x}:

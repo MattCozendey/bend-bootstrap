@@ -65,9 +65,6 @@ def If.some() -> Sh.Code:
 def If.inf() -> Sh.Code:
   Sh.Code.if{Ma.Join(Ma.Eq(Ma.X(), Ma.Inf()), Ma.Eq(Ma.Y(), Ma.Inf())), Ma.Float.inf(), If.some(), Ma.End()}
 
-def If.nan() -> Sh.Code:
-  Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.X()), Ma.Join(Ma.Lt(Ma.Inf(), Ma.Y()), Ma.Join(Ma.And(Ma.Eq(Ma.X(), Ma.Inf()), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.And(Ma.Eq(Ma.X(), Ma.K(0)), Ma.Eq(Ma.Y(), Ma.Inf()))))), Ma.Float.nan(), If.inf(), Ma.End()}
-
 # 24 digits of x, then c
 def digits(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
   next: P(R.Run(c, 0, 0, St.V(o, AllV(xl), AllE(xl), yl, yh, rl, Shift24(xl), w, fs, fe, fm), m))) ->
@@ -91,7 +88,7 @@ def run(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +r
   +a = Vi.Abs(xl)
   +s = Sign.xor(xl, yl)
   +vs = St.V(o, a, xh, b, yh, rl, u, w, s, fe, fm)
-  %hb : St.Ends(o, m, r, R.Run(If.nan(), 0, 0, St.V(o, a, xh, _, yh, rl, u, w, s, fe, fm), m))
+  %hb : St.Ends(o, m, r, R.Run(Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.X()), Ma.Join(Ma.Lt(Ma.Inf(), Ma.Y()), Ma.Join(Ma.And(Ma.Eq(Ma.X(), Ma.Inf()), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.And(Ma.Eq(Ma.X(), Ma.K(0)), Ma.Eq(Ma.Y(), Ma.Inf()))))), Ma.Float.nan(), If.inf(), Ma.End()}, 0, 0, St.V(o, a, xh, _, yh, rl, u, w, s, fe, fm), m))
   St.if.word(z => St.Ends(o, m, r, z), Ma.Join(Ma.Lt(Ma.Inf(), Ma.X()), Ma.Join(Ma.Lt(Ma.Inf(), Ma.Y()), Ma.Join(Ma.And(Ma.Eq(Ma.X(), Ma.Inf()), Ma.Eq(Ma.Y(), Ma.K(0))), Ma.And(Ma.Eq(Ma.X(), Ma.K(0)), Ma.Eq(Ma.Y(), Ma.Inf()))))),
     Ma.Float.nan(), If.inf(), Ma.End(), vs, m, Is.nan(a, b), {==},
     +y0 => St.ends(o, m, a, xh, b, yh, 2143289344, u, w, s, fe, fm, r, St.pick.yes(U32.is_ne(Is.nan(a, b), 0), 2143289344, Less.of(n, s, a, b), r, y0, e)),

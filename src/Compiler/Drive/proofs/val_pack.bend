@@ -13,6 +13,7 @@ import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
 import ./val_view.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 # Names
 # -----
@@ -58,21 +59,9 @@ def special.named(+k: List<&2, Word(8n)>) -> Named(Nt.Special.of(k), k):
     Nt.Special.if(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}), k, e => K.name.eq(k, Pg.Program.name.wcon(), e),
   if.named(Sd.Name.is_eq(k, Nt.Name.u32()), Nt.Special.u32{}, u => Nt.Special.none{}, k, e => K.name.eq(k, Nt.Name.u32(), e), Unit{})))))
 
-def unbit.of(t: Bool, f: Bool, +h: List<&2, Word(8n)>, +c: Bool, i: @e: R.True(t) -> {h == Pg.Program.name.true() : List<&2, Word(8n)>}, j: @e: R.True(f) -> {h == Pg.Program.name.false() : List<&2, Word(8n)>},
-  e: {Pg.Program.unbit.if(t, f) == Some{c} : Maybe<&2, Bool>}) -> {h == Nt.Name.bool(c) : List<&2, Word(8n)>}:
-  match t f:
-    case True{} _:
-      %K.some.inj(Bool, t, c, e) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}
-      i({==})
-    case False{} True{}:
-      %K.some.inj(Bool, t, c, e) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}
-      j({==})
-    case False{} False{}:
-      K.none.some(Bool, {h == Nt.Name.bool(c) : List<&2, Word(8n)>}, c, e)
-
 # the name h is the one of the Bool c
 def unbit.name(+h: List<&2, Word(8n)>, +c: Bool, e: {Pg.Program.unbit(h) == Some{c} : Maybe<&2, Bool>}) -> {h == Nt.Name.bool(c) : List<&2, Word(8n)>}:
-  unbit.of(Sd.Name.is_eq(h, Pg.Program.name.true()), Sd.Name.is_eq(h, Pg.Program.name.false()), h, c, e => K.name.eq(h, Pg.Program.name.true(), e), e => K.name.eq(h, Pg.Program.name.false(), e), e)
+  {\{True: _ => i2 => j2 => e2 => (%K.some.inj(Bool, True{}, c, e2) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}; i2({==})); \{False: \{True: i2 => j2 => e2 => (%K.some.inj(Bool, False{}, c, e2) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}; j2({==})); \{False: i2 => j2 => e2 => K.none.some(Bool, {h == Nt.Name.bool(c) : List<&2, Word(8n)>}, c, e2); \{}}}; \{}}} : @t2: Bool -> @f2: Bool -> @i2: (@e2: R.True(t2) -> {h == Pg.Program.name.true() : List<&2, Word(8n)>}) -> @j2: (@e2: R.True(f2) -> {h == Pg.Program.name.false() : List<&2, Word(8n)>}) -> @e2: {Pg.Program.unbit.if(t2, f2) == Some{c} : Maybe<&2, Bool>} -> {h == Nt.Name.bool(c) : List<&2, Word(8n)>}}(Sd.Name.is_eq(h, Pg.Program.name.true()), Sd.Name.is_eq(h, Pg.Program.name.false()), e => K.name.eq(h, Pg.Program.name.true(), e), e => K.name.eq(h, Pg.Program.name.false(), e), e)
 
 # Numbers
 # -------
@@ -80,32 +69,6 @@ def unbit.name(+h: List<&2, Word(8n)>, +c: Bool, e: {Pg.Program.unbit(h) == Some
 # v is the constructor k of the fields vs
 def Has(-v: Fl.Val, -k: List<&2, Word(8n)>, -vs: Fl.Val) -> Data:
   {Fl.Val.view(v) == Some{Fl.View{k, vs}} : Maybe<&2, Fl.View>}
-
-def nat.has(top: Bool, +n: Nat, +k: List<&2, Word(8n)>, e: {k == Nt.Name.succ() : List<&2, Word(8n)>}) -> Has(Fl.Pack.nat(top, n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}), k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}):
-  match top:
-    case False{}:
-      %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.succ(), e) : Has(Fl.Val.nat{1n+n}, _, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}})
-      {==}
-    case True{}:
-      {==}
-
-def bit.has(b: Maybe<&2, Bool>, +n: Nat, +w: Word(n), +h: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, e: {k == Pg.Program.name.wcon() : List<&2, Word(8n)>}, g: {Pg.Program.unbit(h) == b : Maybe<&2, Bool>}) ->
-  Has(Fl.Pack.con.if(b, n, w, k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}), k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}):
-  match b:
-    case Some{+c}:
-      %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wcon(), e) : Has(Fl.Val.word{1n+n, WCon{c, w}}, _, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}})
-      %Equal.sym(List<&2, Word(8n)>, h, Nt.Name.bool(c), unbit.name(h, c, g)) : Has(Fl.Val.word{1n+n, WCon{c, w}}, Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}})
-      {==}
-    case None{}:
-      {==}
-
-def con.has(small: Bool, +n: Nat, +w: Word(n), +h: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, e: {k == Pg.Program.name.wcon() : List<&2, Word(8n)>}) ->
-  Has(Fl.Pack.con(small, h, n, w, k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}), k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}):
-  match small:
-    case True{}:
-      bit.has(Pg.Program.unbit(h), n, w, h, k, e, {==})
-    case False{}:
-      {==}
 
 def u32.has(n: Nat, w: Word(n), +k: List<&2, Word(8n)>, e: {k == Nt.Name.u32() : List<&2, Word(8n)>}) -> Has(Fl.Pack.u32(n, w, k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}), k, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}):
   match n:
@@ -210,7 +173,7 @@ def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) 
     case Nt.Special.zero{} Fl.Val.con{_, _}:
       {==}
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      nat.has(Nt.Nat.is_top(n), n, k, e)
+      By.bool(Nt.Nat.is_top(n), top => Has(Fl.Pack.nat(top, n, k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}), k, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}), {==}, (%Equal.sym(List<&2, Word(8n)>, k, Nt.Name.succ(), e) : Has(Fl.Val.nat{1n+n}, _, Fl.Val.con{Fl.Val.nat{n}, Fl.Val.nil{}}); {==}))
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.lab{_}}:
       {==}
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.rfl{}}:
@@ -311,7 +274,7 @@ def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) 
     case Nt.Special.wnil{} Fl.Val.con{_, _}:
       {==}
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      con.has(Nat.is_lt(n, 32n), n, w, h, k, e)
+      By.bool(Nat.is_lt(n, 32n), small => Has(Fl.Pack.con(small, h, n, w, k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}), k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}), By.maybe.of(Bool, Pg.Program.unbit(h), b => Has(Fl.Pack.con.if(b, n, w, k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}), k, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}), g => {==}, +c => g => (%Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wcon(), e) : Has(Fl.Val.word{1n+n, WCon{c, w}}, _, Fl.Val.con{Fl.Val.ctor{h, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}); %Equal.sym(List<&2, Word(8n)>, h, Nt.Name.bool(c), unbit.name(h, c, g)) : Has(Fl.Val.word{1n+n, WCon{c, w}}, Pg.Program.name.wcon(), Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{n, w}, Fl.Val.nil{}}}); {==})), {==})
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}}:
       {==}
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}}:

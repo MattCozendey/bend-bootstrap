@@ -14,6 +14,7 @@ import ./nodes3.bend as N3
 import ./nodes4.bend as L
 import ./ghost.bend as Gh
 import ./weight.bend as Wt
+import ../../../Shared/proofs/split.bend as By
 
 # t: the code takes the value to be raw
 type AI is Data:
@@ -289,13 +290,6 @@ def or.r(d: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(d, b) == True{}
     case False{}:
       h
 
-def two.snd(b1: Bool, d: Bool, a: Bool, -fb: Bool, h: {Bool.or(b1, Bool.or(False{}, a && fb)) == True{} : Bool}) -> {Bool.or(b1, Bool.or(d, fb)) == True{} : Bool}:
-  match b1:
-    case True{}:
-      {==}
-    case False{}:
-      or.r(d, fb, K.and.r(a, fb, h))
-
 # no fields wait
 def not.fl(p: Pn) -> Bool:
   match p:
@@ -313,7 +307,7 @@ def flat.ok(p: Pn, +Y: List<&2, FI>, +tree: Bool, -ds: List<&2, Bk.Def>, h: POk(
       h
     case Pn.two{+t, +q, +r, +a, +b, _}:
       (_, (+hf, ha, hb), hx) = h
-      ((two.fst(r, q, tree && t, Gh.full(a), Gh.full(b), hf), ha), (two.snd(tree && t, Cd.Quan.is_dead(q), Bool.or(Cd.Quan.is_dead(r), Gh.full(a)), Gh.full(b), hf), hb), hx)
+      ((two.fst(r, q, tree && t, Gh.full(a), Gh.full(b), hf), ha), (By.bool(tree && t, b1 => @h2: {Bool.or(b1, Bool.or(False{}, Bool.or(Cd.Quan.is_dead(r), Gh.full(a)) && Gh.full(b))) == True{} : Bool} -> {Bool.or(b1, Bool.or(Cd.Quan.is_dead(q), Gh.full(b))) == True{} : Bool}, h2 => {==}, h2 => or.r(Cd.Quan.is_dead(q), Gh.full(b), K.and.r(Bool.or(Cd.Quan.is_dead(r), Gh.full(a)), Gh.full(b), h2)))(hf), hb), hx)
     case Pn.fds{_, _, _, _}:
       K.ff(XOk(cat(flat(p), Y), tree, ds), n)
     case Pn.fld{_, _, _, _, _, _}:

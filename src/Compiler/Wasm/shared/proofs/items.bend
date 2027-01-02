@@ -21,6 +21,7 @@ import ./reads.bend as Rs
 import ./parts.bend as P
 import ./func.bend as F
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as Sz
 
 # Lists
 # -----
@@ -40,16 +41,9 @@ def More(-s: List<&2, Word(8n)>, -m: List<&2, Word(8n)>) -> Data:
 def more.put(-b: Word(8n), +s: List<&2, Word(8n)>, +m: List<&2, Word(8n)>, h: R.Skips(s, m)) -> More(Con{b, s}, m):
   F.skips.le(s, m, h)
 
-def more.uleb.if(z: Bool, -b: U32, +x: U32, +m: List<&2, Word(8n)>) -> More(Lb.Leb.if(~Word(8n), ~By.Put, z, b, m, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, x, s)), m):
-  match z:
-    case True{}:
-      K.le.refl(F.len(m))
-    case False{}:
-      F.skips.le(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, x, m), m, R.skip.uleb.go(4n, x, m))
-
 def more.uleb(+x: U32, +m: List<&2, Word(8n)>) -> More(L.Uleb(x, m), m):
   %L.unsigned.if(4n, U32.is_lt(x, 128), x, m) : More(_, m)
-  more.uleb.if(U32.is_lt(x, 128), U32.and(x, 127), U32.shrn(x, 7n), m)
+  Sz.bool(U32.is_lt(x, 128), z => More(Lb.Leb.if(~Word(8n), ~By.Put, z, U32.and(x, 127), m, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, U32.shrn(x, 7n), s)), m), K.le.refl(F.len(m)), F.skips.le(Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 4n, U32.shrn(x, 7n), m), m, R.skip.uleb.go(4n, U32.shrn(x, 7n), m)))
 
 # n items after an item more
 def more.le(+n: Nat, +s: List<&2, Word(8n)>, +m: List<&2, Word(8n)>, h: More(s, m), +g: {Nat.is_le(n, F.len(m)) == True{} : Bool}) -> {Nat.is_le(1n+n, F.len(s)) == True{} : Bool}:
@@ -145,20 +139,13 @@ def times.le(n: Nat, -b: U32, +r: List<&2, Word(8n)>) -> {Nat.is_le(n, F.len(Tim
 def vals(n: Nat, bs: List<&2, Word(8n)>) -> Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Valtype>>>:
   Dc.Wasm.decode.items(~Sx.Wasm.Valtype, ~(f => b => Dc.Wasm.decode.valtype(b)), 0n, n, bs)
 
-def width(w: Bool, -m: List<&2, Word(8n)>) -> {Dc.Wasm.decode.valtype(U321.Put(Width.byte(w), m)) == L.Got(Sx.Wasm.Valtype, Width.type(w), m) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Valtype>>}:
-  match w:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def times.vals(n: Nat, +w: Bool, +r: List<&2, Word(8n)>) ->
   {vals(n, Times(n, Width.byte(w), r)) == L.Got(List<&2, Sx.Wasm.Valtype>, List.replicate(Sx.Wasm.Valtype, n, Width.type(w)), r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Valtype>>>}:
   match n:
     case 0n:
       {==}
     case 1n++p:
-      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Valtype>>, Dc.Wasm.decode.valtype(U321.Put(Width.byte(w), Times(p, Width.byte(w), r))), L.Got(Sx.Wasm.Valtype, Width.type(w), Times(p, Width.byte(w), r)), width(w, Times(p, Width.byte(w), r))) :
+      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Valtype>>, Dc.Wasm.decode.valtype(U321.Put(Width.byte(w), Times(p, Width.byte(w), r))), L.Got(Sx.Wasm.Valtype, Width.type(w), Times(p, Width.byte(w), r)), Sz.bool(w, w2 => {Dc.Wasm.decode.valtype(U321.Put(Width.byte(w2), Times(p, Width.byte(w), r))) == L.Got(Sx.Wasm.Valtype, Width.type(w2), Times(p, Width.byte(w), r)) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Valtype>>}, {==}, {==})) :
         {Dc.Wasm.decode.bind(Sx.Wasm.Valtype, List<&2, Sx.Wasm.Valtype>, _, x => s => Dc.Wasm.decode.cons(Sx.Wasm.Valtype, x, vals(p, s))) ==
           L.Got(List<&2, Sx.Wasm.Valtype>, Con{Width.type(w), List.replicate(Sx.Wasm.Valtype, p, Width.type(w))}, r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Valtype>>>}
       Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Valtype>>>, Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Valtype>>>, m => Dc.Wasm.decode.cons(Sx.Wasm.Valtype, Width.type(w), m),
@@ -270,27 +257,18 @@ def Gls.ok(gs: List<&2, List<&2, C.As>>) -> Bool:
     case Con{g, rest}:
       C.As.ok(g) && Gls.ok(rest)
 
-def gl(+xs: List<&2, C.As>, +r: List<&2, Word(8n)>, +f: Nat, +h: {C.As.ok(xs) == True{} : Bool}, +g: {Nat.is_le(F.len(C.As.bytes(xs, U321.Put(11, r))), f) == True{} : Bool}) ->
-  {Dc.Wasm.decode.global(f, Gl.bytes(xs, r)) == L.Got(Sx.Wasm.Global, Gl.global(xs), r) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Global>>}:
-  Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Global>>,
-    m => Dc.Wasm.decode.map(List<&2, Sx.Wasm.Instr>, Sx.Wasm.Global, e => Sx.Wasm.Global{Sx.Wasm.Globaltype{True{}, C.i64()}, e}, m),
-    Dc.Wasm.decode.expr(f, C.As.bytes(xs, U321.Put(11, r))), L.Got(List<&2, Sx.Wasm.Instr>, C.As.code(xs, Nil{}), r), Rs.expr(xs, r, f, h, g))
-
 # code takes no bytes after it
 def code.skip(+xs: List<&2, C.As>, +m: List<&2, Word(8n)>) -> R.Skips(C.As.bytes(xs, U321.Put(11, m)), m):
   %Equal.sym(List<&2, Word(8n)>, C.As.bytes(xs, U321.Put(11, m)), P.app(C.As.bytes(xs, U321.Put(11, Nil{})), m), P.code(xs, U321.Put(11, Nil{}), m)) : R.Skips(_, m)
   (F.len(C.As.bytes(xs, U321.Put(11, Nil{}))), Equal.trans(Nat, F.len(P.app(C.As.bytes(xs, U321.Put(11, Nil{})), m)), Nat.add(F.len(C.As.bytes(xs, U321.Put(11, Nil{}))), F.len(m)), Nat.add(F.len(m), F.len(C.As.bytes(xs, U321.Put(11, Nil{})))),
     F.len.app(C.As.bytes(xs, U321.Put(11, Nil{})), m), K.add.comm(F.len(C.As.bytes(xs, U321.Put(11, Nil{}))), F.len(m))))
 
-def gl.more(+xs: List<&2, C.As>, +m: List<&2, Word(8n)>) -> More(Gl.bytes(xs, m), m):
-  more.put(Sd.Byte.from_u32(126), U321.Put(1, C.As.bytes(xs, U321.Put(11, m))), m, R.skip.put(Sd.Byte.from_u32(1), C.As.bytes(xs, U321.Put(11, m)), m, code.skip(xs, m)))
-
 def gls.le(gs: List<&2, List<&2, C.As>>, +r: List<&2, Word(8n)>) -> {Nat.is_le(List.length(&2, List<&2, C.As>, gs), F.len(Gls.bytes(gs, r))) == True{} : Bool}:
   match gs:
     case Nil{}:
       K.le.of_zero(F.len(r))
     case Con{+g, +rest}:
-      more.le(List.length(&2, List<&2, C.As>, rest), Gl.bytes(g, Gls.bytes(rest, r)), Gls.bytes(rest, r), gl.more(g, Gls.bytes(rest, r)), gls.le(rest, r))
+      more.le(List.length(&2, List<&2, C.As>, rest), Gl.bytes(g, Gls.bytes(rest, r)), Gls.bytes(rest, r), more.put(Sd.Byte.from_u32(126), U321.Put(1, C.As.bytes(g, U321.Put(11, Gls.bytes(rest, r)))), Gls.bytes(rest, r), R.skip.put(Sd.Byte.from_u32(1), C.As.bytes(g, U321.Put(11, Gls.bytes(rest, r))), Gls.bytes(rest, r), code.skip(g, Gls.bytes(rest, r)))), gls.le(rest, r))
 
 def gls(gs: List<&2, List<&2, C.As>>, +r: List<&2, Word(8n)>, +f: Nat, +h: {Gls.ok(gs) == True{} : Bool}, +l: {Nat.is_le(F.len(Gls.bytes(gs, r)), f) == True{} : Bool}) ->
   {Dc.Wasm.decode.items(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, f, List.length(&2, List<&2, C.As>, gs), Gls.bytes(gs, r)) == L.Got(List<&2, Sx.Wasm.Global>, Gls.globals(gs), r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Global>>>}:
@@ -301,7 +279,7 @@ def gls(gs: List<&2, List<&2, C.As>>, +r: List<&2, Word(8n)>, +f: Nat, +h: {Gls.
       +m = Gls.bytes(rest, r)
       +c = C.As.bytes(g, U321.Put(11, m))
       +l1 = K.le.trans(F.len(c), 2n+F.len(c), f, K.le.succ(F.len(c), 1n+F.len(c), K.le.succ(F.len(c), F.len(c), K.le.refl(F.len(c)))), l)
-      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Global>>, Dc.Wasm.decode.global(f, Gl.bytes(g, m)), L.Got(Sx.Wasm.Global, Gl.global(g), m), gl(g, m, f, K.and.l(C.As.ok(g), Gls.ok(rest), h), l1)) :
+      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Global>>, Dc.Wasm.decode.global(f, Gl.bytes(g, m)), L.Got(Sx.Wasm.Global, Gl.global(g), m), Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Global>>, m2 => Dc.Wasm.decode.map(List<&2, Sx.Wasm.Instr>, Sx.Wasm.Global, e => Sx.Wasm.Global{Sx.Wasm.Globaltype{True{}, C.i64()}, e}, m2), Dc.Wasm.decode.expr(f, C.As.bytes(g, U321.Put(11, m))), L.Got(List<&2, Sx.Wasm.Instr>, C.As.code(g, Nil{}), m), Rs.expr(g, m, f, K.and.l(C.As.ok(g), Gls.ok(rest), h), l1))) :
         {Dc.Wasm.decode.bind(Sx.Wasm.Global, List<&2, Sx.Wasm.Global>, _, y => s => Dc.Wasm.decode.cons(Sx.Wasm.Global, y, Dc.Wasm.decode.items(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, f, List.length(&2, List<&2, C.As>, rest), s))) ==
           L.Got(List<&2, Sx.Wasm.Global>, Con{Gl.global(g), Gls.globals(rest)}, r) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Global>>>}
       Equal.cong(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Global>>>, Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Global>>>, u => Dc.Wasm.decode.cons(Sx.Wasm.Global, Gl.global(g), u),
@@ -390,18 +368,6 @@ def kind(mem: Bool, +i: U32, +r: List<&2, Word(8n)>) ->
       Equal.cong(Maybe<&2, Dc.Wasm.Decoded<U32>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Externidx>>, m => Dc.Wasm.decode.map(U32, Sx.Wasm.Externidx, x => Sx.Wasm.Externidx.func{x}, m),
         Dc.Wasm.decode.u32(L.Uleb(i, r)), L.Got(U32, i, r), L.u32(i, r))
 
-def kind.named(mem: Bool, +i: U32, +r: List<&2, Word(8n)>, -nm: List<&2, Word(8n)>) ->
-  {Dc.Wasm.decode.bind(Nat, Sx.Wasm.Export, Dc.Wasm.decode.byte(U321.Put(Kind.byte(mem), L.Uleb(i, r))), b => s =>
-    Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, x => Sx.Wasm.Export{nm, x}, Dc.Wasm.decode.externidx.of(b, s))) ==
-    L.Got(Sx.Wasm.Export, Sx.Wasm.Export{nm, Kind.of(mem, i)}, r) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>}:
-  match mem:
-    case True{}:
-      Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Externidx>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>, m => Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, x => Sx.Wasm.Export{nm, x}, m),
-        Dc.Wasm.decode.externidx.of(2n, L.Uleb(i, r)), L.Got(Sx.Wasm.Externidx, Sx.Wasm.Externidx.memory{i}, r), kind(mem, i, r))
-    case False{}:
-      Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Externidx>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>, m => Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, x => Sx.Wasm.Export{nm, x}, m),
-        Dc.Wasm.decode.externidx.of(0n, L.Uleb(i, r)), L.Got(Sx.Wasm.Externidx, Sx.Wasm.Externidx.func{i}, r), kind(mem, i, r))
-
 def xp(x: Xp, +r: List<&2, Word(8n)>, +h: {Xp.ok(x) == True{} : Bool}) -> {Dc.Wasm.decode.export(Xp.bytes(x, r)) == L.Got(Sx.Wasm.Export, Xp.export(x), r) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>}:
   match x:
     case Xp{+nm, +mem, +i}:
@@ -411,7 +377,7 @@ def xp(x: Xp, +r: List<&2, Word(8n)>, +h: {Xp.ok(x) == True{} : Bool}) -> {Dc.Wa
         {Dc.Wasm.decode.bind(List<&2, Word(8n)>, Sx.Wasm.Export, _, n => s => Dc.Wasm.decode.bind(Nat, Sx.Wasm.Export, Dc.Wasm.decode.byte(s), b => t =>
           Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, y => Sx.Wasm.Export{n, y}, Dc.Wasm.decode.externidx.of(b, t)))) ==
           L.Got(Sx.Wasm.Export, Sx.Wasm.Export{nm, Kind.of(mem, i)}, r) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>}
-      kind.named(mem, i, r, nm)
+      Sz.bool(mem, mem2 => {Dc.Wasm.decode.bind(Nat, Sx.Wasm.Export, Dc.Wasm.decode.byte(U321.Put(Kind.byte(mem2), L.Uleb(i, r))), b2 => s2 => Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, x2 => Sx.Wasm.Export{nm, x2}, Dc.Wasm.decode.externidx.of(b2, s2))) == L.Got(Sx.Wasm.Export, Sx.Wasm.Export{nm, Kind.of(mem2, i)}, r) : Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>}, Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Externidx>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>, m2 => Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, x2 => Sx.Wasm.Export{nm, x2}, m2), Dc.Wasm.decode.externidx.of(2n, L.Uleb(i, r)), L.Got(Sx.Wasm.Externidx, Sx.Wasm.Externidx.memory{i}, r), kind(True{}, i, r)), Equal.cong(Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Externidx>>, Maybe<&2, Dc.Wasm.Decoded<Sx.Wasm.Export>>, m2 => Dc.Wasm.decode.map(Sx.Wasm.Externidx, Sx.Wasm.Export, x2 => Sx.Wasm.Export{nm, x2}, m2), Dc.Wasm.decode.externidx.of(0n, L.Uleb(i, r)), L.Got(Sx.Wasm.Externidx, Sx.Wasm.Externidx.func{i}, r), kind(False{}, i, r)))
 
 def app.skip(+c: List<&2, Word(8n)>, +m: List<&2, Word(8n)>) -> R.Skips(P.app(c, m), m):
   (F.len(c), Equal.trans(Nat, F.len(P.app(c, m)), Nat.add(F.len(c), F.len(m)), Nat.add(F.len(m), F.len(c)), F.len.app(c, m), K.add.comm(F.len(c), F.len(m))))

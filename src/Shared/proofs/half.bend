@@ -9,6 +9,7 @@ import ../shared.bend as Sd
 import ../num/int.bend as In
 import ./kit.bend as K
 import ./word.bend as W
+import ./split.bend as By
 
 # Halves
 # ------
@@ -23,14 +24,14 @@ def bits.eta(u: U32) -> {U32{bits(u)} == u : U32}:
     case U32{_}:
       {==}
 
-def W64(hi: U32, lo: U32) -> Word(64n):
-  Sd.Word.cat(32n, 32n, bits(lo), bits(hi))
-
 def lo(w: Word(64n)) -> U32:
   U32{Sd.Word.low(32n, 32n, w)}
 
 def hi(w: Word(64n)) -> U32:
   U32{Sd.Word.high(32n, 32n, w)}
+
+def W64(hi: U32, lo: U32) -> Word(64n):
+  Sd.Word.cat(32n, 32n, bits(lo), bits(hi))
 
 def lo.of(h: U32, l: U32) -> {lo(W64(h, l)) == l : U32}:
   match h l:
@@ -204,20 +205,10 @@ def is_lt(+h1: U32, +l1: U32, +h2: U32, +l2: U32) ->
     Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(64n, W64(h1, l1), W64(h2, l2)), W.seq(U32.cmp(h1, h2), U32.cmp(l1, l2)), cmp(h1, l1, h2, l2)),
     seq.lt(U32.cmp(h1, h2), U32.cmp(l1, l2)))
 
-# with no low half on the right, the high halves decide
-def ge.hi.of(c: Cmp, d: Cmp, h: {Cmp.is_ge(d) == True{} : Bool}) -> {Cmp.is_ge(W.seq(c, d)) == Cmp.is_ge(c) : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      h
-    case GT{}:
-      {==}
-
 def is_ge.hi(+h: U32, +l: U32, +k: U32) -> {In.Int.is_ge_u(64n, W64(h, l), W64(k, 0)) == U32.is_ge(h, k) : Bool}:
   Equal.trans(Bool, Cmp.is_ge(Word.cmp(64n, W64(h, l), W64(k, 0))), Cmp.is_ge(W.seq(U32.cmp(h, k), U32.cmp(l, 0))), U32.is_ge(h, k),
     Equal.cong(Cmp, Bool, c => Cmp.is_ge(c), Word.cmp(64n, W64(h, l), W64(k, 0)), W.seq(U32.cmp(h, k), U32.cmp(l, 0)), cmp(h, l, k, 0)),
-    ge.hi.of(U32.cmp(h, k), U32.cmp(l, 0), ge.zero(l)))
+    By.cmp(U32.cmp(h, k), c2 => {Cmp.is_ge(W.seq(c2, U32.cmp(l, 0))) == Cmp.is_ge(c2) : Bool}, {==}, ge.zero(l), {==}))
 
 def lt.ge(c: Cmp) -> {Cmp.is_lt(c) == Bool.not(Cmp.is_ge(c)) : Bool}:
   match c:
@@ -248,17 +239,10 @@ def extend_u(u: U32) -> {Sd.Word.pad(32n, 32n, bits(u)) == W64(0, u) : Word(64n)
 def sign(u: U32) -> Bool:
   Sd.Word.msb(32n, bits(u))
 
-def extend_s.of(s: Bool, -w: Word(32n)) -> {Sd.Word.cat(32n, 32n, w, Sd.Word.fill(32n, s)) == W64(Bool.pick(U32, s, 4294967295, 0), U32{w}) : Word(64n)}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def extend_s(u: U32) -> {Sd.Word.extend(32n, 32n, True{}, bits(u)) == W64(Bool.pick(U32, sign(u), 4294967295, 0), u) : Word(64n)}:
   match u:
     case U32{+w}:
-      extend_s.of(Sd.Word.msb(32n, w), w)
+      By.bool(Sd.Word.msb(32n, w), s => {Sd.Word.cat(32n, 32n, w, Sd.Word.fill(32n, s)) == W64(Bool.pick(U32, s, 4294967295, 0), U32{w}) : Word(64n)}, {==}, {==})
 
 # Quotients and remainders
 # ------------------------

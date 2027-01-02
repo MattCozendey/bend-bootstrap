@@ -25,6 +25,7 @@ import ./rel.bend as R
 import ./run_spec.bend as S
 import ./val_kit.bend as K
 import ./call_defs.bend as Cf
+import ../../../Shared/proofs/split.bend as By
 
 # What a def is to the others
 # ---------------------------
@@ -37,17 +38,6 @@ def Told(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>) -> Data:
     case None{}:
       {j == i : Maybe<&2, Fc.Info>}
 
-def iface.told(i: Fc.Info, +d: Bk.Def) -> Told(Some{Bd.Iface.of(i, d)}, Some{i}):
-  match i:
-    case Fc.Info{_, _, Some{Fc.Body.rec{_, _}}, _, _}:
-      {==}
-    case Fc.Info{_, _, Some{Fc.Body{_, _}}, _, _}:
-      {==}
-    case Fc.Info{_, _, Some{Fc.Body.val{_}}, _, _}:
-      {==}
-    case Fc.Info{_, _, None{}, _, _}:
-      {==}
-
 # the defs of the list ls, a part of the book ds
 def told.if(b: Bool, +ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, +f: Nm.Trie<Bd.Iface>, +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(n, k) == b : Bool},
   h: Told(Nm.Trie.get(Bd.Iface, k, f), D.Info.made(Nm.Trie.get(Bk.Def, k, t), ds))) ->
@@ -58,7 +48,7 @@ def told.if(b: Bool, +ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +T: Bk.Term,
       %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, n, Nm.Trie.set(Bd.Iface, n, Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))}, f)), Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))},
           Np.get.same(Bd.Iface, n, Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))}, f)) : Told(_, D.Info.made(Nm.Trie.get(Bk.Def, n, Nm.Trie.set(Bk.Def, n, Some{Cf.core(n, v)}, t)), ds))
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, n, Nm.Trie.set(Bk.Def, n, Some{Cf.core(n, v)}, t)), Some{Cf.core(n, v)}, Np.get.same(Bk.Def, n, Some{Cf.core(n, v)}, t)) : Told(Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))}, D.Info.made(_, ds))
-      iface.told(Cf.info(ds, n, v), Cf.core(n, v))
+      {\{Fc.Info: _ => _ => \{Some: \{Fc.Body.rec: _ => _ => _ => _ => {==}; \{Fc.Body: _ => _ => _ => _ => {==}; \{Fc.Body.val: _ => _ => _ => {==}; \{}}}}; \{None: _ => _ => {==}; \{}}}; \{}} : @i2: Fc.Info -> Told(Some{Bd.Iface.of(i2, Cf.core(n, v))}, Some{i2})}(Cf.info(ds, n, v))
     case False{}:
       %Equal.sym(Maybe<&2, Bd.Iface>, Nm.Trie.get(Bd.Iface, k, Nm.Trie.set(Bd.Iface, n, Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))}, f)), Nm.Trie.get(Bd.Iface, k, f),
           Np.get.other(Bd.Iface, k, n, Some{Bd.Def.iface(Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds), Cf.core(n, v))}, f, Np.name.sym(n, k, e))) : Told(_, D.Info.made(Nm.Trie.get(Bk.Def, k, Nm.Trie.set(Bk.Def, n, Some{Cf.core(n, v)}, t)), ds))
@@ -83,20 +73,9 @@ def told(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Told(Nm.Trie.get(Bd.I
 def True.of(-ns: Nm.Trie<Fc.Info>, -ds: List<&2, Bk.Def>) -> Type:
   @+k: List<&2, Word(8n)> -> R.Info.part(Nm.Trie.get(Fc.Info, k, ns), D.Info.of(ds, k))
 
-def set.if(b: Bool, +j: List<&2, Word(8n)>, +i: Fc.Info, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, g: {D.Info.of(ds, j) == Some{i} : Maybe<&2, Fc.Info>}, h: True.of(ns, ds)) ->
-  R.Info.part(Nm.Trie.get(Fc.Info, k, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), D.Info.of(ds, k)):
-  match b:
-    case True{}:
-      %Np.name.eq(j, k, e) : R.Info.part(Nm.Trie.get(Fc.Info, _, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), D.Info.of(ds, _))
-      %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, j, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), Some{i}, Np.get.same(Fc.Info, j, Some{i}, ns)) : R.Info.part(_, D.Info.of(ds, j))
-      g
-    case False{}:
-      %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), Nm.Trie.get(Fc.Info, k, ns), Np.get.other(Fc.Info, k, j, Some{i}, ns, Np.name.sym(j, k, e))) : R.Info.part(_, D.Info.of(ds, k))
-      h(k)
-
 # one name more, of which i is true
 def set.ok(+j: List<&2, Word(8n)>, +i: Fc.Info, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bk.Def>, g: {D.Info.of(ds, j) == Some{i} : Maybe<&2, Fc.Info>}, h: True.of(ns, ds)) -> True.of(Nm.Trie.set(Fc.Info, j, Some{i}, ns), ds):
-  +k => set.if(Sd.Name.is_eq(j, k), j, i, ns, ds, k, {==}, g, h)
+  +k => By.bool.of(Sd.Name.is_eq(j, k), b => R.Info.part(Nm.Trie.get(Fc.Info, k, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), D.Info.of(ds, k)), +e => (%Np.name.eq(j, k, e) : R.Info.part(Nm.Trie.get(Fc.Info, _, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), D.Info.of(ds, _)); %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, j, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), Some{i}, Np.get.same(Fc.Info, j, Some{i}, ns)) : R.Info.part(_, D.Info.of(ds, j)); g), +e => (%Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, Nm.Trie.set(Fc.Info, j, Some{i}, ns)), Nm.Trie.get(Fc.Info, k, ns), Np.get.other(Fc.Info, k, j, Some{i}, ns, Np.name.sym(j, k, e))) : R.Info.part(_, D.Info.of(ds, k)); h(k)))
 
 def add.ok(i: Maybe<&2, Bd.Iface>, +j: List<&2, Word(8n)>, r: Bd.Scope, +ds: List<&2, Bk.Def>, g: Told(i, D.Info.of(ds, j)), h: True.of(Bd.Scope.infos(r), ds)) -> True.of(Bd.Scope.infos(Bd.Scope.add(j, i, r)), ds):
   match i r:
@@ -105,19 +84,12 @@ def add.ok(i: Maybe<&2, Bd.Iface>, +j: List<&2, Word(8n)>, r: Bd.Scope, +ds: Lis
     case None{} Bd.Scope{_, _, _}:
       h
 
-def look.ok(b: Bool, +j: List<&2, Word(8n)>, +r: Bd.Scope, +ds: List<&2, Bk.Def>, h: True.of(Bd.Scope.infos(r), ds)) -> True.of(Bd.Scope.infos(Bd.Scope.look(b, j, S.Defs.ifaces(ds), r)), ds):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      add.ok(Nm.Trie.get(Bd.Iface, j, S.Defs.ifaces(ds)), j, r, ds, told(ds, j), h)
-
 def go.ok(n: Nat, js: List<&2, List<&2, Word(8n)>>, +r: Bd.Scope, +ds: List<&2, Bk.Def>, h: True.of(Bd.Scope.infos(r), ds)) -> True.of(Bd.Scope.infos(Bd.Scope.go(n, js, S.Defs.ifaces(ds), r)), ds):
   match n js r:
     case 0n _ r0:
       h
     case 1n+p Con{+j, +rest} +r0:
-      go.ok(p, rest, Bd.Scope.look(Bd.Scope.has(r0, j), j, S.Defs.ifaces(ds), r0), ds, look.ok(Bd.Scope.has(r0, j), j, r0, ds, h))
+      go.ok(p, rest, Bd.Scope.look(Bd.Scope.has(r0, j), j, S.Defs.ifaces(ds), r0), ds, {\{True: h; \{False: add.ok(Nm.Trie.get(Bd.Iface, j, S.Defs.ifaces(ds)), j, r0, ds, told(ds, j), h); \{}}} : @b2: Bool -> True.of(Bd.Scope.infos(Bd.Scope.look(b2, j, S.Defs.ifaces(ds), r0)), ds)}(Bd.Scope.has(r0, j)))
     case 1n+p Nil{} Bd.Scope{_, _, Nil{}}:
       h
     case 1n+p Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
@@ -127,16 +99,6 @@ def go.ok(n: Nat, js: List<&2, List<&2, Word(8n)>>, +r: Bd.Scope, +ds: List<&2, 
 def scope.ok(+js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>) -> True.of(Bd.Scope.infos(Bd.Scope.of(js, S.Defs.ifaces(ds))), ds):
   %Equal.sym(Bd.Scope, Bd.Scope.of(js, S.Defs.ifaces(ds)), Srn.Of(js, S.Defs.ifaces(ds)), Srn.of.is(js, S.Defs.ifaces(ds))) : True.of(Bd.Scope.infos(_), ds)
   go.ok(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, Bd.Scope.empty(), ds, +k => Unit{})
-
-# The law
-# -------
-
-def info.at(i: Maybe<&2, Bd.Iface>, -j: Maybe<&2, Fc.Info>, -x: Fc.Info, t: Told(i, j), g: {j == Some{x} : Maybe<&2, Fc.Info>}) -> {j == Some{Bd.Iface.info(i)} : Maybe<&2, Fc.Info>}:
-  match i:
-    case Some{Bd.Iface{_, _}}:
-      t
-    case None{}:
-      K.none.some(Fc.Info, {j == Some{Fc.Info{Nil{}, 0n, i, i, False{}}} : Maybe<&2, Fc.Info>}, x, Equal.trans(Maybe<&2, Fc.Info>, i, j, Some{x}, Equal.sym(Maybe<&2, Fc.Info>, j, i, t), g))
 
 # the def k of the body v is the one that K finds
 def own.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Cd.Def.find(Bw.Book.made(ds), k) == Some{Cf.code(ds, k, v)} : Maybe<&2, Cd.Def>}:
@@ -148,17 +110,11 @@ def own.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bo
 
 # Build knows of it what D.Info.of says
 def info.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{Cf.core(k, v)} : Maybe<&2, Bk.Def>}) -> {D.Info.of(ds, k) == Some{S.Def.info(ds, Cf.core(k, v))} : Maybe<&2, Fc.Info>}:
-  info.at(Nm.Trie.get(Bd.Iface, k, S.Defs.ifaces(ds)), D.Info.of(ds, k), Cf.info(ds, k, v), told(ds, k), Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, m => D.Info.made(m, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g))
+  {\{Some: \{Bd.Iface: _ => _ => t2 => t2; \{}}; \{None: t2 => K.none.some(Fc.Info, {D.Info.of(ds, k) == Some{Fc.Info{Nil{}, 0n, None{}, None{}, False{}}} : Maybe<&2, Fc.Info>}, Cf.info(ds, k, v), Equal.trans(Maybe<&2, Fc.Info>, None{}, D.Info.of(ds, k), Some{Cf.info(ds, k, v)}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), None{}, t2), Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, m => D.Info.made(m, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g))); \{}}} : @i2: Maybe<&2, Bd.Iface> -> @t2: Told(i2, D.Info.of(ds, k)) -> {D.Info.of(ds, k) == Some{Bd.Iface.info(i2)} : Maybe<&2, Fc.Info>}}(Nm.Trie.get(Bd.Iface, k, S.Defs.ifaces(ds)), told(ds, k))
 
 def name.ok(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> {k == Cd.Def.name(Cf.code(ds, k, v)) : List<&2, Word(8n)>}:
   Equal.trans(List<&2, Word(8n)>, k, Cd.Def.name(Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), Cd.Def.name(Cf.code(ds, k, v)), Sg.name.of(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), Nv.Sigs.of(ds), k, v),
     Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Cf.code(ds, k, v)), Cd.Def.name(Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), Bw.name.code(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))))
-
-def core.ok(+E: D.Env, +l: Dr.Loop, +s: Nt.Side, +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Gh.bod(El.Book.get(D.Env.book(E), k)) == Some{v} : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Some{Cf.core(k, v)} : Maybe<&2, Bk.Def>}) ->
-  R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, Cf.core(k, v)), l), E):
-  ((%name.ok(D.Env.book(E), k, v) : {Cd.Def.find(D.Env.defs(E), _) == Some{Cf.code(D.Env.book(E), k, v)} : Maybe<&2, Cd.Def>}; own.ok(D.Env.book(E), k, v, e)),
-    set.ok(Cd.Def.name(Cf.code(D.Env.book(E), k, v)), S.Def.info(D.Env.book(E), Cf.core(k, v)), Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(Cf.core(k, v)), S.Defs.ifaces(D.Env.book(E)))), D.Env.book(E),
-      (%name.ok(D.Env.book(E), k, v) : {D.Info.of(D.Env.book(E), _) == Some{S.Def.info(D.Env.book(E), Cf.core(k, v))} : Maybe<&2, Fc.Info>}; info.ok(D.Env.book(E), k, v, g)), scope.ok(Bd.Def.names(Cf.core(k, v)), D.Env.book(E))))
 
 def def.ok(m: Maybe<Bk.Term>, +E: D.Env, +l: Dr.Loop, +s: Nt.Side, +k: List<&2, Word(8n)>, -d: Bk.Def, +e: {Gh.bod(El.Book.get(D.Env.book(E), k)) == m : Maybe<Bk.Term>}, +g: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Cf.core.of(m, k) : Maybe<&2, Bk.Def>},
   h: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))) == Some{d} : Maybe<&2, Bk.Def>}) -> R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), E):
@@ -166,7 +122,7 @@ def def.ok(m: Maybe<Bk.Term>, +E: D.Env, +l: Dr.Loop, +s: Nt.Side, +k: List<&2, 
     case Some{+v}:
       %K.some.inj(Bk.Def, Cf.core(k, v), d, Equal.trans(Maybe<&2, Bk.Def>, Some{Cf.core(k, v)}, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{Cf.core(k, v)}, g), h)) :
         R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, _), l), E)
-      core.ok(E, l, s, k, v, e, g)
+      ((%name.ok(D.Env.book(E), k, v) : {Cd.Def.find(D.Env.defs(E), _) == Some{Cf.code(D.Env.book(E), k, v)} : Maybe<&2, Cd.Def>}; own.ok(D.Env.book(E), k, v, e)), set.ok(Cd.Def.name(Cf.code(D.Env.book(E), k, v)), S.Def.info(D.Env.book(E), Cf.core(k, v)), Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(Cf.core(k, v)), S.Defs.ifaces(D.Env.book(E)))), D.Env.book(E), (%name.ok(D.Env.book(E), k, v) : {D.Info.of(D.Env.book(E), _) == Some{S.Def.info(D.Env.book(E), Cf.core(k, v))} : Maybe<&2, Fc.Info>}; info.ok(D.Env.book(E), k, v, g)), scope.ok(Bd.Def.names(Cf.core(k, v)), D.Env.book(E))))
     case None{}:
       K.none.some(Bk.Def, R.Ctx.fits(Dr.Ctx.with(S.Def.ctx(D.Env.book(E), s, d), l), E), d, Equal.trans(Maybe<&2, Bk.Def>, m, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(D.Env.book(E))), m, g), h))
 

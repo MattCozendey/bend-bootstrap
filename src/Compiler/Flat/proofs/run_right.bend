@@ -47,6 +47,7 @@ import ./special_pap.bend as Sq
 import ./special_tree.bend as Sr
 import ./special_args.bend as Sa
 import ../../Build/proofs/whole.bend as Bw
+import ../../../Shared/proofs/split.bend as By
 
 # Sites
 # -----
@@ -62,31 +63,6 @@ def said.tpl(-E: D.Env, -g: Nt.Fn, -t: Dr.Tpl, -l: D.Fit, -e: Bool, s: He.Said(E
   (a, _) = s
   a
 
-# the block of a site, by its way
-def way.right(w: Fl.Way, +f: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +g: Nt.Fn, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +u: Nat, hc: Sh.Caught(xs, Pa.Site.from(w)),
-  s: He.Said(E, g, Ps.Way.tpl(w, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, Ps.Code.gives(f)), k: Do.Known(f, E, p, h, ns, Pa.Site.levels(w, xs, l), Pa.Site.count(w, xs), u, Ps.Code.gives(f))) ->
-  N.Block.right(p, E, g, Ps.Way.tpl(w, f, xs), C.Code.plain(f, Fa.Place{h, ns}, Pa.Site.levels(w, xs, l), Pa.Site.count(w, xs), u)):
-  match w:
-    case Fl.Way.frame{}:
-      Do.frame.right(f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u, hc, s, k)
-    case Fl.Way.fun{+q}:
-      Do.fun.right(q, f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u, hc, s, k)
-    case Fl.Way.exp{}:
-      Do.exp.right(f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u, hc, s, k)
-    case Fl.Way.run{}:
-      Do.run.right(f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u, hc, s, k)
-
-def site.done(s: Ps.Site, +b: Fl.Block, +v: Nat, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +p: Fs.Prog, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), i: Pa.Site.is(s, b, v, h, ns, E, D.Env.defs(E)), within: Pr.Block.in(b, E, p)) ->
-  Pr.Done(p, E, Nt.Home.fn(h, v), b):
-  match s:
-    case Ps.Site{+w, +f, +xs, +l, _}:
-      (+u, (+e, (fit, (+said, (own, c))))) = i
-      +g = Nt.Home.fn(h, v)
-      +pc = C.Code.plain(f, Fa.Place{h, ns}, Pa.Site.levels(w, xs, l), Pa.Site.count(w, xs), u)
-      +x = {Fl.Block{g, w, Pa.Site.count(w, xs), pc} : Fl.Block}
-      done.mk(p, E, g, b, Ps.Way.tpl(w, f, xs), pc, said.tpl(E, g, Ps.Way.tpl(w, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, Ps.Code.gives(f), said), Equal.trans(Fl.Block, b, x, Dr.Tpl.block(Ps.Way.tpl(w, f, xs), g, pc), e, Pa.tpl.site(w, f, xs, g, pc)),
-        way.right(w, f, xs, l, g, p, E, h, ns, infos, calls, trees, u, c, said, (fit, (own, in.eq(b, x, E, p, e, within)))))
-
 # the block i of those of the sites ss, which have the numbers from u on
 def each.done(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, i: Nat, +u: Nat, +b: Fl.Block, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +p: Fs.Prog, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E),
   a: Pa.Each(ss, bs, u, h, ns, E, D.Env.defs(E)), has: {List.get(&2, Fl.Block, bs, i) == Some{b} : Maybe<&2, Fl.Block>}, within: Pr.Block.in(b, E, p)) -> Pr.Done(p, E, Nt.Home.fn(h, Nat.add(i, u)), b):
@@ -100,7 +76,7 @@ def each.done(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, i: Nat, +u: Nat, +b
     case Con{s, _} Con{+x, _} 0n:
       (a1, _) = a
       +e = {B.some.inj(Fl.Block, x, b, has) : {x == b : Fl.Block}}
-      site.done(s, b, u, h, ns, E, p, infos, calls, trees, (%e : Pa.Site.is(s, _, u, h, ns, E, D.Env.defs(E)); a1), within)
+      {\{Ps.Site: +w => +f => +xs => +l => _ => \{Tuple: +u2 => \{Tuple: +e2 => \{Tuple: fit => \{Tuple: +said => \{Tuple: own => c => (+g = Nt.Home.fn(h, u); +pc = C.Code.plain(f, Fa.Place{h, ns}, Pa.Site.levels(w, xs, l), Pa.Site.count(w, xs), u2); +x2 = {Fl.Block{g, w, Pa.Site.count(w, xs), pc} : Fl.Block}; done.mk(p, E, g, b, Ps.Way.tpl(w, f, xs), pc, said.tpl(E, g, Ps.Way.tpl(w, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, Ps.Code.gives(f), said), Equal.trans(Fl.Block, b, x2, Dr.Tpl.block(Ps.Way.tpl(w, f, xs), g, pc), e2, Pa.tpl.site(w, f, xs, g, pc)), {\{Fl.Way.frame: hc2 => s2 => k2 => Do.frame.right(f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u2, hc2, s2, k2); \{Fl.Way.fun: +q => hc2 => s2 => k2 => Do.fun.right(q, f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u2, hc2, s2, k2); \{Fl.Way.exp: hc2 => s2 => k2 => Do.exp.right(f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u2, hc2, s2, k2); \{Fl.Way.run: hc2 => s2 => k2 => Do.run.right(f, xs, l, Ps.Code.gives(f), g, p, E, h, ns, infos, calls, trees, u2, hc2, s2, k2); \{}}}}} : @w2: Fl.Way -> @hc2: Sh.Caught(xs, Pa.Site.from(w2)) -> @s2: He.Said(E, g, Ps.Way.tpl(w2, f, xs), D.Fit.of{l, Ps.Held.sizes(xs)}, Ps.Code.gives(f)) -> @k2: Do.Known(f, E, p, h, ns, Pa.Site.levels(w2, xs, l), Pa.Site.count(w2, xs), u2, Ps.Code.gives(f)) -> N.Block.right(p, E, g, Ps.Way.tpl(w2, f, xs), C.Code.plain(f, Fa.Place{h, ns}, Pa.Site.levels(w2, xs, l), Pa.Site.count(w2, xs), u2))}(w, c, said, (fit, (own, in.eq(b, x2, E, p, e2, within)))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @s3: Ps.Site -> @i2: Pa.Site.is(s3, b, u, h, ns, E, D.Env.defs(E)) -> Pr.Done(p, E, Nt.Home.fn(h, u), b)}(s, (%e : Pa.Site.is(s, _, u, h, ns, E, D.Env.defs(E)); a1))
     case Con{_, ss2} Con{_, bs2} 1n+(+j):
       (_, a2) = a
       %W.add.succ(j, u) : Pr.Done(p, E, Nt.Home.fn(h, _), b)
@@ -167,10 +143,6 @@ def tree.one(-p: Fs.Prog, -E: D.Env, -k: List<&2, Word(8n)>, -dead: Bool, -c: Cd
   (a, _) = h
   a
 
-def tree.two(-p: Fs.Prog, -E: D.Env, -k: List<&2, Word(8n)>, -dead: Bool, -c: Cd.Code, h: R.P2(Sp.Fun.tree(E, k, dead, c), Pr.Joined.in(p, k))) -> Pr.Joined.in(p, k):
-  (_, a) = h
-  a
-
 def some.args(-ds: List<&2, Bool>, -d: Bool, h: Df.Starts(ds, d)) -> R.True(Nat.is_lt(0n, List.length(&2, Bool, ds))):
   (rest, e) = h
   %Equal.sym(List<&2, Bool>, ds, Con{d, rest}, e) : R.True(Nat.is_lt(0n, List.length(&2, Bool, _)))
@@ -198,10 +170,6 @@ def Part(-ds: List<&2, Bool>, -k: List<&2, Word(8n)>, -j: Nat, -all: List<&2, Bo
   Sigma<&2, &2, Bool, d => Sigma<&2, &2, List<&2, Bool>, rest => R.P3({List.get(&2, Bool, ds, u) == Some{d} : Maybe<&2, Bool>}, {List.length(&2, Bool, ds) == 1n+Nat.add(u, List.length(&2, Bool, rest)) : Nat},
     {Fl.Block{Nt.Fn.value(k, j), Fl.Way.fun{d}, 1n+j, Fa.Val.code(Fa.Bools.is_nil(rest), k, j, all)} == b : Fl.Block})>>
 
-def part.next(+d: Bool, +rest: List<&2, Bool>, -k: List<&2, Word(8n)>, -j: Nat, -all: List<&2, Bool>, +u: Nat, -b: Fl.Block, h: Part(rest, k, j, all, u, b)) -> Part(Con{d, rest}, k, j, all, 1n+u, b):
-  (e, (+r, (g, (ln, x)))) = h
-  (e, (r, (g, (Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, rest), 1n+Nat.add(u, List.length(&2, Bool, r)), ln), x))))
-
 # the block u of the value of k, after i others
 def vals.get(ds: List<&2, Bool>, u: Nat, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>, -b: Fl.Block, has: {List.get(&2, Fl.Block, Fa.Vals.blocks(ds, k, i, all), u) == Some{b} : Maybe<&2, Fl.Block>}) -> Part(ds, k, Nat.add(u, i), all, u, b):
   match ds u:
@@ -211,7 +179,7 @@ def vals.get(ds: List<&2, Bool>, u: Nat, +k: List<&2, Word(8n)>, +i: Nat, +all: 
       (d, (rest, ({==}, ({==}, B.some.inj(Fl.Block, Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all)}, b, has)))))
     case Con{+d, +rest} 1n+(+j):
       %W.add.succ(j, i) : Part(ds, k, _, all, 1n+j, b)
-      part.next(d, rest, k, Nat.add(j, 1n+i), all, j, b, vals.get(rest, j, k, 1n+i, all, b, has))
+      {\{Tuple: e => \{Tuple: +r => \{Tuple: g => \{Tuple: ln => x => (e, (r, (g, (Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, rest), 1n+Nat.add(j, List.length(&2, Bool, r)), ln), x)))); \{}}; \{}}; \{}}; \{}} : @h2: Part(rest, k, Nat.add(j, 1n+i), all, j, b) -> Part(Con{d, rest}, k, Nat.add(j, 1n+i), all, 1n+j, b)}(vals.get(rest, j, k, 1n+i, all, b, has))
 
 def last.lt(u: Nat, +m: Nat) -> R.True(Nat.is_lt(u, Nat.add(u, 1n+m))):
   match u:
@@ -257,33 +225,14 @@ def value.of(+k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +b: Fl.Block, +ds
   (+d, (+rest, (g, (ln, e)))) = h
   part.done(rest, d, k, dead, c, b, ds, u, E, p, calls, trees, hd, kn, na, g, ln, e, within)
 
-# Trees
-# -----
-
-def tree.first(+k: List<&2, Word(8n)>, +c: Cd.Code, +b: Fl.Block, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +p: Fs.Prog, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E),
-  +s: He.Said(E, Nt.Fn.tree(k), Ps.Way.tpl(Fl.Way.run{}, c, Pa.Tree.levels()), D.Fit.of{False{}, [1n]}, False{}), fit: Sh.Fit(c, D.Env.defs(E), Pa.Tree.levels(), False{}), own: Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, Pa.Tree.levels(), 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n), E),
-  +e: {Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n)} == b : Fl.Block}, within: Pr.Block.in(b, E, p)) -> Pr.Done(p, E, Nt.Fn.tree(k), b):
-  +pc = C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n)
-  +x = {Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, pc} : Fl.Block}
-  +ex = Equal.sym(Fl.Block, x, b, e)
-  done.mk(p, E, Nt.Fn.tree(k), b, Ps.Way.tpl(Fl.Way.run{}, c, Pa.Tree.levels()), pc, said.tpl(E, Nt.Fn.tree(k), Ps.Way.tpl(Fl.Way.run{}, c, Pa.Tree.levels()), D.Fit.of{False{}, [1n]}, False{}, s), ex,
-    Do.run.right(c, Pa.Tree.levels(), False{}, False{}, Nt.Fn.tree(k), p, E, Nt.Home.def{Nt.Side.tree{}, k}, ns, infos, calls, trees, 4n, ({==}, ({==}, Unit{})), s, (fit, (own, in.eq(b, x, E, p, ex, within)))))
-
 # a frame or a function that Flat writes itself
 def own.done(+f: Nt.Fn, +t: Dr.Tpl, +x: Fl.Block, +b: Fl.Block, +E: D.Env, +p: Fs.Prog, at: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, q: {x == Dr.Tpl.block(t, f, Sp.Block.code(x)) : Fl.Block}, +e: {x == b : Fl.Block}, r: N.Block.right(p, E, f, t, Sp.Block.code(x))) -> Pr.Done(p, E, f, b):
   done.mk(p, E, f, b, t, Sp.Block.code(x), at, Equal.trans(Fl.Block, b, x, Dr.Tpl.block(t, f, Sp.Block.code(x)), Equal.sym(Fl.Block, x, b, e), q), r)
 
-# tree(k,1) and tree(k,2) name tree(k,3)
-def pap.home(+k: List<&2, Word(8n)>, +on: Bool, +b: Fl.Block, +E: D.Env, +p: Fs.Prog, +kn: Known.name(E, k), e: {Fa.Block.pap(k, on) == b : Fl.Block}, within: Pr.Block.in(b, E, p)) -> R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})):
-  +bk = S.Env.names(E)
-  +ps = S.Prog.parts(p)
-  +rest = Fa.Atoms.list([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(on)}}, Fl.Atom.loc{0n}], 2n, q => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, q]})
-  fn.home(Nt.Side.tree{}, k, 3n, E, ps, kn, B.and.l(H.Fn.in(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, bk, ps), Bool.and(H.Atoms.in(Nil{}, bk, ps), H.Code.in(rest, bk, ps)), in.eq(b, Fa.Block.pap(k, on), E, p, Equal.sym(Fl.Block, Fa.Block.pap(k, on), b, e), within)))
-
 def pap.done(+on: Bool, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +b: Fl.Block, +E: D.Env, +p: Fs.Prog, trees: Pr.Trees(p, E), +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>}, +kn: Known.name(E, k), own: Sp.Fun.tree(E, k, dead, c),
   at: {D.Spec.at(E, Fa.Fn.pap(k, on)) == Some{D.Tree.fun(k, on)} : Maybe<&2, Dr.Tpl>}, +e: {Fa.Block.pap(k, on) == b : Fl.Block}, within: Pr.Block.in(b, E, p)) -> Pr.Done(p, E, Fa.Fn.pap(k, on), b):
   own.done(Fa.Fn.pap(k, on), D.Tree.fun(k, on), Fa.Block.pap(k, on), b, E, p, at, Sp.pap.block(k, on), e,
-    Sp.pap.right(E, k, dead, c, hd, own, p, tree.two(p, E, k, dead, c, tree.of(p, E, k, dead, c, trees, hd, pap.home(k, on, b, E, p, kn, e, within))), on))
+    Sp.pap.right(E, k, dead, c, hd, own, p, {\{Tuple: _ => a => a; \{}} : @h2: R.P2(Sp.Fun.tree(E, k, dead, c), Pr.Joined.in(p, k)) -> Pr.Joined.in(p, k)}(tree.of(p, E, k, dead, c, trees, hd, (+bk = S.Env.names(E); +ps = S.Prog.parts(p); +rest = Fa.Atoms.list([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(on)}}, Fl.Atom.loc{0n}], 2n, q => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, q]}); fn.home(Nt.Side.tree{}, k, 3n, E, ps, kn, B.and.l(H.Fn.in(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, bk, ps), Bool.and(H.Atoms.in(Nil{}, bk, ps), H.Code.in(rest, bk, ps)), in.eq(b, Fa.Block.pap(k, on), E, p, Equal.sym(Fl.Block, Fa.Block.pap(k, on), b, e), within)))))), on))
 
 def some.block(-x: Fl.Block, -b: Fl.Block, h: {Some{x} == Some{b} : Maybe<&2, Fl.Block>}) -> {x == b : Fl.Block}:
   B.some.inj(Fl.Block, x, b, h)
@@ -298,11 +247,6 @@ def tree.pap(-E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, on: Bo
     case False{} Tuple{_, Tuple{Tuple{a, _}, _}}:
       a
     case True{} Tuple{_, Tuple{_, Tuple{Tuple{a, _}, _}}}:
-      a
-
-def tree.three(-E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, h: Sp.Fun.tree(E, k, dead, c)) -> {D.Spec.at(E, Nt.Fn.def{Nt.Side.tree{}, k, 3n}) == Some{Ps.Way.tpl(Fl.Way.frame{}, c, Nil{})} : Maybe<&2, Dr.Tpl>}:
-  match h:
-    case Tuple{_, Tuple{_, Tuple{_, Tuple{Tuple{a, _}, _}}}}:
       a
 
 def tree.rest(-E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, h: Sp.Fun.tree(E, k, dead, c)) -> Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, Pa.Tree.levels(), 1n), Nt.Home.def{Nt.Side.tree{}, k}, 4n), E):
@@ -321,31 +265,20 @@ def tree.done(u: Nat, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +b: Fl.B
   match u:
     case 0n:
       +x = {Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n)} : Fl.Block}
-      tree.first(k, c, b, ns, E, p, infos, calls, trees, tree.zero(E, k, dead, c, own), fit, tree.rest(E, k, dead, c, own), some.block(x, b, has), within)
+      +pc = C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n)
+      +x2 = {Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, pc} : Fl.Block}
+      +ex = Equal.sym(Fl.Block, x2, b, some.block(x, b, has))
+      done.mk(p, E, Nt.Fn.tree(k), b, Ps.Way.tpl(Fl.Way.run{}, c, Pa.Tree.levels()), pc, said.tpl(E, Nt.Fn.tree(k), Ps.Way.tpl(Fl.Way.run{}, c, Pa.Tree.levels()), D.Fit.of{False{}, [1n]}, False{}, tree.zero(E, k, dead, c, own)), ex, Do.run.right(c, Pa.Tree.levels(), False{}, False{}, Nt.Fn.tree(k), p, E, Nt.Home.def{Nt.Side.tree{}, k}, ns, infos, calls, trees, 4n, ({==}, ({==}, Unit{})), tree.zero(E, k, dead, c, own), (fit, (tree.rest(E, k, dead, c, own), in.eq(b, x2, E, p, ex, within)))))
     case 1n+0n:
       pap.done(False{}, k, dead, c, b, E, p, trees, hd, kn, own, tree.pap(E, k, dead, c, False{}, own), some.block(Fa.Block.pap(k, False{}), b, has), within)
     case 2n+0n:
       pap.done(True{}, k, dead, c, b, E, p, trees, hd, kn, own, tree.pap(E, k, dead, c, True{}, own), some.block(Fa.Block.pap(k, True{}), b, has), within)
     case 3n+0n:
-      own.done(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Ps.Way.tpl(Fl.Way.frame{}, c, Nil{}), Pr.Joined.block(k), b, E, p, tree.three(E, k, dead, c, own), Sp.joined.block(k, c), some.block(Pr.Joined.block(k), b, has), Sp.joined.right(E, k, dead, c, hd, own, p))
+      own.done(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Ps.Way.tpl(Fl.Way.frame{}, c, Nil{}), Pr.Joined.block(k), b, E, p, {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: \{Tuple: a => _ => _ => a; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: Sp.Fun.tree(E, k, dead, c) -> {D.Spec.at(E, Nt.Fn.def{Nt.Side.tree{}, k, 3n}) == Some{Ps.Way.tpl(Fl.Way.frame{}, c, Nil{})} : Maybe<&2, Dr.Tpl>}}(own), Sp.joined.block(k, c), some.block(Pr.Joined.block(k), b, has), Sp.joined.right(E, k, dead, c, hd, own, p))
     case 4n+(+i):
       %add.back(i, 4n) : Pr.Done(p, E, Nt.Fn.def{Nt.Side.tree{}, k, _}, b)
       each.done(Ps.Code.sites(c, Pa.Tree.levels(), 1n), St.Code.blocks(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Pa.Tree.levels(), 1n, 4n), i, 4n, b, Nt.Home.def{Nt.Side.tree{}, k}, ns, E, p, infos, calls, trees,
         Pa.each.is(c, Nt.Home.def{Nt.Side.tree{}, k}, ns, E, D.Env.defs(E), Pa.Tree.levels(), 1n, 4n, False{}, fit, tree.rest(E, k, dead, c, own)), has, within)
-
-# the blocks for the calls of a def that is no function
-def call.done(u: Nat, +k: List<&2, Word(8n)>, +c: Cd.Code, +b: Fl.Block, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +p: Fs.Prog, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), na: {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == Nil{} : List<&2, Bool>},
-  first: R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(Cd.Def.run{k, c}, E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}),
-  +fit: Sh.Fit(c, D.Env.defs(E), Pa.Call.levels(), False{}), +own: Pr.Has(Ps.Sites.specs(Ps.Code.sites(c, Pa.Call.levels(), 0n), Nt.Home.def{Nt.Side.call{}, k}, 1n), E),
-  has: {List.get(&2, Fl.Block, Con{Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n)}, St.Code.blocks(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n)}, u) == Some{b} : Maybe<&2, Fl.Block>},
-  within: Pr.Block.in(b, E, p)) -> Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u}, b):
-  match u:
-    case 0n:
-      run.first(k, c, b, ns, E, p, infos, calls, trees, na, first, fit, own, some.block(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n)}, b, has), within)
-    case 1n+(+i):
-      %add.back(i, 1n) : Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, _}, b)
-      each.done(Ps.Code.sites(c, Pa.Call.levels(), 0n), St.Code.blocks(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n), i, 1n, b, Nt.Home.def{Nt.Side.call{}, k}, ns, E, p, infos, calls, trees,
-        Pa.each.is(c, Nt.Home.def{Nt.Side.call{}, k}, ns, E, D.Env.defs(E), Pa.Call.levels(), 0n, 1n, False{}, fit, own), has, within)
 
 # Sides
 # -----
@@ -359,14 +292,6 @@ def Side(-s: Nt.Side, -E: D.Env, -k: List<&2, Word(8n)>, -d: Cd.Def, -as: List<&
   @+hd: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>} -> @+df: K.Df(d, D.Env.defs(E)) -> @+own: Pr.Has(Ps.Side.specs(s, ns, as, d), E) ->
     @first: R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(d, E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}) ->
     @has: {List.get(&2, Fl.Block, Pl.Side.blocks(s, ns, as, d), u) == Some{b} : Maybe<&2, Fl.Block>} -> Pr.Done(p, E, Nt.Fn.def{s, k, u}, b)
-
-# the calls of a function have one block
-def one.get(-x: Fl.Block, -b: Fl.Block, u: Nat, -Q: Nat -> Type, f: @e: {x == b : Fl.Block} -> Q(0n), h: {List.get(&2, Fl.Block, [x], u) == Some{b} : Maybe<&2, Fl.Block>}) -> Q(u):
-  match u:
-    case 0n:
-      f(some.block(x, b, h))
-    case 1n+(+i):
-      B.none.some(Fl.Block, Q(1n+i), b, h)
 
 def fun.starts(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -dead: Bool, h: Kt.P2({k == k : List<&2, Word(8n)>}, Df.Starts(Fc.Info.args(D.Info.of(ds, k)), dead))) -> R.True(Nat.is_lt(0n, List.length(&2, Bool, Fc.Info.args(D.Info.of(ds, k))))):
   (_, a) = h
@@ -385,8 +310,7 @@ def fun.call(+E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +as: L
   +hd: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>}, first: R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(Cd.Def.fun{k, dead, c}, E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit}),
   has: {List.get(&2, Fl.Block, Fa.Def.call(Nm.Trie.empty{}, as, Cd.Def.fun{k, dead, c}), u) == Some{b} : Maybe<&2, Fl.Block>}) -> Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u}, b):
   +n = List.length(&2, Bool, as)
-  one.get(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, as, Fa.Atoms.levels(n, 0n), n)}, b, u, v => Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, v}, b),
-    e => fun.first(k, dead, c, b, as, E, p, calls, trees, hd, kn, na, first.at(E, k, Cd.Def.fun{k, dead, c}, first), fun.one(E, k, dead, c, as, hd, na), e, within), has)
+  By.nat(u, u2 => @h: {List.get(&2, Fl.Block, [Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, as, Fa.Atoms.levels(n, 0n), n)}], u2) == Some{b} : Maybe<&2, Fl.Block>} -> Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u2}, b), h => fun.first(k, dead, c, b, as, E, p, calls, trees, hd, kn, na, first.at(E, k, Cd.Def.fun{k, dead, c}, first), fun.one(E, k, dead, c, as, hd, na), some.block(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, as, Fa.Atoms.levels(n, 0n), n)}, b, h), within), +i => h => B.none.some(Fl.Block, Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, 1n+i}, b), b, h))(has)
 
 # a function
 def fun.side(s: Nt.Side, +E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +as: List<&2, Bool>, +ns: Nm.Trie<Fc.Info>, +p: Fs.Prog, +u: Nat, +b: Fl.Block, infos: Pr.Infos.are_true(ns, E), calls: S.Entries(E), trees: Pr.Trees(p, E), +kn: Known.name(E, k),
@@ -414,9 +338,7 @@ def run.side(s: Nt.Side, +E: D.Env, +k: List<&2, Word(8n)>, +c: Cd.Code, +as: Li
   +na: {Fc.Info.args(D.Info.of(D.Env.book(E), k)) == as : List<&2, Bool>}, within: Pr.Block.in(b, E, p)) -> Side(s, E, k, Cd.Def.run{k, c}, as, ns, p, u, b):
   match s:
     case Nt.Side.call{}:
-      hd => df => own => first => has => call.done(u, k, c, b, ns, E, p, infos, calls, trees, Df.run.flags(D.Env.book(E), k, k, c, hd), first, Pa.run.fit(k, c, D.Env.defs(E), df), own,
-        get.eq(Fa.Def.call(ns, as, Cd.Def.run{k, c}), Con{Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, C.Code.plain(c, Fa.Place{Nt.Home.def{s, k}, ns}, Pa.Call.levels(), 0n, 1n)}, St.Code.blocks(c, Fa.Place{Nt.Home.def{s, k}, ns}, Pa.Call.levels(), 0n, 1n)}, u, b,
-          Pa.call.all(k, c, ns, as, D.Env.defs(E), df), has), within)
+      hd => +df => +own => first => has => {\{Zero: has2 => run.first(k, c, b, ns, E, p, infos, calls, trees, Df.run.flags(D.Env.book(E), k, k, c, hd), first, Pa.run.fit(k, c, D.Env.defs(E), df), own, some.block(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n)}, b, has2), within); \{Succ: +i => has2 => (%add.back(i, 1n) : Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, _}, b); each.done(Ps.Code.sites(c, Pa.Call.levels(), 0n), St.Code.blocks(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n), i, 1n, b, Nt.Home.def{Nt.Side.call{}, k}, ns, E, p, infos, calls, trees, Pa.each.is(c, Nt.Home.def{Nt.Side.call{}, k}, ns, E, D.Env.defs(E), Pa.Call.levels(), 0n, 1n, False{}, Pa.run.fit(k, c, D.Env.defs(E), df), own), has2, within)); \{}}} : @u2: Nat -> @has2: {List.get(&2, Fl.Block, Con{Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, C.Code.plain(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n)}, St.Code.blocks(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Pa.Call.levels(), 0n, 1n)}, u2) == Some{b} : Maybe<&2, Fl.Block>} -> Pr.Done(p, E, Nt.Fn.def{Nt.Side.call{}, k, u2}, b)}(u, get.eq(Fa.Def.call(ns, as, Cd.Def.run{k, c}), Con{Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, C.Code.plain(c, Fa.Place{Nt.Home.def{s, k}, ns}, Pa.Call.levels(), 0n, 1n)}, St.Code.blocks(c, Fa.Place{Nt.Home.def{s, k}, ns}, Pa.Call.levels(), 0n, 1n)}, u, b, Pa.call.all(k, c, ns, as, D.Env.defs(E), df), has))
     case Nt.Side.value{}:
       hd => df => own => first => has => B.none.some(Fl.Block, Pr.Done(p, E, Nt.Fn.def{s, k, u}, b), b, no.vals(as, u, k, b, no.args(E, k, c, as, hd, na), has))
     case Nt.Side.tree{}:

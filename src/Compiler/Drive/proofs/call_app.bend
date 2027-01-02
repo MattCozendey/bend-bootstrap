@@ -31,6 +31,7 @@ import ./call_state.bend as Cs
 import ./call_calc.bend as Cl
 import ./call_args.bend as Ca
 import ./call_fun.bend as Fu
+import ../../../Shared/proofs/split.bend as By
 
 # The call stays
 # --------------
@@ -192,32 +193,6 @@ def args.snoc(p: Dr.Sym, +d: Bool, +y: Dr.Sym, +t: Dr.Tab, +x: R.Cx, +env: Fl.Va
       Sy.con.use(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Sym.con{a, Dr.Args.snoc(b, d, y)}), Cd.Val.append(z, Arg(d, v))), ws, dp,
         wa => wb => da => db => Sy.con.mk(D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, Dr.Args.snoc(b, d, y)), wa, Cd.Val.append(wb, Arg(d, v)), da, args.snoc(b, d, y, t, x, env, r, tb, wb, v, db, dy)))
 
-# A call of a def on a list of arguments
-# --------------------------------------
-
-def pap.not(d: Bool, e: Bool, -kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -ws: Cd.Val, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: {Nt.Bool.is_eq(d, e) == False{} : Bool}) -> {Cd.Step.app(kd, d, Cd.Val.pap{k, e, ws}, v, gs) == Cd.Step.stuck{} : Cd.Step}:
-  match d e:
-    case True{} True{}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.pap{k, d, ws}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case False{} False{}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.pap{k, d, ws}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-
-def pap.yes(d: Bool, e: Bool, +kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -ws: Cd.Val, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: {Nt.Bool.is_eq(d, e) == True{} : Bool}) ->
-  {Cd.Step.app(kd, d, Cd.Val.pap{k, e, ws}, v, gs) == Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ws, Arg(d, v)), gs) : Cd.Step}:
-  match d e:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      K.ff({Cd.Step.app(kd, d, Cd.Val.pap{k, e, ws}, v, gs) == Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ws, Arg(d, v)), gs) : Cd.Step}, h)
-    case False{} True{}:
-      K.ff({Cd.Step.app(kd, d, Cd.Val.pap{k, e, ws}, v, gs) == Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(ws, Arg(d, v)), gs) : Cd.Step}, h)
-
 # f is the def k on the list ws of arguments, and p2 is this list with y
 def pap.when(b: Bool, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +ws: Cd.Val, +v: Cd.Val,
   +gs: List<&2, Cd.Frame>, +s: At(d, f, y, fs, x, r, n, Cd.Val.pap{k, e, ws}, v, gs), +p2: Dr.Sym, +b2: R.Is(D.Sym.den(R.Cx.defs(x), r, p2), Cd.Val.append(ws, Arg(d, v))), own: R.Ctx.own(cx, R.Cx.env(x)), +kn: Ca.Known(Dr.Ctx.info(cx, k), R.Cx.env(x), k), w: R.Fine(x, n),
@@ -233,19 +208,9 @@ def pap.when(b: Bool, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +
       +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(Wo.in(ws), Wo.one(v)), fw), 2n, R.Hands(xs, gs), m, L.le([Wo.one(xs), Wo.in(ws), Wo.one(v), fw], [L.F{L.V{0n}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{2n}}}}], L.P{L.P{L.V{0n}, L.V{3n}}, L.C{0n}}, L.P{L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, L.C{2n}}, (Wo.snoc.le(ws, d, v), {==}))) : R.Held(x, n, 2n, R.Hands(xs, gs))}
       St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.args.as(cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2), x, env), h,
         tb => _ => went => _ => tk => pl => Ca.args.ok(cx, k, p2, fs, t, o, x, env, r, n, Cs.st.args(k, p2, fs, t, o, x, env, r, n, tb, gs, a, xs, b2,
-          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, pap.yes(d, e, R.Cx.defs(x), k, ws, v, gs, eb)), went, m2, tk, pl), own, kn, w))
+          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.pap{k, e, ws}, v, gs), Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, gs), k0, {\{True: \{True: h3 => {==}; \{False: h3 => K.ff({Cd.Step.app(R.Cx.defs(x), True{}, Cd.Val.pap{k, False{}, ws}, v, gs) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Cd.Val.append(ws, Arg(True{}, v)), gs) : Cd.Step}, h3); \{}}}; \{False: \{False: h3 => {==}; \{True: h3 => K.ff({Cd.Step.app(R.Cx.defs(x), False{}, Cd.Val.pap{k, True{}, ws}, v, gs) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Cd.Val.append(ws, Arg(False{}, v)), gs) : Cd.Step}, h3); \{}}}; \{}}} : @d3: Bool -> @e3: Bool -> @h3: {Nt.Bool.is_eq(d3, e3) == True{} : Bool} -> {Cd.Step.app(R.Cx.defs(x), d3, Cd.Val.pap{k, e3, ws}, v, gs) == Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Cd.Val.append(ws, Arg(d3, v)), gs) : Cd.Step}}(d, e, eb)), went, m2, tk, pl), own, kn, w))
     case False{}:
-      stuck.ok(d, f, y, fs, x, env, r, n, Cd.Val.pap{k, e, ws}, v, gs, s, pap.not(d, e, R.Cx.defs(x), k, ws, v, gs, eb))
-
-# A call of a function whose code is known
-# ----------------------------------------
-
-def cell.le(n: Nat) -> Ki.Le(n, Sp.Cell.words(n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+m):
-      Ki.le.up(m, m, Ki.le.refl(m))
+      stuck.ok(d, f, y, fs, x, env, r, n, Cd.Val.pap{k, e, ws}, v, gs, s, {\{True: \{True: h2 => K.ft({Cd.Step.app(R.Cx.defs(x), True{}, Cd.Val.pap{k, True{}, ws}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h2); \{False: h2 => {==}; \{}}}; \{False: \{False: h2 => K.ft({Cd.Step.app(R.Cx.defs(x), False{}, Cd.Val.pap{k, False{}, ws}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h2); \{True: h2 => {==}; \{}}}; \{}}} : @d2: Bool -> @e2: Bool -> @h2: {Nt.Bool.is_eq(d2, e2) == False{} : Bool} -> {Cd.Step.app(R.Cx.defs(x), d2, Cd.Val.pap{k, e2, ws}, v, gs) == Cd.Step.stuck{} : Cd.Step}}(d, e, eb))
 
 def snoc.one(+u: Nat, +v: Cd.Val) -> Ki.Le(Wo.all(Sy.one(v)), Nat.add(u, 1n+Wo.one(v))):
   Ki.le.trans(Wo.all(Sy.one(v)), 1n+Wo.one(v), Nat.add(u, 1n+Wo.one(v)), Wo.all.one(v), Ki.le.after(u, 1n+Wo.one(v)))
@@ -275,29 +240,6 @@ def snoc.all(us: Cd.Val, +v: Cd.Val) -> Ki.Le(Wo.all(Cd.Val.snoc(us, v)), Nat.ad
     case Cd.Val.nil{}:
       snoc.one(Wo.all(us), v)
 
-def fun.not(d: Bool, e: Bool, -kd: List<&2, Cd.Def>, -c: Cd.Code, -us: Cd.Val, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: {Nt.Bool.is_eq(d, e) == False{} : Bool}) -> {Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}:
-  match d e:
-    case True{} True{}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.fun{d, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case False{} False{}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.fun{d, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-
-def fun.yes(d: Bool, e: Bool, -kd: List<&2, Cd.Def>, -c: Cd.Code, -us: Cd.Val, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: {Nt.Bool.is_eq(d, e) == True{} : Bool}) ->
-  {Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(us, v), gs}} : Cd.Step}:
-  match d e:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      K.ff({Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(us, v), gs}} : Cd.Step}, h)
-    case False{} True{}:
-      K.ff({Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(us, v), gs}} : Cd.Step}, h)
-
 # f is the function of the code c with the values vs
 def fun.when(b: Bool, +d: Bool, +e: Bool, +c: Cd.Code, +vs: List<&2, Dr.Sym>, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +us: Cd.Val, +v: Cd.Val,
   +gs: List<&2, Cd.Frame>, +s: At(d, f, y, fs, x, r, n, Cd.Val.fun{e, c, us}, v, gs), +dv: R.Is(D.Syms.den(R.Cx.defs(x), r, vs), us), +eb: {Nt.Bool.is_eq(d, e) == b : Bool}) ->
@@ -312,12 +254,12 @@ def fun.when(b: Bool, +d: Bool, +e: Bool, +c: Cd.Code, +vs: List<&2, Dr.Sym>, +f
       +es = Cd.Val.snoc(us, v)
       +w = Wo.one(Cd.Val.fun{e, c, us})
       +m2 = {Wo.held.by(x, n, 0n, Nat.add(Nat.add(w, Wo.one(v)), fw), 4n, R.Gives(es, gs), m,
-        L.le([Wo.all(es), Wo.all(us), Wo.one(v), fw, w], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, L.F{L.V{1n}, L.V{4n}}], L.P{L.P{L.V{0n}, L.V{3n}}, L.C{0n}}, L.P{L.P{L.P{L.V{4n}, L.V{2n}}, L.V{3n}}, L.C{4n}}, (snoc.all(us, v), (cell.le(Wo.all(us)), {==})))) : R.Held(x, n, 4n, R.Gives(es, gs))}
+        L.le([Wo.all(es), Wo.all(us), Wo.one(v), fw, w], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, L.F{L.V{1n}, L.V{4n}}], L.P{L.P{L.V{0n}, L.V{3n}}, L.C{0n}}, L.P{L.P{L.P{L.V{4n}, L.V{2n}}, L.V{3n}}, L.C{4n}}, (snoc.all(us, v), (By.nat(Wo.all(us), n2 => Ki.Le(n2, Sp.Cell.words(n2)), {==}, +m3 => Ki.le.up(m3, m3, Ki.le.refl(m3))), {==})))) : R.Held(x, n, 4n, R.Gives(es, gs))}
       St.ok.use(Dr.Run.app{d, f, y}, fs, t, o, x, env, r, n, R.Right(Dr.St.enter(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, c, Dr.Syms.snoc(vs, y)), x, env), h,
         tb => _ => went => _ => tk => pl => (r, (n, Cs.enter.ok(Dr.Run.app{d, f, y}, c, Dr.Syms.snoc(vs, y), fs, t, o, x, env, r, n, tb, gs, a, es, Sy.syms.snoc(vs, y, R.Cx.defs(x), r, us, v, dv, dy),
-          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.fun{e, c, us}, v, gs), Cd.Step.next{Cd.State{c, es, gs}}, k0, fun.yes(d, e, R.Cx.defs(x), c, us, v, gs, eb)), went, m2, tk, pl))))
+          Equal.trans(Cd.Step, R.Cx.at(x, n), Cd.Step.app(R.Cx.defs(x), d, Cd.Val.fun{e, c, us}, v, gs), Cd.Step.next{Cd.State{c, es, gs}}, k0, {\{True: \{True: h3 => {==}; \{False: h3 => K.ff({Cd.Step.app(R.Cx.defs(x), True{}, Cd.Val.fun{False{}, c, us}, v, gs) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(us, v), gs}} : Cd.Step}, h3); \{}}}; \{False: \{False: h3 => {==}; \{True: h3 => K.ff({Cd.Step.app(R.Cx.defs(x), False{}, Cd.Val.fun{True{}, c, us}, v, gs) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(us, v), gs}} : Cd.Step}, h3); \{}}}; \{}}} : @d3: Bool -> @e3: Bool -> @h3: {Nt.Bool.is_eq(d3, e3) == True{} : Bool} -> {Cd.Step.app(R.Cx.defs(x), d3, Cd.Val.fun{e3, c, us}, v, gs) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(us, v), gs}} : Cd.Step}}(d, e, eb)), went, m2, tk, pl))))
     case False{}:
-      stuck.ok(d, f, y, fs, x, env, r, n, Cd.Val.fun{e, c, us}, v, gs, s, fun.not(d, e, R.Cx.defs(x), c, us, v, gs, eb))
+      stuck.ok(d, f, y, fs, x, env, r, n, Cd.Val.fun{e, c, us}, v, gs, s, {\{True: \{True: h2 => K.ft({Cd.Step.app(R.Cx.defs(x), True{}, Cd.Val.fun{True{}, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h2); \{False: h2 => {==}; \{}}}; \{False: \{False: h2 => K.ft({Cd.Step.app(R.Cx.defs(x), False{}, Cd.Val.fun{False{}, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h2); \{True: h2 => {==}; \{}}}; \{}}} : @d2: Bool -> @e2: Bool -> @h2: {Nt.Bool.is_eq(d2, e2) == False{} : Bool} -> {Cd.Step.app(R.Cx.defs(x), d2, Cd.Val.fun{e2, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}}(d, e, eb))
 
 # A call of a def by its name
 # ---------------------------
@@ -348,20 +290,6 @@ def flags.of(i: Maybe<&2, Fc.Info>, -E: D.Env, -k: List<&2, Word(8n)>, +e: Bool,
       %Equal.sym(List<&2, Bool>, ds, Con{e, rest}, Equal.trans(List<&2, Bool>, ds, Fc.Info.args(D.Info.of(D.Env.book(E), k)), Con{e, rest},
         Equal.sym(List<&2, Bool>, Fc.Info.args(D.Info.of(D.Env.book(E), k)), ds, Equal.cong(Maybe<&2, Fc.Info>, List<&2, Bool>, z => Fc.Info.args(z), D.Info.of(D.Env.book(E), k), i, kn)), q)) : Flags(_, e)
       {==}
-
-def glo.ok(ds: List<&2, Bool>, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +v: Cd.Val,
-  +gs: List<&2, Cd.Frame>, +s: At(d, f, y, fs, x, r, n, Cd.Val.pap{k, e, Cd.Val.nil{}}, v, gs), fl: Flags(ds, e), own: R.Ctx.own(cx, R.Cx.env(x)), +kn: Ca.Known(Dr.Ctx.info(cx, k), R.Cx.env(x), k), w: R.Fine(x, n)) ->
-  R.Act.is(Dr.St.call.glo(ds, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k, y), x, env):
-  match ds:
-    case Nil{}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, Cd.Val.pap{k, e, Cd.Val.nil{}}, v, gs, s)
-    case Con{+e2, _}:
-      (_, s1) = s
-      (_, s2) = s1
-      (dy, _) = s2
-      +p2 = {Dr.Sym.con{Dr.Sym.quan(d), Dr.Sym.con{y, Dr.Sym.nil()}} : Dr.Sym}
-      %Equal.sym(Bool, e2, e, fl) : R.Act.is(Dr.Act.when(Nt.Bool.is_eq(d, _), u => Dr.St.args.as(cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k, p2)), x, env)
-      pap.when(Nt.Bool.is_eq(d, e), cx, d, e, f, y, fs, t, o, x, env, r, n, h, k, Cd.Val.nil{}, v, gs, s, p2, snoc.first(d, y, R.Cx.defs(x), r, Cd.Val.nil{}, v, dy, {==}), own, kn, w, {==})
 
 # the call of a def on some of its arguments (Dr.St.call.pap)
 def part.ok(stays: Bool, +cx: Dr.Ctx, +d: Bool, +e: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +k: List<&2, Word(8n)>, +ws: Cd.Val, +v: Cd.Val,
@@ -533,80 +461,74 @@ def name.ok(nd: Dr.Node, so: Dr.Sort, +at: Maybe<&2, Fl.Atom>, +up: Maybe<&2, Na
     case Dr.Node.pick{_, _, _, _, _} Dr.Sort.num{+b}:
       no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.sort.no(so, at, x, i, env, u, {==}, sd))
 
-def imm.ok(w: Fl.Val, +cx: Dr.Ctx, +d: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>,
-  +s: At(d, f, y, fs, x, r, n, u, v, gs), li: R.Is(D.Imm.den(R.Cx.defs(x), w), u), own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k), fine: R.Fine(x, n)) ->
-  R.Act.is(Dr.St.call.of(Dr.Look.imm{w}, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env):
-  match w:
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k, 0n}, Fl.Val.nil{}}:
-      glo.use(Cd.Def.find(R.Cx.defs(x), k), z => @+s: At(d, f, y, fs, x, r, n, z, v, gs) -> @+kn: Ca.Known(Dr.Ctx.info(cx, k), R.Cx.env(x), k) ->
-          R.Act.is(Dr.St.call.glo(Fc.Info.args(Dr.Ctx.info(cx, k)), cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k, y), x, env), u, li,
-        j => e => c => q => s => kn => Ki.p2.use({j == k : List<&2, Word(8n)>}, Df.Starts(Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k)), e),
-          R.Act.is(Dr.St.call.glo(Fc.Info.args(Dr.Ctx.info(cx, k)), cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k, y), x, env), Df.fun.flags(D.Env.book(R.Cx.env(x)), k, j, e, c, q),
-          jk => fl => glo.ok(Fc.Info.args(Dr.Ctx.info(cx, k)), cx, d, e, f, y, fs, t, o, x, env, r, n, h, k, v, gs, (%jk : At(d, f, y, fs, x, r, n, Cd.Val.pap{_, e, Cd.Val.nil{}}, v, gs); s),
-            flags.of(Dr.Ctx.info(cx, k), R.Cx.env(x), k, e, kn, fl), own, kn, fine)))(s, kc(k))
-    case Fl.Val.fun{Nt.Fn.rt{_}, _}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.tree{}, _, _}, _}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.call{}, _, _}, _}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 1n+_}, _}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.lab{_}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.rfl{}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.opq{}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.tup{_, _, _}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.ctor{_, _}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.nat{_}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.u32{_}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.word{_, _}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.odd{_}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.exp{_, _}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.con{_, _}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.fun{_, _}}:
-      tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
-    case Fl.Val.lab{+a}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.rfl{}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.opq{}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.tup{+a, +b, +c}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(Fl.Val.tup{a, b, c}, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.ctor{+a, +b}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.nat{+a}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.u32{+a}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.word{+a, +b}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.odd{+a}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.exp{+a, +b}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.nil{}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-    case Fl.Val.con{+a, +b}:
-      no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(w, R.Cx.defs(x), u, li, {==}))
-
 def look.ok(l: Dr.Look, +cx: Dr.Ctx, +d: Bool, +f: Dr.Sym, +y: Dr.Sym, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, x, env, r, n), +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>,
   +s: At(d, f, y, fs, x, r, n, u, v, gs), li: T.Look.is(l, f, x, env, r, u), own: R.Ctx.own(cx, R.Cx.env(x)), kc: @+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k), w: R.Fine(x, n)) ->
   R.Act.is(Dr.St.call.of(l, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, y), x, env):
   match l:
     case Dr.Look.imm{+a}:
-      imm.ok(a, cx, d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s, li, own, kc, w)
+      match a:
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, +k2, 0n}, Fl.Val.nil{}}:
+          glo.use(Cd.Def.find(R.Cx.defs(x), k2), z => @+s2: At(d, f, y, fs, x, r, n, z, v, gs) -> @+kn2: Ca.Known(Dr.Ctx.info(cx, k2), R.Cx.env(x), k2) ->
+              R.Act.is(Dr.St.call.glo(Fc.Info.args(Dr.Ctx.info(cx, k2)), cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k2, y), x, env), u, li,
+            j => +e3 => c => q2 => +s2 => kn2 => Ki.p2.use({j == k2 : List<&2, Word(8n)>}, Df.Starts(Fc.Info.args(D.Info.of(D.Env.book(R.Cx.env(x)), k2)), e3),
+              R.Act.is(Dr.St.call.glo(Fc.Info.args(Dr.Ctx.info(cx, k2)), cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k2, y), x, env), Df.fun.flags(D.Env.book(R.Cx.env(x)), k2, j, e3, c, q2),
+              +jk => fl => {\{Nil: +s3 => fl2 => tail.ok(d, f, y, fs, t, o, x, env, r, n, h, Cd.Val.pap{k2, e3, Cd.Val.nil{}}, v, gs, s3); \{Con: +e2 => _ => \{Tuple: +w1195 => \{Tuple: +w1196 => \{Tuple: +dy => +w1197 => fl2 => (+p2 = {Dr.Sym.con{Dr.Sym.quan(d), Dr.Sym.con{y, Dr.Sym.nil()}} : Dr.Sym}; %Equal.sym(Bool, e2, e3, fl2) : R.Act.is(Dr.Act.when(Nt.Bool.is_eq(d, _), u2 => Dr.St.args.as(cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, k2, p2)), x, env); pap.when(Nt.Bool.is_eq(d, e3), cx, d, e3, f, y, fs, t, o, x, env, r, n, h, k2, Cd.Val.nil{}, v, gs, (w1195, (w1196, (dy, w1197))), p2, snoc.first(d, y, R.Cx.defs(x), r, Cd.Val.nil{}, v, dy, {==}), own, kn2, w, {==})); \{}}; \{}}; \{}}; \{}}} : @ds2: List<&2, Bool> -> @+s3: At(d, f, y, fs, x, r, n, Cd.Val.pap{k2, e3, Cd.Val.nil{}}, v, gs) -> @fl2: Flags(ds2, e3) -> R.Act.is(Dr.St.call.glo(ds2, cx, Dr.St{Dr.Run.app{d, f, y}, fs, t, o}, d, f, k2, y), x, env)}(Fc.Info.args(Dr.Ctx.info(cx, k2)), (%jk : At(d, f, y, fs, x, r, n, Cd.Val.pap{_, e3, Cd.Val.nil{}}, v, gs); s2), flags.of(Dr.Ctx.info(cx, k2), R.Cx.env(x), k2, e3, kn2, fl))))(s, kc(k2))
+        case Fl.Val.fun{Nt.Fn.rt{_}, _}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.tree{}, _, _}, _}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.call{}, _, _}, _}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 1n+_}, _}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.lab{_}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.rfl{}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.opq{}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.tup{_, _, _}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.ctor{_, _}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.nat{_}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.u32{_}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.word{_, _}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.odd{_}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.exp{_, _}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.con{_, _}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.fun{Nt.Fn.def{Nt.Side.value{}, _, 0n}, Fl.Val.fun{_, _}}:
+          tail.ok(d, f, y, fs, t, o, x, env, r, n, h, u, v, gs, s)
+        case Fl.Val.lab{+a2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.rfl{}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.opq{}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.tup{+a2, +b2, +c}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(Fl.Val.tup{a2, b2, c}, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.ctor{+a2, +b2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.nat{+a2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.u32{+a2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.word{+a2, +b2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.odd{+a2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.exp{+a2, +b2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.nil{}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
+        case Fl.Val.con{+a2, +b2}:
+          no.ok(d, f, y, fs, x, env, r, n, u, v, gs, s, Fu.imm.no(a, R.Cx.defs(x), u, li, {==}))
     case Dr.Look.con{_, _}:
       (+a, l1) = li
       (+b, l2) = l1

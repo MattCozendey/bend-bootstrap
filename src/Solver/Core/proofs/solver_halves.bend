@@ -15,6 +15,7 @@ import ./solver_search.bend as Se
 import ./conv_sucs.bend as Cs
 import ./store_loose.bend as Lo
 import ./top_nums.bend as Tn
+import ../../../Shared/proofs/split.bend as By
 
 # The steps of the search
 # =======================
@@ -136,17 +137,10 @@ def less(+a: U32, +f: U32, h1: Is(Nat.is_le(1n, U32.to_nat(a))), +h: Is(U32.is_l
 def lt_is(+u: U32) -> {U32.is_lt(0, u) == Nat.is_lt(0n, U32.to_nat(u)) : Bool}:
   Lo.lt_nat(0, u)
 
-def no_nat(n: Nat, h: Is(Nat.is_le(n, 0n))) -> No(Nat.is_lt(0n, n)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+n:
-      K.ff(No(Nat.is_lt(0n, 1n+n)), h)
-
 # with no step there is no fuel
 def no_fuel(+u: U32, h: Is(Nat.is_le(U32.to_nat(u), 0n))) -> No(U32.is_lt(0, u)):
   %Equal.sym(Bool, U32.is_lt(0, u), Nat.is_lt(0n, U32.to_nat(u)), lt_is(u)) : No(_)
-  no_nat(U32.to_nat(u), h)
+  By.nat(U32.to_nat(u), n => @h2: Is(Nat.is_le(n, 0n)) -> No(Nat.is_lt(0n, n)), h2 => {==}, n => h2 => K.ff(No(Nat.is_lt(0n, 1n+(1n+n))), h2))(h)
 
 # No fuel, or nothing to search for
 # ---------------------------------
@@ -154,15 +148,8 @@ def no_fuel(+u: U32, h: Is(Nat.is_le(U32.to_nat(u), 0n))) -> No(U32.is_lt(0, u))
 def clash(-G: Type, -b: Bool, h0: No(b), h1: Is(b)) -> G:
   K.ff(G, (%h0 : Is(_); h1))
 
-def zero_nat(n: Nat, h: No(Nat.is_lt(0n, n))) -> {n == 0n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+n:
-      K.ft({1n+n == 0n : Nat}, h)
-
 def is_zero(+u: U32, h: No(U32.is_lt(0, u))) -> {U32.to_nat(u) == 0n : Nat}:
-  zero_nat(U32.to_nat(u), (%lt_is(u) : No(_); h))
+  {\{Zero: h2 => {==}; \{Succ: n2 => h2 => K.ft({1n+n2 == 0n : Nat}, h2); \{}}} : @n3: Nat -> @h2: No(Nat.is_lt(0n, n3)) -> {n3 == 0n : Nat}}(U32.to_nat(u), (%lt_is(u) : No(_); h))
 
 # with no fuel in the first part
 def none_first(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: No(U32.is_lt(0, f))) -> {g == k : U32}:
@@ -205,18 +192,13 @@ def with_count(c: V.Compiled, -u: V.Turn) -> {F.Compiled.count(T.Compiled.with(c
     case V.Compiled{_, _, _, _, _, _, _, _}:
       {==}
 
-def with_turns(c: V.Compiled, -u: V.Turn) -> {T.Compiled.turns(T.Compiled.with(c, u)) == T.Turns.put(T.Compiled.turns(c), u) : List<&2, V.Turn>}:
-  match c:
-    case V.Compiled{_, _, _, _, _, _, _, _}:
-      {==}
-
 def Later(c: V.Compiled, t: V.Turn, f: U32) -> V.Compiled:
   T.Compiled.with(c, T.Turn.pay(t, f))
 
 def again(+c: V.Compiled, +t: V.Turn, +f: U32, +qs: List<&2, S.Question>, e: {T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)) == Some{t} : Maybe<&2, V.Turn>}) ->
   {T.Turns.pick(T.Compiled.asks(Later(c, t, f), qs), T.Compiled.turns(Later(c, t, f))) == Some{T.Turn.pay(t, f)} : Maybe<&2, V.Turn>}:
   %Equal.sym(Asks(), T.Compiled.asks(Later(c, t, f), qs), T.Compiled.asks(c, qs), with_asks(c, T.Turn.pay(t, f), qs)) : {T.Turns.pick(_, T.Compiled.turns(Later(c, t, f))) == Some{T.Turn.pay(t, f)} : Maybe<&2, V.Turn>}
-  %Equal.sym(List<&2, V.Turn>, T.Compiled.turns(Later(c, t, f)), T.Turns.put(T.Compiled.turns(c), T.Turn.pay(t, f)), with_turns(c, T.Turn.pay(t, f))) : {T.Turns.pick(T.Compiled.asks(c, qs), _) == Some{T.Turn.pay(t, f)} : Maybe<&2, V.Turn>}
+  %Equal.sym(List<&2, V.Turn>, T.Compiled.turns(Later(c, t, f)), T.Turns.put(T.Compiled.turns(c), T.Turn.pay(t, f)), {\{V.Compiled: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @c2: V.Compiled -> {T.Compiled.turns(T.Compiled.with(c2, T.Turn.pay(t, f))) == T.Turns.put(T.Compiled.turns(c2), T.Turn.pay(t, f)) : List<&2, V.Turn>}}(c)) : {T.Turns.pick(T.Compiled.asks(c, qs), _) == Some{T.Turn.pay(t, f)} : Maybe<&2, V.Turn>}
   Q.pick_again(T.Compiled.asks(c, qs), T.Compiled.turns(c), t, f, e)
 
 def add_zero(a: Nat, -b: Nat, e: {b == 0n : Nat}) -> {Nat.add(a, b) == a : Nat}:
@@ -253,14 +235,7 @@ def none_steps(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> 
 def some_steps(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, -h: F.Held<X>) -> Steps(~X, ~make, ~edit, ~propose, ~steps, 0, c, Some{h}):
   +d => ed => asks => u => {==}
 
-def some_add(a: Nat, -b: Nat, h: Is(Nat.is_lt(0n, a))) -> Is(Nat.is_lt(0n, Nat.add(a, b))):
-  match a:
-    case 0n:
-      K.ff(Is(Nat.is_lt(0n, b)), h)
-    case 1n+a:
-      {==}
-
 def first_lt(+f: U32, +g: U32, +k: U32, ek: Fu.Sum(k, f, g), h: Is(U32.is_lt(0, f))) -> Is(U32.is_lt(0, k)):
   %Equal.sym(Bool, U32.is_lt(0, k), Nat.is_lt(0n, U32.to_nat(k)), lt_is(k)) : Is(_)
   %Equal.sym(Nat, U32.to_nat(k), Nat.add(U32.to_nat(f), U32.to_nat(g)), ek) : Is(Nat.is_lt(0n, _))
-  some_add(U32.to_nat(f), U32.to_nat(g), (%lt_is(f) : Is(_); h))
+  By.nat(U32.to_nat(f), a => @h2: Is(Nat.is_lt(0n, a)) -> Is(Nat.is_lt(0n, Nat.add(a, U32.to_nat(g)))), h2 => K.ff(Is(Nat.is_lt(0n, U32.to_nat(g))), h2), a => h2 => {==})((%lt_is(f) : Is(_); h))

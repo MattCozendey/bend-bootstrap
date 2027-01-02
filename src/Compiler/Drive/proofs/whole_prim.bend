@@ -17,6 +17,7 @@ import ../../Code/proofs/book.bend as Bo
 import ../../Naive/spec.bend as Sp
 import ./den.bend as D
 import ./call_num.bend as Nu
+import ../../../Shared/proofs/split.bend as By
 
 # Values that are whole
 # ---------------------
@@ -40,29 +41,14 @@ def Def.may(m: Maybe<&2, Cd.Def>) -> Maybe<&2, Cd.Def>:
     case None{}:
       m
 
-def name.whole(d: Cd.Def) -> {Cd.Def.name(Cd.Def.whole(d)) == Cd.Def.name(d) : List<&2, Word(8n)>}:
-  match d:
-    case Cd.Def.fun{_, _, _}:
-      {==}
-    case Cd.Def.run{_, _}:
-      {==}
-
-def find.at(b: Bool, +d: Cd.Def, rest: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, rec: {Cd.Def.find(W.Defs.whole(rest), k) == Def.may(Cd.Def.find(rest, k)) : Maybe<&2, Cd.Def>}) ->
-  {Cd.Def.find.if(b, Cd.Def.whole(d), u => Cd.Def.find(W.Defs.whole(rest), k)) == Def.may(Cd.Def.find.if(b, d, u => Cd.Def.find(rest, k))) : Maybe<&2, Cd.Def>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      rec
-
 # the def k of the whole code is the whole of the def k
 def find.whole(kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {Cd.Def.find(W.Defs.whole(kd), k) == Def.may(Cd.Def.find(kd, k)) : Maybe<&2, Cd.Def>}:
   match kd:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Cd.Def.whole(d)), Cd.Def.name(d), name.whole(d)) : {Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(W.Defs.whole(rest), k)) == Def.may(Cd.Def.find(kd, k)) : Maybe<&2, Cd.Def>}
-      find.at(Sd.Name.is_eq(Cd.Def.name(d), k), d, rest, k, find.whole(rest, k))
+      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Cd.Def.whole(d)), Cd.Def.name(d), {\{Cd.Def.fun: _ => _ => _ => {==}; \{Cd.Def.run: _ => _ => {==}; \{}}} : @d2: Cd.Def -> {Cd.Def.name(Cd.Def.whole(d2)) == Cd.Def.name(d2) : List<&2, Word(8n)>}}(d)) : {Cd.Def.find.if(Sd.Name.is_eq(_, k), Cd.Def.whole(d), u => Cd.Def.find(W.Defs.whole(rest), k)) == Def.may(Cd.Def.find(kd, k)) : Maybe<&2, Cd.Def>}
+      By.bool(Sd.Name.is_eq(Cd.Def.name(d), k), b => {Cd.Def.find.if(b, Cd.Def.whole(d), u2 => Cd.Def.find(W.Defs.whole(rest), k)) == Def.may(Cd.Def.find.if(b, d, u2 => Cd.Def.find(rest, k))) : Maybe<&2, Cd.Def>}, {==}, find.whole(rest, k))
 
 # a run of the whole code from the whole of a place whose kinds hold is the whole of the run (Build/proofs/whole.bend's run.go)
 def run.whole(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: Kc.Dfs(kd, kd), +w: Kc.Wp(s, kd)) ->
@@ -123,27 +109,6 @@ def lwords.all(b: Cd.Val, +n: Nat, +r: Nat) -> {Sp.List.words(W.Val.all(b), n, r
     case Cd.Val.con{_, _}:
       {==}
 
-def ewords.all(a: Cd.Val, +n: Nat, +r: Nat) -> {Sp.Entry.words(W.Val.all(a), n, r) == Sp.Entry.words(a, n, r) : Nat}:
-  match a:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
 # the whole of a value holds as many words
 def vwords.all(v: Cd.Val, +env: Bool) -> {Sp.Val.words(W.Val.all(v), env) == Sp.Val.words(v, env) : Nat}:
   match v env:
@@ -163,7 +128,7 @@ def vwords.all(v: Cd.Val, +env: Bool) -> {Sp.Val.words(W.Val.all(v), env) == Sp.
     case Cd.Val.con{+a, +b} True{}:
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), False{}), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {Sp.Entry.words(W.Val.all(a), _, Sp.Val.words(W.Val.all(b), env)) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), env), Sp.Val.words(b, env), vwords.all(b, env)) : {Sp.Entry.words(W.Val.all(a), Sp.Val.words(a, False{}), _) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
-      ewords.all(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env))
+      {\{Cd.Val.nil: {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @a2: Cd.Val -> {Sp.Entry.words(W.Val.all(a2), Sp.Val.words(a, False{}), Sp.Val.words(b, env)) == Sp.Entry.words(a2, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}}(a)
     case Cd.Val.con{+a, +b} False{}:
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), env), Sp.Val.words(a, env), vwords.all(a, env)) : {Sp.List.words(W.Val.all(b), _, Sp.Val.words(W.Val.all(b), env)) == Sp.List.words(b, Sp.Val.words(a, env), Sp.Val.words(b, env)) : Nat}
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), env), Sp.Val.words(b, env), vwords.all(b, env)) : {Sp.List.words(W.Val.all(b), Sp.Val.words(a, env), _) == Sp.List.words(b, Sp.Val.words(a, env), Sp.Val.words(b, env)) : Nat}

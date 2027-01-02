@@ -18,6 +18,7 @@ import ./val_kit.bend as K
 import ./act_spec.bend as A
 import ./name_const.bend as C
 import ./name_pair.bend as N
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -33,13 +34,6 @@ def Lit.is(m: Maybe<&2, Fl.Val>, in: Bool, +kd: List<&2, Cd.Def>, -v: Cd.Val) ->
     case None{} _:
       Unit
 
-def lit.end(ok: Bool, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, e: {Sd.Name.is_eq(k, Pg.Program.name.unit()) == ok : Bool}) -> Lit.is(Fc.Fields.end(ok), True{}, kd, Cd.Val.lab{k}):
-  match ok:
-    case True{}:
-      (Cd.Val.nil{}, ({==}, (%K.name.eq(k, Pg.Program.name.unit(), e) : {Cd.Val.lab{_} == Cd.Val.lab{k} : Cd.Val}; {==})))
-    case False{}:
-      Unit{}
-
 def lit.con(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +kd: List<&2, Cd.Def>, +a: Cd.Val, -b: Cd.Val, h: Lit.is(m, False{}, kd, a), g: Lit.is(n, True{}, kd, b)) ->
   Lit.is(Fc.Fields.con(m, n), True{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, a, b}):
   match m n:
@@ -52,40 +46,17 @@ def lit.con(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, +kd: List<&2, Cd.Def>, +
     case None{} _:
       Unit{}
 
-def lit.flat(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +vs: Fl.Val, +kd: List<&2, Cd.Def>, -b: Cd.Val, e: {Fc.Val.flat(Fl.Val.pack(k, vs)) == m : Maybe<&2, Fl.Val>}, g: Lit.is(Some{vs}, True{}, kd, b)) ->
-  Lit.is(m, False{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, b}):
-  match m:
-    case None{}:
-      Unit{}
-    case Some{value}:
-      match g:
-        case Tuple{fst, snd}:
-          match snd:
-            case Tuple{fst1, snd1}:
-              %snd1 :
-                {D.Imm.den(kd, value) == Some{Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, _}} : Maybe<&2, Cd.Val>}
-              C.flat.pack(k, vs, kd, value, fst, e, fst1)
-
-def lit.ctor(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +kd: List<&2, Cd.Def>, -b: Cd.Val, g: Lit.is(m, True{}, kd, b)) ->
-  Lit.is(Maybe.bind(&2, Fl.Val, Fl.Val, m, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), False{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, b}):
-  match m:
-    case None{}:
-      Unit{}
-    case Some{value}:
-      +value = value
-      lit.flat(Maybe.bind(&2, Fl.Val, Fl.Val, Some{value}, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), k, value, kd, b, {==}, g)
-
 # what Face says of a constant
 def lit.const(v: Cd.Val, in: Bool, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.const(v, in), in, kd, v):
   match v in:
     case Cd.Val.lab{+k} True{}:
-      lit.end(Sd.Name.is_eq(k, Pg.Program.name.unit()), k, kd, {==})
+      By.bool.of(Sd.Name.is_eq(k, Pg.Program.name.unit()), ok => Lit.is(Fc.Fields.end(ok), True{}, kd, Cd.Val.lab{k}), e => (Cd.Val.nil{}, ({==}, (%K.name.eq(k, Pg.Program.name.unit(), e) : {Cd.Val.lab{_} == Cd.Val.lab{k} : Cd.Val}; {==}))), e => Unit{})
     case Cd.Val.lab{_} False{}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b} True{}:
       lit.con(Fc.Lit.const(a, False{}), Fc.Lit.const(b, in), kd, a, b, lit.const(a, False{}, kd), lit.const(b, in, kd))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, +b} False{}:
-      lit.ctor(Fc.Lit.const(b, True{}), k, kd, b, lit.const(b, True{}, kd))
+      By.maybe(Fl.Val, Fc.Lit.const(b, True{}), m => @g: Lit.is(m, True{}, kd, b) -> Lit.is(Maybe.bind(&2, Fl.Val, Fl.Val, m, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), False{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, b}), g => Unit{}, value => g => (+value = value; {\{None: e2 => g2 => Unit{}; \{Some: value2 => e2 => \{Tuple: fst => \{Tuple: fst1 => snd1 => (%snd1 : {D.Imm.den(kd, value2) == Some{Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, _}} : Maybe<&2, Cd.Val>}; C.flat.pack(k, value, kd, value2, fst, e2, fst1)); \{}}; \{}}; \{}}} : @m2: Maybe<&2, Fl.Val> -> @e2: {Fc.Val.flat(Fl.Val.pack(k, value)) == m2 : Maybe<&2, Fl.Val>} -> @g2: Lit.is(Some{value}, True{}, kd, b) -> Lit.is(m2, False{}, kd, Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{k}, b})}(Maybe.bind(&2, Fl.Val, Fl.Val, Some{value}, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), {==}, g)))(lit.const(b, True{}, kd))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _} False{}:
       Unit{}
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.opq{}, _} False{}:
@@ -125,26 +96,11 @@ def lit.const(v: Cd.Val, in: Bool, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.const
     case Cd.Val.con{_, _} _:
       Unit{}
 
-def number.if(s: Nt.Special, -m: Maybe<&2, Fl.Val>, -kd: List<&2, Cd.Def>, -v: Cd.Val, h: Lit.is(m, False{}, kd, v)) -> Lit.is(Fc.Lit.number.if(s, u => m), False{}, kd, v):
-  match s:
-    case Nt.Special.none{}:
-      Unit{}
-    case Nt.Special.zero{}:
-      h
-    case Nt.Special.succ{}:
-      h
-    case Nt.Special.wnil{}:
-      h
-    case Nt.Special.wcon{}:
-      h
-    case Nt.Special.u32{}:
-      h
-
 # the number that a constant is
 def lit.number(v: Cd.Val, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.number(v), False{}, kd, v):
   match v:
     case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      number.if(Nt.Special.of(k), Fc.Lit.const(v, False{}), kd, v, lit.const(v, False{}, kd))
+      {\{Nt.Special.none: Unit{}; \{Nt.Special.zero: lit.const(v, False{}, kd); \{Nt.Special.succ: lit.const(v, False{}, kd); \{Nt.Special.wnil: lit.const(v, False{}, kd); \{Nt.Special.wcon: lit.const(v, False{}, kd); \{Nt.Special.u32: lit.const(v, False{}, kd); \{}}}}}}} : @s2: Nt.Special -> Lit.is(Fc.Lit.number.if(s2, u => Fc.Lit.const(v, False{})), False{}, kd, v)}(Nt.Special.of(k))
     case Cd.Val.tup{_, Cd.Val.rfl{}, _}:
       Unit{}
     case Cd.Val.tup{_, Cd.Val.opq{}, _}:
@@ -178,16 +134,6 @@ def lit.number(v: Cd.Val, +kd: List<&2, Cd.Def>) -> Lit.is(Fc.Lit.number(v), Fal
     case Cd.Val.con{_, _}:
       Unit{}
 
-# One name after another
-# ----------------------
-
-def makes.grow(m: Dr.Named, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +p: D.Rho(), -v: Cd.Val, g: R.Grown(r, p), h: A.Makes(m, x, env, p, v)) -> A.Makes(m, x, env, r, v):
-  match m:
-    case Dr.Named{_, _}:
-      (+q, h1) = h
-      (a, b) = h1
-      (q, (N.grown.trans(r, p, q, g, a), b))
-
 # next names the value v from a symbol for the value u
 def with.makes(m: Dr.Named, next: Dr.Sym -> Dr.Tab -> Dr.Named, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -u: Cd.Val, -v: Cd.Val, h: A.Makes(m, x, env, r, u),
   f: @+s: Dr.Sym -> @+t: Dr.Tab -> @+p: D.Rho() -> @+g: R.Grown(r, p) -> @+k: R.TabOk(t, x, env, p) -> @+q: R.Is(D.Sym.den(R.Cx.defs(x), p, s), u) -> A.Makes(next(s, t), x, env, p, v)) -> A.Makes(Dr.Named.with(m, next), x, env, r, v):
@@ -196,15 +142,7 @@ def with.makes(m: Dr.Named, next: Dr.Sym -> Dr.Tab -> Dr.Named, +x: R.Cx, -env: 
       (+p, h1) = h
       (+g, h2) = h1
       (k, q) = h2
-      makes.grow(next(s, t), x, env, r, p, v, g, f(s, t, p, g, k, q))
-
-def or.makes(m: Maybe<&2, Fl.Val>, +t: Dr.Tab, -rest: Dr.Tab -> Dr.Named, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), -v: Cd.Val, i: Lit.is(m, False{}, R.Cx.defs(x), v), k: A.Makes(rest(t), x, env, r, v)) ->
-  A.Makes(Dr.Lit.or(m, t, rest), x, env, r, v):
-  match m:
-    case Some{+w}:
-      N.same.makes(t, x, env, r, h, Dr.Sym.imm{w}, v, i)
-    case None{}:
-      k
+      {\{Dr.Named: _ => _ => \{Tuple: +q2 => \{Tuple: a => b => (q2, (N.grown.trans(r, p, q2, g, a), b)); \{}}; \{}}; \{}} : @m2: Dr.Named -> @h3: A.Makes(m2, x, env, p, v) -> A.Makes(m2, x, env, r, v)}(next(s, t), f(s, t, p, g, k, q))
 
 def const.term(v: Cd.Val, c: R.True(Ks.Val.is_const(v))) -> R.True(Ks.Val.is_term(v)):
   match v:
@@ -238,10 +176,7 @@ def lit.named(v: Cd.Val, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.
       +ca = {K.and.l(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(a))}
       +cb = {K.and.r(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(b))}
       +w = {v : Cd.Val}
-      or.makes(Fc.Lit.number(w), t, t2 => Dr.Named.with(Dr.Lit.named(a, t2), y => t3 => Dr.Named.with(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z))), x, env, r, h, w, lit.number(w, R.Cx.defs(x)),
-        with.makes(Dr.Lit.named(a, t), y => t3 => Dr.Named.with(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z)), x, env, r, a, w, lit.named(a, t, x, env, r, h, ca), +y => +t3 => +p => +g => +k => +e =>
-          with.makes(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z), x, env, p, b, w, lit.named(b, t3, x, env, p, k, cb), +z => +t4 => +p2 => +g2 => +k2 => +e2 =>
-            N.named(q, t4, x, env, p2, k2, y, z, a, b, T.sym.grow(R.Cx.defs(x), p, p2, g2, y, a, e), e2, const.term(a, ca), const.term(b, cb)))))
+      By.maybe(Fl.Val, Fc.Lit.number(w), m => @i: Lit.is(m, False{}, R.Cx.defs(x), w) -> A.Makes(Dr.Lit.or(m, t, t2 => Dr.Named.with(Dr.Lit.named(a, t2), y => t3 => Dr.Named.with(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z)))), x, env, r, w), i => with.makes(Dr.Lit.named(a, t), y => t3 => Dr.Named.with(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z)), x, env, r, a, w, lit.named(a, t, x, env, r, h, ca), +y => +t3 => +p => +g => +k => +e => with.makes(Dr.Lit.named(b, t3), z => t4 => Dr.Pair.named(q, t4, y, z), x, env, p, b, w, lit.named(b, t3, x, env, p, k, cb), +z => +t4 => +p2 => +g2 => +k2 => +e2 => N.named(q, t4, x, env, p2, k2, y, z, a, b, T.sym.grow(R.Cx.defs(x), p, p2, g2, y, a, e), e2, const.term(a, ca), const.term(b, cb)))), +w2 => i => N.same.makes(t, x, env, r, h, Dr.Sym.imm{w2}, w, i))(lit.number(w, R.Cx.defs(x)))
     case Cd.Val.opq{}:
       K.ff(A.Makes(Dr.Lit.named(v, t), x, env, r, v), c)
     case Cd.Val.fun{_, _, _}:

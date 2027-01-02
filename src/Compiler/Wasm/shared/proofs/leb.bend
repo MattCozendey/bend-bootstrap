@@ -13,6 +13,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/word.bend as W
 import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as Sz
 
 # Bytes
 # -----
@@ -36,11 +37,6 @@ def one(n: Nat) -> Word(n):
 
 def and127(+a: Word(7n), +c: Word(25n)) -> {U32.and(cut(a, c), 127) == cut(a, Word.zero(25n)) : U32}:
   Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, W.cat(7n, 25n, a, c), W.cat(7n, 25n, W.ones(7n), Word.zero(25n))), W.cat(7n, 25n, a, Word.zero(25n)), W.mask.low(7n, 25n, a, c))
-
-def or128(+a: Word(7n)) -> {U32.or(cut(a, Word.zero(25n)), 128) == cut(a, one(25n)) : U32}:
-  %W.or.zero(7n, a) : {U32.or(cut(a, Word.zero(25n)), 128) == cut(_, one(25n)) : U32}
-  Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, W.cat(7n, 25n, a, Word.zero(25n)), W.cat(7n, 25n, Word.zero(7n), one(25n))), W.cat(7n, 25n, Word.or(7n, a, Word.zero(7n)), one(25n)),
-    W.or.cat(7n, 25n, a, Word.zero(7n), Word.zero(25n), one(25n)))
 
 # the byte that ends a number, and one that does not
 def last(a: Word(7n)) -> Word(8n):
@@ -66,7 +62,7 @@ def put.last(+a: Word(7n), +c: Word(25n), +r: List<&2, Word(8n)>) -> {U321.Put(U
 
 def put.more(+a: Word(7n), +c: Word(25n), +r: List<&2, Word(8n)>) -> {U321.Put(U32.or(U32.and(cut(a, c), 127), 128), r) == Con{more(a), r} : List<&2, Word(8n)>}:
   %Equal.sym(U32, U32.and(cut(a, c), 127), cut(a, Word.zero(25n)), and127(a, c)) : {U321.Put(U32.or(_, 128), r) == Con{more(a), r} : List<&2, Word(8n)>}
-  %Equal.sym(U32, U32.or(cut(a, Word.zero(25n)), 128), cut(a, one(25n)), or128(a)) : {U321.Put(_, r) == Con{more(a), r} : List<&2, Word(8n)>}
+  %Equal.sym(U32, U32.or(cut(a, Word.zero(25n)), 128), cut(a, one(25n)), (%W.or.zero(7n, a) : {U32.or(cut(a, Word.zero(25n)), 128) == cut(_, one(25n)) : U32}; Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, W.cat(7n, 25n, a, Word.zero(25n)), W.cat(7n, 25n, Word.zero(7n), one(25n))), W.cat(7n, 25n, Word.or(7n, a, Word.zero(7n)), one(25n)), W.or.cat(7n, 25n, a, Word.zero(7n), Word.zero(25n), one(25n))))) : {U321.Put(_, r) == Con{more(a), r} : List<&2, Word(8n)>}
   %byte.more(a) : {Con{Sd.Byte.from_u32(cut(a, one(25n))), r} == Con{_, r} : List<&2, Word(8n)>}
   {==}
 
@@ -93,28 +89,10 @@ def read.more(-p: Nat, +a: Word(7n), +c: Word(1n+p), +s: List<&2, Word(8n)>, +r:
           Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
       {==}
 
-# a word below 1 is 0
-def lt.one.bit(c: Cmp, x: Bool, h: {Cmp.is_lt(Word.cmp.fin(x, True{}, c)) == True{} : Bool}, g: {Cmp.is_ge(c) == True{} : Bool}) ->
-  K.P2({x == False{} : Bool}, {c == EQ{} : Cmp}):
-  match c x:
-    case LT{} +x0:
-      K.ff(K.P2({x0 == False{} : Bool}, {c == EQ{} : Cmp}), g)
-    case EQ{} False{}:
-      ({==}, {==})
-    case EQ{} True{}:
-      K.ff(K.P2({x == False{} : Bool}, {c == c : Cmp}), h)
-    case GT{} +x0:
-      K.ff(K.P2({x0 == False{} : Bool}, {c == EQ{} : Cmp}), h)
-
-def lt.one.con(-p: Nat, -x: Bool, +t: Word(p), h: K.P2({x == False{} : Bool}, {Word.cmp(p, t, Word.zero(p)) == EQ{} : Cmp}), ih: {Word.cmp(p, t, Word.zero(p)) == EQ{} : Cmp} -> {t == Word.zero(p) : Word(p)}) ->
-  {WCon{x, t} == Word.zero(1n+p) : Word(1n+p)}:
-  (a, b) = h
-  W.con2.eq(p, x, False{}, t, Word.zero(p), a, ih(b))
-
 def lt.one(+p: Nat, w: Word(1n+p), h: {Cmp.is_lt(Word.cmp(1n+p, w, one(1n+p))) == True{} : Bool}) -> {w == Word.zero(1n+p) : Word(1n+p)}:
   match w:
     case WCon{+x, +t}:
-      lt.one.con(p, x, t, lt.one.bit(Word.cmp(p, t, Word.zero(p)), x, h, U321.ge.zero(p, t)), e => W.eq.word(p, t, Word.zero(p), e))
+      {\{Tuple: a => b => W.con2.eq(p, x, False{}, t, Word.zero(p), a, W.eq.word(p, t, Word.zero(p), b)); \{}} : @h3: K.P2({x == False{} : Bool}, {Word.cmp(p, t, Word.zero(p)) == EQ{} : Cmp}) -> {WCon{x, t} == Word.zero(1n+p) : Word(1n+p)}}({\{LT: +x0 => h2 => g2 => K.ff(K.P2({x0 == False{} : Bool}, {LT{} == EQ{} : Cmp}), g2); \{EQ: \{False: h2 => g2 => ({==}, {==}); \{True: h2 => g2 => K.ff(K.P2({True{} == False{} : Bool}, {EQ{} == EQ{} : Cmp}), h2); \{}}}; \{GT: +x0 => h2 => g2 => K.ff(K.P2({x0 == False{} : Bool}, {GT{} == EQ{} : Cmp}), h2); \{}}}} : @c2: Cmp -> @x2: Bool -> @h2: {Cmp.is_lt(Word.cmp.fin(x2, True{}, c2)) == True{} : Bool} -> @g2: {Cmp.is_ge(c2) == True{} : Bool} -> K.P2({x2 == False{} : Bool}, {c2 == EQ{} : Cmp})}(Word.cmp(p, t, Word.zero(p)), x, h, U321.ge.zero(p, t)))
 
 def seq.lt.ge(a: Cmp, b: Cmp, g: {Cmp.is_ge(b) == True{} : Bool}, h: {Cmp.is_lt(W.seq(a, b)) == True{} : Bool}) -> {Cmp.is_lt(a) == True{} : Bool}:
   match a b:
@@ -148,25 +126,6 @@ def signed.if(+p: Nat, last: Bool, +hi: U32, +lo: U32, +r: List<&2, Word(8n)>) -
     case False{}:
       {==}
 
-# one group of 7 bits: with z, the last one
-def step(-p: Nat, +k: Nat, +a: Word(7n), +b: Word(25n), +c: Word(1n+p), +r: List<&2, Word(8n)>, z: Bool, +e: {U32.is_lt(cut(a, b), 128) == z : Bool},
-  hz: {b == Word.zero(25n) : Word(25n)} -> {c == Word.zero(1n+p) : Word(1n+p)},
-  ih: {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
-  {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.if(~Word(8n), ~By.Put, z, U32.and(cut(a, b), 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), s))) ==
-    Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
-  match z:
-    case True{}:
-      %Equal.sym(List<&2, Word(8n)>, U321.Put(U32.and(cut(a, b), 127), r), Con{last(a), r}, put.last(a, b, r)) :
-        {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-      %Equal.sym(Word(1n+p), c, Word.zero(1n+p), hz(lt128(a, b, e))) :
-        {Dc.Wasm.decode.uleb(8n+p, Con{last(a), r}) == Got(Word(8n+p), W.cat(7n, 1n+p, a, _), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-      read.last(p, a, r)
-    case False{}:
-      %Equal.sym(List<&2, Word(8n)>, U321.Put(U32.or(U32.and(cut(a, b), 127), 128), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)), Con{more(a), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)},
-        put.more(a, b, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r))) :
-        {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-      read.more(p, a, c, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r), r, ih)
-
 # one group of the number x; the groups after it are those of x1. The two numbers have equations
 # of their own: the kernel in Lean unfolds the writer at each place where its number is not the
 # same text
@@ -175,7 +134,7 @@ def group(-p: Nat, +k: Nat, +a: Word(7n), +b: Word(25n), +c: Word(1n+p), +x: U32
   {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+k, x, r)) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
   %e : {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, 1n+k, _, r)) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
   %unsigned.if(k, U32.is_lt(cut(a, b), 128), cut(a, b), r) : {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-  step(p, k, a, b, c, r, U32.is_lt(cut(a, b), 128), {==}, hz, (%e1 : {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, _, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}; ih : {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, x1, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}))
+  Sz.bool.of(U32.is_lt(cut(a, b), 128), z => {Dc.Wasm.decode.uleb(8n+p, Lb.Leb.if(~Word(8n), ~By.Put, z, U32.and(cut(a, b), 127), r, s => Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), s))) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}, +e2 => (%Equal.sym(List<&2, Word(8n)>, U321.Put(U32.and(cut(a, b), 127), r), Con{last(a), r}, put.last(a, b, r)) : {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(Word(1n+p), c, Word.zero(1n+p), hz(lt128(a, b, e2))) : {Dc.Wasm.decode.uleb(8n+p, Con{last(a), r}) == Got(Word(8n+p), W.cat(7n, 1n+p, a, _), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; read.last(p, a, r)), +e2 => (%Equal.sym(List<&2, Word(8n)>, U321.Put(U32.or(U32.and(cut(a, b), 127), 128), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)), Con{more(a), Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r)}, put.more(a, b, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r))) : {Dc.Wasm.decode.uleb(8n+p, _) == Got(Word(8n+p), W.cat(7n, 1n+p, a, c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; read.more(p, a, c, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, U32.shrn(cut(a, b), 7n), r), r, (%e1 : {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, _, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}; ih : {Dc.Wasm.decode.uleb(1n+p, Lb.Leb.unsigned.go(~Word(8n), ~By.Put, k, x1, r)) == Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}))))
 
 # The groups of a number of 32 bits, read as 32 bits and as 64
 # ------------------------------------------------------------

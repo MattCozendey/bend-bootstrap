@@ -122,16 +122,6 @@ def len.snocs(L: List<&2, Cd.Val>, +X: Cd.Val, +i: Nat, hn: {V.len(X) == i : Nat
 def case.env(Z: Cd.Val, E: Cd.Val, +pr: Cd.Val, +r: Cd.Val) -> Cd.Val:
   Cd.Val.con{E, Cd.Val.con{Cd.Val.con{pr, r}, Cd.Val.con{Z, Cd.Val.con{pr, Cd.Val.con{r, Cd.Val.nil{}}}}}}
 
-def case.lab(rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, hd: {Cd.Quan.is_dead(rq) == False{} : Bool}) ->
-  {Cd.Step.case(Cd.Val.tup{rq, Cd.Val.lab{j}, b}, k, n, h, m, X, fs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), h, m, X, fs) : Cd.Step}:
-  match rq:
-    case Bk.Quan.Q0{}:
-      K.ft({Cd.Step.case(Cd.Val.tup{rq, Cd.Val.lab{j}, b}, k, n, h, m, X, fs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), h, m, X, fs) : Cd.Step}, hd)
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
-
 # the codes of the two branches
 def case.c1(me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, +t: Bool, +rest: List<&2, Nv.Pend>, sh: List<&2, Bool>, ch: Cd.Code, sm: List<&2, Bool>) -> Cd.Code:
   Nv.Mat.case.code(me, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Con{Nv.Pend.fields{n, t}, rest}, ch)
@@ -152,22 +142,11 @@ def case.tr(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, o: Nv.Ops, +t: Bool,
         O.ex.run(ops, kd, X, Y, c, fs, hx),
         P.trim.run(me, Z, sh, sm, Nv.Atom.e(), n2, ds, p, ch, kd, Y, vs, R, fs, hn, V.atom.ext(kd, X, Y, Nv.Atom.e(), P.pick(Nv.Mask.or(sh, sm), vs), hy, he), (hp, V.atom.ext(kd, X, Y, Nv.Atom.all(), Z, hy, hz))))
 
-def case.one(+Z: Cd.Val, +rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +E: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
-  -kd: List<&2, Cd.Def>, hit: Bool, -f: Maybe<&2, Cd.Val>, -t: Cd.Step, hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == hit : Bool}, ef: {Cd.Val.fields(n, b) == f : Maybe<&2, Cd.Val>},
-  g: {Cd.Step.case.if(hit, f, c1, c2, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs) == t : Cd.Step}) ->
-  {Cd.State.run(1n, kd, N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs)) == t : Cd.Step}:
-  +X = case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r)
-  %Equal.sym(Cd.Step, Cd.Step.case(Cd.Val.tup{rq, Cd.Val.lab{j}, b}, k, n, c1, c2, X, fs), Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), c1, c2, X, fs),
-    case.lab(rq, j, b, k, n, c1, c2, X, fs, hd)) : {_ == t : Cd.Step}
-  %Equal.sym(Bool, Sd.Name.is_eq(j, k), hit, e) : {Cd.Step.case.if(_, Cd.Val.fields(n, b), c1, c2, X, fs) == t : Cd.Step}
-  %Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(n, b), f, ef) : {Cd.Step.case.if(hit, _, c1, c2, X, fs) == t : Cd.Step}
-  g
-
 def case.step(+Z: Cd.Val, +rq: Bk.Quan, +j: List<&2, Word(8n)>, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +E: Cd.Val, +r: Cd.Val, +fs: List<&2, Cd.Frame>,
   -kd: List<&2, Cd.Def>, +hit: Bool, -f: Maybe<&2, Cd.Val>, -t: Cd.Step, hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == hit : Bool}, ef: {Cd.Val.fields(n, b) == f : Maybe<&2, Cd.Val>},
   g: {Cd.Step.case.if(hit, f, c1, c2, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs) == t : Cd.Step}) ->
   {K.path(1n, kd, N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs)) == K.At{t, 0n} : K.At}:
-  K.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs}, t, case.one(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, hit, f, t, hd, e, ef, g), {==})
+  K.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r), fs}, t, (+X = case.env(Z, E, Cd.Val.tup{rq, Cd.Val.lab{j}, b}, r); %Equal.sym(Cd.Step, Cd.Step.case(Cd.Val.tup{rq, Cd.Val.lab{j}, b}, k, n, c1, c2, X, fs), Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), c1, c2, X, fs), {\{Bk.Quan.Q0: hd2 => K.ft({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, Cd.Val.lab{j}, b}, k, n, c1, c2, X, fs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), c1, c2, X, fs) : Cd.Step}, hd2); \{Bk.Quan.Q1: hd2 => {==}; \{Bk.Quan.Q2: hd2 => {==}; \{}}}} : @rq2: Bk.Quan -> @hd2: {Cd.Quan.is_dead(rq2) == False{} : Bool} -> {Cd.Step.case(Cd.Val.tup{rq2, Cd.Val.lab{j}, b}, k, n, c1, c2, X, fs) == Cd.Step.case.if(Sd.Name.is_eq(j, k), Cd.Val.fields(n, b), c1, c2, X, fs) : Cd.Step}}(rq, hd)) : {_ == t : Cd.Step}; %Equal.sym(Bool, Sd.Name.is_eq(j, k), hit, e) : {Cd.Step.case.if(_, Cd.Val.fields(n, b), c1, c2, X, fs) == t : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(n, b), f, ef) : {Cd.Step.case.if(hit, _, c1, c2, X, fs) == t : Cd.Step}; g), {==})
 
 def mat.case.hit(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +L: List<&2, Cd.Val>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   hd: {Cd.Quan.is_dead(rq) == False{} : Bool}, e: {Sd.Name.is_eq(j, k) == True{} : Bool}, ef: {Cd.Val.fields(llen(L), b) == Some{fds(L, Cd.Val.nil{})} : Maybe<&2, Cd.Val>}) ->
@@ -230,21 +209,6 @@ def mat.case.none(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, 
         (0n, {==}),
         (1n, case.step(Z, rq, j, b, k, n, c1, c2, E, r, fs, kd, True{}, None{}, Cd.Step.stuck{}, hd, e, ef, {==})))
 
-def case.bad(rq: Bk.Quan, l: Bool, +a: Cd.Val, +b: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +c1: Cd.Code, +c2: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>,
-  el: {M.is_lab(a) == l : Bool}, g: {Bool.or(Cd.Quan.is_dead(rq), Bool.not(l)) == True{} : Bool}) ->
-  {Cd.Step.case(Cd.Val.tup{rq, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match rq l:
-    case Bk.Quan.Q0{} _:
-      M.case.dead(a, b, k, n, c1, c2, X, fs)
-    case Bk.Quan.Q1{} False{}:
-      M.case.nl(rq, a, b, k, n, c1, c2, X, fs, el)
-    case Bk.Quan.Q2{} False{}:
-      M.case.nl(rq, a, b, k, n, c1, c2, X, fs, el)
-    case Bk.Quan.Q1{} True{}:
-      K.ff({Cd.Step.case(Cd.Val.tup{rq, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}, g)
-    case Bk.Quan.Q2{} True{}:
-      K.ff({Cd.Step.case(Cd.Val.tup{rq, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}, g)
-
 # the first component is dead, or no label
 def mat.case.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +n: Nat, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +a: Cd.Val, +b: Cd.Val, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   g: {Bool.or(Cd.Quan.is_dead(rq), Bool.not(M.is_lab(a))) == True{} : Bool}) ->
@@ -259,7 +223,7 @@ def mat.case.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan,
       +c2 = case.c2(me, t, rest, sh, sm, cm)
       K.kr.trans1(kd, N.St(Nv.Mat.code(me, Nv.Mode.case{n}, k, ds, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{pr, r}), fs), N.St(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs), Cd.Step.stuck{},
         (0n, {==}),
-        (1n, K.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs}, Cd.Step.stuck{}, case.bad(rq, M.is_lab(a), a, b, k, n, c1, c2, X, fs, {==}, g), {==})))
+        (1n, K.one(kd, Cd.State{Cd.Code.case{Cd.Atom.loc{3n}, k, n, c1, c2}, X, fs}, Cd.Step.stuck{}, {\{Bk.Quan.Q0: _ => el2 => g2 => M.case.dead(a, b, k, n, c1, c2, X, fs); \{Bk.Quan.Q1: \{False: el2 => g2 => M.case.nl(Bk.Quan.Q1{}, a, b, k, n, c1, c2, X, fs, el2); \{True: el2 => g2 => K.ff({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}, g2); \{}}}; \{Bk.Quan.Q2: \{False: el2 => g2 => M.case.nl(Bk.Quan.Q2{}, a, b, k, n, c1, c2, X, fs, el2); \{True: el2 => g2 => K.ff({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q2{}, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}, g2); \{}}}; \{}}}} : @rq2: Bk.Quan -> @l2: Bool -> @el2: {M.is_lab(a) == l2 : Bool} -> @g2: {Bool.or(Cd.Quan.is_dead(rq2), Bool.not(l2)) == True{} : Bool} -> {Cd.Step.case(Cd.Val.tup{rq2, a, b}, k, n, c1, c2, X, fs) == Cd.Step.stuck{} : Cd.Step}}(rq, M.is_lab(a), {==}, g), {==})))
 
 # the label () that ends the fields is no entry of the list
 def mat.unit(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>) ->

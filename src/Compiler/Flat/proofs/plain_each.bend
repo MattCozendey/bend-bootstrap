@@ -29,90 +29,36 @@ def closed(+bs: List<&2, Fl.Block>, +e: {Sl.Blocks.are_open(bs) == False{} : Boo
   %Equal.sym(Bool, Sl.Blocks.are_open(bs), False{}, e) : {Sl.Funs.if(_, bs) == Sl.Blocks.each(bs) : List<&2, Nt.Fun>}
   {==}
 
-def one.closed(f: Nt.Fn, -w: Fl.Way, n: Nat, -c: Fl.Code) -> {Sl.Blocks.are_open([Fl.Block{f, w, n, c}]) == False{} : Bool}:
-  match f n:
-    case Nt.Fn.def{Nt.Side.call{}, _, _} 0n:
-      {==}
-    case Nt.Fn.def{Nt.Side.call{}, _, _} 1n+_:
-      {==}
-    case Nt.Fn.def{Nt.Side.value{}, _, _} _:
-      {==}
-    case Nt.Fn.def{Nt.Side.tree{}, _, _} _:
-      {==}
-    case Nt.Fn.rt{_} _:
-      {==}
-
 # one block
 def one(b: Fl.Block) -> Same([b]):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      closed([b], one.closed(f, w, n, c))
-
-def bare.closed(f: Nt.Fn, -w: Fl.Way, -c: Fl.Code, -rest: List<&2, Fl.Block>) -> {Sl.Blocks.are_open(Con{Fl.Block{f, w, 0n, c}, rest}) == False{} : Bool}:
-  match f:
-    case Nt.Fn.def{Nt.Side.call{}, _, _}:
-      {==}
-    case Nt.Fn.def{Nt.Side.value{}, _, _}:
-      {==}
-    case Nt.Fn.def{Nt.Side.tree{}, _, _}:
-      {==}
-    case Nt.Fn.rt{_}:
-      {==}
-
-# a first block that takes no argument
-def bare(+f: Nt.Fn, +w: Fl.Way, +c: Fl.Code, +rest: List<&2, Fl.Block>) -> Same(Con{Fl.Block{f, w, 0n, c}, rest}):
-  closed(Con{Fl.Block{f, w, 0n, c}, rest}, bare.closed(f, w, c, rest))
-
-def flat.bare(r: Fa.Flat, +f: Nt.Fn) -> Same(Fa.Flat.blocks(r, f, 0n, Nil{})):
-  match r:
-    case Fa.Flat{+c, +bs, _}:
-      bare(f, Fl.Way.run{}, c, Fa.Blocks.rev(bs, Nil{}))
-
-def flat.tree(r: Fa.Flat, +k: List<&2, Word(8n)>, +then: List<&2, Fl.Block>) -> Same(Fa.Flat.blocks(r, Nt.Fn.tree(k), 1n, then)):
-  match r:
-    case Fa.Flat{_, _, _}:
-      {==}
-
-def flat.start(r: Fa.Flat, +u: Nat) -> Same(Fa.Flat.blocks(r, Nt.Fn.rt{u}, 1n, Nil{})):
-  match r:
-    case Fa.Flat{_, _, _}:
-      {==}
-
-# the blocks of a def
-def call(+ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -> Same(Fa.Def.call(ns, ds, d)):
-  match d:
-    case Cd.Def.fun{+k, _, _}:
-      +n = List.length(&2, Bool, ds)
-      one(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)})
-    case Cd.Def.run{+k, +c}:
-      flat.bare(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}]), 0n, Nil{}, 1n), Nt.Fn.call(k))
-
-def vals(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>) -> Same(Fa.Vals.blocks(ds, k, i, all)):
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def tree(+ns: Nm.Trie<Fc.Info>, d: Cd.Def) -> Same(Fa.Def.tree(ns, d)):
-  match d:
-    case Cd.Def.fun{+k, _, +c}:
-      flat.tree(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 4n), k,
-        [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}])
-    case Cd.Def.run{_, _}:
-      {==}
+      closed([b], {\{Nt.Fn.def: \{Nt.Side.call: _ => _ => \{Zero: {==}; \{Succ: _ => {==}; \{}}}; \{Nt.Side.value: _ => _ => _ => {==}; \{Nt.Side.tree: _ => _ => _ => {==}; \{}}}}; \{Nt.Fn.rt: _ => _ => {==}; \{}}} : @f2: Nt.Fn -> @n2: Nat -> {Sl.Blocks.are_open([Fl.Block{f2, w, n2, c}]) == False{} : Bool}}(f, n))
 
 def start(+u: Nat, +ns: Nm.Trie<Fc.Info>, +c: Cd.Code) -> Same(Fa.Start.flat(u, ns, c)):
-  flat.start(Fa.Code.flat(c, Fa.Place{Nt.Home.rt{}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+u), u)
+  {\{Fa.Flat: _ => _ => _ => {==}; \{}} : @r2: Fa.Flat -> Same(Fa.Flat.blocks(r2, Nt.Fn.rt{u}, 1n, Nil{}))}(Fa.Code.flat(c, Fa.Place{Nt.Home.rt{}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 1n+u))
 
 def side(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +d: Cd.Def) -> Same(Pl.Side.blocks(s, ns, ds, d)):
   match s:
     case Nt.Side.call{}:
-      call(ns, ds, d)
+      match d:
+        case Cd.Def.fun{+k, _, _}:
+          +n = List.length(&2, Bool, ds)
+          one(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, n, Fa.Args.code(k, ds, Fa.Atoms.levels(n, 0n), n)})
+        case Cd.Def.run{+k, +c}:
+          {\{Fa.Flat: +c2 => +bs => _ => closed(Con{Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, c2}, Fa.Blocks.rev(bs, Nil{})}, {\{Nt.Fn.def: \{Nt.Side.call: _ => _ => {==}; \{Nt.Side.value: _ => _ => {==}; \{Nt.Side.tree: _ => _ => {==}; \{}}}}; \{Nt.Fn.rt: _ => {==}; \{}}} : @f2: Nt.Fn -> {Sl.Blocks.are_open(Con{Fl.Block{f2, Fl.Way.run{}, 0n, c2}, Fa.Blocks.rev(bs, Nil{})}) == False{} : Bool}}(Nt.Fn.call(k))); \{}} : @r2: Fa.Flat -> Same(Fa.Flat.blocks(r2, Nt.Fn.call(k), 0n, Nil{}))}(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}]), 0n, Nil{}, 1n))
     case Nt.Side.value{}:
-      vals(ds, Cd.Def.name(d), 0n, ds)
+      match ds:
+        case Nil{}:
+          {==}
+        case Con{_, _}:
+          {==}
     case Nt.Side.tree{}:
-      tree(ns, d)
+      match d:
+        case Cd.Def.fun{+k2, _, +c3}:
+          {\{Fa.Flat: _ => _ => _ => {==}; \{}} : @r22: Fa.Flat -> Same(Fa.Flat.blocks(r22, Nt.Fn.tree(k2), 1n, [Fa.Block.pap(k2, False{}), Fa.Block.pap(k2, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k2, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k2), [Fl.Atom.loc{0n}]}}]))}(Fa.Code.flat(c3, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k2}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 4n))
+        case Cd.Def.run{_, _}:
+          {==}
 
 # FACT
 def plain(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Same(Pl.Plain.blocks(s, sg, ns, d)):

@@ -33,53 +33,10 @@ import ./sim_take.bend as Tk
 # The value goes to the frame
 # ---------------------------
 
-def give.zero(+v: Fl.Val, fs: List<&2, Fl.Frame>) -> {Rd.Call.rank(Ss.Give.call(v, fs)) == 0n : Nat}:
-  match fs:
-    case Nil{}:
-      {==}
-    case Con{Fl.Frame{_, _}, _}:
-      {==}
-
-def rank.some(v: Fl.Val) -> Gc.Lt(0n, Rd.Eval.rank(v)):
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{_, _}:
-      {==}
-
-def give.words(+v: Fl.Val, fs: List<&2, Fl.Frame>) -> Gc.Le(Rd.Call.words(Ss.Give.call(v, fs)), Nat.add(17n, Rd.Call.words(Ss.Call.eval{v, fs}))):
-  match fs:
-    case Nil{}:
-      Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(fs))))
-    case Con{Fl.Frame{+f, +vs}, +rest}:
-      Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(fs))))
-
 # the last code of Rt.eval, where Flow gives v to the frames
 def gives(+v: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(v), Sv.Val.word(v, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(v)), +o1: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +ret: {Fl.Step.eval(Ss.Fix.bs(x), v, fs) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{v, fs}, Nt.Ins.run(n, Sl.Ins.give(Rt.L(0n), Rt.L(1n)), [Sv.Val.word(v, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):
   Rk.pass(x, n, Ss.Call.eval{v, fs}, Ss.Give.call(v, fs), Nt.Ins.run(n, Sl.Ins.give(Rt.L(0n), Rt.L(1n)), [Sv.Val.word(v, i), wk], Ss.Here.state(h), Ss.Fix.fs(x)), Equal.trans(Fl.Step, Fl.Step.eval(Ss.Fix.bs(x), v, fs), Fl.Step.ret(Ss.Fix.bs(x), v, fs), Ss.Call.step(Ss.Fix.bs(x), Ss.Give.call(v, fs)), ret, Rk.give.step(Ss.Fix.bs(x), v, fs)),
-    (%Equal.sym(Nat, Rd.Call.rank(Ss.Give.call(v, fs)), 0n, give.zero(v, fs)) : Gc.Lt(_, Rd.Eval.rank(v)); rank.some(v)), _ => give.words(v, fs),
+    (%Equal.sym(Nat, Rd.Call.rank(Ss.Give.call(v, fs)), 0n, {\{Nil: {==}; \{Con: \{Fl.Frame: _ => _ => _ => {==}; \{}}; \{}}} : @fs2: List<&2, Fl.Frame> -> {Rd.Call.rank(Ss.Give.call(v, fs2)) == 0n : Nat}}(fs)) : Gc.Lt(_, Rd.Eval.rank(v)); {\{Fl.Val.lab: _ => {==}; \{Fl.Val.rfl: {==}; \{Fl.Val.opq: {==}; \{Fl.Val.tup: _ => _ => _ => {==}; \{Fl.Val.ctor: _ => _ => {==}; \{Fl.Val.nat: _ => {==}; \{Fl.Val.u32: _ => {==}; \{Fl.Val.word: _ => _ => {==}; \{Fl.Val.odd: _ => {==}; \{Fl.Val.fun: _ => _ => {==}; \{Fl.Val.exp: _ => _ => {==}; \{Fl.Val.nil: {==}; \{Fl.Val.con: _ => _ => {==}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> Gc.Lt(0n, Rd.Eval.rank(v2))}(v)), _ => {\{Nil: Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Nil{})))); \{Con: \{Fl.Frame: +f => +vs => +rest => Sh.le.up(17n, Gc.Tree.words(Re.Pair.trees(Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, vs}, rest})))); \{}}; \{}}} : @fs3: List<&2, Fl.Frame> -> Gc.Le(Rd.Call.words(Ss.Give.call(v, fs3)), Nat.add(17n, Rd.Call.words(Ss.Call.eval{v, fs3})))}(fs),
     Mk.give(fs, x, fine, n, v, Rt.L(0n), Rt.L(1n), [Sv.Val.word(v, i), wk], h, (live, Sh.room.less(h, 0n, 3n, room)), i, Se.exp.loc(h, 0n, [Sv.Val.word(v, i), wk], Sv.Val.word(v, i), {==}), h1, o1, gf, Tl.give.term(v, fs, term), wk, Se.exp.loc(h, 1n, [Sv.Val.word(v, i), wk], wk, {==}), hk))
 
 # Data
@@ -115,22 +72,8 @@ def part(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, 
   Hp.Ex(Sv.Ad, j => St.Has(h, ls, Nt.Exp.load{Rt.L(0n), i1}, d, j)):
   St.has.of(h, ls, Nt.Exp.load{Rt.L(0n), i1}, d, Sh.load(x, fine, h, live, Nt.Cell.pair{q}, {==}, Fl.Val.is_data(Fl.Val.tup{q, a, b}), Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), Sv.Val.word(Fl.Val.tup{q, a, b}, i), h1, i1, Re.Tree.of(d), at, Sp.tree.value(d), Rt.L(0n), ls, g))
 
-# the frame w keeps c, and d is evaluated for it
-def pair.last(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(Fl.Val.tup{q, a, b}), Sv.Val.word(Fl.Val.tup{q, a, b}, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(Fl.Val.tup{q, a, b})), +o1: Ss.T(Re.Val.is_good(Fl.Val.tup{q, a, b}, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +i0: Nat, +c: Fl.Val, +oc: Ss.T(Re.Val.is_good(c, Re.Place.value{})), +i1: Nat, +d: Fl.Val, +td: Ss.T(Fl.Val.is_term(d)), +od: Ss.T(Re.Val.is_good(d, Re.Place.value{})), +at1: {Hp.Tree.at(Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), i1) == Some{Re.Tree.of(d)} : Maybe<&2, Gc.Tree>}, +step: {Ss.Call.step(Ss.Fix.bs(x), Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}) == Fl.Step.next{Rk.Eval.state(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs})} : Fl.Step}, +w: Nt.Wd, +h3: Ss.Here, +live3: Ss.Here.tight(x, h3), +hw: Ss.Here.holds(h3, Re.Frames.tree(Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}), w), has: Hp.Ex(Sv.Ad, j => St.Has(h3, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Nt.Exp.load{Rt.L(0n), i1}, d, j))) ->
-  Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Nt.Ins.run(n, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Ss.Here.state(h3), Ss.Fix.fs(x))):
-  match has:
-    case Tuple{+j, Tuple{+g, +hd}}:
-      Rk.next(x, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Rk.Eval.state(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}), Ss.Call.eval{d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}}, Nt.Ins.run(n, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Ss.Here.state(h3), Ss.Fix.fs(x)), step, Rk.state.step(Ss.Fix.bs(x), d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, td), good => Wo.eval(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, good),
-        Mk.eval.rt(x, fine, n, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, d, Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], h3, live3, j, g, hd, od, K.and.i(Re.Val.is_good(Fl.Val.con{c, Fl.Val.nil{}}, Re.Place.held{}), Re.Frames.are_good(fs), K.and.i(Re.Val.is_good(c, Re.Place.value{}), True{}, oc, {==}), gf), td, w, Se.exp.loc(h3, 2n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], w, {==}), hw))
-
-def pair.go(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(Fl.Val.tup{q, a, b}), Sv.Val.word(Fl.Val.tup{q, a, b}, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(Fl.Val.tup{q, a, b})), +o1: Ss.T(Re.Val.is_good(Fl.Val.tup{q, a, b}, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +i0: Nat, +c: Fl.Val, +oc: Ss.T(Re.Val.is_good(c, Re.Place.value{})), +i1: Nat, +d: Fl.Val, +td: Ss.T(Fl.Val.is_term(d)), +od: Ss.T(Re.Val.is_good(d, Re.Place.value{})), +at1: {Hp.Tree.at(Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), i1) == Some{Re.Tree.of(d)} : Maybe<&2, Gc.Tree>}, +step: {Ss.Call.step(Ss.Fix.bs(x), Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}) == Fl.Step.next{Rk.Eval.state(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs})} : Fl.Step}, has: Hp.Ex(Sv.Ad, j => St.Has(h, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Nt.Exp.load{Rt.L(0n), i0}, c, j))) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Nt.Ins.run(n, Rt.Frame(f, Rt.L(1n), Nt.Exp.load{Rt.L(0n), i0}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)])), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):
-  match has:
-    case Tuple{+j, Tuple{+g, +hc}}:
-      Tk.frame(x, fine, n, h, live, room, f, Rt.L(1n), Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], wk, Se.exp.loc(h, 1n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], wk, {==}), fs, hk, c, Nt.Exp.load{Rt.L(0n), i0}, j, g, hc, r => Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, r),
-        +w => +h3 => +live3 => +after => +hw => pair.last(q, a, b, x, fine, n, fs, h, live, room, i, wk, h1, hk, term, o1, gf, f, i0, c, oc, i1, d, td, od, at1, step, w, h3, (live3, Sh.room.after(3n, h, h3, after, 0n, room)), hw, part(x, fine, h3, live3, q, a, b, i, Sh.keep(3n, h, h3, after, Re.Tree.of(Fl.Val.tup{q, a, b}), Sv.Val.word(Fl.Val.tup{q, a, b}, i), h1), i1, d, at1, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Se.exp.loc(h3, 0n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Sv.Val.word(Fl.Val.tup{q, a, b}, i), {==}))))
-
 def pair.of(+q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(Fl.Val.tup{q, a, b}), Sv.Val.word(Fl.Val.tup{q, a, b}, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(Fl.Val.tup{q, a, b})), +o1: Ss.T(Re.Val.is_good(Fl.Val.tup{q, a, b}, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +i0: Nat, +c: Fl.Val, +oc: Ss.T(Re.Val.is_good(c, Re.Place.value{})), +i1: Nat, +d: Fl.Val, +td: Ss.T(Fl.Val.is_term(d)), +od: Ss.T(Re.Val.is_good(d, Re.Place.value{})), +at1: {Hp.Tree.at(Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), i1) == Some{Re.Tree.of(d)} : Maybe<&2, Gc.Tree>}, +step: {Ss.Call.step(Ss.Fix.bs(x), Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}) == Fl.Step.next{Rk.Eval.state(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs})} : Fl.Step}, +at0: {Hp.Tree.at(Re.Pair.trees(Re.Tree.of(a), Re.Tree.of(b)), i0) == Some{Re.Tree.of(c)} : Maybe<&2, Gc.Tree>}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Nt.Ins.run(n, Rt.Frame(f, Rt.L(1n), Nt.Exp.load{Rt.L(0n), i0}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)])), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):
-  pair.go(q, a, b, x, fine, n, fs, h, live, room, i, wk, h1, hk, term, o1, gf, f, i0, c, oc, i1, d, td, od, at1, step, part(x, fine, h, live, q, a, b, i, h1, i0, c, at0, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Se.exp.loc(h, 0n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Sv.Val.word(Fl.Val.tup{q, a, b}, i), {==})))
+  {\{Tuple: +j => \{Tuple: +g => +hc => Tk.frame(x, fine, n, h, live, room, f, Rt.L(1n), Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], wk, Se.exp.loc(h, 1n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], wk, {==}), fs, hk, c, Nt.Exp.load{Rt.L(0n), i0}, j, g, hc, r => Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, r), +w => +h3 => +live3 => +after => +hw => {\{Tuple: +j2 => \{Tuple: +g2 => +hd => Rk.next(x, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Rk.Eval.state(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}), Ss.Call.eval{d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}}, Nt.Ins.run(n, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Ss.Here.state(h3), Ss.Fix.fs(x)), step, Rk.state.step(Ss.Fix.bs(x), d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, td), good => Wo.eval(d, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, good), Mk.eval.rt(x, fine, n, Con{Fl.Frame{f, Fl.Val.con{c, Fl.Val.nil{}}}, fs}, d, Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], h3, (live3, Sh.room.after(3n, h, h3, after, 0n, room)), j2, g2, hd, od, K.and.i(Re.Val.is_good(Fl.Val.con{c, Fl.Val.nil{}}, Re.Place.held{}), Re.Frames.are_good(fs), K.and.i(Re.Val.is_good(c, Re.Place.value{}), True{}, oc, {==}), gf), td, w, Se.exp.loc(h3, 2n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], w, {==}), hw)); \{}}; \{}} : @has2: Hp.Ex(Sv.Ad, j3 => St.Has(h3, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Nt.Exp.load{Rt.L(0n), i1}, d, j3)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Nt.Ins.run(n, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)]), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Ss.Here.state(h3), Ss.Fix.fs(x)))}(part(x, fine, h3, live3, q, a, b, i, Sh.keep(3n, h, h3, after, Re.Tree.of(Fl.Val.tup{q, a, b}), Sv.Val.word(Fl.Val.tup{q, a, b}, i), h1), i1, d, at1, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Se.exp.loc(h3, 0n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk, w], Sv.Val.word(Fl.Val.tup{q, a, b}, i), {==})))); \{}}; \{}} : @has3: Hp.Ex(Sv.Ad, j4 => St.Has(h, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Nt.Exp.load{Rt.L(0n), i0}, c, j4)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Nt.Ins.run(n, Rt.Frame(f, Rt.L(1n), Nt.Exp.load{Rt.L(0n), i0}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), i1}, Rt.L(2n)])), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x)))}(part(x, fine, h, live, q, a, b, i, h1, i0, c, at0, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Se.exp.loc(h, 0n, [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Sv.Val.word(Fl.Val.tup{q, a, b}, i), {==})))
 
 # LAW: the code of Rt.eval on a pair that is no Data
 def pair(q: Bk.Quan, +a: Fl.Val, +b: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +fs: List<&2, Fl.Frame>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 3n), +i: Sv.Ad, +wk: Nt.Wd, +h1: Ss.Here.holds(h, Re.Tree.of(Fl.Val.tup{q, a, b}), Sv.Val.word(Fl.Val.tup{q, a, b}, i)), +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), +term: Ss.T(Fl.Val.is_term(Fl.Val.tup{q, a, b})), +o1: Ss.T(Re.Val.is_good(Fl.Val.tup{q, a, b}, Re.Place.value{})), +gf: Ss.T(Re.Frames.are_good(fs)), +no: {Fl.Val.is_data(Fl.Val.tup{q, a, b}) == False{} : Bool}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, Ss.Call.eval{Fl.Val.tup{q, a, b}, fs}, Nt.Ins.run(n, Rt.If1(Nt.Test.data{}, Rt.L(0n), Sl.Ins.give(Rt.L(0n), Rt.L(1n)), Rt.If1(Nt.Test.exp{}, Rt.L(0n), Nt.Ins.goto{Sl.Exp.code(Rt.L(0n)), [Rt.L(0n), Rt.L(1n)]}, Rt.If1(Nt.Test.is_ctor{}, Rt.L(0n), Nt.Ins.call{Sl.Rt.split(), [Rt.L(0n)], Rt.Go(Sl.Rt.eval(), [Rt.L(2n), Rt.L(1n)])}, Rt.If1(Nt.Test.pair{Bk.Quan.Q0{}}, Rt.L(0n), Rt.Frame(Fl.Rt.pair_b(Bk.Quan.Q0{}), Rt.L(1n), Nt.Exp.load{Rt.L(0n), 0n}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), 1n}, Rt.L(2n)])), Rt.If1(Nt.Test.pair{Bk.Quan.Q1{}}, Rt.L(0n), Rt.Frame(Fl.Rt.pair_a(Bk.Quan.Q1{}), Rt.L(1n), Nt.Exp.load{Rt.L(0n), 1n}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), 0n}, Rt.L(2n)])), Rt.If1(Nt.Test.pair{Bk.Quan.Q2{}}, Rt.L(0n), Rt.Frame(Fl.Rt.pair_a(Bk.Quan.Q2{}), Rt.L(1n), Nt.Exp.load{Rt.L(0n), 1n}, Rt.Go(Sl.Rt.eval(), [Nt.Exp.load{Rt.L(0n), 0n}, Rt.L(2n)])), Sl.Ins.give(Rt.L(0n), Rt.L(1n)))))))), [Sv.Val.word(Fl.Val.tup{q, a, b}, i), wk], Ss.Here.state(h), Ss.Fix.fs(x))):

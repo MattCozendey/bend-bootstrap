@@ -36,11 +36,8 @@ def sub.fits(+a: Nat, +x: Nat, +m: Nat, h: {Nat.is_le(Nat.add(a, x), m) == True{
 def Block(+c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat) -> Nat:
   By.Block.cost(c, env, n, k, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), Pc.Cost(c, Pc.Size.mid{}, env, k, False{}), Pc.Cost(c, Pc.Size.large{}, env, k, False{}))
 
-def fun.least(+n: Nat, +x: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(Nat.add(42n, Nat.add(Nat.mul(2n, n), x)), By.Fun.cost(n, x, y, z)) == True{} : Bool}:
-  Kt.max.l(Nat.add(42n, Nat.add(Nat.mul(2n, n), x)), Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, n), y)), 123n), Nat.sub(Nat.add(61n, Nat.add(Nat.mul(2n, n), z)), 5000n)))
-
 def fun.up(+b: Nat, +n: Nat, +x: Nat, +y: Nat, +z: Nat, h: {Nat.is_le(b, Nat.add(42n, Nat.add(Nat.mul(2n, n), x))) == True{} : Bool}) -> {Nat.is_le(b, By.Fun.cost(n, x, y, z)) == True{} : Bool}:
-  K.le.trans(b, Nat.add(42n, Nat.add(Nat.mul(2n, n), x)), By.Fun.cost(n, x, y, z), h, fun.least(n, x, y, z))
+  K.le.trans(b, Nat.add(42n, Nat.add(Nat.mul(2n, n), x)), By.Fun.cost(n, x, y, z), h, Kt.max.l(Nat.add(42n, Nat.add(Nat.mul(2n, n), x)), Nat.max(Nat.sub(Nat.add(47n, Nat.add(Nat.mul(2n, n), y)), 123n), Nat.sub(Nat.add(61n, Nat.add(Nat.mul(2n, n), z)), 5000n))))
 
 # the short forms are no dearer
 def block.fun(c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +y: Nat, +z: Nat) -> {Nat.is_le(By.Block.cost(c, env, n, k, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z), By.Fun.cost(n, Pc.Cost(c, Pc.Size.small{}, env, k, False{}), y, z)) == True{} : Bool}:
@@ -241,25 +238,16 @@ def above(n: Nat, +m: Nat) -> {Nat.is_le(m, Nat.add(n, m)) == True{} : Bool}:
     case 1n+(+p):
       K.le.succ(m, Nat.add(p, m), above(p, m))
 
-def far(+m: Nat) -> {Nat.is_le(Nat.add(300n, m), Nat.add(5000n, m)) == True{} : Bool}:
-  above(4700n, m)
-
-# FACT: a block fits when its code fits in a function of each size
-def block.le(+q: Nat, +c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +m: Nat, h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.small{}, env, k, False{})))), m) == True{} : Bool},
-  g: {Nat.is_le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.mid{}, env, k, False{})))), Nat.add(123n, m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.large{}, env, k, False{})))), Nat.add(5000n, m)) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(q, Block(c, env, n, k)), m) == True{} : Bool}:
-  +x = Pc.Cost(c, Pc.Size.small{}, env, k, False{})
-  +y = Pc.Cost(c, Pc.Size.mid{}, env, k, False{})
-  +z = Pc.Cost(c, Pc.Size.large{}, env, k, False{})
-  K.le.trans(Nat.add(q, Block(c, env, n, k)), Nat.add(q, By.Fun.cost(n, x, y, z)), m, K.le.mono(q, Block(c, env, n, k), By.Fun.cost(n, x, y, z), block.fun(c, env, n, k, y, z)), Kt.with.fun(q, n, x, y, z, m, h, g, i))
-
 # FACT: the same with 300 bytes for a large function. It is enough, and a sum with 5000 takes the
 # kernel some seconds
 def block.near(+q: Nat, +c: Cd.Code, +env: List<&2, By.Know>, +n: Nat, +k: Nat, +m: Nat, h: {Nat.is_le(Nat.add(q, Nat.add(42n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.small{}, env, k, False{})))), m) == True{} : Bool},
   g: {Nat.is_le(Nat.add(q, Nat.add(47n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.mid{}, env, k, False{})))), Nat.add(123n, m)) == True{} : Bool}, i: {Nat.is_le(Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.large{}, env, k, False{})))), Nat.add(300n, m)) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(q, Block(c, env, n, k)), m) == True{} : Bool}:
   +x = Nat.add(q, Nat.add(61n, Nat.add(Nat.mul(2n, n), Pc.Cost(c, Pc.Size.large{}, env, k, False{}))))
-  block.le(q, c, env, n, k, m, h, g, K.le.trans(x, Nat.add(300n, m), Nat.add(5000n, m), i, far(m)))
+  +x2 = Pc.Cost(c, Pc.Size.small{}, env, k, False{})
+  +y = Pc.Cost(c, Pc.Size.mid{}, env, k, False{})
+  +z = Pc.Cost(c, Pc.Size.large{}, env, k, False{})
+  K.le.trans(Nat.add(q, Block(c, env, n, k)), Nat.add(q, By.Fun.cost(n, x2, y, z)), m, K.le.mono(q, Block(c, env, n, k), By.Fun.cost(n, x2, y, z), block.fun(c, env, n, k, y, z)), Kt.with.fun(q, n, x2, y, z, m, h, g, K.le.trans(x, Nat.add(300n, m), Nat.add(5000n, m), i, above(4700n, m))))
 
 # Environment lists
 # -----------------

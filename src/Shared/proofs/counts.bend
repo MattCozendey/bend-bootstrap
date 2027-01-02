@@ -39,11 +39,6 @@ def w.xor.back(n: Nat, a: Word(n), b: Word(n)) -> {Word.xor(n, Word.xor(n, a, b)
     case 1n++p WCon{True{}, +r} WCon{True{}, +s}:
       Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.xor(p, Word.xor(p, r, s), r), s, w.xor.back(p, r, s))
 
-def xor.back(a: U32, b: U32) -> {U32.xor(U32.xor(a, b), a) == b : U32}:
-  match a b:
-    case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.xor(32n, Word.xor(32n, x, y), x), y, w.xor.back(32n, x, y))
-
 # a count is at most 32
 def fits(c: Nt.Count, +u: U32) -> {Nt.Nat.fits(Nt.Count.get(c, u)) == True{} : Bool}:
   match c:
@@ -84,4 +79,4 @@ def log(+u: U32) -> Log.of(In.Int.clz(64n, H.W64(0, U32.or(U32.xor(u, 0), 1))), 
   %Equal.sym(U32, U32.xor(u, 0), u, xor.zero(u)) : Log.of(In.Int.clz(64n, H.W64(0, U32.or(_, 1))), n)
   %Equal.sym(Word(64n), In.Int.clz(64n, H.W64(0, U32.or(u, 1))), H.W64(0, m), B.log2(u)) : Log.of(_, n)
   (Equal.cong(U32, U32, h => U32.xor(h, 2064), H.hi(H.W64(0, m)), 0, H.hi.of(0, m)),
-    Equal.trans(U32, U32.xor(H.lo(H.W64(0, m)), 63), U32.xor(m, 63), n, Equal.cong(U32, U32, l => U32.xor(l, 63), H.lo(H.W64(0, m)), m, H.lo.of(0, m)), xor.back(63, n)))
+    Equal.trans(U32, U32.xor(H.lo(H.W64(0, m)), 63), U32.xor(m, 63), n, Equal.cong(U32, U32, l => U32.xor(l, 63), H.lo(H.W64(0, m)), m, H.lo.of(0, m)), {\{U32: +x => \{U32: +y => Equal.cong(Word(32n), U32, w => U32{w}, Word.xor(32n, Word.xor(32n, x, y), x), y, w.xor.back(32n, x, y)); \{}}; \{}} : @a2: U32 -> @b2: U32 -> {U32.xor(U32.xor(a2, b2), a2) == b2 : U32}}(63, n)))

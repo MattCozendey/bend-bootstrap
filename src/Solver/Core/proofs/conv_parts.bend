@@ -23,6 +23,7 @@ import ./subst.bend as Su
 import ./conv_ask.bend as Ca
 import ./conv_open.bend as Co
 import ../../../Shared/proofs/order.bend as Ord
+import ../../../Shared/proofs/split.bend as By
 
 # Two terms of one kind
 # =====================
@@ -32,17 +33,8 @@ import ../../../Shared/proofs/order.bend as Ord
 # Conversion of forms, as Data
 # ----------------------------
 
-def cv_app(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f1: Bk.Term, +f2: Bk.Term, +x1: Bk.Term, +x2: Bk.Term, cf: TD.ConvD<ds, f1, f2>, cx: TD.ConvD<ds, x1, x2>) -> TD.ConvD<ds, Bk.Term.App{q, f1, x1}, Bk.Term.App{q, f2, x2}>:
-  TD.ConvD.of(ds, Bk.Term.App{q, f1, x1}, Bk.Term.App{q, f2, x2}, MC.conv_app(ds, q, f1, x1, f2, x2, TD.ConvD.th(ds, f1, f2, cf), TD.ConvD.th(ds, x1, x2, cx)))
-
 def cv_min(-ds: List<&2, Bk.Def>, +a1: Bk.Term, +a2: Bk.Term, +b1: Bk.Term, +b2: Bk.Term, ca: TD.ConvD<ds, a1, a2>, cb: TD.ConvD<ds, b1, b2>) -> TD.ConvD<ds, Bk.Term.Min{a1, b1}, Bk.Term.Min{a2, b2}>:
   TD.ConvD.of(ds, Bk.Term.Min{a1, b1}, Bk.Term.Min{a2, b2}, MC.conv_min(ds, a1, b1, a2, b2, TD.ConvD.th(ds, a1, a2, ca), TD.ConvD.th(ds, b1, b2, cb)))
-
-def cv_all(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +A1: Bk.Term, +A2: Bk.Term, +B1: Bk.Term, +B2: Bk.Term, cA: TD.ConvD<ds, A1, A2>, cB: TD.ConvD<ds, B1, B2>) -> TD.ConvD<ds, Bk.Term.All{q, A1, B1}, Bk.Term.All{q, A2, B2}>:
-  TD.ConvD.of(ds, Bk.Term.All{q, A1, B1}, Bk.Term.All{q, A2, B2}, MC.conv_all(ds, q, A1, B1, A2, B2, TD.ConvD.th(ds, A1, A2, cA), TD.ConvD.th(ds, B1, B2, cB)))
-
-def cv_sig(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +A1: Bk.Term, +A2: Bk.Term, +B1: Bk.Term, +B2: Bk.Term, cA: TD.ConvD<ds, A1, A2>, cB: TD.ConvD<ds, B1, B2>) -> TD.ConvD<ds, Bk.Term.Sig{q, A1, B1}, Bk.Term.Sig{q, A2, B2}>:
-  TD.ConvD.of(ds, Bk.Term.Sig{q, A1, B1}, Bk.Term.Sig{q, A2, B2}, MC.conv_sig(ds, q, A1, B1, A2, B2, TD.ConvD.th(ds, A1, A2, cA), TD.ConvD.th(ds, B1, B2, cB)))
 
 def cv_tup(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +a1: Bk.Term, +a2: Bk.Term, +b1: Bk.Term, +b2: Bk.Term, ca: TD.ConvD<ds, a1, a2>, cb: TD.ConvD<ds, b1, b2>) -> TD.ConvD<ds, Bk.Term.Tup{q, a1, b1}, Bk.Term.Tup{q, a2, b2}>:
   TD.ConvD.of(ds, Bk.Term.Tup{q, a1, b1}, Bk.Term.Tup{q, a2, b2}, MC.conv_tup(ds, q, a1, b1, a2, b2, TD.ConvD.th(ds, a1, a2, ca), TD.ConvD.th(ds, b1, b2, cb)))
@@ -62,28 +54,16 @@ def cv_eql(-ds: List<&2, Bk.Def>, +a1: Bk.Term, +a2: Bk.Term, +b1: Bk.Term, +b2:
 def cv_rwt(-ds: List<&2, Bk.Def>, +e1: Bk.Term, +e2: Bk.Term, +P1: Bk.Term, +P2: Bk.Term, +f1: Bk.Term, +f2: Bk.Term, ce: TD.ConvD<ds, e1, e2>, cP: TD.ConvD<ds, P1, P2>, cf: TD.ConvD<ds, f1, f2>) -> TD.ConvD<ds, Bk.Term.Rwt{e1, P1, f1}, Bk.Term.Rwt{e2, P2, f2}>:
   TD.ConvD.of(ds, Bk.Term.Rwt{e1, P1, f1}, Bk.Term.Rwt{e2, P2, f2}, MC.conv_rwt(ds, e1, P1, f1, e2, P2, f2, TD.ConvD.th(ds, e1, e2, ce), TD.ConvD.th(ds, P1, P2, cP), TD.ConvD.th(ds, f1, f2, cf)))
 
-def cv_lam(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f1: Bk.Term, +f2: Bk.Term, cf: TD.ConvD<ds, f1, f2>) -> TD.ConvD<ds, Bk.Term.Lam{q, f1}, Bk.Term.Lam{q, f2}>:
-  TD.ConvD.of(ds, Bk.Term.Lam{q, f1}, Bk.Term.Lam{q, f2}, MC.conv_lam(ds, q, f1, f2, TD.ConvD.th(ds, f1, f2, cf)))
-
-def lin_as(q: Bk.Quan) -> {Th.Quan.lams_as(Th.Quan.lin(q), q) == True{} : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q2{}:
-      {==}
-
 # conversion takes the quantity of a λ as linear
 def cv_lin(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term) -> TD.ConvD<ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{Th.Quan.lin(q), f}>:
   TD.ConvD.of(ds, Bk.Term.Lam{q, f}, Bk.Term.Lam{Th.Quan.lin(q), f},
     Th.Conv{Bk.Term.Lam{Th.Quan.lin(q), f},
-      Th.Pars.step{Bk.Term.Lam{Th.Quan.lin(q), f}, Th.Par.lam{q, Th.Quan.lin(q), f, f, Pr.refl(ds, f), lin_as(q), {==}, {==}}, Th.Pars.refl{{==}}}, Th.Pars.refl{{==}}})
+      Th.Pars.step{Bk.Term.Lam{Th.Quan.lin(q), f}, Th.Par.lam{q, Th.Quan.lin(q), f, f, Pr.refl(ds, f), {\{Bk.Quan.Q0: {==}; \{Bk.Quan.Q1: {==}; \{Bk.Quan.Q2: {==}; \{}}}} : @q2: Bk.Quan -> {Th.Quan.lams_as(Th.Quan.lin(q2), q2) == True{} : Bool}}(q), {==}, {==}}, Th.Pars.refl{{==}}}, Th.Pars.refl{{==}}})
 
 def cv_lams(+ds: List<&2, Bk.Def>, +p: Bk.Quan, +q: Bk.Quan, +f: Bk.Term, +g: Bk.Term, e: {Th.Quan.lin(p) == Th.Quan.lin(q) : Bk.Quan}, x: TD.ConvD<ds, f, g>) -> TD.ConvD<ds, Bk.Term.Lam{p, f}, Bk.Term.Lam{q, g}>:
   +r = Th.Quan.lin(p)
   Ca.cv_trans(ds, Bk.Term.Lam{p, f}, Bk.Term.Lam{r, f}, Bk.Term.Lam{q, g}, cv_lin(ds, p, f),
-    Ca.cv_trans(ds, Bk.Term.Lam{r, f}, Bk.Term.Lam{r, g}, Bk.Term.Lam{q, g}, cv_lam(ds, r, f, g, x),
+    Ca.cv_trans(ds, Bk.Term.Lam{r, f}, Bk.Term.Lam{r, g}, Bk.Term.Lam{q, g}, TD.ConvD.of(ds, Bk.Term.Lam{r, f}, Bk.Term.Lam{r, g}, MC.conv_lam(ds, r, f, g, TD.ConvD.th(ds, f, g, x))),
       TD.ConvD.sym(ds, Bk.Term.Lam{q, g}, Bk.Term.Lam{r, g}, (%Equal.sym(Bk.Quan, r, Th.Quan.lin(q), e) : TD.ConvD<ds, Bk.Term.Lam{q, g}, Bk.Term.Lam{_, g}>; cv_lin(ds, q, g)))))
 
 def cv_at(-ds: List<&2, Bk.Def>, -A: Bk.Term, -B: Bk.Term, -A2: Bk.Term, -B2: Bk.Term, ea: {A == A2 : Bk.Term}, eb: {B == B2 : Bk.Term}, x: TD.ConvD<ds, A2, B2>) -> TD.ConvD<ds, A, B>:
@@ -202,17 +182,8 @@ def lt_nat(+a: U32, +b: U32, -y: Bool, e: {U32.is_lt(a, b) == y : Bool}) -> {Nat
   %Nn.lt.to(a, b) : {_ == y : Bool}
   e
 
-def min_if(+a: U32, +b: U32, y: Bool, +e: {U32.is_lt(a, b) == y : Bool}) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
-  match y:
-    case True{}:
-      %Equal.sym(U32, U32.min(a, b), a, Ord.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
-      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, y, e))))
-    case False{}:
-      %Equal.sym(U32, U32.min(a, b), b, Ord.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
-      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, y, e))))
-
 def min_to(+a: U32, +b: U32) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
-  min_if(a, b, U32.is_lt(a, b), {==})
+  By.bool.of(U32.is_lt(a, b), y => {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}, +e => (%Equal.sym(U32, U32.min(a, b), a, Ord.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}; Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, True{}, e))))), +e => (%Equal.sym(U32, U32.min(a, b), b, Ord.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}; Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, False{}, e))))))
 
 # Quantities
 # ----------
@@ -222,7 +193,7 @@ def quan_eq(+p: U32, +q: U32, h: {Cv.Quan.same(p, q) == True{} : Bool}) -> {Mg.Q
 
 def cq_app(-ds: List<&2, Bk.Def>, +p: U32, +q: U32, +f1: Bk.Term, +f2: Bk.Term, +x1: Bk.Term, +x2: Bk.Term, h: {Cv.Quan.same(p, q) == True{} : Bool}, x: TD.ConvD<ds, f1, f2>, y: TD.ConvD<ds, x1, x2>) -> TD.ConvD<ds, Bk.Term.App{Mg.Quan.of(p), f1, x1}, Bk.Term.App{Mg.Quan.of(q), f2, x2}>:
   %quan_eq(p, q, h) : TD.ConvD<ds, Bk.Term.App{Mg.Quan.of(p), f1, x1}, Bk.Term.App{_, f2, x2}>
-  cv_app(ds, Mg.Quan.of(p), f1, f2, x1, x2, x, y)
+  TD.ConvD.of(ds, Bk.Term.App{Mg.Quan.of(p), f1, x1}, Bk.Term.App{Mg.Quan.of(p), f2, x2}, MC.conv_app(ds, Mg.Quan.of(p), f1, x1, f2, x2, TD.ConvD.th(ds, f1, f2, x), TD.ConvD.th(ds, x1, x2, y)))
 
 def cq_tup(-ds: List<&2, Bk.Def>, +p: U32, +q: U32, +a1: Bk.Term, +a2: Bk.Term, +b1: Bk.Term, +b2: Bk.Term, h: {Cv.Quan.same(p, q) == True{} : Bool}, x: TD.ConvD<ds, a1, a2>, y: TD.ConvD<ds, b1, b2>) -> TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(p), a1, b1}, Bk.Term.Tup{Mg.Quan.of(q), a2, b2}>:
   %quan_eq(p, q, h) : TD.ConvD<ds, Bk.Term.Tup{Mg.Quan.of(p), a1, b1}, Bk.Term.Tup{_, a2, b2}>
@@ -230,9 +201,9 @@ def cq_tup(-ds: List<&2, Bk.Def>, +p: U32, +q: U32, +a1: Bk.Term, +a2: Bk.Term, 
 
 def cq_all(-ds: List<&2, Bk.Def>, +p: U32, +q: U32, +A1: Bk.Term, +A2: Bk.Term, +B1: Bk.Term, +B2: Bk.Term, h: {Cv.Quan.same(p, q) == True{} : Bool}, x: TD.ConvD<ds, A1, A2>, y: TD.ConvD<ds, B1, B2>) -> TD.ConvD<ds, Bk.Term.All{Mg.Quan.of(p), A1, B1}, Bk.Term.All{Mg.Quan.of(q), A2, B2}>:
   %quan_eq(p, q, h) : TD.ConvD<ds, Bk.Term.All{Mg.Quan.of(p), A1, B1}, Bk.Term.All{_, A2, B2}>
-  cv_all(ds, Mg.Quan.of(p), A1, A2, B1, B2, x, y)
+  TD.ConvD.of(ds, Bk.Term.All{Mg.Quan.of(p), A1, B1}, Bk.Term.All{Mg.Quan.of(p), A2, B2}, MC.conv_all(ds, Mg.Quan.of(p), A1, B1, A2, B2, TD.ConvD.th(ds, A1, A2, x), TD.ConvD.th(ds, B1, B2, y)))
 
 def cq_sig(-ds: List<&2, Bk.Def>, +p: U32, +q: U32, +A1: Bk.Term, +A2: Bk.Term, +B1: Bk.Term, +B2: Bk.Term, h: {Cv.Quan.same(p, q) == True{} : Bool}, x: TD.ConvD<ds, A1, A2>, y: TD.ConvD<ds, B1, B2>) -> TD.ConvD<ds, Bk.Term.Sig{Mg.Quan.of(p), A1, B1}, Bk.Term.Sig{Mg.Quan.of(q), A2, B2}>:
   %quan_eq(p, q, h) : TD.ConvD<ds, Bk.Term.Sig{Mg.Quan.of(p), A1, B1}, Bk.Term.Sig{_, A2, B2}>
-  cv_sig(ds, Mg.Quan.of(p), A1, A2, B1, B2, x, y)
+  TD.ConvD.of(ds, Bk.Term.Sig{Mg.Quan.of(p), A1, B1}, Bk.Term.Sig{Mg.Quan.of(p), A2, B2}, MC.conv_sig(ds, Mg.Quan.of(p), A1, B1, A2, B2, TD.ConvD.th(ds, A1, A2, x), TD.ConvD.th(ds, B1, B2, y)))
 

@@ -37,15 +37,10 @@ def ret.next(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab
       k => m => A.ret.ok(x, Dr.Run.code{c, e}, fs, t, Dr.Mode.moved(o), y, env, r, 1n+Nat.add(n, j),
         St.val.at(c, e, fs, t, o, x, env, r, n, h, y, t, r, St.grown.refl(r), St.tab.of(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, h), gs, a, v, b, j, k, m))))
 
-def ret.leaf(+kd: List<&2, Cd.Def>, +a: Cd.Atom, +E: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +e: R.Is(Cd.Atom.val(kd, E, a), v)) -> Ru.Ends(kd, Cd.State{Cd.Code.ret{a}, E, fs}, v, fs):
-  +s = {Cd.State{Cd.Code.ret{a}, E, fs} : Cd.State}
-  (s, (Ru.gets.refl(kd, s), ((%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, E, a), Some{v}, e) : {Cd.Step.with(_, x => Cd.Step.ret(x, fs)) == Cd.Step.ret(v, fs) : Cd.Step}; {==}),
-    (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, E, a), Some{v}, e) : {Some{Nat.add(Sp.Maybe.words(_), Sp.Frames.words(fs))} == Some{R.Hands(v, fs)} : Maybe<&2, Nat>}; {==}))))
-
 def code.ret(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Se.at(Cd.Code.ret{a}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.ret{a}, e, fs, t, o, cx, x, env):
   Se.one.use(Cd.Code.ret{a}, a, xs => gs => v => Cd.Step.ret(v, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.ret{a}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => v => p => b => k0 => d => s => k => ret.next(Cd.Code.ret{a}, e, fs, t, o, x, env, r, n, h, gs, p, xs, k0, Dr.Atom.sym(e, a), v, s, ret.leaf(R.Cx.defs(x), a, xs, gs, v, d)))
+    +xs => +gs => +v => p => b => k0 => +d => s => k => ret.next(Cd.Code.ret{a}, e, fs, t, o, x, env, r, n, h, gs, p, xs, k0, Dr.Atom.sym(e, a), v, s, (+s2 = {Cd.State{Cd.Code.ret{a}, xs, gs} : Cd.State}; (s2, (Ru.gets.refl(R.Cx.defs(x), s2), ((%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(R.Cx.defs(x), xs, a), Some{v}, d) : {Cd.Step.with(_, x2 => Cd.Step.ret(x2, gs)) == Cd.Step.ret(v, gs) : Cd.Step}; {==}), (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(R.Cx.defs(x), xs, a), Some{v}, d) : {Some{Nat.add(Sp.Maybe.words(_), Sp.Frames.words(gs))} == Some{R.Hands(v, gs)} : Maybe<&2, Nat>}; {==})))))))
 
 # The meet of two labels
 # ----------------------
@@ -70,16 +65,6 @@ def min.words(-kd: List<&2, Cd.Def>, +a: Cd.Atom, +b: Cd.Atom, +xs: Cd.Val, +gs:
   %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, xs, b), Some{v}, d2) : {Some{Nat.add(Nat.add(Sp.Val.words(u, False{}), Sp.Maybe.words(_)), Sp.Frames.words(gs))} == Some{Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs))} : Maybe<&2, Nat>}
   Equal.cong(Nat, Maybe<&2, Nat>, z => Some{z}, Nat.add(Nat.add(Sp.Val.words(u, False{}), Sp.Val.words(v, False{})), Sp.Frames.words(gs)), Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)),
     Cc.add_assoc(Sp.Val.words(u, False{}), Sp.Val.words(v, False{}), Sp.Frames.words(gs)))
-
-def min.tail(+a: Cd.Atom, +b: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.min{a, b}, e, fs, t, o), x, env, r, n),
-  +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +xs: Cd.Val, +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.min{a, b}, xs, gs}} : Cd.Step}, +u: Cd.Val, +v: Cd.Val, +d1: R.Is(Cd.Atom.val(R.Cx.defs(x), xs, a), u),
-  +d2: R.Is(Cd.Atom.val(R.Cx.defs(x), xs, b), v), +s1: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, a)), u), +s2: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, b)), v), +k: {R.Cx.at(x, 1n+n) == Cd.Step.min(u, v, gs) : Cd.Step}) ->
-  R.Act.is(Dr.St.tail(Se.at(Cd.Code.min{a, b}, e, fs, t, o), True{}, [Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)], Dr.Fin.min{}), x, env):
-  St.ok.use(Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(Se.at(Cd.Code.min{a, b}, e, fs, t, o), True{}, [Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)], Dr.Fin.min{}), x, env), h,
-    _ => _ => w => _ => _ => _ => Ta.tail.ok(Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, True{}, [Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)], Dr.Fin.min{}, x, env, r, n, h, gs, p, Sy.two(u, v),
-      Sy.syms.two(Dr.Atom.sym(e, a), Dr.Atom.sym(e, b), R.Cx.defs(x), r, u, v, s1, s2),
-      as => i => z => q => min.end(as, x, env, 1n+n, u, v, gs, i, z, St.went.next(Dr.Mode.goes(o), x, n, w), k,
-        Ru.held.now(x, n, Cd.State{Cd.Code.min{a, b}, xs, gs}, k0, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), min.words(R.Cx.defs(x), a, b, xs, gs, u, v, d1, d2)))))
 
 # two labels, whose quantities are p and q, if they name any
 def min.meet(p: Maybe<Bk.Quan>, q: Maybe<Bk.Quan>, +i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +a: Cd.Atom, +b: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat,
@@ -170,6 +155,6 @@ def min.look(l1: Dr.Look, l2: Dr.Look, +a: Cd.Atom, +b: Cd.Atom, +e: List<&2, Dr
 def code.min(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +b: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat,
   +h: R.StOk(Se.at(Cd.Code.min{a, b}, e, fs, t, o), x, env, r, n), hn: A.Sane(x, n)) -> A.Code.right(Cd.Code.min{a, b}, e, fs, t, o, cx, x, env):
   Se.two.use(Cd.Code.min{a, b}, a, b, xs => gs => u => v => Cd.Step.min(u, v, gs), e, fs, t, o, x, env, r, n, A.Code.right(Cd.Code.min{a, b}, e, fs, t, o, cx, x, env), h, Se.fine.next(x, n, hn), xs => gs => {==},
-    xs => gs => u => v => p => l => k0 => d1 => d2 => s1 => s2 => k => min.look(Dr.Tab.look(t, Dr.Atom.sym(e, a)), Dr.Tab.look(t, Dr.Atom.sym(e, b)), a, b, e, fs, t, o, x, env, r, n, h, gs, p, xs, k0, u, v, d1, d2, k,
+    +xs => +gs => +u => +v => p => l => k0 => d1 => d2 => s1 => s2 => k => min.look(Dr.Tab.look(t, Dr.Atom.sym(e, a)), Dr.Tab.look(t, Dr.Atom.sym(e, b)), a, b, e, fs, t, o, x, env, r, n, h, gs, p, xs, k0, u, v, d1, d2, k,
       T.look.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, a), u, s1), T.look.ok(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, x, env, r, n, h), Dr.Atom.sym(e, b), v, s2),
-      min.tail(a, b, e, fs, t, o, x, env, r, n, h, gs, p, xs, k0, u, v, d1, d2, s1, s2, k)))
+      St.ok.use(Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, x, env, r, n, R.Act.is(Dr.St.tail(Se.at(Cd.Code.min{a, b}, e, fs, t, o), True{}, [Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)], Dr.Fin.min{}), x, env), h, _ => _ => w => _ => _ => _ => Ta.tail.ok(Dr.Run.code{Cd.Code.min{a, b}, e}, fs, t, o, True{}, [Dr.Atom.sym(e, a), Dr.Atom.sym(e, b)], Dr.Fin.min{}, x, env, r, n, h, gs, p, Sy.two(u, v), Sy.syms.two(Dr.Atom.sym(e, a), Dr.Atom.sym(e, b), R.Cx.defs(x), r, u, v, s1, s2), as => i => z => q => min.end(as, x, env, 1n+n, u, v, gs, i, z, St.went.next(Dr.Mode.goes(o), x, n, w), k, Ru.held.now(x, n, Cd.State{Cd.Code.min{a, b}, xs, gs}, k0, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), min.words(R.Cx.defs(x), a, b, xs, gs, u, v, d1, d2)))))))

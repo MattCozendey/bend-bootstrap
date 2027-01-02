@@ -29,9 +29,6 @@ import ./done_loop.bend as Do
 def Args() -> List<&2, Nt.Wd>:
   [Nt.Wd.ctor{Pg.Program.name.nil()}, Nt.Wd.adr{0n}, Nt.Wd.num{0n}, Nt.Status.memory()]
 
-def Exps() -> List<&2, Nt.Exp>:
-  [Nt.Exp.imm{Nt.Wd.ctor{Pg.Program.name.nil()}}, Nt.Exp.imm{Nt.Wd.adr{0n}}, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}]
-
 def Slot() -> Nt.Wd:
   Nt.Wd.slot{0n, 0n}
 
@@ -49,7 +46,7 @@ def jump.memory(x: Ss.Fix, h: Ss.Here, fine: Ss.Fix.fine(x), live: Ss.Here.live(
       (Ss.Here.state(k), Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Sl.Ins.memory(), ls, Ss.Here.state(h0), Ss.Fix.fs(x0)), Rf.Runs(x0, p, Dz.Nil.code(), l5, h0), Nt.Res.ret{Nt.Status.memory(), Ss.Here.state(k)},
         Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Sl.Ins.memory(), ls, Ss.Here.state(h0), Ss.Fix.fs(x0)), Rf.Runs(x0, p, Do.Out.code(), Args(), h0), Rf.Runs(x0, p, Dz.Nil.code(), l5, h0),
           Equal.trans(Nt.Res, Nt.Ins.run(1n+p, Sl.Ins.memory(), ls, Ss.Here.state(h0), Ss.Fix.fs(x0)), Ss.Helper.run(x0, p, Rt.Rt.output(), Args(), h0), Rf.Runs(x0, p, Do.Out.code(), Args(), h0),
-            Sr.run.jump(p, Nt.Fn.rt{Sl.Rt.output()}, Exps(), ls, Ss.Here.state(h0), Ss.Fix.fs(x0), Args(),
+            Sr.run.jump(p, Nt.Fn.rt{Sl.Rt.output()}, [Nt.Exp.imm{Nt.Wd.ctor{Pg.Program.name.nil()}}, Nt.Exp.imm{Nt.Wd.adr{0n}}, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}], ls, Ss.Here.state(h0), Ss.Fix.fs(x0), Args(),
               Rk.exps.con(h0, Nt.Exp.imm{Nt.Wd.ctor{Pg.Program.name.nil()}}, [Nt.Exp.imm{Nt.Wd.adr{0n}}, Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}], ls, Nt.Wd.ctor{Pg.Program.name.nil()}, [Nt.Wd.adr{0n}, Nt.Wd.num{0n}, Nt.Status.memory()],
                 Rk.exp.imm(h0, Nt.Wd.ctor{Pg.Program.name.nil()}, ls),
                 Rk.exps.con(h0, Nt.Exp.imm{Nt.Wd.adr{0n}}, [Nt.Exp.imm{Nt.Wd.num{0n}}, Nt.Exp.imm{Nt.Status.memory()}], ls, Nt.Wd.adr{0n}, [Nt.Wd.num{0n}, Nt.Status.memory()], Rk.exp.imm(h0, Nt.Wd.adr{0n}, ls),

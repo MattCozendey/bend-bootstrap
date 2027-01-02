@@ -17,6 +17,7 @@ import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
 import ./few_flat.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
@@ -96,10 +97,6 @@ def con.fit(+a: Cd.Atom, +b: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, ha: F
   (x, y) = g
   (and.i(a, xs, F.And(b, xs, F.Code.only(c, xs)), ha, and.i(b, xs, F.Code.only(c, xs), hb, x)), y)
 
-def unpaired(+a: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), h: F.Atom.only(a, xs), g: Fit(c, xs, m)) -> Fit(Cd.Code.unpair{a, c}, xs, m):
-  (x, y) = g
-  ((q, and.i(a, xs, F.Code.only(c, xs), h, x)), y)
-
 # an argument: its label, and a level
 def flagged(+d: Bool, +n: Nat, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), g: Fit(c, xs, m)) -> Fit(Cd.Code.con{Nv.Atom.flag(d), Cd.Atom.loc{n}, c}, xs, m):
   con.fit(Nv.Atom.flag(d), Cd.Atom.loc{n}, c, xs, m, flag(d, xs, q), Unit{}, g)
@@ -120,7 +117,7 @@ def run.ops(ops: List<&2, Nv.Op>, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Qua
       run.ops(rest, Cd.Code.con{a, b, c}, xs, m, q, j, con.fit(a, b, c, xs, m, i1, i2, g))
     case Con{Nv.Op.unpair{+a}, +rest}:
       (i, j) = h
-      run.ops(rest, Cd.Code.unpair{a, c}, xs, m, q, j, unpaired(a, c, xs, m, q, i, g))
+      run.ops(rest, Cd.Code.unpair{a, c}, xs, m, q, j, {\{Tuple: x => y => ((q, and.i(a, xs, F.Code.only(c, xs), i, x)), y); \{}} : @g2: Fit(c, xs, m) -> Fit(Cd.Code.unpair{a, c}, xs, m)}(g))
 
 def enter(ds: Pends(), me: Me(), +a: Cd.Atom, +p: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, ha: F.Atom.only(a, xs), hp: F.Atom.only(p, xs), g: Fit(c, xs, m)) -> Fit(Nv.Code.enter(ds, me, a, p, c), xs, m):
   match ds me:
@@ -170,13 +167,6 @@ def trim.go(a: Mask(), b: Mask(), r: Nat, +e: Cd.Atom, +n: Nat, +ops: List<&2, N
     case Con{False{}, +a2} Nil{} 1n+(+r2):
       trim.go(a2, b, 1n+r2, e, n, ops, as, xs, he, g, ha)
 
-def bind(has: Bool, -x: Cd.Atom, -e: Cd.Atom, -n: Nat, -ops: List<&2, Nv.Op>, -xs: N.Keys(), hx: F.Atom.only(x, xs), he: F.Atom.only(e, xs), g: Ops.only(ops, xs)) -> Gives(Nv.Ops.bind(has, x, e, n, ops), xs):
-  match has:
-    case False{}:
-      Tuple{g, he}
-    case True{}:
-      Tuple{Tuple{Tuple{hx, he}, g}, Unit{}}
-
 def trim(+me: Me(), +a: Mask(), +b: Mask(), +e: Cd.Atom, +n: Nat, +ds: Pends(), +p: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), he: F.Atom.only(e, xs), hp: F.Atom.only(p, xs), g: Fit(c, xs, m)) ->
   Fit(Nv.Code.trim(me, a, b, e, n, ds, p, c), xs, m):
   ops.enter(me, Nv.Ops.trim(a, b, e, n, Nil{}), ds, p, c, xs, m, q, trim.go(a, b, Nv.Mask.gone(a, b), e, n, Nil{}, Nil{}, xs, he, Unit{}, Unit{}), hp, g)
@@ -189,16 +179,9 @@ def push(+f: Cd.Code, +x: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Na
   (c1, c2) = hc
   (and.i(x, xs, K.P2(F.Code.only(f, xs), F.Code.only(c, xs)), hx, (f1, c1)), L.le.sum(F.Code.funs(f), m1, F.Code.funs(c), m2, f2, c2))
 
-def wait.of(o: Nv.Ops, +a: Mask(), +b: Mask(), +f: Cd.Code, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), h: Gives(o, xs), hf: Fit(f, xs, m1), hc: Fit(c, xs, m2)) -> Fit(Nv.Code.wait.of(o, a, b, f, c), xs, 1n+Nat.add(m1, m2)):
-  match o:
-    case Nv.Ops{+ops1, +x, +n}:
-      (i, j) = h
-      +t = Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)
-      run.ops(ops1, Cd.Code.push{f, [x], t}, xs, 1n+Nat.add(m1, m2), q, i, push(f, x, t, xs, m1, m2, j, hf, trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, xs, m2, q, Unit{}, Unit{}, hc)))
-
 # FACT: a frame of f, then c
 def wait(+a: Mask(), +b: Mask(), +f: Cd.Code, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), hf: Fit(f, xs, m1), hc: Fit(c, xs, m2)) -> Fit(Nv.Code.wait(a, b, f, c), xs, 1n+Nat.add(m1, m2)):
-  wait.of(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), a, b, f, c, xs, m1, m2, q, trim.go(a, b, Nv.Mask.gone(a, b), Nv.Atom.e(), 1n, Nil{}, Nil{}, xs, Unit{}, Unit{}, Unit{}), hf, hc)
+  {\{Nv.Ops: +ops1 => +x => +n => \{Tuple: i => j => (+t = Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c); run.ops(ops1, Cd.Code.push{f, [x], t}, xs, 1n+Nat.add(m1, m2), q, i, push(f, x, t, xs, m1, m2, j, hf, trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, xs, m2, q, Unit{}, Unit{}, hc)))); \{}}; \{}} : @o2: Nv.Ops -> @h2: Gives(o2, xs) -> Fit(Nv.Code.wait.of(o2, a, b, f, c), xs, 1n+Nat.add(m1, m2))}(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), trim.go(a, b, Nv.Mask.gone(a, b), Nv.Atom.e(), 1n, Nil{}, Nil{}, xs, Unit{}, Unit{}, Unit{}))
 
 def then(+f: Cd.Code, +c: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hf: Fit(f, xs, m1), hc: Fit(c, xs, m2)) -> Fit(Nv.Code.then(f, c), xs, 1n+Nat.add(m1, m2)):
   push(f, Cd.Atom.loc{1n}, Cd.Code.cut{[Nv.Atom.e()], c}, xs, m1, m2, Unit{}, hf, hc)
@@ -219,13 +202,6 @@ def args.ops(ds: Pends(), +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, -xs: N.Ke
     case Con{Nv.Pend.two{_}, _}:
       (((Unit{}, Unit{}), ((Unit{}, Unit{}), ((flag(False{}, xs, q), Unit{}), ((Unit{}, Unit{}), (Unit{}, (hp, g)))))), Unit{})
 
-def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Quans(xs), h: Gives(o, xs), g: Fit(c, xs, m)) -> Fit(Nv.Pend.leaf.of(o, t, c), xs, 1n+m):
-  match o:
-    case Nv.Ops{+ops1, +p, _}:
-      (i, j) = h
-      run.ops(ops1, Cd.Code.push{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, xs, 1n+m, q, i,
-        push(Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, p, Cd.Code.cut{[Nv.Atom.e()], c}, xs, 0n, m, j, (Unit{}, {==}), g))
-
 # how many frames the arguments that wait cost
 def Held(ds: List<&2, Nv.Pend>) -> Nat:
   match ds:
@@ -234,14 +210,14 @@ def Held(ds: List<&2, Nv.Pend>) -> Nat:
     case Con{_, _}:
       1n
 
-def leaf(ds: Pends(), me: Me(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Quans(xs), g: Fit(c, xs, m)) -> Fit(Nv.Pend.leaf(ds, me, c), xs, Nat.add(Held(ds), m)):
+def leaf(+ds: Pends(), me: Me(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Quans(xs), g: Fit(c, xs, m)) -> Fit(Nv.Pend.leaf(ds, me, c), xs, Nat.add(Held(ds), m)):
   match ds me:
     case Nil{} None{}:
       g
     case Nil{} Some{_}:
       g
     case Con{+d, +rest} _:
-      leaf.of(Nv.Pend.args.ops(ds, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ds), c, xs, m, q, args.ops(ds, Nv.Atom.p(), 3n, Nil{}, xs, q, Unit{}, Unit{}), g)
+      {\{Nv.Ops: +ops1 => +p => _ => \{Tuple: i => j => run.ops(ops1, Cd.Code.push{Cd.Code.apply{Nv.Pend.is_raw(ds), Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, xs, 1n+m, q, i, push(Cd.Code.apply{Nv.Pend.is_raw(ds), Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, p, Cd.Code.cut{[Nv.Atom.e()], c}, xs, 0n, m, j, (Unit{}, {==}), g)); \{}}; \{}} : @o2: Nv.Ops -> @h2: Gives(o2, xs) -> Fit(Nv.Pend.leaf.of(o2, Nv.Pend.is_raw(ds), c), xs, 1n+m)}(Nv.Pend.args.ops(ds, Nv.Atom.p(), 3n, Nil{}), args.ops(ds, Nv.Atom.p(), 3n, Nil{}, xs, q, Unit{}, Unit{}))
 
 # Functions
 # ---------
@@ -258,7 +234,7 @@ def lam.data(b: Bk.Quan, +x: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, hx: F
 def lam.bind(+me: Me(), +b: Bk.Quan, +s: Mask(), +x: Cd.Atom, +n: Nat, +ds: Pends(), +p: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), +hx: F.Atom.only(x, xs), hp: F.Atom.only(p, xs), g: Fit(c, xs, m)) ->
   Fit(Nv.Lam.bind(me, b, s, x, n, ds, p, c), xs, m):
   +o = Nv.Ops.bind(Nv.Mask.head(s), x, Nv.Atom.e(), n, Nil{})
-  lam.data(b, x, Nv.Ops.enter(me, o, ds, p, c), xs, m, hx, ops.enter(me, o, ds, p, c, xs, m, q, bind(Nv.Mask.head(s), x, Nv.Atom.e(), n, Nil{}, xs, hx, Unit{}, Unit{}), hp, g))
+  lam.data(b, x, Nv.Ops.enter(me, o, ds, p, c), xs, m, hx, ops.enter(me, o, ds, p, c, xs, m, q, By.bool(Nv.Mask.head(s), has => Gives(Nv.Ops.bind(has, x, Nv.Atom.e(), n, Nil{}), xs), Tuple{Tuple{Tuple{hx, Unit{}}, Unit{}}, Unit{}}, Tuple{Unit{}, Unit{}}), hp, g))
 
 def expect(dead: Bool, +a: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Quans(xs), ha: F.Atom.only(a, xs), g: Fit(c, xs, m)) -> Fit(Nv.Code.expect(dead, a, c), xs, m):
   match dead:
@@ -309,12 +285,6 @@ def atoms.from(n: Nat, +i: Nat, +as: List<&2, Cd.Atom>, -xs: N.Keys(), h: Atoms.
     case 1n+np:
       atoms.from(np, 1n+i, Cd.Atom.loc{i} <> as, xs, Tuple{Unit{}, h})
 
-def case.code(+me: Me(), o: Nv.Ops, +s: Mask(), +s2: Mask(), +ds: Pends(), +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), h: Gives(o, xs), g: Fit(c, xs, m)) -> Fit(Nv.Mat.case.code(me, o, s, s2, ds, c), xs, m):
-  match o:
-    case Nv.Ops{+ops1, +p, +n}:
-      (i, j) = h
-      run.ops(ops1, Nv.Code.trim(me, s, s2, Nv.Atom.e(), n, ds, p, c), xs, m, q, i, trim(me, s, s2, Nv.Atom.e(), n, ds, p, c, xs, m, q, Unit{}, j, g))
-
 def fit.le(+c: Cd.Code, -xs: N.Keys(), +m: Nat, +m2: Nat, h: Fit(c, xs, m), g: {Nat.is_le(m, m2) == True{} : Bool}) -> Fit(c, xs, m2):
   (x, y) = h
   (x, K.le.trans(F.Code.funs(c), m, m2, y, g))
@@ -324,11 +294,6 @@ def mat.fit(-n: Nat, +k: N.Key(), +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: 
   (c1, c2) = h
   (d1, d2) = g
   ((hk, (c1, d1)), L.le.sum(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
-
-def case.fit(-n: Nat, +k: N.Key(), -r: Nat, +c: Cd.Code, +d: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, hk: N.In(xs, k), hf: S.Arm.only(k, xs), h: Fit(c, xs, m1), g: Fit(d, xs, m2)) -> Fit(Cd.Code.case{Cd.Atom.loc{n}, k, r, c, d}, xs, Nat.add(m1, m2)):
-  (c1, c2) = h
-  (d1, d2) = g
-  ((hk, (hf, (c1, d1))), L.le.sum(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2))
 
 def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch: Cd.Code, +sm: Mask(), +cm: Cd.Code, -xs: N.Keys(), +m1: Nat, +m2: Nat, +q: S.Quans(xs), hk: N.In(xs, k), hf: S.Arm.only(k, xs), h: Fit(ch, xs, m1), g: Fit(cm, xs, m2)) ->
   Fit(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), xs, Nat.add(m1, m2)):
@@ -352,31 +317,18 @@ def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch:
       +os = Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{})
       +c = Nv.Mat.case.code(me, os, sh, sm, Nv.Mat.hit(o1, ds), ch)
       +d = Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm)
-      case.fit(3n, k, n, c, d, xs, m1, m2, hk, hf, case.code(me, os, sh, sm, Nv.Mat.hit(o1, ds), ch, xs, m1, q, rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, xs, atoms.from(n, 5n, Nil{}, xs, Unit{}), Unit{}, Unit{}), h),
-        trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm, xs, m2, q, Unit{}, Unit{}, g))
+      {\{Tuple: c1 => c2 => \{Tuple: d1 => d2 => ((hk, (hf, (c1, d1))), L.le.sum(F.Code.funs(c), m1, F.Code.funs(d), m2, c2, d2)); \{}}; \{}} : @h3: Fit(c, xs, m1) -> @g2: Fit(d, xs, m2) -> Fit(Cd.Code.case{Cd.Atom.loc{3n}, k, n, c, d}, xs, Nat.add(m1, m2))}({\{Nv.Ops: +ops1 => +p => +n2 => \{Tuple: i => j => run.ops(ops1, Nv.Code.trim(me, sh, sm, Nv.Atom.e(), n2, Nv.Mat.hit(o1, ds), p, ch), xs, m1, q, i, trim(me, sh, sm, Nv.Atom.e(), n2, Nv.Mat.hit(o1, ds), p, ch, xs, m1, q, Unit{}, j, h)); \{}}; \{}} : @o2: Nv.Ops -> @h2: Gives(o2, xs) -> Fit(Nv.Mat.case.code(me, o2, sh, sm, Nv.Mat.hit(o1, ds), ch), xs, m1)}(os, rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, xs, atoms.from(n, 5n, Nil{}, xs, Unit{}), Unit{}, Unit{})), trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm, xs, m2, q, Unit{}, Unit{}, g))
     case Nv.Mode.unit{}:
       +c = Nv.Code.enter(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch)
       fit.le(c, xs, m1, Nat.add(m1, m2), enter(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, xs, m1, Unit{}, Unit{}, h), K.le.add(m1, m2))
     case Nv.Mode.none{}:
       (Unit{}, K.le.of_zero(Nat.add(m1, m2)))
 
-# Applications
-# ------------
-
-def arg.enter(+me: Me(), o: Nv.Ops, +dead: Bool, +s: Mask(), +v: Mask(), +x: Cd.Atom, +ds: Pends(), +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), h: Gives(o, xs), hx: F.Atom.only(x, xs), g: Fit(c, xs, m)) ->
-  Fit(Nv.Call.arg.enter(me, o, dead, s, v, x, ds, c), xs, m):
-  match o:
-    case Nv.Ops{+ops1, +p, +n}:
-      (i, j) = h
-      +t = Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n, ds, Cd.Atom.loc{1n+n}, c)
-      run.ops(ops1, Cd.Code.con{x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, t}}, xs, m, q, i,
-        con.fit(x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, t}, xs, m, hx, j, flagged(dead, n, t, xs, m, q, trim(me, s, v, Nv.Atom.e(), 2n+n, ds, Cd.Atom.loc{1n+n}, c, xs, m, q, Unit{}, Unit{}, g))))
-
 def arg.found(+me: Me(), o: Nv.Ops, +dead: Bool, +s: Mask(), +v: Mask(), +t: Bool, +ds: Pends(), +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), h: Gives(o, xs), g: Fit(c, xs, m)) -> Fit(Nv.Call.arg.found(me, o, dead, s, v, t, ds, c), xs, m):
   match o:
     case Nv.Ops{+ops1, +x, +n}:
       (i, j) = h
-      arg.enter(me, Nv.Pend.args.ops(ds, Nv.Atom.p(), n, ops1), dead, s, v, x, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c, xs, m, q, args.ops(ds, Nv.Atom.p(), n, ops1, xs, q, Unit{}, i), j, g)
+      {\{Nv.Ops: +ops12 => +p => +n2 => \{Tuple: i2 => j2 => (+t2 = Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n2, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n2}, c); run.ops(ops12, Cd.Code.con{x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n2}, t2}}, xs, m, q, i2, con.fit(x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n2}, t2}, xs, m, j, j2, flagged(dead, n2, t2, xs, m, q, trim(me, s, v, Nv.Atom.e(), 2n+n2, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n2}, c, xs, m, q, Unit{}, Unit{}, g))))); \{}}; \{}} : @o2: Nv.Ops -> @h2: Gives(o2, xs) -> Fit(Nv.Call.arg.enter(me, o2, dead, s, v, x, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c), xs, m)}(Nv.Pend.args.ops(ds, Nv.Atom.p(), n, ops1), args.ops(ds, Nv.Atom.p(), n, ops1, xs, q, Unit{}, i))
 
 def arg.code(+me: Me(), v: Maybe<&2, Nat>, +dead: Bool, +s: Mask(), +t: Bool, +ds: Pends(), +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), g: Fit(c, xs, m)) -> Fit(Nv.Call.arg.code(me, v, dead, s, t, ds, c), xs, m):
   match v:

@@ -101,9 +101,6 @@ def ext.con(-X: List<&2, K.Sort>, +w: K.Sort, -Y: List<&2, K.Sort>, x: Ext(K.Sor
   (W, e) = x
   (Con{w, W}, e)
 
-def ext.con2(-X: List<&2, K.Sort>, +v: K.Sort, +w: K.Sort, -Y: List<&2, K.Sort>, x: Ext(K.Sorts.snoc(K.Sorts.snoc(X, v), w), Y)) -> Ext(X, Y):
-  ext.con(X, v, Y, ext.con(K.Sorts.snoc(X, v), w, Y, x))
-
 # Runs of instructions
 # --------------------
 
@@ -171,7 +168,7 @@ def Tr(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X1: List<&2, K.Sort>, -o: 
 def tr.ext2(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X1: List<&2, K.Sort>, +v: K.Sort, +w: K.Sort, -o: Nv.Ops, -k: K.Sort,
   h: Tr(kd, X0, K.Sorts.snoc(K.Sorts.snoc(X1, v), w), o, k)) -> Tr(kd, X0, X1, o, k):
   (X, e, x, a, n) = h
-  (X, e, ext.con2(X1, v, w, X, x), a, n)
+  (X, e, ext.con(X1, v, X, ext.con(K.Sorts.snoc(X1, v), w, X, x)), a, n)
 
 def tr.ext1(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X1: List<&2, K.Sort>, +v: K.Sort, -o: Nv.Ops, -k: K.Sort,
   h: Tr(kd, X0, K.Sorts.snoc(X1, v), o, k)) -> Tr(kd, X0, X1, o, k):
@@ -263,44 +260,31 @@ def tr.bind(has: Bool, +kd: List<&2, Cd.Def>, -x: Cd.Atom, -e: Cd.Atom, -n: Nat,
     case False{}:
       (X, he, ext.refl(X), hb, hn)
 
-# The arguments of a pair
-# -----------------------
-
-def tr.args.two(+t: Bool, +rest: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sort>, +X: List<&2, K.Sort>,
-  he: Ex(ops, kd, X0, X), +h0: {len(X) == n : Nat}, hb: K.As(p, kd, X, K.Sort.list{})) -> Tr(kd, X0, X, Nv.Pend.args.ops(Con{Nv.Pend.two{t}, rest}, p, n, ops), K.Sort.list{}):
-  +T = {K.Sort.term{} : K.Sort}
-  +L = {K.Sort.list{} : K.Sort}
-  +X1 = K.Sorts.snoc(X, T)
-  +h1 = len.snoc2(X, T, n, h0)
-  +X2 = K.Sorts.snoc(X1, L)
-  +h2 = len.snoc2(X1, L, 1n+n, h1)
-  +X3 = K.Sorts.snoc(X2, T)
-  +h3 = len.snoc2(X2, T, 2n+n, h2)
-  +X4 = K.Sorts.snoc(X3, T)
-  +h4 = len.snoc2(X3, T, 3n+n, h3)
-  +X5 = K.Sorts.snoc(X4, T)
-  +h5 = len.snoc2(X4, T, 4n+n, h4)
-  +X6 = K.Sorts.snoc(X5, L)
-  +h6 = len.snoc2(X5, L, 5n+n, h5)
-  +X7 = K.Sorts.snoc(X6, L)
-  +h7 = len.snoc2(X6, L, 6n+n, h6)
-  +X8 = K.Sorts.snoc(X7, L)
-  +h8 = len.snoc2(X7, L, 7n+n, h7)
-  (K.Sorts.snoc(X8, L),
-    (X8, (X7, (X6, (X5, (X2, (X, he, hb, {==}), as.snocs([L], Cd.Atom.loc{n}, kd, X1, T, at.new2(X, T, n, h0)), {==}),
-      at.new2(X4, T, 4n+n, h4), as.snocs([T, T, T], Cd.Atom.loc{1n+n}, kd, X2, L, at.new2(X1, L, 1n+n, h1)), {==}),
-      {==}, at.new2(X5, L, 5n+n, h5), {==}),
-      as.snocs([T, L, L], Cd.Atom.loc{3n+n}, kd, X4, T, at.new2(X3, T, 3n+n, h3)), at.new2(X6, L, 6n+n, h6), {==}),
-      as.snocs([T, T, L, L, L], Cd.Atom.loc{2n+n}, kd, X3, T, at.new2(X2, T, 2n+n, h2)), at.new2(X7, L, 7n+n, h7), {==}),
-    ([T, L, T, T, T, L, L, L, L], {==}), at.new2(X8, L, 8n+n, h8), len.snoc2(X8, L, 8n+n, h8))
-
 def tr.args(ps: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sort>, +X: List<&2, K.Sort>,
   he: Ex(ops, kd, X0, X), +h0: {len(X) == n : Nat}, hb: K.As(p, kd, X, K.Sort.list{})) -> Tr(kd, X0, X, Nv.Pend.args.ops(ps, p, n, ops), K.Sort.list{}):
   match ps:
     case Nil{}:
       (X, he, ext.refl(X), hb, h0)
     case Con{Nv.Pend.two{+t}, +rest}:
-      tr.args.two(t, rest, kd, p, n, ops, X0, X, he, h0, hb)
+      +T = {K.Sort.term{} : K.Sort}
+      +L = {K.Sort.list{} : K.Sort}
+      +X1 = K.Sorts.snoc(X, T)
+      +h1 = len.snoc2(X, T, n, h0)
+      +X2 = K.Sorts.snoc(X1, L)
+      +h2 = len.snoc2(X1, L, 1n+n, h1)
+      +X3 = K.Sorts.snoc(X2, T)
+      +h3 = len.snoc2(X2, T, 2n+n, h2)
+      +X4 = K.Sorts.snoc(X3, T)
+      +h4 = len.snoc2(X3, T, 3n+n, h3)
+      +X5 = K.Sorts.snoc(X4, T)
+      +h5 = len.snoc2(X4, T, 4n+n, h4)
+      +X6 = K.Sorts.snoc(X5, L)
+      +h6 = len.snoc2(X5, L, 5n+n, h5)
+      +X7 = K.Sorts.snoc(X6, L)
+      +h7 = len.snoc2(X6, L, 6n+n, h6)
+      +X8 = K.Sorts.snoc(X7, L)
+      +h8 = len.snoc2(X7, L, 7n+n, h7)
+      (K.Sorts.snoc(X8, L), (X8, (X7, (X6, (X5, (X2, (X, he, hb, {==}), as.snocs([L], Cd.Atom.loc{n}, kd, X1, T, at.new2(X, T, n, h0)), {==}), at.new2(X4, T, 4n+n, h4), as.snocs([T, T, T], Cd.Atom.loc{1n+n}, kd, X2, L, at.new2(X1, L, 1n+n, h1)), {==}), {==}, at.new2(X5, L, 5n+n, h5), {==}), as.snocs([T, L, L], Cd.Atom.loc{3n+n}, kd, X4, T, at.new2(X3, T, 3n+n, h3)), at.new2(X6, L, 6n+n, h6), {==}), as.snocs([T, T, L, L, L], Cd.Atom.loc{2n+n}, kd, X3, T, at.new2(X2, T, 2n+n, h2)), at.new2(X7, L, 7n+n, h7), {==}), ([T, L, T, T, T, L, L, L, L], {==}), at.new2(X8, L, 8n+n, h8), len.snoc2(X8, L, 8n+n, h8))
     case Con{Nv.Pend.arg{_}, _}:
       (X, he, ext.refl(X), hb, h0)
     case Con{Nv.Pend.field{_}, _}:

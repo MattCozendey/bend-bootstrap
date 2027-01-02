@@ -25,30 +25,11 @@ def double.le(+a: Nat, +b: Nat, +h: Gc.Le(a, b)) -> Gc.Le(Nat.double(a), Nat.dou
   %Equal.sym(Nat, Nat.double(b), Nat.add(b, b), Nm.double.add(b)) : Gc.Le(Nat.add(a, a), _)
   L.le.sum(a, b, a, b, h, h)
 
-def steps.of(+a: Nat, +b: Nat, +w: Nat, h: Gc.Le(a, b)) -> Gc.Le(Nat.add(64n, Nat.double(Nat.double(Nat.mul(a, w)))), Nat.add(64n, Nat.double(Nat.double(Nat.mul(b, w))))):
-  K.le.mono(64n, Nat.double(Nat.double(Nat.mul(a, w))), Nat.double(Nat.double(Nat.mul(b, w))), double.le(Nat.double(Nat.mul(a, w)), Nat.double(Nat.mul(b, w)), double.le(Nat.mul(a, w), Nat.mul(b, w), L.le.mul(a, b, w, h))))
-
 def steps(+a: Nat, +b: Nat, h: Gc.Le(a, b)) -> Gc.Le(Gc.Steps(a), Gc.Steps(b)):
-  steps.of(a, b, Nt.Page.words(), h)
-
-# the last round
-def last(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +top: Nat, +h: Gc.Le(max, top), e: Fl.Step) -> Gc.Le(Rg.Last(Ss.Fix{y, q, max, st, ps}, e), Rg.Last(Ss.Fix{y, q, top, st, ps}, e)):
-  match e:
-    case Fl.Step.done{+v}:
-      L.le([Gc.Steps(max), Gc.Steps(top), Ds.Val.size(v)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], L.P{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.P{L.C{256n}, L.V{0n}}}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.C{256n}, L.V{1n}}}}, (steps(max, top, h), (steps(max, top, h), {==})))
-    case Fl.Step.next{_}:
-      K.le.mono(3n, Gc.Steps(max), Gc.Steps(top), steps(max, top, h))
-    case Fl.Step.stuck{}:
-      K.le.mono(3n, Gc.Steps(max), Gc.Steps(top), steps(max, top, h))
-    case Fl.Step.wrong{}:
-      K.le.mono(3n, Gc.Steps(max), Gc.Steps(top), steps(max, top, h))
-
-# a turn
-def turn(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +top: Nat, +h: Gc.Le(max, top), +i: List<&2, Word(8n)>, +m: Nat, +e: Fl.Step) -> Gc.Le(Tu.Bound(Ss.Fix{y, q, max, st, ps}, i, m, e), Tu.Bound(Ss.Fix{y, q, top, st, ps}, i, m, e)):
-  L.le([List.length(&2, Word(8n), i), Gc.Steps(max), Gc.Steps(top), m, Rg.Last(Ss.Fix{y, q, max, st, ps}, e), Rg.Last(Ss.Fix{y, q, top, st, ps}, e)], [L.F{L.V{1n}, L.V{2n}}, L.F{L.V{4n}, L.V{5n}}], L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}}, L.V{4n}}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}}, L.V{5n}}}}, (steps(max, top, h), (last(y, q, max, st, ps, top, h, e), {==})))
+  K.le.mono(64n, Nat.double(Nat.double(Nat.mul(a, Nt.Page.words()))), Nat.double(Nat.double(Nat.mul(b, Nt.Page.words()))), double.le(Nat.double(Nat.mul(a, Nt.Page.words())), Nat.double(Nat.mul(b, Nt.Page.words())), double.le(Nat.mul(a, Nt.Page.words()), Nat.mul(b, Nt.Page.words()), L.le.mul(a, b, Nt.Page.words(), h))))
 
 def turn.bound(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +top: Nat, +h: Gc.Le(max, top), +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +m: Nat) -> Gc.Le(An.Turn.bound(Ss.Fix{y, q, max, st, ps}, f, i, m), An.Turn.bound(Ss.Fix{y, q, top, st, ps}, f, i, m)):
-  turn(y, q, max, st, ps, top, h, i, m, Fl.State.run(m, Ss.Fix.bs(Ss.Fix{y, q, top, st, ps}), Fl.Step.next{Fs.Turn.start(f, i)}))
+  L.le([List.length(&2, Word(8n), i), Gc.Steps(max), Gc.Steps(top), m, Rg.Last(Ss.Fix{y, q, max, st, ps}, Fl.State.run(m, Ss.Fix.bs(Ss.Fix{y, q, top, st, ps}), Fl.Step.next{Fs.Turn.start(f, i)})), Rg.Last(Ss.Fix{y, q, top, st, ps}, Fl.State.run(m, Ss.Fix.bs(Ss.Fix{y, q, top, st, ps}), Fl.Step.next{Fs.Turn.start(f, i)}))], [L.F{L.V{1n}, L.V{2n}}, L.F{L.V{4n}, L.V{5n}}], L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}}, L.V{4n}}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}}, L.V{5n}}}}, (steps(max, top, h), ({\{Fl.Step.done: +v => L.le([Gc.Steps(max), Gc.Steps(top), Ds.Val.size(v)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{0n}, L.V{1n}}], L.P{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.P{L.C{256n}, L.V{0n}}}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.P{L.V{2n}, L.P{L.C{256n}, L.V{1n}}}}, (steps(max, top, h), (steps(max, top, h), {==}))); \{Fl.Step.next: _ => K.le.mono(3n, Gc.Steps(max), Gc.Steps(top), steps(max, top, h)); \{Fl.Step.stuck: K.le.mono(3n, Gc.Steps(max), Gc.Steps(top), steps(max, top, h)); \{Fl.Step.wrong: K.le.mono(3n, Gc.Steps(max), Gc.Steps(top), steps(max, top, h)); \{}}}}} : @e2: Fl.Step -> Gc.Le(Rg.Last(Ss.Fix{y, q, max, st, ps}, e2), Rg.Last(Ss.Fix{y, q, top, st, ps}, e2))}(Fl.State.run(m, Ss.Fix.bs(Ss.Fix{y, q, top, st, ps}), Fl.Step.next{Fs.Turn.start(f, i)})), {==})))
 
 # a session
 def turns(rs: List<&2, List<&2, Word(8n)>>, t: Fs.Turn, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +top: Nat, +h: Gc.Le(max, top), +m: Nat) -> Gc.Le(An.Turns.bound(rs, t, Ss.Fix{y, q, max, st, ps}, m), An.Turns.bound(rs, t, Ss.Fix{y, q, top, st, ps}, m)):

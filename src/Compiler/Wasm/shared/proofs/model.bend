@@ -10,6 +10,7 @@ import ../../../../Wasm/shared/exec.bend as Ex
 import ../../../../Wasm/impl.bend as Wm
 import ../../../../Shared/proofs/kit.bend as K
 import ./run.bend as R
+import ../../../../Shared/proofs/split.bend as By
 
 # one step; a run that ended stays as it is
 def Real.step(fx: Ex.Wasm.Fixed, c: R.Cfg) -> R.Cfg:
@@ -89,53 +90,13 @@ def resume(f: Nat, n: Nat, fx: Ex.Wasm.Fixed, c: R.Cfg) -> Wm.Wasm.Call:
     case R.Cfg.off{e, s, cs}:
       End.call(e, s, cs, n)
 
-def go.called(ok: Bool, -f: Nat, -n: Nat, -fx: Ex.Wasm.Fixed, -fs: List<&2, Ex.Wasm.Frame>, -s: Ex.Wasm.Store, -cs: List<&2, Nat>) ->
-  {Wm.Wasm.call.pushed(ok, fs, s, cs, gs => st => c => Wm.Wasm.call.go(f, n, fx, gs, st, c)) == resume(f, n, fx, R.Cfg.called(ok, fs, s, cs)) : Wm.Wasm.Call}:
-  match ok:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def go.returned(-rs: List<&2, Sx.Wasm.Value>, callers: List<&2, Ex.Wasm.Frame>, -f: Nat, -n: Nat, -fx: Ex.Wasm.Fixed, -s: Ex.Wasm.Store, -cs: List<&2, Nat>) ->
-  {Wm.Wasm.call.return(rs, callers, s, cs, n, gs => st => c => Wm.Wasm.call.go(f, n, fx, gs, st, c)) == resume(f, n, fx, R.Cfg.returned(rs, callers, s, cs)) : Wm.Wasm.Call}:
-  match callers:
-    case Nil{}:
-      {==}
-    case Con{Ex.Wasm.Frame{_, _, _, _, _}, _}:
-      {==}
-
-def go.thrown(-a: U32, callers: List<&2, Ex.Wasm.Frame>, -f: Nat, -n: Nat, -fx: Ex.Wasm.Fixed, -s: Ex.Wasm.Store, -cs: List<&2, Nat>) ->
-  {Wm.Wasm.call.thrown(a, callers, s, cs, gs => st => c => Wm.Wasm.call.go(f, n, fx, gs, st, c)) == resume(f, n, fx, R.Cfg.thrown(a, callers, s, cs)) : Wm.Wasm.Call}:
-  match callers:
-    case Nil{}:
-      {==}
-    case Con{Ex.Wasm.Frame{_, _, _, _, _}, _}:
-      {==}
-
-def go.stepped(st: Ex.Wasm.Step, +callers: List<&2, Ex.Wasm.Frame>, +cs: List<&2, Nat>, -f: Nat, -n: Nat, -fx: Ex.Wasm.Fixed) ->
-  {Wm.Wasm.call.stepped(st, callers, cs, n, gs => s => c => Wm.Wasm.call.go(f, n, fx, gs, s, c)) == resume(f, n, fx, R.Cfg.stepped(st, callers, cs)) : Wm.Wasm.Call}:
-  match st:
-    case Ex.Wasm.Step.next{_, _}:
-      {==}
-    case Ex.Wasm.Step.call{callee, caller, s}:
-      go.called(Wm.Wasm.grants.call(cs, 2n+List.length(&2, Ex.Wasm.Frame, callers)), f, n, fx, Con{callee, Con{caller, callers}}, s, List.drop(&2, Nat, cs, 1n))
-    case Ex.Wasm.Step.tail{_, _}:
-      {==}
-    case Ex.Wasm.Step.done{rs, s}:
-      go.returned(rs, callers, f, n, fx, s, cs)
-    case Ex.Wasm.Step.trap{_}:
-      {==}
-    case Ex.Wasm.Step.throw{a, s}:
-      go.thrown(a, callers, f, n, fx, s, cs)
-
 # a unit of fuel is a step
 def go.step(+fx: Ex.Wasm.Fixed, +c: R.Cfg, h: {R.Cfg.is_on(c) == True{} : Bool}, -f: Nat, -n: Nat) -> {resume(1n+f, n, fx, c) == resume(f, 1n+n, fx, Real.step(fx, c)) : Wm.Wasm.Call}:
   match c:
     case R.Cfg.on{Nil{}, _, _}:
       {==}
     case R.Cfg.on{Con{+g, +callers}, +s, +cs}:
-      go.stepped(Ex.Wasm.step(fx, g, s), callers, cs, f, 1n+n, fx)
+      {\{Ex.Wasm.Step.next: _ => _ => +callers2 => {==}; \{Ex.Wasm.Step.call: +callee => +caller => +s2 => +callers2 => By.bool(Wm.Wasm.grants.call(cs, 2n+List.length(&2, Ex.Wasm.Frame, callers2)), ok => {Wm.Wasm.call.pushed(ok, Con{callee, Con{caller, callers2}}, s2, List.drop(&2, Nat, cs, 1n), gs2 => st2 => c2 => Wm.Wasm.call.go(f, 1n+n, fx, gs2, st2, c2)) == resume(f, 1n+n, fx, R.Cfg.called(ok, Con{callee, Con{caller, callers2}}, s2, List.drop(&2, Nat, cs, 1n))) : Wm.Wasm.Call}, {==}, {==}); \{Ex.Wasm.Step.tail: _ => _ => +callers2 => {==}; \{Ex.Wasm.Step.done: rs => +s2 => \{Nil: {==}; \{Con: \{Ex.Wasm.Frame: _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}}}; \{Ex.Wasm.Step.trap: _ => +callers2 => {==}; \{Ex.Wasm.Step.throw: a => +s2 => \{Nil: {==}; \{Con: \{Ex.Wasm.Frame: _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}}}; \{}}}}}}} : @st3: Ex.Wasm.Step -> @+callers2: List<&2, Ex.Wasm.Frame> -> {Wm.Wasm.call.stepped(st3, callers2, cs, 1n+n, gs => s3 => c4 => Wm.Wasm.call.go(f, 1n+n, fx, gs, s3, c4)) == resume(f, 1n+n, fx, R.Cfg.stepped(st3, callers2, cs)) : Wm.Wasm.Call}}(Ex.Wasm.step(fx, g, s), callers)
     case R.Cfg.off{_, _, _}:
       K.ff({resume(1n+f, n, fx, c) == resume(f, 1n+n, fx, c) : Wm.Wasm.Call}, h)
 
@@ -149,18 +110,11 @@ def go.steps(k: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +h: Long(k, fx, c), +f: Nat,
       Equal.trans(Wm.Wasm.Call, resume(1n+Nat.add(p, f), n, fx, c), resume(Nat.add(p, f), 1n+n, fx, Real.step(fx, c)), resume(f, Nat.add(p, 1n+n), fx, Real.steps(p, fx, Real.step(fx, c))),
         go.step(fx, c, off.short(1n+p, fx, c, h), Nat.add(p, f), n), go.steps(p, fx, Real.step(fx, c), h, f, 1n+n))
 
-def on.zero(c: R.Cfg, h: {R.Cfg.is_on(c) == True{} : Bool}, -n: Nat, -fx: Ex.Wasm.Fixed) -> {resume(0n, n, fx, c) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}:
-  match c:
-    case R.Cfg.on{_, _, _}:
-      {==}
-    case R.Cfg.off{_, _, _}:
-      K.ff({resume(0n, n, fx, c) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, h)
-
 # a run that takes more than f steps does not end with the fuel f
 def not_done(+f: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +h: Long(f, fx, c), +n: Nat) -> {resume(f, n, fx, c) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}:
   %K.add.zero(f) : {resume(_, n, fx, c) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}
   Equal.trans(Wm.Wasm.Call, resume(Nat.add(f, 0n), n, fx, c), resume(0n, Nat.add(f, n), fx, Real.steps(f, fx, c)), Wm.Wasm.Call.not_done{},
-    go.steps(f, fx, c, h, 0n, n), on.zero(Real.steps(f, fx, c), h, Nat.add(f, n), fx))
+    go.steps(f, fx, c, h, 0n, n), {\{R.Cfg.on: _ => _ => _ => h2 => {==}; \{R.Cfg.off: +w937 => +w938 => +w939 => h2 => K.ff({resume(0n, Nat.add(f, n), fx, R.Cfg.off{w937, w938, w939}) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, h2); \{}}} : @c2: R.Cfg -> @h2: {R.Cfg.is_on(c2) == True{} : Bool} -> {resume(0n, Nat.add(f, n), fx, c2) == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}}(Real.steps(f, fx, c), h))
 
 # with that much fuel, the model gives the end, and counts the steps
 def done(+j: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hl: Long(j, fx, c), +h: {Real.steps(1n+j, fx, c) == R.Cfg.off{e, s, cs} : R.Cfg}, +f: Nat, +n: Nat) ->

@@ -5,6 +5,7 @@ import ../../../Theory/proofs/subst.bend as TS
 import ../../../Shared/proofs/kit.bend as K
 import ./meaning.bend as Mg
 import ./store.bend as Sl
+import ../../../Shared/proofs/split.bend as By
 
 # Substitutions and what a term has not
 # =====================================
@@ -142,18 +143,11 @@ def subst_low(T: Bk.Term, +es: List<&2, Bk.Term>, +d: Nat, +h: {Nat.is_le(Mg.Ter
       %subst_low(x, es, d, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), d, h)) : {T == Bk.Term.Rwt{a, b, _} : Bk.Term}
       {==}
 
-def at_true(-i: Nat, -d: Nat, lt: Bool, e: {lt == True{} : Bool}) -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(lt, i, d)} : Bk.Term}:
-  match lt:
-    case True{}:
-      {==}
-    case False{}:
-      no({Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(lt, i, d)} : Bk.Term}, e)
-
 # and neither does a shift
 def shift_low(T: Bk.Term, +d: Nat, +c: Nat, +h: {Nat.is_le(Mg.Term.loose(T), c) == True{} : Bool}) -> {T == Ev.Term.shift(T, d, c) : Bk.Term}:
   match T:
     case Bk.Term.Var{+i}:
-      at_true(i, d, Nat.is_lt(i, c), K.le.lt(i, c, h))
+      By.bool(Nat.is_lt(i, c), lt => @e: {lt == True{} : Bool} -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(lt, i, d)} : Bk.Term}, e => {==}, e => no({Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(False{}, i, d)} : Bk.Term}, e))(K.le.lt(i, c, h))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+a, +b}:
@@ -257,27 +251,17 @@ def lacks_high(T: Bk.Term, +i: Nat, +h: {Nat.is_le(Mg.Term.loose(T), i) == True{
     case Bk.Term.Rwt{+a, +b, +x}:
       K.and.i(Mg.Term.lacks(a, i), Bool.and(Mg.Term.lacks(b, 2n+i), Mg.Term.lacks(x, i)), lacks_high(a, i, most_l(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), i, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), i, h))), K.and.i(Mg.Term.lacks(b, 2n+i), Mg.Term.lacks(x, i), lacks_high(b, 2n+i, le_sub(2n, Mg.Term.loose(b), i, most_r(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n), i, most_l(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), i, h)))), lacks_high(x, i, most_r(Mg.Most(Mg.Term.loose(a), Nat.sub(Mg.Term.loose(b), 2n)), Mg.Term.loose(x), i, h))))
 
-def name_up.if(b: Bool, +n: Nat, +x: Nat, +y: Nat, l: {Nat.is_le(x, y) == True{} : Bool}, h: {Bool.or(b, Nat.is_lt(n, x)) == True{} : Bool}) -> {Bool.or(b, Nat.is_lt(n, y)) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.lt.le.lt(n, x, y, h, l)
-
-def name_up(k: Mg.Name, +a: Nat, +b: Nat, +l: {Nat.is_le(a, b) == True{} : Bool}, h: {Mg.Name.below(k, a) == True{} : Bool}) -> {Mg.Name.below(k, b) == True{} : Bool}:
-  match k:
-    case Nil{}:
-      {==}
-    case Con{x, +rest}:
-      name_up.if(Bool.not(Nat.is_eq(Word.to_nat(8n, x), 0n)), List.length(&2, Word(8n), rest), a, b, l, h)
-
 # a level goes up
 def below_up(T: Bk.Term, +a1: Nat, +b1: Nat, +l: {Nat.is_le(a1, b1) == True{} : Bool}, +h: {Mg.Term.below(T, a1) == True{} : Bool}) -> {Mg.Term.below(T, b1) == True{} : Bool}:
   match T:
     case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
-      name_up(k, a1, b1, l, h)
+      match k:
+        case Nil{}:
+          {==}
+        case Con{x2, +rest}:
+          By.bool(Bool.not(Nat.is_eq(Word.to_nat(8n, x2), 0n)), b2 => @h2: {Bool.or(b2, Nat.is_lt(List.length(&2, Word(8n), rest), a1)) == True{} : Bool} -> {Bool.or(b2, Nat.is_lt(List.length(&2, Word(8n), rest), b1)) == True{} : Bool}, h2 => {==}, h2 => K.lt.le.lt(List.length(&2, Word(8n), rest), a1, b1, h2, l))(h)
     case Bk.Term.Ann{+a, +b}:
       K.and.i(Mg.Term.below(a, b1), Mg.Term.below(b, b1), below_up(a, a1, b1, l, K.and.l(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)), below_up(b, a1, b1, l, K.and.r(Mg.Term.below(a, a1), Mg.Term.below(b, a1), h)))
     case Bk.Term.Let{_, +a, +b}:

@@ -64,63 +64,12 @@ def no.second(v: Cd.Val, -k: Kd.Form, -i: List<&2, Word(8n)>, -kf: List<&2, Cd.F
     case Cd.Val.con{_, _}:
       {==}
 
-# m: what the two labels meet in
-def min.of(m: Maybe<Bk.Term>, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
-  g: N.Gets(x, n, Cd.Step.min.of(m, kf), 0n, Sp.Frames.words(kf))) -> S.Step.right(Fl.Step.min.of(m, Fs.Prog.blocks(p), fs), p, x, n, q):
-  match m:
-    case Some{Bk.Term.Lab{+k}}:
-      Re.ret.right(p, x, has, Fl.Val.lab{k}, fs, Cd.Val.lab{k}, kf, n, q, hf, {==}, False{}, {==}, b, Ev.same.gets(x, n, Cd.Step.ret(Cd.Val.lab{k}, kf), Cd.Step.ret(Cd.Val.lab{k}, kf), Sp.Frames.words(kf), {==}, g))
-    case None{}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Var{_}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Ref{_}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Ann{_, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Let{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Typ{_}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Min{_, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.All{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Lam{_, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.App{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Sig{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Tup{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Prj{_}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Enu{_}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Mat{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Efq{}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Eql{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Rfl{}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-    case Some{Bk.Term.Rwt{_, _, _}}:
-      Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g, {==})
-
-def labs.right(+i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +fs: List<&2, Fl.Frame>, -u: Cd.Val, -v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), du: {Cd.Val.lab{i} == u : Cd.Val}, dv: {Cd.Val.lab{j} == v : Cd.Val},
-  b: N.Below(R.Cx.env(x), False{}, fs, kf), g: N.Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> S.Step.right(Fl.Step.min(Fl.Val.lab{i}, Fl.Val.lab{j}, Fs.Prog.blocks(p), fs), p, x, n, q):
-  min.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), p, x, has, fs, kf, n, q, hf, b,
-    (%Equal.sym(Cd.Val, Cd.Val.lab{i}, u, du) : N.Gets(x, n, Cd.Step.min(_, Cd.Val.lab{j}, kf), 0n, Nat.add(Sp.Val.words(_, False{}), R.Hands(Cd.Val.lab{j}, kf)));
-      (%Equal.sym(Cd.Val, Cd.Val.lab{j}, v, dv) : N.Gets(x, n, Cd.Step.min(u, _, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(_, kf))); g)))
-
 # a and c are u and v in K
 def min.right(a: Fl.Val, c: Fl.Val, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), da: R.Is(D.Val.den(R.Cx.env(x), a), u), dc: R.Is(D.Val.den(R.Cx.env(x), c), v),
   b: N.Below(R.Cx.env(x), False{}, fs, kf), g: N.Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)))) -> S.Step.right(Fl.Step.min(a, c, Fs.Prog.blocks(p), fs), p, x, n, q):
   match a c:
     case Fl.Val.lab{+i} Fl.Val.lab{+j}:
-      labs.right(i, j, p, x, has, fs, u, v, kf, n, q, hf, K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da), K.some.inj(Cd.Val, Cd.Val.lab{j}, v, dc), b, g)
+      {\{Some: \{Bk.Term.Lab: +k => g2 => Re.ret.right(p, x, has, Fl.Val.lab{k}, fs, Cd.Val.lab{k}, kf, n, q, hf, {==}, False{}, {==}, b, Ev.same.gets(x, n, Cd.Step.ret(Cd.Val.lab{k}, kf), Cd.Step.ret(Cd.Val.lab{k}, kf), Sp.Frames.words(kf), {==}, g2)); \{Bk.Term.Var: _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Ref: _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Ann: _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Let: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Typ: _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Min: _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.All: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Lam: _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.App: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Sig: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Tup: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Prj: _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Enu: _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Mat: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Efq: g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Eql: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Rfl: g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{Bk.Term.Rwt: _ => _ => _ => g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{}}}}}}}}}}}}}}}}}}}}; \{None: g2 => Ap.app.stuck(x, n, Cd.Step.stuck{}, 0n, Sp.Frames.words(kf), g2, {==}); \{}}} : @m2: Maybe<Bk.Term> -> @g2: N.Gets(x, n, Cd.Step.min.of(m2, kf), 0n, Sp.Frames.words(kf)) -> S.Step.right(Fl.Step.min.of(m2, Fs.Prog.blocks(p), fs), p, x, n, q)}(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), (%Equal.sym(Cd.Val, Cd.Val.lab{i}, u, K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da)) : N.Gets(x, n, Cd.Step.min(_, Cd.Val.lab{j}, kf), 0n, Nat.add(Sp.Val.words(_, False{}), R.Hands(Cd.Val.lab{j}, kf))); (%Equal.sym(Cd.Val, Cd.Val.lab{j}, v, K.some.inj(Cd.Val, Cd.Val.lab{j}, v, dc)) : N.Gets(x, n, Cd.Step.min(u, _, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(_, kf))); g)))
     case Fl.Val.lab{+i} Fl.Val.rfl{}:
       Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.opq{}:

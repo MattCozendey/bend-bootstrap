@@ -65,16 +65,9 @@ def data.open(nd: Dr.Node, +E: D.Env, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h: 
     case Dr.Node.pick{_, _, _, _, _}:
       {==}
 
-def num.sorted(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, +u: Nt.Num, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, v), +m1: Cd.Code,
-  h: R.Sorted(Dr.Sort.num{u}, at, x, i, env, v)) -> R.Act.is(Dr.St.case.num(u, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, nd, Dr.Sort.num{u}, up}, t, m1), x, env):
-  match h:
-    case (+z, (+ev, (+fz, (+sz, fw)))):
-      Tn.num.ok(u, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, (%ev : R.Is(D.Rho.at(r, i), _); g), Dr.Ent{at, nd, Dr.Sort.num{u}, up}, (%ev : R.EntOk(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, _); ke),
-        data.open(nd, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, v, ke), (%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.True(Cd.Val.is_data(_)); S.num.data(z))), fz, sz, fw, m1)
-
 def num.ent(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, +u: Nt.Num, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, v), +m1: Cd.Code) ->
   R.Act.is(Dr.St.case.num(u, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, nd, Dr.Sort.num{u}, up}, t, m1), x, env):
-  num.sorted(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, at, nd, u, up, ke, m1, En.ent.sorted(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, v, ke))
+  {\{Tuple: +z => \{Tuple: +ev => \{Tuple: +fz => \{Tuple: +sz => fw => Tn.num.ok(u, c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, z, (%ev : R.Is(D.Rho.at(r, i), _); g), Dr.Ent{at, nd, Dr.Sort.num{u}, up}, (%ev : R.EntOk(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, _); ke), data.open(nd, R.Cx.env(x), env, r, v, En.ent.known(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, v, ke), (%Equal.sym(Cd.Val, v, D.K.num(z), ev) : R.True(Cd.Val.is_data(_)); S.num.data(z))), fz, sz, fw, m1); \{}}; \{}}; \{}}; \{}} : @h2: R.Sorted(Dr.Sort.num{u}, at, x, i, env, v) -> R.Act.is(Dr.St.case.num(u, Sp.at(c, e, fs, t, o), i, Dr.Ent{at, nd, Dr.Sort.num{u}, up}, t, m1), x, env)}(En.ent.sorted(Dr.Ent{at, nd, Dr.Sort.num{u}, up}, x, i, env, r, v, ke))
 
 # A value that no code has looked into
 # ------------------------------------
@@ -84,42 +77,19 @@ def norm.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab,
   Tm.norm.ok(e0, i, Dr.Run.code{c, e}, fs, t, o, x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), v, g, ke, cl,
     q => (1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.stuck{}, kk, Ts.case.none(v, k, l, h1, m1, xs, gs, q))))
 
-# ask first whether the value is a Nat, when K held it
-def count.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, v), p: R.True(R.Cx.plain(x)), +b: Do.Big(v, x)) ->
-  R.Act.is(Dr.St.count(e0, Sp.at(c, e, fs, t, o), i), x, env):
-  +st = Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp)
-  Ac.use.ok(e0, Dr.St{Dr.Run.code{c, e}, fs, t, o}, i, a => Dr.Act.guard{Nt.Num.nat{}, a, Dr.St.names(Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(e0, Nt.Num.nat{})))}, x, env, r, n, st, (v, g),
-    a => q => (p, Ca.guard.ent(e0, i, Nt.Num.nat{}, a, Dr.Run.code{c, e}, fs, t, o, x, env, r, n, st, v, g, q, b, ke)))
-
 def look.if(held: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs), eh: {Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i) == held : Bool}) ->
   R.Act.is(Dr.St.look.if(held, e0, Sp.at(c, e, fs, t, o), i), x, env):
   match held:
     case True{}:
       Ki.p2.use(R.True(R.Cx.plain(x)), Do.Big(v, x), R.Act.is(Dr.St.count(e0, Sp.at(c, e, fs, t, o), i), x, env),
         Hd.holds.big(c, e, fs, t, o, i, x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), v, g, eh),
-        p => b => count.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, p, b))
+        p => b => (+st = Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp); Ac.use.ok(e0, Dr.St{Dr.Run.code{c, e}, fs, t, o}, i, a => Dr.Act.guard{Nt.Num.nat{}, a, Dr.St.names(Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.Tab.set(t, i, Dr.Ent.num(e0, Nt.Num.nat{})))}, x, env, r, n, st, (v, g), a => q => (p, Ca.guard.ent(e0, i, Nt.Num.nat{}, a, Dr.Run.code{c, e}, fs, t, o, x, env, r, n, st, v, g, q, b, ke)))))
     case False{}:
-      norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk)
-
-def look.of(u: Nt.Special, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
-  R.Act.is(Dr.St.look(u, e0, Sp.at(c, e, fs, t, o), i), x, env):
-  match u:
-    case Nt.Special.zero{}:
-      look.if(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk, {==})
-    case Nt.Special.succ{}:
-      look.if(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk, {==})
-    case Nt.Special.wnil{}:
-      norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk)
-    case Nt.Special.wcon{}:
-      norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk)
-    case Nt.Special.u32{}:
-      norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk)
-    case Nt.Special.none{}:
       norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk)
 
 def look.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +e0: Dr.Ent, +ke: R.EntOk(e0, x, i, env, r, v), +cl: {R.Node.is_closure(Dr.Ent.node(e0)) == False{} : Bool}, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
   R.Act.is(Dr.St.look(Nt.Special.of(k), e0, Sp.at(c, e, fs, t, o), i), x, env):
-  look.of(Nt.Special.of(k), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk)
+  {\{Nt.Special.zero: look.if(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk, {==}); \{Nt.Special.succ: look.if(Dr.St.holds(Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk, {==}); \{Nt.Special.wnil: norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk); \{Nt.Special.wcon: norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk); \{Nt.Special.u32: norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk); \{Nt.Special.none: norm.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, g, e0, ke, cl, k, l, h1, m1, kk); \{}}}}}}} : @u2: Nt.Special -> R.Act.is(Dr.St.look(u2, e0, Sp.at(c, e, fs, t, o), i), x, env)}(Nt.Special.of(k))
 
 # a row whose first symbol is the label lb, if it is one
 def row.if(lb: Maybe<&2, List<&2, Word(8n)>>, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v), +at: Maybe<&2, Fl.Atom>, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.row{Con{a, as}}, so, up}, x, i, env, r, v),

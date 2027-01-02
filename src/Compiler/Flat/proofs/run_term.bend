@@ -14,6 +14,7 @@ import ./run_nodes.bend as N
 import ./run_mat.bend as Ma
 import ./run_apps.bend as A
 import ./run_terms.bend as T
+import ../../../Shared/proofs/split.bend as By
 
 # Mat
 # ---
@@ -30,22 +31,6 @@ def MatOk(ps: List<&2, Nv.Pend>) -> Data:
     case _:
       Unit
 
-def mat.ok(ps: List<&2, Nv.Pend>, -k: List<&2, Word(8n)>, -h: Bk.Term, -m: Bk.Term, w: T.PendOk(Bk.Term.Mat{k, h, m}, ps)) -> MatOk(Nv.Pend.some(ps)):
-  match ps:
-    case Nil{}:
-      Unit{}
-    case Con{Nv.Pend.arg{_}, _}:
-      w
-    case Con{Nv.Pend.two{_}, _}:
-      w
-    case Con{Nv.Pend.field{_}, _}:
-      Unit{}
-    case Con{Nv.Pend.fields{0n, _}, _}:
-      (_, pl) = w
-      pl
-    case Con{Nv.Pend.fields{1n+_, _}, _}:
-      Unit{}
-
 # the code c of a part of a term fits, with the mask s and the arguments ps
 def Part(-s: List<&2, Bool>, -c: Cd.Code, -kd: List<&2, Cd.Def>, -ps: List<&2, Nv.Pend>, -me: Maybe<&2, List<&2, Word(8n)>>) -> Data:
   K.P2(K.True(M.good(s)), Ou.Fits(c, kd, C.Env(s, ps, me)))
@@ -57,59 +42,11 @@ def both.k(+sh: List<&2, Bool>, -ch: Cd.Code, +sm: List<&2, Bool>, -cm: Cd.Code,
   (gm, km) = m
   (M.or.good(sh, sm, gh, gm), f(kh)(km))
 
-def unit.k(-sh: List<&2, Bool>, -ch: Cd.Code, -kd: List<&2, Cd.Def>, -hs: List<&2, Nv.Pend>, -ps: List<&2, Nv.Pend>, -me: Maybe<&2, List<&2, Word(8n)>>, -c: Cd.Code,
-  h: Part(sh, ch, kd, hs, me), f: Ou.Fits(ch, kd, C.Env(sh, hs, me)) -> Ou.Fits(c, kd, C.Env(sh, ps, me))) -> Part(sh, c, kd, ps, me):
-  (gh, kh) = h
-  (gh, f(kh))
-
-def mat.two(few: Bool, +me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, -k: List<&2, Word(8n)>, +t: Bool, +rest: List<&2, Nv.Pend>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +kd: List<&2, Cd.Def>, -h: Bk.Term, -m: Bk.Term,
-  ew: {Nat.is_lt(n, 16n) == few : Bool}, ef: {Nv.Mat.fields(h) == Some{n} : Maybe<&2, Nat>}, +pl: Ou.Plain(rest), wh: T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sh, ch, kd, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me),
-  wm: T.PendOk(m, Nv.Mat.miss(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sm, cm, kd, Nv.Mat.miss(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me)) ->
-  Part(Nv.Mat.needs(Nv.Mat.mode.case(few, n), sh, sm), Nv.Mat.code(me, Nv.Mat.mode.case(few, n), k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), kd, Con{Nv.Pend.two{t}, rest}, me):
-  match few:
-    case True{}:
-      +ps = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
-      both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.fields{n, t}, rest}, ps, ps, me, Nv.Mat.code(me, Nv.Mode.case{n}, k, ps, sh, ch, sm, cm), wh((ef, pl)), wm(pl),
-        kh => km => Ma.mat.case(me, n, k, t, rest, sh, ch, sm, cm, kd, ew, kh, km))
-    case False{}:
-      +ps = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
-      both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, ps, me, Nv.Mat.code(me, Nv.Mode.two{}, k, ps, sh, ch, sm, cm), wh(pl), wm(pl),
-        kh => km => Ma.mat.two(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))
-
-# the code of a match whose case takes the fields nf. The code of the default is not used
-# when the label is known, and then nothing is known of it
-def mat.at(ps: List<&2, Nv.Pend>, nf: Maybe<&2, Nat>, +me: Maybe<&2, List<&2, Word(8n)>>, -k: List<&2, Word(8n)>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +kd: List<&2, Cd.Def>, -h: Bk.Term, -m: Bk.Term,
-  ef: {Nv.Mat.fields(h) == nf : Maybe<&2, Nat>}, +pl: MatOk(ps), wh: T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode(ps, nf), ps)) -> Part(sh, ch, kd, Nv.Mat.hit(Nv.Mat.mode(ps, nf), ps), me),
-  wm: T.PendOk(m, Nv.Mat.miss(Nv.Mat.mode(ps, nf), ps)) -> Part(sm, cm, kd, Nv.Mat.miss(Nv.Mat.mode(ps, nf), ps), me)) ->
-  Part(Nv.Mat.needs(Nv.Mat.mode(ps, nf), sh, sm), Nv.Mat.code(me, Nv.Mat.mode(ps, nf), k, ps, sh, ch, sm, cm), kd, ps, me):
-  match ps nf:
-    case Nil{} _:
-      ({==}, ({==}, Unit{}))
-    case Con{Nv.Pend.arg{+t}, +rest} _:
-      both.k(sh, ch, sm, cm, kd, rest, ps, ps, me, Nv.Mat.code(me, Nv.Mode.one{}, k, ps, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)), wm(pl),
-        kh => km => Ma.mat.one(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))
-    case Con{Nv.Pend.two{+t}, +rest} Some{+n}:
-      mat.two(Nat.is_lt(n, 16n), me, n, k, t, rest, sh, ch, sm, cm, kd, h, m, {==}, ef, pl, wh, wm)
-    case Con{Nv.Pend.two{+t}, +rest} None{}:
-      both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, ps, me, Nv.Mat.code(me, Nv.Mode.two{}, k, ps, sh, ch, sm, cm), wh(pl), wm(pl),
-        kh => km => Ma.mat.two(me, k, t, rest, sh, ch, sm, cm, kd, kh, km))
-    case Con{Nv.Pend.field{_}, _} _:
-      ({==}, ({==}, Unit{}))
-    case Con{Nv.Pend.fields{0n, +t}, +rest} _:
-      unit.k(sh, ch, kd, rest, ps, me, Nv.Mat.code(me, Nv.Mode.unit{}, k, ps, sh, ch, sm, cm), wh(T.plain.ok(h, rest, pl)),
-        kh => Ma.mat.unit(me, k, t, rest, sh, ch, sm, cm, kd, kh))
-    case Con{Nv.Pend.fields{1n+_, _}, _} _:
-      ({==}, ({==}, Unit{}))
-
 def out.part(-s: List<&2, Bool>, -c: Cd.Code, -r: Cd.Code, -a: Cd.Code, -p: Nv.Spine, -kd: List<&2, Cd.Def>, -ps: List<&2, Nv.Pend>, -me: Maybe<&2, List<&2, Word(8n)>>, h: Ou.OutK(Nv.Out{s, c, r, a, p}, kd, ps, me)) -> Part(s, c, kd, ps, me):
   (g, (k, _)) = h
   (g, k)
 
-def fun.part(+ps: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, +s: List<&2, Bool>, +c: Cd.Code, +kd: List<&2, Cd.Def>, hm: Ou.IsFun(me, kd), h: Part(s, c, kd, Nv.Pend.some(ps), me)) -> Ou.OutK(Nv.Fun.out(ps, me, False{}, s, c), kd, ps, me):
-  (g, k) = h
-  Ou.fun.k(ps, me, False{}, s, c, kd, hm, g, k)
-
-def mat.k(+me: Maybe<&2, List<&2, Word(8n)>>, +ps: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +h: Bk.Term, -m: Bk.Term, oh: Nv.Out, om: Nv.Out, +kd: List<&2, Cd.Def>, hm: Ou.IsFun(me, kd), w: T.PendOk(Bk.Term.Mat{k, h, m}, ps),
+def mat.k(+me: Maybe<&2, List<&2, Word(8n)>>, +ps: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, +h: Bk.Term, -m: Bk.Term, oh: Nv.Out, om: Nv.Out, +kd: List<&2, Cd.Def>, hm: Ou.IsFun(me, kd), +w: T.PendOk(Bk.Term.Mat{k, h, m}, ps),
   wh: T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode(Nv.Pend.some(ps), Nv.Mat.fields(h)), Nv.Pend.some(ps))) -> Ou.OutK(oh, kd, Nv.Mat.hit(Nv.Mat.mode(Nv.Pend.some(ps), Nv.Mat.fields(h)), Nv.Pend.some(ps)), me),
   wm: T.PendOk(m, Nv.Mat.miss(Nv.Mat.mode(Nv.Pend.some(ps), Nv.Mat.fields(h)), Nv.Pend.some(ps))) -> Ou.OutK(om, kd, Nv.Mat.miss(Nv.Mat.mode(Nv.Pend.some(ps), Nv.Mat.fields(h)), Nv.Pend.some(ps)), me)) ->
   Ou.OutK(Nv.Mat.out(me, ps, Nv.Mat.mode(Nv.Pend.some(ps), Nv.Mat.fields(h)), k, oh, om), kd, ps, me):
@@ -117,8 +54,7 @@ def mat.k(+me: Maybe<&2, List<&2, Word(8n)>>, +ps: List<&2, Nv.Pend>, +k: List<&
     case Nv.Out{+sh, +ch, rh, ah, ph} Nv.Out{+sm, +cm, rm, am, pm}:
       +ds = Nv.Pend.some(ps)
       +o = Nv.Mat.mode(ds, Nv.Mat.fields(h))
-      fun.part(ps, me, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), kd, hm,
-        mat.at(ds, Nv.Mat.fields(h), me, k, sh, ch, sm, cm, kd, h, m, {==}, mat.ok(ps, k, h, m, w), x => out.part(sh, ch, rh, ah, ph, kd, Nv.Mat.hit(o, ds), me, wh(x)), x => out.part(sm, cm, rm, am, pm, kd, Nv.Mat.miss(o, ds), me, wm(x))))
+      {\{Tuple: g => k2 => Ou.fun.k(ps, me, False{}, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), kd, hm, g, k2); \{}} : @h3: Part(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), kd, Nv.Pend.some(ps), me) -> Ou.OutK(Nv.Fun.out(ps, me, False{}, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm)), kd, ps, me)}({\{Nil: _ => ef2 => +pl2 => wh3 => wm3 => ({==}, ({==}, Unit{})); \{Con: \{Nv.Pend.arg: +t => +rest => _ => ef2 => +pl2 => wh3 => wm3 => both.k(sh, ch, sm, cm, kd, rest, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, rest}, me, Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), wh3(T.plain.ok(h, rest, pl2)), wm3(pl2), kh => km => Ma.mat.one(me, k, t, rest, sh, ch, sm, cm, kd, kh, km)); \{Nv.Pend.two: +t => +rest => \{Some: +n => ef2 => +pl2 => wh3 => wm3 => By.bool.of(Nat.is_lt(n, 16n), few => @wh2: (T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sh, ch, kd, Nv.Mat.hit(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me)) -> @wm2: (T.PendOk(m, Nv.Mat.miss(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest})) -> Part(sm, cm, kd, Nv.Mat.miss(Nv.Mat.mode.case(few, n), Con{Nv.Pend.two{t}, rest}), me)) -> Part(Nv.Mat.needs(Nv.Mat.mode.case(few, n), sh, sm), Nv.Mat.code(me, Nv.Mat.mode.case(few, n), k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), kd, Con{Nv.Pend.two{t}, rest}, me), ew => wh2 => wm2 => (+ps22 = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}; both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.fields{n, t}, rest}, ps22, ps22, me, Nv.Mat.code(me, Nv.Mode.case{n}, k, ps22, sh, ch, sm, cm), wh2((ef2, pl2)), wm2(pl2), kh2 => km2 => Ma.mat.case(me, n, k, t, rest, sh, ch, sm, cm, kd, ew, kh2, km2))), ew => wh2 => wm2 => (+ps22 = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}; both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, ps22, me, Nv.Mat.code(me, Nv.Mode.two{}, k, ps22, sh, ch, sm, cm), wh2(pl2), wm2(pl2), kh2 => km2 => Ma.mat.two(me, k, t, rest, sh, ch, sm, cm, kd, kh2, km2))))(wh3)(wm3); \{None: ef2 => +pl2 => wh3 => wm3 => both.k(sh, ch, sm, cm, kd, Con{Nv.Pend.arg{t}, rest}, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest}}, Con{Nv.Pend.two{t}, rest}, me, Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), wh3(pl2), wm3(pl2), kh => km => Ma.mat.two(me, k, t, rest, sh, ch, sm, cm, kd, kh, km)); \{}}}; \{Nv.Pend.field: _ => _ => _ => ef2 => +pl2 => wh3 => wm3 => ({==}, ({==}, Unit{})); \{Nv.Pend.fields: \{Zero: +t => +rest => _ => ef2 => +pl2 => wh3 => wm3 => {\{Tuple: gh => kh3 => (gh, Ma.mat.unit(me, k, t, rest, sh, ch, sm, cm, kd, kh3)); \{}} : @h2: Part(sh, ch, kd, rest, me) -> Part(sh, Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.fields{0n, t}, rest}, sh, ch, sm, cm), kd, Con{Nv.Pend.fields{0n, t}, rest}, me)}(wh3(T.plain.ok(h, rest, pl2))); \{Succ: _ => _ => _ => _ => ef2 => +pl2 => wh3 => wm3 => ({==}, ({==}, Unit{})); \{}}}; \{}}}}}; \{}}} : @ps3: List<&2, Nv.Pend> -> @nf2: Maybe<&2, Nat> -> @ef2: {Nv.Mat.fields(h) == nf2 : Maybe<&2, Nat>} -> @+pl2: MatOk(ps3) -> @wh3: (T.PendOk(h, Nv.Mat.hit(Nv.Mat.mode(ps3, nf2), ps3)) -> Part(sh, ch, kd, Nv.Mat.hit(Nv.Mat.mode(ps3, nf2), ps3), me)) -> @wm3: (T.PendOk(m, Nv.Mat.miss(Nv.Mat.mode(ps3, nf2), ps3)) -> Part(sm, cm, kd, Nv.Mat.miss(Nv.Mat.mode(ps3, nf2), ps3), me)) -> Part(Nv.Mat.needs(Nv.Mat.mode(ps3, nf2), sh, sm), Nv.Mat.code(me, Nv.Mat.mode(ps3, nf2), k, ps3, sh, ch, sm, cm), kd, ps3, me)}(ds, Nv.Mat.fields(h), {==}, {\{Nil: w2 => Unit{}; \{Con: \{Nv.Pend.arg: _ => _ => w2 => w2; \{Nv.Pend.two: _ => _ => w2 => w2; \{Nv.Pend.field: _ => _ => w2 => Unit{}; \{Nv.Pend.fields: \{Zero: _ => _ => \{Tuple: _ => pl => pl; \{}}; \{Succ: _ => _ => _ => w2 => Unit{}; \{}}}; \{}}}}}; \{}}} : @ps2: List<&2, Nv.Pend> -> @w2: T.PendOk(Bk.Term.Mat{k, h, m}, ps2) -> MatOk(Nv.Pend.some(ps2))}(ps, w), x => out.part(sh, ch, rh, ah, ph, kd, Nv.Mat.hit(o, ds), me, wh(x)), x => out.part(sm, cm, rm, am, pm, kd, Nv.Mat.miss(o, ds), me, wm(x))))
 
 # Each term
 # ---------

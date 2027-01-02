@@ -119,48 +119,6 @@ def ctor.no(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> No(v):
     case Cd.Val.con{_, _}:
       {==}
 
-def fields.no(-n: Nat, v: Cd.Val, -xs: Cd.Val, h: R.Is(Cd.Val.fields(1n+n, v), xs)) -> No(v):
-  match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      Sy.no.use(No(v), xs, h)
-    case Cd.Val.pap{+k, +e, +us}:
-      Sy.no.use(No(v), xs, h)
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def row.no(xs: Cd.Val) -> No(D.K.row(xs)):
-  match xs:
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
 def num.no(+z: Nt.Number) -> No(D.K.num(z)):
   data.no(D.K.num(z), V.num.data(z))
 
@@ -306,7 +264,7 @@ def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {No
     case Dr.Node.tup{+q, +a, +b}:
       Vk.pair.use(q, D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => No(z), v, h, y => z => i => j => t => {==})
     case Dr.Node.row{Con{+a, +as}}:
-      Da.row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => No(z), v, h, ys => i => row.no(ys))
+      Da.row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => No(z), v, h, ys => i => {\{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @xs2: Cd.Val -> No(D.K.row(xs2))}(ys))
     case Dr.Node.row{Nil{}}:
       Sy.no.use(No(v), v, h)
     case Dr.Node.ctor{+k, +as}:
@@ -334,7 +292,7 @@ def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {No
       (_, q) = h
       (+xs, q2) = q
       (_, f) = q2
-      fields.no(List.length(&2, Dr.Sym, as), v, xs, f)
+      {\{Cd.Val.fun: +e2 => +c2 => +us => h2 => Sy.no.use(No(Cd.Val.fun{e2, c2, us}), xs, h2); \{Cd.Val.pap: +k2 => +e2 => +us => h2 => Sy.no.use(No(Cd.Val.pap{k2, e2, us}), xs, h2); \{Cd.Val.tup: _ => _ => _ => h2 => {==}; \{Cd.Val.lab: _ => h2 => {==}; \{Cd.Val.rfl: h2 => {==}; \{Cd.Val.opq: h2 => {==}; \{Cd.Val.exp: _ => _ => h2 => {==}; \{Cd.Val.nil: h2 => {==}; \{Cd.Val.con: _ => _ => h2 => {==}; \{}}}}}}}}}} : @v2: Cd.Val -> @h2: R.Is(Cd.Val.fields(1n+List.length(&2, Dr.Sym, as), v2), xs) -> No(v2)}(v, f)
     case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd(No(v), h)
     case Dr.Node.open{_}:

@@ -17,6 +17,7 @@ import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
+import ../../../Shared/proofs/split.bend as By
 
 # Booleans
 # --------
@@ -72,13 +73,6 @@ def is_some(-A: Data, m: Maybe<&2, A>) -> Bool:
     case None{}:
       False{}
 
-def or_else(-A: Data, m: Maybe<&2, A>, d: A) -> A:
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      d
-
 def none.some(-A: Data, -G: Type, -x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   ff(G, Equal.cong(Maybe<&2, A>, Bool, m => is_some(A, m), None{}, Some{x}, h))
 
@@ -86,7 +80,7 @@ def some.none(-A: Data, -G: Type, -x: A, h: {Some{x} == None{} : Maybe<&2, A>}) 
   ft(G, Equal.cong(Maybe<&2, A>, Bool, m => is_some(A, m), Some{x}, None{}, h))
 
 def some.inj(-A: Data, -x: A, -y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => or_else(A, m, x), Some{x}, Some{y}, h)
+  Equal.cong(Maybe<&2, A>, A, m => By.maybe(A, m, m2 => A, x, x2 => x2), Some{x}, Some{y}, h)
 
 # the value x, which is y
 def is.use(-y: Cd.Val, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(Some{y}, x), g: G(y)) -> G(x):
@@ -104,35 +98,6 @@ def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Val>, -G: Type, -x: Cd.Val, h: R
     case False{}:
       no.use(G, x, h)
 
-# Names
-# -----
-
-def cmp.fin.eq(x: Bool, y: Bool, c: Cmp, h: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c)))) -> R.True(Cmp.is_eq(c)):
-  match c:
-    case LT{}:
-      h
-    case EQ{}:
-      {==}
-    case GT{}:
-      h
-
-def cmp.fin.bit(c: Cmp, x: Bool, y: Bool, h: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c)))) -> {x == y : Bool}:
-  match c:
-    case LT{}:
-      ff({x == y : Bool}, h)
-    case EQ{}:
-      match x y:
-        case True{} True{}:
-          {==}
-        case False{} False{}:
-          {==}
-        case True{} False{}:
-          ff({x == y : Bool}, h)
-        case False{} True{}:
-          h
-    case GT{}:
-      ff({x == y : Bool}, h)
-
 # words that compare equal are equal
 def word.eq(n: Nat, a: Word(n), b: Word(n), +h: R.True(Cmp.is_eq(Word.cmp(n, a, b)))) -> {a == b : Word(n)}:
   match n:
@@ -144,8 +109,8 @@ def word.eq(n: Nat, a: Word(n), b: Word(n), +h: R.True(Cmp.is_eq(Word.cmp(n, a, 
       match a b:
         case WCon{+x, +at} WCon{+y, +bt}:
           +c = Word.cmp(p, at, bt)
-          %cmp.fin.bit(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {a == WCon{x, _} : Word(1n+p)}
+          %{\{LT: x2 => y2 => h3 => ff({x2 == y2 : Bool}, h3); \{EQ: \{True: \{True: h3 => {==}; \{False: h3 => ff({True{} == False{} : Bool}, h3); \{}}}; \{False: \{False: h3 => {==}; \{True: h3 => h3; \{}}}; \{}}}; \{GT: x2 => y2 => h3 => ff({x2 == y2 : Bool}, h3); \{}}}} : @c3: Cmp -> @x2: Bool -> @y2: Bool -> @h3: R.True(Cmp.is_eq(Word.cmp.fin(x2, y2, c3))) -> {x2 == y2 : Bool}}(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
+          %word.eq(p, at, bt, By.cmp(c, c2 => @h2: R.True(Cmp.is_eq(Word.cmp.fin(x, y, c2))) -> R.True(Cmp.is_eq(c2)), h2 => h2, h2 => {==}, h2 => h2)(h)) : {a == WCon{x, _} : Word(1n+p)}
           {==}
 
 # names that compare equal are equal
@@ -284,21 +249,6 @@ def holds.use(v: Maybe<&2, Cd.Val>, +ys: Cd.Val, -G: Type, -x: Cd.Val, h: R.Is(D
     case None{}:
       no.use(G, x, h)
 
-# a function of K
-def fun.body(b: Dr.Body, +kd: List<&2, Cd.Def>, +r: D.Rho(), -d: Bool, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Fun.den.body(b, kd, r, d), x),
-  f: @+c: Cd.Code -> @+xs: Cd.Val -> G(Cd.Val.fun{d, c, xs}), g: @+k: List<&2, Word(8n)> -> @+e: Bool -> @+xs: Cd.Val -> G(Cd.Val.pap{k, e, xs})) -> G(x):
-  match b:
-    case Dr.Body.fun{+c, vs}:
-      map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.fun{d, c, xs}, G, x, h, xs => a => f(c, xs))
-    case Dr.Body.pap{+k, +e, p}:
-      map.use(D.Sym.den(kd, r, p), xs => Cd.Val.pap{k, e, xs}, G, x, h, xs => a => g(k, e, xs))
-    case Dr.Body.args{_, _}:
-      no.use(G(x), x, h)
-    case Dr.Body.frs{_}:
-      no.use(G(x), x, h)
-    case Dr.Body.go{_, _, _, _}:
-      no.use(G(x), x, h)
-
 # a function of Flow with the template t and the values vs, which are m in K, is a
 # function of K that has room for these values
 def fun.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Fun.den(t, kd, l, vs, m), x),
@@ -309,8 +259,7 @@ def fun.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val,
       when.use(Bool.and(D.Vals.fit(l, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}))),
         u => D.Holds.den(D.Fun.den.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), d), ys), G(x), x, h,
         u => e => holds.use(D.Fun.den.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), d), ys, G(x), x, e,
-          a => z => fun.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), d, y => @+z: Room(ys, y) -> G(y), x, a,
-            c => xs => z2 => f(ys, {==}, d, c, xs, z2), k => i => xs => z2 => g(ys, {==}, k, i, xs, z2))(z)))
+          a => z => {\{Dr.Body.fun: +c2 => vs2 => h2 => map.use(D.Syms.den(kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), vs2), xs2 => Cd.Val.fun{d, c2, xs2}, y => @+z: Room(ys, y) -> G(y), x, h2, xs2 => a2 => (z2 => f(ys, {==}, d, c2, xs2, z2))); \{Dr.Body.pap: +k2 => +e2 => p => h2 => map.use(D.Sym.den(kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), p), xs2 => Cd.Val.pap{k2, e2, xs2}, y => @+z: Room(ys, y) -> G(y), x, h2, xs2 => a2 => (z2 => g(ys, {==}, k2, e2, xs2, z2))); \{Dr.Body.args: _ => _ => h2 => no.use((@+z: Room(ys, x) -> G(x)), x, h2); \{Dr.Body.frs: _ => h2 => no.use((@+z: Room(ys, x) -> G(x)), x, h2); \{Dr.Body.go: _ => _ => _ => _ => h2 => no.use((@+z: Room(ys, x) -> G(x)), x, h2); \{}}}}}} : @b2: Dr.Body -> @h2: R.Is(D.Fun.den.body(b2, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), d), x) -> (@+z: Room(ys, x) -> G(x))}(b, a)(z)))
     case Some{Dr.Tpl{Fl.Way.fun{_}, _, _, _}} None{}:
       no.use(G(x), x, h)
     case Some{Dr.Tpl{Fl.Way.run{}, _, _, _}} _:

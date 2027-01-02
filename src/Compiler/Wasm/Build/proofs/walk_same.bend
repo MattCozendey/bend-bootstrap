@@ -23,6 +23,7 @@ import ./walk_book.bend as Wb
 import ../../../../Shared/order.bend as Ord
 import ../../../../Shared/proofs/bools.bend as Boo
 import ../impl.bend as Bui
+import ../../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -34,11 +35,6 @@ def byte.back(b: Word(8n)) -> {Sd.Byte.from_u32(Sd.Byte.to_u32(b)) == b : Word(8
   match b:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-
-def byte.eq(+a: Word(8n), +b: Word(8n), h: {U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}) -> {a == b : Word(8n)}:
-  %byte.back(b) : {a == _ : Word(8n)}
-  %Q.eq.of(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), (%Equal.sym(Cmp, U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), EQ{}, h) : {Cmp.is_eq(_) == True{} : Bool}; {==})) : {a == Sd.Byte.from_u32(_) : Word(8n)}
-  Equal.sym(Word(8n), Sd.Byte.from_u32(Sd.Byte.to_u32(a)), a, byte.back(a))
 
 def lt.no(-G: Type, h: {LT{} == EQ{} : Cmp}) -> G:
   K.ff(G, Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), LT{}, EQ{}, h))
@@ -56,11 +52,6 @@ def both.eq(c: Cmp, -d: Unit -> Cmp, h: {Ord.Cmp.or(c, d) == EQ{} : Cmp}) -> K.P
     case GT{}:
       gt.no(K.P2({c == EQ{} : Cmp}, {d(Unit{}) == EQ{} : Cmp}), h)
 
-def con.eq(+a: Word(8n), +b: Word(8n), +r: Bs(), +s: Bs(), h: K.P2({U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}, {Lk.Name.cmp(r, s) == EQ{} : Cmp}), f: @e: {Lk.Name.cmp(r, s) == EQ{} : Cmp} -> {r == s : Bs()}) -> {Con{a, r} == Con{b, s} : Bs()}:
-  (x, y) = h
-  %byte.eq(a, b, x) : {Con{a, r} == Con{_, s} : Bs()}
-  Equal.cong(Bs(), Bs(), z => Con{a, z}, r, s, f(y))
-
 def name.eq(j: Bs(), k: Bs(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Bs()}:
   match j k:
     case Nil{} Nil{}:
@@ -70,7 +61,7 @@ def name.eq(j: Bs(), k: Bs(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k :
     case Con{+a, +r} Nil{}:
       gt.no({j == k : Bs()}, h)
     case Con{+a, +r} Con{+b, +s}:
-      con.eq(a, b, r, s, both.eq(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lk.Name.cmp(r, s), h), e => name.eq(r, s, e))
+      {\{Tuple: x => y => (%{(%byte.back(b) : {a == _ : Word(8n)}; %Q.eq.of(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), (%Equal.sym(Cmp, U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), EQ{}, x) : {Cmp.is_eq(_) == True{} : Bool}; {==})) : {a == Sd.Byte.from_u32(_) : Word(8n)}; Equal.sym(Word(8n), Sd.Byte.from_u32(Sd.Byte.to_u32(a)), a, byte.back(a))) : {a == b : Word(8n)}} : {Con{a, r} == Con{_, s} : Bs()}; Equal.cong(Bs(), Bs(), z => Con{a, z}, r, s, name.eq(r, s, y))); \{}} : @h2: K.P2({U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)) == EQ{} : Cmp}, {Lk.Name.cmp(r, s) == EQ{} : Cmp}) -> {Con{a, r} == Con{b, s} : Bs()}}(both.eq(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lk.Name.cmp(r, s), h))
 
 def rank.eq(s: Nt.Side, t: Nt.Side, h: {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp}) -> {s == t : Nt.Side}:
   match s t:
@@ -93,20 +84,6 @@ def rank.eq(s: Nt.Side, t: Nt.Side, h: {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)
     case Nt.Side.tree{} Nt.Side.value{}:
       gt.no({s == t : Nt.Side}, h)
 
-def cmp.is(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
-  match c:
-    case EQ{}:
-      {==}
-    case LT{}:
-      K.ff({c == EQ{} : Cmp}, h)
-    case GT{}:
-      K.ff({c == EQ{} : Cmp}, h)
-
-def def.eq(+s: Nt.Side, +t: Nt.Side, +j: Bs(), +k: Bs(), h: K.P2({Lk.Name.cmp(j, k) == EQ{} : Cmp}, {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp})) -> {Nt.Home.def{s, j} == Nt.Home.def{t, k} : Nt.Home}:
-  (x, y) = h
-  %name.eq(j, k, x) : {Nt.Home.def{s, j} == Nt.Home.def{t, _} : Nt.Home}
-  Equal.cong(Nt.Side, Nt.Home, z => Nt.Home.def{z, j}, s, t, rank.eq(s, t, y))
-
 # homes that Link finds equal are equal
 def home.eq(h: Nt.Home, i: Nt.Home, e: Boo.True(Nu.Home.is_eq(h, i))) -> {h == i : Nt.Home}:
   match h i:
@@ -117,14 +94,7 @@ def home.eq(h: Nt.Home, i: Nt.Home, e: Boo.True(Nu.Home.is_eq(h, i))) -> {h == i
     case Nt.Home.def{_, _} Nt.Home.rt{}:
       K.ff({h == i : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      def.eq(s, t, j, k, both.eq(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), cmp.is(Lk.Home.cmp(h, i), e)))
-
-def ne.if(b: Bool, +h: Nt.Home, +i: Nt.Home, e: {Nu.Home.is_eq(h, i) == b : Bool}, n: {Nt.Home.is_eq(i, h) == False{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, Nt.Home.is_eq(i, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(i, h), b, (%home.eq(h, i, e) : {Nt.Home.is_eq(_, h) == b : Bool}; H.home.refl(h))), n))
-    case False{}:
-      {==}
+      {\{Tuple: x => y => (%name.eq(j, k, x) : {Nt.Home.def{s, j} == Nt.Home.def{t, _} : Nt.Home}; Equal.cong(Nt.Side, Nt.Home, z => Nt.Home.def{z, j}, s, t, rank.eq(s, t, y))); \{}} : @h3: K.P2({Lk.Name.cmp(j, k) == EQ{} : Cmp}, {Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)) == EQ{} : Cmp}) -> {Nt.Home.def{s, j} == Nt.Home.def{t, k} : Nt.Home}}(both.eq(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), By.cmp(Lk.Home.cmp(h, i), c => @h2: {Cmp.is_eq(c) == True{} : Bool} -> {c == EQ{} : Cmp}, h2 => K.ff({LT{} == EQ{} : Cmp}, h2), h2 => {==}, h2 => K.ff({GT{} == EQ{} : Cmp}, h2))(e)))
 
 # New parts
 # ---------
@@ -140,7 +110,7 @@ def Items.now(qs: List<&2, H.Item>, r: List<&2, Nu.Part>) -> List<&2, Nu.Part>:
 def now.if(+h: Nt.Home, +i: Nt.Home, -o: Ob.Obj, -ps: List<&2, Nu.Part>, -m: Maybe<&2, Bui.Seen>, n: K.P2({Nt.Home.is_eq(i, h) == False{} : Bool}, {m == None{} : Maybe<&2, Bui.Seen>}), f: @c: {m == None{} : Maybe<&2, Bui.Seen>} -> {Nu.Parts.find(ps, h) == None{} : Maybe<&2, Ob.Obj>}) ->
   {Nu.Parts.find(Con{Nu.Part{i, o}, ps}, h) == None{} : Maybe<&2, Ob.Obj>}:
   (x, y) = n
-  %Equal.sym(Bool, Nu.Home.is_eq(h, i), False{}, ne.if(Nu.Home.is_eq(h, i), h, i, {==}, x)) : {Nu.Parts.find.if(_, o, u => Nu.Parts.find(ps, h)) == None{} : Maybe<&2, Ob.Obj>}
+  %Equal.sym(Bool, Nu.Home.is_eq(h, i), False{}, By.bool.of(Nu.Home.is_eq(h, i), b => {b == False{} : Bool}, e => K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nt.Home.is_eq(i, h), False{}, Equal.sym(Bool, Nt.Home.is_eq(i, h), True{}, (%home.eq(h, i, e) : {Nt.Home.is_eq(_, h) == True{} : Bool}; H.home.refl(h))), x)), e => {==})) : {Nu.Parts.find.if(_, o, u => Nu.Parts.find(ps, h)) == None{} : Maybe<&2, Ob.Obj>}
   f(y)
 
 # a home that is not there is none of the parts, nor the runtime

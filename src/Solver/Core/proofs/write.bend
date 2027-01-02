@@ -2,6 +2,7 @@ import Base
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../write.bend as W
+import ../../../Shared/proofs/split.bend as By
 
 # The reader gives back the book that was written
 # ===============================================
@@ -43,13 +44,6 @@ def names(ks: List<&2, List<&2, Word(8n)>>, -rest: List<&2, Word(8n)>, -st: List
     case Con{k, more}:
       trans(W.Write.names(more, W.Write.name(k, W.Write.token(8, rest))), W.Write.name(k, W.Write.token(8, rest)), rest, st, Con{Bk.Item.names{more}, st}, Con{Bk.Item.names{ks}, st},
         names(more, W.Write.name(k, W.Write.token(8, rest)), st), name(k, W.Write.token(8, rest), Con{Bk.Item.names{more}, st}))
-
-def flag(o: Bool, -rest: List<&2, Word(8n)>, -st: List<&2, Bk.Item>) -> Reads(W.Write.flag(o, rest), st, rest, Con{Bk.Item.bool{o}, st}):
-  match o:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
 
 def term(t: Bk.Term, -rest: List<&2, Word(8n)>, -st: List<&2, Bk.Item>) -> Reads(W.Write.term(t, rest), st, rest, Con{Bk.Item.term{t}, st}):
   match t:
@@ -95,7 +89,7 @@ def term(t: Bk.Term, -rest: List<&2, Word(8n)>, -st: List<&2, Bk.Item>) -> Reads
 def defn(d: Bk.Def, -rest: List<&2, Word(8n)>, -st: List<&2, Bk.Item>) -> Reads(W.Write.def(d, rest), st, rest, Con{Bk.Item.def{d}, st}):
   match d:
     case Bk.Def{+k, +T, +v, +o}:
-      trans(W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))))), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), rest, st, Con{Bk.Item.name{k}, st}, Con{Bk.Item.def{d}, st}, name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), st), trans(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), rest, Con{Bk.Item.name{k}, st}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}, Con{Bk.Item.def{d}, st}, term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), Con{Bk.Item.name{k}, st}), trans(W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), W.Write.flag(o, W.Write.token(13, rest)), rest, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}}, Con{Bk.Item.def{d}, st}, term(v, W.Write.flag(o, W.Write.token(13, rest)), Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}), flag(o, W.Write.token(13, rest), Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}}))))
+      trans(W.Write.name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))))), W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), rest, st, Con{Bk.Item.name{k}, st}, Con{Bk.Item.def{d}, st}, name(k, W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), st), trans(W.Write.term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest)))), W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), rest, Con{Bk.Item.name{k}, st}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}, Con{Bk.Item.def{d}, st}, term(T, W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), Con{Bk.Item.name{k}, st}), trans(W.Write.term(v, W.Write.flag(o, W.Write.token(13, rest))), W.Write.flag(o, W.Write.token(13, rest)), rest, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}}, Con{Bk.Item.def{d}, st}, term(v, W.Write.flag(o, W.Write.token(13, rest)), Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}), By.bool(o, o2 => Reads(W.Write.flag(o2, W.Write.token(13, rest)), Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}}, W.Write.token(13, rest), Con{Bk.Item.bool{o2}, Con{Bk.Item.term{v}, Con{Bk.Item.term{T}, Con{Bk.Item.name{k}, st}}}}), {==}, {==}))))
 
 def defs(ds: List<&2, Bk.Def>, -rest: List<&2, Word(8n)>, -st: List<&2, Bk.Item>) -> Reads(W.Write.defs(ds, rest), st, rest, Con{Bk.Item.defs{ds}, st}):
   match ds:

@@ -84,25 +84,12 @@ def kd.cut(a: Word(25n)) -> {Fx.Cut(Kd(a)) == Kd(a) : U32}:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
-def cut.of(+k: U32, p: Sigma<&2, &2, Word(25n), a => {k == Kd(a) : U32}>) -> {Fx.Cut(k) == k : U32}:
-  (+a, e) = p
-  %Equal.sym(U32, k, Kd(a), e) : {Fx.Cut(_) == _ : U32}
-  kd.cut(a)
-
 # the linker writes all of it as the low half of a word
 def few.cut(+k: U32, h: Few(k)) -> {Fx.Cut(k) == k : U32}:
-  cut.of(k, kd.of(k, h))
-
-# with the kind k and the flags f of 32 bits
-def both.of(+k: U32, +f: U32, -G: U32 -> U32 -> Data, p: Sigma<&2, &2, Word(25n), a => {k == Kd(a) : U32}>, q: Sigma<&2, &2, Word(7n), g => {f == Fl(g) : U32}>, h: @+a: Word(25n) -> @+g: Word(7n) -> G(Kd(a), Fl(g))) -> G(k, f):
-  (+a, ea) = p
-  (+g, ef) = q
-  %Equal.sym(U32, k, Kd(a), ea) : G(_, f)
-  %Equal.sym(U32, f, Fl(g), ef) : G(Kd(a), _)
-  h(a, g)
+  {\{Tuple: +a => e => (%Equal.sym(U32, k, Kd(a), e) : {Fx.Cut(_) == _ : U32}; kd.cut(a)); \{}} : @p2: Sigma<&2, &2, Word(25n), a2 => {k == Kd(a2) : U32}> -> {Fx.Cut(k) == k : U32}}(kd.of(k, h))
 
 def both(+k: U32, +f: U32, -G: U32 -> U32 -> Data, hk: Few(k), hf: Seven(f), h: @+a: Word(25n) -> @+g: Word(7n) -> G(Kd(a), Fl(g))) -> G(k, f):
-  both.of(k, f, G, kd.of(k, hk), fl.of(f, hf), h)
+  {\{Tuple: +a2 => ea => \{Tuple: +g2 => ef => (%Equal.sym(U32, k, Kd(a2), ea) : G(_, f); %Equal.sym(U32, f, Fl(g2), ef) : G(Kd(a2), _); h(a2, g2)); \{}}; \{}} : @p2: Sigma<&2, &2, Word(25n), a3 => {k == Kd(a3) : U32}> -> @q2: Sigma<&2, &2, Word(7n), g3 => {f == Fl(g3) : U32}> -> G(k, f)}(kd.of(k, hk), fl.of(f, hf))
 
 # Parts
 # -----
@@ -146,68 +133,26 @@ def ones.or(n: Nat, a: Word(n)) -> {Word.or(n, a, W.ones(n)) == W.ones(n) : Word
     case 1n++p WCon{+x, +t}:
       W.con2.eq(p, Bool.or(x, True{}), True{}, Word.or(p, t, W.ones(p)), W.ones(p), K.or.t(x), ones.or(p, t))
 
-def tag.orm(+a: Word(25n), +f: Word(7n)) -> {U32.or(Tag(a, f), 4294967231) == U32.or(Fl(f), 4294967231) : U32}:
-  +m = {Sd.Word.low(7n, 25n, H.bits(4294967231)) : Word(7n)}
-  %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, m, W.ones(25n))), W.cat(7n, 25n, Word.or(7n, f, m), Word.or(25n, a, W.ones(25n))), W.or.cat(7n, 25n, f, m, a, W.ones(25n))) : {U32{_} == U32.or(Fl(f), 4294967231) : U32}
-  %Equal.sym(Word(25n), Word.or(25n, a, W.ones(25n)), W.ones(25n), ones.or(25n, a)) : {U32{W.cat(7n, 25n, Word.or(7n, f, m), _)} == U32.or(Fl(f), 4294967231) : U32}
-  %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, Word.zero(25n)), W.cat(7n, 25n, m, W.ones(25n))), W.cat(7n, 25n, Word.or(7n, f, m), Word.or(25n, Word.zero(25n), W.ones(25n))), W.or.cat(7n, 25n, f, m, Word.zero(25n), W.ones(25n))) : {U32{W.cat(7n, 25n, Word.or(7n, f, m), W.ones(25n))} == U32{_} : U32}
-  {==}
-
 def orm(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.or(Em.Hi(k, f), 4294967231) == U32.or(f, 4294967231) : U32}:
-  both(k, f, x => y => {U32.or(Em.Hi(x, y), 4294967231) == U32.or(y, 4294967231) : U32}, hk, hf, a => g =>
-    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.or(_, 4294967231) == U32.or(Fl(g), 4294967231) : U32}; tag.orm(a, g) : {U32.or(Em.Hi(Kd(a), Fl(g)), 4294967231) == U32.or(Fl(g), 4294967231) : U32}))
-
-# a mask of flags
-def tag.mask(+a: Word(25n), +f: Word(7n), +m: Word(7n)) -> {U32.and(Tag(a, f), Fl(m)) == U32.and(Fl(f), Fl(m)) : U32}:
-  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, m, Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, f, m), Word.and(25n, a, Word.zero(25n))), W.and.cat(7n, 25n, f, m, a, Word.zero(25n))) : {U32{_} == U32.and(Fl(f), Fl(m)) : U32}
-  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, Word.zero(25n)), W.cat(7n, 25n, m, Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, f, m), Word.and(25n, Word.zero(25n), Word.zero(25n))), W.and.cat(7n, 25n, f, m, Word.zero(25n), Word.zero(25n))) : {U32{W.cat(7n, 25n, Word.and(7n, f, m), Word.and(25n, a, Word.zero(25n)))} == U32{_} : U32}
-  Equal.cong(Word(25n), U32, x => U32{W.cat(7n, 25n, Word.and(7n, f, m), x)}, Word.and(25n, a, Word.zero(25n)), Word.zero(25n), W.and.zero(25n, a))
-
-def mask.of(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Sigma<&2, &2, Word(7n), g => {m == Fl(g) : U32}>) -> {U32.and(Em.Hi(k, f), m) == U32.and(f, m) : U32}:
-  (+w, em) = hm
-  %Equal.sym(U32, m, Fl(w), em) : {U32.and(Em.Hi(k, f), _) == U32.and(f, _) : U32}
-  both(k, f, x => y => {U32.and(Em.Hi(x, y), Fl(w)) == U32.and(y, Fl(w)) : U32}, hk, hf, a => g =>
-    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.and(_, Fl(w)) == U32.and(Fl(g), Fl(w)) : U32}; tag.mask(a, g, w) : {U32.and(Em.Hi(Kd(a), Fl(g)), Fl(w)) == U32.and(Fl(g), Fl(w)) : U32}))
+  both(k, f, x => y => {U32.or(Em.Hi(x, y), 4294967231) == U32.or(y, 4294967231) : U32}, hk, hf, +a => +g =>
+    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.or(_, 4294967231) == U32.or(Fl(g), 4294967231) : U32}; (+m = {Sd.Word.low(7n, 25n, H.bits(4294967231)) : Word(7n)}; %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, g, a), W.cat(7n, 25n, m, W.ones(25n))), W.cat(7n, 25n, Word.or(7n, g, m), Word.or(25n, a, W.ones(25n))), W.or.cat(7n, 25n, g, m, a, W.ones(25n))) : {U32{_} == U32.or(Fl(g), 4294967231) : U32}; %Equal.sym(Word(25n), Word.or(25n, a, W.ones(25n)), W.ones(25n), ones.or(25n, a)) : {U32{W.cat(7n, 25n, Word.or(7n, g, m), _)} == U32.or(Fl(g), 4294967231) : U32}; %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, g, Word.zero(25n)), W.cat(7n, 25n, m, W.ones(25n))), W.cat(7n, 25n, Word.or(7n, g, m), Word.or(25n, Word.zero(25n), W.ones(25n))), W.or.cat(7n, 25n, g, m, Word.zero(25n), W.ones(25n))) : {U32{W.cat(7n, 25n, Word.or(7n, g, m), W.ones(25n))} == U32{_} : U32}; {==}) : {U32.or(Em.Hi(Kd(a), Fl(g)), 4294967231) == U32.or(Fl(g), 4294967231) : U32}))
 
 def mask(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Seven(m)) -> {U32.and(Em.Hi(k, f), m) == U32.and(f, m) : U32}:
-  mask.of(k, f, m, hk, hf, fl.of(m, hm))
-
-# more flags
-def fl.or(+f: Word(7n), +g: Word(7n)) -> {U32.or(Fl(f), Fl(g)) == Fl(Word.or(7n, f, g)) : U32}:
-  %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, Word.zero(25n)), W.cat(7n, 25n, g, Word.zero(25n))), W.cat(7n, 25n, Word.or(7n, f, g), Word.or(25n, Word.zero(25n), Word.zero(25n))), W.or.cat(7n, 25n, f, g, Word.zero(25n), Word.zero(25n))) : {U32{_} == Fl(Word.or(7n, f, g)) : U32}
-  {==}
+  {\{Tuple: +w => em => (%Equal.sym(U32, m, Fl(w), em) : {U32.and(Em.Hi(k, f), _) == U32.and(f, _) : U32}; both(k, f, x => y => {U32.and(Em.Hi(x, y), Fl(w)) == U32.and(y, Fl(w)) : U32}, hk, hf, +a => +g => (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.and(_, Fl(w)) == U32.and(Fl(g), Fl(w)) : U32}; (%Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, g, a), W.cat(7n, 25n, w, Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, g, w), Word.and(25n, a, Word.zero(25n))), W.and.cat(7n, 25n, g, w, a, Word.zero(25n))) : {U32{_} == U32.and(Fl(g), Fl(w)) : U32}; %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, g, Word.zero(25n)), W.cat(7n, 25n, w, Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, g, w), Word.and(25n, Word.zero(25n), Word.zero(25n))), W.and.cat(7n, 25n, g, w, Word.zero(25n), Word.zero(25n))) : {U32{W.cat(7n, 25n, Word.and(7n, g, w), Word.and(25n, a, Word.zero(25n)))} == U32{_} : U32}; Equal.cong(Word(25n), U32, x2 => U32{W.cat(7n, 25n, Word.and(7n, g, w), x2)}, Word.and(25n, a, Word.zero(25n)), Word.zero(25n), W.and.zero(25n, a))) : {U32.and(Em.Hi(Kd(a), Fl(g)), Fl(w)) == U32.and(Fl(g), Fl(w)) : U32}))); \{}} : @hm2: Sigma<&2, &2, Word(7n), g2 => {m == Fl(g2) : U32}> -> {U32.and(Em.Hi(k, f), m) == U32.and(f, m) : U32}}(fl.of(m, hm))
 
 def tag.or(+a: Word(25n), +f: Word(7n), +g: Word(7n)) -> {U32.or(Tag(a, f), Fl(g)) == Tag(a, Word.or(7n, f, g)) : U32}:
   %Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, g, Word.zero(25n))), W.cat(7n, 25n, Word.or(7n, f, g), Word.or(25n, a, Word.zero(25n))), W.or.cat(7n, 25n, f, g, a, Word.zero(25n))) : {U32{_} == Tag(a, Word.or(7n, f, g)) : U32}
   Equal.cong(Word(25n), U32, x => U32{W.cat(7n, 25n, Word.or(7n, f, g), x)}, Word.or(25n, a, Word.zero(25n)), a, W.or.zero(25n, a))
 
-def or.of(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Sigma<&2, &2, Word(7n), g => {m == Fl(g) : U32}>) -> {U32.or(Em.Hi(k, f), m) == Em.Hi(k, U32.or(f, m)) : U32}:
-  (+w, em) = hm
-  %Equal.sym(U32, m, Fl(w), em) : {U32.or(Em.Hi(k, f), _) == Em.Hi(k, U32.or(f, _)) : U32}
-  both(k, f, x => y => {U32.or(Em.Hi(x, y), Fl(w)) == Em.Hi(x, U32.or(y, Fl(w))) : U32}, hk, hf, a => g =>
-    (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.or(_, Fl(w)) == Em.Hi(Kd(a), U32.or(Fl(g), Fl(w))) : U32};
-     %Equal.sym(U32, U32.or(Fl(g), Fl(w)), Fl(Word.or(7n, g, w)), fl.or(g, w)) : {U32.or(Tag(a, g), Fl(w)) == Em.Hi(Kd(a), _) : U32};
-     %Equal.sym(U32, Em.Hi(Kd(a), Fl(Word.or(7n, g, w))), Tag(a, Word.or(7n, g, w)), hi.tag(a, Word.or(7n, g, w))) : {U32.or(Tag(a, g), Fl(w)) == _ : U32};
-     tag.or(a, g, w)
-     : {U32.or(Em.Hi(Kd(a), Fl(g)), Fl(w)) == Em.Hi(Kd(a), U32.or(Fl(g), Fl(w))) : U32}))
-
 def or(+k: U32, +f: U32, +m: U32, hk: Few(k), hf: Seven(f), hm: Seven(m)) -> {U32.or(Em.Hi(k, f), m) == Em.Hi(k, U32.or(f, m)) : U32}:
-  or.of(k, f, m, hk, hf, fl.of(m, hm))
-
-# Comparisons
-# -----------
-
-def cmp.tag(+a: Word(25n), +f: Word(7n), +b: Word(25n), +g: Word(7n)) -> {U32.cmp(Tag(a, f), Tag(b, g)) == W.seq(U32.cmp(Kd(a), Kd(b)), U32.cmp(Fl(f), Fl(g))) : Cmp}:
-  %Equal.sym(Cmp, U32.cmp(Kd(a), Kd(b)), W.seq(Word.cmp(7n, Word.zero(7n), Word.zero(7n)), Word.cmp(25n, a, b)), W.cmp.cat(25n, 7n, a, b, Word.zero(7n), Word.zero(7n))) : {U32.cmp(Tag(a, f), Tag(b, g)) == W.seq(_, U32.cmp(Fl(f), Fl(g))) : Cmp}
-  %Equal.sym(Cmp, U32.cmp(Fl(f), Fl(g)), W.seq(Word.cmp(25n, Word.zero(25n), Word.zero(25n)), Word.cmp(7n, f, g)), W.cmp.cat(7n, 25n, f, g, Word.zero(25n), Word.zero(25n))) : {U32.cmp(Tag(a, f), Tag(b, g)) == W.seq(Word.cmp(25n, a, b), _) : Cmp}
-  W.cmp.cat(7n, 25n, f, g, a, b)
+  {\{Tuple: +w => em => (%Equal.sym(U32, m, Fl(w), em) : {U32.or(Em.Hi(k, f), _) == Em.Hi(k, U32.or(f, _)) : U32}; both(k, f, x => y => {U32.or(Em.Hi(x, y), Fl(w)) == Em.Hi(x, U32.or(y, Fl(w))) : U32}, hk, hf, a => +g => (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.or(_, Fl(w)) == Em.Hi(Kd(a), U32.or(Fl(g), Fl(w))) : U32}; %Equal.sym(U32, U32.or(Fl(g), Fl(w)), Fl(Word.or(7n, g, w)), (%Equal.sym(Word(32n), Word.or(32n, W.cat(7n, 25n, g, Word.zero(25n)), W.cat(7n, 25n, w, Word.zero(25n))), W.cat(7n, 25n, Word.or(7n, g, w), Word.or(25n, Word.zero(25n), Word.zero(25n))), W.or.cat(7n, 25n, g, w, Word.zero(25n), Word.zero(25n))) : {U32{_} == Fl(Word.or(7n, g, w)) : U32}; {==})) : {U32.or(Tag(a, g), Fl(w)) == Em.Hi(Kd(a), _) : U32}; %Equal.sym(U32, Em.Hi(Kd(a), Fl(Word.or(7n, g, w))), Tag(a, Word.or(7n, g, w)), hi.tag(a, Word.or(7n, g, w))) : {U32.or(Tag(a, g), Fl(w)) == _ : U32}; tag.or(a, g, w) : {U32.or(Em.Hi(Kd(a), Fl(g)), Fl(w)) == Em.Hi(Kd(a), U32.or(Fl(g), Fl(w))) : U32}))); \{}} : @hm2: Sigma<&2, &2, Word(7n), g2 => {m == Fl(g2) : U32}> -> {U32.or(Em.Hi(k, f), m) == Em.Hi(k, U32.or(f, m)) : U32}}(fl.of(m, hm))
 
 def cmp.of(+k: U32, +f: U32, +j: U32, +g: U32, hk: Few(k), hf: Seven(f), +hj: Few(j), +hg: Seven(g)) -> {U32.cmp(Em.Hi(k, f), Em.Hi(j, g)) == W.seq(U32.cmp(k, j), U32.cmp(f, g)) : Cmp}:
-  both(k, f, x => y => {U32.cmp(Em.Hi(x, y), Em.Hi(j, g)) == W.seq(U32.cmp(x, j), U32.cmp(y, g)) : Cmp}, hk, hf, a => c =>
-    both(j, g, x => y => {U32.cmp(Em.Hi(Kd(a), Fl(c)), Em.Hi(x, y)) == W.seq(U32.cmp(Kd(a), x), U32.cmp(Fl(c), y)) : Cmp}, hj, hg, b => d =>
+  both(k, f, x => y => {U32.cmp(Em.Hi(x, y), Em.Hi(j, g)) == W.seq(U32.cmp(x, j), U32.cmp(y, g)) : Cmp}, hk, hf, +a => +c =>
+    both(j, g, x => y => {U32.cmp(Em.Hi(Kd(a), Fl(c)), Em.Hi(x, y)) == W.seq(U32.cmp(Kd(a), x), U32.cmp(Fl(c), y)) : Cmp}, hj, hg, +b => +d =>
       (%Equal.sym(U32, Em.Hi(Kd(a), Fl(c)), Tag(a, c), hi.tag(a, c)) : {U32.cmp(_, Em.Hi(Kd(b), Fl(d))) == W.seq(U32.cmp(Kd(a), Kd(b)), U32.cmp(Fl(c), Fl(d))) : Cmp};
        %Equal.sym(U32, Em.Hi(Kd(b), Fl(d)), Tag(b, d), hi.tag(b, d)) : {U32.cmp(Tag(a, c), _) == W.seq(U32.cmp(Kd(a), Kd(b)), U32.cmp(Fl(c), Fl(d))) : Cmp};
-       cmp.tag(a, c, b, d)
+       (%Equal.sym(Cmp, U32.cmp(Kd(a), Kd(b)), W.seq(Word.cmp(7n, Word.zero(7n), Word.zero(7n)), Word.cmp(25n, a, b)), W.cmp.cat(25n, 7n, a, b, Word.zero(7n), Word.zero(7n))) : {U32.cmp(Tag(a, c), Tag(b, d)) == W.seq(_, U32.cmp(Fl(c), Fl(d))) : Cmp}; %Equal.sym(Cmp, U32.cmp(Fl(c), Fl(d)), W.seq(Word.cmp(25n, Word.zero(25n), Word.zero(25n)), Word.cmp(7n, c, d)), W.cmp.cat(7n, 25n, c, d, Word.zero(25n), Word.zero(25n))) : {U32.cmp(Tag(a, c), Tag(b, d)) == W.seq(Word.cmp(25n, a, b), _) : Cmp}; W.cmp.cat(7n, 25n, c, d, a, b))
        : {U32.cmp(Em.Hi(Kd(a), Fl(c)), Em.Hi(Kd(b), Fl(d))) == W.seq(U32.cmp(Kd(a), Kd(b)), U32.cmp(Fl(c), Fl(d))) : Cmp})))
 
 def eq(+k: U32, +f: U32, +j: U32, +g: U32, hk: Few(k), hf: Seven(f), hj: Few(j), hg: Seven(g)) -> {U32.is_eq(Em.Hi(k, f), Em.Hi(j, g)) == Bool.and(U32.is_eq(k, j), U32.is_eq(f, g)) : Bool}:
@@ -1308,14 +1253,6 @@ def owned.unique(u: Bool, d: Bool, m: Nat, h: {Nat.is_lt(m, 16n) == True{} : Boo
     case +u0 +d0 16n++q:
       K.lt.zero({U321.Bit(U32.shrn(Owned(u0, Em.Wd.ptr.flags(d0, 16n+q)), 6n)) == u0 : Bool}, q, h)
 
-# The mask without the bit of Data
-# --------------------------------
-
-def tag.clear(+a: Word(25n), +f: Word(7n)) -> {U32.and(Tag(a, f), 4294967215) == Tag(a, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(47)))) : U32}:
-  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(47)), W.ones(25n))), W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(47))), Word.and(25n, a, W.ones(25n))), W.and.cat(7n, 25n, f, Sd.Word.low(7n, 25n, H.bits(47)), a, W.ones(25n))) :
-    {U32{_} == Tag(a, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(47)))) : U32}
-  Equal.cong(Word(25n), U32, x => U32{W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(47))), x)}, Word.and(25n, a, W.ones(25n)), a, W.and.ones(25n, a))
-
 def fl.seven(f: Word(7n)) -> Seven(Fl(f)):
   match f:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}:
@@ -1326,42 +1263,23 @@ def fl.clear(+f: Word(7n)) -> {U32.and(Fl(f), 47) == Fl(Word.and(7n, f, Sd.Word.
     {U32{_} == Fl(Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(47)))) : U32}
   {==}
 
-def and.six.of(+f: U32, p: Sigma<&2, &2, Word(7n), g => {f == Fl(g) : U32}>) -> Seven(U32.and(f, 47)):
-  (+g, e) = p
-  %Equal.sym(U32, f, Fl(g), e) : Seven(U32.and(_, 47))
-  %Equal.sym(U32, U32.and(Fl(g), 47), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47)))), fl.clear(g)) : Seven(_)
-  fl.seven(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47))))
-
 def and.six(+f: U32, h: Seven(f)) -> Seven(U32.and(f, 47)):
-  and.six.of(f, fl.of(f, h))
+  {\{Tuple: +g => e => (%Equal.sym(U32, f, Fl(g), e) : Seven(U32.and(_, 47)); %Equal.sym(U32, U32.and(Fl(g), 47), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47)))), fl.clear(g)) : Seven(_); fl.seven(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47))))); \{}} : @p2: Sigma<&2, &2, Word(7n), g2 => {f == Fl(g2) : U32}> -> Seven(U32.and(f, 47))}(fl.of(f, h))
 
 def clear(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.and(Em.Hi(k, f), 4294967215) == Em.Hi(k, U32.and(f, 47)) : U32}:
-  both(k, f, x => y => {U32.and(Em.Hi(x, y), 4294967215) == Em.Hi(x, U32.and(y, 47)) : U32}, hk, hf, a => g =>
+  both(k, f, x => y => {U32.and(Em.Hi(x, y), 4294967215) == Em.Hi(x, U32.and(y, 47)) : U32}, hk, hf, +a => +g =>
     (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.and(_, 4294967215) == Em.Hi(Kd(a), U32.and(Fl(g), 47)) : U32};
      %Equal.sym(U32, U32.and(Fl(g), 47), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47)))), fl.clear(g)) : {U32.and(Tag(a, g), 4294967215) == Em.Hi(Kd(a), _) : U32};
      %Equal.sym(U32, Em.Hi(Kd(a), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47))))), Tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47)))), hi.tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47))))) : {U32.and(Tag(a, g), 4294967215) == _ : U32};
-     tag.clear(a, g)
+     (%Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, g, a), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(47)), W.ones(25n))), W.cat(7n, 25n, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47))), Word.and(25n, a, W.ones(25n))), W.and.cat(7n, 25n, g, Sd.Word.low(7n, 25n, H.bits(47)), a, W.ones(25n))) : {U32{_} == Tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47)))) : U32}; Equal.cong(Word(25n), U32, x2 => U32{W.cat(7n, 25n, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(47))), x2)}, Word.and(25n, a, W.ones(25n)), a, W.and.ones(25n, a)))
      : {U32.and(Em.Hi(Kd(a), Fl(g)), 4294967215) == Em.Hi(Kd(a), U32.and(Fl(g), 47)) : U32}))
 
-# The mask without the bit of one owner
-# --------------------------------------
-
-def tag.no_u(+a: Word(25n), +f: Word(7n)) -> {U32.and(Tag(a, f), 4294967231) == Tag(a, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}:
-  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, a), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(63)), W.ones(25n))), W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63))), Word.and(25n, a, W.ones(25n))), W.and.cat(7n, 25n, f, Sd.Word.low(7n, 25n, H.bits(63)), a, W.ones(25n))) :
-    {U32{_} == Tag(a, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}
-  Equal.cong(Word(25n), U32, x => U32{W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63))), x)}, Word.and(25n, a, W.ones(25n)), a, W.and.ones(25n, a))
-
-def fl.no_u(+f: Word(7n)) -> {U32.and(Fl(f), 63) == Fl(Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}:
-  %Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, f, Word.zero(25n)), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(63)), Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63))), Word.and(25n, Word.zero(25n), Word.zero(25n))), W.and.cat(7n, 25n, f, Sd.Word.low(7n, 25n, H.bits(63)), Word.zero(25n), Word.zero(25n))) :
-    {U32{_} == Fl(Word.and(7n, f, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}
-  {==}
-
 def no_u(+k: U32, +f: U32, hk: Few(k), hf: Seven(f)) -> {U32.and(Em.Hi(k, f), 4294967231) == Em.Hi(k, U32.and(f, 63)) : U32}:
-  both(k, f, x => y => {U32.and(Em.Hi(x, y), 4294967231) == Em.Hi(x, U32.and(y, 63)) : U32}, hk, hf, a => g =>
+  both(k, f, x => y => {U32.and(Em.Hi(x, y), 4294967231) == Em.Hi(x, U32.and(y, 63)) : U32}, hk, hf, +a => +g =>
     (%Equal.sym(U32, Em.Hi(Kd(a), Fl(g)), Tag(a, g), hi.tag(a, g)) : {U32.and(_, 4294967231) == Em.Hi(Kd(a), U32.and(Fl(g), 63)) : U32};
-     %Equal.sym(U32, U32.and(Fl(g), 63), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))), fl.no_u(g)) : {U32.and(Tag(a, g), 4294967231) == Em.Hi(Kd(a), _) : U32};
+     %Equal.sym(U32, U32.and(Fl(g), 63), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))), (%Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, g, Word.zero(25n)), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(63)), Word.zero(25n))), W.cat(7n, 25n, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))), Word.and(25n, Word.zero(25n), Word.zero(25n))), W.and.cat(7n, 25n, g, Sd.Word.low(7n, 25n, H.bits(63)), Word.zero(25n), Word.zero(25n))) : {U32{_} == Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}; {==})) : {U32.and(Tag(a, g), 4294967231) == Em.Hi(Kd(a), _) : U32};
      %Equal.sym(U32, Em.Hi(Kd(a), Fl(Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))))), Tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))), hi.tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))))) : {U32.and(Tag(a, g), 4294967231) == _ : U32};
-     tag.no_u(a, g)
+     (%Equal.sym(Word(32n), Word.and(32n, W.cat(7n, 25n, g, a), W.cat(7n, 25n, Sd.Word.low(7n, 25n, H.bits(63)), W.ones(25n))), W.cat(7n, 25n, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))), Word.and(25n, a, W.ones(25n))), W.and.cat(7n, 25n, g, Sd.Word.low(7n, 25n, H.bits(63)), a, W.ones(25n))) : {U32{_} == Tag(a, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63)))) : U32}; Equal.cong(Word(25n), U32, x2 => U32{W.cat(7n, 25n, Word.and(7n, g, Sd.Word.low(7n, 25n, H.bits(63))), x2)}, Word.and(25n, a, W.ones(25n)), a, W.and.ones(25n, a)))
      : {U32.and(Em.Hi(Kd(a), Fl(g)), 4294967231) == Em.Hi(Kd(a), U32.and(Fl(g), 63)) : U32}))
 
 # Counts

@@ -38,19 +38,6 @@ def Pad2(w: Word(2n)) -> Word(32n):
 def Pad20(w: Word(20n)) -> Word(32n):
   W.cat(20n, 12n, w, Word.zero(12n))
 
-# Packing four slices into 32 bits
-# --------------------------------
-
-def shl8.pad2(w: Word(2n)) -> {U32.shln(U32{Pad2(w)}, 8n) == U32{Cat4(Word.zero(8n), w, Word.zero(2n), Word.zero(20n))} : U32}:
-  match w:
-    case WCon{_, WCon{_, WNil{}}}:
-      {==}
-
-def shl10.pad2(w: Word(2n)) -> {U32.shln(U32{Pad2(w)}, 10n) == U32{Cat4(Word.zero(8n), Word.zero(2n), w, Word.zero(20n))} : U32}:
-  match w:
-    case WCon{_, WCon{_, WNil{}}}:
-      {==}
-
 def shl12.pad20(w: Word(20n)) -> {U32.shln(U32{Pad20(w)}, 12n) == U32{Cat4(Word.zero(8n), Word.zero(2n), Word.zero(2n), w)} : U32}:
   match w:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}:
@@ -74,9 +61,9 @@ def or.cat4(+o1: Word(8n), +m1: Word(2n), +l1: Word(2n), +e1: Word(20n), +o2: Wo
 
 def pack.cat4(+wo: Word(8n), +wm: Word(2n), +wl: Word(2n), +we: Word(20n)) ->
   {Pack(U32{Pad8(wo)}, U32{Pad2(wm)}, U32{Pad2(wl)}, U32{Pad20(we)}) == U32{Cat4(wo, wm, wl, we)} : U32}:
-  %Equal.sym(U32, U32.shln(U32{Pad2(wm)}, 8n), U32{Cat4(Word.zero(8n), wm, Word.zero(2n), Word.zero(20n))}, shl8.pad2(wm)) :
+  %Equal.sym(U32, U32.shln(U32{Pad2(wm)}, 8n), U32{Cat4(Word.zero(8n), wm, Word.zero(2n), Word.zero(20n))}, {\{WCon: _ => \{WCon: _ => \{WNil: {==}; \{}}; \{}}; \{}} : @w2: Word(2n) -> {U32.shln(U32{Pad2(w2)}, 8n) == U32{Cat4(Word.zero(8n), w2, Word.zero(2n), Word.zero(20n))} : U32}}(wm)) :
     {U32.or(U32.or(U32{Pad8(wo)}, _), U32.or(U32.shln(U32{Pad2(wl)}, 10n), U32.shln(U32{Pad20(we)}, 12n))) == U32{Cat4(wo, wm, wl, we)} : U32}
-  %Equal.sym(U32, U32.shln(U32{Pad2(wl)}, 10n), U32{Cat4(Word.zero(8n), Word.zero(2n), wl, Word.zero(20n))}, shl10.pad2(wl)) :
+  %Equal.sym(U32, U32.shln(U32{Pad2(wl)}, 10n), U32{Cat4(Word.zero(8n), Word.zero(2n), wl, Word.zero(20n))}, {\{WCon: _ => \{WCon: _ => \{WNil: {==}; \{}}; \{}}; \{}} : @w3: Word(2n) -> {U32.shln(U32{Pad2(w3)}, 10n) == U32{Cat4(Word.zero(8n), Word.zero(2n), w3, Word.zero(20n))} : U32}}(wl)) :
     {U32.or(U32.or(U32{Pad8(wo)}, U32{Cat4(Word.zero(8n), wm, Word.zero(2n), Word.zero(20n))}), U32.or(_, U32.shln(U32{Pad20(we)}, 12n))) == U32{Cat4(wo, wm, wl, we)} : U32}
   %Equal.sym(U32, U32.shln(U32{Pad20(we)}, 12n), U32{Cat4(Word.zero(8n), Word.zero(2n), Word.zero(2n), we)}, shl12.pad20(we)) :
     {U32.or(U32.or(U32{Pad8(wo)}, U32{Cat4(Word.zero(8n), wm, Word.zero(2n), Word.zero(20n))}), U32.or(U32{Cat4(Word.zero(8n), Word.zero(2n), wl, Word.zero(20n))}, _)) == U32{Cat4(wo, wm, wl, we)} : U32}
@@ -212,91 +199,6 @@ def pack.eq(+o: U32, +m: U32, +l: U32, +e: U32,
   %Equal.sym(U32, e, U32{Pad20(N.from(20n, U32.to_nat(e)))}, u32.pad20(e, he)) :
     {Pack(U32{Pad8(N.from(8n, U32.to_nat(o)))}, U32{Pad2(N.from(2n, U32.to_nat(m)))}, U32{Pad2(N.from(2n, U32.to_nat(l)))}, _) == U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))} : U32}
   pack.cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))
-
-def pack.op(+o: U32, +m: U32, +l: U32, +e: U32,
-  +ho: {N.fits(8n, U32.to_nat(o)) == True{} : Bool},
-  +hm: {N.fits(2n, U32.to_nat(m)) == True{} : Bool},
-  +hl: {N.fits(2n, U32.to_nat(l)) == True{} : Bool},
-  +he: {N.fits(20n, U32.to_nat(e)) == True{} : Bool}) ->
-  {U32.and(Pack(o, m, l, e), 255) == o : U32}:
-  %Equal.sym(U32, Pack(o, m, l, e), U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, pack.eq(o, m, l, e, ho, hm, hl, he)) :
-    {U32.and(_, 255) == o : U32}
-  Equal.trans(U32, U32.and(U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, 255), U32{Pad8(N.from(8n, U32.to_nat(o)))}, o,
-    cat4.op(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e))),
-    Equal.sym(U32, o, U32{Pad8(N.from(8n, U32.to_nat(o)))}, u32.pad8(o, ho)))
-
-def pack.x(+o: U32, +m: U32, +l: U32, +e: U32,
-  +ho: {N.fits(8n, U32.to_nat(o)) == True{} : Bool},
-  +hm: {N.fits(2n, U32.to_nat(m)) == True{} : Bool},
-  +hl: {N.fits(2n, U32.to_nat(l)) == True{} : Bool},
-  +he: {N.fits(20n, U32.to_nat(e)) == True{} : Bool}) ->
-  {U32.and(O.Right(Pack(o, m, l, e), 8n), 3) == m : U32}:
-  %Equal.sym(U32, Pack(o, m, l, e), U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, pack.eq(o, m, l, e, ho, hm, hl, he)) :
-    {U32.and(O.Right(_, 8n), 3) == m : U32}
-  Equal.trans(U32, U32.and(O.Right(U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, 8n), 3), U32{Pad2(N.from(2n, U32.to_nat(m)))}, m,
-    cat4.x(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e))),
-    Equal.sym(U32, m, U32{Pad2(N.from(2n, U32.to_nat(m)))}, u32.pad2(m, hm)))
-
-def pack.y(+o: U32, +m: U32, +l: U32, +e: U32,
-  +ho: {N.fits(8n, U32.to_nat(o)) == True{} : Bool},
-  +hm: {N.fits(2n, U32.to_nat(m)) == True{} : Bool},
-  +hl: {N.fits(2n, U32.to_nat(l)) == True{} : Bool},
-  +he: {N.fits(20n, U32.to_nat(e)) == True{} : Bool}) ->
-  {U32.and(O.Right(Pack(o, m, l, e), 10n), 3) == l : U32}:
-  %Equal.sym(U32, Pack(o, m, l, e), U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, pack.eq(o, m, l, e, ho, hm, hl, he)) :
-    {U32.and(O.Right(_, 10n), 3) == l : U32}
-  Equal.trans(U32, U32.and(O.Right(U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, 10n), 3), U32{Pad2(N.from(2n, U32.to_nat(l)))}, l,
-    cat4.y(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e))),
-    Equal.sym(U32, l, U32{Pad2(N.from(2n, U32.to_nat(l)))}, u32.pad2(l, hl)))
-
-def pack.e(+o: U32, +m: U32, +l: U32, +e: U32,
-  +ho: {N.fits(8n, U32.to_nat(o)) == True{} : Bool},
-  +hm: {N.fits(2n, U32.to_nat(m)) == True{} : Bool},
-  +hl: {N.fits(2n, U32.to_nat(l)) == True{} : Bool},
-  +he: {N.fits(20n, U32.to_nat(e)) == True{} : Bool}) ->
-  {O.Right(Pack(o, m, l, e), 12n) == e : U32}:
-  %Equal.sym(U32, Pack(o, m, l, e), U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, pack.eq(o, m, l, e, ho, hm, hl, he)) :
-    {O.Right(_, 12n) == e : U32}
-  Equal.trans(U32, O.Right(U32{Cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e)))}, 12n), U32{Pad20(N.from(20n, U32.to_nat(e)))}, e,
-    shr12.cat4(N.from(8n, U32.to_nat(o)), N.from(2n, U32.to_nat(m)), N.from(2n, U32.to_nat(l)), N.from(20n, U32.to_nat(e))),
-    Equal.sym(U32, e, U32{Pad20(N.from(20n, U32.to_nat(e)))}, u32.pad20(e, he)))
-
-# Every Op fits in 8 bits, every Mode fits in 2 bits
-# --------------------------------------------------
-
-def fits8.or(+a: U32, +b: U32, +ha: {N.fits(8n, U32.to_nat(a)) == True{} : Bool}, +hb: {N.fits(8n, U32.to_nat(b)) == True{} : Bool}) ->
-  {N.fits(8n, U32.to_nat(U32.or(a, b))) == True{} : Bool}:
-  +wa = N.from(8n, U32.to_nat(a))
-  +wb = N.from(8n, U32.to_nat(b))
-  +eo = {(%Equal.sym(U32, a, U32{Pad8(wa)}, u32.pad8(a, ha)) : {U32.or(_, b) == U32{Pad8(Word.or(8n, wa, wb))} : U32};
-    %Equal.sym(U32, b, U32{Pad8(wb)}, u32.pad8(b, hb)) : {U32.or(U32{Pad8(wa)}, _) == U32{Pad8(Word.or(8n, wa, wb))} : U32};
-    Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Pad8(wa), Pad8(wb)), Pad8(Word.or(8n, wa, wb)), W.or.cat(8n, 24n, wa, wb, Word.zero(24n), Word.zero(24n)))) :
-    {U32.or(a, b) == U32{Pad8(Word.or(8n, wa, wb))} : U32}}
-  %Equal.sym(U32, U32.or(a, b), U32{Pad8(Word.or(8n, wa, wb))}, eo) : {N.fits(8n, U32.to_nat(_)) == True{} : Bool}
-  %W.pad.cat(8n, 24n, Word.or(8n, wa, wb)) : {N.fits(8n, N.to(32n, _)) == True{} : Bool}
-  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(8n, 24n, Word.or(8n, wa, wb))), N.to(8n, Word.or(8n, wa, wb)), N.to.pad(8n, 24n, Word.or(8n, wa, wb))) : {N.fits(8n, _) == True{} : Bool}
-  D.fits.to(8n, Word.or(8n, wa, wb))
-
-def flo.fits(f: F32.Flo) -> {N.fits(8n, U32.to_nat(U32.add(71, Ma.Flo.number(f)))) == True{} : Bool}:
-  match f:
-    case F32.Flo.add{}:
-      {==}
-    case F32.Flo.sub{}:
-      {==}
-    case F32.Flo.mul{}:
-      {==}
-    case F32.Flo.div{}:
-      {==}
-    case F32.Flo.sqrt{}:
-      {==}
-    case F32.Flo.floor{}:
-      {==}
-    case F32.Flo.ceil{}:
-      {==}
-    case F32.Flo.trunc{}:
-      {==}
-    case F32.Flo.convert{}:
-      {==}
 
 def op.fits(o: Ma.Op) -> {N.fits(8n, U32.to_nat(Ma.Op.number(o))) == True{} : Bool}:
   match o:
@@ -443,9 +345,33 @@ def op.fits(o: Ma.Op) -> {N.fits(8n, U32.to_nat(Ma.Op.number(o))) == True{} : Bo
     case Ma.Op.host{}:
       {==}
     case Ma.Op.no{+p}:
-      fits8.or(128, Ma.Op.number(p), {==}, op.fits(p))
+      +wa = N.from(8n, U32.to_nat(128))
+      +wb = N.from(8n, U32.to_nat(Ma.Op.number(p)))
+      +eo = {(%Equal.sym(U32, 128, U32{Pad8(wa)}, u32.pad8(128, {==})) : {U32.or(_, Ma.Op.number(p)) == U32{Pad8(Word.or(8n, wa, wb))} : U32}; %Equal.sym(U32, Ma.Op.number(p), U32{Pad8(wb)}, u32.pad8(Ma.Op.number(p), op.fits(p))) : {U32.or(U32{Pad8(wa)}, _) == U32{Pad8(Word.or(8n, wa, wb))} : U32}; Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Pad8(wa), Pad8(wb)), Pad8(Word.or(8n, wa, wb)), W.or.cat(8n, 24n, wa, wb, Word.zero(24n), Word.zero(24n)))) : {U32.or(128, Ma.Op.number(p)) == U32{Pad8(Word.or(8n, wa, wb))} : U32}}
+      %Equal.sym(U32, U32.or(128, Ma.Op.number(p)), U32{Pad8(Word.or(8n, wa, wb))}, eo) : {N.fits(8n, U32.to_nat(_)) == True{} : Bool}
+      %W.pad.cat(8n, 24n, Word.or(8n, wa, wb)) : {N.fits(8n, N.to(32n, _)) == True{} : Bool}
+      %Equal.sym(Nat, N.to(32n, Sd.Word.pad(8n, 24n, Word.or(8n, wa, wb))), N.to(8n, Word.or(8n, wa, wb)), N.to.pad(8n, 24n, Word.or(8n, wa, wb))) : {N.fits(8n, _) == True{} : Bool}
+      D.fits.to(8n, Word.or(8n, wa, wb))
     case Ma.Op.flo{f}:
-      flo.fits(f)
+      match f:
+        case F32.Flo.add{}:
+          {==}
+        case F32.Flo.sub{}:
+          {==}
+        case F32.Flo.mul{}:
+          {==}
+        case F32.Flo.div{}:
+          {==}
+        case F32.Flo.sqrt{}:
+          {==}
+        case F32.Flo.floor{}:
+          {==}
+        case F32.Flo.ceil{}:
+          {==}
+        case F32.Flo.trunc{}:
+          {==}
+        case F32.Flo.convert{}:
+          {==}
 
 def mode.fits(o: O.Mode) -> {N.fits(2n, U32.to_nat(O.Mode.number(o))) == True{} : Bool}:
   match o:
@@ -522,8 +448,8 @@ def instr(+m: Mm.Buffers, +pc: U32, +fp: U32, +o: Ma.Op, mx: Cd.Mode, my: Cd.Mod
       +hfl = {(%Equal.sym(U32, lv, O.Mode.number(q), hl) : {N.fits(2n, U32.to_nat(_)) == True{} : Bool}; mode.fits(q)) : {N.fits(2n, U32.to_nat(lv)) == True{} : Bool}}
       (c, (av, (bv, (p, (q,
         ((h0, (h1, ((%add.two(pc) : F.At(m, 3, _, bv); h2), (%add.three(pc) : F.At(m, 3, _, dv); h3)))),
-         ((pack.op(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he),
-           (pack.e(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he),
-            (Equal.trans(U32, U32.and(O.Right(c, 8n), 3), mv, O.Mode.number(p), pack.x(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he), hm),
-             Equal.trans(U32, U32.and(O.Right(c, 10n), 3), lv, O.Mode.number(q), pack.y(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he), hl)))),
+         (((%Equal.sym(U32, Pack(Ma.Op.number(o), mv, lv, ee), U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, pack.eq(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he)) : {U32.and(_, 255) == Ma.Op.number(o) : U32}; Equal.trans(U32, U32.and(U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, 255), U32{Pad8(N.from(8n, U32.to_nat(Ma.Op.number(o))))}, Ma.Op.number(o), cat4.op(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee))), Equal.sym(U32, Ma.Op.number(o), U32{Pad8(N.from(8n, U32.to_nat(Ma.Op.number(o))))}, u32.pad8(Ma.Op.number(o), ho)))),
+           ((%Equal.sym(U32, Pack(Ma.Op.number(o), mv, lv, ee), U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, pack.eq(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he)) : {O.Right(_, 12n) == ee : U32}; Equal.trans(U32, O.Right(U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, 12n), U32{Pad20(N.from(20n, U32.to_nat(ee)))}, ee, shr12.cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee))), Equal.sym(U32, ee, U32{Pad20(N.from(20n, U32.to_nat(ee)))}, u32.pad20(ee, he)))),
+            (Equal.trans(U32, U32.and(O.Right(c, 8n), 3), mv, O.Mode.number(p), (%Equal.sym(U32, Pack(Ma.Op.number(o), mv, lv, ee), U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, pack.eq(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he)) : {U32.and(O.Right(_, 8n), 3) == mv : U32}; Equal.trans(U32, U32.and(O.Right(U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, 8n), 3), U32{Pad2(N.from(2n, U32.to_nat(mv)))}, mv, cat4.x(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee))), Equal.sym(U32, mv, U32{Pad2(N.from(2n, U32.to_nat(mv)))}, u32.pad2(mv, hfm)))), hm),
+             Equal.trans(U32, U32.and(O.Right(c, 10n), 3), lv, O.Mode.number(q), (%Equal.sym(U32, Pack(Ma.Op.number(o), mv, lv, ee), U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, pack.eq(Ma.Op.number(o), mv, lv, ee, ho, hfm, hfl, he)) : {U32.and(O.Right(_, 10n), 3) == lv : U32}; Equal.trans(U32, U32.and(O.Right(U32{Cat4(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee)))}, 10n), 3), U32{Pad2(N.from(2n, U32.to_nat(lv)))}, lv, cat4.y(N.from(8n, U32.to_nat(Ma.Op.number(o))), N.from(2n, U32.to_nat(mv)), N.from(2n, U32.to_nat(lv)), N.from(20n, U32.to_nat(ee))), Equal.sym(U32, lv, U32{Pad2(N.from(2n, U32.to_nat(lv)))}, u32.pad2(lv, hfl)))), hl)))),
           (hx, hy))))))))

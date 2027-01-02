@@ -33,20 +33,17 @@ def Term.sh(a: Fl.Atom) -> K.Sh:
     case Fl.Atom.loc{_}:
       K.Sh.term{}
 
-def List.sh(a: Fl.Atom, n: Nat) -> K.Sh:
-  match a:
-    case Fl.Atom.imm{_}:
-      K.Sh.nil{}
-    case Fl.Atom.loc{_}:
-      K.Sh.list{n}
-
 # what the block knows of the level l, for the kinds of run_kind.bend
 def Lv.sh(l: Ps.Lv) -> K.Sh:
   match l:
     case Ps.Lv.term{a}:
       Term.sh(a)
     case Ps.Lv.list{a, n}:
-      List.sh(a, n)
+      match a:
+        case Fl.Atom.imm{_}:
+          K.Sh.nil{}
+        case Fl.Atom.loc{_}:
+          K.Sh.list{n}
     case Ps.Lv.con{_, a, b}:
       K.Sh.con{Lv.sh(a), Lv.sh(b)}
 

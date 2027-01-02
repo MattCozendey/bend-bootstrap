@@ -16,6 +16,7 @@ import ../impl.bend as En
 import ./sets.bend as St
 import ./one_tries.bend as Tr
 import ./quiet_out.bend as Q
+import ../../../Shared/proofs/split.bend as By
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -181,53 +182,10 @@ def nodes.at(p: Ob.Place, t: Table(), +h: U32, +k: Name(), +e: {At(p, t) == Some
 def Before(m: Maybe<&2, Ob.Place>, +p: Ob.Place, -f: Ob.Place -> Ob.Place) -> Data:
   Sigma<&2, &2, Ob.Place, q => K.P2({m == Some{q} : Maybe<&2, Ob.Place>}, {f(q) == p : Ob.Place})>
 
-def before.lo(m: Maybe<&2, Ob.Place>, +p: Ob.Place, e: {Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.lo{x}, m) == Some{p} : Maybe<&2, Ob.Place>}) -> Before(m, p, x => Ob.Place.lo{x}):
-  match m:
-    case Some{+q}:
-      (q, ({==}, K.some.inj(Ob.Place, Ob.Place.lo{q}, p, e)))
-    case None{}:
-      K.none.some(Ob.Place, Before(m, p, x => Ob.Place.lo{x}), p, e)
-
-def before.hi(m: Maybe<&2, Ob.Place>, +p: Ob.Place, e: {Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.hi{x}, m) == Some{p} : Maybe<&2, Ob.Place>}) -> Before(m, p, x => Ob.Place.hi{x}):
-  match m:
-    case Some{+q}:
-      (q, ({==}, K.some.inj(Ob.Place, Ob.Place.hi{q}, p, e)))
-    case None{}:
-      K.none.some(Ob.Place, Before(m, p, x => Ob.Place.hi{x}), p, e)
-
-def way.lo(+i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>, +lo: Table(), +hi: Table(), +m: Maybe<&2, Ob.Place>, +p: Ob.Place, +x: Spot, b: Before(m, p, y => Ob.Place.lo{y}), ih: @+q: Ob.Place -> {m == Some{q} : Maybe<&2, Ob.Place>} -> {At(q, lo) == Some{x} : Maybe<&2, Spot>}) ->
-  {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{x} : Maybe<&2, Spot>}:
-  (+q, w) = b
-  (e, f) = w
-  %f : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{x} : Maybe<&2, Spot>}
-  ih(q, e)
-
-def way.hi(+i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>, +lo: Table(), +hi: Table(), +m: Maybe<&2, Ob.Place>, +p: Ob.Place, +x: Spot, b: Before(m, p, y => Ob.Place.hi{y}), ih: @+q: Ob.Place -> {m == Some{q} : Maybe<&2, Ob.Place>} -> {At(q, hi) == Some{x} : Maybe<&2, Spot>}) ->
-  {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{x} : Maybe<&2, Spot>}:
-  (+q, w) = b
-  (e, f) = w
-  %f : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{x} : Maybe<&2, Spot>}
-  ih(q, e)
-
-def way.node(has: Bool, zero: Bool, +i: U32, +j: Name(), +v: Maybe<&2, Ob.Place>, +lo: Table(), +hi: Table(), +a: Maybe<&2, Ob.Place>, +b: Maybe<&2, Ob.Place>, +h: U32, +k: Name(), +p: Ob.Place, +eh: {Nm.Node.has(i, j, h, k) == has : Bool},
-  e: {Nm.Find.if(Ob.Place, has, zero, Some{Ob.Place.here{}}, u => Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.lo{x}, a), u => Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.hi{x}, b)) == Some{p} : Maybe<&2, Ob.Place>},
-  il: @+q: Ob.Place -> {a == Some{q} : Maybe<&2, Ob.Place>} -> {At(q, lo) == Some{Spot{h, k}} : Maybe<&2, Spot>}, ih: @+q: Ob.Place -> {b == Some{q} : Maybe<&2, Ob.Place>} -> {At(q, hi) == Some{Spot{h, k}} : Maybe<&2, Spot>}) ->
-  {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}:
-  match has zero:
-    case True{} _:
-      %K.some.inj(Ob.Place, Ob.Place.here{}, p, e) : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}
-      %Tr.has.hash(i, j, h, k, U32.is_eq(i, h), {==}, eh) : {Some{Spot{i, j}} == Some{Spot{_, k}} : Maybe<&2, Spot>}
-      %Tr.has.name(i, j, h, k, eh) : {Some{Spot{i, j}} == Some{Spot{i, _}} : Maybe<&2, Spot>}
-      {==}
-    case False{} True{}:
-      way.lo(i, j, v, lo, hi, a, p, Spot{h, k}, before.lo(a, p, e), il)
-    case False{} False{}:
-      way.hi(i, j, v, lo, hi, b, p, Spot{h, k}, before.hi(b, p, e), ih)
-
 # FACT: the way to the name k leads to it
 def way.at(t: Table(), +b: U32, +h: U32, +k: Name(), +p: Ob.Place, e: {Lk.Table.way(t, b, h, k) == Some{p} : Maybe<&2, Ob.Place>}) -> {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}:
   match t:
     case Nm.Trie.empty{}:
       K.none.some(Ob.Place, {At(p, t) == Some{Spot{h, k}} : Maybe<&2, Spot>}, p, e)
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
-      way.node(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), i, j, v, lo, hi, Lk.Table.way(lo, U32.shr(b), h, k), Lk.Table.way(hi, U32.shr(b), h, k), h, k, p, {==}, e, q => f => way.at(lo, U32.shr(b), h, k, q, f), q => f => way.at(hi, U32.shr(b), h, k, q, f))
+      {\{True: _ => +eh2 => e6 => (%K.some.inj(Ob.Place, Ob.Place.here{}, p, e6) : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}; %Tr.has.hash(i, j, h, k, U32.is_eq(i, h), {==}, eh2) : {Some{Spot{i, j}} == Some{Spot{_, k}} : Maybe<&2, Spot>}; %Tr.has.name(i, j, h, k, eh2) : {Some{Spot{i, j}} == Some{Spot{i, _}} : Maybe<&2, Spot>}; {==}); \{False: \{True: +eh2 => e6 => {\{Tuple: +q4 => \{Tuple: e4 => f3 => (%f3 : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}; way.at(lo, U32.shr(b), h, k, q4, e4)); \{}}; \{}} : @b2: Before(Lk.Table.way(lo, U32.shr(b), h, k), p, y => Ob.Place.lo{y}) -> {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}}(By.maybe(Ob.Place, Lk.Table.way(lo, U32.shr(b), h, k), m => @e2: {Maybe.map(&2, Ob.Place, Ob.Place, x2 => Ob.Place.lo{x2}, m) == Some{p} : Maybe<&2, Ob.Place>} -> Before(m, p, x2 => Ob.Place.lo{x2}), e2 => K.none.some(Ob.Place, Before(None{}, p, x2 => Ob.Place.lo{x2}), p, e2), +q2 => e2 => (q2, ({==}, K.some.inj(Ob.Place, Ob.Place.lo{q2}, p, e2))))(e6)); \{False: +eh2 => e6 => {\{Tuple: +q5 => \{Tuple: e5 => f2 => (%f2 : {At(_, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}; way.at(hi, U32.shr(b), h, k, q5, e5)); \{}}; \{}} : @b3: Before(Lk.Table.way(hi, U32.shr(b), h, k), p, y2 => Ob.Place.hi{y2}) -> {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}}(By.maybe(Ob.Place, Lk.Table.way(hi, U32.shr(b), h, k), m2 => @e3: {Maybe.map(&2, Ob.Place, Ob.Place, x3 => Ob.Place.hi{x3}, m2) == Some{p} : Maybe<&2, Ob.Place>} -> Before(m2, p, x3 => Ob.Place.hi{x3}), e3 => K.none.some(Ob.Place, Before(None{}, p, x3 => Ob.Place.hi{x3}), p, e3), +q3 => e3 => (q3, ({==}, K.some.inj(Ob.Place, Ob.Place.hi{q3}, p, e3))))(e6)); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @+eh2: {Nm.Node.has(i, j, h, k) == has2 : Bool} -> @e6: {Nm.Find.if(Ob.Place, has2, zero2, Some{Ob.Place.here{}}, u => Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.lo{x}, Lk.Table.way(lo, U32.shr(b), h, k)), u => Maybe.map(&2, Ob.Place, Ob.Place, x => Ob.Place.hi{x}, Lk.Table.way(hi, U32.shr(b), h, k))) == Some{p} : Maybe<&2, Ob.Place>} -> {At(p, Nm.Trie.node{i, j, v, lo, hi}) == Some{Spot{h, k}} : Maybe<&2, Spot>}}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), {==}, e)

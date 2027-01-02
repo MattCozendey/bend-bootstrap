@@ -21,22 +21,12 @@ def out.code(o: Nv.Out, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, h: Ou.OutK(
       (k, _, _) = h
       k
 
-# Defs
-# ----
-
-def def.k(g: Nv.Sig, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> K.Df(Nv.Def.code.of(g, Nv.Sigs.of(ds), k, v), Nv.Book.code(ds)):
-  match g:
-    case Nv.Sig.fun{_}:
-      out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]))
-    case Nv.Sig.run{}:
-      out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, Nil{}), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, Nil{}))
-
 def defs.k(xs: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> K.Dfs(Nv.Book.code.go(xs, Nv.Sigs.of(ds)), Nv.Book.code(ds)):
   match xs:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, _, +v, _}, rest}:
-      (def.k(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)), ds, k, v), defs.k(rest, ds))
+      ({\{Nv.Sig.fun: _ => out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])); \{Nv.Sig.run: out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, Nil{}), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, Nil{})); \{}}} : @g2: Nv.Sig -> K.Df(Nv.Def.code.of(g2, Nv.Sigs.of(ds), k, v), Nv.Book.code(ds))}(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))), defs.k(rest, ds))
 
 # each def of the code of a book is right
 def book.k(+ds: List<&2, Bk.Def>) -> K.Dfs(Nv.Book.code(ds), Nv.Book.code(ds)):

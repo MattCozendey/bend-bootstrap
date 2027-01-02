@@ -39,46 +39,16 @@ def with.homes(+ds: List<&2, Bk.Def>, -P: Bytes() -> Type, +n: Nat, +most: U32, 
 def first.none(-P: Bytes() -> Type, -q: Bytes(), h: P(q)) -> P(Bd.Module.first(None{}, v => q)):
   h
 
-def book.plain(+ds: List<&2, Bk.Def>, -P: Bytes() -> Type, m: Maybe<&2, Bytes()>, -q: Bytes(),
-  e: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == m : Maybe<&2, List<&2, Word(8n)>>},
-  progs: Progs(ds, P),
-  quick: @no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(q)) ->
-  P(Bd.Module.first(m, v => q)):
-  match m:
-    case Some{+w}:
-      with.homes(ds, P, 0n, Sb.Locals.most(), w, Inr{{==}}, Spb.program.prog(0n, ds, Sb.Locals.most(), w, e), progs)
-    case None{}:
-      first.none(P, q, quick(e))
-
-def book.build(+ds: List<&2, Bk.Def>, -P: Bytes() -> Type, +n: Nat, m: Maybe<&2, Bytes()>, -r: Bytes(),
-  e: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()) == m : Maybe<&2, List<&2, Word(8n)>>},
-  progs: Progs(ds, P), rest: @progs: Progs(ds, P) -> P(r)) ->
-  P(Bd.Module.first(m, u => r)):
-  match m:
-    case Some{+w}:
-      with.homes(ds, P, n, Sb.Locals.few(), w, Inl{{==}}, Spb.program.prog(n, ds, Sb.Locals.few(), w, e), progs)
-    case None{}:
-      first.none(P, r, rest(progs))
-
 def book.all(+ds: List<&2, Bk.Def>, -P: Bytes() -> Type, +n: Nat, -q: Bytes(), progs: Progs(ds, P),
   quick: @no: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(q)) ->
   P(Bd.Module.first(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()),
     u => Bd.Module.first(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), v => q))):
-  book.build(ds, P, n, Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()),
-    Bd.Module.first(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), v => q),
-    {==}, progs,
-    ps => book.plain(ds, P, Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), q, {==}, ps, quick))
+  {\{Some: +w2 => e3 => with.homes(ds, P, n, Sb.Locals.few(), w2, Inl{{==}}, Spb.program.prog(n, ds, Sb.Locals.few(), w2, e3), progs); \{None: e3 => first.none(P, Bd.Module.first(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), v => q), {\{Some: +w => e2 => with.homes(ds, P, 0n, Sb.Locals.most(), w, Inr{{==}}, Spb.program.prog(0n, ds, Sb.Locals.most(), w, e2), progs); \{None: e2 => first.none(P, q, quick(e2)); \{}}} : @m2: Maybe<&2, Bytes()> -> @e2: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()) == m2 : Maybe<&2, List<&2, Word(8n)>>} -> P(Bd.Module.first(m2, v3 => q))}(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), {==})); \{}}} : @m3: Maybe<&2, Bytes()> -> @e3: {Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()) == m3 : Maybe<&2, List<&2, Word(8n)>>} -> P(Bd.Module.first(m3, u3 => Bd.Module.first(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most()), v => q)))}(Sb.Bodies.bytes(Sb.Book.bodies.of(Rt.Runtime.funs(), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()), {==})
 
 # The forms of a compile
 # ----------------------
 
 def form.build(+n: Nat, +p: Bytes()) -> {Sb.Bytes.build.of(Lk.Box{}, Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)) == Sb.Bytes.build(n, p) : List<&2, Word(8n)>}:
-  {==}
-
-def form.known(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.of.in(n, ds, Bd.Defs.of(ds)) == Bd.Known.of(n, ds) : Bd.Known}:
-  {==}
-
-def form.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}:
   {==}
 
 def form.big(+b: Lk.Box, +o: Bd.Own, +n: Nat, -r: Maybe<List<&2, Bk.Def>>) -> {Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()) == Sb.Bytes.build.of(b, o, False{}, n, r) : List<&2, Word(8n)>}:
@@ -91,11 +61,11 @@ def form.book(+b: Lk.Box, +o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
   {Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()),
     u => Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), Sb.Locals.most.of(b)), v => Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()))) ==
    Sb.Bytes.build.of(b, o, True{}, n, Some{ds}) : List<&2, Word(8n)>}:
-  %form.plain(n, ds) :
+  %{{==} : {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}} :
     {Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), Bd.Known.of(n, ds)), Sb.Locals.few()),
       u => Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), _), Sb.Locals.most.of(b)), v => Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()))) ==
      Sb.Bytes.build.of(b, o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
-  %form.known(n, ds) :
+  %{{==} : {Bd.Known.of.in(n, ds, Bd.Defs.of(ds)) == Bd.Known.of(n, ds) : Bd.Known}} :
     {Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), _), Sb.Locals.few()),
       u => Bd.Module.first(Sb.Bodies.bytes.of(b, Sb.Book.bodies.of(Bd.Own.funs(o), Bd.Defs.of(ds), Bd.Known.plain(_)), Sb.Locals.most.of(b)), v => Sb.Status.bytes.of(b, Bd.Own.funs(o), Nt.Status.memory()))) ==
      Sb.Bytes.build.of(b, o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
@@ -104,11 +74,8 @@ def form.book(+b: Lk.Box, +o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
 def locals.most.def() -> {Sb.Locals.most.of(Lk.Box{}) == Sb.Locals.most() : U32}:
   {==}
 
-def own.same() -> So.Same(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{})):
-  ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{})))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
-
 def own.is() -> {Rt.Runtime.funs() == Bd.Own.funs(Bd.Own{}) : List<&2, Nt.Fun>}:
-  So.same.eq(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{}), own.same())
+  So.same.eq(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{}), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
 def status.big() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
   {==}

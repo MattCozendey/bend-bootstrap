@@ -16,6 +16,7 @@ import ./ids.bend as I
 import ./fit.bend as F
 import ./rn_name.bend as N
 import ./rn_term.bend as T
+import ../../../Shared/proofs/split.bend as By
 
 # The names that an answer comes from
 # -----------------------------------
@@ -58,19 +59,10 @@ def good.at(-ds: List<&2, Bk.Def>, -p: Pm.Prim, -q: Pm.Prim, -us: List<&2, Pm.Pr
     (%e : L.Body(ds, c, G.tm(_, Con{c, cs})); %hc : {_ == Some{G.tm(q, Con{c, cs})} : Maybe<Bk.Term>}; hb),
     (%e : G.Goods(ds, G.us(_), cs); %hu : G.Goods(ds, _, cs); hg)}
 
-# R: what the proof needs to know of the names that the def calls. Through r,
-# the def is Ren.name(r, c), in the book ds
-def is.ok(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, -go: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -ds: List<&2, Bk.Def>, +c: List<&2, Word(8n)>, -o: Maybe<Bk.Term>, -R: List<&2, List<&2, Word(8n)>> -> Data, +r: Pm.Ren,
-  hf: F.OkV(r, o, c, f), hc: {T.Mt.ren(r, o) == L.bod(El.Book.get(ds, Pm.Ren.name(r, c))) : Maybe<Bk.Term>}, hr: R(calls(f)), +h: {Pm.Fit.is(f, p, go) == True{} : Bool},
-  ih: @+us: List<&2, Pm.Prim> -> @+cs: List<&2, List<&2, Word(8n)>> -> R(cs) -> {go(us, cs) == True{} : Bool} -> G.Goods(ds, us, Pm.Ren.names(r, cs))) -> G.Good<ds, p, Pm.Ren.name(r, c)>:
-  match f:
-    case None{}:
-      K.ff(G.Good<ds, p, Pm.Ren.name(r, c)>, h)
-    case Some{Pm.Fit{+q, +us, +cs}}:
-      (hu, hb) = hf
-      +same = Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p))
-      +e = I.id.inj(q, p, S.nat.eq(Pm.Prim.id(q), Pm.Prim.id(p), S.all.l(same, u => go(us, cs), h)))
-      good.at(ds, p, q, us, Pm.Ren.names(r, cs), Pm.Ren.name(r, c), T.Mt.ren(r, o), e, hu, hb, hc, ih(us, cs, hr, S.all.r(same, u => go(us, cs), h)))
+# the swap through which Prims reads the def k, and the book and the name of k
+# there
+def R(+k: List<&2, Word(8n)>) -> Pm.Ren:
+  Pm.Px.ren(Pm.Px.of(k))
 
 def bod.ren(+r: Pm.Ren, m: Maybe<Bk.Def>) -> {L.bod(T.Mdef.ren(r, m)) == T.Mt.ren(r, L.bod(m)) : Maybe<Bk.Term>}:
   match m:
@@ -118,8 +110,7 @@ def are.ok(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, +ds: List<&2, B
       +h2p = S.all.r(first, u => Pm.Prims.are(px, 1n+m, t, ps2, cs2), hp)
       K.both(Sp.Holds.at(t, ds, reach(px, m, t, calls(fit(px, t, c)))), Sp.Holds.at(t, ds, reach(px, 1n+m, t, cs2)), G.Goods(vs, ps, Pm.Ren.names(r, cs)),
         split(t, ds, reach(px, m, t, calls(fit(px, t, c))), reach(px, 1n+m, t, cs2), h2), ha => hb =>
-        (is.ok(fit(px, t, c), p, vs => es => Pm.Prims.are(px, m, t, vs, es), vs, c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Sp.Holds.at(t, ds, reach(px, m, t, es)), r,
-          F.fit.ok(px, Nm.Trie.get(Bk.Def, c, t), c, ok), body.v(r, ok, t, ds, c, hc), ha, h1, us => es => hr => hg => are.ok(px, m, t, ds, ok, us, es, hr, hg)),
+        ({\{None: hf2 => hr2 => +h3 => K.ff(G.Good<vs, p, Pm.Ren.name(r, c)>, h3); \{Some: \{Pm.Fit: +q => +us2 => +cs3 => \{Tuple: hu => hb2 => hr2 => +h3 => (+same = Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)); +e = I.id.inj(q, p, S.nat.eq(Pm.Prim.id(q), Pm.Prim.id(p), S.all.l(same, u2 => Pm.Prims.are(px, m, t, us2, cs3), h3))); good.at(vs, p, q, us2, Pm.Ren.names(r, cs3), Pm.Ren.name(r, c), T.Mt.ren(r, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t)))), e, hu, hb2, body.v(r, ok, t, ds, c, hc), are.ok(px, m, t, ds, ok, us2, cs3, hr2, S.all.r(same, u2 => Pm.Prims.are(px, m, t, us2, cs3), h3)))); \{}}; \{}}; \{}}} : @f2: Maybe<&2, Pm.Fit> -> @hf2: F.OkV(r, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), c, f2) -> @hr2: Sp.Holds.at(t, ds, reach(px, m, t, calls(f2))) -> @+h3: {Pm.Fit.is(f2, p, vs => es => Pm.Prims.are(px, m, t, vs, es)) == True{} : Bool} -> G.Good<vs, p, Pm.Ren.name(r, c)>}(fit(px, t, c), F.fit.ok(px, Nm.Trie.get(Bk.Def, c, t), c, ok), ha, h1),
           are.ok(px, 1n+m, t, ds, ok, ps2, cs2, hb, h2p)))
 
 # The answer
@@ -136,46 +127,14 @@ def prim.if(ok: Bool, +p: Pm.Prim, +q: Pm.Prim, h: {Pm.Prim.if(ok, p) == Some{q}
     case False{}:
       K.ns2(Pm.Prim, q, K.P2({ok == True{} : Bool}, {p == q : Pm.Prim}), h)
 
-def prim.ok(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, go: List<&2, Pm.Prim> -> List<&2, List<&2, Word(8n)>> -> Bool, -ds: List<&2, Bk.Def>, +c: List<&2, Word(8n)>, -o: Maybe<Bk.Term>, -R: List<&2, List<&2, Word(8n)>> -> Data, +r: Pm.Ren,
-  hf: F.OkV(r, o, c, f), hc: {T.Mt.ren(r, o) == L.bod(El.Book.get(ds, Pm.Ren.name(r, c))) : Maybe<Bk.Term>}, hr: R(calls(f)), h: {Pm.Fit.prim(f, go) == Some{p} : Maybe<&2, Pm.Prim>},
-  ih: @+us: List<&2, Pm.Prim> -> @+cs: List<&2, List<&2, Word(8n)>> -> R(cs) -> {go(us, cs) == True{} : Bool} -> G.Goods(ds, us, Pm.Ren.names(r, cs))) -> G.Good<ds, p, Pm.Ren.name(r, c)>:
-  match f:
-    case None{}:
-      K.ns2(Pm.Prim, p, G.Good<ds, p, Pm.Ren.name(r, c)>, h)
-    case Some{Pm.Fit{+q, +us, +cs}}:
-      (hu, hb) = hf
-      K.both({go(us, cs) == True{} : Bool}, {q == p : Pm.Prim}, G.Good<ds, p, Pm.Ren.name(r, c)>, prim.if(go(us, cs), q, p, h), hg => e =>
-        good.at(ds, p, q, us, Pm.Ren.names(r, cs), Pm.Ren.name(r, c), T.Mt.ren(r, o), e, hu, hb, hc, ih(us, cs, hr, hg)))
-
-# the swap through which Prims reads the def k, and the book and the name of k
-# there
-def R(+k: List<&2, Word(8n)>) -> Pm.Ren:
-  Pm.Px.ren(Pm.Px.of(k))
-
 def V(+k: List<&2, Word(8n)>, ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   T.Defs.ren(R(k), ds)
 
 def Vk(+k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   Pm.Ren.name(R(k), k)
 
-def check.of(+px: List<&2, Word(8n)>, m: Maybe<&2, Pm.Prim>, +p: Pm.Prim, h: {Pm.Px.check(px, m) == Some{p} : Maybe<&2, Pm.Prim>}) ->
-  K.P2(N.Ok(Pm.Px.ren(px)), {m == Some{p} : Maybe<&2, Pm.Prim>}):
-  match m:
-    case None{}:
-      K.ns2(Pm.Prim, p, K.P2(N.Ok(Pm.Px.ren(px)), {m == Some{p} : Maybe<&2, Pm.Prim>}), h)
-    case Some{+q}:
-      K.both({Pm.Ren.ok(Pm.Px.ren(px)) == True{} : Bool}, {q == p : Pm.Prim}, K.P2(N.Ok(Pm.Px.ren(px)), {m == Some{p} : Maybe<&2, Pm.Prim>}), prim.if(Pm.Ren.ok(Pm.Px.ren(px)), q, p, h), o => e =>
-        (o, (%e : {m == Some{_} : Maybe<&2, Pm.Prim>}; {==})))
-
-def at.of(+t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: Sp.Holds.at(t, ds, at.reach(t, k)), +p: Pm.Prim, +ok: N.Ok(R(k)),
-  hp: {Pm.Def.prim(Pm.Px.of(k), Nm.Trie.get(Bk.Def, k, t), k, t) == Some{p} : Maybe<&2, Pm.Prim>}) -> G.Good<V(k, ds), p, Vk(k)>:
-  (hc, h2) = h
-  +px = Pm.Px.of(k)
-  prim.ok(fit(px, t, k), p, vs => es => Pm.Prims.are(px, Pm.Prims.depth(), t, vs, es), V(k, ds), k, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t))), es => Sp.Holds.at(t, ds, reach(px, Pm.Prims.depth(), t, es)), R(k),
-    F.fit.ok(px, Nm.Trie.get(Bk.Def, k, t), k, ok), body.v(R(k), ok, t, ds, k, hc), h2, hp, vs => es => hr => hg => are.ok(px, Pm.Prims.depth(), t, ds, ok, vs, es, hr, hg))
-
 # a def that is recognized as p is read through a swap, and there it has the body
 # of p, and so do the defs that it calls
 def at.both(+t: Nm.Trie<Bk.Def>, +ds: List<&2, Bk.Def>, h: Sp.Holds(t, ds), +k: List<&2, Word(8n)>, +p: Pm.Prim, hp: Sp.Is(t, k, p)) -> K.P2(N.Ok(R(k)), G.Good<V(k, ds), p, Vk(k)>):
   K.both(N.Ok(R(k)), {Pm.Def.prim(Pm.Px.of(k), Nm.Trie.get(Bk.Def, k, t), k, t) == Some{p} : Maybe<&2, Pm.Prim>}, K.P2(N.Ok(R(k)), G.Good<V(k, ds), p, Vk(k)>),
-    check.of(Pm.Px.of(k), Pm.Def.prim(Pm.Px.of(k), Nm.Trie.get(Bk.Def, k, t), k, t), p, hp), +o => e => (o, at.of(t, ds, k, h(at.reach(t, k)), p, o, e)))
+    By.maybe(Pm.Prim, Pm.Def.prim(Pm.Px.of(k), Nm.Trie.get(Bk.Def, k, t), k, t), m => @h2: {Pm.Px.check(Pm.Px.of(k), m) == Some{p} : Maybe<&2, Pm.Prim>} -> K.P2(N.Ok(Pm.Px.ren(Pm.Px.of(k))), {m == Some{p} : Maybe<&2, Pm.Prim>}), h2 => K.ns2(Pm.Prim, p, K.P2(N.Ok(Pm.Px.ren(Pm.Px.of(k))), {None{} == Some{p} : Maybe<&2, Pm.Prim>}), h2), +q => h2 => K.both({Pm.Ren.ok(Pm.Px.ren(Pm.Px.of(k))) == True{} : Bool}, {q == p : Pm.Prim}, K.P2(N.Ok(Pm.Px.ren(Pm.Px.of(k))), {Some{q} == Some{p} : Maybe<&2, Pm.Prim>}), prim.if(Pm.Ren.ok(Pm.Px.ren(Pm.Px.of(k))), q, p, h2), o2 => e2 => (o2, (%e2 : {Some{q} == Some{_} : Maybe<&2, Pm.Prim>}; {==}))))(hp), +o => e => (o, {\{Tuple: hc => h22 => (+px = Pm.Px.of(k); {\{None: hf2 => hr2 => h3 => K.ns2(Pm.Prim, p, G.Good<V(k, ds), p, Pm.Ren.name(R(k), k)>, h3); \{Some: \{Pm.Fit: +q2 => +us => +cs => \{Tuple: hu => hb => hr2 => h3 => K.both({Pm.Prims.are(px, Pm.Prims.depth(), t, us, cs) == True{} : Bool}, {q2 == p : Pm.Prim}, G.Good<V(k, ds), p, Pm.Ren.name(R(k), k)>, prim.if(Pm.Prims.are(px, Pm.Prims.depth(), t, us, cs), q2, p, h3), hg2 => e3 => good.at(V(k, ds), p, q2, us, Pm.Ren.names(R(k), cs), Pm.Ren.name(R(k), k), T.Mt.ren(R(k), L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t)))), e3, hu, hb, body.v(R(k), o, t, ds, k, hc), are.ok(px, Pm.Prims.depth(), t, ds, o, us, cs, hr2, hg2))); \{}}; \{}}; \{}}} : @f2: Maybe<&2, Pm.Fit> -> @hf2: F.OkV(R(k), L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, k, t))), k, f2) -> @hr2: Sp.Holds.at(t, ds, reach(px, Pm.Prims.depth(), t, calls(f2))) -> @h3: {Pm.Fit.prim(f2, vs => es => Pm.Prims.are(px, Pm.Prims.depth(), t, vs, es)) == Some{p} : Maybe<&2, Pm.Prim>} -> G.Good<V(k, ds), p, Pm.Ren.name(R(k), k)>}(fit(px, t, k), F.fit.ok(px, Nm.Trie.get(Bk.Def, k, t), k, o), h22, e)); \{}} : @h4: Sp.Holds.at(t, ds, at.reach(t, k)) -> G.Good<V(k, ds), p, Vk(k)>}(h(at.reach(t, k)))))

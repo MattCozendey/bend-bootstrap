@@ -22,6 +22,7 @@ import ./raw_spec.bend as Rs
 import ./source.bend as So
 import ./spec.bend as Ss
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/split.bend as By
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -42,47 +43,12 @@ def Fits(+d: Fl.Code, +m: U32) -> Bool:
 def small.fits(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +d: Fl.Code, +m: U32, +v: T(Fl.Way.fits(w, n)), +t: T(Sl.Code.is_small(d, m))) -> T(Fl.Block.fits(Fl.Block{f, w, n, d}, m)):
   K.and.i(Fl.Way.fits(w, n), Fl.Code.fits(d, U32.to_nat(m)), v, t)
 
-def small.room(+d: Fl.Code, +m: U32, +t: T(Sl.Code.is_small(d, m))) -> Jo.Le(Fl.Code.room(d), U32.to_nat(m)):
-  Fp.code.room(d, U32.to_nat(m), t)
-
-def way.of(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +m: U32, +t: T(Fl.Block.fits(Fl.Block{f, w, n, c}, m))) -> T(Fl.Way.fits(w, n)):
-  K.and.l(Fl.Way.fits(w, n), Fl.Code.fits(c, U32.to_nat(m)), t)
-
 # b2 is b, or it has a code that Same.code takes and that fits in m words. m is a variable in what
 # follows, so that Bend does not count up to it
 def Better(b: Fl.Block, +b2: Fl.Block, +m: U32) -> Data:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
       Either<&2, &2, {b == b2 : Fl.Block}, Sigma<&2, &2, Fl.Code, +d => K.P2(Rt.Good(c, d, n), K.P2(T(Fits(d, m)), {Fl.Block{f, w, n, d} == b2 : Fl.Block}))>>
-
-def code.or(z: Bool, +m: U32, +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +d: Fl.Code, +e: {(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) && Fits(d, m)) == z : Bool}) -> Better(Fl.Block{f, w, n, c}, Fl.Block{f, w, n, Sl.Code.or(z, d, c)}, m):
-  match z:
-    case True{}:
-      +s = Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{})
-      Inr{(d, (K.and.l(s, Fits(d, m), e), (K.and.r(s, Fits(d, m), e), {==})))}
-    case False{}:
-      Inl{{==}}
-
-def code.of(+m: U32, +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +d: Fl.Code) -> Better(Fl.Block{f, w, n, c}, Fl.Block{f, w, n, Sl.Code.recode(c, n, d, m)}, m):
-  code.or(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) && Fits(d, m), m, f, w, n, c, d, {==})
-
-def near.if(z: Bool, +m: U32, +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code) -> Better(Fl.Block{f, w, n, c}, Fl.Block{f, w, n, Sl.Code.near.if(z, c, n, m)}, m):
-  match z:
-    case True{}:
-      code.of(m, f, w, n, c, Sl.Code.near(c, n))
-    case False{}:
-      Inl{{==}}
-
-# FACT: a block that is recoded is a better one
-def block(b: Fl.Block, +m: U32) -> Better(b, Sl.Block.recode(b, m), m):
-  match b:
-    case Fl.Block{+f, +w, +n, +c}:
-      near.if(Sl.Code.wraps(c), m, f, w, n, c)
-
-def self(b: Fl.Block, +m: U32) -> Better(b, b, m):
-  match b:
-    case Fl.Block{_, _, _, _}:
-      Inl{{==}}
 
 def All(as: Bls(), bs: Bls(), +m: U32) -> Data:
   match as bs:
@@ -98,24 +64,17 @@ def all.self(bs: Bls(), +m: U32) -> All(bs, bs, m):
     case Nil{}:
       Unit{}
     case Con{+b, +r}:
-      (self(b, m), all.self(r, m))
+      ({\{Fl.Block: _ => _ => _ => _ => Inl{{==}}; \{}} : @b2: Fl.Block -> Better(b2, b2, m)}(b), all.self(r, m))
 
 def all.new(bs: Bls(), +m: U32) -> All(bs, Sl.Blocks.recode(bs, m), m):
   match bs:
     case Nil{}:
       Unit{}
     case Con{+b, +r}:
-      (block(b, m), all.new(r, m))
-
-def all.open(o: Bool, +bs: Bls(), +m: U32) -> All(bs, Sl.Open.recode(o, bs, m), m):
-  match o:
-    case True{}:
-      all.new(bs, m)
-    case False{}:
-      all.self(bs, m)
+      ({\{Fl.Block: +f => +w => +n => +c => By.bool(Sl.Code.wraps(c), z => Better(Fl.Block{f, w, n, c}, Fl.Block{f, w, n, Sl.Code.near.if(z, c, n, m)}, m), By.bool(Rc.Same.code(c, Rc.Mode.same{}, Sl.Code.near(c, n), Rc.Levels.from(n, 0n), n, Nil{}) && Fits(Sl.Code.near(c, n), m), z2 => @+e: {(Rc.Same.code(c, Rc.Mode.same{}, Sl.Code.near(c, n), Rc.Levels.from(n, 0n), n, Nil{}) && Fits(Sl.Code.near(c, n), m)) == z2 : Bool} -> Better(Fl.Block{f, w, n, c}, Fl.Block{f, w, n, Sl.Code.or(z2, Sl.Code.near(c, n), c)}, m), +e => (+s = Rc.Same.code(c, Rc.Mode.same{}, Sl.Code.near(c, n), Rc.Levels.from(n, 0n), n, Nil{}); Inr{(Sl.Code.near(c, n), (K.and.l(s, Fits(Sl.Code.near(c, n), m), e), (K.and.r(s, Fits(Sl.Code.near(c, n), m), e), {==})))}), +e => Inl{{==}})({==}), Inl{{==}}); \{}} : @b2: Fl.Block -> Better(b2, Sl.Block.recode(b2, m), m)}(b), all.new(r, m))
 
 def all.home(+bs: Bls()) -> All(bs, Sl.Home.recode(bs), Sl.Join.room()):
-  all.open(Sl.Blocks.are_open(bs), bs, Sl.Join.room())
+  By.bool(Sl.Blocks.are_open(bs), o => All(bs, Sl.Open.recode(o, bs, Sl.Join.room()), Sl.Join.room()), all.new(bs, Sl.Join.room()), all.self(bs, Sl.Join.room()))
 
 def all.app(as: Bls(), bs: Bls(), +cs: Bls(), +ds: Bls(), +m: U32, h: All(as, bs, m), k: All(cs, ds, m)) -> All(List.append(&2, Fl.Block, as, cs), List.append(&2, Fl.Block, bs, ds), m):
   match as bs:
@@ -139,31 +98,21 @@ def all.parts(ps: Pts()) -> All(Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.rec
 def Front(+a: Bls()) -> Bls():
   List.append(&2, Fl.Block, Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}))
 
-def all.front(+a: Bls(), +b: Bls(), +m: U32, h: All(a, b, m)) -> All(Front(a), Front(b), m):
-  +l = {Con{Fl.Rt.thunk(), Nil{}} : Bls()}
-  all.app(Fl.Rt.blocks(), Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), b}), m, all.self(Fl.Rt.blocks(), m), all.app(Fl.Rt.lists(), Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}, Con{Fl.Rt.thunk(), b}, m, all.self(Fl.Rt.lists(), m), all.app(l, l, a, b, m, all.self(l, m), h)))
-
 def front(+st: Bls(), +ps: Pts()) -> {Front(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))) == J.Raw(Fs.Prog{st, ps}) : Bls()}:
   {==}
-
-# the blocks of st and of the parts ps
-def all.own(+st: Bls(), +ps: Pts()) -> All(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), List.append(&2, Fl.Block, Sl.Home.recode(st), Fs.Parts.blocks(J.Parts.recode(ps))), Sl.Join.room()):
-  all.app(st, Sl.Home.recode(st), Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.recode(ps)), Sl.Join.room(), all.home(st), all.parts(ps))
 
 def all.prog(+st: Bls(), +ps: Pts()) -> All(J.Raw(Fs.Prog{st, ps}), J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)}), Sl.Join.room()):
   +a = List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps))
   +b = List.append(&2, Fl.Block, Sl.Home.recode(st), Fs.Parts.blocks(J.Parts.recode(ps)))
   %front(st, ps) : All(_, J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)}), Sl.Join.room())
   %front(Sl.Home.recode(st), J.Parts.recode(ps)) : All(Front(a), _, Sl.Join.room())
-  all.front(a, b, Sl.Join.room(), all.own(st, ps))
-
-def raw.new(+st: Bls(), +ps: Pts()) -> {J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)}) == J.Raw(J.Prog.recode(Fs.Prog{st, ps})) : Bls()}:
-  {==}
+  +l = {Con{Fl.Rt.thunk(), Nil{}} : Bls()}
+  all.app(Fl.Rt.blocks(), Fl.Rt.blocks(), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}), List.append(&2, Fl.Block, Fl.Rt.lists(), Con{Fl.Rt.thunk(), b}), Sl.Join.room(), all.self(Fl.Rt.blocks(), Sl.Join.room()), all.app(Fl.Rt.lists(), Fl.Rt.lists(), Con{Fl.Rt.thunk(), a}, Con{Fl.Rt.thunk(), b}, Sl.Join.room(), all.self(Fl.Rt.lists(), Sl.Join.room()), all.app(l, l, a, b, Sl.Join.room(), all.self(l, Sl.Join.room()), all.app(st, Sl.Home.recode(st), Fs.Parts.blocks(ps), Fs.Parts.blocks(J.Parts.recode(ps)), Sl.Join.room(), all.home(st), all.parts(ps)))))
 
 def all(p: Fs.Prog) -> All(J.Raw(p), J.Raw(J.Prog.recode(p)), Sl.Join.room()):
   match p:
     case Fs.Prog{+st, +ps}:
-      %raw.new(st, ps) : All(J.Raw(p), _, Sl.Join.room())
+      %{{==} : {J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)}) == J.Raw(J.Prog.recode(Fs.Prog{st, ps})) : Bls()}} : All(J.Raw(p), _, Sl.Join.room())
       all.prog(st, ps)
 
 # as twin.bend says it
@@ -347,11 +296,6 @@ def move(c: Fl.Code, +A: Bls(), +B: Bls(), +rm: U32, +e: All(A, B, rm), +w: T(Fs
     case Fl.Code.stuck{}:
       {==}
 
-def move.block(b: Fl.Block, +A: Bls(), +B: Bls(), +rm: U32, +e: All(A, B, rm), w: T(Fs.Block.jumps(b, A))) -> T(Fs.Block.jumps(b, B)):
-  match b:
-    case Fl.Block{_, _, _, +c}:
-      move(c, A, B, rm, e, w)
-
 def move.all(bs: Bls(), +A: Bls(), +B: Bls(), +rm: U32, +e: All(A, B, rm), +w: T(Fs.Blocks.are_ok(bs, A))) -> T(Fs.Blocks.are_ok(bs, B)):
   match bs:
     case Nil{}:
@@ -359,33 +303,8 @@ def move.all(bs: Bls(), +A: Bls(), +B: Bls(), +rm: U32, +e: All(A, B, rm), +w: T
     case Con{+b, +rest}:
       +f = Fl.Block.fits(b, Fs.Room.most())
       +o = K.and.l(Fs.Block.is_ok(b, A), Fs.Blocks.are_ok(rest, A), w)
-      K.and.i(Fs.Block.is_ok(b, B), Fs.Blocks.are_ok(rest, B), K.and.i(f, Fs.Block.jumps(b, B), K.and.l(f, Fs.Block.jumps(b, A), o), move.block(b, A, B, rm, e, K.and.r(f, Fs.Block.jumps(b, A), o))),
+      K.and.i(Fs.Block.is_ok(b, B), Fs.Blocks.are_ok(rest, B), K.and.i(f, Fs.Block.jumps(b, B), K.and.l(f, Fs.Block.jumps(b, A), o), {\{Fl.Block: _ => _ => _ => +c => w2 => move(c, A, B, rm, e, w2); \{}} : @b2: Fl.Block -> @w2: T(Fs.Block.jumps(b2, A)) -> T(Fs.Block.jumps(b2, B))}(b, K.and.r(f, Fs.Block.jumps(b, A), o))),
         move.all(rest, A, B, rm, e, K.and.r(Fs.Block.is_ok(b, A), Fs.Blocks.are_ok(rest, A), w)))
-
-# the parts of Fs.Block.is_ok, for a variable block, so that Bend does not count up to a room
-def ok.fits(+b: Fl.Block, +B: Bls(), +w: T(Fs.Block.is_ok(b, B))) -> T(Fl.Block.fits(b, Fs.Room.most())):
-  K.and.l(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, B), w)
-
-def ok.goes(+b: Fl.Block, +B: Bls(), +w: T(Fs.Block.is_ok(b, B))) -> T(Fs.Block.jumps(b, B)):
-  K.and.r(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, B), w)
-
-def ok.make(+b: Fl.Block, +B: Bls(), +m: U32, +l: T(U32.is_le(m, Fs.Room.most())), +t: T(Fl.Block.fits(b, m)), +g: T(Fs.Block.jumps(b, B))) -> T(Fs.Block.is_ok(b, B)):
-  K.and.i(Fl.Block.fits(b, Fs.Room.most()), Fs.Block.jumps(b, B), Fs.a_block_fits_in_more(b, m, Fs.Room.most(), t, l), g)
-
-# a better block is well formed
-def block.ok(a: Fl.Block, +b: Fl.Block, +B: Bls(), +m: U32, +l: T(U32.is_le(m, Fs.Room.most())), h: Better(a, b, m), +w: T(Fs.Block.is_ok(a, B))) -> T(Fs.Block.is_ok(b, B)):
-  match a:
-    case Fl.Block{+f, +v, +n, +c}:
-      match h:
-        case Inl{e}:
-          %e : T(Fs.Block.is_ok(_, B))
-          w
-        case Inr{Tuple{+d, Tuple{+g, Tuple{+t, e}}}}:
-          %e : T(Fs.Block.is_ok(_, B))
-          +a0 = {a : Fl.Block}
-          +b0 = {Fl.Block{f, v, n, d} : Fl.Block}
-          ok.make(b0, B, m, l, small.fits(f, v, n, d, m, way.of(f, v, n, c, Fs.Room.most(), ok.fits(a0, B, w)), t),
-            Rj.walk(c, Rc.Mode.same{}, B, d, Rc.Levels.from(n, 0n), n, Nil{}, g, ok.goes(a0, B, w)))
 
 def blocks.ok(as: Bls(), bs: Bls(), +B: Bls(), +m: U32, +l: T(U32.is_le(m, Fs.Room.most())), h: All(as, bs, m), +w: T(Fs.Blocks.are_ok(as, B))) -> T(Fs.Blocks.are_ok(bs, B)):
   match as bs:
@@ -393,7 +312,7 @@ def blocks.ok(as: Bls(), bs: Bls(), +B: Bls(), +m: U32, +l: T(U32.is_le(m, Fs.Ro
       {==}
     case Con{+a, +r} Con{+b, +s}:
       (x, y) = h
-      K.and.i(Fs.Block.is_ok(b, B), Fs.Blocks.are_ok(s, B), block.ok(a, b, B, m, l, x, K.and.l(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(r, B), w)), blocks.ok(r, s, B, m, l, y, K.and.r(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(r, B), w)))
+      K.and.i(Fs.Block.is_ok(b, B), Fs.Blocks.are_ok(s, B), {\{Fl.Block: +f => +v => +n => +c => \{Inl: e => +w2 => (%e : T(Fs.Block.is_ok(_, B)); w2); \{Inr: \{Tuple: +d => \{Tuple: +g => \{Tuple: +t => e => +w2 => (%e : T(Fs.Block.is_ok(_, B)); +a0 = {Fl.Block{f, v, n, c} : Fl.Block}; +b0 = {Fl.Block{f, v, n, d} : Fl.Block}; K.and.i(Fl.Block.fits(b0, Fs.Room.most()), Fs.Block.jumps(b0, B), Fs.a_block_fits_in_more(b0, m, Fs.Room.most(), small.fits(f, v, n, d, m, K.and.l(Fl.Way.fits(v, n), Fl.Code.fits(c, U32.to_nat(Fs.Room.most())), K.and.l(Fl.Block.fits(a0, Fs.Room.most()), Fs.Block.jumps(a0, B), w2)), t), l), Rj.walk(c, Rc.Mode.same{}, B, d, Rc.Levels.from(n, 0n), n, Nil{}, g, K.and.r(Fl.Block.fits(a0, Fs.Room.most()), Fs.Block.jumps(a0, B), w2)))); \{}}; \{}}; \{}}; \{}}}; \{}} : @a2: Fl.Block -> @h2: Better(a2, b, m) -> @+w2: T(Fs.Block.is_ok(a2, B)) -> T(Fs.Block.is_ok(b, B))}(a, x, K.and.l(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(r, B), w)), blocks.ok(r, s, B, m, l, y, K.and.r(Fs.Block.is_ok(a, B), Fs.Blocks.are_ok(r, B), w)))
     case Nil{} Con{_, _}:
       Empty.absurd(T(Fs.Blocks.are_ok(bs, B)), h)
     case Con{_, _} Nil{}:
@@ -415,28 +334,9 @@ def whole(+st: Bls(), +ps: Pts(), +ok: T(Fs.Prog.is_ok(Fs.Prog{st, ps}))) -> T(F
       (%takes(A, B, Sl.Join.room(), e, Nt.Fn.rt{Fs.Prog.start()}, 1n) : T(_); Jb.ok.first(st, ps, A, ok))),
     move.all(b1, A, B, Sl.Join.room(), e, blocks.ok(a1, b1, A, Sl.Join.room(), {==}, all.app(st, s2, Fs.Parts.blocks(ps), Fs.Parts.blocks(p2), Sl.Join.room(), all.home(st), all.parts(ps)), Jb.ok.all(st, ps, A, ok))))
 
-def recode.ok(p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.recode(p))):
-  match p:
-    case Fs.Prog{+st, +ps}:
-      whole(st, ps, w)
-
 # LAW: what Select compiles is well formed
 def ok(+p: Fs.Prog, +w: T(Fs.Prog.is_ok(p))) -> T(Fs.Prog.is_ok(J.Prog.join(p))):
-  recode.ok(J.Prog.mid(p), Jo.ok(p, w))
-
-# Room
-# ----
-
-def low.block(a: Fl.Block, +b: Fl.Block, +m: Nat, +y: U32, +l: Jo.Le(U32.to_nat(y), m), h: Better(a, b, y), w: Jo.Le(Fs.Block.room(a), m)) -> Jo.Le(Fs.Block.room(b), m):
-  match a:
-    case Fl.Block{_, _, _, _}:
-      match h:
-        case Inl{e}:
-          %e : Jo.Le(Fs.Block.room(_), m)
-          w
-        case Inr{Tuple{+d, Tuple{_, Tuple{t, e}}}}:
-          %e : Jo.Le(Fs.Block.room(_), m)
-          Jo.le.trans(Fl.Code.room(d), U32.to_nat(y), m, small.room(d, y, t), l)
+  {\{Fs.Prog: +st => +ps => +w2 => whole(st, ps, w2); \{}} : @p2: Fs.Prog -> @+w2: T(Fs.Prog.is_ok(p2)) -> T(Fs.Prog.is_ok(J.Prog.recode(p2)))}(J.Prog.mid(p), Jo.ok(p, w))
 
 def low(as: Bls(), bs: Bls(), +m: Nat, +z: U32, +l: Jo.Le(U32.to_nat(z), m), h: All(as, bs, z), +w: Jo.Low(as, m)) -> Jo.Low(bs, m):
   match as bs:
@@ -444,27 +344,14 @@ def low(as: Bls(), bs: Bls(), +m: Nat, +z: U32, +l: Jo.Le(U32.to_nat(z), m), h: 
       K.le.of_zero(m)
     case Con{+a, +r} Con{+b, +s}:
       (x, y) = h
-      Jo.max.le(Fs.Block.room(b), Fs.Blocks.room(s), m, low.block(a, b, m, z, l, x, Jo.left(Fs.Block.room(a), Fs.Blocks.room(r), m, w)), low(r, s, m, z, l, y, Jo.right(Fs.Block.room(a), Fs.Blocks.room(r), m, w)))
+      Jo.max.le(Fs.Block.room(b), Fs.Blocks.room(s), m, {\{Fl.Block: _ => _ => _ => _ => \{Inl: e => w2 => (%e : Jo.Le(Fs.Block.room(_), m); w2); \{Inr: \{Tuple: +d => \{Tuple: _ => \{Tuple: t => e => w2 => (%e : Jo.Le(Fs.Block.room(_), m); Jo.le.trans(Fl.Code.room(d), U32.to_nat(z), m, Fp.code.room(d, U32.to_nat(z), t), l)); \{}}; \{}}; \{}}; \{}}}; \{}} : @a2: Fl.Block -> @h2: Better(a2, b, z) -> @w2: Jo.Le(Fs.Block.room(a2), m) -> Jo.Le(Fs.Block.room(b), m)}(a, x, Jo.left(Fs.Block.room(a), Fs.Blocks.room(r), m, w)), low(r, s, m, z, l, y, Jo.right(Fs.Block.room(a), Fs.Blocks.room(r), m, w)))
     case Nil{} Con{_, _}:
       Empty.absurd(Jo.Low(bs, m), h)
     case Con{+a, _} Nil{}:
       K.le.of_zero(m)
 
-# j: the room of a joined block, as in join_ok.bend
-def room.recode(p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +k: Jo.Le(U32.to_nat(Sl.Join.room()), j)) -> Jo.Le(Fs.Prog.room(J.Prog.recode(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), j)):
-  match p:
-    case Fs.Prog{+st, +ps}:
-      +a = Fs.Inputs.room(Con{i, rs})
-      +A = J.Raw(p)
-      +B = J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)})
-      +x = Fs.Blocks.room(A)
-      Jo.room.le(x, Fs.Blocks.room(B), a, j, l => w => low(A, B, Nat.max(Nat.max(x, a), j), Sl.Join.room(), Jo.le.trans(U32.to_nat(Sl.Join.room()), j, Nat.max(Nat.max(x, a), j), k, l), all.prog(st, ps), w))
-
-def room.both(+x: Nat, +y: Nat, +z: Nat, +j: Nat, h: Jo.Le(z, Nat.max(y, j)), k: Jo.Le(y, Nat.max(x, j))) -> Jo.Le(z, Nat.max(x, j)):
-  Jo.le.trans(z, Nat.max(y, j), Nat.max(x, j), h, Jo.max.le(y, j, Nat.max(x, j), k, Jo.max.r(x, j)))
-
 def room.join(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>, +j: Nat, +k: Jo.Le(U32.to_nat(Sl.Join.room()), j)) -> Jo.Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), j)):
-  room.both(Fs.Prog.room(p, i, rs), Fs.Prog.room(J.Prog.mid(p), i, rs), Fs.Prog.room(J.Prog.join(p), i, rs), j, room.recode(J.Prog.mid(p), i, rs, j, k), Jo.room.prog(p, i, rs, j, k))
+  Jo.le.trans(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(J.Prog.mid(p), i, rs), j), Nat.max(Fs.Prog.room(p, i, rs), j), {\{Fs.Prog: +st => +ps => (+a = Fs.Inputs.room(Con{i, rs}); +A = J.Raw(Fs.Prog{st, ps}); +B = J.Raw(Fs.Prog{Sl.Home.recode(st), J.Parts.recode(ps)}); +x = Fs.Blocks.room(A); Jo.room.le(x, Fs.Blocks.room(B), a, j, l => w => low(A, B, Nat.max(Nat.max(x, a), j), Sl.Join.room(), Jo.le.trans(U32.to_nat(Sl.Join.room()), j, Nat.max(Nat.max(x, a), j), k, l), all.prog(st, ps), w))); \{}} : @p2: Fs.Prog -> Jo.Le(Fs.Prog.room(J.Prog.recode(p2), i, rs), Nat.max(Fs.Prog.room(p2, i, rs), j))}(J.Prog.mid(p)), Jo.max.le(Fs.Prog.room(J.Prog.mid(p), i, rs), j, Nat.max(Fs.Prog.room(p, i, rs), j), Jo.room.prog(p, i, rs, j, k), Jo.max.r(Fs.Prog.room(p, i, rs), j)))
 
 # LAW: it asks for no more words than p does, or than a joined block may
 def room(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>) -> Jo.Le(Fs.Prog.room(J.Prog.join(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144))):

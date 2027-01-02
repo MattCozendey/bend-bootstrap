@@ -63,24 +63,8 @@ def low(i: U32, h: Yes(U32.is_lt(i, 1073741824))) -> Is.low(i):
 def Four(i: U32) -> U32:
   Ln.U32.times4(i)
 
-def mul.four(+k: Nat) -> {Nat.mul(k, 4n) == Q.times2(2n, k) : Nat}:
-  %Equal.sym(Nat, Nat.mul(k, 4n), Nat.double(Nat.mul(k, 2n)), Dou.mul.double(k, 2n)) : {_ == Q.times2(2n, k) : Nat}
-  %Equal.sym(Nat, Nat.mul(k, 2n), Nat.double(Nat.mul(k, 1n)), Dou.mul.double(k, 1n)) : {Nat.double(_) == Q.times2(2n, k) : Nat}
-  %Equal.sym(Nat, Nat.mul(k, 1n), k, B.mul.one(k)) : {Nat.double(Nat.double(_)) == Q.times2(2n, k) : Nat}
-  {==}
-
 def four.of(+k: Nat) -> {Four(U32{N.from(32n, k)}) == U32{N.from(32n, Q.times2(2n, k))} : U32}:
   Equal.cong(Word(32n), U32, x => U32{x}, Sd.Word.shl_by(32n, 2n, N.from(32n, k)), N.from(32n, Q.times2(2n, k)), Q.shl(2n, 32n, k))
-
-# the place of a number below 2^30
-def place(+q: Nat, +h: Yes(N.fits(32n, q))) ->
-  {Bool.pick(Maybe<&2, U32>, Sd.Word.is_zero(32n, Sd.Word.high(32n, 32n, N.from(64n, q))), Some{U32{Sd.Word.low(32n, 32n, N.from(64n, q))}}, None{})
-    == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}:
-  %Q.wide(q, h) : {Bool.pick(Maybe<&2, U32>, Sd.Word.is_zero(32n, Sd.Word.high(32n, 32n, _)), Some{U32{Sd.Word.low(32n, 32n, _)}}, None{}) == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}
-  %Equal.sym(U32, H.hi(H.W64(0, U32.from_nat(q))), 0, H.hi.of(0, U32.from_nat(q))) :
-    {Bool.pick(Maybe<&2, U32>, Sd.Word.is_zero(32n, H.bits(_)), Some{H.lo(H.W64(0, U32.from_nat(q)))}, None{}) == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}
-  %Equal.sym(U32, H.lo(H.W64(0, U32.from_nat(q))), U32.from_nat(q), H.lo.of(0, U32.from_nat(q))) : {Some{_} == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}
-  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.from_nat(q), U32{N.from(32n, q)}, N.u32.from(q))
 
 # the numbers below 2^30, as naturals
 def low.nat(+w: Word(30n)) -> {W.cat(30n, 2n, w, Word.zero(2n)) == N.from(32n, N.to(30n, w)) : Word(32n)}:
@@ -97,20 +81,13 @@ def spot.nat(+k: Nat, +f: Yes(N.fits(30n, k))) -> {Ln.U32.spot(U32{N.from(32n, k
     Equal.trans(Word(64n), r, Word.mul(64n, Sd.Word.pad(32n, 32n, N.from(32n, k)), N.from(64n, 4n)), N.from(64n, q),
       W.adc.zero(64n, Word.mul(64n, Sd.Word.pad(32n, 32n, N.from(32n, k)), N.from(64n, 4n))),
       (%Equal.sym(Word(64n), Sd.Word.pad(32n, 32n, N.from(32n, k)), N.from(64n, k), N.pad(k, 32n, 32n, h)) : {Word.mul(64n, _, N.from(64n, 4n)) == N.from(64n, q) : Word(64n)};
-        %mul.four(k) : {Word.mul(64n, N.from(64n, k), N.from(64n, 4n)) == N.from(64n, _) : Word(64n)};
+        %{(%Equal.sym(Nat, Nat.mul(k, 4n), Nat.double(Nat.mul(k, 2n)), Dou.mul.double(k, 2n)) : {_ == Q.times2(2n, k) : Nat}; %Equal.sym(Nat, Nat.mul(k, 2n), Nat.double(Nat.mul(k, 1n)), Dou.mul.double(k, 1n)) : {Nat.double(_) == Q.times2(2n, k) : Nat}; %Equal.sym(Nat, Nat.mul(k, 1n), k, B.mul.one(k)) : {Nat.double(Nat.double(_)) == Q.times2(2n, k) : Nat}; {==}) : {Nat.mul(k, 4n) == Q.times2(2n, k) : Nat}} : {Word.mul(64n, N.from(64n, k), N.from(64n, 4n)) == N.from(64n, _) : Word(64n)};
           S.mul(64n, k, 4n, N.fits.more(32n, 32n, k, h))))) :
     {Bool.pick(Maybe<&2, U32>, Sd.Word.is_zero(32n, Sd.Word.high(32n, 32n, _)), Some{U32{Sd.Word.low(32n, 32n, _)}}, None{}) == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}
-  place(q, Dou.fits.times2(2n, 30n, k, f))
-
-def spot.of(+i: U32, w: Is.low(i)) -> {Ln.U32.spot(i, 4, 0) == Some{Four(i)} : Maybe<&2, U32>}:
-  match w:
-    case (+v, e):
-      %Equal.sym(U32, i, Low(v), e) : {Ln.U32.spot(_, 4, 0) == Some{Four(_)} : Maybe<&2, U32>}
-      %Equal.sym(Word(32n), W.cat(30n, 2n, v, Word.zero(2n)), N.from(32n, N.to(30n, v)), low.nat(v)) : {Ln.U32.spot(U32{_}, 4, 0) == Some{Four(U32{_})} : Maybe<&2, U32>}
-      spot.nat(N.to(30n, v), Dou.fits.to(30n, v))
+  (%Q.wide(q, Dou.fits.times2(2n, 30n, k, f)) : {Bool.pick(Maybe<&2, U32>, Sd.Word.is_zero(32n, Sd.Word.high(32n, 32n, _)), Some{U32{Sd.Word.low(32n, 32n, _)}}, None{}) == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}; %Equal.sym(U32, H.hi(H.W64(0, U32.from_nat(q))), 0, H.hi.of(0, U32.from_nat(q))) : {Bool.pick(Maybe<&2, U32>, Sd.Word.is_zero(32n, H.bits(_)), Some{H.lo(H.W64(0, U32.from_nat(q)))}, None{}) == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}; %Equal.sym(U32, H.lo(H.W64(0, U32.from_nat(q))), U32.from_nat(q), H.lo.of(0, U32.from_nat(q))) : {Some{_} == Some{U32{N.from(32n, q)}} : Maybe<&2, U32>}; Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, U32.from_nat(q), U32{N.from(32n, q)}, N.u32.from(q)))
 
 def spot(+i: U32, h: Yes(U32.is_lt(i, 1073741824))) -> {Ln.U32.spot(i, 4, 0) == Some{Four(i)} : Maybe<&2, U32>}:
-  spot.of(i, low(i, h))
+  {\{Tuple: +v => e => (%Equal.sym(U32, i, Low(v), e) : {Ln.U32.spot(_, 4, 0) == Some{Four(_)} : Maybe<&2, U32>}; %Equal.sym(Word(32n), W.cat(30n, 2n, v, Word.zero(2n)), N.from(32n, N.to(30n, v)), low.nat(v)) : {Ln.U32.spot(U32{_}, 4, 0) == Some{Four(U32{_})} : Maybe<&2, U32>}; spot.nat(N.to(30n, v), Dou.fits.to(30n, v))); \{}} : @w2: Is.low(i) -> {Ln.U32.spot(i, 4, 0) == Some{Four(i)} : Maybe<&2, U32>}}(low(i, h))
 
 def back.nat(+k: Nat, +f: Yes(N.fits(30n, k))) -> {Ln.U32.div4(Four(U32{N.from(32n, k)})) == U32{N.from(32n, k)} : U32}:
   %Equal.sym(U32, Four(U32{N.from(32n, k)}), U32{N.from(32n, Q.times2(2n, k))}, four.of(k)) : {Ln.U32.div4(_) == U32{N.from(32n, k)} : U32}
@@ -120,15 +97,8 @@ def back.nat(+k: Nat, +f: Yes(N.fits(30n, k))) -> {Ln.U32.div4(Four(U32{N.from(3
   %Equal.sym(Nat, Q.half(Nat.double(k)), k, Q.bit.half(False{}, k)) : {U32{N.from(32n, _)} == U32{N.from(32n, k)} : U32}
   {==}
 
-def back.of(+i: U32, w: Is.low(i)) -> {Ln.U32.div4(Four(i)) == i : U32}:
-  match w:
-    case (+v, e):
-      %Equal.sym(U32, i, Low(v), e) : {Ln.U32.div4(Four(_)) == _ : U32}
-      %Equal.sym(Word(32n), W.cat(30n, 2n, v, Word.zero(2n)), N.from(32n, N.to(30n, v)), low.nat(v)) : {Ln.U32.div4(Four(U32{_})) == U32{_} : U32}
-      back.nat(N.to(30n, v), Dou.fits.to(30n, v))
-
 def back(+i: U32, h: Yes(U32.is_lt(i, 1073741824))) -> {Ln.U32.div4(Four(i)) == i : U32}:
-  back.of(i, low(i, h))
+  {\{Tuple: +v => e => (%Equal.sym(U32, i, Low(v), e) : {Ln.U32.div4(Four(_)) == _ : U32}; %Equal.sym(Word(32n), W.cat(30n, 2n, v, Word.zero(2n)), N.from(32n, N.to(30n, v)), low.nat(v)) : {Ln.U32.div4(Four(U32{_})) == U32{_} : U32}; back.nat(N.to(30n, v), Dou.fits.to(30n, v))); \{}} : @w2: Is.low(i) -> {Ln.U32.div4(Four(i)) == i : U32}}(low(i, h))
 
 def fits(i: U32) -> Yes(Ln.U32.fits(Four(i), 3)):
   match i:

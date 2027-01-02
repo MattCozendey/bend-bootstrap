@@ -29,6 +29,7 @@ import ./sim_tail.bend as Tl
 import ./sim_min.bend as Mn
 import ./sim_tree.bend as Tr
 import ./sim_whole.bend as Wh
+import ../../../Shared/proofs/split.bend as By
 
 # Room
 # ----
@@ -53,26 +54,11 @@ def max.r(a: Nat, b: Nat) -> Gc.Le(b, Nat.max(a, b)):
     case 1n+p 1n+q:
       max.r(p, q)
 
-def room.less(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room(h, b)) -> Ss.Here.room(h, a):
-  match h:
-    case Ss.Here{_, +r, _, _, _}:
-      Sa.room.of(r, a, Nat.sub(b, a), (%Equal.sym(Nat, Nat.add(a, Nat.sub(b, a)), b, K.le.sub(a, b, le)) : Gc.Regs.room(r, _); room))
-
 # a point with room for b words has room for less
 def at.less(-x: Ss.Fix, p: Sp.Pt, +a: Nat, +b: Nat, +le: Gc.Le(a, b), at: Sp.At(x, p, b)) -> Sp.At(x, p, a):
   match p at:
     case Sp.Pt{_, _, _, _, +h, _, _} Tuple{live, Tuple{room, more}}:
-      (live, (room.less(h, a, b, le, room), more))
-
-def le.zero(a: Nat) -> Gc.Le(0n, a):
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def le.after(+a: Nat, +c: Nat) -> Gc.Le(c, Nat.add(a, c)):
-  Y.le.right(0n, a, c, le.zero(a))
+      (live, ({\{Ss.Here: _ => +r => _ => _ => _ => room2 => Sa.room.of(r, a, Nat.sub(b, a), (%Equal.sym(Nat, Nat.add(a, Nat.sub(b, a)), b, K.le.sub(a, b, le)) : Gc.Regs.room(r, _); room2)); \{}} : @h2: Ss.Here -> @room2: Ss.Here.room(h2, b) -> Ss.Here.room(h2, a)}(h, room), more))
 
 # Codes
 # -----
@@ -138,7 +124,7 @@ def code.sim(c: Fl.Code, +left: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat,
     case Fl.Code.arm{+a, +j, +r, +h, +o, +d}:
       +most = Nat.max(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))
       +big = {at.less(x, p, Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), most, max.l(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d))), at) : Sp.At(x, p, Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)))}
-      Sm.sim.arm(x, fine, n, a, j, r, h, o, d, Fl.Code.room(h), p, at.less(x, p, Fl.Code.room(h), Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), le.after(Fl.Arm.room(j, r), Fl.Code.room(h)), big),
+      Sm.sim.arm(x, fine, n, a, j, r, h, o, d, Fl.Code.room(h), p, at.less(x, p, Fl.Code.room(h), Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Y.le.right(0n, Fl.Arm.room(j, r), Fl.Code.room(h), By.nat(Fl.Arm.room(j, r), a2 => Gc.Le(0n, a2), {==}, _ => {==})), big),
         (%Equal.sym(Nat, Vf.Tree.room(Sl.Tree.of(j, r)), Fl.Arm.room(j, r), Vf.tree.room(j, r)) : Sp.At(x, p, Nat.add(_, Fl.Code.room(h))); big), and.l(Fl.Atom.fits(a), Nat.is_le(Fl.Arm.room(j, r), left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left), Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits)))),
         +q => +at2 => code.sim(h, Nat.sub(left, Fl.Arm.room(j, r)), x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left), Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits))), q, at2),
         code.sim(o, left, x, fine, n, and.r(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))), Fl.Code.fits(o, left), and.l(Fl.Atom.fits(a) && Nat.is_le(Fl.Arm.room(j, r), left) && Fl.Code.fits(h, Nat.sub(left, Fl.Arm.room(j, r))) && Fl.Code.fits(o, left), Fl.Code.fits(d, left), fits)), p, at.less(x, p, Fl.Code.room(o), most, K.le.trans(Fl.Code.room(o), Nat.max(Fl.Code.room(o), Fl.Code.room(d)), most, max.l(Fl.Code.room(o), Fl.Code.room(d)), max.r(Nat.add(Fl.Arm.room(j, r), Fl.Code.room(h)), Nat.max(Fl.Code.room(o), Fl.Code.room(d)))), at)),

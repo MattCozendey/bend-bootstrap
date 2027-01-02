@@ -26,6 +26,7 @@ import ./known_terms.bend as KT
 import ./store_raw.bend as Rw
 import ./store_loose.bend as Lo
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # Terms are made
 # ==============
@@ -582,29 +583,14 @@ def new_or(+x: U32, +y: U32) -> {Mg.Ref.is_new(U32.or(x, y)) == Bool.or(Mg.Ref.i
   %Equal.sym(Bool, Mg.Ref.is_new(y), B.Top(y), B.is_top(y)) : {B.Top(U32.or(x, y)) == Bool.or(B.Top(x), _) : Bool}
   B.top_or(x, y)
 
-def old_bits(p: Bool, -q: Bool, -a: Bool, -b: Bool, h: {Bool.or(p, a) == True{} : Bool}, g: {Bool.or(q, b) == True{} : Bool}) -> {Bool.or(Bool.or(p, q), Bool.and(a, b)) == True{} : Bool}:
-  match p:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Bool, a, True{}, h) : {Bool.or(q, Bool.and(_, b)) == True{} : Bool}
-      g
-
 # of two numbers
 def old_or(+x: U32, +y: U32, -a: Bool, -b: Bool, h: {Bool.or(Mg.Ref.is_new(x), a) == True{} : Bool}, g: {Bool.or(Mg.Ref.is_new(y), b) == True{} : Bool}) -> {Bool.or(Mg.Ref.is_new(U32.or(x, y)), Bool.and(a, b)) == True{} : Bool}:
   %Equal.sym(Bool, Mg.Ref.is_new(U32.or(x, y)), Bool.or(Mg.Ref.is_new(x), Mg.Ref.is_new(y)), new_or(x, y)) : {Bool.or(_, Bool.and(a, b)) == True{} : Bool}
-  old_bits(Mg.Ref.is_new(x), Mg.Ref.is_new(y), a, b, h, g)
-
-def older_bits(p: Bool, -q: Bool, -k: Bool, h: {Bool.or(k, Bool.not(p)) == True{} : Bool}, g: {Bool.or(k, Bool.not(q)) == True{} : Bool}) -> {Bool.or(k, Bool.not(Bool.or(p, q))) == True{} : Bool}:
-  match p:
-    case True{}:
-      h
-    case False{}:
-      g
+  By.bool(Mg.Ref.is_new(x), p => @h2: {Bool.or(p, a) == True{} : Bool} -> {Bool.or(Bool.or(p, Mg.Ref.is_new(y)), Bool.and(a, b)) == True{} : Bool}, h2 => {==}, h2 => (%Equal.sym(Bool, a, True{}, h2) : {Bool.or(Mg.Ref.is_new(y), Bool.and(_, b)) == True{} : Bool}; g))(h)
 
 def older_or(+x: U32, +y: U32, -k: Bool, h: {Bool.or(k, Bool.not(Mg.Ref.is_new(x))) == True{} : Bool}, g: {Bool.or(k, Bool.not(Mg.Ref.is_new(y))) == True{} : Bool}) -> {Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(x, y)))) == True{} : Bool}:
   %Equal.sym(Bool, Mg.Ref.is_new(U32.or(x, y)), Bool.or(Mg.Ref.is_new(x), Mg.Ref.is_new(y)), new_or(x, y)) : {Bool.or(k, Bool.not(_)) == True{} : Bool}
-  older_bits(Mg.Ref.is_new(x), Mg.Ref.is_new(y), k, h, g)
+  By.bool(Mg.Ref.is_new(x), p => @h2: {Bool.or(k, Bool.not(p)) == True{} : Bool} -> {Bool.or(k, Bool.not(Bool.or(p, Mg.Ref.is_new(y)))) == True{} : Bool}, h2 => h2, h2 => g)(h)
 
 # a part that is 0
 def older_zero(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>) -> St.Older(c, 0):
@@ -612,20 +598,6 @@ def older_zero(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>) -> St.Older(c, 0):
     case Mk.Knows{x, e}:
       %e : {Bool.or(_, True{}) == True{} : Bool}
       Mk.or_true(x)
-
-def new_no(q: Bool, -r: Bool, h: {Bool.not(q) == True{} : Bool}, g: {Bool.or(q, r) == True{} : Bool}) -> {r == True{} : Bool}:
-  match q:
-    case True{}:
-      Ar.no({r == q : Bool}, h)
-    case False{}:
-      g
-
-def new_go(p: Bool, +q: Bool, -r: Bool, h: {Bool.or(p, Bool.not(q)) == True{} : Bool}, g: {Bool.or(q, r) == True{} : Bool}) -> {Bool.or(p, r) == True{} : Bool}:
-  match p:
-    case True{}:
-      {==}
-    case False{}:
-      new_no(q, r, h, g)
 
 # or with 0
 def old_right(+b: U32, -d: Bool, h: {Bool.or(Mg.Ref.is_new(b), d) == True{} : Bool}) -> {Bool.or(Mg.Ref.is_new(U32.or(b, 0)), d) == True{} : Bool}:
@@ -662,7 +634,7 @@ def built(
           Mg.Rowed{in, Equal.trans(U32, U32.shrn(B.Mask.of(q, l, ku), 27n), ku, S.Ref.kind(t), ek, Equal.sym(U32, S.Ref.kind(t), ku, km)),
             (%Equal.sym(U32, S.Mask.loose(B.Mask.of(q, l, ku)), l, em) : {S.Ref.loose(t) == U32.min(_, 3) : U32}; lm),
             (%Equal.sym(U32, S.Mask.loose(B.Mask.of(q, l, ku)), l, em) : {U32.to_nat(_) == Mg.Term.loose(X) : Nat}; nl),
-            new_go(Mg.Ref.is_new(t), Mg.Ref.is_new(U32.or(a, U32.or(b, c3))), Mg.Term.below(X, 0n), nw, bl)}}}
+            By.bool(Mg.Ref.is_new(t), p => @h: {Bool.or(p, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, c3))))) == True{} : Bool} -> {Bool.or(p, Mg.Term.below(X, 0n)) == True{} : Bool}, h => {==}, h => By.bool(Mg.Ref.is_new(U32.or(a, U32.or(b, c3))), q2 => @h2: {Bool.not(q2) == True{} : Bool} -> @g2: {Bool.or(q2, Mg.Term.below(X, 0n)) == True{} : Bool} -> {Mg.Term.below(X, 0n) == True{} : Bool}, h2 => g2 => Ar.no({Mg.Term.below(X, 0n) == True{} : Bool}, h2), h2 => g2 => g2)(h)(bl))(nw)}}}
 
 def build(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +c3: U32, +l: U32, -X: Bk.Term, hq: {S.Mask.keep(q) == q : U32}, kp: KindOk<k>,
@@ -740,47 +712,11 @@ def dep_fits(k: Nat) -> {N.fits(32n, Mg.Dep(k)) == True{} : Bool}:
     case 24n+j:
       {==}
 
-def two_row(
-  -c: St.Ctx, -w: Mg.Rows, +t: U32, +q: U32, +k: Nat, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hb: {Mg.Row.ab.ok(k, q, a, D) == True{} : Bool},
-  pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), g: Row<w, t, q, k, a, b, 0, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>
-) -> St.Is(c, w, t, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)):
-  match g:
-    case Row{+mm, +ek, eq, en, r}:
-      Mg.Is.ab{mm, a, b, 0, A, D, (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Form(_) == 3n : Nat}; f), r, pa, pb,
-        (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Row.ab.ok(_, mm, a, D) == True{} : Bool}; ab_named(k, mm, q, a, D, en, hb)),
-        (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Made2(St.Ctx.N(c), k, q, a, A, D) == Mg.Made2(St.Ctx.N(c), _, mm, a, A, D) : Bk.Term}; quan_two(k, St.Ctx.N(c), mm, q, a, A, D, eq, f))}
-
-def two_done(
-  -c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, +q: U32, +k: Nat, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, f: {Mg.Form(k) == 3n : Nat}, hb: {Mg.Row.ab.ok(k, q, a, D) == True{} : Bool},
-  pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), g: Built<c, w, m, r, q, k, a, b, 0, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>
-) -> Done<c, w, m, r, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
-  match g:
-    case Built.dead{w2, m2, e, ok, la, ol, el}:
-      Done.dead{w2, m2, e, ok, la, ol, el}
-    case Built.yes{w2, +m2, +t, e, ok, +la, ol, g}:
-      Done.yes{w2, m2, t, e, ok, la, ol, two_row(c, w2, t, q, k, a, b, A, D, f, hb, up(c, w, m, w2, m2, la, a, A, pa), up(c, w, m, w2, m2, la, b, D, pb), g)}
-
-def two_pair(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32},
-  pa: St.Is(c, w, a, A), pb: St.Is(c, w, b, D), oa: St.Older(c, a), ob: St.Older(c, b), na: Old(a, A), nb: Old(b, D), hb: {Mg.Row.ab.ok(k, q, a, D) == True{} : Bool},
-  -r: S.St & U32, l: Lo.Loosed<m, r, Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k)))>
-) -> Done<c, w, m, S.Mk.two.at(r, U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
-  match l:
-    case Lo.Loosed{+l, e, nl, fl}:
-      %Equal.sym(S.St & U32, r, (St.st(m), l), e) : Done<c, w, m, S.Mk.two.at(_, U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>
-      two_done(c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, 0, l), q, k, a, b, A, D, f, hb, pa, pb,
-        build(c, w, m, ok, k, q, a, b, 0, l, Mg.Made2(St.Ctx.N(c), k, q, a, A, D), hq, kind_ok(k, not7(k, 3n, f, {==})),
-          (%Equal.sym(Nat, Mg.Term.loose(Mg.Made2(St.Ctx.N(c), k, q, a, A, D)), Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k))), loose_two(k, St.Ctx.N(c), q, a, A, D, f)) : {U32.to_nat(l) == _ : Nat}; nl),
-          fl, older_or(a, U32.or(b, 0), St.Ctx.checks(c), oa, older_or(b, 0, St.Ctx.checks(c), ob, older_zero(c, Mk.knows(c, w, m, ok)))),
-          (%Equal.sym(Bool, Mg.Term.below(Mg.Made2(St.Ctx.N(c), k, q, a, A, D), 0n), Bool.and(Mg.Term.below(A, 0n), Mg.Term.below(D, 0n)), below_two(k, St.Ctx.N(c), q, a, A, D, 0n, f)) : {Bool.or(Mg.Ref.is_new(U32.or(a, U32.or(b, 0))), _) == True{} : Bool};
-           old_or(a, U32.or(b, 0), Mg.Term.below(A, 0n), Mg.Term.below(D, 0n), na, old_right(b, Mg.Term.below(D, 0n), nb)))))
-
 def two(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +k: Nat, +q: U32, +a: U32, +b: U32, +A: Bk.Term, +D: Bk.Term, +f: {Mg.Form(k) == 3n : Nat}, hq: {S.Mask.keep(q) == q : U32},
   +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, D), oa: St.Older(c, a), ob: St.Older(c, b), na: Old(a, A), nb: Old(b, D), hb: {Mg.Row.ab.ok(k, q, a, D) == True{} : Bool}
 ) -> Done<c, w, m, S.Mk.two(St.st(m), U.U(k), q, a, b, U.U(Mg.Dep(k))), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>:
-  two_pair(c, w, m, ok, k, q, a, b, A, D, f, hq, pa, pb, oa, ob, na, nb, hb, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))),
-    Lo.pair(m, a, b, Mg.Dep(k), dep_fits(k), Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)))
+  {\{Lo.Loosed: +l2 => e => nl => fl => (%Equal.sym(S.St & U32, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))), (St.st(m), l2), e) : Done<c, w, m, S.Mk.two.at(_, U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>; {\{Built.dead: w2 => m2 => e2 => ok2 => la => ol => el => Done.dead{w2, m2, e2, ok2, la, ol, el}; \{Built.yes: w2 => +m2 => +t => e2 => ok2 => +la => ol => g3 => Done.yes{w2, m2, t, e2, ok2, la, ol, {\{Row: +mm => +ek => eq => en => r2 => Mg.Is.ab{mm, a, b, 0, A, D, (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Form(_) == 3n : Nat}; f), r2, up(c, w, m, w2, m2, la, a, A, pa), up(c, w, m, w2, m2, la, b, D, pb), (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Row.ab.ok(_, mm, a, D) == True{} : Bool}; ab_named(k, mm, q, a, D, en, hb)), (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Made2(St.Ctx.N(c), k, q, a, A, D) == Mg.Made2(St.Ctx.N(c), _, mm, a, A, D) : Bk.Term}; quan_two(k, St.Ctx.N(c), mm, q, a, A, D, eq, f))}; \{}} : @g2: Row<w2, t, q, k, a, b, 0, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)> -> St.Is(c, w2, t, Mg.Made2(St.Ctx.N(c), k, q, a, A, D))}(g3)}; \{}}} : @g4: Built<c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, 0, l2), q, k, a, b, 0, Mg.Made2(St.Ctx.N(c), k, q, a, A, D)> -> Done<c, w, m, S.Mk(St.st(m), U.U(k), q, a, b, 0, l2), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>}(build(c, w, m, ok, k, q, a, b, 0, l2, Mg.Made2(St.Ctx.N(c), k, q, a, A, D), hq, kind_ok(k, not7(k, 3n, f, {==})), (%Equal.sym(Nat, Mg.Term.loose(Mg.Made2(St.Ctx.N(c), k, q, a, A, D)), Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k))), loose_two(k, St.Ctx.N(c), q, a, A, D, f)) : {U32.to_nat(l2) == _ : Nat}; nl), fl, older_or(a, U32.or(b, 0), St.Ctx.checks(c), oa, older_or(b, 0, St.Ctx.checks(c), ob, older_zero(c, Mk.knows(c, w, m, ok)))), (%Equal.sym(Bool, Mg.Term.below(Mg.Made2(St.Ctx.N(c), k, q, a, A, D), 0n), Bool.and(Mg.Term.below(A, 0n), Mg.Term.below(D, 0n)), below_two(k, St.Ctx.N(c), q, a, A, D, 0n, f)) : {Bool.or(Mg.Ref.is_new(U32.or(a, U32.or(b, 0))), _) == True{} : Bool}; old_or(a, U32.or(b, 0), Mg.Term.below(A, 0n), Mg.Term.below(D, 0n), na, old_right(b, Mg.Term.below(D, 0n), nb)))))); \{}} : @l3: Lo.Loosed<m, S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))), Mg.Most(Mg.Term.loose(A), Nat.sub(Mg.Term.loose(D), Mg.Dep(k)))> -> Done<c, w, m, S.Mk.two.at(S.Loose.pair(St.st(m), a, b, U.U(Mg.Dep(k))), U.U(k), q, a, b), Mg.Made2(St.Ctx.N(c), k, q, a, A, D)>}(Lo.pair(m, a, b, Mg.Dep(k), dep_fits(k), Mg.Term.loose(A), Mg.Term.loose(D), Lo.weigh(c, w, m, ok, a, A, pa), Lo.weigh(c, w, m, ok, b, D, pb)))
 
 # The names of a good state
 # -------------------------

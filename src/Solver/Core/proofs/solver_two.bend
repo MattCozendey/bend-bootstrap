@@ -13,6 +13,7 @@ import ./solver_split.bend as Q
 import ./solver_search.bend as Se
 import ./solver_halves.bend as H
 import ./solver_unseen.bend as U
+import ../../../Shared/proofs/split.bend as By
 
 # The search over a page break, and the looks of the first page
 # =============================================================
@@ -41,19 +42,11 @@ def Held(X: Type) -> Type:
 def To(-X: Type, +c: V.Compiled, +d: V.Compiled, +qs: List<&2, S.Question>, -Q: Se.Two(X)) -> Type:
   @c2: V.Compiled -> @d2: V.Compiled -> @held2: Held(X) -> Se.Keeps(c, c2, qs) -> U.Kin(c, c2) -> U.Kin(d, d2) -> U.Near(c2, d2) -> Q(u => _ => Se.Made(X, c2, held2, u), u => _ => Se.Made(X, d2, held2, u))
 
-def asked(-X: Type, r: X & List<&2, Pr.Proposal>, +c: V.Compiled, +d: V.Compiled, +ks: List<&2, List<&2, Word(8n)>>, +filled: List<&2, Sl.Choice>, -qs: List<&2, S.Question>, -Q: Se.Two(X), hg: @+ps: List<&2, Pr.Proposal> -> U.Near(T.Compiled.give(c, ks, ps), T.Compiled.give(d, ks, ps)), k: To(X, c, d, qs, Q)) ->
-  Q(u => _ => F.Step.asked(X, r, c, ks, filled, u), u => _ => F.Step.asked(X, r, d, ks, filled, u)):
-  match r:
-    case Tuple{x, +ps}:
-      +tc = T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(c), ks)), T.Turns.get(T.Compiled.turns(c), ks), ps)
-      +td = T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(d), ks)), T.Turns.get(T.Compiled.turns(d), ks), ps)
-      k(T.Compiled.give(c, ks, ps), T.Compiled.give(d, ks, ps), Some{F.Held{x, ks, filled}}, Se.keeps_with(c, tc, qs), U.kin_with(c, tc), U.kin_with(d, td), hg(ps))
-
 def ask(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, o: T.Order, held: Held(X), +c: V.Compiled, +d: V.Compiled, -qs: List<&2, S.Question>, -Q: Se.Two(X), hg: @+ps: List<&2, Pr.Proposal> -> U.Near(T.Compiled.give(c, Se.Order.ks(o), ps), T.Compiled.give(d, Se.Order.ks(o), ps)), k: To(X, c, d, qs, Q)) ->
   Q(u => y => H.Of(~X, ~make, ~edit, ~propose, ~steps, T.Next.ask{c, u, o}, c, held, y), u => y => H.Of(~X, ~make, ~edit, ~propose, ~steps, T.Next.ask{d, u, o}, d, held, y)):
   match o:
     case T.Order{+ks, +filled, holes, n, ds}:
-      asked(X, propose(F.Held.for(~X, ~make, ~edit, held, ks, filled, ds), holes, n), c, d, ks, filled, qs, Q, hg, k)
+      {\{Tuple: x => +ps2 => (+tc = T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(c), ks)), T.Turns.get(T.Compiled.turns(c), ks), ps2); +td = T.Turn.give(T.Turn.is_kept(T.Turns.get(T.Compiled.turns(d), ks)), T.Turns.get(T.Compiled.turns(d), ks), ps2); k(T.Compiled.give(c, ks, ps2), T.Compiled.give(d, ks, ps2), Some{F.Held{x, ks, filled}}, Se.keeps_with(c, tc, qs), U.kin_with(c, tc), U.kin_with(d, td), hg(ps2))); \{}} : @r2: X & List<&2, Pr.Proposal> -> Q(u3 => _ => F.Step.asked(X, r2, c, ks, filled, u3), u3 => _ => F.Step.asked(X, r2, d, ks, filled, u3))}(propose(F.Held.for(~X, ~make, ~edit, held, ks, filled, ds), holes, n))
 
 def took(+x: T.Trial, +c: V.Compiled, +t: V.Turn, +cs: List<&2, Sl.Choice>, +goals: List<&2, Bk.Def>, +step: Nat, -rest: List<&2, V.Try>, +i: S.Instance) -> U.Kin(c, T.Compiled.tried(x, c, t, cs, goals, step, rest, i)):
   U.kin_judged(T.Trial.judge(x, T.Turn.ks(t), i, T.Turn.stay(t), T.Turn.split(t)), c, T.Turn.rest(t, rest), cs, goals, step)
@@ -158,20 +151,6 @@ type Room<-u: U32, -more: Bool, -m1: Nat, -m2: Nat> is Data:
   Room.goes{em: {U32.is_lt(0, u) == more : Bool}, h1: Is(Nat.is_le(U32.to_nat(u), m1)), h2: Is(Nat.is_le(U32.to_nat(u), m2))}
   Room.stops{h: No(more)}
 
-def left_room(+u: U32, +u2: U32, -more: Bool, +m1: Nat, +m2: Nat, l: Left<u, u2, more>, h1: Is(Nat.is_le(U32.to_nat(u), 1n+m1)), h2: Is(Nat.is_le(U32.to_nat(u), 1n+m2))) -> Room<u2, more, m1, m2>:
-  match l:
-    case Left.goes{em, +le}:
-      Room.goes{em, K.le.trans(1n+U32.to_nat(u2), U32.to_nat(u), 1n+m1, le, h1), K.le.trans(1n+U32.to_nat(u2), U32.to_nat(u), 1n+m2, le, h2)}
-    case Left.stops{h}:
-      Room.stops{h}
-
-def now_near(b: Bool, -asks: Asks(), +c: V.Compiled, +d: V.Compiled, +qs: List<&2, S.Question>, n: U.Near(c, d)) -> {F.Asks.now(b, asks, c, qs) == F.Asks.now(b, asks, d, qs) : Asks()}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      U.near_asks(c, d, qs, n)
-
 # the steps of c and of d come to the same, with any number of steps that the fuel can pay
 def near_run(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m1: Nat, m2: Nat, more: Bool, +qs: List<&2, S.Question>, +asks: Asks(), +n: Nat, +c: V.Compiled, +d: V.Compiled, held: Held(X), +u: U32, -R: F.Step<X> -> F.Step<X> -> Type, room: Room<u, more, m1, m2>, +nr: U.Near(c, d), fin: Fin(X, c, d, R)) ->
   R(H.Go(~X, ~make, ~edit, ~propose, ~steps, m1, qs, asks, n, F.Step{c, held, u, more}), H.Go(~X, ~make, ~edit, ~propose, ~steps, m2, qs, asks, n, F.Step{d, held, u, more})):
@@ -189,10 +168,10 @@ def near_run(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
       +asks2 = F.Asks.now(Nat.is_eq(n, now), asks, c, qs)
       %U.near_found(c, d, nr) :
         R(H.Go(~X, ~make, ~edit, ~propose, ~steps, m1, qs, asks2, now, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, asks2, u)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m2, qs, F.Asks.now(Nat.is_eq(n, _), asks, d, qs), _, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, d, held, F.Asks.now(Nat.is_eq(n, _), asks, d, qs), u)))
-      %now_near(Nat.is_eq(n, now), asks, c, d, qs, nr) :
+      %By.bool(Nat.is_eq(n, now), b => {F.Asks.now(b, asks, c, qs) == F.Asks.now(b, asks, d, qs) : Asks()}, {==}, U.near_asks(c, d, qs, nr)) :
         R(H.Go(~X, ~make, ~edit, ~propose, ~steps, m1, qs, asks2, now, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, asks2, u)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m2, qs, _, now, F.Step.go(~X, ~make, ~edit, ~propose, ~steps, d, held, _, u)))
       each(~X, ~make, ~edit, ~propose, ~steps, c, d, held, asks2, u, x => y => R(H.Go(~X, ~make, ~edit, ~propose, ~steps, m1, qs, asks2, now, x), H.Go(~X, ~make, ~edit, ~propose, ~steps, m2, qs, asks2, now, y)), nr,
-        +c2 => +d2 => held2 => +u2 => more2 => kc => kd => +n2 => l => near_run(~X, ~make, ~edit, ~propose, ~steps, m1, m2, more2, qs, asks2, now, c2, d2, held2, u2, R, left_room(u, u2, more2, m1, m2, l, h1, h2), n2, fin_then(X, c, d, c2, d2, R, kc, kd, fin)))
+        +c2 => +d2 => held2 => +u2 => more2 => kc => kd => +n2 => l => near_run(~X, ~make, ~edit, ~propose, ~steps, m1, m2, more2, qs, asks2, now, c2, d2, held2, u2, R, {\{Left.goes: em2 => +le => Room.goes{em2, K.le.trans(1n+U32.to_nat(u2), U32.to_nat(u), 1n+m1, le, h1), K.le.trans(1n+U32.to_nat(u2), U32.to_nat(u), 1n+m2, le, h2)}; \{Left.stops: h3 => Room.stops{h3}; \{}}} : @l2: Left<u, u2, more2> -> Room<u2, more2, m1, m2>}(l), n2, fin_then(X, c, d, c2, d2, R, kc, kd, fin)))
 
 # What is left for the second part
 # --------------------------------

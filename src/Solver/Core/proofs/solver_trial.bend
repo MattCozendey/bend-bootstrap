@@ -32,6 +32,7 @@ import ./solver_plain.bend as Pl
 import ./solver_run.bend as Rn
 import ./solver_shelf.bend as Sf
 import ./solver_whole.bend as Wh
+import ../../../Shared/proofs/split.bend as By
 
 # What the core says of a try
 # ===========================
@@ -39,42 +40,20 @@ import ./solver_whole.bend as Wh
 def Is(b: Bool) -> Data:
   {b == True{} : Bool}
 
-# Each def of the book but the heads has a 1
-# ------------------------------------------
-
-def why_head(b: Bool, c: Bool, +j: Nat, +n: Fi.Name(), +w: Word(8n), +more: List<&2, V.Why>, +rest: List<&2, V.Why>, +heads: Fi.Names(), +k: Fi.Name(), +eb: {Sd.Name.is_eq(n, k) == b : Bool}, +ec: {Th.Names.has(heads, n) == c : Bool}, hn: Is(T.Whys.none(T.Whys.out.if(c, V.Why{j, n, w}, rest))), h: Is(Bool.or(b, Rn.Whys.has(more, k))),
-  go: Is(T.Whys.none(rest)) -> Is(Rn.Whys.has(more, k)) -> Pl.Has(heads, k)) -> Pl.Has(heads, k):
-  match b c:
-    case _ False{}:
-      K.ff(Pl.Has(heads, k), hn)
-    case True{} True{}:
-      %Np.name.eq(n, k, eb) : Pl.Has(heads, _)
-      ec
-    case False{} True{}:
-      go(hn, h)
-
 # with nothing left of what was refused, all of it are heads
 def none_head(why: List<&2, V.Why>, +heads: Fi.Names(), +k: Fi.Name(), hn: Is(T.Whys.none(T.Whys.out(why, heads))), h: Is(Rn.Whys.has(why, k))) -> Pl.Has(heads, k):
   match why:
     case Nil{}:
       K.ff(Pl.Has(heads, k), h)
     case Con{V.Why{+j, +n, +w}, +more}:
-      why_head(Sd.Name.is_eq(n, k), Th.Names.has(heads, n), j, n, w, more, T.Whys.out(more, heads), heads, k, {==}, {==}, hn, h, x => y => none_head(more, heads, k, x, y))
-
-def left_here(b: Bool, +j: Fi.Name(), +hs: Fi.Names(), +k: Fi.Name(), +rest: Fi.Names(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, ec: {Th.Names.has(hs, j) == False{} : Bool}, h: Is(Bool.or(b, Th.Names.has(rest, k))), go: Pl.Has(rest, k) -> Pl.Not(hs, k)) -> Pl.Not(hs, k):
-  match b:
-    case True{}:
-      %Np.name.eq(j, k, eb) : Pl.Not(hs, _)
-      ec
-    case False{}:
-      go(h)
+      By.bool.of(Sd.Name.is_eq(n, k), b => @hn2: Is(T.Whys.none(T.Whys.out.if(Th.Names.has(heads, n), V.Why{j, n, w}, T.Whys.out(more, heads)))) -> @h2: Is(Bool.or(b, Rn.Whys.has(more, k))) -> Pl.Has(heads, k), +eb => By.bool.of(Th.Names.has(heads, n), c => @hn2: Is(T.Whys.none(T.Whys.out.if(c, V.Why{j, n, w}, T.Whys.out(more, heads)))) -> @h2: Is(Bool.or(True{}, Rn.Whys.has(more, k))) -> Pl.Has(heads, k), +ec => hn2 => h2 => (%Np.name.eq(n, k, eb) : Pl.Has(heads, _); ec), +ec => hn2 => h2 => K.ff(Pl.Has(heads, k), hn2)), +eb => By.bool.of(Th.Names.has(heads, n), c => @hn2: Is(T.Whys.none(T.Whys.out.if(c, V.Why{j, n, w}, T.Whys.out(more, heads)))) -> @h2: Is(Bool.or(False{}, Rn.Whys.has(more, k))) -> Pl.Has(heads, k), +ec => hn2 => h2 => none_head(more, heads, k, hn2, h2), +ec => hn2 => h2 => K.ff(Pl.Has(heads, k), hn2)))(hn)(h)
 
 def left_not_if(b: Bool, c: Bool, +j: Fi.Name(), +hs: Fi.Names(), +k: Fi.Name(), +rest: Fi.Names(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, ec: {Th.Names.has(hs, j) == c : Bool}, h: Pl.Has(V.Names.left.if(c, j, rest), k), go: Pl.Has(rest, k) -> Pl.Not(hs, k)) -> Pl.Not(hs, k):
   match c:
     case True{}:
       go(h)
     case False{}:
-      left_here(b, j, hs, k, rest, eb, ec, (%eb : Is(Bool.or(_, Th.Names.has(rest, k))); h), go)
+      By.bool(b, b2 => @+eb2: {Sd.Name.is_eq(j, k) == b2 : Bool} -> @h2: Is(Bool.or(b2, Th.Names.has(rest, k))) -> Pl.Not(hs, k), +eb2 => h2 => (%Np.name.eq(j, k, eb2) : Pl.Not(hs, _); ec), +eb2 => h2 => go(h2))(eb)((%eb : Is(Bool.or(_, Th.Names.has(rest, k))); h))
 
 # a name that is left is none of the names hs
 def left_not(ks: Fi.Names(), +hs: Fi.Names(), +k: Fi.Name(), h: Pl.Has(V.Names.left(ks, hs), k)) -> Pl.Not(hs, k):
@@ -84,29 +63,15 @@ def left_not(ks: Fi.Names(), +hs: Fi.Names(), +k: Fi.Name(), h: Pl.Has(V.Names.l
     case Con{+j, +rest}:
       left_not_if(Sd.Name.is_eq(j, k), Th.Names.has(hs, j), j, hs, k, V.Names.left(rest, hs), {==}, {==}, h, x => left_not(rest, hs, k, x))
 
-def left_in_if(c: Bool, +j: Fi.Name(), +hs: Fi.Names(), +rest: Fi.Names(), +ks: Fi.Names(), h: Pl.In(rest, ks)) -> Pl.In(V.Names.left.if(c, j, rest), Con{j, ks}):
-  match c:
-    case True{}:
-      Pb.within_more(rest, ks, j, h)
-    case False{}:
-      K.and.i(Th.Names.has(Con{j, ks}, j), Th.Names.within(rest, Con{j, ks}), Jb.has_first(j, ks), Pb.within_more(rest, ks, j, h))
-
 def left_in(ks: Fi.Names(), +hs: Fi.Names()) -> Pl.In(V.Names.left(ks, hs), ks):
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      left_in_if(Th.Names.has(hs, j), j, hs, V.Names.left(rest, hs), rest, left_in(rest, hs))
-
-def name_of(m: Maybe<&2, Bk.Def>, d: Bk.Def) -> Fi.Name():
-  match m:
-    case Some{x}:
-      L.Def.name(x)
-    case None{}:
-      L.Def.name(d)
+      By.bool(Th.Names.has(hs, j), c => Pl.In(V.Names.left.if(c, j, V.Names.left(rest, hs)), Con{j, rest}), Pb.within_more(V.Names.left(rest, hs), rest, j, left_in(rest, hs)), K.and.i(Th.Names.has(Con{j, rest}, j), Th.Names.within(V.Names.left(rest, hs), Con{j, rest}), Jb.has_first(j, rest), Pb.within_more(V.Names.left(rest, hs), rest, j, left_in(rest, hs))))
 
 def same_name(-ds: Fi.Defs(), -i: Nat, +d: Bk.Def, +e: Bk.Def, a: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, b: {List.get(&2, Bk.Def, ds, i) == Some{e} : Maybe<&2, Bk.Def>}) -> {L.Def.name(d) == L.Def.name(e) : Fi.Name()}:
-  Equal.cong(Maybe<&2, Bk.Def>, Fi.Name(), m => name_of(m, d), Some{d}, Some{e}, Equal.trans(Maybe<&2, Bk.Def>, Some{d}, List.get(&2, Bk.Def, ds, i), Some{e}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{d}, a), b))
+  Equal.cong(Maybe<&2, Bk.Def>, Fi.Name(), m => By.maybe(Bk.Def, m, m2 => Fi.Name(), L.Def.name(d), x => L.Def.name(x)), Some{d}, Some{e}, Equal.trans(Maybe<&2, Bk.Def>, Some{d}, List.get(&2, Bk.Def, ds, i), Some{e}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, i), Some{d}, a), b))
 
 def neither(a: Bool, b: Bool, -G: Type, h: Is(Bool.or(a, b)), ha: {a == False{} : Bool}, hb: {b == False{} : Bool}) -> G:
   match a b:
@@ -117,32 +82,6 @@ def neither(a: Bool, b: Bool, -G: Type, h: Is(Bool.or(a, b)), ha: {a == False{} 
     case False{} False{}:
       K.ff(G, h)
 
-# old: the names that the core was not asked for
-def judged_found(-ds: Fi.Defs(), +old: Fi.Names(), -why: List<&2, V.Why>, -i: Nat, +d: Bk.Def, +heads: Fi.Names(), +z: Fi.Names(), at: {List.get(&2, Bk.Def, ds, i) == Some{d} : Maybe<&2, Bk.Def>}, +nh: Pl.Not(heads, L.Def.name(d)), nz: Pl.Not(z, L.Def.name(d)),
-  ho: Pl.In(old, Pl.Join(heads, z)), hw: Is(Rn.Whys.has(why, L.Def.name(d))) -> Pl.Has(heads, L.Def.name(d)), j: Rn.Judged<ds, V.Marks.of(old), why, i>) -> L.Found<ds, i>:
-  match j:
-    case Rn.Judged.one{f}:
-      f
-    case Rn.Judged.held{+e, get, h}:
-      neither(Th.Names.has(heads, L.Def.name(d)), Th.Names.has(z, L.Def.name(d)), L.Found<ds, i>,
-        (%Pl.join_has(heads, z, L.Def.name(d)) : Is(_)
-          Pk.within_has(old, Pl.Join(heads, z), L.Def.name(d), ho, (%Ck.marks(old, L.Def.name(d)) : Is(_); %same_name(ds, i, e, d, get, at) : Is(Y.Marks.has(_, V.Marks.of(old))); h))), nh, nz)
-    case Rn.Judged.no{+e, get, h}:
-      Fi.not_true(L.Found<ds, i>, Th.Names.has(heads, L.Def.name(d)), nh, hw((%same_name(ds, i, e, d, get, at) : Is(Rn.Whys.has(why, _)); h)))
-
-def found_if(b: Bool, -ds: Fi.Defs(), -i: Nat, go: Is(b) -> L.Found<ds, i>) -> Sp.Found.if(b, ds, i):
-  match b:
-    case True{}:
-      go({==})
-    case False{}:
-      Unit{}
-
-def found_at(+ds: Fi.Defs(), +old: Fi.Names(), +why: List<&2, V.Why>, +heads: Fi.Names(), +z: Fi.Names(), +ns: Fi.Names(), +i: Nat, +k: Fi.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +at: {List.get(&2, Bk.Def, ds, i) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, ho: Pl.In(old, Pl.Join(heads, z)), hn: Is(T.Whys.none(T.Whys.out(why, heads))),
-  js: Rn.AllJudged(ds, V.Marks.of(old), why, List.length(&2, Bk.Def, ds)), +h: Pl.Has(V.Names.left(V.Names.left(ns, heads), z), k)) -> L.Found<ds, i>:
-  +l = V.Names.left(ns, heads)
-  judged_found(ds, old, why, i, Bk.Def{k, T, v, o}, heads, z, at, left_not(ns, heads, k, Pk.within_has(V.Names.left(l, z), l, k, left_in(l, z), h)), left_not(l, z, k, h), ho, x => none_head(why, heads, k, hn, x),
-    Cr.judged_at(List.length(&2, Bk.Def, ds), ds, V.Marks.of(old), why, js, i, Lp.get_lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at)))
-
 def founds(+ds: Fi.Defs(), rest: Fi.Defs(), +old: Fi.Names(), +why: List<&2, V.Why>, +heads: Fi.Names(), +z: Fi.Names(), +ns: Fi.Names(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Fi.Defs()}, +ho: Pl.In(old, Pl.Join(heads, z)), +hn: Is(T.Whys.none(T.Whys.out(why, heads))), +js: Rn.AllJudged(ds, V.Marks.of(old), why, List.length(&2, Bk.Def, ds))) ->
   Sp.Founds.in(ds, V.Names.left(V.Names.left(ns, heads), z), i, rest):
   match rest:
@@ -151,7 +90,7 @@ def founds(+ds: Fi.Defs(), rest: Fi.Defs(), +old: Fi.Names(), +why: List<&2, V.W
     case Con{Bk.Def{+k, +T, +v, +o}, +r}:
       +at = Pp.drop_get(ds, i, Bk.Def{k, T, v, o}, r, e)
       Sp.And{
-        found_if(Th.Names.has(V.Names.left(V.Names.left(ns, heads), z), k), ds, i, h => found_at(ds, old, why, heads, z, ns, i, k, T, v, o, at, ho, hn, js, h)),
+        By.bool(Th.Names.has(V.Names.left(V.Names.left(ns, heads), z), k), b => @go: (Is(b) -> L.Found<ds, i>) -> Sp.Found.if(b, ds, i), go => go({==}), go => Unit{})(+h => (+l = V.Names.left(ns, heads); {\{Rn.Judged.one: f => f; \{Rn.Judged.held: +e2 => get => h2 => neither(Th.Names.has(heads, L.Def.name(Bk.Def{k, T, v, o})), Th.Names.has(z, L.Def.name(Bk.Def{k, T, v, o})), L.Found<ds, i>, (%Pl.join_has(heads, z, L.Def.name(Bk.Def{k, T, v, o})) : Is(_) Pk.within_has(old, Pl.Join(heads, z), L.Def.name(Bk.Def{k, T, v, o}), ho, (%Ck.marks(old, L.Def.name(Bk.Def{k, T, v, o})) : Is(_); %same_name(ds, i, e2, Bk.Def{k, T, v, o}, get, at) : Is(Y.Marks.has(_, V.Marks.of(old))); h2))), left_not(ns, heads, k, Pk.within_has(V.Names.left(l, z), l, k, left_in(l, z), h)), left_not(l, z, k, h)); \{Rn.Judged.no: +e2 => get => h2 => Fi.not_true(L.Found<ds, i>, Th.Names.has(heads, L.Def.name(Bk.Def{k, T, v, o})), left_not(ns, heads, k, Pk.within_has(V.Names.left(l, z), l, k, left_in(l, z), h)), none_head(why, heads, k, hn, (%same_name(ds, i, e2, Bk.Def{k, T, v, o}, get, at) : Is(Rn.Whys.has(why, _)); h2))); \{}}}} : @j2: Rn.Judged<ds, V.Marks.of(old), why, i> -> L.Found<ds, i>}(Cr.judged_at(List.length(&2, Bk.Def, ds), ds, V.Marks.of(old), why, js, i, Lp.get_lt(Bk.Def, ds, i, Bk.Def{k, T, v, o}, at))))),
         founds(ds, r, old, why, heads, z, ns, 1n+i, Pa.drop_next(ds, i, Bk.Def{k, T, v, o}, r, e), ho, hn, js)}
 
 # A try and its book
@@ -195,39 +134,19 @@ def Shelf.now(+i: D.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(),
       Sp.For.with{x0, Filled(i, w), all, new, sf, (%Equal.sym(Fi.Names(), Sl.Defs.names(Filled(i, w)), Own(i), Fd.names_fill(i, w)) : Pl.In(Sh.Choices.names(all), _); Pl.in_two(Sh.Choices.names(all), Sl.Instance.open(i), Own(i), ha, hw)),
         (%Equal.sym(Fi.Names(), Sl.Defs.names(Filled(i, w)), Own(i), Fd.names_fill(i, w)) : Pl.In(Sh.News.places(new), _); hp), {==}, {==}}
 
-def in_within_if(b: Bool, +k: Fi.Name(), +rest: Fi.Names(), +js: Fi.Names(), hk: Pl.Has(js, k), h: Pl.In(rest, js)) -> Pl.In(V.Names.left.if(b, k, rest), js):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      K.and.i(Th.Names.has(js, k), Th.Names.within(rest, js), hk, h)
-
 def in_within(ks: Fi.Names(), +p: V.Part, +js: Fi.Names(), +h: Pl.In(ks, js)) -> Pl.In(T.Names.in(ks, p), js):
   match ks:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      in_within_if(Bool.not(V.Part.has(p, k)), k, T.Names.in(rest, p), js, K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), h), in_within(rest, p, js, K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), h)))
-
-def in_has_if(b: Bool, c: Bool, +j: Fi.Name(), +k: Fi.Name(), +rest: Fi.Names(), +p: V.Part, +eb: {Sd.Name.is_eq(j, k) == b : Bool}, +ec: {V.Part.has(p, j) == c : Bool}, hp: Is(V.Part.has(p, k)), h: Is(Bool.or(b, Th.Names.has(rest, k))), go: Pl.Has(rest, k) -> Pl.Has(T.Names.in(rest, p), k)) ->
-  Pl.Has(V.Names.left.if(Bool.not(c), j, T.Names.in(rest, p)), k):
-  match b c:
-    case False{} False{}:
-      go(h)
-    case False{} True{}:
-      Fi.later(Sd.Name.is_eq(j, k), Th.Names.has(T.Names.in(rest, p), k), go(h))
-    case True{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : Is(Bool.or(_, Th.Names.has(T.Names.in(rest, p), k)))
-      {==}
-    case True{} False{}:
-      Fi.not_true(Pl.Has(T.Names.in(rest, p), k), V.Part.has(p, j), ec, (%Equal.sym(Fi.Name(), j, k, Np.name.eq(j, k, eb)) : Is(V.Part.has(p, _)); hp))
+      By.bool(Bool.not(V.Part.has(p, k)), b => Pl.In(V.Names.left.if(b, k, T.Names.in(rest, p)), js), in_within(rest, p, js, K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), h)), K.and.i(Th.Names.has(js, k), Th.Names.within(T.Names.in(rest, p), js), K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), h), in_within(rest, p, js, K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), h))))
 
 def in_has(ks: Fi.Names(), +p: V.Part, +k: Fi.Name(), +hp: Is(V.Part.has(p, k)), h: Pl.Has(ks, k)) -> Pl.Has(T.Names.in(ks, p), k):
   match ks:
     case Nil{}:
       K.ff(Pl.Has(ks, k), h)
     case Con{+j, +rest}:
-      in_has_if(Sd.Name.is_eq(j, k), V.Part.has(p, j), j, k, rest, p, {==}, {==}, hp, h, x => in_has(rest, p, k, hp, x))
+      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: Is(Bool.or(b, Th.Names.has(rest, k))) -> Pl.Has(V.Names.left.if(Bool.not(V.Part.has(p, j)), j, T.Names.in(rest, p)), k), +eb => By.bool.of(V.Part.has(p, j), c => @h2: Is(Bool.or(True{}, Th.Names.has(rest, k))) -> Pl.Has(V.Names.left.if(Bool.not(c), j, T.Names.in(rest, p)), k), +ec => h2 => (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : Is(Bool.or(_, Th.Names.has(T.Names.in(rest, p), k))); {==}), +ec => h2 => Fi.not_true(Pl.Has(T.Names.in(rest, p), k), V.Part.has(p, j), ec, (%Equal.sym(Fi.Name(), j, k, Np.name.eq(j, k, eb)) : Is(V.Part.has(p, _)); hp))), +eb => By.bool.of(V.Part.has(p, j), c => @h2: Is(Bool.or(False{}, Th.Names.has(rest, k))) -> Pl.Has(V.Names.left.if(Bool.not(c), j, T.Names.in(rest, p)), k), +ec => h2 => Fi.later(Sd.Name.is_eq(j, k), Th.Names.has(T.Names.in(rest, p), k), in_has(rest, p, k, hp, h2)), +ec => h2 => in_has(rest, p, k, hp, h2)))(h)
 
 def join_in(a: Fi.Names(), +b: Fi.Names(), +js: Fi.Names(), +ha: Pl.In(a, js), hb: Pl.In(b, js)) -> Pl.In(Pl.Join(a, b), js):
   match a:
@@ -236,22 +155,9 @@ def join_in(a: Fi.Names(), +b: Fi.Names(), +js: Fi.Names(), +ha: Pl.In(a, js), h
     case Con{+k, +rest}:
       K.and.i(Th.Names.has(js, k), Th.Names.within(Pl.Join(rest, b), js), K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), ha), join_in(rest, b, js, K.and.r(Th.Names.has(js, k), Th.Names.within(rest, js), ha), hb))
 
-def left_join(+i: D.Instance, +all: Fi.Choices(), +new: Fi.News()) -> Pl.In(Left(i, all, new), Pl.Join(Sl.Instance.open(i), Sh.News.names(new))):
-  +l = V.Names.left(Sl.Instance.open(i), Sh.Choices.names(all))
-  join_in(l, Sh.News.names(new), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), Pl.in_two(l, Sl.Instance.open(i), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), left_in(Sl.Instance.open(i), Sh.Choices.names(all)), Pl.in_l(Sl.Instance.open(i), Sh.News.names(new))),
-    Pl.in_r(Sl.Instance.open(i), Sh.News.names(new)))
-
 # what the core gets
 def Tb(+i: D.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +plain: Bool) -> Fi.Defs():
   Pl.Book(Dw(i, w, all, new), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks)), plain)
-
-def try_ok(+i: D.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +new: Fi.News(), +ks: Fi.Names(), +b: Base<i, w, x0, all, new>) ->
-  Pl.Try<Filled(i, w), all, new, Sl.Instance.open(i), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks))>:
-  match b:
-    case Base{_, _, ha, _, _, hn}:
-      +c = Cs(x0, all, new, ks)
-      Pl.Try{ha, (%Equal.sym(Fi.Names(), Sl.Defs.names(Filled(i, w)), Own(i), Fd.names_fill(i, w)) : Pl.Apart(Sh.News.names(new), _); hn), Pt.closed(X1(x0, all, new), Dw(i, w, all, new), Shelf.now(i, w, x0, all, new, b), Asked(ks, new)),
-        in_within(Left(i, all, new), V.Part.of(c), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), left_join(i, all, new))}
 
 # What was accepted before
 # ------------------------
@@ -262,31 +168,6 @@ def Plain(+i: D.Instance, +ps: List<&2, V.Part>) -> List<&2, V.Part>:
 def Known(+i: D.Instance, +ps: List<&2, V.Part>, +c: Fi.Names(), step: Nat) -> V.Part:
   V.Part.known(step, Plain(i, ps), Nm.Trie.empty{}, V.Part.of(c))
 
-def ones_empty(+k: Fi.Name()) -> {O.Ones.has(Nm.Trie.empty{}, k) == False{} : Bool}:
-  {==}
-
-def known_if(b: Bool, +k: Fi.Name(), +rest: Fi.Names(), +to: Fi.Names(), hk: Is(b) -> Pl.Has(to, k), h: Pl.In(rest, to)) -> Pl.In(V.Names.known.if(b, k, rest), to):
-  match b:
-    case True{}:
-      K.and.i(Th.Names.has(to, k), Th.Names.within(rest, to), hk({==}), h)
-    case False{}:
-      h
-
-def no_ones(b: Bool, +k: Fi.Name(), h: Is(Bool.or(b, O.Ones.has(Nm.Trie.empty{}, k)))) -> Is(b):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff(Is(b), (%Equal.sym(Bool, O.Ones.has(Nm.Trie.empty{}, k), b, ones_empty(k)) : Is(_); h))
-
-def old_name(b: Bool, +i: D.Instance, +w: Fi.World(), +all: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +c: Fi.Names(), +k: Fi.Name(), +eb: {Th.Names.has(Sh.News.names(new), k) == b : Bool}, +hc: Pl.In(c, Sl.Defs.names(Dw(i, w, all, new))), +hk: Pl.Has(c, k), hu: Pl.Has(Pl.U(Plain(i, ps)), k)) ->
-  Pl.Has(Pl.Join(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c)), k):
-  match b:
-    case True{}:
-      Pl.join_l(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c), k, in_has(Left(i, all, new), V.Part.of(c), k, (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : Is(_); hk), Pl.join_r(V.Names.left(Sl.Instance.open(i), Sh.Choices.names(all)), Sh.News.names(new), k, eb)))
-    case False{}:
-      Pl.join_r(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c), k, Pk.meet_has(Sl.Defs.names(Filled(i, w)), Pk.Meet(Pl.U(Plain(i, ps)), c), k, Fi.names_back(Filled(i, w), all, new, k, eb, Pk.within_has(c, Sl.Defs.names(Dw(i, w, all, new)), k, hc, hk)), Pk.meet_has(Pl.U(Plain(i, ps)), c, k, hu, hk)))
-
 def old_all(js: Fi.Names(), +i: D.Instance, +w: Fi.World(), +all: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +c: Fi.Names(), +hc: Pl.In(c, Sl.Defs.names(Dw(i, w, all, new))), +hj: Pl.In(js, c), +hp: Pl.Parts.In(Dw(i, w, all, Nil{}), Plain(i, ps))) ->
   Pl.In(V.Names.known(js, Plain(i, ps), Nm.Trie.empty{}), Pl.Join(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c))):
   match js:
@@ -294,17 +175,7 @@ def old_all(js: Fi.Names(), +i: D.Instance, +w: Fi.World(), +all: Fi.Choices(), 
       {==}
     case Con{+k, +rest}:
       +to = Pl.Join(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c))
-      known_if(Bool.or(V.Parts.has(Plain(i, ps), k), O.Ones.has(Nm.Trie.empty{}, k)), k, V.Names.known(rest, Plain(i, ps), Nm.Trie.empty{}), to,
-        h => old_name(Th.Names.has(Sh.News.names(new), k), i, w, all, new, ps, c, k, {==}, hc, K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), hj), Pl.u_has(Plain(i, ps), Dw(i, w, all, Nil{}), k, hp, no_ones(V.Parts.has(Plain(i, ps), k), k, h))),
-        old_all(rest, i, w, all, new, ps, c, hc, K.and.r(Th.Names.has(c, k), Th.Names.within(rest, c), hj), hp))
-
-def old_in(step: Nat, +i: D.Instance, +w: Fi.World(), +all: Fi.Choices(), +new: Fi.News(), +ps: List<&2, V.Part>, +c: Fi.Names(), hc: Pl.In(c, Sl.Defs.names(Dw(i, w, all, new))), hp: Pl.Parts.In(Dw(i, w, all, Nil{}), Plain(i, ps))) ->
-  Pl.In(Sp.Part.ks(Known(i, ps, c, step)), Pl.Join(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c))):
-  match step:
-    case 0n:
-      old_all(c, i, w, all, new, ps, c, hc, Pb.within_self(c), hp)
-    case 1n+_:
-      {==}
+      By.bool(Bool.or(V.Parts.has(Plain(i, ps), k), O.Ones.has(Nm.Trie.empty{}, k)), b => @hk: (Is(b) -> Pl.Has(to, k)) -> Pl.In(V.Names.known.if(b, k, V.Names.known(rest, Plain(i, ps), Nm.Trie.empty{})), to), hk => K.and.i(Th.Names.has(to, k), Th.Names.within(V.Names.known(rest, Plain(i, ps), Nm.Trie.empty{}), to), hk({==}), old_all(rest, i, w, all, new, ps, c, hc, K.and.r(Th.Names.has(c, k), Th.Names.within(rest, c), hj), hp)), hk => old_all(rest, i, w, all, new, ps, c, hc, K.and.r(Th.Names.has(c, k), Th.Names.within(rest, c), hj), hp))(h => By.bool.of(Th.Names.has(Sh.News.names(new), k), b3 => Pl.Has(Pl.Join(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c)), k), +eb => Pl.join_l(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c), k, in_has(Left(i, all, new), V.Part.of(c), k, (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(c)), Th.Names.has(c, k), Ck.marks(c, k)) : Is(_); K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), hj)), Pl.join_r(V.Names.left(Sl.Instance.open(i), Sh.Choices.names(all)), Sh.News.names(new), k, eb))), +eb => Pl.join_r(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c), k, Pk.meet_has(Sl.Defs.names(Filled(i, w)), Pk.Meet(Pl.U(Plain(i, ps)), c), k, Fi.names_back(Filled(i, w), all, new, k, eb, Pk.within_has(c, Sl.Defs.names(Dw(i, w, all, new)), k, hc, K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), hj))), Pk.meet_has(Pl.U(Plain(i, ps)), c, k, Pl.u_has(Plain(i, ps), Dw(i, w, all, Nil{}), k, hp, By.bool(V.Parts.has(Plain(i, ps), k), b2 => @h2: Is(Bool.or(b2, O.Ones.has(Nm.Trie.empty{}, k))) -> Is(b2), h2 => {==}, h2 => K.ff(Is(False{}), (%Equal.sym(Bool, O.Ones.has(Nm.Trie.empty{}, k), False{}, {==}) : Is(_); h2)))(h)), K.and.l(Th.Names.has(c, k), Th.Names.within(rest, c), hj))))))
 
 def known_marked(step: Nat, +i: D.Instance, +ps: List<&2, V.Part>, +c: Fi.Names()) -> {Rn.Part.s(Known(i, ps, c, step)) == V.Marks.of(Sp.Part.ks(Known(i, ps, c, step))) : Nm.Trie<Bool>}:
   match step:
@@ -344,7 +215,7 @@ def whole(+i: D.Instance, +w: Fi.World(), +x0: Sh.Shelf, +all: Fi.Choices(), +ne
       Sp.Whole{z,
         (%Equal.sym(Fi.Defs(), Sh.Shelf.take(x1, c, V.Marks.of(c)), D.Defs.keep(Dw(i, w, all, new), c), Sf.take(x1, Dw(i, w, all, new), sf, c)) :
             Sp.KnownsIn(Sl.Defs.headed(_, hs, plain), z, 0n, Sl.Defs.headed(_, hs, plain))
-          Pl.old_known(Filled(i, w), all, new, ps, open, c, hs, plain, try_ok(i, w, x0, all, new, ks, b), hp)),
+          Pl.old_known(Filled(i, w), all, new, ps, open, c, hs, plain, {\{Base: +w3113 => +w3114 => +ha => +w3115 => +w3116 => +hn2 => (+c2 = Cs(x0, all, new, ks); Pl.Try{ha, (%Equal.sym(Fi.Names(), Sl.Defs.names(Filled(i, w)), Own(i), Fd.names_fill(i, w)) : Pl.Apart(Sh.News.names(new), _); hn2), Pt.closed(X1(x0, all, new), Dw(i, w, all, new), Shelf.now(i, w, x0, all, new, Base{w3113, w3114, ha, w3115, w3116, hn2}), Asked(ks, new)), in_within(Left(i, all, new), V.Part.of(c2), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), (+l = V.Names.left(Sl.Instance.open(i), Sh.Choices.names(all)); join_in(l, Sh.News.names(new), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), Pl.in_two(l, Sl.Instance.open(i), Pl.Join(Sl.Instance.open(i), Sh.News.names(new)), left_in(Sl.Instance.open(i), Sh.Choices.names(all)), Pl.in_l(Sl.Instance.open(i), Sh.News.names(new))), Pl.in_r(Sl.Instance.open(i), Sh.News.names(new)))))}); \{}} : @+b2: Base<i, w, x0, all, new> -> Pl.Try<Filled(i, w), all, new, Sl.Instance.open(i), Cs(x0, all, new, ks), Heads(i, all, new, Cs(x0, all, new, ks))>}(b), hp)),
         (%Equal.sym(Fi.Defs(), Sh.Shelf.take(x1, c, V.Marks.of(c)), D.Defs.keep(Dw(i, w, all, new), c), Sf.take(x1, Dw(i, w, all, new), sf, c)) :
             Sp.Founds.in(Sl.Defs.headed(_, hs, plain), V.Names.left(V.Names.left(Sl.Defs.names(Sl.Defs.headed(_, hs, plain)), hs), z), 0n, Sl.Defs.headed(_, hs, plain))
-          founds(tb, tb, Sp.Part.ks(Known(i, ps, c, step)), why, hs, z, Sl.Defs.names(tb), 0n, Pa.drop_zero(tb), old_in(step, i, w, all, new, ps, c, Pt.known(x1, Dw(i, w, all, new), sf, Asked(ks, new)), parts_now(i, w, x0, all, new, ps, b, hp)), hn, js))}
+          founds(tb, tb, Sp.Part.ks(Known(i, ps, c, step)), why, hs, z, Sl.Defs.names(tb), 0n, Pa.drop_zero(tb), By.nat(step, step2 => Pl.In(Sp.Part.ks(Known(i, ps, c, step2)), Pl.Join(Heads(i, all, new, c), Pl.Old(Filled(i, w), ps, Sl.Instance.open(i), c))), old_all(c, i, w, all, new, ps, c, Pt.known(x1, Dw(i, w, all, new), sf, Asked(ks, new)), Pb.within_self(c), parts_now(i, w, x0, all, new, ps, b, hp)), _ => {==}), hn, js))}

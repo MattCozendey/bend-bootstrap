@@ -5,6 +5,7 @@ import ./meta_diamond.bend as MD
 import ./meta_fits.bend as MF
 import ./typed_data.bend as TD
 import ./run_type_step.bend as RS
+import ../../Shared/proofs/split.bend as By
 
 # Conversion of the formers of types
 # ==================================
@@ -55,16 +56,6 @@ def is_succ(n: Nat) -> Type:
 
 def no_succ(-G: Type, -n: Nat, e: {0n == 1n+n : Nat}) -> G:
   Empty.absurd(G, (%Equal.sym(Nat, 0n, 1n+n, e) : is_succ(_); Unit{} : Empty))
-
-def pred(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+m:
-      m
-
-def succ_inj(-a: Nat, -b: Nat, e: {1n+a == 1n+b : Nat}) -> {a == b : Nat}:
-  Equal.cong(Nat, Nat, n => pred(n), 1n+a, 1n+b, e)
 
 def All.q(t: Bk.Term) -> Bk.Quan:
   match t:
@@ -205,7 +196,7 @@ def run_kind(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, -k: Nat, r: MF.Run
 def conv_kind(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -i: Nat, -j: Nat, c: TD.ConvD<ds, a, b>, ea: {kind(a) == 1n+i : Nat}, eb: {kind(b) == 1n+j : Nat}) -> {i == j : Nat}:
   match c:
     case TD.ConvD{+m, pa, pb}:
-      succ_inj(i, j, Equal.trans(Nat, 1n+i, kind(m), 1n+j, Equal.sym(Nat, kind(m), 1n+i, run_kind(ds, a, m, i, pa, a, {==}, ea)), run_kind(ds, b, m, j, pb, b, {==}, eb)))
+      Equal.cong(Nat, Nat, n => By.nat(n, n2 => Nat, 0n, m2 => m2), 1n+i, 1n+j, Equal.trans(Nat, 1n+i, kind(m), 1n+j, Equal.sym(Nat, kind(m), 1n+i, run_kind(ds, a, m, i, pa, a, {==}, ea)), run_kind(ds, b, m, j, pb, b, {==}, eb)))
 
 # Typ
 # ---
@@ -288,35 +279,20 @@ def same_sig(+ds: List<&2, Bk.Def>, +q1: Bk.Quan, +A1: Bk.Term, +B1: Bk.Term, +q
 type RunEnu<-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Term> is Data:
   RunEnu{eu: {u == Bk.Term.Enu{ks} : Bk.Term}}
 
-def RunEnu.next(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Term, r: RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
-  match r:
-    case RunEnu{_}:
-      r
-
-def RunEnu.pre(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -m: Bk.Term, -u: Bk.Term, s: RS.FromEnu<ds, ks, m>, rec: {m == Bk.Term.Enu{ks} : Bk.Term} -> RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
-  match s:
-    case RS.FromEnu.same{eu}:
-      RunEnu.next(ds, ks, u, rec(eu))
-
 def run_enu(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>, +ks: List<&2, List<&2, Word(8n)>>, +et: {t == Bk.Term.Enu{ks} : Bk.Term}) -> RunEnu<ds, ks, u>:
   match r:
     case MF.Run.refl{e}:
       RunEnu{Equal.trans(Bk.Term, u, t, Bk.Term.Enu{ks}, Equal.sym(Bk.Term, t, u, e), et)}
     case MF.Run.step{+m, p, +rest}:
-      RunEnu.pre(ds, ks, m, u, RS.from(ds, Bk.Term.Enu{ks}, m, (%et : MP.Step<ds, _, m>; p)), em => run_enu(ds, m, u, rest, ks, em))
+      {\{RS.FromEnu.same: eu => {\{RunEnu: +w3070 => RunEnu{w3070}; \{}} : @r2: RunEnu<ds, ks, u> -> RunEnu<ds, ks, u>}(run_enu(ds, m, u, rest, ks, eu)); \{}} : @s2: RS.FromEnu<ds, ks, m> -> RunEnu<ds, ks, u>}(RS.from(ds, Bk.Term.Enu{ks}, m, (%et : MP.Step<ds, _, m>; p)))
 
 type SameEnu<-ds: List<&2, Bk.Def>, -ks1: List<&2, List<&2, Word(8n)>>, -ks2: List<&2, List<&2, Word(8n)>>> is Data:
   SameEnu{eks: {ks1 == ks2 : List<&2, List<&2, Word(8n)>>}}
 
-def same_enu.of(-ds: List<&2, Bk.Def>, -ks1: List<&2, List<&2, Word(8n)>>, -ks2: List<&2, List<&2, Word(8n)>>, -m: Bk.Term, x: RunEnu<ds, ks1, m>, y: RunEnu<ds, ks2, m>) -> SameEnu<ds, ks1, ks2>:
-  match x y:
-    case RunEnu{+e1} RunEnu{+e2}:
-      SameEnu{Equal.cong(Bk.Term, List<&2, List<&2, Word(8n)>>, s => Enu.ks(s), Bk.Term.Enu{ks1}, Bk.Term.Enu{ks2}, Equal.trans(Bk.Term, Bk.Term.Enu{ks1}, m, Bk.Term.Enu{ks2}, Equal.sym(Bk.Term, m, Bk.Term.Enu{ks1}, e1), e2))}
-
 def same_enu(+ds: List<&2, Bk.Def>, +ks1: List<&2, List<&2, Word(8n)>>, +ks2: List<&2, List<&2, Word(8n)>>, c: TD.ConvD<ds, Bk.Term.Enu{ks1}, Bk.Term.Enu{ks2}>) -> SameEnu<ds, ks1, ks2>:
   match c:
     case TD.ConvD{+m, pa, pb}:
-      same_enu.of(ds, ks1, ks2, m, run_enu(ds, Bk.Term.Enu{ks1}, m, pa, ks1, {==}), run_enu(ds, Bk.Term.Enu{ks2}, m, pb, ks2, {==}))
+      {\{RunEnu: +e1 => \{RunEnu: +e2 => SameEnu{Equal.cong(Bk.Term, List<&2, List<&2, Word(8n)>>, s => Enu.ks(s), Bk.Term.Enu{ks1}, Bk.Term.Enu{ks2}, Equal.trans(Bk.Term, Bk.Term.Enu{ks1}, m, Bk.Term.Enu{ks2}, Equal.sym(Bk.Term, m, Bk.Term.Enu{ks1}, e1), e2))}; \{}}; \{}} : @x2: RunEnu<ds, ks1, m> -> @y2: RunEnu<ds, ks2, m> -> SameEnu<ds, ks1, ks2>}(run_enu(ds, Bk.Term.Enu{ks1}, m, pa, ks1, {==}), run_enu(ds, Bk.Term.Enu{ks2}, m, pb, ks2, {==}))
 
 # Eql
 # ---

@@ -8,6 +8,7 @@ import Base
 import ../shared.bend as Sd
 import ./kit.bend as K
 import ./word.bend as W
+import ./split.bend as By
 
 def from(+w: Nat, n: Nat) -> Word(w):
   Sd.Word.from_nat(w, n)
@@ -53,13 +54,6 @@ def bump(b: Bool, n: Nat) -> Nat:
     case False{}:
       1n+n
 
-def bump.double(b: Bool, -n: Nat) -> {Nat.double(bump(b, n)) == bump(b, 1n+Nat.double(n)) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def inc.nat(w: Nat, x: Word(w)) -> {to(w, Word.inc(w, x)) == bump(full(w, x), to(w, x)) : Nat}:
   match w x:
     case 0n WNil{}:
@@ -68,20 +62,11 @@ def inc.nat(w: Nat, x: Word(w)) -> {to(w, Word.inc(w, x)) == bump(full(w, x), to
       {==}
     case 1n++p WCon{True{}, +t}:
       Equal.trans(Nat, Nat.double(to(p, Word.inc(p, t))), Nat.double(bump(full(p, t), to(p, t))), bump(full(p, t), 1n+Nat.double(to(p, t))),
-        Equal.cong(Nat, Nat, n => Nat.double(n), to(p, Word.inc(p, t)), bump(full(p, t), to(p, t)), inc.nat(p, t)), bump.double(full(p, t), to(p, t)))
-
-def bump.pred(b: Bool, +n: Nat, +m: Nat, h: {bump(b, n) == 1n+m : Nat}) -> K.P2({b == False{} : Bool}, {n == m : Nat}):
-  match b:
-    case True{}:
-      K.zero.succ(K.P2({b == False{} : Bool}, {n == m : Nat}), m, h)
-    case False{}:
-      ({==}, K.succ.inj(n, m, h))
+        Equal.cong(Nat, Nat, n => Nat.double(n), to(p, Word.inc(p, t)), bump(full(p, t), to(p, t)), inc.nat(p, t)), By.bool(full(p, t), b => {Nat.double(bump(b, to(p, t))) == bump(b, 1n+Nat.double(to(p, t))) : Nat}, {==}, {==}))
 
 # one less fits, and is no word of ones
 def fits.prev(+w: Nat, +n: Nat, h: {fits(w, 1n+n) == True{} : Bool}) -> K.P2({full(w, from(w, n)) == False{} : Bool}, {to(w, from(w, n)) == n : Nat}):
-  bump.pred(full(w, from(w, n)), to(w, from(w, n)), n,
-    Equal.trans(Nat, bump(full(w, from(w, n)), to(w, from(w, n))), to(w, Word.inc(w, from(w, n))), 1n+n,
-      Equal.sym(Nat, to(w, Word.inc(w, from(w, n))), bump(full(w, from(w, n)), to(w, from(w, n))), inc.nat(w, from(w, n))), fits.eq(w, 1n+n, h)))
+  By.bool(full(w, from(w, n)), b => @h2: {bump(b, to(w, from(w, n))) == 1n+n : Nat} -> K.P2({b == False{} : Bool}, {to(w, from(w, n)) == n : Nat}), h2 => K.zero.succ(K.P2({True{} == False{} : Bool}, {to(w, from(w, n)) == n : Nat}), n, h2), h2 => ({==}, K.succ.inj(to(w, from(w, n)), n, h2)))(Equal.trans(Nat, bump(full(w, from(w, n)), to(w, from(w, n))), to(w, Word.inc(w, from(w, n))), 1n+n, Equal.sym(Nat, to(w, Word.inc(w, from(w, n))), bump(full(w, from(w, n)), to(w, from(w, n))), inc.nat(w, from(w, n))), fits.eq(w, 1n+n, h)))
 
 def fits.pred(+w: Nat, +n: Nat, h: {fits(w, 1n+n) == True{} : Bool}) -> {fits(w, n) == True{} : Bool}:
   eq.fits(w, n, K.p2.snd({full(w, from(w, n)) == False{} : Bool}, {to(w, from(w, n)) == n : Nat}, fits.prev(w, n, h)))

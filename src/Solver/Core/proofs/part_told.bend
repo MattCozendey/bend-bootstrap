@@ -17,6 +17,7 @@ import ./known_terms.bend as Kt
 import ./read_named.bend as Rn
 import ./part_cut.bend as Pc
 import ../../../Theory/proofs/part_fill.bend as Pf
+import ../../../Shared/proofs/split.bend as By
 
 # The answer of a check, in the part
 # ==================================
@@ -29,14 +30,6 @@ def Cut(c: St.Ctx, +ks: Pc.Ks()) -> St.Ctx:
     case St.Ctx{_, N, ds, w0, d}:
       St.Ctx{True{}, Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, d}
 
-def solid_put(h: Bool, +k: Mg.Name, +T: Bk.Term, +v: Bk.Term, +o: Bool, +k0: Mg.Name, +T0: Bk.Term, +v0: Bk.Term, +o0: Bool, +r: List<&2, Bk.Def>, h1: {Mg.Name.below(k, 0n) == True{} : Bool}, h2: {Mg.Term.below(v, 0n) == True{} : Bool},
-  h3: {Mg.Name.below(k0, 0n) == True{} : Bool}, h4: {Mg.Term.below(v0, 0n) == True{} : Bool}, hr: {Fr.Book.solid(r) == True{} : Bool}) -> {Fr.Book.solid(Con{Pf.put(h, Bk.Def{k, T, v, o}, Bk.Def{k0, T0, v0, o0}), r}) == True{} : Bool}:
-  match h:
-    case True{}:
-      K.and.i(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(r)), h1, K.and.i(Mg.Term.below(v, 0n), Fr.Book.solid(r), h2, hr))
-    case False{}:
-      K.and.i(Mg.Name.below(k0, 0n), Bool.and(Mg.Term.below(v0, 0n), Fr.Book.solid(r)), h3, K.and.i(Mg.Term.below(v0, 0n), Fr.Book.solid(r), h4, hr))
-
 def solid_fill(ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +k0: Mg.Name, +T0: Bk.Term, +v0: Bk.Term, +o0: Bool, +h3: {Mg.Name.below(k0, 0n) == True{} : Bool}, +h4: {Mg.Term.below(v0, 0n) == True{} : Bool}, +h: {Fr.Book.solid(ds) == True{} : Bool})
   -> {Fr.Book.solid(Pf.fill(ds, ks, Bk.Def{k0, T0, v0, o0})) == True{} : Bool}:
   match ds:
@@ -44,16 +37,7 @@ def solid_fill(ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +k0: Mg.Name, +T0: Bk.Term, +
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       +h2 = K.and.r(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h)
-      solid_put(Th.Names.has(ks, k), k, T, v, o, k0, T0, v0, o0, Pf.fill(rest, ks, Bk.Def{k0, T0, v0, o0}), K.and.l(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h), K.and.l(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2),
-        h3, h4, solid_fill(rest, ks, k0, T0, v0, o0, h3, h4, K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2)))
-
-def solid_if(h: Bool, +k: Mg.Name, +T: Bk.Term, +v: Bk.Term, +o: Bool, +a: List<&2, Bk.Def>, -b: List<&2, Bk.Def>, h1: {Mg.Name.below(k, 0n) == True{} : Bool}, h2: {Mg.Term.below(v, 0n) == True{} : Bool}, ha: {Fr.Book.solid(a) == True{} : Bool},
-  hb: {Fr.Book.solid(b) == True{} : Bool}) -> {Fr.Book.solid(Pf.filled.if(h, Con{Bk.Def{k, T, v, o}, a}, b)) == True{} : Bool}:
-  match h:
-    case True{}:
-      K.and.i(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(a)), h1, K.and.i(Mg.Term.below(v, 0n), Fr.Book.solid(a), h2, ha))
-    case False{}:
-      hb
+      By.bool(Th.Names.has(ks, k), h5 => {Fr.Book.solid(Con{Pf.put(h5, Bk.Def{k, T, v, o}, Bk.Def{k0, T0, v0, o0}), Pf.fill(rest, ks, Bk.Def{k0, T0, v0, o0})}) == True{} : Bool}, K.and.i(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(Pf.fill(rest, ks, Bk.Def{k0, T0, v0, o0}))), K.and.l(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h), K.and.i(Mg.Term.below(v, 0n), Fr.Book.solid(Pf.fill(rest, ks, Bk.Def{k0, T0, v0, o0})), K.and.l(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2), solid_fill(rest, ks, k0, T0, v0, o0, h3, h4, K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2)))), K.and.i(Mg.Name.below(k0, 0n), Bool.and(Mg.Term.below(v0, 0n), Fr.Book.solid(Pf.fill(rest, ks, Bk.Def{k0, T0, v0, o0}))), h3, K.and.i(Mg.Term.below(v0, 0n), Fr.Book.solid(Pf.fill(rest, ks, Bk.Def{k0, T0, v0, o0})), h4, solid_fill(rest, ks, k0, T0, v0, o0, h3, h4, K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2)))))
 
 def solid_filled(ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +h: {Fr.Book.solid(ds) == True{} : Bool}) -> {Fr.Book.solid(Pf.filled(ds, ks)) == True{} : Bool}:
   match ds:
@@ -64,7 +48,7 @@ def solid_filled(ds: List<&2, Bk.Def>, +ks: Pc.Ks(), +h: {Fr.Book.solid(ds) == T
       +h2 = K.and.r(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h)
       +hv = K.and.l(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2)
       +hr = K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2)
-      solid_if(Th.Names.has(ks, k), k, T, v, o, Pf.fill(rest, ks, Bk.Def{k, T, v, o}), Pf.filled(rest, ks), h1, hv, solid_fill(rest, ks, k, T, v, o, h1, hv, hr), solid_filled(rest, ks, hr))
+      By.bool(Th.Names.has(ks, k), h3 => {Fr.Book.solid(Pf.filled.if(h3, Con{Bk.Def{k, T, v, o}, Pf.fill(rest, ks, Bk.Def{k, T, v, o})}, Pf.filled(rest, ks))) == True{} : Bool}, K.and.i(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(Pf.fill(rest, ks, Bk.Def{k, T, v, o}))), h1, K.and.i(Mg.Term.below(v, 0n), Fr.Book.solid(Pf.fill(rest, ks, Bk.Def{k, T, v, o})), hv, solid_fill(rest, ks, k, T, v, o, h1, hv, hr))), solid_filled(rest, ks, hr))
 
 def has_6(-N: Mg.Names, no: St.NamesOk<N>) -> {Mg.Names.has(N, 6) == True{} : Bool}:
   match no:

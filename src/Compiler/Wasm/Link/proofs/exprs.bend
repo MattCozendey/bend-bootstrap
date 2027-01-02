@@ -80,16 +80,8 @@ def has.at(+i: Nat, +k: Nat, +h: {Nat.is_lt(i, k) == True{} : Bool}, f: {N.fits(
   %Equal.sym(Nat, U32.to_nat(U32.from_nat(i)), i, U321.to.from(i, N.fits.le(32n, i, k, K.lt.weak(i, k, h), f))) : {Nat.is_lt(_, k) == True{} : Bool}
   h
 
-def has.lim(+i: Nat, +n: Nat, l: Ad.Lim, h: {Nat.is_lt(i, n) == True{} : Bool}, e: Locals(n, l)) -> {Ad.Lim.has(l, U32.from_nat(i)) == True{} : Bool}:
-  match l:
-    case Ad.Lim.at{+k}:
-      (a, f) = e
-      has.at(i, k, K.lt.le.lt(i, n, k, h, a), f)
-    case Ad.Lim.none{}:
-      {==}
-
 def has(+i: Nat, +n: Nat, +c: Ad.Cx, h: {Nat.is_lt(i, n) == True{} : Bool}, e: Locals(n, Ad.Cx.l(c))) -> Ad.Has(U32.from_nat(i), c):
-  has.lim(i, n, Ad.Cx.l(c), h, e)
+  {\{Ad.Lim.at: +k => \{Tuple: a => f => has.at(i, k, K.lt.le.lt(i, n, k, h, a), f); \{}}; \{Ad.Lim.none: e2 => {==}; \{}}} : @l2: Ad.Lim -> @e2: Locals(n, l2) -> {Ad.Lim.has(l2, U32.from_nat(i)) == True{} : Bool}}(Ad.Cx.l(c), e)
 
 # Registers
 # ---------
@@ -135,14 +127,6 @@ def Reg.low(p: Nat) -> Bool:
 def Reg.byte(p: Nat) -> Bool:
   U32.is_lt(U32.inc(U32.from_nat(p)), 128)
 
-def reg.put(i: Nat, +hp: Em.Hp, -ps: Is(), -us: Vs(), +c: Ad.Cx, h: Hp.ok(hp, c), +e: {Cn.regs(Ad.Cx.cn(c)) == 8n : Nat}, +v: {Nat.is_lt(i, 8n) == True{} : Bool}) -> Ad.Adds(Em.Reg.put(i, hp, ps), ps, us, Con{True{}, us}, c):
-  match i:
-    case 0n:
-      hp.get(hp, ps, us, c, h, e)
-    case 1n++p:
-      +l = K.lt.le(p, 7n, v)
-      reg(U32.inc(U32.from_nat(p)), ps, us, c, Wo.each(~Reg.low, 6n, p, {==}, l), Wo.each(~Reg.byte, 6n, p, {==}, l), e)
-
 # Expressions
 # -----------
 
@@ -156,17 +140,6 @@ def second(two: Bool, -y: Is() -> Is(), -ps: Is(), -v: Bool, -us: Vs(), -c: Ad.C
 # what Exp.put does with the operation o
 def Exp.op(+o: Nt.Op, x: Nt.Exp, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
   Em.Exp.put(x, at, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps))))
-
-def op(+o: Nt.Op, -x: Nt.Exp, -y: Nt.Exp, +at: Em.At, -ps: Is(), -us: Vs(), +c: Ad.Cx, +h: Te.Ok(Em.At.tmp(at), c), v: {Nt.Op.is_valid(o) == True{} : Bool},
-  px: Ad.Adds(Em.Exp.put(x, at, Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))), Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps))), us, Con{True{}, us}, c),
-  py: Ad.Adds(Em.Exp.put(y, at, Em.Op.fin(o, Em.At.tmp(at), ps)), Em.Op.fin(o, Em.At.tmp(at), ps), Con{Op.Op.wide(o), us}, Con{True{}, Con{Op.Op.wide(o), us}}, c)) ->
-  Ad.Adds(Exp.op(o, x, y, at, ps), ps, us, Con{True{}, us}, c):
-  +t = Em.At.tmp(at)
-  Ad.then(Exp.op(o, x, y, at, ps), Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), ps, us, Con{True{}, us}, Con{True{}, us}, c, px,
-    Ad.then(Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), ps, Con{True{}, us}, Con{Op.Op.wide(o), us}, Con{True{}, us}, c,
-      Op.op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), us, c),
-      Ad.then(Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), Em.Op.fin(o, t, ps), ps, Con{Op.Op.wide(o), us}, Te.Two(Nt.Op.is_two(o), Op.Op.wide(o), us), Con{True{}, us}, c,
-        second(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps), Op.Op.wide(o), us, c, py), Op.op.fin(o, ps, us, t, c, h, v))))
 
 # the code of a test: the words x and y, then the test
 def Test.of(+o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
@@ -187,11 +160,6 @@ def test(+o: Nt.Test, -x: Nt.Exp, -y: Nt.Exp, +at: Em.At, -ps: Is(), -us: Vs(), 
 def After(+o: Nt.Op, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
   Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, Em.At.tmp(at), ps)))
 
-# the parts of a valid operation are valid. A case of Exp.put must not unfold the check
-# of a word: Bend would count up to Nt.Cell.limit()
-def op.vo(+o: Nt.Op, +x: Nt.Exp, -y: Nt.Exp, +n: Nat, v: {Nt.Exp.is_valid(Nt.Exp.op{o, x, y}, n) == True{} : Bool}) -> {Nt.Op.is_valid(o) == True{} : Bool}:
-  K.and.l(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, n), K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(y, n), v))
-
 def op.vx(+o: Nt.Op, +x: Nt.Exp, -y: Nt.Exp, +n: Nat, v: {Nt.Exp.is_valid(Nt.Exp.op{o, x, y}, n) == True{} : Bool}) -> {Nt.Exp.is_valid(x, n) == True{} : Bool}:
   K.and.r(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, n), K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(y, n), v))
 
@@ -204,7 +172,8 @@ def op.at(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +us: Vs(), +
   py: Ad.Adds(Em.Exp.put(y, at, Em.Op.fin(o, Em.At.tmp(at), ps)), Em.Op.fin(o, Em.At.tmp(at), ps), Con{Op.Op.wide(o), us}, Con{True{}, Con{Op.Op.wide(o), us}}, c),
   e: {Em.Exp.put(x, at, After(o, y, at, ps)) == z : Is()}) -> Ad.Adds(z, ps, us, Con{True{}, us}, c):
   %e : Ad.Adds(_, ps, us, Con{True{}, us}, c)
-  op(o, x, y, at, ps, us, c, ok.tmp(at, c, n, h), op.vo(o, x, y, n, v), px, py)
+  +t = Em.At.tmp(at)
+  Ad.then(Exp.op(o, x, y, at, ps), Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), ps, us, Con{True{}, us}, Con{True{}, us}, c, px, Ad.then(Em.Op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps))), Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), ps, Con{True{}, us}, Con{Op.Op.wide(o), us}, Con{True{}, us}, c, Op.op.mid(o, Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), us, c), Ad.then(Em.Second.put(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps)), Em.Op.fin(o, t, ps), ps, Con{Op.Op.wide(o), us}, Te.Two(Nt.Op.is_two(o), Op.Op.wide(o), us), Con{True{}, us}, c, second(Nt.Op.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Op.fin(o, t, ps), Op.Op.wide(o), us, c, py), Op.op.fin(o, ps, us, t, c, ok.tmp(at, c, n, h), K.and.l(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, n), K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, n), Nt.Exp.is_valid(y, n), v))))))
 
 # the code after the two words of Exp.byte
 def Byte.put(ps: Is()) -> Is():
@@ -217,7 +186,12 @@ def put(e: Nt.Exp, +at: Em.At, +ps: Is(), +us: Vs(), +c: Ad.Cx, +n: Nat, +h: Ok(
     case Nt.Exp.imm{+w}:
       Wo.put(w, ps, us, c, v)
     case Nt.Exp.reg{+i}:
-      reg.put(i, Em.At.hp(at), ps, us, c, ok.hp(at, c, n, h), ok.regs(at, c, n, h), v)
+      match i:
+        case 0n:
+          hp.get(Em.At.hp(at), ps, us, c, ok.hp(at, c, n, h), ok.regs(at, c, n, h))
+        case 1n++p:
+          +l = K.lt.le(p, 7n, v)
+          reg(U32.inc(U32.from_nat(p)), ps, us, c, Wo.each(~Reg.low, 6n, p, {==}, l), Wo.each(~Reg.byte, 6n, p, {==}, l), ok.regs(at, c, n, h))
     case Nt.Exp.load{+x, +i}:
       Ad.then(Em.Exp.put(x, at, Em.Put.load(i, ps)), Em.Put.load(i, ps), ps, us, Con{True{}, us}, Con{True{}, us}, c, put(x, at, Em.Put.load(i, ps), us, c, n, h, v), Te.loads(i, ps, us, c))
     case Nt.Exp.field{+k, +x, +i}:

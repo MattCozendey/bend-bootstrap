@@ -26,9 +26,6 @@ def Stored(xs: Pc.Els(), +a: Nat, +i: Nat, +mem: Mm.Wasm.Bytes) -> Data:
     case _:
       Unit
 
-def apart(+a: Nat, +j: Nat, +i: Nat, l: {Nat.is_lt(j, i) == True{} : Bool}) -> {Nat.is_eq(Nat.add(a, j), Nat.add(a, i)) == False{} : Bool}:
-  K.lt.ne(Nat.add(a, j), Nat.add(a, i), K.le.lt(Nat.add(a, j), Nat.add(a, i), (%K.add.succ(a, j) : {Nat.is_le(_, Nat.add(a, i)) == True{} : Bool}; K.le.mono(a, 1n+j, i, K.lt.le(j, i, l)) : {Nat.is_le(1n+Nat.add(a, j), Nat.add(a, i)) == True{} : Bool})))
-
 # a write before them changes none of them
 def kept(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +j: Nat, +pages: Nat, +mem: Mm.Wasm.Bytes, +v: Word(64n), -n: Nu.Nums, +few: A.Few(pages), fit: Nm.Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool},
   +l: {Nat.is_lt(j, i) == True{} : Bool}, +hj: A.Has(pages, Nat.add(a, j)), s: Stored(xs, a, i, mem)) -> Stored(xs, a, i, A.Mem.set(Nat.add(a, j), mem, v)):
@@ -39,7 +36,7 @@ def kept(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +j:
       (_, fit2) = fit
       (s1, s2) = s
       +has = {(%K.add.comm(i, a) : A.Has(pages, _); Nm.bound.has(Sa.Len(ur), i, a, pages, b) : A.Has(pages, Nat.add(a, i))) : A.Has(pages, Nat.add(a, i))}
-      (Equal.trans(Word(64n), A.Mem.word(Nat.add(a, i), A.Mem.set(Nat.add(a, j), mem, v)), A.Mem.word(Nat.add(a, i), mem), H.W64(hi, lo), Sa.word.other(Nat.add(a, j), Nat.add(a, i), pages, mem, v, few, hj, has, apart(a, j, i, l)), s1),
+      (Equal.trans(Word(64n), A.Mem.word(Nat.add(a, i), A.Mem.set(Nat.add(a, j), mem, v)), A.Mem.word(Nat.add(a, i), mem), H.W64(hi, lo), Sa.word.other(Nat.add(a, j), Nat.add(a, i), pages, mem, v, few, hj, has, K.lt.ne(Nat.add(a, j), Nat.add(a, i), K.le.lt(Nat.add(a, j), Nat.add(a, i), (%K.add.succ(a, j) : {Nat.is_le(_, Nat.add(a, i)) == True{} : Bool}; K.le.mono(a, 1n+j, i, K.lt.le(j, i, l)) : {Nat.is_le(1n+Nat.add(a, j), Nat.add(a, i)) == True{} : Bool})))), s1),
         kept(er, ur, xr, a, 1n+i, j, pages, mem, v, n, few, fit2, Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), b), K.lt.le.lt(j, i, 1n+i, l, K.lt.weak(i, 1n+i, Sa.next(i))), hj, s2))
     case Nil{} Nil{} Con{_, _}:
       K.ff(Stored(xs, a, i, A.Mem.set(Nat.add(a, j), mem, v)), fit)

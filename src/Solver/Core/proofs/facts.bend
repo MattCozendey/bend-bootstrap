@@ -11,6 +11,7 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
 import ./sealed.bend as Se
+import ../../../Shared/proofs/split.bend as By
 
 # Facts of all defs
 # =================
@@ -26,39 +27,13 @@ def con_eq(-p: Nat, -x: Bool, -y: Bool, -a: Word(p), -b: Word(p), ex: {x == y : 
   %ea : {WCon{x, a} == WCon{x, _} : Word(1n+p)}
   {==}
 
-def bool_and_assoc(x: Bool, y: Bool, z: Bool) -> {Bool.and(Bool.and(x, y), z) == Bool.and(x, Bool.and(y, z)) : Bool}:
-  match x:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def bool_and_or(y: Bool, c: Bool, m: Bool) -> {Bool.and(Bool.or(y, c), m) == Bool.or(Bool.and(y, m), Bool.and(c, m)) : Bool}:
-  match y c m:
-    case True{} True{} True{}:
-      {==}
-    case True{} True{} False{}:
-      {==}
-    case True{} False{} True{}:
-      {==}
-    case True{} False{} False{}:
-      {==}
-    case False{} True{} True{}:
-      {==}
-    case False{} True{} False{}:
-      {==}
-    case False{} False{} True{}:
-      {==}
-    case False{} False{} False{}:
-      {==}
-
 def and_assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.and(n, a, b), c) == Word.and(n, a, Word.and(n, b, c)) : Word(n)}:
   match n a b c:
     case 0n WNil{} WNil{} WNil{}:
       {==}
     case 1n++p WCon{+x, +at} WCon{+y, +bt} WCon{+z, +ct}:
       con_eq(p, Bool.and(Bool.and(x, y), z), Bool.and(x, Bool.and(y, z)), Word.and(p, Word.and(p, at, bt), ct), Word.and(p, at, Word.and(p, bt, ct)),
-        bool_and_assoc(x, y, z), and_assoc(p, at, bt, ct))
+        By.bool(x, x2 => {Bool.and(Bool.and(x2, y), z) == Bool.and(x2, Bool.and(y, z)) : Bool}, {==}, {==}), and_assoc(p, at, bt, ct))
 
 def and_or(n: Nat, y: Word(n), c: Word(n), m: Word(n)) -> {Word.and(n, Word.or(n, y, c), m) == Word.or(n, Word.and(n, y, m), Word.and(n, c, m)) : Word(n)}:
   match n y c m:
@@ -66,47 +41,7 @@ def and_or(n: Nat, y: Word(n), c: Word(n), m: Word(n)) -> {Word.and(n, Word.or(n
       {==}
     case 1n++p WCon{+a, +yt} WCon{+b, +ct} WCon{+d, +mt}:
       con_eq(p, Bool.and(Bool.or(a, b), d), Bool.or(Bool.and(a, d), Bool.and(b, d)), Word.and(p, Word.or(p, yt, ct), mt), Word.or(p, Word.and(p, yt, mt), Word.and(p, ct, mt)),
-        bool_and_or(a, b, d), and_or(p, yt, ct, mt))
-
-def fin_ngt(a: Bool, b: Bool, t: Cmp, hb: {Cmp.is_gt(Bool.cmp(a, b)) == False{} : Bool}, ht: {Cmp.is_gt(t) == False{} : Bool}) -> {Cmp.is_gt(Word.cmp.fin(a, b, t)) == False{} : Bool}:
-  match t:
-    case LT{}:
-      {==}
-    case EQ{}:
-      hb
-    case GT{}:
-      ht
-
-def fin_nlt(a: Bool, b: Bool, t: Cmp, hb: {Cmp.is_lt(Bool.cmp(a, b)) == False{} : Bool}, ht: {Cmp.is_lt(t) == False{} : Bool}) -> {Cmp.is_lt(Word.cmp.fin(a, b, t)) == False{} : Bool}:
-  match t:
-    case LT{}:
-      ht
-    case EQ{}:
-      hb
-    case GT{}:
-      {==}
-
-def bit_and_le(a: Bool, b: Bool) -> {Cmp.is_gt(Bool.cmp(Bool.and(a, b), b)) == False{} : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
-def bit_or_ge(a: Bool, b: Bool) -> {Cmp.is_lt(Bool.cmp(Bool.or(a, b), b)) == False{} : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
+        {\{True: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{False: \{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}}; \{}}} : @y2: Bool -> @c2: Bool -> @m2: Bool -> {Bool.and(Bool.or(y2, c2), m2) == Bool.or(Bool.and(y2, m2), Bool.and(c2, m2)) : Bool}}(a, b, d), and_or(p, yt, ct, mt))
 
 # a with fewer bits is not above
 def and_le(n: Nat, y: Word(n), m: Word(n)) -> {Cmp.is_gt(Word.cmp(n, Word.and(n, y, m), m)) == False{} : Bool}:
@@ -114,7 +49,7 @@ def and_le(n: Nat, y: Word(n), m: Word(n)) -> {Cmp.is_gt(Word.cmp(n, Word.and(n,
     case 0n WNil{} WNil{}:
       {==}
     case 1n++p WCon{+a, +yt} WCon{+b, +mt}:
-      fin_ngt(Bool.and(a, b), b, Word.cmp(p, Word.and(p, yt, mt), mt), bit_and_le(a, b), and_le(p, yt, mt))
+      By.cmp(Word.cmp(p, Word.and(p, yt, mt), mt), t => @ht: {Cmp.is_gt(t) == False{} : Bool} -> {Cmp.is_gt(Word.cmp.fin(Bool.and(a, b), b, t)) == False{} : Bool}, ht => {==}, ht => {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> {Cmp.is_gt(Bool.cmp(Bool.and(a2, b2), b2)) == False{} : Bool}}(a, b), ht => ht)(and_le(p, yt, mt))
 
 # with more bits it is not below
 def or_ge(n: Nat, y: Word(n), c: Word(n)) -> {Cmp.is_lt(Word.cmp(n, Word.or(n, y, c), c)) == False{} : Bool}:
@@ -122,31 +57,12 @@ def or_ge(n: Nat, y: Word(n), c: Word(n)) -> {Cmp.is_lt(Word.cmp(n, Word.or(n, y
     case 0n WNil{} WNil{}:
       {==}
     case 1n++p WCon{+a, +yt} WCon{+b, +ct}:
-      fin_nlt(Bool.or(a, b), b, Word.cmp(p, Word.or(p, yt, ct), ct), bit_or_ge(a, b), or_ge(p, yt, ct))
-
-def u_and_assoc(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
-  match a b c:
-    case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), and_assoc(32n, x, y, z))
+      By.cmp(Word.cmp(p, Word.or(p, yt, ct), ct), t => @ht: {Cmp.is_lt(t) == False{} : Bool} -> {Cmp.is_lt(Word.cmp.fin(Bool.or(a, b), b, t)) == False{} : Bool}, ht => ht, ht => {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> {Cmp.is_lt(Bool.cmp(Bool.or(a2, b2), b2)) == False{} : Bool}}(a, b), ht => {==})(or_ge(p, yt, ct))
 
 def u_and_or(y: U32, c: U32, m: U32) -> {U32.and(U32.or(y, c), m) == U32.or(U32.and(y, m), U32.and(c, m)) : U32}:
   match y c m:
     case U32{+a} U32{+b} U32{+d}:
       Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.or(32n, a, b), d), Word.or(32n, Word.and(32n, a, d), Word.and(32n, b, d)), and_or(32n, a, b, d))
-
-def le_of(c: Cmp, h: {Cmp.is_gt(c) == False{} : Bool}) -> {Cmp.is_le(c) == True{} : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      Equal.sym(Bool, True{}, False{}, h)
-
-def u_and_le(y: U32, m: U32) -> {U32.is_le(U32.and(y, m), m) == True{} : Bool}:
-  match y m:
-    case U32{+a} U32{+b}:
-      le_of(Word.cmp(32n, Word.and(32n, a, b), b), and_le(32n, a, b))
 
 def u_or_ge(y: U32, c: U32) -> {U32.is_lt(U32.or(y, c), c) == False{} : Bool}:
   match y c:
@@ -158,8 +74,8 @@ def u_or_ge(y: U32, c: U32) -> {U32.is_lt(U32.or(y, c), c) == False{} : Bool}:
 
 # the first place of a term in the table of weak heads is in the lower half, its fact in the upper one
 def weak_near(+t: U32) -> {U32.is_lt(U32.and(U32.and(t, 1048575), 2097151), 1048576) == True{} : Bool}:
-  %Equal.sym(U32, U32.and(U32.and(t, 1048575), 2097151), U32.and(t, U32.and(1048575, 2097151)), u_and_assoc(t, 1048575, 2097151)) : {U32.is_lt(_, 1048576) == True{} : Bool}
-  Q.le.lt.trans(U32.and(t, 1048575), 1048575, 1048576, u_and_le(t, 1048575), {==})
+  %Equal.sym(U32, U32.and(U32.and(t, 1048575), 2097151), U32.and(t, U32.and(1048575, 2097151)), {\{U32: +x => \{U32: +y => \{U32: +z => Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), and_assoc(32n, x, y, z)); \{}}; \{}}; \{}} : @a2: U32 -> @b2: U32 -> @c2: U32 -> {U32.and(U32.and(a2, b2), c2) == U32.and(a2, U32.and(b2, c2)) : U32}}(t, 1048575, 2097151)) : {U32.is_lt(_, 1048576) == True{} : Bool}
+  Q.le.lt.trans(U32.and(t, 1048575), 1048575, 1048576, {\{U32: +a => \{U32: +b => By.cmp(Word.cmp(32n, Word.and(32n, a, b), b), c => @h: {Cmp.is_gt(c) == False{} : Bool} -> {Cmp.is_le(c) == True{} : Bool}, h => {==}, h => {==}, h => Equal.sym(Bool, True{}, False{}, h))(and_le(32n, a, b)); \{}}; \{}} : @y2: U32 -> @m2: U32 -> {U32.is_le(U32.and(y2, m2), m2) == True{} : Bool}}(t, 1048575), {==})
 
 def weak_far(+t: U32) -> {U32.is_lt(U32.and(U32.or(U32.and(t, 1048575), 1048576), 2097151), 1048576) == False{} : Bool}:
   %Equal.sym(U32, U32.and(U32.or(U32.and(t, 1048575), 1048576), 2097151), U32.or(U32.and(U32.and(t, 1048575), 2097151), U32.and(1048576, 2097151)), u_and_or(U32.and(t, 1048575), 1048576, 2097151)) : {U32.is_lt(_, 1048576) == False{} : Bool}
@@ -352,42 +268,11 @@ def mul_go_zero(+n: Nat, m: Nat, a: Word(m), +acc: Word(n)) -> {Word.mul.go(n, m
       %Equal.sym(Word(n), Word.adc(n, acc, Word.zero(n), False{}, False{}), acc, add_zero(n, acc)) : {Word.mul.go(n, p, at, Word.zero(n), _) == acc : Word(n)}
       mul_go_zero(n, p, at, acc)
 
-def mul_zero(a: U32) -> {U32.mul(a, 0) == 0 : U32}:
-  match a:
-    case U32{+x}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.mul.go(32n, 32n, x, Word.zero(32n), Word.zero(32n)), Word.zero(32n), mul_go_zero(32n, 32n, x, Word.zero(32n)))
-
-def mul_zero_l(b: U32) -> {U32.mul(0, b) == 0 : U32}:
-  match b:
-    case U32{_}:
-      {==}
-
-# a product that is not 0 has no factor 0
-def mul_nz_r.go(+a: U32, +b: U32, z: Bool, ez: {U32.is_zero(b) == z : Bool}, h: {U32.is_zero(U32.mul(a, b)) == False{} : Bool}) -> {z == False{} : Bool}:
-  match z:
-    case False{}:
-      {==}
-    case True{}:
-      +eb = Q.eq.of(b, 0, ez)
-      %mul_zero(a) : {U32.is_zero(_) == False{} : Bool}
-      %eb : {U32.is_zero(U32.mul(a, _)) == False{} : Bool}
-      h
-
 def mul_nz_r(+a: U32, +b: U32, h: {U32.is_zero(U32.mul(a, b)) == False{} : Bool}) -> {U32.is_zero(b) == False{} : Bool}:
-  mul_nz_r.go(a, b, U32.is_zero(b), {==}, h)
-
-def mul_nz_l.go(+a: U32, +b: U32, z: Bool, ez: {U32.is_zero(a) == z : Bool}, h: {U32.is_zero(U32.mul(a, b)) == False{} : Bool}) -> {z == False{} : Bool}:
-  match z:
-    case False{}:
-      {==}
-    case True{}:
-      +ea = Q.eq.of(a, 0, ez)
-      %mul_zero_l(b) : {U32.is_zero(_) == False{} : Bool}
-      %ea : {U32.is_zero(U32.mul(_, b)) == False{} : Bool}
-      h
+  By.bool.of(U32.is_zero(b), z => {z == False{} : Bool}, ez => (+eb = Q.eq.of(b, 0, ez); %{\{U32: +x => Equal.cong(Word(32n), U32, w => U32{w}, Word.mul.go(32n, 32n, x, Word.zero(32n), Word.zero(32n)), Word.zero(32n), mul_go_zero(32n, 32n, x, Word.zero(32n))); \{}} : @a2: U32 -> {U32.mul(a2, 0) == 0 : U32}}(a) : {U32.is_zero(_) == False{} : Bool}; %eb : {U32.is_zero(U32.mul(a, _)) == False{} : Bool}; h), ez => {==})
 
 def mul_nz_l(+a: U32, +b: U32, h: {U32.is_zero(U32.mul(a, b)) == False{} : Bool}) -> {U32.is_zero(a) == False{} : Bool}:
-  mul_nz_l.go(a, b, U32.is_zero(a), {==}, h)
+  By.bool.of(U32.is_zero(a), z => {z == False{} : Bool}, ez => (+ea = Q.eq.of(a, 0, ez); %{\{U32: _ => {==}; \{}} : @b2: U32 -> {U32.mul(0, b2) == 0 : U32}}(b) : {U32.is_zero(_) == False{} : Bool}; %ea : {U32.is_zero(U32.mul(_, b)) == False{} : Bool}; h), ez => {==})
 
 def pick_zero(b: Bool) -> {Bool.pick(U32, b, 0, 0) == 0 : U32}:
   match b:

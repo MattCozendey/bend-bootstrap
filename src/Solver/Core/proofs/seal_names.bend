@@ -66,25 +66,11 @@ def Shuts(N: Mg.Names) -> Mg.Names:
     case Con{k, rest}:
       Con{Marked(k), rest}
 
-def marked(k: Mg.Name) -> {Mg.Cut.at(Marked(k), 0n) == True{} : Bool}:
-  match k:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def marked_at(k: Mg.Name, -i: Nat) -> {Mg.Cut.at(Marked(k), 1n+i) == Mg.Cut.at(k, 1n+i) : Bool}:
-  match k:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def shut_is(-N: Mg.Names, s: Pc.Split<N>) -> {St.Shut(Shuts(N)) == True{} : Bool}:
   match s:
     case Pc.Split{k0, A, e}:
       %Equal.sym(Mg.Names, N, Con{k0, A}, e) : {St.Shut(Shuts(_)) == True{} : Bool}
-      marked(k0)
+      {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @k2: Mg.Name -> {Mg.Cut.at(Marked(k2), 0n) == True{} : Bool}}(k0)
 
 # the cuts are the same
 def cut_go(-N: Mg.Names, s: Pc.Split<N>, -x: U32, q: Pc.Pred<x>) -> {Mg.Names.cut(Shuts(N), x) == Mg.Names.cut(N, x) : Bool}:
@@ -92,7 +78,7 @@ def cut_go(-N: Mg.Names, s: Pc.Split<N>, -x: U32, q: Pc.Pred<x>) -> {Mg.Names.cu
     case Pc.Split{+k0, +A, e} Pc.Pred{+i, ei}:
       %Equal.sym(Mg.Names, N, Con{k0, A}, e) : {Mg.Names.cut(Shuts(_), x) == Mg.Names.cut(_, x) : Bool}
       %Equal.sym(Nat, U32.to_nat(x), 1n+i, ei) : {Mg.Cut.at(Marked(k0), _) == Mg.Cut.at(k0, _) : Bool}
-      marked_at(k0, i)
+      {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @k2: Mg.Name -> {Mg.Cut.at(Marked(k2), 1n+i) == Mg.Cut.at(k2, 1n+i) : Bool}}(k0)
 
 def cut_shut(-N: Mg.Names, s: Pc.Split<N>, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}) -> {Mg.Names.cut(Shuts(N), x) == Mg.Names.cut(N, x) : Bool}:
   cut_go(N, s, x, Pc.pred(N, x, h))
@@ -257,14 +243,11 @@ def leaf_open(k: Nat, -N: Mg.Names, s: Pc.Split<N>, +t: U32, ok: {Mg.Leaf.ok(N, 
     case 4n+j:
       {==}
 
-def leaf_shut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, f: {Mg.Form(Mg.Knd(t)) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, Mg.Knd(t), t) == True{} : Bool}, eq: {T == Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)) : Bk.Term}, cu: {Mg.Leaf.cut(N, Mg.Knd(t), t) == False{} : Bool}) -> Mg.Is<Shuts(N), w, t, T>:
-  Mg.Is.leaf{f, leaf_ok_shut(Mg.Knd(t), N, n, t, ok), Equal.trans(Bk.Term, T, Mg.Leaf(N, Mg.Knd(t), S.Ref.at(t)), Mg.Leaf(Shuts(N), Mg.Knd(t), S.Ref.at(t)), eq, leaf_is_shut(Mg.Knd(t), N, n, t, ok)), leaf_open(Mg.Knd(t), N, n, t, ok, cu)}
-
 def is_shut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, lt: Pc.Live<t>) -> Mg.Is<Shuts(N), w, t, T>:
   match p lt:
-    case Mg.Is.leaf{f, ok, eq, cu} Pc.Live{+u, +e}:
+    case Mg.Is.leaf{f, +ok, eq, cu} Pc.Live{+u, +e}:
       %e : Mg.Is<Shuts(N), w, _, T>
-      leaf_shut(N, n, w, u, T, (%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.cut(N, Mg.Knd(_), _) == False{} : Bool}; cu))
+      Mg.Is.leaf{(%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), leaf_ok_shut(Mg.Knd(u), N, n, u, (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok)), Equal.trans(Bk.Term, T, Mg.Leaf(N, Mg.Knd(u), S.Ref.at(u)), Mg.Leaf(Shuts(N), Mg.Knd(u), S.Ref.at(u)), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq), leaf_is_shut(Mg.Knd(u), N, n, u, (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok))), leaf_open(Mg.Knd(u), N, n, u, (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.cut(N, Mg.Knd(_), _) == False{} : Bool}; cu))}
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, px, +eq} Pc.Live{+u, +e}:
       Mg.Is.a{m, a, b, c, X, f, r, is_shut_go(N, no, n, w, a, X, px, Pc.Live{a, {==}}),
         Equal.trans(Bk.Term, T, Mg.Made1(N, Mg.Knd(t), m, a, X), Mg.Made1(Shuts(N), Mg.Knd(t), m, a, X), eq, (%e : {Mg.Made1(N, Mg.Knd(_), m, a, X) == Mg.Made1(Shuts(N), Mg.Knd(_), m, a, X) : Bk.Term}; Rn.made_one(Mg.Knd(u), N, Shuts(N), m, a, X, get_shut(N, n, 5, Rn.has_5(N, no)), get_shut(N, n, 4, Rn.has_4(N, no)))))}

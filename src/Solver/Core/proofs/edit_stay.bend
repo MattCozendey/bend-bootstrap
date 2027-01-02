@@ -26,27 +26,12 @@ def Defs() -> Data:
 def Closed(+f: Defs(), +ks: R.Names()) -> Data:
   {Sl.Defs.within(D.Defs.keep(f, ks), ks) == True{} : Bool}
 
-def safe_step(p: Bool, b: Bool, +ks: R.Names(), +k: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -r: Defs(), -a: Defs(), eb: {Th.Names.has(ks, k) == b : Bool}, h: {Sl.Defs.within(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, a), ks) == True{} : Bool},
-  go: {Sl.Defs.within(a, ks) == True{} : Bool} -> Sp.Every(Bk.Def, r, d => Lf.Safe(ks, d))) -> Sp.Every(Bk.Def, D.Defs.keep.if(p, Bk.Def{k, T, v, o}, r), d => Lf.Safe(ks, d)):
-  match p b:
-    case True{} True{}:
-      +h2 = h
-      +l = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(a, ks), h2)
-      Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), p, eb) : Lf.Safe.if(_, T, v, ks); Sp.And{K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)}),
-        go(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(a, ks), h2))}
-    case True{} False{}:
-      Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), b, eb) : Lf.Safe.if(_, T, v, ks); Unit{}), go(h)}
-    case False{} True{}:
-      go(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(a, ks), h))
-    case False{} False{}:
-      go(h)
-
 def safe_all(f: Defs(), +ps: R.Names(), +ks: R.Names(), h: Closed(f, ks)) -> Sp.Every(Bk.Def, D.Defs.keep(f, ps), d => Lf.Safe(ks, d)):
   match f:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      safe_step(Th.Names.has(ps, k), Th.Names.has(ks, k), ks, k, T, v, o, D.Defs.keep(r, ps), D.Defs.keep(r, ks), {==}, h, x => safe_all(r, ps, ks, x))
+      {\{True: \{True: eb2 => h3 => (+h2 = h3; +l = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(r, ks), ks), h2); Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb2) : Lf.Safe.if(_, T, v, ks); Sp.And{K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)}), safe_all(r, ps, ks, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(r, ks), ks), h2))}); \{False: eb2 => h3 => Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb2) : Lf.Safe.if(_, T, v, ks); Unit{}), safe_all(r, ps, ks, h3)}; \{}}}; \{False: \{True: eb2 => h3 => safe_all(r, ps, ks, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(r, ks), ks), h3)); \{False: eb2 => h3 => safe_all(r, ps, ks, h3); \{}}}; \{}}} : @p2: Bool -> @b2: Bool -> @eb2: {Th.Names.has(ks, k) == b2 : Bool} -> @h3: {Sl.Defs.within(D.Defs.keep.if(b2, Bk.Def{k, T, v, o}, D.Defs.keep(r, ks)), ks) == True{} : Bool} -> Sp.Every(Bk.Def, D.Defs.keep.if(p2, Bk.Def{k, T, v, o}, D.Defs.keep(r, ps)), d3 => Lf.Safe(ks, d3))}(Th.Names.has(ps, k), Th.Names.has(ks, k), {==}, h)
 
 def stays(+f: Defs(), +ps: R.Names(), +g: Lf.Gone(), +ks: R.Names(), +j: R.Name(), hc: Closed(f, ks), a: R.Apart(ks, g), hj: {Th.Names.has(ks, j) == True{} : Bool}, hp: {Th.Names.has(ps, j) == True{} : Bool}) ->
   {Th.Names.has(E.Names.out(ps, Lf.Out(D.Defs.keep(f, ps), g)), j) == True{} : Bool}:

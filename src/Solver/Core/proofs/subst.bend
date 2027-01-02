@@ -22,6 +22,7 @@ import ./subst_parts.bend as Pa
 import ./subst_peek.bend as Pe
 import ./subst_join.bend as Jo
 import ./subst_map.bend as Mp
+import ../../../Shared/proofs/split.bend as By
 
 # Values in terms
 # ===============
@@ -76,29 +77,11 @@ def env_pairs(-c: St.Ctx, -w: Mg.Rows, e: List<&2, U32>, es: List<&2, Bk.Term>, 
       Both{Both{i, h}, r} = p
       ((i, h), env_pairs(c, w, rest, more, r))
 
-def inst_eq(-T: Bk.Term, -es: List<&2, Bk.Term>, +R: Bk.Term, e: {Ev.Term.subst(T, es, 0n) == Ev.Term.subst(R, Nil{}, 0n) : Bk.Term}) -> {R == Ev.Term.subst(T, es, 0n) : Bk.Term}:
-  Equal.trans(Bk.Term, R, Ev.Term.subst(R, Nil{}, 0n), Ev.Term.subst(T, es, 0n), TS.subst_nil(R, 0n), Equal.sym(Bk.Term, Ev.Term.subst(T, es, 0n), Ev.Term.subst(R, Nil{}, 0n), e))
-
-def inst_if(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Checks(c), +t: U32, +e: List<&2, U32>, +T: Bk.Term, +es: List<&2, Bk.Term>,
-  +pt: St.Is(c, w, t, T), pe: Env(c, w, e, es), +cv: Covers(T, es), b: Bool, +eb: {S.Ref.is_closed(t) == b : Bool}
-) -> St.Ran<c, w, m, E.Inst.if(b, St.st(m), t, e), R => Sl.Tight(R), R => {R == Ev.Term.subst(T, es, 0n) : Bk.Term}>:
-  match b:
-    case True{}:
-      +tT = Sl.is_tight(c, w, t, T, pt, eb)
-      St.Ran{w, m, t, T, {==}, ok, Sl.later_refl(w, m), pt, Jo.old(c, hc, t), tT,
-        St.May.yes{Tm.subst_low(T, es, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tT) : {Nat.is_le(_, 0n) == b : Bool}; {==}))}}
-    case False{}:
-      Mp.map_of(c, hc, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, t, T, pt, Pe.Subs.env{e, es, {==}, {==}, env_pairs(c, w, e, es, pe)}, cv,
-        R => Sl.Tight(R), R => {R == Ev.Term.subst(T, es, 0n) : Bk.Term},
-        R => s => Kt.le.zero(Mg.Term.loose(R), Pa.lo_of(Pa.Sb.env{es}, 0n, T, R, s)),
-        R => g => inst_eq(T, es, R, Pa.eq_of(Pa.Sb.env{es}, 0n, T, R, g)))
-
 def inst(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Checks(c), +t: U32, +e: List<&2, U32>, +T: Bk.Term, +es: List<&2, Bk.Term>,
-  pt: St.Is(c, w, t, T), pe: Env(c, w, e, es), cv: Covers(T, es)
+  -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Checks(c), +t: U32, +e: List<&2, U32>, +T: Bk.Term, +es: List<&2, Bk.Term>,
+  +pt: St.Is(c, w, t, T), pe: Env(c, w, e, es), cv: Covers(T, es)
 ) -> St.Ran<c, w, m, E.Inst.of(St.st(m), t, e), R => Sl.Tight(R), R => {R == Ev.Term.subst(T, es, 0n) : Bk.Term}>:
-  inst_if(c, w, m, ok, hc, t, e, T, es, pt, pe, cv, S.Ref.is_closed(t), {==})
+  By.bool.of(S.Ref.is_closed(t), b => St.Ran<c, w, m, E.Inst.if(b, St.st(m), t, e), R2 => Sl.Tight(R2), R2 => {R2 == Ev.Term.subst(T, es, 0n) : Bk.Term}>, +eb => (+tT = Sl.is_tight(c, w, t, T, pt, eb); St.Ran{w, m, t, T, {==}, ok, Sl.later_refl(w, m), pt, Jo.old(c, hc, t), tT, St.May.yes{Tm.subst_low(T, es, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tT) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))}}), +eb => Mp.map_of(c, hc, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, t, T, pt, Pe.Subs.env{e, es, {==}, {==}, env_pairs(c, w, e, es, pe)}, cv, R2 => Sl.Tight(R2), R2 => {R2 == Ev.Term.subst(T, es, 0n) : Bk.Term}, R2 => s => Kt.le.zero(Mg.Term.loose(R2), Pa.lo_of(Pa.Sb.env{es}, 0n, T, R2, s)), R2 => g => Equal.trans(Bk.Term, R2, Ev.Term.subst(R2, Nil{}, 0n), Ev.Term.subst(T, es, 0n), TS.subst_nil(R2, 0n), Equal.sym(Bk.Term, Ev.Term.subst(T, es, 0n), Ev.Term.subst(R2, Nil{}, 0n), Pa.eq_of(Pa.Sb.env{es}, 0n, T, R2, g)))))
 
 # the level top is out of R, when T has none above it and v is its variable
 type Out<-v: U32, -top: U32, -T: Bk.Term, -R: Bk.Term> is Data:
@@ -111,23 +94,6 @@ type Picked<-T: Bk.Term, -v: U32, -V: Bk.Term, -top: U32, -R: Bk.Term> is Data:
     e: {Ev.Term.inst(R, V) == T : Bk.Term},
     b: Out<v, top, T, R>}
 
-# below: whether T has no free variable above top, below2: whether R has none of the level top
-def picked_out(-v: U32, +top: U32, -T: Bk.Term, +R: Bk.Term, a: Bool, b: Bool, ea: {U32.is_eq(v, S.Ref.free(top)) == a : Bool}, eb: {Mg.Term.below(T, 1n+U32.to_nat(top)) == b : Bool},
-  h: {Bool.or(Bool.not(a), Pa.Imp(b, Mg.Term.below(R, U32.to_nat(top)))) == True{} : Bool}
-) -> Out<v, top, T, R>:
-  match a b:
-    case False{} _:
-      Out.other{ea}
-    case True{} False{}:
-      Out.more{eb}
-    case True{} True{}:
-      Out.yes{Pa.imp_get(a, Mg.Term.below(R, U32.to_nat(top)), h, {==})}
-
-def picked(+v: U32, +top: U32, +T: Bk.Term, -V: Bk.Term, +R: Bk.Term, +g: Pa.Good<Pa.Sb.pick{v, top, V}, 0n, T, R>) -> Picked<T, v, V, top, R>:
-  Picked{
-    Equal.sym(Bk.Term, T, Ev.Term.inst(R, V), Equal.trans(Bk.Term, T, Ev.Term.subst(T, Nil{}, 0n), Ev.Term.subst(R, Con{V, Nil{}}, 0n), TS.subst_nil(T, 0n), Pa.eq_of(Pa.Sb.pick{v, top, V}, 0n, T, R, g))),
-    picked_out(v, top, T, R, U32.is_eq(v, S.Ref.free(top)), Mg.Term.below(T, 1n+U32.to_nat(top)), {==}, {==}, Pa.be_of(Pa.Sb.pick{v, top, V}, 0n, T, R, g))}
-
 # the index 0 in place of the variable v, which stands for V. When v is the free variable of the level top, that
 # variable is no longer there
 def pick(
@@ -138,4 +104,4 @@ def pick(
     (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tt) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}),
     R => {Nat.is_le(Mg.Term.loose(R), 1n) == True{} : Bool}, R => Picked<T, v, V, top, R>,
     R => s => Pa.lo_of(Pa.Sb.pick{v, top, V}, 0n, T, R, s),
-    R => g => picked(v, top, T, V, R, g))
+    R => +g => Picked{ Equal.sym(Bk.Term, T, Ev.Term.inst(R, V), Equal.trans(Bk.Term, T, Ev.Term.subst(T, Nil{}, 0n), Ev.Term.subst(R, Con{V, Nil{}}, 0n), TS.subst_nil(T, 0n), Pa.eq_of(Pa.Sb.pick{v, top, V}, 0n, T, R, g))), {\{False: _ => ea2 => eb2 => h2 => Out.other{ea2}; \{True: \{False: ea2 => eb2 => h2 => Out.more{eb2}; \{True: ea2 => eb2 => h2 => Out.yes{Pa.imp_get(True{}, Mg.Term.below(R, U32.to_nat(top)), h2, {==})}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @ea2: {U32.is_eq(v, S.Ref.free(top)) == a2 : Bool} -> @eb2: {Mg.Term.below(T, 1n+U32.to_nat(top)) == b2 : Bool} -> @h2: {Bool.or(Bool.not(a2), Pa.Imp(b2, Mg.Term.below(R, U32.to_nat(top)))) == True{} : Bool} -> Out<v, top, T, R>}(U32.is_eq(v, S.Ref.free(top)), Mg.Term.below(T, 1n+U32.to_nat(top)), {==}, {==}, Pa.be_of(Pa.Sb.pick{v, top, V}, 0n, T, R, g))})

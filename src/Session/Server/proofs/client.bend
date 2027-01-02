@@ -80,20 +80,9 @@ def part.pieces(+xs: P.Patches(), +c: P.Pieces(), +h: P.All.sized(xs), +f: Yes(N
   %Equal.sym(P.Pieces(), Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), P.All(xs, Nil{}), P.part.read(xs, h, f)) : {Is.Host.pieces(_, c) == P.Host(xs, c) : P.Pieces()}
   P.host.all(xs, Nil{}, c)
 
-def cut.of(k: Sv.Cut, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), h: Cut.sized(k), e: {P.Cut.host(k, c) == Is.Host.patches(ps, c) : P.Pieces()}, f: Small(Turn.bytes(Sv.Server.cut(k, st, rev)))) -> Goes(Sv.Server.cut(k, st, rev), ps, c):
-  match k:
-    case Sv.Cut{+xs, Nil{}}:
-      (+a, _) = h
-      ((%Equal.sym(P.Pieces(), Is.Host.pieces(Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), c), P.Host(xs, c), part.pieces(xs, c, a, small.tail(Sd.Byte.from_u32(77), Sv.Patches.put(xs, Nil{}), f))) :
-          {_ == Is.Host.patches(ps, c) : P.Pieces()}; e), (Unit{}, {==}))
-    case Sv.Cut{+xs, Con{+p, +rest}}:
-      (+a, b) = h
-      ((%Equal.sym(P.Pieces(), Is.Host.pieces(Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), c), P.Host(xs, c), part.pieces(xs, c, a, small.tail(Sd.Byte.from_u32(84), Sv.Patches.put(xs, Nil{}), f))) :
-          {Is.Host.patches(Con{p, rest}, _) == Is.Host.patches(ps, c) : P.Pieces()}; e), (b, {==}))
-
 # FACT: a part of the patches ps
 def cut.goes(+ps: P.Patches(), +room: Nat, +st: En.Engine, +rev: U32, +c: P.Pieces(), h: P.All.sized(ps), f: Small(Turn.bytes(Sv.Server.cut(Sv.Patches.cut(ps, room, Nil{}), st, rev)))) -> Goes(Sv.Server.cut(Sv.Patches.cut(ps, room, Nil{}), st, rev), ps, c):
-  cut.of(Sv.Patches.cut(ps, room, Nil{}), st, rev, ps, c, cut.sized(ps, room, Nil{}, h, Unit{}), P.cut.host(ps, room, Nil{}, c), f)
+  {\{Sv.Cut: +xs => \{Nil: \{Tuple: +a => _ => e2 => f2 => ((%Equal.sym(P.Pieces(), Is.Host.pieces(Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), c), P.Host(xs, c), part.pieces(xs, c, a, small.tail(Sd.Byte.from_u32(77), Sv.Patches.put(xs, Nil{}), f2))) : {_ == Is.Host.patches(ps, c) : P.Pieces()}; e2), (Unit{}, {==})); \{}}; \{Con: +p => +rest => \{Tuple: +a => b => e2 => f2 => ((%Equal.sym(P.Pieces(), Is.Host.pieces(Sp.Pieces.read(P.Len(Sv.Patches.put(xs, Nil{})), Sv.Patches.put(xs, Nil{})), c), P.Host(xs, c), part.pieces(xs, c, a, small.tail(Sd.Byte.from_u32(84), Sv.Patches.put(xs, Nil{}), f2))) : {Is.Host.patches(Con{p, rest}, _) == Is.Host.patches(ps, c) : P.Pieces()}; e2), (b, {==})); \{}}; \{}}}; \{}} : @k2: Sv.Cut -> @h2: Cut.sized(k2) -> @e2: {P.Cut.host(k2, c) == Is.Host.patches(ps, c) : P.Pieces()} -> @f2: Small(Turn.bytes(Sv.Server.cut(k2, st, rev))) -> Goes(Sv.Server.cut(k2, st, rev), ps, c)}(Sv.Patches.cut(ps, room, Nil{}), cut.sized(ps, room, Nil{}, h, Unit{}), P.cut.host(ps, room, Nil{}, c), f)
 
 # Steps
 # -----
@@ -105,36 +94,13 @@ def Same(+r: Sv.Reply, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces
 def ack.goes(+x: U32, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), h: P.All.sized(ps)) -> Same(Sv.Reply.ack{x}, st, rev, ps, c):
   ({==}, (h, {==}))
 
-def load.goes(ds: Maybe<List<&2, Bk.Def>>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), h: P.All.sized(ps)) -> Goes(Sv.Server.load(ds, st, rev, ps), ps, c):
-  match ds:
-    case Some{+es}:
-      ack.goes(U32.inc(rev), En.Engine.load(es, st), U32.inc(rev), ps, c, h)
-    case None{}:
-      ({==}, (h, {==}))
-
-def upsert.goes(ds: Maybe<List<&2, Bk.Def>>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), h: P.All.sized(ps)) -> Goes(Sv.Server.upsert(ds, st, rev, ps), ps, c):
-  match ds:
-    case Some{+es}:
-      ack.goes(U32.inc(rev), En.Engine.edit(Sv.Defs.upserts(es), st), U32.inc(rev), ps, c, h)
-    case None{}:
-      ({==}, (h, {==}))
-
-def log.goes(lg: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>>, +st: En.Engine, +rev: U32, +ps: P.Patches(), +c: P.Pieces(), h: P.All.sized(ps)) -> Same(Sv.Reply.of(lg), st, rev, ps, c):
-  match lg:
-    case Some{Some{_}}:
-      ({==}, (h, {==}))
-    case Some{None{}}:
-      ({==}, (h, {==}))
-    case None{}:
-      ({==}, (h, {==}))
-
 # FACT: any step but a compile
 def step.goes(c: Sv.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +cl: P.Pieces(), h: P.All.sized(ps), no: {Sp.Cmd.is_compile(c) == False{} : Bool}, f: Small(Turn.bytes(Sv.Server.step(Sv.Server{st, rev, ps}, c)))) -> Goes(Sv.Server.step(Sv.Server{st, rev, ps}, c), ps, cl):
   match c:
     case Sv.Cmd.load{+p}:
-      load.goes(Sh.Read.share(Bk.Book.read(p)), st, rev, ps, cl, h)
+      {\{Some: +es => ack.goes(U32.inc(rev), En.Engine.load(es, st), U32.inc(rev), ps, cl, h); \{None: ({==}, (h, {==})); \{}}} : @ds2: Maybe<List<&2, Bk.Def>> -> Goes(Sv.Server.load(ds2, st, rev, ps), ps, cl)}(Sh.Read.share(Bk.Book.read(p)))
     case Sv.Cmd.upsert{+p}:
-      upsert.goes(Sh.Read.share(Bk.Book.read(p)), st, rev, ps, cl, h)
+      {\{Some: +es2 => ack.goes(U32.inc(rev), En.Engine.edit(Sv.Defs.upserts(es2), st), U32.inc(rev), ps, cl, h); \{None: ({==}, (h, {==})); \{}}} : @ds3: Maybe<List<&2, Bk.Def>> -> Goes(Sv.Server.upsert(ds3, st, rev, ps), ps, cl)}(Sh.Read.share(Bk.Book.read(p)))
     case Sv.Cmd.remove{+k}:
       ack.goes(U32.inc(rev), En.Engine.edit([Inc.DefDelta.remove{k}], st), U32.inc(rev), ps, cl, h)
     case Sv.Cmd.compile{}:
@@ -142,7 +108,7 @@ def step.goes(c: Sv.Cmd, +st: En.Engine, +rev: U32, +ps: P.Patches(), +cl: P.Pie
     case Sv.Cmd.next{}:
       cut.goes(ps, Sv.Reply.room(), st, rev, cl, h, f)
     case Sv.Cmd.log{+s, +k}:
-      log.goes(En.Engine.log(st, s, k), st, rev, ps, cl, h)
+      {\{Some: \{Some: _ => ({==}, (h, {==})); \{None: ({==}, (h, {==})); \{}}}; \{None: ({==}, (h, {==})); \{}}} : @lg2: Maybe<&2, Maybe<&2, List<&2, Dr.Choice>>> -> Same(Sv.Reply.of(lg2), st, rev, ps, cl)}(En.Engine.log(st, s, k))
     case Sv.Cmd.work{}:
       ({==}, (h, {==}))
     case Sv.Cmd.halt{}:

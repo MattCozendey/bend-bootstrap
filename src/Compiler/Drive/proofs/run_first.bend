@@ -38,6 +38,7 @@ import ./run_owns.bend as Ow
 import ./prog_land.bend as A
 import ./prog_list.bend as L
 import ./prog_opt.bend as O
+import ../../../Shared/proofs/split.bend as By
 
 # A block that is there has the template t
 # ----------------------------------------
@@ -45,21 +46,13 @@ import ./prog_opt.bend as O
 def There(-bs: List<&2, Fl.Block>, -f: Nt.Fn, -t: Dr.Tpl) -> Data:
   Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(bs, f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}>
 
-def name.if(hit: Bool, -c: Fl.Block, -b: Fl.Block, -f: Nt.Fn, -r: Maybe<&2, Fl.Block>, q: {Fl.Block.is_at(c, f) == hit : Bool}, e: {Fl.Block.find.if(hit, c, u => r) == Some{b} : Maybe<&2, Fl.Block>}, ih: @e: {r == Some{b} : Maybe<&2, Fl.Block>} -> R.True(Fl.Block.is_at(b, f))) -> R.True(Fl.Block.is_at(b, f)):
-  match hit:
-    case True{}:
-      %K.some.inj(Fl.Block, c, b, e) : R.True(Fl.Block.is_at(_, f))
-      q
-    case False{}:
-      ih(e)
-
 # a block that was found has the name
 def found.name(bs: List<&2, Fl.Block>, +f: Nt.Fn, +b: Fl.Block, e: Bs.Hit(bs, f, b)) -> R.True(Fl.Block.is_at(b, f)):
   match bs:
     case Nil{}:
       K.none.some(Fl.Block, R.True(Fl.Block.is_at(b, f)), b, e)
     case Con{+c, +rest}:
-      name.if(Fl.Block.is_at(c, f), c, b, f, Fl.Block.find(rest, f), {==}, e, e2 => found.name(rest, f, b, e2))
+      {\{True: q2 => e3 => ih2 => (%K.some.inj(Fl.Block, c, b, e3) : R.True(Fl.Block.is_at(_, f)); q2); \{False: q2 => e3 => ih2 => ih2(e3); \{}}} : @hit2: Bool -> @q2: {Fl.Block.is_at(c, f) == hit2 : Bool} -> @e3: {Fl.Block.find.if(hit2, c, u => Fl.Block.find(rest, f)) == Some{b} : Maybe<&2, Fl.Block>} -> @ih2: (@e3: {Fl.Block.find(rest, f) == Some{b} : Maybe<&2, Fl.Block>} -> R.True(Fl.Block.is_at(b, f))) -> R.True(Fl.Block.is_at(b, f))}(Fl.Block.is_at(c, f), {==}, e, e2 => found.name(rest, f, b, e2))
 
 # The first block of the calls
 # ----------------------------
@@ -108,9 +101,6 @@ def vals.at(xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, 
       %T.add.succ(j2, i) : Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fa.Vals.blocks(rest, k, 1n+i, all), Nt.Fn.value(k, _)) == Some{Fl.Block{Nt.Fn.value(k, _), Fl.Way.fun{d}, 1n+_, c}} : Maybe<&2, Fl.Block>}>
       vals.at(rest, k, 1n+i, all, j2, d, e)
 
-def args.vals(+n: Nat) -> {Dr.Tab.vals(Dr.Tab.args(n)) == n : Nat}:
-  Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(n)), Nat.add(n, 0n), n, O.news.vals(n, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}, Dr.Sort.any{}, None{}), T.add.zero(n))
-
 # its template: the def k waits for the argument u
 def part.at(m: Maybe<&2, Bool>, +xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, +g: {List.get(&2, Bool, xs, u) == m : Maybe<&2, Bool>}, e: {D.Value.tpl.of(m, k, u, xs) == Some{t} : Maybe<&2, Dr.Tpl>}) -> There(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u), t):
   match m:
@@ -118,16 +108,9 @@ def part.at(m: Maybe<&2, Bool>, +xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +u:
       K.none.some(Dr.Tpl, There(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u), t), t, e)
     case Some{+d}:
       %K.some.inj(Dr.Tpl, Dr.Def.part(k, d, u, xs), t, e) : There(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u), _)
-      %Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(1n+u)), 1n+u, args.vals(1n+u)) : Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u)) == Some{Fl.Block{Nt.Fn.value(k, u), Fl.Way.fun{d}, _, c}} : Maybe<&2, Fl.Block>}>
+      %Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(1n+u)), 1n+u, Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.args(1n+u)), Nat.add(1n+u, 0n), 1n+u, O.news.vals(1n+u, Dr.Tab{Dr.Ix.tip{}, 0n, 0n}, Dr.Sort.any{}, None{}), T.add.zero(1n+u))) : Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, u)) == Some{Fl.Block{Nt.Fn.value(k, u), Fl.Way.fun{d}, _, c}} : Maybe<&2, Fl.Block>}>
       %T.add.zero(u) : Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fa.Vals.blocks(xs, k, 0n, xs), Nt.Fn.value(k, _)) == Some{Fl.Block{Nt.Fn.value(k, _), Fl.Way.fun{d}, 1n+_, c}} : Maybe<&2, Fl.Block>}>
       vals.at(xs, k, 0n, xs, u, d, g)
-
-def past.if(m: Maybe<&2, Bool>, -xs: List<&2, Bool>, -k: List<&2, Word(8n)>, -u: Nat, -t: Dr.Tpl, e: {D.Value.tpl.of(m, k, u, xs) == Some{t} : Maybe<&2, Dr.Tpl>}) -> R.True(K.is_some(Bool, m)):
-  match m:
-    case Some{_}:
-      {==}
-    case None{}:
-      K.none.some(Dr.Tpl, {False{} == True{} : Bool}, t, e)
 
 # only an argument that the def takes has one
 def get.less(xs: List<&2, Bool>, u: Nat, h: R.True(K.is_some(Bool, List.get(&2, Bool, xs, u)))) -> T.Le(1n+u, List.length(&2, Bool, xs)):
@@ -139,55 +122,10 @@ def get.less(xs: List<&2, Bool>, u: Nat, h: R.True(K.is_some(Bool, List.get(&2, 
     case Con{_, +rest} 1n+(+v):
       get.less(rest, v, h)
 
-# The optimizer makes it first
-# ----------------------------
-
-def there.same(-E: D.Env, -f: Nt.Fn, -b: Fl.Block, -bs: List<&2, Fl.Block>, -t: Dr.Tpl, -t2: Dr.Tpl, +c: Fl.Code, h: Bs.Hit(bs, f, b), e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, o: R.P2(S.Own(E, f, t2), {b == Dr.Tpl.block(t2, f, c) : Fl.Block})) -> There(bs, f, t):
-  ((a, _), g) = o
-  (c, (%K.some.inj(Dr.Tpl, t2, t, Equal.trans(Maybe<&2, Dr.Tpl>, Some{t2}, D.Spec.at(E, f), Some{t}, Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(E, f), Some{t2}, a), e)) : {Fl.Block.find(bs, f) == Some{Dr.Tpl.block(_, f, c)} : Maybe<&2, Fl.Block>};
-    (%g : {Fl.Block.find(bs, f) == Some{_} : Maybe<&2, Fl.Block>}; h)))
-
 def done.there(-p: Fs.Prog, +E: D.Env, +f: Nt.Fn, -b: Fl.Block, -bs: List<&2, Fl.Block>, +t: Dr.Tpl, h: Bs.Hit(bs, f, b), e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, d: S.Block.done(p, E, f, b)) -> There(bs, f, t):
-  (t2, (c, (o, _))) = d
-  there.same(E, f, b, bs, t, t2, c, h, e, o)
-
-# s: the optimizer has a block of this number
-def value.found(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +or: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser,
-  +q: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), or, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +g: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))))),
-  a: Li.All(B.Todos.specs(S.World.todos(w), S.Def.ctx(ds, Nt.Side.value{}, d)), H.Tpls(n, ds, hs)), +dn: L.Down(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w)), +u: Nat, +t: Dr.Tpl,
-  e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}, s: Bs.Some.block(Fa.Blocks.rev(bs, Nil{}), Nt.Fn.value(Ow.Name(ds, d), u))) -> There(Fa.Blocks.rev(bs, Nil{}), Nt.Fn.value(Ow.Name(ds, d), u), t):
-  (+b, f0) = s
-  +o = {Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)} : Nt.Home}
-  +rs = Fa.Blocks.rev(bs, Nil{})
-  +f = {f0 : Bs.Hit(rs, Nt.Fn.value(Ow.Name(ds, d), u), b)}
-  +p = Bp.Book.prog(n, ds, hs)
-  done.there(p, B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u), b, rs, t, f, e,
-    Ow.values.done(n, ds, hs, d, at, or, z, bs, w, h, q, g, a, p, u, b, Bs.find.get(rs, o, u, b, L.rev.names(bs, Nil{}, o, Dr.World.count(w), dn, {==}), f)))
-
-# r: what the optimizer made of the values of the def d
-def value.kept(fit: Bool, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +or: Dr.Oracle, +z: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, -lg: List<&2, Dr.Choice>, -plain: Unit -> List<&2, D.Spec>,
-  +q: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), or, z) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}, +g: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))))),
-  a: Li.All(B.Blocks.specs.if(fit, w, S.Def.ctx(ds, Nt.Side.value{}, d), plain), H.Tpls(n, ds, hs)), +dn: L.Down(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w)), +u: Nat, +t: Dr.Tpl, l: T.Le(1n+u, List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))),
-  e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}, k: There(Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)), Nt.Fn.value(Ow.Name(ds, d), u), t)) ->
-  There(Bp.Opt.blocks(Dr.Opt.if(fit, bs, lg, x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t):
-  match fit:
-    case True{}:
-      +lo = List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))
-      value.found(n, ds, hs, d, at, or, z, bs, w, h, q, g, a, dn, u, t, e, Bs.rev.has(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w), u, T.le.trans(1n+u, lo, Dr.World.count(w), l, Sx.down.le(S.World.todos(w), Dr.World.count(w), lo, g)), dn))
-    case False{}:
-      k
-
-def value.made(r: Dr.Blocks, +n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +or: Dr.Oracle, +z: Nat, -plain: Unit -> List<&2, D.Spec>,
-  +q: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), or, z) == r : Dr.Blocks}, kn: Sx.Kept(r, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, S.Def.code(ds, d), B.Def.own(ds, d), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))),
-  a: Li.All(B.Blocks.specs(r, S.Def.ctx(ds, Nt.Side.value{}, d), plain), H.Tpls(n, ds, hs)), +u: Nat, +t: Dr.Tpl, l: T.Le(1n+u, List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))),
-  e: {D.Spec.at(B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u)) == Some{t} : Maybe<&2, Dr.Tpl>}, k: There(Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)), Nt.Fn.value(Ow.Name(ds, d), u), t)) ->
-  There(Bp.Opt.blocks(Dr.Blocks.opt(r, x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t):
-  match r:
-    case Dr.Blocks{Some{+bs}, +w, Dr.Chooser{+or2, +lg}}:
-      (g, (_, (_, (_, dn)))) = kn
-      value.kept(Dr.Blocks.fit(bs), n, ds, hs, d, at, or, z, bs, w, Dr.Chooser{or2, lg}, lg, plain, q, g, a, dn, u, t, l, e, k)
-    case Dr.Blocks{None{}, _, _}:
-      k
+  (t2, (+c, (o, _))) = d
+  ((a, _), g) = o
+  (c, (%K.some.inj(Dr.Tpl, t2, t, Equal.trans(Maybe<&2, Dr.Tpl>, Some{t2}, D.Spec.at(E, f), Some{t}, Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(E, f), Some{t2}, a), e)) : {Fl.Block.find(bs, f) == Some{Dr.Tpl.block(_, f, c)} : Maybe<&2, Fl.Block>}; (%g : {Fl.Block.find(bs, f) == Some{_} : Maybe<&2, Fl.Block>}; h)))
 
 # each argument of a def has its function
 def value.part(m: Nat, +n: Nat, +en: {m == n : Nat}, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +d: Bk.Def, +at: S.Def.at(ds, Ow.Name(ds, d), d), +u: Nat, +t: Dr.Tpl, a: Li.All(B.Def.specs(Nt.Side.value{}, m, ds, d), H.Tpls(n, ds, hs)),
@@ -205,8 +143,7 @@ def value.part(m: Nat, +n: Nat, +en: {m == n : Nat}, +ds: List<&2, Bk.Def>, +hs:
       +ow = B.Def.infos(ds, d)
       +xs = Dr.Info.ds(i)
       %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d)), Dr.Blocks.opt(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), x => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))), Cx.value.opt(p, ds, d)) : There(Bp.Opt.blocks(_), Nt.Fn.value(Ow.Name(ds, d), u), t)
-      value.made(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), x => Ps.Side.specs(Nt.Side.value{}, ns, xs, c), {==},
-        Cx.kept.to(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, S.Def.code(ds, d), B.Def.own(ds, d), B.Def.own(ds, d), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))), {==}, {==}, Cx.value.kept(p, ds, d, H.own.info(ds, d))), (%Cx.specs.value(p, ds, d) : Li.All(_, H.Tpls(n, ds, hs)); a), u, t, get.less(xs, u, past.if(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, e)), s, part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))
+      {\{Dr.Blocks: \{Some: +bs => +w => \{Dr.Chooser: +or2 => +lg => +q2 => \{Tuple: +g => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => +dn => a3 => By.bool(Dr.Blocks.fit(bs), fit => @a2: Li.All(B.Blocks.specs.if(fit, w, S.Def.ctx(ds, Nt.Side.value{}, d), x => Ps.Side.specs(Nt.Side.value{}, ns, xs, c)), H.Tpls(n, ds, hs)) -> There(Bp.Opt.blocks(Dr.Opt.if(fit, bs, lg, x2 => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t), a2 => (+lo = List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))); {\{Tuple: +b => f0 => (+o = {Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)} : Nt.Home}; +rs = Fa.Blocks.rev(bs, Nil{}); +f = {f0 : Bs.Hit(rs, Nt.Fn.value(Ow.Name(ds, d), u), b)}; +p2 = Bp.Book.prog(n, ds, hs); done.there(p2, B.Book.env(n, ds, hs), Nt.Fn.value(Ow.Name(ds, d), u), b, rs, t, f, s, Ow.values.done(n, ds, hs, d, at, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z), bs, w, Dr.Chooser{or2, lg}, q2, g, a2, p2, u, b, Bs.find.get(rs, o, u, b, L.rev.names(bs, Nil{}, o, Dr.World.count(w), dn, {==}), f)))); \{}} : @s2: Bs.Some.block(Fa.Blocks.rev(bs, Nil{}), Nt.Fn.value(Ow.Name(ds, d), u)) -> There(Fa.Blocks.rev(bs, Nil{}), Nt.Fn.value(Ow.Name(ds, d), u), t)}(Bs.rev.has(bs, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, Dr.World.count(w), u, T.le.trans(1n+u, lo, Dr.World.count(w), get.less(xs, u, By.maybe(Bool, List.get(&2, Bool, xs, u), m2 => @e2: {D.Value.tpl.of(m2, Ow.Name(ds, d), u, xs) == Some{t} : Maybe<&2, Dr.Tpl>} -> R.True(K.is_some(Bool, m2)), e2 => K.none.some(Dr.Tpl, {False{} == True{} : Bool}, t, e2), _ => e2 => {==})(e)), Sx.down.le(S.World.todos(w), Dr.World.count(w), lo, g)), dn))), a2 => part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e))(a3); \{}}; \{}}; \{}}; \{}}; \{}}; \{None: _ => _ => +q2 => kn2 => a3 => part.at(List.get(&2, Bool, xs, u), xs, Ow.Name(ds, d), u, t, {==}, e); \{}}}; \{}} : @r2: Dr.Blocks -> @+q2: {Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)) == r2 : Dr.Blocks} -> @kn2: Sx.Kept(r2, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, S.Def.code(ds, d), B.Def.own(ds, d), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d)))) -> @a3: Li.All(B.Blocks.specs(r2, S.Def.ctx(ds, Nt.Side.value{}, d), x => Ps.Side.specs(Nt.Side.value{}, ns, xs, c)), H.Tpls(n, ds, hs)) -> There(Bp.Opt.blocks(Dr.Blocks.opt(r2, x4 => Fa.Def.value(Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))), Nt.Fn.value(Ow.Name(ds, d), u), t)}(Dr.Def.values(c, i, S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), {==}, Cx.kept.to(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), S.Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(S.Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(S.Def.code(ds, d)))), Nt.Home.def{Nt.Side.value{}, Cd.Def.name(S.Def.code(ds, d))}, Nt.Home.def{Nt.Side.value{}, Ow.Name(ds, d)}, S.Def.code(ds, d), B.Def.own(ds, d), B.Def.own(ds, d), List.length(&2, Bool, Dr.Info.ds(S.Def.info(ds, d))), {==}, {==}, Cx.value.kept(p, ds, d, H.own.info(ds, d))), (%Cx.specs.value(p, ds, d) : Li.All(_, H.Tpls(n, ds, hs)); a))
 
 # The two functions of a def that takes a list
 # --------------------------------------------
@@ -229,14 +166,11 @@ def tree.two(xs: List<&2, Bool>, u: Nat, -k: List<&2, Word(8n)>, -x: Bool, -c: C
     case Nil{} _:
       K.none.some(Dr.Tpl, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t), t, e)
 
-def tree.nil(u: Nat, -k: List<&2, Word(8n)>, -t: Dr.Tpl, -G: Type, e: {D.Tree.tpl(Nil{}, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}) -> G:
-  K.none.some(Dr.Tpl, G, t, e)
-
 # cd: the code of the def k. A def without arguments has no such functions
 def tree.of(cd: Cd.Def, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +u: Nat, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, -ts: List<&2, D.Spec>, +t: Dr.Tpl, +q: {Cd.Def.find(Bw.Book.made(ds), k) == Some{cd} : Maybe<&2, Cd.Def>}, +nm: {k == Cd.Def.name(cd) : List<&2, Word(8n)>},
   e: {D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u) == Some{t} : Maybe<&2, Dr.Tpl>}, a: Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, cd), ts)) -> Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t):
   match cd:
     case Cd.Def.run{+j, +c}:
-      tree.nil(u, k, t, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t), (%Cf.run.flags(ds, k, j, c, q) : {D.Tree.tpl(_, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; e))
+      K.none.some(Dr.Tpl, Lo.Found(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t), t, (%Cf.run.flags(ds, k, j, c, q) : {D.Tree.tpl(_, k, u) == Some{t} : Maybe<&2, Dr.Tpl>}; e))
     case Cd.Def.fun{+j, +x, +c}:
       tree.two(Fc.Info.args(D.Info.of(ds, k)), u, k, x, c, ns, as, ts, t, e, (%Equal.sym(List<&2, Word(8n)>, k, j, nm) : Li.All(Ps.Side.specs(Nt.Side.tree{}, ns, as, Cd.Def.fun{_, x, c}), ts); a))

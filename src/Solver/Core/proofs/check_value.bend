@@ -74,13 +74,6 @@ def low_inst(+l: Nat, +K0: Bk.Term, +X0: Bk.Term, +Z: Bk.Term, e: {Ev.Term.inst(
 def is_nil(+x: U32, h: {U32.is_zero(x) == True{} : Bool}) -> {x == 0 : U32}:
   NO.eq.of(x, 0, h)
 
-# no step is left: there is no new row
-def flt_dead(+m: St.M, +l: U32, +a: U32, e: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {S.Mk(St.st(m), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m), S.RFL()) : S.St & U32}:
-  match m:
-    case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, +v}:
-      %Equal.sym(U32, left, 0, is_nil(left, e)) : {S.Mk(S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.RFL()) : S.St & U32}
-      {==}
-
 def flt(
   -c: St.Ctx, +hc: Su.Checks(c), -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +l: U32, +a: U32, +A: Bk.Term,
   hl: {U32.is_lt(l, 16777216) == True{} : Bool}, pa: St.Is(c, w, a, A), ta: Sl.Tight(A), ba: St.May<m, FT.Below(U32.to_nat(l), A)>
@@ -89,4 +82,4 @@ def flt(
     case St.May.yes{b}:
       Sl.mk_flt(c, w, m, ok, l, a, A, hl, pa, ta, b, Cd.older(c, hc, a))
     case St.May.dead{+e}:
-      St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, flt_dead(m, l, a, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, ba}
+      St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, {\{St.M: +rows => +heads => +mask => +weak => +n => +g => +new => +left => +v => e2 => (%Equal.sym(U32, left, 0, is_nil(left, e2)) : {S.Mk(S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.K.FLT(), 0, l, a, 0, 0) == (S.St{Ar.arr(S.Row, rows), _, S.Stay{Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, new, St.wo(v)}}, S.RFL()) : S.St & U32}; {==}); \{}} : @+m2: St.M -> @e2: {U32.is_zero(St.M.left(m2)) == True{} : Bool} -> {S.Mk(St.st(m2), S.K.FLT(), 0, l, a, 0, 0) == (St.st(m2), S.RFL()) : S.St & U32}}(m, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, ba}

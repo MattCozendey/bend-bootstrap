@@ -14,6 +14,7 @@ import ../../../Runtime/impl.bend as Rt
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../../Link/spec.bend as Ls
+import ../../../../Shared/proofs/split.bend as By
 
 # Length of linked bodies
 # -----------------------
@@ -29,12 +30,6 @@ def Body.len(b: Cd.Body) -> Nat:
   match b:
     case Cd.Body{_, _, _, ws}:
       List.length(&2, Cd.Word32, ws)
-
-def bodies.len.con(b: Cd.Body, +rest: List<&2, Cd.Body>) ->
-  {Bodies.len(Con{b, rest}) == Nat.add(Body.len(b), Bodies.len(rest)) : Nat}:
-  match b:
-    case Cd.Body{_, _, _, _}:
-      {==}
 
 # Arithmetic helpers
 # ------------------
@@ -117,12 +112,6 @@ def mode.words.len(r: Cd.Ref, +at: U32, +tail: List<&2, Cd.Word32>) ->
     case Cd.Ref.any{}:
       {==}
 
-def modes.instr.len(m: Cd.Mode, l: Cd.Mode, +o: U32, +e: U32, +d: Cd.Word32, +tail: List<&2, Cd.Word32>) ->
-  {List.length(&2, Cd.Word32, Cd.Modes.instr(m, l, o, e, d, tail)) == Nat.add(4n, List.length(&2, Cd.Word32, tail)) : Nat}:
-  match m l:
-    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _}:
-      {==}
-
 def instrs.words.len(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>) ->
   {List.length(&2, Cd.Word32, Cd.Instrs.words(xs, at, ks)) == Nat.add(Instrs.w(xs), List.length(&2, Cd.Word32, ks)) : Nat}:
   match xs:
@@ -175,7 +164,7 @@ def instrs.words.len(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>)
         List.length(&2, Cd.Word32, Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, tail)),
         Nat.add(4n, List.length(&2, Cd.Word32, tail)),
         Nat.add(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), Ref.w(y))), Instrs.w(rest)), List.length(&2, Cd.Word32, ks)),
-        modes.instr.len(m, l, Ma.Op.number(o), e, d, tail),
+        {\{Cd.Mode: _ => _ => _ => _ => \{Cd.Mode: _ => _ => _ => _ => {==}; \{}}; \{}} : @m2: Cd.Mode -> @l2: Cd.Mode -> {List.length(&2, Cd.Word32, Cd.Modes.instr(m2, l2, Ma.Op.number(o), e, d, tail)) == Nat.add(4n, List.length(&2, Cd.Word32, tail)) : Nat}}(m, l),
         Equal.trans(Nat,
           Nat.add(4n, List.length(&2, Cd.Word32, tail)),
           Nat.add(4n, Nat.add(Instrs.w(rest), Nat.add(Nat.add(Ref.w(x), Ref.w(y)), List.length(&2, Cd.Word32, ks)))),
@@ -222,28 +211,6 @@ def ref.w.le(r: Cd.Ref) -> {Nat.is_le(Ref.w(r), 2n) == True{} : Bool}:
     case Cd.Ref.any{}:
       {==}
 
-def load.ref.w(b: Bool, x: Nt.Exp, +i: Nat, +t: Nat) ->
-  {Ref.w(Maybe.default(&2, Cd.Ref, Cd.Load.ref(b, x, i), Cd.Ref.local{t})) == 0n : Nat}:
-  match b x:
-    case True{} Nt.Exp.loc{_}:
-      {==}
-    case True{} Nt.Exp.imm{_}:
-      {==}
-    case True{} Nt.Exp.reg{_}:
-      {==}
-    case True{} Nt.Exp.load{_, _}:
-      {==}
-    case True{} Nt.Exp.field{_, _, _}:
-      {==}
-    case True{} Nt.Exp.byte{_, _}:
-      {==}
-    case True{} Nt.Exp.op{_, _, _}:
-      {==}
-    case True{} Nt.Exp.if{_, _, _, _, _}:
-      {==}
-    case False{} _:
-      {==}
-
 def exp.ref.w(e: Nt.Exp, +ok: Bool, +t: Nat) ->
   {Nat.is_le(Ref.w(Cd.Exp.ref(e, ok, t)), Exp.rw(e)) == True{} : Bool}:
   match e:
@@ -255,7 +222,7 @@ def exp.ref.w(e: Nt.Exp, +ok: Bool, +t: Nat) ->
       {==}
     case Nt.Exp.load{x, +i}:
       %Equal.sym(Nat, Ref.w(Maybe.default(&2, Cd.Ref, Cd.Load.ref(ok && Nat.is_lt(i, 1000n), x, i), Cd.Ref.local{t})), 0n,
-        load.ref.w(ok && Nat.is_lt(i, 1000n), x, i, t)) :
+        {\{True: \{Nt.Exp.loc: _ => {==}; \{Nt.Exp.imm: _ => {==}; \{Nt.Exp.reg: _ => {==}; \{Nt.Exp.load: _ => _ => {==}; \{Nt.Exp.field: _ => _ => _ => {==}; \{Nt.Exp.byte: _ => _ => {==}; \{Nt.Exp.op: _ => _ => _ => {==}; \{Nt.Exp.if: _ => _ => _ => _ => _ => {==}; \{}}}}}}}}}; \{False: _ => {==}; \{}}} : @b2: Bool -> @x2: Nt.Exp -> {Ref.w(Maybe.default(&2, Cd.Ref, Cd.Load.ref(b2, x2, i), Cd.Ref.local{t})) == 0n : Nat}}(ok && Nat.is_lt(i, 1000n), x)) :
         {Nat.is_le(_, 0n) == True{} : Bool}
       {==}
     case Nt.Exp.field{_, _, _}:
@@ -299,26 +266,10 @@ def ins.le.x(+o: Ma.Op, +x: Cd.Ref, +wx: Nat, +e: U32, +d: Cd.Word32, +r: Cd.Out
     K.le.mono(4n, Nat.add(Ref.w(x), 0n), wx,
       (%Equal.sym(Nat, Nat.add(Ref.w(x), 0n), Ref.w(x), K.add.zero(Ref.w(x))) : {Nat.is_le(_, wx) == True{} : Bool}; hx)))
 
-def ins.le.y(+o: Ma.Op, +y: Cd.Ref, +wy: Nat, +e: U32, +d: Cd.Word32, +r: Cd.Out,
-  hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
-  {Nat.is_le(Out.w(Cd.Out.ins(r, Cd.Instr{o, Cd.Ref.any{}, y, e, d})), Nat.add(Nat.add(4n, wy), Out.w(r))) == True{} : Bool}:
-  +i : Cd.Instr = Cd.Instr{o, Cd.Ref.any{}, y, e, d}
-  %Equal.sym(Nat, Out.w(Cd.Out.ins(r, i)), Nat.add(Instr.w(i), Out.w(r)), out.ins.w(r, i)) :
-    {Nat.is_le(_, Nat.add(Nat.add(4n, wy), Out.w(r))) == True{} : Bool}
-  le.add.l(Instr.w(i), Nat.add(4n, wy), Out.w(r), K.le.mono(4n, Ref.w(y), wy, hy))
-
 def ins.le.loc.y(+o: Ma.Op, +j: Nat, +y: Cd.Ref, +wy: Nat, +e: U32, +d: Cd.Word32, +r: Cd.Out,
   hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
   {Nat.is_le(Out.w(Cd.Out.ins(r, Cd.Instr{o, Cd.Ref.local{j}, y, e, d})), Nat.add(Nat.add(4n, wy), Out.w(r))) == True{} : Bool}:
   +i : Cd.Instr = Cd.Instr{o, Cd.Ref.local{j}, y, e, d}
-  %Equal.sym(Nat, Out.w(Cd.Out.ins(r, i)), Nat.add(Instr.w(i), Out.w(r)), out.ins.w(r, i)) :
-    {Nat.is_le(_, Nat.add(Nat.add(4n, wy), Out.w(r))) == True{} : Bool}
-  le.add.l(Instr.w(i), Nat.add(4n, wy), Out.w(r), K.le.mono(4n, Ref.w(y), wy, hy))
-
-def ins.le.reg.y(+o: Ma.Op, +j: U32, +y: Cd.Ref, +wy: Nat, +e: U32, +d: Cd.Word32, +r: Cd.Out,
-  hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
-  {Nat.is_le(Out.w(Cd.Out.ins(r, Cd.Instr{o, Cd.Ref.reg{j}, y, e, d})), Nat.add(Nat.add(4n, wy), Out.w(r))) == True{} : Bool}:
-  +i : Cd.Instr = Cd.Instr{o, Cd.Ref.reg{j}, y, e, d}
   %Equal.sym(Nat, Out.w(Cd.Out.ins(r, i)), Nat.add(Instr.w(i), Out.w(r)), out.ins.w(r, i)) :
     {Nat.is_le(_, Nat.add(Nat.add(4n, wy), Out.w(r))) == True{} : Bool}
   le.add.l(Instr.w(i), Nat.add(4n, wy), Out.w(r), K.le.mono(4n, Ref.w(y), wy, hy))
@@ -360,14 +311,6 @@ def give.le.xc(+o: Ma.Op, +x: Cd.Ref, +wx: Nat, +lo: Cd.Word32, +hi: Cd.Word32, 
   %Equal.sym(Nat, Out.w(Cd.Give(o, x, Cd.Ref.const{lo, hi}, d, r)), Out.w(Cd.Put(o, x, Cd.Ref.const{lo, hi}, d, r)), out.uses.w(Cd.Put(o, x, Cd.Ref.const{lo, hi}, d, r), d)) :
     {Nat.is_le(_, Nat.add(Nat.add(6n, wx), Out.w(r))) == True{} : Bool}
   ins.le.xc(o, x, wx, lo, hi, 0, Cd.Word32.k{U32.from_nat(d)}, r, hx)
-
-def give.loc.le4(+o: Ma.Op, +j: Nat, +d: Nat, +r: Cd.Out) ->
-  {Nat.is_le(Out.w(Cd.Give(o, Cd.Ref.local{j}, Cd.Ref.any{}, d, r)), Nat.add(4n, Out.w(r))) == True{} : Bool}:
-  give.le.x(o, Cd.Ref.local{j}, 0n, d, r, {==})
-
-def give.reg.le4(+o: Ma.Op, +j: U32, +d: Nat, +r: Cd.Out) ->
-  {Nat.is_le(Out.w(Cd.Give(o, Cd.Ref.reg{j}, Cd.Ref.any{}, d, r)), Nat.add(4n, Out.w(r))) == True{} : Bool}:
-  give.le.x(o, Cd.Ref.reg{j}, 0n, d, r, {==})
 
 def go.le4(+k: U32, +r: Cd.Out) ->
   {Nat.is_le(Out.w(Cd.Go(k, r)), Nat.add(4n, Out.w(r))) == True{} : Bool}:
@@ -497,32 +440,6 @@ def cell.is.w(n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref) ->
         Cd.Step.need{Ma.Op.lt{}, x, Cd.Zero()},
         Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), {==}, {==})
 
-def special.ctor.w(s: Nt.Special, +k: List<&2, Word(8n)>, +x: Cd.Ref, +wx: Nat,
-  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
-  {Nat.is_le(Steps.w(Cd.Steps.join(Cd.Special.is(s, x), [Cd.Step.need{Ma.Op.kind{}, x, Cd.Label(k)}])),
-    Bool.pick(Nat, Cd.Special.is_none(s), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)))) == True{} : Bool}:
-  match s:
-    case Nt.Special.none{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Special.zero{}:
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.succ{}:
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.wnil{}:
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.wcon{}:
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.u32{}:
-      step.w.xc2(x, wx, hx)
-
-def fields.step.w(b: Bool, +x: Cd.Ref, +rest: List<&2, Cd.Step>) ->
-  {Steps.w(Con{Bool.pick(Cd.Step, b, Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()}), rest}) == Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), Steps.w(rest)) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def fields.is.w.one(+s: Nt.Special, +n: Nat, +x: Cd.Ref, +wx: Nat,
   +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
   {Nat.is_le(Steps.w(Con{Bool.pick(Cd.Step, Nat.is_eq(Cd.Special.count(s), n), Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()}), Cd.Count.is(n, x)}),
@@ -530,166 +447,24 @@ def fields.is.w.one(+s: Nt.Special, +n: Nat, +x: Cd.Ref, +wx: Nat,
   %Equal.sym(Nat,
     Steps.w(Con{Bool.pick(Cd.Step, Nat.is_eq(Cd.Special.count(s), n), Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()}), Cd.Count.is(n, x)}),
     Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), Steps.w(Cd.Count.is(n, x))),
-    fields.step.w(Nat.is_eq(Cd.Special.count(s), n), x, Cd.Count.is(n, x))) :
+    By.bool(Nat.is_eq(Cd.Special.count(s), n), b => {Steps.w(Con{Bool.pick(Cd.Step, b, Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()}), Cd.Count.is(n, x)}) == Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), Steps.w(Cd.Count.is(n, x))) : Nat}, {==}, {==})) :
     {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
   %Equal.sym(Nat, Steps.w(Cd.Count.is(n, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), count.is.w(n, x)) :
     {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
   step.w.xc2(x, wx, hx)
-
-def fields.is.w(s: Nt.Special, +n: Nat, +x: Cd.Ref, +wx: Nat,
-  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
-  {Nat.is_le(Steps.w(Cd.Fields.is(s, n, x)),
-    Bool.pick(Nat, Cd.Special.is_none(s), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)))) == True{} : Bool}:
-  match s:
-    case Nt.Special.none{}:
-      %Equal.sym(Nat, Steps.w(Cd.Count.is(n, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), count.is.w(n, x)) :
-        {Nat.is_le(_, Nat.add(6n, wx)) == True{} : Bool}
-      step.w.xc(x, wx, hx)
-    case Nt.Special.zero{}:
-      fields.is.w.one(s, n, x, wx, hx)
-    case Nt.Special.succ{}:
-      fields.is.w.one(s, n, x, wx, hx)
-    case Nt.Special.wnil{}:
-      fields.is.w.one(s, n, x, wx, hx)
-    case Nt.Special.wcon{}:
-      fields.is.w.one(s, n, x, wx, hx)
-    case Nt.Special.u32{}:
-      fields.is.w.one(s, n, x, wx, hx)
 
 def step.w.xc.le2(+x: Cd.Ref, +wx: Nat, +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}:
   K.le.trans(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)),
     step.w.xc(x, wx, hx), le.add.pair(6n, 12n, wx, Nat.add(wx, wx), {==}, K.le.add(wx, wx)))
 
-def exact.is.w.go(s: Nt.Special, b: Bool, +n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref, +wx: Nat,
-  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
-  {Nat.is_le(Steps.w(Cd.Steps.join(Bool.pick(List<&2, Cd.Step>, b, Cd.Special.is(s, x), Nil{}), Cd.Cell.is(n, k, x))),
-    Bool.pick(Nat, Cd.Special.is_none(s), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)))) == True{} : Bool}:
-  match s b:
-    case Nt.Special.none{} True{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(6n, wx)) == b : Bool}
-      step.w.xc(x, wx, hx)
-    case Nt.Special.none{} False{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(6n, wx)) == True{} : Bool}
-      step.w.xc(x, wx, hx)
-    case Nt.Special.zero{} True{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == b : Bool}
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.zero{} False{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
-      step.w.xc.le2(x, wx, hx)
-    case Nt.Special.succ{} True{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == b : Bool}
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.succ{} False{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
-      step.w.xc.le2(x, wx, hx)
-    case Nt.Special.wnil{} True{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == b : Bool}
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.wnil{} False{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
-      step.w.xc.le2(x, wx, hx)
-    case Nt.Special.wcon{} True{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == b : Bool}
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.wcon{} False{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
-      step.w.xc.le2(x, wx, hx)
-    case Nt.Special.u32{} True{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == b : Bool}
-      step.w.xc2(x, wx, hx)
-    case Nt.Special.u32{} False{}:
-      %Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k, x)) :
-        {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}
-      step.w.xc.le2(x, wx, hx)
-
-def test.steps.w(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref, +wx: Nat, +wy: Nat,
-  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, +hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
-  {Nat.is_le(Steps.w(Cd.Test.steps(o, x, y)), Test.w(o, wx, wy)) == True{} : Bool}:
-  match o:
-    case Nt.Test.eq{}:
-      step.w.xy(x, y, wx, wy, hx, hy)
-    case Nt.Test.lt{}:
-      step.w.xy(x, y, wx, wy, hx, hy)
-    case Nt.Test.is_ctor{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.ctor{+k}:
-      special.ctor.w(Nt.Special.of(k), k, x, wx, hx)
-    case Nt.Test.count{k, n}:
-      fields.is.w(Nt.Special.of(k), n, x, wx, hx)
-    case Nt.Test.exact{+k, +n}:
-      exact.is.w.go(Nt.Special.of(k), Nat.is_eq(Cd.Special.count(Nt.Special.of(k)), n), n, k, x, wx, hx)
-    case Nt.Test.is_pair{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.pair{_}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.live{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.fun{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.exp{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.is_lab{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.lab{_}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.same{}:
-      step.w.xy(x, y, wx, wy, hx, hy)
-    case Nt.Test.rfl{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.nil{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.con{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.none{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.small{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.bits{}:
-      +sx = Nat.add(4n, Nat.add(Ref.w(x), 2n))
-      +sy = Nat.add(Nat.add(4n, Nat.add(Ref.w(y), 2n)), 0n)
-      +h1 : {Nat.is_le(sx, Nat.add(6n, wx)) == True{} : Bool} =
-        (%K.add.comm(wx, 2n) : {Nat.is_le(sx, Nat.add(4n, _)) == True{} : Bool};
-          K.le.mono(4n, Nat.add(Ref.w(x), 2n), Nat.add(wx, 2n), le.add.l(Ref.w(x), wx, 2n, hx)))
-      le.add.pair(sx, Nat.add(6n, wx), sy, Nat.add(6n, wy), h1, step.w.xc(y, wy, hy))
-    case Nt.Test.num{_}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.rel{Nt.Rel.eq{}}:
-      step.w.xy(x, y, wx, wy, hx, hy)
-    case Nt.Test.rel{Nt.Rel.lt{}}:
-      step.w.xy(x, y, wx, wy, hx, hy)
-    case Nt.Test.rel{Nt.Rel.bit{}}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.ptr{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.data{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.fwd{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.arr{}:
-      step.w.xc(x, wx, hx)
-    case Nt.Test.unique{}:
-      step.w.xc(x, wx, hx)
-
 def test.put.le(+o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref, +wx: Nat, +wy: Nat, +h: U32, +k: U32, +r: Cd.Out,
-  hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
+  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, +hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
   {Nat.is_le(Out.w(Cd.Steps.put(Cd.Test.steps(o, x, y), h, k, r)), Nat.add(Test.w(o, wx, wy), Out.w(r))) == True{} : Bool}:
   +ss = Cd.Test.steps(o, x, y)
   %Equal.sym(Nat, Out.w(Cd.Steps.put(ss, h, k, r)), Nat.add(Steps.w(ss), Out.w(r)), steps.put.w(ss, h, k, r)) :
     {Nat.is_le(_, Nat.add(Test.w(o, wx, wy), Out.w(r))) == True{} : Bool}
-  le.add.l(Steps.w(ss), Test.w(o, wx, wy), Out.w(r), test.steps.w(o, x, y, wx, wy, hx, hy))
+  le.add.l(Steps.w(ss), Test.w(o, wx, wy), Out.w(r), {\{Nt.Test.eq: step.w.xy(x, y, wx, wy, hx, hy); \{Nt.Test.lt: step.w.xy(x, y, wx, wy, hx, hy); \{Nt.Test.is_ctor: step.w.xc(x, wx, hx); \{Nt.Test.ctor: +k2 => {\{Nt.Special.none: step.w.xc(x, wx, hx); \{Nt.Special.zero: step.w.xc2(x, wx, hx); \{Nt.Special.succ: step.w.xc2(x, wx, hx); \{Nt.Special.wnil: step.w.xc2(x, wx, hx); \{Nt.Special.wcon: step.w.xc2(x, wx, hx); \{Nt.Special.u32: step.w.xc2(x, wx, hx); \{}}}}}}} : @s2: Nt.Special -> {Nat.is_le(Steps.w(Cd.Steps.join(Cd.Special.is(s2, x), [Cd.Step.need{Ma.Op.kind{}, x, Cd.Label(k2)}])), Bool.pick(Nat, Cd.Special.is_none(s2), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)))) == True{} : Bool}}(Nt.Special.of(k2)); \{Nt.Test.count: k2 => +n => {\{Nt.Special.none: (%Equal.sym(Nat, Steps.w(Cd.Count.is(n, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), count.is.w(n, x)) : {Nat.is_le(_, Nat.add(6n, wx)) == True{} : Bool}; step.w.xc(x, wx, hx)); \{Nt.Special.zero: fields.is.w.one(Nt.Special.zero{}, n, x, wx, hx); \{Nt.Special.succ: fields.is.w.one(Nt.Special.succ{}, n, x, wx, hx); \{Nt.Special.wnil: fields.is.w.one(Nt.Special.wnil{}, n, x, wx, hx); \{Nt.Special.wcon: fields.is.w.one(Nt.Special.wcon{}, n, x, wx, hx); \{Nt.Special.u32: fields.is.w.one(Nt.Special.u32{}, n, x, wx, hx); \{}}}}}}} : @s3: Nt.Special -> {Nat.is_le(Steps.w(Cd.Fields.is(s3, n, x)), Bool.pick(Nat, Cd.Special.is_none(s3), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)))) == True{} : Bool}}(Nt.Special.of(k2)); \{Nt.Test.exact: +k2 => +n => {\{Nt.Special.none: \{True: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(6n, wx)) == True{} : Bool}; step.w.xc(x, wx, hx)); \{False: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(6n, wx)) == True{} : Bool}; step.w.xc(x, wx, hx)); \{}}}; \{Nt.Special.zero: \{True: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc2(x, wx, hx)); \{False: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc.le2(x, wx, hx)); \{}}}; \{Nt.Special.succ: \{True: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc2(x, wx, hx)); \{False: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc.le2(x, wx, hx)); \{}}}; \{Nt.Special.wnil: \{True: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc2(x, wx, hx)); \{False: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc.le2(x, wx, hx)); \{}}}; \{Nt.Special.wcon: \{True: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc2(x, wx, hx)); \{False: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc.le2(x, wx, hx)); \{}}}; \{Nt.Special.u32: \{True: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), _), Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc2(x, wx, hx)); \{False: (%Equal.sym(Nat, Steps.w(Cd.Cell.is(n, k2, x)), Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 0n), cell.is.w(n, k2, x)) : {Nat.is_le(_, Nat.add(12n, Nat.add(wx, wx))) == True{} : Bool}; step.w.xc.le2(x, wx, hx)); \{}}}; \{}}}}}}} : @s4: Nt.Special -> @b2: Bool -> {Nat.is_le(Steps.w(Cd.Steps.join(Bool.pick(List<&2, Cd.Step>, b2, Cd.Special.is(s4, x), Nil{}), Cd.Cell.is(n, k2, x))), Bool.pick(Nat, Cd.Special.is_none(s4), Nat.add(6n, wx), Nat.add(12n, Nat.add(wx, wx)))) == True{} : Bool}}(Nt.Special.of(k2), Nat.is_eq(Cd.Special.count(Nt.Special.of(k2)), n)); \{Nt.Test.is_pair: step.w.xc(x, wx, hx); \{Nt.Test.pair: _ => step.w.xc(x, wx, hx); \{Nt.Test.live: step.w.xc(x, wx, hx); \{Nt.Test.fun: step.w.xc(x, wx, hx); \{Nt.Test.exp: step.w.xc(x, wx, hx); \{Nt.Test.is_lab: step.w.xc(x, wx, hx); \{Nt.Test.lab: _ => step.w.xc(x, wx, hx); \{Nt.Test.same: step.w.xy(x, y, wx, wy, hx, hy); \{Nt.Test.rfl: step.w.xc(x, wx, hx); \{Nt.Test.nil: step.w.xc(x, wx, hx); \{Nt.Test.con: step.w.xc(x, wx, hx); \{Nt.Test.none: step.w.xc(x, wx, hx); \{Nt.Test.small: step.w.xc(x, wx, hx); \{Nt.Test.bits: (+sx = Nat.add(4n, Nat.add(Ref.w(x), 2n)); +sy = Nat.add(Nat.add(4n, Nat.add(Ref.w(y), 2n)), 0n); +h1 : {Nat.is_le(sx, Nat.add(6n, wx)) == True{} : Bool} = (%K.add.comm(wx, 2n) : {Nat.is_le(sx, Nat.add(4n, _)) == True{} : Bool}; K.le.mono(4n, Nat.add(Ref.w(x), 2n), Nat.add(wx, 2n), le.add.l(Ref.w(x), wx, 2n, hx))); le.add.pair(sx, Nat.add(6n, wx), sy, Nat.add(6n, wy), h1, step.w.xc(y, wy, hy))); \{Nt.Test.num: _ => step.w.xc(x, wx, hx); \{Nt.Test.rel: \{Nt.Rel.eq: step.w.xy(x, y, wx, wy, hx, hy); \{Nt.Rel.lt: step.w.xy(x, y, wx, wy, hx, hy); \{Nt.Rel.bit: step.w.xc(x, wx, hx); \{}}}}; \{Nt.Test.ptr: step.w.xc(x, wx, hx); \{Nt.Test.data: step.w.xc(x, wx, hx); \{Nt.Test.fwd: step.w.xc(x, wx, hx); \{Nt.Test.arr: step.w.xc(x, wx, hx); \{Nt.Test.unique: step.w.xc(x, wx, hx); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o2: Nt.Test -> {Nat.is_le(Steps.w(Cd.Test.steps(o2, x, y)), Test.w(o2, wx, wy)) == True{} : Bool}}(o))
 
 def Calc.w(c: Cd.Calc) -> Nat:
   match c:
@@ -778,93 +553,13 @@ def cw.xa(+x: Cd.Ref, +wx: Nat, hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) 
   %Equal.sym(Nat, Nat.add(Ref.w(x), 0n), Ref.w(x), K.add.zero(Ref.w(x))) : {Nat.is_le(Nat.add(4n, _), Nat.add(4n, wx)) == True{} : Bool}
   K.le.mono(4n, Ref.w(x), wx, hx)
 
-def cw.fit(+x: Cd.Ref, +wx: Nat, hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
-  {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 6n), Nat.add(12n, wx)) == True{} : Bool}:
-  %K.add.comm(Nat.add(6n, wx), 6n) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 6n), _) == True{} : Bool}
-  le.add.l(Nat.add(4n, Nat.add(Ref.w(x), 2n)), Nat.add(6n, wx), 6n, cw.xc(x, wx, hx))
-
-def prim.calc.w(p: Nt.Prim, +x: Cd.Ref, +y: Cd.Ref, +wx: Nat, +wy: Nat,
-  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, +hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
-  {Nat.is_le(Calc.w(Cd.Prim.calc(p, x, y)), Prim.w(p, wx, wy)) == True{} : Bool}:
-  match p:
-    case Nt.Prim.nat_add{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.nat_sub{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.nat_mul{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.nat_double{}: cw.xy(x, x, wx, wx, hx, hx)
-    case Nt.Prim.nat_pred{}: cw.xc(x, wx, hx)
-    case Nt.Prim.nat_div{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.nat_mod{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_add{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_sub{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_mul{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_div{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_mod{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_and{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_or{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_xor{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_not{}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_inc{}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_shl{}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_shr{}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_shln{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_shrn{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Prim.u32_to_nat{}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_count{_}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_from_nat{}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_fit{_}: cw.fit(x, wx, hx)
-    case Nt.Prim.word_u32{_}: cw.xc(x, wx, hx)
-    case Nt.Prim.word_nat{_}: cw.xc(x, wx, hx)
-    case Nt.Prim.u32_word{}: cw.xc(x, wx, hx)
-    case Nt.Prim.word_tail{_}: cw.xc(x, wx, hx)
-    case Nt.Prim.f32{_}: cw.xy(x, y, wx, wy, hx, hy)
-
-def op.calc.w(o: Nt.Op, +x: Cd.Ref, +y: Cd.Ref, +wx: Nat, +wy: Nat,
-  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, +hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
-  {Nat.is_le(Calc.w(Cd.Op.calc(o, x, y)), Op.w(o, wx, wy)) == True{} : Bool}:
-  match o:
-    case Nt.Op.q1{}: cw.xc(x, wx, hx)
-    case Nt.Op.succ{}: cw.xc(x, wx, hx)
-    case Nt.Op.cons{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.snoc{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.to_u32{}: cw.xc(x, wx, hx)
-    case Nt.Op.label{}: cw.xa(x, wx, hx)
-    case Nt.Op.build{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.odd{}: cw.xa(x, wx, hx)
-    case Nt.Op.data{}: cw.xc(x, wx, hx)
-    case Nt.Op.prim{p}: prim.calc.w(p, x, y, wx, wy, hx, hy)
-    case Nt.Op.move{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.adr{}: cw.xc(x, wx, hx)
-    case Nt.Op.fwd{}: cw.xc(x, wx, hx)
-    case Nt.Op.size{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.plus{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.minus{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.at{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.span{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.add{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.sub{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.half{}: cw.xc(x, wx, hx)
-    case Nt.Op.words{}: cw.xa(x, wx, hx)
-    case Nt.Op.slot{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.left{}: cw.xa(x, wx, hx)
-    case Nt.Op.right{}: cw.xa(x, wx, hx)
-    case Nt.Op.from{}: cw.xa(x, wx, hx)
-    case Nt.Op.count{}: cw.xa(x, wx, hx)
-    case Nt.Op.arr{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.num{}: cw.xc(x, wx, hx)
-    case Nt.Op.mul{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.u32_of_num{}: cw.xc(x, wx, hx)
-    case Nt.Op.share{}: cw.xc(x, wx, hx)
-    case Nt.Op.keep{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.own{}: cw.xy(x, y, wx, wy, hx, hy)
-    case Nt.Op.fresh{}: cw.xc(x, wx, hx)
-
 def op.calc.le(+o: Nt.Op, +x: Cd.Ref, +y: Cd.Ref, +wx: Nat, +wy: Nat, +d: Nat, +r: Cd.Out,
-  hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
+  +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}, +hy: {Nat.is_le(Ref.w(y), wy) == True{} : Bool}) ->
   {Nat.is_le(Out.w(Cd.Calc.put(Cd.Op.calc(o, x, y), d, r)), Nat.add(Op.w(o, wx, wy), Out.w(r))) == True{} : Bool}:
   +c = Cd.Op.calc(o, x, y)
   %Equal.sym(Nat, Out.w(Cd.Calc.put(c, d, r)), Nat.add(Calc.w(c), Out.w(r)), calc.put.w(c, d, r)) :
     {Nat.is_le(_, Nat.add(Op.w(o, wx, wy), Out.w(r))) == True{} : Bool}
-  le.add.l(Calc.w(c), Op.w(o, wx, wy), Out.w(r), op.calc.w(o, x, y, wx, wy, hx, hy))
+  le.add.l(Calc.w(c), Op.w(o, wx, wy), Out.w(r), {\{Nt.Op.q1: cw.xc(x, wx, hx); \{Nt.Op.succ: cw.xc(x, wx, hx); \{Nt.Op.cons: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.snoc: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.to_u32: cw.xc(x, wx, hx); \{Nt.Op.label: cw.xa(x, wx, hx); \{Nt.Op.build: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.odd: cw.xa(x, wx, hx); \{Nt.Op.data: cw.xc(x, wx, hx); \{Nt.Op.prim: \{Nt.Prim.nat_add: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.nat_sub: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.nat_mul: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.nat_double: cw.xy(x, x, wx, wx, hx, hx); \{Nt.Prim.nat_pred: cw.xc(x, wx, hx); \{Nt.Prim.nat_div: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.nat_mod: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_add: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_sub: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_mul: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_div: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_mod: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_and: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_or: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_xor: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_not: cw.xc(x, wx, hx); \{Nt.Prim.u32_inc: cw.xc(x, wx, hx); \{Nt.Prim.u32_shl: cw.xc(x, wx, hx); \{Nt.Prim.u32_shr: cw.xc(x, wx, hx); \{Nt.Prim.u32_shln: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_shrn: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Prim.u32_to_nat: cw.xc(x, wx, hx); \{Nt.Prim.u32_count: _ => cw.xc(x, wx, hx); \{Nt.Prim.u32_from_nat: cw.xc(x, wx, hx); \{Nt.Prim.u32_fit: _ => (%K.add.comm(Nat.add(6n, wx), 6n) : {Nat.is_le(Nat.add(Nat.add(4n, Nat.add(Ref.w(x), 2n)), 6n), _) == True{} : Bool}; le.add.l(Nat.add(4n, Nat.add(Ref.w(x), 2n)), Nat.add(6n, wx), 6n, cw.xc(x, wx, hx))); \{Nt.Prim.word_u32: _ => cw.xc(x, wx, hx); \{Nt.Prim.word_nat: _ => cw.xc(x, wx, hx); \{Nt.Prim.u32_word: cw.xc(x, wx, hx); \{Nt.Prim.word_tail: _ => cw.xc(x, wx, hx); \{Nt.Prim.f32: _ => cw.xy(x, y, wx, wy, hx, hy); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}; \{Nt.Op.move: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.adr: cw.xc(x, wx, hx); \{Nt.Op.fwd: cw.xc(x, wx, hx); \{Nt.Op.size: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.plus: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.minus: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.at: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.span: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.add: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.sub: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.half: cw.xc(x, wx, hx); \{Nt.Op.words: cw.xa(x, wx, hx); \{Nt.Op.slot: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.left: cw.xa(x, wx, hx); \{Nt.Op.right: cw.xa(x, wx, hx); \{Nt.Op.from: cw.xa(x, wx, hx); \{Nt.Op.count: cw.xa(x, wx, hx); \{Nt.Op.arr: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.num: cw.xc(x, wx, hx); \{Nt.Op.mul: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.u32_of_num: cw.xc(x, wx, hx); \{Nt.Op.share: cw.xc(x, wx, hx); \{Nt.Op.keep: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.own: cw.xy(x, y, wx, wy, hx, hy); \{Nt.Op.fresh: cw.xc(x, wx, hx); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o2: Nt.Op -> {Nat.is_le(Calc.w(Cd.Op.calc(o2, x, y)), Op.w(o2, wx, wy)) == True{} : Bool}}(o))
 
 def Field.w(s: Nt.Special, +wx: Nat) -> Nat:
   match s:
@@ -872,26 +567,6 @@ def Field.w(s: Nt.Special, +wx: Nat) -> Nat:
       Nat.add(6n, wx)
     case _:
       Nat.add(Nat.add(6n, wx), Nat.add(Nat.add(6n, wx), Nat.add(4n, Nat.add(6n, wx))))
-
-def special.field.w(s: Nt.Special, i: Nat, +x: Cd.Ref, +wx: Nat,
-  hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
-  {Nat.is_le(Calc.w(Cd.Special.field(s, i, x)), Nat.add(6n, wx)) == True{} : Bool}:
-  match s i:
-    case Nt.Special.succ{} _:
-      cw.xc(x, wx, hx)
-    case Nt.Special.wcon{} 0n:
-      K.le.trans(Nat.add(4n, Nat.add(Ref.w(x), 0n)), Nat.add(4n, wx), Nat.add(6n, wx),
-        cw.xa(x, wx, hx), le.add.l(4n, 6n, wx, {==}))
-    case Nt.Special.wcon{} 1n+_:
-      cw.xc(x, wx, hx)
-    case Nt.Special.zero{} _:
-      cw.xc(x, wx, hx)
-    case Nt.Special.wnil{} _:
-      cw.xc(x, wx, hx)
-    case Nt.Special.u32{} _:
-      cw.xc(x, wx, hx)
-    case Nt.Special.none{} _:
-      cw.xc(x, wx, hx)
 
 def field.put.special(+s0: Nt.Special, +i: Nat, +x: Cd.Ref, +wx: Nat, +d: Nat, +r: Cd.Out,
   +hx: {Nat.is_le(Ref.w(x), wx) == True{} : Bool}) ->
@@ -908,7 +583,7 @@ def field.put.special(+s0: Nt.Special, +i: Nat, +x: Cd.Ref, +wx: Nat, +d: Nat, +
   +hcalc1 : {Nat.is_le(Out.w(calc), Nat.add(Nat.add(6n, wx), Out.w(go))) == True{} : Bool} =
     (%Equal.sym(Nat, Out.w(calc), Nat.add(Calc.w(sf), Out.w(go)), calc.put.w(sf, d, go)) :
       {Nat.is_le(_, Nat.add(Nat.add(6n, wx), Out.w(go))) == True{} : Bool};
-      le.add.l(Calc.w(sf), Nat.add(6n, wx), Out.w(go), special.field.w(s0, i, x, wx, hx)))
+      le.add.l(Calc.w(sf), Nat.add(6n, wx), Out.w(go), {\{Nt.Special.succ: _ => cw.xc(x, wx, hx); \{Nt.Special.wcon: \{Zero: K.le.trans(Nat.add(4n, Nat.add(Ref.w(x), 0n)), Nat.add(4n, wx), Nat.add(6n, wx), cw.xa(x, wx, hx), le.add.l(4n, 6n, wx, {==})); \{Succ: _ => cw.xc(x, wx, hx); \{}}}; \{Nt.Special.zero: _ => cw.xc(x, wx, hx); \{Nt.Special.wnil: _ => cw.xc(x, wx, hx); \{Nt.Special.u32: _ => cw.xc(x, wx, hx); \{Nt.Special.none: _ => cw.xc(x, wx, hx); \{}}}}}}} : @s2: Nt.Special -> @i2: Nat -> {Nat.is_le(Calc.w(Cd.Special.field(s2, i2, x)), Nat.add(6n, wx)) == True{} : Bool}}(s0, i)))
   +hcalc = step.le(Out.w(calc), Nat.add(6n, wx), Out.w(go), Nat.add(4n, Nat.add(6n, wx)), Out.w(r), hcalc1, hgo)
   step.le(
     Out.w(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), calc)),
@@ -994,55 +669,20 @@ def exp.nw.none(e: Nt.Exp, ok: Bool, h: {Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(
     case Nt.Exp.if{_, _, _, _, _}:
       {==}
 
-def pick.le(b: Bool, +o1: Cd.Out, +o2: Cd.Out, +w: Nat,
-  h1: {Nat.is_le(Out.w(o1), w) == True{} : Bool},
-  h2: {Nat.is_le(Out.w(o2), w) == True{} : Bool}) ->
-  {Nat.is_le(Out.w(Bool.pick(Cd.Out, b, o1, o2)), w) == True{} : Bool}:
-  match b:
-    case True{}:
-      h1
-    case False{}:
-      h2
-
-def need.of.go(+x: Nt.Exp, +ok: Bool, b: Bool, +t: Nat, +r: Cd.Out,
-  eb: {Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, ok)) == b : Bool},
-  hp: {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r)), Nat.add(Exp.w(x), Out.w(r))) == True{} : Bool}) ->
-  {Nat.is_le(Out.w(Bool.pick(Cd.Out, b, r, Cd.Exp.put(x, t, t, r))), Nat.add(Exp.nw(x), Out.w(r))) == True{} : Bool}:
-  match b eb:
-    case True{} _:
-      le.add.r(Exp.nw(x), Out.w(r))
-    case False{} ef:
-      %exp.nw.none(x, ok, ef) : {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r)), Nat.add(_, Out.w(r))) == True{} : Bool}
-      hp
-
 def need.of(+x: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out,
   hp: {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r)), Nat.add(Exp.w(x), Out.w(r))) == True{} : Bool}) ->
   {Nat.is_le(Out.w(Cd.Exp.need(x, ok, t, r)), Nat.add(Exp.nw(x), Out.w(r))) == True{} : Bool}:
-  need.of.go(x, ok, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, ok)), t, r, {==}, hp)
-
-def pick.need.le(+x: Nt.Exp, +ok: Bool, b: Bool, +o1: Cd.Out, +t: Nat, +r2: Cd.Out, +w: Nat, +r: Cd.Out,
-  eb: {Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, ok)) == b : Bool},
-  h1: {Nat.is_le(Out.w(o1), Nat.add(w, Out.w(r))) == True{} : Bool},
-  hp: {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r2)), Nat.add(Exp.w(x), Out.w(r2))) == True{} : Bool},
-  h2: {Nat.is_le(Out.w(r2), Nat.add(w, Out.w(r))) == True{} : Bool}) ->
-  {Nat.is_le(Out.w(Bool.pick(Cd.Out, b, o1, Cd.Exp.put(x, t, t, r2))), Nat.add(Nat.add(Exp.nw(x), w), Out.w(r))) == True{} : Bool}:
-  match b eb:
-    case True{} _:
-      K.le.trans(Out.w(o1), Nat.add(w, Out.w(r)), Nat.add(Nat.add(Exp.nw(x), w), Out.w(r)),
-        h1, le.add.l(w, Nat.add(Exp.nw(x), w), Out.w(r), le.add.r(Exp.nw(x), w)))
-    case False{} ef:
-      %exp.nw.none(x, ok, ef) : {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r2)), Nat.add(Nat.add(_, w), Out.w(r))) == True{} : Bool}
-      step.le(Out.w(Cd.Exp.put(x, t, t, r2)), Exp.w(x), Out.w(r2), w, Out.w(r), hp, h2)
+  {\{True: _ => le.add.r(Exp.nw(x), Out.w(r)); \{False: ef => (%exp.nw.none(x, ok, ef) : {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r)), Nat.add(_, Out.w(r))) == True{} : Bool}; hp); \{}}} : @b2: Bool -> @eb2: {Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, ok)) == b2 : Bool} -> {Nat.is_le(Out.w(Bool.pick(Cd.Out, b2, r, Cd.Exp.put(x, t, t, r))), Nat.add(Exp.nw(x), Out.w(r))) == True{} : Bool}}(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, ok)), {==})
 
 def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.w(Cd.Exp.put(e, d, t, r)), Nat.add(Exp.w(e), Out.w(r))) == True{} : Bool}:
   match e:
     case Nt.Exp.loc{i}:
-      give.loc.le4(Ma.Op.move{}, i, d, r)
+      give.le.x(Ma.Op.move{}, Cd.Ref.local{i}, 0n, d, r, {==})
     case Nt.Exp.imm{+w}:
       give.le.x(Ma.Op.move{}, Cd.Wd.ref(w), 2n, d, r, ref.w.le(Cd.Wd.ref(w)))
     case Nt.Exp.reg{i}:
-      give.reg.le4(Ma.Op.move{}, U32.add(8, U32.from_nat(i)), d, r)
+      give.le.x(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, 0n, d, r, {==})
     case Nt.Exp.load{+x, +i}:
       +rx = Cd.Exp.ref(x, False{}, t)
       +o1 = Cd.Give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r)
@@ -1060,13 +700,8 @@ def exp.put.le(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
         K.le.trans(Out.w(r2), Nat.add(6n, Out.w(r)), Nat.add(w, Out.w(r)),
           give.le.xc(Ma.Op.load{}, Cd.Ref.local{t}, 0n, Cd.Word32.k{U32.from_nat(i)}, Cd.Word32.k{0}, d, r, {==}),
           le.add.l(6n, w, Out.w(r), K.le.add(6n, Exp.rw(x))))
-      +h2 = pick.need.le(x, False{}, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})),
-        o2, t, r2, w, r, {==},
-        give.le.xc(Ma.Op.load{}, rx, Exp.rw(x), Cd.Word32.k{U32.from_nat(i)}, Cd.Word32.k{0}, d, r, exp.ref.w(x, False{}, t)),
-        exp.put.le(x, t, t, r2), hr2)
-      pick.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})),
-        o1, Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o2, Cd.Exp.put(x, t, t, r2)),
-        Nat.add(Nat.add(Exp.nw(x), w), Out.w(r)), h1, h2)
+      +h2 = {\{True: _ => K.le.trans(Out.w(o2), Nat.add(w, Out.w(r)), Nat.add(Nat.add(Exp.nw(x), w), Out.w(r)), give.le.xc(Ma.Op.load{}, rx, Exp.rw(x), Cd.Word32.k{U32.from_nat(i)}, Cd.Word32.k{0}, d, r, exp.ref.w(x, False{}, t)), le.add.l(w, Nat.add(Exp.nw(x), w), Out.w(r), le.add.r(Exp.nw(x), w))); \{False: ef => (%exp.nw.none(x, False{}, ef) : {Nat.is_le(Out.w(Cd.Exp.put(x, t, t, r2)), Nat.add(Nat.add(_, w), Out.w(r))) == True{} : Bool}; step.le(Out.w(Cd.Exp.put(x, t, t, r2)), Exp.w(x), Out.w(r2), w, Out.w(r), exp.put.le(x, t, t, r2), hr2)); \{}}} : @b3: Bool -> @eb2: {Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})) == b3 : Bool} -> {Nat.is_le(Out.w(Bool.pick(Cd.Out, b3, o2, Cd.Exp.put(x, t, t, r2))), Nat.add(Nat.add(Exp.nw(x), w), Out.w(r))) == True{} : Bool}}(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), {==})
+      By.bool(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})), b2 => {Nat.is_le(Out.w(Bool.pick(Cd.Out, b2, o1, Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o2, Cd.Exp.put(x, t, t, r2)))), Nat.add(Nat.add(Exp.nw(x), w), Out.w(r))) == True{} : Bool}, h1, h2)
     case Nt.Exp.field{+k, +x, +i}:
       +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
       step.le(
@@ -1251,7 +886,7 @@ def call.put.le(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r:
       +l = Cd.Last(Ma.Op.call{}, Cd.Ref.any{}, f, 0n, Cd.Word32.k{U32.from_nat(d)}, r)
       %Equal.sym(Nat, Out.w(Cd.Out.uses(l, d)), Out.w(l), out.uses.w(l, d)) :
         {Nat.is_le(_, Nat.add(6n, Out.w(r))) == True{} : Bool}
-      ins.le.y(Ma.Op.call{}, f, 2n, 0, Cd.Word32.k{U32.from_nat(d)}, r, ref.w.le(f))
+      (+i2 : Cd.Instr = Cd.Instr{Ma.Op.call{}, Cd.Ref.any{}, f, 0, Cd.Word32.k{U32.from_nat(d)}}; %Equal.sym(Nat, Out.w(Cd.Out.ins(r, i2)), Nat.add(Instr.w(i2), Out.w(r)), out.ins.w(r, i2)) : {Nat.is_le(_, Nat.add(Nat.add(4n, 2n), Out.w(r))) == True{} : Bool}; le.add.l(Instr.w(i2), Nat.add(4n, 2n), Out.w(r), K.le.mono(4n, Ref.w(f), 2n, ref.w.le(f))))
     case Con{+x, Nil{}}:
       +l = Cd.Last(Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, i, Cd.Word32.k{U32.from_nat(d)}, r)
       +lu = Cd.Out.uses(l, d)
@@ -1366,7 +1001,7 @@ def cell.fields.le(t: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
       +w = Nat.add(Nat.add(4n, Exp.rw(y)), Nat.add(4n, Exp.rw(x)))
       +hp2 = step.le(Out.w(p2), Nat.add(4n, Exp.rw(y)), Out.w(p1), Nat.add(4n, Exp.rw(x)), Out.w(r),
         ins.le.x(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Exp.rw(y), 0, Cd.Word32.k{1}, p1, exp.ref.w(y, True{}, u)),
-        ins.le.reg.y(Ma.Op.store{}, 8, Cd.Exp.ref(x, False{}, i), Exp.rw(x), 0, Cd.Word32.k{0}, r, exp.ref.w(x, False{}, i)))
+        (+i2 : Cd.Instr = Cd.Instr{Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0, Cd.Word32.k{0}}; %Equal.sym(Nat, Out.w(Cd.Out.ins(r, i2)), Nat.add(Instr.w(i2), Out.w(r)), out.ins.w(r, i2)) : {Nat.is_le(_, Nat.add(Nat.add(4n, Exp.rw(x)), Out.w(r))) == True{} : Bool}; le.add.l(Instr.w(i2), Nat.add(4n, Exp.rw(x)), Out.w(r), K.le.mono(4n, Ref.w(Cd.Exp.ref(x, False{}, i)), Exp.rw(x), exp.ref.w(x, False{}, i)))))
       +hq = step.le(Out.w(q), Exp.nw(y), Out.w(p2), w, Out.w(r), exp.need.le(y, True{}, u, p2), hp2)
       step.le(Out.w(Cd.Exp.need(x, False{}, i, q)), Exp.nw(x), Out.w(q), Nat.add(Exp.nw(y), w), Out.w(r),
         exp.need.le(x, False{}, i, q), hq)
@@ -1436,13 +1071,6 @@ def cell.fields.le(t: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
 def Cell.w(t: Nt.Cell, es: List<&2, Nt.Exp>) -> Nat:
   Nat.add(Cell.fields.w(t, es), 8n)
 
-def cell.put.le(+t: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out) ->
-  {Nat.is_le(Out.w(Cd.Cell.put(t, es, n, r)), Nat.add(Cell.w(t, es), Out.w(r))) == True{} : Bool}:
-  +g = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(t), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(t, False{}, True{})}, n, r)
-  step.le(Out.w(Cd.Cell.fields(t, es, n, g)), Cell.fields.w(t, es), Out.w(g), 8n, Out.w(r),
-    cell.fields.le(t, es, n, g),
-    give.le.xy(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(t), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(t, False{}, True{})}, 2n, 2n, n, r, {==}, {==}))
-
 # Instructions and Functions
 # --------------------------
 
@@ -1508,7 +1136,7 @@ def ins.code.le(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
     case Nt.Ins.cell{+t, +es, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
       step.le(Out.w(Cd.Cell.put(t, es, n, cd)), Cell.w(t, es), Out.w(cd), Ins.w(d), Out.w(r),
-        cell.put.le(t, es, n, cd), ins.code.le(d, 1n+n, r))
+        (+g = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(t), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(t, False{}, True{})}, n, cd); step.le(Out.w(Cd.Cell.fields(t, es, n, g)), Cell.fields.w(t, es), Out.w(g), 8n, Out.w(cd), cell.fields.le(t, es, n, g), give.le.xy(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(t), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(t, False{}, True{})}, 2n, 2n, n, cd, {==}, {==}))), ins.code.le(d, 1n+n, r))
     case Nt.Ins.call{+u, +es, +d}:
       +cd = Cd.Ins.code(d, 1n+n, r)
       step.le(Out.w(Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, n, 0n, n, cd)),
@@ -1673,19 +1301,12 @@ def funs.w.le(fs: List<&2, Nt.Fun>) ->
       %Equal.sym(Nat,
         Bodies.len(Con{Cd.Fun.body(f), Ls.Funs.bodies(rest, Nil{})}),
         Nat.add(Body.len(Cd.Fun.body(f)), Bodies.len(Ls.Funs.bodies(rest, Nil{}))),
-        bodies.len.con(Cd.Fun.body(f), Ls.Funs.bodies(rest, Nil{}))) :
+        {\{Cd.Body: _ => _ => _ => _ => {==}; \{}} : @b2: Cd.Body -> {Bodies.len(Con{b2, Ls.Funs.bodies(rest, Nil{})}) == Nat.add(Body.len(b2), Bodies.len(Ls.Funs.bodies(rest, Nil{}))) : Nat}}(Cd.Fun.body(f))) :
         {Nat.is_le(_, Nat.add(Fun.w(f), Funs.w(rest))) == True{} : Bool}
       le.add.pair(
         Body.len(Cd.Fun.body(f)), Fun.w(f),
         Bodies.len(Ls.Funs.bodies(rest, Nil{})), Funs.w(rest),
         fun.w.le(f), funs.w.le(rest))
-
-# Runtime bound
-# -------------
-
-def rt.len.bound(+y: Rt.Layout) ->
-  {Nat.is_le(Funs.w(Rt.Runtime.funs.of(y)), 50000n) == True{} : Bool}:
-  {==}
 
 def rt.len.le(+y: Rt.Layout) ->
   {Nat.is_le(Bodies.len(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), 50000n) == True{} : Bool}:
@@ -1694,4 +1315,4 @@ def rt.len.le(+y: Rt.Layout) ->
     Funs.w(Rt.Runtime.funs.of(y)),
     50000n,
     funs.w.le(Rt.Runtime.funs.of(y)),
-    rt.len.bound(y))
+    {==})

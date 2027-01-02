@@ -52,42 +52,6 @@ def Nil.code() -> Nt.Ins:
 def Args(+w: Nt.Wd, +a: Nat, +n: Nat, +st1: Nt.Wd, +w4: Nt.Wd) -> List<&2, Nt.Wd>:
   [w, Nt.Wd.adr{a}, Nt.Wd.num{n}, st1, w4]
 
-# the words of the bytes, when there are some
-def first.in(+n: Nat, +a: Nat, +end: Nat, +bound: Gc.Le(Nat.add(Nt.Byte.words(1n+n), a), end)) -> Gc.Le(1n+a, end):
-  By.bound.first(Nt.Byte.words(1n+n), a, end, By.some.words(1n+n, K.le.of_zero(n)), bound)
-
-def at.fits(bs: List<&2, Word(8n)>, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, bound: Dl.Bound(bs, a, Gc.Regs.end(r))) -> {Nt.Nat.fits8(At(bs, a)) == True{} : Bool}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      P.to.eight(y, q, max, r, g, new, old, live, a, first.in(By.len(rest), a, Gc.Regs.end(r), bound))
-
-def len.fits(bs: List<&2, Word(8n)>, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +low: Gc.Le(1n, a), bound: Dl.Bound(bs, a, Gc.Regs.end(r))) -> {Nt.Nat.fits(By.len(bs)) == True{} : Bool}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{_, +rest}:
-      P.count.fits(y, q, max, r, g, new, old, live, By.len(rest), a, low, (%Equal.sym(Nat, 1n+P.To(By.len(rest), a), Nat.add(Nt.Byte.words(1n+By.len(rest)), a), Db.place.next(By.len(rest), a)) : Gc.Le(_, Gc.Regs.end(r)); bound))
-
-def slot.op(+a: Nat, +n: Nat, f8: {Nt.Nat.fits8(a) == True{} : Bool}, f: {Nt.Nat.fits(n) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.slot{}, Nt.Wd.adr{a}, Nt.Wd.num{n}) == Some{Nt.Wd.slot{a, n}} : Maybe<&2, Nt.Wd>}:
-  O.fit.yes(Nt.Wd.slot{a, n}, Nt.Nat.fits8(a) && Nt.Nat.fits(n), K.and.i(Nt.Nat.fits8(a), Nt.Nat.fits(n), f8, f))
-
-# the address, by the count of the bytes
-def at.exp(bs: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +w: Nt.Wd, +a: Nat, +st1: Nt.Wd, +w4: Nt.Wd) ->
-  {Nt.State.exp(Hp.State.of(m, r, g), Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), Rt.A(0n), Rt.L(1n)}, Args(w, a, By.len(bs), st1, w4)) == Some{Nt.Wd.adr{At(bs, a)}} : Maybe<&2, Nt.Wd>}:
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def slot.run(+bs: List<&2, Word(8n)>, +h: Ss.Here, +w: Nt.Wd, +a: Nat, +st1: Nt.Wd, +w4: Nt.Wd, +f8: {Nt.Nat.fits8(At(bs, a)) == True{} : Bool}, +f: {Nt.Nat.fits(By.len(bs)) == True{} : Bool},
-  +at: {Nt.State.exp(Ss.Here.state(h), Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), Rt.A(0n), Rt.L(1n)}, Args(w, a, By.len(bs), st1, w4)) == Some{Nt.Wd.adr{At(bs, a)}} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.State.exp(Ss.Here.state(h), Slot.exp(), Args(w, a, By.len(bs), st1, w4)) == Some{Nt.Wd.slot{At(bs, a), By.len(bs)}} : Maybe<&2, Nt.Wd>}:
-  Rk.exp.op(h, Nt.Op.slot{}, Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), Rt.A(0n), Rt.L(1n)}, Rt.L(2n), Args(w, a, By.len(bs), st1, w4), Nt.Wd.adr{At(bs, a)}, Nt.Wd.num{By.len(bs)}, Some{Nt.Wd.slot{At(bs, a), By.len(bs)}},
-    at, Rk.exp.loc(h, 2n, Args(w, a, By.len(bs), st1, w4), Nt.Wd.num{By.len(bs)}, {==}), slot.op(At(bs, a), By.len(bs), f8, f))
-
 # the code, in any program
 def nil.run(+x: Ss.Fix, +p0: Nat, +ls: List<&2, Nt.Wd>, h: Ss.Here, k: Ss.Here, +v: Nt.Wd, +st1: Nt.Wd, he: {Nt.State.exp(Ss.Here.state(h), Slot.exp(), ls) == Some{v} : Maybe<&2, Nt.Wd>}, hs: {Nt.State.store(Ss.Here.state(h), 0n, v) == Some{Ss.Here.state(k)} : Maybe<&2, Nt.State>},
   l3: {Nt.Wds.get(ls, 3n) == Some{st1} : Maybe<&2, Nt.Wd>}) -> {Rf.Runs(x, p0, Nil.code(), ls, h) == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}:
@@ -107,37 +71,6 @@ def two.same(m: List<&2, Nt.Wd>, +v: Nt.Wd) -> {Nt.Mem.get(Nt.Wds.set(m, 0n, v),
     case Con{_, _}:
       {==}
 
-# a word at the address 0 changes no cell
-def zero.keeps(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +r: Gc.Regs, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fit: Gc.Regs.fit(y, r, new, old), +m: List<&2, Nt.Wd>, +v: Nt.Wd) -> Ah.Keeps(m, new, old, Nt.Wds.set(m, 0n, v), new, old):
-  +ap = Sf.cells.low(y, fine, r, new, old, 0n, {==}, fit)
-  ((Wr.same.put(new, m, [v], 0n, K.p2.fst(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Wr.same.put(old, m, [v], 0n, K.p2.snd(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)),
-    (Hk.more.refl(new), (Hk.more.refl(old), M.words.high(2n, m, 0n, v, Rt.Bottom.frame(), {==}))))), Inl{two.same(m, v)})
-
-# The bytes that the host reads
-# -----------------------------
-
-def at.words(bs: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +v: Nt.Wd, +a: Nat, +low: Gc.Le(1n, a), +ws: By.words(bs, m, a)) -> By.words(bs, Nt.Wds.set(m, 0n, v), At(bs, a)):
-  match bs:
-    case Nil{}:
-      {==}
-    case Con{+x, +rest}:
-      +k = Nt.Byte.words(1n+By.len(rest))
-      Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k, Nt.Wds.set(m, 0n, v), a), Hp.Mem.words(k, m, a), Nt.Bytes.words(bs), M.words.high(k, m, 0n, v, a, low), ws)
-
-def at.bound(bs: List<&2, Word(8n)>, +a: Nat, +end: Nat, bound: Dl.Bound(bs, a, end)) -> Gc.Le(Nat.add(Nt.Byte.words(By.len(bs)), At(bs, a)), end):
-  match bs:
-    case Nil{}:
-      K.le.of_zero(end)
-    case Con{_, _}:
-      bound
-
-def next.zero(z: Maybe<&2, Gc.Tree>, +m: List<&2, Nt.Wd>, r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +n: List<&2, Nt.Wd>, +keep: Ah.Keeps(m, new, old, n, new, old), h: Dl.Here.next(Ss.Here{m, r, g, new, old}, z)) -> Dl.Here.next(Ss.Here{n, r, g, new, old}, z):
-  match z r:
-    case Some{+t} Gc.Regs{_, _, _, _, _, _, _, +next}:
-      Ah.keep(t, m, new, old, n, new, old, keep, next, h)
-    case None{} Gc.Regs{_, _, _, _, _, _, _, _}:
-      Unit{}
-
 # LEMMA: the end of an output, with the status st1
 def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +a: Nat, +free: {Hp.Regs.free(y, r) == a : Nat}, +bs: List<&2, Word(8n)>, +ws: By.words(bs, m, a), +bound: Dl.Bound(bs, a, Gc.Regs.end(r)), +z: Maybe<&2, Gc.Tree>, +next: Dl.Here.next(Ss.Here{m, r, g, new, old}, z), +w: Nt.Wd, +st1: Nt.Wd, +w4: Nt.Wd) ->
   Hp.Ex(Ss.Here, k => Gc.And({Rf.Runs(Ss.Fix{y, q, max, st, ps}, n, Nil.code(), Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}) == Nt.Res.ret{st1, Ss.Here.state(k)} : Nt.Res}, Gc.And({Nt.State.read(Ss.Here.state(k)) == Some{bs} : Maybe<&2, List<&2, Word(8n)>>}, Gc.And(Ss.Here.live(Ss.Fix{y, q, max, st, ps}, k), Dl.Here.next(k, z))))):
@@ -147,10 +80,10 @@ def nil.goes(+n: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max:
   +m2 = Nt.Wds.set(m, 0n, sw)
   +low = {K.p2.fst(Gc.Le(4n, a), Gc.And(Hp.Spots.apart(new, a, 1n), Hp.Spots.apart(old, a, 1n)), Hp.apart.free(y, fine, r, new, old, fit, a, 1n, (%Equal.sym(Nat, Hp.Regs.free(y, r), a, free) : Gc.Le(_, a); K.le.refl(a)))) : Gc.Le(4n, a)}
   +one = K.le.trans(1n, 4n, a, {==}, low)
-  +f8 = at.fits(bs, y, q, max, r, g, new, old, live, a, bound)
+  +f8 = {\{Nil: bound2 => {==}; \{Con: _ => +rest => bound2 => P.to.eight(y, q, max, r, g, new, old, live, a, By.bound.first(Nt.Byte.words(1n+By.len(rest)), a, Gc.Regs.end(r), By.some.words(1n+By.len(rest), K.le.of_zero(By.len(rest))), bound2)); \{}}} : @bs2: List<&2, Word(8n)> -> @bound2: Dl.Bound(bs2, a, Gc.Regs.end(r)) -> {Nt.Nat.fits8(At(bs2, a)) == True{} : Bool}}(bs, bound)
   +ee = K.p2.fst(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, fine, r, new, old, fit))
   +k = {Ss.Here{m2, r, g, new, old} : Ss.Here}
-  (k, (nil.run(Ss.Fix{y, q, max, st, ps}, n, Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}, k, sw, st1, slot.run(bs, Ss.Here{m, r, g, new, old}, w, a, st1, w4, f8, len.fits(bs, y, q, max, r, g, new, old, live, a, one, bound), at.exp(bs, m, r, g, w, a, st1, w4)),
+  (k, (nil.run(Ss.Fix{y, q, max, st, ps}, n, Args(w, a, By.len(bs), st1, w4), Ss.Here{m, r, g, new, old}, k, sw, st1, Rk.exp.op(Ss.Here{m, r, g, new, old}, Nt.Op.slot{}, Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), Rt.A(0n), Rt.L(1n)}, Rt.L(2n), Args(w, a, By.len(bs), st1, w4), Nt.Wd.adr{At(bs, a)}, Nt.Wd.num{By.len(bs)}, Some{Nt.Wd.slot{At(bs, a), By.len(bs)}}, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @bs4: List<&2, Word(8n)> -> {Nt.State.exp(Hp.State.of(m, r, g), Nt.Exp.if{Nt.Test.eq{}, Rt.L(2n), Rt.N(0n), Rt.A(0n), Rt.L(1n)}, Args(w, a, By.len(bs4), st1, w4)) == Some{Nt.Wd.adr{At(bs4, a)}} : Maybe<&2, Nt.Wd>}}(bs), Rk.exp.loc(Ss.Here{m, r, g, new, old}, 2n, Args(w, a, By.len(bs), st1, w4), Nt.Wd.num{By.len(bs)}, {==}), O.fit.yes(Nt.Wd.slot{At(bs, a), By.len(bs)}, Nt.Nat.fits8(At(bs, a)) && Nt.Nat.fits(By.len(bs)), K.and.i(Nt.Nat.fits8(At(bs, a)), Nt.Nat.fits(By.len(bs)), f8, {\{Nil: bound3 => {==}; \{Con: _ => +rest2 => bound3 => P.count.fits(y, q, max, r, g, new, old, live, By.len(rest2), a, one, (%Equal.sym(Nat, 1n+P.To(By.len(rest2), a), Nat.add(Nt.Byte.words(1n+By.len(rest2)), a), Db.place.next(By.len(rest2), a)) : Gc.Le(_, Gc.Regs.end(r)); bound3)); \{}}} : @bs3: List<&2, Word(8n)> -> @bound3: Dl.Bound(bs3, a, Gc.Regs.end(r)) -> {Nt.Nat.fits(By.len(bs3)) == True{} : Bool}}(bs, bound)))),
       Hp.store(y, q, max, m, r, g, new, old, live, 0n, sw, M.lt.of(0n, end, K.le.trans(1n, 4n, end, {==}, ee)), {==}), {==}),
-    (Db.read.all(m2, Hp.Eng.pages(g), end, At(bs, a), bs, Gr.live.pages(y, q, max, r, g, new, old, live), M.get.same(m, 0n, sw), f8, at.bound(bs, a, end, bound), at.words(bs, m, sw, a, one, ws)),
-      (Sh.live.in(y, q, max, st, ps, m2, r, g, new, old, live, Ah.flats.move(m, m2, max, two.same(m, sw), flats)), next.zero(z, m, r, g, new, old, m2, zero.keeps(y, fine, r, new, old, fit, m, sw), next)))))
+    (Db.read.all(m2, Hp.Eng.pages(g), end, At(bs, a), bs, Gr.live.pages(y, q, max, r, g, new, old, live), M.get.same(m, 0n, sw), f8, {\{Nil: bound4 => K.le.of_zero(end); \{Con: _ => _ => bound4 => bound4; \{}}} : @bs6: List<&2, Word(8n)> -> @bound4: Dl.Bound(bs6, a, end) -> Gc.Le(Nat.add(Nt.Byte.words(By.len(bs6)), At(bs6, a)), end)}(bs, bound), {\{Nil: +ws2 => {==}; \{Con: +x => +rest3 => +ws2 => (+k2 = Nt.Byte.words(1n+By.len(rest3)); Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(k2, Nt.Wds.set(m, 0n, sw), a), Hp.Mem.words(k2, m, a), Nt.Bytes.words(Con{x, rest3}), M.words.high(k2, m, 0n, sw, a, one), ws2)); \{}}} : @bs5: List<&2, Word(8n)> -> @+ws2: By.words(bs5, m, a) -> By.words(bs5, Nt.Wds.set(m, 0n, sw), At(bs5, a))}(bs, ws)),
+      (Sh.live.in(y, q, max, st, ps, m2, r, g, new, old, live, Ah.flats.move(m, m2, max, two.same(m, sw), flats)), {\{Some: +t => \{Gc.Regs: _ => _ => _ => _ => _ => _ => _ => +next2 => h2 => Ah.keep(t, m, new, old, m2, new, old, (+ap = Sf.cells.low(y, fine, r, new, old, 0n, {==}, fit); ((Wr.same.put(new, m, [sw], 0n, K.p2.fst(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Wr.same.put(old, m, [sw], 0n, K.p2.snd(Hp.Spots.apart(new, 0n, 1n), Hp.Spots.apart(old, 0n, 1n), ap)), (Hk.more.refl(new), (Hk.more.refl(old), M.words.high(2n, m, 0n, sw, Rt.Bottom.frame(), {==}))))), Inl{two.same(m, sw)})), next2, h2); \{}}; \{None: \{Gc.Regs: _ => _ => _ => _ => _ => _ => _ => _ => h2 => Unit{}; \{}}; \{}}} : @z2: Maybe<&2, Gc.Tree> -> @r2: Gc.Regs -> @h2: Dl.Here.next(Ss.Here{m, r2, g, new, old}, z2) -> Dl.Here.next(Ss.Here{m2, r2, g, new, old}, z2)}(z, r, next)))))

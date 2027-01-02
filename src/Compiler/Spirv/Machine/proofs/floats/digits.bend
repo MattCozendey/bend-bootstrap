@@ -3,6 +3,7 @@ import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/lin.bend as L
+import ../../../../../Shared/proofs/split.bend as By
 
 # Digits that are lost
 # ====================
@@ -181,11 +182,6 @@ def fits.none(n: Nat, h: {N.fits(0n, n) == True{} : Bool}) -> Eq(n, 0n):
 def Some(-w: Nat, -n: Nat) -> Data:
   Sigma<&2, &2, Nat, k => K.P2(Top(k, n), L.Le(1n+k, w))>
 
-def some.more(-w: Nat, -n: Nat, r: Some(w, Q.half(n))) -> Some(1n+w, n):
-  (k, r1) = r
-  (h, g) = r1
-  (1n+k, (h, g))
-
 def some(w: Nat, n: Nat, h: {N.fits(w, 1n+n) == True{} : Bool}) -> Some(w, 1n+n):
   match w n:
     case 0n _:
@@ -193,7 +189,7 @@ def some(w: Nat, n: Nat, h: {N.fits(w, 1n+n) == True{} : Bool}) -> Some(w, 1n+n)
     case 1n++v 0n:
       (0n, ({==}, K.le.of_zero(v)))
     case 1n++v 1n++m:
-      some.more(v, 2n+m, some(v, Q.half(m), Q.fits.half(2n+m, v, h)))
+      {\{Tuple: k => \{Tuple: h2 => g => (1n+k, (h2, g)); \{}}; \{}} : @r2: Some(v, Q.half(2n+m)) -> Some(1n+v, 2n+m)}(some(v, Q.half(m), Q.fits.half(2n+m, v, h)))
 
 # Whether a digit that is lost is 1
 # ---------------------------------
@@ -243,13 +239,6 @@ def lose.one(k: Nat) -> Eq(Lose(k, 1n), 1n):
     case 1n+p:
       lose.one(p)
 
-def jam.one(b: Bool) -> Eq(Jam(b, 1n), 1n):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # all digits but the first one, and maybe more
 def lose.all(k: Nat, +j: Nat, +n: Nat, +h: Top(k, n)) -> Eq(Lose(Nat.add(k, j), n), 1n):
   match k:
@@ -260,7 +249,7 @@ def lose.all(k: Nat, +j: Nat, +n: Nat, +h: Top(k, n)) -> Eq(Lose(Nat.add(k, j), 
       %Equal.sym(Nat, Lose(1n+Nat.add(p, j), n), Lose(j, Lose(1n+p, n)), lose.add(1n+p, j, n)) : Eq(_, 1n)
       %Equal.sym(Nat, Lose(1n+p, n), Jam(Lost(1n+p, n), Q.halved(1n+p, n)), lose.is(p, n)) : Eq(Lose(j, _), 1n)
       %Equal.sym(Nat, Q.halved(1n+p, n), 1n, h) : Eq(Lose(j, Jam(Lost(1n+p, n), _)), 1n)
-      %Equal.sym(Nat, Jam(Lost(1n+p, n), 1n), 1n, jam.one(Lost(1n+p, n))) : Eq(Lose(j, _), 1n)
+      %Equal.sym(Nat, Jam(Lost(1n+p, n), 1n), 1n, By.bool(Lost(1n+p, n), b => Eq(Jam(b, 1n), 1n), {==}, {==})) : Eq(Lose(j, _), 1n)
       lose.one(j)
 
 # Sums

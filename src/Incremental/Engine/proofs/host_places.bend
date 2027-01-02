@@ -21,44 +21,17 @@ import ./host_looks.bend as L
 import ./host_sent.bend as S
 import ./host_join.bend as J
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 def Len(ps: L.Parts()) -> Nat:
   List.length(&2, Lk.Part, ps)
 
-# Pages
-# -----
-
-def leaf.places(n: Nat, +fs: R.Fns(), +a: Nat, +y: Lk.Layout, +deep: Nat, +r: L.Parts(), h: J.Places(r, 1n+Nat.add(a, Ti.Num(0n, n)))) -> J.Places(P.Of(0n, Lk.Pages.leaf(n, fs, N.U(a), y, deep), a, y, r), 1n+a):
-  match n:
-    case 0n:
-      (%K.add.zero(a) : J.Places(r, 1n+_); h)
-    case 1n++m:
-      ({==}, (%K.add.comm(a, 1n) : J.Places(r, 1n+_); (%T.min.zero(m) : J.Places(r, 1n+Nat.add(a, 1n+_)); h)))
-
-def zero.places(+e: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +u: Lk.Pages, +r: L.Parts(), +z: {Nat.sub(n, R.Two(e)) == 0n : Nat}, g: R.Good(e, Nat.sub(n, R.Two(e)), Nat.add(a, R.Two(e)), y, deep, u), h: J.Places(r, 1n+Nat.add(a, Ti.Num(1n+e, n)))) ->
-  J.Places(P.Of(e, u, Nat.add(a, R.Two(e)), y, r), 1n+Nat.add(a, Ti.Num(e, n))):
-  %Equal.sym(L.Parts(), P.Of(e, u, Nat.add(a, R.Two(e)), y, r), r, Ti.zero.parts(e, Nat.add(a, R.Two(e)), y, deep, u, r, (%z : R.Good(e, _, Nat.add(a, R.Two(e)), y, deep, u); g))) : J.Places(_, 1n+Nat.add(a, Ti.Num(e, n)))
-  %K.add.zero(Ti.Num(e, n)) : J.Places(r, 1n+Nat.add(a, _))
-  %z : J.Places(r, 1n+Nat.add(a, Nat.add(Ti.Num(e, n), Ti.Num(e, _))))
-  %Ti.num.split(e, n) : J.Places(r, 1n+Nat.add(a, _))
-  h
-
-def places.if(b: Bool, +e: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +u: Lk.Pages, +r: L.Parts(), +eb: {Nat.is_le(R.Two(e), n) == b : Bool}, g: R.Good(e, Nat.sub(n, R.Two(e)), Nat.add(a, R.Two(e)), y, deep, u), h: J.Places(r, 1n+Nat.add(a, Ti.Num(1n+e, n))),
-  ih: J.Places(r, 1n+Nat.add(Nat.add(a, R.Two(e)), Ti.Num(e, Nat.sub(n, R.Two(e))))) -> J.Places(P.Of(e, u, Nat.add(a, R.Two(e)), y, r), 1n+Nat.add(a, R.Two(e)))) -> J.Places(P.Of(e, u, Nat.add(a, R.Two(e)), y, r), 1n+Nat.add(a, Ti.Num(e, n))):
-  match b:
-    case True{}:
-      %Equal.sym(Nat, Ti.Num(e, n), R.Two(e), Ti.min.ge(R.Two(e), n, eb)) : J.Places(P.Of(e, u, Nat.add(a, R.Two(e)), y, r), 1n+Nat.add(a, _))
-      ih((%Equal.sym(Nat, Nat.add(Nat.add(a, R.Two(e)), Ti.Num(e, Nat.sub(n, R.Two(e)))), Nat.add(a, Nat.add(R.Two(e), Ti.Num(e, Nat.sub(n, R.Two(e))))), K.add.assoc(a, R.Two(e), Ti.Num(e, Nat.sub(n, R.Two(e))))) : J.Places(r, 1n+_);
-        (%Ti.min.ge(R.Two(e), n, eb) : J.Places(r, 1n+Nat.add(a, Nat.add(_, Ti.Num(e, Nat.sub(n, R.Two(e)))))); (%Ti.num.split(e, n) : J.Places(r, 1n+Nat.add(a, _)); h))))
-    case False{}:
-      zero.places(e, n, a, y, deep, u, r, Ti.sub.no(R.Two(e), n, eb), g, h)
-
 # FACT: the pages have the places from 1 + a on
-def tree.places(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t), h: J.Places(r, 1n+Nat.add(a, Ti.Num(d, n)))) -> J.Places(P.Of(d, t, a, y, r), 1n+a):
+def tree.places(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t), +h: J.Places(r, 1n+Nat.add(a, Ti.Num(d, n)))) -> J.Places(P.Of(d, t, a, y, r), 1n+a):
   match d:
     case 0n:
       %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), N.U(a), y, deep), g) : J.Places(P.Of(0n, _, a, y, r), 1n+a)
-      leaf.places(n, Lk.Pages.funcs(t), a, y, deep, r, h)
+      By.nat(n, n2 => @h2: J.Places(r, 1n+Nat.add(a, Ti.Num(0n, n2))) -> J.Places(P.Of(0n, Lk.Pages.leaf(n2, Lk.Pages.funcs(t), N.U(a), y, deep), a, y, r), 1n+a), h2 => (%K.add.zero(a) : J.Places(r, 1n+_); h2), +m => h2 => ({==}, (%K.add.comm(a, 1n) : J.Places(r, 1n+_); (%T.min.zero(m) : J.Places(r, 1n+Nat.add(a, 1n+_)); h2))))(h)
     case 1n++e:
       (p, k) = g
       (gl, gh) = k
@@ -68,22 +41,14 @@ def tree.places(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Page
       +g2 = {(%R.half.two(e, hd) : R.Good(e, Nat.sub(n, _), Nat.add(a, z), y, deep, hi); gh) : R.Good(e, Nat.sub(n, z), Nat.add(a, z), y, deep, hi)}
       %Equal.sym(L.Parts(), P.Of(1n+e, t, a, y, r), P.Of(e, Lk.Pages.lo(t), a, y, P.Of(e, hi, Nat.add(a, z), y, r)), P.node.parts(e, n, a, y, deep, t, r, p)) : J.Places(_, 1n+a)
       tree.places(e, n, a, y, deep, Lk.Pages.lo(t), P.Of(e, hi, Nat.add(a, z), y, r), he, gl,
-        places.if(Nat.is_le(z, n), e, n, a, y, deep, hi, r, {==}, g2, h, q => tree.places(e, Nat.sub(n, z), Nat.add(a, z), y, deep, hi, r, he, g2, q)))
-
-def leaf.len(n: Nat, +fs: R.Fns(), +a: Nat, +y: Lk.Layout, +deep: Nat, +r: L.Parts()) -> {Len(P.Of(0n, Lk.Pages.leaf(n, fs, N.U(a), y, deep), a, y, r)) == Nat.add(Ti.Num(0n, n), Len(r)) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++m:
-      %Equal.sym(Nat, Nat.min(m, 0n), 0n, T.min.zero(m)) : {1n+Len(r) == 1n+Nat.add(_, Len(r)) : Nat}
-      {==}
+        By.bool(Nat.is_le(z, n), b => @+eb: {Nat.is_le(R.Two(e), n) == b : Bool} -> J.Places(P.Of(e, hi, Nat.add(a, R.Two(e)), y, r), 1n+Nat.add(a, Ti.Num(e, n))), +eb => (%Equal.sym(Nat, Ti.Num(e, n), R.Two(e), Ti.min.ge(R.Two(e), n, eb)) : J.Places(P.Of(e, hi, Nat.add(a, R.Two(e)), y, r), 1n+Nat.add(a, _)); tree.places(e, Nat.sub(n, z), Nat.add(a, z), y, deep, hi, r, he, g2, (%Equal.sym(Nat, Nat.add(Nat.add(a, R.Two(e)), Ti.Num(e, Nat.sub(n, R.Two(e)))), Nat.add(a, Nat.add(R.Two(e), Ti.Num(e, Nat.sub(n, R.Two(e))))), K.add.assoc(a, R.Two(e), Ti.Num(e, Nat.sub(n, R.Two(e))))) : J.Places(r, 1n+_); (%Ti.min.ge(R.Two(e), n, eb) : J.Places(r, 1n+Nat.add(a, Nat.add(_, Ti.Num(e, Nat.sub(n, R.Two(e)))))); (%Ti.num.split(e, n) : J.Places(r, 1n+Nat.add(a, _)); h))))), +eb => (%Equal.sym(L.Parts(), P.Of(e, hi, Nat.add(a, R.Two(e)), y, r), r, Ti.zero.parts(e, Nat.add(a, R.Two(e)), y, deep, hi, r, (%Ti.sub.no(R.Two(e), n, eb) : R.Good(e, _, Nat.add(a, R.Two(e)), y, deep, hi); g2))) : J.Places(_, 1n+Nat.add(a, Ti.Num(e, n))); %K.add.zero(Ti.Num(e, n)) : J.Places(r, 1n+Nat.add(a, _)); %Ti.sub.no(R.Two(e), n, eb) : J.Places(r, 1n+Nat.add(a, Nat.add(Ti.Num(e, n), Ti.Num(e, _)))); %Ti.num.split(e, n) : J.Places(r, 1n+Nat.add(a, _)); h))({==}))
 
 # FACT: how many pages there are
 def tree.len(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, +r: L.Parts(), +hd: {Nat.is_le(d, 32n) == True{} : Bool}, g: R.Good(d, n, a, y, deep, t)) -> {Len(P.Of(d, t, a, y, r)) == Nat.add(Ti.Num(d, n), Len(r)) : Nat}:
   match d:
     case 0n:
       %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), N.U(a), y, deep), g) : {Len(P.Of(0n, _, a, y, r)) == Nat.add(Ti.Num(0n, n), Len(r)) : Nat}
-      leaf.len(n, Lk.Pages.funcs(t), a, y, deep, r)
+      By.nat(n, n2 => {Len(P.Of(0n, Lk.Pages.leaf(n2, Lk.Pages.funcs(t), N.U(a), y, deep), a, y, r)) == Nat.add(Ti.Num(0n, n2), Len(r)) : Nat}, {==}, +m => (%Equal.sym(Nat, Nat.min(m, 0n), 0n, T.min.zero(m)) : {1n+Len(r) == 1n+Nat.add(_, Len(r)) : Nat}; {==}))
     case 1n++e:
       (p, k) = g
       (gl, gh) = k
@@ -104,14 +69,10 @@ def tree.len(d: Nat, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat, +t: Lk.Pages, 
 def deep.le(+deep: Nat, dp: Hs.Deep(deep)) -> {Nat.is_le(deep, 32n) == True{} : Bool}:
   R.le.pred(deep, 32n, Hs.deep.few(deep, dp))
 
-def over.place(+l: Lk.Linked) -> {A.Index(Lk.Linked.over(l)) == N.U(1n+W.Wide(l)) : U32}:
-  %Equal.sym(U32, U32.from_nat(U32.to_nat(Lk.Linked.width(l))), Lk.Linked.width(l), T.from.to(Lk.Linked.width(l))) : {U32.inc(Lk.Linked.width(l)) == U32.inc(_) : U32}
-  {==}
-
 # FACT: the parts of a program have the places from 0 on
 def all.places(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: W.Good(deep, l), +w: W.Fits(deep, l)) -> J.Places(W.All(deep, l), 0n):
   ({==}, tree.places(deep, W.Wide(l), 0n, P.Lay(W.End(l), W.W(l)), deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], deep.le(deep, dp), g,
-    (%Equal.sym(Nat, Ti.Num(deep, W.Wide(l)), W.Wide(l), W.num.is(deep, l, w)) : J.Places([Lk.Linked.over(l)], 1n+_); (over.place(l), Unit{}))))
+    (%Equal.sym(Nat, Ti.Num(deep, W.Wide(l)), W.Wide(l), W.num.is(deep, l, w)) : J.Places([Lk.Linked.over(l)], 1n+_); ((%Equal.sym(U32, U32.from_nat(U32.to_nat(Lk.Linked.width(l))), Lk.Linked.width(l), T.from.to(Lk.Linked.width(l))) : {U32.inc(Lk.Linked.width(l)) == U32.inc(_) : U32}; {==}), Unit{}))))
 
 # FACT: how many there are
 def all.len(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: W.Good(deep, l), +w: W.Fits(deep, l)) -> {Len(W.All(deep, l)) == 2n+W.Wide(l) : Nat}:
@@ -134,11 +95,6 @@ def At(ps: L.Parts(), k: Nat) -> Maybe<&2, Lk.Part>:
 def Spot(+ps: L.Parts(), +n: Nat, +q: Lk.Part) -> Data:
   Sigma<&2, &2, Nat, k => K.P2({A.Index(q) == N.U(Nat.add(n, k)) : U32}, K.P2({Nat.is_lt(k, Len(ps)) == True{} : Bool}, {At(ps, k) == Some{q} : Maybe<&2, Lk.Part>}))>
 
-def spot.next(-p: Lk.Part, -rest: L.Parts(), +n: Nat, -q: Lk.Part, h: Spot(rest, 1n+n, q)) -> Spot(Con{p, rest}, n, q):
-  match h:
-    case Tuple{+k, Tuple{e, w}}:
-      (1n+k, ((%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : {A.Index(q) == N.U(_) : U32}; e), w))
-
 def spot(ps: L.Parts(), +n: Nat, +q: Lk.Part, i: L.In(ps, q), c: J.Places(ps, n)) -> Spot(ps, n, q):
   match ps i:
     case Nil{} +e:
@@ -148,17 +104,7 @@ def spot(ps: L.Parts(), +n: Nat, +q: Lk.Part, i: L.In(ps, q), c: J.Places(ps, n)
       (0n, ((%Equal.sym(Nat, Nat.add(n, 0n), n, K.add.zero(n)) : {A.Index(q) == N.U(_) : U32}; (%e : {A.Index(_) == N.U(n) : U32}; a)), ({==}, Equal.cong(Lk.Part, Maybe<&2, Lk.Part>, x => Some{x}, p, q, e))))
     case Con{+p, +rest} Inr{j}:
       (_, b) = c
-      spot.next(p, rest, n, q, spot(rest, 1n+n, q, j, b))
-
-def when.all(b: Bool, -p: Data, h: p) -> A.When(b, p):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      Unit{}
-
-def fits.lt(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_lt(a, b) == True{} : Bool}, f: {Nu.fits(32n, Nat.add(b, c)) == True{} : Bool}) -> {Nu.fits(32n, a) == True{} : Bool}:
-  Nu.fits.le(32n, a, Nat.add(b, c), K.le.trans(a, b, Nat.add(b, c), K.lt.weak(a, b, h), K.le.add(b, c)), f)
+      {\{Tuple: +k => \{Tuple: e2 => w => (1n+k, ((%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : {A.Index(q) == N.U(_) : U32}; e2), w)); \{}}; \{}} : @h2: Spot(rest, 1n+n, q) -> Spot(Con{p, rest}, n, q)}(spot(rest, 1n+n, q, j, b))
 
 # the place m of q is before those of ps
 def uniq.past(ps: L.Parts(), +n: Nat, +m: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(m, n) == True{} : Bool}, +ei: {A.Index(q) == N.U(m) : U32}, +f: {Nu.fits(32n, Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
@@ -168,7 +114,7 @@ def uniq.past(ps: L.Parts(), +n: Nat, +m: Nat, +q: Lk.Part, c: J.Places(ps, n), 
     case Con{+p, +rest}:
       (a, b) = c
       (S.when.not(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, (%Equal.sym(U32, A.Index(q), N.U(m), ei) : {U32.is_eq(_, A.Index(p)) == False{} : Bool}; (%Equal.sym(U32, A.Index(p), N.U(n), a) : {U32.is_eq(N.U(m), _) == False{} : Bool};
-        ne.nums(m, n, fits.lt(m, n, 1n+Len(rest), lt, f), Nu.fits.le(32n, n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), K.lt.ne(m, n, lt))))),
+        ne.nums(m, n, Nu.fits.le(32n, m, Nat.add(n, 1n+Len(rest)), K.le.trans(m, n, Nat.add(n, 1n+Len(rest)), K.lt.weak(m, n, lt), K.le.add(n, 1n+Len(rest))), f), Nu.fits.le(32n, n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), K.lt.ne(m, n, lt))))),
         uniq.past(rest, 1n+n, m, q, b, K.lt.succ(m, n, lt), ei, (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
 
 def lt.self(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
@@ -178,16 +124,13 @@ def lt.self(n: Nat) -> {Nat.is_lt(n, 1n+n) == True{} : Bool}:
     case 1n+m:
       lt.self(m)
 
-def lt.add(+n: Nat, +j: Nat) -> {Nat.is_lt(n, 1n+Nat.add(n, j)) == True{} : Bool}:
-  K.lt.le.lt(n, 1n+n, 1n+Nat.add(n, j), lt.self(n), K.le.add(n, j))
-
 def uniq.at(ps: L.Parts(), k: Nat, +n: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt: {Nat.is_lt(k, Len(ps)) == True{} : Bool}, g: {At(ps, k) == Some{q} : Maybe<&2, Lk.Part>}, +ei: {A.Index(q) == N.U(Nat.add(n, k)) : U32}, +f: {Nu.fits(32n, Nat.add(n, Len(ps))) == True{} : Bool}) -> S.Uniq(ps, q):
   match ps k:
     case Nil{} +j:
       Unit{}
     case Con{+p, +rest} 0n:
       (_, b) = c
-      (when.all(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, K.some.inj(Lk.Part, p, q, g)),
+      (By.bool(U32.is_eq(A.Index(q), A.Index(p)), b2 => A.When(b2, {p == q : Lk.Part}), K.some.inj(Lk.Part, p, q, g), Unit{}),
         uniq.past(rest, 1n+n, n, q, b, lt.self(n), (%K.add.zero(n) : {A.Index(q) == N.U(_) : U32}; ei), (%K.add.succ(n, Len(rest)) : {Nu.fits(32n, _) == True{} : Bool}; f)))
     case Con{+p, +rest} 1n++j:
       (a, b) = c
@@ -197,14 +140,9 @@ def uniq.at(ps: L.Parts(), k: Nat, +n: Nat, +q: Lk.Part, c: J.Places(ps, n), +lt
       +le = {K.le.mono(n, 1n+j, Len(rest), K.lt.le(j, Len(rest), lt)) : {Nat.is_le(Nat.add(n, 1n+j), Nat.add(n, Len(rest))) == True{} : Bool}}
       (S.when.not(U32.is_eq(A.Index(q), A.Index(p)), {p == q : Lk.Part}, (%Equal.sym(U32, A.Index(q), N.U(m), ei) : {U32.is_eq(_, A.Index(p)) == False{} : Bool}; (%Equal.sym(U32, A.Index(p), N.U(n), a) : {U32.is_eq(N.U(m), _) == False{} : Bool};
         Q.eq.sym(N.U(n), N.U(m), False{}, ne.nums(n, m, Nu.fits.le(32n, n, Nat.add(n, 1n+Len(rest)), K.le.add(n, 1n+Len(rest)), f), Nu.fits.le(32n, m, Nat.add(n, 1n+Len(rest)), K.le.trans(m, Nat.add(n, Len(rest)), Nat.add(n, 1n+Len(rest)), le, K.le.mono(n, Len(rest), 1n+Len(rest), K.le.succ(Len(rest), Len(rest), K.le.refl(Len(rest))))), f),
-          K.lt.ne(n, m, (%Equal.sym(Nat, m, 1n+Nat.add(n, j), K.add.succ(n, j)) : {Nat.is_lt(n, _) == True{} : Bool}; lt.add(n, j)))))))),
+          K.lt.ne(n, m, (%Equal.sym(Nat, m, 1n+Nat.add(n, j), K.add.succ(n, j)) : {Nat.is_lt(n, _) == True{} : Bool}; K.lt.le.lt(n, 1n+n, 1n+Nat.add(n, j), lt.self(n), K.le.add(n, j))))))))),
         uniq.at(rest, j, 1n+n, q, b, lt, g, e2, f2))
-
-def uniq.of(+ps: L.Parts(), +q: Lk.Part, c: J.Places(ps, 0n), +f: {Nu.fits(32n, Len(ps)) == True{} : Bool}, h: Spot(ps, 0n, q)) -> S.Uniq(ps, q):
-  match h:
-    case Tuple{+k, Tuple{e, Tuple{lt, g}}}:
-      uniq.at(ps, k, 0n, q, c, lt, g, e, f)
 
 # FACT
 def uniq(+ps: L.Parts(), +q: Lk.Part, i: L.In(ps, q), +c: J.Places(ps, 0n), +f: {Nu.fits(32n, Len(ps)) == True{} : Bool}) -> S.Uniq(ps, q):
-  uniq.of(ps, q, c, f, spot(ps, 0n, q, i, c))
+  {\{Tuple: +k => \{Tuple: e => \{Tuple: lt => g => uniq.at(ps, k, 0n, q, c, lt, g, e, f); \{}}; \{}}; \{}} : @h2: Spot(ps, 0n, q) -> S.Uniq(ps, q)}(spot(ps, 0n, q, i, c))

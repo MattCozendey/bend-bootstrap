@@ -13,6 +13,7 @@ import ./subst_terms.bend as Tm
 import ./subst_bits.bend as Bi
 import ./subst_peek.bend as Pe
 import ./subst_join.bend as Jo
+import ../../../Shared/proofs/split.bend as By
 
 # Calls
 # =====
@@ -71,21 +72,6 @@ def spine_of(
 ) -> Opened<c, w, m, tight, E.Spine.of(St.st(m), h, xs), Calls(ys, H)>:
   Opened{h, xs, E.Ref.is_call(h), H, ys, {==}, {==}, ph, th, pa, {==}}
 
-# the parts of a call need no index
-def tights_l(tight: Bool, -q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, h: Tights(tight, Bk.Term.App{q, A, B})) -> Tights(tight, A):
-  match tight:
-    case True{}:
-      K.le.zero(Mg.Term.loose(A), Tm.most_l(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == tight : Bool}; {==})))
-    case False{}:
-      Unit{}
-
-def tights_r(tight: Bool, -q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, h: Tights(tight, Bk.Term.App{q, A, B})) -> Tights(tight, B):
-  match tight:
-    case True{}:
-      K.le.zero(Mg.Term.loose(B), Tm.most_r(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h) : {Nat.is_le(_, 0n) == tight : Bool}; {==})))
-    case False{}:
-      Unit{}
-
 def next_app(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +tight: Bool, +h: U32, +xs: E.Args, -H: Bk.Term, +ys: List<&2, Call>,
   th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>,
@@ -95,8 +81,8 @@ def next_app(
   %Equal.sym(S.View, S.Row.view(St.st(m), h), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, h, mm, a, b, cc, H, r)) : Opened<c, w, m, tight, E.Spine.next(_, xs), Calls(ys, H)>
   %Equal.sym(Bk.Term, H, Bk.Term.App{Mg.Quan.of(mm), A, B}, eq) : Opened<c, w, m, tight, E.Spine.of(St.st(m), a, E.Args.arg{S.Quan.of(mm), b, xs}), Calls(ys, _)>
   %Bi.quan_quan(mm) : Opened<c, w, m, tight, E.Spine.of(St.st(m), a, E.Args.arg{S.Quan.of(mm), b, xs}), Calls(ys, Bk.Term.App{Mg.Quan.up(U32.to_nat(_)), A, B})>
-  spine_of(c, w, m, tight, a, E.Args.arg{S.Quan.of(mm), b, xs}, A, Con{Call{Mg.Quan.of(S.Quan.of(mm)), B}, ys}, pA, tights_l(tight, Mg.Quan.of(mm), A, B, tq),
-    Args.arg{S.Quan.of(mm), b, xs, B, ys, {==}, pB, tights_r(tight, Mg.Quan.of(mm), A, B, tq), Bi.keep_quan(mm), pa, {==}})
+  spine_of(c, w, m, tight, a, E.Args.arg{S.Quan.of(mm), b, xs}, A, Con{Call{Mg.Quan.of(S.Quan.of(mm)), B}, ys}, pA, By.bool(tight, tight2 => @h2: Tights(tight2, Bk.Term.App{Mg.Quan.of(mm), A, B}) -> Tights(tight2, A), h2 => K.le.zero(Mg.Term.loose(A), Tm.most_l(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h2) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))), h2 => Unit{})(tq),
+    Args.arg{S.Quan.of(mm), b, xs, B, ys, {==}, pB, By.bool(tight, tight3 => @h3: Tights(tight3, Bk.Term.App{Mg.Quan.of(mm), A, B}) -> Tights(tight3, B), h3 => K.le.zero(Mg.Term.loose(B), Tm.most_r(Mg.Term.loose(A), Mg.Term.loose(B), 0n, (%Equal.sym(Nat, Mg.Most(Mg.Term.loose(A), Mg.Term.loose(B)), 0n, h3) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))), h3 => Unit{})(tq), Bi.keep_quan(mm), pa, {==}})
 
 # only an application is a call
 def next_at(
@@ -157,13 +143,6 @@ def next_at(
     case 24n+j:
       Empty.absurd(Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>, v)
 
-# one argument of the call h
-def spine_next(
-  -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +tight: Bool, +h: U32, +xs: E.Args, +H: Bk.Term, +ys: List<&2, Call>,
-  hc: {E.Ref.is_call(h) == True{} : Bool}, ph: St.Is(c, w, h, H), th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>
-) -> Opened<c, w, m, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H)>:
-  next_at(c, w, m, ok, tight, h, xs, H, ys, th, pa, Mg.Knd(h), (%Bi.kind_u(h) : {U32.is_lt(U32.sub(_, 1), 2) == True{} : Bool}; hc), Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph))
-
 def open_go(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +tight: Bool, -r: E.Spine, -T: Bk.Term, o: Opened<c, w, m, tight, r, T>) -> Opened<c, w, m, tight, E.Spine.open(n, r), T>:
   match n o:
     case 0n o:
@@ -174,7 +153,7 @@ def open_go(n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +tig
     case 1n+p Opened{+h, +xs, True{}, +H, +ys, e, ec, ph, th, pa, eq}:
       %Equal.sym(E.Spine, r, E.Spine{St.st(m), h, xs, True{}}, e) : Opened<c, w, m, tight, E.Spine.open(1n+p, _), T>
       %eq : Opened<c, w, m, tight, E.Spine.open(p, E.Spine.next(S.Row.view(St.st(m), h), xs)), _>
-      open_go(p, c, w, m, ok, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H), spine_next(c, w, m, ok, tight, h, xs, H, ys, ec, ph, th, pa))
+      open_go(p, c, w, m, ok, tight, E.Spine.next(S.Row.view(St.st(m), h), xs), Calls(ys, H), next_at(c, w, m, ok, tight, h, xs, H, ys, th, pa, Mg.Knd(h), (%Bi.kind_u(h) : {U32.is_lt(U32.sub(_, 1), 2) == True{} : Bool}; ec), Mg.Is.view.at(St.Ctx.N(c), w, h, H, ph)))
 
 # the head of the call h on xs, and all its arguments
 def spine_open(
@@ -182,16 +161,6 @@ def spine_open(
   ph: St.Is(c, w, h, H), th: Tights(tight, H), pa: Args.Of<c, w, tight, xs, ys>
 ) -> Opened<c, w, m, tight, E.Spine.open(n, E.Spine.of(St.st(m), h, xs)), Calls(ys, H)>:
   open_go(n, c, w, m, ok, tight, E.Spine.of(St.st(m), h, xs), Calls(ys, H), spine_of(c, w, m, tight, h, xs, H, ys, ph, th, pa))
-
-def app_tight(-T: Bk.Term, -q: Bk.Quan, -F: Bk.Term, -X: Bk.Term, tf: Sl.Tight(F), tx: Sl.Tight(X), p: Sl.Made<T, Bk.Term.App{q, F, X}>) -> Sl.Tight(T):
-  match p:
-    case Sl.Made.is{e}:
-      %Equal.sym(Bk.Term, T, Bk.Term.App{q, F, X}, e) : Sl.Tight(_)
-      %Equal.sym(Nat, Mg.Term.loose(F), 0n, tf) : {Mg.Most(_, Mg.Term.loose(X)) == 0n : Nat}
-      tx
-    case Sl.Made.rfl{e}:
-      %Equal.sym(Bk.Term, T, Bk.Term.Rfl{}, e) : Sl.Tight(_)
-      {==}
 
 def app_eq(-m: St.M, -T: Bk.Term, -q: Bk.Quan, -F: Bk.Term, -H: Bk.Term, -X: Bk.Term, a: St.May<m, {F == H : Bk.Term}>, b: St.May<m, {T == Bk.Term.App{q, F, X} : Bk.Term}>) -> St.May<m, {T == Bk.Term.App{q, H, X} : Bk.Term}>:
   match a b:
@@ -208,7 +177,7 @@ def app_ran(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.
 ) -> St.Ran<c, w, m, r, R => Sl.Tight(R), R => {R == Bk.Term.App{q, H, X} : Bk.Term}>:
   match g:
     case St.Ran{w2, +m2, +t, +T, e, ok, +l2, pt, ol, p, b}:
-      St.Ran{w2, m2, t, T, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pt, ol, app_tight(T, q, F, X, tf, tx, p),
+      St.Ran{w2, m2, t, T, e, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), pt, ol, {\{Sl.Made.is: e2 => (%Equal.sym(Bk.Term, T, Bk.Term.App{q, F, X}, e2) : Sl.Tight(_); %Equal.sym(Nat, Mg.Term.loose(F), 0n, tf) : {Mg.Most(_, Mg.Term.loose(X)) == 0n : Nat}; tx); \{Sl.Made.rfl: e2 => (%Equal.sym(Bk.Term, T, Bk.Term.Rfl{}, e2) : Sl.Tight(_); {==}); \{}}} : @p2: Sl.Made<T, Bk.Term.App{q, F, X}> -> Sl.Tight(T)}(p),
         app_eq(m2, T, q, F, H, X, Sl.may_later(w1, m1, w2, m2, {F == H : Bk.Term}, l2, a), b)}
 
 # r is H so far

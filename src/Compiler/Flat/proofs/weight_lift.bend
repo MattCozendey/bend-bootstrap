@@ -19,42 +19,10 @@ import ./weight_spec.bend as Ws
 # No argument waits
 # -----------------
 
-def pot.none(raw: Bool, s: List<&2, Bool>, z: Pc.Size) -> {Nat.is_le(Pc.Low.pot(raw, s, z), Pc.Pot(Nil{}, None{}, False{}, s, z)) == True{} : Bool}:
-  match raw:
-    case False{}:
-      Lo.pot.up(s, z)
-    case True{}:
-      +z = z
-      K.le.refl(Pc.Bare(s, Pc.Size.pick(z, 264n, 320n, 280n), Pc.Size.pick(z, 170n, 192n, 238n)))
-
-def pot.tree(s: List<&2, Bool>, z: Pc.Size, -m: List<&2, Word(8n)>) -> {Nat.is_le(Pc.Low.pot(False{}, s, z), Pc.Pot(Nil{}, Some{m}, False{}, s, z)) == True{} : Bool}:
-  match s:
-    case Nil{}:
-      match z:
-        case Pc.Size.small{}:
-          {==}
-        case Pc.Size.mid{}:
-          {==}
-        case Pc.Size.large{}:
-          {==}
-    case Con{_, _}:
-      match z:
-        case Pc.Size.small{}:
-          {==}
-        case Pc.Size.mid{}:
-          {==}
-        case Pc.Size.large{}:
-          {==}
-
-def state.calm(k: Nat, late: Bool, z: Pc.Size, h: {late == False{} : Bool}, g: {Nat.is_le(k, 6n) == True{} : Bool}) -> Pc.State(k, late, z):
-  %Equal.sym(Bool, late, False{}, h) :
-    Pc.State(k, _, z)
-  g
-
 def none.at(+z: Pc.Size, +raw: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +e: By.Know, +k: Nat, +late: Bool, h: K.P2(Pc.Is.env(s, e, z), Pc.State(k, late, z)), own: Pc.Low(raw, s, c, w, z)) ->
   {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(c, z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   (he, hk) = h
-  Lo.up.le(Nat.add(320n, Nat.add(Pc.Cost(c, z, [e], k, late), Pc.Charge(s))), w, Pc.Low.pot(raw, s, z), w, Pc.Pot(Nil{}, None{}, False{}, s, z), own(e, k, late, he, hk), K.le.refl(w), pot.none(raw, s, z))
+  Lo.up.le(Nat.add(320n, Nat.add(Pc.Cost(c, z, [e], k, late), Pc.Charge(s))), w, Pc.Low.pot(raw, s, z), w, Pc.Pot(Nil{}, None{}, False{}, s, z), own(e, k, late, he, hk), K.le.refl(w), {\{False: Lo.pot.up(s, z); \{True: (+z2 = z; K.le.refl(Pc.Bare(s, Pc.Size.pick(z2, 264n, 320n, 280n), Pc.Size.pick(z2, 170n, 192n, 238n)))); \{}}} : @raw2: Bool -> {Nat.is_le(Pc.Low.pot(raw2, s, z), Pc.Pot(Nil{}, None{}, False{}, s, z)) == True{} : Bool}}(raw))
 
 # the three lists of a code that is in the case tree of a def
 def Lists(+s: List<&2, Bool>, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +z: Pc.Size) -> Data:
@@ -66,7 +34,7 @@ def tree.at(+z: Pc.Size, +m: List<&2, Word(8n)>, +s: List<&2, Bool>, +c: Cd.Code
   (he, _) = h1
   (h3, hl) = h2
   (_, hk) = h3
-  Lo.up.le(Nat.add(320n, Nat.add(Pc.Cost(c, z, [e], k, late), Pc.Charge(s))), w, Pc.Low.pot(False{}, s, z), w, Pc.Pot(Nil{}, Some{m}, False{}, s, z), low(e, k, late, he, state.calm(k, late, z, hl, hk)), K.le.refl(w), pot.tree(s, z, m))
+  Lo.up.le(Nat.add(320n, Nat.add(Pc.Cost(c, z, [e], k, late), Pc.Charge(s))), w, Pc.Low.pot(False{}, s, z), w, Pc.Pot(Nil{}, Some{m}, False{}, s, z), low(e, k, late, he, (%Equal.sym(Bool, late, False{}, hl) : Pc.State(k, _, z); hk)), K.le.refl(w), {\{Nil: \{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}}; \{Con: _ => _ => \{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}}; \{}}} : @s2: List<&2, Bool> -> @z2: Pc.Size -> {Nat.is_le(Pc.Low.pot(False{}, s2, z2), Pc.Pot(Nil{}, Some{m}, False{}, s2, z2)) == True{} : Bool}}(s, z))
 
 # An argument waits
 # -----------------

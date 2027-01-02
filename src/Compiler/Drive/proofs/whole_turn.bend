@@ -18,6 +18,7 @@ import ../../Code/proofs/run.bend as Rc
 import ../../Code/proofs/fine.bend as Fi
 import ../../Code/proofs/book.bend as Bo
 import ./whole_prim.bend as Wp
+import ../../../Shared/proofs/split.bend as By
 
 def Val.may(k: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match k:
@@ -42,19 +43,12 @@ def tup.whole(+a: Cd.Val, +b: Cd.Val, ha: Wp.Whole(a), hb: Wp.Whole(b)) -> Wp.Wh
 def ctor2.whole(+k: List<&2, Word(8n)>, +a: Bk.Term, +b: Bk.Term, ha: Wp.Whole(Sp.Val.of(a)), hb: Wp.Whole(Sp.Val.of(b))) -> Wp.Whole(Sp.Val.of(Pg.Program.ctor(k, [a, b]))):
   tup.whole(Cd.Val.lab{k}, Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(a), Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(b), Cd.Val.lab{Pg.Program.name.unit()}}}, {==}, tup.whole(Sp.Val.of(a), Cd.Val.tup{Bk.Quan.Q1{}, Sp.Val.of(b), Cd.Val.lab{Pg.Program.name.unit()}}, ha, tup.whole(Sp.Val.of(b), Cd.Val.lab{Pg.Program.name.unit()}, hb, {==})))
 
-def bit.whole(b: Bool) -> Wp.Whole(Sp.Val.of(Pg.Program.bit(b))):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def word.whole(n: Nat, w: Word(n)) -> Wp.Whole(Sp.Val.of(Pg.Program.word(n, w))):
   match n w:
     case 0n _:
       {==}
     case 1n+(+p) WCon{+b, +t}:
-      ctor2.whole(Pg.Program.name.wcon(), Pg.Program.bit(b), Pg.Program.word(p, t), bit.whole(b), word.whole(p, t))
+      ctor2.whole(Pg.Program.name.wcon(), Pg.Program.bit(b), Pg.Program.word(p, t), By.bool(b, b2 => Wp.Whole(Sp.Val.of(Pg.Program.bit(b2))), {==}, {==}), word.whole(p, t))
 
 # the bytes of an input are whole
 def bytes.whole(i: List<&2, Word(8n)>) -> Wp.Whole(Sp.Val.of(Pg.Program.bytes(i))):
@@ -63,22 +57,6 @@ def bytes.whole(i: List<&2, Word(8n)>) -> Wp.Whole(Sp.Val.of(Pg.Program.bytes(i)
       {==}
     case Con{+b, +rest}:
       ctor2.whole(Pg.Program.name.con(), Pg.Program.word(8n, b), Pg.Program.bytes(rest), word.whole(8n, b), bytes.whole(rest))
-
-def if.whole(b: Bool, +st: Cd.State) -> {Cd.Step.if(b, W.State.whole(st)) == W.Step.whole(Cd.Step.if(b, st)) : Cd.Step}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def call.all(m: Maybe<&2, Cd.Def>, +xs: Cd.Val, +kf: List<&2, Cd.Frame>) -> {Cd.Step.call(Wp.Def.may(m), W.Val.all(xs), W.Frames.whole(kf)) == W.Step.whole(Cd.Step.call(m, xs, kf)) : Cd.Step}:
-  match m:
-    case Some{Cd.Def.fun{_, _, _}}:
-      {==}
-    case Some{Cd.Def.run{_, _}}:
-      {==}
-    case None{}:
-      {==}
 
 def append.all(vs: Cd.Val, +ys: Cd.Val) -> {W.Val.all(Cd.Val.append(vs, ys)) == Cd.Val.append(W.Val.all(vs), W.Val.all(ys)) : Cd.Val}:
   match vs:
@@ -102,25 +80,15 @@ def append.all(vs: Cd.Val, +ys: Cd.Val) -> {W.Val.all(Cd.Val.append(vs, ys)) == 
     case Cd.Val.nil{}:
       {==}
 
-def pap.whole(b: Bool, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +vs: Cd.Val, +d: Bool, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.app.pap(b, W.Defs.whole(kd), k, W.Val.all(vs), d, W.Val.all(x), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.app.pap(b, kd, k, vs, d, x, fs)) : Cd.Step}:
-  match b:
-    case True{}:
-      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Wp.Def.may(Cd.Def.find(kd, k)), Wp.find.whole(kd, k)) : {Cd.Step.call(_, Cd.Val.append(W.Val.all(vs), Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{W.Val.all(x), Cd.Val.nil{}}}), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}
-      %append.all(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}) : {Cd.Step.call(Wp.Def.may(Cd.Def.find(kd, k)), _, W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}
-      call.all(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)
-    case False{}:
-      {==}
-
 # an application in the whole code of the whole of a function is the whole of the application
 def app.whole(+kd: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, +x: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.app(W.Defs.whole(kd), d, W.Val.all(f), W.Val.all(x), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.app(kd, d, f, x, fs)) : Cd.Step}:
   match f:
     case Cd.Val.fun{+d2, +g, +vs}:
       %Wp.snoc.all(vs, x) : {Cd.Step.if(Cd.Bool.is_eq(d, d2), Cd.State{Cd.Code.whole(g), _, W.Frames.whole(fs)}) == W.Step.whole(Cd.Step.if(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), fs})) : Cd.Step}
-      if.whole(Cd.Bool.is_eq(d, d2), Cd.State{g, Cd.Val.snoc(vs, x), fs})
+      By.bool(Cd.Bool.is_eq(d, d2), b => {Cd.Step.if(b, W.State.whole(Cd.State{g, Cd.Val.snoc(vs, x), fs})) == W.Step.whole(Cd.Step.if(b, Cd.State{g, Cd.Val.snoc(vs, x), fs})) : Cd.Step}, {==}, {==})
     case Cd.Val.pap{+k, +d2, +vs}:
-      pap.whole(Cd.Bool.is_eq(d, d2), kd, k, vs, d, x, fs)
+      By.bool(Cd.Bool.is_eq(d, d2), b2 => {Cd.Step.app.pap(b2, W.Defs.whole(kd), k, W.Val.all(vs), d, W.Val.all(x), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.app.pap(b2, kd, k, vs, d, x, fs)) : Cd.Step}, (%Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Wp.Def.may(Cd.Def.find(kd, k)), Wp.find.whole(kd, k)) : {Cd.Step.call(_, Cd.Val.append(W.Val.all(vs), Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{W.Val.all(x), Cd.Val.nil{}}}), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}; %append.all(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}) : {Cd.Step.call(Wp.Def.may(Cd.Def.find(kd, k)), _, W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}; {\{Some: \{Cd.Def.fun: _ => _ => _ => {==}; \{Cd.Def.run: _ => _ => {==}; \{}}}; \{None: {==}; \{}}} : @m2: Maybe<&2, Cd.Def> -> {Cd.Step.call(Wp.Def.may(m2), W.Val.all(Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}})), W.Frames.whole(fs)) == W.Step.whole(Cd.Step.call(m2, Cd.Val.append(vs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), fs)) : Cd.Step}}(Cd.Def.find(kd, k))), {==})
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:

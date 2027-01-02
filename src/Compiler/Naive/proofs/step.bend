@@ -108,14 +108,6 @@ def ret(f: S.Fr, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: 
       (h0, h1) = h
       Sr.r.start(ds, kf, g, fs, hg, hw, hf, x, h0, h1)
 
-def rets(fs: List<&2, S.Fr>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), h: S.FsOk(fs, ds)) -> S.Res<ds, kf, S.Cf.ret{g, fs}>:
-  match fs:
-    case Nil{}:
-      S.Res.fin{g, hg, hw, {==}}
-    case Con{+f, +rest}:
-      (h0, h1) = h
-      ret(f, ds, kf, g, rest, hg, hw, h1, h0)
-
 # the state s goes on, is stuck, or is a value with no frame
 def step(s: S.Cf, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, h: S.Ok(s, ds)) -> S.Res<ds, kf, s>:
   match s:
@@ -129,8 +121,8 @@ def step(s: S.Cf, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, h: S.Ok(s, ds)
       (h0, h1, h2, h3, h4) = h
       Sq.sp(ds, kf, k, v, q, a, R, rest, es, fs, h0, h1, h2, h3, h4)
     case S.Cf.ret{+g, +fs}:
-      (h0, h1, h2) = h
-      rets(fs, ds, kf, g, h0, h1, h2)
+      (+h0, +h1, h2) = h
+      {\{Nil: h5 => S.Res.fin{g, h0, h1, {==}}; \{Con: +f2 => +rest2 => \{Tuple: h02 => h12 => ret(f2, ds, kf, g, rest2, h0, h1, h12, h02); \{}}; \{}}} : @fs2: List<&2, S.Fr> -> @h5: S.FsOk(fs2, ds) -> S.Res<ds, kf, S.Cf.ret{g, fs2}>}(fs, h2)
     case S.Cf.tp{+q, +a, +b, +fs}:
       (h0, h1, h2) = h
       Sq.tp(ds, kf, q, a, b, fs, h0, h1, h2)

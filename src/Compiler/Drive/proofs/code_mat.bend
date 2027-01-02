@@ -38,80 +38,72 @@ def looks(a1: Cd.Atom, b1: Cd.Atom, a2: Cd.Atom, b2: Cd.Atom, i: Nat, j: List<&2
 def Finds(-l: Nat, -G: Cd.Code -> Type) -> Type:
   @+a1: Cd.Atom -> @+b1: Cd.Atom -> @+a2: Cd.Atom -> @+b2: Cd.Atom -> @+i: Nat -> @+j: List<&2, Word(8n)> -> @+h: Cd.Code -> @+m: Cd.Code -> @+e: R.True(Nat.is_eq(i, l)) -> G(looks(a1, b1, a2, b2, i, j, h, m))
 
-def looks.at(a: Cd.Atom, +a1: Cd.Atom, +b1: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom, +j: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, -l: Nat, -G: Cd.Code -> Type,
-  e: R.True(Dr.Code.is_mat(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}, l)), f: Finds(l, G)) -> G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}):
-  match a:
-    case Cd.Atom.loc{+i}:
-      f(a1, b1, a2, b2, i, j, h, m, e)
-    case Cd.Atom.lab{_}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
-    case Cd.Atom.rfl{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
-    case Cd.Atom.opq{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
-    case Cd.Atom.nil{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
-    case Cd.Atom.glo{_}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
-    case Cd.Atom.bad{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
-
-def looks.mat(c: Cd.Code, +a1: Cd.Atom, +b1: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom, -l: Nat, -G: Cd.Code -> Type, e: R.True(Dr.Code.is_mat(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}, l)), f: Finds(l, G)) ->
-  G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}):
-  match c:
-    case Cd.Code.mat{+a, +j, +h, +m}:
-      looks.at(a, a1, b1, a2, b2, j, h, m, l, G, e, f)
-    case Cd.Code.ret{_}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.lit{_}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.eval{_}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.app{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.apply{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.call{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.jump{_}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.push{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.tup{_, _, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.con{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.clo{_, _, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.exp{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.pap{_, _, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.open{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.split{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.unpair{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.data{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.case{_, _, _, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.rfl{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.min{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.cut{_, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.more{_, _, _}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-    case Cd.Code.stuck{}:
-      K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, c}}), e)
-
 def looks.con(c: Cd.Code, +a1: Cd.Atom, +b1: Cd.Atom, -l: Nat, -G: Cd.Code -> Type, e: R.True(Dr.Code.is_mat(Cd.Code.con{a1, b1, c}, l)), f: Finds(l, G)) -> G(Cd.Code.con{a1, b1, c}):
   match c:
     case Cd.Code.con{+a2, +b2, +d}:
-      looks.mat(d, a1, b1, a2, b2, l, G, e, f)
+      match d:
+        case Cd.Code.mat{+a, +j, +h, +m}:
+          match a:
+            case Cd.Atom.loc{+i}:
+              f(a1, b1, a2, b2, i, j, h, m, e)
+            case Cd.Atom.lab{_}:
+              K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+            case Cd.Atom.rfl{}:
+              K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+            case Cd.Atom.opq{}:
+              K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+            case Cd.Atom.nil{}:
+              K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+            case Cd.Atom.glo{_}:
+              K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+            case Cd.Atom.bad{}:
+              K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, Cd.Code.mat{a, j, h, m}}}), e)
+        case Cd.Code.ret{_}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.lit{_}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.eval{_}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.app{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.apply{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.call{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.jump{_}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.push{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.tup{_, _, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.con{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.clo{_, _, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.exp{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.pap{_, _, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.open{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.split{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.unpair{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.data{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.case{_, _, _, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.rfl{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.min{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.cut{_, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.more{_, _, _}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
+        case Cd.Code.stuck{}:
+          K.ff(G(Cd.Code.con{a1, b1, Cd.Code.con{a2, b2, d}}), e)
     case Cd.Code.ret{_}:
       K.ff(G(Cd.Code.con{a1, b1, c}), e)
     case Cd.Code.lit{_}:
@@ -220,69 +212,6 @@ def is_lab(v: Cd.Val) -> Bool:
     case _:
       False{}
 
-def mat.off(v: Cd.Val, -j: List<&2, Word(8n)>, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, n: {is_lab(v) == False{} : Bool}) -> {Cd.Step.mat(v, j, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.lab{_}:
-      K.ft({Cd.Step.mat(v, j, h, m, e, fs) == Cd.Step.stuck{} : Cd.Step}, n)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def view.q1(y: Cd.Val, -z: Cd.Val, h: {R.K.view(Cd.Val.tup{Bk.Quan.Q1{}, y, z}) == None{} : Maybe<&2, R.Ctor>}) -> {is_lab(y) == False{} : Bool}:
-  match y:
-    case Cd.Val.lab{k}:
-      Ki.some.none(R.Ctor, {True{} == False{} : Bool}, R.Ctor{k, z}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
-def view.q2(y: Cd.Val, -z: Cd.Val, h: {R.K.view(Cd.Val.tup{Bk.Quan.Q2{}, y, z}) == None{} : Maybe<&2, R.Ctor>}) -> {is_lab(y) == False{} : Bool}:
-  match y:
-    case Cd.Val.lab{k}:
-      Ki.some.none(R.Ctor, {True{} == False{} : Bool}, R.Ctor{k, z}, h)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-
 def nat.eq(a: Nat, b: Nat, h: R.True(Nat.is_eq(a, b))) -> {a == b : Nat}:
   match a b:
     case 0n 0n:
@@ -321,40 +250,12 @@ def mat.run(+x: R.Cx, +n: Nat, +a1: Cd.Atom, +b1: Cd.Atom, +a2: Cd.Atom, +b2: Cd
         (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.at(Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.con{u, w}), Cd.Val.con{u2, w2}), i), Some{y},
             Vl.at.old(Cd.Val.snoc(X, Cd.Val.con{u, w}), i, Cd.Val.con{u2, w2}, y, Vl.at.old(X, i, Cd.Val.con{u, w}, y, Vl.at.old(Cd.Val.snoc(xs, y), i, z, y, Vl.at.new2(xs, y, i, l))))) :
           {Cd.Step.with(_, v => Cd.Step.mat(v, j, h, m, Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.con{u, w}), Cd.Val.con{u2, w2}), gs)) == Cd.Step.stuck{} : Cd.Step};
-          mat.off(y, j, h, m, Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.con{u, w}), Cd.Val.con{u2, w2}), gs, nl))))))
-
-# the value v, which is no constructor, does not get through a split that looks for one
-def find.stuck(v: Cd.Val, +x: R.Cx, +n: Nat, +a1: Cd.Atom, +b1: Cd.Atom, +a2: Cd.Atom, +b2: Cd.Atom, +i: Nat, +j: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +l: {Vl.len(xs) == i : Nat},
-  nv: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, k: {R.Cx.at(x, n) == Cd.Step.split(False{}, v, looks(a1, b1, a2, b2, i, j, h, m), xs, gs) : Cd.Step}, f1: R.Fine(x, 1n+n), +f2: R.Fine(x, 2n+n)) -> R.Stuck(x):
-  match v:
-    case Cd.Val.tup{Bk.Quan.Q0{}, _, _}:
-      (n, k)
-    case Cd.Val.tup{Bk.Quan.Q1{}, +y, +z}:
-      mat.run(x, n, a1, b1, a2, b2, i, j, h, m, xs, gs, y, z, l, view.q1(y, z, nv), k, f1, f2)
-    case Cd.Val.tup{Bk.Quan.Q2{}, +y, +z}:
-      mat.run(x, n, a1, b1, a2, b2, i, j, h, m, xs, gs, y, z, l, view.q2(y, z, nv), k, f1, f2)
-    case Cd.Val.lab{_}:
-      (n, k)
-    case Cd.Val.rfl{}:
-      (n, k)
-    case Cd.Val.opq{}:
-      (n, k)
-    case Cd.Val.fun{_, _, _}:
-      (n, k)
-    case Cd.Val.exp{_, _}:
-      (n, k)
-    case Cd.Val.pap{_, _, _}:
-      (n, k)
-    case Cd.Val.nil{}:
-      (n, k)
-    case Cd.Val.con{_, _}:
-      (n, k)
+          {\{Cd.Val.lab: +w1261 => n2 => K.ft({Cd.Step.mat(Cd.Val.lab{w1261}, j, h, m, Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.con{u, w}), Cd.Val.con{u2, w2}), gs) == Cd.Step.stuck{} : Cd.Step}, n2); \{Cd.Val.rfl: n2 => {==}; \{Cd.Val.opq: n2 => {==}; \{Cd.Val.tup: _ => _ => _ => n2 => {==}; \{Cd.Val.fun: _ => _ => _ => n2 => {==}; \{Cd.Val.exp: _ => _ => n2 => {==}; \{Cd.Val.pap: _ => _ => _ => n2 => {==}; \{Cd.Val.nil: n2 => {==}; \{Cd.Val.con: _ => _ => n2 => {==}; \{}}}}}}}}}} : @v2: Cd.Val -> @n2: {is_lab(v2) == False{} : Bool} -> {Cd.Step.mat(v2, j, h, m, Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.con{u, w}), Cd.Val.con{u2, w2}), gs) == Cd.Step.stuck{} : Cd.Step}}(y, nl))))))
 
 def split.stuck(+c2: Cd.Code, +e: List<&2, Dr.Sym>, +x: R.Cx, +r: D.Rho(), +n: Nat, +v: Cd.Val, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), w: R.True(Dr.Code.is_mat(c2, List.length(&2, Dr.Sym, e))),
-  nv: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, k: {R.Cx.at(x, n) == Cd.Step.split(False{}, v, c2, xs, gs) : Cd.Step}, f1: R.Fine(x, 1n+n), f2: R.Fine(x, 2n+n)) -> R.Stuck(x):
+  nv: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, k: {R.Cx.at(x, n) == Cd.Step.split(False{}, v, c2, xs, gs) : Cd.Step}, f1: R.Fine(x, 1n+n), +f2: R.Fine(x, 2n+n)) -> R.Stuck(x):
   looks.use(c2, List.length(&2, Dr.Sym, e), c => @k: {R.Cx.at(x, n) == Cd.Step.split(False{}, v, c, xs, gs) : Cd.Step} -> R.Stuck(x), w,
-    a1 => b1 => a2 => b2 => i => j => h => m => q => k => find.stuck(v, x, n, a1, b1, a2, b2, i, j, h, m, xs, gs,
-      Equal.trans(Nat, Vl.len(xs), List.length(&2, Dr.Sym, e), i, syms.len(e, R.Cx.defs(x), r, xs, b), Equal.sym(Nat, i, List.length(&2, Dr.Sym, e), nat.eq(i, List.length(&2, Dr.Sym, e), q))), nv, k, f1, f2))(k)
+    +a1 => +b1 => +a2 => +b2 => +i => +j => +h => +m => +q => k => {\{Cd.Val.tup: \{Bk.Quan.Q0: _ => _ => nv2 => k4 => (n, k4); \{Bk.Quan.Q1: +y => +z => nv2 => k4 => mat.run(x, n, a1, b1, a2, b2, i, j, h, m, xs, gs, y, z, Equal.trans(Nat, Vl.len(xs), List.length(&2, Dr.Sym, e), i, syms.len(e, R.Cx.defs(x), r, xs, b), Equal.sym(Nat, i, List.length(&2, Dr.Sym, e), nat.eq(i, List.length(&2, Dr.Sym, e), q))), {\{Cd.Val.lab: k2 => h2 => Ki.some.none(R.Ctor, {True{} == False{} : Bool}, R.Ctor{k2, z}, h2); \{Cd.Val.rfl: h2 => {==}; \{Cd.Val.opq: h2 => {==}; \{Cd.Val.tup: _ => _ => _ => h2 => {==}; \{Cd.Val.fun: _ => _ => _ => h2 => {==}; \{Cd.Val.exp: _ => _ => h2 => {==}; \{Cd.Val.pap: _ => _ => _ => h2 => {==}; \{Cd.Val.nil: h2 => {==}; \{Cd.Val.con: _ => _ => h2 => {==}; \{}}}}}}}}}} : @y2: Cd.Val -> @h2: {R.K.view(Cd.Val.tup{Bk.Quan.Q1{}, y2, z}) == None{} : Maybe<&2, R.Ctor>} -> {is_lab(y2) == False{} : Bool}}(y, nv2), k4, f1, f2); \{Bk.Quan.Q2: +y => +z => nv2 => k4 => mat.run(x, n, a1, b1, a2, b2, i, j, h, m, xs, gs, y, z, Equal.trans(Nat, Vl.len(xs), List.length(&2, Dr.Sym, e), i, syms.len(e, R.Cx.defs(x), r, xs, b), Equal.sym(Nat, i, List.length(&2, Dr.Sym, e), nat.eq(i, List.length(&2, Dr.Sym, e), q))), {\{Cd.Val.lab: k3 => h3 => Ki.some.none(R.Ctor, {True{} == False{} : Bool}, R.Ctor{k3, z}, h3); \{Cd.Val.rfl: h3 => {==}; \{Cd.Val.opq: h3 => {==}; \{Cd.Val.tup: _ => _ => _ => h3 => {==}; \{Cd.Val.fun: _ => _ => _ => h3 => {==}; \{Cd.Val.exp: _ => _ => h3 => {==}; \{Cd.Val.pap: _ => _ => _ => h3 => {==}; \{Cd.Val.nil: h3 => {==}; \{Cd.Val.con: _ => _ => h3 => {==}; \{}}}}}}}}}} : @y3: Cd.Val -> @h3: {R.K.view(Cd.Val.tup{Bk.Quan.Q2{}, y3, z}) == None{} : Maybe<&2, R.Ctor>} -> {is_lab(y3) == False{} : Bool}}(y, nv2), k4, f1, f2); \{}}}}; \{Cd.Val.lab: _ => nv2 => k4 => (n, k4); \{Cd.Val.rfl: nv2 => k4 => (n, k4); \{Cd.Val.opq: nv2 => k4 => (n, k4); \{Cd.Val.fun: _ => _ => _ => nv2 => k4 => (n, k4); \{Cd.Val.exp: _ => _ => nv2 => k4 => (n, k4); \{Cd.Val.pap: _ => _ => _ => nv2 => k4 => (n, k4); \{Cd.Val.nil: nv2 => k4 => (n, k4); \{Cd.Val.con: _ => _ => nv2 => k4 => (n, k4); \{}}}}}}}}}} : @v2: Cd.Val -> @nv2: {R.K.view(v2) == None{} : Maybe<&2, R.Ctor>} -> @k4: {R.Cx.at(x, n) == Cd.Step.split(False{}, v2, looks(a1, b1, a2, b2, i, j, h, m), xs, gs) : Cd.Step} -> R.Stuck(x)}(v, nv, k))(k)
 
 # Functions and thunks
 # --------------------
@@ -395,18 +296,6 @@ def closure.view(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h
     case Dr.Node.pick{_, a, _, _, _}:
       K.ff({R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, c)
 
-# Dr.St.norm of a name whose value is no constructor
-def norm.none(+e0: Dr.Ent, +i: Nat, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v),
-  +ke: R.EntOk(e0, x, i, env, r, v), +nv: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>}, sk: R.Stuck(x)) -> R.Act.is(Dr.St.norm(e0, Dr.St{u, fs, t, o}, i), x, env):
-  Ac.use.ok(e0, Dr.St{u, fs, t, o}, i, a => Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env, r, n, h, (v, g),
-    a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env), ke, q,
-      w => p => d => tt => ((%Lo.ran.norm(a, env, w, p, tt) : R.Ran.is(_, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))));
-          No.norm.ran(Fl.Val.norm(w), env, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), v, V.val.norm(R.Cx.env(x), w, v, d), _ => sk,
-            y => ny => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, R.Right(Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), x, Fl.Val.snoc(env, y)),
-              Rf.norm.view(y, R.Cx.env(x), v, ny), c => e => Ki.none.some(R.Ctor, R.Right(Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), x, Fl.Val.snoc(env, y)), c,
-                Equal.trans(Maybe<&2, R.Ctor>, None{}, R.K.view(v), Some{c}, Equal.sym(Maybe<&2, R.Ctor>, R.K.view(v), None{}, nv), e))))),
-        Ru.ever.none(x))))
-
 # clo: whether the entry has a function or a thunk
 def norm.if(clo: Bool, +e0: Dr.Ent, +i: Nat, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +v: Cd.Val, +g: R.Is(D.Rho.at(r, i), v),
   +ke: R.EntOk(e0, x, i, env, r, v), +c: {R.Node.is_closure(Dr.Ent.node(e0)) == clo : Bool}, f: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>} -> R.Stuck(x)) -> R.Act.is(Dr.St.norm(e0, Dr.St{u, fs, t, o}, i), x, env):
@@ -414,5 +303,4 @@ def norm.if(clo: Bool, +e0: Dr.Ent, +i: Nat, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +
     case False{}:
       No.norm.ok(e0, i, u, fs, t, o, x, env, r, n, h, St.tab.of(u, fs, t, o, x, env, r, n, h), v, g, ke, c, f)
     case True{}:
-      norm.none(e0, i, u, fs, t, o, x, env, r, n, h, v, g, ke, closure.view(Dr.Ent.node(e0), x, env, r, v, En.ent.known(e0, x, i, env, r, v, ke), c),
-        f(closure.view(Dr.Ent.node(e0), x, env, r, v, En.ent.known(e0, x, i, env, r, v, ke), c)))
+      Ac.use.ok(e0, Dr.St{u, fs, t, o}, i, a => Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env, r, n, h, (v, g), a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.norm{a}, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))}, x, env), ke, q, w => p => d => tt => ((%Lo.ran.norm(a, env, w, p, tt) : R.Ran.is(_, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}}))))); No.norm.ran(Fl.Val.norm(w), env, x, Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), v, V.val.norm(R.Cx.env(x), w, v, d), _ => f(closure.view(Dr.Ent.node(e0), x, env, r, v, En.ent.known(e0, x, i, env, r, v, ke), c)), y => ny => Ki.sig.use(R.Ctor, c2 => {R.K.view(v) == Some{c2} : Maybe<&2, R.Ctor>}, R.Right(Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), x, Fl.Val.snoc(env, y)), Rf.norm.view(y, R.Cx.env(x), v, ny), c2 => e => Ki.none.some(R.Ctor, R.Right(Dr.St.names(Dr.St{u, fs, t, o}, Dr.Tab.bind(Dr.Tab.set(t, i, Dr.Ent.with(e0, Dr.Node.norm{Fl.Atom.loc{Dr.Tab.vals(t)}})))), x, Fl.Val.snoc(env, y)), c2, Equal.trans(Maybe<&2, R.Ctor>, None{}, R.K.view(v), Some{c2}, Equal.sym(Maybe<&2, R.Ctor>, R.K.view(v), None{}, closure.view(Dr.Ent.node(e0), x, env, r, v, En.ent.known(e0, x, i, env, r, v, ke), c)), e))))), Ru.ever.none(x))))

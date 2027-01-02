@@ -16,6 +16,7 @@ import ../../Shader/proofs/labels.bend as La
 import ../../Shader/proofs/shader.bend as S
 import ../impl.bend as Ma
 import ./ks.bend as Ks
+import ../../../../Shared/proofs/split.bend as By
 
 # What the proof of a lane asks of the machine, by computation
 # ============================================================
@@ -79,13 +80,6 @@ def Fix0(ids: Sh.Ids, n0: U32, ss: List<&2, U32>) -> F.Fix:
 def Clean(+f: F.Fix) -> F.Fix:
   Fix0(F.Fix.ids(f), F.Fix.n0(f), F.Fix.ss(f))
 
-def bin.ok.clean(t: Bool, +f: F.Fix, +n: U32, +ks: List<&2, U32>) -> {X.Bin.ok(t, f, n, ks) == X.Bin.ok(t, Clean(f), n, ks) : Bool}:
-  match t:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def exp.ok.clean(e: Sh.Exp, +f: F.Fix, +n: U32, +ks: List<&2, U32>) -> {X.Exp.ok(e, f, n, ks) == X.Exp.ok(e, Clean(f), n, ks) : Bool}:
   match e:
     case Sh.Exp.k{_}:
@@ -108,7 +102,7 @@ def exp.ok.clean(e: Sh.Exp, +f: F.Fix, +n: U32, +ks: List<&2, U32>) -> {X.Exp.ok
         exp.ok.clean(x, f, n, ks),
         and.eq(X.Exp.ok(y, f, j, Con{a, ks}), X.Exp.ok(y, Clean(f), j, Con{a, ks}),
           X.Bin.ok(t, f, Tt.Exp.next(y, j), ks2), X.Bin.ok(t, Clean(f), Tt.Exp.next(y, j), ks2),
-          exp.ok.clean(y, f, j, Con{a, ks}), bin.ok.clean(t, f, Tt.Exp.next(y, j), ks2)))
+          exp.ok.clean(y, f, j, Con{a, ks}), By.bool(t, t2 => {X.Bin.ok(t2, f, Tt.Exp.next(y, j), ks2) == X.Bin.ok(t2, Clean(f), Tt.Exp.next(y, j), ks2) : Bool}, {==}, {==})))
     case Sh.Exp.ones{+x}:
       Equal.cong(Bool, Bool, v => v && F.New(Tt.Exp.next(x, n), F.Fix.n0(f), Con{Tt.Exp.id(x, F.Fix.ids(f), n), ks}),
         X.Exp.ok(x, f, n, ks), X.Exp.ok(x, Clean(f), n, ks), exp.ok.clean(x, f, n, ks))
@@ -203,33 +197,6 @@ def code.ok.clean(c: Sh.Code, is_cases: Bool, +f: F.Fix, +n: U32) -> {C.Code.ok(
     case Sh.Code.case{_, _} False{}:
       {==}
 
-def loop.ok.clean(+t: Sh.Exp, +b: Sh.Code, +f: F.Fix, +h: U32) -> {Lo.Loop.ok(t, b, f, h) == Lo.Loop.ok(t, b, Clean(f), h) : Bool}:
-  +n = U32.add(h, 4)
-  +y = Tt.Exp.next(t, n)
-  +mid = F.New(y, F.Fix.n0(f), [Tt.Exp.id(t, F.Fix.ids(f), n)])
-  and.eq(X.Exp.ok(t, f, n, Nil{}), X.Exp.ok(t, Clean(f), n, Nil{}),
-    mid && (E.Const.ok(f, 0) && C.Code.ok(b, False{}, f, U32.inc(y))),
-    mid && (E.Const.ok(f, 0) && C.Code.ok(b, False{}, Clean(f), U32.inc(y))),
-    exp.ok.clean(t, f, n, Nil{}),
-    Equal.cong(Bool, Bool, x => mid && (E.Const.ok(f, 0) && x),
-      C.Code.ok(b, False{}, f, U32.inc(y)), C.Code.ok(b, False{}, Clean(f), U32.inc(y)), code.ok.clean(b, False{}, f, U32.inc(y))))
-
-def shader.ok.clean(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +f: F.Fix, +l: U32) -> {S.Shader.ok(a, t, b, c, f, l) == S.Shader.ok(a, t, b, c, Clean(f), l) : Bool}:
-  +na = U32.inc(l)
-  +h = Tt.Code.next(a, na)
-  +nb = U32.inc(Tt.Exp.next(t, U32.add(h, 4)))
-  +nc = Tt.Code.next(b, nb)
-  Equal.cong(Bool, Bool, x => C.Vars.ok(f) && x,
-    C.Code.ok(a, False{}, f, na) && (Lo.Loop.ok(t, b, f, h) && C.Code.ok(c, False{}, f, nc)),
-    C.Code.ok(a, False{}, Clean(f), na) && (Lo.Loop.ok(t, b, Clean(f), h) && C.Code.ok(c, False{}, Clean(f), nc)),
-    and.eq(C.Code.ok(a, False{}, f, na), C.Code.ok(a, False{}, Clean(f), na),
-      Lo.Loop.ok(t, b, f, h) && C.Code.ok(c, False{}, f, nc),
-      Lo.Loop.ok(t, b, Clean(f), h) && C.Code.ok(c, False{}, Clean(f), nc),
-      code.ok.clean(a, False{}, f, na),
-      and.eq(Lo.Loop.ok(t, b, f, h), Lo.Loop.ok(t, b, Clean(f), h),
-        C.Code.ok(c, False{}, f, nc), C.Code.ok(c, False{}, Clean(f), nc),
-        loop.ok.clean(t, b, f, h), code.ok.clean(c, False{}, f, nc))))
-
 def F0() -> F.Fix:
   Fix0(Ks.Ids0(), 120, S.Made.ss(28n, First()))
 
@@ -262,7 +229,7 @@ def ok.closed() -> Yes(S.Shader.ok(A(Ma.Machine.shader()), T(Ma.Machine.shader()
 
 def ok.of(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, +f: F.Fix, +f0: F.Fix, +l: U32, +l0: U32, e: {Clean(f) == f0 : F.Fix}, el: {l == l0 : U32}, h: Yes(S.Shader.ok(a, t, b, c, f0, l0))) -> Yes(S.Shader.ok(a, t, b, c, f, l)):
   Equal.trans(Bool, S.Shader.ok(a, t, b, c, f, l), S.Shader.ok(a, t, b, c, Clean(f), l), True{},
-    shader.ok.clean(a, t, b, c, f, l),
+    (+na = U32.inc(l); +h2 = Tt.Code.next(a, na); +nb = U32.inc(Tt.Exp.next(t, U32.add(h2, 4))); +nc = Tt.Code.next(b, nb); Equal.cong(Bool, Bool, x3 => C.Vars.ok(f) && x3, C.Code.ok(a, False{}, f, na) && (Lo.Loop.ok(t, b, f, h2) && C.Code.ok(c, False{}, f, nc)), C.Code.ok(a, False{}, Clean(f), na) && (Lo.Loop.ok(t, b, Clean(f), h2) && C.Code.ok(c, False{}, Clean(f), nc)), and.eq(C.Code.ok(a, False{}, f, na), C.Code.ok(a, False{}, Clean(f), na), Lo.Loop.ok(t, b, f, h2) && C.Code.ok(c, False{}, f, nc), Lo.Loop.ok(t, b, Clean(f), h2) && C.Code.ok(c, False{}, Clean(f), nc), code.ok.clean(a, False{}, f, na), and.eq(Lo.Loop.ok(t, b, f, h2), Lo.Loop.ok(t, b, Clean(f), h2), C.Code.ok(c, False{}, f, nc), C.Code.ok(c, False{}, Clean(f), nc), (+n = U32.add(h2, 4); +y = Tt.Exp.next(t, n); +mid = F.New(y, F.Fix.n0(f), [Tt.Exp.id(t, F.Fix.ids(f), n)]); and.eq(X.Exp.ok(t, f, n, Nil{}), X.Exp.ok(t, Clean(f), n, Nil{}), mid && (E.Const.ok(f, 0) && C.Code.ok(b, False{}, f, U32.inc(y))), mid && (E.Const.ok(f, 0) && C.Code.ok(b, False{}, Clean(f), U32.inc(y))), exp.ok.clean(t, f, n, Nil{}), Equal.cong(Bool, Bool, x2 => mid && (E.Const.ok(f, 0) && x2), C.Code.ok(b, False{}, f, U32.inc(y)), C.Code.ok(b, False{}, Clean(f), U32.inc(y)), code.ok.clean(b, False{}, f, U32.inc(y))))), code.ok.clean(c, False{}, f, nc))))),
     Equal.trans(Bool, S.Shader.ok(a, t, b, c, Clean(f), l), S.Shader.ok(a, t, b, c, f0, l), True{},
       Equal.cong(F.Fix, Bool, x => S.Shader.ok(a, t, b, c, x, l), Clean(f), f0, e),
       Equal.trans(Bool, S.Shader.ok(a, t, b, c, f0, l), S.Shader.ok(a, t, b, c, f0, l0), True{},

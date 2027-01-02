@@ -11,6 +11,7 @@ import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
 import ./nearest.bend as Ne
+import ../../../../../Shared/proofs/split.bend as By
 
 # How many bits a word needs
 # ==========================
@@ -57,33 +58,19 @@ def any.none(j: Nat) -> {Any(j, 0n, WNil{}) == False{} : Bool}:
     case 1n+_:
       {==}
 
-def any.one(j: Nat) -> {Any(j, 1n, WCon{False{}, WNil{}}) == False{} : Bool}:
-  match j:
-    case 0n:
-      {==}
-    case 1n+i:
-      any.none(i)
-
 def fill.pad(+j: Nat, n: Nat, w: Word(n)) -> Same(1n+n, Fill(j, 1n+n, Word.shr.pad(n, w)), Word.shr.pad(n, Fill(j, n, w))):
   match n w:
     case 0n WNil{}:
-      W.con2.eq(0n, Any(j, 1n, WCon{False{}, w}), False{}, w, w, any.one(j), {==})
+      W.con2.eq(0n, Any(j, 1n, WCon{False{}, w}), False{}, w, w, By.nat(j, j2 => {Any(j2, 1n, WCon{False{}, WNil{}}) == False{} : Bool}, {==}, i => any.none(i)), {==})
     case 1n++p WCon{+b, +t}:
       W.con2.eq(1n+p, Any(j, 2n+p, WCon{b, Word.shr.pad(p, t)}), Any(j, 1n+p, w), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), any.pad(j, 1n+p, w), fill.pad(j, p, t))
-
-def fill.shr(+j: Nat, n: Nat, w: Word(n)) -> Same(n, Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w))):
-  match n w:
-    case 0n WNil{}:
-      {==}
-    case 1n++p WCon{_, +t}:
-      Equal.sym(Word(1n+p), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), fill.pad(j, p, t))
 
 def fill.shift(k: Nat, +j: Nat, +n: Nat, +w: Word(n)) -> Same(n, Sd.Word.shr_by(n, k, Fill(j, n, w)), Fill(j, n, Sd.Word.shr_by(n, k, w))):
   match k:
     case 0n:
       {==}
     case 1n+p:
-      %Equal.sym(Word(n), Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w)), fill.shr(j, n, w)) : Same(n, Sd.Word.shr_by(n, p, _), Fill(j, n, Sd.Word.shr_by(n, p, Word.shr(n, w))))
+      %Equal.sym(Word(n), Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w)), {\{Zero: \{WNil: {==}; \{}}; \{Succ: +p2 => \{WCon: _ => +t => Equal.sym(Word(1n+p2), Fill(j, 1n+p2, Word.shr.pad(p2, t)), Word.shr.pad(p2, Fill(j, p2, t)), fill.pad(j, p2, t)); \{}}; \{}}} : @n2: Nat -> @w2: Word(n2) -> Same(n2, Word.shr(n2, Fill(j, n2, w2)), Fill(j, n2, Word.shr(n2, w2)))}(n, w)) : Same(n, Sd.Word.shr_by(n, p, _), Fill(j, n, Sd.Word.shr_by(n, p, Word.shr(n, w))))
       fill.shift(p, j, n, Word.shr(n, w))
 
 def or.assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> Same(n, Word.or(n, Word.or(n, a, b), c), Word.or(n, a, Word.or(n, b, c))):
@@ -128,10 +115,6 @@ def fill.add(a: Nat, +b: Nat, +n: Nat, +w: Word(n)) -> Same(n, Word.or(n, Fill(a
       %Equal.sym(Word(n), Fill(1n+Nat.add(p, b), n, w), Word.or(n, w, Fill(Nat.add(p, b), n, Word.shr(n, w))), first(Nat.add(p, b), n, w)) : Same(n, Word.or(n, Word.or(n, w, Fill(p, n, Word.shr(n, w))), Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w)))), _)
       %fill.add(p, b, n, Word.shr(n, w)) : Same(n, Word.or(n, Word.or(n, w, Fill(p, n, Word.shr(n, w))), Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w)))), Word.or(n, w, _))
       or.assoc(n, w, Fill(p, n, Word.shr(n, w)), Fill(b, n, Sd.Word.shr_by(n, p, Word.shr(n, w))))
-
-def double(+a: Nat, +n: Nat, +w: Word(n)) -> Same(n, Word.or(n, Fill(a, n, w), Sd.Word.shr_by(n, a, Fill(a, n, w))), Fill(Nat.add(a, a), n, w)):
-  %Equal.sym(Word(n), Sd.Word.shr_by(n, a, Fill(a, n, w)), Fill(a, n, Sd.Word.shr_by(n, a, w)), fill.shift(a, a, n, w)) : Same(n, Word.or(n, Fill(a, n, w), _), Fill(Nat.add(a, a), n, w))
-  fill.add(a, a, n, w)
 
 def fill.one(n: Nat, w: Word(n)) -> Same(n, Fill(1n, n, w), w):
   match n w:
@@ -220,7 +203,7 @@ def Smear(x: U32) -> U32:
   Join(16n, Join(8n, Join(4n, Join(2n, Join(1n, x)))))
 
 def join(+k: Nat, +w: Word(32n)) -> {Join(k, U32{Fill(k, 32n, w)}) == U32{Fill(Nat.add(k, k), 32n, w)} : U32}:
-  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Fill(k, 32n, w), Sd.Word.shr_by(32n, k, Fill(k, 32n, w))), Fill(Nat.add(k, k), 32n, w), double(k, 32n, w))
+  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Fill(k, 32n, w), Sd.Word.shr_by(32n, k, Fill(k, 32n, w))), Fill(Nat.add(k, k), 32n, w), (%Equal.sym(Word(32n), Sd.Word.shr_by(32n, k, Fill(k, 32n, w)), Fill(k, 32n, Sd.Word.shr_by(32n, k, w)), fill.shift(k, k, 32n, w)) : Same(32n, Word.or(32n, Fill(k, 32n, w), _), Fill(Nat.add(k, k), 32n, w)); fill.add(k, k, 32n, w)))
 
 def smear(+w: Word(32n)) -> {Smear(U32{w}) == U32{Fill(32n, 32n, w)} : U32}:
   %fill.one(32n, w) : {Smear(U32{_}) == U32{Fill(32n, 32n, w)} : U32}

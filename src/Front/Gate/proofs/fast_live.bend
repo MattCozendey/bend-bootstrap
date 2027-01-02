@@ -12,6 +12,7 @@ import ../../../Solver/Core/rest.bend as Y
 import ../../../Solver/Core/proofs/heads_live.bend as Hl
 import ../../../Solver/Core/proofs/shelf_tree.bend as Tr
 import ../fast.bend as Fa
+import ../../../Shared/proofs/split.bend as By
 
 # Liveness transport under Defs.order
 # ===================================
@@ -41,23 +42,6 @@ type Prefix<-E: Defs(), -i: Nat, -seen: Nm.Trie<Bool>> is Data:
 type Earlier<-E: Defs(), -i: Nat, -m: Name()> is Data:
   Earlier{idx: Nat, at: {Lv.Book.index(E, m) == Some{idx} : Maybe<&2, Nat>}, lt: {Nat.is_lt(idx, i) == True{} : Bool}}
 
-def earlier_step(+k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +m: Name(), +n: Nat, eb: {Sd.Name.is_eq(k, m) == False{} : Bool}, e: Earlier<rest, n, m>) -> Earlier<Con{Bk.Def{k, T, v, o}, rest}, 1n+n, m>:
-  match e:
-    case Earlier{+idx, at, lt}:
-      Earlier{1n+idx,
-        (%Equal.sym(Bool, Sd.Name.is_eq(k, m), False{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(rest, m)) == Some{1n+idx} : Maybe<&2, Nat>};
-         %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(rest, m), Some{idx}, at) : {Lv.Book.index.if(False{}, _) == Some{1n+idx} : Maybe<&2, Nat>};
-         {==}),
-        lt}
-
-def index_next(b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Defs(), +m: Name(), +n: Nat, +eb: {Sd.Name.is_eq(k, m) == b : Bool},
-  later: @e: {b == False{} : Bool} -> Earlier<rest, n, m>) -> Earlier<Con{Bk.Def{k, T, v, o}, rest}, 1n+n, m>:
-  match b:
-    case True{}:
-      Earlier{0n, (%Equal.sym(Bool, Sd.Name.is_eq(k, m), b, eb) : {Lv.Book.index.if(_, Lv.Book.index(rest, m)) == Some{0n} : Maybe<&2, Nat>}; {==}), {==}}
-    case False{}:
-      earlier_step(k, T, v, o, rest, m, n, eb, later({==}))
-
 def marks_early(pre: Defs(), +s: Nm.Trie<Bool>, +suf: Defs(), +m: Name(),
   h: {Y.Marks.has(m, Fa.Defs.marks(pre, s)) == True{} : Bool},
   nos: {Y.Marks.has(m, s) == False{} : Bool}) -> Earlier<List.append(&2, Bk.Def, pre, suf), List.length(&2, Bk.Def, pre), m>:
@@ -65,18 +49,7 @@ def marks_early(pre: Defs(), +s: Nm.Trie<Bool>, +suf: Defs(), +m: Name(),
     case Nil{}:
       K.ft(Earlier<suf, 0n, m>, Equal.trans(Bool, True{}, Y.Marks.has(m, s), False{}, Equal.sym(Bool, Y.Marks.has(m, s), True{}, h), nos))
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      index_next(Sd.Name.is_eq(k, m), k, T, v, o, List.append(&2, Bk.Def, rest, suf), m, List.length(&2, Bk.Def, rest), {==},
-        eb => marks_early(rest, Y.Marks.put(k, s), suf, m, h,
-          Equal.trans(Bool, Y.Marks.has(m, Y.Marks.put(k, s)), Bool.or(Sd.Name.is_eq(k, m), Y.Marks.has(m, s)), False{},
-            Tr.marks_put(Sd.Name.is_eq(k, m), k, m, s, Y.Marks.has(m, s), {==}, {==}),
-            (%Equal.sym(Bool, Sd.Name.is_eq(k, m), False{}, eb) : {Bool.or(_, Y.Marks.has(m, s)) == False{} : Bool}; nos))))
-
-def prefix_early(+E: Defs(), +i: Nat, +seen: Nm.Trie<Bool>, +m: Name(), pr: Prefix<E, i, seen>, h: {Y.Marks.has(m, seen) == True{} : Bool}) -> Earlier<E, i, m>:
-  match pr:
-    case Prefix{+pre, +suf, eE, ei, es}:
-      %eE : Earlier<_, i, m>
-      %ei : Earlier<List.append(&2, Bk.Def, pre, suf), _, m>
-      marks_early(pre, Nm.Trie.empty{}, suf, m, (%Equal.sym(Nm.Trie<Bool>, Fa.Defs.marks(pre, Nm.Trie.empty{}), seen, es) : {Y.Marks.has(m, _) == True{} : Bool}; h), {==})
+      By.bool.of(Sd.Name.is_eq(k, m), b => @later: (@e: {b == False{} : Bool} -> Earlier<List.append(&2, Bk.Def, rest, suf), List.length(&2, Bk.Def, rest), m>) -> Earlier<Con{Bk.Def{k, T, v, o}, List.append(&2, Bk.Def, rest, suf)}, 1n+List.length(&2, Bk.Def, rest), m>, +eb2 => later => Earlier{0n, (%Equal.sym(Bool, Sd.Name.is_eq(k, m), True{}, eb2) : {Lv.Book.index.if(_, Lv.Book.index(List.append(&2, Bk.Def, rest, suf), m)) == Some{0n} : Maybe<&2, Nat>}; {==}), {==}}, +eb2 => later => {\{Earlier: +idx => at => lt => Earlier{1n+idx, (%Equal.sym(Bool, Sd.Name.is_eq(k, m), False{}, eb2) : {Lv.Book.index.if(_, Lv.Book.index(List.append(&2, Bk.Def, rest, suf), m)) == Some{1n+idx} : Maybe<&2, Nat>}; %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(List.append(&2, Bk.Def, rest, suf), m), Some{idx}, at) : {Lv.Book.index.if(False{}, _) == Some{1n+idx} : Maybe<&2, Nat>}; {==}), lt}; \{}} : @e2: Earlier<List.append(&2, Bk.Def, rest, suf), List.length(&2, Bk.Def, rest), m> -> Earlier<Con{Bk.Def{k, T, v, o}, List.append(&2, Bk.Def, rest, suf)}, 1n+List.length(&2, Bk.Def, rest), m>}(later({==})))(eb => marks_early(rest, Y.Marks.put(k, s), suf, m, h, Equal.trans(Bool, Y.Marks.has(m, Y.Marks.put(k, s)), Bool.or(Sd.Name.is_eq(k, m), Y.Marks.has(m, s)), False{}, Tr.marks_put(Sd.Name.is_eq(k, m), k, m, s, Y.Marks.has(m, s), {==}, {==}), (%Equal.sym(Bool, Sd.Name.is_eq(k, m), False{}, eb) : {Bool.or(_, Y.Marks.has(m, s)) == False{} : Bool}; nos))))
 
 # Monotone calls
 # --------------
@@ -137,88 +110,13 @@ def eq_self(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
     case 1n+p:
       eq_self(p)
 
-def called_self(+S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +xs: List<&2, Ev.Arg>,
-  fiS: {Lv.Book.index(S, self) == Some{j} : Maybe<&2, Nat>}, fiE: {Lv.Book.index(E, self) == Some{i} : Maybe<&2, Nat>},
-  h: {Lv.Term.called.at(Lv.Book.index(S, self), j, u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}) ->
-  {Lv.Term.called.at(Lv.Book.index(E, self), i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}:
-  +h1 = {(%fiS : {Lv.Term.called.at(_, j, u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h) :
-    {Lv.Bool.or_else(Nat.is_lt(j, j), u => Lv.Term.called.own(Nat.is_eq(j, j), u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n))) == True{} : Bool}}
-  +h2 = {(%lt_self(j) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(j, j), u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n))) == True{} : Bool}; h1) :
-    {Lv.Term.called.own(Nat.is_eq(j, j), u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}}
-  +h3 = {(%eq_self(j) : {Lv.Term.called.own(_, u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h2) :
-    {Cmp.is_lt(Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}}
-  %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(E, self), Some{i}, fiE) : {Lv.Term.called.at(_, i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_lt(i, i), False{}, lt_self(i)) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(i, i), u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n))) == True{} : Bool}
-  %Equal.sym(Bool, Nat.is_eq(i, i), True{}, eq_self(i)) : {Lv.Term.called.own(_, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}
-  %Hl.descend(xs, S, j, E, i, cols, tags, hits, 0n) : {Cmp.is_lt(_) == True{} : Bool}
-  h3
-
-def called_early(+E: Defs(), +i: Nat, +m: Name(), +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +xs: List<&2, Ev.Arg>, er: Earlier<E, i, m>) ->
-  {Lv.Term.called.at(Lv.Book.index(E, m), i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}:
-  match er:
-    case Earlier{+idx, at, lt}:
-      %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(E, m), Some{idx}, at) : {Lv.Term.called.at(_, i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}
-      %Equal.sym(Bool, Nat.is_lt(idx, i), True{}, lt) : {Lv.Bool.or_else(_, u => Lv.Term.called.own(Nat.is_eq(idx, i), u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n))) == True{} : Bool}
-      {==}
-
-def called_head(t: Bk.Term, +S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +seen: Nm.Trie<Bool>,
-  +fiS: {Lv.Book.index(S, self) == Some{j} : Maybe<&2, Nat>}, +fiE: {Lv.Book.index(E, self) == Some{i} : Maybe<&2, Nat>},
-  +pr: Prefix<E, i, seen>, +xs: List<&2, Ev.Arg>, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>,
-  hb: {Fa.Term.before(t, self, seen) == True{} : Bool},
-  h: {Lv.Term.called.head(t, xs, Lv.Guard{S, j, cols, tags, hits}) == True{} : Bool}) ->
-  {Lv.Term.called.head(t, xs, Lv.Guard{E, i, cols, tags, hits}) == True{} : Bool}:
-  match t:
-    case Bk.Term.Ref{+m}:
-      Gr.or.else(Sd.Name.is_eq(m, self), u => Y.Marks.has(m, seen),
-        {Lv.Term.called.at(Lv.Book.index(E, m), i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool},
-        +es => (%Equal.sym(Name(), m, self, Nr.name.eq(m, self, es)) : {Lv.Term.called.at(Lv.Book.index(E, _), i, u => Lv.Arg.descend(xs, Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool};
-          called_self(S, j, E, i, self, cols, tags, hits, xs, fiS, fiE,
-            (%Nr.name.eq(m, self, es) : {Lv.Term.called.at(Lv.Book.index(S, _), j, u => Lv.Arg.descend(xs, Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h))),
-        hm => called_early(E, i, m, cols, tags, hits, xs, prefix_early(E, i, seen, m, pr, hm)), hb)
-    case Bk.Term.Var{_}:
-      {==}
-    case Bk.Term.Ann{_, _}:
-      {==}
-    case Bk.Term.Let{_, _, _}:
-      {==}
-    case Bk.Term.Typ{_}:
-      {==}
-    case Bk.Term.Min{_, _}:
-      {==}
-    case Bk.Term.All{_, _, _}:
-      {==}
-    case Bk.Term.Lam{_, _}:
-      {==}
-    case Bk.Term.App{_, _, _}:
-      {==}
-    case Bk.Term.Sig{_, _, _}:
-      {==}
-    case Bk.Term.Tup{_, _, _}:
-      {==}
-    case Bk.Term.Prj{_}:
-      {==}
-    case Bk.Term.Enu{_}:
-      {==}
-    case Bk.Term.Lab{_}:
-      {==}
-    case Bk.Term.Mat{_, _, _}:
-      {==}
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{_, _, _}:
-      {==}
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{_, _, _}:
-      {==}
-
 def called(+t: Bk.Term, +S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +seen: Nm.Trie<Bool>,
   +fiS: {Lv.Book.index(S, self) == Some{j} : Maybe<&2, Nat>}, +fiE: {Lv.Book.index(E, self) == Some{i} : Maybe<&2, Nat>},
   +pr: Prefix<E, i, seen>, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>,
   hb: {Fa.Term.before(t, self, seen) == True{} : Bool},
   h: {Lv.Term.called(Lv.Guard{S, j, cols, tags, hits}, t) == True{} : Bool}) ->
   {Lv.Term.called(Lv.Guard{E, i, cols, tags, hits}, t) == True{} : Bool}:
-  called_head(Ev.Term.head(t), S, j, E, i, self, seen, fiS, fiE, pr, Ev.Term.args(t, Nil{}), cols, tags, hits, before_head(t, self, seen, hb), h)
+  {\{Bk.Term.Ref: +m => hb2 => h4 => Gr.or.else(Sd.Name.is_eq(m, self), u => Y.Marks.has(m, seen), {Lv.Term.called.at(Lv.Book.index(E, m), i, u => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}, +es => (%Equal.sym(Name(), m, self, Nr.name.eq(m, self, es)) : {Lv.Term.called.at(Lv.Book.index(E, _), i, u => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}; (+h1 = {(%fiS : {Lv.Term.called.at(_, j, u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; (%Nr.name.eq(m, self, es) : {Lv.Term.called.at(Lv.Book.index(S, _), j, u => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h4)) : {Lv.Bool.or_else(Nat.is_lt(j, j), u2 => Lv.Term.called.own(Nat.is_eq(j, j), u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n))) == True{} : Bool}}; +h2 = {(%lt_self(j) : {Lv.Bool.or_else(_, u2 => Lv.Term.called.own(Nat.is_eq(j, j), u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n))) == True{} : Bool}; h1) : {Lv.Term.called.own(Nat.is_eq(j, j), u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}}; +h3 = {(%eq_self(j) : {Lv.Term.called.own(_, u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}; h2) : {Cmp.is_lt(Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}, 0n)) == True{} : Bool}}; %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(E, self), Some{i}, fiE) : {Lv.Term.called.at(_, i, u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}; %Equal.sym(Bool, Nat.is_lt(i, i), False{}, lt_self(i)) : {Lv.Bool.or_else(_, u2 => Lv.Term.called.own(Nat.is_eq(i, i), u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n))) == True{} : Bool}; %Equal.sym(Bool, Nat.is_eq(i, i), True{}, eq_self(i)) : {Lv.Term.called.own(_, u2 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}; %Hl.descend(Ev.Term.args(t, Nil{}), S, j, E, i, cols, tags, hits, 0n) : {Cmp.is_lt(_) == True{} : Bool}; h3)), hm => {\{Earlier: +idx => at => lt => (%Equal.sym(Maybe<&2, Nat>, Lv.Book.index(E, m), Some{idx}, at) : {Lv.Term.called.at(_, i, u3 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}; %Equal.sym(Bool, Nat.is_lt(idx, i), True{}, lt) : {Lv.Bool.or_else(_, u3 => Lv.Term.called.own(Nat.is_eq(idx, i), u3 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n))) == True{} : Bool}; {==}); \{}} : @er2: Earlier<E, i, m> -> {Lv.Term.called.at(Lv.Book.index(E, m), i, u4 => Lv.Arg.descend(Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}, 0n)) == True{} : Bool}}({\{Prefix: +pre => +suf => eE => ei => es2 => (%eE : Earlier<_, i, m>; %ei : Earlier<List.append(&2, Bk.Def, pre, suf), _, m>; marks_early(pre, Nm.Trie.empty{}, suf, m, (%Equal.sym(Nm.Trie<Bool>, Fa.Defs.marks(pre, Nm.Trie.empty{}), seen, es2) : {Y.Marks.has(m, _) == True{} : Bool}; hm), {==})); \{}} : @pr2: Prefix<E, i, seen> -> Earlier<E, i, m>}(pr)), hb2); \{Bk.Term.Var: _ => hb2 => h4 => {==}; \{Bk.Term.Ann: _ => _ => hb2 => h4 => {==}; \{Bk.Term.Let: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Typ: _ => hb2 => h4 => {==}; \{Bk.Term.Min: _ => _ => hb2 => h4 => {==}; \{Bk.Term.All: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Lam: _ => _ => hb2 => h4 => {==}; \{Bk.Term.App: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Sig: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Tup: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Prj: _ => hb2 => h4 => {==}; \{Bk.Term.Enu: _ => hb2 => h4 => {==}; \{Bk.Term.Lab: _ => hb2 => h4 => {==}; \{Bk.Term.Mat: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Efq: hb2 => h4 => {==}; \{Bk.Term.Eql: _ => _ => _ => hb2 => h4 => {==}; \{Bk.Term.Rfl: hb2 => h4 => {==}; \{Bk.Term.Rwt: _ => _ => _ => hb2 => h4 => {==}; \{}}}}}}}}}}}}}}}}}}}} : @t2: Bk.Term -> @hb2: {Fa.Term.before(t2, self, seen) == True{} : Bool} -> @h4: {Lv.Term.called.head(t2, Ev.Term.args(t, Nil{}), Lv.Guard{S, j, cols, tags, hits}) == True{} : Bool} -> {Lv.Term.called.head(t2, Ev.Term.args(t, Nil{}), Lv.Guard{E, i, cols, tags, hits}) == True{} : Bool}}(Ev.Term.head(t), before_head(t, self, seen, hb), h)
 
 # Monotone live and tree
 # ----------------------
@@ -349,17 +247,7 @@ def live(t: Bk.Term, +S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +s
     case Bk.Term.Rfl{}:
       {==}
 
-def tree_app_mono(b: Bool, -t1: Unit -> Bool, -t2: Unit -> Bool, -l1: Unit -> Bool, -l2: Unit -> Bool,
-  ft: {t1(Unit{}) == True{} : Bool} -> {t2(Unit{}) == True{} : Bool},
-  fl: {l1(Unit{}) == True{} : Bool} -> {l2(Unit{}) == True{} : Bool},
-  h: {Lv.Term.tree.app(b, t1, l1) == True{} : Bool}) -> {Lv.Term.tree.app(b, t2, l2) == True{} : Bool}:
-  match b:
-    case True{}:
-      ft(h)
-    case False{}:
-      fl(h)
-
-def tree(t: Bk.Term, +S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +seen: Nm.Trie<Bool>,
+def tree(+t: Bk.Term, +S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +seen: Nm.Trie<Bool>,
   +fiS: {Lv.Book.index(S, self) == Some{j} : Maybe<&2, Nat>}, +fiE: {Lv.Book.index(E, self) == Some{i} : Maybe<&2, Nat>},
   +pr: Prefix<E, i, seen>, +cols: List<&2, Bool>, +tags: List<&2, Maybe<&2, Lv.Piece>>, +hits: List<&2, Lv.Hit>, +ps: List<&2, Maybe<&2, Lv.Piece>>,
   hb: {Fa.Term.before(t, self, seen) == True{} : Bool},
@@ -426,13 +314,7 @@ def tree(t: Bk.Term, +S: Defs(), +j: Nat, +E: Defs(), +i: Nat, +self: Name(), +s
       +hb0 = hb
       Gr.and.then(Fa.Term.before(f, self, seen), u => F.Or.else(Bool.not(Ev.Quan.live(q)), u => True{}),
         {Lv.Term.tree.app(Lv.Term.node(t), u => Lv.Term.tree(f, Lv.Guard{E, i, cols, tags, hits}, Con{Lv.Tags.at(tags, v), ps}), u => Lv.Term.live(t, Lv.Guard{E, i, cols, tags, hits}, True{})) == True{} : Bool},
-        hbf => _ => tree_app_mono(Lv.Term.node(t),
-          u => Lv.Term.tree(f, Lv.Guard{S, j, cols, tags, hits}, Con{Lv.Tags.at(tags, v), ps}),
-          u => Lv.Term.tree(f, Lv.Guard{E, i, cols, tags, hits}, Con{Lv.Tags.at(tags, v), ps}),
-          u => Lv.Term.live(t, Lv.Guard{S, j, cols, tags, hits}, True{}),
-          u => Lv.Term.live(t, Lv.Guard{E, i, cols, tags, hits}, True{}),
-          ht => tree(f, S, j, E, i, self, seen, fiS, fiE, pr, cols, tags, hits, Con{Lv.Tags.at(tags, v), ps}, hbf, ht),
-          hl => live(t, S, j, E, i, self, seen, fiS, fiE, pr, cols, tags, hits, True{}, hb0, hl), h), hb0)
+        hbf => _ => By.bool(Lv.Term.node(t), b2 => @h3: {Lv.Term.tree.app(b2, u => Lv.Term.tree(f, Lv.Guard{S, j, cols, tags, hits}, Con{Lv.Tags.at(tags, v), ps}), u => Lv.Term.live(t, Lv.Guard{S, j, cols, tags, hits}, True{})) == True{} : Bool} -> {Lv.Term.tree.app(b2, u => Lv.Term.tree(f, Lv.Guard{E, i, cols, tags, hits}, Con{Lv.Tags.at(tags, v), ps}), u => Lv.Term.live(t, Lv.Guard{E, i, cols, tags, hits}, True{})) == True{} : Bool}, h3 => tree(f, S, j, E, i, self, seen, fiS, fiE, pr, cols, tags, hits, Con{Lv.Tags.at(tags, v), ps}, hbf, h3), h3 => live(t, S, j, E, i, self, seen, fiS, fiE, pr, cols, tags, hits, True{}, hb0, h3))(h), hb0)
     case Bk.Term.App{+q, +f, Bk.Term.Ref{+k}}:
       live(t, S, j, E, i, self, seen, fiS, fiE, pr, cols, tags, hits, True{}, hb, h)
     case Bk.Term.App{+q, +f, Bk.Term.Ann{+a, +b}}:

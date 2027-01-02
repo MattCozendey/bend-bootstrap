@@ -138,15 +138,6 @@ def Own(+s: Mask(), +f: Cd.Code, +w: Nat) -> Data:
 def bind.own(+two: Bool, +s: Mask(), +c: Cd.Code, +w: Nat, go: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, w)) -> Own(s, Bind(two, s, c), w):
   Tw.top.le(Nv.Mask.tail(s), Bind(two, s, c), Nat.add(320n, Pc.Charge(Nv.Mask.tail(s))), Nat.add(w, Nat.add(78n, Pc.Bare(Nv.Mask.tail(s), 264n, 170n))), +held => hy => bind.at(held, two, s, c, w, go, hy))
 
-def quan.own(q: Bk.Quan, +s: Mask(), +c: Cd.Code, +w: Nat, go: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, w)) -> Own(s, Nv.Lam.bind(None{}, q, s, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), c), w):
-  match q:
-    case Bk.Quan.Q0{}:
-      bind.own(False{}, s, c, w, go)
-    case Bk.Quan.Q1{}:
-      bind.own(False{}, s, c, w, go)
-    case Bk.Quan.Q2{}:
-      bind.own(True{}, s, c, w, go)
-
 # The value runs
 # --------------
 
@@ -156,23 +147,7 @@ def lives(+raw: Bool, +z: Pc.Size, +q: Bk.Quan, +s: Mask(), +c: Cd.Code, +sv: Ma
   +f = Nv.Lam.bind(None{}, q, s, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), c)
   +d = Nv.Code.wait(t, sv, f, cv)
   +m = Nat.add(576n, Nat.add(v, w))
-  Lo.runs(raw, z, Nv.Mask.or(t, sv), d, m, (%Tw.or.comm(sv, t) : Lo.Lows(_, d, m); Tw.lows.two(t, sv, f, cv, v, w, 78n, 576n, quan.own(q, s, c, w, body), {==}, val)))
-
-# It does not run
-# ---------------
-
-def tail.env(s: Mask(), e: By.Know, z: Pc.Size, h: Pc.Is.env(Nv.Mask.tail(s), e, z)) -> Pc.Is.env(s, e, z):
-  match s:
-    case Nil{}:
-      h
-    case Con{_, tail}:
-      match tail:
-        case Nil{}:
-          %Equal.sym(By.Know, e, By.Know.nil{}, h) :
-            Pc.Is.list(_, z)
-          {==}
-        case Con{_, _}:
-          h
+  Lo.runs(raw, z, Nv.Mask.or(t, sv), d, m, (%Tw.or.comm(sv, t) : Lo.Lows(_, d, m); Tw.lows.two(t, sv, f, cv, v, w, 78n, 576n, {\{Bk.Quan.Q0: bind.own(False{}, s, c, w, body); \{Bk.Quan.Q1: bind.own(False{}, s, c, w, body); \{Bk.Quan.Q2: bind.own(True{}, s, c, w, body); \{}}}} : @q2: Bk.Quan -> Own(s, Nv.Lam.bind(None{}, q2, s, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), c), w)}(q), {==}, val)))
 
 def tail.sum(s: Mask(), z: Pc.Size, +x: Nat, +v: Nat, +w: Nat, h: {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(x, Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(320n, Nat.add(x, Pc.Charge(Nv.Mask.tail(s)))), Nat.add(Nat.add(576n, Nat.add(v, w)), Pc.Low.pot(False{}, Nv.Mask.tail(s), z))) == True{} : Bool}:
@@ -197,7 +172,7 @@ def tail.sum(s: Mask(), z: Pc.Size, +x: Nat, +v: Nat, +w: Nat, h: {Nat.is_le(Nat
       L.le([x, Pc.Len(r), w, v], [L.F{L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.V{0n}, L.B{Nu.n256(), L.P{L.C{1n}, L.V{1n}}}}}}, L.P{L.V{2n}, L.C{Nu.n238()}}}], L.P{L.C{Nu.n320()}, L.P{L.V{0n}, L.B{Nu.n256(), L.V{1n}}}}, L.P{L.P{L.C{Nu.n576()}, L.P{L.V{3n}, L.V{2n}}}, L.C{190n}}, (h, {==}))
 
 def tail.low(+s: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, +z: Pc.Size, go: Pc.Claim(Nil{}, None{}, False{}, 0n, s, c, w, z)) -> Pc.Low(False{}, Nv.Mask.tail(s), c, Nat.add(576n, Nat.add(v, w)), z):
-  +e => +k => +late => he => hk => tail.sum(s, z, Pc.Cost(c, z, [e], k, late), v, w, go(e, By.Know.nil{}, By.Know.nil{}, k, late, (tail.env(s, e, z, he), hk)))
+  +e => +k => +late => he => hk => tail.sum(s, z, Pc.Cost(c, z, [e], k, late), v, w, go(e, By.Know.nil{}, By.Know.nil{}, k, late, ({\{Nil: h2 => h2; \{Con: _ => \{Nil: h2 => (%Equal.sym(By.Know, e, By.Know.nil{}, h2) : Pc.Is.list(_, z); {==}); \{Con: _ => _ => h2 => h2; \{}}}; \{}}} : @s2: Mask() -> @h2: Pc.Is.env(Nv.Mask.tail(s2), e, z) -> Pc.Is.env(s2, e, z)}(s, he), hk)))
 
 def rests(+raw: Bool, +z: Pc.Size, +s: Mask(), +c: Cd.Code, +v: Nat, +w: Nat, body: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, w)) -> Pc.Low(raw, Nv.Mask.tail(s), Pc.Out.of(raw, Nv.Out.run(Nv.Mask.tail(s), c)), Nat.add(576n, Nat.add(v, w)), z):
   (g1, g2) = body

@@ -28,6 +28,7 @@ import ./done_bytes.bend as Db
 import ./done_later.bend as Dl
 import ./sim_heap.bend as Sh
 import ./rt_kit.bend as Rk
+import ../../../Shared/proofs/split.bend as Sz
 
 # Addresses
 # ---------
@@ -78,32 +79,18 @@ def to.near(bs: List<&2, Word(8n)>, +a: Nat, +end: Nat, +two: Gc.Le(a, Nat.add(e
     case Con{_, +rest}:
       K.le.trans(To(1n+By.len(rest), a), Nat.add(Nt.Byte.words(1n+By.len(rest)), a), Nat.add(end, end), to.most(1n+By.len(rest), a), K.le.trans(Nat.add(Nt.Byte.words(1n+By.len(rest)), a), end, Nat.add(end, end), bound, K.le.add(end, end)))
 
-# Sums are compared for any numbers: Bend would count up to a large one
-def near.sum(+p: Nat, +end: Nat, +cap: Nat, +ask: Nat, a: Gc.Le(p, Nat.add(end, end)), +b: Gc.Le(end, cap), c: Gc.Le(1n, ask)) -> Gc.Le(1n+p, Nat.add(ask, Nat.add(cap, cap))):
-  L.le([p, end, cap, ask], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.C{1n}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, (a, (b, (b, (c, {==})))))
-
-def one.le(+k: U32, h: {U32.is_le(1, k) == True{} : Bool}) -> Gc.Le(1n, U32.to_nat(k)):
-  Nu.lit.le(1, k, h)
-
 # the word after this one has an address of 32 bits
 def to.fits(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +p: Nat, +two: Gc.Le(p, Nat.add(Gc.Regs.end(r), Gc.Regs.end(r)))) -> {Nt.Nat.fits(1n+p) == True{} : Bool}:
   Fr.near.live(y, q, max, r, g, new, old, live, 1n+p,
-    near.sum(p, Gc.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), U32.to_nat(Gc.Ask.most()), two, Fr.end.cap(y, q, max, r, g, new, old, live), one.le(Gc.Ask.most(), {==})))
+    L.le([p, Gc.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), U32.to_nat(Gc.Ask.most())], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.C{1n}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{3n}, L.P{L.V{2n}, L.V{2n}}}, (two, (Fr.end.cap(y, q, max, r, g, new, old, live), (Fr.end.cap(y, q, max, r, g, new, old, live), (Nu.lit.le(1, Gc.Ask.most(), {==}), {==}))))))
 
 # the memory has fewer than 2^32 bytes
 def to.eight(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +p: Nat, +lt: Gc.Le(1n+p, Gc.Regs.end(r))) -> {Nt.Nat.fits8(p) == True{} : Bool}:
   Ft.eight(p, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), Fr.cap(y, q, max, r, g, new, old, live), K.le.trans(1n+p, Gc.Regs.end(r), Nat.mul(Hp.Eng.max(g), Nt.Page.words()), lt, Fr.end.cap(y, q, max, r, g, new, old, live)))
 
-def count.le(+n: Nat, a: Nat, low: Gc.Le(1n, a)) -> Gc.Le(1n+n, Db.eight(To(n, a))):
-  match a:
-    case 0n:
-      K.ff(Gc.Le(1n+n, Db.eight(To(n, 0n))), low)
-    case 1n+(+b):
-      K.le.trans(1n+n, Nat.add(Db.eight(b), 1n+n), Db.eight(To(n, 1n+b)), L.le.up(Db.eight(b), 1n+n), Db.place.count(n, b))
-
 # the count of the bytes fits, when the last one is in the memory
 def count.fits(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +n: Nat, +a: Nat, +low: Gc.Le(1n, a), +lt: Gc.Le(1n+To(n, a), Gc.Regs.end(r))) -> {Nt.Nat.fits(1n+n) == True{} : Bool}:
-  Sg.fits.less(1n+n, Db.eight(To(n, a)), count.le(n, a, low), to.eight(y, q, max, r, g, new, old, live, To(n, a), lt))
+  Sg.fits.less(1n+n, Db.eight(To(n, a)), Sz.nat(a, a2 => @low2: Gc.Le(1n, a2) -> Gc.Le(1n+n, Db.eight(To(n, a2))), low2 => K.ff(Gc.Le(1n+n, Db.eight(To(n, 0n))), low2), +b => low2 => K.le.trans(1n+n, Nat.add(Db.eight(b), 1n+n), Db.eight(To(n, 1n+b)), L.le.up(Db.eight(b), 1n+n), Db.place.count(n, b)))(low), to.eight(y, q, max, r, g, new, old, live, To(n, a), lt))
 
 # Locals
 # ------
@@ -127,21 +114,8 @@ def Round(+x: Ss.Fix, n: Nat, +ws: List<&2, Nt.Wd>, +h: Ss.Here) -> Nt.Res:
 def Go.exps() -> List<&2, Nt.Exp>:
   [Rt.L(6n), Rt.L(1n), Nt.Exp.op{Nt.Op.add{}, Rt.L(2n), Rt.N(1n)}, Rt.L(3n)]
 
-def exps.next(+w: Nt.Wd, +a: Nat, +n: Nat, +st1: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +b: Word(8n), +tl: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, fits: {Nt.Nat.fits(1n+n) == True{} : Bool}) ->
-  {Nt.State.exps(Hp.State.of(m, r, g), Go.exps(), Args(w, a, n, st1, w4, w5, w6, b, tl)) == Some{Next(w6, a, 1n+n, st1)} : Maybe<&2, List<&2, Nt.Wd>>}:
-  %Equal.sym(Bool, Nt.Nat.fits(1n+n), True{}, fits) : {Nt.Wds.cons(Some{w6}, Nt.Wds.cons(Some{Nt.Wd.adr{a}}, Nt.Wds.cons(Nt.Op.fit(_, Nt.Wd.num{1n+n}), Nt.Wds.cons(Some{st1}, Some{Nil{}})))) == Some{Next(w6, a, 1n+n, st1)} : Maybe<&2, List<&2, Nt.Wd>>}
-  {==}
-
 def Go.ins() -> Nt.Ins:
   Rt.Go(Rt.Rt.output(), Go.exps())
-
-def go.run(p0: Nat, +x: Ss.Fix, +w: Nt.Wd, +a: Nat, +n: Nat, +st1: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +b: Word(8n), +tl: List<&2, Nt.Wd>, h: Ss.Here, +fits: {Nt.Nat.fits(1n+n) == True{} : Bool}) ->
-  {Rf.Runs(x, p0, Go.ins(), Args(w, a, n, st1, w4, w5, w6, b, tl), h) == Round(x, p0, Next(w6, a, 1n+n, st1), h) : Nt.Res}:
-  match p0 h:
-    case 0n Ss.Here{_, _, _, _, _}:
-      {==}
-    case 1n+(+p) Ss.Here{+m, +r, +g, _, _}:
-      Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.output()}, Go.exps(), Args(w, a, n, st1, w4, w5, w6, b, tl), Hp.State.of(m, r, g), Ss.Fix.fs(x), Next(w6, a, 1n+n, st1), exps.next(w, a, n, st1, w4, w5, w6, b, tl, m, r, g, fits))
 
 # The write
 # ---------
@@ -149,29 +123,6 @@ def go.run(p0: Nat, +x: Ss.Fix, +w: Nt.Wd, +a: Nat, +n: Nat, +st1: Nt.Wd, +w4: N
 def res.state(-s: Maybe<&2, Nt.State>, -t: Nt.State, -f: Nt.State -> Nt.Res, e: {s == Some{t} : Maybe<&2, Nt.State>}) -> {Nt.Res.state(s, f) == f(t) : Nt.Res}:
   %Equal.sym(Maybe<&2, Nt.State>, s, Some{t}, e) : {Nt.Res.state(_, f) == f(t) : Nt.Res}
   {==}
-
-def put.run(p0: Nat, +x: Ss.Fix, +w: Nt.Wd, +a: Nat, +n: Nat, +st1: Nt.Wd, +w4: Nt.Wd, +w5: Nt.Wd, +w6: Nt.Wd, +b: Word(8n), +tl: List<&2, Nt.Wd>, h: Ss.Here, +k: Ss.Here, e: {Nt.State.put(Ss.Here.state(h), Nt.Place.of(n, a), b) == Some{Ss.Here.state(k)} : Maybe<&2, Nt.State>}) ->
-  {Rf.Runs(x, p0, Rt.Output.put(), Args(w, a, n, st1, w4, w5, w6, b, tl), h) == Rf.Runs(x, p0, Go.ins(), Args(w, a, n, st1, w4, w5, w6, b, tl), k) : Nt.Res}:
-  match p0 h:
-    case 0n Ss.Here{+m, +r, +g, _, _}:
-      res.state(Nt.State.put(Hp.State.of(m, r, g), Nt.Place.of(n, a), b), Ss.Here.state(k), s2 => Nt.Ins.run(0n, Go.ins(), Args(w, a, n, st1, w4, w5, w6, b, tl), s2, Ss.Fix.fs(x)), e)
-    case 1n+(+p) Ss.Here{+m, +r, +g, _, _}:
-      res.state(Nt.State.put(Hp.State.of(m, r, g), Nt.Place.of(n, a), b), Ss.Here.state(k), s2 => Nt.Ins.run(1n+p, Go.ins(), Args(w, a, n, st1, w4, w5, w6, b, tl), s2, Ss.Fix.fs(x)), e)
-
-def put.state(p: Nt.Place, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +m: List<&2, Nt.Wd>, +b: Word(8n), +v: Nt.Wd, raw: {Nt.Raw.put(Db.Place.i(p), Nt.Mem.get(m, Db.Place.a(p)), b) == Some{v} : Maybe<&2, Nt.Wd>}, +lt: Gc.Le(1n+Db.Place.a(p), Gc.Regs.end(r)), +low: Gc.Le(4n, Db.Place.a(p))) ->
-  {Nt.State.put(Hp.State.of(m, r, g), p, b) == Some{Hp.State.of(Nt.Wds.set(m, Db.Place.a(p), v), r, g)} : Maybe<&2, Nt.State>}:
-  match p:
-    case Nt.Place{+c, +i}:
-      %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Raw.put(i, Nt.Mem.get(m, c), b), Some{v}, raw) : {Nt.State.put.of(_, Hp.State.of(m, r, g), c) == Some{Hp.State.of(Nt.Wds.set(m, c, v), r, g)} : Maybe<&2, Nt.State>}
-      Hp.store(y, q, max, m, r, g, new, old, live, c, v, M.lt.of(c, Gc.Regs.end(r), lt), Rk.not.flat(c, low))
-
-def bound.snoc(bs: List<&2, Word(8n)>, +b: Word(8n), +a: Nat, +end: Nat, h: Gc.Le(Nat.add(Nt.Byte.words(1n+By.len(bs)), a), end)) -> Dl.Bound(Db.snoc(bs, b), a, end):
-  match bs:
-    case Nil{}:
-      h
-    case Con{_, +rest}:
-      %Equal.sym(Nat, By.len(Db.snoc(rest, b)), 1n+By.len(rest), Db.snoc.len(rest, b)) : Gc.Le(Nat.add(Nt.Byte.words(1n+_), a), end)
-      h
 
 # after the byte b comes the next round, in the heap k
 def Done(+x: Ss.Fix, +h: Ss.Here, +a: Nat, +bs: List<&2, Word(8n)>, +b: Word(8n), +n: Nat, +w6: Nt.Wd, +st1: Nt.Wd, +r0: Nt.Res) -> Data:
@@ -193,8 +144,8 @@ def put.done(+p0: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max
       +fits = count.fits(y, q, max, r, g, new, old, live, n, a, K.le.trans(1n, 4n, a, {==}, low), lt)
       +k = {Ss.Here{n2, r, g, new, old} : Ss.Here}
       (k, (Equal.trans(Nt.Res, Rf.Runs(Ss.Fix{y, q, max, st, ps}, p0, Rt.Output.put(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), Ss.Here{m, r, g, new, old}), Rf.Runs(Ss.Fix{y, q, max, st, ps}, p0, Go.ins(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), k), Round(Ss.Fix{y, q, max, st, ps}, p0, Next(w6, a, 1n+By.len(bs), st1), k),
-          put.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, Ss.Here{m, r, g, new, old}, k, put.state(Nt.Place.of(n, a), y, q, max, r, g, new, old, live, m, b, v, raw, lt, c4)),
-          go.run(p0, Ss.Fix{y, q, max, st, ps}, w, a, By.len(bs), st1, w4, w5, w6, b, tl, k, fits)),
+          {\{Zero: \{Ss.Here: +m3 => +r3 => +g3 => _ => _ => e2 => res.state(Nt.State.put(Hp.State.of(m3, r3, g3), Nt.Place.of(By.len(bs), a), b), Ss.Here.state(k), s2 => Nt.Ins.run(0n, Go.ins(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), s2, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), e2); \{}}; \{Succ: +p2 => \{Ss.Here: +m3 => +r3 => +g3 => _ => _ => e2 => res.state(Nt.State.put(Hp.State.of(m3, r3, g3), Nt.Place.of(By.len(bs), a), b), Ss.Here.state(k), s2 => Nt.Ins.run(1n+p2, Go.ins(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), s2, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), e2); \{}}; \{}}} : @p03: Nat -> @h3: Ss.Here -> @e2: {Nt.State.put(Ss.Here.state(h3), Nt.Place.of(By.len(bs), a), b) == Some{Ss.Here.state(k)} : Maybe<&2, Nt.State>} -> {Rf.Runs(Ss.Fix{y, q, max, st, ps}, p03, Rt.Output.put(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), h3) == Rf.Runs(Ss.Fix{y, q, max, st, ps}, p03, Go.ins(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), k) : Nt.Res}}(p0, Ss.Here{m, r, g, new, old}, {\{Nt.Place: +c2 => +i => raw2 => +lt2 => +low2 => (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Raw.put(i, Nt.Mem.get(m, c2), b), Some{v}, raw2) : {Nt.State.put.of(_, Hp.State.of(m, r, g), c2) == Some{Hp.State.of(Nt.Wds.set(m, c2, v), r, g)} : Maybe<&2, Nt.State>}; Hp.store(y, q, max, m, r, g, new, old, live, c2, v, M.lt.of(c2, Gc.Regs.end(r), lt2), Rk.not.flat(c2, low2))); \{}} : @p3: Nt.Place -> @raw2: {Nt.Raw.put(Db.Place.i(p3), Nt.Mem.get(m, Db.Place.a(p3)), b) == Some{v} : Maybe<&2, Nt.Wd>} -> @+lt2: Gc.Le(1n+Db.Place.a(p3), Gc.Regs.end(r)) -> @+low2: Gc.Le(4n, Db.Place.a(p3)) -> {Nt.State.put(Hp.State.of(m, r, g), p3, b) == Some{Hp.State.of(Nt.Wds.set(m, Db.Place.a(p3), v), r, g)} : Maybe<&2, Nt.State>}}(Nt.Place.of(n, a), raw, lt, c4)),
+          {\{Zero: \{Ss.Here: _ => _ => _ => _ => _ => {==}; \{}}; \{Succ: +p => \{Ss.Here: +m2 => +r2 => +g2 => _ => _ => Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.output()}, Go.exps(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), Hp.State.of(m2, r2, g2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), Next(w6, a, 1n+By.len(bs), st1), (%Equal.sym(Bool, Nt.Nat.fits(1n+By.len(bs)), True{}, fits) : {Nt.Wds.cons(Some{w6}, Nt.Wds.cons(Some{Nt.Wd.adr{a}}, Nt.Wds.cons(Nt.Op.fit(_, Nt.Wd.num{1n+By.len(bs)}), Nt.Wds.cons(Some{st1}, Some{Nil{}})))) == Some{Next(w6, a, 1n+By.len(bs), st1)} : Maybe<&2, List<&2, Nt.Wd>>}; {==})); \{}}; \{}}} : @p02: Nat -> @h2: Ss.Here -> {Rf.Runs(Ss.Fix{y, q, max, st, ps}, p02, Go.ins(), Args(w, a, By.len(bs), st1, w4, w5, w6, b, tl), h2) == Round(Ss.Fix{y, q, max, st, ps}, p02, Next(w6, a, 1n+By.len(bs), st1), h2) : Nt.Res}}(p0, k)),
         (Sh.live.in(y, q, max, st, ps, n2, r, g, new, old, live, Ah.flats.put([v], m, c, max, c4, flats)), ((n2, (Gc.Regs.end(r), (g, (Equal.cong(Gc.Regs, Ss.Here, s => Ss.Here{n2, s, g, new, old}, r, Hp.Regs.ended(r, Gc.Regs.end(r)), Dl.ended.self(r)),
           Ah.put(m, new, old, [v], c, K.p2.fst(Gc.Le(4n, c), Gc.And(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n)), ap), K.p2.fst(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab), K.p2.snd(Hp.Spots.apart(new, c, 1n), Hp.Spots.apart(old, c, 1n), ab)))))),
-          (words, bound.snoc(bs, b, a, Gc.Regs.end(r), (%Db.place.next(n, a) : Gc.Le(_, Gc.Regs.end(r)); lt)))))))
+          (words, {\{Nil: h4 => h4; \{Con: _ => +rest => h4 => (%Equal.sym(Nat, By.len(Db.snoc(rest, b)), 1n+By.len(rest), Db.snoc.len(rest, b)) : Gc.Le(Nat.add(Nt.Byte.words(1n+_), a), Gc.Regs.end(r)); h4); \{}}} : @bs2: List<&2, Word(8n)> -> @h4: Gc.Le(Nat.add(Nt.Byte.words(1n+By.len(bs2)), a), Gc.Regs.end(r)) -> Dl.Bound(Db.snoc(bs2, b), a, Gc.Regs.end(r))}(bs, (%Db.place.next(n, a) : Gc.Le(_, Gc.Regs.end(r)); lt)))))))

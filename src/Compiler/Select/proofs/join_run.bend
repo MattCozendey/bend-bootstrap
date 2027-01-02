@@ -32,10 +32,6 @@ def Wrong(+p: Fs.Prog, +s: Fl.Step) -> Data:
 def Block.joined(+h: Nt.Home, +all: Bs(), +f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code) -> Fl.Code:
   Sl.Walk.code(Sl.Walk.of(h, all, Fl.Block{f, w, n, c}), Sl.Code.join(Sl.Join.limit(), c, n, Sl.Syms.atoms(Sl.Locs.from(n, 0n)), Nil{}, Nil{}, h, all))
 
-# s starts a block of p and t the same block joined
-def Entry(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
-  Hp.Ex(Nt.Home, +h => Hp.Ex(Bs(), +all => Hp.Ex(Fl.Block, +b => Hp.Ex(Fl.Val, +vs => Hp.Ex(Y.Frs(), +F => At(p, h, all, b, vs, F, s, t))))))
-
 def At(+p: Fs.Prog, +h: Nt.Home, +all: Bs(), b: Fl.Block, +vs: Fl.Val, +F: Y.Frs(), +s: Fl.Step, +t: Fl.Step) -> Data:
   match b:
     case Fl.Block{+f, +w, +n, +c}:
@@ -43,7 +39,7 @@ def At(+p: Fs.Prog, +h: Nt.Home, +all: Bs(), b: Fl.Block, +vs: Fl.Val, +F: Y.Frs
         K.P2({s == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}, {t == Fl.Step.next{Fl.State{Block.joined(h, all, f, w, n, c), vs, F}} : Fl.Step}))))
 
 def R(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
-  Gc.Alt({s == t : Fl.Step}, Entry(p, s, t))
+  Gc.Alt({s == t : Fl.Step}, Hp.Ex(Nt.Home, +h => Hp.Ex(Bs(), +all => Hp.Ex(Fl.Block, +b => Hp.Ex(Fl.Val, +vs => Hp.Ex(Y.Frs(), +F => At(p, h, all, b, vs, F, s, t)))))))
 
 def Less(+p: Fs.Prog, +i: Nat, +s: Fl.Step, +j: Nat, +t: Fl.Step) -> Data:
   E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Fs.Run.words(1n+i, Js.Raw(p), s)))
@@ -105,30 +101,9 @@ def seg.old(+p: Fs.Prog, +u: Fl.State, +t: Fl.Step, k: Seg(p, Fl.State.step(Js.R
       Inr{(1n+i, (j, (r, K.le.trans(Fs.Run.words(1n+j, Js.Mid(p), t), Fs.Run.words(1n+i, Js.Raw(p), Fl.State.step(Js.Raw(p), u)), Fs.Run.words(2n+i, Js.Raw(p), Fl.Step.next{u}), w,
         le.max.r(Fs.State.words(u), Fs.Run.words(1n+i, Js.Raw(p), Fl.State.step(Js.Raw(p), u)))))))}
 
-def seg.new(+p: Fs.Prog, +s: Fl.Step, +u: Fl.State, z: {Fs.State.words(u) == 0n : Nat}, k: Seg(p, s, Fl.State.step(Js.Mid(p), u))) -> Seg(p, s, Fl.Step.next{u}):
-  match k:
-    case Inl{_}:
-      k
-    case Inr{Tuple{+i, Tuple{+j, Tuple{r, w}}}}:
-      Inr{(i, (1n+j, (r, (%Equal.sym(Nat, Fs.State.words(u), 0n, z) : E.T(Nat.is_le(Nat.max(_, Fs.Run.words(1n+j, Js.Mid(p), Fl.State.step(Js.Mid(p), u))), Fs.Run.words(1n+i, Js.Raw(p), s))); w))))}
-
-def seg.both(+p: Fs.Prog, +u: Fl.State, +v: Fl.State, z: E.T(Nat.is_le(Fs.State.words(v), Fs.State.words(u))), k: Seg(p, Fl.State.step(Js.Raw(p), u), Fl.State.step(Js.Mid(p), v))) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v}):
-  match k:
-    case Inl{Tuple{+m, w}}:
-      Inl{(1n+m, w)}
-    case Inr{Tuple{+i, Tuple{+j, Tuple{r, w}}}}:
-      Inr{(1n+i, (1n+j, (r, max.both(Fs.State.words(v), Fs.Run.words(1n+j, Js.Mid(p), Fl.State.step(Js.Mid(p), v)), Fs.State.words(u), Fs.Run.words(1n+i, Js.Raw(p), Fl.State.step(Js.Raw(p), u)), z, w))))}
-
 # the two last steps of a block
 def Last(+p: Fs.Prog, +s: Fl.Step, +t: Fl.Step) -> Data:
   Gc.Alt({s == Fl.Step.wrong{} : Fl.Step}, R(p, s, t))
-
-def seg.last(+p: Fs.Prog, +u: Fl.State, +v: Fl.State, z: E.T(Nat.is_le(Fs.State.words(v), Fs.State.words(u))), k: Last(p, Fl.State.step(Js.Raw(p), u), Fl.State.step(Js.Mid(p), v))) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v}):
-  match k:
-    case Inl{w}:
-      Inl{(1n, w)}
-    case Inr{r}:
-      Inr{(0n, (0n, (r, max.both(Fs.State.words(v), 0n, Fs.State.words(u), 0n, z, {==}))))}
 
 # Fine steps
 # ----------
@@ -137,40 +112,23 @@ def fine.step(+bs: Bs(), +u: Fl.State, f: E.T(Fl.State.is_fine(u))) -> {Fl.State
   %Equal.sym(Bool, Fl.State.is_fine(u), True{}, f) : {Fl.State.step.of(bs, u) == Fl.State.step.if(_, bs, u) : Fl.Step}
   {==}
 
-def bad.step(+bs: Bs(), +u: Fl.State, f: {Fl.State.is_fine(u) == False{} : Bool}) -> {Fl.State.step(bs, u) == Fl.Step.wrong{} : Fl.Step}:
-  %Equal.sym(Bool, Fl.State.is_fine(u), False{}, f) : {Fl.State.step.if(_, bs, u) == Fl.Step.wrong{} : Fl.Step}
-  {==}
-
 def bad(+p: Fs.Prog, +u: Fl.State, +t: Fl.Step, f: {Fl.State.is_fine(u) == False{} : Bool}) -> Seg(p, Fl.Step.next{u}, t):
-  Inl{(1n, bad.step(Js.Raw(p), u, f))}
-
-# the old code takes a step
-def old.go(+p: Fs.Prog, +u: Fl.State, +t: Fl.Step, +f: E.T(Fl.State.is_fine(u)), k: @+f: E.T(Fl.State.is_fine(u)) -> Seg(p, Fl.State.step.of(Js.Raw(p), u), t)) -> Seg(p, Fl.Step.next{u}, t):
-  seg.old(p, u, t, (%fine.step(Js.Raw(p), u, f) : Seg(p, _, t); k(f)))
+  Inl{(1n, (%Equal.sym(Bool, Fl.State.is_fine(u), False{}, f) : {Fl.State.step.if(_, Js.Raw(p), u) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
 def old.do(+p: Fs.Prog, +u: Fl.State, +t: Fl.Step, k: @+f: E.T(Fl.State.is_fine(u)) -> Seg(p, Fl.State.step.of(Js.Raw(p), u), t)) -> Seg(p, Fl.Step.next{u}, t):
-  E.two(Fl.State.is_fine(u), Seg(p, Fl.Step.next{u}, t), f => old.go(p, u, t, f, k), f => bad(p, u, t, f))
+  E.two(Fl.State.is_fine(u), Seg(p, Fl.Step.next{u}, t), +f => seg.old(p, u, t, (%fine.step(Js.Raw(p), u, f) : Seg(p, _, t); k(f))), f => bad(p, u, t, f))
 
 # the joined code takes one that is fine
 def new.do(+p: Fs.Prog, +s: Fl.Step, +u: Fl.State, z: {Fs.State.words(u) == 0n : Nat}, f: E.T(Fl.State.is_fine(u)), k: Seg(p, s, Fl.State.step.of(Js.Mid(p), u))) -> Seg(p, s, Fl.Step.next{u}):
-  seg.new(p, s, u, z, (%fine.step(Js.Mid(p), u, f) : Seg(p, s, _); k))
-
-# both take one
-def both.go(+p: Fs.Prog, +u: Fl.State, +v: Fl.State, z: E.T(Nat.is_le(Fs.State.words(v), Fs.State.words(u))), +f: E.T(Fl.State.is_fine(u)), g: @f: E.T(Fl.State.is_fine(u)) -> E.T(Fl.State.is_fine(v)),
-  k: @f: E.T(Fl.State.is_fine(u)) -> Seg(p, Fl.State.step.of(Js.Raw(p), u), Fl.State.step.of(Js.Mid(p), v))) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v}):
-  seg.both(p, u, v, z, (%fine.step(Js.Raw(p), u, f) : Seg(p, _, Fl.State.step(Js.Mid(p), v)); %fine.step(Js.Mid(p), v, g(f)) : Seg(p, Fl.State.step.of(Js.Raw(p), u), _); k(f)))
+  {\{Inl: +w1731 => Inl{w1731}; \{Inr: \{Tuple: +i => \{Tuple: +j => \{Tuple: r => w => Inr{(i, (1n+j, (r, (%Equal.sym(Nat, Fs.State.words(u), 0n, z) : E.T(Nat.is_le(Nat.max(_, Fs.Run.words(1n+j, Js.Mid(p), Fl.State.step(Js.Mid(p), u))), Fs.Run.words(1n+i, Js.Raw(p), s))); w))))}; \{}}; \{}}; \{}}; \{}}} : @k2: Seg(p, s, Fl.State.step(Js.Mid(p), u)) -> Seg(p, s, Fl.Step.next{u})}((%fine.step(Js.Mid(p), u, f) : Seg(p, s, _); k))
 
 def both.do(+p: Fs.Prog, +u: Fl.State, +v: Fl.State, z: E.T(Nat.is_le(Fs.State.words(v), Fs.State.words(u))), g: @f: E.T(Fl.State.is_fine(u)) -> E.T(Fl.State.is_fine(v)),
   k: @f: E.T(Fl.State.is_fine(u)) -> Seg(p, Fl.State.step.of(Js.Raw(p), u), Fl.State.step.of(Js.Mid(p), v))) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v}):
-  E.two(Fl.State.is_fine(u), Seg(p, Fl.Step.next{u}, Fl.Step.next{v}), f => both.go(p, u, v, z, f, g, k), f => bad(p, u, Fl.Step.next{v}, f))
-
-def last.go(+p: Fs.Prog, +u: Fl.State, +v: Fl.State, z: E.T(Nat.is_le(Fs.State.words(v), Fs.State.words(u))), +f: E.T(Fl.State.is_fine(u)), g: @f: E.T(Fl.State.is_fine(u)) -> E.T(Fl.State.is_fine(v)),
-  k: Last(p, Fl.State.step.of(Js.Raw(p), u), Fl.State.step.of(Js.Mid(p), v))) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v}):
-  seg.last(p, u, v, z, (%fine.step(Js.Raw(p), u, f) : Last(p, _, Fl.State.step(Js.Mid(p), v)); %fine.step(Js.Mid(p), v, g(f)) : Last(p, Fl.State.step.of(Js.Raw(p), u), _); k))
+  E.two(Fl.State.is_fine(u), Seg(p, Fl.Step.next{u}, Fl.Step.next{v}), +f => {\{Inl: \{Tuple: +m => w => Inl{(1n+m, w)}; \{}}; \{Inr: \{Tuple: +i => \{Tuple: +j => \{Tuple: r => w => Inr{(1n+i, (1n+j, (r, max.both(Fs.State.words(v), Fs.Run.words(1n+j, Js.Mid(p), Fl.State.step(Js.Mid(p), v)), Fs.State.words(u), Fs.Run.words(1n+i, Js.Raw(p), Fl.State.step(Js.Raw(p), u)), z, w))))}; \{}}; \{}}; \{}}; \{}}} : @k2: Seg(p, Fl.State.step(Js.Raw(p), u), Fl.State.step(Js.Mid(p), v)) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v})}((%fine.step(Js.Raw(p), u, f) : Seg(p, _, Fl.State.step(Js.Mid(p), v)); %fine.step(Js.Mid(p), v, g(f)) : Seg(p, Fl.State.step.of(Js.Raw(p), u), _); k(f))), f => bad(p, u, Fl.Step.next{v}, f))
 
 def last.do(+p: Fs.Prog, +u: Fl.State, +v: Fl.State, z: E.T(Nat.is_le(Fs.State.words(v), Fs.State.words(u))), g: @f: E.T(Fl.State.is_fine(u)) -> E.T(Fl.State.is_fine(v)),
   k: Last(p, Fl.State.step.of(Js.Raw(p), u), Fl.State.step.of(Js.Mid(p), v))) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v}):
-  E.two(Fl.State.is_fine(u), Seg(p, Fl.Step.next{u}, Fl.Step.next{v}), f => last.go(p, u, v, z, f, g, k), f => bad(p, u, Fl.Step.next{v}, f))
+  E.two(Fl.State.is_fine(u), Seg(p, Fl.Step.next{u}, Fl.Step.next{v}), +f => {\{Inl: w => Inl{(1n, w)}; \{Inr: r => Inr{(0n, (0n, (r, max.both(Fs.State.words(v), 0n, Fs.State.words(u), 0n, z, {==}))))}; \{}}} : @k2: Last(p, Fl.State.step(Js.Raw(p), u), Fl.State.step(Js.Mid(p), v)) -> Seg(p, Fl.Step.next{u}, Fl.Step.next{v})}((%fine.step(Js.Raw(p), u, f) : Last(p, _, Fl.State.step(Js.Mid(p), v)); %fine.step(Js.Mid(p), v, g(f)) : Last(p, Fl.State.step.of(Js.Raw(p), u), _); k)), f => bad(p, u, Fl.Step.next{v}, f))
 
 # Values of atoms
 # ---------------
@@ -202,22 +160,6 @@ def with2.both(+p: Fs.Prog, m: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +g: Fl.
     case None{} +m3:
       seg.wrong(p, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), f2))
 
-# Arrays
-# ------
-
-# the old code has no number for the size: it goes wrong
-def index.nil(m: Maybe<&2, Fl.Val>, m2: Maybe<&2, Fl.Val>, +p: Fs.Prog, +g: Fl.Val, +b: Fl.Atom, +x: Fl.Val, -f: Nat -> Nat -> Maybe<&2, Fl.Val>, -s: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step, -t: Fl.Step, h: E.Hold(m, g, b), e: {Fl.Atom.is_nil(b) == True{} : Bool}, w: {s(None{}) == Fl.Step.wrong{} : Fl.Step}) ->
-  Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(False{}, x, u, u2, f))), t):
-  match m m2:
-    case Some{+u} Some{+u2}:
-      %Equal.sym(Fl.Val, u, Fl.Val.nil{}, E.val.at.nil(g, b, u, h, e)) : Seg(p, s(Fl.Val.two_u32(_, u2, f)), t)
-      %Equal.sym(Fl.Step, s(None{}), Fl.Step.wrong{}, w) : Seg(p, _, t)
-      seg.wrong(p, t)
-    case Some{_} None{}:
-      seg.wrong(p, t)
-    case None{} _:
-      seg.wrong(p, t)
-
 def index.go(z: Bool, z2: Bool, +p: Fs.Prog, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&2, Fl.Val>, +g: Fl.Val, +b: Fl.Atom, +b2: Fl.Atom, +x: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, -s: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step, -t: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step,
   h: E.Hold(m, g, b), h2: E.Hold(m2, g, b2), e: {Fl.Atom.is_nil(b) == z2 : Bool}, y: E.T(Bool.or(Bool.not(z), z2)), w: {s(None{}) == Fl.Step.wrong{} : Fl.Step}, k: @+v: Maybe<&2, Maybe<&2, Fl.Val>> -> Seg(p, s(v), t(v))) ->
   Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(z, x, u, u2, f))), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f)))):
@@ -229,7 +171,15 @@ def index.go(z: Bool, z2: Bool, +p: Fs.Prog, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&
     case True{} False{}:
       K.ff(Seg(p, Fl.Step.with2(m, m2, u => u2 => s(Fl.Val.index(z, x, u, u2, f))), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f)))), y)
     case False{} True{}:
-      index.nil(m, m2, p, g, b, x, f, s, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))), h, e, w)
+      match m m2:
+        case Some{+u3} Some{+u22}:
+          %Equal.sym(Fl.Val, u3, Fl.Val.nil{}, E.val.at.nil(g, b, u3, h, e)) : Seg(p, s(Fl.Val.two_u32(_, u22, f)), Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))))
+          %Equal.sym(Fl.Step, s(None{}), Fl.Step.wrong{}, w) : Seg(p, _, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))))
+          seg.wrong(p, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))))
+        case Some{_} None{}:
+          seg.wrong(p, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))))
+        case None{} _:
+          seg.wrong(p, Fl.Step.with2(Fl.Atom.val(g, b), Fl.Atom.val(g, b2), u => u2 => t(Fl.Val.index(z2, x, u, u2, f))))
 
 # both codes take the element of the array x at the same index
 def index.both(+p: Fs.Prog, +a: Fl.Atom, +m: Maybe<&2, Fl.Val>, +m2: Maybe<&2, Fl.Val>, +g: Fl.Val, +b: Fl.Atom, +b2: Fl.Atom, +x: Fl.Val, f: Nat -> Nat -> Maybe<&2, Fl.Val>, -s: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step, -t: Maybe<&2, Maybe<&2, Fl.Val>> -> Fl.Step,

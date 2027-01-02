@@ -32,6 +32,7 @@ import ./rt_fields.bend as Rf
 import ./rt_norm.bend as Rn
 import ./done_spec.bend as Ds
 import ./strict_fields.bend as Sf
+import ../../../Shared/proofs/split.bend as By
 
 # The code of Rt.strict
 # ---------------------
@@ -63,16 +64,11 @@ def Strict.two() -> Nt.Ins:
 def Strict.code() -> Nt.Ins:
   Rt.If1(Nt.Test.pair{Bk.Quan.Q1{}}, Rt.L(0n), Strict.lab(), Strict.two())
 
-def strict.found(x: Ss.Fix) -> {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Rt.Rt.strict()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.strict()}, 1n, Strict.code()}} : Maybe<&2, Nt.Fun>}:
-  match x:
-    case Ss.Fix{_, _, _, _, _}:
-      {==}
-
 def Strict(+x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Here) -> Nt.Res:
   Ss.Helper.run(x, n, Rt.Rt.strict(), [w], c)
 
 def strict.start(+x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Here) -> {Strict(x, n, w, c) == Rf.Runs(x, n, Strict.code(), [w], c) : Nt.Res}:
-  Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.strict()}, 1n, Strict.code(), [w], Ss.Here.state(c), Ss.Fix.fs(x), strict.found(x), {==})
+  Rk.fn.run(n, Nt.Fn.rt{Rt.Rt.strict()}, 1n, Strict.code(), [w], Ss.Here.state(c), Ss.Fix.fs(x), {\{Ss.Fix: _ => _ => _ => _ => _ => {==}; \{}} : @x2: Ss.Fix -> {Nt.Fun.find(Ss.Fix.fs(x2), Nt.Fn.rt{Rt.Rt.strict()}) == Some{Nt.Fun{Nt.Fn.rt{Rt.Rt.strict()}, 1n, Strict.code()}} : Maybe<&2, Nt.Fun>}}(x), {==})
 
 # a test of the word w, which is the local i
 def loc.if(+x: Ss.Fix, +n: Nat, +b: Bool, +o: Nt.Test, +i: Nat, +e: Nt.Ins, +f: Nt.Ins, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +c: Ss.Here, g: {Nt.Wds.get(ls, i) == Some{w} : Maybe<&2, Nt.Wd>}, t: {Nt.Test.run(o, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
@@ -82,33 +78,9 @@ def loc.if(+x: Ss.Fix, +n: Nat, +b: Bool, +o: Nt.Test, +i: Nat, +e: Nt.Ins, +f: 
 def no.run(+x: Ss.Fix, +n: Nat, +ls: List<&2, Nt.Wd>, +c: Ss.Here) -> {Rf.Runs(x, n, Strict.no(), ls, c) == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(c)} : Nt.Res}:
   Sr.run.ret(n, Nt.Exp.imm{Nt.Wd.odd{Rf.Unit.name()}}, ls, Ss.Here.state(c), Ss.Fix.fs(x), Nt.Wd.odd{Rf.Unit.name()}, Rk.exp.imm(c, Nt.Wd.odd{Rf.Unit.name()}, ls))
 
-# a word that is no pair of the quantity Q1
-def none.run(b: Bool, +x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Here, t1: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q1{}}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, t2: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
-  {Strict(x, n, w, c) == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(c)} : Nt.Res}:
-  match b:
-    case True{}:
-      +e = {Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(c)} : Nt.Res}
-      Equal.trans(Nt.Res, Strict(x, n, w, c), Rf.Runs(x, n, Strict.code(), [w], c), e, strict.start(x, n, w, c),
-        Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.two(), [w], c), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, c, {==}, t1),
-          Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], c), Rf.Runs(x, n, Strict.live(), [w], c), e, loc.if(x, n, b, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, c, {==}, t2),
-            Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.live(), [w], c), Rf.Runs(x, n, Strict.no(), [w], c), e,
-              Sr.run.if(n, False{}, Nt.Test.eq{}, Rt.N(1n), Rt.N(0n), Strict.lab(), Strict.no(), [w], Ss.Here.state(c), Ss.Fix.fs(x), Rk.test.two(c, Nt.Test.eq{}, Rt.N(1n), Rt.N(0n), [w], Nt.Wd.num{1n}, Nt.Wd.num{0n}, Some{False{}}, Rk.exp.imm(c, Nt.Wd.num{1n}, [w]), Rk.exp.imm(c, Nt.Wd.num{0n}, [w]), {==})),
-              no.run(x, n, [w], c)))))
-    case False{}:
-      +e = {Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(c)} : Nt.Res}
-      Equal.trans(Nt.Res, Strict(x, n, w, c), Rf.Runs(x, n, Strict.code(), [w], c), e, strict.start(x, n, w, c),
-        Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.two(), [w], c), e, loc.if(x, n, b, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, c, {==}, t1),
-          Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], c), Rf.Runs(x, n, Strict.no(), [w], c), e, loc.if(x, n, b, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, c, {==}, t2), no.run(x, n, [w], c))))
-
 # the code after the first component v of a pair
 def Strict.rest() -> Nt.Ins:
   Rt.If1(Nt.Test.is_lab{}, Rt.L(1n), Strict.open(), Strict.no())
-
-def pair.run(+x: Ss.Fix, +n: Nat, +w: Nt.Wd, +c: Ss.Here, +v: Nt.Wd, t1: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q1{}}, w, Nt.Wd.none{}) == Some{True{}} : Maybe<&2, Bool>}, ld: {Nt.State.exp(Ss.Here.state(c), Nt.Exp.load{Rt.L(0n), 0n}, [w]) == Some{v} : Maybe<&2, Nt.Wd>}) ->
-  {Strict(x, n, w, c) == Rf.Runs(x, n, Strict.rest(), [w, v], c) : Nt.Res}:
-  Equal.trans(Nt.Res, Strict(x, n, w, c), Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.rest(), [w, v], c), strict.start(x, n, w, c),
-    Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], c), Rf.Runs(x, n, Strict.lab(), [w], c), Rf.Runs(x, n, Strict.rest(), [w, v], c), loc.if(x, n, True{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, c, {==}, t1),
-      Sr.run.let(n, Nt.Exp.load{Rt.L(0n), 0n}, Strict.rest(), [w], Ss.Here.state(c), Ss.Fix.fs(x), v, ld)))
 
 # The heap
 # --------
@@ -118,12 +90,6 @@ def Gives(h: Sf.Given, +z: Fl.Val, +r: Nt.Res) -> Data:
   match h:
     case Sf.Given{+h0, +a, +k}:
       Hp.Ex(List<&2, Nt.Wd>, m => Gc.And({r == Nt.Res.ret{Sv.Val.cell(z, Rt.Strict.fields(), False{}), Ss.Here.state(Ds.Here.with(h0, m))} : Nt.Res}, Gc.And(Ds.Here.keeps(h0, m, a, k), Ds.Here.fields(h0, z, m, Rt.Strict.fields()))))
-
-# with no constructor nothing is written
-def odd.gives(x: Ss.Fix, h: Ss.Here, +live: Ss.Here.live(x, h), +a: Nat, +k: Nat, +r: Nt.Res, e: {r == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(h)} : Nt.Res}) -> Gives(Sf.Given{h, a, k}, Fl.Val.odd{Rf.Unit.name()}, r):
-  match h:
-    case Ss.Here{+m0, +r0, +g, +new, +old}:
-      (m0, (e, ((Ah.keeps.refl(m0, new, old), ({==}, Sh.flats.top(x, m0, r0, g, new, old, live))), Unit{})))
 
 # hp as it is at the start
 def hp.fits(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) -> {Nt.Nat.fits(Sf.Here.top(h)) == True{} : Bool}:
@@ -135,43 +101,19 @@ def hp.fits(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) 
       Ft.below(hp, end, En.cap.of(g, end, Gr.live.engine(y, q, max, r, g, new, old, live), Gr.live.pages(y, q, max, r, g, new, old, live)),
         K.le.trans(hp, Hp.Regs.most(y, r), end, Sf.past.of(hp, Hp.Regs.most(y, r), spare), K.p2.snd(Gc.Le(4n, end), Gc.Le(Hp.Regs.most(y, r), end), Ce.end.of(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live)))))
 
-def set.back(h: Sf.Given, +m: List<&2, Nt.Wd>, +e: Nat) -> {Nt.State.set(Ss.Here.state(Sf.At(h, m, e)), Nt.Reg.hp(), Nt.Wd.adr{Sf.Here.top(h)}) == Ss.Here.state(Sf.At(h, m, Sf.Here.top(h))) : Nt.State}:
-  match h:
-    case Sf.Given{Ss.Here{_, +r, +g, _, _}, _, _}:
-      %Rk.at.twice(r, e, Gc.Regs.hp(r)) : {Nt.State.set(Hp.State.of(m, Hp.Regs.at(r, e), g), Nt.Reg.hp(), Nt.Wd.adr{Gc.Regs.hp(r)}) == Hp.State.of(m, _, g) : Nt.State}
-      Hp.set.hp(m, Hp.Regs.at(r, e), g, Gc.Regs.hp(r))
-
 # hp goes to where it was, which is the local 2
 def hp.back(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +m: List<&2, Nt.Wd>, +e: Nat, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, has: {Nt.Wds.get(ls, 2n) == Some{Nt.Wd.adr{Sf.Here.top(h)}} : Maybe<&2, Nt.Wd>}) ->
   {Rf.Runs(x, n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), d}, ls, Sf.At(h, m, e)) == Rf.Runs(x, n, d, ls, Sf.At(h, m, Sf.Here.top(h))) : Nt.Res}:
   +c = Sf.At(h, m, e)
   +hp = Sf.Here.top(h)
-  %set.back(h, m, e) : {Rf.Runs(x, n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), d}, ls, Sf.At(h, m, e)) == Nt.Ins.run(n, d, ls, _, Ss.Fix.fs(x)) : Nt.Res}
+  %{\{Sf.Given: \{Ss.Here: _ => +r => +g => _ => _ => _ => _ => (%Rk.at.twice(r, e, Gc.Regs.hp(r)) : {Nt.State.set(Hp.State.of(m, Hp.Regs.at(r, e), g), Nt.Reg.hp(), Nt.Wd.adr{Gc.Regs.hp(r)}) == Hp.State.of(m, _, g) : Nt.State}; Hp.set.hp(m, Hp.Regs.at(r, e), g, Gc.Regs.hp(r))); \{}}; \{}} : @h2: Sf.Given -> {Nt.State.set(Ss.Here.state(Sf.At(h2, m, e)), Nt.Reg.hp(), Nt.Wd.adr{Sf.Here.top(h2)}) == Ss.Here.state(Sf.At(h2, m, Sf.Here.top(h2))) : Nt.State}}(h) : {Rf.Runs(x, n, Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), d}, ls, Sf.At(h, m, e)) == Nt.Ins.run(n, d, ls, _, Ss.Fix.fs(x)) : Nt.Res}
   Rk.run.set(n, Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), d, ls, Ss.Here.state(c), Ss.Fix.fs(x), Nt.Wd.adr{hp},
     Rk.exp.op(c, Nt.Op.plus{}, Rt.L(2n), Rt.N(0n), ls, Nt.Wd.adr{hp}, Nt.Wd.num{0n}, Some{Nt.Wd.adr{hp}}, Rk.exp.loc(c, 2n, ls, Nt.Wd.adr{hp}, has), Rk.exp.imm(c, Nt.Wd.num{0n}, ls), O.plus(hp, 0n, hp.fits(x, fine, h, live0))))
-
-# After Rt.fields
-# ---------------
-
-# the word of the constructor k of the fields c
-def pack.word(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +xs: Gc.Tree, +a: Nat) -> {Rf.Pack.word(n, k, d, a) == Sv.Tree.cell(Re.Ctor.tree(n, k, d, xs), a, False{}) : Nt.Wd}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def pack.of(c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +a: Nat) -> {Rf.Pack.of(c, k, a) == Sv.Val.cell(Fl.Norm.of(k, c), a, False{}) : Nt.Wd}:
-  match c:
-    case Some{+vs}:
-      pack.word(Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{}), a)
-    case None{}:
-      {==}
 
 # with hp back, only the memory is new
 def ret.back(+m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +c: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>) ->
   {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{Sv.Val.cell(Fl.Norm.of(k, c), Rt.Strict.fields(), False{}), Hp.State.of(m, r, g)} : Nt.Res}:
-  %pack.of(c, k, Sf.Place()) : {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{_, Hp.State.of(m, r, g)} : Nt.Res}
+  %By.maybe(Fl.Val, c, c2 => {Rf.Pack.of(c2, k, Sf.Place()) == Sv.Val.cell(Fl.Norm.of(k, c2), Sf.Place(), False{}) : Nt.Wd}, {==}, +vs => By.nat(Fl.Val.length(vs), n => {Rf.Pack.word(n, k, Fl.Val.is_data.go(vs, True{}), Sf.Place()) == Sv.Tree.cell(Re.Ctor.tree(n, k, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{})), Sf.Place(), False{}) : Nt.Wd}, {==}, _ => {==})) : {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{_, Hp.State.of(m, r, g)} : Nt.Res}
   %Rn.at.self(r) : {Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, Hp.Regs.at(r, Gc.Regs.hp(r)), g)} == Nt.Res.ret{Rf.Pack.of(c, k, Sf.Place()), Hp.State.of(m, _, g)} : Nt.Res}
   {==}
 
@@ -196,44 +138,6 @@ def Says(+h: Sf.Given, +z: Fl.Val, +b: Nat, +n: Nat, +r: Nt.Res) -> Data:
 def says.eq(-h: Sf.Given, -z: Fl.Val, -b: Nat, -n: Nat, -r: Nt.Res, -q: Nt.Res, e: {r == q : Nt.Res}, g: Says(h, z, b, n, q)) -> Says(h, z, b, n, r):
   %Equal.sym(Nt.Res, r, q, e) : Says(h, z, b, n, _)
   g
-
-def after.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +c: Maybe<&2, Fl.Val>, +r1: Nt.Res, p: Sf.Packed(x, h, k, c, Rf.Bound(x, 15n), n, r1)) -> Says(h, Fl.Norm.of(k, c), 1n+Rf.Bound(x, 15n), 1n+n, After(x, 1n+n, Locals(t, k, h), r1)):
-  match p:
-    case Inl{Tuple{e, lt}}:
-      %Equal.sym(Nt.Res, r1, Nt.Res.more{}, e) : Says(h, Fl.Norm.of(k, c), 1n+Rf.Bound(x, 15n), 1n+n, After(x, 1n+n, Locals(t, k, h), _))
-      Inl{({==}, lt)}
-    case Inr{Tuple{+m, Tuple{+e2, Tuple{+e, says}}}}:
-      +w = Rf.Pack.of(c, k, Sf.Place())
-      +ls = {[t, Nt.Wd.lab{k}, Nt.Wd.adr{Sf.Here.top(h)}, w] : List<&2, Nt.Wd>}
-      +c2 = Sf.At(h, m, Sf.Here.top(h))
-      %Equal.sym(Nt.Res, r1, Nt.Res.ret{w, Ss.Here.state(Sf.At(h, m, e2))}, e) : Says(h, Fl.Norm.of(k, c), 1n+Rf.Bound(x, 15n), 1n+n, After(x, 1n+n, Locals(t, k, h), _))
-      Inr{pack.gives(x, h, c, k, m, e2, Rf.Runs(x, 1n+n, Strict.last(), ls, Sf.At(h, m, e2)),
-        Equal.trans(Nt.Res, Rf.Runs(x, 1n+n, Strict.last(), ls, Sf.At(h, m, e2)), Rf.Runs(x, 1n+n, Nt.Ins.ret{Rt.L(3n)}, ls, c2), Nt.Res.ret{w, Ss.Here.state(c2)}, hp.back(x, fine, h, live0, 1n+n, m, e2, Nt.Ins.ret{Rt.L(3n)}, ls, {==}),
-          Sr.run.ret(1n+n, Rt.L(3n), ls, Ss.Here.state(c2), Ss.Fix.fs(x), w, Rk.exp.loc(c2, 3n, ls, w, {==}))), says)}
-
-# The call
-# --------
-
-def call.exps(+c: Ss.Here, +t: Nt.Wd, +k: List<&2, Word(8n)>, +h: Sf.Given, +t2: Nt.Wd, el: {Nt.State.exp(Ss.Here.state(c), Nt.Exp.load{Rt.L(0n), 1n}, Locals(t, k, h)) == Some{t2} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.State.exps(Ss.Here.state(c), Strict.words(), Locals(t, k, h)) == Some{Sf.Args(t2, Sf.Place(), 0n, k, True{})} : Maybe<&2, List<&2, Nt.Wd>>}:
-  +ls = Locals(t, k, h)
-  +a = {Nt.Wd.adr{Sf.Place()} : Nt.Wd}
-  +e6 = Rk.exps.con(c, Rt.N(1n), Nil{}, ls, Nt.Wd.num{1n}, Nil{}, Rk.exp.imm(c, Nt.Wd.num{1n}, ls), Rk.exps.nil(c, ls))
-  +e5 = Rk.exps.con(c, Rt.N(1n), [Rt.N(1n)], ls, Nt.Wd.num{1n}, [Nt.Wd.num{1n}], Rk.exp.imm(c, Nt.Wd.num{1n}, ls), e6)
-  +e4 = Rk.exps.con(c, Rt.L(1n), [Rt.N(1n), Rt.N(1n)], ls, Nt.Wd.lab{k}, [Nt.Wd.num{1n}, Nt.Wd.num{1n}], Rk.exp.loc(c, 1n, ls, Nt.Wd.lab{k}, {==}), e5)
-  +e3 = Rk.exps.con(c, Rt.N(0n), [Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls, Nt.Wd.num{0n}, [Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], Rk.exp.imm(c, Nt.Wd.num{0n}, ls), e4)
-  +e2 = Rk.exps.con(c, Rt.A(Sf.Place()), [Rt.N(0n), Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls, a, [Nt.Wd.num{0n}, Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], Rk.exp.imm(c, a, ls), e3)
-  Rk.exps.con(c, Nt.Exp.load{Rt.L(0n), 1n}, [Rt.A(Sf.Place()), Rt.N(0n), Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls, t2, [a, Nt.Wd.num{0n}, Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], el, e2)
-
-def call.says(n: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +c: Ss.Here, +k: List<&2, Word(8n)>, +t: Nt.Wd, +t2: Nt.Wd, +z: Maybe<&2, Fl.Val>, +el: {Nt.State.exp(Ss.Here.state(c), Nt.Exp.load{Rt.L(0n), 1n}, Locals(t, k, h)) == Some{t2} : Maybe<&2, Nt.Wd>},
-  p: @+q: Nat -> Sf.Packed(x, h, k, z, Rf.Bound(x, 15n), q, Sf.Fields(x, q, t2, Sf.Place(), 0n, k, True{}, c))) -> Says(h, Fl.Norm.of(k, z), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.call(), Locals(t, k, h), c)):
-  match n:
-    case 0n:
-      Inl{({==}, {==})}
-    case 1n+(+q):
-      +r1 = Sf.Fields(x, q, t2, Sf.Place(), 0n, k, True{}, c)
-      says.eq(h, Fl.Norm.of(k, z), 1n+Rf.Bound(x, 15n), 1n+q, Rf.Runs(x, 1n+q, Strict.call(), Locals(t, k, h), c), After(x, 1n+q, Locals(t, k, h), r1),
-        Sr.run.call(q, Rt.Rt.fields(), Strict.words(), Strict.last(), Locals(t, k, h), Ss.Here.state(c), Ss.Fix.fs(x), Sf.Args(t2, Sf.Place(), 0n, k, True{}), r1, call.exps(c, t, k, h, t2, el), {==}), after.says(x, fine, h, live0, q, k, t, z, r1, p(q)))
 
 # A pair with a label
 # -------------------
@@ -263,48 +167,10 @@ def self.live(+x: Ss.Fix, +h: Sf.Given, live0: Sf.Ok(x, h)) -> Ss.Here.live(x, S
   %Equal.sym(Ss.Here, Self(h), heap(h), self.eq(h)) : Ss.Here.live(x, _)
   ok.live(x, h, live0)
 
-def self.holds(+h: Sf.Given, +z: Gc.Tree, +w: Nt.Wd, hw: Ss.Here.holds(heap(h), z, w)) -> Ss.Here.holds(Self(h), z, w):
-  %Equal.sym(Ss.Here, Self(h), heap(h), self.eq(h)) : Ss.Here.holds(_, z, w)
-  hw
-
 def top.low(+x: Ss.Fix, fine: Ss.Fix.fine(x), h: Sf.Given, live0: Sf.Ok(x, h)) -> Gc.Le(24n, Sf.Here.top(h)):
   match x fine h live0:
     case Ss.Fix{+y, +q, +max, +st, +ps} Tuple{+layout, _} Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, _, _} Tuple{lv, _}:
       Sf.hp.low(y, layout, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, Sh.live.out(y, q, max, st, ps, m0, r, g, new, old, lv)))
-
-# Rt.fields starts with no field, and the pairs of b0 in the word at j
-def fields.start(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +k: List<&2, Word(8n)>, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +j: Sv.Ad, +hj: Ss.Here.holds(Self(h), Re.Tree.of(b0), Sv.Val.word(b0, j))) ->
-  Sf.Packed(x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), n, Sf.Fields(x, n, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Self(h))):
-  match h:
-    case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +i}:
-      +h1 = {h : Sf.Given}
-      +fl = {(self.live(x, h1, live0), ((Ah.keeps.refl(m0, new, old), {==}), Unit{})) : Sf.Filled(x, h1, m0, Gc.Regs.hp(r), Fl.Val.nil{})}
-      %Rn.total.nil(Ds.Strict.fields(15n, b0)) : Sf.Packed(x, h1, k, _, Rf.Bound(x, 15n), n, Sf.Fields(x, n, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Self(h1)))
-      Sf.fields.at(15n, b0, j, n, x, fine, h1, live0, top.low(x, fine, h1, live0), k, m0, Fl.Val.nil{}, {==}, fl, {==}, tb, gb, hj)
-
-def rest.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})),
-  o: Hp.Ex(Nt.Wd, y1 => Gc.And({Nt.State.exp(Ss.Here.state(Self(h)), Nt.Exp.load{Rt.L(0n), 1n}, Locals(t, k, h)) == Some{y1} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(Self(h), Re.Tree.of(b0), y1)))) -> Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.call(), Locals(t, k, h), Self(h))):
-  (+t2, (el, +h2)) = o
-  call.says(n, x, fine, h, live0, Self(h), k, t, t2, Ds.Strict.fields(15n, b0), el, +q => Rf.by.word(b0, t2, Self(h), w => Sf.Packed(x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), q, Sf.Fields(x, q, w, Sf.Place(), 0n, k, True{}, Self(h))), Sv.tree.word(Re.Tree.of(b0), Self(h), t2, Sp.tree.value(b0), h2), h2,
-    +j => +hj => fields.start(x, fine, h, live0, q, k, b0, tb, gb, j, hj)))
-
-# hp goes to the local 2, and stays
-def open.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd) -> {Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h)) == Rf.Runs(x, n, Strict.call(), Locals(t, k, h), Self(h)) : Nt.Res}:
-  match h:
-    case Sf.Given{Ss.Here{+m0, +r, +g, +new, +old}, +a, +i}:
-      +h1 = {h : Sf.Given}
-      +set = {Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), Strict.call()} : Nt.Ins}
-      Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h1)), Rf.Runs(x, n, set, Locals(t, k, h1), heap(h1)), Rf.Runs(x, n, Strict.call(), Locals(t, k, h1), Self(h1)),
-        Sr.run.let(n, Rt.Reg(Nt.Reg.hp()), set, [t, Nt.Wd.lab{k}], Hp.State.of(m0, r, g), Ss.Fix.fs(x), Nt.Wd.adr{Gc.Regs.hp(r)}, Rn.reg.hp(m0, r, g, [t, Nt.Wd.lab{k}])),
-        (%self.eq(h1) : {Rf.Runs(x, n, set, Locals(t, k, h1), _) == Rf.Runs(x, n, Strict.call(), Locals(t, k, h1), Self(h1)) : Nt.Res}; hp.back(x, fine, h1, live0, n, m0, Gc.Regs.hp(r), Strict.call(), Locals(t, k, h1), {==})))
-
-# LAW: a pair with the label k and the rest b0 gives the constructor of the fields of b0
-def lab.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +k: List<&2, Word(8n)>, +t: Nt.Wd, +b0: Fl.Val, +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})),
-  +hw: Ss.Here.holds(heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b0}), t)) -> Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h))):
-  +ls = Locals(t, k, h)
-  says.eq(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h)), Rf.Runs(x, n, Strict.call(), ls, Self(h)), open.run(x, fine, h, live0, n, k, t),
-    rest.says(x, fine, h, live0, n, k, t, b0, tb, gb,
-      Sh.load(x, fine, Self(h), self.live(x, h, live0), Nt.Cell.pair{Bk.Quan.Q1{}}, {==}, Fl.Val.is_data(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b0}), Re.Pair.trees(Re.Tree.of(Fl.Val.lab{k}), Re.Tree.of(b0)), t, self.holds(h, Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b0}), t, hw), 1n, Re.Tree.of(b0), {==}, Sp.tree.value(b0), Rt.L(0n), ls, Rk.exp.loc(Self(h), 0n, ls, t, {==}))))
 
 # Each value
 # ----------
@@ -312,14 +178,7 @@ def lab.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h
 def odd.says(+x: Ss.Fix, h: Sf.Given, +live0: Sf.Ok(x, h), +b: Nat, +n: Nat, +r: Nt.Res, e: {r == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(heap(h))} : Nt.Res}) -> Says(h, Fl.Val.odd{Rf.Unit.name()}, b, n, r):
   match h live0:
     case Sf.Given{+h0, +a, +k} Tuple{live, _}:
-      Inr{odd.gives(x, h0, live, a, k, r, e)}
-
-def steps.most(+x: Ss.Fix, -h: Sf.Given, -z: Fl.Val, +n: Nat, -r: Nt.Res, g: Says(h, z, 1n+Rf.Bound(x, 15n), n, r)) -> Says(h, z, Ss.Helper.steps(x), n, r):
-  match g:
-    case Inl{(m, lt)}:
-      Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(33n, 64n, Ss.Far(x), {==})))}
-    case Inr{_}:
-      g
+      Inr{{\{Ss.Here: +m0 => +r0 => +g => +new => +old => +live2 => e2 => (m0, (e2, ((Ah.keeps.refl(m0, new, old), ({==}, Sh.flats.top(x, m0, r0, g, new, old, live2))), Unit{}))); \{}} : @h2: Ss.Here -> @+live2: Ss.Here.live(x, h2) -> @e2: {r == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(h2)} : Nt.Res} -> Gives(Sf.Given{h2, a, k}, Fl.Val.odd{Rf.Unit.name()}, r)}(h0, live, e)}
 
 # the first component is no label
 def first.no(+x: Ss.Fix, +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +w: Nt.Wd, +v: Nt.Wd, no: {Nt.Test.run(Nt.Test.is_lab{}, v, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> Says(h, Fl.Val.odd{Rf.Unit.name()}, 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.rest(), [w, v], heap(h))):
@@ -334,7 +193,7 @@ def first.says(a0: Fl.Val, +i: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.
     case Fl.Val.lab{+k}:
       +ls = {[t, Nt.Wd.lab{k}] : List<&2, Nt.Wd>}
       says.eq(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.rest(), ls, heap(h)), Rf.Runs(x, n, Strict.open(), ls, heap(h)), loc.if(x, n, True{}, Nt.Test.is_lab{}, 1n, Strict.open(), Strict.no(), ls, Nt.Wd.lab{k}, heap(h), {==}, {==}),
-        lab.says(x, fine, h, live0, n, k, t, b0, tb, gb, hw))
+        (+ls4 = Locals(t, k, h); says.eq(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h)), Rf.Runs(x, n, Strict.call(), ls4, Self(h)), {\{Sf.Given: \{Ss.Here: +m02 => +r2 => +g2 => +new2 => +old2 => +a3 => +i2 => +live03 => (+h12 = {Sf.Given{Ss.Here{m02, r2, g2, new2, old2}, a3, i2} : Sf.Given}; +set = {Nt.Ins.set{Nt.Reg.hp(), Rt.Plus(Rt.L(2n), Rt.N(0n)), Strict.call()} : Nt.Ins}; Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h12)), Rf.Runs(x, n, set, Locals(t, k, h12), heap(h12)), Rf.Runs(x, n, Strict.call(), Locals(t, k, h12), Self(h12)), Sr.run.let(n, Rt.Reg(Nt.Reg.hp()), set, [t, Nt.Wd.lab{k}], Hp.State.of(m02, r2, g2), Ss.Fix.fs(x), Nt.Wd.adr{Gc.Regs.hp(r2)}, Rn.reg.hp(m02, r2, g2, [t, Nt.Wd.lab{k}])), (%self.eq(h12) : {Rf.Runs(x, n, set, Locals(t, k, h12), _) == Rf.Runs(x, n, Strict.call(), Locals(t, k, h12), Self(h12)) : Nt.Res}; hp.back(x, fine, h12, live03, n, m02, Gc.Regs.hp(r2), Strict.call(), Locals(t, k, h12), {==})))); \{}}; \{}} : @h4: Sf.Given -> @+live03: Sf.Ok(x, h4) -> {Rf.Runs(x, n, Strict.open(), [t, Nt.Wd.lab{k}], heap(h4)) == Rf.Runs(x, n, Strict.call(), Locals(t, k, h4), Self(h4)) : Nt.Res}}(h, live0), {\{Tuple: +t2 => \{Tuple: el => +h2 => By.nat(n, n2 => Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n2, Rf.Runs(x, n2, Strict.call(), Locals(t, k, h), Self(h))), Inl{({==}, {==})}, +q22 => (+r1 = Sf.Fields(x, q22, t2, Sf.Place(), 0n, k, True{}, Self(h)); says.eq(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), 1n+q22, Rf.Runs(x, 1n+q22, Strict.call(), Locals(t, k, h), Self(h)), After(x, 1n+q22, Locals(t, k, h), r1), Sr.run.call(q22, Rt.Rt.fields(), Strict.words(), Strict.last(), Locals(t, k, h), Ss.Here.state(Self(h)), Ss.Fix.fs(x), Sf.Args(t2, Sf.Place(), 0n, k, True{}), r1, (+ls2 = Locals(t, k, h); +a = {Nt.Wd.adr{Sf.Place()} : Nt.Wd}; +e6 = Rk.exps.con(Self(h), Rt.N(1n), Nil{}, ls2, Nt.Wd.num{1n}, Nil{}, Rk.exp.imm(Self(h), Nt.Wd.num{1n}, ls2), Rk.exps.nil(Self(h), ls2)); +e5 = Rk.exps.con(Self(h), Rt.N(1n), [Rt.N(1n)], ls2, Nt.Wd.num{1n}, [Nt.Wd.num{1n}], Rk.exp.imm(Self(h), Nt.Wd.num{1n}, ls2), e6); +e4 = Rk.exps.con(Self(h), Rt.L(1n), [Rt.N(1n), Rt.N(1n)], ls2, Nt.Wd.lab{k}, [Nt.Wd.num{1n}, Nt.Wd.num{1n}], Rk.exp.loc(Self(h), 1n, ls2, Nt.Wd.lab{k}, {==}), e5); +e3 = Rk.exps.con(Self(h), Rt.N(0n), [Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls2, Nt.Wd.num{0n}, [Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], Rk.exp.imm(Self(h), Nt.Wd.num{0n}, ls2), e4); +e22 = Rk.exps.con(Self(h), Rt.A(Sf.Place()), [Rt.N(0n), Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls2, a, [Nt.Wd.num{0n}, Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], Rk.exp.imm(Self(h), a, ls2), e3); Rk.exps.con(Self(h), Nt.Exp.load{Rt.L(0n), 1n}, [Rt.A(Sf.Place()), Rt.N(0n), Rt.L(1n), Rt.N(1n), Rt.N(1n)], ls2, t2, [a, Nt.Wd.num{0n}, Nt.Wd.lab{k}, Nt.Wd.num{1n}, Nt.Wd.num{1n}], el, e22)), {==}), {\{Inl: \{Tuple: e => lt => (%Equal.sym(Nt.Res, r1, Nt.Res.more{}, e) : Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), 1n+q22, After(x, 1n+q22, Locals(t, k, h), _)); Inl{({==}, lt)}); \{}}; \{Inr: \{Tuple: +m => \{Tuple: +e2 => \{Tuple: +e => says => (+w2 = Rf.Pack.of(Ds.Strict.fields(15n, b0), k, Sf.Place()); +ls3 = {[t, Nt.Wd.lab{k}, Nt.Wd.adr{Sf.Here.top(h)}, w2] : List<&2, Nt.Wd>}; +c22 = Sf.At(h, m, Sf.Here.top(h)); %Equal.sym(Nt.Res, r1, Nt.Res.ret{w2, Ss.Here.state(Sf.At(h, m, e2))}, e) : Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), 1n+q22, After(x, 1n+q22, Locals(t, k, h), _)); Inr{pack.gives(x, h, Ds.Strict.fields(15n, b0), k, m, e2, Rf.Runs(x, 1n+q22, Strict.last(), ls3, Sf.At(h, m, e2)), Equal.trans(Nt.Res, Rf.Runs(x, 1n+q22, Strict.last(), ls3, Sf.At(h, m, e2)), Rf.Runs(x, 1n+q22, Nt.Ins.ret{Rt.L(3n)}, ls3, c22), Nt.Res.ret{w2, Ss.Here.state(c22)}, hp.back(x, fine, h, live0, 1n+q22, m, e2, Nt.Ins.ret{Rt.L(3n)}, ls3, {==}), Sr.run.ret(1n+q22, Rt.L(3n), ls3, Ss.Here.state(c22), Ss.Fix.fs(x), w2, Rk.exp.loc(c22, 3n, ls3, w2, {==}))), says)}); \{}}; \{}}; \{}}; \{}}} : @p2: Sf.Packed(x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), q22, r1) -> Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), 1n+q22, After(x, 1n+q22, Locals(t, k, h), r1))}(Rf.by.word(b0, t2, Self(h), w => Sf.Packed(x, h, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), q22, Sf.Fields(x, q22, w, Sf.Place(), 0n, k, True{}, Self(h))), Sv.tree.word(Re.Tree.of(b0), Self(h), t2, Sp.tree.value(b0), h2), h2, +j => +hj => {\{Sf.Given: \{Ss.Here: +m0 => +r => +g => +new => +old => +a2 => +i3 => +live02 => +hj2 => (+h1 = {Sf.Given{Ss.Here{m0, r, g, new, old}, a2, i3} : Sf.Given}; +fl = {(self.live(x, h1, live02), ((Ah.keeps.refl(m0, new, old), {==}), Unit{})) : Sf.Filled(x, h1, m0, Gc.Regs.hp(r), Fl.Val.nil{})}; %Rn.total.nil(Ds.Strict.fields(15n, b0)) : Sf.Packed(x, h1, k, _, Rf.Bound(x, 15n), q22, Sf.Fields(x, q22, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Self(h1))); Sf.fields.at(15n, b0, j, q22, x, fine, h1, live02, top.low(x, fine, h1, live02), k, m0, Fl.Val.nil{}, {==}, fl, {==}, tb, gb, hj2)); \{}}; \{}} : @h3: Sf.Given -> @+live02: Sf.Ok(x, h3) -> @+hj2: Ss.Here.holds(Self(h3), Re.Tree.of(b0), Sv.Val.word(b0, j)) -> Sf.Packed(x, h3, k, Ds.Strict.fields(15n, b0), Rf.Bound(x, 15n), q22, Sf.Fields(x, q22, Sv.Val.word(b0, j), Sf.Place(), 0n, k, True{}, Self(h3)))}(h, live0, hj)))))); \{}}; \{}} : @o2: Hp.Ex(Nt.Wd, y1 => Gc.And({Nt.State.exp(Ss.Here.state(Self(h)), Nt.Exp.load{Rt.L(0n), 1n}, Locals(t, k, h)) == Some{y1} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(Self(h), Re.Tree.of(b0), y1))) -> Says(h, Fl.Norm.of(k, Ds.Strict.fields(15n, b0)), 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.call(), Locals(t, k, h), Self(h)))}(Sh.load(x, fine, Self(h), self.live(x, h, live0), Nt.Cell.pair{Bk.Quan.Q1{}}, {==}, Fl.Val.is_data(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b0}), Re.Pair.trees(Re.Tree.of(Fl.Val.lab{k}), Re.Tree.of(b0)), t, (%Equal.sym(Ss.Here, Self(h), heap(h), self.eq(h)) : Ss.Here.holds(_, Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, Fl.Val.lab{k}, b0}), t); hw), 1n, Re.Tree.of(b0), {==}, Sp.tree.value(b0), Rt.L(0n), ls4, Rk.exp.loc(Self(h), 0n, ls4, t, {==}))))))
     case Fl.Val.rfl{}:
       first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
     case Fl.Val.opq{}:
@@ -360,28 +219,17 @@ def first.says(a0: Fl.Val, +i: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.
     case Fl.Val.con{+c1, +c2}:
       first.no(x, h, live0, n, t, Sv.Val.word(a0, i), Sv.test.label(a0, i, Nt.Wd.none{}, ta))
 
-def tup.says(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +j: Sv.Ad, +a0: Fl.Val, +b0: Fl.Val, +ta: Ss.T(Fl.Val.is_term(a0)), +tb: Ss.T(Fl.Val.is_term(b0)), +gb: Ss.T(Re.Val.is_good(b0, Re.Place.value{})), +hw: Ss.Here.holds(heap(h), Re.Tree.of(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)),
-  o: Hp.Ex(Nt.Wd, v => Gc.And({Nt.State.exp(Ss.Here.state(heap(h)), Nt.Exp.load{Rt.L(0n), 0n}, [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)]) == Some{v} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(heap(h), Re.Tree.of(a0), v)))) ->
-  Says(h, Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Ss.Helper.steps(x), n, Strict(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j), heap(h))):
-  (+v, (ld, +hv)) = o
-  +w = Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)
-  +z = Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0})
-  +c = heap(h)
-  steps.most(x, h, z, n, Strict(x, n, w, c), says.eq(h, z, 1n+Rf.Bound(x, 15n), n, Strict(x, n, w, c), Rf.Runs(x, n, Strict.rest(), [w, v], c), pair.run(x, n, w, c, v, {==}, ld),
-    Rf.by.word(a0, v, c, u => Says(h, z, 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.rest(), [w, u], c)), Sv.tree.word(Re.Tree.of(a0), c, v, Sp.tree.value(a0), hv), hv, +i => +hi => first.says(a0, i, x, fine, h, live0, n, w, b0, ta, tb, gb, hw))))
-
 # a value that is no pair of the quantity Q1. b: its quantity is Q2
-def none.says(+b: Bool, +x: Ss.Fix, +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +w: Nt.Wd, t1: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q1{}}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, t2: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
+def none.says(+b: Bool, +x: Ss.Fix, +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +w: Nt.Wd, +t1: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q1{}}, w, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, t2: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, w, Nt.Wd.none{}) == Some{b} : Maybe<&2, Bool>}) ->
   Says(h, Fl.Val.odd{Rf.Unit.name()}, Ss.Helper.steps(x), n, Strict(x, n, w, heap(h))):
-  odd.says(x, h, live0, Ss.Helper.steps(x), n, Strict(x, n, w, heap(h)), none.run(b, x, n, w, heap(h), t1, t2))
+  odd.says(x, h, live0, Ss.Helper.steps(x), n, Strict(x, n, w, heap(h)), By.bool(b, b2 => @t22: {Nt.Test.run(Nt.Test.pair{Bk.Quan.Q2{}}, w, Nt.Wd.none{}) == Some{b2} : Maybe<&2, Bool>} -> {Strict(x, n, w, heap(h)) == Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(heap(h))} : Nt.Res}, t22 => (+e = {Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(heap(h))} : Nt.Res}; Equal.trans(Nt.Res, Strict(x, n, w, heap(h)), Rf.Runs(x, n, Strict.code(), [w], heap(h)), e, strict.start(x, n, w, heap(h)), Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], heap(h)), Rf.Runs(x, n, Strict.two(), [w], heap(h)), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, heap(h), {==}, t1), Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], heap(h)), Rf.Runs(x, n, Strict.live(), [w], heap(h)), e, loc.if(x, n, True{}, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, heap(h), {==}, t22), Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.live(), [w], heap(h)), Rf.Runs(x, n, Strict.no(), [w], heap(h)), e, Sr.run.if(n, False{}, Nt.Test.eq{}, Rt.N(1n), Rt.N(0n), Strict.lab(), Strict.no(), [w], Ss.Here.state(heap(h)), Ss.Fix.fs(x), Rk.test.two(heap(h), Nt.Test.eq{}, Rt.N(1n), Rt.N(0n), [w], Nt.Wd.num{1n}, Nt.Wd.num{0n}, Some{False{}}, Rk.exp.imm(heap(h), Nt.Wd.num{1n}, [w]), Rk.exp.imm(heap(h), Nt.Wd.num{0n}, [w]), {==})), no.run(x, n, [w], heap(h))))))), t22 => (+e = {Nt.Res.ret{Nt.Wd.odd{Rf.Unit.name()}, Ss.Here.state(heap(h))} : Nt.Res}; Equal.trans(Nt.Res, Strict(x, n, w, heap(h)), Rf.Runs(x, n, Strict.code(), [w], heap(h)), e, strict.start(x, n, w, heap(h)), Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w], heap(h)), Rf.Runs(x, n, Strict.two(), [w], heap(h)), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w], w, heap(h), {==}, t1), Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.two(), [w], heap(h)), Rf.Runs(x, n, Strict.no(), [w], heap(h)), e, loc.if(x, n, False{}, Nt.Test.pair{Bk.Quan.Q2{}}, 0n, Strict.live(), Strict.no(), [w], w, heap(h), {==}, t22), no.run(x, n, [w], heap(h)))))))(t2))
 
 def value.says(v: Fl.Val, +j: Sv.Ad, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Sf.Given, +live0: Sf.Ok(x, h), +n: Nat, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +hw: Ss.Here.holds(heap(h), Re.Tree.of(v), Sv.Val.word(v, j))) ->
   Says(h, Ds.Val.strict(v), Ss.Helper.steps(x), n, Strict(x, n, Sv.Val.word(v, j), heap(h))):
   match v:
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       +w = Sv.Val.word(v, j)
-      tup.says(x, fine, h, live0, n, j, a0, b0, Rf.tup.a(a0, b0, good), Rf.tup.b(a0, b0, good), Rf.tup.gb(a0, b0, good), hw,
-        Sh.load(x, fine, heap(h), ok.live(x, h, live0), Nt.Cell.pair{Bk.Quan.Q1{}}, {==}, Fl.Val.is_data(v), Re.Pair.trees(Re.Tree.of(a0), Re.Tree.of(b0)), w, hw, 0n, Re.Tree.of(a0), {==}, Sp.tree.value(a0), Rt.L(0n), [w], Rk.exp.loc(heap(h), 0n, [w], w, {==})))
+      {\{Tuple: +v2 => \{Tuple: ld => +hv => (+w2 = Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j); +z = Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}); +c = heap(h); {\{Inl: \{Tuple: m => lt => Inl{(m, K.lt.le.lt(n, 1n+Rf.Bound(x, 15n), Ss.Helper.steps(x), lt, Y.le.right(33n, 64n, Ss.Far(x), {==})))}; \{}}; \{Inr: +w2190 => Inr{w2190}; \{}}} : @g2: Says(h, z, 1n+Rf.Bound(x, 15n), n, Strict(x, n, w2, c)) -> Says(h, z, Ss.Helper.steps(x), n, Strict(x, n, w2, c))}(says.eq(h, z, 1n+Rf.Bound(x, 15n), n, Strict(x, n, w2, c), Rf.Runs(x, n, Strict.rest(), [w2, v2], c), Equal.trans(Nt.Res, Strict(x, n, w2, c), Rf.Runs(x, n, Strict.code(), [w2], c), Rf.Runs(x, n, Strict.rest(), [w2, v2], c), strict.start(x, n, w2, c), Equal.trans(Nt.Res, Rf.Runs(x, n, Strict.code(), [w2], c), Rf.Runs(x, n, Strict.lab(), [w2], c), Rf.Runs(x, n, Strict.rest(), [w2, v2], c), loc.if(x, n, True{}, Nt.Test.pair{Bk.Quan.Q1{}}, 0n, Strict.lab(), Strict.two(), [w2], w2, c, {==}, {==}), Sr.run.let(n, Nt.Exp.load{Rt.L(0n), 0n}, Strict.rest(), [w2], Ss.Here.state(c), Ss.Fix.fs(x), v2, ld))), Rf.by.word(a0, v2, c, u => Says(h, z, 1n+Rf.Bound(x, 15n), n, Rf.Runs(x, n, Strict.rest(), [w2, u], c)), Sv.tree.word(Re.Tree.of(a0), c, v2, Sp.tree.value(a0), hv), hv, +i => +hi => first.says(a0, i, x, fine, h, live0, n, w2, b0, Rf.tup.a(a0, b0, good), Rf.tup.b(a0, b0, good), Rf.tup.gb(a0, b0, good), hw))))); \{}}; \{}} : @o2: Hp.Ex(Nt.Wd, v3 => Gc.And({Nt.State.exp(Ss.Here.state(heap(h)), Nt.Exp.load{Rt.L(0n), 0n}, [Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j)]) == Some{v3} : Maybe<&2, Nt.Wd>}, Ss.Here.holds(heap(h), Re.Tree.of(a0), v3))) -> Says(h, Ds.Val.strict(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}), Ss.Helper.steps(x), n, Strict(x, n, Sv.Val.word(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, j), heap(h)))}(Sh.load(x, fine, heap(h), ok.live(x, h, live0), Nt.Cell.pair{Bk.Quan.Q1{}}, {==}, Fl.Val.is_data(v), Re.Pair.trees(Re.Tree.of(a0), Re.Tree.of(b0)), w, hw, 0n, Re.Tree.of(a0), {==}, Sp.tree.value(a0), Rt.L(0n), [w], Rk.exp.loc(heap(h), 0n, [w], w, {==})))
     case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
       none.says(True{}, x, h, live0, n, Sv.Val.word(v, j), {==}, {==})
     case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:

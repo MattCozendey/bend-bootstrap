@@ -19,6 +19,7 @@ import ./tab_names.bend as N
 import ./tab_view.bend as Tv
 import ./tab_ix.bend as Ti
 import ../../../Shared/proofs/kit.bend as Wk
+import ../../../Shared/proofs/split.bend as By
 
 # What a block gets
 # -----------------
@@ -129,18 +130,8 @@ def eval.length(es: List<&2, Dr.Ent>, +kd: List<&2, Cd.Def>, +gs: D.Rho()) -> {D
 def zero.succ(-G: Type, -n: Nat, h: {0n == 1n+n : Nat}) -> G:
   K.ft(G, Equal.cong(Nat, Bool, i => Nat.is_eq(0n, i), 0n, 1n+n, h))
 
-def succ.zero(-G: Type, -n: Nat, h: {1n+n == 0n : Nat}) -> G:
-  zero.succ(G, n, Equal.sym(Nat, 1n+n, 0n, h))
-
-def pred(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
-
 def succ.inj(-m: Nat, -n: Nat, h: {1n+m == 1n+n : Nat}) -> {m == n : Nat}:
-  Equal.cong(Nat, Nat, i => pred(i), 1n+m, 1n+n, h)
+  Equal.cong(Nat, Nat, i => By.nat(i, n2 => Nat, 0n, p => p), 1n+m, 1n+n, h)
 
 # one name more on each side
 def less.snoc2(p: D.Rho(), q: D.Rho(), a: Maybe<&2, Cd.Val>, -b: Maybe<&2, Cd.Val>, l: L.Less(p, q), e: {D.Rho.length(p) == D.Rho.length(q) : Nat}, f: @y: Cd.Val -> R.Is(a, y) -> R.Is(b, y)) ->
@@ -158,7 +149,7 @@ def less.snoc2(p: D.Rho(), q: D.Rho(), a: Maybe<&2, Cd.Val>, -b: Maybe<&2, Cd.Va
       (i, m) = l
       (i, less.snoc2(r, s, a0, b, m, succ.inj(D.Rho.length(r), D.Rho.length(s), e), f))
     case Con{_, r} Nil{} a0:
-      succ.zero(L.Less(D.Rho.snoc(p, a0), [b]), D.Rho.length(r), e)
+      zero.succ(L.Less(D.Rho.snoc(p, a0), [b]), D.Rho.length(r), Equal.sym(Nat, 1n+D.Rho.length(r), 0n, e))
 
 def ent.less(e: Dr.Ent, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +hs: D.Rho(), +p: D.Rho(), +q: D.Rho(), +g: L.Less(gs, hs), +l: L.Less(p, q), -v: Cd.Val, h: R.Is(D.Ent.eval(kd, e, gs, p), v)) -> R.Is(D.Ent.eval(kd, e, hs, q), v):
   match e:
@@ -230,32 +221,14 @@ def has.grow(so: Dr.Sort, m: Maybe<&2, Fl.Val>, -m2: Maybe<&2, Fl.Val>, f: @-y: 
     case Dr.Sort.num{_} None{}:
       K.ff(R.True(D.Sort.has(so, m2)), h)
 
-def fits.grow(e: Dr.Ent, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), h: R.True(D.Ent.fits(e, env))) -> R.True(D.Ent.fits(e, env2)):
-  match e:
-    case Dr.Ent{Some{Fl.Atom.loc{+j}}, _, so, _}:
-      has.grow(so, Fl.Val.at(env, j), Fl.Val.at(env2, j), y => i => K.at.grow(env, env2, j, y, m, i), h)
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}:
-      {==}
-    case Dr.Ent{None{}, _, _, _}:
-      {==}
-
 # the sorts of the values stay when there are more values
 def fit.grow(es: List<&2, Dr.Ent>, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), +h: R.True(D.Ents.fit(es, env))) -> R.True(D.Ents.fit(es, env2)):
   match es:
     case Nil{}:
       {==}
     case Con{+e, +rest}:
-      K.and.i(D.Ent.fits(e, env2), D.Ents.fit(rest, env2), fits.grow(e, env, env2, m, K.and.l(D.Ent.fits(e, env), D.Ents.fit(rest, env), h)),
+      K.and.i(D.Ent.fits(e, env2), D.Ents.fit(rest, env2), {\{Dr.Ent: \{Some: \{Fl.Atom.loc: +j => _ => so => _ => h2 => has.grow(so, Fl.Val.at(env, j), Fl.Val.at(env2, j), y => i => K.at.grow(env, env2, j, y, m, i), h2); \{Fl.Atom.imm: _ => _ => _ => _ => h2 => {==}; \{}}}; \{None: _ => _ => _ => h2 => {==}; \{}}}; \{}} : @e2: Dr.Ent -> @h2: R.True(D.Ent.fits(e2, env)) -> R.True(D.Ent.fits(e2, env2))}(e, K.and.l(D.Ent.fits(e, env), D.Ents.fit(rest, env), h)),
         fit.grow(rest, env, env2, m, K.and.r(D.Ent.fits(e, env), D.Ents.fit(rest, env), h)))
-
-def number.val(z: Nt.Number) -> {Fl.Val.number(Fl.Number.val(z)) == Some{z} : Maybe<&2, Nt.Number>}:
-  match z:
-    case Nt.Number.nat{_}:
-      {==}
-    case Nt.Number.u32{_}:
-      {==}
-    case Nt.Number.word{_, _}:
-      {==}
 
 # a value at an atom has the sort that the state knows
 def has.of(so: Dr.Sort, -a: Fl.Atom, -x: R.Cx, -i: Nat, -env: Fl.Val, +v: Cd.Val, +E: D.Env, +u: Fl.Val, h: R.Sorted(so, Some{a}, x, i, env, v), e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, d: R.Is(D.Val.den(E, u), v)) ->
@@ -271,7 +244,7 @@ def has.of(so: Dr.Sort, -a: Fl.Atom, -x: R.Cx, -i: Nat, -env: Fl.Val, +v: Cd.Val
       (+z, (_, (k, (s, _)))) = h
       %K.some.inj(Fl.Val, Fl.Number.val(z), u, Equal.trans(Maybe<&2, Fl.Val>, Some{Fl.Number.val(z)}, Fl.Atom.val(env, a), Some{u}, Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{Fl.Number.val(z)}, s), e))
         : R.True(Fl.Val.is_num(t, _))
-      %Equal.sym(Maybe<&2, Nt.Number>, Fl.Val.number(Fl.Number.val(z)), Some{z}, number.val(z)) : R.True(Nt.Number.has(_, t))
+      %Equal.sym(Maybe<&2, Nt.Number>, Fl.Val.number(Fl.Number.val(z)), Some{z}, {\{Nt.Number.nat: _ => {==}; \{Nt.Number.u32: _ => {==}; \{Nt.Number.word: _ => _ => {==}; \{}}}} : @z2: Nt.Number -> {Fl.Val.number(Fl.Number.val(z2)) == Some{z2} : Maybe<&2, Nt.Number>}}(z)) : R.True(Nt.Number.has(_, t))
       k
 
 # The sort of a name that is not built
@@ -295,21 +268,6 @@ def nat.eq(a: Nat, b: Nat, h: R.True(Nat.is_eq(a, b))) -> {a == b : Nat}:
     case 1n+(+n) 1n+(+m):
       Equal.cong(Nat, Nat, i => 1n+i, n, m, nat.eq(n, m, h))
 
-def sort.same(so: Dr.Sort) -> R.True(Dr.Sort.is_eq(so, so)):
-  match so:
-    case Dr.Sort.any{}:
-      {==}
-    case Dr.Sort.free{}:
-      {==}
-    case Dr.Sort.data{}:
-      {==}
-    case Dr.Sort.num{Nt.Num.nat{}}:
-      {==}
-    case Dr.Sort.num{Nt.Num.u32{}}:
-      {==}
-    case Dr.Sort.num{Nt.Num.word{n}}:
-      nat.same(n)
-
 def ctor.sort(-k: List<&2, Word(8n)>, -as: List<&2, Dr.Sym>, so: Dr.Sort, -t: Dr.Tab) -> {Dr.Node.sort(Dr.Node.ctor{k, as}, so, t) == Dr.Ctor.sort(Nt.Special.of(k), as, t) : Dr.Sort}:
   match so:
     case Dr.Sort.any{}:
@@ -328,7 +286,7 @@ def sort.again(nd: Dr.Node, so: Dr.Sort, +t: Dr.Tab) -> R.True(Dr.Sort.is_eq(Dr.
       %Equal.sym(Dr.Sort, Dr.Node.sort(nd, so0, t), Dr.Ctor.sort(Nt.Special.of(k), as, t), ctor.sort(k, as, so0, t)) : R.True(Dr.Sort.is_eq(_, Dr.Node.sort(nd, _, t)))
       %Equal.sym(Dr.Sort, Dr.Node.sort(nd, Dr.Ctor.sort(Nt.Special.of(k), as, t), t), Dr.Ctor.sort(Nt.Special.of(k), as, t), ctor.sort(k, as, Dr.Ctor.sort(Nt.Special.of(k), as, t), t))
         : R.True(Dr.Sort.is_eq(Dr.Ctor.sort(Nt.Special.of(k), as, t), _))
-      sort.same(Dr.Ctor.sort(Nt.Special.of(k), as, t))
+      {\{Dr.Sort.any: {==}; \{Dr.Sort.free: {==}; \{Dr.Sort.data: {==}; \{Dr.Sort.num: \{Nt.Num.nat: {==}; \{Nt.Num.u32: {==}; \{Nt.Num.word: n => nat.same(n); \{}}}}; \{}}}}} : @so2: Dr.Sort -> R.True(Dr.Sort.is_eq(so2, so2))}(Dr.Ctor.sort(Nt.Special.of(k), as, t))
     case Dr.Node.any{} Dr.Sort.any{}:
       {==}
     case Dr.Node.any{} Dr.Sort.free{}:
@@ -485,19 +443,15 @@ def cons.use(m: Maybe<&2, Fl.Val>, n: Maybe<&2, Fl.Val>, -G: Fl.Val -> Type, -v:
     case None{} _:
       K.none.some(Fl.Val, G(v), v, h)
 
-def atoms.one(-a: Fl.Atom, -E: D.Env, -env: Fl.Val, -us: Fl.Val, -ys: Cd.Val, -u: Fl.Val, -v: Cd.Val, h: {Fl.Val.nil{} == us : Fl.Val}, d: R.Is(D.Val.den(E, us), ys), e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, f: R.Is(D.Val.den(E, u), v)) ->
-  R.Atoms.are(E, env, [a], Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v)):
-  +h2 = h
-  %K.some.inj(Cd.Val, Cd.Val.nil{}, ys, (%Equal.sym(Fl.Val, Fl.Val.nil{}, us, h2) : R.Is(D.Val.den(E, _), ys); d)) : R.Atoms.are(E, env, [a], Fl.Val.snoc(us, u), Cd.Val.snoc(_, v))
-  %h2 : R.Atoms.are(E, env, [a], Fl.Val.snoc(_, u), Cd.Val.con{v, Cd.Val.nil{}})
-  are.con(a, Nil{}, E, env, u, Fl.Val.nil{}, v, Cd.Val.nil{}, e, f, ({==}, {==}))
-
 # one more value at the end of a list
 def atoms.snoc(bs: List<&2, Fl.Atom>, +a: Fl.Atom, +E: D.Env, +env: Fl.Val, +us: Fl.Val, +ys: Cd.Val, +u: Fl.Val, +v: Cd.Val, h: {Fl.Atom.vals(env, bs) == Some{us} : Maybe<&2, Fl.Val>}, d: R.Is(D.Val.den(E, us), ys),
   +e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, +f: R.Is(D.Val.den(E, u), v)) -> R.Atoms.are(E, env, List.append(&2, Fl.Atom, bs, [a]), Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v)):
   match bs:
     case Nil{}:
-      atoms.one(a, E, env, us, ys, u, v, K.some.inj(Fl.Val, Fl.Val.nil{}, us, h), d, e, f)
+      +h2 = K.some.inj(Fl.Val, Fl.Val.nil{}, us, h)
+      %K.some.inj(Cd.Val, Cd.Val.nil{}, ys, (%Equal.sym(Fl.Val, Fl.Val.nil{}, us, h2) : R.Is(D.Val.den(E, _), ys); d)) : R.Atoms.are(E, env, [a], Fl.Val.snoc(us, u), Cd.Val.snoc(_, v))
+      %h2 : R.Atoms.are(E, env, [a], Fl.Val.snoc(_, u), Cd.Val.con{v, Cd.Val.nil{}})
+      are.con(a, Nil{}, E, env, u, Fl.Val.nil{}, v, Cd.Val.nil{}, e, f, ({==}, {==}))
     case Con{+b, +rest}:
       {cons.use(Fl.Atom.val(env, b), Fl.Atom.vals(env, rest), us0 => R.Is(D.Val.den(E, us0), ys) -> R.Atoms.are(E, env, Con{b, List.append(&2, Fl.Atom, rest, [a])}, Fl.Val.snoc(us0, u), Cd.Val.snoc(ys, v)), us, h,
         u1 => us1 => i => j => d2 => N.cons.use(D.Val.den(E, u1), D.Val.den(E, us1), ys0 => R.Atoms.are(E, env, Con{b, List.append(&2, Fl.Atom, rest, [a])}, Fl.Val.con{u1, Fl.Val.snoc(us1, u)}, Cd.Val.snoc(ys0, v)), ys, d2,
@@ -524,16 +478,6 @@ def terms.snoc(ys: Cd.Val, +v: Cd.Val, +h: R.True(Ks.Val.are_terms(ys)), +t: R.T
       K.ff(R.True(Ks.Val.are_terms(Cd.Val.con{v, Cd.Val.nil{}})), h)
     case Cd.Val.pap{_, _, _}:
       K.ff(R.True(Ks.Val.are_terms(Cd.Val.con{v, Cd.Val.nil{}})), h)
-
-# the hole stays the first name
-def hole.none(hole: Bool, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, es: List<&2, Dr.Ent>, h: R.True(Bool.or(Bool.not(hole), D.Ents.hole(es)))) -> R.True(Bool.or(Bool.not(hole), D.Ents.hole(Con{Dr.Ent{None{}, nd, so, up}, es}))):
-  match hole es:
-    case False{} _:
-      {==}
-    case True{} Nil{}:
-      K.ff(R.True(D.Ents.hole([Dr.Ent{None{}, nd, so, up}])), h)
-    case True{} Con{_, _}:
-      h
 
 def hole.loc(hole: Bool, n: Nat, so: Dr.Sort, -up: Maybe<&2, Nat>, es: List<&2, Dr.Ent>, h: R.True(Bool.or(Bool.not(hole), D.Ents.hole(es)))) ->
   R.True(Bool.or(Bool.not(hole), D.Ents.hole(Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, up}, es}))):
@@ -562,18 +506,6 @@ def tab.eval(-es: Dr.Ix, -m: Nat, -n: Nat, -hole: Bool, -kd: List<&2, Cd.Def>, -
   ((e, _), _) = h
   e
 
-# a name that is not built: its node makes y of the names before it. es: the list of the trie ix, and right whether it is right
-def none.list(+es: List<&2, Dr.Ent>, +ix: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +nd: Dr.Node, +so: Dr.Sort, +y: Cd.Val, h: TabIs.of(es, D.Ents.are_right(ix, m, n), m, n, hole, kd, us, ys, p), g: R.Is(D.Node.den(kd, p, nd), y)) ->
-  TabIs.of(Con{Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), None{}}, es}, Bool.and(Dr.Sort.is_eq(Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Node.sort(nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Tab{ix, m, n})), D.Ents.are_right(ix, m, n)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y})):
-  ((e1, (e2, (e3, e4))), (a, (b, c))) = h
-  (((%e1 : {D.Rho.snoc(p, Some{y}) == D.Rho.snoc(_, D.Node.den(kd, _, nd)) : D.Rho()};
-        (%Equal.sym(Maybe<&2, Cd.Val>, D.Node.den(kd, p, nd), Some{y}, g) : {D.Rho.snoc(p, Some{y}) == D.Rho.snoc(p, _) : D.Rho()}; {==})),
-      (Equal.trans(Nat, 1n+m, 1n+D.Rho.length(p), D.Rho.length(D.Rho.snoc(p, Some{y})), Equal.cong(Nat, Nat, i => 1n+i, m, D.Rho.length(p), e2),
-          Equal.sym(Nat, D.Rho.length(D.Rho.snoc(p, Some{y})), 1n+D.Rho.length(p), N.rho.snoc.length(p, Some{y}))),
-        (e3, e4))),
-    (K.and.i(Dr.Sort.is_eq(Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Node.sort(nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), Dr.Tab{ix, m, n})), D.Ents.are_right(ix, m, n), sort.again(nd, so, Dr.Tab{ix, m, n}), a),
-      (hole.none(hole, nd, Dr.Node.sort(nd, so, Dr.Tab{ix, m, n}), None{}, es, b), c)))
-
 def tab.none(+es: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +nd: Dr.Node, +so: Dr.Sort, +y: Cd.Val, h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), g: R.Is(D.Node.den(kd, p, nd), y)) ->
   TabIs(Dr.Tab.add(Dr.Tab{es, m, n}, Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}}), hole, kd, us, ys, D.Rho.snoc(p, Some{y})):
   +e = {Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}} : Dr.Ent}
@@ -585,7 +517,7 @@ def tab.none(+es: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, -
     TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Dr.Sort.is_eq(so2, _), D.Ents.are_right(Dr.Ix.set(es, m, e), m, n)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
   %Equal.sym(Bool, D.Ents.are_right(Dr.Ix.set(es, m, e), m, n), D.Ents.are_right(es, m, n), Tv.right.agree(Dr.Ix.set(es, m, e), es, m, n, Tv.agree.set(es, m, e, m, Wk.le.refl(m)))) :
     TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Dr.Sort.is_eq(so2, Dr.Node.sort(nd, so2, Dr.Tab{es, m, n})), _), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))
-  none.list(D.Ix.list(es, m), es, m, n, hole, kd, us, ys, p, nd, so, y, h, g)
+  {\{Tuple: \{Tuple: e1 => \{Tuple: e2 => \{Tuple: e3 => e4 => \{Tuple: a => \{Tuple: b => c => (((%e1 : {D.Rho.snoc(p, Some{y}) == D.Rho.snoc(_, D.Node.den(kd, _, nd)) : D.Rho()}; (%Equal.sym(Maybe<&2, Cd.Val>, D.Node.den(kd, p, nd), Some{y}, g) : {D.Rho.snoc(p, Some{y}) == D.Rho.snoc(p, _) : D.Rho()}; {==})), (Equal.trans(Nat, 1n+m, 1n+D.Rho.length(p), D.Rho.length(D.Rho.snoc(p, Some{y})), Equal.cong(Nat, Nat, i => 1n+i, m, D.Rho.length(p), e2), Equal.sym(Nat, D.Rho.length(D.Rho.snoc(p, Some{y})), 1n+D.Rho.length(p), N.rho.snoc.length(p, Some{y}))), (e3, e4))), (K.and.i(Dr.Sort.is_eq(Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), Dr.Node.sort(nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), Dr.Tab{es, m, n})), D.Ents.are_right(es, m, n), sort.again(nd, so, Dr.Tab{es, m, n}), a), ({\{False: _ => h2 => {==}; \{True: \{Nil: h2 => K.ff(R.True(D.Ents.hole([Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}}])), h2); \{Con: _ => _ => h2 => h2; \{}}}; \{}}} : @hole2: Bool -> @es2: List<&2, Dr.Ent> -> @h2: R.True(Bool.or(Bool.not(hole2), D.Ents.hole(es2))) -> R.True(Bool.or(Bool.not(hole2), D.Ents.hole(Con{Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}}, es2})))}(hole, D.Ix.list(es, m), b), c))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h3: TabIs.of(D.Ix.list(es, m), D.Ents.are_right(es, m, n), m, n, hole, kd, us, ys, p) -> TabIs.of(Con{Dr.Ent{None{}, nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), None{}}, D.Ix.list(es, m)}, Bool.and(Dr.Sort.is_eq(Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), Dr.Node.sort(nd, Dr.Node.sort(nd, so, Dr.Tab{es, m, n}), Dr.Tab{es, m, n})), D.Ents.are_right(es, m, n)), 1n+m, n, hole, kd, us, ys, D.Rho.snoc(p, Some{y}))}(h)
 
 # what the names stand for once the block gets the value v too
 def Next(es: List<&2, Dr.Ent>, hole: Bool, kd: List<&2, Cd.Def>, ys: Cd.Val, +v: Cd.Val) -> D.Rho():
@@ -597,35 +529,6 @@ def next.length(+es: List<&2, Dr.Ent>, +hole: Bool, +kd: List<&2, Cd.Def>, +ys: 
     Equal.trans(Nat, m, D.Rho.length(D.Ents.eval(kd, es, Stand(hole, ys))), List.length(&2, Dr.Ent, es), (%e1 : {m == D.Rho.length(_) : Nat}; e2), eval.length(es, kd, Stand(hole, ys))),
     Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, es, Stand(hole, Cd.Val.snoc(ys, v)))), List.length(&2, Dr.Ent, es), eval.length(es, kd, Stand(hole, Cd.Val.snoc(ys, v)))))
 
-def stand.last(+hole: Bool, +ys: Cd.Val, +v: Cd.Val, -n: Nat, e: {n == D.Rho.length(Stand(hole, ys)) : Nat}) -> {D.Rho.at(Stand(hole, Cd.Val.snoc(ys, v)), n) == Some{v} : Maybe<&2, Cd.Val>}:
-  %Equal.sym(Nat, n, D.Rho.length(Stand(hole, ys)), e) : {D.Rho.at(Stand(hole, Cd.Val.snoc(ys, v)), _) == Some{v} : Maybe<&2, Cd.Val>}
-  %Equal.sym(D.Rho(), Stand(hole, Cd.Val.snoc(ys, v)), D.Rho.snoc(Stand(hole, ys), Some{v}), stand.snoc(hole, ys, v)) : {D.Rho.at(_, D.Rho.length(Stand(hole, ys))) == Some{v} : Maybe<&2, Cd.Val>}
-  N.rho.last(Stand(hole, ys), Some{v})
-
-# a name for the next value u, which is v in K
-def loc.list(+es: List<&2, Dr.Ent>, +ix: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +so: Dr.Sort, +u: Fl.Val, +v: Cd.Val, h: TabIs.of(es, D.Ents.are_right(ix, m, n), m, n, hole, kd, us, ys, p), k: R.True(D.Sort.has(so, Some{u}))) ->
-  TabIs.of(Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, es}, Bool.and(Nat.is_eq(1n+n, 1n+n), D.Ents.are_right(ix, m, n)), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(es, hole, kd, ys, v)):
-  ((e1, (e2, (+e3, e5))), (a, (b, c))) = h
-  +e4 = {e5 : {n == D.Rho.length(Stand(hole, ys)) : Nat}}
-  (((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(Stand(hole, Cd.Val.snoc(ys, v)), n), Some{v}, stand.last(hole, ys, v, n, e4))
-          : {Next(es, hole, kd, ys, v) == D.Rho.snoc(D.Ents.eval(kd, es, Stand(hole, Cd.Val.snoc(ys, v))), _) : D.Rho()}; {==}),
-      (Equal.trans(Nat, 1n+m, 1n+D.Rho.length(D.Ents.eval(kd, es, Stand(hole, Cd.Val.snoc(ys, v)))), D.Rho.length(Next(es, hole, kd, ys, v)),
-          Equal.cong(Nat, Nat, i => 1n+i, m, D.Rho.length(D.Ents.eval(kd, es, Stand(hole, Cd.Val.snoc(ys, v)))), next.length(es, hole, kd, ys, v, m, p, e1, e2)),
-          Equal.sym(Nat, D.Rho.length(Next(es, hole, kd, ys, v)), 1n+D.Rho.length(D.Ents.eval(kd, es, Stand(hole, Cd.Val.snoc(ys, v)))), N.rho.snoc.length(D.Ents.eval(kd, es, Stand(hole, Cd.Val.snoc(ys, v))), Some{v}))),
-        ((%Equal.sym(Fl.Val, Gets(hole, Fl.Val.snoc(us, u)), Fl.Val.snoc(Gets(hole, us), u), gets.snoc(hole, us, u)) : {1n+n == Fl.Val.length(_) : Nat};
-            Equal.trans(Nat, 1n+n, 1n+Fl.Val.length(Gets(hole, us)), Fl.Val.length(Fl.Val.snoc(Gets(hole, us), u)), Equal.cong(Nat, Nat, i => 1n+i, n, Fl.Val.length(Gets(hole, us)), e3),
-              Equal.sym(Nat, Fl.Val.length(Fl.Val.snoc(Gets(hole, us), u)), 1n+Fl.Val.length(Gets(hole, us)), K.snoc.length(Gets(hole, us), u)))),
-          (%Equal.sym(D.Rho(), Stand(hole, Cd.Val.snoc(ys, v)), D.Rho.snoc(Stand(hole, ys), Some{v}), stand.snoc(hole, ys, v)) : {1n+n == D.Rho.length(_) : Nat};
-            Equal.trans(Nat, 1n+n, 1n+D.Rho.length(Stand(hole, ys)), D.Rho.length(D.Rho.snoc(Stand(hole, ys), Some{v})), Equal.cong(Nat, Nat, i => 1n+i, n, D.Rho.length(Stand(hole, ys)), e4),
-              Equal.sym(Nat, D.Rho.length(D.Rho.snoc(Stand(hole, ys), Some{v})), 1n+D.Rho.length(Stand(hole, ys)), N.rho.snoc.length(Stand(hole, ys), Some{v}))))))),
-    (K.and.i(Nat.is_eq(n, n), D.Ents.are_right(ix, m, n), nat.same(n), a),
-      (hole.loc(hole, n, so, None{}, es, b),
-        (%Equal.sym(Fl.Val, Gets(hole, Fl.Val.snoc(us, u)), Fl.Val.snoc(Gets(hole, us), u), gets.snoc(hole, us, u)) : R.True(Bool.and(D.Sort.has(so, Fl.Val.at(_, n)), D.Ents.fit(es, _)));
-          K.and.i(D.Sort.has(so, Fl.Val.at(Fl.Val.snoc(Gets(hole, us), u), n)), D.Ents.fit(es, Fl.Val.snoc(Gets(hole, us), u)),
-            (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(Fl.Val.snoc(Gets(hole, us), u), n), Some{u}, (%Equal.sym(Nat, n, Fl.Val.length(Gets(hole, us)), e3) : {Fl.Val.at(Fl.Val.snoc(Gets(hole, us), u), _) == Some{u} : Maybe<&2, Fl.Val>}; at.last(Gets(hole, us), u)))
-                : R.True(D.Sort.has(so, _)); k),
-            fit.grow(es, Gets(hole, us), Fl.Val.snoc(Gets(hole, us), u), K.snoc.more(Gets(hole, us), u), c))))))
-
 def tab.loc(+es: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, +p: D.Rho(), +so: Dr.Sort, +u: Fl.Val, +v: Cd.Val, h: TabIs(Dr.Tab{es, m, n}, hole, kd, us, ys, p), k: R.True(D.Sort.has(so, Some{u}))) ->
   TabIs(Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, None{}), hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v)):
   +e = {Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}} : Dr.Ent}
@@ -634,7 +537,7 @@ def tab.loc(+es: Dr.Ix, +m: Nat, +n: Nat, +hole: Bool, +kd: List<&2, Cd.Def>, +u
     TabIs.of(Con{e, D.Ix.list(es, m)}, D.Ent.right(_, Dr.Ix.set(es, m, e), m, 1n+n, j => D.Ents.are_right(Dr.Ix.set(es, m, e), m, j)), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
   %Equal.sym(Bool, D.Ents.are_right(Dr.Ix.set(es, m, e), m, n), D.Ents.are_right(es, m, n), Tv.right.agree(Dr.Ix.set(es, m, e), es, m, n, Tv.agree.set(es, m, e, m, Wk.le.refl(m)))) :
     TabIs.of(Con{e, D.Ix.list(es, m)}, Bool.and(Nat.is_eq(1n+n, 1n+n), _), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))
-  loc.list(D.Ix.list(es, m), es, m, n, hole, kd, us, ys, p, so, u, v, h, k)
+  {\{Tuple: \{Tuple: e1 => \{Tuple: e2 => \{Tuple: +e3 => e5 => \{Tuple: a => \{Tuple: b => c => (+e4 = {e5 : {n == D.Rho.length(Stand(hole, ys)) : Nat}}; (((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(Stand(hole, Cd.Val.snoc(ys, v)), n), Some{v}, (%Equal.sym(Nat, n, D.Rho.length(Stand(hole, ys)), e4) : {D.Rho.at(Stand(hole, Cd.Val.snoc(ys, v)), _) == Some{v} : Maybe<&2, Cd.Val>}; %Equal.sym(D.Rho(), Stand(hole, Cd.Val.snoc(ys, v)), D.Rho.snoc(Stand(hole, ys), Some{v}), stand.snoc(hole, ys, v)) : {D.Rho.at(_, D.Rho.length(Stand(hole, ys))) == Some{v} : Maybe<&2, Cd.Val>}; N.rho.last(Stand(hole, ys), Some{v}))) : {Next(D.Ix.list(es, m), hole, kd, ys, v) == D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, Cd.Val.snoc(ys, v))), _) : D.Rho()}; {==}), (Equal.trans(Nat, 1n+m, 1n+D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, Cd.Val.snoc(ys, v)))), D.Rho.length(Next(D.Ix.list(es, m), hole, kd, ys, v)), Equal.cong(Nat, Nat, i => 1n+i, m, D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, Cd.Val.snoc(ys, v)))), next.length(D.Ix.list(es, m), hole, kd, ys, v, m, p, e1, e2)), Equal.sym(Nat, D.Rho.length(Next(D.Ix.list(es, m), hole, kd, ys, v)), 1n+D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, Cd.Val.snoc(ys, v)))), N.rho.snoc.length(D.Ents.eval(kd, D.Ix.list(es, m), Stand(hole, Cd.Val.snoc(ys, v))), Some{v}))), ((%Equal.sym(Fl.Val, Gets(hole, Fl.Val.snoc(us, u)), Fl.Val.snoc(Gets(hole, us), u), gets.snoc(hole, us, u)) : {1n+n == Fl.Val.length(_) : Nat}; Equal.trans(Nat, 1n+n, 1n+Fl.Val.length(Gets(hole, us)), Fl.Val.length(Fl.Val.snoc(Gets(hole, us), u)), Equal.cong(Nat, Nat, i => 1n+i, n, Fl.Val.length(Gets(hole, us)), e3), Equal.sym(Nat, Fl.Val.length(Fl.Val.snoc(Gets(hole, us), u)), 1n+Fl.Val.length(Gets(hole, us)), K.snoc.length(Gets(hole, us), u)))), (%Equal.sym(D.Rho(), Stand(hole, Cd.Val.snoc(ys, v)), D.Rho.snoc(Stand(hole, ys), Some{v}), stand.snoc(hole, ys, v)) : {1n+n == D.Rho.length(_) : Nat}; Equal.trans(Nat, 1n+n, 1n+D.Rho.length(Stand(hole, ys)), D.Rho.length(D.Rho.snoc(Stand(hole, ys), Some{v})), Equal.cong(Nat, Nat, i => 1n+i, n, D.Rho.length(Stand(hole, ys)), e4), Equal.sym(Nat, D.Rho.length(D.Rho.snoc(Stand(hole, ys), Some{v})), 1n+D.Rho.length(Stand(hole, ys)), N.rho.snoc.length(Stand(hole, ys), Some{v}))))))), (K.and.i(Nat.is_eq(n, n), D.Ents.are_right(es, m, n), nat.same(n), a), (hole.loc(hole, n, so, None{}, D.Ix.list(es, m), b), (%Equal.sym(Fl.Val, Gets(hole, Fl.Val.snoc(us, u)), Fl.Val.snoc(Gets(hole, us), u), gets.snoc(hole, us, u)) : R.True(Bool.and(D.Sort.has(so, Fl.Val.at(_, n)), D.Ents.fit(D.Ix.list(es, m), _))); K.and.i(D.Sort.has(so, Fl.Val.at(Fl.Val.snoc(Gets(hole, us), u), n)), D.Ents.fit(D.Ix.list(es, m), Fl.Val.snoc(Gets(hole, us), u)), (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(Fl.Val.snoc(Gets(hole, us), u), n), Some{u}, (%Equal.sym(Nat, n, Fl.Val.length(Gets(hole, us)), e3) : {Fl.Val.at(Fl.Val.snoc(Gets(hole, us), u), _) == Some{u} : Maybe<&2, Fl.Val>}; at.last(Gets(hole, us), u))) : R.True(D.Sort.has(so, _)); k), fit.grow(D.Ix.list(es, m), Gets(hole, us), Fl.Val.snoc(Gets(hole, us), u), K.snoc.more(Gets(hole, us), u), c))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: TabIs.of(D.Ix.list(es, m), D.Ents.are_right(es, m, n), m, n, hole, kd, us, ys, p) -> TabIs.of(Con{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, D.Ix.list(es, m)}, Bool.and(Nat.is_eq(1n+n, 1n+n), D.Ents.are_right(es, m, n)), 1n+m, 1n+n, hole, kd, Fl.Val.snoc(us, u), Cd.Val.snoc(ys, v), Next(D.Ix.list(es, m), hole, kd, ys, v))}(h)
 
 # and what they stood for before
 def tab.loc.less(+es: List<&2, Dr.Ent>, +hole: Bool, +kd: List<&2, Cd.Def>, +ys: Cd.Val, +v: Cd.Val, -p: D.Rho(), e1: {p == D.Ents.eval(kd, es, Stand(hole, ys)) : D.Rho()}) -> L.Less(p, Next(es, hole, kd, ys, v)):

@@ -183,13 +183,9 @@ def room.in.slot(+m: Mm.Buffers, +top: Nat, +k: Nat, hr: Room(m, top), hlt: L.Le
      Nu.lt.yes(1n+Nat.double(k), Q.times2(14n, q), Nu.small(30n, 1n+Nat.double(k), {==}, f30_1), f32q, le1)))) : W.In(m, 0, U32.add(St.At(k), 1))}
   (in0, in1)
 
-def room.can.of(+m: Mm.Buffers, +k: Nat, +lo: U32, +hi: U32, h: K.P2(W.In(m, 0, St.At(k)), W.In(m, 0, U32.add(St.At(k), 1)))) -> W.Can.two(m, 0, St.At(k), lo, hi):
-  (in0, in1) = h
-  W.puts.can(m, 0, St.At(k), lo, hi, in0, in1)
-
 # LAW: writing a 64-bit word to any slot k < Frame.end(top) in buffer 0 succeeds
 def room.can(+m: Mm.Buffers, +top: Nat, +k: Nat, +lo: U32, +hi: U32, hr: Room(m, top), hlt: L.Le(1n+k, Frame.end(top))) -> W.Can.two(m, 0, St.At(k), lo, hi):
-  room.can.of(m, k, lo, hi, room.in.slot(m, top, k, hr, hlt))
+  {\{Tuple: in0 => in1 => W.puts.can(m, 0, St.At(k), lo, hi, in0, in1); \{}} : @h2: K.P2(W.In(m, 0, St.At(k)), W.In(m, 0, U32.add(St.At(k), 1))) -> W.Can.two(m, 0, St.At(k), lo, hi)}(room.in.slot(m, top, k, hr, hlt))
 
 # Frame bounds
 # ------------

@@ -43,6 +43,7 @@ import ./den.bend as D
 import ./call_on.bend as O
 import ./call_num.bend as Nu
 import ./whole_prim.bend as Wp
+import ../../../Shared/proofs/split.bend as Sz
 
 # From Eval to K
 # --------------
@@ -124,47 +125,13 @@ def args.wf(xs: List<&2, El.Arg>, -kd: List<&2, Cd.Def>) -> Kc.Wf(Ca.dl(xs), kd,
     case Con{El.Arg{_, +x}, +rest}:
       (Unit{}, (Bo.data.wf(x, kd), args.wf(rest, kd)))
 
-def find.df.if(b: Bool, +d0: Cd.Def, -r: Unit -> Maybe<&2, Cd.Def>, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, p0: Kc.Df(d0, kd),
-  pr: {r(Unit{}) == Some{Cd.Def.fun{k, d, c}} : Maybe<&2, Cd.Def>} -> Kc.Kd(c, kd, [Kc.Sort.list{}], Kc.Sort.term{}),
-  h: {Cd.Def.find.if(b, d0, r) == Some{Cd.Def.fun{k, d, c}} : Maybe<&2, Cd.Def>}) -> Kc.Kd(c, kd, [Kc.Sort.list{}], Kc.Sort.term{}):
-  match b:
-    case True{}:
-      (%Equal.cong(Maybe<&2, Cd.Def>, Cd.Def, z => Bw.Maybe.get(z, d0), Some{d0}, Some{Cd.Def.fun{k, d, c}}, h) : Kc.Df(_, kd); p0)
-    case False{}:
-      pr(h)
-
 def find.df(ds: List<&2, Cd.Def>, +kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>, +d: Bool, +c: Cd.Code, p: Kc.Dfs(ds, kd), h: {Cd.Def.find(ds, k) == Some{Cd.Def.fun{k, d, c}} : Maybe<&2, Cd.Def>}) -> Kc.Kd(c, kd, [Kc.Sort.list{}], Kc.Sort.term{}):
   match ds:
     case Nil{}:
       K.ff(Kc.Kd(c, kd, [Kc.Sort.list{}], Kc.Sort.term{}), Equal.cong(Maybe<&2, Cd.Def>, Bool, z => Bw.Maybe.is(z), None{}, Some{Cd.Def.fun{k, d, c}}, h))
     case Con{+d0, +rest}:
       (p0, pr) = p
-      find.df.if(Sd.Name.is_eq(Cd.Def.name(d0), k), d0, u => Cd.Def.find(rest, k), kd, k, d, c, p0, h1 => find.df(rest, kd, k, d, c, pr, h1), h)
-
-def end.on.by(fd: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +xs: Cd.Val, +r: Cd.Val, +kf: List<&2, Cd.Frame>, +j: Nat, +c: Cd.Code,
-  +ff: {Cd.Def.find(Nv.Book.code(ds), k) == Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}} : Maybe<&2, Cd.Def>},
-  e0: {Cd.State.run(j, Nv.Book.code(ds), Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}) == Cd.Step.done{r} : Cd.Step},
-  hx: Wp.Whole(xs), hr: Wp.Whole(r), wx: Kc.Wf(xs, Nv.Book.code(ds), Kc.Shape.one{Kc.Sort.list{}})) ->
-  O.Gets(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Cd.Step.call(Cd.Def.find(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), k), xs, kf), r, kf):
-  match fd:
-    case False{}:
-      +kd = Nv.Book.code(ds)
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), kd, Bw.code.plain(ds, Nv.Sigs.of(ds))) : O.Gets(_, Cd.Step.call(Cd.Def.find(_, k), xs, kf), r, kf)
-      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(kd, k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}}, ff) : O.Gets(kd, Cd.Step.call(_, xs, kf), r, kf)
-      O.gets.on(j, kd, Cd.State{c, P.en1(xs), Nil{}}, r, kf, e0)
-    case True{}:
-      +kd = Nv.Book.code(ds)
-      %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), W.Defs.whole(kd), Bw.code.whole(ds, Nv.Sigs.of(ds))) : O.Gets(_, Cd.Step.call(Cd.Def.find(_, k), xs, kf), r, kf)
-      +ff2 = {Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Wp.Def.may(Cd.Def.find(kd, k)), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}},
-        Wp.find.whole(kd, k), Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, z => Wp.Def.may(z), Cd.Def.find(kd, k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}}, ff)) : {Cd.Def.find(W.Defs.whole(kd), k) == Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}} : Maybe<&2, Cd.Def>}}
-      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}}, ff2) : O.Gets(W.Defs.whole(kd), Cd.Step.call(_, xs, kf), r, kf)
-      +wp = {([Kc.Sort.list{}], Kc.Sort.term{}, (wx, Unit{}), find.df(kd, kd, k, Nv.Term.is_dead_fun(v), c, Bo.book.k(ds), ff), {==}) : Kc.Wp(Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, kd)}
-      +ew = {Equal.trans(Cd.Step, Cd.State.run(j, W.Defs.whole(kd), W.Step.whole(Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}})), W.Step.whole(Cd.State.run(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}})), Cd.Step.done{W.Val.all(r)},
-        Wp.run.whole(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, Bo.book.k(ds), wp),
-        Equal.cong(Cd.Step, Cd.Step, z => W.Step.whole(z), Cd.State.run(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}), Cd.Step.done{r}, e0)) :
-        {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{W.Val.all(xs), Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{W.Val.all(r)} : Cd.Step}}
-      +ew2 = {(%hx : {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{_, Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{r} : Cd.Step}; (%hr : {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{W.Val.all(xs), Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{_} : Cd.Step}; ew)) : {Cd.State.run(j, W.Defs.whole(kd), Cd.Step.next{Cd.State{Cd.Code.whole(c), P.en1(xs), Nil{}}}) == Cd.Step.done{r} : Cd.Step}}
-      O.gets.on(j, W.Defs.whole(kd), Cd.State{Cd.Code.whole(c), P.en1(xs), Nil{}}, r, kf, ew2)
+      Sz.bool(Sd.Name.is_eq(Cd.Def.name(d0), k), b => @h2: {Cd.Def.find.if(b, d0, u => Cd.Def.find(rest, k)) == Some{Cd.Def.fun{k, d, c}} : Maybe<&2, Cd.Def>} -> Kc.Kd(c, kd, [Kc.Sort.list{}], Kc.Sort.term{}), h2 => (%Equal.cong(Maybe<&2, Cd.Def>, Cd.Def, z2 => Bw.Maybe.get(z2, d0), Some{d0}, Some{Cd.Def.fun{k, d, c}}, h2) : Kc.Df(_, kd); p0), h2 => find.df(rest, kd, k, d, c, pr, h2))(h)
 
 def end.on(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +xs: Cd.Val, +r: Cd.Val, +kf: List<&2, Cd.Frame>, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +ht: {Nv.Term.is_fun(v) == True{} : Bool}, +G: Nat,
   hx: Wp.Whole(xs), hr: Wp.Whole(r), wx: Kc.Wf(xs, Nv.Book.code(ds), Kc.Shape.one{Kc.Sort.list{}}),
@@ -175,7 +142,7 @@ def end.on(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +xs: Cd.V
   +ff = {Sg.find.fun(ds, k, v, hb, ht) : {Cd.Def.find(kd, k) == Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}} : Maybe<&2, Cd.Def>}}
   +e0 = {K.run.of(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, Cd.Step.done{r}, w,
     (%ff : {K.path(j, kd, Cd.Step.call(_, xs, Nil{})) == K.At{Cd.Step.done{r}, w} : K.At}; ej : {K.path(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}) == K.At{Cd.Step.done{r}, w} : K.At})) : {Cd.State.run(j, kd, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}) == Cd.Step.done{r} : Cd.Step}}
-  end.on.by(Bw.Book.found(ds), ds, k, v, xs, r, kf, j, c, ff, e0, hx, hr, wx)
+  Sz.bool(Bw.Book.found(ds), fd => O.Gets(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), Cd.Step.call(Cd.Def.find(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), k), xs, kf), r, kf), (+kd2 = Nv.Book.code(ds); %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, True{}, Nv.Sigs.of(ds)), W.Defs.whole(kd2), Bw.code.whole(ds, Nv.Sigs.of(ds))) : O.Gets(_, Cd.Step.call(Cd.Def.find(_, k), xs, kf), r, kf); +ff2 = {Equal.trans(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd2), k), Wp.Def.may(Cd.Def.find(kd2, k)), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}}, Wp.find.whole(kd2, k), Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, Cd.Def>, z => Wp.Def.may(z), Cd.Def.find(kd2, k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}}, ff)) : {Cd.Def.find(W.Defs.whole(kd2), k) == Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}} : Maybe<&2, Cd.Def>}}; %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(W.Defs.whole(kd2), k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.whole(c)}}, ff2) : O.Gets(W.Defs.whole(kd2), Cd.Step.call(_, xs, kf), r, kf); +wp = {([Kc.Sort.list{}], Kc.Sort.term{}, (wx, Unit{}), find.df(kd2, kd2, k, Nv.Term.is_dead_fun(v), c, Bo.book.k(ds), ff), {==}) : Kc.Wp(Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, kd2)}; +ew = {Equal.trans(Cd.Step, Cd.State.run(j, W.Defs.whole(kd2), W.Step.whole(Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}})), W.Step.whole(Cd.State.run(j, kd2, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}})), Cd.Step.done{W.Val.all(r)}, Wp.run.whole(j, kd2, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}, Bo.book.k(ds), wp), Equal.cong(Cd.Step, Cd.Step, z => W.Step.whole(z), Cd.State.run(j, kd2, Cd.Step.next{Cd.State{c, P.en1(xs), Nil{}}}), Cd.Step.done{r}, e0)) : {Cd.State.run(j, W.Defs.whole(kd2), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{W.Val.all(xs), Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{W.Val.all(r)} : Cd.Step}}; +ew2 = {(%hx : {Cd.State.run(j, W.Defs.whole(kd2), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{_, Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{r} : Cd.Step}; (%hr : {Cd.State.run(j, W.Defs.whole(kd2), Cd.Step.next{Cd.State{Cd.Code.whole(c), Cd.Val.con{W.Val.all(xs), Cd.Val.nil{}}, Nil{}}}) == Cd.Step.done{_} : Cd.Step}; ew)) : {Cd.State.run(j, W.Defs.whole(kd2), Cd.Step.next{Cd.State{Cd.Code.whole(c), P.en1(xs), Nil{}}}) == Cd.Step.done{r} : Cd.Step}}; O.gets.on(j, W.Defs.whole(kd2), Cd.State{Cd.Code.whole(c), P.en1(xs), Nil{}}, r, kf, ew2)), (+kd2 = Nv.Book.code(ds); %Equal.sym(List<&2, Cd.Def>, Bw.Defs.code(ds, False{}, Nv.Sigs.of(ds)), kd2, Bw.code.plain(ds, Nv.Sigs.of(ds))) : O.Gets(_, Cd.Step.call(Cd.Def.find(_, k), xs, kf), r, kf); %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(kd2, k), Some{Cd.Def.fun{k, Nv.Term.is_dead_fun(v), c}}, ff) : O.Gets(kd2, Cd.Step.call(_, xs, kf), r, kf); O.gets.on(j, kd2, Cd.State{c, P.en1(xs), Nil{}}, r, kf, e0)))
 
 def gives.run(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +xs: List<&2, El.Arg>, +u: Bk.Term, +kf: List<&2, Cd.Frame>, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +ht: {Nv.Term.is_fun(v) == True{} : Bool},
   hc: S.Few(Ca.len(xs), v), +hx: {is.q1(Con{El.Arg{q, a}, xs}) == True{} : Bool}, +du: Nu.Dat(u), h: Ps.Gives(ds, k, Con{El.Arg{q, a}, xs}, u)) -> O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), Ca.dl(Con{El.Arg{q, a}, xs}), kf), Sp.Val.of(u), kf):
@@ -190,16 +157,6 @@ def gives.on(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +x: El.
   match x:
     case El.Arg{+q, +a}:
       gives.run(ds, k, v, q, a, xs, u, kf, hb, ht, hc, hx, du, h)
-
-# The body of a primitive
-# -----------------------
-
-def bod.same(m: Maybe<Bk.Def>) -> {Pc.bod(m) == Gh.bod(m) : Maybe<Bk.Term>}:
-  match m:
-    case None{}:
-      {==}
-    case Some{Bk.Def{_, _, _, _}}:
-      {==}
 
 # Through a swap
 # --------------
@@ -539,19 +496,10 @@ def is_fun.ren(+r: Pm.Ren, +ok: Rn.Ok(r), t: Bk.Term) -> {Nv.Term.is_fun(Pm.Term
     case Bk.Term.Rwt{_, +P, _}:
       {==}
 
-def args.of(b: Bool, +r: Pm.Ren, +v: Bk.Term) -> {Fc.Def.args(b, Pm.Term.ren(r, v)) == Fc.Def.args(b, v) : List<&2, Bool>}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, Nv.Term.dead_at(Pm.Term.ren(r, v), 0n), Nv.Term.dead_at(v, 0n), dead.ren(r, v, 0n)) : {Fc.Flags.first(_, Fc.Term.flags(Pm.Term.ren(r, v))) == Fc.Def.args(b, v) : List<&2, Bool>}
-      %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, v)), Fc.Term.flags(v), flags.ren(r, v)) : {Fc.Flags.first(Nv.Term.dead_at(v, 0n), _) == Fc.Def.args(b, v) : List<&2, Bool>}
-      {==}
-    case False{}:
-      {==}
-
 # FACT: the arguments that a def takes are the same through a swap
 def args.ren(+r: Pm.Ren, +ok: Rn.Ok(r), +v: Bk.Term) -> {Fc.Def.args(Nv.Term.is_fun(Pm.Term.ren(r, v)), Pm.Term.ren(r, v)) == Fc.Def.args(Nv.Term.is_fun(v), v) : List<&2, Bool>}:
   %Equal.sym(Bool, Nv.Term.is_fun(Pm.Term.ren(r, v)), Nv.Term.is_fun(v), is_fun.ren(r, ok, v)) : {Fc.Def.args(_, Pm.Term.ren(r, v)) == Fc.Def.args(Nv.Term.is_fun(v), v) : List<&2, Bool>}
-  args.of(Nv.Term.is_fun(v), r, v)
+  Sz.bool(Nv.Term.is_fun(v), b => {Fc.Def.args(b, Pm.Term.ren(r, v)) == Fc.Def.args(b, v) : List<&2, Bool>}, (%Equal.sym(Bool, Nv.Term.dead_at(Pm.Term.ren(r, v), 0n), Nv.Term.dead_at(v, 0n), dead.ren(r, v, 0n)) : {Fc.Flags.first(_, Fc.Term.flags(Pm.Term.ren(r, v))) == Fc.Def.args(True{}, v) : List<&2, Bool>}; %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(Pm.Term.ren(r, v)), Fc.Term.flags(v), flags.ren(r, v)) : {Fc.Flags.first(Nv.Term.dead_at(v, 0n), _) == Fc.Def.args(True{}, v) : List<&2, Bool>}; {==}), {==})
 
 def few.ren(+r: Pm.Ren, n: Nat, +v: Bk.Term, h: S.Few(n, v)) -> S.Few(n, Pm.Term.ren(r, v)):
   match n:
@@ -561,38 +509,12 @@ def few.ren(+r: Pm.Ren, n: Nat, +v: Bk.Term, h: S.Few(n, v)) -> S.Few(n, Pm.Term
       %Equal.sym(Maybe<&2, Nat>, Nv.Term.arity(Pm.Term.ren(r, v)), Nv.Term.arity(v), arity.ren(r, v)) : {Ar.few(_, 1n+m) == True{} : Bool}
       h
 
-def mt.inv(+r: Pm.Ren, +ok: Rn.Ok(r), m: Maybe<Bk.Term>) -> {Rt.Mt.ren(r, Rt.Mt.ren(r, m)) == m : Maybe<Bk.Term>}:
-  match m:
-    case None{}:
-      {==}
-    case Some{+t}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, t)), t, Rt.term.inv(r, ok, t)) : {Some{_} == m : Maybe<Bk.Term>}
-      {==}
-
 # the def k has the swap of the body of p, through the swap of k
 def Has(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -p: Pm.Prim) -> Data:
   K.P2(Rn.Ok(So.R(k)), Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, ns => {Gh.bod(El.Book.get(ds, k)) == Some{Pm.Term.ren(So.R(k), G.tm(p, Con{So.Vk(k), ns}))} : Maybe<Bk.Term>}>)
 
-def has.body(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, +ok: Rn.Ok(So.R(k)), hb: {Pc.bod(El.Book.get(So.V(k, ds), So.Vk(k))) == Some{b} : Maybe<Bk.Term>}) ->
-  {Gh.bod(El.Book.get(ds, k)) == Some{Pm.Term.ren(So.R(k), b)} : Maybe<Bk.Term>}:
-  +r = So.R(k)
-  +y = {Equal.trans(Maybe<Bk.Term>, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), Pc.bod(Rt.Mdef.ren(r, El.Book.get(ds, k))), Some{b}, Equal.sym(Maybe<Bk.Term>, Pc.bod(Rt.Mdef.ren(r, El.Book.get(ds, k))), Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), So.bod.ren(r, El.Book.get(ds, k))),
-    (%Rt.get(r, ok, ds, k) : {Pc.bod(_) == Some{b} : Maybe<Bk.Term>}; hb)) : {Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))) == Some{b} : Maybe<Bk.Term>}}
-  Equal.trans(Maybe<Bk.Term>, Gh.bod(El.Book.get(ds, k)), Pc.bod(El.Book.get(ds, k)), Some{Pm.Term.ren(r, b)}, Equal.sym(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Gh.bod(El.Book.get(ds, k)), bod.same(El.Book.get(ds, k))),
-    Equal.trans(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Rt.Mt.ren(r, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k)))), Some{Pm.Term.ren(r, b)}, Equal.sym(Maybe<Bk.Term>, Rt.Mt.ren(r, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k)))), Pc.bod(El.Book.get(ds, k)), mt.inv(r, ok, Pc.bod(El.Book.get(ds, k)))),
-      Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, z => Rt.Mt.ren(r, z), Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), Some{b}, y)))
-
-def has.of(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +p: Pm.Prim, +ok: Rn.Ok(So.R(k)), g: G.Good<So.V(k, ds), p, So.Vk(k)>) -> Has(ds, k, p):
-  match g:
-    case G.Good.mk{+ns, hb, _}:
-      (ok, (ns, has.body(ds, k, G.tm(p, Con{So.Vk(k), ns}), ok, hb)))
-
-def has.pair(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +p: Pm.Prim, h: K.P2(Rn.Ok(So.R(k)), G.Good<So.V(k, ds), p, So.Vk(k)>)) -> Has(ds, k, p):
-  (+ok, g) = h
-  has.of(ds, k, p, ok, g)
-
 def has(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +p: Pm.Prim, h: Ps.Is(Bd.Defs.of(ds), k, p)) -> Has(ds, k, p):
-  has.pair(ds, k, p, So.at.both(Bp.Defs.whole(ds), ds, Bp.whole.holds(ds), k, p, Bp.is.whole(ds, k, p, h)))
+  {\{Tuple: +ok => \{G.Good.mk: +ns => hb => _ => (ok, (ns, (+r = So.R(k); +y = {Equal.trans(Maybe<Bk.Term>, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), Pc.bod(Rt.Mdef.ren(r, El.Book.get(ds, k))), Some{G.tm(p, Con{So.Vk(k), ns})}, Equal.sym(Maybe<Bk.Term>, Pc.bod(Rt.Mdef.ren(r, El.Book.get(ds, k))), Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), So.bod.ren(r, El.Book.get(ds, k))), (%Rt.get(r, ok, ds, k) : {Pc.bod(_) == Some{G.tm(p, Con{So.Vk(k), ns})} : Maybe<Bk.Term>}; hb)) : {Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))) == Some{G.tm(p, Con{So.Vk(k), ns})} : Maybe<Bk.Term>}}; Equal.trans(Maybe<Bk.Term>, Gh.bod(El.Book.get(ds, k)), Pc.bod(El.Book.get(ds, k)), Some{Pm.Term.ren(r, G.tm(p, Con{So.Vk(k), ns}))}, Equal.sym(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Gh.bod(El.Book.get(ds, k)), {\{None: {==}; \{Some: \{Bk.Def: _ => _ => _ => _ => {==}; \{}}; \{}}} : @m2: Maybe<Bk.Def> -> {Pc.bod(m2) == Gh.bod(m2) : Maybe<Bk.Term>}}(El.Book.get(ds, k))), Equal.trans(Maybe<Bk.Term>, Pc.bod(El.Book.get(ds, k)), Rt.Mt.ren(r, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k)))), Some{Pm.Term.ren(r, G.tm(p, Con{So.Vk(k), ns}))}, Equal.sym(Maybe<Bk.Term>, Rt.Mt.ren(r, Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k)))), Pc.bod(El.Book.get(ds, k)), {\{None: {==}; \{Some: +t => (%Equal.sym(Bk.Term, Pm.Term.ren(r, Pm.Term.ren(r, t)), t, Rt.term.inv(r, ok, t)) : {Some{_} == Some{t} : Maybe<Bk.Term>}; {==}); \{}}} : @m3: Maybe<Bk.Term> -> {Rt.Mt.ren(r, Rt.Mt.ren(r, m3)) == m3 : Maybe<Bk.Term>}}(Pc.bod(El.Book.get(ds, k)))), Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, z => Rt.Mt.ren(r, z), Rt.Mt.ren(r, Pc.bod(El.Book.get(ds, k))), Some{G.tm(p, Con{So.Vk(k), ns})}, y)))))); \{}}; \{}} : @h2: K.P2(Rn.Ok(So.R(k)), G.Good<So.V(k, ds), p, So.Vk(k)>) -> Has(ds, k, p)}(So.at.both(Bp.Defs.whole(ds), ds, Bp.whole.holds(ds), k, p, Bp.is.whole(ds, k, p, h)))
 
 def prim.has(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +x: El.Arg, +xs: List<&2, El.Arg>, +u: Bk.Term, +kf: List<&2, Cd.Frame>, h: Has(ds, k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool},
   hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(Ca.len(xs), G.tm(p, ns)), +hx: {is.q1(Con{x, xs}) == True{} : Bool}, +du: Nu.Dat(u), g: Ps.Gives(ds, k, Con{x, xs}, u)) -> O.Gets(Bw.Book.made(ds), Cd.Step.call(Cd.Def.find(Bw.Book.made(ds), k), Ca.dl(Con{x, xs}), kf), Sp.Val.of(u), kf):
@@ -642,27 +564,6 @@ def three(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<
   %ec : Calls(ds, k, kf, li(Sp.Val.of(a), li(Sp.Val.of(b), li(_, nil()))), r)
   %er : Calls(ds, k, kf, li(Sp.Val.of(a), li(Sp.Val.of(b), li(Sp.Val.of(c), nil()))), _)
   prim.has(p, ds, k, on(a), [on(b), on(c)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a, [on(b), on(c)], da, dat.and(b, [on(c)], db, dat.and(c, Nil{}, dc, {==}))), du, g)
-
-def four(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, h: Ps.Is(Bd.Defs.of(ds), k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool}, hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(3n, G.tm(p, ns)),
-  +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +u: Bk.Term, +x0: Cd.Val, +x1: Cd.Val, +x2: Cd.Val, +x3: Cd.Val, +r: Cd.Val, e0: {Sp.Val.of(a0) == x0 : Cd.Val}, e1: {Sp.Val.of(a1) == x1 : Cd.Val}, e2: {Sp.Val.of(a2) == x2 : Cd.Val}, e3: {Sp.Val.of(a3) == x3 : Cd.Val}, er: {Sp.Val.of(u) == r : Cd.Val},
-  d0: Nu.Dat(a0), d1: Nu.Dat(a1), d2: Nu.Dat(a2), d3: Nu.Dat(a3), du: Nu.Dat(u), g: Ps.Gives(ds, k, [on(a0), on(a1), on(a2), on(a3)], u)) -> Calls(ds, k, kf, li(x0, li(x1, li(x2, li(x3, nil())))), r):
-  %e0 : Calls(ds, k, kf, li(_, li(x1, li(x2, li(x3, nil())))), r)
-  %e1 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(_, li(x2, li(x3, nil())))), r)
-  %e2 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(_, li(x3, nil())))), r)
-  %e3 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(_, nil())))), r)
-  %er : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), nil())))), _)
-  prim.has(p, ds, k, on(a0), [on(a1), on(a2), on(a3)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a0, [on(a1), on(a2), on(a3)], d0, dat.and(a1, [on(a2), on(a3)], d1, dat.and(a2, [on(a3)], d2, dat.and(a3, Nil{}, d3, {==})))), du, g)
-
-def five(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, h: Ps.Is(Bd.Defs.of(ds), k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool}, hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(4n, G.tm(p, ns)),
-  +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +u: Bk.Term, +x0: Cd.Val, +x1: Cd.Val, +x2: Cd.Val, +x3: Cd.Val, +x4: Cd.Val, +r: Cd.Val, e0: {Sp.Val.of(a0) == x0 : Cd.Val}, e1: {Sp.Val.of(a1) == x1 : Cd.Val}, e2: {Sp.Val.of(a2) == x2 : Cd.Val}, e3: {Sp.Val.of(a3) == x3 : Cd.Val}, e4: {Sp.Val.of(a4) == x4 : Cd.Val}, er: {Sp.Val.of(u) == r : Cd.Val},
-  d0: Nu.Dat(a0), d1: Nu.Dat(a1), d2: Nu.Dat(a2), d3: Nu.Dat(a3), d4: Nu.Dat(a4), du: Nu.Dat(u), g: Ps.Gives(ds, k, [on(a0), on(a1), on(a2), on(a3), on(a4)], u)) -> Calls(ds, k, kf, li(x0, li(x1, li(x2, li(x3, li(x4, nil()))))), r):
-  %e0 : Calls(ds, k, kf, li(_, li(x1, li(x2, li(x3, li(x4, nil()))))), r)
-  %e1 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(_, li(x2, li(x3, li(x4, nil()))))), r)
-  %e2 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(_, li(x3, li(x4, nil()))))), r)
-  %e3 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(_, li(x4, nil()))))), r)
-  %e4 : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(_, nil()))))), r)
-  %er : Calls(ds, k, kf, li(Sp.Val.of(a0), li(Sp.Val.of(a1), li(Sp.Val.of(a2), li(Sp.Val.of(a3), li(Sp.Val.of(a4), nil()))))), _)
-  prim.has(p, ds, k, on(a0), [on(a1), on(a2), on(a3), on(a4)], u, kf, has(ds, k, p, h), hf, hw, dat.and(a0, [on(a1), on(a2), on(a3), on(a4)], d0, dat.and(a1, [on(a2), on(a3), on(a4)], d1, dat.and(a2, [on(a3), on(a4)], d2, dat.and(a3, [on(a4)], d3, dat.and(a4, Nil{}, d4, {==}))))), du, g)
 
 def six(+p: Pm.Prim, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, h: Ps.Is(Bd.Defs.of(ds), k, p), hf: @+ns: List<&2, List<&2, Word(8n)>> -> {Nv.Term.is_fun(G.tm(p, ns)) == True{} : Bool}, hw: @+ns: List<&2, List<&2, Word(8n)>> -> S.Few(5n, G.tm(p, ns)),
   +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +a5: Bk.Term, +u: Bk.Term, +x0: Cd.Val, +x1: Cd.Val, +x2: Cd.Val, +x3: Cd.Val, +x4: Cd.Val, +x5: Cd.Val, +r: Cd.Val, e0: {Sp.Val.of(a0) == x0 : Cd.Val}, e1: {Sp.Val.of(a1) == x1 : Cd.Val}, e2: {Sp.Val.of(a2) == x2 : Cd.Val}, e3: {Sp.Val.of(a3) == x3 : Cd.Val}, e4: {Sp.Val.of(a4) == x4 : Cd.Val}, e5: {Sp.Val.of(a5) == x5 : Cd.Val}, er: {Sp.Val.of(u) == r : Cd.Val},
@@ -872,8 +773,13 @@ def k.word_adc(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.F
     Ps.word_adc(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_adc{}, h), n, v, w, f, c))
 
 def k.word_mul_go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_mul_go{}), +n: Nat, +m: Nat, +v: Word(m), +w: Word(n), +c: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.nat(m), li(D.K.word(m, v), li(D.K.word(n, w), li(D.K.word(n, c), nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c))):
-  five(Pm.Prim.word_mul_go{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.nat(m), Ps.T.word(m, v), Ps.T.word(n, w), Ps.T.word(n, c), Ps.T.word(n, Word.mul.go(n, m, v, w, c)), D.K.nat(n), D.K.nat(m), D.K.word(m, v), D.K.word(n, w), D.K.word(n, c), D.K.word(n, Word.mul.go(n, m, v, w, c)), Nu.val.nat(n), Nu.val.nat(m), Nu.val.word(m, v), Nu.val.word(n, w), Nu.val.word(n, c), Nu.val.word(n, Word.mul.go(n, m, v, w, c)), Nu.dat.nat(n), Nu.dat.nat(m), Nu.dat.word(m, v), Nu.dat.word(n, w), Nu.dat.word(n, c), Nu.dat.word(n, Word.mul.go(n, m, v, w, c)),
-    Ps.word_mul_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_mul_go{}, h), n, m, v, w, c))
+  %Nu.val.nat(n) : Calls(ds, k, kf, li(_, li(D.K.nat(m), li(D.K.word(m, v), li(D.K.word(n, w), li(D.K.word(n, c), nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c)))
+  %Nu.val.nat(m) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(n)), li(_, li(D.K.word(m, v), li(D.K.word(n, w), li(D.K.word(n, c), nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c)))
+  %Nu.val.word(m, v) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(n)), li(Sp.Val.of(Ps.T.nat(m)), li(_, li(D.K.word(n, w), li(D.K.word(n, c), nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c)))
+  %Nu.val.word(n, w) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(n)), li(Sp.Val.of(Ps.T.nat(m)), li(Sp.Val.of(Ps.T.word(m, v)), li(_, li(D.K.word(n, c), nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c)))
+  %Nu.val.word(n, c) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(n)), li(Sp.Val.of(Ps.T.nat(m)), li(Sp.Val.of(Ps.T.word(m, v)), li(Sp.Val.of(Ps.T.word(n, w)), li(_, nil()))))), D.K.word(n, Word.mul.go(n, m, v, w, c)))
+  %Nu.val.word(n, Word.mul.go(n, m, v, w, c)) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(n)), li(Sp.Val.of(Ps.T.nat(m)), li(Sp.Val.of(Ps.T.word(m, v)), li(Sp.Val.of(Ps.T.word(n, w)), li(Sp.Val.of(Ps.T.word(n, c)), nil()))))), _)
+  prim.has(Pm.Prim.word_mul_go{}, ds, k, on(Ps.T.nat(n)), [on(Ps.T.nat(m)), on(Ps.T.word(m, v)), on(Ps.T.word(n, w)), on(Ps.T.word(n, c))], Ps.T.word(n, Word.mul.go(n, m, v, w, c)), kf, has(ds, k, Pm.Prim.word_mul_go{}, h), ns => {==}, ns => {==}, dat.and(Ps.T.nat(n), [on(Ps.T.nat(m)), on(Ps.T.word(m, v)), on(Ps.T.word(n, w)), on(Ps.T.word(n, c))], Nu.dat.nat(n), dat.and(Ps.T.nat(m), [on(Ps.T.word(m, v)), on(Ps.T.word(n, w)), on(Ps.T.word(n, c))], Nu.dat.nat(m), dat.and(Ps.T.word(m, v), [on(Ps.T.word(n, w)), on(Ps.T.word(n, c))], Nu.dat.word(m, v), dat.and(Ps.T.word(n, w), [on(Ps.T.word(n, c))], Nu.dat.word(n, w), dat.and(Ps.T.word(n, c), Nil{}, Nu.dat.word(n, c), {==}))))), Nu.dat.word(n, Word.mul.go(n, m, v, w, c)), Ps.word_mul_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_mul_go{}, h), n, m, v, w, c))
 
 def k.word_pad(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.word_pad{}), +n: Nat, +m: Nat, +w: Word(n)) -> Calls(ds, k, kf, li(D.K.nat(n), li(D.K.nat(m), li(D.K.word(n, w), nil()))), D.K.word(Nat.add(n, m), Sd.Word.pad(n, m, w))):
   three(Pm.Prim.word_pad{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(n), Ps.T.nat(m), Ps.T.word(n, w), Ps.T.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), D.K.nat(n), D.K.nat(m), D.K.word(n, w), D.K.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), Nu.val.nat(n), Nu.val.nat(m), Nu.val.word(n, w), Nu.val.word(Nat.add(n, m), Sd.Word.pad(n, m, w)), Nu.dat.nat(n), Nu.dat.nat(m), Nu.dat.word(n, w), Nu.dat.word(Nat.add(n, m), Sd.Word.pad(n, m, w)),
@@ -884,8 +790,12 @@ def k.word_low(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.F
     Ps.word_low(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.word_low{}, h), n, m, w))
 
 def k.nat_divmod_go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.nat_divmod_go{}), +a: Nat, +b: Nat) -> Calls(ds, k, kf, li(D.K.nat(a), li(D.K.nat(b), li(D.K.nat(0n), li(D.K.nat(0n), nil())))), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b)))):
-  four(Pm.Prim.nat_divmod_go{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(a), Ps.T.nat(b), Ps.T.nat(0n), Ps.T.nat(0n), Ps.T.both(Ps.T.nat(Nat.div(a, 1n+b)), Ps.T.nat(Nat.mod(a, 1n+b))), D.K.nat(a), D.K.nat(b), D.K.nat(0n), D.K.nat(0n), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b))), Nu.val.nat(a), Nu.val.nat(b), Nu.val.nat(0n), Nu.val.nat(0n), Nu.val.both(Nat.div(a, 1n+b), Nat.mod(a, 1n+b)), Nu.dat.nat(a), Nu.dat.nat(b), Nu.dat.nat(0n), Nu.dat.nat(0n), Nu.dat.both(Nat.div(a, 1n+b), Nat.mod(a, 1n+b)),
-    Ps.nat_divmod_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.nat_divmod_go{}, h), a, b))
+  %Nu.val.nat(a) : Calls(ds, k, kf, li(_, li(D.K.nat(b), li(D.K.nat(0n), li(D.K.nat(0n), nil())))), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b))))
+  %Nu.val.nat(b) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(a)), li(_, li(D.K.nat(0n), li(D.K.nat(0n), nil())))), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b))))
+  %Nu.val.nat(0n) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(a)), li(Sp.Val.of(Ps.T.nat(b)), li(_, li(D.K.nat(0n), nil())))), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b))))
+  %Nu.val.nat(0n) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(a)), li(Sp.Val.of(Ps.T.nat(b)), li(Sp.Val.of(Ps.T.nat(0n)), li(_, nil())))), Nu.Pair.of(D.K.nat(Nat.div(a, 1n+b)), D.K.nat(Nat.mod(a, 1n+b))))
+  %Nu.val.both(Nat.div(a, 1n+b), Nat.mod(a, 1n+b)) : Calls(ds, k, kf, li(Sp.Val.of(Ps.T.nat(a)), li(Sp.Val.of(Ps.T.nat(b)), li(Sp.Val.of(Ps.T.nat(0n)), li(Sp.Val.of(Ps.T.nat(0n)), nil())))), _)
+  prim.has(Pm.Prim.nat_divmod_go{}, ds, k, on(Ps.T.nat(a)), [on(Ps.T.nat(b)), on(Ps.T.nat(0n)), on(Ps.T.nat(0n))], Ps.T.both(Ps.T.nat(Nat.div(a, 1n+b)), Ps.T.nat(Nat.mod(a, 1n+b))), kf, has(ds, k, Pm.Prim.nat_divmod_go{}, h), ns => {==}, ns => {==}, dat.and(Ps.T.nat(a), [on(Ps.T.nat(b)), on(Ps.T.nat(0n)), on(Ps.T.nat(0n))], Nu.dat.nat(a), dat.and(Ps.T.nat(b), [on(Ps.T.nat(0n)), on(Ps.T.nat(0n))], Nu.dat.nat(b), dat.and(Ps.T.nat(0n), [on(Ps.T.nat(0n))], Nu.dat.nat(0n), dat.and(Ps.T.nat(0n), Nil{}, Nu.dat.nat(0n), {==})))), Nu.dat.both(Nat.div(a, 1n+b), Nat.mod(a, 1n+b)), Ps.nat_divmod_go(ds, Bp.Defs.whole(ds), Bp.whole.holds(ds), k, Bp.is.whole(ds, k, Pm.Prim.nat_divmod_go{}, h), a, b))
 
 def k.u32_divmod_go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +kf: List<&2, Cd.Frame>, +h: Ps.Is(Bd.Defs.of(ds), k, Pm.Prim.u32_divmod_go{}), +v: Word(32n), +b: U32, +h0: {U32.is_zero(b) == False{} : Bool}) -> Calls(ds, k, kf, li(D.K.nat(32n), li(D.K.word(32n, v), li(D.K.u32(b), nil()))), Nu.Pair.of(D.K.word(32n, Ps.Bits(U32.div(U32{v}, b))), D.K.u32(U32.mod(U32{v}, b)))):
   three(Pm.Prim.u32_divmod_go{}, ds, k, kf, h, ns => {==}, ns => {==}, Ps.T.nat(32n), Ps.T.word(32n, v), Ps.T.u32(b), Ps.T.both(Ps.T.word(32n, Ps.Bits(U32.div(U32{v}, b))), Ps.T.u32(U32.mod(U32{v}, b))), D.K.nat(32n), D.K.word(32n, v), D.K.u32(b), Nu.Pair.of(D.K.word(32n, Ps.Bits(U32.div(U32{v}, b))), D.K.u32(U32.mod(U32{v}, b))), Nu.val.nat(32n), Nu.val.word(32n, v), Nu.val.u32(b), Nu.val.parts(Ps.Bits(U32.div(U32{v}, b)), U32.mod(U32{v}, b)), Nu.dat.nat(32n), Nu.dat.word(32n, v), Nu.dat.u32(b), Nu.dat.parts(Ps.Bits(U32.div(U32{v}, b)), U32.mod(U32{v}, b)),

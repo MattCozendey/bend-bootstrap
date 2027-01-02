@@ -29,16 +29,6 @@ import ../../../../Shared/proofs/u32.bend as U321
 def Gets(+p: Pc.Pl, -xs: Pc.Is(), -st: Pc.Els(), -h: U32, -l: U32, -ps: Pc.Is(), -su: Pc.Els(), +w: Nt.Wd) -> Data:
   Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Re.Is(Pc.Pl.n(p), w, hi, lo), Pc.Runs(p, xs, st, h, l, ps, Con{Fg.El.w{hi, lo}, su}))>>
 
-# Locals and registers
-# --------------------
-
-def loc.of(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: Nt.Wd, +fi: {N.fits(32n, i) == True{} : Bool}, +ne: {Nat.is_eq(U32.to_nat(Pc.Pl.t(p)), i) == False{} : Bool},
-  q: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(Pc.Pl.ls(p), i, Ps.Value(hi, lo)), Re.Is(Pc.Pl.n(p), w, hi, lo))>>) -> Gets(p, Con{Em.Instr.get{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
-  (+hi, a) = q
-  (+lo, b) = a
-  (e, r) = b
-  (hi, (lo, (r, Ps.get(p, i, ps, st, h, l, hi, lo, fi, ne, e))))
-
 def wds.len(ws: Sa.Wds(), i: Nat, -w: Nt.Wd, e: {Nt.Wds.get(ws, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nat.is_lt(i, Sa.Len(ws)) == True{} : Bool}:
   match ws i:
     case Nil{} +i0:
@@ -56,7 +46,7 @@ def loc(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w: N
   Gets(p, Con{Em.Instr.get{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
   +t = U32.to_nat(Pc.Pl.t(p))
   +a = K.lt.le.lt(i, Sa.Len(ws), t, wds.len(ws, i, w, e), Sa.sees.tmp(p, hp, ws, m, gs, pages, s))
-  loc.of(p, i, ps, st, h, l, w, N.fits.le(32n, i, t, K.lt.weak(i, t, a), Dou.fits.u32(Pc.Pl.t(p))), ne.flip(i, t, a), Sa.locs.get(ws, Pc.Pl.ls(p), i, Pc.Pl.n(p), w, Sa.sees.locs(p, hp, ws, m, gs, pages, s), e))
+  {\{Tuple: +hi => \{Tuple: +lo => \{Tuple: e2 => r => (hi, (lo, (r, Ps.get(p, i, ps, st, h, l, hi, lo, N.fits.le(32n, i, t, K.lt.weak(i, t, a), Dou.fits.u32(Pc.Pl.t(p))), ne.flip(i, t, a), e2)))); \{}}; \{}}; \{}} : @q2: Sigma<&2, &2, U32, hi2 => Sigma<&2, &2, U32, lo2 => K.P2(Sa.At(Pc.Pl.ls(p), i, Ps.Value(hi2, lo2)), Re.Is(Pc.Pl.n(p), w, hi2, lo2))>> -> Gets(p, Con{Em.Instr.get{U32.from_nat(i)}, ps}, st, h, l, ps, st, w)}(Sa.locs.get(ws, Pc.Pl.ls(p), i, Pc.Pl.n(p), w, Sa.sees.locs(p, hp, ws, m, gs, pages, s), e))
 
 def reg.val(-n: Nu.Nums, +w: Nt.Wd, +gl: Pc.Values(), +i: Nat, q: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(gl, i, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32,
   +fi: {N.fits(32n, i) == True{} : Bool}, eg: {Ps.Pl.gl(p) == gl : Pc.Values()}, en: {Pc.Pl.n(p) == n : Nu.Nums}) -> Gets(p, Con{Em.Instr.reg{U32.from_nat(i)}, ps}, st, h, l, ps, st, w):
@@ -75,16 +65,6 @@ def get.reg(+p: Pc.Pl, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, 
 # 8 times a number that is not 0 is not 0
 def more.zero(+q: Nat, h: {N.fits(32n, Q.times2(3n, 1n+q)) == True{} : Bool}) -> {U32.is_zero(U32.from_nat(Q.times2(3n, 1n+q))) == False{} : Bool}:
   U321.succ.zero(K.pred(Q.times2(3n, 1n+q)), h)
-
-# the address a in the local, and i more words
-def hp.more(+p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +i: Nat, +a: Nat, +fi: {N.fits(32n, Q.times2(3n, i)) == True{} : Bool}, +fa: {N.fits(32n, a) == True{} : Bool}, +f: {N.fits(32n, Nat.add(i, a)) == True{} : Bool}) ->
-  Pc.Runs(p, Em.I64(0, U32.from_nat(Q.times2(3n, i)), Em.Put.add(ps)), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, ps, Con{Fg.El.w{Op.Ah(Nat.add(i, a)), Op.Al(Nat.add(i, a))}, st}):
-  +x = U32.from_nat(Q.times2(3n, i))
-  +hi = H.plus(Op.Ah(a), 0, H.carry(Op.Al(a), x))
-  +lo = U32.add(Op.Al(a), x)
-  Op.word(p, Em.I64(0, x, Em.Put.add(ps)), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, ps, st, hi, lo, Op.Ah(Nat.add(i, a)), Op.Al(Nat.add(i, a)),
-    Op.to.adr(Nat.add(i, a), H.W64(hi, lo), f, Op.plus.of(a, i, 0, x, fa, Op.num(Q.times2(3n, i), fi))),
-    Pc.frag(p, Em.I64(0, x, Em.Put.add(ps)), ps, [Fg.Fr.as{C.As.i64{0, x}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h, l, Con{Fg.El.w{hi, lo}, st}, h, l, r, {==}, {==}))
 
 def adr.ok(-n: Nu.Nums, +a: Nat, h: {N.fits(32n, a) == True{} : Bool}) -> Re.Is(n, Nt.Wd.adr{a}, Op.Ah(a), Op.Al(a)):
   (((%Equal.sym(Bool, Nt.Nat.fits(a), True{}, Lm.fits.back(a, h)) : {Nt.Op.fit(_, Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Wd.fit(Nt.Wd.adr{a}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}), Unit{}), ({==}, {==}))
@@ -106,7 +86,7 @@ def hp.sum(+p: Pc.Pl, +q: Nat, +hr: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +
   (Op.Ah(m), (Op.Al(m), (adr.ok(n, m, f),
     Pc.then(p, Em.Put.get(hr, xs), st, h, l, xs, Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, ps, Con{Fg.El.w{Op.Ah(m), Op.Al(m)}, st},
       get.reg(p, hr, xs, st, h, l, Op.Ah(a), Op.Al(a), ap, (%eh : Sa.At(Pc.Pl.ls(p), U32.to_nat(hr), Ps.Value(_, Op.Al(a))); %el : Sa.At(Pc.Pl.ls(p), U32.to_nat(hr), Ps.Value(hi, _)); e : Sa.At(Pc.Pl.ls(p), U32.to_nat(hr), Ps.Value(Op.Ah(a), Op.Al(a))))),
-      h2 => l2 => hp.more(p, ps, st, h2, l2, r, 1n+q, a, fi, Cm.adr.fits(a, n, o), f)))))
+      +h2 => +l2 => (+x = U32.from_nat(Q.times2(3n, 1n+q)); +hi2 = H.plus(Op.Ah(a), 0, H.carry(Op.Al(a), x)); +lo2 = U32.add(Op.Al(a), x); Op.word(p, Em.I64(0, x, Em.Put.add(ps)), Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h2, l2, ps, st, hi2, lo2, Op.Ah(Nat.add(1n+q, a)), Op.Al(Nat.add(1n+q, a)), Op.to.adr(Nat.add(1n+q, a), H.W64(hi2, lo2), f, Op.plus.of(a, 1n+q, 0, x, Cm.adr.fits(a, n, o), Op.num(Q.times2(3n, 1n+q), fi))), Pc.frag(p, Em.I64(0, x, Em.Put.add(ps)), ps, [Fg.Fr.as{C.As.i64{0, x}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{Op.Ah(a), Op.Al(a)}, st}, h2, l2, Con{Fg.El.w{hi2, lo2}, st}, h2, l2, r, {==}, {==})))))))
 
 # the code for the register hp, when it is in the local hr
 def hold.of(j: Nat, +p: Pc.Pl, +hr: U32, +k: U32, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +ek: {k == U32.from_nat(Q.times2(3n, j)) : U32}, +fi: {N.fits(32n, Q.times2(3n, j)) == True{} : Bool},
@@ -125,35 +105,16 @@ def hold.of(j: Nat, +p: Pc.Pl, +hr: U32, +k: U32, +ps: Pc.Is(), +st: Pc.Els(), +
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(Q.times2(3n, 1n+q))), False{}, more.zero(q, fi)) : Gets(p, Em.Put.get(hr, Em.Put.more.if(_, U32.from_nat(Q.times2(3n, 1n+q)), ps)), st, h, l, ps, st, g)
       hp.sum(p, q, hr, ps, st, h, l, r, g, a, fi, eg, k2, ap)
 
-def val.first(+n: Nu.Nums, +w: Nt.Wd, +v: Sx.Wasm.Value, +us: Pc.Values(), h: Sa.Val(n, w, v)) -> Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(Con{v, us}, 0n, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>:
-  Sa.val.at(v, us, n, w, h)
-
-def hold(hp: Em.Hp, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +g: Nt.Wd, +v: Sx.Wasm.Value, +us: Pc.Values(), +eg: {Ps.Pl.gl(p) == Con{v, us} : Pc.Values()}, hd: Sa.Hold(hp, g, v, Pc.Pl.ls(p), Pc.Pl.n(p)), ap: Sa.Hp.apart(hp, Pc.Pl.t(p))) ->
-  Gets(p, Em.Hp.get(hp, ps), st, h, l, ps, st, g):
-  match hp:
-    case Em.Hp.global{}:
-      reg.val(Pc.Pl.n(p), g, Con{v, us}, 0n, val.first(Pc.Pl.n(p), g, v, us, hd), p, ps, st, h, l, {==}, eg, {==})
-    case Em.Hp.local{+hr, +k}:
-      (_, d0) = hd
-      (+j, d1) = d0
-      (ek, d2) = d1
-      (fi, d3) = d2
-      hold.of(j, p, hr, k, ps, st, h, l, r, g, ek, fi, d3, ap)
-
-def reg.next(+n: Nu.Nums, +w: Nt.Wd, +v: Sx.Wasm.Value, +us: Pc.Values(), +i: Nat, q: Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(us, i, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>) ->
-  Sigma<&2, &2, U32, hi => Sigma<&2, &2, U32, lo => K.P2(Sa.At(Con{v, us}, 1n+i, Ps.Value(hi, lo)), Re.Is(n, w, hi, lo))>>:
-  q
-
 def reg.of(gs: Sa.Wds(), gl: Pc.Values(), i: Nat, +p: Pc.Pl, +hp: Em.Hp, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +w: Nt.Wd, +eg: {Ps.Pl.gl(p) == gl : Pc.Values()}, k: Sa.Regs(hp, gs, gl, Pc.Pl.ls(p), Pc.Pl.n(p)), ap: Sa.Hp.apart(hp, Pc.Pl.t(p)),
   +e: {Nt.Wds.get(gs, i) == Some{w} : Maybe<&2, Nt.Wd>}, +v: {Nat.is_lt(i, 8n) == True{} : Bool}) -> Gets(p, Em.Reg.put(i, hp, ps), st, h, l, ps, st, w):
   match gs gl i:
     case Con{+g, _} Con{+x, +us} 0n:
       (hd, _) = k
       %K.some.inj(Nt.Wd, g, w, e) : Gets(p, Em.Hp.get(hp, ps), st, h, l, ps, st, _)
-      hold(hp, p, ps, st, h, l, r, g, x, us, eg, hd, ap)
+      {\{Em.Hp.global: hd2 => ap2 => reg.val(Pc.Pl.n(p), g, Con{x, us}, 0n, Sa.val.at(x, us, Pc.Pl.n(p), g, hd2), p, ps, st, h, l, {==}, eg, {==}); \{Em.Hp.local: +hr2 => +k2 => \{Tuple: _ => \{Tuple: +j2 => \{Tuple: ek => \{Tuple: fi => d3 => ap2 => hold.of(j2, p, hr2, k2, ps, st, h, l, r, g, ek, fi, d3, ap2); \{}}; \{}}; \{}}; \{}}; \{}}} : @hp2: Em.Hp -> @hd2: Sa.Hold(hp2, g, x, Pc.Pl.ls(p), Pc.Pl.n(p)) -> @ap2: Sa.Hp.apart(hp2, Pc.Pl.t(p)) -> Gets(p, Em.Hp.get(hp2, ps), st, h, l, ps, st, g)}(hp, hd, ap)
     case Con{_, +rest} Con{+x, +us} 1n++j:
       (_, hr) = k
-      reg.val(Pc.Pl.n(p), w, gl, 1n+j, reg.next(Pc.Pl.n(p), w, x, us, j, Sa.locs.get(rest, us, j, Pc.Pl.n(p), w, hr, e)), p, ps, st, h, l, N.fits.le(32n, 1n+j, 8n, K.lt.weak(1n+j, 8n, v), {==}), eg, {==})
+      reg.val(Pc.Pl.n(p), w, gl, 1n+j, Sa.locs.get(rest, us, j, Pc.Pl.n(p), w, hr, e), p, ps, st, h, l, N.fits.le(32n, 1n+j, 8n, K.lt.weak(1n+j, 8n, v), {==}), eg, {==})
     case Nil{} _ +i0:
       K.ff(Gets(p, Em.Reg.put(i0, hp, ps), st, h, l, ps, st, w), k)
     case Con{_, _} Nil{} +i0:
@@ -176,22 +137,15 @@ def load.if(b: Bool, -m: Sa.Wds(), -j: Nat, -w: Nt.Wd, e: {Nt.Mem.load.if(b, m, 
     case False{}:
       K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {Some{Nt.Mem.get(m, j)} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
 
-def load.has(+j: Nat, +pages: Nat, -m: Sa.Wds(), -w: Nt.Wd, e: {Nt.Mem.load.if(Nt.Mem.has(j, pages), m, j) == Some{w} : Maybe<&2, Nt.Wd>}) -> A.Has(pages, j):
-  %has.eq(j, pages) : {_ == True{} : Bool}
-  K.p2.fst({Nt.Mem.has(j, pages) == True{} : Bool}, {Some{Nt.Mem.get(m, j)} == Some{w} : Maybe<&2, Nt.Wd>}, load.if(Nt.Mem.has(j, pages), m, j, w, e))
-
-def load.word(+j: Nat, +pages: Nat, +m: Sa.Wds(), -w: Nt.Wd, e: {Nt.Mem.load.if(Nt.Mem.has(j, pages), m, j) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.Mem.get(m, j) == w : Nt.Wd}:
-  K.some.inj(Nt.Wd, Nt.Mem.get(m, j), w, K.p2.snd({Nt.Mem.has(j, pages) == True{} : Bool}, {Some{Nt.Mem.get(m, j)} == Some{w} : Maybe<&2, Nt.Wd>}, load.if(Nt.Mem.has(j, pages), m, j, w, e)))
-
 # the word i after the address a
 def load.adr(+p: Pc.Pl, +a: Nat, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hx: U32, +lx: U32, +r: Pc.Ready(p), +w: Nt.Wd, +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages),
   +el: {lx == Em.Eight(a) : U32}, +e: {Nt.Mem.load.if(Nt.Mem.has(Nat.add(i, a), pages), m, Nat.add(i, a)) == Some{w} : Maybe<&2, Nt.Wd>}) -> Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, st, w):
   +j = Nat.add(a, i)
   +v = Ps.Pl.word(p, j)
   +ep = Sa.sees.pages(p, hp, ws, m, gs, pages, s)
-  +ha = {(%K.add.comm(i, a) : A.Has(pages, _); load.has(Nat.add(i, a), pages, m, w, e) : A.Has(pages, j)) : A.Has(pages, j)}
+  +ha = {(%K.add.comm(i, a) : A.Has(pages, _); (%has.eq(Nat.add(i, a), pages) : {_ == True{} : Bool}; K.p2.fst({Nt.Mem.has(Nat.add(i, a), pages) == True{} : Bool}, {Some{Nt.Mem.get(m, Nat.add(i, a))} == Some{w} : Maybe<&2, Nt.Wd>}, load.if(Nt.Mem.has(Nat.add(i, a), pages), m, Nat.add(i, a), w, e))) : A.Has(pages, j)) : A.Has(pages, j)}
   %Equal.sym(U32, lx, Em.Eight(a), el) : Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, _}, st}, h, l, ps, st, w)
-  %load.word(Nat.add(i, a), pages, m, w, e) : Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, Em.Eight(a)}, st}, h, l, ps, st, _)
+  %K.some.inj(Nt.Wd, Nt.Mem.get(m, Nat.add(i, a)), w, K.p2.snd({Nt.Mem.has(Nat.add(i, a), pages) == True{} : Bool}, {Some{Nt.Mem.get(m, Nat.add(i, a))} == Some{w} : Maybe<&2, Nt.Wd>}, load.if(Nt.Mem.has(Nat.add(i, a), pages), m, Nat.add(i, a), w, e))) : Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, Em.Eight(a)}, st}, h, l, ps, st, _)
   %K.add.comm(a, i) : Gets(p, Em.Put.load(i, ps), Con{Fg.El.w{hx, Em.Eight(a)}, st}, h, l, ps, st, Nt.Mem.get(m, _))
   (H.hi(v), (H.lo(v), (Sa.sees.word(p, hp, ws, m, gs, pages, j, s),
     Ps.load(p, a, i, v, ps, st, h, l, hx, r, (%Equal.sym(Nat, Ps.Pl.pages(p), pages, ep) : A.Few(_); few : A.Few(Ps.Pl.pages(p))), (%Equal.sym(Nat, Ps.Pl.pages(p), pages, ep) : A.Has(_, j); ha : A.Has(Ps.Pl.pages(p), j)), {==}))))

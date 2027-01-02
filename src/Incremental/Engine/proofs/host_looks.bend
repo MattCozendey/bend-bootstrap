@@ -147,13 +147,6 @@ def in.tree(d: Nat, t: Lk.Pages, +a: U32, +y: Lk.Layout, +r: Parts(), +q: Lk.Par
     case 1n++e Lk.Pages.node{_, +lo, +hi}:
       in.tree(e, lo, a, y, Lk.Pages.parts(e, hi, U32.add(a, U32.shln(1, e)), y, r), q, in.tree(e, hi, U32.add(a, U32.shln(1, e)), y, r, q, h))
 
-def had.tree(m: Old(), +d: Nat, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +r: Parts(), q: Lk.Part, h: Had(m, r, q)) -> Had(m, Lk.Pages.parts(d, t, a, y, r), q):
-  match m q:
-    case Some{+ss} Lk.Part{+j, +i, _}:
-      in.tree(d, t, a, y, r, Lk.Part{j, i, ss}, h)
-    case None{} _:
-      Unit{}
-
 def fair.tree(ws: Looks(), +d: Nat, +u: Lk.Pages, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +r: Parts(), +s: Parts(), h: Fair(ws, r, s)) -> Fair(ws, Lk.Pages.parts(d, u, a, y, r), Lk.Pages.parts(d, t, a, y, s)):
   match ws:
     case Nil{}:
@@ -161,16 +154,7 @@ def fair.tree(ws: Looks(), +d: Nat, +u: Lk.Pages, +t: Lk.Pages, +a: U32, +y: Lk.
     case Con{Look.at{+m, +p}, +rest}:
       (g, k) = h
       (i, w) = g
-      ((in.tree(d, u, a, y, r, p, i), had.tree(m, d, t, a, y, s, p, w)), fair.tree(rest, d, u, t, a, y, r, s, k))
-
-def had.leaf(t: Lk.Pages, +a: U32, +y: Lk.Layout, -ts: Slots(), +s: Parts()) -> Had(Lk.Pages.slots(t), Lk.Pages.parts(0n, t, a, y, s), Lk.Part{U32.inc(a), Lk.Layout.at(y, a), ts}):
-  match t:
-    case Lk.Pages.none{}:
-      Unit{}
-    case Lk.Pages.page{_, _}:
-      Inl{{==}}
-    case Lk.Pages.node{_, _, _}:
-      Unit{}
+      ((in.tree(d, u, a, y, r, p, i), {\{Some: +ss => \{Lk.Part: +j => +i2 => _ => h2 => in.tree(d, t, a, y, s, Lk.Part{j, i2, ss}, h2); \{}}; \{None: _ => h2 => Unit{}; \{}}} : @m2: Old() -> @q2: Lk.Part -> @h2: Had(m2, s, q2) -> Had(m2, Lk.Pages.parts(d, t, a, y, s), q2)}(m, p, w)), fair.tree(rest, d, u, t, a, y, r, s, k))
 
 def leaf.fair(n: Nat, +fs: R.Fns(), +t: Lk.Pages, +a: U32, +y: Lk.Layout, +deep: Nat, +r: Parts(), +s: Parts(), +ws: Looks(), h: Fair(ws, r, s)) ->
   Fair(page(Lk.Pages.slots(Lk.Pages.leaf(n, fs, a, y, deep)), Lk.Pages.slots(t), U32.inc(a), Lk.Layout.at(y, a), ws), Lk.Pages.parts(0n, Lk.Pages.leaf(n, fs, a, y, deep), a, y, r), Lk.Pages.parts(0n, t, a, y, s)):
@@ -179,14 +163,7 @@ def leaf.fair(n: Nat, +fs: R.Fns(), +t: Lk.Pages, +a: U32, +y: Lk.Layout, +deep:
       fair.tree(ws, 0n, Lk.Pages.none{}, t, a, y, r, s, h)
     case 1n+_:
       +g = Lk.Page.of(fs, Lk.Layout.places(y))
-      ((Inl{{==}}, had.leaf(t, a, y, Lk.Page.slots(g), s)), fair.tree(ws, 0n, Lk.Pages.made(g, a, y, deep), t, a, y, r, s, h))
-
-def had.more(m: Old(), +os: Parts(), +p: Lk.Part, q: Lk.Part, h: Had(m, os, q)) -> Had(m, Con{p, os}, q):
-  match m q:
-    case Some{_} Lk.Part{_, _, _}:
-      Inr{h}
-    case None{} _:
-      Unit{}
+      ((Inl{{==}}, {\{Lk.Pages.none: Unit{}; \{Lk.Pages.page: _ => _ => Inl{{==}}; \{Lk.Pages.node: _ => _ => _ => Unit{}; \{}}}} : @t2: Lk.Pages -> Had(Lk.Pages.slots(t2), Lk.Pages.parts(0n, t2, a, y, s), Lk.Part{U32.inc(a), Lk.Layout.at(y, a), Lk.Page.slots(g)})}(t)), fair.tree(ws, 0n, Lk.Pages.made(g, a, y, deep), t, a, y, r, s, h))
 
 # one part more before the old ones
 def fair.more(ws: Looks(), +ts: Parts(), +os: Parts(), +p: Lk.Part, h: Fair(ws, ts, os)) -> Fair(ws, ts, Con{p, os}):
@@ -196,7 +173,7 @@ def fair.more(ws: Looks(), +ts: Parts(), +os: Parts(), +p: Lk.Part, h: Fair(ws, 
     case Con{Look.at{+m, +q}, +rest}:
       (g, k) = h
       (i, w) = g
-      ((i, had.more(m, os, p, q, w)), fair.more(rest, ts, os, p, k))
+      ((i, {\{Some: _ => \{Lk.Part: _ => _ => _ => h2 => Inr{h2}; \{}}; \{None: _ => h2 => Unit{}; \{}}} : @m2: Old() -> @q2: Lk.Part -> @h2: Had(m2, os, q2) -> Had(m2, Con{p, os}, q2)}(m, q, w)), fair.more(rest, ts, os, p, k))
 
 # the parts of a tree without pages, on both sides
 def none.both(+e: Nat, +a: U32, +y: Lk.Layout, +s: Parts()) -> {Lk.Pages.parts(e, Lk.Pages.none{}, a, y, Lk.Pages.parts(e, Lk.Pages.none{}, U32.add(a, U32.shln(1, e)), y, s)) == s : Parts()}:
@@ -289,27 +266,17 @@ def tree.kept(d: Nat, t: Lk.Pages, +a: U32, +y: Lk.Layout, +r: Parts(), +s: Part
       +b = U32.add(a, U32.shln(1, e))
       tree.kept(e, lo, a, y, Lk.Pages.parts(e, hi, b, y, r), Lk.Pages.parts(e, hi, b, y, s), ws, q, i => tree.kept(e, hi, b, y, r, s, ws, q, k, i), m)
 
-def seen.more(-m: Old(), -p: Lk.Part, -ws: Looks(), -s: Parts(), -q: Lk.Part, h: From(ws, s, q)) -> From(Con{Look.at{m, p}, ws}, s, q):
-  match h:
-    case Inl{k}:
-      Inl{Inr{k}}
-    case Inr{_}:
-      h
-
-def seen.page(-m0: Old(), -r: Parts(), +d: Nat, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +s: Parts(), +p: Lk.Part, +ws: Looks(), +q: Lk.Part, k: In(r, q) -> From(ws, s, q), m: In(Con{p, r}, q)) -> From(Con{Look.at{m0, p}, ws}, Lk.Pages.parts(d, t, a, y, s), q):
-  match m:
-    case Inl{_}:
-      Inl{m}
-    case Inr{i}:
-      from.tree(d, t, a, y, s, Con{Look.at{m0, p}, ws}, q, seen.more(m0, p, ws, s, q, k(i)))
-
 def leaf.from(n: Nat, +fs: R.Fns(), +t: Lk.Pages, +a: U32, +y: Lk.Layout, +deep: Nat, +r: Parts(), +s: Parts(), +ws: Looks(), +q: Lk.Part, k: In(r, q) -> From(ws, s, q), m: In(Lk.Pages.parts(0n, Lk.Pages.leaf(n, fs, a, y, deep), a, y, r), q)) ->
   From(page(Lk.Pages.slots(Lk.Pages.leaf(n, fs, a, y, deep)), Lk.Pages.slots(t), U32.inc(a), Lk.Layout.at(y, a), ws), Lk.Pages.parts(0n, t, a, y, s), q):
   match n:
     case 0n:
       from.tree(0n, t, a, y, s, ws, q, k(m))
     case 1n+_:
-      seen.page(Lk.Pages.slots(t), r, 0n, t, a, y, s, Lk.Part{U32.inc(a), Lk.Layout.at(y, a), Lk.Page.slots(Lk.Page.of(fs, Lk.Layout.places(y)))}, ws, q, k, m)
+      match m:
+        case Inl{_}:
+          Inl{m}
+        case Inr{i}:
+          from.tree(0n, t, a, y, s, Con{Look.at{Lk.Pages.slots(t), Lk.Part{U32.inc(a), Lk.Layout.at(y, a), Lk.Page.slots(Lk.Page.of(fs, Lk.Layout.places(y)))}}, ws}, q, {\{Inl: k2 => Inl{Inr{k2}}; \{Inr: +w2850 => Inr{w2850}; \{}}} : @h2: From(ws, s, q) -> From(Con{Look.at{Lk.Pages.slots(t), Lk.Part{U32.inc(a), Lk.Layout.at(y, a), Lk.Page.slots(Lk.Page.of(fs, Lk.Layout.places(y)))}}, ws}, s, q)}(k(i)))
 
 def node.old.from(t: Lk.Pages, +e: Nat, +a: U32, +y: Lk.Layout, +s: Parts(), -ws: Looks(), +q: Lk.Part, h: From(ws, Lk.Pages.parts(e, Lk.Pages.lo(t), a, y, Lk.Pages.parts(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, s)), q)) -> From(ws, Lk.Pages.parts(1n+e, t, a, y, s), q):
   match t:

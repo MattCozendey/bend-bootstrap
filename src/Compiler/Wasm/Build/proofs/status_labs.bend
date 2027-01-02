@@ -13,44 +13,24 @@ import ../../Link/proofs/num_labels.bend as La
 import ../../../Build/proofs/kit.bend as K
 import ./status_code.bend as Sc
 import ./status_most.bend as Sm
+import ../../../../Shared/proofs/split.bend as By
 
 def Len(-A: Data, xs: List<&2, A>) -> Nat:
   List.length(&2, A, xs)
-
-# Sorted lists
-# ------------
-
-def set.if(-A: Data, c: Cmp, +x: A, +y: A, +rest: List<&2, A>, +more: List<&2, A>, h: {Nat.is_le(Len(A, more), 1n+Len(A, rest)) == True{} : Bool}) -> {Nat.is_le(Len(A, Lk.Sorted.set.if(A, c, x, y, rest, u => more)), 1n+(1n+Len(A, rest))) == True{} : Bool}:
-  match c:
-    case LT{}:
-      Kt.le.refl(1n+(1n+Len(A, rest)))
-    case EQ{}:
-      Kt.le.succ(1n+Len(A, rest), 1n+Len(A, rest), Kt.le.refl(1n+Len(A, rest)))
-    case GT{}:
-      h
 
 def set.len(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> {Nat.is_le(Len(A, Lk.Sorted.set(~A, ~cmp, xs, x)), 1n+Len(A, xs)) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{+y, +rest}:
-      set.if(A, cmp(x, y), x, y, rest, Lk.Sorted.set(~A, ~cmp, rest, x), set.len(~A, ~cmp, rest, x))
-
-def cut.if(-A: Data, c: Cmp, +y: A, +rest: List<&2, A>, +more: List<&2, A>, h: {Nat.is_le(Len(A, more), Len(A, rest)) == True{} : Bool}) -> {Nat.is_le(Len(A, Lk.Sorted.cut.if(A, c, y, rest, u => more)), 1n+Len(A, rest)) == True{} : Bool}:
-  match c:
-    case LT{}:
-      Kt.le.refl(1n+Len(A, rest))
-    case EQ{}:
-      Kt.le.succ(Len(A, rest), Len(A, rest), Kt.le.refl(Len(A, rest)))
-    case GT{}:
-      h
+      By.cmp(cmp(x, y), c => {Nat.is_le(Len(A, Lk.Sorted.set.if(A, c, x, y, rest, u => Lk.Sorted.set(~A, ~cmp, rest, x))), 1n+(1n+Len(A, rest))) == True{} : Bool}, Kt.le.refl(1n+(1n+Len(A, rest))), Kt.le.succ(1n+Len(A, rest), 1n+Len(A, rest), Kt.le.refl(1n+Len(A, rest))), set.len(~A, ~cmp, rest, x))
 
 def cut.len(~A: Data, ~cmp: A -> A -> Cmp, xs: List<&2, A>, +x: A) -> {Nat.is_le(Len(A, Lk.Sorted.cut(~A, ~cmp, xs, x)), Len(A, xs)) == True{} : Bool}:
   match xs:
     case Nil{}:
       {==}
     case Con{+y, +rest}:
-      cut.if(A, cmp(x, y), y, rest, Lk.Sorted.cut(~A, ~cmp, rest, x), cut.len(~A, ~cmp, rest, x))
+      By.cmp(cmp(x, y), c => {Nat.is_le(Len(A, Lk.Sorted.cut.if(A, c, y, rest, u => Lk.Sorted.cut(~A, ~cmp, rest, x))), 1n+Len(A, rest)) == True{} : Bool}, Kt.le.refl(1n+Len(A, rest)), Kt.le.succ(Len(A, rest), Len(A, rest), Kt.le.refl(Len(A, rest))), cut.len(~A, ~cmp, rest, x))
 
 def sets.len(js: La.Names(), +ks: La.Names()) -> {Nat.is_le(Len(La.Name(), Lk.Names.sets(js, ks)), Nat.add(Len(La.Name(), js), Len(La.Name(), ks))) == True{} : Bool}:
   match js:
@@ -77,42 +57,12 @@ def names.len(us: La.Uses()) -> {Len(La.Name(), Lk.Uses.names(us)) == Len(Lk.Use
     case Con{Lk.Use{_, _}, +rest}:
       Equal.cong(Nat, Nat, x => 1n+x, Len(La.Name(), Lk.Uses.names(rest)), Len(Lk.Use, rest), names.len(rest))
 
-# those after the first one
-def rest.len(us: La.Uses(), +n: Nat, h: {Nat.is_le(Len(Lk.Use, us), 1n+n) == True{} : Bool}) -> {Nat.is_le(Len(La.Name(), Lk.Uses.rest(us)), n) == True{} : Bool}:
-  match us:
-    case Nil{}:
-      Kt.le.of_zero(n)
-    case Con{_, +rest}:
-      %Equal.sym(Nat, Len(La.Name(), Lk.Uses.names(rest)), Len(Lk.Use, rest), names.len(rest)) : {Nat.is_le(_, n) == True{} : Bool}
-      h
-
-def less.len(u: Maybe<&2, Lk.Use>, +us: La.Uses(), +k: La.Name()) -> {Nat.is_le(Len(Lk.Use, Lk.Uses.less.if(u, us, k)), 1n+Len(Lk.Use, us)) == True{} : Bool}:
-  match u:
-    case Some{Lk.Use{_, 1n+(1n++c)}}:
-      set.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 1n+c})
-    case Some{Lk.Use{_, 1n+0n}}:
-      Kt.le.succ(Len(Lk.Use, Lk.Sorted.cut(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})), Len(Lk.Use, us), cut.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n}))
-    case Some{Lk.Use{_, 0n}}:
-      Kt.le.succ(Len(Lk.Use, Lk.Sorted.cut(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})), Len(Lk.Use, us), cut.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n}))
-    case None{}:
-      Kt.le.succ(Len(Lk.Use, Lk.Sorted.cut(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})), Len(Lk.Use, us), cut.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n}))
-
 def new.len(o: La.Op, +us: La.Uses()) -> {Nat.is_le(Len(Lk.Use, La.New(o, us)), 1n+Len(Lk.Use, us)) == True{} : Bool}:
   match o:
     case La.Op.more{+k}:
       set.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use.more(Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n}), k))
     case La.Op.less{+k}:
-      less.len(Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n}), us, k)
-
-# Labels
-# ------
-
-def near.len(b: Bool, +o: La.Op, +us: La.Uses(), +n: Nat, h: {Nat.is_le(Len(Lk.Use, us), n) == True{} : Bool}) -> {Nat.is_le(Len(Lk.Use, La.At(b, o, us)), 1n+n) == True{} : Bool}:
-  match b:
-    case True{}:
-      Kt.le.trans(Len(Lk.Use, La.New(o, us)), 1n+Len(Lk.Use, us), 1n+n, new.len(o, us), h)
-    case False{}:
-      Kt.le.succ(Len(Lk.Use, us), n, h)
+      {\{Some: \{Lk.Use: _ => \{Succ: \{Succ: +c => set.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 1n+c}); \{Zero: Kt.le.succ(Len(Lk.Use, Lk.Sorted.cut(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})), Len(Lk.Use, us), cut.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})); \{}}}; \{Zero: Kt.le.succ(Len(Lk.Use, Lk.Sorted.cut(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})), Len(Lk.Use, us), cut.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})); \{}}}; \{}}; \{None: Kt.le.succ(Len(Lk.Use, Lk.Sorted.cut(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})), Len(Lk.Use, us), cut.len(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n})); \{}}} : @u2: Maybe<&2, Lk.Use> -> {Nat.is_le(Len(Lk.Use, Lk.Uses.less.if(u2, us, k)), 1n+Len(Lk.Use, us)) == True{} : Bool}}(Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{k, 0n}))
 
 # n operations give at most n labels with the bits c
 def at.len(os: La.Ops(), +c: U32) -> {Nat.is_le(Len(Lk.Use, Lk.Labels.at(La.Run(os), c)), Len(La.Op, os)) == True{} : Bool}:
@@ -121,7 +71,7 @@ def at.len(os: La.Ops(), +c: U32) -> {Nat.is_le(Len(Lk.Use, Lk.Labels.at(La.Run(
       {==}
     case Con{+o, +rest}:
       %Equal.sym(La.Uses(), Lk.Labels.at(La.Do(o, La.Run(rest)), c), La.At(La.Near(o, c), o, Lk.Labels.at(La.Run(rest), c)), La.at.do(o, La.Run(rest), c)) : {Nat.is_le(Len(Lk.Use, _), 1n+Len(La.Op, rest)) == True{} : Bool}
-      near.len(La.Near(o, c), o, Lk.Labels.at(La.Run(rest), c), Len(La.Op, rest), at.len(rest, c))
+      By.bool(La.Near(o, c), b => {Nat.is_le(Len(Lk.Use, La.At(b, o, Lk.Labels.at(La.Run(rest), c))), 1n+Len(La.Op, rest)) == True{} : Bool}, Kt.le.trans(Len(Lk.Use, La.New(o, Lk.Labels.at(La.Run(rest), c))), 1n+Len(Lk.Use, Lk.Labels.at(La.Run(rest), c)), 1n+Len(La.Op, rest), new.len(o, Lk.Labels.at(La.Run(rest), c)), at.len(rest, c)), Kt.le.succ(Len(Lk.Use, Lk.Labels.at(La.Run(rest), c)), Len(La.Op, rest), at.len(rest, c)))
 
 # 0 + 1 + .. + (n - 1)
 def Tri(n: Nat) -> Nat:
@@ -153,7 +103,7 @@ def others.len(os: La.Ops()) -> {Nat.is_le(Len(La.Name(), Lk.Labels.others(La.Ru
       Kt.le.trans(Len(La.Name(), La.Rest(o, ls)), Nat.add(Len(La.Name(), Lk.Uses.rest(La.New(o, us))), Len(La.Name(), Lk.Names.cuts(Lk.Uses.rest(us), Lk.Labels.others(ls)))), Nat.add(n, Tri(n)),
         sets.len(Lk.Uses.rest(La.New(o, us)), Lk.Names.cuts(Lk.Uses.rest(us), Lk.Labels.others(ls))),
         Sm.le.two(Len(La.Name(), Lk.Uses.rest(La.New(o, us))), n, Len(La.Name(), Lk.Names.cuts(Lk.Uses.rest(us), Lk.Labels.others(ls))), Tri(n),
-          rest.len(La.New(o, us), n, Kt.le.trans(Len(Lk.Use, La.New(o, us)), 1n+Len(Lk.Use, us), 1n+n, new.len(o, us), at.len(rest, La.Cell(La.Op.name(o))))),
+          {\{Nil: h2 => Kt.le.of_zero(n); \{Con: _ => +rest2 => h2 => (%Equal.sym(Nat, Len(La.Name(), Lk.Uses.names(rest2)), Len(Lk.Use, rest2), names.len(rest2)) : {Nat.is_le(_, n) == True{} : Bool}; h2); \{}}} : @us2: La.Uses() -> @h2: {Nat.is_le(Len(Lk.Use, us2), 1n+n) == True{} : Bool} -> {Nat.is_le(Len(La.Name(), Lk.Uses.rest(us2)), n) == True{} : Bool}}(La.New(o, us), Kt.le.trans(Len(Lk.Use, La.New(o, us)), 1n+Len(Lk.Use, us), 1n+n, new.len(o, us), at.len(rest, La.Cell(La.Op.name(o))))),
           Kt.le.trans(Len(La.Name(), Lk.Names.cuts(Lk.Uses.rest(us), Lk.Labels.others(ls))), Len(La.Name(), Lk.Labels.others(ls)), Tri(n), cuts.len(Lk.Uses.rest(us), Lk.Labels.others(ls)), others.len(rest))))
 
 # one operation for each name of a table

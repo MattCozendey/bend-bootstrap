@@ -17,6 +17,7 @@ import ./tag.bend as Tg
 import ./rel.bend as Re
 import ./look.bend as Lk
 import ./kinds.bend as Kd
+import ../../../../Shared/proofs/split.bend as By
 
 # Words of another kind
 # ---------------------
@@ -57,17 +58,6 @@ def low.bit(x: U32) -> {bit0(U32.shln(x, 3n)) == False{} : Bool}:
   match x:
     case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
-
-def low.top.of(b: Bool, +x: U32, e: {U32.is_eq(U32.shln(x, 3n), 4294967295) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      %low.bit(x) : {b == _ : Bool}
-      Equal.sym(Bool, bit0(U32.shln(x, 3n)), b, Equal.cong(U32, Bool, y => bit0(y), U32.shln(x, 3n), 4294967295, Q.eq.of(U32.shln(x, 3n), 4294967295, e)))
-
-def low.top(+x: U32) -> {U32.is_eq(U32.shln(x, 3n), 4294967295) == False{} : Bool}:
-  low.top.of(U32.is_eq(U32.shln(x, 3n), 4294967295), x, {==})
 
 # Tests
 # -----
@@ -319,7 +309,7 @@ def none(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +m: Nu.Made(n), +o: Re.Ok(n
     case Nt.Wd.num{+c}:
       K.some.inj(Bool, Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)), b, e)
     case Nt.Wd.slot{+a, +c}:
-      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295), False{}, low.top(U32.from_nat(a))) : {Bool.and(U32.is_eq(U32.from_nat(c), 4294967295), _) == False{} : Bool}; K.and.f(U32.is_eq(U32.from_nat(c), 4294967295)) : {Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)) == False{} : Bool}), K.some.inj(Bool, False{}, b, e))
+      Equal.trans(Bool, Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)), False{}, b, (%Equal.sym(Bool, U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295), False{}, By.bool.of(U32.is_eq(U32.shln(U32.from_nat(a), 3n), 4294967295), b2 => {b2 == False{} : Bool}, e2 => (%low.bit(U32.from_nat(a)) : {True{} == _ : Bool}; Equal.sym(Bool, bit0(U32.shln(U32.from_nat(a), 3n)), True{}, Equal.cong(U32, Bool, y2 => bit0(y2), U32.shln(U32.from_nat(a), 3n), 4294967295, Q.eq.of(U32.shln(U32.from_nat(a), 3n), 4294967295, e2)))), e2 => {==})) : {Bool.and(U32.is_eq(U32.from_nat(c), 4294967295), _) == False{} : Bool}; K.and.f(U32.is_eq(U32.from_nat(c), 4294967295)) : {Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)) == False{} : Bool}), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.raw{+bs}:
       K.none.some(Bool, {Bool.and(U32.is_eq(Re.Hi(n, w), 4294967295), U32.is_eq(Re.Lw(n, w), 4294967295)) == b : Bool}, b, e)
     case Nt.Wd.flat{+ws, +pg}:

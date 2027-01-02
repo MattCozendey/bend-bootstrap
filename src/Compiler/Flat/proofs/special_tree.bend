@@ -117,13 +117,6 @@ def zero.of(-E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, h: S.Fu
   (a, _) = h
   a
 
-def joined.of(-E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, h: S.Fun.tree(E, k, dead, c)) -> One(E, Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c), D.Fit.of{True{}, Nil{}}, False{}):
-  (_, h1) = h
-  (_, h2) = h1
-  (_, h3) = h2
-  (a, _) = h3
-  a
-
 # one value, the list j of K
 def list(+j: Cd.Val) -> Cd.Val:
   Cd.Val.con{j, Cd.Val.nil{}}
@@ -132,28 +125,14 @@ def list(+j: Cd.Val) -> Cd.Val:
 def At.code(-x: R.Cx, -n: Nat, -c: Cd.Code, -j: Cd.Val, -kf: List<&2, Cd.Frame>) -> Data:
   {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, Cd.Val.con{j, Cd.Val.nil{}}, kf}} : Cd.Step}
 
-def zero.pos(+c: Cd.Code, +E: D.Env, +v: Fl.Val, +j: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, v), j), lg: R.True(D.Val.is_long(1n, j))) ->
-  {D.Tpl.pos.if(D.Fit.of{False{}, [1n]}, Zero.tpl(c), E, Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}:
-  +b = {Dr.Body.go{c, [Dr.Sym.nam{0n}], Nil{}, 1n} : Dr.Body}
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, v), Some{j}, d) :
-    {D.Tpl.pos.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), D.Fit.of{False{}, [1n]}, b, Dr.Tab.args(1n), D.Env.defs(E), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}
-  %Equal.sym(Bool, D.Val.is_long(1n, j), True{}, lg) :
-    {D.Step.when(Bool.and(Bool.and(_, True{}), D.Tab.fits(False{}, Dr.Tab.args(1n), Fl.Val.con{v, Fl.Val.nil{}})), u => D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), Dr.Tab.args(1n), D.Rho.of(list(j))), kf)) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}
-  {==}
-
-def zero.words(+c: Cd.Code, +E: D.Env, +v: Fl.Val, +j: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, v), j)) -> {D.Tpl.words(Zero.tpl(c), E, Fl.Val.con{v, Fl.Val.nil{}}, kf) == R.Gives(list(j), kf) : Nat}:
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, v), Some{j}, d) :
-    {D.Tpl.words.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), Fl.Way.run{}, Dr.Body.go{c, [Dr.Sym.nam{0n}], Nil{}, 1n}, Dr.Tab.args(1n), D.Env.defs(E), kf) == R.Gives(list(j), kf) : Nat}
-  {==}
-
 def list.den(+E: D.Env, +v: Fl.Val, +j: Cd.Val, d: R.Is(D.Val.den(E, v), j)) -> R.Is(D.Val.den(E, Fl.Val.con{v, Fl.Val.nil{}}), list(j)):
   Sy.con.mk(D.Val.den(E, v), Some{Cd.Val.nil{}}, j, Cd.Val.nil{}, d, {==})
 
 # it starts right with the value v, which is this list
 def zero.place(+c: Cd.Code, +x: R.Cx, +n: Nat, +v: Fl.Val, +j: Cd.Val, +kf: List<&2, Cd.Frame>, +d: R.Is(D.Val.den(R.Cx.env(x), v), j), lg: R.True(D.Val.is_long(1n, j)), e: At.code(x, n, c, j, kf), +h: R.Held(x, n, 4n, R.Gives(list(j), kf))) ->
   N.Place(D.Fit.of{False{}, [1n]}, Zero.tpl(c), x, n, Fl.Val.con{v, Fl.Val.nil{}}, kf):
-  ((%Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, list(j), kf}}, e) : {D.Tpl.pos.if(D.Fit.of{False{}, [1n]}, Zero.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{_} : Maybe<&2, Cd.Step>}; zero.pos(c, R.Cx.env(x), v, j, kf, d, lg)),
-    ((%Equal.sym(Nat, D.Tpl.words(Zero.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf), R.Gives(list(j), kf), zero.words(c, R.Cx.env(x), v, j, kf, d)) : R.Held(x, n, 4n, _); h),
+  ((%Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, list(j), kf}}, e) : {D.Tpl.pos.if(D.Fit.of{False{}, [1n]}, Zero.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{_} : Maybe<&2, Cd.Step>}; (+b = {Dr.Body.go{c, [Dr.Sym.nam{0n}], Nil{}, 1n} : Dr.Body}; %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(R.Cx.env(x), v), Some{j}, d) : {D.Tpl.pos.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), D.Fit.of{False{}, [1n]}, b, Dr.Tab.args(1n), D.Env.defs(R.Cx.env(x)), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}; %Equal.sym(Bool, D.Val.is_long(1n, j), True{}, lg) : {D.Step.when(Bool.and(Bool.and(_, True{}), D.Tab.fits(False{}, Dr.Tab.args(1n), Fl.Val.con{v, Fl.Val.nil{}})), u => D.Body.pos(b, D.Env.defs(R.Cx.env(x)), D.Tab.eval(D.Env.defs(R.Cx.env(x)), Dr.Tab.args(1n), D.Rho.of(list(j))), kf)) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}; {==})),
+    ((%Equal.sym(Nat, D.Tpl.words(Zero.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf), R.Gives(list(j), kf), (%Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(R.Cx.env(x), v), Some{j}, d) : {D.Tpl.words.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), Fl.Way.run{}, Dr.Body.go{c, [Dr.Sym.nam{0n}], Nil{}, 1n}, Dr.Tab.args(1n), D.Env.defs(R.Cx.env(x)), kf) == R.Gives(list(j), kf) : Nat}; {==})) : R.Held(x, n, 4n, _); h),
       (list(j), (list.den(R.Cx.env(x), v, j, d), Rk.held.more(x, n, 4n, 5n, R.Gives(list(j), kf), {==}, h)))))
 
 # LEMMA: a block of the rank q ends right with a jump to tree(k,0), if K is at this place
@@ -167,55 +146,15 @@ def tree.end(+k: List<&2, Word(8n)>, +c: Cd.Code, -p: Fs.Prog, +x: R.Cx, +n: Nat
     (Zero.tpl(c), (n, (kf, ({==}, (Ma.later.same(n, q, 0n, r), (spec, ((%Equal.sym(Bool, N.Fn.gives(R.Cx.env(x), Nt.Fn.tree(k)), False{}, gives) : N.Below(R.Cx.env(x), _, fs, kf); b),
       ((%Equal.sym(D.Fit, D.Fn.gets(R.Cx.env(x), Nt.Fn.tree(k)), D.Fit.of{False{}, [1n]}, gets) : N.Place(_, Zero.tpl(c), x, n, Fl.Val.con{v, Fl.Val.nil{}}, kf); zero.place(c, x, n, v, j, kf, d, lg, e, h)), Unit{})))))))))))
 
-# The block tree(k,3)
-# -------------------
-
-def joined.pos(+c: Cd.Code, +E: D.Env, +v: Fl.Val, +j: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, v), j), lg: R.True(D.Val.is_long(1n, j))) ->
-  {D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), E, Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}:
-  +b = {Dr.Body.frs{[Dr.Fr{c, Nil{}, Dr.Mark.one{}}]} : Dr.Body}
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, v), Some{j}, d) :
-    {D.Tpl.pos.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), D.Fit.of{False{}, [1n]}, b, Dr.Tab.args(1n), D.Env.defs(E), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}
-  %Equal.sym(Bool, D.Val.is_long(1n, j), True{}, lg) :
-    {D.Step.when(Bool.and(Bool.and(_, True{}), D.Tab.fits(False{}, Dr.Tab.args(1n), Fl.Val.con{v, Fl.Val.nil{}})), u => D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), Dr.Tab.args(1n), D.Rho.of(list(j))), kf)) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}
-  {==}
-
-def joined.words(+c: Cd.Code, +E: D.Env, +v: Fl.Val, +j: Cd.Val, +kf: List<&2, Cd.Frame>, d: R.Is(D.Val.den(E, v), j)) -> {D.Tpl.words(Joined.tpl(c), E, Fl.Val.con{v, Fl.Val.nil{}}, kf) == Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf)) : Nat}:
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, v), Some{j}, d) :
-    {D.Tpl.words.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), Fl.Way.frame{}, Dr.Body.frs{[Dr.Fr{c, Nil{}, Dr.Mark.one{}}]}, Dr.Tab.args(1n), D.Env.defs(E), kf) == Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf)) : Nat}
-  {==}
-
 def list.le(+j: Cd.Val, +kf: List<&2, Cd.Frame>) -> Ki.Le(R.Gives(list(j), kf), Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf))):
   L.le([Wo.all(list(j)), Wo.one(j), Sp.Frames.words(kf)], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.P{L.C{2n}, L.V{2n}}}, (Wo.all.one(j), {==}))
-
-# it gets the value v, which is the list j
-def joined.run(+k: List<&2, Word(8n)>, +c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +n: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, t: Zero(R.Cx.env(x), k, c), b: N.Below(R.Cx.env(x), False{}, fs, kf), +v: Fl.Val, +j: Cd.Val, +d: R.Is(D.Val.den(R.Cx.env(x), v), j), +lg: R.True(D.Val.is_long(1n, j)),
-  at: {D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>}, h: R.Held(x, n, 4n, D.Tpl.words(Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf))) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, Fl.Val.con{v, Fl.Val.nil{}}, fs}):
-  tree.end(k, c, p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.Val.con{v, Fl.Val.nil{}}, Fl.Atom.loc{0n}, fs, kf, v, j, t, b, d, lg,
-    Ki.some.inj(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, list(j), kf}}, Equal.trans(Maybe<&2, Cd.Step>, Some{R.Cx.at(x, n)}, D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf), Some{Cd.Step.next{Cd.State{c, list(j), kf}}},
-      Equal.sym(Maybe<&2, Cd.Step>, D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf), Some{R.Cx.at(x, n)}, at), joined.pos(c, R.Cx.env(x), v, j, kf, d, lg))),
-    Rk.held.le(x, n, 4n, R.Gives(list(j), kf), Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf)), list.le(j, kf), (%joined.words(c, R.Cx.env(x), v, j, kf, d) : R.Held(x, n, 4n, _); h)), {==}, {==})
-
-def joined.fits(+k: List<&2, Word(8n)>, +c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +t: Zero(R.Cx.env(x), k, c), +b: N.Below(R.Cx.env(x), False{}, fs, kf), pl: N.Place(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), x, n, env, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, env, fs}):
-  (+at, p1) = pl
-  (h, p2) = p1
-  (+ys, p3) = p2
-  (+d, _) = p3
-  +f = {Pl.fits(Joined.tpl(c), D.Fit.of{True{}, Nil{}}, R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at) : R.P2(R.True(D.Vals.fit.of([1n], ys)), {Fl.Val.length(env) == 1n : Nat})}
-  one.use(env, ys, R.Cx.env(x), e => w => @at: {D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), e, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>} -> @h: R.Held(x, n, 4n, D.Tpl.words(Joined.tpl(c), R.Cx.env(x), e, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, e, fs}), d, Ki.fst(R.True(D.Vals.fit.of([1n], ys)), {Fl.Val.length(env) == 1n : Nat}, f), Ki.snd(R.True(D.Vals.fit.of([1n], ys)), {Fl.Val.length(env) == 1n : Nat}, f),
-    v => j => dv => lg => at => h => joined.run(k, c, p, x, n, fs, kf, t, b, v, j, dv, lg, at, h))(at, h)
-
-def joined.open(+k: List<&2, Word(8n)>, +c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, t: Zero(R.Cx.env(x), k, c), o: One(R.Cx.env(x), Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c), D.Fit.of{True{}, Nil{}}, False{}),
-  bl: N.Below(R.Cx.env(x), N.Fn.gives(R.Cx.env(x), Nt.Fn.def{Nt.Side.tree{}, k, 3n}), fs, kf), pl: N.Place(D.Fn.gets(R.Cx.env(x), Nt.Fn.def{Nt.Side.tree{}, k, 3n}), Joined.tpl(c), x, n, env, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, env, fs}):
-  (_, o1) = o
-  (gets, gives) = o1
-  joined.fits(k, c, p, x, n, env, fs, kf, t, (%gives : N.Below(R.Cx.env(x), _, fs, kf); bl), (%gets : N.Place(_, Joined.tpl(c), x, n, env, kf); pl))
 
 def joined.begins(+E: D.Env, +k: List<&2, Word(8n)>, +dead: Bool, +c: Cd.Code, +p: Fs.Prog, +x: R.Cx, +n: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, e: {R.Cx.env(x) == E : D.Env}, tree: S.Fun.tree(E, k, dead, c), b: N.Begins(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c), x, n, env, fs, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, env, fs}):
   (_, b1) = b
   (bl, b2) = b1
   (pl, _) = b2
   +t = {(%Equal.sym(D.Env, R.Cx.env(x), E, e) : S.Fun.tree(_, k, dead, c); tree) : S.Fun.tree(R.Cx.env(x), k, dead, c)}
-  joined.open(k, c, p, x, n, env, fs, kf, zero.of(R.Cx.env(x), k, dead, c, t), joined.of(R.Cx.env(x), k, dead, c, t), bl, pl)
+  {\{Tuple: _ => \{Tuple: gets => gives => {\{Tuple: +at => \{Tuple: h => \{Tuple: +ys => \{Tuple: +d => _ => (+f = {Pl.fits(Joined.tpl(c), D.Fit.of{True{}, Nil{}}, R.Cx.env(x), env, kf, ys, R.Cx.at(x, n), d, at) : R.P2(R.True(D.Vals.fit.of([1n], ys)), {Fl.Val.length(env) == 1n : Nat})}; one.use(env, ys, R.Cx.env(x), e2 => w => @at: {D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), e2, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>} -> @h: R.Held(x, n, 4n, D.Tpl.words(Joined.tpl(c), R.Cx.env(x), e2, kf)) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, e2, fs}), d, Ki.fst(R.True(D.Vals.fit.of([1n], ys)), {Fl.Val.length(env) == 1n : Nat}, f), Ki.snd(R.True(D.Vals.fit.of([1n], ys)), {Fl.Val.length(env) == 1n : Nat}, f), +v => +j => +dv => +lg => at => h => tree.end(k, c, p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.Val.con{v, Fl.Val.nil{}}, Fl.Atom.loc{0n}, fs, kf, v, j, zero.of(R.Cx.env(x), k, dead, c, t), (%gives : N.Below(R.Cx.env(x), _, fs, kf); bl), dv, lg, Ki.some.inj(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, list(j), kf}}, Equal.trans(Maybe<&2, Cd.Step>, Some{R.Cx.at(x, n)}, D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf), Some{Cd.Step.next{Cd.State{c, list(j), kf}}}, Equal.sym(Maybe<&2, Cd.Step>, D.Tpl.pos.if(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf), Some{R.Cx.at(x, n)}, at), (+b22 = {Dr.Body.frs{[Dr.Fr{c, Nil{}, Dr.Mark.one{}}]} : Dr.Body}; %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(R.Cx.env(x), v), Some{j}, dv) : {D.Tpl.pos.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), D.Fit.of{False{}, [1n]}, b22, Dr.Tab.args(1n), D.Env.defs(R.Cx.env(x)), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}; %Equal.sym(Bool, D.Val.is_long(1n, j), True{}, lg) : {D.Step.when(Bool.and(Bool.and(_, True{}), D.Tab.fits(False{}, Dr.Tab.args(1n), Fl.Val.con{v, Fl.Val.nil{}})), u => D.Body.pos(b22, D.Env.defs(R.Cx.env(x)), D.Tab.eval(D.Env.defs(R.Cx.env(x)), Dr.Tab.args(1n), D.Rho.of(list(j))), kf)) == Some{Cd.Step.next{Cd.State{c, list(j), kf}}} : Maybe<&2, Cd.Step>}; {==}))), Rk.held.le(x, n, 4n, R.Gives(list(j), kf), Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf)), list.le(j, kf), (%{(%Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(R.Cx.env(x), v), Some{j}, dv) : {D.Tpl.words.of(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), Fl.Way.frame{}, Dr.Body.frs{[Dr.Fr{c, Nil{}, Dr.Mark.one{}}]}, Dr.Tab.args(1n), D.Env.defs(R.Cx.env(x)), kf) == Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf)) : Nat}; {==}) : {D.Tpl.words(Joined.tpl(c), R.Cx.env(x), Fl.Val.con{v, Fl.Val.nil{}}, kf) == Nat.add(Wo.one(j), 2n+Sp.Frames.words(kf)) : Nat}} : R.Held(x, n, 4n, _); h)), {==}, {==}))(at, h)); \{}}; \{}}; \{}}; \{}} : @pl2: N.Place(D.Fit.of{True{}, Nil{}}, Joined.tpl(c), x, n, env, kf) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, env, fs})}((%gets : N.Place(_, Joined.tpl(c), x, n, env, kf); pl)); \{}}; \{}} : @o2: One(R.Cx.env(x), Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c), D.Fit.of{True{}, Nil{}}, False{}) -> N.Runs(p, x, n, N.Rank.of(Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c)), Fl.State{Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}, env, fs})}({\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: a => _ => a; \{}}; \{}}; \{}}; \{}} : @h4: S.Fun.tree(R.Cx.env(x), k, dead, c) -> One(R.Cx.env(x), Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Joined.tpl(c), D.Fit.of{True{}, Nil{}}, False{})}(t))
 
 def S.joined.right(E, k, dead, c, fun, tree, p):
   x => n => env => fs => kf => e => b => real => joined.begins(E, k, dead, c, p, x, n, env, fs, kf, e, tree, b)

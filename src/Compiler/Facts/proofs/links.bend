@@ -9,6 +9,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../../Names/impl.bend as Nm
 import ../impl.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -199,23 +200,12 @@ def rest.on(d: Bk.Def, +ks: Names()) -> {F.Def.rest(d, ks) == F.Names.join(F.Def
 def Found() -> Data:
   Maybe<&2, F.Link>
 
-def find.if(has: Bool, zero: Bool, -v: Maybe<&2, Bk.Def>, -lo: Maybe<&2, Bk.Def>, -hi: Maybe<&2, Bk.Def>, -a: Found(), -b: Found(), el: {a == F.Link.may(lo) : Found()}, eh: {b == F.Link.may(hi) : Found()}) ->
-  {Nm.Find.if(F.Link, has, zero, F.Link.may(v), u => a, u => b) == F.Link.may(Nm.Find.if(Bk.Def, has, zero, v, u => lo, u => hi)) : Found()}:
-  match has zero:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      el
-    case False{} False{}:
-      eh
-
 def find.links(t: Nm.Trie<Bk.Def>, +b: U32, +h: U32, +k: List<&2, Word(8n)>) -> {Nm.Trie.find(F.Link, F.Trie.links(t), b, h, k) == F.Link.may(Nm.Trie.find(Bk.Def, t, b, h, k)) : Found()}:
   match t:
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
-      find.if(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(Bk.Def, lo, U32.shr(b), h, k), Nm.Trie.find(Bk.Def, hi, U32.shr(b), h, k),
-        Nm.Trie.find(F.Link, F.Trie.links(lo), U32.shr(b), h, k), Nm.Trie.find(F.Link, F.Trie.links(hi), U32.shr(b), h, k), find.links(lo, U32.shr(b), h, k), find.links(hi, U32.shr(b), h, k))
+      {\{True: _ => {==}; \{False: \{True: find.links(lo, U32.shr(b), h, k); \{False: find.links(hi, U32.shr(b), h, k); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> {Nm.Find.if(F.Link, has2, zero2, F.Link.may(v), u => Nm.Trie.find(F.Link, F.Trie.links(lo), U32.shr(b), h, k), u => Nm.Trie.find(F.Link, F.Trie.links(hi), U32.shr(b), h, k)) == F.Link.may(Nm.Find.if(Bk.Def, has2, zero2, v, u => Nm.Trie.find(Bk.Def, lo, U32.shr(b), h, k), u => Nm.Trie.find(Bk.Def, hi, U32.shr(b), h, k))) : Found()}}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b))
 
 # FACT: each name has the link of its def
 def get.links(t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>) -> {Nm.Trie.get(F.Link, k, F.Trie.links(t)) == F.Link.may(Nm.Trie.get(Bk.Def, k, t)) : Found()}:
@@ -237,48 +227,6 @@ def Stop.at(l: F.Look) -> F.Stop:
     case F.Look.new{+d}:
       F.Stop.new{d, F.Def.runs(d), F.Def.rest(d, Nil{})}
 
-def stop.may(m: Maybe<&2, Bk.Def>) -> {F.Stop.of(F.Link.may(m)) == Stop.at(F.Look.of(m)) : F.Stop}:
-  match m:
-    case None{}:
-      {==}
-    case Some{Bk.Def{_, _, _, _}}:
-      {==}
-
-def stop.if(b: Bool, +k: List<&2, Word(8n)>, +t: Nm.Trie<Bk.Def>) -> {F.Stop.if(b, k, F.Trie.links(t)) == Stop.at(F.Look.if(b, k, t)) : F.Stop}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Found(), Nm.Trie.get(F.Link, k, F.Trie.links(t)), F.Link.may(Nm.Trie.get(Bk.Def, k, t)), get.links(t, k)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}
-      stop.may(Nm.Trie.get(Bk.Def, k, t))
-
-def stop.runs(l: F.Look) -> {F.Stop.runs(Stop.at(l)) == F.Look.names(l) : Names()}:
-  match l:
-    case F.Look.old{}:
-      {==}
-    case F.Look.none{}:
-      {==}
-    case F.Look.new{_}:
-      {==}
-
-def stop.enter(l: F.Look, +k: List<&2, Word(8n)>, w: F.Walk) -> {F.Stop.enter(Stop.at(l), k, w) == F.Walk.enter(l, k, w) : F.Walk}:
-  match l w:
-    case F.Look.old{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.none{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.new{+d} F.Walk{+s, +o, +more, +ok}:
-      Equal.cong(Names(), F.Walk, l => F.Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, s), o, l, ok}, F.Names.join(F.Def.rest(d, Nil{}), more), F.Def.rest(d, more), Equal.sym(Names(), F.Def.rest(d, more), F.Names.join(F.Def.rest(d, Nil{}), more), rest.on(d, more)))
-
-def stop.leave(l: F.Look, w: F.Walk) -> {F.Stop.leave(Stop.at(l), w) == F.Walk.leave(l, w) : F.Walk}:
-  match l w:
-    case F.Look.old{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.none{} F.Walk{_, _, _, _}:
-      {==}
-    case F.Look.new{_} F.Walk{_, _, _, _}:
-      {==}
-
 def go(n: Nat, ks: Names(), +t: Nm.Trie<Bk.Def>, +w: F.Walk) -> {F.Links.go(n, ks, F.Trie.links(t), w) == F.Walk.go(n, ks, t, w) : F.Walk}:
   match n ks:
     case 0n Nil{}:
@@ -291,15 +239,15 @@ def go(n: Nat, ks: Names(), +t: Nm.Trie<Bk.Def>, +w: F.Walk) -> {F.Links.go(n, k
       +g = F.Trie.links(t)
       +l = F.Walk.look(w, k, t)
       +z = F.Walk.leave(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))
-      %Equal.sym(F.Stop, F.Stop.if(F.Walk.seen(w, k), k, g), Stop.at(l), stop.if(F.Walk.seen(w, k), k, t)) :
+      %Equal.sym(F.Stop, F.Stop.if(F.Walk.seen(w, k), k, g), Stop.at(l), By.bool(F.Walk.seen(w, k), b => {F.Stop.if(b, k, F.Trie.links(t)) == Stop.at(F.Look.if(b, k, t)) : F.Stop}, {==}, (%Equal.sym(Found(), Nm.Trie.get(F.Link, k, F.Trie.links(t)), F.Link.may(Nm.Trie.get(Bk.Def, k, t)), get.links(t, k)) : {F.Stop.of(_) == Stop.at(F.Look.of(Nm.Trie.get(Bk.Def, k, t))) : F.Stop}; {\{None: {==}; \{Some: \{Bk.Def: _ => _ => _ => _ => {==}; \{}}; \{}}} : @m2: Maybe<&2, Bk.Def> -> {F.Stop.of(F.Link.may(m2)) == Stop.at(F.Look.of(m2)) : F.Stop}}(Nm.Trie.get(Bk.Def, k, t))))) :
         {F.Links.go(1n+p, rest, g, F.Stop.leave(_, F.Links.go(p, F.Stop.runs(_), g, F.Stop.enter(_, k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(Names(), F.Stop.runs(Stop.at(l)), F.Look.names(l), stop.runs(l)) :
+      %Equal.sym(Names(), F.Stop.runs(Stop.at(l)), F.Look.names(l), {\{F.Look.old: {==}; \{F.Look.none: {==}; \{F.Look.new: _ => {==}; \{}}}} : @l2: F.Look -> {F.Stop.runs(Stop.at(l2)) == F.Look.names(l2) : Names()}}(l)) :
         {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, _, g, F.Stop.enter(Stop.at(l), k, w)))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(F.Walk, F.Stop.enter(Stop.at(l), k, w), F.Walk.enter(l, k, w), stop.enter(l, k, w)) :
+      %Equal.sym(F.Walk, F.Stop.enter(Stop.at(l), k, w), F.Walk.enter(l, k, w), {\{F.Look.old: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.none: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.new: +d => \{F.Walk: +s => +o => +more => +ok => Equal.cong(Names(), F.Walk, l3 => F.Walk{Nm.Trie.set(Unit, k, Some{Unit{}}, s), o, l3, ok}, F.Names.join(F.Def.rest(d, Nil{}), more), F.Def.rest(d, more), Equal.sym(Names(), F.Def.rest(d, more), F.Names.join(F.Def.rest(d, Nil{}), more), rest.on(d, more))); \{}}; \{}}}} : @l4: F.Look -> @w2: F.Walk -> {F.Stop.enter(Stop.at(l4), k, w2) == F.Walk.enter(l4, k, w2) : F.Walk}}(l, w)) :
         {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), F.Links.go(p, F.Look.names(l), g, _))) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
       %Equal.sym(F.Walk, F.Links.go(p, F.Look.names(l), g, F.Walk.enter(l, k, w)), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)), go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))) :
         {F.Links.go(1n+p, rest, g, F.Stop.leave(Stop.at(l), _)) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
-      %Equal.sym(F.Walk, F.Stop.leave(Stop.at(l), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))), z, stop.leave(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))) :
+      %Equal.sym(F.Walk, F.Stop.leave(Stop.at(l), F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w))), z, {\{F.Look.old: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.none: \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{F.Look.new: _ => \{F.Walk: _ => _ => _ => _ => {==}; \{}}; \{}}}} : @l5: F.Look -> @w3: F.Walk -> {F.Stop.leave(Stop.at(l5), w3) == F.Walk.leave(l5, w3) : F.Walk}}(l, F.Walk.go(p, F.Look.names(l), t, F.Walk.enter(l, k, w)))) :
         {F.Links.go(1n+p, rest, g, _) == F.Walk.go(1n+p, rest, t, z) : F.Walk}
       go(1n+p, rest, t, z)
 

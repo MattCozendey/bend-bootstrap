@@ -17,6 +17,7 @@ import ./lab_nums.bend as Ln
 import ../../../../Shared/proofs/double.bend as Dou
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../../Shared/proofs/split.bend as By
 
 def U(n: Nat) -> U32:
   U32.from_nat(n)
@@ -42,12 +43,6 @@ def few.is(+n: Nat, h: {Few(n) == True{} : Bool}) -> {U(n) == Two(N.from(26n, n)
       Equal.trans(Word(32n), N.from(32n, n), Sd.Word.pad(26n, 6n, N.from(26n, n)), W.cat(26n, 6n, N.from(26n, n), Word.zero(6n)),
         Equal.sym(Word(32n), Sd.Word.pad(26n, 6n, N.from(26n, n)), N.from(32n, n), N.pad(n, 26n, 6n, h)), W.pad.cat(26n, 6n, N.from(26n, n)))))
 
-def few.lt(+n: Nat, h: {Few(n) == True{} : Bool}) -> {U32.is_lt(U(n), 67108864) == True{} : Bool}:
-  +a = N.from(26n, n)
-  %Equal.sym(U32, U(n), Two(a, Word.zero(6n)), few.is(n, h)) : {U32.is_lt(_, 67108864) == True{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(32n, W.cat(26n, 6n, a, Word.zero(6n)), W.cat(26n, 6n, Word.zero(26n), One())), W.seq(Word.cmp(6n, Word.zero(6n), One()), Word.cmp(26n, a, Word.zero(26n))), W.cmp.cat(26n, 6n, a, Word.zero(26n), Word.zero(6n), One())) : {Cmp.is_lt(_) == True{} : Bool}
-  {==}
-
 # the high bits of a number that is less than 2^26
 def hi.if(b: Bool, c: Cmp, +t: Word(5n), +lo: Word(26n), ec: {Word.cmp(5n, t, Word.zero(5n)) == c : Cmp}, h: {Cmp.is_lt(W.seq(Word.cmp.fin(b, True{}, c), Word.cmp(26n, lo, Word.zero(26n)))) == True{} : Bool}) -> {WCon{b, t} == Word.zero(6n) : Word(6n)}:
   match b c:
@@ -60,20 +55,6 @@ def hi.if(b: Bool, c: Cmp, +t: Word(5n), +lo: Word(26n), ec: {Word.cmp(5n, t, Wo
     case _ GT{}:
       K.ff({WCon{b, t} == Word.zero(6n) : Word(6n)}, h)
 
-def hi.zero(hi: Word(6n), +lo: Word(26n), h: {Cmp.is_lt(W.seq(Word.cmp(6n, hi, One()), Word.cmp(26n, lo, Word.zero(26n)))) == True{} : Bool}) -> {hi == Word.zero(6n) : Word(6n)}:
-  match hi:
-    case WCon{+b, +t}:
-      hi.if(b, Word.cmp(5n, t, Word.zero(5n)), t, lo, {==}, h)
-
-def two.fits(+lo: Word(26n)) -> {Few(U32.to_nat(Two(lo, Word.zero(6n)))) == True{} : Bool}:
-  %W.pad.cat(26n, 6n, lo) : {Few(N.to(32n, _)) == True{} : Bool}
-  %Equal.sym(Nat, N.to(32n, Sd.Word.pad(26n, 6n, lo)), N.to(26n, lo), N.to.pad(26n, 6n, lo)) : {Few(_) == True{} : Bool}
-  Dou.fits.to(26n, lo)
-
-def lt.two(+lo: Word(26n), +hi: Word(6n), h: {U32.is_lt(Two(lo, hi), 67108864) == True{} : Bool}) -> {Few(U32.to_nat(Two(lo, hi))) == True{} : Bool}:
-  %Equal.sym(Word(6n), hi, Word.zero(6n), hi.zero(hi, lo, (%W.cmp.cat(26n, 6n, lo, Word.zero(26n), hi, One()) : {Cmp.is_lt(_) == True{} : Bool}; h))) : {Few(U32.to_nat(Two(lo, _))) == True{} : Bool}
-  two.fits(lo)
-
 # a number that is less than 2^26
 def lt.few(u: U32, h: {U32.is_lt(u, 67108864) == True{} : Bool}) -> {Few(U32.to_nat(u)) == True{} : Bool}:
   match u:
@@ -81,7 +62,10 @@ def lt.few(u: U32, h: {U32.is_lt(u, 67108864) == True{} : Bool}) -> {Few(U32.to_
       +lo = Sd.Word.low(26n, 6n, w)
       +hi = Sd.Word.high(26n, 6n, w)
       %W.cat.eta(26n, 6n, w) : {Few(U32.to_nat(U32{_})) == True{} : Bool}
-      lt.two(lo, hi, (%Equal.sym(Word(32n), W.cat(26n, 6n, lo, hi), w, W.cat.eta(26n, 6n, w)) : {U32.is_lt(U32{_}, 67108864) == True{} : Bool}; h))
+      %Equal.sym(Word(6n), hi, Word.zero(6n), {\{WCon: +b => +t => h2 => hi.if(b, Word.cmp(5n, t, Word.zero(5n)), t, lo, {==}, h2); \{}} : @hi2: Word(6n) -> @h2: {Cmp.is_lt(W.seq(Word.cmp(6n, hi2, One()), Word.cmp(26n, lo, Word.zero(26n)))) == True{} : Bool} -> {hi2 == Word.zero(6n) : Word(6n)}}(hi, (%W.cmp.cat(26n, 6n, lo, Word.zero(26n), hi, One()) : {Cmp.is_lt(_) == True{} : Bool}; (%Equal.sym(Word(32n), W.cat(26n, 6n, lo, hi), w, W.cat.eta(26n, 6n, w)) : {U32.is_lt(U32{_}, 67108864) == True{} : Bool}; h)))) : {Few(U32.to_nat(Two(lo, _))) == True{} : Bool}
+      %W.pad.cat(26n, 6n, lo) : {Few(N.to(32n, _)) == True{} : Bool}
+      %Equal.sym(Nat, N.to(32n, Sd.Word.pad(26n, 6n, lo)), N.to(26n, lo), N.to.pad(26n, 6n, lo)) : {Few(_) == True{} : Bool}
+      Dou.fits.to(26n, lo)
 
 def fits.few(+n: Nat, h: {Few(n) == True{} : Bool}) -> {Nt.Nat.fits(n) == True{} : Bool}:
   L.fits.back(n, N.fits.more(26n, 6n, n, h))
@@ -92,25 +76,11 @@ def of.fits(+n: Nat, h: {Nt.Nat.fits(n) == True{} : Bool}) -> {Lk.Long.of(n) == 
 
 # FACT: a size of fewer than 2^26 is exact
 def few(+n: Nat, +h: {Few(n) == True{} : Bool}) -> {Lk.Long.of(n) == U(n) : U32}:
-  Equal.trans(U32, Lk.Long.of(n), U32.min(U(n), 67108864), U(n), of.fits(n, fits.few(n, h)), Ord.min.lt(U(n), 67108864, few.lt(n, h)))
-
-def not.if(b: Bool, +n: Nat, +hb: {Nt.Nat.fits(n) == True{} : Bool}, +h: {Few(n) == False{} : Bool}, e: {U32.is_lt(U(n), 67108864) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      Equal.trans(Bool, b, Few(n), False{}, Equal.sym(Bool, Few(n), b, (%U321.to.from(n, L.fits(n, hb)) : {Few(_) == b : Bool}; lt.few(U(n), e))), h)
-    case False{}:
-      {==}
-
-def many.if(b: Bool, +n: Nat, +hb: {Nt.Nat.fits(n) == b : Bool}, +h: {Few(n) == False{} : Bool}) -> {Lk.Long.if(b, U(n)) == 67108864 : U32}:
-  match b:
-    case True{}:
-      Ord.min.no(U(n), 67108864, not.if(U32.is_lt(U(n), 67108864), n, hb, h, {==}))
-    case False{}:
-      {==}
+  Equal.trans(U32, Lk.Long.of(n), U32.min(U(n), 67108864), U(n), of.fits(n, fits.few(n, h)), Ord.min.lt(U(n), 67108864, (+a = N.from(26n, n); %Equal.sym(U32, U(n), Two(a, Word.zero(6n)), few.is(n, h)) : {U32.is_lt(_, 67108864) == True{} : Bool}; %Equal.sym(Cmp, Word.cmp(32n, W.cat(26n, 6n, a, Word.zero(6n)), W.cat(26n, 6n, Word.zero(26n), One())), W.seq(Word.cmp(6n, Word.zero(6n), One()), Word.cmp(26n, a, Word.zero(26n))), W.cmp.cat(26n, 6n, a, Word.zero(26n), Word.zero(6n), One())) : {Cmp.is_lt(_) == True{} : Bool}; {==})))
 
 # FACT: any other one is 2^26
 def many(+n: Nat, +h: {Few(n) == False{} : Bool}) -> {Lk.Long.of(n) == 67108864 : U32}:
-  many.if(Nt.Nat.fits(n), n, {==}, h)
+  By.bool.of(Nt.Nat.fits(n), b => {Lk.Long.if(b, U(n)) == 67108864 : U32}, +hb => Ord.min.no(U(n), 67108864, By.bool.of(U32.is_lt(U(n), 67108864), b2 => {b2 == False{} : Bool}, e => Equal.trans(Bool, True{}, Few(n), False{}, Equal.sym(Bool, Few(n), True{}, (%U321.to.from(n, L.fits(n, hb)) : {Few(_) == True{} : Bool}; lt.few(U(n), e))), h), e => {==})), +hb => {==})
 
 # Sums
 # ----
@@ -152,46 +122,10 @@ def not.few(b: Bool, -c: Bool, f: {b == True{} : Bool} -> {c == True{} : Bool}, 
     case False{}:
       {==}
 
-def add.if(p: Bool, q: Bool, +a: Nat, +b: Nat, +ha: {Few(a) == p : Bool}, +hb: {Few(b) == q : Bool}) -> {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}:
-  match p q:
-    case True{} True{}:
-      %Equal.sym(U32, Lk.Long.of(a), U(a), few(a, ha)) : {Lk.Long.add(_, Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}
-      %Equal.sym(U32, Lk.Long.of(b), U(b), few(b, hb)) : {Lk.Long.add(U(a), _) == Lk.Long.of(Nat.add(a, b)) : U32}
-      %Equal.sym(U32, U32.add(U(a), U(b)), U(Nat.add(a, b)), Su.add(a, b)) : {U32.min(_, 67108864) == Lk.Long.of(Nat.add(a, b)) : U32}
-      Equal.sym(U32, Lk.Long.of(Nat.add(a, b)), U32.min(U(Nat.add(a, b)), 67108864), of.fits(Nat.add(a, b), L.fits.back(Nat.add(a, b), N.fits.more(27n, 5n, Nat.add(a, b), Su.fits.sum(a, b, 26n, ha, hb)))))
-    case True{} False{}:
-      +n = Nat.add(a, b)
-      %Equal.sym(U32, Lk.Long.of(n), 67108864, many(n, not.few(Few(n), Few(b), e => N.fits.part(a, 26n, b, e), hb))) : {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == _ : U32}
-      %Equal.sym(U32, Lk.Long.of(b), 67108864, many(b, hb)) : {Lk.Long.add(Lk.Long.of(a), _) == 67108864 : U32}
-      %Equal.sym(U32, Lk.Long.of(a), Two(N.from(26n, a), Word.zero(6n)), Equal.trans(U32, Lk.Long.of(a), U(a), Two(N.from(26n, a), Word.zero(6n)), few(a, ha), few.is(a, ha))) : {Lk.Long.add(_, 67108864) == 67108864 : U32}
-      %Equal.sym(U32, U32.add(Two(N.from(26n, a), Word.zero(6n)), 67108864), Two(N.from(26n, a), One()), add.two(N.from(26n, a))) : {U32.min(_, 67108864) == 67108864 : U32}
-      Ord.min.no(Two(N.from(26n, a), One()), 67108864, one.big(N.from(26n, a)))
-    case False{} True{}:
-      +n = Nat.add(a, b)
-      %Equal.sym(U32, Lk.Long.of(n), 67108864, many(n, not.few(Few(n), Few(a), e => N.fits.add(26n, a, b, e), ha))) : {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == _ : U32}
-      %Equal.sym(U32, Lk.Long.of(a), 67108864, many(a, ha)) : {Lk.Long.add(_, Lk.Long.of(b)) == 67108864 : U32}
-      %Equal.sym(U32, Lk.Long.of(b), Two(N.from(26n, b), Word.zero(6n)), Equal.trans(U32, Lk.Long.of(b), U(b), Two(N.from(26n, b), Word.zero(6n)), few(b, hb), few.is(b, hb))) : {Lk.Long.add(67108864, _) == 67108864 : U32}
-      %Equal.sym(U32, U32.add(67108864, Two(N.from(26n, b), Word.zero(6n))), Two(N.from(26n, b), One()), two.add(N.from(26n, b))) : {U32.min(_, 67108864) == 67108864 : U32}
-      Ord.min.no(Two(N.from(26n, b), One()), 67108864, one.big(N.from(26n, b)))
-    case False{} False{}:
-      +n = Nat.add(a, b)
-      %Equal.sym(U32, Lk.Long.of(n), 67108864, many(n, not.few(Few(n), Few(a), e => N.fits.add(26n, a, b, e), ha))) : {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == _ : U32}
-      %Equal.sym(U32, Lk.Long.of(a), 67108864, many(a, ha)) : {Lk.Long.add(_, Lk.Long.of(b)) == 67108864 : U32}
-      %Equal.sym(U32, Lk.Long.of(b), 67108864, many(b, hb)) : {Lk.Long.add(67108864, _) == 67108864 : U32}
-      {==}
-
 # FACT: one can stop at each step
 def add(+a: Nat, +b: Nat) -> {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}:
-  add.if(Few(a), Few(b), a, b, {==}, {==})
-
-def exact.if(b: Bool, +n: Nat, +hb: {Few(n) == b : Bool}, h: {U32.is_lt(Lk.Long.of(n), 67108864) == True{} : Bool}) -> {U32.to_nat(Lk.Long.of(n)) == n : Nat}:
-  match b:
-    case True{}:
-      %Equal.sym(U32, Lk.Long.of(n), U(n), few(n, hb)) : {U32.to_nat(_) == n : Nat}
-      U321.to.from(n, L.fits(n, fits.few(n, hb)))
-    case False{}:
-      K.ff({U32.to_nat(Lk.Long.of(n)) == n : Nat}, (%many(n, hb) : {U32.is_lt(_, 67108864) == True{} : Bool}; h))
+  By.bool.of(Few(a), p => {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}, +ha => By.bool.of(Few(b), q => {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}, +hb => (%Equal.sym(U32, Lk.Long.of(a), U(a), few(a, ha)) : {Lk.Long.add(_, Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}; %Equal.sym(U32, Lk.Long.of(b), U(b), few(b, hb)) : {Lk.Long.add(U(a), _) == Lk.Long.of(Nat.add(a, b)) : U32}; %Equal.sym(U32, U32.add(U(a), U(b)), U(Nat.add(a, b)), Su.add(a, b)) : {U32.min(_, 67108864) == Lk.Long.of(Nat.add(a, b)) : U32}; Equal.sym(U32, Lk.Long.of(Nat.add(a, b)), U32.min(U(Nat.add(a, b)), 67108864), of.fits(Nat.add(a, b), L.fits.back(Nat.add(a, b), N.fits.more(27n, 5n, Nat.add(a, b), Su.fits.sum(a, b, 26n, ha, hb)))))), +hb => (+n = Nat.add(a, b); %Equal.sym(U32, Lk.Long.of(n), 67108864, many(n, not.few(Few(n), Few(b), e => N.fits.part(a, 26n, b, e), hb))) : {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == _ : U32}; %Equal.sym(U32, Lk.Long.of(b), 67108864, many(b, hb)) : {Lk.Long.add(Lk.Long.of(a), _) == 67108864 : U32}; %Equal.sym(U32, Lk.Long.of(a), Two(N.from(26n, a), Word.zero(6n)), Equal.trans(U32, Lk.Long.of(a), U(a), Two(N.from(26n, a), Word.zero(6n)), few(a, ha), few.is(a, ha))) : {Lk.Long.add(_, 67108864) == 67108864 : U32}; %Equal.sym(U32, U32.add(Two(N.from(26n, a), Word.zero(6n)), 67108864), Two(N.from(26n, a), One()), add.two(N.from(26n, a))) : {U32.min(_, 67108864) == 67108864 : U32}; Ord.min.no(Two(N.from(26n, a), One()), 67108864, one.big(N.from(26n, a))))), +ha => By.bool.of(Few(b), q => {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == Lk.Long.of(Nat.add(a, b)) : U32}, +hb => (+n = Nat.add(a, b); %Equal.sym(U32, Lk.Long.of(n), 67108864, many(n, not.few(Few(n), Few(a), e => N.fits.add(26n, a, b, e), ha))) : {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == _ : U32}; %Equal.sym(U32, Lk.Long.of(a), 67108864, many(a, ha)) : {Lk.Long.add(_, Lk.Long.of(b)) == 67108864 : U32}; %Equal.sym(U32, Lk.Long.of(b), Two(N.from(26n, b), Word.zero(6n)), Equal.trans(U32, Lk.Long.of(b), U(b), Two(N.from(26n, b), Word.zero(6n)), few(b, hb), few.is(b, hb))) : {Lk.Long.add(67108864, _) == 67108864 : U32}; %Equal.sym(U32, U32.add(67108864, Two(N.from(26n, b), Word.zero(6n))), Two(N.from(26n, b), One()), two.add(N.from(26n, b))) : {U32.min(_, 67108864) == 67108864 : U32}; Ord.min.no(Two(N.from(26n, b), One()), 67108864, one.big(N.from(26n, b)))), +hb => (+n = Nat.add(a, b); %Equal.sym(U32, Lk.Long.of(n), 67108864, many(n, not.few(Few(n), Few(a), e => N.fits.add(26n, a, b, e), ha))) : {Lk.Long.add(Lk.Long.of(a), Lk.Long.of(b)) == _ : U32}; %Equal.sym(U32, Lk.Long.of(a), 67108864, many(a, ha)) : {Lk.Long.add(_, Lk.Long.of(b)) == 67108864 : U32}; %Equal.sym(U32, Lk.Long.of(b), 67108864, many(b, hb)) : {Lk.Long.add(67108864, _) == 67108864 : U32}; {==})))
 
 # FACT: a size that did not stop is exact
 def exact(+n: Nat, h: {U32.is_lt(Lk.Long.of(n), 67108864) == True{} : Bool}) -> {U32.to_nat(Lk.Long.of(n)) == n : Nat}:
-  exact.if(Few(n), n, {==}, h)
+  By.bool.of(Few(n), b => {U32.to_nat(Lk.Long.of(n)) == n : Nat}, +hb => (%Equal.sym(U32, Lk.Long.of(n), U(n), few(n, hb)) : {U32.to_nat(_) == n : Nat}; U321.to.from(n, L.fits(n, fits.few(n, hb)))), +hb => K.ff({U32.to_nat(Lk.Long.of(n)) == n : Nat}, (%many(n, hb) : {U32.is_lt(_, 67108864) == True{} : Bool}; h)))

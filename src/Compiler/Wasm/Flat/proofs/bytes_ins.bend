@@ -20,6 +20,7 @@ import ../../Build/proofs/status_most.bend as Sm
 import ../../../Flat/proofs/bytes.bend as By
 import ./bytes_num.bend as Nu
 import ./bytes_piece.bend as Pi
+import ../../../../Shared/proofs/split.bend as Sz
 
 def Z(xs: Pi.Is()) -> Nat:
   Sc.Code.size(xs)
@@ -63,13 +64,6 @@ def near(-o: Nat, -p: Nat, h: Pi.Pend(o, p)) -> {Nat.is_le(Lk.Uleb.room(U32.add(
   (_, h2) = h1
   (_, h3) = h2
   (a, _) = h3
-  a
-
-def far(-o: Nat, -p: Nat, h: Pi.Pend(o, p)) -> {Nat.is_le(Lk.Uleb.room(U32.add(U32.add(U32.from_nat(p), 8), 8)), o) == True{} : Bool}:
-  (_, h1) = h
-  (_, h2) = h1
-  (_, h3) = h2
-  (_, a) = h3
   a
 
 # the bytes of the index of the local l
@@ -124,12 +118,6 @@ def past3(+c: Nt.Ins, +n: U32, +t: U32, w: Pi.Reg, +p: Nat) -> {Nat.is_le(Z(Em.I
 def any(+x: U32) -> {Nat.is_le(Lk.Uleb.room(x), 5n) == True{} : Bool}:
   Sm.room.le(5n, x)
 
-# the first word of a cell of 2 or 3 words
-# Le of bytes_num.bend is Le of bytes_piece.bend, and Le of this file. The numbers are variables
-# here, so that nothing evaluates them
-def le.piece(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(a, b) == True{} : Bool}:
-  h
-
 def le.here(+a: Nat, +b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(a, b) == True{} : Bool}:
   h
 
@@ -150,14 +138,6 @@ def hdr2(f: Nt.Fn) -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.hdr{2n, f}, Nil{})), 8n) == T
       {==}
     case Nt.Fn.rt{+u}:
       +x = Lb.Leb.next(143, Lb.Leb.next(18304, U32.from_nat(u)))
-      plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, le.here(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, top(x)))
-
-def hdr3(f: Nt.Fn) -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.hdr{3n, f}, Nil{})), 8n) == True{} : Bool}:
-  match f:
-    case Nt.Fn.def{_, _, _}:
-      {==}
-    case Nt.Fn.rt{+u}:
-      +x = Lb.Leb.next(207, Lb.Leb.next(26496, U32.from_nat(u)))
       plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, le.here(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, top(x)))
 
 # The end of a code
@@ -198,17 +178,10 @@ def fun.dead(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Na
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.goto{Nt.Exp.imm{Nt.Wd.fun{g}}, Sl.Call.words(True{}, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k)}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(39n, Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c))))) == True{} : Bool}:
   nodes(Em.Ins.put(Nt.Ins.goto{Nt.Exp.imm{Nt.Wd.fun{g}}, Sl.Call.words(True{}, Nt.Exp.imm{Nt.Wd.fun{g}}, x, k)}, U32.from_nat(l), Pi.Here(t, w, p)), Nat.add(39n, Nat.add(Nat.mul(2n, By.Late(late, r, o)), Nat.add(b, Nat.add(Nat.mul(5n, a), c)))), [Pi.Pc.save{}, Pi.Pc.exp{Nt.Exp.imm{Nt.Wd.fun{g}}, 3n}, Pi.Pc.exp{x, 5n}, Pi.Pc.exp{k, 4n}, Pi.Pc.word{Nt.Wd.nil{}, 8n}, Pi.Pc.exp{Nt.Exp.imm{Nt.Wd.fun{g}}, 3n}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.goto{Em.Type.words(4n)}], r, o, late, t, w, p, [a, b, c], cx, L.P{L.C{39n}, L.P{L.M{2n, L.V{0n}}, L.P{L.V{4n}, L.P{L.M{5n, L.V{3n}}, L.V{5n}}}}}, (hf, (hx, (hk, (Pi.wd.nil(), (hf, Unit{}))))), {==}, {==}, {==})
 
-def apply.size(q: Bool) -> {Nat.is_le(Sc.Fn.size(Nt.Fn.rt{Sl.Rt.apply(q)}), 1n) == True{} : Bool}:
-  match q:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # call f with a list of arguments
 def apply(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +q: Bool, +f: Nt.Exp, +x: Nt.Exp, +k: Nt.Exp, +a: Nat, +b: Nat, +c: Nat, +cx: Ctx(r, o, late, t, w, p), +hf: Pi.Cheap(f, a), +hx: Pi.Cheap(x, c), +hk: Pi.Cheap(k, b)) ->
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.jump{Nt.Fn.rt{Sl.Rt.apply(q)}, [f, x, k]}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(2n, Nat.add(By.Late(late, r, o), Nat.add(b, Nat.add(a, c))))) == True{} : Bool}:
-  node([Pi.Pc.save{}, Pi.Pc.exp{f, 3n}, Pi.Pc.exp{x, 5n}, Pi.Pc.exp{k, 4n}, Pi.Pc.jump{Nt.Fn.rt{Sl.Rt.apply(q)}, 1n}], r, o, late, t, w, p, [a, b, c], cx, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{5n}}}}}, (hf, (hx, (hk, (apply.size(q), Unit{})))), {==})
+  node([Pi.Pc.save{}, Pi.Pc.exp{f, 3n}, Pi.Pc.exp{x, 5n}, Pi.Pc.exp{k, 4n}, Pi.Pc.jump{Nt.Fn.rt{Sl.Rt.apply(q)}, 1n}], r, o, late, t, w, p, [a, b, c], cx, L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.V{4n}, L.P{L.V{3n}, L.V{5n}}}}}, (hf, (hx, (hk, (Sz.bool(q, q2 => {Nat.is_le(Sc.Fn.size(Nt.Fn.rt{Sl.Rt.apply(q2)}), 1n) == True{} : Bool}, {==}, {==}), Unit{})))), {==})
 
 # go on with a function of a def that has no arguments, or one
 def jump0(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nt.Side, +j: List<&2, Word(8n)>, +u: Nat, +k: Nt.Exp, +b: Nat, +cx: Ctx(r, o, late, t, w, p), +hk: Pi.Cheap(k, b)) ->
@@ -320,14 +293,11 @@ def label(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, 
 def flag.add(+r: Nat, +o: Nat, +a: Nat, +b: Nat, +z: Nat, h: {Nat.is_le(a, r) == True{} : Bool}, g: {Nat.is_le(b, o) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, 3n+Nat.add(b, 1n+z)), Nat.add(Nat.add(5n, Nat.add(r, o)), z)) == True{} : Bool}:
   L.le([r, o, a, b, z], [L.F{L.V{2n}, L.V{0n}}, L.F{L.V{3n}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{3n}, L.P{L.V{3n}, L.P{L.C{1n}, L.V{4n}}}}}}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{4n}}, (h, (g, {==})))
 
-def flag.loc(+r: Nat, +o: Nat, +a: Nat, +z: Nat, h: {Nat.is_le(a, 5n) == True{} : Bool}, g: {Nat.is_le(2n, o) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, 1n+z), Nat.add(Nat.add(5n, Nat.add(r, o)), z)) == True{} : Bool}:
-  L.le([r, o, a, z], [L.F{L.V{2n}, L.C{5n}}, L.F{L.C{2n}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}, (h, (g, {==})))
-
 def flag.put(e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Nat, +o: Nat, +h: U32, +i: U32, +x: Pi.Is(), hh: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, g: {Nat.is_le(2n, o) == True{} : Bool}, hi: {Nat.is_le(Lk.Uleb.room(i), o) == True{} : Bool}) ->
   {Nat.is_le(Z(Em.Flags.put(Con{e, es}, h, i, x)), Nat.add(Nat.add(5n, Nat.add(r, o)), Z(Em.Flags.put(es, h, U32.add(i, 8), x)))) == True{} : Bool}:
   match e:
     case Nt.Exp.loc{+j}:
-      flag.loc(r, o, Dx(j), Z(Em.Flags.put(es, h, U32.add(i, 8), x)), any(U32.from_nat(j)), g)
+      L.le([r, o, Dx(j), Z(Em.Flags.put(es, h, U32.add(i, 8), x))], [L.F{L.V{2n}, L.C{5n}}, L.F{L.C{2n}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{3n}}}}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}, (any(U32.from_nat(j)), (g, {==})))
     case Nt.Exp.imm{_}:
       Pi.over(Nat.add(5n, Nat.add(r, o)), Z(Em.Flags.put(es, h, U32.add(i, 8), x)))
     case Nt.Exp.reg{_}:
@@ -347,103 +317,52 @@ def flag.put(e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Nat, +o: Nat, +h: U32, +i: U3
 def flags.two(+r: Nat, +o: Nat, +u: Nat, +v: Nat, +z: Nat, h: {Nat.is_le(u, Nat.add(Nat.add(5n, Nat.add(r, o)), v)) == True{} : Bool}, g: {Nat.is_le(v, Nat.add(Nat.add(5n, Nat.add(r, o)), z)) == True{} : Bool}) -> {Nat.is_le(u, Nat.add(Nat.add(10n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), z)) == True{} : Bool}:
   L.le([r, o, u, v, z], [L.F{L.V{2n}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}}, L.F{L.V{3n}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{4n}}}], L.V{2n}, L.P{L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.V{4n}}, (h, (g, {==})))
 
-def flags.one(+r: Nat, +o: Nat, +u: Nat, +z: Nat, h: {Nat.is_le(u, Nat.add(Nat.add(5n, Nat.add(r, o)), z)) == True{} : Bool}) -> {Nat.is_le(u, Nat.add(Nat.add(10n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), z)) == True{} : Bool}:
-  L.le([r, o, u, z], [L.F{L.V{2n}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}}], L.V{2n}, L.P{L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.V{3n}}, (h, {==}))
-
-def flags.pair(q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +r: Nat, +o: Nat, +h: U32, +p: Nat, +x: Pi.Is(), +hh: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, +pend: Pi.Pend(o, p)) ->
-  {Nat.is_le(Z(Em.Flags.of(Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(10n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), Z(x))) == True{} : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      flags.one(r, o, Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), x)), Z(x), flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), x, hh, two(o, p, pend), near(o, p, pend)))
-    case Bk.Quan.Q1{}:
-      flags.two(r, o, Z(Em.Flags.put([a, b], h, U32.from_nat(p), x)), Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), x)), Z(x), flag.put(a, [b], r, o, h, U32.from_nat(p), x, hh, two(o, p, pend), off(o, p, pend)), flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), x, hh, two(o, p, pend), near(o, p, pend)))
-    case Bk.Quan.Q2{}:
-      flags.two(r, o, Z(Em.Flags.put([a, b], h, U32.from_nat(p), x)), Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), x)), Z(x), flag.put(a, [b], r, o, h, U32.from_nat(p), x, hh, two(o, p, pend), off(o, p, pend)), flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), x, hh, two(o, p, pend), near(o, p, pend)))
-
 # Nu.high, in the words of bytes_piece.bend and of this file
 def piece.high(+h: U32, +x: U32, e1: {U32.is_zero(h) == False{} : Bool}, e2: {U32.is_zero(U32.shrn(h, 7n)) == False{} : Bool}, e3: {U32.shrn(U32.shrn(h, 7n), 7n) == 0 : U32}) -> {Nat.is_le(Sc.Sleb.room(10n, h, x), 7n) == True{} : Bool}:
-  le.piece(Sc.Sleb.room(10n, h, x), 7n, Nu.high(h, x, e1, e2, e3))
+  Nu.high(h, x, e1, e2, e3)
 
 def ins.high(+h: U32, +x: U32, e1: {U32.is_zero(h) == False{} : Bool}, e2: {U32.is_zero(U32.shrn(h, 7n)) == False{} : Bool}, e3: {U32.shrn(U32.shrn(h, 7n), 7n) == 0 : U32}) -> {Nat.is_le(Sc.Sleb.room(10n, h, x), 7n) == True{} : Bool}:
   le.here(Sc.Sleb.room(10n, h, x), 7n, Nu.high(h, x, e1, e2, e3))
 
-# a frame that captures nothing, and one with a value
-def frame0.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +b: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +hk: Pi.Cheap(k, b)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, k], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(b, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))) == True{} : Bool}:
-  +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [b, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (hdr2(f), (hh, (hk, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
-
-def frame0.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +b: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +hk: Pi.Cheap(k, b)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, k], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(b, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))) == True{} : Bool}:
-  node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.global{}, p, [b, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
-
-def frame0(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +b: Nat, cx: Ctx(r, o, late, t, w, p), +hk: Pi.Cheap(k, b)) ->
+def frame0(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +c: Nt.Ins, +b: Nat, +cx: Ctx(r, o, late, t, w, p), +hk: Pi.Cheap(k, b)) ->
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, k], c}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(b, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, w, Nat.add(p, 16n)))))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      frame0.g(r, o, late, l, t, p, f, k, c, b, cx, hk)
+      node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.global{}, p, [b, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
     case Pi.Reg.local{+h}:
-      frame0.l(r, o, late, l, t, h, p, f, k, c, b, cx, hk)
+      +hh = hp(r, o, late, t, h, p, cx)
+      node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [b, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (hdr2(f), (hh, (hk, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
 
-def frame1.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +e: Nt.Exp, +c: Nt.Ins, +b: Nat, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +hk: Pi.Cheap(k, b), +he: Pi.Cheap(e, a)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{3n, f}}, k, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(31n, Nat.add(Nat.mul(4n, r), Nat.mul(3n, o))), Nat.add(b, Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 24n))))))))) == True{} : Bool}:
-  +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{3n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 4n}, Pi.Pc.store{U32.add(U32.add(U32.from_nat(p), 8), 8)}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 3n)), 6n}], r, o, late, t, Pi.Reg.local{h}, p, [b, a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 24n))))], cx, L.P{L.P{L.C{31n}, L.P{L.M{4n, L.V{1n}}, L.M{3n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}}, (hh, (hdr3(f), (hh, (hk, (hh, (he, (far(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past3(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p))))))))))))), {==})
-
-def frame1.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +e: Nt.Exp, +c: Nt.Ins, +b: Nat, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +hk: Pi.Cheap(k, b), +he: Pi.Cheap(e, a)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{3n, f}}, k, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(31n, Nat.add(Nat.mul(4n, r), Nat.mul(3n, o))), Nat.add(b, Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 24n))))))))) == True{} : Bool}:
-  node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 3n)), 6n}], r, o, late, t, Pi.Reg.global{}, p, [b, a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 24n))))], cx, L.P{L.P{L.C{31n}, L.P{L.M{4n, L.V{1n}}, L.M{3n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}}, ({==}, past3(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
-
-def frame1(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +e: Nt.Exp, +c: Nt.Ins, +b: Nat, +a: Nat, cx: Ctx(r, o, late, t, w, p), +hk: Pi.Cheap(k, b), +he: Pi.Cheap(e, a)) ->
+def frame1(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +k: Nt.Exp, +e: Nt.Exp, +c: Nt.Ins, +b: Nat, +a: Nat, +cx: Ctx(r, o, late, t, w, p), +hk: Pi.Cheap(k, b), +he: Pi.Cheap(e, a)) ->
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.frame{}, [Nt.Exp.imm{Nt.Wd.hdr{3n, f}}, k, e], c}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(Nat.add(31n, Nat.add(Nat.mul(4n, r), Nat.mul(3n, o))), Nat.add(b, Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, w, Nat.add(p, 24n))))))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      frame1.g(r, o, late, l, t, p, f, k, e, c, b, a, cx, hk, he)
+      node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 3n)), 6n}], r, o, late, t, Pi.Reg.global{}, p, [b, a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 24n))))], cx, L.P{L.P{L.C{31n}, L.P{L.M{4n, L.V{1n}}, L.M{3n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}}, ({==}, past3(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
     case Pi.Reg.local{+h}:
-      frame1.l(r, o, late, l, t, h, p, f, k, e, c, b, a, cx, hk, he)
+      +hh = hp(r, o, late, t, h, p, cx)
+      node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{3n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{k, 3n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 4n}, Pi.Pc.store{U32.add(U32.add(U32.from_nat(p), 8), 8)}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 5n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 3n)), 6n}], r, o, late, t, Pi.Reg.local{h}, p, [b, a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 24n))))], cx, L.P{L.P{L.C{31n}, L.P{L.M{4n, L.V{1n}}, L.M{3n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}}, (hh, ({\{Nt.Fn.def: _ => _ => _ => {==}; \{Nt.Fn.rt: +u => (+x = Lb.Leb.next(207, Lb.Leb.next(26496, U32.from_nat(u))); plain(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, le.here(Sc.Sleb.room(7n, 0, Lb.Leb.next(1, x)), 4n, top(x)))); \{}}} : @f2: Nt.Fn -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.hdr{3n, f2}, Nil{})), 8n) == True{} : Bool}}(f), (hh, (hk, (hh, (he, ({\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => a2 => a2; \{}}; \{}}; \{}}; \{}} : @h4: Pi.Pend(o, p) -> {Nat.is_le(Lk.Uleb.room(U32.add(U32.add(U32.from_nat(p), 8), 8)), o) == True{} : Bool}}(left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.frame(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past3(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p))))))))))))), {==})
 
-# a function with a value
-def fn.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +he: Pi.Cheap(e, a)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.fun{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))) == True{} : Bool}:
-  +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.fun(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.fun(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
-
-def fn.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +he: Pi.Cheap(e, a)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.fun{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))) == True{} : Bool}:
-  node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.global{}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
-
-def fn(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, cx: Ctx(r, o, late, t, w, p), +he: Pi.Cheap(e, a)) ->
+def fn(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, w, p), +he: Pi.Cheap(e, a)) ->
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.fun{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, w, Nat.add(p, 16n)))))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      fn.g(r, o, late, l, t, p, f, e, c, a, cx, he)
+      node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.global{}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
     case Pi.Reg.local{+h}:
-      fn.l(r, o, late, l, t, h, p, f, e, c, a, cx, he)
+      +hh = hp(r, o, late, t, h, p, cx)
+      node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.fun(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.fun(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
 
-# a thunk with a value
-def thunk.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +he: Pi.Cheap(e, a)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.exp{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))) == True{} : Bool}:
-  +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.exp(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.exp(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
-
-def thunk.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +he: Pi.Cheap(e, a)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.exp{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))) == True{} : Bool}:
-  node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.global{}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
-
-def thunk(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, cx: Ctx(r, o, late, t, w, p), +he: Pi.Cheap(e, a)) ->
+def thunk(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +f: Nt.Fn, +e: Nt.Exp, +c: Nt.Ins, +a: Nat, +cx: Ctx(r, o, late, t, w, p), +he: Pi.Cheap(e, a)) ->
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.exp{}, [Nt.Exp.imm{Nt.Wd.hdr{2n, f}}, e], c}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(Nat.add(27n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Nat.add(a, Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, w, Nat.add(p, 16n)))))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      thunk.g(r, o, late, l, t, p, f, e, c, a, cx, he)
+      node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.global{}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})
     case Pi.Reg.local{+h}:
-      thunk.l(r, o, late, l, t, h, p, f, e, c, a, cx, he)
+      +hh = hp(r, o, late, t, h, p, cx)
+      node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.word{Nt.Wd.hdr{2n, f}, 8n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{e, 3n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.get{h}, Pi.Pc.num{Em.Hi(Em.Kind.exp(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), 7n}, Pi.Pc.op{Em.Opcode.add{}}, Pi.Pc.bind{l, 4n}, Pi.Pc.code{Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [a, Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))], cx, L.P{L.P{L.C{27n}, L.P{L.M{3n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (hdr2(f), (hh, (he, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (hh, (piece.high(Em.Hi(Em.Kind.exp(), U32.or(64, Em.Wd.ptr.flags(False{}, 0n))), U32.from_nat(p), {==}, {==}, {==}), ({==}, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p)))))))))), {==})
 
 # the pointer to the new cell of a pair: its flag is known, or it takes the flags of the words
 def ptr.known(+r: Nat, +o: Nat, +a: Nat, +s: Nat, +z: Nat, h: {Nat.is_le(a, r) == True{} : Bool}, g: {Nat.is_le(s, 7n) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, 1n+Nat.add(s, 1n+z)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), z)) == True{} : Bool}:
   L.le([r, o, a, s, z], [L.F{L.V{2n}, L.V{0n}}, L.F{L.V{3n}, L.C{7n}}], L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.P{L.V{3n}, L.P{L.C{1n}, L.V{4n}}}}}}, L.P{L.P{L.C{28n}, L.P{L.M{3n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.V{4n}}, (h, (g, {==})))
-
-def ptr.part(+r: Nat, +o: Nat, +a: Nat, +s: Nat, +f: Nat, +z: Nat, h: {Nat.is_le(a, r) == True{} : Bool}, g: {Nat.is_le(s, 7n) == True{} : Bool}, k: {Nat.is_le(f, Nat.add(Nat.add(10n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), 1n+z)) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(a, 1n+Nat.add(s, 8n+f)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), z)) == True{} : Bool}:
-  L.le([r, o, a, s, f, z], [L.F{L.V{2n}, L.V{0n}}, L.F{L.V{3n}, L.C{7n}}, L.F{L.V{4n}, L.P{L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.P{L.C{1n}, L.V{5n}}}}], L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.P{L.V{3n}, L.P{L.C{8n}, L.V{4n}}}}}}, L.P{L.P{L.C{28n}, L.P{L.M{3n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.V{5n}}, (h, (g, (k, {==}))))
 
 # its high half is known, so 7 bytes are enough
 def ptr.size(q: Bk.Quan, d: Bool, +p: Nat) -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p)), 7n) == True{} : Bool}:
@@ -461,96 +380,36 @@ def ptr.size(q: Bk.Quan, d: Bool, +p: Nat) -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi
     case Bk.Quan.Q2{} True{}:
       ins.high(Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(d, 2n))), U32.from_nat(p), {==}, {==}, {==})
 
-def new.pair(k: Em.Known, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +r: Nat, +o: Nat, +h: U32, +p: Nat, +x: Pi.Is(), +hh: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, +pend: Pi.Pend(o, p)) ->
-  {Nat.is_le(Z(Em.New.put(k, Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(x))) == True{} : Bool}:
-  match k:
-    case Em.Known.no{}:
-      ptr.known(r, o, Lk.Uleb.room(h), Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p)), Z(x), hh, ptr.size(q, False{}, p))
-    case Em.Known.yes{}:
-      ptr.known(r, o, Lk.Uleb.room(h), Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(True{}, 2n))), U32.from_nat(p)), Z(x), hh, ptr.size(q, True{}, p))
-    case Em.Known.part{}:
-      ptr.part(r, o, Lk.Uleb.room(h), Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p)), Z(Em.Flags.of(Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), Em.Put.or(x))), Z(x), hh, ptr.size(q, False{}, p), flags.pair(q, a, b, r, o, h, p, Em.Put.or(x), hh, pend))
-
-# the same, and the code after the cell
-def new.rest(+q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +c: Nt.Ins, +r: Nat, +o: Nat, +l: Nat, +t: U32, +h: U32, +p: Nat, +hh: {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}, +pend: Pi.Pend(o, p)) ->
-  {Nat.is_le(Z(Em.New.put(Em.Cell.seen(Nt.Cell.pair{q}, [a, b]), Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n))))), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))))) == True{} : Bool}:
-  +x = {Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n))) : Pi.Is()}
-  +z = Z(Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)))
-  +y = Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))
-  K.le.trans(Z(Em.New.put(Em.Cell.seen(Nt.Cell.pair{q}, [a, b]), Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), y)),
-    new.pair(Em.Cell.seen(Nt.Cell.pair{q}, [a, b]), q, a, b, r, o, h, p, x, hh, pend), K.le.mono(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), z), 1n+Nat.add(Dx(l), y), K.le.mono(Dx(l), z, y, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p))))
-
-# a pair
-def tup.l(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +h: U32, +p: Nat, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +c: Nt.Ins, +na: Nat, +nb: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.local{h}, p), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.pair{q}, [a, b], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.local{h}, p))), Nat.add(Nat.add(8n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), Nat.add(na, Nat.add(nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))))))))) == True{} : Bool}:
-  +hh = hp(r, o, late, t, h, p, cx)
-  node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{a, 3n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{b, 4n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.code{Em.New.put(Em.Cell.seen(Nt.Cell.pair{q}, [a, b]), Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)))), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [na, nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))))], cx, L.P{L.P{L.C{8n}, L.P{L.M{2n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (ha, (hh, (hb, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), new.rest(q, a, b, c, r, o, l, t, h, p, hh, left(r, o, late, t, Pi.Reg.local{h}, p, cx)))))))), {==})
-
-# more than the bytes that are there
-def pad(+a: Nat, +x: Nat, +y: Nat, h: {Nat.is_le(x, y) == True{} : Bool}) -> {Nat.is_le(x, Nat.add(a, y)) == True{} : Bool}:
-  L.le([a, x, y], [L.F{L.V{1n}, L.V{2n}}], L.V{1n}, L.P{L.V{0n}, L.V{2n}}, (h, {==}))
-
-def tup.g(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +c: Nt.Ins, +na: Nat, +nb: Nat, +cx: Ctx(r, o, late, t, Pi.Reg.global{}, p), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
-  {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.pair{q}, [a, b], c}, U32.from_nat(l), Pi.Here(t, Pi.Reg.global{}, p))), Nat.add(Nat.add(8n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), Nat.add(na, Nat.add(nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))))))))) == True{} : Bool}:
-  node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.code{Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n))), 5n}], r, o, late, t, Pi.Reg.global{}, p, [na, nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))))], cx, L.P{L.P{L.C{8n}, L.P{L.M{2n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, pad(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))), K.le.mono(1n+Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n))), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))), past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p))), {==})
-
-def tup(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +c: Nt.Ins, +na: Nat, +nb: Nat, cx: Ctx(r, o, late, t, w, p), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
+def tup(w: Pi.Reg, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +p: Nat, +q: Bk.Quan, +a: Nt.Exp, +b: Nt.Exp, +c: Nt.Ins, +na: Nat, +nb: Nat, +cx: Ctx(r, o, late, t, w, p), +ha: Pi.Cheap(a, na), +hb: Pi.Cheap(b, nb)) ->
   {Nat.is_le(Z(Em.Ins.put(Nt.Ins.cell{Nt.Cell.pair{q}, [a, b], c}, U32.from_nat(l), Pi.Here(t, w, p))), Nat.add(Nat.add(8n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), Nat.add(na, Nat.add(nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, w, Nat.add(p, 16n)))))))))) == True{} : Bool}:
   match w:
     case Pi.Reg.global{}:
-      tup.g(r, o, late, l, t, p, q, a, b, c, na, nb, cx, ha, hb)
+      node([Pi.Pc.op{Em.Opcode.unreachable{}}, Pi.Pc.code{Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n))), 5n}], r, o, late, t, Pi.Reg.global{}, p, [na, nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))))], cx, L.P{L.P{L.C{8n}, L.P{L.M{2n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, L.le([Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n)))), (1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n))))))], [L.F{L.V{1n}, L.V{2n}}], L.V{1n}, L.P{L.V{0n}, L.V{2n}}, (K.le.mono(1n+Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.global{}, p), 2n))), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.global{}, Nat.add(p, 16n)))), past2(c, U32.from_nat(1n+l), t, Pi.Reg.global{}, p)), {==})), {==})
     case Pi.Reg.local{+h}:
-      tup.l(r, o, late, l, t, h, p, q, a, b, c, na, nb, cx, ha, hb)
-
-# Constructors
-# ------------
-
-# whether the word on the stack is the constructor k
-def is.zero(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.ctor(Nt.Special.zero{}, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Is.ctor(Nt.Special.zero{}, k, t, x), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.word{Nt.Wd.nat{0n}, 8n}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.wd.zero(), (ht, K.le.refl(Z(x))))), {==}, {==}, {==})
-
-def is.succ(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.ctor(Nt.Special.succ{}, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Is.ctor(Nt.Special.succ{}, k, t, x), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.nat(), Em.Flag.data()), 1, 7n}, Pi.Pc.op{Em.Opcode.sub{}}, Pi.Pc.num{0, 4294967295, 5n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.nat.data(), (Pi.big.low(), (ht, K.le.refl(Z(x)))))), {==}, {==}, {==})
-
-def is.wnil(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.ctor(Nt.Special.wnil{}, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Is.ctor(Nt.Special.wnil{}, k, t, x), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.word{Nt.Wd.word{0n, WNil{}}, 8n}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.wd.wnil(), (ht, K.le.refl(Z(x))))), {==}, {==}, {==})
-
-def is.wcon(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.ctor(Nt.Special.wcon{}, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  node([Pi.Pc.tee{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, Em.Kind.word(1n)}, Pi.Pc.op{Em.Opcode.sub{}}, Pi.Pc.i64{0, 32}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (ht, K.le.refl(Z(x)))), {==})
-
-def is.u32(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.ctor(Nt.Special.u32{}, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  node([Pi.Pc.tee{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, Em.Kind.u32()}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (ht, K.le.refl(Z(x)))), {==})
-
-def is.none(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.ctor(Nt.Special.none{}, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  node([Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, K.le.refl(Z(x)), {==})
+      +hh = hp(r, o, late, t, h, p, cx)
+      node([Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{a, 3n}, Pi.Pc.get{h}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.exp{b, 4n}, Pi.Pc.store{U32.add(U32.from_nat(p), 8)}, Pi.Pc.store{U32.from_nat(p)}, Pi.Pc.code{Em.New.put(Em.Cell.seen(Nt.Cell.pair{q}, [a, b]), Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n)))), 5n}], r, o, late, t, Pi.Reg.local{h}, p, [na, nb, Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n))))))], cx, L.P{L.P{L.C{8n}, L.P{L.M{2n, L.V{1n}}, L.M{2n, L.V{2n}}}}, L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}}, (hh, (ha, (hh, (hb, (near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), (+x = {Em.Put.set(U32.from_nat(l), Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n))) : Pi.Is()}; +z = Z(Em.Ins.put(c, U32.from_nat(1n+l), Em.At.past(Pi.Here(t, Pi.Reg.local{h}, p), 2n))); +y = Z(Em.Ins.put(c, U32.from_nat(1n+l), Pi.Here(t, Pi.Reg.local{h}, Nat.add(p, 16n)))); K.le.trans(Z(Em.New.put(Em.Cell.seen(Nt.Cell.pair{q}, [a, b]), Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), y)), {\{Em.Known.no: ptr.known(r, o, Lk.Uleb.room(h), Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p)), Z(x), hh, ptr.size(q, False{}, p)); \{Em.Known.yes: ptr.known(r, o, Lk.Uleb.room(h), Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(True{}, 2n))), U32.from_nat(p)), Z(x), hh, ptr.size(q, True{}, p)); \{Em.Known.part: L.le([r, o, Lk.Uleb.room(h), Sc.Sleb.room(10n, Em.Hi(Em.Kind.pair(q), U32.or(64, Em.Wd.ptr.flags(False{}, 2n))), U32.from_nat(p)), Z(Em.Flags.of(Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), Em.Put.or(x))), Z(x)], [L.F{L.V{2n}, L.V{0n}}, L.F{L.V{3n}, L.C{7n}}, L.F{L.V{4n}, L.P{L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.P{L.C{1n}, L.V{5n}}}}], L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.P{L.V{3n}, L.P{L.C{8n}, L.V{4n}}}}}}, L.P{L.P{L.C{28n}, L.P{L.M{3n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.V{5n}}, (hh, (ptr.size(q, False{}, p), ({\{Bk.Quan.Q0: L.le([r, o, Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), Em.Put.or(x))), Z(Em.Put.or(x))], [L.F{L.V{2n}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}}], L.V{2n}, L.P{L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.M{2n, L.V{1n}}}}, L.V{3n}}, (flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), Em.Put.or(x), hh, two(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx))), {==})); \{Bk.Quan.Q1: flags.two(r, o, Z(Em.Flags.put([a, b], h, U32.from_nat(p), Em.Put.or(x))), Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), Em.Put.or(x))), Z(Em.Put.or(x)), flag.put(a, [b], r, o, h, U32.from_nat(p), Em.Put.or(x), hh, two(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx))), flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), Em.Put.or(x), hh, two(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)))); \{Bk.Quan.Q2: flags.two(r, o, Z(Em.Flags.put([a, b], h, U32.from_nat(p), Em.Put.or(x))), Z(Em.Flags.put([b], h, U32.add(U32.from_nat(p), 8), Em.Put.or(x))), Z(Em.Put.or(x)), flag.put(a, [b], r, o, h, U32.from_nat(p), Em.Put.or(x), hh, two(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), off(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx))), flag.put(b, Nil{}, r, o, h, U32.add(U32.from_nat(p), 8), Em.Put.or(x), hh, two(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)), near(o, p, left(r, o, late, t, Pi.Reg.local{h}, p, cx)))); \{}}}} : @q2: Bk.Quan -> {Nat.is_le(Z(Em.Flags.of(Nt.Cell.pair{q2}, [a, b], h, U32.from_nat(p), Em.Put.or(x))), Nat.add(Nat.add(10n, Nat.add(Nat.mul(2n, r), Nat.mul(2n, o))), Z(Em.Put.or(x)))) == True{} : Bool}}(q), {==})))); \{}}}} : @k2: Em.Known -> {Nat.is_le(Z(Em.New.put(k2, Nt.Cell.pair{q}, [a, b], h, U32.from_nat(p), x)), Nat.add(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), Z(x))) == True{} : Bool}}(Em.Cell.seen(Nt.Cell.pair{q}, [a, b])), K.le.mono(Nat.add(28n, Nat.add(Nat.mul(3n, r), Nat.mul(2n, o))), 1n+Nat.add(Dx(l), z), 1n+Nat.add(Dx(l), y), K.le.mono(Dx(l), z, y, past2(c, U32.from_nat(1n+l), t, Pi.Reg.local{h}, p))))))))))), {==})
 
 # whether the word on the stack is the constructor k
 def is.ctor(s: Nt.Special, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
   {Nat.is_le(Z(Em.Is.ctor(s, k, t, x)), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
   match s:
     case Nt.Special.zero{}:
-      is.zero(r, o, late, l, t, w, p, k, x, cx)
+      +ht = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Is.ctor(Nt.Special.zero{}, k, t, x), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.word{Nt.Wd.nat{0n}, 8n}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.wd.zero(), (ht, K.le.refl(Z(x))))), {==}, {==}, {==})
     case Nt.Special.succ{}:
-      is.succ(r, o, late, l, t, w, p, k, x, cx)
+      +ht2 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Is.ctor(Nt.Special.succ{}, k, t, x), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.nat(), Em.Flag.data()), 1, 7n}, Pi.Pc.op{Em.Opcode.sub{}}, Pi.Pc.num{0, 4294967295, 5n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht2, (Pi.big.nat.data(), (Pi.big.low(), (ht2, K.le.refl(Z(x)))))), {==}, {==}, {==})
     case Nt.Special.wnil{}:
-      is.wnil(r, o, late, l, t, w, p, k, x, cx)
+      +ht3 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Is.ctor(Nt.Special.wnil{}, k, t, x), Nat.add(Nat.add(28n, Nat.mul(2n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.word{Nt.Wd.word{0n, WNil{}}, 8n}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht3, (Pi.wd.wnil(), (ht3, K.le.refl(Z(x))))), {==}, {==}, {==})
     case Nt.Special.wcon{}:
-      is.wcon(r, o, late, l, t, w, p, k, x, cx)
+      +ht4 = tmp(r, o, late, t, w, p, cx)
+      node([Pi.Pc.tee{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, Em.Kind.word(1n)}, Pi.Pc.op{Em.Opcode.sub{}}, Pi.Pc.i64{0, 32}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht4, (ht4, K.le.refl(Z(x)))), {==})
     case Nt.Special.u32{}:
-      is.u32(r, o, late, l, t, w, p, k, x, cx)
+      +ht5 = tmp(r, o, late, t, w, p, cx)
+      node([Pi.Pc.tee{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, Em.Kind.u32()}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.get{t}, Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.op{Em.Opcode.or32{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht5, (ht5, K.le.refl(Z(x)))), {==})
     case Nt.Special.none{}:
-      is.none(r, o, late, l, t, w, p, k, x, cx)
+      node([Pi.Pc.i64{0, 39}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.kind{k}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{28n}, L.M{2n, L.V{1n}}}, L.V{3n}}, K.le.refl(Z(x)), {==})
 
 # the flags of a cell of n fields
 def flags.few(n: Nat, few: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.or(Em.Flag.ptr(), U32.from_nat(n))), 1n) == True{} : Bool}:
@@ -590,14 +449,6 @@ def flags.few(n: Nat, few: {Nat.is_lt(n, 16n) == True{} : Bool}) -> {Nat.is_le(S
     case 16n++j:
       Pi.no.less({Nat.is_le(Sc.Sleb.room(10n, 0, U32.or(Em.Flag.ptr(), U32.from_nat(16n+j))), 1n) == True{} : Bool}, j, few)
 
-def count.none(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.count(0n, x)), Nat.add(9n, Z(x))) == True{} : Bool}:
-  node([Pi.Pc.i64{0, 32}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, 63}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.i64{0, Em.Flag.data()}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{9n}, L.V{3n}}, K.le.refl(Z(x)), {==})
-
-def count.some(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Is.count.if(True{}, n, x)), Nat.add(9n, Z(x))) == True{} : Bool}:
-  node([Pi.Pc.i64{0, 32}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, 47}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.num{0, U32.or(Em.Flag.ptr(), U32.from_nat(n)), 1n}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{9n}, L.V{3n}}, (flags.few(n, few), K.le.refl(Z(x))), {==})
-
 def few.is(n: Nat, few: {Nat.is_lt(1n+n, 16n) == True{} : Bool}) -> {Nat.is_lt(n, 15n) == True{} : Bool}:
   few
 
@@ -606,46 +457,30 @@ def count(n: Nat, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +
   {Nat.is_le(Z(Em.Is.count(n, x)), Nat.add(9n, Z(x))) == True{} : Bool}:
   match n:
     case 0n:
-      count.none(r, o, late, l, t, w, p, x, cx)
+      node([Pi.Pc.i64{0, 32}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, 63}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.i64{0, Em.Flag.data()}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{9n}, L.V{3n}}, K.le.refl(Z(x)), {==})
     case 1n+(+m):
       %Equal.sym(Bool, Nat.is_lt(m, 15n), True{}, few.is(m, few)) : {Nat.is_le(Z(Em.Is.count.if(_, 1n+m, x)), Nat.add(9n, Z(x))) == True{} : Bool}
-      count.some(r, o, late, l, t, w, p, 1n+m, x, cx, few)
-
-def cell.none(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.cell(0n, k, x)), Nat.add(20n, Z(x))) == True{} : Bool}:
-  node([Pi.Pc.ctor{k, Em.Flag.data(), 0}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{20n}, L.V{3n}}, K.le.refl(Z(x)), {==})
-
-def cell.some(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p)) ->
-  {Nat.is_le(Z(Em.Is.cell.if(True{}, n, k, x)), Nat.add(20n, Z(x))) == True{} : Bool}:
-  node([Pi.Pc.mask{Em.Mask.no_data{}}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.ctor{k, U32.or(Em.Flag.ptr(), U32.from_nat(n)), 0}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{20n}, L.V{3n}}, K.le.refl(Z(x)), {==})
+      node([Pi.Pc.i64{0, 32}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.i64{0, 47}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.num{0, U32.or(Em.Flag.ptr(), U32.from_nat(1n+m)), 1n}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{9n}, L.V{3n}}, (flags.few(1n+m, few), K.le.refl(Z(x))), {==})
 
 # whether it is the constructor k with a cell of n fields
 def cell(n: Nat, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
   {Nat.is_le(Z(Em.Is.cell(n, k, x)), Nat.add(20n, Z(x))) == True{} : Bool}:
   match n:
     case 0n:
-      cell.none(r, o, late, l, t, w, p, k, x, cx)
+      node([Pi.Pc.ctor{k, Em.Flag.data(), 0}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{20n}, L.V{3n}}, K.le.refl(Z(x)), {==})
     case 1n+(+m):
       %Equal.sym(Bool, Nat.is_lt(m, 15n), True{}, few.is(m, few)) : {Nat.is_le(Z(Em.Is.cell.if(_, 1n+m, k, x)), Nat.add(20n, Z(x))) == True{} : Bool}
-      cell.some(r, o, late, l, t, w, p, k, 1n+m, x, cx)
-
-def fields.same(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Is.fields.if(True{}, n, t, x)), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  K.le.trans(Z(Em.Is.fields.if(True{}, n, t, x)), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x)), nodes(Em.Is.fields.if(True{}, n, t, x), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.code{Em.Is.count(n, Em.Put.either(x)), 3n}], r, o, late, t, w, p, [Nat.add(10n, Z(x))], cx, L.P{L.P{L.C{12n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), (ht, count(n, r, o, late, l, t, w, p, Em.Put.either(x), cx, few)))), {==}, {==}, {==}), L.le([r, o, Z(x)], Nil{}, L.P{L.P{L.C{12n}, L.M{2n, L.V{0n}}}, L.P{L.C{10n}, L.V{2n}}}, L.P{L.P{L.C{22n}, L.M{2n, L.V{0n}}}, L.V{2n}}, {==}))
-
-def fields.other(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Is.fields.if(False{}, n, t, x)), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  K.le.trans(Z(Em.Is.fields.if(False{}, n, t, x)), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x)), nodes(Em.Is.fields.if(False{}, n, t, x), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.op{Em.Opcode.eqz32{}}, Pi.Pc.get{t}, Pi.Pc.code{Em.Is.count(n, Em.Put.both(x)), 3n}], r, o, late, t, w, p, [Nat.add(10n, Z(x))], cx, L.P{L.P{L.C{12n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), (ht, count(n, r, o, late, l, t, w, p, Em.Put.both(x), cx, few)))), {==}, {==}, {==}), L.le([r, o, Z(x)], Nil{}, L.P{L.P{L.C{12n}, L.M{2n, L.V{0n}}}, L.P{L.C{10n}, L.V{2n}}}, L.P{L.P{L.C{22n}, L.M{2n, L.V{0n}}}, L.V{2n}}, {==}))
+      node([Pi.Pc.mask{Em.Mask.no_data{}}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.ctor{k, U32.or(Em.Flag.ptr(), U32.from_nat(1n+m)), 0}, Pi.Pc.op{Em.Opcode.eq{}}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.C{20n}, L.V{3n}}, K.le.refl(Z(x)), {==})
 
 def fields.any(same: Bool, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
   {Nat.is_le(Z(Em.Is.fields.if(same, n, t, x)), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
   match same:
     case True{}:
-      fields.same(r, o, late, l, t, w, p, n, x, cx, few)
+      +ht = tmp(r, o, late, t, w, p, cx)
+      K.le.trans(Z(Em.Is.fields.if(True{}, n, t, x)), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x)), nodes(Em.Is.fields.if(True{}, n, t, x), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.code{Em.Is.count(n, Em.Put.either(x)), 3n}], r, o, late, t, w, p, [Nat.add(10n, Z(x))], cx, L.P{L.P{L.C{12n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), (ht, count(n, r, o, late, l, t, w, p, Em.Put.either(x), cx, few)))), {==}, {==}, {==}), L.le([r, o, Z(x)], Nil{}, L.P{L.P{L.C{12n}, L.M{2n, L.V{0n}}}, L.P{L.C{10n}, L.V{2n}}}, L.P{L.P{L.C{22n}, L.M{2n, L.V{0n}}}, L.V{2n}}, {==}))
     case False{}:
-      fields.other(r, o, late, l, t, w, p, n, x, cx, few)
+      +ht2 = tmp(r, o, late, t, w, p, cx)
+      K.le.trans(Z(Em.Is.fields.if(False{}, n, t, x)), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), Nat.add(Nat.add(22n, Nat.mul(2n, r)), Z(x)), nodes(Em.Is.fields.if(False{}, n, t, x), Nat.add(Nat.add(12n, Nat.mul(2n, r)), Nat.add(10n, Z(x))), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.op{Em.Opcode.eqz32{}}, Pi.Pc.get{t}, Pi.Pc.code{Em.Is.count(n, Em.Put.both(x)), 3n}], r, o, late, t, w, p, [Nat.add(10n, Z(x))], cx, L.P{L.P{L.C{12n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht2, (Pi.big.label(), (ht2, count(n, r, o, late, l, t, w, p, Em.Put.both(x), cx, few)))), {==}, {==}, {==}), L.le([r, o, Z(x)], Nil{}, L.P{L.P{L.C{12n}, L.M{2n, L.V{0n}}}, L.P{L.C{10n}, L.V{2n}}}, L.P{L.P{L.C{22n}, L.M{2n, L.V{0n}}}, L.V{2n}}, {==}))
 
 # more room than is needed
 def room(+z: Nat, +x: Nat, +a: Nat, +b: Nat, h: {Nat.is_le(z, Nat.add(a, x)) == True{} : Bool}, g: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(z, Nat.add(b, x)) == True{} : Bool}:
@@ -668,16 +503,11 @@ def is.fields(s: Nt.Special, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w
     case Nt.Special.none{}:
       room(Z(Em.Is.count(n, x)), Z(x), 9n, Nat.add(22n, Nat.mul(2n, r)), count(n, r, o, late, l, t, w, p, x, cx, few), {==})
 
-def exact.end(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))))))), Nat.add(Nat.add(33n, Nat.mul(2n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  K.le.trans(Z(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))))))), Nat.add(Nat.add(11n, Nat.mul(2n, r)), Nat.add(22n, Z(x))), Nat.add(Nat.add(33n, Nat.mul(2n, r)), Z(x)), nodes(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x)))))), Nat.add(Nat.add(11n, Nat.mul(2n, r)), Nat.add(22n, Z(x))), [Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.code{Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))), 3n}], r, o, late, t, w, p, [Nat.add(22n, Z(x))], cx, L.P{L.P{L.C{11n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), (ht, cell(n, r, o, late, l, t, w, p, k, Em.Put.either(Em.Put.both(x)), cx, few)))), {==}, {==}, {==}), L.le([r, o, Z(x)], Nil{}, L.P{L.P{L.C{11n}, L.M{2n, L.V{0n}}}, L.P{L.C{22n}, L.V{2n}}}, L.P{L.P{L.C{33n}, L.M{2n, L.V{0n}}}, L.V{2n}}, {==}))
-
 def exact.any(same: Bool, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +s: Nt.Special, +k: List<&2, Word(8n)>, +n: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +few: {Nat.is_lt(n, 16n) == True{} : Bool}) ->
   {Nat.is_le(Z(Em.Is.exact.if(same, s, k, n, t, x)), Nat.add(Nat.add(61n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
   match same:
     case True{}:
-      L.le([r, Z(Em.Is.ctor(s, k, t, Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x)))))))), Z(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))))))), Z(x)], [L.F{L.V{1n}, L.P{L.C{28n}, L.P{L.M{2n, L.V{0n}}, L.V{2n}}}}, L.F{L.V{2n}, L.P{L.P{L.C{33n}, L.M{2n, L.V{0n}}}, L.V{3n}}}], L.V{1n}, L.P{L.P{L.C{61n}, L.M{4n, L.V{0n}}}, L.V{3n}}, (is.ctor(s, r, o, late, l, t, w, p, k, Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x)))))), cx), (exact.end(r, o, late, l, t, w, p, k, n, x, cx, few), {==})))
+      L.le([r, Z(Em.Is.ctor(s, k, t, Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x)))))))), Z(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))))))), Z(x)], [L.F{L.V{1n}, L.P{L.C{28n}, L.P{L.M{2n, L.V{0n}}, L.V{2n}}}}, L.F{L.V{2n}, L.P{L.P{L.C{33n}, L.M{2n, L.V{0n}}}, L.V{3n}}}], L.V{1n}, L.P{L.P{L.C{61n}, L.M{4n, L.V{0n}}}, L.V{3n}}, (is.ctor(s, r, o, late, l, t, w, p, k, Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x)))))), cx), ((+ht = tmp(r, o, late, t, w, p, cx); K.le.trans(Z(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))))))), Nat.add(Nat.add(11n, Nat.mul(2n, r)), Nat.add(22n, Z(x))), Nat.add(Nat.add(33n, Nat.mul(2n, r)), Z(x)), nodes(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x)))))), Nat.add(Nat.add(11n, Nat.mul(2n, r)), Nat.add(22n, Z(x))), [Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.get{t}, Pi.Pc.code{Em.Is.cell(n, k, Em.Put.either(Em.Put.both(x))), 3n}], r, o, late, t, w, p, [Nat.add(22n, Z(x))], cx, L.P{L.P{L.C{11n}, L.M{2n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), (ht, cell(n, r, o, late, l, t, w, p, k, Em.Put.either(Em.Put.both(x)), cx, few)))), {==}, {==}, {==}), L.le([r, o, Z(x)], Nil{}, L.P{L.P{L.C{11n}, L.M{2n, L.V{0n}}}, L.P{L.C{22n}, L.V{2n}}}, L.P{L.P{L.C{33n}, L.M{2n, L.V{0n}}}, L.V{2n}}, {==}))), {==})))
     case False{}:
       room(Z(Em.Is.cell(n, k, x)), Z(x), 20n, Nat.add(61n, Nat.mul(4n, r)), cell(n, r, o, late, l, t, w, p, k, x, cx, few), {==})
 
@@ -698,58 +528,30 @@ def is.exact(s: Nt.Special, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w:
     case Nt.Special.none{}:
       room(Z(Em.Is.cell(n, k, x)), Z(x), 20n, Nat.add(61n, Nat.mul(4n, r)), cell(n, r, o, late, l, t, w, p, k, x, cx, few), {==})
 
-def field.none(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +i: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.none{}, i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  node([Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(i), 1n}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (Pi.near(i, hi), K.le.refl(Z(x))), {==})
-
-def field.succ(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +i: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.succ{}, i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Field.put(Nt.Special.succ{}, i, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.i64{0, 1}, Pi.Pc.op{Em.Opcode.sub{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(i), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), ((ht, Unit{}), ((ht, (Pi.near(i, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
-
-def field.zero(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +i: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.zero{}, i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Field.put(Nt.Special.zero{}, i, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(33, 0), 0, 7n}, Pi.Pc.op{Em.Opcode.add{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(i), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), ((ht, (Pi.big.bool(), Unit{})), ((ht, (Pi.near(i, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
-
-def field.wnil(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +i: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.wnil{}, i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Field.put(Nt.Special.wnil{}, i, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(33, 0), 0, 7n}, Pi.Pc.op{Em.Opcode.add{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(i), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), ((ht, (Pi.big.bool(), Unit{})), ((ht, (Pi.near(i, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
-
-def field.u32(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +i: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.u32{}, i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Field.put(Nt.Special.u32{}, i, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(33, 0), 0, 7n}, Pi.Pc.op{Em.Opcode.add{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(i), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), ((ht, (Pi.big.bool(), Unit{})), ((ht, (Pi.near(i, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
-
-def field.wcon0(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(0n, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.wcon{}, 0n, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Field.put(Nt.Special.wcon{}, 0n, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.word{Nt.Wd.ctor{Nt.Name.bool(True{})}, 11n}, Pi.Pc.word{Nt.Wd.ctor{Nt.Name.bool(False{})}, 11n}, Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.i32{1}, Pi.Pc.op{Em.Opcode.and32{}}, Pi.Pc.op{Em.Opcode.select{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(0n), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), (({==}, ({==}, (ht, Unit{}))), ((ht, (Pi.near(0n, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
-
-def field.wcon1(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +i: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(1n+i, 16n) == True{} : Bool}) ->
-  {Nat.is_le(Z(Em.Field.put(Nt.Special.wcon{}, 1n+i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
-  +ht = tmp(r, o, late, t, w, p, cx)
-  nodes(Em.Field.put(Nt.Special.wcon{}, 1n+i, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.mask{Em.Mask.high{}}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.num{Em.Hi(1, 0), 0, 6n}, Pi.Pc.op{Em.Opcode.sub{}}, Pi.Pc.get{t}, Pi.Pc.num{0, 4294967295, 5n}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.i64{0, 1}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.op{Em.Opcode.or{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(1n+i), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), ((ht, (Pi.big.one(), (ht, (Pi.big.low(), Unit{})))), ((ht, (Pi.near(1n+i, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
-
 # the field i of a constructor of the label s
 def field(s: Nt.Special, i: Nat, +r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +x: Pi.Is(), +cx: Ctx(r, o, late, t, w, p), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->
   {Nat.is_le(Z(Em.Field.put(s, i, t, x)), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x))) == True{} : Bool}:
   match s i:
     case Nt.Special.none{} +j:
-      field.none(r, o, late, l, t, w, p, j, x, cx, hi)
+      node([Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(j), 1n}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (Pi.near(j, hi), K.le.refl(Z(x))), {==})
     case Nt.Special.succ{} +j:
-      field.succ(r, o, late, l, t, w, p, j, x, cx, hi)
+      +ht = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Field.put(Nt.Special.succ{}, j, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.i64{0, 1}, Pi.Pc.op{Em.Opcode.sub{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(j), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht, (Pi.big.label(), ((ht, Unit{}), ((ht, (Pi.near(j, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
     case Nt.Special.zero{} +j:
-      field.zero(r, o, late, l, t, w, p, j, x, cx, hi)
+      +ht2 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Field.put(Nt.Special.zero{}, j, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(33, 0), 0, 7n}, Pi.Pc.op{Em.Opcode.add{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(j), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht2, (Pi.big.label(), ((ht2, (Pi.big.bool(), Unit{})), ((ht2, (Pi.near(j, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
     case Nt.Special.wnil{} +j:
-      field.wnil(r, o, late, l, t, w, p, j, x, cx, hi)
+      +ht3 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Field.put(Nt.Special.wnil{}, j, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(33, 0), 0, 7n}, Pi.Pc.op{Em.Opcode.add{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(j), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht3, (Pi.big.label(), ((ht3, (Pi.big.bool(), Unit{})), ((ht3, (Pi.near(j, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
     case Nt.Special.u32{} +j:
-      field.u32(r, o, late, l, t, w, p, j, x, cx, hi)
+      +ht4 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Field.put(Nt.Special.u32{}, j, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.num{Em.Hi(33, 0), 0, 7n}, Pi.Pc.op{Em.Opcode.add{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(j), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht4, (Pi.big.label(), ((ht4, (Pi.big.bool(), Unit{})), ((ht4, (Pi.near(j, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
     case Nt.Special.wcon{} 0n:
-      field.wcon0(r, o, late, l, t, w, p, x, cx, hi)
+      +ht5 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Field.put(Nt.Special.wcon{}, 0n, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.word{Nt.Wd.ctor{Nt.Name.bool(True{})}, 11n}, Pi.Pc.word{Nt.Wd.ctor{Nt.Name.bool(False{})}, 11n}, Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.i32{1}, Pi.Pc.op{Em.Opcode.and32{}}, Pi.Pc.op{Em.Opcode.select{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(0n), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht5, (Pi.big.label(), (({==}, ({==}, (ht5, Unit{}))), ((ht5, (Pi.near(0n, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
     case Nt.Special.wcon{} 1n+(+j):
-      field.wcon1(r, o, late, l, t, w, p, j, x, cx, hi)
+      +ht6 = tmp(r, o, late, t, w, p, cx)
+      nodes(Em.Field.put(Nt.Special.wcon{}, 1n+j, t, x), Nat.add(Nat.add(47n, Nat.mul(4n, r)), Z(x)), [Pi.Pc.tee{t}, Pi.Pc.num{Em.Hi(Em.Kind.label(), 0), 0, 7n}, Pi.Pc.op{Em.Opcode.lt{}}, Pi.Pc.if{[Pi.Pc.get{t}, Pi.Pc.mask{Em.Mask.high{}}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.num{Em.Hi(1, 0), 0, 6n}, Pi.Pc.op{Em.Opcode.sub{}}, Pi.Pc.get{t}, Pi.Pc.num{0, 4294967295, 5n}, Pi.Pc.op{Em.Opcode.and{}}, Pi.Pc.i64{0, 1}, Pi.Pc.op{Em.Opcode.shr{}}, Pi.Pc.op{Em.Opcode.or{}}], [Pi.Pc.get{t}, Pi.Pc.op{Em.Opcode.wrap{}}, Pi.Pc.load{Em.Eight(1n+j), 1n}]}, Pi.Pc.code{x, 3n}], r, o, late, t, w, p, [Z(x)], cx, L.P{L.P{L.C{47n}, L.M{4n, L.V{1n}}}, L.V{3n}}, (ht6, (Pi.big.label(), ((ht6, (Pi.big.one(), (ht6, (Pi.big.low(), Unit{})))), ((ht6, (Pi.near(1n+j, hi), Unit{})), K.le.refl(Z(x)))))), {==}, {==}, {==})
 
 # a field in a local
 def let.field(+r: Nat, +o: Nat, +late: Bool, +l: Nat, +t: U32, +w: Pi.Reg, +p: Nat, +k: List<&2, Word(8n)>, +a: Nt.Exp, +i: Nat, +c: Nt.Ins, +na: Nat, +cx: Ctx(r, o, late, t, w, p), +ha: Pi.Cheap(a, na), +hi: {Nat.is_lt(i, 16n) == True{} : Bool}) ->

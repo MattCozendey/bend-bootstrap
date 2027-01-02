@@ -57,25 +57,16 @@ def less(+n: Nat, +p: Nat, h: {Nt.Nat.fits(p) == True{} : Bool}) -> {Nt.Op.run(N
   %e : {Nt.Op.run(Nt.Op.sub{}, Nt.Wd.num{Nat.add(n, p)}, Nt.Wd.num{n}) == Some{Nt.Wd.num{_}} : Maybe<&2, Nt.Wd>}
   O.sub(Nat.add(n, p), n, K.le.add(n, p), (%Equal.sym(Nat, Nat.sub(Nat.add(n, p), n), p, e) : {Nt.Nat.fits(_) == True{} : Bool}; h : {Nt.Nat.fits(Nat.sub(Nat.add(n, p), n)) == True{} : Bool}))
 
-def copy.jump(+p: Nat, +q: Nat, +all: Nat, +sum: {4n+p == all : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +b: Nat, +end: Nat, +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(p, 4n+a, 4n+b, end), next: Next(q, all, r, g, fs, a, b, end)) ->
-  Rest(0n, 4n, p, q, m, r, g, fs, a, b, 4n+p):
-  +le = K.p2.fst(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
-  +hi = K.p2.snd(Sp.Le(Nat.add(p, 4n+a), 4n+b), Sp.Le(Nat.add(p, 4n+b), end), fine)
-  +fb = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{2n}}}, L.V{3n}} : L.Hy}
-  +fa = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}, L.P{L.C{4n}, L.V{2n}}} : L.Hy}
-  ([Nt.Wd.adr{4n+a}, Nt.Wd.adr{4n+b}, Nt.Wd.num{p}],
-    (three(Nt.Op.fit(Nt.Nat.fits(4n+a), Nt.Wd.adr{4n+a}), Nt.Op.fit(Nt.Nat.fits(4n+b), Nt.Wd.adr{4n+b}), Nt.Op.run(Nt.Op.sub{}, Nt.Wd.num{4n+p}, Nt.Wd.num{4n}), Nt.Wd.adr{4n+a}, Nt.Wd.adr{4n+b}, Nt.Wd.num{p},
-        O.fit.yes(Nt.Wd.adr{4n+a}, Nt.Nat.fits(4n+a), Ft.below(4n+a, end, c, L.le([p, a, b, end], [fa, fb], L.P{L.C{4n}, L.V{1n}}, L.V{3n}, (le, (hi, {==}))))),
-        O.fit.yes(Nt.Wd.adr{4n+b}, Nt.Nat.fits(4n+b), Ft.below(4n+b, end, c, L.le([p, a, b, end], [fb], L.P{L.C{4n}, L.V{2n}}, L.V{3n}, (hi, {==})))),
-        less(4n, p, Ft.below(p, end, c, L.le([p, a, b, end], [fb], L.V{0n}, L.V{3n}, (hi, {==}))))),
-      next(p, m, sum, fine)))
-
 def words.run(j: Nat, +i: Nat, p: Nat, +q: Nat, +all: Nat, +sum: {Nat.add(i, p) == all : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +b: Nat, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat},
   +c: Ft.Cap(Sp.Pages.most(), end), +fine: Fine(p, Nat.add(i, a), Nat.add(i, b), end), +two: Sp.Le(2n, b), +four: {Nat.add(j, i) == 4n : Nat}, next: Next(q, all, r, g, fs, a, b, end)) -> Rest(j, i, p, q, m, r, g, fs, a, b, Nat.add(i, p)):
   match j p:
     case 0n +p0:
       %Equal.sym(Nat, i, 4n, four) : Rest(0n, _, p0, q, m, r, g, fs, a, b, Nat.add(_, p0))
-      copy.jump(p0, q, all, (%four : {Nat.add(_, p0) == all : Nat}; sum : {4n+p0 == all : Nat}), m, r, g, fs, a, b, end, c, (%four : Fine(p0, Nat.add(_, a), Nat.add(_, b), end); fine : Fine(p0, 4n+a, 4n+b, end)), next)
+      +le2 = K.p2.fst(Sp.Le(Nat.add(p0, 4n+a), 4n+b), Sp.Le(Nat.add(p0, 4n+b), end), (%four : Fine(p0, Nat.add(_, a), Nat.add(_, b), end); fine : Fine(p0, 4n+a, 4n+b, end)))
+      +hi2 = K.p2.snd(Sp.Le(Nat.add(p0, 4n+a), 4n+b), Sp.Le(Nat.add(p0, 4n+b), end), (%four : Fine(p0, Nat.add(_, a), Nat.add(_, b), end); fine : Fine(p0, 4n+a, 4n+b, end)))
+      +fb = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{2n}}}, L.V{3n}} : L.Hy}
+      +fa = {L.F{L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}, L.P{L.C{4n}, L.V{2n}}} : L.Hy}
+      ([Nt.Wd.adr{4n+a}, Nt.Wd.adr{4n+b}, Nt.Wd.num{p0}], (three(Nt.Op.fit(Nt.Nat.fits(4n+a), Nt.Wd.adr{4n+a}), Nt.Op.fit(Nt.Nat.fits(4n+b), Nt.Wd.adr{4n+b}), Nt.Op.run(Nt.Op.sub{}, Nt.Wd.num{4n+p0}, Nt.Wd.num{4n}), Nt.Wd.adr{4n+a}, Nt.Wd.adr{4n+b}, Nt.Wd.num{p0}, O.fit.yes(Nt.Wd.adr{4n+a}, Nt.Nat.fits(4n+a), Ft.below(4n+a, end, c, L.le([p0, a, b, end], [fa, fb], L.P{L.C{4n}, L.V{1n}}, L.V{3n}, (le2, (hi2, {==}))))), O.fit.yes(Nt.Wd.adr{4n+b}, Nt.Nat.fits(4n+b), Ft.below(4n+b, end, c, L.le([p0, a, b, end], [fb], L.P{L.C{4n}, L.V{2n}}, L.V{3n}, (hi2, {==})))), less(4n, p0, Ft.below(p0, end, c, L.le([p0, a, b, end], [fb], L.V{0n}, L.V{3n}, (hi2, {==}))))), next(p0, m, (%four : {Nat.add(_, p0) == all : Nat}; sum : {4n+p0 == all : Nat}), (%four : Fine(p0, Nat.add(_, a), Nat.add(_, b), end); fine : Fine(p0, 4n+a, 4n+b, end)))))
     case 1n+(+j0) 0n:
       %Equal.sym(Nat, Nat.add(i, 0n), i, K.add.zero(i)) : Rest(1n+j0, i, 0n, q, m, r, g, fs, a, b, _)
       Inl{(O.some(Bool, Nat.is_eq(i, i), True{}, K.eq.refl(i)), (Nt.Wd.num{0n}, ({==}, {==})))}

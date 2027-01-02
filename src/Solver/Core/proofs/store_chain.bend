@@ -14,6 +14,7 @@ import ./state.bend as St
 import ./store_bits.bend as B
 import ./store_keep.bend as Kp
 import ./store_rows.bend as R
+import ../../../Shared/proofs/split.bend as By
 
 # The chains of the finder
 # ========================
@@ -90,40 +91,6 @@ type WalkOk<-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -x: S.Walk, -m: U32, -
   WalkOk.go{i: U32, e: {x == S.Walk{Ar.arr(S.Row, rows), i, False{}} : S.Walk}, nz: {U32.is_zero(i) == False{} : Bool}, p: St.Num<k, w, i>}
   WalkOk.end{i: U32, e: {x == S.Walk{Ar.arr(S.Row, rows), i, True{}} : S.Walk}, q: Got<k, w, i, m, a, b, c>}
 
-# hit: the row of i has these parts. z: its chain ends there
-def next_if(
-  -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +m2: U32, +a2: U32, +b2: U32, +c2: U32, +next: U32,
-  hit: Bool, eh: {S.Row.is(m, a, b, c, m2, a2, b2, c2) == hit : Bool}, z: Bool, ez: {U32.is_zero(next) == z : Bool},
-  g: Got<k, w, i, m2, a2, b2, c2>, nx: St.Num<k, w, next>
-) -> WalkOk<k, w, rows, S.Walk{Ar.arr(S.Row, rows), Bool.pick(U32, hit, i, next), Bool.or(hit, z)}, m, a, b, c>:
-  match hit z:
-    case True{} _:
-      WalkOk.end{i, {==}, (%row_is(m, a, b, c, m2, a2, b2, c2, eh, 0) : GotE(k, w, i, _); g)}
-    case False{} True{}:
-      WalkOk.end{next, {==}, Got.none{ez}}
-    case False{} False{}:
-      WalkOk.go{next, {==}, ez, nx}
-
-def next_whole(
-  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, +m2: U32, +a2: U32, +b2: U32, +c2: U32,
-  g: Got<k, w, i, m2, a2, b2, c2>, v: R.Whole<k, w, rows, Mg.Idx(i), m2, a2, b2, c2>
-) -> WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), i, m, a, b, c), m, a, b, c>:
-  match v:
-    case R.Whole{+next, e, _, nx, _, _}:
-      %Equal.sym(S.Row, P.At(S.Row, rows, S.Ref.at(i)), S.Row{m2, a2, b2, c2, next}, (%Mg.at_idx(i) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row}; e)) : WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), _), i, m, a, b, c), m, a, b, c>
-      next_if(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, next, S.Row.is(m, a, b, c, m2, a2, b2, c2), {==}, U32.is_zero(next), {==}, g, nx)
-
-def next_ok(
-  -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(k, M, w, w, rows), +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, nz: {U32.is_zero(i) == False{} : Bool}, p: St.Num<k, w, i>
-) -> WalkOk<k, w, rows, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c>:
-  match p:
-    case St.Num.none{e}:
-      Ar.no(WalkOk<k, w, rows, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c>,
-        Equal.trans(Bool, False{}, U32.is_zero(i), True{}, Equal.sym(Bool, U32.is_zero(i), False{}, nz), e))
-    case St.Num.some{+m2, +a2, +b2, +c2, _, +in, km, lm, nw, ol}:
-      %Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), (Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), P.get_is(S.Row, rows, S.Ref.at(i))) : WalkOk<k, w, rows, S.Walk.next(_, i, m, a, b, c), m, a, b, c>
-      next_whole(k, w, rows, i, m, a, b, c, m2, a2, b2, c2, Got.some{nz, in, km, lm, nw, ol}, R.whole(k, M, w, w, rows, Mg.Idx(i), m2, a2, b2, c2, in, ok))
-
 type HitOk<-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -x: S.Hit, -m: U32, -a: U32, -b: U32, -c: U32> is Data:
   HitOk{i: U32, e: {x == S.Hit{Ar.arr(S.Row, rows), i} : S.Hit}, q: Got<k, w, i, m, a, b, c>}
 
@@ -140,57 +107,22 @@ def find_ok(
     case 1n+p WalkOk.end{+i, e, q}:
       %Equal.sym(S.Walk, x, S.Walk{Ar.arr(S.Row, rows), i, True{}}, e) : HitOk<k, w, rows, S.Chain.find(1n+p, _, m, a, b, c), m, a, b, c>
       HitOk{i, {==}, q}
-    case 1n++p WalkOk.go{+i, e, nz, h2}:
+    case 1n++p WalkOk.go{+i, e, +nz, h2}:
       %Equal.sym(S.Walk, x, S.Walk{Ar.arr(S.Row, rows), i, False{}}, e) : HitOk<k, w, rows, S.Chain.find(1n+p, _, m, a, b, c), m, a, b, c>
-      find_ok(k, w, rows, M, ok, p, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c, next_ok(k, w, rows, M, ok, i, m, a, b, c, nz, h2))
-
-def start_if(
-  -k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, +i: U32, -m: U32, -a: U32, -b: U32, -c: U32, z: Bool, ez: {U32.is_zero(i) == z : Bool}, p: St.Num<k, w, i>
-) -> WalkOk<k, w, rows, S.Walk{Ar.arr(S.Row, rows), i, z}, m, a, b, c>:
-  match z:
-    case True{}:
-      WalkOk.end{i, {==}, Got.none{ez}}
-    case False{}:
-      WalkOk.go{i, {==}, ez, p}
+      find_ok(k, w, rows, M, ok, p, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c, {\{St.Num.none: e3 => Ar.no(WalkOk<k, w, rows, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c>, Equal.trans(Bool, False{}, U32.is_zero(i), True{}, Equal.sym(Bool, U32.is_zero(i), False{}, nz), e3)); \{St.Num.some: +m2 => +a2 => +b2 => +c2 => _ => +in => +km => +lm => +nw => +ol => (%Equal.sym(Array<S.Row> & S.Row, Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), (Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), P.get_is(S.Row, rows, S.Ref.at(i))) : WalkOk<k, w, rows, S.Walk.next(_, i, m, a, b, c), m, a, b, c>; {\{R.Whole: +next => e2 => _ => nx => _ => _ => (%Equal.sym(S.Row, P.At(S.Row, rows, S.Ref.at(i)), S.Row{m2, a2, b2, c2, next}, (%Mg.at_idx(i) : {P.At(S.Row, rows, _) == S.Row{m2, a2, b2, c2, next} : S.Row}; e2)) : WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), _), i, m, a, b, c), m, a, b, c>; By.bool.of(S.Row.is(m, a, b, c, m2, a2, b2, c2), hit => WalkOk<k, w, rows, S.Walk{Ar.arr(S.Row, rows), Bool.pick(U32, hit, i, next), Bool.or(hit, U32.is_zero(next))}, m, a, b, c>, +eh => By.bool.of(U32.is_zero(next), z => WalkOk<k, w, rows, S.Walk{Ar.arr(S.Row, rows), Bool.pick(U32, True{}, i, next), Bool.or(True{}, z)}, m, a, b, c>, ez => WalkOk.end{i, {==}, (%row_is(m, a, b, c, m2, a2, b2, c2, eh, 0) : GotE(k, w, i, _); Got.some{nz, in, km, lm, nw, ol})}, ez => WalkOk.end{i, {==}, (%row_is(m, a, b, c, m2, a2, b2, c2, eh, 0) : GotE(k, w, i, _); Got.some{nz, in, km, lm, nw, ol})}), eh => By.bool.of(U32.is_zero(next), z => WalkOk<k, w, rows, S.Walk{Ar.arr(S.Row, rows), Bool.pick(U32, False{}, i, next), Bool.or(False{}, z)}, m, a, b, c>, ez => WalkOk.end{next, {==}, Got.none{ez}}, ez => WalkOk.go{next, {==}, ez, nx}))); \{}} : @v2: R.Whole<k, w, rows, Mg.Idx(i), m2, a2, b2, c2> -> WalkOk<k, w, rows, S.Walk.next((Ar.arr(S.Row, rows), P.At(S.Row, rows, S.Ref.at(i))), i, m, a, b, c), m, a, b, c>}(R.whole(k, M, w, w, rows, Mg.Idx(i), m2, a2, b2, c2, in, ok))); \{}}} : @p2: St.Num<k, w, i> -> WalkOk<k, w, rows, S.Walk.next(Array.get(S.Row, Ar.arr(S.Row, rows), S.Ref.at(i)), i, m, a, b, c), m, a, b, c>}(h2))
 
 def from_ok(
   -k: Bool, -w: Mg.Rows, +rows: Ar.Tree<S.Row>, -M: Nat, ok: St.Rows.Ok(k, M, w, w, rows), +i: U32, +m: U32, +a: U32, +b: U32, +c: U32, p: St.Num<k, w, i>
 ) -> HitOk<k, w, rows, S.Chain.from(Ar.arr(S.Row, rows), i, m, a, b, c), m, a, b, c>:
-  find_ok(k, w, rows, M, ok, S.Steps.of(i), S.Walk{Ar.arr(S.Row, rows), i, U32.is_zero(i)}, m, a, b, c, start_if(k, w, rows, i, m, a, b, c, U32.is_zero(i), {==}, p))
-
-# The first term of a chain
-# -------------------------
-
-def ref_now(g: U32, r: U32) -> {S.Head.ref(S.Head{g, r}, g) == r : U32}:
-  match g:
-    case U32{+x}:
-      %Equal.sym(Bool, U32.is_eq(g, g), True{}, Q.eq.same(g)) : {Bool.pick(U32, _, r, 0) == r : U32}
-      {==}
-
-def eq_of(b: Bool, +g: U32, +g2: U32, +h: {St.Lt(g2, g) == True{} : Bool}, e: {U32.is_eq(g, g2) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      Ar.no({b == False{} : Bool},
-        Equal.trans(Bool, False{}, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), b,
-          Equal.sym(Bool, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), False{}, K.lt.ne(U32.to_nat(g2), U32.to_nat(g), h)),
-          (%Q.eq.of(g, g2, e) : {Nat.is_eq(U32.to_nat(_), U32.to_nat(g)) == b : Bool}; K.eq.refl(U32.to_nat(g)))))
-
-def stamp_ne(+g: U32, +g2: U32, h: {St.Lt(g2, g) == True{} : Bool}) -> {U32.is_eq(g, g2) == False{} : Bool}:
-  eq_of(U32.is_eq(g, g2), g, g2, h, {==})
-
-def ref_old(+g: U32, +g2: U32, r: U32, h: {St.Lt(g2, g) == True{} : Bool}) -> {S.Head.ref(S.Head{g2, r}, g) == 0 : U32}:
-  %Equal.sym(Bool, U32.is_eq(g, g2), False{}, stamp_ne(g, g2, h)) : {Bool.pick(U32, _, r, 0) == 0 : U32}
-  {==}
+  find_ok(k, w, rows, M, ok, S.Steps.of(i), S.Walk{Ar.arr(S.Row, rows), i, U32.is_zero(i)}, m, a, b, c, By.bool.of(U32.is_zero(i), z => WalkOk<k, w, rows, S.Walk{Ar.arr(S.Row, rows), i, z}, m, a, b, c>, ez => WalkOk.end{i, {==}, Got.none{ez}}, ez => WalkOk.go{i, {==}, ez, p}))
 
 def head_num(-k: Bool, -w: Mg.Rows, +g: U32, -x: S.Head, h: St.HeadOk<k, w, g, x>) -> St.Num<k, w, S.Head.ref(x, g)>:
   match h:
     case St.HeadOk.old{+g2, +r, e, lt}:
       %Equal.sym(S.Head, x, S.Head{g2, r}, e) : St.Num<k, w, S.Head.ref(_, g)>
-      %Equal.sym(U32, S.Head.ref(S.Head{g2, r}, g), 0, ref_old(g, g2, r, lt)) : St.Num<k, w, _>
+      %Equal.sym(U32, S.Head.ref(S.Head{g2, r}, g), 0, (%Equal.sym(Bool, U32.is_eq(g, g2), False{}, By.bool.of(U32.is_eq(g, g2), b => {b == False{} : Bool}, e2 => Ar.no({True{} == False{} : Bool}, Equal.trans(Bool, False{}, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), True{}, Equal.sym(Bool, Nat.is_eq(U32.to_nat(g2), U32.to_nat(g)), False{}, K.lt.ne(U32.to_nat(g2), U32.to_nat(g), lt)), (%Q.eq.of(g, g2, e2) : {Nat.is_eq(U32.to_nat(_), U32.to_nat(g)) == True{} : Bool}; K.eq.refl(U32.to_nat(g))))), e2 => {==})) : {Bool.pick(U32, _, r, 0) == 0 : U32}; {==})) : St.Num<k, w, _>
       St.Num.none{{==}}
     case St.HeadOk.now{+r, e, p}:
       %Equal.sym(S.Head, x, S.Head{g, r}, e) : St.Num<k, w, S.Head.ref(_, g)>
-      %Equal.sym(U32, S.Head.ref(S.Head{g, r}, g), r, ref_now(g, r)) : St.Num<k, w, _>
+      %Equal.sym(U32, S.Head.ref(S.Head{g, r}, g), r, {\{U32: +x2 => (%Equal.sym(Bool, U32.is_eq(U32{x2}, U32{x2}), True{}, Q.eq.same(U32{x2})) : {Bool.pick(U32, _, r, 0) == r : U32}; {==}); \{}} : @g3: U32 -> {S.Head.ref(S.Head{g3, r}, g3) == r : U32}}(g)) : St.Num<k, w, _>
       p

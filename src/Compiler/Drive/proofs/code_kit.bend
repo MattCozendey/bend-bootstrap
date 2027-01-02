@@ -8,6 +8,7 @@ import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/kit.bend as Kt
 import ../../../Shared/proofs/lin.bend as L
 import ./rel.bend as R
+import ../../../Shared/proofs/split.bend as By
 
 # Facts
 # -----
@@ -50,13 +51,6 @@ def is_some(-A: Data, m: Maybe<&2, A>) -> Bool:
     case None{}:
       False{}
 
-def or_else(-A: Data, m: Maybe<&2, A>, d: A) -> A:
-  match m:
-    case Some{x}:
-      x
-    case None{}:
-      d
-
 def none.some(-A: Data, -G: Type, -x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   K.ff(G, Equal.cong(Maybe<&2, A>, Bool, m => is_some(A, m), None{}, Some{x}, h))
 
@@ -64,7 +58,7 @@ def some.none(-A: Data, -G: Type, -x: A, h: {Some{x} == None{} : Maybe<&2, A>}) 
   K.ft(G, Equal.cong(Maybe<&2, A>, Bool, m => is_some(A, m), Some{x}, None{}, h))
 
 def some.inj(-A: Data, -x: A, -y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => or_else(A, m, x), Some{x}, Some{y}, h)
+  Equal.cong(Maybe<&2, A>, A, m => By.maybe(A, m, m2 => A, x, x2 => x2), Some{x}, Some{y}, h)
 
 # m has one value only
 def some.one(-A: Data, -m: Maybe<&2, A>, -x: A, -y: A, h: {m == Some{x} : Maybe<&2, A>}, g: {m == Some{y} : Maybe<&2, A>}) -> {x == y : A}:

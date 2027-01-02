@@ -22,32 +22,13 @@ import ./settle.bend as Se
 import ./serve.bend as Sr
 import ./turns.bend as Tu
 import ./one.bend as On
+import ../../../../../Shared/proofs/split.bend as By
 
 # A dispatch of the host is that of the model
 # ===========================================
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
-
-# A dispatch of the model
-# -----------------------
-
-# the machine, which starts with the variables vs and the buffers m1
-def shader.of(+n: U32, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +z: Sh.Code, +j: Nat, +m: Mm.Buffers, +vs: List<&2, U32>, +m1: Mm.Buffers, g: {Me.Code.run(a, 0, 0, 0, S.Zeros(U32.to_nat(n)), m) == Some{Me.St{vs, m1}} : Maybe<&2, Me.St>}) ->
-  {S.Shader.run(Sh.Shader{n, a, t, b, z}, j, 0, m) == Me.St.then(Lo.Loop.run(j, t, b, 0, vs, m1), ws => ds => Me.Code.run(z, 0, 0, 0, ws, ds)) : Maybe<&2, Me.St>}:
-  %Equal.sym(Maybe<&2, Me.St>, Me.Code.run(a, 0, 0, 0, S.Zeros(U32.to_nat(n)), m), Some{Me.St{vs, m1}}, g) :
-    {Me.St.then(Me.St.then(_, vs => bs => Lo.Loop.run(j, t, b, 0, vs, bs)), vs => bs => Me.Code.run(z, 0, 0, 0, vs, bs))
-      == Me.St.then(Lo.Loop.run(j, t, b, 0, vs, m1), ws => ds => Me.Code.run(z, 0, 0, 0, ws, ds)) : Maybe<&2, Me.St>}
-  {==}
-
-def count() -> {28n == U32.to_nat(Ma.Vars.count()) : Nat}:
-  {==}
-
-def shader(+j: Nat, +m: Mm.Buffers, +vs: List<&2, U32>, +m1: Mm.Buffers, +g: {M.Load(m) == Some{Me.St{vs, m1}} : Maybe<&2, Me.St>}) -> {S.Shader.run(Ma.Machine.shader(), j, 0, m) == Tu.Tail(j, vs, m1) : Maybe<&2, Me.St>}:
-  %Equal.sym(Sh.Shader, Ma.Machine.shader(), Sh.Shader{Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader())}, T.parts()) :
-    {S.Shader.run(_, j, 0, m) == Tu.Tail(j, vs, m1) : Maybe<&2, Me.St>}
-  shader.of(Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader()), j, m, vs, m1,
-    (%count() : {Me.Code.run(Ck.A(Ma.Machine.shader()), 0, 0, 0, S.Zeros(_), m) == Some{Me.St{vs, m1}} : Maybe<&2, Me.St>}; g))
 
 # the dispatch ends after j turns, with k steps left of n
 def Whole(+n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg) -> Data:
@@ -61,25 +42,9 @@ def whole(+n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +
   h: Tu.Split(n, 1n+t, vs, m1, r, most, c)) -> Goes(n, t, m, r, most, c):
   match h:
     case Inl{(+j, (+s, (+k, ((a, e), d))))}:
-      (one, Inl{(j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(m, t)), Tu.Tail(j, vs, m1), Some{s}, shader(j, M.Ready(m, t), vs, m1, g), e)), d))))})
+      (one, Inl{(j, (s, (k, ((a, Equal.trans(Maybe<&2, Me.St>, S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(m, t)), Tu.Tail(j, vs, m1), Some{s}, (%Equal.sym(Sh.Shader, Ma.Machine.shader(), Sh.Shader{Ma.Vars.count(), Ck.A(Ma.Machine.shader()), Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), Ck.Z(Ma.Machine.shader())}, T.parts()) : {S.Shader.run(_, j, 0, M.Ready(m, t)) == Tu.Tail(j, vs, m1) : Maybe<&2, Me.St>}; (%Equal.sym(Maybe<&2, Me.St>, Me.Code.run(Ck.A(Ma.Machine.shader()), 0, 0, 0, S.Zeros(U32.to_nat(Ma.Vars.count())), M.Ready(m, t)), Some{Me.St{vs, m1}}, (%{{==} : {28n == U32.to_nat(Ma.Vars.count()) : Nat}} : {Me.Code.run(Ck.A(Ma.Machine.shader()), 0, 0, 0, S.Zeros(_), M.Ready(m, t)) == Some{Me.St{vs, m1}} : Maybe<&2, Me.St>}; g)) : {Me.St.then(Me.St.then(_, vs2 => bs => Lo.Loop.run(j, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs2, bs)), vs2 => bs => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, vs2, bs)) == Me.St.then(Lo.Loop.run(j, Ck.T(Ma.Machine.shader()), Ck.B(Ma.Machine.shader()), 0, vs, m1), ws => ds => Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, ws, ds)) : Maybe<&2, Me.St>}; {==})), e)), d))))})
     case Inr{_}:
       (one, h)
-
-def loaded(y: Maybe<&2, Me.St>, +n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool}, +one: {Sv.Spirv.control(m, 1) == 0 : U32}, +g: {M.Load(M.Ready(m, t)) == y : Maybe<&2, Me.St>},
-  +e: {M.Steps(n, M.On(y, 1n+t, r), most) == c : M.Cfg}) -> Goes(n, t, m, r, most, c):
-  match y:
-    case None{}:
-      Tu.not_bad(Goes(n, t, m, r, most, c), n, most, c, e, ok)
-    case Some{Me.St{+vs, +m1}}:
-      whole(n, t, m, r, most, c, vs, m1, one, g, Tu.split(n, 1n+t, vs, m1, r, most, c, e, ok))
-
-def named(z: Bool, +n: Nat, +t: Nat, +m: Mm.Buffers, +r: M.Rest, +most: U32, +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool}, +g: {U32.is_eq(Sv.Spirv.control(m, 1), 0) == z : Bool},
-  +e: {M.Steps(n, Bool.pick(M.Cfg, z, M.On(M.Load(M.Ready(m, t)), 1n+t, r), M.Cfg.bad{}), most) == c : M.Cfg}) -> Goes(n, t, m, r, most, c):
-  match z:
-    case True{}:
-      loaded(M.Load(M.Ready(m, t)), n, t, m, r, most, c, ok, U.u32.eq(Sv.Spirv.control(m, 1), 0, g), {==}, e)
-    case False{}:
-      Tu.not_bad(Goes(n, t, m, r, most, c), n, most, c, e, ok)
 
 # what is left for the dispatches after the next one
 def Later(+ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes()) -> M.Rest:
@@ -87,7 +52,7 @@ def Later(+ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes()) -
 
 def model(+n: Nat, +m: Mm.Buffers, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +most: U32, +c: M.Cfg, +ok: {Tu.is_bad(c) == False{} : Bool}, +e: {M.Steps(n, M.Next(m, M.Rest{ts, gs, xs, qs}), most) == c : M.Cfg}) ->
   Goes(n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c):
-  named(U32.is_eq(Sv.Spirv.control(m, 1), 0), n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c, ok, {==}, e)
+  By.bool.of(U32.is_eq(Sv.Spirv.control(m, 1), 0), z => @+e2: {M.Steps(n, Bool.pick(M.Cfg, z, M.On(M.Load(M.Ready(m, Sv.Spirv.turn(ts))), 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)), M.Cfg.bad{}), most) == c : M.Cfg} -> Goes(n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c), +g => +e2 => {\{None: +g2 => +e3 => Tu.not_bad(Goes(n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c), n, most, c, e3, ok); \{Some: \{Me.St: +vs => +m1 => +g2 => +e3 => whole(n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c, vs, m1, U.u32.eq(Sv.Spirv.control(m, 1), 0, g), g2, Tu.split(n, 1n+Sv.Spirv.turn(ts), vs, m1, Later(ts, gs, xs, qs), most, c, e3, ok)); \{}}; \{}}} : @y2: Maybe<&2, Me.St> -> @+g2: {M.Load(M.Ready(m, Sv.Spirv.turn(ts))) == y2 : Maybe<&2, Me.St>} -> @+e3: {M.Steps(n, M.On(y2, 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)), most) == c : M.Cfg} -> Goes(n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c)}(M.Load(M.Ready(m, Sv.Spirv.turn(ts))), {==}, e2), +g => +e2 => Tu.not_bad(Goes(n, Sv.Spirv.turn(ts), m, Later(ts, gs, xs, qs), most, c), n, most, c, e2, ok))(e)
 
 # A dispatch of both
 # ------------------
@@ -97,27 +62,13 @@ def Joined(+b: Nat, +h: Sv.Spirv.Host, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +k
   Sigma<&2, &1, Nat, u => Sigma<&2, &1, Sv.Spirv.Next, y => Sigma<&2, &1, M.Cfg, d => Sigma<&2, &1, List<&2, Nat>, os => Sigma<&2, &1, K.P2(L.Le(u, b), K.P2(Sr.Rel(h, os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(h)) == c : M.Cfg})), _ =>
     @+f: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.go(f, y, h) : Sv.Spirv.Outcome}>>>>>
 
-def over(+h: Sv.Spirv.Host, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +s: Me.St, e: {Mm.Buffers.settle(ds) == C.St.bs(s) : Mm.Buffers}) ->
-  Sr.Rel(h, order, ts, Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs), M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))):
-  match s:
-    case Me.St{_, _}:
-      +y = Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)
-      %e : Sr.Rel(h, order, ts, y, M.Serve(Sv.Spirv.control(_, 0), _, Sv.Spirv.control(_, 3), Sv.Spirv.control(_, 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
-      %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 0), Sv.Spirv.control(ds, 0), Se.control(ds, 0)) :
-        Sr.Rel(h, order, ts, y, M.Serve(_, Mm.Buffers.settle(ds), Sv.Spirv.control(Mm.Buffers.settle(ds), 3), Sv.Spirv.control(Mm.Buffers.settle(ds), 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
-      %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 3), Sv.Spirv.control(ds, 3), Se.control(ds, 3)) :
-        Sr.Rel(h, order, ts, y, M.Serve(Sv.Spirv.control(ds, 0), Mm.Buffers.settle(ds), _, Sv.Spirv.control(Mm.Buffers.settle(ds), 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
-      %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 4), Sv.Spirv.control(ds, 4), Se.control(ds, 4)) :
-        Sr.Rel(h, order, ts, y, M.Serve(Sv.Spirv.control(ds, 0), Mm.Buffers.settle(ds), Sv.Spirv.control(ds, 3), _, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))
-      Sr.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), order, ts, gs, xs, qs)
-
 def joined(+b: Nat, +h: Sv.Spirv.Host, +lc: Ln.Code, +s: Me.St, +x: Sv.Spirv.Next, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +k: Nat, +c: M.Cfg, +e: {M.Steps(k, M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)), Sv.Spirv.Host.most(h)) == c : M.Cfg},
   v: On.Served(b, h, lc, C.St.bs(s), x, order, ts, gs, xs, qs)) -> Joined(b, h, ts, x, k, c):
   match v:
     case (+u, (+ds, ((+a, +t), g))):
       +os = List.drop(&2, Nat, order, u)
       (u, (Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), os, ts, gs, xs, qs), (M.Over(Some{s}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)), (os,
-        ((a, (over(h, ds, os, ts, gs, xs, qs, s, t), e)), +f => g(1n+f))))))
+        ((a, ({\{Me.St: _ => _ => e2 => (+y = Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), os, ts, gs, xs, qs); %e2 : Sr.Rel(h, os, ts, y, M.Serve(Sv.Spirv.control(_, 0), _, Sv.Spirv.control(_, 3), Sv.Spirv.control(_, 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))); %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 0), Sv.Spirv.control(ds, 0), Se.control(ds, 0)) : Sr.Rel(h, os, ts, y, M.Serve(_, Mm.Buffers.settle(ds), Sv.Spirv.control(Mm.Buffers.settle(ds), 3), Sv.Spirv.control(Mm.Buffers.settle(ds), 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))); %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 3), Sv.Spirv.control(ds, 3), Se.control(ds, 3)) : Sr.Rel(h, os, ts, y, M.Serve(Sv.Spirv.control(ds, 0), Mm.Buffers.settle(ds), _, Sv.Spirv.control(Mm.Buffers.settle(ds), 4), M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))); %Equal.sym(U32, Sv.Spirv.control(Mm.Buffers.settle(ds), 4), Sv.Spirv.control(ds, 4), Se.control(ds, 4)) : Sr.Rel(h, os, ts, y, M.Serve(Sv.Spirv.control(ds, 0), Mm.Buffers.settle(ds), Sv.Spirv.control(ds, 3), _, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h))); Sr.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), os, ts, gs, xs, qs)); \{}} : @+s2: Me.St -> @e2: {Mm.Buffers.settle(ds) == C.St.bs(s2) : Mm.Buffers} -> Sr.Rel(h, os, ts, Sv.Spirv.serve(Sv.Spirv.control(ds, 0), h, ds, Sv.Spirv.control(ds, 3), Sv.Spirv.control(ds, 4), os, ts, gs, xs, qs), M.Over(Some{s2}, M.Rest{ts, gs, xs, qs}, Sv.Spirv.Host.most(h)))}(s, t), e)), +f => g(1n+f))))))
 
 def most.is(+words: Nat, +g: U32, +most: U32) -> {Sv.Spirv.Host.most(Lw.Host(words, g, most)) == most : U32}:
   {==}

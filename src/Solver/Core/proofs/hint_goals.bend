@@ -10,6 +10,7 @@ import ../solver.bend as V
 import ../solver_laws.bend as Sl
 import ./solver_found.bend as F
 import ./solver_plain.bend as Pl
+import ../../../Shared/proofs/split.bend as By
 
 # Goals that are proven answer a question
 # =======================================
@@ -44,27 +45,12 @@ def Needs(ats: List<&2, D.Position>, +ks: Names()) -> Names():
     case Con{D.Position{+k, _}, more}:
       Needs.if(Th.Names.has(ks, k), k, Needs(more, ks))
 
-def needs_if(b: Bool, +k: Name(), +rest: Names(), +ks: Names(), eb: {Th.Names.has(ks, k) == b : Bool}, h: Pl.In(rest, ks)) -> Pl.In(Needs.if(b, k, rest), ks):
-  match b:
-    case True{}:
-      K.and.i(Th.Names.has(ks, k), Th.Names.within(rest, ks), eb, h)
-    case False{}:
-      h
-
 def needs_in(ats: List<&2, D.Position>, +ks: Names()) -> Pl.In(Needs(ats, ks), ks):
   match ats:
     case Nil{}:
       {==}
     case Con{D.Position{+k, _}, +more}:
-      needs_if(Th.Names.has(ks, k), k, Needs(more, ks), ks, {==}, needs_in(more, ks))
-
-# what the question says of a goal that is proven
-def agrees_goal(+i: D.Instance, +w: List<&2, Bk.Term>, +k: Name(), -at: D.Position, -t: Contract.Tag, -constraint: D.Constraint, ep: {D.Position{k, D.Claim.Proven{}} == at : D.Position}, et: {Contract.Obey{} == t : Contract.Tag},
-  h: {D.constraint_at(i, at) == Some{constraint} : Maybe<&1, D.Constraint>}, p: D.Proven<D.Instance.fill(i, w), k>) -> Contract.Agrees(t, D.Holds(constraint, w)):
-  match i:
-    case D.Instance{+ds, +open}:
-      %et : Contract.Agrees(_, D.Holds(constraint, w))
-      F.holds_if(w, i, k, Ev.Book.get(ds, k), constraint, (%Equal.sym(D.Position, D.Position{k, D.Claim.Proven{}}, at, ep) : {D.constraint_at(i, _) == Some{constraint} : Maybe<&1, D.Constraint>}; h), _ => p)
+      By.bool.of(Th.Names.has(ks, k), b => Pl.In(Needs.if(b, k, Needs(more, ks)), ks), eb => K.and.i(Th.Names.has(ks, k), Th.Names.within(Needs(more, ks), ks), eb, needs_in(more, ks)), eb => needs_in(more, ks))
 
 def Has(b: Bool, ds: Defs(), k: Name()) -> Type:
   match b:
@@ -73,43 +59,13 @@ def Has(b: Bool, ds: Defs(), k: Name()) -> Type:
     case False{}:
       Unit
 
-def first(b: Bool, -ds: Defs(), -k: Name(), -rest: Names(), p: Sl.Goals.Proven(ds, Needs.if(b, k, rest))) -> Sigma<Has(b, ds, k), _ => Sl.Goals.Proven(ds, rest)>:
-  match b:
-    case True{}:
-      p
-    case False{}:
-      Tuple{Unit{}, p}
-
-def goal_if(b: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +k: Name(), -n: Name(), -c: D.Claim, -t: Contract.Tag, -constraint: D.Constraint, +ek: {k == n : Name()}, eb: {Th.Names.has(ks, n) == b : Bool}, ep: {D.Position{k, D.Claim.Proven{}} == D.Position{n, c} : D.Position}, et: {Contract.Obey{} == t : Contract.Tag},
-  hk: {Th.Names.has(ks, k) == True{} : Bool}, h: {D.constraint_at(i, D.Position{n, c}) == Some{constraint} : Maybe<&1, D.Constraint>}, p: Has(b, D.Instance.fill(i, w), n)) -> Contract.Agrees(t, D.Holds(constraint, w)):
-  match b:
-    case True{}:
-      agrees_goal(i, w, k, D.Position{n, c}, t, constraint, ep, et, h, (%Equal.sym(Name(), k, n, ek) : D.Proven<D.Instance.fill(i, w), _>; p))
-    case False{}:
-      K.ft(Contract.Agrees(t, D.Holds(constraint, w)), Equal.trans(Bool, True{}, Th.Names.has(ks, n), b, (%ek : {True{} == Th.Names.has(ks, _) : Bool}; Equal.sym(Bool, Th.Names.has(ks, k), True{}, hk)), eb))
-
-def agrees_if(b: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: Names(), -n: Name(), -c: D.Claim, -t: Contract.Tag, -constraint: D.Constraint, eb: {Th.Names.has(ks, n) == b : Bool}, a: F.Asks<ks, D.Position{n, c}, t>,
-  h: {D.constraint_at(i, D.Position{n, c}) == Some{constraint} : Maybe<&1, D.Constraint>}, p: Has(b, D.Instance.fill(i, w), n)) -> Contract.Agrees(t, D.Holds(constraint, w)):
-  match a:
-    case F.Asks.none{e}:
-      %e : Contract.Agrees(_, D.Holds(constraint, w))
-      Unit{}
-    case F.Asks.goal{+k, +ep, et, hk}:
-      goal_if(b, i, w, ks, k, n, c, t, constraint, Equal.cong(D.Position, Name(), x => F.Position.k(x), D.Position{k, D.Claim.Proven{}}, D.Position{n, c}, ep), eb, ep, et, hk, h, p)
-
-def matches_next(+k: Name(), +c: D.Claim, -more: List<&2, D.Position>, +i: D.Instance, +q: D.Question, +w: List<&2, Bk.Term>, +names: Nm.Trie<Bool>, +ks: Names(), +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, p: Sigma<Has(Th.Names.has(ks, k), D.Instance.fill(i, w), k), _ => Sl.Goals.Proven(D.Instance.fill(i, w), Needs(more, ks))>,
-  go: Sl.Goals.Proven(D.Instance.fill(i, w), Needs(more, ks)) -> Contract.Every(&2, D.Position, at => Contract.Matches.At(D.domain(), i, q, w, at), more)) -> Contract.Every(&2, D.Position, at => Contract.Matches.At(D.domain(), i, q, w, at), Con{D.Position{k, c}, more}):
-  match p:
-    case Tuple{a, r}:
-      Tuple{constraint => h => agrees_if(Th.Names.has(ks, k), i, w, ks, k, c, D.tag(q, D.Position{k, c}), constraint, {==}, F.question(q, names, ks, D.Position{k, c}, ea), h, a), go(r)}
-
 def matches(ats: List<&2, D.Position>, +i: D.Instance, +q: D.Question, +w: List<&2, Bk.Term>, +names: Nm.Trie<Bool>, +ks: Names(), +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, p: Sl.Goals.Proven(D.Instance.fill(i, w), Needs(ats, ks))) ->
   Contract.Every(&2, D.Position, at => Contract.Matches.At(D.domain(), i, q, w, at), ats):
   match ats:
     case Nil{}:
       Unit{}
     case Con{D.Position{+k, +c}, +more}:
-      matches_next(k, c, more, i, q, w, names, ks, ea, first(Th.Names.has(ks, k), D.Instance.fill(i, w), k, Needs(more, ks), p), r => matches(more, i, q, w, names, ks, ea, r))
+      {\{Tuple: a => r2 => Tuple{constraint => h => {\{F.Asks.none: e => (%e : Contract.Agrees(_, D.Holds(constraint, w)); Unit{}); \{F.Asks.goal: +k2 => +ep => et => hk => By.bool(Th.Names.has(ks, k), b2 => @eb2: {Th.Names.has(ks, k) == b2 : Bool} -> @p22: Has(b2, D.Instance.fill(i, w), k) -> Contract.Agrees(D.tag(q, D.Position{k, c}), D.Holds(constraint, w)), eb2 => p22 => {\{D.Instance: +ds => +open => h2 => p3 => (%et : Contract.Agrees(_, D.Holds(constraint, w)); F.holds_if(w, D.Instance{ds, open}, k2, Ev.Book.get(ds, k2), constraint, (%Equal.sym(D.Position, D.Position{k2, D.Claim.Proven{}}, D.Position{k, c}, ep) : {D.constraint_at(D.Instance{ds, open}, _) == Some{constraint} : Maybe<&1, D.Constraint>}; h2), _ => p3)); \{}} : @+i2: D.Instance -> @h2: {D.constraint_at(i2, D.Position{k, c}) == Some{constraint} : Maybe<&1, D.Constraint>} -> @p3: D.Proven<D.Instance.fill(i2, w), k2> -> Contract.Agrees(D.tag(q, D.Position{k, c}), D.Holds(constraint, w))}(i, h, (%Equal.sym(Name(), k2, k, Equal.cong(D.Position, Name(), x => F.Position.k(x), D.Position{k2, D.Claim.Proven{}}, D.Position{k, c}, ep)) : D.Proven<D.Instance.fill(i, w), _>; p22)), eb2 => p22 => K.ft(Contract.Agrees(D.tag(q, D.Position{k, c}), D.Holds(constraint, w)), Equal.trans(Bool, True{}, Th.Names.has(ks, k), False{}, (%Equal.cong(D.Position, Name(), x => F.Position.k(x), D.Position{k2, D.Claim.Proven{}}, D.Position{k, c}, ep) : {True{} == Th.Names.has(ks, _) : Bool}; Equal.sym(Bool, Th.Names.has(ks, k2), True{}, hk)), eb2)))({==})(a); \{}}} : @a2: F.Asks<ks, D.Position{k, c}, D.tag(q, D.Position{k, c})> -> Contract.Agrees(D.tag(q, D.Position{k, c}), D.Holds(constraint, w))}(F.question(q, names, ks, D.Position{k, c}, ea)), matches(more, i, q, w, names, ks, ea, r2)}; \{}} : @p4: Sigma<Has(Th.Names.has(ks, k), D.Instance.fill(i, w), k), _2 => Sl.Goals.Proven(D.Instance.fill(i, w), Needs(more, ks))> -> Contract.Every(&2, D.Position, at3 => Contract.Matches.At(D.domain(), i, q, w, at3), Con{D.Position{k, c}, more})}(By.bool(Th.Names.has(ks, k), b => @p2: Sl.Goals.Proven(D.Instance.fill(i, w), Needs.if(b, k, Needs(more, ks))) -> Sigma<Has(b, D.Instance.fill(i, w), k), _ => Sl.Goals.Proven(D.Instance.fill(i, w), Needs(more, ks))>, p2 => p2, p2 => Tuple{Unit{}, p2})(p))
 
 # the names ks of the question are proven, so it holds
 def holds(+i: D.Instance, +q: D.Question, +w: List<&2, Bk.Term>, +names: Nm.Trie<Bool>, +ks: Names(), +ea: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}, g: Sl.Goals.Given(D.Instance.fill(i, w), ks)) -> Contract.Matches(D.domain(), i, q, w):

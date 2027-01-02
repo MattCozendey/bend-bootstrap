@@ -43,10 +43,6 @@ def con.mk(-m: Maybe<&2, Cd.Val>, -n: Maybe<&2, Cd.Val>, -y: Cd.Val, -z: Cd.Val,
   %Equal.sym(Maybe<&2, Cd.Val>, n, Some{z}, b) : R.Is(Cd.Atom.vals.con(Some{y}, _), Cd.Val.con{y, z})
   {==}
 
-# m is y, and x too
-def is.one(-m: Maybe<&2, Cd.Val>, -y: Cd.Val, -x: Cd.Val, a: R.Is(m, y), h: {Some{y} == Some{x} : Maybe<&2, Cd.Val>}) -> R.Is(m, x):
-  Equal.trans(Maybe<&2, Cd.Val>, m, Some{y}, Some{x}, a, h)
-
 # Atoms
 # -----
 
@@ -57,7 +53,7 @@ def syms.at(e: List<&2, Dr.Sym>, i: Nat, +kd: List<&2, Cd.Def>, +r: D.Rho(), +xs
       is.use(Cd.Val.nil{}, z => @g: R.Is(Cd.Val.at(z, j), v) -> R.Is(D.Sym.den(kd, r, Dr.Syms.at(e, j)), v), xs, he, g => no.use(R.Is(D.Sym.den(kd, r, Dr.Syms.at(e, j)), v), v, g))(h)
     case Con{+s, +rest} 0n:
       con.use(D.Sym.den(kd, r, s), D.Syms.den(kd, r, rest), z => @g: R.Is(Cd.Val.at(z, 0n), v) -> R.Is(D.Sym.den(kd, r, s), v), xs, he,
-        y => ys => a => b => g => is.one(D.Sym.den(kd, r, s), y, v, a, g))(h)
+        y => ys => a => b => g => Equal.trans(Maybe<&2, Cd.Val>, D.Sym.den(kd, r, s), Some{y}, Some{v}, a, g))(h)
     case Con{+s, +rest} 1n+(+p):
       con.use(D.Sym.den(kd, r, s), D.Syms.den(kd, r, rest), z => @g: R.Is(Cd.Val.at(z, 1n+p), v) -> R.Is(D.Sym.den(kd, r, Dr.Syms.at(rest, p)), v), xs, he,
         y => ys => a => b => g => syms.at(rest, p, kd, r, ys, v, b, g))(h)

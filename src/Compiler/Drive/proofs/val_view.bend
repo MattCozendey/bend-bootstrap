@@ -63,42 +63,9 @@ def Back(w: Maybe<&2, Fl.View>, -E: D.Env, -v: Fl.Val) -> Type:
     case None{}:
       Unit
 
-def view.back(v: Fl.Val, +E: D.Env) -> Back(Fl.Val.view(v), E, v):
-  match v:
-    case Fl.Val.ctor{+k, +vs}:
-      xs => g => t => K.ctor.mk(k, D.Val.den(E, vs), xs, g, t)
-    case Fl.Val.nat{0n}:
-      xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, v, D.K.ctor(Nt.Name.zero(), z)), xs, g, {==})
-    case Fl.Val.nat{1n+(+n)}:
-      xs => g => t => K.is.use(D.K.one(D.K.nat(n)), z => S.Is(E, Fl.Val.nat{1n+n}, D.K.ctor(Nt.Name.succ(), z)), xs, g, {==})
-    case Fl.Val.u32{U32{+w}}:
-      xs => g => t => K.is.use(D.K.one(D.K.word(32n, w)), z => S.Is(E, v, D.K.ctor(Nt.Name.u32(), z)), xs, g, {==})
-    case Fl.Val.word{0n, WNil{}}:
-      xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, v, D.K.ctor(Pg.Program.name.wnil(), z)), xs, g, {==})
-    case Fl.Val.word{1n+(+n), WCon{+b, +w}}:
-      xs => g => t => K.is.use(Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w))}, z => S.Is(E, Fl.Val.word{1n+n, WCon{b, w}}, D.K.ctor(Pg.Program.name.wcon(), z)), xs, g, {==})
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
-
 def back.move(+E: D.Env, +v: Fl.Val, -w: Maybe<&2, Fl.View>, h: {Fl.Val.view(v) == w : Maybe<&2, Fl.View>}) -> Back(w, E, v):
   %h : Back(_, E, v)
-  view.back(v, E)
+  {\{Fl.Val.ctor: +k => +vs => (xs => g => t => K.ctor.mk(k, D.Val.den(E, vs), xs, g, t)); \{Fl.Val.nat: \{Zero: xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.nat{0n}, D.K.ctor(Nt.Name.zero(), z)), xs, g, {==}); \{Succ: +n => (xs => g => t => K.is.use(D.K.one(D.K.nat(n)), z => S.Is(E, Fl.Val.nat{1n+n}, D.K.ctor(Nt.Name.succ(), z)), xs, g, {==})); \{}}}; \{Fl.Val.u32: \{U32: +w2 => (xs => g => t => K.is.use(D.K.one(D.K.word(32n, w2)), z => S.Is(E, Fl.Val.u32{U32{w2}}, D.K.ctor(Nt.Name.u32(), z)), xs, g, {==})); \{}}; \{Fl.Val.word: \{Zero: \{WNil: xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.word{0n, WNil{}}, D.K.ctor(Pg.Program.name.wnil(), z)), xs, g, {==}); \{}}; \{Succ: +n => \{WCon: +b => +w2 => (xs => g => t => K.is.use(Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w2))}, z => S.Is(E, Fl.Val.word{1n+n, WCon{b, w2}}, D.K.ctor(Pg.Program.name.wcon(), z)), xs, g, {==})); \{}}; \{}}}; \{Fl.Val.lab: _ => Unit{}; \{Fl.Val.rfl: Unit{}; \{Fl.Val.opq: Unit{}; \{Fl.Val.tup: _ => _ => _ => Unit{}; \{Fl.Val.odd: _ => Unit{}; \{Fl.Val.fun: _ => _ => Unit{}; \{Fl.Val.exp: _ => _ => Unit{}; \{Fl.Val.nil: Unit{}; \{Fl.Val.con: _ => _ => Unit{}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> Back(Fl.Val.view(v2), E, v2)}(v)
 
 def S.view.val(E, v, k, vs, xs, h, g, t):
   back.move(E, v, Some{Fl.View{k, vs}}, h)(xs, g, t)

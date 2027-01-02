@@ -59,15 +59,6 @@ def low.flat(q: Nat, +m: List<&2, Nt.Wd>, +w: Nt.Wd) -> Low(q, m, Nt.Wds.set(m, 
     case 1n+(+p):
       (M.get.other(m, 1n, 2n+p, w, {==}), low.flat(p, m, w))
 
-def low.only(+q: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, h: As.Only(m, n)) -> Low(q, m, n):
-  match h:
-    case Inl{+e}:
-      %Equal.sym(List<&2, Nt.Wd>, n, m, e) : Low(q, m, _)
-      low.refl(q, m)
-    case Inr{Tuple{+f, e}}:
-      %Equal.sym(List<&2, Nt.Wd>, n, Nt.Wds.set(m, Nt.Flat.at(), f), e) : Low(q, m, _)
-      low.flat(q, m, f)
-
 # the state t is s, but for the memory of arrays and the words after the first q
 def Shift(+q: Nat, s: Nt.State, t: Nt.State) -> Data:
   match s t:
@@ -77,7 +68,7 @@ def Shift(+q: Nat, s: Nt.State, t: Nt.State) -> Data:
 def shift.of(+q: Nat, s: Nt.State, t: Nt.State, h: As.Moves(s, t)) -> Shift(q, s, t):
   match s t h:
     case Nt.State{+m, _, _, _, _} Nt.State{+n, _, _, _, _} Tuple{o, more}:
-      (low.only(q, m, n, o), more)
+      ({\{Inl: +e => (%Equal.sym(List<&2, Nt.Wd>, n, m, e) : Low(q, m, _); low.refl(q, m)); \{Inr: \{Tuple: +f => e => (%Equal.sym(List<&2, Nt.Wd>, n, Nt.Wds.set(m, Nt.Flat.at(), f), e) : Low(q, m, _); low.flat(q, m, f)); \{}}; \{}}} : @h2: As.Only(m, n) -> Low(q, m, n)}(o), more)
 
 def shift.trans(+q: Nat, s: Nt.State, t: Nt.State, u: Nt.State, a: Shift(q, s, t), b: Shift(q, t, u)) -> Shift(q, s, u):
   match s t u a b:
@@ -127,20 +118,17 @@ def with.words(+n: Nat, s: Nt.State, +f: Nt.Wd, +q: Nat) -> {Hp.Mem.words(n, Sp.
     case Nt.State{+m, _, _, _, _}:
       M.words.high(n, m, Nt.Flat.at(), f, 2n+q, K.le.of_zero(q))
 
-def only.words(+n: Nat, +m: List<&2, Nt.Wd>, +m2: List<&2, Nt.Wd>, +q: Nat, h: As.Only(m, m2)) -> {Hp.Mem.words(n, m2, 2n+q) == Hp.Mem.words(n, m, 2n+q) : List<&2, Nt.Wd>}:
-  match h:
-    case Inl{+e}:
-      %Equal.sym(List<&2, Nt.Wd>, m2, m, e) : {Hp.Mem.words(n, _, 2n+q) == Hp.Mem.words(n, m, 2n+q) : List<&2, Nt.Wd>}
-      {==}
-    case Inr{Tuple{+f, e}}:
-      %Equal.sym(List<&2, Nt.Wd>, m2, Nt.Wds.set(m, Nt.Flat.at(), f), e) : {Hp.Mem.words(n, _, 2n+q) == Hp.Mem.words(n, m, 2n+q) : List<&2, Nt.Wd>}
-      M.words.high(n, m, Nt.Flat.at(), f, 2n+q, K.le.of_zero(q))
-
 # the words of cells do not change with the memory of arrays
 def moves.words(+n: Nat, s: Nt.State, t: Nt.State, +q: Nat, h: As.Moves(s, t)) -> {Hp.Mem.words(n, Sp.State.mem(t), 2n+q) == Hp.Mem.words(n, Sp.State.mem(s), 2n+q) : List<&2, Nt.Wd>}:
   match s t h:
     case Nt.State{+m, _, _, _, _} Nt.State{+m2, _, _, _, _} Tuple{o, _}:
-      only.words(n, m, m2, q, o)
+      match o:
+        case Inl{+e}:
+          %Equal.sym(List<&2, Nt.Wd>, m2, m, e) : {Hp.Mem.words(n, _, 2n+q) == Hp.Mem.words(n, m, 2n+q) : List<&2, Nt.Wd>}
+          {==}
+        case Inr{Tuple{+f, e}}:
+          %Equal.sym(List<&2, Nt.Wd>, m2, Nt.Wds.set(m, Nt.Flat.at(), f), e) : {Hp.Mem.words(n, _, 2n+q) == Hp.Mem.words(n, m, 2n+q) : List<&2, Nt.Wd>}
+          M.words.high(n, m, Nt.Flat.at(), f, 2n+q, K.le.of_zero(q))
 
 def State.pages(s: Nt.State) -> Nat:
   match s:

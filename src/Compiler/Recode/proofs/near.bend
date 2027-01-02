@@ -36,9 +36,6 @@ def levs.len(ls: Rc.Levels(), +e: Fl.Val, +i: Nat, +g: Fl.Val, h: Kn.Levs(ls, e,
         case Tuple{_, k}:
           Equal.trans(Nat, Fl.Val.length(e), Nat.add(List.length(&2, Maybe<&2, Nat>, rest), 1n+i), 1n+Nat.add(List.length(&2, Maybe<&2, Nat>, rest), i), levs.len(rest, e, 1n+i, g, k), K.add.succ(List.length(&2, Maybe<&2, Nat>, rest), i))
 
-def len.ls(+ls: Rc.Levels(), +e: Fl.Val, +g: Fl.Val, h: Kn.Levs(ls, e, 0n, g)) -> {Fl.Val.length(e) == List.length(&2, Maybe<&2, Nat>, ls) : Nat}:
-  Equal.trans(Nat, Fl.Val.length(e), Nat.add(List.length(&2, Maybe<&2, Nat>, ls), 0n), List.length(&2, Maybe<&2, Nat>, ls), levs.len(ls, e, 0n, g, h), K.add.zero(List.length(&2, Maybe<&2, Nat>, ls)))
-
 def lt.at(v: Fl.Val, i: Nat, h: Q.T(Nat.is_lt(i, Fl.Val.length(v)))) -> Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, i) == Some{x} : E.Mv()}):
   match v i:
     case Fl.Val.con{+x, _} 0n:
@@ -94,13 +91,10 @@ def lt.at(v: Fl.Val, i: Nat, h: Q.T(Nat.is_lt(i, Fl.Val.length(v)))) -> Hp.Ex(Fl
     case Fl.Val.nil{} 1n+(+j):
       K.ff(Hp.Ex(Fl.Val, +x => {Fl.Val.at(v, 1n+j) == Some{x} : E.Mv()}), h)
 
-def there.lt(+g: Fl.Val, +i: Nat, +m: Nat, +l: {Fl.Val.length(g) == m : Nat}, h: Q.T(Nat.is_lt(i, m))) -> Hp.Ex(Fl.Val, +x => {Fl.Val.at(g, i) == Some{x} : E.Mv()}):
-  lt.at(g, i, (%Equal.sym(Nat, Fl.Val.length(g), m, l) : Q.T(Nat.is_lt(i, _)); h))
-
 def there(a: Fl.Atom, +g: Fl.Val, +m: Nat, +l: {Fl.Val.length(g) == m : Nat}, h: Q.T(Rc.Atom.is_there(a, m))) -> Hp.Ex(Fl.Val, +x => Sa.Is(g, a, x)):
   match a:
     case Fl.Atom.loc{+i}:
-      there.lt(g, i, m, l, h)
+      lt.at(g, i, (%Equal.sym(Nat, Fl.Val.length(g), m, l) : Q.T(Nat.is_lt(i, _)); h))
     case Fl.Atom.imm{+v}:
       (v, {==})
 
@@ -112,7 +106,7 @@ def q4(+A: Fl.Val, +N: U32, +X: Fl.Val, +V: Fl.Val) -> Sa.Vals4:
 
 def enter(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +v: Maybe<&2, Fl.Atom>, +b: Fl.Atom, +x: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +N: U32, +X: Fl.Val, +V: Fl.Val, +nw: Sa.New(q4(A, N, X, V), v, b, x, g), +t: Fl.Step, +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(v, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks)), out: Sa.Out(v, False{}, q4(A, N, X, V), d1, f, Rc.Levels.more(ls, 1n, m), 1n+m, ks, Fl.Val.snoc(e, Sa.Num(N)), g, F, t)) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), t):
   +n = {List.length(&2, Maybe<&2, Nat>, ls) : Nat}
-  +l = {len.ls(ls, e, g, Kn.inv.ls(ls, m, ks, e, g, inv)) : {Fl.Val.length(e) == n : Nat}}
+  +l = {Equal.trans(Nat, Fl.Val.length(e), Nat.add(List.length(&2, Maybe<&2, Nat>, ls), 0n), List.length(&2, Maybe<&2, Nat>, ls), levs.len(ls, e, 0n, g, Kn.inv.ls(ls, m, ks, e, g, inv)), K.add.zero(List.length(&2, Maybe<&2, Nat>, ls))) : {Fl.Val.length(e) == n : Nat}}
   ihh(Rc.Mode.wrap{Rc.Wrap.start(v, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks, Fl.Val.snoc(e, Sa.Num(N)), g, F, t, h1, (q4(A, N, X, V), (Kn.inv.old(None{}, Sa.Num(N), ls, m, ks, e, g, inv, Unit{}), (nw, ((G.len.level(e, Sa.Num(N), n, l), (G.at.level(e, Sa.Num(N), n, l), (Unit{}, Unit{}))), out)))))
 
 def if.look(m: E.Mv(), +r: E.Mv(), +w: Fl.Val, h: {Fl.Val.if(m, r) == Some{w} : E.Mv()}) -> K.P2({r == Some{w} : E.Mv()}, Hp.Ex(Fl.Val, +o => {m == Some{o} : E.Mv()})):
@@ -133,24 +127,8 @@ def len.step(+bs: List<&2, Fl.Block>, +g: Fl.Val, +F: Y.Frs(), +a2: Fl.Atom, +f:
   %Equal.sym(E.Mv(), Fl.Val.size(A), r, hs) : {u == Fl.Step.found(_, f, d2, g, F) : Fl.Step}
   {==}
 
-def after.no(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +v: Maybe<&2, Fl.Atom>, +b: Fl.Atom, +x: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +a2: Fl.Atom, +d2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +N: U32, +y: U32, +V: Fl.Val, +nw: Sa.New(q4(A, N, Sa.Num(y), V), v, b, x, g), +hs: {Fl.Val.size(A) == Some{Sa.Num(N)} : E.Mv()}, +ha2: Sa.Is(g, a2, A), +ta: Q.T(Fl.Val.is_term(A)), +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(v, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks)), +no: {Fl.Val.if(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y)) == None{} : E.Mv()}) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), St.At(Fl.Code.len{a2, f, d2}, g, F)):
-  Rn.new.do(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), Fl.State{Fl.Code.len{a2, f, d2}, g, F}, {==}, term.is(g, a2, A, ha2, ta), (%len.step(Js.Mid(p), g, F, a2, f, d2, A, Some{Sa.Num(N)}, ha2, hs) : Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), _);
-    enter(p, h, ihh, v, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, Sa.Num(y), V, nw, St.At(f, Fl.Val.snoc(g, Sa.Num(N)), F), h1, Inr{Inl{(y, (Fl.Val.snoc(g, Sa.Num(N)), ({==}, (no, (Kn.inv.one(Sa.Num(N), ls, m, ks, e, g, inv), {==})))))}})))
-
-def after.hit(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +v: Maybe<&2, Fl.Atom>, +b: Fl.Atom, +x: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +a2: Fl.Atom, +d2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +N: U32, +y: U32, +V: Fl.Val, +nw: Sa.New(q4(A, N, Sa.Num(y), V), v, b, x, g), +hs: {Fl.Val.size(A) == Some{Sa.Num(N)} : E.Mv()}, +ha2: Sa.Is(g, a2, A), +ta: Q.T(Fl.Val.is_term(A)), +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(v, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks)), +w: Fl.Val, r: K.P2({Sa.Res(v, q4(A, N, Sa.Num(y), V), y) == Some{w} : E.Mv()}, Sa.There(q4(A, N, Sa.Num(y), V), y))) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), St.At(d1, Fl.Val.snoc(g, w), F)):
-  match r:
-    case Tuple{+r1, th}:
-      enter(p, h, ihh, v, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, Sa.Num(y), V, nw, St.At(d1, Fl.Val.snoc(g, w), F), h1, Inl{(y, (w, ({==}, (r1, (th, {==})))))})
-
-def after.go(r: E.Mv(), +p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +v: Maybe<&2, Fl.Atom>, +b: Fl.Atom, +x: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +a2: Fl.Atom, +d2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +N: U32, +y: U32, +V: Fl.Val, +nw: Sa.New(q4(A, N, Sa.Num(y), V), v, b, x, g), +hs: {Fl.Val.size(A) == Some{Sa.Num(N)} : E.Mv()}, +ha2: Sa.Is(g, a2, A), +ta: Q.T(Fl.Val.is_term(A)), +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(v, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks)), q: {Fl.Val.if(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y)) == r : E.Mv()}) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), Wr.Found(r, d1, Fl.Code.len{a2, f, d2}, g, F)):
-  match r:
-    case None{}:
-      after.no(p, h, ihh, v, b, x, f, d1, a2, d2, ls, m, ks, e, g, F, inv, A, N, y, V, nw, hs, ha2, ta, h1, q)
-    case Some{+w}:
-      after.hit(p, h, ihh, v, b, x, f, d1, a2, d2, ls, m, ks, e, g, F, inv, A, N, y, V, nw, hs, ha2, ta, h1, w, if.look(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y), w, q))
-
 def after(+p: Js.Twin, +h: Fl.Code, ihh: Sa.Ih(p, h), +v: Maybe<&2, Fl.Atom>, +b: Fl.Atom, +x: Fl.Atom, +f: Fl.Code, +d1: Fl.Code, +a2: Fl.Atom, +d2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +inv: Kn.Inv(ls, m, ks, e, g), +A: Fl.Val, +N: U32, +y: U32, +V: Fl.Val, +nw: Sa.New(q4(A, N, Sa.Num(y), V), v, b, x, g), +hs: {Fl.Val.size(A) == Some{Sa.Num(N)} : E.Mv()}, +ha2: Sa.Is(g, a2, A), +ta: Q.T(Fl.Val.is_term(A)), +h1: Q.T(Rc.Same.code(h, Rc.Mode.wrap{Rc.Wrap.start(v, b, x, List.length(&2, Maybe<&2, Nat>, ls), f, Rc.Levels.more(ls, 1n, m), 1n+m)}, d1, Rc.Levels.add(ls, None{}), m, ks))) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), Wr.Found(Fl.Val.if(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y)), d1, Fl.Code.len{a2, f, d2}, g, F)):
-  after.go(Fl.Val.if(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y)), p, h, ihh, v, b, x, f, d1, a2, d2, ls, m, ks, e, g, F, inv, A, N, y, V, nw, hs, ha2, ta, h1, {==})
+  {\{None: q2 => Rn.new.do(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), Fl.State{Fl.Code.len{a2, f, d2}, g, F}, {==}, term.is(g, a2, A, ha2, ta), (%len.step(Js.Mid(p), g, F, a2, f, d2, A, Some{Sa.Num(N)}, ha2, hs) : Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), _); enter(p, h, ihh, v, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, Sa.Num(y), V, nw, St.At(f, Fl.Val.snoc(g, Sa.Num(N)), F), h1, Inr{Inl{(y, (Fl.Val.snoc(g, Sa.Num(N)), ({==}, (q2, (Kn.inv.one(Sa.Num(N), ls, m, ks, e, g, inv), {==})))))}}))); \{Some: +w => q2 => {\{Tuple: +r1 => th => enter(p, h, ihh, v, b, x, f, d1, ls, m, ks, e, g, F, inv, A, N, Sa.Num(y), V, nw, St.At(d1, Fl.Val.snoc(g, w), F), h1, Inl{(y, (w, ({==}, (r1, (th, {==})))))}); \{}} : @r2: K.P2({Sa.Res(v, q4(A, N, Sa.Num(y), V), y) == Some{w} : E.Mv()}, Sa.There(q4(A, N, Sa.Num(y), V), y)) -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), St.At(d1, Fl.Val.snoc(g, w), F))}(if.look(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y), w, q2)); \{}}} : @r3: E.Mv() -> @q2: {Fl.Val.if(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y)) == r3 : E.Mv()} -> Rn.Seg(p, St.At(h, Fl.Val.snoc(e, Sa.Num(N)), F), Wr.Found(r3, d1, Fl.Code.len{a2, f, d2}, g, F))}(Fl.Val.if(Sa.Lookv(q4(A, N, Sa.Num(y), V), y), Sa.Res(v, q4(A, N, Sa.Num(y), V), y)), {==})
 
 def at.near(+bs: List<&2, Fl.Block>, +g: Fl.Val, +F: Y.Frs(), +b: Fl.Atom, +k: Fl.Atom, +x: Fl.Atom, +d1: Fl.Code, +h2: Fl.Code, +A: Fl.Val, +X: Fl.Val, +r: E.Mv(), +hb: Sa.Is(g, b, A), +hk: Q.T(Fl.Atom.is_nil(k)), +hx: Sa.Is(g, x, X), +hs: {Fl.Val.size(A) == r : E.Mv()}) -> {Fl.Step.array(Fl.Val.near(r, A, X, n0 => i0 => Fl.Val.look(A, n0, i0)), d1, h2, g, F) == Fl.State.step.of(bs, Fl.State{Fl.Code.at{b, k, x, d1, h2}, g, F}) : Fl.Step}:
   +u = {Fl.Step.array(Fl.Val.near(r, A, X, n0 => i0 => Fl.Val.look(A, n0, i0)), d1, h2, g, F) : Fl.Step}

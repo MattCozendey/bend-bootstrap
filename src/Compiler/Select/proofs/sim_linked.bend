@@ -47,22 +47,13 @@ def rise.lack(ds: List<&2, Nt.Fun>, +i: Nat, +lo: Nat, +lt: {Nat.is_le(1n+i, lo)
     case Con{Nt.Fun{Nt.Fn.def{_, _, _}, _, _}, _}:
       K.ff({Funs.lack(ds, Nt.Fn.rt{i}) == True{} : Bool}, h)
 
-def hit.no(-f: Nt.Fn, +g: Nt.Fn, +n: Nat, +c: Nt.Ins, +gs: List<&2, Nt.Fun>, -d: Nt.Fun, e: {Nt.Fn.is_eq(f, g) == False{} : Bool}, h: {Nt.Fun.find(gs, g) == Some{d} : Maybe<&2, Nt.Fun>}) ->
-  {Nt.Fun.find(Con{Nt.Fun{f, n, c}, gs}, g) == Some{d} : Maybe<&2, Nt.Fun>}:
-  %Equal.sym(Bool, Nt.Fn.is_eq(f, g), False{}, e) : {Nt.Fun.find.if(_, Nt.Fun{f, n, c}, u => Nt.Fun.find(gs, g)) == Some{d} : Maybe<&2, Nt.Fun>}
-  h
-
-def hit.yes(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +gs: List<&2, Nt.Fun>, e: {Nt.Fn.is_eq(f, f) == True{} : Bool}) -> {Nt.Fun.find(Con{Nt.Fun{f, n, c}, gs}, f) == Some{Nt.Fun{f, n, c}} : Maybe<&2, Nt.Fun>}:
-  %Equal.sym(Bool, Nt.Fn.is_eq(f, f), True{}, e) : {Nt.Fun.find.if(_, Nt.Fun{f, n, c}, u => Nt.Fun.find(gs, f)) == Some{Nt.Fun{f, n, c}} : Maybe<&2, Nt.Fun>}
-  {==}
-
 # a function before the program gs that has another name than those of xs hides none of them
 def in.more(xs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +gs: List<&2, Nt.Fun>, +l: {Funs.lack(xs, f) == True{} : Bool}, h: Gc.Funs.in(xs, gs)) -> Gc.Funs.in(xs, Con{Nt.Fun{f, n, c}, gs}):
   match xs h:
     case Nil{} _:
       Unit{}
     case Con{Nt.Fun{+g, +m, +b}, +rest} Tuple{e, more}:
-      (hit.no(f, g, n, c, gs, Nt.Fun{g, m, b}, K.not.t(Nt.Fn.is_eq(f, g), K.and.l(Bool.not(Nt.Fn.is_eq(f, g)), Funs.lack(rest, f), l)), e),
+      ((%Equal.sym(Bool, Nt.Fn.is_eq(f, g), False{}, K.not.t(Nt.Fn.is_eq(f, g), K.and.l(Bool.not(Nt.Fn.is_eq(f, g)), Funs.lack(rest, f), l))) : {Nt.Fun.find.if(_, Nt.Fun{f, n, c}, u => Nt.Fun.find(gs, g)) == Some{Nt.Fun{g, m, b}} : Maybe<&2, Nt.Fun>}; e),
         in.more(rest, f, n, c, gs, K.and.r(Bool.not(Nt.Fn.is_eq(f, g)), Funs.lack(rest, f), l), more))
 
 # functions with rising numbers are in each program that begins with them
@@ -72,19 +63,14 @@ def in.first(ds: List<&2, Nt.Fun>, +more: List<&2, Nt.Fun>, +lo: Nat, +t: {Funs.
       Unit{}
     case Con{Nt.Fun{Nt.Fn.rt{+i}, +n, +c}, +rest}:
       +r = K.and.r(Nat.is_le(lo, i), Funs.rise(rest, 1n+i), t)
-      (hit.yes(Nt.Fn.rt{i}, n, c, List.append(&2, Nt.Fun, rest, more), K.eq.refl(i)),
+      ((%Equal.sym(Bool, Nt.Fn.is_eq(Nt.Fn.rt{i}, Nt.Fn.rt{i}), True{}, K.eq.refl(i)) : {Nt.Fun.find.if(_, Nt.Fun{Nt.Fn.rt{i}, n, c}, u => Nt.Fun.find(List.append(&2, Nt.Fun, rest, more), Nt.Fn.rt{i})) == Some{Nt.Fun{Nt.Fn.rt{i}, n, c}} : Maybe<&2, Nt.Fun>}; {==}),
         in.more(rest, Nt.Fn.rt{i}, n, c, List.append(&2, Nt.Fun, rest, more), rise.lack(rest, i, 1n+i, K.le.refl(1n+i), r), in.first(rest, more, 1n+i, r)))
     case Con{Nt.Fun{Nt.Fn.def{_, _, _}, _, _}, _}:
       K.ff(Gc.Funs.in(ds, List.append(&2, Nt.Fun, ds, more)), t)
 
-# the same for a program in three parts
-def in.program(+ds: List<&2, Nt.Fun>, +bs: List<&2, Nt.Fun>, +cs: List<&2, Nt.Fun>, +t: {Funs.rise(ds, 0n) == True{} : Bool}) ->
-  Gc.Funs.in(ds, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, ds, bs), cs)):
-  %Equal.sym(List<&2, Nt.Fun>, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, ds, bs), cs), List.append(&2, Nt.Fun, ds, List.append(&2, Nt.Fun, bs, cs)), K.app.assoc(Nt.Fun, ds, bs, cs)) : Gc.Funs.in(ds, _)
-  in.first(ds, List.append(&2, Nt.Fun, bs, cs), 0n, t)
-
 def whole(+ds: List<&2, Nt.Fun>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +t: {Funs.rise(ds, 0n) == True{} : Bool}) -> Gc.Funs.in(ds, F.Prog.whole(ds, st, ps)):
-  in.program(ds, Sl.Blocks.sel(st), Nt.Parts.funs(Raw.Parts.sel(ps)), t)
+  %Equal.sym(List<&2, Nt.Fun>, List.append(&2, Nt.Fun, List.append(&2, Nt.Fun, ds, Sl.Blocks.sel(st)), Nt.Parts.funs(Raw.Parts.sel(ps))), List.append(&2, Nt.Fun, ds, List.append(&2, Nt.Fun, Sl.Blocks.sel(st), Nt.Parts.funs(Raw.Parts.sel(ps)))), K.app.assoc(Nt.Fun, ds, Sl.Blocks.sel(st), Nt.Parts.funs(Raw.Parts.sel(ps)))) : Gc.Funs.in(ds, _)
+  in.first(ds, List.append(&2, Nt.Fun, Sl.Blocks.sel(st), Nt.Parts.funs(Raw.Parts.sel(ps))), 0n, t)
 
 def linked(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> Gc.Funs.in(Rt.Runtime.funs.of(y), F.Prog.funs(y, st, ps)):
   %K.heads.eq(Nt.Fun, F.Prog.whole(Rt.Runtime.funs.of(y), st, ps), F.Prog.funs(y, st, ps), {==}) : Gc.Funs.in(Rt.Runtime.funs.of(y), _)

@@ -118,14 +118,8 @@ def plus(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +i: Nat, +fa: {N.fits(32n, a) == True
   word(p, Em.Op.fin(Nt.Op.plus{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, st, H.plus(Ah(a), Fg.Shl.hi(3n, 0, U32.from_nat(i)), H.carry(Al(a), Fg.Shl.lo(3n, U32.from_nat(i)))), U32.add(Al(a), Fg.Shl.lo(3n, U32.from_nat(i))), Ah(Nat.add(i, a)), Al(Nat.add(i, a)), to.adr(Nat.add(i, a), H.W64(H.plus(Ah(a), Fg.Shl.hi(3n, 0, U32.from_nat(i)), H.carry(Al(a), Fg.Shl.lo(3n, U32.from_nat(i)))), U32.add(Al(a), Fg.Shl.lo(3n, U32.from_nat(i)))), f, plus.of(a, i, Fg.Shl.hi(3n, 0, U32.from_nat(i)), Fg.Shl.lo(3n, U32.from_nat(i)), fa, left(3n, 0, U.U(i), i, num(i, fi)))),
     Pc.frag(p, Em.Op.fin(Nt.Op.plus{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 3}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shl{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}], Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, Con{Fg.El.w{H.plus(Ah(a), Fg.Shl.hi(3n, 0, U32.from_nat(i)), H.carry(Al(a), Fg.Shl.lo(3n, U32.from_nat(i)))), U32.add(Al(a), Fg.Shl.lo(3n, U32.from_nat(i)))}, st}, h, l, r, {==}, {==}))
 
-def times2.sub(+k: Nat, +a: Nat, +i: Nat, +g: {Nat.is_le(i, a) == True{} : Bool}) -> {Q.times2(k, Nat.sub(a, i)) == Nat.sub(Q.times2(k, a), Q.times2(k, i)) : Nat}:
-  +d = Nat.sub(a, i)
-  %K.le.sub(i, a, g) : {Q.times2(k, d) == Nat.sub(Q.times2(k, _), Q.times2(k, i)) : Nat}
-  %Equal.sym(Nat, Q.times2(k, Nat.add(i, d)), Nat.add(Q.times2(k, i), Q.times2(k, d)), A.times2.add(k, i, d)) : {Q.times2(k, d) == Nat.sub(_, Q.times2(k, i)) : Nat}
-  Equal.sym(Nat, Nat.sub(Nat.add(Q.times2(k, i), Q.times2(k, d)), Q.times2(k, i)), Q.times2(k, d), K.sub.add(Q.times2(k, i), Q.times2(k, d)))
-
 def minus.of(+a: Nat, +i: Nat, +h: U32, +l: U32, +fa: {N.fits(32n, a) == True{} : Bool}, +g: {Nat.is_le(i, a) == True{} : Bool}, e: {H.W64(h, l) == N.from(64n, Q.times2(3n, i)) : Word(64n)}) -> {H.W64(H.minus(Ah(a), h, U32.is_ge(Al(a), l)), U32.sub(Al(a), l)) == Ew(Nat.sub(a, i)) : Word(64n)}:
-  %Equal.sym(Nat, Q.times2(3n, Nat.sub(a, i)), Nat.sub(Q.times2(3n, a), Q.times2(3n, i)), times2.sub(3n, a, i, g)) : {H.W64(H.minus(Ah(a), h, U32.is_ge(Al(a), l)), U32.sub(Al(a), l)) == N.from(64n, _) : Word(64n)}
+  %Equal.sym(Nat, Q.times2(3n, Nat.sub(a, i)), Nat.sub(Q.times2(3n, a), Q.times2(3n, i)), (+d = Nat.sub(a, i); %K.le.sub(i, a, g) : {Q.times2(3n, d) == Nat.sub(Q.times2(3n, _), Q.times2(3n, i)) : Nat}; %Equal.sym(Nat, Q.times2(3n, Nat.add(i, d)), Nat.add(Q.times2(3n, i), Q.times2(3n, d)), A.times2.add(3n, i, d)) : {Q.times2(3n, d) == Nat.sub(_, Q.times2(3n, i)) : Nat}; Equal.sym(Nat, Nat.sub(Nat.add(Q.times2(3n, i), Q.times2(3n, d)), Q.times2(3n, i)), Q.times2(3n, d), K.sub.add(Q.times2(3n, i), Q.times2(3n, d))))) : {H.W64(H.minus(Ah(a), h, U32.is_ge(Al(a), l)), U32.sub(Al(a), l)) == N.from(64n, _) : Word(64n)}
   less(Ah(a), Al(a), Q.times2(3n, a), h, l, Q.times2(3n, i), eight(a, fa), e, Dou.times2.le(3n, i, a, g))
 
 def minus(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +i: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fi: {N.fits(32n, i) == True{} : Bool}, +g: {Nat.is_le(i, a) == True{} : Bool}, +f: {N.fits(32n, Nat.sub(a, i)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Gives(p, Em.Op.fin(Nt.Op.minus{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, Ah(Nat.sub(a, i)), Al(Nat.sub(a, i)), st):
@@ -184,30 +178,16 @@ def words.eq(n: Nat) -> {Q.halved(3n, 7n+n) == Nt.Byte.words(n) : Nat}:
     case 8n++p:
       Equal.cong(Nat, Nat, x => 1n+x, Q.halved(3n, 7n+p), Nt.Byte.words(p), words.eq(p))
 
-def fits.eight(+n: Nat, f: {N.fits(32n, n) == True{} : Bool}) -> {N.fits(64n, Q.times2(3n, n)) == True{} : Bool}:
-  Dou.fits.times2(3n, 61n, n, N.fits.more(32n, 29n, n, f))
-
-def span.of(+a: Nat, +c: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +g: {Nat.is_le(c, a) == True{} : Bool}, +f: {N.fits(32n, Nat.sub(a, c)) == True{} : Bool}) ->
-  {H.W64(Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)))) == N.from(64n, Nat.sub(a, c)) : Word(64n)}:
-  +n = Nat.sub(a, c)
-  %halved.times2(3n, n) : {H.W64(Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)))) == N.from(64n, _) : Word(64n)}
-  right(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)), Q.times2(3n, n), minus.of(a, c, Ah(c), Al(c), fa, g, eight(c, fc)), fits.eight(n, f))
-
 def span(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +c: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fc: {N.fits(32n, c) == True{} : Bool}, +g: {Nat.is_le(c, a) == True{} : Bool}, +f: {N.fits(32n, Nat.sub(a, c)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Gives(p, Em.Op.fin(Nt.Op.span{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Ah(c), Al(c)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, 0, U32.from_nat(Nat.sub(a, c)), st):
-  word(p, Em.Op.fin(Nt.Op.span{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Ah(c), Al(c)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, st, Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), 0, U32.from_nat(Nat.sub(a, c)), to.num(Nat.sub(a, c), H.W64(Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)))), f, span.of(a, c, fa, fc, g, f)),
+  word(p, Em.Op.fin(Nt.Op.span{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Ah(c), Al(c)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, st, Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), 0, U32.from_nat(Nat.sub(a, c)), to.num(Nat.sub(a, c), H.W64(Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)))), f, (+n = Nat.sub(a, c); %halved.times2(3n, n) : {H.W64(Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)))) == N.from(64n, _) : Word(64n)}; right(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)), Q.times2(3n, n), minus.of(a, c, Ah(c), Al(c), fa, g, eight(c, fc)), Dou.fits.times2(3n, 61n, n, N.fits.more(32n, 29n, n, f))))),
     Pc.frag(p, Em.Op.fin(Nt.Op.span{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 3}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}], Con{Fg.El.w{Ah(c), Al(c)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, Con{Fg.El.w{Fg.Shr.hi(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c))), Fg.Shr.lo(3n, H.minus(Ah(a), Ah(c), U32.is_ge(Al(a), Al(c))), U32.sub(Al(a), Al(c)))}, st}, h, l, r, {==}, {==}))
 
 def half(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +f: {N.fits(32n, Nt.Nat.half(a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Gives(p, Em.Op.fin(Nt.Op.half{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, ps, 0, U32.from_nat(Nt.Nat.half(a)), st):
   word(p, Em.Op.fin(Nt.Op.half{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, ps, st, Fg.Shr.hi(1n, 0, U32.from_nat(a)), Fg.Shr.lo(1n, 0, U32.from_nat(a)), 0, U32.from_nat(Nt.Nat.half(a)), to.num(Nt.Nat.half(a), H.W64(Fg.Shr.hi(1n, 0, U32.from_nat(a)), Fg.Shr.lo(1n, 0, U32.from_nat(a))), f, (%half.eq(a) : {H.W64(Fg.Shr.hi(1n, 0, U32.from_nat(a)), Fg.Shr.lo(1n, 0, U32.from_nat(a))) == N.from(64n, _) : Word(64n)}; right(1n, 0, U.U(a), a, num(a, fa), num64(a, fa)) : {H.W64(Fg.Shr.hi(1n, 0, U32.from_nat(a)), Fg.Shr.lo(1n, 0, U32.from_nat(a))) == N.from(64n, Nt.Nat.half(a)) : Word(64n)})),
     Pc.frag(p, Em.Op.fin(Nt.Op.half{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 1}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}], Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, Con{Fg.El.w{Fg.Shr.hi(1n, 0, U32.from_nat(a)), Fg.Shr.lo(1n, 0, U32.from_nat(a))}, st}, h, l, r, {==}, {==}))
 
-def words.of(+a: Nat, +fa: {N.fits(32n, a) == True{} : Bool}) -> {H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))) == N.from(64n, Nt.Byte.words(a)) : Word(64n)}:
-  %words.eq(a) : {H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))) == N.from(64n, _) : Word(64n)}
-  %K.add.comm(a, 7n) : {H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))) == N.from(64n, Q.halved(3n, _)) : Word(64n)}
-  right(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7), Nat.add(a, 7n), sum(0, U.U(a), a, 0, 7, 7n, num(a, fa), num(7n, {==})), U.fits.sum64(a, 7n, fa, {==}))
-
 def words(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +f: {N.fits(32n, Nt.Byte.words(a)) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Gives(p, Em.Op.fin(Nt.Op.words{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, ps, 0, U32.from_nat(Nt.Byte.words(a)), st):
-  word(p, Em.Op.fin(Nt.Op.words{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, ps, st, Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), 0, U32.from_nat(Nt.Byte.words(a)), to.num(Nt.Byte.words(a), H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))), f, words.of(a, fa)),
+  word(p, Em.Op.fin(Nt.Op.words{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, ps, st, Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), 0, U32.from_nat(Nt.Byte.words(a)), to.num(Nt.Byte.words(a), H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))), f, (%words.eq(a) : {H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))) == N.from(64n, _) : Word(64n)}; %K.add.comm(a, 7n) : {H.W64(Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))) == N.from(64n, Q.halved(3n, _)) : Word(64n)}; right(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7), Nat.add(a, 7n), sum(0, U.U(a), a, 0, 7, 7n, num(a, fa), num(7n, {==})), U.fits.sum64(a, 7n, fa, {==})))),
     Pc.frag(p, Em.Op.fin(Nt.Op.words{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 7}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}, Fg.Fr.as{C.As.i64{0, 3}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}], Con{Fg.El.w{0, U32.from_nat(a)}, st}, h, l, Con{Fg.El.w{Fg.Shr.hi(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7)), Fg.Shr.lo(3n, H.plus(0, 0, H.carry(U32.from_nat(a), 7)), U32.add(U32.from_nat(a), 7))}, st}, h, l, r, {==}, {==}))
 
 # the byte i from the address a on
@@ -299,66 +279,35 @@ def aligned.of(+b0: Bool, +b1: Bool, +b2: Bool, +q: Nat) -> {Word.and(64n, N.fro
   %Equal.sym(Word(62n), N.from(62n, Q.bit(False{}, q)), WCon{False{}, N.from(61n, q)}, Q.from.bit(False{}, q, 61n)) : {Word.and(64n, WCon{b0, WCon{b1, WCon{b2, N.from(61n, q)}}}, H.W64(4294967295, 4294967288)) == WCon{False{}, WCon{False{}, _}} : Word(64n)}
   aligned.bits(b0, b1, b2, N.from(61n, q))
 
-def addr.n0(+q: Nat) -> {A.Addr(False{}, False{}, False{}, q) == Nat.add(0n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n1(+q: Nat) -> {A.Addr(True{}, False{}, False{}, q) == Nat.add(1n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n2(+q: Nat) -> {A.Addr(False{}, True{}, False{}, q) == Nat.add(2n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n3(+q: Nat) -> {A.Addr(True{}, True{}, False{}, q) == Nat.add(3n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n4(+q: Nat) -> {A.Addr(False{}, False{}, True{}, q) == Nat.add(4n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n5(+q: Nat) -> {A.Addr(True{}, False{}, True{}, q) == Nat.add(5n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n6(+q: Nat) -> {A.Addr(False{}, True{}, True{}, q) == Nat.add(6n, Q.times2(3n, q)) : Nat}:
-  {==}
-
-def addr.n7(+q: Nat) -> {A.Addr(True{}, True{}, True{}, q) == Nat.add(7n, Q.times2(3n, q)) : Nat}:
-  {==}
-
 def aligned(r: Nat, +q: Nat, h: {Nat.is_lt(r, 8n) == True{} : Bool}) -> {Word.and(64n, N.from(64n, Nat.add(r, Q.times2(3n, q))), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}:
   match r:
     case 0n:
-      %addr.n0(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(False{}, False{}, False{}, q) == Nat.add(0n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(False{}, False{}, False{}, q)
     case 1n:
-      %addr.n1(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(True{}, False{}, False{}, q) == Nat.add(1n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(True{}, False{}, False{}, q)
     case 2n:
-      %addr.n2(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(False{}, True{}, False{}, q) == Nat.add(2n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(False{}, True{}, False{}, q)
     case 3n:
-      %addr.n3(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(True{}, True{}, False{}, q) == Nat.add(3n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(True{}, True{}, False{}, q)
     case 4n:
-      %addr.n4(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(False{}, False{}, True{}, q) == Nat.add(4n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(False{}, False{}, True{}, q)
     case 5n:
-      %addr.n5(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(True{}, False{}, True{}, q) == Nat.add(5n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(True{}, False{}, True{}, q)
     case 6n:
-      %addr.n6(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(False{}, True{}, True{}, q) == Nat.add(6n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(False{}, True{}, True{}, q)
     case 7n:
-      %addr.n7(q) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
+      %{{==} : {A.Addr(True{}, True{}, True{}, q) == Nat.add(7n, Q.times2(3n, q)) : Nat}} : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}
       aligned.of(True{}, True{}, True{}, q)
     case 8n++j:
       K.lt.zero({Word.and(64n, N.from(64n, Nat.add(8n+j, Q.times2(3n, q))), H.W64(4294967295, 4294967288)) == Ew(q) : Word(64n)}, j, h)
 
-def at.of(+a: Nat, +i: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fi: {N.fits(32n, i) == True{} : Bool}) -> {H.W64(U32.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), 4294967295), U32.and(U32.add(Al(a), U32.from_nat(i)), 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}:
-  %H.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), U32.add(Al(a), U32.from_nat(i)), 4294967295, 4294967288) : {_ == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}
-  %Equal.sym(Word(64n), H.W64(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), U32.add(Al(a), U32.from_nat(i))), N.from(64n, Nat.add(Q.times2(3n, a), i)), sum(Ah(a), Al(a), Q.times2(3n, a), 0, U.U(i), i, eight(a, fa), num(i, fi))) : {Word.and(64n, _, H.W64(4294967295, 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}
-  %K.add.comm(i, Q.times2(3n, a)) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}
-  %Equal.sym(Nat, Nat.add(i, Q.times2(3n, a)), Nat.add(Place.rest(Nt.Place.of(i, a)), Q.times2(3n, Place.word(Nt.Place.of(i, a)))), place.sum(i, a)) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}
-  aligned(Place.rest(Nt.Place.of(i, a)), Place.word(Nt.Place.of(i, a)), place.few(i, a))
-
 def at(+p: Pc.Pl, +ps: Pc.Is(), +a: Nat, +i: Nat, +fa: {N.fits(32n, a) == True{} : Bool}, +fi: {N.fits(32n, i) == True{} : Bool}, +f: {N.fits(32n, Place.word(Nt.Place.of(i, a))) == True{} : Bool}, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Gives(p, Em.Op.fin(Nt.Op.at{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, Ah(Place.word(Nt.Place.of(i, a))), Al(Place.word(Nt.Place.of(i, a))), st):
-  word(p, Em.Op.fin(Nt.Op.at{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, st, U32.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), 4294967295), U32.and(U32.add(Al(a), U32.from_nat(i)), 4294967288), Ah(Place.word(Nt.Place.of(i, a))), Al(Place.word(Nt.Place.of(i, a))), to.adr(Place.word(Nt.Place.of(i, a)), H.W64(U32.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), 4294967295), U32.and(U32.add(Al(a), U32.from_nat(i)), 4294967288)), f, at.of(a, i, fa, fi)),
+  word(p, Em.Op.fin(Nt.Op.at{}, Pc.Pl.t(p), ps), Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, ps, st, U32.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), 4294967295), U32.and(U32.add(Al(a), U32.from_nat(i)), 4294967288), Ah(Place.word(Nt.Place.of(i, a))), Al(Place.word(Nt.Place.of(i, a))), to.adr(Place.word(Nt.Place.of(i, a)), H.W64(U32.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), 4294967295), U32.and(U32.add(Al(a), U32.from_nat(i)), 4294967288)), f, (%H.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), U32.add(Al(a), U32.from_nat(i)), 4294967295, 4294967288) : {_ == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}; %Equal.sym(Word(64n), H.W64(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), U32.add(Al(a), U32.from_nat(i))), N.from(64n, Nat.add(Q.times2(3n, a), i)), sum(Ah(a), Al(a), Q.times2(3n, a), 0, U.U(i), i, eight(a, fa), num(i, fi))) : {Word.and(64n, _, H.W64(4294967295, 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}; %K.add.comm(i, Q.times2(3n, a)) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}; %Equal.sym(Nat, Nat.add(i, Q.times2(3n, a)), Nat.add(Place.rest(Nt.Place.of(i, a)), Q.times2(3n, Place.word(Nt.Place.of(i, a)))), place.sum(i, a)) : {Word.and(64n, N.from(64n, _), H.W64(4294967295, 4294967288)) == Ew(Place.word(Nt.Place.of(i, a))) : Word(64n)}; aligned(Place.rest(Nt.Place.of(i, a)), Place.word(Nt.Place.of(i, a)), place.few(i, a)))),
     Pc.frag(p, Em.Op.fin(Nt.Op.at{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}, Fg.Fr.as{C.As.mask{C.Mask.aligned{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{0, U32.from_nat(i)}, Con{Fg.El.w{Ah(a), Al(a)}, st}}, h, l, Con{Fg.El.w{U32.and(H.plus(Ah(a), 0, H.carry(Al(a), U32.from_nat(i))), 4294967295), U32.and(U32.add(Al(a), U32.from_nat(i)), 4294967288)}, st}, h, l, r, {==}, {==}))

@@ -21,15 +21,6 @@ import ../../../Shared/proofs/order.bend as Ord
 def Parts() -> Data:
   List<&2, Nb.Part>
 
-# Each home once
-# --------------
-
-# a home that comes after p is not p
-def over(+p: Nb.Part, +y: Nb.Part, h: {G.cmp(p, y) == LT{} : Cmp}) -> {Nb.Home.is_eq(G.home(y), G.home(p)) == False{} : Bool}:
-  %Equal.sym(Cmp, G.cmp(y, p), Ord.flip(G.cmp(p, y)), G.flip(p, y)) : {Cmp.is_eq(_) == False{} : Bool}
-  %Equal.sym(Cmp, G.cmp(p, y), LT{}, h) : {Cmp.is_eq(Ord.flip(_)) == False{} : Bool}
-  {==}
-
 # no home of ps is among qs
 def Apart(ps: Parts(), +qs: Parts()) -> Data:
   S.All(Nb.Part, ps, y => {Nb.Parts.find(qs, G.home(y)) == None{} : G.Obj()})
@@ -45,7 +36,7 @@ def apart.more(ps: Parts(), +h: Nt.Home, +o: Ob.Obj, +qs: Parts(), l: S.All(Nb.P
     case Con{+y, +rest}:
       (ly, lr) = l
       (ay, ar) = a
-      (find.more(Nb.Home.is_eq(G.home(y), h), o, Nb.Parts.find(qs, G.home(y)), over(Nb.Part{h, o}, y, ly), ay), apart.more(rest, h, o, qs, lr, ar))
+      (find.more(Nb.Home.is_eq(G.home(y), h), o, Nb.Parts.find(qs, G.home(y)), (%Equal.sym(Cmp, G.cmp(y, Nb.Part{h, o}), Ord.flip(G.cmp(Nb.Part{h, o}, y)), G.flip(Nb.Part{h, o}, y)) : {Cmp.is_eq(_) == False{} : Bool}; %Equal.sym(Cmp, G.cmp(Nb.Part{h, o}, y), LT{}, ly) : {Cmp.is_eq(Ord.flip(_)) == False{} : Bool}; {==}), ay), apart.more(rest, h, o, qs, lr, ar))
 
 # FACT: homes in their order are new, when none of them is among qs
 def new(ps: Parts(), +qs: Parts(), i: G.Is(ps), a: Apart(ps, qs)) -> {Nb.Parts.are_new(ps, qs) == True{} : Bool}:

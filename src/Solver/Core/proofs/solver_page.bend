@@ -124,31 +124,12 @@ type Turn<-m: Nat, -qs: List<&2, D.Question>, -j: Nat, -q: D.Question, -c: V.Com
   Turn.here{lt: {Nat.is_lt(j, m) == True{} : Bool}, e: {List.get(&2, V.Say, V.Says.of(m, qs, c, room), j) == Some{V.Say.of(c, q, room)} : Maybe<&2, V.Say>}}
   Turn.later{k: Nat, ej: {j == Nat.add(m, k) : Nat}, e: At(D.Questions.drop(m, qs), k, q)}
 
-def turn_succ(m: Nat, -x: D.Question, -qs: List<&2, D.Question>, -j: Nat, -q: D.Question, -c: V.Compiled, -room: Bool, t: Turn<m, qs, j, q, c, room>) ->
-  Turn<1n+m, Con{x, qs}, 1n+j, q, c, room>:
-  match t:
-    case Turn.here{_, _}:
-      t
-    case Turn.later{+k, ej, e}:
-      Turn.later{k, Equal.cong(Nat, Nat, n => 1n+n, j, Nat.add(m, k), ej), e}
-
-def say_of(m: Maybe<&1, D.Question>, c: V.Compiled, room: Bool) -> Maybe<&2, V.Say>:
-  match m:
-    case Some{q}:
-      Some{V.Say.of(c, q, room)}
-    case None{}:
-      m
-
 def drop_zero(qs: List<&2, D.Question>) -> {D.Questions.drop(0n, qs) == qs : List<&2, D.Question>}:
   match qs:
     case Nil{}:
       {==}
     case Con{_, _}:
       {==}
-
-def some_say(-x: D.Question, -q: D.Question, +c: V.Compiled, +room: Bool, h: {Some{x} == Some{q} : Maybe<&1, D.Question>}) ->
-  {Some{V.Say.of(c, x, room)} == Some{V.Say.of(c, q, room)} : Maybe<&2, V.Say>}:
-  Equal.cong(Maybe<&1, D.Question>, Maybe<&2, V.Say>, m => say_of(m, c, room), Some{x}, Some{q}, h)
 
 def turn(+m: Nat, qs: List<&2, D.Question>, +j: Nat, -q: D.Question, +c: V.Compiled, +room: Bool, h: At(qs, j, q)) -> Turn<m, qs, j, q, c, room>:
   match m qs j:
@@ -158,9 +139,9 @@ def turn(+m: Nat, qs: List<&2, D.Question>, +j: Nat, -q: D.Question, +c: V.Compi
     case 1n+m Nil{} _:
       no_question(Turn<1n+m, qs, j, q, c, room>, q, h)
     case 1n+m Con{+x, _} 0n:
-      Turn.here{{==}, some_say(x, q, c, room, h)}
+      Turn.here{{==}, Equal.cong(Maybe<&1, D.Question>, Maybe<&2, V.Say>, m3 => {\{Some: q2 => Some{V.Say.of(c, q2, room)}; \{None: None{}; \{}}} : @m2: Maybe<&1, D.Question> -> Maybe<&2, V.Say>}(m3), Some{x}, Some{q}, h)}
     case 1n+m Con{x, rest} 1n+j:
-      turn_succ(m, x, rest, j, q, c, room, turn(m, rest, j, q, c, room, h))
+      {\{Turn.here: +w2971 => +w2972 => Turn.here{w2971, w2972}; \{Turn.later: +k => ej => e => Turn.later{k, Equal.cong(Nat, Nat, n => 1n+n, j, Nat.add(m, k), ej), e}; \{}}} : @t2: Turn<m, rest, j, q, c, room> -> Turn<1n+m, Con{x, rest}, 1n+j, q, c, room>}(turn(m, rest, j, q, c, room, h))
 
 def says_at(-ys: List<&2, V.Say>, from: Nat, -j: Nat) -> {V.Says.at(ys, from, Nat.add(from, j)) == List.get(&2, V.Say, ys, j) : Maybe<&2, V.Say>}:
   match from:

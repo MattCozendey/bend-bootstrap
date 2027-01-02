@@ -137,12 +137,6 @@ def assoc(a: Nat, -b: Nat, -c: Nat) -> {Nat.add(a, Nat.add(b, c)) == Nat.add(Nat
     case 1n+p:
       Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, Nat.add(b, c)), Nat.add(Nat.add(p, b), c), assoc(p, b, c))
 
-def more.then(-xs: Is(), -ys: Is(), -zs: Is(), p: More(xs, ys), q: More(ys, zs)) -> More(xs, zs):
-  (+i, e) = p
-  (+j, f) = q
-  (Nat.add(i, j), Equal.trans(Nat, Sets(xs), Nat.add(i, Sets(ys)), Nat.add(Nat.add(i, j), Sets(zs)), e,
-    Equal.trans(Nat, Nat.add(i, Sets(ys)), Nat.add(i, Nat.add(j, Sets(zs))), Nat.add(Nat.add(i, j), Sets(zs)), Equal.cong(Nat, Nat, n => Nat.add(i, n), Sets(ys), Nat.add(j, Sets(zs)), f), assoc(i, j, Sets(zs)))))
-
 def then(-xs: Is(), -ys: Is(), -zs: Is(), -vs: Vs(), -us: Vs(), -ws: Vs(), -c: Cx, p: Adds(xs, ys, vs, us, c), q: Adds(ys, zs, us, ws, c)) -> Adds(xs, zs, vs, ws, c):
   (p1, p2) = p
   (p3, p4) = p2
@@ -151,7 +145,7 @@ def then(-xs: Is(), -ys: Is(), -zs: Is(), -vs: Vs(), -us: Vs(), -ws: Vs(), -c: C
   (q3, q4) = q2
   (q5, q6) = q4
   (Equal.trans(Maybe<&2, T.Out>, Typed(xs, c, vs), Typed(ys, c, us), Typed(zs, c, ws), p1, q1),
-    (Equal.trans(Bool, Seen(xs, c), Seen(ys, c), Seen(zs, c), p3, q3), (Equal.trans(Bool, Fits(xs, c), Fits(ys, c), Fits(zs, c), p5, q5), more.then(xs, ys, zs, p6, q6))))
+    (Equal.trans(Bool, Seen(xs, c), Seen(ys, c), Seen(zs, c), p3, q3), (Equal.trans(Bool, Fits(xs, c), Fits(ys, c), Fits(zs, c), p5, q5), {\{Tuple: +i => e => \{Tuple: +j => f => (Nat.add(i, j), Equal.trans(Nat, Sets(xs), Nat.add(i, Sets(ys)), Nat.add(Nat.add(i, j), Sets(zs)), e, Equal.trans(Nat, Nat.add(i, Sets(ys)), Nat.add(i, Nat.add(j, Sets(zs))), Nat.add(Nat.add(i, j), Sets(zs)), Equal.cong(Nat, Nat, n => Nat.add(i, n), Sets(ys), Nat.add(j, Sets(zs)), f), assoc(i, j, Sets(zs))))); \{}}; \{}} : @p7: More(xs, ys) -> @q7: More(ys, zs) -> More(xs, zs)}(p6, q6))))
 
 # a holds: it changes nothing
 def and(a: Bool, -b: Bool, -c: Bool, h: {a == True{} : Bool}, e: {b == c : Bool}) -> {Bool.and(a, b) == c : Bool}:
@@ -242,17 +236,6 @@ def sum.le(a: Nat, +b: Nat, c: Nat, +d: Nat, h: {Nat.is_le(a, c) == True{} : Boo
     case 1n++p 1n++q:
       sum.le(p, b, q, d, h, g)
 
-def sum.sets(+a: Is(), +b: Is(), -c: Cx, +m: Nat, +n: Nat, ha: Whole(a, Cx.in(c), m), hb: Whole(b, Cx.in(c), n)) -> {Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))) == True{} : Bool}:
-  (_, a2) = ha
-  (_, a4) = a2
-  (_, a6) = a4
-  (_, b2) = hb
-  (_, b4) = b2
-  (_, b6) = b4
-  +x = Nat.add(Sets(a), Sets(b))
-  %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : {Nat.is_le(Nat.add(m, n), _) == True{} : Bool}
-  sum.le(m, n, Sets(a), Sets(b), a6, b6)
-
 def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [False{}], c), q: Adds(ps, Nil{}, [False{}], [True{}], c), h: {Nat.is_le(m, Sets(ps)) == True{} : Bool}) -> Whole(xs, c, m):
   (p1, p2) = p
   (p3, p4) = p2
@@ -265,4 +248,4 @@ def whole.join(-xs: Is(), +ps: Is(), -c: Cx, +m: Nat, p: Adds(xs, ps, Nil{}, [Fa
 
 # after the code xs, a or b, and nothing more
 def whole.if(-xs: Is(), +a: Is(), +b: Is(), +c: Cx, +m: Nat, +n: Nat, p: Adds(xs, Em.Put.if(a, b, Nil{}), Nil{}, [False{}], c), +ha: Whole(a, Cx.in(c), m), +hb: Whole(b, Cx.in(c), n)) -> Whole(xs, c, Nat.add(m, n)):
-  whole.join(xs, Em.Put.if(a, b, Nil{}), c, Nat.add(m, n), p, if(a, b, Nil{}, Nil{}, c, m, n, ha, hb), sum.sets(a, b, c, m, n, ha, hb))
+  whole.join(xs, Em.Put.if(a, b, Nil{}), c, Nat.add(m, n), p, if(a, b, Nil{}, Nil{}, c, m, n, ha, hb), {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => a6 => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => b6 => (+x = Nat.add(Sets(a), Sets(b)); %Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)) : {Nat.is_le(Nat.add(m, n), _) == True{} : Bool}; sum.le(m, n, Sets(a), Sets(b), a6, b6)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @ha2: Whole(a, Cx.in(c), m) -> @hb2: Whole(b, Cx.in(c), n) -> {Nat.is_le(Nat.add(m, n), Sets(Em.Put.if(a, b, Nil{}))) == True{} : Bool}}(ha, hb))

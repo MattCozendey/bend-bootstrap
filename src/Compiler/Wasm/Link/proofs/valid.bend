@@ -45,15 +45,6 @@ def Bs() -> Data:
 def Cn(w: Nat, fs: List<&2, F.Fn>, a: Nat, r: Nat, ns: Bs()) -> V.Cn:
   Mv.Mod.cn(Mp.Mod(w, fs, a, r, ns))
 
-def cn.sig(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +x: U32) -> {V.Cn.sig(Cn(w, fs, a, r, ns), x) == V.Sig.of(Mp.Types(w), Vd.Wasm.at(U32, F.Fns.types(fs), x)) : Maybe<&2, It.Ty>}:
-  {==}
-
-def cn.type(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +x: U32) -> {V.Cn.type(Cn(w, fs, a, r, ns), x) == Vd.Wasm.at(It.Ty, Mp.Types(w), x) : Maybe<&2, It.Ty>}:
-  {==}
-
-def cn.ts(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) -> {Fi.Cn.ts(Cn(w, fs, a, r, ns)) == Mp.Types(w) : List<&2, It.Ty>}:
-  {==}
-
 def cn.regs(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs()) -> {Ex.Cn.regs(Cn(w, fs, a, r, ns)) == 8n : Nat}:
   {==}
 
@@ -101,21 +92,13 @@ def small.bits(w: Word(27n)) -> {Fx.small(U32{Sd.Word.pad(27n, 5n, w)}) == True{
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
-# a number below 2^27
-def small(+x: U32, +m: Nat, h: {Nat.is_lt(U32.to_nat(x), m) == True{} : Bool}, f: {N.fits(27n, m) == True{} : Bool}) -> {Fx.small(x) == True{} : Bool}:
-  +i = U32.to_nat(x)
-  %U321.back(x) : {Fx.small(_) == True{} : Bool}
-  %Equal.sym(U32, U32.from_nat(i), U32{N.from(32n, i)}, N.u32.from(i)) : {Fx.small(_) == True{} : Bool}
-  %N.pad(i, 27n, 5n, N.fits.le(27n, i, m, K.lt.weak(i, m, h), f)) : {Fx.small(U32{_}) == True{} : Bool}
-  small.bits(N.from(27n, i))
-
 def limit.fits() -> {N.fits(32n, 2n+Nt.Fun.limit()) == True{} : Bool}:
   %{{==} : {Nat.add(16n, 16n) == 32n : Nat}} : {N.fits(_, 2n+Nt.Fun.limit()) == True{} : Bool}
   Nh.limit.fits.at(16n)
 
 # the types of a module, as a code sees them
 def types(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> Fi.Types(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}, Nil{}}, w):
-  (cn.ts(w, fs, a, r, ns), N.fits.le(32n, 2n+w, 2n+Nt.Fun.limit(), K.le.both(1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h)), limit.fits()))
+  ({==}, N.fits.le(32n, 2n+w, 2n+Nt.Fun.limit(), K.le.both(1n+w, 1n+Nt.Fun.limit(), K.le.both(w, Nt.Fun.limit(), h)), limit.fits()))
 
 # x is the number of a function of m words
 def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +f: Nt.Fn, +m: Nat, +c: Nt.Ins, ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}, Nil{}}, w),
@@ -123,7 +106,7 @@ def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +
   {V.Cn.sig(Cn(w, Sl.Slots.fns(ss, n), a, r, ns), x) == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}:
   +fs = Sl.Slots.fns(ss, n)
   +ts = F.Fns.types(fs)
-  %Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), x), V.Sig.of(Mp.Types(w), Vd.Wasm.at(U32, ts, x)), cn.sig(w, fs, a, r, ns, x)) : {_ == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}
+  %Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), x), V.Sig.of(Mp.Types(w), Vd.Wasm.at(U32, ts, x)), {==}) : {_ == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}
   +d = {Nt.Fun{f, m, c} : Nt.Fun}
   +q = {(%U321.back(x) : {Vd.Wasm.at(U32, ts, _) == Some{Em.Type.words(m)} : Maybe<&2, U32>};
     Equal.trans(Maybe<&2, U32>, Vd.Wasm.at(U32, ts, U32.from_nat(U32.to_nat(x))), List.get(&2, U32, ts, U32.to_nat(x)), Some{Em.Type.words(m)}, I.vat(U32, ts, U32.to_nat(x), Dou.fits.u32(x)),
@@ -131,7 +114,7 @@ def sig(+w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +x: U32, +
       : {Vd.Wasm.at(U32, ts, x) == Some{Em.Type.words(m)} : Maybe<&2, U32>}) : {Vd.Wasm.at(U32, ts, x) == Some{Em.Type.words(m)} : Maybe<&2, U32>}}
   %Equal.sym(Maybe<&2, U32>, Vd.Wasm.at(U32, ts, x), Some{Em.Type.words(m)}, q) : {V.Sig.of(Mp.Types(w), _) == Some{It.Ty{m, True{}}} : Maybe<&2, It.Ty>}
   Equal.trans(Maybe<&2, It.Ty>, Vd.Wasm.at(It.Ty, Mp.Types(w), Em.Type.words(m)), V.Cn.type(Cn(w, fs, a, r, ns), Em.Type.words(m)), Some{It.Ty{m, True{}}},
-    Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Cn(w, fs, a, r, ns), Em.Type.words(m)), Vd.Wasm.at(It.Ty, Mp.Types(w), Em.Type.words(m)), cn.type(w, fs, a, r, ns, Em.Type.words(m))), Fi.type.at(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}, Nil{}}, w, m, ht, hm))
+    Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Cn(w, fs, a, r, ns), Em.Type.words(m)), Vd.Wasm.at(It.Ty, Mp.Types(w), Em.Type.words(m)), {==}), Fi.type.at(Ad.Cx{Cn(w, fs, a, r, ns), n, Ad.Lim.none{}, Nil{}}, w, m, ht, hm))
 
 # the code of a function finds each one of the program
 def placed(fs: List<&2, Nt.Fun>, +w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, +ht: Fi.Types(Ad.Cx{Cn(w, Sl.Slots.fns(ss, n), a, r, ns), n, Ad.Lim.none{}, Nil{}}, w),
@@ -143,7 +126,7 @@ def placed(fs: List<&2, Nt.Fun>, +w: Nat, +ss: Ss(), +a: Nat, +r: Nat, +ns: Bs()
       (+h1, h2) = h
       +x = Nu.Fun(n, s, k, u)
       +g = {Nt.Fn.def{s, k, u} : Nt.Fn}
-      ((sig(w, ss, a, r, ns, n, x, g, m, c, ht, K.and.l(Nat.is_lt(m, w), Fi.Below(rest, w), b), h1), small(x, List.length(&2, Sl.Slot, ss), at.lt(ss, U32.to_nat(x), Sl.Slot.fun{Nt.Fun{g, m, c}}, h1), l)),
+      ((sig(w, ss, a, r, ns, n, x, g, m, c, ht, K.and.l(Nat.is_lt(m, w), Fi.Below(rest, w), b), h1), (+i = U32.to_nat(x); %U321.back(x) : {Fx.small(_) == True{} : Bool}; %Equal.sym(U32, U32.from_nat(i), U32{N.from(32n, i)}, N.u32.from(i)) : {Fx.small(_) == True{} : Bool}; %N.pad(i, 27n, 5n, N.fits.le(27n, i, List.length(&2, Sl.Slot, ss), K.lt.weak(i, List.length(&2, Sl.Slot, ss), at.lt(ss, U32.to_nat(x), Sl.Slot.fun{Nt.Fun{g, m, c}}, h1)), l)) : {Fx.small(U32{_}) == True{} : Bool}; small.bits(N.from(27n, i)))),
         placed(rest, w, ss, a, r, ns, n, ht, h2, K.and.r(Nat.is_lt(m, w), Fi.Below(rest, w), b), l))
     case Con{Nt.Fun{Nt.Fn.rt{+u}, +m, +c}, +rest}:
       (+h1, h2) = h
@@ -209,16 +192,6 @@ def fine.con(+f: F.Fn, +rest: List<&2, F.Fn>, +cn: V.Cn, h: Bo.Fine(f, cn), g: F
   (g1, g2) = g
   (K.and.i(Mv.Fn.valid(f, cn), Mv.Fns.valid(rest, cn), h1, g1), K.and.i(F.Fn.ok(f), F.Fns.ok(rest), h2, g2))
 
-def one.at(+d: Nt.Fun, +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2, Nat>, +w: Nat, +hh: Bo.Here(cn, n, fs, w), h: K.P2({Nt.Fun.all_valid([d], fs, ds) == True{} : Bool}, {Fi.Below([d], w) == True{} : Bool}),
-  +s: {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Em.Fun.put(d), n), Nil{}))) == True{} : Bool}) -> Bo.Fine(Lo.Low.fn(Em.Fun.put(d), n), cn):
-  (h1, h2) = h
-  Bo.fun(d, cn, n, fs, ds, w, hh, h1, h2, s)
-
-def one.fun(+d: Nt.Fun, +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2, Nat>, +w: Nat, hi: Sl.In(d, fs), +hh: Bo.Here(cn, n, fs, w), +hv: {Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool}, +hb: {Fi.Below(fs, w) == True{} : Bool},
-  +s: {N.fits(32n, F.len(F.Fn.body(Lo.Low.fn(Em.Fun.put(d), n), Nil{}))) == True{} : Bool}) -> Bo.Fine(Lo.Low.fn(Em.Fun.put(d), n), cn):
-  (+i, e) = hi
-  one.at(d, fs, cn, n, ds, w, hh, all.at(fs, i, d, fs, ds, w, e, hv, hb), s)
-
 def slots(ss: Ss(), +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2, Nat>, +w: Nat, hf: Sl.From(ss, fs), +hh: Bo.Here(cn, n, fs, w), +hv: {Nt.Fun.all_valid(fs, fs, ds) == True{} : Bool}, +hb: {Fi.Below(fs, w) == True{} : Bool},
   +ha: Bo.Fine(Lo.Low.fn(Md.Export.alloc(), n), cn), +hr: Bo.Fine(Lo.Low.fn(Md.Export.run(), n), cn), +hs: Bo.Fine(Lo.Low.fn(Md.Export.save(), n), cn), +hl: Bo.Fine(Lo.Low.fn(Md.Export.load(), n), cn), +he: Bo.Fine(Lo.Low.fn(Oj.Filler(), n), cn),
   +s: {N.fits(32n, F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}) -> Fine(Sl.Slots.fns(ss, n), cn):
@@ -230,7 +203,7 @@ def slots(ss: Ss(), +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2,
       +f = Lo.Low.fn(Em.Fun.put(d), n)
       +fs2 = Sl.Slots.fns(rest, n)
       +z = size.one(f, fs2, s)
-      fine.con(f, fs2, cn, one.fun(d, fs, cn, n, ds, w, h1, hh, hv, hb, K.p2.fst({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, z)),
+      fine.con(f, fs2, cn, {\{Tuple: +i => e => {\{Tuple: h12 => h22 => Bo.fun(d, cn, n, fs, ds, w, hh, h12, h22, K.p2.fst({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, z)); \{}} : @h3: K.P2({Nt.Fun.all_valid([d], fs, ds) == True{} : Bool}, {Fi.Below([d], w) == True{} : Bool}) -> Bo.Fine(Lo.Low.fn(Em.Fun.put(d), n), cn)}(all.at(fs, i, d, fs, ds, w, e, hv, hb)); \{}} : @hi2: Sl.In(d, fs) -> Bo.Fine(Lo.Low.fn(Em.Fun.put(d), n), cn)}(h1),
         slots(rest, fs, cn, n, ds, w, h2, hh, hv, hb, ha, hr, hs, hl, he, K.p2.snd({N.fits(32n, F.len(F.Fn.body(f, Nil{}))) == True{} : Bool}, {N.fits(32n, F.len(F.Fns.bytes(fs2, Nil{}))) == True{} : Bool}, z)))
     case Con{Sl.Slot.alloc{}, +rest}:
       +f = Lo.Low.fn(Md.Export.alloc(), n)

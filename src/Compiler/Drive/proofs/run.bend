@@ -24,6 +24,7 @@ import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
+import ../../../Shared/proofs/split.bend as By
 
 def Alt(-A: Data, -B: Data) -> Data:
   Sigma<&2, &2, Bool, b => R.Data.if(b, A, B)>
@@ -76,18 +77,11 @@ def Env.specs(E: D.Env) -> List<&2, D.Spec>:
     case D.Env{_, ts}:
       ts
 
-def Rt.or(t: Maybe<&2, Dr.Tpl>, said: Unit -> Bool) -> Bool:
-  match t:
-    case Some{_}:
-      False{}
-    case None{}:
-      said(Unit{})
-
 # what E says of the block f. The runtime's own blocks give a term
 def Fn.said(f: Nt.Fn, said: Unit -> Bool) -> Bool:
   match f:
     case Nt.Fn.rt{u}:
-      Rt.or(D.Rt.tpl(u), said)
+      By.maybe(Dr.Tpl, D.Rt.tpl(u), t => Bool, said(Unit{}), _ => False{})
     case _:
       said(Unit{})
 

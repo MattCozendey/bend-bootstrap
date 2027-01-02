@@ -14,6 +14,7 @@ import ../../../Runtime/impl.bend as Rt
 import ../../Machine/impl.bend as Ma
 import ../../Code/impl.bend as Cd
 import ../../Link/spec.bend as Ls
+import ../../../../Shared/proofs/split.bend as By
 
 # Raw label-occurrence counts on SPIR-V Code
 # ------------------------------------------
@@ -152,12 +153,6 @@ def mode.words.labs(m: Cd.Mode, +r: List<&2, Cd.Word32>) ->
     case Cd.Mode{_, _, _, +ks}:
       ws.labs.app(ks, r)
 
-def modes.instr.labs(x: Cd.Mode, y: Cd.Mode, +o: U32, +e: U32, +d: Cd.Word32, +r: List<&2, Cd.Word32>) ->
-  {Ws.labs(Cd.Modes.instr(x, y, o, e, d, r)) == Nat.add(W32.labs(d), Ws.labs(r)) : Nat}:
-  match x y:
-    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _}:
-      {==}
-
 def instrs.words.labs(ins: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>) ->
   {Ws.labs(Cd.Instrs.words(ins, at, ks)) == Nat.add(Instrs.labs(ins), Ws.labs(ks)) : Nat}:
   match ins:
@@ -189,7 +184,7 @@ def instrs.words.labs(ins: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32
         Ws.labs(Cd.Modes.instr(m, l, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, at2, ks2))),
         Nat.add(W32.labs(d), Ws.labs(Cd.Instrs.words(rest, at2, ks2))),
         Nat.add(Nat.add(Nat.add(W32.labs(d), Nat.add(Ref.labs(x), Ref.labs(y))), Instrs.labs(rest)), Ws.labs(ks)),
-        modes.instr.labs(m, l, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, at2, ks2)),
+        {\{Cd.Mode: _ => _ => _ => _ => \{Cd.Mode: _ => _ => _ => _ => {==}; \{}}; \{}} : @x2: Cd.Mode -> @y2: Cd.Mode -> {Ws.labs(Cd.Modes.instr(x2, y2, Ma.Op.number(o), e, d, Cd.Instrs.words(rest, at2, ks2))) == Nat.add(W32.labs(d), Ws.labs(Cd.Instrs.words(rest, at2, ks2))) : Nat}}(m, l),
         Equal.trans(Nat,
           Nat.add(W32.labs(d), Ws.labs(Cd.Instrs.words(rest, at2, ks2))),
           Nat.add(W32.labs(d), Nat.add(Instrs.labs(rest), Nat.add(Nat.add(Ref.labs(x), Ref.labs(y)), Ws.labs(ks)))),
@@ -381,16 +376,6 @@ def pick.steps.le(b: Bool, +a: List<&2, Cd.Step>, +c: List<&2, Cd.Step>, +bound:
     case False{}:
       hc
 
-def pick.step.le(b: Bool, +a: Cd.Step, +c: Cd.Step, +bound: Nat,
-  ha: {Nat.is_le(Step.labs(a), bound) == True{} : Bool},
-  hc: {Nat.is_le(Step.labs(c), bound) == True{} : Bool}) ->
-  {Nat.is_le(Step.labs(Bool.pick(Cd.Step, b, a, c)), bound) == True{} : Bool}:
-  match b:
-    case True{}:
-      ha
-    case False{}:
-      hc
-
 def pick.out.le(b: Bool, +a: Cd.Out, +c: Cd.Out, +bound: Nat,
   ha: {Nat.is_le(Out.labs(a), bound) == True{} : Bool},
   hc: {Nat.is_le(Out.labs(c), bound) == True{} : Bool}) ->
@@ -407,23 +392,11 @@ def le.x0(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, 0n), Nat.add(Nat.add(a, a),
 def le.xy(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, b), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
   L.le([a, b], Nil{}, L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
-def le.xx(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, a), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  L.le([a, b], Nil{}, L.P{L.V{0n}, L.V{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
-
-def le.x00(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(a, Nat.add(0n, 0n)), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  L.le([a, b], Nil{}, L.P{L.V{0n}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
-
 def le.step.x0(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), 0n), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
   L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
 
 def le.step.xy(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, b), 0n), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
   L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.V{1n}}, L.C{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
-
-def le.step.bits(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), Nat.add(Nat.add(b, 0n), 0n)), Nat.add(Nat.add(a, a), b)) == True{} : Bool}:
-  L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.P{L.V{1n}, L.C{0n}}, L.C{0n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
-
-def le.step.lab(+a: Nat, +b: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 1n), 0n), Nat.add(1n, Nat.add(Nat.add(a, a), b))) == True{} : Bool}:
-  L.le([a, b], Nil{}, L.P{L.P{L.V{0n}, L.C{1n}}, L.C{0n}}, L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}}, {==})
 
 # Linear O(size) upper bound directly on Native AST
 # -------------------------------------------------
@@ -625,28 +598,6 @@ def wd.ref.labs(w: Nt.Wd) -> {Ref.labs(Cd.Wd.ref(w)) == Wd.labs(w) : Nat}:
     case Nt.Wd.raw{_}:
       {==}
 
-def load.ref.labs(ok: Bool, e: Nt.Exp, +i: Nat, +t: Nat) ->
-  {Ref.labs(Maybe.default(&2, Cd.Ref, Cd.Load.ref(ok, e, i), Cd.Ref.local{t})) == 0n : Nat}:
-  match ok e:
-    case True{} Nt.Exp.loc{_}:
-      {==}
-    case True{} Nt.Exp.imm{_}:
-      {==}
-    case True{} Nt.Exp.reg{_}:
-      {==}
-    case True{} Nt.Exp.load{_, _}:
-      {==}
-    case True{} Nt.Exp.field{_, _, _}:
-      {==}
-    case True{} Nt.Exp.byte{_, _}:
-      {==}
-    case True{} Nt.Exp.op{_, _, _}:
-      {==}
-    case True{} Nt.Exp.if{_, _, _, _, _}:
-      {==}
-    case False{} _:
-      {==}
-
 def exp.ref.labs(e: Nt.Exp, +ok: Bool, +t: Nat) -> {Ref.labs(Cd.Exp.ref(e, ok, t)) == Exp.ref.labs(e) : Nat}:
   match e:
     case Nt.Exp.loc{_}:
@@ -656,7 +607,7 @@ def exp.ref.labs(e: Nt.Exp, +ok: Bool, +t: Nat) -> {Ref.labs(Cd.Exp.ref(e, ok, t
     case Nt.Exp.reg{_}:
       {==}
     case Nt.Exp.load{+x, +i}:
-      load.ref.labs(ok && Nat.is_lt(i, 1000n), x, i, t)
+      {\{True: \{Nt.Exp.loc: _ => {==}; \{Nt.Exp.imm: _ => {==}; \{Nt.Exp.reg: _ => {==}; \{Nt.Exp.load: _ => _ => {==}; \{Nt.Exp.field: _ => _ => _ => {==}; \{Nt.Exp.byte: _ => _ => {==}; \{Nt.Exp.op: _ => _ => _ => {==}; \{Nt.Exp.if: _ => _ => _ => _ => _ => {==}; \{}}}}}}}}}; \{False: _ => {==}; \{}}} : @ok2: Bool -> @e2: Nt.Exp -> {Ref.labs(Maybe.default(&2, Cd.Ref, Cd.Load.ref(ok2, e2, i), Cd.Ref.local{t})) == 0n : Nat}}(ok && Nat.is_lt(i, 1000n), x)
     case Nt.Exp.field{_, _, _}:
       {==}
     case Nt.Exp.byte{_, _}:
@@ -666,35 +617,11 @@ def exp.ref.labs(e: Nt.Exp, +ok: Bool, +t: Nat) -> {Ref.labs(Cd.Exp.ref(e, ok, t
     case Nt.Exp.if{_, _, _, _, _}:
       {==}
 
-def exp.ref.le(e: Nt.Exp) -> {Nat.is_le(Exp.ref.labs(e), Exp.labs(e)) == True{} : Bool}:
-  match e:
-    case Nt.Exp.loc{_}:
-      {==}
-    case Nt.Exp.imm{+w}:
-      K.le.refl(Wd.labs(w))
-    case Nt.Exp.reg{_}:
-      {==}
-    case Nt.Exp.load{+x, _}:
-      K.le.of_zero(Exp.labs(x))
-    case Nt.Exp.field{_, +x, _}:
-      K.le.of_zero(Nat.add(Exp.labs(x), Nat.mul(3n, Exp.ref.labs(x))))
-    case Nt.Exp.byte{+x, +y}:
-      K.le.of_zero(Nat.add(Exp.labs(x), Nat.add(Exp.labs(y), Nat.add(Exp.ref.labs(x), Exp.ref.labs(y)))))
-    case Nt.Exp.op{_, +x, +y}:
-      K.le.of_zero(Nat.add(Exp.labs(x), Nat.add(Exp.labs(y), Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)))))
-    case Nt.Exp.if{+o, +x, +y, +a, +b}:
-      K.le.of_zero(Nat.add(Test.labs(o),
-        Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)),
-          Nat.add(Exp.labs(x), Nat.add(Exp.labs(y), Nat.add(Exp.labs(a), Exp.labs(b)))))))
-
 def le.step.self(+a: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), 0n), a) == True{} : Bool}:
   L.le([a], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.V{0n}, {==})
 
 def le.step.one(+a: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 1n), 0n), Nat.add(1n, a)) == True{} : Bool}:
   L.le([a], Nil{}, L.P{L.P{L.V{0n}, L.C{1n}}, L.C{0n}}, L.P{L.C{1n}, L.V{0n}}, {==})
-
-def le.step.zero(+a: Nat) -> {Nat.is_le(Nat.add(Nat.add(a, 0n), 0n), Nat.add(1n, a)) == True{} : Bool}:
-  L.le([a], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.P{L.C{1n}, L.V{0n}}, {==})
 
 def special.is.labs(s: Nt.Special, +x: Cd.Ref) ->
   {Nat.is_le(Steps.labs(Cd.Special.is(s, x)), Ref.labs(x)) == True{} : Bool}:
@@ -730,45 +657,8 @@ def fields.is.some(+s0: Nt.Special, +n: Nat, +x: Cd.Ref) ->
     Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()})
   +hx : {Nat.is_le(Nat.add(Ref.labs(x), 0n), Ref.labs(x)) == True{} : Bool} =
     L.le([Ref.labs(x)], Nil{}, L.P{L.V{0n}, L.C{0n}}, L.V{0n}, {==})
-  +hs = pick.step.le(Nat.is_eq(Cd.Special.count(s0), n),
-    Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()}, Ref.labs(x), hx, hx)
+  +hs = By.bool(Nat.is_eq(Cd.Special.count(s0), n), b => {Nat.is_le(Step.labs(Bool.pick(Cd.Step, b, Cd.Step.hit{Ma.Op.kind{}, x, Cd.Packed()}, Cd.Step.need{Ma.Op.no{Ma.Op.kind{}}, x, Cd.Packed()})), Ref.labs(x)) == True{} : Bool}, hx, hx)
   L.le([Step.labs(st), Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{2n}}, (hs, (count.is.labs(n, x), {==})))
-
-def fields.is.labs(s: Nt.Special, +n: Nat, +x: Cd.Ref) ->
-  {Nat.is_le(Steps.labs(Cd.Fields.is(s, n, x)), Nat.add(Ref.labs(x), Ref.labs(x))) == True{} : Bool}:
-  match s:
-    case Nt.Special.none{}:
-      L.le([Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{1n}, L.V{1n}}, (count.is.labs(n, x), {==}))
-    case Nt.Special.zero{}:
-      fields.is.some(s, n, x)
-    case Nt.Special.succ{}:
-      fields.is.some(s, n, x)
-    case Nt.Special.wnil{}:
-      fields.is.some(s, n, x)
-    case Nt.Special.wcon{}:
-      fields.is.some(s, n, x)
-    case Nt.Special.u32{}:
-      fields.is.some(s, n, x)
-
-def cell.is.labs(n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref) ->
-  {Nat.is_le(Steps.labs(Cd.Cell.is(n, k, x)), Nat.add(1n, Ref.labs(x))) == True{} : Bool}:
-  match n:
-    case 0n:
-      le.step.one(Ref.labs(x))
-    case 1n++p:
-      pick.steps.le(Nat.is_lt(p, 15n),
-        [Cd.Step.need{Ma.Op.high{}, x, Cd.Ref.const{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p))}}}],
-        Cd.Never(x), Nat.add(1n, Ref.labs(x)), le.step.one(Ref.labs(x)), le.step.zero(Ref.labs(x)))
-
-def rel.steps.labs(r: Nt.Rel, +x: Cd.Ref, +y: Cd.Ref) ->
-  {Nat.is_le(Steps.labs(Cd.Rel.steps(r, x, y)), Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y))) == True{} : Bool}:
-  match r:
-    case Nt.Rel.eq{}:
-      le.step.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Rel.lt{}:
-      le.step.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Rel.bit{}:
-      le.step.x0(Ref.labs(x), Ref.labs(y))
 
 def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
   {Nat.is_le(Steps.labs(Cd.Test.steps(o, x, y)), Nat.add(Test.labs(o), Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y)))) == True{} : Bool}:
@@ -786,7 +676,7 @@ def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
         {Nat.is_le(_, Nat.add(1n, Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y)))) == True{} : Bool}
       L.le([Steps.labs(s1), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.P{L.P{L.V{1n}, L.C{1n}}, L.C{0n}}}, L.P{L.C{1n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}}, (special.is.labs(Nt.Special.of(k), x), {==}))
     case Nt.Test.count{+k, +n}:
-      L.le([Steps.labs(Cd.Fields.is(Nt.Special.of(k), n, x)), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, (fields.is.labs(Nt.Special.of(k), n, x), {==}))
+      L.le([Steps.labs(Cd.Fields.is(Nt.Special.of(k), n, x)), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{1n}}, L.V{2n}}, ({\{Nt.Special.none: L.le([Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{1n}, L.V{1n}}, (count.is.labs(n, x), {==})); \{Nt.Special.zero: fields.is.some(Nt.Special.zero{}, n, x); \{Nt.Special.succ: fields.is.some(Nt.Special.succ{}, n, x); \{Nt.Special.wnil: fields.is.some(Nt.Special.wnil{}, n, x); \{Nt.Special.wcon: fields.is.some(Nt.Special.wcon{}, n, x); \{Nt.Special.u32: fields.is.some(Nt.Special.u32{}, n, x); \{}}}}}}} : @s3: Nt.Special -> {Nat.is_le(Steps.labs(Cd.Fields.is(s3, n, x)), Nat.add(Ref.labs(x), Ref.labs(x))) == True{} : Bool}}(Nt.Special.of(k)), {==}))
     case Nt.Test.exact{+k, +n}:
       +s = Nt.Special.of(k)
       +p = Bool.pick(List<&2, Cd.Step>, Nat.is_eq(Cd.Special.count(s), n), Cd.Special.is(s, x), Nil{})
@@ -794,7 +684,7 @@ def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
       +hp = pick.steps.le(Nat.is_eq(Cd.Special.count(s), n), Cd.Special.is(s, x), Nil{}, Ref.labs(x), special.is.labs(s, x), K.le.of_zero(Ref.labs(x)))
       %Equal.sym(Nat, Steps.labs(Cd.Steps.join(p, c)), Nat.add(Steps.labs(p), Steps.labs(c)), steps.join.labs(p, c)) :
         {Nat.is_le(_, Nat.add(1n, Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y)))) == True{} : Bool}
-      L.le([Steps.labs(p), Steps.labs(c), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}}, (hp, (cell.is.labs(n, k, x), {==})))
+      L.le([Steps.labs(p), Steps.labs(c), Ref.labs(x), Ref.labs(y)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.C{1n}, L.P{L.P{L.V{2n}, L.V{2n}}, L.V{3n}}}, (hp, (By.nat(n, n2 => {Nat.is_le(Steps.labs(Cd.Cell.is(n2, k, x)), Nat.add(1n, Ref.labs(x))) == True{} : Bool}, le.step.one(Ref.labs(x)), +p2 => pick.steps.le(Nat.is_lt(p2, 15n), [Cd.Step.need{Ma.Op.high{}, x, Cd.Ref.const{Cd.Word32.k{4294967215}, Cd.Word32.high{k, U32.or(32, U32.from_nat(1n+p2))}}}], Cd.Never(x), Nat.add(1n, Ref.labs(x)), le.step.one(Ref.labs(x)), L.le([Ref.labs(x)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.C{0n}}, L.P{L.C{1n}, L.V{0n}}, {==}))), {==})))
     case Nt.Test.is_pair{}:
       le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.pair{_}:
@@ -808,7 +698,7 @@ def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
     case Nt.Test.is_lab{}:
       le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.lab{_}:
-      le.step.lab(Ref.labs(x), Ref.labs(y))
+      L.le([Ref.labs(x), Ref.labs(y)], Nil{}, L.P{L.P{L.V{0n}, L.C{1n}}, L.C{0n}}, L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}}, {==})
     case Nt.Test.same{}:
       le.step.xy(Ref.labs(x), Ref.labs(y))
     case Nt.Test.rfl{}:
@@ -822,11 +712,17 @@ def test.steps.labs(o: Nt.Test, +x: Cd.Ref, +y: Cd.Ref) ->
     case Nt.Test.small{}:
       le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.bits{}:
-      le.step.bits(Ref.labs(x), Ref.labs(y))
+      L.le([Ref.labs(x), Ref.labs(y)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.P{L.V{1n}, L.C{0n}}, L.C{0n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
     case Nt.Test.num{_}:
       le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.rel{+r}:
-      rel.steps.labs(r, x, y)
+      match r:
+        case Nt.Rel.eq{}:
+          le.step.xy(Ref.labs(x), Ref.labs(y))
+        case Nt.Rel.lt{}:
+          le.step.xy(Ref.labs(x), Ref.labs(y))
+        case Nt.Rel.bit{}:
+          le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.ptr{}:
       le.step.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Test.data{}:
@@ -848,7 +744,7 @@ def prim.calc.labs(p: Nt.Prim, +x: Cd.Ref, +y: Cd.Ref) ->
     case Nt.Prim.nat_mul{}:
       le.xy(Ref.labs(x), Ref.labs(y))
     case Nt.Prim.nat_double{}:
-      le.xx(Ref.labs(x), Ref.labs(y))
+      L.le([Ref.labs(x), Ref.labs(y)], Nil{}, L.P{L.V{0n}, L.V{0n}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
     case Nt.Prim.nat_pred{}:
       le.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Prim.nat_div{}:
@@ -890,7 +786,7 @@ def prim.calc.labs(p: Nt.Prim, +x: Cd.Ref, +y: Cd.Ref) ->
     case Nt.Prim.u32_from_nat{}:
       le.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Prim.u32_fit{_}:
-      le.x00(Ref.labs(x), Ref.labs(y))
+      L.le([Ref.labs(x), Ref.labs(y)], Nil{}, L.P{L.V{0n}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, {==})
     case Nt.Prim.word_u32{_}:
       le.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Prim.word_nat{_}:
@@ -901,98 +797,6 @@ def prim.calc.labs(p: Nt.Prim, +x: Cd.Ref, +y: Cd.Ref) ->
       le.x0(Ref.labs(x), Ref.labs(y))
     case Nt.Prim.f32{_}:
       le.xy(Ref.labs(x), Ref.labs(y))
-
-def op.calc.labs(o: Nt.Op, +x: Cd.Ref, +y: Cd.Ref) ->
-  {Nat.is_le(Calc.labs(Cd.Op.calc(o, x, y)), Nat.add(Nat.add(Ref.labs(x), Ref.labs(x)), Ref.labs(y))) == True{} : Bool}:
-  match o:
-    case Nt.Op.q1{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.succ{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.cons{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.snoc{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.to_u32{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.label{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.build{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.odd{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.data{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.prim{+p}:
-      prim.calc.labs(p, x, y)
-    case Nt.Op.move{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.adr{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.fwd{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.size{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.plus{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.minus{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.at{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.span{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.add{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.sub{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.half{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.words{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.slot{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.left{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.right{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.from{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.count{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.arr{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.num{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.mul{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.u32_of_num{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.share{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.keep{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.own{}:
-      le.xy(Ref.labs(x), Ref.labs(y))
-    case Nt.Op.fresh{}:
-      le.x0(Ref.labs(x), Ref.labs(y))
-
-def special.field.labs(s: Nt.Special, i: Nat, +x: Cd.Ref) ->
-  {Calc.labs(Cd.Special.field(s, i, x)) == Ref.labs(x) : Nat}:
-  match s i:
-    case Nt.Special.succ{} _:
-      K.add.zero(Ref.labs(x))
-    case Nt.Special.wcon{} 0n:
-      K.add.zero(Ref.labs(x))
-    case Nt.Special.wcon{} 1n+_:
-      K.add.zero(Ref.labs(x))
-    case Nt.Special.zero{} _:
-      K.add.zero(Ref.labs(x))
-    case Nt.Special.wnil{} _:
-      K.add.zero(Ref.labs(x))
-    case Nt.Special.u32{} _:
-      K.add.zero(Ref.labs(x))
-    case Nt.Special.none{} _:
-      K.add.zero(Ref.labs(x))
 
 def load.put.labs(+x: Cd.Ref, +i: Nat, +d: Nat, +r: Cd.Out) ->
   {Out.labs(Cd.Load.put(x, i, d, r)) == Nat.add(Ref.labs(x), Out.labs(r)) : Nat}:
@@ -1011,7 +815,7 @@ def field.put.some(+s0: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
   +eg : {Out.labs(g) == Nat.add(Ref.labs(x), Out.labs(r)) : Nat} =
     Equal.trans(Nat, Out.labs(g), Out.labs(cell), Nat.add(Ref.labs(x), Out.labs(r)), go.labs(Cd.Out.count(r), cell), ecell)
   +ec : {Out.labs(c) == Nat.add(Ref.labs(x), Nat.add(Ref.labs(x), Out.labs(r))) : Nat} =
-    %special.field.labs(s0, i, x) : {Out.labs(c) == Nat.add(_, Nat.add(Ref.labs(x), Out.labs(r))) : Nat}
+    %{\{Nt.Special.succ: _ => K.add.zero(Ref.labs(x)); \{Nt.Special.wcon: \{Zero: K.add.zero(Ref.labs(x)); \{Succ: _ => K.add.zero(Ref.labs(x)); \{}}}; \{Nt.Special.zero: _ => K.add.zero(Ref.labs(x)); \{Nt.Special.wnil: _ => K.add.zero(Ref.labs(x)); \{Nt.Special.u32: _ => K.add.zero(Ref.labs(x)); \{Nt.Special.none: _ => K.add.zero(Ref.labs(x)); \{}}}}}}} : @s2: Nt.Special -> @i2: Nat -> {Calc.labs(Cd.Special.field(s2, i2, x)) == Ref.labs(x) : Nat}}(s0, i) : {Out.labs(c) == Nat.add(_, Nat.add(Ref.labs(x), Out.labs(r))) : Nat}
     %eg : {Out.labs(c) == Nat.add(Calc.labs(Cd.Special.field(s0, i, x)), _) : Nat}
     calc.put.labs(Cd.Special.field(s0, i, x), d, g)
   +et : {Out.labs(Cd.Test(Ma.Op.kind{}, x, Cd.Packed(), Cd.Out.count(cell), c)) ==
@@ -1082,7 +886,7 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
           {Nat.is_le(_, Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
         %Equal.sym(Nat, Ref.labs(Cd.Exp.ref(x, False{}, t)), Exp.ref.labs(x), exp.ref.labs(x, False{}, t)) :
           {Nat.is_le(Nat.add(_, Out.labs(r)), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
-        L.le([Exp.ref.labs(x), Exp.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, (exp.ref.le(x), {==}))
+        L.le([Exp.ref.labs(x), Exp.labs(x), Out.labs(r)], [L.F{L.V{0n}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, ({\{Nt.Exp.loc: _ => {==}; \{Nt.Exp.imm: +w2 => K.le.refl(Wd.labs(w2)); \{Nt.Exp.reg: _ => {==}; \{Nt.Exp.load: +x2 => _ => K.le.of_zero(Exp.labs(x2)); \{Nt.Exp.field: _ => +x2 => _ => K.le.of_zero(Nat.add(Exp.labs(x2), Nat.mul(3n, Exp.ref.labs(x2)))); \{Nt.Exp.byte: +x2 => +y2 => K.le.of_zero(Nat.add(Exp.labs(x2), Nat.add(Exp.labs(y2), Nat.add(Exp.ref.labs(x2), Exp.ref.labs(y2))))); \{Nt.Exp.op: _ => +x2 => +y2 => K.le.of_zero(Nat.add(Exp.labs(x2), Nat.add(Exp.labs(y2), Nat.add(Nat.add(Exp.ref.labs(x2), Exp.ref.labs(x2)), Exp.ref.labs(y2))))); \{Nt.Exp.if: +o3 => +x2 => +y2 => +a2 => +b2 => K.le.of_zero(Nat.add(Test.labs(o3), Nat.add(Nat.add(Nat.add(Exp.ref.labs(x2), Exp.ref.labs(x2)), Exp.ref.labs(y2)), Nat.add(Exp.labs(x2), Nat.add(Exp.labs(y2), Nat.add(Exp.labs(a2), Exp.labs(b2))))))); \{}}}}}}}}} : @e2: Nt.Exp -> {Nat.is_le(Exp.ref.labs(e2), Exp.labs(e2)) == True{} : Bool}}(x), {==}))
       +eo2 : {Out.labs(o2) == Out.labs(r) : Nat} = load.put.labs(Cd.Ref.local{t}, i, d, r)
       +h2 : {Nat.is_le(Out.labs(Cd.Exp.put(x, t, t, o2)), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool} =
         %eo2 :
@@ -1145,7 +949,7 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
           {Nat.is_le(Calc.labs(c), Nat.add(Nat.add(_, _), Exp.ref.labs(y))) == True{} : Bool}
         %exp.ref.labs(y, ok, u) :
           {Nat.is_le(Calc.labs(c), Nat.add(Nat.add(Ref.labs(rx), Ref.labs(rx)), _)) == True{} : Bool}
-        op.calc.labs(op, rx, ry)
+        {\{Nt.Op.q1: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.succ: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.cons: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.snoc: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.to_u32: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.label: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.build: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.odd: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.data: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.prim: +p2 => prim.calc.labs(p2, rx, ry); \{Nt.Op.move: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.adr: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.fwd: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.size: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.plus: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.minus: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.at: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.span: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.add: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.sub: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.half: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.words: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.slot: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.left: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.right: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.from: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.count: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.arr: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.num: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.mul: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.u32_of_num: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.share: le.x0(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.keep: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.own: le.xy(Ref.labs(rx), Ref.labs(ry)); \{Nt.Op.fresh: le.x0(Ref.labs(rx), Ref.labs(ry)); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o4: Nt.Op -> {Nat.is_le(Calc.labs(Cd.Op.calc(o4, rx, ry)), Nat.add(Nat.add(Ref.labs(rx), Ref.labs(rx)), Ref.labs(ry))) == True{} : Bool}}(op)
       +hq : {Nat.is_le(Out.labs(q), Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)), Out.labs(r))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(q), Nat.add(Calc.labs(c), Out.labs(r)), calc.put.labs(c, d, r)) :
           {Nat.is_le(_, Nat.add(Nat.add(Nat.add(Exp.ref.labs(x), Exp.ref.labs(x)), Exp.ref.labs(y)), Out.labs(r))) == True{} : Bool}
@@ -1421,93 +1225,6 @@ def cell.fields.two(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out) ->
     Nat.add(Exps.labs([x, y]), Out.labs(r))) == True{} : Bool}:
   L.le([Out.labs(Cd.Args.two(Ma.Op.cell_two{}, x, y, 0n, i, r)), Exp.arg.labs(x), Exp.arg.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.P{L.V{2n}, L.C{0n}}}, L.V{3n}}, (args.two.labs(Ma.Op.cell_two{}, x, y, 0n, i, r), {==}))
 
-def cell.fields.labs(ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
-  {Nat.is_le(Out.labs(Cd.Cell.fields(ty, es, i, r)), Nat.add(Exps.labs(es), Out.labs(r))) == True{} : Bool}:
-  match ty es:
-    case Nt.Cell.pair{Bk.Quan.Q0{}} Con{+x, Con{+y, Nil{}}}:
-      +u = Cd.Exp.next(x, False{}, i)
-      +o1 = Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)
-      +o2 = Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, o1)
-      +eo1 : {Out.labs(o1) == Nat.add(Exp.ref.labs(x), Out.labs(r)) : Nat} =
-        %exp.ref.labs(x, False{}, i) :
-          {Out.labs(o1) == Nat.add(_, Out.labs(r)) : Nat}
-        put.labs(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)
-      +eo2 : {Out.labs(o2) == Nat.add(Nat.add(Exp.ref.labs(y), 0n), Nat.add(Exp.ref.labs(x), Out.labs(r))) : Nat} =
-        %exp.ref.labs(y, True{}, u) :
-          {Out.labs(o2) == Nat.add(Nat.add(_, 0n), Nat.add(Exp.ref.labs(x), Out.labs(r))) : Nat}
-        %eo1 : {Out.labs(o2) == Nat.add(Nat.add(Ref.labs(Cd.Exp.ref(y, True{}, u)), 0n), _) : Nat}
-        put.labs(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, o1)
-      +ho2 : {Nat.is_le(Out.labs(o2), Nat.add(Exp.ref.labs(y), Nat.add(Exp.ref.labs(x), Out.labs(r)))) == True{} : Bool} =
-        %Equal.sym(Nat, Out.labs(o2), Nat.add(Nat.add(Exp.ref.labs(y), 0n), Nat.add(Exp.ref.labs(x), Out.labs(r))), eo2) :
-          {Nat.is_le(_, Nat.add(Exp.ref.labs(y), Nat.add(Exp.ref.labs(x), Out.labs(r)))) == True{} : Bool}
-        L.le([Exp.ref.labs(y), Exp.ref.labs(x), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
-      +ny = Cd.Exp.need(y, True{}, u, o2)
-      L.le([Out.labs(Cd.Exp.need(x, False{}, i, ny)), Out.labs(ny), Out.labs(o2), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
-         L.F{L.V{1n}, L.P{L.V{5n}, L.V{2n}}},
-         L.F{L.V{2n}, L.P{L.V{6n}, L.P{L.V{4n}, L.V{7n}}}}], L.V{0n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.P{L.V{5n}, L.V{6n}}, L.C{0n}}}, L.V{7n}}, (exp.need.labs(x, False{}, i, ny), (exp.need.labs(y, True{}, u, o2), (ho2, {==}))))
-    case Nt.Cell.pair{Bk.Quan.Q1{}} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.pair{Bk.Quan.Q2{}} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.ctor{_, _} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.con{} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.fun{} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.exp{} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.frame{} Con{+x, Con{+y, Nil{}}}:
-      cell.fields.two(x, y, i, r)
-    case Nt.Cell.pair{Bk.Quan.Q0{}} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.pair{Bk.Quan.Q1{}} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.pair{Bk.Quan.Q2{}} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.ctor{_, _} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.con{} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.fun{} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.exp{} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.frame{} Nil{}:
-      K.le.refl(Out.labs(r))
-    case Nt.Cell.pair{Bk.Quan.Q0{}} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.pair{Bk.Quan.Q1{}} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.pair{Bk.Quan.Q2{}} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.ctor{_, _} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.con{} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.fun{} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.exp{} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.frame{} Con{+x, Nil{}}:
-      cell.fields.gen([x], i, r)
-    case Nt.Cell.pair{Bk.Quan.Q0{}} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.pair{Bk.Quan.Q1{}} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.pair{Bk.Quan.Q2{}} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.ctor{_, _} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.con{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.fun{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.exp{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-    case Nt.Cell.frame{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(es, i, r)
-
 def cell.put.labs(+t: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Cell.put(t, es, n, r)), Nat.add(Cell.labs(t), Nat.add(Exps.labs(es), Out.labs(r)))) == True{} : Bool}:
   +hd : Cd.Ref = Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(t, False{}, True{})}
@@ -1521,7 +1238,7 @@ def cell.put.labs(+t: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out) ->
       {Nat.is_le(_, Nat.add(Cell.labs(t), Out.labs(r))) == True{} : Bool}
     K.le.refl(Nat.add(Cell.labs(t), Out.labs(r)))
   L.le([Out.labs(Cd.Cell.fields(t, es, n, o)), Out.labs(o), Cell.labs(t), Exps.labs(es), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
-     L.F{L.V{1n}, L.P{L.V{2n}, L.V{4n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, (cell.fields.labs(t, es, n, o), (ho, {==})))
+     L.F{L.V{1n}, L.P{L.V{2n}, L.V{4n}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}, ({\{Nt.Cell.pair: \{Bk.Quan.Q0: \{Con: +x => \{Con: +y => \{Nil: (+u = Cd.Exp.next(x, False{}, n); +o1 = Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, n), 0n, o); +o2 = Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, o1); +eo1 : {Out.labs(o1) == Nat.add(Exp.ref.labs(x), Out.labs(o)) : Nat} = %exp.ref.labs(x, False{}, n) : {Out.labs(o1) == Nat.add(_, Out.labs(o)) : Nat} put.labs(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, n), 0n, o); +eo2 : {Out.labs(o2) == Nat.add(Nat.add(Exp.ref.labs(y), 0n), Nat.add(Exp.ref.labs(x), Out.labs(o))) : Nat} = %exp.ref.labs(y, True{}, u) : {Out.labs(o2) == Nat.add(Nat.add(_, 0n), Nat.add(Exp.ref.labs(x), Out.labs(o))) : Nat} %eo1 : {Out.labs(o2) == Nat.add(Nat.add(Ref.labs(Cd.Exp.ref(y, True{}, u)), 0n), _) : Nat} put.labs(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, o1); +ho2 : {Nat.is_le(Out.labs(o2), Nat.add(Exp.ref.labs(y), Nat.add(Exp.ref.labs(x), Out.labs(o)))) == True{} : Bool} = %Equal.sym(Nat, Out.labs(o2), Nat.add(Nat.add(Exp.ref.labs(y), 0n), Nat.add(Exp.ref.labs(x), Out.labs(o))), eo2) : {Nat.is_le(_, Nat.add(Exp.ref.labs(y), Nat.add(Exp.ref.labs(x), Out.labs(o)))) == True{} : Bool} L.le([Exp.ref.labs(y), Exp.ref.labs(x), Out.labs(o)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==}); +ny = Cd.Exp.need(y, True{}, u, o2); L.le([Out.labs(Cd.Exp.need(x, False{}, n, ny)), Out.labs(ny), Out.labs(o2), Exp.labs(x), Exp.ref.labs(x), Exp.labs(y), Exp.ref.labs(y), Out.labs(o)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}}, L.F{L.V{1n}, L.P{L.V{5n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{6n}, L.P{L.V{4n}, L.V{7n}}}}], L.V{0n}, L.P{L.P{L.P{L.V{3n}, L.V{4n}}, L.P{L.P{L.V{5n}, L.V{6n}}, L.C{0n}}}, L.V{7n}}, (exp.need.labs(x, False{}, n, ny), (exp.need.labs(y, True{}, u, o2), (ho2, {==}))))); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{Bk.Quan.Q1: \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{Bk.Quan.Q2: \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{}}}}; \{Nt.Cell.ctor: _ => _ => \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{Nt.Cell.con: \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{Nt.Cell.fun: \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{Nt.Cell.exp: \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{Nt.Cell.frame: \{Con: +x => \{Con: +y => \{Nil: cell.fields.two(x, y, n, o); \{Con: +z => +rest => cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, n, o); \{}}}; \{Nil: cell.fields.gen([x], n, o); \{}}}; \{Nil: K.le.refl(Out.labs(o)); \{}}}; \{}}}}}}} : @ty2: Nt.Cell -> @es2: List<&2, Nt.Exp> -> {Nat.is_le(Out.labs(Cd.Cell.fields(ty2, es2, n, o)), Nat.add(Exps.labs(es2), Out.labs(o))) == True{} : Bool}}(t, es), (ho, {==})))
 
 def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Ins.code(c, n, r)), Nat.add(Ins.labs(c), Out.labs(r))) == True{} : Bool}:
@@ -1766,18 +1483,6 @@ def ins.code.labs(c: Nt.Ins, +n: Nat, +r: Cd.Out) ->
         {Nat.is_le(_, Out.labs(r)) == True{} : Bool}
       K.le.refl(Out.labs(r))
 
-# Function lists and runtime bound
-# --------------------------------
-
-def fun.labs.le(f: Nt.Fun) -> {Nat.is_le(Body.labs(Cd.Fun.body(f)), Fun.labs(f)) == True{} : Bool}:
-  match f:
-    case Nt.Fun{+g, +n, +c}:
-      +o = Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}})
-      %Equal.sym(Nat, Body.labs(Cd.Out.body(o, g, n)), Out.labs(o), out.body.labs(o, g, n)) :
-        {Nat.is_le(_, Ins.labs(c)) == True{} : Bool}
-      %K.add.zero(Ins.labs(c)) : {Nat.is_le(Out.labs(o), _) == True{} : Bool}
-      ins.code.labs(c, n, Cd.Out{0, n, Nil{}})
-
 def funs.labs.le(fs: List<&2, Nt.Fun>) ->
   {Nat.is_le(Bodies.labs(Ls.Funs.bodies(fs, Nil{})), Funs.labs(fs)) == True{} : Bool}:
   match fs:
@@ -1788,13 +1493,9 @@ def funs.labs.le(fs: List<&2, Nt.Fun>) ->
         Nat.add(Body.labs(Cd.Fun.body(f)), Bodies.labs(Ls.Funs.bodies(rest, Nil{}))),
         bodies.labs.con(Cd.Fun.body(f), Ls.Funs.bodies(rest, Nil{}))) :
         {Nat.is_le(_, Nat.add(Fun.labs(f), Funs.labs(rest))) == True{} : Bool}
-      L.le([Body.labs(Cd.Fun.body(f)), Bodies.labs(Ls.Funs.bodies(rest, Nil{})), Fun.labs(f), Funs.labs(rest)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, (fun.labs.le(f), (funs.labs.le(rest), {==})))
-
-def rt.labs.bound(+y: Rt.Layout) ->
-  {Nat.is_le(Funs.labs(Rt.Runtime.funs.of(y)), 2000n) == True{} : Bool}:
-  {==}
+      L.le([Body.labs(Cd.Fun.body(f)), Bodies.labs(Ls.Funs.bodies(rest, Nil{})), Fun.labs(f), Funs.labs(rest)], [L.F{L.V{0n}, L.V{2n}}, L.F{L.V{1n}, L.V{3n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}, ({\{Nt.Fun: +g => +n => +c => (+o = Cd.Ins.code(c, n, Cd.Out{0, n, Nil{}}); %Equal.sym(Nat, Body.labs(Cd.Out.body(o, g, n)), Out.labs(o), out.body.labs(o, g, n)) : {Nat.is_le(_, Ins.labs(c)) == True{} : Bool}; %K.add.zero(Ins.labs(c)) : {Nat.is_le(Out.labs(o), _) == True{} : Bool}; ins.code.labs(c, n, Cd.Out{0, n, Nil{}})); \{}} : @f2: Nt.Fun -> {Nat.is_le(Body.labs(Cd.Fun.body(f2)), Fun.labs(f2)) == True{} : Bool}}(f), (funs.labs.le(rest), {==})))
 
 def rt.labs.le(+y: Rt.Layout) ->
   {Nat.is_le(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), 2000n) == True{} : Bool}:
   K.le.trans(Bodies.labs(Ls.Funs.bodies(Rt.Runtime.funs.of(y), Nil{})), Funs.labs(Rt.Runtime.funs.of(y)), 2000n,
-    funs.labs.le(Rt.Runtime.funs.of(y)), rt.labs.bound(y))
+    funs.labs.le(Rt.Runtime.funs.of(y)), {==})

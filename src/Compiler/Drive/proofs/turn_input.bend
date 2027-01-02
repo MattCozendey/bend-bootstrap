@@ -15,13 +15,7 @@ import ./rel.bend as R
 import ./tab_kit.bend as K
 import ./tab_made.bend as M
 import ./run_book.bend as B
-
-def bit.same(b: Bool) -> {D.K.bool(b) == Sp.Val.of(Pg.Program.bit(b)) : Cd.Val}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+import ../../../Shared/proofs/split.bend as By
 
 # a number of n bits
 def word.same(n: Nat, w: Word(n)) -> {D.K.word(n, w) == Sp.Val.of(Pg.Program.word(n, w)) : Cd.Val}:
@@ -29,15 +23,8 @@ def word.same(n: Nat, w: Word(n)) -> {D.K.word(n, w) == Sp.Val.of(Pg.Program.wor
     case 0n _:
       {==}
     case 1n+(+p) WCon{+b, +t}:
-      %bit.same(b) : {D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(p, t))}) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{_, D.K.one(Sp.Val.of(Pg.Program.word(p, t)))}) : Cd.Val}
+      %By.bool(b, b2 => {D.K.bool(b2) == Sp.Val.of(Pg.Program.bit(b2)) : Cd.Val}, {==}, {==}) : {D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(p, t))}) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{_, D.K.one(Sp.Val.of(Pg.Program.word(p, t)))}) : Cd.Val}
       %word.same(p, t) : {D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(p, t))}) == D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(b), D.K.one(_)}) : Cd.Val}
-      {==}
-
-def word.term(n: Nat, w: Word(n)) -> R.True(Ks.Val.is_term(D.K.word(n, w))):
-  match n w:
-    case 0n _:
-      {==}
-    case 1n+_ WCon{_, _}:
       {==}
 
 # the list of bytes i in K
@@ -61,7 +48,7 @@ def input(+E: D.Env, i: List<&2, Word(8n)>) -> R.Is(D.Val.den(E, Fs.Bytes.val(i)
       %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, Fs.Bytes.val(rest)), Some{bytes(rest)}, input(E, rest)) :
         R.Is(D.Ctor.den(Pg.Program.name.con(), Cd.Atom.vals.con(Some{D.K.word(8n, b)}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}))), D.K.ctor(Pg.Program.name.con(), ys))
       M.when.mk(Ks.Val.are_terms(ys), u => Some{D.K.ctor(Pg.Program.name.con(), ys)}, D.K.ctor(Pg.Program.name.con(), ys),
-        K.and.i(Ks.Val.is_term(D.K.word(8n, b)), Bool.and(Ks.Val.is_term(bytes(rest)), True{}), word.term(8n, b), K.and.i(Ks.Val.is_term(bytes(rest)), True{}, bytes.term(rest), {==})), {==})
+        K.and.i(Ks.Val.is_term(D.K.word(8n, b)), Bool.and(Ks.Val.is_term(bytes(rest)), True{}), {\{Zero: _ => {==}; \{Succ: _ => \{WCon: _ => _ => {==}; \{}}; \{}}} : @n2: Nat -> @w2: Word(n2) -> R.True(Ks.Val.is_term(D.K.word(n2, w2)))}(8n, b), K.and.i(Ks.Val.is_term(bytes(rest)), True{}, bytes.term(rest), {==})), {==})
 
 def B.input.same(E, i):
   input(E, i)

@@ -45,18 +45,7 @@ def valid(c: Rup.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.
       +h3 = K.and.l(b1 && b2, b3, h2)
       (K.and.r(b1 && b2 && b3, b4, h1), (K.and.r(b1, b2, h3), K.and.r(b1 && b2, b3, h2)))
 
-# In the subset
-# -------------
-
-def session.inside(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
-  Su.Inside(Wm.Wasm.run_session(f, w, i, as, e)):
-  (+m, p) = l
-  (g, q) = p
-  (_, e0) = q
-  %Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(m)), e0) : Su.Inside(Wm.Wasm.run_session(f, _, i, as, e))
-  Su.linked(m, Funs(c), ds, g, valid(c, ds, h), f, i, as, e)
-
 # a_session_is_in_the_subset
 def session(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
   {Wm.Wasm.run_session(f, w, i, as, e) != Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}:
-  Su.inside(Wm.Wasm.run_session(f, w, i, as, e), session.inside(c, ds, w, h, l, f, i, as, e))
+  Su.inside(Wm.Wasm.run_session(f, w, i, as, e), {\{Tuple: +m => \{Tuple: g => \{Tuple: _ => e0 => (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(m)), e0) : Su.Inside(Wm.Wasm.run_session(f, _, i, as, e)); Su.linked(m, Funs(c), ds, g, valid(c, ds, h), f, i, as, e)); \{}}; \{}}; \{}} : @l2: Of(c, w) -> Su.Inside(Wm.Wasm.run_session(f, w, i, as, e))}(l))

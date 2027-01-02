@@ -22,6 +22,7 @@ import ./nums.bend as Nu
 import ./place.bend as Pc
 import ./state.bend as Sa
 import ./does.bend as Do
+import ../../../../Shared/proofs/split.bend as By
 
 # Bounds
 # ------
@@ -31,15 +32,11 @@ import ./does.bend as Do
 def into(-fx: Ex.Wasm.Fixed, -c0: R.Cfg, -c1: R.Cfg, -c2: R.Cfg, +a: Nat, +x: Nat, +q: Nat, pre: R.Goes(fx, c0, c1, a, 1n+x), st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, lq: {Nat.is_le(q, x) == True{} : Bool}) -> R.Goes(fx, c0, c2, a, q):
   R.trans(fx, c0, c1, c2, a, 1n+x, q, pre, R.wide(fx, c1, c2, 1n+x, x, 1n+x, q, R.one(fx, c1, c2, x, st), K.le.refl(1n+x), lq))
 
-def past.le(+q: Nat, +z: Nat, +b: Nat, lq: {Nat.is_le(q, z) == True{} : Bool}) -> {Nat.is_le(Nat.add(b, q), Nat.add(z, b)) == True{} : Bool}:
-  %K.add.comm(b, z) : {Nat.is_le(Nat.add(b, q), _) == True{} : Bool}
-  K.le.mono(b, q, z, lq)
-
 def past(-fx: Ex.Wasm.Fixed, -c0: R.Cfg, -c1: R.Cfg, -c2: R.Cfg, -c3: R.Cfg, +a: Nat, +z: Nat, +b: Nat, +q: Nat, pre: R.Goes(fx, c0, c1, a, 1n+Nat.add(z, b)), st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, lq: {Nat.is_le(q, z) == True{} : Bool},
   g: R.Goes(fx, c2, c3, q, 0n)) -> R.Goes(fx, c0, c3, a, b):
   +x = Nat.add(z, b)
   R.trans(fx, c0, c1, c3, a, 1n+x, b, pre, R.trans(fx, c1, c2, c3, 1n+x, x, b, R.one(fx, c1, c2, x, st),
-    R.wide(fx, c2, c3, Nat.add(b, q), Nat.add(b, 0n), x, b, R.more(fx, c2, c3, q, 0n, b, g), past.le(q, z, b, lq), K.le.add(b, 0n))))
+    R.wide(fx, c2, c3, Nat.add(b, q), Nat.add(b, 0n), x, b, R.more(fx, c2, c3, q, 0n, b, g), (%K.add.comm(b, z) : {Nat.is_le(Nat.add(b, q), _) == True{} : Bool}; K.le.mono(b, q, z, lq)), K.le.add(b, 0n))))
 
 # The engine grants the call
 # --------------------------
@@ -106,16 +103,9 @@ def refuse(+r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c0: R.Cfg, -c1: R.Cfg, +a: 
   eg: {Wm.Wasm.grants.call(cs, 2n+List.length(&2, Ex.Wasm.Frame, callers)) == False{} : Bool}, pre: R.Goes(fx, c0, c1, a, 1n+x), st: {R.Cfg.step(fx, c1) == R.Cfg.off{R.End.refused{}, s, ds} : R.Cfg}) -> Do.Does(r, k, fx, c0, a, o, n, callers, cs):
   Do.any(r, k, fx, c0, a, o, n, callers, cs, (small.if(Do.Holds(cs), cs, 2n+List.length(&2, Ex.Wasm.Frame, callers), l, {==}, eg), (s, (ds, into(fx, c0, c1, R.Cfg.off{R.End.refused{}, s, ds}, a, x, 0n, pre, st, K.le.of_zero(x))))))
 
-def next.if(b: Bool, +cs: Do.Asks(), e: {Do.Holds(cs) == b : Bool}) -> Do.Keeps(cs, List.drop(&2, Nat, cs, 1n)):
-  match b:
-    case True{}:
-      Inr{Ca.holds.next(cs, Pg.Program.frames(), e)}
-    case False{}:
-      Inl{e}
-
 # the engine's answers after a call
 def next(+cs: Do.Asks()) -> Do.Keeps(cs, List.drop(&2, Nat, cs, 1n)):
-  next.if(Do.Holds(cs), cs, {==})
+  By.bool.of(Do.Holds(cs), b => Do.Keeps(cs, List.drop(&2, Nat, cs, 1n)), e => Inr{Ca.holds.next(cs, Pg.Program.frames(), e)}, e => Inl{e})
 
 # Frames
 # ------
@@ -132,26 +122,19 @@ def frames.same(+x: Nat, +d: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(x, d) == True{
 def frames.few(+x: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(Nat.add(x, 2n+c), m) == True{} : Bool}) -> {Nat.is_le(2n+c, m) == True{} : Bool}:
   K.le.trans(2n+c, Nat.add(x, 2n+c), m, Co.add.r(x, 2n+c), h)
 
-# A tail call
-# -----------
-
-def tail.of(r: Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R.Cfg, +a: Nat, +x: Nat, +q: Nat, +o: Ms.Out, +n: Nu.Nums, +callers: Do.Frames(), +cs: Do.Asks(),
-  pre: R.Goes(fx, c0, c1, a, 1n+x), st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, i: R.Goes(fx, c0, c2, a, q), h: Do.Does(r, p, fx, c2, q, o, n, callers, cs)) -> Do.Does(r, 1n+p, fx, c0, a, o, n, callers, cs):
+# the next function has the fuel p, and gives its result to the same caller
+def tail(+r: Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R.Cfg, +a: Nat, +x: Nat, +q: Nat, +o: Ms.Out, +n: Nu.Nums, +callers: Do.Frames(), +cs: Do.Asks(),
+  +pre: R.Goes(fx, c0, c1, a, 1n+x), +st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, +lq: {Nat.is_le(q, x) == True{} : Bool}, h: Do.Does(r, p, fx, c2, q, o, n, callers, cs)) -> Do.Does(r, 1n+p, fx, c0, a, o, n, callers, cs):
   match r:
     case Nt.Res.ret{+w, +s}:
-      Do.ret.step(fx, c0, c2, a, q, o, n, callers, cs, w, s, i, h)
+      Do.ret.step(fx, c0, c2, a, q, o, n, callers, cs, w, s, into(fx, c0, c1, c2, a, x, q, pre, st, lq), h)
     case Nt.Res.trap{}:
-      Do.traps.step(fx, c0, c2, a, q, cs, i, h)
+      Do.traps.step(fx, c0, c2, a, q, cs, into(fx, c0, c1, c2, a, x, q, pre, st, lq), h)
     case Nt.Res.wrong{}:
       Unit{}
     case Nt.Res.more{}:
       match h:
         case Inl{y}:
-          Inl{Do.refuse.step(fx, c0, c2, a, q, cs, i, y)}
+          Inl{Do.refuse.step(fx, c0, c2, a, q, cs, into(fx, c0, c1, c2, a, x, q, pre, st, lq), y)}
         case Inr{y}:
           Inr{R.long(1n+p, fx, c0, c1, a, 1n+x, pre, (%Equal.sym(R.Cfg, R.Cfg.step(fx, c1), c2, st) : {R.Cfg.is_on(R.Cfg.steps(p, fx, _)) == True{} : Bool}; y : R.Long(1n+p, fx, c1)))}
-
-# the next function has the fuel p, and gives its result to the same caller
-def tail(+r: Nt.Res, +p: Nat, +fx: Ex.Wasm.Fixed, +c0: R.Cfg, +c1: R.Cfg, +c2: R.Cfg, +a: Nat, +x: Nat, +q: Nat, +o: Ms.Out, +n: Nu.Nums, +callers: Do.Frames(), +cs: Do.Asks(),
-  +pre: R.Goes(fx, c0, c1, a, 1n+x), +st: {R.Cfg.step(fx, c1) == c2 : R.Cfg}, +lq: {Nat.is_le(q, x) == True{} : Bool}, h: Do.Does(r, p, fx, c2, q, o, n, callers, cs)) -> Do.Does(r, 1n+p, fx, c0, a, o, n, callers, cs):
-  tail.of(r, p, fx, c0, c1, c2, a, x, q, o, n, callers, cs, pre, st, into(fx, c0, c1, c2, a, x, q, pre, st, lq), h)

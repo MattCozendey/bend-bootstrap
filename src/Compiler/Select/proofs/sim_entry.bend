@@ -17,6 +17,7 @@ import ./sim_pt.bend as Sp
 import ./sim_arm.bend as Sm
 import ./sim_open.bend as Op
 import ./sim_atoms.bend as Sa
+import ../../../Shared/proofs/split.bend as By
 
 # Words that hold a list of trees
 # -------------------------------
@@ -93,9 +94,6 @@ def drop.get(+ls: List<&2, Nt.Wd>, +i: Nat, +w: Nt.Wd, +more: List<&2, Nt.Wd>, e
   %Equal.sym(List<&2, Nt.Wd>, Wds.drop(ls, i), Con{w, more}, e) : {Wds.head(_) == Some{w} : Maybe<&2, Nt.Wd>}
   {==}
 
-def drop.next(+ls: List<&2, Nt.Wd>, +i: Nat, +w: Nt.Wd, +more: List<&2, Nt.Wd>, e: {Wds.drop(ls, i) == Con{w, more} : List<&2, Nt.Wd>}) -> {Wds.drop(ls, 1n+i) == more : List<&2, Nt.Wd>}:
-  Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, y => Wds.rest(y), Wds.drop(ls, i), Con{w, more}, e)
-
 # Environments
 # ------------
 
@@ -152,33 +150,12 @@ def rel.of(+vs: Fl.Val, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +h: Ss.Here
 def Locs(+vs: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
   Gc.And(Each(vs, Sl.Exp.locs(Fl.Val.length(vs), i, Nil{}), ls, h), Gc.And(Se.Exp.holds(Nt.Exp.loc{Nat.add(Fl.Val.length(vs), i)}, zk, ls, h), {List.length(&2, Nt.Wd, ws) == 1n+Fl.Val.length(vs) : Nat}))
 
-def locs.last(+i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, all: Head(h, zk, Gc.Tree.nil{}, ws)) -> Locs(Fl.Val.nil{}, i, ls, h, zk, ws):
-  match all:
-    case Tuple{+w, Tuple{+more, Tuple{+q, Tuple{hw, hs}}}}:
-      (Unit{}, ((w, (drop.get(ls, i, w, more, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w, more}, e, q)), hw)),
-        (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more}, q) : {List.length(&2, Nt.Wd, _) == 1n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, hs)) : {1n+List.length(&2, Nt.Wd, _) == 1n : Nat}; {==})))
-
-def locs.step(+u: Fl.Val, +rest: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == Con{w, more} : List<&2, Nt.Wd>}, q: {ws == Con{w, more} : List<&2, Nt.Wd>}, hw: Ss.Here.holds(h, Re.Tree.of(u), w), next: Locs(rest, 1n+i, ls, h, zk, more)) ->
-  Locs(Fl.Val.con{u, rest}, i, ls, h, zk, ws):
-  match next:
-    case Tuple{each, Tuple{hk, len}}:
-      (((w, (drop.get(ls, i, w, more, e), hw)), each), ((%K.add.succ(Fl.Val.length(rest), i) : Se.Exp.holds(Nt.Exp.loc{_}, zk, ls, h); hk),
-        (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more}, q) : {List.length(&2, Nt.Wd, _) == 2n+Fl.Val.length(rest) : Nat}; Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Nt.Wd, more), 1n+Fl.Val.length(rest), len))))
-
-def locs.con(+u: Fl.Val, +rest: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, all: Head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws),
-  next: @+more: List<&2, Nt.Wd> -> {Wds.drop(ls, 1n+i) == more : List<&2, Nt.Wd>} -> Ss.Here.all(h, Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), more) -> Locs(rest, 1n+i, ls, h, zk, more)) -> Locs(Fl.Val.con{u, rest}, i, ls, h, zk, ws):
-  match all:
-    case Tuple{+w, Tuple{+more, Tuple{+q, Tuple{hw, hs}}}}:
-      locs.step(u, rest, i, ls, h, zk, ws, w, more, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w, more}, e, q), q, hw,
-        next(more, drop.next(ls, i, w, more, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w, more}, e, q)), hs))
-
 def locs.each(vs: Fl.Val, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +e: {Wds.drop(ls, i) == ws : List<&2, Nt.Wd>}, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), all: Ss.Here.all(h, Re.Trees.append(Re.Val.tree(vs, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws)) -> Locs(vs, i, ls, h, zk, ws):
   match vs:
     case Fl.Val.con{+u, +rest}:
-      locs.con(u, rest, i, ls, h, zk, ws, e, head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws, all),
-        +more => e2 => hs => locs.each(rest, 1n+i, ls, h, zk, more, e2, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good), hs))
+      {\{Tuple: +w2 => \{Tuple: +more3 => \{Tuple: +q2 => \{Tuple: hw2 => hs3 => {\{Tuple: each => \{Tuple: hk => len => (((w2, (drop.get(ls, i, w2, more3, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w2, more3}, e, q2)), hw2)), each), ((%K.add.succ(Fl.Val.length(rest), i) : Se.Exp.holds(Nt.Exp.loc{_}, zk, ls, h); hk), (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w2, more3}, q2) : {List.length(&2, Nt.Wd, _) == 2n+Fl.Val.length(rest) : Nat}; Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Nt.Wd, more3), 1n+Fl.Val.length(rest), len)))); \{}}; \{}} : @next2: Locs(rest, 1n+i, ls, h, zk, more3) -> Locs(Fl.Val.con{u, rest}, i, ls, h, zk, ws)}(locs.each(rest, 1n+i, ls, h, zk, more3, Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, y => Wds.rest(y), Wds.drop(ls, i), Con{w2, more3}, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w2, more3}, e, q2)), K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good), hs3)); \{}}; \{}}; \{}}; \{}} : @all3: Head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws) -> Locs(Fl.Val.con{u, rest}, i, ls, h, zk, ws)}(head(h, Re.Tree.of(u), Re.Trees.append(Re.Val.tree(rest, True{}), Gc.Tree.con{zk, Gc.Tree.nil{}}), ws, all))
     case Fl.Val.nil{}:
-      locs.last(i, ls, h, zk, ws, e, head(h, zk, Gc.Tree.nil{}, ws, all))
+      {\{Tuple: +w => \{Tuple: +more2 => \{Tuple: +q => \{Tuple: hw => hs2 => (Unit{}, ((w, (drop.get(ls, i, w, more2, Equal.trans(List<&2, Nt.Wd>, Wds.drop(ls, i), ws, Con{w, more2}, e, q)), hw)), (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w, more2}, q) : {List.length(&2, Nt.Wd, _) == 1n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more2, Nil{}, end(h, more2, hs2)) : {1n+List.length(&2, Nt.Wd, _) == 1n : Nat}; {==}))); \{}}; \{}}; \{}}; \{}} : @all2: Head(h, zk, Gc.Tree.nil{}, ws) -> Locs(Fl.Val.nil{}, i, ls, h, zk, ws)}(head(h, zk, Gc.Tree.nil{}, ws, all))
     case Fl.Val.lab{_}:
       K.ff(Locs(vs, i, ls, h, zk, ws), good)
     case Fl.Val.rfl{}:
@@ -264,17 +241,12 @@ def tree.at(zs: Gc.Tree, i: Nat) -> {Hp.Tree.at(zs, i) == Trees.head(Trees.drop(
       %Equal.sym(Gc.Tree, Trees.drop(zs, 1n+j), zs, tree.nil(j, zs, {==})) : {None{} == Trees.head(_) : Maybe<&2, Gc.Tree>}
       {==}
 
-def tree.get(+zs: Gc.Tree, +i: Nat, +z: Gc.Tree, +more: Gc.Tree, e: {Trees.drop(zs, i) == Gc.Tree.con{z, more} : Gc.Tree}) -> {Hp.Tree.at(zs, i) == Some{z} : Maybe<&2, Gc.Tree>}:
-  %Equal.sym(Maybe<&2, Gc.Tree>, Hp.Tree.at(zs, i), Trees.head(Trees.drop(zs, i)), tree.at(zs, i)) : {_ == Some{z} : Maybe<&2, Gc.Tree>}
-  %Equal.sym(Gc.Tree, Trees.drop(zs, i), Gc.Tree.con{z, more}, e) : {Trees.head(_) == Some{z} : Maybe<&2, Gc.Tree>}
-  {==}
-
 # the values vs are in the cell of the local l, from its word i on
 def loads.each(vs: Fl.Val, +l: Nat, +i: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +g: {Nt.Wds.get(ls, l) == Some{w} : Maybe<&2, Nt.Wd>}, +solid: {Ah.Cell.is_solid(t) == True{} : Bool}, +holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w),
   +e: {Trees.drop(zs, i) == Re.Val.tree(vs, True{}) : Gc.Tree}, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{}))) -> Each(vs, Sl.Exp.loads(Fl.Val.length(vs), l, i), ls, h):
   match vs:
     case Fl.Val.con{+u, +rest}:
-      ((w, (t, (d, (zs, (g, (solid, (holds, tree.get(zs, i, Re.Tree.of(u), Re.Val.tree(rest, True{}), e)))))))),
+      ((w, (t, (d, (zs, (g, (solid, (holds, (%Equal.sym(Maybe<&2, Gc.Tree>, Hp.Tree.at(zs, i), Trees.head(Trees.drop(zs, i)), tree.at(zs, i)) : {_ == Some{Re.Tree.of(u)} : Maybe<&2, Gc.Tree>}; %Equal.sym(Gc.Tree, Trees.drop(zs, i), Gc.Tree.con{Re.Tree.of(u), Re.Val.tree(rest, True{})}, e) : {Trees.head(_) == Some{Re.Tree.of(u)} : Maybe<&2, Gc.Tree>}; {==})))))))),
         loads.each(rest, l, 1n+i, ls, h, w, t, d, zs, g, solid, holds, Equal.cong(Gc.Tree, Gc.Tree, y => Trees.rest(y), Trees.drop(zs, i), Gc.Tree.con{Re.Tree.of(u), Re.Val.tree(rest, True{})}, e), K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(rest, Re.Place.held{}), good)))
     case Fl.Val.nil{}:
       Unit{}
@@ -363,102 +335,27 @@ def exp.each(vs: Fl.Val, +f: Nt.Fn, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +w: Nt.Wd
     case Fl.Val.exp{_, _}:
       K.ff(Each(vs, Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n), ls, h), good)
 
-# The four ways
-# -------------
-
-def run.point(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), each: Locs(vs, 0n, ws, h, Re.Frames.tree(fs), ws)) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Exp.locs(Fl.Val.length(vs), 0n, Nil{})), Nt.Exp.loc{Fl.Val.length(vs)}, 1n+Fl.Val.length(vs), ws, h, vs, fs}, room):
-  match each:
-    case Tuple{each, Tuple{hk, len}}:
-      (live, (space, (len, (rel.of(vs, Sl.Exp.locs(Fl.Val.length(vs), 0n, Nil{}), ws, h, good, each), ((%K.add.zero(Fl.Val.length(vs)) : Se.Exp.holds(Nt.Exp.loc{_}, Re.Frames.tree(fs), ws, h); hk), (good, gf))))))
-
 def Two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, y => Gc.And({ws == [w, y] : List<&2, Nt.Wd>}, Gc.And(Ss.Here.holds(h, z1, w), Ss.Here.holds(h, z2, y)))))
-
-def two.eq(+ws: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, +more: List<&2, Nt.Wd>, +rest: List<&2, Nt.Wd>, q: {ws == Con{w, more} : List<&2, Nt.Wd>}, q2: {more == Con{y, rest} : List<&2, Nt.Wd>}, q3: {rest == Nil{} : List<&2, Nt.Wd>}) -> {ws == [w, y] : List<&2, Nt.Wd>}:
-  %q3 : {ws == Con{w, Con{y, _}} : List<&2, Nt.Wd>}
-  %q2 : {ws == Con{w, _} : List<&2, Nt.Wd>}
-  q
-
-def two.of(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more: List<&2, Nt.Wd>, q: {ws == Con{w, more} : List<&2, Nt.Wd>}, a: Ss.Here.holds(h, z1, w), b: Head(h, z2, Gc.Tree.nil{}, more)) -> Two(h, z1, z2, ws):
-  match b:
-    case Tuple{+y, Tuple{+rest, Tuple{q2, Tuple{hy, no}}}}:
-      (w, (y, (two.eq(ws, w, y, more, rest, q, q2, end(h, rest, no)), (a, hy))))
 
 def two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Head(h, z1, Gc.Tree.con{z2, Gc.Tree.nil{}}, ws)) -> Two(h, z1, z2, ws):
   match i:
     case Tuple{+w, Tuple{+more, Tuple{q, Tuple{a, b}}}}:
-      two.of(h, z1, z2, ws, w, more, q, a, head(h, z2, Gc.Tree.nil{}, more, b))
-
-def exp.point(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), i: Two(h, Re.Tree.of(Fl.Val.exp{f, vs}), Re.Frames.tree(fs), ws)) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n)), Nt.Exp.loc{1n}, 2n, ws, h, vs, fs}, room):
-  match i:
-    case Tuple{+w, Tuple{+y, Tuple{q, Tuple{a, b}}}}:
-      %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n)), Nt.Exp.loc{1n}, 2n, _, h, vs, fs}, room)
-      (live, (space, ({==}, (rel.of(vs, Sl.Exp.loads(Fl.Val.length(vs), 0n, 1n), [w, y], h, good, exp.each(vs, f, [w, y], h, w, {==}, a, good)), ((y, ({==}, b)), (good, gf))))))
-
-def frame.point.of(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +v: Fl.Val, +hs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +good: Ss.T(Re.Val.is_good(Fl.Val.con{v, hs}, Re.Place.held{})), a: Ss.Here.holds(h, Re.Tree.of(v), w), +b: Ss.Here.holds(h, Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), y)) ->
-  Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, [w, y], h, Fl.Val.con{v, hs}, fs}, room):
-  (live, (space, ({==}, (rel.of(Fl.Val.con{v, hs}, Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n), [w, y], h, good,
-      ((w, ({==}, a)), loads.each(hs, 1n, 2n, [w, y], h, y, Nt.Cell.frame{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(hs), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(hs, True{})}}, {==}, {==}, b, {==}, K.and.r(Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(hs, Re.Place.held{}), good)))),
-    ((y, (Nt.Cell.frame{}, (False{}, (Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(hs), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(hs, True{})}}, ({==}, ({==}, (b, {==}))))))), (good, gf))))))
-
-def frame.point(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +v: Fl.Val, +hs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(Fl.Val.con{v, hs}, Re.Place.held{})), i: Two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws)) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, ws, h, Fl.Val.con{v, hs}, fs}, room):
-  match i:
-    case Tuple{+w, Tuple{+y, Tuple{q, Tuple{a, b}}}}:
-      %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, _, h, Fl.Val.con{v, hs}, fs}, room)
-      frame.point.of(x, room, h, live, space, fs, gf, f, v, hs, w, y, good, a, b)
+      {\{Tuple: +y => \{Tuple: +rest => \{Tuple: q2 => \{Tuple: hy => no => (w, (y, ((%end(h, rest, no) : {ws == Con{w, Con{y, _}} : List<&2, Nt.Wd>}; %q2 : {ws == Con{w, _} : List<&2, Nt.Wd>}; q), (a, hy)))); \{}}; \{}}; \{}}; \{}} : @b2: Head(h, z2, Gc.Tree.nil{}, more) -> Two(h, z1, z2, ws)}(head(h, z2, Gc.Tree.nil{}, more, b))
 
 # the words after the argument of a function
 def Flag(+d: Bool, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
   Hp.Ex(Nt.Wd, k0 => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{k0, more} : List<&2, Nt.Wd>}, Gc.And({2n+List.length(&2, Nt.Wd, ws) == Sl.Fun.words(d) : Nat}, Ss.Here.holds(h, zk, k0)))))
-
-def flag.live(+h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Head(h, zk, Gc.Tree.nil{}, ws)) -> Flag(False{}, h, zk, ws):
-  match i:
-    case Tuple{+k0, Tuple{+more, Tuple{+q, Tuple{a, b}}}}:
-      (k0, (more, (q, ((%Equal.sym(List<&2, Nt.Wd>, ws, Con{k0, more}, q) : {2n+List.length(&2, Nt.Wd, _) == 3n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, b)) : {3n+List.length(&2, Nt.Wd, _) == 3n : Nat}; {==}), a))))
-
-def flag.dead(+h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Two(h, zk, Gc.Tree.leaf{Nt.Wd.nil{}}, ws)) -> Flag(True{}, h, zk, ws):
-  match i:
-    case Tuple{+k0, Tuple{+y, Tuple{+q, Tuple{a, _}}}}:
-      (k0, ([y], (q, ((%Equal.sym(List<&2, Nt.Wd>, ws, [k0, y], q) : {2n+List.length(&2, Nt.Wd, _) == 4n : Nat}; {==}), a))))
-
-def flag(d: Bool, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, all: Ss.Here.all(h, Re.Flag.trees(d, zk), ws)) -> Flag(d, h, zk, ws):
-  match d:
-    case False{}:
-      flag.live(h, zk, ws, head(h, zk, Gc.Tree.nil{}, ws, all))
-    case True{}:
-      flag.dead(h, zk, ws, two(h, zk, Gc.Tree.leaf{Nt.Wd.nil{}}, ws, head(h, zk, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.nil{}}, Gc.Tree.nil{}}, ws, all)))
 
 # the words of a function: its cell, its argument and the frame, and one more for a dead argument
 def Three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>) -> Data:
   Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.Wd, y => Hp.Ex(Nt.Wd, k0 => Hp.Ex(List<&2, Nt.Wd>, more => Gc.And({ws == Con{w, Con{y, Con{k0, more}}} : List<&2, Nt.Wd>}, Gc.And({List.length(&2, Nt.Wd, Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat},
     Gc.And(Ss.Here.holds(h, z1, w), Gc.And(Ss.Here.holds(h, z2, y), Ss.Here.holds(h, zk, k0)))))))))
 
-def three.last(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more1: List<&2, Nt.Wd>, q1: {ws == Con{w, more1} : List<&2, Nt.Wd>}, a: Ss.Here.holds(h, z1, w), +y: Nt.Wd, +more2: List<&2, Nt.Wd>, q2: {more1 == Con{y, more2} : List<&2, Nt.Wd>}, b: Ss.Here.holds(h, z2, y),
-  i: Flag(d, h, zk, more2)) -> Three(d, h, z1, z2, zk, ws):
-  match i:
-    case Tuple{+k0, Tuple{+more, Tuple{+q3, Tuple{len, c}}}}:
-      (w, (y, (k0, (more, ((%q3 : {ws == Con{w, Con{y, _}} : List<&2, Nt.Wd>}; %q2 : {ws == Con{w, _} : List<&2, Nt.Wd>}; q1), ((%q3 : {2n+List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}; len), (a, (b, c))))))))
-
-def three.more(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, +w: Nt.Wd, +more1: List<&2, Nt.Wd>, q1: {ws == Con{w, more1} : List<&2, Nt.Wd>}, a: Ss.Here.holds(h, z1, w), i: Head(h, z2, Re.Flag.trees(d, zk), more1)) -> Three(d, h, z1, z2, zk, ws):
-  match i:
-    case Tuple{+y, Tuple{+more2, Tuple{q2, Tuple{b, r}}}}:
-      three.last(d, h, z1, z2, zk, ws, w, more1, q1, a, y, more2, q2, b, flag(d, h, zk, more2, r))
-
 def three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Head(h, z1, Gc.Tree.con{z2, Re.Flag.trees(d, zk)}, ws)) -> Three(d, h, z1, z2, zk, ws):
   match i:
     case Tuple{+w, Tuple{+more1, Tuple{q1, Tuple{a, r}}}}:
-      three.more(d, h, z1, z2, zk, ws, w, more1, q1, a, head(h, z2, Re.Flag.trees(d, zk), more1, r))
-
-def fun.point.of(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +w: Nt.Wd, +y: Nt.Wd, +k0: Nt.Wd, +more: List<&2, Nt.Wd>, len: {List.length(&2, Nt.Wd, Con{w, Con{y, Con{k0, more}}}) == Sl.Fun.words(d) : Nat}, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), +a: Ss.Here.holds(h, Re.Tree.of(Fl.Val.fun{f, cs}), w),
-  b: Ss.Here.holds(h, Re.Tree.of(u), y), c: Ss.Here.holds(h, Re.Frames.tree(fs), k0)) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), Con{w, Con{y, Con{k0, more}}}, h, Fl.Val.con{u, cs}, fs}, room):
-  (live, (space, (len, (rel.of(Fl.Val.con{u, cs}, Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n), Con{w, Con{y, Con{k0, more}}}, h, good,
-      ((y, ({==}, b)), fun.each(cs, f, Con{w, Con{y, Con{k0, more}}}, h, w, {==}, a, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(cs, Re.Place.held{}), good)))), ((k0, ({==}, c)), (good, gf))))))
-
-def fun.point(+x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +d: Bool, +f: Nt.Fn, +u: Fl.Val, +cs: Fl.Val, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(Fl.Val.con{u, cs}, Re.Place.held{})), i: Three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws)) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), ws, h, Fl.Val.con{u, cs}, fs}, room):
-  match i:
-    case Tuple{+w, Tuple{+y, Tuple{+k0, Tuple{+more, Tuple{q, Tuple{len, Tuple{a, Tuple{b, c}}}}}}}}:
-      %Equal.sym(List<&2, Nt.Wd>, ws, Con{w, Con{y, Con{k0, more}}}, q) : Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), _, h, Fl.Val.con{u, cs}, fs}, room)
-      fun.point.of(x, room, h, live, space, fs, gf, d, f, u, cs, w, y, k0, more, len, good, a, b, c)
+      {\{Tuple: +y => \{Tuple: +more2 => \{Tuple: q2 => \{Tuple: b => r2 => {\{Tuple: +k03 => \{Tuple: +more3 => \{Tuple: +q32 => \{Tuple: len => c => (w, (y, (k03, (more3, ((%q32 : {ws == Con{w, Con{y, _}} : List<&2, Nt.Wd>}; %q2 : {ws == Con{w, _} : List<&2, Nt.Wd>}; q1), ((%q32 : {2n+List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}; len), (a, (b, c)))))))); \{}}; \{}}; \{}}; \{}} : @i4: Flag(d, h, zk, more2) -> Three(d, h, z1, z2, zk, ws)}(By.bool(d, d2 => @all: Ss.Here.all(h, Re.Flag.trees(d2, zk), more2) -> Flag(d2, h, zk, more2), all => {\{Tuple: +k02 => \{Tuple: +y2 => \{Tuple: +q3 => \{Tuple: a3 => _ => (k02, ([y2], (q3, ((%Equal.sym(List<&2, Nt.Wd>, more2, [k02, y2], q3) : {2n+List.length(&2, Nt.Wd, _) == 4n : Nat}; {==}), a3)))); \{}}; \{}}; \{}}; \{}} : @i3: Two(h, zk, Gc.Tree.leaf{Nt.Wd.nil{}}, more2) -> Flag(True{}, h, zk, more2)}(two(h, zk, Gc.Tree.leaf{Nt.Wd.nil{}}, more2, head(h, zk, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.nil{}}, Gc.Tree.nil{}}, more2, all))), all => {\{Tuple: +k0 => \{Tuple: +more => \{Tuple: +q => \{Tuple: a2 => b2 => (k0, (more, (q, ((%Equal.sym(List<&2, Nt.Wd>, more2, Con{k0, more}, q) : {2n+List.length(&2, Nt.Wd, _) == 3n : Nat}; %Equal.sym(List<&2, Nt.Wd>, more, Nil{}, end(h, more, b2)) : {3n+List.length(&2, Nt.Wd, _) == 3n : Nat}; {==}), a2)))); \{}}; \{}}; \{}}; \{}} : @i2: Head(h, zk, Gc.Tree.nil{}, more2) -> Flag(False{}, h, zk, more2)}(head(h, zk, Gc.Tree.nil{}, more2, all)))(r2)); \{}}; \{}}; \{}}; \{}} : @i5: Head(h, z2, Re.Flag.trees(d, zk), more1) -> Three(d, h, z1, z2, zk, ws)}(head(h, z2, Re.Flag.trees(d, zk), more1, r))
 
 # All ways
 # --------
@@ -515,14 +412,13 @@ def block.fun(+f: Nt.Fn, w: Fl.Way, +n: Nat, +c: Fl.Code) -> {Sl.Block.fun(Fl.Bl
 def start(w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.Here.live(x, h), space: Ss.Here.room(h, room), +fs: List<&2, Fl.Frame>, gf: Ss.T(Re.Frames.are_good(fs)), +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: Ss.Here.all(h, Re.Block.trees(w, f, vs, fs), ws)) -> Sp.At(x, Sp.Pt{Way.env(w, Fl.Val.length(vs)), Way.frame(w, Fl.Val.length(vs)), Way.words(w, Fl.Val.length(vs)), ws, h, vs, fs}, room):
   match w vs:
     case Fl.Way.run{} +vs0:
-      run.point(x, room, h, live, space, fs, gf, vs0, ws, good, locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
+      {\{Tuple: each2 => \{Tuple: hk => len => (live, (space, (len, (rel.of(vs0, Sl.Exp.locs(Fl.Val.length(vs0), 0n, Nil{}), ws, h, good, each2), ((%K.add.zero(Fl.Val.length(vs0)) : Se.Exp.holds(Nt.Exp.loc{_}, Re.Frames.tree(fs), ws, h); hk), (good, gf)))))); \{}}; \{}} : @each3: Locs(vs0, 0n, ws, h, Re.Frames.tree(fs), ws) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Exp.locs(Fl.Val.length(vs0), 0n, Nil{})), Nt.Exp.loc{Fl.Val.length(vs0)}, 1n+Fl.Val.length(vs0), ws, h, vs0, fs}, room)}(locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
     case Fl.Way.exp{} +vs0:
-      exp.point(x, room, h, live, space, fs, gf, f, vs0, ws, good, two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
+      {\{Tuple: +w2 => \{Tuple: +y => \{Tuple: q => \{Tuple: a => b => (%Equal.sym(List<&2, Nt.Wd>, ws, [w2, y], q) : Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs0), 0n, 1n)), Nt.Exp.loc{1n}, 2n, _, h, vs0, fs}, room); (live, (space, ({==}, (rel.of(vs0, Sl.Exp.loads(Fl.Val.length(vs0), 0n, 1n), [w2, y], h, good, exp.each(vs0, f, [w2, y], h, w2, {==}, a, good)), ((y, ({==}, b)), (good, gf))))))); \{}}; \{}}; \{}}; \{}} : @i2: Two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Exp.loads(Fl.Val.length(vs0), 0n, 1n)), Nt.Exp.loc{1n}, 2n, ws, h, vs0, fs}, room)}(two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
     case Fl.Way.fun{+d} Fl.Val.con{+u, +cs}:
-      fun.point(x, room, h, live, space, fs, gf, d, f, u, cs, ws, good, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws,
-        head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
+      {\{Tuple: +w4 => \{Tuple: +y3 => \{Tuple: +k0 => \{Tuple: +more => \{Tuple: q3 => \{Tuple: len2 => \{Tuple: a3 => \{Tuple: b3 => c => (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w4, Con{y3, Con{k0, more}}}, q3) : Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), _, h, Fl.Val.con{u, cs}, fs}, room); (live, (space, (len2, (rel.of(Fl.Val.con{u, cs}, Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n), Con{w4, Con{y3, Con{k0, more}}}, h, good, ((y3, ({==}, b3)), fun.each(cs, f, Con{w4, Con{y3, Con{k0, more}}}, h, w4, {==}, a3, K.and.r(Re.Val.is_good(u, Re.Place.value{}), Re.Val.is_good(cs, Re.Place.held{}), good)))), ((k0, ({==}, c)), (good, gf))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @i4: Three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(cs), Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, Sl.Fun.words(d), ws, h, Fl.Val.con{u, cs}, fs}, room)}(three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
     case Fl.Way.frame{} Fl.Val.con{+v, +hs}:
-      frame.point(x, room, h, live, space, fs, gf, f, v, hs, ws, good, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, all)))
+      {\{Tuple: +w3 => \{Tuple: +y2 => \{Tuple: q2 => \{Tuple: a2 => +b2 => (%Equal.sym(List<&2, Nt.Wd>, ws, [w3, y2], q2) : Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, _, h, Fl.Val.con{v, hs}, fs}, room); (live, (space, ({==}, (rel.of(Fl.Val.con{v, hs}, Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n), [w3, y2], h, good, ((w3, ({==}, a2)), loads.each(hs, 1n, 2n, [w3, y2], h, y2, Nt.Cell.frame{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(hs), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(hs, True{})}}, {==}, {==}, b2, {==}, K.and.r(Re.Val.is_good(v, Re.Place.value{}), Re.Val.is_good(hs, Re.Place.held{}), good)))), ((y2, (Nt.Cell.frame{}, (False{}, (Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(hs), f}}, Gc.Tree.con{Re.Frames.tree(fs), Re.Val.tree(hs, True{})}}, ({==}, ({==}, (b2, {==}))))))), (good, gf))))))); \{}}; \{}}; \{}}; \{}} : @i3: Two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws) -> Sp.At(x, Sp.Pt{Sl.Env.of(Sl.Held.env(1n+Fl.Val.length(hs), Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n, ws, h, Fl.Val.con{v, hs}, fs}, room)}(two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, all)))
     case Fl.Way.fun{_} Fl.Val.lab{_}:
       K.ff(Sp.At(x, Sp.Pt{Way.env(w, Fl.Val.length(vs)), Way.frame(w, Fl.Val.length(vs)), Way.words(w, Fl.Val.length(vs)), ws, h, vs, fs}, room), suits)
     case Fl.Way.fun{_} Fl.Val.rfl{}:
@@ -572,36 +468,21 @@ def start(w: Fl.Way, vs: Fl.Val, +x: Ss.Fix, +room: Nat, +h: Ss.Here, live: Ss.H
     case Fl.Way.frame{} Fl.Val.nil{}:
       K.ff(Sp.At(x, Sp.Pt{Way.env(w, Fl.Val.length(vs)), Way.frame(w, Fl.Val.length(vs)), Way.words(w, Fl.Val.length(vs)), ws, h, vs, fs}, room), suits)
 
-# How many words
-# --------------
-
-def count.run(+vs: Fl.Val, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Locs(vs, 0n, ls, h, zk, ws)) -> {List.length(&2, Nt.Wd, ws) == 1n+Fl.Val.length(vs) : Nat}:
-  match i:
-    case Tuple{_, Tuple{_, len}}:
-      len
-
 def count.two(+h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Two(h, z1, z2, ws)) -> {List.length(&2, Nt.Wd, ws) == 2n : Nat}:
   match i:
     case Tuple{+w, Tuple{+y, Tuple{q, _}}}:
       %Equal.sym(List<&2, Nt.Wd>, ws, [w, y], q) : {List.length(&2, Nt.Wd, _) == 2n : Nat}
       {==}
 
-def count.three(+d: Bool, +h: Ss.Here, +z1: Gc.Tree, +z2: Gc.Tree, +zk: Gc.Tree, +ws: List<&2, Nt.Wd>, i: Three(d, h, z1, z2, zk, ws)) -> {List.length(&2, Nt.Wd, ws) == Sl.Fun.words(d) : Nat}:
-  match i:
-    case Tuple{+w, Tuple{+y, Tuple{+k0, Tuple{+more, Tuple{q, Tuple{len, _}}}}}}:
-      %Equal.sym(List<&2, Nt.Wd>, ws, Con{w, Con{y, Con{k0, more}}}, q) : {List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}
-      len
-
 # the words of a call are as many as the function of its way takes
 def count(w: Fl.Way, vs: Fl.Val, +h: Ss.Here, +fs: List<&2, Fl.Frame>, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), suits: Ss.T(Ss.Way.suits(w, vs)), all: Ss.Here.all(h, Re.Block.trees(w, f, vs, fs), ws)) -> {List.length(&2, Nt.Wd, ws) == Way.words(w, Fl.Val.length(vs)) : Nat}:
   match w vs:
     case Fl.Way.run{} +vs0:
-      count.run(vs0, ws, h, Re.Frames.tree(fs), ws, locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
+      {\{Tuple: _ => \{Tuple: _ => len => len; \{}}; \{}} : @i2: Locs(vs0, 0n, ws, h, Re.Frames.tree(fs), ws) -> {List.length(&2, Nt.Wd, ws) == 1n+Fl.Val.length(vs0) : Nat}}(locs.each(vs0, 0n, ws, h, Re.Frames.tree(fs), ws, {==}, good, all))
     case Fl.Way.exp{} +vs0:
       count.two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, two(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.exp{f, vs0}), Gc.Tree.con{Re.Frames.tree(fs), Gc.Tree.nil{}}, ws, all)))
     case Fl.Way.fun{+d} Fl.Val.con{+u, +cs}:
-      count.three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws,
-        head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
+      {\{Tuple: +w2 => \{Tuple: +y => \{Tuple: +k0 => \{Tuple: +more => \{Tuple: q => \{Tuple: len2 => _ => (%Equal.sym(List<&2, Nt.Wd>, ws, Con{w2, Con{y, Con{k0, more}}}, q) : {List.length(&2, Nt.Wd, _) == Sl.Fun.words(d) : Nat}; len2); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @i3: Three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws) -> {List.length(&2, Nt.Wd, ws) == Sl.Fun.words(d) : Nat}}(three(d, h, Re.Tree.of(Fl.Val.fun{f, cs}), Re.Tree.of(u), Re.Frames.tree(fs), ws, head(h, Re.Tree.of(Fl.Val.fun{f, cs}), Gc.Tree.con{Re.Tree.of(u), Re.Flag.trees(d, Re.Frames.tree(fs))}, ws, all)))
     case Fl.Way.frame{} Fl.Val.con{+v, +hs}:
       count.two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws, two(h, Re.Tree.of(v), Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), ws,
         head(h, Re.Tree.of(v), Gc.Tree.con{Re.Frames.tree(Con{Fl.Frame{f, hs}, fs}), Gc.Tree.nil{}}, ws, all)))

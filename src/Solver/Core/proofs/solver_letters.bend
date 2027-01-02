@@ -19,6 +19,7 @@ import ./top_law.bend as Tl
 import ./solver_check.bend as Ck
 import ./solver_whole.bend as Wh
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # The core gives a letter for each def that is asked
 # ==================================================
@@ -32,34 +33,19 @@ def Defs() -> Data:
 type Long<-bs: Bytes(), -r: C.Reply, -m: Nat> is Data:
   Long{l: Bytes(), -c: C.Core, e: {r == C.Reply{l, c} : C.Reply}, k: As.Asking<bs, c>, el: {List.length(&2, Word(8n), l) == m : Nat}}
 
-def long_put(-bs: Bytes(), +i: U32, +p: Nat, -j: U32, -m: Nat, -t: C.Tell, +l: Bytes(), a: As.Asked<bs, t, j>,
-  f: @b: U32 -> @-c: C.Core -> As.Asking<bs, c> -> Long<bs, C.Core.check(p, i, C.Reply{Con{Sd.Byte.from_u32(b), l}, c}), m>) -> Long<bs, C.Core.check(p, i, C.Reply.put(t, l)), m>:
-  match a:
-    case As.Asked{+b, c, e, k, _}:
-      %Equal.sym(C.Tell, t, C.Tell{b, c}, e) : Long<bs, C.Core.check(p, i, C.Reply.put(_, l)), m>
-      f(b, c, k)
-
 def long_all(n: Nat, -bs: Bytes(), +i: U32, +l: Bytes(), -c: C.Core, k: As.Asking<bs, c>) -> Long<bs, C.Core.check(n, i, C.Reply{l, c}), Nat.add(n, List.length(&2, Word(8n), l))>:
   match n:
     case 0n:
       Long{l, c, {==}, k, {==}}
     case 1n++p:
       %K.add.succ(p, List.length(&2, Word(8n), l)) : Long<bs, C.Core.check(1n+p, i, C.Reply{l, c}), _>
-      long_put(bs, i, p, U32.add(i, U.U(p)), Nat.add(p, 1n+List.length(&2, Word(8n), l)), C.Core.one(c, U32.add(i, U.U(p))), l, As.ask_one(bs, c, k, U32.add(i, U.U(p))),
-        b => c2 => k2 => long_all(p, bs, i, Con{Sd.Byte.from_u32(b), l}, c2, k2))
-
-# the letters of a reply start at its byte 12
-def end_drop(-l: Bytes(), -c: C.Core, h: As.Shape<c>) -> {V.Bytes.drop(12n, La.Reply.bytes(C.Reply.stats(l, c))) == l : Bytes()}:
-  match h:
-    case As.Shape{r, us, room, known, whole, steps, most, reads, e}:
-      %Equal.sym(C.Core, c, C.Core{r, us, room, known, whole, steps, most, reads}, e) : {V.Bytes.drop(12n, La.Reply.bytes(C.Reply.stats(l, _))) == l : Bytes()}
-      {==}
+      {\{As.Asked: +b2 => c3 => e => k3 => _ => (%Equal.sym(C.Tell, C.Core.one(c, U32.add(i, U.U(p))), C.Tell{b2, c3}, e) : Long<bs, C.Core.check(p, i, C.Reply.put(_, l)), Nat.add(p, 1n+List.length(&2, Word(8n), l))>; long_all(p, bs, i, Con{Sd.Byte.from_u32(b2), l}, c3, k3)); \{}} : @a2: As.Asked<bs, C.Core.one(c, U32.add(i, U.U(p))), U32.add(i, U.U(p))> -> Long<bs, C.Core.check(p, i, C.Reply.put(C.Core.one(c, U32.add(i, U.U(p))), l)), Nat.add(p, 1n+List.length(&2, Word(8n), l))>}(As.ask_one(bs, c, k, U32.add(i, U.U(p))))
 
 def long_end(-bs: Bytes(), -r: C.Reply, -m: Nat, a: Long<bs, r, m>) -> {List.length(&2, Word(8n), V.Bytes.drop(12n, La.Reply.bytes(C.Reply.end(r)))) == m : Nat}:
   match a:
     case Long{+l, c, e, k, el}:
       %Equal.sym(C.Reply, r, C.Reply{l, c}, e) : {List.length(&2, Word(8n), V.Bytes.drop(12n, La.Reply.bytes(C.Reply.end(_)))) == m : Nat}
-      %Equal.sym(Bytes(), V.Bytes.drop(12n, La.Reply.bytes(C.Reply.stats(l, c))), l, end_drop(l, c, As.shape(bs, c, k))) : {List.length(&2, Word(8n), _) == m : Nat}
+      %Equal.sym(Bytes(), V.Bytes.drop(12n, La.Reply.bytes(C.Reply.stats(l, c))), l, {\{As.Shape: r2 => us => room => known => whole => steps => most => reads => e2 => (%Equal.sym(C.Core, c, C.Core{r2, us, room, known, whole, steps, most, reads}, e2) : {V.Bytes.drop(12n, La.Reply.bytes(C.Reply.stats(l, _))) == l : Bytes()}; {==}); \{}} : @h2: As.Shape<c> -> {V.Bytes.drop(12n, La.Reply.bytes(C.Reply.stats(l, c))) == l : Bytes()}}(As.shape(bs, c, k))) : {List.length(&2, Word(8n), _) == m : Nat}
       el
 
 # the reply to the question for n defs from the index from on
@@ -87,20 +73,6 @@ def ask_letters(+cs: List<&2, Bytes()>, +n: U32) -> {List.length(&2, Word(8n), V
 def is_49(+b: Word(8n), h: {V.Byte.is_one(b) == True{} : Bool}) -> {U32.is_eq(Sd.Byte.to_u32(b), 49) == True{} : Bool}:
   %Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), W.byte_same(b, Sd.Byte.from_u32(49), h)) : {U32.is_eq(Sd.Byte.to_u32(_), 49) == True{} : Bool}
   {==}
-
-def one_less(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
-
-def is_none(n: Nat) -> Bool:
-  match n:
-    case 0n:
-      True{}
-    case 1n+_:
-      False{}
 
 # What is heard of a part
 # -----------------------
@@ -134,9 +106,9 @@ def sure_heard(ds: Defs(), bs: Bytes(), +from: Nat, +why: List<&2, V.Why>, +sure
     case Nil{} _:
       h
     case Con{_, rest} Nil{}:
-      K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, n => is_none(n), 0n, 1n+List.length(&2, Bk.Def, rest), el))
+      K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, n => By.nat(n, n3 => Bool, True{}, _ => False{}), 0n, 1n+List.length(&2, Bk.Def, rest), el))
     case Con{+d, +rest} Con{+b, +more}:
       sure_heard(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(sure, V.Index.fits(from)),
-        Equal.cong(Nat, Nat, n => one_less(n), 1n+List.length(&2, Word(8n), more), 1n+List.length(&2, Bk.Def, rest), el),
+        Equal.cong(Nat, Nat, n => By.nat(n, n2 => Nat, 0n, p => p), 1n+List.length(&2, Word(8n), more), 1n+List.length(&2, Bk.Def, rest), el),
         (%K.add.succ(from, List.length(&2, Bk.Def, rest)) : {N.fits(32n, _) == True{} : Bool}; hf),
         K.and.i(sure, V.Index.fits(from), h, index_fits(from, N.fits.add(32n, from, 1n+List.length(&2, Bk.Def, rest), hf))))

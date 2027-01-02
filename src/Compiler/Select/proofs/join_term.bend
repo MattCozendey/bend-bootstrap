@@ -29,38 +29,9 @@ def pick(c: Bool, +a: E.Mv(), +b: E.Mv(), +x: Fl.Val, q: {Fl.Pick.val(c, a, b) =
     case False{}:
       g(q)
 
-def data.term(v: Fl.Val, d: E.T(Fl.Val.is_data(v))) -> E.T(Fl.Val.is_term(v)):
-  match v:
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.tup{_, _, _}:
-      {==}
-    case Fl.Val.ctor{_, _}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.fun{_, _}:
-      {==}
-    case Fl.Val.exp{_, _}:
-      {==}
-    case Fl.Val.nil{}:
-      d
-    case Fl.Val.con{_, _}:
-      d
-    case Fl.Val.odd{_}:
-      d
-
 def one(+e: Fl.Val, +x: Fl.Val, d: E.T(Fl.Val.is_data(e)), q: {e == x : Fl.Val}) -> E.T(Fl.Val.is_term(x)):
   %q : E.T(Fl.Val.is_term(_))
-  data.term(e, d)
+  {\{Fl.Val.lab: _ => d2 => {==}; \{Fl.Val.rfl: d2 => {==}; \{Fl.Val.tup: _ => _ => _ => d2 => {==}; \{Fl.Val.ctor: _ => _ => d2 => {==}; \{Fl.Val.nat: _ => d2 => {==}; \{Fl.Val.u32: _ => d2 => {==}; \{Fl.Val.word: _ => _ => d2 => {==}; \{Fl.Val.opq: d2 => {==}; \{Fl.Val.fun: _ => _ => d2 => {==}; \{Fl.Val.exp: _ => _ => d2 => {==}; \{Fl.Val.nil: d2 => d2; \{Fl.Val.con: _ => _ => d2 => d2; \{Fl.Val.odd: _ => d2 => d2; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> @d2: E.T(Fl.Val.is_data(v2)) -> E.T(Fl.Val.is_term(v2))}(e, d)
 
 # LAW: an element is a term
 def look(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +q: {Fl.Val.look(v, n, i) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
@@ -165,14 +136,6 @@ def look(v: Fl.Val, +n: Nat, +i: Nat, +x: Fl.Val, +q: {Fl.Val.look(v, n, i) == S
     case Fl.Val.ctor{_, Fl.Val.con{_, Fl.Val.con{_, Fl.Val.con{_, _}}}}:
       E.none.at(E.T(Fl.Val.is_term(x)), x, q)
 
-def left(m: E.Mv(), +b: Fl.Val, +x: Fl.Val, q: {Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), m) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
-  match m:
-    case Some{+y}:
-      %K.some.inj(Fl.Val, Fl.Node.val(y, b), x, q) : E.T(Fl.Val.is_term(_))
-      {==}
-    case None{}:
-      E.none.at(E.T(Fl.Val.is_term(x)), x, q)
-
 def right(m: E.Mv(), +a: Fl.Val, +x: Fl.Val, q: {Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), m) == Some{x} : E.Mv()}) -> E.T(Fl.Val.is_term(x)):
   match m:
     case Some{+y}:
@@ -189,7 +152,7 @@ def write(v: Fl.Val, +n: Nat, +i: Nat, +w: Fl.Val, +x: Fl.Val, +q: {Fl.Val.write
       {==}
     case Fl.Val.ctor{+k, Fl.Val.con{+a, Fl.Val.con{+b, Fl.Val.nil{}}}}:
       pick(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w)), x,
-        K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))) == Some{x} : E.Mv()}, Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))), n, x, q)), p => left(Fl.Val.write(a, Nt.Nat.half(n), i, w), b, x, p), p => right(Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w), a, x, p))
+        K.p2.snd({k == Sl.Name.node() : List<&2, Word(8n)>}, {Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))) == Some{x} : E.Mv()}, Wk.node.is(k, Fl.Pick.val(Nat.is_lt(i, Nt.Nat.half(n)), Maybe.map(&2, Fl.Val, Fl.Val, a1 => Fl.Node.val(a1, b), Fl.Val.write(a, Nt.Nat.half(n), i, w)), Maybe.map(&2, Fl.Val, Fl.Val, b1 => Fl.Node.val(a, b1), Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w))), n, x, q)), p => {\{Some: +y => q2 => (%K.some.inj(Fl.Val, Fl.Node.val(y, b), x, q2) : E.T(Fl.Val.is_term(_)); {==}); \{None: q2 => E.none.at(E.T(Fl.Val.is_term(x)), x, q2); \{}}} : @m2: E.Mv() -> @q2: {Maybe.map(&2, Fl.Val, Fl.Val, a12 => Fl.Node.val(a12, b), m2) == Some{x} : E.Mv()} -> E.T(Fl.Val.is_term(x))}(Fl.Val.write(a, Nt.Nat.half(n), i, w), p), p => right(Fl.Val.write(b, Nt.Nat.half(n), Nat.sub(i, Nt.Nat.half(n)), w), a, x, p))
     case Fl.Val.lab{_}:
       E.none.at(E.T(Fl.Val.is_term(x)), x, q)
     case Fl.Val.rfl{}:

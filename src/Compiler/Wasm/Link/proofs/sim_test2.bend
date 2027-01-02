@@ -31,6 +31,7 @@ import ./place.bend as Pc
 import ./short.bend as Sh
 import ./seen.bend as Se
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 # Whole words
 # -----------
@@ -108,123 +109,13 @@ def rel.bit(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +
   %Rl.bit(x, Pc.Pl.n(p), hx, lx, y, b, rx, e) : Sh.Fin(p, Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
   Sh.bit(p, ps, hx, lx, st, h, l, r)
 
-# A Bool and a Word
-# -----------------
-
-def unbit.if(a: Bool, b: Bool) -> {Bool.or(a, b) == Maybe.is_some(&2, Bool, Pg.Program.unbit.if(a, b)) : Bool}:
-  match a b:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
-# x is the constructor True or the constructor False
-def bool.of(x: Nt.Wd) -> {Bool.or(Ct.Bare(x, Nt.Name.bool(True{})), Ct.Bare(x, Nt.Name.bool(False{}))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{+k}:
-      unbit.if(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false()))
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      {==}
-    case Nt.Wd.hdr{_, _}:
-      {==}
-    case Nt.Wd.fwd{_}:
-      {==}
-    case Nt.Wd.adr{_}:
-      {==}
-    case Nt.Wd.num{_}:
-      {==}
-    case Nt.Wd.slot{_, _}:
-      {==}
-    case Nt.Wd.raw{_}:
-      {==}
-    case Nt.Wd.flat{_, _}:
-      {==}
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
-
-def ok.out(c: Bool, -a: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(c, a) == Some{b} : Maybe<&2, Bool>}) -> {a == Some{b} : Maybe<&2, Bool>}:
-  match c:
-    case True{}:
-      e
-    case False{}:
-      K.none.some(Bool, {a == Some{b} : Maybe<&2, Bool>}, b, e)
-
-def vis.bits(x: Nt.Wd, -y: Nt.Wd, -b: Bool, e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}) -> {Ct.is_value(x) == True{} : Bool}:
-  match x:
-    case Nt.Wd.ptr{_, _, _, _}:
-      {==}
-    case Nt.Wd.ctor{_}:
-      {==}
-    case Nt.Wd.odd{_}:
-      {==}
-    case Nt.Wd.lab{_}:
-      {==}
-    case Nt.Wd.rfl{}:
-      {==}
-    case Nt.Wd.opq{}:
-      {==}
-    case Nt.Wd.nil{}:
-      {==}
-    case Nt.Wd.nat{_}:
-      {==}
-    case Nt.Wd.word{_, _}:
-      {==}
-    case Nt.Wd.u32{_}:
-      {==}
-    case Nt.Wd.fun{_}:
-      {==}
-    case Nt.Wd.exp{_}:
-      {==}
-    case Nt.Wd.none{}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.hdr{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.fwd{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.adr{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.num{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.slot{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.raw{_}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.flat{_, _}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-    case Nt.Wd.arr{_, _, _, _}:
-      {==}
-
 def bits.mid(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, +ut: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), +uf: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(False{}))) -> Sh.Fin(p, Em.Is.bool(Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), st):
   +n = Pc.Pl.n(p)
   +w = Se.whole(x, Nt.Test.bits{}, y, n, hx, lx, b, rx, e)
-  +v = vis.bits(x, y, b, e)
+  +v = {\{Nt.Wd.ptr: _ => _ => _ => _ => e2 => {==}; \{Nt.Wd.ctor: _ => e2 => {==}; \{Nt.Wd.odd: _ => e2 => {==}; \{Nt.Wd.lab: _ => e2 => {==}; \{Nt.Wd.rfl: e2 => {==}; \{Nt.Wd.opq: e2 => {==}; \{Nt.Wd.nil: e2 => {==}; \{Nt.Wd.nat: _ => e2 => {==}; \{Nt.Wd.word: _ => _ => e2 => {==}; \{Nt.Wd.u32: _ => e2 => {==}; \{Nt.Wd.fun: _ => e2 => {==}; \{Nt.Wd.exp: _ => e2 => {==}; \{Nt.Wd.none: e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.hdr: _ => _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.fwd: _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.adr: _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.num: _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.slot: _ => _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.raw: _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.flat: _ => _ => e2 => K.none.some(Bool, {False{} == True{} : Bool}, b, e2); \{Nt.Wd.arr: _ => _ => _ => _ => e2 => {==}; \{}}}}}}}}}}}}}}}}}}}}}} : @x3: Nt.Wd -> @e2: {Nt.Test.run(Nt.Test.bits{}, x3, y) == Some{b} : Maybe<&2, Bool>} -> {Ct.is_value(x3) == True{} : Bool}}(x, e)
   +ee = {(%Equal.sym(Bool, Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16)), U32.is_eq(lx, 0)), Ct.Bare(x, Nt.Name.bool(True{})), Fi.bare(x, n, hx, lx, m, w, v, Nt.Name.bool(True{}), ut)) : {Bool.or(_, Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool};
       %Equal.sym(Bool, Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0)), Ct.Bare(x, Nt.Name.bool(False{})), Fi.bare(x, n, hx, lx, m, w, v, Nt.Name.bool(False{}), uf)) : {Bool.or(Ct.Bare(x, Nt.Name.bool(True{})), _) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool};
-      bool.of(x) : {Bool.or(Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16)), U32.is_eq(lx, 0)), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool}) : {Bool.or(Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16)), U32.is_eq(lx, 0)), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool}}
+      {\{Nt.Wd.ptr: _ => _ => _ => _ => {==}; \{Nt.Wd.ctor: +k => {\{True: _ => {==}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> {Bool.or(a2, b2) == Maybe.is_some(&2, Bool, Pg.Program.unbit.if(a2, b2)) : Bool}}(Sd.Name.is_eq(k, Pg.Program.name.true()), Sd.Name.is_eq(k, Pg.Program.name.false())); \{Nt.Wd.odd: _ => {==}; \{Nt.Wd.lab: _ => {==}; \{Nt.Wd.rfl: {==}; \{Nt.Wd.opq: {==}; \{Nt.Wd.nil: {==}; \{Nt.Wd.nat: _ => {==}; \{Nt.Wd.word: _ => _ => {==}; \{Nt.Wd.u32: _ => {==}; \{Nt.Wd.fun: _ => {==}; \{Nt.Wd.exp: _ => {==}; \{Nt.Wd.none: {==}; \{Nt.Wd.hdr: _ => _ => {==}; \{Nt.Wd.fwd: _ => {==}; \{Nt.Wd.adr: _ => {==}; \{Nt.Wd.num: _ => {==}; \{Nt.Wd.slot: _ => _ => {==}; \{Nt.Wd.raw: _ => {==}; \{Nt.Wd.flat: _ => _ => {==}; \{Nt.Wd.arr: _ => _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}}} : @x2: Nt.Wd -> {Bool.or(Ct.Bare(x2, Nt.Name.bool(True{})), Ct.Bare(x2, Nt.Name.bool(False{}))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x2)) : Bool}}(x) : {Bool.or(Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16)), U32.is_eq(lx, 0)), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool}) : {Bool.or(Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16)), U32.is_eq(lx, 0)), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0))) == Maybe.is_some(&2, Bool, Nt.Wd.bit(x)) : Bool}}
   %ee : Sh.Fin(p, Em.Is.bool(Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, _, st)
   Pc.frag(p, Em.Is.bool(Pc.Pl.t(p), ps), ps, [Fg.Fr.tee{}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.get{}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16), 0}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.t{Bool.or(Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16)), U32.is_eq(lx, 0)), Bool.and(U32.is_eq(hx, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), U32.is_eq(lx, 0)))}, st}, hx, lx, r, {==}, {==})
 
@@ -321,5 +212,5 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
 
 def bits.fin(+p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +b: Bool, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +rx: Re.Is(Pc.Pl.n(p), x, hx, lx), +e: {Nt.Test.run(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, +hy: U32, +ly: U32, +ry: Re.Is(Pc.Pl.n(p), y, hy, ly)) -> Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, b, st):
   +n = Pc.Pl.n(p)
-  %bits.of(y, x, n, m, b, hy, ly, ry, ok.out(Nt.Test.is_ok(Nt.Test.bits{}, Nt.Wd.sort(x)), Nt.Test.calc(Nt.Test.bits{}, x, y), b, e)) : Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, _, st)
+  %bits.of(y, x, n, m, b, hy, ly, ry, By.bool(Nt.Test.is_ok(Nt.Test.bits{}, Nt.Wd.sort(x)), c => @e2: {Nt.Test.run.if(c, Nt.Test.calc(Nt.Test.bits{}, x, y)) == Some{b} : Maybe<&2, Bool>} -> {Nt.Test.calc(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, e2 => e2, e2 => K.none.some(Bool, {Nt.Test.calc(Nt.Test.bits{}, x, y) == Some{b} : Maybe<&2, Bool>}, b, e2))(e)) : Sh.Fin(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, ps, _, st)
   Pc.frag(p, Em.Test.fin(Nt.Test.bits{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{0, 39}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}, Fg.Fr.as{C.As.i64{0, 18}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}, Fg.Fr.as{C.As.i64{0, 32}}, Fg.Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hy, ly}, Con{Fg.El.t{Maybe.is_some(&2, Bool, Nt.Wd.bit(x))}, st}}, h, l, Con{Fg.El.t{Bool.and(Maybe.is_some(&2, Bool, Nt.Wd.bit(x)), Ra.Range(U32.shrn(hy, 7n), 18, 32))}, st}, h, l, r, {==}, {==})

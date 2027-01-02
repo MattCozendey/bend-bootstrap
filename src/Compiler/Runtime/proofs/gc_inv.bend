@@ -226,12 +226,6 @@ def keeps.past(+lo: Nat, +hi: Nat, +at: Nat, +m: List<&2, Nt.Wd>, +old: List<&2,
   Hp.Keeps(m, Nil{}, old, Nt.Mem.put(vs, m, i), Nil{}, old):
   Hp.put(m, Nil{}, old, vs, i, four, Unit{}, Sm.out.apart(old, lo, hi, at, K.p2.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), i, List.length(&2, Nt.Wd, vs), le))
 
-def kept.past(+lo: Nat, +hi: Nat, +at: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +old: List<&2, Sp.Spot>, +fl: Nt.Wd, +vs: List<&2, Nt.Wd>, +i: Nat, +fo: Sp.And(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at)), +four: Sp.Le(4n, i), le: Sp.Le(at, i), k: Kept(h, old, m, fl)) ->
-  Kept(h, old, Nt.Mem.put(vs, m, i), fl):
-  (keeps, f) = k
-  (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, Nt.Mem.put(vs, m, i), Nil{}, old, keeps, keeps.past(lo, hi, at, m, old, vs, i, fo, four, le)),
-    Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, m, i), Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low(vs, m, i, Nt.Flat.at(), K.le.trans(2n, 4n, i, {==}, four)), f))
-
 # the word c of those that wait becomes v: its cell has moved early
 def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fine: Zone.fine(z), +inv: Inv(z, Phase{h, m, top, ns, i, j, q, es, zs}), +v: Nt.Wd,
   +lt: Sp.Le(1n+Nat.add(c, i), top), +w: So.Early(Zone.lo(z), Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), v)) -> Inv(z, Phase{h, Nt.Wds.set(m, Nat.add(c, i), v), top, ns, i, j, q, So.Flags.set(es, c), zs}):
@@ -248,7 +242,7 @@ def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: Lis
       +to = {(%Equal.sym(Nat, Nat.add(j, at), i, e) : Sp.Le(_, b); ib) : Sp.Le(Nat.add(j, at), b)}
       +mv2 = W.moves.words(j, lo, hi, m2, h, at, m, at, h, at, m2, at, {==}, M.words.low(j, m, b, v, at, to), Mk.moves.put(j, lo, hi, m, h, at, m, at, [v], b, o2, mv))
       (Mk.cells.put(new, lo, hi, m, h, ns, [v], b, Nil{}, base, top, ns, fn, o2, K.le.trans(hi, b, top, o2, bt), fit, Kp.more.refl(ns), cells),
-        (kept.past(lo, hi, at, h, m, old, fl, [v], b, fo, o1, o3, keeps),
+        ({\{Tuple: keeps2 => f => (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, Nt.Mem.put([v], m, b), Nil{}, old, keeps2, keeps.past(lo, hi, at, m, old, [v], b, fo, o1, o3)), Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put([v], m, b), Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low([v], m, b, Nt.Flat.at(), K.le.trans(2n, 4n, b, {==}, o1)), f)); \{}} : @k2: Kept(h, old, m, fl) -> Kept(h, old, Nt.Mem.put([v], m, b), fl)}(keeps),
           (mv2,
             (So.soon.early(q, es, c, lo, hi, m2, h, m, i, v, So.early.put(lo, hi, m, Nt.Mem.get(h, b), v, [v], b, o2, w), So.soon.put(q, es, lo, hi, m, h, m, i, [v], b, o2, same)),
               (fit, ((%Equal.sym(Nat, Mk.Left(new, m2), Mk.Left(new, m), Mk.left.put(new, lo, hi, m, [v], b, fn, o2)) : Sp.Le(Nat.add(_, top), ens); left : Sp.Le(Nat.add(Mk.Left(new, m2), top), ens)),

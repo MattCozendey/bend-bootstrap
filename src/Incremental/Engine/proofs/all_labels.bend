@@ -18,6 +18,7 @@ import ../../../Compiler/Wasm/Link/proofs/num_labels.bend as La
 import ../../../Compiler/Wasm/Link/proofs/num_first.bend as Fi
 import ../../../Shared/proofs/kit.bend as K
 import ./all_on.bend as On
+import ../../../Shared/proofs/split.bend as By
 
 # How many objects use a name
 # ---------------------------
@@ -37,56 +38,19 @@ def Users(g: G.Reg(), +k: La.Name()) -> Nat:
     case Con{Nb.Part{_, o}, rest}:
       Nat.add(Uses(o, k), Users(rest, k))
 
-# a home more, in place of the one that was there
-def set.users.if(c: Cmp, +k: La.Name(), +h: Nt.Home, +q: Ob.Obj, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.add(Users(more, k), May.uses(G.Get(rest, h), k)) == Nat.add(Users(rest, k), Uses(q, k)) : Nat}) ->
-  {Nat.add(Users(Lk.Sorted.set.if(Nb.Part, c, Nb.Part{h, q}, Nb.Part{i, o}, rest, u => more), k), May.uses(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), k)) ==
-    Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)) : Nat}:
-  match c:
-    case LT{}:
-      Equal.trans(Nat, Nat.add(Nat.add(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k))), 0n), Nat.add(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k))), Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)),
-        K.add.zero(Nat.add(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k)))), K.add.comm(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k))))
-    case EQ{}:
-      Co.three(Uses(q, k), Users(rest, k), Uses(o, k))
-    case GT{}:
-      Equal.trans(Nat, Nat.add(Nat.add(Uses(o, k), Users(more, k)), May.uses(G.Get(rest, h), k)), Nat.add(Uses(o, k), Nat.add(Users(more, k), May.uses(G.Get(rest, h), k))), Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)),
-        K.add.assoc(Uses(o, k), Users(more, k), May.uses(G.Get(rest, h), k)),
-        Equal.trans(Nat, Nat.add(Uses(o, k), Nat.add(Users(more, k), May.uses(G.Get(rest, h), k))), Nat.add(Uses(o, k), Nat.add(Users(rest, k), Uses(q, k))), Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)),
-          Equal.cong(Nat, Nat, n => Nat.add(Uses(o, k), n), Nat.add(Users(more, k), May.uses(G.Get(rest, h), k)), Nat.add(Users(rest, k), Uses(q, k)), ih),
-          Equal.sym(Nat, Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)), Nat.add(Uses(o, k), Nat.add(Users(rest, k), Uses(q, k))), K.add.assoc(Uses(o, k), Users(rest, k), Uses(q, k)))))
-
 def set.users(g: G.Reg(), +k: La.Name(), +h: Nt.Home, +q: Ob.Obj) -> {Nat.add(Users(G.Reg.set(g, h, q), k), May.uses(G.Get(g, h), k)) == Nat.add(Users(g, k), Uses(q, k)) : Nat}:
   match g:
     case Nil{}:
       Equal.trans(Nat, Nat.add(Nat.add(Uses(q, k), 0n), 0n), Nat.add(Uses(q, k), 0n), Uses(q, k), K.add.zero(Nat.add(Uses(q, k), 0n)), K.add.zero(Uses(q, k)))
     case Con{Nb.Part{+i, +o}, +rest}:
-      set.users.if(Lk.Home.cmp(h, i), k, h, q, i, o, rest, G.Reg.set(rest, h, q), set.users(rest, k, h, q))
-
-def cut.users.if(c: Cmp, +k: La.Name(), +h: Nt.Home, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +more: G.Reg(), ih: {Nat.add(Users(more, k), May.uses(G.Get(rest, h), k)) == Users(rest, k) : Nat}) ->
-  {Nat.add(Users(Lk.Sorted.cut.if(Nb.Part, c, Nb.Part{i, o}, rest, u => more), k), May.uses(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), k)) == Nat.add(Uses(o, k), Users(rest, k)) : Nat}:
-  match c:
-    case LT{}:
-      K.add.zero(Nat.add(Uses(o, k), Users(rest, k)))
-    case EQ{}:
-      K.add.comm(Users(rest, k), Uses(o, k))
-    case GT{}:
-      Equal.trans(Nat, Nat.add(Nat.add(Uses(o, k), Users(more, k)), May.uses(G.Get(rest, h), k)), Nat.add(Uses(o, k), Nat.add(Users(more, k), May.uses(G.Get(rest, h), k))), Nat.add(Uses(o, k), Users(rest, k)),
-        K.add.assoc(Uses(o, k), Users(more, k), May.uses(G.Get(rest, h), k)),
-        Equal.cong(Nat, Nat, n => Nat.add(Uses(o, k), n), Nat.add(Users(more, k), May.uses(G.Get(rest, h), k)), Users(rest, k), ih))
+      By.cmp(Lk.Home.cmp(h, i), c => {Nat.add(Users(Lk.Sorted.set.if(Nb.Part, c, Nb.Part{h, q}, Nb.Part{i, o}, rest, u => G.Reg.set(rest, h, q)), k), May.uses(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), k)) == Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)) : Nat}, Equal.trans(Nat, Nat.add(Nat.add(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k))), 0n), Nat.add(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k))), Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)), K.add.zero(Nat.add(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k)))), K.add.comm(Uses(q, k), Nat.add(Uses(o, k), Users(rest, k)))), Co.three(Uses(q, k), Users(rest, k), Uses(o, k)), Equal.trans(Nat, Nat.add(Nat.add(Uses(o, k), Users(G.Reg.set(rest, h, q), k)), May.uses(G.Get(rest, h), k)), Nat.add(Uses(o, k), Nat.add(Users(G.Reg.set(rest, h, q), k), May.uses(G.Get(rest, h), k))), Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)), K.add.assoc(Uses(o, k), Users(G.Reg.set(rest, h, q), k), May.uses(G.Get(rest, h), k)), Equal.trans(Nat, Nat.add(Uses(o, k), Nat.add(Users(G.Reg.set(rest, h, q), k), May.uses(G.Get(rest, h), k))), Nat.add(Uses(o, k), Nat.add(Users(rest, k), Uses(q, k))), Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)), Equal.cong(Nat, Nat, n => Nat.add(Uses(o, k), n), Nat.add(Users(G.Reg.set(rest, h, q), k), May.uses(G.Get(rest, h), k)), Nat.add(Users(rest, k), Uses(q, k)), set.users(rest, k, h, q)), Equal.sym(Nat, Nat.add(Nat.add(Uses(o, k), Users(rest, k)), Uses(q, k)), Nat.add(Uses(o, k), Nat.add(Users(rest, k), Uses(q, k))), K.add.assoc(Uses(o, k), Users(rest, k), Uses(q, k))))))
 
 def cut.users(g: G.Reg(), +k: La.Name(), +h: Nt.Home) -> {Nat.add(Users(G.Reg.cut(g, h), k), May.uses(G.Get(g, h), k)) == Users(g, k) : Nat}:
   match g:
     case Nil{}:
       {==}
     case Con{Nb.Part{+i, +o}, +rest}:
-      cut.users.if(Lk.Home.cmp(h, i), k, h, i, o, rest, G.Reg.cut(rest, h), cut.users(rest, k, h))
-
-# after one edit
-def put.users(p: G.Obj(), +k: La.Name(), +g: G.Reg(), +h: Nt.Home) -> {Nat.add(Users(G.Reg.put(g, h, p), k), May.uses(G.Get(g, h), k)) == Nat.add(Users(g, k), May.uses(p, k)) : Nat}:
-  match p:
-    case Some{+q}:
-      set.users(g, k, h, q)
-    case None{}:
-      Equal.trans(Nat, Nat.add(Users(G.Reg.cut(g, h), k), May.uses(G.Get(g, h), k)), Users(g, k), Nat.add(Users(g, k), 0n), cut.users(g, k, h), Equal.sym(Nat, Nat.add(Users(g, k), 0n), Users(g, k), K.add.zero(Users(g, k))))
+      By.cmp(Lk.Home.cmp(h, i), c => {Nat.add(Users(Lk.Sorted.cut.if(Nb.Part, c, Nb.Part{i, o}, rest, u => G.Reg.cut(rest, h)), k), May.uses(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))), k)) == Nat.add(Uses(o, k), Users(rest, k)) : Nat}, K.add.zero(Nat.add(Uses(o, k), Users(rest, k))), K.add.comm(Users(rest, k), Uses(o, k)), Equal.trans(Nat, Nat.add(Nat.add(Uses(o, k), Users(G.Reg.cut(rest, h), k)), May.uses(G.Get(rest, h), k)), Nat.add(Uses(o, k), Nat.add(Users(G.Reg.cut(rest, h), k), May.uses(G.Get(rest, h), k))), Nat.add(Uses(o, k), Users(rest, k)), K.add.assoc(Uses(o, k), Users(G.Reg.cut(rest, h), k), May.uses(G.Get(rest, h), k)), Equal.cong(Nat, Nat, n => Nat.add(Uses(o, k), n), Nat.add(Users(G.Reg.cut(rest, h), k), May.uses(G.Get(rest, h), k)), Users(rest, k), cut.users(rest, k, h))))
 
 # Edits
 # -----
@@ -110,13 +74,6 @@ def edits.run(es: List<&2, Lk.Edit>, +r: La.Ops()) -> {Lk.Edits.labels(es, La.Ru
       %La.run.less(lo, La.More(lp, r)) : {Lk.Edits.labels(rest, _) == La.Run(Edits.ops(rest, La.Fewer(lo, La.More(lp, r)))) : Lk.Labels}
       edits.run(rest, La.Fewer(lo, La.More(lp, r)))
 
-# n uses more in one object, and m less in the one before it. c: those of the runtime
-def one.users(+c: Nat, +u: Nat, +v: Nat, +m: Nat, +n: Nat, e: {Nat.add(v, m) == Nat.add(u, n) : Nat}) -> {Nat.add(Nat.add(c, v), m) == Nat.add(n, Nat.add(c, u)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(c, v), m), Nat.add(c, Nat.add(v, m)), Nat.add(n, Nat.add(c, u)), K.add.assoc(c, v, m),
-    (%Equal.sym(Nat, Nat.add(v, m), Nat.add(u, n), e) : {Nat.add(c, _) == Nat.add(n, Nat.add(c, u)) : Nat};
-     %K.add.assoc(c, u, n) : {_ == Nat.add(n, Nat.add(c, u)) : Nat};
-     K.add.comm(Nat.add(c, u), n)))
-
 # the uses after some edits, when there are c more than the homes have
 def edits.users(es: List<&2, Lk.Edit>, +g: G.Reg(), +r: La.Ops(), +c: Nat, +k: La.Name(), +gi: G.Is(g), f: E.Fair(es, g), +en: {La.Count(r, k) == Nat.add(c, Users(g, k)) : Nat}) -> {La.Count(Edits.ops(es, r), k) == Nat.add(c, Users(G.Reg.edits(es, g), k)) : Nat}:
   match es:
@@ -134,7 +91,7 @@ def edits.users(es: List<&2, Lk.Edit>, +g: G.Reg(), +r: La.Ops(), +c: Nat, +k: L
           Co.sub.eq(Nat.add(c, Users(g1, k)), May.uses(o, k), La.Count(La.More(lp, r), k),
             (%Equal.sym(Nat, La.Count(La.More(lp, r), k), Nat.add(May.uses(p, k), La.Count(r, k)), La.count.more(lp, r, k)) : {Nat.add(Nat.add(c, Users(g1, k)), May.uses(o, k)) == _ : Nat};
              %Equal.sym(Nat, La.Count(r, k), Nat.add(c, Users(g, k)), en) : {Nat.add(Nat.add(c, Users(g1, k)), May.uses(o, k)) == Nat.add(May.uses(p, k), _) : Nat};
-             one.users(c, Users(g, k), Users(g1, k), May.uses(o, k), May.uses(p, k), (%old : {Nat.add(Users(g1, k), May.uses(_, k)) == Nat.add(Users(g, k), May.uses(p, k)) : Nat}; put.users(p, k, g, h)))))))
+             Equal.trans(Nat, Nat.add(Nat.add(c, Users(g1, k)), May.uses(o, k)), Nat.add(c, Nat.add(Users(g1, k), May.uses(o, k))), Nat.add(May.uses(p, k), Nat.add(c, Users(g, k))), K.add.assoc(c, Users(g1, k), May.uses(o, k)), (%Equal.sym(Nat, Nat.add(Users(g1, k), May.uses(o, k)), Nat.add(Users(g, k), May.uses(p, k)), (%old : {Nat.add(Users(g1, k), May.uses(_, k)) == Nat.add(Users(g, k), May.uses(p, k)) : Nat}; {\{Some: +q => set.users(g, k, h, q); \{None: Equal.trans(Nat, Nat.add(Users(G.Reg.cut(g, h), k), May.uses(G.Get(g, h), k)), Users(g, k), Nat.add(Users(g, k), 0n), cut.users(g, k, h), Equal.sym(Nat, Nat.add(Users(g, k), 0n), Users(g, k), K.add.zero(Users(g, k)))); \{}}} : @p2: G.Obj() -> {Nat.add(Users(G.Reg.put(g, h, p2), k), May.uses(G.Get(g, h), k)) == Nat.add(Users(g, k), May.uses(p2, k)) : Nat}}(p))) : {Nat.add(c, _) == Nat.add(May.uses(p, k), Nat.add(c, Users(g, k))) : Nat}; %K.add.assoc(c, Users(g, k), May.uses(p, k)) : {_ == Nat.add(May.uses(p, k), Nat.add(c, Users(g, k))) : Nat}; K.add.comm(Nat.add(c, Users(g, k)), May.uses(p, k))))))))
 
 # A program from nothing
 # ----------------------
@@ -158,23 +115,10 @@ def program.users(+rt: Ob.Obj, +g: G.Reg(), +k: La.Name()) -> {La.Count(Fi.Progr
     (%Equal.sym(Nat, La.Count(Fi.Parts.ops(g, Nil{}), k), Nat.add(Users(g, k), 0n), parts.users(g, Nil{}, k)) : {Nat.add(Uses(rt, k), _) == Nat.add(Uses(rt, k), Users(g, k)) : Nat};
      %Equal.sym(Nat, Nat.add(Users(g, k), 0n), Users(g, k), K.add.zero(Users(g, k))) : {Nat.add(Uses(rt, k), _) == Nat.add(Uses(rt, k), Users(g, k)) : Nat}; {==}))
 
-# Agreement
-# ---------
-
-def agree.if(n: Nat, m: Nat, +a: La.Ops(), +b: La.Ops(), +k: La.Name(), g: La.Half(a, b), h: La.Half(b, a), +ea: {La.Count(a, k) == n : Nat}, +eb: {La.Count(b, k) == m : Nat}) -> {n == m : Nat}:
-  match n m:
-    case 0n 0n:
-      {==}
-    case 0n 1n++q:
-      Equal.trans(Nat, 0n, La.Count(a, k), 1n+q, Equal.sym(Nat, La.Count(a, k), 0n, ea),
-        Equal.trans(Nat, La.Count(a, k), La.Count(b, k), 1n+q, Equal.sym(Nat, La.Count(b, k), La.Count(a, k), La.all.at(b, k, q, i => {La.Count(b, i) == La.Count(a, i) : Nat}, h, eb)), eb))
-    case 1n++p +q:
-      Equal.trans(Nat, 1n+p, La.Count(a, k), q, Equal.sym(Nat, La.Count(a, k), 1n+p, ea), Equal.trans(Nat, La.Count(a, k), La.Count(b, k), q, La.all.at(a, k, p, i => {La.Count(a, i) == La.Count(b, i) : Nat}, g, ea), eb))
-
 # each name has as many uses in both
 def agree.at(+a: La.Ops(), +b: La.Ops(), +k: La.Name(), g: La.Agree(a, b)) -> {La.Count(a, k) == La.Count(b, k) : Nat}:
   (g1, g2) = g
-  agree.if(La.Count(a, k), La.Count(b, k), a, b, k, g1, g2, {==}, {==})
+  {\{Zero: \{Zero: +ea2 => +eb2 => {==}; \{Succ: +q => +ea2 => +eb2 => Equal.trans(Nat, 0n, La.Count(a, k), 1n+q, Equal.sym(Nat, La.Count(a, k), 0n, ea2), Equal.trans(Nat, La.Count(a, k), La.Count(b, k), 1n+q, Equal.sym(Nat, La.Count(b, k), La.Count(a, k), La.all.at(b, k, q, i => {La.Count(b, i) == La.Count(a, i) : Nat}, g2, eb2)), eb2)); \{}}}; \{Succ: +p => +q => +ea2 => +eb2 => Equal.trans(Nat, 1n+p, La.Count(a, k), q, Equal.sym(Nat, La.Count(a, k), 1n+p, ea2), Equal.trans(Nat, La.Count(a, k), La.Count(b, k), q, La.all.at(a, k, p, i => {La.Count(a, i) == La.Count(b, i) : Nat}, g1, ea2), eb2)); \{}}} : @n2: Nat -> @m2: Nat -> @+ea2: {La.Count(a, k) == n2 : Nat} -> @+eb2: {La.Count(b, k) == m2 : Nat} -> {n2 == m2 : Nat}}(La.Count(a, k), La.Count(b, k), {==}, {==})
 
 # One step
 # --------
@@ -216,9 +160,6 @@ def step.back(ks: La.Names(), +old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.
     case Con{+k, +rest}:
       (Equal.sym(Nat, La.Count(Step.ops(old, rt, es, a), k), La.Count(Fi.Program.ops(rt, G.Reg.edits(es, g)), k), step.users(old, rt, es, g, a, k, gi, f, ag)), step.back(rest, old, rt, es, g, a, gi, f, ag))
 
-def step.agree(+old: Ob.Obj, +rt: Ob.Obj, +es: On.Edits(), +g: G.Reg(), +a: La.Ops(), +gi: G.Is(g), +f: E.Fair(es, g), +ag: La.Agree(a, Fi.Program.ops(old, g))) -> La.Agree(Step.ops(old, rt, es, a), Fi.Program.ops(rt, G.Reg.edits(es, g))):
-  (step.half(La.Of(Step.ops(old, rt, es, a)), old, rt, es, g, a, gi, f, ag), step.back(La.Of(Fi.Program.ops(rt, G.Reg.edits(es, g))), old, rt, es, g, a, gi, f, ag))
-
 # the labels of the program l are those of the homes g and of its runtime
 def Fine(+g: G.Reg(), +l: Lk.Linked) -> Data:
   Sigma<&2, &2, La.Ops(), a => K.P2({Lk.Linked.labels(l) == La.Run(a) : Lk.Labels}, La.Agree(a, Fi.Program.ops(Lk.Linked.runtime(l), g)))>
@@ -226,34 +167,12 @@ def Fine(+g: G.Reg(), +l: Lk.Linked) -> Data:
 def empty.fine() -> Fine(Nil{}, Lk.Linked.empty()):
   (Nil{}, ({==}, (Unit{}, Unit{})))
 
-def step.run(+o: Lk.Linked, +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, +a: La.Ops(), e: {Lk.Linked.labels(o) == La.Run(a) : Lk.Labels}) -> {Lk.Linked.labels(On.On(o, rt, es, deep)) == La.Run(Step.ops(Lk.Linked.runtime(o), rt, es, a)) : Lk.Labels}:
-  +old = Lk.Linked.runtime(o)
-  +m = Edits.ops(es, a)
-  +x = La.More(Lk.Obj.labels(rt), m)
-  +y = La.Run(Step.ops(old, rt, es, a))
-  Equal.trans(Lk.Labels, Lk.Linked.labels(On.On(o, rt, es, deep)), Lk.Labels.less(Lk.Obj.labels(old), Lk.Labels.more(Lk.Obj.labels(rt), Lk.Edits.labels(es, Lk.Linked.labels(o)))), y, On.labels(o, rt, es, deep),
-    (%Equal.sym(Lk.Labels, Lk.Linked.labels(o), La.Run(a), e) : {Lk.Labels.less(Lk.Obj.labels(old), Lk.Labels.more(Lk.Obj.labels(rt), Lk.Edits.labels(es, _))) == y : Lk.Labels};
-     %Equal.sym(Lk.Labels, Lk.Edits.labels(es, La.Run(a)), La.Run(m), edits.run(es, a)) : {Lk.Labels.less(Lk.Obj.labels(old), Lk.Labels.more(Lk.Obj.labels(rt), _)) == y : Lk.Labels};
-     %La.run.more(Lk.Obj.labels(rt), m) : {Lk.Labels.less(Lk.Obj.labels(old), _) == y : Lk.Labels};
-     Equal.sym(Lk.Labels, y, Lk.Labels.less(Lk.Obj.labels(old), La.Run(x)), La.run.less(Lk.Obj.labels(old), x))))
-
 # FACT: and so they are after one step
-def step.fine(+o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, gi: G.Is(g), f: E.Fair(es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(es, g), On.On(o, rt, es, deep)):
+def step.fine(+o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +deep: Nat, +gi: G.Is(g), +f: E.Fair(es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(es, g), On.On(o, rt, es, deep)):
   (+a, h1) = h
-  (e, ag) = h1
-  (Step.ops(Lk.Linked.runtime(o), rt, es, a), (step.run(o, rt, es, deep, a, e),
-    (%Equal.sym(Ob.Obj, Lk.Linked.runtime(On.On(o, rt, es, deep)), rt, On.runtime(o, rt, es, deep)) : La.Agree(Step.ops(Lk.Linked.runtime(o), rt, es, a), Fi.Program.ops(_, G.Reg.edits(es, g))); step.agree(Lk.Linked.runtime(o), rt, es, g, a, gi, f, ag))))
-
-# All turns
-# ---------
-
-def new.fine(+deep: Nat, +g: G.Reg(), +rt: Ob.Obj, +l: Lk.Linked, n: On.New(deep, g, rt, l)) -> Fine(g, l):
-  (+fs, h1) = n
-  (el, h2) = h1
-  (f, eg) = h2
-  %Equal.sym(Lk.Linked, l, On.On(Lk.Linked.empty(), rt, fs, deep), el) : Fine(g, _)
-  %eg : Fine(_, On.On(Lk.Linked.empty(), rt, fs, deep))
-  step.fine(Lk.Linked.empty(), Nil{}, rt, fs, deep, Unit{}, f, empty.fine())
+  (e, +ag) = h1
+  (Step.ops(Lk.Linked.runtime(o), rt, es, a), ((+old = Lk.Linked.runtime(o); +m = Edits.ops(es, a); +x = La.More(Lk.Obj.labels(rt), m); +y = La.Run(Step.ops(old, rt, es, a)); Equal.trans(Lk.Labels, Lk.Linked.labels(On.On(o, rt, es, deep)), Lk.Labels.less(Lk.Obj.labels(old), Lk.Labels.more(Lk.Obj.labels(rt), Lk.Edits.labels(es, Lk.Linked.labels(o)))), y, On.labels(o, rt, es, deep), (%Equal.sym(Lk.Labels, Lk.Linked.labels(o), La.Run(a), e) : {Lk.Labels.less(Lk.Obj.labels(old), Lk.Labels.more(Lk.Obj.labels(rt), Lk.Edits.labels(es, _))) == y : Lk.Labels}; %Equal.sym(Lk.Labels, Lk.Edits.labels(es, La.Run(a)), La.Run(m), edits.run(es, a)) : {Lk.Labels.less(Lk.Obj.labels(old), Lk.Labels.more(Lk.Obj.labels(rt), _)) == y : Lk.Labels}; %La.run.more(Lk.Obj.labels(rt), m) : {Lk.Labels.less(Lk.Obj.labels(old), _) == y : Lk.Labels}; Equal.sym(Lk.Labels, y, Lk.Labels.less(Lk.Obj.labels(old), La.Run(x)), La.run.less(Lk.Obj.labels(old), x))))),
+    (%Equal.sym(Ob.Obj, Lk.Linked.runtime(On.On(o, rt, es, deep)), rt, On.runtime(o, rt, es, deep)) : La.Agree(Step.ops(Lk.Linked.runtime(o), rt, es, a), Fi.Program.ops(_, G.Reg.edits(es, g))); (step.half(La.Of(Step.ops(Lk.Linked.runtime(o), rt, es, a)), Lk.Linked.runtime(o), rt, es, g, a, gi, f, ag), step.back(La.Of(Fi.Program.ops(rt, G.Reg.edits(es, g))), Lk.Linked.runtime(o), rt, es, g, a, gi, f, ag)))))
 
 def way.fine(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(), +l: Lk.Linked, w: On.Way(deep, o, g, rt, es, l), gi: G.Is(g), f: E.Fair(es, g), h: Fine(g, o)) -> Fine(G.Reg.edits(es, g), l):
   match w:
@@ -262,7 +181,12 @@ def way.fine(+deep: Nat, +o: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +es: On.Edits(
       %Equal.sym(Lk.Linked, l, On.On(o, rt, es, deep), el) : Fine(G.Reg.edits(es, g), _)
       step.fine(o, g, rt, es, deep, gi, f, h)
     case Inr{v}:
-      new.fine(deep, G.Reg.edits(es, g), rt, l, v)
+      (+fs, h1) = v
+      (el2, h2) = h1
+      (f2, eg) = h2
+      %Equal.sym(Lk.Linked, l, On.On(Lk.Linked.empty(), rt, fs, deep), el2) : Fine(G.Reg.edits(es, g), _)
+      %eg : Fine(_, On.On(Lk.Linked.empty(), rt, fs, deep))
+      step.fine(Lk.Linked.empty(), Nil{}, rt, fs, deep, Unit{}, f2, empty.fine())
 
 # two programs with the same runtime and homes; m is made from nothing
 def at.same(+l: Lk.Linked, +m: Lk.Linked, +g: G.Reg(), +rt: Ob.Obj, +c: U32, h: Fine(g, l), run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, em: {Lk.Linked.labels(m) == La.Run(Fi.Program.ops(rt, g)) : Lk.Labels}) ->

@@ -13,6 +13,7 @@ import ./solver_shelf.bend as Sf
 import ./solver_hints.bend as H
 import ./solver_checks.bend as Sc
 import ./part_known.bend as Pk
+import ../../../Shared/proofs/split.bend as By
 
 # The book with the bodies of a try
 # =================================
@@ -43,18 +44,6 @@ def Has(ks: Names(), +k: Name()) -> Data:
 def Not(ks: Names(), +k: Name()) -> Data:
   {Th.Names.has(ks, k) == False{} : Bool}
 
-# The world
-# ---------
-
-def body_at(b: Bool, +n: Name(), +k: Name(), +x: Bk.Term, +r: Bk.Term, +cs: Choices(), +v: Bk.Term, -r2: Bk.Term, +eb: {Sd.Name.is_eq(n, k) == b : Bool}, ih: {b == False{} : Bool} -> {r2 == Sh.Choice.get(cs, k, r) : Bk.Term}) ->
-  {D.World.body.if(b, Sh.Choice.get(cs, n, x), r2) == Sh.Choice.get(cs, k, D.World.body.if(b, x, r)) : Bk.Term}:
-  match b:
-    case True{}:
-      %Np.name.eq(n, k, eb) : {Sh.Choice.get(cs, n, x) == Sh.Choice.get(cs, _, x) : Bk.Term}
-      {==}
-    case False{}:
-      ih({==})
-
 def not_true(-P: Type, -b: Bool, e: {b == False{} : Bool}, h: {b == True{} : Bool}) -> P:
   K.ff(P, Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, e), h))
 
@@ -65,7 +54,7 @@ def or_past(b: Bool, -c: Bool, e: {b == False{} : Bool}, h: {Bool.or(b, c) == Tr
     case True{}:
       K.ft({c == b : Bool}, e)
 
-def body_with(open: Names(), w: World(), +cs: Choices(), +k: Name(), +v: Bk.Term, el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), open) : Nat}, h: Has(open, k)) ->
+def body_with(+open: Names(), +w: World(), +cs: Choices(), +k: Name(), +v: Bk.Term, el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), open) : Nat}, h: Has(open, k)) ->
   {D.World.body(open, V.World.with(open, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}:
   match open w:
     case Nil{} _:
@@ -73,7 +62,7 @@ def body_with(open: Names(), w: World(), +cs: Choices(), +k: Name(), +v: Bk.Term
     case Con{+n, +open} Nil{}:
       K.zero.succ({D.World.body(Con{n, open}, V.World.with(Con{n, open}, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(Con{n, open}, w, k, v)) : Bk.Term}, List.length(&2, Name(), open), el)
     case Con{+n, +open} Con{+x, +w}:
-      body_at(Sd.Name.is_eq(n, k), n, k, x, D.World.body(open, w, k, v), cs, v, D.World.body(open, V.World.with(open, w, cs), k, v), {==}, e => body_with(open, w, cs, k, v, K.succ.inj(List.length(&2, Bk.Term, w), List.length(&2, Name(), open), el), or_past(Sd.Name.is_eq(n, k), Th.Names.has(open, k), e, h)))
+      By.bool.of(Sd.Name.is_eq(n, k), b => @ih: ({b == False{} : Bool} -> {D.World.body(open, V.World.with(open, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}) -> {D.World.body.if(b, Sh.Choice.get(cs, n, x), D.World.body(open, V.World.with(open, w, cs), k, v)) == Sh.Choice.get(cs, k, D.World.body.if(b, x, D.World.body(open, w, k, v))) : Bk.Term}, +eb => ih => (%Np.name.eq(n, k, eb) : {Sh.Choice.get(cs, n, x) == Sh.Choice.get(cs, _, x) : Bk.Term}; {==}), +eb => ih => ih({==}))(e => body_with(open, w, cs, k, v, K.succ.inj(List.length(&2, Bk.Term, w), List.length(&2, Name(), open), el), or_past(Sd.Name.is_eq(n, k), Th.Names.has(open, k), e, h)))
 
 def no_not(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
@@ -89,24 +78,13 @@ def not_in(-ks: Names(), -js: Names(), +k: Name(), b: Bool, eb: {Th.Names.has(ks
     case True{}:
       not_true(Not(ks, k), Th.Names.has(js, k), hk, go(eb))
 
-def def_with(b: Bool, +open: Names(), +w: World(), +cs: Choices(), +k: Name(), +v: Bk.Term, eb: {Th.Names.has(open, k) == b : Bool}, el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), open) : Nat}, +hc: {Th.Names.within(Sh.Choices.names(cs), open) == True{} : Bool}) ->
-  {D.World.body(open, V.World.with(open, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}:
-  match b:
-    case True{}:
-      body_with(open, w, cs, k, v, el, eb)
-    case False{}:
-      +eb = eb
-      %Equal.sym(Bk.Term, D.World.body(open, V.World.with(open, w, cs), k, v), v, He.body_out(open, V.World.with(open, w, cs), k, v, eb)) : {_ == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}
-      %Equal.sym(Bk.Term, D.World.body(open, w, k, v), v, He.body_out(open, w, k, v, eb)) : {v == Sh.Choice.get(cs, k, _) : Bk.Term}
-      Equal.sym(Bk.Term, Sh.Choice.get(cs, k, v), v, Sf.choice_no(cs, k, v, not_in(Sh.Choices.names(cs), open, k, Th.Names.has(Sh.Choices.names(cs), k), {==}, eb, h => Pk.within_has(Sh.Choices.names(cs), open, k, hc, h))))
-
 def fill_go(ds: Defs(), +open: Names(), +w: World(), +cs: Choices(), +el: {List.length(&2, Bk.Term, w) == List.length(&2, Name(), open) : Nat}, +hc: {Th.Names.within(Sh.Choices.names(cs), open) == True{} : Bool}) ->
   {D.Defs.fill(ds, open, V.World.with(open, w, cs)) == Sh.Defs.with(D.Defs.fill(ds, open, w), cs, Nil{}) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %def_with(Th.Names.has(open, k), open, w, cs, k, v, {==}, el, hc) : {Con{Bk.Def{k, T, D.World.body(open, V.World.with(open, w, cs), k, v), o}, D.Defs.fill(rest, open, V.World.with(open, w, cs))} == Con{Bk.Def{k, T, _, o}, Sh.Defs.with(D.Defs.fill(rest, open, w), cs, Nil{})} : Defs()}
+      %{\{True: eb3 => body_with(open, w, cs, k, v, el, eb3); \{False: eb3 => (+eb2 = eb3; %Equal.sym(Bk.Term, D.World.body(open, V.World.with(open, w, cs), k, v), v, He.body_out(open, V.World.with(open, w, cs), k, v, eb2)) : {_ == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}; %Equal.sym(Bk.Term, D.World.body(open, w, k, v), v, He.body_out(open, w, k, v, eb2)) : {v == Sh.Choice.get(cs, k, _) : Bk.Term}; Equal.sym(Bk.Term, Sh.Choice.get(cs, k, v), v, Sf.choice_no(cs, k, v, not_in(Sh.Choices.names(cs), open, k, Th.Names.has(Sh.Choices.names(cs), k), {==}, eb2, h => Pk.within_has(Sh.Choices.names(cs), open, k, hc, h))))); \{}}} : @b2: Bool -> @eb3: {Th.Names.has(open, k) == b2 : Bool} -> {D.World.body(open, V.World.with(open, w, cs), k, v) == Sh.Choice.get(cs, k, D.World.body(open, w, k, v)) : Bk.Term}}(Th.Names.has(open, k), {==}) : {Con{Bk.Def{k, T, D.World.body(open, V.World.with(open, w, cs), k, v), o}, D.Defs.fill(rest, open, V.World.with(open, w, cs))} == Con{Bk.Def{k, T, _, o}, Sh.Defs.with(D.Defs.fill(rest, open, w), cs, Nil{})} : Defs()}
       Equal.cong(Defs(), Defs(), r => Con{Bk.Def{k, T, D.World.body(open, V.World.with(open, w, cs), k, v), o}, r}, D.Defs.fill(rest, open, V.World.with(open, w, cs)), Sh.Defs.with(D.Defs.fill(rest, open, w), cs, Nil{}), fill_go(rest, open, w, cs, el, hc))
 
 # the filled book of the world with the bodies
@@ -188,19 +166,12 @@ def later(b: Bool, -c: Bool, h: {c == True{} : Bool}) -> {Bool.or(b, c) == True{
     case False{}:
       h
 
-def put_more_if(b: Bool, d: Bk.Def, -x: Defs(), +j: Name(), h: Has(Sl.Defs.names(x), j)) -> Has(Sl.Defs.names(Sh.News.put.if(b, d, x)), j):
-  match b d:
-    case False{} _:
-      h
-    case True{} Bk.Def{+k, _, _, _}:
-      later(Sd.Name.is_eq(k, j), Th.Names.has(Sl.Defs.names(x), j), h)
-
 def put_more(new: News(), +k: Name(), +r: Defs(), +j: Name(), h: Has(Sl.Defs.names(r), j)) -> Has(Sl.Defs.names(Sh.News.put(new, k, r)), j):
   match new:
     case Nil{}:
       h
     case Con{Sh.New{+d, +n}, +more}:
-      put_more_if(Sd.Name.is_eq(n, k), d, Sh.News.put(more, k, r), j, put_more(more, k, r, j, h))
+      {\{False: _ => put_more(more, k, r, j, h); \{True: \{Bk.Def: +k2 => _ => _ => _ => later(Sd.Name.is_eq(k2, j), Th.Names.has(Sl.Defs.names(Sh.News.put(more, k, r)), j), put_more(more, k, r, j, h)); \{}}; \{}}} : @b2: Bool -> @d2: Bk.Def -> Has(Sl.Defs.names(Sh.News.put.if(b2, d2, Sh.News.put(more, k, r))), j)}(Sd.Name.is_eq(n, k), d)
 
 def names_step(b: Bool, -x: Names(), -y: Names(), +j: Name(), h: {Bool.or(b, Th.Names.has(x, j)) == True{} : Bool}, go: Has(x, j) -> Has(y, j)) -> {Bool.or(b, Th.Names.has(y, j)) == True{} : Bool}:
   match b:

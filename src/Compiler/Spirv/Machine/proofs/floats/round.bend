@@ -21,6 +21,7 @@ import ./nearest.bend as Ne
 import ./finish.bend as Fi
 import ./length.bend as Le
 import ./half.bend as Ha
+import ../../../../../Shared/proofs/split.bend as By
 
 # The rounding of the machine
 # ===========================
@@ -55,38 +56,6 @@ def Shift(+m: U32) -> U32:
 def Round(+s: U32, +e: U32, +m: U32) -> U32:
   Bool.pick(U32, U32.is_ne(m, 0), Last(s, U32.sub(U32.sub(e, Shift(m)), 1), O.Left(m, Wo.Bits(Shift(m)))), U32.or(0, s))
 
-# Digits that are lost
-# --------------------
-
-def fin.even(b: Bool, c: Cmp) -> {Cmp.is_eq(Word.cmp.fin(False{}, b, c)) == Bool.and(Bool.not(b), Cmp.is_eq(c)) : Bool}:
-  match b c:
-    case True{} LT{}:
-      {==}
-    case True{} EQ{}:
-      {==}
-    case True{} GT{}:
-      {==}
-    case False{} LT{}:
-      {==}
-    case False{} EQ{}:
-      {==}
-    case False{} GT{}:
-      {==}
-
-def not.or(a: Bool, -b: Bool) -> {Bool.and(Bool.not(a), Bool.not(b)) == Bool.not(Bool.or(a, b)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def lost.bit(+b: Bool, +p: Nat, +m: Nat, -n: Nat, e: {Q.bit(b, m) == n : Nat}, h: {Nat.is_eq(Q.times2(p, Q.halved(p, m)), m) == Bool.not(Dg.Lost(p, m)) : Bool}) -> {Nat.is_eq(Nat.double(Q.times2(p, Q.halved(p, m))), n) == Bool.not(Bool.or(b, Dg.Lost(p, m))) : Bool}:
-  %e : {Nat.is_eq(Nat.double(Q.times2(p, Q.halved(p, m))), _) == Bool.not(Bool.or(b, Dg.Lost(p, m))) : Bool}
-  %Q.cmp.bit(False{}, b, Q.times2(p, Q.halved(p, m)), m) : {Cmp.is_eq(_) == Bool.not(Bool.or(b, Dg.Lost(p, m))) : Bool}
-  %Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(False{}, b, Nat.cmp(Q.times2(p, Q.halved(p, m)), m))), Bool.and(Bool.not(b), Nat.is_eq(Q.times2(p, Q.halved(p, m)), m)), fin.even(b, Nat.cmp(Q.times2(p, Q.halved(p, m)), m))) : {_ == Bool.not(Bool.or(b, Dg.Lost(p, m))) : Bool}
-  %Equal.sym(Bool, Nat.is_eq(Q.times2(p, Q.halved(p, m)), m), Bool.not(Dg.Lost(p, m)), h) : {Bool.and(Bool.not(b), _) == Bool.not(Bool.or(b, Dg.Lost(p, m))) : Bool}
-  not.or(b, Dg.Lost(p, m))
-
 # the last digit of m is also 1 when b
 # the digits that stay are the number when none of the others is 1
 def lost(k: Nat, +n: Nat) -> {Nat.is_eq(Q.times2(k, Q.halved(k, n)), n) == Bool.not(Dg.Lost(k, n)) : Bool}:
@@ -95,7 +64,11 @@ def lost(k: Nat, +n: Nat) -> {Nat.is_eq(Q.times2(k, Q.halved(k, n)), n) == Bool.
       K.eq.refl(n)
     case 1n++p:
       %Q.times2.out(p, Q.halved(p, Q.half(n))) : {Nat.is_eq(_, n) == Bool.not(Dg.Lost(1n+p, n)) : Bool}
-      lost.bit(Q.odd(n), p, Q.half(n), n, Q.halves(n), lost(p, Q.half(n)))
+      %Q.halves(n) : {Nat.is_eq(Nat.double(Q.times2(p, Q.halved(p, Q.half(n)))), _) == Bool.not(Bool.or(Q.odd(n), Dg.Lost(p, Q.half(n)))) : Bool}
+      %Q.cmp.bit(False{}, Q.odd(n), Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n)) : {Cmp.is_eq(_) == Bool.not(Bool.or(Q.odd(n), Dg.Lost(p, Q.half(n)))) : Bool}
+      %Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(False{}, Q.odd(n), Nat.cmp(Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n)))), Bool.and(Bool.not(Q.odd(n)), Nat.is_eq(Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n))), {\{True: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{False: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{}}} : @b2: Bool -> @c2: Cmp -> {Cmp.is_eq(Word.cmp.fin(False{}, b2, c2)) == Bool.and(Bool.not(b2), Cmp.is_eq(c2)) : Bool}}(Q.odd(n), Nat.cmp(Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n)))) : {_ == Bool.not(Bool.or(Q.odd(n), Dg.Lost(p, Q.half(n)))) : Bool}
+      %Equal.sym(Bool, Nat.is_eq(Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n)), Bool.not(Dg.Lost(p, Q.half(n))), lost(p, Q.half(n))) : {Bool.and(Bool.not(Q.odd(n)), _) == Bool.not(Bool.or(Q.odd(n), Dg.Lost(p, Q.half(n)))) : Bool}
+      By.bool(Q.odd(n), a => {Bool.and(Bool.not(a), Bool.not(Dg.Lost(p, Q.half(n)))) == Bool.not(Bool.or(a, Dg.Lost(p, Q.half(n)))) : Bool}, {==}, {==})
 
 def or.bit(b: Bool, +m: Nat) -> {U32.or(Gr.U(m), Me.Bit(b)) == Gr.U(Dg.Jam(b, m)) : U32}:
   match b:
@@ -131,20 +104,13 @@ def back.le(k: Nat, +n: Nat) -> L.Le(Q.times2(k, Q.halved(k, n)), n):
       %Q.times2.out(p, Q.halved(p, Q.half(n))) : L.Le(_, n)
       half.back(Q.odd(n), Q.times2(p, Q.halved(p, Q.half(n))), Q.half(n), n, back.le(p, Q.half(n)), Q.halves(n))
 
-def lose.is(k: Nat, +n: Nat) -> Dg.Eq(Dg.Lose(k, n), Dg.Jam(Dg.Lost(k, n), Q.halved(k, n))):
-  match k:
-    case 0n:
-      {==}
-    case 1n+p:
-      Dg.lose.is(p, n)
-
 def lose.by(+k: Nat, +n: Nat, +h: Nu.Fits(n)) -> {Lose.by(Gr.U(n), k) == Gr.U(Dg.Lose(k, n)) : U32}:
   %Equal.sym(U32, O.Right(Gr.U(n), k), Gr.U(Q.halved(k, n)), Nu.right(k, n, h)) : {U32.or(_, Me.Bit(U32.is_ne(O.Left(_, k), Gr.U(n)))) == Gr.U(Dg.Lose(k, n)) : U32}
   %Equal.sym(U32, O.Left(Gr.U(Q.halved(k, n)), k), Gr.U(Q.times2(k, Q.halved(k, n))), Nu.left(k, Q.halved(k, n))) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(U32.is_ne(_, Gr.U(n)))) == Gr.U(Dg.Lose(k, n)) : U32}
   %Equal.sym(Bool, U32.is_eq(Gr.U(Q.times2(k, Q.halved(k, n))), Gr.U(n)), Nat.is_eq(Q.times2(k, Q.halved(k, n)), n), Nu.eq(Q.times2(k, Q.halved(k, n)), n, N.fits.le(32n, Q.times2(k, Q.halved(k, n)), n, back.le(k, n), h), h)) :
     {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(_))) == Gr.U(Dg.Lose(k, n)) : U32}
   %Equal.sym(Bool, Nat.is_eq(Q.times2(k, Q.halved(k, n)), n), Bool.not(Dg.Lost(k, n)), lost(k, n)) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(_))) == Gr.U(Dg.Lose(k, n)) : U32}
-  %Equal.sym(Nat, Dg.Lose(k, n), Dg.Jam(Dg.Lost(k, n), Q.halved(k, n)), lose.is(k, n)) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(Bool.not(Dg.Lost(k, n))))) == Gr.U(_) : U32}
+  %Equal.sym(Nat, Dg.Lose(k, n), Dg.Jam(Dg.Lost(k, n), Q.halved(k, n)), By.nat(k, k2 => Dg.Eq(Dg.Lose(k2, n), Dg.Jam(Dg.Lost(k2, n), Q.halved(k2, n))), {==}, p => Dg.lose.is(p, n))) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(Bool.not(Bool.not(Dg.Lost(k, n))))) == Gr.U(_) : U32}
   %Equal.sym(Bool, Bool.not(Bool.not(Dg.Lost(k, n))), Dg.Lost(k, n), Su.not.not(Dg.Lost(k, n))) : {U32.or(Gr.U(Q.halved(k, n)), Me.Bit(_)) == Gr.U(Dg.Jam(Dg.Lost(k, n), Q.halved(k, n))) : U32}
   or.bit(Dg.Lost(k, n), Q.halved(k, n))
 
@@ -156,36 +122,15 @@ def amount(+n: Nat, h: {Nat.is_lt(n, 32n) == True{} : Bool}) -> {Wo.Bits(Gr.U(n)
   %N.u32.from(n) : {Wo.Bits(_) == n : Nat}
   Am.amount32(n, h)
 
-def few.if(b: Bool, +d: Nat, e: {Nat.is_lt(d, 31n) == b : Bool}) -> {Wo.Bits(Me.Pick(Me.Bit(b), Gr.U(d), 31)) == Bool.pick(Nat, b, d, 31n) : Nat}:
-  match b:
-    case True{}:
-      amount(d, K.lt.succ(d, 31n, e))
-    case False{}:
-      {==}
-
-def few(+d: Nat, +h: Nu.Fits(d)) -> {Wo.Bits(Few(Gr.U(d))) == Least(d, 31n) : Nat}:
-  %Equal.sym(Bool, U32.is_lt(Gr.U(d), 31), Nat.is_lt(d, 31n), Nu.lt(d, 31n, h, {==})) : {Wo.Bits(Me.Pick(Me.Bit(_), Gr.U(d), 31)) == Least(d, 31n) : Nat}
-  few.if(Nat.is_lt(d, 31n), d, {==})
-
 def lose(+n: Nat, +d: Nat, +h: Nu.Fits(n), +g: Nu.Fits(d)) -> {Lose(Gr.U(n), Gr.U(d)) == Gr.U(Dg.Lose(Least(d, 31n), n)) : U32}:
-  %Equal.sym(Nat, Wo.Bits(Few(Gr.U(d))), Least(d, 31n), few(d, g)) : {Lose.by(Gr.U(n), _) == Gr.U(Dg.Lose(Least(d, 31n), n)) : U32}
+  %Equal.sym(Nat, Wo.Bits(Few(Gr.U(d))), Least(d, 31n), (%Equal.sym(Bool, U32.is_lt(Gr.U(d), 31), Nat.is_lt(d, 31n), Nu.lt(d, 31n, g, {==})) : {Wo.Bits(Me.Pick(Me.Bit(_), Gr.U(d), 31)) == Least(d, 31n) : Nat}; By.bool.of(Nat.is_lt(d, 31n), b => {Wo.Bits(Me.Pick(Me.Bit(b), Gr.U(d), 31)) == Bool.pick(Nat, b, d, 31n) : Nat}, e => amount(d, K.lt.succ(d, 31n, e)), e => {==}))) : {Lose.by(Gr.U(n), _) == Gr.U(Dg.Lose(Least(d, 31n), n)) : U32}
   lose.by(Least(d, 31n), n, h)
-
-# The sum
-# -------
-
-def one(b: Bool) -> {Me.Bit(b) == Gr.U(Fi.One(b)) : U32}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def sum(+b: Nat, +f: Nat, +h: Nu.Fits(f)) -> {Sum(Gr.U(b), Gr.U(f)) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}:
   %Equal.sym(U32, O.Left(Gr.U(b), 23n), Gr.U(Q.times2(23n, b)), Nu.left(23n, b)) : {U32.add(U32.add(_, O.Right(Gr.U(f), 8n)), Me.Bit(Ha.More(Gr.U(f)))) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
   %Equal.sym(U32, O.Right(Gr.U(f), 8n), Gr.U(Q.halved(8n, f)), Nu.right(8n, f, h)) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), _), Me.Bit(Ha.More(Gr.U(f)))) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
   %Equal.sym(Bool, Ha.More(Gr.U(f)), Fi.Up(Dg.Lose(6n, f)), Ha.up(f, h)) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(Q.halved(8n, f))), Me.Bit(_)) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
-  %Equal.sym(U32, Me.Bit(Fi.Up(Dg.Lose(6n, f))), Gr.U(Fi.One(Fi.Up(Dg.Lose(6n, f)))), one(Fi.Up(Dg.Lose(6n, f)))) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(Q.halved(8n, f))), _) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
+  %Equal.sym(U32, Me.Bit(Fi.Up(Dg.Lose(6n, f))), Gr.U(Fi.One(Fi.Up(Dg.Lose(6n, f)))), By.bool(Fi.Up(Dg.Lose(6n, f)), b2 => {Me.Bit(b2) == Gr.U(Fi.One(b2)) : U32}, {==}, {==})) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(Q.halved(8n, f))), _) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
   %Dg.halved.lose(1n, 6n, f) : {U32.add(U32.add(Gr.U(Q.times2(23n, b)), Gr.U(_)), Gr.U(Fi.One(Fi.Up(Dg.Lose(6n, f))))) == Gr.U(Nat.add(Q.times2(23n, b), Fi.Keep(Dg.Lose(6n, f)))) : U32}
   Gr.eq([Q.times2(23n, b), Q.half(Q.half(Dg.Lose(6n, f))), Fi.One(Fi.Up(Dg.Lose(6n, f)))], [], Gr.G.a{Gr.G.a{Gr.G.n{L.V{0n}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.V{2n}}}, Gr.G.n{L.P{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}}, {==})
 
@@ -200,12 +145,9 @@ def or.cat(n: Nat, +s: Bool, w: Word(n)) -> {Word.or(Nat.add(n, 1n), Sd.Word.pad
     case 1n++p WCon{+b, +t}:
       W.con2.eq(Nat.add(p, 1n), Bool.or(b, False{}), b, Word.or(Nat.add(p, 1n), Sd.Word.pad(p, 1n, t), Sd.Word.cat(p, 1n, Word.zero(p), WCon{s, WNil{}})), Sd.Word.cat(p, 1n, t, WCon{s, WNil{}}), K.or.f(b), or.cat(p, s, t))
 
-def sign.or(s: Bool, w: Word(31n)) -> {U32.or(U32{Sd.Word.pad(31n, 1n, w)}, Sign(s)) == U32{Sd.Word.cat(31n, 1n, w, WCon{s, WNil{}})} : U32}:
-  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Sd.Word.pad(31n, 1n, w), Sd.Word.cat(31n, 1n, Word.zero(31n), WCon{s, WNil{}})), Sd.Word.cat(31n, 1n, w, WCon{s, WNil{}}), or.cat(31n, s, w))
-
 def float(+s: Bool, +m: Nat, +h: Ne.Fits(31n, m)) -> {U32.or(Gr.U(m), Sign(s)) == U32{Fi.Float(s, m)} : U32}:
   %N.pad(m, 31n, 1n, h) : {U32.or(U32{_}, Sign(s)) == U32{Fi.Float(s, m)} : U32}
-  sign.or(s, N.from(31n, m))
+  Equal.cong(Word(32n), U32, v => U32{v}, Word.or(32n, Sd.Word.pad(31n, 1n, N.from(31n, m)), Sd.Word.cat(31n, 1n, Word.zero(31n), WCon{s, WNil{}})), Sd.Word.cat(31n, 1n, N.from(31n, m), WCon{s, WNil{}}), or.cat(31n, s, N.from(31n, m)))
 
 def inf(s: Bool) -> {U32.or(2139095040, Sign(s)) == U32{Fi.Inf(s)} : U32}:
   match s:

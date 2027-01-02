@@ -27,6 +27,7 @@ import ../../Link/proofs/num_parts.bend as P
 import ../../Link/proofs/num_tiles.bend as Ti
 import ../../Link/proofs/num_many.bend as Mn
 import ../../Link/proofs/num_whole.bend as W
+import ../../../../Shared/proofs/split.bend as By
 
 def Fns() -> Data:
   List<&2, Lk.Func>
@@ -211,22 +212,6 @@ def slots.sum(~V: Lk.Func -> Nat, fs: Fns(), +r: L.Ss()) -> {Nat.is_le(Ss(~V, Lk
     case Con{+f, +rest}:
       Li.le([Ss(~V, Lk.Funcs.slots(rest, r)), Fs(~V, rest), Ss(~V, r), V(f)], [Li.F{Li.V{0n}, Li.P{Li.V{1n}, Li.V{2n}}}], Li.P{Li.V{3n}, Li.V{0n}}, Li.P{Li.P{Li.V{3n}, Li.V{1n}}, Li.V{2n}}, (slots.sum(~V, rest, r), {==}))
 
-# Each function once
-# ------------------
-
-def func.or(m: E.One(), f: Lk.Func) -> Lk.Func:
-  match m:
-    case Some{g}:
-      g
-    case None{}:
-      f
-
-# two functions of the homes with one home and one number are the same
-def now.same(-g: G.Reg(), +x: Lk.Func, +y: Lk.Func, hx: Pg.Now(g, x), hy: Pg.Now(g, y), +e: {Lk.Func.cmp(x, y) == EQ{} : Cmp}) -> {x == y : Lk.Func}:
-  Equal.cong(E.One(), Lk.Func, m => func.or(m, x), Some{x}, Some{y}, Equal.trans(E.One(), Some{x}, St.Fun(g, F.H(x), F.U(x)), Some{y}, Equal.sym(E.One(), St.Fun(g, F.H(x), F.U(x)), Some{x}, Pg.now.is(x, g, hx)),
-    (%Equal.sym(Nt.Home, F.H(x), F.H(y), F.same.h(x, y, e)) : {St.Fun(g, _, F.U(x)) == Some{y} : E.One()};
-      (%Equal.sym(Nat, F.U(x), F.U(y), F.same.u(x, y, e)) : {St.Fun(g, F.H(y), _) == Some{y} : E.One()}; Pg.now.is(y, g, hy)))))
-
 # all of fs are functions of the homes
 def Nows(-g: G.Reg(), fs: Fns()) -> Data:
   match fs:
@@ -243,26 +228,19 @@ def nows.of(-g: G.Reg(), fs: Fns(), h: S.All(Lk.Func, fs, z => Pg.Now(g, z))) ->
       (a, r) = h
       (a, nows.of(g, rest, r))
 
-def nows.if(b: Bool, -g: G.Reg(), +y: Lk.Func, +rest: Fns(), +more: Fns(), hy: Pg.Now(g, y), hr: Nows(g, rest), hm: Nows(g, more)) -> Nows(g, Mn.Rem.if(b, y, rest, u => more)):
-  match b:
-    case True{}:
-      hr
-    case False{}:
-      (hy, hm)
-
 def nows.rem(-g: G.Reg(), fs: Fns(), +x: Lk.Func, h: Nows(g, fs)) -> Nows(g, Mn.Rem(fs, x)):
   match fs:
     case Nil{}:
       Unit{}
     case Con{+y, +rest}:
       (hy, +hr) = h
-      nows.if(Mn.Is(x, y), g, y, rest, Mn.Rem(rest, x), hy, hr, nows.rem(g, rest, x, hr))
+      By.bool(Mn.Is(x, y), b => Nows(g, Mn.Rem.if(b, y, rest, u => Mn.Rem(rest, x))), hr, (hy, nows.rem(g, rest, x, hr)))
 
-def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +rest: Fns(), +more: Fns(), +n: Nat, +k: Nat, eb: {Mn.Is(x, y) == b : Bool}, e: {C.Hit(b, n) == 1n+k : Nat}, hx: Pg.Now(g, x), hy: Pg.Now(g, y), ih: {n == 1n+k : Nat} -> {Nat.is_le(Nat.add(V(x), Fs(~V, more)), Fs(~V, rest)) == True{} : Bool}) ->
+def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +rest: Fns(), +more: Fns(), +n: Nat, +k: Nat, +eb: {Mn.Is(x, y) == b : Bool}, e: {C.Hit(b, n) == 1n+k : Nat}, hx: Pg.Now(g, x), hy: Pg.Now(g, y), ih: {n == 1n+k : Nat} -> {Nat.is_le(Nat.add(V(x), Fs(~V, more)), Fs(~V, rest)) == True{} : Bool}) ->
   {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem.if(b, y, rest, u => more))), Nat.add(V(y), Fs(~V, rest))) == True{} : Bool}:
   match b:
     case True{}:
-      %now.same(g, x, y, hx, hy, E.is.eq(Lk.Func.cmp(x, y), eb)) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == b : Bool}
+      %Equal.cong(E.One(), Lk.Func, m => {\{Some: g2 => g2; \{None: x; \{}}} : @m2: E.One() -> Lk.Func}(m), Some{x}, Some{y}, Equal.trans(E.One(), Some{x}, St.Fun(g, F.H(x), F.U(x)), Some{y}, Equal.sym(E.One(), St.Fun(g, F.H(x), F.U(x)), Some{x}, Pg.now.is(x, g, hx)), (%Equal.sym(Nt.Home, F.H(x), F.H(y), F.same.h(x, y, E.is.eq(Lk.Func.cmp(x, y), eb))) : {St.Fun(g, _, F.U(x)) == Some{y} : E.One()}; (%Equal.sym(Nat, F.U(x), F.U(y), F.same.u(x, y, E.is.eq(Lk.Func.cmp(x, y), eb))) : {St.Fun(g, F.H(y), _) == Some{y} : E.One()}; Pg.now.is(y, g, hy))))) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == b : Bool}
       K.le.refl(Nat.add(V(x), Fs(~V, rest)))
     case False{}:
       Li.le([V(x), Fs(~V, more), Fs(~V, rest), V(y)], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.V{2n}}], Li.P{Li.V{0n}, Li.P{Li.V{3n}, Li.V{1n}}}, Li.P{Li.V{3n}, Li.V{2n}}, (ih(e), {==}))

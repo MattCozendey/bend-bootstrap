@@ -32,6 +32,7 @@ import ./num_tiles.bend as Ti
 import ./num_many.bend as Mn
 import ./num_known.bend as Kn
 import ./num_module.bend as M
+import ../../../../Shared/proofs/split.bend as By
 
 # how many numbers the runtime has
 def End(+l: Lk.Linked) -> Nat:
@@ -128,21 +129,13 @@ def Fits(+deep: Nat, +l: Lk.Linked) -> Data:
 def num.is(+deep: Nat, +l: Lk.Linked, h: Fits(deep, l)) -> {Ti.Num(deep, Wide(l)) == Wide(l) : Nat}:
   min.small(Wide(l), R.Two(deep), h)
 
-def at.zero(+r: Nat, +w: Nat) -> {P.At(r, w, 0n) == r : Nat}:
-  %Equal.sym(Nat, Q.times2(w, 0n), 0n, Ti.times2.zero(w)) : {Nat.add(r, _) == r : Nat}
-  K.add.zero(r)
-
-def over.at(+l: Lk.Linked) -> {Lk.Layout.at(P.Lay(End(l), W(l)), Lk.Linked.width(l)) == L.U(P.At(End(l), W(l), Wide(l))) : U32}:
-  %T.from.to(Lk.Linked.width(l)) : {Lk.Layout.at(P.Lay(End(l), W(l)), _) == L.U(P.At(End(l), W(l), Wide(l))) : U32}
-  P.lay.at(End(l), W(l), Wide(l))
-
 # FACT: the numbers of the parts follow each other from 0 on
 def chain(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), g: Good(deep, l), +h: Fits(deep, l)) -> P.Chain(All(deep, l), 0n):
   ({==},
     (%Equal.sym(Nat, L.Len(Lk.Runtime.slots(Lk.Linked.runtime(l))), End(l), runtime.len(Lk.Linked.runtime(l))) : P.Chain(Tail(deep, l), _);
-     (%at.zero(End(l), W(l)) : P.Chain(Tail(deep, l), _);
+     (%{(%Equal.sym(Nat, Q.times2(W(l), 0n), 0n, Ti.times2.zero(W(l))) : {Nat.add(End(l), _) == End(l) : Nat}; K.add.zero(End(l))) : {P.At(End(l), W(l), 0n) == End(l) : Nat}} : P.Chain(Tail(deep, l), _);
       Ti.chain(deep, Wide(l), 0n, End(l), W(l), deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], R.le.pred(deep, 32n, Hs.deep.few(deep, dp)), g,
-        ((%Equal.sym(Nat, Ti.Num(deep, Wide(l)), Wide(l), num.is(deep, l, h)) : {Lk.Layout.at(P.Lay(End(l), W(l)), Lk.Linked.width(l)) == L.U(P.At(End(l), W(l), _)) : U32}; over.at(l)), Unit{})))))
+        ((%Equal.sym(Nat, Ti.Num(deep, Wide(l)), Wide(l), num.is(deep, l, h)) : {Lk.Layout.at(P.Lay(End(l), W(l)), Lk.Linked.width(l)) == L.U(P.At(End(l), W(l), _)) : U32}; (%T.from.to(Lk.Linked.width(l)) : {Lk.Layout.at(P.Lay(End(l), W(l)), _) == L.U(P.At(End(l), W(l), Wide(l))) : U32}; P.lay.at(End(l), W(l), Wide(l)))), Unit{})))))
 
 # How many there are
 # ------------------
@@ -179,20 +172,9 @@ def few.at(+deep: Nat, +l: Lk.Linked, e: {21n == deep : Nat}, h: {N.fits(21n, Wi
 def few(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> Fits(Lk.Pages.depth(), l):
   few.at(Lk.Pages.depth(), l, {==}, Fi.fits.width(l, h))
 
-def places.if(b: Bool, +n: U32) -> {Nat.is_le(1n+Lk.Form.places(Lk.Form.pick(b, n)), 32n) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def places(+l: Lk.Linked) -> {Nat.is_le(1n+W(l), 32n) == True{} : Bool}:
-  +n = U32.from_nat(Lk.Linked.count(l))
-  places.if(U32.is_zero(U32.shrn(n, 21n)), n)
-
 def pages.len(+l: Lk.Linked) -> {Nat.mul(Wide(l), Lk.Pages.half(W(l))) == Q.times2(W(l), Wide(l)) : Nat}:
   Equal.trans(Nat, Nat.mul(Wide(l), Lk.Pages.half(W(l))), Nat.mul(Wide(l), R.Two(W(l))), Q.times2(W(l), Wide(l)),
-    Equal.cong(Nat, Nat, n => Nat.mul(Wide(l), n), Lk.Pages.half(W(l)), R.Two(W(l)), R.half.two(W(l), places(l))), A.mul.times2(W(l), Wide(l)))
+    Equal.cong(Nat, Nat, n => Nat.mul(Wide(l), n), Lk.Pages.half(W(l)), R.Two(W(l)), R.half.two(W(l), (+n2 = U32.from_nat(Lk.Linked.count(l)); By.bool(U32.is_zero(U32.shrn(n2, 21n)), b => {Nat.is_le(1n+Lk.Form.places(Lk.Form.pick(b, n2)), 32n) == True{} : Bool}, {==}, {==})))), A.mul.times2(W(l), Wide(l)))
 
 def Over(+l: Lk.Linked) -> L.Ss():
   Lk.Funcs.slots(Lk.Pages.over(Lk.Linked.pages(l), Nil{}), Nil{})
@@ -208,14 +190,6 @@ def size(+deep: Nat, +l: Lk.Linked, +dp: Hs.Deep(deep), +g: Good(deep, l), +h: F
   %Equal.sym(Nat, Nat.add(k, 0n), k, K.add.zero(k)) : {Lk.Linked.size(l) == Nat.add(End(l), Nat.add(Nat.mul(Wide(l), Lk.Pages.half(W(l))), _)) : Nat}
   {==}
 
-# Sums
-# ----
-
-def plus.core(a: Lk.Sum, b: Lk.Sum) -> {P.Plus(P.Core(a), b) == P.Plus(a, b) : Lk.Sum}:
-  match a b:
-    case Lk.Sum{_, _, _, _, _, _, _} Lk.Sum{_, _, _, _, _, _, _}:
-      {==}
-
 # FACT: the sum of the whole program, but for the names
 def sum(+deep: Nat, +l: Lk.Linked, +g: Good(deep, l)) -> {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Sum(All(deep, l)) : Lk.Sum}:
   +a = Lk.Slots.sum(Lk.Runtime.slots(Lk.Linked.runtime(l)), 0)
@@ -225,7 +199,7 @@ def sum(+deep: Nat, +l: Lk.Linked, +g: Good(deep, l)) -> {P.Core(Lk.Total.sum(Lk
   %Equal.sym(Lk.Sum, P.Sum(Tail(deep, l)), P.Plus(P.Core(b), P.Plus(c, P.Zero())), Ti.sum(deep, Wide(l), 0n, y, deep, Lk.Linked.pages(l), [Lk.Linked.over(l)], g)) : {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Plus(a, _) : Lk.Sum}
   %Equal.sym(Lk.Sum, P.Plus(c, P.Zero()), P.Core(c), P.plus.zero(c)) : {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Plus(a, P.Plus(P.Core(b), _)) : Lk.Sum}
   %P.core.add(b, c) : {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == P.Plus(a, _) : Lk.Sum}
-  %plus.core(a, P.Core(Lk.Sum.add(b, c))) : {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == _ : Lk.Sum}
+  %{\{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @a2: Lk.Sum -> @b2: Lk.Sum -> {P.Plus(P.Core(a2), b2) == P.Plus(a2, b2) : Lk.Sum}}(a, P.Core(Lk.Sum.add(b, c))) : {P.Core(Lk.Total.sum(Lk.Linked.total(l))) == _ : Lk.Sum}
   P.core.add(a, Lk.Sum.add(b, c))
 
 # Functions
@@ -261,20 +235,13 @@ def fill(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, +gi: G.Is(g), +dp: Hs.Deep(deep
   %ec : {Lk.Linked.funcs(l) == Nat.add(Lk.Obj.count(rt), _) : Nat}
   {==}
 
-# Each function has the fields that its home gives it
-# ---------------------------------------------------
-
-def its.own(-deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, -f: Lk.Func, h: St.Its(deep, g, b, p, f)) -> F.Own(f):
-  (a, _) = h
-  a
-
 def fns.own(fs: R.Fns(), -deep: Nat, -g: G.Reg(), -b: U32, -p: Nat, h: S.All(Lk.Func, fs, f => St.Its(deep, g, b, p, f))) -> S.All(Lk.Func, fs, f => F.Own(f)):
   match fs:
     case Nil{}:
       Unit{}
     case Con{+f, +rest}:
       (a, r) = h
-      (its.own(deep, g, b, p, f, a), fns.own(rest, deep, g, b, p, r))
+      ({\{Tuple: a2 => _ => a2; \{}} : @h2: St.Its(deep, g, b, p, f) -> F.Own(f)}(a), fns.own(rest, deep, g, b, p, r))
 
 def tree.own(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, -g: G.Reg(), good: R.Good(d, n, a, y, deep, t), sound: St.Sound(d, deep, g, b, z, t)) -> Kn.Tree.All(d, t, f => F.Own(f)):
   match d t:
@@ -333,17 +300,6 @@ def names.if(full: Bool, +deep: Nat, +l: Lk.Linked, +c: P.Chain(All(deep, l), 0n
       Equal.trans(B.Bs(), Lk.Parts.names(All(deep, l), Lk.Naming.short{Lk.Linked.members(l)}, Nil{}), B.Then(Nb.Slots.short(Ns(deep, l), L.U(0n), l), Nil{}), Nb.Slots.short(Ns(deep, l), 0, l),
         P.short(All(deep, l), 0n, l, Nil{}, c, o), K.app.nil(Word(8n), Nb.Slots.short(Ns(deep, l), 0, l)))
 
-# the sizes of the runtime's names are the same in both forms
-def short.fn(+i: U32, h: Nt.Home, u: Nat, a: U32, m: Nat, +ms: Lk.Homes<Lk.Member>, e: {h == Nt.Home.rt{} : Nt.Home}) -> {Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat}:
-  match h u:
-    case Nt.Home.rt{} 0n:
-      {==}
-    case Nt.Home.rt{} 1n+_:
-      {==}
-    case Nt.Home.def{+s, +k} +v:
-      K.ff({Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, v, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat},
-        Equal.cong(Nt.Home, Bool, x => Bool.not(E.Def.is(x)), h, Nt.Home.rt{}, e))
-
 def rt.size(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>, h: C.Slots.All(ss, f => {F.H(f) == Nt.Home.rt{} : Nt.Home})) -> {Lk.Slots.short.size(ss, i, ms) == L.Exact(ss, i) : Nat}:
   match ss:
     case Nil{}:
@@ -354,7 +310,7 @@ def rt.size(ss: L.Ss(), +i: U32, +ms: Lk.Homes<Lk.Member>, h: C.Slots.All(ss, f 
     case Con{Lk.Slot.fn{Lk.Func{_, +j, +u, +a, _, +m, _, _}}, +rest}:
       (e, b) = h
       %rt.size(rest, U32.inc(i), ms, b) : {Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(j, u, a, ms), m)), Lk.Slots.short.size(rest, U32.inc(i), ms)) == Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)), _) : Nat}
-      %short.fn(i, j, u, a, m, ms, e) : {Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(j, u, a, ms), m)), Lk.Slots.short.size(rest, U32.inc(i), ms)) == Nat.add(_, Lk.Slots.short.size(rest, U32.inc(i), ms)) : Nat}
+      %{\{Nt.Home.rt: \{Zero: e2 => {==}; \{Succ: _ => e2 => {==}; \{}}}; \{Nt.Home.def: +s => +k => +v => e2 => K.ff({Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(Nt.Home.def{s, k}, v, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat}, Equal.cong(Nt.Home, Bool, x => Bool.not(E.Def.is(x)), Nt.Home.def{s, k}, Nt.Home.rt{}, e2)); \{}}} : @h2: Nt.Home -> @u2: Nat -> @e2: {h2 == Nt.Home.rt{} : Nt.Home} -> {Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h2, u2, a, ms), m)) == Nat.add(Lk.Uleb.room(i), Lk.Sized.room(m)) : Nat}}(j, u, e) : {Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(j, u, a, ms), m)), Lk.Slots.short.size(rest, U32.inc(i), ms)) == Nat.add(_, Lk.Slots.short.size(rest, U32.inc(i), ms)) : Nat}
       {==}
 
 def home.is(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat) -> S.All(Lk.Func, F.Fns.of(bs, h, n, Nil{}), f => {F.H(f) == h : Nt.Home}):

@@ -17,22 +17,10 @@ import ./homes.bend as Hm
 import ./homes_find.bend as Fd
 import ./laid.bend as La
 import ../../../Native/proofs/same.bend as Sam
+import ../../../../Shared/proofs/split.bend as By
 
 # Placed
 # ------
-
-def num.def(n: Nu.Nums, -s: Nt.Side, -k: List<&2, Word(8n)>, -u: Nat) -> {Sl.Num(n, Nt.Fn.def{s, k, u}) == La.Num(n, Nt.Home.def{s, k}, u) : Nat}:
-  match n:
-    case Nu.Nums{_, _, _}:
-      {==}
-
-def num.of(h: Nt.Home, +n: Nu.Nums, +hs: La.Hs(), +nb: La.Ns(), +ts: Hm.Ss(), +u: Nat, +s: Sl.Slot, +g: La.Given(hs, n, nb), f: {Fd.Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, +e: {List.get(&2, Sl.Slot, ts, u) == Some{s} : Maybe<&2, Sl.Slot>}) ->
-  {Sl.Num(n, Nt.Home.fn(h, u)) == La.Num(n, h, u) : Nat}:
-  match h:
-    case Nt.Home.def{+t, +k}:
-      num.def(n, t, k, u)
-    case Nt.Home.rt{}:
-      Equal.sym(Nat, La.Num(n, h, u), u, Equal.trans(Nat, La.Num(n, h, u), U32.to_nat(U32.from_nat(u)), u, La.num.rt(n, u), La.small(n, hs, nb, ts, u, g, f, s, e)))
 
 # ds: the functions of the home h from the number u on
 def placed.home(ds: List<&2, Nt.Fun>, +n: Nu.Nums, +hs: La.Hs(), +nb: La.Ns(), +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +g: La.Given(hs, n, nb), +f: {Fd.Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, up: Fd.Upto(ds, ts, u), +o: {Nt.Fun.are_of(ds, h, u) == True{} : Bool}) ->
@@ -45,7 +33,7 @@ def placed.home(ds: List<&2, Nt.Fun>, +n: Nu.Nums, +hs: La.Hs(), +nb: La.Ns(), +
       +a = Nt.Fn.is_eq(v, Nt.Home.fn(h, u))
       +b = Nt.Fun.are_of(rest, h, 1n+u)
       ((%Equal.sym(Nt.Fn, v, Nt.Home.fn(h, u), Sam.fn.eq(v, Nt.Home.fn(h, u), K.and.l(a, b, o))) : {Sl.At(La.Slots.of(nb, hs), Sl.Num(n, _)) == Some{Sl.Slot.fun{Nt.Fun{v, k, c}}} : Maybe<&2, Sl.Slot>};
-        %Equal.sym(Nat, Sl.Num(n, Nt.Home.fn(h, u)), La.Num(n, h, u), num.of(h, n, hs, nb, ts, u, Sl.Slot.fun{Nt.Fun{v, k, c}}, g, f, e)) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.fun{Nt.Fun{v, k, c}}} : Maybe<&2, Sl.Slot>};
+        %Equal.sym(Nat, Sl.Num(n, Nt.Home.fn(h, u)), La.Num(n, h, u), {\{Nt.Home.def: +t => +k2 => \{Nu.Nums: _ => _ => _ => +g2 => f2 => {==}; \{}}; \{Nt.Home.rt: +n2 => +g2 => f2 => Equal.sym(Nat, La.Num(n2, Nt.Home.rt{}, u), u, Equal.trans(Nat, La.Num(n2, Nt.Home.rt{}, u), U32.to_nat(U32.from_nat(u)), u, La.num.rt(n2, u), La.small(n2, hs, nb, ts, u, g2, f2, Sl.Slot.fun{Nt.Fun{v, k, c}}, e))); \{}}} : @h2: Nt.Home -> @+n2: Nu.Nums -> @+g2: La.Given(hs, n2, nb) -> @f2: {Fd.Find(hs, h2) == Some{ts} : Maybe<&2, Hm.Ss()>} -> {Sl.Num(n2, Nt.Home.fn(h2, u)) == La.Num(n2, h2, u) : Nat}}(h, n, g, f)) : {Sl.At(La.Slots.of(nb, hs), _) == Some{Sl.Slot.fun{Nt.Fun{v, k, c}}} : Maybe<&2, Sl.Slot>};
         La.laid(n, hs, nb, h, ts, u, Sl.Slot.fun{Nt.Fun{v, k, c}}, g, f, e)
         : {Sl.At(La.Slots.of(nb, hs), Sl.Num(n, v)) == Some{Sl.Slot.fun{Nt.Fun{v, k, c}}} : Maybe<&2, Sl.Slot>}),
        placed.home(rest, n, hs, nb, h, ts, 1n+u, g, f, more, K.and.r(a, b, o)))
@@ -107,10 +95,6 @@ def app.r(+xs: List<&2, Nt.Fun>, +ys: List<&2, Nt.Fun>, +d: Nt.Fun, h: Sl.In(d, 
   (+i, e) = h
   (Nat.add(List.length(&2, Nt.Fun, xs), i), in.r(xs, ys, i, d, e))
 
-def in.con(+x: Nt.Fun, +xs: List<&2, Nt.Fun>, -d: Nt.Fun, h: Sl.In(d, xs)) -> Sl.In(d, Con{x, xs}):
-  (+i, e) = h
-  (1n+i, e)
-
 def Slot.fun(s: Maybe<&2, Sl.Slot>, d: Nt.Fun) -> Nt.Fun:
   match s:
     case Some{Sl.Slot.fun{f}}:
@@ -128,9 +112,6 @@ def Slot.is_fun(s: Maybe<&2, Sl.Slot>) -> Bool:
 # r has no function of the program
 def None(-r: Hm.Ss()) -> Type:
   @v: Nat -> {Slot.is_fun(List.get(&2, Sl.Slot, r, v)) == False{} : Bool}
-
-def none.nil(v: Nat) -> {Slot.is_fun(List.get(&2, Sl.Slot, Nil{}, v)) == False{} : Bool}:
-  {==}
 
 def none.exports(v: Nat) -> {Slot.is_fun(List.get(&2, Sl.Slot, Hm.Exports(), v)) == False{} : Bool}:
   match v:
@@ -153,31 +134,14 @@ def in.funs(ds: List<&2, Nt.Fun>, -r: Hm.Ss(), u: Nat, +d: Nt.Fun, no: None(r), 
     case Con{+x, _} 0n:
       (0n, Equal.cong(Maybe<&2, Sl.Slot>, Maybe<&2, Nt.Fun>, m => Some{Slot.fun(m, d)}, Some{Sl.Slot.fun{x}}, Some{Sl.Slot.fun{d}}, e))
     case Con{+x, +rest} 1n+v:
-      in.con(x, rest, d, in.funs(rest, r, v, d, no, e))
+      {\{Tuple: +i => e2 => (1n+i, e2); \{}} : @h2: Sl.In(d, rest) -> Sl.In(d, Con{x, rest})}(in.funs(rest, r, v, d, no, e))
 
-# the function d of the home h of ps is one of ps
-def in.parts.if(b: Bool, +fs: List<&2, Nt.Fun>, +rest: List<&2, Nt.Part>, +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +d: Nt.Fun, f: {Fd.Find.if(b, Hm.Funs(fs, Nil{}), x => Fd.Find(Fd.Homes(rest), h)) == Some{ts} : Maybe<&2, Hm.Ss()>}, e: {List.get(&2, Sl.Slot, ts, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>},
-  ih: {Fd.Find(Fd.Homes(rest), h) == Some{ts} : Maybe<&2, Hm.Ss()>} -> {List.get(&2, Sl.Slot, ts, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>} -> Sl.In(d, Nt.Parts.funs(rest))) -> Sl.In(d, List.append(&2, Nt.Fun, fs, Nt.Parts.funs(rest))):
-  match b:
-    case True{}:
-      app.l(fs, Nt.Parts.funs(rest), d, in.funs(fs, Nil{}, u, d, v => none.nil(v), (%Equal.sym(Hm.Ss(), Hm.Funs(fs, Nil{}), ts, K.some.inj(Hm.Ss(), Hm.Funs(fs, Nil{}), ts, f)) : {List.get(&2, Sl.Slot, _, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}; e)))
-    case False{}:
-      app.r(fs, Nt.Parts.funs(rest), d, ih(f, e))
-
-def in.parts(ps: List<&2, Nt.Part>, +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +d: Nt.Fun, f: {Fd.Find(Fd.Homes(ps), h) == Some{ts} : Maybe<&2, Hm.Ss()>}, e: {List.get(&2, Sl.Slot, ts, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}) -> Sl.In(d, Nt.Parts.funs(ps)):
+def in.parts(ps: List<&2, Nt.Part>, +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +d: Nt.Fun, f: {Fd.Find(Fd.Homes(ps), h) == Some{ts} : Maybe<&2, Hm.Ss()>}, +e: {List.get(&2, Sl.Slot, ts, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}) -> Sl.In(d, Nt.Parts.funs(ps)):
   match ps:
     case Nil{}:
       K.none.some(Hm.Ss(), Sl.In(d, ps), ts, f)
     case Con{Nt.Part{+i, +fs}, +rest}:
-      in.parts.if(Nb.Home.is_eq(h, i), fs, rest, h, ts, u, d, f, e, x => y => in.parts(rest, h, ts, u, d, x, y))
-
-def in.all.if(b: Bool, +gs: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, +d: Nt.Fun, f: {Fd.Find.if(b, Hm.Funs(gs, Hm.Exports()), x => Fd.Find(Fd.Homes(ps), h)) == Some{ts} : Maybe<&2, Hm.Ss()>}, e: {List.get(&2, Sl.Slot, ts, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}) ->
-  Sl.In(d, List.append(&2, Nt.Fun, gs, Nt.Parts.funs(ps))):
-  match b:
-    case True{}:
-      app.l(gs, Nt.Parts.funs(ps), d, in.funs(gs, Hm.Exports(), u, d, v => none.exports(v), (%Equal.sym(Hm.Ss(), Hm.Funs(gs, Hm.Exports()), ts, K.some.inj(Hm.Ss(), Hm.Funs(gs, Hm.Exports()), ts, f)) : {List.get(&2, Sl.Slot, _, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}; e)))
-    case False{}:
-      app.r(gs, Nt.Parts.funs(ps), d, in.parts(ps, h, ts, u, d, f, e))
+      By.bool(Nb.Home.is_eq(h, i), b => @f2: {Fd.Find.if(b, Hm.Funs(fs, Nil{}), x => Fd.Find(Fd.Homes(rest), h)) == Some{ts} : Maybe<&2, Hm.Ss()>} -> Sl.In(d, List.append(&2, Nt.Fun, fs, Nt.Parts.funs(rest))), f2 => app.l(fs, Nt.Parts.funs(rest), d, in.funs(fs, Nil{}, u, d, v => {==}, (%Equal.sym(Hm.Ss(), Hm.Funs(fs, Nil{}), ts, K.some.inj(Hm.Ss(), Hm.Funs(fs, Nil{}), ts, f2)) : {List.get(&2, Sl.Slot, _, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}; e))), f2 => app.r(fs, Nt.Parts.funs(rest), d, in.parts(rest, h, ts, u, d, f2, e)))(f)
 
 # what From asks of the slot s
 def Want(s: Sl.Slot, -fs: List<&2, Nt.Fun>) -> Data:
@@ -186,31 +150,6 @@ def Want(s: Sl.Slot, -fs: List<&2, Nt.Fun>) -> Data:
       Sl.In(d, fs)
     case _:
       Unit
-
-def want.at(m: Maybe<&2, Sl.Slot>, +gs: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +h: Nt.Home, +ts: Hm.Ss(), +u: Nat, f: {Fd.Find(Con{Fd.Home{Nt.Home.rt{}, Hm.Funs(gs, Hm.Exports())}, Fd.Homes(ps)}, h) == Some{ts} : Maybe<&2, Hm.Ss()>}, e: {List.get(&2, Sl.Slot, ts, u) == m : Maybe<&2, Sl.Slot>}) ->
-  Want(Maybe.default(&2, Sl.Slot, m, Sl.Slot.empty{}), Nt.Parts.funs(Parts(gs, ps))):
-  match m:
-    case Some{Sl.Slot.fun{+d}}:
-      in.all.if(Nb.Home.is_eq(h, Nt.Home.rt{}), gs, ps, h, ts, u, d, f, e)
-    case Some{Sl.Slot.alloc{}}:
-      Unit{}
-    case Some{Sl.Slot.run{}}:
-      Unit{}
-    case Some{Sl.Slot.save{}}:
-      Unit{}
-    case Some{Sl.Slot.load{}}:
-      Unit{}
-    case Some{Sl.Slot.empty{}}:
-      Unit{}
-    case None{}:
-      Unit{}
-
-def want(m: Maybe<&2, Hm.Ss()>, +gs: List<&2, Nt.Fun>, +ps: List<&2, Nt.Part>, +h: Nt.Home, +u: Nat, f: {Fd.Find(Con{Fd.Home{Nt.Home.rt{}, Hm.Funs(gs, Hm.Exports())}, Fd.Homes(ps)}, h) == m : Maybe<&2, Hm.Ss()>}) -> Want(La.Pick(m, u), Nt.Parts.funs(Parts(gs, ps))):
-  match m:
-    case Some{+ts}:
-      want.at(List.get(&2, Sl.Slot, ts, u), gs, ps, h, ts, u, f, {==})
-    case None{}:
-      Unit{}
 
 def from.con(s: Sl.Slot, -rest: Hm.Ss(), -fs: List<&2, Nt.Fun>, w: Want(s, fs), r: Sl.From(rest, fs)) -> Sl.From(Con{s, rest}, fs):
   match s:
@@ -237,7 +176,7 @@ def from(nb: La.Ns(), +rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>, +ps: List<&2
     case Con{Nb.Slot.fn{+h, +u, _}, +rest}:
       +gs = List.append(&2, Nt.Fun, rs, ss)
       +hs = Fd.All(rs, ss, ps)
-      from.con(La.Pick(Fd.Find(hs, h), u), La.Slots.of(rest, hs), Nt.Parts.funs(Parts(gs, ps)), want(Fd.Find(hs, h), gs, ps, h, u, {==}), from(rest, rs, ss, ps))
+      from.con(La.Pick(Fd.Find(hs, h), u), La.Slots.of(rest, hs), Nt.Parts.funs(Parts(gs, ps)), By.maybe(Hm.Ss(), Fd.Find(hs, h), m => @f: {Fd.Find(Con{Fd.Home{Nt.Home.rt{}, Hm.Funs(gs, Hm.Exports())}, Fd.Homes(ps)}, h) == m : Maybe<&2, Hm.Ss()>} -> Want(La.Pick(m, u), Nt.Parts.funs(Parts(gs, ps))), f => Unit{}, +ts => f => {\{Some: \{Sl.Slot.fun: +d => +e2 => By.bool(Nb.Home.is_eq(h, Nt.Home.rt{}), b => @f2: {Fd.Find.if(b, Hm.Funs(gs, Hm.Exports()), x => Fd.Find(Fd.Homes(ps), h)) == Some{ts} : Maybe<&2, Hm.Ss()>} -> Sl.In(d, List.append(&2, Nt.Fun, gs, Nt.Parts.funs(ps))), f2 => app.l(gs, Nt.Parts.funs(ps), d, in.funs(gs, Hm.Exports(), u, d, v => none.exports(v), (%Equal.sym(Hm.Ss(), Hm.Funs(gs, Hm.Exports()), ts, K.some.inj(Hm.Ss(), Hm.Funs(gs, Hm.Exports()), ts, f2)) : {List.get(&2, Sl.Slot, _, u) == Some{Sl.Slot.fun{d}} : Maybe<&2, Sl.Slot>}; e2))), f2 => app.r(gs, Nt.Parts.funs(ps), d, in.parts(ps, h, ts, u, d, f2, e2)))(f); \{Sl.Slot.alloc: +e2 => Unit{}; \{Sl.Slot.run: +e2 => Unit{}; \{Sl.Slot.save: +e2 => Unit{}; \{Sl.Slot.load: +e2 => Unit{}; \{Sl.Slot.empty: +e2 => Unit{}; \{}}}}}}}; \{None: +e2 => Unit{}; \{}}} : @m2: Maybe<&2, Sl.Slot> -> @+e2: {List.get(&2, Sl.Slot, ts, u) == m2 : Maybe<&2, Sl.Slot>} -> Want(Maybe.default(&2, Sl.Slot, m2, Sl.Slot.empty{}), Nt.Parts.funs(Parts(gs, ps)))}(List.get(&2, Sl.Slot, ts, u), {==}))({==}), from(rest, rs, ss, ps))
 
 # Exports
 # -------

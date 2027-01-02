@@ -64,17 +64,6 @@ def side(s: Nt.Side, ms: Lk.Homes<Lk.Member>, -l: Lk.Linked) -> {Lk.Homes.side(O
     case Nt.Side.tree{} Lk.Homes{_, _, _}:
       {==}
 
-# FACT: the numbers that the linker takes for a home, or t0
-def row(+s: Nt.Side, +k: List<&2, Word(8n)>, +ms: Lk.Homes<Lk.Member>, +l: Lk.Linked, +t0: Ob.Rows) ->
-  {Lk.Homes.row(Nt.Home.def{s, k}, Lk.Home.hash(Nt.Home.def{s, k}), Lk.Homes.rows(ms, l), t0) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, ms)), l), t0) : Ob.Rows}:
-  +a = Nm.Name.hash(k)
-  +t = Lk.Homes.side(Lk.Member, s, ms)
-  %Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, t), Nm.Trie.find(Lk.Member, t, a, a, k), Np.get.find(Lk.Member, k, t)) :
-    {Lk.Homes.row(Nt.Home.def{s, k}, a, Lk.Homes.rows(ms, l), t0) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(_), l), t0) : Ob.Rows}
-  %Equal.sym(Nm.Trie<Ob.Rows>, Lk.Homes.side(Ob.Rows, s, Lk.Homes.rows(ms, l)), Lk.Trie.rows(t, l), side(s, ms, l)) :
-    {Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, _, a, a, k), t0) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Nm.Trie.find(Lk.Member, t, a, a, k)), l), t0) : Ob.Rows}
-  Equal.cong(Maybe<&2, Ob.Rows>, Ob.Rows, m => Maybe.default(&2, Ob.Rows, m, t0), Nm.Trie.find(Ob.Rows, Lk.Trie.rows(t, l), a, a, k), Found(Lk.Member.obj(Nm.Trie.find(Lk.Member, t, a, a, k)), l), trie(t, l, a, a, k))
-
 def found.or(m: Maybe<&2, Ob.Obj>, -l: Lk.Linked, -o: Ob.Obj) -> {Maybe.default(&2, Ob.Rows, Found(m, l), Lk.Linked.rows(o, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, m, o), l) : Ob.Rows}:
   match m:
     case Some{_}:
@@ -86,26 +75,11 @@ def found.or(m: Maybe<&2, Ob.Obj>, -l: Lk.Linked, -o: Ob.Obj) -> {Maybe.default(
 def Members(-ps: List<&2, Nb.Part>, -l: Lk.Linked) -> Type:
   @+s: Nt.Side -> @+k: List<&2, Word(8n)> -> {Lk.Member.obj(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(l))) == Nb.Parts.find(ps, Nt.Home.def{s, k}) : Maybe<&2, Ob.Obj>}
 
-def home(h: Nt.Home, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, members: Members(ps, l)) ->
-  {Lk.Homes.row(h, Lk.Home.hash(h), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h), rt), l) : Ob.Rows}:
-  match h:
-    case Nt.Home.rt{}:
-      Equal.cong(Ob.Obj, Ob.Rows, o => Lk.Linked.rows(o, l), Lk.Linked.runtime(l), rt, run)
-    case Nt.Home.def{+s, +k}:
-      +ms = Lk.Linked.members(l)
-      +h0 = {h : Nt.Home}
-      %Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, run) : {Lk.Homes.row(h0, Lk.Home.hash(h0), Lk.Homes.rows(ms, l), Lk.Linked.rows(_, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l) : Ob.Rows}
-      Equal.trans(Ob.Rows, Lk.Homes.row(h0, Lk.Home.hash(h0), Lk.Homes.rows(ms, l), Lk.Linked.rows(rt, l)), Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Lk.Homes.get(Lk.Member, h0, ms)), l), Lk.Linked.rows(rt, l)),
-        Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l), row(s, k, ms, l, Lk.Linked.rows(rt, l)),
-        (%Equal.sym(Maybe<&2, Ob.Obj>, Lk.Member.obj(Lk.Homes.get(Lk.Member, h0, ms)), Nb.Parts.find(ps, h0), members(s)(k)) :
-          {Maybe.default(&2, Ob.Rows, Found(_, l), Lk.Linked.rows(rt, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l) : Ob.Rows};
-         found.or(Nb.Parts.find(ps, h0), l, rt)))
-
 # LEMMA: a function of the program l gets the numbers for its home
 def rows.of(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +f: Lk.Func, own: F.Own(f), run: {Lk.Linked.runtime(l) == rt : Ob.Obj}, members: Members(ps, l)) ->
   L.Rows(rt, ps, l, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), f):
   %Equal.sym(Lk.Func, f, F.Fn(F.H(f), F.U(f), F.B(f)), F.own.eq(f, own)) : L.Rows(rt, ps, l, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), _)
-  home(F.H(f), rt, ps, l, run, members)
+  {\{Nt.Home.rt: Equal.cong(Ob.Obj, Ob.Rows, o => Lk.Linked.rows(o, l), Lk.Linked.runtime(l), rt, run); \{Nt.Home.def: +s => +k => (+ms = Lk.Linked.members(l); +h0 = {Nt.Home.def{s, k} : Nt.Home}; %Equal.sym(Ob.Obj, Lk.Linked.runtime(l), rt, run) : {Lk.Homes.row(h0, Lk.Home.hash(h0), Lk.Homes.rows(ms, l), Lk.Linked.rows(_, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l) : Ob.Rows}; Equal.trans(Ob.Rows, Lk.Homes.row(h0, Lk.Home.hash(h0), Lk.Homes.rows(ms, l), Lk.Linked.rows(rt, l)), Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Lk.Homes.get(Lk.Member, h0, ms)), l), Lk.Linked.rows(rt, l)), Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l), (+a = Nm.Name.hash(k); +t = Lk.Homes.side(Lk.Member, s, ms); %Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, t), Nm.Trie.find(Lk.Member, t, a, a, k), Np.get.find(Lk.Member, k, t)) : {Lk.Homes.row(Nt.Home.def{s, k}, a, Lk.Homes.rows(ms, l), Lk.Linked.rows(rt, l)) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(_), l), Lk.Linked.rows(rt, l)) : Ob.Rows}; %Equal.sym(Nm.Trie<Ob.Rows>, Lk.Homes.side(Ob.Rows, s, Lk.Homes.rows(ms, l)), Lk.Trie.rows(t, l), side(s, ms, l)) : {Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, _, a, a, k), Lk.Linked.rows(rt, l)) == Maybe.default(&2, Ob.Rows, Found(Lk.Member.obj(Nm.Trie.find(Lk.Member, t, a, a, k)), l), Lk.Linked.rows(rt, l)) : Ob.Rows}; Equal.cong(Maybe<&2, Ob.Rows>, Ob.Rows, m => Maybe.default(&2, Ob.Rows, m, Lk.Linked.rows(rt, l)), Nm.Trie.find(Ob.Rows, Lk.Trie.rows(t, l), a, a, k), Found(Lk.Member.obj(Nm.Trie.find(Lk.Member, t, a, a, k)), l), trie(t, l, a, a, k))), (%Equal.sym(Maybe<&2, Ob.Obj>, Lk.Member.obj(Lk.Homes.get(Lk.Member, h0, ms)), Nb.Parts.find(ps, h0), members(s)(k)) : {Maybe.default(&2, Ob.Rows, Found(_, l), Lk.Linked.rows(rt, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(ps, h0), rt), l) : Ob.Rows}; found.or(Nb.Parts.find(ps, h0), l, rt)))); \{}}} : @h2: Nt.Home -> {Lk.Homes.row(h2, Lk.Home.hash(h2), Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h2), rt), l) : Ob.Rows}}(F.H(f))
 
 # LEMMA: the same for the program that the homes ps make
 def rows(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}, own: F.Own(f)) ->

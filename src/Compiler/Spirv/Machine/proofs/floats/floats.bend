@@ -79,152 +79,11 @@ def Pick.code(f: F32.Flo, +c0: Sh.Code, +c1: Sh.Code, +c2: Sh.Code, +c3: Sh.Code
     case F32.Flo.convert{}:
       c4
 
-def body.eq(f: F32.Flo) ->
-  {Body(f) == Pick.code(f, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})) : Sh.Code}:
-  match f:
-    case F32.Flo.add{}:
-      {==}
-    case F32.Flo.sub{}:
-      {==}
-    case F32.Flo.mul{}:
-      {==}
-    case F32.Flo.div{}:
-      {==}
-    case F32.Flo.sqrt{}:
-      {==}
-    case F32.Flo.floor{}:
-      {==}
-    case F32.Flo.ceil{}:
-      {==}
-    case F32.Flo.trunc{}:
-      {==}
-    case F32.Flo.convert{}:
-      {==}
-
-def tested.eq(d: Sh.Code) ->
-  {Ma.Tested(d) == Tested.of(Floats.of(Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), d) : Sh.Code}:
-  {==}
-
 def ends.code(+c1: Sh.Code, +c2: Sh.Code, +o: St.Frame, +m: Mm.Buffers, +r: U32, +vs: List<&2, U32>,
   e: {c1 == c2 : Sh.Code}, h: St.Ends(o, m, r, R.Run(c1, 0, 0, vs, m))) ->
   St.Ends(o, m, r, R.Run(c2, 0, 0, vs, m)):
   %e : St.Ends(o, m, r, R.Run(_, 0, 0, vs, m))
   h
-
-def op.done(f: F32.Flo, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers,
-  +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32) ->
-  {S.Op.run(Ma.Op.number(Ma.Op.flo{f}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm) ==
-    Some{Me.St{St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m}} : R.End()}:
-  match f:
-    case F32.Flo.add{}:
-      {==}
-    case F32.Flo.sub{}:
-      {==}
-    case F32.Flo.mul{}:
-      {==}
-    case F32.Flo.div{}:
-      {==}
-    case F32.Flo.sqrt{}:
-      {==}
-    case F32.Flo.floor{}:
-      {==}
-    case F32.Flo.ceil{}:
-      {==}
-    case F32.Flo.trunc{}:
-      {==}
-    case F32.Flo.convert{}:
-      {==}
-
-def floats.run(f: F32.Flo, +c0: Sh.Code, +c1: Sh.Code, +c2: Sh.Code, +c3: Sh.Code, +c4: Sh.Code,
-  +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +r: U32,
-  h: St.Ends(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m, r,
-    R.Run(Pick.code(f, c0, c1, c2, c3, c4), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m)),
-  hw: {T.Puts(m, 0, S.Place(fp, d), r, x2) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
-  T.Is(R.Run(Tested.of(Floats.of(c0, c1, c2, c3, c4), T.Last()), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m),
-    T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}):
-  match f:
-    case F32.Flo.add{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(e0, Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 71, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c0, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 71, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 71, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.sub{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(e0, Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 72, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c0, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 72, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 72, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.mul{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 73, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c1, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 73, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 73, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.div{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 74, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c1, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 74, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 74, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.sqrt{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 75, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c2, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 75, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 75, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.floor{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 76, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c3, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 76, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 76, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.ceil{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 77, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c3, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 77, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 77, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.trunc{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 78, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c3, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 78, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 78, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-    case F32.Flo.convert{}:
-      St.after(e0 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e0, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0),
-          T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}),
-        St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 79, e, pa, pb, d, x2, fp, ok}, m, r,
-        R.Run(c4, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 79, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h,
-        +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 =>
-          give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 79, e, pa, pb, d, x2, fp, ok}, m, m2, r, xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw))
-
-def after.tested(+f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  h: St.Ends(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1),
-    R.Run(Body(f), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m)),
-  hw: {T.Puts(m, 0, S.Place(fp, d), Lw.Bits(f, x1, y1), x2) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
-  T.Is(R.Run(Ma.Tested(T.Last()), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m),
-    T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}):
-  %Equal.sym(Sh.Code, Ma.Tested(T.Last()), Tested.of(Floats.of(Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), T.Last()), tested.eq(T.Last())) :
-    T.Is(R.Run(_, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m),
-      T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2})
-  floats.run(f, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{}),
-    two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, Lw.Bits(f, x1, y1),
-    ends.code(Body(f), Pick.code(f, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})),
-      St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1),
-      St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm),
-      body.eq(f), h),
-    hw)
 
 def after.one(+f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
   +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
@@ -237,35 +96,8 @@ def after.one(+f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +
     S.Op.run(Ma.Op.number(Ma.Op.flo{f}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm),
     Ma.Tested(T.Last()), 0, 0,
     St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
-    op.done(f, pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm),
-    after.tested(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw))
-
-def after(f: F32.Flo, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  h: St.Ends(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1),
-    R.Run(Body(f), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m)),
-  hw: {T.Puts(m, 0, S.Place(fp, d), Lw.Bits(f, x1, y1), x2) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
-  T.Is(R.Then(S.Op.run(Ma.Op.number(Ma.Op.flo{f}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm), Ma.Tested(T.Last()), 0, 0),
-    T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}):
-  match f:
-    case F32.Flo.add{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.sub{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.mul{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.div{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.sqrt{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.floor{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.ceil{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.trunc{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
-    case F32.Flo.convert{}:
-      after.one(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa, pb, ok, u, w, fs, fe, fm, h, hw)
+    {\{F32.Flo.add: {==}; \{F32.Flo.sub: {==}; \{F32.Flo.mul: {==}; \{F32.Flo.div: {==}; \{F32.Flo.sqrt: {==}; \{F32.Flo.floor: {==}; \{F32.Flo.ceil: {==}; \{F32.Flo.trunc: {==}; \{F32.Flo.convert: {==}; \{}}}}}}}}}} : @f2: F32.Flo -> {S.Op.run(Ma.Op.number(Ma.Op.flo{f2}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm) == Some{Me.St{St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f2}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m}} : R.End()}}(f),
+    (%Equal.sym(Sh.Code, Ma.Tested(T.Last()), Tested.of(Floats.of(Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), T.Last()), {==}) : T.Is(R.Run(_, 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}); {\{F32.Flo.add: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(e02, Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 71, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.add{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 71, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 71, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.sub: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(e02, Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 72, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.add{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 72, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 72, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.mul: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 73, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.mul{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 73, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 73, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.div: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 74, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.mul{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 74, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 74, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.sqrt: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 75, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.sqrt{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 75, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 75, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.floor: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 76, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.floor{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 76, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 76, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.ceil: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 77, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.floor{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 77, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 77, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.trunc: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 78, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.floor{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 78, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 78, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{F32.Flo.convert: h2 => St.after(e02 => T.Is(R.Then(R.Then(R.Then(R.Then(R.Then(R.Then(e02, Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.End(), 0, 0), Ma.Give(), 0, 0), Ma.Given(), 0, 0), T.Last(), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2}), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 79, e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Body(F32.Flo.convert{}), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 79, e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), h2, +xl2 => +xh2 => +yl2 => +yh2 => +u2 => +w2 => +fs2 => +fe2 => +fm2 => give.at(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, 79, e, pa, pb, d, x2, fp, ok}, m, m2, Lw.Bits(f, x1, y1), xl2, xh2, yl2, yh2, u2, w2, fs2, fe2, fm2, hw)); \{}}}}}}}}}} : @f3: F32.Flo -> @h2: St.Ends(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f3}), e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), R.Run(Pick.code(f3, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f3}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m)) -> T.Is(R.Run(Tested.of(Floats.of(Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), T.Last()), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f3}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2})}(f, ends.code(Body(f), Pick.code(f, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})), St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, m, Lw.Bits(f, x1, y1), St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa, pb, d, x2, fp, ok}, x1, x2, y1, y2, x1, u, w, fs, fe, fm), {\{F32.Flo.add: {==}; \{F32.Flo.sub: {==}; \{F32.Flo.mul: {==}; \{F32.Flo.div: {==}; \{F32.Flo.sqrt: {==}; \{F32.Flo.floor: {==}; \{F32.Flo.ceil: {==}; \{F32.Flo.trunc: {==}; \{F32.Flo.convert: {==}; \{}}}}}}}}}} : @f22: F32.Flo -> {Body(f22) == Pick.code(f22, Body(F32.Flo.add{}), Body(F32.Flo.mul{}), Body(F32.Flo.sqrt{}), Body(F32.Flo.floor{}), Body(F32.Flo.convert{})) : Sh.Code}}(f), h))))
 
 # from the run of Body(f) to the law of f
 def turn(+f: F32.Flo,
@@ -278,5 +110,4 @@ def turn(+f: F32.Flo,
         T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2},
         run, left, next, code, pe, pa, pb, pd, xl, xh, yl, yh, rl0, rh0, many0, to0, ok, u, w, fs, fe, fm, i,
         +pa2 => +pb2 => +u3 => +w3 =>
-          after(f, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm,
-            go(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa2, pb2, d, x2, fp, ok})(m)(x1)(x2)(y1)(y2)(u3)(w3)(fs)(fe)(fm)({==}), hw))
+          {\{F32.Flo.add: h2 => hw2 => after.one(F32.Flo.add{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.sub: h2 => hw2 => after.one(F32.Flo.sub{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.mul: h2 => hw2 => after.one(F32.Flo.mul{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.div: h2 => hw2 => after.one(F32.Flo.div{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.sqrt: h2 => hw2 => after.one(F32.Flo.sqrt{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.floor: h2 => hw2 => after.one(F32.Flo.floor{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.ceil: h2 => hw2 => after.one(F32.Flo.ceil{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.trunc: h2 => hw2 => after.one(F32.Flo.trunc{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{F32.Flo.convert: h2 => hw2 => after.one(F32.Flo.convert{}, two, pc, fp, alt, sp, acc, e, d, x1, x2, y1, y2, m, m2, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm, h2, hw2); \{}}}}}}}}}} : @f2: F32.Flo -> @h2: St.Ends(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f2}), e, pa2, pb2, d, x2, fp, ok}, m, Lw.Bits(f2, x1, y1), R.Run(Body(f2), 0, 0, St.V(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f2}), e, pa2, pb2, d, x2, fp, ok}, x1, x2, y1, y2, x1, u3, w3, fs, fe, fm), m)) -> @hw2: {T.Puts(m, 0, S.Place(fp, d), Lw.Bits(f2, x1, y1), x2) == Some{m2} : Maybe<&2, Mm.Buffers>} -> T.Is(R.Then(S.Op.run(Ma.Op.number(Ma.Op.flo{f2}), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa2, pb2, ok, u3, w3, fs, fe, fm), Ma.Tested(T.Last()), 0, 0), T.Kept{T.Go.run(left, run), T.Go.left(left), U32.add(pc, 4), fp, alt, sp, two, acc, m2})}(f, go(St.Frame{run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Ma.Op.number(Ma.Op.flo{f}), e, pa2, pb2, d, x2, fp, ok})(m)(x1)(x2)(y1)(y2)(u3)(w3)(fs)(fe)(fm)({==}), hw))

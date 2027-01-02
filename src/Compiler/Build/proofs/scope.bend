@@ -8,58 +8,28 @@ import ../../Names/impl.bend as Nm
 import ../impl.bend as Bd
 import ./scope_run.bend as Srn
 import ./kit.bend as K
+import ../../../Shared/proofs/split.bend as By
 
 # Earlier names stay
 # ------------------
 
-def add.rest(i: Maybe<&2, Bd.Iface>, +k: List<&2, Word(8n)>, r: Bd.Scope, -V: Data, -g: Nm.Trie<V>, -h: Nm.Trie<V>, e: K.Same(V, Bd.Scope.names(Bd.Scope.add(k, i, r)), g, h)) -> K.Same(V, Bd.Scope.names(r), g, h):
-  match i r:
-    case Some{Bd.Iface{_, _}} Bd.Scope{_, +ks, _}:
-      K.p2.snd({Nm.Trie.get(V, k, g) == Nm.Trie.get(V, k, h) : Maybe<&2, V>}, K.Same(V, ks, g, h), e)
-    case None{} Bd.Scope{_, +ks, _}:
-      K.p2.snd({Nm.Trie.get(V, k, g) == Nm.Trie.get(V, k, h) : Maybe<&2, V>}, K.Same(V, ks, g, h), e)
-
-def look.rest(b: Bool, +k: List<&2, Word(8n)>, +f: Nm.Trie<Bd.Iface>, +r: Bd.Scope, -V: Data, -g: Nm.Trie<V>, -h: Nm.Trie<V>, e: K.Same(V, Bd.Scope.names(Bd.Scope.look(b, k, f, r)), g, h)) -> K.Same(V, Bd.Scope.names(r), g, h):
-  match b:
-    case True{}:
-      e
-    case False{}:
-      add.rest(Nm.Trie.get(Bd.Iface, k, f), k, r, V, g, h, e)
-
 def go.rest(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r: Bd.Scope, -V: Data, -g: Nm.Trie<V>, -h: Nm.Trie<V>, e: K.Same(V, Bd.Scope.names(Bd.Scope.go(n, js, f, r)), g, h)) -> K.Same(V, Bd.Scope.names(r), g, h):
   match n js r:
-    case 0n _ r0:
+    case 0n _ +r0:
       e
     case 1n+p Con{+k, +rest} +r0:
-      look.rest(Bd.Scope.has(r0, k), k, f, r0, V, g, h, go.rest(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), V, g, h, e))
+      By.bool(Bd.Scope.has(r0, k), b => @e2: K.Same(V, Bd.Scope.names(Bd.Scope.look(b, k, f, r0)), g, h) -> K.Same(V, Bd.Scope.names(r0), g, h), e2 => e2, e2 => {\{Some: \{Bd.Iface: _ => _ => \{Bd.Scope: _ => +ks2 => _ => e3 => K.p2.snd({Nm.Trie.get(V, k, g) == Nm.Trie.get(V, k, h) : Maybe<&2, V>}, K.Same(V, ks2, g, h), e3); \{}}; \{}}; \{None: \{Bd.Scope: _ => +ks2 => _ => e3 => K.p2.snd({Nm.Trie.get(V, k, g) == Nm.Trie.get(V, k, h) : Maybe<&2, V>}, K.Same(V, ks2, g, h), e3); \{}}; \{}}} : @i2: Maybe<&2, Bd.Iface> -> @r2: Bd.Scope -> @e3: K.Same(V, Bd.Scope.names(Bd.Scope.add(k, i2, r2)), g, h) -> K.Same(V, Bd.Scope.names(r2), g, h)}(Nm.Trie.get(Bd.Iface, k, f), r0, e2))(go.rest(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), V, g, h, e))
     case 1n+p Nil{} Bd.Scope{_, _, Nil{}}:
       e
     case 1n+p Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:
       go.rest(p, Bd.Names.queue(Con{l, ls}, js), f, Bd.Scope{ns, ks, js}, V, g, h, e)
 
-# The same scope
-# --------------
-
-def add.head(i: Maybe<&2, Bd.Iface>, +k: List<&2, Word(8n)>, r: Bd.Scope, -f: Nm.Trie<Bd.Iface>, -g: Nm.Trie<Bd.Iface>, e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.add(k, i, r)), f, g)) -> {Nm.Trie.get(Bd.Iface, k, f) == Nm.Trie.get(Bd.Iface, k, g) : Maybe<&2, Bd.Iface>}:
-  match i r:
-    case Some{Bd.Iface{_, _}} Bd.Scope{_, +ks, _}:
-      K.p2.fst({Nm.Trie.get(Bd.Iface, k, f) == Nm.Trie.get(Bd.Iface, k, g) : Maybe<&2, Bd.Iface>}, K.Same(Bd.Iface, ks, f, g), e)
-    case None{} Bd.Scope{_, +ks, _}:
-      K.p2.fst({Nm.Trie.get(Bd.Iface, k, f) == Nm.Trie.get(Bd.Iface, k, g) : Maybe<&2, Bd.Iface>}, K.Same(Bd.Iface, ks, f, g), e)
-
-def look.same(b: Bool, +k: List<&2, Word(8n)>, +f: Nm.Trie<Bd.Iface>, +g: Nm.Trie<Bd.Iface>, +r: Bd.Scope, e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.look(b, k, f, r)), f, g)) -> {Bd.Scope.look(b, k, f, r) == Bd.Scope.look(b, k, g, r) : Bd.Scope}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      Equal.cong(Maybe<&2, Bd.Iface>, Bd.Scope, i => Bd.Scope.add(k, i, r), Nm.Trie.get(Bd.Iface, k, f), Nm.Trie.get(Bd.Iface, k, g), add.head(Nm.Trie.get(Bd.Iface, k, f), k, r, f, g, e))
-
 def go.same(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +g: Nm.Trie<Bd.Iface>, +r: Bd.Scope, +e: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.go(n, js, f, r)), f, g)) -> {Bd.Scope.go(n, js, f, r) == Bd.Scope.go(n, js, g, r) : Bd.Scope}:
   match n js r:
-    case 0n _ r0:
+    case 0n _ +r0:
       {==}
     case 1n+(+p) Con{+k, +rest} +r0:
-      %look.same(Bd.Scope.has(r0, k), k, f, g, r0, go.rest(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), Bd.Iface, f, g, e)) :
+      %By.bool(Bd.Scope.has(r0, k), b => @e2: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.look(b, k, f, r0)), f, g) -> {Bd.Scope.look(b, k, f, r0) == Bd.Scope.look(b, k, g, r0) : Bd.Scope}, e2 => {==}, e2 => Equal.cong(Maybe<&2, Bd.Iface>, Bd.Scope, i => Bd.Scope.add(k, i, r0), Nm.Trie.get(Bd.Iface, k, f), Nm.Trie.get(Bd.Iface, k, g), {\{Some: \{Bd.Iface: _ => _ => \{Bd.Scope: _ => +ks2 => _ => e3 => K.p2.fst({Nm.Trie.get(Bd.Iface, k, f) == Nm.Trie.get(Bd.Iface, k, g) : Maybe<&2, Bd.Iface>}, K.Same(Bd.Iface, ks2, f, g), e3); \{}}; \{}}; \{None: \{Bd.Scope: _ => +ks2 => _ => e3 => K.p2.fst({Nm.Trie.get(Bd.Iface, k, f) == Nm.Trie.get(Bd.Iface, k, g) : Maybe<&2, Bd.Iface>}, K.Same(Bd.Iface, ks2, f, g), e3); \{}}; \{}}} : @i2: Maybe<&2, Bd.Iface> -> @r2: Bd.Scope -> @e3: K.Same(Bd.Iface, Bd.Scope.names(Bd.Scope.add(k, i2, r2)), f, g) -> {Nm.Trie.get(Bd.Iface, k, f) == Nm.Trie.get(Bd.Iface, k, g) : Maybe<&2, Bd.Iface>}}(Nm.Trie.get(Bd.Iface, k, f), r0, e2)))(go.rest(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), Bd.Iface, f, g, e)) :
         {Bd.Scope.go(p, rest, f, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0)) == Bd.Scope.go(p, rest, g, _) : Bd.Scope}
       go.same(p, rest, f, g, Bd.Scope.look(Bd.Scope.has(r0, k), k, f, r0), e)
     case 1n+(_) Nil{} Bd.Scope{_, _, Nil{}}:

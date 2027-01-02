@@ -16,6 +16,7 @@ import ./solver_loop.bend as Lp
 import ./solver_reach.bend as Re
 import ./solver_rest.bend as R
 import ./solver_shelf.bend as Sf
+import ../../../Shared/proofs/split.bend as By
 
 # The part that the solver takes for some names
 # =============================================
@@ -36,38 +37,17 @@ def C(+x: Sh.Shelf, +ks: Names()) -> Names():
 type Same<-ds: Defs(), -ks: Names(), -p: V.Part> is Data:
   Same{e: {p == V.Part.of(Sp.Part.ks(p)) : V.Part}, less: O.In(Sp.Part.ks(p), R.Of(ds, ks)), more: O.In(R.Of(ds, ks), Sp.Part.ks(p))}
 
-def same_seen(-ds: Defs(), -ks: Names(), -m: Maybe<&2, Y.Seen>, -rest: Unit -> V.Part, h: Lp.Reached<ds, ks, m>) -> Same<ds, ks, V.Part.seen(m, rest)>:
-  match h:
-    case Lp.Reached{+r, e, less, more}:
-      %Equal.sym(Maybe<&2, Y.Seen>, m, Some{Y.Seen{r, V.Marks.of(r)}}, e) : Same<ds, ks, V.Part.seen(_, rest)>
-      Same{{==}, less, more}
-
 def same(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> Same<ds, ks, P(x, ks)>:
-  same_seen(ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks), u => V.Part.of(Y.Rest.names(Sh.Shelf.defs(x), V.Marks.of(ks))), Lp.reached(x, ds, sf, ks))
-
-def same_is(-ds: Defs(), -ks: Names(), -p: V.Part, x: Same<ds, ks, p>) -> {p == V.Part.of(Sp.Part.ks(p)) : V.Part}:
-  match x:
-    case Same{e, _, _}:
-      e
-
-def same_less(-ds: Defs(), -ks: Names(), -p: V.Part, x: Same<ds, ks, p>) -> O.In(Sp.Part.ks(p), R.Of(ds, ks)):
-  match x:
-    case Same{_, l, _}:
-      l
-
-def same_more(-ds: Defs(), -ks: Names(), -p: V.Part, x: Same<ds, ks, p>) -> O.In(R.Of(ds, ks), Sp.Part.ks(p)):
-  match x:
-    case Same{_, _, m}:
-      m
-
-def part_is(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> {P(x, ks) == V.Part.of(C(x, ks)) : V.Part}:
-  same_is(ds, ks, P(x, ks), same(x, ds, sf, ks))
+  {\{Lp.Reached: +r => e => less => more => (%Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Sh.Shelf.x(x), ks), Some{Y.Seen{r, V.Marks.of(r)}}, e) : Same<ds, ks, V.Part.seen(_, u => V.Part.of(Y.Rest.names(Sh.Shelf.defs(x), V.Marks.of(ks))))>; Same{{==}, less, more}); \{}} : @h2: Lp.Reached<ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks)> -> Same<ds, ks, V.Part.seen(Y.Index.reach(Sh.Shelf.x(x), ks), u => V.Part.of(Y.Rest.names(Sh.Shelf.defs(x), V.Marks.of(ks))))>}(Lp.reached(x, ds, sf, ks))
 
 def less(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> O.In(C(x, ks), R.Of(ds, ks)):
-  same_less(ds, ks, P(x, ks), same(x, ds, sf, ks))
+  {\{Same: _ => l => _ => l; \{}} : @x2: Same<ds, ks, P(x, ks)> -> O.In(Sp.Part.ks(P(x, ks)), R.Of(ds, ks))}(same(x, ds, sf, ks))
 
 def more(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> O.In(R.Of(ds, ks), C(x, ks)):
-  same_more(ds, ks, P(x, ks), same(x, ds, sf, ks))
+  {\{Same: _ => _ => m => m; \{}} : @x2: Same<ds, ks, P(x, ks)> -> O.In(R.Of(ds, ks), Sp.Part.ks(P(x, ks)))}(same(x, ds, sf, ks))
+
+def part_is(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> {P(x, ks) == V.Part.of(C(x, ks)) : V.Part}:
+  {\{Same: e => _ => _ => e; \{}} : @x2: Same<ds, ks, P(x, ks)> -> {P(x, ks) == V.Part.of(Sp.Part.ks(P(x, ks))) : V.Part}}(same(x, ds, sf, ks))
 
 def marked(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> Sp.Part.Marked(P(x, ks)):
   %Equal.sym(V.Part, P(x, ks), V.Part.of(C(x, ks)), part_is(x, ds, sf, ks)) : Sp.Part.Marked(_)
@@ -94,27 +74,16 @@ def asked(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names(), +k:
 def known(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names()) -> O.In(C(x, ks), Sl.Defs.names(ds)):
   Re.in_two(C(x, ks), R.Of(ds, ks), Sl.Defs.names(ds), less(x, ds, sf, ks), Pa.names_known(ds, ks))
 
-# the part is in each closed list that has the asked names of the book
-def least(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names(), +r: Names(), +hc: {Cl.Defs.closed(D.Defs.keep(ds, r), V.Marks.of(r), H.Known(ds)) == True{} : Bool}, +cv: {R.Cover(ks, r, Sl.Defs.names(ds)) == True{} : Bool}) -> O.In(C(x, ks), r):
-  Re.in_two(C(x, ks), R.Of(ds, ks), r, less(x, ds, sf, ks), Pa.closed_less(ds, ks, r, hc, cv))
-
 # so the part of names of a part is in that part
 def inner(+x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +ks: Names(), +all: Names(), +h: O.In(ks, C(x, all))) -> O.In(C(x, ks), C(x, all)):
-  least(x, ds, sf, ks, C(x, all), closed(x, ds, sf, all), Pa.cover_sub(ks, C(x, all), Sl.Defs.names(ds), h))
-
-def keep_names_if(b: Bool, +n: List<&2, Word(8n)>, -T: Bk.Term, -v: Bk.Term, -o: Bool, +kept: Defs(), +r: Names(), e: {Th.Names.has(r, n) == b : Bool}, ih: O.In(Sl.Defs.names(kept), r)) -> O.In(Sl.Defs.names(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, kept)), r):
-  match b:
-    case True{}:
-      K.and.i(Th.Names.has(r, n), Th.Names.within(Sl.Defs.names(kept), r), e, ih)
-    case False{}:
-      ih
+  Re.in_two(C(x, ks), R.Of(ds, ks), C(x, all), less(x, ds, sf, ks), Pa.closed_less(ds, ks, C(x, all), closed(x, ds, sf, all), Pa.cover_sub(ks, C(x, all), Sl.Defs.names(ds), h)))
 
 def keep_names(ds: Defs(), +r: Names()) -> O.In(Sl.Defs.names(D.Defs.keep(ds, r)), r):
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      keep_names_if(Th.Names.has(r, n), n, T, v, o, D.Defs.keep(rest, r), r, {==}, keep_names(rest, r))
+      By.bool.of(Th.Names.has(r, n), b => O.In(Sl.Defs.names(D.Defs.keep.if(b, Bk.Def{n, T, v, o}, D.Defs.keep(rest, r))), r), e => K.and.i(Th.Names.has(r, n), Th.Names.within(Sl.Defs.names(D.Defs.keep(rest, r)), r), e, keep_names(rest, r)), e => keep_names(rest, r))
 
 # All that the defs of a part name: they name nothing else, and each name of it that a def has is in the part
 # ----------------------------------------------------------------------------------------------------------

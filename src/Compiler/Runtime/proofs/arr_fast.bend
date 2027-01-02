@@ -35,16 +35,8 @@ def Read.code() -> Nt.Ins:
 def Read.slow() -> Nt.Ins:
   Rt.Go(Sl.Rt.array.get(), [Rt.L(0n), Sl.Exp.num(Rt.L(2n))])
 
-def Read.el() -> Nt.Ins:
-  Rt.Get(Rt.Plus(Rt.Plus(Rt.Shape.block(Rt.L(4n)), Rt.N(3n)), Rt.Add(Rt.Op1(Nt.Op.from{}, Rt.L(0n)), Sl.Exp.num(Rt.L(2n)))), Nt.Ins.ret{Rt.L(6n)})
-
-# a row of the newest version: its fields are copied to a new cell, with no loop
-def Read.copy() -> Nt.Ins:
-  Nt.Ins.let{Rt.Shape.width(Rt.L(4n)), Nt.Ins.let{Rt.Block.at(Rt.Shape.block(Rt.L(4n)), Rt.L(6n), Rt.Add(Rt.Op1(Nt.Op.from{}, Rt.L(0n)), Sl.Exp.num(Rt.L(2n)))),
-    Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, Read.slow())}}
-
 def Read.row() -> Nt.Ins:
-  Rt.If1(Nt.Test.data{}, Rt.L(4n), Read.copy(), Read.el())
+  Rt.If1(Nt.Test.data{}, Rt.L(4n), Nt.Ins.let{Rt.Shape.width(Rt.L(4n)), Nt.Ins.let{Rt.Block.at(Rt.Shape.block(Rt.L(4n)), Rt.L(6n), Rt.Add(Rt.Op1(Nt.Op.from{}, Rt.L(0n)), Sl.Exp.num(Rt.L(2n)))), Rt.Row.widths(Sl.Row.most(), Rt.L(6n), Rt.L(4n), Rt.L(7n), 8n, Read.slow())}}, Rt.Get(Rt.Plus(Rt.Plus(Rt.Shape.block(Rt.L(4n)), Rt.N(3n)), Rt.Add(Rt.Op1(Nt.Op.from{}, Rt.L(0n)), Sl.Exp.num(Rt.L(2n)))), Nt.Ins.ret{Rt.L(6n)}))
 
 # the test whether the version a is the newest one of its block
 def Read.test() -> Nt.Ins:
@@ -199,12 +191,8 @@ def one.in(v: A.Row(), +ws: List<&2, Nt.Wd>, +x: Nat, len: {List.length(&2, Nt.W
     case Con{_, _} Tuple{h, _}:
       h
 
-# the copy gives the element j of the version ea
-def Copied(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +top: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +o: Nt.Res) -> Data:
-  Sp.And(D.Does(Read.row(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(A.Sh{k, r, True{}}, b), top), s, fs, o), Ace.Got(A.Sh{k, r, True{}}, ea, Nat.add(i, s0), s, o))
-
 def Copy.of(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +top: Nat, +ea: List<&2, A.Row()>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Data:
-  Hp.Ex(Nt.Res, o => Copied(q, a, s0, k0, ou, nn, ii, i, k, r, b, top, ea, s, fs, o))
+  Hp.Ex(Nt.Res, +o => Sp.And(D.Does(Read.row(), q, Ls3(Nt.Wd.arr{a, s0, k0, ou}, nn, ii, a, A.Sh.wd(A.Sh{k, r, True{}}, b), top), s, fs, o), Ace.Got(A.Sh{k, r, True{}}, ea, Nat.add(i, s0), s, o)))
 
 # the element j of a block of rows, at the newest version: a copy of its fields
 def copy.read1(+q: Nat, +a: Nat, +s0: Nat, +k0: Nat, +ou: Bool, +nn: Nt.Wd, +ii: Nt.Wd, +i: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +top: Nat, +v: A.Row(), +ea: List<&2, A.Row()>, +m: List<&2, Nt.Wd>, +h: Nat, +rest: List<&2, Nt.Wd>, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +fs: List<&2, Nt.Fun>,

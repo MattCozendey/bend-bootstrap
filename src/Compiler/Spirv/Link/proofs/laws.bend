@@ -35,18 +35,6 @@ def repack.only(+c: Rp.Source, +w: List<&2, Word(8n)>, +f: Nat, +i: Re.Bs(), +rs
     case Tuple{+f0, Tuple{+oks, body}}:
       (f0, (oks, body))
 
-def repack.when.inner(+f: Nat, +nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(),
-  +m: Word(64n), +grows: List<&2, Maybe<&2, Nat>>, +ok: Bool, +turns: List<&2, Nat>, +k: Word(16n), +order: List<&2, Nat>,
-  h: Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order)) ->
-  Sigma<List<&2, Bool>, oks =>
-    @known: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) == True{} : Bool} ->
-    {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks)) : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} |
-      {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}>:
-  match h:
-    case Tuple{+oks, body}:
-      (oks, body)
-
 def repack.when(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   h: Sigma<&2, &1, Nat, f =>
     @+grows: List<&2, Maybe<&2, Nat>> -> @+ok: Bool -> @+turns: List<&2, Nat> -> @+order: List<&2, Nat> ->
@@ -61,7 +49,7 @@ def repack.when(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +r
   match h:
     case Tuple{+f, rest}:
       (f, +grows => +ok => +turns => +order =>
-        repack.when.inner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order, rest(grows)(ok)(turns)(order)))
+        {\{Tuple: +oks2 => body => (oks2, body); \{}} : @h2: Ss.EndsWhenInner(f, nf, c, w, i, rs, m, grows, ok, turns, k, order) -> Sigma<List<&2, Bool>, oks3 => @known3: {Ls.End.is_known(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks3)) == True{} : Bool} -> {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Ls.End.outcome(Nt.Program.run(nf, Rp.Source.program(c), i, rs, Ls.Pages(m), oks3)) : Sv.Spirv.Outcome} | {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.out_of_memory{} : Sv.Spirv.Outcome} | {Sv.Spirv.run(f, w, i, rs, Sv.Spirv.Driver{m, grows, ok, turns, k, order}) == Sv.Spirv.Outcome.refused{} : Sv.Spirv.Outcome}>}(rest(grows)(ok)(turns)(order)))
 
 def repack.enough(+nf: Nat, +c: Rp.Source, +w: List<&2, Word(8n)>, +i: Re.Bs(), +rs: Md.Bytes(), +m: Word(64n), +k: Word(16n),
   h: Sigma<&2, &1, Nat, f =>

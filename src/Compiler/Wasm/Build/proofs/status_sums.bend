@@ -18,6 +18,7 @@ import ../../../Build/proofs/kit.bend as K
 import ./status_code.bend as Sc
 import ./status_most.bend as Sm
 import ./status_objs.bend as So
+import ../../../../Shared/proofs/split.bend as By
 
 # The other way round
 # -------------------
@@ -81,20 +82,10 @@ def free.size(k: Nat, c: Nat, h: {Nat.is_le(k, c) == True{} : Bool}) -> {Nat.is_
     case 1n+j 1n+d:
       free.size(j, d, h)
 
-# Types
-# -----
-
-def pick.low(c: Bool, +a: U32, +b: U32, +n: U32, h: {U32.is_lt(a, n) == True{} : Bool}, g: {U32.is_lt(b, n) == True{} : Bool}) -> {U32.is_lt(Bool.pick(U32, c, b, a), n) == True{} : Bool}:
-  match c:
-    case True{}:
-      g
-    case False{}:
-      h
-
-def max.low(a: U32, b: U32, +n: U32, h: {U32.is_lt(a, n) == True{} : Bool}, g: {U32.is_lt(b, n) == True{} : Bool}) -> {U32.is_lt(U32.max(a, b), n) == True{} : Bool}:
+def max.low(+a: U32, +b: U32, +n: U32, h: {U32.is_lt(a, n) == True{} : Bool}, g: {U32.is_lt(b, n) == True{} : Bool}) -> {U32.is_lt(U32.max(a, b), n) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      pick.low(U32.is_lt(a, b), a, b, n, h, g)
+      By.bool(U32.is_lt(a, b), c => {U32.is_lt(Bool.pick(U32, c, b, a), n) == True{} : Bool}, g, h)
 
 def free.low(k: Nat, +n: U32, z: {U32.is_lt(0, n) == True{} : Bool}) -> {U32.is_lt(Lk.Slots.top(Lk.Slots.free(k, Nil{})), n) == True{} : Bool}:
   match k:
@@ -110,24 +101,13 @@ def fns.low(bs: List<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +k: Nat, +n: U32, +e: {
     case Con{Ob.Body{+t, _, _}, +rest}:
       max.low(t, Lk.Slots.top(Lk.Funcs.slots(Nf.Fns.of(rest, h, 1n+u, Nil{}), Lk.Slots.free(k, Nil{}))), n, Kt.and.l(U32.is_lt(t, n), So.Bodies.low(rest, n), e), fns.low(rest, h, 1n+u, k, n, Kt.and.r(U32.is_lt(t, n), So.Bodies.low(rest, n), e), z))
 
-# Names
-# -----
-
-def next.if(nine: Bool, +d: U32, +rest: List<&2, U32>, h: {Nat.is_le(List.length(&2, U32, Lk.Digits.next(rest)), 1n+List.length(&2, U32, rest)) == True{} : Bool}) ->
-  {Nat.is_le(List.length(&2, U32, Lk.Digits.next.if(nine, d, rest, u => Lk.Digits.next(rest))), 1n+(1n+List.length(&2, U32, rest))) == True{} : Bool}:
-  match nine:
-    case True{}:
-      h
-    case False{}:
-      Kt.le.succ(1n+List.length(&2, U32, rest), 1n+List.length(&2, U32, rest), Kt.le.refl(1n+List.length(&2, U32, rest)))
-
 # the next number has at most one more digit
 def next.le(ds: List<&2, U32>) -> {Nat.is_le(List.length(&2, U32, Lk.Digits.next(ds)), 1n+List.length(&2, U32, ds)) == True{} : Bool}:
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      next.if(U32.is_eq(d, 57), d, rest, next.le(rest))
+      By.bool(U32.is_eq(d, 57), nine => {Nat.is_le(List.length(&2, U32, Lk.Digits.next.if(nine, d, rest, u => Lk.Digits.next(rest))), 1n+(1n+List.length(&2, U32, rest))) == True{} : Bool}, next.le(rest), Kt.le.succ(1n+List.length(&2, U32, rest), 1n+List.length(&2, U32, rest), Kt.le.refl(1n+List.length(&2, U32, rest))))
 
 def digits.le(u: Nat) -> {Nat.is_le(List.length(&2, U32, Nu.Digits.of(u)), 1n+u) == True{} : Bool}:
   match u:
@@ -153,10 +133,6 @@ def names.mono(a: Nat, b: Nat, +u: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -
     case 1n++p 1n++q:
       Kt.le.mono(15n+u, Names.most(p, 1n+u), Names.most(q, 1n+u), names.mono(p, q, 1n+u, h))
 
-def name.le(+u: Nat, +i: U32) -> {Nat.is_le(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n))), 15n+u) == True{} : Bool}:
-  Sm.le.two(Lk.Uleb.room(i), 5n, Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n)), 10n+u, Sm.room.le(5n, i),
-    Sm.sized.le(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n), 5n+u, (%Kt.add.comm(4n, List.length(&2, U32, Nu.Digits.of(u))) : {Nat.is_le(_, 5n+u) == True{} : Bool}; digits.le(u))))
-
 # the names of the runtime are full in each program. ms: the numbers of its homes
 def free.names(k: Nat, +i: U32, +ms: Lk.Homes<Lk.Member>) -> {Nat.is_le(Lk.Slots.short.size(Lk.Slots.free(k, Nil{}), i, ms), 0n) == True{} : Bool}:
   match k:
@@ -171,4 +147,4 @@ def fns.names(bs: List<&2, Ob.Body>, +u: Nat, +i: U32, +k: Nat, +ms: Lk.Homes<Lk
       free.names(k, i, ms)
     case Con{_, +rest}:
       Sm.le.two(Nat.add(Lk.Uleb.room(i), Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n))), 15n+u, Lk.Slots.short.size(Lk.Funcs.slots(Nf.Fns.of(rest, Nt.Home.rt{}, 1n+u, Nil{}), Lk.Slots.free(k, Nil{})), U32.inc(i), ms), Names.most(List.length(&2, Ob.Body, rest), 1n+u),
-        name.le(u, i), fns.names(rest, 1n+u, U32.inc(i), k, ms))
+        Sm.le.two(Lk.Uleb.room(i), 5n, Lk.Sized.room(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n)), 10n+u, Sm.room.le(5n, i), Sm.sized.le(Nat.add(List.length(&2, U32, Nu.Digits.of(u)), 4n), 5n+u, (%Kt.add.comm(4n, List.length(&2, U32, Nu.Digits.of(u))) : {Nat.is_le(_, 5n+u) == True{} : Bool}; digits.le(u)))), fns.names(rest, 1n+u, U32.inc(i), k, ms))

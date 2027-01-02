@@ -17,6 +17,7 @@ import ./world_grows.bend as G
 import ./world_fits.bend as F
 import ./world_run.bend as U
 import ./val_num.bend as Nu
+import ../../../Shared/proofs/split.bend as By
 
 # Jumps
 # -----
@@ -72,17 +73,10 @@ def Code.to(c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>) -> Data:
 def More(-w: Dr.World, -w2: Dr.World, -lo: Nat) -> Data:
   R.P2(W.World.grows(w, w2), R.True(W.Todos.go_down(W.World.todos(w2), Dr.World.count(w2), lo)))
 
-def jump.own(+w: Dr.World, +w2: Dr.World, +lo: Nat, +m: More(w, w2, lo), -f: Nt.Fn, -as: List<&2, Fl.Atom>, -cx: Dr.Ctx,
-  h: Sigma<&2, &2, Nat, u => Sigma<&2, &2, Dr.Tpl, h => R.P3({f == Dr.Ctx.fn(cx, u) : Nt.Fn}, {W.Todos.find(W.World.todos(w), u) == Some{h} : Maybe<&2, Dr.Tpl>}, R.True(Dr.Tpl.takes(h, as)))>>) -> Jump.to(f, as, cx, W.World.todos(w2)):
-  (g, d) = m
-  match h:
-    case (+u, (+t, (a, (b, c)))):
-      (True{}, (u, (t, (a, (G.find.more(w, w2, lo, u, t, g, d, b), c)))))
-
 def jump.more(+w: Dr.World, +w2: Dr.World, +lo: Nat, +m: More(w, w2, lo), -f: Nt.Fn, -as: List<&2, Fl.Atom>, -cx: Dr.Ctx, h: Jump.to(f, as, cx, W.World.todos(w))) -> Jump.to(f, as, cx, W.World.todos(w2)):
   match h:
     case (True{}, a):
-      jump.own(w, w2, lo, m, f, as, cx, a)
+      {\{Tuple: g => d => \{Tuple: +u => \{Tuple: +t => \{Tuple: a2 => \{Tuple: b => c => (True{}, (u, (t, (a2, (G.find.more(w, w2, lo, u, t, g, d, b), c))))); \{}}; \{}}; \{}}; \{}}; \{}} : @+m2: More(w, w2, lo) -> @h2: Sigma<&2, &2, Nat, u2 => Sigma<&2, &2, Dr.Tpl, h2 => R.P3({f == Dr.Ctx.fn(cx, u2) : Nt.Fn}, {W.Todos.find(W.World.todos(w), u2) == Some{h2} : Maybe<&2, Dr.Tpl>}, R.True(Dr.Tpl.takes(h2, as)))>> -> Jump.to(f, as, cx, W.World.todos(w2))}(m, a)
     case (False{}, a):
       (False{}, a)
 
@@ -189,13 +183,6 @@ def coded.from(r: Dr.Coded, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -a: Dr.World, -b:
     case Dr.Coded{None{}, _}:
       Unit{}
 
-def driven.from(r: Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -a: Dr.World, -b: Dr.World, g: W.World.grows(a, b), h: Driven.good(r, cx, t, lo, b)) -> Driven.good(r, cx, t, lo, a):
-  match r:
-    case Dr.Driven{Some{c}, w, _}:
-      good.from(c, w, cx, t, lo, a, b, g, h)
-    case Dr.Driven{None{}, _, _}:
-      Unit{}
-
 # Templates
 # ---------
 
@@ -259,66 +246,11 @@ def coded.driven(r: Dr.Coded, -h: Dr.Chooser, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat,
     case Dr.Coded{None{}, _}:
       Unit{}
 
-# Codes around codes
-# ------------------
-
-def bind.to(b: Dr.Bind, -c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>, h: Code.to(c, cx, td)) -> Code.to(Dr.Bind.code(b, c), cx, td):
-  match b:
-    case Dr.Bind.op{_}:
-      h
-    case Dr.Bind.split{_, _}:
-      h
-    case Dr.Bind.unpair{_}:
-      h
-    case Dr.Bind.data{_}:
-      h
-    case Dr.Bind.rfl{_}:
-      h
-    case Dr.Bind.norm{_}:
-      h
-
 def driven.bind(+b: Dr.Bind, r: Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, k: Driven.good(r, cx, t, lo, w0)) -> Driven.good(Dr.Driven.bind(b, r), cx, t, lo, w0):
   match r:
     case Dr.Driven{Some{c}, w, _}:
       (f, (g, j)) = k
-      (f, (g, bind.to(b, c, cx, W.World.todos(w), j)))
-    case Dr.Driven{None{}, _, _}:
-      Unit{}
-
-def driven.held(b: Maybe<&2, Dr.Bind>, r: Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, k: Driven.good(r, cx, t, lo, w0)) -> Driven.good(Dr.Driven.held(b, r), cx, t, lo, w0):
-  match b:
-    case None{}:
-      k
-    case Some{+o}:
-      driven.bind(o, r, cx, t, lo, w0, k)
-
-# no: the code that goes to the plain version, written at the world w1
-def driven.guard(-u: Nt.Num, -a: Fl.Atom, +no: Fl.Code, r: Dr.Driven, -cx: Dr.Ctx, +t: Dr.Tpl, +lo: Nat, +w1: Dr.World, j: Code.to(no, cx, W.World.todos(w1)), k: Driven.good(r, cx, t, lo, w1)) -> Driven.good(Dr.Driven.guard(u, a, no, r), cx, t, lo, w1):
-  match r:
-    case Dr.Driven{Some{_}, +w, _}:
-      (+f, (+g, i)) = k
-      (f, (g, (i, code.more(no, w1, w, lo, more.of(w1, w, t, lo, f, g), cx, j))))
-    case Dr.Driven{None{}, _, _}:
-      Unit{}
-
-def fork.to(f: Dr.Fork, -o: Fl.Code, -h: Fl.Code, -m: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>, a: Code.to(o, cx, td), b: Code.to(h, cx, td), c: Code.to(m, cx, td)) -> Code.to(Dr.Fork.code(f, o, h, m), cx, td):
-  match f:
-    case Dr.Fork.test{_, _, _}:
-      (b, c)
-    case Dr.Fork.mat{_, _}:
-      (b, c)
-    case Dr.Fork.arm{_, _, _}:
-      (b, (a, c))
-    case Dr.Fork.num{_, _}:
-      (b, c)
-
-# the second way, after the first one gave the code c at the world w
-def fork.of(+f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, r: Dr.Driven, -cx: Dr.Ctx, +t: Dr.Tpl, +lo: Nat, -w0: Dr.World, +w: Dr.World, y: W.World.grows(w0, w), a: Code.to(o, cx, W.World.todos(w)), b: Code.to(c, cx, W.World.todos(w)), k: Driven.good(r, cx, t, lo, w)) ->
-  Driven.good(Dr.Driven.fork.of(f, o, c, r), cx, t, lo, w0):
-  match r:
-    case Dr.Driven{Some{+d}, +w2, _}:
-      (+g, (+q, j)) = k
-      (g, (G.grows.trans(w0, w, w2, y, q), fork.to(f, o, c, d, cx, W.World.todos(w2), code.more(o, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, a), code.more(c, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, b), j)))
+      (f, (g, {\{Dr.Bind.op: _ => j; \{Dr.Bind.split: _ => _ => j; \{Dr.Bind.unpair: _ => j; \{Dr.Bind.data: _ => j; \{Dr.Bind.rfl: _ => j; \{Dr.Bind.norm: _ => j; \{}}}}}}} : @b2: Dr.Bind -> Code.to(Dr.Bind.code(b2, c), cx, W.World.todos(w))}(b)))
     case Dr.Driven{None{}, _, _}:
       Unit{}
 
@@ -327,7 +259,7 @@ def driven.fork(+f: Dr.Fork, +o: Fl.Code, r: Dr.Driven, next: Dr.World -> Dr.Cho
   match r:
     case Dr.Driven{Some{+c}, +w, +h1}:
       (+x, (+y, z)) = h
-      fork.of(f, o, c, next(w, h1), cx, t, lo, w0, w, y, code.more(o, w0, w, lo, more.of(w0, w, t, lo, x, y), cx, a), z, k(w, h1, x))
+      {\{Dr.Driven: \{Some: +d => +w2 => _ => \{Tuple: +g => \{Tuple: +q => j => (g, (G.grows.trans(w0, w, w2, y, q), {\{Dr.Fork.test: _ => _ => _ => (code.more(c, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, z), j); \{Dr.Fork.mat: _ => _ => (code.more(c, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, z), j); \{Dr.Fork.arm: _ => _ => _ => (code.more(c, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, z), (code.more(o, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, code.more(o, w0, w, lo, more.of(w0, w, t, lo, x, y), cx, a)), j)); \{Dr.Fork.num: _ => _ => (code.more(c, w, w2, lo, more.of(w, w2, t, lo, g, q), cx, z), j); \{}}}}} : @f2: Dr.Fork -> Code.to(Dr.Fork.code(f2, o, c, d), cx, W.World.todos(w2))}(f))); \{}}; \{}}; \{None: _ => _ => k2 => Unit{}; \{}}}; \{}} : @r2: Dr.Driven -> @k2: Driven.good(r2, cx, t, lo, w) -> Driven.good(Dr.Driven.fork.of(f, o, c, r2), cx, t, lo, w0)}(next(w, h1), k(w, h1, x))
     case Dr.Driven{None{}, _, _}:
       Unit{}
 
@@ -340,11 +272,6 @@ def levels.length(n: Nat, +i: Nat) -> {List.length(&2, Fl.Atom, Dr.Levels.of(n, 
       {==}
     case 1n+(+p):
       Equal.cong(Nat, Nat, m => 1n+m, List.length(&2, Fl.Atom, Dr.Levels.of(p, 1n+i)), p, levels.length(p, 1n+i))
-
-def plain.vals(t: Dr.Tab) -> {Dr.Tab.vals(t) == Dr.Tab.vals(Dr.Tab.plain(t)) : Nat}:
-  match t:
-    case Dr.Tab{_, _, _}:
-      {==}
 
 def plain.takes.of(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +as: List<&2, Fl.Atom>, h: R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), Dr.Tab.vals(Dr.Tab.plain(t2))))) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(Dr.Tpl{w, b, t2, sl}), as)):
   match w b:
@@ -365,30 +292,11 @@ def plain.takes.of(w: Fl.Way, b: Dr.Body, +t2: Dr.Tab, -sl: Bool, +as: List<&2, 
     case Fl.Way.exp{} _:
       h
 
-def plain.takes(t: Dr.Tpl) -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(t), Dr.Levels.of(Dr.Tpl.count(t), 0n))):
-  match t:
-    case Dr.Tpl{+w, +b, +t2, +sl}:
-      plain.takes.of(w, b, t2, sl, Dr.Levels.of(Dr.Tab.vals(t2), 0n),
-        (%plain.vals(t2) : R.True(Nat.is_eq(List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), _));
-          %Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2))); Nu.nat.same(Dr.Tab.vals(t2))))
-
-# the jump to the plain version of t, which is the block u
-def plain.to(-cx: Dr.Ctx, +u: Nat, +t: Dr.Tpl, -td: List<&2, Dr.Todo>, e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}) -> Code.to(Dr.Plain.code(cx, u, t), cx, td):
-  (True{}, (u, (Dr.Tpl.plain(t), ({==}, (e, plain.takes(t))))))
-
 # go on at the world with the plain version of t, which is the block u
 def plain.at(+cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, +v: Nat, +ms: Dr.Memos, +td: List<&2, Dr.Todo>, +z: Nat, +u: Nat,
   f: R.True(W.Todos.go_down(td, v, lo)), m: W.Memos.fit(ms, td), +e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, g: W.World.grows(w0, Dr.World{v, ms, td, z, Some{u}}),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0):
-  driven.from(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, t, lo, w0, Dr.World{v, ms, td, z, Some{u}}, g, k(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}, (f, (m, e)), plain.to(cx, u, t, td, e)))
-
-def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, p: F.Placed.fits(r, Dr.Tpl.plain(t), t, lo, w0),
-  k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(Dr.Plain.new(r, cx, t, next), cx, t, lo, w0):
-  match r:
-    case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, _}}:
-      match p:
-        case ((a, (b, _)), (g, e)):
-          plain.at(cx, t, next, lo, w0, v, ms, td, z, u, a, b, e, g, k)
+  {\{Dr.Driven: \{Some: c2 => w2 => _ => h2 => good.from(c2, w2, cx, t, lo, w0, Dr.World{v, ms, td, z, Some{u}}, g, h2); \{None: _ => _ => h2 => Unit{}; \{}}}; \{}} : @r2: Dr.Driven -> @h2: Driven.good(r2, cx, t, lo, Dr.World{v, ms, td, z, Some{u}}) -> Driven.good(r2, cx, t, lo, w0)}(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), k(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}, (f, (m, e)), (True{}, (u, (Dr.Tpl.plain(t), ({==}, (e, {\{Dr.Tpl: +w3 => +b => +t2 => +sl => plain.takes.of(w3, b, t2, sl, Dr.Levels.of(Dr.Tab.vals(t2), 0n), (%{\{Dr.Tab: _ => _ => _ => {==}; \{}} : @t3: Dr.Tab -> {Dr.Tab.vals(t3) == Dr.Tab.vals(Dr.Tab.plain(t3)) : Nat}}(t2) : R.True(Nat.is_eq(List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), _)); %Equal.sym(Nat, List.length(&2, Fl.Atom, Dr.Levels.of(Dr.Tab.vals(t2), 0n)), Dr.Tab.vals(t2), levels.length(Dr.Tab.vals(t2), 0n)) : R.True(Nat.is_eq(_, Dr.Tab.vals(t2))); Nu.nat.same(Dr.Tab.vals(t2)))); \{}} : @t4: Dr.Tpl -> R.True(Dr.Tpl.takes(Dr.Tpl.plain(t4), Dr.Levels.of(Dr.Tpl.count(t4), 0n)))}(t))))))))
 
 def plain.jump(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -w0: Dr.World, f: W.World.fits(w, t, lo), g: W.World.grows(w0, w),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(Dr.Plain.jump(w, cx, t, next), cx, t, lo, w0):
@@ -397,41 +305,7 @@ def plain.jump(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -
       (a, (b, e)) = f
       plain.at(cx, t, next, lo, w0, u, ms, td, z, p, a, b, e, g, k)
     case Dr.World{+u, +ms, +td, +z, None{}}:
-      plain.new(Dr.World.place(w, Dr.Tpl.plain(t)), cx, t, next, lo, w0, U.place(w, Dr.Tpl.plain(t), t, lo, w0, f, g), k)
-
-# Steps
-# -----
-
-def held.then(r: Dr.Held, -next: Maybe<&2, Dr.Bind> -> Dr.St -> Dr.World -> Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, h: U.Held.fits(r, t, lo, w0),
-  k: @+b: Maybe<&2, Dr.Bind> -> @+s: Dr.St -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @g: W.World.grows(w0, w) -> Driven.good(next(b, s, w), cx, t, lo, w0)) -> Driven.good(Dr.Held.then(r, next), cx, t, lo, w0):
-  match r:
-    case Dr.Held{+b, +s, +w}:
-      (f, g) = h
-      k(b, s, w, f, g)
-
-def chosen.go(r: Dr.Chosen, +yes: Dr.St, +no: Dr.St, -next: Dr.St -> Dr.Chooser -> Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World,
-  k: @+s: Dr.St -> @+h: Dr.Chooser -> Driven.good(next(s, h), cx, t, lo, w0)) -> Driven.good(Dr.Chosen.go(r, yes, no, next), cx, t, lo, w0):
-  match r:
-    case Dr.Chosen{False{}, +h}:
-      k(no, h)
-    case Dr.Chosen{True{}, +h}:
-      k(yes, h)
-
-def shape.if(small: Bool, +n: Nat, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, y: @+n: Nat -> Driven.good(yes(n), cx, t, lo, w0), z: Driven.good(no(Unit{}), cx, t, lo, w0)) ->
-  Driven.good(Dr.Shape.if(small, n, yes, no), cx, t, lo, w0):
-  match small:
-    case False{}:
-      z
-    case True{}:
-      y(n)
-
-def shape.then(r: Maybe<&2, Nat>, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, y: @+n: Nat -> Driven.good(yes(n), cx, t, lo, w0), z: Driven.good(no(Unit{}), cx, t, lo, w0)) ->
-  Driven.good(Dr.Shape.then(r, yes, no), cx, t, lo, w0):
-  match r:
-    case None{}:
-      z
-    case Some{+n}:
-      shape.if(Nat.is_lt(n, 16n), n, yes, no, cx, t, lo, w0, y, z)
+      {\{Dr.Placed: +u2 => \{Dr.World: +v => +ms2 => +td2 => +z2 => _ => \{Tuple: \{Tuple: a2 => \{Tuple: b2 => _ => \{Tuple: g2 => e2 => plain.at(cx, t, next, lo, w0, v, ms2, td2, z2, u2, a2, b2, e2, g2, k); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @r2: Dr.Placed -> @p2: F.Placed.fits(r2, Dr.Tpl.plain(t), t, lo, w0) -> Driven.good(Dr.Plain.new(r2, cx, t, next), cx, t, lo, w0)}(Dr.World.place(w, Dr.Tpl.plain(t)), U.place(w, Dr.Tpl.plain(t), t, lo, w0, f, g))
 
 # The run
 # -------
@@ -439,10 +313,10 @@ def shape.then(r: Maybe<&2, Nat>, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven
 def run.go(n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +h: Dr.Chooser, +lo: Nat, +w0: Dr.World, f: U.Acted.fits(r, t, lo, w0)) -> Driven.good(Dr.Drive.run(n, cx, t, r, h), cx, t, lo, w0):
   match n r:
     case 0n Dr.Acted{Dr.Act.end{+ps, +e}, +w}:
-      (a, b) = f
+      (+a, b) = f
       coded.driven(Dr.End.code(e, ps, cx, w), h, cx, t, lo, w0, coded.from(Dr.End.code(e, ps, cx, w), cx, t, lo, w0, w, b, end.code(e, ps, cx, w, t, lo, a)))
     case 1n+p Dr.Acted{Dr.Act.end{+ps, +e}, +w}:
-      (a, b) = f
+      (+a, b) = f
       coded.driven(Dr.End.code(e, ps, cx, w), h, cx, t, lo, w0, coded.from(Dr.End.code(e, ps, cx, w), cx, t, lo, w0, w, b, end.code(e, ps, cx, w, t, lo, a)))
     case 0n Dr.Acted{Dr.Act.step{_}, _}:
       Unit{}
@@ -469,38 +343,29 @@ def run.go(n: Nat, +cx: Dr.Ctx, +t: Dr.Tpl, r: Dr.Acted, +h: Dr.Chooser, +lo: Na
     case 1n+_ Dr.Acted{Dr.Act.fail{}, _}:
       Unit{}
     case 1n+(+p) Dr.Acted{Dr.Act.step{+s}, +w}:
-      (a, b) = f
+      (+a, b) = f
       run.go(p, cx, t, Dr.World.next(cx, s, w), h, lo, w0, U.next.of(w, cx, s, t, lo, w0, a, b))
     case 1n+(+p) Dr.Acted{Dr.Act.bind{+o, +s}, +w}:
-      (a, b) = f
+      (+a, b) = f
       driven.bind(o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), cx, t, lo, w0, run.go(p, cx, t, Dr.World.next(cx, s, w), h, lo, w0, U.next.of(w, cx, s, t, lo, w0, a, b)))
     case 1n+(+p) Dr.Acted{Dr.Act.hold{+k, +as, +i, +nd, +s}, +w}:
-      (a, b) = f
-      held.then(Dr.Placed.held(Dr.World.place(w, k), cx, k, as, i, nd, s), o => s2 => w2 => Dr.Driven.held(o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s2, w2), h)), cx, t, lo, w0,
-        U.placed.held(Dr.World.place(w, k), cx, k, as, i, nd, s, t, lo, w0, U.place(w, k, t, lo, w0, a, b)),
-        o => s2 => w2 => f2 => g2 => driven.held(o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s2, w2), h), cx, t, lo, w0, run.go(p, cx, t, Dr.World.next(cx, s2, w2), h, lo, w0, U.next.of(w2, cx, s2, t, lo, w0, f2, g2))))
+      (+a, b) = f
+      {\{Dr.Held: +b3 => +s3 => +w4 => \{Tuple: +f5 => +g4 => By.maybe(Dr.Bind, b3, b2 => Driven.good(Dr.Driven.held(b2, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s3, w4), h)), cx, t, lo, w0), run.go(p, cx, t, Dr.World.next(cx, s3, w4), h, lo, w0, U.next.of(w4, cx, s3, t, lo, w0, f5, g4)), +o2 => driven.bind(o2, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s3, w4), h), cx, t, lo, w0, run.go(p, cx, t, Dr.World.next(cx, s3, w4), h, lo, w0, U.next.of(w4, cx, s3, t, lo, w0, f5, g4)))); \{}}; \{}} : @r4: Dr.Held -> @h3: U.Held.fits(r4, t, lo, w0) -> Driven.good(Dr.Held.then(r4, o => s2 => w2 => Dr.Driven.held(o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s2, w2), h))), cx, t, lo, w0)}(Dr.Placed.held(Dr.World.place(w, k), cx, k, as, i, nd, s), U.placed.held(Dr.World.place(w, k), cx, k, as, i, nd, s, t, lo, w0, U.place(w, k, t, lo, w0, a, b)))
     case 1n+(+p) Dr.Acted{Dr.Act.guard{+u, +x, +s}, +w}:
-      (a, b) = f
+      (+a, b) = f
       plain.jump(w, cx, t, c => w2 => Dr.Driven.guard(u, x, c, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w2), h)), lo, w0, a, b,
-        c => w2 => f2 => j => driven.guard(u, x, c, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w2), h), cx, t, lo, w2, j, run.go(p, cx, t, Dr.World.next(cx, s, w2), h, lo, w2, U.next.of(w2, cx, s, t, lo, w2, f2, G.grows.refl(w2)))))
+        +c => +w2 => f2 => j => {\{Dr.Driven: \{Some: _ => +w3 => _ => \{Tuple: +f4 => \{Tuple: +g3 => i2 => (f4, (g3, (i2, code.more(c, w2, w3, lo, more.of(w2, w3, t, lo, f4, g3), cx, j)))); \{}}; \{}}; \{None: _ => _ => k2 => Unit{}; \{}}}; \{}} : @r3: Dr.Driven -> @k2: Driven.good(r3, cx, t, lo, w2) -> Driven.good(Dr.Driven.guard(u, x, c, r3), cx, t, lo, w2)}(Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w2), h), run.go(p, cx, t, Dr.World.next(cx, s, w2), h, lo, w2, U.next.of(w2, cx, s, t, lo, w2, f2, G.grows.refl(w2)))))
     case 1n+(+p) Dr.Acted{Dr.Act.ask{+z, +k, +yes, +no}, +w}:
-      (a, b) = f
-      chosen.go(Dr.Chooser.ask(h, z, k), yes, no, s => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h2), cx, t, lo, w0, s => h2 => run.go(p, cx, t, Dr.World.next(cx, s, w), h2, lo, w0, U.next.of(w, cx, s, t, lo, w0, a, b)))
+      (+a, b) = f
+      {\{Dr.Chosen: \{False: +h4 => run.go(p, cx, t, Dr.World.next(cx, no, w), h4, lo, w0, U.next.of(w, cx, no, t, lo, w0, a, b)); \{True: +h4 => run.go(p, cx, t, Dr.World.next(cx, yes, w), h4, lo, w0, U.next.of(w, cx, yes, t, lo, w0, a, b)); \{}}}; \{}} : @r5: Dr.Chosen -> Driven.good(Dr.Chosen.go(r5, yes, no, s => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h2)), cx, t, lo, w0)}(Dr.Chooser.ask(h, z, k))
     case 1n+(+p) Dr.Acted{Dr.Act.memo{+s}, +w}:
-      (a, b) = f
+      (+a, b) = f
       run.go(p, cx, t, Dr.World.recall(s, w), h, lo, w0, U.recalled(s, w, t, lo, w0, a, b))
     case 1n+(+p) Dr.Acted{Dr.Act.fork{+k, +s, +m}, +w}:
-      (a, b) = f
+      (+a, b) = f
       driven.fork(k, Fl.Code.stuck{}, Dr.Drive.run(p, cx, t, Dr.World.next(cx, s, w), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2), cx, t, lo, w0, Unit{},
         run.go(p, cx, t, Dr.World.next(cx, s, w), h, lo, w0, U.next.of(w, cx, s, t, lo, w0, a, b)),
-        w2 => h2 => f2 => run.go(p, cx, t, Dr.World.next(cx, m, w2), h2, lo, w2, U.next.of(w2, cx, m, t, lo, w2, f2, G.grows.refl(w2))))
+        +w2 => h2 => f2 => run.go(p, cx, t, Dr.World.next(cx, m, w2), h2, lo, w2, U.next.of(w2, cx, m, t, lo, w2, f2, G.grows.refl(w2))))
     case 1n+(+p) Dr.Acted{Dr.Act.shape{+a, +k, +x, +y, +z, +s, +m, +g}, +w}:
       Ki.p2.use(W.World.fits(w, t, lo), W.World.grows(w0, w), Driven.good(Dr.Drive.run(1n+p, cx, t, Dr.Acted{Dr.Act.shape{a, k, x, y, z, s, m, g}, w}, h), cx, t, lo, w0), f,
-        f1 => g1 => shape.then(Dr.Drive.guess(U32.to_nat(400), cx, Dr.St.act(cx, Dr.St.opened(s, y, z, k))),
-          q => Dr.Plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2))),
-          u => Dr.Drive.run(p, cx, t, Dr.World.next(cx, g, w), h), cx, t, lo, w0,
-          q => plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2)), lo, w0, f1, g1,
-            o => w1 => f2 => j => driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2), cx, t, lo, w1, j,
-              run.go(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h, lo, w1, U.next.of(w1, cx, Dr.St.shaped(s, a, k, x, y, z, q), t, lo, w1, f2, G.grows.refl(w1))),
-              w2 => h2 => f3 => run.go(p, cx, t, Dr.World.next(cx, m, w2), h2, lo, w2, U.next.of(w2, cx, m, t, lo, w2, f3, G.grows.refl(w2))))),
-          run.go(p, cx, t, Dr.World.next(cx, g, w), h, lo, w0, U.next.of(w, cx, g, t, lo, w0, f1, g1))))
+        +f1 => +g1 => By.maybe(Nat, Dr.Drive.guess(U32.to_nat(400), cx, Dr.St.act(cx, Dr.St.opened(s, y, z, k))), r2 => Driven.good(Dr.Shape.then(r2, +q => Dr.Plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2))), u => Dr.Drive.run(p, cx, t, Dr.World.next(cx, g, w), h)), cx, t, lo, w0), run.go(p, cx, t, Dr.World.next(cx, g, w), h, lo, w0, U.next.of(w, cx, g, t, lo, w0, f1, g1)), +n2 => By.bool(Nat.is_lt(n2, 16n), small => Driven.good(Dr.Shape.if(small, n2, +q => Dr.Plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, q}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, q), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2))), u => Dr.Drive.run(p, cx, t, Dr.World.next(cx, g, w), h)), cx, t, lo, w0), plain.jump(w, cx, t, o => w1 => Dr.Driven.fork(Dr.Fork.arm{a, k, n2}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, n2), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2)), lo, w0, f1, g1, o => +w1 => f2 => j => driven.fork(Dr.Fork.arm{a, k, n2}, o, Dr.Drive.run(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, n2), w1), h), w2 => h2 => Dr.Drive.run(p, cx, t, Dr.World.next(cx, m, w2), h2), cx, t, lo, w1, j, run.go(p, cx, t, Dr.World.next(cx, Dr.St.shaped(s, a, k, x, y, z, n2), w1), h, lo, w1, U.next.of(w1, cx, Dr.St.shaped(s, a, k, x, y, z, n2), t, lo, w1, f2, G.grows.refl(w1))), +w2 => h2 => f3 => run.go(p, cx, t, Dr.World.next(cx, m, w2), h2, lo, w2, U.next.of(w2, cx, m, t, lo, w2, f3, G.grows.refl(w2))))), run.go(p, cx, t, Dr.World.next(cx, g, w), h, lo, w0, U.next.of(w, cx, g, t, lo, w0, f1, g1)))))

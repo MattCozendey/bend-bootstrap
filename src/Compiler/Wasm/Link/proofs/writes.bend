@@ -42,14 +42,6 @@ def set.in(+ms: Sa.Wds(), +i: Nat, +w: Nt.Wd, +p: Nat, h: Sa.InMem(ms, 0n, p), g
   %Equal.sym(Nat, Nat.add(Sa.Len(Nt.Wds.set(ms, i, w)), 0n), Sa.Len(Nt.Wds.set(ms, i, w)), K.add.zero(Sa.Len(Nt.Wds.set(ms, i, w)))) : {Nat.is_le(_, A.Pages.words(p)) == True{} : Bool}
   set.le(ms, i, w, A.Pages.words(p), (%K.add.zero(Sa.Len(ms)) : {Nat.is_le(_, A.Pages.words(p)) == True{} : Bool}; h : {Nat.is_le(Sa.Len(ms), A.Pages.words(p)) == True{} : Bool}), K.lt.le(i, A.Pages.words(p), g))
 
-# with more pages
-def grown(+ms: Sa.Wds(), +p: Nat, +q: Nat, h: Sa.InMem(ms, 0n, p), +l: {Nat.is_le(p, q) == True{} : Bool}) -> Sa.InMem(ms, 0n, q):
-  K.le.trans(Nat.add(Sa.Len(ms), 0n), A.Pages.words(p), A.Pages.words(q), h,
-    (%Equal.sym(Nat, A.Pages.words(p), Q.times2(13n, p), A.pages.words(p)) : {Nat.is_le(_, A.Pages.words(q)) == True{} : Bool};
-     %Equal.sym(Nat, A.Pages.words(q), Q.times2(13n, q), A.pages.words(q)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool};
-     Dou.times2.le(13n, p, q, l)
-     : {Nat.is_le(A.Pages.words(p), A.Pages.words(q)) == True{} : Bool}))
-
 # The memory of arrays
 # --------------------
 
@@ -98,7 +90,7 @@ def has.grown(+i: Nat, +p: Nat, +q: Nat, h: A.Has(p, i), +l: {Nat.is_le(p, q) ==
 def within.grown(+m: Sa.Wds(), +p: Nat, +q: Nat, -max: Nat, -mem: Ms.Two, -n: Nu.Nums, h: Sa.Within(m, p, max, mem, n), +l: {Nat.is_le(p, q) == True{} : Bool}) -> Sa.Within(m, q, max, mem, n):
   (a, r) = h
   (c, d) = r
-  (grown(m, p, q, a, l), (has.grown(Nt.Flat.at(), p, q, c, l), d))
+  (K.le.trans(Nat.add(Sa.Len(m), 0n), A.Pages.words(p), A.Pages.words(q), a, (%Equal.sym(Nat, A.Pages.words(p), Q.times2(13n, p), A.pages.words(p)) : {Nat.is_le(_, A.Pages.words(q)) == True{} : Bool}; %Equal.sym(Nat, A.Pages.words(q), Q.times2(13n, q), A.pages.words(q)) : {Nat.is_le(Q.times2(13n, p), _) == True{} : Bool}; Dou.times2.le(13n, p, q, l) : {Nat.is_le(A.Pages.words(p), A.Pages.words(q)) == True{} : Bool})), (has.grown(Nt.Flat.at(), p, q, c, l), d))
 
 # Bytes of a word
 # ---------------

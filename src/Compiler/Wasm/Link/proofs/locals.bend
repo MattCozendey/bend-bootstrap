@@ -12,6 +12,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/numop.bend as Q
 import ./adds.bend as Ad
 import ./codes.bend as Co
+import ../../../../Shared/proofs/split.bend as By
 
 # Counts
 # ------
@@ -86,11 +87,6 @@ def with.cells(r: Em.Seen, -n: U32) -> {Seen.cells(Em.Seen.with(r, n)) == Seen.c
     case Em.Seen{_, _}:
       {==}
 
-def cell.cells(r: Em.Seen) -> {Seen.cells(Em.Seen.cell(r)) == True{} : Bool}:
-  match r:
-    case Em.Seen{_, _}:
-      {==}
-
 # Emit says the same of the cells
 def seen.cells(c: Nt.Ins, +n: U32, +r: Em.Seen) -> {Seen.cells(Em.Ins.seen(c, n, r)) == Cells(c, Seen.cells(r)) : Bool}:
   match c:
@@ -101,7 +97,7 @@ def seen.cells(c: Nt.Ins, +n: U32, +r: Em.Seen) -> {Seen.cells(Em.Ins.seen(c, n,
         Equal.cong(Bool, Bool, b => Cells(k, b), Seen.cells(Em.Ins.seen(h, n, r)), Cells(h, Seen.cells(r)), seen.cells(h, n, r)))
     case Nt.Ins.cell{_, _, +c2}:
       Equal.trans(Bool, Seen.cells(Em.Ins.seen(c2, U32.inc(n), Em.Seen.cell(r))), Cells(c2, Seen.cells(Em.Seen.cell(r))), Cells(c2, True{}), seen.cells(c2, U32.inc(n), Em.Seen.cell(r)),
-        Equal.cong(Bool, Bool, b => Cells(c2, b), Seen.cells(Em.Seen.cell(r)), True{}, cell.cells(r)))
+        Equal.cong(Bool, Bool, b => Cells(c2, b), Seen.cells(Em.Seen.cell(r)), True{}, {\{Em.Seen: _ => _ => {==}; \{}} : @r2: Em.Seen -> {Seen.cells(Em.Seen.cell(r2)) == True{} : Bool}}(r)))
     case Nt.Ins.call{_, _, +c2}:
       seen.cells(c2, U32.inc(n), r)
     case Nt.Ins.fix{_, _, _, _, _, _, +c2}:
@@ -302,20 +298,13 @@ def max.ge(x: Nat, y: Nat, e: {Nat.is_lt(x, y) == False{} : Bool}) -> {x == Nat.
     case 1n++p 1n++q:
       Equal.cong(Nat, Nat, n => 1n+n, p, Nat.max(p, q), max.ge(p, q, e))
 
-def pick.max(b: Bool, +x: Nat, +y: Nat, e: {Nat.is_lt(x, y) == b : Bool}) -> {Bool.pick(U32, b, U32{N.from(32n, y)}, U32{N.from(32n, x)}) == U32{N.from(32n, Nat.max(x, y))} : U32}:
-  match b:
-    case True{}:
-      Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, y, Nat.max(x, y), max.lt(x, y, e))
-    case False{}:
-      Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, x, Nat.max(x, y), max.ge(x, y, e))
-
 def max(+x: Nat, +y: Nat, +hx: {N.fits(32n, x) == True{} : Bool}, +hy: {N.fits(32n, y) == True{} : Bool}) -> {U32.max(U32.from_nat(x), U32.from_nat(y)) == U32.from_nat(Nat.max(x, y)) : U32}:
   %Equal.sym(U32, U32.from_nat(x), U32{N.from(32n, x)}, N.u32.from(x)) : {U32.max(_, U32.from_nat(y)) == U32.from_nat(Nat.max(x, y)) : U32}
   %Equal.sym(U32, U32.from_nat(y), U32{N.from(32n, y)}, N.u32.from(y)) : {U32.max(U32{N.from(32n, x)}, _) == U32.from_nat(Nat.max(x, y)) : U32}
   %Equal.sym(U32, U32.from_nat(Nat.max(x, y)), U32{N.from(32n, Nat.max(x, y))}, N.u32.from(Nat.max(x, y))) : {U32.max(U32{N.from(32n, x)}, U32{N.from(32n, y)}) == _ : U32}
   %Equal.sym(Cmp, Word.cmp(32n, N.from(32n, x), N.from(32n, y)), Nat.cmp(x, y), Q.cmp(32n, x, y, hx, hy)) :
     {Bool.pick(U32, Cmp.is_lt(_), U32{N.from(32n, y)}, U32{N.from(32n, x)}) == U32{N.from(32n, Nat.max(x, y))} : U32}
-  pick.max(Nat.is_lt(x, y), x, y, {==})
+  By.bool.of(Nat.is_lt(x, y), b => {Bool.pick(U32, b, U32{N.from(32n, y)}, U32{N.from(32n, x)}) == U32{N.from(32n, Nat.max(x, y))} : U32}, e => Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, y, Nat.max(x, y), max.lt(x, y, e)), e => Equal.cong(Nat, U32, n => U32{N.from(32n, n)}, x, Nat.max(x, y), max.ge(x, y, e)))
 
 # what Emit counts
 def count(c: Nt.Ins, +n: Nat, +m: Nat, +b: Bool, +x: Nat, +e: {Nat.is_le(Nat.add(Co.Ins.binds(c), n), x) == True{} : Bool}, +g: {Nat.is_le(m, x) == True{} : Bool}, +f: {N.fits(32n, x) == True{} : Bool}) ->

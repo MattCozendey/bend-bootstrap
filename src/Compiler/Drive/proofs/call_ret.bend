@@ -20,22 +20,13 @@ import ./call_held.bend as He
 import ./call_words.bend as Wo
 import ./call_does.bend as Do
 
-def lt.trans(+a: Nat, +b: Nat, +c: Nat, h: Ki.Lt(a, b), g: Ki.Lt(b, c)) -> Ki.Lt(a, c):
-  Ki.lt.of(a, c, Ki.le.trans(1n+a, 1n+b, c, Ki.le.up(1n+a, b, Ki.lt.le(a, b, h)), Ki.lt.le(b, c, g)))
-
-def le.lt(+a: Nat, +b: Nat, +c: Nat, h: Ki.Le(a, b), g: Ki.Lt(b, c)) -> Ki.Lt(a, c):
-  Ki.lt.of(a, c, Ki.le.trans(1n+a, 1n+b, c, h, Ki.lt.le(b, c, g)))
-
-def lt.weak(+a: Nat, +b: Nat, h: Ki.Lt(a, b)) -> Ki.Le(a, b):
-  Ki.le.trans(a, 1n+a, b, Ki.le.up(a, a, Ki.le.refl(a)), Ki.lt.le(a, b, h))
-
 # the run goes on
 def went.later(go: Bool, +x: R.Cx, +n: Nat, +m: Nat, h: R.Went(go, x, n), l: Ki.Lt(n, m)) -> R.Went(go, x, m):
   match go:
     case True{}:
-      lt.trans(R.Cx.start(x), n, m, h, l)
+      Ki.lt.of(R.Cx.start(x), m, Ki.le.trans(1n+R.Cx.start(x), 1n+n, m, Ki.le.up(1n+R.Cx.start(x), n, Ki.lt.le(R.Cx.start(x), n, h)), Ki.lt.le(n, m, l)))
     case False{}:
-      lt.weak(R.Cx.start(x), m, le.lt(R.Cx.start(x), n, m, h, l))
+      Ki.le.trans(R.Cx.start(x), 1n+R.Cx.start(x), m, Ki.le.up(R.Cx.start(x), R.Cx.start(x), Ki.le.refl(R.Cx.start(x))), Ki.lt.le(R.Cx.start(x), m, Ki.lt.of(R.Cx.start(x), m, Ki.le.trans(1n+R.Cx.start(x), 1n+n, m, h, Ki.lt.le(n, m, l)))))
 
 # K held the value that it gave
 def big.gave(+x: R.Cx, -n: Nat, +v: Cd.Val, +gs: List<&2, Cd.Frame>, g: He.Gave(x, n, v, gs)) -> Do.Big(v, x):

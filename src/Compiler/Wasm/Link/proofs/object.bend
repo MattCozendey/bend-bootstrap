@@ -21,6 +21,7 @@ import ./toks.bend as Tk
 import ./out.bend as Ot
 import ./named.bend as Nd
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -49,46 +50,12 @@ def Body.out(b: Em.Body, o: Ob.Out) -> Ob.Out:
     case Em.Body{_, ls, xs}:
       Ob.Out.byte(11, Ob.Out.code(xs, Ob.Out.locals(ls, o)))
 
-def out.locals(ls: Maybe<&2, U32>, -ts: List<&2, Tk.Tok>, -o: Ob.Out) -> {Tk.Toks.out(toks.locals(ls, ts), o) == Tk.Toks.out(ts, Ob.Out.locals(ls, o)) : Ob.Out}:
-  match ls:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
 def out.fn(b: Em.Body, +o: Ob.Out) -> {Tk.Toks.out(toks.fn(b), o) == Body.out(b, o) : Ob.Out}:
   match b:
     case Em.Body{_, +ls, +xs}:
       +ts = Tk.toks(xs, Tk.B(11, Nil{}))
       +o1 = Ob.Out.locals(ls, o)
-      Equal.trans(Ob.Out, Tk.Toks.out(toks.locals(ls, ts), o), Tk.Toks.out(ts, o1), Ob.Out.byte(11, Ob.Out.code(xs, o1)), out.locals(ls, ts, o), Tk.out(xs, Tk.B(11, Nil{}), o1))
-
-def bytes.locals(ls: Maybe<&2, U32>, -ts: List<&2, Tk.Tok>, -n: Nu.Nums, -r: Bs()) -> {Tk.Toks.bytes(toks.locals(ls, ts), n, r) == F.Locals.bytes(ls, Tk.Toks.bytes(ts, n, r)) : Bs()}:
-  match ls:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
-def bytes.fn(b: Em.Body, +n: Nu.Nums, +r: Bs()) -> {Tk.Toks.bytes(toks.fn(b), n, r) == F.Fn.body(Lo.Low.fn(b, n), r) : Bs()}:
-  match b:
-    case Em.Body{_, +ls, +xs}:
-      +ts = Tk.toks(xs, Tk.B(11, Nil{}))
-      +c = C.As.bytes(Lo.Low.code(xs, n), U321.Put(11, r))
-      Equal.trans(Bs(), Tk.Toks.bytes(toks.locals(ls, ts), n, r), F.Locals.bytes(ls, Tk.Toks.bytes(ts, n, r)), F.Locals.bytes(ls, c), bytes.locals(ls, ts, n, r),
-        Equal.cong(Bs(), Bs(), x => F.Locals.bytes(ls, x), Tk.Toks.bytes(ts, n, r), c, Equal.sym(Bs(), c, Tk.Toks.bytes(ts, n, r), Tk.bytes(xs, Tk.B(11, Nil{}), n, r))))
-
-# the parts of one function: what is in the tables, and the bytes
-def body.fwd(+b: Em.Body, +t: Ob.Tables, +w: Nd.Owns(t)) -> Nd.Fwd(Start(t), Body.out(b, Start(t))):
-  %out.fn(b, Start(t)) : Nd.Fwd(Start(t), _)
-  Nd.toks.fwd(toks.fn(b), Start(t), w)
-
-def body.bck(+b: Em.Body, +t: Ob.Tables, +n: Nu.Nums, +tf: Ob.Tables, +r: Bs(), +w: Nd.Owns(t), +h: Nd.Owns(tf), +g: Nd.Subs(Ot.tabs(Body.out(b, Start(t))), tf)) ->
-  Nd.Bck(Start(t), Body.out(b, Start(t)), n, tf, r, F.Fn.body(Lo.Low.fn(b, n), r)):
-  +e = out.fn(b, Start(t))
-  %bytes.fn(b, n, r) : Nd.Bck(Start(t), Body.out(b, Start(t)), n, tf, r, _)
-  %e : Nd.Bck(Start(t), _, n, tf, r, Tk.Toks.bytes(toks.fn(b), n, r))
-  Nd.toks.bck(toks.fn(b), Start(t), n, tf, r, w, h, (%Equal.sym(Ob.Out, Tk.Toks.out(toks.fn(b), Start(t)), Body.out(b, Start(t)), e) : Nd.Subs(Ot.tabs(_), tf); g : Nd.Subs(Ot.tabs(Tk.Toks.out(toks.fn(b), Start(t))), tf)))
+      Equal.trans(Ob.Out, Tk.Toks.out(toks.locals(ls, ts), o), Tk.Toks.out(ts, o1), Ob.Out.byte(11, Ob.Out.code(xs, o1)), By.maybe(U32, ls, ls2 => {Tk.Toks.out(toks.locals(ls2, ts), o) == Tk.Toks.out(ts, Ob.Out.locals(ls2, o)) : Ob.Out}, {==}, _ => {==}), Tk.out(xs, Tk.B(11, Nil{}), o1))
 
 # Objects
 # -------
@@ -106,15 +73,10 @@ def Obj.tabs(o: Ob.Obj) -> Ob.Tables:
 def Fwd(-a: Ob.Obj, -b: Ob.Obj) -> Data:
   K.P2(Nd.Owns(Obj.tabs(b)), Nd.Subs(Obj.tabs(a), Obj.tabs(b)))
 
-def with.fwd(o: Ob.Out, -t: Ob.Tables, -ty: U32, -n: Nat, -m: Nat, -bs: List<&2, Ob.Body>, h: Nd.Fwd(Start(t), o)) -> Fwd(Ob.Obj{n, m, bs, t}, Ob.Obj.with(o, ty, n, m, bs)):
-  match o:
-    case Ob.Out{_, _, _, _, _}:
-      h
-
 def add.fwd(+b: Em.Body, o: Ob.Obj, w: Nd.Owns(Obj.tabs(o))) -> Fwd(o, Ob.Obj.add(b, o)):
   match b o:
     case Em.Body{+ty, +ls, +xs} Ob.Obj{+n, +m, +bs, +t}:
-      with.fwd(Body.out(b, Start(t)), t, ty, n, m, bs, body.fwd(b, t, w))
+      {\{Ob.Out: _ => _ => _ => _ => _ => h2 => h2; \{}} : @o2: Ob.Out -> @h2: Nd.Fwd(Start(t), o2) -> Fwd(Ob.Obj{n, m, bs, t}, Ob.Obj.with(o2, ty, n, m, bs))}(Body.out(b, Start(t)), (%out.fn(b, Start(t)) : Nd.Fwd(Start(t), _); Nd.toks.fwd(toks.fn(b), Start(t), w)))
 
 # One function in an object
 # -------------------------
@@ -548,33 +510,10 @@ def go.bytes(n: Nat, s: Ob.Shape, +ps: List<&2, Ob.Part>, +acc: List<&2, Ob.Part
     case 0n _:
       {==}
 
-# FACT: packing the parts changes none of their bytes
-def pack.bytes(+n: Nat, +ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {Ob.Parts.bytes(Ob.Parts.pack(n, ps), t, r) == Ob.Parts.bytes(ps, t, r) : Bs()}:
-  go.bytes(1n+n, Ob.Parts.shape(ps), ps, Nil{}, t, r)
-
-def with.all(o: Ob.Out, -t0: Ob.Tables, +ls: Maybe<&2, U32>, +xs: List<&2, Em.Instr>, +ty: U32, -k: Nat, -z: Nat, -bs: List<&2, Ob.Body>, -fs: List<&2, Em.Body>, +n: Nu.Nums, +tf: Ob.Tables,
-  h: Nd.Bck(Start(t0), o, n, tf, Nil{}, F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), a: All(bs, fs, n, tf)) -> All(Obj.bs(Ob.Obj.with(o, ty, k, z, bs)), Con{Em.Body{ty, ls, xs}, fs}, n, tf):
-  match o:
-    case Ob.Out{+i, +w, +ps, +m, _}:
-      (e, z0) = h
-      (({==}, (Equal.trans(Nat, m, Nat.add(m, 0n), F.len(F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)), z0),
-        Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.pack(m, Ob.Wait.parts(i, w, ps)), Nu.Rows(n, tf), Nil{}), Ob.Parts.bytes(Ob.Wait.parts(i, w, ps), Nu.Rows(n, tf), Nil{}),
-          Ot.Bytes(Start(t0), n, tf, F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), pack.bytes(m, Ob.Wait.parts(i, w, ps), Nu.Rows(n, tf), Nil{}), e))), a)
-
 def with.tabs(o: Ob.Out, -ty: U32, -k: Nat, -z: Nat, -bs: List<&2, Ob.Body>) -> {Obj.tabs(Ob.Obj.with(o, ty, k, z, bs)) == Ot.tabs(o) : Ob.Tables}:
   match o:
     case Ob.Out{_, _, _, _, _}:
       {==}
-
-# tf: the tables of the whole object
-def add.all(f: Em.Body, o: Ob.Obj, -fs: List<&2, Em.Body>, +n: Nu.Nums, +tf: Ob.Tables, +w: Nd.Owns(Obj.tabs(o)), +h: Nd.Owns(tf), g: Nd.Subs(Obj.tabs(Ob.Obj.add(f, o)), tf), a: All(Obj.bs(o), fs, n, tf)) ->
-  All(Obj.bs(Ob.Obj.add(f, o)), Con{f, fs}, n, tf):
-  match f o:
-    case Em.Body{+ty, +ls, +xs} Ob.Obj{+k, +z, +bs, +t}:
-      +b0 = {f : Em.Body}
-      +o1 = Body.out(b0, Start(t))
-      +g1 = {(%with.tabs(o1, ty, k, z, bs) : Nd.Subs(_, tf); g : Nd.Subs(Ot.tabs(o1), tf)) : Nd.Subs(Ot.tabs(o1), tf)}
-      with.all(o1, t, ls, xs, ty, k, z, bs, fs, n, tf, body.bck(b0, t, n, tf, Nil{}, w, h, g1), a)
 
 # Lists of functions
 # ------------------
@@ -587,18 +526,9 @@ def adds(fs: List<&2, Em.Body>, o: Ob.Obj) -> Ob.Obj:
     case Con{f, rest}:
       adds(rest, Ob.Obj.add(f, o))
 
-def fwd.trans(+a: Ob.Obj, +b: Ob.Obj, +c: Ob.Obj, p: Fwd(a, b), q: Fwd(b, c)) -> Fwd(a, c):
-  (_, s) = p
-  (w, r) = q
-  (w, Nd.subs.trans(Obj.tabs(a), Obj.tabs(b), Obj.tabs(c), s, r))
-
 def fwd.own(-a: Ob.Obj, -b: Ob.Obj, p: Fwd(a, b)) -> Nd.Owns(Obj.tabs(b)):
   (w, _) = p
   w
-
-def fwd.sub(-a: Ob.Obj, -b: Ob.Obj, p: Fwd(a, b)) -> Nd.Subs(Obj.tabs(a), Obj.tabs(b)):
-  (_, s) = p
-  s
 
 def adds.fwd(fs: List<&2, Em.Body>, +o: Ob.Obj, +w: Nd.Owns(Obj.tabs(o))) -> Fwd(o, adds(fs, o)):
   match fs:
@@ -606,7 +536,7 @@ def adds.fwd(fs: List<&2, Em.Body>, +o: Ob.Obj, +w: Nd.Owns(Obj.tabs(o))) -> Fwd
       (w, Nd.subs.refl(Obj.tabs(o)))
     case Con{+f, +rest}:
       +o1 = Ob.Obj.add(f, o)
-      fwd.trans(o, o1, adds(rest, o1), add.fwd(f, o, w), adds.fwd(rest, o1, fwd.own(o, o1, add.fwd(f, o, w))))
+      {\{Tuple: _ => s => \{Tuple: w2 => r => (w2, Nd.subs.trans(Obj.tabs(o), Obj.tabs(o1), Obj.tabs(adds(rest, o1)), s, r)); \{}}; \{}} : @p2: Fwd(o, o1) -> @q2: Fwd(o1, adds(rest, o1)) -> Fwd(o, adds(rest, o1))}(add.fwd(f, o, w), adds.fwd(rest, o1, fwd.own(o, o1, add.fwd(f, o, w))))
 
 def adds.all(fs: List<&2, Em.Body>, +o: Ob.Obj, +gs: List<&2, Em.Body>, +n: Nu.Nums, +tf: Ob.Tables, +w: Nd.Owns(Obj.tabs(o)), +h: Nd.Owns(tf), +g: Nd.Subs(Obj.tabs(adds(fs, o)), tf), a: All(Obj.bs(o), gs, n, tf)) ->
   All(Obj.bs(adds(fs, o)), K.rev(Em.Body, fs, gs), n, tf):
@@ -616,7 +546,7 @@ def adds.all(fs: List<&2, Em.Body>, +o: Ob.Obj, +gs: List<&2, Em.Body>, +n: Nu.N
     case Con{+f, +rest}:
       +o1 = Ob.Obj.add(f, o)
       +w1 = fwd.own(o, o1, add.fwd(f, o, w))
-      adds.all(rest, o1, Con{f, gs}, n, tf, w1, h, g, add.all(f, o, gs, n, tf, w, h, Nd.subs.trans(Obj.tabs(o1), Obj.tabs(adds(rest, o1)), tf, fwd.sub(o1, adds(rest, o1), adds.fwd(rest, o1, w1)), g), a))
+      adds.all(rest, o1, Con{f, gs}, n, tf, w1, h, g, {\{Em.Body: +ty => +ls => +xs => \{Ob.Obj: +k => +z => +bs => +t => +w3 => g2 => a2 => (+b0 = {Em.Body{ty, ls, xs} : Em.Body}; +o12 = Body.out(b0, Start(t)); +g1 = {(%with.tabs(o12, ty, k, z, bs) : Nd.Subs(_, tf); g2 : Nd.Subs(Ot.tabs(o12), tf)) : Nd.Subs(Ot.tabs(o12), tf)}; {\{Ob.Out: +i => +w2 => +ps => +m => _ => \{Tuple: e2 => z0 => (({==}, (Equal.trans(Nat, m, Nat.add(m, 0n), F.len(F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), Equal.sym(Nat, Nat.add(m, 0n), m, K.add.zero(m)), z0), Equal.trans(Bs(), Ob.Parts.bytes(Ob.Parts.pack(m, Ob.Wait.parts(i, w2, ps)), Nu.Rows(n, tf), Nil{}), Ob.Parts.bytes(Ob.Wait.parts(i, w2, ps), Nu.Rows(n, tf), Nil{}), Ot.Bytes(Start(t), n, tf, F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})), go.bytes(1n+m, Ob.Parts.shape(Ob.Wait.parts(i, w2, ps)), Ob.Wait.parts(i, w2, ps), Nil{}, Nu.Rows(n, tf), Nil{}), e2))), a2); \{}}; \{}} : @o2: Ob.Out -> @h2: Nd.Bck(Start(t), o2, n, tf, Nil{}, F.Fn.body(Lo.Low.fn(Em.Body{ty, ls, xs}, n), Nil{})) -> All(Obj.bs(Ob.Obj.with(o2, ty, k, z, bs)), Con{Em.Body{ty, ls, xs}, gs}, n, tf)}(o12, (+e = out.fn(b0, Start(t)); %{\{Em.Body: _ => +ls3 => +xs2 => (+ts = Tk.toks(xs2, Tk.B(11, Nil{})); +c = C.As.bytes(Lo.Low.code(xs2, n), U321.Put(11, Nil{})); Equal.trans(Bs(), Tk.Toks.bytes(toks.locals(ls3, ts), n, Nil{}), F.Locals.bytes(ls3, Tk.Toks.bytes(ts, n, Nil{})), F.Locals.bytes(ls3, c), By.maybe(U32, ls3, ls2 => {Tk.Toks.bytes(toks.locals(ls2, ts), n, Nil{}) == F.Locals.bytes(ls2, Tk.Toks.bytes(ts, n, Nil{})) : Bs()}, {==}, _ => {==}), Equal.cong(Bs(), Bs(), x => F.Locals.bytes(ls3, x), Tk.Toks.bytes(ts, n, Nil{}), c, Equal.sym(Bs(), c, Tk.Toks.bytes(ts, n, Nil{}), Tk.bytes(xs2, Tk.B(11, Nil{}), n, Nil{}))))); \{}} : @b2: Em.Body -> {Tk.Toks.bytes(toks.fn(b2), n, Nil{}) == F.Fn.body(Lo.Low.fn(b2, n), Nil{}) : Bs()}}(b0) : Nd.Bck(Start(t), Body.out(b0, Start(t)), n, tf, Nil{}, _); %e : Nd.Bck(Start(t), _, n, tf, Nil{}, Tk.Toks.bytes(toks.fn(b0), n, Nil{})); Nd.toks.bck(toks.fn(b0), Start(t), n, tf, Nil{}, w3, h, (%Equal.sym(Ob.Out, Tk.Toks.out(toks.fn(b0), Start(t)), Body.out(b0, Start(t)), e) : Nd.Subs(Ot.tabs(_), tf); g1 : Nd.Subs(Ot.tabs(Tk.Toks.out(toks.fn(b0), Start(t))), tf)))))); \{}}; \{}} : @f2: Em.Body -> @o3: Ob.Obj -> @+w3: Nd.Owns(Obj.tabs(o3)) -> @g2: Nd.Subs(Obj.tabs(Ob.Obj.add(f2, o3)), tf) -> @a2: All(Obj.bs(o3), gs, n, tf) -> All(Obj.bs(Ob.Obj.add(f2, o3)), Con{f2, gs}, n, tf)}(f, o, w, Nd.subs.trans(Obj.tabs(o1), Obj.tabs(adds(rest, o1)), tf, {\{Tuple: _ => s => s; \{}} : @p2: Fwd(o1, adds(rest, o1)) -> Nd.Subs(Obj.tabs(o1), Obj.tabs(adds(rest, o1)))}(adds.fwd(rest, o1, w1)), g), a))
 
 # Whole objects
 # -------------

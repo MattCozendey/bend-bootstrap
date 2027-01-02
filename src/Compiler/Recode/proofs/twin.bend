@@ -9,6 +9,7 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Rc
+import ../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Fl.Block>
@@ -66,13 +67,6 @@ def becomes.at(x: Fl.Block, +y: Fl.Block, +f: Nt.Fn, h: Becomes(x, y)) -> {Fl.Bl
         case Inr{Tuple{+d, Tuple{_, e}}}:
           Equal.cong(Fl.Block, Bool, b => Fl.Block.is_at(b, f), Fl.Block{f1, w, n, d}, y, e)
 
-def find.if(z: Bool, +x: Fl.Block, +y: Fl.Block, +r: Maybe<&2, Fl.Block>, +s: Maybe<&2, Fl.Block>, h: Becomes(x, y), k: Pairs(r, s)) -> Pairs(Fl.Block.find.if(z, x, u => r), Fl.Block.find.if(z, y, u => s)):
-  match z:
-    case True{}:
-      h
-    case False{}:
-      k
-
 def find(as: Bs(), bs: Bs(), +f: Nt.Fn, h: Each(as, bs)) -> Pairs(Fl.Block.find(as, f), Fl.Block.find(bs, f)):
   match as bs:
     case Nil{} Nil{}:
@@ -80,7 +74,7 @@ def find(as: Bs(), bs: Bs(), +f: Nt.Fn, h: Each(as, bs)) -> Pairs(Fl.Block.find(
     case Con{+x, +xs} Con{+y, +ys}:
       (+b, r) = h
       %becomes.at(x, y, f, b) : Pairs(Fl.Block.find.if(Fl.Block.is_at(x, f), x, u => Fl.Block.find(xs, f)), Fl.Block.find.if(_, y, u => Fl.Block.find(ys, f)))
-      find.if(Fl.Block.is_at(x, f), x, y, Fl.Block.find(xs, f), Fl.Block.find(ys, f), b, find(xs, ys, f, r))
+      By.bool(Fl.Block.is_at(x, f), z => Pairs(Fl.Block.find.if(z, x, u2 => Fl.Block.find(xs, f)), Fl.Block.find.if(z, y, u2 => Fl.Block.find(ys, f))), b, find(xs, ys, f, r))
     case Nil{} Con{_, _}:
       Empty.absurd(Pairs(Fl.Block.find(as, f), Fl.Block.find(bs, f)), h)
     case Con{_, _} Nil{}:

@@ -11,6 +11,7 @@ import ../small.bend as Sb
 import ./heads_typed.bend as Hd
 import ./small.bend as Sm
 import ./shelf_tree.bend as Tr
+import ../../../Shared/proofs/split.bend as By
 
 # The small book for many defs
 # ============================
@@ -25,22 +26,12 @@ def Law.Made() -> Type:
     {Sb.Small.at(Sb.Defs.made(D.Defs.keep(ds, ks), real), k) == Some{j} : Maybe<&2, Nat>} ->
     Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>
 
-# The defs that are made
-# ----------------------
-
-def made_one(b: Bool, -plain: Bool, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, -o: Bool, -r: List<&2, Bk.Def>, -r2: List<&2, Bk.Def>, ih: Hd.Heads(r, r2)) -> Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, v, o}, r2}):
-  match b:
-    case True{}:
-      ({==}, {==}, Hd.BodyOf.head{{==}}, ih)
-    case False{}:
-      ({==}, {==}, Hd.BodyOf.same{{==}}, ih)
-
 def made_heads(ds: List<&2, Bk.Def>, +real: Nm.Trie<Bool>, +plain: Bool) -> Hd.Heads(Sb.Defs.small(ds, real, plain), ds):
   match ds:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      made_one(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, o, Sb.Defs.small(rest, real, plain), rest, made_heads(rest, real, plain))
+      By.bool(Bool.not(Y.Marks.has(k, real)), b => Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, T, v, o}, rest}), ({==}, {==}, Hd.BodyOf.head{{==}}, made_heads(rest, real, plain)), ({==}, {==}, Hd.BodyOf.same{{==}}, made_heads(rest, real, plain)))
 
 def law_made() -> Law.Made():
   +ds => +ks => +real => +k => +j => f => at =>

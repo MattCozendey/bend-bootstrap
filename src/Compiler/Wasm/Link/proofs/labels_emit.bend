@@ -12,21 +12,15 @@ import ./nums.bend as Nu
 import ./table.bend as Tb
 import ./uses.bend as Us
 import ./labs.bend as La
+import ../../../../Shared/proofs/split.bend as By
 
 def Is() -> Data:
   List<&2, Em.Instr>
 
-# One thing after another
-# -----------------------
-
-def join.of(-A: Data, -C: Data, -D: Data, a: A, s: K.P2(C, D)) -> K.P2(K.P2(A, C), D):
-  (c, d) = s
-  ((a, c), d)
-
 # A and what comes after it, from which one gets C and D
 def join(-A: Data, -B: Data, -C: Data, -D: Data, r: K.P2(A, B), f: B -> K.P2(C, D)) -> K.P2(K.P2(A, C), D):
   (a, b) = r
-  join.of(A, C, D, a, f(b))
+  {\{Tuple: c => d => ((a, c), d); \{}} : @s2: K.P2(C, D) -> K.P2(K.P2(A, C), D)}(f(b))
 
 def then(-A: Data, -B: Data, -D: Data, r: K.P2(A, B), f: B -> D) -> K.P2(A, D):
   (a, b) = r
@@ -148,39 +142,19 @@ def field(s: Nt.Special, i: Nat, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em
       (c, d) = b
       ((a, (c, Unit{})), d)
 
-# Tests
-# -----
-#
-# tail: the program uses the labels of the code after a test. swap: with another code after
-# it, and with another local for the word, a test names the same labels.
-
-def few.tail(b: Bool, -c: Nat, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.count.if(b, c, ps), n)) -> Us.Knows(ps, n):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      h
-
-def few.swap(b: Bool, -c: Nat, -qs: Is(), -n: Nu.Nums, g: Us.Knows(qs, n)) -> Us.Knows(Em.Is.count.if(b, c, qs), n):
-  match b:
-    case True{}:
-      g
-    case False{}:
-      g
-
 def count.tail(c: Nat, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.count(c, ps), n)) -> Us.Knows(ps, n):
   match c:
     case 0n:
       h
     case 1n++p:
-      few.tail(Nat.is_lt(p, 15n), 1n+p, ps, n, h)
+      By.bool(Nat.is_lt(p, 15n), b => @h2: Us.Knows(Em.Is.count.if(b, 1n+p, ps), n) -> Us.Knows(ps, n), h2 => h2, h2 => h2)(h)
 
-def count.swap(c: Nat, -qs: Is(), -n: Nu.Nums, g: Us.Knows(qs, n)) -> Us.Knows(Em.Is.count(c, qs), n):
+def count.swap(c: Nat, -qs: Is(), -n: Nu.Nums, +g: Us.Knows(qs, n)) -> Us.Knows(Em.Is.count(c, qs), n):
   match c:
     case 0n:
       g
     case 1n++p:
-      few.swap(Nat.is_lt(p, 15n), 1n+p, qs, n, g)
+      By.bool(Nat.is_lt(p, 15n), b => Us.Knows(Em.Is.count.if(b, 1n+p, qs), n), g, g)
 
 def ctor.tail(s: Nt.Special, -k: Tb.Key(), -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.ctor(s, k, t, ps), n)) -> Us.Knows(ps, n):
   match s:
@@ -224,29 +198,13 @@ def ctor.swap(s: Nt.Special, -k: Tb.Key(), -t: U32, -u: U32, -ps: Is(), -qs: Is(
       (a, _) = h
       (a, g)
 
-def cell.if.tail(b: Bool, -c: Nat, -k: Tb.Key(), -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.cell.if(b, c, k, ps), n)) -> Us.Knows(ps, n):
-  match b:
-    case True{}:
-      (_, r) = h
-      r
-    case False{}:
-      h
-
-def cell.if.swap(b: Bool, -c: Nat, -k: Tb.Key(), -ps: Is(), -qs: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.cell.if(b, c, k, ps), n), g: Us.Knows(qs, n)) -> Us.Knows(Em.Is.cell.if(b, c, k, qs), n):
-  match b:
-    case True{}:
-      (a, _) = h
-      (a, g)
-    case False{}:
-      g
-
 def cell.tail(c: Nat, -k: Tb.Key(), -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.cell(c, k, ps), n)) -> Us.Knows(ps, n):
   match c:
     case 0n:
       (_, r) = h
       r
     case 1n++p:
-      cell.if.tail(Nat.is_lt(p, 15n), 1n+p, k, ps, n, h)
+      {\{True: \{Tuple: _ => r2 => r2; \{}}; \{False: h2 => h2; \{}}} : @b2: Bool -> @h2: Us.Knows(Em.Is.cell.if(b2, 1n+p, k, ps), n) -> Us.Knows(ps, n)}(Nat.is_lt(p, 15n), h)
 
 def cell.swap(c: Nat, -k: Tb.Key(), -ps: Is(), -qs: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.cell(c, k, ps), n), g: Us.Knows(qs, n)) -> Us.Knows(Em.Is.cell(c, k, qs), n):
   match c:
@@ -254,7 +212,7 @@ def cell.swap(c: Nat, -k: Tb.Key(), -ps: Is(), -qs: Is(), -n: Nu.Nums, h: Us.Kno
       (a, _) = h
       (a, g)
     case 1n++p:
-      cell.if.swap(Nat.is_lt(p, 15n), 1n+p, k, ps, qs, n, h, g)
+      {\{True: \{Tuple: a2 => _ => (a2, g); \{}}; \{False: h2 => g; \{}}} : @b2: Bool -> @h2: Us.Knows(Em.Is.cell.if(b2, 1n+p, k, ps), n) -> Us.Knows(Em.Is.cell.if(b2, 1n+p, k, qs), n)}(Nat.is_lt(p, 15n), h)
 
 def fields.if(same: Bool, +c: Nat, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Is.fields.if(same, c, t, ps), n)) -> K.P2(Us.Knows(Em.Is.fields.if(same, c, 0, Nil{}), n), Us.Knows(ps, n)):
   match same:
@@ -304,65 +262,6 @@ def exact(s: Nt.Special, +k: Tb.Key(), +c: Nat, +t: U32, +ps: Is(), +n: Nu.Nums,
       exact.if(Nat.is_eq(Em.Special.count(s), c), s, k, c, t, ps, n, h)
     case Nt.Special.u32{}:
       exact.if(Nat.is_eq(Em.Special.count(s), c), s, k, c, t, ps, n, h)
-
-def test.mid(o: Nt.Test, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Test.mid(o, t, ps), n)) -> K.P2(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), Us.Knows(ps, n)):
-  match o:
-    case Nt.Test.bits{}:
-      (a, b) = h
-      (c, d) = b
-      ((a, (c, Unit{})), d)
-    case Nt.Test.rel{_}:
-      (Unit{}, h)
-    case Nt.Test.num{_}:
-      (Unit{}, h)
-    case Nt.Test.eq{}:
-      (Unit{}, h)
-    case Nt.Test.lt{}:
-      (Unit{}, h)
-    case Nt.Test.is_ctor{}:
-      (Unit{}, h)
-    case Nt.Test.ctor{_}:
-      (Unit{}, h)
-    case Nt.Test.count{_, _}:
-      (Unit{}, h)
-    case Nt.Test.exact{_, _}:
-      (Unit{}, h)
-    case Nt.Test.is_pair{}:
-      (Unit{}, h)
-    case Nt.Test.pair{_}:
-      (Unit{}, h)
-    case Nt.Test.live{}:
-      (Unit{}, h)
-    case Nt.Test.fun{}:
-      (Unit{}, h)
-    case Nt.Test.exp{}:
-      (Unit{}, h)
-    case Nt.Test.is_lab{}:
-      (Unit{}, h)
-    case Nt.Test.lab{_}:
-      (Unit{}, h)
-    case Nt.Test.same{}:
-      (Unit{}, h)
-    case Nt.Test.rfl{}:
-      (Unit{}, h)
-    case Nt.Test.nil{}:
-      (Unit{}, h)
-    case Nt.Test.con{}:
-      (Unit{}, h)
-    case Nt.Test.none{}:
-      (Unit{}, h)
-    case Nt.Test.small{}:
-      (Unit{}, h)
-    case Nt.Test.ptr{}:
-      (Unit{}, h)
-    case Nt.Test.data{}:
-      (Unit{}, h)
-    case Nt.Test.fwd{}:
-      (Unit{}, h)
-    case Nt.Test.arr{}:
-      (Unit{}, h)
-    case Nt.Test.unique{}:
-      (Unit{}, h)
 
 def test.fin(o: Nt.Test, +t: U32, +ps: Is(), +n: Nu.Nums, +h: Us.Knows(Em.Test.fin(o, t, ps), n)) -> K.P2(Us.Knows(Em.Test.fin(o, 0, Nil{}), n), Us.Knows(ps, n)):
   match o:
@@ -638,108 +537,11 @@ def prim.fin(p: Nt.Prim, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Prim.fi
     case Nt.Prim.word_tail{_}:
       h
 
-def op.fin(o: Nt.Op, -t: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Op.fin(o, t, ps), n)) -> Us.Knows(ps, n):
-  match o:
-    case Nt.Op.prim{p}:
-      prim.fin(p, t, ps, n, h)
-    case Nt.Op.q1{}:
-      h
-    case Nt.Op.succ{}:
-      h
-    case Nt.Op.cons{}:
-      h
-    case Nt.Op.snoc{}:
-      h
-    case Nt.Op.to_u32{}:
-      h
-    case Nt.Op.label{}:
-      h
-    case Nt.Op.build{}:
-      h
-    case Nt.Op.odd{}:
-      h
-    case Nt.Op.data{}:
-      h
-    case Nt.Op.move{}:
-      h
-    case Nt.Op.adr{}:
-      h
-    case Nt.Op.fwd{}:
-      h
-    case Nt.Op.u32_of_num{}:
-      h
-    case Nt.Op.size{}:
-      h
-    case Nt.Op.plus{}:
-      h
-    case Nt.Op.minus{}:
-      h
-    case Nt.Op.at{}:
-      h
-    case Nt.Op.span{}:
-      h
-    case Nt.Op.add{}:
-      h
-    case Nt.Op.sub{}:
-      h
-    case Nt.Op.half{}:
-      h
-    case Nt.Op.words{}:
-      h
-    case Nt.Op.slot{}:
-      h
-    case Nt.Op.mul{}:
-      h
-    case Nt.Op.num{}:
-      h
-    case Nt.Op.arr{}:
-      h
-    case Nt.Op.share{}:
-      h
-    case Nt.Op.keep{}:
-      h
-    case Nt.Op.own{}:
-      h
-    case Nt.Op.fresh{}:
-      h
-    case Nt.Op.count{}:
-      h
-    case Nt.Op.from{}:
-      h
-    case Nt.Op.right{}:
-      h
-    case Nt.Op.left{}:
-      h
-
 def shift.by(b: Bool, -o: Em.Opcode, -c: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Shift.by(b, o, c, ps), n)) -> Us.Knows(ps, n):
   match b:
     case True{}:
       h
     case False{}:
-      h
-
-# Registers
-# ---------
-
-def more(b: Bool, -c: U32, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Put.more.if(b, c, ps), n)) -> Us.Knows(ps, n):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      h
-
-def hp.get(hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Hp.get(hp, ps), n)) -> Us.Knows(ps, n):
-  match hp:
-    case Em.Hp.global{}:
-      h
-    case Em.Hp.local{_, +c}:
-      more(U32.is_zero(c), c, ps, n, h)
-
-def reg(i: Nat, +hp: Em.Hp, -ps: Is(), -n: Nu.Nums, h: Us.Knows(Em.Reg.put(i, hp, ps), n)) -> Us.Knows(ps, n):
-  match i:
-    case 0n:
-      hp.get(hp, ps, n, h)
-    case 1n+_:
       h
 
 # Expressions
@@ -765,14 +567,8 @@ def After(+o: Nt.Op, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
 def Rest(+o: Nt.Op, y: Nt.Exp, +n: Nu.Nums) -> Data:
   K.P2(Us.Knows(Em.Op.mid(o, Nil{}), n), La.Opt(Nt.Op.is_two(o), La.Labs(y, n)))
 
-def after(+o: Nt.Op, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(After(o, y, at, ps), n), iy: @+qs: Is() -> Us.Knows(Em.Exp.put(y, at, qs), n) -> Has(y, qs, n)) -> K.P2(Rest(o, y, n), Us.Knows(ps, n)):
-  +qs = Em.Op.fin(o, Em.At.tmp(at), ps)
-  +zs = Em.Second.put(Nt.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs)
-  join(Us.Knows(Em.Op.mid(o, Nil{}), n), Us.Knows(zs, n), La.Opt(Nt.Op.is_two(o), La.Labs(y, n)), Us.Knows(ps, n), op.mid(o, zs, n, h), a =>
-    then(La.Opt(Nt.Op.is_two(o), La.Labs(y, n)), Us.Knows(qs, n), Us.Knows(ps, n), second(Nt.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs, La.Labs(y, n), n, a, b => iy(qs, b)), c => op.fin(o, Em.At.tmp(at), ps, n, c)))
-
 def plain(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, r: Has(x, After(o, y, at, ps), n), iy: @+qs: Is() -> Us.Knows(Em.Exp.put(y, at, qs), n) -> Has(y, qs, n)) -> Has(Nt.Exp.op{o, x, y}, ps, n):
-  join(La.Labs(x, n), Us.Knows(After(o, y, at, ps), n), Rest(o, y, n), Us.Knows(ps, n), r, a => after(o, y, at, ps, n, a, iy))
+  join(La.Labs(x, n), Us.Knows(After(o, y, at, ps), n), Rest(o, y, n), Us.Knows(ps, n), r, a => (+qs2 = Em.Op.fin(o, Em.At.tmp(at), ps); +zs = Em.Second.put(Nt.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs2); join(Us.Knows(Em.Op.mid(o, Nil{}), n), Us.Knows(zs, n), La.Opt(Nt.Op.is_two(o), La.Labs(y, n)), Us.Knows(ps, n), op.mid(o, zs, n, a), a2 => then(La.Opt(Nt.Op.is_two(o), La.Labs(y, n)), Us.Knows(qs2, n), Us.Knows(ps, n), second(Nt.Op.is_two(o), rs => Em.Exp.put(y, at, rs), qs2, La.Labs(y, n), n, a2, b => iy(qs2, b)), c => {\{Nt.Op.prim: p => h2 => prim.fin(p, Em.At.tmp(at), ps, n, h2); \{Nt.Op.q1: h2 => h2; \{Nt.Op.succ: h2 => h2; \{Nt.Op.cons: h2 => h2; \{Nt.Op.snoc: h2 => h2; \{Nt.Op.to_u32: h2 => h2; \{Nt.Op.label: h2 => h2; \{Nt.Op.build: h2 => h2; \{Nt.Op.odd: h2 => h2; \{Nt.Op.data: h2 => h2; \{Nt.Op.move: h2 => h2; \{Nt.Op.adr: h2 => h2; \{Nt.Op.fwd: h2 => h2; \{Nt.Op.u32_of_num: h2 => h2; \{Nt.Op.size: h2 => h2; \{Nt.Op.plus: h2 => h2; \{Nt.Op.minus: h2 => h2; \{Nt.Op.at: h2 => h2; \{Nt.Op.span: h2 => h2; \{Nt.Op.add: h2 => h2; \{Nt.Op.sub: h2 => h2; \{Nt.Op.half: h2 => h2; \{Nt.Op.words: h2 => h2; \{Nt.Op.slot: h2 => h2; \{Nt.Op.mul: h2 => h2; \{Nt.Op.num: h2 => h2; \{Nt.Op.arr: h2 => h2; \{Nt.Op.share: h2 => h2; \{Nt.Op.keep: h2 => h2; \{Nt.Op.own: h2 => h2; \{Nt.Op.fresh: h2 => h2; \{Nt.Op.count: h2 => h2; \{Nt.Op.from: h2 => h2; \{Nt.Op.right: h2 => h2; \{Nt.Op.left: h2 => h2; \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o2: Nt.Op -> @h2: Us.Knows(Em.Op.fin(o2, Em.At.tmp(at), ps), n) -> Us.Knows(ps, n)}(o, c)))))
 
 # qs: a shorter code after that of the first word, which names no label
 def short(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, -ps: Is(), +n: Nu.Nums, -qs: Is(), r: Has(x, qs, n), g: Rest(o, y, n), f: Us.Knows(qs, n) -> Us.Knows(ps, n)) -> Has(Nt.Exp.op{o, x, y}, ps, n):
@@ -1136,15 +932,10 @@ def Asks(+o: Nt.Test, x: Nt.Exp, y: Nt.Exp, +n: Nu.Nums) -> Data:
 def Test.after(+o: Nt.Test, y: Nt.Exp, +at: Em.At, ps: Is()) -> Is():
   Em.Test.mid(o, Em.At.tmp(at), Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Test.fin(o, Em.At.tmp(at), ps)))
 
-def test.last(+o: Nt.Test, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Second.put(Em.Test.is_two(o), qs => Em.Exp.put(y, at, qs), Em.Test.fin(o, Em.At.tmp(at), ps)), n), iy: @+qs: Is() -> Us.Knows(Em.Exp.put(y, at, qs), n) -> Has(y, qs, n)) ->
-  K.P2(K.P2(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(Em.Test.fin(o, 0, Nil{}), n)), Us.Knows(ps, n)):
-  +qs = Em.Test.fin(o, Em.At.tmp(at), ps)
-  join(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(qs, n), Us.Knows(Em.Test.fin(o, 0, Nil{}), n), Us.Knows(ps, n), second(Em.Test.is_two(o), rs => Em.Exp.put(y, at, rs), qs, La.Labs(y, n), n, h, c => iy(qs, c)), d => test.fin(o, Em.At.tmp(at), ps, n, d))
-
 def asks(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, r: Has(x, Test.after(o, y, at, ps), n), iy: @+qs: Is() -> Us.Knows(Em.Exp.put(y, at, qs), n) -> Has(y, qs, n)) -> K.P2(Asks(o, x, y, n), Us.Knows(ps, n)):
   +zs = Em.Second.put(Em.Test.is_two(o), rs => Em.Exp.put(y, at, rs), Em.Test.fin(o, Em.At.tmp(at), ps))
   join(La.Labs(x, n), Us.Knows(Test.after(o, y, at, ps), n), K.P2(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), K.P2(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(Em.Test.fin(o, 0, Nil{}), n))), Us.Knows(ps, n), r, a =>
-    join(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), Us.Knows(zs, n), K.P2(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(Em.Test.fin(o, 0, Nil{}), n)), Us.Knows(ps, n), test.mid(o, Em.At.tmp(at), zs, n, a), b => test.last(o, y, at, ps, n, b, iy)))
+    join(Us.Knows(Em.Test.mid(o, 0, Nil{}), n), Us.Knows(zs, n), K.P2(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(Em.Test.fin(o, 0, Nil{}), n)), Us.Knows(ps, n), {\{Nt.Test.bits: \{Tuple: a2 => \{Tuple: c => d => ((a2, (c, Unit{})), d); \{}}; \{}}; \{Nt.Test.rel: _ => h2 => (Unit{}, h2); \{Nt.Test.num: _ => h2 => (Unit{}, h2); \{Nt.Test.eq: h2 => (Unit{}, h2); \{Nt.Test.lt: h2 => (Unit{}, h2); \{Nt.Test.is_ctor: h2 => (Unit{}, h2); \{Nt.Test.ctor: _ => h2 => (Unit{}, h2); \{Nt.Test.count: _ => _ => h2 => (Unit{}, h2); \{Nt.Test.exact: _ => _ => h2 => (Unit{}, h2); \{Nt.Test.is_pair: h2 => (Unit{}, h2); \{Nt.Test.pair: _ => h2 => (Unit{}, h2); \{Nt.Test.live: h2 => (Unit{}, h2); \{Nt.Test.fun: h2 => (Unit{}, h2); \{Nt.Test.exp: h2 => (Unit{}, h2); \{Nt.Test.is_lab: h2 => (Unit{}, h2); \{Nt.Test.lab: _ => h2 => (Unit{}, h2); \{Nt.Test.same: h2 => (Unit{}, h2); \{Nt.Test.rfl: h2 => (Unit{}, h2); \{Nt.Test.nil: h2 => (Unit{}, h2); \{Nt.Test.con: h2 => (Unit{}, h2); \{Nt.Test.none: h2 => (Unit{}, h2); \{Nt.Test.small: h2 => (Unit{}, h2); \{Nt.Test.ptr: h2 => (Unit{}, h2); \{Nt.Test.data: h2 => (Unit{}, h2); \{Nt.Test.fwd: h2 => (Unit{}, h2); \{Nt.Test.arr: h2 => (Unit{}, h2); \{Nt.Test.unique: h2 => (Unit{}, h2); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o2: Nt.Test -> @h2: Us.Knows(Em.Test.mid(o2, Em.At.tmp(at), zs), n) -> K.P2(Us.Knows(Em.Test.mid(o2, 0, Nil{}), n), Us.Knows(zs, n))}(o, a), b => (+qs2 = Em.Test.fin(o, Em.At.tmp(at), ps); join(La.Opt(Em.Test.is_two(o), La.Labs(y, n)), Us.Knows(qs2, n), Us.Knows(Em.Test.fin(o, 0, Nil{}), n), Us.Knows(ps, n), second(Em.Test.is_two(o), rs2 => Em.Exp.put(y, at, rs2), qs2, La.Labs(y, n), n, b, c2 => iy(qs2, c2)), d2 => test.fin(o, Em.At.tmp(at), ps, n, d2)))))
 
 def branches(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, r: K.P2(Asks(o, x, y, n), Us.Knows(Em.Put.if(Em.Exp.put(a, at, Nil{}), Em.Exp.put(b, at, Nil{}), ps), n)),
   ia: Us.Knows(Em.Exp.put(a, at, Nil{}), n) -> Has(a, Nil{}, n), ib: Us.Knows(Em.Exp.put(b, at, Nil{}), n) -> Has(b, Nil{}, n)) -> Has(Nt.Exp.if{o, x, y, a, b}, ps, n):
@@ -1164,7 +955,7 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +n: Nu.Nums, h: Us.Knows(Em.Exp.put(e,
     case Nt.Exp.imm{w}:
       word(w, ps, n, h)
     case Nt.Exp.reg{i}:
-      (Unit{}, reg(i, Em.At.hp(at), ps, n, h))
+      (Unit{}, By.nat(i, i2 => @h2: Us.Knows(Em.Reg.put(i2, Em.At.hp(at), ps), n) -> Us.Knows(ps, n), h2 => {\{Em.Hp.global: h3 => h3; \{Em.Hp.local: _ => +c2 => h3 => By.bool(U32.is_zero(c2), b2 => @h22: Us.Knows(Em.Put.more.if(b2, c2, ps), n) -> Us.Knows(ps, n), h22 => h22, h22 => h22)(h3); \{}}} : @hp2: Em.Hp -> @h3: Us.Knows(Em.Hp.get(hp2, ps), n) -> Us.Knows(ps, n)}(Em.At.hp(at), h2), _ => h2 => h2)(h))
     case Nt.Exp.load{+x, +i}:
       exp(x, at, Em.Put.load(i, ps), n, h)
     case Nt.Exp.field{+k, +x, +i}:

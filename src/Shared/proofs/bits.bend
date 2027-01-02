@@ -12,6 +12,7 @@ import ./word.bend as W
 import ./num.bend as N
 import ./numop.bend as Q
 import ./half.bend as H
+import ./split.bend as By
 
 # The count
 # ---------
@@ -416,463 +417,6 @@ def Sum(k: Nat, +cs: List<&2, Few>) -> Nat:
     case 1n+p:
       Nat.add(Few.nat(First(cs)), Sum(p, Rest(cs)))
 
-# Each step, on one part
-# ----------------------
-
-def a.step(+a: Bool, +b: Bool, +c: Bool, +d: Bool, x: Bool, +n: Nat, -t: Word(n), -u: Word(n)) ->
-  {Word.adc(4n+n, WCon{a, WCon{b, WCon{c, WCon{d, t}}}}, WCon{Bool.and(b, True{}), WCon{Bool.and(c, False{}), WCon{Bool.and(d, True{}), WCon{Bool.and(x, False{}), u}}}}, True{}, True{}) == WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(n, t, u, True{}, True{})}}}} : Word(4n+n)}:
-  match a b c d x:
-    case False{} False{} False{} False{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} True{} True{}:
-      {==}
-
-def b.step(+a: Bool, +b: Bool, +c: Bool, +d: Bool, x: Bool, y: Bool, +n: Nat, -t: Word(n), -u: Word(n)) ->
-  {Word.adc(4n+n, WCon{Bool.and(Bool.xor(a, b), True{}), WCon{Bool.and(Bool.and(a, b), True{}), WCon{Bool.and(Bool.xor(c, d), False{}), WCon{Bool.and(Bool.and(c, d), False{}), t}}}}, WCon{Bool.and(Bool.xor(c, d), True{}), WCon{Bool.and(Bool.and(c, d), True{}), WCon{Bool.and(x, False{}), WCon{Bool.and(y, False{}), u}}}}, False{}, False{}) == WCon{Few.b0(Few.of(a, b, c, d)), WCon{Few.b1(Few.of(a, b, c, d)), WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Word.adc(n, t, u, False{}, False{})}}}} : Word(4n+n)}:
-  match a b c d x y:
-    case False{} False{} False{} False{} False{} False{}:
-      {==}
-    case False{} False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} False{} True{} True{}:
-      {==}
-    case False{} False{} False{} True{} False{} False{}:
-      {==}
-    case False{} False{} False{} True{} False{} True{}:
-      {==}
-    case False{} False{} False{} True{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{} False{} False{}:
-      {==}
-    case False{} False{} True{} False{} False{} True{}:
-      {==}
-    case False{} False{} True{} False{} True{} False{}:
-      {==}
-    case False{} False{} True{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{} False{} True{}:
-      {==}
-    case False{} False{} True{} True{} True{} False{}:
-      {==}
-    case False{} False{} True{} True{} True{} True{}:
-      {==}
-    case False{} True{} False{} False{} False{} False{}:
-      {==}
-    case False{} True{} False{} False{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{} True{} False{}:
-      {==}
-    case False{} True{} False{} False{} True{} True{}:
-      {==}
-    case False{} True{} False{} True{} False{} False{}:
-      {==}
-    case False{} True{} False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} False{} False{} True{}:
-      {==}
-    case False{} True{} True{} False{} True{} False{}:
-      {==}
-    case False{} True{} True{} False{} True{} True{}:
-      {==}
-    case False{} True{} True{} True{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{} False{} True{}:
-      {==}
-    case False{} True{} True{} True{} True{} False{}:
-      {==}
-    case False{} True{} True{} True{} True{} True{}:
-      {==}
-    case True{} False{} False{} False{} False{} False{}:
-      {==}
-    case True{} False{} False{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} False{} True{} True{}:
-      {==}
-    case True{} False{} False{} True{} False{} False{}:
-      {==}
-    case True{} False{} False{} True{} False{} True{}:
-      {==}
-    case True{} False{} False{} True{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{} False{} False{}:
-      {==}
-    case True{} False{} True{} False{} False{} True{}:
-      {==}
-    case True{} False{} True{} False{} True{} False{}:
-      {==}
-    case True{} False{} True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{} False{} True{}:
-      {==}
-    case True{} False{} True{} True{} True{} False{}:
-      {==}
-    case True{} False{} True{} True{} True{} True{}:
-      {==}
-    case True{} True{} False{} False{} False{} False{}:
-      {==}
-    case True{} True{} False{} False{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{} True{} False{}:
-      {==}
-    case True{} True{} False{} False{} True{} True{}:
-      {==}
-    case True{} True{} False{} True{} False{} False{}:
-      {==}
-    case True{} True{} False{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{} False{} False{}:
-      {==}
-    case True{} True{} True{} False{} False{} True{}:
-      {==}
-    case True{} True{} True{} False{} True{} False{}:
-      {==}
-    case True{} True{} True{} False{} True{} True{}:
-      {==}
-    case True{} True{} True{} True{} False{} False{}:
-      {==}
-    case True{} True{} True{} True{} False{} True{}:
-      {==}
-    case True{} True{} True{} True{} True{} False{}:
-      {==}
-    case True{} True{} True{} True{} True{} True{}:
-      {==}
-
-def c.step(+a: Few, +b: Few, +c: Few, +n: Nat, -t: Word(n), -u: Word(n), -m: Word(n)) ->
-  {Word.and(8n+n, Word.adc(8n+n, WCon{Few.b0(a), WCon{Few.b1(a), WCon{Few.b2(a), WCon{False{}, WCon{Few.b0(b), WCon{Few.b1(b), WCon{Few.b2(b), WCon{False{}, t}}}}}}}}, WCon{Few.b0(b), WCon{Few.b1(b), WCon{Few.b2(b), WCon{False{}, WCon{Few.b0(c), WCon{Few.b1(c), WCon{Few.b2(c), WCon{False{}, u}}}}}}}}, False{}, False{}), WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, m}}}}}}}}) == WCon{Nine.b0(Few.add(a, b)), WCon{Nine.b1(Few.add(a, b)), WCon{Nine.b2(Few.add(a, b)), WCon{Nine.b3(Few.add(a, b)), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Word.and(n, Word.adc(n, t, u, False{}, False{}), m)}}}}}}}} : Word(8n+n)}:
-  match a b c:
-    case Few.c0{} Few.c0{} Few.c0{}:
-      {==}
-    case Few.c0{} Few.c0{} Few.c1{}:
-      {==}
-    case Few.c0{} Few.c0{} Few.c2{}:
-      {==}
-    case Few.c0{} Few.c0{} Few.c3{}:
-      {==}
-    case Few.c0{} Few.c0{} Few.c4{}:
-      {==}
-    case Few.c0{} Few.c1{} Few.c0{}:
-      {==}
-    case Few.c0{} Few.c1{} Few.c1{}:
-      {==}
-    case Few.c0{} Few.c1{} Few.c2{}:
-      {==}
-    case Few.c0{} Few.c1{} Few.c3{}:
-      {==}
-    case Few.c0{} Few.c1{} Few.c4{}:
-      {==}
-    case Few.c0{} Few.c2{} Few.c0{}:
-      {==}
-    case Few.c0{} Few.c2{} Few.c1{}:
-      {==}
-    case Few.c0{} Few.c2{} Few.c2{}:
-      {==}
-    case Few.c0{} Few.c2{} Few.c3{}:
-      {==}
-    case Few.c0{} Few.c2{} Few.c4{}:
-      {==}
-    case Few.c0{} Few.c3{} Few.c0{}:
-      {==}
-    case Few.c0{} Few.c3{} Few.c1{}:
-      {==}
-    case Few.c0{} Few.c3{} Few.c2{}:
-      {==}
-    case Few.c0{} Few.c3{} Few.c3{}:
-      {==}
-    case Few.c0{} Few.c3{} Few.c4{}:
-      {==}
-    case Few.c0{} Few.c4{} Few.c0{}:
-      {==}
-    case Few.c0{} Few.c4{} Few.c1{}:
-      {==}
-    case Few.c0{} Few.c4{} Few.c2{}:
-      {==}
-    case Few.c0{} Few.c4{} Few.c3{}:
-      {==}
-    case Few.c0{} Few.c4{} Few.c4{}:
-      {==}
-    case Few.c1{} Few.c0{} Few.c0{}:
-      {==}
-    case Few.c1{} Few.c0{} Few.c1{}:
-      {==}
-    case Few.c1{} Few.c0{} Few.c2{}:
-      {==}
-    case Few.c1{} Few.c0{} Few.c3{}:
-      {==}
-    case Few.c1{} Few.c0{} Few.c4{}:
-      {==}
-    case Few.c1{} Few.c1{} Few.c0{}:
-      {==}
-    case Few.c1{} Few.c1{} Few.c1{}:
-      {==}
-    case Few.c1{} Few.c1{} Few.c2{}:
-      {==}
-    case Few.c1{} Few.c1{} Few.c3{}:
-      {==}
-    case Few.c1{} Few.c1{} Few.c4{}:
-      {==}
-    case Few.c1{} Few.c2{} Few.c0{}:
-      {==}
-    case Few.c1{} Few.c2{} Few.c1{}:
-      {==}
-    case Few.c1{} Few.c2{} Few.c2{}:
-      {==}
-    case Few.c1{} Few.c2{} Few.c3{}:
-      {==}
-    case Few.c1{} Few.c2{} Few.c4{}:
-      {==}
-    case Few.c1{} Few.c3{} Few.c0{}:
-      {==}
-    case Few.c1{} Few.c3{} Few.c1{}:
-      {==}
-    case Few.c1{} Few.c3{} Few.c2{}:
-      {==}
-    case Few.c1{} Few.c3{} Few.c3{}:
-      {==}
-    case Few.c1{} Few.c3{} Few.c4{}:
-      {==}
-    case Few.c1{} Few.c4{} Few.c0{}:
-      {==}
-    case Few.c1{} Few.c4{} Few.c1{}:
-      {==}
-    case Few.c1{} Few.c4{} Few.c2{}:
-      {==}
-    case Few.c1{} Few.c4{} Few.c3{}:
-      {==}
-    case Few.c1{} Few.c4{} Few.c4{}:
-      {==}
-    case Few.c2{} Few.c0{} Few.c0{}:
-      {==}
-    case Few.c2{} Few.c0{} Few.c1{}:
-      {==}
-    case Few.c2{} Few.c0{} Few.c2{}:
-      {==}
-    case Few.c2{} Few.c0{} Few.c3{}:
-      {==}
-    case Few.c2{} Few.c0{} Few.c4{}:
-      {==}
-    case Few.c2{} Few.c1{} Few.c0{}:
-      {==}
-    case Few.c2{} Few.c1{} Few.c1{}:
-      {==}
-    case Few.c2{} Few.c1{} Few.c2{}:
-      {==}
-    case Few.c2{} Few.c1{} Few.c3{}:
-      {==}
-    case Few.c2{} Few.c1{} Few.c4{}:
-      {==}
-    case Few.c2{} Few.c2{} Few.c0{}:
-      {==}
-    case Few.c2{} Few.c2{} Few.c1{}:
-      {==}
-    case Few.c2{} Few.c2{} Few.c2{}:
-      {==}
-    case Few.c2{} Few.c2{} Few.c3{}:
-      {==}
-    case Few.c2{} Few.c2{} Few.c4{}:
-      {==}
-    case Few.c2{} Few.c3{} Few.c0{}:
-      {==}
-    case Few.c2{} Few.c3{} Few.c1{}:
-      {==}
-    case Few.c2{} Few.c3{} Few.c2{}:
-      {==}
-    case Few.c2{} Few.c3{} Few.c3{}:
-      {==}
-    case Few.c2{} Few.c3{} Few.c4{}:
-      {==}
-    case Few.c2{} Few.c4{} Few.c0{}:
-      {==}
-    case Few.c2{} Few.c4{} Few.c1{}:
-      {==}
-    case Few.c2{} Few.c4{} Few.c2{}:
-      {==}
-    case Few.c2{} Few.c4{} Few.c3{}:
-      {==}
-    case Few.c2{} Few.c4{} Few.c4{}:
-      {==}
-    case Few.c3{} Few.c0{} Few.c0{}:
-      {==}
-    case Few.c3{} Few.c0{} Few.c1{}:
-      {==}
-    case Few.c3{} Few.c0{} Few.c2{}:
-      {==}
-    case Few.c3{} Few.c0{} Few.c3{}:
-      {==}
-    case Few.c3{} Few.c0{} Few.c4{}:
-      {==}
-    case Few.c3{} Few.c1{} Few.c0{}:
-      {==}
-    case Few.c3{} Few.c1{} Few.c1{}:
-      {==}
-    case Few.c3{} Few.c1{} Few.c2{}:
-      {==}
-    case Few.c3{} Few.c1{} Few.c3{}:
-      {==}
-    case Few.c3{} Few.c1{} Few.c4{}:
-      {==}
-    case Few.c3{} Few.c2{} Few.c0{}:
-      {==}
-    case Few.c3{} Few.c2{} Few.c1{}:
-      {==}
-    case Few.c3{} Few.c2{} Few.c2{}:
-      {==}
-    case Few.c3{} Few.c2{} Few.c3{}:
-      {==}
-    case Few.c3{} Few.c2{} Few.c4{}:
-      {==}
-    case Few.c3{} Few.c3{} Few.c0{}:
-      {==}
-    case Few.c3{} Few.c3{} Few.c1{}:
-      {==}
-    case Few.c3{} Few.c3{} Few.c2{}:
-      {==}
-    case Few.c3{} Few.c3{} Few.c3{}:
-      {==}
-    case Few.c3{} Few.c3{} Few.c4{}:
-      {==}
-    case Few.c3{} Few.c4{} Few.c0{}:
-      {==}
-    case Few.c3{} Few.c4{} Few.c1{}:
-      {==}
-    case Few.c3{} Few.c4{} Few.c2{}:
-      {==}
-    case Few.c3{} Few.c4{} Few.c3{}:
-      {==}
-    case Few.c3{} Few.c4{} Few.c4{}:
-      {==}
-    case Few.c4{} Few.c0{} Few.c0{}:
-      {==}
-    case Few.c4{} Few.c0{} Few.c1{}:
-      {==}
-    case Few.c4{} Few.c0{} Few.c2{}:
-      {==}
-    case Few.c4{} Few.c0{} Few.c3{}:
-      {==}
-    case Few.c4{} Few.c0{} Few.c4{}:
-      {==}
-    case Few.c4{} Few.c1{} Few.c0{}:
-      {==}
-    case Few.c4{} Few.c1{} Few.c1{}:
-      {==}
-    case Few.c4{} Few.c1{} Few.c2{}:
-      {==}
-    case Few.c4{} Few.c1{} Few.c3{}:
-      {==}
-    case Few.c4{} Few.c1{} Few.c4{}:
-      {==}
-    case Few.c4{} Few.c2{} Few.c0{}:
-      {==}
-    case Few.c4{} Few.c2{} Few.c1{}:
-      {==}
-    case Few.c4{} Few.c2{} Few.c2{}:
-      {==}
-    case Few.c4{} Few.c2{} Few.c3{}:
-      {==}
-    case Few.c4{} Few.c2{} Few.c4{}:
-      {==}
-    case Few.c4{} Few.c3{} Few.c0{}:
-      {==}
-    case Few.c4{} Few.c3{} Few.c1{}:
-      {==}
-    case Few.c4{} Few.c3{} Few.c2{}:
-      {==}
-    case Few.c4{} Few.c3{} Few.c3{}:
-      {==}
-    case Few.c4{} Few.c3{} Few.c4{}:
-      {==}
-    case Few.c4{} Few.c4{} Few.c0{}:
-      {==}
-    case Few.c4{} Few.c4{} Few.c1{}:
-      {==}
-    case Few.c4{} Few.c4{} Few.c2{}:
-      {==}
-    case Few.c4{} Few.c4{} Few.c3{}:
-      {==}
-    case Few.c4{} Few.c4{} Few.c4{}:
-      {==}
-
 # Each step, on the word
 # ----------------------
 
@@ -883,7 +427,7 @@ def a.ok(k: Nat, w: Word(Quads(k))) -> {Word.adc(Quads(k), w, Word.and(Quads(k),
     case 1n+(+p) WCon{+a, WCon{+b, WCon{+c, WCon{+d, +t}}}}:
       +u = Word.and(Quads(p), Shr(Quads(p), t), M5(p))
       Equal.trans(Word(4n+Quads(p)), Word.adc(4n+Quads(p), w, WCon{Bool.and(b, True{}), WCon{Bool.and(c, False{}), WCon{Bool.and(d, True{}), WCon{Bool.and(Hd(Quads(p), t), False{}), u}}}}, True{}, True{}), WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}}}, WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}}},
-        a.step(a, b, c, d, Hd(Quads(p), t), Quads(p), t, u),
+        {\{False: \{False: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @+a2: Bool -> @+b2: Bool -> @+c2: Bool -> @+d2: Bool -> @x2: Bool -> {Word.adc(4n+Quads(p), WCon{a2, WCon{b2, WCon{c2, WCon{d2, t}}}}, WCon{Bool.and(b2, True{}), WCon{Bool.and(c2, False{}), WCon{Bool.and(d2, True{}), WCon{Bool.and(x2, False{}), u}}}}, True{}, True{}) == WCon{Bool.xor(a2, b2), WCon{Bool.and(a2, b2), WCon{Bool.xor(c2, d2), WCon{Bool.and(c2, d2), Word.adc(Quads(p), t, u, True{}, True{})}}}} : Word(4n+Quads(p))}}(a, b, c, d, Hd(Quads(p), t)),
         W.con.eq(3n+Quads(p), Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}}, WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}}, W.con.eq(2n+Quads(p), Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}, WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}, W.con.eq(1n+Quads(p), Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}, WCon{Bool.and(c, d), Twos(p, t)}, W.con.eq(Quads(p), Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{}), Twos(p, t), a.ok(p, t))))))
 
 def b.ok(k: Nat, w: Word(Quads(k))) ->
@@ -896,7 +440,7 @@ def b.ok(k: Nat, w: Word(Quads(k))) ->
       +t2 = Word.and(Quads(p), a2, M3(p))
       +u2 = Word.and(Quads(p), Shr(Quads(p), Shr(Quads(p), a2)), M3(p))
       Equal.trans(Word(4n+Quads(p)), Word.adc(4n+Quads(p), WCon{Bool.and(Bool.xor(a, b), True{}), WCon{Bool.and(Bool.and(a, b), True{}), WCon{Bool.and(Bool.xor(c, d), False{}), WCon{Bool.and(Bool.and(c, d), False{}), t2}}}}, WCon{Bool.and(Bool.xor(c, d), True{}), WCon{Bool.and(Bool.and(c, d), True{}), WCon{Bool.and(Hd(Quads(p), a2), False{}), WCon{Bool.and(Hd(Quads(p), Shr(Quads(p), a2)), False{}), u2}}}}, False{}, False{}), WCon{Few.b0(Few.of(a, b, c, d)), WCon{Few.b1(Few.of(a, b, c, d)), WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Word.adc(Quads(p), t2, u2, False{}, False{})}}}}, WCon{Few.b0(Few.of(a, b, c, d)), WCon{Few.b1(Few.of(a, b, c, d)), WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Quad(p, Fours(p, t))}}}},
-        b.step(a, b, c, d, Hd(Quads(p), a2), Hd(Quads(p), Shr(Quads(p), a2)), Quads(p), t2, u2),
+        {\{False: \{False: \{False: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{True: \{False: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{True: \{False: \{False: {==}; \{True: {==}; \{}}}; \{True: \{False: {==}; \{True: {==}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @+a3: Bool -> @+b2: Bool -> @+c2: Bool -> @+d2: Bool -> @x2: Bool -> @y2: Bool -> {Word.adc(4n+Quads(p), WCon{Bool.and(Bool.xor(a3, b2), True{}), WCon{Bool.and(Bool.and(a3, b2), True{}), WCon{Bool.and(Bool.xor(c2, d2), False{}), WCon{Bool.and(Bool.and(c2, d2), False{}), t2}}}}, WCon{Bool.and(Bool.xor(c2, d2), True{}), WCon{Bool.and(Bool.and(c2, d2), True{}), WCon{Bool.and(x2, False{}), WCon{Bool.and(y2, False{}), u2}}}}, False{}, False{}) == WCon{Few.b0(Few.of(a3, b2, c2, d2)), WCon{Few.b1(Few.of(a3, b2, c2, d2)), WCon{Few.b2(Few.of(a3, b2, c2, d2)), WCon{False{}, Word.adc(Quads(p), t2, u2, False{}, False{})}}}} : Word(4n+Quads(p))}}(a, b, c, d, Hd(Quads(p), a2), Hd(Quads(p), Shr(Quads(p), a2))),
         W.con.eq(3n+Quads(p), Few.b0(Few.of(a, b, c, d)), WCon{Few.b1(Few.of(a, b, c, d)), WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Word.adc(Quads(p), t2, u2, False{}, False{})}}}, WCon{Few.b1(Few.of(a, b, c, d)), WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Quad(p, Fours(p, t))}}}, W.con.eq(2n+Quads(p), Few.b1(Few.of(a, b, c, d)), WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Word.adc(Quads(p), t2, u2, False{}, False{})}}, WCon{Few.b2(Few.of(a, b, c, d)), WCon{False{}, Quad(p, Fours(p, t))}}, W.con.eq(1n+Quads(p), Few.b2(Few.of(a, b, c, d)), WCon{False{}, Word.adc(Quads(p), t2, u2, False{}, False{})}, WCon{False{}, Quad(p, Fours(p, t))}, W.con.eq(Quads(p), False{}, Word.adc(Quads(p), t2, u2, False{}, False{}), Quad(p, Fours(p, t)), b.ok(p, t))))))
 
 def Next(k: Nat, cs: List<&2, Few>) -> Few:
@@ -905,14 +449,6 @@ def Next(k: Nat, cs: List<&2, Few>) -> Few:
       Few.c0{}
     case 1n+_:
       First(cs)
-
-# a shift by 4 bits
-def shifted(k: Nat, +cs: List<&2, Few>) -> {Shr(8n+Bytes(k), Shr(8n+Bytes(k), Shr(8n+Bytes(k), Shr(8n+Bytes(k), WCon{Few.b0(First(cs)), WCon{Few.b1(First(cs)), WCon{Few.b2(First(cs)), WCon{False{}, WCon{Few.b0(First(Rest(cs))), WCon{Few.b1(First(Rest(cs))), WCon{Few.b2(First(Rest(cs))), WCon{False{}, Pairs(k, Rest(Rest(cs)))}}}}}}}})))) == WCon{Few.b0(First(Rest(cs))), WCon{Few.b1(First(Rest(cs))), WCon{Few.b2(First(Rest(cs))), WCon{False{}, WCon{Few.b0(Next(k, Rest(Rest(cs)))), WCon{Few.b1(Next(k, Rest(Rest(cs)))), WCon{Few.b2(Next(k, Rest(Rest(cs)))), WCon{False{}, Shr(Bytes(k), Shr(Bytes(k), Shr(Bytes(k), Shr(Bytes(k), Pairs(k, Rest(Rest(cs)))))))}}}}}}}} : Word(8n+Bytes(k))}:
-  match k:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def c.ok(k: Nat, +cs: List<&2, Few>) -> {Word.and(Bytes(k), Word.adc(Bytes(k), Pairs(k, cs), Shr(Bytes(k), Shr(Bytes(k), Shr(Bytes(k), Shr(Bytes(k), Pairs(k, cs))))), False{}, False{}), MF(k)) == Eights(k, cs) : Word(Bytes(k))}:
   match k:
@@ -926,9 +462,9 @@ def c.ok(k: Nat, +cs: List<&2, Few>) -> {Word.and(Bytes(k), Word.adc(Bytes(k), P
       +x = {WCon{Few.b0(First(cs)), WCon{Few.b1(First(cs)), WCon{Few.b2(First(cs)), WCon{False{}, WCon{Few.b0(First(Rest(cs))), WCon{Few.b1(First(Rest(cs))), WCon{Few.b2(First(Rest(cs))), WCon{False{}, t}}}}}}}} : Word(8n+Bytes(p))}
       +y = {WCon{Few.b0(First(Rest(cs))), WCon{Few.b1(First(Rest(cs))), WCon{Few.b2(First(Rest(cs))), WCon{False{}, WCon{Few.b0(c), WCon{Few.b1(c), WCon{Few.b2(c), WCon{False{}, u}}}}}}}} : Word(8n+Bytes(p))}
       +z = {WCon{Nine.b0(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b1(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}}}}}}} : Word(8n+Bytes(p))}
-      %Equal.sym(Word(8n+Bytes(p)), Shr(8n+Bytes(p), Shr(8n+Bytes(p), Shr(8n+Bytes(p), Shr(8n+Bytes(p), x)))), y, shifted(p, cs)) : {Word.and(8n+Bytes(p), Word.adc(8n+Bytes(p), x, _, False{}, False{}), WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, MF(p)}}}}}}}}) == z : Word(8n+Bytes(p))}
+      %Equal.sym(Word(8n+Bytes(p)), Shr(8n+Bytes(p), Shr(8n+Bytes(p), Shr(8n+Bytes(p), Shr(8n+Bytes(p), x)))), y, By.nat(p, k2 => {Shr(8n+Bytes(k2), Shr(8n+Bytes(k2), Shr(8n+Bytes(k2), Shr(8n+Bytes(k2), WCon{Few.b0(First(cs)), WCon{Few.b1(First(cs)), WCon{Few.b2(First(cs)), WCon{False{}, WCon{Few.b0(First(Rest(cs))), WCon{Few.b1(First(Rest(cs))), WCon{Few.b2(First(Rest(cs))), WCon{False{}, Pairs(k2, Rest(Rest(cs)))}}}}}}}})))) == WCon{Few.b0(First(Rest(cs))), WCon{Few.b1(First(Rest(cs))), WCon{Few.b2(First(Rest(cs))), WCon{False{}, WCon{Few.b0(Next(k2, Rest(Rest(cs)))), WCon{Few.b1(Next(k2, Rest(Rest(cs)))), WCon{Few.b2(Next(k2, Rest(Rest(cs)))), WCon{False{}, Shr(Bytes(k2), Shr(Bytes(k2), Shr(Bytes(k2), Shr(Bytes(k2), Pairs(k2, Rest(Rest(cs)))))))}}}}}}}} : Word(8n+Bytes(k2))}, {==}, _ => {==})) : {Word.and(8n+Bytes(p), Word.adc(8n+Bytes(p), x, _, False{}, False{}), WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, MF(p)}}}}}}}}) == z : Word(8n+Bytes(p))}
       Equal.trans(Word(8n+Bytes(p)), Word.and(8n+Bytes(p), Word.adc(8n+Bytes(p), x, y, False{}, False{}), WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, MF(p)}}}}}}}}), WCon{Nine.b0(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b1(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, e}}}}}}}}, z,
-        c.step(First(cs), First(Rest(cs)), c, Bytes(p), t, u, MF(p)),
+        {\{Few.c0: \{Few.c0: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c1: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c2: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c3: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c4: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{}}}}}}; \{Few.c1: \{Few.c0: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c1: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c2: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c3: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c4: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{}}}}}}; \{Few.c2: \{Few.c0: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c1: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c2: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c3: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c4: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{}}}}}}; \{Few.c3: \{Few.c0: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c1: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c2: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c3: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c4: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{}}}}}}; \{Few.c4: \{Few.c0: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c1: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c2: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c3: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c4: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{}}}}}}; \{}}}}}} : @+a2: Few -> @+b2: Few -> @+c2: Few -> {Word.and(8n+Bytes(p), Word.adc(8n+Bytes(p), WCon{Few.b0(a2), WCon{Few.b1(a2), WCon{Few.b2(a2), WCon{False{}, WCon{Few.b0(b2), WCon{Few.b1(b2), WCon{Few.b2(b2), WCon{False{}, t}}}}}}}}, WCon{Few.b0(b2), WCon{Few.b1(b2), WCon{Few.b2(b2), WCon{False{}, WCon{Few.b0(c2), WCon{Few.b1(c2), WCon{Few.b2(c2), WCon{False{}, u}}}}}}}}, False{}, False{}), WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, MF(p)}}}}}}}}) == WCon{Nine.b0(Few.add(a2, b2)), WCon{Nine.b1(Few.add(a2, b2)), WCon{Nine.b2(Few.add(a2, b2)), WCon{Nine.b3(Few.add(a2, b2)), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Word.and(Bytes(p), Word.adc(Bytes(p), t, u, False{}, False{}), MF(p))}}}}}}}} : Word(8n+Bytes(p))}}(First(cs), First(Rest(cs)), c),
         W.con.eq(7n+Bytes(p), Nine.b0(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b1(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, e}}}}}}}, WCon{Nine.b1(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}}}}}}, W.con.eq(6n+Bytes(p), Nine.b1(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, e}}}}}}, WCon{Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}}}}}, W.con.eq(5n+Bytes(p), Nine.b2(Few.add(First(cs), First(Rest(cs)))), WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, e}}}}}, WCon{Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}}}}, W.con.eq(4n+Bytes(p), Nine.b3(Few.add(First(cs), First(Rest(cs)))), WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, e}}}}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}}}, W.con.eq(3n+Bytes(p), False{}, WCon{False{}, WCon{False{}, WCon{False{}, e}}}, WCon{False{}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}}, W.con.eq(2n+Bytes(p), False{}, WCon{False{}, WCon{False{}, e}}, WCon{False{}, WCon{False{}, Eights(p, Rest(Rest(cs)))}}, W.con.eq(1n+Bytes(p), False{}, WCon{False{}, e}, WCon{False{}, Eights(p, Rest(Rest(cs)))}, W.con.eq(Bytes(p), False{}, e, Eights(p, Rest(Rest(cs))), c.ok(p, Rest(Rest(cs))))))))))))
 
 # Their sum
@@ -971,59 +507,6 @@ def ones.sum(k: Nat, w: Word(Quads(k))) -> {Ones(Quads(k), w) == Sum(k, Fours(k,
     case 1n+p WCon{True{}, WCon{True{}, WCon{True{}, WCon{True{}, +t}}}}:
       Equal.cong(Nat, Nat, x => 4n+x, Ones(Quads(p), t), Sum(p, Fours(p, t)), ones.sum(p, t))
 
-def add.nat(a: Few, b: Few) -> {Nine.nat(Few.add(a, b)) == Nat.add(Few.nat(a), Few.nat(b)) : Nat}:
-  match a b:
-    case Few.c0{} Few.c0{}:
-      {==}
-    case Few.c0{} Few.c1{}:
-      {==}
-    case Few.c0{} Few.c2{}:
-      {==}
-    case Few.c0{} Few.c3{}:
-      {==}
-    case Few.c0{} Few.c4{}:
-      {==}
-    case Few.c1{} Few.c0{}:
-      {==}
-    case Few.c1{} Few.c1{}:
-      {==}
-    case Few.c1{} Few.c2{}:
-      {==}
-    case Few.c1{} Few.c3{}:
-      {==}
-    case Few.c1{} Few.c4{}:
-      {==}
-    case Few.c2{} Few.c0{}:
-      {==}
-    case Few.c2{} Few.c1{}:
-      {==}
-    case Few.c2{} Few.c2{}:
-      {==}
-    case Few.c2{} Few.c3{}:
-      {==}
-    case Few.c2{} Few.c4{}:
-      {==}
-    case Few.c3{} Few.c0{}:
-      {==}
-    case Few.c3{} Few.c1{}:
-      {==}
-    case Few.c3{} Few.c2{}:
-      {==}
-    case Few.c3{} Few.c3{}:
-      {==}
-    case Few.c3{} Few.c4{}:
-      {==}
-    case Few.c4{} Few.c0{}:
-      {==}
-    case Few.c4{} Few.c1{}:
-      {==}
-    case Few.c4{} Few.c2{}:
-      {==}
-    case Few.c4{} Few.c3{}:
-      {==}
-    case Few.c4{} Few.c4{}:
-      {==}
-
 # half of the 8 bits, twice
 def Sums(k: Nat, +cs: List<&2, Few>) -> Nat:
   match k:
@@ -1047,7 +530,7 @@ def sums(k: Nat, +cs: List<&2, Few>) -> {Sums(k, cs) == Sum(Two(k), cs) : Nat}:
       +a = First(cs)
       +b = First(Rest(cs))
       +r = Rest(Rest(cs))
-      %Equal.sym(Nat, Nine.nat(Few.add(a, b)), Nat.add(Few.nat(a), Few.nat(b)), add.nat(a, b)) : {Nat.add(_, Sums(p, r)) == Nat.add(Few.nat(a), Nat.add(Few.nat(b), Sum(Two(p), r))) : Nat}
+      %Equal.sym(Nat, Nine.nat(Few.add(a, b)), Nat.add(Few.nat(a), Few.nat(b)), {\{Few.c0: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c1: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c2: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c3: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{Few.c4: \{Few.c0: {==}; \{Few.c1: {==}; \{Few.c2: {==}; \{Few.c3: {==}; \{Few.c4: {==}; \{}}}}}}; \{}}}}}} : @a2: Few -> @b2: Few -> {Nine.nat(Few.add(a2, b2)) == Nat.add(Few.nat(a2), Few.nat(b2)) : Nat}}(a, b)) : {Nat.add(_, Sums(p, r)) == Nat.add(Few.nat(a), Nat.add(Few.nat(b), Sum(Two(p), r))) : Nat}
       %sums(p, r) : {Nat.add(Nat.add(Few.nat(a), Few.nat(b)), Sums(p, r)) == Nat.add(Few.nat(a), Nat.add(Few.nat(b), _)) : Nat}
       K.add.assoc(Few.nat(a), Few.nat(b), Sums(p, r))
 
@@ -1085,14 +568,6 @@ def shl.low(+n: Nat, +m: Nat, +b: Word(m)) -> {Word.shl(Nat.add(n, m), W.cat(n, 
   %Equal.sym(Word(m), Word.shl(m, b), Word.shl.put(m, False{}, b), Q.shl.put(m, b)) : {Word.shl.put(w, False{}, x) == W.cat(n, m, Word.zero(n), _) : Word(w)}
   put.low(n, m, b)
 
-def add.low(+n: Nat, +m: Nat, +x: Word(n), +y: Word(m), +b: Word(m)) -> {Word.add(Nat.add(n, m), W.cat(n, m, x, y), W.cat(n, m, Word.zero(n), b)) == W.cat(n, m, x, Word.add(m, y, b)) : Word(Nat.add(n, m))}:
-  +w = Nat.add(n, m)
-  %Equal.sym(Word(w), Word.adc(w, W.cat(n, m, x, y), W.cat(n, m, Word.zero(n), b), False{}, False{}), W.cat(n, m, Word.adc(n, x, Word.zero(n), False{}, False{}), Word.adc(m, y, b, False{}, W.out(n, x, Word.zero(n), False{}, False{}))),
-    W.adc.cat(n, m, x, Word.zero(n), y, b, False{}, False{})) : {_ == W.cat(n, m, x, Word.add(m, y, b)) : Word(w)}
-  %Equal.sym(Word(n), Word.adc(n, x, Word.zero(n), False{}, False{}), x, W.adc.zero(n, x)) : {W.cat(n, m, _, Word.adc(m, y, b, False{}, W.out(n, x, Word.zero(n), False{}, False{}))) == W.cat(n, m, x, Word.add(m, y, b)) : Word(w)}
-  %Equal.sym(Bool, W.out(n, x, Word.zero(n), False{}, False{}), False{}, W.out.zero(n, x)) : {W.cat(n, m, x, Word.adc(m, y, b, False{}, _)) == W.cat(n, m, x, Word.add(m, y, b)) : Word(w)}
-  {==}
-
 # the low bits stay when the other number has none there
 def hop(+n: Nat, +m: Nat, k: Nat, z: Word(k), +x: Word(n), +y: Word(m), +b: Word(m)) ->
   {Word.mul.go(Nat.add(n, m), k, z, W.cat(n, m, Word.zero(n), b), W.cat(n, m, x, y)) == W.cat(n, m, x, Word.mul.go(m, k, z, b, y)) : Word(Nat.add(n, m))}:
@@ -1106,7 +581,7 @@ def hop(+n: Nat, +m: Nat, k: Nat, z: Word(k), +x: Word(n), +y: Word(m), +b: Word
     case 1n+(+p) WCon{True{}, +t}:
       %Equal.sym(Word(Nat.add(n, m)), Word.shl(Nat.add(n, m), W.cat(n, m, Word.zero(n), b)), W.cat(n, m, Word.zero(n), Word.shl(m, b)), shl.low(n, m, b)) :
         {Word.mul.go(Nat.add(n, m), p, t, _, Word.add(Nat.add(n, m), W.cat(n, m, x, y), W.cat(n, m, Word.zero(n), b))) == W.cat(n, m, x, Word.mul.go(m, p, t, Word.shl(m, b), Word.add(m, y, b))) : Word(Nat.add(n, m))}
-      %Equal.sym(Word(Nat.add(n, m)), Word.add(Nat.add(n, m), W.cat(n, m, x, y), W.cat(n, m, Word.zero(n), b)), W.cat(n, m, x, Word.add(m, y, b)), add.low(n, m, x, y, b)) :
+      %Equal.sym(Word(Nat.add(n, m)), Word.add(Nat.add(n, m), W.cat(n, m, x, y), W.cat(n, m, Word.zero(n), b)), W.cat(n, m, x, Word.add(m, y, b)), (+w = Nat.add(n, m); %Equal.sym(Word(w), Word.adc(w, W.cat(n, m, x, y), W.cat(n, m, Word.zero(n), b), False{}, False{}), W.cat(n, m, Word.adc(n, x, Word.zero(n), False{}, False{}), Word.adc(m, y, b, False{}, W.out(n, x, Word.zero(n), False{}, False{}))), W.adc.cat(n, m, x, Word.zero(n), y, b, False{}, False{})) : {_ == W.cat(n, m, x, Word.add(m, y, b)) : Word(w)}; %Equal.sym(Word(n), Word.adc(n, x, Word.zero(n), False{}, False{}), x, W.adc.zero(n, x)) : {W.cat(n, m, _, Word.adc(m, y, b, False{}, W.out(n, x, Word.zero(n), False{}, False{}))) == W.cat(n, m, x, Word.add(m, y, b)) : Word(w)}; %Equal.sym(Bool, W.out(n, x, Word.zero(n), False{}, False{}), False{}, W.out.zero(n, x)) : {W.cat(n, m, x, Word.adc(m, y, b, False{}, _)) == W.cat(n, m, x, Word.add(m, y, b)) : Word(w)}; {==})) :
         {Word.mul.go(Nat.add(n, m), p, t, W.cat(n, m, Word.zero(n), Word.shl(m, b)), _) == W.cat(n, m, x, Word.mul.go(m, p, t, Word.shl(m, b), Word.add(m, y, b))) : Word(Nat.add(n, m))}
       hop(n, m, p, t, x, Word.add(m, y, b), Word.shl(m, b))
 
@@ -1127,27 +602,6 @@ def C3(+x: Word(8n)) -> Word(24n):
 
 def Out(w: Word(32n)) -> Nat:
   U32.to_nat(U32.shrn(U32{w}, 24n))
-
-def s1(a: Nine) -> {Word.mul.go(32n, 8n, Byte(a), Ml(), Word.zero(32n)) == W.cat(8n, 24n, V(Nine.nat(a)), C3(V(Nine.nat(a)))) : Word(32n)}:
-  match a:
-    case Nine.c0{}:
-      {==}
-    case Nine.c1{}:
-      {==}
-    case Nine.c2{}:
-      {==}
-    case Nine.c3{}:
-      {==}
-    case Nine.c4{}:
-      {==}
-    case Nine.c5{}:
-      {==}
-    case Nine.c6{}:
-      {==}
-    case Nine.c7{}:
-      {==}
-    case Nine.c8{}:
-      {==}
 
 def s2(s: Nat, c: Nine, h: {Nat.is_le(s, 8n) == True{} : Bool}) ->
   {Word.mul.go(24n, 8n, Byte(c), C3(V(1n)), C3(V(s))) == C3(V(Nat.add(s, Nine.nat(c)))) : Word(24n)}:
@@ -2186,33 +1640,6 @@ def le.more(+a: Nat, +c: Nine, +t: Nat, +h: {Nat.is_le(a, t) == True{} : Bool}) 
 def Four(+a: Nine, +b: Nine, +c: Nine, +d: Nine) -> Word(32n):
   W.cat(8n, 24n, Byte(a), W.cat(8n, 16n, Byte(b), W.cat(8n, 8n, Byte(c), Byte(d))))
 
-def p4(+s: Nat, +c: Nine, +d: Nine, +hs: {Nat.is_le(s, 16n) == True{} : Bool}) ->
-  {Word.mul.go(16n, 16n, W.cat(8n, 8n, Byte(c), Byte(d)), C2(V(1n)), C2(V(s))) == W.cat(8n, 8n, V(Nat.add(s, Nine.nat(c))), V(Nat.add(Nat.add(s, Nine.nat(c)), Nine.nat(d)))) : Word(16n)}:
-  +t = Nat.add(s, Nine.nat(c))
-  +want = W.cat(8n, 8n, V(t), V(Nat.add(t, Nine.nat(d))))
-  +b8 = W.cat(8n, 8n, Word.zero(8n), V(1n))
-  Equal.trans(Word(16n), Word.mul.go(16n, 16n, W.cat(8n, 8n, Byte(c), Byte(d)), C2(V(1n)), C2(V(s))), Word.mul.go(16n, 8n, Byte(d), b8, Word.mul.go(16n, 8n, Byte(c), C2(V(1n)), C2(V(s)))), want,
-    mul.cat(16n, 8n, 8n, Byte(c), Byte(d), C2(V(1n)), C2(V(s))),
-    (%Equal.sym(Word(16n), Word.mul.go(16n, 8n, Byte(c), C2(V(1n)), C2(V(s))), C2(V(t)), s3(s, c, hs)) : {Word.mul.go(16n, 8n, Byte(d), b8, _) == want : Word(16n)};
-     Equal.trans(Word(16n), Word.mul.go(16n, 8n, Byte(d), b8, C2(V(t))), W.cat(8n, 8n, V(t), Word.mul.go(8n, 8n, Byte(d), V(1n), V(t))), want,
-       hop(8n, 8n, 8n, Byte(d), V(t), V(t), V(1n)),
-       Equal.cong(Word(8n), Word(16n), v => W.cat(8n, 8n, V(t), v), Word.mul.go(8n, 8n, Byte(d), V(1n), V(t)), V(Nat.add(t, Nine.nat(d))), s4(t, d, le.more(s, c, 16n, hs))))))
-
-def p3(+s: Nat, +b: Nine, +c: Nine, +d: Nine, +hs: {Nat.is_le(s, 8n) == True{} : Bool}) ->
-  {Word.mul.go(24n, 24n, W.cat(8n, 16n, Byte(b), W.cat(8n, 8n, Byte(c), Byte(d))), C3(V(1n)), C3(V(s))) ==
-    W.cat(8n, 16n, V(Nat.add(s, Nine.nat(b))), W.cat(8n, 8n, V(Nat.add(Nat.add(s, Nine.nat(b)), Nine.nat(c))), V(Nat.add(Nat.add(Nat.add(s, Nine.nat(b)), Nine.nat(c)), Nine.nat(d))))) : Word(24n)}:
-  +t = Nat.add(s, Nine.nat(b))
-  +cd = W.cat(8n, 8n, Byte(c), Byte(d))
-  +low = W.cat(8n, 8n, V(Nat.add(t, Nine.nat(c))), V(Nat.add(Nat.add(t, Nine.nat(c)), Nine.nat(d))))
-  +want = W.cat(8n, 16n, V(t), low)
-  +b8 = W.cat(8n, 16n, Word.zero(8n), C2(V(1n)))
-  Equal.trans(Word(24n), Word.mul.go(24n, 24n, W.cat(8n, 16n, Byte(b), cd), C3(V(1n)), C3(V(s))), Word.mul.go(24n, 16n, cd, b8, Word.mul.go(24n, 8n, Byte(b), C3(V(1n)), C3(V(s)))), want,
-    mul.cat(24n, 8n, 16n, Byte(b), cd, C3(V(1n)), C3(V(s))),
-    (%Equal.sym(Word(24n), Word.mul.go(24n, 8n, Byte(b), C3(V(1n)), C3(V(s))), C3(V(t)), s2(s, b, hs)) : {Word.mul.go(24n, 16n, cd, b8, _) == want : Word(24n)};
-     Equal.trans(Word(24n), Word.mul.go(24n, 16n, cd, b8, C3(V(t))), W.cat(8n, 16n, V(t), Word.mul.go(16n, 16n, cd, C2(V(1n)), C2(V(t)))), want,
-       hop(8n, 16n, 16n, cd, V(t), C2(V(t)), C2(V(1n))),
-       Equal.cong(Word(16n), Word(24n), v => W.cat(8n, 16n, V(t), v), Word.mul.go(16n, 16n, cd, C2(V(1n)), C2(V(t))), low, p4(t, c, d, le.more(s, b, 8n, hs))))))
-
 def product(+a: Nine, +b: Nine, +c: Nine, +d: Nine) ->
   {Out(Word.mul(32n, Four(a, b, c, d), Ml())) == Nat.add(Nine.nat(a), Nat.add(Nine.nat(b), Nat.add(Nine.nat(c), Nat.add(Nine.nat(d), 0n)))) : Nat}:
   +s = Nine.nat(a)
@@ -2224,9 +1651,9 @@ def product(+a: Nine, +b: Nine, +c: Nine, +d: Nine) ->
   +b8 = W.cat(8n, 24n, Word.zero(8n), C3(V(1n)))
   +g1 = Word.mul.go(32n, 8n, Byte(a), Ml(), Word.zero(32n))
   %Equal.sym(Word(32n), Word.mul.go(32n, 32n, Four(a, b, c, d), Ml(), Word.zero(32n)), Word.mul.go(32n, 24n, bd, b8, g1), mul.cat(32n, 8n, 24n, Byte(a), bd, Ml(), Word.zero(32n))) : {Out(_) == want : Nat}
-  %Equal.sym(Word(32n), g1, W.cat(8n, 24n, V(s), C3(V(s))), s1(a)) : {Out(Word.mul.go(32n, 24n, bd, b8, _)) == want : Nat}
+  %Equal.sym(Word(32n), g1, W.cat(8n, 24n, V(s), C3(V(s))), {\{Nine.c0: {==}; \{Nine.c1: {==}; \{Nine.c2: {==}; \{Nine.c3: {==}; \{Nine.c4: {==}; \{Nine.c5: {==}; \{Nine.c6: {==}; \{Nine.c7: {==}; \{Nine.c8: {==}; \{}}}}}}}}}} : @a2: Nine -> {Word.mul.go(32n, 8n, Byte(a2), Ml(), Word.zero(32n)) == W.cat(8n, 24n, V(Nine.nat(a2)), C3(V(Nine.nat(a2)))) : Word(32n)}}(a)) : {Out(Word.mul.go(32n, 24n, bd, b8, _)) == want : Nat}
   %Equal.sym(Word(32n), Word.mul.go(32n, 24n, bd, b8, W.cat(8n, 24n, V(s), C3(V(s)))), W.cat(8n, 24n, V(s), Word.mul.go(24n, 24n, bd, C3(V(1n)), C3(V(s)))), hop(8n, 24n, 24n, bd, V(s), C3(V(s)), C3(V(1n)))) : {Out(_) == want : Nat}
-  %Equal.sym(Word(24n), Word.mul.go(24n, 24n, bd, C3(V(1n)), C3(V(s))), W.cat(8n, 16n, V(t), W.cat(8n, 8n, V(u), V(v))), p3(s, b, c, d, le.nine(a))) : {Out(W.cat(8n, 24n, V(s), _)) == want : Nat}
+  %Equal.sym(Word(24n), Word.mul.go(24n, 24n, bd, C3(V(1n)), C3(V(s))), W.cat(8n, 16n, V(t), W.cat(8n, 8n, V(u), V(v))), (+t3 = Nat.add(s, Nine.nat(b)); +cd = W.cat(8n, 8n, Byte(c), Byte(d)); +low = W.cat(8n, 8n, V(Nat.add(t3, Nine.nat(c))), V(Nat.add(Nat.add(t3, Nine.nat(c)), Nine.nat(d)))); +want3 = W.cat(8n, 16n, V(t3), low); +b83 = W.cat(8n, 16n, Word.zero(8n), C2(V(1n))); Equal.trans(Word(24n), Word.mul.go(24n, 24n, W.cat(8n, 16n, Byte(b), cd), C3(V(1n)), C3(V(s))), Word.mul.go(24n, 16n, cd, b83, Word.mul.go(24n, 8n, Byte(b), C3(V(1n)), C3(V(s)))), want3, mul.cat(24n, 8n, 16n, Byte(b), cd, C3(V(1n)), C3(V(s))), (%Equal.sym(Word(24n), Word.mul.go(24n, 8n, Byte(b), C3(V(1n)), C3(V(s))), C3(V(t3)), s2(s, b, le.nine(a))) : {Word.mul.go(24n, 16n, cd, b83, _) == want3 : Word(24n)}; Equal.trans(Word(24n), Word.mul.go(24n, 16n, cd, b83, C3(V(t3))), W.cat(8n, 16n, V(t3), Word.mul.go(16n, 16n, cd, C2(V(1n)), C2(V(t3)))), want3, hop(8n, 16n, 16n, cd, V(t3), C2(V(t3)), C2(V(1n))), Equal.cong(Word(16n), Word(24n), v3 => W.cat(8n, 16n, V(t3), v3), Word.mul.go(16n, 16n, cd, C2(V(1n)), C2(V(t3))), low, (+t2 = Nat.add(t3, Nine.nat(c)); +want2 = W.cat(8n, 8n, V(t2), V(Nat.add(t2, Nine.nat(d)))); +b82 = W.cat(8n, 8n, Word.zero(8n), V(1n)); Equal.trans(Word(16n), Word.mul.go(16n, 16n, W.cat(8n, 8n, Byte(c), Byte(d)), C2(V(1n)), C2(V(t3))), Word.mul.go(16n, 8n, Byte(d), b82, Word.mul.go(16n, 8n, Byte(c), C2(V(1n)), C2(V(t3)))), want2, mul.cat(16n, 8n, 8n, Byte(c), Byte(d), C2(V(1n)), C2(V(t3))), (%Equal.sym(Word(16n), Word.mul.go(16n, 8n, Byte(c), C2(V(1n)), C2(V(t3))), C2(V(t2)), s3(t3, c, le.more(s, b, 8n, le.nine(a)))) : {Word.mul.go(16n, 8n, Byte(d), b82, _) == want2 : Word(16n)}; Equal.trans(Word(16n), Word.mul.go(16n, 8n, Byte(d), b82, C2(V(t2))), W.cat(8n, 8n, V(t2), Word.mul.go(8n, 8n, Byte(d), V(1n), V(t2))), want2, hop(8n, 8n, 8n, Byte(d), V(t2), V(t2), V(1n)), Equal.cong(Word(8n), Word(16n), v2 => W.cat(8n, 8n, V(t2), v2), Word.mul.go(8n, 8n, Byte(d), V(1n), V(t2)), V(Nat.add(t2, Nine.nat(d))), s4(t2, d, le.more(t3, c, 16n, le.more(s, b, 8n, le.nine(a))))))))))))))) : {Out(W.cat(8n, 24n, V(s), _)) == want : Nat}
   %Equal.sym(Nat, Out(W.cat(8n, 24n, V(s), W.cat(8n, 16n, V(t), W.cat(8n, 8n, V(u), V(v))))), v, out.top(v, V(s), V(t), V(u), le.more(u, d, 24n, le.more(t, c, 16n, le.more(s, b, 8n, le.nine(a)))))) : {_ == want : Nat}
   %Equal.sym(Nat, Nat.add(Nine.nat(d), 0n), Nine.nat(d), K.add.zero(Nine.nat(d))) : {v == Nat.add(s, Nat.add(Nine.nat(b), Nat.add(Nine.nat(c), _))) : Nat}
   Equal.trans(Nat, v, Nat.add(t, Nat.add(Nine.nat(c), Nine.nat(d))), Nat.add(s, Nat.add(Nine.nat(b), Nat.add(Nine.nat(c), Nine.nat(d)))),
@@ -2248,44 +1675,13 @@ def Sc(+w: Word(32n)) -> Word(32n):
 def Sd1(+w: Word(32n)) -> Nat:
   Out(Word.mul(32n, w, Ml()))
 
-def sa(+w: Word(32n)) -> {Sa(w) == Twos(8n, w) : Word(32n)}:
-  %Equal.sym(Word(32n), Word.shr(32n, w), Shr(32n, w), shr.is(32n, w)) : {Word.adc(32n, w, Word.and(32n, _, H.bits(1431655765)), True{}, True{}) == Twos(8n, w) : Word(32n)}
-  a.ok(8n, w)
-
-def sb(+w: Word(32n)) -> {Sb(Twos(8n, w)) == Quad(8n, Fours(8n, w)) : Word(32n)}:
-  +v = Twos(8n, w)
-  %Equal.sym(Word(32n), Word.shr(32n, v), Shr(32n, v), shr.is(32n, v)) : {Word.adc(32n, Word.and(32n, v, H.bits(858993459)), Word.and(32n, Word.shr(32n, _), H.bits(858993459)), False{}, False{}) == Quad(8n, Fours(8n, w)) : Word(32n)}
-  %Equal.sym(Word(32n), Word.shr(32n, Shr(32n, v)), Shr(32n, Shr(32n, v)), shr.is(32n, Shr(32n, v))) : {Word.adc(32n, Word.and(32n, v, H.bits(858993459)), Word.and(32n, _, H.bits(858993459)), False{}, False{}) == Quad(8n, Fours(8n, w)) : Word(32n)}
-  b.ok(8n, w)
-
-def sc(+cs: List<&2, Few>) -> {Sc(Pairs(4n, cs)) == Eights(4n, cs) : Word(32n)}:
-  +v = Pairs(4n, cs)
-  +v1 = Shr(32n, v)
-  +v2 = Shr(32n, v1)
-  +v3 = Shr(32n, v2)
-  +e = Eights(4n, cs)
-  %Equal.sym(Word(32n), Word.shr(32n, v), v1, shr.is(32n, v)) : {Word.and(32n, Word.adc(32n, v, Word.shr(32n, Word.shr(32n, Word.shr(32n, _))), False{}, False{}), H.bits(252645135)) == e : Word(32n)}
-  %Equal.sym(Word(32n), Word.shr(32n, v1), v2, shr.is(32n, v1)) : {Word.and(32n, Word.adc(32n, v, Word.shr(32n, Word.shr(32n, _)), False{}, False{}), H.bits(252645135)) == e : Word(32n)}
-  %Equal.sym(Word(32n), Word.shr(32n, v2), v3, shr.is(32n, v2)) : {Word.and(32n, Word.adc(32n, v, Word.shr(32n, _), False{}, False{}), H.bits(252645135)) == e : Word(32n)}
-  %Equal.sym(Word(32n), Word.shr(32n, v3), Shr(32n, v3), shr.is(32n, v3)) : {Word.and(32n, Word.adc(32n, v, _, False{}, False{}), H.bits(252645135)) == e : Word(32n)}
-  c.ok(4n, cs)
-
-def sd(+cs: List<&2, Few>) -> {Sd1(Eights(4n, cs)) == Sums(4n, cs) : Nat}:
-  +r1 = Rest(Rest(cs))
-  +r2 = Rest(Rest(r1))
-  +r3 = Rest(Rest(r2))
-  product(Few.add(First(cs), First(Rest(cs))), Few.add(First(r1), First(Rest(r1))), Few.add(First(r2), First(Rest(r2))), Few.add(First(r3), First(Rest(r3))))
-
-def popcount.is(w: Word(32n)) -> {U32.popcount(U32{w}) == Sd1(Sc(Sb(Sa(w)))) : Nat}:
-  {==}
-
 def popcount.w(+w: Word(32n)) -> {U32.popcount(U32{w}) == Ones(32n, w) : Nat}:
   +cs = Fours(8n, w)
-  %Equal.sym(Nat, U32.popcount(U32{w}), Sd1(Sc(Sb(Sa(w)))), popcount.is(w)) : {_ == Ones(32n, w) : Nat}
-  %Equal.sym(Word(32n), Sa(w), Twos(8n, w), sa(w)) : {Sd1(Sc(Sb(_))) == Ones(32n, w) : Nat}
-  %Equal.sym(Word(32n), Sb(Twos(8n, w)), Pairs(4n, cs), sb(w)) : {Sd1(Sc(_)) == Ones(32n, w) : Nat}
-  %Equal.sym(Word(32n), Sc(Pairs(4n, cs)), Eights(4n, cs), sc(cs)) : {Sd1(_) == Ones(32n, w) : Nat}
-  %Equal.sym(Nat, Sd1(Eights(4n, cs)), Sums(4n, cs), sd(cs)) : {_ == Ones(32n, w) : Nat}
+  %Equal.sym(Nat, U32.popcount(U32{w}), Sd1(Sc(Sb(Sa(w)))), {==}) : {_ == Ones(32n, w) : Nat}
+  %Equal.sym(Word(32n), Sa(w), Twos(8n, w), (%Equal.sym(Word(32n), Word.shr(32n, w), Shr(32n, w), shr.is(32n, w)) : {Word.adc(32n, w, Word.and(32n, _, H.bits(1431655765)), True{}, True{}) == Twos(8n, w) : Word(32n)}; a.ok(8n, w))) : {Sd1(Sc(Sb(_))) == Ones(32n, w) : Nat}
+  %Equal.sym(Word(32n), Sb(Twos(8n, w)), Pairs(4n, cs), (+v = Twos(8n, w); %Equal.sym(Word(32n), Word.shr(32n, v), Shr(32n, v), shr.is(32n, v)) : {Word.adc(32n, Word.and(32n, v, H.bits(858993459)), Word.and(32n, Word.shr(32n, _), H.bits(858993459)), False{}, False{}) == Quad(8n, Fours(8n, w)) : Word(32n)}; %Equal.sym(Word(32n), Word.shr(32n, Shr(32n, v)), Shr(32n, Shr(32n, v)), shr.is(32n, Shr(32n, v))) : {Word.adc(32n, Word.and(32n, v, H.bits(858993459)), Word.and(32n, _, H.bits(858993459)), False{}, False{}) == Quad(8n, Fours(8n, w)) : Word(32n)}; b.ok(8n, w))) : {Sd1(Sc(_)) == Ones(32n, w) : Nat}
+  %Equal.sym(Word(32n), Sc(Pairs(4n, cs)), Eights(4n, cs), (+v4 = Pairs(4n, cs); +v1 = Shr(32n, v4); +v2 = Shr(32n, v1); +v3 = Shr(32n, v2); +e = Eights(4n, cs); %Equal.sym(Word(32n), Word.shr(32n, v4), v1, shr.is(32n, v4)) : {Word.and(32n, Word.adc(32n, v4, Word.shr(32n, Word.shr(32n, Word.shr(32n, _))), False{}, False{}), H.bits(252645135)) == e : Word(32n)}; %Equal.sym(Word(32n), Word.shr(32n, v1), v2, shr.is(32n, v1)) : {Word.and(32n, Word.adc(32n, v4, Word.shr(32n, Word.shr(32n, _)), False{}, False{}), H.bits(252645135)) == e : Word(32n)}; %Equal.sym(Word(32n), Word.shr(32n, v2), v3, shr.is(32n, v2)) : {Word.and(32n, Word.adc(32n, v4, Word.shr(32n, _), False{}, False{}), H.bits(252645135)) == e : Word(32n)}; %Equal.sym(Word(32n), Word.shr(32n, v3), Shr(32n, v3), shr.is(32n, v3)) : {Word.and(32n, Word.adc(32n, v4, _, False{}, False{}), H.bits(252645135)) == e : Word(32n)}; c.ok(4n, cs))) : {Sd1(_) == Ones(32n, w) : Nat}
+  %Equal.sym(Nat, Sd1(Eights(4n, cs)), Sums(4n, cs), (+r1 = Rest(Rest(cs)); +r2 = Rest(Rest(r1)); +r3 = Rest(Rest(r2)); product(Few.add(First(cs), First(Rest(cs))), Few.add(First(r1), First(Rest(r1))), Few.add(First(r2), First(Rest(r2))), Few.add(First(r3), First(Rest(r3)))))) : {_ == Ones(32n, w) : Nat}
   %Equal.sym(Nat, Sums(4n, cs), Sum(8n, cs), sums(4n, cs)) : {_ == Ones(32n, w) : Nat}
   Equal.sym(Nat, Ones(32n, w), Sum(8n, cs), ones.sum(8n, w))
 
@@ -2299,10 +1695,6 @@ def pred(n: Nat) -> Nat:
     case 1n+p:
       p
 
-def le.twice(+n: Nat) -> {Nat.is_le(2n+n, Nat.double(1n+n)) == True{} : Bool}:
-  %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Q.twice(n)) : {Nat.is_le(n, _) == True{} : Bool}
-  K.le.add(n, n)
-
 # n bits hold the number n
 def wide(n: Nat) -> {N.fits(n, n) == True{} : Bool}:
   match n:
@@ -2311,7 +1703,7 @@ def wide(n: Nat) -> {N.fits(n, n) == True{} : Bool}:
     case 1n:
       {==}
     case 2n+(+p):
-      N.fits.le(2n+p, 2n+p, Nat.double(1n+p), le.twice(p), Q.fits.double(1n+p, 1n+p, wide(1n+p)))
+      N.fits.le(2n+p, 2n+p, Nat.double(1n+p), (%Equal.sym(Nat, Nat.double(p), Nat.add(p, p), Q.twice(p)) : {Nat.is_le(p, _) == True{} : Bool}; K.le.add(p, p)), Q.fits.double(1n+p, 1n+p, wide(1n+p)))
 
 def small(+n: Nat, +m: Nat, +h: {Nat.is_le(m, n) == True{} : Bool}) -> {N.fits(n, m) == True{} : Bool}:
   N.fits.le(n, m, n, h, wide(n))
@@ -2415,17 +1807,6 @@ def below(n: Nat, w: Word(n)) -> {Ones(n, Word.and(n, Word.not(n, w), Word.adc(n
 def Less(+w: Word(32n)) -> Word(32n):
   Word.and(32n, Word.not(32n, w), Word.adc(32n, w, H.bits(1), True{}, True{}))
 
-def less.ones(w: Word(32n)) -> {Ones(32n, Less(w)) == Tz(32n, w) : Nat}:
-  match w:
-    case WCon{True{}, +t}:
-      %Equal.sym(Word(31n), Word.adc(31n, t, Word.zero(31n), True{}, True{}), t, W.sbc.zero(31n, t)) : {Ones(31n, Word.and(31n, Word.not(31n, t), _)) == 0n : Nat}
-      none.both(31n, t)
-    case WCon{False{}, +t}:
-      Equal.cong(Nat, Nat, k => 1n+k, Ones(31n, Word.and(31n, Word.not(31n, t), Word.adc(31n, t, Word.zero(31n), True{}, False{}))), Tz(31n, t), below(31n, t))
-
-def ctz.w(+w: Word(32n)) -> {U32.ctz(U32{w}) == Tz(32n, w) : Nat}:
-  Equal.trans(Nat, U32.popcount(U32{Less(w)}), Ones(32n, Less(w)), Tz(32n, w), popcount.w(Less(w)), less.ones(w))
-
 # The length of a number
 # ----------------------
 
@@ -2445,46 +1826,12 @@ def Len(n: Nat, w: Word(n)) -> Nat:
     case 1n+p WCon{b, t}:
       Len.if(Len(p, t), b)
 
-def len.if.le(k: Nat, b: Bool, +p: Nat, h: {Nat.is_le(k, p) == True{} : Bool}) -> {Nat.is_le(Len.if(k, b), 1n+p) == True{} : Bool}:
-  match k b:
-    case 0n False{}:
-      {==}
-    case 0n True{}:
-      K.le.of_zero(p)
-    case 1n+_ _:
-      h
-
 def len.le(n: Nat, w: Word(n)) -> {Nat.is_le(Len(n, w), n) == True{} : Bool}:
   match n w:
     case 0n WNil{}:
       {==}
     case 1n+(+p) WCon{b, +t}:
-      len.if.le(Len(p, t), b, p, len.le(p, t))
-
-def len.pred(k: Nat, b: Bool) -> {pred(Len.if(k, b)) == k : Nat}:
-  match k b:
-    case 0n False{}:
-      {==}
-    case 0n True{}:
-      {==}
-    case 1n+_ _:
-      {==}
-
-def len.back(k: Nat, c: Bool) -> {Len.if(pred(Len.if(k, c)), c) == Len.if(k, c) : Nat}:
-  match k c:
-    case 0n False{}:
-      {==}
-    case 0n True{}:
-      {==}
-    case 1n+_ _:
-      {==}
-
-def len.hd(n: Nat, t: Word(n)) -> {Len.if(pred(Len(n, t)), Hd(n, t)) == Len(n, t) : Nat}:
-  match n t:
-    case 0n WNil{}:
-      {==}
-    case 1n+(+p) WCon{+c, +u}:
-      len.back(Len(p, u), c)
+      {\{Zero: \{False: h2 => {==}; \{True: h2 => K.le.of_zero(p); \{}}}; \{Succ: _ => _ => h2 => h2; \{}}} : @k2: Nat -> @b2: Bool -> @h2: {Nat.is_le(k2, p) == True{} : Bool} -> {Nat.is_le(Len.if(k2, b2), 1n+p) == True{} : Bool}}(Len(p, t), b, len.le(p, t))
 
 def len.shr(n: Nat, w: Word(n)) -> {Len(n, Shr(n, w)) == pred(Len(n, w)) : Nat}:
   match n w:
@@ -2492,7 +1839,7 @@ def len.shr(n: Nat, w: Word(n)) -> {Len(n, Shr(n, w)) == pred(Len(n, w)) : Nat}:
       {==}
     case 1n+(+p) WCon{+b, +t}:
       %Equal.sym(Nat, Len(p, Shr(p, t)), pred(Len(p, t)), len.shr(p, t)) : {Len.if(_, Hd(p, t)) == pred(Len.if(Len(p, t), b)) : Nat}
-      Equal.trans(Nat, Len.if(pred(Len(p, t)), Hd(p, t)), Len(p, t), pred(Len.if(Len(p, t), b)), len.hd(p, t), Equal.sym(Nat, pred(Len.if(Len(p, t), b)), Len(p, t), len.pred(Len(p, t), b)))
+      Equal.trans(Nat, Len.if(pred(Len(p, t)), Hd(p, t)), Len(p, t), pred(Len.if(Len(p, t), b)), {\{Zero: \{WNil: {==}; \{}}; \{Succ: +p2 => \{WCon: +c => +u => {\{Zero: \{False: {==}; \{True: {==}; \{}}}; \{Succ: _ => _ => {==}; \{}}} : @k22: Nat -> @c2: Bool -> {Len.if(pred(Len.if(k22, c2)), c2) == Len.if(k22, c2) : Nat}}(Len(p2, u), c); \{}}; \{}}} : @n2: Nat -> @t2: Word(n2) -> {Len.if(pred(Len(n2, t2)), Hd(n2, t2)) == Len(n2, t2) : Nat}}(p, t), Equal.sym(Nat, pred(Len.if(Len(p, t), b)), Len(p, t), {\{Zero: \{False: {==}; \{True: {==}; \{}}}; \{Succ: _ => _ => {==}; \{}}} : @k2: Nat -> @b2: Bool -> {pred(Len.if(k2, b2)) == k2 : Nat}}(Len(p, t), b)))
 
 def Le32(u: U32) -> Nat:
   Len(32n, H.bits(u))
@@ -2504,19 +1851,13 @@ def Less.by(l: Nat, s: Nat) -> Nat:
     case 1n+p:
       pred(Less.by(l, p))
 
-def len.one(u: U32) -> {Le32(U32.shr(u)) == pred(Le32(u)) : Nat}:
-  match u:
-    case U32{+w}:
-      %Equal.sym(Word(32n), Word.shr(32n, w), Shr(32n, w), shr.is(32n, w)) : {Len(32n, _) == pred(Len(32n, w)) : Nat}
-      len.shr(32n, w)
-
 def len.shrn(+u: U32, s: Nat) -> {Le32(U32.shrn(u, s)) == Less.by(Le32(u), s) : Nat}:
   match s:
     case 0n:
       {==}
     case 1n+(+p):
       Equal.trans(Nat, Le32(U32.shr(U32.shrn(u, p))), pred(Le32(U32.shrn(u, p))), pred(Less.by(Le32(u), p)),
-        len.one(U32.shrn(u, p)),
+        {\{U32: +w => (%Equal.sym(Word(32n), Word.shr(32n, w), Shr(32n, w), shr.is(32n, w)) : {Len(32n, _) == pred(Len(32n, w)) : Nat}; len.shr(32n, w)); \{}} : @u2: U32 -> {Le32(U32.shr(u2)) == pred(Le32(u2)) : Nat}}(U32.shrn(u, p)),
         Equal.cong(Nat, Nat, k => pred(k), Le32(U32.shrn(u, p)), Less.by(Le32(u), p), len.shrn(u, p)))
 
 def Sign(k: Nat) -> Cmp:
@@ -2526,30 +1867,16 @@ def Sign(k: Nat) -> Cmp:
     case 1n+_:
       GT{}
 
-def sign.fin(k: Nat, b: Bool) -> {Word.cmp.fin(b, False{}, Sign(k)) == Sign(Len.if(k, b)) : Cmp}:
-  match k b:
-    case 0n False{}:
-      {==}
-    case 0n True{}:
-      {==}
-    case 1n+_ _:
-      {==}
-
 def sign.is(n: Nat, w: Word(n)) -> {Word.cmp(n, w, Word.zero(n)) == Sign(Len(n, w)) : Cmp}:
   match n w:
     case 0n WNil{}:
       {==}
     case 1n+(+p) WCon{+b, +t}:
       %Equal.sym(Cmp, Word.cmp(p, t, Word.zero(p)), Sign(Len(p, t)), sign.is(p, t)) : {Word.cmp.fin(b, False{}, _) == Sign(Len.if(Len(p, t), b)) : Cmp}
-      sign.fin(Len(p, t), b)
+      {\{Zero: \{False: {==}; \{True: {==}; \{}}}; \{Succ: _ => _ => {==}; \{}}} : @k2: Nat -> @b2: Bool -> {Word.cmp.fin(b2, False{}, Sign(k2)) == Sign(Len.if(k2, b2)) : Cmp}}(Len(p, t), b)
 
 def Some.bits(k: Nat) -> Bool:
   Bool.not(Cmp.is_eq(Sign(k)))
-
-def ne.is(u: U32) -> {U32.is_ne(u, 0) == Some.bits(Le32(u)) : Bool}:
-  match u:
-    case U32{+w}:
-      Equal.cong(Cmp, Bool, c => Bool.not(Cmp.is_eq(c)), Word.cmp(32n, w, Word.zero(32n)), Sign(Len(32n, w)), sign.is(32n, w))
 
 # 2^k
 def Pow(k: Nat) -> Nat:
@@ -2641,7 +1968,7 @@ def Prev(k: Nat) -> Nat:
 def step.is(+p: Nat, +u: U32, +b: Nat, +s: Nat, +c: Bool, +d: Nat, +hs: {U32.to_nat(U32.shln(1, p)) == s : Nat}, +e: {Less.by(Le32(u), s) == d : Nat}) -> {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(d)) : Nat}:
   %e : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(_)) : Nat}
   %len.shrn(u, s) : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, Some.bits(_)) : Nat}
-  %ne.is(U32.shrn(u, s)) : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, _) : Nat}
+  %{\{U32: +w => Equal.cong(Cmp, Bool, c2 => Bool.not(Cmp.is_eq(c2)), Word.cmp(32n, w, Word.zero(32n)), Sign(Len(32n, w)), sign.is(32n, w)); \{}} : @u2: U32 -> {U32.is_ne(u2, 0) == Some.bits(Le32(u2)) : Bool}}(U32.shrn(u, s)) : {U32.log2.go(1n+p, u, b) == Step(p, u, b, s, _) : Nat}
   %hs : {U32.log2.go(1n+p, u, b) == Step(p, u, b, _, U32.is_ne(U32.shrn(u, _), 0)) : Nat}
   {==}
 
@@ -2697,37 +2024,16 @@ def Aft(b: Bool, n: Nat) -> Nat:
     case False{}:
       1n+n
 
-def aft.up(b: Bool, -n: Nat) -> {1n+Aft(b, n) == Aft(b, 1n+n) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def push.none(b: Bool) -> {Tz(1n, Sd.Word.push(0n, b, WNil{})) == Aft(b, 0n) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def aft.len(b: Bool, +p: Nat) -> {Nat.add(Aft(b, p), Len.if(0n, b)) == 1n+p : Nat}:
-  match b:
-    case True{}:
-      Equal.trans(Nat, Nat.add(p, 1n), 1n+Nat.add(p, 0n), 1n+p, K.add.succ(p, 0n), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, 0n), p, K.add.zero(p)))
-    case False{}:
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, 0n), p, K.add.zero(p))
-
 def push.all(n: Nat, +b: Bool, x: Word(n), h: {Tz(n, x) == n : Nat}) -> {Tz(1n+n, Sd.Word.push(n, b, x)) == Aft(b, n) : Nat}:
   match n x:
     case 0n WNil{}:
-      push.none(b)
+      By.bool(b, b3 => {Tz(1n, Sd.Word.push(0n, b3, WNil{})) == Aft(b3, 0n) : Nat}, {==}, {==})
     case 1n+(+p) WCon{True{}, _}:
       K.zero.succ({0n == Aft(b, 1n+p) : Nat}, p, h)
     case 1n+(+p) WCon{False{}, +t}:
       Equal.trans(Nat, 1n+Tz(1n+p, Sd.Word.push(p, b, t)), 1n+Aft(b, p), Aft(b, 1n+p),
         Equal.cong(Nat, Nat, k => 1n+k, Tz(1n+p, Sd.Word.push(p, b, t)), Aft(b, p), push.all(p, b, t, K.succ.inj(Tz(p, t), p, h))),
-        aft.up(b, p))
+        By.bool(b, b2 => {1n+Aft(b2, p) == Aft(b2, 1n+p) : Nat}, {==}, {==}))
 
 def push.some(n: Nat, +b: Bool, x: Word(n), +k: Nat, h: {Nat.add(Tz(n, x), 1n+k) == n : Nat}) -> {Tz(1n+n, Sd.Word.push(n, b, x)) == Tz(n, x) : Nat}:
   match n x:
@@ -2743,7 +2049,7 @@ def rev.con(+p: Nat, +b: Bool, +x: Word(p), l: Nat, +h: {Nat.add(Tz(p, x), l) ==
     case 0n:
       +h2 = {Equal.trans(Nat, Tz(p, x), Nat.add(Tz(p, x), 0n), p, Equal.sym(Nat, Nat.add(Tz(p, x), 0n), Tz(p, x), K.add.zero(Tz(p, x))), h) : {Tz(p, x) == p : Nat}}
       %Equal.sym(Nat, Tz(1n+p, Sd.Word.push(p, b, x)), Aft(b, p), push.all(p, b, x, h2)) : {Nat.add(_, Len.if(0n, b)) == 1n+p : Nat}
-      aft.len(b, p)
+      By.bool(b, b2 => {Nat.add(Aft(b2, p), Len.if(0n, b2)) == 1n+p : Nat}, Equal.trans(Nat, Nat.add(p, 1n), 1n+Nat.add(p, 0n), 1n+p, K.add.succ(p, 0n), Equal.cong(Nat, Nat, x2 => 1n+x2, Nat.add(p, 0n), p, K.add.zero(p))), Equal.cong(Nat, Nat, x2 => 1n+x2, Nat.add(p, 0n), p, K.add.zero(p)))
     case 1n+(+k):
       %Equal.sym(Nat, Tz(1n+p, Sd.Word.push(p, b, x)), Tz(p, x), push.some(p, b, x, k, h)) : {Nat.add(_, 2n+k) == 1n+p : Nat}
       Equal.trans(Nat, Nat.add(Tz(p, x), 2n+k), 1n+Nat.add(Tz(p, x), 1n+k), 1n+p, K.add.succ(Tz(p, x), 1n+k), Equal.cong(Nat, Nat, x => 1n+x, Nat.add(Tz(p, x), 1n+k), p, h))
@@ -2772,23 +2078,6 @@ def len.cat(n: Nat, +m: Nat, x: Word(n)) -> {Len(Nat.add(n, m), W.cat(n, m, x, W
     case 1n+(+p) WCon{+b, +t}:
       Equal.cong(Nat, Nat, k => Len.if(k, b), Len(Nat.add(p, m), W.cat(p, m, t, Word.zero(m))), Len(p, t), len.cat(p, m, t))
 
-def len.or(k: Nat, b: Bool) -> {Len.if(k, Bool.or(b, True{})) == 1n+pred(Len.if(k, b)) : Nat}:
-  match k b:
-    case 0n False{}:
-      {==}
-    case 0n True{}:
-      {==}
-    case 1n+_ False{}:
-      {==}
-    case 1n+_ True{}:
-      {==}
-
-def len.odd(u: U32) -> {Le32(U32.or(u, 1)) == 1n+pred(Le32(u)) : Nat}:
-  match u:
-    case U32{WCon{+b, +t}}:
-      %Equal.sym(Word(31n), Word.or(31n, t, Word.zero(31n)), t, W.or.zero(31n, t)) : {Len.if(Len(31n, _), Bool.or(b, True{})) == 1n+pred(Len.if(Len(31n, t), b)) : Nat}
-      len.or(Len(31n, t), b)
-
 def pred.le(l: Nat, h: {Nat.is_le(l, 32n) == True{} : Bool}) -> {Nat.is_le(pred(l), 31n) == True{} : Bool}:
   match l:
     case 0n:
@@ -2808,7 +2097,7 @@ def popcount.is_ones(u: U32) -> {U32.popcount(u) == Ones(32n, H.bits(u)) : Nat}:
 def ctz.is_tz(u: U32) -> {U32.ctz(u) == Tz(32n, H.bits(u)) : Nat}:
   match u:
     case U32{+w}:
-      ctz.w(w)
+      Equal.trans(Nat, U32.popcount(U32{Less(w)}), Ones(32n, Less(w)), Tz(32n, w), popcount.w(Less(w)), {\{WCon: \{True: +t => (%Equal.sym(Word(31n), Word.adc(31n, t, Word.zero(31n), True{}, True{}), t, W.sbc.zero(31n, t)) : {Ones(31n, Word.and(31n, Word.not(31n, t), _)) == 0n : Nat}; none.both(31n, t)); \{False: +t => Equal.cong(Nat, Nat, k => 1n+k, Ones(31n, Word.and(31n, Word.not(31n, t), Word.adc(31n, t, Word.zero(31n), True{}, False{}))), Tz(31n, t), below(31n, t)); \{}}}; \{}} : @w2: Word(32n) -> {Ones(32n, Less(w2)) == Tz(32n, w2) : Nat}}(w))
 
 def popcount.le(+u: U32) -> {Nat.is_le(U32.popcount(u), 32n) == True{} : Bool}:
   %Equal.sym(Nat, U32.popcount(u), Ones(32n, H.bits(u)), popcount.is_ones(u)) : {Nat.is_le(_, 32n) == True{} : Bool}
@@ -2948,4 +2237,4 @@ def log2(+u: U32) -> {In.Int.clz(64n, H.W64(0, U32.or(u, 1))) == H.W64(0, U32.xo
   Equal.trans(Word(64n), In.Int.clz(64n, x), N.from(64n, t), H.W64(0, U32.xor(63, U32.from_nat(k))),
     ctz.is(64n, In.Int.rev(64n, x)),
     flip(k, t, pred.le(Le32(u), len.le(32n, H.bits(u))),
-      (%len.odd(u) : {Nat.add(t, _) == 64n : Nat}; %len.cat(32n, 32n, H.bits(U32.or(u, 1))) : {Nat.add(t, _) == 64n : Nat}; rev.sum(64n, x))))
+      (%{\{U32: \{WCon: +b => +t2 => (%Equal.sym(Word(31n), Word.or(31n, t2, Word.zero(31n)), t2, W.or.zero(31n, t2)) : {Len.if(Len(31n, _), Bool.or(b, True{})) == 1n+pred(Len.if(Len(31n, t2), b)) : Nat}; {\{Zero: \{False: {==}; \{True: {==}; \{}}}; \{Succ: _ => \{False: {==}; \{True: {==}; \{}}}; \{}}} : @k2: Nat -> @b2: Bool -> {Len.if(k2, Bool.or(b2, True{})) == 1n+pred(Len.if(k2, b2)) : Nat}}(Len(31n, t2), b)); \{}}; \{}} : @u2: U32 -> {Le32(U32.or(u2, 1)) == 1n+pred(Le32(u2)) : Nat}}(u) : {Nat.add(t, _) == 64n : Nat}; %len.cat(32n, 32n, H.bits(U32.or(u, 1))) : {Nat.add(t, _) == 64n : Nat}; rev.sum(64n, x))))

@@ -13,6 +13,7 @@ import ./fixed.bend as Fx
 import ../flo.bend as Fo
 import ./code.bend as C
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as Sz
 
 def app(xs: List<&2, Word(8n)>, ys: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   List.append(&2, Word(8n), xs, ys)
@@ -63,38 +64,6 @@ def ten(n: Nat, +hi: U32, +lo: U32, +g: Bool, +s: List<&2, Word(8n)>, +r: List<&
       con.eq(Sd.Byte.from_u32(Lb.Leb.more(lo)), Fx.Ten(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), g, app(s, r)), app(Fx.Ten(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), g, s), r),
         ten(p, U32.shrn(hi, 7n), Lb.Leb.next(hi, lo), g, s, r))
 
-def low(+hi: U32, +x: U32, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {Fx.Low(hi, x, app(s, r)) == app(Fx.Low(hi, x, s), r) : List<&2, Word(8n)>}:
-  %Equal.sym(List<&2, Word(8n)>, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), app(s, r)), app(Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), s), r), sleb.go(5n, 0, U32.shrn(hi, 3n), s, r)) :
-    {Fx.Low4(x, U321.Put(128, _)) == app(Fx.Low(hi, x, s), r) : List<&2, Word(8n)>}
-  {==}
-
-def mask(k: C.Mask, -s: List<&2, Word(8n)>, -r: List<&2, Word(8n)>) -> {C.Mask.bytes(k, app(s, r)) == app(C.Mask.bytes(k, s), r) : List<&2, Word(8n)>}:
-  match k:
-    case C.Mask.ones{}:
-      {==}
-    case C.Mask.aligned{}:
-      {==}
-    case C.Mask.high{}:
-      {==}
-    case C.Mask.no_data{}:
-      {==}
-    case C.Mask.no_u{}:
-      {==}
-
-def op(b: Maybe<&2, U32>, -s: List<&2, Word(8n)>, -r: List<&2, Word(8n)>) -> {C.Op.put(b, app(s, r)) == app(C.Op.put(b, s), r) : List<&2, Word(8n)>}:
-  match b:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
-def num(long: Bool, +f: U32, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {C.Num.put(long, f, app(s, r)) == app(C.Num.put(long, f, s), r) : List<&2, Word(8n)>}:
-  match long:
-    case True{}:
-      {==}
-    case False{}:
-      uleb(f, s, r)
-
 # the code js of an operation on floats, with the local t
 def flo(js: List<&2, Fo.Is>, +t: U32, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {C.Is.bytes(js, t, app(s, r)) == app(C.Is.bytes(js, t, s), r) : List<&2, Word(8n)>}:
   match js:
@@ -135,7 +104,7 @@ def code(xs: List<&2, C.As>, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> 
       {==}
     case Con{C.As.op{+o}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {C.Op.put(C.Op.byte(o), _) == app(C.Op.put(C.Op.byte(o), C.As.bytes(rest, s)), r) : List<&2, Word(8n)>}
-      op(C.Op.byte(o), C.As.bytes(rest, s), r)
+      Sz.maybe(U32, C.Op.byte(o), b2 => {C.Op.put(b2, app(C.As.bytes(rest, s), r)) == app(C.Op.put(b2, C.As.bytes(rest, s)), r) : List<&2, Word(8n)>}, {==}, _ => {==})
     case Con{C.As.i32{+x}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(65, U321.Put(x, _)) == app(U321.Put(65, U321.Put(x, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
       {==}
@@ -147,13 +116,13 @@ def code(xs: List<&2, C.As>, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> 
       con.eq(Sd.Byte.from_u32(66), Fx.Ten(9n, hi, lo, U32.is_ge(hi, 2147483648), app(C.As.bytes(rest, s), r)), app(Fx.Ten(9n, hi, lo, U32.is_ge(hi, 2147483648), C.As.bytes(rest, s)), r), ten(9n, hi, lo, U32.is_ge(hi, 2147483648), C.As.bytes(rest, s), r))
     case Con{C.As.low{+hi, +lo}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(66, Fx.Low(hi, lo, _)) == app(U321.Put(66, Fx.Low(hi, lo, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
-      con.eq(Sd.Byte.from_u32(66), Fx.Low(hi, lo, app(C.As.bytes(rest, s), r)), app(Fx.Low(hi, lo, C.As.bytes(rest, s)), r), low(hi, lo, C.As.bytes(rest, s), r))
+      con.eq(Sd.Byte.from_u32(66), Fx.Low(hi, lo, app(C.As.bytes(rest, s), r)), app(Fx.Low(hi, lo, C.As.bytes(rest, s)), r), (%Equal.sym(List<&2, Word(8n)>, Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), app(C.As.bytes(rest, s), r)), app(Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), C.As.bytes(rest, s)), r), sleb.go(5n, 0, U32.shrn(hi, 3n), C.As.bytes(rest, s), r)) : {Fx.Low4(lo, U321.Put(128, _)) == app(Fx.Low(hi, lo, C.As.bytes(rest, s)), r) : List<&2, Word(8n)>}; {==}))
     case Con{C.As.four{+x}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(66, Fx.Four(x, _)) == app(U321.Put(66, Fx.Four(x, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
       {==}
     case Con{C.As.mask{+k}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(66, C.Mask.bytes(k, _)) == app(U321.Put(66, C.Mask.bytes(k, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
-      con.eq(Sd.Byte.from_u32(66), C.Mask.bytes(k, app(C.As.bytes(rest, s), r)), app(C.Mask.bytes(k, C.As.bytes(rest, s)), r), mask(k, C.As.bytes(rest, s), r))
+      con.eq(Sd.Byte.from_u32(66), C.Mask.bytes(k, app(C.As.bytes(rest, s), r)), app(C.Mask.bytes(k, C.As.bytes(rest, s)), r), {\{C.Mask.ones: {==}; \{C.Mask.aligned: {==}; \{C.Mask.high: {==}; \{C.Mask.no_data: {==}; \{C.Mask.no_u: {==}; \{}}}}}} : @k2: C.Mask -> {C.Mask.bytes(k2, app(C.As.bytes(rest, s), r)) == app(C.Mask.bytes(k2, C.As.bytes(rest, s)), r) : List<&2, Word(8n)>}}(k))
     case Con{C.As.get{+i}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(32, L.Uleb(i, _)) == app(U321.Put(32, L.Uleb(i, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
       con.eq(Sd.Byte.from_u32(32), L.Uleb(i, app(C.As.bytes(rest, s), r)), app(L.Uleb(i, C.As.bytes(rest, s)), r), uleb(i, C.As.bytes(rest, s), r))
@@ -198,7 +167,7 @@ def code(xs: List<&2, C.As>, +s: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> 
       con.eq(Sd.Byte.from_u32(16), L.Uleb(i, app(C.As.bytes(rest, s), r)), app(L.Uleb(i, C.As.bytes(rest, s)), r), uleb(i, C.As.bytes(rest, s), r))
     case Con{C.As.tail{+y, +i}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(18, C.Num.put(y, i, _)) == app(U321.Put(18, C.Num.put(y, i, C.As.bytes(rest, s))), r) : List<&2, Word(8n)>}
-      con.eq(Sd.Byte.from_u32(18), C.Num.put(y, i, app(C.As.bytes(rest, s), r)), app(C.Num.put(y, i, C.As.bytes(rest, s)), r), num(y, i, C.As.bytes(rest, s), r))
+      con.eq(Sd.Byte.from_u32(18), C.Num.put(y, i, app(C.As.bytes(rest, s), r)), app(C.Num.put(y, i, C.As.bytes(rest, s)), r), Sz.bool(y, long => {C.Num.put(long, i, app(C.As.bytes(rest, s), r)) == app(C.Num.put(long, i, C.As.bytes(rest, s)), r) : List<&2, Word(8n)>}, {==}, uleb(i, C.As.bytes(rest, s), r)))
     case Con{C.As.goto{+t}, +rest}:
       %Equal.sym(List<&2, Word(8n)>, C.As.bytes(rest, app(s, r)), app(C.As.bytes(rest, s), r), code(rest, s, r)) : {U321.Put(19, L.Uleb(t, U321.Put(0, _))) == app(U321.Put(19, L.Uleb(t, U321.Put(0, C.As.bytes(rest, s)))), r) : List<&2, Word(8n)>}
       con.eq(Sd.Byte.from_u32(19), L.Uleb(t, U321.Put(0, app(C.As.bytes(rest, s), r))), app(L.Uleb(t, U321.Put(0, C.As.bytes(rest, s))), r), uleb(t, U321.Put(0, C.As.bytes(rest, s)), r))

@@ -49,29 +49,7 @@ def two.start(u: Nat, v: Nat, +w: Dr.World, +k: List<&2, Word(8n)>, +e: Bool, +r
     case 1n+a 0n:
       K.ff(Started(Dr.Loop.block(Dr.Placed{0n, w}, 1n+a, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0), lv)
 
-# r: where the plain version is, u: where the block is that knows the kinds
-def block.start(r2: Dr.Placed, +u: Nat, +w1: Dr.World, +k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat},
-  +eu: {W.Todos.find(W.World.todos(w1), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}, p: Wf.Placed.fits(r2, Dr.Loop.plain(k, Con{e, r}), t0, 1n, w1)) ->
-  Started(Dr.Loop.block(r2, u, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
-  match r2:
-    case Dr.Placed{+v, +w}:
-      match p:
-        case (+f, (g, e0)):
-          +ev = {e0 : {W.Todos.find(W.World.todos(w), v) == Some{Dr.Loop.plain(k, Con{e, r})} : Maybe<&2, Dr.Tpl>}}
-          +dn = {Wr.good.down(w, t0, 1n, Wr.good.of(w, t0, 1n, f)) : R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), 1n))}
-          +e2 = {G.find.more(w1, w, 1n, u, Dr.Loop.tpl(k, Con{e, r}, ks), g, dn, eu) : {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}}
-          two.start(u, v, w, k, e, r, ks, d, ns, h, t0, lk, f, e2, ev, Pn.find.from(W.World.todos(w), Dr.World.count(w), 1n, u, Dr.Loop.tpl(k, Con{e, r}, ks), dn, e2), Pn.find.from(W.World.todos(w), Dr.World.count(w), 1n, v, Dr.Loop.plain(k, Con{e, r}), dn, ev))
-
-def placed.start(r1: Dr.Placed, -w0: Dr.World, +k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}, p: Wf.Placed.fits(r1, Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, w0)) ->
-  Started(Dr.Loop.placed(r1, Dr.Loop.plain(k, Con{e, r}), ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
-  match r1:
-    case Dr.Placed{+u, +w}:
-      match p:
-        case (f, (_, e0)):
-          +eu = {e0 : {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}}
-          block.start(Dr.World.place(w, Dr.Loop.plain(k, Con{e, r})), u, w, k, e, r, ks, d, ns, h, t0, lk, eu, Wf.place.go(w, Dr.Loop.plain(k, Con{e, r}), t0, 1n, f))
-
 # LEMMA: the first block of a loop is this one
 def first.start(+k: List<&2, Word(8n)>, +e: Bool, +r: List<&2, Bool>, +ks: Dr.Kinds(), -d: Cd.Def, -ns: Dr.Infos, +z: Nat, +h: Dr.Chooser, +t0: Dr.Tpl, +lk: {List.length(&2, Maybe<&2, Nt.Num>, ks) == F.len(Con{e, r}) : Nat}) ->
   Started(Dr.Loop.first(k, Con{e, r}, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, Dr.Def.world(1n, z), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0):
-  placed.start(Dr.World.place(Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks)), Dr.Def.world(1n, z), k, e, r, ks, d, ns, h, t0, lk, Wf.place.go(Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, ({==}, (Unit{}, Unit{}))))
+  {\{Dr.Placed: +u => +w => \{Tuple: f => \{Tuple: _ => e0 => (+eu = {e0 : {W.Todos.find(W.World.todos(w), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}}; {\{Dr.Placed: +v => +w2 => \{Tuple: +f2 => \{Tuple: g => e02 => (+ev = {e02 : {W.Todos.find(W.World.todos(w2), v) == Some{Dr.Loop.plain(k, Con{e, r})} : Maybe<&2, Dr.Tpl>}}; +dn = {Wr.good.down(w2, t0, 1n, Wr.good.of(w2, t0, 1n, f2)) : R.True(W.Todos.go_down(W.World.todos(w2), Dr.World.count(w2), 1n))}; +e2 = {G.find.more(w, w2, 1n, u, Dr.Loop.tpl(k, Con{e, r}, ks), g, dn, eu) : {W.Todos.find(W.World.todos(w2), u) == Some{Dr.Loop.tpl(k, Con{e, r}, ks)} : Maybe<&2, Dr.Tpl>}}; two.start(u, v, w2, k, e, r, ks, d, ns, h, t0, lk, f2, e2, ev, Pn.find.from(W.World.todos(w2), Dr.World.count(w2), 1n, u, Dr.Loop.tpl(k, Con{e, r}, ks), dn, e2), Pn.find.from(W.World.todos(w2), Dr.World.count(w2), 1n, v, Dr.Loop.plain(k, Con{e, r}), dn, ev))); \{}}; \{}}; \{}} : @r22: Dr.Placed -> @p2: Wf.Placed.fits(r22, Dr.Loop.plain(k, Con{e, r}), t0, 1n, w) -> Started(Dr.Loop.block(r22, u, ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0)}(Dr.World.place(w, Dr.Loop.plain(k, Con{e, r})), Wf.place.go(w, Dr.Loop.plain(k, Con{e, r}), t0, 1n, f))); \{}}; \{}}; \{}} : @r12: Dr.Placed -> @p3: Wf.Placed.fits(r12, Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, Dr.Def.world(1n, z)) -> Started(Dr.Loop.placed(r12, Dr.Loop.plain(k, Con{e, r}), ks, Dr.Ctx{Nt.Home.def{Nt.Side.call{}, k}, d, ns}, F.len(Con{e, r}), h), k, Con{e, r}, Nt.Fn.def{Nt.Side.call{}, k, 0n}, t0)}(Dr.World.place(Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks)), Wf.place.go(Dr.Def.world(1n, z), Dr.Loop.tpl(k, Con{e, r}, ks), t0, 1n, ({==}, (Unit{}, Unit{}))))

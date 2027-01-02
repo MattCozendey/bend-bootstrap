@@ -68,23 +68,12 @@ def body.of(i: Maybe<&2, Fc.Info>, -E: D.Env, -k: List<&2, Word(8n)>, kn: Ca.Kno
     case None{}:
       Unit{}
 
-# the frames get the constant v, which is y
-def value.ok(+v: Fl.Val, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, nx: Next(t, o, x, env, r, n), +y: Cd.Val, +dy: R.Is(D.Imm.den(R.Cx.defs(x), v), y), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
-  g: He.Gave(x, 1n+n, y, gs)) -> R.Right(Dr.St{Dr.Run.val{Dr.Sym.imm{v}}, fs, t, Dr.Mode.moved(o)}, x, env):
-  (tb, n1) = nx
-  (went, n2) = n1
-  (tk, pl) = n2
-  (+m, g1) = g
-  (l, g2) = g1
-  (k, hw) = g2
-  (r, (m, St.st.val(Dr.Sym.imm{v}, fs, t, Dr.Mode.moved(o), x, env, r, m, tb, gs, a, y, dy, k, Re.went.later(Dr.Mode.goes(Dr.Mode.moved(o)), x, 1n+n, m, went, l), Ru.held.more(x, m, 0n, 4n, R.Hands(y, gs), hw), tk, pl)))
-
 def const.ok(+k: List<&2, Word(8n)>, +v: Fl.Val, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, nx: Next(t, o, x, env, r, n), +gs: List<&2, Cd.Frame>, +a: St.Below(fs, x, r, gs),
   +k1: {R.Cx.at(x, 1n+n) == Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs) : Cd.Step}, h: Co.Const(D.Env.book(R.Cx.env(x)), k, v, gs)) -> R.Right(Dr.St{Dr.Run.val{Dr.Sym.imm{v}}, fs, t, Dr.Mode.moved(o)}, x, env):
   (+y, h1) = h
   (dn, g) = h1
   (dy, _) = dn
-  value.ok(v, fs, t, o, x, env, r, n, nx, y, dy, gs, a, He.gave(x, 1n+n, Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs), y, gs, k1, g))
+  {\{Tuple: tb => \{Tuple: went => \{Tuple: tk => pl => \{Tuple: +m => \{Tuple: l => \{Tuple: k2 => hw => (r, (m, St.st.val(Dr.Sym.imm{v}, fs, t, Dr.Mode.moved(o), x, env, r, m, tb, gs, a, y, dy, k2, Re.went.later(Dr.Mode.goes(Dr.Mode.moved(o)), x, 1n+n, m, went, l), Ru.held.more(x, m, 0n, 4n, R.Hands(y, gs), hw), tk, pl))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @nx2: Next(t, o, x, env, r, n) -> @g3: He.Gave(x, 1n+n, y, gs) -> R.Right(Dr.St{Dr.Run.val{Dr.Sym.imm{v}}, fs, t, Dr.Mode.moved(o)}, x, env)}(nx, He.gave(x, 1n+n, Cd.Step.jump(Cd.Def.find(R.Cx.defs(x), k), gs), y, gs, k1, g))
 
 # K held the frames
 def jump.held(+x: R.Cx, +n: Nat, +k: List<&2, Word(8n)>, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.jump{k}, xs, gs}} : Cd.Step}) -> R.Held(x, 1n+n, 0n, Sp.Frames.words(gs)):

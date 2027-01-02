@@ -10,6 +10,7 @@ import ./store_loose.bend as Lo
 import ./store_mk.bend as Mk
 import ./store_two.bend as Tw
 import ./store_is.bend as Si
+import ../../../Shared/proofs/split.bend as By
 
 # A pair in parts
 # ===============
@@ -17,12 +18,6 @@ import ./store_is.bend as Si
 # Bits
 # ----
 
-def and_bools(a: Bool, b: Bool, c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 def and_words(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.and(n, a, b), c) == Word.and(n, a, Word.and(n, b, c)) : Word(n)}:
   match n:
@@ -32,7 +27,7 @@ def and_words(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.a
       match a b c:
         case WCon{+x, +a} WCon{+y, +b} WCon{+z, +c}:
           %and_words(p, a, b, c) : {WCon{Bool.and(Bool.and(x, y), z), Word.and(p, Word.and(p, a, b), c)} == WCon{Bool.and(x, Bool.and(y, z)), _} : Word(1n+p)}
-          %and_bools(x, y, z) : {WCon{Bool.and(Bool.and(x, y), z), Word.and(p, Word.and(p, a, b), c)} == WCon{_, Word.and(p, Word.and(p, a, b), c)} : Word(1n+p)}
+          %By.bool(x, a2 => {Bool.and(Bool.and(a2, y), z) == Bool.and(a2, Bool.and(y, z)) : Bool}, {==}, {==}) : {WCon{Bool.and(Bool.and(x, y), z), Word.and(p, Word.and(p, a, b), c)} == WCon{_, Word.and(p, Word.and(p, a, b), c)} : Word(1n+p)}
           {==}
 
 def and_and(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
@@ -74,35 +69,9 @@ def less_lt(+n: U32, +z: U32, nz: {U32.is_zero(n) == False{} : Bool}, h: {U32.is
   %Equal.sym(Bool, U32.is_lt(U32.sub(n, 1), z), Nat.is_lt(p, U32.to_nat(z)), Lo.lt_nat(U32.sub(n, 1), z)) : {_ == True{} : Bool}
   K.lt.pred(p, U32.to_nat(z), (%Gr.pred(n, nz) : {Nat.is_lt(_, U32.to_nat(z)) == True{} : Bool}; Q.lt.nat(n, z, h)))
 
-# The part b of a row
-# -------------------
-
-def not_or(p: Bool, q: Bool, h: {Bool.not(Bool.or(p, q)) == True{} : Bool}) -> {Bool.not(q) == True{} : Bool}:
-  match p:
-    case True{}:
-      K.ff({Bool.not(q) == p : Bool}, h)
-    case False{}:
-      h
-
-def not_or_l(p: Bool, q: Bool, h: {Bool.not(Bool.or(p, q)) == True{} : Bool}) -> {Bool.not(p) == True{} : Bool}:
-  match p:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
-def older_go(k: Bool, +a: U32, +b: U32, +cc: U32, -z: Bool, h: {Bool.and(Bool.or(k, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), z) == True{} : Bool}) -> {Bool.or(k, Bool.not(Mg.Ref.is_new(b))) == True{} : Bool}:
-  match k:
-    case True{}:
-      {==}
-    case False{}:
-      not_or_l(Mg.Ref.is_new(b), Mg.Ref.is_new(cc),
-        (%Tw.new_or(b, cc) : {Bool.not(_) == True{} : Bool};
-         not_or(Mg.Ref.is_new(a), Mg.Ref.is_new(U32.or(b, cc)), (%Tw.new_or(a, U32.or(b, cc)) : {Bool.not(_) == True{} : Bool}; K.and.l(Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc)))), z, h)))))
-
 # no bit 31 in a row says that its part b has none
 def older_b(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>, +a: U32, +b: U32, +cc: U32, -z: Bool, h: {Bool.and(Bool.or(St.Ctx.checks(c), Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), z) == True{} : Bool}) -> St.Older(c, b):
   match kn:
     case Mk.Knows{+k, +e}:
       %e : {Bool.or(_, Bool.not(Mg.Ref.is_new(b))) == True{} : Bool}
-      older_go(k, a, b, cc, z, (%Equal.sym(Bool, k, St.Ctx.checks(c), e) : {Bool.and(Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), z) == True{} : Bool}; h))
+      By.bool(k, k2 => @h4: {Bool.and(Bool.or(k2, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), z) == True{} : Bool} -> {Bool.or(k2, Bool.not(Mg.Ref.is_new(b))) == True{} : Bool}, h4 => {==}, h4 => By.bool(Mg.Ref.is_new(b), p2 => @h3: {Bool.not(Bool.or(p2, Mg.Ref.is_new(cc))) == True{} : Bool} -> {Bool.not(p2) == True{} : Bool}, h3 => h3, h3 => {==})((%Tw.new_or(b, cc) : {Bool.not(_) == True{} : Bool}; By.bool(Mg.Ref.is_new(a), p => @h2: {Bool.not(Bool.or(p, Mg.Ref.is_new(U32.or(b, cc)))) == True{} : Bool} -> {Bool.not(Mg.Ref.is_new(U32.or(b, cc))) == True{} : Bool}, h2 => K.ff({Bool.not(Mg.Ref.is_new(U32.or(b, cc))) == True{} : Bool}, h2), h2 => h2)((%Tw.new_or(a, U32.or(b, cc)) : {Bool.not(_) == True{} : Bool}; K.and.l(Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc)))), z, h4))))))((%Equal.sym(Bool, k, St.Ctx.checks(c), e) : {Bool.and(Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, cc))))), z) == True{} : Bool}; h))

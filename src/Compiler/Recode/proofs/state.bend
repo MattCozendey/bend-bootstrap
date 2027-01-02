@@ -116,20 +116,8 @@ def Writes(v: Maybe<&2, Fl.Atom>) -> Data:
 def There(+q: Vals4, +y: U32) -> Data:
   Hp.Ex(Fl.Val, +o => {Lookv(q, y) == Some{o} : E.Mv()})
 
-# the step of the new code gave w
-def Hit(+v: Maybe<&2, Fl.Atom>, +q: Vals4, +d: Fl.Code, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step) -> Data:
-  Hp.Ex(U32, +y => Hp.Ex(Fl.Val, +w => K.P2({Index(q) == Num(y) : Fl.Val}, K.P2({Res(v, q, y) == Some{w} : E.Mv()}, K.P2(There(q, y), {t == St.At(d, Fl.Val.snoc(g, w), F) : Fl.Step})))))
-
-# it gave nothing: the new code goes as the old one
-def Miss(+v: Maybe<&2, Fl.Atom>, +got: Bool, +q: Vals4, +f: Fl.Code, +zs: Rc.Levels(), +z: Nat, +ks: Rc.Seens(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step) -> Data:
-  Hp.Ex(U32, +y => Hp.Ex(Fl.Val, +g => K.P2({Index(q) == Num(y) : Fl.Val}, K.P2(Gone(got, v, q, y), K.P2(Kn.Inv(zs, z, ks, e, g), {t == St.At(f, g, F) : Fl.Step})))))
-
-# the old code goes wrong: at the index, or when it writes what is no term
-def Bad(+v: Maybe<&2, Fl.Atom>, +q: Vals4) -> Data:
-  Gc.Alt({E.Val.is_num(Index(q)) == False{} : Bool}, K.P2(Writes(v), K.P2({Fl.Val.is_term(Written(q)) == False{} : Bool}, Hp.Ex(U32, +y => K.P2({Index(q) == Num(y) : Fl.Val}, There(q, y))))))
-
 def Out(+v: Maybe<&2, Fl.Atom>, +got: Bool, +q: Vals4, +d: Fl.Code, +f: Fl.Code, +zs: Rc.Levels(), +z: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step) -> Data:
-  Gc.Alt(Hit(v, q, d, g, F, t), Gc.Alt(Miss(v, got, q, f, zs, z, ks, e, F, t), Bad(v, q)))
+  Gc.Alt(Hp.Ex(U32, +y => Hp.Ex(Fl.Val, +w => K.P2({Index(q) == Num(y) : Fl.Val}, K.P2({Res(v, q, y) == Some{w} : E.Mv()}, K.P2(There(q, y), {t == St.At(d, Fl.Val.snoc(g, w), F) : Fl.Step}))))), Gc.Alt(Hp.Ex(U32, +y2 => Hp.Ex(Fl.Val, +g2 => K.P2({Index(q) == Num(y2) : Fl.Val}, K.P2(Gone(got, v, q, y2), K.P2(Kn.Inv(zs, z, ks, e, g2), {t == St.At(f, g2, F) : Fl.Step}))))), Gc.Alt({E.Val.is_num(Index(q)) == False{} : Bool}, K.P2(Writes(v), K.P2({Fl.Val.is_term(Written(q)) == False{} : Bool}, Hp.Ex(U32, +y3 => K.P2({Index(q) == Num(y3) : Fl.Val}, There(q, y3))))))))
 
 def Wrapped(w: Rc.Wrap, +d: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step) -> Data:
   match w:

@@ -16,6 +16,7 @@ import ./solver_check.bend as Ck
 import ./part_piece.bend as Pi
 import ./edit_refs.bend as R
 import ./edit_left.bend as Lf
+import ../../../Shared/proofs/split.bend as By
 
 # Less of a book
 # ==============
@@ -33,31 +34,13 @@ def stays_more(+j: R.Name(), +more: R.Names(), -gone: Lf.Gone(), +k: R.Name(), x
     case Stays{h, g}:
       Stays{(%Equal.sym(Bool, Th.Names.has(more, k), True{}, h) : {Bool.or(Sd.Name.is_eq(j, k), _) == True{} : Bool}; K.or.t(Sd.Name.is_eq(j, k))), g}
 
-def out_first(b: Bool, +j: R.Name(), +more: R.Names(), +gone: Lf.Gone(), +k: R.Name(), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, em: {Y.Marks.has(j, gone) == False{} : Bool}, h: {Bool.or(b, Th.Names.has(E.Names.out(more, gone), k)) == True{} : Bool},
-  ih: {Th.Names.has(E.Names.out(more, gone), k) == True{} : Bool} -> Stays<more, gone, k>) -> Stays<Con{j, more}, gone, k>:
-  match b:
-    case True{}:
-      Stays{
-        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Bool.or(_, Th.Names.has(more, k)) == b : Bool}; {==}),
-        (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, gone) == False{} : Bool}; em)}
-    case False{}:
-      stays_more(j, more, gone, k, ih(h))
-
-def out_look(m: Bool, +j: R.Name(), +more: R.Names(), +gone: Lf.Gone(), +k: R.Name(), em: {Y.Marks.has(j, gone) == m : Bool}, h: {Th.Names.has(E.Names.out.if(m, j, E.Names.out(more, gone)), k) == True{} : Bool},
-  ih: {Th.Names.has(E.Names.out(more, gone), k) == True{} : Bool} -> Stays<more, gone, k>) -> Stays<Con{j, more}, gone, k>:
-  match m:
-    case True{}:
-      stays_more(j, more, gone, k, ih(h))
-    case False{}:
-      out_first(Sd.Name.is_eq(j, k), j, more, gone, k, {==}, em, h, ih)
-
 # a name of the rest is one of ks that did not go
 def out_in(ks: R.Names(), +gone: Lf.Gone(), +k: R.Name(), h: {Th.Names.has(E.Names.out(ks, gone), k) == True{} : Bool}) -> Stays<ks, gone, k>:
   match ks:
     case Nil{}:
       K.ff(Stays<ks, gone, k>, h)
     case Con{+j, +more}:
-      out_look(Y.Marks.has(j, gone), j, more, gone, k, {==}, h, x => out_in(more, gone, k, x))
+      By.bool.of(Y.Marks.has(j, gone), m => @h3: {Th.Names.has(E.Names.out.if(m, j, E.Names.out(more, gone)), k) == True{} : Bool} -> Stays<Con{j, more}, gone, k>, em => h3 => stays_more(j, more, gone, k, out_in(more, gone, k, h3)), em => h3 => By.bool.of(Sd.Name.is_eq(j, k), b => @h2: {Bool.or(b, Th.Names.has(E.Names.out(more, gone), k)) == True{} : Bool} -> Stays<Con{j, more}, gone, k>, +eb => h2 => Stays{ (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(more, k)) == True{} : Bool}; {==}), (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, gone) == False{} : Bool}; em)}, +eb => h2 => stays_more(j, more, gone, k, out_in(more, gone, k, h2)))(h3))(h)
 
 def out_kept(-ks: R.Names(), -gone: Lf.Gone(), -k: R.Name(), x: Stays<ks, gone, k>) -> {Th.Names.has(ks, k) == True{} : Bool}:
   match x:
@@ -100,20 +83,11 @@ def stays_not(-ks: R.Names(), -gone: Lf.Gone(), -k: R.Name(), x: Stays<ks, gone,
     case Stays{_, g}:
       g
 
-def less_within_step(m: Bool, +ks: R.Names(), +gone: Lf.Gone(), +k: R.Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, -a: Defs(), em: {Th.Names.has(E.Names.out(ks, gone), k) == m : Bool}, x: Lf.Stay<gone, Bk.Def{k, T, v, o}, Lf.Clean(gone, Bk.Def{k, T, v, o})>,
-  wT: R.Within(T, ks), wv: R.Within(v, ks), ih: {Sl.Defs.within(a, E.Names.out(ks, gone)) == True{} : Bool}) -> {Sl.Defs.within(D.Defs.keep.if(m, Bk.Def{k, T, v, o}, a), E.Names.out(ks, gone)) == True{} : Bool}:
-  match m:
-    case True{}:
-      Pi.three(Sl.Term.within(T, E.Names.out(ks, gone)), Sl.Term.within(v, E.Names.out(ks, gone)), Sl.Defs.within(a, E.Names.out(ks, gone)), clean_pair(k, T, v, o, gone, ks, stays_not(ks, gone, k, out_in(ks, gone, k, em)), x, wT, wv), ih)
-    case False{}:
-      ih
-
 # what stays names only what stays
 def less_within(ds: Defs(), +ks: R.Names(), +gone: Lf.Gone(), +w: {Sl.Defs.within(ds, ks) == True{} : Bool}, x: Sp.Every(Bk.Def, ds, d => Lf.Stay<gone, d, Lf.Clean(gone, d)>)) -> {Sl.Defs.within(D.Defs.keep(ds, E.Names.out(ks, gone)), E.Names.out(ks, gone)) == True{} : Bool}:
   match ds x:
     case Nil{} _:
       {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Sp.And{a, b}:
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Sp.And{a, +b}:
       +l = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), w)
-      less_within_step(Th.Names.has(E.Names.out(ks, gone), k), ks, gone, k, T, v, o, D.Defs.keep(rest, E.Names.out(ks, gone)), {==}, a, K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l),
-        less_within(rest, ks, gone, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), w), b))
+      By.bool.of(Th.Names.has(E.Names.out(ks, gone), k), m => {Sl.Defs.within(D.Defs.keep.if(m, Bk.Def{k, T, v, o}, D.Defs.keep(rest, E.Names.out(ks, gone))), E.Names.out(ks, gone)) == True{} : Bool}, em => Pi.three(Sl.Term.within(T, E.Names.out(ks, gone)), Sl.Term.within(v, E.Names.out(ks, gone)), Sl.Defs.within(D.Defs.keep(rest, E.Names.out(ks, gone)), E.Names.out(ks, gone)), clean_pair(k, T, v, o, gone, ks, stays_not(ks, gone, k, out_in(ks, gone, k, em)), a, K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)), less_within(rest, ks, gone, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), w), b)), em => less_within(rest, ks, gone, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), w), b))

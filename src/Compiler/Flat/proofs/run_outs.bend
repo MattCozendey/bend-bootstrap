@@ -39,16 +39,8 @@ def OutK(o: Nv.Out, -kd: List<&2, Cd.Def>, -ps: List<&2, Nv.Pend>, -me: Maybe<&2
 def value.k(-s: List<&2, Bool>, -c: Cd.Code, -kd: List<&2, Cd.Def>, -ps: List<&2, Nv.Pend>, -me: Maybe<&2, List<&2, Word(8n)>>, g: K.True(M.good(s)), +k: Fits(c, kd, C.Env(s, ps, me))) -> OutK(Nv.Out.value(s, c), kd, ps, me):
   (g, (k, (k, Unit{})))
 
-# the thunk of a code that runs captures its environment list
-def thunk.of(+s: List<&2, Bool>, +c: Cd.Code, +kd: List<&2, Cd.Def>, h: Sigma<&2, &2, K.Sh, h => K.P2({K.Sh.held(Some{M.Wk(s)}) == Some{h} : Maybe<&2, K.Sh>}, L.Le(M.Wk(s), h))>, k: Fits(c, kd, C.E1(s))) ->
-  K.Kd(Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(s), False{}):
-  (+y, (i, l)) = h
-  (gc, kc) = k
-  C.one.held(Nv.Atom.e(), kd, C.E1(s), M.Wk(s), y, vs => K.P4({False{} == False{} : Bool}, K.Last(Cd.Code.ret{Cd.Atom.loc{1n}}, 1n), K.False(Ps.Code.gives(c)), K.Kd(c, kd, vs, False{})), {==}, i,
-    ({==}, ({==}, (gc, Mo.mono(c, kd, [M.Wk(s)], [y], False{}, (l, Unit{}), kc)))))
-
 def thunk.k(+s: List<&2, Bool>, +c: Cd.Code, +kd: List<&2, Cd.Def>, g: K.True(M.good(s)), k: Fits(c, kd, C.E1(s))) -> Fits(Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(s)):
-  ({==}, thunk.of(s, c, kd, M.held.wk(s, M.Wk(s), g, L.le.refl(M.Wk(s))), k))
+  ({==}, {\{Tuple: +y => \{Tuple: i => l => \{Tuple: gc => kc => C.one.held(Nv.Atom.e(), kd, C.E1(s), M.Wk(s), y, vs => K.P4({False{} == False{} : Bool}, K.Last(Cd.Code.ret{Cd.Atom.loc{1n}}, 1n), K.False(Ps.Code.gives(c)), K.Kd(c, kd, vs, False{})), {==}, i, ({==}, ({==}, (gc, Mo.mono(c, kd, [M.Wk(s)], [y], False{}, (l, Unit{}), kc))))); \{}}; \{}}; \{}} : @h2: Sigma<&2, &2, K.Sh, h2 => K.P2({K.Sh.held(Some{M.Wk(s)}) == Some{h2} : Maybe<&2, K.Sh>}, L.Le(M.Wk(s), h2))> -> @k2: Fits(c, kd, C.E1(s)) -> K.Kd(Cd.Code.exp{c, [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(s), False{})}(M.held.wk(s, M.Wk(s), g, L.le.refl(M.Wk(s))), k))
 
 def run.k(+s: List<&2, Bool>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +g: K.True(M.good(s)), +k: Fits(c, kd, C.E1(s))) -> OutK(Nv.Out.run(s, c), kd, Nil{}, None{}):
   (g, (k, (thunk.k(s, c, kd, g, k), Unit{})))
@@ -94,64 +86,41 @@ def two.size(rest: List<&2, Nv.Pend>, -t: Bool) -> L.Le(K.Sh.list{C.cnt(Con{Nv.P
     case Con{+d, +r}:
       ({==}, ({==}, W.le.refl(C.cnt(rest))))
 
-def tr.two(+t: Bool, +rest: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>,
-  he: O.Ex(ops, kd, X0, X), +hn: {K.Shs.length(X) == n : Nat}, hp: O.As(p, kd, X, K.Sh.list{C.cnt(Con{Nv.Pend.two{t}, rest})})) ->
-  O.Tr(kd, X0, X, Nv.Pend.args.ops(Con{Nv.Pend.two{t}, rest}, p, n, ops), K.Sh.list{2n+C.cnt(Con{Nv.Pend.arg{t}, rest})}):
-  +k = C.cnt(Con{Nv.Pend.two{t}, rest})
-  +T = {K.Sh.term{} : K.Sh}
-  +S1 = {K.Sh.list{Ps.Nat.less(k)} : K.Sh}
-  +S5 = {K.Sh.con{T, S1} : K.Sh}
-  +S6 = {K.Sh.con{K.Sh.lab{Cd.Name.quan(False{})}, S5} : K.Sh}
-  +S7 = {K.Sh.con{T, S6} : K.Sh}
-  +S8 = {K.Sh.con{T, S7} : K.Sh}
-  +V1 = {[T, S1] : List<&2, K.Sh>}
-  +V2 = {[T, S1, T, T, T] : List<&2, K.Sh>}
-  +V5 = {[T, S1, T, T, T, S5] : List<&2, K.Sh>}
-  +V6 = {[T, S1, T, T, T, S5, S6] : List<&2, K.Sh>}
-  +V7 = {[T, S1, T, T, T, S5, S6, S7] : List<&2, K.Sh>}
-  +V8 = {[T, S1, T, T, T, S5, S6, S7, S8] : List<&2, K.Sh>}
-  +e1 = {(X, (he, (k, (hp, {==})))) : O.Ex(Con{Nv.Op.open{p}, ops}, kd, X0, K.Shs.append(X, V1))}
-  +e2 = {(K.Shs.append(X, V1), (e1, (O.at.new(X, V1, 0n, n, T, hn, {==}), O.app.assoc(X, V1, K.Shs.terms(3n))))) : O.Ex(Con{Nv.Op.unpair{Cd.Atom.loc{n}}, Con{Nv.Op.open{p}, ops}}, kd, X0, K.Shs.append(X, V2))}
-  +o3 = {Con{Nv.Op.con{Cd.Atom.loc{4n+n}, Cd.Atom.loc{1n+n}}, Con{Nv.Op.unpair{Cd.Atom.loc{n}}, Con{Nv.Op.open{p}, ops}}} : List<&2, Nv.Op>}
-  +e3 = {(K.Shs.append(X, V2), (e2, (T, (S1, ((O.at.new(X, V2, 4n, n, T, hn, {==}), {==}), (O.at.new(X, V2, 1n, n, S1, hn, {==}), ({==}, O.app.assoc(X, V2, [S5])))))))) : O.Ex(o3, kd, X0, K.Shs.append(X, V5))}
-  +o4 = {Con{Nv.Op.con{Nv.Atom.flag(False{}), Cd.Atom.loc{5n+n}}, o3} : List<&2, Nv.Op>}
-  +e4 = {(K.Shs.append(X, V5), (e3, (K.Sh.lab{Cd.Name.quan(False{})}, (S5, (({==}, {==}), (O.at.new(X, V5, 5n, n, S5, hn, {==}), ({==}, O.app.assoc(X, V5, [S6])))))))) : O.Ex(o4, kd, X0, K.Shs.append(X, V6))}
-  +o5 = {Con{Nv.Op.con{Cd.Atom.loc{3n+n}, Cd.Atom.loc{6n+n}}, o4} : List<&2, Nv.Op>}
-  +e5 = {(K.Shs.append(X, V6), (e4, (T, (S6, ((O.at.new(X, V6, 3n, n, T, hn, {==}), {==}), (O.at.new(X, V6, 6n, n, S6, hn, {==}), ({==}, O.app.assoc(X, V6, [S7])))))))) : O.Ex(o5, kd, X0, K.Shs.append(X, V7))}
-  (K.Shs.append(X, V8), ((K.Shs.append(X, V7), (e5, (T, (S7, ((O.at.new(X, V7, 2n, n, T, hn, {==}), {==}), (O.at.new(X, V7, 7n, n, S7, hn, {==}), ({==}, O.app.assoc(X, V7, [S8])))))))),
-    ((V8, {==}), ((S8, (O.at.new(X, V8, 8n, n, S8, hn, {==}), ({==}, ({==}, two.size(rest, t))))), O.len.app(X, V8, n, hn)))))
-
 # the pending list of the arguments ps, with no pair in one entry
 def tr.args(ps: List<&2, Nv.Pend>, +kd: List<&2, Cd.Def>, +p: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>,
-  he: O.Ex(ops, kd, X0, X), hn: {K.Shs.length(X) == n : Nat}, hp: O.As(p, kd, X, K.Sh.list{C.cnt(ps)})) -> O.Tr(kd, X0, X, Nv.Pend.args.ops(ps, p, n, ops), K.Sh.list{C.cnt(Nv.Pend.args(ps))}):
+  he: O.Ex(ops, kd, X0, X), +hn: {K.Shs.length(X) == n : Nat}, hp: O.As(p, kd, X, K.Sh.list{C.cnt(ps)})) -> O.Tr(kd, X0, X, Nv.Pend.args.ops(ps, p, n, ops), K.Sh.list{C.cnt(Nv.Pend.args(ps))}):
   match ps:
     case Nil{}:
       (X, (he, (O.ext.refl(X), ((K.Sh.list{0n}, (hp, {==})), hn))))
     case Con{Nv.Pend.arg{+t}, +rest}:
       (X, (he, (O.ext.refl(X), ((K.Sh.list{C.cnt(ps)}, (hp, W.le.refl(C.cnt(ps)))), hn))))
     case Con{Nv.Pend.two{+t}, +rest}:
-      tr.two(t, rest, kd, p, n, ops, X0, X, he, hn, hp)
+      +k = C.cnt(Con{Nv.Pend.two{t}, rest})
+      +T = {K.Sh.term{} : K.Sh}
+      +S1 = {K.Sh.list{Ps.Nat.less(k)} : K.Sh}
+      +S5 = {K.Sh.con{T, S1} : K.Sh}
+      +S6 = {K.Sh.con{K.Sh.lab{Cd.Name.quan(False{})}, S5} : K.Sh}
+      +S7 = {K.Sh.con{T, S6} : K.Sh}
+      +S8 = {K.Sh.con{T, S7} : K.Sh}
+      +V1 = {[T, S1] : List<&2, K.Sh>}
+      +V2 = {[T, S1, T, T, T] : List<&2, K.Sh>}
+      +V5 = {[T, S1, T, T, T, S5] : List<&2, K.Sh>}
+      +V6 = {[T, S1, T, T, T, S5, S6] : List<&2, K.Sh>}
+      +V7 = {[T, S1, T, T, T, S5, S6, S7] : List<&2, K.Sh>}
+      +V8 = {[T, S1, T, T, T, S5, S6, S7, S8] : List<&2, K.Sh>}
+      +e1 = {(X, (he, (k, (hp, {==})))) : O.Ex(Con{Nv.Op.open{p}, ops}, kd, X0, K.Shs.append(X, V1))}
+      +e2 = {(K.Shs.append(X, V1), (e1, (O.at.new(X, V1, 0n, n, T, hn, {==}), O.app.assoc(X, V1, K.Shs.terms(3n))))) : O.Ex(Con{Nv.Op.unpair{Cd.Atom.loc{n}}, Con{Nv.Op.open{p}, ops}}, kd, X0, K.Shs.append(X, V2))}
+      +o3 = {Con{Nv.Op.con{Cd.Atom.loc{4n+n}, Cd.Atom.loc{1n+n}}, Con{Nv.Op.unpair{Cd.Atom.loc{n}}, Con{Nv.Op.open{p}, ops}}} : List<&2, Nv.Op>}
+      +e3 = {(K.Shs.append(X, V2), (e2, (T, (S1, ((O.at.new(X, V2, 4n, n, T, hn, {==}), {==}), (O.at.new(X, V2, 1n, n, S1, hn, {==}), ({==}, O.app.assoc(X, V2, [S5])))))))) : O.Ex(o3, kd, X0, K.Shs.append(X, V5))}
+      +o4 = {Con{Nv.Op.con{Nv.Atom.flag(False{}), Cd.Atom.loc{5n+n}}, o3} : List<&2, Nv.Op>}
+      +e4 = {(K.Shs.append(X, V5), (e3, (K.Sh.lab{Cd.Name.quan(False{})}, (S5, (({==}, {==}), (O.at.new(X, V5, 5n, n, S5, hn, {==}), ({==}, O.app.assoc(X, V5, [S6])))))))) : O.Ex(o4, kd, X0, K.Shs.append(X, V6))}
+      +o5 = {Con{Nv.Op.con{Cd.Atom.loc{3n+n}, Cd.Atom.loc{6n+n}}, o4} : List<&2, Nv.Op>}
+      +e5 = {(K.Shs.append(X, V6), (e4, (T, (S6, ((O.at.new(X, V6, 3n, n, T, hn, {==}), {==}), (O.at.new(X, V6, 6n, n, S6, hn, {==}), ({==}, O.app.assoc(X, V6, [S7])))))))) : O.Ex(o5, kd, X0, K.Shs.append(X, V7))}
+      (K.Shs.append(X, V8), ((K.Shs.append(X, V7), (e5, (T, (S7, ((O.at.new(X, V7, 2n, n, T, hn, {==}), {==}), (O.at.new(X, V7, 7n, n, S7, hn, {==}), ({==}, O.app.assoc(X, V7, [S8])))))))), ((V8, {==}), ((S8, (O.at.new(X, V8, 8n, n, S8, hn, {==}), ({==}, ({==}, two.size(rest, t))))), O.len.app(X, V8, n, hn)))))
     case Con{Nv.Pend.field{+t}, +rest}:
       (X, (he, (O.ext.refl(X), ((K.Sh.list{C.cnt(ps)}, (hp, W.le.refl(C.cnt(ps)))), hn))))
     case Con{Nv.Pend.fields{+m, +t}, +rest}:
       (X, (he, (O.ext.refl(X), ((K.Sh.list{C.cnt(ps)}, (hp, W.le.refl(C.cnt(ps)))), hn))))
-
-# Terms that take no argument apart
-# ---------------------------------
-
-# arguments that wait are a list with a value
-def args.some(d: Nv.Pend, rest: List<&2, Nv.Pend>, h: Plain(Con{d, rest})) -> W.Le(1n, C.cnt(Nv.Pend.args(Con{d, rest}))):
-  match d rest:
-    case Nv.Pend.arg{_} Nil{}:
-      {==}
-    case Nv.Pend.arg{_} Con{+e, +r}:
-      W.le.zero(1n+C.cnt(rest))
-    case Nv.Pend.two{+t} +r:
-      W.le.zero(1n+C.cnt(Con{Nv.Pend.arg{t}, r}))
-    case Nv.Pend.field{_} +r:
-      Empty.absurd(W.Le(1n, C.cnt(Con{d, r})), h)
-    case Nv.Pend.fields{_, _} +r:
-      Empty.absurd(W.Le(1n, C.cnt(Con{d, r})), h)
 
 def leaf.push(+t: Bool, +c: Cd.Code, +p: Cd.Atom, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sh>, +s: List<&2, Bool>, +m: Nat, +hm: W.Le(1n, m), hp: O.Sees(p, kd, X, K.Sh.list{m}), he: O.Sees(Nv.Atom.e(), kd, X, M.Wk(s)), k: Fits(c, kd, C.E1(s))) ->
   K.Kd(Cd.Code.push{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, kd, X, False{}):
@@ -170,23 +139,11 @@ def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X0: List<&
       +d = {Cd.Code.push{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}} : Cd.Code}
       (C.gives.ops(ops, d, Unit{}), O.ex.kd(ops, kd, X0, X, d, False{}, hx, leaf.push(t, c, p, kd, X, s, m, hm, ha, (M.Wk(s), (O.as.ext(Nv.Atom.e(), kd, X0, X, M.Wk(s), x, he), L.le.refl(M.Wk(s)))), k)))
 
-def leaf.kd(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, h: Plain(ps), k: Fits(c, kd, C.E1(s))) -> Fits(Nv.Pend.leaf(ps, me, c), kd, C.Env(s, ps, me)):
-  match ps me:
-    case Nil{} None{}:
-      k
-    case Nil{} Some{+n}:
-      (gc, kc) = k
-      (gc, C.cut.one(Nv.Atom.e(), c, kd, C.E3(s, ps, me), M.Wk(s), False{}, (M.Wk(s), ({==}, L.le.refl(M.Wk(s)))), kc))
-    case Con{+d, +rest} +m:
-      +X = C.E3(s, ps, m)
-      leaf.of(Nv.Pend.args.ops(ps, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ps), c, kd, X, s, C.cnt(Nv.Pend.args(ps)), args.some(d, rest, h),
-        tr.args(ps, kd, Nv.Atom.p(), 3n, Nil{}, X, X, {==}, {==}, {==}), {==}, k)
-
 def leaf.with(+ps: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, +kd: List<&2, Cd.Def>, hp: Plain(ps), h: OutK(o, kd, Nil{}, None{})) -> OutK(Nv.Out.leaf.with(ps, me, o), kd, ps, me):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
       (g, (k, _)) = h
-      value.k(s, Nv.Pend.leaf(ps, me, c), kd, ps, me, g, leaf.kd(ps, me, c, kd, s, hp, k))
+      value.k(s, Nv.Pend.leaf(ps, me, c), kd, ps, me, g, {\{Nil: \{None: h3 => k2 => k2; \{Some: +n => h3 => \{Tuple: gc => kc => (gc, C.cut.one(Nv.Atom.e(), c, kd, C.E3(s, Nil{}, Some{n}), M.Wk(s), False{}, (M.Wk(s), ({==}, L.le.refl(M.Wk(s)))), kc)); \{}}; \{}}}; \{Con: +d => +rest => +m => h3 => k2 => (+X = C.E3(s, Con{d, rest}, m); leaf.of(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{d, rest}), c, kd, X, s, C.cnt(Nv.Pend.args(Con{d, rest})), {\{Nv.Pend.arg: _ => \{Nil: h2 => {==}; \{Con: +e => +r => h2 => W.le.zero(1n+C.cnt(Con{e, r})); \{}}}; \{Nv.Pend.two: +t => +r => h2 => W.le.zero(1n+C.cnt(Con{Nv.Pend.arg{t}, r})); \{Nv.Pend.field: +w197 => +r => h2 => Empty.absurd(W.Le(1n, C.cnt(Con{Nv.Pend.field{w197}, r})), h2); \{Nv.Pend.fields: +w198 => +w199 => +r => h2 => Empty.absurd(W.Le(1n, C.cnt(Con{Nv.Pend.fields{w198, w199}, r})), h2); \{}}}}} : @d2: Nv.Pend -> @rest2: List<&2, Nv.Pend> -> @h2: Plain(Con{d2, rest2}) -> W.Le(1n, C.cnt(Nv.Pend.args(Con{d2, rest2})))}(d, rest, h3), tr.args(Con{d, rest}, kd, Nv.Atom.p(), 3n, Nil{}, X, X, {==}, {==}, {==}), {==}, k2)); \{}}} : @ps2: List<&2, Nv.Pend> -> @me2: Maybe<&2, List<&2, Word(8n)>> -> @h3: Plain(ps2) -> @k2: Fits(c, kd, C.E1(s)) -> Fits(Nv.Pend.leaf(ps2, me2, c), kd, C.Env(s, ps2, me2))}(ps, me, hp, k))
 
 # LEMMA: a term that takes no argument apart, with the arguments ps
 def leaf.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, +kd: List<&2, Cd.Def>, hp: Plain(ps), h: OutK(o, kd, Nil{}, None{})) -> OutK(Nv.Out.leaf(ps, me, o), kd, ps, me):
@@ -209,21 +166,12 @@ def IsFun(me: Maybe<&2, List<&2, Word(8n)>>, -kd: List<&2, Cd.Def>) -> Data:
     case None{}:
       Unit
 
-def fun.clo(+dead: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>, +s: List<&2, Bool>, h: Sigma<&2, &2, K.Sh, h => K.P2({K.Sh.held(Some{M.Wk(s)}) == Some{h} : Maybe<&2, K.Sh>}, L.Le(M.Wk(s), h))>,
-  k: Fits(c, kd, C.E3(s, [Nv.Pend.arg{False{}}], None{}))) -> K.Kd(Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(s), False{}):
-  (+y, (i, l)) = h
-  (gc, kc) = k
-  +N0 = {K.Sh.nil{} : K.Sh}
-  +S = {K.Sh.con{K.Sh.lab{Cd.Name.quan(dead)}, K.Sh.con{K.Sh.term{}, N0}} : K.Sh}
-  C.one.held(Nv.Atom.e(), kd, C.E1(s), M.Wk(s), y, vs => K.P4({False{} == False{} : Bool}, K.Last(Cd.Code.ret{Cd.Atom.loc{1n}}, 1n), K.False(Ps.Code.gives(Nv.Fun.code(dead, c))), K.Kd(Nv.Fun.code(dead, c), kd, K.Shs.append(vs, [K.Sh.term{}]), False{})), {==}, i,
-    ({==}, ({==}, (gc, ({==}, ({==}, ({==}, ({==}, Mo.mono(c, kd, C.E3(s, [Nv.Pend.arg{False{}}], None{}), [y, S, N0], False{}, (l, (({==}, ({==}, {==})), ({==}, Unit{}))), kc)))))))))
-
 # LEMMA: a term that takes an argument, from the code of its body
 def fun.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +dead: Bool, +s: List<&2, Bool>, +c: Cd.Code, +kd: List<&2, Cd.Def>, hm: IsFun(me, kd), +hs: K.True(M.good(s)), k: Fits(c, kd, C.Env(s, Nv.Pend.some(ps), me))) ->
   OutK(Nv.Fun.out(ps, me, dead, s, c), kd, ps, me):
   match ps me:
     case Nil{} None{}:
-      value.k(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, ps, me, hs, ({==}, fun.clo(dead, c, kd, s, M.held.wk(s, M.Wk(s), hs, L.le.refl(M.Wk(s))), k)))
+      value.k(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, ps, me, hs, ({==}, {\{Tuple: +y => \{Tuple: i => l => \{Tuple: gc2 => kc2 => (+N0 = {K.Sh.nil{} : K.Sh}; +S = {K.Sh.con{K.Sh.lab{Cd.Name.quan(dead)}, K.Sh.con{K.Sh.term{}, N0}} : K.Sh}; C.one.held(Nv.Atom.e(), kd, C.E1(s), M.Wk(s), y, vs => K.P4({False{} == False{} : Bool}, K.Last(Cd.Code.ret{Cd.Atom.loc{1n}}, 1n), K.False(Ps.Code.gives(Nv.Fun.code(dead, c))), K.Kd(Nv.Fun.code(dead, c), kd, K.Shs.append(vs, [K.Sh.term{}]), False{})), {==}, i, ({==}, ({==}, (gc2, ({==}, ({==}, ({==}, ({==}, Mo.mono(c, kd, C.E3(s, [Nv.Pend.arg{False{}}], None{}), [y, S, N0], False{}, (l, (({==}, ({==}, {==})), ({==}, Unit{}))), kc2)))))))))); \{}}; \{}}; \{}} : @h2: Sigma<&2, &2, K.Sh, h2 => K.P2({K.Sh.held(Some{M.Wk(s)}) == Some{h2} : Maybe<&2, K.Sh>}, L.Le(M.Wk(s), h2))> -> @k2: Fits(c, kd, C.E3(s, [Nv.Pend.arg{False{}}], None{})) -> K.Kd(Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(s), False{})}(M.held.wk(s, M.Wk(s), hs, L.le.refl(M.Wk(s))), k)))
     case Nil{} Some{+n}:
       (gc, kc) = k
       value.k(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{n, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, kd, ps, me, hs, ({==}, (kc, ({==}, (hm, ({==}, {==}))))))

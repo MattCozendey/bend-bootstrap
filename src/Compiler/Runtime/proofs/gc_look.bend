@@ -25,6 +25,7 @@ import ./gc_move.bend as Mv
 import ./gc_soon.bend as So
 import ./gc_inv.bend as In
 import ./gc_fresh.bend as Fr
+import ../../../Shared/proofs/split.bend as By
 
 # The machine around a scan
 # -------------------------
@@ -52,14 +53,9 @@ def Env.state(v: Env, z: In.Zone, m: List<&2, Nt.Wd>, top: Nat) -> Nt.State:
     case Env{hp, lim, full, en, next, +g, _, _} In.Zone{lo, hi, _, _, _, _, _, _, _}:
       Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g)
 
-def Env.fs(v: Env) -> List<&2, Nt.Fun>:
-  match v:
-    case Env{_, _, _, _, _, _, fs, _}:
-      fs
-
 # a call of the runtime's function u with one word
 def Env.call(+v: Env, +z: In.Zone, +u: Nat, +k: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +top: Nat) -> Nt.Res:
-  Sp.Fn.run(k, Nt.Fn.rt{u}, [w], Env.state(v, z, m, top), Env.fs(v))
+  Sp.Fn.run(k, Nt.Fn.rt{u}, [w], Env.state(v, z, m, top), {\{Env: _ => _ => _ => _ => _ => _ => fs => _ => fs; \{}} : @v2: Env -> List<&2, Nt.Fun>}(v))
 
 # Cases
 # -----
@@ -110,11 +106,6 @@ def soon.of(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns
     case In.Zone{_, _, _, _, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{s, _}}}}:
       s
 
-def cells.of(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs})) -> Mk.Cells(In.Zone.new(z), m, h, ns):
-  match z inv:
-    case In.Zone{_, _, _, _, _, _, _, _, _} Tuple{c, _}:
-      c
-
 def list.of(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs})) -> Sp.Holds.list(q, h, In.Zone.new(z), In.Zone.old(z), i):
   match z inv:
     case In.Zone{_, _, _, _, _, _, _, _, _} Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{hq, _}}}}}}}}}}}:
@@ -138,21 +129,13 @@ def Wd.adr(w: Nt.Wd) -> Nat:
     case _:
       0n
 
-# a word that does not point between lo and hi has not moved
-def not.early(+lo: Nat, +hi: Nat, +a: Nat, still: Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a)), from: Sp.Le(lo, a), to: Sp.Le(1n+a, hi)) -> Empty:
-  match still:
-    case Inl{h}:
-      K.ff(Empty, L.le([a], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (K.le.trans(1n+a, lo, a, h, from), {==})))
-    case Inr{h}:
-      K.ff(Empty, L.le([a], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (K.le.trans(1n+a, hi, a, to, h), {==})))
-
 def waits.still(e: Bool, +lo: Nat, +hi: Nat, -f: List<&2, Nt.Wd>, -w: Nt.Wd, -v: Nt.Wd, still: Hd.Still(lo, hi, w), s: So.Waits(e, lo, hi, f, w, v)) -> {v == w : Nt.Wd}:
   match e:
     case False{}:
       s
     case True{}:
       (+t, (+d, (+a, (+b, (+o, (g, (_, (_, (from, to))))))))) = s
-      Empty.absurd({v == w : Nt.Wd}, not.early(lo, hi, a, (%g : Hd.Still(lo, hi, _); still), from, to))
+      Empty.absurd({v == w : Nt.Wd}, {\{Inl: h => K.ff(Empty, L.le([a], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (K.le.trans(1n+a, lo, a, h, from), {==}))); \{Inr: h => K.ff(Empty, L.le([a], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (K.le.trans(1n+a, hi, a, to, h), {==}))); \{}}} : @still2: Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a)) -> Empty}((%g : Hd.Still(lo, hi, _); still)))
 
 # what a word that waits holds
 def same.at(+z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), still: Hd.Still(In.Zone.lo(z), In.Zone.hi(z), Nt.Mem.get(h, Nat.add(c, i)))) -> {Nt.Mem.get(m, Nat.add(c, i)) == Nt.Mem.get(h, Nat.add(c, i)) : Nt.Wd}:
@@ -169,38 +152,13 @@ def moved.early(z: In.Zone, -m: List<&2, Nt.Wd>, -w: Nt.Wd, -v: Nt.Wd, e: So.Ear
     case In.Zone{_, _, _, _, _, _, _, _, _}:
       Inr{e}
 
-def out.still(z: In.Zone, -t: Nt.Cell, -d: Bool, -u: Bool, -a: Nat, o: In.Zone.out(z, a)) -> Hd.Still(In.Zone.lo(z), In.Zone.hi(z), Nt.Wd.ptr{t, d, a, u}):
-  match z:
-    case In.Zone{_, _, _, _, _, _, _, _, _}:
-      o
-
-def look.leaf(+z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +plain: {Sp.Wd.is_plain(Nt.Mem.get(h, Nat.add(c, i))) == True{} : Bool}) -> Plain(z, h, m, Nat.add(c, i)):
-  +w = Nt.Mem.get(h, Nat.add(c, i))
-  +v = Nt.Mem.get(m, Nat.add(c, i))
-  +pl = Hd.plain.still(In.Zone.lo(z), In.Zone.hi(z), w, plain)
-  +still = K.p2.snd({Nt.Test.run(Nt.Test.ptr{}, w, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.Still(In.Zone.lo(z), In.Zone.hi(z), w), pl)
-  +e = same.at(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, still)
-  ((%Equal.sym(Nt.Wd, v, w, e) : {Nt.Test.run(Nt.Test.ptr{}, _, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}; K.p2.fst({Nt.Test.run(Nt.Test.ptr{}, w, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.Still(In.Zone.lo(z), In.Zone.hi(z), w), pl)
-      : {Nt.Test.run(Nt.Test.ptr{}, v, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}), moved.still(z, m, w, v, e, still))
-
 # a pointer to a cell that stays
 def look.out(+z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, two: Sp.And(In.Zone.out(z, a), Sp.Le(a, top))) -> Out(z, h, m, top, Nat.add(c, i)):
   (+zo, la) = two
   +b = Nat.add(c, i)
-  +still = {(%Equal.sym(Nt.Wd, Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, w) : Hd.Still(In.Zone.lo(z), In.Zone.hi(z), _); out.still(z, t, d, o, a, zo)) : Hd.Still(In.Zone.lo(z), In.Zone.hi(z), Nt.Mem.get(h, b))}
+  +still = {(%Equal.sym(Nt.Wd, Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, w) : Hd.Still(In.Zone.lo(z), In.Zone.hi(z), _); {\{In.Zone: _ => _ => _ => _ => _ => _ => _ => _ => _ => o2 => o2; \{}} : @z2: In.Zone -> @o2: In.Zone.out(z2, a) -> Hd.Still(In.Zone.lo(z2), In.Zone.hi(z2), Nt.Wd.ptr{t, d, a, o})}(z, zo)) : Hd.Still(In.Zone.lo(z), In.Zone.hi(z), Nt.Mem.get(h, b))}
   +e = same.at(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, still)
   (t, (d, (a, (o, (Equal.trans(Nt.Wd, Nt.Mem.get(m, b), Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, e, w), (zo, (la, moved.still(z, m, Nt.Mem.get(h, b), Nt.Mem.get(m, b), e, still))))))))
-
-# one to a cell that has moved, and the word with it
-def look.early(+z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +to: Nat, +k: Nat, +mark: {Nt.Mem.get(m, a) == Nt.Wd.fwd{to} : Nt.Wd}, +has: Sp.Spots.has(ns, to, k),
-  +s: So.Early(In.Zone.lo(z), In.Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), Nt.Mem.get(m, Nat.add(c, i)))) -> Out(z, h, m, top, Nat.add(c, i)):
-  (+u, (+e, (+x, (+y, (+uo, (g, (+v, (mk, _)))))))) = s
-  +b = Nat.add(c, i)
-  +ax = Equal.trans(Nat, a, Wd.adr(Nt.Mem.get(h, b)), x, Equal.sym(Nat, Wd.adr(Nt.Mem.get(h, b)), a, Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, w)), Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(h, b), Nt.Wd.ptr{u, e, x, uo}, g))
-  +m1 = {(%Equal.sym(Nat, a, x, ax) : {Nt.Mem.get(m, _) == Nt.Wd.fwd{y} : Nt.Wd}; mk) : {Nt.Mem.get(m, a) == Nt.Wd.fwd{y} : Nt.Wd}}
-  +ty = Equal.trans(Nat, to, Wd.adr(Nt.Mem.get(m, a)), y, Equal.sym(Nat, Wd.adr(Nt.Mem.get(m, a)), to, Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(m, a), Nt.Wd.fwd{to}, mark)), Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(m, a), Nt.Wd.fwd{y}, m1))
-  +pa = past(z, h, m, top, ns, i, j, q, es, zs, fine, inv, to, k, has)
-  (u, (e, (y, (uo, (v, ((%ty : In.Zone.out(z, _); K.p2.fst(In.Zone.out(z, to), Sp.Le(1n+to, top), pa)), ((%ty : Sp.Le(_, top); K.le.trans(to, 1n+to, top, K.le.succ(to, to, K.le.refl(to)), K.p2.snd(In.Zone.out(z, to), Sp.Le(1n+to, top), pa))), moved.early(z, m, Nt.Mem.get(h, b), Nt.Mem.get(m, b), s))))))))
 
 # Cells that move
 # ---------------
@@ -215,89 +173,8 @@ def early.of(z: In.Zone, -m: List<&2, Nt.Wd>, -w: Nt.Wd, +t: Nt.Cell, +d: Bool, 
     case In.Zone{_, _, _, _, _, _, _, _, _} r0:
       (t, (d, (a, (to, (o, (e, ({==}, (mark, r0))))))))
 
-def run.old(v: Env, z: In.Zone, +s: Nat, +m: List<&2, Nt.Wd>, +top: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +to: Nat, fv: Env.fine(v), +mark: {Nt.Mem.get(m, a) == Nt.Wd.fwd{to} : Nt.Wd}, +la: Sp.Le(1n+a, Env.end(v)), +lb: Sp.Le(1n+to, Env.end(v))) ->
-  {Env.call(v, z, Rt.Rt.move(), 1n+s, Nt.Wd.ptr{t, d, a, o}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, to, o}, Env.state(v, z, m, top)} : Nt.Res}:
-  match v z fv:
-    case Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{f2, _}}}}:
-      Mv.move.old(s, t, d, o, a, to, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, nx}, g, fs, f2, end, e, c, mark, la, lb)
-
-def run.new(v: Env, z: In.Zone, +s: Nat, +m: List<&2, Nt.Wd>, +top: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +k: Nat, fv: Env.fine(v), +quiet: {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>},
-  +size: {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, k), +la: Sp.Le(Nat.add(k, a), top), +hi1: Sp.Le(Nat.add(k, top), Env.end(v)), +two: Sp.Le(2n, a), +lp: Sp.Le(k, s)) ->
-  {Env.call(v, z, Rt.Rt.move(), 1n+s, Nt.Wd.ptr{t, d, a, o}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, top, o}, Env.state(v, z, Mv.Mem.moved(k, m, a, top), Nat.add(k, top))} : Nt.Res}:
-  match v z fv:
-    case Env{+hp, +lim, +full, +en, +nx, +g, +fs, +end} In.Zone{+lo, +hi, _, _, _, _, _, _, _} Tuple{+e, Tuple{+c, Tuple{_, Tuple{f2, Tuple{f3, _}}}}}:
-      Mv.move.cell(s, t, d, o, a, k, m, hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, nx, g, fs, f2, f3, end, e, c, quiet, size, some, la, hi1, two, lp)
-
 def high(+z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, fine: In.Zone.fine(z), inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs})) -> Sp.Le(In.Zone.hi(z), Nat.add(c, i)):
   K.le.trans(In.Zone.hi(z), i, Nat.add(c, i), K.p2.fst(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv))), L.le.up(c, i))
-
-# the cell has moved before
-def goes.old(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +r: In.Zone.in(z, a), +la: Sp.Le(1n+a, top),
-  +same: {Nt.Mem.get(m, Nat.add(c, i)) == Nt.Mem.get(h, Nat.add(c, i)) : Nt.Wd}, +to: Nat, +mark: {Nt.Mem.get(m, a) == Nt.Wd.fwd{to} : Nt.Wd}, +lto: Sp.Le(1n+to, top)) -> Goes(v, z, most, 1n+s, m, top, i, j, Nat.add(c, i)):
-  +b = Nat.add(c, i)
-  +x = {Nt.Wd.ptr{t, d, to, o} : Nt.Wd}
-  +le = within(z, h, m, top, ns, i, j, q, es, zs, Env.end(v), inv, room)
-  +ea = early.of(z, m, Nt.Mem.get(h, b), t, d, o, a, to, w, mark, r)
-  (t, (d, (a, (o, (Equal.trans(Nt.Wd, Nt.Mem.get(m, b), Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, same, w), (r, (K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), la),
-    (to, (m, (h, (ns, (q, (So.Flags.set(es, c), (zs, Inl{(run.old(v, z, s, m, top, t, d, o, a, to, fv, mark, K.le.trans(1n+a, top, Env.end(v), la, le), K.le.trans(1n+to, top, Env.end(v), lto, le)),
-      (In.early(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv, x, under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc), ea),
-        (K.le.trans(Nat.add(So.Due(q, So.Flags.set(es, c)), top), Nat.add(So.Due(q, es), top), most, L.le.right(So.Due(q, So.Flags.set(es, c)), So.Due(q, es), top, So.due.set(q, es, c)), few),
-          moved.now(z, h, m, b, x, high(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv), ea))))}))))))))))))))
-
-def longer(k: Nat, +v: Env, +z: In.Zone, +most: Nat, +u: Nat, +m: List<&2, Nt.Wd>, +top: Nat, +i: Nat, +j: Nat, +b: Nat, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +to: Nat, +m2: List<&2, Nt.Wd>, +h2: List<&2, Nt.Wd>, +ns2: List<&2, Sp.Spot>, +q2: Sp.Tree, +es2: List<&2, Bool>, +zs2: Sp.Tree, some: Sp.Le(1n, k),
-  g: Went(v, z, most, u, m, top, i, j, b, t, d, o, a, to, m2, Nat.add(k, top), h2, ns2, q2, es2, zs2)) -> Hp.Ex(Nat, y => Sp.And(Sp.Le(top, y), Went(v, z, most, u, m, top, i, j, b, t, d, o, a, to, m2, 1n+y, h2, ns2, q2, es2, zs2))):
-  match k:
-    case 0n:
-      K.ff(Hp.Ex(Nat, y => Sp.And(Sp.Le(top, y), Went(v, z, most, u, m, top, i, j, b, t, d, o, a, to, m2, 1n+y, h2, ns2, q2, es2, zs2))), some)
-    case 1n+(+p):
-      (Nat.add(p, top), (L.le.up(p, top), g))
-
-# it moves now
-def goes.new(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +r: In.Zone.in(z, a),
-  +same: {Nt.Mem.get(m, Nat.add(c, i)) == Nt.Mem.get(h, Nat.add(c, i)) : Nt.Wd}, +ks: Sp.Tree, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t, d, ks} : Sp.Tree}, +no: {So.Flags.at(es, c) == False{} : Bool}, +cell: Fr.Cell.fine(z, h, m, a, ks), +some: Sp.Le(1n, Sp.Tree.count(ks)),
-  +quiet: {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, +size: {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{Sp.Tree.count(ks)}} : Maybe<&2, Nt.Wd>}, +la: Sp.Le(Nat.add(Sp.Tree.count(ks), a), top), +lt: Sp.Le(1n+a, top),
-  +two: Sp.Le(2n, a), +lp: Sp.Le(Sp.Tree.count(ks), s)) -> Goes(v, z, most, 1n+s, m, top, i, j, Nat.add(c, i)):
-  +b = Nat.add(c, i)
-  +k = Sp.Tree.count(ks)
-  +x = {Nt.Wd.ptr{t, d, top, o} : Nt.Wd}
-  +h1 = Cp.Copied(k, h, a, top)
-  +m1 = Mv.Mem.moved(k, m, a, top)
-  +ns1 = {Con{Sp.Spot{top, k}, ns} : List<&2, Sp.Spot>}
-  +q1 = Li.Tree.app(q, ks)
-  +e1 = So.Flags.app(es, So.Flags.no(k))
-  +z1 = Li.Tree.app(zs, ks)
-  +inv1 = Fr.fresh(z, h, m, top, ns, i, j, q, es, zs, c, lc, fine, inv, a, ks, cell, t, d, ex)
-  +ub = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc)
-  +w1 = Equal.trans(Nt.Wd, Nt.Mem.get(h1, b), Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, M.get.low(Hp.Mem.words(k, h, a), h, top, b, ub), w)
-  +ea = early.of(z, m1, Nt.Mem.get(h1, b), t, d, o, a, top, w1, M.get.same(Cp.Copied(k, m, a, top), a, Nt.Wd.fwd{top}), r)
-  +inv2 = In.early(z, h1, m1, Nat.add(k, top), ns1, i, j, q1, e1, z1, c, fine, inv1, x, K.le.trans(1n+b, top, Nat.add(k, top), ub, L.le.up(k, top)), ea)
-  (t, (d, (a, (o, (Equal.trans(Nt.Wd, Nt.Mem.get(m, b), Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, same, w), (r, (K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), lt),
-    (top, (m1, (h1, (ns1, (q1, (So.Flags.set(e1, c), (z1, Inr{longer(k, v, z, most, 1n+s, m, top, i, j, b, t, d, o, a, top, m1, h1, ns1, q1, So.Flags.set(e1, c), z1, some,
-      (run.new(v, z, s, m, top, t, d, o, a, k, fv, quiet, size, some, la, within(z, h1, m1, Nat.add(k, top), ns1, i, j, q1, e1, z1, Env.end(v), inv1, room), two, lp),
-        (inv2, (L.le([k, Sp.Tree.words(ks), So.Due(q1, So.Flags.set(e1, c)), So.Due(q, es), top, most], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.V{3n}, L.V{1n}}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}], L.P{L.V{2n}, L.P{L.V{0n}, L.V{4n}}}, L.V{5n}, (So.due.early(q, es, c, ks, Sp.Tree.cell{t, d, ks}, In.Zone.lo(z), In.Zone.hi(z), m, h, m, i, ex, no, soon.of(z, h, m, top, ns, i, j, q, es, zs, inv)), (few, {==}))),
-          moved.now(z, h1, m1, b, x, high(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv), ea)))))}))))))))))))))
-
-# A word that waits
-# -----------------
-
-def quiet.of(-m: List<&2, Nt.Wd>, -h: List<&2, Nt.Wd>, -a: Nat, e: {Nt.Mem.get(m, a) == Nt.Mem.get(h, a) : Nt.Wd}, q: Hd.Quiet(Nt.Mem.get(h, a))) -> Hd.Quiet(Nt.Mem.get(m, a)):
-  %Equal.sym(Nt.Wd, Nt.Mem.get(m, a), Nt.Mem.get(h, a), e) : Hd.Quiet(_)
-  q
-
-def size.at(+t: Nt.Cell, -m: List<&2, Nt.Wd>, -h: List<&2, Nt.Wd>, -a: Nat, +k: Nat, e: {Nt.Mem.get(m, a) == Nt.Mem.get(h, a) : Nt.Wd}, q: {Nt.Op.size.of(t, Nt.Mem.get(h, a)) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}) ->
-  {Nt.Op.size.of(t, Nt.Mem.get(m, a)) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Nt.Wd, Nt.Mem.get(m, a), Nt.Mem.get(h, a), e) : {Nt.Op.size.of(t, _) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>}
-  q
-
-# the flag says whether the word at b has moved; when its cell has not, it cannot have
-def flag.no(e: Bool, -lo: Nat, -hi: Nat, +m: List<&2, Nt.Wd>, +w: Nt.Wd, -v: Nt.Wd, +t: Nt.Cell, +d: Bool, +o: Bool, +a: Nat, +g: {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, quiet: {Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, s: So.Waits(e, lo, hi, m, w, v)) -> Sp.And({v == w : Nt.Wd}, {e == False{} : Bool}):
-  match e:
-    case False{}:
-      (s, {==})
-    case True{}:
-      (+u, (+f, (+x, (+y, (+uo, (+k, (_, (+mk, _)))))))) = s
-      +ax = Equal.trans(Nat, a, Wd.adr(w), x, Equal.sym(Nat, Wd.adr(w), a, Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), w, Nt.Wd.ptr{t, d, a, o}, g)), Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), w, Nt.Wd.ptr{u, f, x, uo}, k))
-      K.ft(Sp.And({v == w : Nt.Wd}, {e == False{} : Bool}), (%mk : {Hd.Wd.is_fwd(_) == False{} : Bool}; (%ax : {Hd.Wd.is_fwd(Nt.Mem.get(m, _)) == False{} : Bool}; quiet) : {Hd.Wd.is_fwd(Nt.Wd.fwd{y}) == False{} : Bool}))
 
 # the places of a cell that moves
 def Places(+z: In.Zone, +top: Nat, +a: Nat, +k: Nat) -> Data:
@@ -307,20 +184,8 @@ def in.of(+z: In.Zone, -top: Nat, +a: Nat, -k: Nat, p: Places(z, top, a, k)) -> 
   (r, _) = p
   r
 
-def fits.of(+z: In.Zone, -top: Nat, +a: Nat, +k: Nat, p: Places(z, top, a, k)) -> Sp.Le(Nat.add(k, a), In.Zone.hi(z)):
-  (_, (r, _)) = p
-  r
-
-def ends.of(+z: In.Zone, +top: Nat, +a: Nat, +k: Nat, p: Places(z, top, a, k)) -> Sp.Le(Nat.add(k, a), top):
-  (_, (_, (r, _))) = p
-  r
-
 def below.of(+z: In.Zone, +top: Nat, +a: Nat, -k: Nat, p: Places(z, top, a, k)) -> Sp.Le(1n+a, top):
   (_, (_, (_, (r, _)))) = p
-  r
-
-def above.of(+z: In.Zone, -top: Nat, +a: Nat, -k: Nat, p: Places(z, top, a, k)) -> Sp.Le(2n, a):
-  (_, (_, (_, (_, r)))) = p
   r
 
 def new.places(z: In.Zone, +top: Nat, +i: Nat, +it: Sp.Le(i, top), +a: Nat, +k: Nat, +fine: In.Zone.fine(z), +hh: Sp.Le(In.Zone.hi(z), i), +has: Sp.Spots.has(In.Zone.new(z), a, k)) -> Places(z, top, a, k):
@@ -332,90 +197,6 @@ def new.places(z: In.Zone, +top: Nat, +i: Nat, +it: Sp.Le(i, top), +a: Nat, +k: 
       +ht = K.le.trans(hi, i, top, hh, it)
       ((st, be), (e, (K.le.trans(Nat.add(k, a), hi, top, e, ht), (K.le.trans(1n+a, hi, top, be, ht), K.le.trans(2n, 4n, a, {==}, K.le.trans(4n, lo, a, four, st))))))
 
-def cell.fine(z: In.Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +a: Nat, +ks: Sp.Tree, has: Sp.Spots.has(In.Zone.new(z), a, Sp.Tree.count(ks)), some: Sp.Le(1n, Sp.Tree.count(ks)), ws: {Hp.Mem.words(Sp.Tree.count(ks), m, a) == Hp.Mem.words(Sp.Tree.count(ks), h, a) : List<&2, Nt.Wd>},
-  quiet: {Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, kids: Sp.Holds.list(ks, h, In.Zone.new(z), In.Zone.old(z), a)) -> Fr.Cell.fine(z, h, m, a, ks):
-  match z:
-    case In.Zone{_, _, _, _, _, _, _, _, _}:
-      (has, (some, (ws, (quiet, kids))))
-
-def look.moved(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s), +t: Nt.Cell, +d: Bool, +o: Bool, +ks: Sp.Tree, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t, d, ks} : Sp.Tree}, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +has: Sp.Spots.has(In.Zone.new(z), a, Sp.Tree.count(ks)), +to: Nat, +mark: {Nt.Mem.get(m, a) == Nt.Wd.fwd{to} : Nt.Wd}, +hb: Sp.Spots.has(ns, to, Sp.Tree.count(ks)),
-  e: Bool, sw: So.Waits(e, In.Zone.lo(z), In.Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), Nt.Mem.get(m, Nat.add(c, i)))) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)):
-  match e:
-    case True{}:
-      Inr{Inl{look.early(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv, t, d, o, a, w, to, Sp.Tree.count(ks), mark, hb, sw)}}
-    case False{}:
-      +k = Sp.Tree.count(ks)
-      +ub = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc)
-      +it = K.le.trans(i, 1n+Nat.add(c, i), top, L.le.up(1n+c, i), ub)
-      +pl = new.places(z, top, i, it, a, k, fine, K.p2.fst(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv))), has)
-      Inr{Inr{goes.old(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, t, d, o, a, w, in.of(z, top, a, k, pl), below.of(z, top, a, k, pl), sw, to, mark, K.p2.snd(In.Zone.out(z, to), Sp.Le(1n+to, top), past(z, h, m, top, ns, i, j, q, es, zs, fine, inv, to, k, hb)))}}
-
-def look.new(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s), +t: Nt.Cell, +d: Bool, +o: Bool, +ks: Sp.Tree, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t, d, ks} : Sp.Tree}, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +has: Sp.Spots.has(In.Zone.new(z), a, Sp.Tree.count(ks)), +some: Sp.Le(1n, Sp.Tree.count(ks)), +kids: Sp.Holds.list(ks, h, In.Zone.new(z), In.Zone.old(z), a),
-  +size: {Nt.Op.size.of(t, Nt.Mem.get(h, a)) == Some{Nt.Wd.num{Sp.Tree.count(ks)}} : Maybe<&2, Nt.Wd>}, +ws: {Hp.Mem.words(Sp.Tree.count(ks), m, a) == Hp.Mem.words(Sp.Tree.count(ks), h, a) : List<&2, Nt.Wd>}) -> Goes(v, z, most, 1n+s, m, top, i, j, Nat.add(c, i)):
-  +k = Sp.Tree.count(ks)
-  +b = Nat.add(c, i)
-  +ub = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc)
-  +it = K.le.trans(i, 1n+b, top, L.le.up(1n+c, i), ub)
-  +pl = new.places(z, top, i, it, a, k, fine, K.p2.fst(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv))), has)
-  +g = Kp.words.first(k, h, m, a, some, ws)
-  +qu = quiet.of(m, h, a, g, Hd.first.quiet(ks, h, In.Zone.new(z), In.Zone.old(z), a, some, kids))
-  +q1 = K.p2.fst({Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, qu)
-  +fl = flag.no(So.Flags.at(es, c), In.Zone.lo(z), In.Zone.hi(z), m, Nt.Mem.get(h, b), Nt.Mem.get(m, b), t, d, o, a, w, q1, So.soon.at(q, es, c, In.Zone.lo(z), In.Zone.hi(z), m, h, m, i, lc, soon.of(z, h, m, top, ns, i, j, q, es, zs, inv)))
-  goes.new(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, t, d, o, a, w, in.of(z, top, a, k, pl), K.p2.fst({Nt.Mem.get(m, b) == Nt.Mem.get(h, b) : Nt.Wd}, {So.Flags.at(es, c) == False{} : Bool}, fl), ks, ex, K.p2.snd({Nt.Mem.get(m, b) == Nt.Mem.get(h, b) : Nt.Wd}, {So.Flags.at(es, c) == False{} : Bool}, fl),
-    cell.fine(z, h, m, a, ks, has, some, ws, q1, kids), some, K.p2.snd({Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, qu), size.at(t, m, h, a, k, g, size), ends.of(z, top, a, k, pl), below.of(z, top, a, k, pl), above.of(z, top, a, k, pl),
-    K.le.trans(k, In.Zone.hi(z), s, K.le.trans(k, Nat.add(k, a), In.Zone.hi(z), (%K.add.comm(a, k) : Sp.Le(k, _); L.le.up(a, k)), fits.of(z, top, a, k, pl)), deep))
-
-# a cell between lo and hi
-def look.in(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s), +t: Nt.Cell, +d: Bool, +o: Bool, +ks: Sp.Tree, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t, d, ks} : Sp.Tree}, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +has: Sp.Spots.has(In.Zone.new(z), a, Sp.Tree.count(ks)), +some: Sp.Le(1n, Sp.Tree.count(ks)), +kids: Sp.Holds.list(ks, h, In.Zone.new(z), In.Zone.old(z), a),
-  +size: {Nt.Op.size.of(t, Nt.Mem.get(h, a)) == Some{Nt.Wd.num{Sp.Tree.count(ks)}} : Maybe<&2, Nt.Wd>}, ca: Mk.Cell.at(a, Sp.Tree.count(ks), m, h, ns)) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)):
-  match ca:
-    case Inl{ws}:
-      Inr{Inr{look.new(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, deep, t, d, o, ks, ex, a, w, has, some, kids, size, ws)}}
-    case Inr{(+to, (mark, (hb, _)))}:
-      look.moved(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, deep, t, d, o, ks, ex, a, w, has, to, mark, hb, So.Flags.at(es, c), So.soon.at(q, es, c, In.Zone.lo(z), In.Zone.hi(z), m, h, m, i, lc, soon.of(z, h, m, top, ns, i, j, q, es, zs, inv)))
-
-# The cells that stay, between hi and at, and the bottom frame
-def stays.old(z: In.Zone, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), +i: Nat, +top: Nat, fine: In.Zone.fine(z), +has: Sp.Spots.has(In.Zone.old(z), a, k), ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
-  match z fine:
-    case In.Zone{+lo, +hi, +at, _, _, _, +old, _, _} Tuple{_, Tuple{_, Tuple{+fo, _}}}:
-      +out = K.p2.snd(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo)
-      (Sm.out.first(lo, hi, a, k, some, Sm.out.has(old, lo, hi, at, a, k, out, has)), K.le.trans(a, at, top, K.le.trans(a, Nat.add(k, a), at, L.le.up(k, a), Sm.out.end(old, lo, hi, at, a, k, out, has)), K.le.trans(at, i, top, ai, it)))
-
-def stays.frame(z: In.Zone, -a: Nat, +i: Nat, +top: Nat, +fine: In.Zone.fine(z), g: {a == Rt.Bottom.frame() : Nat}, ai: Sp.Le(In.Zone.at(z), i), it: Sp.Le(i, top)) -> Sp.And(In.Zone.out(z, a), Sp.Le(a, top)):
-  match z fine:
-    case In.Zone{+lo, +hi, +at, _, _, +new, +old, _, _} Tuple{four, Tuple{fn, Tuple{fo, _}}}:
-      %Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.And(Sp.Alt(Sp.Le(1n+_, lo), Sp.Le(hi, _)), Sp.Le(_, top))
-      (Inl{K.le.trans(3n, 4n, lo, {==}, four)}, K.le.trans(2n, 4n, top, {==}, K.le.trans(4n, lo, top, four, K.le.trans(lo, hi, top, Wr.fit.le(new, lo, hi, fn), K.le.trans(hi, at, top, K.p2.fst(Sp.Le(hi, at), Sm.Spots.out(old, lo, hi, at), fo), K.le.trans(at, i, top, ai, it))))))
-
-def look.where(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s), +t: Nt.Cell, +d: Bool, +o: Bool, +ks: Sp.Tree, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t, d, ks} : Sp.Tree}, +a: Nat, +w: {Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, +size: {Nt.Op.size.of(t, Nt.Mem.get(h, a)) == Some{Nt.Wd.num{Sp.Tree.count(ks)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(ks)), +it: Sp.Le(i, top), +ai: Sp.Le(In.Zone.at(z), i),
-  wh: Kp.Where(t, ks, h, In.Zone.new(z), In.Zone.old(z), a)) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)):
-  match wh:
-    case Inl{(+has, kids)}:
-      look.in(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, deep, t, d, o, ks, ex, a, w, has, some, kids, size, Mk.cells.at(In.Zone.new(z), a, Sp.Tree.count(ks), m, h, ns, cells.of(z, h, m, top, ns, i, j, q, es, zs, inv), has))
-    case Inr{Inl{(has, _)}}:
-      Inr{Inl{look.out(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, t, d, o, a, w, stays.old(z, a, Sp.Tree.count(ks), some, i, top, fine, has, ai, it))}}
-    case Inr{Inr{(_, (g, _))}}:
-      Inr{Inl{look.out(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, t, d, o, a, w, stays.frame(z, a, i, top, fine, g, ai, it))}}
-
-def look.cell(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s), +t: Nt.Cell, +d: Bool, +ks: Sp.Tree, +ex: {So.Tree.at(q, c) == Sp.Tree.cell{t, d, ks} : Sp.Tree},
-  cl: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, ks, h, In.Zone.new(z), In.Zone.old(z), a))))) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)):
-  (+a, (+o, (+w, (+size, (+some, wh))))) = cl
-  +ub = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc)
-  +it = K.le.trans(i, 1n+Nat.add(c, i), top, L.le.up(1n+c, i), ub)
-  +ai = K.p2.snd(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv)))
-  look.where(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, deep, t, d, o, ks, ex, a, w, size, some, it, ai, wh)
-
-def look.tree(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s), x: Sp.Tree, +ex: {So.Tree.at(q, c) == x : Sp.Tree}, hx: Sp.Holds(x, h, In.Zone.new(z), In.Zone.old(z), Nt.Mem.get(h, Nat.add(c, i)))) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)):
-  match x:
-    case Sp.Tree.leaf{+u}:
-      Inl{look.leaf(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, K.p2.snd({u == Nt.Mem.get(h, Nat.add(c, i)) : Nt.Wd}, {Sp.Wd.is_plain(Nt.Mem.get(h, Nat.add(c, i))) == True{} : Bool}, hx))}
-    case Sp.Tree.cell{+t, +d, +ks}:
-      look.cell(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, deep, t, d, ks, ex, Kp.cell.inv(t, d, ks, h, In.Zone.new(z), In.Zone.old(z), Nt.Mem.get(h, Nat.add(c, i)), hx))
-    case Sp.Tree.nil{}:
-      Empty.absurd(Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)), hx)
-    case Sp.Tree.con{_, _}:
-      Empty.absurd(Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)), hx)
-
 # FACT
 def look(+v: Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +c: Nat, +fv: Env.fine(v), +fine: In.Zone.fine(z), +inv: In.Inv(z, In.Phase{h, m, top, ns, i, j, q, es, zs}), +few: Sp.Le(Nat.add(So.Due(q, es), top), most), +lc: Sp.Le(1n+c, Sp.Tree.count(q)), +room: Sp.Le(In.Zone.ens(z), Env.end(v)), +deep: Sp.Le(In.Zone.hi(z), s)) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)):
-  look.tree(v, z, most, s, h, m, top, ns, i, j, q, es, zs, c, fv, fine, inv, few, lc, room, deep, So.Tree.at(q, c), {==}, So.holds.at(q, c, h, In.Zone.new(z), In.Zone.old(z), i, lc, list.of(z, h, m, top, ns, i, j, q, es, zs, inv)))
+  {\{Sp.Tree.leaf: +u => +ex2 => hx2 => Inl{(+w = Nt.Mem.get(h, Nat.add(c, i)); +v2 = Nt.Mem.get(m, Nat.add(c, i)); +pl = Hd.plain.still(In.Zone.lo(z), In.Zone.hi(z), w, K.p2.snd({u == Nt.Mem.get(h, Nat.add(c, i)) : Nt.Wd}, {Sp.Wd.is_plain(Nt.Mem.get(h, Nat.add(c, i))) == True{} : Bool}, hx2)); +still = K.p2.snd({Nt.Test.run(Nt.Test.ptr{}, w, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.Still(In.Zone.lo(z), In.Zone.hi(z), w), pl); +e = same.at(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, still); ((%Equal.sym(Nt.Wd, v2, w, e) : {Nt.Test.run(Nt.Test.ptr{}, _, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}; K.p2.fst({Nt.Test.run(Nt.Test.ptr{}, w, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, Hd.Still(In.Zone.lo(z), In.Zone.hi(z), w), pl) : {Nt.Test.run(Nt.Test.ptr{}, v2, Hd.any()) == Some{False{}} : Maybe<&2, Bool>}), moved.still(z, m, w, v2, e, still)))}; \{Sp.Tree.cell: +t => +d => +ks => +ex2 => hx2 => {\{Tuple: +a => \{Tuple: +o => \{Tuple: +w2 => \{Tuple: +size => \{Tuple: +some => wh => (+ub = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc); +it = K.le.trans(i, 1n+Nat.add(c, i), top, L.le.up(1n+c, i), ub); +ai = K.p2.snd(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv))); {\{Inl: \{Tuple: +has => +kids => {\{Inl: +ws => Inr{Inr{(+k5 = Sp.Tree.count(ks); +b3 = Nat.add(c, i); +ub3 = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc); +it2 = K.le.trans(i, 1n+b3, top, L.le.up(1n+c, i), ub3); +pl2 = new.places(z, top, i, it2, a, k5, fine, K.p2.fst(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv))), has); +g4 = Kp.words.first(k5, h, m, a, some, ws); +qu = {(%Equal.sym(Nt.Wd, Nt.Mem.get(m, a), Nt.Mem.get(h, a), g4) : Hd.Quiet(_); Hd.first.quiet(ks, h, In.Zone.new(z), In.Zone.old(z), a, some, kids)) : Hd.Quiet(Nt.Mem.get(m, a))}; +q1 = K.p2.fst({Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, qu); +fl = {\{False: s22 => (s22, {==}); \{True: \{Tuple: +u2 => \{Tuple: +f => \{Tuple: +x22 => \{Tuple: +y2 => \{Tuple: +uo2 => \{Tuple: +k4 => \{Tuple: _ => \{Tuple: +mk2 => _ => (+ax2 = Equal.trans(Nat, a, Wd.adr(Nt.Mem.get(h, b3)), x22, Equal.sym(Nat, Wd.adr(Nt.Mem.get(h, b3)), a, Equal.cong(Nt.Wd, Nat, r5 => Wd.adr(r5), Nt.Mem.get(h, b3), Nt.Wd.ptr{t, d, a, o}, w2)), Equal.cong(Nt.Wd, Nat, r5 => Wd.adr(r5), Nt.Mem.get(h, b3), Nt.Wd.ptr{u2, f, x22, uo2}, k4)); K.ft(Sp.And({Nt.Mem.get(m, b3) == Nt.Mem.get(h, b3) : Nt.Wd}, {True{} == False{} : Bool}), (%mk2 : {Hd.Wd.is_fwd(_) == False{} : Bool}; (%ax2 : {Hd.Wd.is_fwd(Nt.Mem.get(m, _)) == False{} : Bool}; q1) : {Hd.Wd.is_fwd(Nt.Wd.fwd{y2}) == False{} : Bool}))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}} : @e22: Bool -> @s22: So.Waits(e22, In.Zone.lo(z), In.Zone.hi(z), m, Nt.Mem.get(h, b3), Nt.Mem.get(m, b3)) -> Sp.And({Nt.Mem.get(m, b3) == Nt.Mem.get(h, b3) : Nt.Wd}, {e22 == False{} : Bool})}(So.Flags.at(es, c), So.soon.at(q, es, c, In.Zone.lo(z), In.Zone.hi(z), m, h, m, i, lc, soon.of(z, h, m, top, ns, i, j, q, es, zs, inv))); +b22 = Nat.add(c, i); +k3 = Sp.Tree.count(ks); +x3 = {Nt.Wd.ptr{t, d, top, o} : Nt.Wd}; +h1 = Cp.Copied(k3, h, a, top); +m12 = Mv.Mem.moved(k3, m, a, top); +ns1 = {Con{Sp.Spot{top, k3}, ns} : List<&2, Sp.Spot>}; +q12 = Li.Tree.app(q, ks); +e1 = So.Flags.app(es, So.Flags.no(k3)); +z1 = Li.Tree.app(zs, ks); +inv1 = Fr.fresh(z, h, m, top, ns, i, j, q, es, zs, c, lc, fine, inv, a, ks, {\{In.Zone: _ => _ => _ => _ => _ => _ => _ => _ => _ => has2 => kids2 => (has2, (some, (ws, (q1, kids2)))); \{}} : @z3: In.Zone -> @has2: Sp.Spots.has(In.Zone.new(z3), a, Sp.Tree.count(ks)) -> @kids2: Sp.Holds.list(ks, h, In.Zone.new(z3), In.Zone.old(z3), a) -> Fr.Cell.fine(z3, h, m, a, ks)}(z, has, kids), t, d, ex2); +ub2 = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc); +w1 = Equal.trans(Nt.Wd, Nt.Mem.get(h1, b22), Nt.Mem.get(h, b22), Nt.Wd.ptr{t, d, a, o}, M.get.low(Hp.Mem.words(k3, h, a), h, top, b22, ub2), w2); +ea2 = early.of(z, m12, Nt.Mem.get(h1, b22), t, d, o, a, top, w1, M.get.same(Cp.Copied(k3, m, a, top), a, Nt.Wd.fwd{top}), in.of(z, top, a, k5, pl2)); +inv22 = In.early(z, h1, m12, Nat.add(k3, top), ns1, i, j, q12, e1, z1, c, fine, inv1, x3, K.le.trans(1n+b22, top, Nat.add(k3, top), ub2, L.le.up(k3, top)), ea2); (t, (d, (a, (o, (Equal.trans(Nt.Wd, Nt.Mem.get(m, b22), Nt.Mem.get(h, b22), Nt.Wd.ptr{t, d, a, o}, K.p2.fst({Nt.Mem.get(m, b3) == Nt.Mem.get(h, b3) : Nt.Wd}, {So.Flags.at(es, c) == False{} : Bool}, fl), w2), (in.of(z, top, a, k5, pl2), (K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), below.of(z, top, a, k5, pl2)), (top, (m12, (h1, (ns1, (q12, (So.Flags.set(e1, c), (z1, Inr{By.nat(k3, k2 => @some2: Sp.Le(1n, k2) -> @g3: Went(v, z, most, 1n+s, m, top, i, j, b22, t, d, o, a, top, m12, Nat.add(k2, top), h1, ns1, q12, So.Flags.set(e1, c), z1) -> Hp.Ex(Nat, y3 => Sp.And(Sp.Le(top, y3), Went(v, z, most, 1n+s, m, top, i, j, b22, t, d, o, a, top, m12, 1n+y3, h1, ns1, q12, So.Flags.set(e1, c), z1))), some2 => g3 => K.ff(Hp.Ex(Nat, y3 => Sp.And(Sp.Le(top, y3), Went(v, z, most, 1n+s, m, top, i, j, b22, t, d, o, a, top, m12, 1n+y3, h1, ns1, q12, So.Flags.set(e1, c), z1))), some2), +p => some2 => g3 => (Nat.add(p, top), (L.le.up(p, top), g3)))(some)(({\{Env: +hp2 => +lim2 => +full2 => +en2 => +nx2 => +g22 => +fs2 => +end2 => \{In.Zone: +lo2 => +hi2 => _ => _ => _ => _ => _ => _ => _ => \{Tuple: +e4 => \{Tuple: +c22 => \{Tuple: _ => \{Tuple: f22 => \{Tuple: f3 => _ => +hi12 => Mv.move.cell(s, t, d, o, a, k3, m, hp2, lim2, Nt.Wd.adr{lo2}, Nt.Wd.adr{hi2}, top, full2, en2, nx2, g22, fs2, f22, f3, end2, e4, c22, K.p2.snd({Hd.Wd.is_fwd(Nt.Mem.get(m, a)) == False{} : Bool}, {Nt.Test.run(Nt.Test.fwd{}, Nt.Mem.get(m, a), Hd.any()) == Some{False{}} : Maybe<&2, Bool>}, qu), (%Equal.sym(Nt.Wd, Nt.Mem.get(m, a), Nt.Mem.get(h, a), g4) : {Nt.Op.size.of(t, _) == Some{Nt.Wd.num{k5}} : Maybe<&2, Nt.Wd>}; size), some, {\{Tuple: _ => \{Tuple: _ => \{Tuple: r3 => _ => r3; \{}}; \{}}; \{}} : @p3: Places(z, top, a, k5) -> Sp.Le(Nat.add(k5, a), top)}(pl2), hi12, {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => r4 => r4; \{}}; \{}}; \{}}; \{}} : @p4: Places(z, top, a, k5) -> Sp.Le(2n, a)}(pl2), K.le.trans(k5, In.Zone.hi(z), s, K.le.trans(k5, Nat.add(k5, a), In.Zone.hi(z), (%K.add.comm(a, k5) : Sp.Le(k5, _); L.le.up(a, k5)), {\{Tuple: _ => \{Tuple: r2 => _ => r2; \{}}; \{}} : @p2: Places(z, top, a, k5) -> Sp.Le(Nat.add(k5, a), In.Zone.hi(z))}(pl2)), deep)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @v23: Env -> @z22: In.Zone -> @fv22: Env.fine(v23) -> @+hi12: Sp.Le(Nat.add(k3, top), Env.end(v23)) -> {Env.call(v23, z22, Rt.Rt.move(), 1n+s, Nt.Wd.ptr{t, d, a, o}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, top, o}, Env.state(v23, z22, Mv.Mem.moved(k3, m, a, top), Nat.add(k3, top))} : Nt.Res}}(v, z, fv, within(z, h1, m12, Nat.add(k3, top), ns1, i, j, q12, e1, z1, Env.end(v), inv1, room)), (inv22, (L.le([k3, Sp.Tree.words(ks), So.Due(q12, So.Flags.set(e1, c)), So.Due(q, es), top, most], [L.F{L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.P{L.V{3n}, L.V{1n}}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}], L.P{L.V{2n}, L.P{L.V{0n}, L.V{4n}}}, L.V{5n}, (So.due.early(q, es, c, ks, Sp.Tree.cell{t, d, ks}, In.Zone.lo(z), In.Zone.hi(z), m, h, m, i, ex2, K.p2.snd({Nt.Mem.get(m, b3) == Nt.Mem.get(h, b3) : Nt.Wd}, {So.Flags.at(es, c) == False{} : Bool}, fl), soon.of(z, h, m, top, ns, i, j, q, es, zs, inv)), (few, {==}))), moved.now(z, h1, m12, b22, x3, high(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv), ea2)))))})))))))))))))))}}; \{Inr: \{Tuple: +to => \{Tuple: +mark => \{Tuple: +hb => _ => By.bool(So.Flags.at(es, c), e5 => @sw: So.Waits(e5, In.Zone.lo(z), In.Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), Nt.Mem.get(m, Nat.add(c, i))) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)), +sw => Inr{Inl{{\{Tuple: +u3 => \{Tuple: +e2 => \{Tuple: +x4 => \{Tuple: +y => \{Tuple: +uo => \{Tuple: +g5 => \{Tuple: +v24 => \{Tuple: +mk => +w1698 => (+b = Nat.add(c, i); +ax = Equal.trans(Nat, a, Wd.adr(Nt.Mem.get(h, b)), x4, Equal.sym(Nat, Wd.adr(Nt.Mem.get(h, b)), a, Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(h, b), Nt.Wd.ptr{t, d, a, o}, w2)), Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(h, b), Nt.Wd.ptr{u3, e2, x4, uo}, g5)); +m1 = {(%Equal.sym(Nat, a, x4, ax) : {Nt.Mem.get(m, _) == Nt.Wd.fwd{y} : Nt.Wd}; mk) : {Nt.Mem.get(m, a) == Nt.Wd.fwd{y} : Nt.Wd}}; +ty = Equal.trans(Nat, to, Wd.adr(Nt.Mem.get(m, a)), y, Equal.sym(Nat, Wd.adr(Nt.Mem.get(m, a)), to, Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(m, a), Nt.Wd.fwd{to}, mark)), Equal.cong(Nt.Wd, Nat, r => Wd.adr(r), Nt.Mem.get(m, a), Nt.Wd.fwd{y}, m1)); +pa = past(z, h, m, top, ns, i, j, q, es, zs, fine, inv, to, Sp.Tree.count(ks), hb); (u3, (e2, (y, (uo, (v24, ((%ty : In.Zone.out(z, _); K.p2.fst(In.Zone.out(z, to), Sp.Le(1n+to, top), pa)), ((%ty : Sp.Le(_, top); K.le.trans(to, 1n+to, top, K.le.succ(to, to, K.le.refl(to)), K.p2.snd(In.Zone.out(z, to), Sp.Le(1n+to, top), pa))), moved.early(z, m, Nt.Mem.get(h, b), Nt.Mem.get(m, b), (u3, (e2, (x4, (y, (uo, (g5, (v24, (mk, w1698))))))))))))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @+s2: So.Early(In.Zone.lo(z), In.Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), Nt.Mem.get(m, Nat.add(c, i))) -> Out(z, h, m, top, Nat.add(c, i))}(sw)}}, sw => (+k = Sp.Tree.count(ks); +ub4 = under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc); +it3 = K.le.trans(i, 1n+Nat.add(c, i), top, L.le.up(1n+c, i), ub4); +pl3 = new.places(z, top, i, it3, a, k, fine, K.p2.fst(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(In.Zone.hi(z), i), Sp.Le(In.Zone.at(z), i)), order(z, h, m, top, ns, i, j, q, es, zs, fine, inv))), has); Inr{Inr{(+b2 = Nat.add(c, i); +x2 = {Nt.Wd.ptr{t, d, to, o} : Nt.Wd}; +le = within(z, h, m, top, ns, i, j, q, es, zs, Env.end(v), inv, room); +ea = early.of(z, m, Nt.Mem.get(h, b2), t, d, o, a, to, w2, mark, in.of(z, top, a, k, pl3)); (t, (d, (a, (o, (Equal.trans(Nt.Wd, Nt.Mem.get(m, b2), Nt.Mem.get(h, b2), Nt.Wd.ptr{t, d, a, o}, sw, w2), (in.of(z, top, a, k, pl3), (K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), below.of(z, top, a, k, pl3)), (to, (m, (h, (ns, (q, (So.Flags.set(es, c), (zs, Inl{({\{Env: +hp => +lim => +full => +en => +nx => +g2 => +fs => +end => \{In.Zone: +lo => +hi => _ => _ => _ => _ => _ => _ => _ => \{Tuple: +e3 => \{Tuple: +c23 => \{Tuple: _ => \{Tuple: f2 => _ => +la2 => +lb2 => Mv.move.old(s, t, d, o, a, to, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, nx}, g2, fs, f2, end, e3, c23, mark, la2, lb2); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @v22: Env -> @z23: In.Zone -> @fv2: Env.fine(v22) -> @+la2: Sp.Le(1n+a, Env.end(v22)) -> @+lb2: Sp.Le(1n+to, Env.end(v22)) -> {Env.call(v22, z23, Rt.Rt.move(), 1n+s, Nt.Wd.ptr{t, d, a, o}, m, top) == Nt.Res.ret{Nt.Wd.ptr{t, d, to, o}, Env.state(v22, z23, m, top)} : Nt.Res}}(v, z, fv, K.le.trans(1n+a, top, Env.end(v), below.of(z, top, a, k, pl3), le), K.le.trans(1n+to, top, Env.end(v), K.p2.snd(In.Zone.out(z, to), Sp.Le(1n+to, top), past(z, h, m, top, ns, i, j, q, es, zs, fine, inv, to, k, hb)), le)), (In.early(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv, x2, under(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc), ea), (K.le.trans(Nat.add(So.Due(q, So.Flags.set(es, c)), top), Nat.add(So.Due(q, es), top), most, L.le.right(So.Due(q, So.Flags.set(es, c)), So.Due(q, es), top, So.due.set(q, es, c)), few), moved.now(z, h, m, b2, x2, high(z, h, m, top, ns, i, j, q, es, zs, c, fine, inv), ea))))})))))))))))))))}}))(So.soon.at(q, es, c, In.Zone.lo(z), In.Zone.hi(z), m, h, m, i, lc, soon.of(z, h, m, top, ns, i, j, q, es, zs, inv))); \{}}; \{}}; \{}}; \{}}} : @ca2: Mk.Cell.at(a, Sp.Tree.count(ks), m, h, ns) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i))}(Mk.cells.at(In.Zone.new(z), a, Sp.Tree.count(ks), m, h, ns, {\{In.Zone: _ => _ => _ => _ => _ => _ => _ => _ => _ => \{Tuple: c2 => _ => c2; \{}}; \{}} : @z2: In.Zone -> @inv2: In.Inv(z2, In.Phase{h, m, top, ns, i, j, q, es, zs}) -> Mk.Cells(In.Zone.new(z2), m, h, ns)}(z, inv), has)); \{}}; \{Inr: \{Inl: \{Tuple: +has => _ => Inr{Inl{look.out(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, t, d, o, a, w2, {\{In.Zone: +lo3 => +hi3 => +at => _ => _ => _ => +old => _ => _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: +fo => _ => +has3 => ai2 => (+out = K.p2.snd(Sp.Le(hi3, at), Sm.Spots.out(old, lo3, hi3, at), fo); (Sm.out.first(lo3, hi3, a, Sp.Tree.count(ks), some, Sm.out.has(old, lo3, hi3, at, a, Sp.Tree.count(ks), out, has3)), K.le.trans(a, at, top, K.le.trans(a, Nat.add(Sp.Tree.count(ks), a), at, L.le.up(Sp.Tree.count(ks), a), Sm.out.end(old, lo3, hi3, at, a, Sp.Tree.count(ks), out, has3)), K.le.trans(at, i, top, ai2, it)))); \{}}; \{}}; \{}}; \{}} : @z4: In.Zone -> @fine2: In.Zone.fine(z4) -> @+has3: Sp.Spots.has(In.Zone.old(z4), a, Sp.Tree.count(ks)) -> @ai2: Sp.Le(In.Zone.at(z4), i) -> Sp.And(In.Zone.out(z4, a), Sp.Le(a, top))}(z, fine, has, ai))}}; \{}}; \{Inr: \{Tuple: _ => \{Tuple: g => _ => Inr{Inl{look.out(z, h, m, top, ns, i, j, q, es, zs, c, inv, lc, t, d, o, a, w2, {\{In.Zone: +lo4 => +hi4 => +at2 => _ => _ => +new => +old2 => _ => _ => \{Tuple: four => \{Tuple: fn => \{Tuple: fo2 => _ => ai3 => (%Equal.sym(Nat, a, Rt.Bottom.frame(), g) : Sp.And(Sp.Alt(Sp.Le(1n+_, lo4), Sp.Le(hi4, _)), Sp.Le(_, top)); (Inl{K.le.trans(3n, 4n, lo4, {==}, four)}, K.le.trans(2n, 4n, top, {==}, K.le.trans(4n, lo4, top, four, K.le.trans(lo4, hi4, top, Wr.fit.le(new, lo4, hi4, fn), K.le.trans(hi4, at2, top, K.p2.fst(Sp.Le(hi4, at2), Sm.Spots.out(old2, lo4, hi4, at2), fo2), K.le.trans(at2, i, top, ai3, it))))))); \{}}; \{}}; \{}}; \{}} : @z5: In.Zone -> @+fine3: In.Zone.fine(z5) -> @ai3: Sp.Le(In.Zone.at(z5), i) -> Sp.And(In.Zone.out(z5, a), Sp.Le(a, top))}(z, fine, ai))}}; \{}}; \{}}; \{}}}; \{}}} : @wh2: Kp.Where(t, ks, h, In.Zone.new(z), In.Zone.old(z), a) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i))}(wh)); \{}}; \{}}; \{}}; \{}}; \{}} : @cl2: Hp.Ex(Nat, a2 => Hp.Ex(Bool, o2 => Sp.And({Nt.Mem.get(h, Nat.add(c, i)) == Nt.Wd.ptr{t, d, a2, o2} : Nt.Wd}, Kp.Cell.in(t, ks, h, In.Zone.new(z), In.Zone.old(z), a2)))) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i))}(Kp.cell.inv(t, d, ks, h, In.Zone.new(z), In.Zone.old(z), Nt.Mem.get(h, Nat.add(c, i)), hx2)); \{Sp.Tree.nil: +ex2 => hx2 => Empty.absurd(Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)), hx2); \{Sp.Tree.con: _ => _ => +ex2 => hx2 => Empty.absurd(Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i)), hx2); \{}}}}} : @x5: Sp.Tree -> @+ex2: {So.Tree.at(q, c) == x5 : Sp.Tree} -> @hx2: Sp.Holds(x5, h, In.Zone.new(z), In.Zone.old(z), Nt.Mem.get(h, Nat.add(c, i))) -> Case(v, z, most, 1n+s, h, m, top, i, j, Nat.add(c, i))}(So.Tree.at(q, c), {==}, So.holds.at(q, c, h, In.Zone.new(z), In.Zone.old(z), i, lc, list.of(z, h, m, top, ns, i, j, q, es, zs, inv)))

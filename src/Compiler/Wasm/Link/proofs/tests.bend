@@ -12,6 +12,7 @@ import ../../shared/proofs/fixed.bend as Fx
 import ./nums.bend as Nu
 import ./adds.bend as Ad
 import ./words.bend as Wo
+import ../../../../Shared/proofs/split.bend as By
 
 def Is() -> Data:
   Ad.Is()
@@ -48,29 +49,12 @@ def l1(-t: U32, +k: Key(), +c: Ad.Cx, -b: Bool, h: Ok(t, c)) -> {Bool.and(Fx.sma
   (_, e) = h
   Ad.and(Fx.small(Nu.Lab(Ad.Cx.n(c), k)), b, b, Nu.small(Ad.Cx.n(c), k, e), {==})
 
-# Tests of kinds
-# --------------
-
-def label(+k: Key(), -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.label(k, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  ({==}, ({==}, (l1(t, k, c, Ad.Fits(ps, c), h), (0n, {==}))))
-# whether it is the word w
-def word(w: Nt.Wd, -ps: Is(), -us: Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) == True{} : Bool}) -> Ad.Adds(Em.Is.word(w, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  Ad.then(Em.Is.word(w, ps), Em.Put.eq(ps), ps, Con{True{}, us}, Con{True{}, Con{True{}, us}}, Con{False{}, us}, c, Wo.put(w, Em.Put.eq(ps), Con{True{}, us}, c, h), ({==}, ({==}, ({==}, (0n, {==})))))
-
-# how many fields
-def count.if(few: Bool, -n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.count.if(few, n, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  match few:
-    case True{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-    case False{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-
 def count(n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.count(n, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match n:
     case 0n:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case 1n++p:
-      count.if(Nat.is_lt(p, 15n), 1n+p, ps, us, c)
+      By.bool(Nat.is_lt(p, 15n), few => Ad.Adds(Em.Is.count.if(few, 1n+p, ps), ps, Con{True{}, us}, Con{False{}, us}, c), ({==}, ({==}, ({==}, (0n, {==})))), ({==}, ({==}, ({==}, (0n, {==})))))
 
 # Special constructors
 # --------------------
@@ -88,41 +72,20 @@ def ctor(s: Nt.Special, +k: Key(), -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h:
     case Nt.Special.u32{}:
       ({==}, (t2(t, c, Ad.Seen(ps, c), h), (l1(t, k, c, Ad.Fits(ps, c), h), (0n, {==}))))
     case Nt.Special.none{}:
-      label(k, ps, us, t, c, h)
+      ({==}, ({==}, (l1(t, k, c, Ad.Fits(ps, c), h), (0n, {==}))))
 def fields.if(same: Bool, +n: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.fields.if(same, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match same:
     case True{}:
       Ad.then(Em.Is.fields.if(same, n, t, ps), Em.Is.count(n, Em.Put.either(ps)), ps, Con{same, us}, Con{same, Con{False{}, us}}, Con{False{}, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.count(n, Em.Put.either(ps)), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.count(n, Em.Put.either(ps)), Em.Put.either(ps), ps, Con{same, Con{False{}, us}}, Con{False{}, Con{False{}, us}}, Con{False{}, us}, c, count(n, Em.Put.either(ps), Con{False{}, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
     case False{}:
       Ad.then(Em.Is.fields.if(same, n, t, ps), Em.Is.count(n, Em.Put.both(ps)), ps, Con{True{}, us}, Con{True{}, Con{same, us}}, Con{same, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.count(n, Em.Put.both(ps)), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.count(n, Em.Put.both(ps)), Em.Put.both(ps), ps, Con{True{}, Con{same, us}}, Con{same, Con{same, us}}, Con{same, us}, c, count(n, Em.Put.both(ps), Con{same, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
-def fields(s: Nt.Special, +n: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.fields(s, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  match s:
-    case Nt.Special.none{}:
-      count(n, ps, us, c)
-    case Nt.Special.zero{}:
-      fields.if(Nat.is_eq(Em.Special.count(s), n), n, ps, us, t, c, h)
-    case Nt.Special.succ{}:
-      fields.if(Nat.is_eq(Em.Special.count(s), n), n, ps, us, t, c, h)
-    case Nt.Special.wnil{}:
-      fields.if(Nat.is_eq(Em.Special.count(s), n), n, ps, us, t, c, h)
-    case Nt.Special.wcon{}:
-      fields.if(Nat.is_eq(Em.Special.count(s), n), n, ps, us, t, c, h)
-    case Nt.Special.u32{}:
-      fields.if(Nat.is_eq(Em.Special.count(s), n), n, ps, us, t, c, h)
-# a cell of the constructor k with n fields
-def cell.if(few: Bool, -n: Nat, -k: Key(), -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.cell.if(few, n, k, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  match few:
-    case True{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-    case False{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
 
 def cell(n: Nat, -k: Key(), -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.cell(n, k, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match n:
     case 0n:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case 1n++p:
-      cell.if(Nat.is_lt(p, 15n), 1n+p, k, ps, us, c)
+      By.bool(Nat.is_lt(p, 15n), few => Ad.Adds(Em.Is.cell.if(few, 1n+p, k, ps), ps, Con{True{}, us}, Con{False{}, us}, c), ({==}, ({==}, ({==}, (0n, {==})))), ({==}, ({==}, ({==}, (0n, {==})))))
 
 def exact.if(same: Bool, s: Nt.Special, +k: Key(), +n: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.exact.if(same, s, k, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match same:
@@ -130,37 +93,6 @@ def exact.if(same: Bool, s: Nt.Special, +k: Key(), +n: Nat, -ps: Is(), -us: Vs()
       Ad.then(Em.Is.exact.if(same, s, k, n, t, ps), Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps)))))), ps, Con{same, us}, Con{False{}, us}, Con{False{}, us}, c, ctor(s, k, Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps)))))), us, t, c, h), Ad.then(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps)))))), Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps))), ps, Con{False{}, us}, Con{same, Con{False{}, Con{False{}, us}}}, Con{False{}, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps))), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps))), Em.Put.either(Em.Put.both(ps)), ps, Con{same, Con{False{}, Con{False{}, us}}}, Con{False{}, Con{False{}, Con{False{}, us}}}, Con{False{}, us}, c, cell(n, k, Em.Put.either(Em.Put.both(ps)), Con{False{}, Con{False{}, us}}, c), ({==}, ({==}, ({==}, (0n, {==})))))))
     case False{}:
       cell(n, k, ps, us, c)
-def exact(s: Nt.Special, +k: Key(), +n: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.exact(s, k, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
-  match s:
-    case Nt.Special.none{}:
-      cell(n, k, ps, us, c)
-    case Nt.Special.zero{}:
-      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, ps, us, t, c, h)
-    case Nt.Special.succ{}:
-      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, ps, us, t, c, h)
-    case Nt.Special.wnil{}:
-      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, ps, us, t, c, h)
-    case Nt.Special.wcon{}:
-      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, ps, us, t, c, h)
-    case Nt.Special.u32{}:
-      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, ps, us, t, c, h)
-# the field i of a number or a Word
-def special(s: Nt.Special, i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Special.field(s, i, t, ps), ps, us, Con{True{}, us}, c):
-  match s i:
-    case Nt.Special.succ{} _:
-      ({==}, (t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Special.wcon{} 0n:
-      ({==}, (t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Special.wcon{} 1n+_:
-      ({==}, (t2(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Special.zero{} _:
-      ({==}, (t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Special.wnil{} _:
-      ({==}, (t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Special.u32{} _:
-      ({==}, (t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
-    case Nt.Special.none{} _:
-      ({==}, (t1(t, c, Ad.Seen(ps, c), h), ({==}, (0n, {==}))))
 def loads(-i: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Put.load(i, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
   ({==}, ({==}, ({==}, (0n, {==}))))
 
@@ -170,7 +102,7 @@ def field.of(+s: Nt.Special, +i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, 
   +a = Em.Special.field(s, i, t, Nil{})
   +b = Em.Put.get(t, Em.Put.load(i, Nil{}))
   Ad.then(Em.Put.tee(t, Em.Is.packed(Em.Put.if(a, b, ps))), Em.Put.if(a, b, ps), ps, Con{True{}, us}, Con{False{}, us}, Con{True{}, us}, c, ({==}, (t1(t, c, Ad.Seen(Em.Put.if(a, b, ps), c), h), ({==}, (0n, {==})))),
-    Ad.if(a, b, ps, us, c, 0n, 0n, Ad.whole.of(a, Ad.Cx.in(c), special(s, i, Nil{}, Nil{}, t, Ad.Cx.in(c), h)), Ad.whole.of(b, Ad.Cx.in(c), ({==}, (t1(t, c, True{}, h), ({==}, (0n, {==})))))))
+    Ad.if(a, b, ps, us, c, 0n, 0n, Ad.whole.of(a, Ad.Cx.in(c), {\{Nt.Special.succ: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.wcon: \{Zero: ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Succ: _ => ({==}, (t2(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{}}}; \{Nt.Special.zero: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.wnil: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.u32: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.none: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{}}}}}}} : @s2: Nt.Special -> @i2: Nat -> Ad.Adds(Em.Special.field(s2, i2, t, Nil{}), Nil{}, Nil{}, Con{True{}, Nil{}}, Ad.Cx.in(c))}(s, i)), Ad.whole.of(b, Ad.Cx.in(c), ({==}, (t1(t, c, True{}, h), ({==}, (0n, {==})))))))
 
 def field(s: Nt.Special, +i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Field.put(s, i, t, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
   match s:
@@ -262,15 +194,6 @@ def test.mid(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c))
     case Nt.Test.unique{}:
       Ad.none(ps, Con{True{}, us}, c)
 
-def rel(r: Nt.Rel, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Rel.fin(r, ps), ps, Two(Nt.Rel.is_two(r), True{}, us), Con{False{}, us}, c):
-  match r:
-    case Nt.Rel.eq{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Rel.lt{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Rel.bit{}:
-      ({==}, ({==}, ({==}, (0n, {==}))))
-
 def test.fin(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Test.fin(o, t, ps), ps, Two(Em.Test.is_two(o), Test.wide(o), us), Con{False{}, us}, c):
   match o:
     case Nt.Test.eq{}:
@@ -282,9 +205,9 @@ def test.fin(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c))
     case Nt.Test.ctor{+k}:
       ctor(Nt.Special.of(k), k, ps, us, t, c, h)
     case Nt.Test.count{+k, +n}:
-      fields(Nt.Special.of(k), n, ps, us, t, c, h)
+      {\{Nt.Special.none: count(n, ps, us, c); \{Nt.Special.zero: fields.if(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), n, ps, us, t, c, h); \{Nt.Special.succ: fields.if(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), n, ps, us, t, c, h); \{Nt.Special.wnil: fields.if(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), n, ps, us, t, c, h); \{Nt.Special.wcon: fields.if(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), n, ps, us, t, c, h); \{Nt.Special.u32: fields.if(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), n, ps, us, t, c, h); \{}}}}}}} : @s2: Nt.Special -> Ad.Adds(Em.Is.fields(s2, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c)}(Nt.Special.of(k))
     case Nt.Test.exact{+k, +n}:
-      exact(Nt.Special.of(k), k, n, ps, us, t, c, h)
+      {\{Nt.Special.none: cell(n, k, ps, us, c); \{Nt.Special.zero: exact.if(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), Nt.Special.zero{}, k, n, ps, us, t, c, h); \{Nt.Special.succ: exact.if(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), Nt.Special.succ{}, k, n, ps, us, t, c, h); \{Nt.Special.wnil: exact.if(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), Nt.Special.wnil{}, k, n, ps, us, t, c, h); \{Nt.Special.wcon: exact.if(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), Nt.Special.wcon{}, k, n, ps, us, t, c, h); \{Nt.Special.u32: exact.if(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), Nt.Special.u32{}, k, n, ps, us, t, c, h); \{}}}}}}} : @s3: Nt.Special -> Ad.Adds(Em.Is.exact(s3, k, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c)}(Nt.Special.of(k))
     case Nt.Test.is_pair{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.pair{_}:
@@ -298,7 +221,7 @@ def test.fin(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c))
     case Nt.Test.is_lab{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.lab{+k}:
-      word(Nt.Wd.lab{k}, ps, us, c, {==})
+      Ad.then(Em.Is.word(Nt.Wd.lab{k}, ps), Em.Put.eq(ps), ps, Con{True{}, us}, Con{True{}, Con{True{}, us}}, Con{False{}, us}, c, Wo.put(Nt.Wd.lab{k}, Em.Put.eq(ps), Con{True{}, us}, c, {==}), ({==}, ({==}, ({==}, (0n, {==})))))
     case Nt.Test.same{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.rfl{}:
@@ -316,7 +239,13 @@ def test.fin(o: Nt.Test, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c))
     case Nt.Test.num{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.rel{+r}:
-      rel(r, ps, us, c)
+      match r:
+        case Nt.Rel.eq{}:
+          ({==}, ({==}, ({==}, (0n, {==}))))
+        case Nt.Rel.lt{}:
+          ({==}, ({==}, ({==}, (0n, {==}))))
+        case Nt.Rel.bit{}:
+          ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.ptr{}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Test.data{}:

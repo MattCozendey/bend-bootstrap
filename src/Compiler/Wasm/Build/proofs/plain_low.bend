@@ -16,6 +16,7 @@ import ../../../Build/proofs/walk_bare.bend as B
 import ./status_objs.bend as So
 import ../../../Build/proofs/join_names.bend as Jn
 import ../../Link/proofs/bodies.bend as Bo
+import ../../../../Shared/proofs/split.bend as By
 
 # Functions
 # ---------
@@ -32,12 +33,6 @@ def Words(f: Nt.Fun) -> Nat:
   match f:
     case Nt.Fun{_, n, _}:
       n
-
-def put.type(f: Nt.Fun) -> {Type.of(Em.Fun.put(f)) == Em.Type.words(Words(f)) : U32}:
-  match f:
-    case Nt.Fun{+f0, +n, +c}:
-      %Equal.sym(Em.Body, Em.Fun.put(f), Bo.Shape(Bo.IsLoop(f0, n, c), Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : {Type.of(_) == Em.Type.words(n) : U32}
-      {==}
 
 def gen.words(g: Sl.Gen, -f: Nt.Fn, +n: Nat) -> {Words(Sl.Gen.fun(g, f, n)) == n : Nat}:
   match g:
@@ -136,20 +131,13 @@ def run.low(n: Nat, h: {Nat.is_le(n, 39n) == True{} : Bool}) -> Low(Em.Type.word
     case 40n+_:
       K.ff(Low(Em.Type.words(1n+n)), h)
 
-def dead.low(d: Bool) -> Low(Em.Type.words(Sl.Fun.words(d))):
-  match d:
-    case False{}:
-      {==}
-    case True{}:
-      {==}
-
 def block.words(b: Fl.Block, h: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Block.fun(b)))):
   match b:
     case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
       two.words(1n+n, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n), run.low(n, K.and.l(Nat.is_le(n, 39n), B.Code.is_bare(c), h)))
     case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
       +m = Sl.Fun.words(d)
-      two.words(m, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m), f, m), dead.low(d))
+      two.words(m, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m), f, m), By.bool(d, d2 => Low(Em.Type.words(Sl.Fun.words(d2))), {==}, {==}))
     case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
       two.words(2n, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.loads(n, 0n, 1n)), Nt.Exp.loc{1n}, 2n), f, 2n), {==})
     case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
@@ -173,39 +161,8 @@ def three.low(n: Nat, h: {Nat.is_eq(n, 3n) == True{} : Bool}) -> {Nat.is_le(n, 2
     case 4n+p:
       K.ff({Nat.is_le(4n+p, 23n) == True{} : Bool}, h)
 
-def fast.low(+f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, h: {Nat.is_le(n, 23n) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Fun.fast(Fl.Block{f, w, n, c})))):
-  +env = Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{}))
-  two.words(1n+n, Words(Sl.Fun.fast(Fl.Block{f, w, n, c})),
-    gen.words(Sl.Gen.or(Sl.Code.gen(c, env, Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, env, Nt.Exp.loc{n}, 2n+n), i => j => Sl.New.fast(i, j)), f, 1n+n), run.low(n, K.le.trans(n, 23n, 39n, h, {==})))
-
-# only Array.new, of 3 values, has a function that is not that of its block
-def made.low(q: Bool, t: Sl.Walk, +h: Nt.Home, +all: List<&2, Fl.Block>, +b: Fl.Block, e: {Sl.Walk.is(t, h, all, b) == q : Bool}, g: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Fun.walk(Sl.Walk.if(q, t), b)))):
-  match q t b:
-    case False{} _ b0:
-      block.words(b0, g)
-    case True{} Sl.Walk.size{_, _} b0:
-      block.words(b0, g)
-    case True{} Sl.Walk.get{_, _} b0:
-      block.words(b0, g)
-    case True{} Sl.Walk.set{_, _} b0:
-      block.words(b0, g)
-    case True{} Sl.Walk.none{} b0:
-      block.words(b0, g)
-    case True{} Sl.Walk.new{+u, +v} Fl.Block{+f, +w, +n, +c}:
-      +sm = Sl.Code.same(c, Sl.Code.new(f, Nt.Home.fn(h, u)))
-      +wy = Fl.Way.is_eq(w, Fl.Way.run{})
-      +x = Sl.Blocks.has(all, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}})
-      +y = Sl.Blocks.has(all, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}})
-      fast.low(f, w, n, c, three.low(n, K.and.l(Nat.is_eq(n, 3n), sm, K.and.r(wy, Nat.is_eq(n, 3n) && sm, K.and.r(Nt.Fn.is_eq(f, f), wy && (Nat.is_eq(n, 3n) && sm), K.and.l(Nt.Fn.is_eq(f, f) && (wy && (Nat.is_eq(n, 3n) && sm)), x && y, e))))))
-
-def of.low(+h: Nt.Home, +all: List<&2, Fl.Block>, b: Fl.Block, g: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Fun.walk(Sl.Walk.of(h, all, b), b)))):
-  match b:
-    case Fl.Block{+f, +w, +n, +c}:
-      +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
-      made.low(Sl.Walk.is(t, h, all, b), t, h, all, b, {==}, g)
-
 def put.low(+f: Nt.Fun, h: Low(Em.Type.words(Words(f)))) -> Low(Type.of(Em.Fun.put(f))):
-  %Equal.sym(U32, Type.of(Em.Fun.put(f)), Em.Type.words(Words(f)), put.type(f)) : Low(_)
+  %Equal.sym(U32, Type.of(Em.Fun.put(f)), Em.Type.words(Words(f)), {\{Nt.Fun: +f0 => +n => +c => (%Equal.sym(Em.Body, Em.Fun.put(Nt.Fun{f0, n, c}), Bo.Shape(Bo.IsLoop(f0, n, c), Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : {Type.of(_) == Em.Type.words(n) : U32}; {==}); \{}} : @f2: Nt.Fun -> {Type.of(Em.Fun.put(f2)) == Em.Type.words(Words(f2)) : U32}}(f)) : Low(_)
   h
 
 def walk.low(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>, +g: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Funs.low(Oj.Funs.put(Sl.Funs.walk(bs, h, all)), 32768) == True{} : Bool}:
@@ -214,7 +171,7 @@ def walk.low(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>, +g: 
       {==}
     case Con{+b, +r}:
       +f = Sl.Fun.walk(Sl.Walk.of(h, all, b), b)
-      body.low(Em.Fun.put(f), Oj.Funs.put(Sl.Funs.walk(r, h, all)), put.low(f, of.low(h, all, b, K.and.l(B.Block.is_bare(b), B.Blocks.are_bare(r), g))), walk.low(r, h, all, K.and.r(B.Block.is_bare(b), B.Blocks.are_bare(r), g)))
+      body.low(Em.Fun.put(f), Oj.Funs.put(Sl.Funs.walk(r, h, all)), put.low(f, {\{Fl.Block: +f3 => +w => +n => +c => g3 => (+t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all); {\{False: _ => b0 => e2 => g2 => block.words(b0, g2); \{True: \{Sl.Walk.size: _ => _ => b0 => e2 => g2 => block.words(b0, g2); \{Sl.Walk.get: _ => _ => b0 => e2 => g2 => block.words(b0, g2); \{Sl.Walk.set: _ => _ => b0 => e2 => g2 => block.words(b0, g2); \{Sl.Walk.none: b0 => e2 => g2 => block.words(b0, g2); \{Sl.Walk.new: +u => +v => \{Fl.Block: +f2 => +w2 => +n2 => +c2 => e2 => g2 => (+sm = Sl.Code.same(c2, Sl.Code.new(f2, Nt.Home.fn(h, u))); +wy = Fl.Way.is_eq(w2, Fl.Way.run{}); +x = Sl.Blocks.has(all, u, Nt.Home.fn(h, u), Fl.Way.frame{}, 4n, Fl.Code.push{Nt.Home.fn(h, v), [Sl.Loc(0n)], Fl.Code.jump{f2, [Sl.Loc(3n), Sl.Loc(2n), Sl.Loc(1n)]}}); +y = Sl.Blocks.has(all, v, Nt.Home.fn(h, v), Fl.Way.frame{}, 2n, Fl.Code.op{Fl.Op.ctor{Sl.Name.node(), [Sl.Loc(1n), Sl.Loc(0n)]}, Fl.Code.ret{Sl.Loc(2n)}}); +env = Sl.Env.of(Sl.Exp.locs(n2, 0n, Nil{})); two.words(1n+n2, Words(Sl.Fun.fast(Fl.Block{f2, w2, n2, c2})), gen.words(Sl.Gen.or(Sl.Code.gen(c2, env, Nt.Exp.loc{n2}, 1n+n2), Sl.Code.gen(c2, env, Nt.Exp.loc{n2}, 2n+n2), i => j => Sl.New.fast(i, j)), f2, 1n+n2), run.low(n2, K.le.trans(n2, 23n, 39n, three.low(n2, K.and.l(Nat.is_eq(n2, 3n), sm, K.and.r(wy, Nat.is_eq(n2, 3n) && sm, K.and.r(Nt.Fn.is_eq(f2, f2), wy && (Nat.is_eq(n2, 3n) && sm), K.and.l(Nt.Fn.is_eq(f2, f2) && (wy && (Nat.is_eq(n2, 3n) && sm)), x && y, e2))))), {==})))); \{}}; \{}}}}}}; \{}}} : @q2: Bool -> @t2: Sl.Walk -> @+b2: Fl.Block -> @e2: {Sl.Walk.is(t2, h, all, b2) == q2 : Bool} -> @g2: {B.Block.is_bare(b2) == True{} : Bool} -> Low(Em.Type.words(Words(Sl.Fun.walk(Sl.Walk.if(q2, t2), b2))))}(Sl.Walk.is(t, h, all, Fl.Block{f3, w, n, c}), t, Fl.Block{f3, w, n, c}, {==}, g3)); \{}} : @b3: Fl.Block -> @g3: {B.Block.is_bare(b3) == True{} : Bool} -> Low(Em.Type.words(Words(Sl.Fun.walk(Sl.Walk.of(h, all, b3), b3))))}(b, K.and.l(B.Block.is_bare(b), B.Blocks.are_bare(r), g))), walk.low(r, h, all, K.and.r(B.Block.is_bare(b), B.Blocks.are_bare(r), g)))
 
 def each.low(bs: List<&2, Fl.Block>, +g: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Funs.low(Oj.Funs.put(Sl.Blocks.each(bs)), 32768) == True{} : Bool}:
   match bs:
@@ -224,18 +181,7 @@ def each.low(bs: List<&2, Fl.Block>, +g: {B.Blocks.are_bare(bs) == True{} : Bool
       +f = Sl.Block.fun(b)
       body.low(Em.Fun.put(f), Oj.Funs.put(Sl.Blocks.each(r)), put.low(f, block.words(b, K.and.l(B.Block.is_bare(b), B.Blocks.are_bare(r), g))), each.low(r, K.and.r(B.Block.is_bare(b), B.Blocks.are_bare(r), g)))
 
-def if.low(open: Bool, +bs: List<&2, Fl.Block>, g: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Funs.low(Oj.Funs.put(Sl.Funs.if(open, bs)), 32768) == True{} : Bool}:
-  match open:
-    case True{}:
-      walk.low(bs, Sl.Blocks.home(bs), bs, g)
-    case False{}:
-      each.low(bs, g)
-
-def funs.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Funs.low(Oj.Funs.put(Sl.Home.funs(bs)), 32768) == True{} : Bool}:
-  +js = Sl.Home.blocks(bs)
-  if.low(Sl.Blocks.are_open(js), js, Jn.home.bare(bs, h))
-
 # FACT: an object of bare blocks
-def obj.low(+bs: List<&2, Fl.Block>, h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Bodies.low(Oj.Obj.bs(Ob.Obj.of(Sl.Home.funs(bs))), 32768) == True{} : Bool}:
+def obj.low(+bs: List<&2, Fl.Block>, +h: {B.Blocks.are_bare(bs) == True{} : Bool}) -> {So.Bodies.low(Oj.Obj.bs(Ob.Obj.of(Sl.Home.funs(bs))), 32768) == True{} : Bool}:
   %Equal.sym(Ob.Obj, Ob.Obj.funs(Sl.Home.funs(bs), Ob.Obj.empty()), Oj.adds(Oj.Funs.put(Sl.Home.funs(bs)), Ob.Obj.empty()), Oj.funs(Sl.Home.funs(bs), Ob.Obj.empty())) : {So.Bodies.low(Oj.Obj.bs(_), 32768) == True{} : Bool}
-  So.adds.low(Oj.Funs.put(Sl.Home.funs(bs)), Ob.Obj.empty(), 32768, funs.low(bs, h), {==})
+  So.adds.low(Oj.Funs.put(Sl.Home.funs(bs)), Ob.Obj.empty(), 32768, (+js = Sl.Home.blocks(bs); By.bool(Sl.Blocks.are_open(js), open => {So.Funs.low(Oj.Funs.put(Sl.Funs.if(open, js)), 32768) == True{} : Bool}, walk.low(js, Sl.Blocks.home(js), js, Jn.home.bare(bs, h)), each.low(js, Jn.home.bare(bs, h)))), {==})

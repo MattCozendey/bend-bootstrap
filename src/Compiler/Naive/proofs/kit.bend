@@ -4,6 +4,7 @@
 import Base
 import ../../Code/impl.bend as Cd
 import ../spec.bend as Sp
+import ../../../Shared/proofs/split.bend as By
 
 # Pairs
 # -----
@@ -129,27 +130,6 @@ def path.on(p: At, b: Nat, +kd: List<&2, Cd.Def>) -> At:
     case At{s, w}:
       At.max(w, path(b, kd, s))
 
-def path.done(b: Nat, -kd: List<&2, Cd.Def>, +v: Cd.Val) -> {At{Cd.Step.done{v}, 0n} == path(b, kd, Cd.Step.done{v}) : At}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def path.stuck(b: Nat, -kd: List<&2, Cd.Def>) -> {At{Cd.Step.stuck{}, 0n} == path(b, kd, Cd.Step.stuck{}) : At}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def path.wrong(b: Nat, -kd: List<&2, Cd.Def>) -> {At{Cd.Step.wrong{}, 0n} == path(b, kd, Cd.Step.wrong{}) : At}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def max.zero(v: Nat) -> {Nat.max(v, 0n) == v : Nat}:
   match v:
     case 0n:
@@ -165,20 +145,6 @@ def at.max.at(w: Nat, -s: Cd.Step, +v: Nat) -> {At.max(w, At{s, v}) == At{s, Nat
     case 1n+_:
       {==}
 
-def at.add.max(+n: Nat, +v: Nat, p: At) -> {At.add(Some{n}, At.max(v, p)) == At.max(Nat.max(v, n), p) : At}:
-  match p:
-    case At{+x, +y}:
-      %Equal.sym(At, At.max(v, p), At{x, Nat.max(y, v)}, at.max.at(v, x, y)) : {At.add(Some{n}, _) == At.max(Nat.max(v, n), p) : At}
-      %Equal.sym(At, At.max(Nat.max(v, n), p), At{x, Nat.max(y, Nat.max(v, n))}, at.max.at(Nat.max(v, n), x, y)) : {At{x, Nat.max(Nat.max(y, v), n)} == _ : At}
-      Equal.cong(Nat, At, k => At{x, k}, Nat.max(Nat.max(y, v), n), Nat.max(y, Nat.max(v, n)), max.assoc(y, v, n))
-
-def at.add.on(w: Maybe<&2, Nat>, p: At, +b: Nat, +kd: List<&2, Cd.Def>) -> {At.add(w, path.on(p, b, kd)) == path.on(At.add(w, p), b, kd) : At}:
-  match w p:
-    case None{} _:
-      {==}
-    case Some{+n} At{+s, +v}:
-      at.add.max(n, v, path(b, kd, s))
-
 def path.add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {path(Nat.add(a, b), kd, s) == path.on(path(a, kd, s), b, kd) : At}:
   match a s:
     case 0n _:
@@ -186,13 +152,13 @@ def path.add(a: Nat, +b: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {path(Nat.ad
     case 1n+ +p Cd.Step.next{+t}:
       %Equal.sym(At, path(Nat.add(p, b), kd, Cd.State.step(kd, t)), path.on(path(p, kd, Cd.State.step(kd, t)), b, kd), path.add(p, b, kd, Cd.State.step(kd, t))) :
         {At.add(Sp.State.words(kd, t), _) == path.on(At.add(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))), b, kd) : At}
-      at.add.on(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t)), b, kd)
+      {\{None: _ => {==}; \{Some: +n => \{At: +s2 => +v2 => {\{At: +x => +y => (%Equal.sym(At, At.max(v2, At{x, y}), At{x, Nat.max(y, v2)}, at.max.at(v2, x, y)) : {At.add(Some{n}, _) == At.max(Nat.max(v2, n), At{x, y}) : At}; %Equal.sym(At, At.max(Nat.max(v2, n), At{x, y}), At{x, Nat.max(y, Nat.max(v2, n))}, at.max.at(Nat.max(v2, n), x, y)) : {At{x, Nat.max(Nat.max(y, v2), n)} == _ : At}; Equal.cong(Nat, At, k => At{x, k}, Nat.max(Nat.max(y, v2), n), Nat.max(y, Nat.max(v2, n)), max.assoc(y, v2, n))); \{}} : @p2: At -> {At.add(Some{n}, At.max(v2, p2)) == At.max(Nat.max(v2, n), p2) : At}}(path(b, kd, s2)); \{}}; \{}}} : @w2: Maybe<&2, Nat> -> @p3: At -> {At.add(w2, path.on(p3, b, kd)) == path.on(At.add(w2, p3), b, kd) : At}}(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t)))
     case 1n+p Cd.Step.done{+v}:
-      path.done(b, kd, v)
+      By.nat(b, b2 => {At{Cd.Step.done{v}, 0n} == path(b2, kd, Cd.Step.done{v}) : At}, {==}, _ => {==})
     case 1n+p Cd.Step.stuck{}:
-      path.stuck(b, kd)
+      By.nat(b, b3 => {At{Cd.Step.stuck{}, 0n} == path(b3, kd, Cd.Step.stuck{}) : At}, {==}, _ => {==})
     case 1n+p Cd.Step.wrong{}:
-      path.wrong(b, kd)
+      By.nat(b, b4 => {At{Cd.Step.wrong{}, 0n} == path(b4, kd, Cd.Step.wrong{}) : At}, {==}, _ => {==})
 
 # a path, then one of j steps
 def path.then(+i: Nat, +j: Nat, +kd: List<&2, Cd.Def>, +a: Cd.Step, -b: Cd.Step, +w: Nat, -c: Cd.Step, +v: Nat, e: {path(i, kd, a) == At{b, w} : At}, g: {path(j, kd, b) == At{c, v} : At}) ->
@@ -296,22 +262,12 @@ def ke.eq(-kd: List<&2, Cd.Def>, -a: Cd.Step, -b: Cd.Step, -c: Cd.Step, -w: Nat,
   %e : KE(kd, a, _, w)
   p
 
-# The machine's own run
-# ---------------------
-
-def at.add.step(w: Maybe<&2, Nat>, p: At) -> {At.step(p) == At.step(At.add(w, p)) : Cd.Step}:
-  match w p:
-    case None{} _:
-      {==}
-    case Some{_} At{_, _}:
-      {==}
-
 def path.run(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> {At.step(path(n, kd, s)) == Cd.State.run(n, kd, s) : Cd.Step}:
   match n s:
     case 0n _:
       {==}
     case 1n+ +p Cd.Step.next{+t}:
-      %at.add.step(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))) : {_ == Cd.State.run(p, kd, Cd.State.step(kd, t)) : Cd.Step}
+      %{\{None: _ => {==}; \{Some: _ => \{At: _ => _ => {==}; \{}}; \{}}} : @w2: Maybe<&2, Nat> -> @p2: At -> {At.step(p2) == At.step(At.add(w2, p2)) : Cd.Step}}(Sp.State.words(kd, t), path(p, kd, Cd.State.step(kd, t))) : {_ == Cd.State.run(p, kd, Cd.State.step(kd, t)) : Cd.Step}
       path.run(p, kd, Cd.State.step(kd, t))
     case 1n+_ Cd.Step.done{_}:
       {==}

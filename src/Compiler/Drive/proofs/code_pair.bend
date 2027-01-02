@@ -25,6 +25,7 @@ import ./code_act.bend as Ac
 import ./code_look.bend as Lo
 import ./code_two.bend as Tw
 import ./test_ent.bend as En
+import ../../../Shared/proofs/split.bend as By
 
 # Pairs
 # -----
@@ -145,43 +146,12 @@ def label.of(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -w: Cd
     case Dr.Look.con{_, _}:
       Ki.none.some(List<&2, Word(8n)>, {Cd.Val.lab{q} == w : Cd.Val}, q, e)
 
-def quan.eq(a: Bool, b: Bool) -> {Sd.Name.is_eq(Cd.Name.quan(a), Cd.Name.quan(b)) == Cd.Bool.is_eq(b, a) : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
 def lab.name(v: Cd.Val) -> List<&2, Word(8n)>:
   match v:
     case Cd.Val.lab{k}:
       k
     case _:
       Nil{}
-
-# Components that the optimizer knows
-# -----------------------------------
-
-# K at the instruction split of the pair of q, y and z
-def split.at(d: Bool, q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, b: Bool, h: {b == Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)) : Bool}) ->
-  {Cd.Step.if(b, Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(e, y), z), fs}) == Cd.Step.split(d, Cd.Val.tup{q, y, z}, c, e, fs) : Cd.Step}:
-  Equal.cong(Bool, Cd.Step, k => Cd.Step.if(k, Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(e, y), z), fs}), b, Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)), h)
-
-# the state at hand is right, and K is at the code c2 or stuck next
-def split.if(same: Bool, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
-  +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +t2: Dr.Tab, +p2: D.Rho(), +g: R.Grown(r, p2), +tb: R.TabOk(t2, x, env, p2), +y: Cd.Val, +z: Cd.Val,
-  +sy: Dr.Sym, +sz: Dr.Sym, +i: R.Is(D.Sym.den(R.Cx.defs(x), p2, sy), y), +j: R.Is(D.Sym.den(R.Cx.defs(x), p2, sz), z), +k: {R.Cx.at(x, 1n+n) == Cd.Step.if(same, Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}) : Cd.Step}) ->
-  R.Act.is(Dr.St.split.if(same, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), c2, e, sy, sz, t2), x, env):
-  match same:
-    case True{}:
-      St.go.next(Cd.Code.split{d, a0, c2}, e, fs, t, o, x, env, r, n, h, c2, Dr.Syms.append(e, [sy, sz]), t2, env, p2, g, tb, gs, p, Cd.Val.snoc(Cd.Val.snoc(xs, y), z),
-        Sy.syms.more2(e, sy, sz, R.Cx.defs(x), p2, xs, y, z, T.syms.grow(R.Cx.defs(x), r, p2, g, e, xs, b), i, j), k)
-    case False{}:
-      Ac.stuck.act(x, env, 1n+n, k)
 
 # m: the label that the optimizer sees for the quantity of the first component
 def split.label(m: Maybe<&2, List<&2, Word(8n)>>, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
@@ -191,12 +161,7 @@ def split.label(m: Maybe<&2, List<&2, Word(8n)>>, +d: Bool, +a0: Cd.Atom, +c2: C
   R.Act.is(Dr.St.split.label(m, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), d, c2, e, sy, sz, t2), x, env):
   match m:
     case Some{+u}:
-      split.if(Sd.Name.is_eq(u, Cd.Name.quan(d)), d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, t2, p2, g, tb, y, z, sy, sz, i, j,
-        Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs), Cd.Step.if(Sd.Name.is_eq(u, Cd.Name.quan(d)), Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}), k,
-          Equal.sym(Cd.Step, Cd.Step.if(Sd.Name.is_eq(u, Cd.Name.quan(d)), Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}), Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs),
-            split.at(d, q, y, z, c2, xs, gs, Sd.Name.is_eq(u, Cd.Name.quan(d)),
-              (%Equal.sym(List<&2, Word(8n)>, u, Cd.Name.quan(Cd.Quan.is_dead(q)), Equal.cong(Cd.Val, List<&2, Word(8n)>, v => lab.name(v), Cd.Val.lab{u}, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, w(u, {==}))) :
-                {Sd.Name.is_eq(_, Cd.Name.quan(d)) == Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)) : Bool}; quan.eq(Cd.Quan.is_dead(q), d))))))
+      By.bool(Sd.Name.is_eq(u, Cd.Name.quan(d)), same => @+k2: {R.Cx.at(x, 1n+n) == Cd.Step.if(same, Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}) : Cd.Step} -> R.Act.is(Dr.St.split.if(same, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), c2, e, sy, sz, t2), x, env), +k2 => St.go.next(Cd.Code.split{d, a0, c2}, e, fs, t, o, x, env, r, n, h, c2, Dr.Syms.append(e, [sy, sz]), t2, env, p2, g, tb, gs, p, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), Sy.syms.more2(e, sy, sz, R.Cx.defs(x), p2, xs, y, z, T.syms.grow(R.Cx.defs(x), r, p2, g, e, xs, b), i, j), k2), +k2 => Ac.stuck.act(x, env, 1n+n, k2))(Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs), Cd.Step.if(Sd.Name.is_eq(u, Cd.Name.quan(d)), Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}), k, Equal.sym(Cd.Step, Cd.Step.if(Sd.Name.is_eq(u, Cd.Name.quan(d)), Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}), Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs), Equal.cong(Bool, Cd.Step, k3 => Cd.Step.if(k3, Cd.State{c2, Cd.Val.snoc(Cd.Val.snoc(xs, y), z), gs}), Sd.Name.is_eq(u, Cd.Name.quan(d)), Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)), (%Equal.sym(List<&2, Word(8n)>, u, Cd.Name.quan(Cd.Quan.is_dead(q)), Equal.cong(Cd.Val, List<&2, Word(8n)>, v => lab.name(v), Cd.Val.lab{u}, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, w(u, {==}))) : {Sd.Name.is_eq(_, Cd.Name.quan(d)) == Cd.Bool.is_eq(d, Cd.Quan.is_dead(q)) : Bool}; {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> {Sd.Name.is_eq(Cd.Name.quan(a2), Cd.Name.quan(b2)) == Cd.Bool.is_eq(b2, a2) : Bool}}(Cd.Quan.is_dead(q), d))))))
     case None{}:
       Unit{}
 
@@ -220,40 +185,6 @@ def split.take(+d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: 
     gs, p, Cd.Val.snoc(Cd.Val.snoc(xs, y), z),
     Sy.syms.more2(e, Dr.Sym.nam{Dr.Tab.names(t)}, Dr.Sym.nam{1n+Dr.Tab.names(t)}, R.Cx.defs(x), r2, xs, y, z, T.syms.grow(R.Cx.defs(x), r, r2, g, e, xs, b), Tw.first.den(t, x, env, r, tb, y, z), Tw.second.den(t, x, env, r, tb, y, z)), k)
 
-def split.hit(d: Bool, q: Bk.Quan, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
-  +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +y: Cd.Val, +z: Cd.Val, +m: R.Is(D.Rho.at(r, i), Cd.Val.tup{q, y, z}),
-  +en: R.EntOk(e0, x, i, env, r, Cd.Val.tup{q, y, z}), +u: Fl.Val, +w: Fl.Val, +d1: V.Is(R.Cx.env(x), u, y), +d2: V.Is(R.Cx.env(x), w, z), +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs) : Cd.Step}) ->
-  R.Ran.is(R.Ran.step(Fl.Step.if(Nt.Bool.is_eq(d, Cd.Quan.is_dead(q)), Fl.State{Fl.Code.stuck{}, Tw.binds(env, u, w), Nil{}})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)):
-  match d q:
-    case True{} Bk.Quan.Q0{}:
-      split.take(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, q, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
-    case False{} Bk.Quan.Q1{}:
-      split.take(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, q, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
-    case False{} Bk.Quan.Q2{}:
-      split.take(d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, q, y, z, m, en, u, w, d1, d2, {==}, {==}, k)
-    case True{} Bk.Quan.Q1{}:
-      (1n+n, k)
-    case True{} Bk.Quan.Q2{}:
-      (1n+n, k)
-    case False{} Bk.Quan.Q0{}:
-      (1n+n, k)
-
-# w: the pair that the program finds, if it is one
-def split.two(w: Maybe<&2, Fl.Two>, +d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
-  +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +v: Cd.Val, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(e0, x, i, env, r, v),
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.split(d, v, c2, xs, gs) : Cd.Step}, l: V.Two.is(w, R.Cx.env(x), v)) -> R.Ran.is(R.Ran.step(Fl.Step.split(d, w, Fl.Code.stuck{}, env, Nil{})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)):
-  match w:
-    case Some{Fl.Two{+q, +u, +w0}}:
-      (+y, l2) = l
-      (+z, l3) = l2
-      (+d1, l4) = l3
-      Ki.p2.use(V.Is(R.Cx.env(x), w0, z), {v == Cd.Val.tup{q, y, z} : Cd.Val}, R.Ran.is(R.Ran.step(Fl.Step.split(d, w, Fl.Code.stuck{}, env, Nil{})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)), l4,
-        d2 => ev => split.hit(d, q, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, y, z, (%ev : R.Is(D.Rho.at(r, i), _); m : R.Is(D.Rho.at(r, i), Cd.Val.tup{q, y, z})),
-          (%ev : R.EntOk(e0, x, i, env, r, _); en : R.EntOk(e0, x, i, env, r, Cd.Val.tup{q, y, z})), u, w0, d1, d2,
-          (%ev : {R.Cx.at(x, 1n+n) == Cd.Step.split(d, _, c2, xs, gs) : Cd.Step}; k : {R.Cx.at(x, 1n+n) == Cd.Step.split(d, Cd.Val.tup{q, y, z}, c2, xs, gs) : Cd.Step})))
-    case None{}:
-      (1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.split(d, v, c2, xs, gs), Cd.Step.stuck{}, k, split.off(v, d, c2, xs, gs, l)))
-
 # the program takes the name i apart
 def split.new(+d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), x, env, r, n),
   +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +i: Nat, +e0: Dr.Ent, +v: Cd.Val, +m: R.Is(D.Rho.at(r, i), v), +en: R.EntOk(e0, x, i, env, r, v),
@@ -261,4 +192,4 @@ def split.new(+d: Bool, +a0: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: L
   Ac.use.ok(e0, Se.at(Cd.Code.split{d, a0, c2}, e, fs, t, o), i, a => Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env, r, n, h, (v, m),
     a => q => Lo.place.use(e0, a, x, i, env, r, v, R.Act.is(Dr.Act.bind{Dr.Bind.split{d, a}, split.next(d, a0, c2, e, fs, t, o, i, e0)}, x, env), en, q,
       u => p1 => d0 => tt => ((%Lo.ran.split(d, a, env, u, p1, tt) : R.Ran.is(_, x, split.next(d, a0, c2, e, fs, t, o, i, e0));
-        split.two(Fl.Val.two(u), d, a0, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, i, e0, v, m, en, k, V.val.two(R.Cx.env(x), u, v, d0))), Ru.ever.none(x))))
+        {\{Some: \{Fl.Two: +q3 => +u2 => +w0 => \{Tuple: +y => \{Tuple: +z => \{Tuple: +d1 => l4 => Ki.p2.use(V.Is(R.Cx.env(x), w0, z), {v == Cd.Val.tup{q3, y, z} : Cd.Val}, R.Ran.is(R.Ran.step(Fl.Step.split(d, Some{Fl.Two{q3, u2, w0}}, Fl.Code.stuck{}, env, Nil{})), x, split.next(d, a0, c2, e, fs, t, o, i, e0)), l4, +d2 => +ev => {\{True: \{Bk.Quan.Q0: +h2 => +m2 => +en2 => +k2 => split.take(True{}, a0, c2, e, fs, t, o, x, env, r, n, h2, xs, gs, p, b, i, e0, Bk.Quan.Q0{}, y, z, m2, en2, u2, w0, d1, d2, {==}, {==}, k2); \{Bk.Quan.Q1: +h2 => +m2 => +en2 => +k2 => (1n+n, k2); \{Bk.Quan.Q2: +h2 => +m2 => +en2 => +k2 => (1n+n, k2); \{}}}}; \{False: \{Bk.Quan.Q1: +h2 => +m2 => +en2 => +k2 => split.take(False{}, a0, c2, e, fs, t, o, x, env, r, n, h2, xs, gs, p, b, i, e0, Bk.Quan.Q1{}, y, z, m2, en2, u2, w0, d1, d2, {==}, {==}, k2); \{Bk.Quan.Q2: +h2 => +m2 => +en2 => +k2 => split.take(False{}, a0, c2, e, fs, t, o, x, env, r, n, h2, xs, gs, p, b, i, e0, Bk.Quan.Q2{}, y, z, m2, en2, u2, w0, d1, d2, {==}, {==}, k2); \{Bk.Quan.Q0: +h2 => +m2 => +en2 => +k2 => (1n+n, k2); \{}}}}; \{}}} : @d3: Bool -> @q2: Bk.Quan -> @+h2: R.StOk(Se.at(Cd.Code.split{d3, a0, c2}, e, fs, t, o), x, env, r, n) -> @+m2: R.Is(D.Rho.at(r, i), Cd.Val.tup{q2, y, z}) -> @+en2: R.EntOk(e0, x, i, env, r, Cd.Val.tup{q2, y, z}) -> @+k2: {R.Cx.at(x, 1n+n) == Cd.Step.split(d3, Cd.Val.tup{q2, y, z}, c2, xs, gs) : Cd.Step} -> R.Ran.is(R.Ran.step(Fl.Step.if(Nt.Bool.is_eq(d3, Cd.Quan.is_dead(q2)), Fl.State{Fl.Code.stuck{}, Tw.binds(env, u2, w0), Nil{}})), x, split.next(d3, a0, c2, e, fs, t, o, i, e0))}(d, q3, h, (%ev : R.Is(D.Rho.at(r, i), _); m : R.Is(D.Rho.at(r, i), Cd.Val.tup{q3, y, z})), (%ev : R.EntOk(e0, x, i, env, r, _); en : R.EntOk(e0, x, i, env, r, Cd.Val.tup{q3, y, z})), (%ev : {R.Cx.at(x, 1n+n) == Cd.Step.split(d, _, c2, xs, gs) : Cd.Step}; k : {R.Cx.at(x, 1n+n) == Cd.Step.split(d, Cd.Val.tup{q3, y, z}, c2, xs, gs) : Cd.Step}))); \{}}; \{}}; \{}}; \{}}; \{None: l5 => (1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.split(d, v, c2, xs, gs), Cd.Step.stuck{}, k, split.off(v, d, c2, xs, gs, l5))); \{}}} : @w2: Maybe<&2, Fl.Two> -> @l5: V.Two.is(w2, R.Cx.env(x), v) -> R.Ran.is(R.Ran.step(Fl.Step.split(d, w2, Fl.Code.stuck{}, env, Nil{})), x, split.next(d, a0, c2, e, fs, t, o, i, e0))}(Fl.Val.two(u), V.val.two(R.Cx.env(x), u, v, d0))), Ru.ever.none(x))))

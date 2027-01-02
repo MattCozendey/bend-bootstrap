@@ -11,6 +11,7 @@ import ./whole.bend as W
 import ../spec.bend as Ks
 import ../../../Shared/shared.bend as Sd
 import ../../Naive/proofs/kit.bend as Nk
+import ../../../Shared/proofs/split.bend as By
 
 # Names
 # -----
@@ -54,18 +55,14 @@ def atom.whole(a: Cd.Atom, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>) -> {K.A
 def as.whole(+a: Cd.Atom, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, -k: K.Sort, h: K.As(a, kd, ks, k)) -> K.As(a, W.Defs.whole(kd), ks, k):
   Equal.trans(Maybe<&2, K.Sort>, K.Atom.sort(a, W.Defs.whole(kd), ks), K.Atom.sort(a, kd, ks), Some{k}, atom.whole(a, kd, ks), h)
 
-def con.cong(+x1: Maybe<&2, K.Sort>, -x2: Maybe<&2, K.Sort>, +y1: Maybe<&2, List<&2, K.Sort>>, -y2: Maybe<&2, List<&2, K.Sort>>, e1: {x1 == x2 : Maybe<&2, K.Sort>}, e2: {y1 == y2 : Maybe<&2, List<&2, K.Sort>>}) ->
-  {K.Atoms.sorts.con(x1, y1) == K.Atoms.sorts.con(x2, y2) : Maybe<&2, List<&2, K.Sort>>}:
-  %e1 : {K.Atoms.sorts.con(x1, y1) == K.Atoms.sorts.con(_, y2) : Maybe<&2, List<&2, K.Sort>>}
-  %e2 : {K.Atoms.sorts.con(x1, y1) == K.Atoms.sorts.con(x1, _) : Maybe<&2, List<&2, K.Sort>>}
-  {==}
-
 def atoms.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>) -> {K.Atoms.sorts(as, W.Defs.whole(kd), ks) == K.Atoms.sorts(as, kd, ks) : Maybe<&2, List<&2, K.Sort>>}:
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      con.cong(K.Atom.sort(a, W.Defs.whole(kd), ks), K.Atom.sort(a, kd, ks), K.Atoms.sorts(rest, W.Defs.whole(kd), ks), K.Atoms.sorts(rest, kd, ks), atom.whole(a, kd, ks), atoms.whole(rest, kd, ks))
+      %atom.whole(a, kd, ks) : {K.Atoms.sorts.con(K.Atom.sort(a, W.Defs.whole(kd), ks), K.Atoms.sorts(rest, W.Defs.whole(kd), ks)) == K.Atoms.sorts.con(_, K.Atoms.sorts(rest, kd, ks)) : Maybe<&2, List<&2, K.Sort>>}
+      %atoms.whole(rest, kd, ks) : {K.Atoms.sorts.con(K.Atom.sort(a, W.Defs.whole(kd), ks), K.Atoms.sorts(rest, W.Defs.whole(kd), ks)) == K.Atoms.sorts.con(K.Atom.sort(a, W.Defs.whole(kd), ks), _) : Maybe<&2, List<&2, K.Sort>>}
+      {==}
 
 def terms.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, h: K.Terms(as, kd, ks)) -> K.Terms(as, W.Defs.whole(kd), ks):
   match as:
@@ -75,19 +72,9 @@ def terms.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ks: List<&2, K.So
       (+x, y) = h
       (as.whole(a, kd, ks, K.Sort.term{}, x), terms.whole(rest, kd, ks, y))
 
-# Codes
-# -----
-
-def with.at(m: Maybe<&2, List<&2, K.Sort>>, -f: List<&2, K.Sort> -> Data, -g: List<&2, K.Sort> -> Data, h: K.With(m, f), k: @+ks: List<&2, K.Sort> -> @x: f(ks) -> g(ks)) -> K.With(m, g):
-  match m:
-    case Some{+ks}:
-      k(ks, h)
-    case None{}:
-      h
-
 def with.whole(+m: Maybe<&2, List<&2, K.Sort>>, -m2: Maybe<&2, List<&2, K.Sort>>, e: {m2 == m : Maybe<&2, List<&2, K.Sort>>}, -f: List<&2, K.Sort> -> Data, -g: List<&2, K.Sort> -> Data, h: K.With(m, f), k: @+ks: List<&2, K.Sort> -> @x: f(ks) -> g(ks)) -> K.With(m2, g):
   %Equal.sym(Maybe<&2, List<&2, K.Sort>>, m2, m, e) : K.With(_, g)
-  with.at(m, f, g, h, k)
+  By.maybe(List<&2, K.Sort>, m, m3 => @h2: K.With(m3, f) -> K.With(m3, g), h2 => h2, +ks2 => h2 => k(ks2, h2))(h)
 
 # a constant is whole when it is a constant
 def const.whole(v: Cd.Val, +h: K.True(Ks.Val.is_const(v))) -> K.True(Ks.Val.is_const(Cd.Val.whole(v))):
@@ -114,13 +101,6 @@ def const.whole(v: Cd.Val, +h: K.True(Ks.Val.is_const(v))) -> K.True(Ks.Val.is_c
       h
     case Cd.Val.con{_, _}:
       h
-def push.whole(f: Cd.Code, c2: Cd.Code, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, +vs: List<&2, K.Sort>, -r: K.Sort,
-  rc: @-k: K.Sort -> @h: K.Kd(c2, kd, ks, k) -> K.Kd(Cd.Code.whole(c2), W.Defs.whole(kd), ks, k),
-  rf: @+k: K.Sort -> @h: K.Kd(f, kd, K.Sorts.snoc(vs, k), r) -> K.Kd(Cd.Code.whole(f), W.Defs.whole(kd), K.Sorts.snoc(vs, k), r),
-  x: Sigma<&2, &2, K.Sort, k => K.P2(K.Kd(c2, kd, ks, k), K.Kd(f, kd, K.Sorts.snoc(vs, k), r))>) ->
-  Sigma<&2, &2, K.Sort, k => K.P2(K.Kd(Cd.Code.whole(c2), W.Defs.whole(kd), ks, k), K.Kd(Cd.Code.whole(f), W.Defs.whole(kd), K.Sorts.snoc(vs, k), r))>:
-  (+k, (a, b)) = x
-  (k, (rc(k, a), rf(k, b)))
 
 def kd.whole(c: Cd.Code, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, -r: K.Sort, h: K.Kd(c, kd, ks, r)) -> K.Kd(Cd.Code.whole(c), W.Defs.whole(kd), ks, r):
   match c:
@@ -147,7 +127,7 @@ def kd.whole(c: Cd.Code, +kd: List<&2, Cd.Def>, +ks: List<&2, K.Sort>, -r: K.Sor
       with.whole(K.Atoms.sorts(as, kd, ks), K.Atoms.sorts(as, W.Defs.whole(kd), ks), atoms.whole(as, kd, ks),
         vs => Sigma<&2, &2, K.Sort, k => K.P2(K.Kd(c2, kd, ks, k), K.Kd(f, kd, K.Sorts.snoc(vs, k), r))>,
         vs => Sigma<&2, &2, K.Sort, k => K.P2(K.Kd(Cd.Code.whole(c2), W.Defs.whole(kd), ks, k), K.Kd(Cd.Code.whole(f), W.Defs.whole(kd), K.Sorts.snoc(vs, k), r))>,
-        h, +vs => x => push.whole(f, c2, kd, ks, vs, r, k => a => kd.whole(c2, kd, ks, k, a), +k => b => kd.whole(f, kd, K.Sorts.snoc(vs, k), r, b), x))
+        h, +vs => x => {\{Tuple: +k2 => \{Tuple: a2 => b2 => (k2, (kd.whole(c2, kd, ks, k2, a2), kd.whole(f, kd, K.Sorts.snoc(vs, k2), r, b2))); \{}}; \{}} : @x2: Sigma<&2, &2, K.Sort, k3 => K.P2(K.Kd(c2, kd, ks, k3), K.Kd(f, kd, K.Sorts.snoc(vs, k3), r))> -> Sigma<&2, &2, K.Sort, k3 => K.P2(K.Kd(Cd.Code.whole(c2), W.Defs.whole(kd), ks, k3), K.Kd(Cd.Code.whole(f), W.Defs.whole(kd), K.Sorts.snoc(vs, k3), r))>}(x))
     case Cd.Code.tup{_, +a, +b, c2}:
       (+x, (+y, z)) = h
       (as.whole(a, kd, ks, K.Sort.term{}, x), (as.whole(b, kd, ks, K.Sort.term{}, y), kd.whole(c2, kd, K.Sorts.snoc(ks, K.Sort.term{}), r, z)))
@@ -347,26 +327,13 @@ def fr.whole(fs: List<&2, Cd.Frame>, +kd: List<&2, Cd.Def>, +r: K.Sort, h: K.Fr(
       (+ks, (+k, (x, (y, z)))) = h
       (ks, (k, (wf.whole(vs, kd, K.Shape.env{ks}, x), (kd.whole(f, kd, K.Sorts.snoc(ks, r), k, y), fr.whole(rest, kd, k, z)))))
 
-def ws.whole(t: Cd.State, +kd: List<&2, Cd.Def>, w: K.Ws(t, kd)) -> K.Ws(W.State.whole(t), W.Defs.whole(kd)):
-  match t:
-    case Cd.State{c, +e, fs}:
-      (+ks, (+r, (x, (y, z)))) = w
-      (ks, (r, (wf.whole(e, kd, K.Shape.env{ks}, x), (kd.whole(c, kd, ks, r, y), fr.whole(fs, kd, r, z)))))
-
-def df.whole(d: Cd.Def, +kd: List<&2, Cd.Def>, h: K.Df(d, kd)) -> K.Df(Cd.Def.whole(d), W.Defs.whole(kd)):
-  match d:
-    case Cd.Def.fun{_, _, c}:
-      kd.whole(c, kd, [K.Sort.list{}], K.Sort.term{}, h)
-    case Cd.Def.run{_, c}:
-      kd.whole(c, kd, [K.Sort.list{}], K.Sort.term{}, h)
-
 def dfs.of(ds: List<&2, Cd.Def>, +kd: List<&2, Cd.Def>, h: K.Dfs(ds, kd)) -> K.Dfs(W.Defs.whole(ds), W.Defs.whole(kd)):
   match ds:
     case Nil{}:
       h
     case Con{d, rest}:
       (x, y) = h
-      (df.whole(d, kd, x), dfs.of(rest, kd, y))
+      ({\{Cd.Def.fun: _ => _ => c => h2 => kd.whole(c, kd, [K.Sort.list{}], K.Sort.term{}, h2); \{Cd.Def.run: _ => c => h2 => kd.whole(c, kd, [K.Sort.list{}], K.Sort.term{}, h2); \{}}} : @d2: Cd.Def -> @h2: K.Df(d2, kd) -> K.Df(Cd.Def.whole(d2), W.Defs.whole(kd))}(d, x), dfs.of(rest, kd, y))
 
 # The obligations
 # ---------------
@@ -379,7 +346,10 @@ def dfs.whole(+kd: List<&2, Cd.Def>, p: K.Dfs(kd, kd)) -> K.Dfs(W.Defs.whole(kd)
 def wp.whole(+s: Cd.Step, +kd: List<&2, Cd.Def>, w: K.Wp(s, kd)) -> K.Wp(W.Step.whole(s), W.Defs.whole(kd)):
   match s:
     case Cd.Step.next{t}:
-      ws.whole(t, kd, w)
+      match t:
+        case Cd.State{c, +e, fs}:
+          (+ks, (+r, (x, (y, z)))) = w
+          (ks, (r, (wf.whole(e, kd, K.Shape.env{ks}, x), (kd.whole(c, kd, ks, r, y), fr.whole(fs, kd, r, z)))))
     case Cd.Step.done{+v}:
       wf.whole(v, kd, K.Shape.one{K.Sort.term{}}, w)
     case Cd.Step.stuck{}:

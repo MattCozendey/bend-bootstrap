@@ -18,14 +18,11 @@ import ../../Runtime/program.bend as Rup
 # A valid program
 # ---------------
 
-def source.is(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {So.Source.of(y, st, ps) == Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)} : Rup.Source}:
-  {==}
-
 # for any layout y whose sums have 32 bits
 def program.valid(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +n1: V.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())),
   +n2: V.T(Fs.Parts.are_named(ps)), start: R.Start(st, ps), +ok: V.T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))) ->
   {Nt.Program.is_valid(Rup.Source.program(So.Source.of(y, st, ps)), V.Depths()) == True{} : Bool}:
-  %Equal.sym(Rup.Source, So.Source.of(y, st, ps), Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, source.is(y, st, ps)) : {Nt.Program.is_valid(Rup.Source.program(_), V.Depths()) == True{} : Bool}
+  %Equal.sym(Rup.Source, So.Source.of(y, st, ps), Rup.Source{Rt.Runtime.funs.of(y), Sl.Blocks.sel(st), Raw.Parts.sel(ps)}, {==}) : {Nt.Program.is_valid(Rup.Source.program(_), V.Depths()) == True{} : Bool}
   A.program.whole(Rt.Runtime.funs.of(y), st, ps, V.Depths(), A.all.named(y, st, ps, n1, n2), {==}, {==}, A.whole.all(y, st, ps, A.all.valid(y, fits, st, ps, (n1, n2), start, ok)))
 
 def Raw.a_program_is_valid(p, ok):

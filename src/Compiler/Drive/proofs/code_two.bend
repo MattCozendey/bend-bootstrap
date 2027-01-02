@@ -23,6 +23,7 @@ import ./test_fields.bend as Fd
 import ./test_hit.bend as Hi
 import ./code_name.bend as Na
 import ./code_act.bend as Ac
+import ../../../Shared/proofs/split.bend as By
 
 # One name more for one value more
 # --------------------------------
@@ -66,20 +67,6 @@ def more.grown(+r: D.Rho(), +y: Cd.Val, +z: Cd.Val) -> R.Grown(r, more(r, y, z))
 def binds(env: Fl.Val, u: Fl.Val, w: Fl.Val) -> Fl.Val:
   Fl.Val.snoc(Fl.Val.snoc(env, u), w)
 
-def binds.more(+env: Fl.Val, +u: Fl.Val, +w: Fl.Val) -> Tk.More(env, binds(env, u, w)):
-  %Tk.snoc.append(Fl.Val.snoc(env, u), w) : Tk.More(env, _)
-  %Hi.vals.snoc(env, u, Fl.Val.con{w, Fl.Val.nil{}}) : Tk.More(env, _)
-  Tk.more.append(env, Fl.Val.con{u, Fl.Val.con{w, Fl.Val.nil{}}})
-
-# the first component is Data when the pair is, if it is live (d says so)
-def when.sorted(d: Bool, +so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: Fl.Val, -q: Bk.Quan, -y: Cd.Val, -z: Cd.Val, h: Fd.Datas(so, Cd.Val.tup{q, y, z}), l: {Bool.and(d, Cd.Quan.is_dead(q)) == False{} : Bool},
-  g: @k: {Cd.Quan.is_dead(q) == False{} : Bool} -> @h: R.True(Cd.Val.is_data(Cd.Val.tup{q, y, z})) -> R.True(Cd.Val.is_data(y))) -> R.Sorted(Dr.Sort.when(d, Dr.Sort.part(so)), at, x, i, env, y):
-  match d:
-    case True{}:
-      Fd.part.sorted(so, at, x, i, env, y, Fd.datas.map(so, Cd.Val.tup{q, y, z}, y, h, k => g(l, k)))
-    case False{}:
-      Unit{}
-
 # the table once the code has bound the components, as u and w
 def two.ok(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +i: Nat, +e: Dr.Ent, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, +k: R.Is(D.Rho.at(r, i), Cd.Val.tup{q, y, z}), +en: R.EntOk(e, x, i, env, r, Cd.Val.tup{q, y, z}),
   +c: {R.Node.is_closure(Dr.Ent.node(e)) == False{} : Bool}, +l: Dr.Sym, +d: Bool, +live: {Bool.and(d, Cd.Quan.is_dead(q)) == False{} : Bool}, +u: Fl.Val, +w: Fl.Val, +d1: V.Is(R.Cx.env(x), u, y), +d2: V.Is(R.Cx.env(x), w, z),
@@ -89,7 +76,7 @@ def two.ok(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, e
   +cl = En.ent.clean(e, x, i, env, r, Cd.Val.tup{q, y, z}, en)
   +dt = Hi.sort.datas(so, Ac.Ent.at(e), x, i, env, Cd.Val.tup{q, y, z}, En.ent.sorted(e, x, i, env, r, Cd.Val.tup{q, y, z}, en))
   +b1 = new.ok(t, x, env, r, tb, Dr.Sort.when(d, Dr.Sort.part(so)), u, y, d1, K.and.l(Ks.Val.is_clean(y), Ks.Val.is_clean(z), cl),
-    when.sorted(d, so, Some{Fl.Atom.loc{Dr.Tab.vals(t)}}, x, D.Rho.length(r), Fl.Val.snoc(env, u), q, y, z, dt, live, k => h => Fd.live.data(Cd.Quan.is_dead(q), Cd.Val.is_data(y), Cd.Val.is_data(z), k, h)))
+    By.bool(d, d3 => @l2: {Bool.and(d3, Cd.Quan.is_dead(q)) == False{} : Bool} -> R.Sorted(Dr.Sort.when(d3, Dr.Sort.part(so)), Some{Fl.Atom.loc{Dr.Tab.vals(t)}}, x, D.Rho.length(r), Fl.Val.snoc(env, u), y), l2 => Fd.part.sorted(so, Some{Fl.Atom.loc{Dr.Tab.vals(t)}}, x, D.Rho.length(r), Fl.Val.snoc(env, u), y, Fd.datas.map(so, Cd.Val.tup{q, y, z}, y, dt, k2 => Fd.live.data(Cd.Quan.is_dead(q), Cd.Val.is_data(y), Cd.Val.is_data(z), l2, k2))), l2 => Unit{})(live))
   +r2 = more(r, y, z)
   +g = more.grown(r, y, z)
   T.tab.set(Dr.Tab.new(t1, Dr.Node.any{}, Dr.Sort.part(so), None{}), x, binds(env, u, w), r2,
@@ -97,7 +84,7 @@ def two.ok(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, e
       Fd.part.sorted(so, Some{Fl.Atom.loc{Dr.Tab.vals(t1)}}, x, D.Rho.length(D.Rho.snoc(r, Some{y})), binds(env, u, w), z,
         Fd.datas.map(so, Cd.Val.tup{q, y, z}, z, dt, h => K.and.r(Bool.or(Cd.Quan.is_dead(q), Cd.Val.is_data(y)), Cd.Val.is_data(z), h)))),
     i, Dr.Ent.with(e, Dr.Node.two{l, Dr.Sym.nam{Dr.Tab.names(t)}, Dr.Sym.nam{1n+Dr.Tab.names(t)}}), Cd.Val.tup{q, y, z}, T.sym.grow(R.Cx.defs(x), r, r2, g, Dr.Sym.nam{i}, Cd.Val.tup{q, y, z}, k),
-    En.with.ok(e, Dr.Node.two{l, Dr.Sym.nam{Dr.Tab.names(t)}, Dr.Sym.nam{1n+Dr.Tab.names(t)}}, x, i, env, binds(env, u, w), binds.more(env, u, w), r, r2, L.less.grown(r, r2, g), Cd.Val.tup{q, y, z}, en, c, {==},
+    En.with.ok(e, Dr.Node.two{l, Dr.Sym.nam{Dr.Tab.names(t)}, Dr.Sym.nam{1n+Dr.Tab.names(t)}}, x, i, env, binds(env, u, w), (%Tk.snoc.append(Fl.Val.snoc(env, u), w) : Tk.More(env, _); %Hi.vals.snoc(env, u, Fl.Val.con{w, Fl.Val.nil{}}) : Tk.More(env, _); Tk.more.append(env, Fl.Val.con{u, Fl.Val.con{w, Fl.Val.nil{}}})), r, r2, L.less.grown(r, r2, g), Cd.Val.tup{q, y, z}, en, c, {==},
       (q, (y, (z, ({==}, (lb, (T.sym.grow(R.Cx.defs(x), D.Rho.snoc(r, Some{y}), r2, Na.grown.snoc(D.Rho.snoc(r, Some{y}), Some{z}), Dr.Sym.nam{Dr.Tab.names(t)}, y, new.den(t, x, env, r, tb, y)),
         (%new.names(t, Dr.Node.any{}, Dr.Sort.when(d, Dr.Sort.part(so)), None{}) : R.Is(D.Rho.at(r2, _), z); new.den(t1, x, Fl.Val.snoc(env, u), D.Rho.snoc(r, Some{y}), b1, z))))))))))
 

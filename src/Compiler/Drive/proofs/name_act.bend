@@ -33,12 +33,6 @@ def ctor.num(+k: List<&2, Word(8n)>, +ss: List<&2, Dr.Sym>, +t0: Nt.Num, +ns: {N
     +b => Bu.ctor.ok(k, ss, Dr.Sort.num{t0}, up, s, x, env, r, n, h, i, v, hi, e, he, c,
       ys => d => as => ea => vs => ev => Nu.ctor.stores(Nt.Special.of(k), ss, t0, t, x, env, r, O.tab.of(s, x, env, r, n, h), k, P.special.named(k), ns, ys, d, as, ea, vs, ev, b)))
 
-def tail.ok(+p: Dr.Sym, +m: Nat, +a: Dr.Sym, +as: List<&2, Dr.Sym>, +so: Dr.Sort, +s: Dr.St, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, hi: R.Is(D.Rho.at(r, i), v), c: R.True(Ks.Val.is_clean(v)), g: R.Sorted(so, None{}, x, i, env, v),
-  k: R.Known(Dr.Node.tail{p, m, Con{a, as}}, R.Cx.env(x), env, r, v)) -> R.Act.is(Dr.Act.step{Dr.St.names(s, Dr.Tab.rest(Dr.St.tab(s), i, p, m, so))}, x, env):
-  match k:
-    case (d, _):
-      Re.rest.ok(p, m, so, s, x, env, r, n, h, i, v, hi, c, g, d)
-
 # e: the entry of the name i, which stands for v
 def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word(8n)> -> R.Name.known(cx, R.Cx.env(x), k), +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(s, x, env, r, n), +i: Nat, +v: Cd.Val, +hi: R.Is(D.Rho.at(r, i), v),
   +q: {Dr.Tab.at(Dr.St.tab(s), i) == e : Dr.Ent}, +he: R.EntOk(e, x, i, env, r, v)) -> R.Act.is(Dr.St.build(e, cx, s, i), x, env):
@@ -94,7 +88,7 @@ def build.ent(e: Dr.Ent, +cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word
     case Dr.Ent{None{}, Dr.Node.rest{+p, +m}, +so, +up}:
       Re.rest.ok(p, m, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(e, x, i, env, r, v, he), En.ent.sorted(e, x, i, env, r, v, he), En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tail{+p, +m, Con{+a, +as}}, +so, +up}:
-      tail.ok(p, m, a, as, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he))
+      {\{Tuple: d2 => _ => Re.rest.ok(p, m, so, s, x, env, r, n, h, i, v, hi, En.ent.clean(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), En.ent.sorted(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he), d2); \{}} : @k2: R.Known(Dr.Node.tail{p, m, Con{a, as}}, R.Cx.env(x), env, r, v) -> R.Act.is(Dr.Act.step{Dr.St.names(s, Dr.Tab.rest(Dr.St.tab(s), i, p, m, so))}, x, env)}(En.ent.known(Dr.Ent{None{}, Dr.Node.tail{p, m, Con{a, as}}, so, up}, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.tail{+p, +m, Nil{}}, +so, +up}:
       Empty.absurd(R.Act.is(Dr.St.build(e, cx, s, i), x, env), En.ent.known(e, x, i, env, r, v, he))
     case Dr.Ent{None{}, Dr.Node.prim{+p, +a, +b}, Dr.Sort.num{+t0}, +up}:
@@ -143,20 +137,13 @@ def build.name(+cx: Dr.Ctx, +s: Dr.St, +x: R.Cx, f: @+k: List<&2, Word(8n)> -> R
       +hi = {hi0 : R.Is(D.Rho.at(r, i), v)}
       build.ent(Dr.Tab.at(Dr.St.tab(s), i), cx, s, x, f, env, r, n, h, i, v, hi, {==}, T.tab.at(Dr.St.tab(s), x, env, r, O.tab.of(s, x, env, r, n, h), i, v, hi))
 
-# the first task of a state is a name that stands for a value
-def task.named(-u: Dr.Run, -fs: List<&2, Dr.Fr>, -t: Dr.Tab, -i: Nat, -tk: List<&2, Nat>, -sh: Bool, -no: Bool, -sl: Bool, -pl: Bool, -go: Bool, -ev: Maybe<&2, List<&2, Dr.Sym>>, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -n: Nat,
-  h: R.StOk(Dr.St{u, fs, t, Dr.Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, x, env, r, n)) -> R.Named(r, i):
-  match h:
-    case (_, (_, (_, (_, ((k, _), _))))):
-      k
-
 def build.mode(+x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, o: Dr.Mode, +i: Nat, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St.task(Dr.St{u, fs, t, o}, i), x, env, r, n)) ->
   R.Act.is(Dr.St.build(Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env):
   match hc:
     case (_, f):
       match o:
         case Dr.Mode{+tk, +sh, +no, +sl, +pl, +go, +ev}:
-          build.name(cx, Dr.St{u, fs, t, Dr.Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, x, f, env, r, n, h, i, task.named(u, fs, t, i, tk, sh, no, sl, pl, go, ev, x, env, r, n, h))
+          build.name(cx, Dr.St{u, fs, t, Dr.Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, x, f, env, r, n, h, i, {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: \{Tuple: k => _ => _ => k; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: R.StOk(Dr.St{u, fs, t, Dr.Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, x, env, r, n) -> R.Named(r, i)}(h))
 
 def A.build.ok(x, cx, hc, u, fs, t, o, i, env, r, n, h):
   build.mode(x, cx, hc, u, fs, t, o, i, env, r, n, h)

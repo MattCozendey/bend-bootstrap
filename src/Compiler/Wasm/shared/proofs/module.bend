@@ -22,6 +22,7 @@ import ./func.bend as F
 import ./items.bend as It
 import ./sections.bend as Sc
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 # Modules
 # -------
@@ -80,65 +81,12 @@ def Mod.ok(m: Mod) -> Bool:
     case Mod{ts, fs, _, gs, xs, _}:
       It.Tys.ok(ts) && (F.Fns.ok(fs) && (It.Gls.ok(gs) && It.Xps.ok(xs)))
 
-# No code uses a data segment
-# ---------------------------
-
-def op.no_data(o: C.Op, -k: List<&2, Sx.Wasm.Instr>) -> {Dc.Wasm.instrs.has_data(Con{C.Op.instr(o), k}) == Dc.Wasm.instrs.has_data(k) : Bool}:
-  match o:
-    case C.Op.unreachable{}:
-      {==}
-    case C.Op.return{}:
-      {==}
-    case C.Op.drop{}:
-      {==}
-    case C.Op.select{}:
-      {==}
-    case C.Op.eqz{}:
-      {==}
-    case C.Op.un{_}:
-      {==}
-    case C.Op.bin{_}:
-      {==}
-    case C.Op.rel{_}:
-      {==}
-    case C.Op.eqz32{}:
-      {==}
-    case C.Op.bin32{_}:
-      {==}
-    case C.Op.rel32{_}:
-      {==}
-    case C.Op.wrap{}:
-      {==}
-    case C.Op.extend{_}:
-      {==}
-
-def flo.op(o: F32.Flo, -k: List<&2, Sx.Wasm.Instr>) -> {Dc.Wasm.instrs.has_data(Con{Bl.Flo.instr(o), k}) == Dc.Wasm.instrs.has_data(k) : Bool}:
-  match o:
-    case F32.Flo.add{}:
-      {==}
-    case F32.Flo.sub{}:
-      {==}
-    case F32.Flo.mul{}:
-      {==}
-    case F32.Flo.div{}:
-      {==}
-    case F32.Flo.sqrt{}:
-      {==}
-    case F32.Flo.floor{}:
-      {==}
-    case F32.Flo.ceil{}:
-      {==}
-    case F32.Flo.trunc{}:
-      {==}
-    case F32.Flo.convert{}:
-      {==}
-
 def flo.no_data(js: List<&2, Fo.Is>, +t: U32, +k: List<&2, Sx.Wasm.Instr>, h: {Dc.Wasm.instrs.has_data(k) == False{} : Bool}) -> {Dc.Wasm.instrs.has_data(Bl.Is.code(js, t, k)) == False{} : Bool}:
   match js:
     case Nil{}:
       h
     case Con{Fo.Is.op{+o}, +rest}:
-      Equal.trans(Bool, Dc.Wasm.instrs.has_data(Con{Bl.Flo.instr(o), Bl.Is.code(rest, t, k)}), Dc.Wasm.instrs.has_data(Bl.Is.code(rest, t, k)), False{}, flo.op(o, Bl.Is.code(rest, t, k)), flo.no_data(rest, t, k, h))
+      Equal.trans(Bool, Dc.Wasm.instrs.has_data(Con{Bl.Flo.instr(o), Bl.Is.code(rest, t, k)}), Dc.Wasm.instrs.has_data(Bl.Is.code(rest, t, k)), False{}, {\{F32.Flo.add: {==}; \{F32.Flo.sub: {==}; \{F32.Flo.mul: {==}; \{F32.Flo.div: {==}; \{F32.Flo.sqrt: {==}; \{F32.Flo.floor: {==}; \{F32.Flo.ceil: {==}; \{F32.Flo.trunc: {==}; \{F32.Flo.convert: {==}; \{}}}}}}}}}} : @o2: F32.Flo -> {Dc.Wasm.instrs.has_data(Con{Bl.Flo.instr(o2), Bl.Is.code(rest, t, k)}) == Dc.Wasm.instrs.has_data(Bl.Is.code(rest, t, k)) : Bool}}(o), flo.no_data(rest, t, k, h))
     case Con{Fo.Is.wrap{}, rest}:
       flo.no_data(rest, t, k, h)
     case Con{Fo.Is.from{}, rest}:
@@ -167,7 +115,7 @@ def code.no_data(xs: List<&2, C.As>) -> {Dc.Wasm.instrs.has_data(C.As.code(xs, N
     case Nil{}:
       {==}
     case Con{C.As.op{+o}, +rest}:
-      Equal.trans(Bool, Dc.Wasm.instrs.has_data(Con{C.Op.instr(o), C.As.code(rest, Nil{})}), Dc.Wasm.instrs.has_data(C.As.code(rest, Nil{})), False{}, op.no_data(o, C.As.code(rest, Nil{})), code.no_data(rest))
+      Equal.trans(Bool, Dc.Wasm.instrs.has_data(Con{C.Op.instr(o), C.As.code(rest, Nil{})}), Dc.Wasm.instrs.has_data(C.As.code(rest, Nil{})), False{}, {\{C.Op.unreachable: {==}; \{C.Op.return: {==}; \{C.Op.drop: {==}; \{C.Op.select: {==}; \{C.Op.eqz: {==}; \{C.Op.un: _ => {==}; \{C.Op.bin: _ => {==}; \{C.Op.rel: _ => {==}; \{C.Op.eqz32: {==}; \{C.Op.bin32: _ => {==}; \{C.Op.rel32: _ => {==}; \{C.Op.wrap: {==}; \{C.Op.extend: _ => {==}; \{}}}}}}}}}}}}}} : @o2: C.Op -> {Dc.Wasm.instrs.has_data(Con{C.Op.instr(o2), C.As.code(rest, Nil{})}) == Dc.Wasm.instrs.has_data(C.As.code(rest, Nil{})) : Bool}}(o), code.no_data(rest))
     case Con{C.As.i32{_}, rest}:
       code.no_data(rest)
     case Con{C.As.i64{_, _}, rest}:
@@ -257,26 +205,17 @@ def fns.join(fs: List<&2, F.Fn>) -> {Dc.Wasm.funcs.of(F.Fns.types(fs), F.Fns.cod
 def at.datas(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>, gs: List<&2, Sx.Wasm.Global>, es: List<&2, Sx.Wasm.Export>, start: Maybe<&2, U32>, els: List<&2, Sx.Wasm.Elem>, n: Maybe<&2, U32>, cs: List<&2, Dc.Wasm.Code>) -> Maybe<&2, Sx.Wasm.Module>:
   Maybe.bind(&2, List<&2, Sx.Wasm.Data>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Data, ~Dc.Wasm.decode.data, Dc.Wasm.sections.find(ss, 11n)), ds => Dc.Wasm.module.of(ts, idx, tabs, mems, tags, gs, es, start, els, n, cs, ds))
 
-def at.codes(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>, gs: List<&2, Sx.Wasm.Global>, es: List<&2, Sx.Wasm.Export>, start: Maybe<&2, U32>, els: List<&2, Sx.Wasm.Elem>, n: Maybe<&2, U32>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, Dc.Wasm.Code>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, Dc.Wasm.sections.find(ss, 10n)), cs => at.datas(ss, ts, idx, tabs, mems, tags, gs, es, start, els, n, cs))
-
 def at.count(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>, gs: List<&2, Sx.Wasm.Global>, es: List<&2, Sx.Wasm.Export>, start: Maybe<&2, U32>, els: List<&2, Sx.Wasm.Elem>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, Maybe<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.single(Dc.Wasm.sections.find(ss, 12n)), n => at.codes(ss, ts, idx, tabs, mems, tags, gs, es, start, els, n))
-
-def at.elems(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>, gs: List<&2, Sx.Wasm.Global>, es: List<&2, Sx.Wasm.Export>, start: Maybe<&2, U32>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, Sx.Wasm.Elem>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Elem, ~Dc.Wasm.decode.elem, Dc.Wasm.sections.find(ss, 9n)), els => at.count(ss, ts, idx, tabs, mems, tags, gs, es, start, els))
+  Maybe.bind(&2, Maybe<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.single(Dc.Wasm.sections.find(ss, 12n)), n => Maybe.bind(&2, List<&2, Dc.Wasm.Code>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, Dc.Wasm.sections.find(ss, 10n)), cs => at.datas(ss, ts, idx, tabs, mems, tags, gs, es, start, els, n, cs)))
 
 def at.start(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>, gs: List<&2, Sx.Wasm.Global>, es: List<&2, Sx.Wasm.Export>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, Maybe<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.single(Dc.Wasm.sections.find(ss, 8n)), start => at.elems(ss, ts, idx, tabs, mems, tags, gs, es, start))
+  Maybe.bind(&2, Maybe<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.single(Dc.Wasm.sections.find(ss, 8n)), start => Maybe.bind(&2, List<&2, Sx.Wasm.Elem>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Elem, ~Dc.Wasm.decode.elem, Dc.Wasm.sections.find(ss, 9n)), els => at.count(ss, ts, idx, tabs, mems, tags, gs, es, start, els)))
 
 def at.exports(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>, gs: List<&2, Sx.Wasm.Global>) -> Maybe<&2, Sx.Wasm.Module>:
   Maybe.bind(&2, List<&2, Sx.Wasm.Export>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Export, ~(f => b => Dc.Wasm.decode.export(b)), Dc.Wasm.sections.find(ss, 7n)), es => at.start(ss, ts, idx, tabs, mems, tags, gs, es))
 
-def at.globals(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>, tags: List<&2, U32>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, Sx.Wasm.Global>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, Dc.Wasm.sections.find(ss, 6n)), gs => at.exports(ss, ts, idx, tabs, mems, tags, gs))
-
 def at.tags(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>, mems: List<&2, Sx.Wasm.Memtype>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.tagtype(b)), Dc.Wasm.sections.find(ss, 13n)), tags => at.globals(ss, ts, idx, tabs, mems, tags))
+  Maybe.bind(&2, List<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.tagtype(b)), Dc.Wasm.sections.find(ss, 13n)), tags => Maybe.bind(&2, List<&2, Sx.Wasm.Global>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, Dc.Wasm.sections.find(ss, 6n)), gs => at.exports(ss, ts, idx, tabs, mems, tags, gs)))
 
 def at.mems(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>, tabs: List<&2, Sx.Wasm.Table>) -> Maybe<&2, Sx.Wasm.Module>:
   Maybe.bind(&2, List<&2, Sx.Wasm.Memtype>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), Dc.Wasm.sections.find(ss, 5n)), mems => at.tags(ss, ts, idx, tabs, mems))
@@ -284,43 +223,8 @@ def at.mems(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx:
 def at.tables(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>, idx: List<&2, U32>) -> Maybe<&2, Sx.Wasm.Module>:
   Maybe.bind(&2, List<&2, Sx.Wasm.Table>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Sx.Wasm.Table, ~Dc.Wasm.decode.table, Dc.Wasm.sections.find(ss, 4n)), tabs => at.mems(ss, ts, idx, tabs))
 
-def at.funcs(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Dc.Wasm.sections.find(ss, 3n)), idx => at.tables(ss, ts, idx))
-
-def at.imports(+ss: List<&2, Dc.Wasm.Section>, ts: List<&2, Sx.Wasm.Functype>) -> Maybe<&2, Sx.Wasm.Module>:
-  Maybe.bind(&2, List<&2, Unit>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Unit, ~(f => b => Dc.Wasm.decode.import(b)), Dc.Wasm.sections.find(ss, 2n)), ims => at.funcs(ss, ts))
-
 def ordered(c1: List<&2, Word(8n)>, c3: List<&2, Word(8n)>, c4: List<&2, Word(8n)>, c5: List<&2, Word(8n)>, c6: List<&2, Word(8n)>, c7: List<&2, Word(8n)>, c9: List<&2, Word(8n)>, c10: List<&2, Word(8n)>) -> List<&2, Dc.Wasm.Section>:
   Con{Sc.Sec.value(Sc.Sec{1, c1}), Con{Sc.Sec.value(Sc.Sec{3, c3}), Con{Sc.Sec.value(Sc.Sec{4, c4}), Con{Sc.Sec.value(Sc.Sec{5, c5}), Con{Sc.Sec.value(Sc.Sec{6, c6}), Con{Sc.Sec.value(Sc.Sec{7, c7}), Con{Sc.Sec.value(Sc.Sec{9, c9}), Con{Sc.Sec.value(Sc.Sec{10, c10}), Nil{}}}}}}}}}
-
-def parts(+c1: List<&2, Word(8n)>, +c3: List<&2, Word(8n)>, +c4: List<&2, Word(8n)>, +c5: List<&2, Word(8n)>, +c6: List<&2, Word(8n)>, +c7: List<&2, Word(8n)>, +c9: List<&2, Word(8n)>, +c10: List<&2, Word(8n)>, +ts: List<&2, Sx.Wasm.Functype>, +idx: List<&2, U32>, +tabs: List<&2, Sx.Wasm.Table>, +mems: List<&2, Sx.Wasm.Memtype>, +gs: List<&2, Sx.Wasm.Global>, +es: List<&2, Sx.Wasm.Export>, +els: List<&2, Sx.Wasm.Elem>, +cs: List<&2, Dc.Wasm.Code>, +m: Sx.Wasm.Module,
-  +h1: {Dc.Wasm.decode.part(~Sx.Wasm.Functype, ~(f => b => Dc.Wasm.decode.rectype(b)), Some{c1}) == Some{ts} : Maybe<&2, List<&2, Sx.Wasm.Functype>>},
-  +h3: {Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Some{c3}) == Some{idx} : Maybe<&2, List<&2, U32>>},
-  +h4: {Dc.Wasm.decode.part(~Sx.Wasm.Table, ~Dc.Wasm.decode.table, Some{c4}) == Some{tabs} : Maybe<&2, List<&2, Sx.Wasm.Table>>},
-  +h5: {Dc.Wasm.decode.part(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), Some{c5}) == Some{mems} : Maybe<&2, List<&2, Sx.Wasm.Memtype>>},
-  +h6: {Dc.Wasm.decode.part(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, Some{c6}) == Some{gs} : Maybe<&2, List<&2, Sx.Wasm.Global>>},
-  +h7: {Dc.Wasm.decode.part(~Sx.Wasm.Export, ~(f => b => Dc.Wasm.decode.export(b)), Some{c7}) == Some{es} : Maybe<&2, List<&2, Sx.Wasm.Export>>},
-  +h9: {Dc.Wasm.decode.part(~Sx.Wasm.Elem, ~Dc.Wasm.decode.elem, Some{c9}) == Some{els} : Maybe<&2, List<&2, Sx.Wasm.Elem>>},
-  +h10: {Dc.Wasm.decode.part(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, Some{c10}) == Some{cs} : Maybe<&2, List<&2, Dc.Wasm.Code>>},
-  e: {Dc.Wasm.module.of(ts, idx, tabs, mems, Nil{}, gs, es, None{}, els, None{}, cs, Nil{}) == Some{m} : Maybe<&2, Sx.Wasm.Module>}) ->
-  {Dc.Wasm.decode.module.parts(ordered(c1, c3, c4, c5, c6, c7, c9, c10)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}:
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Functype>>, Dc.Wasm.decode.part(~Sx.Wasm.Functype, ~(f => b => Dc.Wasm.decode.rectype(b)), Some{c1}), Some{ts}, h1) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Functype>, Sx.Wasm.Module, _, ts => at.imports(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, U32>>, Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Some{c3}), Some{idx}, h3) :
-    {Maybe.bind(&2, List<&2, U32>, Sx.Wasm.Module, _, idx => at.tables(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Table>>, Dc.Wasm.decode.part(~Sx.Wasm.Table, ~Dc.Wasm.decode.table, Some{c4}), Some{tabs}, h4) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Table>, Sx.Wasm.Module, _, tabs => at.mems(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx, tabs)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Memtype>>, Dc.Wasm.decode.part(~Sx.Wasm.Memtype, ~(f => b => Dc.Wasm.decode.memtype(b)), Some{c5}), Some{mems}, h5) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Memtype>, Sx.Wasm.Module, _, mems => at.tags(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx, tabs, mems)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Global>>, Dc.Wasm.decode.part(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, Some{c6}), Some{gs}, h6) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Global>, Sx.Wasm.Module, _, gs => at.exports(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx, tabs, mems, Nil{}, gs)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Export>>, Dc.Wasm.decode.part(~Sx.Wasm.Export, ~(f => b => Dc.Wasm.decode.export(b)), Some{c7}), Some{es}, h7) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Export>, Sx.Wasm.Module, _, es => at.start(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx, tabs, mems, Nil{}, gs, es)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Elem>>, Dc.Wasm.decode.part(~Sx.Wasm.Elem, ~Dc.Wasm.decode.elem, Some{c9}), Some{els}, h9) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Elem>, Sx.Wasm.Module, _, els => at.count(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx, tabs, mems, Nil{}, gs, es, None{}, els)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Maybe<&2, List<&2, Dc.Wasm.Code>>, Dc.Wasm.decode.part(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, Some{c10}), Some{cs}, h10) :
-    {Maybe.bind(&2, List<&2, Dc.Wasm.Code>, Sx.Wasm.Module, _, cs => at.datas(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts, idx, tabs, mems, Nil{}, gs, es, None{}, els, None{}, cs)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  e
 
 # Reading a module
 # ----------------
@@ -344,55 +248,9 @@ def types.len(fs: List<&2, F.Fn>) -> {List.length(&2, U32, F.Fns.types(fs)) == L
     case Con{_, +rest}:
       Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, U32, F.Fns.types(rest)), List.length(&2, F.Fn, rest), types.len(rest))
 
-# the decoder drops the section of names
-def drop.names(ns: Maybe<&2, List<&2, Word(8n)>>) -> {Dc.Wasm.sections.drop_custom(Sc.Secs.values(names.secs(ns))) == Nil{} : List<&2, Dc.Wasm.Section>}:
-  match ns:
-    case None{}:
-      {==}
-    case Some{+c}:
-      %Equal.sym(Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>, Dc.Wasm.decode.name(F.Sized(Name.names(), c)), L.Got(List<&2, Word(8n)>, Name.names(), c), It.name(Name.names(), c, {==}, {==})) :
-        {Dc.Wasm.sections.drop_custom.if(Maybe.is_some(&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>, _), Sc.Sec.value(Sc.Sec{0, F.Sized(Name.names(), c)}), Nil{}) == Nil{} : List<&2, Dc.Wasm.Section>}
-      {==}
-
-def header(+b: List<&2, Word(8n)>, -ss: List<&2, Dc.Wasm.Section>, e: {Dc.Wasm.decode.sections(F.len(b), b) == Some{ss} : Maybe<&2, List<&2, Dc.Wasm.Section>>}) ->
-  {Dc.Wasm.decode.module(Header(b)) == Dc.Wasm.decode.module.sections(Some{ss}) : Maybe<&2, Sx.Wasm.Module>}:
-  Equal.cong(Maybe<&2, List<&2, Dc.Wasm.Section>>, Maybe<&2, Sx.Wasm.Module>, m => Dc.Wasm.decode.module.sections(m), Dc.Wasm.decode.sections(F.len(b), b), Some{ss}, e)
-
-def dropped(+c1: List<&2, Word(8n)>, +c3: List<&2, Word(8n)>, +c4: List<&2, Word(8n)>, +c5: List<&2, Word(8n)>, +c6: List<&2, Word(8n)>, +c7: List<&2, Word(8n)>, +c9: List<&2, Word(8n)>, +c10: List<&2, Word(8n)>, +ns: Maybe<&2, List<&2, Word(8n)>>) ->
-  {Dc.Wasm.sections.drop_custom(Sc.Secs.values(Con{Sc.Sec{1, c1}, Con{Sc.Sec{3, c3}, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}}})) == ordered(c1, c3, c4, c5, c6, c7, c9, c10) : List<&2, Dc.Wasm.Section>}:
-  Equal.cong(List<&2, Dc.Wasm.Section>, List<&2, Dc.Wasm.Section>, t => Con{Sc.Sec.value(Sc.Sec{1, c1}), Con{Sc.Sec.value(Sc.Sec{3, c3}), Con{Sc.Sec.value(Sc.Sec{4, c4}), Con{Sc.Sec.value(Sc.Sec{5, c5}), Con{Sc.Sec.value(Sc.Sec{6, c6}), Con{Sc.Sec.value(Sc.Sec{7, c7}), Con{Sc.Sec.value(Sc.Sec{9, c9}), Con{Sc.Sec.value(Sc.Sec{10, c10}), t}}}}}}}},
-    Dc.Wasm.sections.drop_custom(Sc.Secs.values(names.secs(ns))), Nil{}, drop.names(ns))
-
-# the module's sections, then the names
-def sorted(+c1: List<&2, Word(8n)>, +c3: List<&2, Word(8n)>, +c4: List<&2, Word(8n)>, +c5: List<&2, Word(8n)>, +c6: List<&2, Word(8n)>, +c7: List<&2, Word(8n)>, +c9: List<&2, Word(8n)>, +c10: List<&2, Word(8n)>, +ns: Maybe<&2, List<&2, Word(8n)>>, +m: Sx.Wasm.Module, e: {Dc.Wasm.decode.module.parts(ordered(c1, c3, c4, c5, c6, c7, c9, c10)) == Some{m} : Maybe<&2, Sx.Wasm.Module>}) ->
-  {Dc.Wasm.decode.module.sections(Some{Sc.Secs.values(Con{Sc.Sec{1, c1}, Con{Sc.Sec{3, c3}, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}}})}) == Some{m} : Maybe<&2, Sx.Wasm.Module>}:
-  %Equal.sym(List<&2, Dc.Wasm.Section>, Dc.Wasm.sections.drop_custom(Sc.Secs.values(Con{Sc.Sec{1, c1}, Con{Sc.Sec{3, c3}, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}}})), ordered(c1, c3, c4, c5, c6, c7, c9, c10), dropped(c1, c3, c4, c5, c6, c7, c9, c10, ns)) :
-    {Dc.Wasm.decode.module.if(Dc.Wasm.sections.is_ordered(_, 0n), _) == Some{m} : Maybe<&2, Sx.Wasm.Module>}
-  e
-
-def funcs.nums(+fs: List<&2, F.Fn>, +e: {N.fits(32n, List.length(&2, F.Fn, fs)) == True{} : Bool}) ->
-  {Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Some{Sc.List.of(List.length(&2, F.Fn, fs), It.Nums.bytes(F.Fns.types(fs), Nil{}))}) == Some{F.Fns.types(fs)} : Maybe<&2, List<&2, U32>>}:
-  %types.len(fs) : {Dc.Wasm.decode.part(~U32, ~(f => b => Dc.Wasm.decode.u32(b)), Some{Sc.List.of(_, It.Nums.bytes(F.Fns.types(fs), Nil{}))}) == Some{F.Fns.types(fs)} : Maybe<&2, List<&2, U32>>}
-  Sc.nums(F.Fns.types(fs), (%Equal.sym(Nat, List.length(&2, U32, F.Fns.types(fs)), List.length(&2, F.Fn, fs), types.len(fs)) : {N.fits(32n, _) == True{} : Bool}; e : {N.fits(32n, List.length(&2, U32, F.Fns.types(fs))) == True{} : Bool}))
-
-def upto.fits(+n: Nat, +e: {N.fits(32n, n) == True{} : Bool}) -> {N.fits(32n, List.length(&2, U32, Upto(n, 0n))) == True{} : Bool}:
-  %Equal.sym(Nat, List.length(&2, U32, Upto(n, 0n)), n, upto.len(n, 0n)) : {N.fits(32n, _) == True{} : Bool}
-  e
-
-def joined(+fs: List<&2, F.Fn>, -ts: List<&2, Sx.Wasm.Functype>, -tabs: List<&2, Sx.Wasm.Table>, -mems: List<&2, Sx.Wasm.Memtype>, -gs: List<&2, Sx.Wasm.Global>, -es: List<&2, Sx.Wasm.Export>, -els: List<&2, Sx.Wasm.Elem>) ->
-  {Dc.Wasm.module.of(ts, F.Fns.types(fs), tabs, mems, Nil{}, gs, es, None{}, els, None{}, F.Fns.codes(fs), Nil{}) ==
-    Some{Sx.Wasm.Module{ts, F.Fns.funcs(fs), tabs, mems, gs, Nil{}, els, Nil{}, None{}, es}} : Maybe<&2, Sx.Wasm.Module>}:
-  %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Func>>, Dc.Wasm.funcs.of(F.Fns.types(fs), F.Fns.codes(fs)), Some{F.Fns.funcs(fs)}, fns.join(fs)) :
-    {Maybe.bind(&2, List<&2, Sx.Wasm.Func>, Sx.Wasm.Module, _, hs => Dc.Wasm.keep(Sx.Wasm.Module, Dc.Wasm.datacount.is_ok(None{}, Nil{}, hs), Sx.Wasm.Module{ts, hs, tabs, mems, gs, Nil{}, els, Nil{}, None{}, es})) ==
-      Some{Sx.Wasm.Module{ts, F.Fns.funcs(fs), tabs, mems, gs, Nil{}, els, Nil{}, None{}, es}} : Maybe<&2, Sx.Wasm.Module>}
-  %Equal.sym(Bool, Dc.Wasm.funcs.has_data(F.Fns.funcs(fs)), False{}, fns.no_data(fs)) :
-    {Dc.Wasm.keep(Sx.Wasm.Module, Bool.not(_), Sx.Wasm.Module{ts, F.Fns.funcs(fs), tabs, mems, gs, Nil{}, els, Nil{}, None{}, es}) ==
-      Some{Sx.Wasm.Module{ts, F.Fns.funcs(fs), tabs, mems, gs, Nil{}, els, Nil{}, None{}, es}} : Maybe<&2, Sx.Wasm.Module>}
-  {==}
-
 # the decoder reads the bytes of the module m, when 32 bits hold the size of each
 # section
-def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m)) == True{} : Bool}) ->
+def read(+m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m)) == True{} : Bool}) ->
   {Dc.Wasm.decode.module(Mod.bytes(m)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}:
   match m:
     case Mod{+ts, +fs, +pages, +gs, +xs, +ns}:
@@ -433,16 +291,5 @@ def read(m: Mod, +h: {Mod.ok(m) == True{} : Bool}, +e: {Sc.Secs.fit(Mod.secs(m))
       +hg = K.and.l(It.Gls.ok(gs), It.Xps.ok(xs), h3)
       +hx = K.and.r(It.Gls.ok(gs), It.Xps.ok(xs), h3)
       Equal.trans(Maybe<&2, Sx.Wasm.Module>, Dc.Wasm.decode.module(Header(b)), Dc.Wasm.decode.module.sections(Some{Sc.Secs.values(ss)}), Some{Mod.module(m)},
-        header(b, Sc.Secs.values(ss), Sc.secs(ss, F.len(b), e, K.le.refl(F.len(b)))),
-        sorted(c1, c3, c4, c5, c6, c7, c9, c10, ns, Mod.module(m),
-          parts(c1, c3, c4, c5, c6, c7, c9, c10, It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))], F.Fns.codes(fs),
-            Mod.module(m),
-            Sc.types(ts, h1, list.fits(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{}), It.tys.le(ts, Nil{}), k1)),
-            funcs.nums(fs, fn),
-            Sc.table(U32.from_nat(n)),
-            Sc.mem(pages),
-            Sc.globals(gs, hg, list.fits(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{}), It.gls.le(gs, Nil{}), k6)),
-            Sc.exports(xs, hx, list.fits(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}), It.xps.le(xs, Nil{}), k7)),
-            Sc.elem(Upto(n, 0n), upto.fits(n, fn)),
-            Sc.codes(fs, F.len(c10), hf, k10, K.le.refl(F.len(c10)), Sc.fns.le(fs, Nil{})),
-            joined(fs, It.Tys.types(ts), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), It.Xps.exports(xs), [Sc.Elem.of(Upto(n, 0n))]))))
+        Equal.cong(Maybe<&2, List<&2, Dc.Wasm.Section>>, Maybe<&2, Sx.Wasm.Module>, m2 => Dc.Wasm.decode.module.sections(m2), Dc.Wasm.decode.sections(F.len(b), b), Some{Sc.Secs.values(ss)}, Sc.secs(ss, F.len(b), e, K.le.refl(F.len(b)))),
+        (%Equal.sym(List<&2, Dc.Wasm.Section>, Dc.Wasm.sections.drop_custom(Sc.Secs.values(Con{Sc.Sec{1, c1}, Con{Sc.Sec{3, c3}, Con{Sc.Sec{4, c4}, Con{Sc.Sec{5, c5}, Con{Sc.Sec{6, c6}, Con{Sc.Sec{7, c7}, Con{Sc.Sec{9, c9}, Con{Sc.Sec{10, c10}, names.secs(ns)}}}}}}}})), ordered(c1, c3, c4, c5, c6, c7, c9, c10), Equal.cong(List<&2, Dc.Wasm.Section>, List<&2, Dc.Wasm.Section>, t => Con{Sc.Sec.value(Sc.Sec{1, c1}), Con{Sc.Sec.value(Sc.Sec{3, c3}), Con{Sc.Sec.value(Sc.Sec{4, c4}), Con{Sc.Sec.value(Sc.Sec{5, c5}), Con{Sc.Sec.value(Sc.Sec{6, c6}), Con{Sc.Sec.value(Sc.Sec{7, c7}), Con{Sc.Sec.value(Sc.Sec{9, c9}), Con{Sc.Sec.value(Sc.Sec{10, c10}), t}}}}}}}}, Dc.Wasm.sections.drop_custom(Sc.Secs.values(names.secs(ns))), Nil{}, By.maybe(List<&2, Word(8n)>, ns, ns2 => {Dc.Wasm.sections.drop_custom(Sc.Secs.values(names.secs(ns2))) == Nil{} : List<&2, Dc.Wasm.Section>}, {==}, +c => (%Equal.sym(Maybe<&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>>, Dc.Wasm.decode.name(F.Sized(Name.names(), c)), L.Got(List<&2, Word(8n)>, Name.names(), c), It.name(Name.names(), c, {==}, {==})) : {Dc.Wasm.sections.drop_custom.if(Maybe.is_some(&2, Dc.Wasm.Decoded<List<&2, Word(8n)>>, _), Sc.Sec.value(Sc.Sec{0, F.Sized(Name.names(), c)}), Nil{}) == Nil{} : List<&2, Dc.Wasm.Section>}; {==})))) : {Dc.Wasm.decode.module.if(Dc.Wasm.sections.is_ordered(_, 0n), _) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; (%Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Functype>>, Dc.Wasm.decode.part(~Sx.Wasm.Functype, ~(f => b4 => Dc.Wasm.decode.rectype(b4)), Some{c1}), Some{It.Tys.types(ts)}, Sc.types(ts, h1, list.fits(List.length(&2, It.Ty, ts), It.Tys.bytes(ts, Nil{}), It.tys.le(ts, Nil{}), k1))) : {Maybe.bind(&2, List<&2, Sx.Wasm.Functype>, Sx.Wasm.Module, _, ts2 => Maybe.bind(&2, List<&2, Unit>, Sx.Wasm.Module, Dc.Wasm.decode.part(~Unit, ~(f3 => b3 => Dc.Wasm.decode.import(b3)), Dc.Wasm.sections.find(ordered(c1, c3, c4, c5, c6, c7, c9, c10), 2n)), ims => Maybe.bind(&2, List<&2, U32>, Sx.Wasm.Module, Dc.Wasm.decode.part(~U32, ~(f2 => b2 => Dc.Wasm.decode.u32(b2)), Dc.Wasm.sections.find(ordered(c1, c3, c4, c5, c6, c7, c9, c10), 3n)), idx2 => at.tables(ordered(c1, c3, c4, c5, c6, c7, c9, c10), ts2, idx2)))) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, U32>>, Dc.Wasm.decode.part(~U32, ~(f => b4 => Dc.Wasm.decode.u32(b4)), Some{c3}), Some{F.Fns.types(fs)}, (%types.len(fs) : {Dc.Wasm.decode.part(~U32, ~(f4 => b5 => Dc.Wasm.decode.u32(b5)), Some{Sc.List.of(_, It.Nums.bytes(F.Fns.types(fs), Nil{}))}) == Some{F.Fns.types(fs)} : Maybe<&2, List<&2, U32>>}; Sc.nums(F.Fns.types(fs), (%Equal.sym(Nat, List.length(&2, U32, F.Fns.types(fs)), List.length(&2, F.Fn, fs), types.len(fs)) : {N.fits(32n, _) == True{} : Bool}; fn : {N.fits(32n, List.length(&2, U32, F.Fns.types(fs))) == True{} : Bool})))) : {Maybe.bind(&2, List<&2, U32>, Sx.Wasm.Module, _, idx3 => at.tables(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), idx3)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Table>>, Dc.Wasm.decode.part(~Sx.Wasm.Table, ~Dc.Wasm.decode.table, Some{c4}), Some{[Sc.Table.of(U32.from_nat(n))]}, Sc.table(U32.from_nat(n))) : {Maybe.bind(&2, List<&2, Sx.Wasm.Table>, Sx.Wasm.Module, _, tabs2 => at.mems(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), F.Fns.types(fs), tabs2)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Memtype>>, Dc.Wasm.decode.part(~Sx.Wasm.Memtype, ~(f => b4 => Dc.Wasm.decode.memtype(b4)), Some{c5}), Some{[Sc.Mem.of(pages), It.Far()]}, Sc.mem(pages)) : {Maybe.bind(&2, List<&2, Sx.Wasm.Memtype>, Sx.Wasm.Module, _, mems2 => at.tags(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], mems2)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Global>>, Dc.Wasm.decode.part(~Sx.Wasm.Global, ~Dc.Wasm.decode.global, Some{c6}), Some{It.Gls.globals(gs)}, Sc.globals(gs, hg, list.fits(List.length(&2, List<&2, C.As>, gs), It.Gls.bytes(gs, Nil{}), It.gls.le(gs, Nil{}), k6))) : {Maybe.bind(&2, List<&2, Sx.Wasm.Global>, Sx.Wasm.Module, _, gs2 => at.exports(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Nil{}, gs2)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Export>>, Dc.Wasm.decode.part(~Sx.Wasm.Export, ~(f => b4 => Dc.Wasm.decode.export(b4)), Some{c7}), Some{It.Xps.exports(xs)}, Sc.exports(xs, hx, list.fits(List.length(&2, It.Xp, xs), It.Xps.bytes(xs, Nil{}), It.xps.le(xs, Nil{}), k7))) : {Maybe.bind(&2, List<&2, Sx.Wasm.Export>, Sx.Wasm.Module, _, es2 => at.start(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Nil{}, It.Gls.globals(gs), es2)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Elem>>, Dc.Wasm.decode.part(~Sx.Wasm.Elem, ~Dc.Wasm.decode.elem, Some{c9}), Some{[Sc.Elem.of(Upto(n, 0n))]}, Sc.elem(Upto(n, 0n), (%Equal.sym(Nat, List.length(&2, U32, Upto(n, 0n)), n, upto.len(n, 0n)) : {N.fits(32n, _) == True{} : Bool}; fn))) : {Maybe.bind(&2, List<&2, Sx.Wasm.Elem>, Sx.Wasm.Module, _, els2 => at.count(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Nil{}, It.Gls.globals(gs), It.Xps.exports(xs), None{}, els2)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Maybe<&2, List<&2, Dc.Wasm.Code>>, Dc.Wasm.decode.part(~Dc.Wasm.Code, ~Dc.Wasm.decode.code, Some{c10}), Some{F.Fns.codes(fs)}, Sc.codes(fs, F.len(c10), hf, k10, K.le.refl(F.len(c10)), Sc.fns.le(fs, Nil{}))) : {Maybe.bind(&2, List<&2, Dc.Wasm.Code>, Sx.Wasm.Module, _, cs2 => at.datas(ordered(c1, c3, c4, c5, c6, c7, c9, c10), It.Tys.types(ts), F.Fns.types(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], Nil{}, It.Gls.globals(gs), It.Xps.exports(xs), None{}, [Sc.Elem.of(Upto(n, 0n))], None{}, cs2)) == Some{Mod.module(m)} : Maybe<&2, Sx.Wasm.Module>}; (%Equal.sym(Maybe<&2, List<&2, Sx.Wasm.Func>>, Dc.Wasm.funcs.of(F.Fns.types(fs), F.Fns.codes(fs)), Some{F.Fns.funcs(fs)}, fns.join(fs)) : {Maybe.bind(&2, List<&2, Sx.Wasm.Func>, Sx.Wasm.Module, _, hs => Dc.Wasm.keep(Sx.Wasm.Module, Dc.Wasm.datacount.is_ok(None{}, Nil{}, hs), Sx.Wasm.Module{It.Tys.types(ts), hs, [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), Nil{}, [Sc.Elem.of(Upto(n, 0n))], Nil{}, None{}, It.Xps.exports(xs)})) == Some{Sx.Wasm.Module{It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), Nil{}, [Sc.Elem.of(Upto(n, 0n))], Nil{}, None{}, It.Xps.exports(xs)}} : Maybe<&2, Sx.Wasm.Module>}; %Equal.sym(Bool, Dc.Wasm.funcs.has_data(F.Fns.funcs(fs)), False{}, fns.no_data(fs)) : {Dc.Wasm.keep(Sx.Wasm.Module, Bool.not(_), Sx.Wasm.Module{It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), Nil{}, [Sc.Elem.of(Upto(n, 0n))], Nil{}, None{}, It.Xps.exports(xs)}) == Some{Sx.Wasm.Module{It.Tys.types(ts), F.Fns.funcs(fs), [Sc.Table.of(U32.from_nat(n))], [Sc.Mem.of(pages), It.Far()], It.Gls.globals(gs), Nil{}, [Sc.Elem.of(Upto(n, 0n))], Nil{}, None{}, It.Xps.exports(xs)}} : Maybe<&2, Sx.Wasm.Module>}; {==}))))

@@ -7,6 +7,7 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -50,16 +51,12 @@ def mul.add.r(n: Nat, +a: Nat, +b: Nat) -> {Nat.mul(n, Nat.add(a, b)) == Nat.add
       Equal.trans(Nat, Nat.add(Nat.add(a, b), Nat.mul(p, Nat.add(a, b))), Nat.add(Nat.add(a, b), Nat.add(Nat.mul(p, a), Nat.mul(p, b))), Nat.add(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b))),
         Equal.cong(Nat, Nat, m => Nat.add(Nat.add(a, b), m), Nat.mul(p, Nat.add(a, b)), Nat.add(Nat.mul(p, a), Nat.mul(p, b)), mul.add.r(p, a, b)), swap(a, b, Nat.mul(p, a), Nat.mul(p, b)))
 
-def mul.succ(+n: Nat, +a: Nat) -> {Nat.mul(n, 1n+a) == Nat.add(n, Nat.mul(n, a)) : Nat}:
-  Equal.trans(Nat, Nat.mul(n, 1n+a), Nat.add(Nat.mul(n, 1n), Nat.mul(n, a)), Nat.add(n, Nat.mul(n, a)), mul.add.r(n, 1n, a),
-    Equal.cong(Nat, Nat, m => Nat.add(m, Nat.mul(n, a)), Nat.mul(n, 1n), n, mul.one(n)))
-
 def mul.flip(+n: Nat, a: Nat) -> {Nat.mul(n, a) == Nat.mul(a, n) : Nat}:
   match a:
     case 0n:
       mul.zero(n)
     case 1n++p:
-      Equal.trans(Nat, Nat.mul(n, 1n+p), Nat.add(n, Nat.mul(n, p)), Nat.add(n, Nat.mul(p, n)), mul.succ(n, p), Equal.cong(Nat, Nat, m => Nat.add(n, m), Nat.mul(n, p), Nat.mul(p, n), mul.flip(n, p)))
+      Equal.trans(Nat, Nat.mul(n, 1n+p), Nat.add(n, Nat.mul(n, p)), Nat.add(n, Nat.mul(p, n)), Equal.trans(Nat, Nat.mul(n, 1n+p), Nat.add(Nat.mul(n, 1n), Nat.mul(n, p)), Nat.add(n, Nat.mul(n, p)), mul.add.r(n, 1n, p), Equal.cong(Nat, Nat, m2 => Nat.add(m2, Nat.mul(n, p)), Nat.mul(n, 1n), n, mul.one(n))), Equal.cong(Nat, Nat, m => Nat.add(n, m), Nat.mul(n, p), Nat.mul(p, n), mul.flip(n, p)))
 
 def mul.mul(n: Nat, +c: Nat, +x: Nat) -> {Nat.mul(n, Nat.mul(c, x)) == Nat.mul(Nat.mul(n, c), x) : Nat}:
   match n:
@@ -70,19 +67,12 @@ def mul.mul(n: Nat, +c: Nat, +x: Nat) -> {Nat.mul(n, Nat.mul(c, x)) == Nat.mul(N
         Equal.cong(Nat, Nat, m => Nat.add(Nat.mul(c, x), m), Nat.mul(p, Nat.mul(c, x)), Nat.mul(Nat.mul(p, c), x), mul.mul(p, c, x)),
         Equal.sym(Nat, Nat.mul(Nat.add(c, Nat.mul(p, c)), x), Nat.add(Nat.mul(c, x), Nat.mul(Nat.mul(p, c), x)), mul.add.l(c, Nat.mul(p, c), x)))
 
-def pred(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
-
 def cancel(c: Nat, +x: Nat, +y: Nat, e: {Nat.add(x, c) == Nat.add(y, c) : Nat}) -> {x == y : Nat}:
   match c:
     case 0n:
       Equal.trans(Nat, x, Nat.add(x, 0n), y, Equal.sym(Nat, Nat.add(x, 0n), x, K.add.zero(x)), Equal.trans(Nat, Nat.add(x, 0n), Nat.add(y, 0n), y, e, K.add.zero(y)))
     case 1n++p:
-      cancel(p, x, y, Equal.cong(Nat, Nat, n => pred(n), 1n+Nat.add(x, p), 1n+Nat.add(y, p),
+      cancel(p, x, y, Equal.cong(Nat, Nat, n => By.nat(n, n2 => Nat, 0n, p2 => p2), 1n+Nat.add(x, p), 1n+Nat.add(y, p),
         Equal.trans(Nat, 1n+Nat.add(x, p), Nat.add(x, 1n+p), 1n+Nat.add(y, p), Equal.sym(Nat, Nat.add(x, 1n+p), 1n+Nat.add(x, p), K.add.succ(x, p)), Equal.trans(Nat, Nat.add(x, 1n+p), Nat.add(y, 1n+p), 1n+Nat.add(y, p), e, K.add.succ(y, p)))))
 
 # Inequalities, with their difference
@@ -91,37 +81,21 @@ def cancel(c: Nat, +x: Nat, +y: Nat, e: {Nat.add(x, c) == Nat.add(y, c) : Nat}) 
 def D(-a: Nat, -b: Nat) -> Data:
   Sigma<&2, &2, Nat, d => {Nat.add(a, d) == b : Nat}>
 
-def d.s(-p: Nat, -q: Nat, h: D(p, q)) -> D(1n+p, 1n+q):
-  (d, e) = h
-  (d, Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, d), q, e))
-
 def d.of(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> D(a, b):
   match a b:
     case 0n +b0:
       (b0, {==})
     case 1n++p 1n++q:
-      d.s(p, q, d.of(p, q, h))
+      {\{Tuple: d => e => (d, Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, d), q, e)); \{}} : @h2: D(p, q) -> D(1n+p, 1n+q)}(d.of(p, q, h))
     case 1n++p 0n:
       K.ff(D(1n+p, 0n), h)
-
-def le.zero(b: Nat) -> {Nat.is_le(0n, b) == True{} : Bool}:
-  match b:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def le.add(a: Nat, +d: Nat) -> {Nat.is_le(a, Nat.add(a, d)) == True{} : Bool}:
   match a:
     case 0n:
-      le.zero(d)
+      By.nat(d, b => {Nat.is_le(0n, b) == True{} : Bool}, {==}, _ => {==})
     case 1n+p:
       le.add(p, d)
-
-def le.of(+a: Nat, -b: Nat, h: D(a, b)) -> {Nat.is_le(a, b) == True{} : Bool}:
-  (+d, e) = h
-  %e : {Nat.is_le(a, _) == True{} : Bool}
-  le.add(a, d)
 
 def d.trans(+a: Nat, -b: Nat, -c: Nat, p: D(a, b), q: D(b, c)) -> D(a, c):
   (+d, e) = p
@@ -143,13 +117,6 @@ def d.mul.l(+n: Nat, +a: Nat, -b: Nat, p: D(a, b)) -> D(Nat.mul(n, a), Nat.mul(n
   (+d, e) = p
   %e : D(Nat.mul(n, a), Nat.mul(n, _))
   (Nat.mul(n, d), Equal.sym(Nat, Nat.mul(n, Nat.add(a, d)), Nat.add(Nat.mul(n, a), Nat.mul(n, d)), mul.add.r(n, a, d)))
-
-# a + c <= b + c
-def d.cancel(+a: Nat, +b: Nat, +c: Nat, p: D(Nat.add(a, c), Nat.add(b, c))) -> D(a, b):
-  (+d, e) = p
-  (d, cancel(c, Nat.add(a, d), b, Equal.trans(Nat, Nat.add(Nat.add(a, d), c), Nat.add(Nat.add(a, c), d), Nat.add(b, c),
-    Equal.trans(Nat, Nat.add(Nat.add(a, d), c), Nat.add(a, Nat.add(d, c)), Nat.add(Nat.add(a, c), d), K.add.assoc(a, d, c),
-      Equal.trans(Nat, Nat.add(a, Nat.add(d, c)), Nat.add(a, Nat.add(c, d)), Nat.add(Nat.add(a, c), d), Equal.cong(Nat, Nat, n => Nat.add(a, n), Nat.add(d, c), Nat.add(c, d), K.add.comm(d, c)), Equal.sym(Nat, Nat.add(Nat.add(a, c), d), Nat.add(a, Nat.add(c, d)), K.add.assoc(a, c, d)))), e)))
 
 # Vectors of coefficients
 # -----------------------
@@ -380,13 +347,6 @@ def Cut.is(c: Cut, -a: Nat, -b: Nat) -> Data:
     case Cut.r{d}:
       {Nat.add(a, d) == b : Nat}
 
-def cut.s(c: Cut, -a: Nat, -b: Nat, h: Cut.is(c, a, b)) -> Cut.is(c, 1n+a, 1n+b):
-  match c:
-    case Cut.l{+d}:
-      Equal.cong(Nat, Nat, n => 1n+n, a, Nat.add(b, d), h)
-    case Cut.r{+d}:
-      Equal.cong(Nat, Nat, n => 1n+n, Nat.add(a, d), b, h)
-
 def cut.is(a: Nat, b: Nat) -> Cut.is(cut(a, b), a, b):
   match a b:
     case 0n +b0:
@@ -394,24 +354,14 @@ def cut.is(a: Nat, b: Nat) -> Cut.is(cut(a, b), a, b):
     case 1n++p 0n:
       {==}
     case 1n++p 1n++q:
-      cut.s(cut(p, q), p, q, cut.is(p, q))
-
-def take.on(c: Cut, +a: Nat, +b: Nat, +r: List<&2, Nat>, h: Cut.is(c, a, b), ih: @+d: Nat -> D(total(r), Nat.add(d, total(take(r, d))))) -> D(Nat.add(a, total(r)), Nat.add(b, total(take.if(c, r, d => take(r, d))))):
-  match c:
-    case Cut.l{+d}:
-      (0n, Equal.trans(Nat, Nat.add(Nat.add(a, total(r)), 0n), Nat.add(a, total(r)), Nat.add(b, Nat.add(d, total(r))), K.add.zero(Nat.add(a, total(r))),
-        (%Equal.sym(Nat, a, Nat.add(b, d), h) : {Nat.add(_, total(r)) == Nat.add(b, Nat.add(d, total(r))) : Nat}; K.add.assoc(b, d, total(r)))))
-    case Cut.r{+d}:
-      %h : D(Nat.add(a, total(r)), Nat.add(_, total(take(r, d))))
-      %Equal.sym(Nat, Nat.add(Nat.add(a, d), total(take(r, d))), Nat.add(a, Nat.add(d, total(take(r, d)))), K.add.assoc(a, d, total(take(r, d)))) : D(Nat.add(a, total(r)), _)
-      d.add(a, a, total(r), Nat.add(d, total(take(r, d))), (0n, K.add.zero(a)), ih(d))
+      {\{Cut.l: +d => h2 => Equal.cong(Nat, Nat, n => 1n+n, p, Nat.add(q, d), h2); \{Cut.r: +d => h2 => Equal.cong(Nat, Nat, n => 1n+n, Nat.add(p, d), q, h2); \{}}} : @c2: Cut -> @h2: Cut.is(c2, p, q) -> Cut.is(c2, 1n+p, 1n+q)}(cut(p, q), cut.is(p, q))
 
 def take.is(xs: List<&2, Nat>, +b: Nat) -> D(total(xs), Nat.add(b, total(take(xs, b)))):
   match xs:
     case Nil{}:
       (Nat.add(b, 0n), {==})
     case Con{+a, +r}:
-      take.on(cut(a, b), a, b, r, cut.is(a, b), +d => take.is(r, d))
+      {\{Cut.l: +d2 => h2 => (0n, Equal.trans(Nat, Nat.add(Nat.add(a, total(r)), 0n), Nat.add(a, total(r)), Nat.add(b, Nat.add(d2, total(r))), K.add.zero(Nat.add(a, total(r))), (%Equal.sym(Nat, a, Nat.add(b, d2), h2) : {Nat.add(_, total(r)) == Nat.add(b, Nat.add(d2, total(r))) : Nat}; K.add.assoc(b, d2, total(r))))); \{Cut.r: +d2 => h2 => (%h2 : D(Nat.add(a, total(r)), Nat.add(_, total(take(r, d2)))); %Equal.sym(Nat, Nat.add(Nat.add(a, d2), total(take(r, d2))), Nat.add(a, Nat.add(d2, total(take(r, d2)))), K.add.assoc(a, d2, total(take(r, d2)))) : D(Nat.add(a, total(r)), _); d.add(a, a, total(r), Nat.add(d2, total(take(r, d2))), (0n, K.add.zero(a)), take.is(r, d2))); \{}}} : @c2: Cut -> @h2: Cut.is(c2, a, b) -> D(Nat.add(a, total(r)), Nat.add(b, total(take.if(c2, r, d3 => take(r, d3)))))}(cut(a, b), cut.is(a, b))
 
 def zeros.is(xs: List<&2, Nat>, h: {zeros(xs) == True{} : Bool}) -> D(total(xs), 0n):
   match xs:
@@ -585,8 +535,7 @@ def lin(+env: List<&2, Nat>, +hs: List<&2, Hy>, +l: Ex, +r: Ex, c: {ok(hs, l, r)
   +L = ev(lows(hs), env)
   +x = ev(l, env)
   +y = ev(r, env)
-  le.of(x, y, d.cancel(x, y, H, d.trans(Nat.add(x, H), Nat.add(y, L), Nat.add(y, H), le.is(Ex.add{l, highs(hs)}, Ex.add{r, lows(hs)}, env, c),
-    d.add(y, y, L, H, (0n, K.add.zero(y)), sums(hs, env, h)))))
+  {\{Tuple: +d => e => (%e : {Nat.is_le(x, _) == True{} : Bool}; le.add(x, d)); \{}} : @h2: D(x, y) -> {Nat.is_le(x, y) == True{} : Bool}}({\{Tuple: +d2 => e2 => (d2, cancel(H, Nat.add(x, d2), y, Equal.trans(Nat, Nat.add(Nat.add(x, d2), H), Nat.add(Nat.add(x, H), d2), Nat.add(y, H), Equal.trans(Nat, Nat.add(Nat.add(x, d2), H), Nat.add(x, Nat.add(d2, H)), Nat.add(Nat.add(x, H), d2), K.add.assoc(x, d2, H), Equal.trans(Nat, Nat.add(x, Nat.add(d2, H)), Nat.add(x, Nat.add(H, d2)), Nat.add(Nat.add(x, H), d2), Equal.cong(Nat, Nat, n => Nat.add(x, n), Nat.add(d2, H), Nat.add(H, d2), K.add.comm(d2, H)), Equal.sym(Nat, Nat.add(Nat.add(x, H), d2), Nat.add(x, Nat.add(H, d2)), K.add.assoc(x, H, d2)))), e2))); \{}} : @p2: D(Nat.add(x, H), Nat.add(y, H)) -> D(x, y)}(d.trans(Nat.add(x, H), Nat.add(y, L), Nat.add(y, H), le.is(Ex.add{l, highs(hs)}, Ex.add{r, lows(hs)}, env, c), d.add(y, y, L, H, (0n, K.add.zero(y)), sums(hs, env, h)))))
 
 # two sides with the same coefficients
 def lineq(+env: List<&2, Nat>, +l: Ex, +r: Ex, e: {nf(l) == nf(r) : List<&2, Nat>}) -> {ev(l, env) == ev(r, env) : Nat}:

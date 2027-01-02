@@ -34,6 +34,7 @@ import ./solver_laws_st.bend as Lst
 import ./conv_parts.bend as Cp
 import ./top_nums.bend as Tn
 import ../../../solver_contract/proofs/nums.bend as Nums
+import ../../../Shared/proofs/split.bend as By
 
 # Law.Adds: fuel in two parts leaves the news that the same fuel leaves at once
 # =============================================================================
@@ -48,15 +49,9 @@ def Is(b: Bool) -> Data:
 def Held(X: Type) -> Type:
   P.Held(X)
 
-# The core that stays
-# -------------------
-
-def Book(+i: D.Instance) -> List<&2, Bk.Def>:
-  Sp.Stay.book(i)
-
 # the part of the book with the names ks, which the core that stays gets
 def Part(+i: D.Instance, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Bk.Def>:
-  D.Defs.keep(Book(i), ks)
+  D.Defs.keep(Sp.Stay.book(i), ks)
 
 def Closed(+i: D.Instance, +ks: List<&2, List<&2, Word(8n)>>) -> Data:
   {Sl.Defs.within(Part(i, ks), ks) == True{} : Bool}
@@ -195,23 +190,12 @@ def told_after(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> 
     case Contract.Limits{+a, +b, +cs, +ks}:
       told_of(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(U32.to_nat(a), left), P.Seen(c, left, limits), held, batch, Nat.add(next, U32.to_nat(a)), again, P.The(P.Seen(c, left, limits), left, next, limits), u, st, q, n, h)
 
-# the session after a page
-def session_at(-X: Type, rest: List<&2, D.Question>, +c: V.Compiled, held: P.Held(X), +batch: List<&2, D.Question>, +next: Nat, +again: Bool, -page: V.Page, -fuel: U32, st: V.Stay, -R: P.Solved(X) -> Type,
-  go: @s: F.Session<X> -> @done: Bool -> Rw.Next(X, batch, c, s) -> R(Contract.Solved{page, s, fuel, done})) -> R(F.Solved.held(X, V.Session.of(rest, c, batch, next, again, page, fuel), held, st)):
-  match rest:
-    case Nil{}:
-      go(F.Session{V.Session{c, batch, batch, 0n, True{}}, held, st}, True{}, {==})
-    case Con{_, _}:
-      go(F.Session{V.Session{c, batch, rest, next, again}, held, st}, again, {==})
-
 # what y tells the session after a step has, when its compiled instance says as much
 def has_after(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +d: V.Compiled, held: Held(X), -u: U32, -more: Bool, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, +next: Nat, +again: Bool, +limits: Contract.Limits, st: V.Stay, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n), +f: Al.Fit<i, d>, +y: V.Say,
   m: @room: Bool -> Y.More<y, V.Say.of(d, q, room)>, t: Y.Told(n, y)) -> HasNext(~X, ~make, ~edit, ~propose, ~steps, P.After(X, F.Step{d, held, u, more}, batch, left, next, again, limits, st), q, n):
   +s = P.Seen(d, left, limits)
   P.after(X, d, held, u, more, batch, left, next, again, limits, st, x => HasNext(~X, ~make, ~edit, ~propose, ~steps, x, q, n),
-    session_at(X, D.Questions.drop(P.Limits.m(limits), left), s, held, batch, Nat.add(next, P.Limits.m(limits)), again, P.The(s, left, next, limits), u, st, x => HasNext(~X, ~make, ~edit, ~propose, ~steps, x, q, n),
-      s2 => done => nx => Fr.has_told(~X, ~make, ~edit, ~propose, ~steps, s2, batch, s, nx, q, n, k, y,
-        +room => Y.more_then(y, V.Say.of(d, q, room), V.Say.of(s, q, room), m(room), Al.fits_say(i, d, s, f, Al.fit_seen(i, d, P.Limits.m(limits), left, f), Al.near_back(s, d, Al.seen_near(d, P.Limits.m(limits), left)), q, room, room)), t)))
+    {\{Nil: Fr.has_told(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s, batch, batch, 0n, True{}}, held, st}, batch, s, {==}, q, n, k, y, +room => Y.more_then(y, V.Say.of(d, q, room), V.Say.of(s, q, room), m(room), Al.fits_say(i, d, s, f, Al.fit_seen(i, d, P.Limits.m(limits), left, f), Al.near_back(s, d, Al.seen_near(d, P.Limits.m(limits), left)), q, room, room)), t); \{Con: +w3076 => +w3077 => Fr.has_told(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{s, batch, Con{w3076, w3077}, Nat.add(next, P.Limits.m(limits)), again}, held, st}, batch, s, {==}, q, n, k, y, +room => Y.more_then(y, V.Say.of(d, q, room), V.Say.of(s, q, room), m(room), Al.fits_say(i, d, s, f, Al.fit_seen(i, d, P.Limits.m(limits), left, f), Al.near_back(s, d, Al.seen_near(d, P.Limits.m(limits), left)), q, room, room)), t); \{}}} : @rest2: List<&2, D.Question> -> HasNext(~X, ~make, ~edit, ~propose, ~steps, F.Solved.held(X, V.Session.of(rest2, s, batch, Nat.add(next, P.Limits.m(limits)), again, P.The(s, left, next, limits), u), held, st), q, n)}(D.Questions.drop(P.Limits.m(limits), left)))
 
 # steps to instances that differ in the looks only leave the same news
 def alike_after(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +i: D.Instance, +c: V.Compiled, +d: V.Compiled, held: Held(X), -u: U32, -v: U32, +batch: List<&2, D.Question>, +left: List<&2, D.Question>, -next: Nat, -again: Bool, +limits: Contract.Limits, -st: V.Stay, +left2: List<&2, D.Question>, +next2: Nat, +again2: Bool, +limits2: Contract.Limits, st2: V.Stay, +q: D.Question, +n: Sl.News, k: Sl.News.Counts(n),
@@ -229,11 +213,6 @@ def paid_n(+n: Nat, +a: U32, +h: Is(Nat.is_le(n, U32.to_nat(a)))) -> {U32.to_nat
   Equal.trans(Nat, U32.to_nat(U32.min(U32.from_nat(n), a)), Nat.min(U32.to_nat(U32.from_nat(n)), U32.to_nat(a)), n, Cp.min_to(U32.from_nat(n), a),
     (%Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, e) : {Nat.min(_, U32.to_nat(a)) == n : Nat}; Cp.nmin_lt(n, U32.to_nat(a), h)))
 
-def some_fuel(-p: Nat, +u: U32, e: {U32.to_nat(u) == 1n+p : Nat}) -> Is(U32.is_lt(0, u)):
-  %Equal.sym(Bool, U32.is_lt(0, u), Nat.is_lt(0n, U32.to_nat(u)), H.lt_is(u)) : Is(_)
-  %Equal.sym(Nat, U32.to_nat(u), 1n+p, e) : Is(Nat.is_lt(0n, _))
-  {==}
-
 # the search of a page, step by step
 def all_run(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Nat, +c: V.Compiled, -held: Held(X), +qs: List<&2, D.Question>, +u: U32, +e: {U32.to_nat(u) == m : Nat}) ->
   {F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, m, c, held, qs, u) == H.Run(~X, ~make, ~edit, ~propose, ~steps, m, c, held, qs, u) : F.Step<X>}:
@@ -242,7 +221,7 @@ def all_run(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
       %Equal.sym(Bool, U32.is_lt(0, u), False{}, H.no_fuel(u, (%Equal.sym(Nat, U32.to_nat(u), 0n, e) : Is(Nat.is_le(_, 0n)); {==}))) : {F.Step{c, held, u, False{}} == F.Step{c, held, u, _} : F.Step<X>}
       {==}
     case 1n+p:
-      %Equal.sym(Bool, U32.is_lt(0, u), True{}, some_fuel(p, u, e)) :
+      %Equal.sym(Bool, U32.is_lt(0, u), True{}, (%Equal.sym(Bool, U32.is_lt(0, u), Nat.is_lt(0n, U32.to_nat(u)), H.lt_is(u)) : Is(_); %Equal.sym(Nat, U32.to_nat(u), 1n+p, e) : Is(Nat.is_lt(0n, _)); {==})) :
         {F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, 1n+p, c, held, qs, u) == F.Steps.go(~X, ~make, ~edit, ~propose, ~steps, 1n+p, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step{c, held, u, _}) : F.Step<X>}
       {==}
 
@@ -266,33 +245,6 @@ def comes_of(w: V.Worked & V.Stay, +i: D.Instance, -s: V.Compiled, +b: U32, -qs:
         Equal.cong(V.Tried, V.Compiled, x => Al.Comp(i, over, x, more, turns), Ba.bare(t), Ba.bare(u), Equal.cong(V.Worked, V.Tried, x => G.Worked.t(x), V.Worked{m, Ba.bare(t)}, V.Worked{m2, Ba.bare(u)}, ew)),
         Al.Fit{over, u, more, turns, {==}, ok}}
 
-def Compiled.over(c: V.Compiled) -> Nm.Trie<Bool>:
-  match c:
-    case V.Compiled{_, _, _, _, over, _, _, _}:
-      over
-
-def comes_at(+i: D.Instance, -s: V.Compiled, +b: U32, +qs: List<&2, D.Question>, +again: Bool, +m: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +closed: Closed(i, pk), +read: Lst.Reads(m, Part(i, pk)), +fi: Sp.Stay.Fits(i, S0(m, pk, i)), +over: Nm.Trie<Bool>, +t1: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, -mm: Nat, +t: V.Tried, +g: U32, +eg: {U32.to_nat(g) == mm : Nat},
-  fs: Al.Fit<i, s>, +ns: U.Near(Al.Comp(i, over, t1, more, turns), s), +w1: Wld(i, t1), +ey: {Fst(All(U32.to_nat(b), t1, i, over, qs, again, S0(m, pk, i))) == V.Worked{mm, t} : V.Worked}) -> Comes<i, s, b, qs, again, S0(m, pk, i), Al.Comp(i, over, t, more, turns), g>:
-  match fs:
-    case Al.Fit{+over2, +u, +more2, +turns2, +es, +uu}:
-      +k = Al.Comp(i, over, t1, more, turns)
-      +k2 = Al.Comp(i, over2, u, more2, turns2)
-      +n2 : U.Near(k, k2) = (%es : U.Near(k, _); ns)
-      +eo : {over == over2 : Nm.Trie<Bool>} = Equal.cong(V.Compiled, Nm.Trie<Bool>, x => Compiled.over(x), U.bare(k), U.bare(k2), n2)
-      +em : {more == more2 : List<&2, V.Tried>} = Equal.cong(V.Compiled, List<&2, V.Tried>, x => Al.Compiled.more(x), U.bare(k), U.bare(k2), n2)
-      +eu : {turns == turns2 : List<&2, V.Turn>} = Equal.cong(V.Compiled, List<&2, V.Turn>, x => Al.Compiled.turns(x), U.bare(k), U.bare(k2), n2)
-      +et : {Ba.bare(t1) == Ba.bare(u) : V.Tried} = Equal.cong(V.Compiled, V.Tried, x => Al.Compiled.t(x), U.bare(k), U.bare(k2), n2)
-      comes_of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, s, b, qs, again, S0(m, pk, i), over, more, turns, mm, t, g, eg,
-        (%Equal.cong(V.Worked, Nat, x => Br.Worked.n(x), Fst(All(U32.to_nat(b), t1, i, over, qs, again, S0(m, pk, i))), V.Worked{mm, t}, ey) : Is(Nat.is_le(_, U32.to_nat(b))); Br.all_least(U32.to_nat(b), t1, i, Sp.Names.marked(i), over, qs, again, Co.Fits(i), S0(m, pk, i))),
-        (%Equal.sym(V.Compiled, s, k2, es) : {P.Ran(_, b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid};
-         %eo : {P.Ran(Al.Comp(i, _, u, more2, turns2), b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid};
-         %em : {P.Ran(Al.Comp(i, over, u, _, turns2), b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid};
-         %eu : {P.Ran(Al.Comp(i, over, u, more, _), b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid};
-         {==}),
-        (%Equal.cong(V.Worked, V.Worked, x => Ba.Worked.bare(x), Fst(All(U32.to_nat(b), t1, i, over, qs, again, S0(m, pk, i))), V.Worked{mm, t}, ey) : {_ == Ba.Worked.bare(Fst(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)))) : V.Worked};
-         Ba.all_same(U32.to_nat(b), t1, u, i, Sp.Names.marked(i), over, qs, again, Co.Fits(i), S0(m, pk, i), et)),
-        w_ok(i, u, All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), went(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i), uu, ok_at(m, pk, i, closed, read, fi), w_bare(i, t1, u, et, w1))))
-
 # the work from an instance that is near the one of t, with the core that stays st
 def comes(+i: D.Instance, -s: V.Compiled, +b: U32, +qs: List<&2, D.Question>, +again: Bool, -st: V.Stay, cp: Copy<st, i>, +over: Nm.Trie<Bool>, +t1: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, -mm: Nat, +t: V.Tried, +g: U32, +eg: {U32.to_nat(g) == mm : Nat},
   fs: Al.Fit<i, s>, +ns: U.Near(Al.Comp(i, over, t1, more, turns), s), +w1: Wld(i, t1), +ey: {Fst(All(U32.to_nat(b), t1, i, over, qs, again, st)) == V.Worked{mm, t} : V.Worked}) -> Comes<i, s, b, qs, again, st, Al.Comp(i, over, t, more, turns), g>:
@@ -300,7 +252,7 @@ def comes(+i: D.Instance, -s: V.Compiled, +b: U32, +qs: List<&2, D.Question>, +a
     case Copy{+pk, +closed, Lst.Copy{+m, +e, +read}, +f0}:
       +fi = {(%e : Sp.Stay.Fits(i, _); f0) : Sp.Stay.Fits(i, S0(m, pk, i))}
       %Equal.sym(V.Stay, st, S0(m, pk, i), e) : Comes<i, s, b, qs, again, _, Al.Comp(i, over, t, more, turns), g>
-      comes_at(i, s, b, qs, again, m, pk, closed, read, fi, over, t1, more, turns, mm, t, g, eg, fs, ns, w1, (%e : {Fst(All(U32.to_nat(b), t1, i, over, qs, again, _)) == V.Worked{mm, t} : V.Worked}; ey))
+      {\{Al.Fit: +over2 => +u => +more2 => +turns2 => +es => +uu => (+k = Al.Comp(i, over, t1, more, turns); +k2 = Al.Comp(i, over2, u, more2, turns2); +n2 : U.Near(k, k2) = (%es : U.Near(k, _); ns); +eo : {over == over2 : Nm.Trie<Bool>} = Equal.cong(V.Compiled, Nm.Trie<Bool>, x => {\{V.Compiled: _ => _ => _ => _ => over3 => _ => _ => _ => over3; \{}} : @c2: V.Compiled -> Nm.Trie<Bool>}(x), U.bare(k), U.bare(k2), n2); +em : {more == more2 : List<&2, V.Tried>} = Equal.cong(V.Compiled, List<&2, V.Tried>, x => Al.Compiled.more(x), U.bare(k), U.bare(k2), n2); +eu : {turns == turns2 : List<&2, V.Turn>} = Equal.cong(V.Compiled, List<&2, V.Turn>, x => Al.Compiled.turns(x), U.bare(k), U.bare(k2), n2); +et : {Ba.bare(t1) == Ba.bare(u) : V.Tried} = Equal.cong(V.Compiled, V.Tried, x => Al.Compiled.t(x), U.bare(k), U.bare(k2), n2); comes_of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, s, b, qs, again, S0(m, pk, i), over, more, turns, mm, t, g, eg, (%Equal.cong(V.Worked, Nat, x => Br.Worked.n(x), Fst(All(U32.to_nat(b), t1, i, over, qs, again, S0(m, pk, i))), V.Worked{mm, t}, (%e : {Fst(All(U32.to_nat(b), t1, i, over, qs, again, _)) == V.Worked{mm, t} : V.Worked}; ey)) : Is(Nat.is_le(_, U32.to_nat(b))); Br.all_least(U32.to_nat(b), t1, i, Sp.Names.marked(i), over, qs, again, Co.Fits(i), S0(m, pk, i))), (%Equal.sym(V.Compiled, s, k2, es) : {P.Ran(_, b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid}; %eo : {P.Ran(Al.Comp(i, _, u, more2, turns2), b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid}; %em : {P.Ran(Al.Comp(i, over, u, _, turns2), b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid}; %eu : {P.Ran(Al.Comp(i, over, u, more, _), b, qs, again, S0(m, pk, i)) == Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), i, over, more, turns, b)) : V.Paid}; {==}), (%Equal.cong(V.Worked, V.Worked, x => Ba.Worked.bare(x), Fst(All(U32.to_nat(b), t1, i, over, qs, again, S0(m, pk, i))), V.Worked{mm, t}, (%e : {Fst(All(U32.to_nat(b), t1, i, over, qs, again, _)) == V.Worked{mm, t} : V.Worked}; ey)) : {_ == Ba.Worked.bare(Fst(All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)))) : V.Worked}; Ba.all_same(U32.to_nat(b), t1, u, i, Sp.Names.marked(i), over, qs, again, Co.Fits(i), S0(m, pk, i), et)), w_ok(i, u, All(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i)), went(U32.to_nat(b), u, i, over, qs, again, S0(m, pk, i), uu, ok_at(m, pk, i, closed, read, fi), w_bare(i, t1, u, et, w1))))); \{}} : @fs2: Al.Fit<i, s> -> Comes<i, s, b, qs, again, S0(m, pk, i), Al.Comp(i, over, t, more, turns), g>}(fs)
 
 # A session that has answered all
 # -------------------------------
@@ -369,13 +321,6 @@ def comes_idle(+i: D.Instance, -s: V.Compiled, +b: U32, +qs: List<&2, D.Question
       %Equal.sym(V.Compiled, c, Al.Comp(i, over, t, more2, turns2), e) : Comes<i, s, b, qs, True{}, st, _, b>
       comes(i, s, b, qs, True{}, st, cp, over, t, more2, turns2, U32.to_nat(b), t, b, {==}, fs, (%e : U.Near(_, s); ns), w1, et)
 
-def zero_le(m: Nat) -> Is(Nat.is_le(0n, m)):
-  match m:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def all_zero(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, -c: V.Compiled, -held: Held(X), -qs: List<&2, D.Question>, -u: U32, e: {U32.to_nat(u) == 0n : Nat}) -> {F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, U32.to_nat(u), c, held, qs, u) == F.Step{c, held, u, False{}} : F.Step<X>}:
   %Equal.sym(Nat, U32.to_nat(u), 0n, e) : {F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, _, c, held, qs, u) == F.Step{c, held, u, False{}} : F.Step<X>}
   {==}
@@ -433,7 +378,7 @@ def whole_cut(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
       %Equal.sym(V.Worked & V.Stay, All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i)), (V.Worked{ny, ty}, Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i)))), ey2) : Goes(~X, ~make, ~edit, ~propose, ~steps, P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, Of(_, i, over, more, turns, fuel)), held, batch, True{}), P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i)), i, over, more, turns, a)), held, batch, True{}), Pair.snd(V.Paid, V.Stay, Of(_, i, over, more, turns, fuel)), Pair.snd(V.Paid, V.Stay, Of(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i)), i, over, more, turns, a)), batch, left, next, b, l0, l1, l2, q, n)
       %Equal.sym(V.Worked & V.Stay, All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i)), (V.Worked{0n, t1}, Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i)))), ex2) : Goes(~X, ~make, ~edit, ~propose, ~steps, P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, Of((V.Worked{ny, ty}, Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i)))), i, over, more, turns, fuel)), held, batch, True{}), P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, Of(_, i, over, more, turns, a)), held, batch, True{}), Pair.snd(V.Paid, V.Stay, Of((V.Worked{ny, ty}, Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i)))), i, over, more, turns, fuel)), Pair.snd(V.Paid, V.Stay, Of(_, i, over, more, turns, a)), batch, left, next, b, l0, l1, l2, q, n)
       %Equal.sym(F.Step<X>, F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, U32.to_nat(u), d, held, batch, u), H.Run(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), d, held, batch, u), all_run(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), d, held, batch, u, {==})) : Goes(~X, ~make, ~edit, ~propose, ~steps, _, F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, U32.to_nat(f), c, held, batch, f), Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i))), Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i))), batch, left, next, b, l0, l1, l2, q, n)
-      %Equal.sym(F.Step<X>, F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, U32.to_nat(f), c, held, batch, f), F.Step{c, held, f, False{}}, all_zero(~X, ~make, ~edit, ~propose, ~steps, c, held, batch, f, paid_n(0n, a, zero_le(U32.to_nat(a))))) : Goes(~X, ~make, ~edit, ~propose, ~steps, H.Run(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), d, held, batch, u), _, Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i))), Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i))), batch, left, next, b, l0, l1, l2, q, n)
+      %Equal.sym(F.Step<X>, F.Steps.all(~X, ~make, ~edit, ~propose, ~steps, True{}, U32.to_nat(f), c, held, batch, f), F.Step{c, held, f, False{}}, all_zero(~X, ~make, ~edit, ~propose, ~steps, c, held, batch, f, paid_n(0n, a, By.nat(U32.to_nat(a), m2 => Is(Nat.is_le(0n, m2)), {==}, _ => {==})))) : Goes(~X, ~make, ~edit, ~propose, ~steps, H.Run(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), d, held, batch, u), _, Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i))), Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i))), batch, left, next, b, l0, l1, l2, q, n)
       h => on_after(~X, ~make, ~edit, ~propose, ~steps, c, held, f, False{}, batch, left, next, True{}, l1, Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i))), b, l2, q, n, +left2 => +next2 => goes_on(~X, ~make, ~edit, ~propose, ~steps, i, H.Run(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), d, held, batch, u), d, held, batch, left, next, b, u, l0, l2, q, n, k, Al.Fit{over, ty, more, turns, {==}, oy}, P.Seen(c, left, l1), Snd(All(U32.to_nat(fuel), t, i, over, batch, True{}, S0(m, pk, i))), Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i))), cpx,
         comes(i, P.Seen(c, left, l1), b, batch, True{}, Snd(All(U32.to_nat(a), t, i, over, batch, True{}, S0(m, pk, i))), cpx, over, t1, more, turns, ny, ty, u, paid_n(ny, fuel, hy), Al.fit_seen(i, c, P.Limits.m(l1), left, Al.Fit{over, t1, more, turns, {==}, ox}), Al.near_back(P.Seen(c, left, l1), c, Al.seen_near(c, P.Limits.m(l1), left)), w1, ey4),
         Tw.tail_all(~X, ~make, ~edit, ~propose, ~steps, U32.to_nat(u), batch, u, d, held, K.le.refl(U32.to_nat(u))), h, left2, next2))
@@ -486,22 +431,6 @@ def t_bare(x: V.Worked) -> {G.Worked.t(Ba.Worked.bare(x)) == Ba.bare(G.Worked.t(
     case V.Worked{_, _}:
       {==}
 
-# u is what the first page and its looks leave of t
-def rest_grows(+i: D.Instance, +over: Nm.Trie<Bool>, +t: V.Tried, +u: V.Tried, +batch: List<&2, D.Question>, +a: U32, +b: U32, +fuel: U32, +ek: Fu.Sum(fuel, a, b), +again: Bool, +cm: Maybe<&2, Lst.Cmds()>, +pk: List<&2, List<&2, Word(8n)>>, +uu: Sp.Tried.Ok(i, u), +wu: Wld(i, u),
-  +eu: {Ba.bare(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))) == Ba.bare(u) : V.Tried}, +cpx: Copy<Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))), i>) ->
-  G.Grows<G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(Fst(All(U32.to_nat(b), u, i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))))>:
-  +v = Fst(All(U32.to_nat(b), u, i, over, batch, False{}, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))
-  +w = Fst(All(U32.to_nat(b), G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), i, over, batch, False{}, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))
-  G.then(G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(v), G.Worked.t(Fst(All(U32.to_nat(b), u, i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))),
-    Lk.grows(G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(v), Al.looks(G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(v),
-      (%cut_same(i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), U32.to_nat(b), All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)), All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)),
-          (%Equal.sym(Nat, U32.to_nat(fuel), Nat.add(U32.to_nat(a), U32.to_nat(b)), ek) : Br.Cut<i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), U32.to_nat(b), All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)), V.Work.all(_, t, i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), S0(cm, pk, i))>;
-           Br.all_cut(U32.to_nat(a), U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), S0(cm, pk, i)))) : {Ba.bare(_) == Ba.bare(G.Worked.t(v)) : V.Tried};
-       %t_bare(w) : {_ == Ba.bare(G.Worked.t(v)) : V.Tried};
-       %t_bare(v) : {G.Worked.t(Ba.Worked.bare(w)) == _ : V.Tried};
-       Equal.cong(V.Worked, V.Tried, x => G.Worked.t(x), Ba.Worked.bare(w), Ba.Worked.bare(v), Ba.all_same(U32.to_nat(b), G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), u, i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))), eu))))),
-    more_sizes(again, U32.to_nat(b), u, i, over, batch, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))), cpx, uu, wu))
-
 def rep_world(+i: D.Instance, c: V.Compiled, r: Sp.Represents(c, i)) -> Wld(i, Al.Compiled.t(c)):
   match c r:
     case V.Compiled{_, _, _, _, _, _, _, _} Sp.Compiled.Of{_, _, _, eg, _, _, _, _, _}:
@@ -526,7 +455,7 @@ def rest_say(+i: D.Instance, -c: V.Compiled, f: Al.Fit<i, c>, +left: List<&2, D.
       %Equal.sym(V.Worked & V.Stay, All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)), (V.Worked{Br.Worked.n(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i))))}, Snd(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), pair_of(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))) : Y.More<V.Say.of(P.Paid.c(Pair.fst(V.Paid, V.Stay, Of(_, i, over, more, turns, fuel))), q, room), V.Say.of(P.Paid.c(Pair.fst(V.Paid, V.Stay, Of(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), i, over, more, turns, b))), q, room2)>
       %Equal.sym(V.Worked & V.Stay, All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), (V.Worked{Br.Worked.n(Fst(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), G.Worked.t(Fst(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))))}, Snd(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), pair_of(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))) : Y.More<V.Say.of(P.Paid.c(Pair.fst(V.Paid, V.Stay, Of((V.Worked{Br.Worked.n(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i))))}, Snd(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), i, over, more, turns, fuel))), q, room), V.Say.of(P.Paid.c(Pair.fst(V.Paid, V.Stay, Of(_, i, over, more, turns, b))), q, room2)>
       Al.grown_say(i, over, over, G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(Fst(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), more, turns, oky, okz,
-        rest_grows(i, over, t, V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), batch, a, b, fuel, ek, again, cm, pk, uu, wu, Equal.sym(V.Tried, Ba.bare(V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i))), Ba.bare(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))), eu), cpx), q, room, room2)
+        (+v = Fst(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, False{}, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))); +w = Fst(All(U32.to_nat(b), G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), i, over, batch, False{}, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))); G.then(G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(v), G.Worked.t(Fst(All(U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, again, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), Lk.grows(G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(v), Al.looks(G.Worked.t(Fst(All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)))), G.Worked.t(v), (%cut_same(i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), U32.to_nat(b), All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)), All(U32.to_nat(fuel), t, i, over, batch, False{}, S0(cm, pk, i)), (%Equal.sym(Nat, U32.to_nat(fuel), Nat.add(U32.to_nat(a), U32.to_nat(b)), ek) : Br.Cut<i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), U32.to_nat(b), All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)), V.Work.all(_, t, i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), S0(cm, pk, i))>; Br.all_cut(U32.to_nat(a), U32.to_nat(b), t, i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), S0(cm, pk, i)))) : {Ba.bare(_) == Ba.bare(G.Worked.t(v)) : V.Tried}; %t_bare(w) : {_ == Ba.bare(G.Worked.t(v)) : V.Tried}; %t_bare(v) : {G.Worked.t(Ba.Worked.bare(w)) == _ : V.Tried}; Equal.cong(V.Worked, V.Tried, x => G.Worked.t(x), Ba.Worked.bare(w), Ba.Worked.bare(v), Ba.all_same(U32.to_nat(b), G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, Sp.Names.marked(i), over, batch, False{}, Co.Fits(i), Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))), Equal.sym(V.Tried, Ba.bare(V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i))), Ba.bare(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))))), eu)))))), more_sizes(again, U32.to_nat(b), V.Tried.glance.if(V.Fails.any(V.Tried.fails(G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))))), m, left, G.Worked.t(Fst(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i)))), Sl.Instance.open(i), Sp.Names.marked(i), Co.Bad(i)), i, over, batch, Snd(All(U32.to_nat(a), t, i, over, batch, False{}, S0(cm, pk, i))), cpx, uu, wu))), q, room, room2)
 
 def none_work(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, p: V.Paid, -held: Held(X), -batch: List<&2, D.Question>) -> {P.Work(~X, ~make, ~edit, ~propose, ~steps, p, held, batch, False{}) == F.Step{P.Paid.c(p), held, P.Paid.fuel(p), False{}} : F.Step<X>}:
   match p:

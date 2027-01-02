@@ -12,6 +12,7 @@ import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as S
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
+import ../../../Shared/proofs/split.bend as By
 
 def lit.cmp(a: U32, b: U32) -> {U32.cmp(a, b) == Nat.cmp(U32.to_nat(a), U32.to_nat(b)) : Cmp}:
   match a b:
@@ -49,21 +50,10 @@ def from.to(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U32.fr
   %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.to_nat(_) == n : Nat}
   N.fits.eq(32n, n, h)
 
-def not.false(b: Bool, h: {False{} == Bool.not(b) : Bool}) -> {b == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def lit.add(+a: U32, +b: U32, +h: {H.carry(a, b) == False{} : Bool}) -> {Nat.add(U32.to_nat(a), U32.to_nat(b)) == U32.to_nat(U32.add(a, b)) : Nat}:
   +x = U32.to_nat(a)
   +y = U32.to_nat(b)
-  +fits = not.false(N.fits(32n, Nat.add(x, y)),
-    (%h : {_ == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
-     %lit.from(a) : {H.carry(_, b) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
-     %lit.from(b) : {H.carry(U32.from_nat(x), _) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool};
-     S.carry(x, y, lit.fits(a), lit.fits(b)) : {False{} == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}))
+  +fits = By.bool(N.fits(32n, Nat.add(x, y)), b2 => @h2: {False{} == Bool.not(b2) : Bool} -> {b2 == True{} : Bool}, h2 => {==}, h2 => h2)((%h : {_ == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}; %lit.from(a) : {H.carry(_, b) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}; %lit.from(b) : {H.carry(U32.from_nat(x), _) == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}; S.carry(x, y, lit.fits(a), lit.fits(b)) : {False{} == Bool.not(N.fits(32n, Nat.add(x, y))) : Bool}))
   %from.to(Nat.add(x, y), fits) : {_ == U32.to_nat(U32.add(a, b)) : Nat}
   %S.add(x, y) : {U32.to_nat(_) == U32.to_nat(U32.add(a, b)) : Nat}
   %Equal.sym(U32, U32.from_nat(x), a, lit.from(a)) : {U32.to_nat(U32.add(_, U32.from_nat(y))) == U32.to_nat(U32.add(a, b)) : Nat}
@@ -145,12 +135,8 @@ def mul.twice(k: Nat, +n: Nat, +b: Nat) -> {Nat.twice(k, Nat.mul(n, b)) == Nat.m
       %mul.double(n, b) : {Nat.twice(p, _) == Nat.mul(n, Nat.twice(p, Nat.double(b))) : Nat}
       mul.twice(p, n, Nat.double(b))
 
-# a page has 2^13 words
-def page.twice() -> {Nat.twice(13n, 1n) == Nt.Page.words() : Nat}:
-  {==}
-
 def pages.twice(+n: Nat) -> {Nat.twice(13n, n) == Nat.mul(n, Nt.Page.words()) : Nat}:
-  %page.twice() : {Nat.twice(13n, n) == Nat.mul(n, _) : Nat}
+  %{{==} : {Nat.twice(13n, 1n) == Nt.Page.words() : Nat}} : {Nat.twice(13n, n) == Nat.mul(n, _) : Nat}
   Equal.trans(Nat, Nat.twice(13n, n), Nat.twice(13n, Nat.mul(n, 1n)), Nat.mul(n, Nat.twice(13n, 1n)),
     Equal.cong(Nat, Nat, x => Nat.twice(13n, x), n, Nat.mul(n, 1n), Equal.sym(Nat, Nat.mul(n, 1n), n, mul.one(n))), mul.twice(13n, n, 1n))
 

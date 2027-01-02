@@ -13,6 +13,7 @@ import ./seal_fill.bend as Sq
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/proofs/weak_view.bend as Wv
 import ../../../Theory/proofs/part_book.bend as Pb
+import ../../../Shared/proofs/split.bend as By
 
 # What a part runs, it runs in the book with the other defs filled
 # ===============================================================
@@ -90,25 +91,11 @@ def sub_in(e: List<&2, Bk.Term>, +i: Nat, +ks: List<&2, List<&2, Word(8n)>>, +he
     case Con{+x, +rest} 1n+(+j):
       sub_in(rest, j, ks, K.and.r(Lw.Term.within(x, ks), Terms.within(rest, ks), he))
 
-def lift_at_in(b: Bool, -i: Nat, -v: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>, hv: In(v, ks)) -> In(Ev.Term.lift.at(b, i, v), ks):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      hv
-
-def lift_in(+e: List<&2, Bk.Term>, d: Nat, +i: Nat, +ks: List<&2, List<&2, Word(8n)>>, +he: {Terms.within(e, ks) == True{} : Bool}) -> In(Ev.Term.lift(e, d, i), ks):
-  match d:
-    case 0n:
-      sub_in(e, i, ks, he)
-    case 1n+(+p):
-      lift_at_in(Nat.is_lt(i, 1n+p), i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), ks, shift_in(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n, ks, sub_in(e, Nat.sub(i, 1n+p), ks, he)))
-
 # a substitution of terms that name only defs of ks keeps that
 def subst_in(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +ks: List<&2, List<&2, Word(8n)>>, +w0: In(t, ks), +he: {Terms.within(e, ks) == True{} : Bool}) -> In(Ev.Term.subst(t, e, d), ks):
   match t:
     case Bk.Term.Var{+i}:
-      lift_in(e, d, i, ks, he)
+      By.nat(d, d2 => In(Ev.Term.lift(e, d2, i), ks), sub_in(e, i, ks, he), +p => By.bool(Nat.is_lt(i, 1n+p), b2 => In(Ev.Term.lift.at(b2, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n)), ks), {==}, shift_in(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n, ks, sub_in(e, Nat.sub(i, 1n+p), ks, he))))
     case Bk.Term.Ref{_}:
       w0
     case Bk.Term.Ann{+x, +T}:
@@ -149,24 +136,8 @@ def subst_in(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +ks: List<&2, List<&2, 
 def inst_in(+f: Bk.Term, +v: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +hf: In(f, ks), +hv: In(v, ks)) -> In(Ev.Term.inst(f, v), ks):
   subst_in(f, Con{v, Nil{}}, 0n, ks, hf, K.and.i(Lw.Term.within(v, ks), True{}, hv, {==}))
 
-def pick_in(a2: Bool, b2: Bool, a0: Bool, b0: Bool, both1: Bool, +a: Bk.Term, +b: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +ha: In(a, ks), +hb: In(b, ks)) -> In(Th.Term.qmin.pick(a2, b2, a0, b0, both1, a, b), ks):
-  match a2 b2 a0 b0 both1:
-    case True{} _ _ _ _:
-      hb
-    case False{} True{} _ _ _:
-      ha
-    case False{} False{} True{} _ _:
-      {==}
-    case False{} False{} False{} True{} _:
-      {==}
-    case False{} False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{} False{}:
-      K.and.i(Lw.Term.within(a, ks), Lw.Term.within(b, ks), ha, hb)
-
 def qmin_in(+a: Bk.Term, +b: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +ha: In(a, ks), +hb: In(b, ks)) -> In(Th.Term.qmin(a, b), ks):
-  pick_in(Th.Term.is_quan(a, Bk.Quan.Q2{}), Th.Term.is_quan(b, Bk.Quan.Q2{}), Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}),
-    Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b, ks, ha, hb)
+  {\{True: _ => _ => _ => _ => hb; \{False: \{True: _ => _ => _ => ha; \{False: \{True: _ => _ => {==}; \{False: \{True: _ => {==}; \{False: \{True: {==}; \{False: K.and.i(Lw.Term.within(a, ks), Lw.Term.within(b, ks), ha, hb); \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @a22: Bool -> @b22: Bool -> @a02: Bool -> @b02: Bool -> @both12: Bool -> In(Th.Term.qmin.pick(a22, b22, a02, b02, both12, a, b), ks)}(Th.Term.is_quan(a, Bk.Quan.Q2{}), Th.Term.is_quan(b, Bk.Quan.Q2{}), Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})))
 
 # A step
 # ------

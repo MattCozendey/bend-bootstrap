@@ -25,6 +25,7 @@ import ./tests.bend as Te
 import ./exprs.bend as Ex
 import ./fits.bend as Fi
 import ./cells.bend as Ce
+import ../../../../Shared/proofs/split.bend as By
 
 def Is() -> Data:
   Ad.Is()
@@ -110,29 +111,13 @@ def step(-t: U32, -hp: Em.Hp, -hp2: Em.Hp, -c: Ad.Cx, -n: Nat, -m: Nat, h: Ex.Ok
   (b, _) = s
   (a, (p, (b, l)))
 
-def next.lim(+n: Nat, l: Ad.Lim, h: Ex.Locals(n, l), +b: {Lim.at(l, n) == True{} : Bool}) -> Ex.Locals(1n+n, l):
-  match l:
-    case Ad.Lim.at{+k}:
-      (_, f) = h
-      (K.lt.le(n, k, b), f)
-    case Ad.Lim.none{}:
-      Unit{}
-
 # one more local
 def next(+n: Nat, +c: Ad.Cx, h: Ex.Locals(n, Ad.Cx.l(c)), b: {Lim.at(Ad.Cx.l(c), n) == True{} : Bool}) -> Ex.Locals(1n+n, Ad.Cx.l(c)):
-  next.lim(n, Ad.Cx.l(c), h, b)
-
-def new.lim(+n: Nat, l: Ad.Lim, h: Ex.Locals(n, l), +b: {Lim.at(l, n) == True{} : Bool}) -> {Ad.Lim.has(l, U32.from_nat(n)) == True{} : Bool}:
-  match l:
-    case Ad.Lim.at{+k}:
-      (_, f) = h
-      Ex.has.at(n, k, b, f)
-    case Ad.Lim.none{}:
-      {==}
+  {\{Ad.Lim.at: +k => \{Tuple: _ => f => +b2 => (K.lt.le(n, k, b2), f); \{}}; \{Ad.Lim.none: h2 => +b2 => Unit{}; \{}}} : @l2: Ad.Lim -> @h2: Ex.Locals(n, l2) -> @+b2: {Lim.at(l2, n) == True{} : Bool} -> Ex.Locals(1n+n, l2)}(Ad.Cx.l(c), h, b)
 
 # its number
 def new(+n: Nat, +c: Ad.Cx, h: Ex.Locals(n, Ad.Cx.l(c)), b: {Lim.at(Ad.Cx.l(c), n) == True{} : Bool}) -> Ad.Has(U32.from_nat(n), c):
-  new.lim(n, Ad.Cx.l(c), h, b)
+  {\{Ad.Lim.at: +k => \{Tuple: _ => f => +b2 => Ex.has.at(n, k, b2, f); \{}}; \{Ad.Lim.none: h2 => +b2 => {==}; \{}}} : @l2: Ad.Lim -> @h2: Ex.Locals(n, l2) -> @+b2: {Lim.at(l2, n) == True{} : Bool} -> {Ad.Lim.has(l2, U32.from_nat(n)) == True{} : Bool}}(Ad.Cx.l(c), h, b)
 
 def past.ok(hp: Em.Hp, -n: Nat, -c: Ad.Cx, h: Ex.Hp.ok(hp, c)) -> Ex.Hp.ok(Em.Hp.past(hp, n), c):
   match hp:
@@ -189,15 +174,6 @@ def tail.end(+n: Nat, -r: Maybe<&2, T.Out>, -s: Maybe<&2, It.Ty>, h: {s == Some{
 def End(-ps: Is(), -vs: Ad.Vs(), -c: Ad.Cx) -> Data:
   K.P2({T.Ends.one(Ad.Typed(ps, c, vs), True{}) == True{} : Bool}, K.P2({Ad.Seen(ps, c) == True{} : Bool}, {Ad.Fits(ps, c) == True{} : Bool}))
 
-def jump.end(f: Nt.Fn, +n: Nat, +c: Ad.Cx, h: Fi.Typed(f, n, c)) -> End([Em.Instr.jump{f}], Ce.Ones(n, Nil{}), c):
-  match f:
-    case Nt.Fn.def{+s, +k, +u}:
-      (h1, h2) = h
-      +x = Nu.Fun(Ad.Cx.n(c), s, k, u)
-      (tail.end(n, Ad.Typed([Em.Instr.jump{f}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), x), h1, {==}), ({==}, Ad.and(Fx.small(x), True{}, True{}, h2, {==})))
-    case Nt.Fn.rt{+u}:
-      (tail.end(n, Ad.Typed([Em.Instr.jump{f}], c, Ce.Ones(n, Nil{})), V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), h, {==}), ({==}, {==}))
-
 def goto.end(+n: Nat, +c: Ad.Cx, h: {V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}) -> End(Em.Put.wrap([Em.Instr.goto{Em.Type.words(n)}]), Con{True{}, Ce.Ones(n, Nil{})}, c):
   (tail.end(n, Ad.Typed(Em.Put.wrap([Em.Instr.goto{Em.Type.words(n)}]), c, Con{True{}, Ce.Ones(n, Nil{})}), V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)), h, {==}), ({==}, {==}))
 
@@ -230,14 +206,6 @@ def me.next(me: Em.Self, -cx: Ad.Cx, +n: Nat, h: Me(me, cx, n)) -> Me(me, cx, 1n
       (b, c) = r
       (a, (b, K.le.succ(k, n, c)))
 
-def me.if(b: Bool, -f: Nt.Fn, -k: Nat, +d: Nat, -cx: Ad.Cx, -n: Nat, +e: {Nat.is_lt(d, 100n) == b : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(cx), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}, l: {Nat.is_le(k, n) == True{} : Bool}) ->
-  Me(Em.Self.if(b, f, k, 1n+d), Ad.Cx.in(cx), n):
-  match b:
-    case True{}:
-      (N.fits.le(32n, 1n+d, 100n, K.lt.le(d, 100n, e), {==}), (g, l))
-    case False{}:
-      Unit{}
-
 def me.in(me: Em.Self, -cx: Ad.Cx, -n: Nat, h: Me(me, cx, n)) -> Me(Em.Self.in(me), Ad.Cx.in(cx), n):
   match me:
     case Em.Self.none{}:
@@ -245,7 +213,7 @@ def me.in(me: Em.Self, -cx: Ad.Cx, -n: Nat, h: Me(me, cx, n)) -> Me(Em.Self.in(m
     case Em.Self.loop{+f, +k, +d}:
       (_, r) = h
       (b, c) = r
-      me.if(Nat.is_lt(d, 100n), f, k, d, cx, n, {==}, b, c)
+      By.bool.of(Nat.is_lt(d, 100n), b2 => Me(Em.Self.if(b2, f, k, 1n+d), Ad.Cx.in(cx), n), +e => (N.fits.le(32n, 1n+d, 100n, K.lt.le(d, 100n, e), {==}), (b, c)), +e => Unit{})
 
 # the word of the local i
 def loc.is(e: Nt.Exp, +i: Nat, h: {Em.Loc.is(e, i) == True{} : Bool}) -> {e == Nt.Exp.loc{i} : Nt.Exp}:
@@ -276,30 +244,13 @@ def News(es: List<&2, Nt.Exp>, +i: Nat) -> Nat:
       +m = News(rest, 1n+i)
       Bool.pick(Nat, Em.Loc.is(e, i), m, 1n+m)
 
-def news.push.if(b: Bool, +e: Nt.Exp, +m: Nat, +at: Em.At, +q: Is(), +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, p: Ad.Adds(Em.Exp.put(e, at, q), q, us, Con{True{}, us}, c), h: @+vs: Ad.Vs() -> Ad.Adds(q, ps, vs, Ce.Ones(m, vs), c)) ->
-  Ad.Adds(Em.New.push(b, e, at, q), ps, us, Ce.Ones(Bool.pick(Nat, b, m, 1n+m), us), c):
-  match b:
-    case True{}:
-      h(us)
-    case False{}:
-      Ad.then(Em.Exp.put(e, at, q), q, ps, us, Con{True{}, us}, Ce.Ones(m, Con{True{}, us}), c, p, h(Con{True{}, us}))
-
 def news.push(es: List<&2, Nt.Exp>, +i: Nat, +at: Em.At, +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, +n: Nat, +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}) -> Ad.Adds(Em.News.push(es, i, at, ps), ps, us, Ce.Ones(News(es, i), us), c):
   match es:
     case Nil{}:
       Ad.none(ps, us, c)
     case Con{+e, +rest}:
       +q = Em.News.push(rest, 1n+i, at, ps)
-      news.push.if(Em.Loc.is(e, i), e, News(rest, 1n+i), at, q, ps, us, c, Ex.put(e, at, q, us, c, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v)),
-        +vs => news.push(rest, 1n+i, at, ps, vs, c, n, h, K.and.r(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v)))
-
-def news.set.if(b: Bool, +i: Nat, +m: Nat, -xs: Is(), +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, h: Ad.Has(U32.from_nat(i), c), g: @+vs: Ad.Vs() -> Ad.Adds(xs, Em.New.set(b, i, ps), Ce.Ones(m, vs), vs, c)) ->
-  Ad.Adds(xs, ps, Ce.Ones(Bool.pick(Nat, b, m, 1n+m), us), us, c):
-  match b:
-    case True{}:
-      g(us)
-    case False{}:
-      Ad.then(xs, Em.Put.set(U32.from_nat(i), ps), ps, Ce.Ones(m, Con{True{}, us}), Con{True{}, us}, us, c, g(Con{True{}, us}), Ex.set(U32.from_nat(i), ps, us, c, h))
+      By.bool(Em.Loc.is(e, i), b => Ad.Adds(Em.New.push(b, e, at, q), ps, us, Ce.Ones(Bool.pick(Nat, b, News(rest, 1n+i), 1n+News(rest, 1n+i)), us), c), news.push(rest, 1n+i, at, ps, us, c, n, h, K.and.r(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v)), Ad.then(Em.Exp.put(e, at, q), q, ps, us, Con{True{}, us}, Ce.Ones(News(rest, 1n+i), Con{True{}, us}), c, Ex.put(e, at, q, us, c, n, h, K.and.l(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v)), news.push(rest, 1n+i, at, ps, Con{True{}, us}, c, n, h, K.and.r(Nt.Exp.is_valid(e, n), Nt.Exp.all_valid(rest, n), v))))
 
 def news.set(es: List<&2, Nt.Exp>, +i: Nat, +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, +n: Nat, +l: Ex.Locals(n, Ad.Cx.l(c)), +h: {Nat.is_le(Nat.add(List.length(&2, Nt.Exp, es), i), n) == True{} : Bool}) ->
   Ad.Adds(Em.News.set(es, i, ps), ps, Ce.Ones(News(es, i), us), us, c):
@@ -309,40 +260,19 @@ def news.set(es: List<&2, Nt.Exp>, +i: Nat, +ps: Is(), +us: Ad.Vs(), +c: Ad.Cx, 
     case Con{+e, +rest}:
       +j = List.length(&2, Nt.Exp, rest)
       +b = Em.Loc.is(e, i)
-      news.set.if(b, i, News(rest, 1n+i), Em.News.set(rest, 1n+i, Em.New.set(b, i, ps)), ps, us, c,
-        Ex.has(i, n, c, K.le.lt(i, n, K.le.trans(1n+i, 1n+Nat.add(j, i), n, (%K.add.comm(i, j) : {Nat.is_le(i, _) == True{} : Bool}; K.le.add(i, j) : {Nat.is_le(1n+i, 1n+Nat.add(j, i)) == True{} : Bool}), h)), l),
-        +vs => news.set(rest, 1n+i, Em.New.set(b, i, ps), vs, c, n, l, (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), K.add.succ(j, i)) : {Nat.is_le(_, n) == True{} : Bool}; h : {Nat.is_le(Nat.add(j, 1n+i), n) == True{} : Bool})))
-
-def br.end(+d: Nat, +c: Ad.Cx, +f: {N.fits(32n, d) == True{} : Bool}, g: {List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d) == Some{Nil{}} : Maybe<&2, List<&2, Sx.Wasm.Valtype>>}) -> End([Em.Instr.br{U32.from_nat(d)}], Nil{}, c):
-  (Equal.cong(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Bool, m => T.Ends.one(T.Br.typed(m), True{}), Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), Some{Nil{}},
-    Equal.trans(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d), Some{Nil{}}, I.vat(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d, f), g)), ({==}, {==}))
+      By.bool(b, b2 => @g: (@+vs: Ad.Vs() -> Ad.Adds(Em.News.set(rest, 1n+i, Em.New.set(b, i, ps)), Em.New.set(b2, i, ps), Ce.Ones(News(rest, 1n+i), vs), vs, c)) -> Ad.Adds(Em.News.set(rest, 1n+i, Em.New.set(b, i, ps)), ps, Ce.Ones(Bool.pick(Nat, b2, News(rest, 1n+i), 1n+News(rest, 1n+i)), us), us, c), g => g(us), g => Ad.then(Em.News.set(rest, 1n+i, Em.New.set(b, i, ps)), Em.Put.set(U32.from_nat(i), ps), ps, Ce.Ones(News(rest, 1n+i), Con{True{}, us}), Con{True{}, us}, us, c, g(Con{True{}, us}), Ex.set(U32.from_nat(i), ps, us, c, Ex.has(i, n, c, K.le.lt(i, n, K.le.trans(1n+i, 1n+Nat.add(j, i), n, (%K.add.comm(i, j) : {Nat.is_le(i, _) == True{} : Bool}; K.le.add(i, j) : {Nat.is_le(1n+i, 1n+Nat.add(j, i)) == True{} : Bool}), h)), l))))(+vs => news.set(rest, 1n+i, Em.New.set(b, i, ps), vs, c, n, l, (%Equal.sym(Nat, Nat.add(j, 1n+i), 1n+Nat.add(j, i), K.add.succ(j, i)) : {Nat.is_le(_, n) == True{} : Bool}; h : {Nat.is_le(Nat.add(j, 1n+i), n) == True{} : Bool})))
 
 def jump.all(+f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +c: Ad.Cx, +n: Nat, +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}, g: Fi.Typed(f, List.length(&2, Nt.Exp, es), c)) -> Ad.Whole(Em.Exp.puts(es, at, [Em.Instr.jump{f}]), c, 0n):
   +j = List.length(&2, Nt.Exp, es)
   +s = {[Em.Instr.jump{f}] : Is()}
-  end.of(Em.Exp.puts(es, at, s), s, Ce.Ones(j, Nil{}), c, Ce.puts(es, at, s, Nil{}, c, n, h, v), jump.end(f, j, c, g))
-
-def jump.if(b: Bool, +g: Nt.Fn, +k: Nat, +d: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +c: Ad.Cx, +n: Nat, +e: {Em.Self.is(g, k, f, List.length(&2, Nt.Exp, es)) == b : Bool}, +hm: Me(Em.Self.loop{g, k, d}, c, n), +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool},
-  t: Fi.Typed(f, List.length(&2, Nt.Exp, es), c)) -> Ad.Whole(Em.Jump.if(b, f, es, d, at), c, 0n):
-  match b:
-    case True{}:
-      (a, r) = hm
-      (l, q) = r
-      +j = List.length(&2, Nt.Exp, es)
-      +s = {[Em.Instr.br{U32.from_nat(d)}] : Is()}
-      +z = Em.News.set(es, 0n, s)
-      +us = Ce.Ones(News(es, 0n), Nil{})
-      end.of(Em.News.push(es, 0n, at, z), s, Nil{}, c, Ad.then(Em.News.push(es, 0n, at, z), z, s, Nil{}, us, Nil{}, c, news.push(es, 0n, at, z, Nil{}, c, n, h, v),
-        news.set(es, 0n, s, Nil{}, c, n, Ex.ok.locals(at, c, n, h), (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : {Nat.is_le(_, n) == b : Bool}; %K.eq.nat(k, j, K.and.l(Nat.is_eq(k, j), Nt.Fn.is_eq(g, f), e)) : {Nat.is_le(_, n) == b : Bool}; q : {Nat.is_le(Nat.add(j, 0n), n) == b : Bool}))), br.end(d, c, a, l))
-    case False{}:
-      jump.all(f, es, at, c, n, h, v, t)
+  end.of(Em.Exp.puts(es, at, s), s, Ce.Ones(j, Nil{}), c, Ce.puts(es, at, s, Nil{}, c, n, h, v), {\{Nt.Fn.def: +s2 => +k => +u => \{Tuple: h1 => h2 => (+x = Nu.Fun(Ad.Cx.n(c), s2, k, u); (tail.end(j, Ad.Typed([Em.Instr.jump{Nt.Fn.def{s2, k, u}}], c, Ce.Ones(j, Nil{})), V.Cn.sig(Ad.Cx.cn(c), x), h1, {==}), ({==}, Ad.and(Fx.small(x), True{}, True{}, h2, {==})))); \{}}; \{Nt.Fn.rt: +u => h3 => (tail.end(j, Ad.Typed([Em.Instr.jump{Nt.Fn.rt{u}}], c, Ce.Ones(j, Nil{})), V.Cn.sig(Ad.Cx.cn(c), U32.from_nat(u)), h3, {==}), ({==}, {==})); \{}}} : @f2: Nt.Fn -> @h3: Fi.Typed(f2, j, c) -> End([Em.Instr.jump{f2}], Ce.Ones(j, Nil{}), c)}(f, g))
 
 def jump.put(me: Em.Self, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +at: Em.At, +c: Ad.Cx, +n: Nat, +hm: Me(me, c, n), +h: Ex.Ok(at, c, n), +v: {Nt.Exp.all_valid(es, n) == True{} : Bool}, g: Fi.Typed(f, List.length(&2, Nt.Exp, es), c)) -> Ad.Whole(Em.Jump.put(me, f, es, at), c, 0n):
   match me:
     case Em.Self.none{}:
       jump.all(f, es, at, c, n, h, v, g)
     case Em.Self.loop{+f0, +k, +d}:
-      jump.if(Em.Self.is(f0, k, f, List.length(&2, Nt.Exp, es)), f0, k, d, f, es, at, c, n, {==}, hm, h, v, g)
+      {\{True: +e2 => \{Tuple: a => \{Tuple: l => q => (+j = List.length(&2, Nt.Exp, es); +s = {[Em.Instr.br{U32.from_nat(d)}] : Is()}; +z = Em.News.set(es, 0n, s); +us = Ce.Ones(News(es, 0n), Nil{}); end.of(Em.News.push(es, 0n, at, z), s, Nil{}, c, Ad.then(Em.News.push(es, 0n, at, z), z, s, Nil{}, us, Nil{}, c, news.push(es, 0n, at, z, Nil{}, c, n, h, v), news.set(es, 0n, s, Nil{}, c, n, Ex.ok.locals(at, c, n, h), (%Equal.sym(Nat, Nat.add(j, 0n), j, K.add.zero(j)) : {Nat.is_le(_, n) == True{} : Bool}; %K.eq.nat(k, j, K.and.l(Nat.is_eq(k, j), Nt.Fn.is_eq(f0, f), e2)) : {Nat.is_le(_, n) == True{} : Bool}; q : {Nat.is_le(Nat.add(j, 0n), n) == True{} : Bool}))), (Equal.cong(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Bool, m => T.Ends.one(T.Br.typed(m), True{}), Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), Some{Nil{}}, Equal.trans(Maybe<&2, List<&2, Sx.Wasm.Valtype>>, Vd.Wasm.at(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), U32.from_nat(d)), List.get(&2, List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d), Some{Nil{}}, I.vat(List<&2, Sx.Wasm.Valtype>, Ad.Cx.b(c), d, a), l)), ({==}, {==})))); \{}}; \{}}; \{False: +e2 => +hm2 => jump.all(f, es, at, c, n, h, v, g); \{}}} : @b2: Bool -> @+e2: {Em.Self.is(f0, k, f, List.length(&2, Nt.Exp, es)) == b2 : Bool} -> @+hm2: Me(Em.Self.loop{f0, k, d}, c, n) -> Ad.Whole(Em.Jump.if(b2, f, es, d, at), c, 0n)}(Em.Self.is(f0, k, f, List.length(&2, Nt.Exp, es)), {==}, hm)
 
 # Codes
 # -----

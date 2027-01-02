@@ -86,17 +86,6 @@ def level.known(ls: List<&2, Ps.Lv>, i: Nat, +xs: Cd.Val, -E: D.Env, -env: Fl.Va
     case Con{+l, +rest} 1n+(+p):
       con.use(xs, l, rest, E, env, z => Known(Ps.Lvs.at(rest, p), s, Cd.Val.at(z, 1n+p), E, env), h, x => ys => a => b => level.known(rest, p, ys, E, env, s, b, e))
 
-# a function that the book has
-def glo.known(d: Maybe<&2, Cd.Def>, -k: List<&2, Word(8n)>, -s: K.Sh, -E: D.Env, -env: Fl.Val, q: {Cd.Def.find(D.Env.defs(E), k) == d : Maybe<&2, Cd.Def>}, e: {K.Sh.when(K.Def.is_fun(d)) == Some{s} : Maybe<&2, K.Sh>}) ->
-  Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d), E, env):
-  match d:
-    case Some{Cd.Def.fun{+j, +dead, +c}}:
-      (Cd.Val.pap{j, dead, Cd.Val.nil{}}, ({==}, (Ki.some.inj(K.Sh, K.Sh.term{}, s, e), (((%Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(D.Env.defs(E), k), d, q) : R.Is(Cd.Val.glo(_), Cd.Val.pap{j, dead, Cd.Val.nil{}}); {==}), {==}), {==}))))
-    case Some{Cd.Def.run{+j, +c}}:
-      none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d), E, env), s, e)
-    case None{}:
-      none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d), E, env), s, e)
-
 # what K has for the atom a, the block has too
 def atom.known(a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, -env: Fl.Val, +s: K.Sh, h: Re.Lvs.are(ls, E, env, xs), +e: {K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)) == Some{s} : Maybe<&2, K.Sh>}) ->
   Known(Ps.Atom.lv(ls, a), s, Cd.Atom.val(D.Env.defs(E), xs, a), E, env):
@@ -112,7 +101,7 @@ def atom.known(a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, -env: F
     case Cd.Atom.nil{}:
       (Cd.Val.nil{}, ({==}, (Ki.some.inj(K.Sh, K.Sh.nil{}, s, e), (({==}, {==}), {==}))))
     case Cd.Atom.glo{+k}:
-      glo.known(Cd.Def.find(D.Env.defs(E), k), k, s, E, env, {==}, e)
+      {\{Some: \{Cd.Def.fun: +j => +dead => +c => q2 => e2 => (Cd.Val.pap{j, dead, Cd.Val.nil{}}, ({==}, (Ki.some.inj(K.Sh, K.Sh.term{}, s, e2), (((%Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(D.Env.defs(E), k), Some{Cd.Def.fun{j, dead, c}}, q2) : R.Is(Cd.Val.glo(_), Cd.Val.pap{j, dead, Cd.Val.nil{}}); {==}), {==}), {==})))); \{Cd.Def.run: +j => +c => q2 => e2 => none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(Some{Cd.Def.run{j, c}}), E, env), s, e2); \{}}}; \{None: q2 => e2 => none.sh(Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(None{}), E, env), s, e2); \{}}} : @d2: Maybe<&2, Cd.Def> -> @q2: {Cd.Def.find(D.Env.defs(E), k) == d2 : Maybe<&2, Cd.Def>} -> @e2: {K.Sh.when(K.Def.is_fun(d2)) == Some{s} : Maybe<&2, K.Sh>} -> Known(Ps.Lv.term{Fl.Atom.imm{Fl.Val.fun{Nt.Fn.value(k, 0n), Fl.Val.nil{}}}}, s, Cd.Val.glo(d2), E, env)}(Cd.Def.find(D.Env.defs(E), k), {==}, e)
     case Cd.Atom.bad{}:
       (Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, ({==}, (Ki.some.inj(K.Sh, K.Sh.bad{}, s, e), (({==}, {==}), {==}))))
 
@@ -317,42 +306,11 @@ def level.list(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re.L
     case Ps.Lv.term{Fl.Atom.imm{+v}} _:
       imm.sh(v, R.True(Ks.Val.are_terms(x)), (%Equal.sym(K.Sh, Re.Imm.sh(v), s, q) : R.True(K.Sh.is_list(Some{_})); e))
 
-# a list with a value is a list
-def full.list(s: K.Sh, h: R.True(K.Sh.is_full(Some{s}))) -> R.True(K.Sh.is_list(Some{s})):
-  match s:
-    case K.Sh.list{_}:
-      {==}
-    case K.Sh.con{_, _}:
-      {==}
-    case K.Sh.term{}:
-      h
-    case K.Sh.lab{_}:
-      h
-    case K.Sh.bad{}:
-      h
-    case K.Sh.nil{}:
-      {==}
-
-def level.full(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re.Lv.sh(l) == s : K.Sh}, e: R.True(K.Sh.is_full(Some{s})), h: Re.Lv.is(l, E, env, x)) -> R.True(D.Val.is_long(1n, x)):
-  match l h:
-    case Ps.Lv.list{Fl.Atom.loc{_}, 1n+(+n)} Tuple{_, t}:
-      long.one(n, x, t)
-    case Ps.Lv.con{_, _, +b} Tuple{_, Tuple{t, _}}:
-      long.one(Ps.Lv.size(b), x, t)
-    case Ps.Lv.list{Fl.Atom.loc{_}, 0n} _:
-      Tk.ff(R.True(D.Val.is_long(1n, x)), (%Equal.sym(K.Sh, K.Sh.list{0n}, s, q) : R.True(K.Sh.is_full(Some{_})); e))
-    case Ps.Lv.list{Fl.Atom.imm{_}, _} _:
-      Tk.ff(R.True(D.Val.is_long(1n, x)), (%Equal.sym(K.Sh, K.Sh.nil{}, s, q) : R.True(K.Sh.is_full(Some{_})); e))
-    case Ps.Lv.term{Fl.Atom.loc{_}} _:
-      Tk.ff(R.True(D.Val.is_long(1n, x)), (%Equal.sym(K.Sh, K.Sh.term{}, s, q) : R.True(K.Sh.is_full(Some{_})); e))
-    case Ps.Lv.term{Fl.Atom.imm{+v}} _:
-      imm.sh(v, R.True(D.Val.is_long(1n, x)), full.list(Re.Imm.sh(v), (%Equal.sym(K.Sh, Re.Imm.sh(v), s, q) : R.True(K.Sh.is_full(Some{_})); e)))
-
 # what a code ends with, a list with a value (g) or a term
 def level.gives(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re.Lv.sh(l) == s : K.Sh}, g: Bool, e: R.True(K.Sh.gives(Some{s}, g)), h: Re.Lv.is(l, E, env, x)) -> R.True(D.Val.fits(D.Fit.sort(g), x)):
   match g:
     case True{}:
-      level.full(l, E, env, x, s, q, e, h)
+      {\{Ps.Lv.list: \{Fl.Atom.loc: _ => \{Succ: +n => q2 => \{Tuple: _ => t => long.one(n, x, t); \{}}; \{Zero: q2 => _ => Tk.ff(R.True(D.Val.is_long(1n, x)), (%Equal.sym(K.Sh, K.Sh.list{0n}, s, q2) : R.True(K.Sh.is_full(Some{_})); e)); \{}}}; \{Fl.Atom.imm: _ => _ => q2 => _ => Tk.ff(R.True(D.Val.is_long(1n, x)), (%Equal.sym(K.Sh, K.Sh.nil{}, s, q2) : R.True(K.Sh.is_full(Some{_})); e)); \{}}}; \{Ps.Lv.con: _ => _ => +b => q2 => \{Tuple: _ => \{Tuple: t => _ => long.one(Ps.Lv.size(b), x, t); \{}}; \{}}; \{Ps.Lv.term: \{Fl.Atom.loc: _ => q2 => _ => Tk.ff(R.True(D.Val.is_long(1n, x)), (%Equal.sym(K.Sh, K.Sh.term{}, s, q2) : R.True(K.Sh.is_full(Some{_})); e)); \{Fl.Atom.imm: +v => q2 => _ => imm.sh(v, R.True(D.Val.is_long(1n, x)), {\{K.Sh.list: _ => h2 => {==}; \{K.Sh.con: _ => _ => h2 => {==}; \{K.Sh.term: h2 => h2; \{K.Sh.lab: _ => h2 => h2; \{K.Sh.bad: h2 => h2; \{K.Sh.nil: h2 => {==}; \{}}}}}}} : @s2: K.Sh -> @h2: R.True(K.Sh.is_full(Some{s2})) -> R.True(K.Sh.is_list(Some{s2}))}(Re.Imm.sh(v), (%Equal.sym(K.Sh, Re.Imm.sh(v), s, q2) : R.True(K.Sh.is_full(Some{_})); e))); \{}}}; \{}}}} : @l2: Ps.Lv -> @q2: {Re.Lv.sh(l2) == s : K.Sh} -> @h3: Re.Lv.is(l2, E, env, x) -> R.True(D.Val.is_long(1n, x))}(l, q, h)
     case False{}:
       level.term(l, E, env, x, s, q, e, h)
 
@@ -375,14 +333,6 @@ def level.size(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, -s: K.Sh, q: {Re.L
 def Term(-v: Maybe<&2, Cd.Val>, -b: Fl.Atom, -E: D.Env, -env: Fl.Val) -> Data:
   Sigma<&2, &2, Cd.Val, y => R.P3({v == Some{y} : Maybe<&2, Cd.Val>}, Re.At.is(b, E, env, y), R.True(Ks.Val.is_term(y)))>
 
-def term.at(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, -v: Maybe<&2, Cd.Val>, -s: K.Sh, +y: Cd.Val, a: {v == Some{y} : Maybe<&2, Cd.Val>}, q: {Re.Lv.sh(l) == s : K.Sh}, k: R.True(K.Sh.is_term(Some{s})), +i: Re.Lv.is(l, E, env, y)) -> Term(v, Ps.Lv.at(l), E, env):
-  (y, (a, (level.at(l, E, env, y, i), level.term(l, E, env, y, s, q, k, i))))
-
-def term.of(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, -v: Maybe<&2, Cd.Val>, -s: K.Sh, k: R.True(K.Sh.is_term(Some{s})), h: Known(l, s, v, E, env)) -> Term(v, Ps.Lv.at(l), E, env):
-  match h:
-    case Tuple{+y, Tuple{a, Tuple{q, i}}}:
-      term.at(l, E, env, v, s, y, a, q, k, i)
-
 def term.sh(m: Maybe<&2, K.Sh>, -G: Type, h: R.True(K.Sh.is_term(m)), f: @+s: K.Sh -> @+e: {m == Some{s} : Maybe<&2, K.Sh>} -> @+h: R.True(K.Sh.is_term(Some{s})) -> G) -> G:
   match m:
     case Some{+s}:
@@ -392,4 +342,4 @@ def term.sh(m: Maybe<&2, K.Sh>, -G: Type, h: R.True(K.Sh.is_term(m)), f: @+s: K.
 
 def atom.term(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, +env: Fl.Val, +i: Re.Lvs.are(ls, E, env, xs), k: R.True(K.Sh.is_term(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))))) -> Term(Cd.Atom.val(D.Env.defs(E), xs, a), Ps.Lv.at(Ps.Atom.lv(ls, a)), E, env):
   term.sh(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), Term(Cd.Atom.val(D.Env.defs(E), xs, a), Ps.Lv.at(Ps.Atom.lv(ls, a)), E, env), k,
-    s => e => k2 => term.of(Ps.Atom.lv(ls, a), E, env, Cd.Atom.val(D.Env.defs(E), xs, a), s, k2, atom.known(a, ls, xs, E, env, s, i, e)))
+    s => e => k2 => {\{Tuple: +y => \{Tuple: a2 => \{Tuple: q => +i2 => (y, (a2, (level.at(Ps.Atom.lv(ls, a), E, env, y, i2), level.term(Ps.Atom.lv(ls, a), E, env, y, s, q, k2, i2)))); \{}}; \{}}; \{}} : @h2: Known(Ps.Atom.lv(ls, a), s, Cd.Atom.val(D.Env.defs(E), xs, a), E, env) -> Term(Cd.Atom.val(D.Env.defs(E), xs, a), Ps.Lv.at(Ps.Atom.lv(ls, a)), E, env)}(atom.known(a, ls, xs, E, env, s, i, e)))

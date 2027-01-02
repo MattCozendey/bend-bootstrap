@@ -38,19 +38,6 @@ def Turn.is(+x: Ss.Fix, t: Fs.Turn, +u: Nt.Turn) -> Data:
     case _:
       Empty
 
-def next.holds(h: Ss.Here, -z: Gc.Tree, a: Ds.Here.next(h, z)) -> Ss.Here.holds(h, z, Op.Here.next(h)):
-  match h:
-    case Ss.Here{_, _, _, _, _}:
-      a
-
-def read.halt(+s: Nt.State, +out: List<&2, Word(8n)>, e: {Nt.State.read(s) == Some{out} : Maybe<&2, List<&2, Word(8n)>>}) -> {Nt.Turn.status(Nt.Status.ok(), s) == Nt.Turn.halt{out} : Nt.Turn}:
-  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.State.read(s), Some{out}, e) : {Nt.Turn.read(_, bs => Nt.Turn.halt{bs}) == Nt.Turn.halt{out} : Nt.Turn}
-  {==}
-
-def read.ask(+s: Nt.State, +req: List<&2, Word(8n)>, e: {Nt.State.read(s) == Some{req} : Maybe<&2, List<&2, Word(8n)>>}) -> {Nt.Turn.status(Nt.Status.more(), s) == Nt.Turn.ask{req, s} : Nt.Turn}:
-  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.State.read(s), Some{req}, e) : {Nt.Turn.read(_, bs => Nt.Turn.ask{bs, s}) == Nt.Turn.ask{req, s} : Nt.Turn}
-  {==}
-
 # the status of the run r
 def status.ret(-r: Nt.Res, +w: Nt.Wd, +s: Nt.State, +u: Nt.Turn, e: {r == Nt.Res.ret{w, s} : Nt.Res}, g: {Nt.Turn.status(w, s) == u : Nt.Turn}) -> {Ri.Status(r) == u : Nt.Turn}:
   %Equal.sym(Nt.Res, r, Nt.Res.ret{w, s}, e) : {Ri.Status(_) == u : Nt.Turn}
@@ -59,9 +46,9 @@ def status.ret(-r: Nt.Res, +w: Nt.Wd, +s: Nt.State, +u: Nt.Turn, e: {r == Nt.Res
 def ended(t: Fs.Turn, +x: Ss.Fix, +r: Nt.Res, h: Ds.Ended(x, t, r)) -> Turn.is(x, t, Ri.Status(r)):
   match t h:
     case Fs.Turn.halt{+out} Tuple{+s, Tuple{e, g}}:
-      status.ret(r, Nt.Status.ok(), s, Nt.Turn.halt{out}, e, read.halt(s, out, g))
+      status.ret(r, Nt.Status.ok(), s, Nt.Turn.halt{out}, e, (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.State.read(s), Some{out}, g) : {Nt.Turn.read(_, bs => Nt.Turn.halt{bs}) == Nt.Turn.halt{out} : Nt.Turn}; {==}))
     case Fs.Turn.ask{+req, +k} Tuple{+h2, Tuple{e, Tuple{g, Tuple{live, Tuple{hn, good}}}}}:
-      (h2, (status.ret(r, Nt.Status.more(), Ss.Here.state(h2), Nt.Turn.ask{req, Ss.Here.state(h2)}, e, read.ask(Ss.Here.state(h2), req, g)), (live, (next.holds(h2, Re.Tree.of(k), hn), good))))
+      (h2, (status.ret(r, Nt.Status.more(), Ss.Here.state(h2), Nt.Turn.ask{req, Ss.Here.state(h2)}, e, (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Nt.State.read(Ss.Here.state(h2)), Some{req}, g) : {Nt.Turn.read(_, bs2 => Nt.Turn.ask{bs2, Ss.Here.state(h2)}) == Nt.Turn.ask{req, Ss.Here.state(h2)} : Nt.Turn}; {==})), (live, ({\{Ss.Here: _ => _ => _ => _ => _ => a2 => a2; \{}} : @h3: Ss.Here -> @a2: Ds.Here.next(h3, Re.Tree.of(k)) -> Ss.Here.holds(h3, Re.Tree.of(k), Op.Here.next(h3))}(h2, hn), good))))
     case Fs.Turn.none{} Tuple{+s, e}:
       Inl{status.ret(r, Nt.Status.none(), s, Nt.Turn.none{}, e, {==})}
     case Fs.Turn.wrong{} no:
@@ -147,18 +134,15 @@ def Turn.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +n: Nat, +e: Fl.Step, +
 def bound.open(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +e: Fl.Step) -> Gc.Le(1n+Ri.Open.steps(Ss.Fix.max(x), i), Bound(x, i, m, e)):
   L.le([Ri.Open.steps(Ss.Fix.max(x), i), Rg.Bound(x, Nat.add(2n, Nat.add(m, Nat.add(m, m))), e)], Nil{}, L.P{L.C{1n}, L.V{0n}}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, {==})
 
-def full.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +m: Nat, +n: Nat, +e: Fl.Step, +r: Nt.Res, h: Ds.Ends.full(x, r)) -> Turn.at(x, i, m, n, e, Ri.Status(r)):
-  match h:
-    case Tuple{Tuple{+s, g}, none}:
-      Inr{Inl{(status.ret(r, Nt.Status.memory(), s, Nt.Turn.memory{}, g, {==}), none)}}
-
 # the first call has p steps, and Flow has j steps left there
 def call.at(+x: Ss.Fix, +i: List<&2, Word(8n)>, +j: Nat, +n: Nat, +p: Nat, +w: Nat, +e: Fl.Step, +r: Nt.Res, le: Gc.Le(n, Nat.add(Ri.Open.steps(Ss.Fix.max(x), i), 1n+p)), +few: Gc.Le(w, Nat.add(2n, Nat.add(j, Nat.add(j, j)))), h: Rg.Goes(x, e, p, w, r)) -> Turn.at(x, i, 1n+j, n, e, Ri.Status(r)):
   match h:
     case Inl{Tuple{more, lt}}:
       Inl{(Equal.cong(Nt.Res, Nt.Turn, z => Ri.Status(z), r, Nt.Res.more{}, more), K.le.lt(n, Bound(x, i, 1n+j, e), L.le([n, p, w, j, Ri.Open.steps(Ss.Fix.max(x), i), Rg.Last(x, e)], [L.F{L.V{0n}, L.P{L.V{4n}, L.P{L.C{1n}, L.V{1n}}}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.P{L.V{2n}, L.P{L.V{2n}, L.V{2n}}}, L.V{5n}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}, L.F{L.V{2n}, L.P{L.C{2n}, L.P{L.V{3n}, L.P{L.V{3n}, L.V{3n}}}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.V{4n}, L.P{L.C{1n}, L.P{L.P{L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}, L.P{L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}, L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.C{1n}, L.V{3n}}}}}}}, L.V{5n}}}}, (le, (K.lt.le(p, Rg.Bound(x, w, e), lt), (few, (few, (few, {==}))))))))}
     case Inr{Inl{g}}:
-      full.at(x, i, 1n+j, n, e, r, g)
+      match g:
+        case Tuple{Tuple{+s, g2}, none}:
+          Inr{Inl{(status.ret(r, Nt.Status.memory(), s, Nt.Turn.memory{}, g2, {==}), none)}}
     case Inr{Inr{g}}:
       Inr{Inr{final(e, x, r, g)}}
 

@@ -36,53 +36,6 @@ def place.eq(p: Ob.Place, q: Ob.Place, h: {Lk.Place.is_eq(p, q) == True{} : Bool
     case Ob.Place.hi{_} Ob.Place.lo{_}:
       K.ff({p == q : Ob.Place}, h)
 
-# the words of two Part.eight that Lk.Eight.is_eq finds the same are the same
-def eight.eq(+a1: U32, +b1: U32, +c1: U32, +d1: U32, +e1: U32, +f1: U32, +g1: U32, +h1: U32, +a2: U32, +b2: U32, +c2: U32, +d2: U32, +e2: U32, +f2: U32, +g2: U32, +h2: U32, +h: {Lk.Eight.is_eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2) == True{} : Bool}) -> {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a2, b2, c2, d2, e2, f2, g2, h2} : Ob.Part}:
-  +hl = K.and.l(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))), Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))), h)
-  +hr = K.and.r(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))), Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))), h)
-  +hab = K.and.l(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), hl)
-  +hcd = K.and.r(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), hl)
-  +hef = K.and.l(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2)), hr)
-  +hgh = K.and.r(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2)), hr)
-  +qa = U321.u32.eq(a1, a2, K.and.l(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab))
-  +qb = U321.u32.eq(b1, b2, K.and.r(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab))
-  +qc = U321.u32.eq(c1, c2, K.and.l(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd))
-  +qd = U321.u32.eq(d1, d2, K.and.r(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd))
-  +qe = U321.u32.eq(e1, e2, K.and.l(U32.is_eq(e1, e2), U32.is_eq(f1, f2), hef))
-  +qf = U321.u32.eq(f1, f2, K.and.r(U32.is_eq(e1, e2), U32.is_eq(f1, f2), hef))
-  +qg = U321.u32.eq(g1, g2, K.and.l(U32.is_eq(g1, g2), U32.is_eq(h1, h2), hgh))
-  +qh = U321.u32.eq(h1, h2, K.and.r(U32.is_eq(g1, g2), U32.is_eq(h1, h2), hgh))
-  %qa : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{_, b2, c2, d2, e2, f2, g2, h2} : Ob.Part}
-  %qb : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, _, c2, d2, e2, f2, g2, h2} : Ob.Part}
-  %qc : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, _, d2, e2, f2, g2, h2} : Ob.Part}
-  %qd : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, _, e2, f2, g2, h2} : Ob.Part}
-  %qe : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, _, f2, g2, h2} : Ob.Part}
-  %qf : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, e1, _, g2, h2} : Ob.Part}
-  %qg : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, e1, f1, _, h2} : Ob.Part}
-  %qh : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, _} : Ob.Part}
-  {==}
-
-# the words of two Part.half and of two Part.pair that Lk finds the same are the same
-def half.eq(+a1: U32, +b1: U32, +c1: U32, +d1: U32, +a2: U32, +b2: U32, +c2: U32, +d2: U32, +h: {Lk.Half.is_eq(a1, b1, c1, d1, a2, b2, c2, d2) == True{} : Bool}) -> {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a2, b2, c2, d2} : Ob.Part}:
-  +hab = K.and.l(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), h)
-  +hcd = K.and.r(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), h)
-  +qa = U321.u32.eq(a1, a2, K.and.l(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab))
-  +qb = U321.u32.eq(b1, b2, K.and.r(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab))
-  +qc = U321.u32.eq(c1, c2, K.and.l(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd))
-  +qd = U321.u32.eq(d1, d2, K.and.r(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd))
-  %qa : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{_, b2, c2, d2} : Ob.Part}
-  %qb : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a1, _, c2, d2} : Ob.Part}
-  %qc : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a1, b1, _, d2} : Ob.Part}
-  %qd : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a1, b1, c1, _} : Ob.Part}
-  {==}
-
-def pair.eq(+a1: U32, +b1: U32, +a2: U32, +b2: U32, +h: {Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)) == True{} : Bool}) -> {Ob.Part.pair{a1, b1} == Ob.Part.pair{a2, b2} : Ob.Part}:
-  +qa = U321.u32.eq(a1, a2, K.and.l(U32.is_eq(a1, a2), U32.is_eq(b1, b2), h))
-  +qb = U321.u32.eq(b1, b2, K.and.r(U32.is_eq(a1, a2), U32.is_eq(b1, b2), h))
-  %qa : {Ob.Part.pair{a1, b1} == Ob.Part.pair{_, b2} : Ob.Part}
-  %qb : {Ob.Part.pair{a1, b1} == Ob.Part.pair{a1, _} : Ob.Part}
-  {==}
-
 def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) -> {p == q : Ob.Part}:
   match p q:
     case Ob.Part.four{+w1} Ob.Part.four{+w2}:
@@ -335,7 +288,29 @@ def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) 
     case Ob.Part.eight{_, _, _, _, _, _, _, _} Ob.Part.ctor{_, _, _}:
       K.ff({p == q : Ob.Part}, h)
     case Ob.Part.eight{+a1, +b1, +c1, +d1, +e1, +f1, +g1, +h1} Ob.Part.eight{+a2, +b2, +c2, +d2, +e2, +f2, +g2, +h2}:
-      eight.eq(a1, b1, c1, d1, e1, f1, g1, h1, a2, b2, c2, d2, e2, f2, g2, h2, h)
+      +hl = K.and.l(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))), Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))), h)
+      +hr = K.and.r(Bool.and(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2))), Bool.and(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2))), h)
+      +hab = K.and.l(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), hl)
+      +hcd = K.and.r(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), hl)
+      +hef = K.and.l(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2)), hr)
+      +hgh = K.and.r(Bool.and(U32.is_eq(e1, e2), U32.is_eq(f1, f2)), Bool.and(U32.is_eq(g1, g2), U32.is_eq(h1, h2)), hr)
+      +qa = U321.u32.eq(a1, a2, K.and.l(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab))
+      +qb = U321.u32.eq(b1, b2, K.and.r(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab))
+      +qc = U321.u32.eq(c1, c2, K.and.l(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd))
+      +qd = U321.u32.eq(d1, d2, K.and.r(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd))
+      +qe = U321.u32.eq(e1, e2, K.and.l(U32.is_eq(e1, e2), U32.is_eq(f1, f2), hef))
+      +qf = U321.u32.eq(f1, f2, K.and.r(U32.is_eq(e1, e2), U32.is_eq(f1, f2), hef))
+      +qg = U321.u32.eq(g1, g2, K.and.l(U32.is_eq(g1, g2), U32.is_eq(h1, h2), hgh))
+      +qh = U321.u32.eq(h1, h2, K.and.r(U32.is_eq(g1, g2), U32.is_eq(h1, h2), hgh))
+      %qa : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{_, b2, c2, d2, e2, f2, g2, h2} : Ob.Part}
+      %qb : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, _, c2, d2, e2, f2, g2, h2} : Ob.Part}
+      %qc : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, _, d2, e2, f2, g2, h2} : Ob.Part}
+      %qd : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, _, e2, f2, g2, h2} : Ob.Part}
+      %qe : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, _, f2, g2, h2} : Ob.Part}
+      %qf : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, e1, _, g2, h2} : Ob.Part}
+      %qg : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, e1, f1, _, h2} : Ob.Part}
+      %qh : {Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, h1} == Ob.Part.eight{a1, b1, c1, d1, e1, f1, g1, _} : Ob.Part}
+      {==}
     case Ob.Part.eight{_, _, _, _, _, _, _, _} Ob.Part.half{_, _, _, _}:
       K.ff({p == q : Ob.Part}, h)
     case Ob.Part.eight{_, _, _, _, _, _, _, _} Ob.Part.pair{_, _}:
@@ -361,7 +336,17 @@ def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) 
     case Ob.Part.half{_, _, _, _} Ob.Part.eight{_, _, _, _, _, _, _, _}:
       K.ff({p == q : Ob.Part}, h)
     case Ob.Part.half{+a1, +b1, +c1, +d1} Ob.Part.half{+a2, +b2, +c2, +d2}:
-      half.eq(a1, b1, c1, d1, a2, b2, c2, d2, h)
+      +hab2 = K.and.l(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), h)
+      +hcd2 = K.and.r(Bool.and(U32.is_eq(a1, a2), U32.is_eq(b1, b2)), Bool.and(U32.is_eq(c1, c2), U32.is_eq(d1, d2)), h)
+      +qa2 = U321.u32.eq(a1, a2, K.and.l(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab2))
+      +qb2 = U321.u32.eq(b1, b2, K.and.r(U32.is_eq(a1, a2), U32.is_eq(b1, b2), hab2))
+      +qc2 = U321.u32.eq(c1, c2, K.and.l(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd2))
+      +qd2 = U321.u32.eq(d1, d2, K.and.r(U32.is_eq(c1, c2), U32.is_eq(d1, d2), hcd2))
+      %qa2 : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{_, b2, c2, d2} : Ob.Part}
+      %qb2 : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a1, _, c2, d2} : Ob.Part}
+      %qc2 : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a1, b1, _, d2} : Ob.Part}
+      %qd2 : {Ob.Part.half{a1, b1, c1, d1} == Ob.Part.half{a1, b1, c1, _} : Ob.Part}
+      {==}
     case Ob.Part.half{_, _, _, _} Ob.Part.pair{_, _}:
       K.ff({p == q : Ob.Part}, h)
     case Ob.Part.pair{_, _} Ob.Part.four{_}:
@@ -387,7 +372,11 @@ def part.eq(p: Ob.Part, q: Ob.Part, +h: {Lk.Part.is_eq(p, q) == True{} : Bool}) 
     case Ob.Part.pair{_, _} Ob.Part.half{_, _, _, _}:
       K.ff({p == q : Ob.Part}, h)
     case Ob.Part.pair{+a1, +b1} Ob.Part.pair{+a2, +b2}:
-      pair.eq(a1, b1, a2, b2, h)
+      +qa3 = U321.u32.eq(a1, a2, K.and.l(U32.is_eq(a1, a2), U32.is_eq(b1, b2), h))
+      +qb3 = U321.u32.eq(b1, b2, K.and.r(U32.is_eq(a1, a2), U32.is_eq(b1, b2), h))
+      %qa3 : {Ob.Part.pair{a1, b1} == Ob.Part.pair{_, b2} : Ob.Part}
+      %qb3 : {Ob.Part.pair{a1, b1} == Ob.Part.pair{a1, _} : Ob.Part}
+      {==}
 
 def parts.eq(ps: Ps(), qs: Ps(), +h: {Lk.Parts.are_eq(ps, qs) == True{} : Bool}) -> {ps == qs : Ps()}:
   match ps qs:

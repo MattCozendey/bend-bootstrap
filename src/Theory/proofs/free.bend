@@ -12,6 +12,7 @@ import ./meta_subst.bend as MS
 import ./meta_par.bend as MP
 import ./meta_fits.bend as MF
 import ./typed_data.bend as TD
+import ../../Shared/proofs/split.bend as By
 
 # Free variables that are Refs
 # ============================
@@ -196,48 +197,13 @@ def index_free(+lo: Nat, +n: Nat, +j: Nat) -> {Pass(lo, n, j) == Index(Con{Word.
   %zeros_len(j) : {Pass(lo, n, j) == Pass(lo, n, _) : Maybe<Nat>}
   {==}
 
-def index_below.if(free: Bool, +lo: Nat, +n: Nat, +j: Nat, h: {Bool.or(Bool.not(free), Nat.is_lt(j, lo)) == True{} : Bool}) -> {None{} == Index.if(free, lo, n, j) : Maybe<Nat>}:
-  match free:
-    case True{}:
-      pass_below(lo, n, j, h)
-    case False{}:
-      {==}
-
 # a name below lo has no index
 def index_below(k: Mg.Name, +lo: Nat, +n: Nat, h: {Mg.Name.below(k, lo) == True{} : Bool}) -> {None{} == Index(k, lo, n) : Maybe<Nat>}:
   match k:
     case Nil{}:
       {==}
-    case Con{b, rest}:
-      index_below.if(Nat.is_eq(Word.to_nat(8n, b), 0n), lo, n, List.length(&2, Word(8n), rest), h)
-
-def index_none.if(free: Bool, +lo: Nat, +j: Nat) -> {None{} == Index.if(free, lo, 0n, j) : Maybe<Nat>}:
-  match free:
-    case True{}:
-      pass_none(lo, j)
-    case False{}:
-      {==}
-
-def index_none(k: Mg.Name, +lo: Nat) -> {None{} == Index(k, lo, 0n) : Maybe<Nat>}:
-  match k:
-    case Nil{}:
-      {==}
-    case Con{b, rest}:
-      index_none.if(Nat.is_eq(Word.to_nat(8n, b), 0n), lo, List.length(&2, Word(8n), rest))
-
-def index_next.if(free: Bool, +lo: Nat, +n: Nat, +j: Nat, h: {Bool.or(Bool.not(free), Nat.is_lt(j, Nat.add(lo, n))) == True{} : Bool}) -> {Next(Index.if(free, lo, n, j)) == Index.if(free, lo, 1n+n, j) : Maybe<Nat>}:
-  match free:
-    case True{}:
-      pass_next(lo, n, j, h)
-    case False{}:
-      {==}
-
-def index_next(k: Mg.Name, +lo: Nat, +n: Nat, h: {Mg.Name.below(k, Nat.add(lo, n)) == True{} : Bool}) -> {Next(Index(k, lo, n)) == Index(k, lo, 1n+n) : Maybe<Nat>}:
-  match k:
-    case Nil{}:
-      {==}
-    case Con{b, rest}:
-      index_next.if(Nat.is_eq(Word.to_nat(8n, b), 0n), lo, n, List.length(&2, Word(8n), rest), h)
+    case Con{b, +rest}:
+      By.bool(Nat.is_eq(Word.to_nat(8n, b), 0n), free => @h2: {Bool.or(Bool.not(free), Nat.is_lt(List.length(&2, Word(8n), rest), lo)) == True{} : Bool} -> {None{} == Index.if(free, lo, n, List.length(&2, Word(8n), rest)) : Maybe<Nat>}, h2 => pass_below(lo, n, List.length(&2, Word(8n), rest), h2), h2 => {==})(h)
 
 # Shift and instance
 # ------------------
@@ -254,22 +220,13 @@ def ge_in(+i: Nat, +k: Nat, +c: Nat) -> {False{} == Nat.is_lt(Nat.add(i, Nat.add
   %Equal.sym(Nat, Nat.add(i, Nat.add(k, c)), Nat.add(k, Nat.add(i, c)), K.add.swap(k, i, c)) : {False{} == Nat.is_lt(_, k) : Bool}
   ge_first(k, Nat.add(i, c))
 
-def bound_shift.ref(m: Maybe<Nat>, -a: Mg.Name, +k: Nat, +b: Nat, +c: Nat) -> {Ref.bound(m, a, Nat.add(Nat.add(b, c), k)) == Ev.Term.shift(Ref.bound(m, a, Nat.add(b, c)), k, b) : Bk.Term}:
-  match m:
-    case None{}:
-      {==}
-    case Some{+i}:
-      %ge_in(i, b, c) : {Bk.Term.Var{Nat.add(i, Nat.add(Nat.add(b, c), k))} == Bk.Term.Var{Ev.Term.shift.at(_, Nat.add(i, Nat.add(b, c)), k)} : Bk.Term}
-      %K.add.assoc(i, Nat.add(b, c), k) : {Bk.Term.Var{_} == Bk.Term.Var{Nat.add(Nat.add(i, Nat.add(b, c)), k)} : Bk.Term}
-      {==}
-
 # a shift from a lower place on comes before or after (MS.shift_shift)
 def bound_shift(+t: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +b: Nat, +c: Nat) -> {Term.bound(Ev.Term.shift(t, k, b), lo, n, Nat.add(Nat.add(b, c), k)) == Ev.Term.shift(Term.bound(t, lo, n, Nat.add(b, c)), k, b) : Bk.Term}:
   match t:
     case Bk.Term.Var{+p0}:
       MS.shift_shift.var(Nat.is_lt(p0, b), p0, k, b, n, c, {==})
     case Bk.Term.Ref{+p0}:
-      bound_shift.ref(Index(p0, lo, n), p0, k, b, c)
+      {\{None: {==}; \{Some: +i => (%ge_in(i, b, c) : {Bk.Term.Var{Nat.add(i, Nat.add(Nat.add(b, c), k))} == Bk.Term.Var{Ev.Term.shift.at(_, Nat.add(i, Nat.add(b, c)), k)} : Bk.Term}; %K.add.assoc(i, Nat.add(b, c), k) : {Bk.Term.Var{_} == Bk.Term.Var{Nat.add(Nat.add(i, Nat.add(b, c)), k)} : Bk.Term}; {==}); \{}}} : @m2: Maybe<Nat> -> {Ref.bound(m2, p0, Nat.add(Nat.add(b, c), k)) == Ev.Term.shift(Ref.bound(m2, p0, Nat.add(b, c)), k, b) : Bk.Term}}(Index(p0, lo, n))
     case Bk.Term.Ann{+p0, +p1}:
       MS.Cg.Ann(Term.bound(Ev.Term.shift(p0, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p0, lo, n, Nat.add(b, c)), k, b), Term.bound(Ev.Term.shift(p1, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p1, lo, n, Nat.add(b, c)), k, b), bound_shift(p0, lo, n, k, b, c), bound_shift(p1, lo, n, k, b, c))
     case Bk.Term.Let{+p0, +p1, +p2}:
@@ -305,47 +262,13 @@ def bound_shift(+t: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +b: Nat, +c: Nat) -> {T
     case Bk.Term.Rwt{+p0, +p1, +p2}:
       MS.Cg.Rwt(Term.bound(Ev.Term.shift(p0, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p0, lo, n, Nat.add(b, c)), k, b), Term.bound(Ev.Term.shift(p1, k, 2n+b), lo, n, Nat.add(Nat.add(2n+b, c), k)), Ev.Term.shift(Term.bound(p1, lo, n, Nat.add(2n+b, c)), k, 2n+b), Term.bound(Ev.Term.shift(p2, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p2, lo, n, Nat.add(b, c)), k, b), bound_shift(p0, lo, n, k, b, c), bound_shift(p1, lo, n, k, 2n+b, c), bound_shift(p2, lo, n, k, b, c))
 
-def bound_inst.var2(lt: Bool, +j: Nat, +k: Nat, +w: Bk.Term, +n: Nat, +h: {False{} == Nat.is_lt(j, k) : Bool}) -> {Bk.Term.Var{Ev.Term.shift.at(lt, j, n)} == Ev.Term.lift(Con{w, Nil{}}, k, Ev.Term.shift.at(lt, 1n+j, n)) : Bk.Term}:
-  match lt:
-    case True{}:
-      S.lift_gt(w, k, j, h)
-    case False{}:
-      S.lift_gt(w, k, Nat.add(j, n), MS.ge_add_l(j, k, n, h))
-
-def bound_inst.var(+i: Nat, +k: Nat, +v: Bk.Term, +lo: Nat, +n: Nat, +c: Nat, w: MS.Tri<i, k>) -> {Term.bound(Ev.Term.lift(Con{v, Nil{}}, k, i), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(i, 1n+Nat.add(k, c)), i, n)) : Bk.Term}:
-  match w:
-    case MS.Tri.lt{+h}:
-      %S.lift_lt(Con{v, Nil{}}, k, i, h) : {Term.bound(_, lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(i, 1n+Nat.add(k, c)), i, n)) : Bk.Term}
-      %S.lt_add(i, k, c, h) : {Bk.Term.Var{Ev.Term.shift.at(_, i, n)} == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(i, 1n+Nat.add(k, c)), i, n)) : Bk.Term}
-      %MS.lt_succ(i, Nat.add(k, c), S.lt_add(i, k, c, h)) : {Bk.Term.Var{i} == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(_, i, n)) : Bk.Term}
-      S.lift_lt(Con{Term.bound(v, lo, n, c), Nil{}}, k, i, h)
-    case MS.Tri.eq{e}:
-      %e : {Term.bound(Ev.Term.lift(Con{v, Nil{}}, k, _), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(_, 1n+Nat.add(k, c)), _, n)) : Bk.Term}
-      %MS.lift_self(v, Nil{}, k) : {Term.bound(_, lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(k, 1n+Nat.add(k, c)), k, n)) : Bk.Term}
-      %MS.lt_self_add(k, c) : {Term.bound(Ev.Term.shift(v, k, 0n), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(_, k, n)) : Bk.Term}
-      %MS.lift_self(Term.bound(v, lo, n, c), Nil{}, k) : {Term.bound(Ev.Term.shift(v, k, 0n), lo, n, Nat.add(k, c)) == _ : Bk.Term}
-      %K.add.comm(c, k) : {Term.bound(Ev.Term.shift(v, k, 0n), lo, n, _) == Ev.Term.shift(Term.bound(v, lo, n, c), k, 0n) : Bk.Term}
-      bound_shift(v, lo, n, k, 0n, c)
-    case MS.Tri.gt{+j, e, +h}:
-      %e : {Term.bound(Ev.Term.lift(Con{v, Nil{}}, k, _), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(_, 1n+Nat.add(k, c)), _, n)) : Bk.Term}
-      %S.lift_gt(v, k, j, h) : {Term.bound(_, lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(j, Nat.add(k, c)), 1n+j, n)) : Bk.Term}
-      bound_inst.var2(Nat.is_lt(j, Nat.add(k, c)), j, k, Term.bound(v, lo, n, c), n, h)
-
-def bound_inst.ref(m: Maybe<Nat>, -a: Mg.Name, +k: Nat, +c: Nat, +w: Bk.Term) -> {Ref.bound(m, a, Nat.add(k, c)) == Ev.Term.subst(Ref.bound(m, a, 1n+Nat.add(k, c)), Con{w, Nil{}}, k) : Bk.Term}:
-  match m:
-    case None{}:
-      {==}
-    case Some{+i}:
-      %Equal.sym(Nat, Nat.add(i, 1n+Nat.add(k, c)), 1n+Nat.add(i, Nat.add(k, c)), K.add.succ(i, Nat.add(k, c))) : {Bk.Term.Var{Nat.add(i, Nat.add(k, c))} == Ev.Term.lift(Con{w, Nil{}}, k, _) : Bk.Term}
-      S.lift_gt(w, k, Nat.add(i, Nat.add(k, c)), ge_in(i, k, c))
-
 # the instance under k binders
 def bound_inst.at(+t: Bk.Term, +v: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +c: Nat) -> {Term.bound(Ev.Term.subst(t, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)) == Ev.Term.subst(Term.bound(t, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k) : Bk.Term}:
   match t:
     case Bk.Term.Var{+p0}:
-      bound_inst.var(p0, k, v, lo, n, c, MS.Tri.of(p0, k))
+      {\{MS.Tri.lt: +h => (%S.lift_lt(Con{v, Nil{}}, k, p0, h) : {Term.bound(_, lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(p0, 1n+Nat.add(k, c)), p0, n)) : Bk.Term}; %S.lt_add(p0, k, c, h) : {Bk.Term.Var{Ev.Term.shift.at(_, p0, n)} == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(p0, 1n+Nat.add(k, c)), p0, n)) : Bk.Term}; %MS.lt_succ(p0, Nat.add(k, c), S.lt_add(p0, k, c, h)) : {Bk.Term.Var{p0} == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(_, p0, n)) : Bk.Term}; S.lift_lt(Con{Term.bound(v, lo, n, c), Nil{}}, k, p0, h)); \{MS.Tri.eq: e => (%e : {Term.bound(Ev.Term.lift(Con{v, Nil{}}, k, _), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(_, 1n+Nat.add(k, c)), _, n)) : Bk.Term}; %MS.lift_self(v, Nil{}, k) : {Term.bound(_, lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(k, 1n+Nat.add(k, c)), k, n)) : Bk.Term}; %MS.lt_self_add(k, c) : {Term.bound(Ev.Term.shift(v, k, 0n), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(_, k, n)) : Bk.Term}; %MS.lift_self(Term.bound(v, lo, n, c), Nil{}, k) : {Term.bound(Ev.Term.shift(v, k, 0n), lo, n, Nat.add(k, c)) == _ : Bk.Term}; %K.add.comm(c, k) : {Term.bound(Ev.Term.shift(v, k, 0n), lo, n, _) == Ev.Term.shift(Term.bound(v, lo, n, c), k, 0n) : Bk.Term}; bound_shift(v, lo, n, k, 0n, c)); \{MS.Tri.gt: +j => e => +h => (%e : {Term.bound(Ev.Term.lift(Con{v, Nil{}}, k, _), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(_, 1n+Nat.add(k, c)), _, n)) : Bk.Term}; %S.lift_gt(v, k, j, h) : {Term.bound(_, lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(j, Nat.add(k, c)), 1n+j, n)) : Bk.Term}; By.bool(Nat.is_lt(j, Nat.add(k, c)), lt => {Bk.Term.Var{Ev.Term.shift.at(lt, j, n)} == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(lt, 1n+j, n)) : Bk.Term}, S.lift_gt(Term.bound(v, lo, n, c), k, j, h), S.lift_gt(Term.bound(v, lo, n, c), k, Nat.add(j, n), MS.ge_add_l(j, k, n, h)))); \{}}}} : @w2: MS.Tri<p0, k> -> {Term.bound(Ev.Term.lift(Con{v, Nil{}}, k, p0), lo, n, Nat.add(k, c)) == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, Ev.Term.shift.at(Nat.is_lt(p0, 1n+Nat.add(k, c)), p0, n)) : Bk.Term}}(MS.Tri.of(p0, k))
     case Bk.Term.Ref{+p0}:
-      bound_inst.ref(Index(p0, lo, n), p0, k, c, Term.bound(v, lo, n, c))
+      {\{None: {==}; \{Some: +i => (%Equal.sym(Nat, Nat.add(i, 1n+Nat.add(k, c)), 1n+Nat.add(i, Nat.add(k, c)), K.add.succ(i, Nat.add(k, c))) : {Bk.Term.Var{Nat.add(i, Nat.add(k, c))} == Ev.Term.lift(Con{Term.bound(v, lo, n, c), Nil{}}, k, _) : Bk.Term}; S.lift_gt(Term.bound(v, lo, n, c), k, Nat.add(i, Nat.add(k, c)), ge_in(i, k, c))); \{}}} : @m2: Maybe<Nat> -> {Ref.bound(m2, p0, Nat.add(k, c)) == Ev.Term.subst(Ref.bound(m2, p0, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k) : Bk.Term}}(Index(p0, lo, n))
     case Bk.Term.Ann{+p0, +p1}:
       MS.Cg.Ann(Term.bound(Ev.Term.subst(p0, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p0, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), Term.bound(Ev.Term.subst(p1, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p1, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), bound_inst.at(p0, v, lo, n, k, c), bound_inst.at(p1, v, lo, n, k, c))
     case Bk.Term.Let{+p0, +p1, +p2}:
@@ -398,7 +321,7 @@ def bound_none(+t: Bk.Term, +lo: Nat, +d: Nat) -> {t == Term.bound(t, lo, 0n, d)
     case Bk.Term.Var{+p0}:
       S.shift_zero.at(Nat.is_lt(p0, d), p0)
     case Bk.Term.Ref{+p0}:
-      bound_none.ref(Index(p0, lo, 0n), index_none(p0, lo), p0, d)
+      bound_none.ref(Index(p0, lo, 0n), {\{Nil: {==}; \{Con: b => +rest => By.bool(Nat.is_eq(Word.to_nat(8n, b), 0n), free => {None{} == Index.if(free, lo, 0n, List.length(&2, Word(8n), rest)) : Maybe<Nat>}, pass_none(lo, List.length(&2, Word(8n), rest)), {==}); \{}}} : @k2: Mg.Name -> {None{} == Index(k2, lo, 0n) : Maybe<Nat>}}(p0), p0, d)
     case Bk.Term.Ann{+p0, +p1}:
       MS.Cg.Ann(p0, Term.bound(p0, lo, 0n, d), p1, Term.bound(p1, lo, 0n, d), bound_none(p0, lo, d), bound_none(p1, lo, d))
     case Bk.Term.Let{+p0, +p1, +p2}:
@@ -434,15 +357,12 @@ def bound_none(+t: Bk.Term, +lo: Nat, +d: Nat) -> {t == Term.bound(t, lo, 0n, d)
     case Bk.Term.Rwt{+p0, +p1, +p2}:
       MS.Cg.Rwt(p0, Term.bound(p0, lo, 0n, d), p1, Term.bound(p1, lo, 0n, 2n+d), p2, Term.bound(p2, lo, 0n, d), bound_none(p0, lo, d), bound_none(p1, lo, 2n+d), bound_none(p2, lo, d))
 
-def bound_same.var(-i: Nat, -d: Nat, -n: Nat, h: {Nat.is_lt(i, d) == True{} : Bool}) -> {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, d), i, n)} : Bk.Term}:
-  %is_t_of(Nat.is_lt(i, d), h) : {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(_, i, n)} : Bk.Term}
-  {==}
-
 # a term with no other index and no variable of these levels or above stays
 def bound_same(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +hc: {Th.Term.is_closed(t, d) == True{} : Bool}, +hb: {Mg.Term.below(t, lo) == True{} : Bool}) -> {t == Term.bound(t, lo, n, d) : Bk.Term}:
   match t:
     case Bk.Term.Var{+p0}:
-      bound_same.var(p0, d, n, hc)
+      %is_t_of(Nat.is_lt(p0, d), hc) : {Bk.Term.Var{p0} == Bk.Term.Var{Ev.Term.shift.at(_, p0, n)} : Bk.Term}
+      {==}
     case Bk.Term.Ref{+p0}:
       bound_none.ref(Index(p0, lo, n), index_below(p0, lo, n, hb), p0, d)
     case Bk.Term.Ann{+p0, +p1}:
@@ -480,47 +400,14 @@ def bound_same(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +hc: {Th.Term.is_closed(
     case Bk.Term.Rwt{+p0, +p1, +p2}:
       MS.Cg.Rwt(p0, Term.bound(p0, lo, n, d), p1, Term.bound(p1, lo, n, 2n+d), p2, Term.bound(p2, lo, n, d), bound_same(p0, lo, n, d, K.and.l(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d), K.and.l(Bool.and(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d)), Th.Term.is_closed(p2, d), hc)), K.and.l(Mg.Term.below(p0, lo), Bool.and(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo)), hb)), bound_same(p1, lo, n, 2n+d, K.and.r(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d), K.and.l(Bool.and(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d)), Th.Term.is_closed(p2, d), hc)), K.and.l(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo), K.and.r(Mg.Term.below(p0, lo), Bool.and(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo)), hb))), bound_same(p2, lo, n, d, K.and.r(Bool.and(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, 2n+d)), Th.Term.is_closed(p2, d), hc), K.and.r(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo), K.and.r(Mg.Term.below(p0, lo), Bool.and(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo)), hb))))
 
-# One more binder
-# ---------------
-
-def bound_open.var(+i: Nat, +lo: Nat, +n: Nat, +k: Nat, w: MS.Tri<i, k>) -> {Term.bound(Ev.Term.lift(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, i), lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, 1n+k), i, n)} : Bk.Term}:
-  match w:
-    case MS.Tri.lt{+h}:
-      %S.lift_lt(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, i, h) : {Term.bound(_, lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, 1n+k), i, n)} : Bk.Term}
-      %h : {Bk.Term.Var{Ev.Term.shift.at(_, i, 1n+n)} == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(i, 1n+k), i, n)} : Bk.Term}
-      %MS.lt_succ(i, k, h) : {Bk.Term.Var{i} == Bk.Term.Var{Ev.Term.shift.at(_, i, n)} : Bk.Term}
-      {==}
-    case MS.Tri.eq{e}:
-      %e : {Term.bound(Ev.Term.lift(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, _), lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(_, 1n+k), _, n)} : Bk.Term}
-      %MS.lift_self(Term.free(Nat.add(lo, n)), Nil{}, k) : {Term.bound(_, lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)} : Bk.Term}
-      %index_free(lo, 1n+n, Nat.add(lo, n)) : {Ref.bound(_, Con{Word.zero(8n), Mg.Zeros(Nat.add(lo, n))}, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)} : Bk.Term}
-      %pass_last(lo, n) : {Ref.bound(_, Con{Word.zero(8n), Mg.Zeros(Nat.add(lo, n))}, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)} : Bk.Term}
-      %MS.lt_self(k) : {Bk.Term.Var{k} == Bk.Term.Var{Ev.Term.shift.at(_, k, n)} : Bk.Term}
-      {==}
-    case MS.Tri.gt{+j, e, +h}:
-      %e : {Term.bound(Ev.Term.lift(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, _), lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(_, 1n+k), _, n)} : Bk.Term}
-      %S.lift_gt(Term.free(Nat.add(lo, n)), k, j, h) : {Term.bound(_, lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(j, k), 1n+j, n)} : Bk.Term}
-      %h : {Bk.Term.Var{Ev.Term.shift.at(_, j, 1n+n)} == Bk.Term.Var{Ev.Term.shift.at(_, 1n+j, n)} : Bk.Term}
-      Equal.cong(Nat, Bk.Term, s => Bk.Term.Var{s}, Nat.add(j, 1n+n), 1n+Nat.add(j, n), K.add.succ(j, n))
-
-def bound_open.ref2(m: Maybe<Nat>, -a: Mg.Name, +k: Nat) -> {Ref.bound(Next(m), a, k) == Ref.bound(m, a, 1n+k) : Bk.Term}:
-  match m:
-    case None{}:
-      {==}
-    case Some{+i}:
-      Equal.cong(Nat, Bk.Term, s => Bk.Term.Var{s}, 1n+Nat.add(i, k), Nat.add(i, 1n+k), Equal.sym(Nat, Nat.add(i, 1n+k), 1n+Nat.add(i, k), K.add.succ(i, k)))
-
-def bound_open.ref(+a: Mg.Name, +lo: Nat, +n: Nat, +k: Nat, h: {Mg.Name.below(a, Nat.add(lo, n)) == True{} : Bool}) -> {Ref.bound(Index(a, lo, 1n+n), a, k) == Ref.bound(Index(a, lo, n), a, 1n+k) : Bk.Term}:
-  %index_next(a, lo, n, h) : {Ref.bound(_, a, k) == Ref.bound(Index(a, lo, n), a, 1n+k) : Bk.Term}
-  bound_open.ref2(Index(a, lo, n), a, k)
-
 # the index k opened with the variable of the next level, which is in t nowhere else, and bound again, is the same index
 def bound_open.at(+t: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +h: {Mg.Term.below(t, Nat.add(lo, n)) == True{} : Bool}) -> {Term.bound(Ev.Term.subst(t, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k) == Term.bound(t, lo, n, 1n+k) : Bk.Term}:
   match t:
     case Bk.Term.Var{+p0}:
-      bound_open.var(p0, lo, n, k, MS.Tri.of(p0, k))
+      {\{MS.Tri.lt: +h2 => (%S.lift_lt(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, p0, h2) : {Term.bound(_, lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(p0, 1n+k), p0, n)} : Bk.Term}; %h2 : {Bk.Term.Var{Ev.Term.shift.at(_, p0, 1n+n)} == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(p0, 1n+k), p0, n)} : Bk.Term}; %MS.lt_succ(p0, k, h2) : {Bk.Term.Var{p0} == Bk.Term.Var{Ev.Term.shift.at(_, p0, n)} : Bk.Term}; {==}); \{MS.Tri.eq: e => (%e : {Term.bound(Ev.Term.lift(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, _), lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(_, 1n+k), _, n)} : Bk.Term}; %MS.lift_self(Term.free(Nat.add(lo, n)), Nil{}, k) : {Term.bound(_, lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)} : Bk.Term}; %index_free(lo, 1n+n, Nat.add(lo, n)) : {Ref.bound(_, Con{Word.zero(8n), Mg.Zeros(Nat.add(lo, n))}, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)} : Bk.Term}; %pass_last(lo, n) : {Ref.bound(_, Con{Word.zero(8n), Mg.Zeros(Nat.add(lo, n))}, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)} : Bk.Term}; %MS.lt_self(k) : {Bk.Term.Var{k} == Bk.Term.Var{Ev.Term.shift.at(_, k, n)} : Bk.Term}; {==}); \{MS.Tri.gt: +j => e => +h2 => (%e : {Term.bound(Ev.Term.lift(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, _), lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(_, 1n+k), _, n)} : Bk.Term}; %S.lift_gt(Term.free(Nat.add(lo, n)), k, j, h2) : {Term.bound(_, lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(j, k), 1n+j, n)} : Bk.Term}; %h2 : {Bk.Term.Var{Ev.Term.shift.at(_, j, 1n+n)} == Bk.Term.Var{Ev.Term.shift.at(_, 1n+j, n)} : Bk.Term}; Equal.cong(Nat, Bk.Term, s => Bk.Term.Var{s}, Nat.add(j, 1n+n), 1n+Nat.add(j, n), K.add.succ(j, n))); \{}}}} : @w2: MS.Tri<p0, k> -> {Term.bound(Ev.Term.lift(Con{Term.free(Nat.add(lo, n)), Nil{}}, k, p0), lo, 1n+n, k) == Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(p0, 1n+k), p0, n)} : Bk.Term}}(MS.Tri.of(p0, k))
     case Bk.Term.Ref{+p0}:
-      bound_open.ref(p0, lo, n, k, h)
+      %{\{Nil: h3 => {==}; \{Con: b => +rest => h3 => By.bool(Nat.is_eq(Word.to_nat(8n, b), 0n), free => @h22: {Bool.or(Bool.not(free), Nat.is_lt(List.length(&2, Word(8n), rest), Nat.add(lo, n))) == True{} : Bool} -> {Next(Index.if(free, lo, n, List.length(&2, Word(8n), rest))) == Index.if(free, lo, 1n+n, List.length(&2, Word(8n), rest)) : Maybe<Nat>}, h22 => pass_next(lo, n, List.length(&2, Word(8n), rest), h22), h22 => {==})(h3); \{}}} : @k2: Mg.Name -> @h3: {Mg.Name.below(k2, Nat.add(lo, n)) == True{} : Bool} -> {Next(Index(k2, lo, n)) == Index(k2, lo, 1n+n) : Maybe<Nat>}}(p0, h) : {Ref.bound(_, p0, k) == Ref.bound(Index(p0, lo, n), p0, 1n+k) : Bk.Term}
+      {\{None: {==}; \{Some: +i => Equal.cong(Nat, Bk.Term, s2 => Bk.Term.Var{s2}, 1n+Nat.add(i, k), Nat.add(i, 1n+k), Equal.sym(Nat, Nat.add(i, 1n+k), 1n+Nat.add(i, k), K.add.succ(i, k))); \{}}} : @m2: Maybe<Nat> -> {Ref.bound(Next(m2), p0, k) == Ref.bound(m2, p0, 1n+k) : Bk.Term}}(Index(p0, lo, n))
     case Bk.Term.Ann{+p0, +p1}:
       MS.Cg.Ann(Term.bound(Ev.Term.subst(p0, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p0, lo, n, 1n+k), Term.bound(Ev.Term.subst(p1, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p1, lo, n, 1n+k), bound_open.at(p0, lo, n, k, K.and.l(Mg.Term.below(p0, Nat.add(lo, n)), Mg.Term.below(p1, Nat.add(lo, n)), h)), bound_open.at(p1, lo, n, k, K.and.r(Mg.Term.below(p0, Nat.add(lo, n)), Mg.Term.below(p1, Nat.add(lo, n)), h)))
     case Bk.Term.Let{+p0, +p1, +p2}:
@@ -683,24 +570,10 @@ def below_env(e: List<&2, Bk.Term>, +l: Nat, h: {Env.below(e, l) == True{} : Boo
     case Con{x, rest} 1n+j:
       below_env(rest, l, K.and.r(Mg.Term.below(x, l), Env.below(rest, l), h), j)
 
-def below_lift.at(lt: Bool, -i: Nat, -v: Bk.Term, -l: Nat, h: {Mg.Term.below(v, l) == True{} : Bool}) -> {Mg.Term.below(Ev.Term.lift.at(lt, i, v), l) == True{} : Bool}:
-  match lt:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def below_lift(+e: List<&2, Bk.Term>, +l: Nat, +h: {Env.below(e, l) == True{} : Bool}, d: Nat, +i: Nat) -> {Mg.Term.below(Ev.Term.lift(e, d, i), l) == True{} : Bool}:
-  match d:
-    case 0n:
-      below_env(e, l, h, i)
-    case 1n++p:
-      below_lift.at(Nat.is_lt(i, 1n+p), i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), 1n+p, 0n), l, below_shift(Ev.Env.sub(e, Nat.sub(i, 1n+p)), l, 1n+p, 0n, below_env(e, l, h, Nat.sub(i, 1n+p))))
-
 def below_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +l: Nat, +d: Nat, +h: {Mg.Term.below(t, l) == True{} : Bool}, +he: {Env.below(e, l) == True{} : Bool}) -> {Mg.Term.below(Ev.Term.subst(t, e, d), l) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+p0}:
-      below_lift(e, l, he, d, p0)
+      By.nat(d, d2 => {Mg.Term.below(Ev.Term.lift(e, d2, p0), l) == True{} : Bool}, below_env(e, l, he, p0), +p => By.bool(Nat.is_lt(p0, 1n+p), lt => {Mg.Term.below(Ev.Term.lift.at(lt, p0, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(p0, 1n+p)), 1n+p, 0n)), l) == True{} : Bool}, {==}, below_shift(Ev.Env.sub(e, Nat.sub(p0, 1n+p)), l, 1n+p, 0n, below_env(e, l, he, Nat.sub(p0, 1n+p)))))
     case Bk.Term.Ref{_}:
       h
     case Bk.Term.Ann{+p0, +p1}:
@@ -834,42 +707,11 @@ def lift_tail(+x: Bk.Term, +e: List<&2, Bk.Term>, +k: Nat, +j: Nat, +h: {False{}
   %S.sub_succ(1n+j, k, h) : {Ev.Term.shift(Ev.Env.sub(Con{x, e}, _), k, 0n) == Ev.Term.shift(Ev.Env.sub(e, Nat.sub(j, k)), k, 0n) : Bk.Term}
   {==}
 
-def two_inst.high(+j: Nat, +k: Nat, +ka: Mg.Name, +kb: Mg.Name, +h: {False{} == Nat.is_lt(j, k) : Bool}, w: MS.Tri<j, k>) -> {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}:
-  match w:
-    case MS.Tri.lt{h2}:
-      K.ft({Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}, Equal.trans(Bool, True{}, Nat.is_lt(j, k), False{}, h2, Equal.sym(Bool, False{}, Nat.is_lt(j, k), h)))
-    case MS.Tri.eq{e}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+_), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %MS.lift_self(Bk.Term.Ref{kb}, Nil{}, k) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %MS.lift_self(Bk.Term.Ref{kb}, Nil{}, 1n+k) : {Bk.Term.Ref{kb} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      {==}
-    case MS.Tri.gt{+m, e, +h3}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+_), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_gt(Bk.Term.Ref{kb}, k, m, h3) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 2n+m), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_gt(Bk.Term.Ref{kb}, 1n+k, 1n+m, h3) : {Bk.Term.Var{m} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      S.lift_gt(Bk.Term.Ref{ka}, k, m, h3)
-
-def two_inst.var(+i: Nat, +k: Nat, +ka: Mg.Name, +kb: Mg.Name, w: MS.Tri<i, k>) -> {Ev.Term.subst(Bk.Term.Var{i}, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k) == Ev.Term.subst(Ev.Term.subst(Bk.Term.Var{i}, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}:
-  match w:
-    case MS.Tri.lt{+h}:
-      %S.lift_lt(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, i, h) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, i), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_lt(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, i, MS.lt_succ(i, k, h)) : {Bk.Term.Var{i} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      S.lift_lt(Con{Bk.Term.Ref{ka}, Nil{}}, k, i, h)
-    case MS.Tri.eq{e}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, _), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %MS.lift_self(Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}, k) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %S.lift_lt(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, k, MS.lt_self(k)) : {Bk.Term.Ref{ka} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      MS.lift_self(Bk.Term.Ref{ka}, Nil{}, k)
-    case MS.Tri.gt{+j, e, +h}:
-      %e : {Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, _), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      %Equal.sym(Bk.Term, Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, 1n+j), Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j), lift_tail(Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}, k, j, h)) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}
-      two_inst.high(j, k, ka, kb, h, MS.Tri.of(j, k))
-
 # two variables put in at once, or one after the other, the outer one first
 def two_inst(+t: Bk.Term, +ka: Mg.Name, +kb: Mg.Name, +k: Nat) -> {Ev.Term.subst(t, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k) == Ev.Term.subst(Ev.Term.subst(t, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}:
   match t:
     case Bk.Term.Var{+p0}:
-      two_inst.var(p0, k, ka, kb, MS.Tri.of(p0, k))
+      {\{MS.Tri.lt: +h => (%S.lift_lt(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, p0, h) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, p0), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %S.lift_lt(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, p0, MS.lt_succ(p0, k, h)) : {Bk.Term.Var{p0} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; S.lift_lt(Con{Bk.Term.Ref{ka}, Nil{}}, k, p0, h)); \{MS.Tri.eq: e => (%e : {Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, _), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %MS.lift_self(Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}, k) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %S.lift_lt(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, k, MS.lt_self(k)) : {Bk.Term.Ref{ka} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; MS.lift_self(Bk.Term.Ref{ka}, Nil{}, k)); \{MS.Tri.gt: +j => e => +h => (%e : {Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, _), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %Equal.sym(Bk.Term, Ev.Term.lift(Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k, 1n+j), Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j), lift_tail(Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}, k, j, h)) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; {\{MS.Tri.lt: h2 => K.ft({Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}, Equal.trans(Bool, True{}, Nat.is_lt(j, k), False{}, h2, Equal.sym(Bool, False{}, Nat.is_lt(j, k), h))); \{MS.Tri.eq: e2 => (%e2 : {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+_), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %MS.lift_self(Bk.Term.Ref{kb}, Nil{}, k) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %MS.lift_self(Bk.Term.Ref{kb}, Nil{}, 1n+k) : {Bk.Term.Ref{kb} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; {==}); \{MS.Tri.gt: +m => e2 => +h3 => (%e2 : {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, _) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+_), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %S.lift_gt(Bk.Term.Ref{kb}, k, m, h3) : {_ == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 2n+m), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; %S.lift_gt(Bk.Term.Ref{kb}, 1n+k, 1n+m, h3) : {Bk.Term.Var{m} == Ev.Term.subst(_, Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}; S.lift_gt(Bk.Term.Ref{ka}, k, m, h3)); \{}}}} : @w2: MS.Tri<j, k> -> {Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, k, j) == Ev.Term.subst(Ev.Term.lift(Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k, 1n+j), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}}(MS.Tri.of(j, k))); \{}}}} : @w3: MS.Tri<p0, k> -> {Ev.Term.subst(Bk.Term.Var{p0}, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k) == Ev.Term.subst(Ev.Term.subst(Bk.Term.Var{p0}, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k) : Bk.Term}}(MS.Tri.of(p0, k))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
@@ -971,23 +813,6 @@ def closed_more(+t: Bk.Term, +d: Nat, +h: {Th.Term.is_closed(t, 0n) == True{} : 
 type Solids<-k: Mg.Name, -v: Bk.Term> is Data:
   Solids{hk: {Mg.Name.below(k, 0n) == True{} : Bool}, hv: {Mg.Term.below(v, 0n) == True{} : Bool}}
 
-def Solids.k(-k: Mg.Name, -v: Bk.Term, s: Solids<k, v>) -> {Mg.Name.below(k, 0n) == True{} : Bool}:
-  match s:
-    case Solids{hk, _}:
-      hk
-
-def Solids.v(-k: Mg.Name, -v: Bk.Term, s: Solids<k, v>) -> {Mg.Term.below(v, 0n) == True{} : Bool}:
-  match s:
-    case Solids{_, hv}:
-      hv
-
-def solid_get.if(b: Bool, -ds: List<&2, Bk.Def>, +k: Mg.Name, +n: Mg.Name, -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Maybe<Bk.Def>, eb: {Sd.Name.is_eq(n, k) == b : Bool}, hn: {Mg.Name.below(n, 0n) == True{} : Bool}, hv: {Mg.Term.below(v, 0n) == True{} : Bool}, -n0: Mg.Name, -T0: Bk.Term, -u: Bk.Term, -o0: Bool, +e: {Ev.Book.get.if(b, Bk.Def{n, T, v, o}, r) == Some{Bk.Def{n0, T0, u, o0}} : Maybe<Bk.Def>}, f: @e2: {r == Some{Bk.Def{n0, T0, u, o0}} : Maybe<Bk.Def>} -> Solids<k, u>) -> Solids<k, u>:
-  match b:
-    case True{}:
-      Solids{(%Pk.name.eq(n, k, eb) : {Mg.Name.below(_, 0n) == b : Bool}; hn), (%Equal.cong(Maybe<Bk.Def>, Bk.Term, x => MP.Got.body(x), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{n0, T0, u, o0}}, e) : {Mg.Term.below(_, 0n) == b : Bool}; hv)}
-    case False{}:
-      f(e)
-
 # a def that a solid book has: its name and its body have no free variable
 def solid_get(ds: List<&2, Bk.Def>, +so: Solid(ds), +k: Mg.Name, -n0: Mg.Name, -T0: Bk.Term, -u: Bk.Term, -o0: Bool, e: {Ev.Book.get(ds, k) == Some{Bk.Def{n0, T0, u, o0}} : Maybe<Bk.Def>}) -> Solids<k, u>:
   match ds:
@@ -995,19 +820,13 @@ def solid_get(ds: List<&2, Bk.Def>, +so: Solid(ds), +k: Mg.Name, -n0: Mg.Name, -
       Empty.absurd(Solids<k, u>, (%e : MP.Got.none(_); Unit{} : Empty))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       +h2 = K.and.r(Mg.Name.below(n, 0n), Bool.and(Mg.Term.below(v, 0n), Book.solid(rest)), so)
-      solid_get.if(Sd.Name.is_eq(n, k), rest, k, n, T, v, o, Ev.Book.get(rest, k), {==}, K.and.l(Mg.Name.below(n, 0n), Bool.and(Mg.Term.below(v, 0n), Book.solid(rest)), so), K.and.l(Mg.Term.below(v, 0n), Book.solid(rest), h2), n0, T0, u, o0, e, e2 => solid_get(rest, K.and.r(Mg.Term.below(v, 0n), Book.solid(rest), h2), k, n0, T0, u, o0, e2))
+      By.bool.of(Sd.Name.is_eq(n, k), b => @+e3: {Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Some{Bk.Def{n0, T0, u, o0}} : Maybe<Bk.Def>} -> Solids<k, u>, eb => +e3 => Solids{(%Pk.name.eq(n, k, eb) : {Mg.Name.below(_, 0n) == True{} : Bool}; K.and.l(Mg.Name.below(n, 0n), Bool.and(Mg.Term.below(v, 0n), Book.solid(rest)), so)), (%Equal.cong(Maybe<Bk.Def>, Bk.Term, x => MP.Got.body(x), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{n0, T0, u, o0}}, e3) : {Mg.Term.below(_, 0n) == True{} : Bool}; K.and.l(Mg.Term.below(v, 0n), Book.solid(rest), h2))}, eb => +e3 => solid_get(rest, K.and.r(Mg.Term.below(v, 0n), Book.solid(rest), h2), k, n0, T0, u, o0, e3))(e)
 
 def solid_name(+ds: List<&2, Bk.Def>, +k: Mg.Name, -n: Mg.Name, -T: Bk.Term, -u: Bk.Term, -o: Bool, +so: Solid(ds), e: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, u, o}} : Maybe<Bk.Def>}) -> {Mg.Name.below(k, 0n) == True{} : Bool}:
-  Solids.k(k, u, solid_get(ds, so, k, n, T, u, o, e))
+  {\{Solids: hk => _ => hk; \{}} : @s2: Solids<k, u> -> {Mg.Name.below(k, 0n) == True{} : Bool}}(solid_get(ds, so, k, n, T, u, o, e))
 
 def solid_body(+ds: List<&2, Bk.Def>, +k: Mg.Name, -n: Mg.Name, -T: Bk.Term, -u: Bk.Term, -o: Bool, +so: Solid(ds), e: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, u, o}} : Maybe<Bk.Def>}) -> {Mg.Term.below(u, 0n) == True{} : Bool}:
-  Solids.v(k, u, solid_get(ds, so, k, n, T, u, o, e))
-
-def got_same(-u: Bk.Term, g: MP.Got<u>, +lo: Nat, +n: Nat, +d: Nat, ec: {Th.Term.is_closed(u, 0n) == True{} : Bool}, eb: {Mg.Term.below(u, 0n) == True{} : Bool}) -> {u == Term.bound(u, lo, n, d) : Bk.Term}:
-  match g:
-    case MP.Got{+v, +e}:
-      %e : {_ == Term.bound(_, lo, n, d) : Bk.Term}
-      bound_same(v, lo, n, d, closed_more(v, d, (%Equal.sym(Bk.Term, v, u, e) : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ec)), below_up(v, 0n, lo, K.le.of_zero(lo), (%Equal.sym(Bk.Term, v, u, e) : {Mg.Term.below(_, 0n) == True{} : Bool}; eb)))
+  {\{Solids: _ => hv => hv; \{}} : @s2: Solids<k, u> -> {Mg.Term.below(u, 0n) == True{} : Bool}}(solid_get(ds, so, k, n, T, u, o, e))
 
 def par_bound.meet(-ds: List<&2, Bk.Def>, +A: Bk.Term, +B: Bk.Term, +a2: Bk.Term, +b2: Bk.Term, +lo: Nat, +n: Nat, +c: Nat, pa: Th.Par<ds, A, Term.bound(a2, lo, n, c)>, pb: Th.Par<ds, B, Term.bound(b2, lo, n, c)>, v: MP.QV<a2, b2>) -> Th.Par<ds, Bk.Term.Min{A, B}, Term.bound(Th.Term.qmin(a2, b2), lo, n, c)>:
   match v:
@@ -1069,7 +888,7 @@ def par_bound(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
     case Th.Par.rwt{+e, +e2, +P, +P2, +f, +f2, pe, pP, pf, +et, +eu}:
       Th.Par.rwt{Term.bound(e, lo, n, c), Term.bound(e2, lo, n, c), Term.bound(P, lo, n, 2n+c), Term.bound(P2, lo, n, 2n+c), Term.bound(f, lo, n, c), Term.bound(f2, lo, n, c), par_bound(ds, e, e2, pe, so, lo, n, c), par_bound(ds, P, P2, pP, so, lo, n, 2n+c), par_bound(ds, f, f2, pf, so, lo, n, c), Equal.cong(Bk.Term, Bk.Term, s => Term.bound(s, lo, n, c), t, Bk.Term.Rwt{e, P, f}, et), Equal.cong(Bk.Term, Bk.Term, s => Term.bound(s, lo, n, c), u, Bk.Term.Rwt{e2, P2, f2}, eu)}
     case Th.Par.delta{+k, +n0, +T, +o, +eg, +ec, +et}:
-      %got_same(u, MP.Got.of(u, Ev.Book.get(ds, k), n0, T, o, eg), lo, n, c, ec, solid_body(ds, k, n0, T, u, o, so, eg)) : Th.Par<ds, Term.bound(t, lo, n, c), _>
+      %{\{MP.Got: +v3 => +e3 => (%e3 : {_ == Term.bound(_, lo, n, c) : Bk.Term}; bound_same(v3, lo, n, c, closed_more(v3, c, (%Equal.sym(Bk.Term, v3, u, e3) : {Th.Term.is_closed(_, 0n) == True{} : Bool}; ec)), below_up(v3, 0n, lo, K.le.of_zero(lo), (%Equal.sym(Bk.Term, v3, u, e3) : {Mg.Term.below(_, 0n) == True{} : Bool}; solid_body(ds, k, n0, T, u, o, so, eg))))); \{}} : @g2: MP.Got<u> -> {u == Term.bound(u, lo, n, c) : Bk.Term}}(MP.Got.of(u, Ev.Book.get(ds, k), n0, T, o, eg)) : Th.Par<ds, Term.bound(t, lo, n, c), _>
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : Th.Par<ds, Term.bound(_, lo, n, c), u>
       %index_below(k, lo, n, below_up.name(k, 0n, lo, K.le.of_zero(lo), solid_name(ds, k, n0, T, u, o, so, eg))) : Th.Par<ds, Ref.bound(_, k, c), u>
       Th.Par.delta{k, n0, T, o, eg, ec, {==}}

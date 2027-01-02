@@ -30,23 +30,6 @@ def args.len(+ws: Vals()) -> {K.len(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{
   Equal.trans(Nat, K.len(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{})), Nat.add(K.len(Sx.Wasm.Value, ws), 0n), K.len(Sx.Wasm.Value, ws),
     K.rev.len(Sx.Wasm.Value, ws, Nil{}), K.add.zero(K.len(Sx.Wasm.Value, ws)))
 
-def args.twice(+ws: Vals()) -> {List.reverse(&2, Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{})) == ws : Vals()}:
-  Equal.trans(Vals(), K.rev(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), Nil{}), K.app(Sx.Wasm.Value, ws, Nil{}), ws,
-    K.rev.rev(Sx.Wasm.Value, ws, Nil{}, Nil{}), K.app.nil(Sx.Wasm.Value, ws))
-
-# they leave the stack in their order
-def args.take(+ws: Vals(), +st: Vals()) -> {List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws))) == ws : Vals()}:
-  %args.app(ws, st) : {List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, _, K.len(Sx.Wasm.Value, ws))) == ws : Vals()}
-  %args.len(ws) : {List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, K.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st), _)) == ws : Vals()}
-  %Equal.sym(Vals(), List.take(&2, Sx.Wasm.Value, K.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st), K.len(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}))), K.rev(Sx.Wasm.Value, ws, Nil{}),
-    K.take.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st)) : {List.reverse(&2, Sx.Wasm.Value, _) == ws : Vals()}
-  args.twice(ws)
-
-def args.drop(+ws: Vals(), +st: Vals()) -> {List.drop(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws)) == st : Vals()}:
-  %args.app(ws, st) : {List.drop(&2, Sx.Wasm.Value, _, K.len(Sx.Wasm.Value, ws)) == st : Vals()}
-  %args.len(ws) : {List.drop(&2, Sx.Wasm.Value, K.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st), _) == st : Vals()}
-  K.drop.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st)
-
 # the locals of a function: its words, then its own ones at 0
 def Locals(ws: Vals(), ls: List<&2, Sx.Wasm.Valtype>) -> Vals():
   List.append(&2, Sx.Wasm.Value, ws, Ex.Wasm.defaults(ls))
@@ -112,6 +95,15 @@ def Is(-fx: Ex.Wasm.Fixed, -f: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>, -vs
   K.P2({Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f) == Some{Sx.Wasm.Func{t, vs, body}} : Maybe<&2, Sx.Wasm.Func>},
     {Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t) == Some{Sx.Wasm.Functype{ps, [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}} : Maybe<&2, Sx.Wasm.Functype>})
 
+# Tail calls
+# ----------
+
+# where the next function's code is, in the place of this one
+def Env.tail(e: S.Env) -> S.Env:
+  match e:
+    case S.Env{_, _, callers, cs}:
+      S.Env.top(callers, cs)
+
 # what a call (tail: a tail call) of such a function with the words ws does
 def of(-ps: List<&2, Sx.Wasm.Valtype>, +vs: List<&2, Sx.Wasm.Valtype>, +body: List<&2, Sx.Wasm.Instr>, +tail: Bool, +ws: Vals(),
   +k: List<&2, Sx.Wasm.Instr>, +labels: List<&2, Ex.Wasm.Label>, +results: Nat, +st: Vals(), +ls: Vals(), +s: Ex.Wasm.Store,
@@ -122,10 +114,10 @@ def of(-ps: List<&2, Sx.Wasm.Valtype>, +vs: List<&2, Sx.Wasm.Valtype>, +body: Li
     {Ex.Wasm.step.called(tail, Callee(body, Locals(List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, Args(ws, st), _)), vs)),
       Ex.Wasm.Frame{k, labels, results, List.drop(&2, Sx.Wasm.Value, Args(ws, st), _), ls}, s) ==
       Ex.Wasm.step.called(tail, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
-  %Equal.sym(Vals(), List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws))), ws, args.take(ws, st)) :
+  %Equal.sym(Vals(), List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws))), ws, (%args.app(ws, st) : {List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, _, K.len(Sx.Wasm.Value, ws))) == ws : Vals()}; %args.len(ws) : {List.reverse(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, K.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st), _)) == ws : Vals()}; %Equal.sym(Vals(), List.take(&2, Sx.Wasm.Value, K.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st), K.len(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}))), K.rev(Sx.Wasm.Value, ws, Nil{}), K.take.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st)) : {List.reverse(&2, Sx.Wasm.Value, _) == ws : Vals()}; Equal.trans(Vals(), K.rev(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), Nil{}), K.app(Sx.Wasm.Value, ws, Nil{}), ws, K.rev.rev(Sx.Wasm.Value, ws, Nil{}, Nil{}), K.app.nil(Sx.Wasm.Value, ws)))) :
     {Ex.Wasm.step.called(tail, Callee(body, Locals(_, vs)), Ex.Wasm.Frame{k, labels, results, List.drop(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws)), ls}, s) ==
       Ex.Wasm.step.called(tail, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
-  %Equal.sym(Vals(), List.drop(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws)), st, args.drop(ws, st)) :
+  %Equal.sym(Vals(), List.drop(&2, Sx.Wasm.Value, Args(ws, st), K.len(Sx.Wasm.Value, ws)), st, (%args.app(ws, st) : {List.drop(&2, Sx.Wasm.Value, _, K.len(Sx.Wasm.Value, ws)) == st : Vals()}; %args.len(ws) : {List.drop(&2, Sx.Wasm.Value, K.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st), _) == st : Vals()}; K.drop.app(Sx.Wasm.Value, K.rev(Sx.Wasm.Value, ws, Nil{}), st))) :
     {Ex.Wasm.step.called(tail, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, _, ls}, s) ==
       Ex.Wasm.step.called(tail, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
   {==}
@@ -141,6 +133,17 @@ def invoke(+fx: Ex.Wasm.Fixed, -f: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>,
   %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), Some{Sx.Wasm.Functype{ps, [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}}, ht) :
     {Ex.Wasm.step.invoke.of(_, vs, body, tail, k, labels, results, Args(ws, st), ls, s) == Ex.Wasm.step.called(tail, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
   of(ps, vs, body, tail, ws, k, labels, results, st, ls, s, hn)
+
+def tail(+fx: Ex.Wasm.Fixed, e: S.Env, -f: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>, +vs: List<&2, Sx.Wasm.Valtype>, +body: List<&2, Sx.Wasm.Instr>, +ws: Vals(),
+  +k: List<&2, Sx.Wasm.Instr>, +st: Vals(), +ls: Vals(), +s: Ex.Wasm.Store,
+  h: Is(fx, f, t, ps, vs, body), hn: {List.length(&2, Sx.Wasm.Valtype, ps) == K.len(Sx.Wasm.Value, ws) : Nat}) ->
+  {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.return_call{f}, k}, Args(ws, st), ls, s)) == S.At(Env.tail(e), body, Nil{}, Locals(ws, vs), s) : R.Cfg}:
+  match e:
+    case S.Env{+labels, +results, +callers, +cs}:
+      Equal.cong(Ex.Wasm.Step, R.Cfg, x => R.Cfg.stepped(x, callers, cs),
+        Ex.Wasm.step.invoke(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), True{}, k, labels, results, Args(ws, st), ls, s),
+        Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s),
+        invoke(fx, f, t, ps, vs, body, True{}, ws, k, labels, results, st, ls, s, h, hn))
 
 # a call
 def call(+fx: Ex.Wasm.Fixed, e: S.Env, -f: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>, +vs: List<&2, Sx.Wasm.Valtype>, +body: List<&2, Sx.Wasm.Instr>, +ws: Vals(),
@@ -170,41 +173,6 @@ def refused(e: S.Env, -fr: Ex.Wasm.Frame, -k: List<&2, Sx.Wasm.Instr>, -st: Vals
       Equal.cong(Bool, R.Cfg, b => R.Cfg.called(b, Con{fr, Con{Ex.Wasm.Frame{k, labels, results, st, ls}, callers}}, s, List.drop(&2, Nat, cs, 1n)),
         Wm.Wasm.grants.call(cs, 2n+List.length(&2, Ex.Wasm.Frame, callers)), False{}, h)
 
-# Tail calls
-# ----------
-
-# where the next function's code is, in the place of this one
-def Env.tail(e: S.Env) -> S.Env:
-  match e:
-    case S.Env{_, _, callers, cs}:
-      S.Env.top(callers, cs)
-
-def tail(+fx: Ex.Wasm.Fixed, e: S.Env, -f: U32, -t: U32, -ps: List<&2, Sx.Wasm.Valtype>, +vs: List<&2, Sx.Wasm.Valtype>, +body: List<&2, Sx.Wasm.Instr>, +ws: Vals(),
-  +k: List<&2, Sx.Wasm.Instr>, +st: Vals(), +ls: Vals(), +s: Ex.Wasm.Store,
-  h: Is(fx, f, t, ps, vs, body), hn: {List.length(&2, Sx.Wasm.Valtype, ps) == K.len(Sx.Wasm.Value, ws) : Nat}) ->
-  {R.Cfg.step(fx, S.At(e, Con{Sx.Wasm.Instr.return_call{f}, k}, Args(ws, st), ls, s)) == S.At(Env.tail(e), body, Nil{}, Locals(ws, vs), s) : R.Cfg}:
-  match e:
-    case S.Env{+labels, +results, +callers, +cs}:
-      Equal.cong(Ex.Wasm.Step, R.Cfg, x => R.Cfg.stepped(x, callers, cs),
-        Ex.Wasm.step.invoke(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), True{}, k, labels, results, Args(ws, st), ls, s),
-        Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s),
-        invoke(fx, f, t, ps, vs, body, True{}, ws, k, labels, results, st, ls, s, h, hn))
-
-def checked(+fx: Ex.Wasm.Fixed, -f: U32, +t: U32, -ps: List<&2, Sx.Wasm.Valtype>, +vs: List<&2, Sx.Wasm.Valtype>, +body: List<&2, Sx.Wasm.Instr>, +ws: Vals(),
-  +k: List<&2, Sx.Wasm.Instr>, +labels: List<&2, Ex.Wasm.Label>, +results: Nat, +st: Vals(), +ls: Vals(), +s: Ex.Wasm.Store,
-  h: Is(fx, f, t, ps, vs, body), hn: {List.length(&2, Sx.Wasm.Valtype, ps) == K.len(Sx.Wasm.Value, ws) : Nat}, hc: {Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), t, t) == True{} : Bool}) ->
-  {Ex.Wasm.step.checked(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), t, True{}, k, labels, results, Args(ws, st), ls, s) ==
-    Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}:
-  (hf, ht) = h
-  %Equal.sym(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), Some{Sx.Wasm.Func{t, vs, body}}, hf) :
-    {Ex.Wasm.step.checked(fx, _, t, True{}, k, labels, results, Args(ws, st), ls, s) == Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
-  %Equal.sym(Bool, Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), t, t), True{}, hc) :
-    {Ex.Wasm.step.checked.if(_, s, s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), vs, body, True{}, k, labels, results, Args(ws, st), ls, s2)) ==
-      Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
-  %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), Some{Sx.Wasm.Functype{ps, [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}}, ht) :
-    {Ex.Wasm.step.invoke.of(_, vs, body, True{}, k, labels, results, Args(ws, st), ls, s) == Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}
-  of(ps, vs, body, True{}, ws, k, labels, results, st, ls, s, hn)
-
 # the entry i of the table 0 is the function f
 def Entry(-s: Ex.Wasm.Store, -i: U32, -f: U32) -> Data:
   {Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, Ex.Wasm.Store.tables(s), 0), Ex.Wasm.addr(S.I(i))) == Some{Sx.Wasm.Value.func{f}} : Maybe<&2, Sx.Wasm.Value>}
@@ -222,7 +190,7 @@ def goto(+fx: Ex.Wasm.Fixed, e: S.Env, -i: U32, -f: U32, +t: U32, -ps: List<&2, 
       Equal.cong(Ex.Wasm.Step, R.Cfg, x => R.Cfg.stepped(x, callers, cs),
         Ex.Wasm.step.checked(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), t, True{}, k, labels, results, Args(ws, st), ls, s),
         Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s),
-        checked(fx, f, t, ps, vs, body, ws, k, labels, results, st, ls, s, h, hn, hc))
+        {\{Tuple: hf => ht => (%Equal.sym(Maybe<&2, Sx.Wasm.Func>, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), Some{Sx.Wasm.Func{t, vs, body}}, hf) : {Ex.Wasm.step.checked(fx, _, t, True{}, k, labels, results, Args(ws, st), ls, s) == Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}; %Equal.sym(Bool, Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), t, t), True{}, hc) : {Ex.Wasm.step.checked.if(_, s, s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), vs, body, True{}, k, labels, results, Args(ws, st), ls, s2)) == Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}; %Equal.sym(Maybe<&2, Sx.Wasm.Functype>, Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), t), Some{Sx.Wasm.Functype{ps, [Sx.Wasm.Valtype.num{Sx.Wasm.Numtype.i64{}}]}}, ht) : {Ex.Wasm.step.invoke.of(_, vs, body, True{}, k, labels, results, Args(ws, st), ls, s) == Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}; of(ps, vs, body, True{}, ws, k, labels, results, st, ls, s, hn)); \{}} : @h2: Is(fx, f, t, ps, vs, body) -> {Ex.Wasm.step.checked(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), t, True{}, k, labels, results, Args(ws, st), ls, s) == Ex.Wasm.step.called(True{}, Callee(body, Locals(ws, vs)), Ex.Wasm.Frame{k, labels, results, st, ls}, s) : Ex.Wasm.Step}}(h))
 
 # when that function has another type, the run ends
 def goto.other(+fx: Ex.Wasm.Fixed, e: S.Env, -i: U32, -f: U32, -t: U32, -y: U32, -vs: List<&2, Sx.Wasm.Valtype>, -body: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -st: Vals(), -ls: Vals(), -s: Ex.Wasm.Store,

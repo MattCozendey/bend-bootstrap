@@ -8,6 +8,7 @@ import ../Wasm/shared/shared/memory.bend as Mm
 import ../Wasm/shared/exec.bend as Ex
 import ../Wasm/impl.bend as Wa
 import ./impl.bend as Sn
+import ../Shared/proofs/split.bend as By
 
 # Session Proofs: Backwards-Compatibility of status = 3 (Wasm.run_session)
 # ========================================================================
@@ -107,22 +108,6 @@ def SPr.turn_not_done_r(rs: List<&2, List<&2, Word(8n)>>) ->
     case Con{_, _}:
       {==}
 
-def SPr.out_halt_read_if(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  ok: Bool,
-  +is64: Bool,
-  +m: Mm.Wasm.Bytes,
-  +a: Word(64n),
-  +n: Word(32n)
-) ->
-  {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.read.if(ok, is64, m, a, n)))
-    == SPr.embed(Wa.Wasm.run.read.if(ok, is64, m, a, n)) : Wa.Wasm.SessionOutcome}:
-  match ok:
-    case True{}:
-      SPr.turn_halt_r(rs, Wa.Wasm.mem.read_bytes(Word.to_nat(32n, n), is64, m, a))
-    case False{}:
-      SPr.turn_trap_r(rs)
-
 def SPr.out_halt_read(
   +rs: List<&2, List<&2, Word(8n)>>,
   m: Mm.Wasm.Mem,
@@ -132,10 +117,8 @@ def SPr.out_halt_read(
   {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.read(m, a, n)))
     == SPr.embed(Wa.Wasm.run.read(m, a, n)) : Wa.Wasm.SessionOutcome}:
   match m:
-    case Mm.Wasm.Mem{is64, pages, _, bytes}:
-      SPr.out_halt_read_if(rs,
-        Mm.Wasm.Mem.fits(pages, Mm.Wasm.Mem.wide(Sd.Word.pad(32n, 32n, a)), Sd.Word.pad(32n, 32n, n)),
-        is64, bytes, Sd.Word.pad(32n, 32n, a), n)
+    case Mm.Wasm.Mem{+is64, pages, _, +bytes}:
+      By.bool(Mm.Wasm.Mem.fits(pages, Mm.Wasm.Mem.wide(Sd.Word.pad(32n, 32n, a)), Sd.Word.pad(32n, 32n, n)), ok => {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.read.if(ok, is64, bytes, Sd.Word.pad(32n, 32n, a), n))) == SPr.embed(Wa.Wasm.run.read.if(ok, is64, bytes, Sd.Word.pad(32n, 32n, a), n)) : Wa.Wasm.SessionOutcome}, SPr.turn_halt_r(rs, Wa.Wasm.mem.read_bytes(Word.to_nat(32n, n), is64, bytes, Sd.Word.pad(32n, 32n, a))), SPr.turn_trap_r(rs))
 
 def SPr.out_halt_of(
   +rs: List<&2, List<&2, Word(8n)>>,
@@ -153,21 +136,6 @@ def SPr.out_halt_of(
     case Some{_} None{}:
       SPr.turn_trap_r(rs)
 
-def SPr.out_halt_if32(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  ok: Bool,
-  +bytes: Mm.Wasm.Bytes,
-  +a: U32,
-  +n: U32
-) ->
-  {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.output.if(ok, bytes, a, n)))
-    == SPr.embed(Wa.Wasm.run.output.if(ok, bytes, a, n)) : Wa.Wasm.SessionOutcome}:
-  match ok:
-    case True{}:
-      SPr.turn_halt_r(rs, Ex.Wasm.read.bytes(U32.to_nat(n), bytes, a))
-    case False{}:
-      SPr.turn_trap_r(rs)
-
 def SPr.out_halt_n(
   +rs: List<&2, List<&2, Word(8n)>>,
   +p: U32,
@@ -177,8 +145,8 @@ def SPr.out_halt_n(
   {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.output.n(p, a, r)))
     == SPr.embed(Wa.Wasm.run.output.n(p, a, r)) : Wa.Wasm.SessionOutcome}:
   match r:
-    case Ex.Wasm.Peek{+n, bytes}:
-      SPr.out_halt_if32(rs, Ex.Wasm.fits(p, a, n), bytes, a, n)
+    case Ex.Wasm.Peek{+n, +bytes}:
+      By.bool(Ex.Wasm.fits(p, a, n), ok => {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.output.if(ok, bytes, a, n))) == SPr.embed(Wa.Wasm.run.output.if(ok, bytes, a, n)) : Wa.Wasm.SessionOutcome}, SPr.turn_halt_r(rs, Ex.Wasm.read.bytes(U32.to_nat(n), bytes, a)), SPr.turn_trap_r(rs))
 
 def SPr.out_halt_a(
   +rs: List<&2, List<&2, Word(8n)>>,
@@ -191,20 +159,6 @@ def SPr.out_halt_a(
     case Ex.Wasm.Peek{a, bytes}:
       SPr.out_halt_n(rs, p, a, Ex.Wasm.read32(bytes, 4))
 
-def SPr.out_halt_at(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  ok: Bool,
-  +p: U32,
-  bytes: Mm.Wasm.Bytes
-) ->
-  {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.output.at(ok, p, bytes)))
-    == SPr.embed(Wa.Wasm.run.output.at(ok, p, bytes)) : Wa.Wasm.SessionOutcome}:
-  match ok:
-    case True{}:
-      SPr.out_halt_a(rs, p, Ex.Wasm.read32(bytes, 0))
-    case False{}:
-      SPr.turn_trap_r(rs)
-
 def SPr.out_halt_output(
   +rs: List<&2, List<&2, Word(8n)>>,
   m: Maybe<&2, Mm.Wasm.Mem>
@@ -212,8 +166,8 @@ def SPr.out_halt_output(
   {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.output(m)))
     == SPr.embed(Wa.Wasm.run.output(m)) : Wa.Wasm.SessionOutcome}:
   match m:
-    case Some{Mm.Wasm.Mem{False{}, +pages, _, bytes}}:
-      SPr.out_halt_at(rs, Ex.Wasm.fits(Ex.Wasm.u32(pages), 0, 8), Ex.Wasm.u32(pages), bytes)
+    case Some{Mm.Wasm.Mem{False{}, +pages, _, +bytes}}:
+      By.bool(Ex.Wasm.fits(Ex.Wasm.u32(pages), 0, 8), ok => {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.out_halt(Wa.Wasm.run.output.at(ok, Ex.Wasm.u32(pages), bytes))) == SPr.embed(Wa.Wasm.run.output.at(ok, Ex.Wasm.u32(pages), bytes)) : Wa.Wasm.SessionOutcome}, SPr.out_halt_a(rs, Ex.Wasm.u32(pages), Ex.Wasm.read32(bytes, 0)), SPr.turn_trap_r(rs))
     case Some{Mm.Wasm.Mem{True{}, +pages, +max, +bytes}}:
       SPr.out_halt_of(rs,
         Mm.Wasm.Mem.load(4n, Mm.Wasm.Mem{True{}, pages, max, bytes}, Word.zero(64n), Word.zero(64n)),
@@ -308,29 +262,11 @@ def SPr.written_eq(
     case None{} _:
       _ => SPr.turn_trap_r(rs)
 
-def SPr.written32_eq(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  ok: Bool,
-  +f: Nat,
-  inst: Wa.Wasm.Instance,
-  m: Mm.Wasm.Mem,
-  +a: U32,
-  +n: U32
-) ->
-  {Wa.Wasm.run.written32(ok, f, inst, m, a, n) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} ->
-  {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.written32(ok, f, inst, m, a, n))
-    == SPr.embed(Wa.Wasm.run.written32(ok, f, inst, m, a, n)) : Wa.Wasm.SessionOutcome}:
-  match ok:
-    case True{}:
-      SPr.written_eq(rs, Some{m}, f, inst, a, n)
-    case False{}:
-      _ => SPr.turn_trap_r(rs)
-
 def SPr.input_eq(
   +rs: List<&2, List<&2, Word(8n)>>,
   m: Maybe<&2, Mm.Wasm.Mem>,
   +f: Nat,
-  inst: Wa.Wasm.Instance,
+  +inst: Wa.Wasm.Instance,
   +a: U32,
   +n: U32,
   +i: List<&2, Word(8n)>
@@ -339,31 +275,12 @@ def SPr.input_eq(
   {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.input.of(m, f, inst, a, n, i))
     == SPr.embed(Wa.Wasm.run.input.of(m, f, inst, a, n, i)) : Wa.Wasm.SessionOutcome}:
   match m:
-    case Some{Mm.Wasm.Mem{False{}, +pages, max, bytes}}:
-      SPr.written32_eq(rs, Ex.Wasm.fits(Ex.Wasm.u32(pages), a, n), f, inst,
-        Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}, a, n)
-    case Some{Mm.Wasm.Mem{True{}, pages, max, bytes}}:
+    case Some{Mm.Wasm.Mem{False{}, +pages, +max, +bytes}}:
+      By.bool(Ex.Wasm.fits(Ex.Wasm.u32(pages), a, n), ok => {Wa.Wasm.run.written32(ok, f, inst, Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}, a, n) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} -> {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.written32(ok, f, inst, Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}, a, n)) == SPr.embed(Wa.Wasm.run.written32(ok, f, inst, Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}, a, n)) : Wa.Wasm.SessionOutcome}, SPr.written_eq(rs, Some{Mm.Wasm.Mem{False{}, pages, max, Ex.Wasm.write.bytes(i, a, bytes)}}, f, inst, a, n), _ => SPr.turn_trap_r(rs))
+    case Some{Mm.Wasm.Mem{True{}, +pages, +max, +bytes}}:
       SPr.written_eq(rs, Mm.Wasm.Mem.write(Mm.Wasm.Mem{True{}, pages, max, bytes}, Ex.Wasm.w64(a), i), f, inst, a, n)
     case None{}:
       _ => SPr.turn_trap_r(rs)
-
-def SPr.alloced_if_eq(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  full: Bool,
-  +f: Nat,
-  +inst: Wa.Wasm.Instance,
-  +a: U32,
-  +n: U32,
-  +i: List<&2, Word(8n)>
-) ->
-  {Wa.Wasm.run.alloced.if(full, f, inst, a, n, i) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} ->
-  {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.alloced.if(full, f, inst, a, n, i))
-    == SPr.embed(Wa.Wasm.run.alloced.if(full, f, inst, a, n, i)) : Wa.Wasm.SessionOutcome}:
-  match full:
-    case True{}:
-      _ => SPr.turn_oom_r(rs)
-    case False{}:
-      SPr.input_eq(rs, Wa.Wasm.run.mem(inst), f, inst, a, n, i)
 
 def SPr.alloced_eq(
   +rs: List<&2, List<&2, Word(8n)>>,
@@ -376,8 +293,8 @@ def SPr.alloced_eq(
   {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.alloced(r, f, n, i))
     == SPr.embed(Wa.Wasm.run.alloced(r, f, n, i)) : Wa.Wasm.SessionOutcome}:
   match r:
-    case Wa.Wasm.Invoked.values{Con{Sx.Wasm.Value.i32{+a}, _}, inst, used}:
-      SPr.alloced_if_eq(rs, U32.is_eq(a, 4294967295), Nat.sub(f, used), inst, a, n, i)
+    case Wa.Wasm.Invoked.values{Con{Sx.Wasm.Value.i32{+a}, _}, +inst, +used}:
+      By.bool(U32.is_eq(a, 4294967295), full => {Wa.Wasm.run.alloced.if(full, Nat.sub(f, used), inst, a, n, i) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} -> {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.alloced.if(full, Nat.sub(f, used), inst, a, n, i)) == SPr.embed(Wa.Wasm.run.alloced.if(full, Nat.sub(f, used), inst, a, n, i)) : Wa.Wasm.SessionOutcome}, _ => SPr.turn_oom_r(rs), SPr.input_eq(rs, Wa.Wasm.run.mem(inst), Nat.sub(f, used), inst, a, n, i))
     case Wa.Wasm.Invoked.values{Nil{}, _, _}:
       _ => SPr.turn_trap_r(rs)
     case Wa.Wasm.Invoked.values{Con{Sx.Wasm.Value.i64{_}, _}, _, _}:
@@ -407,38 +324,6 @@ def SPr.alloced_eq(
     case Wa.Wasm.Invoked.unsupported{}:
       _ => SPr.turn_unsup_r(rs)
 
-def SPr.sized_eq(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  n: Maybe<&2, U32>,
-  +f: Nat,
-  inst: Wa.Wasm.Instance,
-  +i: List<&2, Word(8n)>
-) ->
-  {Wa.Wasm.run.sized(n, f, inst, i) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} ->
-  {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.sized(n, f, inst, i))
-    == SPr.embed(Wa.Wasm.run.sized(n, f, inst, i)) : Wa.Wasm.SessionOutcome}:
-  match n:
-    case None{}:
-      _ => SPr.turn_oom_r(rs)
-    case Some{+k}:
-      SPr.alloced_eq(rs, Wa.Wasm.invoke(f, inst, Wa.Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]), f, k, i)
-
-def SPr.instance_eq(
-  +rs: List<&2, List<&2, Word(8n)>>,
-  ok: Bool,
-  +f: Nat,
-  inst: Wa.Wasm.Instance,
-  +i: List<&2, Word(8n)>
-) ->
-  {Wa.Wasm.run.instance(ok, f, inst, i) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} ->
-  {Wa.Wasm.run_session.instance(ok, f, inst, i, rs)
-    == SPr.embed(Wa.Wasm.run.instance(ok, f, inst, i)) : Wa.Wasm.SessionOutcome}:
-  match ok:
-    case True{}:
-      SPr.sized_eq(rs, Wa.Wasm.length32(i), f, inst, i)
-    case False{}:
-      _ => {==}
-
 def SPr.made_eq(
   +rs: List<&2, List<&2, Word(8n)>>,
   +f: Nat,
@@ -449,8 +334,8 @@ def SPr.made_eq(
   {Wa.Wasm.run_session.made(f, made, i, rs)
     == SPr.embed(Wa.Wasm.run.made(f, made, i)) : Wa.Wasm.SessionOutcome}:
   match made:
-    case Wa.Wasm.Made.instance{+inst, used}:
-      SPr.instance_eq(rs, Wa.Wasm.run.is_host(inst), Nat.sub(f, used), inst, i)
+    case Wa.Wasm.Made.instance{+inst, +used}:
+      By.bool(Wa.Wasm.run.is_host(inst), ok => {Wa.Wasm.run.instance(ok, Nat.sub(f, used), inst, i) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} -> {Wa.Wasm.run_session.instance(ok, Nat.sub(f, used), inst, i, rs) == SPr.embed(Wa.Wasm.run.instance(ok, Nat.sub(f, used), inst, i)) : Wa.Wasm.SessionOutcome}, By.maybe(U32, Wa.Wasm.length32(i), n => {Wa.Wasm.run.sized(n, Nat.sub(f, used), inst, i) != Wa.Wasm.Outcome.trap{} : Wa.Wasm.Outcome} -> {Wa.Wasm.run_session.turn(rs, Wa.Wasm.turn.sized(n, Nat.sub(f, used), inst, i)) == SPr.embed(Wa.Wasm.run.sized(n, Nat.sub(f, used), inst, i)) : Wa.Wasm.SessionOutcome}, _ => SPr.turn_oom_r(rs), +k => SPr.alloced_eq(rs, Wa.Wasm.invoke(Nat.sub(f, used), inst, Wa.Wasm.name.alloc(), [Sx.Wasm.Value.i32{k}]), Nat.sub(f, used), k, i)), _ => {==})
     case Wa.Wasm.Made.unsupported{}:
       _ => {==}
     case Wa.Wasm.Made.refused{}:
@@ -589,20 +474,6 @@ def SPr.unstep_none_not_halt(
 ) -> Empty:
   SPr.unstep_from_do_not_halt(Sn.Session.unstep.as_do(t), o, h)
 
-def SPr.unstep_halt_to_unbytes.of(
-  +t: Bk.Term, +o: List<&2, Word(8n)>,
-  bs: Maybe<&2, List<&2, Word(8n)>>,
-  hbs: {Pg.Program.unbytes(t) == bs : Maybe<&2, List<&2, Word(8n)>>},
-  h: {Sn.Session.unstep.or_do(bs, t) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
-) -> {Pg.Program.unbytes(t) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match bs:
-    case Some{+out}:
-      Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(t), bs, Some{o},
-        hbs, Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, x => Some{x}, out, o, SPr.step_halt_inj(out, o, h)))
-    case None{}:
-      Empty.absurd({Pg.Program.unbytes(t) == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-        SPr.unstep_none_not_halt(t, o, h))
-
 def SPr.trace_cons_not_halt_nil(
   +req: List<&2, Word(8n)>, tr: Maybe<&2, Sn.Session.Trace>, +o: List<&2, Word(8n)>,
   h: {Sn.Session.trace.cons(req, tr) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
@@ -622,18 +493,6 @@ def SPr.turn_halt_any_rs(
     case Nil{}: {==}
     case Con{_, _}: {==}
 
-def SPr.program_gives_to_session_halt.if(
-  +ds: List<&2, Bk.Def>, +rs: List<&2, List<&2, Word(8n)>>, ok: Bool, +v: Bk.Term, +o: List<&2, Word(8n)>,
-  h: {Pg.Program.result.if(ok, v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
-) -> {Sn.Session.gives.turn(ds, rs, Sn.Session.step_of.if(ok, v), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
-  match ok:
-    case False{}:
-      SPr.none_ne_some_bytes({Sn.Session.gives.turn(ds, rs, None{}, []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, o, h)
-    case True{}:
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(v), Some{o}, h) :
-        {Sn.Session.gives.turn(ds, rs, Sn.Session.unstep.or_do(_, v), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}
-      SPr.turn_halt_any_rs(ds, rs, o)
-
 def SPr.program_gives_to_session_halt.res(
   +ds: List<&2, Bk.Def>, +rs: List<&2, List<&2, Word(8n)>>, r: Maybe<Bk.Term>, +o: List<&2, Word(8n)>,
   h: {Pg.Program.result(ds, r) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}
@@ -642,7 +501,7 @@ def SPr.program_gives_to_session_halt.res(
     case None{}:
       SPr.none_ne_some_bytes({Sn.Session.gives.turn(ds, rs, r, []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, o, h)
     case Some{+v}:
-      SPr.program_gives_to_session_halt.if(ds, rs, El.Eval.vals(ds, v, False{}), v, o, h)
+      By.bool(El.Eval.vals(ds, v, False{}), ok => @h2: {Pg.Program.result.if(ok, v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>} -> {Sn.Session.gives.turn(ds, rs, Sn.Session.step_of.if(ok, v), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, h2 => (%Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(v), Some{o}, h2) : {Sn.Session.gives.turn(ds, rs, Sn.Session.unstep.or_do(_, v), []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}; SPr.turn_halt_any_rs(ds, rs, o)), h2 => SPr.none_ne_some_bytes({Sn.Session.gives.turn(ds, rs, None{}, []) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}, o, h2))(h)
 
 def SPr.program_gives_to_session_halt.of(
   r: Maybe<List<&2, Bk.Def>>, +i: List<&2, Word(8n)>, +n: Nat, +rs: List<&2, List<&2, Word(8n)>>, +o: List<&2, Word(8n)>,
@@ -661,17 +520,6 @@ def SPr.program_gives_to_session_halt(
 ) -> {Sn.Session.gives(p, i, rs, [n]) == Some{Sn.Session.Trace.halt{[], o}} : Maybe<&2, Sn.Session.Trace>}:
   SPr.program_gives_to_session_halt.of(Bk.Book.read(p), i, n, rs, o, h)
 
-def SPr.step_halt_to_result.if(
-  ok: Bool, +v: Bk.Term, +o: List<&2, Word(8n)>,
-  h: {Sn.Session.step_of.if(ok, v) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
-) -> {Pg.Program.result.if(ok, v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
-  match ok:
-    case False{}:
-      Empty.absurd({None{} == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
-        (%Equal.sym(Maybe<&2, Sn.Session.Step>, None{}, Some{Sn.Session.Step.halt{o}}, h) : SPr.is_halt_step(_); Unit{}))
-    case True{}:
-      SPr.unstep_halt_to_unbytes.of(v, o, Pg.Program.unbytes(v), {==}, h)
-
 def SPr.step_halt_to_result(
   +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>, +o: List<&2, Word(8n)>,
   h: {Sn.Session.step_of(ds, r) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>}
@@ -681,7 +529,7 @@ def SPr.step_halt_to_result(
       Empty.absurd({r == Some{o} : Maybe<&2, List<&2, Word(8n)>>},
         (%Equal.sym(Maybe<&2, Sn.Session.Step>, r, Some{Sn.Session.Step.halt{o}}, h) : SPr.is_halt_step(_); Unit{}))
     case Some{+v}:
-      SPr.step_halt_to_result.if(El.Eval.vals(ds, v, False{}), v, o, h)
+      By.bool(El.Eval.vals(ds, v, False{}), ok => @h3: {Sn.Session.step_of.if(ok, v) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>} -> {Pg.Program.result.if(ok, v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, h3 => By.maybe.of(List<&2, Word(8n)>, Pg.Program.unbytes(v), bs => @h2: {Sn.Session.unstep.or_do(bs, v) == Some{Sn.Session.Step.halt{o}} : Maybe<&2, Sn.Session.Step>} -> {Pg.Program.unbytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, hbs => h2 => Empty.absurd({Pg.Program.unbytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, SPr.unstep_none_not_halt(v, o, h2)), +out => hbs => h2 => Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Pg.Program.unbytes(v), Some{out}, Some{o}, hbs, Equal.cong(List<&2, Word(8n)>, Maybe<&2, List<&2, Word(8n)>>, x => Some{x}, out, o, SPr.step_halt_inj(out, o, h2))))(h3), h3 => Empty.absurd({None{} == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, (%Equal.sym(Maybe<&2, Sn.Session.Step>, None{}, Some{Sn.Session.Step.halt{o}}, h3) : SPr.is_halt_step(_); Unit{})))(h)
 
 def SPr.turn_halt_nil_to_step(
   +ds: List<&2, Bk.Def>, rs: List<&2, List<&2, Word(8n)>>, st: Maybe<&2, Sn.Session.Step>, ns: List<&2, Nat>, +o: List<&2, Word(8n)>,
@@ -728,17 +576,12 @@ def SPr.session_halt_to_program_gives(
 ) -> Sigma<Nat, n => {Pg.Program.gives(p, i, n) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}>:
   SPr.session_halt_to_program_gives.of(Bk.Book.read(p), ns, i, rs, o, h)
 
-def SPr.nat_max_zero(n: Nat) -> {Nat.max(n, 0n) == n : Nat}:
-  match n:
-    case 0n: {==}
-    case 1n+_: {==}
-
 def SPr.session_largest_eq_program_largest.of(
   r: Maybe<List<&2, Bk.Def>>, +i: List<&2, Word(8n)>, +n: Nat
 ) -> {Sn.Session.largest.of(r, [n], i, []) == Pg.Program.largest.of(r, i, n) : Nat}:
   match r:
     case None{}: {==}
-    case Some{+ds}: SPr.nat_max_zero(Pg.Program.largest.go(n, ds, Pg.Program.start(i)))
+    case Some{+ds}: By.nat(Pg.Program.largest.go(n, ds, Pg.Program.start(i)), n2 => {Nat.max(n2, 0n) == n2 : Nat}, {==}, _ => {==})
 
 # Option 1C Theorem 3: Session.need on a 1-turn batch run equals Program.need identically.
 def SPr.session_need_eq_program_need(

@@ -82,33 +82,20 @@ def more.trans(a: Fl.Val, +b: Fl.Val, +c: Fl.Val, h: Tk.More(a, b), g: Tk.More(b
     case Fl.Val.nil{}:
       Unit{}
 
-def op.then(+o: Fl.Op, -c: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -bs: List<&2, Fl.Block>, +v: Fl.Val, f: {Fl.Op.is_fine(o, env) == True{} : Bool}, r: {Fl.Op.run(o, env) == Some{v} : Maybe<&2, Fl.Val>}) ->
-  {Fl.State.step(bs, Fl.State{Fl.Code.op{o, c}, env, fs}) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v), fs}} : Fl.Step}:
-  %Equal.sym(Bool, Fl.Op.is_fine(o, env), True{}, f) :
-    {Fl.State.step.if(_, bs, Fl.State{Fl.Code.op{o, c}, env, fs}) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v), fs}} : Fl.Step}
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Op.run(o, env), Some{v}, r) :
-    {Fl.Step.with(_, v1 => Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v1), fs}}) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v), fs}} : Fl.Step}
-  {==}
-
 # Runs
 # ----
 
 # the program does the operation o, and goes on with its value
 def op.runs(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, +o: Fl.Op, -c: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +v: Fl.Val, f: {Fl.Op.is_fine(o, env) == True{} : Bool}, r: {Fl.Op.run(o, env) == Some{v} : Maybe<&2, Fl.Val>},
   w: {0n == Fs.State.words(Fl.State{Fl.Code.op{o, c}, env, fs}) : Nat}, h: N.Runs(p, x, n, q, Fl.State{c, Fl.Val.snoc(env, v), fs})) -> N.Runs(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}):
-  Sk.quiet(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, v), fs}, op.then(o, c, env, fs, Fs.Prog.blocks(p), v, f, r), w, h)
+  Sk.quiet(p, x, n, q, Fl.State{Fl.Code.op{o, c}, env, fs}, Fl.State{c, Fl.Val.snoc(env, v), fs}, (%Equal.sym(Bool, Fl.Op.is_fine(o, env), True{}, f) : {Fl.State.step.if(_, Fs.Prog.blocks(p), Fl.State{Fl.Code.op{o, c}, env, fs}) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v), fs}} : Fl.Step}; %Equal.sym(Maybe<&2, Fl.Val>, Fl.Op.run(o, env), Some{v}, r) : {Fl.Step.with(_, v1 => Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v1), fs}}) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v), fs}} : Fl.Step}; {==}), w, h)
 
 # what a value is that an atom has, and that this is one of a term
 def term.val.at(-m: Maybe<&2, Fl.Val>, +E: D.Env, +y: Cd.Val, t: R.True(Ks.Val.is_term(y)), +u: Fl.Val, e: {m == Some{u} : Maybe<&2, Fl.Val>}, +d: R.Is(D.Val.den(E, u), y)) -> Sigma<&2, &2, Fl.Val, u => R.P3({m == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y), R.True(Fl.Val.is_term(u)))>:
   (u, (e, (d, Equal.trans(Bool, Fl.Val.is_term(u), Ks.Val.is_term(y), True{}, V.val.term(E, u, y, d), t))))
 
-def term.val.of(-m: Maybe<&2, Fl.Val>, +E: D.Env, +y: Cd.Val, t: R.True(Ks.Val.is_term(y)), h: Sigma<&2, &2, Fl.Val, u => R.P2({m == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y))>) -> Sigma<&2, &2, Fl.Val, u => R.P3({m == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y), R.True(Fl.Val.is_term(u)))>:
-  match h:
-    case Tuple{+u, Tuple{e, d}}:
-      term.val.at(m, E, y, t, u, e, d)
-
 def term.val(+a: Fl.Atom, +E: D.Env, +env: Fl.Val, +y: Cd.Val, i: Re.At.is(a, E, env, y), t: R.True(Ks.Val.is_term(y))) -> Sigma<&2, &2, Fl.Val, u => R.P3({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u), y), R.True(Fl.Val.is_term(u)))>:
-  term.val.of(Fl.Atom.val(env, a), E, y, t, Se.at.val(a, E, env, y, i))
+  {\{Tuple: +u2 => \{Tuple: e => d => term.val.at(Fl.Atom.val(env, a), E, y, t, u2, e, d); \{}}; \{}} : @h2: Sigma<&2, &2, Fl.Val, u3 => R.P2({Fl.Atom.val(env, a) == Some{u3} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u3), y))> -> Sigma<&2, &2, Fl.Val, u3 => R.P3({Fl.Atom.val(env, a) == Some{u3} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(E, u3), y), R.True(Fl.Val.is_term(u3)))>}(Se.at.val(a, E, env, y, i))
 
 # the new value is the last one
 def last.is(+env: Fl.Val, +v: Fl.Val, +m: Nat, -E: D.Env, -y: Cd.Val, l: {Fl.Val.length(env) == m : Nat}, d: R.Is(D.Val.den(E, v), y)) -> Re.At.is(Fl.Atom.loc{m}, E, Fl.Val.snoc(env, v), y):

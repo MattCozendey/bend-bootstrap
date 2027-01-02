@@ -72,13 +72,6 @@ def call(-s: O.Mask(), +c: Cd.Code, +a: Cd.Code, -p: Nv.Spine, -xs: N.Keys(), +m
 def run(-s: O.Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, +h: O.Fit(c, xs, m), +g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Res(Nv.Out.run(s, c), Nil{}, xs, cap):
   call(s, c, Cd.Code.stuck{}, Nv.Spine.none{}, xs, m, cap, h, g, Unit{}, {==})
 
-def held.le(ds: O.Pends(), +f: Nat, +cap: Nat, h: {Nat.is_le(1n+Nat.add(f, f), cap) == True{} : Bool}) -> {Nat.is_le(1n+Nat.add(Nat.add(O.Held(ds), f), Nat.add(O.Held(ds), f)), Nat.add(Wait(ds), cap)) == True{} : Bool}:
-  match ds:
-    case Nil{}:
-      h
-    case Con{_, _}:
-      L.le([f, cap], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}, L.P{L.C{2n}, L.V{1n}}, (h, {==}))
-
 def leaf.with(+ds: O.Pends(), +me: O.Me(), o: Nv.Out, -xs: N.Keys(), +cap: Nat, +q: S.Quans(xs), h: Res(o, Nil{}, xs, cap)) -> Res(Nv.Out.leaf.with(ds, me, o), ds, xs, cap):
   match o:
     case Nv.Out{+s, +c, _, _, _}:
@@ -86,7 +79,7 @@ def leaf.with(+ds: O.Pends(), +me: O.Me(), o: Nv.Out, -xs: N.Keys(), +cap: Nat, 
       +i = i0
       +f = F.Code.funs(c)
       +d = Nv.Pend.leaf(ds, me, c)
-      value(s, d, ds, xs, cap, good(d, xs, Nat.add(O.Held(ds), f), Nat.add(Wait(ds), cap), O.leaf(ds, me, c, xs, f, q, good.fit(c, xs, cap, i)), held.le(ds, f, cap, good.le(c, xs, cap, i))))
+      value(s, d, ds, xs, cap, good(d, xs, Nat.add(O.Held(ds), f), Nat.add(Wait(ds), cap), O.leaf(ds, me, c, xs, f, q, good.fit(c, xs, cap, i)), {\{Nil: good.le(c, xs, cap, i); \{Con: _ => _ => L.le([f, cap], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}, L.P{L.C{2n}, L.V{1n}}, (good.le(c, xs, cap, i), {==})); \{}}} : @ds2: O.Pends() -> {Nat.is_le(1n+Nat.add(Nat.add(O.Held(ds2), f), Nat.add(O.Held(ds2), f)), Nat.add(Wait(ds2), cap)) == True{} : Bool}}(ds)))
 
 # FACT: a term that takes no argument apart
 def leaf(ds: O.Pends(), me: O.Me(), +o: Nv.Out, -xs: N.Keys(), +cap: Nat, +q: S.Quans(xs), h: Res(o, Nil{}, xs, cap)) -> Res(Nv.Out.leaf(ds, me, o), ds, xs, cap):
@@ -98,21 +91,13 @@ def leaf(ds: O.Pends(), me: O.Me(), +o: Nv.Out, -xs: N.Keys(), +cap: Nat, +q: S.
     case Con{+d, +rest} +me0:
       leaf.with(ds, me0, o, xs, cap, q, h)
 
-def fun.code(+dead: Bool, +c: Cd.Code, -xs: N.Keys(), -m: Nat, +q: S.Quans(xs), h: O.Fit(c, xs, m)) -> O.Fit(Nv.Fun.code(dead, c), xs, m):
-  O.flagged(dead, 2n, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.loc{3n}, Cd.Atom.nil{}], c}, xs, m, q, h)
-
-def more.good(+c: Cd.Code, -k: N.Key(), -dead: Bool, -xs: N.Keys(), +m: Nat, +cap: Nat, h: O.Fit(c, xs, m), g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Good(Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, xs, cap):
-  (x, y) = h
-  +f = F.Code.funs(c)
-  ((x, Unit{}), L.le([f, m, cap], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.C{3n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{0n}, L.C{0n}}}}, L.V{2n}, (twice(f, m, y), (g, {==}))))
-
 # FACT: a term that takes one
 def fun(ds: O.Pends(), me: O.Me(), +dead: Bool, -s: O.Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +cap: Nat, +q: S.Quans(xs), +h: O.Fit(c, xs, m), +g: {Nat.is_le(3n+Nat.add(m, m), cap) == True{} : Bool}) -> Res(Nv.Fun.out(ds, me, dead, s, c), ds, xs, cap):
   match ds me:
     case Nil{} None{}:
-      value(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, ds, xs, cap, exp.good(Nv.Fun.code(dead, c), xs, m, cap, fun.code(dead, c, xs, m, q, h), g))
+      value(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, ds, xs, cap, exp.good(Nv.Fun.code(dead, c), xs, m, cap, O.flagged(dead, 2n, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.loc{3n}, Cd.Atom.nil{}], c}, xs, m, q, h), g))
     case Nil{} Some{+k}:
-      value(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, ds, xs, cap, more.good(c, k, dead, xs, m, cap, h, g))
+      value(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, ds, xs, cap, {\{Tuple: x => y => (+f = F.Code.funs(c); ((x, Unit{}), L.le([f, m, cap], [L.F{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{1n}, L.V{1n}}}, L.F{L.P{L.C{3n}, L.P{L.V{1n}, L.V{1n}}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.P{L.V{0n}, L.C{0n}}, L.P{L.V{0n}, L.C{0n}}}}, L.V{2n}, (twice(f, m, y), (g, {==}))))); \{}} : @h2: O.Fit(c, xs, m) -> Good(Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, xs, cap)}(h))
     case Con{+d, +rest} _:
       +n = Nat.add(m, m)
       value(s, c, ds, xs, cap, good(c, xs, m, 2n+cap, h, L.le([n, cap], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{1n}}, (g, {==}))))

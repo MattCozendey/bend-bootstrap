@@ -23,6 +23,7 @@ import ./low.bend as Lo
 import ./tag.bend as Tg
 import ./flat.bend as Ft
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -203,22 +204,9 @@ def lab.none(+n: Nu.Nums, +k: Tb.Key(), m: Nu.Made(n)) -> {U32.is_eq(33554431, N
 def u32.refl(x: U32) -> {U32.is_eq(x, x) == True{} : Bool}:
   Np.u32.refl(x)
 
-def lab.eq.of(b: Bool, c: Bool, +n: Nu.Nums, +j: Tb.Key(), +k: Tb.Key(), m: Nu.Made(n), uj: Nu.Used(n, j), uk: Nu.Used(n, k), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, +ec: {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)) == c : Bool}) -> {c == b : Bool}:
-  match b c:
-    case True{} _:
-      %ec : {_ == b : Bool}
-      %Np.name.eq(j, k, eb) : {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, _)) == b : Bool}
-      u32.refl(Nu.Lab(n, j))
-    case False{} True{}:
-      %eb : {c == _ : Bool}
-      %Nu.apart(n, j, k, m, uj, uk, U321.u32.eq(Nu.Lab(n, j), Nu.Lab(n, k), ec)) : {c == Sd.Name.is_eq(j, _) : Bool}
-      Equal.sym(Bool, Sd.Name.is_eq(j, j), c, Np.name.refl(j))
-    case False{} False{}:
-      {==}
-
 # two labels have the same number when they are the same
 def lab.eq(+n: Nu.Nums, +j: Tb.Key(), +k: Tb.Key(), m: Nu.Made(n), uj: Nu.Used(n, j), uk: Nu.Used(n, k)) -> {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)) == Sd.Name.is_eq(j, k) : Bool}:
-  lab.eq.of(Sd.Name.is_eq(j, k), U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)), n, j, k, m, uj, uk, {==}, {==})
+  By.bool.of(Sd.Name.is_eq(j, k), b => {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)) == b : Bool}, +eb => By.bool.of(U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)), c => {c == True{} : Bool}, +ec => (%ec : {_ == True{} : Bool}; %Np.name.eq(j, k, eb) : {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, _)) == True{} : Bool}; u32.refl(Nu.Lab(n, j))), +ec => (%ec : {_ == True{} : Bool}; %Np.name.eq(j, k, eb) : {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, _)) == True{} : Bool}; u32.refl(Nu.Lab(n, j)))), +eb => By.bool.of(U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)), c => {c == False{} : Bool}, +ec => (%eb : {True{} == _ : Bool}; %Nu.apart(n, j, k, m, uj, uk, U321.u32.eq(Nu.Lab(n, j), Nu.Lab(n, k), ec)) : {True{} == Sd.Name.is_eq(j, _) : Bool}; Equal.sym(Bool, Sd.Name.is_eq(j, j), True{}, Np.name.refl(j))), +ec => {==}))
 
 # Flat arrays
 # -----------

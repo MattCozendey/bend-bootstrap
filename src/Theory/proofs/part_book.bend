@@ -7,6 +7,7 @@ import ../../Compiler/Prims/proofs/kit.bend as Nr
 import ../../Solver/spec.bend as D
 import ../impl.bend as Th
 import ../live.bend as Lv
+import ../../Shared/proofs/split.bend as By
 
 # A part of a book
 # ================
@@ -45,23 +46,9 @@ def rank(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Name()>) -> Nat:
     case Con{Bk.Def{k, _, _, _}, rest} 1n+j:
       rank.if(Th.Names.has(ks, k), rank(rest, j, ks))
 
-# Names
-# -----
-
-def name_has(-ks: List<&2, Name()>, +n: Name(), +k: Name(), e: {Sd.Name.is_eq(n, k) == True{} : Bool}, h: {Th.Names.has(ks, k) == True{} : Bool}) -> {Th.Names.has(ks, n) == True{} : Bool}:
-  %Equal.sym(Name(), n, k, Nr.name.eq(n, k, e)) : {Th.Names.has(ks, _) == True{} : Bool}
-  h
-
-def ne_go(b: Bool, -ks: List<&2, Name()>, +n: Name(), +k: Name(), e: {Sd.Name.is_eq(n, k) == b : Bool}, hn: {Th.Names.has(ks, n) == False{} : Bool}, h: {Th.Names.has(ks, k) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      Equal.trans(Bool, b, Th.Names.has(ks, n), False{}, Equal.sym(Bool, Th.Names.has(ks, n), b, name_has(ks, n, k, e, h)), hn)
-
 # a name that is not in ks is no name of ks
 def name_ne(-ks: List<&2, Name()>, +n: Name(), +k: Name(), hn: {Th.Names.has(ks, n) == False{} : Bool}, h: {Th.Names.has(ks, k) == True{} : Bool}) -> {Sd.Name.is_eq(n, k) == False{} : Bool}:
-  ne_go(Sd.Name.is_eq(n, k), ks, n, k, {==}, hn, h)
+  By.bool.of(Sd.Name.is_eq(n, k), b => {b == False{} : Bool}, e => Equal.trans(Bool, True{}, Th.Names.has(ks, n), False{}, Equal.sym(Bool, Th.Names.has(ks, n), True{}, (%Equal.sym(Name(), n, k, Nr.name.eq(n, k, e)) : {Th.Names.has(ks, _) == True{} : Bool}; h)), hn), e => {==})
 
 # The order
 # ---------
@@ -74,50 +61,6 @@ def class(m: Maybe<&2, Nat>, i: Nat) -> Cmp:
     case Some{n}:
       Nat.cmp(n, i)
 
-def class_zero(b: Bool, m: Maybe<&2, Nat>, m2: Maybe<&2, Nat>) -> {class(Lv.Book.index.if(b, m), 0n) == class(Lv.Book.index.if(b, m2), 0n) : Cmp}:
-  match b m m2:
-    case True{} _ _:
-      {==}
-    case False{} None{} None{}:
-      {==}
-    case False{} None{} Some{_}:
-      {==}
-    case False{} Some{_} None{}:
-      {==}
-    case False{} Some{_} Some{_}:
-      {==}
-
-# past a def of another name, the class stays
-def class_other(m: Maybe<&2, Nat>, -i: Nat) -> {class(Lv.Book.index.if(False{}, m), 1n+i) == class(m, i) : Cmp}:
-  match m:
-    case None{}:
-      {==}
-    case Some{_}:
-      {==}
-
-def class_next(b: Bool, m: Maybe<&2, Nat>, m2: Maybe<&2, Nat>, -i: Nat, -i2: Nat, e: {class(m, i) == class(m2, i2) : Cmp}) -> {class(Lv.Book.index.if(b, m), 1n+i) == class(Lv.Book.index.if(b, m2), 1n+i2) : Cmp}:
-  match b m m2:
-    case True{} _ _:
-      {==}
-    case False{} None{} None{}:
-      {==}
-    case False{} None{} Some{_}:
-      e
-    case False{} Some{_} None{}:
-      e
-    case False{} Some{_} Some{_}:
-      e
-
-def class_step(h: Bool, +rest: List<&2, Bk.Def>, +j: Nat, +ks: List<&2, Name()>, +k: Name(), +n: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, +eh: {Th.Names.has(ks, n) == h : Bool}, +hk: {Th.Names.has(ks, k) == True{} : Bool},
-  ih: {class(Lv.Book.index(rest, k), j) == class(Lv.Book.index(D.Defs.keep(rest, ks), k), rank(rest, j, ks)) : Cmp})
-  -> {class(Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k)), 1n+j) == class(Lv.Book.index(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), k), rank.if(h, rank(rest, j, ks))) : Cmp}:
-  match h:
-    case True{}:
-      class_next(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), Lv.Book.index(D.Defs.keep(rest, ks), k), j, rank(rest, j, ks), ih)
-    case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), h, name_ne(ks, n, k, eh, hk)) : {class(Lv.Book.index.if(_, Lv.Book.index(rest, k)), 1n+j) == class(Lv.Book.index(D.Defs.keep(rest, ks), k), rank(rest, j, ks)) : Cmp}
-      Equal.trans(Cmp, class(Lv.Book.index.if(h, Lv.Book.index(rest, k)), 1n+j), class(Lv.Book.index(rest, k), j), class(Lv.Book.index(D.Defs.keep(rest, ks), k), rank(rest, j, ks)), class_other(Lv.Book.index(rest, k), j), ih)
-
 # a name of ks is before, at or after a kept def in the part when it is so in ds
 def class_keep(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Name()>, +k: Name(), +ek: {kept(ds, i, ks) == True{} : Bool}, +hk: {Th.Names.has(ks, k) == True{} : Bool})
   -> {class(Lv.Book.index(ds, k), i) == class(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks)) : Cmp}:
@@ -126,9 +69,9 @@ def class_keep(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Name()>, +k: Name(), 
       K.ff({class(Lv.Book.index(ds, k), i) == class(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks)) : Cmp}, ek)
     case Con{Bk.Def{+n, +T, +v, +o}, +rest} 0n:
       %Equal.sym(Bool, Th.Names.has(ks, n), True{}, ek) : {class(Lv.Book.index(ds, k), 0n) == class(Lv.Book.index(D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), k), 0n) : Cmp}
-      class_zero(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), Lv.Book.index(D.Defs.keep(rest, ks), k))
+      {\{True: _ => _ => {==}; \{False: \{None: \{None: {==}; \{Some: _ => {==}; \{}}}; \{Some: _ => \{None: {==}; \{Some: _ => {==}; \{}}}; \{}}}; \{}}} : @b2: Bool -> @m3: Maybe<&2, Nat> -> @m22: Maybe<&2, Nat> -> {class(Lv.Book.index.if(b2, m3), 0n) == class(Lv.Book.index.if(b2, m22), 0n) : Cmp}}(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), Lv.Book.index(D.Defs.keep(rest, ks), k))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest} 1n++j:
-      class_step(Th.Names.has(ks, n), rest, j, ks, k, n, T, v, o, {==}, hk, class_keep(rest, j, ks, k, ek, hk))
+      By.bool.of(Th.Names.has(ks, n), h => {class(Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k)), 1n+j) == class(Lv.Book.index(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), k), rank.if(h, rank(rest, j, ks))) : Cmp}, +eh => {\{True: _ => _ => e2 => {==}; \{False: \{None: \{None: e2 => {==}; \{Some: _ => e2 => e2; \{}}}; \{Some: _ => \{None: e2 => e2; \{Some: _ => e2 => e2; \{}}}; \{}}}; \{}}} : @b3: Bool -> @m4: Maybe<&2, Nat> -> @m23: Maybe<&2, Nat> -> @e2: {class(m4, j) == class(m23, rank(rest, j, ks)) : Cmp} -> {class(Lv.Book.index.if(b3, m4), 1n+j) == class(Lv.Book.index.if(b3, m23), 1n+rank(rest, j, ks)) : Cmp}}(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k), Lv.Book.index(D.Defs.keep(rest, ks), k), class_keep(rest, j, ks, k, ek, hk)), +eh => (%Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, name_ne(ks, n, k, eh, hk)) : {class(Lv.Book.index.if(_, Lv.Book.index(rest, k)), 1n+j) == class(Lv.Book.index(D.Defs.keep(rest, ks), k), rank(rest, j, ks)) : Cmp}; Equal.trans(Cmp, class(Lv.Book.index.if(False{}, Lv.Book.index(rest, k)), 1n+j), class(Lv.Book.index(rest, k), j), class(Lv.Book.index(D.Defs.keep(rest, ks), k), rank(rest, j, ks)), By.maybe(Nat, Lv.Book.index(rest, k), m => {class(Lv.Book.index.if(False{}, m), 1n+j) == class(m, j) : Cmp}, {==}, _ => {==}), class_keep(rest, j, ks, k, ek, hk))))
 
 # The call of a name
 # ------------------
@@ -143,30 +86,12 @@ def by_class(c: Cmp, descent: Unit -> Cmp) -> Bool:
     case GT{}:
       False{}
 
-def by_cmp(c: Cmp, -f: Unit -> Cmp) -> {Lv.Bool.or_else(Cmp.is_lt(c), u => Lv.Term.called.own(Cmp.is_eq(c), f)) == by_class(c, f) : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
-
 def called_class(m: Maybe<&2, Nat>, +i: Nat, -f: Unit -> Cmp) -> {Lv.Term.called.at(m, i, f) == by_class(class(m, i), f) : Bool}:
   match m:
     case None{}:
       {==}
     case Some{+n}:
-      by_cmp(Nat.cmp(n, i), f)
-
-def by_same(c: Cmp, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp}) -> {by_class(c, f) == by_class(c, g) : Bool}:
-  match c:
-    case LT{}:
-      {==}
-    case EQ{}:
-      Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), f(Unit{}), g(Unit{}), ef)
-    case GT{}:
-      {==}
+      By.cmp(Nat.cmp(n, i), c => {Lv.Bool.or_else(Cmp.is_lt(c), u => Lv.Term.called.own(Cmp.is_eq(c), f)) == by_class(c, f) : Bool}, {==}, {==}, {==})
 
 # a call of a name of ks from a kept def is allowed in the part when it is in ds
 def called_keep(+ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Name()>, +k: Name(), +ek: {kept(ds, i, ks) == True{} : Bool}, +hk: {Th.Names.has(ks, k) == True{} : Bool}, -f: Unit -> Cmp, -g: Unit -> Cmp, ef: {f(Unit{}) == g(Unit{}) : Cmp})
@@ -174,57 +99,15 @@ def called_keep(+ds: List<&2, Bk.Def>, +i: Nat, +ks: List<&2, Name()>, +k: Name(
   %Equal.sym(Bool, Lv.Term.called.at(Lv.Book.index(ds, k), i, f), by_class(class(Lv.Book.index(ds, k), i), f), called_class(Lv.Book.index(ds, k), i, f)) : {_ == Lv.Term.called.at(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g) : Bool}
   %Equal.sym(Bool, Lv.Term.called.at(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g), by_class(class(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks)), g), called_class(Lv.Book.index(D.Defs.keep(ds, ks), k), rank(ds, i, ks), g)) : {by_class(class(Lv.Book.index(ds, k), i), f) == _ : Bool}
   %class_keep(ds, i, ks, k, ek, hk) : {by_class(class(Lv.Book.index(ds, k), i), f) == by_class(_, g) : Bool}
-  by_same(class(Lv.Book.index(ds, k), i), f, g, ef)
-
-# The def of a name
-# -----------------
-
-def Def.is(m: Maybe<Bk.Def>) -> Bool:
-  match m:
-    case Some{_}:
-      True{}
-    case None{}:
-      False{}
-
-def none_some(-P: Type, -x: Bk.Def, e: {None{} == Some{x} : Maybe<Bk.Def>}) -> P:
-  K.ff(P, Equal.cong(Maybe<Bk.Def>, Bool, m => Def.is(m), None{}, Some{x}, e))
-
-def has_at(b: Bool, -ks: List<&2, Name()>, +n: Name(), +k: Name(), -d: Bk.Def, -m: Maybe<Bk.Def>, -x: Bk.Def, eb: {Sd.Name.is_eq(n, k) == b : Bool}, hn: {Th.Names.has(ks, n) == True{} : Bool},
-  later: @e: {m == Some{x} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}, e: {Ev.Book.get.if(b, d, m) == Some{x} : Maybe<Bk.Def>}) -> {Th.Names.has(ks, k) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Nr.name.eq(n, k, eb) : {Th.Names.has(ks, _) == b : Bool}
-      hn
-    case False{}:
-      later(e)
-
-def has_step(h: Bool, -ks: List<&2, Name()>, +n: Name(), +k: Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: List<&2, Bk.Def>, -x: Bk.Def, hn: {Th.Names.has(ks, n) == h : Bool},
-  later: @e: {Ev.Book.get(r, k) == Some{x} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool},
-  e: {Ev.Book.get(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r), k) == Some{x} : Maybe<Bk.Def>}) -> {Th.Names.has(ks, k) == True{} : Bool}:
-  match h:
-    case True{}:
-      has_at(Sd.Name.is_eq(n, k), ks, n, k, Bk.Def{n, T, v, o}, Ev.Book.get(r, k), x, {==}, hn, later, e)
-    case False{}:
-      later(e)
+  By.cmp(class(Lv.Book.index(ds, k), i), c => {by_class(c, f) == by_class(c, g) : Bool}, {==}, Equal.cong(Cmp, Bool, x => Cmp.is_lt(x), f(Unit{}), g(Unit{}), ef), {==})
 
 # the part has only names of ks
 def get_has(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), -x: Bk.Def, e: {Ev.Book.get(D.Defs.keep(ds, ks), k) == Some{x} : Maybe<Bk.Def>}) -> {Th.Names.has(ks, k) == True{} : Bool}:
   match ds:
     case Nil{}:
-      none_some({Th.Names.has(ks, k) == True{} : Bool}, x, e)
+      K.ff({Th.Names.has(ks, k) == True{} : Bool}, Equal.cong(Maybe<Bk.Def>, Bool, m => {\{Some: _ => True{}; \{None: False{}; \{}}} : @m2: Maybe<Bk.Def> -> Bool}(m), None{}, Some{x}, e))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      has_step(Th.Names.has(ks, n), ks, n, k, T, v, o, D.Defs.keep(rest, ks), x, {==}, e2 => get_has(rest, ks, k, x, e2), e)
-
-def get_step(h: Bool, -ks: List<&2, Name()>, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: List<&2, Bk.Def>, -r: List<&2, Bk.Def>, hn: {Th.Names.has(ks, n) == h : Bool}, hk: {Th.Names.has(ks, k) == True{} : Bool},
-  ih: {Ev.Book.get(rest, k) == Ev.Book.get(r, k) : Maybe<Bk.Def>})
-  -> {Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Ev.Book.get(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, r), k) : Maybe<Bk.Def>}:
-  match h:
-    case True{}:
-      %ih : {Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, _) : Maybe<Bk.Def>}
-      {==}
-    case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(n, k), h, name_ne(ks, n, k, hn, hk)) : {Ev.Book.get.if(_, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Ev.Book.get(r, k) : Maybe<Bk.Def>}
-      ih
+      {\{True: hn2 => later3 => e3 => {\{True: eb2 => later2 => e22 => (%Nr.name.eq(n, k, eb2) : {Th.Names.has(ks, _) == True{} : Bool}; hn2); \{False: eb2 => later2 => e22 => later2(e22); \{}}} : @b2: Bool -> @eb2: {Sd.Name.is_eq(n, k) == b2 : Bool} -> @later2: (@e22: {Ev.Book.get(D.Defs.keep(rest, ks), k) == Some{x} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}) -> @e22: {Ev.Book.get.if(b2, Bk.Def{n, T, v, o}, Ev.Book.get(D.Defs.keep(rest, ks), k)) == Some{x} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}}(Sd.Name.is_eq(n, k), {==}, later3, e3); \{False: hn2 => later3 => e3 => later3(e3); \{}}} : @h2: Bool -> @hn2: {Th.Names.has(ks, n) == h2 : Bool} -> @later3: (@e3: {Ev.Book.get(D.Defs.keep(rest, ks), k) == Some{x} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}) -> @e3: {Ev.Book.get(D.Defs.keep.if(h2, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), k) == Some{x} : Maybe<Bk.Def>} -> {Th.Names.has(ks, k) == True{} : Bool}}(Th.Names.has(ks, n), {==}, e2 => get_has(rest, ks, k, x, e2), e)
 
 # for a name of ks, the part gives the def that ds gives
 def get_keep(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), +hk: {Th.Names.has(ks, k) == True{} : Bool}) -> {Ev.Book.get(ds, k) == Ev.Book.get(D.Defs.keep(ds, ks), k) : Maybe<Bk.Def>}:
@@ -232,7 +115,7 @@ def get_keep(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), +hk: {Th.N
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      get_step(Th.Names.has(ks, n), ks, n, k, T, v, o, rest, D.Defs.keep(rest, ks), {==}, hk, get_keep(rest, ks, k, hk))
+      By.bool.of(Th.Names.has(ks, n), h => {Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Ev.Book.get(D.Defs.keep.if(h, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), k) : Maybe<Bk.Def>}, hn => (%get_keep(rest, ks, k, hk) : {Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Ev.Book.get.if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, _) : Maybe<Bk.Def>}; {==}), hn => (%Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, name_ne(ks, n, k, hn, hk)) : {Ev.Book.get.if(_, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)) == Ev.Book.get(D.Defs.keep(rest, ks), k) : Maybe<Bk.Def>}; get_keep(rest, ks, k, hk)))
 
 # each def of the part is the def of its name in ds
 def get_part(+ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), -x: Bk.Def, +e: {Ev.Book.get(D.Defs.keep(ds, ks), k) == Some{x} : Maybe<Bk.Def>}) -> {Ev.Book.get(ds, k) == Some{x} : Maybe<Bk.Def>}:

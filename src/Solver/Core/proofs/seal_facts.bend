@@ -19,22 +19,11 @@ import ./part_cut.bend as Pc
 # sealed again is the sealed book, and what holds of the sealed book holds of the book (Hd)
 
 # a leaf of a cut name is one in the book with heads, and back
-def leaf_shut(-N: Mg.Names, s: Pc.Split<N>, -t: U32, lt: Pc.Live<t>, hk: {Mg.Names.has(N, S.Ref.at(t)) == True{} : Bool}, cu: {Mg.Names.cut(N, S.Ref.at(t)) == True{} : Bool}) -> {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(t)) == True{} : Bool}:
-  match lt:
-    case Pc.Live{+x, +e}:
-      %e : {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(_)) == True{} : Bool}
-      Equal.trans(Bool, Mg.Names.cut(Sn.Shuts(N), S.Ref.at(x)), Mg.Names.cut(N, S.Ref.at(x)), True{}, Sn.cut_shut(N, s, S.Ref.at(x), (%Equal.sym(U32, x, t, e) : {Mg.Names.has(N, S.Ref.at(_)) == True{} : Bool}; hk)), (%Equal.sym(U32, x, t, e) : {Mg.Names.cut(N, S.Ref.at(_)) == True{} : Bool}; cu))
-
-def leaf_unshut(-N: Mg.Names, s: Pc.Split<N>, -t: U32, lt: Pc.Live<t>, hk: {Mg.Names.has(N, S.Ref.at(t)) == True{} : Bool}, cu: {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(t)) == True{} : Bool}) -> {Mg.Names.cut(N, S.Ref.at(t)) == True{} : Bool}:
-  match lt:
-    case Pc.Live{+x, +e}:
-      %e : {Mg.Names.cut(N, S.Ref.at(_)) == True{} : Bool}
-      Equal.trans(Bool, Mg.Names.cut(N, S.Ref.at(x)), Mg.Names.cut(Sn.Shuts(N), S.Ref.at(x)), True{}, Equal.sym(Bool, Mg.Names.cut(Sn.Shuts(N), S.Ref.at(x)), Mg.Names.cut(N, S.Ref.at(x)), Sn.cut_shut(N, s, S.Ref.at(x), (%Equal.sym(U32, x, t, e) : {Mg.Names.has(N, S.Ref.at(_)) == True{} : Bool}; hk))), (%Equal.sym(U32, x, t, e) : {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(_)) == True{} : Bool}; cu))
 
 def unmeant_shut(-N: Mg.Names, +s: Pc.Split<N>, -w: Mg.Rows, -t: U32, u: Mg.Unmeant<N, w, t>, +lt: Pc.Live<t>) -> Mg.Unmeant<Sn.Shuts(N), w, t>:
   match u:
     case Mg.Unmeant.leaf{f, k3, +hk, cu}:
-      Mg.Unmeant.leaf{f, k3, Sn.has_shut(N, s, S.Ref.at(t), hk), leaf_shut(N, s, t, lt, hk, cu)}
+      Mg.Unmeant.leaf{f, k3, Sn.has_shut(N, s, S.Ref.at(t), hk), {\{Pc.Live: +x => +e => (%e : {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(_)) == True{} : Bool}; Equal.trans(Bool, Mg.Names.cut(Sn.Shuts(N), S.Ref.at(x)), Mg.Names.cut(N, S.Ref.at(x)), True{}, Sn.cut_shut(N, s, S.Ref.at(x), (%Equal.sym(U32, x, t, e) : {Mg.Names.has(N, S.Ref.at(_)) == True{} : Bool}; hk)), (%Equal.sym(U32, x, t, e) : {Mg.Names.cut(N, S.Ref.at(_)) == True{} : Bool}; cu))); \{}} : @lt2: Pc.Live<t> -> {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(t)) == True{} : Bool}}(lt)}
     case Mg.Unmeant.a{+m, +a, +b, +c, f, i, u}:
       Mg.Unmeant.a{m, a, b, c, f, i, unmeant_shut(N, s, w, a, u, Pc.Live{a, {==}})}
     case Mg.Unmeant.b{+m, +a, +b, +c, f, i, u}:
@@ -58,7 +47,7 @@ def unmeant_back(-N: Mg.Names, +s: Pc.Split<N>, -w: Mg.Rows, -t: U32, u: Mg.Unme
   match u:
     case Mg.Unmeant.leaf{f, k3, hk, cu}:
       +hn : {Mg.Names.has(N, S.Ref.at(t)) == True{} : Bool} = Sh.has_unshut(N, s, S.Ref.at(t), hk)
-      Mg.Unmeant.leaf{f, k3, hn, leaf_unshut(N, s, t, lt, hn, cu)}
+      Mg.Unmeant.leaf{f, k3, hn, {\{Pc.Live: +x => +e => (%e : {Mg.Names.cut(N, S.Ref.at(_)) == True{} : Bool}; Equal.trans(Bool, Mg.Names.cut(N, S.Ref.at(x)), Mg.Names.cut(Sn.Shuts(N), S.Ref.at(x)), True{}, Equal.sym(Bool, Mg.Names.cut(Sn.Shuts(N), S.Ref.at(x)), Mg.Names.cut(N, S.Ref.at(x)), Sn.cut_shut(N, s, S.Ref.at(x), (%Equal.sym(U32, x, t, e) : {Mg.Names.has(N, S.Ref.at(_)) == True{} : Bool}; hn))), (%Equal.sym(U32, x, t, e) : {Mg.Names.cut(Sn.Shuts(N), S.Ref.at(_)) == True{} : Bool}; cu))); \{}} : @lt2: Pc.Live<t> -> {Mg.Names.cut(N, S.Ref.at(t)) == True{} : Bool}}(lt)}
     case Mg.Unmeant.a{+m, +a, +b, +c, f, i, u}:
       Mg.Unmeant.a{m, a, b, c, f, i, unmeant_back(N, s, w, a, u, Pc.Live{a, {==}})}
     case Mg.Unmeant.b{+m, +a, +b, +c, f, i, u}:

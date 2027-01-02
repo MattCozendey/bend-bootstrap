@@ -32,18 +32,11 @@ import ./typed_subst.bend as TB
 def typed_fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, +U: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, U>, f: TD.FitsD<ds, U, T>) -> TD.TypedD<ds, G, t, T>:
   TD.TypedD.conv{U, p, f}
 
-# Contexts
-# --------
-
-# a typed term stays typed when each type of its context is replaced by one that fits it
-def typed_ctx(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -D: List<&2, Bk.Term>, +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, G, t, T>, w: TB.CtxFits<ds, D, G>) -> TD.TypedD<ds, D, t, T>:
-  %Equal.sym(Bk.Term, t, Ev.Term.subst(t, Nil{}, 0n), Sb.subst_nil(t, 0n)) : TD.TypedD<ds, D, _, T>
-  %Equal.sym(Bk.Term, T, Ev.Term.subst(T, Nil{}, 0n), Sb.subst_nil(T, 0n)) : TD.TypedD<ds, D, Ev.Term.subst(t, Nil{}, 0n), _>
-  TB.typed_subst(ds, G, t, T, p, Nil{}, 0n, D, TB.Sub.nil{{==}, {==}, w})
-
 # the innermost type of the context, replaced by one that converts with it
 def typed_ctx_conv(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +A: Bk.Term, +B: Bk.Term, +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Con{A, G}, t, T>, c: TD.ConvD<ds, A, B>) -> TD.TypedD<ds, Con{B, G}, t, T>:
-  typed_ctx(ds, Con{A, G}, Con{B, G}, t, T, p, TB.CtxFits.con{B, A, G, G, TD.FitsD.conv{TD.ConvD.sym(ds, A, B, c)}, TB.CtxFits.same{{==}}, {==}, {==}})
+  %Equal.sym(Bk.Term, t, Ev.Term.subst(t, Nil{}, 0n), Sb.subst_nil(t, 0n)) : TD.TypedD<ds, Con{B, G}, _, T>
+  %Equal.sym(Bk.Term, T, Ev.Term.subst(T, Nil{}, 0n), Sb.subst_nil(T, 0n)) : TD.TypedD<ds, Con{B, G}, Ev.Term.subst(t, Nil{}, 0n), _>
+  TB.typed_subst(ds, Con{A, G}, t, T, p, Nil{}, 0n, Con{B, G}, TB.Sub.nil{{==}, {==}, TB.CtxFits.con{B, A, G, G, TD.FitsD.conv{TD.ConvD.sym(ds, A, B, c)}, TB.CtxFits.same{{==}}, {==}, {==}}})
 
 # or by what it reduces to (Lean: ctx_par)
 def typed_ctx_pars(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +A: Bk.Term, +B: Bk.Term, +t: Bk.Term, +T: Bk.Term, p: TD.TypedD<ds, Con{A, G}, t, T>, r: Th.Pars<ds, A, B>) -> TD.TypedD<ds, Con{B, G}, t, T>:
@@ -86,17 +79,11 @@ def typed_lam(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +p: Bk.
 def under_one(+P: Bk.Term, +x: Bk.Term) -> {Ev.Term.subst(Ev.Term.shift(P, 1n, 1n), [x], 1n) == P : Bk.Term}:
   Equal.sym(Bk.Term, P, Ev.Term.subst(Ev.Term.shift(P, 1n, 1n), [x], 1n), Equal.trans(Bk.Term, P, Ev.Term.shift(P, 0n, 1n), Ev.Term.subst(Ev.Term.shift(P, 1n, 1n), [x], 1n), Sb.shift_zero(P, 1n), MS.unshift_at(P, 0n, 0n, 1n, x)))
 
-# room for two, and two terms put in for them
-def under_two(+P: Bk.Term, +a: Bk.Term, +b: Bk.Term) -> {Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [b, a], 1n) == P : Bk.Term}:
-  %Equal.sym(Bk.Term, Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [b, a], 1n), Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [a], 2n), [b], 1n), Sb.subst_inst.at(Ev.Term.shift(P, 2n, 1n), [a], b, 1n)) : {_ == P : Bk.Term}
-  %MS.unshift_at(P, 1n, 0n, 1n, a) : {Ev.Term.subst(_, [b], 1n) == P : Bk.Term}
-  under_one(P, b)
-
 # the motive of a pair match at the two parts of a pair is the motive at the pair (Lean: split_inst)
 def split_inst(+r: Bk.Quan, +P: Bk.Term, +a: Bk.Term, +b: Bk.Term) -> {Ev.Term.inst(Ev.Term.subst(Th.Term.at_pair(r, P), [a], 1n), b) == Ev.Term.inst(P, Bk.Term.Tup{r, a, b}) : Bk.Term}:
   %Sb.subst_inst.at(Th.Term.at_pair(r, P), [a], b, 0n) : {_ == Ev.Term.inst(P, Bk.Term.Tup{r, a, b}) : Bk.Term}
   %Equal.sym(Bk.Term, Ev.Term.subst(Th.Term.at_pair(r, P), [b, a], 0n), Ev.Term.inst(Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [b, a], 1n), Bk.Term.Tup{r, a, b}), MS.inst_subst(Ev.Term.shift(P, 2n, 1n), Bk.Term.Tup{r, Bk.Term.Var{1n}, Bk.Term.Var{0n}}, [b, a], 0n)) : {_ == Ev.Term.inst(P, Bk.Term.Tup{r, a, b}) : Bk.Term}
-  Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.inst(s, Bk.Term.Tup{r, a, b}), Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [b, a], 1n), P, under_two(P, a, b))
+  Equal.cong(Bk.Term, Bk.Term, s => Ev.Term.inst(s, Bk.Term.Tup{r, a, b}), Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [b, a], 1n), P, (%Equal.sym(Bk.Term, Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [b, a], 1n), Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(P, 2n, 1n), [a], 2n), [b], 1n), Sb.subst_inst.at(Ev.Term.shift(P, 2n, 1n), [a], b, 1n)) : {_ == P : Bk.Term}; %MS.unshift_at(P, 1n, 0n, 1n, a) : {Ev.Term.subst(_, [b], 1n) == P : Bk.Term}; under_one(P, b)))
 
 # the motive B at a pair of X and a new variable, and then Y for the variable
 def pair_inst(+r: Bk.Quan, +B: Bk.Term, +X: Bk.Term, +Y: Bk.Term) -> {Ev.Term.inst(Ev.Term.inst(Ev.Term.shift(B, 1n, 1n), Bk.Term.Tup{r, Th.Term.up(X), Bk.Term.Var{0n}}), Y) == Ev.Term.inst(B, Bk.Term.Tup{r, X, Y}) : Bk.Term}:

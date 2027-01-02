@@ -12,6 +12,7 @@ import ./lane.bend as L
 import ./steps.bend as Sp
 import ./facts.bend as F
 import ./exp.bend as X
+import ../../../../Shared/proofs/split.bend as By
 
 # From one block to the next
 # ==========================
@@ -75,17 +76,8 @@ def jump(+f: F.Fix, +l: U32, t: Tt.Tail, +vs: List<&2, U32>, +m: Mm.Buffers, +r:
             x => ds => L.Goes(r, F.Fix.c(f), F.Fix.t(f), x, ds), F.Fix.t(f))
         next(vt)(l)(vals)(bs)(left)(env)(le)
 
-def branch.go(left: Nat, +f: F.Fix, +to: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat, +vt: F.Vals(), +b: U32, +vals: F.Vals(), +bs: Mm.Buffers,
-  +env: X.Env(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, Nil{}, Nil{}, vals, bs), +le: L.Le(1n+r, left), next: Jump(f, to, vs, m, r)) ->
-  X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, left, bs):
-  match left:
-    case 0n:
-      T.clash(X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
-    case 1n++p:
-      next(vt)(b)(Sx.Term.branch{to})(vals)(bs)(p)(env)(le)
-
 def goto(+f: F.Fix, +to: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat, next: Jump(f, to, vs, m, r)) -> Then(f, Tt.Tail.goto(to), vs, m, 1n+r):
-  vt => b => vals => bs => left => env => le => branch.go(left, f, to, vs, m, r, vt, b, vals, bs, env, le, next)
+  vt => b => vals => bs => left => env => le => By.nat(left, left2 => @+le2: L.Le(1n+r, left2) -> X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, left2, bs), +le2 => T.clash(X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le2)), +p => +le2 => next(vt)(b)(Sx.Term.branch{to})(vals)(bs)(p)(env)(le2))(le)
 
 def env.drop(-w: X.Here, -ks: List<&2, U32>, -xs: List<&2, Sx.Val>, -vals: F.Vals(), -bs: Mm.Buffers, -i: U32, -x: Sx.Val, h: X.Env(w, Con{i, ks}, Con{x, xs}, vals, bs)) ->
   X.Env(w, ks, xs, vals, bs):

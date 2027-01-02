@@ -50,9 +50,6 @@ def wants.start(hs: List<&2, Nt.Home>, +r: List<&2, Bd.Want>, -qs: List<&2, H.It
       (a, b) = s
       wants.start(rest, Con{Bd.Want{x, None{}}, r}, qs, ss, b, (a, k))
 
-def start.ok(-T: Data, +ss: List<&2, Nt.Home>, +st: T, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, i: I(st, Nil{})) -> G.Between(T, Bui.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Bui.Seen), 0n, Nil{}, st}, ss, obj, I, Nil{}):
-  ({==}, ({==}, ({==}, (i, (Unit{}, (Unit{}, (wants.start(ss, Nil{}, Nil{}, ss, S.sub.refl(ss), Unit{}), (S.covers.new(ss, ss, None{}, Nil{}, Nil{}, Nil{}, obj, S.sub.refl(ss)), Unit{}))))))))
-
 def done.ok(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>, d: Boo.True(G.Walk.is_done(T, w)), b: G.Between(T, w, ss, obj, I, qs)) -> Ended(T, w, ss, obj, I, qs):
   match w:
     case Bui.Walk{Nil{}, _, _, _, _}:
@@ -60,12 +57,6 @@ def done.ok(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> M
       (e1, (e2, (e3, (i, (io, (cs, cl))))))
     case Bui.Walk{Con{_, _}, _, _, _, _}:
       K.ff(Ended(T, w, ss, obj, I, qs), d)
-
-def between.items(-T: Data, w: Bui.Walk<T>, -ss: List<&2, Nt.Home>, -obj: Nt.Home -> Maybe<&2, Ob.Obj>, -I: T -> List<&2, H.Item> -> Data, -qs: List<&2, H.Item>, b: G.Between(T, w, ss, obj, I, qs)) -> S.Items.ok(qs, ss, obj):
-  match w:
-    case Bui.Walk{_, _, _, _, _}:
-      (_, (_, (_, (_, (io, _))))) = b
-      io
 
 # after more rounds than homes can come, the walk is at its end
 def end.if(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
@@ -77,7 +68,7 @@ def end.if(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie
     case False{}:
       Empty.absurd(Walked(T, w, ss, g => obj(x, g), I), no.le(Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)),
         G.le.trans(1n+Nat.add(Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), List.length(&2, H.Item, qs), Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), l,
-          E.ok.few(~X, ~obj, ~dom, ~kn, qs, x, ss, between.items(T, w, ss, g => obj(x, g), I, qs, b)))))
+          E.ok.few(~X, ~obj, ~dom, ~kn, qs, x, ss, {\{Bui.Walk: _ => _ => _ => _ => _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: io => _ => io; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @w2: Bui.Walk<T> -> @b2: G.Between(T, w2, ss, g => obj(x, g), I, qs) -> S.Items.ok(qs, ss, g => obj(x, g))}(w, b)))))
 
 def end.ok(~X: Data, ~obj: X -> Nt.Home -> Maybe<&2, Ob.Obj>, ~dom: X -> Nm.Trie<Bk.Def>, ~kn: @+x: X -> @+h: Nt.Home -> Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   -T: Data, +w: Bui.Walk<T>, +x: X, +ss: List<&2, Nt.Home>, -I: T -> List<&2, H.Item> -> Data, h: G.Went(T, w, Nat.add(1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), 0n), ss, g => obj(x, g), I)) -> Walked(T, w, ss, g => obj(x, g), I):
@@ -91,4 +82,4 @@ def walk.ok(~X: Data, ~T: Data, ~get: T -> Nt.Home -> Bui.Got<T>, ~I: X -> T -> 
   ~kn: @+x: X -> @+h: Nt.Home -> Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, Ob.Obj, obj(x, h))), Bp.Home.is_known(h, dom(x)))),
   +x: X, +ss: List<&2, Nt.Home>, +st: T, i: I(x, st, Nil{})) -> Walked(T, Bui.Program.walk(~T, ~get, dom(x), ss, st), ss, g => obj(x, g), s => q => I(x, s, q)):
   end.ok(~X, ~obj, ~dom, ~kn, T, Bui.Program.walk(~T, ~get, dom(x), ss, st), x, ss, s => q => I(x, s, q),
-    G.go.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), Bui.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Bui.Seen), 0n, Nil{}, st}, x, ss, Nil{}, start.ok(T, ss, st, g => obj(x, g), s => q => I(x, s, q), i), 0n, {==}))
+    G.go.ok(~X, ~T, ~get, ~I, ~obj, ~dom, ~ok, ~kn, 1n+Nat.mul(3n, Bd.Trie.size(Bk.Def, dom(x), 0n)), Bui.Walk{Bd.Homes.wants(ss, None{}, Nil{}), Lk.Homes.none(Bui.Seen), 0n, Nil{}, st}, x, ss, Nil{}, ({==}, ({==}, ({==}, (i, (Unit{}, (Unit{}, (wants.start(ss, Nil{}, Nil{}, ss, S.sub.refl(ss), Unit{}), (S.covers.new(ss, ss, None{}, Nil{}, Nil{}, Nil{}, g => obj(x, g), S.sub.refl(ss)), Unit{})))))))), 0n, {==}))

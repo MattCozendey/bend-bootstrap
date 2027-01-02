@@ -44,41 +44,32 @@ def built.imm(clo: Bool, -E: D.Env, -u: Fl.Val, -v: Cd.Val, c: {clo == False{} :
 def Shown(-at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -E: D.Env, -env: Fl.Val, -v: Cd.Val) -> Data:
   R.P2(R.Built(at, nd, E, env, v), R.Picked(at, nd, env))
 
-def shown.norm(at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, -a: Fl.Atom, -E: D.Env, -env: Fl.Val, -v: Cd.Val, c: {R.Node.is_closure(nd) == False{} : Bool}, h: R.Built(at, nd, E, env, v)) -> Shown(at, Dr.Node.norm{a}, E, env, v):
-  match at:
-    case None{}:
-      (Unit{}, Unit{})
-    case Some{Fl.Atom.loc{_}}:
-      (h, Unit{})
-    case Some{Fl.Atom.imm{+u}}:
-      (built.imm(R.Node.is_closure(nd), E, u, v, c, h), Unit{})
-
-def shown.view(at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, -k: List<&2, Word(8n)>, -as: List<&2, Dr.Sym>, -E: D.Env, -env: Fl.Val, -v: Cd.Val, c: {R.Node.is_closure(nd) == False{} : Bool}, h: R.Built(at, nd, E, env, v)) -> Shown(at, Dr.Node.view{k, as}, E, env, v):
-  match at:
-    case None{}:
-      (Unit{}, Unit{})
-    case Some{Fl.Atom.loc{_}}:
-      (h, Unit{})
-    case Some{Fl.Atom.imm{+u}}:
-      (built.imm(R.Node.is_closure(nd), E, u, v, c, h), Unit{})
-
-def shown.two(at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, -l: Dr.Sym, -a: Dr.Sym, -b: Dr.Sym, -E: D.Env, -env: Fl.Val, -v: Cd.Val, c: {R.Node.is_closure(nd) == False{} : Bool}, h: R.Built(at, nd, E, env, v)) -> Shown(at, Dr.Node.two{l, a, b}, E, env, v):
-  match at:
-    case None{}:
-      (Unit{}, Unit{})
-    case Some{Fl.Atom.loc{_}}:
-      (h, Unit{})
-    case Some{Fl.Atom.imm{+u}}:
-      (built.imm(R.Node.is_closure(nd), E, u, v, c, h), Unit{})
-
 def shown(nd2: Dr.Node, +at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, -E: D.Env, -env: Fl.Val, -v: Cd.Val, n: R.True(Node.is_view(nd2)), +c: {R.Node.is_closure(nd) == False{} : Bool}, +h: R.Built(at, nd, E, env, v)) -> Shown(at, nd2, E, env, v):
   match nd2:
     case Dr.Node.norm{a}:
-      shown.norm(at, nd, a, E, env, v, c, h)
+      match at:
+        case None{}:
+          (Unit{}, Unit{})
+        case Some{Fl.Atom.loc{_}}:
+          (h, Unit{})
+        case Some{Fl.Atom.imm{+u}}:
+          (built.imm(R.Node.is_closure(nd), E, u, v, c, h), Unit{})
     case Dr.Node.view{k, as}:
-      shown.view(at, nd, k, as, E, env, v, c, h)
+      match at:
+        case None{}:
+          (Unit{}, Unit{})
+        case Some{Fl.Atom.loc{_}}:
+          (h, Unit{})
+        case Some{Fl.Atom.imm{+u2}}:
+          (built.imm(R.Node.is_closure(nd), E, u2, v, c, h), Unit{})
     case Dr.Node.two{l, a, b}:
-      shown.two(at, nd, l, a, b, E, env, v, c, h)
+      match at:
+        case None{}:
+          (Unit{}, Unit{})
+        case Some{Fl.Atom.loc{_}}:
+          (h, Unit{})
+        case Some{Fl.Atom.imm{+u3}}:
+          (built.imm(R.Node.is_closure(nd), E, u3, v, c, h), Unit{})
     case Dr.Node.any{}:
       K.ff(Shown(at, nd2, E, env, v), n)
     case Dr.Node.tup{_, _, _}:
@@ -106,11 +97,6 @@ def shown(nd2: Dr.Node, +at: Maybe<&2, Fl.Atom>, +nd: Dr.Node, -E: D.Env, -env: 
     case Dr.Node.pick{_, _, _, _, _}:
       K.ff(Shown(at, nd2, E, env, v), n)
 
-def with.of(-at: Maybe<&2, Fl.Atom>, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, a: R.True(Ks.Val.is_clean(v)), b: Shown(at, nd, R.Cx.env(x), env, v),
-  k: R.Known(nd, R.Cx.env(x), env, r, v), s: R.Sorted(so, at, x, i, env, v), u: R.Up(up, r)) -> R.EntOk(Dr.Ent{at, nd, so, up}, x, i, env, r, v):
-  (b1, w) = b
-  (a, (b1, (k, (s, (u, w)))))
-
 # the entry e with the node nd2, when names stand for more, and the code has bound more
 # values
 def with.ok(e: Dr.Ent, +nd2: Dr.Node, +x: R.Cx, -i: Nat, +env: Fl.Val, +env2: Fl.Val, +m: K.More(env, env2), +p: D.Rho(), +q: D.Rho(), +l: L.Less(p, q), -v: Cd.Val, h: R.EntOk(e, x, i, env, p, v),
@@ -118,7 +104,7 @@ def with.ok(e: Dr.Ent, +nd2: Dr.Node, +x: R.Cx, -i: Nat, +env: Fl.Val, +env2: Fl
   match e:
     case Dr.Ent{+at, +nd, so, up}:
       (a, (b, (_, (s, (u, _))))) = h
-      with.of(at, nd2, so, up, x, i, env2, q, v, a, shown(nd2, at, nd, R.Cx.env(x), env2, v, n, c, N.built.grow(at, nd, R.Cx.env(x), env, env2, m, v, b)), k, N.sorted.grow(so, at, x, i, env, env2, m, v, s), N.up.less(up, p, q, l, u))
+      {\{Tuple: b1 => w => (a, (b1, (k, (N.sorted.grow(so, at, x, i, env, env2, m, v, s), (N.up.less(up, p, q, l, u), w))))); \{}} : @b2: Shown(at, nd2, R.Cx.env(x), env2, v) -> R.EntOk(Dr.Ent{at, nd2, so, up}, x, i, env2, q, v)}(shown(nd2, at, nd, R.Cx.env(x), env2, v, n, c, N.built.grow(at, nd, R.Cx.env(x), env, env2, m, v, b)))
 
 # Constants
 # ---------

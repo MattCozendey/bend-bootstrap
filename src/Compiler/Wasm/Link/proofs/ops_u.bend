@@ -22,6 +22,7 @@ import ./sim_op.bend as Op
 import ./good.bend as Go
 import ../../../../Shared/proofs/word.bend as W
 import ./ops_tag.bend as Ot
+import ../../../../Shared/proofs/split.bend as By
 
 # Numbers of the bit
 # ------------------
@@ -40,11 +41,6 @@ def KM(u: Bool) -> U32:
       4294967295
     case False{}:
       4294967231
-
-def or.ones(x: U32) -> {U32.or(x, 4294967295) == 4294967295 : U32}:
-  match x:
-    case U32{+w}:
-      Equal.cong(Word(32n), U32, y => U32{y}, Word.or(32n, w, W.ones(32n)), W.ones(32n), Tg.ones.or(32n, w))
 
 # Flags of a pointer
 # ------------------
@@ -901,17 +897,6 @@ def sound.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums, so: Re.Sound(n, x)) -> Re.Sound
     case Nt.Wd.flat{_, _}:
       so
 
-def arr.lw(+a: Nat, +s: Nat, +k: Nat, b: Bool, u: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.arr{a, s, k, b}) == Re.Lw(n, Nt.Wd.arr{a, s, k, u}) : U32}:
-  match b u:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
 def lw.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.with_u(x, b)) == Re.Lw(n, x) : U32}:
   match x:
     case Nt.Wd.ptr{+t, +d, +a, +u}:
@@ -939,7 +924,7 @@ def lw.same(+x: Nt.Wd, +b: Bool, +n: Nu.Nums) -> {Re.Lw(n, Nt.Wd.with_u(x, b)) =
     case Nt.Wd.exp{_}:
       {==}
     case Nt.Wd.arr{+a, +s, +k, +u}:
-      arr.lw(a, s, k, b, u, n)
+      By.bool(b, b2 => {Re.Lw(n, Nt.Wd.arr{a, s, k, b2}) == Re.Lw(n, Nt.Wd.arr{a, s, k, u}) : U32}, By.bool(u, u2 => {Re.Lw(n, Nt.Wd.arr{a, s, k, True{}}) == Re.Lw(n, Nt.Wd.arr{a, s, k, u2}) : U32}, {==}, {==}), By.bool(u, u2 => {Re.Lw(n, Nt.Wd.arr{a, s, k, False{}}) == Re.Lw(n, Nt.Wd.arr{a, s, k, u2}) : U32}, {==}, {==}))
     case Nt.Wd.none{}:
       {==}
     case Nt.Wd.hdr{_, _}:
@@ -1167,53 +1152,6 @@ def hi.set(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +r: {Nt.Wd.h
   %kind.same(x, True{}, n) : {Em.Hi(_, Lk.Wd.flags(Nt.Wd.with_u(x, True{}))) == Re.Hi(n, Nt.Wd.with_u(x, True{})) : U32}
   Equal.sym(U32, Re.Hi(n, Nt.Wd.with_u(x, True{})), Em.Hi(Lk.Wd.kind(n, Nt.Wd.with_u(x, True{})), Lk.Wd.flags(Nt.Wd.with_u(x, True{}))), Lk.hi(Nt.Wd.with_u(x, True{}), n, tagged.u(x, True{}, v)))
 
-def hi.bit(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.and(Re.Hi(n, x), 64) == B64(Nt.Wd.u(x)) : U32}:
-  %Equal.sym(U32, Re.Hi(n, x), Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Lk.hi(x, n, tagged(x, v))) : {U32.and(_, 64) == B64(Nt.Wd.u(x)) : U32}
-  %Equal.sym(U32, U32.and(Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), 64), U32.and(Lk.Wd.flags(x), 64), Tg.mask(Lk.Wd.kind(n, x), Lk.Wd.flags(x), 64, Lk.few(x, n, m, o), Lk.seven(x, n, o), {==})) : {_ == B64(Nt.Wd.u(x)) : U32}
-  flags.bit(x, n, o, v)
-
-def hi.keep(+x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.or(Re.Hi(n, x), 4294967231) == KM(Nt.Wd.u(x)) : U32}:
-  %Equal.sym(U32, Re.Hi(n, x), Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), Lk.hi(x, n, tagged(x, v))) : {U32.or(_, 4294967231) == KM(Nt.Wd.u(x)) : U32}
-  %Equal.sym(U32, U32.or(Em.Hi(Lk.Wd.kind(n, x), Lk.Wd.flags(x)), 4294967231), U32.or(Lk.Wd.flags(x), 4294967231), Tg.orm(Lk.Wd.kind(n, x), Lk.Wd.flags(x), Lk.few(x, n, m, o), Lk.seven(x, n, o))) : {_ == KM(Nt.Wd.u(x)) : U32}
-  flags.keep(x, n, o, v)
-
-# with the bit b of a second word
-
-def keep.hi(b: Bool, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +v: {Nt.Wd.is_value(x) == True{} : Bool}) -> {U32.and(Re.Hi(n, x), KM(b)) == Re.Hi(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), b))) : U32}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, Bool.and(Nt.Wd.u(x), b), Nt.Wd.u(x), K.and.t(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
-      %Equal.sym(Nt.Wd, Nt.Wd.with_u(x, Nt.Wd.u(x)), x, same(x)) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, _) : U32}
-      H.u32.and.ones(Re.Hi(n, x))
-    case False{}:
-      %Equal.sym(Bool, Bool.and(Nt.Wd.u(x), b), b, K.and.f(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967231) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
-      hi.clear(x, n, m, o, v)
-
-def own.hi(b: Bool, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), +r: {Nt.Wd.has_room(x) == True{} : Bool}) -> {U32.or(Re.Hi(n, x), B64(b)) == Re.Hi(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), b))) : U32}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, Bool.or(Nt.Wd.u(x), b), b, K.or.t(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 64) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
-      hi.set(x, n, m, o, r)
-    case False{}:
-      %Equal.sym(Bool, Bool.or(Nt.Wd.u(x), b), Nt.Wd.u(x), K.or.f(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}
-      %Equal.sym(Nt.Wd, Nt.Wd.with_u(x, Nt.Wd.u(x)), x, same(x)) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, _) : U32}
-      H.u32.or.zero(Re.Hi(n, x))
-
-# The code
-# --------
-
-def share.code(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.share{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, U32.and(hx, 4294967231), U32.and(lx, 4294967295), st):
-  Pc.frag(p, Em.Op.fin(Nt.Op.share{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.mask{C.Mask.no_u{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{U32.and(hx, 4294967231), U32.and(lx, 4294967295)}, st}, h, l, r, {==}, {==})
-
-def fresh.code(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.fresh{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, U32.or(hx, 64), U32.or(lx, 0), st):
-  Pc.frag(p, Em.Op.fin(Nt.Op.fresh{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{64, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hx, lx}, st}, h, l, Con{Fg.El.w{U32.or(hx, 64), U32.or(lx, 0)}, st}, h, l, r, {==}, {==})
-
-def keep.code(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, U32.and(hx, U32.or(hy, 4294967231)), U32.and(lx, U32.or(ly, 4294967295)), st):
-  Pc.frag(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.mask{C.Mask.no_u{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, Con{Fg.El.w{U32.and(hx, U32.or(hy, 4294967231)), U32.and(lx, U32.or(ly, 4294967295))}, st}, h, l, r, {==}, {==})
-
-def own.code(+p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p)) -> Op.Gives(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, U32.or(hx, U32.and(hy, 64)), U32.or(lx, U32.and(ly, 0)), st):
-  Pc.frag(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{64, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, Con{Fg.El.w{U32.or(hx, U32.and(hy, 64)), U32.or(lx, U32.and(ly, 0))}, st}, h, l, r, {==}, {==})
-
 # The operations
 # --------------
 
@@ -1222,16 +1160,14 @@ def share.of(+x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +
   +n = Pc.Pl.n(p)
     Go.one(x0 => y0 => Go.Good(p, Em.Op.fin(Nt.Op.share{}, Pc.Pl.t(p), ps), Con{Fg.El.w{x0, y0}, st}, h, l, ps, Nt.Wd.with_u(x, False{}), st), hx, lx, Re.Hi(n, x), Re.Lw(n, x), q,
       Go.with(p, Em.Op.fin(Nt.Op.share{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}, h, l, ps, st, Nt.Wd.with_u(x, False{}), U32.and(Re.Hi(n, x), 4294967231), U32.and(Re.Lw(n, x), 4294967295), (f, sound.same(x, False{}, n, K.p2.snd({Nt.Wd.fit(x) == Some{x} : Maybe<&2, Nt.Wd>}, Re.Sound(n, x), o))), hi.clear(x, n, m, o, v), Equal.trans(U32, U32.and(Re.Lw(n, x), 4294967295), Re.Lw(n, x), Re.Lw(n, Nt.Wd.with_u(x, False{})), H.u32.and.ones(Re.Lw(n, x)), Equal.sym(U32, Re.Lw(n, Nt.Wd.with_u(x, False{})), Re.Lw(n, x), lw.same(x, False{}, n))),
-        share.code(p, ps, Re.Hi(n, x), Re.Lw(n, x), st, h, l, r)))
-
+        Pc.frag(p, Em.Op.fin(Nt.Op.share{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.mask{C.Mask.no_u{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}, h, l, Con{Fg.El.w{U32.and(Re.Hi(n, x), 4294967231), U32.and(Re.Lw(n, x), 4294967295)}, st}, h, l, r, {==}, {==})))
 
 def fresh.of(+x: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +f: {Nt.Wd.fit(Nt.Wd.with_u(x, True{})) == Some{Nt.Wd.with_u(x, True{})} : Maybe<&2, Nt.Wd>}, +c: {Nt.Wd.has_room(x) == True{} : Bool}, wh: Re.Whole(Pc.Pl.n(p), x, hx, lx)) -> Go.Good(p, Em.Op.fin(Nt.Op.fresh{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, Nt.Wd.with_u(x, True{}), st):
   (+o, +q) = wh
   +n = Pc.Pl.n(p)
     Go.one(x0 => y0 => Go.Good(p, Em.Op.fin(Nt.Op.fresh{}, Pc.Pl.t(p), ps), Con{Fg.El.w{x0, y0}, st}, h, l, ps, Nt.Wd.with_u(x, True{}), st), hx, lx, Re.Hi(n, x), Re.Lw(n, x), q,
       Go.with(p, Em.Op.fin(Nt.Op.fresh{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}, h, l, ps, st, Nt.Wd.with_u(x, True{}), U32.or(Re.Hi(n, x), 64), U32.or(Re.Lw(n, x), 0), (f, sound.same(x, True{}, n, K.p2.snd({Nt.Wd.fit(x) == Some{x} : Maybe<&2, Nt.Wd>}, Re.Sound(n, x), o))), hi.set(x, n, m, o, c), Equal.trans(U32, U32.or(Re.Lw(n, x), 0), Re.Lw(n, x), Re.Lw(n, Nt.Wd.with_u(x, True{})), H.u32.or.zero(Re.Lw(n, x)), Equal.sym(U32, Re.Lw(n, Nt.Wd.with_u(x, True{})), Re.Lw(n, x), lw.same(x, True{}, n))),
-        fresh.code(p, ps, Re.Hi(n, x), Re.Lw(n, x), st, h, l, r)))
-
+        Pc.frag(p, Em.Op.fin(Nt.Op.fresh{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{64, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}, h, l, Con{Fg.El.w{U32.or(Re.Hi(n, x), 64), U32.or(Re.Lw(n, x), 0)}, st}, h, l, r, {==}, {==})))
 
 def keep.of(+x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +f: {Nt.Wd.fit(Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))) == Some{Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))} : Maybe<&2, Nt.Wd>}, +vx: {Nt.Wd.is_value(x) == True{} : Bool}, +vy: {Nt.Wd.is_value(y) == True{} : Bool}, wx: Re.Whole(Pc.Pl.n(p), x, hx, lx), wy: Re.Whole(Pc.Pl.n(p), y, hy, ly)) -> Go.Good(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y))), st):
   (+ox, +qx) = wx
@@ -1239,9 +1175,8 @@ def keep.of(+x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +
   +n = Pc.Pl.n(p)
     Go.one(x0 => y0 => Go.Good(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{x0, y0}, st}}, h, l, ps, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y))), st), hx, lx, Re.Hi(n, x), Re.Lw(n, x), qx,
       Go.one(x0 => y0 => Go.Good(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), Con{Fg.El.w{x0, y0}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, ps, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y))), st), hy, ly, Re.Hi(n, y), Re.Lw(n, y), qy,
-        Go.with(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Re.Hi(n, y), Re.Lw(n, y)}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, ps, st, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y))), U32.and(Re.Hi(n, x), U32.or(Re.Hi(n, y), 4294967231)), U32.and(Re.Lw(n, x), U32.or(Re.Lw(n, y), 4294967295)), (f, sound.same(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)), n, K.p2.snd({Nt.Wd.fit(x) == Some{x} : Maybe<&2, Nt.Wd>}, Re.Sound(n, x), ox))), (%Equal.sym(U32, U32.or(Re.Hi(n, y), 4294967231), KM(Nt.Wd.u(y)), hi.keep(y, n, m, oy, vy)) : {U32.and(Re.Hi(n, x), _) == Re.Hi(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; keep.hi(Nt.Wd.u(y), x, n, m, ox, vx)), (%Equal.sym(U32, U32.or(Re.Lw(n, y), 4294967295), 4294967295, or.ones(Re.Lw(n, y))) : {U32.and(Re.Lw(n, x), _) == Re.Lw(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; Equal.trans(U32, U32.and(Re.Lw(n, x), 4294967295), Re.Lw(n, x), Re.Lw(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))), H.u32.and.ones(Re.Lw(n, x)), Equal.sym(U32, Re.Lw(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))), Re.Lw(n, x), lw.same(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)), n)))),
-          keep.code(p, ps, Re.Hi(n, x), Re.Lw(n, x), Re.Hi(n, y), Re.Lw(n, y), st, h, l, r))))
-
+        Go.with(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Re.Hi(n, y), Re.Lw(n, y)}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, ps, st, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y))), U32.and(Re.Hi(n, x), U32.or(Re.Hi(n, y), 4294967231)), U32.and(Re.Lw(n, x), U32.or(Re.Lw(n, y), 4294967295)), (f, sound.same(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)), n, K.p2.snd({Nt.Wd.fit(x) == Some{x} : Maybe<&2, Nt.Wd>}, Re.Sound(n, x), ox))), (%Equal.sym(U32, U32.or(Re.Hi(n, y), 4294967231), KM(Nt.Wd.u(y)), (%Equal.sym(U32, Re.Hi(n, y), Em.Hi(Lk.Wd.kind(n, y), Lk.Wd.flags(y)), Lk.hi(y, n, tagged(y, vy))) : {U32.or(_, 4294967231) == KM(Nt.Wd.u(y)) : U32}; %Equal.sym(U32, U32.or(Em.Hi(Lk.Wd.kind(n, y), Lk.Wd.flags(y)), 4294967231), U32.or(Lk.Wd.flags(y), 4294967231), Tg.orm(Lk.Wd.kind(n, y), Lk.Wd.flags(y), Lk.few(y, n, m, oy), Lk.seven(y, n, oy))) : {_ == KM(Nt.Wd.u(y)) : U32}; flags.keep(y, n, oy, vy))) : {U32.and(Re.Hi(n, x), _) == Re.Hi(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; By.bool(Nt.Wd.u(y), b => {U32.and(Re.Hi(n, x), KM(b)) == Re.Hi(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), b))) : U32}, (%Equal.sym(Bool, Bool.and(Nt.Wd.u(x), True{}), Nt.Wd.u(x), K.and.t(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}; %Equal.sym(Nt.Wd, Nt.Wd.with_u(x, Nt.Wd.u(x)), x, same(x)) : {U32.and(Re.Hi(n, x), 4294967295) == Re.Hi(n, _) : U32}; H.u32.and.ones(Re.Hi(n, x))), (%Equal.sym(Bool, Bool.and(Nt.Wd.u(x), False{}), False{}, K.and.f(Nt.Wd.u(x))) : {U32.and(Re.Hi(n, x), 4294967231) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}; hi.clear(x, n, m, ox, vx)))), (%Equal.sym(U32, U32.or(Re.Lw(n, y), 4294967295), 4294967295, {\{U32: +w => Equal.cong(Word(32n), U32, y2 => U32{y2}, Word.or(32n, w, W.ones(32n)), W.ones(32n), Tg.ones.or(32n, w)); \{}} : @x2: U32 -> {U32.or(x2, 4294967295) == 4294967295 : U32}}(Re.Lw(n, y))) : {U32.and(Re.Lw(n, x), _) == Re.Lw(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; Equal.trans(U32, U32.and(Re.Lw(n, x), 4294967295), Re.Lw(n, x), Re.Lw(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))), H.u32.and.ones(Re.Lw(n, x)), Equal.sym(U32, Re.Lw(n, Nt.Wd.with_u(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)))), Re.Lw(n, x), lw.same(x, Bool.and(Nt.Wd.u(x), Nt.Wd.u(y)), n)))),
+          Pc.frag(p, Em.Op.fin(Nt.Op.keep{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.mask{C.Mask.no_u{}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}], Con{Fg.El.w{Re.Hi(n, y), Re.Lw(n, y)}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, Con{Fg.El.w{U32.and(Re.Hi(n, x), U32.or(Re.Hi(n, y), 4294967231)), U32.and(Re.Lw(n, x), U32.or(Re.Lw(n, y), 4294967295))}, st}, h, l, r, {==}, {==}))))
 
 def own.of(+x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +hy: U32, +ly: U32, +st: Pc.Els(), +h: U32, +l: U32, +r: Pc.Ready(p), +m: Nu.Made(Pc.Pl.n(p)), +f: {Nt.Wd.fit(Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))) == Some{Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))} : Maybe<&2, Nt.Wd>}, +cx: {Nt.Wd.has_room(x) == True{} : Bool}, +vy: {Nt.Wd.is_value(y) == True{} : Bool}, wx: Re.Whole(Pc.Pl.n(p), x, hx, lx), wy: Re.Whole(Pc.Pl.n(p), y, hy, ly)) -> Go.Good(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{hx, lx}, st}}, h, l, ps, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y))), st):
   (+ox, +qx) = wx
@@ -1249,7 +1184,6 @@ def own.of(+x: Nt.Wd, +y: Nt.Wd, +p: Pc.Pl, +ps: Pc.Is(), +hx: U32, +lx: U32, +h
   +n = Pc.Pl.n(p)
     Go.one(x0 => y0 => Go.Good(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), Con{Fg.El.w{hy, ly}, Con{Fg.El.w{x0, y0}, st}}, h, l, ps, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y))), st), hx, lx, Re.Hi(n, x), Re.Lw(n, x), qx,
       Go.one(x0 => y0 => Go.Good(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), Con{Fg.El.w{x0, y0}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, ps, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y))), st), hy, ly, Re.Hi(n, y), Re.Lw(n, y), qy,
-        Go.with(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Re.Hi(n, y), Re.Lw(n, y)}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, ps, st, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y))), U32.or(Re.Hi(n, x), U32.and(Re.Hi(n, y), 64)), U32.or(Re.Lw(n, x), U32.and(Re.Lw(n, y), 0)), (f, sound.same(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)), n, K.p2.snd({Nt.Wd.fit(x) == Some{x} : Maybe<&2, Nt.Wd>}, Re.Sound(n, x), ox))), (%Equal.sym(U32, U32.and(Re.Hi(n, y), 64), B64(Nt.Wd.u(y)), hi.bit(y, n, m, oy, vy)) : {U32.or(Re.Hi(n, x), _) == Re.Hi(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; own.hi(Nt.Wd.u(y), x, n, m, ox, cx)), (%Equal.sym(U32, U32.and(Re.Lw(n, y), 0), 0, H.u32.and.zero(Re.Lw(n, y))) : {U32.or(Re.Lw(n, x), _) == Re.Lw(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; Equal.trans(U32, U32.or(Re.Lw(n, x), 0), Re.Lw(n, x), Re.Lw(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))), H.u32.or.zero(Re.Lw(n, x)), Equal.sym(U32, Re.Lw(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))), Re.Lw(n, x), lw.same(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)), n)))),
-          own.code(p, ps, Re.Hi(n, x), Re.Lw(n, x), Re.Hi(n, y), Re.Lw(n, y), st, h, l, r))))
-
+        Go.with(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), Con{Fg.El.w{Re.Hi(n, y), Re.Lw(n, y)}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, ps, st, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y))), U32.or(Re.Hi(n, x), U32.and(Re.Hi(n, y), 64)), U32.or(Re.Lw(n, x), U32.and(Re.Lw(n, y), 0)), (f, sound.same(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)), n, K.p2.snd({Nt.Wd.fit(x) == Some{x} : Maybe<&2, Nt.Wd>}, Re.Sound(n, x), ox))), (%Equal.sym(U32, U32.and(Re.Hi(n, y), 64), B64(Nt.Wd.u(y)), (%Equal.sym(U32, Re.Hi(n, y), Em.Hi(Lk.Wd.kind(n, y), Lk.Wd.flags(y)), Lk.hi(y, n, tagged(y, vy))) : {U32.and(_, 64) == B64(Nt.Wd.u(y)) : U32}; %Equal.sym(U32, U32.and(Em.Hi(Lk.Wd.kind(n, y), Lk.Wd.flags(y)), 64), U32.and(Lk.Wd.flags(y), 64), Tg.mask(Lk.Wd.kind(n, y), Lk.Wd.flags(y), 64, Lk.few(y, n, m, oy), Lk.seven(y, n, oy), {==})) : {_ == B64(Nt.Wd.u(y)) : U32}; flags.bit(y, n, oy, vy))) : {U32.or(Re.Hi(n, x), _) == Re.Hi(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; By.bool(Nt.Wd.u(y), b => {U32.or(Re.Hi(n, x), B64(b)) == Re.Hi(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), b))) : U32}, (%Equal.sym(Bool, Bool.or(Nt.Wd.u(x), True{}), True{}, K.or.t(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 64) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}; hi.set(x, n, m, ox, cx)), (%Equal.sym(Bool, Bool.or(Nt.Wd.u(x), False{}), Nt.Wd.u(x), K.or.f(Nt.Wd.u(x))) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, Nt.Wd.with_u(x, _)) : U32}; %Equal.sym(Nt.Wd, Nt.Wd.with_u(x, Nt.Wd.u(x)), x, same(x)) : {U32.or(Re.Hi(n, x), 0) == Re.Hi(n, _) : U32}; H.u32.or.zero(Re.Hi(n, x))))), (%Equal.sym(U32, U32.and(Re.Lw(n, y), 0), 0, H.u32.and.zero(Re.Lw(n, y))) : {U32.or(Re.Lw(n, x), _) == Re.Lw(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))) : U32}; Equal.trans(U32, U32.or(Re.Lw(n, x), 0), Re.Lw(n, x), Re.Lw(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))), H.u32.or.zero(Re.Lw(n, x)), Equal.sym(U32, Re.Lw(n, Nt.Wd.with_u(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)))), Re.Lw(n, x), lw.same(x, Bool.or(Nt.Wd.u(x), Nt.Wd.u(y)), n)))),
+          Pc.frag(p, Em.Op.fin(Nt.Op.own{}, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.i64{64, 0}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{Re.Hi(n, y), Re.Lw(n, y)}, Con{Fg.El.w{Re.Hi(n, x), Re.Lw(n, x)}, st}}, h, l, Con{Fg.El.w{U32.or(Re.Hi(n, x), U32.and(Re.Hi(n, y), 64)), U32.or(Re.Lw(n, x), U32.and(Re.Lw(n, y), 0))}, st}, h, l, r, {==}, {==}))))
 

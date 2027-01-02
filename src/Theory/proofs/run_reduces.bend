@@ -11,6 +11,7 @@ import ./subst.bend as SU
 import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../live.bend as Lv
 import ./run_live_steps.bend as LS
+import ../../Shared/proofs/split.bend as By
 
 # A step is a reduction
 # =====================
@@ -118,13 +119,6 @@ def Get.Closed(m: Maybe<Bk.Def>) -> Type:
     case None{}:
       Unit
 
-def get_closed.at(b: Bool, +d: Bk.Def, m: Maybe<Bk.Def>, h: Get.Closed(Some{d}), r: Get.Closed(m)) -> Get.Closed(Ev.Book.get.if(b, d, m)):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      r
-
 # the body of each def of a live book is closed
 def get_closed(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: {Cl.Defs.are_live(rest, i, ds) == True{} : Bool}) -> Get.Closed(Ev.Book.get(rest, k)):
   match rest:
@@ -134,7 +128,7 @@ def get_closed(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>, +k: List<
       +a = Th.Term.is_closed(v, 0n)
       +b = Lv.Def.is_live(ds, i, v)
       +c = Cl.Defs.are_live(tail, 1n+i, ds)
-      get_closed.at(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, Ev.Book.get(tail, k), K.and.l(a, b, K.and.l(a && b, c, h)), get_closed(tail, 1n+i, ds, k, K.and.r(a && b, c, h)))
+      By.bool(Sd.Name.is_eq(n, k), b2 => Get.Closed(Ev.Book.get.if(b2, Bk.Def{n, T, v, o}, Ev.Book.get(tail, k))), K.and.l(a, b, K.and.l(a && b, c, h)), get_closed(tail, 1n+i, ds, k, K.and.r(a && b, c, h)))
 
 def call_pars(+ds: List<&2, Bk.Def>, +book: {Cl.Book.is_live(ds) == True{} : Bool}, +t: Bk.Term, -u: Bk.Term, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, hh: {Ev.Term.head(t) == Bk.Term.Ref{k} : Bk.Term}, +hd: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}, w: LS.Walk<v, Nil{}, Ev.Term.args(t, Nil{}), u>) -> Th.Pars<ds, t, u>:
   +xs = Ev.Term.args(t, Nil{})
@@ -159,14 +153,8 @@ def Read.or(m: Maybe<Bk.Quan>) -> Bk.Quan:
     case None{}:
       Bk.Quan.Q0{}
 
-def none_some(-X: Data, -q: Bk.Quan, h: {None{} == Some{q} : Maybe<Bk.Quan>}) -> X:
-  Empty.absurd(X, (%h : Read.Is(_); Unit{}))
-
 def Read.r2(+k: List<&2, Word(8n)>) -> Maybe<Bk.Quan>:
   Ev.Quan.read.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q2{})), Bk.Quan.Q2{}, None{})
-
-def Read.r1(+k: List<&2, Word(8n)>) -> Maybe<Bk.Quan>:
-  Ev.Quan.read.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{})), Bk.Quan.Q1{}, Read.r2(k))
 
 def read_name.if(b: Bool, +k: List<&2, Word(8n)>, +q: Bk.Quan, +p: Bk.Quan, r: Maybe<Bk.Quan>, eb: {Sd.Name.is_eq(k, Ev.Quan.name(q)) == b : Bool}, h: {Ev.Quan.read.if(b, q, r) == Some{p} : Maybe<Bk.Quan>}, f: @x: {r == Some{p} : Maybe<Bk.Quan>} -> {k == Ev.Quan.name(p) : List<&2, Word(8n)>}) -> {k == Ev.Quan.name(p) : List<&2, Word(8n)>}:
   match b:
@@ -178,7 +166,7 @@ def read_name.if(b: Bool, +k: List<&2, Word(8n)>, +q: Bk.Quan, +p: Bk.Quan, r: M
 
 # a label that reads as the quantity p is the name of p
 def read_name(+k: List<&2, Word(8n)>, +p: Bk.Quan, h: {Ev.Quan.read(k) == Some{p} : Maybe<Bk.Quan>}) -> {k == Ev.Quan.name(p) : List<&2, Word(8n)>}:
-  read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q0{})), k, Bk.Quan.Q0{}, p, Read.r1(k), {==}, h, h1 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{})), k, Bk.Quan.Q1{}, p, Read.r2(k), {==}, h1, h2 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q2{})), k, Bk.Quan.Q2{}, p, None{}, {==}, h2, h3 => none_some({k == Ev.Quan.name(p) : List<&2, Word(8n)>}, p, h3))))
+  read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q0{})), k, Bk.Quan.Q0{}, p, Ev.Quan.read.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{})), Bk.Quan.Q1{}, Read.r2(k)), {==}, h, h1 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q1{})), k, Bk.Quan.Q1{}, p, Read.r2(k), {==}, h1, h2 => read_name.if(Sd.Name.is_eq(k, Ev.Quan.name(Bk.Quan.Q2{})), k, Bk.Quan.Q2{}, p, None{}, {==}, h2, h3 => Empty.absurd({k == Ev.Quan.name(p) : List<&2, Word(8n)>}, (%h3 : Read.Is(_); Unit{})))))
 
 def meet_quan(p: Bk.Quan, q: Bk.Quan) -> {Th.Term.qmin(Th.Term.quan(p), Th.Term.quan(q)) == Th.Term.quan(Ev.Quan.min(p, q)) : Bk.Term}:
   match p q:

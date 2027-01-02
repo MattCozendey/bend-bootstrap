@@ -100,31 +100,9 @@ def count.bs(o: Ob.Obj) -> {Lk.Obj.count(o) == List.length(&2, Ob.Body, Oj.Obj.b
     case Ob.Obj{_, _, _, _}:
       {==}
 
-# a program without homes fits when its runtime is made of the functions fs
-def made.fits(+fs: List<&2, Em.Body>, +c: {Nat.is_le(List.length(&2, Em.Body, fs), 255n) == True{} : Bool}, +t: {So.Funs.low(fs, 32768) == True{} : Bool}, +l: {Nat.is_le(So.Funs.labs(fs), 127n) == True{} : Bool}, +b: {Nt.Nat.fits(65n+Sm.Funs.most(fs)) == True{} : Bool}) ->
-  {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(fs), Nil{})) == True{} : Bool}:
-  +o = {Ob.Obj.empty() : Ob.Obj}
-  +n = List.length(&2, Em.Body, fs)
-  +r = So.Funs.room(fs)
-  Sf.none.fits(Ws.Made(fs),
-    (%Equal.sym(Nat, Lk.Obj.count(Ws.Made(fs)), List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(fs))), count.bs(Ws.Made(fs))) : {Nat.is_le(_, 255n) == True{} : Bool};
-      %Equal.sym(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(fs))), Nat.add(n, 0n), So.adds.count(fs, o)) : {Nat.is_le(_, 255n) == True{} : Bool};
-      %Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n)) : {Nat.is_le(_, 255n) == True{} : Bool}; c),
-    So.adds.low(fs, o, 32768, t, {==}),
-    Kt.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(fs))), Nat.add(So.Funs.labs(fs), 0n), 127n, So.adds.labs(fs, o),
-      (%Equal.sym(Nat, Nat.add(So.Funs.labs(fs), 0n), So.Funs.labs(fs), Kt.add.zero(So.Funs.labs(fs))) : {Nat.is_le(_, 127n) == True{} : Bool}; l)),
-    (%Equal.sym(Nat, So.Bodies.room(Oj.Obj.bs(Ws.Made(fs))), Nat.add(r, 0n), So.adds.room(fs, o)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      %Equal.sym(Nat, Nat.add(r, 0n), r, Kt.add.zero(r)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      Li.fits.le(65n+r, 65n+Sm.Funs.most(fs), funs.le(fs), b)))
-
 # a + b is at most the bound of c + a, when b is at most c
 def le.room(+a: Nat, +b: Nat, +c: Nat, +m: Nat, h: {Nat.is_le(b, c) == True{} : Bool}, g: {Nat.is_le(Nat.add(c, a), m) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, b), m) == True{} : Bool}:
   Kt.le.trans(Nat.add(a, b), Nat.add(a, c), m, Kt.le.mono(a, b, c, h), (%Kt.add.comm(c, a) : {Nat.is_le(_, m) == True{} : Bool}; g))
-
-# 65 bytes, a runtime of less than 2^16 + 2^15 + 2^14 and at most 400 more
-def most.fits(+m: Nat, +k: Nat, h: {Small(m) == True{} : Bool}, g: {Nat.is_le(k, 400n) == True{} : Bool}) -> {Nt.Nat.fits(65n+Nat.add(m, k)) == True{} : Bool}:
-  +f = {A.fits.lt(17n, m, Kt.lt.le.lt(m, 114688n, 131072n, h, {==})) : {N.fits(17n, m) == True{} : Bool}}
-  Li.fits.back(65n+Nat.add(m, k), N.fits.more(19n, 13n, 65n+Nat.add(m, k), U.fits.sum(65n, Nat.add(m, k), 18n, {==}, U.fits.sum(m, k, 17n, f, N.fits.le(17n, k, 400n, g, {==})))))
 
 # FACT: the same for the functions fs, which are few, and the little functions gs
 def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == True{} : Bool}, +g: {Little(gs) == True{} : Bool}) -> {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(Both(fs, gs)), Nil{})) == True{} : Bool}:
@@ -142,14 +120,10 @@ def both.fit(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>, +h: {Few(fs) == Tru
   +g3 = {Kt.and.r(b2, Bool.and(b3, b4), g2) : {Bool.and(b3, b4) == True{} : Bool}}
   +m = Sm.Funs.most(fs)
   +k = Sm.Funs.most(gs)
-  made.fits(Both(fs, gs),
-    (%Equal.sym(Nat, List.length(&2, Em.Body, Both(fs, gs)), Nat.add(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs)), app.count(fs, gs)) : {Nat.is_le(_, 255n) == True{} : Bool};
-      le.room(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs), 8n, 255n, Kt.and.l(b1, Bool.and(b2, Bool.and(b3, b4)), g), Kt.and.l(a1, Bool.and(a2, Bool.and(a3, a4)), h))),
-    app.low(fs, gs, 32768, Kt.and.l(a2, Bool.and(a3, a4), h2), Kt.and.l(b2, Bool.and(b3, b4), g2)),
-    (%Equal.sym(Nat, So.Funs.labs(Both(fs, gs)), Nat.add(So.Funs.labs(fs), So.Funs.labs(gs)), app.labs(fs, gs)) : {Nat.is_le(_, 127n) == True{} : Bool};
-      le.room(So.Funs.labs(fs), So.Funs.labs(gs), 8n, 127n, Kt.and.l(b3, b4, g3), Kt.and.l(a3, a4, h3))),
-    (%Equal.sym(Nat, Sm.Funs.most(Both(fs, gs)), Nat.add(m, k), app.most(fs, gs)) : {Nt.Nat.fits(65n+_) == True{} : Bool};
-      most.fits(m, k, Kt.and.r(a3, a4, h3), Kt.and.r(b3, b4, g3))))
+  +o = {Ob.Obj.empty() : Ob.Obj}
+  +n = List.length(&2, Em.Body, Both(fs, gs))
+  +r = So.Funs.room(Both(fs, gs))
+  Sf.none.fits(Ws.Made(Both(fs, gs)), (%Equal.sym(Nat, Lk.Obj.count(Ws.Made(Both(fs, gs))), List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(Both(fs, gs)))), count.bs(Ws.Made(Both(fs, gs)))) : {Nat.is_le(_, 255n) == True{} : Bool}; %Equal.sym(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Ws.Made(Both(fs, gs)))), Nat.add(n, 0n), So.adds.count(Both(fs, gs), o)) : {Nat.is_le(_, 255n) == True{} : Bool}; %Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n)) : {Nat.is_le(_, 255n) == True{} : Bool}; (%Equal.sym(Nat, List.length(&2, Em.Body, Both(fs, gs)), Nat.add(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs)), app.count(fs, gs)) : {Nat.is_le(_, 255n) == True{} : Bool}; le.room(List.length(&2, Em.Body, fs), List.length(&2, Em.Body, gs), 8n, 255n, Kt.and.l(b1, Bool.and(b2, Bool.and(b3, b4)), g), Kt.and.l(a1, Bool.and(a2, Bool.and(a3, a4)), h)))), So.adds.low(Both(fs, gs), o, 32768, app.low(fs, gs, 32768, Kt.and.l(a2, Bool.and(a3, a4), h2), Kt.and.l(b2, Bool.and(b3, b4), g2)), {==}), Kt.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Ws.Made(Both(fs, gs)))), Nat.add(So.Funs.labs(Both(fs, gs)), 0n), 127n, So.adds.labs(Both(fs, gs), o), (%Equal.sym(Nat, Nat.add(So.Funs.labs(Both(fs, gs)), 0n), So.Funs.labs(Both(fs, gs)), Kt.add.zero(So.Funs.labs(Both(fs, gs)))) : {Nat.is_le(_, 127n) == True{} : Bool}; (%Equal.sym(Nat, So.Funs.labs(Both(fs, gs)), Nat.add(So.Funs.labs(fs), So.Funs.labs(gs)), app.labs(fs, gs)) : {Nat.is_le(_, 127n) == True{} : Bool}; le.room(So.Funs.labs(fs), So.Funs.labs(gs), 8n, 127n, Kt.and.l(b3, b4, g3), Kt.and.l(a3, a4, h3))))), (%Equal.sym(Nat, So.Bodies.room(Oj.Obj.bs(Ws.Made(Both(fs, gs)))), Nat.add(r, 0n), So.adds.room(Both(fs, gs), o)) : {Nt.Nat.fits(65n+_) == True{} : Bool}; %Equal.sym(Nat, Nat.add(r, 0n), r, Kt.add.zero(r)) : {Nt.Nat.fits(65n+_) == True{} : Bool}; Li.fits.le(65n+r, 65n+Sm.Funs.most(Both(fs, gs)), funs.le(Both(fs, gs)), (%Equal.sym(Nat, Sm.Funs.most(Both(fs, gs)), Nat.add(m, k), app.most(fs, gs)) : {Nt.Nat.fits(65n+_) == True{} : Bool}; (+f = {A.fits.lt(17n, m, Kt.lt.le.lt(m, 114688n, 131072n, Kt.and.r(a3, a4, h3), {==})) : {N.fits(17n, m) == True{} : Bool}}; Li.fits.back(65n+Nat.add(m, k), N.fits.more(19n, 13n, 65n+Nat.add(m, k), U.fits.sum(65n, Nat.add(m, k), 18n, {==}, U.fits.sum(m, k, 17n, f, N.fits.le(17n, k, 400n, Kt.and.r(b3, b4, g3), {==}))))))))))
 
 # Programs that end at once
 # -------------------------
@@ -168,17 +142,9 @@ def status.own(+rt: Ob.Obj, +s: Nt.Wd) -> {Lk.Runtime.with(rt, Status.start(s)) 
 def status.linked(+rt: Ob.Obj, +s: Nt.Wd) -> {Bui.Status.linked(rt, s) == Nu.Parts.linked(Bui.Status.runtime(rt, s), Nil{}) : Lk.Linked}:
   Wb.linked.eq(Bui.Status.linked(rt, s), Nu.Parts.linked(Bui.Status.runtime(rt, s), Nil{}), ({==}, ({==}, ({==}, ({==}, {==})))))
 
-def status.bytes(+rt: Ob.Obj, +s: Nt.Wd) -> {Bui.Status.module(rt, s) == Lk.Linked.bytes(Bui.Status.linked(rt, s)) : List<&2, Word(8n)>}:
-  Kt.heads.eq(Word(8n), Bui.Status.module(rt, s), Lk.Linked.bytes(Bui.Status.linked(rt, s)), {==})
-
-# the runtime is small, for each layout y of the memory. With a variable for y no checker
-# evaluates its addresses: the kernel in Lean would count up to each of them
-def layout.few(+y: Rt.Layout) -> {Few(Oj.Funs.put(Rt.Runtime.funs.of(y))) == True{} : Bool}:
-  {==}
-
 def runtime.few() -> {Few(Oj.Funs.put(Rt.Runtime.funs())) == True{} : Bool}:
   %Equal.sym(List<&2, Nt.Fun>, Rt.Runtime.funs(), Rt.Runtime.funs.of(Rt.Layout.main()), Se.runtime.eq()) : {Few(Oj.Funs.put(_)) == True{} : Bool}
-  layout.few(Rt.Layout.main())
+  {==}
 
 # the last number alone (plain_rt.bend)
 def few.small(+fs: List<&2, Em.Body>, h: {Few(fs) == True{} : Bool}) -> {Small(Sm.Funs.most(fs)) == True{} : Bool}:
@@ -195,39 +161,24 @@ def rest.little(none: Bool) -> {Little(Status.rest(Ss.Status.word(none))) == Tru
     case False{}:
       {==}
 
-# The module
-# ----------
-
-def module.of(+l: Lk.Linked) -> {Lk.Linked.module(l) == Lk.Linked.module.if(Lk.Linked.fits(l), l) : Maybe<&2, List<&2, Word(8n)>>}:
-  {==}
-
-def module.true(+l: Lk.Linked) -> {Lk.Linked.module.if(True{}, l) == Some{Lk.Linked.bytes(l)} : Maybe<&2, List<&2, Word(8n)>>}:
-  {==}
-
 # a program that fits has its bytes as its module
 def module.bytes(+l: Lk.Linked, h: {Lk.Linked.fits(l) == True{} : Bool}) -> {Lk.Linked.module(l) == Some{Lk.Linked.bytes(l)} : Maybe<&2, List<&2, Word(8n)>>}:
-  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Lk.Linked.module(l), Lk.Linked.module.if(Lk.Linked.fits(l), l), module.of(l)) : {_ == Some{Lk.Linked.bytes(l)} : Maybe<&2, List<&2, Word(8n)>>}
+  %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Lk.Linked.module(l), Lk.Linked.module.if(Lk.Linked.fits(l), l), {==}) : {_ == Some{Lk.Linked.bytes(l)} : Maybe<&2, List<&2, Word(8n)>>}
   %Equal.sym(Bool, Lk.Linked.fits(l), True{}, h) : {Lk.Linked.module.if(_, l) == Some{Lk.Linked.bytes(l)} : Maybe<&2, List<&2, Word(8n)>>}
-  module.true(l)
-
-def rest.is(+s: Nt.Wd) -> {List.append(&2, Em.Body, Oj.Funs.put(Status.start(s)), Ws.Ends()) == Status.rest(s) : List<&2, Em.Body>}:
-  {==}
-
-def both.is(+fs: List<&2, Em.Body>, +gs: List<&2, Em.Body>) -> {List.append(&2, Em.Body, fs, gs) == Both(fs, gs) : List<&2, Em.Body>}:
   {==}
 
 # FACT: the module that ends at once with s is that of its program. rs: the runtime
 def own.module(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: {Few(Oj.Funs.put(rs)) == True{} : Bool}, g: {Little(Status.rest(s)) == True{} : Bool}) ->
   {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{})) == Some{Bui.Status.module(Ob.Obj.of(rs), s)} : Maybe<&2, List<&2, Word(8n)>>}:
-  %Equal.sym(List<&2, Word(8n)>, Bui.Status.module(Ob.Obj.of(rs), s), Lk.Linked.bytes(Bui.Status.linked(Ob.Obj.of(rs), s)), status.bytes(Ob.Obj.of(rs), s)) :
+  %Equal.sym(List<&2, Word(8n)>, Bui.Status.module(Ob.Obj.of(rs), s), Lk.Linked.bytes(Bui.Status.linked(Ob.Obj.of(rs), s)), Kt.heads.eq(Word(8n), Bui.Status.module(Ob.Obj.of(rs), s), Lk.Linked.bytes(Bui.Status.linked(Ob.Obj.of(rs), s)), {==})) :
     {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{})) == Some{_} : Maybe<&2, List<&2, Word(8n)>>}
   %Equal.sym(Lk.Linked, Bui.Status.linked(Ob.Obj.of(rs), s), Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{}), status.linked(Ob.Obj.of(rs), s)) :
     {Lk.Linked.module(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{})) == Some{Lk.Linked.bytes(_)} : Maybe<&2, List<&2, Word(8n)>>}
   module.bytes(Nu.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{}),
     (%status.own(Ob.Obj.of(rs), s) : {Lk.Linked.fits(Nu.Parts.linked(_, Nil{})) == True{} : Bool};
       %Ws.with.made(rs, Status.start(s)) : {Lk.Linked.fits(Nu.Parts.linked(_, Nil{})) == True{} : Bool};
-      %Equal.sym(List<&2, Em.Body>, List.append(&2, Em.Body, Oj.Funs.put(Status.start(s)), Ws.Ends()), Status.rest(s), rest.is(s)) : {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(List.append(&2, Em.Body, Oj.Funs.put(rs), _)), Nil{})) == True{} : Bool};
-      %Equal.sym(List<&2, Em.Body>, List.append(&2, Em.Body, Oj.Funs.put(rs), Status.rest(s)), Both(Oj.Funs.put(rs), Status.rest(s)), both.is(Oj.Funs.put(rs), Status.rest(s))) : {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(_), Nil{})) == True{} : Bool};
+      %Equal.sym(List<&2, Em.Body>, List.append(&2, Em.Body, Oj.Funs.put(Status.start(s)), Ws.Ends()), Status.rest(s), {==}) : {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(List.append(&2, Em.Body, Oj.Funs.put(rs), _)), Nil{})) == True{} : Bool};
+      %Equal.sym(List<&2, Em.Body>, List.append(&2, Em.Body, Oj.Funs.put(rs), Status.rest(s)), Both(Oj.Funs.put(rs), Status.rest(s)), {==}) : {Lk.Linked.fits(Nu.Parts.linked(Ws.Made(_), Nil{})) == True{} : Bool};
       both.fit(Oj.Funs.put(rs), Status.rest(s), h, g)))
 
 # the program as Link and Select speak of it

@@ -11,6 +11,7 @@ import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Code/proofs/whole_kinds.bend as Ck
+import ../../../Shared/proofs/split.bend as By
 
 # Generic
 # -------
@@ -65,19 +66,12 @@ def apart.map(s: Maybe<&2, K.Sh>, -A: Data, -B: Data, f: A -> B, h: K.Apart(s, A
     case None{}:
       h
 
-def if.map(b: Bool, -A: Data, -B: Data, -A2: Data, -B2: Data, fa: A -> A2, fb: B -> B2, h: K.Data.if(b, A, B)) -> K.Data.if(b, A2, B2):
-  match b:
-    case True{}:
-      fa(h)
-    case False{}:
-      fb(h)
-
 def mat.map(s: Maybe<&2, K.Sh>, +k: List<&2, Word(8n)>, -A: Data, -B: Data, -A2: Data, -B2: Data, fa: A -> A2, fb: B -> B2, h: K.Mat(s, k, A, B)) -> K.Mat(s, k, A2, B2):
   match s:
     case Some{x}:
       match x:
         case K.Sh.lab{+j}:
-          if.map(Sd.Name.is_eq(j, k), A, B, A2, B2, fa, fb, h)
+          By.bool(Sd.Name.is_eq(j, k), b => @h2: K.Data.if(b, A, B) -> K.Data.if(b, A2, B2), h2 => fa(h2), h2 => fb(h2))(h)
         case K.Sh.term{}:
           p2.map(A, B, A2, B2, fa, fb, h)
         case K.Sh.bad{}:
@@ -129,18 +123,15 @@ def open.map(s: Maybe<&2, K.Sh>, -f: List<&2, K.Sh> -> Data, -g: List<&2, K.Sh> 
     case None{}:
       h
 
-def made.of(+x: K.Sh, b: Maybe<&2, K.Sh>, -f: K.Sh -> Data, -g: K.Sh -> Data, k: @+s: K.Sh -> @z: f(s) -> g(s), h: K.Made(Some{x}, b, f)) -> K.Made(Some{x}, b, g):
-  match b:
-    case Some{+y}:
-      (p, (q, r)) = h
-      (p, (q, k(K.Sh.con{x, y}, r)))
-    case None{}:
-      h
-
 def made.map(a: Maybe<&2, K.Sh>, b: Maybe<&2, K.Sh>, -f: K.Sh -> Data, -g: K.Sh -> Data, k: @+s: K.Sh -> @z: f(s) -> g(s), h: K.Made(a, b, f)) -> K.Made(a, b, g):
   match a:
     case Some{+x}:
-      made.of(x, b, f, g, k, h)
+      match b:
+        case Some{+y}:
+          (p, (q, r)) = h
+          (p, (q, k(K.Sh.con{x, y}, r)))
+        case None{}:
+          h
     case None{}:
       h
 
@@ -166,14 +157,11 @@ def fun.whole(kd: List<&2, Cd.Def>, +k: List<&2, Word(8n)>) -> {K.Def.is_fun(Cd.
     case Con{Cd.Def.run{+n, +c}, +rest}:
       fun.if(Sd.Name.is_eq(n, k), Cd.Def.run{n, c}, Cd.Def.run{n, Cd.Code.whole(c)}, u => Cd.Def.find(rest, k), u => Cd.Def.find(W.Defs.whole(rest), k), {==}, fun.whole(rest, k))
 
-def when.cong(+x: Bool, -y: Bool, e: {x == y : Bool}) -> {K.Sh.when(x) == K.Sh.when(y) : Maybe<&2, K.Sh>}:
-  %e : {K.Sh.when(x) == K.Sh.when(_) : Maybe<&2, K.Sh>}
-  {==}
-
 def sh.whole(a: Cd.Atom, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>) -> {K.Atom.sh(a, W.Defs.whole(kd), ss) == K.Atom.sh(a, kd, ss) : Maybe<&2, K.Sh>}:
   match a:
     case Cd.Atom.glo{+k}:
-      when.cong(K.Def.is_fun(Cd.Def.find(W.Defs.whole(kd), k)), K.Def.is_fun(Cd.Def.find(kd, k)), fun.whole(kd, k))
+      %fun.whole(kd, k) : {K.Sh.when(K.Def.is_fun(Cd.Def.find(W.Defs.whole(kd), k))) == K.Sh.when(_) : Maybe<&2, K.Sh>}
+      {==}
     case Cd.Atom.loc{_}:
       {==}
     case Cd.Atom.lab{_}:
@@ -192,10 +180,6 @@ def con.cong(+x1: Maybe<&2, K.Sh>, -x2: Maybe<&2, K.Sh>, +y1: Maybe<&2, List<&2,
   %e2 : {K.Shs.con(x1, y1) == K.Shs.con(x1, _) : Maybe<&2, List<&2, K.Sh>>}
   {==}
 
-def held.cong(+x1: Maybe<&2, K.Sh>, -x2: Maybe<&2, K.Sh>, e: {x1 == x2 : Maybe<&2, K.Sh>}) -> {K.Sh.held(x1) == K.Sh.held(x2) : Maybe<&2, K.Sh>}:
-  %e : {K.Sh.held(x1) == K.Sh.held(_) : Maybe<&2, K.Sh>}
-  {==}
-
 def shs.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>) -> {K.Atoms.shs(as, W.Defs.whole(kd), ss) == K.Atoms.shs(as, kd, ss) : Maybe<&2, List<&2, K.Sh>>}:
   match as:
     case Nil{}:
@@ -209,24 +193,16 @@ def held.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>
       {==}
     case Con{+a, +rest}:
       con.cong(K.Sh.held(K.Atom.sh(a, W.Defs.whole(kd), ss)), K.Sh.held(K.Atom.sh(a, kd, ss)), K.Atoms.held(rest, W.Defs.whole(kd), ss), K.Atoms.held(rest, kd, ss),
-        held.cong(K.Atom.sh(a, W.Defs.whole(kd), ss), K.Atom.sh(a, kd, ss), sh.whole(a, kd, ss)), held.whole(rest, kd, ss))
-
-def and.cong(+x1: Bool, -x2: Bool, +y1: Bool, -y2: Bool, e1: {x1 == x2 : Bool}, e2: {y1 == y2 : Bool}) -> {Bool.and(x1, y1) == Bool.and(x2, y2) : Bool}:
-  %e1 : {Bool.and(x1, y1) == Bool.and(_, y2) : Bool}
-  %e2 : {Bool.and(x1, y1) == Bool.and(x1, _) : Bool}
-  {==}
-
-def term.cong(+x1: Maybe<&2, K.Sh>, -x2: Maybe<&2, K.Sh>, e: {x1 == x2 : Maybe<&2, K.Sh>}) -> {K.Sh.is_term(x1) == K.Sh.is_term(x2) : Bool}:
-  %e : {K.Sh.is_term(x1) == K.Sh.is_term(_) : Bool}
-  {==}
+        (%sh.whole(a, kd, ss) : {K.Sh.held(K.Atom.sh(a, W.Defs.whole(kd), ss)) == K.Sh.held(_) : Maybe<&2, K.Sh>}; {==}), held.whole(rest, kd, ss))
 
 def terms.whole(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ss: List<&2, K.Sh>) -> {K.Atoms.are_terms(as, W.Defs.whole(kd), ss) == K.Atoms.are_terms(as, kd, ss) : Bool}:
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      and.cong(K.Sh.is_term(K.Atom.sh(a, W.Defs.whole(kd), ss)), K.Sh.is_term(K.Atom.sh(a, kd, ss)), K.Atoms.are_terms(rest, W.Defs.whole(kd), ss), K.Atoms.are_terms(rest, kd, ss),
-        term.cong(K.Atom.sh(a, W.Defs.whole(kd), ss), K.Atom.sh(a, kd, ss), sh.whole(a, kd, ss)), terms.whole(rest, kd, ss))
+      %{(%sh.whole(a, kd, ss) : {K.Sh.is_term(K.Atom.sh(a, W.Defs.whole(kd), ss)) == K.Sh.is_term(_) : Bool}; {==}) : {K.Sh.is_term(K.Atom.sh(a, W.Defs.whole(kd), ss)) == K.Sh.is_term(K.Atom.sh(a, kd, ss)) : Bool}} : {Bool.and(K.Sh.is_term(K.Atom.sh(a, W.Defs.whole(kd), ss)), K.Atoms.are_terms(rest, W.Defs.whole(kd), ss)) == Bool.and(_, K.Atoms.are_terms(rest, kd, ss)) : Bool}
+      %terms.whole(rest, kd, ss) : {Bool.and(K.Sh.is_term(K.Atom.sh(a, W.Defs.whole(kd), ss)), K.Atoms.are_terms(rest, W.Defs.whole(kd), ss)) == Bool.and(K.Sh.is_term(K.Atom.sh(a, W.Defs.whole(kd), ss)), _) : Bool}
+      {==}
 
 # Codes
 # -----
@@ -282,63 +258,11 @@ def last.whole(c: Cd.Code, -n: Nat, h: K.Last(c, n)) -> K.Last(Cd.Code.whole(c),
     case Cd.Code.stuck{}:
       h
 
-def gives.con(-a: Cd.Atom, -b: Cd.Atom, c2: Cd.Code, r: {Ps.Code.gives(Cd.Code.whole(c2)) == Ps.Code.gives(c2) : Bool}) ->
-  {Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.whole(c2)}) == Ps.Code.gives(Cd.Code.con{a, b, c2}) : Bool}:
-  match c2:
-    case Cd.Code.ret{_}:
-      {==}
-    case Cd.Code.lit{_}:
-      r
-    case Cd.Code.eval{_}:
-      r
-    case Cd.Code.app{_, _, _}:
-      r
-    case Cd.Code.apply{_, _, _}:
-      r
-    case Cd.Code.call{_, _}:
-      r
-    case Cd.Code.jump{_}:
-      r
-    case Cd.Code.push{_, _, _}:
-      r
-    case Cd.Code.tup{_, _, _, _}:
-      r
-    case Cd.Code.con{_, _, _}:
-      r
-    case Cd.Code.clo{_, _, _, _}:
-      r
-    case Cd.Code.exp{_, _, _}:
-      r
-    case Cd.Code.pap{_, _, _, _}:
-      r
-    case Cd.Code.open{_, _}:
-      r
-    case Cd.Code.split{_, _, _}:
-      r
-    case Cd.Code.unpair{_, _}:
-      r
-    case Cd.Code.data{_, _}:
-      r
-    case Cd.Code.mat{_, _, _, _}:
-      r
-    case Cd.Code.case{_, _, _, _, _}:
-      r
-    case Cd.Code.rfl{_, _}:
-      r
-    case Cd.Code.min{_, _}:
-      r
-    case Cd.Code.cut{_, _}:
-      r
-    case Cd.Code.more{_, _, _}:
-      r
-    case Cd.Code.stuck{}:
-      r
-
 # the whole of a code gives a list just when it does
 def gives.whole(+c: Cd.Code) -> {Ps.Code.gives(Cd.Code.whole(c)) == Ps.Code.gives(c) : Bool}:
   match c:
     case Cd.Code.con{+a, +b, +c2}:
-      gives.con(a, b, c2, gives.whole(c2))
+      {\{Cd.Code.ret: _ => r2 => {==}; \{Cd.Code.lit: _ => r2 => r2; \{Cd.Code.eval: _ => r2 => r2; \{Cd.Code.app: _ => _ => _ => r2 => r2; \{Cd.Code.apply: _ => _ => _ => r2 => r2; \{Cd.Code.call: _ => _ => r2 => r2; \{Cd.Code.jump: _ => r2 => r2; \{Cd.Code.push: _ => _ => _ => r2 => r2; \{Cd.Code.tup: _ => _ => _ => _ => r2 => r2; \{Cd.Code.con: _ => _ => _ => r2 => r2; \{Cd.Code.clo: _ => _ => _ => _ => r2 => r2; \{Cd.Code.exp: _ => _ => _ => r2 => r2; \{Cd.Code.pap: _ => _ => _ => _ => r2 => r2; \{Cd.Code.open: _ => _ => r2 => r2; \{Cd.Code.split: _ => _ => _ => r2 => r2; \{Cd.Code.unpair: _ => _ => r2 => r2; \{Cd.Code.data: _ => _ => r2 => r2; \{Cd.Code.mat: _ => _ => _ => _ => r2 => r2; \{Cd.Code.case: _ => _ => _ => _ => _ => r2 => r2; \{Cd.Code.rfl: _ => _ => r2 => r2; \{Cd.Code.min: _ => _ => r2 => r2; \{Cd.Code.cut: _ => _ => r2 => r2; \{Cd.Code.more: _ => _ => _ => r2 => r2; \{Cd.Code.stuck: r2 => r2; \{}}}}}}}}}}}}}}}}}}}}}}}}} : @c22: Cd.Code -> @r2: {Ps.Code.gives(Cd.Code.whole(c22)) == Ps.Code.gives(c22) : Bool} -> {Ps.Code.gives(Cd.Code.con{a, b, Cd.Code.whole(c22)}) == Ps.Code.gives(Cd.Code.con{a, b, c22}) : Bool}}(c2, gives.whole(c2))
     case Cd.Code.open{_, d}:
       gives.whole(d)
     case Cd.Code.unpair{_, d}:

@@ -30,6 +30,7 @@ import ./low.bend as Lo
 import ../../shared/proofs/memstep.bend as Ms
 import ../../shared/proofs/code.bend as C
 import ../../../../Wasm/shared/shared/syntax.bend as Sx
+import ../../../../Shared/proofs/split.bend as By
 
 # Blocks
 # ------
@@ -83,31 +84,10 @@ def u32(+x0: Word(32n), +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +hx: U3
   Go.one(x => y => Sr.Gets(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, x, y, ps, st, Nt.Wd.word{32n, x0}), hx, lx, 2192, U32{x0}, qx,
     after(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), st, 2192, U32{x0}, Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), Con{Fg.El.w{2192, U32{x0}}, st}, 2192, U32{x0}, ps, st, Nt.Wd.word{32n, x0}, frag(p, Em.Special.field(Nt.Special.u32{}, i, Pc.Pl.t(p), ps), Em.Op.fin(Nt.Op.prim{Nt.Prim.u32_word{}}, Pc.Pl.t(p), ps), [Fg.Fr.get{}], st, 2192, U32{x0}, Con{Fg.El.w{2192, U32{x0}}, st}, 2192, U32{x0}, r, {==}, {==}), (6416, (U32{x0}, ((({==}, Unit{}), ({==}, Equal.cong(Word(32n), U32, x => U32{x}, x0, Sd.Word.resize(32n, 32n, x0), Equal.sym(Word(32n), Sd.Word.resize(32n, 32n, x0), x0, Bt.same(32n, x0))))), Pu.u32_word(p, ps, U32{x0}, st, 2192, U32{x0}, r))))))
 
-def bool.used(b: Bool, -n: Nu.Nums, a: Nu.Used(n, Nt.Name.bool(True{})), c: Nu.Used(n, Nt.Name.bool(False{}))) -> Nu.Used(n, Nt.Name.bool(b)):
-  match b:
-    case True{}:
-      a
-    case False{}:
-      c
-
-def bool.pick(b: Bool, -n: Nu.Nums) -> {Bool.pick(U32, b, Em.Hi(Nu.Lab(n, Nt.Name.bool(True{})), 16), Em.Hi(Nu.Lab(n, Nt.Name.bool(False{})), 16)) == Em.Hi(Nu.Lab(n, Nt.Name.bool(b)), 16) : U32}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def bool.zero(b: Bool) -> {Bool.pick(U32, b, 0, 0) == 0 : U32}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def first(+c: Nat, +b0: Bool, +x0: Word(c), +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +hx: U32, +lx: U32, +r: Pc.Ready(p), +rx: Re.Is(Pc.Pl.n(p), Nt.Wd.word{1n+c, WCon{b0, x0}}, hx, lx), ut: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(True{})), uf: Nu.Used(Pc.Pl.n(p), Nt.Name.bool(False{}))) -> Sr.Gets(p, Em.Special.field(Nt.Special.wcon{}, 0n, Pc.Pl.t(p), ps), st, hx, lx, ps, st, Nt.Wd.ctor{Nt.Name.bool(b0)}):
   (+ox, +qx) = rx
   Go.one(x => y => Sr.Gets(p, Em.Special.field(Nt.Special.wcon{}, 0n, Pc.Pl.t(p), ps), st, x, y, ps, st, Nt.Wd.ctor{Nt.Name.bool(b0)}), hx, lx, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), qx,
-    (Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(b0)), 16), (0, ((({==}, bool.used(b0, Pc.Pl.n(p), ut, uf)), ({==}, {==})), Op.as(p, Em.Special.field(Nt.Special.wcon{}, 0n, Pc.Pl.t(p), ps), st, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), ps, st, Bool.pick(U32, b0, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), Bool.pick(U32, b0, 0, 0), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(b0)), 16), 0, bool.pick(b0, Pc.Pl.n(p)), bool.zero(b0),
+    (Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(b0)), 16), (0, ((({==}, By.bool(b0, b => Nu.Used(Pc.Pl.n(p), Nt.Name.bool(b)), ut, uf)), ({==}, {==})), Op.as(p, Em.Special.field(Nt.Special.wcon{}, 0n, Pc.Pl.t(p), ps), st, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), ps, st, Bool.pick(U32, b0, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), Bool.pick(U32, b0, 0, 0), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(b0)), 16), 0, By.bool(b0, b2 => {Bool.pick(U32, b2, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)) == Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(b2)), 16) : U32}, {==}, {==}), By.bool(b0, b3 => {Bool.pick(U32, b3, 0, 0) == 0 : U32}, {==}, {==}),
         Pc.frag(p, Em.Special.field(Nt.Special.wcon{}, 0n, Pc.Pl.t(p), ps), ps, [Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), 0}}, Fg.Fr.as{C.As.ten{Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16), 0}}, Fg.Fr.get{}, Fg.Fr.as{C.As.op{C.Op.wrap{}}}, Fg.Fr.as{C.As.i32{1}}, Fg.Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}, Fg.Fr.as{C.As.op{C.Op.select{}}}], st, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), Con{Fg.El.w{Bool.pick(U32, b0, Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(True{})), 16), Em.Hi(Nu.Lab(Pc.Pl.n(p), Nt.Name.bool(False{})), 16)), Bool.pick(U32, b0, 0, 0)}, st}, Rl.Hw(1n+c), Wo.Low(1n+c, WCon{b0, x0}), r, {==}, {==}))))))
 
 def less(c: Nat, h: {Nat.is_lt(c, 32n) == True{} : Bool}) -> {H.minus(Rl.Hw(1n+c), 128, True{}) == Rl.Hw(c) : U32}:

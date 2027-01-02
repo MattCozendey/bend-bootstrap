@@ -26,31 +26,16 @@ import ./code_step.bend as Sp
 import ./code_act.bend as Ac
 import ./test_spot.bend as Pl
 import ./test_step.bend as Ts
+import ../../../Shared/proofs/split.bend as By
 
 # K is at the case of the value v
 def Casing(-x: R.Cx, -n: Nat, -v: Cd.Val, -k: List<&2, Word(8n)>, -l: Nat, -h1: Cd.Code, -m1: Cd.Code, -xs: Cd.Val, -gs: List<&2, Cd.Frame>) -> Data:
   {R.Cx.at(x, 1n+n) == Cd.Step.case(v, k, l, h1, m1, xs, gs) : Cd.Step}
 
-# v is a constructor of the label j, and the symbols as stand for its fields ys
-def known.if(same: Bool, full: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +j: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +ys: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys),
-  +w: R.View(v, j, List.length(&2, Dr.Sym, as), ys), +es: {Sd.Name.is_eq(j, k) == same : Bool}, +ef: {Nat.is_eq(List.length(&2, Dr.Sym, as), l) == full : Bool}, +kk: Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
-  R.Act.is(Dr.St.case.if(same, full, Sp.at(c, e, fs, t, o), h1, m1, e, as, t), x, env):
-  match same full:
-    case True{} True{}:
-      Pl.go.same(c, e, fs, t, o, x, env, r, n, xs, gs, sp, h1, Dr.Syms.append(e, as), Cd.Val.append(xs, ys), Sy.syms.append(e, as, R.Cx.defs(x), r, xs, ys, Pl.Spot.env(c, e, fs, t, o, x, env, r, n, xs, gs, sp), d),
-        Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.next{Cd.State{h1, Cd.Val.append(xs, ys), gs}}, kk,
-          (%Nu.eq.nat(List.length(&2, Dr.Sym, as), l, ef) : {Cd.Step.case(v, k, _, h1, m1, xs, gs) == Cd.Step.next{Cd.State{h1, Cd.Val.append(xs, ys), gs}} : Cd.Step};
-            Ts.step.hit(v, j, List.length(&2, Dr.Sym, as), ys, k, h1, m1, xs, gs, w, es))))
-    case True{} False{}:
-      Ac.stuck.act(x, env, 1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.stuck{}, kk, Ts.step.other(v, j, List.length(&2, Dr.Sym, as), ys, k, l, h1, m1, xs, gs, w, es, ef)))
-    case False{} _:
-      Pl.go.same(c, e, fs, t, o, x, env, r, n, xs, gs, sp, m1, e, xs, Pl.Spot.env(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
-        Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.next{Cd.State{m1, xs, gs}}, kk, Ts.step.miss(v, j, List.length(&2, Dr.Sym, as), ys, k, l, h1, m1, xs, gs, w, es)))
-
 def known.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +j: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +ys: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys),
   +w: R.View(v, j, List.length(&2, Dr.Sym, as), ys), +kk: Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
   R.Act.is(Dr.St.case.known(Sp.at(c, e, fs, t, o), j, as, k, l, h1, m1, e, t), x, env):
-  known.if(Sd.Name.is_eq(j, k), Nat.is_eq(List.length(&2, Dr.Sym, as), l), c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, j, as, k, l, h1, m1, ys, d, w, {==}, {==}, kk)
+  By.bool.of(Sd.Name.is_eq(j, k), same => R.Act.is(Dr.St.case.if(same, Nat.is_eq(List.length(&2, Dr.Sym, as), l), Sp.at(c, e, fs, t, o), h1, m1, e, as, t), x, env), +es => By.bool.of(Nat.is_eq(List.length(&2, Dr.Sym, as), l), full => R.Act.is(Dr.St.case.if(True{}, full, Sp.at(c, e, fs, t, o), h1, m1, e, as, t), x, env), +ef => Pl.go.same(c, e, fs, t, o, x, env, r, n, xs, gs, sp, h1, Dr.Syms.append(e, as), Cd.Val.append(xs, ys), Sy.syms.append(e, as, R.Cx.defs(x), r, xs, ys, Pl.Spot.env(c, e, fs, t, o, x, env, r, n, xs, gs, sp), d), Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.next{Cd.State{h1, Cd.Val.append(xs, ys), gs}}, kk, (%Nu.eq.nat(List.length(&2, Dr.Sym, as), l, ef) : {Cd.Step.case(v, k, _, h1, m1, xs, gs) == Cd.Step.next{Cd.State{h1, Cd.Val.append(xs, ys), gs}} : Cd.Step}; Ts.step.hit(v, j, List.length(&2, Dr.Sym, as), ys, k, h1, m1, xs, gs, w, es)))), +ef => Ac.stuck.act(x, env, 1n+n, Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.stuck{}, kk, Ts.step.other(v, j, List.length(&2, Dr.Sym, as), ys, k, l, h1, m1, xs, gs, w, es, ef)))), +es => By.bool.of(Nat.is_eq(List.length(&2, Dr.Sym, as), l), full => R.Act.is(Dr.St.case.if(False{}, full, Sp.at(c, e, fs, t, o), h1, m1, e, as, t), x, env), +ef => Pl.go.same(c, e, fs, t, o, x, env, r, n, xs, gs, sp, m1, e, xs, Pl.Spot.env(c, e, fs, t, o, x, env, r, n, xs, gs, sp), Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.next{Cd.State{m1, xs, gs}}, kk, Ts.step.miss(v, j, List.length(&2, Dr.Sym, as), ys, k, l, h1, m1, xs, gs, w, es))), +ef => Pl.go.same(c, e, fs, t, o, x, env, r, n, xs, gs, sp, m1, e, xs, Pl.Spot.env(c, e, fs, t, o, x, env, r, n, xs, gs, sp), Equal.trans(Cd.Step, R.Cx.at(x, 1n+n), Cd.Step.case(v, k, l, h1, m1, xs, gs), Cd.Step.next{Cd.State{m1, xs, gs}}, kk, Ts.step.miss(v, j, List.length(&2, Dr.Sym, as), ys, k, l, h1, m1, xs, gs, w, es)))))
 
 # v is no constructor
 def none.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, +kk: Casing(x, n, v, k, l, h1, m1, xs, gs), +w: {R.K.view(v) == None{} : Maybe<&2, R.Ctor>}) -> R.Act.is(Dr.Act.stuck(), x, env):
@@ -92,45 +77,11 @@ def row.use(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -v: 
     case None{} _:
       K.no.use(G(v), v, h)
 
-# the symbol whose label is j stands for that label
-def label.of(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, -j: List<&2, Word(8n)>, h: T.Look.is(l, s, x, env, r, v), e: {Dr.Look.label(l) == Some{j} : Maybe<&2, List<&2, Word(8n)>>}) -> {v == Cd.Val.lab{j} : Cd.Val}:
-  match l:
-    case Dr.Look.imm{Fl.Val.lab{+k}}:
-      K.is.use(Cd.Val.lab{k}, w => {w == Cd.Val.lab{j} : Cd.Val}, v, h, Equal.cong(List<&2, Word(8n)>, Cd.Val, i => Cd.Val.lab{i}, k, j, K.some.inj(List<&2, Word(8n)>, k, j, e)))
-    case Dr.Look.imm{Fl.Val.rfl{}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.opq{}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.tup{_, _, _}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.ctor{_, _}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.nat{_}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.u32{_}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.word{_, _}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.odd{_}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.fun{_, _}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.exp{_, _}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.nil{}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.imm{Fl.Val.con{_, _}}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.nam{_, _}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-    case Dr.Look.con{_, _}:
-      K.none.some(List<&2, Word(8n)>, {v == Cd.Val.lab{j} : Cd.Val}, j, e)
-
 def row.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +a: Dr.Sym, +j: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +k: List<&2, Word(8n)>, +l: Nat, +h1: Cd.Code, +m1: Cd.Code, q: R.Is(D.Row.den(D.Syms.den(R.Cx.defs(x), r, Con{a, as})), v),
   +lb: {Dr.Look.label(Dr.Tab.look(t, a)) == Some{j} : Maybe<&2, List<&2, Word(8n)>>}, kk: Casing(x, n, v, k, l, h1, m1, xs, gs)) -> R.Act.is(Dr.St.case.known(Sp.at(c, e, fs, t, o), j, as, k, l, h1, m1, e, t), x, env):
   row.use(D.Sym.den(R.Cx.defs(x), r, a), D.Syms.den(R.Cx.defs(x), r, as), w => Casing(x, n, w, k, l, h1, m1, xs, gs) -> R.Act.is(Dr.St.case.known(Sp.at(c, e, fs, t, o), j, as, k, l, h1, m1, e, t), x, env), v, q,
     u => ys => p => d => tt => +kk => known.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, D.K.ctor(j, ys), j, as, k, l, h1, m1, ys, d, view.ctor(j, as, R.Cx.defs(x), r, ys, d, K.and.r(Ks.Val.is_term(u), Ks.Val.are_terms(ys), tt)),
-      (%label.of(Dr.Tab.look(t, a), a, x, env, r, u, j, T.look.ok(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), a, u, p), lb) : Casing(x, n, Cd.Val.tup{Bk.Quan.Q1{}, _, D.K.row(ys)}, k, l, h1, m1, xs, gs); kk)))(kk)
+      (%{\{Dr.Look.imm: \{Fl.Val.lab: +k2 => h2 => e2 => K.is.use(Cd.Val.lab{k2}, w2 => {w2 == Cd.Val.lab{j} : Cd.Val}, u, h2, Equal.cong(List<&2, Word(8n)>, Cd.Val, i => Cd.Val.lab{i}, k2, j, K.some.inj(List<&2, Word(8n)>, k2, j, e2))); \{Fl.Val.rfl: h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.opq: h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.tup: _ => _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.ctor: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.nat: _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.u32: _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.word: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.odd: _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.fun: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.exp: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.nil: h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Fl.Val.con: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{}}}}}}}}}}}}}}; \{Dr.Look.nam: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{Dr.Look.con: _ => _ => h2 => e2 => K.none.some(List<&2, Word(8n)>, {u == Cd.Val.lab{j} : Cd.Val}, j, e2); \{}}}} : @l2: Dr.Look -> @h2: T.Look.is(l2, a, x, env, r, u) -> @e2: {Dr.Look.label(l2) == Some{j} : Maybe<&2, List<&2, Word(8n)>>} -> {u == Cd.Val.lab{j} : Cd.Val}}(Dr.Tab.look(t, a), T.look.ok(t, x, env, r, Pl.Spot.tab(c, e, fs, t, o, x, env, r, n, xs, gs, sp), a, u, p), lb) : Casing(x, n, Cd.Val.tup{Bk.Quan.Q1{}, _, D.K.row(ys)}, k, l, h1, m1, xs, gs); kk)))(kk)
 
 # Constants
 # ---------

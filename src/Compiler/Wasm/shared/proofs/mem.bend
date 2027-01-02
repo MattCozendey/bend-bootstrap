@@ -29,18 +29,15 @@ def hi(m: Mm.Wasm.Bytes) -> Mm.Wasm.Bytes:
     case _:
       Mm.Wasm.Bytes.zero{}
 
-def leaf(m: Mm.Wasm.Bytes) -> Word(8n):
-  match m:
-    case Mm.Wasm.Bytes.byte{b}:
-      b
-    case _:
-      Word.zero(8n)
-
 # the byte at the address w
 def Tree.get(n: Nat, w: Word(n), m: Mm.Wasm.Bytes) -> Word(8n):
   match n w:
     case 0n WNil{}:
-      leaf(m)
+      match m:
+        case Mm.Wasm.Bytes.byte{b}:
+          b
+        case _:
+          Word.zero(8n)
     case 1n+p WCon{False{}, t}:
       Tree.get(p, t, lo(m))
     case 1n+p WCon{True{}, t}:

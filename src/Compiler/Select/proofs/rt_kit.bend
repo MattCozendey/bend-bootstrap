@@ -21,15 +21,11 @@ import ./sim_run.bend as Sr
 # Calls
 # -----
 
-def code.if(-ok: Bool, -c: Nt.Ins, h: Ss.T(ok)) -> {Nt.Fun.code.if(ok, c) == Some{c} : Maybe<&2, Nt.Ins>}:
-  %Equal.sym(Bool, ok, True{}, h) : {Nt.Fun.code.if(_, c) == Some{c} : Maybe<&2, Nt.Ins>}
-  {==}
-
 # a function f of as many words as it gets runs its code
 def fn.run(+n: Nat, +f: Nt.Fn, +k: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, found: {Nt.Fun.find(fs, f) == Some{Nt.Fun{f, k, c}} : Maybe<&2, Nt.Fun>}, len: Ss.T(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)))) ->
   {Gc.Fn.run(n, f, ws, s, fs) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}:
   %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, k, c}}, found) : {Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
-  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c), Some{c}, code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c, len)) : {Nt.Res.code(_, d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
+  %Equal.sym(Maybe<&2, Nt.Ins>, Nt.Fun.code.if(Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), c), Some{c}, (%Equal.sym(Bool, Nat.is_eq(k, List.length(&2, Nt.Wd, ws)), True{}, len) : {Nt.Fun.code.if(_, c) == Some{c} : Maybe<&2, Nt.Ins>}; {==})) : {Nt.Res.code(_, d => Nt.Ins.run(n, d, ws, s, fs)) == Nt.Ins.run(n, c, ws, s, fs) : Nt.Res}
   {==}
 
 def run.set(n: Nat, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, h: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
@@ -157,16 +153,13 @@ def at.hp(r: Gc.Regs, -b: Nat) -> {Gc.Regs.hp(Hp.Regs.at(r, b)) == b : Nat}:
     case Gc.Regs{_, _, _, _, _, _, _, _}:
       {==}
 
-def sum.le(+a: Nat, +b: Nat, +hp: Nat, +c: Nat, +d: Nat, +h1: Gc.Le(c, Nat.add(a, hp)), +h2: Gc.Le(d, Nat.add(b, c))) -> Gc.Le(d, Nat.add(Nat.add(a, b), hp)):
-  L.le([a, b, hp, c, d], [L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.V{4n}, L.P{L.V{1n}, L.V{3n}}}], L.V{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, (h1, (h2, {==})))
-
 # at most a new words, then at most b
 def after.join(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, j: Ss.Here, one: Ss.Here.after(a, h, k), two: Ss.Here.after(b, k, j)) -> Ss.Here.after(Nat.add(a, b), h, j):
   match h k j one two:
     case Ss.Here{+m, +r, +g, +new, +old} Ss.Here{+n, +s, +i, +new2, +old2} Ss.Here{+o, +t, +u, +new3, +old3} Tuple{ka, Tuple{ga, Tuple{+c, Tuple{+ra, la}}}} Tuple{kb, Tuple{gb, Tuple{+d, Tuple{rb, lb}}}}:
       (Ah.keeps.trans(m, new, old, n, new2, old2, o, new3, old3, ka, kb), (Ah.asked.trans(g, i, u, ga, gb), (d,
         (Equal.trans(Gc.Regs, t, Hp.Regs.at(s, d), Hp.Regs.at(r, d), rb, (%Equal.sym(Gc.Regs, s, Hp.Regs.at(r, c), ra) : {Hp.Regs.at(_, d) == Hp.Regs.at(r, d) : Gc.Regs}; at.twice(r, c, d) : {Hp.Regs.at(s, d) == Hp.Regs.at(r, d) : Gc.Regs})),
-          sum.le(a, b, Gc.Regs.hp(r), c, d, la, (%at.hp(r, c) : Gc.Le(d, Nat.add(b, _)); %ra : Gc.Le(d, Nat.add(b, Gc.Regs.hp(_))); lb : Gc.Le(d, Nat.add(b, c))))))))
+          L.le([a, b, Gc.Regs.hp(r), c, d], [L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.V{4n}, L.P{L.V{1n}, L.V{3n}}}], L.V{4n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, (la, ((%at.hp(r, c) : Gc.Le(d, Nat.add(b, _)); %ra : Gc.Le(d, Nat.add(b, Gc.Regs.hp(_))); lb : Gc.Le(d, Nat.add(b, c))), {==})))))))
 
 def after.up(+a: Nat, h: Ss.Here, k: Ss.Here, one: Ss.Here.after(0n, h, k)) -> Ss.Here.after(a, h, k):
   match h k one:
@@ -295,16 +288,9 @@ def Is.ptr(w: Nt.Wd) -> Bool:
     case _:
       False{}
 
-def ptr.alt(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, +uj: Bool, o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, Nt.Wd.ptr{t, d, j, uj}), Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}))) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}):
-  match o:
-    case Inl{Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{e, _}}}}}}}:
-      K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j, uj}, Nt.Wd.arr{a, s, k, u}, e))
-    case Inr{c}:
-      c
-
 # a pointer holds its tree as a cell
 def ptr.cell(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +j: Nat, +uj: Bool, h: Ah.Holds(Gc.Tree.cell{t, d, zs}, m, new, old, Nt.Wd.ptr{t, d, j, uj})) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}):
-  ptr.alt(t, d, zs, m, new, old, j, uj, Ah.open(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}, h))
+  {\{Inl: \{Tuple: _ => \{Tuple: +a => \{Tuple: +s => \{Tuple: +k => \{Tuple: +u => \{Tuple: e => _ => K.ft(Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}), Equal.cong(Nt.Wd, Bool, w => Is.ptr(w), Nt.Wd.ptr{t, d, j, uj}, Nt.Wd.arr{a, s, k, u}, e)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Inr: c => c; \{}}} : @o2: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, Nt.Wd.ptr{t, d, j, uj}), Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj})) -> Ah.Cell(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj})}(Ah.open(t, d, zs, m, new, old, Nt.Wd.ptr{t, d, j, uj}, h))
 
 # the word of the directory is below the heap
 def not.flat(a: Nat, low: Gc.Le(4n, a)) -> {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}:

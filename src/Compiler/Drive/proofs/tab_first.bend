@@ -18,6 +18,7 @@ import ./tab_names.bend as N
 import ./tab_nat.bend as W
 import ./tab_tpl.bend as P
 import ./tab_view.bend as Tv
+import ../../../Shared/proofs/split.bend as By
 
 def one(m: Maybe<&2, Cd.Val>) -> Nat:
   match m:
@@ -135,14 +136,6 @@ def first.if(b: Bool, c: Bool, +i: Nat, +F: List<&2, Dr.Sym>, +kd: List<&2, Cd.D
     case False{} _:
       few.more(kd, p, D.Rho.snoc(p, D.Rho.at(gs, j)), N.less.snoc(p, D.Rho.at(gs, j)), F, w, w, W.le.refl(w), h)
 
-def first.loc(+j: Nat, +p: Nat, +es: Dr.Ix, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, k: Known(gs, lo, 1n+j),
-  f: Known(gs, lo, j) -> Few(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), Dr.Ents.first(es, p, lo, hi), sum(gs, lo, j))) ->
-  Few(kd, D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.at(gs, j)), Dr.First.if(Bool.and(Nat.is_le(lo, j), Nat.is_lt(j, hi)), p, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, 1n+j)):
-  (a, b) = k
-  first.if(Nat.is_le(lo, j), Nat.is_lt(j, hi), p, Dr.Ents.first(es, p, lo, hi), kd, gs, j, D.Ents.eval(kd, D.Ix.list(es, p), gs), sum(gs, lo, j),
-    Equal.trans(Nat, p, List.length(&2, Dr.Ent, D.Ix.list(es, p)), D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), Tv.list.length(es, p),
-      Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), List.length(&2, Dr.Ent, D.Ix.list(es, p)), P.eval.length(D.Ix.list(es, p), kd, gs))), a, f(b))
-
 def first.den(+es: Dr.Ix, m: Nat, +n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +lo: Nat, +hi: Nat, h: R.True(D.Ents.are_right(es, m, n)), k: Known(gs, lo, n)) ->
   Few(kd, D.Ents.eval(kd, D.Ix.list(es, m), gs), Dr.Ents.first(es, m, lo, hi), sum(gs, lo, n)):
   match m:
@@ -150,7 +143,7 @@ def first.den(+es: Dr.Ix, m: Nat, +n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), 
       (Cd.Val.nil{}, ({==}, W.le.zero(sum(gs, lo, n))))
     case 1n+(+p):
       {right.use(Dr.Ix.get(es, p), es, p, n, e0 => n0 => Known(gs, lo, n0) -> Few(kd, D.Eval.snoc(kd, Tv.Entry(e0), gs, D.Ents.eval(kd, D.Ix.list(es, p), gs)), Dr.First.con(Dr.Ent.place.of(e0), p, lo, hi, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, n0)), h,
-        j => so => i => k0 => first.loc(j, p, es, kd, gs, lo, hi, k0, k1 => first.den(es, p, j, kd, gs, lo, hi, i, k1)),
+        +j => so => i => k0 => {\{Tuple: a2 => b => first.if(Nat.is_le(lo, j), Nat.is_lt(j, hi), p, Dr.Ents.first(es, p, lo, hi), kd, gs, j, D.Ents.eval(kd, D.Ix.list(es, p), gs), sum(gs, lo, j), Equal.trans(Nat, p, List.length(&2, Dr.Ent, D.Ix.list(es, p)), D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), Tv.list.length(es, p), Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, D.Ix.list(es, p), gs)), List.length(&2, Dr.Ent, D.Ix.list(es, p)), P.eval.length(D.Ix.list(es, p), kd, gs))), a2, first.den(es, p, j, kd, gs, lo, hi, i, b)); \{}} : @k2: Known(gs, lo, 1n+j) -> Few(kd, D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.at(gs, j)), Dr.First.if(Bool.and(Nat.is_le(lo, j), Nat.is_lt(j, hi)), p, Dr.Ents.first(es, p, lo, hi)), sum(gs, lo, 1n+j))}(k0),
         nd => so => a => i => k0 => few.more(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Rho.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Node.den(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), nd)), N.less.snoc(D.Ents.eval(kd, D.Ix.list(es, p), gs), D.Node.den(kd, D.Ents.eval(kd, D.Ix.list(es, p), gs), nd)),
           Dr.Ents.first(es, p, lo, hi), sum(gs, lo, n), sum(gs, lo, n), W.le.refl(sum(gs, lo, n)), first.den(es, p, n, kd, gs, lo, hi, i, k0)))
         : Known(gs, lo, n) -> Few(kd, D.Ents.eval(kd, D.Ix.list(es, 1n+p), gs), Dr.Ents.first(es, 1n+p, lo, hi), sum(gs, lo, n))}(k)
@@ -201,20 +194,13 @@ def known.up(-g: Maybe<&2, Cd.Val>, -gs: D.Rho(), n: Nat, h: Known(gs, 0n, n)) -
       (a, b) = h
       (a, known.up(g, gs, j, b))
 
-def known.one.if(b: Bool, -A: Data, h: A) -> R.Data.if(b, A, Unit):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      Unit{}
-
 def known.one(-gs: D.Rho(), n: Nat, h: Known(gs, 0n, n)) -> Known(gs, 1n, n):
   match n:
     case 0n:
       Unit{}
     case 1n+(+j):
       (a, b) = h
-      (known.one.if(Nat.is_le(1n, j), Sigma<&2, &2, Cd.Val, v => R.Is(D.Rho.at(gs, j), v)>, (%zero.le(j) : R.Data.if(_, Sigma<&2, &2, Cd.Val, v => R.Is(D.Rho.at(gs, j), v)>, Unit); a)), known.one(gs, j, b))
+      (By.bool(Nat.is_le(1n, j), b2 => R.Data.if(b2, Sigma<&2, &2, Cd.Val, v => R.Is(D.Rho.at(gs, j), v)>, Unit), (%zero.le(j) : R.Data.if(_, Sigma<&2, &2, Cd.Val, v => R.Is(D.Rho.at(gs, j), v)>, Unit); a), Unit{}), known.one(gs, j, b))
 
 def sum.up(-g: Maybe<&2, Cd.Val>, +gs: D.Rho(), n: Nat) -> {sum(Con{g, gs}, 1n, 1n+n) == sum(gs, 0n, n) : Nat}:
   match n:
@@ -255,20 +241,13 @@ def sum.of(ys: Cd.Val) -> W.Le(sum(D.Rho.of(ys), 0n, D.Rho.length(D.Rho.of(ys)))
     case Cd.Val.pap{+k, +d, +vs}:
       W.le.zero(W.cost(ys))
 
-def one.if.le(b: Bool, +n: Nat) -> W.Le(one.if(b, n), n):
-  match b:
-    case True{}:
-      W.le.refl(n)
-    case False{}:
-      W.le.zero(n)
-
 def sum.one(+gs: D.Rho(), n: Nat) -> W.Le(sum(gs, 1n, n), sum(gs, 0n, n)):
   match n:
     case 0n:
       {==}
     case 1n+(+j):
       %Equal.sym(Bool, Nat.is_le(0n, j), True{}, zero.le(j)) : W.Le(sum(gs, 1n, 1n+j), Nat.add(one.if(_, one(D.Rho.at(gs, j))), sum(gs, 0n, j)))
-      W.le.add(one.if(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), one(D.Rho.at(gs, j)), sum(gs, 1n, j), sum(gs, 0n, j), one.if.le(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), sum.one(gs, j))
+      W.le.add(one.if(Nat.is_le(1n, j), one(D.Rho.at(gs, j))), one(D.Rho.at(gs, j)), sum(gs, 1n, j), sum(gs, 0n, j), By.bool(Nat.is_le(1n, j), b => W.Le(one.if(b, one(D.Rho.at(gs, j))), one(D.Rho.at(gs, j))), W.le.refl(one(D.Rho.at(gs, j))), W.le.zero(one(D.Rho.at(gs, j)))), sum.one(gs, j))
 
 # the names of the values from lo on, in a block that knows all its values ys
 def first.zero(+es: Dr.Ix, +m: Nat, +n: Nat, +hi: Nat, +kd: List<&2, Cd.Def>, +ys: Cd.Val, a: R.True(D.Ents.are_right(es, m, n)), +e: {n == D.Rho.length(D.Rho.of(ys)) : Nat}) ->

@@ -38,34 +38,13 @@ def and_low(d: Nat, w: Nat, x: Word(w)) -> {Nat.is_lt(Word.to_nat(w, Word.and(w,
       %Equal.sym(Nat, N.to(1n+w, WCon{Bool.and(b, True{}), Word.and(w, t, N.from(w, P.Ones(p)))}), Q.bit(Bool.and(b, True{}), N.to(w, Word.and(w, t, N.from(w, P.Ones(p))))), Q.to.bit(w, Bool.and(b, True{}), Word.and(w, t, N.from(w, P.Ones(p))))) : {Nat.is_lt(_, P.Pow(1n+p)) == True{} : Bool}
       B.bit_lt(Bool.and(b, True{}), Word.to_nat(w, Word.and(w, t, N.from(w, P.Ones(p)))), P.Pow(p), and_low(p, w, t))
 
-def wrap_is(+d: Nat, x: U32) -> {P.Wrap(U.U(P.Pow(d)), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}:
-  %Equal.sym(Nat, P.Pow(d), 1n+P.Ones(d), P.pow_ones(d)) : {P.Wrap(U.U(_), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
-  %Equal.sym(U32, U32.sub(U.U(1n+P.Ones(d)), 1), U.U(P.Ones(d)), U321.succ.pred(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
-  %Equal.sym(U32, U.U(P.Ones(d)), U32{N.from(32n, P.Ones(d))}, N.u32.from(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}
-  {==}
-
-def cut_low(+d: Nat, x: U32) -> {Nat.is_lt(U32.to_nat(U32.and(x, U32{N.from(32n, P.Ones(d))})), P.Pow(d)) == True{} : Bool}:
-  match x:
-    case U32{w}:
-      and_low(d, 32n, w)
-
 # the place that the number k is
 def Place(d: Nat, k: U32) -> Nat:
   U32.to_nat(P.Wrap(U.U(P.Pow(d)), k))
 
 def place_low(+d: Nat, +x: U32) -> {Nat.is_lt(Place(d, x), P.Pow(d)) == True{} : Bool}:
-  %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), x), U32.and(x, U32{N.from(32n, P.Ones(d))}), wrap_is(d, x)) : {Nat.is_lt(U32.to_nat(_), P.Pow(d)) == True{} : Bool}
-  cut_low(d, x)
-
-def place_wrap(+d: Nat, +x: U32) -> {P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))) == P.Wrap(U.U(P.Pow(d)), x) : U32}:
-  Equal.trans(U32, P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))), U.U(Place(d, x)), P.Wrap(U.U(P.Pow(d)), x),
-    P.wrap_u(d, Place(d, x), place_low(d, x)), T.u_nat(P.Wrap(U.U(P.Pow(d)), x)))
-
-def at_place(-T: Data, +d: Nat, +a: Ar.Tree<T>, +x: U32, f: P.Full(T, d, a)) -> {P.At(T, a, U.U(Place(d, x))) == P.At(T, a, x) : T}:
-  +n = P.Size(T, a)
-  %Equal.sym(U32, n, U.U(P.Pow(d)), P.full_size(T, d, a, f)) : {Ar.Look(T, a, _, P.Wrap(_, U.U(Place(d, x))), P.First(_, P.Wrap(_, U.U(Place(d, x))))) == Ar.Look(T, a, _, P.Wrap(_, x), P.First(_, P.Wrap(_, x))) : T}
-  %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), U.U(Place(d, x))), P.Wrap(U.U(P.Pow(d)), x), place_wrap(d, x)) : {Ar.Look(T, a, U.U(P.Pow(d)), _, P.First(U.U(P.Pow(d)), _)) == Ar.Look(T, a, U.U(P.Pow(d)), P.Wrap(U.U(P.Pow(d)), x), P.First(U.U(P.Pow(d)), P.Wrap(U.U(P.Pow(d)), x))) : T}
-  {==}
+  %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), x), U32.and(x, U32{N.from(32n, P.Ones(d))}), (%Equal.sym(Nat, P.Pow(d), 1n+P.Ones(d), P.pow_ones(d)) : {P.Wrap(U.U(_), x) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}; %Equal.sym(U32, U32.sub(U.U(1n+P.Ones(d)), 1), U.U(P.Ones(d)), U321.succ.pred(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}; %Equal.sym(U32, U.U(P.Ones(d)), U32{N.from(32n, P.Ones(d))}, N.u32.from(P.Ones(d))) : {U32.and(x, _) == U32.and(x, U32{N.from(32n, P.Ones(d))}) : U32}; {==})) : {Nat.is_lt(U32.to_nat(_), P.Pow(d)) == True{} : Bool}
+  {\{U32: w => and_low(d, 32n, w); \{}} : @x2: U32 -> {Nat.is_lt(U32.to_nat(U32.and(x2, U32{N.from(32n, P.Ones(d))})), P.Pow(d)) == True{} : Bool}}(x)
 
 # Defs
 # ----
@@ -89,5 +68,5 @@ def defs_at(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -defs: Ar.Tree<S.D
      o))
 
 def defs_any(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +defs: Ar.Tree<S.Def>, +d: Nat, +k: U32, f: P.Full(S.Def, d, defs), o: St.DefsOk(N, ds, w, defs, P.Pow(d))) -> AnyDef<N, ds, w, P.At(S.Def, defs, k)>:
-  %at_place(S.Def, d, defs, k, f) : AnyDef<N, ds, w, _>
+  %{(+n = P.Size(S.Def, defs); %Equal.sym(U32, n, U.U(P.Pow(d)), P.full_size(S.Def, d, defs, f)) : {Ar.Look(S.Def, defs, _, P.Wrap(_, U.U(Place(d, k))), P.First(_, P.Wrap(_, U.U(Place(d, k))))) == Ar.Look(S.Def, defs, _, P.Wrap(_, k), P.First(_, P.Wrap(_, k))) : S.Def}; %Equal.sym(U32, P.Wrap(U.U(P.Pow(d)), U.U(Place(d, k))), P.Wrap(U.U(P.Pow(d)), k), Equal.trans(U32, P.Wrap(U.U(P.Pow(d)), U.U(Place(d, k))), U.U(Place(d, k)), P.Wrap(U.U(P.Pow(d)), k), P.wrap_u(d, Place(d, k), place_low(d, k)), T.u_nat(P.Wrap(U.U(P.Pow(d)), k)))) : {Ar.Look(S.Def, defs, U.U(P.Pow(d)), _, P.First(U.U(P.Pow(d)), _)) == Ar.Look(S.Def, defs, U.U(P.Pow(d)), P.Wrap(U.U(P.Pow(d)), k), P.First(U.U(P.Pow(d)), P.Wrap(U.U(P.Pow(d)), k))) : S.Def}; {==}) : {P.At(S.Def, defs, U.U(Place(d, k))) == P.At(S.Def, defs, k) : S.Def}} : AnyDef<N, ds, w, _>
   AnyDef{U.U(Place(d, k)), defs_at(N, ds, w, defs, P.Pow(d), Place(d, k), place_low(d, k), o)}

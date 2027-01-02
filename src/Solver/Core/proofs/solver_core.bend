@@ -24,9 +24,6 @@ def Bad(+i: S.Instance) -> List<&2, Sl.Hint>:
 def Whole(+i: S.Instance) -> Bool:
   V.Names.marked(Sl.Instance.open(i), Sp.Names.marked(i))
 
-def less(+a: U32, +fuel: U32) -> {U32.is_le(U32.min(a, fuel), fuel) == True{} : Bool}:
-  Equal.trans(Bool, U32.is_le(U32.min(a, fuel), fuel), Nat.is_le(U32.to_nat(U32.min(a, fuel)), U32.to_nat(fuel)), True{}, Nn.le.to(U32.min(a, fuel), fuel), Tn.min_le(a, fuel))
-
 def At(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>) -> V.Compiled:
   V.Compiled{i, Sp.Names.marked(i), Bad(i), Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns}
 
@@ -62,15 +59,9 @@ def paid(y: V.Worked & V.Stay, +i: S.Instance, +t: V.Tried, +more: List<&2, V.Tr
         Rw.Went{
           Sp.Compiled.Of{{==}, {==}, {==}, Equal.trans(List<&2, Bk.Term>, V.Tried.world(u), V.Tried.world(t), V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)), ew, eg), {==},
             (%ex : {V.Open.over(Sl.Instance.open(i), _) == V.Open.over(Sl.Instance.open(i), V.Tried.x(u)) : Nm.Trie<Bool>}; {==}), ok, ts, us},
-          less(U32.from_nat(n), fuel),
+          Equal.trans(Bool, U32.is_le(U32.min(U32.from_nat(n), fuel), fuel), Nat.is_le(U32.to_nat(U32.min(U32.from_nat(n), fuel)), U32.to_nat(fuel)), True{}, Nn.le.to(U32.min(U32.from_nat(n), fuel), fuel), Tn.min_le(U32.from_nat(n), fuel)),
           +q => +room => +room2 => G.ask_more(V.Question.ask(q, Sp.Names.marked(i)), t, u, i, Whole(i), more, turns, room, room2, tt, ok, g)},
         hs)
-
-def work_at(+i: S.Instance, +t: V.Tried, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
-  ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), st: V.Stay, hs: Sp.Stay.Part<st, i>) -> Core.By(i, At(i, t, more, turns), fuel, qs, again, st):
-  +over = V.Open.over(Sl.Instance.open(i), V.Tried.x(t))
-  R => k => all_st(U32.to_nat(fuel), t, i, over, qs, again, st, tt, hs, eg, y => R(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), over, more, turns, fuel)),
-    y => ok => g => hs2 => paid(y, i, t, more, turns, fuel, eg, tt, ts, us, ok, g, hs2, R, k))
 
 def Goal(+i: S.Instance, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, +c: V.Compiled) -> Type:
   Core.By(i, c, fuel, qs, again, st)
@@ -78,11 +69,12 @@ def Goal(+i: S.Instance, +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, st
 # the core works for the questions of a page
 def core_ok(+i: S.Instance, c: V.Compiled, r: Sp.Represents(c, i), +fuel: U32, +qs: List<&2, S.Question>, +again: Bool, st: V.Stay, hs: Sp.Stay.Part<st, i>) -> Goal(i, fuel, qs, again, st, c):
   match c r:
-    case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, eg, ew, eo, tt, ts, us}:
+    case V.Compiled{+j, +names, +bad, +whole, +over, +t, +more, +turns} Sp.Compiled.Of{ei, +en, eb, +eg, ew, eo, +tt, ts, us}:
       +m = Sp.Names.marked(i)
       %Equal.sym(S.Instance, j, i, ei) : Goal(i, fuel, qs, again, st, V.Compiled{_, names, bad, whole, over, t, more, turns})
       %Equal.sym(List<&2, Sl.Hint>, bad, V.Hints.bad(Sl.Instance.book(i), names), eb) : Goal(i, fuel, qs, again, st, V.Compiled{i, names, _, whole, over, t, more, turns})
       %Equal.sym(Bool, whole, V.Names.marked(Sl.Instance.open(i), names), ew) : Goal(i, fuel, qs, again, st, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), _, over, t, more, turns})
       %Equal.sym(Nm.Trie<Bool>, over, V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), eo) : Goal(i, fuel, qs, again, st, V.Compiled{i, names, V.Hints.bad(Sl.Instance.book(i), names), V.Names.marked(Sl.Instance.open(i), names), _, t, more, turns})
       %Equal.sym(Nm.Trie<Bool>, names, m, en) : Goal(i, fuel, qs, again, st, V.Compiled{i, _, V.Hints.bad(Sl.Instance.book(i), _), V.Names.marked(Sl.Instance.open(i), _), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), t, more, turns})
-      work_at(i, t, more, turns, fuel, qs, again, eg, tt, ts, us, st, hs)
+      +over2 = V.Open.over(Sl.Instance.open(i), V.Tried.x(t))
+      R => k => all_st(U32.to_nat(fuel), t, i, over2, qs, again, st, tt, hs, eg, y => R(V.Paid.of(y, i, Sp.Names.marked(i), Bad(i), Whole(i), over2, more, turns, fuel)), y => ok => g => hs2 => paid(y, i, t, more, turns, fuel, eg, tt, ts, us, ok, g, hs2, R, k))

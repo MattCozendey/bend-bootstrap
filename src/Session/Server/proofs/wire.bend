@@ -18,6 +18,7 @@ import ../../../Incremental/Engine/spec.bend as Is
 import ../impl.bend as Sv
 import ../spec.bend as Sp
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as Sz
 
 def Yes(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -165,15 +166,9 @@ def All.short(ps: Pieces()) -> Data:
 def Read(+m: Nat, +k: U32, +i: U32, +z: U32, +rest: Sp.Bytes()) -> Pieces():
   Con{Lk.Piece{k, i, List.take(&2, Word(8n), rest, U32.to_nat(z))}, Sp.Pieces.read(m, List.drop(&2, Word(8n), rest, U32.to_nat(z)))}
 
-def read.is(+m: Nat, +k: Word(8n), +i: U32, +z: U32, +rest: Sp.Bytes()) ->
-  {Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}) ==
-    Read(m, Sd.Byte.to_u32(k), Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, 16n)), Sd.Byte.from_u32(U32.shrn(i, 24n))),
-      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest) : Pieces()}:
-  {==}
-
 def read.now(+m: Nat, +k: Word(8n), +i: U32, +z: U32, +rest: Sp.Bytes()) -> {Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}) == Read(m, Sd.Byte.to_u32(k), i, z, rest) : Pieces()}:
   Equal.trans(Pieces(), Sp.Pieces.read(1n+m, Con{k, Lk.Put.number(i, Lk.Put.number(z, rest))}), Read(m, Sd.Byte.to_u32(k), Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, 16n)), Sd.Byte.from_u32(U32.shrn(i, 24n))),
-      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest), Read(m, Sd.Byte.to_u32(k), i, z, rest), read.is(m, k, i, z, rest),
+      Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest), Read(m, Sd.Byte.to_u32(k), i, z, rest), {==},
     (%Equal.sym(U32, Sp.Number.of(Sd.Byte.from_u32(i), Sd.Byte.from_u32(U32.shrn(i, 8n)), Sd.Byte.from_u32(U32.shrn(i, 16n)), Sd.Byte.from_u32(U32.shrn(i, 24n))), i, number(i)) :
        {Read(m, Sd.Byte.to_u32(k), _, Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), rest) == Read(m, Sd.Byte.to_u32(k), i, z, rest) : Pieces()};
      %Equal.sym(U32, Sp.Number.of(Sd.Byte.from_u32(z), Sd.Byte.from_u32(U32.shrn(z, 8n)), Sd.Byte.from_u32(U32.shrn(z, 16n)), Sd.Byte.from_u32(U32.shrn(z, 24n))), z, number(z)) :
@@ -195,18 +190,11 @@ def piece.read(p: Lk.Piece, +m: Nat, +r: Sp.Bytes(), h: Short(p)) -> {Sp.Pieces.
          %Equal.sym(Sp.Bytes(), List.drop(&2, Word(8n), rest, n), r, drop.app(bs, r)) : {Con{p, Sp.Pieces.read(m, _)} == Con{p, Sp.Pieces.read(m, r)} : Pieces()};
          {==}))
 
-def read.nil(n: Nat) -> {Sp.Pieces.read(n, Nil{}) == Nil{} : Pieces()}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++_:
-      {==}
-
 # FACT: and a list of them
 def pieces.read(ps: Pieces(), n: Nat, h: All.short(ps), e: Yes(Nat.is_le(List.length(&2, Lk.Piece, ps), n))) -> {Sp.Pieces.read(n, Lk.Pieces.put(ps, Nil{})) == ps : Pieces()}:
   match ps n:
     case Nil{} +m:
-      read.nil(m)
+      Sz.nat(m, n2 => {Sp.Pieces.read(n2, Nil{}) == Nil{} : Pieces()}, {==}, _ => {==})
     case Con{_, _} 0n:
       K.ff({Sp.Pieces.read(0n, Lk.Pieces.put(ps, Nil{})) == ps : Pieces()}, e)
     case Con{+p, +rest} 1n++m:

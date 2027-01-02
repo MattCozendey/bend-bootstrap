@@ -46,14 +46,6 @@ def half.double(x: Nat) -> {Q.half(Nat.double(x)) == x : Nat}:
     case 1n+p:
       Equal.cong(Nat, Nat, y => 1n+y, Q.half(Nat.double(p)), p, half.double(p))
 
-def halved2.times2_3(+a: Nat) -> {Q.halved(2n, Q.times2(3n, a)) == Nat.double(a) : Nat}:
-  %Q.times2.out(2n, a) : {Q.halved(2n, _) == Nat.double(a) : Nat}
-  %Q.times2.out(1n, a) : {Q.halved(2n, Nat.double(_)) == Nat.double(a) : Nat}
-  %Q.times2.out(0n, a) : {Q.halved(2n, Nat.double(Nat.double(_))) == Nat.double(a) : Nat}
-  Equal.trans(Nat, Q.half(Q.half(Nat.double(Nat.double(Nat.double(a))))), Q.half(Nat.double(Nat.double(a))), Nat.double(a),
-    Equal.cong(Nat, Nat, x => Q.half(x), Q.half(Nat.double(Nat.double(Nat.double(a)))), Nat.double(Nat.double(a)), half.double(Nat.double(Nat.double(a)))),
-    half.double(Nat.double(a)))
-
 # LAW: Low8(a) >> 2 == At(a) whenever a fits in 29 bits (8*a < 2^32)
 def low8.right2(+a: Nat, +h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) -> {O.Right(Cd.Low8(a), 2n) == St.At(a) : U32}:
   +e1 : {Cd.Low8(a) == Gr.U(Q.times2(3n, a)) : U32} =
@@ -63,7 +55,7 @@ def low8.right2(+a: Nat, +h: {N.fits(32n, Q.times2(3n, a)) == True{} : Bool}) ->
   %Equal.sym(U32, St.At(a), Gr.U(Nat.double(a)), St.at.u(a)) : {O.Right(Gr.U(Q.times2(3n, a)), 2n) == _ : U32}
   Equal.trans(U32, O.Right(Gr.U(Q.times2(3n, a)), 2n), Gr.U(Q.halved(2n, Q.times2(3n, a))), Gr.U(Nat.double(a)),
     Nu.right(2n, Q.times2(3n, a), h),
-    Equal.cong(Nat, U32, x => Gr.U(x), Q.halved(2n, Q.times2(3n, a)), Nat.double(a), halved2.times2_3(a)))
+    Equal.cong(Nat, U32, x => Gr.U(x), Q.halved(2n, Q.times2(3n, a)), Nat.double(a), (%Q.times2.out(2n, a) : {Q.halved(2n, _) == Nat.double(a) : Nat}; %Q.times2.out(1n, a) : {Q.halved(2n, Nat.double(_)) == Nat.double(a) : Nat}; %Q.times2.out(0n, a) : {Q.halved(2n, Nat.double(Nat.double(_))) == Nat.double(a) : Nat}; Equal.trans(Nat, Q.half(Q.half(Nat.double(Nat.double(Nat.double(a))))), Q.half(Nat.double(Nat.double(a))), Nat.double(a), Equal.cong(Nat, Nat, x2 => Q.half(x2), Q.half(Nat.double(Nat.double(Nat.double(a)))), Nat.double(Nat.double(a)), half.double(Nat.double(Nat.double(a)))), half.double(Nat.double(a))))))
 
 def double.add(a: Nat, +i: Nat) -> {Nat.double(Nat.add(a, i)) == Nat.add(Nat.double(a), Nat.double(i)) : Nat}:
   match a:
@@ -95,39 +87,16 @@ def wds.get.eq(ws: List<&2, Nt.Wd>, i: Nat) -> {Nt.Wds.get(ws, i) == List.get(&2
     case Con{_, rest} 1n+p:
       wds.get.eq(rest, p)
 
-# Cell operand decoding: Ref.cell{j, i} -> O.Arg(O.Mode.cell{Low8(a)}, ...)
-# -------------------------------------------------------------------------
-
-# Reading an existing slot in buffer b (for raw{Nil{}} padding in Wds.set)
-# ------------------------------------------------------------------------
-
-def read.of(+m: Mm.Buffers, +b: U32, +i: U32,
-  h: Sigma<&2, &2, Mm.Buffer, d => K.P2({Mm.Buffers.at(m, b) == Some{d} : Maybe<&2, Mm.Buffer>}, {Me.Has(d, i) == True{} : Bool})>) ->
-  Sigma<&2, &2, U32, x => {Me.Read(m, b, i) == Some{x} : Maybe<&2, U32>}>:
-  (+d, h1) = h
-  (a, g) = h1
-  (U32{Mm.Buffer.word(d, i)}, (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, b), Some{d}, a) : {Maybe.bind(&2, Mm.Buffer, U32, _, c => Me.Read.of(c, i)) == Some{U32{Mm.Buffer.word(d, i)}} : Maybe<&2, U32>};
-    %Equal.sym(Bool, Me.Has(d, i), True{}, g) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Mm.Buffer.word(d, i)}}, None{}) == Some{U32{Mm.Buffer.word(d, i)}} : Maybe<&2, U32>};
-    {==}))
-
 def read.in(+m: Mm.Buffers, +b: U32, +i: U32, h: W.In(m, b, i)) -> Sigma<&2, &2, U32, x => {Me.Read(m, b, i) == Some{x} : Maybe<&2, U32>}>:
   (+sz, h1) = h
   (e, l) = h1
-  read.of(m, b, i, W.in.of(Mm.Buffers.at(m, b), i, sz, e, l))
-
-def has.raw.nil.of(+n: Re.Nums, +m: Mm.Buffers, +b: U32, +k: Nat,
-  h0: Sigma<&2, &2, U32, lo => {Me.Read(m, b, St.At(k)) == Some{lo} : Maybe<&2, U32>}>,
-  h1: Sigma<&2, &2, U32, hi => {Me.Read(m, b, U32.add(St.At(k), 1)) == Some{hi} : Maybe<&2, U32>}>) ->
-  St.Has(n, Nt.Wd.raw{Nil{}}, m, b, k):
-  (+lo, r0) = h0
-  (+hi, r1) = h1
-  (lo, (hi, (Unit{}, (r0, r1))))
+  {\{Tuple: +d => \{Tuple: a => g => (U32{Mm.Buffer.word(d, i)}, (%Equal.sym(Maybe<&2, Mm.Buffer>, Mm.Buffers.at(m, b), Some{d}, a) : {Maybe.bind(&2, Mm.Buffer, U32, _, c => Me.Read.of(c, i)) == Some{U32{Mm.Buffer.word(d, i)}} : Maybe<&2, U32>}; %Equal.sym(Bool, Me.Has(d, i), True{}, g) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Mm.Buffer.word(d, i)}}, None{}) == Some{U32{Mm.Buffer.word(d, i)}} : Maybe<&2, U32>}; {==})); \{}}; \{}} : @h2: Sigma<&2, &2, Mm.Buffer, d2 => K.P2({Mm.Buffers.at(m, b) == Some{d2} : Maybe<&2, Mm.Buffer>}, {Me.Has(d2, i) == True{} : Bool})> -> Sigma<&2, &2, U32, x3 => {Me.Read(m, b, i) == Some{x3} : Maybe<&2, U32>}>}(W.in.of(Mm.Buffers.at(m, b), i, sz, e, l))
 
 # Any in-bounds 64-bit slot in buffer b holds Nt.Wd.raw{Nil{}} (since Re.Is(..., raw{Nil{}}, lo, hi) == Unit)
 def has.raw.nil(+n: Re.Nums, +m: Mm.Buffers, +b: U32, +k: Nat,
   h0: W.In(m, b, St.At(k)), h1: W.In(m, b, U32.add(St.At(k), 1))) ->
   St.Has(n, Nt.Wd.raw{Nil{}}, m, b, k):
-  has.raw.nil.of(n, m, b, k, read.in(m, b, St.At(k), h0), read.in(m, b, U32.add(St.At(k), 1), h1))
+  {\{Tuple: +lo => r0 => \{Tuple: +hi => r1 => (lo, (hi, (Unit{}, (r0, r1)))); \{}}; \{}} : @h02: Sigma<&2, &2, U32, lo2 => {Me.Read(m, b, St.At(k)) == Some{lo2} : Maybe<&2, U32>}> -> @h12: Sigma<&2, &2, U32, hi2 => {Me.Read(m, b, U32.add(St.At(k), 1)) == Some{hi2} : Maybe<&2, U32>}> -> St.Has(n, Nt.Wd.raw{Nil{}}, m, b, k)}(read.in(m, b, St.At(k), h0), read.in(m, b, U32.add(St.At(k), 1), h1))
 
 # Buffer b with q pages (q < 2^16) has every slot k < 8192*q in bounds
 def buf.in.slot(+m: Mm.Buffers, +b: U32, +q: Nat, +k: Nat,
@@ -161,15 +130,11 @@ def buf.in.slot(+m: Mm.Buffers, +b: U32, +q: Nat, +k: Nat,
      Nu.lt.yes(1n+Nat.double(k), Q.times2(14n, q), Nu.small(30n, 1n+Nat.double(k), {==}, f30_1), f32q, le1)))) : W.In(m, b, U32.add(St.At(k), 1))}
   (in0, in1)
 
-def buf.can.of(+m: Mm.Buffers, +b: U32, +k: Nat, +lo: U32, +hi: U32, h: K.P2(W.In(m, b, St.At(k)), W.In(m, b, U32.add(St.At(k), 1)))) -> W.Can.two(m, b, St.At(k), lo, hi):
-  (in0, in1) = h
-  W.puts.can(m, b, St.At(k), lo, hi, in0, in1)
-
 def buf.can(+m: Mm.Buffers, +b: U32, +q: Nat, +k: Nat, +lo: U32, +hi: U32,
   +sz: {W.Size(m, b) == Some{U32.mul(U32.from_nat(q), 16384)} : Maybe<&2, U32>},
   +fq: {N.fits(16n, q) == True{} : Bool},
   +ltq: L.Le(1n+k, Q.times2(13n, q))) -> W.Can.two(m, b, St.At(k), lo, hi):
-  buf.can.of(m, b, k, lo, hi, buf.in.slot(m, b, q, k, sz, fq, ltq))
+  {\{Tuple: in0 => in1 => W.puts.can(m, b, St.At(k), lo, hi, in0, in1); \{}} : @h2: K.P2(W.In(m, b, St.At(k)), W.In(m, b, U32.add(St.At(k), 1))) -> W.Can.two(m, b, St.At(k), lo, hi)}(buf.in.slot(m, b, q, k, sz, fq, ltq))
 
 # General Wds.set update (handles BOTH in-place overwrite and raw-Nil padding!)
 # -----------------------------------------------------------------------------

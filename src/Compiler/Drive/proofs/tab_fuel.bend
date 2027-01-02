@@ -38,21 +38,12 @@ def tail.is(+as: List<&2, Fl.Atom>, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab
   {Dr.St.tail.got(Dr.Got.ok{as}, Dr.St{u, fs, t, o}, go, f) == Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{u, fs, t, o}), fs), go, Dr.St{u, fs, t, o}, Dr.Fin.end(f, as)) : Dr.Act}:
   {==}
 
-# While what a def looks at first is a variable, no comparison reaches the limit
-# ------------------------------------------------------------------------------
-
-def made.is(+s: Dr.St) -> {Dr.St.made(s) == Dr.St.tpl(s, Fl.Way.run{}, T.Way.abs(Fl.Way.run{})) : Dr.Made}:
-  {==}
-
-def topped.is(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode) -> {Dr.St.topped(Dr.St{u, fs, t, o}) == Dr.St{u, Dr.Frs.top(fs), t, o} : Dr.St}:
-  {==}
-
 # with its first frames
 def top.is(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode) ->
   {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)) : Dr.Made}:
   %tpl.is(Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), t, o) : {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == _ : Dr.Made}
-  %topped.is(Dr.Run.code{c, e}, fs, t, o) : {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == Dr.St.tpl(_, Fl.Way.run{}, T.Way.abs(Fl.Way.run{})) : Dr.Made}
-  made.is(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}))
+  %{{==} : {Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o}) == Dr.St{Dr.Run.code{c, e}, Dr.Frs.top(fs), t, o} : Dr.St}} : {Dr.St.made(Dr.St.topped(Dr.St{Dr.Run.code{c, e}, fs, t, o})) == Dr.St.tpl(_, Fl.Way.run{}, T.Way.abs(Fl.Way.run{})) : Dr.Made}
+  {==}
 
 # a state as the block of a frame, with its first i frames
 def box.is(+s: Dr.St, +g: Dr.Tpl, +as: List<&2, Fl.Atom>) ->

@@ -41,9 +41,6 @@ def Small() -> Sh.Code:
 def If.small() -> Sh.Code:
   Sh.Code.if{Ma.Ge(Ma.V(Ma.FE()), Ma.Sign()), Small(), Ma.End(), To.rl()}
 
-def First() -> Sh.Code:
-  Ma.Length(Ma.FM(), Ma.Let(Ma.U(), Ma.Sub(Ma.K(32), Ma.V(Ma.U())), Ma.Let(Ma.FM(), Ma.Shift(Sh.Bin.shl{}, Ma.V(Ma.FM()), Ma.V(Ma.U())), Ma.Let(Ma.FE(), Ma.Sub(Ma.Sub(Ma.V(Ma.FE()), Ma.V(Ma.U())), Ma.K(1)), If.small()))))
-
 def Signed() -> Sh.Code:
   Ma.Let(Ma.RL(), Ma.Join(Ma.V(Ma.RL()), Ma.V(Ma.FS())), Ma.End())
 
@@ -55,7 +52,7 @@ def round(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, 
   +last = Ro.Last(fs, g, f)
   +k = Ro.Few(U32.sub(0, g))
   +z = O.Right(f, Wo.Bits(k))
-  St.if.word(z => St.Ends(o, m, r, z), Ma.V(Ma.FM()), First(), Ma.Let(Ma.RL(), Ma.K(0), Ma.End()), Signed(), St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, fm, {==},
+  St.if.word(z => St.Ends(o, m, r, z), Ma.V(Ma.FM()), Ma.Length(Ma.FM(), Ma.Let(Ma.U(), Ma.Sub(Ma.K(32), Ma.V(Ma.U())), Ma.Let(Ma.FM(), Ma.Shift(Sh.Bin.shl{}, Ma.V(Ma.FM()), Ma.V(Ma.U())), Ma.Let(Ma.FE(), Ma.Sub(Ma.Sub(Ma.V(Ma.FE()), Ma.V(Ma.U())), Ma.K(1)), If.small())))), Ma.Let(Ma.RL(), Ma.K(0), Ma.End()), Signed(), St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, fm, {==},
     +y =>
       +e1 = St.pick.yes(U32.is_ne(fm, 0), last, U32.or(0, fs), r, y, e)
       St.shift(z => St.Ends(o, m, r, R.Then(z, Signed(), 0, 0)), Ma.FM(), Ma.V(Ma.FM()), Ma.V(Ma.U()), Ma.Let(Ma.FE(), Ma.Sub(Ma.Sub(Ma.V(Ma.FE()), Ma.V(Ma.U())), Ma.K(1)), If.small()),

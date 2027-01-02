@@ -15,6 +15,7 @@ import ./tab_kit.bend as K
 import ./tab_nat.bend as T
 import ./run.bend as N
 import ./run_kit.bend as Rk
+import ../../../Shared/proofs/split.bend as By
 
 # Flow
 # ----
@@ -147,63 +148,16 @@ def le.total(n: Nat, m: Nat) -> N.Alt(T.Le(n, m), T.Le(m, n)):
     case 1n+n0 1n+m0:
       le.total(n0, m0)
 
-def k.same.side(b: Bool, +n: Nat, +m: Nat, +kd: List<&2, Cd.Def>, +r: Cd.Step, h: {k.is_next(Cd.State.run(n, kd, r)) == False{} : Bool}, g: {k.is_next(Cd.State.run(m, kd, r)) == False{} : Bool}, l: R.Data.if(b, T.Le(n, m), T.Le(m, n))) ->
-  {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}:
-  match b:
-    case True{}:
-      Equal.sym(Cd.Step, Cd.State.run(m, kd, r), Cd.State.run(n, kd, r), k.stays(n, m, kd, r, h, l))
-    case False{}:
-      k.stays(m, n, kd, r, g, l)
-
-def k.same.of(+n: Nat, +m: Nat, +kd: List<&2, Cd.Def>, +r: Cd.Step, h: {k.is_next(Cd.State.run(n, kd, r)) == False{} : Bool}, g: {k.is_next(Cd.State.run(m, kd, r)) == False{} : Bool}, l: N.Alt(T.Le(n, m), T.Le(m, n))) ->
-  {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}:
-  (b, k) = l
-  k.same.side(b, n, m, kd, r, h, g, k)
-
 # K ends in one way
 def k.same(+n: Nat, +m: Nat, +kd: List<&2, Cd.Def>, +r: Cd.Step, h: {k.is_next(Cd.State.run(n, kd, r)) == False{} : Bool}, g: {k.is_next(Cd.State.run(m, kd, r)) == False{} : Bool}) -> {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}:
-  k.same.of(n, m, kd, r, h, g, le.total(n, m))
-
-# Ranks
-# -----
-
-def way.rank.le(w: Fl.Way) -> T.Le(N.Way.rank(w), 4n):
-  match w:
-    case Fl.Way.fun{_}:
-      {==}
-    case Fl.Way.run{}:
-      {==}
-    case Fl.Way.exp{}:
-      {==}
-    case Fl.Way.frame{}:
-      {==}
-
-def fn.rank.le(f: Nt.Fn) -> T.Le(N.Fn.rank(f), 2n):
-  match f:
-    case Nt.Fn.def{Nt.Side.call{}, _, 0n}:
-      {==}
-    case Nt.Fn.def{Nt.Side.call{}, _, 1n+_}:
-      {==}
-    case Nt.Fn.def{Nt.Side.value{}, _, _}:
-      {==}
-    case Nt.Fn.def{Nt.Side.tree{}, _, _}:
-      {==}
-    case Nt.Fn.rt{_}:
-      {==}
-
-def slow.rank.le(sl: Bool) -> T.Le(N.Slow.rank(sl), 1n):
-  match sl:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
+  {\{Tuple: b => k => By.bool(b, b2 => @l2: R.Data.if(b2, T.Le(n, m), T.Le(m, n)) -> {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}, l2 => Equal.sym(Cd.Step, Cd.State.run(m, kd, r), Cd.State.run(n, kd, r), k.stays(n, m, kd, r, h, l2)), l2 => k.stays(m, n, kd, r, g, l2))(k); \{}} : @l3: N.Alt(T.Le(n, m), T.Le(m, n)) -> {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}}(le.total(n, m))
 
 # each rank is less than 8
 def rank.le(+f: Nt.Fn, t: Dr.Tpl) -> T.Le(N.Rank.of(f, t), 8n):
   match t:
     case Dr.Tpl{+w, _, _, +sl}:
       T.le.s(N.Rank.of(f, t), 7n,
-        T.le.add(N.Way.rank(w), 4n, Nat.add(N.Fn.rank(f), N.Slow.rank(sl)), 3n, way.rank.le(w), T.le.add(N.Fn.rank(f), 2n, N.Slow.rank(sl), 1n, fn.rank.le(f), slow.rank.le(sl))))
+        T.le.add(N.Way.rank(w), 4n, Nat.add(N.Fn.rank(f), N.Slow.rank(sl)), 3n, {\{Fl.Way.fun: _ => {==}; \{Fl.Way.run: {==}; \{Fl.Way.exp: {==}; \{Fl.Way.frame: {==}; \{}}}}} : @w2: Fl.Way -> T.Le(N.Way.rank(w2), 4n)}(w), T.le.add(N.Fn.rank(f), 2n, N.Slow.rank(sl), 1n, {\{Nt.Fn.def: \{Nt.Side.call: _ => \{Zero: {==}; \{Succ: _ => {==}; \{}}}; \{Nt.Side.value: _ => _ => {==}; \{Nt.Side.tree: _ => _ => {==}; \{}}}}; \{Nt.Fn.rt: _ => {==}; \{}}} : @f2: Nt.Fn -> T.Le(N.Fn.rank(f2), 2n)}(f), By.bool(sl, sl2 => T.Le(N.Slow.rank(sl2), 1n), {==}, {==}))))
 
 # later than a block of the rank q: further on, or at the same place with a smaller rank
 def On(-n: Nat, -m: Nat, -q: Nat, -r: Nat) -> Data:
@@ -225,12 +179,8 @@ def on.side(b: Bool, +n: Nat, +m: Nat, +q: Nat, +r: Nat, k: R.Data.if(b, R.True(
       (e, l) = k
       (b, (nat.eq(n, m, e), lt.to(r, q, l)))
 
-def on.to(+n: Nat, +m: Nat, +q: Nat, +r: Nat, h: N.Alt(R.True(Nat.is_lt(n, m)), R.P2(R.True(Nat.is_eq(n, m)), R.True(Nat.is_lt(r, q))))) -> On(n, m, q, r):
-  (b, k) = h
-  on.side(b, n, m, q, r, k)
-
 def on.of(+n: Nat, +m: Nat, +q: Nat, +r: Nat, h: R.True(N.Later(n, m, q, r))) -> On(n, m, q, r):
-  on.to(n, m, q, r, on.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), h))
+  {\{Tuple: b => k => on.side(b, n, m, q, r, k); \{}} : @h2: N.Alt(R.True(Nat.is_lt(n, m)), R.P2(R.True(Nat.is_eq(n, m)), R.True(Nat.is_lt(r, q)))) -> On(n, m, q, r)}(on.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), h))
 
 def on.zero.side(b: Bool, -n: Nat, -m: Nat, +q: Nat, +r: Nat, h: R.Data.if(b, T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+r, q)))) -> On(n, m, q, 0n):
   match b:
@@ -244,34 +194,15 @@ def on.zero(-n: Nat, -m: Nat, +q: Nat, +r: Nat, h: On(n, m, q, r)) -> On(n, m, q
   (b, k) = h
   on.zero.side(b, n, m, q, r, k)
 
-def lt.none(r: Nat) -> {Nat.is_lt(r, 0n) == False{} : Bool}:
-  match r:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-def later.if(a: Bool, b: Bool, -c: Bool, h: R.True(Bool.or(a, Bool.and(b, False{})))) -> R.True(Bool.or(a, Bool.and(b, c))):
-  match a b:
-    case True{} _:
-      {==}
-    case False{} True{}:
-      K.ff(R.True(c), h)
-    case False{} False{}:
-      K.ff(R.True(a), h)
-
 # what is later than a block of the rank 0 is later than one of any rank
 def later.more(+n: Nat, +m: Nat, -q: Nat, +r: Nat, h: R.True(N.Later(n, m, 0n, r))) -> R.True(N.Later(n, m, q, r)):
-  later.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), (%lt.none(r) : R.True(Bool.or(Nat.is_lt(n, m), Bool.and(Nat.is_eq(n, m), _))); h))
-
-def on.le.side(b: Bool, +n: Nat, +m: Nat, -q: Nat, -r: Nat, h: R.Data.if(b, T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+r, q)))) -> T.Le(n, m):
-  match b:
-    case True{}:
-      T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), h)
-    case False{}:
-      (e, _) = h
-      T.le.eq(n, m, e)
+  {\{True: _ => h2 => {==}; \{False: \{True: h2 => K.ff(R.True(Nat.is_lt(r, q)), h2); \{False: h2 => K.ff(R.True(False{}), h2); \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @h2: R.True(Bool.or(a2, Bool.and(b2, False{}))) -> R.True(Bool.or(a2, Bool.and(b2, Nat.is_lt(r, q))))}(Nat.is_lt(n, m), Nat.is_eq(n, m), (%By.nat(r, r2 => {Nat.is_lt(r2, 0n) == False{} : Bool}, {==}, _ => {==}) : R.True(Bool.or(Nat.is_lt(n, m), Bool.and(Nat.is_eq(n, m), _))); h))
 
 def on.le(+n: Nat, +m: Nat, -q: Nat, -r: Nat, h: On(n, m, q, r)) -> T.Le(n, m):
   (b, k) = h
-  on.le.side(b, n, m, q, r, k)
+  match b:
+    case True{}:
+      T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), k)
+    case False{}:
+      (e, _) = k
+      T.le.eq(n, m, e)

@@ -19,6 +19,7 @@ import ./few_names.bend as N
 import ./few_emit.bend as E
 import ./few_select.bend as S
 import ./few_flat.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 def Bks() -> Data:
   List<&2, Fl.Block>
@@ -48,19 +49,12 @@ def with(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -xs: N.Keys(), -m: Nat, x: Flat.onl
       (h, i) = x
       (Fk.with.any(z => S.Code.only(z, xs), c, f, Unit{}, g(c, h)), i)
 
-def or.of(r: Fa.Flat, +c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -xs: N.Keys(), -m: Nat, x: Flat.only(r, xs, m), h: S.Code.only(c, xs),
-  g: @+c: Fl.Code -> @+d: Fl.Code -> S.Code.only(c, xs) -> S.Code.only(d, xs) -> S.Code.only(f(c, d), xs)) -> Flat.only(Fa.Flat.or.of(r, c, f), xs, m):
-  match r:
-    case Fa.Flat{+d, _, _}:
-      (i, j) = x
-      (Fk.or.any(z => S.Code.only(z, xs), c, d, f, Unit{}, g(c, d, h, i)), j)
-
 def or(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -xs: N.Keys(), -m: Nat, -m2: Nat, x: Flat.only(r, xs, m), k: @+bs: Bks() -> @+u: Nat -> Few(bs, xs, m) -> Flat.only(next(bs, u), xs, m2),
   g: @+c: Fl.Code -> @+d: Fl.Code -> S.Code.only(c, xs) -> S.Code.only(d, xs) -> S.Code.only(f(c, d), xs)) -> Flat.only(Fa.Flat.or(r, next, f), xs, m2):
   match r:
     case Fa.Flat{+c, +bs, +u}:
       (h, i) = x
-      or.of(next(bs, u), c, f, xs, m2, k(bs, u, i), h, g)
+      {\{Fa.Flat: +d2 => _ => _ => \{Tuple: i2 => j => (Fk.or.any(z => S.Code.only(z, xs), c, d2, f, Unit{}, g(c, d2, h, i2)), j); \{}}; \{}} : @r2: Fa.Flat -> @x2: Flat.only(r2, xs, m2) -> Flat.only(Fa.Flat.or.of(r2, c, f), xs, m2)}(next(bs, u), k(bs, u, i))
 
 def block(r: Fa.Flat, +o: Fa.Place, +w: Fl.Way, +n: Nat, -next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, -m2: Nat, x: Flat.only(r, xs, m),
   g: @+f: Nt.Fn -> @+bs: Bks() -> @+u: Nat -> Few(bs, xs, 1n+m) -> Flat.only(next(f, bs, u), xs, m2)) -> Flat.only(Fa.Flat.block(r, o, w, n, next), xs, m2):
@@ -77,16 +71,6 @@ def Body(-body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat) -> 
 def Rest(-rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, -m2: Nat) -> Type:
   @+bs: Bks() -> @+u: Nat -> Few(bs, xs, 1n+m) -> @+a: Fl.Atom -> @+k: Nat -> S.Atom.only(a, xs) -> Flat.only(rest(bs, u, a, k), xs, m2)
 
-def push(r: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, -m2: Nat, h: F.Caps.only(r, xs), x: Body(body, xs, m),
-  g: @+bs: Bks() -> @+u: Nat -> Few(bs, xs, 1n+m) -> Flat.only(rest(bs, u), xs, m2)) -> Flat.only(Fa.Flat.push(r, o, body, rest), xs, m2):
-  match r:
-    case Fa.Caps{+as, +env}:
-      (i0, j) = h
-      +i = i0
-      +n = Nat.add(1n, List.length(&2, Fl.Atom, as))
-      block(body(env, n), o, Fl.Way.frame{}, n, f => bs => u => Fa.Flat.with(rest(bs, u), c => Fl.Code.push{f, as, c}), xs, m, m2, x(env, n, j),
-        +f => +bs => +u => y => with(rest(bs, u), c => Fl.Code.push{f, as, c}, xs, m2, g(bs, u, y), +c => z => (i, z)))
-
 def hold(as: List<&2, Fl.Atom>, w: Fl.Val, -o: Fl.Op, +n: Nat, rest: Fl.Atom -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, x: S.Val.only(w, xs), y: S.Op.only(o, xs),
   g: @+a: Fl.Atom -> @+k: Nat -> S.Atom.only(a, xs) -> Flat.only(rest(a, k), xs, m)) -> Flat.only(Fa.Flat.hold(as, w, o, n, rest), xs, m):
   match as:
@@ -94,26 +78,6 @@ def hold(as: List<&2, Fl.Atom>, w: Fl.Val, -o: Fl.Op, +n: Nat, rest: Fl.Atom -> 
       g(Fl.Atom.imm{w}, n, x)
     case Con{_, _}:
       with(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{o, c}, xs, m, g(Fl.Atom.loc{n}, 1n+n, Unit{}), +c => z => (y, z))
-
-def clo(r: Fa.Caps, +o: Fa.Place, +d: Bool, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, -m2: Nat, h: F.Caps.only(r, xs), x: Body(body, xs, m), g: Rest(rest, xs, m, m2)) ->
-  Flat.only(Fa.Flat.clo(r, o, d, n, body, rest), xs, m2):
-  match r:
-    case Fa.Caps{+as, +env}:
-      (i0, j) = h
-      +i = i0
-      +k = Nat.add(1n, List.length(&2, Fl.Atom, as))
-      block(body(env, k), o, Fl.Way.fun{d}, k, +f => bs => u => Fa.Flat.hold(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u)), xs, m, m2, x(env, k, j),
-        +f => +bs => +u => y => hold(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u), xs, m2, Unit{}, i, g(bs, u, y)))
-
-def exp(r: Fa.Caps, +o: Fa.Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, -m2: Nat, h: F.Caps.only(r, xs), x: Body(body, xs, m), g: Rest(rest, xs, m, m2)) ->
-  Flat.only(Fa.Flat.exp(r, o, n, body, rest), xs, m2):
-  match r:
-    case Fa.Caps{+as, +env}:
-      (i0, j) = h
-      +i = i0
-      +k = List.length(&2, Fl.Atom, as)
-      block(body(env, k), o, Fl.Way.exp{}, k, +f => bs => u => Fa.Flat.hold(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u)), xs, m, m2, x(env, k, j),
-        +f => +bs => +u => y => hold(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u), xs, m2, Unit{}, i, g(bs, u, y)))
 
 def open(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, -xs: N.Keys(), -m: Nat, h: F.Sym.only(s, xs), g: @+a: Fa.Sym -> @+b: Fa.Sym -> @+k: Nat -> F.Sym.only(a, xs) -> F.Sym.only(b, xs) -> Flat.only(body(a, b, k), xs, m)) ->
   Flat.only(Fa.Flat.open(s, n, body), xs, m):
@@ -124,13 +88,6 @@ def open(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, -xs: N.Ke
     case Fa.Sym.atom{+a}:
       +h2 = h
       with(body(Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n), d => Fl.Code.open{a, d}, xs, m, g(Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n, Unit{}, Unit{}), +c => z => (h2, z))
-
-def split.if(b: Bool, -q: Bool, -a: Fl.Atom, -d: Fl.Code, -xs: N.Keys(), h: S.Atom.only(a, xs), g: S.Code.only(d, xs)) -> S.Code.only(Fa.Split.code.if(b, q, a, d), xs):
-  match b:
-    case True{}:
-      (h, g)
-    case False{}:
-      (h, g)
 
 # Codes
 # -----
@@ -155,7 +112,7 @@ def two.both(+a: Nat, +b: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(Nat.add
 def rest.le(+a: Nat, +m: Nat, +m2: Nat, +g: {Nat.is_le(Nat.add(a, m), m2) == True{} : Bool}) -> {Nat.is_le(m, m2) == True{} : Bool}:
   K.le.trans(m, Nat.add(a, m), m2, L.le.up(a, m), g)
 
-def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: Bks(), +u: Nat, -xs: N.Keys(), +m: Nat, +m2: Nat, +k: F.Code.only(c, xs), +e: F.Env.only(env, xs), +b: Few(bs, xs, m), +g: {Nat.is_le(Nat.add(F.Code.funs(c), m), m2) == True{} : Bool}) ->
+def flat(+c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: Bks(), +u: Nat, -xs: N.Keys(), +m: Nat, +m2: Nat, +k: F.Code.only(c, xs), +e: F.Env.only(env, xs), +b: Few(bs, xs, m), +g: {Nat.is_le(Nat.add(F.Code.funs(c), m), m2) == True{} : Bool}) ->
   Flat.only(Fa.Code.flat(c, Fa.Place{h, ns}, env, n, bs, u), xs, m2):
   match c:
     case Cd.Code.ret{+a}:
@@ -186,8 +143,7 @@ def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat
       +kd = K.p2.snd(F.Code.only(f, xs), F.Code.only(d, xs), kb)
       +m1 = Nat.add(F.Code.funs(f), m)
       +g2 = one.more(F.Code.funs(f), F.Code.funs(d), m, m2, g)
-      push(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs2, u2), xs, m1, m2,
-        held(env, as, 1n, [Fl.Atom.loc{0n}], xs, e, ka, (Unit{}, Unit{})), +as2 => +n2 => y => flat(f, h, ns, Fa.Env.of(as2), n2, bs, u, xs, m, m1, kf, F.env.of(as2, xs, y), b, K.le.refl(m1)), +bs2 => +u2 => +y => flat(d, h, ns, env, n, bs2, u2, xs, 1n+m1, m2, kd, e, y, g2))
+      {\{Fa.Caps: +as3 => +env3 => \{Tuple: i0 => j2 => (+i = i0; +n3 = Nat.add(1n, List.length(&2, Fl.Atom, as3)); block(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env3), n3, bs, u), Fa.Place{h, ns}, Fl.Way.frame{}, n3, f3 => bs3 => u3 => Fa.Flat.with(Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs3, u3), c3 => Fl.Code.push{f3, as3, c3}), xs, m1, m2, flat(f, h, ns, Fa.Env.of(env3), n3, bs, u, xs, m, m1, kf, F.env.of(env3, xs, j2), b, K.le.refl(m1)), +f3 => +bs3 => +u3 => y2 => with(Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs3, u3), c3 => Fl.Code.push{f3, as3, c3}, xs, m2, flat(d, h, ns, env, n, bs3, u3, xs, 1n+m1, m2, kd, e, y2, g2), +c3 => z2 => (i, z2)))); \{}}; \{}} : @r2: Fa.Caps -> @h2: F.Caps.only(r2, xs) -> Flat.only(Fa.Flat.push(r2, Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs2, u2)), xs, m2)}(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), held(env, as, 1n, [Fl.Atom.loc{0n}], xs, e, ka, (Unit{}, Unit{})))
     case Cd.Code.clo{+l, +f, +as, +d}:
       +ka = F.ands.fst(as, xs, K.P2(F.Code.only(f, xs), F.Code.only(d, xs)), k)
       +kb = F.ands.snd(as, xs, K.P2(F.Code.only(f, xs), F.Code.only(d, xs)), k)
@@ -195,9 +151,7 @@ def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat
       +kd = K.p2.snd(F.Code.only(f, xs), F.Code.only(d, xs), kb)
       +m1 = Nat.add(F.Code.funs(f), m)
       +g2 = one.more(F.Code.funs(f), F.Code.funs(d), m, m2, g)
-      clo(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, l, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u),
-        bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2), xs, m1, m2, held(env, as, 1n, [Fl.Atom.loc{0n}], xs, e, ka, (Unit{}, Unit{})),
-        +as2 => +n2 => y => flat(f, h, ns, Fa.Env.of(as2), n2, bs, u, xs, m, m1, kf, F.env.of(as2, xs, y), b, K.le.refl(m1)), +bs2 => +u2 => +y => +a => +n2 => z => flat(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2, xs, 1n+m1, m2, kd, F.push(env, Fa.Sym.atom{a}, xs, e, z), y, g2))
+      {\{Fa.Caps: +as4 => +env4 => \{Tuple: i02 => j3 => (+i2 = i02; +k3 = Nat.add(1n, List.length(&2, Fl.Atom, as4)); block(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env4), k3, bs, u), Fa.Place{h, ns}, Fl.Way.fun{l}, k3, +f4 => bs4 => u4 => Fa.Flat.hold(as4, Fl.Val.fun{f4, Fl.Val.nil{}}, Fl.Op.fun{f4, as4}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs4, u4))), xs, m1, m2, flat(f, h, ns, Fa.Env.of(env4), k3, bs, u, xs, m, m1, kf, F.env.of(env4, xs, j3), b, K.le.refl(m1)), +f4 => +bs4 => +u4 => y3 => hold(as4, Fl.Val.fun{f4, Fl.Val.nil{}}, Fl.Op.fun{f4, as4}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs4, u4)), xs, m2, Unit{}, i2, (+a => +n2 => z => flat(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs4, u4, xs, 1n+m1, m2, kd, F.push(env, Fa.Sym.atom{a}, xs, e, z), y3, g2))))); \{}}; \{}} : @r3: Fa.Caps -> @h3: F.Caps.only(r3, xs) -> Flat.only(Fa.Flat.clo(r3, Fa.Place{h, ns}, l, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2)), xs, m2)}(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), held(env, as, 1n, [Fl.Atom.loc{0n}], xs, e, ka, (Unit{}, Unit{})))
     case Cd.Code.exp{+f, +as, +d}:
       +ka = F.ands.fst(as, xs, K.P2(F.Code.only(f, xs), F.Code.only(d, xs)), k)
       +kb = F.ands.snd(as, xs, K.P2(F.Code.only(f, xs), F.Code.only(d, xs)), k)
@@ -205,9 +159,7 @@ def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat
       +kd = K.p2.snd(F.Code.only(f, xs), F.Code.only(d, xs), kb)
       +m1 = Nat.add(F.Code.funs(f), m)
       +g2 = one.more(F.Code.funs(f), F.Code.funs(d), m, m2, g)
-      exp(Fa.Caps.of(Fa.Atoms.flat(env, as), 0n, Nil{}), Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u),
-        bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2), xs, m1, m2, held(env, as, 0n, Nil{}, xs, e, ka, Unit{}),
-        +as2 => +n2 => y => flat(f, h, ns, Fa.Env.of(as2), n2, bs, u, xs, m, m1, kf, F.env.of(as2, xs, y), b, K.le.refl(m1)), +bs2 => +u2 => +y => +a => +n2 => z => flat(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2, xs, 1n+m1, m2, kd, F.push(env, Fa.Sym.atom{a}, xs, e, z), y, g2))
+      {\{Fa.Caps: +as5 => +env5 => \{Tuple: i03 => j4 => (+i3 = i03; +k4 = List.length(&2, Fl.Atom, as5); block(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env5), k4, bs, u), Fa.Place{h, ns}, Fl.Way.exp{}, k4, +f5 => bs5 => u5 => Fa.Flat.hold(as5, Fl.Val.exp{f5, Fl.Val.nil{}}, Fl.Op.exp{f5, as5}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs5, u5))), xs, m1, m2, flat(f, h, ns, Fa.Env.of(env5), k4, bs, u, xs, m, m1, kf, F.env.of(env5, xs, j4), b, K.le.refl(m1)), +f5 => +bs5 => +u5 => y4 => hold(as5, Fl.Val.exp{f5, Fl.Val.nil{}}, Fl.Op.exp{f5, as5}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs5, u5)), xs, m2, Unit{}, i3, (+a => +n2 => z => flat(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs5, u5, xs, 1n+m1, m2, kd, F.push(env, Fa.Sym.atom{a}, xs, e, z), y4, g2))))); \{}}; \{}} : @r4: Fa.Caps -> @h4: F.Caps.only(r4, xs) -> Flat.only(Fa.Flat.exp(r4, Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2)), xs, m2)}(Fa.Caps.of(Fa.Atoms.flat(env, as), 0n, Nil{}), held(env, as, 0n, Nil{}, xs, e, ka, Unit{}))
     case Cd.Code.tup{+q, +a, +b2, +d}:
       +ka = F.and.fst(a, xs, F.And(b2, xs, F.Code.only(d, xs)), k)
       +kr = F.and.snd(a, xs, F.And(b2, xs, F.Code.only(d, xs)), k)
@@ -242,7 +194,7 @@ def flat(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat
       +kd = F.and.snd(a, xs, F.Code.only(d, xs), k)
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(2n, n, env), 2n+n, bs, u)
       Fk.apart.any(z => Flat.only(z, xs, m2), Fa.Atom.flat(env, a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(env, a), n, d2)), (Unit{}, few.le(bs, xs, m, m2, b, rest.le(F.Code.funs(d), m, m2, g))),
-        with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(env, a), n, d2), xs, m2, flat(d, h, ns, Fa.Env.levels(2n, n, env), 2n+n, bs, u, xs, m, m2, kd, F.levels(2n, n, env, xs, e), b, g), +c => z => split.if(Fa.Code.needs_pair(c, n, 8n), q, Fa.Atom.flat(env, a), c, xs, F.atom(env, a, xs, e, ka), z)))
+        with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(env, a), n, d2), xs, m2, flat(d, h, ns, Fa.Env.levels(2n, n, env), 2n+n, bs, u, xs, m, m2, kd, F.levels(2n, n, env, xs, e), b, g), +c => +z => By.bool(Fa.Code.needs_pair(c, n, 8n), b3 => S.Code.only(Fa.Split.code.if(b3, q, Fa.Atom.flat(env, a), c), xs), (F.atom(env, a, xs, e, ka), z), (F.atom(env, a, xs, e, ka), z))))
     case Cd.Code.unpair{+a, +d}:
       +kq = K.p2.fst(S.Quans(xs), F.And(a, xs, F.Code.only(d, xs)), k)
       +k2 = K.p2.snd(S.Quans(xs), F.And(a, xs, F.Code.only(d, xs)), k)

@@ -6,6 +6,7 @@ import ../../../../../Spirv/shared/memory.bend as Mm
 import ../../../Shader/proofs/meaning.bend as Me
 import ../writes.bend as W
 import ./rest.bend as Re
+import ../../../../../Shared/proofs/split.bend as By
 
 # The first words of control
 # ==========================
@@ -42,21 +43,6 @@ def join(ws: List<&2, Low>, +vs: List<&2, Low>, +m: Mm.Buffers, +d: Mm.Buffers, 
       (w, h3) = h2
       (c, (l, (w, join(rest, vs, c, d, m2, h3, g))))
 
-# What stays
-# ----------
-
-def far.if(s: Bool, r: Bool, +c: U32, +i: U32, +j: U32, l: Yes(U32.is_lt(i, 12)), hr: {U32.is_eq(j, i) == r : Bool}, h: Yes(Bool.or(Bool.not(s), Bool.not(U32.is_lt(j, 12))))) -> Yes(Bool.or(Bool.not(s), Bool.not(r))):
-  match s r:
-    case False{} _:
-      {==}
-    case True{} False{}:
-      {==}
-    case True{} True{}:
-      K.ff(Yes(False{}), Equal.trans(Bool, False{}, Bool.not(U32.is_lt(j, 12)), s, (%Equal.sym(U32, j, i, Q.eq.of(j, i, hr)) : {False{} == Bool.not(U32.is_lt(_, 12)) : Bool}; %Equal.sym(Bool, U32.is_lt(i, 12), s, l) : {False{} == Bool.not(_) : Bool}; {==}), h))
-
-def far(+c: U32, +i: U32, +j: U32, l: Yes(U32.is_lt(i, 12)), h: Yes(Far(c, j))) -> Yes(W.Apart(0, i, c, j)):
-  far.if(U32.is_eq(c, 0), U32.is_eq(j, i), c, i, j, l, {==}, h)
-
 # LAW: each other word is as it was
 def other(ws: List<&2, Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +c: U32, +j: U32, h: Lows(ws, m, m2), +g: Yes(Far(c, j))) -> {Me.Read(m2, c, j) == Me.Read(m, c, j) : Maybe<&2, U32>}:
   match ws:
@@ -66,7 +52,7 @@ def other(ws: List<&2, Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +c: U32, +j: U32, 
       (+d, h1) = h
       (l, h2) = h1
       (w, h3) = h2
-      Equal.trans(Maybe<&2, U32>, Me.Read(m2, c, j), Me.Read(d, c, j), Me.Read(m, c, j), other(rest, d, m2, c, j, h3, g), W.other(m, 0, i, x, d, c, j, w, far(c, i, j, l, g)))
+      Equal.trans(Maybe<&2, U32>, Me.Read(m2, c, j), Me.Read(d, c, j), Me.Read(m, c, j), other(rest, d, m2, c, j, h3, g), W.other(m, 0, i, x, d, c, j, w, {\{False: _ => hr2 => h22 => {==}; \{True: \{False: hr2 => h22 => {==}; \{True: hr2 => h22 => K.ff(Yes(False{}), Equal.trans(Bool, False{}, Bool.not(U32.is_lt(j, 12)), True{}, (%Equal.sym(U32, j, i, Q.eq.of(j, i, hr2)) : {False{} == Bool.not(U32.is_lt(_, 12)) : Bool}; %Equal.sym(Bool, U32.is_lt(i, 12), True{}, l) : {False{} == Bool.not(_) : Bool}; {==}), h22)); \{}}}; \{}}} : @s2: Bool -> @r2: Bool -> @hr2: {U32.is_eq(j, i) == r2 : Bool} -> @h22: Yes(Bool.or(Bool.not(s2), Bool.not(U32.is_lt(j, 12)))) -> Yes(Bool.or(Bool.not(s2), Bool.not(r2)))}(U32.is_eq(c, 0), U32.is_eq(j, i), {==}, g)))
 
 # LAW: and so is the size of each buffer
 def size(ws: List<&2, Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +c: U32, h: Lows(ws, m, m2)) -> {W.Size(m2, c) == W.Size(m, c) : Maybe<&2, U32>}:
@@ -95,54 +81,9 @@ def big.move(+m: Mm.Buffers, +m2: Mm.Buffers, h: Big(m), e: {W.Size(m2, 0) == W.
   (a, g) = h1
   (n, (Equal.trans(Maybe<&2, U32>, W.Size(m2, 0), W.Size(m, 0), Some{n}, e, a), g))
 
-# The words as the host reads and writes them
-# -------------------------------------------
-
-def control.if(b: Bool, +c: Mm.Buffer, +i: U32, +x: U32, h: {Bool.pick(Maybe<&2, U32>, b, Some{U32{Mm.Buffer.word(c, i)}}, None{}) == Some{x} : Maybe<&2, U32>}) -> {U32{Mm.Buffer.word(c, i)} == x : U32}:
-  match b:
-    case True{}:
-      K.some.inj(U32, U32{Mm.Buffer.word(c, i)}, x, h)
-    case False{}:
-      K.none.some(U32, {U32{Mm.Buffer.word(c, i)} == x : U32}, x, h)
-
-def control.of(a: Maybe<&2, Mm.Buffer>, +i: U32, +x: U32, h: {Maybe.bind(&2, Mm.Buffer, U32, a, c => Me.Read.of(c, i)) == Some{x} : Maybe<&2, U32>}) ->
-  {Maybe.default(&2, U32, Maybe.map(&2, Mm.Buffer, U32, b => U32{Mm.Buffer.word(b, i)}, a), 0) == x : U32}:
-  match a:
-    case None{}:
-      K.none.some(U32, {0 == x : U32}, x, h)
-    case Some{+b}:
-      control.if(Me.Has(b, i), b, i, x, h)
-
 # LAW: what the machine reads there is what the host reads
 def control(+m: Mm.Buffers, +i: U32, +x: U32, h: {Me.Read(m, 0, i) == Some{x} : Maybe<&2, U32>}) -> {Sv.Spirv.control(m, i) == x : U32}:
-  control.of(Mm.Buffers.at(m, 0), i, x, h)
+  By.maybe(Mm.Buffer, Mm.Buffers.at(m, 0), a => @h3: {Maybe.bind(&2, Mm.Buffer, U32, a, c => Me.Read.of(c, i)) == Some{x} : Maybe<&2, U32>} -> {Maybe.default(&2, U32, Maybe.map(&2, Mm.Buffer, U32, b => U32{Mm.Buffer.word(b, i)}, a), 0) == x : U32}, h3 => K.none.some(U32, {0 == x : U32}, x, h3), +b => h3 => By.bool(Me.Has(b, i), b2 => @h2: {Bool.pick(Maybe<&2, U32>, b2, Some{U32{Mm.Buffer.word(b, i)}}, None{}) == Some{x} : Maybe<&2, U32>} -> {U32{Mm.Buffer.word(b, i)} == x : U32}, h2 => K.some.inj(U32, U32{Mm.Buffer.word(b, i)}, x, h2), h2 => K.none.some(U32, {U32{Mm.Buffer.word(b, i)} == x : U32}, x, h2))(h3))(h)
 
-def word(b: Mm.Buffer, i: U32, x: U32) -> {Sv.Spirv.with_word(b, i, x) == Mm.Buffer.with_word(b, i, Me.Word.of(x)) : Mm.Buffer}:
-  match x:
-    case U32{_}:
-      {==}
-
-def second(-A: Data, -B: Data, h: K.P2(A, B)) -> B:
-  (_, e) = h
-  e
-
-def made(b: Bool, +m: Mm.Buffers, +m2: Mm.Buffers, h: {W.Made(b, m) == Some{m2} : Maybe<&2, Mm.Buffers>}) -> {m == m2 : Mm.Buffers}:
-  second({b == True{} : Bool}, {m == m2 : Mm.Buffers}, W.made(b, m, m2, h))
-
-def with.of(a: Maybe<&2, Mm.Buffer>, +m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, h: {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, a, c => Me.Write.of(m, 0, i, x, c)) == Some{m2} : Maybe<&2, Mm.Buffers>}) ->
-  {Maybe.default(&2, Mm.Buffers, Maybe.map(&2, Mm.Buffer, Mm.Buffers, b => Mm.Buffers.with(m, 0, Sv.Spirv.with_word(b, i, x)), a), m) == m2 : Mm.Buffers}:
-  match a:
-    case None{}:
-      K.none.some(Mm.Buffers, {m == m2 : Mm.Buffers}, m2, h)
-    case Some{+b}:
-      %Equal.sym(Mm.Buffer, Sv.Spirv.with_word(b, i, x), Mm.Buffer.with_word(b, i, Me.Word.of(x)), word(b, i, x)) : {Mm.Buffers.with(m, 0, _) == m2 : Mm.Buffers}
-      made(Me.Has(b, i), W.Written(m, 0, i, x, b), m2, h)
-
-# LAW: what the host writes is a write
-def wrote.of(+m: Mm.Buffers, +i: U32, +x: U32, c: W.Can(m, 0, i, x)) -> Re.Wrote(m, i, x, Sv.Spirv.with_control(m, i, x)):
-  (+m2, +e) = c
-  %Equal.sym(Mm.Buffers, Sv.Spirv.with_control(m, i, x), m2, with.of(Mm.Buffers.at(m, 0), m, i, x, m2, e)) : Re.Wrote(m, i, x, _)
-  e
-
-def wrote(+m: Mm.Buffers, +i: U32, +x: U32, h: Big(m), l: Yes(U32.is_lt(i, 16383))) -> Re.Wrote(m, i, x, Sv.Spirv.with_control(m, i, x)):
-  wrote.of(m, i, x, W.can(m, 0, i, x, big.in(m, i, h, l)))
+def wrote(+m: Mm.Buffers, +i: U32, +x: U32, +h: Big(m), +l: Yes(U32.is_lt(i, 16383))) -> Re.Wrote(m, i, x, Sv.Spirv.with_control(m, i, x)):
+  {\{Tuple: +m2 => +e => (%Equal.sym(Mm.Buffers, Sv.Spirv.with_control(m, i, x), m2, By.maybe(Mm.Buffer, Mm.Buffers.at(m, 0), a => @h3: {Maybe.bind(&2, Mm.Buffer, Mm.Buffers, a, c2 => Me.Write.of(m, 0, i, x, c2)) == Some{m2} : Maybe<&2, Mm.Buffers>} -> {Maybe.default(&2, Mm.Buffers, Maybe.map(&2, Mm.Buffer, Mm.Buffers, b => Mm.Buffers.with(m, 0, Sv.Spirv.with_word(b, i, x)), a), m) == m2 : Mm.Buffers}, h3 => K.none.some(Mm.Buffers, {m == m2 : Mm.Buffers}, m2, h3), +b => h3 => (%Equal.sym(Mm.Buffer, Sv.Spirv.with_word(b, i, x), Mm.Buffer.with_word(b, i, Me.Word.of(x)), {\{U32: _ => {==}; \{}} : @x2: U32 -> {Sv.Spirv.with_word(b, i, x2) == Mm.Buffer.with_word(b, i, Me.Word.of(x2)) : Mm.Buffer}}(x)) : {Mm.Buffers.with(m, 0, _) == m2 : Mm.Buffers}; {\{Tuple: _ => e2 => e2; \{}} : @h2: K.P2({Me.Has(b, i) == True{} : Bool}, {W.Written(m, 0, i, x, b) == m2 : Mm.Buffers}) -> {W.Written(m, 0, i, x, b) == m2 : Mm.Buffers}}(W.made(Me.Has(b, i), W.Written(m, 0, i, x, b), m2, h3))))(e)) : Re.Wrote(m, i, x, _); e); \{}} : @+c3: W.Can(m, 0, i, x) -> Re.Wrote(m, i, x, Sv.Spirv.with_control(m, i, x))}(W.can(m, 0, i, x, big.in(m, i, h, l)))

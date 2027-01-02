@@ -50,13 +50,9 @@ def Info.at(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Fc.In
 def Names.at(+k: List<&2, Word(8n)>, +v: Bk.Term) -> List<&2, List<&2, Word(8n)>>:
   Bd.Def.names(Cf.core(k, v))
 
-def info.same(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: Body.at(ds, k, v)) -> {Info.at(ds, k, v) == Cf.info(ds, k, v) : Fc.Info}:
-  K.some.inj(Fc.Info, Info.at(ds, k, v), Cf.info(ds, k, v), Equal.trans(Maybe<&2, Fc.Info>, Some{Info.at(ds, k, v)}, D.Info.of(ds, k), Some{Cf.info(ds, k, v)}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{Info.at(ds, k, v)}, X.info.ok(ds, k, v, g)),
-    Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, m => D.Info.made(m, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g)))
-
 # the arguments that its calls give
-def args.same(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, g: Body.at(ds, k, v)) -> {Dr.Info.ds(Info.at(ds, k, v)) == Pl.Def.args(Cf.core(k, v)) : List<&2, Bool>}:
-  Equal.cong(Fc.Info, List<&2, Bool>, i => Dr.Info.ds(i), Info.at(ds, k, v), Cf.info(ds, k, v), info.same(ds, k, v, g))
+def args.same(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: Body.at(ds, k, v)) -> {Dr.Info.ds(Info.at(ds, k, v)) == Pl.Def.args(Cf.core(k, v)) : List<&2, Bool>}:
+  Equal.cong(Fc.Info, List<&2, Bool>, i => Dr.Info.ds(i), Info.at(ds, k, v), Cf.info(ds, k, v), K.some.inj(Fc.Info, Info.at(ds, k, v), Cf.info(ds, k, v), Equal.trans(Maybe<&2, Fc.Info>, Some{Info.at(ds, k, v)}, D.Info.of(ds, k), Some{Cf.info(ds, k, v)}, Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{Info.at(ds, k, v)}, X.info.ok(ds, k, v, g)), Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Fc.Info>, m => D.Info.made(m, ds), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, g))))
 
 # The plain blocks
 # ----------------
@@ -68,12 +64,6 @@ def code.with(fd: Bool, +sg: Nm.Trie<Nv.Sig>, +d: Bk.Def) -> {Bd.Def.code(fd, sg
     case False{}:
       {==}
 
-# a def of a book has the signature that it has alone
-def sig.own(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}) -> {Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)) == Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Cf.core(k, v)])) : Maybe<&2, Nv.Sig>}:
-  Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Cf.core(k, v)])),
-    Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), Sg.sgm(Gh.bod(El.Book.get(ds, k))), Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Sg.sig.get(ds, k), Equal.cong(Maybe<Bk.Term>, Maybe<&2, Nv.Sig>, m => Sg.sgm(m), Gh.bod(El.Book.get(ds, k)), Some{v}, e)),
-    Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Cf.core(k, v)])), Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Np.get.same(Nv.Sig, k, Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Nm.Trie.empty{})))
-
 # The premise of Ps.fits has a number that no comparison may look into: so its type stands
 # here as it stands there, in all places.
 
@@ -84,7 +74,7 @@ def plain.good.with(+fd: Bool, +s: Nt.Side, +o: Maybe<&2, A.Own>, +js: List<&2, 
   args: {Pl.Own.takes(s, Nm.Trie.get(Fc.Info, k, A.Known.infos(o, js, ds)), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v)))) == True{} : Bool}) -> O.Object.good(Wp.Blocks(fd, s, Nv.Sigs.of(ds), A.Known.infos(o, js, ds), Cf.core(k, v)), Nt.Home.def{s, k}, ds):
   (Wp.names(fd, s, Nv.Sigs.of(ds), A.Known.infos(o, js, ds), Cf.core(k, v)),
     A.plain.blocks(Wp.Blocks(fd, s, Nv.Sigs.of(ds), A.Known.infos(o, js, ds), Cf.core(k, v)), Wp.Blocks(fd, s, Nv.Sigs.of(ds), A.Known.infos(o, js, ds), Cf.core(k, v)), ds, o, js, i,
-      Wp.jumps(fd, s, Nv.Sigs.of(ds), A.Known.infos(o, js, ds), Cf.core(k, v), sig.own(ds, k, v, e), args)))
+      Wp.jumps(fd, s, Nv.Sigs.of(ds), A.Known.infos(o, js, ds), Cf.core(k, v), Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Cf.core(k, v)])), Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), Sg.sgm(Gh.bod(El.Book.get(ds, k))), Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Sg.sig.get(ds, k), Equal.cong(Maybe<Bk.Term>, Maybe<&2, Nv.Sig>, m => Sg.sgm(m), Gh.bod(El.Book.get(ds, k)), Some{v}, e)), Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Cf.core(k, v)])), Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Np.get.same(Nv.Sig, k, Some{Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))}, Nm.Trie.empty{}))), args)))
 
 # The object of a side
 # --------------------
@@ -104,52 +94,21 @@ def own.at(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, g: Body.a
   %X.name.ok(ds, k, v) : {D.Info.of(ds, _) == Some{Info.at(ds, k, v)} : Maybe<&2, Fc.Info>}
   X.info.ok(ds, k, v, g)
 
-def same.takes(+a: List<&2, Bool>, -b: List<&2, Bool>, e: {a == b : List<&2, Bool>}) -> R.True(Nat.is_eq(List.length(&2, Bool, a), List.length(&2, Bool, b))):
-  %e : R.True(Nat.is_eq(List.length(&2, Bool, a), List.length(&2, Bool, _)))
-  Nu.nat.same(List.length(&2, Bool, a))
-
 def info.takes(i: Fc.Info, -n: Nat, h: R.True(Nat.is_eq(List.length(&2, Bool, Dr.Info.ds(i)), n))) -> R.True(Pl.Info.takes(Some{i}, n)):
   match i:
     case Fc.Info{_, _, _, _, _}:
       h
-
-# the blocks for the value know the def itself
-def own.takes(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +js: List<&2, List<&2, Word(8n)>>, g: Body.at(ds, k, v)) ->
-  R.True(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, A.Known.infos(Own.at(ds, k, v), js, ds)), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v))))):
-  %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(Cf.code(ds, k, v)), X.name.ok(ds, k, v)) :
-    R.True(Pl.Info.takes(Nm.Trie.get(Fc.Info, _, Nm.Trie.set(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Some{Info.at(ds, k, v)}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds))))), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v)))))
-  %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Nm.Trie.set(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Some{Info.at(ds, k, v)}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds))))), Some{Info.at(ds, k, v)},
-      Np.get.same(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Some{Info.at(ds, k, v)}, Bd.Scope.infos(Bd.Scope.of(js, W.Defs.ifaces(ds))))) : R.True(Pl.Info.takes(_, List.length(&2, Bool, Pl.Def.args(Cf.core(k, v)))))
-  info.takes(Info.at(ds, k, v), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v))), same.takes(Dr.Info.ds(Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), args.same(ds, k, v, g)))
-
-# the blocks for the calls
-def call.side(+n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +g: Body.at(ds, k, v)) ->
-  O.Object.good(Bp.Opt.blocks(Dr.Call.opt(n, Infos.at(ds, k, v), Info.at(ds, k, v), Cf.code(ds, k, v))), Nt.Home.def{Nt.Side.call{}, k}, ds):
-  %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(Cf.code(ds, k, v)), X.name.ok(ds, k, v)) : O.Object.good(Bp.Opt.blocks(Dr.Call.opt(n, Infos.at(ds, k, v), Info.at(ds, k, v), Cf.code(ds, k, v))), Nt.Home.def{Nt.Side.call{}, _}, ds)
-  O.call.good(n, Info.at(ds, k, v), Cf.code(ds, k, v), Names.at(k, v), ds, Loop.at(ds, k, v), own.at(ds, k, v, g),
-    (%X.name.ok(ds, k, v) : O.Object.good(Fa.Def.call(A.Known.infos(Own.at(ds, k, v), Names.at(k, v), ds), Dr.Info.ds(Info.at(ds, k, v)), Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.call{}, _}, ds);
-      (%Equal.sym(List<&2, Bool>, Dr.Info.ds(Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), args.same(ds, k, v, g)) : O.Object.good(Fa.Def.call(A.Known.infos(Own.at(ds, k, v), Names.at(k, v), ds), _, Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.call{}, k}, ds);
-        (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : O.Object.good(Fa.Def.call(A.Known.infos(Own.at(ds, k, v), Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _), Nt.Home.def{Nt.Side.call{}, k}, ds);
-          plain.good.with(Bw.Book.found(ds), Nt.Side.call{}, Own.at(ds, k, v), Names.at(k, v), ds, k, v, own.at(ds, k, v, g), e, {==})))))
-
-# those for the value
-def value.side(+n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +g: Body.at(ds, k, v)) ->
-  O.Object.good(Bp.Opt.blocks(Dr.Value.opt(n, Infos.at(ds, k, v), Info.at(ds, k, v), Cf.code(ds, k, v))), Nt.Home.def{Nt.Side.value{}, k}, ds):
-  %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(Cf.code(ds, k, v)), X.name.ok(ds, k, v)) : O.Object.good(Bp.Opt.blocks(Dr.Value.opt(n, Infos.at(ds, k, v), Info.at(ds, k, v), Cf.code(ds, k, v))), Nt.Home.def{Nt.Side.value{}, _}, ds)
-  O.value.good(n, Info.at(ds, k, v), Cf.code(ds, k, v), Names.at(k, v), ds, Loop.at(ds, k, v), own.at(ds, k, v, g),
-    (%X.name.ok(ds, k, v) : O.Object.good(Fa.Def.value(Dr.Info.ds(Info.at(ds, k, v)), Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.value{}, _}, ds);
-      (%Equal.sym(List<&2, Bool>, Dr.Info.ds(Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), args.same(ds, k, v, g)) : O.Object.good(Fa.Def.value(_, Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.value{}, k}, ds);
-        (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : O.Object.good(Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _), Nt.Home.def{Nt.Side.value{}, k}, ds);
-          plain.good.with(Bw.Book.found(ds), Nt.Side.value{}, Own.at(ds, k, v), Names.at(k, v), ds, k, v, own.at(ds, k, v, g), e, own.takes(ds, k, v, Names.at(k, v), g))))))
 
 # all three
 def side.good(s: Nt.Side, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +g: Body.at(ds, k, v)) ->
   O.Object.good(Bp.Def.blocks(Bd.Known.of(n, ds), s, Cf.core(k, v)), Nt.Home.def{s, k}, ds):
   match s:
     case Nt.Side.call{}:
-      call.side(n, ds, k, v, e, g)
+      %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(Cf.code(ds, k, v)), X.name.ok(ds, k, v)) : O.Object.good(Bp.Opt.blocks(Dr.Call.opt(n, Infos.at(ds, k, v), Info.at(ds, k, v), Cf.code(ds, k, v))), Nt.Home.def{Nt.Side.call{}, _}, ds)
+      O.call.good(n, Info.at(ds, k, v), Cf.code(ds, k, v), Names.at(k, v), ds, Loop.at(ds, k, v), own.at(ds, k, v, g), (%X.name.ok(ds, k, v) : O.Object.good(Fa.Def.call(A.Known.infos(Own.at(ds, k, v), Names.at(k, v), ds), Dr.Info.ds(Info.at(ds, k, v)), Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.call{}, _}, ds); (%Equal.sym(List<&2, Bool>, Dr.Info.ds(Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), args.same(ds, k, v, g)) : O.Object.good(Fa.Def.call(A.Known.infos(Own.at(ds, k, v), Names.at(k, v), ds), _, Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.call{}, k}, ds); (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : O.Object.good(Fa.Def.call(A.Known.infos(Own.at(ds, k, v), Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _), Nt.Home.def{Nt.Side.call{}, k}, ds); plain.good.with(Bw.Book.found(ds), Nt.Side.call{}, Own.at(ds, k, v), Names.at(k, v), ds, k, v, own.at(ds, k, v, g), e, {==})))))
     case Nt.Side.value{}:
-      value.side(n, ds, k, v, e, g)
+      %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(Cf.code(ds, k, v)), X.name.ok(ds, k, v)) : O.Object.good(Bp.Opt.blocks(Dr.Value.opt(n, Infos.at(ds, k, v), Info.at(ds, k, v), Cf.code(ds, k, v))), Nt.Home.def{Nt.Side.value{}, _}, ds)
+      O.value.good(n, Info.at(ds, k, v), Cf.code(ds, k, v), Names.at(k, v), ds, Loop.at(ds, k, v), own.at(ds, k, v, g), (%X.name.ok(ds, k, v) : O.Object.good(Fa.Def.value(Dr.Info.ds(Info.at(ds, k, v)), Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.value{}, _}, ds); (%Equal.sym(List<&2, Bool>, Dr.Info.ds(Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), args.same(ds, k, v, g)) : O.Object.good(Fa.Def.value(_, Cf.code(ds, k, v)), Nt.Home.def{Nt.Side.value{}, k}, ds); (%Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : O.Object.good(Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _), Nt.Home.def{Nt.Side.value{}, k}, ds); plain.good.with(Bw.Book.found(ds), Nt.Side.value{}, Own.at(ds, k, v), Names.at(k, v), ds, k, v, own.at(ds, k, v, g), e, (%Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(Cf.code(ds, k, v)), X.name.ok(ds, k, v)) : R.True(Pl.Info.takes(Nm.Trie.get(Fc.Info, _, Nm.Trie.set(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Some{Info.at(ds, k, v)}, Bd.Scope.infos(Bd.Scope.of(Names.at(k, v), W.Defs.ifaces(ds))))), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v))))); %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Nm.Trie.set(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Some{Info.at(ds, k, v)}, Bd.Scope.infos(Bd.Scope.of(Names.at(k, v), W.Defs.ifaces(ds))))), Some{Info.at(ds, k, v)}, Np.get.same(Fc.Info, Cd.Def.name(Cf.code(ds, k, v)), Some{Info.at(ds, k, v)}, Bd.Scope.infos(Bd.Scope.of(Names.at(k, v), W.Defs.ifaces(ds))))) : R.True(Pl.Info.takes(_, List.length(&2, Bool, Pl.Def.args(Cf.core(k, v))))); info.takes(Info.at(ds, k, v), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v))), (%args.same(ds, k, v, g) : R.True(Nat.is_eq(List.length(&2, Bool, Dr.Info.ds(Info.at(ds, k, v))), List.length(&2, Bool, _))); Nu.nat.same(List.length(&2, Bool, Dr.Info.ds(Info.at(ds, k, v))))))))))))
     case Nt.Side.tree{}:
       %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) :
         O.Object.good(Fa.Def.tree(A.Known.infos(None{}, Names.at(k, v), ds), _), Nt.Home.def{s, k}, ds)

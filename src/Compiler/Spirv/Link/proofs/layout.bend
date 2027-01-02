@@ -32,33 +32,6 @@ def link.len.nil(+ws: List<&2, Cd.Word32>, +n: Re.Nums) ->
     Nat.add(List.length(&2, Cd.Word32, ws), 0n), List.length(&2, Cd.Word32, ws),
     Bl.link.len(ws, n, Nil{}), K.add.zero(List.length(&2, Cd.Word32, ws)))
 
-def rev.rev.go(+a: List<&2, Cd.Word32>, +b: List<&2, Cd.Word32>) ->
-  {List.reverse(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, a, b)) == List.append(&2, Cd.Word32, List.reverse(&2, Cd.Word32, b), a) : List<&2, Cd.Word32>}:
-  Equal.trans(List<&2, Cd.Word32>,
-    List.reverse.go(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, a, b), Nil{}),
-    List.reverse.go(&2, Cd.Word32, b, List.append(&2, Cd.Word32, a, Nil{})),
-    List.append(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, b, Nil{}), a),
-    K.rev.rev(Cd.Word32, a, b, Nil{}),
-    Equal.trans(List<&2, Cd.Word32>,
-      List.reverse.go(&2, Cd.Word32, b, List.append(&2, Cd.Word32, a, Nil{})),
-      List.reverse.go(&2, Cd.Word32, b, a),
-      List.append(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, b, Nil{}), a),
-      Equal.cong(List<&2, Cd.Word32>, List<&2, Cd.Word32>, zs => List.reverse.go(&2, Cd.Word32, b, zs),
-        List.append(&2, Cd.Word32, a, Nil{}), a, K.app.nil(Cd.Word32, a)),
-      Equal.sym(List<&2, Cd.Word32>, List.append(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, b, Nil{}), a),
-        List.reverse.go(&2, Cd.Word32, b, a), K.rev.app(Cd.Word32, b, Nil{}, a))))
-
-def len.rev(+xs: List<&2, Cd.Word32>) -> {List.length(&2, Cd.Word32, List.reverse(&2, Cd.Word32, xs)) == List.length(&2, Cd.Word32, xs) : Nat}:
-  Equal.trans(Nat, List.length(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, xs, Nil{})),
-    Nat.add(List.length(&2, Cd.Word32, xs), 0n), List.length(&2, Cd.Word32, xs),
-    K.rev.len(Cd.Word32, xs, Nil{}), K.add.zero(List.length(&2, Cd.Word32, xs)))
-
-def modes.instr.app(mx: Cd.Mode, my: Cd.Mode, +o: U32, +e: U32, +d: Cd.Word32, +r: List<&2, Cd.Word32>) ->
-  {Cd.Modes.instr(mx, my, o, e, d, r) == List.append(&2, Cd.Word32, Cd.Modes.instr(mx, my, o, e, d, Nil{}), r) : List<&2, Cd.Word32>}:
-  match mx my:
-    case Cd.Mode{_, _, _, _} Cd.Mode{_, _, _, _}:
-      {==}
-
 def modes.instr.len(mx: Cd.Mode, my: Cd.Mode, +o: U32, +e: U32, +d: Cd.Word32) ->
   {List.length(&2, Cd.Word32, Cd.Modes.instr(mx, my, o, e, d, Nil{})) == 4n : Nat}:
   match mx my:
@@ -104,50 +77,6 @@ def four.succ(+k: Nat) -> {U32.shln(U32.from_nat(1n+k), 2n) == U32.add(4, U32.sh
   %Q.times2.out(0n, k) : {Gr.U(Nat.double(Nat.double(1n+k))) == U32.add(4, Gr.U(Nat.double(_))) : U32}
   Gr.eq([Nat.double(Nat.double(k))], [], Gr.G.n{L.P{L.C{4n}, L.V{0n}}}, Gr.G.a{Gr.G.k{4}, Gr.G.n{L.V{0n}}}, {==})
 
-# Instrs.words -> Bl.Block
-# ------------------------
-
-def instrs.block.fin(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
-  +at: U32, +ks: List<&2, Cd.Word32>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
-  +hat: {at == U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32},
-  hins: De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, at), Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
-  hsplit: K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))),
-    De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at), Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{})), n, Nil{}), m,
-      U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})))))),
-  hbrest: Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(U32.add(pc, 4), U32.sub(U32.add(U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at))), Cd.Mode.size(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))))), 4)))) ->
-  K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))),
-    Bl.Block(Con{Cd.Instr{o, x, y, e, d}, rest}, n, m, pc, U32.add(pc, at))):
-  (hks, hmw0) = hsplit
-  +mx = Cd.Ref.mode(x, at)
-  +a2 = U32.add(at, Cd.Mode.size(mx))
-  +my = Cd.Ref.mode(y, a2)
-  +mw = Cd.Mode.words(mx, Cd.Mode.words(my, Nil{}))
-  +at2 = U32.sub(U32.add(a2, Cd.Mode.size(my)), 4)
-  +elenk : {List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})) == List.length(&2, Cd.Word32, ks) : Nat} =
-    Equal.trans(Nat, List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})),
-      List.length(&2, Cd.Word32, List.reverse(&2, Cd.Word32, ks)), List.length(&2, Cd.Word32, ks),
-      link.len.nil(List.reverse(&2, Cd.Word32, ks), n), len.rev(ks))
-  +ekc : {U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})))) == U32.add(pc, at) : U32} =
-    (%Equal.sym(Nat, List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})), List.length(&2, Cd.Word32, ks), elenk) :
-      {U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(_)) == U32.add(pc, at) : U32};
-     %Equal.sym(U32, at, U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))), hat) :
-      {U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, Cd.Word32, ks))) == U32.add(pc, _) : U32};
-     Gr.eq([], [pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))],
-       Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.v{2n}}, Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.v{1n}, Gr.G.v{2n}}}, {==}))
-  +esub : {at == U32.sub(U32.add(pc, at), pc) : U32} =
-    Gr.eq([], [pc, at], Gr.G.v{1n}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.v{0n}}, {==})
-  +ekc2 : {U32.add(U32.add(pc, 4), at2) == U32.add(U32.add(pc, at), Bl.Mode.consts(mx, my)) : U32} =
-    Gr.eq([], [pc, at, Cd.Mode.size(mx), Cd.Mode.size(my)],
-      Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.v{1n}, Gr.G.v{2n}}, Gr.G.v{3n}}, Gr.G.k{4}}},
-      Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.a{Gr.G.v{2n}, Gr.G.v{3n}}}, {==})
-  +hmw = {(%ekc : De.Code(De.Link.words(mw, n, Nil{}), m, _); hmw0) : De.Code(De.Link.words(mw, n, Nil{}), m, U32.add(pc, at))}
-  +hb2 = {(%ekc2 : Bl.Block(rest, n, m, U32.add(pc, 4), _); hbrest) : Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(U32.add(pc, at), Bl.Mode.consts(mx, my)))}
-  (hks,
-   %esub : K.P2(De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, _), Cd.Ref.mode(y, U32.add(_, Cd.Mode.size(Cd.Ref.mode(x, _)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
-     K.P2(De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, _), Cd.Mode.words(Cd.Ref.mode(y, U32.add(_, Cd.Mode.size(Cd.Ref.mode(x, _)))), Nil{})), n, Nil{}), m, U32.add(pc, at)),
-       Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(U32.add(pc, at), Bl.Mode.consts(Cd.Ref.mode(x, _), Cd.Ref.mode(y, U32.add(_, Cd.Mode.size(Cd.Ref.mode(x, _)))))))));
-   (hins, (hmw, hb2)))
-
 def instrs.block.after(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
   +at: U32, +ks: List<&2, Cd.Word32>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
   +hat: {at == U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32},
@@ -173,7 +102,7 @@ def instrs.block.after(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32
   +hks2b = {(%Equal.trans(List<&2, U32>, De.Link.words(List.reverse(&2, Cd.Word32, ks2), n, Nil{}),
       De.Link.words(List.append(&2, Cd.Word32, List.reverse(&2, Cd.Word32, ks), mw), n, Nil{}),
       List.append(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), De.Link.words(mw, n, Nil{})),
-      Equal.cong(List<&2, Cd.Word32>, List<&2, U32>, zs => De.Link.words(zs, n, Nil{}), List.reverse(&2, Cd.Word32, ks2), List.append(&2, Cd.Word32, List.reverse(&2, Cd.Word32, ks), mw), rev.rev.go(mw, ks)),
+      Equal.cong(List<&2, Cd.Word32>, List<&2, U32>, zs => De.Link.words(zs, n, Nil{}), List.reverse(&2, Cd.Word32, ks2), List.append(&2, Cd.Word32, List.reverse(&2, Cd.Word32, ks), mw), Equal.trans(List<&2, Cd.Word32>, List.reverse.go(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, mw, ks), Nil{}), List.reverse.go(&2, Cd.Word32, ks, List.append(&2, Cd.Word32, mw, Nil{})), List.append(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, ks, Nil{}), mw), K.rev.rev(Cd.Word32, mw, ks, Nil{}), Equal.trans(List<&2, Cd.Word32>, List.reverse.go(&2, Cd.Word32, ks, List.append(&2, Cd.Word32, mw, Nil{})), List.reverse.go(&2, Cd.Word32, ks, mw), List.append(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, ks, Nil{}), mw), Equal.cong(List<&2, Cd.Word32>, List<&2, Cd.Word32>, zs2 => List.reverse.go(&2, Cd.Word32, ks, zs2), List.append(&2, Cd.Word32, mw, Nil{}), mw, K.app.nil(Cd.Word32, mw)), Equal.sym(List<&2, Cd.Word32>, List.append(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, ks, Nil{}), mw), List.reverse.go(&2, Cd.Word32, ks, mw), K.rev.app(Cd.Word32, ks, Nil{}, mw))))),
       Equal.trans(List<&2, U32>, De.Link.words(List.append(&2, Cd.Word32, List.reverse(&2, Cd.Word32, ks), mw), n, Nil{}),
         De.Link.words(List.reverse(&2, Cd.Word32, ks), n, De.Link.words(mw, n, Nil{})),
         List.append(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), De.Link.words(mw, n, Nil{})),
@@ -181,72 +110,7 @@ def instrs.block.after(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32
         Bl.link.words.app(List.reverse(&2, Cd.Word32, ks), n, De.Link.words(mw, n, Nil{})))) :
     De.Code(_, m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))); hks2a) :
     De.Code(List.append(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), De.Link.words(mw, n, Nil{})), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)))}
-  instrs.block.fin(o, x, y, e, d, rest, at, ks, n, m, pc, hat, hins,
-    Bl.code.split(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), De.Link.words(mw, n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), hks2b),
-    hbrest)
-
-def instrs.block.step(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +e: U32, +d: Cd.Word32, +rest: List<&2, Cd.Instr>,
-  +at: U32, +ks: List<&2, Cd.Word32>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
-  +hat: {at == U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32},
-  hsplit: K.P2(De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, at), Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc),
-    De.Code(De.Link.words(Cd.Instrs.words(rest, U32.sub(U32.add(U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at))), Cd.Mode.size(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))))), 4),
-      List.reverse.go(&2, Cd.Word32, Cd.Mode.words(Cd.Ref.mode(x, at), Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{})), ks)), n, Nil{}), m,
-      U32.add(pc, U32.from_nat(List.length(&2, U32, De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, at), Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{})))))),
-  go: @+at2: U32 -> @+ks2: List<&2, Cd.Word32> -> @+hat2: {at2 == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks2))) : U32} ->
-    De.Code(De.Link.words(Cd.Instrs.words(rest, at2, ks2), n, Nil{}), m, U32.add(pc, 4)) ->
-    K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks2), n, Nil{}), m, U32.add(U32.add(pc, 4), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n))),
-      Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(U32.add(pc, 4), at2)))) ->
-  K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))),
-    Bl.Block(Con{Cd.Instr{o, x, y, e, d}, rest}, n, m, pc, U32.add(pc, at))):
-  (hins, hrest0) = hsplit
-  +mx = Cd.Ref.mode(x, at)
-  +a2 = U32.add(at, Cd.Mode.size(mx))
-  +my = Cd.Ref.mode(y, a2)
-  +mw = Cd.Mode.words(mx, Cd.Mode.words(my, Nil{}))
-  +at2 = U32.sub(U32.add(a2, Cd.Mode.size(my)), 4)
-  +ks2 = List.reverse.go(&2, Cd.Word32, mw, ks)
-  +ins = Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, Nil{})
-  +rw = Cd.Instrs.words(rest, at2, ks2)
-  +elen4 : {List.length(&2, U32, De.Link.words(ins, n, Nil{})) == 4n : Nat} =
-    Equal.trans(Nat, List.length(&2, U32, De.Link.words(ins, n, Nil{})), List.length(&2, Cd.Word32, ins), 4n,
-      link.len.nil(ins, n), modes.instr.len(mx, my, Ma.Op.number(o), e, d))
-  +hrest = {(%elen4 : De.Code(De.Link.words(rw, n, Nil{}), m, U32.add(pc, U32.from_nat(_))); hrest0) : De.Code(De.Link.words(rw, n, Nil{}), m, U32.add(pc, 4))}
-  +emw : {U32.from_nat(List.length(&2, Cd.Word32, mw)) == Bl.Mode.consts(mx, my) : U32} =
-    Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, mw)),
-      U32.add(Cd.Mode.size(mx), U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my, Nil{})))),
-      U32.add(Cd.Mode.size(mx), Cd.Mode.size(my)),
-      mode.words.len(x, at, Cd.Mode.words(my, Nil{})),
-      Equal.cong(U32, U32, z => U32.add(Cd.Mode.size(mx), z), U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my, Nil{}))), Cd.Mode.size(my),
-        Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my, Nil{}))), U32.add(Cd.Mode.size(my), 0), Cd.Mode.size(my),
-          mode.words.len(y, a2, Nil{}), Bl.u32.add.zero(Cd.Mode.size(my)))))
-  +eks2 : {U32.from_nat(List.length(&2, Cd.Word32, ks2)) == U32.add(Bl.Mode.consts(mx, my), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32} =
-    Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, ks2)),
-      U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))),
-      U32.add(Bl.Mode.consts(mx, my), U32.from_nat(List.length(&2, Cd.Word32, ks))),
-      Equal.cong(Nat, U32, k => U32.from_nat(k), List.length(&2, Cd.Word32, ks2), Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks)), K.rev.len(Cd.Word32, mw, ks)),
-      Equal.trans(U32, U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))),
-        U32.add(U32.from_nat(List.length(&2, Cd.Word32, mw)), U32.from_nat(List.length(&2, Cd.Word32, ks))),
-        U32.add(Bl.Mode.consts(mx, my), U32.from_nat(List.length(&2, Cd.Word32, ks))),
-        (%Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, mw)), Gr.U(List.length(&2, Cd.Word32, mw)), N.u32.from(List.length(&2, Cd.Word32, mw))) :
-          {U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))) == U32.add(_, U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32};
-         %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, ks)), Gr.U(List.length(&2, Cd.Word32, ks)), N.u32.from(List.length(&2, Cd.Word32, ks))) :
-          {U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))) == U32.add(Gr.U(List.length(&2, Cd.Word32, mw)), _) : U32};
-         %Equal.sym(U32, U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))), Gr.U(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))), N.u32.from(Nat.add(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks)))) :
-          {_ == U32.add(Gr.U(List.length(&2, Cd.Word32, mw)), Gr.U(List.length(&2, Cd.Word32, ks))) : U32};
-         Gr.nat(List.length(&2, Cd.Word32, mw), List.length(&2, Cd.Word32, ks))),
-        Equal.cong(U32, U32, z => U32.add(z, U32.from_nat(List.length(&2, Cd.Word32, ks))), U32.from_nat(List.length(&2, Cd.Word32, mw)), Bl.Mode.consts(mx, my), emw)))
-  +efour = four.succ(List.length(&2, Cd.Instr, rest))
-  +hat2 : {at2 == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks2))) : U32} =
-    (%Equal.sym(U32, at, U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))), hat) :
-      {U32.sub(U32.add(U32.add(_, Cd.Mode.size(mx)), Cd.Mode.size(my)), 4) == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks2))) : U32};
-     %Equal.sym(U32, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.add(4, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n)), efour) :
-      {U32.sub(U32.add(U32.add(U32.add(_, U32.from_nat(List.length(&2, Cd.Word32, ks))), Cd.Mode.size(mx)), Cd.Mode.size(my)), 4) == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks2))) : U32};
-     %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, ks2)), U32.add(Bl.Mode.consts(mx, my), U32.from_nat(List.length(&2, Cd.Word32, ks))), eks2) :
-      {U32.sub(U32.add(U32.add(U32.add(U32.add(4, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, Cd.Word32, ks))), Cd.Mode.size(mx)), Cd.Mode.size(my)), 4) == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), _) : U32};
-     Gr.eq([], [U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks)), Cd.Mode.size(mx), Cd.Mode.size(my)],
-       Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.k{4}, Gr.G.v{0n}}, Gr.G.v{1n}}, Gr.G.v{2n}}, Gr.G.v{3n}}, Gr.G.k{4}},
-       Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.a{Gr.G.v{2n}, Gr.G.v{3n}}, Gr.G.v{1n}}}, {==}))
-  instrs.block.after(o, x, y, e, d, rest, at, ks, n, m, pc, hat, efour, hins, go(at2)(ks2)(hat2)(hrest))
+  {\{Tuple: hks => hmw0 => (+mx2 = Cd.Ref.mode(x, at); +a22 = U32.add(at, Cd.Mode.size(mx2)); +my2 = Cd.Ref.mode(y, a22); +mw2 = Cd.Mode.words(mx2, Cd.Mode.words(my2, Nil{})); +at2 = U32.sub(U32.add(a22, Cd.Mode.size(my2)), 4); +elenk : {List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})) == List.length(&2, Cd.Word32, ks) : Nat} = Equal.trans(Nat, List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})), List.length(&2, Cd.Word32, List.reverse(&2, Cd.Word32, ks)), List.length(&2, Cd.Word32, ks), link.len.nil(List.reverse(&2, Cd.Word32, ks), n), Equal.trans(Nat, List.length(&2, Cd.Word32, List.reverse.go(&2, Cd.Word32, ks, Nil{})), Nat.add(List.length(&2, Cd.Word32, ks), 0n), List.length(&2, Cd.Word32, ks), K.rev.len(Cd.Word32, ks, Nil{}), K.add.zero(List.length(&2, Cd.Word32, ks)))); +ekc : {U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})))) == U32.add(pc, at) : U32} = (%Equal.sym(Nat, List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})), List.length(&2, Cd.Word32, ks), elenk) : {U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(_)) == U32.add(pc, at) : U32}; %Equal.sym(U32, at, U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))), hat) : {U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, Cd.Word32, ks))) == U32.add(pc, _) : U32}; Gr.eq([], [pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.v{2n}}, Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.v{1n}, Gr.G.v{2n}}}, {==})); +esub : {at == U32.sub(U32.add(pc, at), pc) : U32} = Gr.eq([], [pc, at], Gr.G.v{1n}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.v{0n}}, {==}); +ekc2 : {U32.add(U32.add(pc, 4), at2) == U32.add(U32.add(pc, at), Bl.Mode.consts(mx2, my2)) : U32} = Gr.eq([], [pc, at, Cd.Mode.size(mx2), Cd.Mode.size(my2)], Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.k{4}}, Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.v{1n}, Gr.G.v{2n}}, Gr.G.v{3n}}, Gr.G.k{4}}}, Gr.G.a{Gr.G.a{Gr.G.v{0n}, Gr.G.v{1n}}, Gr.G.a{Gr.G.v{2n}, Gr.G.v{3n}}}, {==}); +hmw = {(%ekc : De.Code(De.Link.words(mw2, n, Nil{}), m, _); hmw0) : De.Code(De.Link.words(mw2, n, Nil{}), m, U32.add(pc, at))}; +hb2 = {(%ekc2 : Bl.Block(rest, n, m, U32.add(pc, 4), _); hbrest) : Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(U32.add(pc, at), Bl.Mode.consts(mx2, my2)))}; (hks, %esub : K.P2(De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, _), Cd.Ref.mode(y, U32.add(_, Cd.Mode.size(Cd.Ref.mode(x, _)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc), K.P2(De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, _), Cd.Mode.words(Cd.Ref.mode(y, U32.add(_, Cd.Mode.size(Cd.Ref.mode(x, _)))), Nil{})), n, Nil{}), m, U32.add(pc, at)), Bl.Block(rest, n, m, U32.add(pc, 4), U32.add(U32.add(pc, at), Bl.Mode.consts(Cd.Ref.mode(x, _), Cd.Ref.mode(y, U32.add(_, Cd.Mode.size(Cd.Ref.mode(x, _))))))))); (hins, (hmw, hb2)))); \{}} : @hsplit2: K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))), De.Code(De.Link.words(Cd.Mode.words(Cd.Ref.mode(x, at), Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{})), n, Nil{}), m, U32.add(U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, U32, De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{})))))) -> K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))), Bl.Block(Con{Cd.Instr{o, x, y, e, d}, rest}, n, m, pc, U32.add(pc, at)))}(Bl.code.split(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), De.Link.words(mw, n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n)), hks2b))
 
 def instrs.block.go(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
   +hat: {at == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32},
@@ -270,31 +134,14 @@ def instrs.block.go(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
           List.append(&2, U32, De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{})),
           Equal.cong(List<&2, Cd.Word32>, List<&2, U32>, zs => De.Link.words(zs, n, Nil{}),
             Cd.Modes.instr(mx, my, Ma.Op.number(o), e, d, rw), List.append(&2, Cd.Word32, ins, rw),
-            modes.instr.app(mx, my, Ma.Op.number(o), e, d, rw)),
+            {\{Cd.Mode: _ => _ => _ => _ => \{Cd.Mode: _ => _ => _ => _ => {==}; \{}}; \{}} : @mx2: Cd.Mode -> @my2: Cd.Mode -> {Cd.Modes.instr(mx2, my2, Ma.Op.number(o), e, d, rw) == List.append(&2, Cd.Word32, Cd.Modes.instr(mx2, my2, Ma.Op.number(o), e, d, Nil{}), rw) : List<&2, Cd.Word32>}}(mx, my)),
           Equal.trans(List<&2, U32>, De.Link.words(List.append(&2, Cd.Word32, ins, rw), n, Nil{}),
             De.Link.words(ins, n, De.Link.words(rw, n, Nil{})),
             List.append(&2, U32, De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{})),
             Bl.link.append(ins, rw, n, Nil{}),
             Bl.link.words.app(ins, n, De.Link.words(rw, n, Nil{})))) :
         De.Code(_, m, pc); h0) : De.Code(List.append(&2, U32, De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{})), m, pc)}
-      instrs.block.step(o, x, y, e, d, rest, at, ks, n, m, pc, hat,
-        Bl.code.split(De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{}), m, pc, h0a),
-        +at3 => +ks3 => +hat3 => hr3 => instrs.block.go(rest, at3, ks3, n, m, U32.add(pc, 4), hat3, hr3))
-
-def instrs.block.of(+xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
-  r: K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, Nil{}), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))),
-    Bl.Block(xs, n, m, pc, U32.add(pc, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))))) ->
-  Bl.Block(xs, n, m, pc, U32.add(pc, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))):
-  (_, b) = r
-  b
-
-# LAW: Instrs.words in buffer 3 yields Bl.Block
-def instrs.block(+xs: List<&2, Cd.Instr>, +n: Re.Nums, +m: Mm.Buffers, +pc: U32,
-  h: De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), n, Nil{}), m, pc)) ->
-  Bl.Block(xs, n, m, pc, U32.add(pc, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))):
-  +hat = Equal.sym(U32, U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), 0), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n),
-    Bl.u32.add.zero(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))
-  instrs.block.of(xs, n, m, pc, instrs.block.go(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}, n, m, pc, hat, h))
+      {\{Tuple: hins => hrest0 => (+mx3 = Cd.Ref.mode(x, at); +a22 = U32.add(at, Cd.Mode.size(mx3)); +my3 = Cd.Ref.mode(y, a22); +mw2 = Cd.Mode.words(mx3, Cd.Mode.words(my3, Nil{})); +at22 = U32.sub(U32.add(a22, Cd.Mode.size(my3)), 4); +ks22 = List.reverse.go(&2, Cd.Word32, mw2, ks); +ins2 = Cd.Modes.instr(mx3, my3, Ma.Op.number(o), e, d, Nil{}); +rw2 = Cd.Instrs.words(rest, at22, ks22); +elen4 : {List.length(&2, U32, De.Link.words(ins2, n, Nil{})) == 4n : Nat} = Equal.trans(Nat, List.length(&2, U32, De.Link.words(ins2, n, Nil{})), List.length(&2, Cd.Word32, ins2), 4n, link.len.nil(ins2, n), modes.instr.len(mx3, my3, Ma.Op.number(o), e, d)); +hrest = {(%elen4 : De.Code(De.Link.words(rw2, n, Nil{}), m, U32.add(pc, U32.from_nat(_))); hrest0) : De.Code(De.Link.words(rw2, n, Nil{}), m, U32.add(pc, 4))}; +emw : {U32.from_nat(List.length(&2, Cd.Word32, mw2)) == Bl.Mode.consts(mx3, my3) : U32} = Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, mw2)), U32.add(Cd.Mode.size(mx3), U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my3, Nil{})))), U32.add(Cd.Mode.size(mx3), Cd.Mode.size(my3)), mode.words.len(x, at, Cd.Mode.words(my3, Nil{})), Equal.cong(U32, U32, z => U32.add(Cd.Mode.size(mx3), z), U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my3, Nil{}))), Cd.Mode.size(my3), Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, Cd.Mode.words(my3, Nil{}))), U32.add(Cd.Mode.size(my3), 0), Cd.Mode.size(my3), mode.words.len(y, a22, Nil{}), Bl.u32.add.zero(Cd.Mode.size(my3))))); +eks2 : {U32.from_nat(List.length(&2, Cd.Word32, ks22)) == U32.add(Bl.Mode.consts(mx3, my3), U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32} = Equal.trans(U32, U32.from_nat(List.length(&2, Cd.Word32, ks22)), U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))), U32.add(Bl.Mode.consts(mx3, my3), U32.from_nat(List.length(&2, Cd.Word32, ks))), Equal.cong(Nat, U32, k => U32.from_nat(k), List.length(&2, Cd.Word32, ks22), Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks)), K.rev.len(Cd.Word32, mw2, ks)), Equal.trans(U32, U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))), U32.add(U32.from_nat(List.length(&2, Cd.Word32, mw2)), U32.from_nat(List.length(&2, Cd.Word32, ks))), U32.add(Bl.Mode.consts(mx3, my3), U32.from_nat(List.length(&2, Cd.Word32, ks))), (%Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, mw2)), Gr.U(List.length(&2, Cd.Word32, mw2)), N.u32.from(List.length(&2, Cd.Word32, mw2))) : {U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))) == U32.add(_, U32.from_nat(List.length(&2, Cd.Word32, ks))) : U32}; %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, ks)), Gr.U(List.length(&2, Cd.Word32, ks)), N.u32.from(List.length(&2, Cd.Word32, ks))) : {U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))) == U32.add(Gr.U(List.length(&2, Cd.Word32, mw2)), _) : U32}; %Equal.sym(U32, U32.from_nat(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))), Gr.U(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))), N.u32.from(Nat.add(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks)))) : {_ == U32.add(Gr.U(List.length(&2, Cd.Word32, mw2)), Gr.U(List.length(&2, Cd.Word32, ks))) : U32}; Gr.nat(List.length(&2, Cd.Word32, mw2), List.length(&2, Cd.Word32, ks))), Equal.cong(U32, U32, z => U32.add(z, U32.from_nat(List.length(&2, Cd.Word32, ks))), U32.from_nat(List.length(&2, Cd.Word32, mw2)), Bl.Mode.consts(mx3, my3), emw))); +efour = four.succ(List.length(&2, Cd.Instr, rest)); +hat2 : {at22 == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks22))) : U32} = (%Equal.sym(U32, at, U32.add(U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks))), hat) : {U32.sub(U32.add(U32.add(_, Cd.Mode.size(mx3)), Cd.Mode.size(my3)), 4) == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks22))) : U32}; %Equal.sym(U32, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n), U32.add(4, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n)), efour) : {U32.sub(U32.add(U32.add(U32.add(_, U32.from_nat(List.length(&2, Cd.Word32, ks))), Cd.Mode.size(mx3)), Cd.Mode.size(my3)), 4) == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks22))) : U32}; %Equal.sym(U32, U32.from_nat(List.length(&2, Cd.Word32, ks22)), U32.add(Bl.Mode.consts(mx3, my3), U32.from_nat(List.length(&2, Cd.Word32, ks))), eks2) : {U32.sub(U32.add(U32.add(U32.add(U32.add(4, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n)), U32.from_nat(List.length(&2, Cd.Word32, ks))), Cd.Mode.size(mx3)), Cd.Mode.size(my3)), 4) == U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), _) : U32}; Gr.eq([], [U32.shln(U32.from_nat(List.length(&2, Cd.Instr, rest)), 2n), U32.from_nat(List.length(&2, Cd.Word32, ks)), Cd.Mode.size(mx3), Cd.Mode.size(my3)], Gr.G.s{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.a{Gr.G.k{4}, Gr.G.v{0n}}, Gr.G.v{1n}}, Gr.G.v{2n}}, Gr.G.v{3n}}, Gr.G.k{4}}, Gr.G.a{Gr.G.v{0n}, Gr.G.a{Gr.G.a{Gr.G.v{2n}, Gr.G.v{3n}}, Gr.G.v{1n}}}, {==})); instrs.block.after(o, x, y, e, d, rest, at, ks, n, m, pc, hat, efour, hins, instrs.block.go(rest, at22, ks22, n, m, U32.add(pc, 4), hat2, hrest))); \{}} : @hsplit2: K.P2(De.Code(De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, at), Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{}), m, pc), De.Code(De.Link.words(Cd.Instrs.words(rest, U32.sub(U32.add(U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at))), Cd.Mode.size(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))))), 4), List.reverse.go(&2, Cd.Word32, Cd.Mode.words(Cd.Ref.mode(x, at), Cd.Mode.words(Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Nil{})), ks)), n, Nil{}), m, U32.add(pc, U32.from_nat(List.length(&2, U32, De.Link.words(Cd.Modes.instr(Cd.Ref.mode(x, at), Cd.Ref.mode(y, U32.add(at, Cd.Mode.size(Cd.Ref.mode(x, at)))), Ma.Op.number(o), e, d, Nil{}), n, Nil{})))))) -> K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, U32.add(pc, U32.shln(U32.from_nat(1n+List.length(&2, Cd.Instr, rest)), 2n))), Bl.Block(Con{Cd.Instr{o, x, y, e, d}, rest}, n, m, pc, U32.add(pc, at)))}(Bl.code.split(De.Link.words(ins, n, Nil{}), De.Link.words(rw, n, Nil{}), m, pc, h0a))
 
 # Out.body -> arity word + Bl.Block
 # ---------------------------------
@@ -306,7 +153,7 @@ def Body.ws(b: Cd.Body) -> List<&2, Cd.Word32>:
 
 # LAW: Out.body in buffer 3 at at_f yields F.At for the arity word and Bl.Block for xs at at_f + 1
 def out.body.block(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +arity: Nat,
-  n: Re.Nums, +m: Mm.Buffers, +at_f: U32,
+  +n: Re.Nums, +m: Mm.Buffers, +at_f: U32,
   +ecnt: {cnt == U32.from_nat(List.length(&2, Cd.Instr, xs)) : U32},
   hc: De.Code(De.Link.words(Body.ws(Cd.Out.body(Cd.Out{cnt, top, xs}, f, arity)), n, Nil{}), m, at_f)) ->
   K.P2(F.At(m, 3, at_f, U32.from_nat(arity)),
@@ -316,7 +163,7 @@ def out.body.block(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +ar
       +hrest2 = {(%ecnt :
         De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(_, 2n), Nil{}), n, Nil{}), m, U32.add(at_f, 1)); hrest) :
         De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), n, Nil{}), m, U32.add(at_f, 1))}
-      (ha, instrs.block(xs, n, m, U32.add(at_f, 1), hrest2))
+      (ha, (+hat = Equal.sym(U32, U32.add(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), 0), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Bl.u32.add.zero(U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))); {\{Tuple: _ => b => b; \{}} : @r2: K.P2(De.Code(De.Link.words(List.reverse(&2, Cd.Word32, Nil{}), n, Nil{}), m, U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n))), Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))) -> Bl.Block(xs, n, m, U32.add(at_f, 1), U32.add(U32.add(at_f, 1), U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n)))}(instrs.block.go(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}, n, m, U32.add(at_f, 1), hat, hrest2))))
 
 # Bodies.link -> per-body De.Code at Places.of offsets
 # ----------------------------------------------------
@@ -337,23 +184,6 @@ def BodiesCode(bs: List<&2, Cd.Body>, +n: Re.Nums, +m: Mm.Buffers, +at: U32) -> 
     case Con{Cd.Body{_, _, len, ws}, rest}:
       K.P2(De.Code(De.Link.words(ws, n, Nil{}), m, at), BodiesCode(rest, n, m, U32.add(at, len)))
 
-def bodies.link.step(+len: U32, +ws: List<&2, Cd.Word32>, +rest: List<&2, Cd.Body>,
-  +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Mm.Buffers, +at: U32,
-  +elen: {len == U32.from_nat(List.length(&2, Cd.Word32, ws)) : U32},
-  hsplit: K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at),
-    De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})))))),
-  go: De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len)) -> BodiesCode(rest, Re.Nums{ps, ls}, m, U32.add(at, len))) ->
-  K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at), BodiesCode(rest, Re.Nums{ps, ls}, m, U32.add(at, len))):
-  (hws, hrest0) = hsplit
-  +ecnt : {U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}))) == len : U32} =
-    Equal.trans(U32, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}))),
-      U32.from_nat(List.length(&2, Cd.Word32, ws)), len,
-      Equal.cong(Nat, U32, k => U32.from_nat(k), List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})),
-        List.length(&2, Cd.Word32, ws), link.len.nil(ws, Re.Nums{ps, ls})),
-      Equal.sym(U32, len, U32.from_nat(List.length(&2, Cd.Word32, ws)), elen))
-  +hrest = {(%ecnt : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, _)); hrest0) : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len))}
-  (hws, go(hrest))
-
 # LAW: Bodies.link in buffer 3 yields De.Code for every body in bs at its running Places.of offset
 def bodies.link.at(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, +m: Mm.Buffers, +at: U32,
   hlen: BodiesLen(bs), hc: De.Code(Lk.Bodies.link(bs, ps, ls), m, at)) ->
@@ -364,9 +194,7 @@ def bodies.link.at(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, 
     case Con{Cd.Body{_, _, +len, +ws}, +rest} Tuple{+elen, hlen_r}:
       +hca = {(%Bl.link.words.app(ws, Re.Nums{ps, ls}, Lk.Bodies.link(rest, ps, ls)) :
         De.Code(_, m, at); hc) : De.Code(List.append(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), Lk.Bodies.link(rest, ps, ls)), m, at)}
-      bodies.link.step(len, ws, rest, ps, ls, m, at, elen,
-        Bl.code.split(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), Lk.Bodies.link(rest, ps, ls), m, at, hca),
-        hr => bodies.link.at(rest, ps, ls, m, U32.add(at, len), hlen_r, hr))
+      {\{Tuple: hws => hrest0 => (+ecnt : {U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}))) == len : U32} = Equal.trans(U32, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{}))), U32.from_nat(List.length(&2, Cd.Word32, ws)), len, Equal.cong(Nat, U32, k => U32.from_nat(k), List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})), List.length(&2, Cd.Word32, ws), link.len.nil(ws, Re.Nums{ps, ls})), Equal.sym(U32, len, U32.from_nat(List.length(&2, Cd.Word32, ws)), elen)); +hrest = {(%ecnt : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, _)); hrest0) : De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, len))}; (hws, bodies.link.at(rest, ps, ls, m, U32.add(at, len), hlen_r, hrest))); \{}} : @hsplit2: K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at), De.Code(Lk.Bodies.link(rest, ps, ls), m, U32.add(at, U32.from_nat(List.length(&2, U32, De.Link.words(ws, Re.Nums{ps, ls}, Nil{})))))) -> K.P2(De.Code(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), m, at), BodiesCode(rest, Re.Nums{ps, ls}, m, U32.add(at, len)))}(Bl.code.split(De.Link.words(ws, Re.Nums{ps, ls}, Nil{}), Lk.Bodies.link(rest, ps, ls), m, at, hca))
 
 # Combined Place.at + De.Code per body
 def BodyIn(+n: Re.Nums, +m: Mm.Buffers, b: Cd.Body) -> Data:

@@ -32,6 +32,7 @@ import ./tree_spec.bend as Ts
 import ./tree_num.bend as Tn
 import ./tree_flow.bend as Tf
 import ./tree_view.bend as Tv
+import ../../../Shared/proofs/split.bend as By
 
 # Runs
 # ----
@@ -175,36 +176,15 @@ def Sort(+v: Fl.Val, +w: Nt.Wd) -> Data:
     K.P2(Says(Leaf.test(), w, False{}), Gc.Alt(K.P2(Tf.Two(v), Says(Node.test(), w, True{})),
       K.P2(Says(Node.test(), w, False{}), K.P2({Tf.Is(v, Sl.Name.leaf(), 1n) == False{} : Bool}, {Tf.Is(v, Sl.Name.node(), 2n) == False{} : Bool})))))
 
-def kind.of(b: Bool, c: Bool, +v: Fl.Val, +w: Nt.Wd, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +eb: {Tf.Is(v, Sl.Name.leaf(), 1n) == b : Bool}, +ec: {Tf.Is(v, Sl.Name.node(), 2n) == c : Bool}, sb: Says(Leaf.test(), w, b), sc: Says(Node.test(), w, c)) -> Sort(v, w):
-  match b c:
-    case True{} _:
-      Inl{(Tf.one.of(v, good, eb), sb)}
-    case False{} True{}:
-      Inr{(sb, Inl{(Tf.two.of(v, good, ec), sc)})}
-    case False{} False{}:
-      Inr{(sb, Inr{(sc, (eb, ec))})}
-
 def kind(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), deep: Tv.Deep(w), holds: Ss.Here.holds(h, Re.Tree.of(v), w)) -> Sort(v, w):
   +c = {celled(h, v, w, term, deep, holds) : Celled(v, w)}
-  kind.of(Tf.Is(v, Sl.Name.leaf(), 1n), Tf.Is(v, Sl.Name.node(), 2n), v, w, good, {==}, {==}, exact.of(v, w, Sl.Name.leaf(), 1n, term, c), exact.of(v, w, Sl.Name.node(), 2n, term, c))
-
-def flat.arr(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +w: Nt.Wd, -g: Data, deep: Tv.Deep(w), f: Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w)) -> g:
-  match f:
-    case Tuple{_, Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{e, _}}}}}}:
-      arr.not(g, w, a, s, k, u, deep, e)
-
-def solid.open(+t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +w: Nt.Wd, deep: Tv.Deep(w), o: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w))) -> Ah.Cell(t, d, zs, m, new, old, w):
-  match o:
-    case Inl{f}:
-      flat.arr(t, d, zs, m, w, Ah.Cell(t, d, zs, m, new, old, w), deep, f)
-    case Inr{c}:
-      c
+  {\{True: _ => +eb2 => +ec2 => sb2 => sc2 => Inl{(Tf.one.of(v, good, eb2), sb2)}; \{False: \{True: +eb2 => +ec2 => sb2 => sc2 => Inr{(sb2, Inl{(Tf.two.of(v, good, ec2), sc2)})}; \{False: +eb2 => +ec2 => sb2 => sc2 => Inr{(sb2, Inr{(sc2, (eb2, ec2))})}; \{}}}; \{}}} : @b2: Bool -> @c2: Bool -> @+eb2: {Tf.Is(v, Sl.Name.leaf(), 1n) == b2 : Bool} -> @+ec2: {Tf.Is(v, Sl.Name.node(), 2n) == c2 : Bool} -> @sb2: Says(Leaf.test(), w, b2) -> @sc2: Says(Node.test(), w, c2) -> Sort(v, w)}(Tf.Is(v, Sl.Name.leaf(), 1n), Tf.Is(v, Sl.Name.node(), 2n), {==}, {==}, exact.of(v, w, Sl.Name.leaf(), 1n, term, c), exact.of(v, w, Sl.Name.node(), 2n, term, c))
 
 # a value that is a cell, when its word is no flat array
 def solid.of(h: Ss.Here, +t: Nt.Cell, +d: Bool, +zs: Gc.Tree, +w: Nt.Wd, deep: Tv.Deep(w), holds: Ss.Here.holds(h, Gc.Tree.cell{t, d, zs}, w)) -> Sh.Here.cell(h, t, d, zs, w):
   match h:
     case Ss.Here{+m, _, _, +new, +old}:
-      solid.open(t, d, zs, m, new, old, w, deep, Ah.open(t, d, zs, m, new, old, w, holds))
+      {\{Inl: \{Tuple: _ => \{Tuple: +a => \{Tuple: +s => \{Tuple: +k => \{Tuple: +u => \{Tuple: e => _ => arr.not(Ah.Cell(t, d, zs, m, new, old, w), w, a, s, k, u, deep, e); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Inr: c => c; \{}}} : @o2: Gc.Alt(Ah.Flat(Gc.Tree.cell{t, d, zs}, m, w), Ah.Cell(t, d, zs, m, new, old, w)) -> Ah.Cell(t, d, zs, m, new, old, w)}(Ah.open(t, d, zs, m, new, old, w, holds))
 
 # a word that e gives and that holds the value u
 def Part(+h: Ss.Here, +e: Nt.Exp, +ls: List<&2, Nt.Wd>, +u: Fl.Val) -> Data:
@@ -251,13 +231,6 @@ def leaf.fine(+u: Fl.Val, +good: Ss.T(Re.Val.is_good(W.Leaf(u), Re.Place.value{}
 def Fine(+u: Fl.Val) -> Data:
   K.P2(Ss.T(Fl.Val.is_term(u)), Ss.T(Re.Val.is_good(u, Re.Place.value{})))
 
-def node.fine.of(b: Bool, +a: Fl.Val, +c: Fl.Val, +f: Ss.T(Re.Val.is_good(Fl.Val.con{a, Fl.Val.con{c, Fl.Val.nil{}}}, Re.Place.fields{})), +r: Ss.T(Re.Val.is_good(Fl.Val.con{c, Fl.Val.nil{}}, Re.Place.fields{}))) -> Fine(Side(b, a, c)):
-  match b:
-    case True{}:
-      (So.first.term(a, Fl.Val.con{c, Fl.Val.nil{}}, f), So.first.good(a, Fl.Val.con{c, Fl.Val.nil{}}, f))
-    case False{}:
-      (So.first.term(c, Fl.Val.nil{}, r), So.first.good(c, Fl.Val.nil{}, r))
-
 def node.fine(+b: Bool, +a: Fl.Val, +c: Fl.Val, good: Ss.T(Re.Val.is_good(W.Node(a, c), Re.Place.value{}))) -> Fine(Side(b, a, c)):
   +f = {Tf.fields.good(Sl.Name.node(), Fl.Val.con{a, Fl.Val.con{c, Fl.Val.nil{}}}, good) : Ss.T(Re.Val.is_good(Fl.Val.con{a, Fl.Val.con{c, Fl.Val.nil{}}}, Re.Place.fields{}))}
-  node.fine.of(b, a, c, f, So.rest.good(a, Fl.Val.con{c, Fl.Val.nil{}}, f))
+  By.bool(b, b2 => Fine(Side(b2, a, c)), (So.first.term(a, Fl.Val.con{c, Fl.Val.nil{}}, f), So.first.good(a, Fl.Val.con{c, Fl.Val.nil{}}, f)), (So.first.term(c, Fl.Val.nil{}, So.rest.good(a, Fl.Val.con{c, Fl.Val.nil{}}, f)), So.first.good(c, Fl.Val.nil{}, So.rest.good(a, Fl.Val.con{c, Fl.Val.nil{}}, f))))

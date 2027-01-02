@@ -237,19 +237,6 @@ def toks.fit(ts: List<&2, Tk.Tok>, +o: Ob.Out, +xs: N.Keys(), h: Toks.only(ts, x
       +o2 = Ob.Out.label(k, p => Ob.Part.ctor{p, flags, lo}, o)
       toks.fit(rest, o2, xs, j, same(Lo.Added.t(Ob.Table.add(k, Lo.Ls(o))), Lo.Ls(o2), xs, Lo.out.label(k, p => Ob.Part.ctor{p, flags, lo}, o), Few.add(k, Lo.Ls(o), xs, i, g)))
 
-# Objects
-# -------
-
-def add.fit(b: Em.Body, +o: Ob.Obj, +xs: N.Keys(), h: Bodies.only([b], xs), g: Few.Fit(Lk.Obj.labels(o), xs)) -> Few.Fit(Lk.Obj.labels(Ob.Obj.add(b, o)), xs):
-  match b:
-    case Em.Body{+t, +ls, +ps}:
-      (i, _) = h
-      +f = {b : Em.Body}
-      +s = Oj.Start(Oj.Obj.tabs(o))
-      +ts = Tk.toks(ps, Tk.B(11, Nil{}))
-      same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o),
-        toks.fit(Oj.toks.fn(f), s, xs, locals.only(ls, ts, xs, toks.only(ps, Tk.B(11, Nil{}), xs, i, Unit{})), same(Lk.Obj.labels(o), Lo.Ls(s), xs, La.start.labs(o), g)))
-
 def adds.fit(es: List<&2, Em.Body>, +o: Ob.Obj, +xs: N.Keys(), h: Bodies.only(es, xs), g: Few.Fit(Lk.Obj.labels(o), xs)) -> Few.Fit(Lk.Obj.labels(Oj.adds(es, o)), xs):
   match es:
     case Nil{}:
@@ -257,11 +244,7 @@ def adds.fit(es: List<&2, Em.Body>, +o: Ob.Obj, +xs: N.Keys(), h: Bodies.only(es
     case Con{Em.Body{+t, +ls, +ps}, +rest}:
       (i, j) = h
       +b = {Em.Body{t, ls, ps} : Em.Body}
-      adds.fit(rest, Ob.Obj.add(b, o), xs, j, add.fit(b, o, xs, (i, Unit{}), g))
-
-def of.fit(+fs: List<&2, Nt.Fun>, +xs: N.Keys(), h: Bodies.only(Oj.Funs.put(fs), xs)) -> Few.Fit(Lk.Obj.labels(Ob.Obj.of(fs)), xs):
-  %Equal.sym(Ob.Obj, Ob.Obj.of(fs), Oj.adds(Oj.Funs.put(fs), Ob.Obj.empty()), Oj.funs(fs, Ob.Obj.empty())) : Few.Fit(Lk.Obj.labels(_), xs)
-  adds.fit(Oj.Funs.put(fs), Ob.Obj.empty(), xs, h, K.le.of_zero(Few.hits(xs, Nm.Trie.empty{})))
+      adds.fit(rest, Ob.Obj.add(b, o), xs, j, {\{Em.Body: +t2 => +ls2 => +ps2 => \{Tuple: i2 => _ => (+f = {Em.Body{t2, ls2, ps2} : Em.Body}; +s = Oj.Start(Oj.Obj.tabs(o)); +ts = Tk.toks(ps2, Tk.B(11, Nil{})); same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o), toks.fit(Oj.toks.fn(f), s, xs, locals.only(ls2, ts, xs, toks.only(ps2, Tk.B(11, Nil{}), xs, i2, Unit{})), same(Lk.Obj.labels(o), Lo.Ls(s), xs, La.start.labs(o), g)))); \{}}; \{}} : @b2: Em.Body -> @h2: Bodies.only([b2], xs) -> Few.Fit(Lk.Obj.labels(Ob.Obj.add(b2, o)), xs)}(b, (i, Unit{})))
 
 # What an object weighs
 # ---------------------
@@ -285,20 +268,15 @@ def labs.table(o: Ob.Obj) -> {Weight.labs(Pla.Obj.weight(o)) == Pla.Table.size(L
 def labs(+fs: List<&2, Nt.Fun>, +xs: N.Keys(), h: Bodies.only(Oj.Funs.put(fs), xs)) -> {Nat.is_le(Weight.labs(Pla.Obj.weight(Ob.Obj.of(fs))), List.length(&2, N.Key(), xs)) == True{} : Bool}:
   +o = Ob.Obj.of(fs)
   %Equal.sym(Nat, Weight.labs(Pla.Obj.weight(o)), Pla.Table.size(Lk.Obj.labels(o)), labs.table(o)) : {Nat.is_le(_, List.length(&2, N.Key(), xs)) == True{} : Bool}
-  Few.room(Lk.Obj.labels(o), xs, of.fit(fs, xs, h))
+  Few.room(Lk.Obj.labels(o), xs, (%Equal.sym(Ob.Obj, Ob.Obj.of(fs), Oj.adds(Oj.Funs.put(fs), Ob.Obj.empty()), Oj.funs(fs, Ob.Obj.empty())) : Few.Fit(Lk.Obj.labels(_), xs); adds.fit(Oj.Funs.put(fs), Ob.Obj.empty(), xs, h, K.le.of_zero(Few.hits(xs, Nm.Trie.empty{})))))
 
 def Funs(o: Ob.Obj) -> Nat:
   Weight.funs(Pla.Obj.weight(o))
 
-def funs.with(o: Ob.Out, -t: U32, -n: Nat, -z: Nat, -bs: List<&2, Ob.Body>) -> {Funs(Ob.Obj.with(o, t, n, z, bs)) == 1n+n : Nat}:
-  match o:
-    case Ob.Out{_, _, _, _, Ob.Tables{_, _, _, _}}:
-      {==}
-
 def funs.add(b: Em.Body, o: Ob.Obj) -> {Funs(Ob.Obj.add(b, o)) == 1n+Funs(o) : Nat}:
   match b o:
     case Em.Body{+t, +ls, +ps} Ob.Obj{+n, +z, +bs, Ob.Tables{+a, +c, +d, +e}}:
-      funs.with(Ob.Out.byte(11, Ob.Out.code(ps, Ob.Out.locals(ls, Ob.Out{0n, 0, Nil{}, 0n, Ob.Tables{a, c, d, e}}))), t, n, z, bs)
+      {\{Ob.Out: _ => _ => _ => _ => \{Ob.Tables: _ => _ => _ => _ => {==}; \{}}; \{}} : @o2: Ob.Out -> {Funs(Ob.Obj.with(o2, t, n, z, bs)) == 1n+n : Nat}}(Ob.Out.byte(11, Ob.Out.code(ps, Ob.Out.locals(ls, Ob.Out{0n, 0, Nil{}, 0n, Ob.Tables{a, c, d, e}}))))
 
 def funs.go(fs: List<&2, Nt.Fun>, +o: Ob.Obj) -> {Funs(Ob.Obj.funs(fs, o)) == Nat.add(List.length(&2, Nt.Fun, fs), Funs(o)) : Nat}:
   match fs:

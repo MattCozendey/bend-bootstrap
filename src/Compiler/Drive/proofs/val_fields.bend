@@ -40,11 +40,6 @@ def count.end(ok: Bool, h: R.True(ok)) -> {R.K.count.end(ok) == Some{0n} : Maybe
     case False{}:
       K.ff({None{} == Some{0n} : Maybe<&2, Nat>}, h)
 
-def count.con(dead: Bool, r: Maybe<&2, Nat>, +n: Nat, d: {dead == False{} : Bool}, h: {r == Some{n} : Maybe<&2, Nat>}) -> {R.K.count.con(dead, r) == Some{1n+n} : Maybe<&2, Nat>}:
-  %Equal.sym(Bool, dead, False{}, d) : {R.K.count.con(_, r) == Some{1n+n} : Maybe<&2, Nat>}
-  %Equal.sym(Maybe<&2, Nat>, r, Some{n}, h) : {R.K.count.con(False{}, _) == Some{1n+n} : Maybe<&2, Nat>}
-  {==}
-
 def fields.count(+n: Nat, +m: Nat, +t: Cd.Val, -xs: Cd.Val, +h: R.Is(Cd.Val.fields(n, t), xs), l: R.True(Nat.is_le(n, m))) -> {R.K.count(m, t) == Some{n} : Maybe<&2, Nat>}:
   match n m t:
     case 0n 0n Cd.Val.lab{_}:
@@ -69,7 +64,7 @@ def fields.count(+n: Nat, +m: Nat, +t: Cd.Val, -xs: Cd.Val, +h: R.Is(Cd.Val.fiel
       K.no.use({R.K.count(m, t) == Some{0n} : Maybe<&2, Nat>}, xs, h)
     case 1n+p 1n+q Cd.Val.tup{u, a, b}:
       more.use(Cd.Quan.is_dead(u), a, Cd.Val.fields(p, b), z => {R.K.count(1n+q, t) == Some{1n+p} : Maybe<&2, Nat>}, xs, h,
-        d => ys => e => count.con(Cd.Quan.is_dead(u), R.K.count(q, b), p, d, fields.count(p, q, b, ys, e, l)))
+        d => ys => e => (%Equal.sym(Bool, Cd.Quan.is_dead(u), False{}, d) : {R.K.count.con(_, R.K.count(q, b)) == Some{1n+p} : Maybe<&2, Nat>}; %Equal.sym(Maybe<&2, Nat>, R.K.count(q, b), Some{p}, fields.count(p, q, b, ys, e, l)) : {R.K.count.con(False{}, _) == Some{1n+p} : Maybe<&2, Nat>}; {==}))
     case 1n+p 1n+q Cd.Val.lab{_}:
       K.no.use({R.K.count(m, t) == Some{1n+p} : Maybe<&2, Nat>}, xs, h)
     case 1n+p 1n+q Cd.Val.rfl{}:

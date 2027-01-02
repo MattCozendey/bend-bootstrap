@@ -30,6 +30,7 @@ import ./run_shapes.bend as F
 import ./run_flat.bend as Ff
 # the laws of run_kind.bend are filled there
 import ./run_defs.bend as Rd
+import ../../../Shared/proofs/split.bend as By
 
 # What a side is
 # --------------
@@ -162,27 +163,13 @@ def Each(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, +u: Nat, -h: Nt.Home, -n
 def Owns(ss: List<&2, Ps.Site>, +h: Nt.Home, +u: Nat, -E: D.Env) -> Data:
   Pr.Has(Ps.Sites.specs(ss, h, u), E)
 
-# Two lists of sites
-# ------------------
-
-def pair.up(-A: Data, -B: Data, -Z: Data, a: A, p: K.P2(B, Z)) -> K.P2(K.P2(A, B), Z):
-  (b, z) = p
-  ((a, b), z)
-
-def owns.con(s: Ps.Site, -xs: List<&2, D.Spec>, -ys: List<&2, D.Spec>, -Z: Data, -h: Nt.Home, -u: Nat, -E: D.Env, o: Pr.Has(Con{Ps.Site.spec(s, Nt.Home.fn(h, u)), xs}, E), k: Pr.Has(xs, E) -> K.P2(Pr.Has(ys, E), Z)) ->
-  K.P2(Pr.Has(Con{Ps.Site.spec(s, Nt.Home.fn(h, u)), ys}, E), Z):
-  match s:
-    case Ps.Site{+w, +f, +xs0, +l, +g}:
-      (a, r) = o
-      pair.up(Said(E, Nt.Home.fn(h, u), Ps.Way.tpl(w, f, xs0), D.Fit.of{l, Ps.Held.sizes(xs0)}, Ps.Way.gives(w, g)), Pr.Has(ys, E), Z, a, k(r))
-
 def owns.app(ss: List<&2, Ps.Site>, +ts: List<&2, Ps.Site>, +h: Nt.Home, +u: Nat, -E: D.Env, o: Owns(List.append(&2, Ps.Site, ss, ts), h, u, E)) -> K.P2(Owns(ss, h, u, E), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, ss), u), E)):
   match ss:
     case Nil{}:
       (Unit{}, o)
     case Con{+s, +rest}:
       %W.add.succ(List.length(&2, Ps.Site, rest), u) : K.P2(Owns(ss, h, u, E), Owns(ts, h, _, E))
-      owns.con(s, Ps.Sites.specs(List.append(&2, Ps.Site, rest, ts), h, 1n+u), Ps.Sites.specs(rest, h, 1n+u), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, rest), 1n+u), E), h, u, E, o, r => owns.app(rest, ts, h, 1n+u, E, r))
+      {\{Ps.Site: +w => +f => +xs0 => +l => +g => \{Tuple: a => r2 => {\{Tuple: b => z => ((a, b), z); \{}} : @p2: K.P2(Pr.Has(Ps.Sites.specs(rest, h, 1n+u), E), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, rest), 1n+u), E)) -> K.P2(K.P2(Said(E, Nt.Home.fn(h, u), Ps.Way.tpl(w, f, xs0), D.Fit.of{l, Ps.Held.sizes(xs0)}, Ps.Way.gives(w, g)), Pr.Has(Ps.Sites.specs(rest, h, 1n+u), E)), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, rest), 1n+u), E))}(owns.app(rest, ts, h, 1n+u, E, r2)); \{}}; \{}} : @s2: Ps.Site -> @o2: Pr.Has(Con{Ps.Site.spec(s2, Nt.Home.fn(h, u)), Ps.Sites.specs(List.append(&2, Ps.Site, rest, ts), h, 1n+u)}, E) -> K.P2(Pr.Has(Con{Ps.Site.spec(s2, Nt.Home.fn(h, u)), Ps.Sites.specs(rest, h, 1n+u)}, E), Owns(ts, h, Nat.add(List.length(&2, Ps.Site, rest), 1n+u), E))}(s, o)
 
 def each.app(ss: List<&2, Ps.Site>, bs: List<&2, Fl.Block>, -ts: List<&2, Ps.Site>, -cs: List<&2, Fl.Block>, +u: Nat, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, a: Each(ss, bs, u, h, ns, E, kd), b: Each(ts, cs, Nat.add(List.length(&2, Ps.Site, ss), u), h, ns, E, kd)) ->
   Each(List.append(&2, Ps.Site, ss, ts), List.append(&2, Fl.Block, bs, cs), u, h, ns, E, kd):
@@ -223,66 +210,11 @@ def Goal(+c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&
 def Part(-c: Cd.Code, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, -g: Bool) -> Type:
   @k: F.Fit(c, kd, ls, g) -> @o: Owns(Ps.Code.sites(c, ls, n), h, u, E) -> Goal(c, h, ns, E, kd, ls, n, u)
 
-def push.fits(-f: Cd.Code, -c2: Cd.Code, -kd: List<&2, Cd.Def>, -ls: List<&2, Ps.Lv>, -ys: List<&2, Ps.Lv>, -g: Bool, -w: Bool, p: K.P3({Ps.Code.gives(f) == g : Bool}, F.Fit(f, kd, ys, g), F.Fit(c2, kd, ls, w))) -> K.P2(F.Fit(f, kd, ys, Ps.Code.gives(f)), F.Fit(c2, kd, ls, w)):
-  (e, (a, b)) = p
-  ((%Equal.sym(Bool, Ps.Code.gives(f), g, e) : F.Fit(f, kd, ys, _); a), b)
-
-def push.go(+f: Cd.Code, +c2: Cd.Code, +xs: List<&2, Ps.Lv>, +l: Bool, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat,
-  k: K.P2(F.Fit(f, kd, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), Ps.Code.gives(f)), F.Fit(c2, kd, ls, l)), c: F.Caught(xs, 1n),
-  o: K.P2(Owns(Ps.Code.sites(f, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs)), h, u, E), Owns(Con{Ps.Site{Fl.Way.frame{}, f, xs, l, Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, Nat.add(C.Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs)), u), E)),
-  hf: Part(f, h, ns, E, kd, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u, Ps.Code.gives(f)), hc: Part(c2, h, ns, E, kd, ls, n, 1n+Nat.add(C.Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs)), u), l)) ->
-  Each(List.append(&2, Ps.Site, Ps.Code.sites(f, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs)), Con{Ps.Site{Fl.Way.frame{}, f, xs, l, Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}),
-    St.Site.blocks(f, Fa.Place{h, ns}, Fl.Way.frame{}, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u, St.Code.blocks(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs), u), v => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, v)), u, h, ns, E, kd):
-  (+k1, k2) = k
-  (+o1, (one, o2)) = o
-  +v = Nat.add(C.Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(l)]), 1n+Ps.Held.count(xs)), u)
-  Site.make(Fl.Way.frame{}, f, xs, l, Ps.Code.gives(f), h, ns, E, kd, u, Ps.Code.sites(c2, ls, n), St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, 1n+v), k1, {==}, c, o1, one, hf(k1, o1), hc(k2, o2))
-
-def push.each(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +k: F.Fit(Cd.Code.push{f, as, c2}, kd, ls, g), o: Owns(Ps.Code.sites(Cd.Code.push{f, as, c2}, ls, n), h, u, E),
-  hf: Part(f, h, ns, E, kd, Ff.Lvs.of(ls, as, Ps.Code.gives(c2)), 1n+Ff.Lvs.count(ls, as, 1n), u, Ps.Code.gives(f)),
-  hc: Part(c2, h, ns, E, kd, ls, n, 1n+Nat.add(C.Sites.count(f, Ff.Lvs.of(ls, as, Ps.Code.gives(c2)), 1n+Ff.Lvs.count(ls, as, 1n)), u), Ps.Code.gives(c2))) -> Goal(Cd.Code.push{f, as, c2}, h, ns, E, kd, ls, n, u):
-  +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
-  +l = Ps.Code.gives(c2)
-  +ys = Ps.Lvs.append(xs, [Ps.Lv.first(l)])
-  +m = {1n+Ps.Held.count(xs) : Nat}
-  push.go(f, c2, xs, l, h, ns, E, kd, ls, n, u, push.fits(f, c2, kd, ls, ys, g, l, F.push.fit(f, as, c2, kd, ls, g, k)), F.push.caught(f, as, c2, kd, ls, g, k),
-    owns.app(Ps.Code.sites(f, ys, m), Con{Ps.Site{Fl.Way.frame{}, f, xs, l, Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, u, E, o), hf, hc)
-
 # a function (fun) or a thunk (exp): nothing comes after its site
 def hold.fits(-f: Cd.Code, -c2: Cd.Code, -kd: List<&2, Cd.Def>, -ls: List<&2, Ps.Lv>, -ys: List<&2, Ps.Lv>, -g: Bool, p: K.P4(K.False(g), Ff.Ends(c2, ls), K.False(Ps.Code.gives(f)), F.Fit(f, kd, ys, False{}))) -> K.P2({False{} == Ps.Code.gives(f) : Bool}, F.Fit(f, kd, ys, Ps.Code.gives(f))):
   (_, (_, (e0, a))) = p
   +e = {e0 : {Ps.Code.gives(f) == False{} : Bool}}
   (Equal.sym(Bool, Ps.Code.gives(f), False{}, e), (%Equal.sym(Bool, Ps.Code.gives(f), False{}, e) : F.Fit(f, kd, ys, _); a))
-
-def clo.go(+d: Bool, +f: Cd.Code, +xs: List<&2, Ps.Lv>, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +u: Nat, k: K.P2({False{} == Ps.Code.gives(f) : Bool}, F.Fit(f, kd, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), Ps.Code.gives(f))), c: F.Caught(xs, 1n),
-  o: K.P2(Owns(Ps.Code.sites(f, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs)), h, u, E), Owns([Ps.Site{Fl.Way.fun{d}, f, xs, False{}, False{}}], h, Nat.add(C.Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs)), u), E)),
-  hf: Part(f, h, ns, E, kd, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u, Ps.Code.gives(f))) ->
-  Each(List.append(&2, Ps.Site, Ps.Code.sites(f, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs)), [Ps.Site{Fl.Way.fun{d}, f, xs, False{}, False{}}]),
-    St.Site.blocks(f, Fa.Place{h, ns}, Fl.Way.fun{d}, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u, St.Code.blocks(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs), u), v => Nil{}), u, h, ns, E, kd):
-  (e, +k1) = k
-  (+o1, (one, _)) = o
-  Site.make(Fl.Way.fun{d}, f, xs, False{}, False{}, h, ns, E, kd, u, Nil{}, Nil{}, k1, e, c, o1, one, hf(k1, o1), Unit{})
-
-def clo.each(+d: Bool, +f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +k: F.Fit(Cd.Code.clo{d, f, as, c2}, kd, ls, g), o: Owns(Ps.Code.sites(Cd.Code.clo{d, f, as, c2}, ls, n), h, u, E),
-  hf: Part(f, h, ns, E, kd, Ff.Lvs.of(ls, as, False{}), 1n+Ff.Lvs.count(ls, as, 1n), u, Ps.Code.gives(f))) -> Goal(Cd.Code.clo{d, f, as, c2}, h, ns, E, kd, ls, n, u):
-  +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
-  +ys = Ps.Lvs.append(xs, [Ps.Lv.first(False{})])
-  clo.go(d, f, xs, h, ns, E, kd, u, hold.fits(f, c2, kd, ls, ys, g, F.clo.fit(d, f, as, c2, kd, ls, g, k)), F.clo.caught(d, f, as, c2, kd, ls, g, k),
-    owns.app(Ps.Code.sites(f, ys, 1n+Ps.Held.count(xs)), [Ps.Site{Fl.Way.fun{d}, f, xs, False{}, False{}}], h, u, E, o), hf)
-
-def exp.go(+f: Cd.Code, +xs: List<&2, Ps.Lv>, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +u: Nat, k: K.P2({False{} == Ps.Code.gives(f) : Bool}, F.Fit(f, kd, xs, Ps.Code.gives(f))), c: F.Caught(xs, 0n),
-  o: K.P2(Owns(Ps.Code.sites(f, xs, Ps.Held.count(xs)), h, u, E), Owns([Ps.Site{Fl.Way.exp{}, f, xs, False{}, False{}}], h, Nat.add(C.Sites.count(f, xs, Ps.Held.count(xs)), u), E)), hf: Part(f, h, ns, E, kd, xs, Ps.Held.count(xs), u, Ps.Code.gives(f))) ->
-  Each(List.append(&2, Ps.Site, Ps.Code.sites(f, xs, Ps.Held.count(xs)), [Ps.Site{Fl.Way.exp{}, f, xs, False{}, False{}}]),
-    St.Site.blocks(f, Fa.Place{h, ns}, Fl.Way.exp{}, xs, Ps.Held.count(xs), u, St.Code.blocks(f, Fa.Place{h, ns}, xs, Ps.Held.count(xs), u), v => Nil{}), u, h, ns, E, kd):
-  (e, +k1) = k
-  (+o1, (one, _)) = o
-  Site.make(Fl.Way.exp{}, f, xs, False{}, False{}, h, ns, E, kd, u, Nil{}, Nil{}, k1, e, c, o1, one, hf(k1, o1), Unit{})
-
-def exp.each(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +k: F.Fit(Cd.Code.exp{f, as, c2}, kd, ls, g), o: Owns(Ps.Code.sites(Cd.Code.exp{f, as, c2}, ls, n), h, u, E),
-  hf: Part(f, h, ns, E, kd, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), Ff.Lvs.count(ls, as, 0n), u, Ps.Code.gives(f))) -> Goal(Cd.Code.exp{f, as, c2}, h, ns, E, kd, ls, n, u):
-  +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n)
-  exp.go(f, xs, h, ns, E, kd, u, hold.fits(f, c2, kd, ls, xs, g, F.exp.fit(f, as, c2, kd, ls, g, k)), F.exp.caught(f, as, c2, kd, ls, g, k),
-    owns.app(Ps.Code.sites(f, xs, Ps.Held.count(xs)), [Ps.Site{Fl.Way.exp{}, f, xs, False{}, False{}}], h, u, E, o), hf)
 
 # Tests
 # -----
@@ -304,18 +236,6 @@ def apart.each(x: Fl.Atom, -l: Fl.Atom, e: {l == x : Fl.Atom}, -ss: List<&2, Ps.
     case Fl.Atom.imm{_}:
       Unit{}
 
-# x must pass the test ok
-def pass.each(b: Bool, -ok: Bool, -ok2: Bool, +e: {ok == b : Bool}, g: {ok2 == ok : Bool}, -ss: List<&2, Ps.Site>, -bs: List<&2, Fl.Block>, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, -u: Nat, o: Pr.Has(Ps.Sites.specs(Ps.Sites.if(ok2, z => ss, z => Nil{}), h, u), E),
-  k: @e: {ok == True{} : Bool} -> @o: Pr.Has(Ps.Sites.specs(ss, h, u), E) -> Each(ss, bs, u, h, ns, E, kd)) -> Each(Ps.Sites.if(ok2, z => ss, z => Nil{}), St.Blocks.if(b, z => bs, z => Nil{}), u, h, ns, E, kd):
-  match b:
-    case True{}:
-      +q = {Equal.trans(Bool, ok2, ok, b, g, e) : {ok2 == b : Bool}}
-      %Equal.sym(Bool, ok2, b, q) : Each(Ps.Sites.if(_, z => ss, z => Nil{}), bs, u, h, ns, E, kd)
-      k(e, (%q : Pr.Has(Ps.Sites.specs(Ps.Sites.if(_, z => ss, z => Nil{}), h, u), E); o))
-    case False{}:
-      %Equal.sym(Bool, ok2, b, Equal.trans(Bool, ok2, ok, b, g, e)) : Each(Ps.Sites.if(_, z => ss, z => Nil{}), Nil{}, u, h, ns, E, kd)
-      Unit{}
-
 def test.each(x: Fl.Atom, -l: Fl.Atom, +e: {l == x : Fl.Atom}, ok: Fl.Val -> Bool, -ok2: Fl.Val -> Bool, g: @+v: Fl.Val -> {ok2(v) == ok(v) : Bool}, -ss: List<&2, Ps.Site>, -bs: List<&2, Fl.Block>, -h: Nt.Home, -ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, -u: Nat,
   o: Pr.Has(Ps.Sites.specs(Ps.Test.sites(x, ok2, z => ss), h, u), E), k1: @-i: Nat -> @e: {l == Fl.Atom.loc{i} : Fl.Atom} -> @o: Pr.Has(Ps.Sites.specs(ss, h, u), E) -> Each(ss, bs, u, h, ns, E, kd),
   k2: @+v: Fl.Val -> @e: {l == Fl.Atom.imm{v} : Fl.Atom} -> @p: {ok(v) == True{} : Bool} -> @o: Pr.Has(Ps.Sites.specs(ss, h, u), E) -> Each(ss, bs, u, h, ns, E, kd)) -> Each(Ps.Test.sites(x, ok2, z => ss), St.Test.blocks(x, ok, z => bs), u, h, ns, E, kd):
@@ -323,89 +243,7 @@ def test.each(x: Fl.Atom, -l: Fl.Atom, +e: {l == x : Fl.Atom}, ok: Fl.Val -> Boo
     case Fl.Atom.loc{+i}:
       k1(i, e, o)
     case Fl.Atom.imm{+v}:
-      pass.each(ok(v), ok(v), ok2(v), {==}, g(v), ss, bs, h, ns, E, kd, u, o, k2(v, e))
-
-def mat.if(hit: Bool, +c1: Cd.Code, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, -g: Bool, f: K.Data.if(hit, F.Fit(c1, kd, ls, g), F.Fit(c2, kd, ls, g)),
-  o: Pr.Has(Ps.Sites.specs(Ps.Sites.if(hit, z => Ps.Code.sites(c1, ls, n), z => Ps.Code.sites(c2, ls, n)), h, u), E), h1: Part(c1, h, ns, E, kd, ls, n, u, g), h2: Part(c2, h, ns, E, kd, ls, n, u, g)) ->
-  Each(Ps.Sites.if(hit, z => Ps.Code.sites(c1, ls, n), z => Ps.Code.sites(c2, ls, n)), St.Blocks.if(hit, z => St.Code.blocks(c1, Fa.Place{h, ns}, ls, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, u)), u, h, ns, E, kd):
-  match hit:
-    case True{}:
-      h1(f, o)
-    case False{}:
-      h2(f, o)
-
-def mat.each(x: Fl.Atom, +a: Cd.Atom, +j: List<&2, Word(8n)>, +c1: Cd.Code, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +e: {C.Atom.at(ls, a) == x : Fl.Atom}, +k: F.Fit(Cd.Code.mat{a, j, c1, c2}, kd, ls, g),
-  o: Pr.Has(Ps.Sites.specs(Ps.Mat.sites(x, j, z => Ps.Code.sites(c1, ls, n), z => Ps.Code.sites(c2, ls, n)), h, u), E), h1: Part(c1, h, ns, E, kd, ls, n, u, g), h2: @+v: Nat -> Part(c2, h, ns, E, kd, ls, n, v, g)) ->
-  Each(Ps.Mat.sites(x, j, z => Ps.Code.sites(c1, ls, n), z => Ps.Code.sites(c2, ls, n)), St.Mat.blocks(x, j, z => St.Code.blocks(c1, Fa.Place{h, ns}, ls, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.Mat.next(x, C.Sites.count(c1, ls, n), u))), u, h, ns, E, kd):
-  match x:
-    case Fl.Atom.loc{+i}:
-      +v = Nat.add(C.Sites.count(c1, ls, n), u)
-      both.go(c1, c2, h, ns, E, kd, ls, n, ls, n, u, g, F.mat.loc(a, j, c1, c2, kd, ls, i, g, e, k), owns.app(Ps.Code.sites(c1, ls, n), Ps.Code.sites(c2, ls, n), h, u, E, o), h1, h2(v))
-    case Fl.Atom.imm{Fl.Val.lab{+q}}:
-      mat.if(Sd.Name.is_eq(q, j), c1, c2, h, ns, E, kd, ls, n, u, g, F.mat.lab(a, j, c1, c2, kd, ls, q, g, e, k), o, h1, h2(u))
-    case Fl.Atom.imm{Fl.Val.rfl{}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.opq{}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.tup{_, _, _}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.ctor{_, _}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.nat{_}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.u32{_}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.word{_, _}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.odd{_}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.fun{_, _}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.exp{_, _}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.nil{}}:
-      Unit{}
-    case Fl.Atom.imm{Fl.Val.con{_, _}}:
-      Unit{}
-
-# l: the level that the test looks at; hs: the levels after it
-def more.each(l: Ps.Lv, +c1: Cd.Code, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +hs: List<&2, Ps.Lv>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, k: F.More.of(l, F.Fit(c1, kd, hs, g), F.Fit(c2, kd, ls, g)),
-  o: Pr.Has(Ps.Sites.specs(Ps.More.sites(l, z => Ps.Code.sites(c1, hs, n), z => Ps.Code.sites(c2, ls, n)), h, u), E), h1: Part(c1, h, ns, E, kd, hs, n, u, g), h2: @+v: Nat -> Part(c2, h, ns, E, kd, ls, n, v, g)) ->
-  Each(Ps.More.sites(l, z => Ps.Code.sites(c1, hs, n), z => Ps.Code.sites(c2, ls, n)), St.More.blocks(l, z => St.Code.blocks(c1, Fa.Place{h, ns}, hs, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(c1, hs, n), u))), u, h, ns, E, kd):
-  match l:
-    case Ps.Lv.con{_, _, _}:
-      h1(k, o)
-    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
-      h2(u, k, o)
-    case Ps.Lv.list{Fl.Atom.loc{_}, _}:
-      both.go(c1, c2, h, ns, E, kd, hs, n, ls, n, u, g, k, owns.app(Ps.Code.sites(c1, hs, n), Ps.Code.sites(c2, ls, n), h, u, E, o), h1, h2(Nat.add(C.Sites.count(c1, hs, n), u)))
-    case Ps.Lv.term{_}:
-      Empty.absurd(Each(Ps.More.sites(l, z => Ps.Code.sites(c1, hs, n), z => Ps.Code.sites(c2, ls, n)), St.More.blocks(l, z => St.Code.blocks(c1, Fa.Place{h, ns}, hs, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(c1, hs, n), u))), u, h, ns, E, kd), k)
-
-def open.each(l: Ps.Lv, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, -E: D.Env, -kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, o: Pr.Has(Ps.Sites.specs(Ps.Open.sites(l, n, es => m => Ps.Code.sites(c2, Ps.Lvs.append(ls, es), m)), h, u), E),
-  k: @o: Owns(Ps.Code.sites(c2, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n)), h, u, E) -> Goal(c2, h, ns, E, kd, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n), u)) ->
-  Each(Ps.Open.sites(l, n, es => m => Ps.Code.sites(c2, Ps.Lvs.append(ls, es), m)), St.Open.blocks(l, n, es => m => St.Code.blocks(c2, Fa.Place{h, ns}, Ps.Lvs.append(ls, es), m, u)), u, h, ns, E, kd):
-  match l:
-    case Ps.Lv.con{_, _, _}:
-      k(o)
-    case Ps.Lv.list{_, _}:
-      k(o)
-    case Ps.Lv.term{_}:
-      k(o)
-
-# x, which a is, is taken apart; then two ways
-def case.each(x: Fl.Atom, +a: Cd.Atom, +j: List<&2, Word(8n)>, +r: Nat, +c1: Cd.Code, +c2: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List<&2, Cd.Def>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +e: {C.Atom.at(ls, a) == x : Fl.Atom}, +k: F.Fit(Cd.Code.case{a, j, r, c1, c2}, kd, ls, g),
-  o: Pr.Has(Ps.Sites.specs(Ps.Apart.sites(x, z => List.append(&2, Ps.Site, Ps.Code.sites(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Ps.Code.sites(c2, ls, 1n+n))), h, u), E),
-  h1: Part(c1, h, ns, E, kd, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n), u, g), h2: Part(c2, h, ns, E, kd, ls, 1n+n, Nat.add(C.Sites.count(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), u), g)) ->
-  Each(Ps.Apart.sites(x, z => List.append(&2, Ps.Site, Ps.Code.sites(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Ps.Code.sites(c2, ls, 1n+n))),
-    St.Apart.blocks(x, z => St.Blocks.app(St.Code.blocks(c1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n), u), St.Code.blocks(c2, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), u)))), u, h, ns, E, kd):
-  match x:
-    case Fl.Atom.loc{+i}:
-      +hs = Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n))
-      +p = Nat.add(r, 1n+n)
-      both.go(c1, c2, h, ns, E, kd, hs, p, ls, 1n+n, u, g, F.case.fit(a, j, r, c1, c2, kd, ls, 1n+n, i, g, e, k), owns.app(Ps.Code.sites(c1, hs, p), Ps.Code.sites(c2, ls, 1n+n), h, u, E, o), h1, h2)
-    case Fl.Atom.imm{_}:
-      Unit{}
+      {\{True: +e2 => k3 => (+q = {Equal.trans(Bool, ok2(v), ok(v), True{}, g(v), e2) : {ok2(v) == True{} : Bool}}; %Equal.sym(Bool, ok2(v), True{}, q) : Each(Ps.Sites.if(_, z2 => ss, z2 => Nil{}), bs, u, h, ns, E, kd); k3(e2, (%q : Pr.Has(Ps.Sites.specs(Ps.Sites.if(_, z2 => ss, z2 => Nil{}), h, u), E); o))); \{False: +e2 => k3 => (%Equal.sym(Bool, ok2(v), False{}, Equal.trans(Bool, ok2(v), ok(v), False{}, g(v), e2)) : Each(Ps.Sites.if(_, z2 => ss, z2 => Nil{}), Nil{}, u, h, ns, E, kd); Unit{}); \{}}} : @b2: Bool -> @+e2: {ok(v) == b2 : Bool} -> @k3: (@e2: {ok(v) == True{} : Bool} -> @o2: Pr.Has(Ps.Sites.specs(ss, h, u), E) -> Each(ss, bs, u, h, ns, E, kd)) -> Each(Ps.Sites.if(ok2(v), z3 => ss, z3 => Nil{}), St.Blocks.if(b2, z3 => bs, z3 => Nil{}), u, h, ns, E, kd)}(ok(v), {==}, k2(v, e))
 
 # LEMMA: each site of a code that fits its levels has its block
 # -------------------------------------------------------------
@@ -434,11 +272,18 @@ def each.is(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List
       +l = Ps.Code.gives(c2)
       +ys = Ff.Lvs.of(ls, as, l)
       +m = {1n+Ff.Lvs.count(ls, as, 1n) : Nat}
-      push.each(f, as, c2, h, ns, E, kd, ls, n, u, g, k, o, k1 => o1 => each.is(f, h, ns, E, kd, ys, m, u, Ps.Code.gives(f), k1, o1), k2 => o2 => each.is(c2, h, ns, E, kd, ls, n, 1n+Nat.add(C.Sites.count(f, ys, m), u), l, k2, o2))
+      +xs = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
+      +l2 = Ps.Code.gives(c2)
+      +ys2 = Ps.Lvs.append(xs, [Ps.Lv.first(l2)])
+      +m2 = {1n+Ps.Held.count(xs) : Nat}
+      {\{Tuple: +k12 => k22 => \{Tuple: +o12 => \{Tuple: one => o22 => (+v3 = Nat.add(C.Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), 1n+Ps.Held.count(xs)), u); Site.make(Fl.Way.frame{}, f, xs, l2, Ps.Code.gives(f), h, ns, E, kd, u, Ps.Code.sites(c2, ls, n), St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, 1n+v3), k12, {==}, F.push.caught(f, as, c2, kd, ls, g, k), o12, one, each.is(f, h, ns, E, kd, ys, m, u, Ps.Code.gives(f), k12, o12), each.is(c2, h, ns, E, kd, ls, n, 1n+Nat.add(C.Sites.count(f, ys, m), u), l, k22, o22))); \{}}; \{}}; \{}} : @k3: K.P2(F.Fit(f, kd, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), Ps.Code.gives(f)), F.Fit(c2, kd, ls, l2)) -> @o3: K.P2(Owns(Ps.Code.sites(f, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), 1n+Ps.Held.count(xs)), h, u, E), Owns(Con{Ps.Site{Fl.Way.frame{}, f, xs, l2, Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, Nat.add(C.Sites.count(f, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), 1n+Ps.Held.count(xs)), u), E)) -> Each(List.append(&2, Ps.Site, Ps.Code.sites(f, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), 1n+Ps.Held.count(xs)), Con{Ps.Site{Fl.Way.frame{}, f, xs, l2, Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}), St.Site.blocks(f, Fa.Place{h, ns}, Fl.Way.frame{}, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), 1n+Ps.Held.count(xs), u, St.Code.blocks(f, Fa.Place{h, ns}, Ps.Lvs.append(xs, [Ps.Lv.first(l2)]), 1n+Ps.Held.count(xs), u), v2 => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, v2)), u, h, ns, E, kd)}({\{Tuple: e2 => \{Tuple: a2 => b2 => ((%Equal.sym(Bool, Ps.Code.gives(f), g, e2) : F.Fit(f, kd, ys2, _); a2), b2); \{}}; \{}} : @p2: K.P3({Ps.Code.gives(f) == g : Bool}, F.Fit(f, kd, ys2, g), F.Fit(c2, kd, ls, l2)) -> K.P2(F.Fit(f, kd, ys2, Ps.Code.gives(f)), F.Fit(c2, kd, ls, l2))}(F.push.fit(f, as, c2, kd, ls, g, k)), owns.app(Ps.Code.sites(f, ys2, m2), Con{Ps.Site{Fl.Way.frame{}, f, xs, l2, Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, u, E, o))
     case Cd.Code.clo{+d, +f, +as, +c2}:
-      clo.each(d, f, as, c2, h, ns, E, kd, ls, n, u, g, k, o, k1 => o1 => each.is(f, h, ns, E, kd, Ff.Lvs.of(ls, as, False{}), 1n+Ff.Lvs.count(ls, as, 1n), u, Ps.Code.gives(f), k1, o1))
+      +xs2 = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n)
+      +ys3 = Ps.Lvs.append(xs2, [Ps.Lv.first(False{})])
+      {\{Tuple: e3 => +k13 => \{Tuple: +o13 => \{Tuple: one2 => _ => Site.make(Fl.Way.fun{d}, f, xs2, False{}, False{}, h, ns, E, kd, u, Nil{}, Nil{}, k13, e3, F.clo.caught(d, f, as, c2, kd, ls, g, k), o13, one2, each.is(f, h, ns, E, kd, Ff.Lvs.of(ls, as, False{}), 1n+Ff.Lvs.count(ls, as, 1n), u, Ps.Code.gives(f), k13, o13), Unit{}); \{}}; \{}}; \{}} : @k23: K.P2({False{} == Ps.Code.gives(f) : Bool}, F.Fit(f, kd, Ps.Lvs.append(xs2, [Ps.Lv.first(False{})]), Ps.Code.gives(f))) -> @o23: K.P2(Owns(Ps.Code.sites(f, Ps.Lvs.append(xs2, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs2)), h, u, E), Owns([Ps.Site{Fl.Way.fun{d}, f, xs2, False{}, False{}}], h, Nat.add(C.Sites.count(f, Ps.Lvs.append(xs2, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs2)), u), E)) -> Each(List.append(&2, Ps.Site, Ps.Code.sites(f, Ps.Lvs.append(xs2, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs2)), [Ps.Site{Fl.Way.fun{d}, f, xs2, False{}, False{}}]), St.Site.blocks(f, Fa.Place{h, ns}, Fl.Way.fun{d}, Ps.Lvs.append(xs2, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs2), u, St.Code.blocks(f, Fa.Place{h, ns}, Ps.Lvs.append(xs2, [Ps.Lv.first(False{})]), 1n+Ps.Held.count(xs2), u), v4 => Nil{}), u, h, ns, E, kd)}(hold.fits(f, c2, kd, ls, ys3, g, F.clo.fit(d, f, as, c2, kd, ls, g, k)), owns.app(Ps.Code.sites(f, ys3, 1n+Ps.Held.count(xs2)), [Ps.Site{Fl.Way.fun{d}, f, xs2, False{}, False{}}], h, u, E, o))
     case Cd.Code.exp{+f, +as, +c2}:
-      exp.each(f, as, c2, h, ns, E, kd, ls, n, u, g, k, o, k1 => o1 => each.is(f, h, ns, E, kd, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), Ff.Lvs.count(ls, as, 0n), u, Ps.Code.gives(f), k1, o1))
+      +xs3 = Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n)
+      {\{Tuple: e4 => +k14 => \{Tuple: +o14 => \{Tuple: one3 => _ => Site.make(Fl.Way.exp{}, f, xs3, False{}, False{}, h, ns, E, kd, u, Nil{}, Nil{}, k14, e4, F.exp.caught(f, as, c2, kd, ls, g, k), o14, one3, each.is(f, h, ns, E, kd, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 0n), Ff.Lvs.count(ls, as, 0n), u, Ps.Code.gives(f), k14, o14), Unit{}); \{}}; \{}}; \{}} : @k24: K.P2({False{} == Ps.Code.gives(f) : Bool}, F.Fit(f, kd, xs3, Ps.Code.gives(f))) -> @o24: K.P2(Owns(Ps.Code.sites(f, xs3, Ps.Held.count(xs3)), h, u, E), Owns([Ps.Site{Fl.Way.exp{}, f, xs3, False{}, False{}}], h, Nat.add(C.Sites.count(f, xs3, Ps.Held.count(xs3)), u), E)) -> Each(List.append(&2, Ps.Site, Ps.Code.sites(f, xs3, Ps.Held.count(xs3)), [Ps.Site{Fl.Way.exp{}, f, xs3, False{}, False{}}]), St.Site.blocks(f, Fa.Place{h, ns}, Fl.Way.exp{}, xs3, Ps.Held.count(xs3), u, St.Code.blocks(f, Fa.Place{h, ns}, xs3, Ps.Held.count(xs3), u), v5 => Nil{}), u, h, ns, E, kd)}(hold.fits(f, c2, kd, ls, xs3, g, F.exp.fit(f, as, c2, kd, ls, g, k)), owns.app(Ps.Code.sites(f, xs3, Ps.Held.count(xs3)), [Ps.Site{Fl.Way.exp{}, f, xs3, False{}, False{}}], h, u, E, o))
     case Cd.Code.tup{+q, +a, +b, +c2}:
       each.is(c2, h, ns, E, kd, Ps.Lvs.append(ls, Ps.Lvs.terms(1n, n)), 1n+n, u, g, F.tup.fit(q, a, b, c2, kd, ls, n, g, k), o)
     case Cd.Code.con{+a, +b, +c2}:
@@ -449,10 +294,10 @@ def each.is(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List
       each.is(c2, h, ns, E, kd, Ps.Atoms.lvs(ls, as), n, u, g, F.cut.fit(as, c2, kd, ls, g, k), o)
     case Cd.Code.more{+a, +c1, +c2}:
       +hs = Ps.Atom.fill(ls, a)
-      more.each(Ps.Atom.lv(ls, a), c1, c2, h, ns, E, kd, hs, ls, n, u, g, F.test.fit(a, c1, c2, kd, ls, g, k), o, k1 => o1 => each.is(c1, h, ns, E, kd, hs, n, u, g, k1, o1), v => k2 => o2 => each.is(c2, h, ns, E, kd, ls, n, v, g, k2, o2))
+      {\{Ps.Lv.con: _ => _ => _ => k4 => o5 => each.is(c1, h, ns, E, kd, hs, n, u, g, k4, o5); \{Ps.Lv.list: \{Fl.Atom.imm: _ => _ => k4 => o5 => each.is(c2, h, ns, E, kd, ls, n, u, g, k4, o5); \{Fl.Atom.loc: _ => _ => k4 => o5 => both.go(c1, c2, h, ns, E, kd, hs, n, ls, n, u, g, k4, owns.app(Ps.Code.sites(c1, hs, n), Ps.Code.sites(c2, ls, n), h, u, E, o5), k1 => o1 => each.is(c1, h, ns, E, kd, hs, n, u, g, k1, o1), (k2 => o2 => each.is(c2, h, ns, E, kd, ls, n, Nat.add(C.Sites.count(c1, hs, n), u), g, k2, o2))); \{}}}; \{Ps.Lv.term: +w225 => k4 => o5 => Empty.absurd(Each(Ps.More.sites(Ps.Lv.term{w225}, z3 => Ps.Code.sites(c1, hs, n), z3 => Ps.Code.sites(c2, ls, n)), St.More.blocks(Ps.Lv.term{w225}, z3 => St.Code.blocks(c1, Fa.Place{h, ns}, hs, n, u), z3 => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.term{w225}, C.Sites.count(c1, hs, n), u))), u, h, ns, E, kd), k4); \{}}}} : @l3: Ps.Lv -> @k4: F.More.of(l3, F.Fit(c1, kd, hs, g), F.Fit(c2, kd, ls, g)) -> @o5: Pr.Has(Ps.Sites.specs(Ps.More.sites(l3, z4 => Ps.Code.sites(c1, hs, n), z4 => Ps.Code.sites(c2, ls, n)), h, u), E) -> Each(Ps.More.sites(l3, z4 => Ps.Code.sites(c1, hs, n), z4 => Ps.Code.sites(c2, ls, n)), St.More.blocks(l3, z4 => St.Code.blocks(c1, Fa.Place{h, ns}, hs, n, u), z4 => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.More.next(l3, C.Sites.count(c1, hs, n), u))), u, h, ns, E, kd)}(Ps.Atom.lv(ls, a), F.test.fit(a, c1, c2, kd, ls, g, k), o)
     case Cd.Code.open{+a, +c2}:
       +l = Ps.Atom.lv(ls, a)
-      open.each(l, c2, h, ns, E, kd, ls, n, u, o, o2 => each.is(c2, h, ns, E, kd, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n), u, g, F.open.fit(a, c2, kd, ls, n, g, k), o2))
+      {\{Ps.Lv.con: _ => _ => _ => o6 => k5 => k5(o6); \{Ps.Lv.list: _ => _ => o6 => k5 => k5(o6); \{Ps.Lv.term: _ => o6 => k5 => k5(o6); \{}}}} : @l4: Ps.Lv -> @o6: Pr.Has(Ps.Sites.specs(Ps.Open.sites(l4, n, es => m4 => Ps.Code.sites(c2, Ps.Lvs.append(ls, es), m4)), h, u), E) -> @k5: (@o6: Owns(Ps.Code.sites(c2, Ps.Lvs.append(ls, F.Open.levels(l4, n)), Ff.Open.count(l4, n)), h, u, E) -> Goal(c2, h, ns, E, kd, Ps.Lvs.append(ls, F.Open.levels(l4, n)), Ff.Open.count(l4, n), u)) -> Each(Ps.Open.sites(l4, n, es => m4 => Ps.Code.sites(c2, Ps.Lvs.append(ls, es), m4)), St.Open.blocks(l4, n, es => m4 => St.Code.blocks(c2, Fa.Place{h, ns}, Ps.Lvs.append(ls, es), m4, u)), u, h, ns, E, kd)}(l, o, o2 => each.is(c2, h, ns, E, kd, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n), u, g, F.open.fit(a, c2, kd, ls, n, g, k), o2))
     case Cd.Code.split{+q, +a, +c2}:
       +ys = Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n))
       +x = C.Atom.at(ls, a)
@@ -470,8 +315,8 @@ def each.is(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +E: D.Env, +kd: List
       test.each(x, x, {==}, v => Fa.Val.is_rfl(v), v => Ps.Val.is_rfl(v), v => Ff.rfl.same(v), Ps.Code.sites(c2, ls, n), St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, u), h, ns, E, kd, u, o,
         i => e => o2 => each.is(c2, h, ns, E, kd, ls, n, u, g, F.rfl.loc(a, c2, kd, ls, i, g, e, k), o2), v => e => p => o2 => each.is(c2, h, ns, E, kd, ls, n, u, g, F.rfl.imm(a, c2, kd, ls, v, g, e, p, k), o2))
     case Cd.Code.mat{+a, +j, +c1, +c2}:
-      mat.each(C.Atom.at(ls, a), a, j, c1, c2, h, ns, E, kd, ls, n, u, g, {==}, k, o, k1 => o1 => each.is(c1, h, ns, E, kd, ls, n, u, g, k1, o1), v => k2 => o2 => each.is(c2, h, ns, E, kd, ls, n, v, g, k2, o2))
+      {\{Fl.Atom.loc: +i2 => +e5 => o4 => (+v6 = Nat.add(C.Sites.count(c1, ls, n), u); both.go(c1, c2, h, ns, E, kd, ls, n, ls, n, u, g, F.mat.loc(a, j, c1, c2, kd, ls, i2, g, e5, k), owns.app(Ps.Code.sites(c1, ls, n), Ps.Code.sites(c2, ls, n), h, u, E, o4), k1 => o1 => each.is(c1, h, ns, E, kd, ls, n, u, g, k1, o1), (k2 => o2 => each.is(c2, h, ns, E, kd, ls, n, v6, g, k2, o2)))); \{Fl.Atom.imm: \{Fl.Val.lab: +q2 => +e5 => o4 => By.bool(Sd.Name.is_eq(q2, j), hit => @f2: K.Data.if(hit, F.Fit(c1, kd, ls, g), F.Fit(c2, kd, ls, g)) -> @o25: Pr.Has(Ps.Sites.specs(Ps.Sites.if(hit, z2 => Ps.Code.sites(c1, ls, n), z2 => Ps.Code.sites(c2, ls, n)), h, u), E) -> Each(Ps.Sites.if(hit, z2 => Ps.Code.sites(c1, ls, n), z2 => Ps.Code.sites(c2, ls, n)), St.Blocks.if(hit, z2 => St.Code.blocks(c1, Fa.Place{h, ns}, ls, n, u), z2 => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, u)), u, h, ns, E, kd), f2 => o25 => each.is(c1, h, ns, E, kd, ls, n, u, g, f2, o25), f2 => o25 => each.is(c2, h, ns, E, kd, ls, n, u, g, f2, o25))(F.mat.lab(a, j, c1, c2, kd, ls, q2, g, e5, k))(o4); \{Fl.Val.rfl: +e5 => o4 => Unit{}; \{Fl.Val.opq: +e5 => o4 => Unit{}; \{Fl.Val.tup: _ => _ => _ => +e5 => o4 => Unit{}; \{Fl.Val.ctor: _ => _ => +e5 => o4 => Unit{}; \{Fl.Val.nat: _ => +e5 => o4 => Unit{}; \{Fl.Val.u32: _ => +e5 => o4 => Unit{}; \{Fl.Val.word: _ => _ => +e5 => o4 => Unit{}; \{Fl.Val.odd: _ => +e5 => o4 => Unit{}; \{Fl.Val.fun: _ => _ => +e5 => o4 => Unit{}; \{Fl.Val.exp: _ => _ => +e5 => o4 => Unit{}; \{Fl.Val.nil: +e5 => o4 => Unit{}; \{Fl.Val.con: _ => _ => +e5 => o4 => Unit{}; \{}}}}}}}}}}}}}}; \{}}} : @x2: Fl.Atom -> @+e5: {C.Atom.at(ls, a) == x2 : Fl.Atom} -> @o4: Pr.Has(Ps.Sites.specs(Ps.Mat.sites(x2, j, z => Ps.Code.sites(c1, ls, n), z => Ps.Code.sites(c2, ls, n)), h, u), E) -> Each(Ps.Mat.sites(x2, j, z => Ps.Code.sites(c1, ls, n), z => Ps.Code.sites(c2, ls, n)), St.Mat.blocks(x2, j, z => St.Code.blocks(c1, Fa.Place{h, ns}, ls, n, u), z => St.Code.blocks(c2, Fa.Place{h, ns}, ls, n, C.Mat.next(x2, C.Sites.count(c1, ls, n), u))), u, h, ns, E, kd)}(C.Atom.at(ls, a), {==}, o)
     case Cd.Code.case{+a, +j, +r, +c1, +c2}:
       +hs = Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n))
       +p = Nat.add(r, 1n+n)
-      case.each(C.Atom.at(ls, a), a, j, r, c1, c2, h, ns, E, kd, ls, n, u, g, {==}, k, o, k1 => o1 => each.is(c1, h, ns, E, kd, hs, p, u, g, k1, o1), k2 => o2 => each.is(c2, h, ns, E, kd, ls, 1n+n, Nat.add(C.Sites.count(c1, hs, p), u), g, k2, o2))
+      {\{Fl.Atom.loc: +i3 => +e6 => o7 => (+hs2 = Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)); +p3 = Nat.add(r, 1n+n); both.go(c1, c2, h, ns, E, kd, hs2, p3, ls, 1n+n, u, g, F.case.fit(a, j, r, c1, c2, kd, ls, 1n+n, i3, g, e6, k), owns.app(Ps.Code.sites(c1, hs2, p3), Ps.Code.sites(c2, ls, 1n+n), h, u, E, o7), k1 => o1 => each.is(c1, h, ns, E, kd, hs, p, u, g, k1, o1), k2 => o2 => each.is(c2, h, ns, E, kd, ls, 1n+n, Nat.add(C.Sites.count(c1, hs, p), u), g, k2, o2))); \{Fl.Atom.imm: _ => +e6 => o7 => Unit{}; \{}}} : @x3: Fl.Atom -> @+e6: {C.Atom.at(ls, a) == x3 : Fl.Atom} -> @o7: Pr.Has(Ps.Sites.specs(Ps.Apart.sites(x3, z6 => List.append(&2, Ps.Site, Ps.Code.sites(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Ps.Code.sites(c2, ls, 1n+n))), h, u), E) -> Each(Ps.Apart.sites(x3, z6 => List.append(&2, Ps.Site, Ps.Code.sites(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Ps.Code.sites(c2, ls, 1n+n))), St.Apart.blocks(x3, z6 => St.Blocks.app(St.Code.blocks(c1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n), u), St.Code.blocks(c2, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(c1, Ps.Lvs.append(ls, Ps.Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), u)))), u, h, ns, E, kd)}(C.Atom.at(ls, a), {==}, o)

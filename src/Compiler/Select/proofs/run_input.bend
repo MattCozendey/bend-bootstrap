@@ -34,6 +34,7 @@ import ./turn_input.bend as Ti
 import ./turn_begin.bend as Tb
 import ./run_open.bend as Op
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/split.bend as By
 
 # The host
 # --------
@@ -55,17 +56,6 @@ def Turn.of(+n: Nat, +fs: List<&2, Nt.Fun>, +i: List<&2, Word(8n)>, +s: Nt.State
 def turn.eq(+n: Nat, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +i: List<&2, Word(8n)>, +s: Nt.State) -> {Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, s) == Turn.of(n, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), i, s) : Nt.Turn}:
   {==}
 
-# Rt.alloc
-# --------
-
-def code.more(c: Maybe<&2, Nt.Ins>, +n: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Gc.Alt({Nt.Res.code(c, c0 => Nt.Ins.run(n, c0, ws, s, fs)) == Nt.Res.more{} : Nt.Res},
-  {Nt.Res.code(c, c0 => Nt.Ins.run(1n+n, c0, ws, s, fs)) == Nt.Res.code(c, c0 => Nt.Ins.run(n, c0, ws, s, fs)) : Nt.Res}):
-  match c:
-    case Some{+c0}:
-      Hp.more(n, 1n, c0, ws, s, fs)
-    case None{}:
-      Inr{{==}}
-
 # Rt.alloc ends with e, or it has too few steps
 def Alloc.ends(+max: Nat, +n: Nat, +r: Nt.Res, +e: Nt.Res) -> Data:
   Gc.Alt({r == e : Nt.Res}, Gc.And({r == Nt.Res.more{} : Nt.Res}, Gc.Lt(n, 1n+Gc.Steps(max))))
@@ -85,13 +75,6 @@ def ends.zero(+max: Nat, +r0: Nt.Res, +r1: Nt.Res, +e: Nt.Res, o: Gc.Alt({r0 == 
       Inl{Equal.trans(Nt.Res, r0, r1, e, Equal.sym(Nt.Res, r1, r0, q), g)}
     case Inr{q} Inr{Tuple{g, _}}:
       Inr{(Equal.trans(Nt.Res, r0, r1, Nt.Res.more{}, Equal.sym(Nt.Res, r1, r0, q), g), {==})}
-
-def alloc.ends(n: Nat, +max: Nat, +s: Nt.State, +fs: List<&2, Nt.Fun>, +i: List<&2, Word(8n)>, +e: Nt.Res, runs: (@+p: Nat -> Gc.Runs(p, max, Gc.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs), e))) -> Alloc.ends(max, n, Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs), e):
-  match n:
-    case 0n:
-      ends.zero(max, Gc.Fn.run(0n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs), Gc.Fn.run(1n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs), e, code.more(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.alloc()}), 1n), 0n, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs), runs(0n))
-    case 1n+(+p):
-      ends.one(max, p, Gc.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], s, fs), e, runs(p))
 
 # The turn
 # --------
@@ -113,52 +96,19 @@ def TurnOpens(+x: Ss.Fix, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +n: Nat
 def Flat(+fl: Nt.Wd, +max: Nat) -> Data:
   Hp.Ex(List<&2, A.Blk>, ds => A.Flat.is(fl, ds, max))
 
-def begun(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +p: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +w: Nt.Wd, h: Ss.Here, b: Ts.Begun(y, q, max, fl, Op.Next.tree(f), i, h, w)) -> Op.Opens(Ss.Fix{y, q, max, st, ps}, f, i, p, Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}))):
-  match h b:
-    case Ss.Here{+m, +r, +g, +new, +old} Tuple{Tuple{live, fe}, Tuple{room, Tuple{hn, Tuple{hw, Tuple{hk, _}}}}}:
-      Op.opens(f, Ss.Fix{y, q, max, st, ps}, fine, p, i, h, (Sh.live.in(y, q, max, st, ps, m, r, g, new, old, live, (%Equal.sym(Nt.Wd, Nt.Mem.get(m, Nt.Flat.at()), fl, fe) : Flat(_, max); few)), room), good, hn, w, hw, hk)
-
-# n steps, or k less
-def run.long(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +a: Nat, +s: Nt.State, +w: Nt.Wd, +h: Ss.Here, b: Ts.Begun(y, q, max, fl, Op.Next.tree(f), i, h, w), +p: Nat, eq: {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) == Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})) : Nt.Res}) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), p), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))):
-  Inr{Inr{(p, (Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), (Equal.cong(Nt.Res, Nt.Turn, r => Status(r), Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), eq),
-    (L.le([List.length(&2, Word(8n), i), Gc.Steps(max), p], Nil{}, L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, {==}), begun(y, q, max, st, ps, fine, p, f, i, good, fl, few, w, h, b)))))}}
-
-def long.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +a: Nat, +s: Nt.State, +w: Nt.Wd, +h: Ss.Here, b: Ts.Begun(y, q, max, fl, Op.Next.tree(f), i, h, w), +p: Nat, eq: {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, fs) == Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), fs) : Nt.Res}) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), p), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, fs))):
-  %fe : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), p), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, _)))
-  run.long(y, q, max, st, ps, fine, n, f, i, good, fl, few, a, s, w, h, b, p, (%Equal.sym(List<&2, Nt.Fun>, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), fs, fe) : {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), p), a, List.length(&2, Word(8n), i), s, _) == Nt.Ins.run(p, Ts.Turn.code(), [w], Ss.Here.state(h), _) : Nt.Res}; eq))
-
-def run.short(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +a: Nat, +s: Nt.State, e: {Ts.Turn.run(n, a, List.length(&2, Word(8n), i), s, fs) == Nt.Res.more{} : Nt.Res}, +lt: Gc.Lt(n, 2n+List.length(&2, Word(8n), i))) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Status(Ts.Turn.run(n, a, List.length(&2, Word(8n), i), s, fs))):
-  Inl{(Equal.cong(Nt.Res, Nt.Turn, r => Status(r), Ts.Turn.run(n, a, List.length(&2, Word(8n), i), s, fs), Nt.Res.more{}, e), Sb.lt.more(n, 2n+List.length(&2, Word(8n), i), 1n+Gc.Steps(max), lt))}
-
 def run.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +fl: Nt.Wd, +few: Flat(fl, max), +a: Nat, +s: Nt.State, g: Ti.Goes(y, q, max, fl, Op.Next.tree(f), i, fs, 2n+List.length(&2, Word(8n), i), p => Ts.Turn.run(p, a, List.length(&2, Word(8n), i), s, fs)), o: Gc.Alt(Gc.Le(2n+List.length(&2, Word(8n), i), n), Gc.Le(1n+n, 2n+List.length(&2, Word(8n), i)))) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Status(Ts.Turn.run(n, a, List.length(&2, Word(8n), i), s, fs))):
   match g o:
     case Tuple{+w, Tuple{+h, Tuple{b, Tuple{eq, _}}}} Inl{+le}:
       %K.le.sub(2n+List.length(&2, Word(8n), i), n, le) : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, _, Status(Ts.Turn.run(_, a, List.length(&2, Word(8n), i), s, fs)))
-      long.of(y, q, max, st, ps, fine, fs, fe, n, f, i, good, fl, few, a, s, w, h, b, Nat.sub(n, 2n+List.length(&2, Word(8n), i)), eq(Nat.sub(n, 2n+List.length(&2, Word(8n), i))))
+      %fe : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.add(2n+List.length(&2, Word(8n), i), Nat.sub(n, 2n+List.length(&2, Word(8n), i))), Status(Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), Nat.sub(n, 2n+List.length(&2, Word(8n), i))), a, List.length(&2, Word(8n), i), s, _)))
+      Inr{Inr{(Nat.sub(n, 2n+List.length(&2, Word(8n), i)), (Nt.Ins.run(Nat.sub(n, 2n+List.length(&2, Word(8n), i)), Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), (Equal.cong(Nt.Res, Nt.Turn, r => Status(r), Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), Nat.sub(n, 2n+List.length(&2, Word(8n), i))), a, List.length(&2, Word(8n), i), s, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), Nt.Ins.run(Nat.sub(n, 2n+List.length(&2, Word(8n), i)), Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})), (%Equal.sym(List<&2, Nt.Fun>, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), fs, fe) : {Ts.Turn.run(Nat.add(2n+List.length(&2, Word(8n), i), Nat.sub(n, 2n+List.length(&2, Word(8n), i))), a, List.length(&2, Word(8n), i), s, _) == Nt.Ins.run(Nat.sub(n, 2n+List.length(&2, Word(8n), i)), Ts.Turn.code(), [w], Ss.Here.state(h), _) : Nt.Res}; eq(Nat.sub(n, 2n+List.length(&2, Word(8n), i))))), (L.le([List.length(&2, Word(8n), i), Gc.Steps(max), Nat.sub(n, 2n+List.length(&2, Word(8n), i))], Nil{}, L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}}, {==}), {\{Ss.Here: +m => +r2 => +g2 => +new => +old => \{Tuple: \{Tuple: live => fe2 => \{Tuple: room => \{Tuple: hn => \{Tuple: hw => \{Tuple: hk => _ => Op.opens(f, Ss.Fix{y, q, max, st, ps}, fine, Nat.sub(n, 2n+List.length(&2, Word(8n), i)), i, Ss.Here{m, r2, g2, new, old}, (Sh.live.in(y, q, max, st, ps, m, r2, g2, new, old, live, (%Equal.sym(Nt.Wd, Nt.Mem.get(m, Nt.Flat.at()), fl, fe2) : Flat(_, max); few)), room), good, hn, w, hw, hk); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: Ss.Here -> @b2: Ts.Begun(y, q, max, fl, Op.Next.tree(f), i, h2, w) -> Op.Opens(Ss.Fix{y, q, max, st, ps}, f, i, Nat.sub(n, 2n+List.length(&2, Word(8n), i)), Nt.Ins.run(Nat.sub(n, 2n+List.length(&2, Word(8n), i)), Ts.Turn.code(), [w], Ss.Here.state(h2), Ss.Fix.fs(Ss.Fix{y, q, max, st, ps})))}(h, b)))))}}
     case Tuple{_, Tuple{_, Tuple{_, Tuple{_, less}}}} Inr{+lt}:
-      run.short(y, q, max, st, ps, fine, fs, fe, linked, n, f, i, good, fl, few, a, s, less(n, K.le.lt(n, 2n+List.length(&2, Word(8n), i), lt)), K.le.lt(n, 2n+List.length(&2, Word(8n), i), lt))
-
-# Both calls
-# ----------
-
-def next.free(f: Maybe<&2, Fl.Val>) -> Ss.T(Ts.Tree.is_free(Op.Next.tree(f))):
-  match f:
-    case None{}:
-      {==}
-    case Some{+k}:
-      Tf.free(k, False{})
-
-def next.pure(f: Maybe<&2, Fl.Val>) -> Ak.Pure(Op.Next.tree(f)):
-  match f:
-    case None{}:
-      {==}
-    case Some{+k}:
-      Rp.value(k, False{})
+      Inl{(Equal.cong(Nt.Res, Nt.Turn, r3 => Status(r3), Ts.Turn.run(n, a, List.length(&2, Word(8n), i), s, fs), Nt.Res.more{}, less(n, K.le.lt(n, 2n+List.length(&2, Word(8n), i), lt))), Sb.lt.more(n, 2n+List.length(&2, Word(8n), i), 1n+Gc.Steps(max), K.le.lt(n, 2n+List.length(&2, Word(8n), i), lt)))}
 
 # with any functions fs, so that Bend does not unfold those of the program
 def written.goes(+y: Rt.Layout, +layout: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +fl: Nt.Wd, +m2: List<&2, Nt.Wd>, +r2: Gc.Regs, +g2: Hp.Eng, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>, +a: Nat, +fe: {Nt.Mem.get(m2, Nt.Flat.at()) == fl : Nt.Wd}, inp: Ah.Input.is(y, q, max, Op.Next.tree(f), i, a, Hp.Turned.goes{ws, m2, r2, g2, new2, old2})) ->
   Ti.Goes(y, q, max, fl, Op.Next.tree(f), i, fs, 2n+List.length(&2, Word(8n), i), p => Ts.Turn.run(p, a, List.length(&2, Word(8n), i), Hp.State.of(m2, r2, g2), fs)):
-  Ts.begins(y, layout, fs, linked, q, max, m2, r2, g2, new2, old2, Op.Next.tree(f), i, a, ws, fl, fe, inp, next.free(f))
+  Ts.begins(y, layout, fs, linked, q, max, m2, r2, g2, new2, old2, Op.Next.tree(f), i, a, ws, fl, fe, inp, By.maybe(Fl.Val, f, f2 => Ss.T(Ts.Tree.is_free(Op.Next.tree(f2))), {==}, +k => Tf.free(k, False{})))
 
 def input.flats(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +m2: List<&2, Nt.Wd>, +r2: Gc.Regs, +g2: Hp.Eng, +new2: List<&2, Gc.Spot>, +old2: List<&2, Gc.Spot>, +ws: List<&2, Nt.Wd>, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +a: Nat, inp: Ah.Input.is(y, q, max, Op.Next.tree(f), i, a, Hp.Turned.goes{ws, m2, r2, g2, new2, old2})) -> Flat(Nt.Mem.get(m2, Nt.Flat.at()), max):
   (_, (_, (_, (_, (_, (_, (flats, _))))))) = inp
@@ -188,7 +138,7 @@ def alloc.opens(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +
 def inputs.open(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, in: Ah.Inputs(y, fs, q, max, m, r, g, Op.Next.tree(f), i)) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Alloced(n, fs, i, Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs))):
   match in:
     case Tuple{+e, Tuple{+a, Tuple{+t, Tuple{inp, Tuple{run, runs}}}}}:
-      alloc.opens(y, q, max, st, ps, fine, fs, fe, linked, n, f, i, good, Hp.State.of(m, r, g), e, a, t, inp, run, alloc.ends(n, max, Hp.State.of(m, r, g), fs, i, Nt.Res.ret{Hp.Input.word(e, a), t}, runs))
+      alloc.opens(y, q, max, st, ps, fine, fs, fe, linked, n, f, i, good, Hp.State.of(m, r, g), e, a, t, inp, run, {\{Zero: ends.zero(max, Gc.Fn.run(0n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs), Gc.Fn.run(1n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs), Nt.Res.ret{Hp.Input.word(e, a), t}, By.maybe(Nt.Ins, Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.alloc()}), 1n), c => Gc.Alt({Nt.Res.code(c, c0 => Nt.Ins.run(0n, c0, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs)) == Nt.Res.more{} : Nt.Res}, {Nt.Res.code(c, c0 => Nt.Ins.run(1n+0n, c0, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs)) == Nt.Res.code(c, c0 => Nt.Ins.run(0n, c0, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs)) : Nt.Res}), Inr{{==}}, +c0 => Hp.more(0n, 1n, c0, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs)), runs(0n)); \{Succ: +p => ends.one(max, p, Gc.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs), Nt.Res.ret{Hp.Input.word(e, a), t}, runs(p)); \{}}} : @n2: Nat -> Alloc.ends(max, n2, Gc.Fn.run(n2, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs), Nt.Res.ret{Hp.Input.word(e, a), t})}(n))
 
 # The turn
 # --------
@@ -220,18 +170,11 @@ def input.large(q: Gc.Lim, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, lim: L
     case Gc.Lim.most{_, _} Tuple{fits, _}:
       K.ft({Hp.Lim.is_none(q) == True{} : Bool}, (%fits : {_ == False{} : Bool}; no))
 
-def sized(b: Bool, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +good: Ss.T(Op.Next.is_good(f)), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +hn: Ah.Holds(Op.Next.tree(f), m, new, old, Gc.Regs.next(r)), +lim: Lim.input(q, f, i), +fits: {Nt.Nat.fits(List.length(&2, Word(8n), i)) == b : Bool}) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Nt.Turn.sized(b, _ => Alloced(n, fs, i, Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs)))):
-  match b:
-    case True{}:
-      inputs.open(y, q, max, st, ps, fine, fs, fe, linked, n, f, i, good, m, r, g, new, old, Ah.input(y, Bl.fine.layout(y, q, max, st, ps, fine), fs, linked, q, max, m, r, g, new, old, live, flats, Op.Next.tree(f), next.pure(f), hn, i, fits, input.asks(q, f, i, lim)))
-    case False{}:
-      Inr{Inl{({==}, input.large(q, f, i, lim, fits))}}
-
 # the same with any functions and any turn, so that Bend does not unfold them
-def opens.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +t: Nt.Turn, +s: Nt.State, +es: {s == Hp.State.of(m, r, g) : Nt.State}, e: {t == Turn.of(n, fs, i, s) : Nt.Turn}, +live: Ss.Here.live(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}), hn: Ss.Here.holds(Ss.Here{m, r, g, new, old}, Op.Next.tree(f), Op.Here.next(Ss.Here{m, r, g, new, old})), good: Ss.T(Op.Next.is_good(f)), lim: Lim.input(q, f, i)) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, t):
+def opens.of(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +fs: List<&2, Nt.Fun>, +fe: {Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}) == fs : List<&2, Nt.Fun>}, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +t: Nt.Turn, +s: Nt.State, +es: {s == Hp.State.of(m, r, g) : Nt.State}, e: {t == Turn.of(n, fs, i, s) : Nt.Turn}, +live: Ss.Here.live(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}), hn: Ss.Here.holds(Ss.Here{m, r, g, new, old}, Op.Next.tree(f), Op.Here.next(Ss.Here{m, r, g, new, old})), good: Ss.T(Op.Next.is_good(f)), +lim: Lim.input(q, f, i)) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, t):
   %Equal.sym(Nt.Turn, t, Turn.of(n, fs, i, s), e) : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, _)
   %Equal.sym(Nt.State, s, Hp.State.of(m, r, g), es) : TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Turn.of(n, fs, i, _))
-  sized(Nt.Nat.fits(List.length(&2, Word(8n), i)), y, q, max, st, ps, fine, fs, fe, linked, n, f, i, good, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, live), hn, lim, {==})
+  By.bool.of(Nt.Nat.fits(List.length(&2, Word(8n), i)), b => TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Nt.Turn.sized(b, _ => Alloced(n, fs, i, Gc.Fn.run(n, Nt.Fn.rt{Rt.Rt.alloc()}, [Nt.Wd.num{List.length(&2, Word(8n), i)}], Hp.State.of(m, r, g), fs)))), +fits => inputs.open(y, q, max, st, ps, fine, fs, fe, linked, n, f, i, good, m, r, g, new, old, Ah.input(y, Bl.fine.layout(y, q, max, st, ps, fine), fs, linked, q, max, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, live), Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, live), Op.Next.tree(f), By.maybe(Fl.Val, f, f2 => Ak.Pure(Op.Next.tree(f2)), {==}, +k => Rp.value(k, False{})), hn, i, fits, input.asks(q, f, i, lim))), +fits => Inr{Inl{({==}, input.large(q, f, i, lim, fits))}})
 
 # LAW: a turn in the low language opens as in Flow, or it ends before
 def opens(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +n: Nat, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, h: Ss.Here, ready: Ready(Ss.Fix{y, q, max, st, ps}, h, f), lim: Lim.input(q, f, i)) -> TurnOpens(Ss.Fix{y, q, max, st, ps}, f, i, n, Nt.Program.turn(n, Rup.Source.program(So.Source.of(y, st, ps)), i, Ss.Here.state(h))):

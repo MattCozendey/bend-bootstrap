@@ -10,6 +10,7 @@ import ../small.bend as Q
 import ../solver.bend as V
 import ../rest.bend as Y
 import ../laws.bend as L
+import ../../../Shared/proofs/split.bend as By
 
 # A 1 that stands stands
 # ======================
@@ -29,39 +30,9 @@ def Ones() -> Data:
 def Is(b: Bool) -> Data:
   {b == True{} : Bool}
 
-def set_if(b: Bool, +ones: Ones(), +j: Name(), +k: Name(), +v: Maybe<&2, O.One>, +eb: {Sd.Name.is_eq(k, j) == b : Bool}, hv: Is(O.Ones.has(ones, j)) -> Is(O.One.stands(v)), h: Is(O.Ones.has(ones, k))) ->
-  Is(O.Ones.has(Nm.Trie.set(O.One, j, v, ones), k)):
-  match b:
-    case True{}:
-      +e : {k == j : Name()} = Np.name.eq(k, j, eb)
-      %Equal.sym(Name(), k, j, e) : Is(O.One.stands(Nm.Trie.get(O.One, _, Nm.Trie.set(O.One, j, v, ones))))
-      %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, j, Nm.Trie.set(O.One, j, v, ones)), v, Np.get.same(O.One, j, v, ones)) : Is(O.One.stands(_))
-      hv((%e : Is(O.Ones.has(ones, _)); h))
-    case False{}:
-      %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, k, Nm.Trie.set(O.One, j, v, ones)), Nm.Trie.get(O.One, k, ones), Np.get.other(O.One, k, j, v, ones, eb)) : Is(O.One.stands(_))
-      h
-
 # a 1 that stands stands when the trie gets a new value at j that stands whenever the old one did
-def set_kept(+ones: Ones(), +j: Name(), +k: Name(), +v: Maybe<&2, O.One>, hv: Is(O.Ones.has(ones, j)) -> Is(O.One.stands(v)), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(Nm.Trie.set(O.One, j, v, ones), k)):
-  set_if(Sd.Name.is_eq(k, j), ones, j, k, v, {==}, hv, h)
-
-def read_one(m: Maybe<&2, O.One>, -shown: Names(), h: Is(O.One.stands(m))) -> Is(O.One.stands(Some{O.One.read(m, shown)})):
-  match m:
-    case Some{O.One{_, _, _}}:
-      h
-    case Some{O.One.kept{}}:
-      {==}
-    case None{}:
-      h
-
-def stand_one(m: Maybe<&2, O.One>, -s: Nm.Trie<Bool>) -> Is(O.One.stands(Some{O.One.stand(m, s)})):
-  match m:
-    case Some{O.One{_, _, _}}:
-      {==}
-    case Some{O.One.kept{}}:
-      {==}
-    case None{}:
-      {==}
+def set_kept(+ones: Ones(), +j: Name(), +k: Name(), +v: Maybe<&2, O.One>, hv: Is(O.Ones.has(ones, j)) -> Is(O.One.stands(v)), +h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(Nm.Trie.set(O.One, j, v, ones), k)):
+  By.bool.of(Sd.Name.is_eq(k, j), b => Is(O.Ones.has(Nm.Trie.set(O.One, j, v, ones), k)), +eb => (+e : {k == j : Name()} = Np.name.eq(k, j, eb); %Equal.sym(Name(), k, j, e) : Is(O.One.stands(Nm.Trie.get(O.One, _, Nm.Trie.set(O.One, j, v, ones)))); %Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, j, Nm.Trie.set(O.One, j, v, ones)), v, Np.get.same(O.One, j, v, ones)) : Is(O.One.stands(_)); hv((%e : Is(O.Ones.has(ones, _)); h))), +eb => (%Equal.sym(Maybe<&2, O.One>, Nm.Trie.get(O.One, k, Nm.Trie.set(O.One, j, v, ones)), Nm.Trie.get(O.One, k, ones), Np.get.other(O.One, k, j, v, ones, eb)) : Is(O.One.stands(_)); h))
 
 # The reads of the checks
 # -----------------------
@@ -72,24 +43,14 @@ def read_kept(xs: List<&2, V.Shown>, +ones: Ones(), +k: Name(), h: Is(O.Ones.has
       h
     case Con{V.Shown{True{}, +j, +ks}, rest}:
       read_kept(rest, O.Ones.read(ones, j, ks), k,
-        set_kept(ones, j, k, Some{O.One.read(Nm.Trie.get(O.One, j, ones), ks)}, a => read_one(Nm.Trie.get(O.One, j, ones), ks, a), h))
+        set_kept(ones, j, k, Some{O.One.read(Nm.Trie.get(O.One, j, ones), ks)}, a => {\{Some: \{O.One: _ => _ => _ => h2 => h2; \{O.One.kept: h2 => {==}; \{}}}; \{None: h2 => h2; \{}}} : @m2: Maybe<&2, O.One> -> @h2: Is(O.One.stands(m2)) -> Is(O.One.stands(Some{O.One.read(m2, ks)}))}(Nm.Trie.get(O.One, j, ones), a), h))
     case Con{V.Shown{False{}, _, _}, rest}:
       read_kept(rest, ones, k, h)
 
-# The small books
-# ---------------
-
-def keep_kept(m: Maybe<&2, Names()>, +j: Name(), +real: Nm.Trie<Bool>, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.One.keep(m, j, real, ones), k)):
-  match m:
-    case None{}:
-      h
-    case Some{+js}:
-      set_kept(ones, j, k, Some{O.One.stand(Nm.Trie.get(O.One, j, ones), Q.Small.marks(js, real))}, a => stand_one(Nm.Trie.get(O.One, j, ones), Q.Small.marks(js, real)), h)
-
-def take_kept(one: Bool, +j: Name(), +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.One.take(one, j, real, x, ones), k)):
+def take_kept(one: Bool, +j: Name(), +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones: Ones(), +k: Name(), +h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.One.take(one, j, real, x, ones), k)):
   match one:
     case True{}:
-      keep_kept(Q.Small.names([j], real, x), j, real, ones, k, h)
+      By.maybe(Names(), Q.Small.names([j], real, x), m => Is(O.Ones.has(V.One.keep(m, j, real, ones), k)), h, +js => set_kept(ones, j, k, Some{O.One.stand(Nm.Trie.get(O.One, j, ones), Q.Small.marks(js, real))}, a => {\{Some: \{O.One: _ => _ => _ => {==}; \{O.One.kept: {==}; \{}}}; \{None: {==}; \{}}} : @m2: Maybe<&2, O.One> -> Is(O.One.stands(Some{O.One.stand(m2, Q.Small.marks(js, real))}))}(Nm.Trie.get(O.One, j, ones)), h))
     case False{}:
       h
 
@@ -107,41 +68,27 @@ def heard_kept(y: V.Heard, +ks: Names(), +real: Nm.Trie<Bool>, +x: Sh.Shelf, +on
     case V.Heard{_, False{}}:
       h
 
-def told_kept(y: V.Told, +ks: Names(), +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.told(y, ks, real, x, ones), k)):
-  match y:
-    case V.Told{+y, shown}:
-      read_kept(shown, V.Ones.heard(y, ks, real, x, ones), k, heard_kept(y, ks, real, x, ones, k, h))
-
 def try_kept(n: Nat, ks: Names(), +sealed: Bool, +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.try(n, ks, sealed, real, x, ones), k)):
   match n ks:
     case 1n+m Con{_, _}:
       +ks : Names() = ks
       +y = V.Small.told(Q.Small.names(ks, real, x), ks, real, x)
       +miss = V.Told.miss(y, sealed, real, x)
-      try_kept(m, V.Miss.ks(miss), sealed, V.Miss.real(miss), x, V.Ones.told(y, ks, real, x, ones), k, told_kept(y, ks, real, x, ones, k, h))
+      try_kept(m, V.Miss.ks(miss), sealed, V.Miss.real(miss), x, V.Ones.told(y, ks, real, x, ones), k, {\{V.Told: +y2 => shown => read_kept(shown, V.Ones.heard(y2, ks, real, x, ones), k, heard_kept(y2, ks, real, x, ones, k, h)); \{}} : @y3: V.Told -> Is(O.Ones.has(V.Ones.told(y3, ks, real, x, ones), k))}(y))
     case 0n _:
       h
     case 1n+m Nil{}:
       h
-
-def group_kept(+ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.group(ks, sealed, x, ones), k)):
-  +real = V.Real.open(sealed, V.Real.types(V.Names.unread(ks, ones), x, V.Real.of(ks, x, ones, Nm.Trie.empty{})), x)
-  try_kept(V.TRIES(), ks, sealed, real, x, ones, k, h)
 
 def small_kept(n: Nat, ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.small(n, ks, sealed, x, ones), k)):
   match n ks:
     case 1n+m Con{_, _}:
       +ks : Names() = ks
-      small_kept(m, V.Names.after(V.GROUP(), ks), sealed, x, V.Ones.group(V.Names.first(V.GROUP(), ks), sealed, x, ones), k, group_kept(V.Names.first(V.GROUP(), ks), sealed, x, ones, k, h))
+      small_kept(m, V.Names.after(V.GROUP(), ks), sealed, x, V.Ones.group(V.Names.first(V.GROUP(), ks), sealed, x, ones), k, (+real = V.Real.open(sealed, V.Real.types(V.Names.unread(V.Names.first(V.GROUP(), ks), ones), x, V.Real.of(V.Names.first(V.GROUP(), ks), x, ones, Nm.Trie.empty{})), x); try_kept(V.TRIES(), V.Names.first(V.GROUP(), ks), sealed, real, x, ones, k, h)))
     case 0n _:
       h
     case 1n+m Nil{}:
       h
-
-# the small books of the defs ds take no 1 that stands away
-def part_kept(+ds: List<&2, Bk.Def>, +sealed: Bool, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.part(ds, sealed, x, ones), k)):
-  +ks = V.Defs.part(ds, sealed)
-  small_kept(List.length(&2, Name(), ks), ks, sealed, x, ones, k, h)
 
 # A question that is known stays known
 # ------------------------------------
@@ -173,7 +120,7 @@ def known_part(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +seale
       +a = Bool.or(V.Parts.has(ps, k), O.Ones.has(ones, k))
       +n = V.Ones.part(ds, sealed, x, ones)
       K.and.i(Bool.or(V.Parts.has(ps, k), O.Ones.has(n, k)), V.Known.all(rest, ps, n),
-        or_kept(V.Parts.has(ps, k), O.Ones.has(ones, k), O.Ones.has(n, k), y => part_kept(ds, sealed, x, ones, k, y), K.and.l(a, V.Known.all(rest, ps, ones), h)),
+        or_kept(V.Parts.has(ps, k), O.Ones.has(ones, k), O.Ones.has(n, k), y => (+ks2 = V.Defs.part(ds, sealed); small_kept(List.length(&2, Name(), ks2), ks2, sealed, x, ones, k, y)), K.and.l(a, V.Known.all(rest, ps, ones), h)),
         known_part(rest, ps, ds, sealed, x, ones, K.and.r(a, V.Known.all(rest, ps, ones), h)))
 
 # the names of ks that a part has
@@ -184,19 +131,12 @@ def In.parts(ks: Names(), +ps: List<&2, V.Part>) -> Names():
     case Con{+k, rest}:
       V.Names.known.if(V.Parts.has(ps, k), k, In.parts(rest, ps))
 
-def in_if(b: Bool, +k: Name(), -rest: Names(), +ps: List<&2, V.Part>, eb: {V.Parts.has(ps, k) == b : Bool}, h: Is(V.Parts.all(rest, ps))) -> Is(V.Parts.all(V.Names.known.if(b, k, rest), ps)):
-  match b:
-    case True{}:
-      K.and.i(V.Parts.has(ps, k), V.Parts.all(rest, ps), eb, h)
-    case False{}:
-      h
-
 def in_all(ks: Names(), +ps: List<&2, V.Part>) -> Is(V.Parts.all(In.parts(ks, ps), ps)):
   match ks:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      in_if(V.Parts.has(ps, k), k, In.parts(rest, ps), ps, {==}, in_all(rest, ps))
+      By.bool.of(V.Parts.has(ps, k), b => Is(V.Parts.all(V.Names.known.if(b, k, In.parts(rest, ps)), ps)), eb => K.and.i(V.Parts.has(ps, k), V.Parts.all(In.parts(rest, ps), ps), eb, in_all(rest, ps)), eb => in_all(rest, ps))
 
 def or_right2(a: Bool, -b: Bool, h: Is(b)) -> Is(Bool.or(a, b)):
   match a:
@@ -205,54 +145,25 @@ def or_right2(a: Bool, -b: Bool, h: Is(b)) -> Is(Bool.or(a, b)):
     case False{}:
       h
 
-def or_kept2(a: Bool, -b: Bool, h: Is(a)) -> Is(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff(Is(Bool.or(a, b)), h)
-
-def grow_if(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +qs: List<&2, V.Part>, +os: Ones(), +eb: {V.Parts.has(ps, k) == b : Bool},
-  +h: Is(Bool.or(b, O.Ones.has(os, k))), +g: Is(V.Parts.all(V.Names.known.if(b, k, In.parts(rest, ps)), qs)),
-  go: Is(V.Parts.all(In.parts(rest, ps), qs)) -> Is(V.Known.all(rest, qs, os))) -> Is(V.Known.all(Con{k, rest}, qs, os)):
-  match b:
-    case True{}:
-      K.and.i(Bool.or(V.Parts.has(qs, k), O.Ones.has(os, k)), V.Known.all(rest, qs, os),
-        or_kept2(V.Parts.has(qs, k), O.Ones.has(os, k), K.and.l(V.Parts.has(qs, k), V.Parts.all(In.parts(rest, ps), qs), g)),
-        go(K.and.r(V.Parts.has(qs, k), V.Parts.all(In.parts(rest, ps), qs), g)))
-    case False{}:
-      K.and.i(Bool.or(V.Parts.has(qs, k), O.Ones.has(os, k)), V.Known.all(rest, qs, os), or_right2(V.Parts.has(qs, k), O.Ones.has(os, k), h), go(g))
-
 def grow_go(ks: Names(), +ps: List<&2, V.Part>, +qs: List<&2, V.Part>, +os: Ones(), +h: Is(V.Known.all(ks, ps, os)), +g: Is(V.Parts.all(In.parts(ks, ps), qs))) -> Is(V.Known.all(ks, qs, os)):
   match ks:
     case Nil{}:
       {==}
     case Con{+k, +rest}:
       +a = Bool.or(V.Parts.has(ps, k), O.Ones.has(os, k))
-      grow_if(V.Parts.has(ps, k), k, rest, ps, qs, os, {==}, K.and.l(a, V.Known.all(rest, ps, os), h), g,
-        y => grow_go(rest, ps, qs, os, K.and.r(a, V.Known.all(rest, ps, os), h), y))
+      By.bool.of(V.Parts.has(ps, k), b => @+h3: Is(Bool.or(b, O.Ones.has(os, k))) -> @+g2: Is(V.Parts.all(V.Names.known.if(b, k, In.parts(rest, ps)), qs)) -> Is(V.Known.all(Con{k, rest}, qs, os)), +eb => +h3 => +g2 => K.and.i(Bool.or(V.Parts.has(qs, k), O.Ones.has(os, k)), V.Known.all(rest, qs, os), By.bool(V.Parts.has(qs, k), a2 => @h2: Is(a2) -> Is(Bool.or(a2, O.Ones.has(os, k))), h2 => {==}, h2 => K.ff(Is(Bool.or(False{}, O.Ones.has(os, k))), h2))(K.and.l(V.Parts.has(qs, k), V.Parts.all(In.parts(rest, ps), qs), g2)), grow_go(rest, ps, qs, os, K.and.r(a, V.Known.all(rest, ps, os), h), K.and.r(V.Parts.has(qs, k), V.Parts.all(In.parts(rest, ps), qs), g2))), +eb => +h3 => +g2 => K.and.i(Bool.or(V.Parts.has(qs, k), O.Ones.has(os, k)), V.Known.all(rest, qs, os), or_right2(V.Parts.has(qs, k), O.Ones.has(os, k), h3), grow_go(rest, ps, qs, os, K.and.r(a, V.Known.all(rest, ps, os), h), g2)))(K.and.l(a, V.Known.all(rest, ps, os), h))(g)
 
 # a question known when the parts were ps is known when they are qs, and qs has each part of ps
 def known_grow(+ks: Names(), +ps: List<&2, V.Part>, +qs: List<&2, V.Part>, +os: Ones(), pg: @ks: Names() -> Is(V.Parts.all(ks, ps)) -> Is(V.Parts.all(ks, qs)), +h: Is(V.Known.all(ks, ps, os))) -> Is(V.Known.all(ks, qs, os)):
   grow_go(ks, ps, qs, os, h, pg(In.parts(ks, ps), in_all(ks, ps)))
 
-# The run of the core that stays
-# ------------------------------
-
-def put_kept(one: Bool, +j: Name(), +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.One.kept.put(one, j, ones), k)):
-  match one:
-    case True{}:
-      set_kept(ones, j, k, Some{O.One.kept{}}, a => {==}, h)
-    case False{}:
-      h
-
 # the 1s of the core that stays only add 1s that stand
-def kept_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)):
+def kept_kept(ds: List<&2, Bk.Def>, bs: List<&2, Word(8n)>, +old: Nm.Trie<Bool>, +ones: Ones(), +k: Name(), +h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.kept(ds, bs, old, ones), k)):
   match ds bs:
     case Con{d, rest} Con{b, more}:
       +j = L.Def.name(d)
       +one = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(j, old)))
-      kept_kept(rest, more, old, V.One.kept.put(one, j, ones), k, put_kept(one, j, ones, k, h))
+      kept_kept(rest, more, old, V.One.kept.put(one, j, ones), k, By.bool(one, one2 => Is(O.Ones.has(V.One.kept.put(one2, j, ones), k)), set_kept(ones, j, k, Some{O.One.kept{}}, a => {==}, h), h))
     case Nil{} _:
       h
     case Con{_, _} Nil{}:

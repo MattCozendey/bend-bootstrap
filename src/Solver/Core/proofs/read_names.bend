@@ -19,6 +19,7 @@ import ./top_nums.bend as T
 import ./top_places.bend as Tp
 import ./top_data.bend as Da
 import ./read_seek.bend as Se
+import ../../../Shared/proofs/split.bend as By
 
 # The tables of the reader's names
 # ================================
@@ -202,44 +203,16 @@ def parts_cut(-l: Se.Lts, -rows: Ar.Tree<R.Letter>, -e: Se.Lt, c: Se.Cut<e, l, r
 def parts(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), -i: U32, -b: U32, -p: U32, -n: U32, -k: Mg.Name, x: Se.In<l, Se.Lt{i, b, p, n, k}>) -> Parts<l, i, b, p, k>:
   parts_cut(l, rows, Se.Lt{i, b, p, n, k}, Se.cut(l, rows, Se.Lt{i, b, p, n, k}, ok, x))
 
-def Name.null(k: Mg.Name) -> Bool:
-  match k:
-    case Nil{}:
-      True{}
-    case Con{_, _}:
-      False{}
-
-def Name.head(k: Mg.Name) -> Word(8n):
-  match k:
-    case Nil{}:
-      Word.zero(8n)
-    case Con{c, _}:
-      c
-
-def Name.tail(k: Mg.Name) -> Mg.Name:
-  match k:
-    case Nil{}:
-      k
-    case Con{_, r}:
-      r
-
 def con_no(-G: Type, -c: Word(8n), -r: Mg.Name, -k: Mg.Name, e: {k == Con{c, r} : Mg.Name}, e2: {k == Nil{} : Mg.Name}) -> G:
-  K.ff(G, Equal.cong(Mg.Name, Bool, x => Name.null(x), Con{c, r}, Nil{}, Equal.trans(Mg.Name, Con{c, r}, k, Nil{}, Equal.sym(Mg.Name, k, Con{c, r}, e), e2)))
+  K.ff(G, Equal.cong(Mg.Name, Bool, x => {\{Nil: True{}; \{Con: _ => _ => False{}; \{}}} : @k2: Mg.Name -> Bool}(x), Con{c, r}, Nil{}, Equal.trans(Mg.Name, Con{c, r}, k, Nil{}, Equal.sym(Mg.Name, k, Con{c, r}, e), e2)))
 
 def at_tail(-l: Se.Lts, -p: U32, -c: Word(8n), -r: Mg.Name, -c2: Word(8n), -r2: Mg.Name, e: {Con{c, r} == Con{c2, r2} : Mg.Name}, a: At<l, p, r2>) -> At<l, p, r>:
-  %Equal.sym(Mg.Name, r, r2, Equal.cong(Mg.Name, Mg.Name, x => Name.tail(x), Con{c, r}, Con{c2, r2}, e)) : At<l, p, _>
+  %Equal.sym(Mg.Name, r, r2, Equal.cong(Mg.Name, Mg.Name, x => {\{Nil: Nil{}; \{Con: _ => r3 => r3; \{}}} : @k2: Mg.Name -> Mg.Name}(x), Con{c, r}, Con{c2, r2}, e)) : At<l, p, _>
   a
 
 def byte_tail(-b: U32, -c: Word(8n), -r: Mg.Name, -c2: Word(8n), -r2: Mg.Name, e: {Con{c, r} == Con{c2, r2} : Mg.Name}, eb: {b == Sd.Byte.to_u32(c2) : U32}) -> {b == Sd.Byte.to_u32(c) : U32}:
-  %Equal.sym(Word(8n), c, c2, Equal.cong(Mg.Name, Word(8n), x => Name.head(x), Con{c, r}, Con{c2, r2}, e)) : {b == Sd.Byte.to_u32(_) : U32}
+  %Equal.sym(Word(8n), c, c2, Equal.cong(Mg.Name, Word(8n), x => {\{Nil: Word.zero(8n); \{Con: c3 => _ => c3; \{}}} : @k2: Mg.Name -> Word(8n)}(x), Con{c, r}, Con{c2, r2}, e)) : {b == Sd.Byte.to_u32(_) : U32}
   eb
-
-# a name has one letter
-def name_con(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), +c: Word(8n), -i: U32, -b: U32, +p: U32, -n: U32, -k: Mg.Name, -i2: U32, -b2: U32, -p2: U32, -n2: U32, -k2: Mg.Name,
-  x: Se.In<l, Se.Lt{i, b, p, n, k}>, y: Se.In<l, Se.Lt{i2, b2, p2, n2, k2}>, eb: {b == Sd.Byte.to_u32(c) : U32}, eb2: {b2 == Sd.Byte.to_u32(c) : U32}, ep: {p == p2 : U32}) -> {i == i2 : U32}:
-  bp_one(l, rows, ok, Sd.Byte.to_u32(c), p, i, n, k, i2, n2, k2,
-    (%eb : Se.In<l, Se.Lt{i, _, p, n, k}>; x),
-    (%eb2 : Se.In<l, Se.Lt{i2, _, p, n2, k2}>; %Equal.sym(U32, p, p2, ep) : Se.In<l, Se.Lt{i2, b2, _, n2, k2}>; y))
 
 def one_nil(-l: Se.Lts, -i: U32, -b: U32, -p: U32, -i2: U32, -b2: U32, -p2: U32, x: Parts<l, i, b, p, Nil{}>, y: Parts<l, i2, b2, p2, Nil{}>) -> {i == i2 : U32}:
   match x y:
@@ -258,9 +231,7 @@ def one_con(+l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), +c: Wor
     case Parts.con{_, _, _, _, _} Parts.nil{_, ek2}:
       con_no({i == i2 : U32}, c, r, Con{c, r}, {==}, ek2)
     case Parts.con{c3, r3, +ek, eb, pr} Parts.con{c4, r4, +ek2, eb2, pr2}:
-      name_con(l, rows, ok, c, i, b, p, n, Con{c, r}, i2, b2, p2, n2, Con{c, r}, ix, iy,
-        byte_tail(b, c, r, c3, r3, ek, eb), byte_tail(b2, c, r, c4, r4, ek2, eb2),
-        f(at_tail(l, p, c, r, c3, r3, ek, pr), at_tail(l, p2, c, r, c4, r4, ek2, pr2)))
+      bp_one(l, rows, ok, Sd.Byte.to_u32(c), p, i, n, Con{c, r}, i2, n2, Con{c, r}, (%byte_tail(b, c, r, c3, r3, ek, eb) : Se.In<l, Se.Lt{i, _, p, n, Con{c, r}}>; ix), (%byte_tail(b2, c, r, c4, r4, ek2, eb2) : Se.In<l, Se.Lt{i2, _, p, n2, Con{c, r}}>; %Equal.sym(U32, p, p2, f(at_tail(l, p, c, r, c3, r3, ek, pr), at_tail(l, p2, c, r, c4, r4, ek2, pr2))) : Se.In<l, Se.Lt{i2, b2, _, n2, Con{c, r}}>; iy))
 
 def name_one(k: Mg.Name, +l: Se.Lts, -rows: Ar.Tree<R.Letter>, +ok: Se.LtsOk(l, rows), -i: U32, -i2: U32, x: At<l, i, k>, y: At<l, i2, k>) -> {i == i2 : U32}:
   match k x y:
@@ -282,11 +253,6 @@ def blank_go(-dense: Ar.Tree<U32>, -c: Nat, r: Nat, -p: Nat, b: Blank(Nat.add(r,
       Ar.Both{_, y} = b
       blank_go(dense, c, q, p, y)
 
-def blank_at(-dense: Ar.Tree<U32>, -c: Nat, +n: Nat, +p: Nat, h: {Nat.is_lt(p, n) == True{} : Bool}, b: Blank(n, dense, c)) -> {Bool.or(Nat.is_lt(p, c), U32.is_zero(P.At(U32, dense, U.U(p)))) == True{} : Bool}:
-  blank_go(dense, c, Nat.sub(n, 1n+p), p,
-    (%(Equal.sym(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), n, Equal.trans(Nat, Nat.add(Nat.sub(n, 1n+p), 1n+p), Nat.add(1n+p, Nat.sub(n, 1n+p)), n, K.add.comm(Nat.sub(n, 1n+p), 1n+p), K.le.sub(1n+p, n, K.lt.le(p, n, h))))) : Blank(_, dense, c);
-     b))
-
 def not_lt_same(a: Nat) -> {Nat.is_lt(a, a) == False{} : Bool}:
   match a:
     case 0n:
@@ -298,7 +264,7 @@ def not_lt_same(a: Nat) -> {Nat.is_lt(a, a) == False{} : Bool}:
 def blank_new(+dense: Ar.Tree<U32>, +c: Nat, +n: Nat, h: {Nat.is_lt(c, n) == True{} : Bool}, b: Blank(n, dense, c)) -> {P.At(U32, dense, U.U(c)) == 0 : U32}:
   U.zero.eq(P.At(U32, dense, U.U(c)),
     (%not_lt_same(c) : {Bool.or(_, U32.is_zero(P.At(U32, dense, U.U(c)))) == True{} : Bool};
-     blank_at(dense, c, n, c, h, b)))
+     blank_go(dense, c, Nat.sub(n, 1n+c), c, (%(Equal.sym(Nat, Nat.add(Nat.sub(n, 1n+c), 1n+c), n, Equal.trans(Nat, Nat.add(Nat.sub(n, 1n+c), 1n+c), Nat.add(1n+c, Nat.sub(n, 1n+c)), n, K.add.comm(Nat.sub(n, 1n+c), 1n+c), K.le.sub(1n+c, n, K.lt.le(c, n, h))))) : Blank(_, dense, c); b))))
 
 def or_up(a: Bool, b: Bool, -z: Bool, h: {Bool.or(a, z) == True{} : Bool}, g: {Bool.or(Bool.not(a), b) == True{} : Bool}) -> {Bool.or(b, z) == True{} : Bool}:
   match a b:
@@ -337,23 +303,6 @@ def inc_u(-n: Nat) -> {U32.inc(U.U(n)) == U.U(1n+n) : U32}:
 def pow_fit(+d: Nat, hd: {Nat.is_le(d, 24n) == True{} : Bool}) -> {N.fits(32n, P.Pow(d)) == True{} : Bool}:
   Kp.pow_fits(d, hd)
 
-def rows_put(-e: Se.Lt, -t: Se.Lts, -rows: Ar.Tree<R.Letter>, -rows2: Ar.Tree<R.Letter>, k: Se.LtOk<e, t, rows, Se.LtsOk(t, rows)>, ot: {P.At(R.Letter, rows2, U.U(Se.Len(t))) == P.At(R.Letter, rows, U.U(Se.Len(t))) : R.Letter}, f: Se.LtsOk(t, rows) -> Se.LtsOk(t, rows2)) ->
-  Se.LtOk<e, t, rows2, Se.LtsOk(t, rows2)>:
-  match k:
-    case Se.LtOk.zero{ee, +et, at, r}:
-      Se.LtOk.zero{ee, et, Equal.trans(R.Letter, P.At(R.Letter, rows2, 0), P.At(R.Letter, rows, 0), R.Letter{0, 0, 0}, (%et : {P.At(R.Letter, rows2, U.U(Se.Len(_))) == P.At(R.Letter, rows, U.U(Se.Len(_))) : R.Letter}; ot), at), f(r)}
-    case Se.LtOk.next{+i, +p, +n, +bt, kp, ee, +ei, ti, at, nb, pb, pp, pn, ip, nx, hu, r}:
-      Se.LtOk.next{i, p, n, bt, kp, ee, ei, ti,
-        Equal.trans(R.Letter, P.At(R.Letter, rows2, i), P.At(R.Letter, rows, i), R.Letter{Sd.Byte.to_u32(bt), p, n},
-          (%Equal.sym(U32, i, U.U(Se.Len(t)), ei) : {P.At(R.Letter, rows2, _) == P.At(R.Letter, rows, _) : R.Letter}; ot), at), nb, pb, pp, pn, ip, nx, hu, f(r)}
-
-def rows_at(-e: Se.Lt, +t: Se.Lts, +rows: Ar.Tree<R.Letter>, -v: R.Letter, +d: Nat, +fr: P.Full(R.Letter, d, rows), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +c: Nat, +hc: {Nat.is_lt(c, P.Pow(d)) == True{} : Bool},
-  +h: {Nat.is_le(1n+Se.Len(t), c) == True{} : Bool}, k: Se.LtOk<e, t, rows, Se.LtsOk(t, rows)>, f: @g: {Nat.is_le(Se.Len(t), c) == True{} : Bool} -> Se.LtsOk(t, rows) -> Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v))) ->
-  Se.LtOk<e, t, P.With(R.Letter, rows, U.U(c), v), Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v))>:
-  +lt = K.le.lt(Se.Len(t), c, h)
-  +ot = P.with_other(R.Letter, d, rows, c, Se.Len(t), v, fr, fp, hc, K.lt.le.lt(Se.Len(t), c, P.Pow(d), lt, K.lt.weak(c, P.Pow(d), hc)), Kp.ne_sym(Se.Len(t), c, K.lt.ne(Se.Len(t), c, lt)))
-  rows_put(e, t, rows, P.With(R.Letter, rows, U.U(c), v), k, ot, f(K.lt.weak(Se.Len(t), c, lt)))
-
 # a write at the place c leaves the letters of t, whose places are lower
 def rows_keep(t: Se.Lts, +rows: Ar.Tree<R.Letter>, -v: R.Letter, +d: Nat, +fr: P.Full(R.Letter, d, rows), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +c: Nat, +hc: {Nat.is_lt(c, P.Pow(d)) == True{} : Bool},
   h: {Nat.is_le(Se.Len(t), c) == True{} : Bool}, ok: Se.LtsOk(t, rows)) -> Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v)):
@@ -361,7 +310,9 @@ def rows_keep(t: Se.Lts, +rows: Ar.Tree<R.Letter>, -v: R.Letter, +d: Nat, +fr: P
     case Nil{}:
       ok
     case Con{e, +t}:
-      rows_at(e, t, rows, v, d, fr, fp, c, hc, h, ok, g => k => rows_keep(t, rows, v, d, fr, fp, c, hc, g, k))
+      +lt = K.le.lt(Se.Len(t), c, h)
+      +ot = P.with_other(R.Letter, d, rows, c, Se.Len(t), v, fr, fp, hc, K.lt.le.lt(Se.Len(t), c, P.Pow(d), lt, K.lt.weak(c, P.Pow(d), hc)), Kp.ne_sym(Se.Len(t), c, K.lt.ne(Se.Len(t), c, lt)))
+      {\{Se.LtOk.zero: ee => +et => at => r => Se.LtOk.zero{ee, et, Equal.trans(R.Letter, P.At(R.Letter, P.With(R.Letter, rows, U.U(c), v), 0), P.At(R.Letter, rows, 0), R.Letter{0, 0, 0}, (%et : {P.At(R.Letter, P.With(R.Letter, rows, U.U(c), v), U.U(Se.Len(_))) == P.At(R.Letter, rows, U.U(Se.Len(_))) : R.Letter}; ot), at), rows_keep(t, rows, v, d, fr, fp, c, hc, K.lt.weak(Se.Len(t), c, lt), r)}; \{Se.LtOk.next: +i => +p => +n => +bt => kp => ee => +ei => ti => at => nb => pb => pp => pn => ip => nx => hu => r => Se.LtOk.next{i, p, n, bt, kp, ee, ei, ti, Equal.trans(R.Letter, P.At(R.Letter, P.With(R.Letter, rows, U.U(c), v), i), P.At(R.Letter, rows, i), R.Letter{Sd.Byte.to_u32(bt), p, n}, (%Equal.sym(U32, i, U.U(Se.Len(t)), ei) : {P.At(R.Letter, P.With(R.Letter, rows, U.U(c), v), _) == P.At(R.Letter, rows, _) : R.Letter}; ot), at), nb, pb, pp, pn, ip, nx, hu, rows_keep(t, rows, v, d, fr, fp, c, hc, K.lt.weak(Se.Len(t), c, lt), r)}; \{}}} : @k2: Se.LtOk<e, t, rows, Se.LtsOk(t, rows)> -> Se.LtOk<e, t, P.With(R.Letter, rows, U.U(c), v), Se.LtsOk(t, P.With(R.Letter, rows, U.U(c), v))>}(ok)
 
 def reach_up(-h: Se.Lt, -l: Se.Lts, -i: U32, -b: U32, -p: U32, r: Se.Reach<l, i, b, p>) -> Se.Reach<Con{h, l}, i, b, p>:
   match r:
@@ -370,30 +321,8 @@ def reach_up(-h: Se.Lt, -l: Se.Lts, -i: U32, -b: U32, -p: U32, r: Se.Reach<l, i,
     case Se.Reach.more{b2, p2, n, k, in, r}:
       Se.Reach.more{b2, p2, n, k, Se.in_more(h, l, Se.Lt{i, b2, p2, n, k}, in), reach_up(h, l, n, b, p, r)}
 
-# the new letter is the first one of its chain, and its next one is the first of before
-def link_if(z: Bool, -l: Se.Lts, +heads: Ar.Tree<U32>, +d: Nat, fh: P.Full(U32, d, heads), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +g: Nat, hg: {Nat.is_lt(g, P.Pow(d)) == True{} : Bool}, +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
-  -b: U32, -p: U32, +j: Nat, hj: {Nat.is_lt(j, P.Pow(d)) == True{} : Bool}, +e: {Nat.is_eq(g, j) == z : Bool}, r: Se.Reach<l, P.At(U32, heads, U.U(j)), b, p>) ->
-  Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(j)), b, p>:
-  match z:
-    case True{}:
-      %K.eq.nat(g, j, e) : Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(_)), b, p>
-      %Equal.sym(U32, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(g)), c, P.with_same(U32, heads, U.U(g), c)) : Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, _, b, p>
-      Se.Reach.more{b0, p0, P.At(U32, heads, U.U(g)), k0, Se.In.here{l, {==}},
-        reach_up(Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l, P.At(U32, heads, U.U(g)), b, p, (%Equal.sym(Nat, g, j, K.eq.nat(g, j, e)) : Se.Reach<l, P.At(U32, heads, U.U(_)), b, p>; r))}
-    case False{}:
-      %Equal.sym(U32, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(j)), P.At(U32, heads, U.U(j)), P.with_other(U32, d, heads, g, j, c, fh, fp, hg, hj, e)) : Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, _, b, p>
-      reach_up(Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l, P.At(U32, heads, U.U(j)), b, p, r)
-
 def bucket_low(+d: Nat, +b: U32, +p: U32) -> {Nat.is_lt(Bucket(d, b, p), P.Pow(d)) == True{} : Bool}:
   Tp.place_low(d, R.Letter.hash(b, p))
-
-def link_up(-l: Se.Lts, +heads: Ar.Tree<U32>, +d: Nat, fh: P.Full(U32, d, heads), fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +g: Nat, hg: {Nat.is_lt(g, P.Pow(d)) == True{} : Bool}, +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
-  +b: U32, +p: U32, r: Link<b, p, l, heads, d>) -> Link<b, p, Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.With(U32, heads, U.U(g), c), d>:
-  match r:
-    case Link.zero{_}:
-      r
-    case Link.some{r}:
-      Link.some{link_if(Nat.is_eq(g, Bucket(d, b, p)), l, heads, d, fh, fp, g, hg, c, b0, p0, k0, b, p, Bucket(d, b, p), bucket_low(d, b, p), {==}, r)}
 
 def linked_up(t: Se.Lts, -l: Se.Lts, +heads: Ar.Tree<U32>, +d: Nat, +fh: P.Full(U32, d, heads), +fp: {N.fits(32n, P.Pow(d)) == True{} : Bool}, +g: Nat, +hg: {Nat.is_lt(g, P.Pow(d)) == True{} : Bool}, +c: U32, -b0: U32, -p0: U32, -k0: Mg.Name,
   r: Linked(t, l, heads, d)) -> Linked(t, Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.With(U32, heads, U.U(g), c), d):
@@ -402,7 +331,7 @@ def linked_up(t: Se.Lts, -l: Se.Lts, +heads: Ar.Tree<U32>, +d: Nat, +fh: P.Full(
       r
     case Con{Se.Lt{_, +b, +p, _, _}, t}:
       Ar.Both{x, y} = r
-      Ar.Both{link_up(l, heads, d, fh, fp, g, hg, c, b0, p0, k0, b, p, x), linked_up(t, l, heads, d, fh, fp, g, hg, c, b0, p0, k0, y)}
+      Ar.Both{{\{Link.zero: +w2910 => Link.zero{w2910}; \{Link.some: r2 => Link.some{By.bool.of(Nat.is_eq(g, Bucket(d, b, p)), z => Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(Bucket(d, b, p))), b, p>, +e => (%K.eq.nat(g, Bucket(d, b, p), e) : Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(_)), b, p>; %Equal.sym(U32, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(g)), c, P.with_same(U32, heads, U.U(g), c)) : Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, _, b, p>; Se.Reach.more{b0, p0, P.At(U32, heads, U.U(g)), k0, Se.In.here{l, {==}}, reach_up(Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l, P.At(U32, heads, U.U(g)), b, p, (%Equal.sym(Nat, g, Bucket(d, b, p), K.eq.nat(g, Bucket(d, b, p), e)) : Se.Reach<l, P.At(U32, heads, U.U(_)), b, p>; r2))}), +e => (%Equal.sym(U32, P.At(U32, P.With(U32, heads, U.U(g), c), U.U(Bucket(d, b, p))), P.At(U32, heads, U.U(Bucket(d, b, p))), P.with_other(U32, d, heads, g, Bucket(d, b, p), c, fh, fp, hg, bucket_low(d, b, p), e)) : Se.Reach<Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, _, b, p>; reach_up(Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l, P.At(U32, heads, U.U(Bucket(d, b, p))), b, p, r2)))}; \{}}} : @+r3: Link<b, p, l, heads, d> -> Link<b, p, Con{Se.Lt{c, b0, p0, P.At(U32, heads, U.U(g)), k0}, l}, P.With(U32, heads, U.U(g), c), d>}(x), linked_up(t, l, heads, d, fh, fp, g, hg, c, b0, p0, k0, y)}
 
 def firsts_up(-h: Se.Lt, -l: Se.Lts, -a: Ar.Tree<U32>, p: Ar.All<U32, x => Se.Nx<l, x>, a>) -> Ar.All<U32, x => Se.Nx<Con{h, l}, x>, a>:
   match p:

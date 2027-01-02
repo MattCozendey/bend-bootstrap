@@ -9,6 +9,7 @@ import ./state.bend as St
 import ./store.bend as Sl
 import ../../../Theory/proofs/subst.bend as TS
 import ./subst_terms.bend as Tm
+import ../../../Shared/proofs/split.bend as By
 
 # What a map does to a term
 # =========================
@@ -114,16 +115,6 @@ def be_of(-sb: Sb, -d: Nat, -X: Bk.Term, -R: Bk.Term, p: Good<sb, d, X, R>) -> {
     case Good{_, be}:
       be
 
-# Numbers and Bools
-# -----------------
-
-def imp_same(a: Bool) -> {Imp(a, a) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def imp_yes(-a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Imp(a, b) == True{} : Bool}:
   %Equal.sym(Bool, b, True{}, h) : {Bool.or(_, Bool.not(a)) == True{} : Bool}
   {==}
@@ -222,27 +213,13 @@ def imp_get(a: Bool, b: Bool, h: {Imp(a, b) == True{} : Bool}, g: {a == True{} :
     case False{} b:
       Tm.no({b == True{} : Bool}, g)
 
-def keeps_no(+X: Bk.Term, +R: Bk.Term, +i: Nat, +p: Nat, l: Bool, el: {Nat.is_lt(i, 1n+p) == l : Bool}, ee: {Nat.is_eq(i, p) == False{} : Bool}, g: {Imp(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}) -> {Imp(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}:
-  match l:
-    case True{}:
-      imp_yes(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), imp_get(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), g, lt_split(i, p, el, ee)))
-    case False{}:
-      imp_no(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), {==})
-
-def keeps_at(+X: Bk.Term, +R: Bk.Term, +i: Nat, +p: Nat, e: Bool, ee: {Nat.is_eq(i, p) == e : Bool}, h: Kept(X, R, p), g: {Imp(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}) -> {Imp(Nat.is_lt(i, 1n+p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}:
-  match e:
-    case True{}:
-      imp_yes(Nat.is_lt(i, 1n+p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), (%Equal.sym(Nat, i, p, K.eq.nat(i, p, ee)) : Kept(X, R, _); h))
-    case False{}:
-      keeps_no(X, R, i, p, Nat.is_lt(i, 1n+p), {==}, ee, g)
-
 def keeps_all(d: Nat, +X: Bk.Term, +R: Bk.Term, +i: Nat, k: Keeps(d, X, R)) -> {Imp(Nat.is_lt(i, d), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}:
   match d:
     case 0n:
       imp_no(Nat.is_lt(i, 0n), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), Equal.sym(Bool, False{}, Nat.is_lt(i, 0n), TS.not_lt_zero(i)))
     case 1n++p:
       (here, rest) = k
-      keeps_at(X, R, i, p, Nat.is_eq(i, p), {==}, here, keeps_all(p, X, R, i, rest))
+      By.bool.of(Nat.is_eq(i, p), e => {Imp(Nat.is_lt(i, 1n+p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}, ee => imp_yes(Nat.is_lt(i, 1n+p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), (%Equal.sym(Nat, i, p, K.eq.nat(i, p, ee)) : Kept(X, R, _); here)), ee => By.bool.of(Nat.is_lt(i, 1n+p), l => {Imp(l, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i))) == True{} : Bool}, el => imp_yes(True{}, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), imp_get(Nat.is_lt(i, p), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), keeps_all(p, X, R, i, rest), lt_split(i, p, el, ee))), el => imp_no(False{}, Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), {==})))
 
 def keeps_get(+d: Nat, +X: Bk.Term, +R: Bk.Term, +i: Nat, h: {Nat.is_lt(i, d) == True{} : Bool}, k: Keeps(d, X, R)) -> Kept(X, R, i):
   imp_get(Nat.is_lt(i, d), Imp(Mg.Term.lacks(X, i), Mg.Term.lacks(R, i)), keeps_all(d, X, R, i, k), h)
@@ -252,7 +229,7 @@ def keeps_same(d: Nat, +X: Bk.Term) -> Keeps(d, X, X):
     case 0n:
       Unit{}
     case 1n++p:
-      (imp_same(Mg.Term.lacks(X, p)), keeps_same(p, X))
+      (By.bool(Mg.Term.lacks(X, p), a => {Imp(a, a) == True{} : Bool}, {==}, {==}), keeps_same(p, X))
 
 # a term with no index keeps all
 def keeps_low(d: Nat, -X: Bk.Term, +R: Bk.Term, +h: {Mg.Term.loose(R) == 0n : Nat}) -> Keeps(d, X, R):
@@ -314,12 +291,9 @@ def add_in(q: Nat, +d: Nat, +o: Nat, -a: Nat, h: {Nat.is_le(a, Nat.add(Nat.add(q
   %K.add.assoc(q, d, o) : {Nat.is_le(a, _) == True{} : Bool}
   h
 
-def le_self(+d: Nat, +o: Nat) -> {Nat.is_le(d, Nat.add(d, o)) == True{} : Bool}:
-  K.le.add(d, o)
-
 # X stays
 def shape_same(+sb: Sb, +d: Nat, +X: Bk.Term, h: {Nat.is_le(Mg.Term.loose(X), d) == True{} : Bool}) -> Shape<sb, d, X, X>:
-  Shape{K.le.trans(Mg.Term.loose(X), d, Nat.add(d, Sb.out(sb)), h, le_self(d, Sb.out(sb))), keeps_same(d, X)}
+  Shape{K.le.trans(Mg.Term.loose(X), d, Nat.add(d, Sb.out(sb)), h, K.le.add(d, Sb.out(sb))), keeps_same(d, X)}
 
 def shape_low(+sb: Sb, +d: Nat, -X: Bk.Term, +R: Bk.Term, +h: {Mg.Term.loose(R) == 0n : Nat}) -> Shape<sb, d, X, R>:
   Shape{(%Equal.sym(Nat, Mg.Term.loose(R), 0n, h) : {Nat.is_le(_, Nat.add(d, Sb.out(sb))) == True{} : Bool}; K.le.of_zero(Nat.add(d, Sb.out(sb)))), keeps_low(d, X, R, h)}
@@ -396,16 +370,6 @@ def good3(+k: Nat, +f: {Tm.Three(k) == True{} : Bool}, +sb: Sb, +d: Nat, +X: Bk.
      or_imp_and(Sb.any(sb), Mg.Term.below(X, 1n+t), Mg.Term.below(R, t), Bool.and(Mg.Term.below(Y, 1n+t), Mg.Term.below(Z, 1n+t)), Bool.and(Mg.Term.below(S, t), Mg.Term.below(V, t)), be_of(sb, d, X, R, p),
        or_imp_and(Sb.any(sb), Mg.Term.below(Y, 1n+t), Mg.Term.below(S, t), Mg.Term.below(Z, 1n+t), Mg.Term.below(V, t), be_of(sb, e, Y, S, q), be_of(sb, d, Z, V, r))))}
 
-# Runs of successors: each one is two pairs
-# -----------------------------------------
-
-def most_zero(a: Nat) -> {Mg.Most(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+a:
-      {==}
-
 def and_true(a: Bool) -> {Bool.and(a, True{}) == a : Bool}:
   match a:
     case True{}:
@@ -419,7 +383,7 @@ def loose_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term) -> {Mg.Term.loose(
       {==}
     case 1n++n:
       %Equal.sym(Nat, Mg.Term.loose(Mg.Sucs(n, s, u, X)), Mg.Term.loose(X), loose_sucs(n, s, u, X)) : {Mg.Most(_, 0n) == Mg.Term.loose(X) : Nat}
-      most_zero(Mg.Term.loose(X))
+      By.nat(Mg.Term.loose(X), a => {Mg.Most(a, 0n) == a : Nat}, {==}, a => {==})
 
 def lacks_sucs(n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +i: Nat) -> {Mg.Term.lacks(Mg.Sucs(n, s, u, X), i) == Mg.Term.lacks(X, i) : Bool}:
   match n:

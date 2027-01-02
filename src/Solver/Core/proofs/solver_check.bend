@@ -70,16 +70,11 @@ def Is.reply(-bs: List<&2, Word(8n)>, n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> Dat
 def Letter(+bs: List<&2, Word(8n)>, +j: Nat, +b: Word(8n)) -> Data:
   {L.Bytes.at(V.Bytes.drop(12n, bs), j) == Some{b} : Maybe<&2, Word(8n)>}
 
-def letter(-n: Sl.Sizes, -ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, -b: Word(8n), eb: Is.reply(bs, n, ds), said: Letter(bs, j, b)) ->
-  {L.Bytes.at(Reply(n, ds), Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}:
-  %eb : {L.Bytes.at(_, Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}
-  Equal.trans(Maybe<&2, Word(8n)>, L.Bytes.at(bs, Nat.add(12n, j)), L.Bytes.at(V.Bytes.drop(12n, bs), j), Some{b}, at_drop(12n, bs, j), said)
-
 def told_of(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, -b: Word(8n), read: Reads(ds, Sl.Commands.whole(n, ds)), eb: Is.reply(bs, n, ds),
   fits: {V.Index.fits(j) == True{} : Bool}, said: Letter(bs, j, b)) -> Sl.Told<ds, j, b>:
   Sl.Told{
     Sl.Commands.whole(n, ds), 0, V.Defs.count(ds), j, read,
-    K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits), letter(n, ds, j, bs, b, eb, said)}
+    K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits), (%eb : {L.Bytes.at(_, Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}; Equal.trans(Maybe<&2, Word(8n)>, L.Bytes.at(bs, Nat.add(12n, j)), L.Bytes.at(V.Bytes.drop(12n, bs), j), Some{b}, at_drop(12n, bs, j), said))}
 
 # Parts of a book
 # ===============

@@ -27,6 +27,7 @@ import ../../Naive/proofs/bytes.bend as By
 import ../../Prims/proofs/kit.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ./whole_bytes.bend as B
+import ../../../Shared/proofs/split.bend as Sz
 
 # Wholes of nf
 # ------------
@@ -146,20 +147,13 @@ type UB<-s: Bk.Term, -o: List<&2, Word(8n)>> is Data:
     ek: {Sd.Name.is_eq(k, Pg.Program.name.con()) == True{} : Bool}, eo: {o == Con{x, o1} : List<&2, Word(8n)>},
     hw: {Pg.Program.unword(8n, w) == Some{x} : Maybe<&2, Word(8n)>}, hr: {Pg.Program.unbytes(rest) == Some{o1} : Maybe<&2, List<&2, Word(8n)>>}}
 
-def get_or(-A: Data, m: Maybe<&2, A>, d: A) -> A:
-  match m:
-    case Some{y}:
-      y
-    case None{}:
-      d
-
 def ub.con(+k: List<&2, Word(8n)>, +w: Bk.Term, +rest: Bk.Term, +u: List<&2, Word(8n)>, -x: List<&2, Word(8n)>, ok: Bool, mw: Maybe<&2, Word(8n)>, mr: Maybe<&2, List<&2, Word(8n)>>,
   eok: {Bool.and(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(u, Pg.Program.name.unit())) == ok : Bool}, ew: {Pg.Program.unword(8n, w) == mw : Maybe<&2, Word(8n)>}, er: {Pg.Program.unbytes(rest) == mr : Maybe<&2, List<&2, Word(8n)>>},
   h: {Pg.Program.unbytes.con(ok, mw, mr) == Some{x} : Maybe<&2, List<&2, Word(8n)>>}) -> UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>:
   match ok mw mr:
     case True{} Some{+y} Some{+r}:
       UB.con{k, w, rest, u, y, r, {==}, K.and.l(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(u, Pg.Program.name.unit()), eok),
-        Equal.sym(List<&2, Word(8n)>, Con{y, r}, x, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, List<&2, Word(8n)>, m => get_or(List<&2, Word(8n)>, m, Nil{}), Some{Con{y, r}}, Some{x}, h)), ew, er}
+        Equal.sym(List<&2, Word(8n)>, Con{y, r}, x, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, List<&2, Word(8n)>, m => Sz.maybe((List<&2, Word(8n)>), m, m2 => (List<&2, Word(8n)>), Nil{}, y2 => y2), Some{Con{y, r}}, Some{x}, h)), ew, er}
     case True{} Some{_} None{}:
       K.ff(UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), mr, Some{x}, h))
     case True{} None{} _:
@@ -859,22 +853,14 @@ def uws(+p: Nat, s: Bk.Term, -x: Word(1n+p), h: {Pg.Program.unword(1n+p, s) == S
 type At1<-ds: List<&2, Bk.Def>, -q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -A: Bk.Term, -B: Bk.Term> is Data:
   At1{eq: {q == Bk.Quan.Q1{} : Bk.Quan}, pa: TD.TypedD<ds, Nil{}, a, A>, pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)>}
 
-def at1.same(+ds: List<&2, Bk.Def>, -q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +A: Bk.Term, +B: Bk.Term, +A1: Bk.Term, +B1: Bk.Term, pa: TD.TypedD<ds, Nil{}, a, A1>, pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B1, a)>, s: RC.SameSig<ds, q, A1, B1, Bk.Quan.Q1{}, A, B>) -> At1<ds, q, a, b, A, B>:
-  match s:
-    case RC.SameSig{eq, cA, cB}:
-      At1{eq, RW.at_conv(ds, a, A1, A, pa, cA), RW.at_conv(ds, b, Ev.Term.inst(B1, a), Ev.Term.inst(B, a), pb, TD.ConvD.subst(ds, B1, B, cB, Con{a, Nil{}}, 0n))}
-
 def at1.of(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, -b: Bk.Term, +T: Bk.Term, +A: Bk.Term, +B: Bk.Term, c: TD.ConvD<ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, x: RW.TupAt<ds, q, a, b, T>) -> At1<ds, q, a, b, A, B>:
   match x:
     case RW.TupAt{+A1, +B1, pa, pb, c1}:
-      at1.same(ds, q, a, b, A, B, A1, B1, pa, pb, RC.same_sig(ds, q, A1, B1, Bk.Quan.Q1{}, A, B, RC.conv(ds, Bk.Term.Sig{q, A1, B1}, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, TD.ConvD.sym(ds, T, Bk.Term.Sig{q, A1, B1}, c1), c)))
+      {\{RC.SameSig: eq => cA => cB => At1{eq, RW.at_conv(ds, a, A1, A, pa, cA), RW.at_conv(ds, b, Ev.Term.inst(B1, a), Ev.Term.inst(B, a), pb, TD.ConvD.subst(ds, B1, B, cB, Con{a, Nil{}}, 0n))}; \{}} : @s2: RC.SameSig<ds, q, A1, B1, Bk.Quan.Q1{}, A, B> -> At1<ds, q, a, b, A, B>}(RC.same_sig(ds, q, A1, B1, Bk.Quan.Q1{}, A, B, RC.conv(ds, Bk.Term.Sig{q, A1, B1}, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, TD.ConvD.sym(ds, T, Bk.Term.Sig{q, A1, B1}, c1), c)))
 
 # a pair typed at a type that converts with a pair type of Q1 is of Q1, with parts at its parts
 def at1(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +T: Bk.Term, +A: Bk.Term, +B: Bk.Term, pt: TD.TypedD<ds, Nil{}, Bk.Term.Tup{q, a, b}, T>, c: TD.ConvD<ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>) -> At1<ds, q, a, b, A, B>:
   at1.of(ds, q, a, b, T, A, B, c, RW.tup_at(ds, T, q, a, b, RG.gen(ds, Nil{}, Bk.Term.Tup{q, a, b}, T, pt, T, {==})))
-
-def fix_lab(+k: List<&2, Word(8n)>) -> Fix(Bk.Term.Lab{k}):
-  {==}
 
 def fix_tup(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, eq: {q == Bk.Quan.Q1{} : Bk.Quan}, ea: Fix(a), eb: Fix(b)) -> Fix(Bk.Term.Tup{q, a, b}):
   %Equal.sym(Bk.Quan, q, Bk.Quan.Q1{}, eq) : {B.Term.whole(By.nf(Bk.Term.Tup{_, a, b})) == By.nf(Bk.Term.Tup{_, a, b}) : Bk.Term}
@@ -886,7 +872,7 @@ def fix_eq(-w: Bk.Term, +t: Bk.Term, ex: {w == t : Bk.Term}, f: Fix(t)) -> Fix(w
   (%Equal.sym(Bk.Term, w, t, ex) : {B.Term.whole(By.nf(_)) == By.nf(_) : Bk.Term}; f)
 
 def fix_lab_eq(+a: Bk.Term, +k: List<&2, Word(8n)>, e: {B.Term.whole(By.nf(a)) == Bk.Term.Lab{k} : Bk.Term}) -> Fix(a):
-  fix_eq(a, Bk.Term.Lab{k}, lab_of(a, k, e), fix_lab(k))
+  fix_eq(a, Bk.Term.Lab{k}, lab_of(a, k, e), {==})
 
 # the type of the fields of a constructor is a pair type of Q1
 type Top<-T: Bk.Term> is Data:
@@ -907,25 +893,14 @@ def top.none(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(d
 def top(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +T: Bk.Term, +k: List<&2, Word(8n)>, h: {Sw.Type.none(Sw.Type.arm(bk, T, k)) == True{} : Bool}) -> Top<T>:
   top.none(Sw.Type.arm(bk, T, k), ds, live, bk, sub, T, k, {==}, h)
 
-def at1.eq(-ds: List<&2, Bk.Def>, -q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -A: Bk.Term, -B: Bk.Term, x: At1<ds, q, a, b, A, B>) -> {q == Bk.Quan.Q1{} : Bk.Quan}:
-  match x:
-    case At1{eq, _, _}:
-      eq
-
 # a pair typed at T, a pair type of Q1, is of Q1
 def q1_top(+ds: List<&2, Bk.Def>, +T: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, pt: TD.TypedD<ds, Nil{}, Bk.Term.Tup{q, a, b}, T>, x: Top<T>) -> {q == Bk.Quan.Q1{} : Bk.Quan}:
   match x:
     case Top{+A, +B, eT}:
-      at1.eq(ds, q, a, b, A, B, at1(ds, q, a, b, T, A, B, pt, RW.eq_conv(ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT)))
-
-# a pair typed at a type that converts with a pair type of Q1 is fixed where its parts are
-def pair_fix.at(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, -A: Bk.Term, -B: Bk.Term, x: At1<ds, q, a, b, A, B>, ka: @pa: TD.TypedD<ds, Nil{}, a, A> -> Fix(a), kb: @pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)> -> Fix(b)) -> Fix(Bk.Term.Tup{q, a, b}):
-  match x:
-    case At1{eq, pa, pb}:
-      fix_tup(q, a, b, eq, ka(pa), kb(pb))
+      {\{At1: eq => _ => _ => eq; \{}} : @x2: At1<ds, q, a, b, A, B> -> {q == Bk.Quan.Q1{} : Bk.Quan}}(at1(ds, q, a, b, T, A, B, pt, RW.eq_conv(ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT)))
 
 def pair_fix(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +T: Bk.Term, +A: Bk.Term, +B: Bk.Term, pt: TD.TypedD<ds, Nil{}, Bk.Term.Tup{q, a, b}, T>, c: TD.ConvD<ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, ka: @pa: TD.TypedD<ds, Nil{}, a, A> -> Fix(a), kb: @pb: TD.TypedD<ds, Nil{}, b, Ev.Term.inst(B, a)> -> Fix(b)) -> Fix(Bk.Term.Tup{q, a, b}):
-  pair_fix.at(ds, q, a, b, A, B, at1(ds, q, a, b, T, A, B, pt, c), ka, kb)
+  {\{At1: eq => pa2 => pb2 => fix_tup(q, a, b, eq, ka(pa2), kb(pb2)); \{}} : @x2: At1<ds, q, a, b, A, B> -> Fix(Bk.Term.Tup{q, a, b})}(at1(ds, q, a, b, T, A, B, pt, c))
 
 # the label a, read as the name k, which is the name j
 def lab_is(+a: Bk.Term, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, e: {B.Term.whole(By.nf(a)) == Bk.Term.Lab{k} : Bk.Term}, ek: {Sd.Name.is_eq(k, j) == True{} : Bool}) -> {Bk.Term.Lab{j} == a : Bk.Term}:
@@ -935,54 +910,8 @@ def lab_is(+a: Bk.Term, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, e: {B.Te
 def at_closed(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +t: Bk.Term, +G: Bk.Term, +f: Bk.Term, kG: {Th.Term.is_closed(G, 0n) == True{} : Bool}, p: TD.TypedD<ds, Nil{}, t, Ev.Term.inst(G, f)>) -> TD.TypedD<ds, Nil{}, t, Sw.Type.form(bk, G)>:
   RW.at_conv(ds, t, G, Sw.Type.form(bk, G), (%Equal.sym(Bk.Term, G, Ev.Term.subst(G, Con{f, Nil{}}, 0n), MS.closed_any(G, Con{f, Nil{}}, 0n, kG)) : TD.TypedD<ds, Nil{}, t, _>; p), SM.form(ds, live, bk, sub, G))
 
-# Words
-# -----
-
-def word0.tup(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, hT: {Sw.Type.none(Sw.Type.arm(bk, T, Pg.Program.name.wnil())) == True{} : Bool}, +k: List<&2, Word(8n)>, +u: List<&2, Word(8n)>, z: TupOf<w, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}>) -> Fix(w):
-  match z:
-    case TupOf{+q0, +a, +b, +ex, _, ea, eb}:
-      fix_eq(w, Bk.Term.Tup{q0, a, b}, ex, fix_tup(q0, a, b, q1_top(ds, T, q0, a, b, (%ex : TD.TypedD<ds, Nil{}, _, T>; pw), top(ds, live, bk, sub, T, Pg.Program.name.wnil(), hT)), fix_lab_eq(a, k, ea), fix_lab_eq(b, u, eb)))
-
-def word0.of(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, hT: {Sw.Type.none(Sw.Type.arm(bk, T, Pg.Program.name.wnil())) == True{} : Bool}, y: UW0<B.Term.whole(By.nf(w))>) -> Fix(w):
-  match y:
-    case UW0{+k, +u, e}:
-      word0.tup(ds, live, bk, sub, w, T, pw, hT, k, u, tup_of(w, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}, e))
-
 def WordRec(p: Nat, ds: List<&2, Bk.Def>, bk: List<&2, Bk.Def>) -> Type:
   @+w0: Bk.Term -> @+T0: Bk.Term -> @pw0: TD.TypedD<ds, Nil{}, w0, T0> -> @hT0: {Sw.Word.is_type(p, bk, T0) == True{} : Bool} -> @x1: Word(p) -> @h1: {Pg.Program.unword(p, B.Term.whole(By.nf(w0))) == Some{x1} : Maybe<&2, Word(p)>} -> Fix(w0)
-
-def words.s3(+p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, +F: Bk.Term, +G: Bk.Term,
-  hb: {Sw.Bit.is_type(bk, Sw.Type.form(bk, F)) == True{} : Bool}, hr: {Sw.Word.is_type(p, bk, Sw.Type.form(bk, G)) == True{} : Bool},
-  +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +E: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cB: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{Pg.Program.name.wcon()}), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>, cC: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}>, +kG: {Th.Term.is_closed(G, 0n) == True{} : Bool},
-  +k: List<&2, Word(8n)>, +bt: List<&2, Word(8n)>, +u1: List<&2, Word(8n)>, +w1: Bk.Term, +u2: List<&2, Word(8n)>, +ek: {Sd.Name.is_eq(k, Pg.Program.name.wcon()) == True{} : Bool}, +x1: Word(p), hw: {Pg.Program.unword(p, w1) == Some{x1} : Maybe<&2, Word(p)>},
-  +q1: Bk.Quan, +a1: Bk.Term, +r1: Bk.Term, +ex1: {w == Bk.Term.Tup{q1, a1, r1} : Bk.Term}, +ea1: {B.Term.whole(By.nf(a1)) == Bk.Term.Lab{k} : Bk.Term},
-  +q2: Bk.Quan, +c1: Bk.Term, +c2: Bk.Term, +ex2: {r1 == Bk.Term.Tup{q2, c1, c2} : Bk.Term},
-  z3: TupOf<c1, Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}>, z4: TupOf<c2, Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}>, rec: WordRec(p, ds, bk)) -> Fix(w):
-  match z3 z4:
-    case TupOf{+q3, +d1, +d2, +ex3, _, ed1, ed2} TupOf{+q4, +w0, +d3, +ex4, _, +ew0, ed3}:
-      fix_eq(w, Bk.Term.Tup{q1, a1, r1}, ex1, pair_fix(ds, q1, a1, r1, T, A, B, (%ex1 : TD.TypedD<ds, Nil{}, _, T>; pw), RW.eq_conv(ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT),
-        pa => fix_lab_eq(a1, k, ea1),
-        pr => fix_eq(r1, Bk.Term.Tup{q2, c1, c2}, ex2, pair_fix(ds, q2, c1, c2, Ev.Term.inst(B, a1), F, C, (%ex2 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(B, a1)>; pr),
-          (%lab_is(a1, k, Pg.Program.name.wcon(), ea1, ek) : TD.ConvD<ds, Ev.Term.inst(B, _), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>; cB),
-          pc1 => fix_eq(c1, Bk.Term.Tup{q3, d1, d2}, ex3, fix_tup(q3, d1, d2,
-            q1_top(ds, Sw.Type.form(bk, F), q3, d1, d2, RW.at_conv(ds, Bk.Term.Tup{q3, d1, d2}, F, Sw.Type.form(bk, F), (%ex3 : TD.TypedD<ds, Nil{}, _, F>; pc1), SM.form(ds, live, bk, sub, F)),
-              top(ds, live, bk, sub, Sw.Type.form(bk, F), Pg.Program.name.true(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, Sw.Type.form(bk, F), Pg.Program.name.true())), Sw.Type.none(Sw.Type.arm(bk, Sw.Type.form(bk, F), Pg.Program.name.false())), hb))),
-            fix_lab_eq(d1, bt, ed1), fix_lab_eq(d2, u1, ed2))),
-          pc2 => fix_eq(c2, Bk.Term.Tup{q4, w0, d3}, ex4, pair_fix(ds, q4, w0, d3, Ev.Term.inst(C, c1), Ev.Term.inst(G, c1), Ev.Term.subst(E, Con{c1, Nil{}}, 1n), (%ex4 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(C, c1)>; pc2),
-            TD.ConvD.subst(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, cC, Con{c1, Nil{}}, 0n),
-            pw0 => rec(w0, Sw.Type.form(bk, G), at_closed(ds, live, bk, sub, w0, G, c1, kG, pw0), hr, x1, (%Equal.sym(Bk.Term, B.Term.whole(By.nf(w0)), w1, ew0) : {Pg.Program.unword(p, _) == Some{x1} : Maybe<&2, Word(p)>}; hw)),
-            pd => fix_lab_eq(d3, u2, ed3)))))))
-
-def words.s2(+p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, +F: Bk.Term, +G: Bk.Term,
-  hb: {Sw.Bit.is_type(bk, Sw.Type.form(bk, F)) == True{} : Bool}, hr: {Sw.Word.is_type(p, bk, Sw.Type.form(bk, G)) == True{} : Bool},
-  +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +E: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cB: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{Pg.Program.name.wcon()}), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>, cC: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}>, +kG: {Th.Term.is_closed(G, 0n) == True{} : Bool},
-  +k: List<&2, Word(8n)>, +bt: List<&2, Word(8n)>, +u1: List<&2, Word(8n)>, +w1: Bk.Term, +u2: List<&2, Word(8n)>, +ek: {Sd.Name.is_eq(k, Pg.Program.name.wcon()) == True{} : Bool}, +x1: Word(p), hw: {Pg.Program.unword(p, w1) == Some{x1} : Maybe<&2, Word(p)>},
-  +q1: Bk.Quan, +a1: Bk.Term, +r1: Bk.Term, +ex1: {w == Bk.Term.Tup{q1, a1, r1} : Bk.Term}, +ea1: {B.Term.whole(By.nf(a1)) == Bk.Term.Lab{k} : Bk.Term},
-  z2: TupOf<r1, Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}>, rec: WordRec(p, ds, bk)) -> Fix(w):
-  match z2:
-    case TupOf{+q2, +c1, +c2, +ex2, _, ec1, ec2}:
-      words.s3(p, ds, live, bk, sub, w, T, pw, F, G, hb, hr, A, B, C, E, eT, cB, cC, kG, k, bt, u1, w1, u2, ek, x1, hw, q1, a1, r1, ex1, ea1, q2, c1, c2, ex2,
-        tup_of(c1, Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}, ec1), tup_of(c2, Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}, ec2), rec)
 
 def words.s1(+p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, +F: Bk.Term, +G: Bk.Term,
   hb: {Sw.Bit.is_type(bk, Sw.Type.form(bk, F)) == True{} : Bool}, hr: {Sw.Word.is_type(p, bk, Sw.Type.form(bk, G)) == True{} : Bool},
@@ -990,8 +919,7 @@ def words.s1(+p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True
   z1: TupOf<w, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}}>, x: SM.Pair2<ds, T, Pg.Program.name.wcon(), F, G>, rec: WordRec(p, ds, bk)) -> Fix(w):
   match z1 x:
     case TupOf{+q1, +a1, +r1, +ex1, _, +ea1, er1} SM.Pair2{+A, +B, +C, +E, eT, _, cB, cC, _, +kG, _}:
-      words.s2(p, ds, live, bk, sub, w, T, pw, F, G, hb, hr, A, B, C, E, eT, cB, cC, kG, k, bt, u1, w1, u2, ek, x1, hw, q1, a1, r1, ex1, ea1,
-        tup_of(r1, Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}, er1), rec)
+      {\{TupOf: +q2 => +c1 => +c2 => +ex2 => _ => ec1 => ec2 => {\{TupOf: +q3 => +d1 => +d2 => +ex3 => _ => ed1 => ed2 => \{TupOf: +q4 => +w0 => +d3 => +ex4 => _ => +ew0 => ed3 => fix_eq(w, Bk.Term.Tup{q1, a1, r1}, ex1, pair_fix(ds, q1, a1, r1, T, A, B, (%ex1 : TD.TypedD<ds, Nil{}, _, T>; pw), RW.eq_conv(ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT), pa => fix_lab_eq(a1, k, ea1), pr => fix_eq(r1, Bk.Term.Tup{q2, c1, c2}, ex2, pair_fix(ds, q2, c1, c2, Ev.Term.inst(B, a1), F, C, (%ex2 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(B, a1)>; pr), (%lab_is(a1, k, Pg.Program.name.wcon(), ea1, ek) : TD.ConvD<ds, Ev.Term.inst(B, _), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>; cB), pc1 => fix_eq(c1, Bk.Term.Tup{q3, d1, d2}, ex3, fix_tup(q3, d1, d2, q1_top(ds, Sw.Type.form(bk, F), q3, d1, d2, RW.at_conv(ds, Bk.Term.Tup{q3, d1, d2}, F, Sw.Type.form(bk, F), (%ex3 : TD.TypedD<ds, Nil{}, _, F>; pc1), SM.form(ds, live, bk, sub, F)), top(ds, live, bk, sub, Sw.Type.form(bk, F), Pg.Program.name.true(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, Sw.Type.form(bk, F), Pg.Program.name.true())), Sw.Type.none(Sw.Type.arm(bk, Sw.Type.form(bk, F), Pg.Program.name.false())), hb))), fix_lab_eq(d1, bt, ed1), fix_lab_eq(d2, u1, ed2))), pc2 => fix_eq(c2, Bk.Term.Tup{q4, w0, d3}, ex4, pair_fix(ds, q4, w0, d3, Ev.Term.inst(C, c1), Ev.Term.inst(G, c1), Ev.Term.subst(E, Con{c1, Nil{}}, 1n), (%ex4 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(C, c1)>; pc2), TD.ConvD.subst(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, cC, Con{c1, Nil{}}, 0n), pw0 => rec(w0, Sw.Type.form(bk, G), at_closed(ds, live, bk, sub, w0, G, c1, kG, pw0), hr, x1, (%Equal.sym(Bk.Term, B.Term.whole(By.nf(w0)), w1, ew0) : {Pg.Program.unword(p, _) == Some{x1} : Maybe<&2, Word(p)>}; hw)), pd => fix_lab_eq(d3, u2, ed3))))))); \{}}; \{}} : @z32: TupOf<c1, Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}> -> @z42: TupOf<c2, Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}> -> Fix(w)}(tup_of(c1, Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}, ec1), tup_of(c2, Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}, ec2)); \{}} : @z22: TupOf<r1, Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}> -> Fix(w)}(tup_of(r1, Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}, er1))
 
 def words.two(xm: Maybe<&2, Sw.Two>, +p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>,
   ex: {Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())) == xm : Maybe<&2, Sw.Two>}, hb: {Sw.Word.bit(bk, xm) == True{} : Bool}, hr: {Sw.Word.is_type(p, bk, Sw.Word.rest(bk, xm)) == True{} : Bool},
@@ -1003,66 +931,19 @@ def words.two(xm: Maybe<&2, Sw.Two>, +p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.
     case Some{Sw.Two{+F, +G}}:
       words.s1(p, ds, live, bk, sub, w, T, pw, F, G, hb, hr, k, bt, u1, w1, u2, ek, x1, hw, z1, SM.pair2(ds, live, bk, sub, T, Pg.Program.name.wcon(), F, G, ex), rec)
 
-def words.of(+p: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, +hT: {Sw.Word.is_type(1n+p, bk, T) == True{} : Bool}, y: UWS<p, B.Term.whole(By.nf(w))>, rec: WordRec(p, ds, bk)) -> Fix(w):
-  match y:
-    case UWS{+k, +bt, +u1, +w1, +u2, e, +ek, +x1, hw}:
-      words.two(Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())), p, ds, live, bk, sub, w, T, pw, {==},
-        K.and.l(Sw.Word.bit(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon()))), Sw.Word.is_type(p, bk, Sw.Word.rest(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())))), hT),
-        K.and.r(Sw.Word.bit(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon()))), Sw.Word.is_type(p, bk, Sw.Word.rest(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())))), hT),
-        k, bt, u1, w1, u2, ek, x1, hw,
-        tup_of(w, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}}, e), rec)
-
 # a word typed at a type that Sw.Word.is_type passes is read, where its whole is, unchanged
-def word_fix(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, hT: {Sw.Word.is_type(n, bk, T) == True{} : Bool}, -x: Word(n), h: {Pg.Program.unword(n, B.Term.whole(By.nf(w))) == Some{x} : Maybe<&2, Word(n)>}) -> Fix(w):
+def word_fix(n: Nat, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +w: Bk.Term, +T: Bk.Term, pw: TD.TypedD<ds, Nil{}, w, T>, +hT: {Sw.Word.is_type(n, bk, T) == True{} : Bool}, -x: Word(n), h: {Pg.Program.unword(n, B.Term.whole(By.nf(w))) == Some{x} : Maybe<&2, Word(n)>}) -> Fix(w):
   match n:
     case 0n:
-      word0.of(ds, live, bk, sub, w, T, pw, hT, uw0(B.Term.whole(By.nf(w)), x, h))
+      {\{UW0: +k => +u => e => {\{TupOf: +q0 => +a => +b => +ex => _ => ea => eb => fix_eq(w, Bk.Term.Tup{q0, a, b}, ex, fix_tup(q0, a, b, q1_top(ds, T, q0, a, b, (%ex : TD.TypedD<ds, Nil{}, _, T>; pw), top(ds, live, bk, sub, T, Pg.Program.name.wnil(), hT)), fix_lab_eq(a, k, ea), fix_lab_eq(b, u, eb))); \{}} : @z2: TupOf<w, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}> -> Fix(w)}(tup_of(w, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{u}, e)); \{}} : @y2: UW0<B.Term.whole(By.nf(w))> -> Fix(w)}(uw0(B.Term.whole(By.nf(w)), x, h))
     case 1n++p:
-      words.of(p, ds, live, bk, sub, w, T, pw, hT, uws(p, B.Term.whole(By.nf(w)), x, h), w0 => T0 => pw0 => hT0 => x1 => h1 => word_fix(p, ds, live, bk, sub, w0, T0, pw0, hT0, x1, h1))
-
-# Bytes
-# -----
-
-def nil_fix.tup(+ds: List<&2, Bk.Def>, +u: Bk.Term, +T: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, T>, x: Top<T>, +k: List<&2, Word(8n)>, +ulab: List<&2, Word(8n)>, z: TupOf<u, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{ulab}>) -> Fix(u):
-  match z:
-    case TupOf{+q0, +a, +b, +ex, _, ea, eb}:
-      fix_eq(u, Bk.Term.Tup{q0, a, b}, ex, fix_tup(q0, a, b, q1_top(ds, T, q0, a, b, (%ex : TD.TypedD<ds, Nil{}, _, T>; pu), x), fix_lab_eq(a, k, ea), fix_lab_eq(b, ulab, eb)))
+      {\{UWS: +k2 => +bt => +u1 => +w1 => +u2 => e2 => +ek => +x12 => hw => words.two(Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())), p, ds, live, bk, sub, w, T, pw, {==}, K.and.l(Sw.Word.bit(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon()))), Sw.Word.is_type(p, bk, Sw.Word.rest(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())))), hT), K.and.r(Sw.Word.bit(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon()))), Sw.Word.is_type(p, bk, Sw.Word.rest(bk, Sw.Type.two(bk, Sw.Type.arm(bk, T, Pg.Program.name.wcon())))), hT), k2, bt, u1, w1, u2, ek, x12, hw, tup_of(w, Bk.Quan.Q1{}, Bk.Term.Lab{k2}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w1, Bk.Term.Lab{u2}}}, e2), w0 => T0 => pw0 => hT0 => x1 => h1 => word_fix(p, ds, live, bk, sub, w0, T0, pw0, hT0, x1, h1)); \{}} : @y3: UWS<p, B.Term.whole(By.nf(w))> -> Fix(w)}(uws(p, B.Term.whole(By.nf(w)), x, h))
 
 def nil_fix(+ds: List<&2, Bk.Def>, +u: Bk.Term, +T: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, T>, x: Top<T>, +k: List<&2, Word(8n)>, +ulab: List<&2, Word(8n)>, e: {B.Term.whole(By.nf(u)) == Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{ulab}} : Bk.Term}) -> Fix(u):
-  nil_fix.tup(ds, u, T, pu, x, k, ulab, tup_of(u, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{ulab}, e))
+  {\{TupOf: +q0 => +a => +b => +ex => _ => ea => eb => fix_eq(u, Bk.Term.Tup{q0, a, b}, ex, fix_tup(q0, a, b, q1_top(ds, T, q0, a, b, (%ex : TD.TypedD<ds, Nil{}, _, T>; pu), x), fix_lab_eq(a, k, ea), fix_lab_eq(b, ulab, eb))); \{}} : @z2: TupOf<u, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{ulab}> -> Fix(u)}(tup_of(u, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Lab{ulab}, e))
 
 def BytesRec(o1: List<&2, Word(8n)>, ds: List<&2, Bk.Def>, bk: List<&2, Bk.Def>) -> Type:
   @+u0: Bk.Term -> @+D0: Bk.Term -> @pu0: TD.TypedD<ds, Nil{}, u0, D0> -> @hD0: {Sw.Bytes.is_type(bk, D0) == True{} : Bool} -> @h0: {Pg.Program.unbytes(B.Term.whole(By.nf(u0))) == Some{o1} : Maybe<&2, List<&2, Word(8n)>>} -> Fix(u0)
-
-def con_fix.s3(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +T: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, T>, +F: Bk.Term, +G: Bk.Term,
-  hwF: {Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)) == True{} : Bool}, hbG: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)) == True{} : Bool},
-  +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +E: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cB: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{Pg.Program.name.con()}), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>, cC: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}>, +kG: {Th.Term.is_closed(G, 0n) == True{} : Bool},
-  +k: List<&2, Word(8n)>, +w: Bk.Term, +rest: Bk.Term, +ulab: List<&2, Word(8n)>, +x8: Word(8n), +o1: List<&2, Word(8n)>, +ek: {Sd.Name.is_eq(k, Pg.Program.name.con()) == True{} : Bool}, hw: {Pg.Program.unword(8n, w) == Some{x8} : Maybe<&2, Word(8n)>}, hr: {Pg.Program.unbytes(rest) == Some{o1} : Maybe<&2, List<&2, Word(8n)>>},
-  +q1: Bk.Quan, +a1: Bk.Term, +r1: Bk.Term, +ex1: {u == Bk.Term.Tup{q1, a1, r1} : Bk.Term}, +ea1: {B.Term.whole(By.nf(a1)) == Bk.Term.Lab{k} : Bk.Term},
-  +q2: Bk.Quan, +w0: Bk.Term, +c2: Bk.Term, +ex2: {r1 == Bk.Term.Tup{q2, w0, c2} : Bk.Term}, +ew0: {B.Term.whole(By.nf(w0)) == w : Bk.Term},
-  z3: TupOf<c2, Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}>, rec: BytesRec(o1, ds, bk)) -> Fix(u):
-  match z3:
-    case TupOf{+q3, +rest0, +d3, +ex3, _, +erest0, ed3}:
-      fix_eq(u, Bk.Term.Tup{q1, a1, r1}, ex1, pair_fix(ds, q1, a1, r1, T, A, B, (%ex1 : TD.TypedD<ds, Nil{}, _, T>; pu), RW.eq_conv(ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT),
-        pa => fix_lab_eq(a1, k, ea1),
-        pr => fix_eq(r1, Bk.Term.Tup{q2, w0, c2}, ex2, pair_fix(ds, q2, w0, c2, Ev.Term.inst(B, a1), F, C, (%ex2 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(B, a1)>; pr),
-          (%lab_is(a1, k, Pg.Program.name.con(), ea1, ek) : TD.ConvD<ds, Ev.Term.inst(B, _), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>; cB),
-          pw0 => word_fix(8n, ds, live, bk, sub, w0, Sw.Type.form(bk, F), RW.at_conv(ds, w0, F, Sw.Type.form(bk, F), pw0, SM.form(ds, live, bk, sub, F)), hwF, x8, (%Equal.sym(Bk.Term, B.Term.whole(By.nf(w0)), w, ew0) : {Pg.Program.unword(8n, _) == Some{x8} : Maybe<&2, Word(8n)>}; hw)),
-          pc2 => fix_eq(c2, Bk.Term.Tup{q3, rest0, d3}, ex3, pair_fix(ds, q3, rest0, d3, Ev.Term.inst(C, w0), Ev.Term.inst(G, w0), Ev.Term.subst(E, Con{w0, Nil{}}, 1n), (%ex3 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(C, w0)>; pc2),
-            TD.ConvD.subst(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, cC, Con{w0, Nil{}}, 0n),
-            prest0 => rec(rest0, Sw.Type.form(bk, G), at_closed(ds, live, bk, sub, rest0, G, w0, kG, prest0), hbG, (%Equal.sym(Bk.Term, B.Term.whole(By.nf(rest0)), rest, erest0) : {Pg.Program.unbytes(_) == Some{o1} : Maybe<&2, List<&2, Word(8n)>>}; hr)),
-            pd3 => fix_lab_eq(d3, ulab, ed3)))))))
-
-def con_fix.s2(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +T: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, T>, +F: Bk.Term, +G: Bk.Term,
-  hwF: {Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)) == True{} : Bool}, hbG: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)) == True{} : Bool},
-  +A: Bk.Term, +B: Bk.Term, +C: Bk.Term, +E: Bk.Term, eT: {T == Bk.Term.Sig{Bk.Quan.Q1{}, A, B} : Bk.Term}, cB: TD.ConvD<ds, Ev.Term.inst(B, Bk.Term.Lab{Pg.Program.name.con()}), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>, cC: TD.ConvD<ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}>, +kG: {Th.Term.is_closed(G, 0n) == True{} : Bool},
-  +k: List<&2, Word(8n)>, +w: Bk.Term, +rest: Bk.Term, +ulab: List<&2, Word(8n)>, +x8: Word(8n), +o1: List<&2, Word(8n)>, +ek: {Sd.Name.is_eq(k, Pg.Program.name.con()) == True{} : Bool}, hw: {Pg.Program.unword(8n, w) == Some{x8} : Maybe<&2, Word(8n)>}, hr: {Pg.Program.unbytes(rest) == Some{o1} : Maybe<&2, List<&2, Word(8n)>>},
-  +q1: Bk.Quan, +a1: Bk.Term, +r1: Bk.Term, +ex1: {u == Bk.Term.Tup{q1, a1, r1} : Bk.Term}, +ea1: {B.Term.whole(By.nf(a1)) == Bk.Term.Lab{k} : Bk.Term},
-  z2: TupOf<r1, Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}}>, rec: BytesRec(o1, ds, bk)) -> Fix(u):
-  match z2:
-    case TupOf{+q2, +w0, +c2, +ex2, _, +ew0, ec2}:
-      con_fix.s3(ds, live, bk, sub, u, T, pu, F, G, hwF, hbG, A, B, C, E, eT, cB, cC, kG, k, w, rest, ulab, x8, o1, ek, hw, hr, q1, a1, r1, ex1, ea1, q2, w0, c2, ex2, ew0,
-        tup_of(c2, Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}, ec2), rec)
 
 def con_fix.s1(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +T: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, T>, +F: Bk.Term, +G: Bk.Term,
   hwF: {Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)) == True{} : Bool}, hbG: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)) == True{} : Bool},
@@ -1070,8 +951,7 @@ def con_fix.s1(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bo
   z1: TupOf<u, Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}}}>, x: SM.Pair2<ds, T, Pg.Program.name.con(), F, G>, rec: BytesRec(o1, ds, bk)) -> Fix(u):
   match z1 x:
     case TupOf{+q1, +a1, +r1, +ex1, _, +ea1, er1} SM.Pair2{+A, +B, +C, +E, eT, _, cB, cC, _, +kG, _}:
-      con_fix.s2(ds, live, bk, sub, u, T, pu, F, G, hwF, hbG, A, B, C, E, eT, cB, cC, kG, k, w, rest, ulab, x8, o1, ek, hw, hr, q1, a1, r1, ex1, ea1,
-        tup_of(r1, Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}}, er1), rec)
+      {\{TupOf: +q2 => +w0 => +c2 => +ex2 => _ => +ew0 => ec2 => {\{TupOf: +q3 => +rest0 => +d3 => +ex3 => _ => +erest0 => ed3 => fix_eq(u, Bk.Term.Tup{q1, a1, r1}, ex1, pair_fix(ds, q1, a1, r1, T, A, B, (%ex1 : TD.TypedD<ds, Nil{}, _, T>; pu), RW.eq_conv(ds, T, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}, eT), pa => fix_lab_eq(a1, k, ea1), pr => fix_eq(r1, Bk.Term.Tup{q2, w0, c2}, ex2, pair_fix(ds, q2, w0, c2, Ev.Term.inst(B, a1), F, C, (%ex2 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(B, a1)>; pr), (%lab_is(a1, k, Pg.Program.name.con(), ea1, ek) : TD.ConvD<ds, Ev.Term.inst(B, _), Bk.Term.Sig{Bk.Quan.Q1{}, F, C}>; cB), pw0 => word_fix(8n, ds, live, bk, sub, w0, Sw.Type.form(bk, F), RW.at_conv(ds, w0, F, Sw.Type.form(bk, F), pw0, SM.form(ds, live, bk, sub, F)), hwF, x8, (%Equal.sym(Bk.Term, B.Term.whole(By.nf(w0)), w, ew0) : {Pg.Program.unword(8n, _) == Some{x8} : Maybe<&2, Word(8n)>}; hw)), pc2 => fix_eq(c2, Bk.Term.Tup{q3, rest0, d3}, ex3, pair_fix(ds, q3, rest0, d3, Ev.Term.inst(C, w0), Ev.Term.inst(G, w0), Ev.Term.subst(E, Con{w0, Nil{}}, 1n), (%ex3 : TD.TypedD<ds, Nil{}, _, Ev.Term.inst(C, w0)>; pc2), TD.ConvD.subst(ds, C, Bk.Term.Sig{Bk.Quan.Q1{}, G, E}, cC, Con{w0, Nil{}}, 0n), prest0 => rec(rest0, Sw.Type.form(bk, G), at_closed(ds, live, bk, sub, rest0, G, w0, kG, prest0), hbG, (%Equal.sym(Bk.Term, B.Term.whole(By.nf(rest0)), rest, erest0) : {Pg.Program.unbytes(_) == Some{o1} : Maybe<&2, List<&2, Word(8n)>>}; hr)), pd3 => fix_lab_eq(d3, ulab, ed3))))))); \{}} : @z32: TupOf<c2, Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}> -> Fix(u)}(tup_of(c2, Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}, ec2)); \{}} : @z22: TupOf<r1, Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}}> -> Fix(u)}(tup_of(r1, Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{ulab}}, er1))
 
 def con_fix(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +T: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, T>, +F: Bk.Term, +G: Bk.Term,
   hwF: {Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)) == True{} : Bool}, hbG: {Sw.Bytes.is_type(bk, Sw.Type.form(bk, G)) == True{} : Bool},
@@ -1111,28 +991,11 @@ def bytes.two(xm: Maybe<&2, Sw.Two>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_l
         (%Equal.sym(Bk.Term, Sw.Type.form(bk, G), D, Smp.term.eq(Sw.Type.form(bk, G), D, K.and.r(Sw.Word.is_type(8n, bk, Sw.Type.form(bk, F)), Smi.Term.same(Sw.Type.form(bk, G), D), hc))) : {Sw.Bytes.is_type(bk, _) == True{} : Bool}; hD),
         k, w, rest, ulab, x8, o1, e, ek, hw, hr, SM.pair2(ds, live, bk, sub, D, Pg.Program.name.con(), F, G, ex), rec)
 
-def bytes.of_nil(+ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +D: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, D>, +hD: {Sw.Bytes.is_type(bk, D) == True{} : Bool}, y: UB<B.Term.whole(By.nf(u)), Nil{}>) -> Fix(u):
-  match y:
-    case UB.nil{+k, +ulab, e}:
-      nil_fix(ds, u, D, pu, top(ds, live, bk, sub, D, Pg.Program.name.nil(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), hD)), k, ulab, e)
-    case UB.con{_, _, _, _, +x8, +o1, _, _, eo, _, _}:
-      K.ff(Fix(u), Equal.cong(List<&2, Word(8n)>, Bool, xs => list_is_con(Word(8n), xs), Nil{}, Con{x8, o1}, eo))
-
-def bytes.of_con(+x0: Word(8n), +o0: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +D: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, D>, +hD: {Sw.Bytes.is_type(bk, D) == True{} : Bool}, y: UB<B.Term.whole(By.nf(u)), Con{x0, o0}>, rec: BytesRec(o0, ds, bk)) -> Fix(u):
-  match y:
-    case UB.nil{+k, +ulab, e}:
-      nil_fix(ds, u, D, pu, top(ds, live, bk, sub, D, Pg.Program.name.nil(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), hD)), k, ulab, e)
-    case UB.con{+k, +w, +rest, +ulab, +x8, +o1, e, +ek, eo, hw, hr}:
-      bytes.two(Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), ds, live, bk, sub, u, D, pu, hD, {==},
-        K.and.r(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), hD),
-        k, w, rest, ulab, x8, o1, e, ek, hw, hr,
-        (%Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, xs => list_tail(Word(8n), xs), Con{x0, o0}, Con{x8, o1}, eo) : BytesRec(_, ds, bk); rec))
-
 # bytes typed at a type that Sw.Bytes.is_type passes are read, where their whole is, unchanged
 def bytes_fix(o: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +D: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, D>, +hD: {Sw.Bytes.is_type(bk, D) == True{} : Bool}, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> Fix(u):
   match o:
     case Nil{}:
-      bytes.of_nil(ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), o, h))
+      {\{UB.nil: +k => +ulab => e => nil_fix(ds, u, D, pu, top(ds, live, bk, sub, D, Pg.Program.name.nil(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), hD)), k, ulab, e); \{UB.con: _ => _ => _ => _ => +x8 => +o1 => _ => _ => eo => _ => _ => K.ff(Fix(u), Equal.cong(List<&2, Word(8n)>, Bool, xs => list_is_con(Word(8n), xs), Nil{}, Con{x8, o1}, eo)); \{}}} : @y2: UB<B.Term.whole(By.nf(u)), Nil{}> -> Fix(u)}(ub(B.Term.whole(By.nf(u)), o, h))
     case Con{+x0, +o0}:
-      bytes.of_con(x0, o0, ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), o, h), u0 => D0 => pu0 => hD0 => h0 => bytes_fix(o0, ds, live, bk, sub, u0, D0, pu0, hD0, h0))
+      {\{UB.nil: +k2 => +ulab2 => e2 => nil_fix(ds, u, D, pu, top(ds, live, bk, sub, D, Pg.Program.name.nil(), K.and.l(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), hD)), k2, ulab2, e2); \{UB.con: +k2 => +w => +rest => +ulab2 => +x82 => +o12 => e2 => +ek => eo2 => hw => hr => bytes.two(Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), ds, live, bk, sub, u, D, pu, hD, {==}, K.and.r(Sw.Type.none(Sw.Type.arm(bk, D, Pg.Program.name.nil())), Sw.Bytes.con(bk, Sw.Type.two(bk, Sw.Type.arm(bk, D, Pg.Program.name.con())), D), hD), k2, w, rest, ulab2, x82, o12, e2, ek, hw, hr, (%Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, xs2 => list_tail(Word(8n), xs2), Con{x0, o0}, Con{x82, o12}, eo2) : BytesRec(_, ds, bk); (u0 => D0 => pu0 => hD0 => h0 => bytes_fix(o0, ds, live, bk, sub, u0, D0, pu0, hD0, h0)))); \{}}} : @y3: UB<B.Term.whole(By.nf(u)), Con{x0, o0}> -> Fix(u)}(ub(B.Term.whole(By.nf(u)), o, h))
 

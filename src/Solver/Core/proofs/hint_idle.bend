@@ -31,6 +31,7 @@ import ./solver_rows.bend as Rw
 import ./solver_out.bend as O
 import ./solver_page.bend as P
 import ../../../Shared/proofs/u32.bend as U321
+import ../../../Shared/proofs/split.bend as By
 
 # The work ends when nothing is wanted, or with no fuel
 # =====================================================
@@ -54,11 +55,6 @@ def Ends(w: V.Work, +open: Names(), +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>,
     case V.Work.run{_, _}:
       Unit
 
-def taken_ends(x: V.Taken, -world: List<&2, Bk.Term>, -at: Sh.Shelf, -ps: List<&2, V.Part>, -ones: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -g: Nm.Trie<V.Glance>, -open: Names(), -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: Sm.Qs()) -> Ends(V.Work.taken(x, world, at, ps, ones, fs, g), open, names, over, qs):
-  match x:
-    case V.Taken{_, _}:
-      Unit{}
-
 def want_ends(ws: Wants(), +i: D.Instance, +over: Nm.Trie<Bool>, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, -names: Nm.Trie<Bool>, -qs: Sm.Qs(),
   h: {ws == Nil{} : Wants()} -> {V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over) == Nil{} : Wants()}) -> Ends(V.Work.want(ws, i, over, world, x, ps, ones, fs, rs, g), Sl.Instance.open(i), names, over, qs):
   match ws:
@@ -66,7 +62,7 @@ def want_ends(ws: Wants(), +i: D.Instance, +over: Nm.Trie<Bool>, +world: List<&2
       h({==})
     case Con{V.Want{+ks, +step}, +rest}:
       +st = Nat.max(step, V.Wants.step(rest))
-      taken_ends(V.Runs.best(rs, st, V.Job.pick(V.Job.of(V.Wants.names(ws), st, i, x, ps, ones), u => V.Wants.plain(ws, over), ks, st, i, x, ps, ones), Sl.Instance.open(i)), world, x, ps, ones, fs, g, Sl.Instance.open(i), names, over, qs)
+      {\{V.Taken: _ => _ => Unit{}; \{}} : @x2: V.Taken -> Ends(V.Work.taken(x2, world, x, ps, ones, fs, g), Sl.Instance.open(i), names, over, qs)}(V.Runs.best(rs, st, V.Job.pick(V.Job.of(V.Wants.names(ws), st, i, x, ps, ones), u => V.Wants.plain(ws, over), ks, st, i, x, ps, ones), Sl.Instance.open(i)))
 
 def none_of(ws: Wants(), h: {V.Wants.any(ws) == False{} : Bool}) -> {ws == Nil{} : Wants()}:
   match ws:
@@ -75,20 +71,12 @@ def none_of(ws: Wants(), h: {V.Wants.any(ws) == False{} : Bool}) -> {ws == Nil{}
     case Con{_, _}:
       K.ft({ws == Nil{} : Wants()}, h)
 
-def then_ends(first: Bool, +ws: Wants(), +more: Wants(), +i: D.Instance, +over: Nm.Trie<Bool>, +world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, +rs: List<&2, V.Run>, +g: Nm.Trie<V.Glance>, -names: Nm.Trie<Bool>, -qs: Sm.Qs(),
-  +ew: {V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over) == ws : Wants()}, h: {first == False{} : Bool} -> {V.Wants.any(ws) == False{} : Bool}) -> Ends(V.Work.then(first, ws, u => more, i, over, world, x, ps, ones, fs, rs, g), Sl.Instance.open(i), names, over, qs):
-  match first:
-    case True{}:
-      want_ends(ws, i, over, world, x, ps, ones, fs, rs, g, names, qs, e => Equal.trans(Wants(), V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, ew, e))
-    case False{}:
-      want_ends(more, i, over, world, x, ps, ones, fs, rs, g, names, qs, _ => Equal.trans(Wants(), V.Wants.of(qs, names, first, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, ew, none_of(ws, h({==}))))
-
 def of_ends(t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: Sm.Qs(), +again: Bool) -> Ends(V.Work.of(t, i, names, over, qs, again), Sl.Instance.open(i), names, over, qs):
   match t:
     case V.Tried{+world, +x, +ps, +ones, +fs, +rs, +g}:
       +open = Sl.Instance.open(i)
       +ws = V.Wants.of(qs, names, False{}, x, ps, ones, fs, open, over)
-      then_ends(Bool.or(V.Wants.any(ws), Bool.not(again)), ws, V.Wants.of(qs, names, True{}, x, ps, ones, fs, open, over), i, over, world, x, ps, ones, fs, rs, g, names, qs, {==}, e => Wa.none_l(V.Wants.any(ws), Bool.not(again), e))
+      By.bool(Bool.or(V.Wants.any(ws), Bool.not(again)), first => @h: ({first == False{} : Bool} -> {V.Wants.any(ws) == False{} : Bool}) -> Ends(V.Work.then(first, ws, u => V.Wants.of(qs, names, True{}, x, ps, ones, fs, open, over), i, over, world, x, ps, ones, fs, rs, g), Sl.Instance.open(i), names, over, qs), h => want_ends(ws, i, over, world, x, ps, ones, fs, rs, g, names, qs, e2 => Equal.trans(Wants(), V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, {==}, e2)), h => want_ends(V.Wants.of(qs, names, True{}, x, ps, ones, fs, open, over), i, over, world, x, ps, ones, fs, rs, g, names, qs, _ => Equal.trans(Wants(), V.Wants.of(qs, names, False{}, x, ps, ones, fs, Sl.Instance.open(i), over), ws, Nil{}, {==}, none_of(ws, h({==})))))(e => Wa.none_l(V.Wants.any(ws), Bool.not(again), e))
 
 type Rested<-n: Nat, -t: V.Tried, -open: Names(), -names: Nm.Trie<Bool>, -over: Nm.Trie<Bool>, -qs: Sm.Qs()> is Data:
   Rested.paid{e: {n == 0n : Nat}}
@@ -108,30 +96,6 @@ type Two<-one: Wants(), -rest: Wants()> is Data:
 def cons_no(-A: Type, -w: V.Want, -ws: Wants(), h: {Con{w, ws} == Nil{} : Wants()}) -> A:
   K.ft(A, Equal.cong(Wants(), Bool, x => V.Wants.any(x), Con{w, ws}, Nil{}, h))
 
-def if_two(done: Bool, -ks: Names(), -step: Nat, -rest: Wants(), h: {V.Want.if(done, ks, step, rest) == Nil{} : Wants()}) -> Two<V.Want.if(done, ks, step, Nil{}), rest>:
-  match done:
-    case True{}:
-      Two{{==}, h}
-    case False{}:
-      cons_no(Two<[V.Want{ks, step}], rest>, V.Want{ks, step}, rest, h)
-
-def read_two(enough: Bool, near: Bool, +more: Bool, +x: Sh.Shelf, +fs: List<&2, V.Failed>, +ks: Names(), +open: Names(), -rest: Wants(), h: {V.Want.read(enough, near, more, x, fs, ks, open, rest) == Nil{} : Wants()}) -> Two<V.Want.read(enough, near, more, x, fs, ks, open, Nil{}), rest>:
-  match enough near:
-    case True{} _:
-      Two{{==}, h}
-    case False{} False{}:
-      cons_no(Two<[V.Want{ks, 0n}], rest>, V.Want{ks, 0n}, rest, h)
-    case False{} True{}:
-      +c = V.Names.part(ks, x)
-      if_two(Bool.or(V.Fails.clear(fs, ks, c), V.Fails.are_done(more, fs, ks, c, open)), ks, V.Fails.step(fs, ks, c, open), rest, h)
-
-def look_two(proven: Bool, +more: Bool, +x: Sh.Shelf, +fs: List<&2, V.Failed>, +ks: Names(), +open: Names(), +over: Nm.Trie<Bool>, -rest: Wants(), h: {V.Want.look(proven, more, x, fs, ks, open, over, rest) == Nil{} : Wants()}) -> Two<V.Want.look(proven, more, x, fs, ks, open, over, Nil{}), rest>:
-  match proven:
-    case True{}:
-      Two{{==}, h}
-    case False{}:
-      read_two(V.Fails.enough(more, fs, ks, Y.Names.meet(ks, over)), V.Fails.near(fs, ks), more, x, fs, ks, open, rest, h)
-
 # where the marks are right
 def Right(a: V.Ask, x: Sh.Shelf, open: Names(), over: Nm.Trie<Bool>) -> Data:
   match a:
@@ -139,12 +103,6 @@ def Right(a: V.Ask, x: Sh.Shelf, open: Names(), over: Nm.Trie<Bool>) -> Data:
       Wa.Marked(ks, x, open, over)
     case _:
       Unit
-
-def goals_two(-world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, +open: Names(), +over: Nm.Trie<Bool>, -rest: Wants(), +ks: Names(), hm: Wa.Marked(ks, x, open, over),
-  h: Two<Go.Wanted(False{}, x, ps, ones, fs, ks, open, over), rest>) -> Sp.And<Wa.Known<x, ps, ones, fs, ks, open>, {rest == Nil{} : Wants()}>:
-  match h:
-    case Two{a, b}:
-      Sp.And{Wa.settled(x, ps, ones, fs, ks, open, over, hm, Wa.which(x, ps, ones, fs, ks, open), a), b}
 
 def ask_two(a: V.Ask, -world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, +open: Names(), +over: Nm.Trie<Bool>, -rest: Wants(), hm: Right(a, x, open, over),
   h: {V.Want.ask(a, False{}, x, ps, ones, fs, open, over, rest) == Nil{} : Wants()}) -> Sp.And<Sm.Settled(a, open, V.Tried{world, x, ps, ones, fs, rs, g}), {rest == Nil{} : Wants()}>:
@@ -154,23 +112,7 @@ def ask_two(a: V.Ask, -world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.P
     case V.Ask.open{_, _}:
       Sp.And{Unit{}, h}
     case V.Ask.goals{+ks}:
-      goals_two(world, x, ps, ones, fs, rs, g, open, over, rest, ks, hm, look_two(V.Known.all(ks, ps, ones), False{}, x, fs, ks, open, over, rest, h))
-
-def right_if(a: V.Ask, +q: D.Question, +book: List<&2, Bk.Def>, +open: Names(), +w: List<&2, Bk.Term>, +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>, ea: {V.Question.ask(q, Sp.Names.marked(D.Instance{book, open})) == a : V.Ask}) -> Right(a, x, open, V.Open.over(open, x)):
-  match a:
-    case V.Ask.bad{_}:
-      Unit{}
-    case V.Ask.open{_, _}:
-      Unit{}
-    case V.Ask.goals{+ks}:
-      Ma.marked(book, open, w, x, sf, ks, Ru.held_in(D.Defs.fill(book, open, w), x, sf, ks, ks, En.held(book, open, w, x, sf, ks, Ak.book_in(q, D.Instance{book, open}, ks, ea))))
-
-def quiet_next(-world: List<&2, Bk.Term>, -x: Sh.Shelf, -ps: List<&2, V.Part>, -ones: Nm.Trie<On.One>, -fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, -q: D.Question, -rest: Sm.Qs(), -book: List<&2, Bk.Def>, -open: Names(),
-  a: Sp.And<Sm.Settled(V.Question.ask(q, Sp.Names.marked(D.Instance{book, open})), open, V.Tried{world, x, ps, ones, fs, rs, g}), {V.Wants.of(rest, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, V.Open.over(open, x)) == Nil{} : Wants()}>,
-  go: {V.Wants.of(rest, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, V.Open.over(open, x)) == Nil{} : Wants()} -> Sm.Quiet(rest, D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g})) -> Sm.Quiet(Con{q, rest}, D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g}):
-  match a:
-    case Sp.And{h, e}:
-      Sp.And{h, go(e)}
+      {\{Two: a2 => b => Sp.And{Wa.settled(x, ps, ones, fs, ks, open, over, hm, Wa.which(x, ps, ones, fs, ks, open), a2), b}; \{}} : @h4: Two<Go.Wanted(False{}, x, ps, ones, fs, ks, open, over), rest> -> Sp.And<Wa.Known<x, ps, ones, fs, ks, open>, {rest == Nil{} : Wants()}>}(By.bool(V.Known.all(ks, ps, ones), proven => @h2: {V.Want.look(proven, False{}, x, fs, ks, open, over, rest) == Nil{} : Wants()} -> Two<V.Want.look(proven, False{}, x, fs, ks, open, over, Nil{}), rest>, h2 => Two{{==}, h2}, h2 => {\{True: _ => h3 => Two{{==}, h3}; \{False: \{False: h3 => cons_no(Two<[V.Want{ks, 0n}], rest>, V.Want{ks, 0n}, rest, h3); \{True: h3 => (+c = V.Names.part(ks, x); By.bool(Bool.or(V.Fails.clear(fs, ks, c), V.Fails.are_done(False{}, fs, ks, c, open)), done => @h22: {V.Want.if(done, ks, V.Fails.step(fs, ks, c, open), rest) == Nil{} : Wants()} -> Two<V.Want.if(done, ks, V.Fails.step(fs, ks, c, open), Nil{}), rest>, h22 => Two{{==}, h22}, h22 => cons_no(Two<[V.Want{ks, V.Fails.step(fs, ks, c, open)}], rest>, V.Want{ks, V.Fails.step(fs, ks, c, open)}, rest, h22))(h3)); \{}}}; \{}}} : @enough2: Bool -> @near2: Bool -> @h3: {V.Want.read(enough2, near2, False{}, x, fs, ks, open, rest) == Nil{} : Wants()} -> Two<V.Want.read(enough2, near2, False{}, x, fs, ks, open, Nil{}), rest>}(V.Fails.enough(False{}, fs, ks, Y.Names.meet(ks, over)), V.Fails.near(fs, ks), h2))(h))
 
 def quiet(-world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones: Nm.Trie<On.One>, +fs: List<&2, V.Failed>, -rs: List<&2, V.Run>, -g: Nm.Trie<V.Glance>, qs: Sm.Qs(), +book: List<&2, Bk.Def>, +open: Names(), +w: List<&2, Bk.Term>, +sf: Sp.Shelf.For<x, D.Defs.fill(book, open, w)>,
   h: {V.Wants.of(qs, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, V.Open.over(open, x)) == Nil{} : Wants()}) -> Sm.Quiet(qs, D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g}):
@@ -179,34 +121,13 @@ def quiet(-world: List<&2, Bk.Term>, +x: Sh.Shelf, +ps: List<&2, V.Part>, +ones:
       Unit{}
     case Con{+q, +rest}:
       +a = V.Question.ask(q, Sp.Names.marked(D.Instance{book, open}))
-      quiet_next(world, x, ps, ones, fs, rs, g, q, rest, book, open, ask_two(a, world, x, ps, ones, fs, rs, g, open, V.Open.over(open, x), V.Wants.of(rest, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, V.Open.over(open, x)), right_if(a, q, book, open, w, x, sf, {==}), h),
-        e => quiet(world, x, ps, ones, fs, rs, g, rest, book, open, w, sf, e))
-
-def zero_le(n: Nat) -> {Nat.is_le(0n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
-# n units of fuel a are paid in full
-def paid_n(+n: Nat, +a: U32, +h: {Nat.is_le(n, U32.to_nat(a)) == True{} : Bool}) -> {U32.to_nat(U32.min(U32.from_nat(n), a)) == n : Nat}:
-  +e : {U32.to_nat(U32.from_nat(n)) == n : Nat} = Tn.nat_u(n, N.fits.le(32n, n, U32.to_nat(a), h, Fu.lit.fits(a)))
-  Equal.trans(Nat, U32.to_nat(U32.min(U32.from_nat(n), a)), Nat.min(U32.to_nat(U32.from_nat(n)), U32.to_nat(a)), n, Cp.min_to(U32.from_nat(n), a),
-    (%Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, e) : {Nat.min(_, U32.to_nat(a)) == n : Nat}; Cp.nmin_lt(n, U32.to_nat(a), h)))
-
-def no_fuel(+n: Nat, +fuel: U32, e: {n == 0n : Nat}) -> {U32.is_zero(U32.min(U32.from_nat(n), fuel)) == True{} : Bool}:
-  %Equal.sym(Nat, n, 0n, e) : {U32.is_zero(U32.min(U32.from_nat(_), fuel)) == True{} : Bool}
-  +u = U32.min(U32.from_nat(0n), fuel)
-  %U321.back(u) : {U32.is_zero(_) == True{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(u), 0n, paid_n(0n, fuel, zero_le(U32.to_nat(fuel)))) : {U32.is_zero(U32.from_nat(_)) == True{} : Bool}
-  {==}
+      {\{Sp.And: h2 => e2 => Sp.And{h2, quiet(world, x, ps, ones, fs, rs, g, rest, book, open, w, sf, e2)}; \{}} : @a3: Sp.And<Sm.Settled(V.Question.ask(q, Sp.Names.marked(D.Instance{book, open})), open, V.Tried{world, x, ps, ones, fs, rs, g}), {V.Wants.of(rest, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, V.Open.over(open, x)) == Nil{} : Wants()}> -> Sm.Quiet(Con{q, rest}, D.Instance{book, open}, V.Tried{world, x, ps, ones, fs, rs, g})}(ask_two(a, world, x, ps, ones, fs, rs, g, open, V.Open.over(open, x), V.Wants.of(rest, Sp.Names.marked(D.Instance{book, open}), False{}, x, ps, ones, fs, open, V.Open.over(open, x)), {\{V.Ask.bad: _ => ea2 => Unit{}; \{V.Ask.open: _ => _ => ea2 => Unit{}; \{V.Ask.goals: +ks => ea2 => Ma.marked(book, open, w, x, sf, ks, Ru.held_in(D.Defs.fill(book, open, w), x, sf, ks, ks, En.held(book, open, w, x, sf, ks, Ak.book_in(q, D.Instance{book, open}, ks, ea2)))); \{}}}} : @a2: V.Ask -> @ea2: {V.Question.ask(q, Sp.Names.marked(D.Instance{book, open})) == a2 : V.Ask} -> Right(a2, x, open, V.Open.over(open, x))}(a, {==}), h))
 
 def rest_ends(+n: Nat, t: V.Tried, +i: D.Instance, +fuel: U32, +qs: Sm.Qs(), +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, en: {names == Sp.Names.marked(i) : Nm.Trie<Bool>}, eo: {over == V.Open.over(Sl.Instance.open(i), V.Tried.x(t)) : Nm.Trie<Bool>}, tt: Sp.Tried.Ok(i, t),
   h: Rested<n, t, Sl.Instance.open(i), names, over, qs>) -> Sm.Ended<i, qs, Ba.bare(t), U32.min(U32.from_nat(n), fuel)>:
   match t i tt h:
     case t i _ Rested.paid{e}:
-      Sm.Ended.paid{no_fuel(n, fuel, e)}
+      Sm.Ended.paid{(%Equal.sym(Nat, n, 0n, e) : {U32.is_zero(U32.min(U32.from_nat(_), fuel)) == True{} : Bool}; +u = U32.min(U32.from_nat(0n), fuel); %U321.back(u) : {U32.is_zero(_) == True{} : Bool}; %Equal.sym(Nat, U32.to_nat(u), 0n, (+e2 : {U32.to_nat(U32.from_nat(0n)) == 0n : Nat} = Tn.nat_u(0n, N.fits.le(32n, 0n, U32.to_nat(fuel), By.nat(U32.to_nat(fuel), n2 => {Nat.is_le(0n, n2) == True{} : Bool}, {==}, _ => {==}), Fu.lit.fits(fuel))); Equal.trans(Nat, U32.to_nat(U32.min(U32.from_nat(0n), fuel)), Nat.min(U32.to_nat(U32.from_nat(0n)), U32.to_nat(fuel)), 0n, Cp.min_to(U32.from_nat(0n), fuel), (%Equal.sym(Nat, U32.to_nat(U32.from_nat(0n)), 0n, e2) : {Nat.min(_, U32.to_nat(fuel)) == 0n : Nat}; Cp.nmin_lt(0n, U32.to_nat(fuel), By.nat(U32.to_nat(fuel), n2 => {Nat.is_le(0n, n2) == True{} : Bool}, {==}, _ => {==})))))) : {U32.is_zero(U32.from_nat(_)) == True{} : Bool}; {==})}
     case V.Tried{+world, +x, +ps, +ones, +fs, +rs, _} D.Instance{+book, +open} Sp.Tried.Of{_, +sf, _, _, _, _, _} Rested.idle{h}:
       Sm.Ended.quiet{quiet(world, x, ps, ones, fs, rs, Nm.Trie.empty{}, qs, book, open, world, sf,
         (%eo : {V.Wants.of(qs, Sp.Names.marked(i), False{}, x, ps, ones, fs, open, _) == Nil{} : Wants()}; %en : {V.Wants.of(qs, _, False{}, x, ps, ones, fs, open, over) == Nil{} : Wants()}; h))}

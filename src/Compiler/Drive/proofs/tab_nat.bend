@@ -232,23 +232,8 @@ def size.snoc(ys: Cd.Val, +v: Cd.Val) -> Le(D.Held.size(Cd.Val.snoc(ys, v)), Nat
     case Cd.Val.nil{}:
       le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
 
-# The parts of a value
-# --------------------
-#
-# The parts of a value, captured one by one, have at most as many words as the value.
-
-# two values
-def two.le(+u: Cd.Val, +v: Cd.Val) -> Le(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), 1n+Nat.add(own(u), 1n+Nat.add(own(v), 0n))):
-  le.trans(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), 1n+Nat.add(own(u), one(v)), 1n+Nat.add(own(u), 1n+Nat.add(own(v), 0n)), entry.le(u, own(u), one(v)),
-    le.add(own(u), own(u), one(v), 1n+Nat.add(own(v), 0n), le.refl(own(u)), entry.le(v, own(v), 0n)))
-
-# a + 1 + b + 0 is 1 + a + b
-def two.eq(+a: Nat, +b: Nat) -> {1n+Nat.add(a, 1n+Nat.add(b, 0n)) == 2n+Nat.add(a, b) : Nat}:
-  %Equal.sym(Nat, Nat.add(b, 0n), b, add.zero(b)) : {1n+Nat.add(a, 1n+_) == 2n+Nat.add(a, b) : Nat}
-  Equal.cong(Nat, Nat, i => 1n+i, Nat.add(a, 1n+b), 1n+Nat.add(a, b), add.succ(a, b))
-
 def two.kids(+u: Cd.Val, +v: Cd.Val) -> Le(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), 2n+Nat.add(own(u), own(v))):
-  le.to(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), 1n+Nat.add(own(u), 1n+Nat.add(own(v), 0n)), 2n+Nat.add(own(u), own(v)), two.le(u, v), two.eq(own(u), own(v)))
+  le.to(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), 1n+Nat.add(own(u), 1n+Nat.add(own(v), 0n)), 2n+Nat.add(own(u), own(v)), le.trans(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), 1n+Nat.add(own(u), one(v)), 1n+Nat.add(own(u), 1n+Nat.add(own(v), 0n)), entry.le(u, own(u), one(v)), le.add(own(u), own(u), one(v), 1n+Nat.add(own(v), 0n), le.refl(own(u)), entry.le(v, own(v), 0n))), (%Equal.sym(Nat, Nat.add(own(v), 0n), own(v), add.zero(own(v))) : {1n+Nat.add(own(u), 1n+_) == 2n+Nat.add(own(u), own(v)) : Nat}; Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(u), 1n+own(v)), 1n+Nat.add(own(u), own(v)), add.succ(own(u), own(v)))))
 
 # of a pair
 def tup.kids(+q: Bk.Quan, +u: Cd.Val, +v: Cd.Val) -> Le(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), one(Cd.Val.tup{q, u, v})):
@@ -308,33 +293,12 @@ def row.kids(xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> Le(cost(xs), own(D
     case Cd.Val.pap{_, _, _}:
       K.ff(Le(cost(xs), own(D.K.row(xs))), h)
 
-def row.term(xs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(xs))):
-  match xs:
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
 # a value has at most as many words as when it is captured
 def one.le(+v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> Le(own(v), one(v)):
   le.to(own(v), 1n+own(v), one(v), le.s(own(v), own(v), le.refl(own(v))), Equal.sym(Nat, one(v), 1n+own(v), one.term(v, h)))
 
 def row.one(+xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> Le(cost(xs), one(D.K.row(xs))):
-  le.trans(cost(xs), own(D.K.row(xs)), one(D.K.row(xs)), row.kids(xs, h), one.le(D.K.row(xs), row.term(xs)))
+  le.trans(cost(xs), own(D.K.row(xs)), one(D.K.row(xs)), row.kids(xs, h), one.le(D.K.row(xs), {\{Cd.Val.nil: {==}; \{Cd.Val.con: _ => _ => {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{}}}}}}}}}} : @xs2: Cd.Val -> R.True(Ks.Val.is_term(D.K.row(xs2)))}(xs)))
 
 def ctor.one(+k: List<&2, Word(8n)>, +xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> Le(cost(xs), one(D.K.ctor(k, xs))):
   le.trans(cost(xs), own(D.K.row(xs)), one(D.K.ctor(k, xs)), row.kids(xs, h),

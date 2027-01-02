@@ -34,9 +34,6 @@ def sum.le(+a: U32, +b: U32, +c: U32, +k: Nat, e: {U32.to_nat(a) == k : Nat}, t:
   %Equal.sym(Nat, Nat.add(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(U32.add(a, b)), Nm.lit.add(a, b, t)) : Gc.Le(_, U32.to_nat(c))
   Nm.lit.le(U32.add(a, b), c, h)
 
-def fixed.le() -> Gc.Le(Nat.add(178n, U32.to_nat(1050000)), U32.to_nat(1051000)):
-  sum.le(178, 1050000, 1051000, 178n, {==}, {==}, {==})
-
 # what follows from the words that a memory of m words has at least
 def part.w(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), m)) -> Gc.Le(w, m):
   L.le([w, r, k, m], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}], L.V{0n}, L.V{3n}, (h, {==}))
@@ -44,23 +41,13 @@ def part.w(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), 
 def part.r(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), m)) -> Gc.Le(r, m):
   L.le([w, r, k, m], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}], L.V{1n}, L.V{3n}, (h, {==}))
 
-def part.k(+w: Nat, +r: Nat, +k: Nat, +m: Nat, h: Gc.Le(Sp.Need.words(w, r, k), m)) -> Gc.Le(k, m):
-  L.le([w, r, k, m], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}], L.V{2n}, L.V{3n}, (h, {==}))
-
-def grants.of(+y: Rt.Layout, +w: Nat, +r: Nat, +max: Nat, +a: Nat, +k: Nat, big: Gc.Le(Sp.Need.words(w, r, k), Nat.mul(max, Nt.Page.words())), few: Gc.Le(Gc.Need.fixed(y), a), le: Gc.Le(Nat.add(178n, a), k)) -> Gc.Lim.grants(y, Bounds(w, r), max, Nil{}):
-  ({==}, L.le([w, r, k, Nat.mul(max, Nt.Page.words()), Gc.Need.fixed(y), a], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{178n}, L.V{5n}}, L.V{2n}}], L.P{L.P{L.P{L.C{36n}, L.V{0n}}, L.P{L.P{L.C{36n}, L.V{0n}}, L.P{L.P{L.C{36n}, L.V{0n}}, L.C{0n}}}}, L.P{L.P{L.P{L.C{35n}, L.V{1n}}, L.P{L.P{L.C{35n}, L.V{1n}}, L.C{0n}}}, L.V{4n}}}, L.V{3n}, (big, (few, (le, {==})))))
-
 # LAW: the collector has its memory
 def grants(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Lim.grants(Rt.Layout.main(), Bounds(w, r), max, Nil{}):
-  grants.of(Rt.Layout.main(), w, r, max, U32.to_nat(1050000), U32.to_nat(1051000), big,
-    K.p2.snd(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), fixed.le())
-
-def three(+a: Nat, +b: Nat, +c: Nat, h: Gc.Le(a, b)) -> Gc.Le(a, Nat.add(c, Nat.add(b, b))):
-  L.le([a, b, c], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, (h, {==}))
+  ({==}, L.le([w, r, U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}, L.F{L.V{4n}, L.V{5n}}, L.F{L.P{L.C{178n}, L.V{5n}}, L.V{2n}}], L.P{L.P{L.P{L.C{36n}, L.V{0n}}, L.P{L.P{L.C{36n}, L.V{0n}}, L.P{L.P{L.C{36n}, L.V{0n}}, L.C{0n}}}}, L.P{L.P{L.P{L.C{35n}, L.V{1n}}, L.P{L.P{L.C{35n}, L.V{1n}}, L.C{0n}}}, L.V{4n}}}, L.V{3n}, (big, (K.p2.snd(Gc.Layout.fine(Rt.Layout.main()), Gc.Le(Gc.Need.fixed(Rt.Layout.main()), U32.to_nat(1050000)), Gc.layout()), (sum.le(178, 1050000, 1051000, 178n, {==}, {==}, {==}), {==})))))
 
 # LAW: what is not more than a memory has 32 bits
 def part.fits(+a: Nat, +max: Nat, +most: Gc.Le(max, U32.to_nat(Gc.Pages.most())), le: Gc.Le(a, Nat.mul(max, Nt.Page.words()))) -> Ss.T(Nt.Nat.fits(a)):
-  Ft.near(a, Nat.mul(max, Nt.Page.words()), Ft.cap.of(Gc.Pages.most(), max, most), three(a, Nat.mul(max, Nt.Page.words()), U32.to_nat(Gc.Ask.most()), le))
+  Ft.near(a, Nat.mul(max, Nt.Page.words()), Ft.cap.of(Gc.Pages.most(), max, most), L.le([a, Nat.mul(max, Nt.Page.words()), U32.to_nat(Gc.Ask.most())], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{2n}, L.P{L.V{1n}, L.V{1n}}}, (le, {==})))
 
 def lt.no(a: Nat, h: Gc.Lt(a, a)) -> Empty:
   match a:
@@ -69,27 +56,9 @@ def lt.no(a: Nat, h: Gc.Lt(a, a)) -> Empty:
     case 1n+p:
       lt.no(p, h)
 
-# max pages of w words have b words, and k pages have no more than a, which is less
-def few.no(+k: Nat, +max: Nat, +w: Nat, +a: Nat, +b: Nat, e: {a == Nat.mul(k, w) : Nat}, lt: Gc.Lt(a, b), le: Gc.Le(b, Nat.mul(max, w)), few: Gc.Le(max, k)) -> Empty:
-  lt.no(a, K.lt.le.lt(a, b, a, lt, K.le.trans(b, Nat.mul(max, w), a, le, (%Equal.sym(Nat, a, Nat.mul(k, w), e) : Gc.Le(Nat.mul(max, w), _); L.le.mul(max, k, w, few)))))
-
-# two tests of numbers, without parameters: there the Lean kernel shares what it computes
-def pages.fit() -> {Nm.Twice.fits(13n, 32) == True{} : Bool}:
-  {==}
-
-def pages.less() -> {U32.is_lt(Nm.Twice(13n, 32), 1051000) == True{} : Bool}:
-  {==}
-
-def pages.or(+max: Nat, le: Gc.Le(U32.to_nat(1051000), Nat.mul(max, Nt.Page.words())), o: Gc.Alt(Gc.Le(1n+U32.to_nat(32), max), Gc.Le(1n+max, 1n+U32.to_nat(32)))) -> Gc.Le(1n+U32.to_nat(32), max):
-  match o:
-    case Inl{g}:
-      g
-    case Inr{few}:
-      Empty.absurd(Gc.Le(1n+U32.to_nat(32), max), few.no(U32.to_nat(32), max, Nt.Page.words(), U32.to_nat(Nm.Twice(13n, 32)), U32.to_nat(1051000), Ft.words.eq(32, pages.fit()), Nm.lit.lt(Nm.Twice(13n, 32), 1051000, pages.less()), le, few))
-
 # LAW: a module starts with 33 pages
 def pages(+w: Nat, +r: Nat, +max: Nat, big: Gc.Le(Sp.Need.words(w, r, U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words()))) -> Gc.Le(1n+U32.to_nat(32), max):
-  pages.or(max, part.k(w, r, U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), big), M.le.or(1n+U32.to_nat(32), max))
+  {\{Inl: g => g; \{Inr: few => Empty.absurd(Gc.Le(1n+U32.to_nat(32), max), lt.no(U32.to_nat(Nm.Twice(13n, 32)), K.lt.le.lt(U32.to_nat(Nm.Twice(13n, 32)), U32.to_nat(1051000), U32.to_nat(Nm.Twice(13n, 32)), Nm.lit.lt(Nm.Twice(13n, 32), 1051000, {==}), K.le.trans(U32.to_nat(1051000), Nat.mul(max, Nt.Page.words()), U32.to_nat(Nm.Twice(13n, 32)), L.le([w, r, U32.to_nat(1051000), Nat.mul(max, Nt.Page.words())], [L.F{L.P{L.P{L.V{0n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{0n}}}}, L.P{L.P{L.V{1n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}}, L.V{3n}}], L.V{2n}, L.V{3n}, (big, {==})), (%Equal.sym(Nat, U32.to_nat(Nm.Twice(13n, 32)), Nat.mul(U32.to_nat(32), Nt.Page.words()), Ft.words.eq(32, {==})) : Gc.Le(Nat.mul(max, Nt.Page.words()), _); L.le.mul(max, U32.to_nat(32), Nt.Page.words(), few)))))); \{}}} : @o2: Gc.Alt(Gc.Le(1n+U32.to_nat(32), max), Gc.Le(1n+max, 1n+U32.to_nat(32))) -> Gc.Le(1n+U32.to_nat(32), max)}(M.le.or(1n+U32.to_nat(32), max))
 
 # What is known of the memory
 # ---------------------------

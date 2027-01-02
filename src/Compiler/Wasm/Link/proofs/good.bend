@@ -10,6 +10,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ./rel.bend as Re
 import ./place.bend as Pc
 import ./sim_op.bend as Op
+import ../../../../Shared/proofs/split.bend as By
 
 def Good(+p: Pc.Pl, -xs: Pc.Is(), -su: Pc.Els(), -h: U32, -l: U32, -ps: Pc.Is(), +w: Nt.Wd, -st: Pc.Els()) -> Data:
   K.P2(Re.Ok(Pc.Pl.n(p), w), Op.Gives(p, xs, su, h, l, ps, Re.Hi(Pc.Pl.n(p), w), Re.Lw(Pc.Pl.n(p), w), st))
@@ -92,17 +93,8 @@ def same(v: Nt.Wd, -w: Nt.Wd, e: {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}) -
     case Nt.Wd.arr{+ax, +sx, +kx, +uw655}:
       it(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), v, w, take(Nt.Nat.fits8(ax) && Nt.Flat.fits(sx, kx), v, w, e))
 
-def calc.if(c: Maybe<&2, Nt.Wd>, +w: Nt.Wd, e: {Maybe.bind(&2, Nt.Wd, Nt.Wd, c, x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({c == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}):
-  match c:
-    case Some{+v}:
-      +ee = {e : {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}}
-      +s = {same(v, w, ee) : {c == Some{w} : Maybe<&2, Nt.Wd>}}
-      (s, (%K.some.inj(Nt.Wd, v, w, s) : {Nt.Wd.fit(_) == Some{w} : Maybe<&2, Nt.Wd>}; ee : {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}))
-    case None{}:
-      K.none.some(Nt.Wd, K.P2({c == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
-
 def calc(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, e: {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}):
-  calc.if(Nt.Op.calc(o, x, y), w, e)
+  By.maybe(Nt.Wd, Nt.Op.calc(o, x, y), c => @e2: {Maybe.bind(&2, Nt.Wd, Nt.Wd, c, x => Nt.Wd.fit(x)) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({c == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}), e2 => K.none.some(Nt.Wd, K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}), w, e2), +v => e2 => (+ee = {e2 : {Nt.Wd.fit(v) == Some{w} : Maybe<&2, Nt.Wd>}}; +s = {same(v, w, ee) : {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}}; (s, (%K.some.inj(Nt.Wd, v, w, s) : {Nt.Wd.fit(_) == Some{w} : Maybe<&2, Nt.Wd>}; ee : {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}))))(e)
 
 def fit(+v: Nt.Wd, +w: Nt.Wd, e: {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}, f: {Nt.Wd.fit(w) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.Wd.fit(v) == Some{v} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Nt.Wd, v, w, K.some.inj(Nt.Wd, v, w, e)) : {Nt.Wd.fit(_) == Some{_} : Maybe<&2, Nt.Wd>}

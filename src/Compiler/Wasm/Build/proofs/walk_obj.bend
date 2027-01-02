@@ -26,6 +26,7 @@ import ./walk_names.bend as N
 import ./walk_ins.bend as I
 import ../../../Build/proofs/fun_names.bend as Fun
 import ../../../../Shared/proofs/bools.bend as Boo
+import ../../../../Shared/proofs/split.bend as By
 
 # Tokens
 # ------
@@ -49,19 +50,6 @@ def or.assoc(a: Bool, -b: Bool, -c: Bool, h: Boo.True(Bool.or(Bool.or(a, b), c))
     case True{}:
       {==}
     case False{}:
-      h
-
-def mask.has(m: Em.Mask, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Toks.has(ts, s, k))) -> Boo.True(Toks.has(To.toks.mask(m, ts), s, k)):
-  match m:
-    case Em.Mask.none{}:
-      h
-    case Em.Mask.aligned{}:
-      h
-    case Em.Mask.high{}:
-      h
-    case Em.Mask.no_data{}:
-      h
-    case Em.Mask.no_u{}:
       h
 
 def flo.has(js: List<&2, Fo.Is>, -t: U32, -ts: Toks(), -s: Nt.Side, -k: Fun.Name(), h: Boo.True(Toks.has(ts, s, k))) -> Boo.True(Toks.has(To.toks.flo(js, t, ts), s, k)):
@@ -92,13 +80,6 @@ def flo.has(js: List<&2, Fo.Is>, -t: U32, -ts: Toks(), -s: Nt.Side, -k: Fun.Name
       flo.has(rest, t, ts, s, k, h)
     case Con{Fo.Is.num{_, _}, rest}:
       flo.has(rest, t, ts, s, k, h)
-
-def fn.has(f: Nt.Fn, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Fun.Fn.is(f, s, k), Toks.has(ts, s, k)))) -> Boo.True(Toks.has(To.toks.fn(f, ts), s, k)):
-  match f:
-    case Nt.Fn.def{_, _, _}:
-      h
-    case Nt.Fn.rt{_}:
-      h
 
 # the tokens of a code name what the code names
 def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(N.Code.has(xs, s, k), Toks.has(ts, s, k)))) -> Boo.True(Toks.has(To.toks(xs, ts), s, k)):
@@ -144,11 +125,21 @@ def toks.has(xs: List<&2, Em.Instr>, +ts: Toks(), +s: Nt.Side, +k: Fun.Name(), h
     case Con{Em.Instr.goto{_}, +rest}:
       toks.has(rest, ts, s, k, h)
     case Con{Em.Instr.mask{+m}, +rest}:
-      mask.has(m, To.toks(rest, ts), s, k, toks.has(rest, ts, s, k, h))
+      match m:
+        case Em.Mask.none{}:
+          toks.has(rest, ts, s, k, h)
+        case Em.Mask.aligned{}:
+          toks.has(rest, ts, s, k, h)
+        case Em.Mask.high{}:
+          toks.has(rest, ts, s, k, h)
+        case Em.Mask.no_data{}:
+          toks.has(rest, ts, s, k, h)
+        case Em.Mask.no_u{}:
+          toks.has(rest, ts, s, k, h)
     case Con{Em.Instr.ref{_, +t, +j, _}, +rest}:
       Boo.or.map(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), Toks.has(To.toks(rest, ts), s, k), or.assoc(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), q => q, q => toks.has(rest, ts, s, k, q))
     case Con{Em.Instr.jump{+f}, +rest}:
-      fn.has(f, To.toks(rest, ts), s, k, Boo.or.map(Fun.Fn.is(f, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), Fun.Fn.is(f, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(Fun.Fn.is(f, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), q => q, q => toks.has(rest, ts, s, k, q)))
+      {\{Nt.Fn.def: _ => _ => _ => h2 => h2; \{Nt.Fn.rt: _ => h2 => h2; \{}}} : @f2: Nt.Fn -> @h2: Boo.True(Bool.or(Fun.Fn.is(f2, s, k), Toks.has(To.toks(rest, ts), s, k))) -> Boo.True(Toks.has(To.toks.fn(f2, To.toks(rest, ts)), s, k))}(f, Boo.or.map(Fun.Fn.is(f, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), Fun.Fn.is(f, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(Fun.Fn.is(f, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), h), q => q, q => toks.has(rest, ts, s, k, q)))
     case Con{Em.Instr.if{+a, +b}, +rest}:
       toks.has(a, To.B(5, To.toks(b, To.B(11, To.toks(rest, ts)))), s, k, Boo.or.map(N.Code.has(a, s, k), Bool.or(Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k)), N.Code.has(a, s, k), Toks.has(To.toks(b, To.B(11, To.toks(rest, ts))), s, k), or.assoc(N.Code.has(a, s, k), Bool.or(N.Code.has(b, s, k), N.Code.has(rest, s, k)), Toks.has(ts, s, k), h), z => z, q => toks.has(b, To.B(11, To.toks(rest, ts)), s, k, Boo.or.map(N.Code.has(b, s, k), Bool.or(N.Code.has(rest, s, k), Toks.has(ts, s, k)), N.Code.has(b, s, k), Toks.has(To.toks(rest, ts), s, k), or.assoc(N.Code.has(b, s, k), N.Code.has(rest, s, k), Toks.has(ts, s, k), q), z => z, z => toks.has(rest, ts, s, k, z)))))
     case Con{Em.Instr.loop{+a}, +rest}:
@@ -198,31 +189,14 @@ def set.keep(hit: Bool, +j: Fun.Name(), +k: Fun.Name(), +q: Ob.Place, +t: Tab(),
       %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Nm.Trie.get(Ob.Place, k, t), Np.get.other(Ob.Place, k, j, Some{q}, t, e)) : Boo.True(Maybe.is_some(&2, Ob.Place, _))
       h
 
-def add.keep.if(m: Maybe<&2, Ob.Place>, +j: Fun.Name(), +k: Fun.Name(), +t: Tab(), h: Boo.True(Tab.has(t, k))) -> Boo.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), k)):
-  match m:
-    case Some{_}:
-      h
-    case None{}:
-      set.keep(Sd.Name.is_eq(k, j), j, k, Ob.Table.free(t, Nm.Name.hash(j)), t, {==}, h)
-
 # a name stays in a table, and one that is added is there
-def add.keep(+j: Fun.Name(), +k: Fun.Name(), +t: Tab(), h: Boo.True(Tab.has(t, k))) -> Boo.True(Tab.has(Added.t(Ob.Table.add(j, t)), k)):
+def add.keep(+j: Fun.Name(), +k: Fun.Name(), +t: Tab(), +h: Boo.True(Tab.has(t, k))) -> Boo.True(Tab.has(Added.t(Ob.Table.add(j, t)), k)):
   %Np.get.find(Ob.Place, j, t) : Boo.True(Tab.has(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), k))
-  add.keep.if(Nm.Trie.get(Ob.Place, j, t), j, k, t, h)
-
-def add.new.if(m: Maybe<&2, Ob.Place>, +k: Fun.Name(), +t: Tab(), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> Boo.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), k)):
-  match m:
-    case Some{+p}:
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), m, e) : Boo.True(Maybe.is_some(&2, Ob.Place, _))
-      {==}
-    case None{}:
-      +q = Ob.Table.free(t, Nm.Name.hash(k))
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, k, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, k, Some{q}, t)) : Boo.True(Maybe.is_some(&2, Ob.Place, _))
-      {==}
+  By.maybe(Ob.Place, Nm.Trie.get(Ob.Place, j, t), m => Boo.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), k)), set.keep(Sd.Name.is_eq(k, j), j, k, Ob.Table.free(t, Nm.Name.hash(j)), t, {==}, h), _ => h)
 
 def add.new(+k: Fun.Name(), +t: Tab()) -> Boo.True(Tab.has(Added.t(Ob.Table.add(k, t)), k)):
   %Np.get.find(Ob.Place, k, t) : Boo.True(Tab.has(Added.t(Ob.Table.add.if(_, Nm.Name.hash(k), k, t)), k))
-  add.new.if(Nm.Trie.get(Ob.Place, k, t), k, t, {==})
+  By.maybe.of(Ob.Place, Nm.Trie.get(Ob.Place, k, t), m => Boo.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), k)), e => (+q = Ob.Table.free(t, Nm.Name.hash(k)); %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, k, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, k, Some{q}, t)) : Boo.True(Maybe.is_some(&2, Ob.Place, _)); {==}), +p => e => (%Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), Some{p}, e) : Boo.True(Maybe.is_some(&2, Ob.Place, _)); {==}))
 
 # Parts
 # -----
@@ -231,30 +205,11 @@ def add.new(+k: Fun.Name(), +t: Tab()) -> Boo.True(Tab.has(Added.t(Ob.Table.add(
 def Out.has(o: Ob.Out, +s: Nt.Side, +k: Fun.Name()) -> Bool:
   Tables.has(Ot.tabs(o), s, k)
 
-def label.of(a: Ob.Added, +cs: Tab(), +vs: Tab(), +ts: Tab(), -f: Ob.Place -> Ob.Part, +n: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, s: Nt.Side, +k: Fun.Name(), h: Boo.True(Tables.has(Ob.Tables{Added.t(a), cs, vs, ts}, s, k))) ->
-  Boo.True(Out.has(Ob.Out.part(Ob.Added.named(a, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z), s, k)):
-  match a s:
-    case Ob.Added{_, _} Nt.Side.call{}:
-      h
-    case Ob.Added{_, _} Nt.Side.value{}:
-      h
-    case Ob.Added{_, _} Nt.Side.tree{}:
-      h
-
-def labels.any(-a: Tab(), -b: Tab(), +cs: Tab(), +vs: Tab(), +ts: Tab(), s: Nt.Side, +k: Fun.Name(), h: Boo.True(Tables.has(Ob.Tables{a, cs, vs, ts}, s, k))) -> Boo.True(Tables.has(Ob.Tables{b, cs, vs, ts}, s, k)):
-  match s:
-    case Nt.Side.call{}:
-      h
-    case Nt.Side.value{}:
-      h
-    case Nt.Side.tree{}:
-      h
-
 # a part that names a label
 def label.keep(o: Ob.Out, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(o, s, k))) -> Boo.True(Out.has(Ob.Out.label(j, f, o), s, k)):
   match o:
     case Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      label.of(Ob.Table.add(j, ls), cs, vs, ts, f, n, w, ps, z, s, k, labels.any(ls, Added.t(Ob.Table.add(j, ls)), cs, vs, ts, s, k, h))
+      {\{Ob.Added: _ => _ => \{Nt.Side.call: h2 => h2; \{Nt.Side.value: h2 => h2; \{Nt.Side.tree: h2 => h2; \{}}}}; \{}} : @a2: Ob.Added -> @s2: Nt.Side -> @h2: Boo.True(Tables.has(Ob.Tables{Added.t(a2), cs, vs, ts}, s2, k)) -> Boo.True(Out.has(Ob.Out.part(Ob.Added.named(a2, ls2 => Ob.Tables{ls2, cs, vs, ts}, f), n, w, ps, z), s2, k))}(Ob.Table.add(j, ls), s, {\{Nt.Side.call: h3 => h3; \{Nt.Side.value: h3 => h3; \{Nt.Side.tree: h3 => h3; \{}}}} : @s3: Nt.Side -> @h3: Boo.True(Tables.has(Ob.Tables{ls, cs, vs, ts}, s3, k)) -> Boo.True(Tables.has(Ob.Tables{Added.t(Ob.Table.add(j, ls)), cs, vs, ts}, s3, k))}(s, h))
 
 def Side.set(t: Nt.Side, a: Tab(), tb: Ob.Tables) -> Ob.Tables:
   match t tb:
@@ -401,27 +356,10 @@ def tok.keep(t: To.Tok, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out
     case To.Tok.ctor{+j, +flags, +lo}:
       label.keep(o, j, p => Ob.Part.ctor{p, flags, lo}, s, k, h)
 
-def side.of(h: Nt.Home) -> Nt.Side:
-  match h:
-    case Nt.Home.def{s, _}:
-      s
-    case Nt.Home.rt{}:
-      Nt.Side.call{}
-
-def name.of(h: Nt.Home) -> Fun.Name():
-  match h:
-    case Nt.Home.def{_, k}:
-      k
-    case Nt.Home.rt{}:
-      Nil{}
-
-def fn.same(+t: Nt.Side, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), e: {Nt.Home.def{t, j} == Nt.Home.def{s, k} : Nt.Home}) -> Boo.True(Out.has(Ob.Out.def(t, j, f, o), s, k)):
-  %e : Boo.True(Out.has(Ob.Out.def(t, j, f, o), side.of(_), name.of(_)))
-  def.new(t, o, f, j)
-
 # a part that names the def {t, j}, when this is the home def{s, k}
 def fn.new(+t: Nt.Side, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), e: Boo.True(Nt.Home.is_eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}))) -> Boo.True(Out.has(Ob.Out.def(t, j, f, o), s, k)):
-  fn.same(t, j, f, o, s, k, H.home.eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}, e))
+  %H.home.eq(Nt.Home.def{t, j}, Nt.Home.def{s, k}, e) : Boo.True(Out.has(Ob.Out.def(t, j, f, o), {\{Nt.Home.def: s2 => _ => s2; \{Nt.Home.rt: Nt.Side.call{}; \{}}} : @h2: Nt.Home -> Nt.Side}(_), {\{Nt.Home.def: _ => k2 => k2; \{Nt.Home.rt: Nil{}; \{}}} : @h3: Nt.Home -> Fun.Name()}(_)))
+  def.new(t, o, f, j)
 
 def toks.out(ts: List<&2, To.Tok>, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Toks.has(ts, s, k), Out.has(o, s, k)))) -> Boo.True(Out.has(To.Toks.out(ts, o), s, k)):
   match ts:
@@ -450,11 +388,6 @@ def toks.out(ts: List<&2, To.Tok>, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), h: B
         q => Boo.or.r(Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn_low{t, p, u}, o), s, k), fn.new(t, j, p => Ob.Part.fn_low{t, p, u}, o, s, k, q)),
         q => Boo.or.map(Toks.has(rest, s, k), Out.has(o, s, k), Toks.has(rest, s, k), Out.has(Ob.Out.def(t, j, p => Ob.Part.fn_low{t, p, u}, o), s, k), q, z => z, z => def.keep(t, s, o, j, p => Ob.Part.fn_low{t, p, u}, k, z))))
 
-# the tables have what a code names, and what they had
-def code.out(+xs: List<&2, Em.Instr>, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(N.Code.has(xs, s, k), Out.has(o, s, k)))) -> Boo.True(Out.has(Ob.Out.code(xs, o), s, k)):
-  %To.out(xs, Nil{}, o) : Boo.True(Out.has(_, s, k))
-  toks.out(To.toks(xs, Nil{}), o, s, k, Boo.or.map(N.Code.has(xs, s, k), Out.has(o, s, k), Toks.has(To.toks(xs, Nil{}), s, k), Out.has(o, s, k), h, q => toks.has(xs, Nil{}, s, k, Boo.or.l(N.Code.has(xs, s, k), False{}, q)), q => q))
-
 # Objects
 # -------
 
@@ -466,34 +399,13 @@ def Obj.tabs(o: Ob.Obj) -> Ob.Tables:
 def Obj.has(o: Ob.Obj, +s: Nt.Side, +k: Fun.Name()) -> Bool:
   Tables.has(Obj.tabs(o), s, k)
 
-def with.has(o: Ob.Out, -t: U32, -n: Nat, -size: Nat, -bs: List<&2, Ob.Body>, -s: Nt.Side, -k: Fun.Name(), h: Boo.True(Out.has(o, s, k))) -> Boo.True(Obj.has(Ob.Obj.with(o, t, n, size, bs), s, k)):
-  match o:
-    case Ob.Out{_, _, _, _, _}:
-      h
-
-def locals.keep(ls: Maybe<&2, U32>, +o: Ob.Out, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Out.has(o, s, k))) -> Boo.True(Out.has(Ob.Out.locals(ls, o), s, k)):
-  match ls:
-    case None{}:
-      tok.keep(To.Tok.byte{0}, o, s, k, h)
-    case Some{+n}:
-      tok.keep(To.Tok.byte{126}, Ob.Out.uleb(n, Ob.Out.byte(1, o)), s, k, tok.keep(To.Tok.uleb{n}, Ob.Out.byte(1, o), s, k, tok.keep(To.Tok.byte{1}, o, s, k, h)))
-
 # an object with a function more
 def add.has(b: Em.Body, o: Ob.Obj, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(N.Code.has(I.Body.xs(b), s, k), Obj.has(o, s, k)))) -> Boo.True(Obj.has(Ob.Obj.add(b, o), s, k)):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +size, +bs, +tb}:
       +o0 = {Ob.Out{0n, 0, Nil{}, 0n, tb} : Ob.Out}
       +o1 = Ob.Out.locals(ls, o0)
-      with.has(Ob.Out.byte(11, Ob.Out.code(xs, o1)), t, n, size, bs, s, k, tok.keep(To.Tok.byte{11}, Ob.Out.code(xs, o1), s, k,
-        code.out(xs, o1, s, k, Boo.or.map(N.Code.has(xs, s, k), Tables.has(tb, s, k), N.Code.has(xs, s, k), Out.has(o1, s, k), h, q => q, q => locals.keep(ls, o0, s, k, q)))))
-
-# f is written first, then rest
-def funs.step(+f: Nt.Fun, +rest: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Bool.or(Fun.Fun.has(f, s, k), Fun.Funs.has(rest, s, k)), Obj.has(o, s, k))), no: {Fun.Fun.is(f, s, k) == False{} : Bool}) -> Boo.True(Bool.or(Fun.Funs.has(rest, s, k), Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k))):
-  +new = Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k)
-  +xs = N.Code.has(I.Body.xs(Em.Fun.put(f)), s, k)
-  Boo.or.case(Fun.Fun.has(f, s, k), Bool.or(Fun.Funs.has(rest, s, k), Obj.has(o, s, k)), Boo.True(Bool.or(Fun.Funs.has(rest, s, k), new)), or.assoc(Fun.Fun.has(f, s, k), Fun.Funs.has(rest, s, k), Obj.has(o, s, k), h),
-    q => Boo.or.r(Fun.Funs.has(rest, s, k), new, add.has(Em.Fun.put(f), o, s, k, Boo.or.l(xs, Obj.has(o, s, k), I.fun.has(f, s, k, no, q)))),
-    q => Boo.or.map(Fun.Funs.has(rest, s, k), Obj.has(o, s, k), Fun.Funs.has(rest, s, k), new, q, z => z, z => add.has(Em.Fun.put(f), o, s, k, Boo.or.r(xs, Obj.has(o, s, k), z))))
+      {\{Ob.Out: _ => _ => _ => _ => _ => h2 => h2; \{}} : @o2: Ob.Out -> @h2: Boo.True(Out.has(o2, s, k)) -> Boo.True(Obj.has(Ob.Obj.with(o2, t, n, size, bs), s, k))}(Ob.Out.byte(11, Ob.Out.code(xs, o1)), tok.keep(To.Tok.byte{11}, Ob.Out.code(xs, o1), s, k, (%To.out(xs, Nil{}, o1) : Boo.True(Out.has(_, s, k)); toks.out(To.toks(xs, Nil{}), o1, s, k, Boo.or.map(N.Code.has(xs, s, k), Out.has(o1, s, k), Toks.has(To.toks(xs, Nil{}), s, k), Out.has(o1, s, k), Boo.or.map(N.Code.has(xs, s, k), Tables.has(tb, s, k), N.Code.has(xs, s, k), Out.has(o1, s, k), h, q => q, +q => By.maybe(U32, ls, ls2 => Boo.True(Out.has(Ob.Out.locals(ls2, o0), s, k)), tok.keep(To.Tok.byte{0}, o0, s, k, q), +n2 => tok.keep(To.Tok.byte{126}, Ob.Out.uleb(n2, Ob.Out.byte(1, o0)), s, k, tok.keep(To.Tok.uleb{n2}, Ob.Out.byte(1, o0), s, k, tok.keep(To.Tok.byte{1}, o0, s, k, q))))), q2 => toks.has(xs, Nil{}, s, k, Boo.or.l(N.Code.has(xs, s, k), False{}, q2)), q2 => q2)))))
 
 # FACT: an object names what its functions name, but for themselves, and what it named before
 def funs.has(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Bool.or(Fun.Funs.has(fs, s, k), Obj.has(o, s, k))), no: Fun.Funs.apart(fs, s, k)) -> Boo.True(Obj.has(Ob.Obj.funs(fs, o), s, k)):
@@ -502,7 +414,7 @@ def funs.has(fs: List<&2, Nt.Fun>, +o: Ob.Obj, +s: Nt.Side, +k: Fun.Name(), h: B
       h
     case Con{+f, +rest}:
       (n, no2) = no
-      funs.has(rest, Ob.Obj.add(Em.Fun.put(f), o), s, k, funs.step(f, rest, o, s, k, h, n), no2)
+      funs.has(rest, Ob.Obj.add(Em.Fun.put(f), o), s, k, (+new = Obj.has(Ob.Obj.add(Em.Fun.put(f), o), s, k); +xs = N.Code.has(I.Body.xs(Em.Fun.put(f)), s, k); Boo.or.case(Fun.Fun.has(f, s, k), Bool.or(Fun.Funs.has(rest, s, k), Obj.has(o, s, k)), Boo.True(Bool.or(Fun.Funs.has(rest, s, k), new)), or.assoc(Fun.Fun.has(f, s, k), Fun.Funs.has(rest, s, k), Obj.has(o, s, k), h), q => Boo.or.r(Fun.Funs.has(rest, s, k), new, add.has(Em.Fun.put(f), o, s, k, Boo.or.l(xs, Obj.has(o, s, k), I.fun.has(f, s, k, n, q)))), q => Boo.or.map(Fun.Funs.has(rest, s, k), Obj.has(o, s, k), Fun.Funs.has(rest, s, k), new, q, z => z, z => add.has(Em.Fun.put(f), o, s, k, Boo.or.r(xs, Obj.has(o, s, k), z))))), no2)
 
 # what an object names stays when a function comes to it
 def add.keeps(+b: Em.Body, +o: Ob.Obj, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(Obj.has(o, s, k))) -> Boo.True(Obj.has(Ob.Obj.add(b, o), s, k)):
@@ -526,10 +438,6 @@ def homes.keep(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +g: Nt.Home, h: Boo
     case Nm.Trie.node{_, +j, _, +lo, +hi}:
       Boo.or.r(Nt.Home.is_eq(Nt.Home.def{s, j}, g), Bp.Homes.has(Ob.Table.homes(s, lo, Ob.Table.homes(s, hi, r)), g), homes.keep(s, lo, Ob.Table.homes(s, hi, r), g, homes.keep(s, hi, r, g, h)))
 
-def same.home(+s: Nt.Side, +j: Fun.Name(), +k: Fun.Name(), e: {Sd.Name.is_eq(j, k) == True{} : Bool}) -> Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, k})):
-  %Np.name.eq(j, k, e) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _}))
-  H.home.refl(Nt.Home.def{s, j})
-
 # a name with a place is there, wherever its node is
 def homes.find(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +b: U32, +h: U32, +k: Fun.Name(), e: Boo.True(Maybe.is_some(&2, Ob.Place, Nm.Trie.find(Ob.Place, t, b, h, k)))) -> Boo.True(Bp.Homes.has(Ob.Table.homes(s, t, r), Nt.Home.def{s, k})):
   match t:
@@ -540,7 +448,7 @@ def homes.find(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +b: U32, +h: U32, +
       +hr = Ob.Table.homes(s, hi, r)
       +x = Nt.Home.is_eq(Nt.Home.def{s, j}, g)
       E.find.if(Ob.Place, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(Ob.Place, lo, U32.shr(b), h, k), Nm.Trie.find(Ob.Place, hi, U32.shr(b), h, k), Boo.True(Bp.Homes.has(Ob.Table.homes(s, t, r), g)), e,
-        a => Boo.or.l(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), same.home(s, j, k, Np.same.t(U32.is_eq(i, h), j, k, a))),
+        a => Boo.or.l(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), (%Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, a)) : Boo.True(Nt.Home.is_eq(Nt.Home.def{s, j}, Nt.Home.def{s, _})); H.home.refl(Nt.Home.def{s, j}))),
         a => Boo.or.r(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), homes.find(s, lo, hr, U32.shr(b), h, k, a)),
         a => Boo.or.r(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), homes.keep(s, lo, hr, g, homes.find(s, hi, r, U32.shr(b), h, k, a))))
 

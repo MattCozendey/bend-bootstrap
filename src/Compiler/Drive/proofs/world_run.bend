@@ -13,6 +13,7 @@ import ./run_spec.bend as W
 import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_fits.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 # What each step gives
 # --------------------
@@ -45,16 +46,8 @@ def Driven.fits(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World) -> Data:
     case Dr.Driven{None{}, _, _}:
       Unit
 
-# Templates
-# ---------
-
-def placed.from(r: Dr.Placed, -h: Dr.Tpl, -t: Dr.Tpl, -lo: Nat, -a: Dr.World, -b: Dr.World, g: W.World.grows(a, b), p: F.Placed.fits(r, h, t, lo, b)) -> F.Placed.fits(r, h, t, lo, a):
-  match r:
-    case Dr.Placed{u, w}:
-      {\{Tuple: p1 => p2 => {\{Tuple: p21 => p22 => Tuple{p1, Tuple{G.grows.trans(a, b, w, g, p21), p22}}} : R.P2(W.World.grows(b, w), {W.Todos.find(W.World.todos(w), u) == Some{h} : Maybe<&2, Dr.Tpl>}) -> F.Placed.fits(r, h, t, lo, a)}(p2)} : F.Placed.fits(r, h, t, lo, b) -> F.Placed.fits(r, h, t, lo, a)}(p)
-
 def place(+w: Dr.World, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, -w0: Dr.World, f: W.World.fits(w, t, lo), g: W.World.grows(w0, w)) -> F.Placed.fits(Dr.World.place(w, h), h, t, lo, w0):
-  placed.from(Dr.World.place(w, h), h, t, lo, w0, w, g, F.place.go(w, h, t, lo, f))
+  {\{Dr.Placed: +u => +w2 => p3 => {\{Tuple: p1 => p2 => {\{Tuple: p21 => p22 => Tuple{p1, Tuple{G.grows.trans(w0, w, w2, g, p21), p22}}} : R.P2(W.World.grows(w, w2), {W.Todos.find(W.World.todos(w2), u) == Some{h} : Maybe<&2, Dr.Tpl>}) -> F.Placed.fits(Dr.Placed{u, w2}, h, t, lo, w0)}(p2)} : F.Placed.fits(Dr.Placed{u, w2}, h, t, lo, w) -> F.Placed.fits(Dr.Placed{u, w2}, h, t, lo, w0)}(p3); \{}} : @r2: Dr.Placed -> @p3: F.Placed.fits(r2, h, t, lo, w) -> F.Placed.fits(r2, h, t, lo, w0)}(Dr.World.place(w, h), F.place.go(w, h, t, lo, f))
 
 def placed.then(r: Dr.Placed, +cx: Dr.Ctx, -next: Nt.Fn -> Dr.World -> Dr.Coded, -h: Dr.Tpl, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, p: F.Placed.fits(r, h, t, lo, w0),
   k: @+g: Nt.Fn -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @q: W.World.grows(w0, w) -> Coded.fits(next(g, w), t, lo, w0)) -> Coded.fits(Dr.Placed.then(r, cx, next), t, lo, w0):
@@ -178,27 +171,8 @@ def next.of(w: Dr.World, -cx: Dr.Ctx, -s: Dr.St, -t: Dr.Tpl, -lo: Nat, -w0: Dr.W
         case 1n+zp:
           Tuple{f, g}
 
-def recalled.of(r: Dr.Acted, -w: Dr.World, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, h: F.Acted.same(r, t, lo, w), g: W.World.grows(w0, w)) -> Acted.fits(r, t, lo, w0):
-  match r:
-    case Dr.Acted{_, +w2}:
-      (f, e) = h
-      (+td, e0) = g
-      (f, (td, Equal.trans(List<&2, Dr.Todo>, W.World.todos(w2), W.World.todos(w), List.append(&2, Dr.Todo, td, W.World.todos(w0)), e, e0)))
-
 def recalled(+s: Dr.St, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, f: W.World.fits(w, t, lo), g: W.World.grows(w0, w)) -> Acted.fits(Dr.World.recall(s, w), t, lo, w0):
-  recalled.of(Dr.World.recall(s, w), w, t, lo, w0, F.recall.go(s, w, t, lo, f), g)
-
-def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, p: F.Placed.fits(r, Dr.Tpl.plain(t), t, lo, w0),
-  k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @g: W.World.grows(w0, w) -> Driven.fits(next(c, w), t, lo, w0)) -> Driven.fits(Dr.Plain.new(r, cx, t, next), t, lo, w0):
-  match r:
-    case Dr.Placed{u, w}:
-      match w:
-        case Dr.World{u1, ms, td, _, pl}:
-          match p:
-            case Tuple{fst, snd}:
-              +u = u
-              +snd = snd
-              k(Dr.Plain.code(cx, u, t))(Dr.World.plain(w, Some{u}))({\{Tuple: snd1 => snd2 => {\{Tuple: snd11 => snd12 => {\{Tuple: fst1 => fst2 => {\{Tuple: fst21 => fst22 => Tuple{fst1, Tuple{fst21, snd2}}} : Sigma<&2, &2, W.Memos.fit(ms, td), v1 => W.Plain.fits(pl, td, t)> -> W.World.fits(Dr.World.plain(w, Some{u}), t, lo)}(fst2)} : Sigma<&2, &2, {W.Todos.go_down(td, u1, lo) == True{} : Bool}, v => Sigma<&2, &2, W.Memos.fit(ms, td), v1 => W.Plain.fits(pl, td, t)>> -> W.World.fits(Dr.World.plain(w, Some{u}), t, lo)}(fst)} : Sigma<&2, &2, List<&2, Dr.Todo>, td1 => {W.World.todos(w) == List.append(&2, Dr.Todo, td1, W.World.todos(w0)) : List<&2, Dr.Todo>}> -> W.World.fits(Dr.World.plain(w, Some{u}), t, lo)}(snd1)} : Sigma<&2, &2, Sigma<&2, &2, List<&2, Dr.Todo>, td1 => {W.World.todos(w) == List.append(&2, Dr.Todo, td1, W.World.todos(w0)) : List<&2, Dr.Todo>}>, v => {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}> -> W.World.fits(Dr.World.plain(w, Some{u}), t, lo)}(snd))({\{Tuple: snd1 => snd2 => snd1} : Sigma<&2, &2, Sigma<&2, &2, List<&2, Dr.Todo>, td1 => {W.World.todos(w) == List.append(&2, Dr.Todo, td1, W.World.todos(w0)) : List<&2, Dr.Todo>}>, v => {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}> -> W.World.grows(w0, Dr.World.plain(w, Some{u}))}(snd))
+  {\{Dr.Acted: _ => +w2 => \{Tuple: f2 => e => \{Tuple: +td => e0 => (f2, (td, Equal.trans(List<&2, Dr.Todo>, W.World.todos(w2), W.World.todos(w), List.append(&2, Dr.Todo, td, W.World.todos(w0)), e, e0))); \{}}; \{}}; \{}} : @r2: Dr.Acted -> @h2: F.Acted.same(r2, t, lo, w) -> @g2: W.World.grows(w0, w) -> Acted.fits(r2, t, lo, w0)}(Dr.World.recall(s, w), F.recall.go(s, w, t, lo, f), g)
 
 def plain.jump(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -w0: Dr.World, f: W.World.fits(w, t, lo), g: W.World.grows(w0, w),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @g: W.World.grows(w0, w) -> Driven.fits(next(c, w), t, lo, w0)) -> Driven.fits(Dr.Plain.jump(w, cx, t, next), t, lo, w0):
@@ -206,7 +180,7 @@ def plain.jump(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World 
     case Dr.World{+u, +ms, +td, +z, Some{+p}}:
       k(Dr.Plain.code(cx, p, t), w, f, g)
     case Dr.World{+u, +ms, +td, +z, None{}}:
-      plain.new(Dr.World.place(w, Dr.Tpl.plain(t)), cx, t, next, lo, w0, place(w, Dr.Tpl.plain(t), t, lo, w0, f, g), k)
+      {\{Dr.Placed: u2 => \{Dr.World: +u1 => +ms2 => +td2 => +w353 => +pl => \{Tuple: fst => snd => (+u2 = u2; +snd = snd; k(Dr.Plain.code(cx, u2, t))(Dr.World.plain(Dr.World{u1, ms2, td2, w353, pl}, Some{u2}))({\{Tuple: snd1 => snd2 => {\{Tuple: snd11 => snd12 => {\{Tuple: fst1 => fst2 => {\{Tuple: fst21 => fst22 => Tuple{fst1, Tuple{fst21, snd2}}} : Sigma<&2, &2, W.Memos.fit(ms2, td2), v1 => W.Plain.fits(pl, td2, t)> -> W.World.fits(Dr.World.plain(Dr.World{u1, ms2, td2, w353, pl}, Some{u2}), t, lo)}(fst2)} : Sigma<&2, &2, {W.Todos.go_down(td2, u1, lo) == True{} : Bool}, v => Sigma<&2, &2, W.Memos.fit(ms2, td2), v1 => W.Plain.fits(pl, td2, t)>> -> W.World.fits(Dr.World.plain(Dr.World{u1, ms2, td2, w353, pl}, Some{u2}), t, lo)}(fst)} : Sigma<&2, &2, List<&2, Dr.Todo>, td1 => {W.World.todos(Dr.World{u1, ms2, td2, w353, pl}) == List.append(&2, Dr.Todo, td1, W.World.todos(w0)) : List<&2, Dr.Todo>}> -> W.World.fits(Dr.World.plain(Dr.World{u1, ms2, td2, w353, pl}, Some{u2}), t, lo)}(snd1)} : Sigma<&2, &2, Sigma<&2, &2, List<&2, Dr.Todo>, td1 => {W.World.todos(Dr.World{u1, ms2, td2, w353, pl}) == List.append(&2, Dr.Todo, td1, W.World.todos(w0)) : List<&2, Dr.Todo>}>, v => {W.Todos.find(td2, u2) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}> -> W.World.fits(Dr.World.plain(Dr.World{u1, ms2, td2, w353, pl}, Some{u2}), t, lo)}(snd))({\{Tuple: snd1 => snd2 => snd1} : Sigma<&2, &2, Sigma<&2, &2, List<&2, Dr.Todo>, td1 => {W.World.todos(Dr.World{u1, ms2, td2, w353, pl}) == List.append(&2, Dr.Todo, td1, W.World.todos(w0)) : List<&2, Dr.Todo>}>, v => {W.Todos.find(td2, u2) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}> -> W.World.grows(w0, Dr.World.plain(Dr.World{u1, ms2, td2, w353, pl}, Some{u2}))}(snd))); \{}}; \{}}; \{}} : @r2: Dr.Placed -> @p2: F.Placed.fits(r2, Dr.Tpl.plain(t), t, lo, w0) -> Driven.fits(Dr.Plain.new(r2, cx, t, next), t, lo, w0)}(Dr.World.place(w, Dr.Tpl.plain(t)), place(w, Dr.Tpl.plain(t), t, lo, w0, f, g))
 
 def held.of(as: List<&2, Fl.Atom>, -h: Dr.Tpl, -g: Nt.Fn, -i: Nat, -nd: Dr.Node, -s: Dr.St, -w: Dr.World, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, k: Fits(w, t, lo, w0)) -> Held.fits(Dr.Held.of(as, h, g, i, nd, s, w), t, lo, w0):
   match as:
@@ -238,22 +212,14 @@ def chosen.go(r: Dr.Chosen, +yes: Dr.St, +no: Dr.St, -next: Dr.St -> Dr.Chooser 
         case True{}:
           k(yes)(h)
 
-def shape.if(small: Bool, +n: Nat, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, y: @+n: Nat -> Driven.fits(yes(n), t, lo, w0), z: Driven.fits(no(Unit{}), t, lo, w0)) ->
-  Driven.fits(Dr.Shape.if(small, n, yes, no), t, lo, w0):
-  match small:
-    case False{}:
-      z
-    case True{}:
-      y(n)
-
 def shape.then(r: Maybe<&2, Nat>, -yes: Nat -> Dr.Driven, -no: Unit -> Dr.Driven, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World, y: @+n: Nat -> Driven.fits(yes(n), t, lo, w0), z: Driven.fits(no(Unit{}), t, lo, w0)) ->
   Driven.fits(Dr.Shape.then(r, yes, no), t, lo, w0):
   match r:
     case None{}:
       z
-    case Some{value}:
+    case Some{+value}:
       +value = value
-      shape.if(Cmp.is_lt(Nat.cmp(value, 16n)), value, yes, no, t, lo, w0, y, z)
+      By.bool(Cmp.is_lt(Nat.cmp(value, 16n)), small => Driven.fits(Dr.Shape.if(small, value, yes, no), t, lo, w0), y(value), z)
 
 # The run
 # -------

@@ -135,44 +135,38 @@ def Blocks.are_bare(bs: List<&2, Fl.Block>) -> Bool:
     case Con{b, rest}:
       Bool.and(Block.is_bare(b), Blocks.are_bare(rest))
 
-# Blocks that fit
-# ---------------
-
-def val.fits(v: Fl.Val, h: Boo.True(Fl.Val.is_flat(v))) -> Boo.True(Val.is_bare(v)):
-  match v:
-    case Fl.Val.tup{_, _, _}:
-      h
-    case Fl.Val.con{_, _}:
-      h
-    case Fl.Val.ctor{_, _}:
-      h
-    case Fl.Val.fun{_, _}:
-      h
-    case Fl.Val.exp{_, _}:
-      h
-    case Fl.Val.lab{_}:
-      {==}
-    case Fl.Val.rfl{}:
-      {==}
-    case Fl.Val.opq{}:
-      {==}
-    case Fl.Val.nat{_}:
-      {==}
-    case Fl.Val.u32{_}:
-      {==}
-    case Fl.Val.word{_, _}:
-      {==}
-    case Fl.Val.odd{_}:
-      {==}
-    case Fl.Val.nil{}:
-      {==}
-
 def atom.fits(a: Fl.Atom, h: Boo.True(Fl.Atom.fits(a))) -> Boo.True(Atom.is_bare(a)):
   match a:
     case Fl.Atom.loc{_}:
       {==}
     case Fl.Atom.imm{v}:
-      val.fits(v, h)
+      match v:
+        case Fl.Val.tup{_, _, _}:
+          h
+        case Fl.Val.con{_, _}:
+          h
+        case Fl.Val.ctor{_, _}:
+          h
+        case Fl.Val.fun{_, _}:
+          h
+        case Fl.Val.exp{_, _}:
+          h
+        case Fl.Val.lab{_}:
+          {==}
+        case Fl.Val.rfl{}:
+          {==}
+        case Fl.Val.opq{}:
+          {==}
+        case Fl.Val.nat{_}:
+          {==}
+        case Fl.Val.u32{_}:
+          {==}
+        case Fl.Val.word{_, _}:
+          {==}
+        case Fl.Val.odd{_}:
+          {==}
+        case Fl.Val.nil{}:
+          {==}
 
 def atoms.fits(as: List<&2, Fl.Atom>, +h: Boo.True(Fl.Atoms.fit(as))) -> Boo.True(Atoms.are_bare(as)):
   match as:
@@ -181,18 +175,12 @@ def atoms.fits(as: List<&2, Fl.Atom>, +h: Boo.True(Fl.Atoms.fit(as))) -> Boo.Tru
     case Con{+a, +rest}:
       Boo.and.i(Atom.is_bare(a), Atoms.are_bare(rest), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)), atoms.fits(rest, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), h)))
 
-# le: a cell holds so many. Bend counts up to the most words of a cell when it compares two
-# forms of this, so the types are written as in valid_head.bend
-def hold.two(+a: Fl.Atom, +rest: List<&2, Fl.Atom>, -le: Data, h: Ki.P2(V.T(Fl.Atom.fits(a) && Fl.Atoms.fit(rest)), le)) -> Boo.True(Atoms.are_bare(Con{a, rest})):
-  (+x, _) = h
-  atoms.fits(Con{a, rest}, x)
-
 def hold.fits(as: List<&2, Fl.Atom>, +i: Nat, h: V.T(Fl.Atoms.hold(as, i))) -> Boo.True(Atoms.are_bare(as)):
   match as:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      hold.two(a, rest, {Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()) == True{} : Bool}, Vh.hold.con(a, rest, i, h))
+      {\{Tuple: +x => _ => atoms.fits(Con{a, rest}, x); \{}} : @h2: Ki.P2(V.T(Fl.Atom.fits(a) && Fl.Atoms.fit(rest)), {Nat.is_le(Nat.add(i, 1n+List.length(&2, Fl.Atom, rest)), Nt.Cell.limit()) == True{} : Bool}) -> Boo.True(Atoms.are_bare(Con{a, rest}))}(Vh.hold.con(a, rest, i, h))
 
 def two.fits(+a: Fl.Atom, +b: Fl.Atom, +h: Boo.True(Bool.and(Fl.Atom.fits(a), Fl.Atom.fits(b)))) -> Boo.True(Bool.and(Atom.is_bare(a), Atom.is_bare(b))):
   Boo.and.i(Atom.is_bare(a), Atom.is_bare(b), atom.fits(a, K.and.l(Fl.Atom.fits(a), Fl.Atom.fits(b), h)), atom.fits(b, K.and.r(Fl.Atom.fits(a), Fl.Atom.fits(b), h)))

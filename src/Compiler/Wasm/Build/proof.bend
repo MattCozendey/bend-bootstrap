@@ -24,6 +24,7 @@ import ./spec.bend as Sp
 import ../../Build/proofs/replay.bend as Re
 import ../../Facts/proof.bend as Fp
 import ./impl.bend as Bui
+import ../../../Shared/proofs/split.bend as By
 
 def Log() -> Data:
   Maybe<&2, List<&2, Dr.Choice>>
@@ -41,18 +42,6 @@ def Again(lg: Log(), run: List<&2, Dr.Choice> -> Maybe<&2, List<&2, Fl.Block>>, 
     case None{}:
       Some{plain}
 
-# The end of a run
-# ----------------
-
-# whether the blocks of the run are taken or not
-def fit.at(fit: Bool, +bs: List<&2, Fl.Block>, +lg: Re.Choices(), +plain: List<&2, Fl.Block>, -run: List<&2, Dr.Choice> -> Maybe<&2, List<&2, Fl.Block>>, e: {run(Dr.Choices.rev(lg, Nil{})) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}) ->
-  {Again(Opt.log(Dr.Opt.if(fit, bs, lg, u => plain)), run, plain) == Some{Sp.Opt.blocks(Dr.Opt.if(fit, bs, lg, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
-  match fit:
-    case True{}:
-      e
-    case False{}:
-      {==}
-
 # the run that follows the choices of another one ends with its blocks
 def end.run(+bs: List<&2, Fl.Block>, +w: Dr.World, +cs: Re.Choices(), -g: Dr.Chooser -> Dr.Blocks,
   t: @+rest: Re.Choices() -> {g(Re.Told(Re.then(cs, rest), Nil{})) == Dr.Blocks{Some{bs}, w, Re.Told(rest, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks}) ->
@@ -61,20 +50,9 @@ def end.run(+bs: List<&2, Fl.Block>, +w: Dr.World, +cs: Re.Choices(), -g: Dr.Cho
   %Equal.sym(Dr.Blocks, g(Re.Told(Re.then(cs, Nil{}), Nil{})), Dr.Blocks{Some{bs}, w, Re.Told(Nil{}, Dr.Choices.rev(cs, Nil{}))}, t(Nil{})) : {Dr.Blocks.replayed(_) == Some{Fa.Blocks.rev(bs, Nil{})} : Maybe<&2, List<&2, Fl.Block>>}
   {==}
 
-def end.at(b: Maybe<&2, List<&2, Fl.Block>>, -r: Dr.Blocks, +w: Dr.World, +n: Nat, +z: Nat, +cs: Re.Choices(), +plain: List<&2, Fl.Block>, -g: Dr.Chooser -> Dr.Blocks, e: {r == Dr.Blocks{b, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks},
-  t: @+rest: Re.Choices() -> {g(Re.Told(Re.then(cs, rest), Nil{})) == Dr.Blocks{b, w, Re.Told(rest, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks}) ->
-  {Again(Opt.log(Dr.Blocks.opt(r, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
-  match b:
-    case Some{+bs}:
-      %Equal.sym(Dr.Blocks, r, Dr.Blocks{b, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
-      fit.at(Dr.Blocks.fit(bs), bs, Dr.Choices.rev(cs, Nil{}), plain, c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), end.run(bs, w, cs, g, t))
-    case None{}:
-      %Equal.sym(Dr.Blocks, r, Dr.Blocks{b, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e) : {Again(Opt.log(Dr.Blocks.opt(_, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}
-      {==}
-
 def end.ok(-r: Dr.Blocks, -g: Dr.Chooser -> Dr.Blocks, +plain: List<&2, Fl.Block>, f: Re.Builds(r, Nil{}, g)) -> {Again(Opt.log(Dr.Blocks.opt(r, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}:
   Re.use(Maybe<&2, List<&2, Fl.Block>>, Dr.Blocks, b => w => h => Dr.Blocks{b, w, h}, r, Nil{}, g, {Again(Opt.log(Dr.Blocks.opt(r, u => plain)), c => Dr.Blocks.replayed(g(Re.Told(c, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u => plain))} : Maybe<&2, List<&2, Fl.Block>>}, f,
-    +cs => +b => +w => +n => +z => +e => t => end.at(b, r, w, n, z, cs, plain, g, e, t))
+    +cs => +b => +w => +n => +z => +e => t => By.maybe(List<&2, Fl.Block>, b, b2 => @e2: {r == Dr.Blocks{b2, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks} -> @t2: (@+rest: Re.Choices() -> {g(Re.Told(Re.then(cs, rest), Nil{})) == Dr.Blocks{b2, w, Re.Told(rest, Dr.Choices.rev(cs, Nil{}))} : Dr.Blocks}) -> {Again(Opt.log(Dr.Blocks.opt(r, u3 => plain)), c2 => Dr.Blocks.replayed(g(Re.Told(c2, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(r, u3 => plain))} : Maybe<&2, List<&2, Fl.Block>>}, e2 => t2 => (%Equal.sym(Dr.Blocks, r, Dr.Blocks{None{}, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e2) : {Again(Opt.log(Dr.Blocks.opt(_, u3 => plain)), c2 => Dr.Blocks.replayed(g(Re.Told(c2, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u3 => plain))} : Maybe<&2, List<&2, Fl.Block>>}; {==}), +bs => e2 => t2 => (%Equal.sym(Dr.Blocks, r, Dr.Blocks{Some{bs}, w, Re.With(n, z, Dr.Choices.rev(cs, Nil{}))}, e2) : {Again(Opt.log(Dr.Blocks.opt(_, u3 => plain)), c2 => Dr.Blocks.replayed(g(Re.Told(c2, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Blocks.opt(_, u3 => plain))} : Maybe<&2, List<&2, Fl.Block>>}; By.bool(Dr.Blocks.fit(bs), fit => {Again(Opt.log(Dr.Opt.if(fit, bs, Dr.Choices.rev(cs, Nil{}), u2 => plain)), c2 => Dr.Blocks.replayed(g(Re.Told(c2, Nil{}))), plain) == Some{Sp.Opt.blocks(Dr.Opt.if(fit, bs, Dr.Choices.rev(cs, Nil{}), u2 => plain))} : Maybe<&2, List<&2, Fl.Block>>}, end.run(bs, w, cs, g, t2), {==})))(e)(t))
 
 # The calls and the value of a def
 # --------------------------------
@@ -219,18 +197,7 @@ def Sp.the_log_is_the_truth(n, ds, s, d):
     (log_perm_refl(Bui.Out.log(Bui.Known.out(Bd.Known.of(n, ds), s, d))),
       known.ok(n, Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Bd.Known.found(Bd.Known.of(n, ds)), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Bd.Known.of(n, ds)), s, d)))
 
-# What the answer of our solver means
-# -----------------------------------
-
-def and.l(a: Bool, -b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 # FACT: when it found the book ds, it checked a book in which each program does what it does in ds
 def found.checked(+n: Nat, +ds: List<&2, Bk.Def>, h: {Bd.Known.found(Bd.Known.of(n, ds)) == True{} : Bool}) -> Sigma<List<&2, Bk.Def>, es => Fp.Checked(ds, es)>:
   +k = Bd.Known.work(Bd.Defs.of(ds))
-  Fp.book.checked(ds, k, and.l(Fx.Book.is_found(k, ds), Fx.Book.is_whole(ds),
-    (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; h)))
+  Fp.book.checked(ds, k, By.bool(Fx.Book.is_found(k, ds), a => @h2: {Bool.and(a, Fx.Book.is_whole(ds)) == True{} : Bool} -> {a == True{} : Bool}, h2 => {==}, h2 => h2)((%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; h)))

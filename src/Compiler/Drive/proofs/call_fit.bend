@@ -31,49 +31,10 @@ def Look.place(l: Dr.Look) -> Maybe<&2, Fl.Atom>:
     case Dr.Look.con{_, _}:
       None{}
 
-def place.of(-i: Nat, e: Dr.Ent) -> {Ac.Ent.at(e) == Look.place(Dr.Look.of(i, e)) : Maybe<&2, Fl.Atom>}:
-  match e:
-    case Dr.Ent{None{}, _, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.loc{_}}, _, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.any{}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.tup{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.row{_}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.ctor{_, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.norm{_}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.view{_, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.two{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.fun{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.pap{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.exp{_, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.part{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.rest{_, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.tail{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.open{_}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.prim{_, _, _}, _, _}:
-      {==}
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, Dr.Node.pick{_, _, _, _, _}, _, _}:
-      {==}
-
 # the entry of the name i is at the place that the optimizer sees
 def place.at(+t: Dr.Tab, -s: Dr.Sym, +i: Nat, -l: Dr.Look, -a: Maybe<&2, Fl.Atom>, e: {s == Dr.Sym.nam{i} : Dr.Sym}, q: {Dr.Tab.look(t, s) == l : Dr.Look}, p: {Look.place(l) == a : Maybe<&2, Fl.Atom>}) ->
   {Ac.Ent.at(Dr.Tab.at(t, i)) == a : Maybe<&2, Fl.Atom>}:
-  Equal.trans(Maybe<&2, Fl.Atom>, Ac.Ent.at(Dr.Tab.at(t, i)), Look.place(Dr.Look.of(i, Dr.Tab.at(t, i))), a, place.of(i, Dr.Tab.at(t, i)),
+  Equal.trans(Maybe<&2, Fl.Atom>, Ac.Ent.at(Dr.Tab.at(t, i)), Look.place(Dr.Look.of(i, Dr.Tab.at(t, i))), a, {\{Dr.Ent: \{None: _ => _ => _ => {==}; \{Some: \{Fl.Atom.loc: _ => _ => _ => _ => {==}; \{Fl.Atom.imm: _ => \{Dr.Node.any: _ => _ => {==}; \{Dr.Node.tup: _ => _ => _ => _ => _ => {==}; \{Dr.Node.row: _ => _ => _ => {==}; \{Dr.Node.ctor: _ => _ => _ => _ => {==}; \{Dr.Node.norm: _ => _ => _ => {==}; \{Dr.Node.view: _ => _ => _ => _ => {==}; \{Dr.Node.two: _ => _ => _ => _ => _ => {==}; \{Dr.Node.fun: _ => _ => _ => _ => _ => {==}; \{Dr.Node.pap: _ => _ => _ => _ => _ => {==}; \{Dr.Node.exp: _ => _ => _ => _ => {==}; \{Dr.Node.part: _ => _ => _ => _ => _ => {==}; \{Dr.Node.rest: _ => _ => _ => _ => {==}; \{Dr.Node.tail: _ => _ => _ => _ => _ => {==}; \{Dr.Node.open: _ => _ => _ => {==}; \{Dr.Node.prim: _ => _ => _ => _ => _ => {==}; \{Dr.Node.pick: _ => _ => _ => _ => _ => _ => _ => {==}; \{}}}}}}}}}}}}}}}}}; \{}}}; \{}}}; \{}} : @e2: Dr.Ent -> {Ac.Ent.at(e2) == Look.place(Dr.Look.of(i, e2)) : Maybe<&2, Fl.Atom>}}(Dr.Tab.at(t, i)),
     Equal.trans(Maybe<&2, Fl.Atom>, Look.place(Dr.Tab.look(t, Dr.Sym.nam{i})), Look.place(l), a,
       Equal.cong(Dr.Look, Maybe<&2, Fl.Atom>, z => Look.place(z), Dr.Tab.look(t, Dr.Sym.nam{i}), l, (%e : {Dr.Tab.look(t, _) == l : Dr.Look}; q)), p))
 
@@ -117,12 +78,6 @@ def num.fit(b: Bool, +i: Nat, +e0: Dr.Ent, +t: Dr.Tab, +u: Nt.Num, +w: Nt.Num, -
     case False{}:
       Unit{}
 
-def sorted.num(at: Maybe<&2, Fl.Atom>, -w: Nt.Num, -x: R.Cx, -i: Nat, -env: Fl.Val, -v: Cd.Val, h: R.Sorted(Dr.Sort.num{w}, at, x, i, env, v)) -> Sigma<&2, &2, Nt.Number, z => R.P2({v == D.K.num(z) : Cd.Val}, Vn.Of(z, w))>:
-  (+z, p) = h
-  (q, p2) = p
-  (k, _) = p2
-  (z, (q, k))
-
 def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +v: Cd.Val, h: T.Look.is(l, s, x, env, r, v), q: {Dr.Tab.look(t, s) == l : Dr.Look}, g: Do.Big(v, x)) -> One(Dr.Look.fit(l, u), l, t, u, x, r, v):
   match l:
     case Dr.Look.imm{+w}:
@@ -136,7 +91,7 @@ def one.fit(l: Dr.Look, +s: Dr.Sym, +t: Dr.Tab, +u: Nt.Num, +x: R.Cx, -env: Fl.V
       (_, h4) = h3
       (_, h5) = h4
       (so, _) = h5
-      num.fit(Nt.Num.is_eq(u, w), i, Dr.Ent{at, nd, Dr.Sort.num{w}, up}, t, u, w, x, r, v, sorted.num(at, w, x, i, env, v, so), {==})
+      num.fit(Nt.Num.is_eq(u, w), i, Dr.Ent{at, nd, Dr.Sort.num{w}, up}, t, u, w, x, r, v, {\{Tuple: +z2 => \{Tuple: q2 => \{Tuple: k => _ => (z2, (q2, k)); \{}}; \{}}; \{}} : @h6: R.Sorted(Dr.Sort.num{w}, at, x, i, env, v) -> Sigma<&2, &2, Nt.Number, z3 => R.P2({v == D.K.num(z3) : Cd.Val}, Vn.Of(z3, w))>}(so), {==})
     case Dr.Look.nam{+i, Dr.Ent{Some{+a}, Dr.Node.any{}, Dr.Sort.any{}, _}}:
       (e, h1) = h
       (d, _) = h1

@@ -23,6 +23,7 @@ import ./peak.bend as Pk
 import ./bound.bend as Bd
 import ./words.bend as Wd
 import ./state3.bend as S3
+import ../../../Shared/proofs/split.bend as By
 
 # The measure
 # -----------
@@ -54,55 +55,23 @@ def wx.wn(xs: List<&2, Pd.AI>, +a: Nat) -> Ge(Pd.wX(xs, a), S.wN(xs, a)):
     case Con{Pd.AI{_, +q, +x}, +rest}:
       wx.one(Cd.Quan.is_dead(q), Wt.gw(x), Pd.wX(rest, a), S.wN(rest, a), wx.wn(rest, a))
 
-def aw.le(T: Bool, +t: Bool, +q: Bk.Quan, +x: Gh.G, +rest: List<&2, Pd.AI>, +F: Nat) -> Ge(Pd.wX(Con{Pd.AI{t, q, x}, rest}, F), S.aw(T, Con{Pd.AI{T, q, x}, rest}, F)):
-  match T:
-    case True{}:
-      (0n, {==})
-    case False{}:
-      wx.wn(Con{Pd.AI{T, q, x}, rest}, F)
-
-def pg.low(-ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, +e: Nat, +y: Nat, hx: {x == Nat.add(e, y) : Nat}, p: Cx.Pg<ds, t, w, u, x>) -> Cx.Pg<ds, t, w, u, y>:
-  match p:
-    case Cx.Pg.steps{_, _}:
-      p
-    case Cx.Pg.same{e1, +d, g}:
-      Cx.Pg.same{e1, Nat.add(d, e), Equal.trans(Nat, w, 1n+Nat.add(d, x), 1n+Nat.add(Nat.add(d, e), y), g,
-        Equal.cong(Nat, Nat, n => 1n+n, Nat.add(d, x), Nat.add(Nat.add(d, e), y), Equal.trans(Nat, Nat.add(d, x), Nat.add(d, Nat.add(e, y)), Nat.add(Nat.add(d, e), y), Equal.cong(Nat, Nat, n => Nat.add(d, n), x, Nat.add(e, y), hx),
-          Equal.sym(Nat, Nat.add(Nat.add(d, e), y), Nat.add(d, Nat.add(e, y)), Cx.add_assoc(d, e, y)))))}
-
 # a smaller measure at the end
 def rv.low(a: Bool, b: Bool, -ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, +y: Nat, +e: Nat, hx: {x == Nat.add(e, y) : Nat}, r: S.Rv(a, b, ds, t, w, u, x)) -> S.Rv(a, b, ds, t, w, u, y):
   match a b:
     case True{} True{}:
-      pg.low(ds, t, w, u, x, e, y, hx, r)
+      match r:
+        case Cx.Pg.steps{_, _}:
+          r
+        case Cx.Pg.same{e1, +d, g}:
+          Cx.Pg.same{e1, Nat.add(d, e), Equal.trans(Nat, w, 1n+Nat.add(d, x), 1n+Nat.add(Nat.add(d, e), y), g,
+            Equal.cong(Nat, Nat, n => 1n+n, Nat.add(d, x), Nat.add(Nat.add(d, e), y), Equal.trans(Nat, Nat.add(d, x), Nat.add(d, Nat.add(e, y)), Nat.add(Nat.add(d, e), y), Equal.cong(Nat, Nat, n => Nat.add(d, n), x, Nat.add(e, y), hx),
+              Equal.sym(Nat, Nat.add(Nat.add(d, e), y), Nat.add(d, Nat.add(e, y)), Cx.add_assoc(d, e, y)))))}
     case True{} False{}:
       r
     case False{} True{}:
       r
     case False{} False{}:
       r
-
-# Arguments
-# ---------
-
-def raw.or(t: Bool, r: Bool, T: Bool, h: {Bool.or(Bool.not(Bool.or(t, r)), T) == True{} : Bool}) -> K.P2({Bool.or(Bool.not(t), T) == True{} : Bool}, {Bool.or(Bool.not(r), T) == True{} : Bool}):
-  match t r T:
-    case True{} True{} True{}:
-      ({==}, {==})
-    case True{} False{} True{}:
-      ({==}, {==})
-    case False{} True{} True{}:
-      ({==}, {==})
-    case False{} False{} True{}:
-      ({==}, {==})
-    case False{} False{} False{}:
-      ({==}, {==})
-    case True{} True{} False{}:
-      K.ff(K.P2({T == t : Bool}, {T == t : Bool}), h)
-    case True{} False{} False{}:
-      K.ff(K.P2({r == t : Bool}, {t == t : Bool}), h)
-    case False{} True{} False{}:
-      K.ff(K.P2({r == r : Bool}, {t == r : Bool}), h)
 
 def raw.one(tree: Bool, t: Bool, T: Bool, -c: Bool, h: {Bool.or(tree && t, c) == True{} : Bool}, i: {Bool.or(Bool.not(t), T) == True{} : Bool}) -> {Bool.or(T, c) == True{} : Bool}:
   match tree t T:
@@ -121,16 +90,9 @@ def aok.of(xs: List<&2, Pd.AI>, +tree: Bool, +T: Bool, -ds: List<&2, Bk.Def>, h:
       {==}
     case Con{Pd.AI{+t, +q, +x}, +rest}:
       ((h1, hw), hr) = h
-      +w = {raw.or(t, Nv.Pend.is_raw(Pd.sdx(rest)), T, i) : K.P2({Bool.or(Bool.not(t), T) == True{} : Bool}, {Bool.or(Bool.not(Nv.Pend.is_raw(Pd.sdx(rest))), T) == True{} : Bool})}
+      +w = {{\{True: \{True: \{True: h2 => ({==}, {==}); \{False: h2 => K.ff(K.P2({False{} == True{} : Bool}, {False{} == True{} : Bool}), h2); \{}}}; \{False: \{True: h2 => ({==}, {==}); \{False: h2 => K.ff(K.P2({False{} == True{} : Bool}, {True{} == True{} : Bool}), h2); \{}}}; \{}}}; \{False: \{True: \{True: h2 => ({==}, {==}); \{False: h2 => K.ff(K.P2({True{} == True{} : Bool}, {False{} == True{} : Bool}), h2); \{}}}; \{False: \{True: h2 => ({==}, {==}); \{False: h2 => ({==}, {==}); \{}}}; \{}}}; \{}}} : @t2: Bool -> @r2: Bool -> @T2: Bool -> @h2: {Bool.or(Bool.not(Bool.or(t2, r2)), T2) == True{} : Bool} -> K.P2({Bool.or(Bool.not(t2), T2) == True{} : Bool}, {Bool.or(Bool.not(r2), T2) == True{} : Bool})}(t, Nv.Pend.is_raw(Pd.sdx(rest)), T, i) : K.P2({Bool.or(Bool.not(t), T) == True{} : Bool}, {Bool.or(Bool.not(Nv.Pend.is_raw(Pd.sdx(rest))), T) == True{} : Bool})}
       ((raw.one(tree, t, T, Bool.or(Cd.Quan.is_dead(q), Gh.full(x)), h1, K.p2.fst({Bool.or(Bool.not(t), T) == True{} : Bool}, {Bool.or(Bool.not(Nv.Pend.is_raw(Pd.sdx(rest))), T) == True{} : Bool}, w)), hw),
         aok.of(rest, tree, T, ds, hr, K.p2.snd({Bool.or(Bool.not(t), T) == True{} : Bool}, {Bool.or(Bool.not(Nv.Pend.is_raw(Pd.sdx(rest))), T) == True{} : Bool}, w)))
-
-def not.or(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 # A walk that ends
 # ----------------
@@ -145,17 +107,6 @@ def st.from(-a: Bool, -b: Bool, -ds: List<&2, Bk.Def>, -t: Bk.Term, -t0: Bk.Term
   %et : Gh.Imp(b, Ev.Stk(ds, _))
   r
 
-def to.app(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, +hf: S.FsOk(fs, ds), +u: Bk.Term, +es: Gh.G, hs: Gh.we(es, ds), -t: Bool, +q: Bk.Quan, +x: Gh.G, +rest: List<&2, Pd.AI>, +T: Bool,
-  hx: S.AOk(Con{Pd.AI{t, q, x}, rest}, T, ds), +w: Nat, b: Pk.Hw(w, S.Bo(S.tms(s), kf)), k: K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Pd.stE(Nv.Sigs.of(ds), u, es, Con{Cd.Frame{Cd.Code.apply{T, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, P.en1(Pd.plx(Nv.Sigs.of(ds), Con{Pd.AI{t, q, x}, rest}))}, S.kfs(Nv.Sigs.of(ds), fs, kf)}), w),
-  g: Ge(Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs)), S.aw(T, Con{Pd.AI{T, q, x}, rest}, S.fw(fs))),
-  r: S.Rv(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), El.Term.spine(Pd.agx(Con{Pd.AI{t, q, x}, rest}), El.Term.subst(u, Gh.te(es), 0n))), Wt.uw(u, Wt.gws(es), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs))))) -> S.Res<ds, kf, s>:
-  (+e, he) = g
-  +A = {S.aw(T, Con{Pd.AI{T, q, x}, rest}, S.fw(fs)) : Nat}
-  S.Res.go{S.Cf.ev{u, es, Con{S.Fr.app{T, q, x, rest}, fs}}, nf, (hs, (hx, hf)), w, Bd.bl(w, ds, s, S.Cf.ev{u, es, Con{S.Fr.app{T, q, x, rest}, fs}}, kf, b), k,
-    rv.low(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), El.Term.spine(Pd.agx(Con{Pd.AI{t, q, x}, rest}), El.Term.subst(u, Gh.te(es), 0n))), Wt.uw(u, Wt.gws(es), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs))),
-      Wt.uw(u, Wt.gws(es), A), e, Equal.trans(Nat, Wt.uw(u, Wt.gws(es), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs))), Wt.uw(u, Wt.gws(es), Nat.add(e, A)), Nat.add(e, Wt.uw(u, Wt.gws(es), A)),
-        Equal.cong(Nat, Nat, n => Wt.uw(u, Wt.gws(es), n), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs)), Nat.add(e, A), he), Wt.uw.add(e, u, Wt.gws(es), A)), r)}
-
 # the state s goes to the term u with the arguments xs
 def to.leaf(xs: List<&2, Pd.AI>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +fs: List<&2, S.Fr>, nf: {S.isfin(s) == False{} : Bool}, +hf: S.FsOk(fs, ds), +u: Bk.Term, +es: Gh.G, +tree: Bool, hs: Gh.we(es, ds), hx: Pd.XOk(xs, tree, ds),
   +w: Nat, b: Pk.Hw(w, S.Bo(S.tms(s), kf)), k: K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Pd.stE(Nv.Sigs.of(ds), u, es, Pd.apf(Nv.Sigs.of(ds), xs, S.kfs(Nv.Sigs.of(ds), fs, kf))), w),
@@ -166,7 +117,7 @@ def to.leaf(xs: List<&2, Pd.AI>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>,
     case Con{Pd.AI{+t, +q, +x}, +rest}:
       +ys = {xs : List<&2, Pd.AI>}
       +T = {Nv.Pend.is_raw(Pd.sdx(ys)) : Bool}
-      to.app(ds, kf, s, fs, nf, hf, u, es, hs, t, q, x, rest, T, aok.of(ys, tree, T, ds, hx, not.or(T)), w, b, k, aw.le(T, t, q, x, rest, S.fw(fs)), r)
+      {\{Tuple: +e => he => (+A = {S.aw(T, Con{Pd.AI{T, q, x}, rest}, S.fw(fs)) : Nat}; S.Res.go{S.Cf.ev{u, es, Con{S.Fr.app{T, q, x, rest}, fs}}, nf, (hs, (aok.of(ys, tree, T, ds, hx, By.bool(T, b2 => {Bool.or(Bool.not(b2), b2) == True{} : Bool}, {==}, {==})), hf)), w, Bd.bl(w, ds, s, S.Cf.ev{u, es, Con{S.Fr.app{T, q, x, rest}, fs}}, kf, b), k, rv.low(S.als(s), S.al(fs), ds, S.tms(s), S.mw(s), Cx.plugs(S.cx(fs), El.Term.spine(Pd.agx(Con{Pd.AI{t, q, x}, rest}), El.Term.subst(u, Gh.te(es), 0n))), Wt.uw(u, Wt.gws(es), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs))), Wt.uw(u, Wt.gws(es), A), e, Equal.trans(Nat, Wt.uw(u, Wt.gws(es), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs))), Wt.uw(u, Wt.gws(es), Nat.add(e, A)), Nat.add(e, Wt.uw(u, Wt.gws(es), A)), Equal.cong(Nat, Nat, n => Wt.uw(u, Wt.gws(es), n), Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs)), Nat.add(e, A), he), Wt.uw.add(e, u, Wt.gws(es), A)), r)}); \{}} : @g2: Ge(Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs)), S.aw(T, Con{Pd.AI{T, q, x}, rest}, S.fw(fs))) -> S.Res<ds, kf, s>}(By.bool(T, T2 => Ge(Pd.wX(Con{Pd.AI{t, q, x}, rest}, S.fw(fs)), S.aw(T2, Con{Pd.AI{T2, q, x}, rest}, S.fw(fs))), (0n, {==}), wx.wn(Con{Pd.AI{False{}, q, x}, rest}, S.fw(fs))))
 
 # a walk of Eval's steps
 def kw.f(-s0: Cd.Step, -R: W.WR, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: S.Cf, +t: Bk.Term, +fs: List<&2, S.Fr>, +nf: {S.isfin(s) == False{} : Bool}, +hf: S.FsOk(fs, ds), k0: K.KR1(Nv.Book.code(ds), S.kst(ds, s, kf), s0),
@@ -218,26 +169,15 @@ def none.ref(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, hb: {Gh
   ((%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Bk.Term.Ref{k}), None{}, e) : {El.Eval.call.if(El.Eval.vals.ref(True{}, _), _) == None{} : Maybe<Bk.Term>}; {==} : {El.Eval.step(ds, Bk.Term.Ref{k}) == None{} : Maybe<Bk.Term>}),
    (%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Bk.Term.Ref{k}), None{}, e) : {El.Eval.vals.ref(False{}, _) == False{} : Bool}; {==} : {El.Eval.vals(ds, Bk.Term.Ref{k}, False{}) == False{} : Bool}))
 
-def leaf.app(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +hr: Gh.wa(Gh.G.arg{q, a, R}, ds),
-  +hv: E.Vl(ds, Gh.rt(Gh.xa(R), k)), +u: Bk.Term, +e: List<&2, Bk.Term>, +ys: List<&2, El.Arg>, hn: {S2.rwp(v, Gh.G.arg{q, a, R}) == W.WR.leaf{u, e, ys} : W.WR}) ->
-  {El.Eval.step(ds, Gh.rt(Gh.xa(Gh.G.arg{q, a, R}), k)) == Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))} : Maybe<Bk.Term>}:
-  (+hq, +ha, +hR) = hr
-  +f = Gh.rt(Gh.xa(R), k)
-  +x = Gh.tm(a)
-  Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, Bk.Term.App{q, f, x}), El.Eval.redex(ds, q, f, x), Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))},
-    Ev.ap.step(q, ds, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Eval.redex(ds, q, f, x), E.vl.none(ds, f, hv), hv, G2.lv.or(q, Gh.full(a), ds, x, hq, Kt.vl.imp(a, ds, ha))),
-    Equal.trans(Maybe<Bk.Term>, El.Eval.redex(ds, q, f, x), El.Eval.call(ds, Bk.Term.App{q, f, x}), Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))}, E.redex.call(ds, q, f, x, S2.vargs.of(ds, R, k, hR)),
-      (%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Bk.Term.App{q, f, x}), W.ev(W.WR.leaf{u, e, ys}), call.walk(Gh.G.arg{q, a, R}, ds, k, v, W.WR.leaf{u, e, ys}, hb, hn)) :
-          {El.Eval.call.if(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), _) == Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))} : Maybe<Bk.Term>};
-        call.if(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), El.Term.spine(ys, El.Term.subst(u, e, 0n)), S2.vargs.of(ds, Gh.G.arg{q, a, R}, k, hr))
-        : {El.Eval.call(ds, Bk.Term.App{q, f, x}) == Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))} : Maybe<Bk.Term>})))
-
 # the call of k with the arguments A steps to the end of its walk
-def call.leaf(A: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, hr: Gh.wa(A, ds), hv: PreV(A, ds, k), +u: Bk.Term, +e: List<&2, Bk.Term>, +ys: List<&2, El.Arg>,
+def call.leaf(A: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, +hr: Gh.wa(A, ds), +hv: PreV(A, ds, k), +u: Bk.Term, +e: List<&2, Bk.Term>, +ys: List<&2, El.Arg>,
   hn: {S2.rwp(v, A) == W.WR.leaf{u, e, ys} : W.WR}) -> {El.Eval.step(ds, Gh.rt(Gh.xa(A), k)) == Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))} : Maybe<Bk.Term>}:
   match A:
     case Gh.G.arg{+q, +a, +R}:
-      leaf.app(ds, k, v, q, a, R, hb, hr, hv, u, e, ys, hn)
+      (+hq, +ha, +hR) = hr
+      +f = Gh.rt(Gh.xa(R), k)
+      +x = Gh.tm(a)
+      Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, Bk.Term.App{q, f, x}), El.Eval.redex(ds, q, f, x), Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))}, Ev.ap.step(q, ds, f, x, El.Eval.step(ds, f), El.Eval.vals(ds, f, False{}), El.Eval.redex(ds, q, f, x), E.vl.none(ds, f, hv), hv, G2.lv.or(q, Gh.full(a), ds, x, hq, Kt.vl.imp(a, ds, ha))), Equal.trans(Maybe<Bk.Term>, El.Eval.redex(ds, q, f, x), El.Eval.call(ds, Bk.Term.App{q, f, x}), Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))}, E.redex.call(ds, q, f, x, S2.vargs.of(ds, R, k, hR)), (%Equal.sym(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Bk.Term.App{q, f, x}), W.ev(W.WR.leaf{u, e, ys}), call.walk(Gh.G.arg{q, a, R}, ds, k, v, W.WR.leaf{u, e, ys}, hb, hn)) : {El.Eval.call.if(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), _) == Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))} : Maybe<Bk.Term>}; call.if(El.Eval.vals(ds, Bk.Term.App{q, f, x}, True{}), El.Term.spine(ys, El.Term.subst(u, e, 0n)), S2.vargs.of(ds, Gh.G.arg{q, a, R}, k, hr)) : {El.Eval.call(ds, Bk.Term.App{q, f, x}) == Some{El.Term.spine(ys, El.Term.subst(u, e, 0n))} : Maybe<Bk.Term>})))
     case Gh.G.lab{_}:
       leaf.ref(ds, k, v, hb, u, e, ys, hn)
     case Gh.G.rfl{}:

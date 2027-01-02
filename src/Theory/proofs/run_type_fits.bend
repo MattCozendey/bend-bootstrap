@@ -6,6 +6,7 @@ import ../../Compiler/Prims/proofs/kit.bend as Pk
 import ../impl.bend as Th
 import ./typed_data.bend as TD
 import ./run_type_conv.bend as RC
+import ../../Shared/proofs/split.bend as By
 
 # What a type that fits another says of it
 # ========================================
@@ -16,21 +17,13 @@ import ./run_type_conv.bend as RC
 # Labels
 # ------
 
-def has_within.if(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, -rest: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +e: {Sd.Name.is_eq(j, k) == b : Bool}, hj: {Th.Names.has(js, j) == True{} : Bool}, h: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool}, rec: {Th.Names.has(rest, k) == True{} : Bool} -> {Th.Names.has(js, k) == True{} : Bool}) -> {Th.Names.has(js, k) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Pk.name.eq(j, k, e) : {Th.Names.has(js, _) == b : Bool}
-      hj
-    case False{}:
-      rec(h)
-
 # a name of ks is a name of js, where ks is within js
 def has_within(ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +w: {Th.Names.within(ks, js) == True{} : Bool}, h: {Th.Names.has(ks, k) == True{} : Bool}) -> {Th.Names.has(js, k) == True{} : Bool}:
   match ks:
     case Nil{}:
       K.ff({Th.Names.has(js, k) == True{} : Bool}, h)
     case Con{+j, +rest}:
-      has_within.if(Sd.Name.is_eq(j, k), j, k, rest, js, {==}, K.and.l(Th.Names.has(js, j), Th.Names.within(rest, js), w), h, i => has_within(rest, js, k, K.and.r(Th.Names.has(js, j), Th.Names.within(rest, js), w), i))
+      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool} -> {Th.Names.has(js, k) == True{} : Bool}, +e => h2 => (%Pk.name.eq(j, k, e) : {Th.Names.has(js, _) == True{} : Bool}; K.and.l(Th.Names.has(js, j), Th.Names.within(rest, js), w)), +e => h2 => has_within(rest, js, k, K.and.r(Th.Names.has(js, j), Th.Names.within(rest, js), w), h2))(h)
 
 def within_trans(ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +ls: List<&2, List<&2, Word(8n)>>, +w: {Th.Names.within(ks, js) == True{} : Bool}, +v: {Th.Names.within(js, ls) == True{} : Bool}) -> {Th.Names.within(ks, ls) == True{} : Bool}:
   match ks:
@@ -53,26 +46,12 @@ def within_refl(ks: List<&2, List<&2, Word(8n)>>) -> {Th.Names.within(ks, ks) ==
     case Con{+j, +rest}:
       K.and.i(Th.Names.has(ks, j), Th.Names.within(rest, ks), (%Equal.sym(Bool, Sd.Name.is_eq(j, j), True{}, Pk.name.refl(j)) : {Bool.or(_, Th.Names.has(rest, j)) == True{} : Bool}; {==}), within_more(rest, rest, j, within_refl(rest)))
 
-# a name other than k that ks has is still there without k
-def has_erase.if(b: Bool, c: Bool, +i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +eb: {Sd.Name.is_eq(i, k) == b : Bool}, +ec: {Sd.Name.is_eq(i, j) == c : Bool}, +ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, h: {Bool.or(c, Th.Names.has(rest, j)) == True{} : Bool}, rec: {Th.Names.has(rest, j) == True{} : Bool} -> {Th.Names.has(Th.Names.erase(rest, k), j) == True{} : Bool}) -> {Th.Names.has(Th.Names.erase.if(b, i, rest, Th.Names.erase(rest, k)), j) == True{} : Bool}:
-  match b c:
-    case True{} True{}:
-      K.ft({Th.Names.has(rest, j) == b : Bool}, Equal.trans(Bool, b, Sd.Name.is_eq(i, k), False{}, Equal.sym(Bool, Sd.Name.is_eq(i, k), b, eb), (%Equal.sym(List<&2, Word(8n)>, i, j, Pk.name.eq(i, j, ec)) : {Sd.Name.is_eq(_, k) == False{} : Bool}; ne)))
-    case True{} False{}:
-      h
-    case False{} True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(i, j), c, ec) : {Bool.or(_, Th.Names.has(Th.Names.erase(rest, k), j)) == c : Bool}
-      {==}
-    case False{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(i, j), b, ec) : {Bool.or(_, Th.Names.has(Th.Names.erase(rest, k), j)) == True{} : Bool}
-      rec(h)
-
 def has_erase(ks: List<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +ne: {Sd.Name.is_eq(j, k) == False{} : Bool}, h: {Th.Names.has(ks, j) == True{} : Bool}) -> {Th.Names.has(Th.Names.erase(ks, k), j) == True{} : Bool}:
   match ks:
     case Nil{}:
       h
     case Con{+i, +rest}:
-      has_erase.if(Sd.Name.is_eq(i, k), Sd.Name.is_eq(i, j), i, j, k, rest, {==}, {==}, ne, h, g => has_erase(rest, j, k, ne, g))
+      By.bool.of(Sd.Name.is_eq(i, k), b => @h2: {Bool.or(Sd.Name.is_eq(i, j), Th.Names.has(rest, j)) == True{} : Bool} -> {Th.Names.has(Th.Names.erase.if(b, i, rest, Th.Names.erase(rest, k)), j) == True{} : Bool}, +eb => By.bool.of(Sd.Name.is_eq(i, j), c => @h2: {Bool.or(c, Th.Names.has(rest, j)) == True{} : Bool} -> {Th.Names.has(Th.Names.erase.if(True{}, i, rest, Th.Names.erase(rest, k)), j) == True{} : Bool}, +ec => h2 => K.ft({Th.Names.has(rest, j) == True{} : Bool}, Equal.trans(Bool, True{}, Sd.Name.is_eq(i, k), False{}, Equal.sym(Bool, Sd.Name.is_eq(i, k), True{}, eb), (%Equal.sym(List<&2, Word(8n)>, i, j, Pk.name.eq(i, j, ec)) : {Sd.Name.is_eq(_, k) == False{} : Bool}; ne))), +ec => h2 => h2), +eb => By.bool.of(Sd.Name.is_eq(i, j), c => @h2: {Bool.or(c, Th.Names.has(rest, j)) == True{} : Bool} -> {Th.Names.has(Th.Names.erase.if(False{}, i, rest, Th.Names.erase(rest, k)), j) == True{} : Bool}, +ec => h2 => (%Equal.sym(Bool, Sd.Name.is_eq(i, j), True{}, ec) : {Bool.or(_, Th.Names.has(Th.Names.erase(rest, k), j)) == True{} : Bool}; {==}), +ec => h2 => (%Equal.sym(Bool, Sd.Name.is_eq(i, j), False{}, ec) : {Bool.or(_, Th.Names.has(Th.Names.erase(rest, k), j)) == True{} : Bool}; has_erase(rest, j, k, ne, h2))))(h)
 
 # Kinds that differ
 # -----------------
@@ -125,11 +104,6 @@ def fits_same(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U
 type FitAll<-ds: List<&2, Bk.Def>, -T: Bk.Term, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term> is Data:
   FitAll{C: Bk.Term, D: Bk.Term, c: TD.ConvD<ds, T, Bk.Term.All{q, C, D}>, pA: TD.FitsD<ds, C, A>, pB: TD.FitsD<ds, B, D>}
 
-def fit_all.at(-ds: List<&2, Bk.Def>, -T: Bk.Term, +q0: Bk.Quan, +A0: Bk.Term, +B0: Bk.Term, +C: Bk.Term, +D: Bk.Term, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, pA: TD.FitsD<ds, C, A0>, pB: TD.FitsD<ds, B0, D>, eT: {T == Bk.Term.All{q0, C, D} : Bk.Term}, s: RC.SameAll<ds, q0, A0, B0, q, A, B>) -> FitAll<ds, T, q, A, B>:
-  match s:
-    case RC.SameAll{eq, cA, cB}:
-      FitAll{C, D, (%eq : TD.ConvD<ds, T, Bk.Term.All{_, C, D}>; %Equal.sym(Bk.Term, T, Bk.Term.All{q0, C, D}, eT) : TD.ConvD<ds, _, Bk.Term.All{q0, C, D}>; TD.ConvD.refl(ds, Bk.Term.All{q0, C, D})), TD.FitsD.trans{A0, pA, TD.FitsD.conv{cA}}, TD.FitsD.trans{B0, TD.FitsD.conv{TD.ConvD.sym(ds, B0, B, cB)}, pB}}
-
 def fit_all.next(-ds: List<&2, Bk.Def>, -T: Bk.Term, -q: Bk.Quan, -A: Bk.Term, -B: Bk.Term, +C: Bk.Term, +D: Bk.Term, pA: TD.FitsD<ds, C, A>, pB: TD.FitsD<ds, B, D>, x: FitAll<ds, T, q, C, D>) -> FitAll<ds, T, q, A, B>:
   match x:
     case FitAll{C2, D2, c, qA, qB}:
@@ -149,22 +123,17 @@ def fit_all(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, 
     case TD.FitsD.enu{+ks, _, _, eU, _}:
       apart(FitAll<ds, T, q, A, B>, ds, Bk.Term.Enu{ks}, Bk.Term.All{q, A, B}, 3n, 1n, at_form(ds, U, Bk.Term.Enu{ks}, Bk.Term.All{q, A, B}, U1, u1, eU, c), {==}, {==}, {==})
     case TD.FitsD.all{+q0, +A0, +B0, +C, +D, pA, pB, eU, eT}:
-      fit_all.at(ds, T, q0, A0, B0, C, D, q, A, B, pA, pB, eT, RC.same_all(ds, q0, A0, B0, q, A, B, at_form(ds, U, Bk.Term.All{q0, A0, B0}, Bk.Term.All{q, A, B}, U1, u1, eU, c)))
+      {\{RC.SameAll: eq => cA => cB => FitAll{C, D, (%eq : TD.ConvD<ds, T, Bk.Term.All{_, C, D}>; %Equal.sym(Bk.Term, T, Bk.Term.All{q0, C, D}, eT) : TD.ConvD<ds, _, Bk.Term.All{q0, C, D}>; TD.ConvD.refl(ds, Bk.Term.All{q0, C, D})), TD.FitsD.trans{A0, pA, TD.FitsD.conv{cA}}, TD.FitsD.trans{B0, TD.FitsD.conv{TD.ConvD.sym(ds, B0, B, cB)}, pB}}; \{}} : @s2: RC.SameAll<ds, q0, A0, B0, q, A, B> -> FitAll<ds, T, q, A, B>}(RC.same_all(ds, q0, A0, B0, q, A, B, at_form(ds, U, Bk.Term.All{q0, A0, B0}, Bk.Term.All{q, A, B}, U1, u1, eU, c)))
     case TD.FitsD.trans{+M, p1, p2}:
       fit_all.trans(ds, M, T, q, A, B, fit_all(ds, U, M, p1, U1, u1, q, A, B, c), C => D => c0 => fit_all(ds, M, T, p2, M, {==}, q, C, D, c0))
 
 type AllFits<-ds: List<&2, Bk.Def>, -p: Bk.Quan, -A: Bk.Term, -B: Bk.Term, -q: Bk.Quan, -C: Bk.Term, -D: Bk.Term> is Data:
   AllFits{e: {p == q : Bk.Quan}, pA: TD.FitsD<ds, C, A>, pB: TD.FitsD<ds, B, D>}
 
-def fits_all.of(-ds: List<&2, Bk.Def>, -p: Bk.Quan, -A: Bk.Term, -B: Bk.Term, -q: Bk.Quan, -C: Bk.Term, -D: Bk.Term, +C0: Bk.Term, +D0: Bk.Term, pA: TD.FitsD<ds, C0, A>, pB: TD.FitsD<ds, B, D0>, s: RC.SameAll<ds, q, C, D, p, C0, D0>) -> AllFits<ds, p, A, B, q, C, D>:
-  match s:
-    case RC.SameAll{eq, cC, cD}:
-      AllFits{Equal.sym(Bk.Quan, q, p, eq), TD.FitsD.trans{C0, TD.FitsD.conv{cC}, pA}, TD.FitsD.trans{D0, pB, TD.FitsD.conv{TD.ConvD.sym(ds, D, D0, cD)}}}
-
 def fits_all.at(+ds: List<&2, Bk.Def>, +p: Bk.Quan, -A: Bk.Term, -B: Bk.Term, +q: Bk.Quan, +C: Bk.Term, +D: Bk.Term, x: FitAll<ds, Bk.Term.All{q, C, D}, p, A, B>) -> AllFits<ds, p, A, B, q, C, D>:
   match x:
     case FitAll{+C0, +D0, c, pA, pB}:
-      fits_all.of(ds, p, A, B, q, C, D, C0, D0, pA, pB, RC.same_all(ds, q, C, D, p, C0, D0, c))
+      {\{RC.SameAll: eq => cC => cD => AllFits{Equal.sym(Bk.Quan, q, p, eq), TD.FitsD.trans{C0, TD.FitsD.conv{cC}, pA}, TD.FitsD.trans{D0, pB, TD.FitsD.conv{TD.ConvD.sym(ds, D, D0, cD)}}}; \{}} : @s2: RC.SameAll<ds, q, C, D, p, C0, D0> -> AllFits<ds, p, A, B, q, C, D>}(RC.same_all(ds, q, C, D, p, C0, D0, c))
 
 # (Lean: fits_all)
 def fits_all(+ds: List<&2, Bk.Def>, +p: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +q: Bk.Quan, +C: Bk.Term, +D: Bk.Term, f: TD.FitsD<ds, Bk.Term.All{p, A, B}, Bk.Term.All{q, C, D}>) -> AllFits<ds, p, A, B, q, C, D>:
@@ -176,21 +145,6 @@ def fits_all(+ds: List<&2, Bk.Def>, +p: Bk.Quan, +A: Bk.Term, +B: Bk.Term, +q: B
 type FitEnu<-ds: List<&2, Bk.Def>, -T: Bk.Term, -ks: List<&2, List<&2, Word(8n)>>> is Data:
   FitEnu{js: List<&2, List<&2, Word(8n)>>, c: TD.ConvD<ds, T, Bk.Term.Enu{js}>, w: {Th.Names.within(ks, js) == True{} : Bool}}
 
-def fit_enu.at(-ds: List<&2, Bk.Def>, -T: Bk.Term, +ks0: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +ks: List<&2, List<&2, Word(8n)>>, w: {Th.Names.within(ks0, js) == True{} : Bool}, eT: {T == Bk.Term.Enu{js} : Bk.Term}, s: RC.SameEnu<ds, ks0, ks>) -> FitEnu<ds, T, ks>:
-  match s:
-    case RC.SameEnu{e}:
-      FitEnu{js, (%Equal.sym(Bk.Term, T, Bk.Term.Enu{js}, eT) : TD.ConvD<ds, _, Bk.Term.Enu{js}>; TD.ConvD.refl(ds, Bk.Term.Enu{js})), (%e : {Th.Names.within(_, js) == True{} : Bool}; w)}
-
-def fit_enu.next(-ds: List<&2, Bk.Def>, -T: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, w: {Th.Names.within(ks, js) == True{} : Bool}, x: FitEnu<ds, T, js>) -> FitEnu<ds, T, ks>:
-  match x:
-    case FitEnu{+ls, c, v}:
-      FitEnu{ls, c, within_trans(ks, js, ls, w, v)}
-
-def fit_enu.trans(-ds: List<&2, Bk.Def>, -M: Bk.Term, -T: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, x: FitEnu<ds, M, ks>, f: @+js: List<&2, List<&2, Word(8n)>> -> TD.ConvD<ds, M, Bk.Term.Enu{js}> -> FitEnu<ds, T, js>) -> FitEnu<ds, T, ks>:
-  match x:
-    case FitEnu{+js, c, w}:
-      fit_enu.next(ds, T, ks, js, w, f(js, c))
-
 def fit_enu(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, T>, +U1: Bk.Term, +u1: {U == U1 : Bk.Term}, +ks: List<&2, List<&2, Word(8n)>>, +c: TD.ConvD<ds, U1, Bk.Term.Enu{ks}>) -> FitEnu<ds, T, ks>:
   match p:
     case TD.FitsD.conv{c1}:
@@ -198,25 +152,14 @@ def fit_enu(+ds: List<&2, Bk.Def>, -U: Bk.Term, -T: Bk.Term, p: TD.FitsD<ds, U, 
     case TD.FitsD.typ{+g, _, _, eU, _}:
       apart(FitEnu<ds, T, ks>, ds, Bk.Term.Typ{g}, Bk.Term.Enu{ks}, 0n, 3n, at_form(ds, U, Bk.Term.Typ{g}, Bk.Term.Enu{ks}, U1, u1, eU, c), {==}, {==}, {==})
     case TD.FitsD.enu{+ks0, +js, es, eU, eT}:
-      fit_enu.at(ds, T, ks0, js, ks, es, eT, RC.same_enu(ds, ks0, ks, at_form(ds, U, Bk.Term.Enu{ks0}, Bk.Term.Enu{ks}, U1, u1, eU, c)))
+      {\{RC.SameEnu: e => FitEnu{js, (%Equal.sym(Bk.Term, T, Bk.Term.Enu{js}, eT) : TD.ConvD<ds, _, Bk.Term.Enu{js}>; TD.ConvD.refl(ds, Bk.Term.Enu{js})), (%e : {Th.Names.within(_, js) == True{} : Bool}; es)}; \{}} : @s2: RC.SameEnu<ds, ks0, ks> -> FitEnu<ds, T, ks>}(RC.same_enu(ds, ks0, ks, at_form(ds, U, Bk.Term.Enu{ks0}, Bk.Term.Enu{ks}, U1, u1, eU, c)))
     case TD.FitsD.all{+q, +A, +B, +C, +D, _, _, eU, _}:
       apart(FitEnu<ds, T, ks>, ds, Bk.Term.All{q, A, B}, Bk.Term.Enu{ks}, 1n, 3n, at_form(ds, U, Bk.Term.All{q, A, B}, Bk.Term.Enu{ks}, U1, u1, eU, c), {==}, {==}, {==})
     case TD.FitsD.trans{+M, p1, p2}:
-      fit_enu.trans(ds, M, T, ks, fit_enu(ds, U, M, p1, U1, u1, ks, c), js => c0 => fit_enu(ds, M, T, p2, M, {==}, js, c0))
-
-def fits_enu.of(-ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, +ls: List<&2, List<&2, Word(8n)>>, w: {Th.Names.within(ks, ls) == True{} : Bool}, s: RC.SameEnu<ds, js, ls>) -> {Th.Names.within(ks, js) == True{} : Bool}:
-  match s:
-    case RC.SameEnu{e}:
-      %Equal.sym(List<&2, List<&2, Word(8n)>>, js, ls, e) : {Th.Names.within(ks, _) == True{} : Bool}
-      w
-
-def fits_enu.at(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, x: FitEnu<ds, Bk.Term.Enu{js}, ks>) -> {Th.Names.within(ks, js) == True{} : Bool}:
-  match x:
-    case FitEnu{+ls, c, w}:
-      fits_enu.of(ds, ks, js, ls, w, RC.same_enu(ds, js, ls, c))
+      {\{FitEnu: +js2 => c3 => w => {\{FitEnu: +ls => c2 => v => FitEnu{ls, c2, within_trans(ks, js2, ls, w, v)}; \{}} : @x2: FitEnu<ds, T, js2> -> FitEnu<ds, T, ks>}(fit_enu(ds, M, T, p2, M, {==}, js2, c3)); \{}} : @x3: FitEnu<ds, M, ks> -> FitEnu<ds, T, ks>}(fit_enu(ds, U, M, p1, U1, u1, ks, c))
 
 def fits_enu(+ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +js: List<&2, List<&2, Word(8n)>>, f: TD.FitsD<ds, Bk.Term.Enu{ks}, Bk.Term.Enu{js}>) -> {Th.Names.within(ks, js) == True{} : Bool}:
-  fits_enu.at(ds, ks, js, fit_enu(ds, Bk.Term.Enu{ks}, Bk.Term.Enu{js}, f, Bk.Term.Enu{ks}, {==}, ks, TD.ConvD.refl(ds, Bk.Term.Enu{ks})))
+  {\{FitEnu: +ls => c => w => {\{RC.SameEnu: e => (%Equal.sym(List<&2, List<&2, Word(8n)>>, js, ls, e) : {Th.Names.within(ks, _) == True{} : Bool}; w); \{}} : @s2: RC.SameEnu<ds, js, ls> -> {Th.Names.within(ks, js) == True{} : Bool}}(RC.same_enu(ds, js, ls, c)); \{}} : @x2: FitEnu<ds, Bk.Term.Enu{js}, ks> -> {Th.Names.within(ks, js) == True{} : Bool}}(fit_enu(ds, Bk.Term.Enu{ks}, Bk.Term.Enu{js}, f, Bk.Term.Enu{ks}, {==}, ks, TD.ConvD.refl(ds, Bk.Term.Enu{ks})))
 
 # Data
 # ----

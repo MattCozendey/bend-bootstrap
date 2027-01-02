@@ -44,22 +44,11 @@ def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>, h: O.Tr(kd,
             C.one.at(Nv.Atom.e(), kd, X, K.Sort.list{}, {vs => K.Kd(c, kd, vs, K.Sort.term{}) : List<&2, K.Sort> -> Data}, O.as.ext(Nv.Atom.e(), kd, C.E3(), X, K.Sort.list{}, hx, {==}), k),
             ({==}, {==}, {==}))))
 
-def leaf.kd(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +c: Cd.Code, +kd: List<&2, Cd.Def>, k: K.Kd(c, kd, C.E1(), K.Sort.term{})) ->
-  K.Kd(Nv.Pend.leaf(ps, me, c), kd, C.Env(ps, me), K.Sort.term{}):
-  match ps me:
-    case Nil{} None{}:
-      k
-    case Nil{} Some{_}:
-      k
-    case Con{+d, +rest} _:
-      leaf.of(Nv.Pend.args.ops(ps, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ps), c, kd,
-        O.tr.args(ps, kd, Nv.Atom.p(), 3n, Nil{}, C.E3(), C.E3(), {==}, {==}, {==}), k)
-
 def leaf.with(+ps: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, +kd: List<&2, Cd.Def>, h: OutK(o, kd, C.E1())) -> OutK(Nv.Out.leaf.with(ps, me, o), kd, C.Env(ps, me)):
   match o:
     case Nv.Out{s, +c, _, _, _}:
       (k, _, _) = h
-      value.k(s, Nv.Pend.leaf(ps, me, c), kd, C.Env(ps, me), leaf.kd(ps, me, c, kd, k))
+      value.k(s, Nv.Pend.leaf(ps, me, c), kd, C.Env(ps, me), {\{Nil: \{None: k; \{Some: _ => k; \{}}}; \{Con: +d => +rest => _ => leaf.of(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{d, rest}), c, kd, O.tr.args(Con{d, rest}, kd, Nv.Atom.p(), 3n, Nil{}, C.E3(), C.E3(), {==}, {==}, {==}), k); \{}}} : @ps2: List<&2, Nv.Pend> -> @me2: Maybe<&2, List<&2, Word(8n)>> -> K.Kd(Nv.Pend.leaf(ps2, me2, c), kd, C.Env(ps2, me2), K.Sort.term{})}(ps, me))
 
 def leaf.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, +kd: List<&2, Cd.Def>, h: OutK(o, kd, C.E1())) -> OutK(Nv.Out.leaf(ps, me, o), kd, C.Env(ps, me)):
   match ps me:
@@ -70,17 +59,11 @@ def leaf.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Out, 
     case Con{+d, +rest} +m:
       leaf.with(ps, m, o, kd, h)
 
-# Terms that take an argument
-# ---------------------------
-
-def fun.code(dead: Bool, -c: Cd.Code, -kd: List<&2, Cd.Def>, k: K.Kd(c, kd, C.E3(), K.Sort.term{})) -> K.Kd(Nv.Fun.code(dead, c), kd, [K.Sort.list{}, K.Sort.term{}], K.Sort.term{}):
-  ({==}, {==}, {==}, {==}, k)
-
 def fun.k(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, +dead: Bool, -s: List<&2, Bool>, -c: Cd.Code, -kd: List<&2, Cd.Def>, k: K.Kd(c, kd, C.E3(), K.Sort.term{})) ->
   OutK(Nv.Fun.out(ps, me, dead, s, c), kd, C.Env(ps, me)):
   match ps me:
     case Nil{} None{}:
-      value.k(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(), (fun.code(dead, c, kd, k), {==}))
+      value.k(s, Cd.Code.clo{dead, Nv.Fun.code(dead, c), [Nv.Atom.e()], Cd.Code.ret{Cd.Atom.loc{1n}}}, kd, C.E1(), (({==}, {==}, {==}, {==}, k), {==}))
     case Nil{} Some{n}:
       value.k(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{n, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, kd, C.E3(), ({==}, k, {==}, {==}))
     case Con{_, _} _:

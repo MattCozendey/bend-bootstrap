@@ -69,12 +69,6 @@ def fun.den(+d: Bool, +b: Dr.Body, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>,
       K.and.i(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}), k, tab.fits(t, True{}, kd, us, ys, p, h))),
     (%tab.eval(t, True{}, kd, us, ys, p, h) : R.Is(D.Holds.den(D.Fun.den.body(b, kd, _, d), ys), v); holds.mk(D.Fun.den.body(b, kd, p, d), ys, v, g, l)))
 
-def exp.den(+b: Dr.Body, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>, +us: Fl.Val, +ys: Cd.Val, -p: D.Rho(), -v: Cd.Val, c: R.True(Ks.Val.are_terms(ys)), +h: P.TabIs(t, False{}, kd, us, ys, p), g: R.Is(D.Exp.den.body(b, kd, p), v),
-  l: W.Le(Sp.Cell.words(D.Held.size(ys)), W.own(v))) -> R.Is(R.Clo.den(Dr.Tpl{Fl.Way.exp{}, b, t, sl}, kd, us, ys), v):
-  when.mk(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, t, us)), u => D.Holds.den(D.Exp.den.body(b, kd, D.Tab.eval(kd, t, D.Rho.of(ys))), ys), v,
-    K.and.i(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, t, us), c, tab.fits(t, False{}, kd, us, ys, p, h)),
-    (%tab.eval(t, False{}, kd, us, ys, p, h) : R.Is(D.Holds.den(D.Exp.den.body(b, kd, _), ys), v); holds.mk(D.Exp.den.body(b, kd, p), ys, v, g, l)))
-
 # the words of the captured values, when the visit started with none
 def cell.of(+n: Nat, +a: Nat, +b: Nat, h: W.Le(n, Nat.add(a, 0n)), g: W.Le(Sp.Cell.words(a), b)) -> W.Le(Sp.Cell.words(n), b):
   W.le.trans(Sp.Cell.words(n), Sp.Cell.words(a), b, W.cell.mono(n, a, W.le.to(n, Nat.add(a, 0n), a, h, W.add.zero(a))), g)
@@ -139,9 +133,8 @@ def T.pap.tpl(t, x, env, r, h, k, d, p, xs, e):
 def exp.made(a: Dr.AbsSyms, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q: Maybe<&2, D.Rho()>, +xs: Cd.Val, h: A.SymsOut(a, x, env, r, False{}, q, xs, Nat.add(W.cost(xs), 0n))) -> T.Made.closes(Dr.Exp.made(a, f), x, env, r, Cd.Val.exp{f, xs}):
   match a:
     case Dr.AbsSyms{+vs, Dr.Abs{_, +as, +t, None{}, True{}}}:
-      (+us, (+ys, ((e, (c, l)), (+p, (_, (k, (_, g))))))) = h
-      (us, (ys, (e, exp.den(Dr.Body.go{f, vs, Nil{}, List.length(&2, Fl.Atom, as)}, t, False{}, R.Cx.defs(x), us, ys, p, Cd.Val.exp{f, xs}, c, k, S.map.mk(D.Syms.den(R.Cx.defs(x), p, vs), z => Cd.Val.exp{f, z}, xs, g),
-        cell.of(D.Held.size(ys), W.cost(xs), W.own(Cd.Val.exp{f, xs}), l, W.le.refl(Sp.Cell.words(W.cost(xs))))))))
+      (+us, (+ys, ((e, (c, l)), (+p, (_, (+k, (_, g))))))) = h
+      (us, (ys, (e, when.mk(Bool.and(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, t, us)), u => D.Holds.den(D.Exp.den.body(Dr.Body.go{f, vs, Nil{}, List.length(&2, Fl.Atom, as)}, R.Cx.defs(x), D.Tab.eval(R.Cx.defs(x), t, D.Rho.of(ys))), ys), Cd.Val.exp{f, xs}, K.and.i(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(False{}, t, us), c, tab.fits(t, False{}, R.Cx.defs(x), us, ys, p, k)), (%tab.eval(t, False{}, R.Cx.defs(x), us, ys, p, k) : R.Is(D.Holds.den(D.Exp.den.body(Dr.Body.go{f, vs, Nil{}, List.length(&2, Fl.Atom, as)}, R.Cx.defs(x), _), ys), Cd.Val.exp{f, xs}); holds.mk(D.Exp.den.body(Dr.Body.go{f, vs, Nil{}, List.length(&2, Fl.Atom, as)}, R.Cx.defs(x), p), ys, Cd.Val.exp{f, xs}, S.map.mk(D.Syms.den(R.Cx.defs(x), p, vs), z => Cd.Val.exp{f, z}, xs, g), cell.of(D.Held.size(ys), W.cost(xs), W.own(Cd.Val.exp{f, xs}), l, W.le.refl(Sp.Cell.words(W.cost(xs))))))))))
     case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{_}, True{}}}:
       (_, (_, (_, g))) = h
       g
@@ -176,12 +169,6 @@ def frs.den(+fs: List<&2, Dr.Fr>, +t: Dr.Tab, -sl: Bool, -kd: List<&2, Cd.Def>, 
     K.and.i(D.Vals.fit(D.Fit.terms{}, ys), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}), c, tab.fits(t, True{}, kd, us, ys, p, h)),
     (%tab.eval(t, True{}, kd, us, ys, p, h) : L.FramesAre(D.Holds.frames(D.Frame.den.body(Dr.Body.frs{fs}, kd, _, kf), ys, kf), hs); holds.frames(D.Frs.den(kd, p, fs, kf), ys, kf, hs, g, l)))
 
-def split.con(+f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +top: List<&2, Dr.Fr>, +old: List<&2, Dr.Fr>, +kd: List<&2, Cd.Def>, +r: D.Rho(), -kf: List<&2, Cd.Frame>, -xs: Cd.Val, -zs: List<&2, Cd.Frame>, a: R.Is(D.Syms.den(kd, r, vs), xs),
-  h: Sigma<&2, &2, List<&2, Cd.Frame>, js => R.P2(L.FramesAre(D.Frs.den(kd, r, old, kf), js), L.FramesAre(D.Frs.den(kd, r, top, js), zs))>) ->
-  Sigma<&2, &2, List<&2, Cd.Frame>, js => R.P2(L.FramesAre(D.Frs.den(kd, r, old, kf), js), L.FramesAre(D.Frs.den(kd, r, Con{Dr.Fr{f, vs, mk}, top}, js), Con{Cd.Frame{f, xs}, zs}))>:
-  (+js, (b, c)) = h
-  (js, (b, F.cons.mk(f, D.Syms.den(kd, r, vs), D.Frs.den(kd, r, top, js), xs, zs, a, c)))
-
 # the frames fs, taken apart after the first k ones
 def frs.split(fs: List<&2, Dr.Fr>, k: Nat, +kd: List<&2, Cd.Def>, +r: D.Rho(), +kf: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, d: L.FramesAre(D.Frs.den(kd, r, fs, kf), hs)) ->
   Sigma<&2, &2, List<&2, Cd.Frame>, js => R.P2(L.FramesAre(D.Frs.den(kd, r, List.drop(&2, Dr.Fr, fs, k), kf), js), L.FramesAre(D.Frs.den(kd, r, List.take(&2, Dr.Fr, fs, k), js), hs))>:
@@ -192,4 +179,4 @@ def frs.split(fs: List<&2, Dr.Fr>, k: Nat, +kd: List<&2, Cd.Def>, +r: D.Rho(), +
       (hs, (d, {==}))
     case Con{Dr.Fr{+f, +vs, +mk}, +rest} 1n+(+j):
       F.cons.use(f, D.Syms.den(kd, r, vs), D.Frs.den(kd, r, rest, kf), z => Sigma<&2, &2, List<&2, Cd.Frame>, js => R.P2(L.FramesAre(D.Frs.den(kd, r, List.drop(&2, Dr.Fr, rest, j), kf), js), L.FramesAre(D.Frs.den(kd, r, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, j)}, js), z))>, hs, d,
-        xs => zs => a => b => split.con(f, vs, mk, List.take(&2, Dr.Fr, rest, j), List.drop(&2, Dr.Fr, rest, j), kd, r, kf, xs, zs, a, frs.split(rest, j, kd, r, kf, zs, b)))
+        xs => zs => a => b => {\{Tuple: +js2 => \{Tuple: b2 => c => (js2, (b2, F.cons.mk(f, D.Syms.den(kd, r, vs), D.Frs.den(kd, r, List.take(&2, Dr.Fr, rest, j), js2), xs, zs, a, c))); \{}}; \{}} : @h2: Sigma<&2, &2, List<&2, Cd.Frame>, js3 => R.P2(L.FramesAre(D.Frs.den(kd, r, List.drop(&2, Dr.Fr, rest, j), kf), js3), L.FramesAre(D.Frs.den(kd, r, List.take(&2, Dr.Fr, rest, j), js3), zs))> -> Sigma<&2, &2, List<&2, Cd.Frame>, js3 => R.P2(L.FramesAre(D.Frs.den(kd, r, List.drop(&2, Dr.Fr, rest, j), kf), js3), L.FramesAre(D.Frs.den(kd, r, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, j)}, js3), Con{Cd.Frame{f, xs}, zs}))>}(frs.split(rest, j, kd, r, kf, zs, b)))

@@ -44,21 +44,9 @@ def fn.eq(f: Nt.Fn, g: Nt.Fn, +h: {Nt.Fn.is_eq(f, g) == True{} : Bool}) -> {f ==
     case Nt.Fn.rt{_} Nt.Fn.def{_, _, _}:
       K.ff({f == g : Nt.Fn}, h)
 
-# Homes that are there once
-# -------------------------
-
-def side.refl(s: Nt.Side) -> {Nt.Side.is_eq(s, s) == True{} : Bool}:
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
-
 def home.refl(h: Nt.Home) -> {Nt.Home.is_eq(h, h) == True{} : Bool}:
   match h:
     case Nt.Home.rt{}:
       {==}
     case Nt.Home.def{+s, +k}:
-      K.and.i(Nt.Side.is_eq(s, s) && Sd.Name.is_eq(k, k), True{}, K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), side.refl(s), Np.name.refl(k)), {==})
+      K.and.i(Nt.Side.is_eq(s, s) && Sd.Name.is_eq(k, k), True{}, K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), {\{Nt.Side.call: {==}; \{Nt.Side.value: {==}; \{Nt.Side.tree: {==}; \{}}}} : @s2: Nt.Side -> {Nt.Side.is_eq(s2, s2) == True{} : Bool}}(s), Np.name.refl(k)), {==})

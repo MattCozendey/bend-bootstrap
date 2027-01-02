@@ -18,6 +18,7 @@ import ../../Build/proofs/status_code.bend as Sc
 import ./plain.bend as Pla
 import ./weight_spec.bend as prw
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 def Fun.load(f: Nt.Fun) -> Nat:
   7n+Sc.Fun.size(Em.Fun.put(f))
@@ -29,16 +30,11 @@ def Sum(bs: List<&2, Fl.Block>) -> Nat:
     case Con{b, rest}:
       Nat.add(Fun.load(Sl.Block.fun(b)), Sum(rest))
 
-def with.load(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>) -> {Pla.Obj.load(Ob.Obj.with(o, t, n, z, bs)) == Nat.add(7n+Ou.size(o), Pla.Bodies.load(bs)) : Nat}:
-  match o:
-    case Ob.Out{_, _, _, _, _}:
-      {==}
-
 def add.load(b: Em.Body, o: Ob.Obj) -> {Pla.Obj.load(Ob.Obj.add(b, o)) == Nat.add(7n+Sc.Fun.size(b), Pla.Obj.load(o)) : Nat}:
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       %Sc.fun.size(b, tb) : {Pla.Obj.load(Ob.Obj.add(b, o)) == Nat.add(7n+_, Pla.Bodies.load(bs)) : Nat}
-      with.load(Sc.Fun.out(b, tb), t, n, z, bs)
+      {\{Ob.Out: _ => _ => _ => _ => _ => {==}; \{}} : @o2: Ob.Out -> {Pla.Obj.load(Ob.Obj.with(o2, t, n, z, bs)) == Nat.add(7n+Ou.size(o2), Pla.Bodies.load(bs)) : Nat}}(Sc.Fun.out(b, tb))
 
 def funs.load(bs: List<&2, Fl.Block>, +o: Ob.Obj) -> {Pla.Obj.load(Ob.Obj.funs(Sl.Blocks.each(bs), o)) == Nat.add(Sum(bs), Pla.Obj.load(o)) : Nat}:
   match bs:
@@ -69,25 +65,6 @@ def Room.if(hi.is: Bool, lo.is: Bool, +hi: U32, +lo: U32) -> Nat:
 
 def Room(+hi: U32, +lo: U32) -> Nat:
   Room.if(U32.is_eq(hi, 256), U32.is_eq(lo, 0), hi, lo)
-
-def nil.room() -> {6n == Sc.Sleb.room(10n, 256, 0) : Nat}:
-  {==}
-
-def room.if(a: Bool, b: Bool, +hi: U32, +lo: U32, h: {U32.is_eq(hi, 256) == a : Bool}, g: {U32.is_eq(lo, 0) == b : Bool}) -> {Room.if(a, b, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}:
-  match a b:
-    case True{} True{}:
-      %Equal.sym(U32, hi, 256, U321.u32.eq(hi, 256, h)) : {6n == Sc.Sleb.room(10n, _, lo) : Nat}
-      %Equal.sym(U32, lo, 0, U321.u32.eq(lo, 0, g)) : {6n == Sc.Sleb.room(10n, 256, _) : Nat}
-      nil.room()
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
-def room(+hi: U32, +lo: U32) -> {Room(hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}:
-  room.if(U32.is_eq(hi, 256), U32.is_eq(lo, 0), hi, lo, {==}, {==})
 
 # Sc.Code.size, with Room for the constants
 def Quick(xs: List<&2, Em.Instr>) -> Nat:
@@ -165,7 +142,7 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
       {==}
     case Con{Em.Instr.i64{+hi, +lo}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Room(hi, lo), _) == Sc.Code.size(xs) : Nat}
-      %Equal.sym(Nat, Room(hi, lo), Sc.Sleb.room(10n, hi, lo), room(hi, lo)) : {1n+Nat.add(_, Sc.Code.size(rest)) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Room(hi, lo), Sc.Sleb.room(10n, hi, lo), By.bool.of(U32.is_eq(hi, 256), a2 => {Room.if(a2, U32.is_eq(lo, 0), hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, h => By.bool.of(U32.is_eq(lo, 0), b2 => {Room.if(True{}, b2, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, g => (%Equal.sym(U32, hi, 256, U321.u32.eq(hi, 256, h)) : {6n == Sc.Sleb.room(10n, _, lo) : Nat}; %Equal.sym(U32, lo, 0, U321.u32.eq(lo, 0, g)) : {6n == Sc.Sleb.room(10n, 256, _) : Nat}; {==}), g => {==}), h => By.bool.of(U32.is_eq(lo, 0), b2 => {Room.if(False{}, b2, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, g => {==}, g => {==}))) : {1n+Nat.add(_, Sc.Code.size(rest)) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.load{+a}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Lk.Uleb.room(a), _) == Sc.Code.size(xs) : Nat}

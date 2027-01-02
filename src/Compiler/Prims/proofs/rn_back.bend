@@ -152,18 +152,6 @@ def both(+a: Bk.Term, +b: Bk.Term, ha: Kp(a), hb: Kp(b)) -> Kp(Sp.T.both(a, b)):
 def adc() -> Kp(Sp.T.adc()):
   {==}
 
-# Back to the book
-# ----------------
-
-# the call of the def k on xs, as the swap of the call of Ren.name(r, k)
-def back.call(+r: Pm.Ren, +h: N.Ok(r), +k: List<&2, Word(8n)>, +xs: List<&2, El.Arg>, +hx: {Args.kept(xs) == True{} : Bool}) ->
-  {T.Mt.ren(r, Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}) == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}:
-  %Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})), El.Term.spine(T.Args.ren(r, xs), Pm.Term.ren(r, Bk.Term.Ref{Pm.Ren.name(r, k)})),
-    T.spine(r, xs, Bk.Term.Ref{Pm.Ren.name(r, k)})) : {Some{_} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}
-  %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, xs), xs, args.ren(r, h, xs, hx)) : {Some{El.Term.spine(_, Bk.Term.Ref{Pm.Ren.name(r, Pm.Ren.name(r, k))})} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}
-  %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, h, k)) : {Some{El.Term.spine(xs, Bk.Term.Ref{_})} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}
-  {==}
-
 # FACT: what the def Ren.name(r, k) gives in the book that Prims reads, the def k
 # gives in ds
 def back(+r: Pm.Ren, +h: N.Ok(r), +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +xs: List<&2, El.Arg>, +v: Bk.Term,
@@ -171,7 +159,7 @@ def back(+r: Pm.Ren, +h: N.Ok(r), +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>,
   (+m, e) = g
   (m,
     (%T.defs.inv(r, h, ds) : {El.Eval.run(m, _, Some{El.Term.spine(xs, Bk.Term.Ref{k})}) == Some{v} : Maybe<Bk.Term>};
-      %back.call(r, h, k, xs, hx) : {El.Eval.run(m, T.Defs.ren(r, T.Defs.ren(r, ds)), _) == Some{v} : Maybe<Bk.Term>};
+      %{(%Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})), El.Term.spine(T.Args.ren(r, xs), Pm.Term.ren(r, Bk.Term.Ref{Pm.Ren.name(r, k)})), T.spine(r, xs, Bk.Term.Ref{Pm.Ren.name(r, k)})) : {Some{_} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}; %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, xs), xs, args.ren(r, h, xs, hx)) : {Some{El.Term.spine(_, Bk.Term.Ref{Pm.Ren.name(r, Pm.Ren.name(r, k))})} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}; %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, h, k)) : {Some{El.Term.spine(xs, Bk.Term.Ref{_})} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}; {==}) : {T.Mt.ren(r, Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}) == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}} : {El.Eval.run(m, T.Defs.ren(r, T.Defs.ren(r, ds)), _) == Some{v} : Maybe<Bk.Term>};
       Equal.trans(Maybe<Bk.Term>, El.Eval.run(m, T.Defs.ren(r, T.Defs.ren(r, ds)), T.Mt.ren(r, Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})})), T.Mt.ren(r, El.Eval.run(m, T.Defs.ren(r, ds), Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})})), Some{v},
         E.run(m, r, h, T.Defs.ren(r, ds), Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}),
         (%Equal.sym(Maybe<Bk.Term>, El.Eval.run(m, T.Defs.ren(r, ds), Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}), Some{v}, e) : {T.Mt.ren(r, _) == Some{v} : Maybe<Bk.Term>};

@@ -33,6 +33,7 @@ import ./made_names.bend as Mn
 import ./prog_find.bend as P
 import ./prog_list.bend as L
 import ../../Flow/spec.bend as Fs
+import ../../../Shared/proofs/split.bend as By
 
 # One side of a def
 # -----------------
@@ -54,23 +55,12 @@ def named.less(ss: List<&2, D.Spec>, -h: Nt.Home, +lo: Nat, +lo2: Nat, +l: T.Le(
       ((+u, (e, a)), r) = n
       ((u, (e, T.le.trans(lo2, lo, u, l, a))), named.less(rest, h, lo, lo2, l, r))
 
-def kept.fine(fit: Bool, +w: Dr.World, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +lo: Nat, +lo2: Nat, l: T.Le(lo2, lo), -plain: Unit -> List<&2, D.Spec>, u: R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo)), p: Fine(plain(Unit{}), o, lo2)) ->
-  Fine(B.Blocks.specs.if(fit, w, Dr.Ctx{o, d, ns}, plain), o, lo2):
-  match fit:
-    case True{}:
-      +v = {u : R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo))}
-      +ss = B.Todos.specs(S.World.todos(w), Dr.Ctx{o, d, ns})
-      (Li.falls.apart(ss, o, Dr.World.count(w), Sx.todos.falls(S.World.todos(w), o, d, ns, Dr.World.count(w), lo, v)),
-        named.less(ss, o, lo, lo2, l, Sx.todos.named(S.World.todos(w), o, d, ns, Dr.World.count(w), lo, v)))
-    case False{}:
-      p
-
 # the templates of the optimizer, or the plain ones where it gives up
 def blocks.fine(r: Dr.Blocks, +o: Nt.Home, +d: Cd.Def, +ns: Dr.Infos, +lo: Nat, +lo2: Nat, l: T.Le(lo2, lo), -plain: Unit -> List<&2, D.Spec>, k: Sx.Kept(r, o, d, Dr.Infos.defs(ns), lo), p: Fine(plain(Unit{}), o, lo2)) -> Fine(B.Blocks.specs(r, Dr.Ctx{o, d, ns}, plain), o, lo2):
   match r:
     case Dr.Blocks{Some{+bs}, +w, _}:
       (u, _) = k
-      kept.fine(Dr.Blocks.fit(bs), w, o, d, ns, lo, lo2, l, plain, u, p)
+      By.bool(Dr.Blocks.fit(bs), fit => Fine(B.Blocks.specs.if(fit, w, Dr.Ctx{o, d, ns}, plain), o, lo2), (+v = {u : R.True(S.Todos.go_down(S.World.todos(w), Dr.World.count(w), lo))}; +ss = B.Todos.specs(S.World.todos(w), Dr.Ctx{o, d, ns}); (Li.falls.apart(ss, o, Dr.World.count(w), Sx.todos.falls(S.World.todos(w), o, d, ns, Dr.World.count(w), lo, v)), named.less(ss, o, lo, lo2, l, Sx.todos.named(S.World.todos(w), o, d, ns, Dr.World.count(w), lo, v)))), p)
     case Dr.Blocks{None{}, _, _}:
       p
 
@@ -135,23 +125,10 @@ def Home.first(h: Nt.Home) -> Nat:
     case Nt.Home.rt{}:
       0n
 
-def home.known(+s: Nt.Side, +k: List<&2, Word(8n)>, +n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def, h: Mn.Known(ds, k, d)) -> Fine(B.Def.specs(s, n, ds, d), Nt.Home.def{s, k}, Px.Side.first(s)):
-  (e, _) = h
-  %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(S.Def.code(ds, d)), e) : Fine(B.Def.specs(s, n, ds, d), Nt.Home.def{s, _}, Px.Side.first(s))
-  def.fine(s, n, ds, d)
-
-# m: the def that the book has under the name k
-def home.of(m: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +n: Nat, +ds: List<&2, Bk.Def>, e: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == m : Maybe<&2, Bk.Def>}) -> Fine(B.Home.specs.of(m, s, n, ds), Nt.Home.def{s, k}, Px.Side.first(s)):
-  match m:
-    case Some{+d}:
-      home.known(s, k, n, ds, d, Mn.known(ds, k, d, e))
-    case None{}:
-      (Unit{}, Unit{})
-
 def home.fine(h: Nt.Home, +n: Nat, +ds: List<&2, Bk.Def>) -> Fine(B.Home.specs(h, n, ds), h, Home.first(h)):
   match h:
     case Nt.Home.def{+s, +k}:
-      home.of(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), s, k, n, ds, {==})
+      By.maybe.of(Bk.Def, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), m => Fine(B.Home.specs.of(m, s, n, ds), Nt.Home.def{s, k}, Px.Side.first(s)), e => (Unit{}, Unit{}), +d => e => {\{Tuple: e2 => _ => (%Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(S.Def.code(ds, d)), e2) : Fine(B.Def.specs(s, n, ds, d), Nt.Home.def{s, _}, Px.Side.first(s)); def.fine(s, n, ds, d)); \{}} : @h2: Mn.Known(ds, k, d) -> Fine(B.Def.specs(s, n, ds, d), Nt.Home.def{s, k}, Px.Side.first(s))}(Mn.known(ds, k, d, e)))
     case Nt.Home.rt{}:
       (Unit{}, Unit{})
 
@@ -166,38 +143,13 @@ def fine.named(-ss: List<&2, D.Spec>, -h: Nt.Home, -lo: Nat, f: Fine(ss, h, lo))
   (_, a) = f
   a
 
-def homes.if(b: Bool, +g: Nt.Home, +rest: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, +e: {Nt.Home.is_eq(g, h) == b : Bool}, o: R.True(Bool.or(b, Bp.Homes.has(rest, h))), ih: @o: R.True(Bp.Homes.has(rest, h)) -> Li.All(B.Home.specs(h, n, ds), B.Homes.specs(rest, n, ds))) ->
-  Li.All(B.Home.specs(h, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds))):
-  match b:
-    case True{}:
-      %P.home.eq(g, h, e) : Li.All(B.Home.specs(_, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds)))
-      Li.all.front(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), fine.apart(B.Home.specs(g, n, ds), g, Home.first(g), home.fine(g, n, ds)))
-    case False{}:
-      Li.all.after(B.Home.specs(g, n, ds), B.Home.specs(h, n, ds), B.Homes.specs(rest, n, ds),
-        Li.others.home(B.Home.specs(g, n, ds), B.Home.specs(h, n, ds), g, Home.first(g), h, Home.first(h), e, fine.named(B.Home.specs(g, n, ds), g, Home.first(g), home.fine(g, n, ds)), fine.named(B.Home.specs(h, n, ds), h, Home.first(h), home.fine(h, n, ds))), ih(o))
-
 # the list of a home of hs is in that of all of them
 def homes.all(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, o: R.True(Bp.Homes.has(hs, h))) -> Li.All(B.Home.specs(h, n, ds), B.Homes.specs(hs, n, ds)):
   match hs:
     case Nil{}:
       K.ff(Li.All(B.Home.specs(h, n, ds), hs), o)
     case Con{+g, +rest}:
-      homes.if(Nt.Home.is_eq(g, h), g, rest, n, ds, h, {==}, o, z => homes.all(rest, n, ds, h, z))
-
-# The calls of the defs come first
-# --------------------------------
-
-# the block 0 of the calls is not in the list of a home
-def zero.side(s: Nt.Side, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, u: Nat, l: T.Le(Px.Side.first(s), u)) -> {Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{s, k}, u)) == False{} : Bool}:
-  match s u:
-    case Nt.Side.call{} 0n:
-      K.ff({Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{s, k}, 0n)) == False{} : Bool}, l)
-    case Nt.Side.call{} 1n+_:
-      L.and.false(Sd.Name.is_eq(j, k), False{}, {==})
-    case Nt.Side.value{} _:
-      {==}
-    case Nt.Side.tree{} _:
-      {==}
+      {\{True: +e2 => o2 => ih2 => (%P.home.eq(g, h, e2) : Li.All(B.Home.specs(_, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds))); Li.all.front(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), fine.apart(B.Home.specs(g, n, ds), g, Home.first(g), home.fine(g, n, ds)))); \{False: +e2 => o2 => ih2 => Li.all.after(B.Home.specs(g, n, ds), B.Home.specs(h, n, ds), B.Homes.specs(rest, n, ds), Li.others.home(B.Home.specs(g, n, ds), B.Home.specs(h, n, ds), g, Home.first(g), h, Home.first(h), e2, fine.named(B.Home.specs(g, n, ds), g, Home.first(g), home.fine(g, n, ds)), fine.named(B.Home.specs(h, n, ds), h, Home.first(h), home.fine(h, n, ds))), ih2(o2)); \{}}} : @b2: Bool -> @+e2: {Nt.Home.is_eq(g, h) == b2 : Bool} -> @o2: R.True(Bool.or(b2, Bp.Homes.has(rest, h))) -> @ih2: (@o2: R.True(Bp.Homes.has(rest, h)) -> Li.All(B.Home.specs(h, n, ds), B.Homes.specs(rest, n, ds))) -> Li.All(B.Home.specs(h, n, ds), List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds)))}(Nt.Home.is_eq(g, h), {==}, o, z => homes.all(rest, n, ds, h, z))
 
 def zero.fresh(ss: List<&2, D.Spec>, +j: List<&2, Word(8n)>, +s: Nt.Side, +k: List<&2, Word(8n)>, n: Li.Named(ss, Nt.Home.def{s, k}, Px.Side.first(s))) -> Li.Fresh(Nt.Fn.call(j), ss):
   match ss:
@@ -205,7 +157,7 @@ def zero.fresh(ss: List<&2, D.Spec>, +j: List<&2, Word(8n)>, +s: Nt.Side, +k: Li
       Unit{}
     case Con{D.Spec{+f, _, _, _}, rest}:
       ((+u, (e, l)), r) = n
-      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(Nt.Home.def{s, k}, u), e) : {Nt.Fn.is_eq(Nt.Fn.call(j), _) == False{} : Bool}; zero.side(s, j, k, u, l)), zero.fresh(rest, j, s, k, r))
+      ((%Equal.sym(Nt.Fn, f, Nt.Home.fn(Nt.Home.def{s, k}, u), e) : {Nt.Fn.is_eq(Nt.Fn.call(j), _) == False{} : Bool}; {\{Nt.Side.call: \{Zero: l2 => K.ff({Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{Nt.Side.call{}, k}, 0n)) == False{} : Bool}, l2); \{Succ: _ => l2 => L.and.false(Sd.Name.is_eq(j, k), False{}, {==}); \{}}}; \{Nt.Side.value: _ => l2 => {==}; \{Nt.Side.tree: _ => l2 => {==}; \{}}}} : @s2: Nt.Side -> @u2: Nat -> @l2: T.Le(Px.Side.first(s2), u2) -> {Nt.Fn.is_eq(Nt.Fn.call(j), Nt.Home.fn(Nt.Home.def{s2, k}, u2)) == False{} : Bool}}(s, u, l)), zero.fresh(rest, j, s, k, r))
 
 def entries.others(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ss: List<&2, D.Spec>, +s: Nt.Side, +k: List<&2, Word(8n)>, +n: Li.Named(ss, Nt.Home.def{s, k}, Px.Side.first(s))) -> Li.Others(B.Entries.specs(kd, ds), ss):
   match kd:

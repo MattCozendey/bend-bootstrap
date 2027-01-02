@@ -9,6 +9,7 @@ import ./subst.bend as S
 import ./meta_subst.bend as MS
 import ./free.bend as Fr
 import ./run_live_alive.bend as A
+import ../../Shared/proofs/split.bend as By
 
 # Closed terms put into a term
 # ============================
@@ -222,21 +223,12 @@ def shift.uses(e: List<&2, Bk.Term>, i: Nat, +d: Nat, +k: Nat, c: {Env.closed(e)
     case Con{+x, +rest} 1n+j:
       shift.uses(rest, j, d, k, K.and.r(Th.Term.is_closed(x, 0n), Env.closed(rest), c), h)
 
-def uses_subst.var(b: Bool, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +k: Nat, eb: {Nat.is_lt(i, d) == b : Bool}, c: {Env.closed(e) == True{} : Bool}, +h: {Nat.is_lt(k, d) == True{} : Bool}) -> {Lv.Term.uses(Ev.Term.lift.at(b, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, d)), d, 0n)), k) == Lv.Term.uses.var(Nat.is_eq(k, i)) : Nat}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      %Equal.sym(Nat, Lv.Term.uses(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, d)), d, 0n), k), 0n, shift.uses(e, Nat.sub(i, d), d, k, c, h)) : {_ == Lv.Term.uses.var(Nat.is_eq(k, i)) : Nat}
-      %Equal.sym(Bool, Nat.is_eq(k, i), b, ne.ge(k, i, d, eb, h)) : {0n == Lv.Term.uses.var(_) : Nat}
-      {==}
-
 # a bound variable has as many uses as before
 def uses_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +k: Nat, +c: {Env.closed(e) == True{} : Bool}, +h: {Nat.is_lt(k, d) == True{} : Bool}) -> {Lv.Term.uses(Ev.Term.subst(t, e, d), k) == Lv.Term.uses(t, k) : Nat}:
   match t:
     case Bk.Term.Var{+z0}:
       %MS.lift_eq(e, d, z0) : {Lv.Term.uses(_, k) == Lv.Term.uses.var(Nat.is_eq(k, z0)) : Nat}
-      uses_subst.var(Nat.is_lt(z0, d), e, d, z0, k, {==}, c, h)
+      By.bool.of(Nat.is_lt(z0, d), b => {Lv.Term.uses(Ev.Term.lift.at(b, z0, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, d)), d, 0n)), k) == Lv.Term.uses.var(Nat.is_eq(k, z0)) : Nat}, eb => {==}, eb => (%Equal.sym(Nat, Lv.Term.uses(Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, d)), d, 0n), k), 0n, shift.uses(e, Nat.sub(z0, d), d, k, c, h)) : {_ == Lv.Term.uses.var(Nat.is_eq(k, z0)) : Nat}; %Equal.sym(Bool, Nat.is_eq(k, z0), False{}, ne.ge(k, z0, d, eb, h)) : {0n == Lv.Term.uses.var(_) : Nat}; {==}))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, _}:
@@ -274,24 +266,12 @@ def uses_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +k: Nat, +c: {Env.cl
     case Bk.Term.Rwt{+z0, _, +z2}:
       Cg.add(Lv.Term.uses(Ev.Term.subst(z0, e, d), k), Lv.Term.uses(Ev.Term.subst(z2, e, d), k), Lv.Term.uses(z0, k), Lv.Term.uses(z2, k), uses_subst(z0, e, d, k, c, h), uses_subst(z2, e, d, k, c, h))
 
-# Closed
-# ------
-
-def closed_subst.var(b: Bool, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +eb: {Nat.is_lt(i, d) == b : Bool}, c: {Env.closed(e) == True{} : Bool}, h: {Nat.is_lt(i, Nat.add(d, List.length(&2, Bk.Term, e))) == True{} : Bool}) -> {Th.Term.is_closed(Ev.Term.lift.at(b, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, d)), d, 0n)), d) == True{} : Bool}:
-  match b:
-    case True{}:
-      eb
-    case False{}:
-      +cx = {closed.at(e, Nat.sub(i, d), c, lt.less(d, i, List.length(&2, Bk.Term, e), eb, h)) : {Th.Term.is_closed(Ev.Env.sub(e, Nat.sub(i, d)), 0n) == True{} : Bool}}
-      %MS.closed_shift(Ev.Env.sub(e, Nat.sub(i, d)), 0n, d, 0n, cx) : {Th.Term.is_closed(_, d) == True{} : Bool}
-      Fr.closed_more(Ev.Env.sub(e, Nat.sub(i, d)), d, cx)
-
 # a term with no free variable but those of e is closed when closed terms are put in for them
 def closed_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +c: {Env.closed(e) == True{} : Bool}, +h: {Th.Term.is_closed(t, Nat.add(d, List.length(&2, Bk.Term, e))) == True{} : Bool}) -> {Th.Term.is_closed(Ev.Term.subst(t, e, d), d) == True{} : Bool}:
   match t:
     case Bk.Term.Var{+z0}:
       %MS.lift_eq(e, d, z0) : {Th.Term.is_closed(_, d) == True{} : Bool}
-      closed_subst.var(Nat.is_lt(z0, d), e, d, z0, {==}, c, h)
+      By.bool.of(Nat.is_lt(z0, d), b => {Th.Term.is_closed(Ev.Term.lift.at(b, z0, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, d)), d, 0n)), d) == True{} : Bool}, +eb => eb, +eb => (+cx = {closed.at(e, Nat.sub(z0, d), c, lt.less(d, z0, List.length(&2, Bk.Term, e), eb, h)) : {Th.Term.is_closed(Ev.Env.sub(e, Nat.sub(z0, d)), 0n) == True{} : Bool}}; %MS.closed_shift(Ev.Env.sub(e, Nat.sub(z0, d)), 0n, d, 0n, cx) : {Th.Term.is_closed(_, d) == True{} : Bool}; Fr.closed_more(Ev.Env.sub(e, Nat.sub(z0, d)), d, cx)))
     case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+z0, +z1}:
@@ -329,16 +309,6 @@ def closed_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +c: {Env.closed(e)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       K.and.i(Bool.and(Th.Term.is_closed(Ev.Term.subst(z0, e, d), d), Th.Term.is_closed(Ev.Term.subst(z1, e, 2n+d), 2n+d)), Th.Term.is_closed(Ev.Term.subst(z2, e, d), d), K.and.i(Th.Term.is_closed(Ev.Term.subst(z0, e, d), d), Th.Term.is_closed(Ev.Term.subst(z1, e, 2n+d), 2n+d), closed_subst(z0, e, d, c, K.and.l(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, 2n+Nat.add(d, List.length(&2, Bk.Term, e))), K.and.l(Bool.and(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, 2n+Nat.add(d, List.length(&2, Bk.Term, e)))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h))), closed_subst(z1, e, 2n+d, c, K.and.r(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, 2n+Nat.add(d, List.length(&2, Bk.Term, e))), K.and.l(Bool.and(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, 2n+Nat.add(d, List.length(&2, Bk.Term, e)))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)))), closed_subst(z2, e, d, c, K.and.r(Bool.and(Th.Term.is_closed(z0, Nat.add(d, List.length(&2, Bk.Term, e))), Th.Term.is_closed(z1, 2n+Nat.add(d, List.length(&2, Bk.Term, e)))), Th.Term.is_closed(z2, Nat.add(d, List.length(&2, Bk.Term, e))), h)))
 
-# Alive
-# -----
-
-def alive_subst.var(b: Bool, +e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +G: List<&2, Bool>, +d: Nat, +i: Nat, eb: {Nat.is_lt(i, d) == b : Bool}, c: {Env.closed(e) == True{} : Bool}, a: {Env.alive(e, ds, G) == True{} : Bool}, h: {A.Flags.at(Flags.under(d, G), i) == True{} : Bool}) -> {A.Term.alive(Ev.Term.lift.at(b, i, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(i, d)), d, 0n)), ds, Flags.under(d, Nil{})) == True{} : Bool}:
-  match b:
-    case True{}:
-      A.all.at(Flags.under(d, Nil{}), i, under.all(d))
-    case False{}:
-      shift.alive(e, ds, G, Nat.sub(i, d), d, d, c, a, under.at(d, i, G, eb, h))
-
 def allows_same(-q: Bk.Quan, -a: Nat, -b: Nat, e: {b == a : Nat}, h: {Lv.Quan.allows(q, a) == True{} : Bool}) -> {Lv.Quan.allows(q, b) == True{} : Bool}:
   %Equal.sym(Nat, b, a, e) : {Lv.Quan.allows(q, _) == True{} : Bool}
   h
@@ -348,7 +318,7 @@ def alive_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +ds: List<&2, Bk.Def>, +G: L
   match t:
     case Bk.Term.Var{+z0}:
       %MS.lift_eq(e, d, z0) : {A.Term.alive(_, ds, Flags.under(d, Nil{})) == True{} : Bool}
-      alive_subst.var(Nat.is_lt(z0, d), e, ds, G, d, z0, {==}, c, a, h)
+      By.bool.of(Nat.is_lt(z0, d), b => {A.Term.alive(Ev.Term.lift.at(b, z0, Ev.Term.shift(Ev.Env.sub(e, Nat.sub(z0, d)), d, 0n)), ds, Flags.under(d, Nil{})) == True{} : Bool}, eb => A.all.at(Flags.under(d, Nil{}), z0, under.all(d)), eb => shift.alive(e, ds, G, Nat.sub(z0, d), d, d, c, a, under.at(d, z0, G, eb, h)))
     case Bk.Term.Ref{_}:
       h
     case Bk.Term.Ann{+z0, _}:

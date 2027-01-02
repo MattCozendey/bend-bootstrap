@@ -22,6 +22,7 @@ import ./tab_objects.bend as Oj
 import ./tab_books.bend as Bo
 import ./tab_types.bend as Ty
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Shared/proofs/split.bend as By
 
 # what the engine knows, with the fuel f
 def Held(f: Nat, +st: Eg.Engine) -> Bd.Known:
@@ -75,23 +76,12 @@ def ifs.all(xs: List<&2, List<&2, Word(8n)>>, +h: Op.Ops(), +n: Op.Seed, +ds: Li
     case Con{+j, +rest}:
       Tuple{iface.same(h, n, ds, e, j), ifs.all(rest, h, n, ds, e)}
 
-# Objects
-# -------
-
-def made.if(d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)>, +nm: Hi.Named(d, k), +f: Nat, +s: Nt.Side, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bui.Known.made(d, Held(f, Op.run(h, n)), s) == Bui.Known.made(d, Op.Fresh(f, ds), s) : Maybe<&2, Bui.Out>}:
-  match d:
-    case Some{+d0}:
-      Oj.made.local(d, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bui.Known.out(Held(f, Op.run(h, n)), s, d0), {==},
-        sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Bui.Out.names(Bui.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k), Ty.found.fresh(h, n, f, ds, e))
-    case None{}:
-      {==}
-
 # FACT: with the same fuel, the engine and a fresh compile make the same object of
 # each side of each def
 def made.same(+f: Nat, +s: Nt.Side, +k: List<&2, Word(8n)>, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) ->
   {Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Held(f, Op.run(h, n)), s) == Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s) : Maybe<&2, Bui.Out>}:
   %def.same(h, n, ds, e, k) : {Bui.Known.made(Ag.Def.at(Op.run(h, n), k), Held(f, Op.run(h, n)), s) == Bui.Known.made(_, Op.Fresh(f, ds), s) : Maybe<&2, Bui.Out>}
-  made.if(Ag.Def.at(Op.run(h, n), k), k, Hi.named.ok(h, n, k), f, s, h, n, ds, e)
+  By.maybe(Bk.Def, Ag.Def.at(Op.run(h, n), k), d => @+nm: Hi.Named(d, k) -> {Bui.Known.made(d, Held(f, Op.run(h, n)), s) == Bui.Known.made(d, Op.Fresh(f, ds), s) : Maybe<&2, Bui.Out>}, +nm => {==}, +d0 => +nm => Oj.made.local(Some{d0}, k, nm, Held(f, Op.run(h, n)), Nv.Sigs.of(ds), Bd.Defs.ifaces(ds, Fd(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds)), Bd.Known.found(Op.Fresh(f, ds)), s, Bui.Known.out(Held(f, Op.run(h, n)), s, d0), {==}, sigs.all(Bd.Def.names(d0), h, n, ds, e), ifs.all(Bui.Out.names(Bui.Known.out(Held(f, Op.run(h, n)), s, d0)), h, n, ds, e), iface.same(h, n, ds, e, k), Ty.found.fresh(h, n, f, ds, e)))(Hi.named.ok(h, n, k))
 
 # FACT: and the same functions that start the program
 def start.same(+f: Nat, +h: Op.Ops(), +n: Op.Seed, +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h)) -> {Bd.Start.funs(Held(f, Op.run(h, n))) == Bd.Start.funs(Op.Fresh(f, ds)) : List<&2, Nt.Fun>}:

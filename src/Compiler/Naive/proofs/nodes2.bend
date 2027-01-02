@@ -9,6 +9,7 @@ import ../impl.bend as Nv
 import ./kit.bend as K
 import ./pick.bend as P
 import ./nodes.bend as N
+import ../../../Shared/proofs/split.bend as By
 
 # Prj
 # ---
@@ -68,28 +69,6 @@ def is_tup(v: Cd.Val) -> Bool:
       True{}
     case _:
       False{}
-
-def mat.nl(v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, e: {is_lab(v) == False{} : Bool}) ->
-  {Cd.Step.mat(v, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}:
-  match v:
-    case Cd.Val.lab{_}:
-      K.ft({Cd.Step.mat(v, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-    case Cd.Val.nil{}:
-      {==}
-    case Cd.Val.con{_, _}:
-      {==}
 
 def case.dead(v: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>) ->
   {Cd.Step.case(Cd.Val.tup{Bk.Quan.Q0{}, v, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}:
@@ -161,38 +140,15 @@ def case.nl(q: Bk.Quan, v: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, 
 def mat.env(Z: Cd.Val, E: Cd.Val, +x: Cd.Val, +r: Cd.Val) -> Cd.Val:
   Cd.Val.con{E, Cd.Val.con{N.ar(False{}, x, r), Cd.Val.con{Z, Cd.Val.con{N.fl(False{}), Cd.Val.con{Cd.Val.con{x, r}, Cd.Val.con{x, Cd.Val.con{r, Cd.Val.nil{}}}}}}}}
 
-def pick.of(hit: Bool, -h: Cd.Code, -m: Cd.Code, -X: Cd.Val, -fs: List<&2, Cd.Frame>) ->
-  {Cd.Step.pick(hit, h, m, X, fs) == N.St(Bool.pick(Cd.Code, hit, h, m), X, fs) : Cd.Step}:
-  match hit:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def pick.one(-kd: List<&2, Cd.Def>, +a: Cd.Atom, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, hit: Bool,
-  ha: {Cd.Atom.val(kd, X, a) == Some{Cd.Val.lab{j}} : Maybe<&2, Cd.Val>}, e: {Sd.Name.is_eq(j, k) == hit : Bool}) ->
-  {Cd.State.run(1n, kd, N.St(Cd.Code.mat{a, k, h, m}, X, fs)) == N.St(Bool.pick(Cd.Code, hit, h, m), X, fs) : Cd.Step}:
-  %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.lab{j}}, ha) :
-    {Cd.Step.with(_, v => Cd.Step.mat(v, k, h, m, X, fs)) == N.St(Bool.pick(Cd.Code, hit, h, m), X, fs) : Cd.Step}
-  %Equal.sym(Bool, Sd.Name.is_eq(j, k), hit, e) : {Cd.Step.pick(_, h, m, X, fs) == N.St(Bool.pick(Cd.Code, hit, h, m), X, fs) : Cd.Step}
-  pick.of(hit, h, m, X, fs)
-
 def pick.step(-kd: List<&2, Cd.Def>, +a: Cd.Atom, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, +hit: Bool,
   ha: {Cd.Atom.val(kd, X, a) == Some{Cd.Val.lab{j}} : Maybe<&2, Cd.Val>}, e: {Sd.Name.is_eq(j, k) == hit : Bool}) ->
   {K.path(1n, kd, N.St(Cd.Code.mat{a, k, h, m}, X, fs)) == K.At{N.St(Bool.pick(Cd.Code, hit, h, m), X, fs), 0n} : K.At}:
-  K.one(kd, Cd.State{Cd.Code.mat{a, k, h, m}, X, fs}, N.St(Bool.pick(Cd.Code, hit, h, m), X, fs), pick.one(kd, a, j, k, h, m, X, fs, hit, ha, e), {==})
-
-def nl.one(-kd: List<&2, Cd.Def>, +a: Cd.Atom, +v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>,
-  ha: {Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, e: {is_lab(v) == False{} : Bool}) ->
-  {Cd.State.run(1n, kd, N.St(Cd.Code.mat{a, k, h, m}, X, fs)) == Cd.Step.stuck{} : Cd.Step}:
-  %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, ha) :
-    {Cd.Step.with(_, y => Cd.Step.mat(y, k, h, m, X, fs)) == Cd.Step.stuck{} : Cd.Step}
-  mat.nl(v, k, h, m, X, fs, e)
+  K.one(kd, Cd.State{Cd.Code.mat{a, k, h, m}, X, fs}, N.St(Bool.pick(Cd.Code, hit, h, m), X, fs), (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.lab{j}}, ha) : {Cd.Step.with(_, v => Cd.Step.mat(v, k, h, m, X, fs)) == N.St(Bool.pick(Cd.Code, hit, h, m), X, fs) : Cd.Step}; %Equal.sym(Bool, Sd.Name.is_eq(j, k), hit, e) : {Cd.Step.pick(_, h, m, X, fs) == N.St(Bool.pick(Cd.Code, hit, h, m), X, fs) : Cd.Step}; By.bool(hit, hit2 => {Cd.Step.pick(hit2, h, m, X, fs) == N.St(Bool.pick(Cd.Code, hit2, h, m), X, fs) : Cd.Step}, {==}, {==})), {==})
 
 def nl.step(-kd: List<&2, Cd.Def>, +a: Cd.Atom, +v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>,
   ha: {Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, e: {is_lab(v) == False{} : Bool}) ->
   {K.path(1n, kd, N.St(Cd.Code.mat{a, k, h, m}, X, fs)) == K.At{Cd.Step.stuck{}, 0n} : K.At}:
-  K.one(kd, Cd.State{Cd.Code.mat{a, k, h, m}, X, fs}, Cd.Step.stuck{}, nl.one(kd, a, v, k, h, m, X, fs, ha, e), {==})
+  K.one(kd, Cd.State{Cd.Code.mat{a, k, h, m}, X, fs}, Cd.Step.stuck{}, (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, ha) : {Cd.Step.with(_, y => Cd.Step.mat(y, k, h, m, X, fs)) == Cd.Step.stuck{} : Cd.Step}; {\{Cd.Val.lab: +w107 => e2 => K.ft({Cd.Step.mat(Cd.Val.lab{w107}, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e2); \{Cd.Val.rfl: e2 => {==}; \{Cd.Val.opq: e2 => {==}; \{Cd.Val.tup: _ => _ => _ => e2 => {==}; \{Cd.Val.fun: _ => _ => _ => e2 => {==}; \{Cd.Val.exp: _ => _ => e2 => {==}; \{Cd.Val.pap: _ => _ => _ => e2 => {==}; \{Cd.Val.nil: e2 => {==}; \{Cd.Val.con: _ => _ => e2 => {==}; \{}}}}}}}}}} : @v2: Cd.Val -> @e2: {is_lab(v2) == False{} : Bool} -> {Cd.Step.mat(v2, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}}(v, e)), {==})
 
 def mat.one.hit(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, +kd: List<&2, Cd.Def>, +j: List<&2, Word(8n)>, +r: Cd.Val, +vs: Cd.Val, +fs: List<&2, Cd.Frame>,
   e: {Sd.Name.is_eq(j, k) == True{} : Bool}) ->

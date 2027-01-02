@@ -9,6 +9,7 @@ import ../../../../Shared/proofs/half.bend as H
 import ../../../../Shared/proofs/numop.bend as Q
 import ./blind.bend as Bl
 import ../flo.bend as Fo
+import ../../../../Shared/proofs/split.bend as By
 
 def Code() -> Data:
   List<&2, Sx.Wasm.Instr>
@@ -59,14 +60,6 @@ def cv(-t: Sx.Wasm.Numtype, -t2: Sx.Wasm.Numtype, +o: Sx.Wasm.Cvtop, -u: Sx.Wasm
   %Equal.sym(Sx.Wasm.Numtype, u, u2, f) : {Sx.Wasm.Instr.cvtop{t2, o, _} == Sx.Wasm.Instr.cvtop{t2, o, u2} : Sx.Wasm.Instr}
   {==}
 
-def types.bits(+a: Sx.Wasm.Numtype, +c: Sx.Wasm.Numtype, h: K.P2({Bl.Num.is_i32(a) == True{} : Bool}, {Bl.Num.is_f32(c) == True{} : Bool})) -> K.P2({a == Sx.Wasm.Numtype.i32{} : Sx.Wasm.Numtype}, {c == Sx.Wasm.Numtype.f32{} : Sx.Wasm.Numtype}):
-  (e, f) = h
-  (is_i32(a, e), is_f32(c, f))
-
-def types.wide(+a: Sx.Wasm.Numtype, +c: Sx.Wasm.Numtype, h: K.P2({Bl.Num.is_i64(a) == True{} : Bool}, {Bl.Num.is_i32(c) == True{} : Bool})) -> K.P2({a == Sx.Wasm.Numtype.i64{} : Sx.Wasm.Numtype}, {c == Sx.Wasm.Numtype.i32{} : Sx.Wasm.Numtype}):
-  (e, f) = h
-  (is_i64(a, e), is_i32(c, f))
-
 def at.bits(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_bits(x) == True{} : Bool}) -> {x == Bl.Is.instr(Fo.Is.bits{}, t) : Sx.Wasm.Instr}:
   match x:
     case Sx.Wasm.Instr.const{_}:
@@ -86,7 +79,7 @@ def at.bits(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_bits(x) == True{} : Bool}) -
     case Sx.Wasm.Instr.cvtop{_, Sx.Wasm.Cvtop.convert{_}, _}:
       K.ff({x == Bl.Is.instr(Fo.Is.bits{}, t) : Sx.Wasm.Instr}, h)
     case Sx.Wasm.Instr.cvtop{+a, Sx.Wasm.Cvtop.reinterpret{}, +c}:
-      cv(a, Sx.Wasm.Numtype.i32{}, Sx.Wasm.Cvtop.reinterpret{}, c, Sx.Wasm.Numtype.f32{}, types.bits(a, c, both(Bl.Num.is_i32(a), Bl.Num.is_f32(c), h)))
+      cv(a, Sx.Wasm.Numtype.i32{}, Sx.Wasm.Cvtop.reinterpret{}, c, Sx.Wasm.Numtype.f32{}, {\{Tuple: e => f => (is_i32(a, e), is_f32(c, f)); \{}} : @h2: K.P2({Bl.Num.is_i32(a) == True{} : Bool}, {Bl.Num.is_f32(c) == True{} : Bool}) -> K.P2({a == Sx.Wasm.Numtype.i32{} : Sx.Wasm.Numtype}, {c == Sx.Wasm.Numtype.f32{} : Sx.Wasm.Numtype})}(both(Bl.Num.is_i32(a), Bl.Num.is_f32(c), h)))
     case Sx.Wasm.Instr.cvtop{_, Sx.Wasm.Cvtop.trunc{_}, _}:
       K.ff({x == Bl.Is.instr(Fo.Is.bits{}, t) : Sx.Wasm.Instr}, h)
     case Sx.Wasm.Instr.cvtop{_, Sx.Wasm.Cvtop.trunc_sat{_}, _}:
@@ -213,7 +206,7 @@ def at.wide(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_wide(x) == True{} : Bool}) -
     case Sx.Wasm.Instr.relop{_, _}:
       K.ff({x == Bl.Is.instr(Fo.Is.wide{}, t) : Sx.Wasm.Instr}, h)
     case Sx.Wasm.Instr.cvtop{+a, Sx.Wasm.Cvtop.extend{False{}}, +c}:
-      cv(a, Sx.Wasm.Numtype.i64{}, Sx.Wasm.Cvtop.extend{False{}}, c, Sx.Wasm.Numtype.i32{}, types.wide(a, c, both(Bl.Num.is_i64(a), Bl.Num.is_i32(c), h)))
+      cv(a, Sx.Wasm.Numtype.i64{}, Sx.Wasm.Cvtop.extend{False{}}, c, Sx.Wasm.Numtype.i32{}, {\{Tuple: e => f => (is_i64(a, e), is_i32(c, f)); \{}} : @h2: K.P2({Bl.Num.is_i64(a) == True{} : Bool}, {Bl.Num.is_i32(c) == True{} : Bool}) -> K.P2({a == Sx.Wasm.Numtype.i64{} : Sx.Wasm.Numtype}, {c == Sx.Wasm.Numtype.i32{} : Sx.Wasm.Numtype})}(both(Bl.Num.is_i64(a), Bl.Num.is_i32(c), h)))
     case Sx.Wasm.Instr.cvtop{_, Sx.Wasm.Cvtop.extend{True{}}, _}:
       K.ff({x == Bl.Is.instr(Fo.Is.wide{}, t) : Sx.Wasm.Instr}, h)
     case Sx.Wasm.Instr.cvtop{_, Sx.Wasm.Cvtop.wrap{}, _}:
@@ -1117,42 +1110,6 @@ def at.pick(x: Sx.Wasm.Instr, +t: U32, h: {Bl.Is.at_pick(x) == True{} : Bool}) -
     case Sx.Wasm.Instr.throw_ref{}:
       K.ff({x == Bl.Is.instr(Fo.Is.pick{}, t) : Sx.Wasm.Instr}, h)
 
-def at.of(i: Fo.Is, +t: U32, +x: Sx.Wasm.Instr, h: {Bl.Is.at(i, t, x) == True{} : Bool}) -> {x == Bl.Is.instr(i, t) : Sx.Wasm.Instr}:
-  match i:
-    case Fo.Is.op{_}:
-      K.ff({x == Bl.Is.instr(i, t) : Sx.Wasm.Instr}, h)
-    case Fo.Is.wrap{}:
-      K.ff({x == Bl.Is.instr(i, t) : Sx.Wasm.Instr}, h)
-    case Fo.Is.from{}:
-      K.ff({x == Bl.Is.instr(i, t) : Sx.Wasm.Instr}, h)
-    case Fo.Is.set{}:
-      K.ff({x == Bl.Is.instr(i, t) : Sx.Wasm.Instr}, h)
-    case Fo.Is.bits{}:
-      at.bits(x, t, h)
-    case Fo.Is.wide{}:
-      at.wide(x, t, h)
-    case Fo.Is.tee{}:
-      at.tee(x, t, h)
-    case Fo.Is.get{}:
-      at.get(x, t, h)
-    case Fo.Is.num{+hi, +lo}:
-      at.num(x, t, hi, lo, h)
-    case Fo.Is.and{}:
-      at.and(x, t, h)
-    case Fo.Is.less{}:
-      at.less(x, t, h)
-    case Fo.Is.pick{}:
-      at.pick(x, t, h)
-
-def after.if(b: Bool, +js: List<&2, Fo.Is>, +i: Fo.Is, +t: U32, +x: Sx.Wasm.Instr, +k: Code(), +r: Code(), eb: {Bl.Is.at(i, t, x) == b : Bool}, h: {Bl.After.if(b, Bl.After(js, t, k)) == Some{r} : Maybe<&2, Code()>},
-  ih: @g: {Bl.After(js, t, k) == Some{r} : Maybe<&2, Code()>} -> {k == Bl.Is.code(js, t, r) : Code()}) -> {Con{x, k} == Con{Bl.Is.instr(i, t), Bl.Is.code(js, t, r)} : Code()}:
-  match b:
-    case True{}:
-      %Equal.sym(Sx.Wasm.Instr, x, Bl.Is.instr(i, t), at.of(i, t, x, eb)) : {Con{_, k} == Con{Bl.Is.instr(i, t), Bl.Is.code(js, t, r)} : Code()}
-      Equal.cong(Code(), Code(), q => Con{Bl.Is.instr(i, t), q}, k, Bl.Is.code(js, t, r), ih(h))
-    case False{}:
-      K.none.some(Code(), {Con{x, k} == Con{Bl.Is.instr(i, t), Bl.Is.code(js, t, r)} : Code()}, r, h)
-
 def after(js: List<&2, Fo.Is>, +t: U32, k: Code(), +r: Code(), h: {Bl.After(js, t, k) == Some{r} : Maybe<&2, Code()>}) -> {k == Bl.Is.code(js, t, r) : Code()}:
   match js k:
     case Nil{} +k2:
@@ -1160,4 +1117,4 @@ def after(js: List<&2, Fo.Is>, +t: U32, k: Code(), +r: Code(), h: {Bl.After(js, 
     case Con{_, _} Nil{}:
       K.none.some(Code(), {k == Bl.Is.code(js, t, r) : Code()}, r, h)
     case Con{+i, +j2} Con{+x, +k2}:
-      after.if(Bl.Is.at(i, t, x), j2, i, t, x, k2, r, {==}, h, g => after(j2, t, k2, r, g))
+      By.bool.of(Bl.Is.at(i, t, x), b => @h2: {Bl.After.if(b, Bl.After(j2, t, k2)) == Some{r} : Maybe<&2, Code()>} -> {Con{x, k2} == Con{Bl.Is.instr(i, t), Bl.Is.code(j2, t, r)} : Code()}, eb => h2 => (%Equal.sym(Sx.Wasm.Instr, x, Bl.Is.instr(i, t), {\{Fo.Is.op: +w940 => h3 => K.ff({x == Bl.Is.instr(Fo.Is.op{w940}, t) : Sx.Wasm.Instr}, h3); \{Fo.Is.wrap: h3 => K.ff({x == Bl.Is.instr(Fo.Is.wrap{}, t) : Sx.Wasm.Instr}, h3); \{Fo.Is.from: h3 => K.ff({x == Bl.Is.instr(Fo.Is.from{}, t) : Sx.Wasm.Instr}, h3); \{Fo.Is.set: h3 => K.ff({x == Bl.Is.instr(Fo.Is.set{}, t) : Sx.Wasm.Instr}, h3); \{Fo.Is.bits: h3 => at.bits(x, t, h3); \{Fo.Is.wide: h3 => at.wide(x, t, h3); \{Fo.Is.tee: h3 => at.tee(x, t, h3); \{Fo.Is.get: h3 => at.get(x, t, h3); \{Fo.Is.num: +hi => +lo => h3 => at.num(x, t, hi, lo, h3); \{Fo.Is.and: h3 => at.and(x, t, h3); \{Fo.Is.less: h3 => at.less(x, t, h3); \{Fo.Is.pick: h3 => at.pick(x, t, h3); \{}}}}}}}}}}}}} : @i2: Fo.Is -> @h3: {Bl.Is.at(i2, t, x) == True{} : Bool} -> {x == Bl.Is.instr(i2, t) : Sx.Wasm.Instr}}(i, eb)) : {Con{_, k2} == Con{Bl.Is.instr(i, t), Bl.Is.code(j2, t, r)} : Code()}; Equal.cong(Code(), Code(), q => Con{Bl.Is.instr(i, t), q}, k2, Bl.Is.code(j2, t, r), after(j2, t, k2, r, h2))), eb => h2 => K.none.some(Code(), {Con{x, k2} == Con{Bl.Is.instr(i, t), Bl.Is.code(j2, t, r)} : Code()}, r, h2))(h)

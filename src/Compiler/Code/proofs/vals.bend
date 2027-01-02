@@ -4,6 +4,7 @@
 import Base
 import ../impl.bend as Cd
 import ./kinds.bend as K
+import ../../../Shared/proofs/split.bend as By
 
 # Nothing and something
 # ---------------------
@@ -18,15 +19,8 @@ def some.is(-A: Data, m: Maybe<&2, A>) -> Type:
 def some.no(-A: Data, -G: Type, -x: A, e: {None{} == Some{x} : Maybe<&2, A>}) -> G:
   Empty.absurd(G, (%Equal.sym(Maybe<&2, A>, None{}, Some{x}, e) : some.is(A, _); Unit{} : Empty))
 
-def some.or(-A: Data, x: A, m: Maybe<&2, A>) -> A:
-  match m:
-    case Some{y}:
-      y
-    case None{}:
-      x
-
 def some.eq(-A: Data, -x: A, -y: A, e: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => some.or(A, x, m), Some{x}, Some{y}, e)
+  Equal.cong(Maybe<&2, A>, A, m => By.maybe(A, m, m2 => A, x, y2 => y2), Some{x}, Some{y}, e)
 
 # what With holds for
 def Sorted(-m: Maybe<&2, List<&2, K.Sort>>, -f: List<&2, K.Sort> -> Data) -> Data:
@@ -178,18 +172,6 @@ def list.wf(e: Cd.Val, +xs: Cd.Val, -kd: List<&2, Cd.Def>, h: K.Wf(e, kd, K.Shap
     case Cd.Val.pap{_, _, _}:
       Empty.absurd(K.Wf(xs, kd, K.Shape.one{K.Sort.list{}}), h)
 
-# Atoms
-# -----
-
-def glo.wf(d: Maybe<&2, Cd.Def>, -kd: List<&2, Cd.Def>, -k: K.Sort, g: {K.Sort.glo(d) == Some{k} : Maybe<&2, K.Sort>}) -> Got(Cd.Val.glo(d), kd, K.Shape.one{k}):
-  match d:
-    case Some{Cd.Def.fun{+n, +e, _}}:
-      (Cd.Val.pap{n, e, Cd.Val.nil{}}, {==}, one.eq(Cd.Val.pap{n, e, Cd.Val.nil{}}, kd, K.Sort.term{}, k, some.eq(K.Sort, K.Sort.term{}, k, g), Unit{}))
-    case Some{Cd.Def.run{_, _}}:
-      some.no(K.Sort, Got(None{}, kd, K.Shape.one{k}), k, g)
-    case None{}:
-      some.no(K.Sort, Got(d, kd, K.Shape.one{k}), k, g)
-
 # an atom has a value, of its sort
 def atom.wf(a: Cd.Atom, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>, -k: K.Sort, h: K.Wf(e, kd, K.Shape.env{ks}), g: K.As(a, kd, ks, k)) ->
   Got(Cd.Atom.val(kd, e, a), kd, K.Shape.one{k}):
@@ -205,7 +187,7 @@ def atom.wf(a: Cd.Atom, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>
     case Cd.Atom.nil{}:
       (Cd.Val.nil{}, {==}, one.eq(Cd.Val.nil{}, kd, K.Sort.list{}, k, some.eq(K.Sort, K.Sort.list{}, k, g), Unit{}))
     case Cd.Atom.glo{+n}:
-      glo.wf(Cd.Def.find(kd, n), kd, k, g)
+      {\{Some: \{Cd.Def.fun: +n2 => +e2 => _ => g2 => (Cd.Val.pap{n2, e2, Cd.Val.nil{}}, {==}, one.eq(Cd.Val.pap{n2, e2, Cd.Val.nil{}}, kd, K.Sort.term{}, k, some.eq(K.Sort, K.Sort.term{}, k, g2), Unit{})); \{Cd.Def.run: _ => _ => g2 => some.no(K.Sort, Got(None{}, kd, K.Shape.one{k}), k, g2); \{}}}; \{None: g2 => some.no(K.Sort, Got(None{}, kd, K.Shape.one{k}), k, g2); \{}}} : @d2: Maybe<&2, Cd.Def> -> @g2: {K.Sort.glo(d2) == Some{k} : Maybe<&2, K.Sort>} -> Got(Cd.Val.glo(d2), kd, K.Shape.one{k})}(Cd.Def.find(kd, n), g)
     case Cd.Atom.bad{}:
       (Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, {==},
         one.eq(Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}, kd, K.Sort.term{}, k, some.eq(K.Sort, K.Sort.term{}, k, g), (Nil{}, Unit{}, Unit{})))
@@ -216,19 +198,6 @@ def atom.wf(a: Cd.Atom, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>
 def Parts(-ma: Maybe<&2, K.Sort>, -mr: Maybe<&2, List<&2, K.Sort>>, -vs: List<&2, K.Sort>) -> Data:
   Sigma<&2, &2, K.Sort, x => Sigma<&2, &2, List<&2, K.Sort>, xs =>
     K.P3({ma == Some{x} : Maybe<&2, K.Sort>}, {mr == Some{xs} : Maybe<&2, List<&2, K.Sort>>}, {Con{x, xs} == vs : List<&2, K.Sort>})>>
-
-def parts(ma: Maybe<&2, K.Sort>, mr: Maybe<&2, List<&2, K.Sort>>, -vs: List<&2, K.Sort>, g: {K.Atoms.sorts.con(ma, mr) == Some{vs} : Maybe<&2, List<&2, K.Sort>>}) -> Parts(ma, mr, vs):
-  match ma mr:
-    case Some{+x} Some{+xs}:
-      (x, xs, {==}, {==}, some.eq(List<&2, K.Sort>, Con{x, xs}, vs, g))
-    case Some{+x} None{}:
-      some.no(List<&2, K.Sort>, Parts(ma, mr, vs), vs, g)
-    case None{} +m:
-      some.no(List<&2, K.Sort>, Parts(ma, m, vs), vs, g)
-
-def env.eq(-x: Cd.Val, -kd: List<&2, Cd.Def>, -js: List<&2, K.Sort>, -ks: List<&2, K.Sort>, e: {js == ks : List<&2, K.Sort>}, h: K.Wf(x, kd, K.Shape.env{js})) -> K.Wf(x, kd, K.Shape.env{ks}):
-  %e : K.Wf(x, kd, K.Shape.env{_})
-  h
 
 def vals.con(-a: Maybe<&2, Cd.Val>, -r: Maybe<&2, Cd.Val>, -x: Cd.Val, -xs: Cd.Val, e: {a == Some{x} : Maybe<&2, Cd.Val>}, g: {r == Some{xs} : Maybe<&2, Cd.Val>}) ->
   {Cd.Atom.vals.con(a, r) == Some{Cd.Val.con{x, xs}} : Maybe<&2, Cd.Val>}:
@@ -248,25 +217,14 @@ def got.list(-a: Maybe<&2, Cd.Val>, -r: Maybe<&2, Cd.Val>, -kd: List<&2, Cd.Def>
   (+vr, qr, wr) = gr
   (Cd.Val.con{va, vr}, vals.con(a, r, va, vr, qa, qr), (wa, wr))
 
-def got.env(-m: Maybe<&2, Cd.Val>, -kd: List<&2, Cd.Def>, -js: List<&2, K.Sort>, -ks: List<&2, K.Sort>, e: {js == ks : List<&2, K.Sort>}, h: Got(m, kd, K.Shape.env{js})) -> Got(m, kd, K.Shape.env{ks}):
-  %e : Got(m, kd, K.Shape.env{_})
-  h
-
-def atoms.con(+a: Cd.Atom, -rest: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>, -vs: List<&2, K.Sort>, h: K.Wf(e, kd, K.Shape.env{ks}),
-  p: Parts(K.Atom.sort(a, kd, ks), K.Atoms.sorts(rest, kd, ks), vs), ih: @-xs: List<&2, K.Sort> -> {K.Atoms.sorts(rest, kd, ks) == Some{xs} : Maybe<&2, List<&2, K.Sort>>} -> Got(Cd.Atom.vals(kd, e, rest), kd, K.Shape.env{xs})) ->
-  Got(Cd.Atom.vals.con(Cd.Atom.val(kd, e, a), Cd.Atom.vals(kd, e, rest)), kd, K.Shape.env{vs}):
-  (x, xs, ea, er, ev) = p
-  got.env(Cd.Atom.vals.con(Cd.Atom.val(kd, e, a), Cd.Atom.vals(kd, e, rest)), kd, Con{x, xs}, vs, ev,
-    got.con(Cd.Atom.val(kd, e, a), Cd.Atom.vals(kd, e, rest), kd, x, xs, atom.wf(a, kd, e, ks, x, h, ea), ih(xs, er)))
-
 # the values of the atoms as are an environment of their sorts
 def atoms.wf(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>, -vs: List<&2, K.Sort>, +h: K.Wf(e, kd, K.Shape.env{ks}),
   g: {K.Atoms.sorts(as, kd, ks) == Some{vs} : Maybe<&2, List<&2, K.Sort>>}) -> Got(Cd.Atom.vals(kd, e, as), kd, K.Shape.env{vs}):
   match as:
     case Nil{}:
-      (Cd.Val.nil{}, {==}, env.eq(Cd.Val.nil{}, kd, as, vs, some.eq(List<&2, K.Sort>, as, vs, g), Unit{}))
+      (Cd.Val.nil{}, {==}, (%some.eq(List<&2, K.Sort>, as, vs, g) : K.Wf(Cd.Val.nil{}, kd, K.Shape.env{_}); Unit{}))
     case Con{+a, +rest}:
-      atoms.con(a, rest, kd, e, ks, vs, h, parts(K.Atom.sort(a, kd, ks), K.Atoms.sorts(rest, kd, ks), vs, g), xs => er => atoms.wf(rest, kd, e, ks, xs, h, er))
+      {\{Tuple: x2 => \{Tuple: xs3 => \{Tuple: ea => \{Tuple: er2 => ev => (%ev : Got(Cd.Atom.vals.con(Cd.Atom.val(kd, e, a), Cd.Atom.vals(kd, e, rest)), kd, K.Shape.env{_}); got.con(Cd.Atom.val(kd, e, a), Cd.Atom.vals(kd, e, rest), kd, x2, xs3, atom.wf(a, kd, e, ks, x2, h, ea), atoms.wf(rest, kd, e, ks, xs3, h, er2))); \{}}; \{}}; \{}}; \{}} : @p2: Parts(K.Atom.sort(a, kd, ks), K.Atoms.sorts(rest, kd, ks), vs) -> Got(Cd.Atom.vals.con(Cd.Atom.val(kd, e, a), Cd.Atom.vals(kd, e, rest)), kd, K.Shape.env{vs})}({\{Some: +x => \{Some: +xs2 => g2 => (x, xs2, {==}, {==}, some.eq(List<&2, K.Sort>, Con{x, xs2}, vs, g2)); \{None: g2 => some.no(List<&2, K.Sort>, Parts(Some{x}, None{}, vs), vs, g2); \{}}}; \{None: +m => g2 => some.no(List<&2, K.Sort>, Parts(None{}, m, vs), vs, g2); \{}}} : @ma2: Maybe<&2, K.Sort> -> @mr2: Maybe<&2, List<&2, K.Sort>> -> @g2: {K.Atoms.sorts.con(ma2, mr2) == Some{vs} : Maybe<&2, List<&2, K.Sort>>} -> Parts(ma2, mr2, vs)}(K.Atom.sort(a, kd, ks), K.Atoms.sorts(rest, kd, ks), g))
 
 # the values of terms are a list of terms
 def terms.wf(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +e: Cd.Val, +ks: List<&2, K.Sort>, +h: K.Wf(e, kd, K.Shape.env{ks}), g: K.Terms(as, kd, ks)) ->
@@ -289,32 +247,15 @@ def Flds(m: Maybe<&2, Cd.Val>, -kd: List<&2, Cd.Def>, n: Nat) -> Data:
     case None{}:
       Unit
 
-def flds.end(b: Bool, -kd: List<&2, Cd.Def>) -> Flds(Cd.Val.fields.end(b), kd, 0n):
-  match b:
-    case True{}:
-      Unit{}
-    case False{}:
-      Unit{}
-
-def flds.con(dead: Bool, +a: Cd.Val, r: Maybe<&2, Cd.Val>, -kd: List<&2, Cd.Def>, -p: Nat, h: K.Wf(a, kd, K.Shape.one{K.Sort.term{}}), g: Flds(r, kd, p)) ->
-  Flds(Cd.Val.fields.con(dead, a, r), kd, 1n+p):
-  match dead r:
-    case False{} Some{_}:
-      (h, g)
-    case False{} None{}:
-      Unit{}
-    case True{} _:
-      Unit{}
-
 def flds(n: Nat, v: Cd.Val, -kd: List<&2, Cd.Def>, h: K.Wf(v, kd, K.Shape.one{K.Sort.term{}})) -> Flds(Cd.Val.fields(n, v), kd, n):
   match n:
     case 0n:
-      flds.end(Cd.Val.is_unit(v), kd)
+      By.bool(Cd.Val.is_unit(v), b2 => Flds(Cd.Val.fields.end(b2), kd, 0n), Unit{}, Unit{})
     case 1n++p:
       match v:
         case Cd.Val.tup{q, +a, +b}:
           (ha, hb) = h
-          flds.con(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b), kd, p, ha, flds(p, b, kd, hb))
+          {\{False: \{Some: _ => g2 => (ha, g2); \{None: g2 => Unit{}; \{}}}; \{True: _ => g2 => Unit{}; \{}}} : @dead2: Bool -> @r2: Maybe<&2, Cd.Val> -> @g2: Flds(r2, kd, p) -> Flds(Cd.Val.fields.con(dead2, a, r2), kd, 1n+p)}(Cd.Quan.is_dead(q), Cd.Val.fields(p, b), flds(p, b, kd, hb))
         case Cd.Val.lab{_}:
           Unit{}
         case Cd.Val.rfl{}:

@@ -27,31 +27,6 @@ def fields.zero(z: Pc.Size) -> {Nat.is_le(Pc.Fields.all(0n, z), 0n) == True{} : 
     case Pc.Size.large{}:
       {==}
 
-# FACT: the numbers. The bytes of the node are more than the case needs
-def way(path: Bool, on: Bool, z: Pc.Size, +i: Nat, +m: Nat, +t: Bool, +rest: Ma.Pends(), +me: Pc.Me(), +s: Pc.Mask(), h: Pc.Ok(Ws.Mat.pays(path, on, i, False{}, 0n, m))) ->
-  {Nat.is_le(Nat.add(Pc.Path.pay(path, m, z), Ma.Big(on, z)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z), Pc.Path.pay(on, i, z)))) == True{} : Bool}:
-  match path on z:
-    case True{} True{} Pc.Size.small{}:
-      L.le([m, i], [L.W{278n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{278n, L.V{0n}}, L.C{588n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.M{278n, L.V{1n}}}}, (h, {==}))
-    case True{} True{} Pc.Size.mid{}:
-      L.le([m, i], [L.W{273n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{273n, L.V{0n}}, L.C{630n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.M{273n, L.V{1n}}}}, (h, {==}))
-    case True{} True{} Pc.Size.large{}:
-      L.le([m, i], [L.W{12n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{12n, L.V{0n}}, L.C{539n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.M{12n, L.V{1n}}}}, (h, {==}))
-    case True{} False{} Pc.Size.small{}:
-      L.le([m], [L.W{278n, L.V{0n}, L.C{1n}}], L.P{L.M{278n, L.V{0n}}, L.C{396n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.C{0n}}}, (h, {==}))
-    case True{} False{} Pc.Size.mid{}:
-      L.le([m], [L.W{273n, L.V{0n}, L.C{1n}}], L.P{L.M{273n, L.V{0n}}, L.C{406n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.C{0n}}}, (h, {==}))
-    case True{} False{} Pc.Size.large{}:
-      L.le([m], [L.W{12n, L.V{0n}, L.C{1n}}], L.P{L.M{12n, L.V{0n}}, L.C{534n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.C{0n}}}, (h, {==}))
-    case False{} True{} +z0:
-      K.ff({Nat.is_le(Nat.add(Pc.Path.pay(path, m, z0), Ma.Big(on, z0)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z0), Pc.Path.pay(on, i, z0)))) == on : Bool}, h)
-    case False{} False{} Pc.Size.small{}:
-      {==}
-    case False{} False{} Pc.Size.mid{}:
-      {==}
-    case False{} False{} Pc.Size.large{}:
-      {==}
-
 # FACT: the case costs no more in front of its fields
 def own(+z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: Ma.Pends(), +path: Bool, +on: Bool, +i: Nat, +m: Nat, +s: Pc.Mask(), +c: Cd.Code, +w: Nat, +ok: Pc.Ok(Pc.Args.ok(rest)), +tree: Pc.Ok(Ws.Path.ok(path, me)), +pays: Pc.Ok(Ws.Mat.pays(path, on, i, False{}, 0n, m)),
   +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +ie: Pc.Is.env(s, e, z), +ip: Pc.Is.list(p, z), +ha: {Nat.is_le(By.Price(a, Tr.R(z)), Pc.A.most(path)) == True{} : Bool}, +hk: {Nat.is_le(k, 6n) == True{} : Bool}, hit: Pc.Claim(rest, me, on, i, s, c, w, z)) ->
@@ -59,7 +34,7 @@ def own(+z: Pc.Size, +me: Pc.Me(), +t: Bool, +rest: Ma.Pends(), +path: Bool, +on
   +x = Pc.Cost(c, z, Pc.Env.of(rest, me, e, p, a), k, False{})
   %Equal.sym(Nat, Pc.Cost(Nv.Code.enter(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, c), z, [e, p, a], k, False{}), x, Tr.enter.cost(rest, me, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}, c, Pc.Size.r(z), Pc.Size.o(z), [e, p, a], Nil{}, k, False{}, Ma.olds(rest, me, Cd.Atom.loc{1n}, 3n, {==}))) :
     {Nat.is_le(Nat.add(Nat.add(320n, Nat.add(Pc.Path.pay(path, m, z), Pc.Charge(s))), _), Nat.add(Nat.add(576n, w), Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z))) == True{} : Bool}
-  L.le([Pc.Path.pay(on, i, z), Pc.Fields.pay(rest, z), x, Pc.Charge(s), w, Pc.Pot(rest, me, on, s, z), Ma.Big(on, z), Pc.Path.pay(path, m, z), Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z)], [L.F{L.P{L.C{Nu.n320()}, L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.V{4n}, L.V{5n}}}, L.F{L.V{5n}, L.V{6n}}, L.F{L.P{L.V{7n}, L.V{6n}}, L.P{L.C{Nu.n576()}, L.P{L.V{8n}, L.V{0n}}}}], L.P{L.P{L.C{Nu.n320()}, L.P{L.V{7n}, L.V{3n}}}, L.V{2n}}, L.P{L.P{L.C{Nu.n576()}, L.V{4n}}, L.V{8n}}, (hit(e, p, a, k, False{}, Ma.place(rest, me, on, s, e, p, a, k, z, ie, ip, Pc.a.to(path, on, a, z, ha, K.p2.fst(Pc.Ok(Bool.or(Bool.not(on), path)), Pc.Ok(Bool.or(Bool.not(False{}), path)), Ma.pays.on(path, on, False{}, i, 0n, m, pays))), hk)), (Ma.big.most(rest, me, on, s, z, ok, Ma.on.ok(path, on, False{}, i, 0n, m, me, pays, tree)), (way(path, on, z, i, m, t, rest, me, s, pays), {==}))))
+  L.le([Pc.Path.pay(on, i, z), Pc.Fields.pay(rest, z), x, Pc.Charge(s), w, Pc.Pot(rest, me, on, s, z), Ma.Big(on, z), Pc.Path.pay(path, m, z), Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path, s, z)], [L.F{L.P{L.C{Nu.n320()}, L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.V{4n}, L.V{5n}}}, L.F{L.V{5n}, L.V{6n}}, L.F{L.P{L.V{7n}, L.V{6n}}, L.P{L.C{Nu.n576()}, L.P{L.V{8n}, L.V{0n}}}}], L.P{L.P{L.C{Nu.n320()}, L.P{L.V{7n}, L.V{3n}}}, L.V{2n}}, L.P{L.P{L.C{Nu.n576()}, L.V{4n}}, L.V{8n}}, (hit(e, p, a, k, False{}, Ma.place(rest, me, on, s, e, p, a, k, z, ie, ip, Pc.a.to(path, on, a, z, ha, K.p2.fst(Pc.Ok(Bool.or(Bool.not(on), path)), Pc.Ok(Bool.or(Bool.not(False{}), path)), Ma.pays.on(path, on, False{}, i, 0n, m, pays))), hk)), (Ma.big.most(rest, me, on, s, z, ok, Ma.on.ok(path, on, False{}, i, 0n, m, me, pays, tree)), ({\{True: \{True: \{Pc.Size.small: h2 => L.le([m, i], [L.W{278n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{278n, L.V{0n}}, L.C{588n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.M{278n, L.V{1n}}}}, (h2, {==})); \{Pc.Size.mid: h2 => L.le([m, i], [L.W{273n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{273n, L.V{0n}}, L.C{630n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.M{273n, L.V{1n}}}}, (h2, {==})); \{Pc.Size.large: h2 => L.le([m, i], [L.W{12n, L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.M{12n, L.V{0n}}, L.C{539n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.M{12n, L.V{1n}}}}, (h2, {==})); \{}}}}; \{False: \{Pc.Size.small: h2 => L.le([m], [L.W{278n, L.V{0n}, L.C{1n}}], L.P{L.M{278n, L.V{0n}}, L.C{396n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.C{0n}}}, (h2, {==})); \{Pc.Size.mid: h2 => L.le([m], [L.W{273n, L.V{0n}, L.C{1n}}], L.P{L.M{273n, L.V{0n}}, L.C{406n}}, L.P{L.C{576n}, L.P{L.C{422n}, L.C{0n}}}, (h2, {==})); \{Pc.Size.large: h2 => L.le([m], [L.W{12n, L.V{0n}, L.C{1n}}], L.P{L.M{12n, L.V{0n}}, L.C{534n}}, L.P{L.C{576n}, L.P{L.C{320n}, L.C{0n}}}, (h2, {==})); \{}}}}; \{}}}; \{False: \{True: +z0 => h2 => K.ff({Nat.is_le(Nat.add(Pc.Path.pay(False{}, m, z0), Ma.Big(True{}, z0)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, False{}, s, z0), Pc.Path.pay(True{}, i, z0)))) == True{} : Bool}, h2); \{False: \{Pc.Size.small: h2 => {==}; \{Pc.Size.mid: h2 => {==}; \{Pc.Size.large: h2 => {==}; \{}}}}; \{}}}; \{}}} : @path2: Bool -> @on2: Bool -> @z2: Pc.Size -> @h2: Pc.Ok(Ws.Mat.pays(path2, on2, i, False{}, 0n, m)) -> {Nat.is_le(Nat.add(Pc.Path.pay(path2, m, z2), Ma.Big(on2, z2)), Nat.add(576n, Nat.add(Pc.Pot(Con{Nv.Pend.fields{0n, t}, rest}, me, path2, s, z2), Pc.Path.pay(on2, i, z2)))) == True{} : Bool}}(path, on, z, pays), {==}))))
 
 # LAW
 def Ws.unit(z, ds, me, fs, k, path, on, i, m, raw, h, d, w, pends, tree, pays, hit):

@@ -7,6 +7,7 @@ import ../../../../Shared/proofs/num.bend as N
 import ../../../../Shared/proofs/bits.bend as B
 import ../../Shader/proofs/meaning.bend as Me
 import ../../Machine/proofs/operand.bend as O
+import ../../../../Shared/proofs/split.bend as By
 
 # Pure bit-count proofs matching Machine/proofs/results.{ones,zeros,log} to Nt.Count.get
 # ======================================================================================
@@ -239,13 +240,6 @@ def not.false(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Boo
     case False{}:
       {==}
 
-def or.true(b: Bool) -> {Bool.or(b, True{}) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def beq(a: Bool, b: Bool) -> Bool:
   match a b:
     case True{} True{}:
@@ -305,21 +299,9 @@ def check.run.get(n: Nat, +i: Nat, +r: Nat, +l: Nat, w: Word(n), j: Nat,
           %Equal.sym(Nat, Nat.add(i, 1n+q), Nat.add(1n+i, q), e) : {RunBit(_, r, l, Bit(p, t, q)) == True{} : Bool}
           check.run.get(p, 1n+i, r, l, t, q, bool.and.snd(RunBit(i, r, l, b), CheckRun(p, 1n+i, r, l, t), hc), hjn)
 
-def at.hi.case(b: Bool, +r: Nat, +l: Nat, +u: U32, +j: Nat,
-  eb: {Nat.is_lt(j, 32n) == b : Bool},
-  hc: {CheckRun(32n, 0n, r, l, H.bits(u)) == True{} : Bool},
-  hge: {Nat.is_le(l, j) == True{} : Bool}) -> {Bit(32n, H.bits(u), j) == False{} : Bool}:
-  match b:
-    case True{}:
-      +hr = check.run.get(32n, 0n, r, l, H.bits(u), j, hc, eb)
-      +hn = {(%hge : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), j)), Bool.pick(Bool, Nat.is_le(l, Nat.add(j, r)), Bit(32n, H.bits(u), j), b)) == b : Bool}; hr) : {Bool.not(Bit(32n, H.bits(u), j)) == b : Bool}}
-      not.false(Bit(32n, H.bits(u), j), hn)
-    case False{}:
-      bit.ge(32n, H.bits(u), j, K.lt.not(j, 32n, eb))
-
 def at.hi(+r: Nat, +l: Nat, +u: U32, +j: Nat, hc: {CheckRun(32n, 0n, r, l, H.bits(u)) == True{} : Bool}, hge: {Nat.is_le(l, j) == True{} : Bool}) ->
   {Bit(32n, H.bits(u), j) == False{} : Bool}:
-  at.hi.case(Nat.is_lt(j, 32n), r, l, u, j, {==}, hc, hge)
+  By.bool.of(Nat.is_lt(j, 32n), b => {Bit(32n, H.bits(u), j) == False{} : Bool}, eb => (+hr = check.run.get(32n, 0n, r, l, H.bits(u), j, hc, eb); +hn = {(%hge : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), j)), Bool.pick(Bool, Nat.is_le(l, Nat.add(j, r)), Bit(32n, H.bits(u), j), True{})) == True{} : Bool}; hr) : {Bool.not(Bit(32n, H.bits(u), j)) == True{} : Bool}}; not.false(Bit(32n, H.bits(u), j), hn)), eb => bit.ge(32n, H.bits(u), j, K.lt.not(j, 32n, eb)))
 
 def lt.le.lt(a: Nat, b: Nat, c: Nat, h1: {Nat.is_lt(a, b) == True{} : Bool}, h2: {Nat.is_le(b, c) == True{} : Bool}) -> {Nat.is_lt(a, c) == True{} : Bool}:
   match a b c:
@@ -357,9 +339,6 @@ def at.lo(+r: Nat, +l: Nat, +u: U32, +j: Nat,
   %hle : {Bool.pick(Bool, _, Bit(32n, H.bits(u), j), True{}) == True{} : Bool}
   %lt.not.le(j, l, hlt) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), j)), Bool.pick(Bool, Nat.is_le(l, Nat.add(j, r)), Bit(32n, H.bits(u), j), True{})) == True{} : Bool}
   hr
-
-def le.add.r(+a: Nat, +b: Nat, +c: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(a, Nat.add(b, c)) == True{} : Bool}:
-  K.le.trans(a, b, Nat.add(b, c), h, K.le.add(b, c))
 
 def le.false.lt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_lt(b, a) == True{} : Bool}:
   match a b:
@@ -414,27 +393,6 @@ def matches.in.self(m: Nat, u: Word(m)) -> {Matches.in(m, u, m, 0n, u) == True{}
           matches.in.shift(p, b, t, p, 0n, t),
           matches.in.self(p, t)))
 
-def runbit.init.lo(c: Bool, +i: Nat, +u: U32,
-  ec: {Nat.is_le(B.Le32(u), Nat.add(i, 1n)) == c : Bool},
-  hlt: {Nat.is_lt(i, B.Le32(u)) == True{} : Bool}) ->
-  {Bool.pick(Bool, c, Bit(32n, H.bits(u), i), True{}) == True{} : Bool}:
-  match c:
-    case True{}:
-      bit.len.top(32n, i, H.bits(u), lt.le.succ(i, B.Le32(u), hlt, ec))
-    case False{}:
-      {==}
-
-def runbit.init.case(b: Bool, +i: Nat, +u: U32, +eb: {Nat.is_le(B.Le32(u), i) == b : Bool}) ->
-  {RunBit(i, 1n, B.Le32(u), Bit(32n, H.bits(u), i)) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Equal.sym(Bool, Nat.is_le(B.Le32(u), i), b, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), i)), Bool.pick(Bool, Nat.is_le(B.Le32(u), Nat.add(i, 1n)), Bit(32n, H.bits(u), i), b)) == b : Bool}
-      %Equal.sym(Bool, Bit(32n, H.bits(u), i), False{}, bit.len.hi(32n, i, H.bits(u), eb)) : {Bool.not(_) == b : Bool}
-      {==}
-    case False{}:
-      %Equal.sym(Bool, Nat.is_le(B.Le32(u), i), b, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), i)), Bool.pick(Bool, Nat.is_le(B.Le32(u), Nat.add(i, 1n)), Bit(32n, H.bits(u), i), True{})) == True{} : Bool}
-      runbit.init.lo(Nat.is_le(B.Le32(u), Nat.add(i, 1n)), i, u, {==}, le.false.lt(B.Le32(u), i, eb))
-
 def init.run(n: Nat, +i: Nat, +u: U32, w: Word(n), +hm: {Matches.in(32n, H.bits(u), n, i, w) == True{} : Bool}) ->
   {CheckRun(n, i, 1n, B.Le32(u), w) == True{} : Bool}:
   match n w:
@@ -444,63 +402,8 @@ def init.run(n: Nat, +i: Nat, +u: U32, w: Word(n), +hm: {Matches.in(32n, H.bits(
       +hb = bool.eq.is(b, Bit(32n, H.bits(u), i), bool.and.fst(beq(b, Bit(32n, H.bits(u), i)), Matches.in(32n, H.bits(u), p, 1n+i, t), hm))
       +ht = bool.and.snd(beq(b, Bit(32n, H.bits(u), i)), Matches.in(32n, H.bits(u), p, 1n+i, t), hm)
       bool.and.mk(RunBit(i, 1n, B.Le32(u), b), CheckRun(p, 1n+i, 1n, B.Le32(u), t),
-        (%Equal.sym(Bool, b, Bit(32n, H.bits(u), i), hb) : {RunBit(i, 1n, B.Le32(u), _) == True{} : Bool}; runbit.init.case(Nat.is_le(B.Le32(u), i), i, u, {==})),
+        (%Equal.sym(Bool, b, Bit(32n, H.bits(u), i), hb) : {RunBit(i, 1n, B.Le32(u), _) == True{} : Bool}; By.bool.of(Nat.is_le(B.Le32(u), i), b2 => {RunBit(i, 1n, B.Le32(u), Bit(32n, H.bits(u), i)) == True{} : Bool}, +eb => (%Equal.sym(Bool, Nat.is_le(B.Le32(u), i), True{}, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), i)), Bool.pick(Bool, Nat.is_le(B.Le32(u), Nat.add(i, 1n)), Bit(32n, H.bits(u), i), True{})) == True{} : Bool}; %Equal.sym(Bool, Bit(32n, H.bits(u), i), False{}, bit.len.hi(32n, i, H.bits(u), eb)) : {Bool.not(_) == True{} : Bool}; {==}), +eb => (%Equal.sym(Bool, Nat.is_le(B.Le32(u), i), False{}, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(u), i)), Bool.pick(Bool, Nat.is_le(B.Le32(u), Nat.add(i, 1n)), Bit(32n, H.bits(u), i), True{})) == True{} : Bool}; By.bool.of(Nat.is_le(B.Le32(u), Nat.add(i, 1n)), c => {Bool.pick(Bool, c, Bit(32n, H.bits(u), i), True{}) == True{} : Bool}, ec => bit.len.top(32n, i, H.bits(u), lt.le.succ(i, B.Le32(u), le.false.lt(B.Le32(u), i, eb), ec)), ec => {==})))),
         init.run(p, 1n+i, u, t, ht))
-
-def smear.lo.branch(c: Bool, +r: Nat, +l: Nat, +u: U32, +i: Nat,
-  ec: {Nat.is_le(l, Nat.add(i, r)) == c : Bool},
-  +hc: {CheckRun(32n, 0n, r, l, H.bits(u)) == True{} : Bool},
-  +hl32: {Nat.is_le(l, 32n) == True{} : Bool},
-  hlt: {Nat.is_lt(i, l) == True{} : Bool},
-  hle: {Nat.is_le(l, Nat.add(i, Nat.add(r, r))) == True{} : Bool}) ->
-  {Bool.or(Bit(32n, H.bits(u), i), Bit(32n, H.bits(u), Nat.add(i, r))) == True{} : Bool}:
-  match c:
-    case True{}:
-      %Equal.sym(Bool, Bit(32n, H.bits(u), i), c, at.lo(r, l, u, i, hc, hl32, hlt, ec)) :
-        {Bool.or(_, Bit(32n, H.bits(u), Nat.add(i, r))) == c : Bool}
-      {==}
-    case False{}:
-      +h2 = {(%Equal.sym(Nat, Nat.add(Nat.add(i, r), r), Nat.add(i, Nat.add(r, r)), K.add.assoc(i, r, r)) : {Nat.is_le(l, _) == True{} : Bool}; hle) : {Nat.is_le(l, Nat.add(Nat.add(i, r), r)) == True{} : Bool}}
-      %Equal.sym(Bool, Bit(32n, H.bits(u), Nat.add(i, r)), True{}, at.lo(r, l, u, Nat.add(i, r), hc, hl32, le.false.lt(l, Nat.add(i, r), ec), h2)) :
-        {Bool.or(Bit(32n, H.bits(u), i), _) == True{} : Bool}
-      or.true(Bit(32n, H.bits(u), i))
-
-def smear.bit.lo(c: Bool, +r: Nat, +l: Nat, +u: U32, +i: Nat,
-  ec: {Nat.is_le(l, Nat.add(i, Nat.add(r, r))) == c : Bool},
-  +hc: {CheckRun(32n, 0n, r, l, H.bits(u)) == True{} : Bool},
-  +hl32: {Nat.is_le(l, 32n) == True{} : Bool},
-  hlt: {Nat.is_lt(i, l) == True{} : Bool}) ->
-  {Bool.pick(Bool, c, Bit(32n, H.bits(U32.or(u, O.Right(u, r))), i), True{}) == True{} : Bool}:
-  match c:
-    case True{}:
-      %Equal.sym(Bool, Bit(32n, H.bits(U32.or(u, O.Right(u, r))), i), Bool.or(Bit(32n, H.bits(u), i), Bit(32n, H.bits(O.Right(u, r)), i)),
-        bit.u32.or(u, O.Right(u, r), i)) : {_ == c : Bool}
-      %Equal.sym(Bool, Bit(32n, H.bits(O.Right(u, r)), i), Bit(32n, H.bits(u), Nat.add(i, r)),
-        bit.right(r, u, i)) : {Bool.or(Bit(32n, H.bits(u), i), _) == c : Bool}
-      smear.lo.branch(Nat.is_le(l, Nat.add(i, r)), r, l, u, i, {==}, hc, hl32, hlt, ec)
-    case False{}:
-      {==}
-
-def smear.bit.case(b: Bool, +r: Nat, +l: Nat, +u: U32, +i: Nat,
-  +eb: {Nat.is_le(l, i) == b : Bool},
-  +hc: {CheckRun(32n, 0n, r, l, H.bits(u)) == True{} : Bool},
-  +hl32: {Nat.is_le(l, 32n) == True{} : Bool}) ->
-  {RunBit(i, Nat.add(r, r), l, Bit(32n, H.bits(U32.or(u, O.Right(u, r))), i)) == True{} : Bool}:
-  match b:
-    case True{}:
-      +v = U32.or(u, O.Right(u, r))
-      %Equal.sym(Bool, Nat.is_le(l, i), b, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(v), i)), Bool.pick(Bool, Nat.is_le(l, Nat.add(i, Nat.add(r, r))), Bit(32n, H.bits(v), i), b)) == b : Bool}
-      %Equal.sym(Bool, Bit(32n, H.bits(v), i), Bool.or(Bit(32n, H.bits(u), i), Bit(32n, H.bits(O.Right(u, r)), i)),
-        bit.u32.or(u, O.Right(u, r), i)) : {Bool.not(_) == b : Bool}
-      %Equal.sym(Bool, Bit(32n, H.bits(O.Right(u, r)), i), Bit(32n, H.bits(u), Nat.add(i, r)),
-        bit.right(r, u, i)) : {Bool.not(Bool.or(Bit(32n, H.bits(u), i), _)) == b : Bool}
-      %Equal.sym(Bool, Bit(32n, H.bits(u), i), False{}, at.hi(r, l, u, i, hc, eb)) : {Bool.not(Bool.or(_, Bit(32n, H.bits(u), Nat.add(i, r)))) == b : Bool}
-      %Equal.sym(Bool, Bit(32n, H.bits(u), Nat.add(i, r)), False{}, at.hi(r, l, u, Nat.add(i, r), hc, le.add.r(l, i, r, eb))) : {Bool.not(_) == b : Bool}
-      {==}
-    case False{}:
-      +v = U32.or(u, O.Right(u, r))
-      %Equal.sym(Bool, Nat.is_le(l, i), b, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(v), i)), Bool.pick(Bool, Nat.is_le(l, Nat.add(i, Nat.add(r, r))), Bit(32n, H.bits(v), i), True{})) == True{} : Bool}
-      smear.bit.lo(Nat.is_le(l, Nat.add(i, Nat.add(r, r))), r, l, u, i, {==}, hc, hl32, le.false.lt(l, i, eb))
 
 def smear.step.go(n: Nat, +i: Nat, +r: Nat, +l: Nat, +u: U32, w: Word(n),
   +hc: {CheckRun(32n, 0n, r, l, H.bits(u)) == True{} : Bool},
@@ -515,7 +418,7 @@ def smear.step.go(n: Nat, +i: Nat, +r: Nat, +l: Nat, +u: U32, w: Word(n),
       +hb = bool.eq.is(b, Bit(32n, H.bits(v), i), bool.and.fst(beq(b, Bit(32n, H.bits(v), i)), Matches.in(32n, H.bits(v), p, 1n+i, t), hm))
       +ht = bool.and.snd(beq(b, Bit(32n, H.bits(v), i)), Matches.in(32n, H.bits(v), p, 1n+i, t), hm)
       bool.and.mk(RunBit(i, Nat.add(r, r), l, b), CheckRun(p, 1n+i, Nat.add(r, r), l, t),
-        (%Equal.sym(Bool, b, Bit(32n, H.bits(v), i), hb) : {RunBit(i, Nat.add(r, r), l, _) == True{} : Bool}; smear.bit.case(Nat.is_le(l, i), r, l, u, i, {==}, hc, hl32)),
+        (%Equal.sym(Bool, b, Bit(32n, H.bits(v), i), hb) : {RunBit(i, Nat.add(r, r), l, _) == True{} : Bool}; By.bool.of(Nat.is_le(l, i), b3 => {RunBit(i, Nat.add(r, r), l, Bit(32n, H.bits(U32.or(u, O.Right(u, r))), i)) == True{} : Bool}, +eb => (+v2 = U32.or(u, O.Right(u, r)); %Equal.sym(Bool, Nat.is_le(l, i), True{}, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(v2), i)), Bool.pick(Bool, Nat.is_le(l, Nat.add(i, Nat.add(r, r))), Bit(32n, H.bits(v2), i), True{})) == True{} : Bool}; %Equal.sym(Bool, Bit(32n, H.bits(v2), i), Bool.or(Bit(32n, H.bits(u), i), Bit(32n, H.bits(O.Right(u, r)), i)), bit.u32.or(u, O.Right(u, r), i)) : {Bool.not(_) == True{} : Bool}; %Equal.sym(Bool, Bit(32n, H.bits(O.Right(u, r)), i), Bit(32n, H.bits(u), Nat.add(i, r)), bit.right(r, u, i)) : {Bool.not(Bool.or(Bit(32n, H.bits(u), i), _)) == True{} : Bool}; %Equal.sym(Bool, Bit(32n, H.bits(u), i), False{}, at.hi(r, l, u, i, hc, eb)) : {Bool.not(Bool.or(_, Bit(32n, H.bits(u), Nat.add(i, r)))) == True{} : Bool}; %Equal.sym(Bool, Bit(32n, H.bits(u), Nat.add(i, r)), False{}, at.hi(r, l, u, Nat.add(i, r), hc, K.le.trans(l, i, Nat.add(i, r), eb, K.le.add(i, r)))) : {Bool.not(_) == True{} : Bool}; {==}), +eb => (+v2 = U32.or(u, O.Right(u, r)); %Equal.sym(Bool, Nat.is_le(l, i), False{}, eb) : {Bool.pick(Bool, _, Bool.not(Bit(32n, H.bits(v2), i)), Bool.pick(Bool, Nat.is_le(l, Nat.add(i, Nat.add(r, r))), Bit(32n, H.bits(v2), i), True{})) == True{} : Bool}; By.bool.of(Nat.is_le(l, Nat.add(i, Nat.add(r, r))), c => {Bool.pick(Bool, c, Bit(32n, H.bits(U32.or(u, O.Right(u, r))), i), True{}) == True{} : Bool}, ec => (%Equal.sym(Bool, Bit(32n, H.bits(U32.or(u, O.Right(u, r))), i), Bool.or(Bit(32n, H.bits(u), i), Bit(32n, H.bits(O.Right(u, r)), i)), bit.u32.or(u, O.Right(u, r), i)) : {_ == True{} : Bool}; %Equal.sym(Bool, Bit(32n, H.bits(O.Right(u, r)), i), Bit(32n, H.bits(u), Nat.add(i, r)), bit.right(r, u, i)) : {Bool.or(Bit(32n, H.bits(u), i), _) == True{} : Bool}; By.bool.of(Nat.is_le(l, Nat.add(i, r)), c2 => {Bool.or(Bit(32n, H.bits(u), i), Bit(32n, H.bits(u), Nat.add(i, r))) == True{} : Bool}, ec2 => (%Equal.sym(Bool, Bit(32n, H.bits(u), i), True{}, at.lo(r, l, u, i, hc, hl32, le.false.lt(l, i, eb), ec2)) : {Bool.or(_, Bit(32n, H.bits(u), Nat.add(i, r))) == True{} : Bool}; {==}), ec2 => (+h2 = {(%Equal.sym(Nat, Nat.add(Nat.add(i, r), r), Nat.add(i, Nat.add(r, r)), K.add.assoc(i, r, r)) : {Nat.is_le(l, _) == True{} : Bool}; ec) : {Nat.is_le(l, Nat.add(Nat.add(i, r), r)) == True{} : Bool}}; %Equal.sym(Bool, Bit(32n, H.bits(u), Nat.add(i, r)), True{}, at.lo(r, l, u, Nat.add(i, r), hc, hl32, le.false.lt(l, Nat.add(i, r), ec2), h2)) : {Bool.or(Bit(32n, H.bits(u), i), _) == True{} : Bool}; By.bool(Bit(32n, H.bits(u), i), b2 => {Bool.or(b2, True{}) == True{} : Bool}, {==}, {==})))), ec => {==})))),
         smear.step.go(p, 1n+i, r, l, u, t, hc, hl32, ht))
 
 def smear.step(+r: Nat, +l: Nat, +u: U32,
@@ -531,19 +434,6 @@ def Smear(+x: U32) -> U32:
   +s4 = U32.or(s2, O.Right(s2, 4n))
   +s8 = U32.or(s4, O.Right(s4, 8n))
   U32.or(s8, O.Right(s8, 16n))
-
-def smear.run32(+x: U32) -> {CheckRun(32n, 0n, 32n, B.Le32(x), H.bits(Smear(x))) == True{} : Bool}:
-  +s1 = U32.or(x, O.Right(x, 1n))
-  +s2 = U32.or(s1, O.Right(s1, 2n))
-  +s4 = U32.or(s2, O.Right(s2, 4n))
-  +s8 = U32.or(s4, O.Right(s4, 8n))
-  +hl = B.len.le(32n, H.bits(x))
-  +r1 = init.run(32n, 0n, x, H.bits(x), matches.in.self(32n, H.bits(x)))
-  +r2 = smear.step(1n, B.Le32(x), x, r1, hl)
-  +r4 = smear.step(2n, B.Le32(x), s1, r2, hl)
-  +r8 = smear.step(4n, B.Le32(x), s2, r4, hl)
-  +r16 = smear.step(8n, B.Le32(x), s4, r8, hl)
-  smear.step(16n, B.Le32(x), s8, r16, hl)
 
 # Count ones of any word matching bits [i, i+n) of Smear(x)
 def Matches(n: Nat, +i: Nat, +l: Nat, w: Word(n)) -> Bool:
@@ -593,24 +483,6 @@ def lt.not.le.rev(l: Nat, i: Nat, h: {Nat.is_le(l, i) == True{} : Bool}) -> {Nat
     case 1n++p 1n++q:
       lt.not.le.rev(p, q, h)
 
-def matches.ones.step(b: Bool, +p: Nat, +i: Nat, +l: Nat, +t: Word(p),
-  eb: {b == Nat.is_lt(i, l) : Bool},
-  ih: {B.Ones(p, t) == Nat.sub(l, 1n+i) : Nat}) ->
-  {B.Ones(1n+p, WCon{b, t}) == Nat.sub(l, i) : Nat}:
-  match b:
-    case True{}:
-      Equal.trans(Nat, 1n+B.Ones(p, t), 1n+Nat.sub(l, 1n+i), Nat.sub(l, i),
-        Equal.cong(Nat, Nat, m => 1n+m, B.Ones(p, t), Nat.sub(l, 1n+i), ih),
-        sub.step(l, i, Equal.sym(Bool, b, Nat.is_lt(i, l), eb)))
-    case False{}:
-      +hf = Equal.sym(Bool, b, Nat.is_lt(i, l), eb)
-      +h1 = K.le.trans(l, i, 1n+i, K.lt.not(i, l, hf), K.le.succ(i, i, K.le.refl(i)))
-      Equal.trans(Nat, B.Ones(p, t), Nat.sub(l, 1n+i), Nat.sub(l, i),
-        ih,
-        Equal.trans(Nat, Nat.sub(l, 1n+i), 0n, Nat.sub(l, i),
-          sub.zero(l, 1n+i, lt.not.le.rev(l, 1n+i, h1)),
-          Equal.sym(Nat, Nat.sub(l, i), 0n, sub.zero(l, i, hf))))
-
 def matches.ones(n: Nat, +i: Nat, +l: Nat, w: Word(n),
   +hm: {Matches(n, i, l, w) == True{} : Bool},
   hlin: {Nat.is_le(l, Nat.add(i, n)) == True{} : Bool}) ->
@@ -623,19 +495,7 @@ def matches.ones(n: Nat, +i: Nat, +l: Nat, w: Word(n),
       +hb = bool.eq.is(b, Nat.is_lt(i, l), bool.and.fst(beq(b, Nat.is_lt(i, l)), Matches(p, 1n+i, l, t), hm))
       +ht = bool.and.snd(beq(b, Nat.is_lt(i, l)), Matches(p, 1n+i, l, t), hm)
       +h2 = {(%K.add.succ(i, p) : {Nat.is_le(l, _) == True{} : Bool}; hlin) : {Nat.is_le(l, Nat.add(1n+i, p)) == True{} : Bool}}
-      matches.ones.step(b, p, i, l, t, hb, matches.ones(p, 1n+i, l, t, ht, h2))
-
-def bit.smear.is(b: Bool, +l: Nat, +j: Nat, +u: U32,
-  eb: {Nat.is_lt(j, l) == b : Bool},
-  +hc: {CheckRun(32n, 0n, 32n, l, H.bits(u)) == True{} : Bool},
-  +hl32: {Nat.is_le(l, 32n) == True{} : Bool}) ->
-  {Bit(32n, H.bits(u), j) == b : Bool}:
-  match b:
-    case True{}:
-      +h32 = K.le.trans(l, 32n, Nat.add(j, 32n), hl32, (%K.add.comm(32n, j) : {Nat.is_le(32n, _) == b : Bool}; K.le.add(32n, j)))
-      at.lo(32n, l, u, j, hc, hl32, eb, h32)
-    case False{}:
-      at.hi(32n, l, u, j, hc, K.lt.not(j, l, eb))
+      By.bool(b, b2 => @eb: {b2 == Nat.is_lt(i, l) : Bool} -> {B.Ones(1n+p, WCon{b2, t}) == Nat.sub(l, i) : Nat}, eb => Equal.trans(Nat, 1n+B.Ones(p, t), 1n+Nat.sub(l, 1n+i), Nat.sub(l, i), Equal.cong(Nat, Nat, m => 1n+m, B.Ones(p, t), Nat.sub(l, 1n+i), matches.ones(p, 1n+i, l, t, ht, h2)), sub.step(l, i, Equal.sym(Bool, True{}, Nat.is_lt(i, l), eb))), eb => (+hf = Equal.sym(Bool, False{}, Nat.is_lt(i, l), eb); +h1 = K.le.trans(l, i, 1n+i, K.lt.not(i, l, hf), K.le.succ(i, i, K.le.refl(i))); Equal.trans(Nat, B.Ones(p, t), Nat.sub(l, 1n+i), Nat.sub(l, i), matches.ones(p, 1n+i, l, t, ht, h2), Equal.trans(Nat, Nat.sub(l, 1n+i), 0n, Nat.sub(l, i), sub.zero(l, 1n+i, lt.not.le.rev(l, 1n+i, h1)), Equal.sym(Nat, Nat.sub(l, i), 0n, sub.zero(l, i, hf))))))(hb)
 
 def matches.pad(n: Nat, +i: Nat, +l: Nat, +u: U32, w: Word(n),
   +hc: {CheckRun(32n, 0n, 32n, l, H.bits(u)) == True{} : Bool},
@@ -648,7 +508,7 @@ def matches.pad(n: Nat, +i: Nat, +l: Nat, +u: U32, w: Word(n),
     case 1n++p WCon{+b, +t}:
       +hb = bool.eq.is(b, Bit(32n, H.bits(u), i), bool.and.fst(beq(b, Bit(32n, H.bits(u), i)), Matches.in(32n, H.bits(u), p, 1n+i, t), hw))
       +ht = bool.and.snd(beq(b, Bit(32n, H.bits(u), i)), Matches.in(32n, H.bits(u), p, 1n+i, t), hw)
-      +eq = Equal.trans(Bool, b, Bit(32n, H.bits(u), i), Nat.is_lt(i, l), hb, bit.smear.is(Nat.is_lt(i, l), l, i, u, {==}, hc, hl32))
+      +eq = Equal.trans(Bool, b, Bit(32n, H.bits(u), i), Nat.is_lt(i, l), hb, By.bool.of(Nat.is_lt(i, l), b2 => {Bit(32n, H.bits(u), i) == b2 : Bool}, eb => (+h32 = K.le.trans(l, 32n, Nat.add(i, 32n), hl32, (%K.add.comm(32n, i) : {Nat.is_le(32n, _) == True{} : Bool}; K.le.add(32n, i))); at.lo(32n, l, u, i, hc, hl32, eb, h32)), eb => at.hi(32n, l, u, i, hc, K.lt.not(i, l, eb))))
       bool.and.mk(beq(b, Nat.is_lt(i, l)), Matches(p, 1n+i, l, t),
         (%Equal.sym(Bool, b, Nat.is_lt(i, l), eq) : {beq(_, Nat.is_lt(i, l)) == True{} : Bool}; bool.eq.refl(Nat.is_lt(i, l))),
         matches.pad(p, 1n+i, l, u, t, hc, hl32, ht))
@@ -669,39 +529,19 @@ def matches.shr.pad(n: Nat, +i: Nat, +u: Word(32n), w: Word(n),
       bool.and.mk(beq(b, Bit(32n, u, i)), Matches.in(32n, u, 1n+p, 1n+i, Word.shr.pad(p, t)),
         hb, matches.shr.pad(p, 1n+i, u, t, ht, hz))
 
-def matches.right1(u: U32) -> {Matches.in(32n, H.bits(u), 32n, 1n, H.bits(O.Right(u, 1n))) == True{} : Bool}:
-  match u:
-    case U32{WCon{+b, +t}}:
-      +hw = Equal.trans(Bool, Matches.in(32n, WCon{b, t}, 31n, 1n, t), Matches.in(31n, t, 31n, 0n, t), True{},
-        matches.in.shift(31n, b, t, 31n, 0n, t),
-        matches.in.self(31n, t))
-      matches.shr.pad(31n, 1n, WCon{b, t}, t, hw, bit.ge(32n, WCon{b, t}, 32n, K.le.refl(32n)))
-
-def sub.one.pred(l: Nat) -> {Nat.sub(l, 1n) == B.pred(l) : Nat}:
-  match l:
-    case 0n:
-      {==}
-    case 1n++p:
-      sub.zero.r(p)
-
-def u32.bits.eq(u: U32) -> {u == U32{H.bits(u)} : U32}:
-  match u:
-    case U32{_}:
-      {==}
-
 def log.eq(+x: U32) -> {Me.Ones(O.Right(Smear(x), 1n)) == U32.from_nat(U32.log2(x)) : U32}:
   +u = Smear(x)
   +l = B.Le32(x)
   +hl = B.len.le(32n, H.bits(x))
-  +hc = smear.run32(x)
+  +hc = {(+s1 = U32.or(x, O.Right(x, 1n)); +s2 = U32.or(s1, O.Right(s1, 2n)); +s4 = U32.or(s2, O.Right(s2, 4n)); +s8 = U32.or(s4, O.Right(s4, 8n)); +hl2 = B.len.le(32n, H.bits(x)); +r1 = init.run(32n, 0n, x, H.bits(x), matches.in.self(32n, H.bits(x))); +r2 = smear.step(1n, B.Le32(x), x, r1, hl2); +r4 = smear.step(2n, B.Le32(x), s1, r2, hl2); +r8 = smear.step(4n, B.Le32(x), s2, r4, hl2); +r16 = smear.step(8n, B.Le32(x), s4, r8, hl2); smear.step(16n, B.Le32(x), s8, r16, hl2)) : {CheckRun(32n, 0n, 32n, B.Le32(x), H.bits(Smear(x))) == True{} : Bool}}
   %Equal.sym(Nat, U32.log2(x), B.pred(l), B.log2.is(x)) : {Me.Ones(O.Right(u, 1n)) == U32.from_nat(_) : U32}
-  %Equal.sym(U32, O.Right(u, 1n), U32{H.bits(O.Right(u, 1n))}, u32.bits.eq(O.Right(u, 1n))) : {Me.Ones(_) == U32.from_nat(B.pred(l)) : U32}
+  %Equal.sym(U32, O.Right(u, 1n), U32{H.bits(O.Right(u, 1n))}, {\{U32: _ => {==}; \{}} : @u3: U32 -> {u3 == U32{H.bits(u3)} : U32}}(O.Right(u, 1n))) : {Me.Ones(_) == U32.from_nat(B.pred(l)) : U32}
   Equal.trans(U32, Me.Ones(U32{H.bits(O.Right(u, 1n))}), U32.from_nat(B.Ones(32n, H.bits(O.Right(u, 1n)))), U32.from_nat(B.pred(l)),
     ones.from(H.bits(O.Right(u, 1n))),
     Equal.cong(Nat, U32, k => U32.from_nat(k), B.Ones(32n, H.bits(O.Right(u, 1n))), B.pred(l),
       Equal.trans(Nat, B.Ones(32n, H.bits(O.Right(u, 1n))), Nat.sub(l, 1n), B.pred(l),
         matches.ones(32n, 1n, l, H.bits(O.Right(u, 1n)),
           matches.pad(32n, 1n, l, u, H.bits(O.Right(u, 1n)), hc, hl,
-            matches.right1(u)),
+            {\{U32: \{WCon: +b => +t => (+hw = Equal.trans(Bool, Matches.in(32n, WCon{b, t}, 31n, 1n, t), Matches.in(31n, t, 31n, 0n, t), True{}, matches.in.shift(31n, b, t, 31n, 0n, t), matches.in.self(31n, t)); matches.shr.pad(31n, 1n, WCon{b, t}, t, hw, bit.ge(32n, WCon{b, t}, 32n, K.le.refl(32n)))); \{}}; \{}} : @u2: U32 -> {Matches.in(32n, H.bits(u2), 32n, 1n, H.bits(O.Right(u2, 1n))) == True{} : Bool}}(u)),
           K.le.trans(l, 32n, 33n, hl, {==})),
-        sub.one.pred(l))))
+        By.nat(l, l2 => {Nat.sub(l2, 1n) == B.pred(l2) : Nat}, {==}, +p => sub.zero.r(p)))))

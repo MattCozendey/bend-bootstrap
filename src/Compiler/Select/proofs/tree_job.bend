@@ -182,18 +182,12 @@ def gives.is(+x: Ss.Fix, +j: Job, +o: Maybe<&2, Fl.Val>, +r: Nt.Res, +e: {J.writ
 def none(+x: Ss.Fix, +j: Job, +ok: Ok(x, j), +n: Nat, +ls: List<&2, Nt.Wd>, +e: {J.write(j) == None{} : Maybe<&2, Fl.Val>}) -> Want(x, j, Tk.Run(x, n, Tu.None.code(), ls, J.h(j))):
   gives.is(x, j, None{}, Tk.Run(x, n, Tu.None.code(), ls, J.h(j)), e, Tu.none.run(x, n, J.room(j), ls, J.h(j), ok.live(x, j, ok), None{}, {==}))
 
-# Room
-# ----
-
-def regs.le(r: Gc.Regs, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Gc.Regs.room(r, b)) -> Gc.Regs.room(r, a):
-  match r:
-    case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
-      L.le([a, b, hp, lim], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (le, (room, {==})))
-
 def room.le(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room(h, b)) -> Ss.Here.room(h, a):
   match h:
     case Ss.Here{_, +r, _, _, _}:
-      regs.le(r, a, b, le, room)
+      match r:
+        case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
+          L.le([a, b, hp, lim], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (le, (room, {==})))
 
 def after.le(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, +le: Gc.Le(a, b), one: Ss.Here.after(a, h, k)) -> Ss.Here.after(b, h, k):
   match h k one:

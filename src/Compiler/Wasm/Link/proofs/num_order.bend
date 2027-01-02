@@ -94,11 +94,6 @@ def byte.low(+a: Word(8n)) -> {Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))) == 
   %Equal.sym(Word(32n), Sd.Word.pad(8n, 24n, a), W.cat(8n, 24n, a, Word.zero(24n)), W.pad.cat(8n, 24n, a)) : {Sd.Word.low(8n, 24n, _) == a : Word(8n)}
   W.low.cat(8n, 24n, a, Word.zero(24n))
 
-def byte.eq(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.to_u32(a) == Sd.Byte.to_u32(b) : U32}) -> {a == b : Word(8n)}:
-  Equal.trans(Word(8n), a, Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), b, Equal.sym(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), a, byte.low(a)),
-    Equal.trans(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(b))), b,
-      Equal.cong(U32, Word(8n), u => Sd.Word.low(8n, 24n, bits(u)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), h), byte.low(b)))
-
 def name.eq(j: Name(), k: Name(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
   match j k:
     case Nil{} Nil{}:
@@ -109,7 +104,7 @@ def name.eq(j: Name(), k: Name(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j ==
       gt.eq({j == k : Name()}, h)
     case Con{+a, +r} Con{+b, +s}:
       +g = {h : {Ord.Cmp.or(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lk.Name.cmp(r, s)) == EQ{} : Cmp}}
-      %byte.eq(a, b, Ord1.u32.eq(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), or.eq.l(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), Lk.Name.cmp(r, s), g))) : {j == Con{_, s} : Name()}
+      %Equal.trans(Word(8n), a, Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), b, Equal.sym(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), a, byte.low(a)), Equal.trans(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(b))), b, Equal.cong(U32, Word(8n), u2 => Sd.Word.low(8n, 24n, bits(u2)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), Ord1.u32.eq(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), or.eq.l(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), Lk.Name.cmp(r, s), g))), byte.low(b))) : {j == Con{_, s} : Name()}
       %name.eq(r, s, or.eq.r(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), Lk.Name.cmp(r, s), g)) : {j == Con{a, _} : Name()}
       {==}
 
@@ -220,10 +215,6 @@ def home.flip(h: Nt.Home, i: Nt.Home) -> {Lk.Home.cmp(i, h) == Ord1.flip(Lk.Home
         {Ord.Cmp.or(_, u => Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(s))) == Ord1.flip(Ord.Cmp.or(Lk.Name.cmp(j, k), u => Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)))) : Cmp}
       Ord1.or.flip(Lk.Name.cmp(j, k), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(s)), nat.flip(Lk.Side.rank(s), Lk.Side.rank(t)))
 
-def name.same.l(+a: Name(), +b: Name(), -c: Name(), h: {Lk.Name.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Name.cmp(a, c) == Lk.Name.cmp(b, c) : Cmp}:
-  %name.eq(a, b, h) : {Lk.Name.cmp(a, c) == Lk.Name.cmp(_, c) : Cmp}
-  {==}
-
 def name.same.r(+a: Name(), +b: Name(), -c: Name(), h: {Lk.Name.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Name.cmp(c, b) == Lk.Name.cmp(c, a) : Cmp}:
   %name.eq(a, b, h) : {Lk.Name.cmp(c, _) == Lk.Name.cmp(c, a) : Cmp}
   {==}
@@ -242,5 +233,5 @@ def home.trans(h: Nt.Home, i: Nt.Home, j: Nt.Home, x: {Lk.Home.cmp(h, i) == LT{}
       Ord1.gt.lt({Lk.Home.cmp(h, j) == LT{} : Cmp}, y)
     case Nt.Home.def{+s, +a} Nt.Home.def{+t, +b} Nt.Home.def{+u, +c}:
       Ord1.or.trans(Lk.Name.cmp(a, b), Lk.Name.cmp(b, c), Lk.Name.cmp(a, c), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(u)), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(u)),
-        p => q => name.trans(a, b, c, p, q), p => name.same.l(a, b, c, p), p => name.same.r(b, c, a, p),
+        p => q => name.trans(a, b, c, p, q), p => (%name.eq(a, b, p) : {Lk.Name.cmp(a, c) == Lk.Name.cmp(_, c) : Cmp}; {==}), p => name.same.r(b, c, a, p),
         p => q => nat.trans(Lk.Side.rank(s), Lk.Side.rank(t), Lk.Side.rank(u), p, q), x, y)

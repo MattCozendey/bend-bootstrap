@@ -18,15 +18,13 @@ import ./tab_names.bend as Tn
 import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./val_pack.bend as P
+import ../../../Shared/proofs/split.bend as By
 
 # Lists of one symbol and of two
 # ------------------------------
 
-def nil.use(-G: Cd.Val -> Type, -z: Cd.Val, h: R.Is(Some{Cd.Val.nil{}}, z), g: G(Cd.Val.nil{})) -> G(z):
-  K.is.use(Cd.Val.nil{}, G, z, h, g)
-
 def one.use(m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -ys: Cd.Val, h: R.Is(Cd.Atom.vals.con(m, Some{Cd.Val.nil{}}), ys), f: @+y: Cd.Val -> @+a: R.Is(m, y) -> G(D.K.one(y))) -> G(ys):
-  K.con.use(m, Some{Cd.Val.nil{}}, G, ys, h, y => z => a => b => nil.use(z2 => G(Cd.Val.con{y, z2}), z, b, f(y, a)))
+  K.con.use(m, Some{Cd.Val.nil{}}, G, ys, h, y => z => a => b => K.is.use(Cd.Val.nil{}, z2 => G(Cd.Val.con{y, z2}), z, b, f(y, a)))
 
 def two.use(m: Maybe<&2, Cd.Val>, +n: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -ys: Cd.Val, h: R.Is(Cd.Atom.vals.con(m, Cd.Atom.vals.con(n, Some{Cd.Val.nil{}})), ys),
   f: @+y: Cd.Val -> @+a: R.Is(m, y) -> @+z: Cd.Val -> @+b: R.Is(n, z) -> G(Cd.Val.con{y, D.K.one(z)})) -> G(ys):
@@ -39,18 +37,11 @@ def two.use(m: Maybe<&2, Cd.Val>, +n: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -ys
 def Bit(-v: Cd.Val) -> Data:
   Sigma<&2, &2, Bool, b => {D.K.bool(b) == v : Cd.Val}>
 
-def label.bit(m: Maybe<&2, Bool>, +k: List<&2, Word(8n)>, -v: Cd.Val, e: {Pg.Program.unbit(k) == m : Maybe<&2, Bool>}, b: R.True(Maybe.is_some(&2, Bool, m)), h: R.Is(Some{D.K.ctor(k, Cd.Val.nil{})}, v)) -> Bit(v):
-  match m:
-    case Some{+c}:
-      (c, (%P.unbit.name(k, c, e) : {D.K.ctor(_, Cd.Val.nil{}) == v : Cd.Val}; K.some.inj(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, h)))
-    case None{}:
-      K.ff(Bit(v), b)
-
 # a constant that is a Bool
 def val.bit(u: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, b: R.True(Dr.Val.is_bool(u)), h: R.Is(D.Imm.den(kd, u), v)) -> Bit(v):
   match u:
     case Fl.Val.ctor{+k, Fl.Val.nil{}}:
-      label.bit(Pg.Program.unbit(k), k, v, {==}, b, h)
+      By.maybe.of(Bool, Pg.Program.unbit(k), m => @b2: R.True(Maybe.is_some(&2, Bool, m)) -> Bit(v), e => b2 => K.ff(Bit(v), b2), +c => e => b2 => (c, (%P.unbit.name(k, c, e) : {D.K.ctor(_, Cd.Val.nil{}) == v : Cd.Val}; K.some.inj(Cd.Val, D.K.ctor(k, Cd.Val.nil{}), v, h))))(b)
     case Fl.Val.ctor{_, Fl.Val.lab{_}}:
       K.ff(Bit(v), b)
     case Fl.Val.ctor{_, Fl.Val.rfl{}}:
@@ -100,27 +91,8 @@ def val.bit(u: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, b: R.True(Dr.Val.is_bo
     case Fl.Val.con{_, _}:
       K.ff(Bit(v), b)
 
-def pick.bit(c: Bool, +u: Fl.Val, +w: Fl.Val, -kd: List<&2, Cd.Def>, -r: D.Rho(), -v: Cd.Val, b: R.True(Bool.and(Dr.Val.is_bool(u), Dr.Val.is_bool(w))),
-  h: R.Is(D.Sym.den(kd, r, R.K.pick(c, Dr.Sym.imm{u}, Dr.Sym.imm{w})), v)) -> Bit(v):
-  match c:
-    case True{}:
-      val.bit(u, kd, v, K.and.l(Dr.Val.is_bool(u), Dr.Val.is_bool(w), b), h)
-    case False{}:
-      val.bit(w, kd, v, K.and.r(Dr.Val.is_bool(u), Dr.Val.is_bool(w), b), h)
-
-def known.bit(-o: Nt.Rel, -a: Dr.Sym, -b0: Dr.Sym, +u: Fl.Val, +w: Fl.Val, -E: D.Env, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, b: R.True(Bool.and(Dr.Val.is_bool(u), Dr.Val.is_bool(w))),
-  h: R.Known(Dr.Node.pick{o, a, b0, Dr.Sym.imm{u}, Dr.Sym.imm{w}}, E, env, r, v)) -> Bit(v):
-  (_, h1) = h
-  (_, h2) = h1
-  (c, h3) = h2
-  (_, h4) = h3
-  (_, h5) = h4
-  (_, h6) = h5
-  (d, _) = h6
-  pick.bit(c, u, w, D.Env.defs(E), r, v, b, d)
-
 # what Dr.Look.is_bool says of a symbol
-def look.bit(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, b: R.True(Dr.Look.is_bool(l)), h: T.Look.is(l, s, x, env, r, v)) -> Bit(v):
+def look.bit(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, +b: R.True(Dr.Look.is_bool(l)), h: T.Look.is(l, s, x, env, r, v)) -> Bit(v):
   match l:
     case Dr.Look.imm{+u}:
       val.bit(u, R.Cx.defs(x), v, b, h)
@@ -132,7 +104,14 @@ def look.bit(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd
       (_, h3) = h2
       (_, h4) = h3
       (k, _) = h4
-      known.bit(o, a, b0, u, w, R.Cx.env(x), env, r, v, b, k)
+      (_, h12) = k
+      (_, h22) = h12
+      (c, h32) = h22
+      (_, h42) = h32
+      (_, h5) = h42
+      (_, h6) = h5
+      (d, _) = h6
+      By.bool(c, c2 => @h7: R.Is(D.Sym.den(D.Env.defs(R.Cx.env(x)), r, R.K.pick(c2, Dr.Sym.imm{u}, Dr.Sym.imm{w})), v) -> Bit(v), h7 => val.bit(u, D.Env.defs(R.Cx.env(x)), v, K.and.l(Dr.Val.is_bool(u), Dr.Val.is_bool(w), b), h7), h7 => val.bit(w, D.Env.defs(R.Cx.env(x)), v, K.and.r(Dr.Val.is_bool(u), Dr.Val.is_bool(w), b), h7))(d)
     case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.nam{_}}, _, _}}:
       K.ff(Bit(v), b)
     case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.pick{_, _, _, Dr.Sym.imm{_}, Dr.Sym.con{_, _}}, _, _}}:
@@ -197,39 +176,36 @@ def sorted.kind(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: F
     case Dr.Sort.data{}:
       Unit{}
 
-def imm.kind(u: Fl.Val, -kd: List<&2, Cd.Def>, -v: Cd.Val, h: R.Is(D.Imm.den(kd, u), v)) -> Says(Dr.Val.sort(Fl.Val.number(u)), v):
-  match u:
-    case Fl.Val.nat{+n}:
-      (Nt.Number.nat{n}, (Equal.sym(Cd.Val, D.K.nat(n), v, K.some.inj(Cd.Val, D.K.nat(n), v, h)), {==}))
-    case Fl.Val.u32{+a}:
-      (Nt.Number.u32{a}, (Equal.sym(Cd.Val, D.K.u32(a), v, K.some.inj(Cd.Val, D.K.u32(a), v, h)), {==}))
-    case Fl.Val.word{+n, +w}:
-      (Nt.Number.word{n, w}, (Equal.sym(Cd.Val, D.K.word(n, w), v, K.some.inj(Cd.Val, D.K.word(n, w), v, h)), N.nat.same(n)))
-    case Fl.Val.lab{_}:
-      Unit{}
-    case Fl.Val.rfl{}:
-      Unit{}
-    case Fl.Val.opq{}:
-      Unit{}
-    case Fl.Val.tup{_, _, _}:
-      Unit{}
-    case Fl.Val.ctor{_, _}:
-      Unit{}
-    case Fl.Val.odd{_}:
-      Unit{}
-    case Fl.Val.fun{_, _}:
-      Unit{}
-    case Fl.Val.exp{_, _}:
-      Unit{}
-    case Fl.Val.nil{}:
-      Unit{}
-    case Fl.Val.con{_, _}:
-      Unit{}
-
 def look.kind(l: Dr.Look, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: T.Look.is(l, s, x, env, r, v)) -> Says(Dr.Look.sort(l), v):
   match l:
     case Dr.Look.imm{+u}:
-      imm.kind(u, R.Cx.defs(x), v, h)
+      match u:
+        case Fl.Val.nat{+n}:
+          (Nt.Number.nat{n}, (Equal.sym(Cd.Val, D.K.nat(n), v, K.some.inj(Cd.Val, D.K.nat(n), v, h)), {==}))
+        case Fl.Val.u32{+a}:
+          (Nt.Number.u32{a}, (Equal.sym(Cd.Val, D.K.u32(a), v, K.some.inj(Cd.Val, D.K.u32(a), v, h)), {==}))
+        case Fl.Val.word{+n, +w}:
+          (Nt.Number.word{n, w}, (Equal.sym(Cd.Val, D.K.word(n, w), v, K.some.inj(Cd.Val, D.K.word(n, w), v, h)), N.nat.same(n)))
+        case Fl.Val.lab{_}:
+          Unit{}
+        case Fl.Val.rfl{}:
+          Unit{}
+        case Fl.Val.opq{}:
+          Unit{}
+        case Fl.Val.tup{_, _, _}:
+          Unit{}
+        case Fl.Val.ctor{_, _}:
+          Unit{}
+        case Fl.Val.odd{_}:
+          Unit{}
+        case Fl.Val.fun{_, _}:
+          Unit{}
+        case Fl.Val.exp{_, _}:
+          Unit{}
+        case Fl.Val.nil{}:
+          Unit{}
+        case Fl.Val.con{_, _}:
+          Unit{}
     case Dr.Look.con{_, _}:
       Unit{}
     case Dr.Look.nam{+i, Dr.Ent{+at, _, +so, _}}:
@@ -255,39 +231,8 @@ def double.lt(i: Nat, m: Nat, h: R.True(Nat.is_lt(i, m))) -> R.True(Nat.is_le(2n
     case 1n+p 1n+q:
       double.lt(p, q, h)
 
-# the name m, which comes after the name i, can count one more
-def few.succ(+n: Nat, -x: R.Cx, +i: Nat, +m: Nat, h: R.Few(Nt.Number.nat{n}, x, i), l: R.True(Nat.is_lt(i, m))) -> R.Few(Nt.Number.nat{1n+n}, x, m):
-  (+w, a) = h
-  (e, g) = a
-  (w, (e, L.le([w, Nat.double(n), Nat.double(i), Nat.double(m)], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.C{2n}, L.V{2n}}, L.V{3n}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.V{0n}, L.V{3n}}, (g, double.lt(i, m, l), {==}))))
-
 def Succ(-z: Nt.Number, -x: R.Cx, -i: Nat, -m: Nat, -env: Fl.Val) -> Type:
   @f: R.Few(z, x, i) -> R.Sorted(Dr.Sort.num{Nt.Num.nat{}}, None{}, x, m, env, D.K.ctor(Nt.Name.succ(), D.K.one(D.K.num(z))))
-
-def succ.of(z: Nt.Number, k: N.Of(z, Nt.Num.nat{}), -x: R.Cx, +i: Nat, +m: Nat, -env: Fl.Val, l: R.True(Nat.is_lt(i, m))) -> Succ(z, x, i, m, env):
-  N.nat.use(z, k, z2 => Succ(z2, x, i, m, env), n => f => (Nt.Number.nat{1n+n}, ({==}, ({==}, (Unit{}, few.succ(n, x, i, m, f, l))))))
-
-# Succ of a Nat
-def sort.nat(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, +i: Nat, +m: Nat, -env: Fl.Val, -y: Cd.Val, l: R.True(Nat.is_lt(i, m)), h: R.Sorted(so, at, x, i, env, y)) ->
-  R.Sorted(Dr.Ctor.sort.nat(so), None{}, x, m, env, D.K.ctor(Nt.Name.succ(), D.K.one(y))):
-  match so:
-    case Dr.Sort.any{}:
-      Unit{}
-    case Dr.Sort.free{}:
-      Unit{}
-    case Dr.Sort.data{}:
-      Unit{}
-    case Dr.Sort.num{Nt.Num.u32{}}:
-      Unit{}
-    case Dr.Sort.num{Nt.Num.word{_}}:
-      Unit{}
-    case Dr.Sort.num{Nt.Num.nat{}}:
-      (+z, h1) = h
-      (e, h2) = h1
-      (k, h3) = h2
-      (_, f) = h3
-      %Equal.sym(Cd.Val, y, D.K.num(z), e) : R.Sorted(so, None{}, x, m, env, D.K.ctor(Nt.Name.succ(), D.K.one(_)))
-      succ.of(z, k, x, i, m, env, l)(f)
 
 # the U32 of a Word
 def sort.u32(so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Val, h: Says(so, y)) ->
@@ -375,92 +320,23 @@ def sort.u32(so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Val, h: Says(s
     case Dr.Sort.num{Nt.Num.word{33n+_}}:
       Unit{}
 
-def word.if(small: Bool, +n: Nat, +z: Nt.Number, k: N.Of(z, Nt.Num.word{n}), -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Val, b: Bit(y)) ->
-  R.Sorted(Dr.Sort.when(small, Dr.Sort.num{Nt.Num.word{1n+n}}), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(D.K.num(z))})):
-  match small:
-    case False{}:
-      Unit{}
-    case True{}:
-      (+c, e) = b
-      %e : R.Sorted(Dr.Sort.num{Nt.Num.word{1n+n}}, None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{_, D.K.one(D.K.num(z))}))
-      N.word.use(n, z, k, z2 => R.Sorted(Dr.Sort.num{Nt.Num.word{1n+n}}, None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(c), D.K.one(D.K.num(z2))})),
-        w => (Nt.Number.word{1n+n, WCon{c, w}}, ({==}, (N.nat.same(n), (Unit{}, Unit{})))))
-
-# a Word of one bit more
-def sort.word(bit: Bool, so: Dr.Sort, -x: R.Cx, -m: Nat, -env: Fl.Val, -y: Cd.Val, -z: Cd.Val, b: @e: R.True(bit) -> Bit(y), h: Says(so, z)) ->
-  R.Sorted(Dr.Ctor.sort.word(bit, so), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(z)})):
-  match bit so:
-    case True{} Dr.Sort.num{Nt.Num.word{+n}}:
-      (+z0, h1) = h
-      (e, k) = h1
-      %Equal.sym(Cd.Val, z, D.K.num(z0), e) : R.Sorted(Dr.Ctor.sort.word(bit, so), None{}, x, m, env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y, D.K.one(_)}))
-      word.if(Nat.is_lt(n, 32n), n, z0, k, x, m, env, y, b({==}))
-    case True{} Dr.Sort.any{}:
-      Unit{}
-    case True{} Dr.Sort.free{}:
-      Unit{}
-    case True{} Dr.Sort.data{}:
-      Unit{}
-    case True{} Dr.Sort.num{Nt.Num.nat{}}:
-      Unit{}
-    case True{} Dr.Sort.num{Nt.Num.u32{}}:
-      Unit{}
-    case False{} _:
-      Unit{}
-
-# Constructors
-# ------------
-
-# Succ of the symbol p, which stands for y
-def succ.sort(l: Dr.Look, -p: Dr.Sym, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -y: Cd.Val, h: T.Look.is(l, p, x, env, r, y)) ->
-  R.Sorted(Dr.Ctor.sort.succ(l), None{}, x, D.Rho.length(r), env, D.K.ctor(Nt.Name.succ(), D.K.one(y))):
-  match l:
-    case Dr.Look.imm{_}:
-      Unit{}
-    case Dr.Look.con{_, _}:
-      Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{+at, _, +so, _}}:
-      (_, h1) = h
-      (q, h2) = h1
-      (_, h3) = h2
-      (_, h4) = h3
-      (_, h5) = h4
-      (s, _) = h5
-      sort.nat(so, at, x, i, D.Rho.length(r), env, y, Tn.length.at(r, i, y, q), s)
-
 # the claim for the constructor k of the label s with the fields as, which stand for ys
 def Claim(s: Nt.Special, as: List<&2, Dr.Sym>, +t: Dr.Tab, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -k: List<&2, Word(8n)>, -ys: Cd.Val) -> Data:
   R.Sorted(Dr.Ctor.sort(s, as, t), None{}, x, D.Rho.length(r), env, D.K.ctor(k, ys))
-
-def claim.succ(+p: Dr.Sym, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +k: List<&2, Word(8n)>, e: P.Named(Nt.Special.succ{}, k), -ys: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, [p]), ys)) ->
-  Claim(Nt.Special.succ{}, [p], t, x, env, r, k, ys):
-  %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.succ(), e) : Claim(Nt.Special.succ{}, [p], t, x, env, r, _, ys)
-  one.use(D.Sym.den(R.Cx.defs(x), r, p), zs => Claim(Nt.Special.succ{}, [p], t, x, env, r, Nt.Name.succ(), zs), ys, d,
-    y => a => succ.sort(Dr.Tab.look(t, p), p, x, env, r, y, Tn.look(p, t, x, env, r, h, y, a)))
-
-def claim.u32(+p: Dr.Sym, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +k: List<&2, Word(8n)>, e: P.Named(Nt.Special.u32{}, k), -ys: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, [p]), ys)) ->
-  Claim(Nt.Special.u32{}, [p], t, x, env, r, k, ys):
-  %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.u32(), e) : Claim(Nt.Special.u32{}, [p], t, x, env, r, _, ys)
-  one.use(D.Sym.den(R.Cx.defs(x), r, p), zs => Claim(Nt.Special.u32{}, [p], t, x, env, r, Nt.Name.u32(), zs), ys, d,
-    y => a => sort.u32(Dr.Look.sort(Dr.Tab.look(t, p)), x, D.Rho.length(r), env, y, look.kind(Dr.Tab.look(t, p), p, x, env, r, y, Tn.look(p, t, x, env, r, h, y, a))))
-
-def claim.word(+b: Dr.Sym, +p: Dr.Sym, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +k: List<&2, Word(8n)>, e: P.Named(Nt.Special.wcon{}, k), -ys: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, [b, p]), ys)) ->
-  Claim(Nt.Special.wcon{}, [b, p], t, x, env, r, k, ys):
-  %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wcon(), e) : Claim(Nt.Special.wcon{}, [b, p], t, x, env, r, _, ys)
-  two.use(D.Sym.den(R.Cx.defs(x), r, b), D.Sym.den(R.Cx.defs(x), r, p), zs => Claim(Nt.Special.wcon{}, [b, p], t, x, env, r, Pg.Program.name.wcon(), zs), ys, d,
-    y => a => z => c => sort.word(Dr.Look.is_bool(Dr.Tab.look(t, b)), Dr.Look.sort(Dr.Tab.look(t, p)), x, D.Rho.length(r), env, y, z,
-      g => look.bit(Dr.Tab.look(t, b), b, x, env, r, y, g, Tn.look(b, t, x, env, r, h, y, a)), look.kind(Dr.Tab.look(t, p), p, x, env, r, z, Tn.look(p, t, x, env, r, h, z, c))))
 
 # what Dr.Ctor.sort claims is true
 def ctor.claim(s: Nt.Special, as: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x, env, r), +k: List<&2, Word(8n)>, e: P.Named(s, k), -ys: Cd.Val, d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys)) ->
   Claim(s, as, t, x, env, r, k, ys):
   match s as:
     case Nt.Special.succ{} Con{+p, Nil{}}:
-      claim.succ(p, t, x, env, r, h, k, e, ys, d)
+      %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.succ(), e) : Claim(Nt.Special.succ{}, [p], t, x, env, r, _, ys)
+      one.use(D.Sym.den(R.Cx.defs(x), r, p), zs => Claim(Nt.Special.succ{}, [p], t, x, env, r, Nt.Name.succ(), zs), ys, d, y => a => {\{Dr.Look.imm: _ => h7 => Unit{}; \{Dr.Look.con: _ => _ => h7 => Unit{}; \{Dr.Look.nam: +i => \{Dr.Ent: +at => _ => +so => _ => \{Tuple: _ => \{Tuple: q => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: s2 => _ => {\{Dr.Sort.any: h6 => Unit{}; \{Dr.Sort.free: h6 => Unit{}; \{Dr.Sort.data: h6 => Unit{}; \{Dr.Sort.num: \{Nt.Num.u32: h6 => Unit{}; \{Nt.Num.word: _ => h6 => Unit{}; \{Nt.Num.nat: \{Tuple: +z => \{Tuple: e3 => \{Tuple: k2 => \{Tuple: _ => f => (%Equal.sym(Cd.Val, y, D.K.num(z), e3) : R.Sorted(Dr.Sort.num{Nt.Num.nat{}}, None{}, x, D.Rho.length(r), env, D.K.ctor(Nt.Name.succ(), D.K.one(_))); N.nat.use(z, k2, z2 => Succ(z2, x, i, D.Rho.length(r), env), n => f2 => (Nt.Number.nat{1n+n}, ({==}, ({==}, (Unit{}, {\{Tuple: +w => \{Tuple: e2 => g => (w, (e2, L.le([w, Nat.double(n), Nat.double(i), Nat.double(D.Rho.length(r))], [L.F{L.V{1n}, L.P{L.V{0n}, L.V{2n}}}, L.F{L.P{L.C{2n}, L.V{2n}}, L.V{3n}}], L.P{L.C{2n}, L.V{1n}}, L.P{L.V{0n}, L.V{3n}}, (g, double.lt(i, D.Rho.length(r), Tn.length.at(r, i, y, q)), {==})))); \{}}; \{}} : @h22: R.Few(Nt.Number.nat{n}, x, i) -> R.Few(Nt.Number.nat{1n+n}, x, D.Rho.length(r))}(f2))))))(f)); \{}}; \{}}; \{}}; \{}}; \{}}}}; \{}}}}} : @so2: Dr.Sort -> @h6: R.Sorted(so2, at, x, i, env, y) -> R.Sorted(Dr.Ctor.sort.nat(so2), None{}, x, D.Rho.length(r), env, D.K.ctor(Nt.Name.succ(), D.K.one(y)))}(so, s2); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}}} : @l2: Dr.Look -> @h7: T.Look.is(l2, p, x, env, r, y) -> R.Sorted(Dr.Ctor.sort.succ(l2), None{}, x, D.Rho.length(r), env, D.K.ctor(Nt.Name.succ(), D.K.one(y)))}(Dr.Tab.look(t, p), Tn.look(p, t, x, env, r, h, y, a)))
     case Nt.Special.wcon{} Con{+b, Con{+p, Nil{}}}:
-      claim.word(b, p, t, x, env, r, h, k, e, ys, d)
+      %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wcon(), e) : Claim(Nt.Special.wcon{}, [b, p], t, x, env, r, _, ys)
+      two.use(D.Sym.den(R.Cx.defs(x), r, b), D.Sym.den(R.Cx.defs(x), r, p), zs3 => Claim(Nt.Special.wcon{}, [b, p], t, x, env, r, Pg.Program.name.wcon(), zs3), ys, d, y3 => a3 => z3 => c => {\{True: \{Dr.Sort.num: \{Nt.Num.word: +n2 => b3 => \{Tuple: +z0 => \{Tuple: e32 => k22 => (%Equal.sym(Cd.Val, z3, D.K.num(z0), e32) : R.Sorted(Dr.Ctor.sort.word(True{}, Dr.Sort.num{Nt.Num.word{n2}}), None{}, x, D.Rho.length(r), env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y3, D.K.one(_)})); {\{False: b2 => Unit{}; \{True: \{Tuple: +c2 => e22 => (%e22 : R.Sorted(Dr.Sort.num{Nt.Num.word{1n+n2}}, None{}, x, D.Rho.length(r), env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{_, D.K.one(D.K.num(z0))})); N.word.use(n2, z0, k22, z22 => R.Sorted(Dr.Sort.num{Nt.Num.word{1n+n2}}, None{}, x, D.Rho.length(r), env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{D.K.bool(c2), D.K.one(D.K.num(z22))})), w2 => (Nt.Number.word{1n+n2, WCon{c2, w2}}, ({==}, (N.nat.same(n2), (Unit{}, Unit{})))))); \{}}; \{}}} : @small2: Bool -> @b2: Bit(y3) -> R.Sorted(Dr.Sort.when(small2, Dr.Sort.num{Nt.Num.word{1n+n2}}), None{}, x, D.Rho.length(r), env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y3, D.K.one(D.K.num(z0))}))}(Nat.is_lt(n2, 32n), b3({==}))); \{}}; \{}}; \{Nt.Num.nat: b3 => h2 => Unit{}; \{Nt.Num.u32: b3 => h2 => Unit{}; \{}}}}; \{Dr.Sort.any: b3 => h2 => Unit{}; \{Dr.Sort.free: b3 => h2 => Unit{}; \{Dr.Sort.data: b3 => h2 => Unit{}; \{}}}}}; \{False: _ => b3 => h2 => Unit{}; \{}}} : @bit2: Bool -> @so22: Dr.Sort -> @b3: (@e4: R.True(bit2) -> Bit(y3)) -> @h2: Says(so22, z3) -> R.Sorted(Dr.Ctor.sort.word(bit2, so22), None{}, x, D.Rho.length(r), env, D.K.ctor(Pg.Program.name.wcon(), Cd.Val.con{y3, D.K.one(z3)}))}(Dr.Look.is_bool(Dr.Tab.look(t, b)), Dr.Look.sort(Dr.Tab.look(t, p)), g2 => look.bit(Dr.Tab.look(t, b), b, x, env, r, y3, g2, Tn.look(b, t, x, env, r, h, y3, a3)), look.kind(Dr.Tab.look(t, p), p, x, env, r, z3, Tn.look(p, t, x, env, r, h, z3, c))))
     case Nt.Special.u32{} Con{+p, Nil{}}:
-      claim.u32(p, t, x, env, r, h, k, e, ys, d)
+      %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.u32(), e) : Claim(Nt.Special.u32{}, [p], t, x, env, r, _, ys)
+      one.use(D.Sym.den(R.Cx.defs(x), r, p), zs2 => Claim(Nt.Special.u32{}, [p], t, x, env, r, Nt.Name.u32(), zs2), ys, d, y2 => a2 => sort.u32(Dr.Look.sort(Dr.Tab.look(t, p)), x, D.Rho.length(r), env, y2, look.kind(Dr.Tab.look(t, p), p, x, env, r, y2, Tn.look(p, t, x, env, r, h, y2, a2))))
     case Nt.Special.succ{} Nil{}:
       Unit{}
     case Nt.Special.succ{} Con{_, Con{_, _}}:

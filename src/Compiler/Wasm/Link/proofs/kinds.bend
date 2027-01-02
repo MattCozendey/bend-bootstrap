@@ -21,6 +21,7 @@ import ./look.bend as Lk
 import ./range.bend as Ra
 import ./words.bend as Wo
 import ../../../../Shared/proofs/u32.bend as U321
+import ../../../../Shared/proofs/split.bend as By
 
 # Words
 # -----
@@ -49,20 +50,14 @@ def same(a: Bool, b: Bool, h: {Same(a, b) == True{} : Bool}) -> {a == b : Bool}:
 def Least(n: Nat) -> Bool:
   U32.is_le(18, Em.Kind.word(n))
 
-def word.least.all() -> {Wo.Each(~Least, 32n, 0n) == True{} : Bool}:
-  {==}
-
 def word.least(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {U32.is_le(18, Em.Kind.word(m)) == True{} : Bool}:
-  Wo.each(~Least, 32n, m, word.least.all(), h)
+  Wo.each(~Least, 32n, m, {==}, h)
 
 def Most(n: Nat) -> Bool:
   U32.is_lt(Em.Kind.word(n), 64)
 
-def word.most.all() -> {Wo.Each(~Most, 32n, 0n) == True{} : Bool}:
-  {==}
-
 def word.most(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {U32.is_lt(Em.Kind.word(m), 64) == True{} : Bool}:
-  Wo.each(~Most, 32n, m, word.most.all(), h)
+  Wo.each(~Most, 32n, m, {==}, h)
 
 # the kinds below 18 are of no Word
 def word.ne(+m: Nat, +j: U32, h: {Nat.is_le(m, 32n) == True{} : Bool}, hj: {U32.is_lt(j, 18) == True{} : Bool}) -> {U32.is_eq(Em.Kind.word(m), j) == False{} : Bool}:
@@ -82,44 +77,20 @@ def size(-n: Nu.Nums, +m: Nat, -x: Word(m), o: Re.Ok(n, Nt.Wd.word{m, x})) -> {N
 def No.pair(n: Nat) -> Bool:
   Bool.not(Ra.Range(Em.Kind.word(n), 6, 3))
 
-def word.no_pair.all() -> {Wo.Each(~No.pair, 32n, 0n) == True{} : Bool}:
-  {==}
-
-def word.no_pair(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 6, 3) == False{} : Bool}:
-  K.not.t(Ra.Range(Em.Kind.word(m), 6, 3), Wo.each(~No.pair, 32n, m, word.no_pair.all(), h))
-
 def No.live(n: Nat) -> Bool:
   Bool.not(Ra.Range(Em.Kind.word(n), 7, 2))
 
-def word.no_live.all() -> {Wo.Each(~No.live, 32n, 0n) == True{} : Bool}:
-  {==}
-
-def word.no_live(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 7, 2) == False{} : Bool}:
-  K.not.t(Ra.Range(Em.Kind.word(m), 7, 2), Wo.each(~No.live, 32n, m, word.no_live.all(), h))
-
-def Con.at(+n: Nat) -> Bool:
+def Con.is(+n: Nat) -> Bool:
   Same(Ra.Range(Em.Kind.word(n), 19, 32), Nat.is_lt(0n, n))
 
-def Con.is(n: Nat) -> Bool:
-  Con.at(n)
-
-def word.con.all() -> {Wo.Each(~Con.is, 32n, 0n) == True{} : Bool}:
-  {==}
-
 def word.con(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 19, 32) == Nat.is_lt(0n, m) : Bool}:
-  same(Ra.Range(Em.Kind.word(m), 19, 32), Nat.is_lt(0n, m), Wo.each(~Con.is, 32n, m, word.con.all(), h))
+  same(Ra.Range(Em.Kind.word(m), 19, 32), Nat.is_lt(0n, m), Wo.each(~Con.is, 32n, m, {==}, h))
 
-def Room.at(+n: Nat) -> Bool:
+def Room.is(+n: Nat) -> Bool:
   Same(Ra.Range(Em.Kind.word(n), 18, 32), Nat.is_lt(n, 32n))
 
-def Room.is(n: Nat) -> Bool:
-  Room.at(n)
-
-def word.room.all() -> {Wo.Each(~Room.is, 32n, 0n) == True{} : Bool}:
-  {==}
-
 def word.room(+m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> {Ra.Range(Em.Kind.word(m), 18, 32) == Nat.is_lt(m, 32n) : Bool}:
-  same(Ra.Range(Em.Kind.word(m), 18, 32), Nat.is_lt(m, 32n), Wo.each(~Room.is, 32n, m, word.room.all(), h))
+  same(Ra.Range(Em.Kind.word(m), 18, 32), Nat.is_lt(m, 32n), Wo.each(~Room.is, 32n, m, {==}, h))
 
 # the first word of a cell is not the mark of a moved one
 def bit1(x: U32) -> Bool:
@@ -131,17 +102,6 @@ def hdr.bit(x: U32) -> {bit1(U32.or(15, U32.shln(x, 6n))) == True{} : Bool}:
   match x:
     case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
-
-def hdr.ne.of(b: Bool, +m: Nat, e: {U32.is_eq(Em.Kind.hdr(m), 13) == b : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case False{}:
-      {==}
-    case True{}:
-      %hdr.bit(U32.from_nat(m)) : {_ == False{} : Bool}
-      Equal.cong(U32, Bool, x => bit1(x), Em.Kind.hdr(m), 13, U321.u32.eq(Em.Kind.hdr(m), 13, e))
-
-def hdr.ne(+m: Nat) -> {U32.is_eq(Em.Kind.hdr(m), 13) == False{} : Bool}:
-  hdr.ne.of(U32.is_eq(Em.Kind.hdr(m), 13), m, {==})
 
 def not.f(a: Bool, h: {a == False{} : Bool}) -> {Bool.not(a) == True{} : Bool}:
   match a:
@@ -805,7 +765,7 @@ def is_pair(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.O
     case Nt.Wd.nat{+c}:
       K.some.inj(Bool, Ra.Range(Lk.Wd.kind(n, w), 6, 3), b, e)
     case Nt.Wd.word{+c, +x0}:
-      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 6, 3), False{}, word.no_pair(c, size(n, c, x0, o))) : {_ == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 6, 3), False{}, K.not.t(Ra.Range(Em.Kind.word(c), 6, 3), Wo.each(~No.pair, 32n, c, {==}, size(n, c, x0, o)))) : {_ == b : Bool}
       K.some.inj(Bool, False{}, b, e)
     case Nt.Wd.u32{+x0}:
       K.some.inj(Bool, Ra.Range(Lk.Wd.kind(n, w), 6, 3), b, e)
@@ -873,7 +833,7 @@ def live(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n
     case Nt.Wd.nat{+c}:
       K.some.inj(Bool, Ra.Range(Lk.Wd.kind(n, w), 7, 2), b, e)
     case Nt.Wd.word{+c, +x0}:
-      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 7, 2), False{}, word.no_live(c, size(n, c, x0, o))) : {_ == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 7, 2), False{}, K.not.t(Ra.Range(Em.Kind.word(c), 7, 2), Wo.each(~No.live, 32n, c, {==}, size(n, c, x0, o)))) : {_ == b : Bool}
       K.some.inj(Bool, False{}, b, e)
     case Nt.Wd.u32{+x0}:
       K.some.inj(Bool, Ra.Range(Lk.Wd.kind(n, w), 7, 2), b, e)
@@ -948,7 +908,7 @@ def fwd(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n,
     case Nt.Wd.none{}:
       K.none.some(Bool, {U32.is_eq(Lk.Wd.kind(n, w), 13) == b : Bool}, b, e)
     case Nt.Wd.hdr{+c, +f}:
-      Equal.trans(Bool, U32.is_eq(Lk.Wd.kind(n, w), 13), False{}, b, hdr.ne(c), K.some.inj(Bool, False{}, b, e))
+      Equal.trans(Bool, U32.is_eq(Lk.Wd.kind(n, w), 13), False{}, b, By.bool.of(U32.is_eq(Em.Kind.hdr(c), 13), b2 => {b2 == False{} : Bool}, e2 => (%hdr.bit(U32.from_nat(c)) : {_ == False{} : Bool}; Equal.cong(U32, Bool, x => bit1(x), Em.Kind.hdr(c), 13, U321.u32.eq(Em.Kind.hdr(c), 13, e2))), e2 => {==}), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.fwd{+a}:
       K.some.inj(Bool, U32.is_eq(Lk.Wd.kind(n, w), 13), b, e)
     case Nt.Wd.adr{+a}:
@@ -1291,13 +1251,6 @@ def hdr.less.bits(a: Word(18n)) -> {U32.is_lt(U32.or(15, U32.shln(U32{W.cat(18n,
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}:
       {==}
 
-# the first word of a cell is no flat array
-def hdr.less(+m: Nat, h: {N.fits(18n, m) == True{} : Bool}) -> {U32.is_lt(Em.Kind.hdr(m), 16777216) == True{} : Bool}:
-  %Equal.sym(U32, U32.from_nat(m), U32{N.from(32n, m)}, N.u32.from(m)) : {U32.is_lt(U32.or(15, U32.shln(_, 6n)), 16777216) == True{} : Bool}
-  %N.pad(m, 18n, 14n, h) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 6n)), 16777216) == True{} : Bool}
-  %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, m)), W.cat(18n, 14n, N.from(18n, m), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, m))) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 6n)), 16777216) == True{} : Bool}
-  hdr.less.bits(N.from(18n, m))
-
 def arr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n, w), e: {Nt.Test.run(Nt.Test.arr{}, w, y) == Some{b} : Maybe<&2, Bool>}) -> {Ft.Has(Lk.Wd.kind(n, w)) == b : Bool}:
   match w:
     case Nt.Wd.ptr{Nt.Cell.ctor{+k, +c}, +d, +a, +uw801}:
@@ -1346,7 +1299,7 @@ def arr(w: Nt.Wd, +n: Nu.Nums, -y: Nt.Wd, -b: Bool, +mk: Nu.Made(n), o: Re.Ok(n,
       K.none.some(Bool, {Ft.Has(Lk.Wd.kind(n, w)) == b : Bool}, b, e)
     case Nt.Wd.hdr{+c, +f}:
       (_, u) = o
-      Equal.trans(Bool, Ft.Has(Lk.Wd.kind(n, w)), False{}, b, Ft.has.no(Em.Kind.hdr(c), hdr.less(c, u)), K.some.inj(Bool, False{}, b, e))
+      Equal.trans(Bool, Ft.Has(Lk.Wd.kind(n, w)), False{}, b, Ft.has.no(Em.Kind.hdr(c), (%Equal.sym(U32, U32.from_nat(c), U32{N.from(32n, c)}, N.u32.from(c)) : {U32.is_lt(U32.or(15, U32.shln(_, 6n)), 16777216) == True{} : Bool}; %N.pad(c, 18n, 14n, u) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 6n)), 16777216) == True{} : Bool}; %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, c)), W.cat(18n, 14n, N.from(18n, c), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, c))) : {U32.is_lt(U32.or(15, U32.shln(U32{_}, 6n)), 16777216) == True{} : Bool}; hdr.less.bits(N.from(18n, c)))), K.some.inj(Bool, False{}, b, e))
     case Nt.Wd.fwd{+a}:
       K.some.inj(Bool, Ft.Has(Lk.Wd.kind(n, w)), b, e)
     case Nt.Wd.adr{+a}:

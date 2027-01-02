@@ -12,6 +12,7 @@ import ./num_func.bend as F
 import ./num_edit.bend as E
 import ./num_tree.bend as R
 import ./num_hash.bend as Hs
+import ../../../../Shared/proofs/split.bend as By
 
 def Fs.is(fs: F.Fns()) -> Data:
   S.Is(~Lk.Func, ~Lk.Func.cmp, fs)
@@ -64,16 +65,6 @@ def set.all.if(c: Cmp, +f: Lk.Func, +y: Lk.Func, +rest: F.Fns(), +more: F.Fns(),
     case GT{}:
       (hy, hm)
 
-def cut.all.if(c: Cmp, +y: Lk.Func, +rest: F.Fns(), +more: F.Fns(), -p: Lk.Func -> Data, hy: p(y), hr: S.All(Lk.Func, rest, p), hm: S.All(Lk.Func, more, p)) ->
-  S.All(Lk.Func, Lk.Sorted.cut.if(Lk.Func, c, y, rest, u => more), p):
-  match c:
-    case LT{}:
-      (hy, hr)
-    case EQ{}:
-      hr
-    case GT{}:
-      (hy, hm)
-
 # what holds of f and of each of xs
 def set.all(xs: F.Fns(), +f: Lk.Func, -p: Lk.Func -> Data, +hf: p(f), h: S.All(Lk.Func, xs, p)) -> S.All(Lk.Func, Lk.Sorted.set(~Lk.Func, ~Lk.Func.cmp, xs, f), p):
   match xs:
@@ -88,8 +79,8 @@ def cut.all(xs: F.Fns(), +f: Lk.Func, -p: Lk.Func -> Data, h: S.All(Lk.Func, xs,
     case Nil{}:
       Unit{}
     case Con{+y, +rest}:
-      (hy, +hr) = h
-      cut.all.if(Lk.Func.cmp(f, y), y, rest, Lk.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, rest, f), p, hy, hr, cut.all(rest, f, p, hr))
+      (+hy, +hr) = h
+      By.cmp(Lk.Func.cmp(f, y), c => S.All(Lk.Func, Lk.Sorted.cut.if(Lk.Func, c, y, rest, u => Lk.Sorted.cut(~Lk.Func, ~Lk.Func.cmp, rest, f)), p), (hy, hr), hr, (hy, cut.all(rest, f, p, hr)))
 
 # what holds of each function that comes
 def Sets(cs: List<&2, Lk.Change>, -p: Lk.Func -> Data) -> Data:
@@ -188,28 +179,6 @@ def step.if(b: Bool, +deep: Nat, +t: Lk.Changes, +q: Nat, +p: Nat, +k: Lk.Change
 def few(+deep: Nat, dp: Hs.Deep(deep)) -> {Nat.is_le(deep, 32n) == True{} : Bool}:
   R.le.pred(deep, 32n, Hs.deep.few(deep, dp))
 
-# one function that comes
-def one.set(+deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +f: Lk.Func, +z: Lk.Func, +m: E.One(), +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->
-  {Got(deep, Lk.Changes.add(deep, t, Pg(deep, c, f), Lk.Change.set{f}), p, z, m) == Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)) : E.One()}:
-  Equal.trans(E.One(), Got(deep, Lk.Changes.add(deep, t, Pg(deep, c, f), Lk.Change.set{f}), p, z, m), Same(Lk.Func, Nat.is_eq(Pg(deep, c, f), p), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, Got(deep, t, p, z, m)), Got(deep, t, p, z, m)),
-    Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)),
-    step.if(Nat.is_eq(Pg(deep, c, f), p), deep, t, Pg(deep, c, f), p, Lk.Change.set{f}, z, m, {==}, few(deep, dp), Hs.page.small(deep, Lk.Func.x(f), c, dp), hp),
-    one.if(Lk.Func.cmp(z, f), Nat.is_eq(Pg(deep, c, f), p), At(deep, c, p, z), f, Got(deep, t, p, z, m), h => pg.same(deep, c, p, z, f, h)))
-
-def one.cut(+deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +f: Lk.Func, +z: Lk.Func, +m: E.One(), +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->
-  {Got(deep, Lk.Changes.add(deep, t, Pg(deep, c, f), Lk.Change.cut{f}), p, z, m) == Same(Lk.Func, At(deep, c, p, z), Without(S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)) : E.One()}:
-  Equal.trans(E.One(), Got(deep, Lk.Changes.add(deep, t, Pg(deep, c, f), Lk.Change.cut{f}), p, z, m), Same(Lk.Func, Nat.is_eq(Pg(deep, c, f), p), S.At(Lk.Func, Lk.Func.cmp(z, f), None{}, Got(deep, t, p, z, m)), Got(deep, t, p, z, m)),
-    Same(Lk.Func, At(deep, c, p, z), Without(S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)),
-    step.if(Nat.is_eq(Pg(deep, c, f), p), deep, t, Pg(deep, c, f), p, Lk.Change.cut{f}, z, m, {==}, few(deep, dp), Hs.page.small(deep, Lk.Func.x(f), c, dp), hp),
-    one.cut.if(Lk.Func.cmp(z, f), Nat.is_eq(Pg(deep, c, f), p), At(deep, c, p, z), f, Got(deep, t, p, z, m), h => pg.same(deep, c, p, z, f, h)))
-
-def sets.if(b: Bool, +r: E.One(), +a: E.One(), +x: E.One()) -> {Same(Lk.Func, b, E.First(Lk.Func, r, Same(Lk.Func, b, E.First(Lk.Func, a, x), x)), Same(Lk.Func, b, E.First(Lk.Func, a, x), x)) == Same(Lk.Func, b, E.First(Lk.Func, E.First(Lk.Func, r, a), x), x) : E.One()}:
-  match b:
-    case True{}:
-      Equal.sym(E.One(), E.First(Lk.Func, E.First(Lk.Func, r, a), x), E.First(Lk.Func, r, E.First(Lk.Func, a, x)), E.or.assoc(Lk.Func, r, a, x))
-    case False{}:
-      {==}
-
 # FACT: the functions fs come: what this says at the page p
 def sets.at(fs: F.Fns(), +deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +z: Lk.Func, +m: E.One(), +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->
   {Got(deep, Lk.Changes.sets(fs, c, deep, t), p, z, m) == Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, E.In(fs, z), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)) : E.One()}:
@@ -223,25 +192,9 @@ def sets.at(fs: F.Fns(), +deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +z: Lk.Fu
       Equal.trans(E.One(), Got(deep, Lk.Changes.sets(rest, c, deep, u), p, z, m), Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, E.In(rest, z), Got(deep, u, p, z, m)), Got(deep, u, p, z, m)),
         Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, E.First(Lk.Func, E.In(rest, z), a), x), x),
         sets.at(rest, deep, u, c, p, z, m, dp, hp),
-        (%Equal.sym(E.One(), Got(deep, u, p, z, m), Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, a, x), x), one.set(deep, t, c, p, f, z, m, dp, hp)) :
+        (%Equal.sym(E.One(), Got(deep, u, p, z, m), Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, a, x), x), Equal.trans(E.One(), Got(deep, Lk.Changes.add(deep, t, Pg(deep, c, f), Lk.Change.set{f}), p, z, m), Same(Lk.Func, Nat.is_eq(Pg(deep, c, f), p), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, Got(deep, t, p, z, m)), Got(deep, t, p, z, m)), Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)), step.if(Nat.is_eq(Pg(deep, c, f), p), deep, t, Pg(deep, c, f), p, Lk.Change.set{f}, z, m, {==}, few(deep, dp), Hs.page.small(deep, Lk.Func.x(f), c, dp), hp), one.if(Lk.Func.cmp(z, f), Nat.is_eq(Pg(deep, c, f), p), At(deep, c, p, z), f, Got(deep, t, p, z, m), h => pg.same(deep, c, p, z, f, h)))) :
            {Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, E.In(rest, z), _), _) == Same(Lk.Func, At(deep, c, p, z), E.First(Lk.Func, E.First(Lk.Func, E.In(rest, z), a), x), x) : E.One()};
-         sets.if(At(deep, c, p, z), E.In(rest, z), a, x)))
-
-def without.or(r: E.One(), a: E.One(), -x: E.One()) -> {Without(r, Without(a, x)) == Without(E.First(Lk.Func, r, a), x) : E.One()}:
-  match r a:
-    case Some{_} _:
-      {==}
-    case None{} Some{_}:
-      {==}
-    case None{} None{}:
-      {==}
-
-def cuts.if(b: Bool, +r: E.One(), +a: E.One(), +x: E.One()) -> {Same(Lk.Func, b, Without(r, Same(Lk.Func, b, Without(a, x), x)), Same(Lk.Func, b, Without(a, x), x)) == Same(Lk.Func, b, Without(E.First(Lk.Func, r, a), x), x) : E.One()}:
-  match b:
-    case True{}:
-      without.or(r, a, x)
-    case False{}:
-      {==}
+         By.bool(At(deep, c, p, z), b => {Same(Lk.Func, b, E.First(Lk.Func, E.In(rest, z), Same(Lk.Func, b, E.First(Lk.Func, a, x), x)), Same(Lk.Func, b, E.First(Lk.Func, a, x), x)) == Same(Lk.Func, b, E.First(Lk.Func, E.First(Lk.Func, E.In(rest, z), a), x), x) : E.One()}, Equal.sym(E.One(), E.First(Lk.Func, E.First(Lk.Func, E.In(rest, z), a), x), E.First(Lk.Func, E.In(rest, z), E.First(Lk.Func, a, x)), E.or.assoc(Lk.Func, E.In(rest, z), a, x)), {==})))
 
 # FACT: the functions fs go
 def cuts.at(fs: F.Fns(), +deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +z: Lk.Func, +m: E.One(), +dp: Hs.Deep(deep), +hp: {Nat.is_lt(p, R.Two(deep)) == True{} : Bool}) ->
@@ -256,9 +209,9 @@ def cuts.at(fs: F.Fns(), +deep: Nat, +t: Lk.Changes, +c: U32, +p: Nat, +z: Lk.Fu
       Equal.trans(E.One(), Got(deep, Lk.Changes.cuts(rest, c, deep, u), p, z, m), Same(Lk.Func, At(deep, c, p, z), Without(E.In(rest, z), Got(deep, u, p, z, m)), Got(deep, u, p, z, m)),
         Same(Lk.Func, At(deep, c, p, z), Without(E.First(Lk.Func, E.In(rest, z), a), x), x),
         cuts.at(rest, deep, u, c, p, z, m, dp, hp),
-        (%Equal.sym(E.One(), Got(deep, u, p, z, m), Same(Lk.Func, At(deep, c, p, z), Without(a, x), x), one.cut(deep, t, c, p, f, z, m, dp, hp)) :
+        (%Equal.sym(E.One(), Got(deep, u, p, z, m), Same(Lk.Func, At(deep, c, p, z), Without(a, x), x), Equal.trans(E.One(), Got(deep, Lk.Changes.add(deep, t, Pg(deep, c, f), Lk.Change.cut{f}), p, z, m), Same(Lk.Func, Nat.is_eq(Pg(deep, c, f), p), S.At(Lk.Func, Lk.Func.cmp(z, f), None{}, Got(deep, t, p, z, m)), Got(deep, t, p, z, m)), Same(Lk.Func, At(deep, c, p, z), Without(S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}), Got(deep, t, p, z, m)), Got(deep, t, p, z, m)), step.if(Nat.is_eq(Pg(deep, c, f), p), deep, t, Pg(deep, c, f), p, Lk.Change.cut{f}, z, m, {==}, few(deep, dp), Hs.page.small(deep, Lk.Func.x(f), c, dp), hp), one.cut.if(Lk.Func.cmp(z, f), Nat.is_eq(Pg(deep, c, f), p), At(deep, c, p, z), f, Got(deep, t, p, z, m), h => pg.same(deep, c, p, z, f, h)))) :
            {Same(Lk.Func, At(deep, c, p, z), Without(E.In(rest, z), _), _) == Same(Lk.Func, At(deep, c, p, z), Without(E.First(Lk.Func, E.In(rest, z), a), x), x) : E.One()};
-         cuts.if(At(deep, c, p, z), E.In(rest, z), a, x)))
+         By.bool(At(deep, c, p, z), b => {Same(Lk.Func, b, Without(E.In(rest, z), Same(Lk.Func, b, Without(a, x), x)), Same(Lk.Func, b, Without(a, x), x)) == Same(Lk.Func, b, Without(E.First(Lk.Func, E.In(rest, z), a), x), x) : E.One()}, {\{Some: _ => _ => {==}; \{None: \{Some: _ => {==}; \{None: {==}; \{}}}; \{}}} : @r2: E.One() -> @a2: E.One() -> {Without(r2, Without(a2, x)) == Without(E.First(Lk.Func, r2, a2), x) : E.One()}}(E.In(rest, z), a), {==})))
 
 # The whole change of a page
 # --------------------------

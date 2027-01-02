@@ -22,23 +22,12 @@ import ./finds.bend as Fi
 def Flag(b: Bool) -> U32:
   Bool.pick(U32, b, 16, 0)
 
-def and.both(+p: Nat, x: Bool, y: Bool, +s: Word(p), +t: Word(p), e: {Word.and(p, s, t) == Word.and(p, t, s) : Word(p)}) -> {WCon{Bool.and(x, y), Word.and(p, s, t)} == WCon{Bool.and(y, x), Word.and(p, t, s)} : Word(1n+p)}:
-  match x y:
-    case True{} True{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{x, z}, Word.and(p, s, t), Word.and(p, t, s), e)
-    case True{} False{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{y, z}, Word.and(p, s, t), Word.and(p, t, s), e)
-    case False{} True{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{x, z}, Word.and(p, s, t), Word.and(p, t, s), e)
-    case False{} False{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{x, z}, Word.and(p, s, t), Word.and(p, t, s), e)
-
 def and.comm(n: Nat, a: Word(n), b: Word(n)) -> {Word.and(n, a, b) == Word.and(n, b, a) : Word(n)}:
   match n a b:
     case 0n WNil{} WNil{}:
       {==}
     case 1n++p WCon{+x, +s} WCon{+y, +t}:
-      and.both(p, x, y, s, t, and.comm(p, s, t))
+      {\{True: \{True: Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z}, Word.and(p, s, t), Word.and(p, t, s), and.comm(p, s, t)); \{False: Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, s, t), Word.and(p, t, s), and.comm(p, s, t)); \{}}}; \{False: \{True: Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, s, t), Word.and(p, t, s), and.comm(p, s, t)); \{False: Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, s, t), Word.and(p, t, s), and.comm(p, s, t)); \{}}}; \{}}} : @x2: Bool -> @y2: Bool -> {WCon{Bool.and(x2, y2), Word.and(p, s, t)} == WCon{Bool.and(y2, x2), Word.and(p, t, s)} : Word(1n+p)}}(x, y)
 
 def u32.and.comm(a: U32, b: U32) -> {U32.and(a, b) == U32.and(b, a) : U32}:
   match a b:
@@ -195,14 +184,11 @@ def tagged(+w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.
      Equal.trans(U32, U32.and(Em.Hi(Lk.Wd.kind(n, w), Lk.Wd.flags(w)), 16), U32.and(Lk.Wd.flags(w), 16), Flag(b), Tg.mask(Lk.Wd.kind(n, w), Lk.Wd.flags(w), 16, Lk.few(w, n, md, o), Lk.seven(w, n, o), {==}), e)
      : {U32.and(hi, 16) == Flag(b) : U32}))
 
-def held(+t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.Whole(n, Nt.Wd.ptr{t, d, a, u}, hi, lo)) -> {U32.and(16, hi) == Flag(d) : U32}:
-  tagged(Nt.Wd.ptr{t, d, a, u}, n, hi, lo, md, ri, {==}, d, cell.flag(d, Lk.Cell.count(t), u, Ot.cell.small(t, n, K.p2.snd({Nt.Wd.fit(Nt.Wd.ptr{t, d, a, u}) == Some{Nt.Wd.ptr{t, d, a, u}} : Maybe<&2, Nt.Wd>}, Re.Held(n, t), Sn.Whole.ok(n, Nt.Wd.ptr{t, d, a, u}, hi, lo, ri)))))
-
 # the flag of the word w is in its high half
-def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), ri: Re.Is(n, w, hi, lo), f: {Nt.Wd.is_flagged(w) == True{} : Bool}) -> {U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}:
+def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.Is(n, w, hi, lo), f: {Nt.Wd.is_flagged(w) == True{} : Bool}) -> {U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}:
   match w:
     case Nt.Wd.ptr{+t0, +d0, +a0, +uw845}:
-      held(t0, d0, a0, uw845, n, hi, lo, md, ri)
+      tagged(Nt.Wd.ptr{t0, d0, a0, uw845}, n, hi, lo, md, ri, {==}, d0, cell.flag(d0, Lk.Cell.count(t0), uw845, Ot.cell.small(t0, n, K.p2.snd({Nt.Wd.fit(Nt.Wd.ptr{t0, d0, a0, uw845}) == Some{Nt.Wd.ptr{t0, d0, a0, uw845}} : Maybe<&2, Nt.Wd>}, Re.Held(n, t0), Sn.Whole.ok(n, Nt.Wd.ptr{t0, d0, a0, uw845}, hi, lo, ri)))))
     case Nt.Wd.ctor{+k}:
       tagged(Nt.Wd.ctor{k}, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.odd{+k}:

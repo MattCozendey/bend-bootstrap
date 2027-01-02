@@ -102,6 +102,85 @@ def Here.after(+a: Nat, h: Here, k: Here) -> Data:
     case Here{+m, +r, +g, +new, +old} Here{+n, +s, +i, +new2, +old2}:
       Gc.And(Ah.Keeps(m, new, old, n, new2, old2), Gc.And(Ah.Asked(g, i), Hp.Ex(Nat, b => Gc.And({s == Hp.Regs.at(r, b) : Gc.Regs}, Gc.Le(b, Nat.add(a, Gc.Regs.hp(r)))))))
 
+# a function gets its values only from a call that says whether its argument is dead
+def Block.step(w: Fl.Way, b: Maybe<&2, Fl.Block>, +vs: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.Step:
+  match w:
+    case Fl.Way.fun{d}:
+      Fl.Step.app.enter(b, d, vs, fs)
+    case w0:
+      Fl.Step.enter(b, w0, vs, fs)
+
+# a function comes with its argument, and a frame with the value that it waited for
+def Way.suits(w: Fl.Way, vs: Fl.Val) -> Bool:
+  match w:
+    case Fl.Way.run{}:
+      True{}
+    case Fl.Way.exp{}:
+      True{}
+    case _:
+      match vs:
+        case Fl.Val.con{_, _}:
+          True{}
+        case _:
+          False{}
+
+# how the low language makes a call: by the name of the function, or by a word that names it
+type Go is Data:
+  Go.jump{f: Nt.Fn}
+  Go.goto{w: Nt.Wd}
+
+def Go.fn(o: Go) -> Maybe<&2, Nt.Fn>:
+  match o:
+    case Go.jump{f}:
+      Some{f}
+    case Go.goto{w}:
+      Nt.Wd.fn(w)
+
+def Go.run(+n: Nat, o: Go, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
+  match o:
+    case Go.jump{f}:
+      Gc.Fn.run(n, f, ws, s, fs)
+    case Go.goto{w}:
+      Gc.Wd.run(n, w, ws, s, fs)
+
+# Ends
+# ----
+#
+# How a call or a code ends that has n steps and gives r, where Flow is at t.
+
+# Flow does what no code of the compiler does
+def Ends.wrong(x: Fix, t: Fl.Step) -> Data:
+  Hp.Ex(Nat, i => {Fl.State.run(i, Fix.bs(x), t) == Fl.Step.wrong{} : Fl.Step})
+
+# both have no result
+def Ends.stuck(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
+  Gc.And(Hp.Ex(Nat, i => {Fl.State.run(i, Fix.bs(x), t) == Fl.Step.stuck{} : Fl.Step}),
+    Gc.Alt(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}), {r == Nt.Res.trap{} : Nt.Res}))
+
+# n is too small; b steps would do
+def Ends.more(b: Nat, n: Nat, r: Nt.Res) -> Data:
+  Gc.And({r == Nt.Res.more{} : Nt.Res}, Gc.Lt(n, b))
+
+# the state s of Flow makes a Nat that no word holds
+def Is.large(+s: Fl.State) -> Data:
+  Hp.Ex(Nat, k => Gc.And({Nt.Nat.fits(k) == False{} : Bool}, Gc.Le(k, Fs.State.words(s))))
+
+# there is no more memory: nothing is known of it, or Flow makes a number that is too large
+def Ends.memory(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
+  Gc.And(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}),
+    Gc.Alt({Hp.Lim.is_none(Fix.q(x)) == True{} : Bool},
+      Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Is.large(u))))))
+
+# The words that a call asks for
+# ------------------------------
+
+def Find.room(b: Maybe<&2, Fl.Block>) -> Nat:
+  match b:
+    case Some{b0}:
+      Fs.Block.room(b0)
+    case None{}:
+      0n
+
 # Calls
 # -----
 
@@ -144,14 +223,6 @@ def Call.trees(c: Call) -> Gc.Tree:
     case Call.call{_, q, f, x, fs}:
       Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.lab{q}}, Gc.Tree.con{Re.Tree.of(f), Re.Pair.trees(Re.Tree.of(x), Re.Frames.tree(fs))}}
 
-# a function gets its values only from a call that says whether its argument is dead
-def Block.step(w: Fl.Way, b: Maybe<&2, Fl.Block>, +vs: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.Step:
-  match w:
-    case Fl.Way.fun{d}:
-      Fl.Step.app.enter(b, d, vs, fs)
-    case w0:
-      Fl.Step.enter(b, w0, vs, fs)
-
 # what Flow does there
 def Call.step(+bs: List<&2, Fl.Block>, c: Call) -> Fl.Step:
   match c:
@@ -165,23 +236,6 @@ def Call.step(+bs: List<&2, Fl.Block>, c: Call) -> Fl.Step:
       Fl.Step.apply(bs, t, f, p, fs)
     case Call.call{t, q, f, x, fs}:
       Fl.Step.apply.if(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, bs, f, x, fs)
-
-def Val.is_con(vs: Fl.Val) -> Bool:
-  match vs:
-    case Fl.Val.con{_, _}:
-      True{}
-    case _:
-      False{}
-
-# a function comes with its argument, and a frame with the value that it waited for
-def Way.suits(w: Fl.Way, vs: Fl.Val) -> Bool:
-  match w:
-    case Fl.Way.run{}:
-      True{}
-    case Fl.Way.exp{}:
-      True{}
-    case _:
-      Val.is_con(vs)
 
 # its values are what the checked steps of Flow make
 def Call.is_good(c: Call) -> Bool:
@@ -248,18 +302,6 @@ def Tail.call(s: Fl.State) -> Maybe<&2, Call>:
         case _:
           None{}
 
-# how the low language makes a call: by the name of the function, or by a word that names it
-type Go is Data:
-  Go.jump{f: Nt.Fn}
-  Go.goto{w: Nt.Wd}
-
-def Go.fn(o: Go) -> Maybe<&2, Nt.Fn>:
-  match o:
-    case Go.jump{f}:
-      Some{f}
-    case Go.goto{w}:
-      Nt.Wd.fn(w)
-
 # a function is called by a word: its name alone does not say whether its argument is dead
 def Go.suits(o: Go, c: Call) -> Bool:
   match o c:
@@ -267,41 +309,6 @@ def Go.suits(o: Go, c: Call) -> Bool:
       False{}
     case _ _:
       True{}
-
-def Go.run(+n: Nat, o: Go, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  match o:
-    case Go.jump{f}:
-      Gc.Fn.run(n, f, ws, s, fs)
-    case Go.goto{w}:
-      Gc.Wd.run(n, w, ws, s, fs)
-
-# Ends
-# ----
-#
-# How a call or a code ends that has n steps and gives r, where Flow is at t.
-
-# Flow does what no code of the compiler does
-def Ends.wrong(x: Fix, t: Fl.Step) -> Data:
-  Hp.Ex(Nat, i => {Fl.State.run(i, Fix.bs(x), t) == Fl.Step.wrong{} : Fl.Step})
-
-# both have no result
-def Ends.stuck(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
-  Gc.And(Hp.Ex(Nat, i => {Fl.State.run(i, Fix.bs(x), t) == Fl.Step.stuck{} : Fl.Step}),
-    Gc.Alt(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res}), {r == Nt.Res.trap{} : Nt.Res}))
-
-# n is too small; b steps would do
-def Ends.more(b: Nat, n: Nat, r: Nt.Res) -> Data:
-  Gc.And({r == Nt.Res.more{} : Nt.Res}, Gc.Lt(n, b))
-
-# the state s of Flow makes a Nat that no word holds
-def Is.large(+s: Fl.State) -> Data:
-  Hp.Ex(Nat, k => Gc.And({Nt.Nat.fits(k) == False{} : Bool}, Gc.Le(k, Fs.State.words(s))))
-
-# there is no more memory: nothing is known of it, or Flow makes a number that is too large
-def Ends.memory(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
-  Gc.And(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}),
-    Gc.Alt({Hp.Lim.is_none(Fix.q(x)) == True{} : Bool},
-      Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Is.large(u))))))
 
 # the low language makes the call c with the words ws in the heap h: it has p steps left
 def Is.call(+x: Fix, +c: Call, +p: Nat, r: Nt.Res) -> Data:
@@ -317,16 +324,6 @@ def Ends.call(+x: Fix, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
 
 def Ends(+x: Fix, +b: Nat, +k: Nat, +n: Nat, +t: Fl.Step, +r: Nt.Res) -> Data:
   Gc.Alt(Ends.wrong(x, t), Gc.Alt(Ends.stuck(x, t, r), Gc.Alt(Ends.more(b, n, r), Gc.Alt(Ends.memory(x, t, r), Ends.call(x, k, n, t, r)))))
-
-# The words that a call asks for
-# ------------------------------
-
-def Find.room(b: Maybe<&2, Fl.Block>) -> Nat:
-  match b:
-    case Some{b0}:
-      Fs.Block.room(b0)
-    case None{}:
-      0n
 
 def Call.room(+bs: List<&2, Fl.Block>, c: Call) -> Nat:
   match c:
@@ -346,6 +343,30 @@ def Call.asks(x: Fix, +c: Call) -> Data:
   match x:
     case Fix{_, q, _, +st, +ps}:
       Gc.Lim.asks(q, Call.trees(c), Call.room(Fs.Prog.blocks(Fs.Prog{st, ps}), c))
+
+# Blocks
+# ------
+
+# LAW: a block that is called runs until it calls the next function, or stops, as Flow does.
+# A collection at its start takes 2 steps and those of the collector, and the call one step
+law block:
+  for +x: Fix
+  for +fine: Fix.fine(x)
+  for +f: Nt.Fn
+  for +w: Fl.Way
+  for +vs: Fl.Val
+  for +fs: List<&2, Fl.Frame>
+  for +good: T(Call.is_good(Call.block{f, w, vs, fs}))
+  for +h: Here
+  for +live: Here.tight(x, h)
+  for +ws: List<&2, Nt.Wd>
+  for +holds: Here.all(h, Call.trees(Call.block{f, w, vs, fs}), ws)
+  for +asks: Call.asks(x, Call.block{f, w, vs, fs})
+  for +o: Go
+  for +names: {Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}
+  for +suits: T(Go.suits(o, Call.block{f, w, vs, fs}))
+  for +n: Nat
+  Ends(x, Nat.add(3n, Gc.Steps(Fix.max(x))), 3n, n, Call.step(Fix.bs(x), Call.block{f, w, vs, fs}), Go.run(n, o, ws, Here.state(h), Fix.fs(x)))
 
 # The runtime's helpers
 # ---------------------
@@ -531,27 +552,3 @@ law norm:
   for +holds: Here.holds(h, Re.Tree.of(v), w)
   for +n: Nat
   Gc.Alt(Ends.more(Helper.steps(x), n, Helper.run(x, n, Sl.Rt.norm(), [w], h)), Gives.maybe(x, Fl.Norm.room(), h, Fl.Val.norm(v), Helper.run(x, n, Sl.Rt.norm(), [w], h)))
-
-# Blocks
-# ------
-
-# LAW: a block that is called runs until it calls the next function, or stops, as Flow does.
-# A collection at its start takes 2 steps and those of the collector, and the call one step
-law block:
-  for +x: Fix
-  for +fine: Fix.fine(x)
-  for +f: Nt.Fn
-  for +w: Fl.Way
-  for +vs: Fl.Val
-  for +fs: List<&2, Fl.Frame>
-  for +good: T(Call.is_good(Call.block{f, w, vs, fs}))
-  for +h: Here
-  for +live: Here.tight(x, h)
-  for +ws: List<&2, Nt.Wd>
-  for +holds: Here.all(h, Call.trees(Call.block{f, w, vs, fs}), ws)
-  for +asks: Call.asks(x, Call.block{f, w, vs, fs})
-  for +o: Go
-  for +names: {Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}
-  for +suits: T(Go.suits(o, Call.block{f, w, vs, fs}))
-  for +n: Nat
-  Ends(x, Nat.add(3n, Gc.Steps(Fix.max(x))), 3n, n, Call.step(Fix.bs(x), Call.block{f, w, vs, fs}), Go.run(n, o, ws, Here.state(h), Fix.fs(x)))

@@ -11,6 +11,7 @@ import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/lin.bend as L
 import ./group.bend as Gr
 import ./digits.bend as Dg
+import ../../../../../Shared/proofs/split.bend as By
 
 # The float nearest to a number, by its definition
 # ================================================
@@ -36,20 +37,8 @@ def jam.word(b: Bool, +w: Nat, +m: Nat) -> {Fl.Float.jam(1n+w, N.from(1n+w, m), 
       %Equal.sym(Bool, Bool.or(Q.odd(m), b), Q.odd(m), K.or.f(Q.odd(m))) : {WCon{_, N.from(w, Q.half(m))} == WCon{Q.odd(m), N.from(w, Q.half(m))} : Word(1n+w)}
       {==}
 
-def step.word(+w: Nat, +n: Nat, h: Fits(1n+w, n)) -> {Fl.Float.shr_jam.step(1n+w, N.from(1n+w, n)) == N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))) : Word(1n+w)}:
-  %Equal.sym(Word(1n+w), N.from(1n+w, n), WCon{Q.odd(n), N.from(w, Q.half(n))}, Q.from.half(n, w)) : {Fl.Float.shr_jam.step(1n+w, _) == N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))) : Word(1n+w)}
-  %Equal.sym(Word(1n+w), Word.shr.pad(w, N.from(w, Q.half(n))), N.from(1n+w, Q.half(n)), Q.pad1(Q.half(n), w, Q.fits.half(n, w, h))) : {Fl.Float.jam(1n+w, _, Q.odd(n)) == N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))) : Word(1n+w)}
-  jam.word(Q.odd(n), w, Q.half(n))
-
-def jam.fits(b: Bool, +w: Nat, +m: Nat, h: Fits(1n+w, m)) -> Fits(1n+w, Dg.Jam(b, m)):
-  match b:
-    case True{}:
-      Q.fits.bit(b, Q.half(m), w, Q.fits.half(m, w, h))
-    case False{}:
-      h
-
-def step.fits(+w: Nat, +n: Nat, h: Fits(1n+w, n)) -> Fits(1n+w, Dg.Jam(Q.odd(n), Q.half(n))):
-  jam.fits(Q.odd(n), w, Q.half(n), Q.half.fits(n, w, h))
+def step.fits(+w: Nat, +n: Nat, +h: Fits(1n+w, n)) -> Fits(1n+w, Dg.Jam(Q.odd(n), Q.half(n))):
+  By.bool(Q.odd(n), b => Fits(1n+w, Dg.Jam(b, Q.half(n))), Q.fits.bit(True{}, Q.half(Q.half(n)), w, Q.fits.half(Q.half(n), w, Q.half.fits(n, w, h))), Q.half.fits(n, w, h))
 
 def lose.fits(k: Nat, +w: Nat, +n: Nat, h: Fits(1n+w, n)) -> Fits(1n+w, Dg.Lose(k, n)):
   match k:
@@ -63,7 +52,7 @@ def lose.word(k: Nat, +w: Nat, +n: Nat, +h: Fits(1n+w, n)) -> {Fl.Float.shr_jam(
     case 0n:
       {==}
     case 1n++p:
-      %Equal.sym(Word(1n+w), Fl.Float.shr_jam.step(1n+w, N.from(1n+w, n)), N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))), step.word(w, n, h)) : {Fl.Float.shr_jam(p, 1n+w, _) == N.from(1n+w, Dg.Lose(p, Dg.Jam(Q.odd(n), Q.half(n)))) : Word(1n+w)}
+      %Equal.sym(Word(1n+w), Fl.Float.shr_jam.step(1n+w, N.from(1n+w, n)), N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))), (%Equal.sym(Word(1n+w), N.from(1n+w, n), WCon{Q.odd(n), N.from(w, Q.half(n))}, Q.from.half(n, w)) : {Fl.Float.shr_jam.step(1n+w, _) == N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))) : Word(1n+w)}; %Equal.sym(Word(1n+w), Word.shr.pad(w, N.from(w, Q.half(n))), N.from(1n+w, Q.half(n)), Q.pad1(Q.half(n), w, Q.fits.half(n, w, h))) : {Fl.Float.jam(1n+w, _, Q.odd(n)) == N.from(1n+w, Dg.Jam(Q.odd(n), Q.half(n))) : Word(1n+w)}; jam.word(Q.odd(n), w, Q.half(n)))) : {Fl.Float.shr_jam(p, 1n+w, _) == N.from(1n+w, Dg.Lose(p, Dg.Jam(Q.odd(n), Q.half(n)))) : Word(1n+w)}
       lose.word(p, w, Dg.Jam(Q.odd(n), Q.half(n)), step.fits(w, n, h))
 
 # Sizes of words
@@ -116,14 +105,6 @@ def msb(p: Nat, +a: Nat) -> {Sd.Word.msb(1n+p, N.from(1n+p, a)) == Q.odd(Q.halve
       %msb(q, Q.half(a)) : {Sd.Word.msb(2n+q, WCon{Q.odd(a), N.from(1n+q, Q.half(a))}) == _ : Bool}
       Am.msb.tail(q, Q.odd(a), N.from(1n+q, Q.half(a)))
 
-def normal.end(e: Nat, +p: Nat, +s: Bool, +g: Word(1n+p), +q: U32, h: {Sd.Word.msb(1n+p, g) == True{} : Bool}) -> {Fl.Float.normalize(e, 1n+p, s, g, q) == Fl.Float.Real{s, g, q} : Fl.Float.Real<1n+p>}:
-  match e:
-    case 0n:
-      {==}
-    case 1n++e:
-      %Equal.sym(Bool, Sd.Word.msb(1n+p, g), True{}, h) : {Fl.Float.normalize.if(1n+p, _, Fl.Float.Real{s, g, q}, u => Fl.Float.normalize(e, 1n+p, s, Word.shl(1n+p, g), U32.sub(q, 1))) == Fl.Float.Real{s, g, q} : Fl.Float.Real<1n+p>}
-      {==}
-
 def below(+d: Nat, +p: Nat, +k: Nat, +m: Nat, +h: Dg.Top(k, m), g: Dg.Eq(1n+Nat.add(d, k), p)) -> {Sd.Word.msb(1n+p, N.from(1n+p, m)) == False{} : Bool}:
   %Equal.sym(Bool, Sd.Word.msb(1n+p, N.from(1n+p, m)), Q.odd(Q.halved(p, m)), msb(p, m)) : {_ == False{} : Bool}
   %g : {Q.odd(Q.halved(_, m)) == False{} : Bool}
@@ -139,11 +120,7 @@ def normal(d: Nat, +e: Nat, +p: Nat, +k: Nat, +s: Bool, +m: Nat, +q: U32, +h: Dg
   match d:
     case 0n:
       %Equal.sym(U32, U32.sub(q, 0), q, H.u32.sub.zero(q)) : {Fl.Float.normalize(e, 1n+p, s, N.from(1n+p, m), q) == Fl.Float.Real{s, N.from(1n+p, m), _} : Fl.Float.Real<1n+p>}
-      normal.end(e, p, s, N.from(1n+p, m), q,
-        (%Equal.sym(Bool, Sd.Word.msb(1n+p, N.from(1n+p, m)), Q.odd(Q.halved(p, m)), msb(p, m)) : {_ == True{} : Bool};
-         %g : {Q.odd(Q.halved(_, m)) == True{} : Bool};
-         %Equal.sym(Nat, Q.halved(k, m), 1n, h) : {Q.odd(_) == True{} : Bool};
-         {==} : {Sd.Word.msb(1n+p, N.from(1n+p, m)) == True{} : Bool}))
+      {\{Zero: {==}; \{Succ: +e2 => (%Equal.sym(Bool, Sd.Word.msb(1n+p, N.from(1n+p, m)), True{}, (%Equal.sym(Bool, Sd.Word.msb(1n+p, N.from(1n+p, m)), Q.odd(Q.halved(p, m)), msb(p, m)) : {_ == True{} : Bool}; %g : {Q.odd(Q.halved(_, m)) == True{} : Bool}; %Equal.sym(Nat, Q.halved(k, m), 1n, h) : {Q.odd(_) == True{} : Bool}; {==} : {Sd.Word.msb(1n+p, N.from(1n+p, m)) == True{} : Bool})) : {Fl.Float.normalize.if(1n+p, _, Fl.Float.Real{s, N.from(1n+p, m), q}, u2 => Fl.Float.normalize(e2, 1n+p, s, Word.shl(1n+p, N.from(1n+p, m)), U32.sub(q, 1))) == Fl.Float.Real{s, N.from(1n+p, m), q} : Fl.Float.Real<1n+p>}; {==}); \{}}} : @e3: Nat -> {Fl.Float.normalize(e3, 1n+p, s, N.from(1n+p, m), q) == Fl.Float.Real{s, N.from(1n+p, m), q} : Fl.Float.Real<1n+p>}}(e)
     case 1n++d:
       %Equal.sym(Bool, Sd.Word.msb(1n+p, N.from(1n+p, m)), False{}, below(d, p, k, m, h, g)) :
         {Fl.Float.normalize.if(1n+p, _, Fl.Float.Real{s, N.from(1n+p, m), q}, u => Fl.Float.normalize(Nat.add(d, e), 1n+p, s, Word.shl(1n+p, N.from(1n+p, m)), U32.sub(q, 1))) == Fl.Float.Real{s, N.from(1n+p, Q.times2(d, Nat.double(m))), U32.sub(q, Gr.U(1n+d))} : Fl.Float.Real<1n+p>}

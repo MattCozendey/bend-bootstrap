@@ -19,6 +19,7 @@ import ./tab_nat.bend as W
 import ./tab_syms.bend as S
 import ./tab_known.bend as Kn
 import ./tab_start.bend as St
+import ../../../Shared/proofs/split.bend as By
 
 # One value more
 # --------------
@@ -96,64 +97,6 @@ def step2.mk(-F: Cd.Val -> Cd.Val -> Cd.Step, -m: Maybe<&2, Cd.Val>, -n: Maybe<&
   %Equal.sym(Maybe<&2, Cd.Val>, n, Some{z}, b) : L.StepIs(D.Step.map2(Some{y}, _, F), F(y, z))
   {==}
 
-def call.same(d: Bool, -kd: List<&2, Cd.Def>, -c: Cd.Code, -xs: Cd.Val, -v: Cd.Val, -kf: List<&2, Cd.Frame>) -> {Cd.Step.next{Cd.State{c, Cd.Val.snoc(xs, v), kf}} == Cd.Step.app(kd, d, Cd.Val.fun{d, c, xs}, v, kf) : Cd.Step}:
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def call.not(d: Bool, -kd: List<&2, Cd.Def>, -c: Cd.Code, -xs: Cd.Val, -v: Cd.Val, -kf: List<&2, Cd.Frame>) -> {Cd.Step.app(kd, Bool.not(d), Cd.Val.fun{d, c, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}:
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def app.fun(+d: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +xs: Cd.Val, i: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(Ks.Val.is_term(v)),
-  f: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), xs), m: Vk.Room(ys, Cd.Val.fun{d, c, xs})) ->
-  Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}}, l, E, vs, Cd.Val.fun{d, c, xs}, a, v, kf):
-  +kd = D.Env.defs(E)
-  +p = D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys}))
-  +n = {St.den.con(E, a, vs, v, ys, k, i) : R.Is(D.Val.den(E, Fl.Val.con{a, vs}), Cd.Val.con{v, ys})}
-  +o = {L.syms(kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), p, Kn.known.less(t, kd, v, ys), e, xs, h) : R.Is(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), e), xs)}
-  +j = {St.first.is(t, kd, vs, ys, v, g) : R.Is(D.Rho.at(D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v)}
-  (Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}, (d, ({==}, ({==}, (St.count.of(t, True{}, Fl.Val.con{Fl.Val.nil{}, vs}, g),
-    ((%call.same(d, kd, c, xs, v, kf) : L.StepIs(D.Tpl.pos.if(l, Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}, E, Fl.Val.con{a, vs}, kf), _);
-        Kn.pos.mk(l, Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Cd.Step.next{Cd.State{c, Cd.Val.snoc(xs, v), kf}}, n, St.fit.fun(l, d, v, ys, f, w), Kn.fits.fill(t, a, vs, g),
-          step2.mk(y => z => Cd.Step.next{Cd.State{c, Cd.Val.snoc(y, z), kf}}, D.Syms.den(kd, p, e), D.Rho.at(p, 0n), xs, v, o, j))),
-      (call.not(d, kd, c, xs, v, kf),
-        Kn.fits.mk(Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Most(Cd.Val.fun{d, c, xs}, v, kf), n,
-          (%Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, p, Dr.Syms.snoc(e, Dr.Sym.nam{0n})), Some{Cd.Val.snoc(xs, v)}, syms.snoc(e, Dr.Sym.nam{0n}, kd, p, xs, v, o, j)) : W.Le(Nat.add(D.Maybe.words(_, True{}), Sp.Frames.words(kf)), Most(Cd.Val.fun{d, c, xs}, v, kf));
-            most.le(W.cost(Cd.Val.snoc(xs, v)), Cd.Val.fun{d, c, xs}, v, kf, W.le.trans(W.cost(Cd.Val.snoc(xs, v)), Nat.add(W.one(v), W.cost(xs)), 4n+Nat.add(W.own(v), W.own(Cd.Val.fun{d, c, xs})), cost.snoc(xs, v),
-              W.le.trans(Nat.add(W.one(v), W.cost(xs)), Nat.add(1n+W.own(v), W.own(Cd.Val.fun{d, c, xs})), 4n+Nat.add(W.own(v), W.own(Cd.Val.fun{d, c, xs})),
-                W.le.add(W.one(v), 1n+W.own(v), W.cost(xs), W.own(Cd.Val.fun{d, c, xs}), one.le(v), W.cell.le(W.cost(xs))), W.le.more(3n, 1n+Nat.add(W.own(v), W.own(Cd.Val.fun{d, c, xs}))))))),
-          most.gives(ys, Cd.Val.fun{d, c, xs}, v, kf, m)))))))))
-
-# A def with some of its arguments
-# --------------------------------
-
-def words.con(z: Cd.Val, -n: Nat, -r: Nat, h: {S.is_nil(z) == False{} : Bool}) -> {Sp.List.words(z, n, r) == 2n+Nat.add(n, r) : Nat}:
-  match z:
-    case Cd.Val.nil{}:
-      K.ft({Sp.List.words(z, n, r) == 2n+Nat.add(n, r) : Nat}, h)
-    case Cd.Val.con{_, _}:
-      {==}
-    case Cd.Val.lab{_}:
-      {==}
-    case Cd.Val.rfl{}:
-      {==}
-    case Cd.Val.opq{}:
-      {==}
-    case Cd.Val.tup{_, _, _}:
-      {==}
-    case Cd.Val.fun{_, _, _}:
-      {==}
-    case Cd.Val.exp{_, _}:
-      {==}
-    case Cd.Val.pap{_, _, _}:
-      {==}
-
 # the words of a def on the arguments xs
 
 def args(+xs: Cd.Val) -> Nat:
@@ -193,20 +136,6 @@ def snoc.end(+d: Bool, -kd: List<&2, Cd.Def>, -p: D.Rho(), +xs: Cd.Val, +v: Cd.V
     ((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(p, 0n), Some{v}, h) : R.Is(Cd.Atom.vals.con(Some{Cd.Val.lab{Cd.Name.quan(d)}}, Cd.Atom.vals.con(_, Some{Cd.Val.nil{}})), Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}); {==}),
       ({==}, W.le.from(W.own(v), Nat.add(W.own(v), 0n), Nat.add(W.own(v), args(xs)), Equal.sym(Nat, Nat.add(W.own(v), 0n), W.own(v), W.add.zero(W.own(v))), W.le.add(W.own(v), W.own(v), 0n, args(xs), W.le.refl(W.own(v)), W.le.zero(args(xs)))))))
 
-def snoc.con(-s: Dr.Sym, -t: Dr.Sym, -kd: List<&2, Cd.Def>, -p: D.Rho(), +a: Cd.Val, +b: Cd.Val, +v: Cd.Val, i: R.Is(D.Sym.den(kd, p, s), a), h: Snoc(t, kd, p, b, v)) -> Snoc(Dr.Sym.con{s, t}, kd, p, Cd.Val.con{a, b}, v):
-  (+z, (e, (n, l))) = h
-  (Cd.Val.con{a, z}, (Vk.con.mk(D.Sym.den(kd, p, s), D.Sym.den(kd, p, t), a, z, i, e), ({==},
-    (%Equal.sym(Nat, W.own(Cd.Val.con{a, z}), 2n+Nat.add(W.own(a), W.own(z)), words.con(z, W.own(a), W.own(z), n)) : W.Le(_, 2n+Nat.add(W.own(v), args(Cd.Val.con{a, b})));
-      (%Equal.sym(Nat, args(Cd.Val.con{a, b}), 2n+Nat.add(W.own(a), args(b)), args.con(a, b)) : W.Le(2n+Nat.add(W.own(a), W.own(z)), 2n+Nat.add(W.own(v), _));
-        W.le.trans(Nat.add(W.own(a), W.own(z)), Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
-          W.le.add(W.own(a), W.own(a), W.own(z), 2n+Nat.add(W.own(v), args(b)), W.le.refl(W.own(a)), l),
-          W.le.eq(Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
-            Equal.trans(Nat, Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
-              Equal.sym(Nat, 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), two.in(W.own(a), Nat.add(W.own(v), args(b)))),
-              Equal.trans(Nat, 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), 2n+Nat.add(W.own(v), Nat.add(W.own(a), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))),
-                Equal.cong(Nat, Nat, i => 2n+i, Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(v), Nat.add(W.own(a), args(b))), W.add.swap(W.own(a), W.own(v), args(b))),
-                two.in(W.own(v), Nat.add(W.own(a), args(b))))))))))))
-
 def args.snoc(e: Dr.Sym, +d: Bool, +kd: List<&2, Cd.Def>, +p: D.Rho(), +xs: Cd.Val, +v: Cd.Val, h: R.Is(D.Sym.den(kd, p, e), xs), +g: R.Is(D.Rho.at(p, 0n), v)) -> Snoc(Dr.Args.snoc(e, d, Dr.Sym.nam{0n}), kd, p, xs, v):
   match e:
     case Dr.Sym.nam{_}:
@@ -215,77 +144,24 @@ def args.snoc(e: Dr.Sym, +d: Bool, +kd: List<&2, Cd.Def>, +p: D.Rho(), +xs: Cd.V
       snoc.end(d, kd, p, xs, v, g)
     case Dr.Sym.con{+s, +t}:
       N.cons.use(D.Sym.den(kd, p, s), D.Sym.den(kd, p, t), z => Snoc(Dr.Sym.con{s, Dr.Args.snoc(t, d, Dr.Sym.nam{0n})}, kd, p, z, v), xs, h,
-        a => b => i => j => snoc.con(s, Dr.Args.snoc(t, d, Dr.Sym.nam{0n}), kd, p, a, b, v, i, args.snoc(t, d, kd, p, b, v, j, g)))
-
-def pap.same(d: Bool, +kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -xs: Cd.Val, -v: Cd.Val, -kf: List<&2, Cd.Frame>) ->
-  {Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}), kf) == Cd.Step.app(kd, d, Cd.Val.pap{k, d, xs}, v, kf) : Cd.Step}:
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def pap.not(d: Bool, -kd: List<&2, Cd.Def>, -k: List<&2, Word(8n)>, -xs: Cd.Val, -v: Cd.Val, -kf: List<&2, Cd.Frame>) -> {Cd.Step.app(kd, Bool.not(d), Cd.Val.pap{k, d, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}:
-  match d:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def pap.words(-s: Dr.Sym, -kd: List<&2, Cd.Def>, -p: D.Rho(), +k: List<&2, Word(8n)>, +d: Bool, +xs: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: Snoc(s, kd, p, xs, v)) ->
-  W.Le(Nat.add(D.Maybe.words(D.Syms.den(kd, p, [s]), True{}), Sp.Frames.words(kf)), Most(Cd.Val.pap{k, d, xs}, v, kf)):
-  (+z, (e, (_, l))) = h
-  %Equal.sym(Maybe<&2, Cd.Val>, D.Sym.den(kd, p, s), Some{z}, e) : W.Le(Nat.add(D.Maybe.words(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), True{}), Sp.Frames.words(kf)), Most(Cd.Val.pap{k, d, xs}, v, kf))
-  most.le(W.one(z), Cd.Val.pap{k, d, xs}, v, kf, W.le.trans(W.one(z), 1n+W.own(z), 4n+Nat.add(W.own(v), args(xs)), one.le(z),
-    W.le.trans(W.own(z), 2n+Nat.add(W.own(v), args(xs)), 3n+Nat.add(W.own(v), args(xs)), l, W.le.more(1n, 2n+Nat.add(W.own(v), args(xs))))))
-
-def app.pap(+d: Bool, +c: List<&2, Word(8n)>, +e: Dr.Sym, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +xs: Cd.Val, i: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(Ks.Val.is_term(v)),
-  f: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), xs), m: Vk.Room(ys, Cd.Val.pap{c, d, xs})) ->
-  Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}}, l, E, vs, Cd.Val.pap{c, d, xs}, a, v, kf):
-  +kd = D.Env.defs(E)
-  +p = D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys}))
-  +n = {St.den.con(E, a, vs, v, ys, k, i) : R.Is(D.Val.den(E, Fl.Val.con{a, vs}), Cd.Val.con{v, ys})}
-  +o = {L.sym(kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), p, Kn.known.less(t, kd, v, ys), e, xs, h) : R.Is(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), e), xs)}
-  +j = {St.first.is(t, kd, vs, ys, v, g) : R.Is(D.Rho.at(D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v)}
-  (Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}, (d, ({==}, ({==}, (St.count.of(t, True{}, Fl.Val.con{Fl.Val.nil{}, vs}, g),
-    ((%pap.same(d, kd, c, xs, v, kf) : L.StepIs(D.Tpl.pos.if(l, Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}, E, Fl.Val.con{a, vs}, kf), _);
-        Kn.pos.mk(l, Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Cd.Step.call(Cd.Def.find(kd, c), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}), kf), n,
-          St.fit.fun(l, d, v, ys, f, w), Kn.fits.fill(t, a, vs, g),
-          step2.mk(y => z => Cd.Step.call(Cd.Def.find(kd, c), Cd.Val.append(y, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{z, Cd.Val.nil{}}}), kf), D.Sym.den(kd, p, e), D.Rho.at(p, 0n), xs, v, o, j))),
-      (pap.not(d, kd, c, xs, v, kf),
-        Kn.fits.mk(Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Most(Cd.Val.pap{c, d, xs}, v, kf), n,
-          pap.words(Dr.Args.snoc(e, d, Dr.Sym.nam{0n}), kd, p, c, d, xs, v, kf, args.snoc(e, d, kd, p, xs, v, o, j)), most.gives(ys, Cd.Val.pap{c, d, xs}, v, kf, m)))))))))
-
-# All functions
-# -------------
-
-def bool.eq(a: Bool, b: Bool, h: R.True(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}:
-  match a b:
-    case True{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-    case True{} False{}:
-      K.ff({a == b : Bool}, h)
-    case False{} True{}:
-      K.ff({a == b : Bool}, h)
+        +a => +b => i => j => {\{Tuple: +z3 => \{Tuple: e2 => \{Tuple: n => l => (Cd.Val.con{a, z3}, (Vk.con.mk(D.Sym.den(kd, p, s), D.Sym.den(kd, p, Dr.Args.snoc(t, d, Dr.Sym.nam{0n})), a, z3, i, e2), ({==}, (%Equal.sym(Nat, W.own(Cd.Val.con{a, z3}), 2n+Nat.add(W.own(a), W.own(z3)), {\{Cd.Val.nil: h2 => K.ft({Sp.List.words(Cd.Val.nil{}, W.own(a), W.own(z3)) == 2n+Nat.add(W.own(a), W.own(z3)) : Nat}, h2); \{Cd.Val.con: _ => _ => h2 => {==}; \{Cd.Val.lab: _ => h2 => {==}; \{Cd.Val.rfl: h2 => {==}; \{Cd.Val.opq: h2 => {==}; \{Cd.Val.tup: _ => _ => _ => h2 => {==}; \{Cd.Val.fun: _ => _ => _ => h2 => {==}; \{Cd.Val.exp: _ => _ => h2 => {==}; \{Cd.Val.pap: _ => _ => _ => h2 => {==}; \{}}}}}}}}}} : @z2: Cd.Val -> @h2: {S.is_nil(z2) == False{} : Bool} -> {Sp.List.words(z2, W.own(a), W.own(z3)) == 2n+Nat.add(W.own(a), W.own(z3)) : Nat}}(z3, n)) : W.Le(_, 2n+Nat.add(W.own(v), args(Cd.Val.con{a, b}))); (%Equal.sym(Nat, args(Cd.Val.con{a, b}), 2n+Nat.add(W.own(a), args(b)), args.con(a, b)) : W.Le(2n+Nat.add(W.own(a), W.own(z3)), 2n+Nat.add(W.own(v), _)); W.le.trans(Nat.add(W.own(a), W.own(z3)), Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))), W.le.add(W.own(a), W.own(a), W.own(z3), 2n+Nat.add(W.own(v), args(b)), W.le.refl(W.own(a)), l), W.le.eq(Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))), Equal.trans(Nat, Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))), Equal.sym(Nat, 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(a), 2n+Nat.add(W.own(v), args(b))), two.in(W.own(a), Nat.add(W.own(v), args(b)))), Equal.trans(Nat, 2n+Nat.add(W.own(a), Nat.add(W.own(v), args(b))), 2n+Nat.add(W.own(v), Nat.add(W.own(a), args(b))), Nat.add(W.own(v), 2n+Nat.add(W.own(a), args(b))), Equal.cong(Nat, Nat, i2 => 2n+i2, Nat.add(W.own(a), Nat.add(W.own(v), args(b))), Nat.add(W.own(v), Nat.add(W.own(a), args(b))), W.add.swap(W.own(a), W.own(v), args(b))), two.in(W.own(v), Nat.add(W.own(a), args(b)))))))))))); \{}}; \{}}; \{}} : @h3: Snoc(Dr.Args.snoc(t, d, Dr.Sym.nam{0n}), kd, p, b, v) -> Snoc(Dr.Sym.con{s, Dr.Args.snoc(t, d, Dr.Sym.nam{0n})}, kd, p, Cd.Val.con{a, b}, v)}(args.snoc(t, d, kd, p, b, v, j, g)))
 
 # d2: the dead flag that the body says, which is that of the block
 def app.def(+d2: Bool, +d: Bool, +e2: {d2 == d : Bool}, +c: List<&2, Word(8n)>, +e: Dr.Sym, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, i: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v),
-  w: R.True(Ks.Val.is_term(v)), f: R.True(D.Vals.fit(l, ys)), g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Val.map(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.pap{c, d2, z}), u), m: Vk.Room(ys, u)) ->
+  w: R.True(Ks.Val.is_term(v)), f: R.True(D.Vals.fit(l, ys)), +g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Val.map(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.pap{c, d2, z}), u), m: Vk.Room(ys, u)) ->
   Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d2, e}, t, sl}}, l, E, vs, u, a, v, kf):
   %Equal.sym(Bool, d2, d, e2) : Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, _, e}, t, sl}}, l, E, vs, u, a, v, kf)
   {S.map.use(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.pap{c, d, z}, u => Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}}, l, E, vs, u, a, v, kf), u, (%e2 : R.Is(D.Val.map(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.pap{c, _, z}), u); h),
-    xs => j => n => app.pap(d, c, e, t, sl, l, E, vs, ys, a, v, kf, xs, i, k, w, f, g, j, n)) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}}, l, E, vs, u, a, v, kf)}(m)
+    +xs => j => n => (+kd = D.Env.defs(E); +p = D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})); +n2 = {St.den.con(E, a, vs, v, ys, k, i) : R.Is(D.Val.den(E, Fl.Val.con{a, vs}), Cd.Val.con{v, ys})}; +o = {L.sym(kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), p, Kn.known.less(t, kd, v, ys), e, xs, j) : R.Is(D.Sym.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), e), xs)}; +j2 = {St.first.is(t, kd, vs, ys, v, g) : R.Is(D.Rho.at(D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v)}; (Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}, (d, ({==}, ({==}, (St.count.of(t, True{}, Fl.Val.con{Fl.Val.nil{}, vs}, g), ((%By.bool(d, d22 => {Cd.Step.call(Cd.Def.find(kd, c), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d22)}, Cd.Val.con{v, Cd.Val.nil{}}}), kf) == Cd.Step.app(kd, d22, Cd.Val.pap{c, d22, xs}, v, kf) : Cd.Step}, {==}, {==}) : L.StepIs(D.Tpl.pos.if(l, Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}, E, Fl.Val.con{a, vs}, kf), _); Kn.pos.mk(l, Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Cd.Step.call(Cd.Def.find(kd, c), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Cd.Val.nil{}}}), kf), n2, St.fit.fun(l, d, v, ys, f, w), Kn.fits.fill(t, a, vs, g), step2.mk(y => z3 => Cd.Step.call(Cd.Def.find(kd, c), Cd.Val.append(y, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{z3, Cd.Val.nil{}}}), kf), D.Sym.den(kd, p, e), D.Rho.at(p, 0n), xs, v, o, j2))), (By.bool(d, d3 => {Cd.Step.app(kd, Bool.not(d3), Cd.Val.pap{c, d3, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}, {==}, {==}), Kn.fits.mk(Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Most(Cd.Val.pap{c, d, xs}, v, kf), n2, {\{Tuple: +z2 => \{Tuple: e22 => \{Tuple: _ => l2 => (%Equal.sym(Maybe<&2, Cd.Val>, D.Sym.den(kd, p, Dr.Args.snoc(e, d, Dr.Sym.nam{0n})), Some{z2}, e22) : W.Le(Nat.add(D.Maybe.words(Cd.Atom.vals.con(_, Some{Cd.Val.nil{}}), True{}), Sp.Frames.words(kf)), Most(Cd.Val.pap{c, d, xs}, v, kf)); most.le(W.one(z2), Cd.Val.pap{c, d, xs}, v, kf, W.le.trans(W.one(z2), 1n+W.own(z2), 4n+Nat.add(W.own(v), args(xs)), one.le(z2), W.le.trans(W.own(z2), 2n+Nat.add(W.own(v), args(xs)), 3n+Nat.add(W.own(v), args(xs)), l2, W.le.more(1n, 2n+Nat.add(W.own(v), args(xs))))))); \{}}; \{}}; \{}} : @h2: Snoc(Dr.Args.snoc(e, d, Dr.Sym.nam{0n}), kd, p, xs, v) -> W.Le(Nat.add(D.Maybe.words(D.Syms.den(kd, p, [Dr.Args.snoc(e, d, Dr.Sym.nam{0n})]), True{}), Sp.Frames.words(kf)), Most(Cd.Val.pap{c, d, xs}, v, kf))}(args.snoc(e, d, kd, p, xs, v, o, j2)), most.gives(ys, Cd.Val.pap{c, d, xs}, v, kf, n))))))))))) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.pap{c, d, e}, t, sl}}, l, E, vs, u, a, v, kf)}(m)
 
 def app.body(b: Dr.Body, +d: Bool, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, i: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v), w: R.True(Ks.Val.is_term(v)),
-  f: R.True(D.Vals.fit(l, ys)), o: R.True(D.Body.takes(b, d)), g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Fun.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), d), u), m: Vk.Room(ys, u)) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf):
+  f: R.True(D.Vals.fit(l, ys)), o: R.True(D.Body.takes(b, d)), +g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Fun.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), d), u), m: Vk.Room(ys, u)) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf):
   match b:
     case Dr.Body.fun{+c, +e}:
       {S.map.use(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.fun{d, c, z}, u => Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h,
-        xs => j => n => app.fun(d, c, e, t, sl, l, E, vs, ys, a, v, kf, xs, i, k, w, f, g, j, n)) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf)}(m)
+        +xs => j => n => (+kd = D.Env.defs(E); +p = D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})); +n2 = {St.den.con(E, a, vs, v, ys, k, i) : R.Is(D.Val.den(E, Fl.Val.con{a, vs}), Cd.Val.con{v, ys})}; +o2 = {L.syms(kd, D.Tab.eval(kd, t, Con{None{}, D.Rho.of(ys)}), p, Kn.known.less(t, kd, v, ys), e, xs, j) : R.Is(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), e), xs)}; +j2 = {St.first.is(t, kd, vs, ys, v, g) : R.Is(D.Rho.at(D.Tab.eval(D.Env.defs(E), t, D.Rho.of(Cd.Val.con{v, ys})), 0n), v)}; (Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}, (d, ({==}, ({==}, (St.count.of(t, True{}, Fl.Val.con{Fl.Val.nil{}, vs}, g), ((%By.bool(d, d22 => {Cd.Step.next{Cd.State{c, Cd.Val.snoc(xs, v), kf}} == Cd.Step.app(kd, d22, Cd.Val.fun{d22, c, xs}, v, kf) : Cd.Step}, {==}, {==}) : L.StepIs(D.Tpl.pos.if(l, Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}, E, Fl.Val.con{a, vs}, kf), _); Kn.pos.mk(l, Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Cd.Step.next{Cd.State{c, Cd.Val.snoc(xs, v), kf}}, n2, St.fit.fun(l, d, v, ys, f, w), Kn.fits.fill(t, a, vs, g), step2.mk(y => z2 => Cd.Step.next{Cd.State{c, Cd.Val.snoc(y, z2), kf}}, D.Syms.den(kd, p, e), D.Rho.at(p, 0n), xs, v, o2, j2))), (By.bool(d, d3 => {Cd.Step.app(kd, Bool.not(d3), Cd.Val.fun{d3, c, xs}, v, kf) == Cd.Step.stuck{} : Cd.Step}, {==}, {==}), Kn.fits.mk(Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl, E, Fl.Val.con{a, vs}, Cd.Val.con{v, ys}, kf, Most(Cd.Val.fun{d, c, xs}, v, kf), n2, (%Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, p, Dr.Syms.snoc(e, Dr.Sym.nam{0n})), Some{Cd.Val.snoc(xs, v)}, syms.snoc(e, Dr.Sym.nam{0n}, kd, p, xs, v, o2, j2)) : W.Le(Nat.add(D.Maybe.words(_, True{}), Sp.Frames.words(kf)), Most(Cd.Val.fun{d, c, xs}, v, kf)); most.le(W.cost(Cd.Val.snoc(xs, v)), Cd.Val.fun{d, c, xs}, v, kf, W.le.trans(W.cost(Cd.Val.snoc(xs, v)), Nat.add(W.one(v), W.cost(xs)), 4n+Nat.add(W.own(v), W.own(Cd.Val.fun{d, c, xs})), cost.snoc(xs, v), W.le.trans(Nat.add(W.one(v), W.cost(xs)), Nat.add(1n+W.own(v), W.own(Cd.Val.fun{d, c, xs})), 4n+Nat.add(W.own(v), W.own(Cd.Val.fun{d, c, xs})), W.le.add(W.one(v), 1n+W.own(v), W.cost(xs), W.own(Cd.Val.fun{d, c, xs}), one.le(v), W.cell.le(W.cost(xs))), W.le.more(3n, 1n+Nat.add(W.own(v), W.own(Cd.Val.fun{d, c, xs}))))))), most.gives(ys, Cd.Val.fun{d, c, xs}, v, kf, n))))))))))) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf)}(m)
     case Dr.Body.pap{+c, +d2, +e}:
-      app.def(d2, d, bool.eq(d2, d, o), c, e, t, sl, l, E, vs, ys, a, v, kf, u, i, k, w, f, g, h, m)
+      app.def(d2, d, {\{True: \{True: h2 => {==}; \{False: h2 => K.ff({True{} == False{} : Bool}, h2); \{}}}; \{False: \{False: h2 => {==}; \{True: h2 => K.ff({False{} == True{} : Bool}, h2); \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @h2: R.True(Nt.Bool.is_eq(a2, b2)) -> {a2 == b2 : Bool}}(d2, d, o), c, e, t, sl, l, E, vs, ys, a, v, kf, u, i, k, w, f, g, h, m)
     case Dr.Body.args{_, _}:
       K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
     case Dr.Body.frs{_}:

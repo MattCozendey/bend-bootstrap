@@ -12,53 +12,10 @@ import ../../Runtime/proofs/gc_heap.bend as Hp
 def Meet(+s: Fl.Step, +t: Fl.Step, +bs: List<&2, Fl.Block>, +fs: List<&2, Fl.Frame>) -> Data:
   Gc.Alt(Hp.Ex(List<&2, Word(8n)>, j => Gc.And({s == Fl.Step.done{Fl.Val.lab{j}} : Fl.Step}, {t == Fl.Step.ret(bs, Fl.Val.lab{j}, fs) : Fl.Step})), Gc.And({s == Fl.Step.stuck{} : Fl.Step}, {t == Fl.Step.stuck{} : Fl.Step}))
 
-def meet.of(m: Maybe<Bk.Term>, +bs: List<&2, Fl.Block>, +fs: List<&2, Fl.Frame>) -> Meet(Fl.Step.min.of(m, Nil{}, Nil{}), Fl.Step.min.of(m, bs, fs), bs, fs):
-  match m:
-    case None{}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Var{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Ref{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Ann{_, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Let{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Typ{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Min{_, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.All{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Lam{_, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.App{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Sig{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Tup{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Prj{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Enu{_}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Lab{+j}}:
-      Inl{(j, ({==}, {==}))}
-    case Some{Bk.Term.Mat{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Efq{}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Eql{_, _, _}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Rfl{}}:
-      Inr{({==}, {==})}
-    case Some{Bk.Term.Rwt{_, _, _}}:
-      Inr{({==}, {==})}
-
 def meet(u: Fl.Val, v: Fl.Val, +bs: List<&2, Fl.Block>, +fs: List<&2, Fl.Frame>) -> Meet(Fl.Step.min(u, v, Nil{}, Nil{}), Fl.Step.min(u, v, bs, fs), bs, fs):
   match u v:
     case Fl.Val.lab{+i} Fl.Val.lab{+j}:
-      meet.of(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), bs, fs)
+      {\{None: Inr{({==}, {==})}; \{Some: \{Bk.Term.Var: _ => Inr{({==}, {==})}; \{Bk.Term.Ref: _ => Inr{({==}, {==})}; \{Bk.Term.Ann: _ => _ => Inr{({==}, {==})}; \{Bk.Term.Let: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Typ: _ => Inr{({==}, {==})}; \{Bk.Term.Min: _ => _ => Inr{({==}, {==})}; \{Bk.Term.All: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Lam: _ => _ => Inr{({==}, {==})}; \{Bk.Term.App: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Sig: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Tup: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Prj: _ => Inr{({==}, {==})}; \{Bk.Term.Enu: _ => Inr{({==}, {==})}; \{Bk.Term.Lab: +j2 => Inl{(j2, ({==}, {==}))}; \{Bk.Term.Mat: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Efq: Inr{({==}, {==})}; \{Bk.Term.Eql: _ => _ => _ => Inr{({==}, {==})}; \{Bk.Term.Rfl: Inr{({==}, {==})}; \{Bk.Term.Rwt: _ => _ => _ => Inr{({==}, {==})}; \{}}}}}}}}}}}}}}}}}}}}; \{}}} : @m2: Maybe<Bk.Term> -> Meet(Fl.Step.min.of(m2, Nil{}, Nil{}), Fl.Step.min.of(m2, bs, fs), bs, fs)}(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}))
     case Fl.Val.lab{_} Fl.Val.rfl{}:
       Inr{({==}, {==})}
     case Fl.Val.lab{_} Fl.Val.opq{}:

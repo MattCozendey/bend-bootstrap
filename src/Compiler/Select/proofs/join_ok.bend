@@ -14,6 +14,7 @@ import ../impl.bend as Sl
 import ./join_blocks.bend as Jb
 import ./join_jumps.bend as Jj
 import ./join_spec.bend as J
+import ../../../Shared/proofs/split.bend as By
 
 def T(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -42,10 +43,6 @@ def each.of(as: Bls(), bs: Bls(), +p: Fs.Prog, +h: Nt.Home, +u: Nat, e: Jb.Each(
       K.and.i(Fl.Block.is_at(b, f), Fs.Blocks.are_of(s, h, 1n+u), (%Jb.is.same(a, b, f, m) : T(_); K.and.l(Fl.Block.is_at(a, f), Fs.Blocks.are_of(r, h, 1n+u), n)),
         each.of(r, s, p, h, 1n+u, y, K.and.r(Fl.Block.is_at(a, f), Fs.Blocks.are_of(r, h, 1n+u), n)))
 
-def home.of(+bs: Bls(), +h: Nt.Home, +n: T(Fs.Blocks.are_of(bs, h, 0n))) -> T(Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n)):
-  +p = {Fs.Prog{Nil{}, [Fs.Part{h, bs}]} : Fs.Prog}
-  each.of(bs, Sl.Home.joined(bs), p, h, 0n, Jb.home.each(bs, p, h, n, Inl{({==}, {==})}), n)
-
 def has.same(ps: Pts(), +h: Nt.Home) -> {Fs.Parts.has(ps, h) == Fs.Parts.has(J.Parts.mid(ps), h) : Bool}:
   match ps:
     case Nil{}:
@@ -61,33 +58,8 @@ def parts.named(ps: Pts(), +n: T(Fs.Parts.are_named(ps))) -> T(Fs.Parts.are_name
       +a = Bool.not(Nt.Home.is_eq(h, Nt.Home.rt{}))
       +b = Bool.not(Fs.Parts.has(J.Parts.mid(rest), h))
       K.and.i(Bool.and(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n)), Fs.Parts.are_named(J.Parts.mid(rest)),
-        K.and.i(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n), (%has.same(rest, h) : T(Bool.and(a, Bool.not(_))); Jb.named.two(h, bs, rest, n)), home.of(bs, h, Jb.named.of(h, bs, rest, n))),
+        K.and.i(Bool.and(a, b), Fs.Blocks.are_of(Sl.Home.joined(bs), h, 0n), (%has.same(rest, h) : T(Bool.and(a, Bool.not(_))); Jb.named.two(h, bs, rest, n)), (+p = {Fs.Prog{Nil{}, [Fs.Part{h, bs}]} : Fs.Prog}; each.of(bs, Sl.Home.joined(bs), p, h, 0n, Jb.home.each(bs, p, h, Jb.named.of(h, bs, rest, n), Inl{({==}, {==})}), Jb.named.of(h, bs, rest, n)))),
         parts.named(rest, Jb.named.rest(h, bs, rest, n)))
-
-# Jumps
-# -----
-
-def takes.join(b: Fl.Block, +h: Nt.Home, +all: Bls(), +n: Nat) -> {Fs.Block.takes(Some{b}, n) == Fs.Block.takes(Some{Sl.Block.join(b, h, all)}, n) : Bool}:
-  match b:
-    case Fl.Block{_, Fl.Way.run{}, _, _}:
-      {==}
-    case Fl.Block{_, Fl.Way.fun{_}, _, _}:
-      {==}
-    case Fl.Block{_, Fl.Way.exp{}, _, _}:
-      {==}
-    case Fl.Block{_, Fl.Way.frame{}, _, _}:
-      {==}
-
-def takes.one(+p: Fs.Prog, +a: Fl.Block, +b: Fl.Block, +n: Nat, h: J.Becomes(p, a, b)) -> {Fs.Block.takes(Some{a}, n) == Fs.Block.takes(Some{b}, n) : Bool}:
-  match h:
-    case Inl{e}:
-      Equal.cong(Fl.Block, Bool, x => Fs.Block.takes(Some{x}, n), a, b, e)
-    case Inr{w}:
-      (+g, w1) = w
-      (+all, w2) = w1
-      (_, e) = w2
-      %e : {Fs.Block.takes(Some{a}, n) == Fs.Block.takes(Some{_}, n) : Bool}
-      takes.join(a, g, all, n)
 
 def takes.pair(a: Maybe<&2, Fl.Block>, b: Maybe<&2, Fl.Block>, +p: Fs.Prog, +n: Nat, h: J.Pairs(p, a, b)) -> {Fs.Block.takes(a, n) == Fs.Block.takes(b, n) : Bool}:
   match a b:
@@ -98,7 +70,15 @@ def takes.pair(a: Maybe<&2, Fl.Block>, b: Maybe<&2, Fl.Block>, +p: Fs.Prog, +n: 
     case Some{_} None{}:
       Empty.absurd({Fs.Block.takes(a, n) == Fs.Block.takes(b, n) : Bool}, h)
     case Some{+x} Some{+y}:
-      takes.one(p, x, y, n, h)
+      match h:
+        case Inl{e}:
+          Equal.cong(Fl.Block, Bool, x2 => Fs.Block.takes(Some{x2}, n), x, y, e)
+        case Inr{w}:
+          (+g, w1) = w
+          (+all, w2) = w1
+          (_, e) = w2
+          %e : {Fs.Block.takes(Some{x}, n) == Fs.Block.takes(Some{_}, n) : Bool}
+          {\{Fl.Block: _ => \{Fl.Way.run: _ => _ => {==}; \{Fl.Way.fun: _ => _ => _ => {==}; \{Fl.Way.exp: _ => _ => {==}; \{Fl.Way.frame: _ => _ => {==}; \{}}}}}; \{}} : @b2: Fl.Block -> {Fs.Block.takes(Some{b2}, n) == Fs.Block.takes(Some{Sl.Block.join(b2, g, all)}, n) : Bool}}(x)
 
 def takes(+p: Fs.Prog, +A: Bls(), +B: Bls(), +e: Jb.Each(p, A, B), +f: Nt.Fn, +n: Nat) -> {Fs.Block.takes(Fl.Block.find(A, f), n) == Fs.Block.takes(Fl.Block.find(B, f), n) : Bool}:
   takes.pair(Fl.Block.find(A, f), Fl.Block.find(B, f), p, n, Jb.pairs(A, B, p, f, e))
@@ -156,11 +136,6 @@ def move(c: Fl.Code, +p: Fs.Prog, +A: Bls(), +B: Bls(), +e: Jb.Each(p, A, B), +w
     case Fl.Code.stuck{}:
       {==}
 
-def move.block(b: Fl.Block, +p: Fs.Prog, +A: Bls(), +B: Bls(), +e: Jb.Each(p, A, B), w: T(Fs.Block.jumps(b, A))) -> T(Fs.Block.jumps(b, B)):
-  match b:
-    case Fl.Block{_, _, _, +c}:
-      move(c, p, A, B, e, w)
-
 def move.all(bs: Bls(), +p: Fs.Prog, +A: Bls(), +B: Bls(), +e: Jb.Each(p, A, B), +w: T(Fs.Blocks.are_ok(bs, A))) -> T(Fs.Blocks.are_ok(bs, B)):
   match bs:
     case Nil{}:
@@ -168,7 +143,7 @@ def move.all(bs: Bls(), +p: Fs.Prog, +A: Bls(), +B: Bls(), +e: Jb.Each(p, A, B),
     case Con{+b, +rest}:
       +f = Fl.Block.fits(b, Fs.Room.most())
       +o = K.and.l(Fs.Block.is_ok(b, A), Fs.Blocks.are_ok(rest, A), w)
-      K.and.i(Fs.Block.is_ok(b, B), Fs.Blocks.are_ok(rest, B), K.and.i(f, Fs.Block.jumps(b, B), K.and.l(f, Fs.Block.jumps(b, A), o), move.block(b, p, A, B, e, K.and.r(f, Fs.Block.jumps(b, A), o))),
+      K.and.i(Fs.Block.is_ok(b, B), Fs.Blocks.are_ok(rest, B), K.and.i(f, Fs.Block.jumps(b, B), K.and.l(f, Fs.Block.jumps(b, A), o), {\{Fl.Block: _ => _ => _ => +c => w2 => move(c, p, A, B, e, w2); \{}} : @b2: Fl.Block -> @w2: T(Fs.Block.jumps(b2, A)) -> T(Fs.Block.jumps(b2, B))}(b, K.and.r(f, Fs.Block.jumps(b, A), o))),
         move.all(rest, p, A, B, e, K.and.r(Fs.Block.is_ok(b, A), Fs.Blocks.are_ok(rest, A), w)))
 
 # Joined homes
@@ -193,23 +168,8 @@ def join.go(bs: Bls(), +h: Nt.Home, +all: Bls(), +B: Bls(), +g: Jj.All(all, B), 
         K.and.i(Fl.Block.fits(b2, Fs.Room.most()), Fs.Block.jumps(b2, B), Fs.a_block_fits_in_more(b2, Sl.Join.room(), Fs.Room.most(), K.and.l(Fl.Block.fits(b2, Sl.Join.room()), Sl.Blocks.fit(r2), f), {==}), Jj.block(b, h, all, B, g, x)),
         join.go(rest, h, all, B, g, y, K.and.r(Fl.Block.fits(b2, Sl.Join.room()), Sl.Blocks.fit(r2), f)))
 
-def joined.if(z: Bool, +bs: Bls(), +B: Bls(), +h: Nt.Home, +w: T(Fs.Blocks.are_ok(bs, B)), +f: {Sl.Blocks.fit(Sl.Blocks.join.go(bs, h, bs)) == z : Bool}) -> T(Fs.Blocks.are_ok(Sl.Joined.if(z, Sl.Blocks.join.go(bs, h, bs), bs), B)):
-  match z:
-    case True{}:
-      +a = ok.jumps(bs, B, w)
-      join.go(bs, h, bs, B, a, a, f)
-    case False{}:
-      w
-
-def open.if(o: Bool, +bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(bs, B))) -> T(Fs.Blocks.are_ok(Sl.Open.blocks(o, bs), B)):
-  match o:
-    case True{}:
-      joined.if(Sl.Blocks.fit(Sl.Blocks.join(bs)), bs, B, Sl.Blocks.home(bs), w, {==})
-    case False{}:
-      w
-
 def home.ok(+bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(bs, B))) -> T(Fs.Blocks.are_ok(Sl.Home.joined(bs), B)):
-  open.if(Sl.Blocks.are_open(bs), bs, B, w)
+  By.bool(Sl.Blocks.are_open(bs), o => T(Fs.Blocks.are_ok(Sl.Open.blocks(o, bs), B)), By.bool(Sl.Blocks.fit(Sl.Blocks.join(bs)), z => @+f: {Sl.Blocks.fit(Sl.Blocks.join.go(bs, Sl.Blocks.home(bs), bs)) == z : Bool} -> T(Fs.Blocks.are_ok(Sl.Joined.if(z, Sl.Blocks.join.go(bs, Sl.Blocks.home(bs), bs), bs), B)), +f => (+a = ok.jumps(bs, B, w); join.go(bs, Sl.Blocks.home(bs), bs, B, a, a, f)), +f => w)({==}), w)
 
 def app.l(as: Bls(), +bs: Bls(), +B: Bls(), +w: T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, as, bs), B))) -> T(Fs.Blocks.are_ok(as, B)):
   match as:
@@ -276,9 +236,6 @@ def le.refl(+a: Nat) -> Le(a, a):
 
 def le.trans(+a: Nat, +b: Nat, +c: Nat, h: Le(a, b), g: Le(b, c)) -> Le(a, c):
   K.le.trans(a, b, c, h, g)
-
-def asks(+b: Fl.Block, +m: U32, h: T(Fl.Block.fits(b, m))) -> Le(Fs.Block.room(b), U32.to_nat(m)):
-  Fs.a_block_asks_for_what_it_fits_in(b, m, h)
 
 def max.l(a: Nat, b: Nat) -> Le(a, Nat.max(a, b)):
   match a b:
@@ -347,25 +304,11 @@ def low.fit(bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +f: T(Sl.
     case Nil{}:
       K.le.of_zero(m)
     case Con{+b, +r}:
-      max.le(Fs.Block.room(b), Fs.Blocks.room(r), m, le.trans(Fs.Block.room(b), U32.to_nat(Sl.Join.room()), m, asks(b, Sl.Join.room(), K.and.l(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(r), f)), l),
+      max.le(Fs.Block.room(b), Fs.Blocks.room(r), m, le.trans(Fs.Block.room(b), U32.to_nat(Sl.Join.room()), m, Fs.a_block_asks_for_what_it_fits_in(b, Sl.Join.room(), K.and.l(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(r), f)), l),
         low.fit(r, m, l, K.and.r(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(r), f)))
 
-def low.if(z: Bool, +js: Bls(), +bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +f: {Sl.Blocks.fit(js) == z : Bool}, w: Low(bs, m)) -> Low(Sl.Joined.if(z, js, bs), m):
-  match z:
-    case True{}:
-      low.fit(js, m, l, f)
-    case False{}:
-      w
-
-def low.open(o: Bool, +bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), w: Low(bs, m)) -> Low(Sl.Open.blocks(o, bs), m):
-  match o:
-    case True{}:
-      low.if(Sl.Blocks.fit(Sl.Blocks.join(bs)), Sl.Blocks.join(bs), bs, m, l, {==}, w)
-    case False{}:
-      w
-
-def low.home(+bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), w: Low(bs, m)) -> Low(Sl.Home.joined(bs), m):
-  low.open(Sl.Blocks.are_open(bs), bs, m, l, w)
+def low.home(+bs: Bls(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low(bs, m)) -> Low(Sl.Home.joined(bs), m):
+  By.bool(Sl.Blocks.are_open(bs), o => Low(Sl.Open.blocks(o, bs), m), By.bool.of(Sl.Blocks.fit(Sl.Blocks.join(bs)), z => Low(Sl.Joined.if(z, Sl.Blocks.join(bs), bs), m), +f => low.fit(Sl.Blocks.join(bs), m, l, f), +f => w), w)
 
 def low.parts(ps: Pts(), +m: Nat, +l: Le(U32.to_nat(Sl.Join.room()), m), +w: Low(Fs.Parts.blocks(ps), m)) -> Low(Fs.Parts.blocks(J.Parts.mid(ps)), m):
   match ps:

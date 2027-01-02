@@ -10,6 +10,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Shared/proofs/kit.bend as K
 import ../../Names/proof.bend as Np
 import ../../../Shared/proofs/lin.bend as L
+import ../../../Shared/proofs/split.bend as By
 
 def Key() -> Data:
   List<&2, Word(8n)>
@@ -38,15 +39,8 @@ def Sub(ys: Keys(), +xs: Keys()) -> Data:
     case Con{+y, rest}:
       K.P2(In(xs, y), Sub(rest, xs))
 
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def in.more(+x: Key(), +xs: Keys(), +k: Key(), h: In(xs, k)) -> In(Con{x, xs}, k):
-  or.r(Sd.Name.is_eq(x, k), has(xs, k), h)
+  By.bool(Sd.Name.is_eq(x, k), a => {Bool.or(a, has(xs, k)) == True{} : Bool}, {==}, h)
 
 def in.first(+x: Key(), -xs: Keys()) -> In(Con{x, xs}, x):
   %Equal.sym(Bool, Sd.Name.is_eq(x, x), True{}, Np.name.refl(x)) : {Bool.or(_, has(xs, x)) == True{} : Bool}

@@ -18,6 +18,7 @@ import ./few_names.bend as N
 import ./few_select.bend as S
 import ./few_flat.bend as F
 import ./few_code.bend as C
+import ../../../Shared/proofs/split.bend as By
 
 # Lists of blocks
 # ---------------
@@ -54,12 +55,6 @@ def rev.len(bs: C.Bks(), +r: C.Bks()) -> {C.Len(Fa.Blocks.rev(bs, r)) == Nat.add
     case Con{+b, +rest}:
       Equal.trans(Nat, C.Len(Fa.Blocks.rev(rest, Con{b, r})), Nat.add(C.Len(rest), 1n+C.Len(r)), 1n+Nat.add(C.Len(rest), C.Len(r)), rev.len(rest, Con{b, r}), K.add.succ(C.Len(rest), C.Len(r)))
 
-def blocks.len(+then: C.Bks(), +bs: C.Bks(), +j: Nat, +m: Nat, g: {Nat.is_le(C.Len(then), j) == True{} : Bool}, h: {Nat.is_le(C.Len(bs), m) == True{} : Bool}) -> {Nat.is_le(C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(j, m)) == True{} : Bool}:
-  %Equal.sym(Nat, C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(C.Len(then), C.Len(Fa.Blocks.rev(bs, Nil{}))), app.len(then, Fa.Blocks.rev(bs, Nil{}))) : {Nat.is_le(_, Nat.add(j, m)) == True{} : Bool}
-  %Equal.sym(Nat, C.Len(Fa.Blocks.rev(bs, Nil{})), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}
-  %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}
-  L.le.sum(C.Len(then), j, C.Len(bs), m, g, h)
-
 # the first block of a code, those of then, and those of the code
 def blocks(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: C.Bks(), -xs: N.Keys(), +m: Nat, +j: Nat, h: C.Flat.only(r, xs, m), g: C.Few(then, xs, j)) -> C.Few(Fa.Flat.blocks(r, f, n, then), xs, 1n+Nat.add(j, m)):
   match r:
@@ -67,7 +62,7 @@ def blocks(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: C.Bks(), -xs: N.Keys(), +m: Na
       (hc, i) = h
       (ib, il) = i
       (gt, gl) = g
-      ((hc, app.only(then, Fa.Blocks.rev(bs, Nil{}), xs, gt, rev.only(bs, Nil{}, xs, ib, Unit{}))), blocks.len(then, bs, j, m, gl, il))
+      ((hc, app.only(then, Fa.Blocks.rev(bs, Nil{}), xs, gt, rev.only(bs, Nil{}, xs, ib, Unit{}))), (%Equal.sym(Nat, C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(C.Len(then), C.Len(Fa.Blocks.rev(bs, Nil{}))), app.len(then, Fa.Blocks.rev(bs, Nil{}))) : {Nat.is_le(_, Nat.add(j, m)) == True{} : Bool}; %Equal.sym(Nat, C.Len(Fa.Blocks.rev(bs, Nil{})), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}; %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}; L.le.sum(C.Len(then), j, C.Len(bs), m, gl, il)))
 
 # Arguments
 # ---------
@@ -135,22 +130,12 @@ def zip(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, -xs: N.Keys(), h: Quans(ds, x
 def args.code(+k: N.Key(), +ds: List<&2, Bool>, +as: List<&2, Fl.Atom>, +n: Nat, -xs: N.Keys(), h: Quans(ds, xs), g: S.Atoms.only(as, xs)) -> S.Code.only(Fa.Args.code(k, ds, as, n), xs):
   F.list(Fa.Args.zip(ds, as), n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, xs, zip(ds, as, xs, h, g), +p => +m => y => (Unit{}, (y, Unit{})))
 
-# The value of a function
-# -----------------------
-
-def val.code(last: Bool, +k: N.Key(), +i: Nat, +all: List<&2, Bool>, -xs: N.Keys(), h: Quans(all, xs)) -> S.Code.only(Fa.Val.code(last, k, i, all), xs):
-  match last:
-    case True{}:
-      (Unit{}, vals(i, xs))
-    case False{}:
-      args.code(k, all, Fa.Vals.atoms(i), 1n+i, xs, h, vals(i, xs))
-
 def value.only(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>, -xs: N.Keys(), +h: Quans(all, xs)) -> S.Blocks.only(Fa.Vals.blocks(ds, k, i, all), xs):
   match ds:
     case Nil{}:
       Unit{}
     case Con{_, +rest}:
-      (val.code(Fa.Bools.is_nil(rest), k, i, all, xs, h), value.only(rest, k, 1n+i, all, xs, h))
+      (By.bool(Fa.Bools.is_nil(rest), last => S.Code.only(Fa.Val.code(last, k, i, all), xs), (Unit{}, vals(i, xs)), args.code(k, all, Fa.Vals.atoms(i), 1n+i, xs, h, vals(i, xs))), value.only(rest, k, 1n+i, all, xs, h))
 
 def value.len(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>) -> {C.Len(Fa.Vals.blocks(ds, k, i, all)) == List.length(&2, Bool, ds) : Nat}:
   match ds:

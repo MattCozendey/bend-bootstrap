@@ -65,13 +65,10 @@ def T.sign(n: Nat, p: Bool & Word(n)) -> Bk.Term:
 def one(-k: List<&2, Word(8n)>, +a: Bk.Term, h: C.Pl(a)) -> C.Pl(Pg.Program.ctor(k, [a])):
   K.and.i(C.plain(a), True{}, h, {==})
 
-def three(-k: List<&2, Word(8n)>, +a: Bk.Term, +b: Bk.Term, +c: Bk.Term, h: C.Pl(a), g: C.Pl(b), i: C.Pl(c)) -> C.Pl(Pg.Program.ctor(k, [a, b, c])):
-  K.and.i(C.plain(a), Bool.and(C.plain(b), Bool.and(C.plain(c), True{})), h, K.and.i(C.plain(b), Bool.and(C.plain(c), True{}), g, K.and.i(C.plain(c), True{}, i, {==})))
-
 def real(+w: Nat, x: Fl.Float.Real<w>) -> C.Pl(T.real(w, x)):
   match x:
     case Fl.Float.Real{+s, +g, +q}:
-      three(Pm.Name.fl_real(), Sp.T.bool(s), Sp.T.word(w, g), Sp.T.u32(q), P.bool(s), P.word(w, g), P.u32(q))
+      K.and.i(C.plain(Sp.T.bool(s)), Bool.and(C.plain(Sp.T.word(w, g)), Bool.and(C.plain(Sp.T.u32(q)), True{})), P.bool(s), K.and.i(C.plain(Sp.T.word(w, g)), Bool.and(C.plain(Sp.T.u32(q)), True{}), P.word(w, g), K.and.i(C.plain(Sp.T.u32(q)), True{}, P.u32(q), {==})))
 
 def class(+w: Nat, c: Fl.Float.Class<w>) -> C.Pl(T.class(w, c)):
   match c:

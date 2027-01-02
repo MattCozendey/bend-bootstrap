@@ -19,6 +19,7 @@ import ./val_kit.bend as K
 import ./val_fields.bend as F
 import ./val_den.bend as V
 import ./val_norm.bend as M
+import ../../../Shared/proofs/split.bend as By
 
 # Inequalities
 # ------------
@@ -74,12 +75,6 @@ def S.num.words(n):
   %Equal.sym(Nat, Nat.mul(4n, n), Nat.double(Nat.double(n)), four(n)) : Le(_, 2n+Nat.double(Nat.double(n)))
   +m = Nat.double(Nat.double(n))
   Q.le.succ(m, 1n+m, Q.le.succ(m, m, Q.le.refl(m)))
-
-# the units of a Nat are few
-def nat.le(+n: Nat) -> Le(n, Sp.Val.words(D.K.nat(n), False{})):
-  %Equal.sym(Nat, Sp.Val.words(D.K.nat(n), False{}), 2n+Nat.double(Nat.double(n)), nat.size(n)) : Le(n, _)
-  +m = Nat.double(Nat.double(n))
-  Q.le.succ(n, 1n+m, Q.le.succ(n, m, Q.le.trans(n, Nat.double(n), m, double.le(n), double.le(Nat.double(n)))))
 
 # Cells
 # -----
@@ -274,42 +269,11 @@ def thrice(-A: Data, +p: A) -> R.P3(A, A, A):
 def small.none(+x: Cd.Val) -> R.P3(Le(0n, Sp.Val.words(x, False{})), Le(0n, Sp.Val.words(x, True{})), Le(0n, D.Held.size(x))):
   (Q.le.of_zero(Sp.Val.words(x, False{})), Q.le.of_zero(Sp.Val.words(x, True{})), Q.le.of_zero(D.Held.size(x)))
 
-def nat.words.le(fits: Bool, +n: Nat) -> Le(Fs.Nat.words(fits, n), n):
-  match fits:
-    case True{}:
-      Q.le.of_zero(n)
-    case False{}:
-      Q.le.refl(n)
-
-def nat.small(n: Nat) -> Small(Fl.Val.nat{n}, D.K.nat(n)):
-  match n:
-    case 0n:
-      ({==}, {==}, {==})
-    case 1n+(+p):
-      +w = Fs.Nat.words(Nt.Nat.fits(1n+p), 1n+p)
-      thrice(Le(w, Sp.Val.words(D.K.nat(1n+p), False{})), Q.le.trans(w, 1n+p, Sp.Val.words(D.K.nat(1n+p), False{}), nat.words.le(Nt.Nat.fits(1n+p), 1n+p), nat.le(1n+p)))
-
 # the cell of a function or a thunk with the values vs, which are ys
 def cell.le(+vs: Fl.Val, +ys: Cd.Val, +x: Cd.Val, p: Small(vs, ys), r: K.Room(ys, x)) -> Le(Fs.Held.words(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Sp.Val.words(x, False{})):
   +n = Fl.Val.length(vs)
   +w = Fs.Val.words(vs, True{})
   Q.le.trans(Fs.Held.words(n, w), Sp.Cell.words(D.Held.size(ys)), Sp.Val.words(x, False{}), held.le(n, w, D.Held.size(ys), small.cell(vs, ys, p)), r)
-
-# a constructor with the fields vs, which are ys
-def fields.le(+vs: Fl.Val, +ys: Cd.Val, p: Small(vs, ys), t: R.True(Ks.Val.are_terms(ys))) -> Le(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), 2n+Sp.Val.words(D.K.row(ys), False{})):
-  +n = Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{}))
-  +m = Sp.Val.words(D.K.row(ys), False{})
-  Q.le.succ(n, 1n+m, Q.le.succ(n, m, Q.le.trans(n, D.Held.size(ys), m, small.cell(vs, ys, p), row.size(ys, t))))
-
-# a list: its first value is y, the others are z
-def con.small(+a: Fl.Val, +b: Fl.Val, +E: D.Env, +y: Cd.Val, +z: Cd.Val, +j: S.Is(E, b, z), +p: Small(a, y), +q: Small(b, z)) -> Small(Fl.Val.con{a, b}, Cd.Val.con{y, z}):
-  +n = Fs.Val.words(a, False{})
-  +m = Sp.Val.words(y, False{})
-  +l = Fl.Val.length(b)
-  +r = Fs.Val.words(b, True{})
-  +h = {small.one(a, y, p) : Le(n, m)}
-  (list.le(b, E, z, j, n, m, Fs.Val.words(b, False{}), Sp.Val.words(z, False{}), h, small.one(b, z, q)), entry.le(y, n, r, Sp.Val.words(z, True{}), h, small.list(b, z, q)),
-    (%Equal.sym(Nat, Nat.add(l, Nat.add(n, r)), Nat.add(n, Nat.add(l, r)), Q.add.swap(n, l, r)) : Le(_, Nat.add(m, D.Held.size(z))); le.sum(n, Nat.add(l, r), m, D.Held.size(z), h, small.cell(b, z, q))))
 
 def small(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> Small(v, x):
   match v:
@@ -328,7 +292,7 @@ def small(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> Small(v, x):
     case Fl.Val.odd{_}:
       small.none(x)
     case Fl.Val.nat{+n}:
-      K.is.use(D.K.nat(n), z => Small(v, z), x, h, nat.small(n))
+      K.is.use(D.K.nat(n), z => Small(v, z), x, h, By.nat(n, n2 => Small(Fl.Val.nat{n2}, D.K.nat(n2)), ({==}, {==}, {==}), +p => (+w = Fs.Nat.words(Nt.Nat.fits(1n+p), 1n+p); thrice(Le(w, Sp.Val.words(D.K.nat(1n+p), False{})), Q.le.trans(w, 1n+p, Sp.Val.words(D.K.nat(1n+p), False{}), By.bool(Nt.Nat.fits(1n+p), fits => Le(Fs.Nat.words(fits, 1n+p), 1n+p), Q.le.of_zero(1n+p), Q.le.refl(1n+p)), (%Equal.sym(Nat, Sp.Val.words(D.K.nat(1n+p), False{}), 2n+Nat.double(Nat.double(1n+p)), nat.size(1n+p)) : Le(1n+p, _); +m = Nat.double(Nat.double(1n+p)); Q.le.succ(1n+p, 1n+m, Q.le.succ(1n+p, m, Q.le.trans(1n+p, Nat.double(1n+p), m, double.le(1n+p), double.le(Nat.double(1n+p)))))))))))
     case Fl.Val.tup{+q, +a, +b}:
       K.pair.use(q, D.Val.den(E, a), D.Val.den(E, b), z => Small(v, z), x, h, +y => +z => i => j => t =>
         thrice(Le(Nat.add(Fs.Val.words(a, False{}), Fs.Val.words(b, False{})), Nat.add(Sp.Val.words(y, False{}), Sp.Val.words(z, False{}))),
@@ -336,7 +300,7 @@ def small(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> Small(v, x):
     case Fl.Val.ctor{+k, +vs}:
       K.ctor.use(k, D.Val.den(E, vs), z => Small(Fl.Val.ctor{k, vs}, z), x, h, +ys => i => +t =>
         thrice(Le(Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})), 2n+Sp.Val.words(D.K.row(ys), False{})),
-          fields.le(vs, ys, small(vs, E, ys, i), t)))
+          (+n3 = Nat.add(Fl.Val.length(vs), Fs.Val.words(vs, True{})); +m2 = Sp.Val.words(D.K.row(ys), False{}); Q.le.succ(n3, 1n+m2, Q.le.succ(n3, m2, Q.le.trans(n3, D.Held.size(ys), m2, small.cell(vs, ys, small(vs, E, ys, i)), row.size(ys, t)))))))
     case Fl.Val.fun{+f, +vs}:
       V.fun.parts(E, f, vs, z => Small(v, z), x, h,
         +ys => i => +d => +c => +xs => r => thrice(Le(Fs.Held.words(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Sp.Val.words(Cd.Val.fun{d, c, xs}, False{})), cell.le(vs, ys, Cd.Val.fun{d, c, xs}, small(vs, E, ys, i), r)),
@@ -345,7 +309,7 @@ def small(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> Small(v, x):
       V.exp.parts(E, f, vs, z => Small(v, z), x, h,
         +ys => i => +c => +xs => r => thrice(Le(Fs.Held.words(Fl.Val.length(vs), Fs.Val.words(vs, True{})), Sp.Val.words(Cd.Val.exp{c, xs}, False{})), cell.le(vs, ys, Cd.Val.exp{c, xs}, small(vs, E, ys, i), r)))
     case Fl.Val.con{+a, +b}:
-      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => Small(v, z), x, h, +y => +z => i => +j => con.small(a, b, E, y, z, j, small(a, E, y, i), small(b, E, z, j)))
+      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => Small(v, z), x, h, +y => +z => i => +j => (+n4 = Fs.Val.words(a, False{}); +m3 = Sp.Val.words(y, False{}); +l = Fl.Val.length(b); +r2 = Fs.Val.words(b, True{}); +h2 = {small.one(a, y, small(a, E, y, i)) : Le(n4, m3)}; (list.le(b, E, z, j, n4, m3, Fs.Val.words(b, False{}), Sp.Val.words(z, False{}), h2, small.one(b, z, small(b, E, z, j))), entry.le(y, n4, r2, Sp.Val.words(z, True{}), h2, small.list(b, z, small(b, E, z, j))), (%Equal.sym(Nat, Nat.add(l, Nat.add(n4, r2)), Nat.add(n4, Nat.add(l, r2)), Q.add.swap(n4, l, r2)) : Le(_, Nat.add(m3, D.Held.size(z))); le.sum(n4, Nat.add(l, r2), m3, D.Held.size(z), h2, small.cell(b, z, small(b, E, z, j)))))))
 
 def S.val.words(E, v, x, h):
   small.one(v, x, small(v, E, x, h))
@@ -370,14 +334,6 @@ def frames.when(ok: Bool, -v: Unit -> Maybe<&2, Frames()>, -G: Type, -gs: Frames
     case False{}:
       K.none.some(Frames(), G, gs, h)
 
-def frames.holds(v: Maybe<&2, Frames()>, +ys: Cd.Val, +fs: Frames(), -gs: Frames(), h: {D.Holds.frames(v, ys, fs) == Some{gs} : Maybe<&2, Frames()>}) -> FrameRoom(ys, fs, gs):
-  match v:
-    case Some{+hs}:
-      frames.when(Nat.is_le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(fs)), Sp.Frames.words(hs)), u => v, FrameRoom(ys, fs, gs), gs, h,
-        t => e => (%K.some.inj(Frames(), hs, gs, e) : FrameRoom(ys, fs, _); t))
-    case None{}:
-      K.none.some(Frames(), FrameRoom(ys, fs, gs), gs, h)
-
 # a frame of Flow with the template t and the values vs, which are m in K, on the
 # frames n
 def frame.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val, m: Maybe<&2, Cd.Val>, n: Maybe<&2, Frames()>, -G: Type, -gs: Frames(), h: {D.Frame.den(t, kd, l, vs, m, n) == Some{gs} : Maybe<&2, Frames()>},
@@ -386,7 +342,7 @@ def frame.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Va
     case Some{Dr.Tpl{Fl.Way.frame{}, +b, +t2, _}} Some{+ys} Some{+fs}:
       frames.when(Bool.and(D.Vals.fit(l, ys), D.Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})),
         u => D.Holds.frames(D.Frame.den.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), fs), ys, fs), G, gs, h,
-        a => e => f(ys, {==}, fs, {==}, frames.holds(D.Frame.den.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), fs), ys, fs, gs, e)))
+        a => e => f(ys, {==}, fs, {==}, By.maybe(Frames(), D.Frame.den.body(b, kd, D.Tab.eval(kd, t2, Con{None{}, D.Rho.of(ys)}), fs), v => @h2: {D.Holds.frames(v, ys, fs) == Some{gs} : Maybe<&2, Frames()>} -> FrameRoom(ys, fs, gs), h2 => K.none.some(Frames(), FrameRoom(ys, fs, gs), gs, h2), +hs => h2 => frames.when(Nat.is_le(2n+Nat.add(D.Held.size(ys), Sp.Frames.words(fs)), Sp.Frames.words(hs)), u2 => Some{hs}, FrameRoom(ys, fs, gs), gs, h2, t3 => e2 => (%K.some.inj(Frames(), hs, gs, e2) : FrameRoom(ys, fs, _); t3)))(e)))
     case Some{Dr.Tpl{Fl.Way.frame{}, _, _, _}} Some{_} None{}:
       K.none.some(Frames(), G, gs, h)
     case Some{Dr.Tpl{Fl.Way.frame{}, _, _, _}} None{} _:

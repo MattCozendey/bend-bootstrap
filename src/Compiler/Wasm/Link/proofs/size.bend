@@ -115,19 +115,12 @@ def Room(+n: Nat, +r: Bs(), s: Bs()) -> Data:
 def room.one(+x: C.As, +n: Nat, +r: Bs(), +s: Bs(), h: Room(n, r, s)) -> Room(n, r, C.As.bytes([x], s)):
   K.le.trans(Nat.add(Nat.double(n), F.len(r)), F.len(s), F.len(C.As.bytes([x], s)), h, one(x, s))
 
-def room.set(+i: U32, +n: Nat, +r: Bs(), +s: Bs(), h: Room(n, r, s)) -> Room(1n+n, r, C.As.bytes([C.As.set{i}], s)):
-  K.le.trans(1n+Nat.add(Nat.double(n), F.len(r)), 1n+F.len(s), F.len(L.Uleb(i, s)), h, It.more.uleb(i, s))
-
 def room.put(-b: U32, +n: Nat, +r: Bs(), +s: Bs(), h: Room(n, r, s)) -> Room(n, r, U321.Put(b, s)):
   K.le.succ(Nat.add(Nat.double(n), F.len(r)), F.len(s), h)
 
-def sum(+a: Nat, +b: Nat, +c: Nat) -> {Nat.add(Nat.double(Nat.add(a, b)), c) == Nat.add(Nat.double(a), Nat.add(Nat.double(b), c)) : Nat}:
-  %Equal.sym(Nat, Nat.double(Nat.add(a, b)), Nat.add(Nat.double(a), Nat.double(b)), Dou.double.add(a, b)) : {Nat.add(_, c) == Nat.add(Nat.double(a), Nat.add(Nat.double(b), c)) : Nat}
-  K.add.assoc(Nat.double(a), Nat.double(b), c)
-
 # a sets before what has b sets before r
 def room.sum(+a: Nat, +b: Nat, +r: Bs(), +s: Bs(), +u: Bs(), h: Room(a, s, u), g: Room(b, r, s)) -> Room(Nat.add(a, b), r, u):
-  %Equal.sym(Nat, Nat.add(Nat.double(Nat.add(a, b)), F.len(r)), Nat.add(Nat.double(a), Nat.add(Nat.double(b), F.len(r))), sum(a, b, F.len(r))) : {Nat.is_le(_, F.len(u)) == True{} : Bool}
+  %Equal.sym(Nat, Nat.add(Nat.double(Nat.add(a, b)), F.len(r)), Nat.add(Nat.double(a), Nat.add(Nat.double(b), F.len(r))), (%Equal.sym(Nat, Nat.double(Nat.add(a, b)), Nat.add(Nat.double(a), Nat.double(b)), Dou.double.add(a, b)) : {Nat.add(_, F.len(r)) == Nat.add(Nat.double(a), Nat.add(Nat.double(b), F.len(r))) : Nat}; K.add.assoc(Nat.double(a), Nat.double(b), F.len(r)))) : {Nat.is_le(_, F.len(u)) == True{} : Bool}
   K.le.trans(Nat.add(Nat.double(a), Nat.add(Nat.double(b), F.len(r))), Nat.add(Nat.double(a), F.len(s)), F.len(u), K.le.mono(Nat.double(a), Nat.add(Nat.double(b), F.len(r)), F.len(s), g), h)
 
 # each set of a local takes two bytes or more
@@ -154,7 +147,7 @@ def sets(xs: List<&2, Em.Instr>, +n: Nu.Nums, +r: Bs()) -> Room(Ad.Sets(xs), r, 
     case Con{Em.Instr.get{+i}, +rest}:
       room.one(C.As.get{i}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.set{+i}, +rest}:
-      room.set(i, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
+      K.le.trans(1n+Nat.add(Nat.double(Ad.Sets(rest)), F.len(r)), 1n+F.len(C.As.bytes(Lo.Low.code(rest, n), r)), F.len(L.Uleb(i, C.As.bytes(Lo.Low.code(rest, n), r))), sets(rest, n, r), It.more.uleb(i, C.As.bytes(Lo.Low.code(rest, n), r)))
     case Con{Em.Instr.tee{+i}, +rest}:
       room.one(C.As.tee{i}, Ad.Sets(rest), r, C.As.bytes(Lo.Low.code(rest, n), r), sets(rest, n, r))
     case Con{Em.Instr.reg{+i}, +rest}:

@@ -16,6 +16,7 @@ import ./gc_words.bend as W
 import ./gc_marks.bend as Mk
 import ./gc_list.bend as Li
 import ./gc_sim.bend as Sm
+import ../../../Shared/proofs/split.bend as By
 
 # Flags
 # -----
@@ -103,17 +104,6 @@ def Due(q: Sp.Tree, es: List<&2, Bool>) -> Nat:
     case Sp.Tree.cell{_, _, _} _:
       0n
 
-def due.nil(q: Sp.Tree) -> Sp.Le(Due(q, Nil{}), 0n):
-  match q:
-    case Sp.Tree.con{_, _}:
-      {==}
-    case Sp.Tree.nil{}:
-      {==}
-    case Sp.Tree.leaf{_}:
-      {==}
-    case Sp.Tree.cell{_, _, _}:
-      {==}
-
 def due.tail(q: Sp.Tree, es: List<&2, Bool>) -> Sp.Le(Due(Tree.tail(q), Flags.tail(es)), Due(q, es)):
   match q es:
     case Sp.Tree.con{_, +rest} Con{True{}, +more}:
@@ -121,7 +111,7 @@ def due.tail(q: Sp.Tree, es: List<&2, Bool>) -> Sp.Le(Due(Tree.tail(q), Flags.ta
     case Sp.Tree.con{+x, +rest} Con{False{}, +more}:
       L.le.up(Sp.Tree.words(x), Due(rest, more))
     case Sp.Tree.con{_, +rest} Nil{}:
-      due.nil(rest)
+      {\{Sp.Tree.con: _ => _ => {==}; \{Sp.Tree.nil: {==}; \{Sp.Tree.leaf: _ => {==}; \{Sp.Tree.cell: _ => _ => _ => {==}; \{}}}}} : @q2: Sp.Tree -> Sp.Le(Due(q2, Nil{}), 0n)}(rest)
     case Sp.Tree.nil{} _:
       {==}
     case Sp.Tree.leaf{_} _:
@@ -200,28 +190,10 @@ def early.put(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs
   (+t, (+d, (+a, (+b, (+o, (g, (j, (mark, (from, to))))))))) = e
   (t, (d, (a, (b, (o, (g, (j, (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, f, z), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.low(vs, f, z, a, K.le.trans(1n+a, hi, z, to, le)), mark), (from, to)))))))))
 
-def early.set(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +c: Nat, +u: Nt.Wd, q: {Hd.Wd.is_fwd(Nt.Mem.get(f, c)) == False{} : Bool}, e: Early(lo, hi, f, w, v)) -> Early(lo, hi, Nt.Wds.set(f, c, u), w, v):
-  (+t, (+d, (+a, (+b, (+o, (g, (j, (mark, r)))))))) = e
-  (t, (d, (a, (b, (o, (g, (j, (Mk.marks.set.go(c, a, b, f, u, q, mark, Nat.is_eq(c, a), {==}), r))))))))
-
-def waits.put(e: Bool, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), s: Waits(e, lo, hi, f, w, v)) -> Waits(e, lo, hi, Nt.Mem.put(vs, f, z), w, v):
-  match e:
-    case True{}:
-      early.put(lo, hi, f, w, v, vs, z, le, s)
-    case False{}:
-      s
-
-def waits.set(e: Bool, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +c: Nat, +u: Nt.Wd, q: {Hd.Wd.is_fwd(Nt.Mem.get(f, c)) == False{} : Bool}, s: Waits(e, lo, hi, f, w, v)) -> Waits(e, lo, hi, Nt.Wds.set(f, c, u), w, v):
-  match e:
-    case True{}:
-      early.set(lo, hi, f, w, v, c, u, q, s)
-    case False{}:
-      s
-
 def soon.put(q: Sp.Tree, es: List<&2, Bool>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +i: Nat, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), s: Soon(q, es, lo, hi, f, h, m, i)) -> Soon(q, es, lo, hi, Nt.Mem.put(vs, f, z), h, m, i):
   match q es s:
     case Sp.Tree.con{_, rest} Con{+e, more} Tuple{w, t}:
-      (waits.put(e, lo, hi, f, Nt.Mem.get(h, i), Nt.Mem.get(m, i), vs, z, le, w), soon.put(rest, more, lo, hi, f, h, m, 1n+i, vs, z, le, t))
+      (By.bool(e, e2 => @s2: Waits(e2, lo, hi, f, Nt.Mem.get(h, i), Nt.Mem.get(m, i)) -> Waits(e2, lo, hi, Nt.Mem.put(vs, f, z), Nt.Mem.get(h, i), Nt.Mem.get(m, i)), s2 => early.put(lo, hi, f, Nt.Mem.get(h, i), Nt.Mem.get(m, i), vs, z, le, s2), s2 => s2)(w), soon.put(rest, more, lo, hi, f, h, m, 1n+i, vs, z, le, t))
     case Sp.Tree.nil{} Nil{} _:
       Unit{}
     case Sp.Tree.leaf{_} Nil{} _:
@@ -240,7 +212,7 @@ def soon.put(q: Sp.Tree, es: List<&2, Bool>, +lo: Nat, +hi: Nat, +f: List<&2, Nt
 def soon.set(q: Sp.Tree, es: List<&2, Bool>, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +i: Nat, +c: Nat, +u: Nt.Wd, +k: {Hd.Wd.is_fwd(Nt.Mem.get(f, c)) == False{} : Bool}, s: Soon(q, es, lo, hi, f, h, m, i)) -> Soon(q, es, lo, hi, Nt.Wds.set(f, c, u), h, m, i):
   match q es s:
     case Sp.Tree.con{_, rest} Con{+e, more} Tuple{w, t}:
-      (waits.set(e, lo, hi, f, Nt.Mem.get(h, i), Nt.Mem.get(m, i), c, u, k, w), soon.set(rest, more, lo, hi, f, h, m, 1n+i, c, u, k, t))
+      (By.bool(e, e2 => @s2: Waits(e2, lo, hi, f, Nt.Mem.get(h, i), Nt.Mem.get(m, i)) -> Waits(e2, lo, hi, Nt.Wds.set(f, c, u), Nt.Mem.get(h, i), Nt.Mem.get(m, i)), s2 => {\{Tuple: +t2 => \{Tuple: +d => \{Tuple: +a => \{Tuple: +b => \{Tuple: +o => \{Tuple: g2 => \{Tuple: j => \{Tuple: mark => r => (t2, (d, (a, (b, (o, (g2, (j, (Mk.marks.set.go(c, a, b, f, u, k, mark, Nat.is_eq(c, a), {==}), r)))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @e3: Early(lo, hi, f, Nt.Mem.get(h, i), Nt.Mem.get(m, i)) -> Early(lo, hi, Nt.Wds.set(f, c, u), Nt.Mem.get(h, i), Nt.Mem.get(m, i))}(s2), s2 => s2)(w), soon.set(rest, more, lo, hi, f, h, m, 1n+i, c, u, k, t))
     case Sp.Tree.nil{} Nil{} _:
       Unit{}
     case Sp.Tree.leaf{_} Nil{} _:

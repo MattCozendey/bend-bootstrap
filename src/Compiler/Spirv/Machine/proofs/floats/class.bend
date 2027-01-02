@@ -10,7 +10,6 @@ import ./digits.bend as Dg
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
 
-
 # The parts of a float
 # ====================
 #
@@ -110,16 +109,12 @@ def zero.nat(+n: Nat, +a: Nat, +h: Ne.Fits(n, a)) -> {Sd.Word.is_zero(n, N.from(
   %Equal.sym(Cmp, Word.cmp(n, N.from(n, a), N.from(n, 0n)), Nat.cmp(a, 0n), Q.cmp(n, a, 0n, h, N.eq.fits(n, 0n, N.to.zero(n)))) : {Cmp.is_eq(_) == Nat.is_eq(a, 0n) : Bool}
   {==}
 
-def ones.nat(+a: Nat, +h: Ne.Fits(8n, a)) -> {Sd.Word.is_ones(8n, N.from(8n, a)) == Nat.is_eq(a, 255n) : Bool}:
-  %Equal.sym(Cmp, Word.cmp(8n, N.from(8n, a), N.from(8n, 255n)), Nat.cmp(a, 255n), Q.cmp(8n, a, 255n, h, {==})) : {Cmp.is_eq(_) == Nat.is_eq(a, 255n) : Bool}
-  {==}
-
 # the class of the float with the sign s, the field e and the fraction f
 def class.is(+s: Bool, +e: Nat, +f: Nat, +he: Ne.Fits(8n, e), +hf: Ne.Fits(23n, f)) ->
   {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, Nat.is_eq(e, 255n), Nat.is_eq(e, 0n), Nat.is_eq(f, 0n), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}:
   %zero.nat(23n, f, hf) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, Nat.is_eq(e, 255n), Nat.is_eq(e, 0n), _, s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
   %zero.nat(8n, e, he) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, Nat.is_eq(e, 255n), _, Sd.Word.is_zero(23n, N.from(23n, f)), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
-  %ones.nat(e, he) : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, _, Sd.Word.is_zero(8n, N.from(8n, e)), Sd.Word.is_zero(23n, N.from(23n, f)), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
+  %{(%Equal.sym(Cmp, Word.cmp(8n, N.from(8n, e), N.from(8n, 255n)), Nat.cmp(e, 255n), Q.cmp(8n, e, 255n, he, {==})) : {Cmp.is_eq(_) == Nat.is_eq(e, 255n) : Bool}; {==}) : {Sd.Word.is_ones(8n, N.from(8n, e)) == Nat.is_eq(e, 255n) : Bool}} : {Class(Fi.Float(s, Size(e, f))) == Fl.Float.classify.of(23n, 8n, _, Sd.Word.is_zero(8n, N.from(8n, e)), Sd.Word.is_zero(23n, N.from(23n, f)), s, N.from(23n, f), N.from(8n, e)) : Fl.Float.Class<24n>}
   %Equal.sym(Word(32n), Fi.Float(s, Size(e, f)), Sd.Word.cat(23n, 9n, N.from(23n, f), Sd.Word.cat(8n, 1n, N.from(8n, e), WCon{s, WNil{}})), parts(s, e, f, he, hf)) :
     {Class(_) == Fl.Float.classify.mag(23n, 8n, s, (N.from(23n, f), N.from(8n, e))) : Fl.Float.Class<24n>}
   class.cat(s, N.from(23n, f), N.from(8n, e))

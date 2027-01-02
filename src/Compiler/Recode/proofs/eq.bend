@@ -191,15 +191,6 @@ def Count.of(n: Nat) -> Nt.Count:
     case _:
       Nt.Count.log{}
 
-def count.of(c: Nt.Count) -> {Count.of(Rc.Count.tag(c)) == c : Nt.Count}:
-  match c:
-    case Nt.Count.ones{}:
-      {==}
-    case Nt.Count.zeros{}:
-      {==}
-    case Nt.Count.log{}:
-      {==}
-
 def Flo.of(n: Nat) -> F32.Flo:
   match n:
     case 0n:
@@ -220,27 +211,6 @@ def Flo.of(n: Nat) -> F32.Flo:
       F32.Flo.trunc{}
     case _:
       F32.Flo.convert{}
-
-def flo.of(o: F32.Flo) -> {Flo.of(Rc.Flo.tag(o)) == o : F32.Flo}:
-  match o:
-    case F32.Flo.add{}:
-      {==}
-    case F32.Flo.sub{}:
-      {==}
-    case F32.Flo.mul{}:
-      {==}
-    case F32.Flo.div{}:
-      {==}
-    case F32.Flo.sqrt{}:
-      {==}
-    case F32.Flo.floor{}:
-      {==}
-    case F32.Flo.ceil{}:
-      {==}
-    case F32.Flo.trunc{}:
-      {==}
-    case F32.Flo.convert{}:
-      {==}
 
 def Prim.of(t: Nat, n: Nat) -> Nt.Prim:
   match t:
@@ -352,7 +322,7 @@ def prim.of(p: Nt.Prim) -> {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == p : Nt.Pr
     case Nt.Prim.u32_to_nat{}:
       {==}
     case Nt.Prim.u32_count{+n}:
-      Equal.cong(Nt.Count, Nt.Prim, z => Nt.Prim.u32_count{z}, Count.of(Rc.Count.tag(n)), n, count.of(n))
+      Equal.cong(Nt.Count, Nt.Prim, z => Nt.Prim.u32_count{z}, Count.of(Rc.Count.tag(n)), n, {\{Nt.Count.ones: {==}; \{Nt.Count.zeros: {==}; \{Nt.Count.log: {==}; \{}}}} : @c2: Nt.Count -> {Count.of(Rc.Count.tag(c2)) == c2 : Nt.Count}}(n))
     case Nt.Prim.u32_from_nat{}:
       {==}
     case Nt.Prim.u32_fit{_}:
@@ -366,7 +336,7 @@ def prim.of(p: Nt.Prim) -> {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == p : Nt.Pr
     case Nt.Prim.word_tail{_}:
       {==}
     case Nt.Prim.f32{+o}:
-      Equal.cong(F32.Flo, Nt.Prim, z => Nt.Prim.f32{z}, Flo.of(Rc.Flo.tag(o)), o, flo.of(o))
+      Equal.cong(F32.Flo, Nt.Prim, z => Nt.Prim.f32{z}, Flo.of(Rc.Flo.tag(o)), o, {\{F32.Flo.add: {==}; \{F32.Flo.sub: {==}; \{F32.Flo.mul: {==}; \{F32.Flo.div: {==}; \{F32.Flo.sqrt: {==}; \{F32.Flo.floor: {==}; \{F32.Flo.ceil: {==}; \{F32.Flo.trunc: {==}; \{F32.Flo.convert: {==}; \{}}}}}}}}}} : @o2: F32.Flo -> {Flo.of(Rc.Flo.tag(o2)) == o2 : F32.Flo}}(o))
 
 def prim.eq(+p: Nt.Prim, +q: Nt.Prim, +h: T(Rc.Prim.same(p, q))) -> {p == q : Nt.Prim}:
   %prim.of(p) : {_ == q : Nt.Prim}

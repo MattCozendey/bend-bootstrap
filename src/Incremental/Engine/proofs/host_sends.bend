@@ -18,44 +18,10 @@ import ./host_fns.bend as Fn
 import ./host_join.bend as J
 import ./host_step.bend as St
 import ./host_same.bend as Sm
+import ../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   A.Bs()
-
-# The heads touch no part and no function
-# ---------------------------------------
-
-def heads.part(t: Lk.Total, r: A.Row, -n: Nat, -p: U32, -k: Nat, -a: Nat, -qs: A.Patches(), -j: U32, -d: Bs()) -> {A.New(Lk.Heads.patches(t, n, p, k, a, qs), A.Row.kind(r), j, d) == A.New(qs, A.Row.kind(r), j, d) : Bs()}:
-  match t r:
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} A.Row.types{}:
-      {==}
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} A.Row.entries{}:
-      {==}
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} A.Row.names{}:
-      {==}
-
-def start.part(b: Bool, s: Lk.Sum, r: A.Row, -n: Nat, -qs: A.Patches(), -j: U32, -d: Bs()) -> {A.New(Lk.Start.patch(b, s, n, qs), A.Row.kind(r), j, d) == A.New(qs, A.Row.kind(r), j, d) : Bs()}:
-  match b s r:
-    case True{} Lk.Sum{_, _, _, _, _, _, _} _:
-      {==}
-    case False{} Lk.Sum{_, _, _, _, _, _, _} A.Row.types{}:
-      {==}
-    case False{} Lk.Sum{_, _, _, _, _, _, _} A.Row.entries{}:
-      {==}
-    case False{} Lk.Sum{_, _, _, _, _, _, _} A.Row.names{}:
-      {==}
-
-def heads.fn(t: Lk.Total, -n: Nat, -p: U32, -k: Nat, -a: Nat, -qs: A.Patches(), -x: U32, -d: Bs()) -> {A.New(Lk.Heads.patches(t, n, p, k, a, qs), 70, x, d) == A.New(qs, 70, x, d) : Bs()}:
-  match t:
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _}:
-      {==}
-
-def start.fn(b: Bool, s: Lk.Sum, -n: Nat, -qs: A.Patches(), -x: U32, -d: Bs()) -> {A.New(Lk.Start.patch(b, s, n, qs), 70, x, d) == A.New(qs, 70, x, d) : Bs()}:
-  match b s:
-    case True{} Lk.Sum{_, _, _, _, _, _, _}:
-      {==}
-    case False{} Lk.Sum{_, _, _, _, _, _, _}:
-      {==}
 
 def Same(+o: Lk.Linked, +l: Lk.Linked) -> Bool:
   Lk.Start.is_same(St.Old.sum(o), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(o), Lk.Linked.size(l))
@@ -70,7 +36,7 @@ def at.part(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.H
   +q = St.Low(deep, o, l, cs, hs)
   Equal.trans(Bs(), Sp.Host.at(After(deep, o, l, cs, hs, ps), A.Row.kind(r), j), A.New(St.Sent(deep, o, l, cs, hs), A.Row.kind(r), j, d), A.New(q, A.Row.kind(r), j, d), A.at.patches(St.Sent(deep, o, l, cs, hs), ps, A.Row.kind(r), j),
     Equal.trans(Bs(), A.New(St.Sent(deep, o, l, cs, hs), A.Row.kind(r), j, d), A.New(St.Starts(o, l, q), A.Row.kind(r), j, d), A.New(q, A.Row.kind(r), j, d),
-      heads.part(Lk.Linked.total(l), r, Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l), St.Starts(o, l, q), j, d), start.part(Same(o, l), Lk.Total.sum(Lk.Linked.total(l)), r, Lk.Linked.size(l), q, j, d)))
+      {\{Lk.Total: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => _ => \{A.Row.types: {==}; \{A.Row.entries: {==}; \{A.Row.names: {==}; \{}}}}; \{}}; \{}} : @t2: Lk.Total -> @r2: A.Row -> {A.New(Lk.Heads.patches(t2, Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l), St.Starts(o, l, q)), A.Row.kind(r2), j, d) == A.New(St.Starts(o, l, q), A.Row.kind(r2), j, d) : Bs()}}(Lk.Linked.total(l), r), {\{True: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{False: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => \{A.Row.types: {==}; \{A.Row.entries: {==}; \{A.Row.names: {==}; \{}}}}; \{}}; \{}}} : @b2: Bool -> @s2: Lk.Sum -> @r3: A.Row -> {A.New(Lk.Start.patch(b2, s2, Lk.Linked.size(l), q), A.Row.kind(r3), j, d) == A.New(q, A.Row.kind(r3), j, d) : Bs()}}(Same(o, l), Lk.Total.sum(Lk.Linked.total(l)), r)))
 
 def at.fn(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(), +ps: A.Pieces(), +x: U32) ->
   {Sp.Host.at(After(deep, o, l, cs, hs, ps), 70, x) == A.New(St.Low(deep, o, l, cs, hs), 70, x, Sp.Host.at(ps, 70, x)) : Bs()}:
@@ -78,7 +44,7 @@ def at.fn(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Hom
   +q = St.Low(deep, o, l, cs, hs)
   Equal.trans(Bs(), Sp.Host.at(After(deep, o, l, cs, hs, ps), 70, x), A.New(St.Sent(deep, o, l, cs, hs), 70, x, d), A.New(q, 70, x, d), A.at.patches(St.Sent(deep, o, l, cs, hs), ps, 70, x),
     Equal.trans(Bs(), A.New(St.Sent(deep, o, l, cs, hs), 70, x, d), A.New(St.Starts(o, l, q), 70, x, d), A.New(q, 70, x, d),
-      heads.fn(Lk.Linked.total(l), Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l), St.Starts(o, l, q), x, d), start.fn(Same(o, l), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(l), q, x, d)))
+      {\{Lk.Total: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @t2: Lk.Total -> {A.New(Lk.Heads.patches(t2, Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l), St.Starts(o, l, q)), 70, x, d) == A.New(St.Starts(o, l, q), 70, x, d) : Bs()}}(Lk.Linked.total(l)), {\{True: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{False: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}}} : @b2: Bool -> @s2: Lk.Sum -> {A.New(Lk.Start.patch(b2, s2, Lk.Linked.size(l), q), 70, x, d) == A.New(q, 70, x, d) : Bs()}}(Same(o, l), Lk.Total.sum(Lk.Linked.total(l)))))
 
 # Parts
 # -----
@@ -184,24 +150,8 @@ def five.at(b: Bool, h: A.Head, +n: U32, +p: U32, +xs: Bs(), +xt: Bs(), +xc: Bs(
     case False{} A.Head.names{}:
       {==}
 
-def five.count(b: Bool, fns: Bool, +n: U32, +p: U32, +xs: Bs(), +xt: Bs(), +xc: Bs(), +xn: Bs(), +ps: A.Pieces()) -> {Sp.Host.count(Five(b, n, p, xs, xt, xc, xn, ps), A.Count.kind(fns)) == Bool.pick(U32, fns, n, p) : U32}:
-  match b fns:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      {==}
-    case False{} True{}:
-      {==}
-    case False{} False{}:
-      {==}
-
 # a patch goes before the rest as its pieces: no patch is opened
 def patch.one(+x: Lk.Patch, +r: A.Patches(), +ps: A.Pieces()) -> {Sp.Host.patches(r, Sp.Host.pieces(Lk.Patch.pieces(x), ps)) == Sp.Host.patches(Con{x, r}, ps) : List<&2, Lk.Piece>}:
-  {==}
-
-# the five pieces, around any heads
-def five.is(+n: U32, +p: U32, +xs: Bs(), +xt: Bs(), +xc: Bs(), +xn: Bs(), +r: A.Patches(), +ps: A.Pieces()) ->
-  {Sp.Host.patches(r, Con{Lk.Piece{72, 0, xn}, Con{Lk.Piece{67, 0, xc}, Con{Lk.Piece{69, 0, xt}, Con{Lk.Piece{80, p, Nil{}}, Con{Lk.Piece{78, n, Nil{}}, ps}}}}}) == Sp.Host.patches(r, Five(True{}, n, p, xs, xt, xc, xn, ps)) : List<&2, Lk.Piece>}:
   {==}
 
 # the pieces after the heads, but for the start. This opens the heads, whose normal form is
@@ -224,22 +174,13 @@ def heads.on(t: Lk.Total, +n: Nat, +p: U32, +k: Nat, +a: Nat, +r: A.Patches(), +
       %K.heads.eq(Word(8n), Lk.Head.table(n, a, s2), J.Head(A.Head.table{}, t, n, a, k), {==}) : {Sp.Host.patches(r, Con{Lk.Piece{72, 0, Lk.Head.names(k, z)}, Con{Lk.Piece{67, 0, Lk.Head.code(n, s0)}, Con{Lk.Piece{69, 0, Lk.Head.table(n, a, s2)}, Con{Lk.Piece{80, p, Nil{}}, Con{Lk.Piece{78, U32.from_nat(n), Nil{}}, ps}}}}}) == Sp.Host.patches(r, Five(True{}, U32.from_nat(n), p, Lk.Head.start(s4, n, s1), _, J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) : List<&2, Lk.Piece>}
       %K.heads.eq(Word(8n), Lk.Head.code(n, s0), J.Head(A.Head.code{}, t, n, a, k), {==}) : {Sp.Host.patches(r, Con{Lk.Piece{72, 0, Lk.Head.names(k, z)}, Con{Lk.Piece{67, 0, Lk.Head.code(n, s0)}, Con{Lk.Piece{69, 0, Lk.Head.table(n, a, s2)}, Con{Lk.Piece{80, p, Nil{}}, Con{Lk.Piece{78, U32.from_nat(n), Nil{}}, ps}}}}}) == Sp.Host.patches(r, Five(True{}, U32.from_nat(n), p, Lk.Head.start(s4, n, s1), Lk.Head.table(n, a, s2), _, J.Head(A.Head.names{}, t, n, a, k), ps)) : List<&2, Lk.Piece>}
       %K.heads.eq(Word(8n), Lk.Head.names(k, z), J.Head(A.Head.names{}, t, n, a, k), {==}) : {Sp.Host.patches(r, Con{Lk.Piece{72, 0, Lk.Head.names(k, z)}, Con{Lk.Piece{67, 0, Lk.Head.code(n, s0)}, Con{Lk.Piece{69, 0, Lk.Head.table(n, a, s2)}, Con{Lk.Piece{80, p, Nil{}}, Con{Lk.Piece{78, U32.from_nat(n), Nil{}}, ps}}}}}) == Sp.Host.patches(r, Five(True{}, U32.from_nat(n), p, Lk.Head.start(s4, n, s1), Lk.Head.table(n, a, s2), Lk.Head.code(n, s0), _, ps)) : List<&2, Lk.Piece>}
-      five.is(U32.from_nat(n), p, Lk.Head.start(s4, n, s1), Lk.Head.table(n, a, s2), Lk.Head.code(n, s0), Lk.Head.names(k, z), r, ps)
-
-# the start comes after them
-def start.on(t: Lk.Total, b: Bool, +n: Nat, +m: U32, +p: U32, +k: Nat, +a: Nat, +xt: Bs(), +xc: Bs(), +xn: Bs(), +qs: A.Patches(), +ps: A.Pieces()) ->
-  {Sp.Host.patches(Lk.Start.patch(b, Lk.Total.sum(t), n, qs), Five(True{}, m, p, J.Head(A.Head.start{}, t, n, a, k), xt, xc, xn, ps)) == Sp.Host.patches(qs, Five(b, m, p, J.Head(A.Head.start{}, t, n, a, k), xt, xc, xn, ps)) : A.Pieces()}:
-  match t b:
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} True{}:
-      {==}
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _} False{}:
       {==}
 
 # the pieces after the heads and the start, which stays when b
 def heads.pieces(+t: Lk.Total, +b: Bool, +n: Nat, +p: U32, +k: Nat, +a: Nat, +qs: A.Patches(), +ps: A.Pieces()) ->
   {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs)), ps) ==
     Sp.Host.patches(qs, Five(b, U32.from_nat(n), p, J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) : A.Pieces()}:
-  %start.on(t, b, n, U32.from_nat(n), p, k, a, J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), qs, ps) : {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs)), ps) == _ : A.Pieces()}
+  %{\{Lk.Total: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => _ => \{True: {==}; \{False: {==}; \{}}}; \{}}; \{}} : @t2: Lk.Total -> @b2: Bool -> {Sp.Host.patches(Lk.Start.patch(b2, Lk.Total.sum(t2), n, qs), Five(True{}, U32.from_nat(n), p, J.Head(A.Head.start{}, t2, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) == Sp.Host.patches(qs, Five(b2, U32.from_nat(n), p, J.Head(A.Head.start{}, t2, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps)) : A.Pieces()}}(t, b) : {Sp.Host.patches(Lk.Heads.patches(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs)), ps) == _ : A.Pieces()}
   heads.on(t, n, p, k, a, Lk.Start.patch(b, Lk.Total.sum(t), n, qs), ps)
 
 # the pieces after the patches of a step, before the parts
@@ -305,7 +246,7 @@ def at.count(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.
   +q = St.Low(deep, o, l, cs, hs)
   %Equal.sym(A.Pieces(), After(deep, o, l, cs, hs, ps), Sp.Host.patches(q, Headed(o, l, ps)), headed(deep, o, l, cs, hs, ps)) : {Sp.Host.count(_, A.Count.kind(fns)) == Bool.pick(U32, fns, U32.from_nat(n), U32.inc(U32.inc(Lk.Linked.width(l)))) : U32}
   Equal.trans(U32, Sp.Host.count(Sp.Host.patches(q, Headed(o, l, ps)), A.Count.kind(fns)), Sp.Host.count(Headed(o, l, ps), A.Count.kind(fns)), Bool.pick(U32, fns, U32.from_nat(n), U32.inc(U32.inc(Lk.Linked.width(l)))), A.count.same(q, fns, Headed(o, l, ps), low.low(deep, o, l, cs, hs)),
-    five.count(Same(o, l), fns, U32.from_nat(n), U32.inc(U32.inc(Lk.Linked.width(l))), J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps))
+    {\{True: \{True: {==}; \{False: {==}; \{}}}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @b2: Bool -> @fns2: Bool -> {Sp.Host.count(Five(b2, U32.from_nat(n), U32.inc(U32.inc(Lk.Linked.width(l))), J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps), A.Count.kind(fns2)) == Bool.pick(U32, fns2, U32.from_nat(n), U32.inc(U32.inc(Lk.Linked.width(l)))) : U32}}(Same(o, l), fns))
 
 # The start
 # ---------
@@ -328,20 +269,8 @@ def start.eq(t: Lk.Total, v: Lk.Total, +m: Nat, +n: Nat, -a: Nat, -k: Nat, -b: N
 def start.same(+o: Lk.Linked, +l: Lk.Linked, e: {Same(o, l) == True{} : Bool}) -> {Start(o) == Start(l) : Bs()}:
   start.eq(Lk.Linked.total(o), Lk.Linked.total(l), Lk.Linked.size(o), Lk.Linked.size(l), Lk.Linked.alloc(o), Lk.Linked.funcs(o), Lk.Linked.alloc(l), Lk.Linked.funcs(l), e)
 
-def zero.same(s: Lk.Sum, t: Lk.Sum, -n: Nat) -> {Lk.Start.is_same(s, t, 0n, n) == False{} : Bool}:
-  match s t:
-    case Lk.Sum{_, _, _, _, _, _, _} Lk.Sum{_, _, _, _, _, _, _}:
-      {==}
-
 def none.same(+l: Lk.Linked) -> {Same(Lk.Linked.empty(), l) == False{} : Bool}:
-  zero.same(St.Old.sum(Lk.Linked.empty()), Lk.Total.sum(Lk.Linked.total(l)), Lk.Linked.size(l))
-
-def pick.start(b: Bool, -xs: Bs(), -xt: Bs(), -xc: Bs(), -xn: Bs(), +d: Bs(), e: {b == True{} : Bool} -> {d == xs : Bs()}) -> {Pick(b, A.Head.start{}, xs, xt, xc, xn, d) == xs : Bs()}:
-  match b:
-    case True{}:
-      e({==})
-    case False{}:
-      {==}
+  {\{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @s2: Lk.Sum -> @t2: Lk.Sum -> {Lk.Start.is_same(s2, t2, 0n, Lk.Linked.size(l)) == False{} : Bool}}(St.Old.sum(Lk.Linked.empty()), Lk.Total.sum(Lk.Linked.total(l)))
 
 # FACT: the start after a step, when the host had it where it stays
 def at.start(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.Homes(), +ps: A.Pieces(), e: {Same(o, l) == True{} : Bool} -> {Sp.Host.at(ps, 65, 0) == Start(l) : Bs()}) -> {Sp.Host.at(After(deep, o, l, cs, hs, ps), 65, 0) == Start(l) : Bs()}:
@@ -353,4 +282,4 @@ def at.start(+deep: Nat, +o: Lk.Linked, +l: Lk.Linked, +cs: Lk.Changes, +hs: Fn.
   Equal.trans(Bs(), Sp.Host.at(After(deep, o, l, cs, hs, ps), 65, 0), Sp.Host.at(Headed(o, l, ps), 65, 0), Start(l), at.head(deep, o, l, cs, hs, ps, A.Head.start{}),
     Equal.trans(Bs(), Sp.Host.at(Headed(o, l, ps), 65, 0), Pick(Same(o, l), A.Head.start{}, J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), d), Start(l),
       five.at(Same(o, l), A.Head.start{}, U32.from_nat(n), U32.inc(U32.inc(Lk.Linked.width(l))), J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), ps),
-      pick.start(Same(o, l), J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), d, e)))
+      By.bool(Same(o, l), b => @e2: ({b == True{} : Bool} -> {d == J.Head(A.Head.start{}, t, n, a, k) : Bs()}) -> {Pick(b, A.Head.start{}, J.Head(A.Head.start{}, t, n, a, k), J.Head(A.Head.table{}, t, n, a, k), J.Head(A.Head.code{}, t, n, a, k), J.Head(A.Head.names{}, t, n, a, k), d) == J.Head(A.Head.start{}, t, n, a, k) : Bs()}, e2 => e2({==}), e2 => {==})(e)))

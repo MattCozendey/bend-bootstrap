@@ -47,6 +47,7 @@ import ./store_grow.bend as Gr
 import ./store_two.bend as Tw
 import ./read_named.bend as Rn
 import ../solver_laws.bend as Lw
+import ../../../Shared/proofs/split.bend as By
 
 # A proof with a cut
 # ==================
@@ -62,13 +63,6 @@ def byte(b: Bool) -> Word(8n):
       Sd.Byte.from_u32(0)
     case False{}:
       Sd.Byte.from_u32(1)
-
-def byte_cut(b: Bool) -> {Bool.not(Nat.is_eq(Word.to_nat(8n, byte(b)), 0n)) == Bool.not(b) : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
 
 # a byte for each name of M: 0 when it is in ks
 def Mask(M: Mg.Names, +ks: Ks()) -> Mg.Name:
@@ -90,7 +84,7 @@ def mask_at(M: Mg.Names, +ks: Ks(), i: Nat, h: {Nat.is_lt(i, List.length(&2, Mg.
     case Nil{} i:
       K.lt.zero({Mg.Cut.at(Mask(M, ks), i) == Bool.not(Th.Names.has(ks, Mg.Names.go(M, i))) : Bool}, i, h)
     case Con{+k, _} 0n:
-      byte_cut(Th.Names.has(ks, k))
+      By.bool(Th.Names.has(ks, k), b => {Bool.not(Nat.is_eq(Word.to_nat(8n, byte(b)), 0n)) == Bool.not(b) : Bool}, {==}, {==})
     case Con{_, rest} 1n++j:
       mask_at(rest, ks, j, h)
 
@@ -107,15 +101,8 @@ def split(-N: Mg.Names, no: St.NamesOk<N>) -> Split<N>:
 type Pred<-x: U32> is Data:
   Pred{i: Nat, e: {U32.to_nat(x) == 1n+i : Nat}}
 
-def pred_go(n: Nat, +x: U32, e: {U32.to_nat(x) == n : Nat}, h: {Bool.not(U32.is_zero(x)) == True{} : Bool}) -> Pred<x>:
-  match n:
-    case 0n:
-      K.ff(Pred<x>, (%{(%T.u_nat(x) : {_ == 0 : U32}; Equal.cong(Nat, U32, z => U.U(z), U32.to_nat(x), 0n, e)) : {x == 0 : U32}} : {Bool.not(U32.is_zero(_)) == True{} : Bool}; h))
-    case 1n+i:
-      Pred{i, e}
-
 def pred(-N: Mg.Names, +x: U32, h: {Mg.Names.has(N, x) == True{} : Bool}) -> Pred<x>:
-  pred_go(U32.to_nat(x), x, {==}, Mk.and_l(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), List.length(&2, Mg.Name, N)), h))
+  By.nat.of(U32.to_nat(x), n => Pred<x>, e => K.ff(Pred<x>, (%{(%T.u_nat(x) : {_ == 0 : U32}; Equal.cong(Nat, U32, z => U.U(z), U32.to_nat(x), 0n, e)) : {x == 0 : U32}} : {Bool.not(U32.is_zero(_)) == True{} : Bool}; Mk.and_l(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), List.length(&2, Mg.Name, N)), h))), i => e => Pred{i, e})
 
 def get_go(-N: Mg.Names, s: Split<N>, -ks: Ks(), -x: U32, q: Pred<x>) -> {Mg.Names.get(Cuts(N, ks), x) == Mg.Names.get(N, x) : Mg.Name}:
   match s q:
@@ -190,9 +177,6 @@ def in_nil(n: Nat, +X: Bk.Term, +ks: Ks(), h: W(Mg.Sucs(n, Nil{}, Nil{}, X), ks)
     case 1n++p:
       in_nil(p, X, ks, Mk.and_l(Lw.Term.within(Mg.Sucs(p, Nil{}, Nil{}, X), ks), True{}, h))
 
-def in_sucs(+n: Nat, -s: Mg.Name, -u: Mg.Name, +X: Bk.Term, +ks: Ks(), h: W(Mg.Sucs(n, s, u, X), ks)) -> W(X, ks):
-  in_nil(n, X, ks, (%sucs_all(n, s, u, X, ks) : {_ == True{} : Bool}; h))
-
 def in_one(k: Nat, -N: Mg.Names, -m: U32, +a: U32, +X: Bk.Term, +ks: Ks(), h: W(Mg.Made1(N, k, m, a, X), ks)) -> W(X, ks):
   match k:
     case 0n:
@@ -224,7 +208,7 @@ def in_one(k: Nat, -N: Mg.Names, -m: U32, +a: U32, +X: Bk.Term, +ks: Ks(), h: W(
     case 13n:
       h
     case 14n:
-      in_sucs(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, ks, h)
+      in_nil(U32.to_nat(a), X, ks, (%sucs_all(U32.to_nat(a), Mg.Names.get(N, 5), Mg.Names.get(N, 4), X, ks) : {_ == True{} : Bool}; h))
     case 15n+j:
       h
 

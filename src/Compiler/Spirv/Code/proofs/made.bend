@@ -55,22 +55,6 @@ def CellFieldsTwo(+x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out) -> Cd.Out:
 def CellFieldsGen(+es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) -> Cd.Out:
   Cd.Exps.need(es, i, Cd.Fields.put(es, 0n, i, r))
 
-def cell_fields.eq.two(t: Nt.Cell, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out) ->
-  Either<&2, &1,
-    K.P2({t == Nt.Cell.pair{Bk.Quan.Q0{}} : Nt.Cell}, {Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsQ0(x, y, i, r) : Cd.Out}),
-    {Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsTwo(x, y, i, r) : Cd.Out}>:
-  match t:
-    case Nt.Cell.ctor{_, _}: Inr{{==}}
-    case Nt.Cell.pair{q}:
-      match q:
-        case Bk.Quan.Q0{}: Inl{({==}, {==})}
-        case Bk.Quan.Q1{}: Inr{{==}}
-        case Bk.Quan.Q2{}: Inr{{==}}
-    case Nt.Cell.con{}: Inr{{==}}
-    case Nt.Cell.fun{}: Inr{{==}}
-    case Nt.Cell.exp{}: Inr{{==}}
-    case Nt.Cell.frame{}: Inr{{==}}
-
 def cell_fields.eq.nil(t: Nt.Cell, +i: Nat, +r: Cd.Out) -> {Cd.Cell.fields(t, Nil{}, i, r) == CellFieldsGen(Nil{}, i, r) : Cd.Out}:
   match t:
     case Nt.Cell.ctor{_, _}: {==}
@@ -236,27 +220,6 @@ def fields_put(+z: Cd.Out, es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out, h
       put(z, Ma.Op.cell_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, Cd.Fields.put(rest, 2n+i, v, r),
         fields_put(z, rest, 2n+i, v, r, hr))
 
-def cell_fields.two.of(+z: Cd.Out, +t: Nt.Cell, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, hr: Made(z, r),
-  hs: Either<&2, &1,
-    K.P2({t == Nt.Cell.pair{Bk.Quan.Q0{}} : Nt.Cell}, {Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsQ0(x, y, i, r) : Cd.Out}),
-    {Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsTwo(x, y, i, r) : Cd.Out}>) ->
-  Made(z, Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r)):
-  match hs:
-    case Inl{Tuple{_, eq}}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r), CellFieldsQ0(x, y, i, r), eq) : Made(z, _)
-      +u = Cd.Exp.next(x, False{}, i)
-      need(z, x, False{}, i, Cd.Exp.need(y, True{}, u, Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r))),
-        need(z, y, True{}, u, Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)),
-          put(z, Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r),
-            put(z, Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r, hr))))
-    case Inr{eq}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r), CellFieldsTwo(x, y, i, r), eq) : Made(z, _)
-      +u = Cd.Exp.next(x, True{}, i)
-      +ok = Cd.Exp.ok2(x, True{}, i)
-      need(z, x, True{}, i, Cd.Exp.need(y, ok, u, Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r)),
-        need(z, y, ok, u, Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r),
-          put(z, Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r, hr)))
-
 def cell_fields(+z: Cd.Out, +t: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, hr: Made(z, r)) -> Made(z, Cd.Cell.fields(t, es, i, r)):
   match es:
     case Nil{}:
@@ -266,7 +229,7 @@ def cell_fields(+z: Cd.Out, +t: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.O
       %Equal.sym(Cd.Out, Cd.Cell.fields(t, es, i, r), CellFieldsGen(es, i, r), cell_fields.eq.one(t, x, i, r)) : Made(z, _)
       exps_need(z, es, i, Cd.Fields.put(es, 0n, i, r), fields_put(z, es, 0n, i, r, hr))
     case Con{+x, Con{+y, Nil{}}}:
-      cell_fields.two.of(z, t, x, y, i, r, hr, cell_fields.eq.two(t, x, y, i, r))
+      {\{Inl: \{Tuple: _ => eq => (%Equal.sym(Cd.Out, Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r), CellFieldsQ0(x, y, i, r), eq) : Made(z, _); +u = Cd.Exp.next(x, False{}, i); need(z, x, False{}, i, Cd.Exp.need(y, True{}, u, Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r))), need(z, y, True{}, u, Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)), put(z, Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r), put(z, Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r, hr))))); \{}}; \{Inr: eq => (%Equal.sym(Cd.Out, Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r), CellFieldsTwo(x, y, i, r), eq) : Made(z, _); +u = Cd.Exp.next(x, True{}, i); +ok = Cd.Exp.ok2(x, True{}, i); need(z, x, True{}, i, Cd.Exp.need(y, ok, u, Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r)), need(z, y, ok, u, Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r), put(z, Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r, hr)))); \{}}} : @hs2: Either<&2, &1, K.P2({t == Nt.Cell.pair{Bk.Quan.Q0{}} : Nt.Cell}, {Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsQ0(x, y, i, r) : Cd.Out}), {Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsTwo(x, y, i, r) : Cd.Out}> -> Made(z, Cd.Cell.fields(t, Con{x, Con{y, Nil{}}}, i, r))}({\{Nt.Cell.ctor: _ => _ => Inr{{==}}; \{Nt.Cell.pair: \{Bk.Quan.Q0: Inl{({==}, {==})}; \{Bk.Quan.Q1: Inr{{==}}; \{Bk.Quan.Q2: Inr{{==}}; \{}}}}; \{Nt.Cell.con: Inr{{==}}; \{Nt.Cell.fun: Inr{{==}}; \{Nt.Cell.exp: Inr{{==}}; \{Nt.Cell.frame: Inr{{==}}; \{}}}}}}} : @t2: Nt.Cell -> Either<&2, &1, K.P2({t2 == Nt.Cell.pair{Bk.Quan.Q0{}} : Nt.Cell}, {Cd.Cell.fields(t2, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsQ0(x, y, i, r) : Cd.Out}), {Cd.Cell.fields(t2, Con{x, Con{y, Nil{}}}, i, r) == CellFieldsTwo(x, y, i, r) : Cd.Out}>}(t))
     case Con{+x, Con{+y, Con{+w, +rest}}}:
       +es0 : List<&2, Nt.Exp> = es
       %Equal.sym(Cd.Out, Cd.Cell.fields(t, es0, i, r), CellFieldsGen(es0, i, r), cell_fields.eq.many(t, x, y, w, rest, i, r)) : Made(z, _)

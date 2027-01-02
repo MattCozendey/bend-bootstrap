@@ -134,22 +134,6 @@ def entry.inside(e: A.Ent, +q: Nat) -> Inside(Entry(e, q), q, Nat.add(A.Ent.size
       ((K.le.refl(q), L.le([q, n], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==})), ((L.le([q], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([q, n], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==})), ((L.le([q], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([q, n], [], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==})),
         row.inside(n, w, 3n+q, q, Nat.add(3n+n, q), {==}, L.le([q], [], L.V{0n}, L.P{L.C{3n}, L.V{0n}}, {==}), L.le([q, n], [], L.P{L.V{1n}, L.P{L.C{3n}, L.V{0n}}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==})))))
 
-def entry.same(e: A.Ent, +q: Nat, +ws: List<&2, Nt.Wd>) -> A.Ent.in(e, Am.Puts(Entry(e, q), ws), q):
-  match e:
-    case A.Ent{+t, +b, +p, +j, +w}:
-      +n = List.length(&2, Nt.Wd, w)
-      +hi = Nat.add(n, 3n+q)
-      +w1 = Nt.Flat.sets(ws, q, A.Sh.wd(t, b))
-      +w2 = Nt.Flat.sets(w1, 1n+q, Nt.Wd.num{p})
-      +w3 = Nt.Flat.sets(w2, 2n+q, Nt.Wd.num{j})
-      +ps = Row.puts(w, 3n+q)
-      +o = {out.below(ps, 3n+q, hi, q, 3n+q, K.le.refl(3n+q), row.inside.len(w, 3n+q)) : Am.Out(ps, q, 3n+q)}
-      +one = {[Am.Put{2n+q, Nt.Wd.num{j}}] : List<&2, Am.Put>}
-      +two = {[Am.Put{1n+q, Nt.Wd.num{p}}, Am.Put{2n+q, Nt.Wd.num{j}}] : List<&2, Am.Put>}
-      (Am.is.out(ps, w3, q, 3n+q, q, A.Sh.wd(t, b), K.le.refl(q), L.le([q], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), o, Am.is.out(two, w1, q, 1n+q, q, A.Sh.wd(t, b), K.le.refl(q), K.le.refl(1n+q), (Inr{K.le.refl(1n+q)}, (Inr{L.le([q], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==})}, Unit{})), Am.sets.same(ws, q, A.Sh.wd(t, b)))),
-        (Am.is.out(ps, w3, q, 3n+q, 1n+q, Nt.Wd.num{p}, L.le([q], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([q], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), o, Am.is.out(one, w2, q, 2n+q, 1n+q, Nt.Wd.num{p}, L.le([q], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), K.le.refl(2n+q), (Inr{K.le.refl(2n+q)}, Unit{}), Am.sets.same(w1, 1n+q, Nt.Wd.num{p}))),
-          (Am.is.out(ps, w3, q, 3n+q, 2n+q, Nt.Wd.num{j}, L.le([q], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), K.le.refl(3n+q), o, Am.sets.same(w2, 2n+q, Nt.Wd.num{j})), row.same(w, w3, 3n+q))))
-
 # the chunk at c gets the version e, at q
 def Logged(+c: Nat, +e: A.Ent, +q: Nat) -> List<&2, Am.Put>:
   Then(Entry(e, q), [Am.Put{2n+c, Nt.Wd.num{Nat.add(A.Ent.size(e), q)}}])
@@ -174,7 +158,7 @@ def log.push(+c: Nat, +n: Nat, +vs: List<&2, A.Ent>, +e: A.Ent, +ws: List<&2, Nt
   (Am.is.out(qs, w1, c, 2n+c, c, Nt.Wd.num{1n}, K.le.refl(c), L.le([c], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), o2, Am.is.out(ps, ws, c, 3n+c, c, Nt.Wd.num{1n}, K.le.refl(c), L.le([c], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), o, i)),
     (Am.is.out(qs, w1, c, 2n+c, 1n+c, Nt.Wd.num{3n+n}, L.le([c], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), K.le.refl(2n+c), o2, Am.is.out(ps, ws, c, 3n+c, 1n+c, Nt.Wd.num{3n+n}, L.le([c], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([c], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), o, j)),
       (Am.sets.same(w1, 2n+c, Nt.Wd.num{end}),
-        (Am.ent.out(e, qs, w1, q, end, q, K.le.refl(q), K.le.refl(end), out.above(qs, 2n+c, 3n+c, q, end, low, up), entry.same(e, q, ws)),
+        (Am.ent.out(e, qs, w1, q, end, q, K.le.refl(q), K.le.refl(end), out.above(qs, 2n+c, 3n+c, q, end, low, up), {\{A.Ent: +t => +b => +p => +j2 => +w => (+n2 = List.length(&2, Nt.Wd, w); +hi = Nat.add(n2, 3n+q); +w12 = Nt.Flat.sets(ws, q, A.Sh.wd(t, b)); +w2 = Nt.Flat.sets(w12, 1n+q, Nt.Wd.num{p}); +w3 = Nt.Flat.sets(w2, 2n+q, Nt.Wd.num{j2}); +ps2 = Row.puts(w, 3n+q); +o3 = {out.below(ps2, 3n+q, hi, q, 3n+q, K.le.refl(3n+q), row.inside.len(w, 3n+q)) : Am.Out(ps2, q, 3n+q)}; +one = {[Am.Put{2n+q, Nt.Wd.num{j2}}] : List<&2, Am.Put>}; +two = {[Am.Put{1n+q, Nt.Wd.num{p}}, Am.Put{2n+q, Nt.Wd.num{j2}}] : List<&2, Am.Put>}; (Am.is.out(ps2, w3, q, 3n+q, q, A.Sh.wd(t, b), K.le.refl(q), L.le([q], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), o3, Am.is.out(two, w12, q, 1n+q, q, A.Sh.wd(t, b), K.le.refl(q), K.le.refl(1n+q), (Inr{K.le.refl(1n+q)}, (Inr{L.le([q], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==})}, Unit{})), Am.sets.same(ws, q, A.Sh.wd(t, b)))), (Am.is.out(ps2, w3, q, 3n+q, 1n+q, Nt.Wd.num{p}, L.le([q], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), L.le([q], [], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), o3, Am.is.out(one, w2, q, 2n+q, 1n+q, Nt.Wd.num{p}, L.le([q], [], L.V{0n}, L.P{L.C{1n}, L.V{0n}}, {==}), K.le.refl(2n+q), (Inr{K.le.refl(2n+q)}, Unit{}), Am.sets.same(w12, 1n+q, Nt.Wd.num{p}))), (Am.is.out(ps2, w3, q, 3n+q, 2n+q, Nt.Wd.num{j2}, L.le([q], [], L.V{0n}, L.P{L.C{2n}, L.V{0n}}, {==}), K.le.refl(3n+q), o3, Am.sets.same(w2, 2n+q, Nt.Wd.num{j2})), row.same(w, w3, 3n+q))))); \{}} : @e2: A.Ent -> A.Ent.in(e2, Am.Puts(Entry(e2, q), ws), q)}(e)),
           Am.ents.out(vs, qs, w1, 3n+c, q, c, K.le.refl(3n+c), K.le.refl(q), out.above(qs, 2n+c, 3n+c, 3n+c, q, K.le.refl(3n+c), up), Am.ents.out(vs, ps, ws, 3n+c, q, c, K.le.refl(3n+c), K.le.refl(q), out.below(ps, q, end, 3n+c, q, K.le.refl(q), ins), l))))))
 
 # The block

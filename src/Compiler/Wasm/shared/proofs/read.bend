@@ -112,21 +112,13 @@ def Rd(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<
   -m: List<&2, Word(8n)>, -zs: List<&2, Sx.Wasm.Instr>, -su: List<&2, Dc.Wasm.Open>) -> Data:
   Sigma<&2, &2, Nat, g => {go(Nat.add(len(b), f), b, ys, st) == go(Nat.add(len(m), g), m, zs, su) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}>
 
-def then.of(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>,
-  -m: List<&2, Word(8n)>, -zs: List<&2, Sx.Wasm.Instr>, -su: List<&2, Dc.Wasm.Open>,
-  -r: List<&2, Word(8n)>, -us: List<&2, Sx.Wasm.Instr>, -sv: List<&2, Dc.Wasm.Open>, -g: Nat,
-  e: {go(Nat.add(len(b), f), b, ys, st) == go(Nat.add(len(m), g), m, zs, su) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}, q: Rd(g, m, zs, su, r, us, sv)) ->
-  Rd(f, b, ys, st, r, us, sv):
-  (i, d) = q
-  (i, Equal.trans(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, go(Nat.add(len(b), f), b, ys, st), go(Nat.add(len(m), g), m, zs, su), go(Nat.add(len(r), i), r, us, sv), e, d))
-
 # one part of the bytes, then the next one
 def then(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>,
   -m: List<&2, Word(8n)>, -zs: List<&2, Sx.Wasm.Instr>, -su: List<&2, Dc.Wasm.Open>,
   -r: List<&2, Word(8n)>, -us: List<&2, Sx.Wasm.Instr>, -sv: List<&2, Dc.Wasm.Open>,
   p: Rd(f, b, ys, st, m, zs, su), q: @g: Nat -> Rd(g, m, zs, su, r, us, sv)) -> Rd(f, b, ys, st, r, us, sv):
   (+g, e) = p
-  then.of(f, b, ys, st, m, zs, su, r, us, sv, g, e, q(g))
+  {\{Tuple: i => d => (i, Equal.trans(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, go(Nat.add(len(b), f), b, ys, st), go(Nat.add(len(m), g), m, zs, su), go(Nat.add(len(r), i), r, us, sv), e, d)); \{}} : @q2: Rd(g, m, zs, su, r, us, sv) -> Rd(f, b, ys, st, r, us, sv)}(q(g))
 
 def Tok(-b: Word(8n), -s: List<&2, Word(8n)>, -i: Sx.Wasm.Instr, -m: List<&2, Word(8n)>) -> Data:
   {Dc.Wasm.decode.token(Word.to_nat(8n, b), s) == Some{Dc.Wasm.Decoded{Dc.Wasm.Token.instr{i}, m}} : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>}
@@ -149,180 +141,6 @@ def absurd(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: L
   h: {False{} == True{} : Bool}) -> Rd(f, b, ys, st, m, zs, su):
   K.ff(Rd(f, b, ys, st, m, zs, su), h)
 
-def op.un(o: Sx.Wasm.Unop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.un{o})) == True{} : Bool}) ->
-  Rd(f, C.Op.put(C.Op.byte(C.Op.un{o}), m), ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st):
-  match o:
-    case Sx.Wasm.Unop.clz{}:
-      (f, {==})
-    case Sx.Wasm.Unop.ctz{}:
-      (f, {==})
-    case Sx.Wasm.Unop.popcnt{}:
-      (f, {==})
-    case Sx.Wasm.Unop.extend{_}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.abs{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.neg{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.sqrt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.ceil{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.floor{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.trunc{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-    case Sx.Wasm.Unop.nearest{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{o}), ys}, st, h)
-
-def op.bin(o: Sx.Wasm.Binop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.bin{o})) == True{} : Bool}) ->
-  Rd(f, C.Op.put(C.Op.byte(C.Op.bin{o}), m), ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st):
-  match o:
-    case Sx.Wasm.Binop.add{}:
-      (f, {==})
-    case Sx.Wasm.Binop.sub{}:
-      (f, {==})
-    case Sx.Wasm.Binop.mul{}:
-      (f, {==})
-    case Sx.Wasm.Binop.div{True{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.div{False{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.rem{True{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.rem{False{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.and{}:
-      (f, {==})
-    case Sx.Wasm.Binop.or{}:
-      (f, {==})
-    case Sx.Wasm.Binop.xor{}:
-      (f, {==})
-    case Sx.Wasm.Binop.shl{}:
-      (f, {==})
-    case Sx.Wasm.Binop.shr{True{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.shr{False{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.rotl{}:
-      (f, {==})
-    case Sx.Wasm.Binop.rotr{}:
-      (f, {==})
-    case Sx.Wasm.Binop.fdiv{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
-    case Sx.Wasm.Binop.min{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
-    case Sx.Wasm.Binop.max{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
-    case Sx.Wasm.Binop.copysign{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{o}), ys}, st, h)
-
-def op.bin32(o: Sx.Wasm.Binop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.bin32{o})) == True{} : Bool}) ->
-  Rd(f, C.Op.put(C.Op.byte(C.Op.bin32{o}), m), ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st):
-  match o:
-    case Sx.Wasm.Binop.add{}:
-      (f, {==})
-    case Sx.Wasm.Binop.sub{}:
-      (f, {==})
-    case Sx.Wasm.Binop.mul{}:
-      (f, {==})
-    case Sx.Wasm.Binop.div{True{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.div{False{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.rem{True{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.rem{False{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.and{}:
-      (f, {==})
-    case Sx.Wasm.Binop.or{}:
-      (f, {==})
-    case Sx.Wasm.Binop.xor{}:
-      (f, {==})
-    case Sx.Wasm.Binop.shl{}:
-      (f, {==})
-    case Sx.Wasm.Binop.shr{True{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.shr{False{}}:
-      (f, {==})
-    case Sx.Wasm.Binop.rotl{}:
-      (f, {==})
-    case Sx.Wasm.Binop.rotr{}:
-      (f, {==})
-    case Sx.Wasm.Binop.fdiv{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
-    case Sx.Wasm.Binop.min{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
-    case Sx.Wasm.Binop.max{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
-    case Sx.Wasm.Binop.copysign{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{o}), ys}, st, h)
-
-def op.rel(o: Sx.Wasm.Relop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.rel{o})) == True{} : Bool}) ->
-  Rd(f, C.Op.put(C.Op.byte(C.Op.rel{o}), m), ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st):
-  match o:
-    case Sx.Wasm.Relop.eq{}:
-      (f, {==})
-    case Sx.Wasm.Relop.ne{}:
-      (f, {==})
-    case Sx.Wasm.Relop.lt{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.lt{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.gt{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.gt{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.le{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.le{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.ge{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.ge{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.flt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
-    case Sx.Wasm.Relop.fgt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
-    case Sx.Wasm.Relop.fle{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
-    case Sx.Wasm.Relop.fge{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{o}), ys}, st, h)
-
-def op.rel32(o: Sx.Wasm.Relop, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(C.Op.rel32{o})) == True{} : Bool}) ->
-  Rd(f, C.Op.put(C.Op.byte(C.Op.rel32{o}), m), ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st):
-  match o:
-    case Sx.Wasm.Relop.eq{}:
-      (f, {==})
-    case Sx.Wasm.Relop.ne{}:
-      (f, {==})
-    case Sx.Wasm.Relop.lt{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.lt{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.gt{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.gt{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.le{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.le{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.ge{True{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.ge{False{}}:
-      (f, {==})
-    case Sx.Wasm.Relop.flt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
-    case Sx.Wasm.Relop.fgt{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
-    case Sx.Wasm.Relop.fle{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
-    case Sx.Wasm.Relop.fge{}:
-      absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{o}), ys}, st, h)
-
 def op(o: C.Op, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(o)) == True{} : Bool}) ->
   Rd(f, C.Op.put(C.Op.byte(o), m), ys, st, m, Con{C.Op.instr(o), ys}, st):
   match o:
@@ -337,17 +155,171 @@ def op(o: C.Op, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<
     case C.Op.eqz{}:
       (f, {==})
     case C.Op.un{x}:
-      op.un(x, m, ys, st, f, h)
+      match x:
+        case Sx.Wasm.Unop.clz{}:
+          (f, {==})
+        case Sx.Wasm.Unop.ctz{}:
+          (f, {==})
+        case Sx.Wasm.Unop.popcnt{}:
+          (f, {==})
+        case Sx.Wasm.Unop.extend{_}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.abs{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.neg{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.sqrt{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.ceil{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.floor{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.trunc{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
+        case Sx.Wasm.Unop.nearest{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.un{x}), ys}, st, h)
     case C.Op.bin{x}:
-      op.bin(x, m, ys, st, f, h)
+      match x:
+        case Sx.Wasm.Binop.add{}:
+          (f, {==})
+        case Sx.Wasm.Binop.sub{}:
+          (f, {==})
+        case Sx.Wasm.Binop.mul{}:
+          (f, {==})
+        case Sx.Wasm.Binop.div{True{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.div{False{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.rem{True{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.rem{False{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.and{}:
+          (f, {==})
+        case Sx.Wasm.Binop.or{}:
+          (f, {==})
+        case Sx.Wasm.Binop.xor{}:
+          (f, {==})
+        case Sx.Wasm.Binop.shl{}:
+          (f, {==})
+        case Sx.Wasm.Binop.shr{True{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.shr{False{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.rotl{}:
+          (f, {==})
+        case Sx.Wasm.Binop.rotr{}:
+          (f, {==})
+        case Sx.Wasm.Binop.fdiv{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{x}), ys}, st, h)
+        case Sx.Wasm.Binop.min{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{x}), ys}, st, h)
+        case Sx.Wasm.Binop.max{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{x}), ys}, st, h)
+        case Sx.Wasm.Binop.copysign{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin{x}), ys}, st, h)
     case C.Op.rel{x}:
-      op.rel(x, m, ys, st, f, h)
+      match x:
+        case Sx.Wasm.Relop.eq{}:
+          (f, {==})
+        case Sx.Wasm.Relop.ne{}:
+          (f, {==})
+        case Sx.Wasm.Relop.lt{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.lt{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.gt{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.gt{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.le{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.le{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.ge{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.ge{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.flt{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{x}), ys}, st, h)
+        case Sx.Wasm.Relop.fgt{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{x}), ys}, st, h)
+        case Sx.Wasm.Relop.fle{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{x}), ys}, st, h)
+        case Sx.Wasm.Relop.fge{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel{x}), ys}, st, h)
     case C.Op.eqz32{}:
       (f, {==})
     case C.Op.bin32{x}:
-      op.bin32(x, m, ys, st, f, h)
+      match x:
+        case Sx.Wasm.Binop.add{}:
+          (f, {==})
+        case Sx.Wasm.Binop.sub{}:
+          (f, {==})
+        case Sx.Wasm.Binop.mul{}:
+          (f, {==})
+        case Sx.Wasm.Binop.div{True{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.div{False{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.rem{True{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.rem{False{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.and{}:
+          (f, {==})
+        case Sx.Wasm.Binop.or{}:
+          (f, {==})
+        case Sx.Wasm.Binop.xor{}:
+          (f, {==})
+        case Sx.Wasm.Binop.shl{}:
+          (f, {==})
+        case Sx.Wasm.Binop.shr{True{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.shr{False{}}:
+          (f, {==})
+        case Sx.Wasm.Binop.rotl{}:
+          (f, {==})
+        case Sx.Wasm.Binop.rotr{}:
+          (f, {==})
+        case Sx.Wasm.Binop.fdiv{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{x}), ys}, st, h)
+        case Sx.Wasm.Binop.min{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{x}), ys}, st, h)
+        case Sx.Wasm.Binop.max{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{x}), ys}, st, h)
+        case Sx.Wasm.Binop.copysign{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.bin32{x}), ys}, st, h)
     case C.Op.rel32{x}:
-      op.rel32(x, m, ys, st, f, h)
+      match x:
+        case Sx.Wasm.Relop.eq{}:
+          (f, {==})
+        case Sx.Wasm.Relop.ne{}:
+          (f, {==})
+        case Sx.Wasm.Relop.lt{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.lt{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.gt{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.gt{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.le{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.le{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.ge{True{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.ge{False{}}:
+          (f, {==})
+        case Sx.Wasm.Relop.flt{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{x}), ys}, st, h)
+        case Sx.Wasm.Relop.fgt{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{x}), ys}, st, h)
+        case Sx.Wasm.Relop.fle{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{x}), ys}, st, h)
+        case Sx.Wasm.Relop.fge{}:
+          absurd(f, m, ys, st, m, Con{C.Op.instr(C.Op.rel32{x}), ys}, st, h)
     case C.Op.wrap{}:
       (f, {==})
     case C.Op.extend{True{}}:

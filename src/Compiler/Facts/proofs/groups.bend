@@ -18,6 +18,7 @@ import ../../../Solver/Core/proofs/laws.bend as Lp
 import ../../../Solver/Core/proofs/shelf_tree.bend as Tr
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 # Tests, one after the other
 # --------------------------
@@ -106,20 +107,6 @@ def Named(gs: List<&2, F.Group>) -> Tr.Names():
     case Con{F.Group{_, js}, rest}:
       List.append(&2, Tr.Name(), js, Named(rest))
 
-def named.new(ends: Bool, -k: Tr.Name(), -n: U32, -js: Tr.Names(), -rest: List<&2, F.Group>) -> {Named(F.Groups.new(ends, k, n, js, rest)) == Con{k, List.append(&2, Tr.Name(), js, Named(rest))} : Tr.Names()}:
-  match ends:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
-def named.put(ends: Bool, +k: Tr.Name(), gs: List<&2, F.Group>) -> {Named(F.Groups.put(ends, k, gs)) == Con{k, Named(gs)} : Tr.Names()}:
-  match gs:
-    case Nil{}:
-      {==}
-    case Con{F.Group{+n, +js}, +rest}:
-      named.new(Bool.or(ends, U32.is_ge(n, F.Group.most())), k, n, js, rest)
-
 def named(ds: Tr.Defs()) -> {Named(F.Groups.of(ds)) == Sl.Defs.names(ds) : Tr.Names()}:
   match ds:
     case Nil{}:
@@ -127,7 +114,7 @@ def named(ds: Tr.Defs()) -> {Named(F.Groups.of(ds)) == Sl.Defs.names(ds) : Tr.Na
     case Con{Bk.Def{+k, _, _, +o}, +rest}:
       +e = Bool.or(F.Name.ends(k), Bool.or(F.Defs.turn(rest, o), F.Defs.own_turn(rest, F.Name.is_own(k))))
       Equal.trans(Tr.Names(), Named(F.Groups.put(e, k, F.Groups.of(rest))), Con{k, Named(F.Groups.of(rest))}, Con{k, Sl.Defs.names(rest)},
-        named.put(e, k, F.Groups.of(rest)), Equal.cong(Tr.Names(), Tr.Names(), l => Con{k, l}, Named(F.Groups.of(rest)), Sl.Defs.names(rest), named(rest)))
+        {\{Nil: {==}; \{Con: \{F.Group: +n => +js => +rest2 => By.bool(Bool.or(e, U32.is_ge(n, F.Group.most())), ends2 => {Named(F.Groups.new(ends2, k, n, js, rest2)) == Con{k, List.append(&2, Tr.Name(), js, Named(rest2))} : Tr.Names()}, {==}, {==}); \{}}; \{}}} : @gs2: List<&2, F.Group> -> {Named(F.Groups.put(e, k, gs2)) == Con{k, Named(gs2)} : Tr.Names()}}(F.Groups.of(rest)), Equal.cong(Tr.Names(), Tr.Names(), l => Con{k, l}, Named(F.Groups.of(rest)), Sl.Defs.names(rest), named(rest)))
 
 # The book
 # --------

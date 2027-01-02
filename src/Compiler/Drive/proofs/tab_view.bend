@@ -61,41 +61,13 @@ def list.push(+es: Dr.Ix, +m: Nat, -e: Dr.Ent) -> {D.Ix.list(Dr.Ix.set(es, m, e)
     {Con{e, _} == Con{e, D.Ix.list(es, m)} : Ents()}
   {==}
 
-def at.if(+es: Dr.Ix, +p: Nat, +i: Nat, s: Sigma<&2, &2, Bool, b => Tk.Spot(b, p, i)>,
-  f: Lt(i, p) -> {Entry(List.get(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i))) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}) ->
-  {Entry(List.get(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, Nat.sub(p, i))) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}:
-  match s:
-    case (True{}, (a, b)):
-      %Equal.sym(Nat, Nat.sub(p, i), 0n, b) : {Entry(List.get(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _)) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}
-      %Equal.sym(Nat, i, p, a) : {Entry(Dr.Ix.get(es, p)) == Entry(Dr.Ix.get(es, _)) : Dr.Ent}
-      {==}
-    case (False{}, (a, b)):
-      %Equal.sym(Nat, Nat.sub(p, i), 1n+Nat.sub(p, 1n+i), a) : {Entry(List.get(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _)) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}
-      f(b)
-
 # the entry of the name i < m, as the list has it
 def list.at(+es: Dr.Ix, m: Nat, +i: Nat, h: Lt(i, m)) -> {Entry(List.get(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i))) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}:
   match m:
     case 0n:
       Wk.lt.zero({Entry(List.get(&2, Dr.Ent, D.Ix.list(es, 0n), Nat.sub(0n, 1n+i))) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}, i, h)
     case 1n+(+p):
-      at.if(es, p, i, Tk.spot(p, i, h), g => list.at(es, p, i, g))
-
-def set.if(+es: Dr.Ix, +p: Nat, +i: Nat, -e: Dr.Ent, s: Sigma<&2, &2, Bool, b => Tk.Spot(b, p, i)>,
-  f: Lt(i, p) -> {D.Ix.list(Dr.Ix.set(es, i, e), p) == List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e) : Ents()}) ->
-  {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, Nat.sub(p, i), e) : Ents()}:
-  match s:
-    case (True{}, (a, b)):
-      %Equal.sym(Nat, Nat.sub(p, i), 0n, b) : {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _, e) : Ents()}
-      %Equal.sym(Nat, i, p, a) : {D.Ix.list(Dr.Ix.set(es, _, e), 1n+p) == Con{e, D.Ix.list(es, p)} : Ents()}
-      list.push(es, p, e)
-    case (False{}, (a, +b)):
-      %Equal.sym(Nat, Nat.sub(p, i), 1n+Nat.sub(p, 1n+i), a) : {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _, e) : Ents()}
-      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, i, e), p), Dr.Ix.get(es, p), Ix.set.other(es, i, p, e, Wk.lt.ne(i, p, b))) :
-        {Con{Entry(_), D.Ix.list(Dr.Ix.set(es, i, e), p)} == Con{Entry(Dr.Ix.get(es, p)), List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e)} : Ents()}
-      %Equal.sym(Ents(), D.Ix.list(Dr.Ix.set(es, i, e), p), List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e), f(b)) :
-        {Con{Entry(Dr.Ix.get(es, p)), _} == Con{Entry(Dr.Ix.get(es, p)), List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e)} : Ents()}
-      {==}
+      {\{Tuple: \{True: \{Tuple: a => b => (%Equal.sym(Nat, Nat.sub(p, i), 0n, b) : {Entry(List.get(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _)) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}; %Equal.sym(Nat, i, p, a) : {Entry(Dr.Ix.get(es, p)) == Entry(Dr.Ix.get(es, _)) : Dr.Ent}; {==}); \{}}; \{False: \{Tuple: a => b => (%Equal.sym(Nat, Nat.sub(p, i), 1n+Nat.sub(p, 1n+i), a) : {Entry(List.get(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _)) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}; list.at(es, p, i, b)); \{}}; \{}}}; \{}} : @s2: Sigma<&2, &2, Bool, b2 => Tk.Spot(b2, p, i)> -> {Entry(List.get(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, Nat.sub(p, i))) == Entry(Dr.Ix.get(es, i)) : Dr.Ent}}(Tk.spot(p, i, h))
 
 # a new entry for the name i < m
 def list.set(+es: Dr.Ix, m: Nat, +i: Nat, -e: Dr.Ent, h: Lt(i, m)) -> {D.Ix.list(Dr.Ix.set(es, i, e), m) == List.set(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i), e) : Ents()}:
@@ -103,7 +75,7 @@ def list.set(+es: Dr.Ix, m: Nat, +i: Nat, -e: Dr.Ent, h: Lt(i, m)) -> {D.Ix.list
     case 0n:
       Wk.lt.zero({D.Ix.list(Dr.Ix.set(es, i, e), 0n) == List.set(&2, Dr.Ent, D.Ix.list(es, 0n), Nat.sub(0n, 1n+i), e) : Ents()}, i, h)
     case 1n+(+p):
-      set.if(es, p, i, e, Tk.spot(p, i, h), g => list.set(es, p, i, e, g))
+      {\{Tuple: \{True: \{Tuple: a => b => (%Equal.sym(Nat, Nat.sub(p, i), 0n, b) : {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _, e) : Ents()}; %Equal.sym(Nat, i, p, a) : {D.Ix.list(Dr.Ix.set(es, _, e), 1n+p) == Con{e, D.Ix.list(es, p)} : Ents()}; list.push(es, p, e)); \{}}; \{False: \{Tuple: a => +b => (%Equal.sym(Nat, Nat.sub(p, i), 1n+Nat.sub(p, 1n+i), a) : {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, _, e) : Ents()}; %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, i, e), p), Dr.Ix.get(es, p), Ix.set.other(es, i, p, e, Wk.lt.ne(i, p, b))) : {Con{Entry(_), D.Ix.list(Dr.Ix.set(es, i, e), p)} == Con{Entry(Dr.Ix.get(es, p)), List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e)} : Ents()}; %Equal.sym(Ents(), D.Ix.list(Dr.Ix.set(es, i, e), p), List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e), list.set(es, p, i, e, b)) : {Con{Entry(Dr.Ix.get(es, p)), _} == Con{Entry(Dr.Ix.get(es, p)), List.set(&2, Dr.Ent, D.Ix.list(es, p), Nat.sub(p, 1n+i), e)} : Ents()}; {==}); \{}}; \{}}}; \{}} : @s2: Sigma<&2, &2, Bool, b2 => Tk.Spot(b2, p, i)> -> {D.Ix.list(Dr.Ix.set(es, i, e), 1n+p) == List.set(&2, Dr.Ent, Con{Entry(Dr.Ix.get(es, p)), D.Ix.list(es, p)}, Nat.sub(p, i), e) : Ents()}}(Tk.spot(p, i, h))
 
 # The table
 # ---------
@@ -130,27 +102,10 @@ def entry.same(+es: Dr.Ix, +es2: Dr.Ix, +m: Nat, +e: {D.Ix.list(es, m) == D.Ix.l
     (%e : {Entry(Dr.Ix.get(es, i)) == Entry(List.get(&2, Dr.Ent, _, Nat.sub(m, 1n+i))) : Dr.Ent}; Equal.sym(Dr.Ent, Entry(List.get(&2, Dr.Ent, D.Ix.list(es, m), Nat.sub(m, 1n+i))), Entry(Dr.Ix.get(es, i)), list.at(es, m, i, h))),
     list.at(es2, m, i, h))
 
-def at.same.if(b: Bool, +es: Dr.Ix, +es2: Dr.Ix, m: Nat, -n: Nat, -n2: Nat, +e: {D.Ix.list(es, m) == D.Ix.list(es2, m) : Ents()}, +i: Nat, +eb: {Nat.is_lt(i, m) == b : Bool}) ->
-  {Dr.Tab.at(Dr.Tab{es, m, n}, i) == Dr.Tab.at(Dr.Tab{es2, m, n2}, i) : Dr.Ent}:
-  match b m:
-    case True{} +m:
-      %Equal.sym(Bool, Nat.is_lt(i, m), b, eb) : {Entry(Dr.Ix.at(_, es, i, m)) == Entry(Dr.Ix.at(_, es2, i, m)) : Dr.Ent}
-      entry.same(es, es2, m, e, i, eb)
-    case False{} 0n:
-      %Equal.sym(Bool, Nat.is_lt(i, 0n), b, eb) : {Entry(Dr.Ix.at(_, es, i, 0n)) == Entry(Dr.Ix.at(_, es2, i, 0n)) : Dr.Ent}
-      {==}
-    case False{} 1n+(+p):
-      %Equal.sym(Bool, Nat.is_lt(i, 1n+p), b, eb) : {Entry(Dr.Ix.at(_, es, i, 1n+p)) == Entry(Dr.Ix.at(_, es2, i, 1n+p)) : Dr.Ent}
-      entry.same(es, es2, 1n+p, e, p, lt.succ(p))
-
-# what two tables of the same m names read
-def at.same(+es: Dr.Ix, +es2: Dr.Ix, +m: Nat, -n: Nat, -n2: Nat, +e: {D.Ix.list(es, m) == D.Ix.list(es2, m) : Ents()}, +i: Nat) -> {Dr.Tab.at(Dr.Tab{es, m, n}, i) == Dr.Tab.at(Dr.Tab{es2, m, n2}, i) : Dr.Ent}:
-  at.same.if(Nat.is_lt(i, m), es, es2, m, n, n2, e, i, {==})
-
 def look.same(s: Dr.Sym, +es: Dr.Ix, +es2: Dr.Ix, +m: Nat, -n: Nat, -n2: Nat, +e: {D.Ix.list(es, m) == D.Ix.list(es2, m) : Ents()}) -> {Dr.Tab.look(Dr.Tab{es, m, n}, s) == Dr.Tab.look(Dr.Tab{es2, m, n2}, s) : Dr.Look}:
   match s:
     case Dr.Sym.nam{+i}:
-      Equal.cong(Dr.Ent, Dr.Look, z => Dr.Look.of(i, z), Dr.Tab.at(Dr.Tab{es, m, n}, i), Dr.Tab.at(Dr.Tab{es2, m, n2}, i), at.same(es, es2, m, n, n2, e, i))
+      Equal.cong(Dr.Ent, Dr.Look, z => Dr.Look.of(i, z), Dr.Tab.at(Dr.Tab{es, m, n}, i), Dr.Tab.at(Dr.Tab{es2, m, n2}, i), {\{True: +m2 => +e2 => +eb2 => (%Equal.sym(Bool, Nat.is_lt(i, m2), True{}, eb2) : {Entry(Dr.Ix.at(_, es, i, m2)) == Entry(Dr.Ix.at(_, es2, i, m2)) : Dr.Ent}; entry.same(es, es2, m2, e2, i, eb2)); \{False: \{Zero: +e2 => +eb2 => (%Equal.sym(Bool, Nat.is_lt(i, 0n), False{}, eb2) : {Entry(Dr.Ix.at(_, es, i, 0n)) == Entry(Dr.Ix.at(_, es2, i, 0n)) : Dr.Ent}; {==}); \{Succ: +p => +e2 => +eb2 => (%Equal.sym(Bool, Nat.is_lt(i, 1n+p), False{}, eb2) : {Entry(Dr.Ix.at(_, es, i, 1n+p)) == Entry(Dr.Ix.at(_, es2, i, 1n+p)) : Dr.Ent}; entry.same(es, es2, 1n+p, e2, p, lt.succ(p))); \{}}}; \{}}} : @b2: Bool -> @m3: Nat -> @+e2: {D.Ix.list(es, m3) == D.Ix.list(es2, m3) : Ents()} -> @+eb2: {Nat.is_lt(i, m3) == b2 : Bool} -> {Dr.Tab.at(Dr.Tab{es, m3, n}, i) == Dr.Tab.at(Dr.Tab{es2, m3, n2}, i) : Dr.Ent}}(Nat.is_lt(i, m), m, e, {==}))
     case Dr.Sym.imm{_}:
       {==}
     case Dr.Sym.con{_, _}:

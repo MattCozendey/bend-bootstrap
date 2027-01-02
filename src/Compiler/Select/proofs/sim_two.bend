@@ -33,19 +33,11 @@ def step.bad(b: Bool, -bs: List<&2, Fl.Block>, -s: Fl.State, e: {Fl.State.is_fin
     case False{}:
       Sn.step.unfine(bs, s, e)
 
-def two.some(b: Bool, +bs: List<&2, Fl.Block>, +s: Fl.State, +v: Fl.Val, +w: Fl.Val, -q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, t: {q(v, w) == b : Bool}, e: {Fl.State.is_fine(s) == b : Bool},
-  g: {Fl.State.step.of(bs, s) == f(v, w) : Fl.Step}) -> Two(bs, s, Some{v}, Some{w}, q, f):
-  match b:
-    case True{}:
-      Inr{(v, (w, ({==}, ({==}, (t, Sn.step.fine(bs, s, f(v, w), e, g))))))}
-    case False{}:
-      Inl{Sn.step.unfine(bs, s, e)}
-
 def two.step(a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, +bs: List<&2, Fl.Block>, +s: Fl.State, q: Fl.Val -> Fl.Val -> Bool, -f: Fl.Val -> Fl.Val -> Fl.Step, e: {Fl.State.is_fine(s) == q(Val.or(a), Val.or(b)) : Bool},
   g: {Fl.State.step.of(bs, s) == Fl.Step.with2(a, b, f) : Fl.Step}) -> Two(bs, s, a, b, q, f):
   match a b:
     case Some{+v} Some{+w}:
-      two.some(q(v, w), bs, s, v, w, q, f, {==}, e, g)
+      {\{True: t2 => e2 => Inr{(v, (w, ({==}, ({==}, (t2, Sn.step.fine(bs, s, f(v, w), e2, g))))))}; \{False: t2 => e2 => Inl{Sn.step.unfine(bs, s, e2)}; \{}}} : @b2: Bool -> @t2: {q(v, w) == b2 : Bool} -> @e2: {Fl.State.is_fine(s) == b2 : Bool} -> Two(bs, s, Some{v}, Some{w}, q, f)}(q(v, w), {==}, e)
     case Some{+v} None{}:
       Inl{step.bad(q(v, Fl.Val.nil{}), bs, s, e, g)}
     case None{} +b0:
@@ -90,25 +82,6 @@ def pick.go(b: Bool, +x: Ss.Fix, +n: Nat, +c: Fl.Code, +d: Fl.Code, +env: Sl.Env
     case False{}:
       i2
 
-def test.go(t: Maybe<&2, Bool>, +x: Ss.Fix, +n: Nat, +r: Nt.Rel, +c: Fl.Code, +d: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +ea: Nt.Exp, +eb: Nt.Exp, +v: Fl.Val, +w: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, e1: {Fl.Rel.run(r, v, w) == t : Maybe<&2, Bool>},
-  second: Ss.T(Su.Second.ok(Nt.Rel.is_two(r), w)), g1: St.Has(h, ls, ea, v, i), g2: St.Has(h, ls, eb, w, j), i1: Sn.Sim(x, n, c, Sp.Pt{env, k, m, ls, h, e, fs}), i2: Sn.Sim(x, n, d, Sp.Pt{env, k, m, ls, h, e, fs})) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.test(t, c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  match t g1 g2:
-    case Some{+b} Tuple{h1, _} Tuple{h2, _}:
-      St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(b, c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Sr.Pick(b, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)),
-        Sr.run.if(n, b, Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m)), ls, Ss.Here.state(h), Ss.Fix.fs(x),
-          test.two(h, Nt.Test.rel{r}, ea, eb, ls, Sv.Val.word(v, i), Sv.Val.word(w, j), b, h1, h2, Su.test.rel(v, r, w, i, j, b, second, e1))),
-        pick.go(b, x, n, c, d, env, k, m, ls, h, e, fs, i1, i2))
-    case None{} _ _:
-      Inl{(0n, {==})}
-
-def test.use(+x: Ss.Fix, +n: Nat, +r: Nt.Rel, +c: Fl.Code, +d: Fl.Code, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +ea: Nt.Exp, +eb: Nt.Exp, +v: Fl.Val, +w: Fl.Val, +i: Sv.Ad, +j: Sv.Ad, second: Ss.T(Su.Second.ok(Nt.Rel.is_two(r), w)),
-  g1: Gc.And(Ss.T(Re.Val.is_good(v, Re.Place.value{})), St.Has(h, ls, ea, v, i)), g2: Gc.And(Ss.T(Re.Val.is_good(w, Re.Place.value{})), St.Has(h, ls, eb, w, j)), i1: Sn.Sim(x, n, c, Sp.Pt{env, k, m, ls, h, e, fs}), i2: Sn.Sim(x, n, d, Sp.Pt{env, k, m, ls, h, e, fs})) ->
-  Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x))):
-  match g1 g2:
-    case Tuple{_, h1} Tuple{_, h2}:
-      test.go(Fl.Rel.run(r, v, w), x, n, r, c, d, env, k, m, ls, h, e, fs, ea, eb, v, w, i, j, {==}, second, h1, h2, i1, i2)
-
 def sim.test(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom, +b: Fl.Atom, +c: Fl.Code, +d: Fl.Code, +room: Nat, p: Sp.Pt, +at: Sp.At(x, p, room), fa: Ss.T(Fl.Atom.fits(a)), fb: Ss.T(Fl.Atom.fits(b)),
   i1: Sn.Sim(x, n, c, p), i2: Sn.Sim(x, n, d, p)) -> Sn.Sim(x, n, Fl.Code.test{r, a, b, c, d}, p):
   match p:
@@ -119,4 +92,4 @@ def sim.test(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +r: Nt.Rel, +a: Fl.Atom
       St.ends.or(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{s}, Sl.Code.gen(c, env, k, m), Sl.Code.gen(d, env, k, m), ch => cm => Nt.Ins.if{Nt.Test.rel{r}, ea, eb, ch, cm}, ls, Ss.Here.state(h), Ss.Fix.fs(x),
         with.two(x, fine, Sn.Code.steps(x), 1n, n, p, room, at, a, b, fa, fb, s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)),
           two.step(Fl.Atom.val(e, a), Fl.Atom.val(e, b), Ss.Fix.bs(x), s, v => w => Su.Second.ok(Nt.Rel.is_two(r), w), v => w => Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), second.eq(Nt.Rel.is_two(r), e, b), {==}),
-          +v => +w => +i => +j => t => g1 => g2 => test.use(x, n, r, c, d, env, k, m, ls, h, e, fs, ea, eb, v, w, i, j, t, g1, g2, i1, i2)))
+          +v => +w => +i => +j => t => g1 => g2 => {\{Tuple: _ => h1 => \{Tuple: _ => h2 => {\{Some: +b2 => e12 => \{Tuple: h12 => _ => \{Tuple: h22 => _ => St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.pick(b2, c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Sr.Pick(b2, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.if(n, b2, Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m)), ls, Ss.Here.state(h), Ss.Fix.fs(x), test.two(h, Nt.Test.rel{r}, ea, eb, ls, Sv.Val.word(v, i), Sv.Val.word(w, j), b2, h12, h22, Su.test.rel(v, r, w, i, j, b2, t, e12))), pick.go(b2, x, n, c, d, env, k, m, ls, h, e, fs, i1, i2)); \{}}; \{}}; \{None: e12 => _ => _ => Inl{(0n, {==})}; \{}}} : @t2: Maybe<&2, Bool> -> @e12: {Fl.Rel.run(r, v, w) == t2 : Maybe<&2, Bool>} -> @g12: St.Has(h, ls, ea, v, i) -> @g22: St.Has(h, ls, eb, w, j) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.test(t2, c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))}(Fl.Rel.run(r, v, w), {==}, h1, h2); \{}}; \{}} : @g13: Gc.And(Ss.T(Re.Val.is_good(v, Re.Place.value{})), St.Has(h, ls, ea, v, i)) -> @g23: Gc.And(Ss.T(Re.Val.is_good(w, Re.Place.value{})), St.Has(h, ls, eb, w, j)) -> Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.test(Fl.Rel.run(r, v, w), c, d, e, fs), Nt.Ins.run(n, Nt.Ins.if{Nt.Test.rel{r}, ea, eb, Sn.Gen.code(Sl.Code.gen(c, env, k, m)), Sn.Gen.code(Sl.Code.gen(d, env, k, m))}, ls, Ss.Here.state(h), Ss.Fix.fs(x)))}(g1, g2)))

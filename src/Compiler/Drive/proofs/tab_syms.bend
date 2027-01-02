@@ -81,49 +81,6 @@ def long.no(+l: Maybe<&2, Cd.Val>, +m: Maybe<&2, Cd.Val>, +n: Maybe<&2, Cd.Val>,
   con.nil(n, o, G, K.snd(R.Is(m, v), R.Is(Cd.Atom.vals.con(n, o), Cd.Val.nil{}), cons.at(m, Cd.Atom.vals.con(n, o), v, Cd.Val.nil{},
     K.snd(R.Is(l, u), R.Is(Cd.Atom.vals.con(m, Cd.Atom.vals.con(n, o)), Cd.Val.con{v, Cd.Val.nil{}}), cons.at(l, Cd.Atom.vals.con(m, Cd.Atom.vals.con(n, o)), u, Cd.Val.con{v, Cd.Val.nil{}}, h)))))
 
-def tup.mk(-q: Bk.Quan, -m: Maybe<&2, Cd.Val>, +n: Maybe<&2, Cd.Val>, -u: Cd.Val, -v: Cd.Val, t: R.True(Bool.and(Ks.Val.is_term(u), Ks.Val.is_term(v))), h: R.P2(R.Is(m, u), R.Is(Cd.Atom.vals.con(n, Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}))) ->
-  R.Is(D.Pair.den(q, m, n), Cd.Val.tup{q, u, v}):
-  (a, b) = h
-  Vk.pair.mk(q, m, n, u, v, a, K.fst(R.Is(n, v), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), cons.at(n, Some{Cd.Val.nil{}}, v, Cd.Val.nil{}, b)), t)
-
-def row.mk(-m: Maybe<&2, Cd.Val>, -ys: Cd.Val, a: R.Is(m, ys), t: R.True(Ks.Val.are_terms(ys))) -> R.Is(D.Row.den(m), D.K.row(ys)):
-  %Equal.sym(Maybe<&2, Cd.Val>, m, Some{ys}, a) : R.Is(D.Row.den(_), D.K.row(ys))
-  %Equal.sym(Bool, Ks.Val.are_terms(ys), True{}, t) : R.Is(D.Maybe.when(_, u => Some{D.K.row(ys)}), D.K.row(ys))
-  {==}
-
-def with.tup(ss: List<&2, Dr.Sym>, -q: Bk.Quan, -a: Dr.Sym, -b: Dr.Sym, +kd: List<&2, Cd.Def>, +p: D.Rho(), -u: Cd.Val, -v: Cd.Val, t: R.True(Bool.and(Ks.Val.is_term(u), Ks.Val.is_term(v))),
-  h: R.Is(D.Syms.den(kd, p, ss), Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}})) -> R.Is(D.Node.den(kd, p, Dr.Node.with(Dr.Node.tup{q, a, b}, ss)), Cd.Val.tup{q, u, v}):
-  match ss:
-    case Nil{}:
-      nil.con(R.Is(None{}, Cd.Val.tup{q, u, v}), u, Cd.Val.con{v, Cd.Val.nil{}}, h)
-    case Con{+c, Nil{}}:
-      nil.con(R.Is(None{}, Cd.Val.tup{q, u, v}), v, Cd.Val.nil{}, K.snd(R.Is(D.Sym.den(kd, p, c), u), R.Is(Some{Cd.Val.nil{}}, Cd.Val.con{v, Cd.Val.nil{}}), cons.at(D.Sym.den(kd, p, c), Some{Cd.Val.nil{}}, u, Cd.Val.con{v, Cd.Val.nil{}}, h)))
-    case Con{+c, Con{+d, Nil{}}}:
-      tup.mk(q, D.Sym.den(kd, p, c), D.Sym.den(kd, p, d), u, v, t, cons.at(D.Sym.den(kd, p, c), Cd.Atom.vals.con(D.Sym.den(kd, p, d), Some{Cd.Val.nil{}}), u, Cd.Val.con{v, Cd.Val.nil{}}, h))
-    case Con{+c, Con{+d, Con{+e, +f}}}:
-      long.no(D.Sym.den(kd, p, c), D.Sym.den(kd, p, d), D.Sym.den(kd, p, e), D.Syms.den(kd, p, f), u, v, R.Is(None{}, Cd.Val.tup{q, u, v}), h)
-
-def with.pap(ss: List<&2, Dr.Sym>, -k: List<&2, Word(8n)>, -d: Bool, -a: Dr.Sym, +kd: List<&2, Cd.Def>, +p: D.Rho(), +u: Cd.Val, h: R.Is(D.Syms.den(kd, p, ss), Cd.Val.con{u, Cd.Val.nil{}})) ->
-  R.Is(D.Node.den(kd, p, Dr.Node.with(Dr.Node.pap{k, d, a}, ss)), Cd.Val.pap{k, d, u}):
-  match ss:
-    case Nil{}:
-      nil.con(R.Is(None{}, Cd.Val.pap{k, d, u}), u, Cd.Val.nil{}, h)
-    case Con{+c, Nil{}}:
-      %Equal.sym(Maybe<&2, Cd.Val>, D.Sym.den(kd, p, c), Some{u}, K.fst(R.Is(D.Sym.den(kd, p, c), u), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), cons.at(D.Sym.den(kd, p, c), Some{Cd.Val.nil{}}, u, Cd.Val.nil{}, h)))
-        : R.Is(D.Val.map(_, xs => Cd.Val.pap{k, d, xs}), Cd.Val.pap{k, d, u})
-      {==}
-    case Con{+c, Con{+e, +f}}:
-      con.nil(D.Sym.den(kd, p, e), D.Syms.den(kd, p, f), R.Is(None{}, Cd.Val.pap{k, d, u}),
-        K.snd(R.Is(D.Sym.den(kd, p, c), u), R.Is(D.Syms.den(kd, p, Con{e, f}), Cd.Val.nil{}), cons.at(D.Sym.den(kd, p, c), D.Syms.den(kd, p, Con{e, f}), u, Cd.Val.nil{}, h)))
-
-def with.row(ss: List<&2, Dr.Sym>, -as: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +p: D.Rho(), +u: Cd.Val, +v: Cd.Val, t: R.True(Ks.Val.are_terms(Cd.Val.con{u, v})), h: R.Is(D.Syms.den(kd, p, ss), Cd.Val.con{u, v})) ->
-  R.Is(D.Node.den(kd, p, Dr.Node.with(Dr.Node.row{as}, ss)), D.K.row(Cd.Val.con{u, v})):
-  match ss:
-    case Nil{}:
-      nil.con(R.Is(None{}, D.K.row(Cd.Val.con{u, v})), u, v, h)
-    case Con{+c, +e}:
-      row.mk(D.Syms.den(kd, p, ss), Cd.Val.con{u, v}, h, t)
-
 # a value of the values of some symbols, taken apart
 def map.use(m: Maybe<&2, Cd.Val>, -f: Cd.Val -> Cd.Val, -G: Cd.Val -> Type, -y: Cd.Val, h: R.Is(D.Val.map(m, f), y), g: @+zs: Cd.Val -> R.Is(m, zs) -> G(f(zs))) -> G(y):
   match m:
@@ -146,7 +103,7 @@ def row.use(m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -y: Cd.Val, h: R.Is(D.Row.
 
 def row.kids(+kd: List<&2, Cd.Def>, +r: D.Rho(), +a: Dr.Sym, +as: List<&2, Dr.Sym>, -G: Data, +zs: Cd.Val, +i: R.Is(D.Syms.den(kd, r, Con{a, as}), zs), +t: R.True(Ks.Val.are_terms(zs)), f: Kids(Dr.Node.row{Con{a, as}}, kd, r, G, D.K.row(zs))) -> G:
   {N.cons.use(D.Sym.den(kd, r, a), D.Syms.den(kd, r, as), z => R.Is(D.Syms.den(kd, r, Con{a, as}), z) -> R.True(Ks.Val.are_terms(z)) -> Kids(Dr.Node.row{Con{a, as}}, kd, r, G, D.K.row(z)) -> G, zs, i,
-    u => v => j => k => l => +t2 => g => g(Cd.Val.con{u, v}, l, W.row.one(Cd.Val.con{u, v}, t2), p => ss => e => with.row(ss, Con{a, as}, kd, p, u, v, t2, e)))
+    +u => +v => j => k => l => +t2 => g => g(Cd.Val.con{u, v}, l, W.row.one(Cd.Val.con{u, v}, t2), p => ss => e => {\{Nil: h2 => nil.con(R.Is(None{}, D.K.row(Cd.Val.con{u, v})), u, v, h2); \{Con: +c => +e2 => h2 => (%Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, p, Con{c, e2}), Some{Cd.Val.con{u, v}}, h2) : R.Is(D.Row.den(_), D.K.row(Cd.Val.con{u, v})); %Equal.sym(Bool, Ks.Val.are_terms(Cd.Val.con{u, v}), True{}, t2) : R.Is(D.Maybe.when(_, u2 => Some{D.K.row(Cd.Val.con{u, v})}), D.K.row(Cd.Val.con{u, v})); {==}); \{}}} : @ss2: List<&2, Dr.Sym> -> @h2: R.Is(D.Syms.den(kd, p, ss2), Cd.Val.con{u, v}) -> R.Is(D.Node.den(kd, p, Dr.Node.with(Dr.Node.row{Con{a, as}}, ss2)), D.K.row(Cd.Val.con{u, v}))}(ss, e)))
     : R.Is(D.Syms.den(kd, r, Con{a, as}), zs) -> R.True(Ks.Val.are_terms(zs)) -> Kids(Dr.Node.row{Con{a, as}}, kd, r, G, D.K.row(zs)) -> G}(i, t, f)
 
 # the node of a name that stands for y
@@ -155,7 +112,7 @@ def node.kids(nd: Dr.Node, +kd: List<&2, Cd.Def>, +r: D.Rho(), -G: Data, +y: Cd.
     case Dr.Node.tup{+q, +a, +b}:
       {Vk.pair.use(q, D.Sym.den(kd, r, a), D.Sym.den(kd, r, b), y0 => Kids(nd, kd, r, G, y0) -> G, y, h, u => v => i => j => +t =>
         g => g(Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}, Vk.con.mk(D.Sym.den(kd, r, a), Cd.Atom.vals.con(D.Sym.den(kd, r, b), Some{Cd.Val.nil{}}), u, Cd.Val.con{v, Cd.Val.nil{}}, i, Vk.con.mk(D.Sym.den(kd, r, b), Some{Cd.Val.nil{}}, v, Cd.Val.nil{}, j, {==})),
-          W.tup.kids(q, u, v), p => ss => e => with.tup(ss, q, a, b, kd, p, u, v, t, e))) : Kids(nd, kd, r, G, y) -> G}(f)
+          W.tup.kids(q, u, v), +p => ss => e => {\{Nil: h3 => nil.con(R.Is(None{}, Cd.Val.tup{q, u, v}), u, Cd.Val.con{v, Cd.Val.nil{}}, h3); \{Con: +c2 => \{Nil: h3 => nil.con(R.Is(None{}, Cd.Val.tup{q, u, v}), v, Cd.Val.nil{}, K.snd(R.Is(D.Sym.den(kd, p, c2), u), R.Is(Some{Cd.Val.nil{}}, Cd.Val.con{v, Cd.Val.nil{}}), cons.at(D.Sym.den(kd, p, c2), Some{Cd.Val.nil{}}, u, Cd.Val.con{v, Cd.Val.nil{}}, h3))); \{Con: +d2 => \{Nil: h3 => {\{Tuple: a2 => b2 => Vk.pair.mk(q, D.Sym.den(kd, p, c2), D.Sym.den(kd, p, d2), u, v, a2, K.fst(R.Is(D.Sym.den(kd, p, d2), v), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), cons.at(D.Sym.den(kd, p, d2), Some{Cd.Val.nil{}}, v, Cd.Val.nil{}, b2)), t); \{}} : @h2: R.P2(R.Is(D.Sym.den(kd, p, c2), u), R.Is(Cd.Atom.vals.con(D.Sym.den(kd, p, d2), Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}})) -> R.Is(D.Pair.den(q, D.Sym.den(kd, p, c2), D.Sym.den(kd, p, d2)), Cd.Val.tup{q, u, v})}(cons.at(D.Sym.den(kd, p, c2), Cd.Atom.vals.con(D.Sym.den(kd, p, d2), Some{Cd.Val.nil{}}), u, Cd.Val.con{v, Cd.Val.nil{}}, h3)); \{Con: +e2 => +f2 => h3 => long.no(D.Sym.den(kd, p, c2), D.Sym.den(kd, p, d2), D.Sym.den(kd, p, e2), D.Syms.den(kd, p, f2), u, v, R.Is(None{}, Cd.Val.tup{q, u, v}), h3); \{}}}; \{}}}; \{}}} : @ss2: List<&2, Dr.Sym> -> @h3: R.Is(D.Syms.den(kd, p, ss2), Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}) -> R.Is(D.Node.den(kd, p, Dr.Node.with(Dr.Node.tup{q, a, b}, ss2)), Cd.Val.tup{q, u, v})}(ss, e))) : Kids(nd, kd, r, G, y) -> G}(f)
     case Dr.Node.row{Con{+a, +as}}:
       {row.use(D.Syms.den(kd, r, Con{a, as}), y0 => Kids(nd, kd, r, G, y0) -> G, y, h, zs => i => +t => row.kids(kd, r, a, as, G, zs, i, t))
         : Kids(nd, kd, r, G, y) -> G}(f)
@@ -169,8 +126,8 @@ def node.kids(nd: Dr.Node, +kd: List<&2, Cd.Def>, +r: D.Rho(), -G: Data, +y: Cd.
       {map.use(D.Syms.den(kd, r, vs), xs => Cd.Val.exp{c, xs}, y0 => Kids(nd, kd, r, G, y0) -> G, y, h, zs => i =>
         g => g(zs, i, W.exp.one(c, zs), p => ss => e => map.mk(D.Syms.den(kd, p, ss), xs => Cd.Val.exp{c, xs}, zs, e))) : Kids(nd, kd, r, G, y) -> G}(f)
     case Dr.Node.pap{+k, +d, +a}:
-      {map.use(D.Sym.den(kd, r, a), xs => Cd.Val.pap{k, d, xs}, y0 => Kids(nd, kd, r, G, y0) -> G, y, h, zs => i =>
-        g => g(Cd.Val.con{zs, Cd.Val.nil{}}, Vk.con.mk(D.Sym.den(kd, r, a), Some{Cd.Val.nil{}}, zs, Cd.Val.nil{}, i, {==}), W.pap.one(k, d, zs), p => ss => e => with.pap(ss, k, d, a, kd, p, zs, e))) : Kids(nd, kd, r, G, y) -> G}(f)
+      {map.use(D.Sym.den(kd, r, a), xs => Cd.Val.pap{k, d, xs}, y0 => Kids(nd, kd, r, G, y0) -> G, y, h, +zs => i =>
+        g => g(Cd.Val.con{zs, Cd.Val.nil{}}, Vk.con.mk(D.Sym.den(kd, r, a), Some{Cd.Val.nil{}}, zs, Cd.Val.nil{}, i, {==}), W.pap.one(k, d, zs), +p => ss => e => {\{Nil: h4 => nil.con(R.Is(None{}, Cd.Val.pap{k, d, zs}), zs, Cd.Val.nil{}, h4); \{Con: +c3 => \{Nil: h4 => (%Equal.sym(Maybe<&2, Cd.Val>, D.Sym.den(kd, p, c3), Some{zs}, K.fst(R.Is(D.Sym.den(kd, p, c3), zs), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), cons.at(D.Sym.den(kd, p, c3), Some{Cd.Val.nil{}}, zs, Cd.Val.nil{}, h4))) : R.Is(D.Val.map(_, xs2 => Cd.Val.pap{k, d, xs2}), Cd.Val.pap{k, d, zs}); {==}); \{Con: +e3 => +f3 => h4 => con.nil(D.Sym.den(kd, p, e3), D.Syms.den(kd, p, f3), R.Is(None{}, Cd.Val.pap{k, d, zs}), K.snd(R.Is(D.Sym.den(kd, p, c3), zs), R.Is(D.Syms.den(kd, p, Con{e3, f3}), Cd.Val.nil{}), cons.at(D.Sym.den(kd, p, c3), D.Syms.den(kd, p, Con{e3, f3}), zs, Cd.Val.nil{}, h4))); \{}}}; \{}}} : @ss3: List<&2, Dr.Sym> -> @h4: R.Is(D.Syms.den(kd, p, ss3), Cd.Val.con{zs, Cd.Val.nil{}}) -> R.Is(D.Node.den(kd, p, Dr.Node.with(Dr.Node.pap{k, d, a}, ss3)), Cd.Val.pap{k, d, zs})}(ss, e))) : Kids(nd, kd, r, G, y) -> G}(f)
     case Dr.Node.any{}:
       K.no(G, y, h)
     case Dr.Node.row{Nil{}}:
@@ -193,15 +150,6 @@ def node.kids(nd: Dr.Node, +kd: List<&2, Cd.Def>, +r: D.Rho(), -G: Data, +y: Cd.
       K.no(G, y, h)
     case Dr.Node.pick{_, _, _, _, _}:
       K.no(G, y, h)
-
-# A symbol, then the rest
-# -----------------------
-
-# a list from two symbols
-def sym.two(+m: Maybe<&2, Cd.Val>, +n: Maybe<&2, Cd.Val>, -u: Cd.Val, -v: Cd.Val, h: R.Is(Cd.Atom.vals.con(m, Cd.Atom.vals.con(n, Some{Cd.Val.nil{}})), Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}})) -> R.Is(Cd.Atom.vals.con(m, n), Cd.Val.con{u, v}):
-  +g = {cons.at(m, Cd.Atom.vals.con(n, Some{Cd.Val.nil{}}), u, Cd.Val.con{v, Cd.Val.nil{}}, h) : R.P2(R.Is(m, u), R.Is(Cd.Atom.vals.con(n, Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}))}
-  Vk.con.mk(m, n, u, v, K.fst(R.Is(m, u), R.Is(Cd.Atom.vals.con(n, Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}), g),
-    K.fst(R.Is(n, v), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), cons.at(n, Some{Cd.Val.nil{}}, v, Cd.Val.nil{}, K.snd(R.Is(m, u), R.Is(Cd.Atom.vals.con(n, Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}), g))))
 
 # the symbol s, which stands for y, and then what comes after it
 def syms.con(res: Dr.AbsSyms, +b: Dr.Abs, +s: Dr.Sym, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, +q: Maybe<&2, D.Rho()>, -w: Nat, -w2: Nat, +y: Cd.Val, +ys: Cd.Val, h: A.Out(b, p => A.Named(s, x, y, p), x, env, r, hole, q, w),
@@ -230,7 +178,7 @@ def con.end(a: Dr.AbsSyms, next: Dr.Abs -> Dr.AbsSyms, +x: R.Cx, -env: Fl.Val, -
     case Dr.AbsSyms{Con{+s, Con{+t, Nil{}}}, +b}:
       syms.con(next(b), b, Dr.Sym.con{s, t}, x, env, r, hole, q, w, w2, Cd.Val.con{u, v}, ys,
         A.weak(b, p => R.Is(D.Syms.den(R.Cx.defs(x), p, [s, t]), Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), p => A.Named(Dr.Sym.con{s, t}, x, Cd.Val.con{u, v}, p), x, env, r, hole, q, w1, w, lw, h,
-          p => g => sym.two(D.Sym.den(R.Cx.defs(x), p, s), D.Sym.den(R.Cx.defs(x), p, t), u, v, g)),
+          +p => g => (+g2 = {cons.at(D.Sym.den(R.Cx.defs(x), p, s), Cd.Atom.vals.con(D.Sym.den(R.Cx.defs(x), p, t), Some{Cd.Val.nil{}}), u, Cd.Val.con{v, Cd.Val.nil{}}, g) : R.P2(R.Is(D.Sym.den(R.Cx.defs(x), p, s), u), R.Is(Cd.Atom.vals.con(D.Sym.den(R.Cx.defs(x), p, t), Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}))}; Vk.con.mk(D.Sym.den(R.Cx.defs(x), p, s), D.Sym.den(R.Cx.defs(x), p, t), u, v, K.fst(R.Is(D.Sym.den(R.Cx.defs(x), p, s), u), R.Is(Cd.Atom.vals.con(D.Sym.den(R.Cx.defs(x), p, t), Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}), g2), K.fst(R.Is(D.Sym.den(R.Cx.defs(x), p, t), v), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), cons.at(D.Sym.den(R.Cx.defs(x), p, t), Some{Cd.Val.nil{}}, v, Cd.Val.nil{}, K.snd(R.Is(D.Sym.den(R.Cx.defs(x), p, s), u), R.Is(Cd.Atom.vals.con(D.Sym.den(R.Cx.defs(x), p, t), Some{Cd.Val.nil{}}), Cd.Val.con{v, Cd.Val.nil{}}), g2)))))),
         q2 => o => f(b, q2, o))
     case Dr.AbsSyms{Nil{}, +b}:
       syms.skip(next(b), b, p => R.Is(Some{Cd.Val.nil{}}, Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), x, env, r, hole, q, w, w2, Cd.Val.con{Cd.Val.con{u, v}, ys}, ys,
@@ -246,17 +194,6 @@ def con.end(a: Dr.AbsSyms, next: Dr.Abs -> Dr.AbsSyms, +x: R.Cx, -env: Fl.Val, -
         A.weak(b, p => R.Is(D.Syms.den(R.Cx.defs(x), p, Con{s, Con{t, Con{c, d}}}), Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}), p => R.Is(D.Syms.den(R.Cx.defs(x), p, Con{s, Con{t, Con{c, d}}}), Cd.Val.con{u, Cd.Val.con{v, Cd.Val.nil{}}}),
           x, env, r, hole, q, w1, w, lw, h, p => g => g),
         p => g => long.no(D.Sym.den(R.Cx.defs(x), p, s), D.Sym.den(R.Cx.defs(x), p, t), D.Sym.den(R.Cx.defs(x), p, c), D.Syms.den(R.Cx.defs(x), p, d), u, v, Empty, g), q2 => o => f(b, q2, o))
-
-# a name with a node, once the symbols of the node are visited
-def node.end(a: Dr.AbsSyms, next: Dr.Abs -> Dr.AbsSyms, +i: Nat, +nd: Dr.Node, +so: Dr.Sort, +x: R.Cx, +env: Fl.Val, -r: D.Rho(), +hole: Bool, +q: Maybe<&2, D.Rho()>, +w1: Nat, +w: Nat, -w2: Nat, +y: Cd.Val, +ys: Cd.Val, +zs: Cd.Val, hy: R.Is(D.Rho.at(r, i), y),
-  lw: W.Le(w1, w), h: A.SymsOut(a, x, env, r, hole, q, zs, w1), mk: Makes(nd, R.Cx.defs(x), zs, y), f: After(next, x, env, r, hole, w, w2, ys)) -> A.SymsOut(Dr.Visit.node.end(a, i, nd, so, next), x, env, r, hole, q, Cd.Val.con{y, ys}, w2):
-  match a:
-    case Dr.AbsSyms{+ss, Dr.Abs{+sn, +as, +t, +ms, +ok}}:
-      +b = {Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.with(nd, ss), Dr.Node.sort(Dr.Node.with(nd, ss), so, t), None{}}), ms, ok} : Dr.Abs}
-      syms.con(next(b), b, Dr.Tab.next(t), x, env, r, hole, q, w, w2, y, ys,
-        A.add.ok(sn, as, t, ms, ok, i, Dr.Node.with(nd, ss), so, x, env, r, hole, q, w, y, hy,
-          A.weak(Dr.Abs{sn, as, t, ms, ok}, p => R.Is(D.Syms.den(R.Cx.defs(x), p, ss), zs), p => R.Is(D.Node.den(R.Cx.defs(x), p, Dr.Node.with(nd, ss)), y), x, env, r, hole, q, w1, w, lw, h, p => g => mk(p, ss, g))),
-        q2 => o => f(b, q2, o))
 
 # All symbols
 # -----------
@@ -283,8 +220,7 @@ def visit.then(v: Dr.Visit, +b: Dr.Abs, kids: List<&2, Dr.Sym> -> Dr.Abs -> Dr.A
     case Dr.Visit.node{+i, +nd, +so}:
       (hy, dn) = k
       node.kids(nd, R.Cx.defs(x), r, A.SymsOut(Dr.Visit.node.end(kids(Dr.Node.kids(nd), b), i, nd, so, next), x, env, r, hole, q, Cd.Val.con{y, ys}, w2), y, dn,
-        zs => e => l => mk => node.end(kids(Dr.Node.kids(nd), b), next, i, nd, so, x, env, r, hole, q, Nat.add(W.cost(zs), w), Nat.add(W.one(y), w), w2, y, ys, zs, hy, W.le.add(W.cost(zs), W.one(y), w, w, l, W.le.refl(w)),
-          g(Dr.Node.kids(nd), zs, e), mk, f))
+        zs => e => l => mk => {\{Dr.AbsSyms: +ss => \{Dr.Abs: +sn => +as => +t => +ms => +ok => h2 => (+b3 = {Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.with(nd, ss), Dr.Node.sort(Dr.Node.with(nd, ss), so, t), None{}}), ms, ok} : Dr.Abs}; syms.con(next(b3), b3, Dr.Tab.next(t), x, env, r, hole, q, Nat.add(W.one(y), w), w2, y, ys, A.add.ok(sn, as, t, ms, ok, i, Dr.Node.with(nd, ss), so, x, env, r, hole, q, Nat.add(W.one(y), w), y, hy, A.weak(Dr.Abs{sn, as, t, ms, ok}, p => R.Is(D.Syms.den(R.Cx.defs(x), p, ss), zs), p => R.Is(D.Node.den(R.Cx.defs(x), p, Dr.Node.with(nd, ss)), y), x, env, r, hole, q, Nat.add(W.cost(zs), w), Nat.add(W.one(y), w), W.le.add(W.cost(zs), W.one(y), w, w, l, W.le.refl(w)), h2, p => g2 => mk(p, ss, g2))), q22 => o2 => f(b3, q22, o2))); \{}}; \{}} : @a2: Dr.AbsSyms -> @h2: A.SymsOut(a2, x, env, r, hole, q, zs, Nat.add(W.cost(zs), w)) -> A.SymsOut(Dr.Visit.node.end(a2, i, nd, so, next), x, env, r, hole, q, Cd.Val.con{y, ys}, w2)}(kids(Dr.Node.kids(nd), b), g(Dr.Node.kids(nd), zs, e)))
 
 # there are too many symbols
 def fail.end(b: Dr.Abs, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -hole: Bool, -q: Maybe<&2, D.Rho()>, +w: Nat, +xs: Cd.Val, h: A.Out(b, p => A.Any(p), x, env, r, hole, q, w)) ->

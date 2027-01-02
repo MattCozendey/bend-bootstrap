@@ -37,17 +37,6 @@ type Op is Data:
   Op.wrap{}
   Op.extend{s: Bool}
 
-def Un.byte(o: Sx.Wasm.Unop) -> Maybe<&2, U32>:
-  match o:
-    case Sx.Wasm.Unop.clz{}:
-      Some{121}
-    case Sx.Wasm.Unop.ctz{}:
-      Some{122}
-    case Sx.Wasm.Unop.popcnt{}:
-      Some{123}
-    case _:
-      None{}
-
 def Bin.byte(o: Sx.Wasm.Binop) -> Maybe<&2, U32>:
   match o:
     case Sx.Wasm.Binop.add{}:
@@ -182,7 +171,15 @@ def Op.byte(o: Op) -> Maybe<&2, U32>:
     case Op.eqz{}:
       Some{80}
     case Op.un{x}:
-      Un.byte(x)
+      match x:
+        case Sx.Wasm.Unop.clz{}:
+          Some{121}
+        case Sx.Wasm.Unop.ctz{}:
+          Some{122}
+        case Sx.Wasm.Unop.popcnt{}:
+          Some{123}
+        case _:
+          None{}
     case Op.bin{x}:
       Bin.byte(x)
     case Op.rel{x}:

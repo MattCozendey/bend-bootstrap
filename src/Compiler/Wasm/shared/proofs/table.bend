@@ -92,15 +92,6 @@ def get.hi(p: Nat, w: Word(p), t: Ex.Wasm.Refs) -> {get.go(p, w, Ex.Wasm.Refs.hi
     case 1n+_ _ Ex.Wasm.Refs.node{_, _}:
       {==}
 
-def get.all(n: Nat, w: Word(n), +v: Sx.Wasm.Value) -> {get.go(n, w, Ex.Wasm.Refs.all{v}) == v : Sx.Wasm.Value}:
-  match n w:
-    case 0n WNil{}:
-      {==}
-    case 1n+_ WCon{False{}, _}:
-      {==}
-    case 1n+_ WCon{True{}, _}:
-      {==}
-
 def pick.eq(b: Bool, -x: Sx.Wasm.Value, -x1: Sx.Wasm.Value, -y: Sx.Wasm.Value, -y1: Sx.Wasm.Value, e: {x == x1 : Sx.Wasm.Value}, f: {y == y1 : Sx.Wasm.Value}) -> {Bool.pick(Sx.Wasm.Value, b, x, y) == Bool.pick(Sx.Wasm.Value, b, x1, y1) : Sx.Wasm.Value}:
   match b:
     case True{}:
@@ -159,7 +150,7 @@ def at.set(+t: Ex.Wasm.Refs, +i: Nat, +v: Sx.Wasm.Value, +j: Nat, +hi: Small(1n+
     pick.eq(Nat.is_lt(j, i), Refs.at(t, j), Refs.at(t, j), Refs.at(b, j), Bool.pick(Sx.Wasm.Value, Nat.is_lt(j, 1n+i), v, Refs.at(t, j)), {==},
       Equal.trans(Sx.Wasm.Value, Refs.at(b, j), Bool.pick(Sx.Wasm.Value, Nat.is_lt(j, 1n+i), Refs.at(Ex.Wasm.Refs.all{v}, j), Refs.at(t, j)), Bool.pick(Sx.Wasm.Value, Nat.is_lt(j, 1n+i), v, Refs.at(t, j)),
         at.splice(Ex.Wasm.Refs.all{v}, t, 1n+i, j, hi, hj),
-        pick.eq(Nat.is_lt(j, 1n+i), Refs.at(Ex.Wasm.Refs.all{v}, j), v, Refs.at(t, j), Refs.at(t, j), get.all(64n, In.Int.rev(64n, N.from(64n, j)), v), {==}))))
+        pick.eq(Nat.is_lt(j, 1n+i), Refs.at(Ex.Wasm.Refs.all{v}, j), v, Refs.at(t, j), Refs.at(t, j), {\{Zero: \{WNil: {==}; \{}}; \{Succ: _ => \{WCon: \{False: _ => {==}; \{True: _ => {==}; \{}}}; \{}}; \{}}} : @n2: Nat -> @w2: Word(n2) -> {get.go(n2, w2, Ex.Wasm.Refs.all{v}) == v : Sx.Wasm.Value}}(64n, In.Int.rev(64n, N.from(64n, j))), {==}))))
 
 # the references with the values xs from i on
 def Refs.write(xs: List<&2, Sx.Wasm.Value>, i: Nat, t: Ex.Wasm.Refs) -> Ex.Wasm.Refs:
@@ -206,14 +197,6 @@ def lt.next(i: Nat) -> {Nat.is_lt(i, 1n+i) == True{} : Bool}:
     case 1n+p:
       lt.next(p)
 
-def set.same(+t: Ex.Wasm.Refs, +i: Nat, +v: Sx.Wasm.Value, +hi: Small(1n+i)) -> {Refs.at(Ex.Wasm.Refs.set(t, N.from(64n, i), v), i) == v : Sx.Wasm.Value}:
-  Equal.trans(Sx.Wasm.Value, Refs.at(Ex.Wasm.Refs.set(t, N.from(64n, i), v), i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, i), Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))), v,
-    at.set(t, i, v, i, hi, N.fits.pred(64n, i, hi)),
-    (%Equal.sym(Bool, Nat.is_lt(i, i), False{}, nlt(i, i, K.le.refl(i))) : {Bool.pick(Sx.Wasm.Value, _, Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))) == v : Sx.Wasm.Value};
-     %Equal.sym(Bool, Nat.is_lt(i, 1n+i), True{}, lt.next(i)) : {Bool.pick(Sx.Wasm.Value, _, v, Refs.at(t, i)) == v : Sx.Wasm.Value};
-     {==}
-     : {Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, i), Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), v, Refs.at(t, i))) == v : Sx.Wasm.Value}))
-
 # the value number d of xs is at i + d
 def write.at(xs: List<&2, Sx.Wasm.Value>, +i: Nat, +t: Ex.Wasm.Refs, d: Nat, -v: Sx.Wasm.Value, +h: Small(Nat.add(Len(xs), i)), g: {List.get(&2, Sx.Wasm.Value, xs, d) == Some{v} : Maybe<&2, Sx.Wasm.Value>}) ->
   {Refs.at(Refs.write(xs, i, t), Nat.add(d, i)) == v : Sx.Wasm.Value}:
@@ -225,7 +208,7 @@ def write.at(xs: List<&2, Sx.Wasm.Value>, +i: Nat, +t: Ex.Wasm.Refs, d: Nat, -v:
       %K.some.inj(Sx.Wasm.Value, x, v, g) : {Refs.at(Refs.write(rest, 1n+i, u), i) == _ : Sx.Wasm.Value}
       Equal.trans(Sx.Wasm.Value, Refs.at(Refs.write(rest, 1n+i, u), i), Refs.at(u, i), x,
         write.below(rest, 1n+i, u, i, small.next(Len(rest), i, h), lt.next(i)),
-        set.same(t, i, x, N.fits.part(Len(rest), 64n, 1n+i, small.next(Len(rest), i, h))))
+        Equal.trans(Sx.Wasm.Value, Refs.at(Ex.Wasm.Refs.set(t, N.from(64n, i), x), i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, i), Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), x, Refs.at(t, i))), x, at.set(t, i, x, i, N.fits.part(Len(rest), 64n, 1n+i, small.next(Len(rest), i, h)), N.fits.pred(64n, i, N.fits.part(Len(rest), 64n, 1n+i, small.next(Len(rest), i, h)))), (%Equal.sym(Bool, Nat.is_lt(i, i), False{}, nlt(i, i, K.le.refl(i))) : {Bool.pick(Sx.Wasm.Value, _, Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), x, Refs.at(t, i))) == x : Sx.Wasm.Value}; %Equal.sym(Bool, Nat.is_lt(i, 1n+i), True{}, lt.next(i)) : {Bool.pick(Sx.Wasm.Value, _, x, Refs.at(t, i)) == x : Sx.Wasm.Value}; {==} : {Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, i), Refs.at(t, i), Bool.pick(Sx.Wasm.Value, Nat.is_lt(i, 1n+i), x, Refs.at(t, i))) == x : Sx.Wasm.Value})))
     case Con{+x, +rest} 1n++e:
       %K.add.succ(e, i) : {Refs.at(Refs.write(rest, 1n+i, Ex.Wasm.Refs.set(t, N.from(64n, i), x)), _) == v : Sx.Wasm.Value}
       write.at(rest, 1n+i, Ex.Wasm.Refs.set(t, N.from(64n, i), x), e, v, small.next(Len(rest), i, h), g)
@@ -280,15 +263,6 @@ def inside(+n: Nat, +i: Nat, +k: Nat, +hn: Small(n), +h: {Nat.is_le(Nat.add(i, k
 def small32(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> Small(n):
   N.fits.more(32n, 32n, n, h)
 
-def entry.at(+n: Nat, +i: Nat, +hn: {N.fits(32n, n) == True{} : Bool}, +h: {Nat.is_lt(i, n) == True{} : Bool}) ->
-  {Refs.at(Refs.write(Funcs(n, 0n), 0n, Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}}), i) == Sx.Wasm.Value.func{U32.from_nat(i)} : Sx.Wasm.Value}:
-  %K.add.zero(i) : {Refs.at(Refs.write(Funcs(n, 0n), 0n, Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}}), _) == Sx.Wasm.Value.func{U32.from_nat(_)} : Sx.Wasm.Value}
-  write.at(Funcs(n, 0n), 0n, Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}}, i, Sx.Wasm.Value.func{U32.from_nat(Nat.add(i, 0n))},
-    (%Equal.sym(Nat, Nat.add(Len(Funcs(n, 0n)), 0n), Len(Funcs(n, 0n)), K.add.zero(Len(Funcs(n, 0n)))) : {N.fits(64n, _) == True{} : Bool};
-     %Equal.sym(Nat, Len(Funcs(n, 0n)), n, funcs.len(n, 0n)) : {N.fits(64n, _) == True{} : Bool};
-     small32(n, hn) : Small(Nat.add(Len(Funcs(n, 0n)), 0n))),
-    funcs.get(n, 0n, i, h))
-
 # the function i is at the index i
 def entry(+n: Nat, +i: Nat, +hn: {N.fits(32n, n) == True{} : Bool}, +h: {Nat.is_lt(i, n) == True{} : Bool}) ->
   {Ex.Wasm.table.entry(Some{Table(n)}, Ex.Wasm.addr(Ms.Num(i))) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}:
@@ -302,4 +276,4 @@ def entry(+n: Nat, +i: Nat, +hn: {N.fits(32n, n) == True{} : Bool}, +h: {Nat.is_
     inside(n, i, 1n, small32(n, hn), (%K.add.comm(1n, i) : {Nat.is_le(_, n) == True{} : Bool}; K.lt.le(i, n, h) : {Nat.is_le(Nat.add(i, 1n), n) == True{} : Bool}))) :
     {Bool.pick(Maybe<&2, Sx.Wasm.Value>, _, Some{Refs.at(refs, i)}, None{}) == Some{Sx.Wasm.Value.func{U32.from_nat(i)}} : Maybe<&2, Sx.Wasm.Value>}
   Equal.cong(Sx.Wasm.Value, Maybe<&2, Sx.Wasm.Value>, v => Some{v}, Refs.at(refs, i), Sx.Wasm.Value.func{U32.from_nat(i)},
-    entry.at(n, i, hn, h))
+    (%K.add.zero(i) : {Refs.at(Refs.write(Funcs(n, 0n), 0n, Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}}), _) == Sx.Wasm.Value.func{U32.from_nat(_)} : Sx.Wasm.Value}; write.at(Funcs(n, 0n), 0n, Ex.Wasm.Refs.all{Sx.Wasm.Value.null{Sx.Wasm.Heaptype.func{}}}, i, Sx.Wasm.Value.func{U32.from_nat(Nat.add(i, 0n))}, (%Equal.sym(Nat, Nat.add(Len(Funcs(n, 0n)), 0n), Len(Funcs(n, 0n)), K.add.zero(Len(Funcs(n, 0n)))) : {N.fits(64n, _) == True{} : Bool}; %Equal.sym(Nat, Len(Funcs(n, 0n)), n, funcs.len(n, 0n)) : {N.fits(64n, _) == True{} : Bool}; small32(n, hn) : Small(Nat.add(Len(Funcs(n, 0n)), 0n))), funcs.get(n, 0n, i, h))))

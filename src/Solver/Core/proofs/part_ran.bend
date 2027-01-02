@@ -45,6 +45,7 @@ import ./session.bend as Ss
 import ./top_core.bend as Co
 import ./both.bend as Bo
 import ../../../Theory/proofs/part_fill.bend as Pf
+import ../../../Shared/proofs/split.bend as By
 
 # A check that said 1, again in a part of the book
 # ===============================================
@@ -68,18 +69,6 @@ type PSealed<-c: St.Ctx, -ks: Pc.Ks(), -self: U32> is Data:
 def PSaid(-c: St.Ctx, -ks: Pc.Ks(), -self: U32) -> Data:
   Ar.Both<I.Told<Pd.Cut(c, ks), self>, PSealed<c, ks, self>>
 
-def cu_of(-N2: Mg.Names, -k2: U32, -y: S.Def, -self: U32, me: I.Meant<N2, k2, y, self>, ey: {Co.Fresh(y, self) == True{} : Bool}) -> {Mg.Names.cut(N2, k2) == False{} : Bool}:
-  match me:
-    case I.Meant.open{cu, _}:
-      cu
-    case I.Meant.other{e}:
-      I.tt_ff({Mg.Names.cut(N2, k2) == False{} : Bool}, Co.Fresh(y, self), ey, e)
-
-def Def.f(x: S.Def) -> U32:
-  match x:
-    case S.Def{_, _, _, f}:
-      f
-
 # the def of the place self, as the part has it
 def plain_of_cut(-N2: Mg.Names, -ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -k2: U32, +i: U32, -t: U32, -b0: U32, +f: U32, +self: U32, dc: St.DefOk<N2, ds2, w0, k2, S.Def{i, t, b0, f}>,
   +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == False{} : Bool}, cu: {Mg.Names.cut(N2, k2) == False{} : Bool}, sh: {St.Shut(N2) == False{} : Bool}) -> Tl.Plain<ds2, self>:
@@ -93,86 +82,29 @@ def plain_of_cut(-N2: Mg.Names, -ds2: List<&2, Bk.Def>, -w0: Mg.Rows, -k2: U32, 
       I.tt_ff(Tl.Plain<ds2, self>, St.Shut(N2), sh2, sh)
     case St.DefOk.some{+i2, t2, b2, +f2, +e, +j, +T, +v, +op, _, _, +pl, +gi, _, _, _, _, _, _, _, _, +of, _}:
       +ei : {i == i2 : U32} = Equal.cong(S.Def, U32, x => I.Def.i(x), S.Def{i, t, b0, f}, S.Def{i2, t2, b2, f2}, e)
-      +ef : {f == f2 : U32} = Equal.cong(S.Def, U32, x => Def.f(x), S.Def{i, t, b0, f}, S.Def{i2, t2, b2, f2}, e)
+      +ef : {f == f2 : U32} = Equal.cong(S.Def, U32, x => {\{S.Def: _ => _ => _ => f3 => f3; \{}} : @x2: S.Def -> U32}(x), S.Def{i, t, b0, f}, S.Def{i2, t2, b2, f2}, e)
       +ey2 : {Bool.and(U32.is_eq(i2, self), Bool.not(U32.is_zero(self))) == True{} : Bool} = (%ei : {Bool.and(U32.is_eq(_, self), Bool.not(U32.is_zero(self))) == True{} : Bool}; ey)
       Tl.Plain{j, Mg.Names.get(N2, k2), T, v, I.place_here(St.Ctx{True{}, N2, ds2, w0, 0n}, i2, self, j, ey2, pl),
         Co.plain_at(ds2, j, Mg.Names.get(N2, k2), T, v, op, f2, False{}, gi, of, (%ef : {U32.is_eq(U32.and(_, 1), 1) == False{} : Bool}; eo))}
 
-# the def of the place self, checked in the part
-def part_fresh(o: Bool, +k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w0: Mg.Rows, +d: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s>,
-  +no: St.NamesOk<N>, +uc: St.Uncut(N), +ba: Sl.Base<St.Ctx{k, N, ds, w0, d}>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32,
-  +i: U32, +t: U32, +b0: U32, +f: U32, +j: Nat, -T: Bk.Term, -v: Bk.Term, -op0: Bool, +hk: {Mg.Names.has(N, k2) == True{} : Bool},
-  +pl: St.Placed(ds, i, j), +gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{Mg.Names.get(N, k2), T, v, op0}} : Maybe<&2, Bk.Def>},
-  +of: {U32.is_eq(U32.and(f, 1), 1) == op0 : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == True{} : Bool},
-  +dok: St.DefOk<N, ds, w0, k2, S.Def{i, t, b0, f}>, +a: Rc.Asked<ds, ks, self>
-) -> I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, C.Def.mark(True{}, s, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>:
-  match o b:
-    case True{} I.Begun{w, +m, e, ok, ed, eo2}:
-      +sp = Pc.split(N, no)
-      +y = {S.Def{i, t, b0, f} : S.Def}
-      %Equal.sym(S.St, s, St.st(m), e) : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), D, o, C.Def.mark(o, _, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %ed : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), _, o, C.Def.mark(o, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %eo2 : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), _, C.Def.mark(o, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %ey : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      I.checked_map(Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, t, b0),
-        Ar.Both<I.Told<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m)>, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self),
-        h => Ar.Both{I.fst(I.Told<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m), h), PSealed.opaque{j, Mg.Names.get(N, k2), T, v, I.place_here(St.Ctx{k, N, ds, w0, d}, i, self, j, ey, pl), Co.plain_at(ds, j, Mg.Names.get(N, k2), T, v, op0, f, o, gi, of, eo)}},
-        I.def_checked(Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), w, m, ok, Pd.cut_checks(St.Ctx{k, N, ds, w0, d}, ks), Pd.base_cut(St.Ctx{k, N, ds, w0, d}, ks, no, ba), us, fu, self, k2, y, Rc.def_cut(N, no, uc, sp, ds, ks, hw, w0, k2, y, dok), Rc.meant(N, uc, sp, ds, ks, w0, k2, y, self, dok, a)))
-    case False{} I.Begun{w, +m, e, ok, ed, eo2}:
-      +sp = Pc.split(N, no)
-      +y = {S.Def{i, t, b0, f} : S.Def}
-      +me = Rc.meant(N, uc, sp, ds, ks, w0, k2, y, self, dok, a)
-      +cu = cu_of(Pc.Cuts(N, ks), k2, y, self, me, ey)
-      +pf = plain_of_cut(Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, k2, i, t, b0, f, self, Rc.def_cut(N, no, uc, sp, ds, ks, hw, w0, k2, y, dok), ey, eo, cu, Pc.shut_cut(N, sp, ks))
-      %Equal.sym(S.St, s, St.st(m), e) : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), D, o, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %ed : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), _, o, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %eo2 : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %ey : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      I.checked_map(Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, t, b0),
-        Ar.Both<I.Told<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m)>, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self),
-        +h => Ar.Both{Sbk.told_unshut(Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), self, pf, I.fst(I.Told<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m), h)), PSealed.plain{I.fst(I.Told<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m), h)}},
-        I.def_checked(Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), w, m, ok, Bo.both_checks(St.Ctx{k, N, ds, w0, d}, ks), Bo.both_base(St.Ctx{k, N, ds, w0, d}, ks, no, ba), us, fu, self, k2, y, Bo.both_def(St.Ctx{k, N, ds, w0, d}, ks, hw, no, uc, k2, y, dok),
-          Bo.both_meant(St.Ctx{k, N, ds, w0, d}, ks, no, k2, y, self, hk, eo, me)))
-
-def part_some(fr: Bool, +k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w0: Mg.Rows, +d: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s>,
-  +no: St.NamesOk<N>, +uc: St.Uncut(N), +ba: Sl.Base<St.Ctx{k, N, ds, w0, d}>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32,
-  +i: U32, +t: U32, +b0: U32, +f: U32, +j: Nat, -T: Bk.Term, -v: Bk.Term, -op0: Bool, +hk: {Mg.Names.has(N, k2) == True{} : Bool},
-  +pl: St.Placed(ds, i, j), +gi: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{Mg.Names.get(N, k2), T, v, op0}} : Maybe<&2, Bk.Def>},
-  +of: {U32.is_eq(U32.and(f, 1), 1) == op0 : Bool}, +eo: {U32.is_eq(U32.and(f, 1), 1) == o : Bool}, +ey: {Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))) == fr : Bool},
-  +dok: St.DefOk<N, ds, w0, k2, S.Def{i, t, b0, f}>, +a: Rc.Asked<ds, ks, self>
-) -> I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, C.Def.mark(fr, s, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>:
-  match fr:
-    case False{}:
-      Co.begun_78(Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s, b, us, fu, self, t, b0, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self))
-    case True{}:
-      part_fresh(o, k, N, ds, w0, d, ks, hw, D, s, b, no, uc, ba, us, fu, self, k2, i, t, b0, f, j, T, v, op0, hk, pl, gi, of, eo, ey, dok, a)
-
-def part_ok(+k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w0: Mg.Rows, +d: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s>,
-  +no: St.NamesOk<N>, +uc: St.Uncut(N), +ba: Sl.Base<St.Ctx{k, N, ds, w0, d}>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k2: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool},
-  dok: St.DefOk<N, ds, w0, k2, y>, +a: Rc.Asked<ds, ks, self>
-) -> I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(y, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>:
-  match dok:
-    case St.DefOk.none{e}:
-      %Equal.sym(S.Def, y, S.Def{0, 0, 0, 0}, e) : I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(_, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      %Equal.sym(Bool, Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))), False{}, I.no_place(self, U32.is_zero(self), {==})) : I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, C.Def.mark(_, s, Ar.arr(U32, us), self, 0, 0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      Co.begun_78(Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s, b, us, fu, self, 0, 0, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self))
-    case St.DefOk.out{kc, _, _}:
-      St.cut_open(I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(y, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>, Mg.Names.cut(N, k2), kc, St.uncut_open(N, k2, uc))
-    case St.DefOk.shut{sh, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      I.tt_ff(I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(y, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>, St.Shut(N), sh, St.uncut_shut(N, uc))
-    case St.DefOk.some{+i, +t, +b0, +f, +e, +j, +T, +v, +op0, +hk, nz, +pl, +gi, gb, gj, pt, pb, ct, cv, nt, nb, +of, ru}:
-      %Equal.sym(S.Def, y, S.Def{i, t, b0, f}, e) : I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(_, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
-      part_some(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), k, N, ds, w0, d, ks, hw, o, D, s, b, no, uc, ba, us, fu, self, k2, i, t, b0, f, j, T, v, op0, hk, pl, gi, of,
-        (%e : {I.Def.open(_) == o : Bool}; eo), {==},
-        St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru}, a)
-
-def part_any_at(+k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w0: Mg.Rows, +d: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s>,
-  +no: St.NamesOk<N>, +uc: St.Uncut(N), +ba: Sl.Base<St.Ctx{k, N, ds, w0, d}>, +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool},
+def part_any_at(+k: Bool, +N: Mg.Names, +ds: List<&2, Bk.Def>, +w0: Mg.Rows, +d: Nat, +ks: Pc.Ks(), +hw: Rc.Closed.in(ds, ks), +o: Bool, -D: Ar.Tree<S.Def>, -s: S.St, +b: I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s>,
+  +no: St.NamesOk<N>, +uc: St.Uncut(N), +ba: Sl.Base<St.Ctx{k, N, ds, w0, d}>, +us: Ar.Tree<U32>, +fu: P.Uses<us>, +self: U32, -y: S.Def, eo: {I.Def.open(y) == o : Bool},
   a1: Tp.AnyDef<N, ds, w0, y>, +a: Rc.Asked<ds, ks, self>
 ) -> I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(y, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>:
   match a1:
     case Tp.AnyDef{+k2, dok}:
-      part_ok(k, N, ds, w0, d, ks, hw, o, D, s, b, no, uc, ba, us, fu, self, k2, y, eo, dok, a)
+      match dok:
+        case St.DefOk.none{e}:
+          %Equal.sym(S.Def, y, S.Def{0, 0, 0, 0}, e) : I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(_, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
+          %Equal.sym(Bool, Bool.and(U32.is_eq(0, self), Bool.not(U32.is_zero(self))), False{}, I.no_place(self, U32.is_zero(self), {==})) : I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, C.Def.mark(_, s, Ar.arr(U32, us), self, 0, 0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
+          Co.begun_78(Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s, b, us, fu, self, 0, 0, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self))
+        case St.DefOk.out{kc, _, _}:
+          St.cut_open(I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(y, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>, Mg.Names.cut(N, k2), kc, St.uncut_open(N, k2, uc))
+        case St.DefOk.shut{sh, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
+          I.tt_ff(I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(y, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>, St.Shut(N), sh, St.uncut_shut(N, uc))
+        case St.DefOk.some{+i, +t, +b0, +f, +e, +j, +T, +v, +op0, +hk, +nz, +pl, +gi, +gb, +gj, +pt, +pb, +ct, +cv, +nt, +nb, +of, +ru}:
+          %Equal.sym(S.Def, y, S.Def{i, t, b0, f}, e) : I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, Co.MarkOf(_, s, us, self), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>
+          By.bool.of(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), fr => I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, C.Def.mark(fr, s, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>, +ey => {\{True: \{I.Begun: w => +m => e3 => ok => ed => eo2 => +eo3 => (+sp = Pc.split(N, no); +y2 = {S.Def{i, t, b0, f} : S.Def}; %Equal.sym(S.St, s, St.st(m), e3) : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), D, True{}, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; %ed : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), _, True{}, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; %eo2 : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; %ey : I.Checked<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; I.checked_map(Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, t, b0), Ar.Both<I.Told<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m)>, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self), h => Ar.Both{I.fst(I.Told<Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m), h), PSealed.opaque{j, Mg.Names.get(N, k2), T, v, I.place_here(St.Ctx{k, N, ds, w0, d}, i, self, j, ey, pl), Co.plain_at(ds, j, Mg.Names.get(N, k2), T, v, op0, f, True{}, gi, of, eo3)}}, I.def_checked(Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), w, m, ok, Pd.cut_checks(St.Ctx{k, N, ds, w0, d}, ks), Pd.base_cut(St.Ctx{k, N, ds, w0, d}, ks, no, ba), us, fu, self, k2, y2, Rc.def_cut(N, no, uc, sp, ds, ks, hw, w0, k2, y2, St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru}), Rc.meant(N, uc, sp, ds, ks, w0, k2, y2, self, St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru}, a)))); \{}}; \{False: \{I.Begun: w => +m => e3 => ok => ed => eo2 => +eo3 => (+sp = Pc.split(N, no); +y2 = {S.Def{i, t, b0, f} : S.Def}; +me = Rc.meant(N, uc, sp, ds, ks, w0, k2, y2, self, St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru}, a); +cu = {\{I.Meant.open: cu2 => _ => cu2; \{I.Meant.other: e2 => I.tt_ff({Mg.Names.cut(Pc.Cuts(N, ks), k2) == False{} : Bool}, Co.Fresh(y2, self), ey, e2); \{}}} : @me2: I.Meant<Pc.Cuts(N, ks), k2, y2, self> -> {Mg.Names.cut(Pc.Cuts(N, ks), k2) == False{} : Bool}}(me); +pf = plain_of_cut(Pc.Cuts(N, ks), Pf.filled(ds, ks), w0, k2, i, t, b0, f, self, Rc.def_cut(N, no, uc, sp, ds, ks, hw, w0, k2, y2, St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru}), ey, eo3, cu, Pc.shut_cut(N, sp, ks)); %Equal.sym(S.St, s, St.st(m), e3) : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), D, False{}, C.Def.mark(True{}, _, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; %ed : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), _, False{}, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; %eo2 : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), _, C.Def.mark(True{}, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; %ey : I.Checked<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(_, St.st(m), Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>; I.checked_map(Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(i, self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, t, b0), Ar.Both<I.Told<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m)>, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self), +h => Ar.Both{Sbk.told_unshut(Pd.Cut(St.Ctx{k, N, ds, w0, d}, ks), self, pf, I.fst(I.Told<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m), h)), PSealed.plain{I.fst(I.Told<Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), self>, I.Alive(m), h)}}, I.def_checked(Bo.Both(St.Ctx{k, N, ds, w0, d}, ks), w, m, ok, Bo.both_checks(St.Ctx{k, N, ds, w0, d}, ks), Bo.both_base(St.Ctx{k, N, ds, w0, d}, ks, no, ba), us, fu, self, k2, y2, Bo.both_def(St.Ctx{k, N, ds, w0, d}, ks, hw, no, uc, k2, y2, St.DefOk.some{i, t, b0, f, {==}, j, T, v, op0, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, of, ru}), Bo.both_meant(St.Ctx{k, N, ds, w0, d}, ks, no, k2, y2, self, hk, eo3, me)))); \{}}; \{}}} : @o2: Bool -> @b2: I.Begun<Z(St.Ctx{k, N, ds, w0, d}, ks, o2), D, o2, s> -> @+eo3: {U32.is_eq(U32.and(f, 1), 1) == o2 : Bool} -> I.Checked<Z(St.Ctx{k, N, ds, w0, d}, ks, o2), D, o2, C.Def.mark(True{}, s, Ar.arr(U32, us), self, t, b0), PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)>}(o, b, (%e : {I.Def.open(_) == o : Bool}; eo)), +ey => Co.begun_78(Z(St.Ctx{k, N, ds, w0, d}, ks, o), D, o, s, b, us, fu, self, t, b0, PSaid(St.Ctx{k, N, ds, w0, d}, ks, self)))
 
 # The check again, in the part
 # ----------------------------
@@ -209,37 +141,12 @@ def part_began(+x: St.Ctx, o0: Bool, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<
       part_began_if(U32.is_lt(g, 4294967280), k, N, ds, w0, d, o0, o, w, rows, heads, mask, weak, n, g, new, left0, book, bm, defs, same, seen, log, logged, turn, mark, wtop, wera, open0, ok,
         no, dn, fd, fn, ln, de, hc, uc, ks, hw, steps, hl, {==}, hs)
 
-# with no stamp left the check has no step, so that it says no 1
-def stamps_if(b: Bool, -g: U32, eb: {U32.is_lt(g, 4294967280) == b : Bool}, -rw: S.World, -rm: U32, -rows: Array<S.Row>, -heads: Array<S.Head>, -mask: U32, -weak: Array<S.Weak>, -n: U32, -left: U32,
-  nz: {U32.is_zero(Pd.Left(C.St.begun(b, (rw, rm), rows, heads, mask, weak, n, g, left))) == False{} : Bool}) -> {U32.is_lt(g, 4294967280) == True{} : Bool}:
-  match b:
-    case True{}:
-      eb
-    case False{}:
-      Ar.no({U32.is_lt(g, 4294967280) == True{} : Bool}, Equal.sym(Bool, True{}, b, nz))
-
-def stamps_of(m: St.M, -o: Bool, -steps: U32, nz: {U32.is_zero(Pd.Left(C.St.begin(St.st(m), o, steps))) == False{} : Bool}) -> {U32.is_lt(St.M.g(m), 4294967280) == True{} : Bool}:
-  match m:
-    case St.M{rows, heads, mask, weak, n, +g, _, _, St.World{book, bm, defs, same, seen, log, _, turn, mark, wtop, wera, _}}:
-      stamps_if(U32.is_lt(g, 4294967280), g, {==}, S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), 0, U32.inc(turn), mark, wtop, wera, o}, mark, Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, steps, nz)
-
 def part_any(+x: St.Ctx, +ks: Pc.Ks(), +o: Bool, +D: Ar.Tree<S.Def>, -s: S.St, b: I.Begun<Z(x, ks, o), D, o, s>, +sd: Co.SessOk<x, D>, +fx: I.Fixed<x>, +hw: Rc.Closed.in(St.Ctx.ds(x), ks),
   +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32, eo: {I.Def.open(P.At(S.Def, D, k)) == o : Bool}, +a: Rc.Asked<St.Ctx.ds(x), ks, self>
 ) -> I.Checked<Z(x, ks, o), D, o, Co.MarkOf(P.At(S.Def, D, k), s, us, self), PSaid(x, ks, self)>:
   match x sd fx:
     case St.Ctx{+kk, +N, +ds, +w0, +d} Co.SessOk{+no, Ss.DefsAt{+dn, +fd, _, _, +de}} I.Fixed{_, _, +ba, +uc}:
       part_any_at(kk, N, ds, w0, d, ks, hw, o, D, s, b, no, uc, ba, us, fu, self, P.At(S.Def, D, k), eo, Tp.defs_any(N, ds, w0, D, dn, k, fd, de), a)
-
-# the check of the def under the name k, again in the part
-def part_route(+x: St.Ctx, o0: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o0), w, m>, +sd: Co.SessOk<x, St.World.defs(St.M.w(m))>, +fx: I.Fixed<x>, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks),
-  +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32, hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(x))) == True{} : Bool},
-  hs: {U32.is_lt(St.M.g(m), 4294967280) == True{} : Bool}, +a: Rc.Asked<St.Ctx.ds(x), ks, self>
-) -> I.Checked<Z(x, ks, I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k))), St.World.defs(St.M.w(m)), I.Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), PSaid(x, ks, self)>:
-  +y = P.At(S.Def, St.World.defs(St.M.w(m)), k)
-  +o = I.Def.open(y)
-  %Equal.sym(C.Found, C.Def.of(St.st(m), k), C.Found{St.st(m), y}, I.of_eq(m, k)) : I.Checked<Z(x, ks, o), St.World.defs(St.M.w(m)), o, C.Def.check(_, Ar.arr(U32, us), self, steps), PSaid(x, ks, self)>
-  %I.check_eq(St.st(m), y, Ar.arr(U32, us), self, steps) : I.Checked<Z(x, ks, o), St.World.defs(St.M.w(m)), o, _, PSaid(x, ks, self)>
-  part_any(x, ks, o, St.World.defs(St.M.w(m)), C.St.begin(St.st(m), o, steps), part_began(x, o0, o, w, m, ok, sd, fx, ks, hw, steps, hl, hs), sd, fx, hw, us, fu, self, k, {==}, a)
 
 # what a 1 says in the part
 def ran_part(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +self: U32, +a: Rc.Asked<St.Ctx.ds(x), ks, self>, q: Co.Ran<x, self>) -> PSaid(x, ks, self):
@@ -250,7 +157,7 @@ def ran_part(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +sel
         I.marked(Co.After(x, o), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Co.SaidAt(x, self, C.St.begin(St.st(m), o, steps)), m2, m2, {==}, us2, b, e, al, h1,
           St.World.defs(St.M.w(m)), o, Co.route(x, o0, w, m, ok, sd, fx, us, fu, self, k, steps, hl)))
       I.marked(Z(x, ks, o), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), PSaid(x, ks, self), m2, m2, {==}, us2, b, e, al, h1,
-        St.World.defs(St.M.w(m)), o, part_route(x, o0, w, m, ok, sd, fx, ks, hw, us, fu, self, k, steps, hl, stamps_of(m, o, steps, nz), a))
+        St.World.defs(St.M.w(m)), o, (+y = P.At(S.Def, St.World.defs(St.M.w(m)), k); +o2 = I.Def.open(y); %Equal.sym(C.Found, C.Def.of(St.st(m), k), C.Found{St.st(m), y}, I.of_eq(m, k)) : I.Checked<Z(x, ks, o2), St.World.defs(St.M.w(m)), o2, C.Def.check(_, Ar.arr(U32, us), self, steps), PSaid(x, ks, self)>; %I.check_eq(St.st(m), y, Ar.arr(U32, us), self, steps) : I.Checked<Z(x, ks, o2), St.World.defs(St.M.w(m)), o2, _, PSaid(x, ks, self)>; part_any(x, ks, o2, St.World.defs(St.M.w(m)), C.St.begin(St.st(m), o2, steps), part_began(x, o0, o2, w, m, ok, sd, fx, ks, hw, steps, hl, {\{St.M: rows => heads => mask => weak => n => +g => _ => _ => \{St.World: book => bm => defs => same => seen => log => _ => turn => +mark => wtop => wera => _ => nz3 => By.bool.of(U32.is_lt(g, 4294967280), b2 => @nz2: {U32.is_zero(Pd.Left(C.St.begun(b2, (S.World{Ar.arr(S.Head, book), bm, Ar.arr(S.Def, defs), Ar.arr(S.Same, same), Ar.arr(U32, seen), Ar.arr(U32, log), 0, U32.inc(turn), mark, wtop, wera, o}, mark), Ar.arr(S.Row, rows), Ar.arr(S.Head, heads), mask, Ar.arr(S.Weak, weak), n, g, steps))) == False{} : Bool} -> {U32.is_lt(g, 4294967280) == True{} : Bool}, eb => nz2 => eb, eb => nz2 => Ar.no({U32.is_lt(g, 4294967280) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, nz2)))(nz3); \{}}; \{}} : @m3: St.M -> @nz3: {U32.is_zero(Pd.Left(C.St.begin(St.st(m3), o, steps))) == False{} : Bool} -> {U32.is_lt(St.M.g(m3), 4294967280) == True{} : Bool}}(m, nz)), sd, fx, hw, us, fu, self, k, {==}, a)))
 
 def told_cut_ran(+x: St.Ctx, +ks: Pc.Ks(), +hw: Rc.Closed.in(St.Ctx.ds(x), ks), +self: U32, +a: Rc.Asked<St.Ctx.ds(x), ks, self>, q: Co.Ran<x, self>) -> I.Told<Pd.Cut(x, ks), self>:
   Co.fst(I.Told<Pd.Cut(x, ks), self>, PSealed<x, ks, self>, ran_part(x, ks, hw, self, a, q))

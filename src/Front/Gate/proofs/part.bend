@@ -10,6 +10,7 @@ import ../../../Solver/Core/solver.bend as V
 import ../../../Theory/impl.bend as Th
 import ../part.bend as P
 import ../spec.bend as S
+import ../../../Shared/proofs/split.bend as By
 
 # The part that runs: the check is right
 # ======================================
@@ -80,18 +81,11 @@ def clears_miss(ds: Defs(), +js: Names()) -> {P.Defs.clear(ds, V.Marks.of(js)) =
       both(Bool.and(P.Term.clear(T, s), P.Term.clear(v, s)), Bool.and(S.Term.miss(T, js), S.Term.miss(v, js)), P.Defs.clear(rest, s), S.Defs.miss(rest, js),
         both(P.Term.clear(T, s), S.Term.miss(T, js), P.Term.clear(v, s), S.Term.miss(v, js), clear_miss(T, js), clear_miss(v, js)), clears_miss(rest, js))
 
-def out_same(b: Bool, -d: Bk.Def, -q: Defs()) -> {Bool.pick(Defs() -> Defs(), b, x => x, x => Con{d, x})(q) == D.Defs.keep.if(Bool.not(b), d, q) : Defs()}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def out_if(b: Bool, -c: Bool, -d: Bk.Def, -r: Defs(), -q: Defs(), e: {b == c : Bool}, h: {r == q : Defs()}) ->
   {Bool.pick(Defs() -> Defs(), b, x => x, x => Con{d, x})(r) == D.Defs.keep.if(Bool.not(c), d, q) : Defs()}:
   %e : {Bool.pick(Defs() -> Defs(), b, x => x, x => Con{d, x})(r) == D.Defs.keep.if(Bool.not(_), d, q) : Defs()}
   %h : {Bool.pick(Defs() -> Defs(), b, x => x, x => Con{d, x})(r) == D.Defs.keep.if(Bool.not(b), d, _) : Defs()}
-  out_same(b, d, r)
+  By.bool(b, b2 => {Bool.pick(Defs() -> Defs(), b2, x2 => x2, x2 => Con{d, x2})(r) == D.Defs.keep.if(Bool.not(b2), d, r) : Defs()}, {==}, {==})
 
 def out_without(ds: Defs(), +js: Names()) -> {P.Defs.out(ds, V.Marks.of(js)) == S.Defs.without(ds, js) : Defs()}:
   match ds:
@@ -157,34 +151,9 @@ def miss_none(ds: Defs()) -> {S.Defs.miss(ds, Nil{}) == True{} : Bool}:
       both(Bool.and(S.Term.miss(T, Nil{}), S.Term.miss(v, Nil{})), True{}, S.Defs.miss(rest, Nil{}), True{},
         both(S.Term.miss(T, Nil{}), True{}, S.Term.miss(v, Nil{}), True{}, term_none(T), term_none(v)), miss_none(rest))
 
-# what the law says of the part p of ds, but for the names that are left out
-def Whole(ds: Defs(), p: Defs(), +js: Names()) -> Type:
-  {S.Defs.miss(p, js) == True{} : Bool} & {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} & {p == S.Defs.without(ds, js) : Defs()}
-
 def Part(ds: Defs(), p: Defs()) -> Type:
-  Sigma<Names(), js => Whole(ds, p, js)>
-
-def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
-  match b:
-    case True{}:
-      K.ff({b == False{} : Bool}, h)
-    case False{}:
-      {==}
-
-def if_right(b: Bool, +ds: Defs(), +js: Names(), e: {P.Part.is_whole(P.Defs.out(ds, V.Marks.of(js)), V.Marks.of(js)) == b : Bool}) ->
-  Part(ds, P.Part.if(b, P.Defs.out(ds, V.Marks.of(js)), ds)):
-  match b:
-    case True{}:
-      +s = V.Marks.of(js)
-      +p = P.Defs.out(ds, s)
-      +m = Pg.Program.name.main()
-      +l = Bool.not(Y.Marks.has(m, s))
-      +e = e
-      (js, ((%clears_miss(p, js) : {_ == b : Bool}; K.and.r(l, P.Defs.clear(p, s), e)),
-        (not_true(Th.Names.has(js, m), (%no_mark(js, m) : {_ == b : Bool}; K.and.l(l, P.Defs.clear(p, s), e))), out_without(ds, js))))
-    case False{}:
-      (Nil{}, (miss_none(ds), ({==}, Equal.sym(Defs(), S.Defs.without(ds, Nil{}), ds, without_none(ds)))))
+  Sigma<Names(), +js => ({S.Defs.miss(p, js) == True{} : Bool} & {Th.Names.has(js, Pg.Program.name.main()) == False{} : Bool} & {p == S.Defs.without(ds, js) : Defs()})>
 
 def part_right(+ds: Defs()) -> Part(ds, P.Book.part(ds)):
   +js = P.Book.spare(ds)
-  if_right(P.Part.is_whole(P.Defs.out(ds, V.Marks.of(js)), V.Marks.of(js)), ds, js, {==})
+  {\{True: e3 => (+s = V.Marks.of(js); +p = P.Defs.out(ds, s); +m = Pg.Program.name.main(); +l = Bool.not(Y.Marks.has(m, s)); +e2 = e3; (js, ((%clears_miss(p, js) : {_ == True{} : Bool}; K.and.r(l, P.Defs.clear(p, s), e2)), (By.bool(Th.Names.has(js, m), b2 => @h: {Bool.not(b2) == True{} : Bool} -> {b2 == False{} : Bool}, h => K.ff({True{} == False{} : Bool}, h), h => {==})((%no_mark(js, m) : {_ == True{} : Bool}; K.and.l(l, P.Defs.clear(p, s), e2))), out_without(ds, js))))); \{False: e3 => (Nil{}, (miss_none(ds), ({==}, Equal.sym(Defs(), S.Defs.without(ds, Nil{}), ds, without_none(ds))))); \{}}} : @b3: Bool -> @e3: {P.Part.is_whole(P.Defs.out(ds, V.Marks.of(js)), V.Marks.of(js)) == b3 : Bool} -> Part(ds, P.Part.if(b3, P.Defs.out(ds, V.Marks.of(js)), ds))}(P.Part.is_whole(P.Defs.out(ds, V.Marks.of(js)), V.Marks.of(js)), {==})

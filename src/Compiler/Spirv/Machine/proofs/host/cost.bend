@@ -7,6 +7,7 @@ import ../../../Shader/proofs/exp.bend as X
 import ../../../Shader/proofs/code.bend as C
 import ../../../Shader/proofs/loop.bend as Lo
 import ../../../Shader/proofs/shader.bend as S
+import ../../../../../Shared/proofs/split.bend as By
 
 # How the steps of a shader grow with its turns
 # =============================================
@@ -53,14 +54,7 @@ def max.by(+a: Nat, +a2: Nat, +b: Nat, +b2: Nat, +d: Nat, h: By(a, b, d), g: By(
   max.le(a, a2, Nat.add(Nat.max(b, b2), d), K.le.trans(a, Nat.add(b, d), Nat.add(Nat.max(b, b2), d), h, add.le(b, Nat.max(b, b2), d, max.l(b, b2))),
     K.le.trans(a2, Nat.add(b2, d), Nat.add(Nat.max(b, b2), d), g, add.le(b2, Nat.max(b, b2), d, max.r(b, b2))))
 
-def bin.by(b: Bool, -x: Nat, -y: Nat, -d: Nat, h: By(x, y, d)) -> By(X.Bin.cost(b, x), X.Bin.cost(b, y), d):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      h
-
-def exp.by(e: Sh.Exp, +x: Nat, +y: Nat, +d: Nat, h: By(x, y, d)) -> By(X.Exp.cost(e, x), X.Exp.cost(e, y), d):
+def exp.by(e: Sh.Exp, +x: Nat, +y: Nat, +d: Nat, +h: By(x, y, d)) -> By(X.Exp.cost(e, x), X.Exp.cost(e, y), d):
   match e:
     case Sh.Exp.k{_}:
       h
@@ -70,7 +64,7 @@ def exp.by(e: Sh.Exp, +x: Nat, +y: Nat, +d: Nat, h: By(x, y, d)) -> By(X.Exp.cos
       exp.by(i, 2n+x, 2n+y, d, h)
     case Sh.Exp.op{+o, a, +b}:
       exp.by(a, X.Exp.cost(b, X.Bin.cost(Sh.Bin.is_test(o), x)), X.Exp.cost(b, X.Bin.cost(Sh.Bin.is_test(o), y)), d,
-        exp.by(b, X.Bin.cost(Sh.Bin.is_test(o), x), X.Bin.cost(Sh.Bin.is_test(o), y), d, bin.by(Sh.Bin.is_test(o), x, y, d, h)))
+        exp.by(b, X.Bin.cost(Sh.Bin.is_test(o), x), X.Bin.cost(Sh.Bin.is_test(o), y), d, By.bool(Sh.Bin.is_test(o), b2 => By(X.Bin.cost(b2, x), X.Bin.cost(b2, y), d), h, h)))
     case Sh.Exp.ones{a}:
       exp.by(a, 1n+x, 1n+y, d, h)
     case Sh.Exp.pick{c, +a, +b}:
@@ -99,15 +93,7 @@ def code.by(c: Sh.Code, +x: Nat, +y: Nat, +d: Nat, +h: By(x, y, d)) -> By(C.Code
     case Sh.Code.case{+a, +cs}:
       max.by(C.Code.cost(a, 1n+x), C.Code.cost(cs, x), C.Code.cost(a, 1n+y), C.Code.cost(cs, y), d, code.by(a, 1n+x, 1n+y, d, h), code.by(cs, x, y, d, h))
 
-# what comes after is a part of it
-def bin.low(b: Bool, +x: Nat, +y: Nat, h: L.Le(x, y)) -> L.Le(x, X.Bin.cost(b, y)):
-  match b:
-    case True{}:
-      K.le.succ(x, 1n+y, K.le.succ(x, y, h))
-    case False{}:
-      K.le.succ(x, y, h)
-
-def exp.low(e: Sh.Exp, +x: Nat, +y: Nat, h: L.Le(x, y)) -> L.Le(x, X.Exp.cost(e, y)):
+def exp.low(e: Sh.Exp, +x: Nat, +y: Nat, +h: L.Le(x, y)) -> L.Le(x, X.Exp.cost(e, y)):
   match e:
     case Sh.Exp.k{_}:
       h
@@ -116,7 +102,7 @@ def exp.low(e: Sh.Exp, +x: Nat, +y: Nat, h: L.Le(x, y)) -> L.Le(x, X.Exp.cost(e,
     case Sh.Exp.at{_, i}:
       exp.low(i, x, 2n+y, K.le.succ(x, 1n+y, K.le.succ(x, y, h)))
     case Sh.Exp.op{+o, a, +b}:
-      exp.low(a, x, X.Exp.cost(b, X.Bin.cost(Sh.Bin.is_test(o), y)), exp.low(b, x, X.Bin.cost(Sh.Bin.is_test(o), y), bin.low(Sh.Bin.is_test(o), x, y, h)))
+      exp.low(a, x, X.Exp.cost(b, X.Bin.cost(Sh.Bin.is_test(o), y)), exp.low(b, x, X.Bin.cost(Sh.Bin.is_test(o), y), By.bool(Sh.Bin.is_test(o), b2 => L.Le(x, X.Bin.cost(b2, y)), K.le.succ(x, 1n+y, K.le.succ(x, y, h)), K.le.succ(x, y, h))))
     case Sh.Exp.ones{a}:
       exp.low(a, x, 1n+y, K.le.succ(x, y, h))
     case Sh.Exp.pick{c, +a, +b}:
@@ -156,30 +142,12 @@ def loop.next(k: Nat, +t: Sh.Exp, +b: Sh.Code, +r: Nat) -> By(Lo.Loop.cost(1n+k,
       exp.by(t, 2n+Nat.max(C.Code.cost(b, 2n+x), r), 2n+Nat.max(C.Code.cost(b, 2n+y), r), d,
         max.by(C.Code.cost(b, 2n+x), r, C.Code.cost(b, 2n+y), r, d, code.by(b, 2n+x, 2n+y, d, loop.next(p, t, b, r)), K.le.add(r, d)))
 
-def loop.first(+t: Sh.Exp, +b: Sh.Code, +r: Nat) -> By(Lo.Loop.cost(0n, t, b, r), Lo.Loop.cost(1n, t, b, r), 0n):
-  +m = Nat.max(C.Code.cost(b, 2n+Lo.Loop.cost(0n, t, b, r)), r)
-  exp.by(t, 2n+r, 2n+m, 0n, K.le.trans(r, m, Nat.add(m, 0n), max.r(C.Code.cost(b, 2n+Lo.Loop.cost(0n, t, b, r)), r), K.le.add(m, 0n)))
-
-# LAW: each turn after the first one costs at most as much as a shader of one turn
-def next(+k: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) -> By(S.Shader.cost(a, t, b, c, 1n+k), S.Shader.cost(a, t, b, c, k), S.Shader.cost(a, t, b, c, 1n)):
-  +r = C.Code.cost(c, 1n)
-  +d = Lo.Loop.cost(1n, t, b, r)
-  +z = S.Shader.cost(a, t, b, c, k)
-  K.le.trans(S.Shader.cost(a, t, b, c, 1n+k), Nat.add(z, d), Nat.add(z, S.Shader.cost(a, t, b, c, 1n)), code.by(a, 1n+Lo.Loop.cost(1n+k, t, b, r), 1n+Lo.Loop.cost(k, t, b, r), d, loop.next(k, t, b, r)),
-    K.le.mono(z, d, S.Shader.cost(a, t, b, c, 1n), code.low(a, d, 1n+d, K.le.succ(d, d, K.le.refl(d)))))
-
-def first(+a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code) -> L.Le(S.Shader.cost(a, t, b, c, 0n), S.Shader.cost(a, t, b, c, 1n)):
-  +r = C.Code.cost(c, 1n)
-  +z = S.Shader.cost(a, t, b, c, 1n)
-  %K.add.zero(z) : L.Le(S.Shader.cost(a, t, b, c, 0n), _)
-  code.by(a, 1n+Lo.Loop.cost(0n, t, b, r), 1n+Lo.Loop.cost(1n, t, b, r), 0n, loop.first(t, b, r))
-
 # LAW: so k turns, of which there are 1 + n at most, cost at most 1 + n times as much as one
 def turns(n: Nat, k: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, h: L.Le(k, 1n+n)) -> L.Le(S.Shader.cost(a, t, b, c, k), Nat.mul(1n+n, S.Shader.cost(a, t, b, c, 1n))):
   match n k:
     case +n 0n:
       +z = S.Shader.cost(a, t, b, c, 1n)
-      K.le.trans(S.Shader.cost(a, t, b, c, 0n), z, Nat.add(z, Nat.mul(n, z)), first(a, t, b, c), K.le.add(z, Nat.mul(n, z)))
+      K.le.trans(S.Shader.cost(a, t, b, c, 0n), z, Nat.add(z, Nat.mul(n, z)), (+r2 = C.Code.cost(c, 1n); +z3 = S.Shader.cost(a, t, b, c, 1n); %K.add.zero(z3) : L.Le(S.Shader.cost(a, t, b, c, 0n), _); code.by(a, 1n+Lo.Loop.cost(0n, t, b, r2), 1n+Lo.Loop.cost(1n, t, b, r2), 0n, (+m2 = Nat.max(C.Code.cost(b, 2n+Lo.Loop.cost(0n, t, b, r2)), r2); exp.by(t, 2n+r2, 2n+m2, 0n, K.le.trans(r2, m2, Nat.add(m2, 0n), max.r(C.Code.cost(b, 2n+Lo.Loop.cost(0n, t, b, r2)), r2), K.le.add(m2, 0n)))))), K.le.add(z, Nat.mul(n, z)))
     case 0n 1n+0n:
       K.le.add(S.Shader.cost(a, t, b, c, 1n), 0n)
     case 0n 1n+(1n++p):
@@ -188,4 +156,4 @@ def turns(n: Nat, k: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, h: 
       +z = S.Shader.cost(a, t, b, c, 1n)
       +y = S.Shader.cost(a, t, b, c, p)
       +w = Nat.mul(1n+m, z)
-      K.le.trans(S.Shader.cost(a, t, b, c, 1n+p), Nat.add(y, z), Nat.add(z, w), next(p, a, t, b, c), (%K.add.comm(z, y) : L.Le(_, Nat.add(z, w)); K.le.mono(z, y, w, turns(m, p, a, t, b, c, h))))
+      K.le.trans(S.Shader.cost(a, t, b, c, 1n+p), Nat.add(y, z), Nat.add(z, w), (+r = C.Code.cost(c, 1n); +d = Lo.Loop.cost(1n, t, b, r); +z2 = S.Shader.cost(a, t, b, c, p); K.le.trans(S.Shader.cost(a, t, b, c, 1n+p), Nat.add(z2, d), Nat.add(z2, S.Shader.cost(a, t, b, c, 1n)), code.by(a, 1n+Lo.Loop.cost(1n+p, t, b, r), 1n+Lo.Loop.cost(p, t, b, r), d, loop.next(p, t, b, r)), K.le.mono(z2, d, S.Shader.cost(a, t, b, c, 1n), code.low(a, d, 1n+d, K.le.succ(d, d, K.le.refl(d)))))), (%K.add.comm(z, y) : L.Le(_, Nat.add(z, w)); K.le.mono(z, y, w, turns(m, p, a, t, b, c, h))))

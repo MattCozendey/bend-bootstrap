@@ -92,30 +92,6 @@ def cons.inv(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, -us: Sa.Wds(), e: {Nt.
     case None{} +b0:
       K.none.some(Sa.Wds(), Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({b0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, us, e)
 
-def exps.last(+w: Nt.Wd, +vs: Sa.Wds(), +p: Pc.Pl, +xs: Pc.Is(), +ys: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +hi: U32, +lo: U32, +h2: U32, +l2: U32, ri: Re.Is(Pc.Pl.n(p), w, hi, lo), to: Pc.To(p, xs, st, h, l, ys, Con{Fg.El.w{hi, lo}, st}, h2, l2),
-  b: Rows(p, ys, Con{Fg.El.w{hi, lo}, st}, h2, l2, ps, vs)) -> Rows(p, xs, st, h, l, ps, Con{w, vs}):
-  (+xr, b1) = b
-  (row, runs) = b1
-  (Con{Fg.El.w{hi, lo}, xr}, ((ri, row), Pc.then.of(p, xs, st, h, l, ys, Con{Fg.El.w{hi, lo}, st}, h2, l2, ps, K.rev(Fg.El, xr, Con{Fg.El.w{hi, lo}, st}), to, runs)))
-
-def exps.then(+w: Nt.Wd, +vs: Sa.Wds(), +p: Pc.Pl, +xs: Pc.Is(), +ys: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, g: Sr.Gets(p, xs, st, h, l, ys, st, w),
-  ih: @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Rows(p, ys, st2, h2, l2, ps, vs)) -> Rows(p, xs, st, h, l, ps, Con{w, vs}):
-  (+hi, g1) = g
-  (+lo, g2) = g1
-  (ri, g3) = g2
-  (+h2, g4) = g3
-  (+l2, to) = g4
-  exps.last(w, vs, p, xs, ys, ps, st, h, l, hi, lo, h2, l2, ri, to, ih(Con{Fg.El.w{hi, lo}, st}, h2, l2))
-
-def exps.con(+p: Pc.Pl, +xs: Pc.Is(), +ys: Pc.Is(), +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Sa.Wds()>, q: Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({x0 == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({y0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, g: @+w: Nt.Wd -> @ew: {x0 == Some{w} : Maybe<&2, Nt.Wd>} -> Sr.Gets(p, xs, st, h, l, ys, st, w),
-  ih: @+vs: Sa.Wds() -> @ev: {y0 == Some{vs} : Maybe<&2, Sa.Wds()>} -> @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Rows(p, ys, st2, h2, l2, ps, vs)) -> Rows(p, xs, st, h, l, ps, us):
-  (+w, q1) = q
-  (+vs, q2) = q1
-  (a, q3) = q2
-  (b, c) = q3
-  %c : Rows(p, xs, st, h, l, ps, _)
-  exps.then(w, vs, p, xs, ys, ps, st, h, l, g(w, a), ih(vs, b))
-
 # the code of the expressions es
 def exps(es: List<&2, Nt.Exp>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +g: Wl.Exps.labs(es, Pc.Pl.n(p)), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool},
   +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Rows(p, Em.Exp.puts(es, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, ps, us):
@@ -124,17 +100,7 @@ def exps(es: List<&2, Nt.Exp>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, 
       %K.some.inj(Sa.Wds(), es, us, eu) : Rows(p, ps, st, h, l, ps, _)
       (es, (Unit{}, Pc.none(p, ps, st, h, l)))
     case Con{+e, +rest}:
-      exps.con(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), ps, st, h, l, us, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu),
-        w => ew => Se.exp(e, p, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, w, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), ew),
-        vs => ev => st2 => h2 => l2 => exps(rest, p, ps, st2, h2, l2, vs, r, md, hp, ws, m, gs, pages, few, s, K.p2.snd(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.r(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), ev))
-
-def runs.con(+rest: List<&2, Nt.Exp>, -x0: Maybe<&2, Nt.Wd>, -y0: Maybe<&2, Sa.Wds()>, -us: Sa.Wds(), q: Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({x0 == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({y0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, ih: @+vs: Sa.Wds() -> @ev: {y0 == Some{vs} : Maybe<&2, Sa.Wds()>} -> {List.length(&2, Nt.Exp, rest) == Sa.Len(vs) : Nat}) -> {1n+List.length(&2, Nt.Exp, rest) == Sa.Len(us) : Nat}:
-  (+w, q1) = q
-  (+vs, q2) = q1
-  (_, q3) = q2
-  (b, c) = q3
-  %c : {1n+List.length(&2, Nt.Exp, rest) == Sa.Len(_) : Nat}
-  Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, Nt.Exp, rest), Sa.Len(vs), ih(vs, b))
+      {\{Tuple: +w2 => \{Tuple: +vs2 => \{Tuple: a => \{Tuple: b => c => (%c : Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, _); {\{Tuple: +hi => \{Tuple: +lo => \{Tuple: ri => \{Tuple: +h22 => \{Tuple: +l22 => to => {\{Tuple: +xr => \{Tuple: row => runs => (Con{Fg.El.w{hi, lo}, xr}, ((ri, row), Pc.then.of(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, st}, h22, l22, ps, K.rev(Fg.El, xr, Con{Fg.El.w{hi, lo}, st}), to, runs))); \{}}; \{}} : @b2: Rows(p, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, st}, h22, l22, ps, vs2) -> Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, Con{w2, vs2})}(exps(rest, p, ps, Con{Fg.El.w{hi, lo}, st}, h22, l22, vs2, r, md, hp, ws, m, gs, pages, few, s, K.p2.snd(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.r(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), b)); \{}}; \{}}; \{}}; \{}}; \{}} : @g5: Sr.Gets(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), st, w2) -> Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, Con{w2, vs2})}(Se.exp(e, p, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, w2, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), a))); \{}}; \{}}; \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w3 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w3} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w3, vs3} == us : Sa.Wds()}))>> -> Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, us)}(cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu))
 
 # as many words as expressions
 def runs.len(es: List<&2, Nt.Exp>, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +us: Sa.Wds(), eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}:
@@ -142,4 +108,4 @@ def runs.len(es: List<&2, Nt.Exp>, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +
     case Nil{}:
       Equal.cong(Sa.Wds(), Nat, x => Sa.Len(x), es, us, K.some.inj(Sa.Wds(), es, us, eu))
     case Con{+e, +rest}:
-      runs.con(rest, Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu), vs => ev => runs.len(rest, ws, m, gs, pages, vs, ev))
+      {\{Tuple: +w => \{Tuple: +vs2 => \{Tuple: _ => \{Tuple: b => c => (%c : {1n+List.length(&2, Nt.Exp, rest) == Sa.Len(_) : Nat}; Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, Nt.Exp, rest), Sa.Len(vs2), runs.len(rest, ws, m, gs, pages, vs2, b))); \{}}; \{}}; \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w2 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w2} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w2, vs3} == us : Sa.Wds()}))>> -> {1n+List.length(&2, Nt.Exp, rest) == Sa.Len(us) : Nat}}(cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu))

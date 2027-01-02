@@ -11,6 +11,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./find.bend as F
 import ./sim_spec.bend as Ss
+import ../../../Shared/proofs/split.bend as By
 
 # What Flow does
 # --------------
@@ -54,17 +55,6 @@ def fun.if(ok: Bool, +d: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f
 def other(+d: Bool, +d2: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f0: Nt.Fn, +c: Fl.Code, +no: {Nt.Bool.is_eq(d, d2) == False{} : Bool}) -> View(Fl.Way.fun{d}, Some{Fl.Block{f0, Fl.Way.fun{d2}, n, c}}, vs, fs):
   Inr{Inl{(d, (d2, (f0, (n, (c, ({==}, ({==}, (no, (%Equal.sym(Bool, Nt.Bool.is_eq(d, d2), False{}, no) : {Fl.Step.app.if(_, Nat.is_eq(n, Fl.Val.length(vs)), c, vs, fs) == Fl.Step.stuck{} : Fl.Step}; {==})))))))))}}
 
-def view.fun(d: Bool, d2: Bool, +n: Nat, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +f0: Nt.Fn, +c: Fl.Code) -> View(Fl.Way.fun{d}, Some{Fl.Block{f0, Fl.Way.fun{d2}, n, c}}, vs, fs):
-  match d d2:
-    case True{} True{}:
-      fun.if(Nat.is_eq(n, Fl.Val.length(vs)), d, n, vs, fs, f0, c, {==}, {==})
-    case False{} False{}:
-      fun.if(Nat.is_eq(n, Fl.Val.length(vs)), d, n, vs, fs, f0, c, {==}, {==})
-    case True{} False{}:
-      other(d, d2, n, vs, fs, f0, c, {==})
-    case False{} True{}:
-      other(d, d2, n, vs, fs, f0, c, {==})
-
 def view(w: Fl.Way, b: Maybe<&2, Fl.Block>, +vs: Fl.Val, +fs: List<&2, Fl.Frame>) -> View(w, b, vs, fs):
   match w b:
     case Fl.Way.run{} None{}:
@@ -82,7 +72,7 @@ def view(w: Fl.Way, b: Maybe<&2, Fl.Block>, +vs: Fl.Val, +fs: List<&2, Fl.Frame>
     case Fl.Way.fun{_} Some{Fl.Block{_, Fl.Way.run{}, _, _}}:
       Inl{{==}}
     case Fl.Way.fun{+d} Some{Fl.Block{+f0, Fl.Way.fun{+d2}, +n, +c}}:
-      view.fun(d, d2, n, vs, fs, f0, c)
+      By.bool(d, d3 => View(Fl.Way.fun{d3}, Some{Fl.Block{f0, Fl.Way.fun{d2}, n, c}}, vs, fs), By.bool(d2, d22 => View(Fl.Way.fun{True{}}, Some{Fl.Block{f0, Fl.Way.fun{d22}, n, c}}, vs, fs), fun.if(Nat.is_eq(n, Fl.Val.length(vs)), True{}, n, vs, fs, f0, c, {==}, {==}), other(True{}, False{}, n, vs, fs, f0, c, {==})), By.bool(d2, d22 => View(Fl.Way.fun{False{}}, Some{Fl.Block{f0, Fl.Way.fun{d22}, n, c}}, vs, fs), other(False{}, True{}, n, vs, fs, f0, c, {==}), fun.if(Nat.is_eq(n, Fl.Val.length(vs)), False{}, n, vs, fs, f0, c, {==}, {==})))
     case Fl.Way.fun{_} Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
       Inl{{==}}
     case Fl.Way.fun{_} Some{Fl.Block{_, Fl.Way.frame{}, _, _}}:
@@ -122,21 +112,12 @@ def Fit(bs: List<&2, Fl.Block>, +m: U32) -> Bool:
 def Found(+b: Fl.Block, +f: Nt.Fn, +m: U32) -> Data:
   Gc.And(Ss.T(Fl.Block.fits(b, m)), Ss.T(Fl.Block.is_at(b, f)))
 
-def found.if(hit: Bool, +d: Fl.Block, +rest: Maybe<&2, Fl.Block>, +f: Nt.Fn, +b: Fl.Block, +m: U32, e: {Fl.Block.is_at(d, f) == hit : Bool}, h: Ss.T(Fl.Block.fits(d, m)), next: {rest == Some{b} : Maybe<&2, Fl.Block>} -> Found(b, f, m),
-  g: {Fl.Block.find.if(hit, d, u => rest) == Some{b} : Maybe<&2, Fl.Block>}) -> Found(b, f, m):
-  match hit:
-    case True{}:
-      %K.some.inj(Fl.Block, d, b, g) : Found(_, f, m)
-      (h, e)
-    case False{}:
-      next(g)
-
 def found(bs: List<&2, Fl.Block>, +f: Nt.Fn, +b: Fl.Block, +m: U32, +h: Ss.T(Fit(bs, m)), g: {Fl.Block.find(bs, f) == Some{b} : Maybe<&2, Fl.Block>}) -> Found(b, f, m):
   match bs:
     case Nil{}:
       K.none.some(Fl.Block, Found(b, f, m), b, g)
     case Con{+d, +rest}:
-      found.if(Fl.Block.is_at(d, f), d, Fl.Block.find(rest, f), f, b, m, {==}, K.and.l(Fl.Block.fits(d, m), Fit(rest, m), h), e2 => found(rest, f, b, m, K.and.r(Fl.Block.fits(d, m), Fit(rest, m), h), e2), g)
+      By.bool.of(Fl.Block.is_at(d, f), hit => @g2: {Fl.Block.find.if(hit, d, u => Fl.Block.find(rest, f)) == Some{b} : Maybe<&2, Fl.Block>} -> Found(b, f, m), e => g2 => (%K.some.inj(Fl.Block, d, b, g2) : Found(_, f, m); (K.and.l(Fl.Block.fits(d, m), Fit(rest, m), h), e)), e => g2 => found(rest, f, b, m, K.and.r(Fl.Block.fits(d, m), Fit(rest, m), h), g2))(g)
 
 def fit.ok(bs: List<&2, Fl.Block>, +all: List<&2, Fl.Block>, +h: Ss.T(Fs.Blocks.are_ok(bs, all))) -> Ss.T(Fit(bs, Fs.Room.most())):
   match bs:

@@ -23,16 +23,6 @@ import ./join_end.bend as En
 import ./join_base.bend as Ba
 import ./join_ins.bend as In
 
-def frame(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +ks: La.Ks(), +rest: La.Hs(), +g: Fl.Val, +F: Y.Frs(), +F1: Y.Frs(), +k: List<&2, Word(8n)>, +as: Y.Atms(), +f: Nt.Fn, +bs: Y.Atms(), +vs: Fl.Val, +v: Fl.Val, +g0: Nt.Fn, +n0: Nat, +c: Fl.Code, +hf: {F == Con{Fl.Frame{f, vs}, F1} : Y.Frs()},
-  +r: {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{g0, Fl.Way.frame{}, n0, c}} : Maybe<&2, Fl.Block>}, +l: {Nat.is_eq(n0, 1n+Fl.Val.length(vs)) == True{} : Bool},
-  +j: La.Inv(n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, Fl.Val.con{v, vs}, g, F1, G), ih: Ba.Ih(p, z, c, h, all, G)) ->
-  Rn.Seg(p, Fl.Step.ret(Js.Raw(p), v, F), Ba.At(Sl.Code.join(z, c, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all), g, G)):
-  +t = Ba.At(Sl.Code.join(z, c, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all), g, G)
-  %Equal.sym(Y.Frs(), F, Con{Fl.Frame{f, vs}, F1}, hf) : Rn.Seg(p, Fl.Step.ret(Js.Raw(p), v, _), t)
-  %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Js.Raw(p), f), Some{Fl.Block{g0, Fl.Way.frame{}, n0, c}}, r) : Rn.Seg(p, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{v, vs}, F1), t)
-  %Equal.sym(Bool, Nat.is_eq(n0, 1n+Fl.Val.length(vs)), True{}, l) : Rn.Seg(p, Fl.Step.start(_, c, Fl.Val.con{v, vs}, F1), t)
-  ih(n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, Fl.Val.con{v, vs}, g, F1, j)
-
 # the frame f, with the atoms bs, has the code c
 def goes(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +home: Js.In(p, h, all), +a: Fl.Atom, +k: List<&2, Word(8n)>, +as: Y.Atms(), +q: {Sl.Env.sym(env, a) == Sl.Sym.ctor{k, as} : Sl.Sym}, +f: Nt.Fn, +bs: Y.Atms(), +rest: La.Hs(), hs: Y.Helds(Con{Sl.Held{f, bs}, rest}, g, G, F), +g0: Nt.Fn, +n0: Nat, +c: Fl.Code, 
   +r: {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{g0, Fl.Way.frame{}, n0, c}} : Maybe<&2, Fl.Block>}, +zq: {Nat.is_eq(n0, 1n+List.length(&2, Fl.Atom, bs)) == True{} : Bool}, ihq: @+c0: Fl.Code -> Ba.Ih(p, z, c0, h, all, G)) ->
@@ -41,10 +31,7 @@ def goes(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat,
     case Tuple{+vs, Tuple{+F1, Tuple{+ha, Tuple{+hf, hr}}}}:
       Rn.old.do(p, Fl.State{Fl.Code.ret{a}, e, F}, Ba.At(Sl.Code.join(z, c, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all), g, G), t =>
         Rn.with.old(p, Fl.Atom.val(e, a), Fl.Atom.val(e, a), {==}, v => Fl.Step.ret(Js.Raw(p), v, F), Ba.At(Sl.Code.join(z, c, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all), g, G),
-          +v => +x => frame(p, z, h, all, G, n, ks, rest, g, F, F1, k, as, f, bs, vs, v, g0, n0, c, hf, r,
-            (%Y.atoms.len(bs, g, vs, ha) : {Nat.is_eq(n0, 1n+_) == True{} : Bool}; zq),
-            (La.inv.len(n, env, ks, ws, e, g, F, G, i), (((%q : Y.Is(_, g, v); Y.level.is(a, env, e, g, v, La.inv.env(n, env, ks, ws, e, g, F, G, i), x)), Y.envs.atoms(bs, g, vs, ha)), (La.inv.ks(n, env, ks, ws, e, g, F, G, i), hr))),
-            ihq(c))))
+          +v => +x => (+t2 = Ba.At(Sl.Code.join(z, c, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all), g, G); %Equal.sym(Y.Frs(), F, Con{Fl.Frame{f, vs}, F1}, hf) : Rn.Seg(p, Fl.Step.ret(Js.Raw(p), v, _), t2); %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Js.Raw(p), f), Some{Fl.Block{g0, Fl.Way.frame{}, n0, c}}, r) : Rn.Seg(p, Fl.Step.enter(_, Fl.Way.frame{}, Fl.Val.con{v, vs}, F1), t2); %Equal.sym(Bool, Nat.is_eq(n0, 1n+Fl.Val.length(vs)), True{}, (%Y.atoms.len(bs, g, vs, ha) : {Nat.is_eq(n0, 1n+_) == True{} : Bool}; zq)) : Rn.Seg(p, Fl.Step.start(_, c, Fl.Val.con{v, vs}, F1), t2); ihq(c)(n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, Fl.Val.con{v, vs}, g, F1, (La.inv.len(n, env, ks, ws, e, g, F, G, i), (((%q : Y.Is(_, g, v); Y.level.is(a, env, e, g, v, La.inv.env(n, env, ks, ws, e, g, F, G, i), x)), Y.envs.atoms(bs, g, vs, ha)), (La.inv.ks(n, env, ks, ws, e, g, F, G, i), hr)))))))
 
 def held(+z2: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +home: Js.In(p, h, all), +a: Fl.Atom, +k: List<&2, Word(8n)>, +as: Y.Atms(), +q: {Sl.Env.sym(env, a) == Sl.Sym.ctor{k, as} : Sl.Sym}, +f: Nt.Fn, +bs: Y.Atms(), +rest: La.Hs(), +g0: Nt.Fn, +n0: Nat, +c: Fl.Code, +e1: {ws == Con{Sl.Held{f, bs}, rest} : La.Hs()},
   +r: {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{g0, Fl.Way.frame{}, n0, c}} : Maybe<&2, Fl.Block>}, +zq: {Nat.is_eq(n0, 1n+List.length(&2, Fl.Atom, bs)) == z2 : Bool}, ihq: @+c0: Fl.Code -> Ba.Ih(p, z, c0, h, all, G)) ->
@@ -77,15 +64,7 @@ def first(ws0: La.Hs(), +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.
     case Con{Sl.Held{+f, +bs}, +rest}:
       block(Sl.Block.at(all, f, h), p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, home, a, k, as, q, f, bs, rest, e1, {==}, ihq)
 
-def sym(s: Sl.Sym, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +home: Js.In(p, h, all), +a: Fl.Atom, +q: {Sl.Env.sym(env, a) == s : Sl.Sym}, ihq: @+c0: Fl.Code -> Ba.Ih(p, z, c0, h, all, G)) ->
-  Rn.Seg(p, Ba.At(Fl.Code.ret{a}, e, F), Ba.At(Sl.Sym.code(s, k => as => Sl.Held.code(ws, Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as, 0n)})), h, all, f => bs => rest => Sl.Code.join(z, f, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all)), u => Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as, 0n)}))), g, G)):
-  match s:
-    case Sl.Sym.atom{_}:
-      In.i.ret(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, a)
-    case Sl.Sym.ctor{+k, +as}:
-      first(ws, p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, home, a, k, as, q, {==}, ihq)
-
 # LAW: a return, when z is not over
 def ret(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +ok: En.Ok(p), +home: Js.In(p, h, all), +a: Fl.Atom, ihq: @+c0: Fl.Code -> Ba.Ih(p, z, c0, h, all, G)) ->
   Rn.Seg(p, Ba.At(Fl.Code.ret{a}, e, F), Ba.At(Sl.Sym.code(Sl.Env.sym(env, a), k => as => Sl.Held.code(ws, Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as, 0n)})), h, all, f => bs => rest => Sl.Code.join(z, f, n, Con{Sl.Sym.ctor{k, as}, Sl.Syms.atoms(bs)}, ks, rest, h, all)), u => Sl.Got.code(Sl.Gots.of([a], env, n), +as => +m => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as, 0n)}))), g, G)):
-  sym(Sl.Env.sym(env, a), p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, home, a, {==}, ihq)
+  {\{Sl.Sym.atom: _ => +q2 => In.i.ret(p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, a); \{Sl.Sym.ctor: +k2 => +as2 => +q2 => first(ws, p, z, h, all, G, n, env, ks, ws, e, g, F, i, ok, home, a, k2, as2, q2, {==}, ihq); \{}}} : @s2: Sl.Sym -> @+q2: {Sl.Env.sym(env, a) == s2 : Sl.Sym} -> Rn.Seg(p, Ba.At(Fl.Code.ret{a}, e, F), Ba.At(Sl.Sym.code(s2, k3 => as3 => Sl.Held.code(ws, Sl.Got.code(Sl.Gots.of([a], env, n), +as3 => +m3 => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as3, 0n)})), h, all, f3 => bs3 => rest3 => Sl.Code.join(z, f3, n, Con{Sl.Sym.ctor{k3, as3}, Sl.Syms.atoms(bs3)}, ks, rest3, h, all)), u3 => Sl.Got.code(Sl.Gots.of([a], env, n), +as3 => +m3 => Sl.Helds.code(ws, Fl.Code.ret{Sl.Atoms.nth(as3, 0n)}))), g, G))}(Sl.Env.sym(env, a), {==})

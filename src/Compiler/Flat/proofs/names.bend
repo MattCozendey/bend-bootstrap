@@ -40,20 +40,8 @@ def Is(r: Fa.Flat, +h: Nt.Home, +m: Nat) -> Data:
     case Fa.Flat{_, bs, u}:
       Down(bs, h, m, u)
 
-# Names
-# -----
-
-def side.refl(s: Nt.Side) -> Ok(Nt.Side.is_eq(s, s)):
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
-
 def fn.def(+s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat) -> Ok(Nt.Fn.is_eq(Nt.Fn.def{s, k, u}, Nt.Fn.def{s, k, u})):
-  K.and.i(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(u, u), K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), side.refl(s), Pk.name.refl(k)), K.eq.refl(u))
+  K.and.i(Bool.and(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k)), Nat.is_eq(u, u), K.and.i(Nt.Side.is_eq(s, s), Sd.Name.is_eq(k, k), {\{Nt.Side.call: {==}; \{Nt.Side.value: {==}; \{Nt.Side.tree: {==}; \{}}}} : @s2: Nt.Side -> Ok(Nt.Side.is_eq(s2, s2))}(s), Pk.name.refl(k)), K.eq.refl(u))
 
 def fn.refl(h: Nt.Home, +u: Nat) -> Ok(Nt.Fn.is_eq(Nt.Home.fn(h, u), Nt.Home.fn(h, u))):
   match h:
@@ -70,16 +58,11 @@ def with.is(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -h: Nt.Home, -m: Nat, x: Is(r, h
     case Fa.Flat{_, _, _}:
       x
 
-def or.of.is(r: Fa.Flat, -c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -h: Nt.Home, -m: Nat, x: Is(r, h, m)) -> Is(Fa.Flat.or.of(r, c, f), h, m):
-  match r:
-    case Fa.Flat{_, _, _}:
-      x
-
 def or.is(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -h: Nt.Home, -m: Nat, x: Is(r, h, m),
   g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> Is(next(bs, u), h, m)) -> Is(Fa.Flat.or(r, next, f), h, m):
   match r:
     case Fa.Flat{c, +bs, +u}:
-      or.of.is(next(bs, u), c, f, h, m, g(bs, u, x))
+      {\{Fa.Flat: _ => _ => _ => x2 => x2; \{}} : @r2: Fa.Flat -> @x2: Is(r2, h, m) -> Is(Fa.Flat.or.of(r2, c, f), h, m)}(next(bs, u), g(bs, u, x))
 
 def block.is(r: Fa.Flat, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, w: Fl.Way, n: Nat, -next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Fa.Flat, -m: Nat, x: Is(r, h, m),
   g: @+f: Nt.Fn -> @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> Is(next(f, bs, u), h, m)) -> Is(Fa.Flat.block(r, Fa.Place{h, ns}, w, n, next), h, m):
@@ -87,45 +70,12 @@ def block.is(r: Fa.Flat, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, w: Fl.Way, n: Nat, 
     case Fa.Flat{+c, +bs, +u}:
       g(Nt.Home.fn(h, u), Con{Fl.Block{Nt.Home.fn(h, u), w, n, c}, bs}, 1n+u, (fn.refl(h, u), x))
 
-def push.is(r: Fa.Caps, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, -m: Nat,
-  x: @+as: List<&2, Fl.Atom> -> @+n: Nat -> Is(body(as, n), h, m), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> Is(rest(bs, u), h, m)) -> Is(Fa.Flat.push(r, Fa.Place{h, ns}, body, rest), h, m):
-  match r:
-    case Fa.Caps{+as, +env}:
-      +n = Nat.add(1n, List.length(&2, Fl.Atom, as))
-      block.is(body(env, n), h, ns, Fl.Way.frame{}, n, f => bs => u => Fa.Flat.with(rest(bs, u), c => Fl.Code.push{f, as, c}), m, x(env, n),
-        +f => +bs => +u => y => with.is(rest(bs, u), c => Fl.Code.push{f, as, c}, h, m, g(bs, u, y)))
-
 def hold.is(as: List<&2, Fl.Atom>, w: Fl.Val, -o: Fl.Op, +n: Nat, rest: Fl.Atom -> Nat -> Fa.Flat, -h: Nt.Home, -m: Nat, g: @+a: Fl.Atom -> @+k: Nat -> Is(rest(a, k), h, m)) -> Is(Fa.Flat.hold(as, w, o, n, rest), h, m):
   match as:
     case Nil{}:
       g(Fl.Atom.imm{w}, n)
     case Con{_, _}:
       with.is(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{o, c}, h, m, g(Fl.Atom.loc{n}, 1n+n))
-
-def clo.is(r: Fa.Caps, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, +d: Bool, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -m: Nat,
-  x: @+as: List<&2, Fl.Atom> -> @+k: Nat -> Is(body(as, k), h, m), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> @+a: Fl.Atom -> @+k: Nat -> Is(rest(bs, u, a, k), h, m)) ->
-  Is(Fa.Flat.clo(r, Fa.Place{h, ns}, d, n, body, rest), h, m):
-  match r:
-    case Fa.Caps{+as, +env}:
-      +k = Nat.add(1n, List.length(&2, Fl.Atom, as))
-      block.is(body(env, k), h, ns, Fl.Way.fun{d}, k, +f => bs => u => Fa.Flat.hold(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u)), m, x(env, k),
-        +f => +bs => +u => y => hold.is(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u), h, m, g(bs, u, y)))
-
-def exp.is(r: Fa.Caps, +h: Nt.Home, -ns: Nm.Trie<Fc.Info>, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, -m: Nat,
-  x: @+as: List<&2, Fl.Atom> -> @+k: Nat -> Is(body(as, k), h, m), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Down(bs, h, m, u) -> @+a: Fl.Atom -> @+k: Nat -> Is(rest(bs, u, a, k), h, m)) ->
-  Is(Fa.Flat.exp(r, Fa.Place{h, ns}, n, body, rest), h, m):
-  match r:
-    case Fa.Caps{+as, +env}:
-      +k = List.length(&2, Fl.Atom, as)
-      block.is(body(env, k), h, ns, Fl.Way.exp{}, k, +f => bs => u => Fa.Flat.hold(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u)), m, x(env, k),
-        +f => +bs => +u => y => hold.is(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u), h, m, g(bs, u, y)))
-
-def open.is(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, -h: Nt.Home, -m: Nat, g: @+a: Fa.Sym -> @+b: Fa.Sym -> @+k: Nat -> Is(body(a, b, k), h, m)) -> Is(Fa.Flat.open(s, n, body), h, m):
-  match s:
-    case Fa.Sym.list{_, +a, +b}:
-      g(a, b, n)
-    case Fa.Sym.atom{a}:
-      with.is(body(Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n), d => Fl.Code.open{a, d}, h, m, g(Fa.Sym.atom{Fl.Atom.loc{n}}, Fa.Sym.atom{Fl.Atom.loc{1n+n}}, 2n+n))
 
 # Codes
 # -----
@@ -152,8 +102,7 @@ def flat.is(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: 
     case Cd.Code.stuck{}:
       x
     case Cd.Code.push{+f, +as, +d}:
-      push.is(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), h, ns, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs2, u2), m,
-        +as2 => +n2 => flat.is(f, h, ns, Fa.Env.of(as2), n2, bs, u, m, x), +bs2 => +u2 => +y => flat.is(d, h, ns, env, n, bs2, u2, m, y))
+      {\{Fa.Caps: +as3 => +env3 => (+n3 = Nat.add(1n, List.length(&2, Fl.Atom, as3)); block.is(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env3), n3, bs, u), h, ns, Fl.Way.frame{}, n3, f2 => bs3 => u3 => Fa.Flat.with(Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs3, u3), c3 => Fl.Code.push{f2, as3, c3}), m, flat.is(f, h, ns, Fa.Env.of(env3), n3, bs, u, m, x), +f2 => +bs3 => +u3 => y2 => with.is(Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs3, u3), c3 => Fl.Code.push{f2, as3, c3}, h, m, flat.is(d, h, ns, env, n, bs3, u3, m, y2)))); \{}} : @r2: Fa.Caps -> Is(Fa.Flat.push(r2, Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, env, n, bs2, u2)), h, m)}(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]))
     case Cd.Code.tup{+q, +a, +b, +d}:
       with.is(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(env, n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, d2}, h, m,
         flat.is(d, h, ns, Fa.Env.level(env, n), 1n+n, bs, u, m, x))
@@ -161,13 +110,9 @@ def flat.is(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: 
       +env2 = Fa.Env.push(env, Fa.Sym.list{n, Fa.Env.sym(env, a), Fa.Env.sym(env, b)})
       with.is(Fa.Code.flat(d, Fa.Place{h, ns}, env2, 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(env, a), Fa.Atom.flat(env, b)}, d2}, h, m, flat.is(d, h, ns, env2, 1n+n, bs, u, m, x))
     case Cd.Code.clo{+l, +f, +as, +d}:
-      clo.is(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]), h, ns, l, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u),
-        bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2), m,
-        +as2 => +n2 => flat.is(f, h, ns, Fa.Env.of(as2), n2, bs, u, m, x), +bs2 => +u2 => +y => +a => +n2 => flat.is(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2, m, y))
+      {\{Fa.Caps: +as4 => +env4 => (+k2 = Nat.add(1n, List.length(&2, Fl.Atom, as4)); block.is(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env4), k2, bs, u), h, ns, Fl.Way.fun{l}, k2, +f3 => bs4 => u4 => Fa.Flat.hold(as4, Fl.Val.fun{f3, Fl.Val.nil{}}, Fl.Op.fun{f3, as4}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs4, u4))), m, flat.is(f, h, ns, Fa.Env.of(env4), k2, bs, u, m, x), +f3 => +bs4 => +u4 => y3 => hold.is(as4, Fl.Val.fun{f3, Fl.Val.nil{}}, Fl.Op.fun{f3, as4}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs4, u4)), h, m, (+a => +n2 => flat.is(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs4, u4, m, y3))))); \{}} : @r3: Fa.Caps -> Is(Fa.Flat.clo(r3, Fa.Place{h, ns}, l, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2)), h, m)}(Fa.Caps.of(Fa.Atoms.flat(env, as), 1n, [Fl.Atom.loc{0n}]))
     case Cd.Code.exp{+f, +as, +d}:
-      exp.is(Fa.Caps.of(Fa.Atoms.flat(env, as), 0n, Nil{}), h, ns, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u),
-        bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2), m,
-        +as2 => +n2 => flat.is(f, h, ns, Fa.Env.of(as2), n2, bs, u, m, x), +bs2 => +u2 => +y => +a => +n2 => flat.is(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2, m, y))
+      {\{Fa.Caps: +as5 => +env5 => (+k3 = List.length(&2, Fl.Atom, as5); block.is(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env5), k3, bs, u), h, ns, Fl.Way.exp{}, k3, +f4 => bs5 => u5 => Fa.Flat.hold(as5, Fl.Val.exp{f4, Fl.Val.nil{}}, Fl.Op.exp{f4, as5}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs5, u5))), m, flat.is(f, h, ns, Fa.Env.of(env5), k3, bs, u, m, x), +f4 => +bs5 => +u5 => y4 => hold.is(as5, Fl.Val.exp{f4, Fl.Val.nil{}}, Fl.Op.exp{f4, as5}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs5, u5)), h, m, (+a => +n2 => flat.is(d, h, ns, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs5, u5, m, y4))))); \{}} : @r4: Fa.Caps -> Is(Fa.Flat.exp(r4, Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(env, Fa.Sym.atom{a}), n2, bs2, u2)), h, m)}(Fa.Caps.of(Fa.Atoms.flat(env, as), 0n, Nil{}))
     case Cd.Code.pap{+k, +l, +a, +d}:
       with.is(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(env, n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.fun{Fa.Fn.pap(k, l), [Fa.Atom.flat(env, a)]}, d2}, h, m,
         flat.is(d, h, ns, Fa.Env.level(env, n), 1n+n, bs, u, m, x))
@@ -179,8 +124,7 @@ def flat.is(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: 
         or.is(Fa.Code.flat(c1, Fa.Place{h, ns}, env, n, bs, u), bs2 => u2 => Fa.Code.flat(c2, Fa.Place{h, ns}, env, n, bs2, u2), ch => cm => Fl.Code.more{Fa.Atom.flat(env, a), ch, cm}, h, m, y,
           +bs2 => +u2 => +w => flat.is(c2, h, ns, env, n, bs2, u2, m, w)))
     case Cd.Code.open{+a, +d}:
-      open.is(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), h, m,
-        +s => +t => +n2 => flat.is(d, h, ns, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u, m, x))
+      {\{Fa.Sym.list: _ => +a2 => +b2 => flat.is(d, h, ns, Fa.Env.push(Fa.Env.push(env, a2), b2), n, bs, u, m, x); \{Fa.Sym.atom: a2 => with.is(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u), d3 => Fl.Code.open{a2, d3}, h, m, flat.is(d, h, ns, Fa.Env.push(Fa.Env.push(env, Fa.Sym.atom{Fl.Atom.loc{n}}), Fa.Sym.atom{Fl.Atom.loc{1n+n}}), 2n+n, bs, u, m, x)); \{}}} : @s2: Fa.Sym -> Is(Fa.Flat.open(s2, n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u)), h, m)}(Fa.Env.sym(env, a))
     case Cd.Code.split{+q, +a, +d}:
       +r = Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.levels(2n, n, env), 2n+n, bs, u)
       K1.apart.any(z => Is(z, h, m), Fa.Atom.flat(env, a), bs, u, z => Fa.Flat.with(r, d2 => Fa.Split.code(q, Fa.Atom.flat(env, a), n, d2)), x,
@@ -231,25 +175,6 @@ def rev.is(bs: List<&2, Fl.Block>, +next: List<&2, Fl.Block>, +h: Nt.Home, +m: N
       rev.is(rest, Con{b, next}, h, m, v, K.p2.snd(Ok(Fl.Block.is_at(b, Nt.Home.fn(h, v))), Down(rest, h, m, v), x),
         con.is(b, next, h, v, K.p2.fst(Ok(Fl.Block.is_at(b, Nt.Home.fn(h, v))), Down(rest, h, m, v), x), y))
 
-# the blocks of a code that makes them from the number 1n+u on
-def run.is(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +h: Nt.Home, +u: Nat, x: Is(r, h, 1n+u), y: Ok(Nt.Fn.is_eq(f, Nt.Home.fn(h, u)))) -> Ok(Fs.Blocks.are_of(Fa.Flat.blocks(r, f, n, Nil{}), h, u)):
-  match r:
-    case Fa.Flat{+c, +bs, +u2}:
-      con.is(Fl.Block{f, Fl.Way.run{}, n, c}, Fa.Blocks.rev(bs, Nil{}), h, u, y, rev.is(bs, Nil{}, h, 1n+u, u2, x, {==}))
-
-def tree.is(r: Fa.Flat, +k: List<&2, Word(8n)>, x: Is(r, Nt.Home.def{Nt.Side.tree{}, k}, 4n)) ->
-  Ok(Fs.Blocks.are_of(Fa.Flat.blocks(r, Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}]), Nt.Home.def{Nt.Side.tree{}, k}, 0n)):
-  match r:
-    case Fa.Flat{+c, +bs, +u}:
-      +h = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
-      +new = Fa.Blocks.rev(bs, Nil{})
-      +b = {Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}} : Fl.Block}
-      +bs3 = {Con{b, new} : List<&2, Fl.Block>}
-      +bs2 = {Con{Fa.Block.pap(k, True{}), bs3} : List<&2, Fl.Block>}
-      con.is(Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, c}, Con{Fa.Block.pap(k, False{}), bs2}, h, 0n, fn.def(Nt.Side.tree{}, k, 0n),
-        con.is(Fa.Block.pap(k, False{}), bs2, h, 1n, fn.def(Nt.Side.tree{}, k, 1n), con.is(Fa.Block.pap(k, True{}), bs3, h, 2n, fn.def(Nt.Side.tree{}, k, 2n),
-          con.is(b, new, h, 3n, fn.def(Nt.Side.tree{}, k, 3n), rev.is(bs, Nil{}, h, 4n, u, x, {==})))))
-
 def values.is(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>) -> Ok(Fs.Blocks.are_of(Fa.Vals.blocks(ds, k, i, all), Nt.Home.def{Nt.Side.value{}, k}, i)):
   match ds:
     case Nil{}:
@@ -268,7 +193,7 @@ def side.is(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])
-      run.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, h, 0n, flat.is(c, h, ns, env, 0n, Nil{}, 1n, 1n, {==}), fn.def(s, k, 0n))
+      {\{Fa.Flat: +c2 => +bs => +u2 => x2 => con.is(Fl.Block{Nt.Fn.call(k), Fl.Way.run{}, 0n, c2}, Fa.Blocks.rev(bs, Nil{}), h, 0n, fn.def(s, k, 0n), rev.is(bs, Nil{}, h, 1n+0n, u2, x2, {==})); \{}} : @r2: Fa.Flat -> @x2: Is(r2, h, 1n+0n) -> Ok(Fs.Blocks.are_of(Fa.Flat.blocks(r2, Nt.Fn.call(k), 0n, Nil{}), h, 0n))}(Fa.Code.flat(c, Fa.Place{h, ns}, env, 0n, Nil{}, 1n), flat.is(c, h, ns, env, 0n, Nil{}, 1n, 1n, {==}))
     case Nt.Side.value{} Cd.Def.fun{+k, _, _}:
       values.is(ds, k, 0n, ds)
     case Nt.Side.value{} Cd.Def.run{+k, _}:
@@ -276,7 +201,7 @@ def side.is(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, d: Cd.Def) -
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.loc{0n}])
-      tree.is(Fa.Code.flat(c, Fa.Place{h, ns}, env, 1n, Nil{}, 4n), k, flat.is(c, h, ns, env, 1n, Nil{}, 4n, 4n, {==}))
+      {\{Fa.Flat: +c3 => +bs4 => +u => x3 => (+h2 = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}; +new = Fa.Blocks.rev(bs4, Nil{}); +b = {Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}} : Fl.Block}; +bs3 = {Con{b, new} : List<&2, Fl.Block>}; +bs2 = {Con{Fa.Block.pap(k, True{}), bs3} : List<&2, Fl.Block>}; con.is(Fl.Block{Nt.Fn.tree(k), Fl.Way.run{}, 1n, c3}, Con{Fa.Block.pap(k, False{}), bs2}, h2, 0n, fn.def(Nt.Side.tree{}, k, 0n), con.is(Fa.Block.pap(k, False{}), bs2, h2, 1n, fn.def(Nt.Side.tree{}, k, 1n), con.is(Fa.Block.pap(k, True{}), bs3, h2, 2n, fn.def(Nt.Side.tree{}, k, 2n), con.is(b, new, h2, 3n, fn.def(Nt.Side.tree{}, k, 3n), rev.is(bs4, Nil{}, h2, 4n, u, x3, {==})))))); \{}} : @r3: Fa.Flat -> @x3: Is(r3, Nt.Home.def{Nt.Side.tree{}, k}, 4n) -> Ok(Fs.Blocks.are_of(Fa.Flat.blocks(r3, Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}]), Nt.Home.def{Nt.Side.tree{}, k}, 0n))}(Fa.Code.flat(c, Fa.Place{h, ns}, env, 1n, Nil{}, 4n), flat.is(c, h, ns, env, 1n, Nil{}, 4n, 4n, {==}))
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       {==}
 

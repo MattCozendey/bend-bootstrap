@@ -13,6 +13,7 @@ import ../impl.bend as Rc
 import ./twin.bend as Js
 import ./know.bend as Kn
 import ./run.bend as Rn
+import ../../../Shared/proofs/split.bend as By
 
 def At(+c: Fl.Code, +e: Fl.Val, +F: Y.Frs()) -> Fl.Step:
   Fl.Step.next{Fl.State{c, e, F}}
@@ -64,17 +65,10 @@ def if(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.
     case False{}:
       Rn.seg.stuck(p)
 
-def split.if(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, +x: Fl.Val, +y: Fl.Val, ihc: Go(p, c, c2, Rc.Levels.more(ls, 2n, n), 2n+n, ks)) -> Rn.Seg(p, Fl.Step.if(b, Fl.State{c, Kn.Snoc2(e, x, y), F}), Fl.Step.if(b, Fl.State{c2, Kn.Snoc2(g, x, y), F})):
-  match b:
-    case True{}:
-      ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i))
-    case False{}:
-      Rn.seg.stuck(p)
-
 def split(t: Maybe<&2, Fl.Two>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +q0: Bool, +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 2n, n), 2n+n, ks)) -> Rn.Seg(p, Fl.Step.split(q0, t, c, e, F), Fl.Step.split(q0, t, c2, g, F)):
   match t:
     case Some{Fl.Two{+q, +x, +y}}:
-      split.if(Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q)), p, ls, n, ks, e, g, F, i, c, c2, x, y, ihc)
+      By.bool(Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q)), b => Rn.Seg(p, Fl.Step.if(b, Fl.State{c, Kn.Snoc2(e, x, y), F}), Fl.Step.if(b, Fl.State{c2, Kn.Snoc2(g, x, y), F})), ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i)), Rn.seg.stuck(p))
     case None{}:
       Rn.seg.stuck(p)
 
@@ -200,24 +194,10 @@ def test(v: Maybe<&2, Bool>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.See
     case None{}:
       Rn.seg.wrong(p, Fl.Step.wrong{})
 
-def arm.hit(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +r: Nat, +vs: Fl.Val, +c: Fl.Code, +c2: Fl.Code, +o: Fl.Code, +o2: Fl.Code, q: {Nat.is_eq(r, Fl.Val.length(vs)) == b : Bool}, ihc: Go(p, c, c2, Rc.Levels.more(ls, r, n), Nat.add(r, n), ks), iho: Go(p, o, o2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.arm.hit(b, vs, c, o, e, F), Fl.Step.arm.hit(b, vs, c2, o2, g, F)):
-  match b:
-    case True{}:
-      ihc(Fl.Val.append(e, vs), Fl.Val.append(g, vs), F, Kn.inv.app(r, vs, ls, n, ks, e, g, i, K.eq.nat(r, Fl.Val.length(vs), q)))
-    case False{}:
-      iho(e, g, F, i)
-
-def arm.if(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +r: Nat, +vs: Fl.Val, +c: Fl.Code, +c2: Fl.Code, +o: Fl.Code, +o2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, r, n), Nat.add(r, n), ks), iho: Go(p, o, o2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.arm.if(b, r, vs, c, o, d, e, F), Fl.Step.arm.if(b, r, vs, c2, o2, d2, g, F)):
-  match b:
-    case True{}:
-      arm.hit(Nat.is_eq(r, Fl.Val.length(vs)), p, ls, n, ks, e, g, F, i, r, vs, c, c2, o, o2, {==}, ihc, iho)
-    case False{}:
-      ihd(e, g, F, i)
-
 def arm.of(v: Maybe<&2, Fl.View>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +c2: Fl.Code, +o: Fl.Code, +o2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, r, n), Nat.add(r, n), ks), iho: Go(p, o, o2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.arm.of(v, k, r, c, o, d, e, F), Fl.Step.arm.of(v, k, r, c2, o2, d2, g, F)):
   match v:
     case Some{Fl.View{+j, +vs}}:
-      arm.if(Sd.Name.is_eq(j, k), p, ls, n, ks, e, g, F, i, r, vs, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      By.bool(Sd.Name.is_eq(j, k), b => Rn.Seg(p, Fl.Step.arm.if(b, r, vs, c, o, d, e, F), Fl.Step.arm.if(b, r, vs, c2, o2, d2, g, F)), By.bool.of(Nat.is_eq(r, Fl.Val.length(vs)), b2 => Rn.Seg(p, Fl.Step.arm.hit(b2, vs, c, o, e, F), Fl.Step.arm.hit(b2, vs, c2, o2, g, F)), q => ihc(Fl.Val.append(e, vs), Fl.Val.append(g, vs), F, Kn.inv.app(r, vs, ls, n, ks, e, g, i, K.eq.nat(r, Fl.Val.length(vs), q))), q => iho(e, g, F, i)), ihd(e, g, F, i))
     case None{}:
       Rn.seg.wrong(p, Fl.Step.wrong{})
 

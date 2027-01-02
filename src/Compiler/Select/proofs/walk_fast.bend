@@ -73,23 +73,12 @@ def Opened(+a: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.S
   K.P2(A.Dir.sees(ds, p, sh, es), K.P2(Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), K.P2(Gc.Le(k, Nt.Flat.depth()), K.P2(Gc.And(A.Sh.fine(sh), A.Els.fine(A.Sh.r(sh), es)),
     K.P2({a == W.Tr.val(t) : Fl.Val}, K.P2(Ss.T(W.Tr.is(k, t)), {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree}))))))
 
-def open.eq(+a: Fl.Val, +t: W.Tr, +k: Nat, +s: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +ea: {a == W.Tr.val(t) : Fl.Val}, ist: Ss.T(W.Tr.is(k, t)), tree: {Re.Tree.of(a) == A.Els.tree(sh, k, s, es) : Gc.Tree}) -> K.P2({a == W.Tr.val(t) : Fl.Val}, K.P2(Ss.T(W.Tr.is(k, t)), {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree})):
-  (ea, (ist, (%ea : {Re.Tree.of(_) == A.Els.tree(sh, k, s, es) : Gc.Tree}; tree)))
-
-def open.tr(+a: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +el: Gc.And(A.Sh.fine(sh), A.Els.fine(A.Sh.r(sh), es)), +tree: {Re.Tree.of(a) == A.Els.tree(sh, k, s, es) : Gc.Tree}, i: Wt.Is(k, a)) -> Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)):
-  match i:
-    case Tuple{+t, Tuple{ea, ist}}:
-      (t, (sees, (len, (deep, (el, open.eq(a, t, k, s, sh, es, ea, ist, tree))))))
-
-def open.of(+a: Fl.Val, +term: Ss.T(Fl.Val.is_term(a)), +good: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +sees: A.Dir.sees(ds, p, sh, es), +len: Gc.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(es)), +deep: Gc.Le(k, Nt.Flat.depth()), +el: Gc.And(A.Sh.fine(sh), A.Els.fine(A.Sh.r(sh), es)), +tree: {Re.Tree.of(a) == A.Els.tree(sh, k, s, es) : Gc.Tree}) -> Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)):
-  open.tr(a, ds, p, s, k, sh, es, sees, len, deep, el, tree, Wt.is.array(k, sh, s, es, a, term, good, tree))
-
 def open(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +a: Fl.Val, +term: Ss.T(Fl.Val.is_term(a)), +good: Ss.T(Re.Val.is_good(a, Re.Place.value{})), +p: Nat, +s: Nat, +k: Nat, arr: A.Arr(ds, p, s, k, Re.Tree.of(a))) -> Hp.Ex(A.Sh, sh => Hp.Ex(List<&2, A.Row()>, es => Hp.Ex(W.Tr, t => Opened(a, ds, p, s, k, sh, es, t)))):
   match arr:
-    case Tuple{+sh, Tuple{+es, Tuple{+sees, Tuple{+len, Tuple{_, tree}}}}}:
+    case Tuple{+sh, Tuple{+es, Tuple{+sees, Tuple{+len, Tuple{_, +tree}}}}}:
       +flat = Rn.flat.now(x, h, ds, f)
       +fl = Nt.State.flat(Ss.Here.state(h))
-      (sh, (es, open.of(a, term, good, ds, p, s, k, sh, es, sees, len, An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, Ace.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), tree)))
+      (sh, (es, {\{Tuple: +t2 => \{Tuple: +ea => ist => (t2, (sees, (len, (An.deep.sees(fl, ds, Ss.Fix.max(x), p, sh, es, k, s, flat, len, sees), (Ace.dir.fine(ds, Nt.Flat.ws(fl), p, sh, es, Ace.flat.in(fl, ds, Ss.Fix.max(x), flat), sees), (ea, (ist, (%ea : {Re.Tree.of(_) == A.Els.tree(sh, k, s, es) : Gc.Tree}; tree)))))))); \{}}; \{}} : @i2: Wt.Is(k, a) -> Hp.Ex(W.Tr, t3 => Opened(a, ds, p, s, k, sh, es, t3))}(Wt.is.array(k, sh, s, es, a, term, good, tree))))
 
 # The element of an array
 # -----------------------
@@ -140,14 +129,8 @@ def has.holds(-h: Ss.Here, -v: Fl.Val, -w: Nt.Wd, a: Has(h, v, w)) -> Ss.Here.ho
 def has.word(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, a: Has(h, v, w)) -> Hp.Ex(Sv.Ad, b => {w == Sv.Val.word(v, b) : Nt.Wd}):
   Sv.tree.word(Re.Tree.of(v), h, w, Sp.tree.value(v), has.holds(h, v, w, a))
 
-def vs.at(+v: Fl.Val, +w: Nt.Wd, i: Hp.Ex(Sv.Ad, b => {w == Sv.Val.word(v, b) : Nt.Wd})) -> Wx.Vs(w):
-  match i:
-    case Tuple{+b, e}:
-      %Equal.sym(Nt.Wd, w, Sv.Val.word(v, b), e) : Wx.Vs(_)
-      Wx.word.vs(v, b)
-
 def vs.of(+h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +a: Has(h, v, w)) -> Wx.Vs(w):
-  vs.at(v, w, has.word(h, v, w, a))
+  {\{Tuple: +b => e => (%Equal.sym(Nt.Wd, w, Sv.Val.word(v, b), e) : Wx.Vs(_); Wx.word.vs(v, b)); \{}} : @i2: Hp.Ex(Sv.Ad, b2 => {w == Sv.Val.word(v, b2) : Nt.Wd}) -> Wx.Vs(w)}(has.word(h, v, w, a))
 
 # The start of get
 # ----------------

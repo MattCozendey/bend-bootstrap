@@ -21,6 +21,7 @@ import ./num_mem.bend as Me
 import ./num_moving.bend as V
 import ./num_state.bend as St
 import ./num_pages.bend as P
+import ../../../../Shared/proofs/split.bend as By
 
 def Got() -> Data:
   Maybe<&2, Lk.Member>
@@ -49,21 +50,6 @@ def quiet(es: List<&2, Lk.Edit>, +ms: Me.Members(), +h: Nt.Home, +e: {E.Edited(e
       Equal.trans(Got(), Get(Lk.Edits.members(rest, m), h), Get(m, h), Get(ms, h), quiet(rest, m, h, E.none.r(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, E.Edited(rest, h), e)),
         Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms, E.none.l(Cmp.is_eq(Lk.Home.cmp(h, i)), Lk.Edit{i, o, p}, E.Edited(rest, h), e)))
 
-def then.if(t: Bool, +h: Nt.Home, +i: Nt.Home, +o: G.Obj(), +p: G.Obj(), +rest: List<&2, Lk.Edit>, +ms: Me.Members(), +et: {Cmp.is_eq(Lk.Home.cmp(h, i)) == t : Bool}, d: Def(h), q: {E.Edited(rest, i) == None{} : E.Edit()},
-  ih: {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), Get(Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms), h)) : Got()}) ->
-  {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited.if(t, Lk.Edit{i, o, p}, E.Edited(rest, h)), Get(ms, h)) : Got()}:
-  match t:
-    case True{}:
-      +hi = O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), et))
-      %hi : {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, _, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, _, ms)), ms)), h) == Lk.Edit.member(p, Get(ms, h)) : Got()}
-      +m = Lk.Homes.set(Lk.Member, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms)), ms)
-      Equal.trans(Got(), Get(Lk.Edits.members(rest, m), h), Get(m, h), Lk.Edit.member(p, Get(ms, h)), quiet(rest, m, h, (%Equal.sym(Nt.Home, h, i, hi) : {E.Edited(rest, _) == None{} : E.Edit()}; q)),
-        Me.get.set(Lk.Member, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms)), ms, d))
-    case False{}:
-      %Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms, et) :
-        {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), _) : Got()}
-      ih
-
 # FACT: the member of a home after the edits
 def edited(es: List<&2, Lk.Edit>, -g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +d: Def(h), f: E.Fair(es, g)) -> {Get(Lk.Edits.members(es, ms), h) == Then(E.Edited(es, h), Get(ms, h)) : Got()}:
   match es:
@@ -73,7 +59,7 @@ def edited(es: List<&2, Lk.Edit>, -g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +
       (_, f1) = f
       (_, f2) = f1
       (q, more) = f2
-      then.if(Cmp.is_eq(Lk.Home.cmp(h, i)), h, i, o, p, rest, ms, {==}, d, q, edited(rest, g, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms), h, d, more))
+      By.bool.of(Cmp.is_eq(Lk.Home.cmp(h, i)), t => {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited.if(t, Lk.Edit{i, o, p}, E.Edited(rest, h)), Get(ms, h)) : Got()}, +et => (+hi = O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), et)); %hi : {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, _, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, _, ms)), ms)), h) == Lk.Edit.member(p, Get(ms, h)) : Got()}; +m = Lk.Homes.set(Lk.Member, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms)), ms); Equal.trans(Got(), Get(Lk.Edits.members(rest, m), h), Get(m, h), Lk.Edit.member(p, Get(ms, h)), quiet(rest, m, h, (%Equal.sym(Nt.Home, h, i, hi) : {E.Edited(rest, _) == None{} : E.Edit()}; q)), Me.get.set(Lk.Member, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms)), ms, d))), +et => (%Me.get.other(Lk.Member, i, h, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms, et) : {Get(Lk.Edits.members(rest, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms)), h) == Then(E.Edited(rest, h), _) : Got()}; edited(rest, g, Lk.Homes.set(Lk.Member, i, Lk.Edit.member(p, Lk.Homes.get(Lk.Member, i, ms)), ms), h, d, more)))
 
 # Numbers that go
 # ---------------
@@ -111,24 +97,13 @@ def At0(m: E.One()) -> Maybe<&2, U32>:
     case None{}:
       m
 
-def at0.first(m: E.One(), c: Cmp, +f: Lk.Func) -> {E.First(U32, At0(m), Me.At(Cmp.is_eq(c), 0)) == At0(E.First(Lk.Func, m, S.At(Lk.Func, c, Some{f}, None{}))) : Maybe<&2, U32>}:
-  match m c:
-    case Some{_} _:
-      {==}
-    case None{} LT{}:
-      {==}
-    case None{} EQ{}:
-      {==}
-    case None{} GT{}:
-      {==}
-
 def zeros.last(fs: F.Fns(), +z: Lk.Func) -> {Me.Last(Zeros(fs), z) == At0(E.In(fs, z)) : Maybe<&2, U32>}:
   match fs:
     case Nil{}:
       {==}
     case Con{+f, +rest}:
       %Equal.sym(Maybe<&2, U32>, Me.Last(Zeros(rest), z), At0(E.In(rest, z)), zeros.last(rest, z)) : {E.First(U32, _, Me.At(Cmp.is_eq(Lk.Func.cmp(z, f)), 0)) == At0(E.First(Lk.Func, E.In(rest, z), S.At(Lk.Func, Lk.Func.cmp(z, f), Some{f}, None{}))) : Maybe<&2, U32>}
-      at0.first(E.In(rest, z), Lk.Func.cmp(z, f), f)
+      {\{Some: _ => _ => {==}; \{None: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{}}} : @m2: E.One() -> @c2: Cmp -> {E.First(U32, At0(m2), Me.At(Cmp.is_eq(c2), 0)) == At0(E.First(Lk.Func, m2, S.At(Lk.Func, c2, Some{f}, None{}))) : Maybe<&2, U32>}}(E.In(rest, z), Lk.Func.cmp(z, f))
 
 # The functions that go have numbers that fit
 # -------------------------------------------
@@ -136,27 +111,13 @@ def zeros.last(fs: F.Fns(), +z: Lk.Func) -> {Me.Last(Zeros(fs), z) == At0(E.In(f
 def Small(+g: G.Reg()) -> Data:
   {N.fits(27n, St.Count(g)) == True{} : Bool}
 
-def le.r(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
-  %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
-  K.le.add(b, a)
-
-def count.if(c: Cmp, +i: Nt.Home, +o: Ob.Obj, +rest: G.Reg(), +h: Nt.Home, ih: {Nat.is_le(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest)) == True{} : Bool}) ->
-  {Nat.is_le(Lk.Maybe.count(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}:
-  match c:
-    case LT{}:
-      K.le.of_zero(Nat.add(Lk.Obj.count(o), St.Count(rest)))
-    case EQ{}:
-      K.le.add(Lk.Obj.count(o), St.Count(rest))
-    case GT{}:
-      K.le.trans(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest), Nat.add(Lk.Obj.count(o), St.Count(rest)), ih, le.r(Lk.Obj.count(o), St.Count(rest)))
-
 # a home has no more functions than the program
 def count.le(g: G.Reg(), +h: Nt.Home) -> {Nat.is_le(Lk.Maybe.count(G.Get(g, h)), St.Count(g)) == True{} : Bool}:
   match g:
     case Nil{}:
       {==}
     case Con{Nb.Part{+i, +o}, +rest}:
-      count.if(Lk.Home.cmp(h, i), i, o, rest, h, count.le(rest, h))
+      By.cmp(Lk.Home.cmp(h, i), c => {Nat.is_le(Lk.Maybe.count(G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, o}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h))))), Nat.add(Lk.Obj.count(o), St.Count(rest))) == True{} : Bool}, K.le.of_zero(Nat.add(Lk.Obj.count(o), St.Count(rest))), K.le.add(Lk.Obj.count(o), St.Count(rest)), K.le.trans(Lk.Maybe.count(G.Get(rest, h)), St.Count(rest), Nat.add(Lk.Obj.count(o), St.Count(rest)), count.le(rest, h), (%K.add.comm(St.Count(rest), Lk.Obj.count(o)) : {Nat.is_le(St.Count(rest), _) == True{} : Bool}; K.le.add(St.Count(rest), Lk.Obj.count(o)))))
 
 def fns.fine(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +hb: {N.fits(32n, Nat.add(n, List.length(&2, Ob.Body, bs))) == True{} : Bool}, hr: Fine(r)) -> Fine(F.Fns.of(bs, h, n, r)):
   match bs:
@@ -166,35 +127,13 @@ def fns.fine(bs: List<&2, Ob.Body>, +h: Nt.Home, +n: Nat, +r: F.Fns(), +hb: {N.f
       +hc = {(%K.add.succ(n, List.length(&2, Ob.Body, rest)) : {N.fits(32n, _) == True{} : Bool}; hb) : {N.fits(32n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest))) == True{} : Bool}}
       ((F.own(h, n, b), N.fits.le(32n, 1n+n, 1n+Nat.add(n, List.length(&2, Ob.Body, rest)), K.le.add(n, List.length(&2, Ob.Body, rest)), hc)), fns.fine(rest, h, 1n+n, r, hc, hr))
 
-def funcs.fine(p: G.Obj(), +h: Nt.Home, +r: F.Fns(), hb: {N.fits(32n, Lk.Maybe.count(p)) == True{} : Bool}, hr: Fine(r)) -> Fine(Lk.Maybe.funcs(h, p, r)):
-  match p:
-    case Some{+o}:
-      %Equal.sym(F.Fns(), Lk.Home.funcs(h, o, r), F.Fns.of(Lk.Obj.bodies(o), h, 0n, r), F.home.funcs(h, o, r)) : Fine(_)
-      fns.fine(Lk.Obj.bodies(o), h, 0n, r, (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(o)), Lk.Obj.count(o), E.count.len(o)) : {N.fits(32n, _) == True{} : Bool}; hb), hr)
-    case None{}:
-      hr
-
-def from.if(b: Bool, +f: Lk.Func, +r: F.Fns(), hf: Me.Fine(f), hr: Fine(r)) -> Fine(Lk.Funcs.from.if(b, f, r)):
-  match b:
-    case True{}:
-      hr
-    case False{}:
-      (hf, hr)
-
 def from.fine(fs: F.Fns(), +n: Nat, h: Fine(fs)) -> Fine(Lk.Funcs.from(fs, n)):
   match fs:
     case Nil{}:
       Unit{}
     case Con{+f, +rest}:
-      (hf, hr) = h
-      from.if(Nat.is_lt(Lk.Func.number(f), n), f, Lk.Funcs.from(rest, n), hf, from.fine(rest, n, hr))
-
-def cuts.if(b: Bool, +h: Nt.Home, +o: G.Obj(), +n: Nat, +r: F.Fns(), hb: {N.fits(32n, Lk.Maybe.count(o)) == True{} : Bool}, +hr: Fine(r)) -> Fine(Lk.Edits.cuts.if(b, h, o, n, r)):
-  match b:
-    case True{}:
-      hr
-    case False{}:
-      V.append.all(Lk.Funcs.from(Lk.Maybe.funcs(h, o, Nil{}), n), r, f => Me.Fine(f), from.fine(Lk.Maybe.funcs(h, o, Nil{}), n, funcs.fine(o, h, Nil{}, hb, Unit{})), hr)
+      (hf, +hr) = h
+      By.bool(Nat.is_lt(Lk.Func.number(f), n), b => Fine(Lk.Funcs.from.if(b, f, Lk.Funcs.from(rest, n))), from.fine(rest, n, hr), (hf, from.fine(rest, n, hr)))
 
 # FACT: the functions that go have numbers that fit
 def cuts.fine(es: List<&2, Lk.Edit>, +g: G.Reg(), +s: Small(g), f: E.Fair(es, g)) -> Fine(Lk.Edits.cuts(es)):
@@ -204,9 +143,8 @@ def cuts.fine(es: List<&2, Lk.Edit>, +g: G.Reg(), +s: Small(g), f: E.Fair(es, g)
     case Con{Lk.Edit{+h, +o, +p}, +rest}:
       (_, f1) = f
       (old, f2) = f1
-      (_, more) = f2
-      cuts.if(Nat.is_le(Lk.Maybe.count(o), Lk.Maybe.count(p)), h, o, Lk.Maybe.count(p), Lk.Edits.cuts(rest),
-        (%old : {N.fits(32n, Lk.Maybe.count(_)) == True{} : Bool}; N.fits.le(32n, Lk.Maybe.count(G.Get(g, h)), St.Count(g), count.le(g, h), N.fits.more(27n, 5n, St.Count(g), s))), cuts.fine(rest, g, s, more))
+      (_, +more) = f2
+      By.bool(Nat.is_le(Lk.Maybe.count(o), Lk.Maybe.count(p)), b => Fine(Lk.Edits.cuts.if(b, h, o, Lk.Maybe.count(p), Lk.Edits.cuts(rest))), cuts.fine(rest, g, s, more), V.append.all(Lk.Funcs.from(Lk.Maybe.funcs(h, o, Nil{}), Lk.Maybe.count(p)), Lk.Edits.cuts(rest), f3 => Me.Fine(f3), from.fine(Lk.Maybe.funcs(h, o, Nil{}), Lk.Maybe.count(p), {\{Some: +o2 => hb2 => (%Equal.sym(F.Fns(), Lk.Home.funcs(h, o2, Nil{}), F.Fns.of(Lk.Obj.bodies(o2), h, 0n, Nil{}), F.home.funcs(h, o2, Nil{})) : Fine(_); fns.fine(Lk.Obj.bodies(o2), h, 0n, Nil{}, (%Equal.sym(Nat, List.length(&2, Ob.Body, Lk.Obj.bodies(o2)), Lk.Obj.count(o2), E.count.len(o2)) : {N.fits(32n, _) == True{} : Bool}; hb2), Unit{})); \{None: hb2 => Unit{}; \{}}} : @p2: G.Obj() -> @hb2: {N.fits(32n, Lk.Maybe.count(p2)) == True{} : Bool} -> Fine(Lk.Maybe.funcs(h, p2, Nil{}))}(o, (%old : {N.fits(32n, Lk.Maybe.count(_)) == True{} : Bool}; N.fits.le(32n, Lk.Maybe.count(G.Get(g, h)), St.Count(g), count.le(g, h), N.fits.more(27n, 5n, St.Count(g), s))))), cuts.fine(rest, g, s, more)))
 
 # The members of the program after the edits
 # ------------------------------------------
@@ -243,14 +181,10 @@ def next.is(e: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +h: Nt.Home, +u: N
       (a, _) = s2
       Equal.sym(G.Obj(), G.After(es, h, G.Get(g, h)), p, a)
 
-def zero.obj(+es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +s: Small(g), +f: E.Fair(es, g)) -> {Me.Its(Now(es, ms), h) == Me.Its(Lk.Edits.members(es, ms), h) : G.Obj()}:
-  %Equal.sym(Me.Members(), Now(es, ms), Lk.Members.numbers(Zeros(Lk.Edits.cuts(es)), Lk.Edits.members(es, ms)), zeros(Lk.Edits.cuts(es), Lk.Edits.members(es, ms))) : {Me.Its(_, h) == Me.Its(Lk.Edits.members(es, ms), h) : G.Obj()}
-  Me.numbers.obj(Zeros(Lk.Edits.cuts(es)), Lk.Edits.members(es, ms), h, d, zeros.fine(Lk.Edits.cuts(es), cuts.fine(es, g, s, f)))
-
 # FACT: each home has the object that it has after the edits
 def old.obj(+es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +d: Def(h), +gi: G.Is(g), +s: Small(g), +f: E.Fair(es, g), o: {Me.Its(ms, h) == G.Get(g, h) : G.Obj()}) -> {Me.Its(Now(es, ms), h) == G.Get(G.Reg.edits(es, g), h) : G.Obj()}:
   +e = E.Edited(es, h)
-  Equal.trans(G.Obj(), Me.Its(Now(es, ms), h), Me.Its(Lk.Edits.members(es, ms), h), G.Get(G.Reg.edits(es, g), h), zero.obj(es, g, ms, h, d, s, f),
+  Equal.trans(G.Obj(), Me.Its(Now(es, ms), h), Me.Its(Lk.Edits.members(es, ms), h), G.Get(G.Reg.edits(es, g), h), (%Equal.sym(Me.Members(), Now(es, ms), Lk.Members.numbers(Zeros(Lk.Edits.cuts(es)), Lk.Edits.members(es, ms)), zeros(Lk.Edits.cuts(es), Lk.Edits.members(es, ms))) : {Me.Its(_, h) == Me.Its(Lk.Edits.members(es, ms), h) : G.Obj()}; Me.numbers.obj(Zeros(Lk.Edits.cuts(es)), Lk.Edits.members(es, ms), h, d, zeros.fine(Lk.Edits.cuts(es), cuts.fine(es, g, s, f)))),
     (%Equal.sym(Got(), Get(Lk.Edits.members(es, ms), h), Then(e, Get(ms, h)), edited(es, g, ms, h, d, f)) : {Lk.Member.obj(_) == G.Get(G.Reg.edits(es, g), h) : G.Obj()};
      Equal.trans(G.Obj(), Lk.Member.obj(Then(e, Get(ms, h))), Next(e, Me.Its(ms, h)), G.Get(G.Reg.edits(es, g), h), then.obj(e, Get(ms, h)),
        (%Equal.sym(G.Obj(), Me.Its(ms, h), G.Get(g, h), o) : {Next(e, _) == G.Get(G.Reg.edits(es, g), h) : G.Obj()};
@@ -314,13 +248,6 @@ def old.stays(+es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Hom
     zero.num(es, g, ms, h, u, c0, d, hu, s, f),
     stays.if(E.Edited(es, h), es, g, Get(ms, h), h, u, c0, E.says(es, g, h, u, c0, f), (%fun.next(es, g, h, u, c0, gi, f) : Is(_); i)))
 
-def goes.last(m: E.One(), +n: U32, o: {m == None{} : E.One()} -> {n == 0 : U32}) -> {Maybe.default(&2, U32, At0(m), n) == 0 : U32}:
-  match m:
-    case Some{_}:
-      {==}
-    case None{}:
-      o({==})
-
 def goes.if(e: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +m: Got(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, s: E.Says(es, g, h, u, c0, e), +i: {E.Of(Next(e, G.Get(g, h)), h, u) == None{} : E.One()}, o: {St.Fun(g, h, u) == None{} : E.One()} -> {Ob.Fns.at(Lk.Member.fns(m), u) == 0 : U32}) ->
   {Me.Got(Lk.Member.obj(Then(e, m)), At0(E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0))), Ob.Fns.at(Lk.Member.fns(Then(e, m)), u)) == 0 : U32}:
   match e:
@@ -337,7 +264,7 @@ def goes.if(e: E.Edit(), +es: List<&2, Lk.Edit>, +g: G.Reg(), +m: Got(), +h: Nt.
       (_, old) = s2
       %Equal.sym(E.One(), E.In(Lk.Edits.cuts(es), F.Fn(h, u, c0)), E.Late(Nat.is_lt(u, Lk.Obj.count(q)), E.Of(o0, h, u)), ct) : {Maybe.default(&2, U32, At0(_), Ob.Fns.at(Lk.Member.fns(m), u)) == 0 : U32}
       %Equal.sym(E.One(), E.Late(Nat.is_lt(u, Lk.Obj.count(q)), E.Of(o0, h, u)), E.Of(o0, h, u), P.late.all(Nat.is_lt(u, Lk.Obj.count(q)), Some{q}, h, u, E.Of(o0, h, u), {==}, i)) : {Maybe.default(&2, U32, At0(_), Ob.Fns.at(Lk.Member.fns(m), u)) == 0 : U32}
-      goes.last(E.Of(o0, h, u), Ob.Fns.at(Lk.Member.fns(m), u), e => o((%Equal.sym(G.Obj(), G.Get(g, h), o0, old) : {E.Of(_, h, u) == None{} : E.One()}; e)))
+      {\{Some: _ => o2 => {==}; \{None: o2 => o2({==}); \{}}} : @m2: E.One() -> @o2: ({m2 == None{} : E.One()} -> {Ob.Fns.at(Lk.Member.fns(m), u) == 0 : U32}) -> {Maybe.default(&2, U32, At0(m2), Ob.Fns.at(Lk.Member.fns(m), u)) == 0 : U32}}(E.Of(o0, h, u), e => o((%Equal.sym(G.Obj(), G.Get(g, h), o0, old) : {E.Of(_, h, u) == None{} : E.One()}; e)))
 
 # FACT: a function that is not there has no number
 def old.goes(+es: List<&2, Lk.Edit>, +g: G.Reg(), +ms: Me.Members(), +h: Nt.Home, +u: Nat, +c0: Ob.Body, +d: Def(h), +hu: Fits(u), +gi: G.Is(g), +s: Small(g), +f: E.Fair(es, g), +i: {St.Fun(G.Reg.edits(es, g), h, u) == None{} : E.One()},

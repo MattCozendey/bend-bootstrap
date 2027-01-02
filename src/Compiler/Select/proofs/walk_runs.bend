@@ -44,12 +44,6 @@ def big.of(+m: Nat) -> Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, Nat.dou
   %Equal.sym(Nat, Nat.double(Nat.add(m, m)), Nat.add(Nat.add(m, m), Nat.add(m, m)), Nu.double.add(Nat.add(m, m))) : Gc.Le(1n+Nat.add(m, Nat.add(m, 8n)), Nat.add(64n, _))
   L.le([m], Nil{}, L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{0n}, L.C{8n}}}}, L.P{L.C{64n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
 
-def big(+x: Ss.Fix) -> Gc.Le(1n+Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)):
-  big.of(Nat.mul(Ss.Fix.max(x), Nt.Page.words()))
-
-def big.less(+x: Ss.Fix) -> Gc.Le(Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)):
-  L.le([Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (big(x), {==}))
-
 # the facts of the memory of arrays
 def flat.now(+x: Ss.Fix, +h: Ss.Here, +ds: List<&2, A.Blk>, f: Nd.Flats(x, h, ds)) -> A.Flat.is(Nt.State.flat(Ss.Here.state(h)), ds, Ss.Fix.max(x)):
   %Equal.sym(Nt.Wd, Nt.State.flat(Ss.Here.state(h)), Nt.Mem.get(Sf.Here.mem(h), Nt.Flat.at()), Nd.flat.eq(h)) : A.Flat.is(_, ds, Ss.Fix.max(x))
@@ -73,47 +67,23 @@ def Next(+x: Ss.Fix, +h: Ss.Here, +k: Ss.Here) -> Data:
 def Tried(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +r: Nt.Res) -> Data:
   Hp.Ex(Ss.Here, k => K.P2(Next(x, h, k), Gc.Alt({r == Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)} : Nt.Res}, Hp.Ex(Nat, a => Hp.Ex(Nat, j => K.P2({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, Ss.Here.state(k)} : Nt.Res}, Ss.Here.holds(k, z, Nt.Wd.arr{a, 0n, j, True{}})))))))
 
-def tried.none(+x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +ds: List<&2, A.Blk>, +z: Gc.Tree, +r: Nt.Res, e: {r == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, a: Sf.After(x, h, t, ds)) -> Tried(x, h, z, r):
-  match a:
-    case Tuple{+k, Tuple{et, Tuple{live, Tuple{after, _}}}}:
-      (k, ((live, after), Inl{(%et : {r == Nt.Res.ret{Nt.Wd.none{}, _} : Nt.Res}; e)}))
-
-def tried.some(+x: Ss.Fix, +h: Ss.Here, +t: Nt.State, +xs: List<&2, A.Blk>, +z: Gc.Tree, +r: Nt.Res, +a: Nat, +j: Nat, e: {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, t} : Nt.Res}, arr: A.Arr(xs, a, 0n, j, z), f: Sf.After(x, h, t, xs)) -> Tried(x, h, z, r):
-  match f:
-    case Tuple{+k, Tuple{et, Tuple{live, Tuple{after, dir}}}}:
-      (k, ((live, after), Inr{(a, (j, ((%et : {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, _} : Nt.Res}; e), Nd.arr.holds(k, z, xs, a, 0n, j, True{}, dir, arr))))}))
-
 def tried(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +j: Nat, +z: Gc.Tree, +r: Nt.Res, t: Am.Tries(ds, Ss.Fix.max(x), Ss.Here.state(h), r, j, z)) -> Tried(x, h, z, r):
   match t:
     case Inl{Tuple{+t, Tuple{e, Tuple{mv, to}}}}:
-      tried.none(x, h, t, ds, z, r, e, Sf.goes(x, fine, h, live, t, ds, ds, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, Ad.after.refl(ds)))
+      {\{Tuple: +k => \{Tuple: et => \{Tuple: live2 => \{Tuple: after => _ => (k, ((live2, after), Inl{(%et : {r == Nt.Res.ret{Nt.Wd.none{}, _} : Nt.Res}; e)})); \{}}; \{}}; \{}}; \{}} : @a2: Sf.After(x, h, t, ds) -> Tried(x, h, z, r)}(Sf.goes(x, fine, h, live, t, ds, ds, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, Ad.after.refl(ds)))
     case Inr{Tuple{+a, Tuple{+t, Tuple{+xs, Tuple{e, Tuple{mv, Tuple{to, Tuple{more, arr}}}}}}}}:
-      tried.some(x, h, t, xs, z, r, a, j, e, arr, Sf.goes(x, fine, h, live, t, ds, xs, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, more))
+      {\{Tuple: +k2 => \{Tuple: et2 => \{Tuple: live3 => \{Tuple: after2 => dir => (k2, ((live3, after2), Inr{(a, (j, ((%et2 : {r == Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, _} : Nt.Res}; e), Nd.arr.holds(k2, z, xs, a, 0n, j, True{}, dir, arr))))})); \{}}; \{}}; \{}}; \{}} : @f2: Sf.After(x, h, t, xs) -> Tried(x, h, z, r)}(Sf.goes(x, fine, h, live, t, ds, xs, Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), mv, to, more))
 
 # the same for any number of steps
 def Tries(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res) -> Data:
   Gc.Alt(Ss.Ends.more(Nd.Enough(x), n, r), Tried(x, h, z, r))
 
-def later.none(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res, +k: Ss.Here, next: Next(x, h, k), l: Gt.Later(n, Nd.Enough(x), r, Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)})) -> Tries(x, h, z, n, r):
-  match l:
-    case Inl{_}:
-      Inr{(k, (next, l))}
-    case Inr{m}:
-      Inl{m}
-
-def later.some(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +r: Nt.Res, +k: Ss.Here, next: Next(x, h, k), +a: Nat, +j: Nat, holds: Ss.Here.holds(k, z, Nt.Wd.arr{a, 0n, j, True{}}), l: Gt.Later(n, Nd.Enough(x), r, Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, Ss.Here.state(k)})) -> Tries(x, h, z, n, r):
-  match l:
-    case Inl{e}:
-      Inr{(k, (next, Inr{(a, (j, (e, holds)))}))}
-    case Inr{m}:
-      Inl{m}
-
 def tries.later(+x: Ss.Fix, +h: Ss.Here, +z: Gc.Tree, +n: Nat, +u: Nat, +ws: List<&2, Nt.Wd>, g: Tried(x, h, z, Ss.Helper.run(x, Nd.Enough(x), u, ws, h))) -> Tries(x, h, z, n, Ss.Helper.run(x, n, u, ws, h)):
   match g:
     case Tuple{+k, Tuple{+next, Inl{e}}}:
-      later.none(x, h, z, n, Ss.Helper.run(x, n, u, ws, h), k, next, Gt.later(n, Nd.Enough(x), Nt.Fn.rt{u}, ws, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.none{}, Ss.Here.state(k), e))
+      {\{Inl: +w1764 => Inr{(k, (next, Inl{w1764}))}; \{Inr: m => Inl{m}; \{}}} : @l2: Gt.Later(n, Nd.Enough(x), Ss.Helper.run(x, n, u, ws, h), Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)}) -> Tries(x, h, z, n, Ss.Helper.run(x, n, u, ws, h))}(Gt.later(n, Nd.Enough(x), Nt.Fn.rt{u}, ws, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.none{}, Ss.Here.state(k), e))
     case Tuple{+k, Tuple{+next, Inr{Tuple{+a, Tuple{+j, Tuple{e, +holds}}}}}}:
-      later.some(x, h, z, n, Ss.Helper.run(x, n, u, ws, h), k, next, a, j, holds, Gt.later(n, Nd.Enough(x), Nt.Fn.rt{u}, ws, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.arr{a, 0n, j, True{}}, Ss.Here.state(k), e))
+      {\{Inl: e2 => Inr{(k, (next, Inr{(a, (j, (e2, holds)))}))}; \{Inr: m2 => Inl{m2}; \{}}} : @l3: Gt.Later(n, Nd.Enough(x), Ss.Helper.run(x, n, u, ws, h), Nt.Res.ret{Nt.Wd.arr{a, 0n, j, True{}}, Ss.Here.state(k)}) -> Tries(x, h, z, n, Ss.Helper.run(x, n, u, ws, h))}(Gt.later(n, Nd.Enough(x), Nt.Fn.rt{u}, ws, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.arr{a, 0n, j, True{}}, Ss.Here.state(k), e))
 
 # the tree of the row that Rt.array.shape finds in w is that of the value v
 def made.of(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), +v: Fl.Val, +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +j: Nat, +m: Aw.Act, +r: Nt.Res, g: Aw.Made(w, ds, Ss.Fix.max(x), Ss.Here.state(h), r, j, m)) -> Tried(x, h, Aw.Act.tree(m, j, Re.Tree.of(v)), r):
@@ -130,4 +100,4 @@ def new(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h
   +fl = Nt.State.flat(st)
   +r = Ss.Helper.run(x, Nd.Enough(x), Sl.Rt.array.new(), [Nt.Wd.nat{j}, w], h)
   tries.later(x, h, At.Tree.all(j, Re.Tree.of(v)), n, Sl.Rt.array.new(), [Nt.Wd.nat{j}, w], made.of(x, fine, h, live, ds, f, v, w, holds, j, Aw.Act.all{}, r,
-    Aw.new.run(Nd.Enough(x), j, w, ds, Ss.Fix.max(x), st, fl, Ss.Fix.fs(x), Sd.new.found(x), Nd.flats.most(x, h, ds, f), {==}, max.now(x, h, ds, f), flat.now(x, h, ds, f), deep, known, big.less(x))))
+    Aw.new.run(Nd.Enough(x), j, w, ds, Ss.Fix.max(x), st, fl, Ss.Fix.fs(x), Sd.new.found(x), Nd.flats.most(x, h, ds, f), {==}, max.now(x, h, ds, f), flat.now(x, h, ds, f), deep, known, L.le([Ac.Steps(Ss.Fix.max(x)), Nd.Enough(x)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (big.of(Nat.mul(Ss.Fix.max(x), Nt.Page.words())), {==})))))

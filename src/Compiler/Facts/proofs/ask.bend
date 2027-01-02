@@ -27,6 +27,7 @@ import ../../../Shared/proofs/numop.bend as Q
 import ../impl.bend as F
 import ./feed.bend as Fe
 import ./groups.bend as G
+import ../../../Shared/proofs/split.bend as By
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -108,19 +109,6 @@ def Placed(ks: Tr.Names(), -S: Tr.Defs()) -> Type:
 def named.at(+S: Tr.Defs(), +i: Nat, -d: Bk.Def, +k: Tr.Name(), g: {List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, ek: {La.Def.name(d) == k : Tr.Name()}, +f: La.Found<S, i>) -> Sigma<&2, &1, Nat, i => Sigma<La.Found<S, i>, _ => {Lv.Book.index(S, k) == Some{i} : Maybe<&2, Nat>}>>:
   (i, (f, (%ek : {Lv.Book.index(S, _) == Some{i} : Maybe<&2, Nat>}; Lp.first_of(S, i, d, g, Lp.found_good(S, i, f)))))
 
-def less(+q: Nat, +l: Nat, +n: Nat, e: {Nat.add(q, 1n+l) == n : Nat}) -> {Nat.is_lt(q, n) == True{} : Bool}:
-  %e : {Nat.is_lt(q, _) == True{} : Bool}
-  %Equal.sym(Nat, Nat.add(q, 1n+l), 1n+Nat.add(q, l), K.add.succ(q, l)) : {Nat.is_lt(q, _) == True{} : Bool}
-  K.le.lt(q, 1n+Nat.add(q, l), K.le.add(q, l))
-
-# d and more: the book S from the place of the name k on
-def placed.con(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +l: Nat, +k: Tr.Name(), +d: Bk.Def, -more: Tr.Defs(), m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool},
-  en: {Nat.add(q, 1n+l) == n : Nat}, es: {Lp.drop(Nat.add(a, q), S) == Con{d, more} : Tr.Defs()}, ek: {La.Def.name(d) == k : Tr.Name()}) -> Sigma<&2, &1, Nat, i => Sigma<La.Found<S, i>, _ => {Lv.Book.index(S, k) == Some{i} : Maybe<&2, Nat>}>>:
-  +i = Nat.add(a, q)
-  +g = K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, G.get.drop(i, S, d, more, es))
-  named.at(S, i, d, k, g, ek, one(S, rows, e, a, n, q, m,
-    N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Lp.get_lt(Bk.Def, S, i, d, g)), f), less(q, l, n, en)))
-
 def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +m: {F.Marks.are_found(n, Answer(rows, e, S, a, n)) == True{} : Bool}, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool},
   +en: {Nat.add(q, List.length(&2, Tr.Name(), js)) == n : Nat}, +es: {Lp.drop(Nat.add(a, q), S) == rest : Tr.Defs()}, h: {F.Defs.begin(js, rest) == True{} : Bool}) -> Placed(js, S):
   match js rest:
@@ -130,22 +118,10 @@ def placed(js: Tr.Names(), rest: Tr.Defs(), +S: Tr.Defs(), +rows: U32, +e: U32, 
       K.ff(Placed(js, S), h)
     case Con{+k, +ks} Con{Bk.Def{+j, +T, +v, +o}, +more}:
       G.and.then(Nm.Name.same(j, k), u => F.Defs.begin(ks, more), Placed(js, S), s => b =>
-        (placed.con(S, rows, e, a, n, q, List.length(&2, Tr.Name(), ks), k, Bk.Def{j, T, v, o}, more, m, f, en, es, Nn.same.eq(j, k, s)),
+        ((+i = Nat.add(a, q); +g = K.p2.fst({List.get(&2, Bk.Def, S, i) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+i, S) == more : Tr.Defs()}, G.get.drop(i, S, Bk.Def{j, T, v, o}, more, es)); named.at(S, i, Bk.Def{j, T, v, o}, k, g, Nn.same.eq(j, k, s), one(S, rows, e, a, n, q, m, N.fits.le(32n, i, List.length(&2, Bk.Def, S), K.lt.weak(i, List.length(&2, Bk.Def, S), Lp.get_lt(Bk.Def, S, i, Bk.Def{j, T, v, o}, g)), f), (%en : {Nat.is_lt(q, _) == True{} : Bool}; %Equal.sym(Nat, Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), K.add.succ(q, List.length(&2, Tr.Name(), ks))) : {Nat.is_lt(q, _) == True{} : Bool}; K.le.lt(q, 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), K.le.add(q, List.length(&2, Tr.Name(), ks))))))),
           placed(ks, more, S, rows, e, a, n, 1n+q, m, f, Equal.trans(Nat, 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), n, Equal.sym(Nat, Nat.add(q, 1n+List.length(&2, Tr.Name(), ks)), 1n+Nat.add(q, List.length(&2, Tr.Name(), ks)), K.add.succ(q, List.length(&2, Tr.Name(), ks))), en),
             (%Equal.sym(Nat, Nat.add(a, 1n+q), 1n+Nat.add(a, q), K.add.succ(a, q)) : {Lp.drop(_, S) == more : Tr.Defs()};
               K.p2.snd({List.get(&2, Bk.Def, S, Nat.add(a, q)) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+Nat.add(a, q), S) == more : Tr.Defs()}, G.get.drop(Nat.add(a, q), S, Bk.Def{j, T, v, o}, more, es))), b)), h)
-
-# The tries
-# ---------
-
-def try.if(found: Bool, short: Bool, -next: Bool, -G: Type, y: {found == True{} : Bool} -> G, g: {next == True{} : Bool} -> G, h: {F.Try.if(found, short, u => next) == True{} : Bool}) -> G:
-  match found short:
-    case True{} _:
-      y({==})
-    case False{} True{}:
-      g(h)
-    case False{} False{}:
-      K.ff(G, h)
 
 # a run that found them
 type Ran<-S: Tr.Defs(), -a: Nat, -n: Nat> is Data:
@@ -157,8 +133,7 @@ def try.good(m: Nat, +rows: U32, +e: U32, +S: Tr.Defs(), +a: Nat, +n: Nat, h: {F
       Ran{rows, e, h}
     case 1n++p:
       +r = Answer(rows, e, S, a, n)
-      try.if(F.Marks.are_found(n, r), F.Marks.are_short(r), F.Book.try(p, U32.add(rows, 2), U32.add(e, 2), S, a, n), Ran<S, a, n>,
-        x => Ran{rows, e, x}, x => try.good(p, U32.add(rows, 2), U32.add(e, 2), S, a, n, x), h)
+      {\{True: _ => y2 => h2 => y2({==}); \{False: \{True: y2 => h2 => try.good(p, U32.add(rows, 2), U32.add(e, 2), S, a, n, h2); \{False: y2 => h2 => K.ff(Ran<S, a, n>, h2); \{}}}; \{}}} : @found2: Bool -> @short2: Bool -> @y2: ({found2 == True{} : Bool} -> (Ran<S, a, n>)) -> @h2: {F.Try.if(found2, short2, u => F.Book.try(p, U32.add(rows, 2), U32.add(e, 2), S, a, n)) == True{} : Bool} -> (Ran<S, a, n>)}(F.Marks.are_found(n, r), F.Marks.are_short(r), x => Ran{rows, e, x}, h)
 
 # Where the names are
 # -------------------
@@ -166,32 +141,12 @@ def try.good(m: Nat, +rows: U32, +e: U32, +S: Tr.Defs(), +a: Nat, +n: Nat, h: {F
 def At(-S: Tr.Defs(), -js: Tr.Names(), -a: Nat) -> Data:
   {F.Defs.begin(js, Lp.drop(a, S)) == True{} : Bool}
 
-def at.if(b: Bool, +l: Tr.Defs(), +S: Tr.Defs(), +js: Tr.Names(), +p: Nat, +a: Nat, eb: {F.Defs.begin(js, l) == b : Bool}, es: {Lp.drop(p, S) == l : Tr.Defs()}, -r: Unit -> Maybe<&2, Nat>, k: {r(Unit{}) == Some{a} : Maybe<&2, Nat>} -> At(S, js, a), h: {F.At.if(b, p, r) == Some{a} : Maybe<&2, Nat>}) -> At(S, js, a):
-  match b:
-    case True{}:
-      %K.some.inj(Nat, p, a, h) : At(S, js, _)
-      %Equal.sym(Tr.Defs(), Lp.drop(p, S), l, es) : {F.Defs.begin(js, _) == b : Bool}
-      eb
-    case False{}:
-      k(h)
-
-def at.of(l: Tr.Defs(), +S: Tr.Defs(), +js: Tr.Names(), +p: Nat, +a: Nat, +es: {Lp.drop(p, S) == l : Tr.Defs()}, h: {F.Defs.at(l, js, p) == Some{a} : Maybe<&2, Nat>}) -> At(S, js, a):
+def at.of(+l: Tr.Defs(), +S: Tr.Defs(), +js: Tr.Names(), +p: Nat, +a: Nat, +es: {Lp.drop(p, S) == l : Tr.Defs()}, h: {F.Defs.at(l, js, p) == Some{a} : Maybe<&2, Nat>}) -> At(S, js, a):
   match l:
     case Nil{}:
       K.none.some(Nat, At(S, js, a), a, h)
     case Con{+d, +t}:
-      at.if(F.Defs.begin(js, l), l, S, js, p, a, {==}, es, u => F.Defs.at(t, js, 1n+p),
-        x => at.of(t, S, js, 1n+p, a, K.p2.snd({List.get(&2, Bk.Def, S, p) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, S) == t : Tr.Defs()}, G.get.drop(p, S, d, t, es)), x), h)
-
-def tried(+k: U32, +e: U32, +S: Tr.Defs(), +a: Nat, +n: Nat, h: {F.Defs.try(k, e, S, a, n) == True{} : Bool}) -> Ran<S, a, n>:
-  +rows = U32.sub(U32.max(e, 14), 4)
-  try.good(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, e, S, a, n, h)
-
-def ran.placed(+S: Tr.Defs(), +js: Tr.Names(), +a: Nat, +f: {N.fits(32n, List.length(&2, Bk.Def, S)) == True{} : Bool}, b: At(S, js, a), r: Ran<S, a, List.length(&2, Tr.Name(), js)>) -> Placed(js, S):
-  match r:
-    case Ran{+rows, +e, +m}:
-      placed(js, Lp.drop(Nat.add(a, 0n), S), S, rows, e, a, List.length(&2, Tr.Name(), js), 0n, m, f, {==}, {==},
-        (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {F.Defs.begin(js, Lp.drop(_, S)) == True{} : Bool}; b))
+      By.bool.of(F.Defs.begin(js, l), b => @h2: {F.At.if(b, p, u => F.Defs.at(t, js, 1n+p)) == Some{a} : Maybe<&2, Nat>} -> At(S, js, a), eb => h2 => (%K.some.inj(Nat, p, a, h2) : At(S, js, _); %Equal.sym(Tr.Defs(), Lp.drop(p, S), l, es) : {F.Defs.begin(js, _) == True{} : Bool}; eb), eb => h2 => at.of(t, S, js, 1n+p, a, K.p2.snd({List.get(&2, Bk.Def, S, p) == Some{d} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, S) == t : Tr.Defs()}, G.get.drop(p, S, d, t, es)), h2))(h)
 
 # the solver finds the defs js in the small book S
 def asked(m: Maybe<&2, Nat>, +k: U32, +S: Tr.Defs(), +js: Tr.Names(), em: {F.Defs.at(S, js, 0n) == m : Maybe<&2, Nat>}, h: {F.Asked.is_found(k, m, S, List.length(&2, Tr.Name(), js)) == True{} : Bool}) -> Placed(js, S):
@@ -201,7 +156,7 @@ def asked(m: Maybe<&2, Nat>, +k: U32, +S: Tr.Defs(), +js: Tr.Names(), em: {F.Def
     case Some{+a}:
       +c = List.length(&2, Bk.Def, S)
       G.and.then(Nat.is_eq(U32.to_nat(U32.from_nat(c)), c), u => F.Defs.try(k, F.Defs.log(S), S, a, List.length(&2, Tr.Name(), js)), Placed(js, S),
-        f => t => ran.placed(S, js, a, fits.of(c, f), at.of(S, S, js, 0n, a, {==}, em), tried(k, F.Defs.log(S), S, a, List.length(&2, Tr.Name(), js), t)), h)
+        f => t => {\{Ran: +rows2 => +e => +m2 => placed(js, Lp.drop(Nat.add(a, 0n), S), S, rows2, e, a, List.length(&2, Tr.Name(), js), 0n, m2, fits.of(c, f), {==}, {==}, (%Equal.sym(Nat, Nat.add(a, 0n), a, K.add.zero(a)) : {F.Defs.begin(js, Lp.drop(_, S)) == True{} : Bool}; at.of(S, S, js, 0n, a, {==}, em))); \{}} : @r2: Ran<S, a, List.length(&2, Tr.Name(), js)> -> Placed(js, S)}((+rows = U32.sub(U32.max(F.Defs.log(S), 14), 4); try.good(U32.to_nat(U32.shr(U32.sub(U32.max(k, rows), rows))), rows, F.Defs.log(S), S, a, List.length(&2, Tr.Name(), js), t))), h)
 
 # The groups
 # ----------
@@ -219,12 +174,6 @@ def held(js: Tr.Names(), +ds: Tr.Defs(), +ks: Tr.Names(), +real: Nm.Trie<Bool>, 
       (f, at) = x
       (Sm.law_made()(ds, ks, real, k, i, f, at), held(rest, ds, ks, real, p))
 
-def need.good(need: F.Need, +k: U32, +ds: Tr.Defs(), +js: Tr.Names(), h: {F.Need.is_found(k, F.Defs.shelf(ds), js, need) == True{} : Bool}) -> G.All(js, ds):
-  match need:
-    case F.Need{+ks, +real, _}:
-      held(js, ds, ks, real, asked(F.Defs.at(Kept(ds, ks, real), js, 0n), k, Kept(ds, ks, real), js, {==},
-        (%Sm.book_is(ds, ks, real) : {F.Small.is_found(k, js, _) == True{} : Bool}; h)))
-
 # in one of its small books
 def widths.good(ws: List<&2, F.Width>, +js: Tr.Names(), +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Widths.are_found(ws, k, F.Defs.shelf(ds), js, ls) == True{} : Bool}) -> G.All(js, ds):
   match ws:
@@ -232,7 +181,7 @@ def widths.good(ws: List<&2, F.Width>, +js: Tr.Names(), +k: U32, +ds: Tr.Defs(),
       K.ff(G.All(js, ds), h)
     case Con{+w, +rest}:
       +n = F.Need.group(js, ls, w)
-      G.or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, n), u => F.Widths.are_found(rest, k, F.Defs.shelf(ds), js, ls), G.All(js, ds), y => need.good(n, k, ds, js, y), z => widths.good(rest, js, k, ds, ls, z), h)
+      G.or.else(F.Need.is_found(k, F.Defs.shelf(ds), js, n), u => F.Widths.are_found(rest, k, F.Defs.shelf(ds), js, ls), G.All(js, ds), y => {\{F.Need: +ks => +real => _ => h2 => held(js, ds, ks, real, asked(F.Defs.at(Kept(ds, ks, real), js, 0n), k, Kept(ds, ks, real), js, {==}, (%Sm.book_is(ds, ks, real) : {F.Small.is_found(k, js, _) == True{} : Bool}; h2))); \{}} : @need2: F.Need -> @h2: {F.Need.is_found(k, F.Defs.shelf(ds), js, need2) == True{} : Bool} -> G.All(js, ds)}(n, y), z => widths.good(rest, js, k, ds, ls, z), h)
 
 def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h: {F.Groups.are_found(k, gs, F.Defs.shelf(ds), ls) == True{} : Bool}) -> G.All(G.Named(gs), ds):
   match gs:
@@ -245,9 +194,6 @@ def groups.good(gs: List<&2, F.Group>, +k: U32, +ds: Tr.Defs(), +ls: F.Links, h:
 def Good(+ds: Tr.Defs()) -> Type:
   G.Good(ds)
 
-def shelf.good(+ds: Tr.Defs(), +k: U32, +ls: F.Links, +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, h: {F.Groups.are_found(k, F.Groups.of(ds), F.Defs.shelf(ds), ls) == True{} : Bool}) -> Good(ds):
-  G.book.good(ds, n, groups.good(F.Groups.of(ds), k, ds, ls, h))
-
 # FACT: when the solver finds each def of ds, each one is typed and live, and no name is there twice
 def found.good(+ds: List<&2, Bk.Def>, +k: U32, +ls: F.Links, h: {F.Defs.are_found(k, ds, ls) == True{} : Bool}) -> Good(ds):
-  G.and.then(F.Defs.are_new(ds, Nm.Trie.empty{}), u => F.Groups.are_found(k, F.Groups.of(ds), F.Defs.shelf(ds), ls), Good(ds), n => s => shelf.good(ds, k, ls, n, s), h)
+  G.and.then(F.Defs.are_new(ds, Nm.Trie.empty{}), u => F.Groups.are_found(k, F.Groups.of(ds), F.Defs.shelf(ds), ls), Good(ds), n => s => G.book.good(ds, n, groups.good(F.Groups.of(ds), k, ds, ls, s)), h)

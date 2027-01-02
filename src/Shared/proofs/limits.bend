@@ -9,6 +9,7 @@ import ./kit.bend as K
 import ./num.bend as N
 import ./numop.bend as Q
 import ./double.bend as Dou
+import ./split.bend as By
 
 def fits.eq(+n: Nat) -> {Nt.Nat.fits(n) == N.fits(32n, n) : Bool}:
   %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == N.fits(32n, n) : Bool}
@@ -37,13 +38,6 @@ def fits8(+n: Nat, h: {Nt.Nat.fits8(n) == True{} : Bool}) -> {N.fits(32n, Q.time
 def fits8.back(+n: Nat, h: {N.fits(32n, Q.times2(3n, n)) == True{} : Bool}) -> {Nt.Nat.fits8(n) == True{} : Bool}:
   fits.back(Q.times2(3n, n), h)
 
-def top.if(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.and(a, Bool.not(b)) == Bool.not(b) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff({Bool.and(a, Bool.not(b)) == Bool.not(b) : Bool}, h)
-
 # a number that fits is the largest one when the next one does not
 def top(+n: Nat, h: {Nt.Nat.fits(n) == True{} : Bool}) -> {Nt.Nat.is_top(n) == Bool.not(Nt.Nat.fits(1n+n)) : Bool}:
-  top.if(Nt.Nat.fits(n), Nt.Nat.fits(1n+n), h)
+  By.bool(Nt.Nat.fits(n), a => @h2: {a == True{} : Bool} -> {Bool.and(a, Bool.not(Nt.Nat.fits(1n+n))) == Bool.not(Nt.Nat.fits(1n+n)) : Bool}, h2 => {==}, h2 => K.ff({Bool.and(False{}, Bool.not(Nt.Nat.fits(1n+n))) == Bool.not(Nt.Nat.fits(1n+n)) : Bool}, h2))(h)

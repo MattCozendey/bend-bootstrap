@@ -6,6 +6,7 @@ import ./kit.bend as K
 import ./num.bend as N
 import ./numop.bend as Q
 import ./u32.bend as U321
+import ./split.bend as By
 
 def cmp.add(z: Nat, -a: Nat, -b: Nat) -> {Nat.cmp(Nat.add(z, a), Nat.add(z, b)) == Nat.cmp(a, b) : Cmp}:
   match z:
@@ -118,16 +119,6 @@ def inc.not(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_
   %Equal.sym(Nat, U32.to_nat(U32.inc(a)), 1n+U32.to_nat(a), inc.to(a, b, h)) : {Nat.is_le(_, U32.to_nat(a)) == False{} : Bool}
   succ.not(U32.to_nat(a))
 
-# A number that is cut to a word
-# ------------------------------
-
-def bump.le(b: Bool, -a: Nat, -p: Nat, h: {Nat.is_le(a, p) == True{} : Bool}) -> {Nat.is_le(N.bump(b, a), 1n+p) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def low.le(u: Nat, +w: Nat) -> {Nat.is_le(N.to(w, N.from(w, u)), u) == True{} : Bool}:
   match u:
     case 0n:
@@ -135,7 +126,7 @@ def low.le(u: Nat, +w: Nat) -> {Nat.is_le(N.to(w, N.from(w, u)), u) == True{} : 
       {==}
     case 1n++p:
       %Equal.sym(Nat, N.to(w, Word.inc(w, N.from(w, p))), N.bump(N.full(w, N.from(w, p)), N.to(w, N.from(w, p))), N.inc.nat(w, N.from(w, p))) : {Nat.is_le(_, 1n+p) == True{} : Bool}
-      bump.le(N.full(w, N.from(w, p)), N.to(w, N.from(w, p)), p, low.le(p, w))
+      By.bool(N.full(w, N.from(w, p)), b => {Nat.is_le(N.bump(b, N.to(w, N.from(w, p))), 1n+p) == True{} : Bool}, {==}, low.le(p, w))
 
 # 32 bits of u are no more than u
 def bits.le(+u: Nat) -> {Nat.is_le(U32.to_nat(U32.from_nat(u)), u) == True{} : Bool}:

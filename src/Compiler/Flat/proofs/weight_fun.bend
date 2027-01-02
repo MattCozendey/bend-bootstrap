@@ -100,27 +100,6 @@ def Blocks(+dead: Bool, +c: Cd.Code, +y: By.Know) -> Nat:
   +env = {[y, By.Know.at{2n}] : List<&2, By.Know>}
   By.Block.cost(f, env, By.Fun.words(dead), 2n, Pc.Cost(f, Pc.Size.small{}, env, 2n, False{}), Pc.Cost(f, Pc.Size.mid{}, env, 2n, False{}), Pc.Cost(f, Pc.Size.large{}, env, 2n, False{}))
 
-def near.small(s: List<&2, Bool>) -> L.Le(Nat.add(Left(s), Nat.add(86n, Near.pot(s, Pc.Size.small{}))), Nu.n320()):
-  match s:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def near.mid(s: List<&2, Bool>) -> L.Le(Nat.add(Left(s), Nat.add(96n, Near.pot(s, Pc.Size.mid{}))), Nat.add(Nu.n320(), Nu.n123())):
-  match s:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
-def near.large(s: List<&2, Bool>) -> L.Le(Nat.add(Left(s), Nat.add(125n, Near.pot(s, Pc.Size.large{}))), Nat.add(Nu.n320(), Nu.n400())):
-  match s:
-    case Nil{}:
-      {==}
-    case Con{_, _}:
-      {==}
-
 def block.room(+s: List<&2, Bool>, +dead: Bool, +c: Cd.Code, +w: Nat, +y: By.Know, near: Bodies(s, c, w), h1: Pc.Is.env(s, y, Pc.Size.small{}), h2: Pc.Is.env(s, y, Pc.Size.mid{}), h3: Pc.Is.env(s, y, Pc.Size.large{})) ->
   L.Le(Nat.add(Left(s), Nat.add(Blocks(dead, c, y), Pc.Charge(s))), w):
   (n1, n2) = near
@@ -136,28 +115,12 @@ def block.room(+s: List<&2, Bool>, +dead: Bool, +c: Cd.Code, +w: Nat, +y: By.Kno
   +u = Pc.Charge(s)
   +hf = Kt.with.near(Nat.add(d, u), nw, 36n+x1, 41n+x2, 56n+x3, w,
     L.le([nw, x1, u, w, d, Near.pot(s, Pc.Size.small{})], [L.F{L.M{2n, L.V{0n}}, L.C{8n}}, L.F{L.P{L.C{Nu.n320()}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{3n}, L.V{5n}}}, L.F{L.P{L.V{4n}, L.P{L.C{86n}, L.V{5n}}}, L.C{Nu.n320()}}],
-      L.P{L.P{L.V{4n}, L.V{2n}}, L.P{L.C{42n}, L.P{L.M{2n, L.V{0n}}, L.P{L.C{36n}, L.V{1n}}}}}, L.V{3n}, (Kt.words.le(dead), (n1(y, h1), (near.small(s), {==})))),
+      L.P{L.P{L.V{4n}, L.V{2n}}, L.P{L.C{42n}, L.P{L.M{2n, L.V{0n}}, L.P{L.C{36n}, L.V{1n}}}}}, L.V{3n}, (Kt.words.le(dead), (n1(y, h1), ({\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @s2: List<&2, Bool> -> L.Le(Nat.add(Left(s2), Nat.add(86n, Near.pot(s2, Pc.Size.small{}))), Nu.n320())}(s), {==})))),
     L.le([nw, x2, u, w, d, Near.pot(s, Pc.Size.mid{})], [L.F{L.M{2n, L.V{0n}}, L.C{8n}}, L.F{L.P{L.C{Nu.n320()}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{3n}, L.V{5n}}}, L.F{L.P{L.V{4n}, L.P{L.C{96n}, L.V{5n}}}, L.P{L.C{Nu.n320()}, L.C{Nu.n123()}}}],
-      L.P{L.P{L.V{4n}, L.V{2n}}, L.P{L.C{47n}, L.P{L.M{2n, L.V{0n}}, L.P{L.C{41n}, L.V{1n}}}}}, L.P{L.C{Nu.n123()}, L.V{3n}}, (Kt.words.le(dead), (n3(y, h2), (near.mid(s), {==})))),
+      L.P{L.P{L.V{4n}, L.V{2n}}, L.P{L.C{47n}, L.P{L.M{2n, L.V{0n}}, L.P{L.C{41n}, L.V{1n}}}}}, L.P{L.C{Nu.n123()}, L.V{3n}}, (Kt.words.le(dead), (n3(y, h2), ({\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @s3: List<&2, Bool> -> L.Le(Nat.add(Left(s3), Nat.add(96n, Near.pot(s3, Pc.Size.mid{}))), Nat.add(Nu.n320(), Nu.n123()))}(s), {==})))),
     L.le([nw, x3, u, w, d, Near.pot(s, Pc.Size.large{})], [L.F{L.M{2n, L.V{0n}}, L.C{8n}}, L.F{L.P{L.C{Nu.n320()}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.V{3n}, L.V{5n}}}, L.F{L.P{L.V{4n}, L.P{L.C{125n}, L.V{5n}}}, L.P{L.C{Nu.n320()}, L.C{Nu.n400()}}}],
-      L.P{L.P{L.V{4n}, L.V{2n}}, L.P{L.C{61n}, L.P{L.M{2n, L.V{0n}}, L.P{L.C{56n}, L.V{1n}}}}}, L.P{L.C{Nu.n400()}, L.V{3n}}, (Kt.words.le(dead), (n4(y, h3), (near.large(s), {==})))))
+      L.P{L.P{L.V{4n}, L.V{2n}}, L.P{L.C{61n}, L.P{L.M{2n, L.V{0n}}, L.P{L.C{56n}, L.V{1n}}}}}, L.P{L.C{Nu.n400()}, L.V{3n}}, (Kt.words.le(dead), (n4(y, h3), ({\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @s4: List<&2, Bool> -> L.Le(Nat.add(Left(s4), Nat.add(125n, Near.pot(s4, Pc.Size.large{}))), Nat.add(Nu.n320(), Nu.n400()))}(s), {==})))))
   L.le([u, f, w, b, d], [L.F{L.P{L.P{L.V{4n}, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.V{3n}, L.V{1n}}], L.P{L.V{4n}, L.P{L.V{3n}, L.V{0n}}}, L.V{2n}, (hf, (hb, {==})))
-
-# the bytes before the next call, and the frame twice
-def late.pay(z: Pc.Size, late: Bool, +k: Nat, +st: Pc.State(k, late, z)) -> L.Le(Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), Nat.mul(2n, k)), Pc.Size.pick(z, 12n, 16n, 27n)):
-  match z late:
-    case Pc.Size.small{} False{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.M{2n, L.V{0n}}}, L.C{12n}, (st, {==}))
-    case Pc.Size.mid{} False{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.M{2n, L.V{0n}}}, L.C{16n}, (st, {==}))
-    case Pc.Size.large{} False{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.M{2n, L.V{0n}}}, L.C{27n}, (st, {==}))
-    case Pc.Size.small{} True{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{2n}}], L.P{L.C{8n}, L.M{2n, L.V{0n}}}, L.C{12n}, (st, {==}))
-    case Pc.Size.mid{} True{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{3n}}], L.P{L.C{10n}, L.M{2n, L.V{0n}}}, L.C{16n}, (st, {==}))
-    case Pc.Size.large{} True{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{15n}, L.M{2n, L.V{0n}}}, L.C{27n}, (st, {==}))
 
 def late.six(z: Pc.Size, late: Bool, +k: Nat, +st: Pc.State(k, late, z)) -> L.Le(k, 6n):
   match z late:
@@ -174,38 +137,14 @@ def late.six(z: Pc.Size, late: Bool, +k: Nat, +st: Pc.State(k, late, z)) -> L.Le
     case Pc.Size.large{} True{}:
       st
 
-def nil.pot(s: List<&2, Bool>, z: Pc.Size) -> L.Le(Nat.add(Nu.n336(), Pc.Size.pick(z, 12n, 16n, 27n)), Nat.add(Left(s), Pc.Pot(Nil{}, None{}, False{}, s, z))):
-  match s z:
-    case Nil{} Pc.Size.small{}:
-      {==}
-    case Nil{} Pc.Size.mid{}:
-      {==}
-    case Nil{} Pc.Size.large{}:
-      {==}
-    case Con{_, _} Pc.Size.small{}:
-      {==}
-    case Con{_, _} Pc.Size.mid{}:
-      {==}
-    case Con{_, _} Pc.Size.large{}:
-      {==}
-
 # with no environment list the function is a constant
-def value.nil(+s: List<&2, Bool>, +z: Pc.Size, +late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), st0: Pc.State(k, late, z), h1: Pc.Is.env(s, By.Know.nil{}, Pc.Size.small{}), h2: Pc.Is.env(s, By.Know.nil{}, Pc.Size.mid{}), h3: Pc.Is.env(s, By.Know.nil{}, Pc.Size.large{})) ->
+def value.nil(+s: List<&2, Bool>, +z: Pc.Size, +late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), +st0: Pc.State(k, late, z), h1: Pc.Is.env(s, By.Know.nil{}, Pc.Size.small{}), h2: Pc.Is.env(s, By.Know.nil{}, Pc.Size.mid{}), h3: Pc.Is.env(s, By.Know.nil{}, Pc.Size.large{})) ->
   {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [By.Know.nil{}], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   +l = By.Late(late, Pc.Size.r(z), Pc.Size.o(z))
   L.le([Blocks(dead, c, By.Know.nil{}), Pc.Charge(s), w, l, k, Pc.Size.pick(z, 12n, 16n, 27n), Left(s), Pc.Pot(Nil{}, None{}, False{}, s, z)],
     [L.F{L.P{L.V{6n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.F{L.P{L.V{3n}, L.M{2n, L.V{4n}}}, L.V{5n}}, L.F{L.P{L.C{Nu.n336()}, L.V{5n}}, L.P{L.V{6n}, L.V{7n}}}],
     L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.P{L.C{0n}, L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.V{3n}, L.P{L.M{2n, L.V{4n}}, L.C{8n}}}}}}, L.V{1n}}}}, L.P{L.V{2n}, L.V{7n}},
-    (block.room(s, dead, c, w, By.Know.nil{}, near, h1, h2, h3), (late.pay(z, late, k, st0), (nil.pot(s, z), {==}))))
-
-def held.pot(z: Pc.Size) -> L.Le(Nat.add(158n, Nat.add(Nat.mul(6n, Pc.Size.r(z)), Nat.mul(3n, Pc.Size.o(z)))), Pc.Size.pick(z, 170n, 192n, 238n)):
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
+    (block.room(s, dead, c, w, By.Know.nil{}, near, h1, h2, h3), ({\{Pc.Size.small: \{False: +st2 => L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.M{2n, L.V{0n}}}, L.C{12n}, (st2, {==})); \{True: +st2 => L.le([k], [L.W{2n, L.V{0n}, L.C{2n}}], L.P{L.C{8n}, L.M{2n, L.V{0n}}}, L.C{12n}, (st2, {==})); \{}}}; \{Pc.Size.mid: \{False: +st2 => L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.M{2n, L.V{0n}}}, L.C{16n}, (st2, {==})); \{True: +st2 => L.le([k], [L.W{2n, L.V{0n}, L.C{3n}}], L.P{L.C{10n}, L.M{2n, L.V{0n}}}, L.C{16n}, (st2, {==})); \{}}}; \{Pc.Size.large: \{False: +st2 => L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.M{2n, L.V{0n}}}, L.C{27n}, (st2, {==})); \{True: +st2 => L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{15n}, L.M{2n, L.V{0n}}}, L.C{27n}, (st2, {==})); \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> @+st2: Pc.State(k, late2, z2) -> L.Le(Nat.add(By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2)), Nat.mul(2n, k)), Pc.Size.pick(z2, 12n, 16n, 27n))}(z, late, st0), ({\{Nil: \{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}}; \{Con: _ => _ => \{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}}; \{}}} : @s2: List<&2, Bool> -> @z3: Pc.Size -> L.Le(Nat.add(Nu.n336(), Pc.Size.pick(z3, 12n, 16n, 27n)), Nat.add(Left(s2), Pc.Pot(Nil{}, None{}, False{}, s2, z3)))}(s, z), {==}))))
 
 # else it is a cell with the list, which x bytes push
 def held.sum(+z: Pc.Size, +b: Nat, +u: Nat, +w: Nat, +k: Nat, +x: Nat, hx: L.Le(x, 7n), hk: L.Le(k, 6n), h: L.Le(Nat.add(222n, Nat.add(b, u)), w)) ->
@@ -216,44 +155,12 @@ def held.sum(+z: Pc.Size, +b: Nat, +u: Nat, +w: Nat, +k: Nat, +x: Nat, hx: L.Le(
   L.le([b, u, w, k, x, r, o, Pc.Size.pick(z, 170n, 192n, 238n)],
     [L.F{L.P{L.C{222n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{6n}}, L.F{L.V{4n}, L.C{7n}}, L.F{L.P{L.C{158n}, L.P{L.M{6n, L.V{5n}}, L.M{3n, L.V{6n}}}}, L.V{7n}}],
     L.P{L.C{Nu.n320()}, L.P{L.C{0n}, L.P{L.P{L.P{L.P{L.C{23n}, L.P{L.M{3n, L.V{5n}}, L.V{6n}}}, L.P{L.P{L.C{4n}, L.P{L.V{5n}, L.V{6n}}}, L.P{L.V{4n}, L.C{0n}}}},
-      L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.P{L.C{5n}, L.P{L.V{5n}, L.V{6n}}}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{1n}, L.V{5n}}}}}}}, L.V{1n}}}}, L.P{L.V{2n}, L.V{7n}}, (h, (hk, (hx, (held.pot(z), {==})))))
-
-def new.seven(z: Pc.Size) -> L.Le(1n+Pc.Size.r(z), 7n):
-  match z:
-    case Pc.Size.small{}:
-      {==}
-    case Pc.Size.mid{}:
-      {==}
-    case Pc.Size.large{}:
-      {==}
-
-def value.held(e: By.Know, +z: Pc.Size, +late: Bool, +b0: Bool, +s0: List<&2, Bool>, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(Con{b0, s0}, c, w), env0: Pc.Is.list(e, z), st0: Pc.State(k, late, z)) ->
-  {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))) == True{} : Bool}:
-  match e:
-    case By.Know.at{+v}:
-      held.sum(z, Blocks(dead, c, By.Know.at{6n}), Pc.Charge(Con{b0, s0}), w, k, v, env0, late.six(z, late, k, st0), block.room(Con{b0, s0}, dead, c, w, By.Know.at{6n}, near, {==}, {==}, {==}))
-    case By.Know.list{_, _}:
-      held.sum(z, Blocks(dead, c, By.Know.at{6n}), Pc.Charge(Con{b0, s0}), w, k, 1n+Pc.Size.r(z), new.seven(z), late.six(z, late, k, st0), block.room(Con{b0, s0}, dead, c, w, By.Know.at{6n}, near, {==}, {==}, {==}))
-    case By.Know.nil{}:
-      value.nil(Con{b0, s0}, z, late, dead, c, w, k, near, st0, {==}, {==}, {==})
-    case By.Know.lab{}:
-      K.ff({Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))) == True{} : Bool}, env0)
-    case By.Know.imm{}:
-      K.ff({Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))) == True{} : Bool}, env0)
-
-def value.any(s: List<&2, Bool>, +e: By.Know, +z: Pc.Size, +late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), env: Pc.Is.env(s, e, z), st: Pc.State(k, late, z)) ->
-  {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
-  match s:
-    case Nil{}:
-      %Equal.sym(By.Know, e, By.Know.nil{}, env) : {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [_], k, late), 0n))), Nat.add(w, Pc.Pot(s, None{}, False{}, s, z))) == True{} : Bool}
-      value.nil(s, z, late, dead, c, w, k, near, st, {==}, {==}, {==})
-    case Con{+b0, +s0}:
-      value.held(e, z, late, b0, s0, dead, c, w, k, near, env, st)
+      L.P{L.V{0n}, L.P{L.C{8n}, L.P{L.P{L.C{5n}, L.P{L.V{5n}, L.V{6n}}}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{1n}, L.V{5n}}}}}}}, L.V{1n}}}}, L.P{L.V{2n}, L.V{7n}}, (h, (hk, (hx, ({\{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}} : @z2: Pc.Size -> L.Le(Nat.add(158n, Nat.add(Nat.mul(6n, Pc.Size.r(z2)), Nat.mul(3n, Pc.Size.o(z2)))), Pc.Size.pick(z2, 170n, 192n, 238n))}(z), {==})))))
 
 def value.at(+s: List<&2, Bool>, +e: By.Know, +z: Pc.Size, +late: Bool, +dead: Bool, +c: Cd.Code, +w: Nat, +k: Nat, near: Bodies(s, c, w), h: K.P2(Pc.Is.env(s, e, z), Pc.State(k, late, z))) ->
   {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e], k, late), Pc.Charge(s)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s, z))) == True{} : Bool}:
   (env, st) = h
-  value.any(s, e, z, late, dead, c, w, k, near, env, st)
+  {\{Nil: +e2 => near2 => env2 => (%Equal.sym(By.Know, e2, By.Know.nil{}, env2) : {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [_], k, late), 0n))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Nil{}, z))) == True{} : Bool}; value.nil(Nil{}, z, late, dead, c, w, k, near2, st, {==}, {==}, {==})); \{Con: +b0 => +s0 => \{By.Know.at: +v => near2 => env2 => held.sum(z, Blocks(dead, c, By.Know.at{6n}), Pc.Charge(Con{b0, s0}), w, k, v, env2, late.six(z, late, k, st), block.room(Con{b0, s0}, dead, c, w, By.Know.at{6n}, near2, {==}, {==}, {==})); \{By.Know.list: _ => _ => near2 => env2 => held.sum(z, Blocks(dead, c, By.Know.at{6n}), Pc.Charge(Con{b0, s0}), w, k, 1n+Pc.Size.r(z), {\{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}} : @z2: Pc.Size -> L.Le(1n+Pc.Size.r(z2), 7n)}(z), late.six(z, late, k, st), block.room(Con{b0, s0}, dead, c, w, By.Know.at{6n}, near2, {==}, {==}, {==})); \{By.Know.nil: near2 => env2 => value.nil(Con{b0, s0}, z, late, dead, c, w, k, near2, st, {==}, {==}, {==}); \{By.Know.lab: near2 => env2 => K.ff({Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [By.Know.lab{}], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))) == True{} : Bool}, env2); \{By.Know.imm: near2 => env2 => K.ff({Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [By.Know.imm{}], k, late), Pc.Charge(Con{b0, s0})))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, Con{b0, s0}, z))) == True{} : Bool}, env2); \{}}}}}}; \{}}} : @s2: List<&2, Bool> -> @+e2: By.Know -> @near2: Bodies(s2, c, w) -> @env2: Pc.Is.env(s2, e2, z) -> {Nat.is_le(Nat.add(320n, Nat.add(0n, Nat.add(Pc.Cost(Value(dead, c), z, [e2], k, late), Pc.Charge(s2)))), Nat.add(w, Pc.Pot(Nil{}, None{}, False{}, s2, z))) == True{} : Bool}}(s, e, near, env)
 
 # LEMMA: a function as a value
 def value(raw: Bool, +z: Pc.Size, +n: Nat, +dead: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, near: Bodies(s, c, w)) ->

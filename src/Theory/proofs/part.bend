@@ -51,15 +51,8 @@ def tail(ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
     case Con{_, rest}:
       rest
 
-def is_con(ds: List<&2, Bk.Def>) -> Bool:
-  match ds:
-    case Nil{}:
-      False{}
-    case Con{_, _}:
-      True{}
-
 def no_con(-P: Type, -d: Bk.Def, -r: List<&2, Bk.Def>, e: {Nil{} == Con{d, r} : List<&2, Bk.Def>}) -> P:
-  K.ff(P, Equal.cong(List<&2, Bk.Def>, Bool, x => is_con(x), Nil{}, Con{d, r}, e))
+  K.ff(P, Equal.cong(List<&2, Bk.Def>, Bool, x => {\{Nil: False{}; \{Con: _ => _ => True{}; \{}}} : @ds2: List<&2, Bk.Def> -> Bool}(x), Nil{}, Con{d, r}, e))
 
 def drop_next(ds: List<&2, Bk.Def>, i: Nat, -d: Bk.Def, -r: List<&2, Bk.Def>, e: {drop(ds, i) == Con{d, r} : List<&2, Bk.Def>}) -> {drop(ds, 1n+i) == r : List<&2, Bk.Def>}:
   match ds i:

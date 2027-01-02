@@ -12,6 +12,7 @@ import ../../Face/impl.bend as Fc
 import ../impl.bend as Fa
 import ./kit.bend as Fk
 import ./cost.bend as C
+import ../../../Shared/proofs/split.bend as By
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -127,19 +128,12 @@ def with.rm(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -m: Nat, +n: Nat, -most: Nat, x:
       (h, i) = x
       (Fk.with.any(z => {Nat.is_le(Fl.Code.room(z), n) == True{} : Bool}, c, f, K.le.of_zero(n), g(c, h)), i)
 
-def or.of.rm(r: Fa.Flat, +c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -m1: Nat, -m2: Nat, +n: Nat, -most: Nat, x: Rm(r, m2, most), h: {Nat.is_le(Fl.Code.room(c), m1) == True{} : Bool},
-  g: @+c: Fl.Code -> @+d: Fl.Code -> {Nat.is_le(Fl.Code.room(c), m1) == True{} : Bool} -> {Nat.is_le(Fl.Code.room(d), m2) == True{} : Bool} -> {Nat.is_le(Fl.Code.room(f(c, d)), n) == True{} : Bool}) -> Rm(Fa.Flat.or.of(r, c, f), n, most):
-  match r:
-    case Fa.Flat{+d, _, _}:
-      (i, j) = x
-      (Fk.or.any(z => {Nat.is_le(Fl.Code.room(z), n) == True{} : Bool}, c, d, f, K.le.of_zero(n), g(c, d, h, i)), j)
-
 def or.rm(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -m1: Nat, -m2: Nat, +n: Nat, -most: Nat, x: Rm(r, m1, most),
   k: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Lows(bs, most) -> Rm(next(bs, u), m2, most), g: @+c: Fl.Code -> @+d: Fl.Code -> {Nat.is_le(Fl.Code.room(c), m1) == True{} : Bool} -> {Nat.is_le(Fl.Code.room(d), m2) == True{} : Bool} -> {Nat.is_le(Fl.Code.room(f(c, d)), n) == True{} : Bool}) -> Rm(Fa.Flat.or(r, next, f), n, most):
   match r:
     case Fa.Flat{+c, +bs, +u}:
       (h, i) = x
-      or.of.rm(next(bs, u), c, f, m1, m2, n, most, k(bs, u, i), h, g)
+      {\{Fa.Flat: +d2 => _ => _ => \{Tuple: i2 => j => (Fk.or.any(z => {Nat.is_le(Fl.Code.room(z), n) == True{} : Bool}, c, d2, f, K.le.of_zero(n), g(c, d2, h, i2)), j); \{}}; \{}} : @r2: Fa.Flat -> @x2: Rm(r2, m2, most) -> Rm(Fa.Flat.or.of(r2, c, f), n, most)}(next(bs, u), k(bs, u, i))
 
 def block.rm(r: Fa.Flat, +o: Fa.Place, w: Fl.Way, k: Nat, -next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Fa.Flat, +m: Nat, -n: Nat, +most: Nat, x: Rm(r, m, most), y: {Nat.is_le(m, most) == True{} : Bool},
   g: @+f: Nt.Fn -> @+bs: List<&2, Fl.Block> -> @+u: Nat -> Lows(bs, most) -> Rm(next(f, bs, u), n, most)) -> Rm(Fa.Flat.block(r, o, w, k, next), n, most):
@@ -159,11 +153,6 @@ def known.few(r: Fa.Caps, -a: Fl.Atom, +k: Nat, h: Caps.few(r, k)) -> Caps.few(F
     case Fa.Caps{+as, _}:
       K.le.succ(List.length(&2, Fl.Atom, as), k, h)
 
-def con.few(r: Fa.Caps, -a: Fl.Atom, -l: Fl.Atom, -k: Nat, h: Caps.few(r, k)) -> Caps.few(Fa.Caps.con(a, l, r), 1n+k):
-  match r:
-    case Fa.Caps{_, _}:
-      h
-
 def caps.few(as: List<&2, Fl.Atom>, +i: Nat, +last: List<&2, Fl.Atom>) -> Caps.few(Fa.Caps.of(as, i, last), List.length(&2, Fl.Atom, as)):
   match as:
     case Nil{}:
@@ -171,7 +160,7 @@ def caps.few(as: List<&2, Fl.Atom>, +i: Nat, +last: List<&2, Fl.Atom>) -> Caps.f
     case Con{Fl.Atom.imm{+v}, +rest}:
       known.few(Fa.Caps.of(rest, i, last), Fl.Atom.imm{v}, List.length(&2, Fl.Atom, rest), caps.few(rest, i, last))
     case Con{Fl.Atom.loc{+j}, +rest}:
-      con.few(Fa.Caps.of(rest, 1n+i, last), Fl.Atom.loc{j}, Fl.Atom.loc{i}, List.length(&2, Fl.Atom, rest), caps.few(rest, 1n+i, last))
+      {\{Fa.Caps: _ => _ => h2 => h2; \{}} : @r2: Fa.Caps -> @h2: Caps.few(r2, List.length(&2, Fl.Atom, rest)) -> Caps.few(Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, r2), 1n+List.length(&2, Fl.Atom, rest))}(Fa.Caps.of(rest, 1n+i, last), caps.few(rest, 1n+i, last))
 
 def atoms.length(-env: Fa.Env(), as: List<&2, Cd.Atom>) -> {List.length(&2, Fl.Atom, Fa.Atoms.flat(env, as)) == List.length(&2, Cd.Atom, as) : Nat}:
   match as:
@@ -191,16 +180,6 @@ def up(r: Fa.Flat, +m: Nat, +n: Nat, -most: Nat, x: Rm(r, m, most), h: {Nat.is_l
       (i, j) = x
       (K.le.trans(Fl.Code.room(c), m, n, i, h), j)
 
-def push.rm(r: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, +k: Nat, +mf: Nat, +m: Nat, +most: Nat, h: Caps.few(r, k), y: {Nat.is_le(mf, most) == True{} : Bool},
-  x: @+as: List<&2, Fl.Atom> -> @+n: Nat -> Rm(body(as, n), mf, most), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Lows(bs, most) -> Rm(rest(bs, u), m, most)) -> Rm(Fa.Flat.push(r, o, body, rest), Nat.add(2n+k, m), most):
-  match r:
-    case Fa.Caps{+as, +env}:
-      +i = h
-      +j = List.length(&2, Fl.Atom, as)
-      +n = Nat.add(1n, j)
-      block.rm(body(env, n), o, Fl.Way.frame{}, n, f => bs => u => Fa.Flat.with(rest(bs, u), c => Fl.Code.push{f, as, c}), mf, Nat.add(2n+k, m), most, x(env, n), y,
-        +f => +bs => +u => z => with.rm(rest(bs, u), c => Fl.Code.push{f, as, c}, m, Nat.add(2n+k, m), most, g(bs, u, z), +c => w => le.sum(2n+j, 2n+k, Fl.Code.room(c), m, i, w)))
-
 def hold.rm(as: List<&2, Fl.Atom>, +w: Fl.Val, +op: Fl.Op, +n: Nat, rest: Fl.Atom -> Nat -> Fa.Flat, +k: Nat, +m: Nat, -most: Nat, h: {Nat.is_le(Fl.Op.room(op), k) == True{} : Bool},
   g: @+a: Fl.Atom -> @+i: Nat -> Rm(rest(a, i), m, most)) -> Rm(Fa.Flat.hold(as, w, op, n, rest), Nat.add(k, m), most):
   match as:
@@ -208,26 +187,6 @@ def hold.rm(as: List<&2, Fl.Atom>, +w: Fl.Val, +op: Fl.Op, +n: Nat, rest: Fl.Ato
       up(rest(Fl.Atom.imm{w}, n), m, Nat.add(k, m), most, g(Fl.Atom.imm{w}, n), le.more(k, m))
     case Con{_, _}:
       with.rm(rest(Fl.Atom.loc{n}, 1n+n), c => Fl.Code.op{op, c}, m, Nat.add(k, m), most, g(Fl.Atom.loc{n}, 1n+n), +c => w => le.sum(Fl.Op.room(op), k, Fl.Code.room(c), m, h, w))
-
-def clo.rm(r: Fa.Caps, +o: Fa.Place, +d: Bool, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, +k: Nat, +mf: Nat, +m: Nat, +most: Nat, h: Caps.few(r, k), y: {Nat.is_le(mf, most) == True{} : Bool},
-  x: @+as: List<&2, Fl.Atom> -> @+i: Nat -> Rm(body(as, i), mf, most), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Lows(bs, most) -> @+a: Fl.Atom -> @+i: Nat -> Rm(rest(bs, u, a, i), m, most)) ->
-  Rm(Fa.Flat.clo(r, o, d, n, body, rest), Nat.add(1n+k, m), most):
-  match r:
-    case Fa.Caps{+as, +env}:
-      +i = h
-      +j = Nat.add(1n, List.length(&2, Fl.Atom, as))
-      block.rm(body(env, j), o, Fl.Way.fun{d}, j, +f => bs => u => Fa.Flat.hold(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u)), mf, Nat.add(1n+k, m), most, x(env, j), y,
-        +f => +bs => +u => z => hold.rm(as, Fl.Val.fun{f, Fl.Val.nil{}}, Fl.Op.fun{f, as}, n, rest(bs, u), 1n+k, m, most, i, g(bs, u, z)))
-
-def exp.rm(r: Fa.Caps, +o: Fa.Place, +n: Nat, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fl.Atom -> Nat -> Fa.Flat, +k: Nat, +mf: Nat, +m: Nat, +most: Nat, h: Caps.few(r, k), y: {Nat.is_le(mf, most) == True{} : Bool},
-  x: @+as: List<&2, Fl.Atom> -> @+i: Nat -> Rm(body(as, i), mf, most), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Lows(bs, most) -> @+a: Fl.Atom -> @+i: Nat -> Rm(rest(bs, u, a, i), m, most)) ->
-  Rm(Fa.Flat.exp(r, o, n, body, rest), Nat.add(1n+k, m), most):
-  match r:
-    case Fa.Caps{+as, +env}:
-      +i = h
-      +j = List.length(&2, Fl.Atom, as)
-      block.rm(body(env, j), o, Fl.Way.exp{}, j, +f => bs => u => Fa.Flat.hold(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u)), mf, Nat.add(1n+k, m), most, x(env, j), y,
-        +f => +bs => +u => z => hold.rm(as, Fl.Val.exp{f, Fl.Val.nil{}}, Fl.Op.exp{f, as}, n, rest(bs, u), 1n+k, m, most, i, g(bs, u, z)))
 
 def open.rm(s: Fa.Sym, +n: Nat, body: Fa.Sym -> Fa.Sym -> Nat -> Fa.Flat, +m: Nat, -most: Nat, g: @+a: Fa.Sym -> @+b: Fa.Sym -> @+k: Nat -> Rm(body(a, b, k), m, most)) -> Rm(Fa.Flat.open(s, n, body), m, most):
   match s:
@@ -273,21 +232,10 @@ def Lit.words(v: Cd.Val, +m: Nat) -> Nat:
     case _:
       m
 
-def lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code, -m: Nat, -r: Unit -> Nat, g: @+a: Fl.Atom -> @+i: Nat -> {Fl.Code.room(go(a, i)) == m : Nat},
-  h: @w: (@+a: Fl.Atom -> @+i: Nat -> {Fl.Code.room(go(a, i)) == m : Nat}) -> {Fl.Code.room(rest(go)) == r(Unit{}) : Nat}) -> {Fl.Code.room(Fa.Lit.or(x, n, go, rest)) == Lit.or(x, m, r) : Nat}:
-  match x:
-    case Some{+v}:
-      g(Fl.Atom.imm{v}, n)
-    case None{}:
-      h(g)
-
 def lit.room(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -m: Nat, g: @+a: Fl.Atom -> @+i: Nat -> {Fl.Code.room(go(a, i)) == m : Nat}) -> {Fl.Code.room(Fa.Lit.code(v, n, go)) == Lit.words(v, m) : Nat}:
   match v:
     case Cd.Val.tup{+q, +a, +b}:
-      lit.or(Fc.Lit.number(v), n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), m, u => Lit.words(a, Lit.words(b, 2n+m)), g,
-        w => lit.room(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), Lit.words(b, 2n+m),
-          +x => +n2 => lit.room(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, 2n+m,
-            +y => +n3 => Equal.cong(Nat, Nat, i => 2n+i, Fl.Code.room(go(Fl.Atom.loc{n3}, 1n+n3)), m, w(Fl.Atom.loc{n3}, 1n+n3)))))
+      {\{Some: +v2 => g(Fl.Atom.imm{v2}, n); \{None: lit.room(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), Lit.words(b, 2n+m), +x => +n2 => lit.room(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, 2n+m, +y => +n3 => Equal.cong(Nat, Nat, i => 2n+i, Fl.Code.room(go(Fl.Atom.loc{n3}, 1n+n3)), m, g(Fl.Atom.loc{n3}, 1n+n3)))); \{}}} : @x2: Maybe<&2, Fl.Val> -> {Fl.Code.room(Fa.Lit.or(x2, n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})))) == Lit.or(x2, m, u => Lit.words(a, Lit.words(b, 2n+m))) : Nat}}(Fc.Lit.number(v))
     case Cd.Val.lab{+k}:
       g(Fl.Atom.imm{Fl.Val.lab{k}}, n)
     case Cd.Val.rfl{}:
@@ -305,13 +253,6 @@ def lit.room(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -m: Nat, g: @+a
     case Cd.Val.con{_, _}:
       g(Fl.Atom.imm{Fl.Val.rfl{}}, n)
 
-def lit.pick(x: Maybe<&2, Fl.Val>, -m: Nat, -r: Unit -> Nat, -n: Nat, h: {Nat.is_le(m, n) == True{} : Bool}, g: {Nat.is_le(r(Unit{}), n) == True{} : Bool}) -> {Nat.is_le(Lit.or(x, m, r), n) == True{} : Bool}:
-  match x:
-    case Some{_}:
-      h
-    case None{}:
-      g
-
 # two words for each pair
 def lit.le(v: Cd.Val, +m: Nat) -> {Nat.is_le(Lit.words(v, m), Nat.add(Nat.double(C.Val.pairs(v)), m)) == True{} : Bool}:
   match v:
@@ -319,9 +260,7 @@ def lit.le(v: Cd.Val, +m: Nat) -> {Nat.is_le(Lit.words(v, m), Nat.add(Nat.double
       +pa = Nat.double(C.Val.pairs(a))
       +pb = Nat.double(C.Val.pairs(b))
       +w = Lit.words(b, 2n+m)
-      lit.pick(Fc.Lit.number(v), m, u => Lit.words(a, w), Nat.add(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m), le.more(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m),
-        %two.words(C.Val.pairs(a), C.Val.pairs(b), m) : {Nat.is_le(Lit.words(a, w), _) == True{} : Bool}
-        K.le.trans(Lit.words(a, w), Nat.add(pa, w), Nat.add(pa, Nat.add(pb, 2n+m)), lit.le(a, w), K.le.mono(pa, w, Nat.add(pb, 2n+m), lit.le(b, 2n+m))))
+      By.maybe(Fl.Val, Fc.Lit.number(v), x => {Nat.is_le(Lit.or(x, m, u => Lit.words(a, w)), Nat.add(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m)) == True{} : Bool}, (%two.words(C.Val.pairs(a), C.Val.pairs(b), m) : {Nat.is_le(Lit.words(a, w), _) == True{} : Bool} K.le.trans(Lit.words(a, w), Nat.add(pa, w), Nat.add(pa, Nat.add(pb, 2n+m)), lit.le(a, w), K.le.mono(pa, w, Nat.add(pb, 2n+m), lit.le(b, 2n+m)))), _ => le.more(Nat.double(1n+Nat.add(C.Val.pairs(a), C.Val.pairs(b))), m))
     case Cd.Val.lab{_}:
       K.le.refl(m)
     case Cd.Val.rfl{}:
@@ -349,16 +288,6 @@ def list.room(as: List<&2, Fl.Atom>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, +m
       Equal.trans(Nat, Fl.Code.room(Fa.Atoms.list(rest, n, p => +i => Fl.Code.op{Fl.Op.con{a, p}, go(Fl.Atom.loc{i}, 1n+i)})), Nat.add(k, 2n+m), 2n+Nat.add(k, m),
         list.room(rest, n, p => +i => Fl.Code.op{Fl.Op.con{a, p}, go(Fl.Atom.loc{i}, 1n+i)}, 2n+m, +p => +i => Equal.cong(Nat, Nat, j => 2n+j, Fl.Code.room(go(Fl.Atom.loc{i}, 1n+i)), m, g(Fl.Atom.loc{i}, 1n+i))),
         Equal.trans(Nat, Nat.add(k, 2n+m), 1n+Nat.add(k, 1n+m), 2n+Nat.add(k, m), K.add.succ(k, 1n+m), Equal.cong(Nat, Nat, j => 1n+j, Nat.add(k, 1n+m), 1n+Nat.add(k, m), K.add.succ(k, m))))
-
-def call.rm(xs: Maybe<&2, List<&2, Fl.Atom>>, -k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat) -> {Nat.is_le(Fl.Code.room(Fa.Call.code(xs, k, as, n)), Nat.double(List.length(&2, Fl.Atom, as))) == True{} : Bool}:
-  match xs:
-    case Some{_}:
-      K.le.of_zero(Nat.double(List.length(&2, Fl.Atom, as)))
-    case None{}:
-      +d = Nat.double(List.length(&2, Fl.Atom, as))
-      %Equal.sym(Nat, Fl.Code.room(Fa.Atoms.list(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]})), Nat.add(d, 0n), list.room(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +p => +m => {==})) : {Nat.is_le(_, d) == True{} : Bool}
-      %Equal.sym(Nat, Nat.add(d, 0n), d, K.add.zero(d)) : {Nat.is_le(_, d) == True{} : Bool}
-      K.le.refl(d)
 
 # Stored pairs
 # ------------
@@ -443,13 +372,6 @@ def twin.code(c: Fl.Code, +q: Bool, +a: Fl.Atom, +m: Nat, +x1: Fl.Atom, +y1: Fl.
     case Fl.Code.min{+za, +zb}:
       saved(Fa.Code.needs_pair(c, m, 5n), q, a, three(x1, y1, x2, y2, x3, y3, c), 6n+k, h, w)
 
-def twin.flat(r: Fa.Flat, +q: Bool, +a: Fl.Atom, +m: Nat, +x1: Fl.Atom, +y1: Fl.Atom, +x2: Fl.Atom, +y2: Fl.Atom, +x3: Fl.Atom, +y3: Fl.Atom, +k: Nat, -most: Nat, h: Flat.needs(r, m, 5n), w: Rm(r, k, most)) ->
-  Rm(Fa.Flat.with(Fa.Flat.with(Fa.Flat.with(Fa.Flat.with(r, d => Fl.Code.op{Fl.Op.con{x3, y3}, d}), d => Fl.Code.op{Fl.Op.con{x2, y2}, d}), d => Fl.Code.op{Fl.Op.con{x1, y1}, d}), d => Fa.Split.code(q, a, m, d)), Nat.add(6n, k), most):
-  match r:
-    case Fa.Flat{+c, _, _}:
-      (i, j) = w
-      (twin.code(c, q, a, m, x1, y1, x2, y2, x3, y3, k, h, i), j)
-
 # Codes that need a pair
 # ----------------------
 
@@ -458,22 +380,10 @@ def with.needs(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -m: Nat, -n: Nat, g: @+c: Fl.
     case Fa.Flat{+c, _, _}:
       Fk.with.any(z => Needs(z, m, n), c, f, {==}, g(c))
 
-def or.of.needs(r: Fa.Flat, +c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -m: Nat, -n: Nat, g: @+c: Fl.Code -> @+d: Fl.Code -> Needs(f(c, d), m, n)) -> Flat.needs(Fa.Flat.or.of(r, c, f), m, n):
-  match r:
-    case Fa.Flat{+d, _, _}:
-      Fk.or.any(z => Needs(z, m, n), c, d, f, {==}, g(c, d))
-
 def or.needs(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -m: Nat, -n: Nat, g: @+c: Fl.Code -> @+d: Fl.Code -> Needs(f(c, d), m, n)) -> Flat.needs(Fa.Flat.or(r, next, f), m, n):
   match r:
     case Fa.Flat{+c, +bs, +u}:
-      or.of.needs(next(bs, u), c, f, m, n, g)
-
-def split.needs(b: Bool, -q: Bool, +m: Nat, -d: Fl.Code) -> Needs(Fa.Split.code.if(b, q, Fl.Atom.loc{m}, d), m, 5n):
-  match b:
-    case True{}:
-      K.eq.refl(m)
-    case False{}:
-      K.eq.refl(m)
+      {\{Fa.Flat: +d2 => _ => _ => Fk.or.any(z => Needs(z, m, n), c, d2, f, {==}, g(c, d2)); \{}} : @r2: Fa.Flat -> Flat.needs(Fa.Flat.or.of(r2, c, f), m, n)}(next(bs, u))
 
 def near(a: Fa.Sym, b: Fa.Sym, c: Fa.Sym) -> Fa.Env():
   Fa.Env.push(Fa.Env.push(Fa.Env.push(Lv.Levels.none(Fa.Sym), a), b), c)
@@ -488,7 +398,7 @@ def takes.needs(d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +a: Fa.Sym, +b: 
     case Cd.Code.stuck{}:
       {==}
     case Cd.Code.split{+q, Cd.Atom.loc{3n}, +d2}:
-      with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(2n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 2n+n, bs, u), d3 => Fa.Split.code(q, Fl.Atom.loc{m}, n, d3), m, 5n, +c2 => split.needs(Fa.Code.needs_pair(c2, n, 8n), q, m, c2))
+      with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(2n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 2n+n, bs, u), d3 => Fa.Split.code(q, Fl.Atom.loc{m}, n, d3), m, 5n, +c2 => By.bool(Fa.Code.needs_pair(c2, n, 8n), b2 => Needs(Fa.Split.code.if(b2, q, Fl.Atom.loc{m}, c2), m, 5n), K.eq.refl(m), K.eq.refl(m)))
     case Cd.Code.unpair{Cd.Atom.loc{3n}, +d2}:
       with.needs(Fa.Code.flat(d2, Fa.Place{h, ns}, Fa.Env.levels(3n, n, Fa.Env.push(Fa.Env.push(near(a, b, c), loc(m)), t)), 3n+n, bs, u), d3 => Fl.Code.unpair{Fl.Atom.loc{m}, d3}, m, 5n, +c2 => K.eq.refl(m))
     case Cd.Code.case{Cd.Atom.loc{3n}, +k, +l, +d2, +d3}:
@@ -678,25 +588,6 @@ def split.le(b: Bool, -q: Bool, -a: Fl.Atom, +d: Fl.Code, +k: Nat, h: {Nat.is_le
     case False{}:
       h
 
-def split3.rm(+q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa.Env(), +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
-  b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) ->
-  Rm(Fa.Code.flat(Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}}, Fa.Place{h, ns}, env, n, bs, u), Nat.add(38n, k), most):
-  +o = {Fa.Place{h, ns} : Fa.Place}
-  +e1 = Fa.Env.levels(2n, n, env)
-  +e2 = Fa.Env.push(e1, Fa.Sym.list{2n+n, Fa.Env.sym(e1, x1), Fa.Env.sym(e1, y1)})
-  +e3 = Fa.Env.push(e2, Fa.Sym.list{3n+n, Fa.Env.sym(e2, x2), Fa.Env.sym(e2, y2)})
-  +e4 = Fa.Env.push(e3, Fa.Sym.list{4n+n, Fa.Env.sym(e3, a5), Fa.Env.sym(e3, a8)})
-  +c3 = {Cd.Code.con{a5, a8, Cut(x, a9, y, d)} : Cd.Code}
-  +c2 = {Cd.Code.con{x2, y2, c3} : Cd.Code}
-  +c1 = {Cd.Code.con{x1, y1, c2} : Cd.Code}
-  Fk.apart.any(z => Rm(z, Nat.add(38n, k), most), Fa.Atom.flat(env, a3), bs, u, z => Fa.Flat.with(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(env, a3), n, d2)), ({==}, b),
-    with.rm(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(env, a3), n, d2), Nat.add(6n, k), Nat.add(38n, k), most,
-      with.rm(Fa.Code.flat(c2, o, e2, 3n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e1, x1), Fa.Atom.flat(e1, y1)}, d2}, Nat.add(4n, k), Nat.add(6n, k), most,
-        with.rm(Fa.Code.flat(c3, o, e3, 4n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e2, x2), Fa.Atom.flat(e2, y2)}, d2}, Nat.add(2n, k), Nat.add(4n, k), most,
-          with.rm(Fa.Code.flat(Cut(x, a9, y, d), o, e4, 5n+n, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e3, a5), Fa.Atom.flat(e3, a8)}, d2}, k, Nat.add(2n, k), most,
-            ih(Fa.Env.sym(e4, x), Fa.Env.sym(e4, a9), Fa.Env.sym(e4, y), 5n+n), +c => w => w), +c => w => w), +c => w => w),
-      +c => w => split.le(Fa.Code.needs_pair(c, n, 8n), q, Fa.Atom.flat(env, a3), c, Nat.add(6n, k), w)))
-
 # the same when d needs a pair in the first component of the head s of the list that is open
 def free.core(+q: Bool, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +s: Fa.Sym, +t: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
   b: Lows(bs, most), f: Ok(C.Code.is_front(d)), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) ->
@@ -710,25 +601,13 @@ def free.core(+q: Bool, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, 
   +r = Fa.Code.flat(d, o, near(Fa.Env.sym(e4, x), Fa.Sym.list{4n+n, loc(n), Fa.Env.sym(e3, a8)}, Fa.Env.sym(e4, y)), 5n+n, bs, u)
   +c1 = {Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{Cd.Atom.loc{5n}, a8, Cut(x, Cd.Atom.loc{9n}, y, d)}}} : Cd.Code}
   Fk.apart.any(z => Rm(z, Nat.add(6n, k), most), Fa.Sym.at(s), bs, u, z => Fa.Flat.with(Fa.Code.flat(c1, o, e1, 2n+n, bs, u), d2 => Fa.Split.code(q, Fa.Sym.at(s), n, d2)), (K.le.of_zero(Nat.add(6n, k)), b),
-    twin.flat(r, q, Fa.Sym.at(s), n, Fa.Atom.flat(e1, x1), Fa.Atom.flat(e1, y1), Fa.Atom.flat(e2, x2), Fa.Atom.flat(e2, y2), Fl.Atom.loc{n}, Fa.Atom.flat(e3, a8), k, most,
-      front.needs(d, h, ns, Fa.Env.sym(e4, x), 4n+n, n, Fa.Env.sym(e3, a8), Fa.Env.sym(e4, y), 5n+n, bs, u, f), ih(Fa.Env.sym(e4, x), Fa.Sym.list{4n+n, loc(n), Fa.Env.sym(e3, a8)}, Fa.Env.sym(e4, y), 5n+n)))
+    {\{Fa.Flat: +c => _ => _ => h2 => \{Tuple: i => j => (twin.code(c, q, Fa.Sym.at(s), n, Fa.Atom.flat(e1, x1), Fa.Atom.flat(e1, y1), Fa.Atom.flat(e2, x2), Fa.Atom.flat(e2, y2), Fl.Atom.loc{n}, Fa.Atom.flat(e3, a8), k, h2, i), j); \{}}; \{}} : @r2: Fa.Flat -> @h2: Flat.needs(r2, n, 5n) -> @w2: Rm(r2, k, most) -> Rm(Fa.Flat.with(Fa.Flat.with(Fa.Flat.with(Fa.Flat.with(r2, d4 => Fl.Code.op{Fl.Op.con{Fl.Atom.loc{n}, Fa.Atom.flat(e3, a8)}, d4}), d4 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e2, x2), Fa.Atom.flat(e2, y2)}, d4}), d4 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e1, x1), Fa.Atom.flat(e1, y1)}, d4}), d4 => Fa.Split.code(q, Fa.Sym.at(s), n, d4)), Nat.add(6n, k), most)}(r, front.needs(d, h, ns, Fa.Env.sym(e4, x), 4n+n, n, Fa.Env.sym(e3, a8), Fa.Env.sym(e4, y), 5n+n, bs, u, f), ih(Fa.Env.sym(e4, x), Fa.Sym.list{4n+n, loc(n), Fa.Env.sym(e3, a8)}, Fa.Env.sym(e4, y), 5n+n)))
 
 # The same after the list is opened
 # ---------------------------------
 
 def Twin(a1: Cd.Atom, q: Bool, a3: Cd.Atom, x1: Cd.Atom, y1: Cd.Atom, x2: Cd.Atom, y2: Cd.Atom, a5: Cd.Atom, a8: Cd.Atom, x: Cd.Atom, a9: Cd.Atom, y: Cd.Atom, d: Cd.Code) -> Cd.Code:
   Cd.Code.open{a1, Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}}}
-
-def yes.rm(+q: Bool, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
-  b: Lows(bs, most), f: Ok(C.Code.is_front(d)), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) ->
-  Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q, Cd.Atom.loc{3n}, x1, y1, x2, y2, Cd.Atom.loc{5n}, a8, x, Cd.Atom.loc{9n}, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, k), most):
-  match s1:
-    case Fa.Sym.list{+i, +s, +t}:
-      free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, s1, s2, s, t, n, bs, u, k, most, b, f, ih)
-    case Fa.Sym.atom{+a}:
-      +c = {Cd.Code.split{q, Cd.Atom.loc{3n}, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{Cd.Atom.loc{5n}, a8, Cut(x, Cd.Atom.loc{9n}, y, d)}}}} : Cd.Code}
-      with.rm(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(s0, s1, s2), loc(n)), loc(1n+n)), 2n+n, bs, u), d2 => Fl.Code.open{a, d2}, Nat.add(6n, k), Nat.add(6n, k), most,
-        free.core(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, s1, s2, loc(n), loc(1n+n), 2n+n, bs, u, k, most, b, f, ih), +c => w => w)
 
 def loc.eq(a: Cd.Atom, +i: Nat, h: Ok(C.Atom.is_loc(a, i))) -> {a == Cd.Atom.loc{i} : Cd.Atom}:
   match a:
@@ -752,28 +631,7 @@ def no.rm(+a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2:
   +c = {Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{a5, a8, Cut(x, a9, y, d)}}}} : Cd.Code}
   +e = near(s0, s1, s2)
   open.rm(Fa.Env.sym(e, a1), n, s => t => n2 => Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(e, s), t), n2, bs, u), Nat.add(38n, k), most,
-    +s => +t => +n2 => split3.rm(q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d, h, ns, Fa.Env.push(Fa.Env.push(e, s), t), n2, bs, u, k, most, b, ih))
-
-def twin.rm(v: Bool, +a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1: Cd.Atom, +x2: Cd.Atom, +y2: Cd.Atom, +a5: Cd.Atom, +a8: Cd.Atom, +x: Cd.Atom, +a9: Cd.Atom, +y: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +s0: Fa.Sym, +s1: Fa.Sym, +s2: Fa.Sym, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +k: Nat, +most: Nat,
-  +e: {(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d)) == v : Bool}, +b: Lows(bs, most), ih: @+t0: Fa.Sym -> @+t1: Fa.Sym -> @+t2: Fa.Sym -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, near(t0, t1, t2), m, bs, u), k, most)) ->
-  Rm(Fa.Code.flat(Twin(a1, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(C.Twin.cost(v), k), most):
-  match v:
-    case True{}:
-      +p1 = C.Atom.is_loc(a1, 1n)
-      +p3 = Bool.and(p1, C.Atom.is_loc(a3, 3n))
-      +p5 = Bool.and(p3, C.Atom.is_loc(a5, 5n))
-      +p9 = Bool.and(p5, C.Atom.is_loc(a9, 9n))
-      +f = K.and.r(p9, C.Code.is_front(d), e)
-      +e9 = K.and.l(p9, C.Code.is_front(d), e)
-      +e5 = K.and.l(p5, C.Atom.is_loc(a9, 9n), e9)
-      +e3 = K.and.l(p3, C.Atom.is_loc(a5, 5n), e5)
-      %Equal.sym(Cd.Atom, a1, Cd.Atom.loc{1n}, loc.eq(a1, 1n, K.and.l(p1, C.Atom.is_loc(a3, 3n), e3))) : Rm(Fa.Code.flat(Twin(_, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, k), most)
-      %Equal.sym(Cd.Atom, a3, Cd.Atom.loc{3n}, loc.eq(a3, 3n, K.and.r(p1, C.Atom.is_loc(a3, 3n), e3))) : Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q, _, x1, y1, x2, y2, a5, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, k), most)
-      %Equal.sym(Cd.Atom, a5, Cd.Atom.loc{5n}, loc.eq(a5, 5n, K.and.r(p3, C.Atom.is_loc(a5, 5n), e5))) : Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q, Cd.Atom.loc{3n}, x1, y1, x2, y2, _, a8, x, a9, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, k), most)
-      %Equal.sym(Cd.Atom, a9, Cd.Atom.loc{9n}, loc.eq(a9, 9n, K.and.r(p5, C.Atom.is_loc(a9, 9n), e9))) : Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q, Cd.Atom.loc{3n}, x1, y1, x2, y2, Cd.Atom.loc{5n}, a8, x, _, y, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, k), most)
-      yes.rm(q, x1, y1, x2, y2, a8, x, y, d, h, ns, s0, s1, s2, n, bs, u, k, most, b, f, ih)
-    case False{}:
-      no.rm(a1, q, a3, x1, y1, x2, y2, a5, a8, x, a9, y, d, h, ns, s0, s1, s2, n, bs, u, k, most, b, ih)
+    +s => +t => +n2 => (+o = {Fa.Place{h, ns} : Fa.Place}; +e1 = Fa.Env.levels(2n, n2, Fa.Env.push(Fa.Env.push(e, s), t)); +e2 = Fa.Env.push(e1, Fa.Sym.list{2n+n2, Fa.Env.sym(e1, x1), Fa.Env.sym(e1, y1)}); +e3 = Fa.Env.push(e2, Fa.Sym.list{3n+n2, Fa.Env.sym(e2, x2), Fa.Env.sym(e2, y2)}); +e4 = Fa.Env.push(e3, Fa.Sym.list{4n+n2, Fa.Env.sym(e3, a5), Fa.Env.sym(e3, a8)}); +c3 = {Cd.Code.con{a5, a8, Cut(x, a9, y, d)} : Cd.Code}; +c2 = {Cd.Code.con{x2, y2, c3} : Cd.Code}; +c1 = {Cd.Code.con{x1, y1, c2} : Cd.Code}; Fk.apart.any(z => Rm(z, Nat.add(38n, k), most), Fa.Atom.flat(Fa.Env.push(Fa.Env.push(e, s), t), a3), bs, u, z => Fa.Flat.with(Fa.Code.flat(c1, o, e1, 2n+n2, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(Fa.Env.push(Fa.Env.push(e, s), t), a3), n2, d2)), ({==}, b), with.rm(Fa.Code.flat(c1, o, e1, 2n+n2, bs, u), d2 => Fa.Split.code(q, Fa.Atom.flat(Fa.Env.push(Fa.Env.push(e, s), t), a3), n2, d2), Nat.add(6n, k), Nat.add(38n, k), most, with.rm(Fa.Code.flat(c2, o, e2, 3n+n2, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e1, x1), Fa.Atom.flat(e1, y1)}, d2}, Nat.add(4n, k), Nat.add(6n, k), most, with.rm(Fa.Code.flat(c3, o, e3, 4n+n2, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e2, x2), Fa.Atom.flat(e2, y2)}, d2}, Nat.add(2n, k), Nat.add(4n, k), most, with.rm(Fa.Code.flat(Cut(x, a9, y, d), o, e4, 5n+n2, bs, u), d2 => Fl.Code.op{Fl.Op.con{Fa.Atom.flat(e3, a5), Fa.Atom.flat(e3, a8)}, d2}, k, Nat.add(2n, k), most, ih(Fa.Env.sym(e4, x), Fa.Env.sym(e4, a9), Fa.Env.sym(e4, y), 5n+n2), +c4 => w => w), +c4 => w => w), +c4 => w => w), +c4 => w => split.le(Fa.Code.needs_pair(c4, n2, 8n), q, Fa.Atom.flat(Fa.Env.push(Fa.Env.push(e, s), t), a3), c4, Nat.add(6n, k), w)))))
 
 # Codes
 # -----
@@ -1046,7 +904,7 @@ def other(+a: Cd.Atom, +d: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +env: Fa
   ih: @+env2: Fa.Env() -> @+m: Nat -> Rm(Fa.Code.flat(d, Fa.Place{h, ns}, env2, m, bs, u), k, most)) -> Rm(Fa.Code.flat(Cd.Code.open{a, d}, Fa.Place{h, ns}, env, n, bs, u), k, most):
   open.rm(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), k, most, +s => +t => +n2 => ih(Fa.Env.push(Fa.Env.push(env, s), t), n2))
 
-def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, l: Under(c, most), +b: Lows(bs, most)) ->
+def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +bs: List<&2, Fl.Block>, +u: Nat, +most: Nat, +l: Under(c, most), +b: Lows(bs, most)) ->
   Rm(Fa.Code.flat(c, Fa.Place{h, ns}, View.env(v), n, bs, u), C.Code.cost(c, View.is_near(v)), most):
   match c v:
     case Cd.Code.ret{_} _:
@@ -1071,22 +929,19 @@ def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +
     case Cd.Code.call{+k, +as} +w:
       +xs = Fa.Atoms.flat(View.env(w), as)
       (%atoms.length(View.env(w), as) : {Nat.is_le(Fl.Code.room(Fa.Call.code(Fa.Atoms.fit(Fa.Place.args(Fa.Place{h, ns}, k), xs), k, xs, n)), Nat.double(_)) == True{} : Bool}
-        call.rm(Fa.Atoms.fit(Fa.Place.args(Fa.Place{h, ns}, k), xs), k, xs, n), b)
+        By.maybe(List<&2, Fl.Atom>, Fa.Atoms.fit(Fa.Place.args(Fa.Place{h, ns}, k), xs), xs2 => {Nat.is_le(Fl.Code.room(Fa.Call.code(xs2, k, xs, n)), Nat.double(List.length(&2, Fl.Atom, xs))) == True{} : Bool}, (+d3 = Nat.double(List.length(&2, Fl.Atom, xs)); %Equal.sym(Nat, Fl.Code.room(Fa.Atoms.list(xs, n, p => m2 => Fl.Code.jump{Nt.Fn.tree(k), [p]})), Nat.add(d3, 0n), list.room(xs, n, p => m2 => Fl.Code.jump{Nt.Fn.tree(k), [p]}, 0n, +p => +m2 => {==})) : {Nat.is_le(_, d3) == True{} : Bool}; %Equal.sym(Nat, Nat.add(d3, 0n), d3, K.add.zero(d3)) : {Nat.is_le(_, d3) == True{} : Bool}; K.le.refl(d3)), _ => K.le.of_zero(Nat.double(List.length(&2, Fl.Atom, xs)))), b)
     case Cd.Code.push{+f, +as, +d} +w:
       (y, l2) = l
       (lf, ld) = l2
-      push.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(w), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm(f, h, ns, View.any{Fa.Env.of(as2)}, n2, bs, u, most, lf, b), +bs2 => +u2 => z => flat.rm(d, h, ns, View.any{View.env(w)}, n, bs2, u2, most, ld, z))
+      {\{Fa.Caps: +as3 => +env2 => h2 => (+i2 = h2; +j2 = List.length(&2, Fl.Atom, as3); +n3 = Nat.add(1n, j2); block.rm(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env2), n3, bs, u), Fa.Place{h, ns}, Fl.Way.frame{}, n3, f3 => bs3 => u3 => Fa.Flat.with(Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs3, u3), c3 => Fl.Code.push{f3, as3, c3}), C.Code.cost(f, False{}), Nat.add(2n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most, flat.rm(f, h, ns, View.any{Fa.Env.of(env2)}, n3, bs, u, most, lf, b), y, +f3 => +bs3 => +u3 => z6 => with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs3, u3), c3 => Fl.Code.push{f3, as3, c3}, C.Code.cost(d, False{}), Nat.add(2n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most, flat.rm(d, h, ns, View.any{View.env(w)}, n, bs3, u3, most, ld, z6), +c3 => w2 => le.sum(2n+j2, 2n+List.length(&2, Cd.Atom, as), Fl.Code.room(c3), C.Code.cost(d, False{}), i2, w2)))); \{}} : @r2: Fa.Caps -> @h2: Caps.few(r2, List.length(&2, Cd.Atom, as)) -> Rm(Fa.Flat.push(r2, Fa.Place{h, ns}, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => Fa.Code.flat(d, Fa.Place{h, ns}, View.env(w), n, bs2, u2)), Nat.add(2n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most)}(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 1n, [Fl.Atom.loc{0n}]), caps.of(View.env(w), as, 1n, [Fl.Atom.loc{0n}]))
     case Cd.Code.clo{+q, +f, +as, +d} +w:
       (y, l2) = l
       (lf, ld) = l2
-      clo.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 1n, [Fl.Atom.loc{0n}]), Fa.Place{h, ns}, q, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(w), as, 1n, [Fl.Atom.loc{0n}]), y, +as2 => +n2 => flat.rm(f, h, ns, View.any{Fa.Env.of(as2)}, n2, bs, u, most, lf, b), +bs2 => +u2 => +z => +a => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.atom{a})}, n2, bs2, u2, most, ld, z))
+      {\{Fa.Caps: +as4 => +env3 => h3 => (+i3 = h3; +j3 = Nat.add(1n, List.length(&2, Fl.Atom, as4)); block.rm(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env3), j3, bs, u), Fa.Place{h, ns}, Fl.Way.fun{q}, j3, +f4 => bs4 => u4 => Fa.Flat.hold(as4, Fl.Val.fun{f4, Fl.Val.nil{}}, Fl.Op.fun{f4, as4}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs4, u4))), C.Code.cost(f, False{}), Nat.add(1n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most, flat.rm(f, h, ns, View.any{Fa.Env.of(env3)}, j3, bs, u, most, lf, b), y, +f4 => +bs4 => +u4 => z7 => hold.rm(as4, Fl.Val.fun{f4, Fl.Val.nil{}}, Fl.Op.fun{f4, as4}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs4, u4)), 1n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{}), most, i3, (+a => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.atom{a})}, n2, bs4, u4, most, ld, z7))))); \{}} : @r3: Fa.Caps -> @h3: Caps.few(r3, List.length(&2, Cd.Atom, as)) -> Rm(Fa.Flat.clo(r3, Fa.Place{h, ns}, q, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs2, u2)), Nat.add(1n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most)}(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 1n, [Fl.Atom.loc{0n}]), caps.of(View.env(w), as, 1n, [Fl.Atom.loc{0n}]))
     case Cd.Code.exp{+f, +as, +d} +w:
       (y, l2) = l
       (lf, ld) = l2
-      exp.rm(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 0n, Nil{}), Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs2, u2), List.length(&2, Cd.Atom, as), C.Code.cost(f, False{}), C.Code.cost(d, False{}), most,
-        caps.of(View.env(w), as, 0n, Nil{}), y, +as2 => +n2 => flat.rm(f, h, ns, View.any{Fa.Env.of(as2)}, n2, bs, u, most, lf, b), +bs2 => +u2 => +z => +a => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.atom{a})}, n2, bs2, u2, most, ld, z))
+      {\{Fa.Caps: +as5 => +env4 => h4 => (+i4 = h4; +j4 = List.length(&2, Fl.Atom, as5); block.rm(Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(env4), j4, bs, u), Fa.Place{h, ns}, Fl.Way.exp{}, j4, +f5 => bs5 => u5 => Fa.Flat.hold(as5, Fl.Val.exp{f5, Fl.Val.nil{}}, Fl.Op.exp{f5, as5}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs5, u5))), C.Code.cost(f, False{}), Nat.add(1n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most, flat.rm(f, h, ns, View.any{Fa.Env.of(env4)}, j4, bs, u, most, lf, b), y, +f5 => +bs5 => +u5 => z8 => hold.rm(as5, Fl.Val.exp{f5, Fl.Val.nil{}}, Fl.Op.exp{f5, as5}, n, (a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs5, u5)), 1n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{}), most, i4, (+a => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(View.env(w), Fa.Sym.atom{a})}, n2, bs5, u5, most, ld, z8))))); \{}} : @r4: Fa.Caps -> @h4: Caps.few(r4, List.length(&2, Cd.Atom, as)) -> Rm(Fa.Flat.exp(r4, Fa.Place{h, ns}, n, as2 => n2 => Fa.Code.flat(f, Fa.Place{h, ns}, Fa.Env.of(as2), n2, bs, u), bs2 => u2 => a => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(View.env(w), Fa.Sym.atom{a}), n2, bs2, u2)), Nat.add(1n+List.length(&2, Cd.Atom, as), C.Code.cost(d, False{})), most)}(Fa.Caps.of(Fa.Atoms.flat(View.env(w), as), 0n, Nil{}), caps.of(View.env(w), as, 0n, Nil{}))
     case Cd.Code.tup{+q, +a, +a2, +d} +w:
       with.rm(Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.level(View.env(w), n), 1n+n, bs, u), d2 => Fl.Code.op{Fl.Op.tup{q, Fa.Atom.flat(View.env(w), a), Fa.Atom.flat(View.env(w), a2)}, d2}, C.Code.cost(d, False{}), 2n+C.Code.cost(d, False{}), most, flat.rm(d, h, ns, View.any{Fa.Env.level(View.env(w), n)}, 1n+n, bs, u, most, l, b), +c2 => x => x)
     case Cd.Code.con{+a, +a2, +d} +w:
@@ -1157,8 +1012,7 @@ def flat.rm(c: Cd.Code, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +v: View, +n: Nat, +
       open.rm(Fa.Env.sym(env, a), n, s => t => n2 => Fa.Code.flat(d, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(env, s), t), n2, bs, u), C.Code.cost(d, False{}), most,
         +s => +t => +n2 => flat.rm(d, h, ns, View.any{Fa.Env.push(Fa.Env.push(env, s), t)}, n2, bs, u, most, l, b))
     case Cd.Code.open{+a1, Cd.Code.split{+q1, +a3, Cd.Code.con{+x1, +y1, Cd.Code.con{+x2, +y2, Cd.Code.con{+a5, +a8, Cd.Code.cut{Con{+z1, Con{+a9, Con{+z3, Nil{}}}}, +d}}}}}} View.near{+s0, +s1, +s2}:
-      twin.rm(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d), a1, q1, a3, x1, y1, x2, y2, a5, a8, z1, a9, z3, d, h, ns, s0, s1, s2, n, bs, u, C.Code.cost(d, True{}), most, {==}, b,
-        +t0 => +t1 => +t2 => +m => flat.rm(d, h, ns, View.near{t0, t1, t2}, m, bs, u, most, l, b))
+      By.bool(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d), v3 => @+e: {(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d)) == v3 : Bool} -> Rm(Fa.Code.flat(Twin(a1, q1, a3, x1, y1, x2, y2, a5, a8, z1, a9, z3, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(C.Twin.cost(v3), C.Code.cost(d, True{})), most), +e => (+p1 = C.Atom.is_loc(a1, 1n); +p3 = Bool.and(p1, C.Atom.is_loc(a3, 3n)); +p5 = Bool.and(p3, C.Atom.is_loc(a5, 5n)); +p9 = Bool.and(p5, C.Atom.is_loc(a9, 9n)); +f2 = K.and.r(p9, C.Code.is_front(d), e); +e9 = K.and.l(p9, C.Code.is_front(d), e); +e5 = K.and.l(p5, C.Atom.is_loc(a9, 9n), e9); +e3 = K.and.l(p3, C.Atom.is_loc(a5, 5n), e5); %Equal.sym(Cd.Atom, a1, Cd.Atom.loc{1n}, loc.eq(a1, 1n, K.and.l(p1, C.Atom.is_loc(a3, 3n), e3))) : Rm(Fa.Code.flat(Twin(_, q1, a3, x1, y1, x2, y2, a5, a8, z1, a9, z3, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, C.Code.cost(d, True{})), most); %Equal.sym(Cd.Atom, a3, Cd.Atom.loc{3n}, loc.eq(a3, 3n, K.and.r(p1, C.Atom.is_loc(a3, 3n), e3))) : Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q1, _, x1, y1, x2, y2, a5, a8, z1, a9, z3, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, C.Code.cost(d, True{})), most); %Equal.sym(Cd.Atom, a5, Cd.Atom.loc{5n}, loc.eq(a5, 5n, K.and.r(p3, C.Atom.is_loc(a5, 5n), e5))) : Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q1, Cd.Atom.loc{3n}, x1, y1, x2, y2, _, a8, z1, a9, z3, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, C.Code.cost(d, True{})), most); %Equal.sym(Cd.Atom, a9, Cd.Atom.loc{9n}, loc.eq(a9, 9n, K.and.r(p5, C.Atom.is_loc(a9, 9n), e9))) : Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q1, Cd.Atom.loc{3n}, x1, y1, x2, y2, Cd.Atom.loc{5n}, a8, z1, _, z3, d), Fa.Place{h, ns}, near(s0, s1, s2), n, bs, u), Nat.add(6n, C.Code.cost(d, True{})), most); {\{Fa.Sym.list: +i5 => +s3 => +t3 => free.core(q1, x1, y1, x2, y2, a8, z1, z3, d, h, ns, s0, Fa.Sym.list{i5, s3, t3}, s2, s3, t3, n, bs, u, C.Code.cost(d, True{}), most, b, f2, +t0 => +t1 => +t2 => +m => flat.rm(d, h, ns, View.near{t0, t1, t2}, m, bs, u, most, l, b)); \{Fa.Sym.atom: +a4 => (+c4 = {Cd.Code.split{q1, Cd.Atom.loc{3n}, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, Cd.Code.con{Cd.Atom.loc{5n}, a8, Cut(z1, Cd.Atom.loc{9n}, z3, d)}}}} : Cd.Code}; with.rm(Fa.Code.flat(c4, Fa.Place{h, ns}, Fa.Env.push(Fa.Env.push(near(s0, Fa.Sym.atom{a4}, s2), loc(n)), loc(1n+n)), 2n+n, bs, u), d22 => Fl.Code.open{a4, d22}, Nat.add(6n, C.Code.cost(d, True{})), Nat.add(6n, C.Code.cost(d, True{})), most, free.core(q1, x1, y1, x2, y2, a8, z1, z3, d, h, ns, s0, Fa.Sym.atom{a4}, s2, loc(n), loc(1n+n), 2n+n, bs, u, C.Code.cost(d, True{}), most, b, f2, +t0 => +t1 => +t2 => +m => flat.rm(d, h, ns, View.near{t0, t1, t2}, m, bs, u, most, l, b)), +c4 => w3 => w3)); \{}}} : @s12: Fa.Sym -> Rm(Fa.Code.flat(Twin(Cd.Atom.loc{1n}, q1, Cd.Atom.loc{3n}, x1, y1, x2, y2, Cd.Atom.loc{5n}, a8, z1, Cd.Atom.loc{9n}, z3, d), Fa.Place{h, ns}, near(s0, s12, s2), n, bs, u), Nat.add(6n, C.Code.cost(d, True{})), most)}(s1)), +e => no.rm(a1, q1, a3, x1, y1, x2, y2, a5, a8, z1, a9, z3, d, h, ns, s0, s1, s2, n, bs, u, C.Code.cost(d, True{}), most, b, +t0 => +t1 => +t2 => +m => flat.rm(d, h, ns, View.near{t0, t1, t2}, m, bs, u, most, l, b)))({==})
     case Cd.Code.open{+a, Cd.Code.ret{+za}} View.near{+s0, +s1, +s2}:
       other(a, Cd.Code.ret{za}, h, ns, near(s0, s1, s2), n, bs, u, C.Code.cost(Cd.Code.ret{za}, False{}), most, +env => +n2 => flat.rm(Cd.Code.ret{za}, h, ns, View.any{env}, n2, bs, u, most, l, b))
     case Cd.Code.open{+a, Cd.Code.lit{+zv}} View.near{+s0, +s1, +s2}:

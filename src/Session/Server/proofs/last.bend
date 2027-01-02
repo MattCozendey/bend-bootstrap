@@ -52,36 +52,17 @@ def cut.on(k: Sv.Cut, +st: En.Engine, +rev: U32) -> Yes(Goes.on(Sv.Server.cut(k,
     case Sv.Cut{_, Con{_, _}}:
       {==}
 
-def compiled.on(c: En.Compiled, +ps: P.Patches(), +rev: U32) -> Yes(Goes.on(Sv.Server.compiled(c, ps, rev))):
-  match c:
-    case En.Compiled{+qs, +st, _}:
-      cut.on(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st, rev)
-
-def load.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) -> Yes(Goes.on(Sv.Server.load(b, st, rev, ps))):
-  match b:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
-def upsert.on(b: Maybe<Sp.Book()>, +st: En.Engine, +rev: U32, +ps: P.Patches()) -> Yes(Goes.on(Sv.Server.upsert(b, st, rev, ps))):
-  match b:
-    case Some{_}:
-      {==}
-    case None{}:
-      {==}
-
 # FACT: only a halt ends the session
 def step.on(sv: Sv.Server, c: Sv.Cmd, no: {Sp.Cmd.is_halt(c) == False{} : Bool}) -> Yes(Goes.on(Sv.Server.step(sv, c))):
   match sv c:
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.load{+p}:
-      load.on(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+      {\{Some: _ => {==}; \{None: {==}; \{}}} : @b2: Maybe<Sp.Book()> -> Yes(Goes.on(Sv.Server.load(b2, st, rev, ps)))}(Sh.Read.share(Bk.Book.read(p)))
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.upsert{+p}:
-      upsert.on(Sh.Read.share(Bk.Book.read(p)), st, rev, ps)
+      {\{Some: _ => {==}; \{None: {==}; \{}}} : @b3: Maybe<Sp.Book()> -> Yes(Goes.on(Sv.Server.upsert(b3, st, rev, ps)))}(Sh.Read.share(Bk.Book.read(p)))
     case Sv.Server{_, _, _} Sv.Cmd.remove{_}:
       {==}
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.compile{}:
-      compiled.on(En.Engine.compile(st), ps, rev)
+      {\{En.Compiled: +qs => +st2 => _ => cut.on(Sv.Patches.cut(List.append(&2, Lk.Patch, ps, qs), Sv.Reply.room(), Nil{}), st2, rev); \{}} : @c2: En.Compiled -> Yes(Goes.on(Sv.Server.compiled(c2, ps, rev)))}(En.Engine.compile(st))
     case Sv.Server{+st, +rev, +ps} Sv.Cmd.next{}:
       cut.on(Sv.Patches.cut(ps, Sv.Reply.room(), Nil{}), st, rev)
     case Sv.Server{_, _, _} Sv.Cmd.log{_, _}:
@@ -139,14 +120,6 @@ def run.done(xs: A.List.of(), +qs: A.List.of(), +t: Nat, +sv: Sv.Server, +more: 
       %Equal.sym(A.List.of(), A.Turn.rest(tn, ys, m), A.Answers(ys, m, Turn.server(tn, sv)), rest.on(tn, ys, m, sv, step.on(sv, k, A.or.no.l(Sp.Cmd.is_halt(k), Sp.Requests.have_halt(rest), on)))) : Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), _}))
       done.con(ys, m, Turn.server(tn, sv), C.Turn.bytes(tn), some.app(rest, qs, more), run.done(rest, qs, t, Turn.server(tn, sv), more, A.or.no.r(Sp.Cmd.is_halt(k), Sp.Requests.have_halt(rest), on), d))
 
-# FACT: a server that takes more requests answers these the same
-def more.if(t: Sv.Turn, +qs: A.List.of(), +a: Nat, +b: Nat, go: @+sv: Sv.Server -> {A.Answers(qs, a, sv) == A.Answers(qs, b, sv) : A.List.of()}) -> {A.Turn.rest(t, qs, a) == A.Turn.rest(t, qs, b) : A.List.of()}:
-  match t:
-    case Sv.Turn.halt{_}:
-      {==}
-    case Sv.Turn.do{_, +sv}:
-      go(sv)
-
 def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sv.Server) -> {A.Answers(qs, Nat.add(Len(qs), t), sv) == A.Answers(qs, Nat.add(Len(qs), u), sv) : A.List.of()}:
   match qs:
     case Nil{}:
@@ -157,7 +130,7 @@ def more.same(qs: A.List.of(), +t: Nat, +u: Nat, +sv: Sv.Server) -> {A.Answers(q
       +b = Nat.add(Len(rest), u)
       %Equal.sym(A.List.of(), A.Answers(qs, 1n+a, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)}, A.answers.step(q, rest, a, sv)) : {_ == A.Answers(qs, 1n+b, sv) : A.List.of()}
       %Equal.sym(A.List.of(), A.Answers(qs, 1n+b, sv), Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, b)}, A.answers.step(q, rest, b, sv)) : {Con{C.Turn.bytes(tn), A.Turn.rest(tn, rest, a)} == _ : A.List.of()}
-      Equal.cong(A.List.of(), A.List.of(), x => Con{C.Turn.bytes(tn), x}, A.Turn.rest(tn, rest, a), A.Turn.rest(tn, rest, b), more.if(tn, rest, a, b, sw => more.same(rest, t, u, sw)))
+      Equal.cong(A.List.of(), A.List.of(), x => Con{C.Turn.bytes(tn), x}, A.Turn.rest(tn, rest, a), A.Turn.rest(tn, rest, b), {\{Sv.Turn.halt: _ => {==}; \{Sv.Turn.do: _ => +sv2 => more.same(rest, t, u, sv2); \{}}} : @t2: Sv.Turn -> {A.Turn.rest(t2, rest, a) == A.Turn.rest(t2, rest, b) : A.List.of()}}(tn))
 
 # Parts
 # -----
@@ -207,19 +180,16 @@ def cut.server(k: Sv.Cut, +st: En.Engine, +rev: U32, +qs: A.List.of(), +m: Nat) 
 def Nexts(m: Nat) -> A.List.of():
   List.replicate(Sp.Bytes(), m, Sp.Next())
 
-def none.end(ps: P.Patches(), +l: Sp.Bytes(), h: Yes(Nat.is_le(Count(ps), 0n)), z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) -> Yes(Sp.Reply.is_last(l)):
-  match ps:
-    case Nil{}:
-      z
-    case Con{_, _}:
-      K.ff(Yes(Sp.Reply.is_last(l)), h)
-
 # FACT: as many N as patches wait. l: the reply before them
 def parts.done(m: Nat, +t: Nat, +st: En.Engine, +rev: U32, +ps: P.Patches(), +l: Sp.Bytes(), +h: Yes(Nat.is_le(Count(ps), m)), +z: Yes(Bool.or(Bool.not(C.None.left(ps)), Sp.Reply.is_last(l)))) ->
   Yes(Sp.Replies.are_done(Con{l, A.Answers(Nexts(m), Nat.add(Len(Nexts(m)), t), Sv.Server{st, rev, ps})})):
   match m:
     case 0n:
-      none.end(ps, l, h, z)
+      match ps:
+        case Nil{}:
+          z
+        case Con{_, _}:
+          K.ff(Yes(Sp.Reply.is_last(l)), h)
     case 1n++k:
       +c = Sv.Patches.cut(ps, Sv.Reply.room(), Nil{})
       +tn = Sv.Server.cut(c, st, rev)
@@ -234,36 +204,14 @@ def Behind(ps: P.Patches(), c: En.Compiled) -> P.Patches():
     case En.Compiled{qs, _, _}:
       List.append(&2, Lk.Patch, ps, qs)
 
-def compiled.done(c: En.Compiled, +ps: P.Patches(), +rev: U32, +t: Nat) ->
-  Yes(Sp.Replies.are_done(Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(Count(Behind(ps, c))), Nat.add(Len(Nexts(Count(Behind(ps, c)))), t))})):
-  match c:
-    case En.Compiled{+qs, +st, _}:
-      +as = List.append(&2, Lk.Patch, ps, qs)
-      +k = Sv.Patches.cut(as, Sv.Reply.room(), Nil{})
-      +m = Count(as)
-      +n = Nat.add(Len(Nexts(m)), t)
-      +tn = Sv.Server.cut(k, st, rev)
-      %Equal.sym(A.List.of(), A.Turn.rest(tn, Nexts(m), n), A.Answers(Nexts(m), n, Sv.Server{st, rev, Cut.rest(k)}), cut.server(k, st, rev, Nexts(m), n)) : Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), _}))
-      parts.done(m, t, st, rev, Cut.rest(k), C.Turn.bytes(tn), cut.le(as, Sv.Reply.room(), Nil{}), cut.end(k, st, rev))
-
 # how many N are enough for the server sv
 def More(sv: Sv.Server) -> Nat:
   match sv:
     case Sv.Server{st, _, ps}:
       Count(Behind(ps, En.Engine.compile(st)))
 
-# FACT: C, and then so many N
-def whole.done(sv: Sv.Server, +t: Nat) -> Yes(Sp.Replies.are_done(A.Answers(Con{Sp.Compile(), Nexts(More(sv))}, Nat.add(Len(Con{Sp.Compile(), Nexts(More(sv))}), t), sv))):
-  match sv:
-    case Sv.Server{+st, +rev, +ps}:
-      +c = En.Engine.compile(st)
-      +m = Count(Behind(ps, c))
-      +n = Nat.add(Len(Nexts(m)), t)
-      %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), Nexts(m)}, 1n+n, sv), Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(m), n)}, A.compile.step(Nexts(m), n, st, rev, ps)) : Yes(Sp.Replies.are_done(_))
-      compiled.done(c, ps, rev, t)
-
 # FACT: any requests but a halt, then C and so many N
 def ends(+xs: A.List.of(), +t: Nat, +sv: Sv.Server, +on: {Sp.Requests.have_halt(xs) == False{} : Bool}) ->
   Yes(Sp.Replies.are_done(A.Answers(Sp.Requests.whole(xs, More(Run(xs, sv))), Nat.add(Len(Sp.Requests.whole(xs, More(Run(xs, sv)))), t), sv))):
-  run.done(xs, Con{Sp.Compile(), Nexts(More(Run(xs, sv)))}, t, sv, {==}, on, whole.done(Run(xs, sv), t))
+  run.done(xs, Con{Sp.Compile(), Nexts(More(Run(xs, sv)))}, t, sv, {==}, on, {\{Sv.Server: +st => +rev => +ps => (+c = En.Engine.compile(st); +m = Count(Behind(ps, c)); +n = Nat.add(Len(Nexts(m)), t); %Equal.sym(A.List.of(), A.Answers(Con{Sp.Compile(), Nexts(m)}, 1n+n, Sv.Server{st, rev, ps}), Con{C.Turn.bytes(Sv.Server.compiled(c, ps, rev)), A.Turn.rest(Sv.Server.compiled(c, ps, rev), Nexts(m), n)}, A.compile.step(Nexts(m), n, st, rev, ps)) : Yes(Sp.Replies.are_done(_)); {\{En.Compiled: +qs => +st2 => _ => (+as = List.append(&2, Lk.Patch, ps, qs); +k = Sv.Patches.cut(as, Sv.Reply.room(), Nil{}); +m2 = Count(as); +n2 = Nat.add(Len(Nexts(m2)), t); +tn = Sv.Server.cut(k, st2, rev); %Equal.sym(A.List.of(), A.Turn.rest(tn, Nexts(m2), n2), A.Answers(Nexts(m2), n2, Sv.Server{st2, rev, Cut.rest(k)}), cut.server(k, st2, rev, Nexts(m2), n2)) : Yes(Sp.Replies.are_done(Con{C.Turn.bytes(tn), _})); parts.done(m2, t, st2, rev, Cut.rest(k), C.Turn.bytes(tn), cut.le(as, Sv.Reply.room(), Nil{}), cut.end(k, st2, rev))); \{}} : @c2: En.Compiled -> Yes(Sp.Replies.are_done(Con{C.Turn.bytes(Sv.Server.compiled(c2, ps, rev)), A.Turn.rest(Sv.Server.compiled(c2, ps, rev), Nexts(Count(Behind(ps, c2))), Nat.add(Len(Nexts(Count(Behind(ps, c2)))), t))}))}(c)); \{}} : @sv2: Sv.Server -> Yes(Sp.Replies.are_done(A.Answers(Con{Sp.Compile(), Nexts(More(sv2))}, Nat.add(Len(Con{Sp.Compile(), Nexts(More(sv2))}), t), sv2)))}(Run(xs, sv)))
 

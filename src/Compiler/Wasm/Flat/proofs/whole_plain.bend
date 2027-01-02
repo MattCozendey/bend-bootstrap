@@ -61,18 +61,6 @@ def run.only.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: Fn.Key(), +v
   %Who.code.funs.whole(c) : Fc2.Few(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Cd.Code.whole(c)}}), Fe.Names(v), 1n+_)
   Fd.run(ns, k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Cd.Code.whole(c)}, Fe.Names(v), oc)
 
-def few.run.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: Fn.Key(), +v: Bk.Term, +n: Nat, +hn: {Nat.is_le(21n+Fm.Size(v), n) == True{} : Bool}) ->
-  {Pl.Weight.is_few(Fe.Sides(ns, nt, Nil{}, Cd.Def.whole(Nv.Def.code.of(Nv.Sig.run{}, sg, k, v))), n) == True{} : Bool}:
-  +c = Fe.Body(sg, k, v, Nil{})
-  +w = Cd.Code.whole(Wd.Def.run(sg, k, v))
-  +f = Ff.Code.funs(c)
-  +l = Fm.Len(Fm.Term.names(v, Nil{}))
-  +b = Fe.body(sg, k, v, Nil{})
-  Fe.sum(Fe.Of(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w})), Fe.Of(Nil{}), Fe.Of(Nil{}), n, 1n+f, 0n, 0n, 2n+l, 0n, 0n,
-    Fe.obj(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w}), Fe.Names(v), 1n+f, run.only.whole(sg, ns, k, v)), ({==}, {==}), ({==}, {==}),
-    Fe.run.funs(f, Ft.Cap(v), Fm.Arms(v), Fm.Size(v), n, Fr.good.le(c, Fe.Names(v), Ft.Cap(v), b), Fm.cap(v), hn),
-    Fe.run.labs(l, Fm.Size(v), n, Fm.room(v, Nil{}), hn))
-
 def few.any(fd: Bool, takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: Fn.Key(), +v: Bk.Term, +n: Nat, +hn: {Nat.is_le(21n+Fm.Size(v), n) == True{} : Bool}) ->
   {Pl.Weight.is_few(Fe.Sides(ns, nt, Fc.Def.args(takes, v), Who.Def.with(fd, Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v))), n) == True{} : Bool}:
   match fd:
@@ -87,7 +75,12 @@ def few.any(fd: Bool, takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns:
         case True{} None{}:
           few.fun.whole(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v), n, Fm.args(takes, v), hn)
         case False{} _:
-          few.run.whole(sg, ns, nt, k, v, n, hn)
+          +c = Fe.Body(sg, k, v, Nil{})
+          +w = Cd.Code.whole(Wd.Def.run(sg, k, v))
+          +f = Ff.Code.funs(c)
+          +l = Fm.Len(Fm.Term.names(v, Nil{}))
+          +b = Fe.body(sg, k, v, Nil{})
+          Fe.sum(Fe.Of(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w})), Fe.Of(Nil{}), Fe.Of(Nil{}), n, 1n+f, 0n, 0n, 2n+l, 0n, 0n, Fe.obj(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w}), Fe.Names(v), 1n+f, run.only.whole(sg, ns, k, v)), ({==}, {==}), ({==}, {==}), Fe.run.funs(f, Ft.Cap(v), Fm.Arms(v), Fm.Size(v), n, Fr.good.le(c, Fe.Names(v), Ft.Cap(v), b), Fm.cap(v), hn), Fe.run.labs(l, Fm.Size(v), n, Fm.room(v, Nil{}), hn))
 
 def Total(+fd: Bool, +takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) -> Nat:
   +ds = Fc.Def.args(takes, v)
@@ -109,29 +102,6 @@ def tree.le.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word
   Wd.tree.sum(Bs.Blocks.load(Fa.Flat.blocks(Fa.Code.flat(cw, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Bs.Main.atom(True{})]), Bs.Main.count(True{}), Nil{}, 4n), Nt.Fn.tree(k), Bs.Main.count(True{}), Ws.Fixed.blocks(k))), b, c,
     Bs.count(cw, Who.slim.whole(c0, Sm.def.of(Nv.Sig.fun{1n}, sg, k, v)), True{}, Nt.Home.def{Nt.Side.tree{}, k}, ns, Nt.Fn.tree(k), 4n, Ws.Fixed.blocks(k)),
     Wd.load.fixed(Ws.Fixed.blocks(k), Wd.fixed.once(k), prw.fixed(k)))
-
-def fun.some.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}, +some: {Nat.is_le(1n+List.length(&2, Bool, qs), Te.count(v)) == True{} : Bool}) ->
-  {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, qs}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
-  +l = List.length(&2, Word(8n), k)
-  +t = Pg.Form.size.term(T)
-  +n = Pg.Form.size.term(v)
-  +j = List.length(&2, Bool, qs)
-  +i = Te.count(v)
-  +cw = Cd.Code.whole(Wd.Def.fun(sg, k, v))
-  +d = {Cd.Def.fun{k, dead, cw} : Cd.Def}
-  +a = Wd.Load(Fa.Def.call(ns, Con{dead, qs}, d))
-  +b = Wd.Load(Fa.Def.value(Con{dead, qs}, d))
-  +c = Wd.Load(Fa.Def.tree(nt, d))
-  +m = Wd.Nodes(l, T, v)
-  +q = Nat.add(1372n, Nat.mul(279n, j))
-  +x1 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.small{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
-  +x2 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.mid{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
-  +x3 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.large{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{})
-  +f = By.Fun.cost(2n, x1, x2, x3)
-  +hf = {Wd.some.sum(5000n, {==}, i, j, l, t, n, x1, x2, x3, Wd.fun.main(sg, k, v, True{}, Pc.Size.small{}),
-    Wd.fun.main(sg, k, v, True{}, Pc.Size.mid{}),
-    Wd.fun.main(sg, k, v, True{}, Pc.Size.large{}), some, few, Wd.size.three(T)) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
-  L.le([j, f, m, a, b, c], [L.F{L.P{L.P{L.C{1372n}, L.M{279n, L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.P{L.C{1060n}, L.M{279n, L.V{0n}}}}, L.F{L.V{5n}, L.P{L.V{1n}, L.C{312n}}}], L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.V{2n}, (hf, (prw.sides(ns, k, dead, cw, dead, qs, few), (tree.le.whole(sg, nt, k, v, dead), {==}))))
 
 def fun.none.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, +qs: List<&2, Bool>, +few: {Nat.is_le(List.length(&2, Bool, qs), 18n) == True{} : Bool}, +some: {List.length(&2, Bool, qs) == 0n : Nat}) ->
   {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, qs}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
@@ -156,53 +126,12 @@ def fun.none.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.
     Wd.fun.main(sg, k, v, False{}, Pc.Size.large{}), zero, Wd.size.three(T)) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}
   L.le([j, f, m, a, b, c], [L.F{L.P{L.P{L.C{1372n}, L.M{279n, L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.P{L.C{1060n}, L.M{279n, L.V{0n}}}}, L.F{L.V{5n}, L.P{L.V{1n}, L.C{312n}}}], L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.V{2n}, (hf, (prw.sides(ns, k, dead, cw, dead, qs, few), (tree.le.whole(sg, nt, k, v, dead), {==}))))
 
-def fun.of.whole(r: Maybe<&2, List<&2, Bool>>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +dead: Bool, e: {Fc.Term.flags(v) == r : Maybe<&2, List<&2, Bool>>}) ->
-  {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, Wd.Rest(r)}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
-  match r:
-    case Some{Con{+x, +ds}}:
-      +n = List.length(&2, Bool, Fc.Flags.take(18n, ds))
-      +h = {Wd.take.few(18n, ds) : K.P2({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}
-      fun.some.whole(sg, ns, nt, k, T, v, dead, Fc.Flags.take(18n, ds), K.p2.fst({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h),
-        %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), r, e) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h))
-    case Some{Nil{}}:
-      %Wd.rest.none(r, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
-      fun.none.whole(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
-    case None{}:
-      %Wd.rest.none(r, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, dead, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{dead, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
-      fun.none.whole(sg, ns, nt, k, T, v, dead, Nil{}, {==}, {==})
-
 def fun.le.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
   {Nat.is_le(Wd.Fun(ns, nt, k, Nv.Term.is_dead_fun(v), Cd.Code.whole(Wd.Def.fun(sg, k, v)), Fc.Flags.first(Nv.Term.is_dead_fun(v), Fc.Term.flags(v))), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
   +d = Nv.Term.is_dead_fun(v)
   +r = Fc.Term.flags(v)
   %Equal.sym(List<&2, Bool>, Fc.Flags.first(d, r), Con{d, Wd.Rest(r)}, Wd.first(d, r)) : {Nat.is_le(Wd.Fun(ns, nt, k, d, Cd.Code.whole(Wd.Def.fun(sg, k, v)), _), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}
-  fun.of.whole(r, sg, ns, nt, k, T, v, d, {==})
-
-def run.load.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +v: Bk.Term) ->
-  {Nat.is_le(Wd.Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.whole(Wd.Def.run(sg, k, v))})), Nat.add(By.Main.cost(Wd.Def.run(sg, k, v), Bs.Main.know(False{}), 1n), 0n)) == True{} : Bool}:
-  +c0 = Wd.Def.run(sg, k, v)
-  +cw = Cd.Code.whole(c0)
-  %Who.main.cost.whole(c0, Bs.Main.know(False{}), 1n) :
-    {Nat.is_le(Wd.Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw})), Nat.add(_, 0n)) == True{} : Bool}
-  %Wd.load.same(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw}), Bo.run(ns, k, cw, Fe.Names(v), K.p2.fst(Fs2.Blocks.only(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw}), Fe.Names(v)), {Nat.is_le(Fc2.Len(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw})), 1n+Ff.Code.funs(Fe.Body(sg, k, v, Nil{}))) == True{} : Bool}, run.only.whole(sg, ns, k, v)))) :
-    {Nat.is_le(_, Nat.add(By.Main.cost(cw, Bs.Main.know(False{}), 1n), 0n)) == True{} : Bool}
-  Bs.count(cw, Who.slim.whole(c0, Sm.def.of(Nv.Sig.run{}, sg, k, v)), False{}, Nt.Home.def{Nt.Side.call{}, k}, ns, Nt.Fn.call(k), 1n, Nil{})
-
-def run.le.whole(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
-  {Nat.is_le(Nat.add(Wd.Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.whole(Wd.Def.run(sg, k, v))})), 0n), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
-  +l = List.length(&2, Word(8n), k)
-  +t = Pg.Form.size.term(T)
-  +n = Pg.Form.size.term(v)
-  +a = Wd.Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.whole(Wd.Def.run(sg, k, v))}))
-  +m = Wd.Nodes(l, T, v)
-  +x1 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.small{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
-  +x2 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.mid{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
-  +x3 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.large{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
-  +f = By.Fun.cost(1n, x1, x2, x3)
-  +hf = {Wd.run.sum(5000n, l, t, n, x1, x2, x3, Wd.run.main(sg, k, v, Pc.Size.small{}),
-    Wd.run.main(sg, k, v, Pc.Size.mid{}),
-    Wd.run.main(sg, k, v, Pc.Size.large{})) : {Nat.is_le(Nat.add(0n, f), m) == True{} : Bool}}
-  L.le([f, m, a], [L.F{L.P{L.C{0n}, L.V{0n}}, L.V{1n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.C{0n}}}], L.P{L.V{2n}, L.C{0n}}, L.V{1n}, (hf, (run.load.whole(sg, ns, k, v), {==})))
+  {\{Some: \{Con: +x => +ds => e2 => (+n = List.length(&2, Bool, Fc.Flags.take(18n, ds)); +h = {Wd.take.few(18n, ds) : K.P2({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool})}; +l = List.length(&2, Word(8n), k); +t = Pg.Form.size.term(T); +n2 = Pg.Form.size.term(v); +j = List.length(&2, Bool, Fc.Flags.take(18n, ds)); +i = Te.count(v); +cw = Cd.Code.whole(Wd.Def.fun(sg, k, v)); +d2 = {Cd.Def.fun{k, d, cw} : Cd.Def}; +a = Wd.Load(Fa.Def.call(ns, Con{d, Fc.Flags.take(18n, ds)}, d2)); +b = Wd.Load(Fa.Def.value(Con{d, Fc.Flags.take(18n, ds)}, d2)); +c = Wd.Load(Fa.Def.tree(nt, d2)); +m = Wd.Nodes(l, T, v); +q = Nat.add(1372n, Nat.mul(279n, j)); +x1 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.small{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{}); +x2 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.mid{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{}); +x3 = Pc.Cost(Wd.Main(sg, k, v, Wd.Args()), Pc.Size.large{}, [By.Know.nil{}, Wd.Two(), Wd.Two()], 2n, False{}); +f = By.Fun.cost(2n, x1, x2, x3); +hf = {Wd.some.sum(5000n, {==}, i, j, l, t, n2, x1, x2, x3, Wd.fun.main(sg, k, v, True{}, Pc.Size.small{}), Wd.fun.main(sg, k, v, True{}, Pc.Size.mid{}), Wd.fun.main(sg, k, v, True{}, Pc.Size.large{}), %Equal.sym(Maybe<&2, List<&2, Bool>>, Fc.Term.flags(v), Some{Con{x, ds}}, e2) : {Nat.is_le(1n+n, Te.Flags.count(_)) == True{} : Bool}; K.p2.snd({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h), K.p2.fst({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h), Wd.size.three(T)) : {Nat.is_le(Nat.add(q, f), m) == True{} : Bool}}; L.le([j, f, m, a, b, c], [L.F{L.P{L.P{L.C{1372n}, L.M{279n, L.V{0n}}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{3n}, L.V{4n}}, L.P{L.C{1060n}, L.M{279n, L.V{0n}}}}, L.F{L.V{5n}, L.P{L.V{1n}, L.C{312n}}}], L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.V{2n}, (hf, (prw.sides(ns, k, d, cw, d, Fc.Flags.take(18n, ds), K.p2.fst({Nat.is_le(n, 18n) == True{} : Bool}, {Nat.is_le(n, List.length(&2, Bool, ds)) == True{} : Bool}, h)), (tree.le.whole(sg, nt, k, v, d), {==}))))); \{Nil: e2 => (%Wd.rest.none(Some{Nil{}}, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, d, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{d, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}; fun.none.whole(sg, ns, nt, k, T, v, d, Nil{}, {==}, {==})); \{}}}; \{None: e2 => (%Wd.rest.none(None{}, {==}) : {Nat.is_le(Wd.Fun(ns, nt, k, d, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{d, _}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}; fun.none.whole(sg, ns, nt, k, T, v, d, Nil{}, {==}, {==})); \{}}} : @r2: Maybe<&2, List<&2, Bool>> -> @e2: {Fc.Term.flags(v) == r2 : Maybe<&2, List<&2, Bool>>} -> {Nat.is_le(Wd.Fun(ns, nt, k, d, Cd.Code.whole(Wd.Def.fun(sg, k, v)), Con{d, Wd.Rest(r2)}), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}}(r, {==})
 
 def total.le(fd: Bool, takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term) ->
   {Nat.is_le(Total(fd, takes, n, sg, ns, nt, k, v), Wd.Nodes(List.length(&2, Word(8n), k), T, v)) == True{} : Bool}:
@@ -218,4 +147,14 @@ def total.le(fd: Bool, takes: Bool, n: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns
         case True{} None{}:
           fun.le.whole(sg, ns, nt, k, T, v)
         case False{} _:
-          run.le.whole(sg, ns, k, T, v)
+          +l = List.length(&2, Word(8n), k)
+          +t = Pg.Form.size.term(T)
+          +n2 = Pg.Form.size.term(v)
+          +a = Wd.Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.whole(Wd.Def.run(sg, k, v))}))
+          +m = Wd.Nodes(l, T, v)
+          +x1 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.small{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+          +x2 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.mid{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+          +x3 = Pc.Cost(Wd.Main(sg, k, v, Nil{}), Pc.Size.large{}, [By.Know.nil{}, By.Know.nil{}, By.Know.nil{}], 2n, False{})
+          +f = By.Fun.cost(1n, x1, x2, x3)
+          +hf = {Wd.run.sum(5000n, l, t, n2, x1, x2, x3, Wd.run.main(sg, k, v, Pc.Size.small{}), Wd.run.main(sg, k, v, Pc.Size.mid{}), Wd.run.main(sg, k, v, Pc.Size.large{})) : {Nat.is_le(Nat.add(0n, f), m) == True{} : Bool}}
+          L.le([f, m, a], [L.F{L.P{L.C{0n}, L.V{0n}}, L.V{1n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.C{0n}}}], L.P{L.V{2n}, L.C{0n}}, L.V{1n}, (hf, ((+c0 = Wd.Def.run(sg, k, v); +cw = Cd.Code.whole(c0); %Who.main.cost.whole(c0, Bs.Main.know(False{}), 1n) : {Nat.is_le(Wd.Load(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw})), Nat.add(_, 0n)) == True{} : Bool}; %Wd.load.same(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw}), Bo.run(ns, k, cw, Fe.Names(v), K.p2.fst(Fs2.Blocks.only(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw}), Fe.Names(v)), {Nat.is_le(Fc2.Len(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, cw})), 1n+Ff.Code.funs(Fe.Body(sg, k, v, Nil{}))) == True{} : Bool}, run.only.whole(sg, ns, k, v)))) : {Nat.is_le(_, Nat.add(By.Main.cost(cw, Bs.Main.know(False{}), 1n), 0n)) == True{} : Bool}; Bs.count(cw, Who.slim.whole(c0, Sm.def.of(Nv.Sig.run{}, sg, k, v)), False{}, Nt.Home.def{Nt.Side.call{}, k}, ns, Nt.Fn.call(k), 1n, Nil{})), {==})))

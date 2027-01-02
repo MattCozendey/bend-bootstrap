@@ -23,6 +23,7 @@ import ../../Select/proofs/better.bend as Be
 import ../../Flow/spec.bend as Fs
 import ./fun_names.bend as Fun
 import ../../../Shared/proofs/bools.bend as Boo
+import ../../../Shared/proofs/split.bend as By
 
 def Atom.has(a: Fl.Atom, +s: Nt.Side, +k: Fun.Name()) -> Bool:
   S.Atom.has(a, s, k)
@@ -169,14 +170,6 @@ def op.keep(o: Fl.Op, +env: List<&2, Sl.Sym>, +s: Nt.Side, +k: Fun.Name(), g: Bo
     case Fl.Op.whole{+x}:
       atom.keep(x, env, s, k, g)
 
-# a level that is a U32 is no constant, so it names nothing
-def u32.no(a: Fl.Atom, -env: List<&2, Sl.Sym>, -ks: List<&2, Sl.Known>, -s: Nt.Side, -k: Fun.Name(), -G: Type, e: Boo.True(Sl.Atom.is_u32(ks, At(env, a))), h: Boo.True(Atom.has(a, s, k))) -> G:
-  match a:
-    case Fl.Atom.imm{_}:
-      K.ff(G, e)
-    case Fl.Atom.loc{_}:
-      K.ff(G, h)
-
 # Parts of the code
 # -----------------
 
@@ -194,13 +187,6 @@ def got.has(+as: List<&2, Fl.Atom>, +env: List<&2, Sl.Sym>, +n: Nat, -go: List<&
 def sym.has(+a: Fl.Atom, +env: List<&2, Sl.Sym>, -f: List<&2, Word(8n)> -> List<&2, Fl.Atom> -> Fl.Code, -m: Unit -> Fl.Code, -s: Nt.Side, -k: Fun.Name(), +h: Boo.True(Syms.are_atoms(env)), g: Boo.True(Code.has(m(Unit{}), s, k))) -> Boo.True(Code.has(Sl.Sym.code(Sl.Env.sym(env, a), f, m), s, k)):
   %Equal.sym(Sl.Sym, Sl.Env.sym(env, a), Sl.Sym.atom{At(env, a)}, sym.at(env, a, h)) : Boo.True(Code.has(Sl.Sym.code(_, f, m), s, k))
   g
-
-def bool.has(b: Bool, -h: Unit -> Fl.Code, -m: Unit -> Fl.Code, -s: Nt.Side, -k: Fun.Name(), x: @e: Boo.True(b) -> Boo.True(Code.has(h(Unit{}), s, k)), y: Boo.True(Code.has(m(Unit{}), s, k))) -> Boo.True(Code.has(Sl.Bool.code(b, h, m), s, k)):
-  match b:
-    case True{}:
-      x({==})
-    case False{}:
-      y
 
 def last(a: Bool, +b: Bool, +c: Bool, h: Boo.True(c)) -> Boo.True(Bool.or(a, Bool.or(b, c))):
   Boo.or.r(a, Bool.or(b, c), Boo.or.r(b, c, h))
@@ -240,7 +226,7 @@ def join.has(c: Fl.Code, +n: Nat, +env: List<&2, Sl.Sym>, +ks: List<&2, Sl.Known
     case Fl.Code.pair{+b, +a, +d}:
       got.has([a], env, n, +as => +m => Fl.Code.pair{b, Sl.Atoms.nth(as, 0n), Sl.Code.join(Sl.Join.limit(), d, 2n+m, Sl.Syms.more(env, 2n, m), ks, ws, h, all)}, s, k, pl, Boo.or.case(Bool.or(Atom.has(a, s, k), Code.has(d, s, k)), Helds.has(ws, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), s, k))), g, q18 => Boo.or.case(Atom.has(a, s, k), Code.has(d, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), s, k))), q18, q19 => Boo.or.l(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), s, k), atom.keep(a, env, s, k, q19)), q19 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), s, k), join.has(d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all, s, k, more.plain(env, 2n, n, pl), Boo.or.l(Code.has(d, s, k), Helds.has(ws, s, k), q19)))), q18 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), s, k), join.has(d, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all, s, k, more.plain(env, 2n, n, pl), Boo.or.r(Code.has(d, s, k), Helds.has(ws, s, k), q18)))))
     case Fl.Code.data{+a, +d}:
-      got.has([a], env, n, +as => +m => Sl.Bool.code(Sl.Atom.is_u32(ks, Sl.Atoms.nth(as, 0n)), u => Sl.Code.join(Sl.Join.limit(), d, m, env, ks, ws, h, all), u => Fl.Code.data{Sl.Atoms.nth(as, 0n), Sl.Code.join(Sl.Join.limit(), d, m, env, ks, ws, h, all)}), s, k, pl, bool.has(Sl.Atom.is_u32(ks, At(env, a)), u => Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), u => Fl.Code.data{At(env, a), Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all)}, s, k, e => Boo.or.case(Bool.or(Atom.has(a, s, k), Code.has(d, s, k)), Helds.has(ws, s, k), Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), g, q22 => Boo.or.case(Atom.has(a, s, k), Code.has(d, s, k), Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), q22, q23 => u32.no(a, env, ks, s, k, Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), e, q23), q23 => join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.l(Code.has(d, s, k), Helds.has(ws, s, k), q23))), q22 => join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.r(Code.has(d, s, k), Helds.has(ws, s, k), q22))), Boo.or.case(Bool.or(Atom.has(a, s, k), Code.has(d, s, k)), Helds.has(ws, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))), g, q20 => Boo.or.case(Atom.has(a, s, k), Code.has(d, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))), q20, q21 => Boo.or.l(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), atom.keep(a, env, s, k, q21)), q21 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.l(Code.has(d, s, k), Helds.has(ws, s, k), q21)))), q20 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.r(Code.has(d, s, k), Helds.has(ws, s, k), q20))))))
+      got.has([a], env, n, +as => +m => Sl.Bool.code(Sl.Atom.is_u32(ks, Sl.Atoms.nth(as, 0n)), u => Sl.Code.join(Sl.Join.limit(), d, m, env, ks, ws, h, all), u => Fl.Code.data{Sl.Atoms.nth(as, 0n), Sl.Code.join(Sl.Join.limit(), d, m, env, ks, ws, h, all)}), s, k, pl, By.bool(Sl.Atom.is_u32(ks, At(env, a)), b2 => @x2: (@e: Boo.True(b2) -> Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))) -> Boo.True(Code.has(Sl.Bool.code(b2, u => Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), u => Fl.Code.data{At(env, a), Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all)}), s, k)), x2 => x2({==}), x2 => Boo.or.case(Bool.or(Atom.has(a, s, k), Code.has(d, s, k)), Helds.has(ws, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))), g, q20 => Boo.or.case(Atom.has(a, s, k), Code.has(d, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))), q20, q21 => Boo.or.l(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), atom.keep(a, env, s, k, q21)), q21 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.l(Code.has(d, s, k), Helds.has(ws, s, k), q21)))), q20 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.r(Code.has(d, s, k), Helds.has(ws, s, k), q20)))))(e => Boo.or.case(Bool.or(Atom.has(a, s, k), Code.has(d, s, k)), Helds.has(ws, s, k), Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), g, q22 => Boo.or.case(Atom.has(a, s, k), Code.has(d, s, k), Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), q22, q23 => {\{Fl.Atom.imm: _ => e2 => h2 => K.ff(Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), e2); \{Fl.Atom.loc: _ => e2 => h2 => K.ff(Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k)), h2); \{}}} : @a2: Fl.Atom -> @e2: Boo.True(Sl.Atom.is_u32(ks, At(env, a2))) -> @h2: Boo.True(Atom.has(a2, s, k)) -> Boo.True(Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))}(a, e, q23), q23 => join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.l(Code.has(d, s, k), Helds.has(ws, s, k), q23))), q22 => join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.r(Code.has(d, s, k), Helds.has(ws, s, k), q22)))))
     case Fl.Code.rfl{+a, +d}:
       got.has([a], env, n, +as => +m => Fl.Code.rfl{Sl.Atoms.nth(as, 0n), Sl.Code.join(Sl.Join.limit(), d, m, env, ks, ws, h, all)}, s, k, pl, Boo.or.case(Bool.or(Atom.has(a, s, k), Code.has(d, s, k)), Helds.has(ws, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))), g, q24 => Boo.or.case(Atom.has(a, s, k), Code.has(d, s, k), Boo.True(Bool.or(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k))), q24, q25 => Boo.or.l(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), atom.keep(a, env, s, k, q25)), q25 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.l(Code.has(d, s, k), Helds.has(ws, s, k), q25)))), q24 => Boo.or.r(Atom.has(At(env, a), s, k), Code.has(Sl.Code.join(Sl.Join.limit(), d, n, env, ks, ws, h, all), s, k), join.has(d, n, env, ks, ws, h, all, s, k, pl, Boo.or.r(Code.has(d, s, k), Helds.has(ws, s, k), q24)))))
     case Fl.Code.mat{+a, +j, +x, +y}:
@@ -299,45 +285,6 @@ def go.has(bs: List<&2, Fl.Block>, +h: Nt.Home, +all: List<&2, Fl.Block>, +s: Nt
       Boo.or.map(Code.has(c, s, k), S.Blocks.has(rest, s, k), Code.has(Sl.Walk.code(t, j), s, k), S.Blocks.has(Sl.Blocks.join.go(rest, h, all), s, k), g,
         q => walk.has(t, j, s, k, join.has(c, n, env, Nil{}, Nil{}, h, all, s, k, atoms.plain(Sl.Locs.from(n, 0n)), Boo.or.l(Code.has(c, s, k), False{}, q))), q => go.has(rest, h, all, s, k, q))
 
-def fit.has(fit: Bool, -js: List<&2, Fl.Block>, -bs: List<&2, Fl.Block>, -s: Nt.Side, -k: Fun.Name(), g: Boo.True(S.Blocks.has(js, s, k)), h: Boo.True(S.Blocks.has(bs, s, k))) -> Boo.True(S.Blocks.has(Sl.Joined.if(fit, js, bs), s, k)):
-  match fit:
-    case True{}:
-      g
-    case False{}:
-      h
-
-def open.has(b: Bool, +bs: List<&2, Fl.Block>, +s: Nt.Side, +k: Fun.Name(), +g: Boo.True(S.Blocks.has(bs, s, k))) -> Boo.True(S.Blocks.has(Sl.Open.blocks(b, bs), s, k)):
-  match b:
-    case True{}:
-      +js = Sl.Blocks.join(bs)
-      fit.has(Sl.Blocks.fit(js), js, bs, s, k, go.has(bs, Sl.Blocks.home(bs), bs, s, k, g), g)
-    case False{}:
-      g
-
-# Better codes
-# ------------
-
-def better.has(a: Fl.Block, +b: Fl.Block, +m: U32, +s: Nt.Side, +k: Fun.Name(), h: Be.Better(a, b, m), +g: Boo.True(S.Blocks.has([a], s, k))) -> Boo.True(S.Blocks.has([b], s, k)):
-  match a:
-    case Fl.Block{_, _, +n, +c}:
-      match h:
-        case Inl{e}:
-          %e : Boo.True(S.Blocks.has([_], s, k))
-          g
-        case Inr{Tuple{+d, Tuple{+t, Tuple{_, e}}}}:
-          %e : Boo.True(S.Blocks.has([_], s, k))
-          Boo.or.l(S.Code.has(d, s, k), False{}, Rn.walk(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}, s, k, t, S.or.none(S.Code.has(c, s, k), g)))
-
-def cons.l(a: Fl.Block, +r: List<&2, Fl.Block>, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(S.Blocks.has([a], s, k))) -> Boo.True(S.Blocks.has(Con{a, r}, s, k)):
-  match a:
-    case Fl.Block{_, _, _, +c}:
-      Boo.or.l(S.Code.has(c, s, k), S.Blocks.has(r, s, k), S.or.none(S.Code.has(c, s, k), h))
-
-def cons.r(a: Fl.Block, +r: List<&2, Fl.Block>, +s: Nt.Side, +k: Fun.Name(), h: Boo.True(S.Blocks.has(r, s, k))) -> Boo.True(S.Blocks.has(Con{a, r}, s, k)):
-  match a:
-    case Fl.Block{_, _, _, +c}:
-      Boo.or.r(S.Code.has(c, s, k), S.Blocks.has(r, s, k), h)
-
 def all.has(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, +s: Nt.Side, +k: Fun.Name(), h: Be.All(as, bs, m), +g: Boo.True(S.Blocks.has(as, s, k))) -> Boo.True(S.Blocks.has(bs, s, k)):
   match as bs:
     case Nil{} Nil{}:
@@ -345,23 +292,12 @@ def all.has(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, +s: Nt.Side
     case Con{Fl.Block{+f, +w, +n, +c}, +r} Con{+b, +q}:
       (x, y) = h
       Boo.or.case(S.Code.has(c, s, k), S.Blocks.has(r, s, k), Boo.True(S.Blocks.has(bs, s, k)), g,
-        z => cons.l(b, q, s, k, better.has(Fl.Block{f, w, n, c}, b, m, s, k, x, Boo.or.l(S.Code.has(c, s, k), False{}, z))),
-        z => cons.r(b, q, s, k, all.has(r, q, m, s, k, y, z)))
+        +z => {\{Fl.Block: _ => _ => _ => +c3 => h3 => Boo.or.l(S.Code.has(c3, s, k), S.Blocks.has(q, s, k), S.or.none(S.Code.has(c3, s, k), h3)); \{}} : @a3: Fl.Block -> @h3: Boo.True(S.Blocks.has([a3], s, k)) -> Boo.True(S.Blocks.has(Con{a3, q}, s, k))}(b, {\{Fl.Block: _ => _ => +n2 => +c2 => \{Inl: e => +g2 => (%e : Boo.True(S.Blocks.has([_], s, k)); g2); \{Inr: \{Tuple: +d => \{Tuple: +t => \{Tuple: _ => e => +g2 => (%e : Boo.True(S.Blocks.has([_], s, k)); Boo.or.l(S.Code.has(d, s, k), False{}, Rn.walk(c2, Rc.Mode.same{}, d, Rc.Levels.from(n2, 0n), n2, Nil{}, s, k, t, S.or.none(S.Code.has(c2, s, k), g2)))); \{}}; \{}}; \{}}; \{}}}; \{}} : @a2: Fl.Block -> @h2: Be.Better(a2, b, m) -> @+g2: Boo.True(S.Blocks.has([a2], s, k)) -> Boo.True(S.Blocks.has([b], s, k))}(Fl.Block{f, w, n, c}, x, Boo.or.l(S.Code.has(c, s, k), False{}, z))),
+        z => {\{Fl.Block: _ => _ => _ => +c4 => Boo.or.r(S.Code.has(c4, s, k), S.Blocks.has(q, s, k), all.has(r, q, m, s, k, y, z)); \{}} : @a4: Fl.Block -> Boo.True(S.Blocks.has(Con{a4, q}, s, k))}(b))
     case Nil{} Con{_, _}:
       K.ff(Boo.True(S.Blocks.has(bs, s, k)), g)
     case Con{_, _} Nil{}:
       Empty.absurd(Boo.True(S.Blocks.has(bs, s, k)), h)
-
-def better.bare(a: Fl.Block, +b: Fl.Block, +m: U32, h: Be.Better(a, b, m), +g: Boo.True(B.Block.is_bare(a))) -> Boo.True(B.Block.is_bare(b)):
-  match a:
-    case Fl.Block{+f, +w, +n, +c}:
-      match h:
-        case Inl{e}:
-          %e : Boo.True(B.Block.is_bare(_))
-          g
-        case Inr{Tuple{+d, Tuple{_, Tuple{+t, e}}}}:
-          %e : Boo.True(B.Block.is_bare(_))
-          B.block.fits(Fl.Block{f, w, n, d}, m, Be.small.fits(f, w, n, d, m, K.and.l(Fl.Way.fits(w, n), B.Code.is_bare(c), g), t))
 
 def all.bare(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, h: Be.All(as, bs, m), +g: Boo.True(B.Blocks.are_bare(as))) -> Boo.True(B.Blocks.are_bare(bs)):
   match as bs:
@@ -369,15 +305,15 @@ def all.bare(as: List<&2, Fl.Block>, bs: List<&2, Fl.Block>, +m: U32, h: Be.All(
       {==}
     case Con{+a, +r} Con{+b, +q}:
       (x, y) = h
-      Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(q), better.bare(a, b, m, x, K.and.l(B.Block.is_bare(a), B.Blocks.are_bare(r), g)), all.bare(r, q, m, y, K.and.r(B.Block.is_bare(a), B.Blocks.are_bare(r), g)))
+      Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(q), {\{Fl.Block: +f => +w => +n => +c => \{Inl: e => +g2 => (%e : Boo.True(B.Block.is_bare(_)); g2); \{Inr: \{Tuple: +d => \{Tuple: _ => \{Tuple: +t => e => +g2 => (%e : Boo.True(B.Block.is_bare(_)); B.block.fits(Fl.Block{f, w, n, d}, m, Be.small.fits(f, w, n, d, m, K.and.l(Fl.Way.fits(w, n), B.Code.is_bare(c), g2), t))); \{}}; \{}}; \{}}; \{}}}; \{}} : @a2: Fl.Block -> @h2: Be.Better(a2, b, m) -> @+g2: Boo.True(B.Block.is_bare(a2)) -> Boo.True(B.Block.is_bare(b))}(a, x, K.and.l(B.Block.is_bare(a), B.Blocks.are_bare(r), g)), all.bare(r, q, m, y, K.and.r(B.Block.is_bare(a), B.Blocks.are_bare(r), g)))
     case Nil{} Con{_, _}:
       Empty.absurd(Boo.True(B.Blocks.are_bare(bs)), h)
     case Con{+a, _} Nil{}:
       {==}
 
 # FACT: a home that blocks name is one that their object names
-def obj.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: Fun.Name(), +b: Boo.True(B.Blocks.are_bare(bs)), h: Boo.True(Bp.Homes.has(Bp.Blocks.homes(bs), Nt.Home.def{s, k}))) -> Boo.True(Fun.Funs.has(Sl.Home.funs(bs), s, k)):
-  S.sel.has(Sl.Home.blocks(bs), s, k, all.has(Sl.Home.joined(bs), Sl.Home.blocks(bs), Sl.Join.room(), s, k, Be.all.home(Sl.Home.joined(bs)), open.has(Sl.Blocks.are_open(bs), bs, s, k, (%S.blocks.homes(bs, s, k, b) : Boo.True(_); h))))
+def obj.has(+bs: List<&2, Fl.Block>, +s: Nt.Side, +k: Fun.Name(), +b: Boo.True(B.Blocks.are_bare(bs)), +h: Boo.True(Bp.Homes.has(Bp.Blocks.homes(bs), Nt.Home.def{s, k}))) -> Boo.True(Fun.Funs.has(Sl.Home.funs(bs), s, k)):
+  S.sel.has(Sl.Home.blocks(bs), s, k, all.has(Sl.Home.joined(bs), Sl.Home.blocks(bs), Sl.Join.room(), s, k, Be.all.home(Sl.Home.joined(bs)), By.bool(Sl.Blocks.are_open(bs), b2 => Boo.True(S.Blocks.has(Sl.Open.blocks(b2, bs), s, k)), (+js = Sl.Blocks.join(bs); By.bool(Sl.Blocks.fit(js), fit => Boo.True(S.Blocks.has(Sl.Joined.if(fit, js, bs), s, k)), go.has(bs, Sl.Blocks.home(bs), bs, s, k, (%S.blocks.homes(bs, s, k, b) : Boo.True(_); h)), (%S.blocks.homes(bs, s, k, b) : Boo.True(_); h))), (%S.blocks.homes(bs, s, k, b) : Boo.True(_); h))))
 
 # Constants with no cell
 # ----------------------
@@ -390,24 +326,9 @@ def fit.bare(bs: List<&2, Fl.Block>, +h: Boo.True(Sl.Blocks.fit(bs))) -> Boo.Tru
     case Con{+b, +rest}:
       Boo.and.i(B.Block.is_bare(b), B.Blocks.are_bare(rest), B.block.fits(b, Sl.Join.room(), K.and.l(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(rest), h)), fit.bare(rest, K.and.r(Fl.Block.fits(b, Sl.Join.room()), Sl.Blocks.fit(rest), h)))
 
-def if.bare(fit: Bool, +js: List<&2, Fl.Block>, -bs: List<&2, Fl.Block>, e: {Sl.Blocks.fit(js) == fit : Bool}, h: Boo.True(B.Blocks.are_bare(bs))) -> Boo.True(B.Blocks.are_bare(Sl.Joined.if(fit, js, bs))):
-  match fit:
-    case True{}:
-      fit.bare(js, e)
-    case False{}:
-      h
-
-def open.bare(b: Bool, +bs: List<&2, Fl.Block>, h: Boo.True(B.Blocks.are_bare(bs))) -> Boo.True(B.Blocks.are_bare(Sl.Open.blocks(b, bs))):
-  match b:
-    case True{}:
-      +js = Sl.Blocks.join(bs)
-      if.bare(Sl.Blocks.fit(js), js, bs, {==}, h)
-    case False{}:
-      h
-
 # FACT
-def home.bare(+bs: List<&2, Fl.Block>, h: Boo.True(B.Blocks.are_bare(bs))) -> Boo.True(B.Blocks.are_bare(Sl.Home.blocks(bs))):
-  all.bare(Sl.Home.joined(bs), Sl.Home.blocks(bs), Sl.Join.room(), Be.all.home(Sl.Home.joined(bs)), open.bare(Sl.Blocks.are_open(bs), bs, h))
+def home.bare(+bs: List<&2, Fl.Block>, +h: Boo.True(B.Blocks.are_bare(bs))) -> Boo.True(B.Blocks.are_bare(Sl.Home.blocks(bs))):
+  all.bare(Sl.Home.joined(bs), Sl.Home.blocks(bs), Sl.Join.room(), Be.all.home(Sl.Home.joined(bs)), By.bool(Sl.Blocks.are_open(bs), b => Boo.True(B.Blocks.are_bare(Sl.Open.blocks(b, bs))), (+js = Sl.Blocks.join(bs); By.bool.of(Sl.Blocks.fit(js), fit => Boo.True(B.Blocks.are_bare(Sl.Joined.if(fit, js, bs))), e => fit.bare(js, e), e => h)), h))
 
 # The homes of joined blocks
 # --------------------------
@@ -421,21 +342,6 @@ def go.of(bs: List<&2, Fl.Block>, +g: Nt.Home, +all: List<&2, Fl.Block>, +h: Nt.
       Boo.and.i(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(Sl.Blocks.join.go(rest, g, all), h, 1n+u), K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e),
         go.of(rest, g, all, h, 1n+u, K.and.r(Fl.Block.is_at(b, Nt.Home.fn(h, u)), Fs.Blocks.are_of(rest, h, 1n+u), e)))
 
-def fit.of(fit: Bool, -js: List<&2, Fl.Block>, -bs: List<&2, Fl.Block>, -h: Nt.Home, -u: Nat, g: Boo.True(Fs.Blocks.are_of(js, h, u)), e: Boo.True(Fs.Blocks.are_of(bs, h, u))) -> Boo.True(Fs.Blocks.are_of(Sl.Joined.if(fit, js, bs), h, u)):
-  match fit:
-    case True{}:
-      g
-    case False{}:
-      e
-
-def open.of(b: Bool, +bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +e: Boo.True(Fs.Blocks.are_of(bs, h, u))) -> Boo.True(Fs.Blocks.are_of(Sl.Open.blocks(b, bs), h, u)):
-  match b:
-    case True{}:
-      +js = Sl.Blocks.join(bs)
-      fit.of(Sl.Blocks.fit(js), js, bs, h, u, go.of(bs, Sl.Blocks.home(bs), bs, h, u, e), e)
-    case False{}:
-      e
-
 # FACT: no function of the home h is one of another home
 def home.apart(+bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +s: Nt.Side, +k: Fun.Name(), +e: Boo.True(Fs.Blocks.are_of(bs, h, u)), +ne: {Nt.Home.is_eq(h, Nt.Home.def{s, k}) == False{} : Bool}) -> Fun.Funs.apart(Sl.Home.funs(bs), s, k):
-  S.sel.apart(Sl.Home.blocks(bs), h, u, s, k, Be.home.of(Sl.Home.joined(bs), h, u, open.of(Sl.Blocks.are_open(bs), bs, h, u, e)), ne)
+  S.sel.apart(Sl.Home.blocks(bs), h, u, s, k, Be.home.of(Sl.Home.joined(bs), h, u, By.bool(Sl.Blocks.are_open(bs), b => Boo.True(Fs.Blocks.are_of(Sl.Open.blocks(b, bs), h, u)), (+js = Sl.Blocks.join(bs); By.bool(Sl.Blocks.fit(js), fit => Boo.True(Fs.Blocks.are_of(Sl.Joined.if(fit, js, bs), h, u)), go.of(bs, Sl.Blocks.home(bs), bs, h, u, e), e)), e)), ne)

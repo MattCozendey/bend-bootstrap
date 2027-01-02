@@ -18,6 +18,7 @@ import ./gc_ops.bend as O
 import ./gc_fits.bend as Ft
 import ./gc_held.bend as Hd
 import ./gc_move.bend as Mv
+import ../../../Shared/proofs/split.bend as By
 
 def Scan(+k: Nat, +i: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>) -> Nt.Res:
   Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.scan()}, [Nt.Wd.adr{i}], Hp.State.of(m, r, g), fs)
@@ -63,47 +64,15 @@ def here(-x: Maybe<&2, Nt.Wd>, -b: Nat, -t: Nat, -ok: Bool, e: {x == Some{Nt.Wd.
   %Equal.sym(Maybe<&2, Nt.Wd>, x, Some{Nt.Wd.adr{b}}, e) : {Nt.Exp.test.run(Nt.Test.lt{}, _, Some{Nt.Wd.adr{t}}) == Some{ok} : Maybe<&2, Bool>}
   h
 
-# Runs
-# ----
-
-# the run of a function is that of its code
-def body.run(d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, find: {Nt.Fun.find(fs, D.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}, len: {Nat.is_eq(D.Fun.takes(d), List.length(&2, Nt.Wd, ws)) == True{} : Bool}) ->
-  {Sp.Fn.run(1n+q, D.Fun.name(d), ws, s, fs) == Nt.Ins.run(1n+q, D.Fun.body(d), ws, s, fs) : Nt.Res}:
-  match d:
-    case Nt.Fun{+f, +n, +c}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(1n+q, c, ws, s, fs)) == Nt.Ins.run(1n+q, c, ws, s, fs) : Nt.Res}
-      %Equal.sym(Bool, Nat.is_eq(n, List.length(&2, Nt.Wd, ws)), True{}, len) : {Nt.Res.code(Nt.Fun.code.if(_, c), c => Nt.Ins.run(1n+q, c, ws, s, fs)) == Nt.Ins.run(1n+q, c, ws, s, fs) : Nt.Res}
-      {==}
-
-# a code that goes on with c2 when its first test holds and its second one, of a new word w, does not
-def skip.run(+q: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +e: Nt.Exp, +o2: Nt.Test, +x2: Nt.Exp, +y2: Nt.Exp, +h2: Nt.Ins, +c2: Nt.Ins, +m: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd,
-  e1: {Nt.State.test(s, o, x, y, ls) == Some{True{}} : Maybe<&2, Bool>}, e2: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, e3: {Nt.State.test(s, o2, x2, y2, Nt.Wds.snoc(ls, w)) == Some{False{}} : Maybe<&2, Bool>}) ->
-  {Nt.Ins.run(1n+q, Nt.Ins.if{o, x, y, Nt.Ins.let{e, Nt.Ins.if{o2, x2, y2, h2, c2}}, m}, ls, s, fs) == Nt.Ins.run(1n+q, c2, Nt.Wds.snoc(ls, w), s, fs) : Nt.Res}:
-  +r = Nt.Ins.run(1n+q, c2, Nt.Wds.snoc(ls, w), s, fs)
-  D.if.to(Nt.State.test(s, o, x, y, ls), True{}, u => Nt.Ins.run(1n+q, Nt.Ins.let{e, Nt.Ins.if{o2, x2, y2, h2, c2}}, ls, s, fs), u => Nt.Ins.run(1n+q, m, ls, s, fs), r, e1,
-    D.word.to(Nt.State.exp(s, e, ls), w, v => Nt.Ins.run(1n+q, Nt.Ins.if{o2, x2, y2, h2, c2}, Nt.Wds.snoc(ls, v), s, fs), r, e2,
-      D.if.to(Nt.State.test(s, o2, x2, y2, Nt.Wds.snoc(ls, w)), False{}, u => Nt.Ins.run(1n+q, h2, Nt.Wds.snoc(ls, w), s, fs), u => Nt.Ins.run(1n+q, c2, Nt.Wds.snoc(ls, w), s, fs), r, e3, {==})))
-
-# The end
-# -------
-
-def end.first(+q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +il: Sp.Le(a, end), le: Sp.Le(top, a)) -> {Run(At.first{a}, q, m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)} : Nt.Res}:
-  +s = Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)
-  D.fun.run(Rt.Fun.scan(), q, [Nt.Wd.adr{a}], s, fs, Nt.Res.ret{Nt.Wd.num{0n}, s}, found, {==},
-    Inr{(O.lt.no(a, top, le), (Nt.Wd.num{0n}, ({==}, {==})))})
-
-def end.second(+q: Nat, +a: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +il: Sp.Le(1n+a, end), le: Sp.Le(top, 1n+a)) -> {Run(At.second{a, w}, q, m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)} : Nt.Res}:
-  +s = Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)
-  D.does.ok(Other(), q, [Nt.Wd.adr{a}, w], s, fs, Nt.Res.ret{Nt.Wd.num{0n}, s},
-    Inr{(here(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{a}, Nt.Wd.num{1n}), 1n+a, top, False{}, O.plus(a, 1n, Ft.below(1n+a, end, c, il)), O.lt.no(1n+a, top, le)), (Nt.Wd.num{0n}, ({==}, {==})))})
-
 def pass.end(u: At, +q: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +il: Sp.Le(At.at(u), end), +le: Sp.Le(top, At.at(u))) ->
   {Run(u, q, m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g, fs) == Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)} : Nt.Res}:
   match u:
     case At.first{+a}:
-      end.first(q, a, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, il, le)
+      +s = Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)
+      D.fun.run(Rt.Fun.scan(), q, [Nt.Wd.adr{a}], s, fs, Nt.Res.ret{Nt.Wd.num{0n}, s}, found, {==}, Inr{(O.lt.no(a, top, le), (Nt.Wd.num{0n}, ({==}, {==})))})
     case At.second{+a, +w}:
-      end.second(q, a, w, m, hp, lim, from, to, top, full, en, next, g, fs, found, end, e, c, il, le)
+      +s2 = Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)
+      D.does.ok(Other(), q, [Nt.Wd.adr{a}, w], s2, fs, Nt.Res.ret{Nt.Wd.num{0n}, s2}, Inr{(here(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{a}, Nt.Wd.num{1n}), 1n+a, top, False{}, O.plus(a, 1n, Ft.below(1n+a, end, c, il)), O.lt.no(1n+a, top, le)), (Nt.Wd.num{0n}, ({==}, {==})))})
 
 # A word that is no pointer
 # -------------------------
@@ -115,9 +84,8 @@ def plain.first(+q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +fro
   +s = Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g)
   +ptr = Rt.Scan.move(0n, Next(0n), More(0n))
   Equal.trans(Nt.Res, Scan(1n+q, a, m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g, fs), Nt.Ins.run(1n+q, D.Fun.body(Rt.Fun.scan()), [Nt.Wd.adr{a}], s, fs), Run(At.second{a, w}, q, m, Sp.Regs{hp, lim, from, to, top, full, en, next}, g, fs),
-    body.run(Rt.Fun.scan(), q, [Nt.Wd.adr{a}], s, fs, found, {==}),
-    skip.run(q, Nt.Test.lt{}, Rt.L(0n), Rt.Reg(Nt.Reg.top()), Nt.Exp.load{Rt.L(0n), 0n}, Nt.Test.ptr{}, Rt.L(1n), Sl.Exp.any(), ptr, Other(), Rt.Ret(Nt.Wd.num{0n}), [Nt.Wd.adr{a}], s, fs, w,
-      O.lt.yes(a, top, lt), O.load(m, Hp.Eng.pages(g), end, a, 0n, e, le), no))
+    {\{Nt.Fun: +f => +n => +c2 => find2 => len2 => (%Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c2}}, find2) : {Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, [Nt.Wd.adr{a}])), c2 => Nt.Ins.run(1n+q, c2, [Nt.Wd.adr{a}], s, fs)) == Nt.Ins.run(1n+q, c2, [Nt.Wd.adr{a}], s, fs) : Nt.Res}; %Equal.sym(Bool, Nat.is_eq(n, List.length(&2, Nt.Wd, [Nt.Wd.adr{a}])), True{}, len2) : {Nt.Res.code(Nt.Fun.code.if(_, c2), c2 => Nt.Ins.run(1n+q, c2, [Nt.Wd.adr{a}], s, fs)) == Nt.Ins.run(1n+q, c2, [Nt.Wd.adr{a}], s, fs) : Nt.Res}; {==}); \{}} : @d2: Nt.Fun -> @find2: {Nt.Fun.find(fs, D.Fun.name(d2)) == Some{d2} : Maybe<&2, Nt.Fun>} -> @len2: {Nat.is_eq(D.Fun.takes(d2), List.length(&2, Nt.Wd, [Nt.Wd.adr{a}])) == True{} : Bool} -> {Sp.Fn.run(1n+q, D.Fun.name(d2), [Nt.Wd.adr{a}], s, fs) == Nt.Ins.run(1n+q, D.Fun.body(d2), [Nt.Wd.adr{a}], s, fs) : Nt.Res}}(Rt.Fun.scan(), found, {==}),
+    (+r = Nt.Ins.run(1n+q, Other(), Nt.Wds.snoc([Nt.Wd.adr{a}], w), s, fs); D.if.to(Nt.State.test(s, Nt.Test.lt{}, Rt.L(0n), Rt.Reg(Nt.Reg.top()), [Nt.Wd.adr{a}]), True{}, u => Nt.Ins.run(1n+q, Nt.Ins.let{Nt.Exp.load{Rt.L(0n), 0n}, Nt.Ins.if{Nt.Test.ptr{}, Rt.L(1n), Sl.Exp.any(), ptr, Other()}}, [Nt.Wd.adr{a}], s, fs), u => Nt.Ins.run(1n+q, Rt.Ret(Nt.Wd.num{0n}), [Nt.Wd.adr{a}], s, fs), r, O.lt.yes(a, top, lt), D.word.to(Nt.State.exp(s, Nt.Exp.load{Rt.L(0n), 0n}, [Nt.Wd.adr{a}]), w, v => Nt.Ins.run(1n+q, Nt.Ins.if{Nt.Test.ptr{}, Rt.L(1n), Sl.Exp.any(), ptr, Other()}, Nt.Wds.snoc([Nt.Wd.adr{a}], v), s, fs), r, O.load(m, Hp.Eng.pages(g), end, a, 0n, e, le), D.if.to(Nt.State.test(s, Nt.Test.ptr{}, Rt.L(1n), Sl.Exp.any(), Nt.Wds.snoc([Nt.Wd.adr{a}], w)), False{}, u => Nt.Ins.run(1n+q, ptr, Nt.Wds.snoc([Nt.Wd.adr{a}], w), s, fs), u => Nt.Ins.run(1n+q, Other(), Nt.Wds.snoc([Nt.Wd.adr{a}], w), s, fs), r, no, {==})))))
 
 # after the second one there is a new call
 def plain.second(+q: Nat, +a: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +from: Nt.Wd, +to: Nt.Wd, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end),
@@ -155,15 +123,6 @@ def move.first(+q: Nat, +a: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +lo: 
   (Nt.Wd.adr{b}, (O.adr.ptr(t, d, b, o, Hd.any(), Ft.below(b, end, c, lb)), Inr{(O.lt.no(b, lo, from), Inl{(O.lt.yes(b, hi, to), (Nt.Wd.adr{top}, ({==},
     ([Nt.Wd.ptr{t, d, b, o}], (x, (Hp.State.of(m2, r2, g), ({==}, (call, (a, (x, (Hp.State.of(Nt.Wds.set(m2, a, x), r2, g), ({==}, ({==}, (O.store(m2, r2, g, end, a, x, e, le, two), h))))))))))))))})}))
 
-# to a cell that stays
-def out.second(+q: Nat, +a: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +lo: Nat, +hi: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +t: Nt.Cell, +d: Bool, +o: Bool, +b: Nat, +ord: Sp.Le(lo, hi), +lb: Sp.Le(b, end), +nx: Nt.Ins, +more: Nt.Ins, +res: Nt.Res,
-  still: Sp.Alt(Sp.Le(1n+b, lo), Sp.Le(hi, b)), h: D.Does(nx, q, [Nt.Wd.adr{a}, w, Nt.Wd.ptr{t, d, b, o}, Nt.Wd.adr{b}], Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g), fs, res)) -> D.Does(Rt.Scan.move(1n, nx, more), q, [Nt.Wd.adr{a}, w, Nt.Wd.ptr{t, d, b, o}], Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g), fs, res):
-  match still:
-    case Inl{x}:
-      (Nt.Wd.adr{b}, (O.adr.ptr(t, d, b, o, Hd.any(), Ft.below(b, end, c, lb)), Inl{(O.lt.yes(b, lo, x), h)}))
-    case Inr{+x}:
-      (Nt.Wd.adr{b}, (O.adr.ptr(t, d, b, o, Hd.any(), Ft.below(b, end, c, lb)), Inr{(O.lt.no(b, lo, K.le.trans(lo, hi, b, ord, x)), Inr{(O.lt.no(b, hi, x), h)})}))
-
 # to a cell that moves, or has moved, to z
 def move.second(+q: Nat, +a: Nat, +w: Nt.Wd, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +lo: Nat, +hi: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +t: Nt.Cell, +d: Bool, +o: Bool, +b: Nat, +le: Sp.Le(1n+1n+a, end), +two: Sp.Le(2n, 1n+a), +from: Sp.Le(lo, b), +to: Sp.Le(1n+b, hi), +lb: Sp.Le(b, end), +z: Nat, +m2: List<&2, Nt.Wd>, +top2: Nat,
   +call: {Sp.Fn.run(q, Nt.Fn.rt{Rt.Rt.move()}, [Nt.Wd.ptr{t, d, b, o}], Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g), fs) == Nt.Res.ret{Nt.Wd.ptr{t, d, z, o}, Hp.State.of(m2, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top2, full, en, next}, g)} : Nt.Res}, +nx: Nt.Ins, +more: Nt.Ins, +res: Nt.Res,
@@ -178,16 +137,8 @@ def next.does(+i: Nat, +q: Nat, +a: Nat, +ls: List<&2, Nt.Wd>, +m: List<&2, Nt.W
   D.Does(Next(i), q, Con{Nt.Wd.adr{a}, ls}, Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g), fs, Scan(q, 1n+Nat.add(i, a), m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs)):
   ([Nt.Wd.adr{1n+Nat.add(i, a)}], (one(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{a}, Nt.Wd.num{1n+i}), Nt.Wd.adr{1n+Nat.add(i, a)}, O.plus(a, 1n+i, Ft.below(1n+Nat.add(i, a), end, c, le))), {==}))
 
-# the address of the last word
-def sub.none(a: Nat) -> {Nat.sub(a, 0n) == a : Nat}:
-  match a:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
-
 def last(+a: Nat, h: {Nt.Nat.fits(a) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.minus{}, Nt.Wd.adr{1n+a}, Nt.Wd.num{1n}) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}:
-  +s = sub.none(a)
+  +s = By.nat(a, a2 => {Nat.sub(a2, 0n) == a2 : Nat}, {==}, _ => {==})
   %s : {Nt.Op.run(Nt.Op.minus{}, Nt.Wd.adr{1n+a}, Nt.Wd.num{1n}) == Some{Nt.Wd.adr{_}} : Maybe<&2, Nt.Wd>}
   O.minus(1n+a, 1n, K.le.of_zero(a), (%Equal.sym(Nat, Nat.sub(a, 0n), a, s) : {Nt.Nat.fits(_) == True{} : Bool}; h : {Nt.Nat.fits(Nat.sub(a, 0n)) == True{} : Bool}))
 
@@ -230,7 +181,7 @@ def pass.out(u: At, +q: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +lo: Nat,
     case At.first{+a}:
       ptr.any(u, q, m, hp, lim, lo, hi, top, full, en, next, g, fs, found, end, e, c, lt, le, t, d, o, b, v, Scan(q, 1n+a, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs), out.first(q, a, m, hp, lim, lo, hi, top, full, en, next, g, fs, end, e, c, t, d, o, b, ord, lb, Next(0n), More(0n), Scan(q, 1n+a, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs), still, next.does(0n, q, a, [Nt.Wd.ptr{t, d, b, o}, Nt.Wd.adr{b}], m, hp, lim, lo, hi, top, full, en, next, g, fs, end, e, c, le)))
     case At.second{+a, +w}:
-      ptr.any(u, q, m, hp, lim, lo, hi, top, full, en, next, g, fs, found, end, e, c, lt, le, t, d, o, b, v, Scan(q, 1n+1n+a, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs), out.second(q, a, w, m, hp, lim, lo, hi, top, full, en, next, g, fs, end, e, c, t, d, o, b, ord, lb, Next(1n), More(1n), Scan(q, 1n+1n+a, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs), still, next.does(1n, q, a, [w, Nt.Wd.ptr{t, d, b, o}, Nt.Wd.adr{b}], m, hp, lim, lo, hi, top, full, en, next, g, fs, end, e, c, le)))
+      ptr.any(u, q, m, hp, lim, lo, hi, top, full, en, next, g, fs, found, end, e, c, lt, le, t, d, o, b, v, Scan(q, 1n+1n+a, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs), {\{Inl: x => (Nt.Wd.adr{b}, (O.adr.ptr(t, d, b, o, Hd.any(), Ft.below(b, end, c, lb)), Inl{(O.lt.yes(b, lo, x), next.does(1n, q, a, [w, Nt.Wd.ptr{t, d, b, o}, Nt.Wd.adr{b}], m, hp, lim, lo, hi, top, full, en, next, g, fs, end, e, c, le))})); \{Inr: +x => (Nt.Wd.adr{b}, (O.adr.ptr(t, d, b, o, Hd.any(), Ft.below(b, end, c, lb)), Inr{(O.lt.no(b, lo, K.le.trans(lo, hi, b, ord, x)), Inr{(O.lt.no(b, hi, x), next.does(1n, q, a, [w, Nt.Wd.ptr{t, d, b, o}, Nt.Wd.adr{b}], m, hp, lim, lo, hi, top, full, en, next, g, fs, end, e, c, le))})})); \{}}} : @still2: Sp.Alt(Sp.Le(1n+b, lo), Sp.Le(hi, b)) -> D.Does(Rt.Scan.move(1n, Next(1n), More(1n)), q, [Nt.Wd.adr{a}, w, Nt.Wd.ptr{t, d, b, o}], Hp.State.of(m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g), fs, Scan(q, 1n+1n+a, m, Sp.Regs{hp, lim, Nt.Wd.adr{lo}, Nt.Wd.adr{hi}, top, full, en, next}, g, fs))}(still))
 
 # the old space is no longer than before
 def pass.old(u: At, +q: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +lim: Nat, +lo: Nat, +hi: Nat, +top: Nat, +full: Nat, +en: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.scan()}) == Some{Rt.Fun.scan()} : Maybe<&2, Nt.Fun>}, +end: Nat, +e: {end == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +c: Ft.Cap(Sp.Pages.most(), end), +lt: Sp.Le(1n+At.at(u), top), +le: Sp.Le(1n+At.at(u), end), +two: Sp.Le(2n, At.at(u)), +t: Nt.Cell, +d: Bool, +o: Bool, +b: Nat, +v: {Nt.Mem.get(m, At.at(u)) == Nt.Wd.ptr{t, d, b, o} : Nt.Wd}, +from: Sp.Le(lo, b), +to: Sp.Le(1n+b, hi), +lb: Sp.Le(b, end), +z: Nat, +m2: List<&2, Nt.Wd>, +top2: Nat,

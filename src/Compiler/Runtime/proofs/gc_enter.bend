@@ -30,14 +30,6 @@ import ./gc_grow.bend as Gr
 # Runs with any number of steps
 # -----------------------------
 
-def if.no(p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, e: {Nt.State.test(s, o, x, y, ls) == Some{False{}} : Maybe<&2, Bool>}) ->
-  {Nt.Ins.run(p, Nt.Ins.if{o, x, y, h, m}, ls, s, fs) == Nt.Ins.run(p, m, ls, s, fs) : Nt.Res}:
-  match p:
-    case 0n:
-      D.if.to(Nt.State.test(s, o, x, y, ls), False{}, u => Nt.Ins.run(0n, h, ls, s, fs), u => Nt.Ins.run(0n, m, ls, s, fs), Nt.Ins.run(0n, m, ls, s, fs), e, {==})
-    case 1n+(+q):
-      St.if.no(q, o, x, y, h, m, ls, s, fs, e)
-
 def if.yes(p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, e: {Nt.State.test(s, o, x, y, ls) == Some{True{}} : Maybe<&2, Bool>}) ->
   {Nt.Ins.run(p, Nt.Ins.if{o, x, y, h, m}, ls, s, fs) == Nt.Ins.run(p, h, ls, s, fs) : Nt.Res}:
   match p:
@@ -45,19 +37,6 @@ def if.yes(p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h: Nt.Ins, +m: Nt.Ins, 
       D.if.to(Nt.State.test(s, o, x, y, ls), True{}, u => Nt.Ins.run(0n, h, ls, s, fs), u => Nt.Ins.run(0n, m, ls, s, fs), Nt.Ins.run(0n, h, ls, s, fs), e, {==})
     case 1n+(+q):
       St.if.yes(q, o, x, y, h, m, ls, s, fs, e)
-
-def named.of(e: Nt.Fun, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, len: {Nat.is_eq(D.Fun.takes(e), List.length(&2, Nt.Wd, ws)) == True{} : Bool}) ->
-  {Nt.Res.goto(Some{e}, List.length(&2, Nt.Wd, ws), c => Nt.Ins.run(p, c, ws, s, fs)) == Nt.Ins.run(p, D.Fun.body(e), ws, s, fs) : Nt.Res}:
-  match e:
-    case Nt.Fun{_, +n, +c}:
-      %Equal.sym(Bool, Nat.is_eq(n, List.length(&2, Nt.Wd, ws)), True{}, len) : {Nt.Res.goto.if(_, c, c => Nt.Ins.run(p, c, ws, s, fs)) == Nt.Ins.run(p, c, ws, s, fs) : Nt.Res}
-      {==}
-
-# the function f that a word names
-def named.goto(d: Maybe<&2, Nt.Fun>, +e: Nt.Fun, +p: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, h: {d == Some{e} : Maybe<&2, Nt.Fun>}, len: {Nat.is_eq(D.Fun.takes(e), List.length(&2, Nt.Wd, ws)) == True{} : Bool}) ->
-  {Nt.Res.goto(d, List.length(&2, Nt.Wd, ws), c => Nt.Ins.run(p, c, ws, s, fs)) == Nt.Ins.run(p, D.Fun.body(e), ws, s, fs) : Nt.Res}:
-  %Equal.sym(Maybe<&2, Nt.Fun>, d, Some{e}, h) : {Nt.Res.goto(_, List.length(&2, Nt.Wd, ws), c => Nt.Ins.run(p, c, ws, s, fs)) == Nt.Ins.run(p, D.Fun.body(e), ws, s, fs) : Nt.Res}
-  named.of(e, p, ws, s, fs, len)
 
 # Asking for room
 # ---------------
@@ -95,16 +74,6 @@ def room.test(+m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Hp.Eng, +a: Nat, +ws: List<&2
 def Asks.fun(+a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins) -> Nt.Fun:
   Sl.Fun.of(1n+a, f, n, c)
 
-def room.of(r: Sp.Regs, +a: Nat, h: Sp.Le(Nat.add(a, Sp.Regs.hp(r)), Hp.Regs.lim(r))) -> Sp.Regs.room(r, a):
-  match r h:
-    case Sp.Regs{_, _, _, _, _, _, _, _} g:
-      g
-
-def room.to(r: Sp.Regs, +a: Nat, h: Sp.Regs.room(r, a)) -> Sp.Le(Nat.add(a, Sp.Regs.hp(r)), Hp.Regs.lim(r)):
-  match r h:
-    case Sp.Regs{_, _, _, _, _, _, _, _} g:
-      g
-
 def len.is(+n: Nat, +ws: List<&2, Nt.Wd>, all: {List.length(&2, Nt.Wd, ws) == n : Nat}) -> {Nat.is_eq(n, List.length(&2, Nt.Wd, ws)) == True{} : Bool}:
   %Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, all) : {Nat.is_eq(n, _) == True{} : Bool}
   K.eq.refl(n)
@@ -119,18 +88,11 @@ def ask.fits(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +r:
 
 def body.room(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +room: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r)), Hp.Regs.lim(r))) ->
   {Nt.Ins.run(p, D.Fun.body(Asks.fun(a, f, n, c)), ws, Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs) : Nt.Res}:
-  if.no(p, Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{1n+a}}}, Code.ask(n, a, f), c, ws, Hp.State.of(m, r, g), fs,
-    room.test(m, r, g, a, ws, False{}, fits, O.not.lt(Hp.Regs.lim(r), Nat.add(1n+a, Sp.Regs.hp(r)), room)))
-
-def fun.room(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>},
-  +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +room: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r)), Hp.Regs.lim(r))) -> {Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs) : Nt.Res}:
-  Equal.trans(Nt.Res, Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, D.Fun.body(Asks.fun(a, f, n, c)), ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs),
-    St.fun.code(Asks.fun(a, f, n, c), p, ws, Hp.State.of(m, r, g), fs, found, len.is(n, ws, all)), body.room(p, a, f, n, c, ws, m, r, g, fs, fits, room))
-
-def wd.room(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>},
-  +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +room: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r)), Hp.Regs.lim(r))) -> {Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, ws, Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs) : Nt.Res}:
-  Equal.trans(Nt.Res, Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, D.Fun.body(Asks.fun(a, f, n, c)), ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs),
-    named.goto(Nt.Fun.find(fs, f), Asks.fun(a, f, n, c), p, ws, Hp.State.of(m, r, g), fs, found, len.is(n, ws, all)), body.room(p, a, f, n, c, ws, m, r, g, fs, fits, room))
+  match p:
+    case 0n:
+      D.if.to(Nt.State.test(Hp.State.of(m, r, g), Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{1n+a}}}, ws), False{}, u => Nt.Ins.run(0n, Code.ask(n, a, f), ws, Hp.State.of(m, r, g), fs), u => Nt.Ins.run(0n, c, ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(0n, c, ws, Hp.State.of(m, r, g), fs), room.test(m, r, g, a, ws, False{}, fits, O.not.lt(Hp.Regs.lim(r), Nat.add(1n+a, Sp.Regs.hp(r)), room)), {==})
+    case 1n+(+q):
+      St.if.no(q, Nt.Test.lt{}, Nt.Exp.reg{Nt.Reg.lim()}, Nt.Exp.op{Nt.Op.plus{}, Nt.Exp.reg{Nt.Reg.hp()}, Nt.Exp.imm{Nt.Wd.num{1n+a}}}, Code.ask(n, a, f), c, ws, Hp.State.of(m, r, g), fs, room.test(m, r, g, a, ws, False{}, fits, O.not.lt(Hp.Regs.lim(r), Nat.add(1n+a, Sp.Regs.hp(r)), room)))
 
 def body.ask(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>},
   +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +lt: Sp.Le(1n+Hp.Regs.lim(r), Nat.add(1n+a, Sp.Regs.hp(r)))) ->
@@ -185,21 +147,9 @@ def passed.none(+y: Rt.Layout, q: Sp.Lim, s: Nt.State, t: Nt.State, h: Sp.Lim.pa
     case Sp.Lim.most{_, _} Nt.State{_, _, _, _, _} Nt.State{_, _, _, _, _} e:
       match e:
 
-# at once
-def enter.now(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +ds: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds, max), +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins,
-  +found: {Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>}, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +xs: Sp.Tree, +holds: Sp.Holds.all(xs, m, new, old, ws), +valid: Ke.Valid(xs, ds),
-  +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r))) == True{} : Bool}, +room: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r)), Hp.Regs.lim(r))) -> Enters(y, fs, q, max, m, r, g, f, n, a, c, ws, xs, ds):
-  (Hp.Turned.goes{ws, m, r, g, new, old}, (0n, ((xs, (live, (holds, (all, ((ds, (flat, Gw.sims.refl(xs, ds, valid))), room.of(r, 1n+a, room)))))), ({==},
-    (+p => Inl{fun.room(p, a, f, n, c, ws, all, m, r, g, fs, found, fits, room)}, +p => h => K.lt.zero({Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res}, p, h))))))
-
 # after a collection that ends in the state t, with the parts m2, r2 and g2
 def Goes(+p: Nat, +a: Nat, +f: Nt.Fn, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +t: Nt.State, +m2: List<&2, Nt.Wd>, +r2: Sp.Regs, +g2: Hp.Eng, +fs: List<&2, Nt.Fun>) -> Data:
   {Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, ws, t, fs) == Nt.Ins.run(p, c, ws, Hp.State.of(m2, r2, g2), fs) : Nt.Res}
-
-def goes.of(+p: Nat, +a: Nat, +f: Nt.Fn, +n: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +all: {List.length(&2, Nt.Wd, ws) == n : Nat}, +t: Nt.State, +m2: List<&2, Nt.Wd>, +r2: Sp.Regs, +g2: Hp.Eng, +fs: List<&2, Nt.Fun>, +et: {t == Hp.State.of(m2, r2, g2) : Nt.State},
-  +found: {Nt.Fun.find(fs, f) == Some{Asks.fun(a, f, n, c)} : Maybe<&2, Nt.Fun>}, +fits: {Nt.Nat.fits(Nat.add(1n+a, Sp.Regs.hp(r2))) == True{} : Bool}, +room: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r2)), Hp.Regs.lim(r2))) -> Goes(p, a, f, c, ws, t, m2, r2, g2, fs):
-  %Equal.sym(Nt.State, t, Hp.State.of(m2, r2, g2), et) : Goes(p, a, f, c, ws, _, m2, r2, g2, fs)
-  wd.room(p, a, f, n, c, ws, all, m2, r2, g2, fs, found, fits, room)
 
 # what a function that has to collect knows
 def Needs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +r: Sp.Regs, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree) -> Data:
@@ -209,44 +159,16 @@ def Needs(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +r: Sp.Regs, +f: Nt.Fn, +n: Nat,
 def Collects(+fs: List<&2, Nt.Fun>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +ws: List<&2, Nt.Wd>, +e: Sp.End) -> Type:
   @+p: Nat -> Sp.Runs(p, Hp.Eng.max(g), Co.Collect(1n+p, n, ws, 1n+a, f, Hp.State.of(m, r, g), fs), Sp.End.collected(e, p, f, fs))
 
-def enter.parts(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ds: List<&2, A.Blk>, +needs: Needs(y, fs, r, f, n, a, c, ws, xs),
-  +ws2: List<&2, Nt.Wd>, +t: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>, +ys: Sp.Tree, +hold2: Sp.Holds.all(ys, Sp.State.mem(t), new2, old2, ws2), +room2: Sp.Regs.room(r2, 1n+a), +mt: {Sp.State.max(t) == Hp.Eng.max(g) : Nat}, +mf: Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(t), Nt.Flat.at()), Hp.Eng.max(g), ds, xs, ys),
-  +g2: Hp.Eng, +parts: Sp.And({t == Hp.State.of(Sp.State.mem(t), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(t), r2, g2, new2, old2)), runs: Collects(fs, m, r, g, f, n, a, ws, Sp.End.goes{ws2, t, r2, new2, old2})) ->
-  Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds):
-  (fine, (linked, (few, (small, (found, (all, (ec, (fits, lt)))))))) = needs
-  (et, live0) = parts
-  +m2 = Sp.State.mem(t)
-  +max = Hp.Eng.max(g)
-  +live2 = {(%mt : Hp.Live(y, q, _, r2, g2, new2, old2); live0) : Hp.Live(y, q, max, r2, g2, new2, old2)}
-  +all2 = Equal.trans(Nat, List.length(&2, Nt.Wd, ws2), Sp.Tree.count(ys), n, Hp.holds.count(ys, m2, new2, old2, ws2, hold2), Equal.trans(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), n, Cl.kept.count(Nt.Mem.get(m2, Nt.Flat.at()), max, ds, xs, ys, mf), Equal.sym(Nat, n, Sp.Tree.count(xs), ec)))
-  +fits2 = ask.fits(y, fine, q, max, r2, g2, new2, old2, live2, a, small)
-  (Hp.Turned.goes{ws2, m2, r2, g2, new2, old2}, (2n, ((ys, (live2, (hold2, (all2, (mf, room2))))), ({==},
-    (+p => runs.eq(p, max, Sp.Fn.run(2n+p, f, ws, Hp.State.of(m, r, g), fs), Co.Collect(1n+p, n, ws, 1n+a, f, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, c, ws2, Hp.State.of(m2, r2, g2), fs), Sp.Wd.run(p, Nt.Wd.hdr{0n, f}, ws2, t, fs),
-        fun.ask(1n+p, a, f, n, c, ws, all, m, r, g, fs, found, fits, lt), goes.of(p, a, f, n, c, ws2, all2, t, m2, r2, g2, fs, et, found, fits2, room.to(r2, 1n+a, room2)), runs(p)),
-      +p => h => few.steps(p, y, fs, linked, a, f, n, few, c, ws, all, m, r, g, found, fits, lt, h))))))
-
-def enter.goes(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ds: List<&2, A.Blk>, +needs: Needs(y, fs, r, f, n, a, c, ws, xs),
-  +ws2: List<&2, Nt.Wd>, +t: Nt.State, +r2: Sp.Regs, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>, +ys: Sp.Tree, +hold2: Sp.Holds.all(ys, Sp.State.mem(t), new2, old2, ws2), +room2: Sp.Regs.room(r2, 1n+a), +mt: {Sp.State.max(t) == Hp.Eng.max(g) : Nat}, +mf: Ke.Flat.kept(Nt.Mem.get(Sp.State.mem(t), Nt.Flat.at()), Hp.Eng.max(g), ds, xs, ys),
-  st: &g2: Hp.Eng -> Sp.And({t == Hp.State.of(Sp.State.mem(t), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(t), r2, g2, new2, old2)), runs: Collects(fs, m, r, g, f, n, a, ws, Sp.End.goes{ws2, t, r2, new2, old2})) ->
-  Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds):
-  (+g2, parts) = st
-  enter.parts(y, fs, q, m, r, g, f, n, a, c, ws, xs, ds, needs, ws2, t, r2, new2, old2, ys, hold2, room2, mt, mf, g2, parts, runs)
-
 def enter.end(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ds: List<&2, A.Blk>, +needs: Needs(y, fs, r, f, n, a, c, ws, xs), e: Sp.End,
   +ends: Ke.End.is(y, e, xs, 1n+a, q, Hp.State.of(m, r, g), ds), runs: Collects(fs, m, r, g, f, n, a, ws, e)) -> Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds):
   match needs e ends:
-    case +ne Sp.End.goes{+ws2, +t, +r2, +new2, +old2} Tuple{+ys, Tuple{heap2, Tuple{hold2, Tuple{room2, Tuple{mt, Tuple{mf, fits2}}}}}}:
-      enter.goes(y, fs, q, m, r, g, f, n, a, c, ws, xs, ds, ne, ws2, t, r2, new2, old2, ys, hold2, room2, mt, mf, Hp.state(y, q, t, r2, new2, old2, heap2, fits2), runs)
+    case +ne Sp.End.goes{+ws2, +t, +r2, +new2, +old2} Tuple{+ys, Tuple{heap2, Tuple{+hold2, Tuple{+room2, Tuple{mt, Tuple{+mf, fits2}}}}}}:
+      {\{Tuple: +g2 => parts => {\{Tuple: fine => \{Tuple: linked2 => \{Tuple: few2 => \{Tuple: small => \{Tuple: found2 => \{Tuple: all3 => \{Tuple: ec => \{Tuple: fits3 => lt2 => \{Tuple: et => live0 => (+m2 = Sp.State.mem(t); +max = Hp.Eng.max(g); +live2 = {(%mt : Hp.Live(y, q, _, r2, g2, new2, old2); live0) : Hp.Live(y, q, max, r2, g2, new2, old2)}; +all2 = Equal.trans(Nat, List.length(&2, Nt.Wd, ws2), Sp.Tree.count(ys), n, Hp.holds.count(ys, m2, new2, old2, ws2, hold2), Equal.trans(Nat, Sp.Tree.count(ys), Sp.Tree.count(xs), n, Cl.kept.count(Nt.Mem.get(m2, Nt.Flat.at()), max, ds, xs, ys, mf), Equal.sym(Nat, n, Sp.Tree.count(xs), ec))); +fits22 = ask.fits(y, fine, q, max, r2, g2, new2, old2, live2, a, small); (Hp.Turned.goes{ws2, m2, r2, g2, new2, old2}, (2n, ((ys, (live2, (hold2, (all2, (mf, room2))))), ({==}, (+p2 => runs.eq(p2, max, Sp.Fn.run(2n+p2, f, ws, Hp.State.of(m, r, g), fs), Co.Collect(1n+p2, n, ws, 1n+a, f, Hp.State.of(m, r, g), fs), Nt.Ins.run(p2, c, ws2, Hp.State.of(m2, r2, g2), fs), Sp.Wd.run(p2, Nt.Wd.hdr{0n, f}, ws2, t, fs), fun.ask(1n+p2, a, f, n, c, ws, all3, m, r, g, fs, found2, fits3, lt2), (%Equal.sym(Nt.State, t, Hp.State.of(m2, r2, g2), et) : Goes(p2, a, f, c, ws2, _, m2, r2, g2, fs); Equal.trans(Nt.Res, Sp.Wd.run(p2, Nt.Wd.hdr{0n, f}, ws2, Hp.State.of(m2, r2, g2), fs), Nt.Ins.run(p2, D.Fun.body(Asks.fun(a, f, n, c)), ws2, Hp.State.of(m2, r2, g2), fs), Nt.Ins.run(p2, c, ws2, Hp.State.of(m2, r2, g2), fs), (%Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Asks.fun(a, f, n, c)}, found2) : {Nt.Res.goto(_, List.length(&2, Nt.Wd, ws2), c4 => Nt.Ins.run(p2, c4, ws2, Hp.State.of(m2, r2, g2), fs)) == Nt.Ins.run(p2, D.Fun.body(Asks.fun(a, f, n, c)), ws2, Hp.State.of(m2, r2, g2), fs) : Nt.Res}; {\{Nt.Fun: _ => +n2 => +c2 => len2 => (%Equal.sym(Bool, Nat.is_eq(n2, List.length(&2, Nt.Wd, ws2)), True{}, len2) : {Nt.Res.goto.if(_, c2, c2 => Nt.Ins.run(p2, c2, ws2, Hp.State.of(m2, r2, g2), fs)) == Nt.Ins.run(p2, c2, ws2, Hp.State.of(m2, r2, g2), fs) : Nt.Res}; {==}); \{}} : @e2: Nt.Fun -> @len2: {Nat.is_eq(D.Fun.takes(e2), List.length(&2, Nt.Wd, ws2)) == True{} : Bool} -> {Nt.Res.goto(Some{e2}, List.length(&2, Nt.Wd, ws2), c3 => Nt.Ins.run(p2, c3, ws2, Hp.State.of(m2, r2, g2), fs)) == Nt.Ins.run(p2, D.Fun.body(e2), ws2, Hp.State.of(m2, r2, g2), fs) : Nt.Res}}(Asks.fun(a, f, n, c), len.is(n, ws2, all2))), body.room(p2, a, f, n, c, ws2, m2, r2, g2, fs, fits22, {\{Sp.Regs: _ => _ => _ => _ => _ => _ => _ => _ => g3 => g3; \{}} : @r3: Sp.Regs -> @h2: Sp.Regs.room(r3, 1n+a) -> Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r3)), Hp.Regs.lim(r3))}(r2, room2)))), runs(p2)), +p2 => h3 => few.steps(p2, y, fs, linked2, a, f, n, few2, c, ws, all3, m, r, g, found2, fits3, lt2, h3))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @+needs2: Needs(y, fs, r, f, n, a, c, ws, xs) -> @+parts2: Sp.And({t == Hp.State.of(Sp.State.mem(t), r2, g2) : Nt.State}, Hp.Live(y, q, Sp.State.max(t), r2, g2, new2, old2)) -> Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds)}(ne, parts); \{}} : @st2: (&g22: Hp.Eng -> Sp.And({t == Hp.State.of(Sp.State.mem(t), r2, g22) : Nt.State}, Hp.Live(y, q, Sp.State.max(t), r2, g22, new2, old2))) -> Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds)}(Hp.state(y, q, t, r2, new2, old2, heap2, fits2))
     case Tuple{_, Tuple{linked, Tuple{few, Tuple{_, Tuple{found, Tuple{all, Tuple{_, Tuple{fits, lt}}}}}}}} Sp.End.full{+t} no:
       (Hp.Turned.full{t}, (2n, (passed.none(y, q, Hp.State.of(m, r, g), t, no), ({==},
         (+p => runs.eq(p, Hp.Eng.max(g), Sp.Fn.run(2n+p, f, ws, Hp.State.of(m, r, g), fs), Co.Collect(1n+p, n, ws, 1n+a, f, Hp.State.of(m, r, g), fs), Nt.Res.ret{Nt.Status.memory(), t}, Nt.Res.ret{Nt.Status.memory(), t},
             fun.ask(1n+p, a, f, n, c, ws, all, m, r, g, fs, found, fits, lt), {==}, runs(p)),
           +p => h => few.steps(p, y, fs, linked, a, f, n, few, c, ws, all, m, r, g, found, fits, lt, h))))))
-
-def enter.after(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +f: Nt.Fn, +n: Nat, +a: Nat, +c: Nt.Ins, +ws: List<&2, Nt.Wd>, +xs: Sp.Tree, +ds: List<&2, A.Blk>, +needs: Needs(y, fs, r, f, n, a, c, ws, xs),
-  h: Sigma<&1, &1, Sp.End, e => Sigma<&1, &1, Ke.End.is(y, e, xs, 1n+a, q, Hp.State.of(m, r, g), ds), u => Collects(fs, m, r, g, f, n, a, ws, e)>>) -> Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds):
-  (+e, (ends, runs)) = h
-  enter.end(y, fs, q, m, r, g, f, n, a, c, ws, xs, ds, needs, e, ends, runs)
 
 # the invariant does not speak of the memory
 def live.heap(+y: Rt.Layout, +q: Sp.Lim, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, q, Hp.Eng.max(g), r, g, new, old)) -> Sp.Heap(y, Hp.State.of(m, r, g), r, new, old):
@@ -263,11 +185,9 @@ def enter.or(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +li
   Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds):
   match o:
     case Inl{+room}:
-      enter.now(y, fine, fs, q, Hp.Eng.max(g), m, r, g, new, old, live, ds, flat, f, n, a, c, found, ws, all, xs, holds, valid, ask.fits(y, fine, q, Hp.Eng.max(g), r, g, new, old, live, a, small), room)
+      (Hp.Turned.goes{ws, m, r, g, new, old}, (0n, ((xs, (live, (holds, (all, ((ds, (flat, Gw.sims.refl(xs, ds, valid))), {\{Sp.Regs: _ => _ => _ => _ => _ => _ => _ => _ => g2 => g2; \{}} : @r2: Sp.Regs -> @h2: Sp.Le(Nat.add(1n+a, Sp.Regs.hp(r2)), Hp.Regs.lim(r2)) -> Sp.Regs.room(r2, 1n+a)}(r, room)))))), ({==}, (+p => Inl{Equal.trans(Nt.Res, Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, D.Fun.body(Asks.fun(a, f, n, c)), ws, Hp.State.of(m, r, g), fs), Nt.Ins.run(p, c, ws, Hp.State.of(m, r, g), fs), St.fun.code(Asks.fun(a, f, n, c), p, ws, Hp.State.of(m, r, g), fs, found, len.is(n, ws, all)), body.room(p, a, f, n, c, ws, m, r, g, fs, ask.fits(y, fine, q, Hp.Eng.max(g), r, g, new, old, live, a, small), room))}, +p => h => K.lt.zero({Sp.Fn.run(p, f, ws, Hp.State.of(m, r, g), fs) == Nt.Res.more{} : Nt.Res}, p, h))))))
     case Inr{+lt}:
-      enter.after(y, fs, q, m, r, g, f, n, a, c, ws, xs, ds, (fine, (linked, (few, (small, (found, (all, (Equal.trans(Nat, n, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, all), Hp.holds.count(xs, m, new, old, ws, holds)),
-          (ask.fits(y, fine, q, Hp.Eng.max(g), r, g, new, old, live, a, small), lt)))))))),
-        Ke.collect(y, fine, fs, linked, Hp.State.of(m, r, g), r, new, old, live.heap(y, q, m, r, g, new, old, live), ds, flat, n, few, ws, all, xs, holds, valid, 1n+a, small, f, q, live.lim(y, q, m, r, g, new, old, live), asks))
+      {\{Tuple: +e => \{Tuple: ends => runs => enter.end(y, fs, q, m, r, g, f, n, a, c, ws, xs, ds, (fine, (linked, (few, (small, (found, (all, (Equal.trans(Nat, n, List.length(&2, Nt.Wd, ws), Sp.Tree.count(xs), Equal.sym(Nat, List.length(&2, Nt.Wd, ws), n, all), Hp.holds.count(xs, m, new, old, ws, holds)), (ask.fits(y, fine, q, Hp.Eng.max(g), r, g, new, old, live, a, small), lt)))))))), e, ends, runs); \{}}; \{}} : @h3: Sigma<&1, &1, Sp.End, e2 => Sigma<&1, &1, Ke.End.is(y, e2, xs, 1n+a, q, Hp.State.of(m, r, g), ds), u => Collects(fs, m, r, g, f, n, a, ws, e2)>> -> Enters(y, fs, q, Hp.Eng.max(g), m, r, g, f, n, a, c, ws, xs, ds)}(Ke.collect(y, fine, fs, linked, Hp.State.of(m, r, g), r, new, old, live.heap(y, q, m, r, g, new, old, live), ds, flat, n, few, ws, all, xs, holds, valid, 1n+a, small, f, q, live.lim(y, q, m, r, g, new, old, live), asks))
 
 def Ke.enter(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, f, n, few, a, small, c, found, ws, all, xs, holds, valid, asks):
   +em = Gr.live.max(y, q, max, r, g, new, old, live)

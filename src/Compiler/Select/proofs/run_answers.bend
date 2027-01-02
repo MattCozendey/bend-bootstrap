@@ -59,24 +59,6 @@ def after.is(+q: List<&2, Word(8n)>, e: Nt.End) -> {Sp.End.is_said(Nt.End.after(
     case Nt.End.more{}:
       {==}
 
-# what is said needs no more steps
-def said.more(e: Nt.End, h: {Sp.End.is_said(e) == True{} : Bool}) -> {Rf.End.is_more(Sp.End.said(e)) == False{} : Bool}:
-  match e:
-    case Nt.End.halt{_, _}:
-      {==}
-    case Nt.End.yield{_}:
-      {==}
-    case Nt.End.memory{}:
-      {==}
-    case Nt.End.none{}:
-      {==}
-    case Nt.End.trap{}:
-      {==}
-    case Nt.End.wrong{}:
-      {==}
-    case Nt.End.more{}:
-      K.ff({Rf.End.is_more(Sp.End.said(e)) == False{} : Bool}, h)
-
 # the first turn asks q after m steps, and the rest ends with e, with m2 steps for each turn
 def turns.lift(+bs: List<&2, Fl.Block>, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +q: List<&2, Word(8n)>, +k: Fl.Val, +e: Nt.End, +m: Nat, +m2: Nat, +a: {Fs.Flow.turn(m, bs, f, i) == Fs.Turn.ask{q, k} : Fs.Turn}, +b: {Fs.Flow.turns(rest, Fs.Flow.turn(m2, bs, Some{k}, r), m2, bs) == e : Nt.End}, no: {Rf.End.is_more(e) == False{} : Bool}) ->
   {Fs.Flow.turns(Con{r, rest}, Fs.Flow.turn(Nat.add(m, m2), bs, f, i), Nat.add(m, m2), bs) == Nt.End.after(q, e) : Nt.End}:
@@ -94,10 +76,6 @@ def Says(+bs: List<&2, Fl.Block>, +rs: List<&2, List<&2, Word(8n)>>, +f: Maybe<&
   Gc.Alt(Hp.Ex(Nat, m => {Fs.Flow.turns(rs, Fs.Flow.turn(m, bs, f, i), m, bs) == Nt.End.wrong{} : Nt.End}), Gc.Alt({e == Nt.End.more{} : Nt.End}, Gc.Alt({e == Nt.End.memory{} : Nt.End},
     Hp.Ex(Nat, m => Gc.And({Fs.Flow.turns(rs, Fs.Flow.turn(m, bs, f, i), m, bs) == Sp.End.said(e) : Nt.End}, {Sp.End.is_said(e) == True{} : Bool})))))
 
-def says.said(+bs: List<&2, Fl.Block>, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +q: List<&2, Word(8n)>, +k: Fl.Val, +m: Nat, +a: {Fs.Flow.turn(m, bs, f, i) == Fs.Turn.ask{q, k} : Fs.Turn}, +e: Nt.End, +m2: Nat, g: {Fs.Flow.turns(rest, Fs.Flow.turn(m2, bs, Some{k}, r), m2, bs) == Sp.End.said(e) : Nt.End}, +said: {Sp.End.is_said(e) == True{} : Bool}) -> Says(bs, Con{r, rest}, f, i, Nt.End.after(q, e)):
-  Inr{Inr{Inr{(Nat.add(m, m2), ((%Equal.sym(Nt.End, Sp.End.said(Nt.End.after(q, e)), Nt.End.after(q, Sp.End.said(e)), after.said(q, e)) : {Fs.Flow.turns(Con{r, rest}, Fs.Flow.turn(Nat.add(m, m2), bs, f, i), Nat.add(m, m2), bs) == _ : Nt.End}; turns.lift(bs, f, i, r, rest, q, k, Sp.End.said(e), m, m2, a, g, said.more(e, said))),
-    (%Equal.sym(Bool, Sp.End.is_said(Nt.End.after(q, e)), Sp.End.is_said(e), after.is(q, e)) : {_ == True{} : Bool}; said)))}}}
-
 # the first turn asks q, and e is the end of the rest
 def says.after(+bs: List<&2, Fl.Block>, +r: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +q: List<&2, Word(8n)>, +k: Fl.Val, +m: Nat, +a: {Fs.Flow.turn(m, bs, f, i) == Fs.Turn.ask{q, k} : Fs.Turn}, +e: Nt.End, h: Says(bs, rest, Some{k}, r, e)) -> Says(bs, Con{r, rest}, f, i, Nt.End.after(q, e)):
   match h:
@@ -107,8 +85,8 @@ def says.after(+bs: List<&2, Fl.Block>, +r: List<&2, Word(8n)>, +rest: List<&2, 
       Inr{Inl{Equal.cong(Nt.End, Nt.End, z => Nt.End.after(q, z), e, Nt.End.more{}, g)}}
     case Inr{Inr{Inl{g}}}:
       Inr{Inr{Inl{Equal.cong(Nt.End, Nt.End, z => Nt.End.after(q, z), e, Nt.End.memory{}, g)}}}
-    case Inr{Inr{Inr{Tuple{+m2, Tuple{g, said}}}}}:
-      says.said(bs, r, rest, f, i, q, k, m, a, e, m2, g, said)
+    case Inr{Inr{Inr{Tuple{+m2, Tuple{g, +said}}}}}:
+      Inr{Inr{Inr{(Nat.add(m, m2), ((%Equal.sym(Nt.End, Sp.End.said(Nt.End.after(q, e)), Nt.End.after(q, Sp.End.said(e)), after.said(q, e)) : {Fs.Flow.turns(Con{r, rest}, Fs.Flow.turn(Nat.add(m, m2), bs, f, i), Nat.add(m, m2), bs) == _ : Nt.End}; turns.lift(bs, f, i, r, rest, q, k, Sp.End.said(e), m, m2, a, g, {\{Nt.End.halt: _ => _ => h2 => {==}; \{Nt.End.yield: _ => h2 => {==}; \{Nt.End.memory: h2 => {==}; \{Nt.End.none: h2 => {==}; \{Nt.End.trap: h2 => {==}; \{Nt.End.wrong: h2 => {==}; \{Nt.End.more: h2 => K.ff({Rf.End.is_more(Sp.End.said(Nt.End.more{})) == False{} : Bool}, h2); \{}}}}}}}} : @e2: Nt.End -> @h2: {Sp.End.is_said(e2) == True{} : Bool} -> {Rf.End.is_more(Sp.End.said(e2)) == False{} : Bool}}(e, said))), (%Equal.sym(Bool, Sp.End.is_said(Nt.End.after(q, e)), Sp.End.is_said(e), after.is(q, e)) : {_ == True{} : Bool}; said)))}}}
 
 # By the steps of Flow
 # --------------------

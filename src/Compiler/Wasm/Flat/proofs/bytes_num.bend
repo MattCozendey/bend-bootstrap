@@ -73,52 +73,29 @@ def low27(w: Word(27n)) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32{Low(27n, 5n, w)})
       +x = {U32{Low(27n, 5n, w)} : U32}
       sleb.step(9n, x, 3n, sleb.step(8n, Lb.Leb.next(0, x), 2n, sleb.step(7n, Lb.Leb.next(0, Lb.Leb.next(0, x)), 1n, {==})))
 
-# the number n, as Emit has it
-def bits7(+n: Nat, +f: {N.fits(7n, n) == True{} : Bool}) -> {U32{Low(7n, 25n, N.from(7n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(7n, 25n, N.from(7n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(7n, 25n, N.from(7n, n)), N.from(32n, n), N.pad(n, 7n, 25n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
-
-def bits14(+n: Nat, +f: {N.fits(14n, n) == True{} : Bool}) -> {U32{Low(14n, 18n, N.from(14n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(14n, 18n, N.from(14n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(14n, 18n, N.from(14n, n)), N.from(32n, n), N.pad(n, 14n, 18n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
-
-def bits21(+n: Nat, +f: {N.fits(21n, n) == True{} : Bool}) -> {U32{Low(21n, 11n, N.from(21n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(21n, 11n, N.from(21n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(21n, 11n, N.from(21n, n)), N.from(32n, n), N.pad(n, 21n, 11n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
-
-def bits13(+n: Nat, +f: {N.fits(13n, n) == True{} : Bool}) -> {U32{Low(13n, 19n, N.from(13n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(13n, 19n, N.from(13n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(13n, 19n, N.from(13n, n)), N.from(32n, n), N.pad(n, 13n, 19n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
-
-def bits20(+n: Nat, +f: {N.fits(20n, n) == True{} : Bool}) -> {U32{Low(20n, 12n, N.from(20n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(20n, 12n, N.from(20n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(20n, 12n, N.from(20n, n)), N.from(32n, n), N.pad(n, 20n, 12n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
-
-def bits27(+n: Nat, +f: {N.fits(27n, n) == True{} : Bool}) -> {U32{Low(27n, 5n, N.from(27n, n))} == U32.from_nat(n) : U32}:
-  Equal.trans(U32, U32{Low(27n, 5n, N.from(27n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(27n, 5n, N.from(27n, n)), N.from(32n, n), N.pad(n, 27n, 5n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)))
-
 # Naturals
 # --------
 
 # A number of so many bits, unsigned (an index, an offset) and signed (a constant of 64 bits)
 def room7(+n: Nat, +f: {N.fits(7n, n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(n)), 1n) == True{} : Bool}:
-  %bits7(n, f) : {Nat.is_le(Lk.Uleb.room(_), 1n) == True{} : Bool}
+  %Equal.trans(U32, U32{Low(7n, 25n, N.from(7n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(7n, 25n, N.from(7n, n)), N.from(32n, n), N.pad(n, 7n, 25n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n))) : {Nat.is_le(Lk.Uleb.room(_), 1n) == True{} : Bool}
   low7(N.from(7n, n))
 
 def room14(+n: Nat, +f: {N.fits(14n, n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(n)), 2n) == True{} : Bool}:
-  %bits14(n, f) : {Nat.is_le(Lk.Uleb.room(_), 2n) == True{} : Bool}
+  %Equal.trans(U32, U32{Low(14n, 18n, N.from(14n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(14n, 18n, N.from(14n, n)), N.from(32n, n), N.pad(n, 14n, 18n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n))) : {Nat.is_le(Lk.Uleb.room(_), 2n) == True{} : Bool}
   low14(N.from(14n, n))
 
 def room21(+n: Nat, +f: {N.fits(21n, n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(U32.from_nat(n)), 3n) == True{} : Bool}:
-  %bits21(n, f) : {Nat.is_le(Lk.Uleb.room(_), 3n) == True{} : Bool}
+  %Equal.trans(U32, U32{Low(21n, 11n, N.from(21n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(21n, 11n, N.from(21n, n)), N.from(32n, n), N.pad(n, 21n, 11n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n))) : {Nat.is_le(Lk.Uleb.room(_), 3n) == True{} : Bool}
   low21(N.from(21n, n))
 
 def signed13(+n: Nat, +f: {N.fits(13n, n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 2n) == True{} : Bool}:
-  %bits13(n, f) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 2n) == True{} : Bool}
+  %Equal.trans(U32, U32{Low(13n, 19n, N.from(13n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(13n, 19n, N.from(13n, n)), N.from(32n, n), N.pad(n, 13n, 19n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n))) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 2n) == True{} : Bool}
   low13(N.from(13n, n))
 
 def signed20(+n: Nat, +f: {N.fits(20n, n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 3n) == True{} : Bool}:
-  %bits20(n, f) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 3n) == True{} : Bool}
+  %Equal.trans(U32, U32{Low(20n, 12n, N.from(20n, n))}, U32{N.from(32n, n)}, U32.from_nat(n), Equal.cong(Word(32n), U32, x => U32{x}, Low(20n, 12n, N.from(20n, n)), N.from(32n, n), N.pad(n, 20n, 12n, f)), Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n))) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 3n) == True{} : Bool}
   low20(N.from(20n, n))
-
-def signed27(+n: Nat, +f: {N.fits(27n, n) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(n)), 4n) == True{} : Bool}:
-  %bits27(n, f) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 4n) == True{} : Bool}
-  low27(N.from(27n, n))
 
 # 8 times n, as the two halves of a constant
 def eight.of(+n: Nat, +m: Nat, p: K.P2({U32.shrn(U32.from_nat(n), 29n) == 0 : U32}, {U32.shln(U32.from_nat(n), 3n) == U32.from_nat(Q.times2(3n, n)) : U32}), h: {Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(Q.times2(3n, n))), m) == True{} : Bool}) ->
@@ -132,7 +109,7 @@ def eight20(+n: Nat, +f: {N.fits(20n, Q.times2(3n, n)) == True{} : Bool}) -> {Na
   eight.of(n, 3n, Ei.small(n, N.fits.more(20n, 12n, Q.times2(3n, n), f)), signed20(Q.times2(3n, n), f))
 
 def eight27(+n: Nat, +f: {N.fits(27n, Q.times2(3n, n)) == True{} : Bool}) -> {Nat.is_le(Sc.Sleb.room(10n, U32.shrn(U32.from_nat(n), 29n), U32.shln(U32.from_nat(n), 3n)), 4n) == True{} : Bool}:
-  eight.of(n, 4n, Ei.small(n, N.fits.more(27n, 5n, Q.times2(3n, n), f)), signed27(Q.times2(3n, n), f))
+  eight.of(n, 4n, Ei.small(n, N.fits.more(27n, 5n, Q.times2(3n, n), f)), (%Equal.trans(U32, U32{Low(27n, 5n, N.from(27n, Q.times2(3n, n)))}, U32{N.from(32n, Q.times2(3n, n))}, U32.from_nat(Q.times2(3n, n)), Equal.cong(Word(32n), U32, x => U32{x}, Low(27n, 5n, N.from(27n, Q.times2(3n, n))), N.from(32n, Q.times2(3n, n)), N.pad(Q.times2(3n, n), 27n, 5n, f)), Equal.sym(U32, U32.from_nat(Q.times2(3n, n)), U32{N.from(32n, Q.times2(3n, n))}, N.u32.from(Q.times2(3n, n)))) : {Nat.is_le(Sc.Sleb.room(10n, 0, _), 4n) == True{} : Bool}; low27(N.from(27n, Q.times2(3n, n)))))
 
 # Numbers of 32 bits
 # ------------------

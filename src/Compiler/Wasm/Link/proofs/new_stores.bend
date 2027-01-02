@@ -23,16 +23,11 @@ import ./ends.bend as En
 import ./new_mem.bend as Nm
 import ./new_args.bend as Ar
 
-def same(mem: Ms.Two) -> {Ms.Two.with(mem, Ms.Two.b(mem)) == mem : Ms.Two}:
-  match mem:
-    case Ms.Two{_, _, _}:
-      {==}
-
 # the code Em.Stores.put writes the words at the address a + i
 def stores(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +a: Nat, +i: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +few: A.Few(pages), fit: Nm.Fit(n, es, us, xs), +b: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}) -> R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Em.Stores.put(es, Ar.Off(i), ps), Ar.Pairs(xs, Ar.Off(a), st), base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ps, st, base, ls, t, h, l, Ms.St(o, gl, pages, Ms.Two.with(mem, Nm.Store(xs, a, i, Ms.Two.b(mem))), oks)), Mo.Cost(Em.Stores.put(es, Ar.Off(i), ps), n, z), Mo.Cost(ps, n, z)):
   match es us xs:
     case Nil{} Nil{} Nil{}:
-      %Equal.sym(Ms.Two, Ms.Two.with(mem, Ms.Two.b(mem)), mem, same(mem)) : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ps, st, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ps, st, base, ls, t, h, l, Ms.St(o, gl, pages, _, oks)), Mo.Cost(ps, n, z), Mo.Cost(ps, n, z))
+      %Equal.sym(Ms.Two, Ms.Two.with(mem, Ms.Two.b(mem)), mem, {\{Ms.Two: _ => _ => _ => {==}; \{}} : @mem2: Ms.Two -> {Ms.Two.with(mem2, Ms.Two.b(mem2)) == mem2 : Ms.Two}}(mem)) : R.Goes(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ps, st, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ps, st, base, ls, t, h, l, Ms.St(o, gl, pages, _, oks)), Mo.Cost(ps, n, z), Mo.Cost(ps, n, z))
       R.here(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ps, st, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), Mo.Cost(ps, n, z))
     case Con{_, +er} Con{_, +ur} Con{Fg.El.w{+hi, +lo}, +xr}:
       (_, fit2) = fit

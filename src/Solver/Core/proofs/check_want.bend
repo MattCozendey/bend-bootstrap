@@ -18,6 +18,7 @@ import ./check_base.bend as B
 import ./check_types.bend as T
 import ./check_job.bend as J
 import ./check_step.bend as P
+import ../../../Shared/proofs/split.bend as By
 
 # The type that a term is to have, in its weak head
 # =================================================
@@ -115,15 +116,10 @@ def eql_want(-c: St.Ctx, -w: Mg.Rows, +m: St.M, -r: Ch.Got, -R: Bk.Term, p: Want
 type Enumed<-c: St.Ctx, -w: Mg.Rows, -t: U32, -R: Bk.Term> is Data:
   Enumed{ks: List<&2, Mg.Name>, pt: St.Is(c, w, t, Bk.Term.Enu{ks}), eR: {R == Bk.Term.Enu{ks} : Bk.Term}}
 
-def enum_view(-c: St.Ctx, -w: Mg.Rows, -t: U32, -T0: Bk.Term, +pt: St.Is(c, w, t, T0), +es: List<&2, Bk.Term>, -R: Bk.Term, eT: {R == Ev.Term.subst(T0, es, 0n) : Bk.Term}, v: Mg.ViewL<St.Ctx.N(c), w, t, T0>) -> Enumed<c, w, t, R>:
-  match v:
-    case Mg.ViewL{+ks, _, _, +eq}:
-      Enumed{ks, (%eq : St.Is(c, w, t, _); pt), (%eq : {R == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}
-
 def enum_of(-c: St.Ctx, -w: Mg.Rows, +t: U32, -e: List<&2, U32>, -R: Bk.Term, h: {S.Ref.is(t, 20) == True{} : Bool}, p: B.Valued<c, w, t, e, R>) -> Enumed<c, w, t, R>:
   match p:
     case B.Valued{+T0, +es, +pt, _, _, eT}:
-      enum_view(c, w, t, T0, pt, es, R, eT, Mg.Is.view(St.Ctx.N(c), w, t, T0, pt, 20n, T.kind_is(t, 20, h)))
+      {\{Mg.ViewL: +ks => _ => _ => +eq => Enumed{ks, (%eq : St.Is(c, w, t, _); pt), (%eq : {R == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}; \{}} : @v2: Mg.ViewL<St.Ctx.N(c), w, t, T0> -> Enumed<c, w, t, R>}(Mg.Is.view(St.Ctx.N(c), w, t, T0, pt, 20n, T.kind_is(t, 20, h)))
 
 # R is an enum with the label nm
 type Labeled<-ds: List<&2, Bk.Def>, -R: Bk.Term, -nm: Mg.Name> is Data:
@@ -140,32 +136,13 @@ def said_from(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: S
 def has_no(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -D: Data) -> St.Said<c, w, m, (St.st(m), False{}), D>:
   St.Said{w, m, False{}, {==}, ok, Sl.later_refl(w, m), St.If.no{{==}}}
 
-def has_enum(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +hx: {S.Ref.is(t, S.K.ENU()) == True{} : Bool}, +k: U32, -R: Bk.Term, p: Enumed<c, w, t, R>) -> St.Said<c, w, m, S.Labels.has(St.st(m), t, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
-  match p:
-    case Enumed{+ks, pt, eR}:
-      said_from(c, w, m, w, m, Sl.later_refl(w, m), S.Labels.has(St.st(m), t, k), {R == Bk.Term.Enu{ks} : Bk.Term}, St.May.yes{eR}, {Th.Names.has(ks, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool},
-        Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>, a => h => Labeled{ks, MF.Run.refl{a}, h}, Sl.labels_has(c, w, m, ok, t, k, ks, pt, hx))
-
-def has_if(b: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, +eb: {S.Ref.is(t, 20) == b : Bool}, +k: U32, -e: List<&2, U32>, -R: Bk.Term, p: B.Valued<c, w, t, e, R>) ->
-  St.Said<c, w, m, Ch.Has.enum(b, St.st(m), t, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
-  match b:
-    case True{}:
-      has_enum(c, w, m, ok, t, eb, k, R, enum_of(c, w, t, e, R, eb, p))
-    case False{}:
-      has_no(c, w, m, ok, Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>)
-
-def labeled_run(-ds: List<&2, Bk.Def>, -R: Bk.Term, -R2: Bk.Term, -nm: Mg.Name, r: MF.Run<ds, R, R2>, p: Labeled<ds, R2, nm>) -> Labeled<ds, R, nm>:
-  match p:
-    case Labeled{+ks, s, h}:
-      Labeled{ks, T.run_trans(ds, R, R2, Bk.Term.Enu{ks}, r, s), h}
-
 # whether the type has the label of the name k
 def has_got(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Got, -R: Bk.Term, +k: U32, p: T.GotIs<c, w, m, r, R>) -> St.Said<c, w, m, Ch.Has.label(r, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
   match p:
-    case T.GotIs{w2, +m2, +t, +e, +R2, er, +ok, la, pv, so}:
+    case T.GotIs{+w2, +m2, +t, +e, +R2, er, +ok, la, pv, so}:
       %Equal.sym(Ch.Got, r, Ch.Got{St.st(m2), t, e}, er) : St.Said<c, w, m, Ch.Has.label(_, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>
       said_from(c, w, m, w2, m2, la, Ch.Has.enum(S.Ref.is(t, 20), St.st(m2), t, k), MF.Run<St.Ctx.ds(c), R, R2>, so, Labeled<St.Ctx.ds(c), R2, Mg.Names.get(St.Ctx.N(c), k)>,
-        Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>, r => p => labeled_run(St.Ctx.ds(c), R, R2, Mg.Names.get(St.Ctx.N(c), k), r, p), has_if(S.Ref.is(t, 20), c, w2, m2, ok, t, {==}, k, e, R2, pv))
+        Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>, r => p => {\{Labeled: +ks2 => s => h2 => Labeled{ks2, T.run_trans(St.Ctx.ds(c), R, R2, Bk.Term.Enu{ks2}, r, s), h2}; \{}} : @p3: Labeled<St.Ctx.ds(c), R2, Mg.Names.get(St.Ctx.N(c), k)> -> Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>}(p), By.bool.of(S.Ref.is(t, 20), b => St.Said<c, w2, m2, Ch.Has.enum(b, St.st(m2), t, k), Labeled<St.Ctx.ds(c), R2, Mg.Names.get(St.Ctx.N(c), k)>>, +eb => {\{Enumed: +ks => pt => eR => said_from(c, w2, m2, w2, m2, Sl.later_refl(w2, m2), S.Labels.has(St.st(m2), t, k), {R2 == Bk.Term.Enu{ks} : Bk.Term}, St.May.yes{eR}, {Th.Names.has(ks, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}, Labeled<St.Ctx.ds(c), R2, Mg.Names.get(St.Ctx.N(c), k)>, a => h => Labeled{ks, MF.Run.refl{a}, h}, Sl.labels_has(c, w2, m2, ok, t, k, ks, pt, eb)); \{}} : @p2: Enumed<c, w2, t, R2> -> St.Said<c, w2, m2, S.Labels.has(St.st(m2), t, k), Labeled<St.Ctx.ds(c), R2, Mg.Names.get(St.Ctx.N(c), k)>>}(enum_of(c, w2, t, e, R2, eb, pv)), +eb => has_no(c, w2, m2, ok, Labeled<St.Ctx.ds(c), R2, Mg.Names.get(St.Ctx.N(c), k)>)))
 
 def has_want(-c: St.Ctx, -w: Mg.Rows, +m: St.M, -r: Ch.Got, -R: Bk.Term, +k: U32, p: Wanted<c, w, m, r, R>) -> St.Said<c, w, m, Ch.Has.label(r, k), Labeled<St.Ctx.ds(c), R, Mg.Names.get(St.Ctx.N(c), k)>>:
   match p:

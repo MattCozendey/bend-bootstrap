@@ -18,6 +18,7 @@ import ./val_kit.bend as K
 import ./name_eq.bend as E
 import ./code_kit.bend as Ki
 import ./prog_find.bend as P
+import ../../../Shared/proofs/split.bend as By
 
 # Numbers
 # -------
@@ -100,31 +101,13 @@ def rev.names(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Nt.Home, m: Na
     case Con{+b, _} 0n:
       Empty.absurd(R.True(Fs.Blocks.are_of(Fa.Blocks.rev(bs, r), h, 0n)), d)
 
-# the block b has the name fn(h, v), and perhaps (hit) the name f
-def swap(hit: Bool, +b: Fl.Block, +rest: List<&2, Fl.Block>, -r: Maybe<&2, Fl.Block>, +h: Nt.Home, +v: Nat, +f: Nt.Fn, e: {Fl.Block.is_at(b, f) == hit : Bool}, a: R.True(Fl.Block.is_at(b, Nt.Home.fn(h, v))), c: Down(rest, h, v)) ->
-  {P.Find.or(Fl.Block.find(rest, f), Fl.Block.find.if(hit, b, u => r)) == P.Find.or(Fl.Block.find.if(hit, b, u => Fl.Block.find(rest, f)), r) : Maybe<&2, Fl.Block>}:
-  match hit:
-    case True{}:
-      %same.name(b, Nt.Home.fn(h, v), f, a, e) : {P.Find.or(Fl.Block.find(rest, _), Some{b}) == Some{b} : Maybe<&2, Fl.Block>}
-      %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(rest, Nt.Home.fn(h, v)), None{}, down.none(rest, h, v, v, c, Ki.le.refl(v))) : {P.Find.or(_, Some{b}) == Some{b} : Maybe<&2, Fl.Block>}
-      {==}
-    case False{}:
-      {==}
-
-def find.con(+b: Fl.Block, +rest: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Nt.Home, +v: Nat, +f: Nt.Fn, d: R.P2(R.True(Fl.Block.is_at(b, Nt.Home.fn(h, v))), Down(rest, h, v)),
-  k: Down(rest, h, v) -> {Fl.Block.find(Fa.Blocks.rev(rest, Con{b, r}), f) == P.Find.or(Fl.Block.find(rest, f), Fl.Block.find(Con{b, r}, f)) : Maybe<&2, Fl.Block>}) ->
-  {Fl.Block.find(Fa.Blocks.rev(rest, Con{b, r}), f) == P.Find.or(Fl.Block.find(Con{b, rest}, f), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}:
-  Ki.p2.use(R.True(Fl.Block.is_at(b, Nt.Home.fn(h, v))), Down(rest, h, v), {Fl.Block.find(Fa.Blocks.rev(rest, Con{b, r}), f) == P.Find.or(Fl.Block.find(Con{b, rest}, f), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}, d,
-    a => c => Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(Fa.Blocks.rev(rest, Con{b, r}), f), P.Find.or(Fl.Block.find(rest, f), Fl.Block.find(Con{b, r}, f)), P.Find.or(Fl.Block.find(Con{b, rest}, f), Fl.Block.find(r, f)),
-      k(c), swap(Fl.Block.is_at(b, f), b, rest, Fl.Block.find(r, f), h, v, f, {==}, a, c)))
-
 # the turned list has the same block for each name
 def rev.find(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Nt.Home, m: Nat, +f: Nt.Fn, +d: Down(bs, h, m)) -> {Fl.Block.find(Fa.Blocks.rev(bs, r), f) == P.Find.or(Fl.Block.find(bs, f), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}:
   match bs m:
     case Nil{} 0n:
       {==}
     case Con{+b, +rest} 1n+(+v):
-      find.con(b, rest, r, h, v, f, d, c => rev.find(rest, Con{b, r}, h, v, f, c))
+      Ki.p2.use(R.True(Fl.Block.is_at(b, Nt.Home.fn(h, v))), Down(rest, h, v), {Fl.Block.find(Fa.Blocks.rev(rest, Con{b, r}), f) == P.Find.or(Fl.Block.find(Con{b, rest}, f), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}, d, a => c2 => Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(Fa.Blocks.rev(rest, Con{b, r}), f), P.Find.or(Fl.Block.find(rest, f), Fl.Block.find(Con{b, r}, f)), P.Find.or(Fl.Block.find(Con{b, rest}, f), Fl.Block.find(r, f)), rev.find(rest, Con{b, r}, h, v, f, c2), By.bool.of(Fl.Block.is_at(b, f), hit => {P.Find.or(Fl.Block.find(rest, f), Fl.Block.find.if(hit, b, u => Fl.Block.find(r, f))) == P.Find.or(Fl.Block.find.if(hit, b, u => Fl.Block.find(rest, f)), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}, e => (%same.name(b, Nt.Home.fn(h, v), f, a, e) : {P.Find.or(Fl.Block.find(rest, _), Some{b}) == Some{b} : Maybe<&2, Fl.Block>}; %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(rest, Nt.Home.fn(h, v)), None{}, down.none(rest, h, v, v, c2, Ki.le.refl(v))) : {P.Find.or(_, Some{b}) == Some{b} : Maybe<&2, Fl.Block>}; {==}), e => {==})))
     case Nil{} 1n+(_):
       Empty.absurd({Fl.Block.find(r, f) == Fl.Block.find(r, f) : Maybe<&2, Fl.Block>}, d)
     case Con{_, _} 0n:

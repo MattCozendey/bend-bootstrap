@@ -134,10 +134,6 @@ def low.at(+xs: List<&2, Word(8n)>, +i: Nat, +x: Word(8n), +m: List<&2, Nt.Wd>, 
 def bound.first(+k: Nat, +a: Nat, +end: Nat, some: Gc.Le(1n, k), le: Gc.Le(Nat.add(k, a), end)) -> Gc.Le(1n+a, end):
   L.le([k, a, end], [L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{1n}}, L.V{2n}, (some, (le, {==})))
 
-def bound.rest(+k: Nat, +a: Nat, +end: Nat, le: Gc.Le(Nat.add(1n+k, a), end)) -> Gc.Le(Nat.add(k, 1n+a), end):
-  %Equal.sym(Nat, Nat.add(k, 1n+a), 1n+Nat.add(k, a), K.add.succ(k, a)) : Gc.Le(_, end)
-  le
-
 def some.words(n: Nat, some: Gc.Le(1n, n)) -> Gc.Le(1n, Nt.Byte.words(n)):
   match n:
     case 0n:
@@ -205,4 +201,4 @@ def byte.at(n: Nat, xs: List<&2, Word(8n)>, +x: Word(8n), +m: List<&2, Nt.Wd>, +
       K.none.some(Word(8n), {Nt.Mem.byte(m, pages, Nt.Place.of(8n+p, a)) == Some{Nt.Wd.word{8n, x}} : Maybe<&2, Nt.Wd>}, x, get)
     case 8n+(+p) Con{+x1, Con{+x2, Con{+x3, Con{+x4, Con{+x5, Con{+x6, Con{+x7, Con{+x8, +rest}}}}}}}}:
       +k = Nt.Byte.words(len(rest))
-      byte.at(p, rest, x, m, pages, end, 1n+a, e, bound.rest(k, a, end, le), get, Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Hk.tail(ws), Con{Nt.Mem.get(m, a), Hp.Mem.words(k, m, 1n+a)}, Con{Nt.Wd.raw{[x1, x2, x3, x4, x5, x6, x7, x8]}, Nt.Bytes.words(rest)}, h))
+      byte.at(p, rest, x, m, pages, end, 1n+a, e, (%Equal.sym(Nat, Nat.add(k, 1n+a), 1n+Nat.add(k, a), K.add.succ(k, a)) : Gc.Le(_, end); le), get, Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Hk.tail(ws), Con{Nt.Mem.get(m, a), Hp.Mem.words(k, m, 1n+a)}, Con{Nt.Wd.raw{[x1, x2, x3, x4, x5, x6, x7, x8]}, Nt.Bytes.words(rest)}, h))

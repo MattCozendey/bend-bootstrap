@@ -55,10 +55,6 @@ def flip(+f: Lk.Func, +g: Lk.Func) -> {Lk.Func.cmp(g, f) == Ord1.flip(Lk.Func.cm
           {Ord.Cmp.or(_, l => Nat.cmp(v, u)) == Ord1.flip(Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) : Cmp};
          Ord1.or.flip(Lk.Home.cmp(h, i), Nat.cmp(u, v), Nat.cmp(v, u), O.nat.flip(u, v))))
 
-def home.same.l(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Lk.Home.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Home.cmp(a, c) == Lk.Home.cmp(b, c) : Cmp}:
-  %O.home.eq(a, b, h) : {Lk.Home.cmp(a, c) == Lk.Home.cmp(_, c) : Cmp}
-  {==}
-
 def home.same.r(+a: Nt.Home, +b: Nt.Home, -c: Nt.Home, h: {Lk.Home.cmp(a, b) == EQ{} : Cmp}) -> {Lk.Home.cmp(c, b) == Lk.Home.cmp(c, a) : Cmp}:
   %O.home.eq(a, b, h) : {Lk.Home.cmp(c, _) == Lk.Home.cmp(c, a) : Cmp}
   {==}
@@ -70,7 +66,7 @@ def trans(+f: Lk.Func, +g: Lk.Func, +e: Lk.Func, p: {Lk.Func.cmp(f, g) == LT{} :
       Ord1.or.trans(U32.cmp(x, y), U32.cmp(y, z), U32.cmp(x, z), Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v)), Ord.Cmp.or(Lk.Home.cmp(i, j), l => Nat.cmp(v, w)), Ord.Cmp.or(Lk.Home.cmp(h, j), l => Nat.cmp(u, w)),
         a => b => Ord1.u32.trans(x, y, z, a, b), a => O.u32.same.l(x, y, z, a), a => O.u32.same.r(y, z, x, a),
         a => b => Ord1.or.trans(Lk.Home.cmp(h, i), Lk.Home.cmp(i, j), Lk.Home.cmp(h, j), Nat.cmp(u, v), Nat.cmp(v, w), Nat.cmp(u, w),
-          c => d => O.home.trans(h, i, j, c, d), c => home.same.l(h, i, j, c), c => home.same.r(i, j, h, c),
+          c => d => O.home.trans(h, i, j, c, d), c => (%O.home.eq(h, i, c) : {Lk.Home.cmp(h, j) == Lk.Home.cmp(_, j) : Cmp}; {==}), c => home.same.r(i, j, h, c),
           c => d => O.nat.trans(u, v, w, c, d), a, b), p, q)
 
 # FACT: two functions that are equal in the order have the same hash, home and number
@@ -141,15 +137,6 @@ def side.eq(s: Nt.Side, t: Nt.Side, h: {Nt.Side.is_eq(s, t) == True{} : Bool}) -
     case Nt.Side.tree{} Nt.Side.tree{}:
       {==}
 
-def side.refl(s: Nt.Side) -> {Nt.Side.is_eq(s, s) == True{} : Bool}:
-  match s:
-    case Nt.Side.call{}:
-      {==}
-    case Nt.Side.value{}:
-      {==}
-    case Nt.Side.tree{}:
-      {==}
-
 def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -> {h == i : Nt.Home}:
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
@@ -162,15 +149,6 @@ def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -
       %side.eq(s, t, first(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {h == Nt.Home.def{_, k} : Nt.Home}
       %Np.same.eq(j, k, second(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {h == Nt.Home.def{s, _} : Nt.Home}
       {==}
-
-def home.refl(h: Nt.Home) -> {Lk.Home.same(h, h) == True{} : Bool}:
-  match h:
-    case Nt.Home.rt{}:
-      {==}
-    case Nt.Home.def{+s, +k}:
-      %Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, side.refl(s)) : {Lk.Same.if(_, u => Nm.Name.same(k, k)) == True{} : Bool}
-      %Equal.sym(Bool, Nm.Name.same(k, k), Sd.Name.is_eq(k, k), Np.same.is(k, k)) : {_ == True{} : Bool}
-      Np.name.refl(k)
 
 # functions that are equal have the same place in the order
 def eq.cmp(f: Lk.Func, g: Lk.Func, +e: {Lk.Func.same(f, g) == True{} : Bool}) -> {Lk.Func.cmp(f, g) == EQ{} : Cmp}:
@@ -187,7 +165,7 @@ def eq.refl(f: Lk.Func) -> {Lk.Func.same(f, f) == True{} : Bool}:
     case Lk.Func{+x, +h, +u, _, _, _, _, _}:
       %Equal.sym(Bool, U32.is_eq(x, x), True{}, Np.u32.refl(x)) : {Lk.Same.if(_, k => Lk.Same.if(Nat.is_eq(u, u), l => Lk.Home.same(h, h))) == True{} : Bool}
       %Equal.sym(Bool, Nat.is_eq(u, u), True{}, K.eq.refl(u)) : {Lk.Same.if(_, l => Lk.Home.same(h, h)) == True{} : Bool}
-      home.refl(h)
+      {\{Nt.Home.rt: {==}; \{Nt.Home.def: +s => +k2 => (%Equal.sym(Bool, Nt.Side.is_eq(s, s), True{}, {\{Nt.Side.call: {==}; \{Nt.Side.value: {==}; \{Nt.Side.tree: {==}; \{}}}} : @s2: Nt.Side -> {Nt.Side.is_eq(s2, s2) == True{} : Bool}}(s)) : {Lk.Same.if(_, u2 => Nm.Name.same(k2, k2)) == True{} : Bool}; %Equal.sym(Bool, Nm.Name.same(k2, k2), Sd.Name.is_eq(k2, k2), Np.same.is(k2, k2)) : {_ == True{} : Bool}; Np.name.refl(k2)); \{}}} : @h2: Nt.Home -> {Lk.Home.same(h2, h2) == True{} : Bool}}(h)
 
 def X(+h: Nt.Home, u: Nat) -> U32:
   Lk.Func.hash(h, Lk.Home.hash(h), u)

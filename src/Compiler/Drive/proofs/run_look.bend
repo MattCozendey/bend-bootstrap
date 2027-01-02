@@ -23,24 +23,18 @@ import ./run_homes.bend as H
 import ./prog_find.bend as P
 import ./prog_list.bend as L
 import ../../Flow/spec.bend as Fs
+import ../../../Shared/proofs/split.bend as By
 
 # Two lists
 # ---------
 
-def append.if(hit: Bool, -t: Dr.Tpl, -r: Maybe<&2, Dr.Tpl>, -s: Maybe<&2, Dr.Tpl>, -n: Maybe<&2, Dr.Tpl>, e: {s == D.Tpl.or(r, z => n) : Maybe<&2, Dr.Tpl>}) ->
-  {D.Spec.find.if(hit, t, u => s) == D.Tpl.or(D.Spec.find.if(hit, t, u => r), z => n) : Maybe<&2, Dr.Tpl>}:
-  match hit:
-    case True{}:
-      {==}
-    case False{}:
-      e
 
 def find.append(as: List<&2, D.Spec>, +bs: List<&2, D.Spec>, +f: Nt.Fn) -> {D.Spec.find(List.append(&2, D.Spec, as, bs), f) == D.Tpl.or(D.Spec.find(as, f), z => D.Spec.find(bs, f)) : Maybe<&2, Dr.Tpl>}:
   match as:
     case Nil{}:
       {==}
-    case Con{D.Spec{+g, t, _, _}, +rest}:
-      append.if(Nt.Fn.is_eq(g, f), t, D.Spec.find(rest, f), D.Spec.find(List.append(&2, D.Spec, rest, bs), f), D.Spec.find(bs, f), find.append(rest, bs, f))
+    case Con{D.Spec{+g, +t, _, _}, +rest}:
+      By.bool(Nt.Fn.is_eq(g, f), hit => {D.Spec.find.if(hit, t, u => D.Spec.find(List.append(&2, D.Spec, rest, bs), f)) == D.Tpl.or(D.Spec.find.if(hit, t, u => D.Spec.find(rest, f)), z2 => D.Spec.find(bs, f)) : Maybe<&2, Dr.Tpl>}, {==}, find.append(rest, bs, f))
 
 # no entry of ss has the name f
 def Lacks(ss: List<&2, D.Spec>, +f: Nt.Fn) -> Data:
@@ -87,25 +81,13 @@ def or.first(r: Maybe<&2, Dr.Tpl>, -n: Maybe<&2, Dr.Tpl>, -t: Dr.Tpl, -G: Type, 
 def Found(-ss: List<&2, D.Spec>, -f: Nt.Fn, -t: Dr.Tpl) -> Data:
   {D.Spec.find(ss, f) == Some{t} : Maybe<&2, Dr.Tpl>}
 
-def homes.if(b: Bool, +g: Nt.Home, +rest: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, +v: Nat, +t: Dr.Tpl, +q: {Nt.Home.is_eq(g, h) == b : Bool},
-  e: Found(List.append(&2, D.Spec, B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds)), Nt.Home.fn(h, v), t), ih: Found(B.Homes.specs(rest, n, ds), Nt.Home.fn(h, v), t) -> Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t)) -> Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t):
-  match b:
-    case True{}:
-      +f = Nt.Home.fn(h, v)
-      or.first(D.Spec.find(B.Home.specs(g, n, ds), f), D.Spec.find(B.Homes.specs(rest, n, ds), f), t, Found(B.Home.specs(h, n, ds), f, t),
-        (%find.append(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e),
-        a => (%P.home.eq(g, h, q) : Found(B.Home.specs(_, n, ds), f, t); a), ih)
-    case False{}:
-      +f = Nt.Home.fn(h, v)
-      ih((%find.skip(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f, lacks.home(B.Home.specs(g, n, ds), g, H.Home.first(g), h, v, q, H.fine.named(B.Home.specs(g, n, ds), g, H.Home.first(g), H.home.fine(g, n, ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e))
-
 # a template for a name of the home h comes from the list of h
-def homes.find(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, +v: Nat, +t: Dr.Tpl, e: Found(B.Homes.specs(hs, n, ds), Nt.Home.fn(h, v), t)) -> Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t):
+def homes.find(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, +v: Nat, +t: Dr.Tpl, +e: Found(B.Homes.specs(hs, n, ds), Nt.Home.fn(h, v), t)) -> Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t):
   match hs:
     case Nil{}:
       K.none.some(Dr.Tpl, Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t), t, e)
     case Con{+g, +rest}:
-      homes.if(Nt.Home.is_eq(g, h), g, rest, n, ds, h, v, t, {==}, e, a => homes.find(rest, n, ds, h, v, t, a))
+      By.bool.of(Nt.Home.is_eq(g, h), b => Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t), +q => (+f = Nt.Home.fn(h, v); or.first(D.Spec.find(B.Home.specs(g, n, ds), f), D.Spec.find(B.Homes.specs(rest, n, ds), f), t, Found(B.Home.specs(h, n, ds), f, t), (%find.append(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e), a2 => (%P.home.eq(g, h, q) : Found(B.Home.specs(_, n, ds), f, t); a2), a => homes.find(rest, n, ds, h, v, t, a))), +q => (+f = Nt.Home.fn(h, v); homes.find(rest, n, ds, h, v, t, (%find.skip(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f, lacks.home(B.Home.specs(g, n, ds), g, H.Home.first(g), h, v, q, H.fine.named(B.Home.specs(g, n, ds), g, H.Home.first(g), H.home.fine(g, n, ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e))))
 
 # The whole list
 # --------------

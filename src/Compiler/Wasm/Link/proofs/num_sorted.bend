@@ -8,6 +8,7 @@ import Base
 import ../../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Lk
 import ../../../../Shared/proofs/order.bend as Ord
+import ../../../../Shared/proofs/split.bend as By
 
 # x when the comparison says so, else m
 def At(-A: Data, c: Cmp, x: Maybe<&2, A>, m: Maybe<&2, A>) -> Maybe<&2, A>:
@@ -22,21 +23,6 @@ def At(-A: Data, c: Cmp, x: Maybe<&2, A>, m: Maybe<&2, A>) -> Maybe<&2, A>:
 def at.not(-A: Data, c: Cmp, -x: Maybe<&2, A>, -m: Maybe<&2, A>, h: {c == LT{} : Cmp}) -> {At(A, c, x, m) == m : Maybe<&2, A>}:
   %Equal.sym(Cmp, c, LT{}, h) : {At(A, _, x, m) == m : Maybe<&2, A>}
   {==}
-
-# A thing more
-# ------------
-
-# d: how z compares with x; e: with y. x comes before y
-def set.lt(-A: Data, d: Cmp, -e: Cmp, +x: A, +y: A, -r: Maybe<&2, A>, h: {d == LT{} : Cmp} -> {e == LT{} : Cmp}) ->
-  {Lk.Sorted.find.if(A, d, x, u => Lk.Sorted.find.if(A, e, y, v => r)) == At(A, d, Some{x}, Lk.Sorted.find.if(A, e, y, v => r)) : Maybe<&2, A>}:
-  match d:
-    case LT{}:
-      %Equal.sym(Cmp, e, d, h({==})) : {None{} == Lk.Sorted.find.if(A, _, y, v => r) : Maybe<&2, A>}
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
 
 # x takes the place of y
 def set.eq(-A: Data, d: Cmp, -e: Cmp, +x: A, +y: A, -r: Maybe<&2, A>, h: {e == d : Cmp}) ->
@@ -62,15 +48,6 @@ def set.gt(-A: Data, +d: Cmp, e: Cmp, +x: Maybe<&2, A>, +y: A, +r: Maybe<&2, A>,
     case GT{}:
       ih
 
-def one(-A: Data, d: Cmp, +x: A) -> {Lk.Sorted.find.if(A, d, x, u => None{}) == At(A, d, Some{x}, None{}) : Maybe<&2, A>}:
-  match d:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
-
 # z is as y, which comes before x
 def under(~A: Data, ~cmp: A -> A -> Cmp,
   ~flip: @+a: A -> @+b: A -> {cmp(b, a) == Ord.flip(cmp(a, b)) : Cmp},
@@ -86,7 +63,7 @@ def set.if(~A: Data, ~cmp: A -> A -> Cmp,
   {Lk.Sorted.find(~A, ~cmp, Lk.Sorted.set.if(A, c, x, y, rest, u => Lk.Sorted.set(~A, ~cmp, rest, x)), z) == At(A, cmp(z, x), Some{x}, Lk.Sorted.find(~A, ~cmp, Con{y, rest}, z)) : Maybe<&2, A>}:
   match c:
     case LT{}:
-      set.lt(A, cmp(z, x), cmp(z, y), x, y, Lk.Sorted.find(~A, ~cmp, rest, z), h => trans(z, x, y, h, ec))
+      By.cmp(cmp(z, x), d => @h2: ({d == LT{} : Cmp} -> {cmp(z, y) == LT{} : Cmp}) -> {Lk.Sorted.find.if(A, d, x, u2 => Lk.Sorted.find.if(A, cmp(z, y), y, v => Lk.Sorted.find(~A, ~cmp, rest, z))) == At(A, d, Some{x}, Lk.Sorted.find.if(A, cmp(z, y), y, v => Lk.Sorted.find(~A, ~cmp, rest, z))) : Maybe<&2, A>}, h2 => (%Equal.sym(Cmp, cmp(z, y), LT{}, h2({==})) : {None{} == Lk.Sorted.find.if(A, _, y, v => Lk.Sorted.find(~A, ~cmp, rest, z)) : Maybe<&2, A>}; {==}), h2 => {==}, h2 => {==})(h => trans(z, x, y, h, ec))
     case EQ{}:
       set.eq(A, cmp(z, x), cmp(z, y), x, y, Lk.Sorted.find(~A, ~cmp, rest, z), Equal.sym(Cmp, cmp(z, x), cmp(z, y), same(x, y, z, ec)))
     case GT{}:
@@ -103,7 +80,7 @@ def set.find(~A: Data, ~cmp: A -> A -> Cmp,
   xs: List<&2, A>, +x: A, +z: A) -> {Lk.Sorted.find(~A, ~cmp, Lk.Sorted.set(~A, ~cmp, xs, x), z) == At(A, cmp(z, x), Some{x}, Lk.Sorted.find(~A, ~cmp, xs, z)) : Maybe<&2, A>}:
   match xs:
     case Nil{}:
-      one(A, cmp(z, x), x)
+      By.cmp(cmp(z, x), d => {Lk.Sorted.find.if(A, d, x, u => None{}) == At(A, d, Some{x}, None{}) : Maybe<&2, A>}, {==}, {==}, {==})
     case Con{+y, +rest}:
       set.if(~A, ~cmp, ~flip, ~trans, ~same, cmp(x, y), x, y, rest, z, {==}, set.find(~A, ~cmp, ~flip, ~trans, ~same, rest, x, z))
 
@@ -155,21 +132,6 @@ def low.trans(~A: Data, ~cmp: A -> A -> Cmp,
     case Con{+y, _}:
       trans(z, x, y, e, h)
 
-# A thing less
-# ------------
-
-# c: how x compares with y; d: z with x; e: z with y; r: what one finds after y
-def cut.lt(-A: Data, d: Cmp, -e: Cmp, +y: A, +r: Maybe<&2, A>, h: {d == EQ{} : Cmp} -> {e == LT{} : Cmp}) ->
-  {Lk.Sorted.find.if(A, e, y, u => r) == At(A, d, None{}, Lk.Sorted.find.if(A, e, y, u => r)) : Maybe<&2, A>}:
-  match d:
-    case LT{}:
-      {==}
-    case EQ{}:
-      %Equal.sym(Cmp, e, LT{}, h({==})) : {Lk.Sorted.find.if(A, _, y, u => r) == None{} : Maybe<&2, A>}
-      {==}
-    case GT{}:
-      {==}
-
 def cut.eq(-A: Data, d: Cmp, -e: Cmp, +y: A, +r: Maybe<&2, A>, ed: {e == d : Cmp}, h: {d == EQ{} : Cmp} -> {r == None{} : Maybe<&2, A>}, g: {d == LT{} : Cmp} -> {r == None{} : Maybe<&2, A>}) ->
   {r == At(A, d, None{}, Lk.Sorted.find.if(A, e, y, u => r)) : Maybe<&2, A>}:
   match d:
@@ -191,7 +153,7 @@ def cut.if(~A: Data, ~cmp: A -> A -> Cmp,
   {Lk.Sorted.find(~A, ~cmp, Lk.Sorted.cut.if(A, c, y, rest, u => Lk.Sorted.cut(~A, ~cmp, rest, x)), z) == At(A, cmp(z, x), None{}, Lk.Sorted.find(~A, ~cmp, Con{y, rest}, z)) : Maybe<&2, A>}:
   match c:
     case LT{}:
-      cut.lt(A, cmp(z, x), cmp(z, y), y, Lk.Sorted.find(~A, ~cmp, rest, z), h => low.eq(~A, ~cmp, ~flip, ~same, [y], x, z, ec, h))
+      By.cmp(cmp(z, x), d => @h2: ({d == EQ{} : Cmp} -> {cmp(z, y) == LT{} : Cmp}) -> {Lk.Sorted.find.if(A, cmp(z, y), y, u2 => Lk.Sorted.find(~A, ~cmp, rest, z)) == At(A, d, None{}, Lk.Sorted.find.if(A, cmp(z, y), y, u2 => Lk.Sorted.find(~A, ~cmp, rest, z))) : Maybe<&2, A>}, h2 => {==}, h2 => (%Equal.sym(Cmp, cmp(z, y), LT{}, h2({==})) : {Lk.Sorted.find.if(A, _, y, u2 => Lk.Sorted.find(~A, ~cmp, rest, z)) == None{} : Maybe<&2, A>}; {==}), h2 => {==})(h => low.eq(~A, ~cmp, ~flip, ~same, [y], x, z, ec, h))
     case EQ{}:
       +zy = Equal.sym(Cmp, cmp(z, x), cmp(z, y), same(x, y, z, ec))
       cut.eq(A, cmp(z, x), cmp(z, y), y, Lk.Sorted.find(~A, ~cmp, rest, z), zy,
@@ -203,15 +165,6 @@ def cut.if(~A: Data, ~cmp: A -> A -> Cmp,
         h => under(~A, ~cmp, ~flip, ~same, x, y, z, ec, h),
         h => trans(z, y, x, h, yx))
 
-def none(-A: Data, d: Cmp) -> {None{} == At(A, d, None{}, None{}) : Maybe<&2, A>}:
-  match d:
-    case LT{}:
-      {==}
-    case EQ{}:
-      {==}
-    case GT{}:
-      {==}
-
 # FACT: what one finds in xs without x is what one found before, but not x
 def cut.find(~A: Data, ~cmp: A -> A -> Cmp,
   ~flip: @+a: A -> @+b: A -> {cmp(b, a) == Ord.flip(cmp(a, b)) : Cmp},
@@ -220,7 +173,7 @@ def cut.find(~A: Data, ~cmp: A -> A -> Cmp,
   xs: List<&2, A>, +x: A, +z: A, h: Is(~A, ~cmp, xs)) -> {Lk.Sorted.find(~A, ~cmp, Lk.Sorted.cut(~A, ~cmp, xs, x), z) == At(A, cmp(z, x), None{}, Lk.Sorted.find(~A, ~cmp, xs, z)) : Maybe<&2, A>}:
   match xs:
     case Nil{}:
-      none(A, cmp(z, x))
+      By.cmp(cmp(z, x), d => {None{} == At(A, d, None{}, None{}) : Maybe<&2, A>}, {==}, {==}, {==})
     case Con{+y, +rest}:
       (lo, ir) = h
       cut.if(~A, ~cmp, ~flip, ~trans, ~same, cmp(x, y), x, y, rest, z, {==}, lo, cut.find(~A, ~cmp, ~flip, ~trans, ~same, rest, x, z, ir))

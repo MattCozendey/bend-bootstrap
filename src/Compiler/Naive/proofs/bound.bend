@@ -24,6 +24,7 @@ import ./size.bend as Sz
 import ./words.bend as Wd
 import ./peak.bend as Pk
 import ./state.bend as S
+import ../../../Shared/proofs/split.bend as By
 
 def Fw(fs: List<&2, Cd.Frame>) -> Nat:
   Sp.Frames.words(fs)
@@ -75,34 +76,13 @@ def spine.sz(xs: List<&2, El.Arg>, +t: Bk.Term) -> {Sz.sz(El.Term.spine(xs, t)) 
     case Con{El.Arg{+q, +x}, +rest}:
       Equal.trans(Nat, Sz.sz(El.Term.spine(rest, Bk.Term.App{q, t, x})), Nat.add(asz(rest), 1n+Nat.add(Sz.sz(t), Sz.sz(x))), Nat.add(1n+Nat.add(Sz.sz(x), asz(rest)), Sz.sz(t)), spine.sz(rest, Bk.Term.App{q, t, x}), L.eq([asz(rest), Sz.sz(t), Sz.sz(x)], [], L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}, {==}))
 
-def plug.sz(c: Cx.C, +t: Bk.Term) -> {Sz.sz(Cx.plug(c, t)) == Nat.add(cn(c), Sz.sz(t)) : Nat}:
-  match c:
-    case Cx.C.arg{_, +x}:
-      L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==})
-    case Cx.C.fun{_, _}:
-      {==}
-    case Cx.C.let{_, +x}:
-      L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==})
-    case Cx.C.tupb{_, +x}:
-      L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==})
-    case Cx.C.tupa{_, _}:
-      {==}
-    case Cx.C.rwt{+x, +y}:
-      L.eq([Sz.sz(t), Sz.sz(x), Sz.sz(y)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.V{0n}}, {==})
-    case Cx.C.minb{+x}:
-      L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==})
-    case Cx.C.mina{_}:
-      {==}
-    case Cx.C.args{+xs}:
-      spine.sz(xs, t)
-
 def plugs.sz(cs: List<&2, Cx.C>, +t: Bk.Term) -> {Sz.sz(Cx.plugs(cs, t)) == Nat.add(cns(cs), Sz.sz(t)) : Nat}:
   match cs:
     case Nil{}:
       {==}
     case Con{+c, +rest}:
       Equal.trans(Nat, Sz.sz(Cx.plugs(rest, Cx.plug(c, t))), Nat.add(cns(rest), Sz.sz(Cx.plug(c, t))), Nat.add(Nat.add(cn(c), cns(rest)), Sz.sz(t)), plugs.sz(rest, Cx.plug(c, t)),
-        Equal.trans(Nat, Nat.add(cns(rest), Sz.sz(Cx.plug(c, t))), Nat.add(cns(rest), Nat.add(cn(c), Sz.sz(t))), Nat.add(Nat.add(cn(c), cns(rest)), Sz.sz(t)), Equal.cong(Nat, Nat, n => Nat.add(cns(rest), n), Sz.sz(Cx.plug(c, t)), Nat.add(cn(c), Sz.sz(t)), plug.sz(c, t)), L.eq([cns(rest), cn(c), Sz.sz(t)], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, {==})))
+        Equal.trans(Nat, Nat.add(cns(rest), Sz.sz(Cx.plug(c, t))), Nat.add(cns(rest), Nat.add(cn(c), Sz.sz(t))), Nat.add(Nat.add(cn(c), cns(rest)), Sz.sz(t)), Equal.cong(Nat, Nat, n => Nat.add(cns(rest), n), Sz.sz(Cx.plug(c, t)), Nat.add(cn(c), Sz.sz(t)), {\{Cx.C.arg: _ => +x => L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==}); \{Cx.C.fun: _ => _ => {==}; \{Cx.C.let: _ => +x => L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==}); \{Cx.C.tupb: _ => +x => L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==}); \{Cx.C.tupa: _ => _ => {==}; \{Cx.C.rwt: +x => +y => L.eq([Sz.sz(t), Sz.sz(x), Sz.sz(y)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.P{L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, L.V{0n}}, {==}); \{Cx.C.minb: +x => L.eq([Sz.sz(t), Sz.sz(x)], [], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{0n}}, {==}); \{Cx.C.mina: _ => {==}; \{Cx.C.args: +xs => spine.sz(xs, t); \{}}}}}}}}}} : @c2: Cx.C -> {Sz.sz(Cx.plug(c2, t)) == Nat.add(cn(c2), Sz.sz(t)) : Nat}}(c)), L.eq([cns(rest), cn(c), Sz.sz(t)], [], L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{1n}, L.V{0n}}, L.V{2n}}, {==})))
 
 # Captured values
 # ---------------
@@ -150,15 +130,6 @@ def plx.b(xs: List<&2, Pd.AI>, +sg: Nm.Trie<Nv.Sig>, h: Av(xs, sg)) -> L.Le(Nat.
       %Equal.sym(Nat, Wd.pw(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), l)), Nat.add(4n+Wd.w(Gh.val(sg, x)), Wd.pw(l)), plx.con(Cd.Quan.is_dead(q), Gh.val(sg, x), l)) : L.Le(Nat.mul(2n, _), Nat.mul(5n, 1n+Nat.add(Sz.sz(Gh.tm(x)), asz(Pd.agx(rest)))))
       L.le([Wd.w(Gh.val(sg, x)), Wd.pw(l), Sz.sz(Gh.tm(x)), asz(Pd.agx(rest))], [L.F{L.P{L.M{2n, L.V{0n}}, L.C{5n}}, L.M{5n, L.V{2n}}}, L.F{L.M{2n, L.V{1n}}, L.M{5n, L.V{3n}}}], L.M{2n, L.P{L.P{L.C{4n}, L.V{0n}}, L.V{1n}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}, (h1, plx.b(rest, sg, h2), {==}))
 
-# one argument or more, in a frame
-def app.b(+t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>, +sg: Nm.Trie<Nv.Sig>, h: Av(Con{Pd.AI{t, q, x}, xs}, sg)) ->
-  L.Le(Nat.mul(2n, 2n+Wd.ew(P.en1(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), Pd.plx(sg, xs))))), Nat.mul(5n, asz(Pd.agx(Con{Pd.AI{t, q, x}, xs})))):
-  (h1, h2) = h
-  +l = Pd.plx(sg, xs)
-  +W = Wd.w(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), l))
-  +e = {plx.con(Cd.Quan.is_dead(q), Gh.val(sg, x), l) : {2n+W == Nat.add(4n+Wd.w(Gh.val(sg, x)), Wd.pw(l)) : Nat}}
-  L.le([W, Wd.w(Gh.val(sg, x)), Wd.pw(l), Sz.sz(Gh.tm(x)), asz(Pd.agx(xs))], [L.W{2n, L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{4n}, L.V{1n}}, L.V{2n}}}, L.F{L.P{L.M{2n, L.V{1n}}, L.C{5n}}, L.M{5n, L.V{3n}}}, L.F{L.M{2n, L.V{2n}}, L.M{5n, L.V{4n}}}], L.M{2n, L.P{L.C{2n}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{3n}, L.V{4n}}}}, (Sz.le.eq(2n+W, Nat.add(4n+Wd.w(Gh.val(sg, x)), Wd.pw(l)), e), h1, plx.b(xs, sg, h2), {==}))
-
 # the arguments of a call that have a value, the last one first
 def lst.b(R: Gh.G, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, h: Wd.An(R, sg)) -> L.Le(Nat.add(Nat.mul(2n, Wd.pw(S.lst(sg, R))), 5n), Nat.mul(5n, Sz.sz(Gh.rt(Gh.xa(R), k)))):
   match R:
@@ -188,33 +159,6 @@ def lst.b(R: Gh.G, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, h: Wd.An(R, sg)
       {==}
     case Gh.G.con{_, _, _}:
       {==}
-
-def slot.b(R: Gh.G, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +F: List<&2, Cd.Frame>, +h: Wd.An(R, sg)) -> L.Le(Nat.mul(2n, Fw(Con{S.kf.slot(R, sg), F})), Nat.add(Nat.mul(5n, Sz.sz(Gh.rt(Gh.xa(R), k))), Nat.mul(2n, Fw(F)))):
-  match R:
-    case Gh.G.arg{+q, +a, +b}:
-      L.le([Wd.w(Cd.Val.con{Gh.val(sg, a), S.lst(sg, b)}), Fw(F), Sz.sz(Gh.rt(Gh.xa(R), k))], [L.F{L.P{L.M{2n, L.P{L.C{2n}, L.V{0n}}}, L.C{5n}}, L.M{5n, L.V{2n}}}], L.M{2n, L.P{L.P{L.C{2n}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}, L.V{1n}}}, L.P{L.M{5n, L.V{2n}}, L.M{2n, L.V{1n}}}, (lst.b(R, sg, k, h), {==}))
-    case Gh.G.lab{_}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.rfl{}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.opq{_}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.tup{_, _, _}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.bad{_}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.ref{_, _}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.fun{_, _}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.par{_, _, _, _, _}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.thk{_, _}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.nil{}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
-    case Gh.G.con{_, _, _}:
-      L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==})
 
 # the arguments that have not run, and the call
 def spf.b(rest: List<&2, S.SI>, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, +k: List<&2, Word(8n)>, +ds: List<&2, Bool>, +kf: List<&2, Cd.Frame>, +h: Wd.En(es, sg)) ->
@@ -249,11 +193,11 @@ def fr.b(f: S.Fr, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +cs: List<&2, Cx.
     case S.Fr.fun0{_, _, _}:
       L.le([Fw(kf), cns(cs), N0], [L.F{L.M{2n, L.V{0n}}, L.P{L.M{5n, L.V{1n}}, L.V{2n}}}], L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.P{L.P{L.C{1n}, L.C{1n}}, L.V{1n}}}, L.V{2n}}, (ih, {==}))
     case S.Fr.app{+t, +q, +x, +xs}:
-      L.le([Wd.ew(P.en1(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), Pd.plx(sg, xs)))), Fw(kf), Sz.sz(Gh.tm(x)), asz(Pd.agx(xs)), cns(cs), N0], [L.F{L.M{2n, L.P{L.C{2n}, L.V{0n}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}}, L.F{L.M{2n, L.V{1n}}, L.P{L.M{5n, L.V{4n}}, L.V{5n}}}], L.M{2n, L.P{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}}, L.P{L.M{5n, L.P{L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}}, L.V{5n}}, (app.b(t, q, x, xs, sg, av.of(Con{Pd.AI{t, q, x}, xs}, t, ds, sg, h)), ih, {==}))
+      L.le([Wd.ew(P.en1(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), Pd.plx(sg, xs)))), Fw(kf), Sz.sz(Gh.tm(x)), asz(Pd.agx(xs)), cns(cs), N0], [L.F{L.M{2n, L.P{L.C{2n}, L.V{0n}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}}, L.F{L.M{2n, L.V{1n}}, L.P{L.M{5n, L.V{4n}}, L.V{5n}}}], L.M{2n, L.P{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}}, L.P{L.M{5n, L.P{L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}, L.V{4n}}}, L.V{5n}}, ({\{Tuple: h1 => h2 => (+l = Pd.plx(sg, xs); +W = Wd.w(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), l)); +e = {plx.con(Cd.Quan.is_dead(q), Gh.val(sg, x), l) : {2n+W == Nat.add(4n+Wd.w(Gh.val(sg, x)), Wd.pw(l)) : Nat}}; L.le([W, Wd.w(Gh.val(sg, x)), Wd.pw(l), Sz.sz(Gh.tm(x)), asz(Pd.agx(xs))], [L.W{2n, L.P{L.C{2n}, L.V{0n}}, L.P{L.P{L.C{4n}, L.V{1n}}, L.V{2n}}}, L.F{L.P{L.M{2n, L.V{1n}}, L.C{5n}}, L.M{5n, L.V{3n}}}, L.F{L.M{2n, L.V{2n}}, L.M{5n, L.V{4n}}}], L.M{2n, L.P{L.C{2n}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}}, L.M{5n, L.P{L.C{1n}, L.P{L.V{3n}, L.V{4n}}}}, (Sz.le.eq(2n+W, Nat.add(4n+Wd.w(Gh.val(sg, x)), Wd.pw(l)), e), h1, plx.b(xs, sg, h2), {==}))); \{}} : @h3: Av(Con{Pd.AI{t, q, x}, xs}, sg) -> L.Le(Nat.mul(2n, 2n+Wd.ew(P.en1(N.ar(Cd.Quan.is_dead(q), Gh.val(sg, x), Pd.plx(sg, xs))))), Nat.mul(5n, asz(Pd.agx(Con{Pd.AI{t, q, x}, xs}))))}(av.of(Con{Pd.AI{t, q, x}, xs}, t, ds, sg, h)), ih, {==}))
     case S.Fr.sl{+k, _, +R, +q, +rest, +es}:
       (_, _, hR, hs, _) = h
       +F = S.spf(sg, rest, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, kf)
-      L.le([Fw(Con{S.kf.slot(R, sg), F}), Fw(F), Fw(kf), Sz.sz(Gh.rt(Gh.xa(R), k)), asz(S.agS(rest, Gh.te(es))), cns(cs), N0], [L.F{L.M{2n, L.V{0n}}, L.P{L.M{5n, L.V{3n}}, L.M{2n, L.V{1n}}}}, L.F{L.M{2n, L.V{1n}}, L.P{L.M{5n, L.V{4n}}, L.P{L.C{4n}, L.M{2n, L.V{2n}}}}}, L.F{L.M{2n, L.V{2n}}, L.P{L.M{5n, L.V{5n}}, L.V{6n}}}], L.M{2n, L.V{0n}}, L.P{L.M{5n, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.V{4n}, L.V{5n}}}}, L.V{6n}}, (slot.b(R, sg, k, F, Wd.args(R, ds, sg, hR)), spf.b(rest, sg, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, kf, Wd.env(es, ds, sg, hs)), ih, {==}))
+      L.le([Fw(Con{S.kf.slot(R, sg), F}), Fw(F), Fw(kf), Sz.sz(Gh.rt(Gh.xa(R), k)), asz(S.agS(rest, Gh.te(es))), cns(cs), N0], [L.F{L.M{2n, L.V{0n}}, L.P{L.M{5n, L.V{3n}}, L.M{2n, L.V{1n}}}}, L.F{L.M{2n, L.V{1n}}, L.P{L.M{5n, L.V{4n}}, L.P{L.C{4n}, L.M{2n, L.V{2n}}}}}, L.F{L.M{2n, L.V{2n}}, L.P{L.M{5n, L.V{5n}}, L.V{6n}}}], L.M{2n, L.V{0n}}, L.P{L.M{5n, L.P{L.P{L.C{1n}, L.V{3n}}, L.P{L.V{4n}, L.V{5n}}}}, L.V{6n}}, ({\{Gh.G.arg: +q2 => +a2 => +b2 => +h4 => L.le([Wd.w(Cd.Val.con{Gh.val(sg, a2), S.lst(sg, b2)}), Fw(F), Sz.sz(Gh.rt(Gh.xa(Gh.G.arg{q2, a2, b2}), k))], [L.F{L.P{L.M{2n, L.P{L.C{2n}, L.V{0n}}}, L.C{5n}}, L.M{5n, L.V{2n}}}], L.M{2n, L.P{L.P{L.C{2n}, L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}}, L.V{1n}}}, L.P{L.M{5n, L.V{2n}}, L.M{2n, L.V{1n}}}, (lst.b(Gh.G.arg{q2, a2, b2}, sg, k, h4), {==})); \{Gh.G.lab: _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.rfl: +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.opq: _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.tup: _ => _ => _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.bad: _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.ref: _ => _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.fun: _ => _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.par: _ => _ => _ => _ => _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.thk: _ => _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.nil: +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{Gh.G.con: _ => _ => _ => +h4 => L.le([Fw(F)], Nil{}, L.M{2n, L.P{L.P{L.C{2n}, L.C{0n}}, L.V{0n}}}, L.P{L.M{5n, L.C{1n}}, L.M{2n, L.V{0n}}}, {==}); \{}}}}}}}}}}}}} : @R2: Gh.G -> @+h4: Wd.An(R2, sg) -> L.Le(Nat.mul(2n, Fw(Con{S.kf.slot(R2, sg), F})), Nat.add(Nat.mul(5n, Sz.sz(Gh.rt(Gh.xa(R2), k))), Nat.mul(2n, Fw(F))))}(R, Wd.args(R, ds, sg, hR)), spf.b(rest, sg, es, k, Con{Cd.Quan.is_dead(q), S.dl(R)}, kf, Wd.env(es, ds, sg, hs)), ih, {==}))
     case S.Fr.let{+q, +f0, +es}:
       (_, hs) = h
       L.le([Wd.ew(P.en1(P.pick(Nv.Mask.tail(N.ms(Nv.Term.out(sg, f0, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, None{}, None{}, Nil{}))), Gh.val(sg, es)))), Fw(kf), Sz.sz(El.Term.subst(f0, Gh.te(es), 1n)), cns(cs), N0], [L.F{L.M{2n, L.V{0n}}, L.M{5n, L.V{2n}}}, L.F{L.M{2n, L.V{1n}}, L.P{L.M{5n, L.V{3n}}, L.V{4n}}}], L.M{2n, L.P{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}}, L.P{L.M{5n, L.P{L.P{L.C{1n}, L.V{2n}}, L.V{3n}}}, L.V{4n}}, (let.b(Cd.Quan.is_dead(q), f0, es, sg, Wd.env(es, ds, sg, hs)), ih, {==}))
@@ -291,61 +235,24 @@ def room(+fs: List<&2, S.Fr>, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kf: 
   %Equal.sym(Nat, Sz.sz(Cx.plugs(S.cx(fs), t)), Nat.add(cns(S.cx(fs)), Sz.sz(t)), plugs.sz(S.cx(fs), t)) : L.Le(Nat.mul(2n, Nat.add(n, Fw(S.kfs(sg, fs, kf)))), Nat.add(Nat.mul(5n, _), Nat.mul(2n, Fw(kf))))
   L.le([n, Fw(S.kfs(sg, fs, kf)), cns(S.cx(fs)), Sz.sz(t), Fw(kf)], [L.F{L.M{2n, L.V{0n}}, L.M{5n, L.V{3n}}}, L.F{L.M{2n, L.V{1n}}, L.P{L.M{5n, L.V{2n}}, L.M{2n, L.V{4n}}}}], L.M{2n, L.P{L.V{0n}, L.V{1n}}}, L.P{L.M{5n, L.P{L.V{2n}, L.V{3n}}}, L.M{2n, L.V{4n}}}, (r, frames(fs, ds, sg, kf, h), {==}))
 
-# Moves
-# -----
-
-def imp(b: Bool, A: Data, h: A) -> Gh.Imp(b, A):
-  match b:
-    case True{}:
-      h
-    case False{}:
-      {==}
-
 # the term of s has room
 def bl(+w: Nat, +ds: List<&2, Bk.Def>, +s: S.Cf, +s2: S.Cf, +kf: List<&2, Cd.Frame>, h: Pk.Hw(w, S.Bo(S.tms(s), kf))) -> Gh.Imp(S.als(s) && S.als(s2), S.Rm(w, ds, S.tms(s), kf)):
-  imp(S.als(s) && S.als(s2), S.Rm(w, ds, S.tms(s), kf), (0n, S.tms(s), {==}, h))
+  By.bool(S.als(s) && S.als(s2), b => Gh.Imp(b, S.Rm(w, ds, S.tms(s), kf)), (0n, S.tms(s), {==}, h), {==})
 
 # no block ends
 def bz(+ds: List<&2, Bk.Def>, +s: S.Cf, +s2: S.Cf, +kf: List<&2, Cd.Frame>) -> Gh.Imp(S.als(s) && S.als(s2), S.Rm(0n, ds, S.tms(s), kf)):
   bl(0n, ds, s, s2, kf, Pk.hw.zero(S.Bo(S.tms(s), kf)))
 
-def br.pg(+w: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, -m: Nat, +u: Bk.Term, -n: Nat, +kf: List<&2, Cd.Frame>, p: Cx.Pg<ds, t, m, u, n>, h: Pk.Hw(w, S.Bo(u, kf))) -> S.Rm(w, ds, t, kf):
-  match p:
-    case Cx.Pg.steps{+j, e}:
-      (1n+j, u, e, h)
-    case Cx.Pg.same{e, _, _}:
-      (0n, t, {==}, (%Equal.sym(Bk.Term, t, u, e) : Pk.Hw(w, S.Bo(_, kf)); h : Pk.Hw(w, S.Bo(t, kf))))
-
-def br.go(a: Bool, b: Bool, +w: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, -m: Nat, +u: Bk.Term, -n: Nat, +kf: List<&2, Cd.Frame>, r: S.Rv(a, b, ds, t, m, u, n), h: Pk.Hw(w, S.Bo(u, kf))) -> Gh.Imp(a && b, S.Rm(w, ds, t, kf)):
-  match a b:
-    case True{} True{}:
-      br.pg(w, ds, t, m, u, n, kf, r, h)
-    case True{} False{}:
-      {==}
-    case False{} _:
-      {==}
-
 # the term of s2 has room
 def br(+w: Nat, +ds: List<&2, Bk.Def>, +s: S.Cf, +s2: S.Cf, +kf: List<&2, Cd.Frame>, r: S.Rv(S.als(s), S.als(s2), ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2)), h: Pk.Hw(w, S.Bo(S.tms(s2), kf))) -> Gh.Imp(S.als(s) && S.als(s2), S.Rm(w, ds, S.tms(s), kf)):
-  br.go(S.als(s), S.als(s2), w, ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2), kf, r, h)
-
-def pre.go(+w: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, -m: Nat, +u: Bk.Term, -n: Nat, +kf: List<&2, Cd.Frame>, p: Cx.Pg<ds, t, m, u, n>, +i: Nat, +x: Bk.Term, +e: {El.Eval.run(i, ds, Some{u}) == Some{x} : Maybe<Bk.Term>}, hw: Pk.Hw(w, S.Bo(x, kf))) -> S.Rm(w, ds, t, kf):
-  match p:
-    case Cx.Pg.steps{+j, +ej}:
-      (Nat.add(1n+j, i), x, Equal.trans(Maybe<Bk.Term>, El.Eval.run(Nat.add(1n+j, i), ds, Some{t}), El.Eval.run(i, ds, El.Eval.run(1n+j, ds, Some{t})), Some{x}, Cx.run.add(1n+j, i, ds, Some{t}),
-        (%Equal.sym(Maybe<Bk.Term>, El.Eval.run(1n+j, ds, Some{t}), Some{u}, ej) : {El.Eval.run(i, ds, _) == Some{x} : Maybe<Bk.Term>}; e : {El.Eval.run(i, ds, El.Eval.run(1n+j, ds, Some{t})) == Some{x} : Maybe<Bk.Term>})), hw)
-    case Cx.Pg.same{e0, _, _}:
-      (i, x, (%Equal.sym(Bk.Term, t, u, e0) : {El.Eval.run(i, ds, Some{_}) == Some{x} : Maybe<Bk.Term>}; e : {El.Eval.run(i, ds, Some{t}) == Some{x} : Maybe<Bk.Term>}), hw)
-
-def pre.pg(+w: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, -m: Nat, +u: Bk.Term, -n: Nat, +kf: List<&2, Cd.Frame>, p: Cx.Pg<ds, t, m, u, n>, +h: S.Rm(w, ds, u, kf)) -> S.Rm(w, ds, t, kf):
-  (+i, +x, +e, +hw) = h
-  pre.go(w, ds, t, m, u, n, kf, p, i, x, e, hw)
+  {\{True: \{True: \{Cx.Pg.steps: +j => e => (1n+j, S.tms(s2), e, h); \{Cx.Pg.same: e => _ => _ => (0n, S.tms(s), {==}, (%Equal.sym(Bk.Term, S.tms(s), S.tms(s2), e) : Pk.Hw(w, S.Bo(_, kf)); h : Pk.Hw(w, S.Bo(S.tms(s), kf)))); \{}}}; \{False: r2 => {==}; \{}}}; \{False: _ => r2 => {==}; \{}}} : @a2: Bool -> @b2: Bool -> @r2: S.Rv(a2, b2, ds, S.tms(s), S.mw(s), S.tms(s2), S.mw(s2)) -> Gh.Imp(a2 && b2, S.Rm(w, ds, S.tms(s), kf))}(S.als(s), S.als(s2), r)
 
 # Eval gets from t to u, and from u to a term with room
 def pre(a: Bool, c: Bool, +w: Nat, +ds: List<&2, Bk.Def>, +t: Bk.Term, -m: Nat, +u: Bk.Term, -n: Nat, +kf: List<&2, Cd.Frame>, p: S.Rv(a, a, ds, t, m, u, n), h: Gh.Imp(a && c, S.Rm(w, ds, u, kf))) -> Gh.Imp(a && c, S.Rm(w, ds, t, kf)):
   match a c:
     case True{} True{}:
-      pre.pg(w, ds, t, m, u, n, kf, p, h)
+      (+i, +x, +e, +hw) = h
+      {\{Cx.Pg.steps: +j => +ej => (Nat.add(1n+j, i), x, Equal.trans(Maybe<Bk.Term>, El.Eval.run(Nat.add(1n+j, i), ds, Some{t}), El.Eval.run(i, ds, El.Eval.run(1n+j, ds, Some{t})), Some{x}, Cx.run.add(1n+j, i, ds, Some{t}), (%Equal.sym(Maybe<Bk.Term>, El.Eval.run(1n+j, ds, Some{t}), Some{u}, ej) : {El.Eval.run(i, ds, _) == Some{x} : Maybe<Bk.Term>}; e : {El.Eval.run(i, ds, El.Eval.run(1n+j, ds, Some{t})) == Some{x} : Maybe<Bk.Term>})), hw); \{Cx.Pg.same: e0 => _ => _ => (i, x, (%Equal.sym(Bk.Term, t, u, e0) : {El.Eval.run(i, ds, Some{_}) == Some{x} : Maybe<Bk.Term>}; e : {El.Eval.run(i, ds, Some{t}) == Some{x} : Maybe<Bk.Term>}), hw); \{}}} : @p2: Cx.Pg<ds, t, m, u, n> -> S.Rm(w, ds, t, kf)}(p)
     case True{} False{}:
       {==}
     case False{} _:

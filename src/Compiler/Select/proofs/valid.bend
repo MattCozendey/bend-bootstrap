@@ -142,13 +142,6 @@ def min.le(a: Nat, b: Nat) -> Le(Nat.min(a, b), b):
     case 1n+p 1n+q:
       min.le(p, q)
 
-def depth.le(f: Nt.Fn) -> Le(Nt.Fn.depth(f, Depths()), Nt.Call.limit()):
-  match f:
-    case Nt.Fn.rt{+u}:
-      min.le(Maybe.default(&2, Nat, List.get(&2, Nat, Depths(), u), Nt.Call.limit()), Nt.Call.limit())
-    case Nt.Fn.def{_, _, _}:
-      {==}
-
 def ins.valid(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, h: Ins.ok(c, n, fs)) -> T(Nt.Ins.is_valid(c, n, fs, Depths(), Nt.Call.limit())):
   match c:
     case Nt.Ins.let{+e, +d}:
@@ -208,7 +201,7 @@ def ins.valid(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, h: Ins.ok(c, n, fs)) ->
       (a, b) = h
       +t1 = Nt.Exp.all_valid(es, n)
       +t2 = Nt.Fun.is_in(fs, f, List.length(&2, Nt.Exp, es))
-      both(t1 && t2, Nat.is_le(Nt.Fn.depth(f, Depths()), Nt.Call.limit()), both(t1, t2, exps.valid(es, n, a), b), depth.le(f))
+      both(t1 && t2, Nat.is_le(Nt.Fn.depth(f, Depths()), Nt.Call.limit()), both(t1, t2, exps.valid(es, n, a), b), {\{Nt.Fn.rt: +u2 => min.le(Maybe.default(&2, Nat, List.get(&2, Nat, Depths(), u2), Nt.Call.limit()), Nt.Call.limit()); \{Nt.Fn.def: _ => _ => _ => {==}; \{}}} : @f2: Nt.Fn -> Le(Nt.Fn.depth(f2, Depths()), Nt.Call.limit())}(f))
     case Nt.Ins.goto{+e, +es}:
       (a, (b, c2)) = h
       +t1 = Nt.Exp.is_valid(e, n) && Nt.Exp.all_valid(es, n)

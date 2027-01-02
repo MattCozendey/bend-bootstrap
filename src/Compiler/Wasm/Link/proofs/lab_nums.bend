@@ -32,34 +32,19 @@ def low(h: U32) -> Word(22n):
     case U32{w}:
       Sd.Word.low(22n, 10n, w)
 
-def cell.word(+w: Word(32n)) -> {Word.and(32n, w, W.cat(22n, 10n, W.ones(22n), Word.zero(10n))) == W.cat(22n, 10n, Sd.Word.low(22n, 10n, w), Word.zero(10n)) : Word(32n)}:
-  +a = Sd.Word.low(22n, 10n, w)
-  +b = Sd.Word.high(22n, 10n, w)
-  %W.cat.eta(22n, 10n, w) : {Word.and(32n, _, W.cat(22n, 10n, W.ones(22n), Word.zero(10n))) == W.cat(22n, 10n, Sd.Word.low(22n, 10n, _), Word.zero(10n)) : Word(32n)}
-  %Equal.sym(Word(22n), Sd.Word.low(22n, 10n, W.cat(22n, 10n, a, b)), a, W.low.cat(22n, 10n, a, b)) : {Word.and(32n, W.cat(22n, 10n, a, b), W.cat(22n, 10n, W.ones(22n), Word.zero(10n))) == W.cat(22n, 10n, _, Word.zero(10n)) : Word(32n)}
-  Equal.trans(Word(32n), Word.and(32n, W.cat(22n, 10n, a, b), W.cat(22n, 10n, W.ones(22n), Word.zero(10n))), W.cat(22n, 10n, Word.and(22n, a, W.ones(22n)), Word.and(10n, b, Word.zero(10n))), W.cat(22n, 10n, a, Word.zero(10n)),
-    W.and.cat(22n, 10n, a, W.ones(22n), b, Word.zero(10n)),
-    (%Equal.sym(Word(22n), Word.and(22n, a, W.ones(22n)), a, W.and.ones(22n, a)) : {W.cat(22n, 10n, _, Word.and(10n, b, Word.zero(10n))) == W.cat(22n, 10n, a, Word.zero(10n)) : Word(32n)};
-      (%Equal.sym(Word(10n), Word.and(10n, b, Word.zero(10n)), Word.zero(10n), W.and.zero(10n, b)) : {W.cat(22n, 10n, a, _) == W.cat(22n, 10n, a, Word.zero(10n)) : Word(32n)}; {==})))
-
 # the bits that a label asks for
 def cell.is(h: U32) -> {Lk.Label.cell(h) == Two(low(h), Word.zero(10n)) : U32}:
   match h:
     case U32{+w}:
-      Equal.cong(Word(32n), U32, x => U32{x}, Word.and(32n, w, W.cat(22n, 10n, W.ones(22n), Word.zero(10n))), W.cat(22n, 10n, Sd.Word.low(22n, 10n, w), Word.zero(10n)), cell.word(w))
+      Equal.cong(Word(32n), U32, x => U32{x}, Word.and(32n, w, W.cat(22n, 10n, W.ones(22n), Word.zero(10n))), W.cat(22n, 10n, Sd.Word.low(22n, 10n, w), Word.zero(10n)), (+a = Sd.Word.low(22n, 10n, w); +b = Sd.Word.high(22n, 10n, w); %W.cat.eta(22n, 10n, w) : {Word.and(32n, _, W.cat(22n, 10n, W.ones(22n), Word.zero(10n))) == W.cat(22n, 10n, Sd.Word.low(22n, 10n, _), Word.zero(10n)) : Word(32n)}; %Equal.sym(Word(22n), Sd.Word.low(22n, 10n, W.cat(22n, 10n, a, b)), a, W.low.cat(22n, 10n, a, b)) : {Word.and(32n, W.cat(22n, 10n, a, b), W.cat(22n, 10n, W.ones(22n), Word.zero(10n))) == W.cat(22n, 10n, _, Word.zero(10n)) : Word(32n)}; Equal.trans(Word(32n), Word.and(32n, W.cat(22n, 10n, a, b), W.cat(22n, 10n, W.ones(22n), Word.zero(10n))), W.cat(22n, 10n, Word.and(22n, a, W.ones(22n)), Word.and(10n, b, Word.zero(10n))), W.cat(22n, 10n, a, Word.zero(10n)), W.and.cat(22n, 10n, a, W.ones(22n), b, Word.zero(10n)), (%Equal.sym(Word(22n), Word.and(22n, a, W.ones(22n)), a, W.and.ones(22n, a)) : {W.cat(22n, 10n, _, Word.and(10n, b, Word.zero(10n))) == W.cat(22n, 10n, a, Word.zero(10n)) : Word(32n)}; (%Equal.sym(Word(10n), Word.and(10n, b, Word.zero(10n)), Word.zero(10n), W.and.zero(10n, b)) : {W.cat(22n, 10n, a, _) == W.cat(22n, 10n, a, Word.zero(10n)) : Word(32n)}; {==})))))
 
 # the number of the first one with these bits
 def First(h: U32) -> U32:
   U32.or(4194304, Lk.Label.cell(h))
 
-def mark.word(+a: Word(22n)) -> {Word.or(32n, W.cat(22n, 10n, Word.zero(22n), Mark()), W.cat(22n, 10n, a, Word.zero(10n))) == W.cat(22n, 10n, a, Mark()) : Word(32n)}:
-  Equal.trans(Word(32n), Word.or(32n, W.cat(22n, 10n, Word.zero(22n), Mark()), W.cat(22n, 10n, a, Word.zero(10n))), W.cat(22n, 10n, Word.or(22n, Word.zero(22n), a), Word.or(10n, Mark(), Word.zero(10n))), W.cat(22n, 10n, a, Mark()),
-    W.or.cat(22n, 10n, Word.zero(22n), a, Mark(), Word.zero(10n)),
-    (%Equal.sym(Word(22n), Word.or(22n, Word.zero(22n), a), a, W.zero.or(22n, a)) : {W.cat(22n, 10n, _, Mark()) == W.cat(22n, 10n, a, Mark()) : Word(32n)}; {==}))
-
 def first.is(+h: U32) -> {First(h) == Two(low(h), Mark()) : U32}:
   %Equal.sym(U32, Lk.Label.cell(h), Two(low(h), Word.zero(10n)), cell.is(h)) : {U32.or(4194304, _) == Two(low(h), Mark()) : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Word.or(32n, W.cat(22n, 10n, Word.zero(22n), Mark()), W.cat(22n, 10n, low(h), Word.zero(10n))), W.cat(22n, 10n, low(h), Mark()), mark.word(low(h)))
+  Equal.cong(Word(32n), U32, x => U32{x}, Word.or(32n, W.cat(22n, 10n, Word.zero(22n), Mark()), W.cat(22n, 10n, low(h), Word.zero(10n))), W.cat(22n, 10n, low(h), Mark()), Equal.trans(Word(32n), Word.or(32n, W.cat(22n, 10n, Word.zero(22n), Mark()), W.cat(22n, 10n, low(h), Word.zero(10n))), W.cat(22n, 10n, Word.or(22n, Word.zero(22n), low(h)), Word.or(10n, Mark(), Word.zero(10n))), W.cat(22n, 10n, low(h), Mark()), W.or.cat(22n, 10n, Word.zero(22n), low(h), Mark(), Word.zero(10n)), (%Equal.sym(Word(22n), Word.or(22n, Word.zero(22n), low(h)), low(h), W.zero.or(22n, low(h))) : {W.cat(22n, 10n, _, Mark()) == W.cat(22n, 10n, low(h), Mark()) : Word(32n)}; {==})))
 
 # FACT: it is less than 2^25 - 1
 def first.small(+h: U32) -> {U32.is_lt(First(h), 33554431) == True{} : Bool}:
@@ -75,29 +60,16 @@ def first.flat(+h: U32) -> {U32.is_lt(First(h), 16777216) == True{} : Bool}:
       W.cmp.cat(22n, 10n, low(h), Word.zero(22n), Mark(), WCon{False{}, WCon{False{}, WCon{True{}, Word.zero(7n)}}})) : {Cmp.is_lt(_) == True{} : Bool}
   {==}
 
-# FACT: it is less than 2^23, which no other one is
-def first.low(+h: U32) -> {U32.is_lt(First(h), 8388608) == True{} : Bool}:
-  %Equal.sym(U32, First(h), Two(low(h), Mark()), first.is(h)) : {U32.is_lt(_, 8388608) == True{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(32n, W.cat(22n, 10n, low(h), Mark()), W.cat(22n, 10n, Word.zero(22n), WCon{False{}, WCon{True{}, Word.zero(8n)}})), W.seq(Word.cmp(10n, Mark(), WCon{False{}, WCon{True{}, Word.zero(8n)}}), Word.cmp(22n, low(h), Word.zero(22n))),
-      W.cmp.cat(22n, 10n, low(h), Word.zero(22n), Mark(), WCon{False{}, WCon{True{}, Word.zero(8n)}})) : {Cmp.is_lt(_) == True{} : Bool}
-  {==}
-
 # FACT: it is not one of the 64 of the runtime
 def first.big(+h: U32) -> {U32.is_le(64, First(h)) == True{} : Bool}:
   %Equal.sym(U32, First(h), Two(low(h), Mark()), first.is(h)) : {U32.is_le(64, _) == True{} : Bool}
   %Equal.sym(Cmp, Word.cmp(32n, W.cat(22n, 10n, low(64), Word.zero(10n)), W.cat(22n, 10n, low(h), Mark())), W.seq(Word.cmp(10n, Word.zero(10n), Mark()), Word.cmp(22n, low(64), low(h))), W.cmp.cat(22n, 10n, low(64), low(h), Word.zero(10n), Mark())) : {Cmp.is_le(_) == True{} : Bool}
   {==}
 
-def lows.eq(+g: U32, +h: U32, e: {First(g) == First(h) : U32}) -> {low(g) == low(h) : Word(22n)}:
-  Equal.trans(Word(22n), low(g), low(Two(low(g), Mark())), low(h), Equal.sym(Word(22n), low(Two(low(g), Mark())), low(g), W.low.cat(22n, 10n, low(g), Mark())),
-    Equal.trans(Word(22n), low(Two(low(g), Mark())), low(Two(low(h), Mark())), low(h), Equal.cong(U32, Word(22n), x => low(x), Two(low(g), Mark()), Two(low(h), Mark()),
-      Equal.trans(U32, Two(low(g), Mark()), First(g), Two(low(h), Mark()), Equal.sym(U32, First(g), Two(low(g), Mark()), first.is(g)), Equal.trans(U32, First(g), First(h), Two(low(h), Mark()), e, first.is(h)))),
-    W.low.cat(22n, 10n, low(h), Mark())))
-
 # FACT: it says the bits
 def first.inj(+g: U32, +h: U32, e: {First(g) == First(h) : U32}) -> {Lk.Label.cell(g) == Lk.Label.cell(h) : U32}:
   Equal.trans(U32, Lk.Label.cell(g), Two(low(g), Word.zero(10n)), Lk.Label.cell(h), cell.is(g), Equal.trans(U32, Two(low(g), Word.zero(10n)), Two(low(h), Word.zero(10n)), Lk.Label.cell(h),
-    Equal.cong(Word(22n), U32, a => Two(a, Word.zero(10n)), low(g), low(h), lows.eq(g, h, e)), Equal.sym(U32, Lk.Label.cell(h), Two(low(h), Word.zero(10n)), cell.is(h))))
+    Equal.cong(Word(22n), U32, a => Two(a, Word.zero(10n)), low(g), low(h), Equal.trans(Word(22n), low(g), low(Two(low(g), Mark())), low(h), Equal.sym(Word(22n), low(Two(low(g), Mark())), low(g), W.low.cat(22n, 10n, low(g), Mark())), Equal.trans(Word(22n), low(Two(low(g), Mark())), low(Two(low(h), Mark())), low(h), Equal.cong(U32, Word(22n), x => low(x), Two(low(g), Mark()), Two(low(h), Mark()), Equal.trans(U32, Two(low(g), Mark()), First(g), Two(low(h), Mark()), Equal.sym(U32, First(g), Two(low(g), Mark()), first.is(g)), Equal.trans(U32, First(g), First(h), Two(low(h), Mark()), e, first.is(h)))), W.low.cat(22n, 10n, low(h), Mark())))), Equal.sym(U32, Lk.Label.cell(h), Two(low(h), Word.zero(10n)), cell.is(h))))
 
 def fin.zero(b: Bool, c: Cmp, h: {Cmp.is_lt(c) == False{} : Bool}) -> {Cmp.is_lt(Word.cmp.fin(b, False{}, c)) == False{} : Bool}:
   match b c:
@@ -133,11 +105,6 @@ def Four(lo: Word(23n), hi: Word(9n)) -> U32:
 def High() -> Word(9n):
   WCon{True{}, Word.zero(8n)}
 
-def high.word(+a: Word(23n)) -> {Word.or(32n, W.cat(23n, 9n, Word.zero(23n), High()), W.cat(23n, 9n, a, Word.zero(9n))) == W.cat(23n, 9n, a, High()) : Word(32n)}:
-  Equal.trans(Word(32n), Word.or(32n, W.cat(23n, 9n, Word.zero(23n), High()), W.cat(23n, 9n, a, Word.zero(9n))), W.cat(23n, 9n, Word.or(23n, Word.zero(23n), a), Word.or(9n, High(), Word.zero(9n))), W.cat(23n, 9n, a, High()),
-    W.or.cat(23n, 9n, Word.zero(23n), a, High(), Word.zero(9n)),
-    (%Equal.sym(Word(23n), Word.or(23n, Word.zero(23n), a), a, W.zero.or(23n, a)) : {W.cat(23n, 9n, _, High()) == W.cat(23n, 9n, a, High()) : Word(32n)}; {==}))
-
 # its bits: the 23 of j, then those of 2^23
 def second.is(+j: Nat, +h: {N.fits(23n, j) == True{} : Bool}) -> {Second(j) == Four(N.from(23n, j), High()) : U32}:
   +e = {Equal.trans(U32, U32.from_nat(j), U32{N.from(32n, j)}, U32{W.cat(23n, 9n, N.from(23n, j), Word.zero(9n))}, N.u32.from(j),
@@ -145,14 +112,7 @@ def second.is(+j: Nat, +h: {N.fits(23n, j) == True{} : Bool}) -> {Second(j) == F
       Equal.trans(Word(32n), N.from(32n, j), Sd.Word.pad(23n, 9n, N.from(23n, j)), W.cat(23n, 9n, N.from(23n, j), Word.zero(9n)),
         Equal.sym(Word(32n), Sd.Word.pad(23n, 9n, N.from(23n, j)), N.from(32n, j), N.pad(j, 23n, 9n, h)), W.pad.cat(23n, 9n, N.from(23n, j))))) : {U32.from_nat(j) == U32{W.cat(23n, 9n, N.from(23n, j), Word.zero(9n))} : U32}}
   %Equal.sym(U32, U32.from_nat(j), U32{W.cat(23n, 9n, N.from(23n, j), Word.zero(9n))}, e) : {U32.or(8388608, _) == Four(N.from(23n, j), High()) : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Word.or(32n, W.cat(23n, 9n, Word.zero(23n), High()), W.cat(23n, 9n, N.from(23n, j), Word.zero(9n))), W.cat(23n, 9n, N.from(23n, j), High()), high.word(N.from(23n, j)))
-
-# FACT: it is 2^23 or more
-def second.high(+j: Nat, +h: {N.fits(23n, j) == True{} : Bool}) -> {U32.is_lt(Second(j), 8388608) == False{} : Bool}:
-  +a = N.from(23n, j)
-  %Equal.sym(U32, Second(j), Four(a, High()), second.is(j, h)) : {U32.is_lt(_, 8388608) == False{} : Bool}
-  %Equal.sym(Cmp, Word.cmp(32n, W.cat(23n, 9n, a, High()), W.cat(23n, 9n, Word.zero(23n), High())), W.seq(Word.cmp(9n, High(), High()), Word.cmp(23n, a, Word.zero(23n))), W.cmp.cat(23n, 9n, a, Word.zero(23n), High(), High())) : {Cmp.is_lt(_) == False{} : Bool}
-  not.zero(23n, a)
+  Equal.cong(Word(32n), U32, x => U32{x}, Word.or(32n, W.cat(23n, 9n, Word.zero(23n), High()), W.cat(23n, 9n, N.from(23n, j), Word.zero(9n))), W.cat(23n, 9n, N.from(23n, j), High()), Equal.trans(Word(32n), Word.or(32n, W.cat(23n, 9n, Word.zero(23n), High()), W.cat(23n, 9n, N.from(23n, j), Word.zero(9n))), W.cat(23n, 9n, Word.or(23n, Word.zero(23n), N.from(23n, j)), Word.or(9n, High(), Word.zero(9n))), W.cat(23n, 9n, N.from(23n, j), High()), W.or.cat(23n, 9n, Word.zero(23n), N.from(23n, j), High(), Word.zero(9n)), (%Equal.sym(Word(23n), Word.or(23n, Word.zero(23n), N.from(23n, j)), N.from(23n, j), W.zero.or(23n, N.from(23n, j))) : {W.cat(23n, 9n, _, High()) == W.cat(23n, 9n, N.from(23n, j), High()) : Word(32n)}; {==})))
 
 # FACT: it is less than the least kind of a flat array
 def second.flat(+j: Nat, +h: {N.fits(23n, j) == True{} : Bool}) -> {U32.is_lt(Second(j), 16777216) == True{} : Bool}:
@@ -192,4 +152,4 @@ def second.inj(+i: Nat, +j: Nat, +hi: {N.fits(23n, i) == True{} : Bool}, +hj: {N
 
 # FACT: it is not the number of a first one
 def second.first(-G: Type, +j: Nat, +h: U32, hj: {N.fits(23n, j) == True{} : Bool}, e: {Second(j) == First(h) : U32}) -> G:
-  K.ft(G, Equal.trans(Bool, True{}, U32.is_lt(First(h), 8388608), False{}, Equal.sym(Bool, U32.is_lt(First(h), 8388608), True{}, first.low(h)), (%e : {U32.is_lt(_, 8388608) == False{} : Bool}; second.high(j, hj))))
+  K.ft(G, Equal.trans(Bool, True{}, U32.is_lt(First(h), 8388608), False{}, Equal.sym(Bool, U32.is_lt(First(h), 8388608), True{}, (%Equal.sym(U32, First(h), Two(low(h), Mark()), first.is(h)) : {U32.is_lt(_, 8388608) == True{} : Bool}; %Equal.sym(Cmp, Word.cmp(32n, W.cat(22n, 10n, low(h), Mark()), W.cat(22n, 10n, Word.zero(22n), WCon{False{}, WCon{True{}, Word.zero(8n)}})), W.seq(Word.cmp(10n, Mark(), WCon{False{}, WCon{True{}, Word.zero(8n)}}), Word.cmp(22n, low(h), Word.zero(22n))), W.cmp.cat(22n, 10n, low(h), Word.zero(22n), Mark(), WCon{False{}, WCon{True{}, Word.zero(8n)}})) : {Cmp.is_lt(_) == True{} : Bool}; {==})), (%e : {U32.is_lt(_, 8388608) == False{} : Bool}; (+a = N.from(23n, j); %Equal.sym(U32, Second(j), Four(a, High()), second.is(j, hj)) : {U32.is_lt(_, 8388608) == False{} : Bool}; %Equal.sym(Cmp, Word.cmp(32n, W.cat(23n, 9n, a, High()), W.cat(23n, 9n, Word.zero(23n), High())), W.seq(Word.cmp(9n, High(), High()), Word.cmp(23n, a, Word.zero(23n))), W.cmp.cat(23n, 9n, a, Word.zero(23n), High(), High())) : {Cmp.is_lt(_) == False{} : Bool}; not.zero(23n, a)))))

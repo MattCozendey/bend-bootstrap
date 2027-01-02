@@ -23,6 +23,7 @@ import ./seal_part.bend as St
 import ./seal_small.bend as Sm
 import ./sealed.bend as Se
 import ./small.bend as Sf
+import ../../../Shared/proofs/split.bend as By
 
 # A part that the core accepted, and other bodies for its opaque defs
 # ===================================================================
@@ -79,19 +80,12 @@ def up(+ds: Defs(), +i: Nat, +js: Names(), +kd: {Pb.kept(ds, i, js) == True{} : 
      %Se.seal_keep(ds, js) : I.Good<_, r>;
      g))
 
-def plain(o: Bool, -bs: Defs(), -j: Nat, -k: Name(), -T: Bk.Term, -v: Bk.Term, +at: {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, e: {Se.Def.flag(bs, j) == False{} : Bool}) -> {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}:
-  match o:
-    case False{}:
-      at
-    case True{}:
-      K.ft({List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{k, T, v, False{}}} : Maybe<&2, Bk.Def>}, (%at : {Se.Got.flag(_) == False{} : Bool}; e))
-
 def both(+bs: Defs(), +j: Nat, +ks: Names(), +kb: {Pb.kept(bs, j, ks) == True{} : Bool}, +closed: {Sl.Defs.within(D.Defs.keep(bs, ks), ks) == True{} : Bool}, +e: {Se.Def.flag(bs, j) == False{} : Bool}, +f: L.Found<bs, j>, g: I.Good<bs, j>) -> I.Good<Se.Sealed(D.Defs.keep(bs, ks)), Pb.rank(bs, j, ks)>:
   match g:
     case I.Good{k, +T, +v, +o, +at, _, _, _, _, _}:
       +n = He.Name.at(List.get(&2, Bk.Def, bs, j))
       +en = {Equal.cong(Maybe<&2, Bk.Def>, Name(), m => He.Name.at(m), Some{Bk.Def{k, T, v, o}}, List.get(&2, Bk.Def, bs, j), Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, bs, j), Some{Bk.Def{k, T, v, o}}, at)) : {k == n : Name()}}
-      +at2 : {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>} = plain(o, bs, j, n, T, v, (%en : {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{_, T, v, o}} : Maybe<&2, Bk.Def>}; at), e)
+      +at2 : {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>} = By.bool(o, o2 => @+at3: {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{n, T, v, o2}} : Maybe<&2, Bk.Def>} -> {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}, +at3 => K.ft({List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}, (%at3 : {Se.Got.flag(_) == False{} : Bool}; e)), +at3 => at3)((%en : {List.get(&2, Bk.Def, bs, j) == Some{Bk.Def{_, T, v, o}} : Maybe<&2, Bk.Def>}; at))
       St.sealed_good(bs, j, ks, closed, n, T, v, Pn.kept_named(bs, j, ks, Bk.Def{n, T, v, False{}}, at2, kb), at2, Pb.rank(bs, j, ks),
         (%Pn.get_sub(bs, j, ks, kb) : {_ == Some{Bk.Def{n, T, v, False{}}} : Maybe<&2, Bk.Def>}; at2),
         Pn.part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f)), f)
@@ -105,47 +99,23 @@ def good_sealed(+ds: Defs(), +i: Nat, ef: {Se.Def.flag(ds, i) == False{} : Bool}
     case Sp.Known{+bs, +j, +ks, +js, +f, +kb, +kd, +er, _, +closed, Se.Seal.whole{+h}}:
       up(ds, i, js, kd, Pb.rank(bs, j, ks), er, He.fact(D.Defs.keep(bs, ks), Se.Sealed(D.Defs.keep(ds, js)), h, Pb.rank(bs, j, ks), Pn.part_good(bs, j, ks, kb, closed, f, La.found_fact(bs, j, f))))
 
-# All defs
-# --------
-
-def Opaque.put(o: Bool, k: Name(), ks: Names()) -> Names():
-  match o:
-    case True{}:
-      Con{k, ks}
-    case False{}:
-      ks
-
 # the names of the opaque defs
 def Opaques(ds: Defs()) -> Names():
   match ds:
     case Nil{}:
       ds
-    case Con{Bk.Def{k, _, _, o}, rest}:
-      Opaque.put(o, k, Opaques(rest))
-
-def fact(h: Bool, +ds: Defs(), +i: Nat, ef: {Se.Def.flag(ds, i) == False{} : Bool}, x: Sp.Known<ds, i>) -> Hp.Fact(h, Se.Sealed(ds), i):
-  match h:
-    case True{}:
-      Unit{}
-    case False{}:
-      good_sealed(ds, i, ef, x)
-
-def head(h: Bool, -ds: Defs(), -i: Nat, e: {h == True{} : Bool}) -> Hp.Fact(h, ds, i):
-  match h:
-    case True{}:
-      Unit{}
-    case False{}:
-      K.ff(I.Good<ds, i>, e)
+    case Con{Bk.Def{k, _, _, o}, +rest}:
+      By.bool(o, o2 => Names(), Con{k, Opaques(rest)}, Opaques(rest))
 
 def facts(+ds: Defs(), rest: Defs(), +hs: Names(), +i: Nat, +e: {Pa.drop(ds, i) == rest : Defs()}, +hw: {Th.Names.within(Opaques(rest), hs) == True{} : Bool}, xs: Sp.Knowns(ds, i, rest)) -> Hp.Facts(Se.Sealed(ds), hs, i, Se.Sealed(rest)):
   match rest xs:
     case Nil{} _:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, True{}}, +r} Sp.And{_, more}:
-      Sp.And{head(Th.Names.has(hs, k), Se.Sealed(ds), i, K.and.l(Th.Names.has(hs, k), Th.Names.within(Opaques(r), hs), hw)),
+      Sp.And{By.bool(Th.Names.has(hs, k), h2 => @e2: {h2 == True{} : Bool} -> Hp.Fact(h2, Se.Sealed(ds), i), e2 => Unit{}, e2 => K.ff(I.Good<Se.Sealed(ds), i>, e2))(K.and.l(Th.Names.has(hs, k), Th.Names.within(Opaques(r), hs), hw)),
         facts(ds, r, hs, 1n+i, Pa.drop_next(ds, i, Bk.Def{k, T, v, True{}}, r, e), K.and.r(Th.Names.has(hs, k), Th.Names.within(Opaques(r), hs), hw), more)}
     case Con{Bk.Def{+k, +T, +v, False{}}, +r} Sp.And{x, more}:
-      Sp.And{fact(Th.Names.has(hs, k), ds, i, Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Se.Got.flag(m), List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, False{}}}, Pp.drop_get(ds, i, Bk.Def{k, T, v, False{}}, r, e)), x),
+      Sp.And{By.bool(Th.Names.has(hs, k), h => Hp.Fact(h, Se.Sealed(ds), i), Unit{}, good_sealed(ds, i, Equal.cong(Maybe<&2, Bk.Def>, Bool, m => Se.Got.flag(m), List.get(&2, Bk.Def, ds, i), Some{Bk.Def{k, T, v, False{}}}, Pp.drop_get(ds, i, Bk.Def{k, T, v, False{}}, r, e)), x)),
         facts(ds, r, hs, 1n+i, Pa.drop_next(ds, i, Bk.Def{k, T, v, False{}}, r, e), hw, more)}
 
 # each name of the part is proven in the book es, when the opaque defs of the part are

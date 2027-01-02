@@ -24,12 +24,16 @@ import ./den.bend as D
 # ----------------
 
 # LT{}, EQ{} and GT{} in K
+
 def Cmp.val(c: Cmp) -> Cd.Val:
   D.K.ctor(Ps.Name.cmp(c), Cd.Val.nil{})
 
 # the pair of two values
 def Pair.of(+a: Cd.Val, +b: Cd.Val) -> Cd.Val:
   D.K.ctor(Nt.Name.tuple(), Cd.Val.con{a, Cd.Val.con{b, Cd.Val.nil{}}})
+
+def n(a: Nat) -> Nt.Number:
+  Nt.Number.nat{a}
 
 def val.nat(n: Nat) -> {Sp.Val.of(Ps.T.nat(n)) == D.K.nat(n) : Cd.Val}:
   match n:
@@ -274,33 +278,6 @@ def word.nat(n: Nat, a: Word(n), b: Word(n)) -> {Nat.cmp(Word.to_nat(n, a), Word
           %word.nat(p, s, t) : {Nat.cmp(tn(x, Word.to_nat(p, s)), tn(y, Word.to_nat(p, t))) == Word.cmp.fin(x, y, _) : Cmp}
           cmp.tn(x, y, Word.to_nat(p, s), Word.to_nat(p, t))
 
-def fin.rev(x: Bool, y: Bool, c: Cmp) -> {Word.cmp.fin(y, x, rev(c)) == rev(Word.cmp.fin(x, y, c)) : Cmp}:
-  match x y c:
-    case True{} True{} LT{}:
-      {==}
-    case True{} True{} EQ{}:
-      {==}
-    case True{} True{} GT{}:
-      {==}
-    case True{} False{} LT{}:
-      {==}
-    case True{} False{} EQ{}:
-      {==}
-    case True{} False{} GT{}:
-      {==}
-    case False{} True{} LT{}:
-      {==}
-    case False{} True{} EQ{}:
-      {==}
-    case False{} True{} GT{}:
-      {==}
-    case False{} False{} LT{}:
-      {==}
-    case False{} False{} EQ{}:
-      {==}
-    case False{} False{} GT{}:
-      {==}
-
 def word.rev(n: Nat, a: Word(n), b: Word(n)) -> {Word.cmp(n, b, a) == rev(Word.cmp(n, a, b)) : Cmp}:
   match n:
     case 0n:
@@ -311,7 +288,7 @@ def word.rev(n: Nat, a: Word(n), b: Word(n)) -> {Word.cmp(n, b, a) == rev(Word.c
       match a b:
         case WCon{+x, +s} WCon{+y, +t}:
           %Equal.sym(Cmp, Word.cmp(p, t, s), rev(Word.cmp(p, s, t)), word.rev(p, s, t)) : {Word.cmp.fin(y, x, _) == rev(Word.cmp.fin(x, y, Word.cmp(p, s, t))) : Cmp}
-          fin.rev(x, y, Word.cmp(p, s, t))
+          {\{True: \{True: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{False: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{}}}; \{False: \{True: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{False: \{LT: {==}; \{EQ: {==}; \{GT: {==}; \{}}}}; \{}}}; \{}}} : @x2: Bool -> @y2: Bool -> @c2: Cmp -> {Word.cmp.fin(y2, x2, rev(c2)) == rev(Word.cmp.fin(x2, y2, c2)) : Cmp}}(x, y, Word.cmp(p, s, t))
 
 def u32.rev(a: U32, b: U32) -> {U32.cmp(b, a) == rev(U32.cmp(a, b)) : Cmp}:
   match a b:
@@ -327,6 +304,9 @@ def Num.val(z: Maybe<&2, Nt.Number>) -> Maybe<&2, Cd.Val>:
       Some{D.K.num(z0)}
     case None{}:
       z
+
+def u(a: U32) -> Nt.Number:
+  Nt.Number.u32{a}
 
 # u when the test says yes, v when it says no
 def Pick.val(c: Maybe<&2, Bool>, u: Cd.Val, v: Cd.Val) -> Maybe<&2, Cd.Val>:
@@ -534,12 +514,6 @@ def same(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
 
 def Pr(-d: Fc.Does, -x: Nt.Number, -y: Nt.Number, -r: Cd.Val) -> Data:
   {Does.val(d, x, y) == Some{r} : Maybe<&2, Cd.Val>}
-
-def n(a: Nat) -> Nt.Number:
-  Nt.Number.nat{a}
-
-def u(a: U32) -> Nt.Number:
-  Nt.Number.u32{a}
 
 def rel(r: Nt.Rel, flip: Bool, neg: Bool) -> Fc.Does:
   Fc.Does.rel{r, flip, neg}

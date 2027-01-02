@@ -12,6 +12,7 @@ import ./gc_heap.bend as Hp
 import ./gc_does.bend as D
 import ./gc_fits.bend as Ft
 import ../../../Shared/proofs/lin.bend as L
+import ../../../Shared/proofs/split.bend as By
 
 def Fun.at(ds: List<&2, Nt.Fun>, i: Nat) -> Maybe<&2, Nt.Fun>:
   match ds i:
@@ -22,17 +23,14 @@ def Fun.at(ds: List<&2, Nt.Fun>, i: Nat) -> Maybe<&2, Nt.Fun>:
     case Con{_, rest} 1n+p:
       Fun.at(rest, p)
 
-def find.go(+d: Nt.Fun, +c: Nt.Fun, +fs: List<&2, Nt.Fun>, e: {c == d : Nt.Fun}, h: {Nt.Fun.find(fs, D.Fun.name(c)) == Some{c} : Maybe<&2, Nt.Fun>}) -> {Nt.Fun.find(fs, D.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}:
-  %e : {Nt.Fun.find(fs, D.Fun.name(_)) == Some{_} : Maybe<&2, Nt.Fun>}
-  h
-
 # the function i of ds is found under its name
 def find(ds: List<&2, Nt.Fun>, i: Nat, +d: Nt.Fun, +fs: List<&2, Nt.Fun>, h: Sp.Funs.in(ds, fs), at: {Fun.at(ds, i) == Some{d} : Maybe<&2, Nt.Fun>}) -> {Nt.Fun.find(fs, D.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}:
   match ds i h:
     case Nil{} _ _:
       K.none.some(Nt.Fun, {Nt.Fun.find(fs, D.Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>}, d, at)
     case Con{Nt.Fun{+f, +n, +c}, _} 0n Tuple{e, _}:
-      find.go(d, Nt.Fun{f, n, c}, fs, K.some.inj(Nt.Fun, Nt.Fun{f, n, c}, d, at), e)
+      %K.some.inj(Nt.Fun, Nt.Fun{f, n, c}, d, at) : {Nt.Fun.find(fs, D.Fun.name(_)) == Some{_} : Maybe<&2, Nt.Fun>}
+      e
     case Con{Nt.Fun{_, _, _}, +rest} 1n+p Tuple{_, t}:
       find(rest, p, d, fs, t, at)
 
@@ -91,32 +89,6 @@ def at.collect(k: Nat, +i: Nat, j: Nat, lt: Sp.Le(1n+j, k)) -> {Fun.at(Rt.Funs.c
     case 1n+p 1n+(+q):
       %K.add.succ(q, i) : {Fun.at(Rt.Funs.collect(p, 1n+i), q) == Some{Rt.Fun.collect(_)} : Maybe<&2, Nt.Fun>}
       at.collect(p, 1n+i, q, lt)
-
-# the functions after Rt.collect
-def Funs.last(+y: Rt.Layout, +z: Nat) -> List<&2, Nt.Fun>:
-  List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Rt.Fun.head(), Con{Rt.Fun.tail(), Con{Rt.Fun.cons(), List.append(&2, Nt.Fun, Rt.Funs.array(y, z), Rt.Funs.collect(16n, 25n))}}})
-
-# n up to 24: the first entries, from Rt.collect(0n)
-def collect.lo(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), +n: Nat, few: Sp.Le(n, 24n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
-  find(Rt.Runtime.funs.with(y, z), Nat.add(42n, n), Rt.Fun.collect(n), fs, linked, at.left(Rt.Funs.collect(25n, 0n), n, Funs.last(y, z), Rt.Fun.collect(n),
-    (%K.add.zero(n) : {Fun.at(Rt.Funs.collect(25n, 0n), n) == Some{Rt.Fun.collect(_)} : Maybe<&2, Nt.Fun>}; at.collect(25n, 0n, n, few) : {Fun.at(Rt.Funs.collect(25n, 0n), n) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>})))
-
-# 25 + m: the last entries, after Rt.Funs.array
-def collect.hi(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), +m: Nat, lt: Sp.Le(1n+m, 16n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(Nat.add(m, 25n))}) == Some{Rt.Fun.collect(Nat.add(m, 25n))} : Maybe<&2, Nt.Fun>}:
-  find(Rt.Runtime.funs.with(y, z), Nat.add(111n, m), Rt.Fun.collect(Nat.add(m, 25n)), fs, linked, at.collect(16n, 25n, m, lt))
-
-def collect.at(+b: Bool, +y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), +n: Nat, e: {Nat.is_lt(n, 25n) == b : Bool}, few: Sp.Le(n, 40n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
-  match b:
-    case True{}:
-      collect.lo(y, z, fs, linked, n, K.lt.le(n, 25n, e))
-    case False{}:
-      +m = Nat.sub(n, 25n)
-      +q = K.le.sub(25n, n, K.lt.not(n, 25n, e))
-      %Equal.trans(Nat, Nat.add(m, 25n), Nat.add(25n, m), n, K.add.comm(m, 25n), q) : {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(_)}) == Some{Rt.Fun.collect(_)} : Maybe<&2, Nt.Fun>}
-      collect.hi(y, z, fs, linked, m, (%Equal.sym(Nat, Nat.add(25n, m), n, q) : Sp.Le(_, 40n); few))
-
-def collect.of(+y: Rt.Layout, +z: Nat, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), +n: Nat, few: Sp.Le(n, 40n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
-  collect.at(Nat.is_lt(n, 25n), y, z, fs, linked, n, {==}, few)
 
 # the functions of a sweep
 def high(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.array.high()}) == Some{Rt.Fun.array.high()} : Maybe<&2, Nt.Fun>}:
@@ -180,21 +152,8 @@ def tidy.heal(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtim
 def Sized(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +z: Nat) -> Data:
   Sp.And(Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs), Sp.And(Sp.Le(1n, Ft.Words(z)), {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}))
 
-def words.some(+z: Nat, +some: Sp.Le(1n, z)) -> Sp.Le(1n, Ft.Words(z)):
-  K.le.trans(1n, Nat.mul(1n, Nt.Page.words()), Nat.mul(z, Nt.Page.words()), {==}, L.le.mul(1n, z, Nt.Page.words(), some))
-
-def words.fit(+z: Nat, +most: Sp.Le(z, U32.to_nat(Sp.Pages.most()))) -> {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}:
-  Ft.below.cap(Nat.mul(z, Nt.Page.words()), Ft.cap.of(Sp.Pages.most(), z, most))
-
-def sized.of(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, +z: Nat, +some: Sp.Le(1n, z), +most: Sp.Le(z, U32.to_nat(Sp.Pages.most())), linked: Sp.Funs.in(Rt.Runtime.funs.with(y, z), fs)) -> Sized(y, fs, z):
-  (linked, (words.some(z, some), words.fit(z, most)))
-
 def sized(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs)) -> Hp.Ex(Nat, z => Sized(y, fs, z)):
-  (Rt.Sweep.pages(), sized.of(y, fs, Rt.Sweep.pages(), {==}, {==}, linked))
-
-def collect.on(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, h: Hp.Ex(Nat, z => Sized(y, fs, z)), +n: Nat, few: Sp.Le(n, 40n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
-  (+z, (l, _)) = h
-  collect.of(y, z, fs, l, n, few)
+  (Rt.Sweep.pages(), (linked, (K.le.trans(1n, Nat.mul(1n, Nt.Page.words()), Nat.mul(Rt.Sweep.pages(), Nt.Page.words()), {==}, L.le.mul(1n, Rt.Sweep.pages(), Nt.Page.words(), {==})), Ft.below.cap(Nat.mul(Rt.Sweep.pages(), Nt.Page.words()), Ft.cap.of(Sp.Pages.most(), Rt.Sweep.pages(), {==})))))
 
 def collect(+y: Rt.Layout, +fs: List<&2, Nt.Fun>, linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +n: Nat, few: Sp.Le(n, 40n)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}:
-  collect.on(y, fs, sized(y, fs, linked), n, few)
+  {\{Tuple: +z => \{Tuple: +l => _ => By.bool.of(Nat.is_lt(n, 25n), b => {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}, e => find(Rt.Runtime.funs.with(y, z), Nat.add(42n, n), Rt.Fun.collect(n), fs, l, at.left(Rt.Funs.collect(25n, 0n), n, List.append(&2, Nt.Fun, Sl.Home.funs(Fl.Rt.lists()), Con{Rt.Fun.head(), Con{Rt.Fun.tail(), Con{Rt.Fun.cons(), List.append(&2, Nt.Fun, Rt.Funs.array(y, z), Rt.Funs.collect(16n, 25n))}}}), Rt.Fun.collect(n), (%K.add.zero(n) : {Fun.at(Rt.Funs.collect(25n, 0n), n) == Some{Rt.Fun.collect(_)} : Maybe<&2, Nt.Fun>}; at.collect(25n, 0n, n, K.lt.le(n, 25n, e)) : {Fun.at(Rt.Funs.collect(25n, 0n), n) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}))), e => (+m = Nat.sub(n, 25n); +q = K.le.sub(25n, n, K.lt.not(n, 25n, e)); %Equal.trans(Nat, Nat.add(m, 25n), Nat.add(25n, m), n, K.add.comm(m, 25n), q) : {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(_)}) == Some{Rt.Fun.collect(_)} : Maybe<&2, Nt.Fun>}; find(Rt.Runtime.funs.with(y, z), Nat.add(111n, m), Rt.Fun.collect(Nat.add(m, 25n)), fs, l, at.collect(16n, 25n, m, (%Equal.sym(Nat, Nat.add(25n, m), n, q) : Sp.Le(_, 40n); few))))); \{}}; \{}} : @h2: Hp.Ex(Nat, z2 => Sized(y, fs, z2)) -> {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.collect(n)}) == Some{Rt.Fun.collect(n)} : Maybe<&2, Nt.Fun>}}(sized(y, fs, linked))

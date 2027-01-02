@@ -113,18 +113,6 @@ def acc.from(n: Nat, +i: Nat, +xs: List<&2, Cd.Atom>, +m: Nat) -> {O.acc(Nv.Atom
 def Xn(u: K.Sh, c: Nat, z: Nat, n: Nat) -> List<&2, K.Sh>:
   K.Shs.append(N.X5(u, c, z), K.Shs.terms(n))
 
-def xn.run(+u: K.Sh, +c: Nat, +z: Nat, +n: Nat) -> Run(n, Xn(u, c, z, n), 5n):
-  +X = K.Shs.terms(n)
-  +T = {K.Sh.term{} : K.Sh}
-  +A = {K.Sh.list{c} : K.Sh}
-  +Z = {K.Sh.list{z} : K.Sh}
-  +D = {K.Sh.list{Ps.Nat.less(c)} : K.Sh}
-  run.con(n, Con{A, Con{Z, Con{T, Con{D, X}}}}, u, 4n, run.con(n, Con{Z, Con{T, Con{D, X}}}, A, 3n, run.con(n, Con{T, Con{D, X}}, Z, 2n,
-    run.con(n, Con{D, X}, T, 1n, run.con(n, X, D, 0n, run.terms(n))))))
-
-def xn.len(-u: K.Sh, -c: Nat, -z: Nat, +n: Nat) -> {K.Shs.length(Xn(u, c, z, n)) == Nat.add(5n, n) : Nat}:
-  Equal.cong(Nat, Nat, m => 5n+m, K.Shs.length(K.Shs.terms(n)), n, len.terms(n))
-
 def case.code(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +sh: List<&2, Bool>, +sm: List<&2, Bool>, +ps: List<&2, Nv.Pend>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X0: List<&2, K.Sh>,
   t: O.Tr(kd, X0, X0, o, K.Sh.list{C.cnt(ps)}), +he: O.As(Nv.Atom.e(), kd, X0, M.Wk(Nv.Mask.or(sh, sm))), +hz: O.As(Nv.Atom.all(), kd, X0, K.Sh.list{C.all(me)}), k: Ou.Fits(c, kd, C.Env(sh, ps, me))) ->
   K.Kd(Nv.Mat.case.code(me, o, sh, sm, ps, c), kd, X0, False{}):
@@ -149,7 +137,7 @@ def mat.case(+me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, -k: List<&2, Word(8n)>
   ({==}, (few, (
     case.code(me, o, sh, sm, hs, ch, kd, Y,
       (%acc.from(n, 5n, Nil{}, C.cnt(rest)) : O.Tr(kd, Y, Y, o, K.Sh.list{_});
-        O.tr.rebuild(xs, kd, Y, Y, Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, K.Sh.list{Ps.Nat.less(c)}, C.cnt(rest), {==}, xn.len(u, c, C.all(me), n), {==}, N.left.two(rest, t), from.terms(n, 5n, Nil{}, kd, Y, xn.run(u, c, C.all(me), n), {==}))),
+        O.tr.rebuild(xs, kd, Y, Y, Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, K.Sh.list{Ps.Nat.less(c)}, C.cnt(rest), {==}, Equal.cong(Nat, Nat, m => 5n+m, K.Shs.length(K.Shs.terms(n)), n, len.terms(n)), {==}, N.left.two(rest, t), from.terms(n, 5n, Nil{}, kd, Y, (+X = K.Shs.terms(n); +T = {K.Sh.term{} : K.Sh}; +A = {K.Sh.list{c} : K.Sh}; +Z = {K.Sh.list{C.all(me)} : K.Sh}; +D = {K.Sh.list{Ps.Nat.less(c)} : K.Sh}; run.con(n, Con{A, Con{Z, Con{T, Con{D, X}}}}, u, 4n, run.con(n, Con{Z, Con{T, Con{D, X}}}, A, 3n, run.con(n, Con{T, Con{D, X}}, Z, 2n, run.con(n, Con{D, X}, T, 1n, run.con(n, X, D, 0n, run.terms(n))))))), {==}))),
       {==}, {==}, kh),
     miss.k(ms, me, sh, sm, 5n, Nv.Atom.p(), cm, kd, X, {==}, {==}, (N.see(Nv.Atom.p(), kd, X, K.Sh.list{c}, {==}), N.see(Nv.Atom.all(), kd, X, K.Sh.list{C.all(me)}, {==})), km))))
 

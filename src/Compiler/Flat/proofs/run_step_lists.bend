@@ -31,6 +31,7 @@ import ./run_step_ends.bend as En
 import ./run_step_op.bend as Op
 import ./run_step_bind.bend as Bi
 import ./run_step_apart.bend as Ap
+import ../../../Shared/proofs/split.bend as By
 
 # Values
 # ------
@@ -95,13 +96,9 @@ def term.no(y: Cd.Val, -G: Type, h: Bi.IsTerm(y), t: Bi.IsList(y)) -> G:
     case Cd.Val.pap{_, _, _}:
       Tk.ff(G, t)
 
-# the value u of the block and the list y of K have a head and a tail
-def Cells(-u: Fl.Val, -E: D.Env, -y: Cd.Val) -> Data:
-  Sigma<&2, &2, Fl.Val, a => Sigma<&2, &2, Fl.Val, b => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, vs => R.P4({u == Fl.Val.con{a, b} : Fl.Val}, {y == Cd.Val.con{v, vs} : Cd.Val}, R.Is(D.Val.den(E, a), v), R.Is(D.Val.den(E, b), vs))>>>>
-
 # or both are empty
 def Lst(-u: Fl.Val, -E: D.Env, -y: Cd.Val) -> Data:
-  N.Alt(Cells(u, E, y), R.P2({u == Fl.Val.nil{} : Fl.Val}, {y == Cd.Val.nil{} : Cd.Val}))
+  N.Alt(Sigma<&2, &2, Fl.Val, a => Sigma<&2, &2, Fl.Val, b => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, vs => R.P4({u == Fl.Val.con{a, b} : Fl.Val}, {y == Cd.Val.con{v, vs} : Cd.Val}, R.Is(D.Val.den(E, a), v), R.Is(D.Val.den(E, b), vs))>>>>, R.P2({u == Fl.Val.nil{} : Fl.Val}, {y == Cd.Val.nil{} : Cd.Val}))
 
 def lists(u: Fl.Val, +E: D.Env, +y: Cd.Val, +d: R.Is(D.Val.den(E, u), y), t: Bi.IsList(y)) -> Lst(u, E, y):
   match u:
@@ -132,48 +129,19 @@ def lists(u: Fl.Val, +E: D.Env, +y: Cd.Val, +d: R.Is(D.Val.den(E, u), y), t: Bi.
     case Fl.Val.exp{+f, +ws}:
       list.no(y, Lst(Fl.Val.exp{f, ws}, E, y), Equal.cong(Fo.Form, Bool, f => is_list(f), Fo.form(y), Fo.flow.form(Fl.Val.exp{f, ws}), Fo.kind(Fl.Val.exp{f, ws}, E, y, d)), t)
 
-# a list of n values or more has n - 1 or more after the first
-def less.long(n: Nat, +v: Cd.Val, +vs: Cd.Val, +h: R.True(D.Val.is_long(n, Cd.Val.con{v, vs}))) -> R.P2(Bi.IsTerm(v), R.True(D.Val.is_long(Ps.Nat.less(n), vs))):
-  match n:
-    case 0n:
-      (Tk.and.l(Ks.Val.is_term(v), Ks.Val.are_terms(vs), h), Tk.and.r(Ks.Val.is_term(v), Ks.Val.are_terms(vs), h))
-    case 1n+(+p):
-      (Tk.and.l(Ks.Val.is_term(v), D.Val.is_long(p, vs), h), Tk.and.r(Ks.Val.is_term(v), D.Val.is_long(p, vs), h))
-
 def open.step(+a: Fl.Atom, -c: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -bs: List<&2, Fl.Block>, +b: Fl.Val, +us: Fl.Val, e: {Fl.Atom.val(env, a) == Some{Fl.Val.con{b, us}} : Maybe<&2, Fl.Val>}) ->
   {Fl.State.step(bs, Fl.State{Fl.Code.open{a, c}, env, fs}) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(Fl.Val.snoc(env, b), us), fs}} : Fl.Step}:
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{Fl.Val.con{b, us}}, e) :
     {Fl.Step.with(_, v => Fl.Step.open(v, c, env, fs)) == Fl.Step.next{Fl.State{c, Fl.Val.snoc(Fl.Val.snoc(env, b), us), fs}} : Fl.Step}
   {==}
 
-def more.step(+a: Fl.Atom, -hc: Fl.Code, -mc: Fl.Code, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -bs: List<&2, Fl.Block>, +u: Fl.Val, e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}) ->
-  {Fl.State.step(bs, Fl.State{Fl.Code.more{a, hc, mc}, env, fs}) == Fl.Step.more(u, hc, mc, env, fs) : Fl.Step}:
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, e) : {Fl.Step.with(_, v => Fl.Step.more(v, hc, mc, env, fs)) == Fl.Step.more(u, hc, mc, env, fs) : Fl.Step}
-  {==}
-
-# a level whose value has a head
-def fill.is(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +v: Cd.Val, +vs: Cd.Val, h: Re.Lv.is(l, E, env, Cd.Val.con{v, vs})) -> Re.Lv.is(Ps.Lv.fill(l), E, env, Cd.Val.con{v, vs}):
-  match l:
-    case Ps.Lv.list{_, 0n}:
-      h
-    case Ps.Lv.list{_, 1n+_}:
-      h
-    case Ps.Lv.term{_}:
-      h
-    case Ps.Lv.con{_, _, _}:
-      h
-
-def fill.at(+l: Ps.Lv, -E: D.Env, -env: Fl.Val, -y: Cd.Val, +v: Cd.Val, +vs: Cd.Val, h: Re.Lv.is(l, E, env, y), +e: {y == Cd.Val.con{v, vs} : Cd.Val}) -> Re.Lv.is(Ps.Lv.fill(l), E, env, y):
-  %Equal.sym(Cd.Val, y, Cd.Val.con{v, vs}, e) : Re.Lv.is(Ps.Lv.fill(l), E, env, _)
-  fill.is(l, E, env, v, vs, (%e : Re.Lv.is(l, E, env, _); h))
-
 def fills.are(ls: List<&2, Ps.Lv>, i: Nat, xs: Cd.Val, -E: D.Env, -env: Fl.Val, +v: Cd.Val, +vs: Cd.Val, h: Re.Lvs.are(ls, E, env, xs), e: {Cd.Val.at(xs, i) == Some{Cd.Val.con{v, vs}} : Maybe<&2, Cd.Val>}) -> Re.Lvs.are(Ps.Lvs.fill(ls, i), E, env, xs):
   match ls i:
     case Nil{} _:
       h
     case Con{+l, +rest} 0n:
-      Se.con.use(xs, l, rest, E, env, z => (@e: {Cd.Val.at(z, 0n) == Some{Cd.Val.con{v, vs}} : Maybe<&2, Cd.Val>} -> Re.Lvs.are(Con{Ps.Lv.fill(l), rest}, E, env, z)), h, y => ys => a => r => e2 =>
-        (fill.at(l, E, env, y, v, vs, a, Tk.some.inj(Cd.Val, y, Cd.Val.con{v, vs}, e2)), r))(e)
+      Se.con.use(xs, l, rest, E, env, z => (@e: {Cd.Val.at(z, 0n) == Some{Cd.Val.con{v, vs}} : Maybe<&2, Cd.Val>} -> Re.Lvs.are(Con{Ps.Lv.fill(l), rest}, E, env, z)), h, +y => ys => a => r => +e2 =>
+        ((%Equal.sym(Cd.Val, y, Cd.Val.con{v, vs}, Tk.some.inj(Cd.Val, y, Cd.Val.con{v, vs}, e2)) : Re.Lv.is(Ps.Lv.fill(l), E, env, _); {\{Ps.Lv.list: _ => \{Zero: h2 => h2; \{Succ: _ => h2 => h2; \{}}}; \{Ps.Lv.term: _ => h2 => h2; \{Ps.Lv.con: _ => _ => _ => h2 => h2; \{}}}} : @l2: Ps.Lv -> @h2: Re.Lv.is(l2, E, env, Cd.Val.con{v, vs}) -> Re.Lv.is(Ps.Lv.fill(l2), E, env, Cd.Val.con{v, vs})}(l, (%Tk.some.inj(Cd.Val, y, Cd.Val.con{v, vs}, e2) : Re.Lv.is(l, E, env, _); a))), r))(e)
     case Con{+l, +rest} 1n+(+j):
       Se.con.use(xs, l, rest, E, env, z => (@e: {Cd.Val.at(z, 1n+j) == Some{Cd.Val.con{v, vs}} : Maybe<&2, Cd.Val>} -> Re.Lvs.are(Con{l, Ps.Lvs.fill(rest, j)}, E, env, z)), h, y => ys => a => r => e2 => (a, fills.are(rest, j, ys, E, env, v, vs, r, e2)))(e)
 
@@ -266,7 +234,7 @@ def open.cells(+a: Cd.Atom, +d: Cd.Code, +c2: Fl.Code, +b: Fl.Atom, +r: Nat, +p:
   k: @lo: Opens(Ps.Lv.list{b, r}) -> @+env2: Fl.Val -> @here: C.Here(d, Ps.Lvs.append(ls, F.Open.levels(Ps.Lv.list{b, r}, n)), 2n+n, g, x, n0, env2, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env2, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(c2, c => Fl.Code.open{b, c}), env, fs}):
   match h:
     case Tuple{True{}, Tuple{+a1, Tuple{+b1, Tuple{+v, Tuple{+vs, Tuple{+eu, Tuple{+ey, Tuple{da, db}}}}}}}}:
-      open.run(a, d, c2, b, r, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, a1, b1, v, vs, (%eu : {Fl.Atom.val(env, b) == Some{_} : Maybe<&2, Fl.Val>}; e2), da, db, less.long(r, v, vs, (%ey : R.True(D.Val.is_long(r, _)); lg)), open.k(a, d, x, xs, kf, y, v, vs, st, ey),
+      open.run(a, d, c2, b, r, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, a1, b1, v, vs, (%eu : {Fl.Atom.val(env, b) == Some{_} : Maybe<&2, Fl.Val>}; e2), da, db, By.nat(r, n2 => @+h2: R.True(D.Val.is_long(n2, Cd.Val.con{v, vs})) -> R.P2(Bi.IsTerm(v), R.True(D.Val.is_long(Ps.Nat.less(n2), vs))), +h2 => (Tk.and.l(Ks.Val.is_term(v), Ks.Val.are_terms(vs), h2), Tk.and.r(Ks.Val.is_term(v), Ks.Val.are_terms(vs), h2)), +p2 => +h2 => (Tk.and.l(Ks.Val.is_term(v), D.Val.is_long(p2, vs), h2), Tk.and.r(Ks.Val.is_term(v), D.Val.is_long(p2, vs), h2)))((%ey : R.True(D.Val.is_long(r, _)); lg)), open.k(a, d, x, xs, kf, y, v, vs, st, ey),
         k(opens.of(b, r, loc.of(b, R.Cx.env(x), env, y, v, vs, ib, ey))))
     case Tuple{False{}, Tuple{_, ey}}:
       open.nil(a, d, x, real, m, xs, kf, y, N.Runs(p, x, n0, q, Fl.State{Fa.Code.with(c2, c => Fl.Code.open{b, c}), env, fs}), e, st, ey)
@@ -323,72 +291,15 @@ def Way(l: Ps.Lv, b: Bool) -> Data:
     case _ _:
       Empty
 
-# the levels of the way where the list has a value
-def atom.fills(a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, -kd: List<&2, Cd.Def>, -E: D.Env, -env: Fl.Val, -y: Cd.Val, +v: Cd.Val, +vs: Cd.Val, h: Re.Lvs.are(ls, E, env, xs), e: {Cd.Atom.val(kd, xs, a) == Some{y} : Maybe<&2, Cd.Val>}, ey: {y == Cd.Val.con{v, vs} : Cd.Val}) ->
-  Re.Lvs.are(Ps.Atom.fill(ls, a), E, env, xs):
-  match a:
-    case Cd.Atom.loc{+j}:
-      fills.are(ls, j, xs, E, env, v, vs, h, (%ey : {Cd.Val.at(xs, j) == Some{_} : Maybe<&2, Cd.Val>}; e))
-    case Cd.Atom.lab{_}:
-      h
-    case Cd.Atom.rfl{}:
-      h
-    case Cd.Atom.opq{}:
-      h
-    case Cd.Atom.nil{}:
-      h
-    case Cd.Atom.glo{_}:
-      h
-    case Cd.Atom.bad{}:
-      h
-
 # K goes on where the list has a value, or where it is empty
 def more.full(+a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, +n0: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
   e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), -y: Cd.Val, e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step},
   +v: Cd.Val, +vs: Cd.Val, +ey: {y == Cd.Val.con{v, vs} : Cd.Val}) -> C.Here(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs):
-  Bi.here.next(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs, m, Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}, xs, kf, le, e, (%ey : {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(_, h1, m1, xs, kf) : Cd.Step}; st), atom.fills(a, ls, xs, R.Cx.defs(x), R.Cx.env(x), env, y, v, vs, i, e1, ey), s, b0)
+  Bi.here.next(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs, m, Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}, xs, kf, le, e, (%ey : {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(_, h1, m1, xs, kf) : Cd.Step}; st), {\{Cd.Atom.loc: +j => e2 => fills.are(ls, j, xs, R.Cx.env(x), env, v, vs, i, (%ey : {Cd.Val.at(xs, j) == Some{_} : Maybe<&2, Cd.Val>}; e2)); \{Cd.Atom.lab: _ => e2 => i; \{Cd.Atom.rfl: e2 => i; \{Cd.Atom.opq: e2 => i; \{Cd.Atom.nil: e2 => i; \{Cd.Atom.glo: _ => e2 => i; \{Cd.Atom.bad: e2 => i; \{}}}}}}}} : @a2: Cd.Atom -> @e2: {Cd.Atom.val(R.Cx.defs(x), xs, a2) == Some{y} : Maybe<&2, Cd.Val>} -> Re.Lvs.are(Ps.Atom.fill(ls, a2), R.Cx.env(x), env, xs)}(a, e1), s, b0)
 
 def more.none(+a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, -g: Bool, +n0: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
   e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), -y: Cd.Val, st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step}, ey: {y == Cd.Val.nil{} : Cd.Val}) -> C.Here(m1, ls, n, g, x, n0, env, fs):
   Bi.here.next(m1, ls, n, g, x, n0, env, fs, m, Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}, xs, kf, le, e, (%ey : {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(_, h1, m1, xs, kf) : Cd.Step}; st), i, s, b0)
-
-# the block looks at the list at run time
-def more.cells(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +t: Nat, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
-  +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, +i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, -u: Fl.Val, fl: @+bs: List<&2, Fl.Block> -> {Fl.State.step(bs, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(u, hc, mc, env, fs) : Fl.Step}, st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step}, h: Lst(u, R.Cx.env(x), y),
-  kh: @facts: F -> @here: C.Here(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{hc, env, fs}),
-  km: @facts: F -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}), env, fs}):
-  match h:
-    case Tuple{True{}, Tuple{_, Tuple{_, Tuple{+v, Tuple{+vs, Tuple{+eu, Tuple{ey, _}}}}}}}:
-      +r = {kh(facts)(more.full(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, st, v, vs, ey)) : N.Runs(p, x, n0, q, Fl.State{hc, env, fs})}
-      Sk.or.first(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{hc, env, fs},
-        (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, r))
-    case Tuple{False{}, Tuple{+eu, ey}}:
-      +r = {km(facts)(more.none(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, st, ey)) : N.Runs(p, x, n0, q, Fl.State{mc, env, fs})}
-      Sk.or.second(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{mc, env, fs},
-        (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; fl(Fs.Prog.blocks(p))), {==}, r))
-
-def more.val(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +t: Nat, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
-  +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, +i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, ty: Bi.IsList(y), st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step}, h: Sigma<&2, &2, Fl.Val, u => R.P2({Fl.Atom.val(env, Fl.Atom.loc{t}) == Some{u} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u), y))>,
-  kh: @facts: F -> @here: C.Here(h1, Ps.Atom.fill(ls, a), n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{hc, env, fs}),
-  km: @facts: F -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}), env, fs}):
-  match h:
-    case Tuple{+u, Tuple{+e2, d1}}:
-      more.cells(F, facts, a, h1, m1, hc, mc, t, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, u, bs => more.step(Fl.Atom.loc{t}, hc, mc, env, fs, bs, u, e2), st, lists(u, R.Cx.env(x), y, d1, ty), kh, km)
-
-# the empty list is the only constant that is a list
-def plain.nil(+v: Fl.Val, -E: D.Env, -y: Cd.Val, -G: Type, h: R.True(Re.Imm.is_plain(v)), c: Lst(v, E, y), f: @ey: {y == Cd.Val.nil{} : Cd.Val} -> G) -> G:
-  match c:
-    case Tuple{False{}, Tuple{_, ey}}:
-      f(ey)
-    case Tuple{True{}, Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{+eu, _}}}}}}:
-      Tk.ff(G, (%eu : R.True(Re.Imm.is_plain(_)); h))
-
-def more.imm(+v: Fl.Val, -F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
-  +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, +i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, ty: Bi.IsList(y), st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step}, i1: Re.At.is(Fl.Atom.imm{v}, R.Cx.env(x), env, y),
-  km: @facts: F -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs}):
-  match i1:
-    case Tuple{+dv, pv}:
-      plain.nil(v, R.Cx.env(x), y, N.Runs(p, x, n0, q, Fl.State{mc, env, fs}), pv, lists(v, R.Cx.env(x), y, V.val.imm(R.Cx.env(x), v, y, dv), ty), ey => km(facts)(more.none(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, st, ey)))
 
 def more.at(l: Ps.Lv, -F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc: Fl.Code, +mc: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, le: R.True(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}} : Cd.Step}, +i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), +s: {Fl.Val.length(env) == n : Nat}, b0: N.Below(R.Cx.env(x), g, fs, kf), +y: Cd.Val, +e1: {Cd.Atom.val(R.Cx.defs(x), xs, a) == Some{y} : Maybe<&2, Cd.Val>}, +ty: Bi.IsList(y), st: {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.more{a, h1, m1}, xs, kf}) == Cd.Step.more(y, h1, m1, xs, kf) : Cd.Step}, h: Re.Lv.is(l, R.Cx.env(x), env, y),
@@ -398,9 +309,11 @@ def more.at(l: Ps.Lv, -F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Cod
     case Ps.Lv.con{_, _, _} Tuple{_, Tuple{_, Tuple{+v, Tuple{+vs, Tuple{ey, _}}}}}:
       kh(facts)(Unit{})(more.full(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, st, v, vs, ey))
     case Ps.Lv.list{Fl.Atom.loc{+t}, _} Tuple{ib, _}:
-      more.val(F, facts, a, h1, m1, hc, mc, t, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, ty, st, Se.at.val(Fl.Atom.loc{t}, R.Cx.env(x), env, y, ib), f => kh(f)(Unit{}), f => km(f)(Unit{}))
+      {\{Tuple: +u => \{Tuple: +e2 => d1 => {\{Tuple: \{True: \{Tuple: _ => \{Tuple: _ => \{Tuple: +v2 => \{Tuple: +vs2 => \{Tuple: +eu => \{Tuple: ey2 => _ => (+r = {kh(facts)(Unit{})(more.full(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, st, v2, vs2, ey2)) : N.Runs(p, x, n0, q, Fl.State{hc, env, fs})}; Sk.or.first(hc, mc, ch2 => cm2 => Fl.Code.more{Fl.Atom.loc{t}, ch2, cm2}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{hc, env, fs}, (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, Fl.Atom.loc{t}), Some{u}, e2) : {Fl.Step.with(_, v3 => Fl.Step.more(v3, hc, mc, env, fs)) == Fl.Step.more(u, hc, mc, env, fs) : Fl.Step}; {==})), {==}, r))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{False: \{Tuple: +eu => ey2 => (+r = {km(facts)(Unit{})(more.none(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, st, ey2)) : N.Runs(p, x, n0, q, Fl.State{mc, env, fs})}; Sk.or.second(hc, mc, ch2 => cm2 => Fl.Code.more{Fl.Atom.loc{t}, ch2, cm2}, p, x, n0, q, env, fs, env, fs, r, Sk.quiet(p, x, n0, q, Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}, Fl.State{mc, env, fs}, (%eu : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.more{Fl.Atom.loc{t}, hc, mc}, env, fs}) == Fl.Step.more(_, hc, mc, env, fs) : Fl.Step}; (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, Fl.Atom.loc{t}), Some{u}, e2) : {Fl.Step.with(_, v3 => Fl.Step.more(v3, hc, mc, env, fs)) == Fl.Step.more(u, hc, mc, env, fs) : Fl.Step}; {==})), {==}, r))); \{}}; \{}}}; \{}} : @h2: Lst(u, R.Cx.env(x), y) -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch3 => cm3 => Fl.Code.more{Fl.Atom.loc{t}, ch3, cm3}), env, fs})}(lists(u, R.Cx.env(x), y, d1, ty)); \{}}; \{}} : @h3: Sigma<&2, &2, Fl.Val, u2 => R.P2({Fl.Atom.val(env, Fl.Atom.loc{t}) == Some{u2} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), u2), y))> -> N.Runs(p, x, n0, q, Fl.State{Fa.Code.or(hc, mc, ch => cm => Fl.Code.more{Fl.Atom.loc{t}, ch, cm}), env, fs})}(Se.at.val(Fl.Atom.loc{t}, R.Cx.env(x), env, y, ib))
     case Ps.Lv.list{Fl.Atom.imm{+v}, _} Tuple{ib, _}:
-      more.imm(v, F, facts, a, h1, m1, hc, mc, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, ty, st, ib, f => km(f)(Unit{}))
+      match ib:
+        case Tuple{+dv, pv}:
+          {\{Tuple: \{False: \{Tuple: _ => ey22 => km(facts)(Unit{})(more.none(a, h1, m1, p, x, ls, n, g, n0, env, fs, m, xs, kf, le, e, i, s, b0, y, st, ey22)); \{}}; \{True: \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: +eu2 => _ => Tk.ff(N.Runs(p, x, n0, q, Fl.State{mc, env, fs}), (%eu2 : R.True(Re.Imm.is_plain(_)); pv)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}}; \{}} : @c2: Lst(v, R.Cx.env(x), y) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})}(lists(v, R.Cx.env(x), y, V.val.imm(R.Cx.env(x), v, y, dv), ty))
     case Ps.Lv.term{+b} Tuple{_, tt}:
       term.no(y, N.Runs(p, x, n0, q, Fl.State{C.More.code(l, z => hc, z => mc), env, fs}), tt, ty)
 
@@ -414,19 +327,8 @@ def more.right(-F: Type, facts: F, +a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +hc:
       more.at(Ps.Atom.lv(ls, a), F, facts, a, h1, m1, hc, mc, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, le, e, i, s, b0, y, e1, Se.level.list(Ps.Atom.lv(ls, a), R.Cx.env(x), env, y, sa, q1, ka, i1),
         Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, w => Cd.Step.more(w, h1, m1, xs, kf)), Cd.Atom.val(R.Cx.defs(x), xs, a), Some{y}, e1), i1, kh, km)))
 
-# The instruction cut
-# -------------------
-
-def knowns.use(-ms: List<&2, Ps.Lv>, -ss: List<&2, K.Sh>, -vs: Maybe<&2, Cd.Val>, -E: D.Env, -env: Fl.Val, -G: Type, h: Se.Knowns(ms, ss, vs, E, env),
-  f: @+ys: Cd.Val -> @+e: {vs == Some{ys} : Maybe<&2, Cd.Val>} -> @+q: {Re.Lvs.shs(ms) == ss : List<&2, K.Sh>} -> @+i: Re.Lvs.are(ms, E, env, ys) -> G) -> G:
-  match h:
-    case Tuple{+ys, Tuple{e, Tuple{q, i}}}:
-      f(ys)(e)(q)(i)
-
 # LEMMA. The block does nothing: K leaves out values
 def cut.right(+as: List<&2, Cd.Atom>, +d: Cd.Code, -c2: Fl.Code, +p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, +n: Nat, -g: Bool, +ss: List<&2, K.Sh>, +ea: {K.Atoms.shs(as, R.Cx.defs(x), Re.Lvs.shs(ls)) == Some{ss} : Maybe<&2, List<&2, K.Sh>>}, +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>,
   hr: C.Here(Cd.Code.cut{as, d}, ls, n, g, x, n0, env, fs), k: @here: C.Here(d, Ps.Atoms.lvs(ls, as), n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs}):
   En.here.use(Cd.Code.cut{as, d}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{c2, env, fs}), hr, m => xs => kf => le => e => i => s => b0 =>
-    knowns.use(Ps.Atoms.lvs(ls, as), ss, Cd.Atom.vals(R.Cx.defs(x), xs, as), R.Cx.env(x), env, N.Runs(p, x, n0, q, Fl.State{c2, env, fs}), Se.atoms.known(as, ls, xs, R.Cx.env(x), env, ss, i, ea), ys => ev => _ => j =>
-      k(Bi.here.next(d, Ps.Atoms.lvs(ls, as), n, g, x, n0, env, fs, m, Cd.State{Cd.Code.cut{as, d}, xs, kf}, ys, kf, le, e,
-        Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, vs => Cd.Step.next{Cd.State{d, vs, kf}}), Cd.Atom.vals(R.Cx.defs(x), xs, as), Some{ys}, ev), j, s, b0))))
+    {\{Tuple: +ys2 => \{Tuple: e2 => \{Tuple: q2 => i2 => k(Bi.here.next(d, Ps.Atoms.lvs(ls, as), n, g, x, n0, env, fs, m, Cd.State{Cd.Code.cut{as, d}, xs, kf}, ys2, kf, le, e, Equal.cong(Maybe<&2, Cd.Val>, Cd.Step, z => Cd.Step.with(z, vs => Cd.Step.next{Cd.State{d, vs, kf}}), Cd.Atom.vals(R.Cx.defs(x), xs, as), Some{ys2}, e2), i2, s, b0)); \{}}; \{}}; \{}} : @h2: Se.Knowns(Ps.Atoms.lvs(ls, as), ss, Cd.Atom.vals(R.Cx.defs(x), xs, as), R.Cx.env(x), env) -> N.Runs(p, x, n0, q, Fl.State{c2, env, fs})}(Se.atoms.known(as, ls, xs, R.Cx.env(x), env, ss, i, ea)))

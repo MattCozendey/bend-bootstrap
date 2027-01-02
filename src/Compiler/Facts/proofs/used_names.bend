@@ -9,6 +9,7 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../../Names/proof.bend as Np
 import ../impl.bend as F
+import ../../../Shared/proofs/split.bend as By
 
 # Bools
 # -----
@@ -19,20 +20,6 @@ def both(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) ->
       g
     case False{}:
       h
-
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def or.l(a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      Np.ft({b == True{} : Bool}, h)
 
 # Lists of names
 # --------------
@@ -52,21 +39,13 @@ def sub(ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>) -> B
     case Con{k, rest}:
       Bool.and(has(N, k), sub(rest, N))
 
-def sub.at.if(b: Bool, -c: Bool, -j: List<&2, Word(8n)>, -k: List<&2, Word(8n)>, +N: List<&2, List<&2, Word(8n)>>, e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {has(N, j) == True{} : Bool}, g: {Bool.or(b, c) == True{} : Bool}, r: @x: {c == True{} : Bool} -> {has(N, k) == True{} : Bool}, q: @x: {Sd.Name.is_eq(j, k) == True{} : Bool} -> {j == k : List<&2, Word(8n)>}) -> {has(N, k) == True{} : Bool}:
-  match b:
-    case True{}:
-      %q(e) : {has(N, _) == b : Bool}
-      h
-    case False{}:
-      r(g)
-
 # a list that has the names of ks has each one
 def sub.at(ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>, +h: {sub(ks, N) == True{} : Bool}, g: {has(ks, k) == True{} : Bool}) -> {has(N, k) == True{} : Bool}:
   match ks:
     case Nil{}:
       Np.ft({has(N, k) == True{} : Bool}, g)
     case Con{+j, +rest}:
-      sub.at.if(Sd.Name.is_eq(j, k), has(rest, k), j, k, N, {==}, Np.and.l(has(N, j), sub(rest, N), h), g, x => sub.at(rest, N, k, Np.and.r(has(N, j), sub(rest, N), h), x), x => Np.name.eq(j, k, x))
+      By.bool.of(Sd.Name.is_eq(j, k), b => @g2: {Bool.or(b, has(rest, k)) == True{} : Bool} -> {has(N, k) == True{} : Bool}, e => g2 => (%Np.name.eq(j, k, e) : {has(N, _) == True{} : Bool}; Np.and.l(has(N, j), sub(rest, N), h)), e => g2 => sub.at(rest, N, k, Np.and.r(has(N, j), sub(rest, N), h), g2))(g)
 
 def sub.trans(ks: List<&2, List<&2, Word(8n)>>, +M: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, +h: {sub(ks, M) == True{} : Bool}, +g: {sub(M, N) == True{} : Bool}) -> {sub(ks, N) == True{} : Bool}:
   match ks:
@@ -80,10 +59,10 @@ def sub.con(ks: List<&2, List<&2, Word(8n)>>, +N: List<&2, List<&2, Word(8n)>>, 
     case Nil{}:
       {==}
     case Con{+k, +rest}:
-      both(has(Con{j, N}, k), sub(rest, Con{j, N}), or.r(Sd.Name.is_eq(j, k), has(N, k), Np.and.l(has(N, k), sub(rest, N), h)), sub.con(rest, N, j, Np.and.r(has(N, k), sub(rest, N), h)))
+      both(has(Con{j, N}, k), sub(rest, Con{j, N}), By.bool(Sd.Name.is_eq(j, k), a => {Bool.or(a, has(N, k)) == True{} : Bool}, {==}, Np.and.l(has(N, k), sub(rest, N), h)), sub.con(rest, N, j, Np.and.r(has(N, k), sub(rest, N), h)))
 
 def has.head(+k: List<&2, Word(8n)>, +N: List<&2, List<&2, Word(8n)>>) -> {has(Con{k, N}, k) == True{} : Bool}:
-  or.l(Sd.Name.is_eq(k, k), has(N, k), Np.name.refl(k))
+  By.bool(Sd.Name.is_eq(k, k), a => @h: {a == True{} : Bool} -> {Bool.or(a, has(N, k)) == True{} : Bool}, h => {==}, h => Np.ft({has(N, k) == True{} : Bool}, h))(Np.name.refl(k))
 
 def sub.refl(ks: List<&2, List<&2, Word(8n)>>) -> {sub(ks, ks) == True{} : Bool}:
   match ks:

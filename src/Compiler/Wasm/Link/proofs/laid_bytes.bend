@@ -28,6 +28,7 @@ import ./num_known.bend as Kn
 import ./homes.bend as Hm
 import ./homes_find.bend as Fd
 import ./laid.bend as La
+import ../../../../Shared/proofs/split.bend as Sz
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -39,44 +40,8 @@ def Bs() -> Data:
 def Is(+s: Nb.Slot, +t: Sl.Slot, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked) -> Data:
   Sigma<&2, &2, Ob.Tables, tb => K.P2({Nb.Slot.rows(s, rt, ps, l) == Nu.Rows(Nu.Nums{rt, ps, l}, tb) : Ob.Rows}, Oj.One(Nb.Slot.body(s), Sl.Slot.body(t), Nu.Nums{rt, ps, l}, tb))>
 
-def rows.of(l: Lk.Linked, -rt: Ob.Obj, -ps: List<&2, Nb.Part>, +o: Ob.Obj) -> {Lk.Linked.rows(o, l) == Nu.Rows(Nu.Nums{rt, ps, l}, Oj.Obj.tabs(o)) : Ob.Rows}:
-  match l:
-    case Lk.Linked{_, +ms, +ls, _, _}:
-      Equal.cong(Ob.Tables, Ob.Rows, t => Lk.Tables.rows(t, ms, ls), Lk.Obj.tables(o), Oj.Obj.tabs(o), Hm.tabs.of(o))
-
 def No.tabs() -> Ob.Tables:
   Ob.Tables{Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}, Nm.Trie.empty{}}
-
-def rows.none(l: Lk.Linked, -rt: Ob.Obj, -ps: List<&2, Nb.Part>) -> {Lk.Rows.none() == Nu.Rows(Nu.Nums{rt, ps, l}, No.tabs()) : Ob.Rows}:
-  match l:
-    case Lk.Linked{_, Lk.Homes{_, _, _}, _, _, _}:
-      {==}
-
-def is.empty(+rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked) -> Is(Nb.Slot.empty{}, Sl.Slot.empty{}, rt, ps, l):
-  (No.tabs(), (rows.none(l, rt, ps), Oj.filler(Nu.Nums{rt, ps, l}, No.tabs())))
-
-# the function u of the home h, which has the functions ts and the object o
-def is.slot(+h: Nt.Home, +u: Nat, +b: Ob.Body, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +hs: La.Hs(), +ts: Hm.Ss(), +eo: {Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{Hm.Obj(ts)} : Maybe<&2, Ob.Obj>}, +et: {Fd.Find(hs, h) == Some{ts} : Maybe<&2, Hm.Ss()>},
-  q: Hm.Is(ts, u, b, Nu.Nums{rt, ps, l}, Oj.Obj.tabs(Hm.Obj(ts)))) -> Is(Nb.Slot.fn{h, u, b}, La.Slot.of(Nb.Slot.fn{h, u, b}, hs), rt, ps, l):
-  (+t, r) = q
-  (+e, one) = r
-  %Equal.sym(Maybe<&2, Hm.Ss()>, Fd.Find(hs, h), Some{ts}, et) : Is(Nb.Slot.fn{h, u, b}, La.Pick(_, u), rt, ps, l)
-  %Equal.sym(Maybe<&2, Sl.Slot>, List.get(&2, Sl.Slot, ts, u), Some{t}, e) : Is(Nb.Slot.fn{h, u, b}, Maybe.default(&2, Sl.Slot, _, Sl.Slot.empty{}), rt, ps, l)
-  (Oj.Obj.tabs(Hm.Obj(ts)), ((%Equal.sym(Maybe<&2, Ob.Obj>, Nb.Parts.find(Nu.Homes(rt, ps), h), Some{Hm.Obj(ts)}, eo) : {Lk.Linked.rows(Maybe.default(&2, Ob.Obj, _, rt), l) == Nu.Rows(Nu.Nums{rt, ps, l}, Oj.Obj.tabs(Hm.Obj(ts))) : Ob.Rows}; rows.of(l, rt, ps, Hm.Obj(ts))), one))
-
-def is.home(+h: Nt.Home, +u: Nat, +b: Ob.Body, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +hs: La.Hs(), +o: Ob.Obj, +ef: {Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{o} : Maybe<&2, Ob.Obj>}, eb: {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>},
-  q: Fd.Is(hs, h, o)) -> Is(Nb.Slot.fn{h, u, b}, La.Slot.of(Nb.Slot.fn{h, u, b}, hs), rt, ps, l):
-  (+ts, r) = q
-  (+et, +eo) = r
-  +n = {Nu.Nums{rt, ps, l} : Nu.Nums}
-  is.slot(h, u, b, rt, ps, l, hs, ts, (%Equal.sym(Ob.Obj, Hm.Obj(ts), o, eo) : {Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{_} : Maybe<&2, Ob.Obj>}; ef), et,
-    Hm.at(Lk.Obj.bodies(Hm.Obj(ts)), ts, u, b, n, Oj.Obj.tabs(Hm.Obj(ts)), Hm.whole(ts, n), (%Equal.sym(Ob.Obj, Hm.Obj(ts), o, eo) : {List.get(&2, Ob.Body, Lk.Obj.bodies(_), u) == Some{b} : Maybe<&2, Ob.Body>}; eb)))
-
-def is.fn(+h: Nt.Home, +u: Nat, +b: Ob.Body, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, +hs: La.Hs(), +eh: {Nu.Homes(rt, ps) == Fd.Objs(hs) : List<&2, Nb.Part>},
-  k: Sigma<&2, &2, Ob.Obj, o => K.P2({Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{o} : Maybe<&2, Ob.Obj>}, {List.get(&2, Ob.Body, Lk.Obj.bodies(o), u) == Some{b} : Maybe<&2, Ob.Body>})>) -> Is(Nb.Slot.fn{h, u, b}, La.Slot.of(Nb.Slot.fn{h, u, b}, hs), rt, ps, l):
-  (+o, r) = k
-  (+ef, eb) = r
-  is.home(h, u, b, rt, ps, l, hs, o, ef, eb, Fd.find(hs, h, o, (%eh : {Nb.Parts.find(_, h) == Some{o} : Maybe<&2, Ob.Obj>}; ef)))
 
 # All slots
 # ---------
@@ -94,21 +59,16 @@ def all(ss: La.Ns(), +hs: La.Hs(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.L
     case Nil{}:
       Unit{}
     case Con{Nb.Slot.empty{}, +rest}:
-      (is.empty(rt, ps, l), all(rest, hs, rt, ps, l, eh, k))
+      ((No.tabs(), ({\{Lk.Linked: _ => \{Lk.Homes: _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @l2: Lk.Linked -> {Lk.Rows.none() == Nu.Rows(Nu.Nums{rt, ps, l2}, No.tabs()) : Ob.Rows}}(l), Oj.filler(Nu.Nums{rt, ps, l}, No.tabs()))), all(rest, hs, rt, ps, l, eh, k))
     case Con{Nb.Slot.fn{+h, +u, +b}, +rest}:
       (k1, k2) = k
-      (is.fn(h, u, b, rt, ps, l, hs, eh, k1), all(rest, hs, rt, ps, l, eh, k2))
-
-def type.same(b: Ob.Body) -> {Nb.Body.type(b) == Oj.Body.t(b) : U32}:
-  match b:
-    case Ob.Body{_, _, _}:
-      {==}
+      ({\{Tuple: +o => \{Tuple: +ef => eb => {\{Tuple: +ts => \{Tuple: +et => +eo => (+n = {Nu.Nums{rt, ps, l} : Nu.Nums}; {\{Tuple: +t => \{Tuple: +e => one => (%Equal.sym(Maybe<&2, Hm.Ss()>, Fd.Find(hs, h), Some{ts}, et) : Is(Nb.Slot.fn{h, u, b}, La.Pick(_, u), rt, ps, l); %Equal.sym(Maybe<&2, Sl.Slot>, List.get(&2, Sl.Slot, ts, u), Some{t}, e) : Is(Nb.Slot.fn{h, u, b}, Maybe.default(&2, Sl.Slot, _, Sl.Slot.empty{}), rt, ps, l); (Oj.Obj.tabs(Hm.Obj(ts)), ((%Equal.sym(Maybe<&2, Ob.Obj>, Nb.Parts.find(Nu.Homes(rt, ps), h), Some{Hm.Obj(ts)}, (%Equal.sym(Ob.Obj, Hm.Obj(ts), o, eo) : {Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{_} : Maybe<&2, Ob.Obj>}; ef)) : {Lk.Linked.rows(Maybe.default(&2, Ob.Obj, _, rt), l) == Nu.Rows(Nu.Nums{rt, ps, l}, Oj.Obj.tabs(Hm.Obj(ts))) : Ob.Rows}; {\{Lk.Linked: _ => +ms => +ls => _ => _ => Equal.cong(Ob.Tables, Ob.Rows, t2 => Lk.Tables.rows(t2, ms, ls), Lk.Obj.tables(Hm.Obj(ts)), Oj.Obj.tabs(Hm.Obj(ts)), Hm.tabs.of(Hm.Obj(ts))); \{}} : @l22: Lk.Linked -> {Lk.Linked.rows(Hm.Obj(ts), l22) == Nu.Rows(Nu.Nums{rt, ps, l22}, Oj.Obj.tabs(Hm.Obj(ts))) : Ob.Rows}}(l)), one))); \{}}; \{}} : @q2: Hm.Is(ts, u, b, Nu.Nums{rt, ps, l}, Oj.Obj.tabs(Hm.Obj(ts))) -> Is(Nb.Slot.fn{h, u, b}, La.Slot.of(Nb.Slot.fn{h, u, b}, hs), rt, ps, l)}(Hm.at(Lk.Obj.bodies(Hm.Obj(ts)), ts, u, b, n, Oj.Obj.tabs(Hm.Obj(ts)), Hm.whole(ts, n), (%Equal.sym(Ob.Obj, Hm.Obj(ts), o, eo) : {List.get(&2, Ob.Body, Lk.Obj.bodies(_), u) == Some{b} : Maybe<&2, Ob.Body>}; eb)))); \{}}; \{}} : @q3: Fd.Is(hs, h, o) -> Is(Nb.Slot.fn{h, u, b}, La.Slot.of(Nb.Slot.fn{h, u, b}, hs), rt, ps, l)}(Fd.find(hs, h, o, (%eh : {Nb.Parts.find(_, h) == Some{o} : Maybe<&2, Ob.Obj>}; ef))); \{}}; \{}} : @k3: Sigma<&2, &2, Ob.Obj, o2 => K.P2({Nb.Parts.find(Nu.Homes(rt, ps), h) == Some{o2} : Maybe<&2, Ob.Obj>}, {List.get(&2, Ob.Body, Lk.Obj.bodies(o2), u) == Some{b} : Maybe<&2, Ob.Body>})> -> Is(Nb.Slot.fn{h, u, b}, La.Slot.of(Nb.Slot.fn{h, u, b}, hs), rt, ps, l)}(k1), all(rest, hs, rt, ps, l, eh, k2))
 
 def is.type(+s: Nb.Slot, +t: Sl.Slot, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, i: Is(s, t, rt, ps, l)) -> {Nb.Body.type(Nb.Slot.body(s)) == F.Fn.type(Lo.Low.fn(Sl.Slot.body(t), Nu.Nums{rt, ps, l})) : U32}:
   (_, r) = i
   (_, one) = r
   (e, _) = one
-  Equal.trans(U32, Nb.Body.type(Nb.Slot.body(s)), Oj.Body.t(Nb.Slot.body(s)), F.Fn.type(Lo.Low.fn(Sl.Slot.body(t), Nu.Nums{rt, ps, l})), type.same(Nb.Slot.body(s)), e)
+  Equal.trans(U32, Nb.Body.type(Nb.Slot.body(s)), Oj.Body.t(Nb.Slot.body(s)), F.Fn.type(Lo.Low.fn(Sl.Slot.body(t), Nu.Nums{rt, ps, l})), {\{Ob.Body: _ => _ => _ => {==}; \{}} : @b2: Ob.Body -> {Nb.Body.type(b2) == Oj.Body.t(b2) : U32}}(Nb.Slot.body(s)), e)
 
 # FACT: the types of the functions
 def types(ss: La.Ns(), +hs: La.Hs(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, a: All(ss, hs, rt, ps, l)) ->
@@ -144,15 +104,6 @@ def code(ss: La.Ns(), +hs: La.Hs(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.
       Equal.trans(Bs(), Ob.Body.bytes(Nb.Slot.body(s), Nb.Slot.rows(s, rt, ps, l), Nb.Slots.code(rest, rt, ps, l, r)), F.Fns.bytes([f], Nb.Slots.code(rest, rt, ps, l, r)), F.Fns.bytes([f], z), is.code(s, t, rt, ps, l, Nb.Slots.code(rest, rt, ps, l, r), i),
         Equal.cong(Bs(), Bs(), x => F.Fns.bytes([f], x), Nb.Slots.code(rest, rt, ps, l, r), z, code(rest, hs, rt, ps, l, r, more)))
 
-def is.room(+s: Nb.Slot, +t: Sl.Slot, +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, i: Is(s, t, rt, ps, l)) -> {Ob.Body.room(Nb.Slot.body(s)) == F.len(F.Fns.bytes([Lo.Low.fn(Sl.Slot.body(t), Nu.Nums{rt, ps, l})], Nil{})) : Nat}:
-  (+tb, q) = i
-  (_, one) = q
-  Oj.body.room(Nb.Slot.body(s), Sl.Slot.body(t), Nu.Nums{rt, ps, l}, tb, one)
-
-def one.len(+f: F.Fn, +r: Bs()) -> {F.len(F.Fns.bytes([f], r)) == Nat.add(F.len(F.Fns.bytes([f], Nil{})), F.len(r)) : Nat}:
-  Equal.trans(Nat, F.len(F.Fns.bytes([f], r)), F.len(P.app(F.Fns.bytes([f], Nil{}), r)), Nat.add(F.len(F.Fns.bytes([f], Nil{})), F.len(r)),
-    Equal.cong(Bs(), Nat, x => F.len(x), F.Fns.bytes([f], r), P.app(F.Fns.bytes([f], Nil{}), r), Mp.fns.app([f], r)), F.len.app(F.Fns.bytes([f], Nil{}), r))
-
 # FACT: the size of the codes
 def size(ss: La.Ns(), +hs: La.Hs(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.Linked, a: All(ss, hs, rt, ps, l)) ->
   {Nb.Slots.size(ss) == F.len(F.Fns.bytes(Sl.Slots.fns(La.Slots.of(ss, hs), Nu.Nums{rt, ps, l}), Nil{})) : Nat}:
@@ -165,9 +116,9 @@ def size(ss: La.Ns(), +hs: La.Hs(), +rt: Ob.Obj, +ps: List<&2, Nb.Part>, +l: Lk.
       +f = Lo.Low.fn(Sl.Slot.body(t), Nu.Nums{rt, ps, l})
       +z = F.Fns.bytes(Sl.Slots.fns(La.Slots.of(rest, hs), Nu.Nums{rt, ps, l}), Nil{})
       +m = F.len(F.Fns.bytes([f], Nil{}))
-      %Equal.sym(Nat, Ob.Body.room(Nb.Slot.body(s)), m, is.room(s, t, rt, ps, l, i)) : {Nat.add(_, Nb.Slots.size(rest)) == F.len(F.Fns.bytes([f], z)) : Nat}
+      %Equal.sym(Nat, Ob.Body.room(Nb.Slot.body(s)), m, {\{Tuple: +tb => \{Tuple: _ => one => Oj.body.room(Nb.Slot.body(s), Sl.Slot.body(t), Nu.Nums{rt, ps, l}, tb, one); \{}}; \{}} : @i2: Is(s, t, rt, ps, l) -> {Ob.Body.room(Nb.Slot.body(s)) == F.len(F.Fns.bytes([Lo.Low.fn(Sl.Slot.body(t), Nu.Nums{rt, ps, l})], Nil{})) : Nat}}(i)) : {Nat.add(_, Nb.Slots.size(rest)) == F.len(F.Fns.bytes([f], z)) : Nat}
       %Equal.sym(Nat, Nb.Slots.size(rest), F.len(z), size(rest, hs, rt, ps, l, more)) : {Nat.add(m, _) == F.len(F.Fns.bytes([f], z)) : Nat}
-      Equal.sym(Nat, F.len(F.Fns.bytes([f], z)), Nat.add(m, F.len(z)), one.len(f, z))
+      Equal.sym(Nat, F.len(F.Fns.bytes([f], z)), Nat.add(m, F.len(z)), Equal.trans(Nat, F.len(F.Fns.bytes([f], z)), F.len(P.app(F.Fns.bytes([f], Nil{}), z)), Nat.add(F.len(F.Fns.bytes([f], Nil{})), F.len(z)), Equal.cong(Bs(), Nat, x => F.len(x), F.Fns.bytes([f], z), P.app(F.Fns.bytes([f], Nil{}), z), Mp.fns.app([f], z)), F.len.app(F.Fns.bytes([f], Nil{}), z)))
 
 # The largest type
 # ----------------
@@ -180,29 +131,15 @@ def nat.lt(a: U32, b: U32) -> {U32.is_lt(a, b) == Nat.is_lt(U(a), U(b)) : Bool}:
     case U32{+x} U32{+y}:
       Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), Word.cmp(32n, x, y), Nat.cmp(U(a), U(b)), Q.cmp.to(32n, x, y))
 
-def max.l.if(b: Bool, +x: U32, +y: U32, e: {Nat.is_lt(U(x), U(y)) == b : Bool}) -> {Nat.is_le(U(x), U(Bool.pick(U32, b, y, x))) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.lt.weak(U(x), U(y), e)
-    case False{}:
-      K.le.refl(U(x))
-
-def max.r.if(b: Bool, +x: U32, +y: U32, e: {Nat.is_lt(U(x), U(y)) == b : Bool}) -> {Nat.is_le(U(y), U(Bool.pick(U32, b, y, x))) == True{} : Bool}:
-  match b:
-    case True{}:
-      K.le.refl(U(y))
-    case False{}:
-      K.lt.not(U(x), U(y), e)
-
-def max.l(a: U32, b: U32) -> {Nat.is_le(U(a), U(U32.max(a, b))) == True{} : Bool}:
+def max.l(+a: U32, +b: U32) -> {Nat.is_le(U(a), U(U32.max(a, b))) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      max.l.if(U32.is_lt(a, b), a, b, Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U(a), U(b)), nat.lt(a, b)))
+      Sz.bool(U32.is_lt(a, b), b2 => @e: {Nat.is_lt(U(a), U(b)) == b2 : Bool} -> {Nat.is_le(U(a), U(Bool.pick(U32, b2, b, a))) == True{} : Bool}, e => K.lt.weak(U(a), U(b), e), e => K.le.refl(U(a)))(Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U(a), U(b)), nat.lt(a, b)))
 
-def max.r(a: U32, b: U32) -> {Nat.is_le(U(b), U(U32.max(a, b))) == True{} : Bool}:
+def max.r(+a: U32, +b: U32) -> {Nat.is_le(U(b), U(U32.max(a, b))) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      max.r.if(U32.is_lt(a, b), a, b, Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U(a), U(b)), nat.lt(a, b)))
+      Sz.bool(U32.is_lt(a, b), b2 => @e: {Nat.is_lt(U(a), U(b)) == b2 : Bool} -> {Nat.is_le(U(b), U(Bool.pick(U32, b2, b, a))) == True{} : Bool}, e => K.le.refl(U(b)), e => K.lt.not(U(a), U(b), e))(Equal.sym(Bool, U32.is_lt(a, b), Nat.is_lt(U(a), U(b)), nat.lt(a, b)))
 
 def top.more(ss: La.Ns(), +r: U32) -> {Nat.is_le(U(r), U(Nb.Slots.top(ss, r))) == True{} : Bool}:
   match ss:

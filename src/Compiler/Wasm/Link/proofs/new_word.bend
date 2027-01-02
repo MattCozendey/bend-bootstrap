@@ -35,20 +35,10 @@ import ./new_known.bend as Nk
 import ./new_seen.bend as Ns
 import ./new_flags.bend as Nf
 import ./new_ptr.bend as Np
+import ../../../../Shared/proofs/split.bend as By
 
 # The pointer, with its flag
 # --------------------------
-
-def or.flag(+t: Nt.Cell, b: Bool, +h: Nat, +n: Nu.Nums, +md: Nu.Made(n), +held: Re.Held(n, t)) -> {U32.or(Re.Hi(n, Nt.Wd.ptr{t, False{}, h, True{}}), Nl.Flag(b)) == Re.Hi(n, Nt.Wd.ptr{t, b, h, True{}}) : U32}:
-  match b:
-    case True{}:
-      Ot.cell.data(t, False{}, h, b, n, md, held)
-    case False{}:
-      H.u32.or.zero(Re.Hi(n, Nt.Wd.ptr{t, b, h, True{}}))
-
-def or.low(+t: Nt.Cell, +b: Bool, +h: Nat, +n: Nu.Nums) -> {U32.or(Re.Lw(n, Nt.Wd.ptr{t, False{}, h, True{}}), 0) == Re.Lw(n, Nt.Wd.ptr{t, b, h, True{}}) : U32}:
-  Equal.trans(U32, U32.or(Re.Lw(n, Nt.Wd.ptr{t, False{}, h, True{}}), 0), Re.Lw(n, Nt.Wd.ptr{t, False{}, h, True{}}), Re.Lw(n, Nt.Wd.ptr{t, b, h, True{}}), H.u32.or.zero(Re.Lw(n, Nt.Wd.ptr{t, False{}, h, True{}})),
-    Equal.trans(U32, Re.Lw(n, Nt.Wd.ptr{t, False{}, h, True{}}), Op.Al(h), Re.Lw(n, Nt.Wd.ptr{t, b, h, True{}}), Ot.cell.lo(t, False{}, h, True{}, n), Equal.sym(U32, Re.Lw(n, Nt.Wd.ptr{t, b, h, True{}}), Op.Al(h), Ot.cell.lo(t, b, h, True{}, n))))
 
 # a run finds the flag b: fs is the code that does
 def part(+y: Nt.Cell, +b: Bool, +i: Nat, +fs: Pc.Is(), +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +f: {N.fits(32n, Q.times2(3n, Nat.add(i, a))) == True{} : Bool}, +md: Nu.Made(n), +held: Re.Held(n, y), q: @+st2: Pc.Els() -> @+h2: U32 -> @+l2: U32 -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, fs, Con{Fg.El.w{16, 0}, st2}, h2, l2, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, st2})) ->
@@ -58,25 +48,15 @@ def part(+y: Nt.Cell, +b: Bool, +i: Nat, +fs: Pc.Is(), +a: Nat, +j: U32, +fx: Ex
   Pc.then(p, Em.Put.get(j, Em.Ptr.put(y, False{}, True{}, Ar.Off(i), Em.Put.add(Em.I64(16, 0, fs)))), st, h, l, Em.I64(16, 0, fs), su, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}})}, st}, Np.pointer(y, False{}, p, j, i, a, Em.I64(16, 0, fs), st, h, l, rd, at, ap, f), h2 => l2 =>
     Pc.then(p, Em.I64(16, 0, fs), su, h2, l2, fs, Con{Fg.El.w{16, 0}, su}, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}})}, st}, Pc.frag(p, Em.I64(16, 0, fs), fs, [Fg.Fr.as{C.As.i64{16, 0}}], su, h2, l2, Con{Fg.El.w{16, 0}, su}, h2, l2, rd, {==}, {==}), h3 => l3 =>
       Pc.then(p, fs, Con{Fg.El.w{16, 0}, su}, h3, l3, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, su}, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}})}, st}, q(su, h3, l3), h4 => l4 =>
-        (%or.flag(y, b, Nat.add(i, a), n, md, held) : Pc.Runs(p, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, su}, h4, l4, ps, Con{Fg.El.w{_, Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}})}, st});
-         %or.low(y, b, Nat.add(i, a), n) : Pc.Runs(p, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, su}, h4, l4, ps, Con{Fg.El.w{U32.or(Re.Hi(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), Nl.Flag(b)), _}, st});
+        (%By.bool(b, b2 => {U32.or(Re.Hi(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), Nl.Flag(b2)) == Re.Hi(n, Nt.Wd.ptr{y, b2, Nat.add(i, a), True{}}) : U32}, Ot.cell.data(y, False{}, Nat.add(i, a), True{}, n, md, held), H.u32.or.zero(Re.Hi(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}))) : Pc.Runs(p, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, su}, h4, l4, ps, Con{Fg.El.w{_, Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}})}, st});
+         %Equal.trans(U32, U32.or(Re.Lw(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), 0), Re.Lw(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), H.u32.or.zero(Re.Lw(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}})), Equal.trans(U32, Re.Lw(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), Op.Al(Nat.add(i, a)), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), Ot.cell.lo(y, False{}, Nat.add(i, a), True{}, n), Equal.sym(U32, Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), Op.Al(Nat.add(i, a)), Ot.cell.lo(y, b, Nat.add(i, a), True{}, n)))) : Pc.Runs(p, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, su}, h4, l4, ps, Con{Fg.El.w{U32.or(Re.Hi(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), Nl.Flag(b)), _}, st});
          Pc.frag(p, Em.Put.or(ps), ps, [Fg.Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}], Con{Fg.El.w{Nl.Flag(b), 0}, su}, h4, l4, Con{Fg.El.w{U32.or(Re.Hi(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), Nl.Flag(b)), U32.or(Re.Lw(n, Nt.Wd.ptr{y, False{}, Nat.add(i, a), True{}}), 0)}, st}, h4, l4, rd, {==}, {==})
          : Pc.Runs(p, Em.Put.or(ps), Con{Fg.El.w{Nl.Flag(b), 0}, su}, h4, l4, ps, Con{Fg.El.w{Re.Hi(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}}), Re.Lw(n, Nt.Wd.ptr{y, b, Nat.add(i, a), True{}})}, st})))))
-
-# What Emit knows
-# ---------------
-
-def is_cons(ws: Sa.Wds()) -> Bool:
-  match ws:
-    case Con{_, _}:
-      True{}
-    case Nil{}:
-      False{}
 
 def cons.nil(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, -X: Data, e: {Nt.Wds.cons(a, b) == Some{Nil{}} : Maybe<&2, Sa.Wds()>}) -> X:
   match a b:
     case Some{+x} Some{+xs}:
-      K.ft(X, Equal.cong(Sa.Wds(), Bool, l => is_cons(l), Con{x, xs}, Nil{}, K.some.inj(Sa.Wds(), Con{x, xs}, Nil{}, e)))
+      K.ft(X, Equal.cong(Sa.Wds(), Bool, l => {\{Con: _ => _ => True{}; \{Nil: False{}; \{}}} : @ws2: Sa.Wds() -> Bool}(l), Con{x, xs}, Nil{}, K.some.inj(Sa.Wds(), Con{x, xs}, Nil{}, e)))
     case Some{_} None{}:
       K.none.some(Sa.Wds(), X, Nil{}, e)
     case None{} +b0:
@@ -184,178 +164,36 @@ def fits.ctor(us: Sa.Wds(), -k: List<&2, Word(8n)>, -m0: Nat, -k1: Nat, h: {Nt.C
     case Con{Nt.Wd.arr{_, _, _, _}, _}:
       h
 
-def fits.q1(us: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, k1, us) == True{} : Bool}) -> {(Nat.is_eq(k1, 2n) && Nt.Wd.all_flagged(us)) == True{} : Bool}:
-  match us:
-    case Nil{}:
-      h
-    case Con{Nt.Wd.ptr{_, _, _, _}, _}:
-      h
-    case Con{Nt.Wd.ctor{_}, _}:
-      h
-    case Con{Nt.Wd.odd{_}, _}:
-      h
-    case Con{Nt.Wd.lab{_}, _}:
-      h
-    case Con{Nt.Wd.rfl{}, _}:
-      h
-    case Con{Nt.Wd.opq{}, _}:
-      h
-    case Con{Nt.Wd.nil{}, _}:
-      h
-    case Con{Nt.Wd.nat{_}, _}:
-      h
-    case Con{Nt.Wd.word{_, _}, _}:
-      h
-    case Con{Nt.Wd.u32{_}, _}:
-      h
-    case Con{Nt.Wd.fun{_}, _}:
-      h
-    case Con{Nt.Wd.exp{_}, _}:
-      h
-    case Con{Nt.Wd.none{}, _}:
-      h
-    case Con{Nt.Wd.hdr{_, _}, _}:
-      h
-    case Con{Nt.Wd.fwd{_}, _}:
-      h
-    case Con{Nt.Wd.adr{_}, _}:
-      h
-    case Con{Nt.Wd.num{_}, _}:
-      h
-    case Con{Nt.Wd.slot{_, _}, _}:
-      h
-    case Con{Nt.Wd.raw{_}, _}:
-      h
-    case Con{Nt.Wd.flat{_, _}, _}:
-      h
-    case Con{Nt.Wd.arr{_, _, _, _}, _}:
-      h
-
-def fits.q2(us: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, k1, us) == True{} : Bool}) -> {(Nat.is_eq(k1, 2n) && Nt.Wd.all_flagged(us)) == True{} : Bool}:
-  match us:
-    case Nil{}:
-      h
-    case Con{Nt.Wd.ptr{_, _, _, _}, _}:
-      h
-    case Con{Nt.Wd.ctor{_}, _}:
-      h
-    case Con{Nt.Wd.odd{_}, _}:
-      h
-    case Con{Nt.Wd.lab{_}, _}:
-      h
-    case Con{Nt.Wd.rfl{}, _}:
-      h
-    case Con{Nt.Wd.opq{}, _}:
-      h
-    case Con{Nt.Wd.nil{}, _}:
-      h
-    case Con{Nt.Wd.nat{_}, _}:
-      h
-    case Con{Nt.Wd.word{_, _}, _}:
-      h
-    case Con{Nt.Wd.u32{_}, _}:
-      h
-    case Con{Nt.Wd.fun{_}, _}:
-      h
-    case Con{Nt.Wd.exp{_}, _}:
-      h
-    case Con{Nt.Wd.none{}, _}:
-      h
-    case Con{Nt.Wd.hdr{_, _}, _}:
-      h
-    case Con{Nt.Wd.fwd{_}, _}:
-      h
-    case Con{Nt.Wd.adr{_}, _}:
-      h
-    case Con{Nt.Wd.num{_}, _}:
-      h
-    case Con{Nt.Wd.slot{_, _}, _}:
-      h
-    case Con{Nt.Wd.raw{_}, _}:
-      h
-    case Con{Nt.Wd.flat{_, _}, _}:
-      h
-    case Con{Nt.Wd.arr{_, _, _, _}, _}:
-      h
-
-def fits.q0(w: Nt.Wd, -rest: Sa.Wds(), -k1: Nat, h: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, k1, Con{w, rest}) == True{} : Bool}) -> {(Nat.is_eq(k1, 2n) && Nt.Wd.all_flagged(rest)) == True{} : Bool}:
-  match w:
-    case Nt.Wd.ptr{_, _, _, _}:
-      h
-    case Nt.Wd.ctor{_}:
-      h
-    case Nt.Wd.odd{_}:
-      h
-    case Nt.Wd.lab{_}:
-      h
-    case Nt.Wd.rfl{}:
-      h
-    case Nt.Wd.opq{}:
-      h
-    case Nt.Wd.nil{}:
-      h
-    case Nt.Wd.nat{_}:
-      h
-    case Nt.Wd.word{_, _}:
-      h
-    case Nt.Wd.u32{_}:
-      h
-    case Nt.Wd.fun{_}:
-      h
-    case Nt.Wd.exp{_}:
-      h
-    case Nt.Wd.none{}:
-      h
-    case Nt.Wd.hdr{_, _}:
-      h
-    case Nt.Wd.fwd{_}:
-      h
-    case Nt.Wd.adr{_}:
-      h
-    case Nt.Wd.num{_}:
-      h
-    case Nt.Wd.slot{_, _}:
-      h
-    case Nt.Wd.raw{_}:
-      h
-    case Nt.Wd.flat{_, _}:
-      h
-    case Nt.Wd.arr{_, _, _, _}:
-      h
-
-def flag.q0(es: List<&2, Nt.Exp>, us: Sa.Wds(), xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, Ms.Two.b(mem)), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, Sa.Len(us), us) == True{} : Bool}, +nn: {Nk.is_no(Em.Cell.seen(Nt.Cell.pair{Bk.Quan.Q0{}}, es)) == False{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}):
-  match es us xs:
-    case Nil{} Nil{} Nil{}:
-      Pc.none(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{16, 0}, st}, h, l)
-    case Con{+e, +er} Con{+w, +ur} Con{Fg.El.w{_, _}, +xr}:
-      (_, fit2) = fit
-      (_, sd2) = sd
-      %Equal.sym(U32, U32.add(Ar.Off(i), 8), Ar.Off(1n+i), Ar.off.next(i)) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(er, j, _, qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Wd.all_data(ur)), 0}, st})
-      Nf.flags(er, ur, xr, True{}, 1n+i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit2, sd2, Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), bd), K.and.r(Nat.is_eq(1n+Sa.Len(ur), 2n), Nt.Wd.all_flagged(ur), fits.q0(w, ur, 1n+Sa.Len(ur), ft)), nn, K.p2.snd({Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Exp.runs(er, ws, m, gs, pages) == Some{ur} : Maybe<&2, Sa.Wds()>}, Nf.both(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(er, ws, m, gs, pages), w, ur, eu)))
-    case Nil{} Nil{} Con{_, _}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, es)), 0}, st}), fit)
-    case Nil{} Con{_, _} +xs0:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
-    case Con{_, _} Nil{} +xs0:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
-    case Con{_, _} Con{_, _} Nil{}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
-    case Con{_, _} Con{_, _} Con{Fg.El.u{_}, _}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
-    case Con{_, _} Con{_, _} Con{Fg.El.t{_}, _}:
-      K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
-
 # the code finds the flag of the cell, when Emit does not know it
 def flag(y: Nt.Cell, +es: List<&2, Nt.Exp>, +us: Sa.Wds(), +xs: Pc.Els(), +i: Nat, +a: Nat, +j: U32, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +pages: Nat, +oks: List<&2, Bool>, +qs: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +rd: Fg.InLocals(t, ls), +at: Sa.At(ls, U32.to_nat(j), Ps.Value(Op.Ah(a), Op.Al(a))), +ap: {Nat.is_eq(U32.to_nat(t), U32.to_nat(j)) == False{} : Bool}, +few: A.Few(pages), +md: Nu.Made(n), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +m2: Sa.Wds(), +gs: Sa.Wds(), +s: Sa.Sees(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, hp, ws, m2, gs, pages), fit: Nm.Fit(n, es, us, xs), sd: Ns.Stored(xs, a, i, Ms.Two.b(mem)), +bd: {Nat.is_le(Nat.add(Sa.Len(us), Nat.add(i, a)), A.Pages.words(pages)) == True{} : Bool}, +ft: {Nt.Cell.fits(y, Sa.Len(us), us) == True{} : Bool}, +nn: {Nk.is_no(Em.Cell.seen(y, es)) == False{} : Bool}, +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(y, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(y, us)), 0}, st}):
   match y:
     case Nt.Cell.ctor{+k, +m0}:
       Nf.flags(es, us, xs, True{}, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, K.and.r(Nat.is_eq(m0, Sa.Len(us)) && Nat.is_lt(0n, Sa.Len(us)) && Nat.is_lt(Sa.Len(us), 16n), Nt.Wd.all_flagged(us), fits.ctor(us, k, m0, Sa.Len(us), ft)), nn, eu)
     case Nt.Cell.pair{Bk.Quan.Q0{}}:
-      flag.q0(es, us, xs, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, ft, nn, eu)
+      match es us xs:
+        case Nil{} Nil{} Nil{}:
+          Pc.none(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, qs, Con{Fg.El.w{16, 0}, st}, h, l)
+        case Con{+e, +er} Con{+w, +ur} Con{Fg.El.w{_, _}, +xr}:
+          (_, fit2) = fit
+          (_, sd2) = sd
+          %Equal.sym(U32, U32.add(Ar.Off(i), 8), Ar.Off(1n+i), Ar.off.next(i)) : Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.put(er, j, _, qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Wd.all_data(ur)), 0}, st})
+          Nf.flags(er, ur, xr, True{}, 1n+i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit2, sd2, Nm.bound.next(Sa.Len(ur), i, a, A.Pages.words(pages), bd), K.and.r(Nat.is_eq(1n+Sa.Len(ur), 2n), Nt.Wd.all_flagged(ur), {\{Nt.Wd.ptr: _ => _ => _ => _ => h22 => h22; \{Nt.Wd.ctor: _ => h22 => h22; \{Nt.Wd.odd: _ => h22 => h22; \{Nt.Wd.lab: _ => h22 => h22; \{Nt.Wd.rfl: h22 => h22; \{Nt.Wd.opq: h22 => h22; \{Nt.Wd.nil: h22 => h22; \{Nt.Wd.nat: _ => h22 => h22; \{Nt.Wd.word: _ => _ => h22 => h22; \{Nt.Wd.u32: _ => h22 => h22; \{Nt.Wd.fun: _ => h22 => h22; \{Nt.Wd.exp: _ => h22 => h22; \{Nt.Wd.none: h22 => h22; \{Nt.Wd.hdr: _ => _ => h22 => h22; \{Nt.Wd.fwd: _ => h22 => h22; \{Nt.Wd.adr: _ => h22 => h22; \{Nt.Wd.num: _ => h22 => h22; \{Nt.Wd.slot: _ => _ => h22 => h22; \{Nt.Wd.raw: _ => h22 => h22; \{Nt.Wd.flat: _ => _ => h22 => h22; \{Nt.Wd.arr: _ => _ => _ => _ => h22 => h22; \{}}}}}}}}}}}}}}}}}}}}}} : @w2: Nt.Wd -> @h22: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q0{}}, 1n+Sa.Len(ur), Con{w2, ur}) == True{} : Bool} -> {(Nat.is_eq(1n+Sa.Len(ur), 2n) && Nt.Wd.all_flagged(ur)) == True{} : Bool}}(w, ft)), nn, K.p2.snd({Nt.Exp.run(e, ws, m, gs, pages) == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Exp.runs(er, ws, m, gs, pages) == Some{ur} : Maybe<&2, Sa.Wds()>}, Nf.both(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(er, ws, m, gs, pages), w, ur, eu)))
+        case Nil{} Nil{} Con{_, _}:
+          K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, es)), 0}, st}), fit)
+        case Nil{} Con{_, _} +xs0:
+          K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
+        case Con{_, _} Nil{} +xs0:
+          K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
+        case Con{_, _} Con{_, _} Nil{}:
+          K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
+        case Con{_, _} Con{_, _} Con{Fg.El.u{_}, _}:
+          K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
+        case Con{_, _} Con{_, _} Con{Fg.El.t{_}, _}:
+          K.ff(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(Nt.Cell.pair{Bk.Quan.Q0{}}, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(Nt.Cell.pair{Bk.Quan.Q0{}}, us)), 0}, st}), fit)
     case Nt.Cell.pair{Bk.Quan.Q1{}}:
-      Nf.flags(es, us, xs, True{}, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, K.and.r(Nat.is_eq(Sa.Len(us), 2n), Nt.Wd.all_flagged(us), fits.q1(us, Sa.Len(us), ft)), nn, eu)
+      Nf.flags(es, us, xs, True{}, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, K.and.r(Nat.is_eq(Sa.Len(us), 2n), Nt.Wd.all_flagged(us), {\{Nil: h2 => h2; \{Con: \{Nt.Wd.ptr: _ => _ => _ => _ => _ => h2 => h2; \{Nt.Wd.ctor: _ => _ => h2 => h2; \{Nt.Wd.odd: _ => _ => h2 => h2; \{Nt.Wd.lab: _ => _ => h2 => h2; \{Nt.Wd.rfl: _ => h2 => h2; \{Nt.Wd.opq: _ => h2 => h2; \{Nt.Wd.nil: _ => h2 => h2; \{Nt.Wd.nat: _ => _ => h2 => h2; \{Nt.Wd.word: _ => _ => _ => h2 => h2; \{Nt.Wd.u32: _ => _ => h2 => h2; \{Nt.Wd.fun: _ => _ => h2 => h2; \{Nt.Wd.exp: _ => _ => h2 => h2; \{Nt.Wd.none: _ => h2 => h2; \{Nt.Wd.hdr: _ => _ => _ => h2 => h2; \{Nt.Wd.fwd: _ => _ => h2 => h2; \{Nt.Wd.adr: _ => _ => h2 => h2; \{Nt.Wd.num: _ => _ => h2 => h2; \{Nt.Wd.slot: _ => _ => _ => h2 => h2; \{Nt.Wd.raw: _ => _ => h2 => h2; \{Nt.Wd.flat: _ => _ => _ => h2 => h2; \{Nt.Wd.arr: _ => _ => _ => _ => _ => h2 => h2; \{}}}}}}}}}}}}}}}}}}}}}}; \{}}} : @us2: Sa.Wds() -> @h2: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q1{}}, Sa.Len(us), us2) == True{} : Bool} -> {(Nat.is_eq(Sa.Len(us), 2n) && Nt.Wd.all_flagged(us2)) == True{} : Bool}}(us, ft)), nn, eu)
     case Nt.Cell.pair{Bk.Quan.Q2{}}:
-      Nf.flags(es, us, xs, True{}, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, K.and.r(Nat.is_eq(Sa.Len(us), 2n), Nt.Wd.all_flagged(us), fits.q2(us, Sa.Len(us), ft)), nn, eu)
+      Nf.flags(es, us, xs, True{}, i, a, j, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, pages, oks, qs, st, h, l, rd, at, ap, few, md, hp, ws, m, m2, gs, s, fit, sd, bd, K.and.r(Nat.is_eq(Sa.Len(us), 2n), Nt.Wd.all_flagged(us), {\{Nil: h3 => h3; \{Con: \{Nt.Wd.ptr: _ => _ => _ => _ => _ => h3 => h3; \{Nt.Wd.ctor: _ => _ => h3 => h3; \{Nt.Wd.odd: _ => _ => h3 => h3; \{Nt.Wd.lab: _ => _ => h3 => h3; \{Nt.Wd.rfl: _ => h3 => h3; \{Nt.Wd.opq: _ => h3 => h3; \{Nt.Wd.nil: _ => h3 => h3; \{Nt.Wd.nat: _ => _ => h3 => h3; \{Nt.Wd.word: _ => _ => _ => h3 => h3; \{Nt.Wd.u32: _ => _ => h3 => h3; \{Nt.Wd.fun: _ => _ => h3 => h3; \{Nt.Wd.exp: _ => _ => h3 => h3; \{Nt.Wd.none: _ => h3 => h3; \{Nt.Wd.hdr: _ => _ => _ => h3 => h3; \{Nt.Wd.fwd: _ => _ => h3 => h3; \{Nt.Wd.adr: _ => _ => h3 => h3; \{Nt.Wd.num: _ => _ => h3 => h3; \{Nt.Wd.slot: _ => _ => _ => h3 => h3; \{Nt.Wd.raw: _ => _ => h3 => h3; \{Nt.Wd.flat: _ => _ => _ => h3 => h3; \{Nt.Wd.arr: _ => _ => _ => _ => _ => h3 => h3; \{}}}}}}}}}}}}}}}}}}}}}}; \{}}} : @us3: Sa.Wds() -> @h3: {Nt.Cell.fits(Nt.Cell.pair{Bk.Quan.Q2{}}, Sa.Len(us), us3) == True{} : Bool} -> {(Nat.is_eq(Sa.Len(us), 2n) && Nt.Wd.all_flagged(us3)) == True{} : Bool}}(us, ft)), nn, eu)
     case Nt.Cell.con{}:
       K.ft(Pc.Runs(Pc.Pl{fx, o, n, z, S.Env{bs, 1n, callers, cs}, base, ls, t, gl, pages, mem, oks}, Em.Flags.of(y, es, j, Ar.Off(i), qs), Con{Fg.El.w{16, 0}, st}, h, l, qs, Con{Fg.El.w{Nl.Flag(Nt.Cell.is_data(y, us)), 0}, st}), nn)
     case Nt.Cell.fun{}:

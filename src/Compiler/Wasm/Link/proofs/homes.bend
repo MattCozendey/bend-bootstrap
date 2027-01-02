@@ -83,11 +83,6 @@ def all.rev(bs: List<&2, Ob.Body>, fs: List<&2, Em.Body>, +xs: List<&2, Ob.Body>
     case Con{_, _} Nil{}:
       K.ft(Oj.All(Lk.Bodies.rev(bs, xs), ys, n, t), a)
 
-def bodies.of(o: Ob.Obj) -> {Lk.Obj.bodies(o) == Lk.Bodies.rev(Oj.Obj.bs(o), Nil{}) : List<&2, Ob.Body>}:
-  match o:
-    case Ob.Obj{_, _, _, _}:
-      {==}
-
 def tabs.of(o: Ob.Obj) -> {Lk.Obj.tables(o) == Oj.Obj.tabs(o) : Ob.Tables}:
   match o:
     case Ob.Obj{_, _, _, _}:
@@ -105,7 +100,7 @@ def whole(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Lk.Obj.bodies(Obj(ts)), Codes(ts), n
   +t = Oj.Obj.tabs(Obj(ts))
   +bs = Oj.Obj.bs(Obj(ts))
   +e = {Equal.trans(List<&2, Em.Body>, K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}), K.app(Em.Body, fs, Nil{}), fs, K.rev.rev(Em.Body, fs, Nil{}, Nil{}), K.app.nil(Em.Body, fs)) : {K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}) == fs : List<&2, Em.Body>}}
-  %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Obj(ts)), Lk.Bodies.rev(bs, Nil{}), bodies.of(Obj(ts))) : Oj.All(_, fs, n, t)
+  %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Obj(ts)), Lk.Bodies.rev(bs, Nil{}), {\{Ob.Obj: _ => _ => _ => _ => {==}; \{}} : @o2: Ob.Obj -> {Lk.Obj.bodies(o2) == Lk.Bodies.rev(Oj.Obj.bs(o2), Nil{}) : List<&2, Ob.Body>}}(Obj(ts))) : Oj.All(_, fs, n, t)
   %e : Oj.All(Lk.Bodies.rev(bs, Nil{}), _, n, t)
   all.rev(bs, K.rev(Em.Body, fs, Nil{}), Nil{}, Nil{}, n, t, raw(ts, n), Unit{})
 

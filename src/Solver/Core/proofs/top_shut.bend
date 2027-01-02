@@ -57,19 +57,6 @@ def fill_eq(m: St.M, +room: U32) -> {C.St.refill(St.st(m), room) == St.st(M.fill
     case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
-def fill_dead(m: St.M, -room: U32, d: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {U32.is_zero(St.M.left(M.fill(m, room))) == True{} : Bool}:
-  match m:
-    case St.M{_, _, _, _, n, _, _, left, _}:
-      %Equal.sym(Bool, U32.is_zero(left), True{}, d) : {U32.is_zero(Bool.pick(U32, _, 0, U32.sub(room, n))) == True{} : Bool}
-      {==}
-
-def fill_out(-m: St.M, +n: Da.NM, +room: U32, +m2: St.M, o: Ov.Out<m2, n>) -> Ov.Out<M.fill(m2, room), n>:
-  match o:
-    case Ov.Out.steps{e}:
-      Ov.Out.steps{fill_dead(m2, room, e)}
-    case Ov.Out.room{_}:
-      o
-
 def fill_over(-r: R.Reader, +room: U32, h: Ov.Over<r>) -> Ov.Over<C.Reader.refill(r, room)>:
   match h:
     case Ov.Over.bad{+m, +n, +st, +order, +count, e}:
@@ -78,7 +65,7 @@ def fill_over(-r: R.Reader, +room: U32, h: Ov.Over<r>) -> Ov.Over<C.Reader.refil
         Equal.cong(S.St, R.Reader, s => R.Reader{s, Da.na(n), st, Ar.arr(U32, order), count, True{}}, C.St.refill(St.st(m), room), St.st(M.fill(m, room)), fill_eq(m, room))}
     case Ov.Over.out{+m, +n, +st, +order, +count, +bad, o, e}:
       %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, e) : Ov.Over<C.Reader.refill(_, room)>
-      Ov.Over.out{M.fill(m, room), n, st, order, count, bad, fill_out(m, n, room, m, o),
+      Ov.Over.out{M.fill(m, room), n, st, order, count, bad, {\{Ov.Out.steps: e2 => Ov.Out.steps{{\{St.M: _ => _ => _ => _ => n2 => _ => _ => left => _ => d2 => (%Equal.sym(Bool, U32.is_zero(left), True{}, d2) : {U32.is_zero(Bool.pick(U32, _, 0, U32.sub(room, n2))) == True{} : Bool}; {==}); \{}} : @m3: St.M -> @d2: {U32.is_zero(St.M.left(m3)) == True{} : Bool} -> {U32.is_zero(St.M.left(M.fill(m3, room))) == True{} : Bool}}(m, e2)}; \{Ov.Out.room: +w3147 => Ov.Out.room{w3147}; \{}}} : @o2: Ov.Out<m, n> -> Ov.Out<M.fill(m, room), n>}(o),
         Equal.cong(S.St, R.Reader, s => R.Reader{s, Da.na(n), st, Ar.arr(U32, order), count, bad}, C.St.refill(St.st(m), room), St.st(M.fill(m, room)), fill_eq(m, room))}
 
 # the reply to more of the book has the core that read it
@@ -117,41 +104,13 @@ def any_text(-bad: Bool, -c: C.Core, k: As.Any<True{}, bad, c>, -bs: List<&2, Wo
 type Unbad<-c: C.Core> is Data:
   Unbad{bad: Bool, k: As.Any<True{}, bad, c>}
 
-def good_any(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Unbad<c>:
-  match k:
-    case Co.Checking{_, m, us, order, n, count, +bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}:
-      Unbad{bad, As.Any{m, n, Nil{}, order, count, us, room, known, steps, most, reads, e}}
-
-# a book that is being checked takes no more
-def unbad_text(-c: C.Core, k: Unbad<c>, -bs: List<&2, Word(8n)>) -> Shut<La.Reply.core(C.Core.text(c, bs))>:
-  match k:
-    case Unbad{bad, k}:
-      any_text(bad, c, k, bs)
-
 def good_text(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>, -bs: List<&2, Word(8n)>) -> Shut<La.Reply.core(C.Core.text(c, bs))>:
-  unbad_text(c, good_any(x, c, k), bs)
+  {\{Unbad: bad2 => k3 => any_text(bad2, c, k3, bs); \{}} : @k4: Unbad<c> -> Shut<La.Reply.core(C.Core.text(c, bs))>}({\{Co.Checking: _ => m => us => order => n => count => +bad => room => known => steps => most => reads => e => _ => _ => _ => _ => _ => _ => _ => _ => _ => Unbad{bad, As.Any{m, n, Nil{}, order, count, us, room, known, steps, most, reads, e}}; \{}} : @k2: Co.Checking<x, c> -> Unbad<c>}(k))
 
 def dull_shut(-c: C.Core, k: As.Any<False{}, True{}, c>) -> Shut<c>:
   match k:
     case As.Any{+m, +n, +st, +order, +count, us, room, known, steps, most, reads, e}:
       Shut{Da.RD{m, n, st, order, count, True{}}, us, room, known, steps, most, reads, Ov.Over.bad{m, n, st, order, count, {==}}, e}
-
-# A question
-# ----------
-
-def and_f(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
-  K.and.f(a)
-
-# the core that a question makes of a book that is not whole
-def fit_eq(n: Da.NM) -> {C.Names.fit(Da.na(n)) == (Da.na(n), Bool.not(U32.is_zero(Ov.NM.room(n)))) : R.Names & Bool}:
-  match n:
-    case Da.NM{_, _, _, _, _, _, _, _}:
-      {==}
-
-def left_eq(m: St.M) -> {S.St.left(St.st(m)) == (St.st(m), St.M.left(m)) : S.St & U32}:
-  match m:
-    case St.M{_, _, _, _, _, _, _, _, _}:
-      {==}
 
 # whether the book is whole
 def Whole(bad: Bool, m: St.M, n: Da.NM, st: List<&2, U32>) -> Bool:
@@ -162,59 +121,21 @@ def Frozen(+m: St.M, +n: Da.NM, st: List<&2, U32>, order: Ar.Tree<U32>, count: U
 
 def freeze_eq(+m: St.M, +n: Da.NM, -st: List<&2, U32>, -order: Ar.Tree<U32>, -count: U32, -bad: Bool, -us: Ar.Tree<U32>, -room: U32, -known: Kn.Known, -steps: U32, -most: U32, -reads: U32) ->
   {C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, False{}, steps, most, reads}) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}:
-  %Equal.sym(S.St & U32, S.St.left(St.st(m)), (St.st(m), St.M.left(m)), left_eq(m)) : {C.Core.frozen(_, C.Names.fit(Da.na(n)), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}
-  %Equal.sym(R.Names & Bool, C.Names.fit(Da.na(n)), (Da.na(n), Bool.not(U32.is_zero(Ov.NM.room(n)))), fit_eq(n)) : {C.Core.frozen((St.st(m), St.M.left(m)), _, st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}
+  %Equal.sym(S.St & U32, S.St.left(St.st(m)), (St.st(m), St.M.left(m)), {\{St.M: _ => _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @m2: St.M -> {S.St.left(St.st(m2)) == (St.st(m2), St.M.left(m2)) : S.St & U32}}(m)) : {C.Core.frozen(_, C.Names.fit(Da.na(n)), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}
+  %Equal.sym(R.Names & Bool, C.Names.fit(Da.na(n)), (Da.na(n), Bool.not(U32.is_zero(Ov.NM.room(n)))), {\{Da.NM: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: Da.NM -> {C.Names.fit(Da.na(n2)) == (Da.na(n2), Bool.not(U32.is_zero(Ov.NM.room(n2)))) : R.Names & Bool}}(n)) : {C.Core.frozen((St.st(m), St.M.left(m)), _, st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known) == Frozen(m, n, st, order, count, bad, us, room, known) : C.Core}
   {==}
-
-# whatever the store is, the core has it
-def frozen_any(-s: S.St, h: Da.StOf<s>, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -w: Bool) ->
-  As.Any<w, True{}, C.Core{R.Reader{s, Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, w, 0, 0, 0}>:
-  match h:
-    case Da.StOf{+m, e}:
-      %Equal.sym(S.St, s, St.st(m), e) : As.Any<w, True{}, C.Core{R.Reader{_, Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, w, 0, 0, 0}>
-      As.Any{m, n, Nil{}, order, count, us, room, known, 0, 0, 0, {==}}
 
 def any_frozen(+m: St.M, +n: Da.NM, -st: List<&2, U32>, +order: Ar.Tree<U32>, +count: U32, -bad: Bool, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -w: Bool, ew: {Whole(bad, m, n, st) == w : Bool}) ->
   As.Any<w, True{}, Frozen(m, n, st, order, count, bad, us, room, known)>:
   %Equal.sym(Bool, Whole(bad, m, n, st), w, ew) :
     As.Any<w, True{}, C.Core{R.Reader{C.St.freeze(C.St.known(St.st(m), known)), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, _, 0, 0, 0}>
-  frozen_any(C.St.freeze(C.St.known(St.st(m), known)), Da.st_of(C.St.freeze(C.St.known(St.st(m), known))), n, order, count, us, room, known, w)
-
-def out_whole(+m: St.M, +n: Da.NM, +bad: Bool, -st: List<&2, U32>, o: Ov.Out<m, n>) -> {Whole(bad, m, n, st) == False{} : Bool}:
-  match o:
-    case Ov.Out.steps{e}:
-      %Equal.sym(Bool, U32.is_zero(St.M.left(m)), True{}, e) : {Bool.and(Bool.and(Bool.not(bad), Bool.not(U32.is_zero(Ov.NM.room(n)))), Bool.and(Bool.not(_), C.Stack.is_whole(st))) == False{} : Bool}
-      and_f(Bool.and(Bool.not(bad), Bool.not(U32.is_zero(Ov.NM.room(n)))))
-    case Ov.Out.room{e}:
-      %Equal.sym(Bool, U32.is_zero(Ov.NM.room(n)), True{}, e) : {Bool.and(Bool.and(Bool.not(bad), Bool.not(_)), Bool.and(Bool.not(U32.is_zero(St.M.left(m))), C.Stack.is_whole(st))) == False{} : Bool}
-      %Equal.sym(Bool, Bool.and(Bool.not(bad), False{}), False{}, K.and.f(Bool.not(bad))) : {Bool.and(_, Bool.and(Bool.not(U32.is_zero(St.M.left(m))), C.Stack.is_whole(st))) == False{} : Bool}
-      {==}
-
-def over_freeze(-r: R.Reader, h: Ov.Over<r>, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, -steps: U32, -most: U32, -reads: U32) -> As.Any<False{}, True{}, C.Core.freeze(C.Core{r, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>:
-  match h:
-    case Ov.Over.bad{+m, +n, +st, +order, +count, e}:
-      %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e) : As.Any<False{}, True{}, C.Core.freeze(C.Core{_, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>
-      %Equal.sym(C.Core, C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, False{}, steps, most, reads}),
-          Frozen(m, n, st, order, count, True{}, us, room, known), freeze_eq(m, n, st, order, count, True{}, us, room, known, steps, most, reads)) : As.Any<False{}, True{}, _>
-      any_frozen(m, n, st, order, count, True{}, us, room, known, False{}, {==})
-    case Ov.Over.out{+m, +n, +st, +order, +count, +bad, o, e}:
-      %Equal.sym(R.Reader, r, R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, e) : As.Any<False{}, True{}, C.Core.freeze(C.Core{_, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>
-      %Equal.sym(C.Core, C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, False{}, steps, most, reads}),
-          Frozen(m, n, st, order, count, bad, us, room, known), freeze_eq(m, n, st, order, count, bad, us, room, known, steps, most, reads)) : As.Any<False{}, True{}, _>
-      any_frozen(m, n, st, order, count, bad, us, room, known, False{}, out_whole(m, n, bad, st, o))
+  {\{Da.StOf: +m2 => e => (%Equal.sym(S.St, C.St.freeze(C.St.known(St.st(m), known)), St.st(m2), e) : As.Any<w, True{}, C.Core{R.Reader{_, Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, w, 0, 0, 0}>; As.Any{m2, n, Nil{}, order, count, us, room, known, 0, 0, 0, {==}}); \{}} : @h2: Da.StOf<C.St.freeze(C.St.known(St.st(m), known))> -> As.Any<w, True{}, C.Core{R.Reader{C.St.freeze(C.St.known(St.st(m), known)), Da.na(n), Nil{}, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, w, 0, 0, 0}>}(Da.st_of(C.St.freeze(C.St.known(St.st(m), known))))
 
 def shut_freeze(-c: C.Core, h: Shut<c>) -> As.Any<False{}, True{}, C.Core.freeze(c)>:
   match h:
     case Shut{+r, +us, +room, +known, steps, most, reads, o, e}:
       %Equal.sym(C.Core, c, C.Core{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads}, e) : As.Any<False{}, True{}, C.Core.freeze(_)>
-      over_freeze(Da.re(r), o, us, room, known, steps, most, reads)
-
-# a book that is whole stays as it is, with new counts
-def any_freeze(-bad: Bool, -c: C.Core, k: As.Any<True{}, bad, c>) -> As.Any<True{}, bad, C.Core.freeze(c)>:
-  match k:
-    case As.Any{+m, +n, +st, +order, +count, +us, +room, +known, steps, most, reads, e}:
-      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : As.Any<True{}, bad, C.Core.freeze(_)>
-      As.Any{m, n, st, order, count, us, room, known, 0, 0, 0, {==}}
+      {\{Ov.Over.bad: +m => +n => +st => +order => +count => e3 => (%Equal.sym(R.Reader, Da.re(r), R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, e3) : As.Any<False{}, True{}, C.Core.freeze(C.Core{_, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>; %Equal.sym(C.Core, C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}}, Ar.arr(U32, us), room, known, False{}, steps, most, reads}), Frozen(m, n, st, order, count, True{}, us, room, known), freeze_eq(m, n, st, order, count, True{}, us, room, known, steps, most, reads)) : As.Any<False{}, True{}, _>; any_frozen(m, n, st, order, count, True{}, us, room, known, False{}, {==})); \{Ov.Over.out: +m => +n => +st => +order => +count => +bad => o3 => e3 => (%Equal.sym(R.Reader, Da.re(r), R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, e3) : As.Any<False{}, True{}, C.Core.freeze(C.Core{_, Ar.arr(U32, us), room, known, False{}, steps, most, reads})>; %Equal.sym(C.Core, C.Core.freeze(C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, False{}, steps, most, reads}), Frozen(m, n, st, order, count, bad, us, room, known), freeze_eq(m, n, st, order, count, bad, us, room, known, steps, most, reads)) : As.Any<False{}, True{}, _>; any_frozen(m, n, st, order, count, bad, us, room, known, False{}, {\{Ov.Out.steps: e2 => (%Equal.sym(Bool, U32.is_zero(St.M.left(m)), True{}, e2) : {Bool.and(Bool.and(Bool.not(bad), Bool.not(U32.is_zero(Ov.NM.room(n)))), Bool.and(Bool.not(_), C.Stack.is_whole(st))) == False{} : Bool}; K.and.f(Bool.and(Bool.not(bad), Bool.not(U32.is_zero(Ov.NM.room(n)))))); \{Ov.Out.room: e2 => (%Equal.sym(Bool, U32.is_zero(Ov.NM.room(n)), True{}, e2) : {Bool.and(Bool.and(Bool.not(bad), Bool.not(_)), Bool.and(Bool.not(U32.is_zero(St.M.left(m))), C.Stack.is_whole(st))) == False{} : Bool}; %Equal.sym(Bool, Bool.and(Bool.not(bad), False{}), False{}, K.and.f(Bool.not(bad))) : {Bool.and(_, Bool.and(Bool.not(U32.is_zero(St.M.left(m))), C.Stack.is_whole(st))) == False{} : Bool}; {==}); \{}}} : @o2: Ov.Out<m, n> -> {Whole(bad, m, n, st) == False{} : Bool}}(o3))); \{}}} : @h2: Ov.Over<Da.re(r)> -> As.Any<False{}, True{}, C.Core.freeze(C.Core{Da.re(r), Ar.arr(U32, us), room, known, False{}, steps, most, reads})>}(o)
 
 def good_freeze(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Co.Checking<x, C.Core.freeze(c)>:
   match k:
@@ -222,15 +143,12 @@ def good_freeze(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Co.Checking<x, 
       %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e) : Co.Checking<x, C.Core.freeze(_)>
       Co.Checking{w, m, us, order, n, count, bad, room, known, 0, 0, 0, {==}, fx, o, ok, eo, sd, fu, ec, nb, er}
 
-def dull_freeze(-c: C.Core, k: As.Any<False{}, True{}, c>) -> As.Any<False{}, True{}, C.Core.freeze(c)>:
-  shut_freeze(c, dull_shut(c, k))
-
 def ask_freeze(-bs: List<&2, Word(8n)>, -c: C.Core, k: As.Asking<bs, c>) -> As.Asking<bs, C.Core.freeze(c)>:
   match k:
     case As.Asking.dull{k}:
-      As.Asking.dull{dull_freeze(c, k)}
+      As.Asking.dull{shut_freeze(c, dull_shut(c, k))}
     case As.Asking.idle{bad, k, e}:
-      As.Asking.idle{bad, any_freeze(bad, c, k), e}
+      As.Asking.idle{bad, {\{As.Any: +m => +n => +st => +order => +count => +us => +room => +known => steps => most => reads => e2 => (%Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e2) : As.Any<True{}, bad, C.Core.freeze(_)>; As.Any{m, n, st, order, count, us, room, known, 0, 0, 0, {==}}); \{}} : @k2: As.Any<True{}, bad, c> -> As.Any<True{}, bad, C.Core.freeze(c)>}(k), e}
     case As.Asking.good{+x, er, k}:
       As.Asking.good{x, er, good_freeze(x, c, k)}
 

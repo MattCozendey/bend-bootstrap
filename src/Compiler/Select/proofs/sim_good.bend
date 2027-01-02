@@ -14,6 +14,7 @@ import ../../Runtime/proofs/gc_num.bend as M
 import ../../Runtime/proofs/gc_fits.bend as Fit
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ../../../Shared/proofs/split.bend as By
 
 def and.i(a: Bool, -b: Bool, h: Ss.T(a), g: Ss.T(b)) -> Ss.T(Bool.and(a, b)):
   K.and.i(a, b, h, g)
@@ -24,16 +25,9 @@ def and.l(a: Bool, -b: Bool, h: Ss.T(Bool.and(a, b))) -> Ss.T(a):
 def and.r(a: Bool, -b: Bool, h: Ss.T(Bool.and(a, b))) -> Ss.T(b):
   K.and.r(a, b, h)
 
-# Numbers
-# -------
-
-def fits.in(+n: Nat, h: Ss.T(Nt.Nat.fits(n))) -> Ss.T(N.fits(32n, n)):
-  %N.u32.from(n) : Ss.T(Nat.is_eq(U32.to_nat(_), n))
-  h
-
 # a smaller number fits too
 def fits.less(+a: Nat, +b: Nat, +l: Ss.T(Nat.is_le(a, b)), h: Ss.T(Nt.Nat.fits(b))) -> Ss.T(Nt.Nat.fits(a)):
-  Fit.fits.of(a, N.fits.le(32n, a, b, l, fits.in(b, h)))
+  Fit.fits.of(a, N.fits.le(32n, a, b, l, (%N.u32.from(b) : Ss.T(Nat.is_eq(U32.to_nat(_), b)); h)))
 
 def le.one(+n: Nat) -> Ss.T(Nat.is_le(n, 1n+n)):
   K.le.succ(n, n, K.le.refl(n))
@@ -126,13 +120,6 @@ def Fields.good(t: Maybe<&2, Fl.View>) -> Bool:
     case None{}:
       True{}
 
-def bool.good(b: Bool) -> Ss.T(Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{})):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # the fields of a constructor
 def view.good(v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Fields.good(Fl.Val.view(v))):
   match v:
@@ -145,7 +132,7 @@ def view.good(v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(
     case Fl.Val.word{0n, _}:
       {==}
     case Fl.Val.word{1n+(+n), WCon{+b, _}}:
-      and.i(True{} && Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{}), True{} && Nat.is_le(n, 32n) && True{}, bool.good(b), and.i(Nat.is_le(n, 32n), True{}, le.pred(n, 32n, h), {==}))
+      and.i(True{} && Re.Val.is_good(Fl.Val.bool(b), Re.Place.value{}), True{} && Nat.is_le(n, 32n) && True{}, By.bool(b, b2 => Ss.T(Re.Val.is_good(Fl.Val.bool(b2), Re.Place.value{})), {==}, {==}), and.i(Nat.is_le(n, 32n), True{}, le.pred(n, 32n, h), {==}))
     case Fl.Val.ctor{_, +vs}:
       and.r(Nat.is_lt(Fl.Val.length(vs), 16n), Re.Val.is_good(vs, Re.Place.fields{}), h)
     case Fl.Val.lab{_}:
@@ -224,31 +211,17 @@ def list.con(t: Maybe<&2, Fl.Val>, +a: Fl.Val, +n: Nat, +ha: Ss.T(Fl.Val.is_term
     case None{}:
       {==}
 
-def end.good(b: Bool, +n: Nat) -> Ss.T(List.good(Fl.Fields.end(b), n)):
-  match b:
-    case True{}:
-      and.i(Nat.is_le(0n, n), b, K.le.of_zero(n), {==})
-    case False{}:
-      {==}
-
-def ctor.good(b: Bool, +k: List<&2, Word(8n)>, +vs: Fl.Val, +n: Nat, e: {Nat.is_lt(Fl.Val.length(vs), n) == b : Bool}, h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(List.good(Fl.Fields.ctor(b, Fl.Val.con{Fl.Val.lab{k}, vs}), n)):
-  match b:
-    case True{}:
-      and.i(Nat.is_le(1n+Fl.Val.length(vs), n), Re.Val.is_good(vs, Re.Place.fields{}), K.lt.le(Fl.Val.length(vs), n, e), h)
-    case False{}:
-      {==}
-
 def fields.view(t: Maybe<&2, Fl.View>, +n: Nat, h: Ss.T(Fields.good(t))) -> Ss.T(List.good(Fl.Fields.view(t, n), n)):
   match t:
     case Some{Fl.View{+k, +vs}}:
-      ctor.good(Nat.is_lt(Fl.Val.length(vs), n), k, vs, n, {==}, h)
+      By.bool.of(Nat.is_lt(Fl.Val.length(vs), n), b => Ss.T(List.good(Fl.Fields.ctor(b, Fl.Val.con{Fl.Val.lab{k}, vs}), n)), e => and.i(Nat.is_le(1n+Fl.Val.length(vs), n), Re.Val.is_good(vs, Re.Place.fields{}), K.lt.le(Fl.Val.length(vs), n, e), h), e => {==})
     case None{}:
       {==}
 
 def fields.good(n: Nat, v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(List.good(Fl.Val.fields(n, v), n)):
   match n v:
     case +n0 Fl.Val.lab{+k}:
-      end.good(Sd.Name.is_eq(k, Pg.Program.name.unit()), n0)
+      By.bool(Sd.Name.is_eq(k, Pg.Program.name.unit()), b2 => Ss.T(List.good(Fl.Fields.end(b2), n0)), and.i(Nat.is_le(0n, n0), True{}, K.le.of_zero(n0), {==}), {==})
     case 0n Fl.Val.tup{_, _, _}:
       {==}
     case 1n+_ Fl.Val.tup{Bk.Quan.Q0{}, _, _}:

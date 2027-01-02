@@ -43,26 +43,12 @@ def at.skip(+j: Nt.Fn, +t0: Dr.Tpl, +l0: D.Fit, +g0: Bool, +f: Nt.Fn, +t: Dr.Tpl
 def Entry(-ds: List<&2, Bk.Def>, -ts: List<&2, D.Spec>, +d: Cd.Def, +k: List<&2, Word(8n)>) -> Data:
   At(ts, Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{})
 
-def entries.if(b: Bool, +d0: Cd.Def, +rest: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +xs: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +d: Cd.Def, +eb: {Sd.Name.is_eq(Cd.Def.name(d0), k) == b : Bool}, e: {Cd.Def.find.if(b, d0, u => Cd.Def.find(rest, k)) == Some{d} : Maybe<&2, Cd.Def>},
-  ih: @e: {Cd.Def.find(rest, k) == Some{d} : Maybe<&2, Cd.Def>} -> Entry(ds, List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs), d, k)) -> Entry(ds, List.append(&2, D.Spec, B.Entries.specs(Con{d0, rest}, ds), xs), d, k):
-  match b:
-    case True{}:
-      +j = Cd.Def.name(d0)
-      +ts = List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs)
-      %K.some.inj(Cd.Def, d0, d, e) : At(Con{D.Spec{Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}}, ts}, Nt.Fn.call(k), R.Call.tpl(_, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{})
-      %Vk.name.eq(j, k, eb) : At(Con{D.Spec{Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}}, ts}, Nt.Fn.call(_), R.Call.tpl(d0, D.Env{ds, Nil{}}, _), D.Fit.terms{}, False{})
-      at.here(Nt.Fn.call(j), Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}, ts, (%Equal.sym(List<&2, Word(8n)>, j, k, Vk.name.eq(j, k, eb)) : {(Sd.Name.is_eq(j, _) && b) == b : Bool}; (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {(_ && b) == b : Bool}; {==})))
-    case False{}:
-      +j = Cd.Def.name(d0)
-      at.skip(Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, b, Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, b, List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs),
-        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {(_ && True{}) == b : Bool}; {==}), ih(e))
-
 def entries.at(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +xs: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +d: Cd.Def, e: {Cd.Def.find(kd, k) == Some{d} : Maybe<&2, Cd.Def>}) -> Entry(ds, List.append(&2, D.Spec, B.Entries.specs(kd, ds), xs), d, k):
   match kd:
     case Nil{}:
       K.none.some(Cd.Def, Entry(ds, xs, d, k), d, e)
     case Con{+d0, +rest}:
-      entries.if(Sd.Name.is_eq(Cd.Def.name(d0), k), d0, rest, ds, xs, k, d, {==}, e, h => entries.at(rest, ds, xs, k, d, h))
+      {\{True: +eb2 => e2 => ih2 => (+j = Cd.Def.name(d0); +ts = List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs); %K.some.inj(Cd.Def, d0, d, e2) : At(Con{D.Spec{Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}}, ts}, Nt.Fn.call(k), R.Call.tpl(_, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{}); %Vk.name.eq(j, k, eb2) : At(Con{D.Spec{Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}}, ts}, Nt.Fn.call(_), R.Call.tpl(d0, D.Env{ds, Nil{}}, _), D.Fit.terms{}, False{}); at.here(Nt.Fn.call(j), Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}, ts, (%Equal.sym(List<&2, Word(8n)>, j, k, Vk.name.eq(j, k, eb2)) : {(Sd.Name.is_eq(j, _) && True{}) == True{} : Bool}; (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb2) : {(_ && True{}) == True{} : Bool}; {==})))); \{False: +eb2 => e2 => ih2 => (+j = Cd.Def.name(d0); at.skip(Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}, Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{}, List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs), (%Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb2) : {(_ && True{}) == False{} : Bool}; {==}), ih2(e2))); \{}}} : @b2: Bool -> @+eb2: {Sd.Name.is_eq(Cd.Def.name(d0), k) == b2 : Bool} -> @e2: {Cd.Def.find.if(b2, d0, u => Cd.Def.find(rest, k)) == Some{d} : Maybe<&2, Cd.Def>} -> @ih2: (@e2: {Cd.Def.find(rest, k) == Some{d} : Maybe<&2, Cd.Def>} -> Entry(ds, List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs), d, k)) -> Entry(ds, List.append(&2, D.Spec, B.Entries.specs(Con{d0, rest}, ds), xs), d, k)}(Sd.Name.is_eq(Cd.Def.name(d0), k), {==}, e, h => entries.at(rest, ds, xs, k, d, h))
 
 # what Entries asks, from the entry
 def entry.is(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +d: Cd.Def, +k: List<&2, Word(8n)>, h: Entry(ds, ts, d, k)) ->

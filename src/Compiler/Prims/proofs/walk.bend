@@ -10,25 +10,19 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ./kit.bend as K
 import ./ctx.bend as C
+import ../../../Shared/proofs/split.bend as By
 
 # an argument: dead, or live
 type A is Data:
   A.d{x: Bk.Term}
   A.l{x: Bk.Term}
 
-def A.term(a: A) -> Bk.Term:
-  match a:
-    case A.d{x}:
-      x
-    case A.l{x}:
-      x
-
 def terms(as: List<&2, A>) -> List<&2, Bk.Term>:
   match as:
     case Nil{}:
       as
     case Con{a, rest}:
-      Con{A.term(a), terms(rest)}
+      Con{{\{A.d: x => x; \{A.l: x => x; \{}}} : @a2: A -> Bk.Term}(a), terms(rest)}
 
 def A.of(q: Bk.Quan, x: Bk.Term) -> A:
   match q:
@@ -146,36 +140,13 @@ def leaf.ok(ys: List<&2, El.Arg>, -u: Bk.Term, -r: Maybe<Bk.Term>, h: {leaf(Fals
     case Con{El.Arg{+q, +x}, +rest}:
       K.ns(Maybe<Bk.Term>, r, {Some{Some{El.Term.spine(ys, u)}} == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
 
-# a node of the tree that is applied to a variable
-def app.at(+ys: List<&2, El.Arg>, +e: List<&2, A>, +q: Bk.Quan, +f: Bk.Term, +v: Nat, -r: Maybe<Bk.Term>, +he: Oks(e), hl: C.Live(q), m: Maybe<&2, Bk.Term>, +hm: {at(e, v) == m : Maybe<&2, Bk.Term>},
-  h: {app(True{}, True{}, m, x => walk(f, e, Con{A.l{x}, flat(ys)}), leaf(False{}, flat(ys), El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n))) == Some{r} : Maybe<Maybe<Bk.Term>>},
-  ih: @+x: Bk.Term -> C.Pl(x) -> C.Live(q) -> {walk(f, e, Con{A.l{x}, flat(ys)}) == Some{r} : Maybe<Maybe<Bk.Term>>} -> {El.Eval.walk(f, terms(e), Con{El.Arg{q, x}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}) ->
-  {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}:
-  match m:
-    case None{}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
-    case Some{+x}:
-      K.both({El.Env.sub(terms(e), v) == x : Bk.Term}, C.Pl(x), {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, at.ok(e, v, x, he, hm), ex => px => (
-        %Equal.sym(Bk.Term, El.Env.sub(terms(e), v), x, ex) : {El.Eval.walk(f, terms(e), Con{El.Arg{q, _}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}
-        ih(x)(px)(hl)(h)))
-
-def app.live(b: Bool, +ys: List<&2, El.Arg>, +e: List<&2, A>, +q: Bk.Quan, +f: Bk.Term, +v: Nat, -r: Maybe<Bk.Term>, +he: Oks(e), +hb: {El.Quan.live(q) == b : Bool},
-  h: {app(True{}, b, at(e, v), x => walk(f, e, Con{A.l{x}, flat(ys)}), leaf(False{}, flat(ys), El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n))) == Some{r} : Maybe<Maybe<Bk.Term>>},
-  ih: @+x: Bk.Term -> C.Pl(x) -> C.Live(q) -> {walk(f, e, Con{A.l{x}, flat(ys)}) == Some{r} : Maybe<Maybe<Bk.Term>>} -> {El.Eval.walk(f, terms(e), Con{El.Arg{q, x}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}) ->
-  {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}:
-  match b:
-    case True{}:
-      app.at(ys, e, q, f, v, r, he, hb, at(e, v), {==}, h, ih)
-    case False{}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
-
 def app.ok(b: Bool, +ys: List<&2, El.Arg>, +e: List<&2, A>, +q: Bk.Quan, +f: Bk.Term, +v: Nat, -r: Maybe<Bk.Term>, +he: Oks(e),
   h: {app(b, El.Quan.live(q), at(e, v), x => walk(f, e, Con{A.l{x}, flat(ys)}), leaf(False{}, flat(ys), El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n))) == Some{r} : Maybe<Maybe<Bk.Term>>},
   ih: @+x: Bk.Term -> C.Pl(x) -> C.Live(q) -> {walk(f, e, Con{A.l{x}, flat(ys)}) == Some{r} : Maybe<Maybe<Bk.Term>>} -> {El.Eval.walk(f, terms(e), Con{El.Arg{q, x}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}) ->
   {El.Eval.walk.app(b, El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}), El.Term.spine(ys, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n))) == Some{r} : Maybe<Maybe<Bk.Term>>}:
   match b:
     case True{}:
-      app.live(El.Quan.live(q), ys, e, q, f, v, r, he, {==}, h, ih)
+      By.bool.of(El.Quan.live(q), b2 => @h3: {app(True{}, b2, at(e, v), x => walk(f, e, Con{A.l{x}, flat(ys)}), leaf(False{}, flat(ys), El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n))) == Some{r} : Maybe<Maybe<Bk.Term>>} -> {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, +hb => h3 => By.maybe.of(Bk.Term, at(e, v), m => @h2: {app(True{}, True{}, m, x2 => walk(f, e, Con{A.l{x2}, flat(ys)}), leaf(False{}, flat(ys), El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n))) == Some{r} : Maybe<Maybe<Bk.Term>>} -> {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, +hm => h2 => K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h2), +x2 => +hm => h2 => K.both({El.Env.sub(terms(e), v) == x2 : Bk.Term}, C.Pl(x2), {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, at.ok(e, v, x2, he, hm), ex => px => ( %Equal.sym(Bk.Term, El.Env.sub(terms(e), v), x2, ex) : {El.Eval.walk(f, terms(e), Con{El.Arg{q, _}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>} ih(x2)(px)(hb)(h2))))(h3), +hb => h3 => K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(f, terms(e), Con{El.Arg{q, El.Env.sub(terms(e), v)}, ys}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h3))(h)
     case False{}:
       leaf.ok(ys, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n), r, h)
 

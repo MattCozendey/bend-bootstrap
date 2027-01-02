@@ -14,6 +14,7 @@ import ./sim_heap.bend as Sh
 import ./sim_run.bend as Sr
 import ./sim_env.bend as Se
 import ./sim_pt.bend as Sp
+import ../../../Shared/proofs/split.bend as By
 
 # Ends
 # ----
@@ -70,19 +71,11 @@ def step.fine(-bs: List<&2, Fl.Block>, -s: Fl.State, -t: Fl.Step, e: {Fl.State.i
   %Equal.sym(Bool, Fl.State.is_fine(s), True{}, e) : {Fl.State.step.if(_, bs, s) == t : Fl.Step}
   g
 
-def one.some(b: Bool, +bs: List<&2, Fl.Block>, +s: Fl.State, +v: Fl.Val, -f: Fl.Val -> Fl.Step, t: {Fl.Val.is_term(v) == b : Bool}, e: {Fl.State.is_fine(s) == b : Bool}, g: {Fl.State.step.of(bs, s) == f(v) : Fl.Step}) ->
-  One(bs, s, Some{v}, f):
-  match b:
-    case True{}:
-      Inr{(v, ({==}, (t, step.fine(bs, s, f(v), e, g))))}
-    case False{}:
-      Inl{step.unfine(bs, s, e)}
-
 def one.step(m: Maybe<&2, Fl.Val>, +bs: List<&2, Fl.Block>, +s: Fl.State, -f: Fl.Val -> Fl.Step, e: {Fl.State.is_fine(s) == Fl.Val.is_term(Maybe.default(&2, Fl.Val, m, Fl.Val.nil{})) : Bool},
   g: {Fl.State.step.of(bs, s) == Fl.Step.with(m, f) : Fl.Step}) -> One(bs, s, m, f):
   match m:
     case Some{+v}:
-      one.some(Fl.Val.is_term(v), bs, s, v, f, {==}, e, g)
+      By.bool.of(Fl.Val.is_term(v), b => @e2: {Fl.State.is_fine(s) == b : Bool} -> One(bs, s, Some{v}, f), t => e2 => Inr{(v, ({==}, (t, step.fine(bs, s, f(v), e2, g))))}, t => e2 => Inl{step.unfine(bs, s, e2)})(e)
     case None{}:
       Inl{step.unfine(bs, s, e)}
 
@@ -113,14 +106,8 @@ def Atom.word(p: Sp.Pt, +b: Fl.Atom, +v: Fl.Val) -> Data:
     case Sp.Pt{+env, _, _, +ls, +h, _, _}:
       Gc.And(Se.Evals(Sl.Atom.exp(env, b), Re.Tree.of(v), ls, h), Ss.T(Re.Val.is_good(v, Re.Place.value{})))
 
-def atom.word.of(p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: Sp.At(x, p, a), +b: Fl.Atom, +v: Fl.Val,
-  h: Gc.And(Se.Exp.holds(Sl.Atom.exp(Sp.Pt.env(p), b), Re.Tree.of(v), Sp.Pt.ls(p), Sp.Pt.h(p)), Ss.T(Re.Val.is_good(v, Re.Place.value{})))) -> Atom.word(p, b, v):
-  match p at h:
-    case Sp.Pt{+env, _, _, +ls, +h, _, _} Tuple{live, _} Tuple{holds, good}:
-      (Se.exp.eval(Sl.Atom.exp(env, b), x, fine, h, live, Re.Tree.of(v), Sp.tree.value(v), ls, holds), good)
-
 def atom.word(+b: Fl.Atom, +p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, +at: Sp.At(x, p, a), fits: Ss.T(Fl.Atom.fits(b)), +v: Fl.Val, e: {Fl.Atom.val(Sp.Pt.e(p), b) == Some{v} : Maybe<&2, Fl.Val>}) -> Atom.word(p, b, v):
-  atom.word.of(p, x, fine, a, at, b, v, atom.holds(b, p, x, a, at, fits, v, e))
+  {\{Sp.Pt: +env => _ => _ => +ls => +h2 => _ => _ => \{Tuple: live => _ => \{Tuple: holds => good => (Se.exp.eval(Sl.Atom.exp(env, b), x, fine, h2, live, Re.Tree.of(v), Sp.tree.value(v), ls, holds), good); \{}}; \{}}; \{}} : @p2: Sp.Pt -> @at2: Sp.At(x, p2, a) -> @h3: Gc.And(Se.Exp.holds(Sl.Atom.exp(Sp.Pt.env(p2), b), Re.Tree.of(v), Sp.Pt.ls(p2), Sp.Pt.h(p2)), Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Atom.word(p2, b, v)}(p, at, atom.holds(b, p, x, a, at, fits, v, e))
 
 # the word of the frames
 def frame.word(p: Sp.Pt, +x: Ss.Fix, +fine: Ss.Fix.fine(x), -a: Nat, at: Sp.At(x, p, a)) -> Se.Evals(Sp.Pt.k(p), Re.Frames.tree(Sp.Pt.fs(p)), Sp.Pt.ls(p), Sp.Pt.h(p)):

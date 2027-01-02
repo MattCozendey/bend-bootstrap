@@ -126,18 +126,13 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
     case Nt.Wd.arr{_, _, _, _}:
       ({==}, Unit{})
 
-def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o => {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}>>) -> Quiet(w):
-  (a, (o, e)) = h
-  %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Quiet(_)
-  ({==}, {==})
-
 # a word that holds a tree is no mark
 def held.quiet(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +w: Nt.Wd, h: Sp.Holds(x, m, new, old, w)) -> Quiet(w):
   match x:
     case Sp.Tree.leaf{+v}:
       plain.quiet(w, K.p2.snd({v == w : Nt.Wd}, {Sp.Wd.is_plain(w) == True{} : Bool}, h))
     case Sp.Tree.cell{+t, +d, +xs}:
-      ptr.quiet(t, d, w, Hp.pointer(t, d, xs, m, new, old, w, h))
+      {\{Tuple: a => \{Tuple: o => e => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Quiet(_); ({==}, {==})); \{}}; \{}} : @h2: Sigma<Nat, a2 => Sigma<Bool, o2 => {w == Nt.Wd.ptr{t, d, a2, o2} : Nt.Wd}>> -> Quiet(w)}(Hp.pointer(t, d, xs, m, new, old, w, h))
     case Sp.Tree.nil{}:
       match h:
     case Sp.Tree.con{_, _}:

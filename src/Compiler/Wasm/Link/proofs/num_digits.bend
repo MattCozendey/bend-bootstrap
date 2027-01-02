@@ -14,6 +14,7 @@ import ../numbers.bend as Nb
 import ./num_fns.bend as Nf
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/double.bend as Dou
+import ../../../../Shared/proofs/split.bend as By
 
 # Lists of digits
 # ---------------
@@ -30,36 +31,12 @@ type Dig is Data:
   Dig.d8{}
   Dig.d9{}
 
-# a digit in ASCII
-def Dig.u32(d: Dig) -> U32:
-  match d:
-    case Dig.d0{}:
-      48
-    case Dig.d1{}:
-      49
-    case Dig.d2{}:
-      50
-    case Dig.d3{}:
-      51
-    case Dig.d4{}:
-      52
-    case Dig.d5{}:
-      53
-    case Dig.d6{}:
-      54
-    case Dig.d7{}:
-      55
-    case Dig.d8{}:
-      56
-    case Dig.d9{}:
-      57
-
 def Us(ds: List<&2, Dig>) -> List<&2, U32>:
   match ds:
     case Nil{}:
       ds
     case Con{d, rest}:
-      Con{Dig.u32(d), Us(rest)}
+      Con{{\{Dig.d0: 48; \{Dig.d1: 49; \{Dig.d2: 50; \{Dig.d3: 51; \{Dig.d4: 52; \{Dig.d5: 53; \{Dig.d6: 54; \{Dig.d7: 55; \{Dig.d8: 56; \{Dig.d9: 57; \{}}}}}}}}}}} : @d2: Dig -> U32}(d), Us(rest)}
 
 # the digits of the next number
 def Up(ds: List<&2, Dig>) -> List<&2, Dig>:
@@ -204,18 +181,11 @@ def next.twice(ds: List<&2, Dig>, b: Bool) -> {Lk.Digits.twice(Lk.Digits.next(Us
     case Con{Dig.d9{}, +rest} True{}:
       Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), False{}))), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), next.twice(rest, False{}), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), Lk.Digits.twice(Us(rest), b), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest)))))
 
-def double.zero(b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(0n), b) == Nb.Digits.of(Q.bit(b, 0n)) : List<&2, U32>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # LEMMA: the digits of 2 * n, and of 2 * n + 1
 def double(n: Nat, +b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(n), b) == Nb.Digits.of(Q.bit(b, n)) : List<&2, U32>}:
   match n:
     case 0n:
-      double.zero(b)
+      By.bool(b, b2 => {Lk.Digits.twice(Nb.Digits.of(0n), b2) == Nb.Digits.of(Q.bit(b2, 0n)) : List<&2, U32>}, {==}, {==})
     case 1n++p:
       %Equal.sym(Nat, Q.bit(b, 1n+p), 2n+Q.bit(b, p), Q.bit.more(b, p)) : {Lk.Digits.twice(Lk.Digits.next(Nb.Digits.of(p)), b) == Nb.Digits.of(_) : List<&2, U32>}
       %double(p, b) : {Lk.Digits.twice(Lk.Digits.next(Nb.Digits.of(p)), b) == Lk.Digits.next(Lk.Digits.next(_)) : List<&2, U32>}
@@ -234,12 +204,6 @@ def low.of(b: Bool, +t: Word(31n)) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}}))
       %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{b, t}}), True{}, Nf.zero.is(b, t)) : {Bool.not(_) == b : Bool}
       {==}
 
-# the lowest bit of a number
-def low.bit(+n: Nat) -> {Bool.not(Nm.Bit.is_zero(U32.from_nat(n))) == Q.odd(n) : Bool}:
-  %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Bool.not(Nm.Bit.is_zero(_)) == Q.odd(n) : Bool}
-  %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {Bool.not(Nm.Bit.is_zero(U32{_})) == Q.odd(n) : Bool}
-  low.of(Q.odd(n), N.from(31n, Q.half(n)))
-
 # a number of k bits
 def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, n) == True{} : Bool}) -> {Lk.Bits.digits(k, U32.from_nat(n)) == Nb.Digits.of(n) : List<&2, U32>}:
   match k:
@@ -250,17 +214,12 @@ def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, 
       +m = Q.half(n)
       +x = U32.from_nat(n)
       %Equal.sym(U32, U32.shr(x), U32.from_nat(m), U321.shr.half(n, g)) : {Lk.Digits.twice(Lk.Bits.digits(p, _), Bool.not(Nm.Bit.is_zero(x))) == Nb.Digits.of(n) : List<&2, U32>}
-      %Equal.sym(Bool, Bool.not(Nm.Bit.is_zero(x)), Q.odd(n), low.bit(n)) : {Lk.Digits.twice(Lk.Bits.digits(p, U32.from_nat(m)), _) == Nb.Digits.of(n) : List<&2, U32>}
+      %Equal.sym(Bool, Bool.not(Nm.Bit.is_zero(x)), Q.odd(n), (%Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Bool.not(Nm.Bit.is_zero(_)) == Q.odd(n) : Bool}; %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {Bool.not(Nm.Bit.is_zero(U32{_})) == Q.odd(n) : Bool}; low.of(Q.odd(n), N.from(31n, Q.half(n))))) : {Lk.Digits.twice(Lk.Bits.digits(p, U32.from_nat(m)), _) == Nb.Digits.of(n) : List<&2, U32>}
       %Equal.sym(List<&2, U32>, Lk.Bits.digits(p, U32.from_nat(m)), Nb.Digits.of(m), bits(p, m, Q.fits.half(n, p, h), Q.half.fits(n, 31n, g))) : {Lk.Digits.twice(_, Q.odd(n)) == Nb.Digits.of(n) : List<&2, U32>}
       Equal.trans(List<&2, U32>, Lk.Digits.twice(Nb.Digits.of(m), Q.odd(n)), Nb.Digits.of(Q.bit(Q.odd(n), m)), Nb.Digits.of(n), double(m, Q.odd(n)), Equal.cong(Nat, List<&2, U32>, i => Nb.Digits.of(i), Q.bit(Q.odd(n), m), n, Q.halves(n)))
-
-def back(x: U32) -> {U32.from_nat(U32.to_nat(x)) == x : U32}:
-  match x:
-    case U32{+w}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, x, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
 
 # LAW: the digits by doubling are the digits by counting
 def digits(+x: U32) -> {Lk.Bits.digits(32n, x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:
   +n = U32.to_nat(x)
   +f = Dou.fits.u32(x)
-  Equal.trans(List<&2, U32>, Lk.Bits.digits(32n, x), Lk.Bits.digits(32n, U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(32n, y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, back(x))), bits(32n, n, f, f))
+  Equal.trans(List<&2, U32>, Lk.Bits.digits(32n, x), Lk.Bits.digits(32n, U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(32n, y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, {\{U32: +w => Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, U32{w}, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w))); \{}} : @x2: U32 -> {U32.from_nat(U32.to_nat(x2)) == x2 : U32}}(x))), bits(32n, n, f, f))

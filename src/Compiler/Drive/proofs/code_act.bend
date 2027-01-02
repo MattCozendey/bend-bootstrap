@@ -11,6 +11,7 @@ import ./tab_spec.bend as T
 import ./act_spec.bend as A
 # the laws of other packages that the proofs use are filled in these files
 import ./tab_names.bend as Tn
+import ../../../Shared/proofs/split.bend as By
 
 # K is stuck after m steps
 def stuck.act(+x: R.Cx, +env: Fl.Val, +m: Nat, k: {R.Cx.at(x, m) == Cd.Step.stuck{} : Cd.Step}) -> R.Act.is(Dr.Act.stuck(), x, env):
@@ -28,26 +29,12 @@ def shared.ok(s: Dr.St, +b: Bool, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env))
     case Dr.St{_, _, _, Dr.Mode{_, _, _, _, _, _, _}}:
       h
 
-def memo.if(alone: Bool, +s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.St.memo.if(alone, s), x, env):
-  match alone:
-    case True{}:
-      shared.ok(s, False{}, x, env, h)
-    case False{}:
-      h
-
-def memo.ok(+s: Dr.St, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env)) -> R.Act.is(Dr.St.memo(s), x, env):
-  memo.if(Dr.St.is_alone(s), s, x, env, h)
-
-def emit.if(sh: Bool, +s: Dr.St, -act: Unit -> Dr.Act, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), g: R.Act.is(act(Unit{}), x, env)) -> R.Act.is(Dr.St.emit.if(sh, s, act), x, env):
-  match sh:
-    case True{}:
-      memo.ok(s, x, env, h)
-    case False{}:
-      g
+def memo.ok(+s: Dr.St, +x: R.Cx, +env: Fl.Val, +h: R.Right(s, x, env)) -> R.Act.is(Dr.St.memo(s), x, env):
+  By.bool(Dr.St.is_alone(s), alone => R.Act.is(Dr.St.memo.if(alone, s), x, env), shared.ok(s, False{}, x, env, h), h)
 
 # do act in the state s
 def emit.ok(+s: Dr.St, -act: Unit -> Dr.Act, +x: R.Cx, +env: Fl.Val, h: R.Right(s, x, env), g: R.Act.is(act(Unit{}), x, env)) -> R.Act.is(Dr.St.emit(s, act), x, env):
-  emit.if(Dr.Mode.is_shared(Dr.St.mode(s)), s, act, x, env, h, g)
+  By.bool(Dr.Mode.is_shared(Dr.St.mode(s)), sh => R.Act.is(Dr.St.emit.if(sh, s, act), x, env), memo.ok(s, x, env, h), g)
 
 # where the value of an entry is
 def Ent.at(e: Dr.Ent) -> Maybe<&2, Fl.Atom>:

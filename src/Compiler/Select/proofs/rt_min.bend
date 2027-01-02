@@ -19,6 +19,7 @@ import ./sim_run.bend as Sr
 import ./sim_val.bend as Sv
 import ./sim_pt.bend as Sp
 import ./rt_kit.bend as Rk
+import ../../../Shared/proofs/split.bend as By
 
 # What the tests find
 # -------------------
@@ -71,15 +72,6 @@ def tested(+qs: List<&2, Bk.Quan>, +v: Fl.Val, +w: Nt.Wd, +term: Ss.T(Fl.Val.is_
 def ret.imm(+n: Nat, +w: Nt.Wd, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>) -> {Nt.Ins.run(n, Rt.Ret(w), ls, Ss.Here.state(h), fs) == Nt.Res.ret{w, Ss.Here.state(h)} : Nt.Res}:
   Sr.run.ret(n, Nt.Exp.imm{w}, ls, Ss.Here.state(h), fs, w, Rk.exp.imm(h, w, ls))
 
-# the second word: b0 says whether it is the label of q
-def with.if(b0: Bool, +n: Nat, +p: Bk.Quan, +q: Bk.Quan, +rest: List<&2, Bk.Quan>, -mq: Maybe<Bk.Quan>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, more: {Nt.Ins.run(n, Rt.Min.with(p, rest), ls, Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(Some{p}, mq), Ss.Here.state(h)} : Nt.Res}) ->
-  {Nt.Ins.run(n, Sr.Pick(b0, Rt.Ret(Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))}), Rt.Min.with(p, rest)), ls, Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(Some{p}, El.Quan.read.if(b0, q, mq)), Ss.Here.state(h)} : Nt.Res}:
-  match b0:
-    case True{}:
-      ret.imm(n, Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))}, ls, h, fs)
-    case False{}:
-      more
-
 def with.run(qs: List<&2, Bk.Quan>, +n: Nat, +p: Bk.Quan, +b: Fl.Val, +v: Nt.Wd, +w: Nt.Wd, +h: Ss.Here, +fs: List<&2, Nt.Fun>, tb: Tested(b, w, qs)) ->
   {Nt.Ins.run(n, Rt.Min.with(p, qs), [v, w], Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(Some{p}, Find(b, qs)), Ss.Here.state(h)} : Nt.Res}:
   match qs tb:
@@ -90,16 +82,7 @@ def with.run(qs: List<&2, Bk.Quan>, +n: Nat, +p: Bk.Quan, +b: Fl.Val, +v: Nt.Wd,
       +yes = Rt.Ret(Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))})
       Equal.trans(Nt.Res, Nt.Ins.run(n, Rt.Min.with(p, qs), [v, w], Ss.Here.state(h), fs), Nt.Ins.run(n, Sr.Pick(hit, yes, Rt.Min.with(p, rest)), [v, w], Ss.Here.state(h), fs), Nt.Res.ret{Meet.word(Some{p}, Find(b, qs)), Ss.Here.state(h)},
         Sr.run.if(n, hit, Nt.Test.lab{El.Quan.name(q)}, Rt.L(1n), Sl.Exp.any(), yes, Rt.Min.with(p, rest), [v, w], Ss.Here.state(h), fs, Rk.test.one(h, Nt.Test.lab{El.Quan.name(q)}, Rt.L(1n), [v, w], w, hit, Rk.exp.loc(h, 1n, [v, w], w, {==}), t)),
-        with.if(hit, n, p, q, rest, Find(b, rest), [v, w], h, fs, with.run(rest, n, p, b, v, w, h, fs, more)))
-
-# the first word: a0 says whether it is the label of p
-def of.if(a0: Bool, +n: Nat, +p: Bk.Quan, +rest: List<&2, Bk.Quan>, -mp: Maybe<Bk.Quan>, -mq: Maybe<Bk.Quan>, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +fs: List<&2, Nt.Fun>, here: {Nt.Ins.run(n, Rt.Min.with(p, Rt.Quans()), ls, Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(Some{p}, mq), Ss.Here.state(h)} : Nt.Res},
-  more: {Nt.Ins.run(n, Rt.Min.of(rest), ls, Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(mp, mq), Ss.Here.state(h)} : Nt.Res}) -> {Nt.Ins.run(n, Sr.Pick(a0, Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest)), ls, Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(El.Quan.read.if(a0, p, mp), mq), Ss.Here.state(h)} : Nt.Res}:
-  match a0:
-    case True{}:
-      here
-    case False{}:
-      more
+        By.bool(hit, b0 => {Nt.Ins.run(n, Sr.Pick(b0, Rt.Ret(Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))}), Rt.Min.with(p, rest)), [v, w], Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(Some{p}, El.Quan.read.if(b0, q, Find(b, rest))), Ss.Here.state(h)} : Nt.Res}, ret.imm(n, Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))}, [v, w], h, fs), with.run(rest, n, p, b, v, w, h, fs, more)))
 
 def of.run(ps: List<&2, Bk.Quan>, +n: Nat, +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w: Nt.Wd, +h: Ss.Here, +fs: List<&2, Nt.Fun>, ta: Tested(a, v, ps), +tb: Tested(b, w, Rt.Quans())) ->
   {Nt.Ins.run(n, Rt.Min.of(ps), [v, w], Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(Find(a, ps), Find(b, Rt.Quans())), Ss.Here.state(h)} : Nt.Res}:
@@ -110,19 +93,7 @@ def of.run(ps: List<&2, Bk.Quan>, +n: Nat, +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w
       +hit = Sv.Is.lab(a, El.Quan.name(p))
       Equal.trans(Nt.Res, Nt.Ins.run(n, Rt.Min.of(ps), [v, w], Ss.Here.state(h), fs), Nt.Ins.run(n, Sr.Pick(hit, Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest)), [v, w], Ss.Here.state(h), fs), Nt.Res.ret{Meet.word(Find(a, ps), Find(b, Rt.Quans())), Ss.Here.state(h)},
         Sr.run.if(n, hit, Nt.Test.lab{El.Quan.name(p)}, Rt.L(0n), Sl.Exp.any(), Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest), [v, w], Ss.Here.state(h), fs, Rk.test.one(h, Nt.Test.lab{El.Quan.name(p)}, Rt.L(0n), [v, w], v, hit, Rk.exp.loc(h, 0n, [v, w], v, {==}), t)),
-        of.if(hit, n, p, rest, Find(a, rest), Find(b, Rt.Quans()), [v, w], h, fs, with.run(Rt.Quans(), n, p, b, v, w, h, fs, tb), of.run(rest, n, a, b, v, w, h, fs, more, tb)))
-
-# What Flow says
-# --------------
-
-def meet.of(p: Maybe<Bk.Quan>, q: Maybe<Bk.Quan>) -> {Ss.Min.val(Fl.Step.min.of(El.Eval.meet.of(p, q), Nil{}, Nil{})) == Meet.val(p, q) : Maybe<&2, Fl.Val>}:
-  match p q:
-    case Some{_} Some{_}:
-      {==}
-    case Some{_} None{}:
-      {==}
-    case None{} _:
-      {==}
+        By.bool(hit, a0 => {Nt.Ins.run(n, Sr.Pick(a0, Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest)), [v, w], Ss.Here.state(h), fs) == Nt.Res.ret{Meet.word(El.Quan.read.if(a0, p, Find(a, rest)), Find(b, Rt.Quans())), Ss.Here.state(h)} : Nt.Res}, with.run(Rt.Quans(), n, p, b, v, w, h, fs, tb), of.run(rest, n, a, b, v, w, h, fs, more, tb)))
 
 def meet.no(p: Maybe<Bk.Quan>) -> {None{} == Meet.val(p, None{}) : Maybe<&2, Fl.Val>}:
   match p:
@@ -134,7 +105,7 @@ def meet.no(p: Maybe<Bk.Quan>) -> {None{} == Meet.val(p, None{}) : Maybe<&2, Fl.
 def flow.min(a: Fl.Val, b: Fl.Val) -> {Ss.Min.val(Fl.Step.min(a, b, Nil{}, Nil{})) == Meet.val(Find(a, Rt.Quans()), Find(b, Rt.Quans())) : Maybe<&2, Fl.Val>}:
   match a b:
     case Fl.Val.lab{+i} Fl.Val.lab{+j}:
-      meet.of(El.Quan.read(i), El.Quan.read(j))
+      {\{Some: _ => \{Some: _ => {==}; \{None: {==}; \{}}}; \{None: _ => {==}; \{}}} : @p2: Maybe<Bk.Quan> -> @q2: Maybe<Bk.Quan> -> {Ss.Min.val(Fl.Step.min.of(El.Eval.meet.of(p2, q2), Nil{}, Nil{})) == Meet.val(p2, q2) : Maybe<&2, Fl.Val>}}(El.Quan.read(i), El.Quan.read(j))
     case Fl.Val.lab{+i} Fl.Val.rfl{}:
       meet.no(El.Quan.read(i))
     case Fl.Val.lab{+i} Fl.Val.opq{}:

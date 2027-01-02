@@ -61,11 +61,6 @@ def at.new(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp) -> {At(1n+n, Con{e, es}, 
   %Equal.sym(Nat, Nat.sub(n, n), 0n, sub.self(n)) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == e : Nt.Exp}
   {==}
 
-# the levels before it stay
-def at.old(+n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +i: Nat, h: Lt(i, n)) -> {At(1n+n, Con{e, es}, i) == At(n, es, i) : Nt.Exp}:
-  %sub.less(n, i, h) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == At(n, es, i) : Nt.Exp}
-  {==}
-
 # Words that are cheap to push
 # ----------------------------
 
@@ -164,7 +159,7 @@ def Rel(kn: List<&2, By.Know>, xs: List<&2, Fa.Sym>, +n: Nat, +es: List<&2, Nt.E
 def at.up(+i: Nat, +x: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, g: {Nat.is_le(l, m) == True{} : Bool}, h: K.P2(Lt(i, n), Near(At(n, es, i), x, l, r))) ->
   K.P2(Lt(i, 1n+n), Near(At(1n+n, Con{e, es}, i), x, m, r)):
   (+a, b) = h
-  (K.lt.le.lt(i, n, 1n+n, a, K.le.succ(n, n, K.le.refl(n))), (%Equal.sym(Nt.Exp, At(1n+n, Con{e, es}, i), At(n, es, i), at.old(n, es, e, i, a)) : Near(_, x, m, r); near.up(At(n, es, i), x, l, m, r, g, b) : Near(At(1n+n, Con{e, es}, i), x, m, r)))
+  (K.lt.le.lt(i, n, 1n+n, a, K.le.succ(n, n, K.le.refl(n))), (%Equal.sym(Nt.Exp, At(1n+n, Con{e, es}, i), At(n, es, i), (%sub.less(n, i, a) : {Sl.Exp.or(List.get(&2, Nt.Exp, Con{e, es}, _)) == At(n, es, i) : Nt.Exp}; {==})) : Near(_, x, m, r); near.up(At(n, es, i), x, l, m, r, g, b) : Near(At(1n+n, Con{e, es}, i), x, m, r)))
 
 def know.up(k: By.Know, s: Fa.Sym, +n: Nat, +es: List<&2, Nt.Exp>, +e: Nt.Exp, +l: Nat, +m: Nat, +r: Nat, +g: {Nat.is_le(l, m) == True{} : Bool}, h: Know.fits(k, s, n, es, l, r)) -> Know.fits(k, s, 1n+n, Con{e, es}, m, r):
   match k s:

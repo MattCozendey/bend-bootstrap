@@ -14,11 +14,8 @@ import ./tree.bend as Tt
 # The steps of a lane
 # ===================
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
-
 def Le(a: Nat, b: Nat) -> Data:
-  Yes(Nat.is_le(a, b))
+  {Nat.is_le(a, b) == True{} : Bool}
 
 # To the end
 # ----------

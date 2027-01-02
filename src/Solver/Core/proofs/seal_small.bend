@@ -9,6 +9,7 @@ import ../solver_laws.bend as Sl
 import ../rest.bend as Y
 import ../small.bend as Sb
 import ./heads_typed.bend as Hd
+import ../../../Shared/proofs/split.bend as By
 
 # A small book where no opaque def has its body
 # =============================================
@@ -21,19 +22,8 @@ def Defs() -> Data:
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
 
-# Parts
-# -----
-
-def kept_if(b: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +T: Bk.Term, +U: Bk.Term, +v: Bk.Term, +w: Bk.Term, +o: Bool, +p: Bool, -r: Defs(), -s: Defs(), +ek: {k == j : List<&2, Word(8n)>}, eT: {T == U : Bk.Term}, eo: {o == p : Bool}, ev: L.Body.Kept(o, v, w), h: L.Defs.Resealed(r, s)) ->
-  L.Defs.Resealed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, r), D.Defs.keep.if(b, Bk.Def{j, U, w, p}, s)):
-  match b:
-    case True{}:
-      (ek, (eT, (eo, (ev, h))))
-    case False{}:
-      h
-
 # the same parts of the two books
-def kept(ds: Defs(), es: Defs(), +ks: Names(), h: L.Defs.Resealed(ds, es)) -> L.Defs.Resealed(D.Defs.keep(ds, ks), D.Defs.keep(es, ks)):
+def kept(ds: Defs(), es: Defs(), +ks: Names(), +h: L.Defs.Resealed(ds, es)) -> L.Defs.Resealed(D.Defs.keep(ds, ks), D.Defs.keep(es, ks)):
   match ds es h:
     case Nil{} Nil{} _:
       Unit{}
@@ -43,7 +33,7 @@ def kept(ds: Defs(), es: Defs(), +ks: Names(), h: L.Defs.Resealed(ds, es)) -> L.
       Empty.absurd(L.Defs.Resealed(D.Defs.keep(ds, ks), es), h)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{_, +U, +w, +p}, +more} Tuple{+ek, Tuple{eT, Tuple{eo, Tuple{ev, h}}}}:
       %ek : L.Defs.Resealed(D.Defs.keep.if(Th.Names.has(ks, k), Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)), D.Defs.keep.if(Th.Names.has(ks, _), Bk.Def{_, U, w, p}, D.Defs.keep(more, ks)))
-      kept_if(Th.Names.has(ks, k), k, k, T, U, v, w, o, p, D.Defs.keep(rest, ks), D.Defs.keep(more, ks), {==}, eT, eo, ev, kept(rest, more, ks, h))
+      By.bool(Th.Names.has(ks, k), b => L.Defs.Resealed(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, D.Defs.keep(rest, ks)), D.Defs.keep.if(b, Bk.Def{k, U, w, p}, D.Defs.keep(more, ks))), ({==}, (eT, (eo, (ev, kept(rest, more, ks, h))))), kept(rest, more, ks, h))
 
 # The heads
 # ---------
@@ -59,13 +49,6 @@ def body(b: Bool, o: Bool, -plain: Bool, -k: List<&2, Word(8n)>, -T: Bk.Term, -v
       ({==}, ({==}, (Hd.BodyOf.same{ev}, ih)))
     case False{} True{}:
       K.ft(Hd.Heads(Con{Sl.Def.headed(b, plain, k, T, v, o), r}, Con{Bk.Def{k, T, w, o}, r2}), h)
-
-def not_open(b: Bool, -c: Bool, h: {Bool.or(b, c) == False{} : Bool}) -> K.P2({Bool.not(Bool.not(b)) == False{} : Bool}, {c == False{} : Bool}):
-  match b:
-    case True{}:
-      K.ft(K.P2({b == False{} : Bool}, {c == False{} : Bool}), h)
-    case False{}:
-      ({==}, h)
 
 def heads(ds: Defs(), es: Defs(), +real: Nm.Trie<Bool>, +plain: Bool, h: L.Defs.Resealed(ds, es), +e: {Sb.Defs.is_open(ds, real) == False{} : Bool}) -> Hd.Heads(Sb.Defs.small(ds, real, plain), es):
   match ds es h:
@@ -84,6 +67,6 @@ def heads(ds: Defs(), es: Defs(), +real: Nm.Trie<Bool>, +plain: Bool, h: L.Defs.
       %ek : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{_, U, w, p}, more})
       %eT : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, _, w, p}, more})
       %eo : Hd.Heads(Con{Sl.Def.headed(Bool.not(Y.Marks.has(k, real)), plain, k, T, v, True{}), Sb.Defs.small(rest, real, plain)}, Con{Bk.Def{k, T, w, _}, more})
-      +z = not_open(Y.Marks.has(k, real), Sb.Defs.is_open(rest, real), e)
+      +z = By.bool(Y.Marks.has(k, real), b => @h2: {Bool.or(b, Sb.Defs.is_open(rest, real)) == False{} : Bool} -> K.P2({Bool.not(Bool.not(b)) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}), h2 => K.ft(K.P2({True{} == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}), h2), h2 => ({==}, h2))(e)
       body(Bool.not(Y.Marks.has(k, real)), True{}, plain, k, T, v, w, ev, K.p2.fst({Bool.not(Bool.not(Y.Marks.has(k, real))) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}, z), Sb.Defs.small(rest, real, plain), more,
         heads(rest, more, real, plain, h, K.p2.snd({Bool.not(Bool.not(Y.Marks.has(k, real))) == False{} : Bool}, {Sb.Defs.is_open(rest, real) == False{} : Bool}, z)))

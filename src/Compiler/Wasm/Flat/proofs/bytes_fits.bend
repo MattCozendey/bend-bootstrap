@@ -21,26 +21,17 @@ import ../../../Flat/proofs/bytes.bend as By
 import ./bytes_num.bend as Nu
 import ./bytes_piece.bend as Pi
 import ./bytes_ins.bend as In
+import ../../../../Shared/proofs/split.bend as Sz
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
-
-# Numbers
-# -------
-
-def sub.zero(n: Nat) -> {Nat.sub(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+_:
-      {==}
 
 def sub.le(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), 1n+Nat.sub(a, 1n+b)) == True{} : Bool}:
   match a b:
     case 0n _:
       {==}
     case 1n+(+p) 0n:
-      %Equal.sym(Nat, Nat.sub(p, 0n), p, sub.zero(p)) : {Nat.is_le(p, _) == True{} : Bool}
+      %Equal.sym(Nat, Nat.sub(p, 0n), p, Sz.nat(p, n => {Nat.sub(n, 0n) == n : Nat}, {==}, _ => {==})) : {Nat.is_le(p, _) == True{} : Bool}
       K.le.refl(p)
     case 1n+p 1n+q:
       sub.le(p, q)
@@ -265,31 +256,14 @@ def dx.le(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), 
     case Cls.large{}:
       In.any(U32.from_nat(l))
 
-# a new local pays its index
-def pay.mid(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 127n) == b : Bool}, d: {Nat.is_le(In.Dx(l), 2n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.mid{}, l, m)), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}:
-  match b:
-    case True{}:
-      L.le([In.Dx(l), Nat.sub(Nat.min(m, 127n), l), Nat.sub(Nat.min(m, 127n), 1n+l)], [L.F{L.V{0n}, L.C{1n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.V{2n}}, (Nu.room7(l, N.fits.le(7n, l, 127n, K.lt.weak(l, 127n, e), {==})), (sub.le(Nat.min(m, 127n), l), {==})))
-    case False{}:
-      %Equal.sym(Nat, Nat.sub(Nat.min(m, 127n), l), 0n, sub.none(Nat.min(m, 127n), l, K.le.trans(Nat.min(m, 127n), 127n, l, min.r(m, 127n), K.lt.not(l, 127n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), _), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}
-      L.le([In.Dx(l), Gain(Cls.mid{}, 1n+l, m)], [L.F{L.V{0n}, L.C{2n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{3n}, L.V{1n}}, (d, {==}))
-
-def pay.large(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 1671n) == b : Bool}, d: {Nat.is_le(In.Dx(l), 5n) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.large{}, l, m)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}:
-  match b:
-    case True{}:
-      L.le([In.Dx(l), Nat.sub(Nat.min(m, 1671n), l), Nat.sub(Nat.min(m, 1671n), 1n+l)], [L.F{L.V{0n}, L.C{2n}}, L.W{3n, L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.M{3n, L.V{1n}}}, L.P{L.C{6n}, L.M{3n, L.V{2n}}}, (Nu.room14(l, N.fits.le(14n, l, 1671n, K.lt.weak(l, 1671n, e), {==})), (sub.le(Nat.min(m, 1671n), l), {==})))
-    case False{}:
-      %Equal.sym(Nat, Nat.sub(Nat.min(m, 1671n), l), 0n, sub.none(Nat.min(m, 1671n), l, K.le.trans(Nat.min(m, 1671n), 1671n, l, min.r(m, 1671n), K.lt.not(l, 1671n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), Nat.mul(3n, _)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}
-      L.le([In.Dx(l), Gain(Cls.large{}, 1n+l, m)], [L.F{L.V{0n}, L.C{5n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{6n}, L.V{1n}}, (d, {==}))
-
 def pay(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), g: {Nat.is_le(l, m) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(z, l, m)), Nat.add(1n+Cls.r(z), Gain(z, 1n+l, m))) == True{} : Bool}:
   match z:
     case Cls.small{}:
       L.le([In.Dx(l)], [L.F{L.V{0n}, L.C{1n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{2n}, L.C{0n}}, (dx.le(z, l, m, t, w, h, g), {==}))
     case Cls.mid{}:
-      pay.mid(Nat.is_lt(l, 127n), l, m, {==}, dx.le(z, l, m, t, w, h, g))
+      Sz.bool.of(Nat.is_lt(l, 127n), b => {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.mid{}, l, m)), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}, +e => L.le([In.Dx(l), Nat.sub(Nat.min(m, 127n), l), Nat.sub(Nat.min(m, 127n), 1n+l)], [L.F{L.V{0n}, L.C{1n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.P{L.C{3n}, L.V{2n}}, (Nu.room7(l, N.fits.le(7n, l, 127n, K.lt.weak(l, 127n, e), {==})), (sub.le(Nat.min(m, 127n), l), {==}))), +e => (%Equal.sym(Nat, Nat.sub(Nat.min(m, 127n), l), 0n, sub.none(Nat.min(m, 127n), l, K.le.trans(Nat.min(m, 127n), 127n, l, min.r(m, 127n), K.lt.not(l, 127n, e)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), _), Nat.add(3n, Gain(Cls.mid{}, 1n+l, m))) == True{} : Bool}; L.le([In.Dx(l), Gain(Cls.mid{}, 1n+l, m)], [L.F{L.V{0n}, L.C{2n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{3n}, L.V{1n}}, (dx.le(z, l, m, t, w, h, g), {==}))))
     case Cls.large{}:
-      pay.large(Nat.is_lt(l, 1671n), l, m, {==}, dx.le(z, l, m, t, w, h, g))
+      Sz.bool.of(Nat.is_lt(l, 1671n), b2 => {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(Cls.large{}, l, m)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}, +e2 => L.le([In.Dx(l), Nat.sub(Nat.min(m, 1671n), l), Nat.sub(Nat.min(m, 1671n), 1n+l)], [L.F{L.V{0n}, L.C{2n}}, L.W{3n, L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.M{3n, L.V{1n}}}, L.P{L.C{6n}, L.M{3n, L.V{2n}}}, (Nu.room14(l, N.fits.le(14n, l, 1671n, K.lt.weak(l, 1671n, e2), {==})), (sub.le(Nat.min(m, 1671n), l), {==}))), +e2 => (%Equal.sym(Nat, Nat.sub(Nat.min(m, 1671n), l), 0n, sub.none(Nat.min(m, 1671n), l, K.le.trans(Nat.min(m, 1671n), 1671n, l, min.r(m, 1671n), K.lt.not(l, 1671n, e2)))) : {Nat.is_le(Nat.add(1n+In.Dx(l), Nat.mul(3n, _)), Nat.add(6n, Gain(Cls.large{}, 1n+l, m))) == True{} : Bool}; L.le([In.Dx(l), Gain(Cls.large{}, 1n+l, m)], [L.F{L.V{0n}, L.C{5n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{6n}, L.V{1n}}, (dx.le(z, l, m, t, w, h, g), {==}))))
 
 # what two ways give back, and the end of a code
 def gain.split(+z: Cls, +l: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(Gain(z, l, Nat.max(a, b)), Nat.add(Gain(z, l, a), Gain(z, l, b))) == True{} : Bool}:

@@ -11,38 +11,22 @@ import ./num.bend as N
 import ./numop.bend as Q
 import ./sums.bend as U
 import ./double.bend as Dou
+import ./split.bend as By
 
 # the sign of a number, as the linker computes it
-def sign.ge.of(c: Cmp, x: Bool, g: {Cmp.is_ge(c) == True{} : Bool}) -> {x == Cmp.is_ge(W.seq(Bool.cmp(x, True{}), c)) : Bool}:
-  match x:
-    case True{}:
-      Equal.sym(Bool, Cmp.is_ge(c), x, g)
-    case False{}:
-      {==}
-
-def ge.zero.bit(c: Cmp, x: Bool, h: {Cmp.is_ge(c) == True{} : Bool}) -> {Cmp.is_ge(Word.cmp.fin(x, False{}, c)) == True{} : Bool}:
-  match c x:
-    case LT{} _:
-      h
-    case EQ{} False{}:
-      {==}
-    case EQ{} True{}:
-      {==}
-    case GT{} _:
-      {==}
 
 def ge.zero(n: Nat, w: Word(n)) -> {Cmp.is_ge(Word.cmp(n, w, Word.zero(n))) == True{} : Bool}:
   match n w:
     case 0n WNil{}:
       {==}
     case 1n++p WCon{+x, +t}:
-      ge.zero.bit(Word.cmp(p, t, Word.zero(p)), x, ge.zero(p, t))
+      {\{LT: _ => h2 => h2; \{EQ: \{False: h2 => {==}; \{True: h2 => {==}; \{}}}; \{GT: _ => h2 => {==}; \{}}}} : @c2: Cmp -> @x2: Bool -> @h2: {Cmp.is_ge(c2) == True{} : Bool} -> {Cmp.is_ge(Word.cmp.fin(x2, False{}, c2)) == True{} : Bool}}(Word.cmp(p, t, Word.zero(p)), x, ge.zero(p, t))
 
 def sign.ge.cat(+a: Word(31n), x: Bool) -> {x == U32.is_ge(U32{W.cat(31n, 1n, a, WCon{x, WNil{}})}, 2147483648) : Bool}:
   +y = {x : Bool}
   %Equal.sym(Cmp, Word.cmp(32n, W.cat(31n, 1n, a, WCon{y, WNil{}}), W.cat(31n, 1n, Word.zero(31n), WCon{True{}, WNil{}})), W.seq(Word.cmp(1n, WCon{y, WNil{}}, WCon{True{}, WNil{}}), Word.cmp(31n, a, Word.zero(31n))),
     W.cmp.cat(31n, 1n, a, Word.zero(31n), WCon{y, WNil{}}, WCon{True{}, WNil{}})) : {y == Cmp.is_ge(_) : Bool}
-  sign.ge.of(Word.cmp(31n, a, Word.zero(31n)), y, ge.zero(31n, a))
+  By.bool(y, x2 => {x2 == Cmp.is_ge(W.seq(Bool.cmp(x2, True{}), Word.cmp(31n, a, Word.zero(31n)))) : Bool}, Equal.sym(Bool, Cmp.is_ge(Word.cmp(31n, a, Word.zero(31n))), True{}, ge.zero(31n, a)), {==})
 
 def sign.ge(hi: U32) -> {H.sign(hi) == U32.is_ge(hi, 2147483648) : Bool}:
   match hi:
@@ -117,13 +101,10 @@ def halved.lt(k: Nat, +x: Nat, +p: Nat, +h: {Nat.is_lt(x, Q.times2(k, p)) == Tru
 def lt.nat(+a: Nat, +b: Nat, +ha: {N.fits(32n, a) == True{} : Bool}, +hb: {N.fits(32n, b) == True{} : Bool}) -> {U32.is_lt(U.U(a), U.U(b)) == Nat.is_lt(a, b) : Bool}:
   Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), U32.cmp(U.U(a), U.U(b)), Nat.cmp(a, b), U.cmp(a, b, ha, hb))
 
-def zero.fits() -> {N.fits(32n, 0n) == True{} : Bool}:
-  {==}
-
 # a count that is not 0
 def succ.zero(+k: Nat, h: {N.fits(32n, 1n+k) == True{} : Bool}) -> {U32.is_zero(U32.from_nat(1n+k)) == False{} : Bool}:
   %Equal.sym(U32, U32.from_nat(1n+k), U32{N.from(32n, 1n+k)}, N.u32.from(1n+k)) : {U32.is_zero(_) == False{} : Bool}
-  Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, N.from(32n, 1n+k), N.from(32n, 0n)), GT{}, Q.cmp(32n, 1n+k, 0n, h, zero.fits()))
+  Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, N.from(32n, 1n+k), N.from(32n, 0n)), GT{}, Q.cmp(32n, 1n+k, 0n, h, {==}))
 
 # one less
 def succ.pred(+k: Nat) -> {U32.sub(U32.from_nat(1n+k), 1) == U32.from_nat(k) : U32}:

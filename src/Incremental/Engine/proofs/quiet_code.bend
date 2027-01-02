@@ -39,6 +39,7 @@ import ./quiet_label.bend as Ql
 import ./quiet_place.bend as P
 # the proofs of the laws that are used here
 import ./all_laws.bend as Lw
+import ../../../Shared/proofs/split.bend as Sz
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -83,48 +84,6 @@ def kind.is(+p: Ob.Place, o: Ob.Obj, l: Lk.Linked) -> {Ob.Rows.kind(p, Lk.Linked
     case Ob.Obj{_, _, _, Ob.Tables{+tl, _, _, _}} Lk.Linked{_, Lk.Homes{_, _, _}, +ls, _, _}:
       P.row.kinds(p, tl, ls)
 
-# the member of a home, by the hash of its name
-def mem.is(s: Nt.Side, +k: Name(), ms: Me.Members()) -> {Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), Nm.Name.hash(k), Nm.Name.hash(k), k) == Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, ms) : Maybe<&2, Lk.Member>}:
-  match s ms:
-    case Nt.Side.call{} Lk.Homes{+cs, _, _}:
-      Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, cs), Nm.Trie.find(Lk.Member, cs, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(Lk.Member, k, cs))
-    case Nt.Side.value{} Lk.Homes{_, +vs, _}:
-      Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, vs), Nm.Trie.find(Lk.Member, vs, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(Lk.Member, k, vs))
-    case Nt.Side.tree{} Lk.Homes{_, _, +ts}:
-      Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, k, ts), Nm.Trie.find(Lk.Member, ts, Nm.Name.hash(k), Nm.Name.hash(k), k), Np.get.find(Lk.Member, k, ts))
-
-# Hidden functions
-# ----------------
-
-# m: the way to the own name k of the home
-def own.way(m: Maybe<&2, Ob.Place>, +cs: P.Table(), +k: Name(), +nm: Name(), +p: Ob.Place, +hh: U32, +b: Nat, em: {Lk.Table.way(cs, Nm.Name.hash(k), Nm.Name.hash(k), k) == m : Maybe<&2, Ob.Place>}, +at: {P.At(p, cs) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}, may: Yes(Lk.Place.may(Nt.Side.call{}, 1n+b, p, m))) ->
-  {nm == k : Name()}:
-  match m:
-    case None{}:
-      K.ff({nm == k : Name()}, may)
-    case Some{+r}:
-      Equal.cong(Maybe<&2, P.Spot>, Name(), x => P.Spot.name(x), Some{P.Spot{hh, nm}}, Some{P.Spot{Nm.Name.hash(k), k}},
-        Equal.trans(Maybe<&2, P.Spot>, Some{P.Spot{hh, nm}}, P.At(p, cs), Some{P.Spot{Nm.Name.hash(k), k}}, Equal.sym(Maybe<&2, P.Spot>, P.At(p, cs), Some{P.Spot{hh, nm}}, at),
-          (%Equal.sym(Ob.Place, p, r, P.place.eq(p, r, may)) : {P.At(_, cs) == Some{P.Spot{Nm.Name.hash(k), k}} : Maybe<&2, P.Spot>}; P.way.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, r, em))))
-
-def own.home(-nm: Name(), +k: Name(), e: {nm == k : Name()}) -> Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.call{}, k})):
-  %Equal.sym(Name(), nm, k, e) : Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, _}, Nt.Home.def{Nt.Side.call{}, k}))
-  Q.self.is(Nt.Home.def{Nt.Side.call{}, k})
-
-# a home that may name the hidden function of a home is this home
-def own.side(s: Nt.Side, o: Ob.Obj, +k: Name(), +nm: Name(), +p: Ob.Place, +hh: U32, +b: Nat, +at: {P.At(p, Tab(Nt.Side.call{}, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}, may: Yes(Lk.Place.may(Nt.Side.call{}, 1n+b, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) ->
-  Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})):
-  match s o:
-    case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, +cs, _, _}}:
-      own.home(nm, k, own.way(Lk.Table.way(cs, Nm.Name.hash(k), Nm.Name.hash(k), k), cs, k, nm, p, hh, b, {==}, at, may))
-    case Nt.Side.value{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), may)
-    case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}:
-      K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s, k})), may)
-
-def u32.self(+x: U32) -> Yes(U32.is_eq(x, x)):
-  Np.u32.refl(x)
-
 # the function w of the code is the function v, which has the same key and fits
 def own.at(s2: Nt.Side, v: Nat, w: Nat, +o: Ob.Obj, +s: Nt.Side, +k: Name(), +nm: Name(), +p: Ob.Place, +hh: U32, key: {One.Key(v) == One.Key(w) : U32}, low: Ol.Fits(v), at: {P.At(p, Tab(s2, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>}, hd: Yes(Lk.Home.hides(Nt.Home.def{s2, nm}, v)),
   may: Yes(Lk.Place.may(s2, w, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))) -> Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})):
@@ -132,30 +91,18 @@ def own.at(s2: Nt.Side, v: Nat, w: Nat, +o: Ob.Obj, +s: Nt.Side, +k: Name(), +nm
     case Nt.Side.call{} 0n _:
       K.ff(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), hd)
     case Nt.Side.call{} 1n++a 0n:
-      K.zero.succ(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), a, Equal.sym(Nat, 1n+a, 0n, Me.key.inj(1n+a, 0n, low, {==}, (%key : Yes(U32.is_eq(One.Key(1n+a), _)); u32.self(One.Key(1n+a))))))
+      K.zero.succ(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), a, Equal.sym(Nat, 1n+a, 0n, Me.key.inj(1n+a, 0n, low, {==}, (%key : Yes(U32.is_eq(One.Key(1n+a), _)); Np.u32.refl(One.Key(1n+a))))))
     case Nt.Side.call{} 1n++a 1n++b:
-      own.side(s, o, k, nm, p, hh, b, at, may)
+      {\{Nt.Side.call: \{Ob.Obj: _ => _ => _ => \{Ob.Tables: _ => +cs => _ => _ => +at2 => may3 => (%Equal.sym(Name(), nm, k, Sz.maybe.of(Ob.Place, Lk.Table.way(cs, Nm.Name.hash(k), Nm.Name.hash(k), k), m => @may2: Yes(Lk.Place.may(Nt.Side.call{}, 1n+b, p, m)) -> {nm == k : Name()}, em => may2 => K.ff({nm == k : Name()}, may2), +r => em => may2 => Equal.cong(Maybe<&2, P.Spot>, Name(), x => P.Spot.name(x), Some{P.Spot{hh, nm}}, Some{P.Spot{Nm.Name.hash(k), k}}, Equal.trans(Maybe<&2, P.Spot>, Some{P.Spot{hh, nm}}, P.At(p, cs), Some{P.Spot{Nm.Name.hash(k), k}}, Equal.sym(Maybe<&2, P.Spot>, P.At(p, cs), Some{P.Spot{hh, nm}}, at2), (%Equal.sym(Ob.Place, p, r, P.place.eq(p, r, may2)) : {P.At(_, cs) == Some{P.Spot{Nm.Name.hash(k), k}} : Maybe<&2, P.Spot>}; P.way.at(cs, Nm.Name.hash(k), Nm.Name.hash(k), k, r, em)))))(may3)) : Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, _}, Nt.Home.def{Nt.Side.call{}, k})); Q.self.is(Nt.Home.def{Nt.Side.call{}, k})); \{}}; \{}}; \{Nt.Side.value: \{Ob.Obj: _ => _ => _ => \{Ob.Tables: _ => _ => _ => _ => +at2 => may3 => K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.value{}, k})), may3); \{}}; \{}}; \{Nt.Side.tree: \{Ob.Obj: _ => _ => _ => \{Ob.Tables: _ => _ => _ => _ => +at2 => may3 => K.ff(Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{Nt.Side.tree{}, k})), may3); \{}}; \{}}; \{}}}} : @s3: Nt.Side -> @o2: Ob.Obj -> @+at2: {P.At(p, Tab(Nt.Side.call{}, o2)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>} -> @may3: Yes(Lk.Place.may(Nt.Side.call{}, 1n+b, p, Lk.Home.place(Nt.Home.def{s3, k}, Lk.Obj.tables(o2)))) -> Yes(En.Home.is_eq(Nt.Home.def{Nt.Side.call{}, nm}, Nt.Home.def{s3, k}))}(s, o, at, may)
     case Nt.Side.value{} _ _:
       K.ff(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), hd)
     case Nt.Side.tree{} _ _:
       K.ff(Yes(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k})), hd)
 
-# Numbers by their keys
-# ---------------------
-
-def keyed.at(+f: Ob.Fns, +g: Ob.Fns, +x: U32, +w: Nat, s: One.Small(x), +ex: {x == One.Key(w) : U32}, h: @+v: Nat -> {Nu.fits(32n, 1n+v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Ob.Fns.at(f, v) == Ob.Fns.at(g, v) : U32}) -> {Ob.Fns.go(f, x) == Ob.Fns.go(g, x) : U32}:
-  match s:
-    case Inl{e}:
-      %Equal.sym(U32, x, 0, e) : {Ob.Fns.go(f, _) == Ob.Fns.go(g, _) : U32}
-      Equal.trans(U32, Ob.Fns.go(f, 0), 0, Ob.Fns.go(g, 0), One.go.zero(f), Equal.sym(U32, Ob.Fns.go(g, 0), 0, One.go.zero(g)))
-    case Inr{Tuple{+v, Tuple{+e, k}}}:
-      %e : {Ob.Fns.go(f, _) == Ob.Fns.go(g, _) : U32}
-      h(v, k, Equal.trans(U32, One.Key(v), x, One.Key(w), e, ex))
-
 # the numbers of two homes for w are the same, when they are for each v that fits and has the
 # key of w
 def keyed(+f: Ob.Fns, +g: Ob.Fns, +w: Nat, h: @+v: Nat -> {Nu.fits(32n, 1n+v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Ob.Fns.at(f, v) == Ob.Fns.at(g, v) : U32}) -> {Ob.Fns.at(f, w) == Ob.Fns.at(g, w) : U32}:
-  keyed.at(f, g, One.Key(w), w, One.small(One.Key(w)), {==}, h)
+  {\{Inl: e => (%Equal.sym(U32, One.Key(w), 0, e) : {Ob.Fns.go(f, _) == Ob.Fns.go(g, _) : U32}; Equal.trans(U32, Ob.Fns.go(f, 0), 0, Ob.Fns.go(g, 0), One.go.zero(f), Equal.sym(U32, Ob.Fns.go(g, 0), 0, One.go.zero(g)))); \{Inr: \{Tuple: +v2 => \{Tuple: +e => k => (%e : {Ob.Fns.go(f, _) == Ob.Fns.go(g, _) : U32}; h(v2, k, Equal.trans(U32, One.Key(v2), One.Key(w), One.Key(w), e, {==}))); \{}}; \{}}; \{}}} : @s2: One.Small(One.Key(w)) -> {Ob.Fns.go(f, One.Key(w)) == Ob.Fns.go(g, One.Key(w)) : U32}}(One.small(One.Key(w)))
 
 # A home that stays
 # -----------------
@@ -194,26 +141,9 @@ def g.out(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k
   (_, (_, (_, (a, _)))) = g
   a
 
-def g.labels(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k: Name(), -o: Ob.Obj, g: Given(deep, t, u, ts, s, k, o)) -> {Labels(Now(t, u, ts)) == Labels(Old(u, ts)) : L.Names()}:
-  (_, (_, (_, (_, (a, _))))) = g
-  a
-
 def g.obj(-deep: Nat, -t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), -s: Nt.Side, -k: Name(), -o: Ob.Obj, g: Given(deep, t, u, ts, s, k, o)) -> {G.Get(Tn.Turns.homes(Con{t, Con{u, ts}}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}:
   (_, (_, (_, (_, (_, a))))) = g
   a
-
-# what the choice of the homes says of each home of g
-def used.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), +us: Tn.Users(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
-  w: Tn.Uses(Ob.Obj.homes(q, Nil{}), En.Home.name(i), us), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us)) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us):
-  match c:
-    case LT{}:
-      K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us), o, e)
-    case EQ{}:
-      %K.some.inj(Ob.Obj, q, o, e) : Tn.Uses(Ob.Obj.homes(_, Nil{}), En.Home.name(h), us)
-      %Equal.sym(Nt.Home, h, i, O.home.eq(h, i, ec)) : Tn.Uses(Ob.Obj.homes(q, Nil{}), En.Home.name(_), us)
-      w
-    case GT{}:
-      ih(e)
 
 def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, us), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us):
   match g:
@@ -221,19 +151,7 @@ def used.at(g: G.Reg(), +us: Tn.Users(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Used(g, 
       K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, g), En.Home.name(h), us), o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
       (a, b) = w
-      used.if(Lk.Home.cmp(h, i), h, i, q, o, rest, us, {==}, e, a, x => used.at(rest, us, h, o, b, x))
-
-def odd.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), +os: Q.Homes(), ec: {Lk.Home.cmp(h, i) == c : Cmp}, e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
-  w: {Bool.or(Lk.Home.keeps(i, q), En.Homes.are_in(os, i)) == True{} : Bool}, ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}) -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}:
-  match c:
-    case LT{}:
-      K.none.some(Ob.Obj, {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, o, e)
-    case EQ{}:
-      %K.some.inj(Ob.Obj, q, o, e) : {Bool.or(Lk.Home.keeps(h, _), En.Homes.are_in(os, h)) == True{} : Bool}
-      %Equal.sym(Nt.Home, h, i, O.home.eq(h, i, ec)) : {Bool.or(Lk.Home.keeps(_, q), En.Homes.are_in(os, _)) == True{} : Bool}
-      w
-    case GT{}:
-      ih(e)
+      Sz.cmp.of(Lk.Home.cmp(h, i), c => @e2: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()} -> Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us), ec => e2 => K.none.some(Ob.Obj, Tn.Uses(Ob.Obj.homes(o, Nil{}), En.Home.name(h), us), o, e2), ec => e2 => (%K.some.inj(Ob.Obj, q, o, e2) : Tn.Uses(Ob.Obj.homes(_, Nil{}), En.Home.name(h), us); %Equal.sym(Nt.Home, h, i, O.home.eq(h, i, ec)) : Tn.Uses(Ob.Obj.homes(q, Nil{}), En.Home.name(_), us); a), ec => e2 => used.at(rest, us, h, o, b, e2))(e)
 
 def odd.at(g: G.Reg(), +os: Q.Homes(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Odd(g, os), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}:
   match g:
@@ -241,32 +159,12 @@ def odd.at(g: G.Reg(), +os: Q.Homes(), +h: Nt.Home, +o: Ob.Obj, w: Tn.Odd(g, os)
       K.none.some(Ob.Obj, {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
       (a, b) = w
-      odd.if(Lk.Home.cmp(h, i), h, i, q, o, rest, os, {==}, e, a, x => odd.at(rest, os, h, o, b, x))
-
-def chosen.used(-t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), c: Tn.Chosen(t, Con{u, ts})) -> Tn.Used(Tn.Turns.homes(Con{t, Con{u, ts}}), Tn.Turn.users(t)):
-  (a, _) = c
-  a
-
-def chosen.odd(-t: Tn.Turn, -u: Tn.Turn, -ts: Tn.Turns(), c: Tn.Chosen(t, Con{u, ts})) -> Tn.Odd(Tn.Turns.homes(Con{t, Con{u, ts}}), Tn.Turn.odd(t)):
-  (_, a) = c
-  a
-
-# FACT: a home that stays is among the users of each home that it names
-def g.uses(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> Tn.Uses(Ob.Obj.homes(o, Nil{}), k, Tn.Turn.users(t)):
-  used.at(Tn.Turns.homes(Con{t, Con{u, ts}}), Tn.Turn.users(t), Nt.Home.def{s, k}, o, chosen.used(t, u, ts, Gd.right.chosen(t, Con{u, ts}, g.right(deep, t, u, ts, s, k, o, g))), g.obj(deep, t, u, ts, s, k, o, g))
-
-def or.left(a: Bool, -b: Bool, e: {Bool.or(a, b) == True{} : Bool}, n: {b == False{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      Equal.trans(Bool, a, b, True{}, Equal.sym(Bool, b, a, n), e)
+      Sz.cmp.of(Lk.Home.cmp(h, i), c => @e2: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()} -> {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, ec => e2 => K.none.some(Ob.Obj, {Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, o, e2), ec => e2 => (%K.some.inj(Ob.Obj, q, o, e2) : {Bool.or(Lk.Home.keeps(h, _), En.Homes.are_in(os, h)) == True{} : Bool}; %Equal.sym(Nt.Home, h, i, O.home.eq(h, i, ec)) : {Bool.or(Lk.Home.keeps(_, q), En.Homes.are_in(os, _)) == True{} : Bool}; a), ec => e2 => odd.at(rest, os, h, o, b, e2))(e)
 
 # FACT: and it names no hidden function of another one
 def g.keeps(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {Lk.Home.keeps(Nt.Home.def{s, k}, o) == True{} : Bool}:
   +os = Tn.Turn.odd(t)
-  or.left(Lk.Home.keeps(Nt.Home.def{s, k}, o), En.Homes.are_in(os, Nt.Home.def{s, k}), odd.at(Tn.Turns.homes(Con{t, Con{u, ts}}), os, Nt.Home.def{s, k}, o, chosen.odd(t, u, ts, Gd.right.chosen(t, Con{u, ts}, g.right(deep, t, u, ts, s, k, o, g))), g.obj(deep, t, u, ts, s, k, o, g)),
-    Q.quiet.odd(Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), os, s, k, g.out(deep, t, u, ts, s, k, o, g)))
+  Sz.bool(Lk.Home.keeps(Nt.Home.def{s, k}, o), a => @e: {Bool.or(a, En.Homes.are_in(os, Nt.Home.def{s, k})) == True{} : Bool} -> {a == True{} : Bool}, e => {==}, e => Equal.trans(Bool, False{}, En.Homes.are_in(os, Nt.Home.def{s, k}), True{}, Equal.sym(Bool, En.Homes.are_in(os, Nt.Home.def{s, k}), False{}, Q.quiet.odd(Tn.Turn.edits(t), Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), os, s, k, g.out(deep, t, u, ts, s, k, o, g))), e))(odd.at(Tn.Turns.homes(Con{t, Con{u, ts}}), os, Nt.Home.def{s, k}, o, {\{Tuple: _ => a2 => a2; \{}} : @c2: Tn.Chosen(t, Con{u, ts}) -> Tn.Odd(Tn.Turns.homes(Con{t, Con{u, ts}}), Tn.Turn.odd(t))}(Gd.right.chosen(t, Con{u, ts}, g.right(deep, t, u, ts, s, k, o, g))), g.obj(deep, t, u, ts, s, k, o, g)))
 
 # The numbers in its code
 # -----------------------
@@ -291,23 +189,9 @@ def tab.homes(s: Nt.Side, o: Ob.Obj, +p: Ob.Place, +hh: U32, +nm: Name(), at: {P
       P.homes.keep(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(s, ts, Nil{})), Nt.Home.def{s, nm},
         P.homes.keep(vs, Nt.Side.value{}, Ob.Table.homes(s, ts, Nil{}), Nt.Home.def{s, nm}, P.homes.at(p, ts, s, Nil{}, hh, nm, at)))
 
-# hd: whether the function v of the home at the place p is hidden
-def near.if(hd: Bool, +j: Nt.Home, +v: Nat, +us: Tn.Users(), +s: Nt.Side, +k: Name(), eh: {Lk.Home.hides(j, v) == hd : Bool}, own: Yes(Lk.Home.hides(j, v)) -> Yes(En.Home.is_eq(j, Nt.Home.def{s, k})), has: Yes(En.Names.has(En.Home.users(j, us), k))) ->
-  Yes(Bool.or(En.Home.is_eq(j, Nt.Home.def{s, k}), Bool.and(Bool.not(hd), En.Names.has(En.Home.users(j, us), k)))):
-  match hd:
-    case True{}:
-      St.or.l(En.Home.is_eq(j, Nt.Home.def{s, k}), False{}, own(eh))
-    case False{}:
-      St.or.r(En.Home.is_eq(j, Nt.Home.def{s, k}), En.Names.has(En.Home.users(j, us), k), has)
-
 # whether the code can name the function w at the place p
 def May(+s2: Nt.Side, +w: Nat, +p: Ob.Place, +s: Nt.Side, +k: Name(), +o: Ob.Obj) -> Data:
   Yes(Lk.Place.may(s2, w, p, Lk.Home.place(Nt.Home.def{s, k}, Lk.Obj.tables(o))))
-
-def near(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +s2: Nt.Side, +nm: Name(), +p: Ob.Place, +hh: U32, +at: {P.At(p, Tab(s2, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>},
-  +v: Nat, +w: Nat, +key: {One.Key(v) == One.Key(w) : U32}, +low: Ol.Fits(v), +may: May(s2, w, p, s, k, o)) -> Yes(Q.Near(Nt.Home.def{s2, nm}, v, Tn.Turn.users(t), s, k)):
-  near.if(Lk.Home.hides(Nt.Home.def{s2, nm}, v), Nt.Home.def{s2, nm}, v, Tn.Turn.users(t), s, k, {==}, hd => own.at(s2, v, w, o, s, k, nm, p, hh, key, low, at, hd, may),
-    uses.at(Ob.Obj.homes(o, Nil{}), k, Tn.Turn.users(t), Nt.Home.def{s2, nm}, g.uses(deep, t, u, ts, s, k, o, g), tab.homes(s2, o, p, hh, nm, at)))
 
 # the number of the function v of the home there has not changed
 def num.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +j: Nt.Home, +d: Ol.Def(j), +v: Nat, +low: Ol.Fits(v), +n: Yes(Q.Near(j, v, Tn.Turn.users(t), s, k))) ->
@@ -331,22 +215,8 @@ def fns.none(+ms: Me.Members(), +s: Nt.Side, +hh: U32, +nm: Name(), +w: Nat, a: 
   {==}
 
 def fns.num(+ms: Me.Members(), +s: Nt.Side, +nm: Name(), +w: Nat) -> {Fns(ms, s, Nm.Name.hash(nm), nm, w) == Me.Num(ms, Nt.Home.def{s, nm}, w) : U32}:
-  %Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), Nm.Name.hash(nm), Nm.Name.hash(nm), nm), Lk.Homes.get(Lk.Member, Nt.Home.def{s, nm}, ms), mem.is(s, nm, ms)) : {Ob.Fns.at(Lk.Member.fns(_), w) == Me.Num(ms, Nt.Home.def{s, nm}, w) : U32}
+  %Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, ms), Nm.Name.hash(nm), Nm.Name.hash(nm), nm), Lk.Homes.get(Lk.Member, Nt.Home.def{s, nm}, ms), {\{Nt.Side.call: \{Lk.Homes: +cs => _ => _ => Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, nm, cs), Nm.Trie.find(Lk.Member, cs, Nm.Name.hash(nm), Nm.Name.hash(nm), nm), Np.get.find(Lk.Member, nm, cs)); \{}}; \{Nt.Side.value: \{Lk.Homes: _ => +vs => _ => Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, nm, vs), Nm.Trie.find(Lk.Member, vs, Nm.Name.hash(nm), Nm.Name.hash(nm), nm), Np.get.find(Lk.Member, nm, vs)); \{}}; \{Nt.Side.tree: \{Lk.Homes: _ => _ => +ts => Equal.sym(Maybe<&2, Lk.Member>, Nm.Trie.get(Lk.Member, nm, ts), Nm.Trie.find(Lk.Member, ts, Nm.Name.hash(nm), Nm.Name.hash(nm), nm), Np.get.find(Lk.Member, nm, ts)); \{}}; \{}}}} : @s2: Nt.Side -> @ms2: Me.Members() -> {Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s2, ms2), Nm.Name.hash(nm), Nm.Name.hash(nm), nm) == Lk.Homes.get(Lk.Member, Nt.Home.def{s2, nm}, ms2) : Maybe<&2, Lk.Member>}}(s, ms)) : {Ob.Fns.at(Lk.Member.fns(_), w) == Me.Num(ms, Nt.Home.def{s, nm}, w) : U32}
   {==}
-
-def nums.all(+m: Me.Members(), +n: Me.Members(), +j: Nt.Home, +w: Nat, h: @+v: Nat -> {Nu.fits(32n, 1n+v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, j, v) == Me.Num(n, j, v) : U32}) -> {Me.Num(m, j, w) == Me.Num(n, j, w) : U32}:
-  keyed(Lk.Member.fns(Lk.Homes.get(Lk.Member, j, m)), Lk.Member.fns(Lk.Homes.get(Lk.Member, j, n)), w, h)
-
-# b: whether the hash is that of the name
-def fns.if(b: Bool, +m: Me.Members(), +n: Me.Members(), +s: Nt.Side, +hh: U32, +nm: Name(), +w: Nat, am: Tr.All(m), an: Tr.All(n), +eb: {U32.is_eq(hh, Nm.Name.hash(nm)) == b : Bool},
-  h: @+v: Nat -> {Nu.fits(32n, 1n+v) == True{} : Bool} -> {One.Key(v) == One.Key(w) : U32} -> {Me.Num(m, Nt.Home.def{s, nm}, v) == Me.Num(n, Nt.Home.def{s, nm}, v) : U32}) -> {Fns(m, s, hh, nm, w) == Fns(n, s, hh, nm, w) : U32}:
-  match b:
-    case True{}:
-      %Equal.sym(U32, hh, Nm.Name.hash(nm), L.u32.is(hh, Nm.Name.hash(nm), eb)) : {Fns(m, s, _, nm, w) == Fns(n, s, _, nm, w) : U32}
-      Equal.trans(U32, Fns(m, s, Nm.Name.hash(nm), nm, w), Me.Num(m, Nt.Home.def{s, nm}, w), Fns(n, s, Nm.Name.hash(nm), nm, w), fns.num(m, s, nm, w),
-        Equal.trans(U32, Me.Num(m, Nt.Home.def{s, nm}, w), Me.Num(n, Nt.Home.def{s, nm}, w), Fns(n, s, Nm.Name.hash(nm), nm, w), nums.all(m, n, Nt.Home.def{s, nm}, w, h), Equal.sym(U32, Fns(n, s, Nm.Name.hash(nm), nm, w), Me.Num(n, Nt.Home.def{s, nm}, w), fns.num(n, s, nm, w))))
-    case False{}:
-      Equal.trans(U32, Fns(m, s, hh, nm, w), 0, Fns(n, s, hh, nm, w), fns.none(m, s, hh, nm, w, am, eb), Equal.sym(U32, Fns(n, s, hh, nm, w), 0, fns.none(n, s, hh, nm, w, an, eb)))
 
 # what is at the place: x
 def spot.same(x: Maybe<&2, P.Spot>, +m: Me.Members(), +n: Me.Members(), +s: Nt.Side, +w: Nat, am: Tr.All(m), an: Tr.All(n),
@@ -356,11 +226,7 @@ def spot.same(x: Maybe<&2, P.Spot>, +m: Me.Members(), +n: Me.Members(), +s: Nt.S
     case None{}:
       {==}
     case Some{P.Spot{+hh, +nm}}:
-      fns.if(U32.is_eq(hh, Nm.Name.hash(nm)), m, n, s, hh, nm, w, am, an, {==}, h(hh, nm, {==}))
-
-def place.num(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +s2: Nt.Side, +nm: Name(), +p: Ob.Place, +hh: U32, +at: {P.At(p, Tab(s2, o)) == Some{P.Spot{hh, nm}} : Maybe<&2, P.Spot>},
-  +v: Nat, +w: Nat, +low: Ol.Fits(v), +key: {One.Key(v) == One.Key(w) : U32}, +may: May(s2, w, p, s, k, o)) -> {Me.Num(Lk.Linked.members(Now(t, u, ts)), Nt.Home.def{s2, nm}, v) == Me.Num(Lk.Linked.members(Old(u, ts)), Nt.Home.def{s2, nm}, v) : U32}:
-  num.same(deep, t, u, ts, s, k, o, g, Nt.Home.def{s2, nm}, {==}, v, low, near(deep, t, u, ts, s, k, o, g, s2, nm, p, hh, at, v, w, key, low, may))
+      Sz.bool.of(U32.is_eq(hh, Nm.Name.hash(nm)), b => {Fns(m, s, hh, nm, w) == Fns(n, s, hh, nm, w) : U32}, +eb => (%Equal.sym(U32, hh, Nm.Name.hash(nm), L.u32.is(hh, Nm.Name.hash(nm), eb)) : {Fns(m, s, _, nm, w) == Fns(n, s, _, nm, w) : U32}; Equal.trans(U32, Fns(m, s, Nm.Name.hash(nm), nm, w), Me.Num(m, Nt.Home.def{s, nm}, w), Fns(n, s, Nm.Name.hash(nm), nm, w), fns.num(m, s, nm, w), Equal.trans(U32, Me.Num(m, Nt.Home.def{s, nm}, w), Me.Num(n, Nt.Home.def{s, nm}, w), Fns(n, s, Nm.Name.hash(nm), nm, w), keyed(Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, nm}, m)), Lk.Member.fns(Lk.Homes.get(Lk.Member, Nt.Home.def{s, nm}, n)), w, h(hh, nm, {==})), Equal.sym(U32, Fns(n, s, Nm.Name.hash(nm), nm, w), Me.Num(n, Nt.Home.def{s, nm}, w), fns.num(n, s, nm, w))))), +eb => Equal.trans(U32, Fns(m, s, hh, nm, w), 0, Fns(n, s, hh, nm, w), fns.none(m, s, hh, nm, w, am, eb), Equal.sym(U32, Fns(n, s, hh, nm, w), 0, fns.none(n, s, hh, nm, w, an, eb))))
 
 # FACT: the number that the linker writes for a function of the code is the same
 def fn.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +s2: Nt.Side, +p: Ob.Place, +w: Nat, +may: May(s2, w, p, s, k, o)) ->
@@ -370,7 +236,7 @@ def fn.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, 
   Equal.trans(U32, Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Now(t, u, ts))), Ob.Fns.at(P.Fns.of(P.At(p, Tab(s2, o)), Mems(s2, Now(t, u, ts))), w), Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Old(u, ts))), fn.is(s2, p, w, o, Now(t, u, ts)),
     Equal.trans(U32, Ob.Fns.at(P.Fns.of(P.At(p, Tab(s2, o)), Mems(s2, Now(t, u, ts))), w), Ob.Fns.at(P.Fns.of(P.At(p, Tab(s2, o)), Mems(s2, Old(u, ts))), w), Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Old(u, ts))),
       spot.same(P.At(p, Tab(s2, o)), Lk.Linked.members(Now(t, u, ts)), Lk.Linked.members(Old(u, ts)), s2, w, Tr.turns(Con{t, Con{u, ts}}), Tr.turns(Con{u, ts}),
-        hh => nm => at => v => low => key => place.num(deep, t, u, ts, s, k, o, g, s2, nm, p, hh, at, v, w, low, key, may)),
+        +hh => +nm => +at => +v => +low => key => num.same(deep, t, u, ts, s, k, o, g, Nt.Home.def{s2, nm}, {==}, v, low, Sz.bool.of(Lk.Home.hides(Nt.Home.def{s2, nm}, v), hd2 => Yes(Bool.or(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k}), Bool.and(Bool.not(hd2), En.Names.has(En.Home.users(Nt.Home.def{s2, nm}, Tn.Turn.users(t)), k)))), eh => St.or.l(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k}), False{}, own.at(s2, v, w, o, s, k, nm, p, hh, key, low, at, eh, may)), eh => St.or.r(En.Home.is_eq(Nt.Home.def{s2, nm}, Nt.Home.def{s, k}), En.Names.has(En.Home.users(Nt.Home.def{s2, nm}, Tn.Turn.users(t)), k), uses.at(Ob.Obj.homes(o, Nil{}), k, Tn.Turn.users(t), Nt.Home.def{s2, nm}, used.at(Tn.Turns.homes(Con{t, Con{u, ts}}), Tn.Turn.users(t), Nt.Home.def{s, k}, o, {\{Tuple: a => _ => a; \{}} : @c2: Tn.Chosen(t, Con{u, ts}) -> Tn.Used(Tn.Turns.homes(Con{t, Con{u, ts}}), Tn.Turn.users(t))}(Gd.right.chosen(t, Con{u, ts}, g.right(deep, t, u, ts, s, k, o, g))), g.obj(deep, t, u, ts, s, k, o, g)), tab.homes(s2, o, p, hh, nm, at)))))),
       Equal.sym(U32, Ob.Rows.fn(s2, p, w, Lk.Linked.rows(o, Old(u, ts))), Ob.Fns.at(P.Fns.of(P.At(p, Tab(s2, o)), Mems(s2, Old(u, ts))), w), fn.is(s2, p, w, o, Old(u, ts)))))
 
 # The labels in its code
@@ -382,10 +248,6 @@ def Ops(+t: Tn.Turn, +ts: Tn.Turns()) -> L.Ops():
 
 def alone.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Linked.labels(La.Alone(t, ts)) == L.Run(Ops(t, ts)) : Lk.Labels}:
   Fi.first.labels(Tn.Turn.runtime(t), Tn.Turns.homes(Con{t, ts}))
-
-def ops.at(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +x: U32) -> {Lk.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), x) == Lk.Labels.at(L.Run(Ops(t, ts)), x) : L.Uses()}:
-  %alone.is(t, ts) : {Lk.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), x) == Lk.Labels.at(_, x) : L.Uses()}
-  La.the_turns_labels(t, ts, c, x)
 
 def ops.others(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts)) -> {Labels(Tn.Turns.linked(Con{t, ts})) == Lk.Labels.others(L.Run(Ops(t, ts))) : L.Names()}:
   %alone.is(t, ts) : {Labels(Tn.Turns.linked(Con{t, ts})) == Lk.Labels.others(_) : L.Names()}
@@ -399,37 +261,19 @@ def number.by(+a: Lk.Labels, +b: Lk.Labels, +h: U32, +k: Name(), e: {Lk.Labels.a
      Equal.sym(U32, Lk.Label.number(h, k, b), Ql.Number(Lk.Uses.is_first(Lk.Labels.at(b, c), k), c, Lk.Labels.others(b), k), Ql.number.is(h, k, b))))
 
 def ops.number(+t: Tn.Turn, +ts: Tn.Turns(), +c: La.Comes(t, ts), +h: U32, +k: Name()) -> {Lk.Label.number(h, k, Lk.Linked.labels(Tn.Turns.linked(Con{t, ts}))) == Lk.Label.number(h, k, L.Run(Ops(t, ts))) : U32}:
-  number.by(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), L.Run(Ops(t, ts)), h, k, ops.at(t, ts, c, Lk.Label.cell(h)), ops.others(t, ts, c))
-
-# a label of an object is in use
-def users.if(c: Cmp, +k: Name(), +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()},
-  +n: Yes(Nat.is_lt(0n, Al.Uses(o, k))), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Yes(Nat.is_lt(0n, Al.Users(rest, k)))) -> Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))):
-  match c:
-    case LT{}:
-      K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))), o, e)
-    case EQ{}:
-      P.some.l(Al.Uses(q, k), Al.Users(rest, k), (%Equal.sym(Ob.Obj, q, o, K.some.inj(Ob.Obj, q, o, e)) : Yes(Nat.is_lt(0n, Al.Uses(_, k))); n))
-    case GT{}:
-      P.some.r(Al.Uses(q, k), Al.Users(rest, k), ih(e))
+  number.by(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), L.Run(Ops(t, ts)), h, k, (%alone.is(t, ts) : {Lk.Labels.at(Lk.Linked.labels(Tn.Turns.linked(Con{t, ts})), Lk.Label.cell(h)) == Lk.Labels.at(_, Lk.Label.cell(h)) : L.Uses()}; La.the_turns_labels(t, ts, c, Lk.Label.cell(h))), ops.others(t, ts, c))
 
 def users.at(g: G.Reg(), +k: Name(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(g, h) == Some{o} : G.Obj()}, +n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Yes(Nat.is_lt(0n, Al.Users(g, k))):
   match g:
     case Nil{}:
       K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, 0n)), o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
-      users.if(Lk.Home.cmp(h, i), k, h, i, q, o, rest, e, n, x => users.at(rest, k, h, o, x, n))
-
-def used.of(n: Nat, +os: L.Ops(), +k: Name(), e: {L.Look(Lk.Labels.at(L.Run(os), L.Cell(k)), k) == L.Seen(k, n) : Maybe<&2, Lk.Use>}, h: Yes(Nat.is_lt(0n, n))) -> Ql.Used(os, k):
-  match n:
-    case 0n:
-      K.ff(Ql.Used(os, k), h)
-    case 1n++m:
-      (Lk.Use{k, 1n+m}, e)
+      Sz.cmp(Lk.Home.cmp(h, i), c => @e2: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()} -> Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))), e2 => K.none.some(Ob.Obj, Yes(Nat.is_lt(0n, Nat.add(Al.Uses(q, k), Al.Users(rest, k)))), o, e2), e2 => P.some.l(Al.Uses(q, k), Al.Users(rest, k), (%Equal.sym(Ob.Obj, q, o, K.some.inj(Ob.Obj, q, o, e2)) : Yes(Nat.is_lt(0n, Al.Uses(_, k))); n)), e2 => P.some.r(Al.Uses(q, k), Al.Users(rest, k), users.at(rest, k, h, o, e2, n)))(e)
 
 def ops.used(+t: Tn.Turn, +ts: Tn.Turns(), +h: Nt.Home, +o: Ob.Obj, +k: Name(), e: {G.Get(Tn.Turns.homes(Con{t, ts}), h) == Some{o} : G.Obj()}, n: Yes(Nat.is_lt(0n, Al.Uses(o, k)))) -> Ql.Used(Ops(t, ts), k):
   +g = Tn.Turns.homes(Con{t, ts})
   +os = Ops(t, ts)
-  used.of(L.Count(os, k), os, k, L.at.find(os, k), (%Equal.sym(Nat, L.Count(os, k), Nat.add(Al.Uses(Tn.Turn.runtime(t), k), Al.Users(g, k)), Al.program.users(Tn.Turn.runtime(t), g, k)) : Yes(Nat.is_lt(0n, _)); P.some.r(Al.Uses(Tn.Turn.runtime(t), k), Al.Users(g, k), users.at(g, k, h, o, e, n))))
+  Sz.nat(L.Count(os, k), n2 => @e2: {L.Look(Lk.Labels.at(L.Run(os), L.Cell(k)), k) == L.Seen(k, n2) : Maybe<&2, Lk.Use>} -> @h2: Yes(Nat.is_lt(0n, n2)) -> Ql.Used(os, k), e2 => h2 => K.ff(Ql.Used(os, k), h2), +m => e2 => h2 => (Lk.Use{k, 1n+m}, e2))(L.at.find(os, k))((%Equal.sym(Nat, L.Count(os, k), Nat.add(Al.Uses(Tn.Turn.runtime(t), k), Al.Users(g, k)), Al.program.users(Tn.Turn.runtime(t), g, k)) : Yes(Nat.is_lt(0n, _)); P.some.r(Al.Uses(Tn.Turn.runtime(t), k), Al.Users(g, k), users.at(g, k, h, o, e, n))))
 
 # FACT: the home had this object before the turn
 def g.old(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {G.Get(Tn.Turns.homes(Con{u, ts}), Nt.Home.def{s, k}) == Some{o} : G.Obj()}:
@@ -439,29 +283,10 @@ def g.old(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k
   Equal.trans(G.Obj(), G.Get(g1, h), G.After(es, h, G.Get(g1, h)), Some{o}, Equal.sym(G.Obj(), G.After(es, h, G.Get(g1, h)), G.Get(g1, h), E.after.quiet(es, h, G.Get(g1, h), Q.quiet.edit(es, Qn.Puts(deep, t, Con{u, ts}), Tn.Turn.users(t), Tn.Turn.odd(t), s, k, g.out(deep, t, u, ts, s, k, o, g)))),
     (%G.edits.get(es, g1, h, Th.turns.is(Con{u, ts})) : {_ == Some{o} : G.Obj()}; g.obj(deep, t, u, ts, s, k, o, g)))
 
-def runs.others(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o)) -> {Lk.Labels.others(L.Run(Ops(t, Con{u, ts}))) == Lk.Labels.others(L.Run(Ops(u, ts))) : L.Names()}:
-  +r = g.right(deep, t, u, ts, s, k, o, g)
-  Equal.trans(L.Names(), Lk.Labels.others(L.Run(Ops(t, Con{u, ts}))), Labels(Now(t, u, ts)), Lk.Labels.others(L.Run(Ops(u, ts))), Equal.sym(L.Names(), Labels(Now(t, u, ts)), Lk.Labels.others(L.Run(Ops(t, Con{u, ts}))), ops.others(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r))),
-    Equal.trans(L.Names(), Labels(Now(t, u, ts)), Labels(Old(u, ts)), Lk.Labels.others(L.Run(Ops(u, ts))), g.labels(deep, t, u, ts, s, k, o, g), ops.others(u, ts, Gd.comes(u, ts, Gd.right.before(t, Con{u, ts}, r)))))
-
-# x: what is at the place p of the labels
-def label.same(x: Maybe<&2, P.Spot>, +deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +p: Ob.Place, +e: {P.At(p, Lk.Obj.labels(o)) == x : Maybe<&2, P.Spot>}) ->
-  {P.Kind.of(x, Lk.Linked.labels(Now(t, u, ts))) == P.Kind.of(x, Lk.Linked.labels(Old(u, ts))) : U32}:
-  match x:
-    case None{}:
-      {==}
-    case Some{P.Spot{+hh, +nm}}:
-      +r = g.right(deep, t, u, ts, s, k, o, g)
-      +n = {P.nodes.at(p, Lk.Obj.labels(o), hh, nm, e) : Yes(Nat.is_lt(0n, Al.Uses(o, nm)))}
-      Equal.trans(U32, Lk.Label.number(hh, nm, Lk.Linked.labels(Now(t, u, ts))), Lk.Label.number(hh, nm, L.Run(Ops(t, Con{u, ts}))), Lk.Label.number(hh, nm, Lk.Linked.labels(Old(u, ts))), ops.number(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r), hh, nm),
-        Equal.trans(U32, Lk.Label.number(hh, nm, L.Run(Ops(t, Con{u, ts}))), Lk.Label.number(hh, nm, L.Run(Ops(u, ts))), Lk.Label.number(hh, nm, Lk.Linked.labels(Old(u, ts))),
-          Ql.number.same(Ops(t, Con{u, ts}), Ops(u, ts), hh, nm, runs.others(deep, t, u, ts, s, k, o, g), ops.used(t, Con{u, ts}, Nt.Home.def{s, k}, o, nm, g.obj(deep, t, u, ts, s, k, o, g), n), ops.used(u, ts, Nt.Home.def{s, k}, o, nm, g.old(deep, t, u, ts, s, k, o, g), n)),
-          Equal.sym(U32, Lk.Label.number(hh, nm, Lk.Linked.labels(Old(u, ts))), Lk.Label.number(hh, nm, L.Run(Ops(u, ts))), ops.number(u, ts, Gd.comes(u, ts, Gd.right.before(t, Con{u, ts}, r)), hh, nm))))
-
 # FACT: the number that the linker writes for a label of the code is the same
 def kind.same(+deep: Nat, +t: Tn.Turn, +u: Tn.Turn, +ts: Tn.Turns(), +s: Nt.Side, +k: Name(), +o: Ob.Obj, +g: Given(deep, t, u, ts, s, k, o), +p: Ob.Place) -> {Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))) == Ob.Rows.kind(p, Lk.Linked.rows(o, Old(u, ts))) : U32}:
   Equal.trans(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, Now(t, u, ts))), P.Kind.of(P.At(p, Lk.Obj.labels(o)), Lk.Linked.labels(Now(t, u, ts))), Ob.Rows.kind(p, Lk.Linked.rows(o, Old(u, ts))), kind.is(p, o, Now(t, u, ts)),
-    Equal.trans(U32, P.Kind.of(P.At(p, Lk.Obj.labels(o)), Lk.Linked.labels(Now(t, u, ts))), P.Kind.of(P.At(p, Lk.Obj.labels(o)), Lk.Linked.labels(Old(u, ts))), Ob.Rows.kind(p, Lk.Linked.rows(o, Old(u, ts))), label.same(P.At(p, Lk.Obj.labels(o)), deep, t, u, ts, s, k, o, g, p, {==}),
+    Equal.trans(U32, P.Kind.of(P.At(p, Lk.Obj.labels(o)), Lk.Linked.labels(Now(t, u, ts))), P.Kind.of(P.At(p, Lk.Obj.labels(o)), Lk.Linked.labels(Old(u, ts))), Ob.Rows.kind(p, Lk.Linked.rows(o, Old(u, ts))), {\{None: +e2 => {==}; \{Some: \{P.Spot: +hh => +nm => +e2 => (+r = g.right(deep, t, u, ts, s, k, o, g); +n = {P.nodes.at(p, Lk.Obj.labels(o), hh, nm, e2) : Yes(Nat.is_lt(0n, Al.Uses(o, nm)))}; Equal.trans(U32, Lk.Label.number(hh, nm, Lk.Linked.labels(Now(t, u, ts))), Lk.Label.number(hh, nm, L.Run(Ops(t, Con{u, ts}))), Lk.Label.number(hh, nm, Lk.Linked.labels(Old(u, ts))), ops.number(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r), hh, nm), Equal.trans(U32, Lk.Label.number(hh, nm, L.Run(Ops(t, Con{u, ts}))), Lk.Label.number(hh, nm, L.Run(Ops(u, ts))), Lk.Label.number(hh, nm, Lk.Linked.labels(Old(u, ts))), Ql.number.same(Ops(t, Con{u, ts}), Ops(u, ts), hh, nm, (+r2 = g.right(deep, t, u, ts, s, k, o, g); Equal.trans(L.Names(), Lk.Labels.others(L.Run(Ops(t, Con{u, ts}))), Labels(Now(t, u, ts)), Lk.Labels.others(L.Run(Ops(u, ts))), Equal.sym(L.Names(), Labels(Now(t, u, ts)), Lk.Labels.others(L.Run(Ops(t, Con{u, ts}))), ops.others(t, Con{u, ts}, Gd.comes(t, Con{u, ts}, r2))), Equal.trans(L.Names(), Labels(Now(t, u, ts)), Labels(Old(u, ts)), Lk.Labels.others(L.Run(Ops(u, ts))), {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: a => _ => a; \{}}; \{}}; \{}}; \{}}; \{}} : @g2: Given(deep, t, u, ts, s, k, o) -> {Labels(Now(t, u, ts)) == Labels(Old(u, ts)) : L.Names()}}(g), ops.others(u, ts, Gd.comes(u, ts, Gd.right.before(t, Con{u, ts}, r2)))))), ops.used(t, Con{u, ts}, Nt.Home.def{s, k}, o, nm, g.obj(deep, t, u, ts, s, k, o, g), n), ops.used(u, ts, Nt.Home.def{s, k}, o, nm, g.old(deep, t, u, ts, s, k, o, g), n)), Equal.sym(U32, Lk.Label.number(hh, nm, Lk.Linked.labels(Old(u, ts))), Lk.Label.number(hh, nm, L.Run(Ops(u, ts))), ops.number(u, ts, Gd.comes(u, ts, Gd.right.before(t, Con{u, ts}, r)), hh, nm))))); \{}}; \{}}} : @x2: Maybe<&2, P.Spot> -> @+e2: {P.At(p, Lk.Obj.labels(o)) == x2 : Maybe<&2, P.Spot>} -> {P.Kind.of(x2, Lk.Linked.labels(Now(t, u, ts))) == P.Kind.of(x2, Lk.Linked.labels(Old(u, ts))) : U32}}(P.At(p, Lk.Obj.labels(o)), {==}),
       Equal.sym(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, Old(u, ts))), P.Kind.of(P.At(p, Lk.Obj.labels(o)), Lk.Linked.labels(Old(u, ts))), kind.is(p, o, Old(u, ts)))))
 
 # Bytes

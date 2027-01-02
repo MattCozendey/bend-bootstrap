@@ -60,33 +60,6 @@ def quan.eq(a: Bk.Quan, b: Bk.Quan, h: R.True(Nt.Quan.is_eq(a, b))) -> {a == b :
         case Bk.Quan.Q2{}:
           {==}
 
-def mark.eq(a: Dr.Mark, b: Dr.Mark, h: R.True(Dr.Mark.is_eq(a, b))) -> {a == b : Dr.Mark}:
-  match a:
-    case Dr.Mark.one{}:
-      match b:
-        case Dr.Mark.one{}:
-          {==}
-        case Dr.Mark.some{}:
-          Empty.absurd({a == b : Dr.Mark}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Dr.Mark.two{}:
-          Empty.absurd({a == b : Dr.Mark}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Dr.Mark.some{}:
-      match b:
-        case Dr.Mark.one{}:
-          Empty.absurd({a == b : Dr.Mark}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Dr.Mark.some{}:
-          {==}
-        case Dr.Mark.two{}:
-          Empty.absurd({a == b : Dr.Mark}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Dr.Mark.two{}:
-      match b:
-        case Dr.Mark.one{}:
-          Empty.absurd({a == b : Dr.Mark}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Dr.Mark.some{}:
-          Empty.absurd({a == b : Dr.Mark}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Dr.Mark.two{}:
-          {==}
-
 def way.eq(a: Fl.Way, b: Fl.Way, h: R.True(Fl.Way.is_eq(a, b))) -> {a == b : Fl.Way}:
   match a:
     case Fl.Way.run{}:
@@ -228,23 +201,6 @@ def up.eq.g1(
           %{(%Equal.sym(Maybe<&2, Nat>, Some{p}, Some{p1}, up.eq.g1(p, p1, x, hx, h)) : {\{None: Unit; \{Some: f0 => {f0 == p1 : Nat}; \{}}} : Maybe<&2, Nat> -> Type}(_); {==}) : {p == p1 : Nat}} :
             {Some{1n+p} == Some{1n+_} : Maybe<&2, Nat>}
           {==}
-
-def up.eq(a: Maybe<&2, Nat>, b: Maybe<&2, Nat>, h: R.True(Dr.Nat.maybe_eq(a, b))) -> {a == b : Maybe<&2, Nat>}:
-  match a:
-    case None{}:
-      match b:
-        case None{}:
-          {==}
-        case Some{value}:
-          Empty.absurd({a == Some{value} : Maybe<&2, Nat>}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-    case Some{value}:
-      match b:
-        case None{}:
-          Empty.absurd({Some{value} == b : Maybe<&2, Nat>}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case Some{value1}:
-          +value = value
-          +value1 = value1
-          up.eq.g1(value, value1, Nat.cmp(value, value1), {==}, h)
 
 def at.eq(a: Maybe<&2, Fl.Atom>, b: Maybe<&2, Fl.Atom>, +h: R.True(Dr.Atom.at_eq(a, b))) -> {a == b : Maybe<&2, Fl.Atom>}:
   match a b:
@@ -2077,7 +2033,7 @@ def ent.eq(a: Dr.Ent, b: Dr.Ent, +h: R.True(Dr.Ent.is_eq(a, b))) -> {a == b : Dr
       +h3 = Q.all.r(Dr.Nat.maybe_eq(xu, yu), u => Dr.Node.is_eq(xn, yn), h2)
       %sort.eq(xs, ys, Q.all.l(Dr.Sort.is_eq(xs, ys), u => Dr.Bool.all(Dr.Atom.at_eq(xa, ya), u => Dr.Bool.all(Dr.Nat.maybe_eq(xu, yu), u => Dr.Node.is_eq(xn, yn))), h)) : {a == Dr.Ent{ya, yn, _, yu} : Dr.Ent}
       %at.eq(xa, ya, Q.all.l(Dr.Atom.at_eq(xa, ya), u => Dr.Bool.all(Dr.Nat.maybe_eq(xu, yu), u => Dr.Node.is_eq(xn, yn)), h1)) : {a == Dr.Ent{_, yn, xs, yu} : Dr.Ent}
-      %up.eq(xu, yu, Q.all.l(Dr.Nat.maybe_eq(xu, yu), u => Dr.Node.is_eq(xn, yn), h2)) : {a == Dr.Ent{xa, yn, xs, _} : Dr.Ent}
+      %{\{None: \{None: h4 => {==}; \{Some: value => h4 => Empty.absurd({None{} == Some{value} : Maybe<&2, Nat>}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{}}}; \{Some: value => \{None: h4 => Empty.absurd({Some{value} == None{} : Maybe<&2, Nat>}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Some: value1 => h4 => (+value = value; +value1 = value1; up.eq.g1(value, value1, Nat.cmp(value, value1), {==}, h4)); \{}}}; \{}}} : @a2: Maybe<&2, Nat> -> @b2: Maybe<&2, Nat> -> @h4: R.True(Dr.Nat.maybe_eq(a2, b2)) -> {a2 == b2 : Maybe<&2, Nat>}}(xu, yu, Q.all.l(Dr.Nat.maybe_eq(xu, yu), u => Dr.Node.is_eq(xn, yn), h2)) : {a == Dr.Ent{xa, yn, xs, _} : Dr.Ent}
       %node.eq(xn, yn, h3) : {a == Dr.Ent{xa, _, xs, xu} : Dr.Ent}
       {==}
 
@@ -2133,7 +2089,7 @@ def frs.eq(as: List<&2, Dr.Fr>, bs: List<&2, Dr.Fr>, +h: R.True(Dr.Frs.is_eq(as,
       +h1 = Q.all.r(Dr.Mark.is_eq(xk, yk), u => Dr.Bool.all(Dr.Syms.is_eq(xw, yw), u => Dr.Bool.all(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf))), h)
       +h2 = Q.all.r(Dr.Syms.is_eq(xw, yw), u => Dr.Bool.all(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf)), h1)
       +h3 = Q.all.r(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf), h2)
-      %mark.eq(xk, yk, Q.all.l(Dr.Mark.is_eq(xk, yk), u => Dr.Bool.all(Dr.Syms.is_eq(xw, yw), u => Dr.Bool.all(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf))), h)) : {as == Con{Dr.Fr{yf, yw, _}, yr} : List<&2, Dr.Fr>}
+      %{\{Dr.Mark.one: \{Dr.Mark.one: h4 => {==}; \{Dr.Mark.some: h4 => Empty.absurd({Dr.Mark.one{} == Dr.Mark.some{} : Dr.Mark}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Dr.Mark.two: h4 => Empty.absurd({Dr.Mark.one{} == Dr.Mark.two{} : Dr.Mark}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{}}}}; \{Dr.Mark.some: \{Dr.Mark.one: h4 => Empty.absurd({Dr.Mark.some{} == Dr.Mark.one{} : Dr.Mark}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Dr.Mark.some: h4 => {==}; \{Dr.Mark.two: h4 => Empty.absurd({Dr.Mark.some{} == Dr.Mark.two{} : Dr.Mark}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{}}}}; \{Dr.Mark.two: \{Dr.Mark.one: h4 => Empty.absurd({Dr.Mark.two{} == Dr.Mark.one{} : Dr.Mark}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Dr.Mark.some: h4 => Empty.absurd({Dr.Mark.two{} == Dr.Mark.some{} : Dr.Mark}, {(%h4 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Dr.Mark.two: h4 => {==}; \{}}}}; \{}}}} : @a2: Dr.Mark -> @b2: Dr.Mark -> @h4: R.True(Dr.Mark.is_eq(a2, b2)) -> {a2 == b2 : Dr.Mark}}(xk, yk, Q.all.l(Dr.Mark.is_eq(xk, yk), u => Dr.Bool.all(Dr.Syms.is_eq(xw, yw), u => Dr.Bool.all(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf))), h)) : {as == Con{Dr.Fr{yf, yw, _}, yr} : List<&2, Dr.Fr>}
       %Q.syms.eq(xw, yw, Q.all.l(Dr.Syms.is_eq(xw, yw), u => Dr.Bool.all(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf)), h1)) : {as == Con{Dr.Fr{yf, _, xk}, yr} : List<&2, Dr.Fr>}
       %frs.eq(xr, yr, Q.all.l(Dr.Frs.is_eq(xr, yr), u => Dr.Code.is_eq(xf, yf), h2)) : {as == Con{Dr.Fr{yf, xw, xk}, _} : List<&2, Dr.Fr>}
       %code.eq(xf, yf, h3) : {as == Con{Dr.Fr{_, xw, xk}, xr} : List<&2, Dr.Fr>}

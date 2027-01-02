@@ -17,6 +17,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ./table.bend as Tb
 import ./out.bend as Ou
 import ./toks.bend as Tk
+import ../../../../Shared/proofs/split.bend as By
 
 # Tables
 # ------
@@ -30,42 +31,15 @@ def Added.t(a: Ob.Added) -> Tb.Tab():
     case Ob.Added{t, _}:
       t
 
-def is.some(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), e: {Nm.Trie.get(Ob.Place, j, t) == m : Maybe<&2, Ob.Place>}) -> In(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), j):
-  match m:
-    case Some{+p}:
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, t), m, e) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
-      {==}
-    case None{}:
-      +q = Ob.Table.free(t, Nm.Name.hash(j))
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, j, Some{q}, t)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
-      {==}
-
 # a table has the name that one adds
 def add.it(+j: Tb.Key(), +t: Tb.Tab()) -> In(Added.t(Ob.Table.add(j, t)), j):
   %Np.get.find(Ob.Place, j, t) : In(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), j)
-  is.some(Nm.Trie.get(Ob.Place, j, t), j, t, {==})
-
-def set.keep(b: Bool, +j: Tb.Key(), +t: Tb.Tab(), +q: Ob.Place, +k: Tb.Key(), e: {Sd.Name.is_eq(k, j) == b : Bool}, h: In(t, k)) -> In(Nm.Trie.set(Ob.Place, j, Some{q}, t), k):
-  match b:
-    case True{}:
-      %Equal.sym(Tb.Key(), k, j, Np.name.eq(k, j, e)) : In(Nm.Trie.set(Ob.Place, j, Some{q}, t), _)
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, j, Some{q}, t)) : {Maybe.is_some(&2, Ob.Place, _) == b : Bool}
-      {==}
-    case False{}:
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Nm.Trie.get(Ob.Place, k, t), Np.get.other(Ob.Place, k, j, Some{q}, t, e)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
-      h
-
-def add.keep.if(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key(), h: In(t, k)) -> In(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), k):
-  match m:
-    case Some{_}:
-      h
-    case None{}:
-      set.keep(Sd.Name.is_eq(k, j), j, t, Ob.Table.free(t, Nm.Name.hash(j)), k, {==}, h)
+  By.maybe.of(Ob.Place, Nm.Trie.get(Ob.Place, j, t), m => In(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), j), e => (+q = Ob.Table.free(t, Nm.Name.hash(j)); %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, j, Some{q}, t)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}; {==}), +p => e => (%Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, t), Some{p}, e) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}; {==}))
 
 # and those that it had
-def add.keep(+j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key(), h: In(t, k)) -> In(Added.t(Ob.Table.add(j, t)), k):
+def add.keep(+j: Tb.Key(), +t: Tb.Tab(), +k: Tb.Key(), +h: In(t, k)) -> In(Added.t(Ob.Table.add(j, t)), k):
   %Np.get.find(Ob.Place, j, t) : In(Added.t(Ob.Table.add.if(_, Nm.Name.hash(j), j, t)), k)
-  add.keep.if(Nm.Trie.get(Ob.Place, j, t), j, t, k, h)
+  By.maybe(Ob.Place, Nm.Trie.get(Ob.Place, j, t), m => In(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), k), By.bool.of(Sd.Name.is_eq(k, j), b => In(Nm.Trie.set(Ob.Place, j, Some{Ob.Table.free(t, Nm.Name.hash(j))}, t), k), e => (%Equal.sym(Tb.Key(), k, j, Np.name.eq(k, j, e)) : In(Nm.Trie.set(Ob.Place, j, Some{Ob.Table.free(t, Nm.Name.hash(j))}, t), _); %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, Nm.Trie.set(Ob.Place, j, Some{Ob.Table.free(t, Nm.Name.hash(j))}, t)), Some{Ob.Table.free(t, Nm.Name.hash(j))}, Np.get.same(Ob.Place, j, Some{Ob.Table.free(t, Nm.Name.hash(j))}, t)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}; {==}), e => (%Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, j, Some{Ob.Table.free(t, Nm.Name.hash(j))}, t)), Nm.Trie.get(Ob.Place, k, t), Np.get.other(Ob.Place, k, j, Some{Ob.Table.free(t, Nm.Name.hash(j))}, t, e)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}; h)), _ => h)
 
 # Tokens
 # ------
@@ -118,41 +92,21 @@ def out.sleb.go(n: Nat, +hi: U32, +lo: U32, +o: Ob.Out) -> {Ls(Ob.Out.sleb.go(n,
 def out.high(+hi: U32, +o: Ob.Out) -> {Ls(Ob.Out.high(hi, o)) == Ls(o) : Tb.Tab()}:
   Equal.trans(Tb.Tab(), Ls(Ob.Out.high(hi, o)), Ls(Ob.Out.byte(128, o)), Ls(o), out.sleb.go(5n, 0, U32.shrn(hi, 3n), Ob.Out.byte(128, o)), out.byte(128, o))
 
-def out.named(a: Ob.Added, -n: Nat, -w: U32, -ps: List<&2, Ob.Part>, -z: Nat, -cs: Tb.Tab(), -vs: Tb.Tab(), -ts: Tb.Tab(), -f: Ob.Place -> Ob.Part) -> {Ls(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => f(p)), n, w, ps, z)) == Added.t(a) : Tb.Tab()}:
-  match a:
-    case Ob.Added{_, _}:
-      {==}
-
 # a part that names the label k adds it
 def out.label(+k: Tb.Key(), -f: Ob.Place -> Ob.Part, o: Ob.Out) -> {Ls(Ob.Out.label(k, p => f(p), o)) == Added.t(Ob.Table.add(k, Ls(o))) : Tb.Tab()}:
   match o:
     case Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      out.named(Ob.Table.add(k, ls), n, w, ps, z, cs, vs, ts, f)
-
-def out.call(a: Ob.Added, -n: Nat, -w: U32, -ps: List<&2, Ob.Part>, -z: Nat, -ls: Tb.Tab(), -vs: Tb.Tab(), -ts: Tb.Tab(), -f: Ob.Place -> Ob.Part) -> {Ls(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, x, vs, ts}, p => f(p)), n, w, ps, z)) == ls : Tb.Tab()}:
-  match a:
-    case Ob.Added{_, _}:
-      {==}
-
-def out.value(a: Ob.Added, -n: Nat, -w: U32, -ps: List<&2, Ob.Part>, -z: Nat, -ls: Tb.Tab(), -cs: Tb.Tab(), -ts: Tb.Tab(), -f: Ob.Place -> Ob.Part) -> {Ls(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, x, ts}, p => f(p)), n, w, ps, z)) == ls : Tb.Tab()}:
-  match a:
-    case Ob.Added{_, _}:
-      {==}
-
-def out.tree(a: Ob.Added, -n: Nat, -w: U32, -ps: List<&2, Ob.Part>, -z: Nat, -ls: Tb.Tab(), -cs: Tb.Tab(), -vs: Tb.Tab(), -f: Ob.Place -> Ob.Part) -> {Ls(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, vs, x}, p => f(p)), n, w, ps, z)) == ls : Tb.Tab()}:
-  match a:
-    case Ob.Added{_, _}:
-      {==}
+      {\{Ob.Added: _ => _ => {==}; \{}} : @a2: Ob.Added -> {Ls(Ob.Out.part(Ob.Added.named(a2, x => Ob.Tables{x, cs, vs, ts}, p3 => f(p3)), n, w, ps, z)) == Added.t(a2) : Tb.Tab()}}(Ob.Table.add(k, ls))
 
 # one that names a def adds no label
 def out.def(s: Nt.Side, +k: Tb.Key(), -f: Ob.Place -> Ob.Part, o: Ob.Out) -> {Ls(Ob.Out.def(s, k, p => f(p), o)) == Ls(o) : Tb.Tab()}:
   match s o:
     case Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      out.call(Ob.Table.add(k, cs), n, w, ps, z, ls, vs, ts, f)
+      {\{Ob.Added: _ => _ => {==}; \{}} : @a2: Ob.Added -> {Ls(Ob.Out.part(Ob.Added.named(a2, x => Ob.Tables{ls, x, vs, ts}, p3 => f(p3)), n, w, ps, z)) == ls : Tb.Tab()}}(Ob.Table.add(k, cs))
     case Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      out.value(Ob.Table.add(k, vs), n, w, ps, z, ls, cs, ts, f)
+      {\{Ob.Added: _ => _ => {==}; \{}} : @a3: Ob.Added -> {Ls(Ob.Out.part(Ob.Added.named(a3, x3 => Ob.Tables{ls, cs, x3, ts}, p4 => f(p4)), n, w, ps, z)) == ls : Tb.Tab()}}(Ob.Table.add(k, vs))
     case Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      out.tree(Ob.Table.add(k, ts), n, w, ps, z, ls, cs, vs, f)
+      {\{Ob.Added: _ => _ => {==}; \{}} : @a4: Ob.Added -> {Ls(Ob.Out.part(Ob.Added.named(a4, x4 => Ob.Tables{ls, cs, vs, x4}, p5 => f(p5)), n, w, ps, z)) == ls : Tb.Tab()}}(Ob.Table.add(k, ts))
 
 def same(-t: Tb.Tab(), -u: Tb.Tab(), +k: Tb.Key(), e: {u == t : Tb.Tab()}, h: In(t, k)) -> In(u, k):
   %Equal.sym(Tb.Tab(), u, t, e) : In(_, k)
@@ -192,27 +146,6 @@ def Tok.in(t: Tk.Tok, +u: Tb.Tab()) -> Data:
     case _:
       Unit
 
-def tok.it(t: Tk.Tok, +o: Ob.Out) -> Tok.in(t, Ls(Tk.Tok.out(t, o))):
-  match t:
-    case Tk.Tok.byte{_}:
-      Unit{}
-    case Tk.Tok.uleb{_}:
-      Unit{}
-    case Tk.Tok.sleb{_, _}:
-      Unit{}
-    case Tk.Tok.high{_}:
-      Unit{}
-    case Tk.Tok.fn{_, _, _}:
-      Unit{}
-    case Tk.Tok.fn_low{_, _, _}:
-      Unit{}
-    case Tk.Tok.kind{+j}:
-      same(Added.t(Ob.Table.add(j, Ls(o))), Ls(Ob.Out.label(j, p => Ob.Part.kind{p}, o)), j, out.label(j, p => Ob.Part.kind{p}, o), add.it(j, Ls(o)))
-    case Tk.Tok.kind_low{+j}:
-      same(Added.t(Ob.Table.add(j, Ls(o))), Ls(Ob.Out.label(j, p => Ob.Part.kind_low{p}, o)), j, out.label(j, p => Ob.Part.kind_low{p}, o), add.it(j, Ls(o)))
-    case Tk.Tok.ctor{+j, +flags, +lo}:
-      same(Added.t(Ob.Table.add(j, Ls(o))), Ls(Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, o)), j, out.label(j, p => Ob.Part.ctor{p, flags, lo}, o), add.it(j, Ls(o)))
-
 # Lists of tokens
 # ---------------
 
@@ -230,31 +163,9 @@ def Toks.in(ts: List<&2, Tk.Tok>, +u: Tb.Tab()) -> Data:
     case Con{t, rest}:
       K.P2(Tok.in(t, u), Toks.in(rest, u))
 
-# the label of t is still there after the tokens ts
-def tok.later(t: Tk.Tok, +ts: List<&2, Tk.Tok>, +o: Ob.Out, h: Tok.in(t, Ls(o))) -> Tok.in(t, Ls(Tk.Toks.out(ts, o))):
-  match t:
-    case Tk.Tok.byte{_}:
-      Unit{}
-    case Tk.Tok.uleb{_}:
-      Unit{}
-    case Tk.Tok.sleb{_, _}:
-      Unit{}
-    case Tk.Tok.high{_}:
-      Unit{}
-    case Tk.Tok.fn{_, _, _}:
-      Unit{}
-    case Tk.Tok.fn_low{_, _, _}:
-      Unit{}
-    case Tk.Tok.kind{+j}:
-      toks.keep(ts, o, j, h)
-    case Tk.Tok.kind_low{+j}:
-      toks.keep(ts, o, j, h)
-    case Tk.Tok.ctor{+j, _, _}:
-      toks.keep(ts, o, j, h)
-
 def toks.it(ts: List<&2, Tk.Tok>, +o: Ob.Out) -> Toks.in(ts, Ls(Tk.Toks.out(ts, o))):
   match ts:
     case Nil{}:
       Unit{}
     case Con{+t, +rest}:
-      (tok.later(t, rest, Tk.Tok.out(t, o), tok.it(t, o)), toks.it(rest, Tk.Tok.out(t, o)))
+      ({\{Tk.Tok.byte: _ => h2 => Unit{}; \{Tk.Tok.uleb: _ => h2 => Unit{}; \{Tk.Tok.sleb: _ => _ => h2 => Unit{}; \{Tk.Tok.high: _ => h2 => Unit{}; \{Tk.Tok.fn: _ => _ => _ => h2 => Unit{}; \{Tk.Tok.fn_low: _ => _ => _ => h2 => Unit{}; \{Tk.Tok.kind: +j2 => h2 => toks.keep(rest, Tk.Tok.out(t, o), j2, h2); \{Tk.Tok.kind_low: +j2 => h2 => toks.keep(rest, Tk.Tok.out(t, o), j2, h2); \{Tk.Tok.ctor: +j2 => _ => _ => h2 => toks.keep(rest, Tk.Tok.out(t, o), j2, h2); \{}}}}}}}}}} : @t3: Tk.Tok -> @h2: Tok.in(t3, Ls(Tk.Tok.out(t, o))) -> Tok.in(t3, Ls(Tk.Toks.out(rest, Tk.Tok.out(t, o))))}(t, {\{Tk.Tok.byte: _ => Unit{}; \{Tk.Tok.uleb: _ => Unit{}; \{Tk.Tok.sleb: _ => _ => Unit{}; \{Tk.Tok.high: _ => Unit{}; \{Tk.Tok.fn: _ => _ => _ => Unit{}; \{Tk.Tok.fn_low: _ => _ => _ => Unit{}; \{Tk.Tok.kind: +j => same(Added.t(Ob.Table.add(j, Ls(o))), Ls(Ob.Out.label(j, p => Ob.Part.kind{p}, o)), j, out.label(j, p => Ob.Part.kind{p}, o), add.it(j, Ls(o))); \{Tk.Tok.kind_low: +j => same(Added.t(Ob.Table.add(j, Ls(o))), Ls(Ob.Out.label(j, p => Ob.Part.kind_low{p}, o)), j, out.label(j, p => Ob.Part.kind_low{p}, o), add.it(j, Ls(o))); \{Tk.Tok.ctor: +j => +flags => +lo => same(Added.t(Ob.Table.add(j, Ls(o))), Ls(Ob.Out.label(j, p => Ob.Part.ctor{p, flags, lo}, o)), j, out.label(j, p => Ob.Part.ctor{p, flags, lo}, o), add.it(j, Ls(o))); \{}}}}}}}}}} : @t2: Tk.Tok -> Tok.in(t2, Ls(Tk.Tok.out(t2, o)))}(t)), toks.it(rest, Tk.Tok.out(t, o)))

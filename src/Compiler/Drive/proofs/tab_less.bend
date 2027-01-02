@@ -209,18 +209,6 @@ def step2(-F: Cd.Val -> Cd.Val -> Cd.Step, m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd
     case None{} _:
       no.step(StepIs(D.Step.map2(m2, n2, F), s), s, h)
 
-def run(r: Dr.Run, +kd: List<&2, Cd.Def>, +p: D.Rho(), +q: D.Rho(), +l: Less(p, q), +kf: List<&2, Cd.Frame>, -s: Cd.Step, h: StepIs(D.Run.pos(r, kd, p, kf), s)) -> StepIs(D.Run.pos(r, kd, q, kf), s):
-  match r:
-    case Dr.Run.code{c, +e}:
-      step(xs => Cd.Step.next{Cd.State{c, xs, kf}}, D.Syms.den(kd, p, e), D.Syms.den(kd, q, e), s, y => i => syms(kd, p, q, l, e, y, i), h)
-    case Dr.Run.val{+x}:
-      step(v => Cd.Step.ret(v, kf), D.Sym.den(kd, p, x), D.Sym.den(kd, q, x), s, y => i => sym(kd, p, q, l, x, y, i), h)
-    case Dr.Run.app{d, +f, +x}:
-      step2(g => y => Cd.Step.app(kd, d, g, y, kf), D.Sym.den(kd, p, f), D.Sym.den(kd, p, x), D.Sym.den(kd, q, f), D.Sym.den(kd, q, x), s,
-        y => i => sym(kd, p, q, l, f, y, i), y => i => sym(kd, p, q, l, x, y, i), h)
-    case Dr.Run.args{k, +a}:
-      step(xs => Cd.Step.call(Cd.Def.find(kd, k), xs, kf), D.Sym.den(kd, p, a), D.Sym.den(kd, q, a), s, y => i => sym(kd, p, q, l, a, y, i), h)
-
 # what a place on some frames says
 def then.use(m: Maybe<&2, List<&2, Cd.Frame>>, -F: List<&2, Cd.Frame> -> Maybe<&2, Cd.Step>, -s: Cd.Step, -G: Data, h: StepIs(D.Frames.then(m, F), s),
   f: @+gs: List<&2, Cd.Frame> -> FramesAre(m, gs) -> StepIs(F(gs), s) -> G) -> G:
@@ -230,12 +218,8 @@ def then.use(m: Maybe<&2, List<&2, Cd.Frame>>, -F: List<&2, Cd.Frame> -> Maybe<&
     case None{}:
       no.step(G, s, h)
 
-def then.mk(-m: Maybe<&2, List<&2, Cd.Frame>>, -F: List<&2, Cd.Frame> -> Maybe<&2, Cd.Step>, -s: Cd.Step, -gs: List<&2, Cd.Frame>, e: FramesAre(m, gs), h: StepIs(F(gs), s)) -> StepIs(D.Frames.then(m, F), s):
-  %Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, m, Some{gs}, e) : StepIs(D.Frames.then(_, F), s)
-  h
-
 # the same place, with names that stand for more
 def pos(r: Dr.Run, +fs: List<&2, Dr.Fr>, -t: Dr.Tab, -t2: Dr.Tab, -o: Dr.Mode, -o2: Dr.Mode, +kd: List<&2, Cd.Def>, +p: D.Rho(), +q: D.Rho(), +l: Less(p, q), +kf: List<&2, Cd.Frame>, -s: Cd.Step,
   h: StepIs(D.St.pos(Dr.St{r, fs, t, o}, kd, p, kf), s)) -> StepIs(D.St.pos(Dr.St{r, fs, t2, o2}, kd, q, kf), s):
   then.use(D.Frs.den(kd, p, fs, kf), gs => D.Run.pos(r, kd, p, gs), s, StepIs(D.St.pos(Dr.St{r, fs, t2, o2}, kd, q, kf), s), h,
-    gs => e => i => then.mk(D.Frs.den(kd, q, fs, kf), g => D.Run.pos(r, kd, q, g), s, gs, frs(kd, p, q, l, fs, kf, gs, e), run(r, kd, p, q, l, gs, s, i)))
+    +gs => e => i => (%Equal.sym(Maybe<&2, List<&2, Cd.Frame>>, D.Frs.den(kd, q, fs, kf), Some{gs}, frs(kd, p, q, l, fs, kf, gs, e)) : StepIs(D.Frames.then(_, g => D.Run.pos(r, kd, q, g)), s); {\{Dr.Run.code: c => +e2 => h2 => step(xs => Cd.Step.next{Cd.State{c, xs, gs}}, D.Syms.den(kd, p, e2), D.Syms.den(kd, q, e2), s, y => i2 => syms(kd, p, q, l, e2, y, i2), h2); \{Dr.Run.val: +x => h2 => step(v => Cd.Step.ret(v, gs), D.Sym.den(kd, p, x), D.Sym.den(kd, q, x), s, y => i2 => sym(kd, p, q, l, x, y, i2), h2); \{Dr.Run.app: d => +f => +x => h2 => step2(g2 => y => Cd.Step.app(kd, d, g2, y, gs), D.Sym.den(kd, p, f), D.Sym.den(kd, p, x), D.Sym.den(kd, q, f), D.Sym.den(kd, q, x), s, y => i2 => sym(kd, p, q, l, f, y, i2), y => i2 => sym(kd, p, q, l, x, y, i2), h2); \{Dr.Run.args: k => +a => h2 => step(xs => Cd.Step.call(Cd.Def.find(kd, k), xs, gs), D.Sym.den(kd, p, a), D.Sym.den(kd, q, a), s, y => i2 => sym(kd, p, q, l, a, y, i2), h2); \{}}}}} : @r2: Dr.Run -> @h2: StepIs(D.Run.pos(r2, kd, p, gs), s) -> StepIs(D.Run.pos(r2, kd, q, gs), s)}(r, i)))

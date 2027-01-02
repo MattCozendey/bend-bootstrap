@@ -303,15 +303,9 @@ def six.low(h: U32, l: U32) -> {Six(64n, H.W64(h, l)) == Six(64n, H.W64(0, l)) :
     case U32{_} U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, _}}}}}}}}:
       {==}
 
-# the high half does not matter
-def amount.low(+h: U32, +l: U32) -> {In.Int.mod_width(64n, H.W64(h, l)) == In.Int.mod_width(64n, H.W64(0, l)) : Nat}:
-  %Equal.sym(Nat, In.Int.mod_width(64n, H.W64(h, l)), N.to(6n, Six(64n, H.W64(h, l))), six.go(64n, H.W64(h, l))) : {_ == In.Int.mod_width(64n, H.W64(0, l)) : Nat}
-  %Equal.sym(Nat, In.Int.mod_width(64n, H.W64(0, l)), N.to(6n, Six(64n, H.W64(0, l))), six.go(64n, H.W64(0, l))) : {N.to(6n, Six(64n, H.W64(h, l))) == _ : Nat}
-  Equal.cong(Word(6n), Nat, w => N.to(6n, w), Six(64n, H.W64(h, l)), Six(64n, H.W64(0, l)), six.low(h, l))
-
 # by a number k < 64 in the low half
 def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(32n, k) == True{} : Bool}) -> {In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))) == k : Nat}:
-  Equal.trans(Nat, In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))), k, amount.low(h, U32.from_nat(k)),
+  Equal.trans(Nat, In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))), k, (%Equal.sym(Nat, In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), N.to(6n, Six(64n, H.W64(h, U32.from_nat(k)))), six.go(64n, H.W64(h, U32.from_nat(k)))) : {_ == In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))) : Nat}; %Equal.sym(Nat, In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))), N.to(6n, Six(64n, H.W64(0, U32.from_nat(k)))), six.go(64n, H.W64(0, U32.from_nat(k)))) : {N.to(6n, Six(64n, H.W64(h, U32.from_nat(k)))) == _ : Nat}; Equal.cong(Word(6n), Nat, w => N.to(6n, w), Six(64n, H.W64(h, U32.from_nat(k))), Six(64n, H.W64(0, U32.from_nat(k))), six.low(h, U32.from_nat(k)))),
     (%Equal.sym(Word(64n), H.W64(0, U32.from_nat(k)), N.from(64n, k), Q.wide(k, f)) : {In.Int.mod_width(64n, _) == k : Nat};
      Q.amount(k, g, N.fits.more(32n, 32n, k, f))
      : {In.Int.mod_width(64n, H.W64(0, U32.from_nat(k))) == k : Nat}))
@@ -396,11 +390,6 @@ def low.put(n: Nat, -m: Nat, c: Bool, w: Word(Nat.add(n, m))) -> {Sd.Word.low(n,
     case 1n++p WCon{+b, +t}:
       W.con.eq(p, c, Sd.Word.low(p, m, Word.shl.put(Nat.add(p, m), b, t)), Word.shl.put(p, b, Sd.Word.low(p, m, t)), low.put(p, m, b, t))
 
-def low.shl(+w: Word(64n)) -> {H.lo(Word.shl(64n, w)) == U32.shl(H.lo(w)) : U32}:
-  %Equal.sym(Word(64n), Word.shl(64n, w), Word.shl.put(64n, False{}, w), Q.shl.put(64n, w)) : {H.lo(_) == U32.shl(H.lo(w)) : U32}
-  %Equal.sym(Word(32n), Word.shl(32n, Sd.Word.low(32n, 32n, w)), Word.shl.put(32n, False{}, Sd.Word.low(32n, 32n, w)), Q.shl.put(32n, Sd.Word.low(32n, 32n, w))) : {H.lo(Word.shl.put(64n, False{}, w)) == U32{_} : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Sd.Word.low(32n, 32n, Word.shl.put(64n, False{}, w)), Word.shl.put(32n, False{}, Sd.Word.low(32n, 32n, w)), low.put(32n, 32n, False{}, w))
-
 # left by k bits
 def shl.low(k: Nat, +w: Word(64n)) -> {H.lo(Sd.Word.shl_by(64n, k, w)) == U32.shln(H.lo(w), k) : U32}:
   match k:
@@ -408,7 +397,7 @@ def shl.low(k: Nat, +w: Word(64n)) -> {H.lo(Sd.Word.shl_by(64n, k, w)) == U32.sh
       {==}
     case 1n++p:
       %Sh.shln.shl(p, H.lo(w)) : {H.lo(Sd.Word.shl_by(64n, p, Word.shl(64n, w))) == _ : U32}
-      %low.shl(w) : {H.lo(Sd.Word.shl_by(64n, p, Word.shl(64n, w))) == U32.shln(_, p) : U32}
+      %{(%Equal.sym(Word(64n), Word.shl(64n, w), Word.shl.put(64n, False{}, w), Q.shl.put(64n, w)) : {H.lo(_) == U32.shl(H.lo(w)) : U32}; %Equal.sym(Word(32n), Word.shl(32n, Sd.Word.low(32n, 32n, w)), Word.shl.put(32n, False{}, Sd.Word.low(32n, 32n, w)), Q.shl.put(32n, Sd.Word.low(32n, 32n, w))) : {H.lo(Word.shl.put(64n, False{}, w)) == U32{_} : U32}; Equal.cong(Word(32n), U32, x => U32{x}, Sd.Word.low(32n, 32n, Word.shl.put(64n, False{}, w)), Word.shl.put(32n, False{}, Sd.Word.low(32n, 32n, w)), low.put(32n, 32n, False{}, w))) : {H.lo(Word.shl(64n, w)) == U32.shl(H.lo(w)) : U32}} : {H.lo(Sd.Word.shl_by(64n, p, Word.shl(64n, w))) == U32.shln(_, p) : U32}
       shl.low(p, Word.shl(64n, w))
 
 # 32 bits and more leave nothing of 32
@@ -451,11 +440,6 @@ def msb.go.flip(p: Nat, b: Bool, t: Word(p)) -> {Sd.Word.msb(1n+p, Word.xor(1n+p
       Equal.trans(Bool, Sd.Word.msb(2n+q, WCon{Bool.xor(b0, False{}), Word.xor(1n+q, t, Sd.Word.top(1n+q))}), Sd.Word.msb(1n+q, Word.xor(1n+q, t, Sd.Word.top(1n+q))), Bool.not(Sd.Word.msb(1n+q, t)),
         msb.tail(q, Bool.xor(b0, False{}), Word.xor(1n+q, t, Sd.Word.top(1n+q))), msb.go.flip(q, c, u))
 
-def sign.flip(u: U32) -> {H.sign(U32.xor(u, 2147483648)) == Bool.not(H.sign(u)) : Bool}:
-  match u:
-    case U32{WCon{b, t}}:
-      msb.go.flip(31n, b, t)
-
 # a number of 64 bits is not negative
 def is_ge.zero(+h: U32, +l: U32) -> {In.Int.is_ge_s(64n, H.W64(h, l), H.W64(0, 0)) == Bool.not(H.sign(h)) : Bool}:
   %Equal.sym(Word(64n), Word.xor(64n, H.W64(h, l), H.W64(2147483648, 0)), H.W64(U32.xor(h, 2147483648), U32.xor(l, 0)), H.xor(h, l, 2147483648, 0)) :
@@ -463,7 +447,7 @@ def is_ge.zero(+h: U32, +l: U32) -> {In.Int.is_ge_s(64n, H.W64(h, l), H.W64(0, 0
   %Equal.sym(Bool, In.Int.is_ge_u(64n, H.W64(U32.xor(h, 2147483648), U32.xor(l, 0)), H.W64(2147483648, 0)), U32.is_ge(U32.xor(h, 2147483648), 2147483648), H.is_ge.hi(U32.xor(h, 2147483648), U32.xor(l, 0), 2147483648)) :
     {_ == Bool.not(H.sign(h)) : Bool}
   %U321.sign.ge(U32.xor(h, 2147483648)) : {_ == Bool.not(H.sign(h)) : Bool}
-  sign.flip(h)
+  {\{U32: \{WCon: b => t => msb.go.flip(31n, b, t); \{}}; \{}} : @u2: U32 -> {H.sign(U32.xor(u2, 2147483648)) == Bool.not(H.sign(u2)) : Bool}}(h)
 
 def less.same(n: Nat, w: Word(n), k: Bool) -> {Word.adc(n, w, w, True{}, k) == Bool.pick(Word(n), k, Word.zero(n), W.ones(n)) : Word(n)}:
   match n w k:

@@ -42,15 +42,6 @@ import ./run_step_bind.bend as Bi
 def Then(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -go: Fl.Atom -> Nat -> Fl.Code, -v: Cd.Val) -> Type:
   @+env2: Fl.Val -> @+a: Fl.Atom -> @+m: Nat -> @+mo: Tk.More(env, env2) -> @+l: {Fl.Val.length(env2) == m : Nat} -> @+i: R.Atom.is(R.Cx.env(x), env2, a, v) -> N.Runs(p, x, n, q, Fl.State{go(a)(m), env2, fs})
 
-# a number, or else the pairs
-def number.or(m: Maybe<&2, Fl.Val>, +v: Cd.Val, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, -fs: List<&2, Fl.Frame>, +n1: Nat, +l: {Fl.Val.length(env) == n1 : Nat}, -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code,
-  i: Nl.Lit.is(m, False{}, R.Cx.defs(x), v), k: Then(p, x, n, q, env, fs, go, v), f: @k: Then(p, x, n, q, env, fs, go, v) -> N.Runs(p, x, n, q, Fl.State{rest(go), env, fs})) -> N.Runs(p, x, n, q, Fl.State{Fa.Lit.or(m, n1, go, rest), env, fs}):
-  match m:
-    case Some{+w}:
-      k(env)(Fl.Atom.imm{w})(n1)(Tk.more.refl(env))(l)(V.val.imm(R.Cx.env(x), w, v, i))
-    case None{}:
-      f(k)
-
 # the pair of the constants at the atoms a and b
 def pair.next(+q0: Bk.Quan, +y: Cd.Val, +z: Cd.Val, +a: Fl.Atom, +b: Fl.Atom, -p: Fs.Prog, +x: R.Cx, -n: Nat, -q: Nat, +env: Fl.Val, -fs: List<&2, Fl.Frame>, -go: Fl.Atom -> Nat -> Fl.Code, k: Then(p, x, n, q, env, fs, go, Cd.Val.tup{q0, y, z}), +ty: Bi.IsTerm(y), +tz: Bi.IsTerm(z),
   +env3: Fl.Val, +n3: Nat, +mo: Tk.More(env, env3), +l: {Fl.Val.length(env3) == n3 : Nat}, +u: Fl.Val, +v: Fl.Val, +e1: {Fl.Atom.val(env3, a) == Some{u} : Maybe<&2, Fl.Val>}, +d1: R.Is(D.Val.den(R.Cx.env(x), u), y),
@@ -70,13 +61,7 @@ def lit.runs(v: Cd.Val, +c: R.True(Ks.Val.is_const(v)), -p: Fs.Prog, +x: R.Cx, -
     case Cd.Val.tup{+q0, +a, +b}:
       +ca = {Tk.and.l(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(a))}
       +cb = {Tk.and.r(Ks.Val.is_const(a), Ks.Val.is_const(b), c) : R.True(Ks.Val.is_const(b))}
-      number.or(Fc.Lit.number(v), v, p, x, n, q, env, fs, n1, l, go,
-        go2 => Fa.Lit.code(a, n1, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go2(Fl.Atom.loc{n3})(1n+n3)})), Nl.lit.number(v, R.Cx.defs(x)), k, k0 =>
-          lit.runs(a, ca, p, x, n, q, env, fs, n1, l, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}), env2 => x1 => n2 => mo2 => l2 => i1 =>
-            lit.runs(b, cb, p, x, n, q, env2, fs, n2, l2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3 => y1 => n3 => mo3 => l3 => i2 =>
-              De.atom.use(Fl.Atom.val(env2, x1), R.Cx.env(x), a, N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3, fs}), i1, u => e1 => d1 =>
-                De.atom.use(Fl.Atom.val(env3, y1), R.Cx.env(x), b, N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3, fs}), i2, w => e2 => d2 =>
-                  pair.next(q0, a, b, x1, y1, p, x, n, q, env, fs, go, k0, Nl.const.term(a, ca), Nl.const.term(b, cb), env3, n3, Op.more.trans(env, env2, env3, mo2, mo3), l3, u, w, Tk.atom.grow(x1, env2, env3, u, mo3, e1), d1, e2, d2))))))
+      {\{Some: +w2 => i3 => k(env)(Fl.Atom.imm{w2})(n1)(Tk.more.refl(env))(l)(V.val.imm(R.Cx.env(x), w2, v, i3)); \{None: i3 => lit.runs(a, ca, p, x, n, q, env, fs, n1, l, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}), env2 => x1 => n2 => mo2 => l2 => i1 => lit.runs(b, cb, p, x, n, q, env2, fs, n2, l2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3 => y1 => n3 => mo3 => l3 => i2 => De.atom.use(Fl.Atom.val(env2, x1), R.Cx.env(x), a, N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3, fs}), i1, u => e1 => d1 => De.atom.use(Fl.Atom.val(env3, y1), R.Cx.env(x), b, N.Runs(p, x, n, q, Fl.State{Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go(Fl.Atom.loc{n3})(1n+n3)}, env3, fs}), i2, w => e2 => d2 => pair.next(q0, a, b, x1, y1, p, x, n, q, env, fs, go, k, Nl.const.term(a, ca), Nl.const.term(b, cb), env3, n3, Op.more.trans(env, env2, env3, mo2, mo3), l3, u, w, Tk.atom.grow(x1, env2, env3, u, mo3, e1), d1, e2, d2))))); \{}}} : @m2: Maybe<&2, Fl.Val> -> @i3: Nl.Lit.is(m2, False{}, R.Cx.defs(x), v) -> N.Runs(p, x, n, q, Fl.State{Fa.Lit.or(m2, n1, go, go2 => Fa.Lit.code(a, n1, x1 => n2 => Fa.Lit.code(b, n2, y1 => n3 => Fl.Code.op{Fl.Op.tup{q0, x1, y1}, go2(Fl.Atom.loc{n3})(1n+n3)}))), env, fs})}(Fc.Lit.number(v), Nl.lit.number(v, R.Cx.defs(x)))
     case Cd.Val.opq{}:
       Tk.ff(N.Runs(p, x, n, q, Fl.State{Fa.Lit.code(v, n1, go), env, fs}), c)
     case Cd.Val.fun{_, _, _}:

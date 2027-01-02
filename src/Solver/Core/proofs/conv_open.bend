@@ -69,10 +69,6 @@ def add_one(+l: U32) -> {U32.add(l, 1) == U32.inc(l) : U32}:
   %Nn.from.to(l) : {U32.add(l, 1) == U32.inc(_) : U32}
   add_nat(l, 1n)
 
-def add_two(+l: U32) -> {U32.add(l, 2) == U32.inc(U32.inc(l)) : U32}:
-  %Nn.from.to(l) : {U32.add(l, 2) == U32.inc(U32.inc(_)) : U32}
-  add_nat(l, 2n)
-
 def inc_nat(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.to_nat(U32.inc(l)) == 1n+U32.to_nat(l) : Nat}:
   Nn.inc.to(l, S.LEVELS(), h)
 
@@ -85,7 +81,7 @@ def inc_room(+l: U32, h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.is
   Nq.le.lt.trans(U32.inc(l), S.LEVELS(), 16777214, Nn.inc.le(l, S.LEVELS(), h), {==})
 
 def level_two(+l: U32, +h: {U32.is_lt(l, S.LEVELS()) == True{} : Bool}) -> {U32.to_nat(U32.add(l, 2)) == 2n+U32.to_nat(l) : Nat}:
-  %Equal.sym(U32, U32.add(l, 2), U32.inc(U32.inc(l)), add_two(l)) : {U32.to_nat(_) == 2n+U32.to_nat(l) : Nat}
+  %Equal.sym(U32, U32.add(l, 2), U32.inc(U32.inc(l)), (%Nn.from.to(l) : {U32.add(l, 2) == U32.inc(U32.inc(_)) : U32}; add_nat(l, 2n))) : {U32.to_nat(_) == 2n+U32.to_nat(l) : Nat}
   %inc_nat(l, h) : {U32.to_nat(U32.inc(U32.inc(l))) == 1n+_ : Nat}
   Nn.inc.to(U32.inc(l), 16777214, inc_room(l, h))
 

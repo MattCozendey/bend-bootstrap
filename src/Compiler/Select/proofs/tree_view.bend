@@ -25,6 +25,7 @@ import ./walk_fast.bend as Fa
 import ./tree_spec.bend as Ts
 import ./tree_num.bend as Tn
 import ./tree_flow.bend as Tf
+import ../../../Shared/proofs/split.bend as By
 
 # Two views
 # ---------
@@ -40,35 +41,12 @@ def Deep(+w: Nt.Wd) -> Data:
 def View(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
   Gc.Alt(Deep(w), Flat(x, h, v, w))
 
-def view.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), q: An.Shape(ds, w, Re.Tree.of(v))) -> View(x, h, v, w):
-  match q:
-    case Inl{_}:
-      q
-    case Inr{Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{ew, arr}}}}}}:
-      Inr{(ds, (f, (p, (s, (k, (u, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr))))))))}
-
-def view.at(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds)) -> View(x, h, v, w):
-  view.of(x, h, v, term, good, w, ds, f, Nd.shape.here(h, Re.Tree.of(v), w, ds, Ss.Fix.max(x), Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), Mk.tree.whole(v), holds))
-
-def view.ds(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), i: Hp.Ex(List<&2, A.Blk>, ds => Nd.Flats(x, h, ds))) -> View(x, h, v, w):
-  match i:
-    case Tuple{+ds, f}:
-      view.at(x, h, v, term, good, w, holds, ds, f)
-
 def view(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w)) -> View(x, h, v, w):
-  view.ds(x, h, v, term, good, w, holds, Nd.flats(x, h, live))
-
-# The size
-# --------
-
-def word.fit(u: U32) -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Number.u32{u})}, w => Nt.Wd.fit(w)) == Some{Ts.Wu(u)} : Maybe<&2, Nt.Wd>}:
-  match u:
-    case U32{_}:
-      {==}
+  {\{Tuple: +ds => +f => {\{Inl: +w1833 => Inl{w1833}; \{Inr: \{Tuple: +p => \{Tuple: +s => \{Tuple: +k => \{Tuple: +u => \{Tuple: ew => arr => Inr{(ds, (f, (p, (s, (k, (u, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr))))))))}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}} : @q2: An.Shape(ds, w, Re.Tree.of(v)) -> View(x, h, v, w)}(Nd.shape.here(h, Re.Tree.of(v), w, ds, Ss.Fix.max(x), Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), Mk.tree.whole(v), holds)); \{}} : @i2: Hp.Ex(List<&2, A.Blk>, ds2 => Nd.Flats(x, h, ds2)) -> View(x, h, v, w)}(Nd.flats(x, h, live))
 
 # the runtime's count of a flat array
 def count(+p: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, u}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:
-  word.fit(U.U(W.Size(k)))
+  {\{U32: _ => {==}; \{}} : @u2: U32 -> {Maybe.bind(&2, Nt.Wd, Nt.Wd, Some{Nt.Number.wd(Nt.Number.u32{u2})}, w => Nt.Wd.fit(w)) == Some{Ts.Wu(u2)} : Maybe<&2, Nt.Wd>}}(U.U(W.Size(k)))
 
 def depth(k: Nat, t: W.Tr, +ist: Ss.T(W.Tr.is(k, t))) -> {Fl.Val.depth(W.Tr.val(t)) == Some{k} : Maybe<&2, Nat>}:
   match k t:
@@ -89,33 +67,16 @@ def size.lt(+k: Nat, +le: Gc.Le(k, 31n)) -> {Fl.Size.of(Some{k}) == Some{W.Num(W
 def deep.lt(+k: Nat, le: Gc.Le(k, Nt.Flat.depth())) -> Gc.Le(k, 31n):
   K.le.trans(k, Nt.Flat.depth(), 31n, le, {==})
 
-def size(+k: Nat, +t: W.Tr, +ist: Ss.T(W.Tr.is(k, t)), +le: Gc.Le(k, 31n)) -> {Fl.Val.size(W.Tr.val(t)) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
-  %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(W.Tr.val(t)), Some{k}, depth(k, t, ist)) : {Fl.Size.of(_) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
-  size.lt(k, le)
-
 def size.flat(+v: Fl.Val, +ds: List<&2, A.Blk>, +p: Nat, +s: Nat, +k: Nat, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, o: Fa.Opened(v, ds, p, s, k, sh, es, t)) -> {Fl.Val.size(v) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}:
   match o:
     case Tuple{_, Tuple{_, Tuple{deep, Tuple{_, Tuple{ea, Tuple{ist, _}}}}}}:
       %Equal.sym(Fl.Val, v, W.Tr.val(t), ea) : {Fl.Val.size(_) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
-      size(k, t, ist, deep.lt(k, deep))
+      %Equal.sym(Maybe<&2, Nat>, Fl.Val.depth(W.Tr.val(t)), Some{k}, depth(k, t, ist)) : {Fl.Size.of(_) == Some{W.Num(W.Size(k))} : Maybe<&2, Fl.Val>}
+      size.lt(k, deep.lt(k, deep))
 
 # a size is a U32
 def Sized(m: Maybe<&2, Fl.Val>) -> Data:
   Gc.Alt({m == None{} : Maybe<&2, Fl.Val>}, Hp.Ex(U32, u => {m == Some{Fl.Val.u32{u}} : Maybe<&2, Fl.Val>}))
 
-def sized.when(b: Bool, +u: U32) -> Sized(Fl.Val.when(b, Some{Fl.Val.u32{u}})):
-  match b:
-    case True{}:
-      Inr{(u, {==})}
-    case False{}:
-      Inl{{==}}
-
-def sized.of(d: Maybe<&2, Nat>) -> Sized(Fl.Size.of(d)):
-  match d:
-    case Some{+k}:
-      sized.when(Nat.is_lt(k, 32n), U.U(W.Size(k)))
-    case None{}:
-      Inl{{==}}
-
 def sized(+v: Fl.Val) -> Sized(Fl.Val.size(v)):
-  sized.of(Fl.Val.depth(v))
+  By.maybe(Nat, Fl.Val.depth(v), d => Sized(Fl.Size.of(d)), Inl{{==}}, +k => By.bool(Nat.is_lt(k, 32n), b => Sized(Fl.Val.when(b, Some{Fl.Val.u32{U.U(W.Size(k))}})), Inr{(U.U(W.Size(k)), {==})}, Inl{{==}}))

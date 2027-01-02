@@ -13,6 +13,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as F
 import ../../../Solver/Core/proofs/laws.bend as Lp
 import ./groups.bend as Gr
+import ../../../Shared/proofs/split.bend as By
 
 # Facts: no opaque def has its body in a small book for the others
 # ================================================================
@@ -20,46 +21,15 @@ import ./groups.bend as Gr
 def No(-k: Tr.Name(), -real: Nm.Trie<Bool>) -> Data:
   {Y.Marks.has(k, real) == False{} : Bool}
 
-# Taking a mark away
-# ------------------
-
-def less(b: Bool, +j: Tr.Name(), +k: Tr.Name(), +real: Nm.Trie<Bool>, h: {Bool.and(Bool.not(b), Y.Marks.has(k, real)) == False{} : Bool}, +e: {Sd.Name.is_eq(j, k) == b : Bool}) -> No(k, Nm.Trie.set(Bool, j, None{}, real)):
-  match b:
-    case True{}:
-      %Np.name.eq(j, k, e) : No(_, Nm.Trie.set(Bool, j, None{}, real))
-      Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, None{}, real)), None{}, Np.get.same(Bool, j, None{}, real))
-    case False{}:
-      Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, None{}, real)), Y.Marks.has(k, real), b,
-        Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, None{}, real)), Nm.Trie.get(Bool, k, real),
-          Np.get.other(Bool, k, j, None{}, real, Np.name.sym(j, k, e))), h)
-
 def Pick(b: Bool, +j: Tr.Name(), +real: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   Bool.pick(Unit -> Nm.Trie<Bool>, b, u => Nm.Trie.set(Bool, j, None{}, real), u => real)(Unit{})
 
-def still(b: Bool, +j: Tr.Name(), +k: Tr.Name(), +real: Nm.Trie<Bool>, +h: No(k, real)) -> No(k, Pick(b, j, real)):
-  match b:
-    case True{}:
-      less(Sd.Name.is_eq(j, k), j, k, real, (%Equal.sym(Bool, Y.Marks.has(k, real), False{}, h) : {Bool.and(Bool.not(Sd.Name.is_eq(j, k)), _) == False{} : Bool}; K.and.f(Bool.not(Sd.Name.is_eq(j, k)))), {==})
-    case False{}:
-      h
-
-def stays(ks: Tr.Names(), +ls: F.Links, +k: Tr.Name(), +real: Nm.Trie<Bool>, h: No(k, real)) -> No(k, F.Marks.sealed(ks, ls, real)):
+def stays(ks: Tr.Names(), +ls: F.Links, +k: Tr.Name(), +real: Nm.Trie<Bool>, +h: No(k, real)) -> No(k, F.Marks.sealed(ks, ls, real)):
   match ks:
     case Nil{}:
       h
     case Con{+j, +rest}:
-      stays(rest, ls, k, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real), still(F.Link.is_sealed(F.Links.get(j, ls)), j, k, real, h))
-
-def here(b: Bool, +rest: Tr.Names(), +ls: F.Links, +j: Tr.Name(), +k: Tr.Name(), +real: Nm.Trie<Bool>, +s: {F.Link.is_sealed(F.Links.get(k, ls)) == True{} : Bool}, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool},
-  go: @+r: Nm.Trie<Bool> -> {Th.Names.has(rest, k) == True{} : Bool} -> No(k, F.Marks.sealed(rest, ls, r))) -> No(k, F.Marks.sealed(rest, ls, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real))):
-  match b:
-    case True{}:
-      +ej = Np.name.eq(j, k, e)
-      stays(rest, ls, k, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real),
-        (%Equal.sym(Tr.Name(), j, k, ej) : No(k, Pick(F.Link.is_sealed(F.Links.get(_, ls)), _, real)); %Equal.sym(Bool, F.Link.is_sealed(F.Links.get(k, ls)), b, s) : No(k, Pick(_, k, real));
-          Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, k, None{}, real)), None{}, Np.get.same(Bool, k, None{}, real))))
-    case False{}:
-      go(Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real), h)
+      stays(rest, ls, k, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real), By.bool(F.Link.is_sealed(F.Links.get(j, ls)), b => No(k, Pick(b, j, real)), By.bool.of(Sd.Name.is_eq(j, k), b2 => @h2: {Bool.and(Bool.not(b2), Y.Marks.has(k, real)) == False{} : Bool} -> No(k, Nm.Trie.set(Bool, j, None{}, real)), +e => h2 => (%Np.name.eq(j, k, e) : No(_, Nm.Trie.set(Bool, j, None{}, real)); Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, None{}, real)), None{}, Np.get.same(Bool, j, None{}, real))), +e => h2 => Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, None{}, real)), Y.Marks.has(k, real), False{}, Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, None{}, real)), Nm.Trie.get(Bool, k, real), Np.get.other(Bool, k, j, None{}, real, Np.name.sym(j, k, e))), h2))((%Equal.sym(Bool, Y.Marks.has(k, real), False{}, h) : {Bool.and(Bool.not(Sd.Name.is_eq(j, k)), _) == False{} : Bool}; K.and.f(Bool.not(Sd.Name.is_eq(j, k))))), h))
 
 # a name of ks that is opaque has no mark
 def gone(ks: Tr.Names(), +ls: F.Links, +k: Tr.Name(), +real: Nm.Trie<Bool>, +s: {F.Link.is_sealed(F.Links.get(k, ls)) == True{} : Bool}, h: {Th.Names.has(ks, k) == True{} : Bool}) -> No(k, F.Marks.sealed(ks, ls, real)):
@@ -67,22 +37,13 @@ def gone(ks: Tr.Names(), +ls: F.Links, +k: Tr.Name(), +real: Nm.Trie<Bool>, +s: 
     case Nil{}:
       K.ff(No(k, real), h)
     case Con{+j, +rest}:
-      here(Sd.Name.is_eq(j, k), rest, ls, j, k, real, s, {==}, h, +r => g => gone(rest, ls, k, r, s, g))
+      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool} -> No(k, F.Marks.sealed(rest, ls, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real))), +e => h2 => (+ej = Np.name.eq(j, k, e); stays(rest, ls, k, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real), (%Equal.sym(Tr.Name(), j, k, ej) : No(k, Pick(F.Link.is_sealed(F.Links.get(_, ls)), _, real)); %Equal.sym(Bool, F.Link.is_sealed(F.Links.get(k, ls)), True{}, s) : No(k, Pick(_, k, real)); Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, k, None{}, real)), None{}, Np.get.same(Bool, k, None{}, real))))), +e => h2 => gone(rest, ls, k, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real), s, h2))(h)
 
 # The link of a def
 # -----------------
 
 def Links.at(-ds: Tr.Defs(), +k: Tr.Name(), +o: Bool) -> Data:
   {F.Link.is_sealed(Nm.Trie.get(F.Link, k, F.Links.put(ds, Nm.Trie.empty{}))) == o : Bool}
-
-def link_if(b: Bool, +j: Tr.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +rest: Tr.Defs(), +k: Tr.Name(), +p: Bool, +e: {Sd.Name.is_eq(j, k) == b : Bool}, h: {Bool.or(b, False{}) == False{} : Bool}, x: Links.at(rest, k, p)) -> Links.at(Con{Bk.Def{j, T, v, o}, rest}, k, p):
-  match b:
-    case True{}:
-      K.ft(Links.at(Con{Bk.Def{j, T, v, o}, rest}, k, p), h)
-    case False{}:
-      %Equal.sym(Maybe<&2, F.Link>, Nm.Trie.get(F.Link, k, F.Links.put(Con{Bk.Def{j, T, v, o}, rest}, Nm.Trie.empty{})), Nm.Trie.get(F.Link, k, F.Links.put(rest, Nm.Trie.empty{})),
-        Np.get.other(F.Link, k, j, Some{F.Link.of(Bk.Def{j, T, v, o})}, F.Links.put(rest, Nm.Trie.empty{}), Np.name.sym(j, k, e))) : {F.Link.is_sealed(_) == p : Bool}
-      x
 
 def is_later(m: Maybe<&2, Nat>) -> Bool:
   match m:
@@ -125,8 +86,7 @@ def link(ds: Tr.Defs(), p: Nat, +k: Tr.Name(), +T: Bk.Term, +v: Bk.Term, +o: Boo
         Np.get.same(F.Link, k, Some{F.Link.of(Bk.Def{k, T, v, o})}, F.Links.put(rest, Nm.Trie.empty{}))) : {F.Link.is_sealed(_) == o : Bool}
       {==}
     case Con{Bk.Def{+j, +U, +w, +q}, +rest} 1n++r:
-      link_if(Sd.Name.is_eq(j, k), j, U, w, q, rest, k, o, {==}, index_head(Sd.Name.is_eq(j, k), Lv.Book.index(rest, k), r, i),
-        link(rest, r, k, T, v, o, h, index_tail(Sd.Name.is_eq(j, k), Lv.Book.index(rest, k), r, i)))
+      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: {Bool.or(b, False{}) == False{} : Bool} -> Links.at(Con{Bk.Def{j, U, w, q}, rest}, k, o), +e => h2 => K.ft(Links.at(Con{Bk.Def{j, U, w, q}, rest}, k, o), h2), +e => h2 => (%Equal.sym(Maybe<&2, F.Link>, Nm.Trie.get(F.Link, k, F.Links.put(Con{Bk.Def{j, U, w, q}, rest}, Nm.Trie.empty{})), Nm.Trie.get(F.Link, k, F.Links.put(rest, Nm.Trie.empty{})), Np.get.other(F.Link, k, j, Some{F.Link.of(Bk.Def{j, U, w, q})}, F.Links.put(rest, Nm.Trie.empty{}), Np.name.sym(j, k, e))) : {F.Link.is_sealed(_) == o : Bool}; link(rest, r, k, T, v, o, h, index_tail(Sd.Name.is_eq(j, k), Lv.Book.index(rest, k), r, i))))(index_head(Sd.Name.is_eq(j, k), Lv.Book.index(rest, k), r, i))
 
 # with distinct names, the link tells of each def
 def link_new(+ds: Tr.Defs(), +n: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, +p: Nat, +k: Tr.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +h: {List.get(&2, Bk.Def, ds, p) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}) -> Links.at(ds, k, o):

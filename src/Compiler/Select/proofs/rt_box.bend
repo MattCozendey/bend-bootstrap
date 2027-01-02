@@ -23,6 +23,7 @@ import ./sim_env.bend as Se
 import ./sim_good.bend as Sg
 import ./sim_atoms.bend as Sa
 import ./rt_kit.bend as Rk
+import ../../../Shared/proofs/split.bend as By
 
 # Names
 # -----
@@ -42,25 +43,9 @@ def Box.name(s: Nt.Special) -> List<&2, Word(8n)>:
 def Special.pick(a: Bool, b: Bool, c: Bool, d: Bool, e: Bool) -> Nt.Special:
   Nt.Special.if(a, Nt.Special.zero{}, u => Nt.Special.if(b, Nt.Special.succ{}, u => Nt.Special.if(c, Nt.Special.wnil{}, u => Nt.Special.if(d, Nt.Special.wcon{}, u => Nt.Special.if(e, Nt.Special.u32{}, u => Nt.Special.none{})))))
 
-def name.pick(a: Bool, b: Bool, c: Bool, d: Bool, e: Bool, +k: List<&2, Word(8n)>, eb: {Sd.Name.is_eq(k, Nt.Name.succ()) == b : Bool}, ed: {Sd.Name.is_eq(k, Pg.Program.name.wcon()) == d : Bool}, ee: {Sd.Name.is_eq(k, Nt.Name.u32()) == e : Bool},
-  boxed: Ss.T(Ss.Box.is(Special.pick(a, b, c, d, e)))) -> {k == Box.name(Special.pick(a, b, c, d, e)) : List<&2, Word(8n)>}:
-  match a b c d e eb ed ee boxed:
-    case True{} _ _ _ _ _ _ _ no:
-      K.ff({k == Nil{} : List<&2, Word(8n)>}, no)
-    case False{} True{} _ _ _ h _ _ _:
-      Nm.name.eq(k, Nt.Name.succ(), h)
-    case False{} False{} True{} _ _ _ _ _ no:
-      K.ff({k == Nil{} : List<&2, Word(8n)>}, no)
-    case False{} False{} False{} True{} _ _ h _ _:
-      Nm.name.eq(k, Pg.Program.name.wcon(), h)
-    case False{} False{} False{} False{} True{} _ _ h _:
-      Nm.name.eq(k, Nt.Name.u32(), h)
-    case False{} False{} False{} False{} False{} _ _ _ no:
-      K.ff({k == Nil{} : List<&2, Word(8n)>}, no)
-
 def box.name(+k: List<&2, Word(8n)>, boxed: Ss.T(Ss.Box.is(Nt.Special.of(k)))) -> {k == Box.name(Nt.Special.of(k)) : List<&2, Word(8n)>}:
   %Equal.sym(Nt.Special, Nt.Special.of(k), Sn.Plain(k), Sn.of.is(k)) : {k == Box.name(_) : List<&2, Word(8n)>}
-  name.pick(Sd.Name.is_eq(k, Nt.Name.zero()), Sd.Name.is_eq(k, Nt.Name.succ()), Sd.Name.is_eq(k, Pg.Program.name.wnil()), Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(k, Nt.Name.u32()), k, {==}, {==}, {==}, (%Sn.of.is(k) : Ss.T(Ss.Box.is(_)); boxed))
+  {\{True: _ => _ => _ => _ => _ => _ => _ => no => K.ff({k == Nil{} : List<&2, Word(8n)>}, no); \{False: \{True: _ => _ => _ => h => _ => _ => _ => Nm.name.eq(k, Nt.Name.succ(), h); \{False: \{True: _ => _ => _ => _ => _ => no => K.ff({k == Nil{} : List<&2, Word(8n)>}, no); \{False: \{True: _ => _ => h => _ => _ => Nm.name.eq(k, Pg.Program.name.wcon(), h); \{False: \{True: _ => _ => h => _ => Nm.name.eq(k, Nt.Name.u32(), h); \{False: _ => _ => _ => no => K.ff({k == Nil{} : List<&2, Word(8n)>}, no); \{}}}; \{}}}; \{}}}; \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @c2: Bool -> @d2: Bool -> @e2: Bool -> @eb2: {Sd.Name.is_eq(k, Nt.Name.succ()) == b2 : Bool} -> @ed2: {Sd.Name.is_eq(k, Pg.Program.name.wcon()) == d2 : Bool} -> @ee2: {Sd.Name.is_eq(k, Nt.Name.u32()) == e2 : Bool} -> @boxed2: Ss.T(Ss.Box.is(Special.pick(a2, b2, c2, d2, e2))) -> {k == Box.name(Special.pick(a2, b2, c2, d2, e2)) : List<&2, Word(8n)>}}(Sd.Name.is_eq(k, Nt.Name.zero()), Sd.Name.is_eq(k, Nt.Name.succ()), Sd.Name.is_eq(k, Pg.Program.name.wnil()), Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(k, Nt.Name.u32()), {==}, {==}, {==}, (%Sn.of.is(k) : Ss.T(Ss.Box.is(_)); boxed))
 
 # The function
 # ------------
@@ -96,30 +81,6 @@ def takes.few(s: Nt.Special) -> Gc.And(Gc.Le(1n, Ss.Box.takes(s)), Gc.Le(Ss.Box.
     case Nt.Special.none{}:
       ({==}, {==})
 
-# The words of the cell
-# ---------------------
-
-# the locals ws are the words ws
-def locs.all(h: Ss.Here, +ws: List<&2, Nt.Wd>) -> {Nt.State.exps(Ss.Here.state(h), Sl.Exp.locs(List.length(&2, Nt.Wd, ws), 0n, Nil{}), ws) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}:
-  match h:
-    case Ss.Here{+m, +r, +g, _, _}:
-      %K.app.nil(Nt.Wd, ws) : {Nt.State.exps(Hp.State.of(m, r, g), Sl.Exp.locs(List.length(&2, Nt.Wd, ws), 0n, Nil{}), ws) == Some{_} : Maybe<&2, List<&2, Nt.Wd>>}
-      En.locs.run(ws, 0n, Nil{}, Nil{}, ws, m, r, g, En.gets.refl(ws), {==})
-
-# the tree of a constructor with fields is that of its cell
-def ctor.tree(n: Nat, +k: List<&2, Word(8n)>, +d: Bool, +zs: Gc.Tree, some: Gc.Le(1n, n)) -> {Gc.Tree.cell{Nt.Cell.ctor{k, n}, d, zs} == Re.Ctor.tree(n, k, d, zs) : Gc.Tree}:
-  match n:
-    case 0n:
-      K.ff({Gc.Tree.cell{Nt.Cell.ctor{k, 0n}, d, zs} == Re.Ctor.tree(0n, k, d, zs) : Gc.Tree}, some)
-    case 1n+_:
-      {==}
-
-def box.tree(+k: List<&2, Word(8n)>, +vs: Fl.Val, +ws: List<&2, Nt.Wd>, +n: Nat, +len: {Fl.Val.length(vs) == n : Nat}, +some: Gc.Le(1n, n), data: {Nt.Wd.all_data(ws) == Fl.Val.is_data.go(vs, True{}) : Bool}) ->
-  {Gc.Tree.cell{Nt.Cell.ctor{k, n}, Nt.Cell.is_data(Nt.Cell.ctor{k, n}, ws), Re.Val.tree(vs, True{})} == Re.Tree.of(Fl.Val.ctor{k, vs}) : Gc.Tree}:
-  %len : {Gc.Tree.cell{Nt.Cell.ctor{k, _}, Nt.Cell.is_data(Nt.Cell.ctor{k, _}, ws), Re.Val.tree(vs, True{})} == Re.Tree.of(Fl.Val.ctor{k, vs}) : Gc.Tree}
-  %Equal.sym(Bool, Nt.Wd.all_data(ws), Fl.Val.is_data.go(vs, True{}), data) : {Gc.Tree.cell{Nt.Cell.ctor{k, Fl.Val.length(vs)}, _, Re.Val.tree(vs, True{})} == Re.Tree.of(Fl.Val.ctor{k, vs}) : Gc.Tree}
-  ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{}), (%Equal.sym(Nat, Fl.Val.length(vs), n, len) : Gc.Le(1n, _); some))
-
 # The run
 # -------
 
@@ -131,9 +92,9 @@ def box.code(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live
   +m = List.length(&2, Nt.Wd, ws)
   +mn = Equal.sym(Nat, m, n, lw)
   %lw : Ss.Gives(x, _, h, Re.Tree.of(Fl.Val.ctor{k, vs}), Nt.Ins.run(p, Nt.Ins.cell{Nt.Cell.ctor{k, _}, Sl.Exp.locs(_, 0n, Nil{}), Nt.Ins.ret{Nt.Exp.loc{_}}}, ws, Ss.Here.state(h), Ss.Fix.fs(x)))
-  Rk.cell.last(x, fine, p, Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), m, ws, h, live, ws, Re.Val.tree(vs, True{}), Re.Tree.of(Fl.Val.ctor{k, vs}), locs.all(h, ws), holds,
+  Rk.cell.last(x, fine, p, Nt.Cell.ctor{k, m}, Sl.Exp.locs(m, 0n, Nil{}), m, ws, h, live, ws, Re.Val.tree(vs, True{}), Re.Tree.of(Fl.Val.ctor{k, vs}), {\{Ss.Here: +m2 => +r => +g => _ => _ => (%K.app.nil(Nt.Wd, ws) : {Nt.State.exps(Hp.State.of(m2, r, g), Sl.Exp.locs(List.length(&2, Nt.Wd, ws), 0n, Nil{}), ws) == Some{_} : Maybe<&2, List<&2, Nt.Wd>>}; En.locs.run(ws, 0n, Nil{}, Nil{}, ws, m2, r, g, En.gets.refl(ws), {==})); \{}} : @h2: Ss.Here -> {Nt.State.exps(Ss.Here.state(h2), Sl.Exp.locs(List.length(&2, Nt.Wd, ws), 0n, Nil{}), ws) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}}(h), holds,
     ({==}, ((%mn : Gc.Le(1n, _); some), (%mn : Gc.Le(_, 15n); most))), (%mn : Ss.Here.room(h, _); room),
-    box.tree(k, vs, ws, m, Equal.trans(Nat, Fl.Val.length(vs), n, m, len, mn), (%mn : Gc.Le(1n, _); some), data), +w => Se.get.last(ws, w))
+    (%Equal.trans(Nat, Fl.Val.length(vs), n, m, len, mn) : {Gc.Tree.cell{Nt.Cell.ctor{k, _}, Nt.Cell.is_data(Nt.Cell.ctor{k, _}, ws), Re.Val.tree(vs, True{})} == Re.Tree.of(Fl.Val.ctor{k, vs}) : Gc.Tree}; %Equal.sym(Bool, Nt.Wd.all_data(ws), Fl.Val.is_data.go(vs, True{}), data) : {Gc.Tree.cell{Nt.Cell.ctor{k, Fl.Val.length(vs)}, _, Re.Val.tree(vs, True{})} == Re.Tree.of(Fl.Val.ctor{k, vs}) : Gc.Tree}; By.nat(Fl.Val.length(vs), n2 => @some2: Gc.Le(1n, n2) -> {Gc.Tree.cell{Nt.Cell.ctor{k, n2}, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{})} == Re.Ctor.tree(n2, k, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{})) : Gc.Tree}, some2 => K.ff({Gc.Tree.cell{Nt.Cell.ctor{k, 0n}, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{})} == Re.Ctor.tree(0n, k, Fl.Val.is_data.go(vs, True{}), Re.Val.tree(vs, True{})) : Gc.Tree}, some2), _ => some2 => {==})((%Equal.sym(Nat, Fl.Val.length(vs), m, Equal.trans(Nat, Fl.Val.length(vs), n, m, len, mn)) : Gc.Le(1n, _); (%mn : Gc.Le(1n, _); some)))), +w => Se.get.last(ws, w))
 
 # the function that is found under the name s makes the constructor k
 def box.fun(+x: Ss.Fix, +k: List<&2, Word(8n)>, +s: Nt.Special, +ek: {k == Box.name(s) : List<&2, Word(8n)>}, +boxed: Ss.T(Ss.Box.is(s))) -> {Nt.Fun.find(Ss.Fix.fs(x), Nt.Fn.rt{Sl.Rt.box(s)}) == Some{Rt.Fun.box(s, k, Ss.Box.takes(s))} : Maybe<&2, Nt.Fun>}:

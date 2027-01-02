@@ -61,13 +61,6 @@ def tat.none(d: Nat, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +z: Lk.Func, +h: {TTi
       %Equal.sym(Re.Where(), TAt(e, Lk.Pages.lo(t), a, y, z), None{}, tat.none(e, Lk.Pages.lo(t), a, y, z, add.zero.l(TTimes(e, Lk.Pages.lo(t), z), TTimes(e, Lk.Pages.hi(t), z), h))) : {E.First(U32, _, TAt(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z)) == None{} : Re.Where()}
       tat.none(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z, add.zero.r(TTimes(e, Lk.Pages.lo(t), z), TTimes(e, Lk.Pages.hi(t), z), h))
 
-def once.none(x: Re.Where()) -> Re.Once(x, None{}):
-  match x:
-    case Some{_}:
-      Unit{}
-    case None{}:
-      Unit{}
-
 # two parts with at most one of them
 def once.of(m: Nat, n: Nat, +x: Re.Where(), +y: Re.Where(), hx: {m == 0n : Nat} -> {x == None{} : Re.Where()}, hy: {n == 0n : Nat} -> {y == None{} : Re.Where()}, h: {Nat.is_le(Nat.add(m, n), 1n) == True{} : Bool}) -> Re.Once(x, y):
   match m n:
@@ -76,7 +69,7 @@ def once.of(m: Nat, n: Nat, +x: Re.Where(), +y: Re.Where(), hx: {m == 0n : Nat} 
       Unit{}
     case 1n+_ 0n:
       %Equal.sym(Re.Where(), y, None{}, hy({==})) : Re.Once(x, _)
-      once.none(x)
+      {\{Some: _ => Unit{}; \{None: Unit{}; \{}}} : @x2: Re.Where() -> Re.Once(x2, None{})}(x)
     case 1n+p 1n+q:
       K.ff(Re.Once(x, y), {(%K.add.succ(p, q) : {Nat.is_le(1n+_, 1n) == True{} : Bool}; h) : {Nat.is_le(1n+(1n+Nat.add(p, q)), 1n) == True{} : Bool}})
 
@@ -155,21 +148,6 @@ def tree.app(d: Nat, +t: Lk.Pages, +u: Lk.Pages, cs: Lk.Changes, +a: U32, +y: Lk
 def FewT(d: Nat, +t: Lk.Pages, +z: Lk.Func) -> Data:
   {Nat.is_le(TTimes(d, t, z), 1n) == True{} : Bool}
 
-# two sides
-def rel.node(+e: Nat, +t: Lk.Pages, +l: Lk.Changes, +h: Lk.Changes, +ul: Lk.Pages, +uh: Lk.Pages, +a: U32, +y: Lk.Layout, +z: Lk.Func,
-  ho: FewT(1n+e, t, z), hn: {Nat.is_le(Nat.add(TTimes(e, ul, z), TTimes(e, uh, z)), 1n) == True{} : Bool},
-  x: Re.Rel(Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Nil{}), z), TAt(e, ul, a, y, z), TAt(e, Lk.Pages.lo(t), a, y, z)),
-  v: Re.Rel(Me.Last(Lk.Pages.puts(e, Lk.Pages.hi(t), uh, h, U32.add(a, U32.shln(1, e)), y, Nil{}), z), TAt(e, uh, U32.add(a, U32.shln(1, e)), y, z), TAt(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z))) ->
-  Re.Rel(Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Lk.Pages.puts(e, Lk.Pages.hi(t), uh, h, U32.add(a, U32.shln(1, e)), y, Nil{})), z),
-    E.First(U32, TAt(e, ul, a, y, z), TAt(e, uh, U32.add(a, U32.shln(1, e)), y, z)), TAt(1n+e, t, a, y, z)):
-  +b = U32.add(a, U32.shln(1, e))
-  +r = Lk.Pages.puts(e, Lk.Pages.hi(t), uh, h, b, y, Nil{})
-  %Equal.sym(Re.Where(), Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, r), z), E.First(U32, Me.Last(r, z), Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Nil{}), z)), tree.app(e, Lk.Pages.lo(t), ul, l, a, y, r, z)) :
-    Re.Rel(_, E.First(U32, TAt(e, ul, a, y, z), TAt(e, uh, b, y, z)), TAt(1n+e, t, a, y, z))
-  Re.both(Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Nil{}), z), Me.Last(r, z), TAt(e, ul, a, y, z), TAt(e, uh, b, y, z), TAt(e, Lk.Pages.lo(t), a, y, z), TAt(e, Lk.Pages.hi(t), b, y, z), x, v,
-    once.of(TTimes(e, ul, z), TTimes(e, uh, z), TAt(e, ul, a, y, z), TAt(e, uh, b, y, z), g => tat.none(e, ul, a, y, z, g), g => tat.none(e, uh, b, y, z, g), hn),
-    once.of(TTimes(e, Lk.Pages.lo(t), z), TTimes(e, Lk.Pages.hi(t), z), TAt(e, Lk.Pages.lo(t), a, y, z), TAt(e, Lk.Pages.hi(t), b, y, z), g => tat.none(e, Lk.Pages.lo(t), a, y, z, g), g => tat.none(e, Lk.Pages.hi(t), b, y, z, g), ho))
-
 # the same for a node of two pages
 def rel.pair(+e: Nat, +t: Lk.Pages, +l: Lk.Changes, +h: Lk.Changes, +ul: Lk.Pages, +uh: Lk.Pages, +a: U32, +y: Lk.Layout, +z: Lk.Func,
   ho: FewT(1n+e, t, z), hn: FewT(1n+e, Lk.Pages.pair(ul, uh), z),
@@ -187,7 +165,7 @@ def rel.pair(+e: Nat, +t: Lk.Pages, +l: Lk.Changes, +h: Lk.Changes, +ul: Lk.Page
       E.First(U32, TAt(e, _, a, y, z), TAt(e, Lk.Pages.hi(Lk.Pages.pair(ul, uh)), b, y, z)), TAt(1n+e, t, a, y, z))
   %Equal.sym(Lk.Pages, Lk.Pages.hi(Lk.Pages.pair(ul, uh)), uh, eh) :
     Re.Rel(Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Lk.Pages.puts(e, Lk.Pages.hi(t), _, h, b, y, Nil{})), z), E.First(U32, TAt(e, ul, a, y, z), TAt(e, _, b, y, z)), TAt(1n+e, t, a, y, z))
-  rel.node(e, t, l, h, ul, uh, a, y, z, ho, hs, x(le.l(TTimes(e, ul, z), TTimes(e, uh, z), hs)), v(le.r(TTimes(e, ul, z), TTimes(e, uh, z), hs)))
+  (+b2 = U32.add(a, U32.shln(1, e)); +r = Lk.Pages.puts(e, Lk.Pages.hi(t), uh, h, b2, y, Nil{}); %Equal.sym(Re.Where(), Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, r), z), E.First(U32, Me.Last(r, z), Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Nil{}), z)), tree.app(e, Lk.Pages.lo(t), ul, l, a, y, r, z)) : Re.Rel(_, E.First(U32, TAt(e, ul, a, y, z), TAt(e, uh, b2, y, z)), TAt(1n+e, t, a, y, z)); Re.both(Me.Last(Lk.Pages.puts(e, Lk.Pages.lo(t), ul, l, a, y, Nil{}), z), Me.Last(r, z), TAt(e, ul, a, y, z), TAt(e, uh, b2, y, z), TAt(e, Lk.Pages.lo(t), a, y, z), TAt(e, Lk.Pages.hi(t), b2, y, z), x(le.l(TTimes(e, ul, z), TTimes(e, uh, z), hs)), v(le.r(TTimes(e, ul, z), TTimes(e, uh, z), hs)), once.of(TTimes(e, ul, z), TTimes(e, uh, z), TAt(e, ul, a, y, z), TAt(e, uh, b2, y, z), g => tat.none(e, ul, a, y, z, g), g => tat.none(e, uh, b2, y, z, g), hs), once.of(TTimes(e, Lk.Pages.lo(t), z), TTimes(e, Lk.Pages.hi(t), z), TAt(e, Lk.Pages.lo(t), a, y, z), TAt(e, Lk.Pages.hi(t), b2, y, z), g => tat.none(e, Lk.Pages.lo(t), a, y, z, g), g => tat.none(e, Lk.Pages.hi(t), b2, y, z, g), ho)))
 
 # FACT: the numbers that the pages give in a step. n: how many pages there are then
 def tree.rel(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +n: Nat, +a: U32, +y: Lk.Layout, +deep: Nat, +z: Lk.Func, +ho: FewT(d, t, z), +hn: FewT(d, Lk.Pages.change(d, t, cs, n, a, y, deep), z)) ->

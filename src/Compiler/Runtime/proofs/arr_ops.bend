@@ -16,19 +16,9 @@ import ./arr_spec.bend as A
 def In(+f: Nt.Wd, +x: Nat) -> Data:
   Sp.Le(1n+x, A.Flat.end(f))
 
-def get.at(+f: Nt.Wd, -a: Maybe<&2, Nt.Wd>, +x: Nat, +w: Nt.Wd, ha: {a == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}, in: In(f, x), has: A.Is(Nt.Flat.ws(f), x, w)) -> {Nt.Flat.get(f, a) == Some{w} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Maybe<&2, Nt.Wd>, a, Some{Nt.Wd.adr{x}}, ha) : {Nt.Flat.get(f, _) == Some{w} : Maybe<&2, Nt.Wd>}
-  %Equal.sym(Bool, Nt.Mem.has(x, Nt.Flat.pages(f)), True{}, K.le.lt(x, Nat.mul(Nt.Flat.pages(f), Nt.Page.words()), in)) : {Nt.Flat.get.if(_, f, x) == Some{w} : Maybe<&2, Nt.Wd>}
-  O.some(Nt.Wd, A.At(Nt.Flat.ws(f), x), w, has)
-
 # f with the word w at x
 def Wrote(+f: Nt.Wd, x: Nat, w: Nt.Wd) -> Nt.Wd:
   Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(f), x, w), Nt.Flat.pages(f)}
-
-def set.at(+f: Nt.Wd, -a: Maybe<&2, Nt.Wd>, +x: Nat, +w: Nt.Wd, ha: {a == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}, in: In(f, x)) -> {Nt.Flat.set(f, a, w) == Some{Wrote(f, x, w)} : Maybe<&2, Nt.Wd>}:
-  %Equal.sym(Maybe<&2, Nt.Wd>, a, Some{Nt.Wd.adr{x}}, ha) : {Nt.Flat.set(f, _, w) == Some{Wrote(f, x, w)} : Maybe<&2, Nt.Wd>}
-  %Equal.sym(Bool, Nt.Mem.has(x, Nt.Flat.pages(f)), True{}, K.le.lt(x, Nat.mul(Nt.Flat.pages(f), Nt.Page.words()), in)) : {Nt.Flat.set.if(_, f, x, w) == Some{Wrote(f, x, w)} : Maybe<&2, Nt.Wd>}
-  {==}
 
 # States
 # ------
@@ -55,23 +45,20 @@ def set.set(m: List<&2, Nt.Wd>, x: Nat, +v: Nt.Wd, +w: Nt.Wd) -> {Nt.Wds.set(Nt.
     case Con{+y, +rest} 1n+(+p):
       Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, z => Con{y, z}, Nt.Wds.set(Nt.Wds.set(rest, p, v), p, w), Nt.Wds.set(rest, p, w), set.set(rest, p, v, w))
 
-def store.of(s: Nt.State, +f: Nt.Wd) -> {Nt.State.flat.of(Some{f}, s) == Some{With(s, f)} : Maybe<&2, Nt.State>}:
-  match s:
-    case Nt.State{_, _, _, _, _}:
-      {==}
-
 # a write
 def store(+s: Nt.State, +f: Nt.Wd, -a: Maybe<&2, Nt.Wd>, +x: Nat, +w: Nt.Wd, hf: {Nt.State.flat(s) == f : Nt.Wd}, ha: {a == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}, in: In(f, x)) ->
   {Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), a, w), s) == Some{With(s, Wrote(f, x, w))} : Maybe<&2, Nt.State>}:
   %Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : {Nt.State.flat.of(Nt.Flat.set(_, a, w), s) == Some{With(s, Wrote(f, x, w))} : Maybe<&2, Nt.State>}
-  %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Flat.set(f, a, w), Some{Wrote(f, x, w)}, set.at(f, a, x, w, ha, in)) : {Nt.State.flat.of(_, s) == Some{With(s, Wrote(f, x, w))} : Maybe<&2, Nt.State>}
-  store.of(s, Wrote(f, x, w))
+  %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Flat.set(f, a, w), Some{Wrote(f, x, w)}, (%Equal.sym(Maybe<&2, Nt.Wd>, a, Some{Nt.Wd.adr{x}}, ha) : {Nt.Flat.set(f, _, w) == Some{Wrote(f, x, w)} : Maybe<&2, Nt.Wd>}; %Equal.sym(Bool, Nt.Mem.has(x, Nt.Flat.pages(f)), True{}, K.le.lt(x, Nat.mul(Nt.Flat.pages(f), Nt.Page.words()), in)) : {Nt.Flat.set.if(_, f, x, w) == Some{Wrote(f, x, w)} : Maybe<&2, Nt.Wd>}; {==})) : {Nt.State.flat.of(_, s) == Some{With(s, Wrote(f, x, w))} : Maybe<&2, Nt.State>}
+  {\{Nt.State: _ => _ => _ => _ => _ => {==}; \{}} : @s2: Nt.State -> {Nt.State.flat.of(Some{Wrote(f, x, w)}, s2) == Some{With(s2, Wrote(f, x, w))} : Maybe<&2, Nt.State>}}(s)
 
 # a read
 def fetch(-s: Nt.State, +f: Nt.Wd, -a: Maybe<&2, Nt.Wd>, +x: Nat, +w: Nt.Wd, hf: {Nt.State.flat(s) == f : Nt.Wd}, ha: {a == Some{Nt.Wd.adr{x}} : Maybe<&2, Nt.Wd>}, in: In(f, x), has: A.Is(Nt.Flat.ws(f), x, w)) ->
   {Nt.Flat.get(Nt.State.flat(s), a) == Some{w} : Maybe<&2, Nt.Wd>}:
   %Equal.sym(Nt.Wd, Nt.State.flat(s), f, hf) : {Nt.Flat.get(_, a) == Some{w} : Maybe<&2, Nt.Wd>}
-  get.at(f, a, x, w, ha, in, has)
+  %Equal.sym(Maybe<&2, Nt.Wd>, a, Some{Nt.Wd.adr{x}}, ha) : {Nt.Flat.get(f, _) == Some{w} : Maybe<&2, Nt.Wd>}
+  %Equal.sym(Bool, Nt.Mem.has(x, Nt.Flat.pages(f)), True{}, K.le.lt(x, Nat.mul(Nt.Flat.pages(f), Nt.Page.words()), in)) : {Nt.Flat.get.if(_, f, x) == Some{w} : Maybe<&2, Nt.Wd>}
+  O.some(Nt.Wd, A.At(Nt.Flat.ws(f), x), w, has)
 
 # Numbers
 # -------

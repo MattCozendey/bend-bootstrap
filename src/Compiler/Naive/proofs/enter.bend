@@ -186,16 +186,6 @@ def ini.snc(Y: List<&2, Pd.FI>, +y: Pd.FI, +z: Pd.FI) -> {Kt.ini(snc(Y, z), y) =
     case Con{+y2, +rest}:
       Equal.cong(List<&2, Pd.FI>, List<&2, Pd.FI>, l => Con{y, l}, Kt.ini(snc(rest, z), y2), Y, ini.snc(rest, y2, z))
 
-# the walk needs the last argument z
-def hl.of(M: List<&2, Pd.FI>, +z: Pd.FI, +q1: Bk.Quan, +x1: Gh.G, +v: Bk.Term, -k: List<&2, Word(8n)>, h: {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(Con{Pd.FI{q1, x1}, M})))) == False{} : Bool}) ->
-  Kt.HL(snc(M, z), Some{k}, v, Gh.G.nil{}, Pd.Pn.args{[Pd.AI{False{}, q1, x1}]}):
-  match M:
-    case Nil{}:
-      h
-    case Con{+y2, +r}:
-      %Equal.sym(List<&2, Pd.FI>, Kt.ini(snc(r, z), y2), M, ini.snc(r, y2, z)) : {Ar.is_leaf(W.WP(v, Nil{}, Pd.ag(Pd.Pn.args{[Pd.AI{False{}, q1, x1}]}, _))) == False{} : Bool}
-      h
-
 # The call
 # --------
 
@@ -251,10 +241,7 @@ def call.of(M: List<&2, Pd.FI>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
       +M1 = {M : List<&2, Pd.FI>}
       call.go(ds, k, v, q, a, R, kf, F, hd, hr, q1, x1, snc(M2, Pd.FI{q, a}),
         Equal.trans(List<&2, Pd.FI>, rv(R, [Pd.FI{q, a}]), snc(rv(R, Nil{}), Pd.FI{q, a}), snc(M1, Pd.FI{q, a}), rv.snc(R, Nil{}, Pd.FI{q, a}), Equal.cong(List<&2, Pd.FI>, List<&2, Pd.FI>, l => snc(l, Pd.FI{q, a}), rv(R, Nil{}), M1, e)),
-        hl.of(M2, Pd.FI{q, a}, q1, x1, v, k,
-          (%e : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(_)))) == False{} : Bool};
-            (%rv.args(R, Nil{}) : {Ar.is_leaf(W.WP(v, Nil{}, _)) == False{} : Bool}; hn : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(rv(R, Nil{}))))) == False{} : Bool})
-            : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(M1)))) == False{} : Bool})))
+        {\{Nil: h2 => h2; \{Con: +y2 => +r => h2 => (%Equal.sym(List<&2, Pd.FI>, Kt.ini(snc(r, Pd.FI{q, a}), y2), Con{y2, r}, ini.snc(r, y2, Pd.FI{q, a})) : {Ar.is_leaf(W.WP(v, Nil{}, Pd.ag(Pd.Pn.args{[Pd.AI{False{}, q1, x1}]}, _))) == False{} : Bool}; h2); \{}}} : @M3: List<&2, Pd.FI> -> @h2: {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(Con{Pd.FI{q1, x1}, M3})))) == False{} : Bool} -> Kt.HL(snc(M3, Pd.FI{q, a}), Some{k}, v, Gh.G.nil{}, Pd.Pn.args{[Pd.AI{False{}, q1, x1}]})}(M2, (%e : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(_)))) == False{} : Bool}; (%rv.args(R, Nil{}) : {Ar.is_leaf(W.WP(v, Nil{}, _)) == False{} : Bool}; hn : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(rv(R, Nil{}))))) == False{} : Bool}) : {Ar.is_leaf(W.WP(v, Nil{}, Pd.agx(Pd.ay(M1)))) == False{} : Bool})))
 
 # a call of the def k with the arguments R and then a, when it needs a
 def call(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +q: Bk.Quan, +a: Gh.G, +R: Gh.G, +kf: List<&2, Cd.Frame>, +F: Nat, hd: S.DefOk(ds, k, v), hr: Gh.wa(Gh.G.arg{q, a, R}, ds),

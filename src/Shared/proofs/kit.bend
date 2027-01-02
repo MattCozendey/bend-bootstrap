@@ -2,6 +2,7 @@
 # =========================================
 
 import Base
+import ./split.bend as By
 
 # Pairs
 # -----
@@ -43,15 +44,8 @@ def unfold.refl(-u: Bool, b: Bool) -> Unfold(u, (b, b)):
     case False{}:
       {==}
 
-def unfold.get(-u: Bool, b: Bool, -c: Bool, h: Unfold(u, (b, c))) -> {b == c : Bool}:
-  match b:
-    case True{}:
-      h
-    case False{}:
-      h
-
 def unfold.eq(+b: Bool, -c: Bool, h: Unfold.proof((b, c))) -> {b == c : Bool}:
-  unfold.get(True{}, b, c, h({==}))
+  By.bool(b, b2 => @h2: Unfold(True{}, (b2, c)) -> {b2 == c : Bool}, h2 => h2, h2 => h2)(h({==}))
 
 def is_t(b: Bool) -> Type:
   match b:

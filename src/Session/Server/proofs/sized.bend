@@ -24,6 +24,7 @@ import ../../../Incremental/Engine/proofs/laws.bend as La
 import ./parts.bend as P
 # the proofs of the laws that are used here
 import ../../../Incremental/Engine/proofs/turn_homes.bend as Th
+import ../../../Shared/proofs/split.bend as By
 
 # Lists of patches
 # ----------------
@@ -95,11 +96,6 @@ def start.if(same: Bool, s: Lk.Sum, +n: Nat, +r: P.Patches(), h: P.All.sized(r))
     case False{} Lk.Sum{_, _, _, _, _, _, _}:
       (Unit{}, h)
 
-def heads(t: Lk.Total, +n: Nat, +p: U32, +k: Nat, +a: Nat, +r: P.Patches(), h: P.All.sized(r)) -> P.All.sized(Lk.Heads.patches(t, n, p, k, a, r)):
-  match t:
-    case Lk.Total{Lk.Sum{_, _, _, _, _, _, _}, _}:
-      (Unit{}, (Unit{}, (Unit{}, (Unit{}, h))))
-
 # The functions of a home
 # -----------------------
 
@@ -146,16 +142,6 @@ def Reg.sized(g: G.Reg()) -> Data:
     case Con{Nb.Part{_, o}, rest}:
       K.P2(Obj.sized(o), Reg.sized(rest))
 
-def get.if(c: Cmp, +h: Nt.Home, +i: Nt.Home, +q: Ob.Obj, +o: Ob.Obj, +rest: G.Reg(), e: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()}, z: Obj.sized(q), ih: {G.Get(rest, h) == Some{o} : G.Obj()} -> Obj.sized(o)) -> Obj.sized(o):
-  match c:
-    case LT{}:
-      K.none.some(Ob.Obj, Obj.sized(o), o, e)
-    case EQ{}:
-      %K.some.inj(Ob.Obj, q, o, e) : Obj.sized(_)
-      z
-    case GT{}:
-      ih(e)
-
 # FACT: an object of some homes with sized objects is one
 def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g, h) == Some{o} : G.Obj()}) -> Obj.sized(o):
   match g:
@@ -163,20 +149,13 @@ def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g,
       K.none.some(Ob.Obj, Obj.sized(o), o, e)
     case Con{Nb.Part{+i, +q}, +rest}:
       (a, b) = z
-      get.if(Lk.Home.cmp(h, i), h, i, q, o, rest, e, a, x => get.sized(rest, h, o, b, x))
-
-def member.sized(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +z: Reg.sized(g), e: {Lk.Member.obj(m) == G.Get(g, h) : G.Obj()}) -> Code.sized(Lk.Member.code(m, l)):
-  match m:
-    case Some{Lk.Member{+o, _}}:
-      get.sized(g, h, o, z, Equal.sym(G.Obj(), Some{o}, G.Get(g, h), e))
-    case None{}:
-      Unit{}
+      By.cmp(Lk.Home.cmp(h, i), c => @e2: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, x => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()} -> Obj.sized(o), e2 => K.none.some(Ob.Obj, Obj.sized(o), o, e2), e2 => (%K.some.inj(Ob.Obj, q, o, e2) : Obj.sized(_); a), e2 => get.sized(rest, h, o, b, e2))(e)
 
 # the turn t after the turns us; its runtime and its homes are sized
 def Fine(+t: Tn.Turn, +us: Tn.Turns()) -> Data:
   K.P2(La.Comes(t, us), K.P2(Obj.sized(Tn.Turn.runtime(t)), Reg.sized(Tn.Turns.homes(Con{t, us}))))
 
-def home.sized(h: Nt.Home, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> Code.sized(Lk.Home.code(h, Tn.Turns.linked(Con{t, us}))):
+def home.sized(+h: Nt.Home, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> Code.sized(Lk.Home.code(h, Tn.Turns.linked(Con{t, us}))):
   match h:
     case Nt.Home.rt{}:
       (_, x) = f
@@ -186,7 +165,7 @@ def home.sized(h: Nt.Home, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> Cod
     case Nt.Home.def{+s, +k}:
       (+c, x) = f
       (_, b) = x
-      member.sized(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Tn.Turns.linked(Con{t, us}))), Tn.Turns.linked(Con{t, us}), Tn.Turns.homes(Con{t, us}), h, b, La.the_turns_objects(t, us, c, h, {==}))
+      {\{Some: \{Lk.Member: +o => _ => e2 => get.sized(Tn.Turns.homes(Con{t, us}), h, o, b, Equal.sym(G.Obj(), Some{o}, G.Get(Tn.Turns.homes(Con{t, us}), h), e2)); \{}}; \{None: e2 => Unit{}; \{}}} : @m2: Maybe<&2, Lk.Member> -> @e2: {Lk.Member.obj(m2) == G.Get(Tn.Turns.homes(Con{t, us}), h) : G.Obj()} -> Code.sized(Lk.Member.code(m2, Tn.Turns.linked(Con{t, us})))}(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Tn.Turns.linked(Con{t, us}))), La.the_turns_objects(t, us, c, h, {==}))
 
 def homes(hs: List<&2, Nt.Home>, +o: Lk.Linked, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> P.All.sized(Lk.Homes.patches(hs, o, Tn.Turns.linked(Con{t, us}), Nil{})):
   match hs:
@@ -200,22 +179,7 @@ def Step.old(s: Lk.Step) -> Lk.Linked:
     case Lk.Step{o, _, _, _, _}:
       o
 
-def step(s: Lk.Step, +hs: List<&2, Nt.Home>, z: P.All.sized(Lk.Homes.patches(Con{Nt.Home.rt{}, hs}, Step.old(s), Lk.Step.linked(s), Nil{}))) -> P.All.sized(Lk.Step.patches(s, hs)):
-  match s:
-    case Lk.Step{+o, +l, _, _, +cs}:
-      +r = Lk.Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{})
-      +n = Lk.Linked.naming(l)
-      +q = Lk.Linked.over(l)
-      +a = Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), q), q, n, r)
-      +b = Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a)
-      +c = Lk.Part.patch(Hs.Old.starts(o), Lk.Linked.first(l), n, b)
-      +tt = Lk.Linked.total(l)
-      heads(tt, Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l),
-        Lk.Start.patch(Lk.Start.is_same(Hs.Old.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c),
-        start.if(Lk.Start.is_same(Hs.Old.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c,
-          part(Hs.Old.starts(o), Lk.Linked.first(l), n, b, pages(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a, part(Lk.Part.old(Lk.Linked.over(o), q), q, n, r, z)))))
-
 # FACT: the patches of a turn
 def turn.sized(+t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> P.All.sized(Tn.Turn.patches(t, us)):
   +hs = En.Step.homes(Tn.Turn.step(t, us), Tn.Turn.users(t), Tn.Turn.odd(t))
-  step(Tn.Turn.step(t, us), hs, homes(Con{Nt.Home.rt{}, hs}, Step.old(Tn.Turn.step(t, us)), t, us, f))
+  {\{Lk.Step: +o => +l => _ => _ => +cs => z2 => (+r = Lk.Homes.patches(Con{Nt.Home.rt{}, hs}, o, l, Nil{}); +n = Lk.Linked.naming(l); +q = Lk.Linked.over(l); +a = Lk.Part.patch(Lk.Part.old(Lk.Linked.over(o), q), q, n, r); +b = Lk.Pages.patches(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a); +c = Lk.Part.patch(Hs.Old.starts(o), Lk.Linked.first(l), n, b); +tt = Lk.Linked.total(l); {\{Lk.Total: \{Lk.Sum: _ => _ => _ => _ => _ => _ => _ => _ => (Unit{}, (Unit{}, (Unit{}, (Unit{}, start.if(Lk.Start.is_same(Hs.Old.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c, part(Hs.Old.starts(o), Lk.Linked.first(l), n, b, pages(Lk.Pages.depth(), Lk.Linked.pages(o), Lk.Linked.pages(l), cs, 0, Lk.Linked.layout(l), n, a, part(Lk.Part.old(Lk.Linked.over(o), q), q, n, r, z2)))))))); \{}}; \{}} : @t2: Lk.Total -> P.All.sized(Lk.Heads.patches(t2, Lk.Linked.size(l), U32.inc(U32.inc(Lk.Linked.width(l))), Lk.Linked.funcs(l), Lk.Linked.alloc(l), Lk.Start.patch(Lk.Start.is_same(Hs.Old.sum(o), Lk.Total.sum(tt), Lk.Linked.size(o), Lk.Linked.size(l)), Lk.Total.sum(tt), Lk.Linked.size(l), c)))}(tt)); \{}} : @s2: Lk.Step -> @z2: P.All.sized(Lk.Homes.patches(Con{Nt.Home.rt{}, hs}, Step.old(s2), Lk.Step.linked(s2), Nil{})) -> P.All.sized(Lk.Step.patches(s2, hs))}(Tn.Turn.step(t, us), homes(Con{Nt.Home.rt{}, hs}, Step.old(Tn.Turn.step(t, us)), t, us, f))

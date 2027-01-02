@@ -22,7 +22,6 @@ def Saved(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m
   Sigma<&2, &2, Mm.Buffers, m1 => Sigma<&2, &2, Mm.Buffers, m2 => Sigma<&2, &2, Mm.Buffers, m3 => Sigma<&2, &2, Mm.Buffers, m4 =>
     K.P2(Wrote(m, 6, pc, m1), K.P2(Wrote(m1, 7, fp, m2), K.P2(Wrote(m2, 8, alt, m3), K.P2(Wrote(m3, 9, sp, m4), Wrote(m4, 10, acc, m5)))))>>>>
 
-
 # LAW: the end of a dispatch
 def saves(+run: U32, +left: U32, +pc: U32, +next: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +code: U32, +pe: U32, +pa: U32, +pb: U32, +pd: U32, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +rh: U32, +many: U32, +to: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +m: Mm.Buffers, +m5: Mm.Buffers, h: Saved(m, pc, fp, alt, sp, acc, m5)) ->
   {Me.Code.run(Ck.Z(Ma.Machine.shader()), 0, 0, 0, [run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m) == Some{Me.St{[run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m5}} : Maybe<&2, Me.St>}:
@@ -53,14 +52,10 @@ def half(x: U32) -> {Me.Bin.eval(Sh.Bin.shr{}, x, 1) == Some{O.Right(x, 1n)} : M
     case U32{_}:
       {==}
 
-def pick.yes(+x: U32, +y: U32, +z: U32, h: {U32.is_ne(x, 0) == True{} : Bool}) -> {Me.Pick(x, y, z) == y : U32}:
-  %Equal.sym(Bool, U32.is_ne(x, 0), True{}, h) : {Bool.pick(U32, _, y, z) == y : U32}
-  {==}
-
 # a word that the last dispatch kept: u, which is not 0, is the variable U
 def kept(+i: U32, +d: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +u: U32, +x: U32, +z: U32, nz: {U32.is_ne(u, 0) == True{} : Bool}, hu: R.Is(Ma.V(Ma.U()), vs, m, u), hr: {Me.Read(m, 0, i) == Some{x} : Maybe<&2, U32>},
   hd: R.Is(d, vs, m, z)) -> R.Is(Ma.Kept(i, d), vs, m, x):
-  %pick.yes(u, x, z, nz) : R.Is(Ma.Kept(i, d), vs, m, _)
+  %{(%Equal.sym(Bool, U32.is_ne(u, 0), True{}, nz) : {Bool.pick(U32, _, x, z) == x : U32}; {==}) : {Me.Pick(u, x, z) == x : U32}} : R.Is(Ma.Kept(i, d), vs, m, _)
   R.pick(Ma.V(Ma.U()), Sh.Exp.at{0, Ma.K(i)}, d, vs, m, u, x, z, hu, R.at(0, Ma.K(i), vs, m, i, x, {==}, hr), hd)
 
 # LAW: the start of a dispatch that is not the first one. left: the turns that the host gives after the first;

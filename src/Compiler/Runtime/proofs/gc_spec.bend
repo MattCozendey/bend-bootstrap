@@ -321,11 +321,6 @@ type Lim is Data:
 def Roots.most() -> Nat:
   40n
 
-# the largest Reg.full
-def Full.most(+y: Rt.Layout, l: Nat) -> Nat:
-  +x = Nat.add(Roots.most(), l)
-  Nat.add(Rt.Layout.old(y), Nat.add(x, Nat.add(Nt.Nat.half(x), Rt.Layout.slack(y))))
-
 # the words of memory for such a run. Rt.major asks for room for a second copy
 # of the old space, which can have 3/2 l words, before it knows what is garbage
 def Need.fixed(+y: Rt.Layout) -> Nat:
@@ -355,7 +350,7 @@ def Lim.bounds(+y: Rt.Layout, q: Lim, r: Regs) -> Data:
     case Lim.none{} _:
       Unit
     case Lim.most{l, +m} Regs{_, +lim, _, _, +top, +full, +end, _}:
-      And(Le(full, Full.most(y, l)), Alt(And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))), And(Regs.ready(y, top, end), Regs.ready(y, lim, end))))
+      And(Le(full, (+x = Nat.add(Roots.most(), l); Nat.add(Rt.Layout.old(y), Nat.add(x, Nat.add(Nt.Nat.half(x), Rt.Layout.slack(y)))))), Alt(And(Le(top, Nat.add(m, full)), Le(lim, Nat.add(m, full))), And(Regs.ready(y, top, end), Regs.ready(y, lim, end))))
 
 def Lim.fits(+y: Rt.Layout, +q: Lim, s: Nt.State, r: Regs) -> Data:
   match s:

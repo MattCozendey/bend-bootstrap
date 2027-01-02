@@ -17,27 +17,6 @@ import ./weight_spec.bend as Ws
 # Constants
 # ---------
 
-def price.const(a: Cd.Atom, -e: By.Know, -r: Nat, no: Pc.Ok(Ws.Atom.is_old(a, 0n))) -> {Nat.is_le(By.Atom.price(a, [e], r), 8n) == True{} : Bool}:
-  match a:
-    case Cd.Atom.loc{i}:
-      match i:
-        case 0n:
-          Empty.absurd({Nat.is_le(By.Atom.price(Cd.Atom.loc{0n}, [e], r), 8n) == True{} : Bool}, {(%no : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
-        case 1n+ip:
-          {==}
-    case Cd.Atom.lab{_}:
-      {==}
-    case Cd.Atom.rfl{}:
-      {==}
-    case Cd.Atom.opq{}:
-      {==}
-    case Cd.Atom.nil{}:
-      {==}
-    case Cd.Atom.glo{_}:
-      {==}
-    case Cd.Atom.bad{}:
-      {==}
-
 def ret.le(z: Pc.Size, late: Bool, +k: Nat, +p: Nat, hk: Pc.State(k, late, z), hp: {Nat.is_le(p, 8n) == True{} : Bool}) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(8n, Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), Nat.add(Nat.mul(2n, k), p))), 0n)), Nat.add(192n, Pc.Low.pot(False{}, Nil{}, z))) == True{} : Bool}:
   match z late:
     case Pc.Size.small{} False{}:
@@ -55,7 +34,7 @@ def ret.le(z: Pc.Size, late: Bool, +k: Nat, +p: Nat, hk: Pc.State(k, late, z), h
 
 # a constant that is given back
 def const.low(+z: Pc.Size, +a: Cd.Atom, +no: Pc.Ok(Ws.Atom.is_old(a, 0n))) -> Pc.Low(False{}, Nil{}, Cd.Code.ret{a}, 192n, z):
-  +e => +k => +late => he => hk => ret.le(z, late, k, By.Atom.price(a, [e], Pc.Size.r(z)), hk, price.const(a, e, Pc.Size.r(z), no))
+  +e => +k => +late => he => hk => ret.le(z, late, k, By.Atom.price(a, [e], Pc.Size.r(z)), hk, {\{Cd.Atom.loc: \{Zero: no2 => Empty.absurd({Nat.is_le(By.Atom.price(Cd.Atom.loc{0n}, [e], Pc.Size.r(z)), 8n) == True{} : Bool}, {(%no2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Succ: ip => no2 => {==}; \{}}}; \{Cd.Atom.lab: _ => no2 => {==}; \{Cd.Atom.rfl: no2 => {==}; \{Cd.Atom.opq: no2 => {==}; \{Cd.Atom.nil: no2 => {==}; \{Cd.Atom.glo: _ => no2 => {==}; \{Cd.Atom.bad: no2 => {==}; \{}}}}}}}} : @a2: Cd.Atom -> @no2: Pc.Ok(Ws.Atom.is_old(a2, 0n)) -> {Nat.is_le(By.Atom.price(a2, [e], Pc.Size.r(z)), 8n) == True{} : Bool}}(a, no))
 
 def Ws.const(z, a, raw, no):
   match raw:
@@ -64,44 +43,11 @@ def Ws.const(z, a, raw, no):
     case True{}:
       Lo.low.up(Nil{}, Cd.Code.ret{a}, 192n, z, const.low(z, a, no))
 
-# Names of defs
-# -------------
-
-def jump.le(z: Pc.Size, late: Bool, +k: Nat, hk: Pc.State(k, late, z)) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(5n, Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), k)), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z))) == True{} : Bool}:
-  match z late:
-    case Pc.Size.small{} False{}:
-      L.le([k], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk, {==}))
-    case Pc.Size.small{} True{}:
-      L.le([k], [L.F{L.V{0n}, L.C{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{8n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk, {==}))
-    case Pc.Size.mid{} False{}:
-      L.le([k], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk, {==}))
-    case Pc.Size.mid{} True{}:
-      L.le([k], [L.F{L.V{0n}, L.C{3n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{10n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk, {==}))
-    case Pc.Size.large{} False{}:
-      L.le([k], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk, {==}))
-    case Pc.Size.large{} True{}:
-      L.le([k], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{15n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk, {==}))
-
-def stuck.le(z: Pc.Size, late: Bool) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(2n, By.Late(late, Pc.Size.r(z), Pc.Size.o(z))), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z))) == True{} : Bool}:
-  match z late:
-    case Pc.Size.small{} False{}:
-      {==}
-    case Pc.Size.small{} True{}:
-      {==}
-    case Pc.Size.mid{} False{}:
-      {==}
-    case Pc.Size.mid{} True{}:
-      {==}
-    case Pc.Size.large{} False{}:
-      {==}
-    case Pc.Size.large{} True{}:
-      {==}
-
 def jump.low(+k: List<&2, Word(8n)>, +z: Pc.Size) -> Pc.Low(False{}, Nil{}, Cd.Code.jump{k}, 448n, z):
-  +e => +n => +late => he => hk => jump.le(z, late, n, hk)
+  +e => +n => +late => he => hk => {\{Pc.Size.small: \{False: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{8n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk2, {==})); \{}}}; \{Pc.Size.mid: \{False: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{3n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{10n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk2, {==})); \{}}}; \{Pc.Size.large: \{False: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{15n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk2, {==})); \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> @hk2: Pc.State(n, late2, z2) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(5n, Nat.add(By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2)), n)), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z2))) == True{} : Bool}}(z, late, hk)
 
 def stuck.low(+z: Pc.Size) -> Pc.Low(False{}, Nil{}, Cd.Code.stuck{}, 448n, z):
-  +e => +n => +late => he => hk => stuck.le(z, late)
+  +e => +n => +late => he => hk => {\{Pc.Size.small: \{False: {==}; \{True: {==}; \{}}}; \{Pc.Size.mid: \{False: {==}; \{True: {==}; \{}}}; \{Pc.Size.large: \{False: {==}; \{True: {==}; \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(2n, By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2))), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z2))) == True{} : Bool}}(z, late)
 
 def glo.low(raw: Bool, +z: Pc.Size, +a: Cd.Atom, +no: Pc.Ok(Ws.Atom.is_old(a, 0n))) -> Pc.Low(raw, Nil{}, Cd.Code.ret{a}, 448n, z):
   match raw:

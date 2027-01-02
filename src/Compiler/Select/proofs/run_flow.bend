@@ -84,17 +84,8 @@ def Left(+m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +u: Fl.Step) ->
 def left.at(+j: Nat, +m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, +u: Fl.Step, e: {Fl.State.run(i, bs, t) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(bs, s) == u : Fl.Step}, +q: {m == Nat.add(i, 1n+j) : Nat}) -> Left(m, i, bs, t, u):
   (j, (q, (%Equal.sym(Nat, m, Nat.add(i, 1n+j), q) : {Fl.State.run(j, bs, u) == Fl.State.run(_, bs, t) : Fl.Step}; Equal.sym(Fl.Step, Fl.State.run(Nat.add(i, 1n+j), bs, t), Fl.State.run(j, bs, u), run.on(i, j, bs, t, s, u, e, g)))))
 
-def left.or(+m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, +u: Fl.Step, +e: {Fl.State.run(i, bs, t) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(bs, s) == u : Fl.Step}, +over: {is_next(Fl.State.run(m, bs, t)) == False{} : Bool}, o: Gc.Alt(Gc.Le(1n+i, m), Gc.Le(1n+m, 1n+i))) -> Left(m, i, bs, t, u):
-  match o:
-    case Inl{+le}:
-      left.at(Nat.sub(m, 1n+i), m, i, bs, t, s, u, e, g, Equal.trans(Nat, m, 1n+Nat.add(i, Nat.sub(m, 1n+i)), Nat.add(i, 1n+Nat.sub(m, 1n+i)),
-        Equal.sym(Nat, Nat.add(1n+i, Nat.sub(m, 1n+i)), m, K.le.sub(1n+i, m, le)), Equal.sym(Nat, Nat.add(i, 1n+Nat.sub(m, 1n+i)), 1n+Nat.add(i, Nat.sub(m, 1n+i)), K.add.succ(i, Nat.sub(m, 1n+i)))))
-    case Inr{+le}:
-      no.next(Left(m, i, bs, t, u), Fl.State.run(i, bs, t), s, (%K.le.sub(m, i, le) : {is_next(Fl.State.run(_, bs, t)) == False{} : Bool};
-        %Equal.sym(Fl.Step, Fl.State.run(Nat.add(m, Nat.sub(i, m)), bs, t), Fl.State.run(m, bs, t), run.stays(m, Nat.sub(i, m), bs, t, over)) : {is_next(_) == False{} : Bool}; over), e)
-
 def left(+m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +s: Fl.State, +u: Fl.Step, +e: {Fl.State.run(i, bs, t) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(bs, s) == u : Fl.Step}, +over: {is_next(Fl.State.run(m, bs, t)) == False{} : Bool}) -> Left(m, i, bs, t, u):
-  left.or(m, i, bs, t, s, u, e, g, over, M.le.or(1n+i, m))
+  {\{Inl: +le => left.at(Nat.sub(m, 1n+i), m, i, bs, t, s, u, e, g, Equal.trans(Nat, m, 1n+Nat.add(i, Nat.sub(m, 1n+i)), Nat.add(i, 1n+Nat.sub(m, 1n+i)), Equal.sym(Nat, Nat.add(1n+i, Nat.sub(m, 1n+i)), m, K.le.sub(1n+i, m, le)), Equal.sym(Nat, Nat.add(i, 1n+Nat.sub(m, 1n+i)), 1n+Nat.add(i, Nat.sub(m, 1n+i)), K.add.succ(i, Nat.sub(m, 1n+i))))); \{Inr: +le => no.next(Left(m, i, bs, t, u), Fl.State.run(i, bs, t), s, (%K.le.sub(m, i, le) : {is_next(Fl.State.run(_, bs, t)) == False{} : Bool}; %Equal.sym(Fl.Step, Fl.State.run(Nat.add(m, Nat.sub(i, m)), bs, t), Fl.State.run(m, bs, t), run.stays(m, Nat.sub(i, m), bs, t, over)) : {is_next(_) == False{} : Bool}; over), e); \{}}} : @o2: Gc.Alt(Gc.Le(1n+i, m), Gc.Le(1n+m, 1n+i)) -> Left(m, i, bs, t, u)}(M.le.or(1n+i, m))
 
 # Words
 # -----

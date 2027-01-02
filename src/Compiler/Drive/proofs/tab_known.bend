@@ -20,53 +20,6 @@ import ./tab_tpl.bend as P
 # The first name
 # --------------
 
-def hole.tail(e: Dr.Ent, -e2: Dr.Ent, -rest: List<&2, Dr.Ent>, h: R.True(D.Ents.hole(Con{e, Con{e2, rest}}))) -> R.True(D.Ents.hole(Con{e2, rest})):
-  match e:
-    case Dr.Ent{None{}, _, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{1n+_}}, _, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.tup{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.row{_}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.ctor{_, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.norm{_}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.view{_, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.two{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.fun{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.pap{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.exp{_, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.part{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.rest{_, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.tail{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.open{_}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.prim{_, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.pick{_, _, _, _, _}, _, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.any{}, Dr.Sort.free{}, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.any{}, Dr.Sort.data{}, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.any{}, Dr.Sort.num{_}, _}:
-      h
-    case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.any{}, Dr.Sort.any{}, _}:
-      h
-
 def hole.one(e: Dr.Ent, -kd: List<&2, Cd.Def>, +gs: D.Rho(), h: R.True(D.Ents.hole([e]))) -> {D.Rho.at(D.Ents.eval(kd, [e], gs), 0n) == D.Rho.at(gs, 0n) : Maybe<&2, Cd.Val>}:
   match e:
     case Dr.Ent{Some{Fl.Atom.loc{0n}}, Dr.Node.any{}, Dr.Sort.any{}, _}:
@@ -125,19 +78,7 @@ def hole.at(es: List<&2, Dr.Ent>, +kd: List<&2, Cd.Def>, +gs: D.Rho(), h: R.True
       Equal.trans(Maybe<&2, Cd.Val>, D.Rho.at(D.Ents.eval(kd, es, gs), 0n), D.Rho.at(D.Ents.eval(kd, Con{e2, rest}, gs), 0n), D.Rho.at(gs, 0n),
         N.rho.old(D.Ents.eval(kd, Con{e2, rest}, gs), D.Ent.eval(kd, e, gs, D.Ents.eval(kd, Con{e2, rest}, gs)), 0n,
           (%Equal.sym(Nat, D.Rho.length(D.Ents.eval(kd, Con{e2, rest}, gs)), 1n+List.length(&2, Dr.Ent, rest), P.eval.length(Con{e2, rest}, kd, gs)) : R.True(Nat.is_lt(0n, _)); {==})),
-        hole.at(Con{e2, rest}, kd, gs, hole.tail(e, e2, rest, h)))
-
-# no sort is known of a value that the template does not know
-def has.fill(so: Dr.Sort, -u: Fl.Val, h: R.True(D.Sort.has(so, Some{Fl.Val.nil{}}))) -> R.True(D.Sort.has(so, Some{u})):
-  match so:
-    case Dr.Sort.any{}:
-      {==}
-    case Dr.Sort.free{}:
-      {==}
-    case Dr.Sort.data{}:
-      K.ff(R.True(D.Sort.has(so, Some{u})), h)
-    case Dr.Sort.num{_}:
-      K.ff(R.True(D.Sort.has(so, Some{u})), h)
+        hole.at(Con{e2, rest}, kd, gs, {\{Dr.Ent: \{None: _ => _ => _ => h2 => h2; \{Some: \{Fl.Atom.imm: _ => _ => _ => _ => h2 => h2; \{Fl.Atom.loc: \{Succ: _ => _ => _ => _ => h2 => h2; \{Zero: \{Dr.Node.tup: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.row: _ => _ => _ => h2 => h2; \{Dr.Node.ctor: _ => _ => _ => _ => h2 => h2; \{Dr.Node.norm: _ => _ => _ => h2 => h2; \{Dr.Node.view: _ => _ => _ => _ => h2 => h2; \{Dr.Node.two: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.fun: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.pap: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.exp: _ => _ => _ => _ => h2 => h2; \{Dr.Node.part: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.rest: _ => _ => _ => _ => h2 => h2; \{Dr.Node.tail: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.open: _ => _ => _ => h2 => h2; \{Dr.Node.prim: _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.pick: _ => _ => _ => _ => _ => _ => _ => h2 => h2; \{Dr.Node.any: \{Dr.Sort.free: _ => h2 => h2; \{Dr.Sort.data: _ => h2 => h2; \{Dr.Sort.num: _ => _ => h2 => h2; \{Dr.Sort.any: _ => h2 => h2; \{}}}}}; \{}}}}}}}}}}}}}}}}}; \{}}}; \{}}}; \{}}}; \{}} : @e3: Dr.Ent -> @h2: R.True(D.Ents.hole(Con{e3, Con{e2, rest}})) -> R.True(D.Ents.hole(Con{e2, rest}))}(e, h)))
 
 def ent.fill(e: Dr.Ent, -u: Fl.Val, -us: Fl.Val, h: R.True(D.Ent.fits(e, Fl.Val.con{Fl.Val.nil{}, us}))) -> R.True(D.Ent.fits(e, Fl.Val.con{u, us})):
   match e:
@@ -146,7 +87,15 @@ def ent.fill(e: Dr.Ent, -u: Fl.Val, -us: Fl.Val, h: R.True(D.Ent.fits(e, Fl.Val.
     case Dr.Ent{Some{Fl.Atom.imm{_}}, _, _, _}:
       {==}
     case Dr.Ent{Some{Fl.Atom.loc{0n}}, _, so, _}:
-      has.fill(so, u, h)
+      match so:
+        case Dr.Sort.any{}:
+          {==}
+        case Dr.Sort.free{}:
+          {==}
+        case Dr.Sort.data{}:
+          K.ff(R.True(D.Sort.has(so, Some{u})), h)
+        case Dr.Sort.num{_}:
+          K.ff(R.True(D.Sort.has(so, Some{u})), h)
     case Dr.Ent{Some{Fl.Atom.loc{1n+_}}, _, _, _}:
       h
 
@@ -177,15 +126,11 @@ def fit.of(+hole: Bool, +es: Dr.Ix, +m: Nat, +n: Nat, +env: Fl.Val, h: Fit(hole,
     K.and.i(D.Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(es, m), env)), b,
       K.and.i(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(es, m), env), (%c : R.True(Nat.is_eq(n, _)); P.nat.same(n)), d)))
 
-def fits.fill2(+es: Dr.Ix, +m: Nat, +n: Nat, +u: Fl.Val, +us: Fl.Val, h: Fit(True{}, es, m, n, Fl.Val.con{Fl.Val.nil{}, us})) -> R.True(D.Tab.fits(False{}, Dr.Tab{es, m, n}, Fl.Val.con{u, us})):
-  (_, (b, (c, d))) = h
-  fit.of(False{}, es, m, n, Fl.Val.con{u, us}, ({==}, (b, (c, fit.fill(D.Ix.list(es, m), u, us, d)))))
-
 # a block of a table that does not know the first value can get any one
 def fits.fill(t: Dr.Tab, +u: Fl.Val, +us: Fl.Val, h: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, us}))) -> R.True(D.Tab.fits(False{}, t, Fl.Val.con{u, us})):
   match t:
     case Dr.Tab{+es, +m, +n}:
-      fits.fill2(es, m, n, u, us, fit.parts(True{}, es, m, n, Fl.Val.con{Fl.Val.nil{}, us}, h))
+      {\{Tuple: _ => \{Tuple: b => \{Tuple: c => d => fit.of(False{}, es, m, n, Fl.Val.con{u, us}, ({==}, (b, (c, fit.fill(D.Ix.list(es, m), u, us, d))))); \{}}; \{}}; \{}} : @h2: Fit(True{}, es, m, n, Fl.Val.con{Fl.Val.nil{}, us}) -> R.True(D.Tab.fits(False{}, Dr.Tab{es, m, n}, Fl.Val.con{u, us}))}(fit.parts(True{}, es, m, n, Fl.Val.con{Fl.Val.nil{}, us}, h))
 
 # the first name stands for the first value
 def first.at(t: Dr.Tab, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +env: Fl.Val, h: R.True(D.Tab.fits(True{}, t, env))) -> {D.Rho.at(D.Tab.eval(kd, t, gs), 0n) == D.Rho.at(gs, 0n) : Maybe<&2, Cd.Val>}:
@@ -224,18 +169,12 @@ def cost.size(ys: Cd.Val) -> W.Le(W.cost(ys), D.Held.size(ys)):
     case Cd.Val.pap{+k, +d, +vs}:
       W.le.refl(W.cost(ys))
 
-# Places
-# ------
-
-def when.step(-ok: Bool, -v: Unit -> Maybe<&2, Cd.Step>, -s: Cd.Step, h: R.True(ok), g: L.StepIs(v(Unit{}), s)) -> L.StepIs(D.Step.when(ok, v), s):
-  %Equal.sym(Bool, ok, True{}, h) : L.StepIs(D.Step.when(_, v), s)
-  g
-
 # the place s where a block starts with the values env, which are ys in K
 def pos.mk(+l: D.Fit, +w: Fl.Way, -b: Dr.Body, +t: Dr.Tab, -sl: Bool, -E: D.Env, +env: Fl.Val, +ys: Cd.Val, -kf: List<&2, Cd.Frame>, -s: Cd.Step, d: R.Is(D.Val.den(E, env), ys), c: R.True(D.Vals.fit(D.Fit.start(l, w), ys)), f: R.True(D.Tab.fits(False{}, t, env)),
   g: L.StepIs(D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), s)) -> L.StepIs(D.Tpl.pos.if(l, Dr.Tpl{w, b, t, sl}, E, env, kf), s):
   %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, env), Some{ys}, d) : L.StepIs(D.Tpl.pos.of(_, D.Fit.start(l, w), b, t, D.Env.defs(E), env, kf), s)
-  when.step(Bool.and(D.Vals.fit(D.Fit.start(l, w), ys), D.Tab.fits(False{}, t, env)), u => D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), s, K.and.i(D.Vals.fit(D.Fit.start(l, w), ys), D.Tab.fits(False{}, t, env), c, f), g)
+  %Equal.sym(Bool, Bool.and(D.Vals.fit(D.Fit.start(l, w), ys), D.Tab.fits(False{}, t, env)), True{}, K.and.i(D.Vals.fit(D.Fit.start(l, w), ys), D.Tab.fits(False{}, t, env), c, f)) : L.StepIs(D.Step.when(_, u => D.Body.pos(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf)), s)
+  g
 
 # what is known of its words
 def fits.mk(-w: Fl.Way, -b: Dr.Body, -t: Dr.Tab, -sl: Bool, -E: D.Env, -env: Fl.Val, +ys: Cd.Val, -kf: List<&2, Cd.Frame>, -n: Nat, +d: R.Is(D.Val.den(E, env), ys), g: W.Le(D.Body.words(b, w, t, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, D.Rho.of(ys)), kf), n),

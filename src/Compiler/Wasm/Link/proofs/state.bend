@@ -243,12 +243,8 @@ def eq.flip(a: Nat, b: Nat) -> {Nat.is_eq(a, b) == Nat.is_eq(b, a) : Bool}:
     case 1n+x 1n+y:
       eq.flip(x, y)
 
-def up(+k: Nat, +j: Nat) -> {Nat.is_le(1n+j, 1n+Nat.add(k, j)) == True{} : Bool}:
-  %K.add.comm(j, k) : {Nat.is_le(1n+j, 1n+_) == True{} : Bool}
-  K.le.add(j, k)
-
 def above(+k: Nat, +j: Nat) -> {Nat.is_eq(1n+Nat.add(k, j), j) == False{} : Bool}:
-  Equal.trans(Bool, Nat.is_eq(1n+Nat.add(k, j), j), Nat.is_eq(j, 1n+Nat.add(k, j)), False{}, eq.flip(1n+Nat.add(k, j), j), K.lt.ne(j, 1n+Nat.add(k, j), K.le.lt(j, 1n+Nat.add(k, j), up(k, j))))
+  Equal.trans(Bool, Nat.is_eq(1n+Nat.add(k, j), j), Nat.is_eq(j, 1n+Nat.add(k, j)), False{}, eq.flip(1n+Nat.add(k, j), j), K.lt.ne(j, 1n+Nat.add(k, j), K.le.lt(j, 1n+Nat.add(k, j), (%K.add.comm(j, k) : {Nat.is_le(1n+j, 1n+_) == True{} : Bool}; K.le.add(j, k)))))
 
 def nil.in(+j: Nat, +k: Nat, +p: Nat, h: A.Has(p, Nat.add(k, j))) -> InMem(Nil{}, j, p):
   K.le.trans(j, Nat.add(k, j), A.Pages.words(p), (%K.add.comm(j, k) : {Nat.is_le(j, _) == True{} : Bool}; K.le.add(j, k) : {Nat.is_le(j, Nat.add(k, j)) == True{} : Bool}), K.lt.weak(Nat.add(k, j), A.Pages.words(p), h))

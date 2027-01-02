@@ -139,13 +139,6 @@ def link.con(p: Ob.Part, -ps: List<&2, Ob.Part>, +t: Ob.Rows, +r: Bs()) -> {Ob.P
       +hi = Em.Hi(Ob.Rows.kind(q, t), flags)
       Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(ps, t, x), Ob.Leb10(9n, hi, lo, U32.is_ge(hi, 2147483648), r), Fx.Ten(9n, hi, lo, U32.is_ge(hi, 2147483648), r), leb10(9n, hi, lo, U32.is_ge(hi, 2147483648), r))
 
-# the parts that wait
-def wait.con(m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +p: Ob.Part, +t: Ob.Rows, +r: Bs()) -> {Ob.Parts.bytes(Con{p, Ob.Wait.parts(m, w, ps)}, t, r) == Ob.Parts.bytes(Ob.Wait.parts(m, w, ps), t, Part.bytes(p, t, r)) : Bs()}:
-  link.con(p, Ob.Wait.parts(m, w, ps), t, r)
-
-def swap(+c: Nat, +z: Nat, +m: Nat) -> {Nat.add(Nat.add(c, z), m) == Nat.add(z, Nat.add(c, m)) : Nat}:
-  Equal.trans(Nat, Nat.add(Nat.add(c, z), m), Nat.add(c, Nat.add(z, m)), Nat.add(z, Nat.add(c, m)), K.add.assoc(c, z, m), K.add.swap(z, c, m))
-
 def label.fwd(a: Ob.Added, -t0: Tb.Tab(), +cs: Tb.Tab(), +vs: Tb.Tab(), +ts: Tb.Tab(), -k: Tb.Key(), -f0: Ob.Place -> Ob.Part, -m: Nat, -w: U32, -ps: List<&2, Ob.Part>, -z: Nat, o1: Tb.Fine(cs), o2: Tb.Fine(vs), o3: Tb.Fine(ts), h: Tb.Added(t0, k, a)) ->
   Fwd(Ob.Out{m, w, ps, z, Ob.Tables{t0, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, f0), m, w, ps, z)):
   match a:
@@ -223,98 +216,8 @@ def tree.num(+p: Ob.Place, +u: Tb.Tab(), -ls: Tb.Tab(), -cs: Tb.Tab(), -vs: Tb.T
 def part.bck(+m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, -tb: Ob.Tables, -tb2: Ob.Tables, +q: Ob.Part, +n: Nu.Nums, +t: Ob.Tables, +r: Bs(), +s: Bs(), e: {Part.bytes(q, Nu.Rows(n, t), r) == s : Bs()}, f: {Nat.add(Ob.Part.size(q), F.len(r)) == F.len(s) : Nat}) ->
   Bck(Ob.Out{m, w, ps, z, tb}, Ob.Out{0n, 0, Con{q, Ob.Wait.parts(m, w, ps)}, Nat.add(Ob.Part.size(q), z), tb2}, n, t, r, s):
   (Equal.trans(Bs(), Ob.Parts.bytes(Con{q, Ob.Wait.parts(m, w, ps)}, Nu.Rows(n, t), r), Ob.Parts.bytes(Ob.Wait.parts(m, w, ps), Nu.Rows(n, t), Part.bytes(q, Nu.Rows(n, t), r)), Ob.Parts.bytes(Ob.Wait.parts(m, w, ps), Nu.Rows(n, t), s),
-      wait.con(m, w, ps, q, Nu.Rows(n, t), r), Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(Ob.Wait.parts(m, w, ps), Nu.Rows(n, t), x), Part.bytes(q, Nu.Rows(n, t), r), s, e)),
-    Equal.trans(Nat, Nat.add(Nat.add(Ob.Part.size(q), z), F.len(r)), Nat.add(z, Nat.add(Ob.Part.size(q), F.len(r))), Nat.add(z, F.len(s)), swap(Ob.Part.size(q), z, F.len(r)), Equal.cong(Nat, Nat, x => Nat.add(z, x), Nat.add(Ob.Part.size(q), F.len(r)), F.len(s), f)))
-
-def kind.bck(a: Ob.Added, +t0: Tb.Tab(), +cs: Tb.Tab(), +vs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => Ob.Part.kind{p}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{t0, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => Ob.Part.kind{p}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Lab(n, k), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{t0, cs, vs, ts}, Ob.Tables{u, cs, vs, ts}, Ob.Part.kind{p}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Lab(n, k), r),
-        Equal.cong(U32, Bs(), x => Fx.Four(x, r), Ob.Rows.kind(p, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Lab(n, k), label.num(p, u, cs, vs, ts, k, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def kind_low.bck(a: Ob.Added, +t0: Tb.Tab(), +cs: Tb.Tab(), +vs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => Ob.Part.kind_low{p}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{t0, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => Ob.Part.kind_low{p}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Lab(n, k), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{t0, cs, vs, ts}, Ob.Tables{u, cs, vs, ts}, Ob.Part.kind_low{p}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Lab(n, k), r),
-        Equal.cong(U32, Bs(), x => Fx.Low4(x, r), Ob.Rows.kind(p, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Lab(n, k), label.num(p, u, cs, vs, ts, k, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def ctor.bck(a: Ob.Added, +t0: Tb.Tab(), +cs: Tb.Tab(), +vs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +flags: U32, +lo: U32, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => Ob.Part.ctor{p, flags, lo}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{t0, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{x, cs, vs, ts}, p => Ob.Part.ctor{p, flags, lo}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Ten(9n, Em.Hi(Nu.Lab(n, k), flags), lo, U32.is_ge(Em.Hi(Nu.Lab(n, k), flags), 2147483648), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{t0, cs, vs, ts}, Ob.Tables{u, cs, vs, ts}, Ob.Part.ctor{p, flags, lo}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Ten(9n, Em.Hi(Nu.Lab(n, k), flags), lo, U32.is_ge(Em.Hi(Nu.Lab(n, k), flags), 2147483648), r),
-        Equal.cong(U32, Bs(), x => Fx.Ten(9n, Em.Hi(x, flags), lo, U32.is_ge(Em.Hi(x, flags), 2147483648), r), Ob.Rows.kind(p, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Lab(n, k), label.num(p, u, cs, vs, ts, k, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def fn_call.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +vs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +y: Nat, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, x, vs, ts}, p => Ob.Part.fn{Nt.Side.call{}, p, y}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{ls, t0, vs, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, x, vs, ts}, p => Ob.Part.fn{Nt.Side.call{}, p, y}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n, Nt.Side.call{}, k, y), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{ls, t0, vs, ts}, Ob.Tables{ls, u, vs, ts}, Ob.Part.fn{Nt.Side.call{}, p, y}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n, Nt.Side.call{}, k, y), r),
-        Equal.cong(U32, Bs(), x => Fx.Four(x, r), Ob.Rows.fn(Nt.Side.call{}, p, y, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n, Nt.Side.call{}, k, y), call.num(p, u, ls, vs, ts, k, y, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def fn_low_call.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +vs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +y: Nat, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, x, vs, ts}, p => Ob.Part.fn_low{Nt.Side.call{}, p, y}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{ls, t0, vs, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, x, vs, ts}, p => Ob.Part.fn_low{Nt.Side.call{}, p, y}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n, Nt.Side.call{}, k, y), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{ls, t0, vs, ts}, Ob.Tables{ls, u, vs, ts}, Ob.Part.fn_low{Nt.Side.call{}, p, y}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n, Nt.Side.call{}, k, y), r),
-        Equal.cong(U32, Bs(), x => Fx.Low4(x, r), Ob.Rows.fn(Nt.Side.call{}, p, y, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n, Nt.Side.call{}, k, y), call.num(p, u, ls, vs, ts, k, y, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def fn_value.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +cs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +y: Nat, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, x, ts}, p => Ob.Part.fn{Nt.Side.value{}, p, y}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{ls, cs, t0, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, x, ts}, p => Ob.Part.fn{Nt.Side.value{}, p, y}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n, Nt.Side.value{}, k, y), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{ls, cs, t0, ts}, Ob.Tables{ls, cs, u, ts}, Ob.Part.fn{Nt.Side.value{}, p, y}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n, Nt.Side.value{}, k, y), r),
-        Equal.cong(U32, Bs(), x => Fx.Four(x, r), Ob.Rows.fn(Nt.Side.value{}, p, y, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n, Nt.Side.value{}, k, y), value.num(p, u, ls, cs, ts, k, y, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def fn_low_value.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +cs: Tb.Tab(), +ts: Tb.Tab(), +k: Tb.Key(), +y: Nat, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, x, ts}, p => Ob.Part.fn_low{Nt.Side.value{}, p, y}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{ls, cs, t0, ts}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, x, ts}, p => Ob.Part.fn_low{Nt.Side.value{}, p, y}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n, Nt.Side.value{}, k, y), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{ls, cs, t0, ts}, Ob.Tables{ls, cs, u, ts}, Ob.Part.fn_low{Nt.Side.value{}, p, y}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n, Nt.Side.value{}, k, y), r),
-        Equal.cong(U32, Bs(), x => Fx.Low4(x, r), Ob.Rows.fn(Nt.Side.value{}, p, y, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n, Nt.Side.value{}, k, y), value.num(p, u, ls, cs, ts, k, y, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def fn_tree.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +cs: Tb.Tab(), +vs: Tb.Tab(), +k: Tb.Key(), +y: Nat, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, vs, x}, p => Ob.Part.fn{Nt.Side.tree{}, p, y}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{ls, cs, vs, t0}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, vs, x}, p => Ob.Part.fn{Nt.Side.tree{}, p, y}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n, Nt.Side.tree{}, k, y), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{ls, cs, vs, t0}, Ob.Tables{ls, cs, vs, u}, Ob.Part.fn{Nt.Side.tree{}, p, y}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n, Nt.Side.tree{}, k, y), r),
-        Equal.cong(U32, Bs(), x => Fx.Four(x, r), Ob.Rows.fn(Nt.Side.tree{}, p, y, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n, Nt.Side.tree{}, k, y), tree.num(p, u, ls, cs, vs, k, y, n, tl, tc, tv, tt, ha, g, o)), {==})
-
-def fn_low_tree.bck(a: Ob.Added, +t0: Tb.Tab(), +ls: Tb.Tab(), +cs: Tb.Tab(), +vs: Tb.Tab(), +k: Tb.Key(), +y: Nat, +m: Nat, +w: U32, +ps: List<&2, Ob.Part>, +z: Nat, +n: Nu.Nums, +tl: Tb.Tab(), +tc: Tb.Tab(), +tv: Tb.Tab(), +tt: Tb.Tab(), +r: Bs(), h: Tb.Added(t0, k, a),
-  g: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, vs, x}, p => Ob.Part.fn_low{Nt.Side.tree{}, p, y}), m, w, ps, z)), Ob.Tables{tl, tc, tv, tt}), o: Owns(Ob.Tables{tl, tc, tv, tt})) ->
-  Bck(Ob.Out{m, w, ps, z, Ob.Tables{ls, cs, vs, t0}}, Ob.Out.part(Ob.Added.named(a, x => Ob.Tables{ls, cs, vs, x}, p => Ob.Part.fn_low{Nt.Side.tree{}, p, y}), m, w, ps, z), n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n, Nt.Side.tree{}, k, y), r)):
-  match a:
-    case Ob.Added{+u, +p}:
-      (_, h2) = h
-      (_, ha) = h2
-      part.bck(m, w, ps, z, Ob.Tables{ls, cs, vs, t0}, Ob.Tables{ls, cs, vs, u}, Ob.Part.fn_low{Nt.Side.tree{}, p, y}, n, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n, Nt.Side.tree{}, k, y), r),
-        Equal.cong(U32, Bs(), x => Fx.Low4(x, r), Ob.Rows.fn(Nt.Side.tree{}, p, y, Nu.Rows(n, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n, Nt.Side.tree{}, k, y), tree.num(p, u, ls, cs, vs, k, y, n, tl, tc, tv, tt, ha, g, o)), {==})
+      link.con(q, Ob.Wait.parts(m, w, ps), Nu.Rows(n, t), r), Equal.cong(Bs(), Bs(), x => Ob.Parts.bytes(Ob.Wait.parts(m, w, ps), Nu.Rows(n, t), x), Part.bytes(q, Nu.Rows(n, t), r), s, e)),
+    Equal.trans(Nat, Nat.add(Nat.add(Ob.Part.size(q), z), F.len(r)), Nat.add(z, Nat.add(Ob.Part.size(q), F.len(r))), Nat.add(z, F.len(s)), Equal.trans(Nat, Nat.add(Nat.add(Ob.Part.size(q), z), F.len(r)), Nat.add(Ob.Part.size(q), Nat.add(z, F.len(r))), Nat.add(z, Nat.add(Ob.Part.size(q), F.len(r))), K.add.assoc(Ob.Part.size(q), z, F.len(r)), K.add.swap(z, Ob.Part.size(q), F.len(r))), Equal.cong(Nat, Nat, x => Nat.add(z, x), Nat.add(Ob.Part.size(q), F.len(r)), F.len(s), f)))
 
 # Tokens
 # ------
@@ -389,55 +292,47 @@ def tok.bck(t: Tk.Tok, +o: Ob.Out, +n: Nu.Nums, +tf: Ob.Tables, +r: Bs(), +w: Ow
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      kind.bck(Ob.Table.add(k, ls), ls, cs, vs, ts, k, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(ls, k, w0), g, h)
+      {\{Ob.Added: +u => +p => \{Tuple: _ => \{Tuple: _ => ha => g2 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{u, cs, vs, ts}, Ob.Part.kind{p}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Lab(n0, k), r), Equal.cong(U32, Bs(), x2 => Fx.Four(x2, r), Ob.Rows.kind(p, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Lab(n0, k), label.num(p, u, cs, vs, ts, k, n0, tl, tc, tv, tt, ha, g2, h)), {==}); \{}}; \{}}; \{}} : @a2: Ob.Added -> @h3: Tb.Added(ls, k, a2) -> @g2: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a2, x3 => Ob.Tables{x3, cs, vs, ts}, p2 => Ob.Part.kind{p2}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a2, x3 => Ob.Tables{x3, cs, vs, ts}, p2 => Ob.Part.kind{p2}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Lab(n0, k), r))}(Ob.Table.add(k, ls), Tb.add(ls, k, w0), g)
     case Tk.Tok.kind_low{+k} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      kind_low.bck(Ob.Table.add(k, ls), ls, cs, vs, ts, k, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(ls, k, w0), g, h)
+      {\{Ob.Added: +u2 => +p3 => \{Tuple: _ => \{Tuple: _ => ha2 => g3 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{u2, cs, vs, ts}, Ob.Part.kind_low{p3}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Lab(n0, k), r), Equal.cong(U32, Bs(), x4 => Fx.Low4(x4, r), Ob.Rows.kind(p3, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Lab(n0, k), label.num(p3, u2, cs, vs, ts, k, n0, tl, tc, tv, tt, ha2, g3, h)), {==}); \{}}; \{}}; \{}} : @a3: Ob.Added -> @h4: Tb.Added(ls, k, a3) -> @g3: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a3, x5 => Ob.Tables{x5, cs, vs, ts}, p4 => Ob.Part.kind_low{p4}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a3, x5 => Ob.Tables{x5, cs, vs, ts}, p4 => Ob.Part.kind_low{p4}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Lab(n0, k), r))}(Ob.Table.add(k, ls), Tb.add(ls, k, w0), g)
     case Tk.Tok.ctor{+k, +flags, +lo} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      ctor.bck(Ob.Table.add(k, ls), ls, cs, vs, ts, k, flags, lo, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(ls, k, w0), g, h)
+      {\{Ob.Added: +u3 => +p5 => \{Tuple: _ => \{Tuple: _ => ha3 => g4 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{u3, cs, vs, ts}, Ob.Part.ctor{p5, flags, lo}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Ten(9n, Em.Hi(Nu.Lab(n0, k), flags), lo, U32.is_ge(Em.Hi(Nu.Lab(n0, k), flags), 2147483648), r), Equal.cong(U32, Bs(), x6 => Fx.Ten(9n, Em.Hi(x6, flags), lo, U32.is_ge(Em.Hi(x6, flags), 2147483648), r), Ob.Rows.kind(p5, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Lab(n0, k), label.num(p5, u3, cs, vs, ts, k, n0, tl, tc, tv, tt, ha3, g4, h)), {==}); \{}}; \{}}; \{}} : @a4: Ob.Added -> @h5: Tb.Added(ls, k, a4) -> @g4: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a4, x7 => Ob.Tables{x7, cs, vs, ts}, p6 => Ob.Part.ctor{p6, flags, lo}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a4, x7 => Ob.Tables{x7, cs, vs, ts}, p6 => Ob.Part.ctor{p6, flags, lo}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Ten(9n, Em.Hi(Nu.Lab(n0, k), flags), lo, U32.is_ge(Em.Hi(Nu.Lab(n0, k), flags), 2147483648), r))}(Ob.Table.add(k, ls), Tb.add(ls, k, w0), g)
     case Tk.Tok.fn{Nt.Side.call{}, +k, +y} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      fn_call.bck(Ob.Table.add(k, cs), cs, ls, vs, ts, k, y, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(cs, k, w2), g, h)
+      {\{Ob.Added: +u4 => +p7 => \{Tuple: _ => \{Tuple: _ => ha4 => g5 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{ls, u4, vs, ts}, Ob.Part.fn{Nt.Side.call{}, p7, y}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n0, Nt.Side.call{}, k, y), r), Equal.cong(U32, Bs(), x8 => Fx.Four(x8, r), Ob.Rows.fn(Nt.Side.call{}, p7, y, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n0, Nt.Side.call{}, k, y), call.num(p7, u4, ls, vs, ts, k, y, n0, tl, tc, tv, tt, ha4, g5, h)), {==}); \{}}; \{}}; \{}} : @a5: Ob.Added -> @h6: Tb.Added(cs, k, a5) -> @g5: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a5, x9 => Ob.Tables{ls, x9, vs, ts}, p8 => Ob.Part.fn{Nt.Side.call{}, p8, y}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a5, x9 => Ob.Tables{ls, x9, vs, ts}, p8 => Ob.Part.fn{Nt.Side.call{}, p8, y}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n0, Nt.Side.call{}, k, y), r))}(Ob.Table.add(k, cs), Tb.add(cs, k, w2), g)
     case Tk.Tok.fn_low{Nt.Side.call{}, +k, +y} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      fn_low_call.bck(Ob.Table.add(k, cs), cs, ls, vs, ts, k, y, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(cs, k, w2), g, h)
+      {\{Ob.Added: +u5 => +p9 => \{Tuple: _ => \{Tuple: _ => ha5 => g6 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{ls, u5, vs, ts}, Ob.Part.fn_low{Nt.Side.call{}, p9, y}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n0, Nt.Side.call{}, k, y), r), Equal.cong(U32, Bs(), x10 => Fx.Low4(x10, r), Ob.Rows.fn(Nt.Side.call{}, p9, y, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n0, Nt.Side.call{}, k, y), call.num(p9, u5, ls, vs, ts, k, y, n0, tl, tc, tv, tt, ha5, g6, h)), {==}); \{}}; \{}}; \{}} : @a6: Ob.Added -> @h7: Tb.Added(cs, k, a6) -> @g6: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a6, x11 => Ob.Tables{ls, x11, vs, ts}, p10 => Ob.Part.fn_low{Nt.Side.call{}, p10, y}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a6, x11 => Ob.Tables{ls, x11, vs, ts}, p10 => Ob.Part.fn_low{Nt.Side.call{}, p10, y}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n0, Nt.Side.call{}, k, y), r))}(Ob.Table.add(k, cs), Tb.add(cs, k, w2), g)
     case Tk.Tok.fn{Nt.Side.value{}, +k, +y} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      fn_value.bck(Ob.Table.add(k, vs), vs, ls, cs, ts, k, y, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(vs, k, w4), g, h)
+      {\{Ob.Added: +u6 => +p11 => \{Tuple: _ => \{Tuple: _ => ha6 => g7 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{ls, cs, u6, ts}, Ob.Part.fn{Nt.Side.value{}, p11, y}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n0, Nt.Side.value{}, k, y), r), Equal.cong(U32, Bs(), x12 => Fx.Four(x12, r), Ob.Rows.fn(Nt.Side.value{}, p11, y, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n0, Nt.Side.value{}, k, y), value.num(p11, u6, ls, cs, ts, k, y, n0, tl, tc, tv, tt, ha6, g7, h)), {==}); \{}}; \{}}; \{}} : @a7: Ob.Added -> @h8: Tb.Added(vs, k, a7) -> @g7: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a7, x13 => Ob.Tables{ls, cs, x13, ts}, p12 => Ob.Part.fn{Nt.Side.value{}, p12, y}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a7, x13 => Ob.Tables{ls, cs, x13, ts}, p12 => Ob.Part.fn{Nt.Side.value{}, p12, y}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n0, Nt.Side.value{}, k, y), r))}(Ob.Table.add(k, vs), Tb.add(vs, k, w4), g)
     case Tk.Tok.fn_low{Nt.Side.value{}, +k, +y} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      fn_low_value.bck(Ob.Table.add(k, vs), vs, ls, cs, ts, k, y, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(vs, k, w4), g, h)
+      {\{Ob.Added: +u7 => +p13 => \{Tuple: _ => \{Tuple: _ => ha7 => g8 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{ls, cs, u7, ts}, Ob.Part.fn_low{Nt.Side.value{}, p13, y}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n0, Nt.Side.value{}, k, y), r), Equal.cong(U32, Bs(), x14 => Fx.Low4(x14, r), Ob.Rows.fn(Nt.Side.value{}, p13, y, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n0, Nt.Side.value{}, k, y), value.num(p13, u7, ls, cs, ts, k, y, n0, tl, tc, tv, tt, ha7, g8, h)), {==}); \{}}; \{}}; \{}} : @a8: Ob.Added -> @h9: Tb.Added(vs, k, a8) -> @g8: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a8, x15 => Ob.Tables{ls, cs, x15, ts}, p14 => Ob.Part.fn_low{Nt.Side.value{}, p14, y}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a8, x15 => Ob.Tables{ls, cs, x15, ts}, p14 => Ob.Part.fn_low{Nt.Side.value{}, p14, y}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n0, Nt.Side.value{}, k, y), r))}(Ob.Table.add(k, vs), Tb.add(vs, k, w4), g)
     case Tk.Tok.fn{Nt.Side.tree{}, +k, +y} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      fn_tree.bck(Ob.Table.add(k, ts), ts, ls, cs, vs, k, y, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(ts, k, w5), g, h)
+      {\{Ob.Added: +u8 => +p15 => \{Tuple: _ => \{Tuple: _ => ha8 => g9 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{ls, cs, vs, u8}, Ob.Part.fn{Nt.Side.tree{}, p15, y}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n0, Nt.Side.tree{}, k, y), r), Equal.cong(U32, Bs(), x16 => Fx.Four(x16, r), Ob.Rows.fn(Nt.Side.tree{}, p15, y, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n0, Nt.Side.tree{}, k, y), tree.num(p15, u8, ls, cs, vs, k, y, n0, tl, tc, tv, tt, ha8, g9, h)), {==}); \{}}; \{}}; \{}} : @a9: Ob.Added -> @h10: Tb.Added(ts, k, a9) -> @g9: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a9, x17 => Ob.Tables{ls, cs, vs, x17}, p16 => Ob.Part.fn{Nt.Side.tree{}, p16, y}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a9, x17 => Ob.Tables{ls, cs, vs, x17}, p16 => Ob.Part.fn{Nt.Side.tree{}, p16, y}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Four(Nu.Fun(n0, Nt.Side.tree{}, k, y), r))}(Ob.Table.add(k, ts), Tb.add(ts, k, w5), g)
     case Tk.Tok.fn_low{Nt.Side.tree{}, +k, +y} Ob.Out{+m, +w9, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}} +n0 Ob.Tables{+tl, +tc, +tv, +tt}:
       (w0, w1) = w
       (w2, w3) = w1
       (w4, w5) = w3
-      fn_low_tree.bck(Ob.Table.add(k, ts), ts, ls, cs, vs, k, y, m, w9, ps, z, n0, tl, tc, tv, tt, r, Tb.add(ts, k, w5), g, h)
-
-# Lists of tokens
-# ---------------
-
-def fwd.trans(+a: Ob.Out, +b: Ob.Out, +c: Ob.Out, p: Fwd(a, b), q: Fwd(b, c)) -> Fwd(a, c):
-  (_, s) = p
-  (w, r) = q
-  (w, subs.trans(Ot.tabs(a), Ot.tabs(b), Ot.tabs(c), s, r))
+      {\{Ob.Added: +u9 => +p17 => \{Tuple: _ => \{Tuple: _ => ha9 => g10 => part.bck(m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}, Ob.Tables{ls, cs, vs, u9}, Ob.Part.fn_low{Nt.Side.tree{}, p17, y}, n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n0, Nt.Side.tree{}, k, y), r), Equal.cong(U32, Bs(), x18 => Fx.Low4(x18, r), Ob.Rows.fn(Nt.Side.tree{}, p17, y, Nu.Rows(n0, Ob.Tables{tl, tc, tv, tt})), Nu.Fun(n0, Nt.Side.tree{}, k, y), tree.num(p17, u9, ls, cs, vs, k, y, n0, tl, tc, tv, tt, ha9, g10, h)), {==}); \{}}; \{}}; \{}} : @a10: Ob.Added -> @h11: Tb.Added(ts, k, a10) -> @g10: Subs(Ot.tabs(Ob.Out.part(Ob.Added.named(a10, x19 => Ob.Tables{ls, cs, vs, x19}, p18 => Ob.Part.fn_low{Nt.Side.tree{}, p18, y}), m, w9, ps, z)), Ob.Tables{tl, tc, tv, tt}) -> Bck(Ob.Out{m, w9, ps, z, Ob.Tables{ls, cs, vs, ts}}, Ob.Out.part(Ob.Added.named(a10, x19 => Ob.Tables{ls, cs, vs, x19}, p18 => Ob.Part.fn_low{Nt.Side.tree{}, p18, y}), m, w9, ps, z), n0, Ob.Tables{tl, tc, tv, tt}, r, Fx.Low4(Nu.Fun(n0, Nt.Side.tree{}, k, y), r))}(Ob.Table.add(k, ts), Tb.add(ts, k, w5), g)
 
 def bck.trans(-a: Ob.Out, -b: Ob.Out, -c: Ob.Out, -n: Nu.Nums, -t: Ob.Tables, -r: Bs(), -s: Bs(), -u: Bs(), p: Bck(b, c, n, t, r, s), q: Bck(a, b, n, t, s, u)) -> Bck(a, c, n, t, r, u):
   (e2, e3) = p
@@ -448,17 +343,13 @@ def fwd.own(-a: Ob.Out, -b: Ob.Out, p: Fwd(a, b)) -> Owns(Ot.tabs(b)):
   (w, _) = p
   w
 
-def fwd.sub(-a: Ob.Out, -b: Ob.Out, p: Fwd(a, b)) -> Subs(Ot.tabs(a), Ot.tabs(b)):
-  (_, s) = p
-  s
-
 def toks.fwd(ts: List<&2, Tk.Tok>, +o: Ob.Out, +w: Owns(Ot.tabs(o))) -> Fwd(o, Tk.Toks.out(ts, o)):
   match ts:
     case Nil{}:
       (w, subs.refl(Ot.tabs(o)))
     case Con{+t, +rest}:
       +o1 = Tk.Tok.out(t, o)
-      fwd.trans(o, o1, Tk.Toks.out(rest, o1), tok.fwd(t, o, w), toks.fwd(rest, o1, fwd.own(o, o1, tok.fwd(t, o, w))))
+      {\{Tuple: _ => s => \{Tuple: w2 => r => (w2, subs.trans(Ot.tabs(o), Ot.tabs(o1), Ot.tabs(Tk.Toks.out(rest, o1)), s, r)); \{}}; \{}} : @p2: Fwd(o, o1) -> @q2: Fwd(o1, Tk.Toks.out(rest, o1)) -> Fwd(o, Tk.Toks.out(rest, o1))}(tok.fwd(t, o, w), toks.fwd(rest, o1, fwd.own(o, o1, tok.fwd(t, o, w))))
 
 # tf: the tables of the whole object
 def toks.bck(ts: List<&2, Tk.Tok>, +o: Ob.Out, +n: Nu.Nums, +tf: Ob.Tables, +r: Bs(), +w: Owns(Ot.tabs(o)), +h: Owns(tf), +g: Subs(Ot.tabs(Tk.Toks.out(ts, o)), tf)) -> Bck(o, Tk.Toks.out(ts, o), n, tf, r, Tk.Toks.bytes(ts, n, r)):
@@ -470,4 +361,4 @@ def toks.bck(ts: List<&2, Tk.Tok>, +o: Ob.Out, +n: Nu.Nums, +tf: Ob.Tables, +r: 
       +w1 = fwd.own(o, o1, tok.fwd(t, o, w))
       +s = Tk.Toks.bytes(rest, n, r)
       bck.trans(o, o1, Tk.Toks.out(rest, o1), n, tf, r, s, Tk.Tok.bytes(t, n, s), toks.bck(rest, o1, n, tf, r, w1, h, g),
-        tok.bck(t, o, n, tf, s, w, h, subs.trans(Ot.tabs(o1), Ot.tabs(Tk.Toks.out(rest, o1)), tf, fwd.sub(o1, Tk.Toks.out(rest, o1), toks.fwd(rest, o1, w1)), g)))
+        tok.bck(t, o, n, tf, s, w, h, subs.trans(Ot.tabs(o1), Ot.tabs(Tk.Toks.out(rest, o1)), tf, {\{Tuple: _ => s2 => s2; \{}} : @p2: Fwd(o1, Tk.Toks.out(rest, o1)) -> Subs(Ot.tabs(o1), Ot.tabs(Tk.Toks.out(rest, o1)))}(toks.fwd(rest, o1, w1)), g)))

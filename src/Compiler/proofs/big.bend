@@ -119,13 +119,6 @@ def drop.at(+k: Nat, +x: Nat, +d: Nat, +e: {Drop(k, x) == d : Nat}, m: {is_more(
   %e : L.Le(Nat.add(Nat.mul(32n, k), _), x)
   drop.le(k, x, (%Equal.sym(Nat, Drop(k, x), d, e) : {is_more(_) == True{} : Bool}; m : {is_more(Drop(k, x)) == True{} : Bool}))
 
-# c has n times 32 units, when k times 32 leave d of it, l times 32 leave e of d, m times 32
-# leave f of e, and k + l + m is n
-def all(+k: Nat, +l: Nat, +m: Nat, +c: Nat, +d: Nat, +e: Nat, +f: Nat, +n: Nat, h: {Drop(k, c) == d : Nat}, g: {Drop(l, d) == e : Nat}, i: {Drop(m, e) == f : Nat}, p: {is_more(d) == True{} : Bool}, q: {is_more(e) == True{} : Bool}, r: {is_more(f) == True{} : Bool},
-  s: {Nat.add(k, Nat.add(l, m)) == n : Nat}) -> L.Le(Nat.mul(32n, n), c):
-  %s : L.Le(Nat.mul(32n, _), c)
-  L.le([k, l, m, c, d, e, f], [L.F{L.P{L.M{32n, L.V{0n}}, L.V{4n}}, L.V{3n}}, L.F{L.P{L.M{32n, L.V{1n}}, L.V{5n}}, L.V{4n}}, L.F{L.P{L.M{32n, L.V{2n}}, L.V{6n}}, L.V{5n}}], L.M{32n, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}, (drop.at(k, c, d, h, p), (drop.at(l, d, e, g, q), (drop.at(m, e, f, i, r), {==}))))
-
 # U32 numbers
 # -----------
 
@@ -158,17 +151,8 @@ def times32(+u: U32, f8: {Nm.Times.fits(8n, u) == True{} : Bool}, f4: {Nm.Times.
   %Equal.sym(Nat, Nat.mul(8n, U32.to_nat(u)), U32.to_nat(Nm.Times(8n, u)), Nm.lit.mul(8n, u, f8)) : {Nat.mul(4n, _) == U32.to_nat(Times32(u)) : Nat}
   Nm.lit.mul(4n, Nm.Times(8n, u), f4)
 
-# the same with 32 times u for m, below c
-def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, f8: {Nm.Times.fits(8n, u) == True{} : Bool}, f4: {Nm.Times.fits(4n, Nm.Times(8n, u)) == True{} : Bool}, le: L.Le(Nat.mul(32n, U32.to_nat(u)), c),
-  h: L.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), U32.to_nat(Times32(u)))) -> L.Le(Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k)))), c):
-  +x = Nat.mul(8n, Nat.add(n, Nat.add(Nat.mul(2n, U32.to_nat(r)), U32.to_nat(k))))
-  Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Times32(u)), times32(u, f8, f4)) : L.Le(x, _); h : L.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
-
-def counted() -> L.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
-  all(U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), 16777216n, 12574720n, 8372224n, 4173824n, U32.to_nat(393856), first(), second(), third(), {==}, {==}, {==},
-    sum.one(131328, 262528, 393856, Nat.add(U32.to_nat(131328), U32.to_nat(131200)), sum.one(131328, 131200, 262528, U32.to_nat(131200), {==}, {==}, {==}), {==}, {==}))
-
 # what every run needs is in what every program gets. 262144: the room that the optimizer
 # allows for a block (Build/program.bend: prog.room); 1051000: Select/proofs/spec.bend, Need.words
 def enough() -> L.Le(Nat.mul(8n, Nat.add(24n, Nat.add(Nat.mul(2n, U32.to_nat(262144)), U32.to_nat(1051000)))), 16777216n):
-  under(24, 262144, 1051000, 393856, 24n, 16777216n, {==}, {==}, counted(), sum.le(24, 262144, 1051000, Times32(393856), 24n, {==}, {==}, {==}, {==}, {==}, {==}))
+  +x = Nat.mul(8n, Nat.add(24n, Nat.add(Nat.mul(2n, U32.to_nat(262144)), U32.to_nat(1051000))))
+  Si.le.trans(x, Nat.mul(32n, U32.to_nat(393856)), 16777216n, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(393856)), U32.to_nat(Times32(393856)), times32(393856, {==}, {==})) : L.Le(x, _); sum.le(24, 262144, 1051000, Times32(393856), 24n, {==}, {==}, {==}, {==}, {==}, {==}) : L.Le(x, Nat.mul(32n, U32.to_nat(393856)))), (%sum.one(131328, 262528, 393856, Nat.add(U32.to_nat(131328), U32.to_nat(131200)), sum.one(131328, 131200, 262528, U32.to_nat(131200), {==}, {==}, {==}), {==}, {==}) : L.Le(Nat.mul(32n, _), 16777216n); L.le([U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), 16777216n, 12574720n, 8372224n, 4173824n], [L.F{L.P{L.M{32n, L.V{0n}}, L.V{4n}}, L.V{3n}}, L.F{L.P{L.M{32n, L.V{1n}}, L.V{5n}}, L.V{4n}}, L.F{L.P{L.M{32n, L.V{2n}}, L.V{6n}}, L.V{5n}}], L.M{32n, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}, (drop.at(U32.to_nat(131328), 16777216n, 12574720n, first(), {==}), (drop.at(U32.to_nat(131328), 12574720n, 8372224n, second(), {==}), (drop.at(U32.to_nat(131200), 8372224n, 4173824n, third(), {==}), {==}))))))

@@ -18,6 +18,7 @@ import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./const.bend as Co
 import ./kit.bend as Fk
+import ../../../Shared/proofs/split.bend as By
 
 def Ok(b: Bool) -> Data:
   {b == True{} : Bool}
@@ -169,16 +170,6 @@ def Calm(c: Cd.Code, +sg: Sigs) -> Data:
     case _:
       Ok(True{})
 
-# Environments
-# ------------
-
-def at.fits(s: Fa.Sym, h: Sym.fits(s)) -> Ok(Fl.Atom.fits(Fa.Sym.at(s))):
-  match s:
-    case Fa.Sym.atom{_}:
-      h
-    case Fa.Sym.list{_, _, _}:
-      {==}
-
 def sym.fits(+env: Fa.Env(), a: Cd.Atom, h: Env.fits(env)) -> Sym.fits(Fa.Env.sym(env, a)):
   match a:
     case Cd.Atom.loc{+i}:
@@ -197,7 +188,7 @@ def sym.fits(+env: Fa.Env(), a: Cd.Atom, h: Env.fits(env)) -> Sym.fits(Fa.Env.sy
       {==}
 
 def atom.fits(+env: Fa.Env(), +a: Cd.Atom, h: Env.fits(env)) -> Ok(Fl.Atom.fits(Fa.Atom.flat(env, a))):
-  at.fits(Fa.Env.sym(env, a), sym.fits(env, a, h))
+  {\{Fa.Sym.atom: _ => h2 => h2; \{Fa.Sym.list: _ => _ => _ => h2 => {==}; \{}}} : @s2: Fa.Sym -> @h2: Sym.fits(s2) -> Ok(Fl.Atom.fits(Fa.Sym.at(s2)))}(Fa.Env.sym(env, a), sym.fits(env, a, h))
 
 def atoms.fit(+env: Fa.Env(), as: List<&2, Cd.Atom>, +h: Env.fits(env)) -> Ok(Fl.Atoms.fit(Fa.Atoms.flat(env, as))):
   match as:
@@ -300,18 +291,6 @@ def held.few(as: List<&2, Fl.Atom>, m: Nat, h: Held(as, m)) -> Ok(Nat.is_le(List
       (_, y) = h
       held.few(rest, p, y)
 
-def known.fit(r: Fa.Caps, +a: Fl.Atom, +m: Nat, x: Ok(Fl.Atom.fits(a)), y: Caps.fit(r, m)) -> Caps.fit(Fa.Caps.known(a, r), 1n+m):
-  match r:
-    case Fa.Caps{+as, +env}:
-      (h, g) = y
-      (held.up(as, m, h), K.and.i(Fl.Atom.fits(a), Fl.Atoms.fit(env), x, g))
-
-def con.fit(r: Fa.Caps, -j: Nat, -i: Nat, -m: Nat, y: Caps.fit(r, m)) -> Caps.fit(Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, r), 1n+m):
-  match r:
-    case Fa.Caps{_, _}:
-      (h, g) = y
-      (({==}, h), g)
-
 # what a block captures of the atoms as: no more, and all of it fits
 def caps.fit(as: List<&2, Fl.Atom>, +i: Nat, +last: List<&2, Fl.Atom>, m: Nat, h: Held(as, m), g: Ok(Fl.Atoms.fit(last))) -> Caps.fit(Fa.Caps.of(as, i, last), m):
   match as m:
@@ -321,10 +300,10 @@ def caps.fit(as: List<&2, Fl.Atom>, +i: Nat, +last: List<&2, Fl.Atom>, m: Nat, h
       K.ff(Caps.fit(Fa.Caps.of(as, i, last), 0n), h)
     case Con{Fl.Atom.imm{+v}, +rest} 1n+(+p):
       (x, y) = h
-      known.fit(Fa.Caps.of(rest, i, last), Fl.Atom.imm{v}, p, x, caps.fit(rest, i, last, p, y, g))
+      {\{Fa.Caps: +as2 => +env => \{Tuple: h2 => g2 => (held.up(as2, p, h2), K.and.i(Fl.Atom.fits(Fl.Atom.imm{v}), Fl.Atoms.fit(env), x, g2)); \{}}; \{}} : @r2: Fa.Caps -> @y2: Caps.fit(r2, p) -> Caps.fit(Fa.Caps.known(Fl.Atom.imm{v}, r2), 1n+p)}(Fa.Caps.of(rest, i, last), caps.fit(rest, i, last, p, y, g))
     case Con{Fl.Atom.loc{+j}, +rest} 1n+(+p):
       (_, y) = h
-      con.fit(Fa.Caps.of(rest, 1n+i, last), j, i, p, caps.fit(rest, 1n+i, last, p, y, g))
+      {\{Fa.Caps: _ => _ => \{Tuple: h3 => g3 => (({==}, h3), g3); \{}}; \{}} : @r3: Fa.Caps -> @y3: Caps.fit(r3, p) -> Caps.fit(Fa.Caps.con(Fl.Atom.loc{j}, Fl.Atom.loc{i}, r3), 1n+p)}(Fa.Caps.of(rest, 1n+i, last), caps.fit(rest, 1n+i, last, p, y, g))
 
 # a cell holds at most three values and two more words. (Case by case: Bend counts up to
 # the limit of a cell when the number of values is not known.)
@@ -385,18 +364,6 @@ def held.way(n: Nat, h: Ok(Nat.is_le(n, 4n))) -> Ok(Fl.Held.fits(n)):
     case 5n+(+p):
       K.zero.succ(Ok(Fl.Held.fits(5n+p)), p, Equal.sym(Nat, 1n+p, 0n, K.le.zero(1n+p, h)))
 
-# Constants and calls
-# -------------------
-
-def lit.or(x: Maybe<&2, Fl.Val>, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -rest: (Fl.Atom -> Nat -> Fl.Code) -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Co.Fit(x, False{}),
-  g: @+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns),
-  k: @w: (@+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns)) -> Good(rest(go), sg, ns)) -> Good(Fa.Lit.or(x, n, go, rest), sg, ns):
-  match x:
-    case Some{+v}:
-      g(Fl.Atom.imm{v}, n, h)
-    case None{}:
-      k(g)
-
 # the code of a constant, when the code that gets it is good
 def lit.good(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>,
   g: @+a: Fl.Atom -> @+m: Nat -> Ok(Fl.Atom.fits(a)) -> Good(go(a, m), sg, ns)) -> Good(Fa.Lit.code(v, n, go), sg, ns):
@@ -404,11 +371,7 @@ def lit.good(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Sigs, -ns:
     case Cd.Val.lab{+k}:
       g(Fl.Atom.imm{Fl.Val.lab{k}}, n, {==})
     case Cd.Val.tup{+q, +a, +b}:
-      lit.or(Fc.Lit.number(v), n, go,
-        go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), sg, ns, Co.number.fits(v), g,
-        w => lit.good(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), sg, ns,
-          +x => +n2 => hx => lit.good(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, sg, ns,
-            +y => +n3 => hy => (K.and.i(Fl.Atom.fits(x), Fl.Atom.fits(y), hx, hy), w(Fl.Atom.loc{n3}, 1n+n3, {==})))))
+      {\{Some: +v2 => h2 => g(Fl.Atom.imm{v2}, n, h2); \{None: h2 => lit.good(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), sg, ns, +x => +n2 => hx => lit.good(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, sg, ns, +y => +n3 => hy => (K.and.i(Fl.Atom.fits(x), Fl.Atom.fits(y), hx, hy), g(Fl.Atom.loc{n3}, 1n+n3, {==})))); \{}}} : @x2: Maybe<&2, Fl.Val> -> @h2: Co.Fit(x2, False{}) -> Good(Fa.Lit.or(x2, n, go, go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)}))), sg, ns)}(Fc.Lit.number(v), Co.number.fits(v))
     case Cd.Val.rfl{}:
       g(Fl.Atom.imm{Fl.Val.rfl{}}, n, {==})
     case Cd.Val.opq{}:
@@ -443,16 +406,6 @@ def Args.fit(m: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>) -> Data:
     case None{}:
       Ok(True{})
 
-def args.con(ok: Bool, +x: Fl.Atom, r: Maybe<&2, List<&2, Fl.Atom>>, -d: Bool, +ds: List<&2, Bool>, h: Ok(Fl.Atom.fits(x)), g: Args.fit(r, ds)) -> Args.fit(Fa.Atoms.fit.con(ok, x, r), Con{d, ds}):
-  match ok r:
-    case True{} Some{+xs}:
-      (i, e) = g
-      (K.and.i(Fl.Atom.fits(x), Fl.Atoms.fit(xs), h, i), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, ds), List.length(&2, Fl.Atom, xs), e))
-    case True{} None{}:
-      {==}
-    case False{} _:
-      {==}
-
 def args.fit(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, h: Ok(Fl.Atoms.fit(as))) -> Args.fit(Fa.Atoms.fit(ds, as), ds):
   match ds as:
     case Nil{} Nil{}:
@@ -463,7 +416,7 @@ def args.fit(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, h: Ok(Fl.Atoms.fit(as)))
       {==}
     case Con{+d, +rest} Con{Fl.Atom.imm{Fl.Val.lab{+q}}, Con{+x, +as2}}:
       +g = h
-      args.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), x, Fa.Atoms.fit(rest, as2), d, rest, K.and.l(Fl.Atom.fits(x), Fl.Atoms.fit(as2), g), args.fit(rest, as2, K.and.r(Fl.Atom.fits(x), Fl.Atoms.fit(as2), g)))
+      {\{True: \{Some: +xs => \{Tuple: i => e => (K.and.i(Fl.Atom.fits(x), Fl.Atoms.fit(xs), K.and.l(Fl.Atom.fits(x), Fl.Atoms.fit(as2), g), i), Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bool, rest), List.length(&2, Fl.Atom, xs), e)); \{}}; \{None: g2 => {==}; \{}}}; \{False: _ => g2 => {==}; \{}}} : @ok2: Bool -> @r2: Maybe<&2, List<&2, Fl.Atom>> -> @g2: Args.fit(r2, rest) -> Args.fit(Fa.Atoms.fit.con(ok2, x, r2), Con{d, rest})}(Sd.Name.is_eq(q, Cd.Name.quan(d)), Fa.Atoms.fit(rest, as2), args.fit(rest, as2, K.and.r(Fl.Atom.fits(x), Fl.Atoms.fit(as2), g)))
     case Con{_, _} Con{Fl.Atom.imm{Fl.Val.lab{_}}, Nil{}}:
       {==}
     case Con{_, _} Con{Fl.Atom.loc{_}, _}:
@@ -493,13 +446,6 @@ def args.fit(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, h: Ok(Fl.Atoms.fit(as)))
     case Con{_, _} Con{Fl.Atom.imm{Fl.Val.con{_, _}}, _}:
       {==}
 
-def or.l(a: Bool, b: Bool, h: Ok(a)) -> Ok(Bool.or(a, b)):
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      K.ff(Ok(b), h)
-
 def or.r(a: Bool, -b: Bool, h: Ok(b)) -> Ok(Bool.or(a, b)):
   match a:
     case True{}:
@@ -512,8 +458,7 @@ def known.call(+k: List<&2, Word(8n)>, +n: Nat, x: Sigs, +ns: Nm.Trie<Fc.Info>, 
     case Sigs{True{}, _}:
       {==}
     case Sigs{False{}, +sg}:
-      or.l(Bool.and(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))),
-        K.and.i(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), h, g))
+      By.bool(Bool.and(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg))), a => @h2: Ok(a) -> Ok(Bool.or(a, Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg))))), h2 => {==}, h2 => K.ff(Ok(Bool.and(Nat.is_eq(n, 0n), Pl.Sig.is_run(Nm.Trie.get(Nv.Sig, k, sg)))), h2))(K.and.i(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, sg)), h, g))
 
 def known.run(+k: List<&2, Word(8n)>, x: Sigs, +ns: Nm.Trie<Fc.Info>, g: Run(k, x)) -> Known(Nt.Fn.call(k), 0n, x, ns):
   match x:
@@ -533,24 +478,11 @@ def tree.good(+k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs
   Good(Fa.Atoms.list(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}), sg, ns):
   list.good(as, n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, sg, ns, h, +p => +m => x => (K.and.i(Fl.Atom.fits(p), True{}, x, {==}), known.tree(k, sg, ns, g)))
 
-def call.of(xs: Maybe<&2, List<&2, Fl.Atom>>, +ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, x: Args.fit(xs, ds),
-  i: @+m: Nat -> @+e: {List.length(&2, Bool, ds) == m : Nat} -> Ok(Pl.Info.takes(Nm.Trie.get(Fc.Info, k, ns), m)), h: Ok(Fl.Atoms.fit(as)), +g: Fun(k, sg)) -> Good(Fa.Call.code(xs, k, as, n), sg, ns):
-  match xs:
-    case Some{+xs0}:
-      (y, e) = x
-      (y, known.call(k, List.length(&2, Fl.Atom, xs0), sg, ns, i(List.length(&2, Fl.Atom, xs0), e), g))
-    case None{}:
-      tree.good(k, as, n, sg, ns, h, g)
-
 def call.info(i: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.Atom>, +n: Nat, +sg: Sigs, +ns: Nm.Trie<Fc.Info>, +e: {Nm.Trie.get(Fc.Info, k, ns) == i : Maybe<&2, Fc.Info>},
   l: Ok(Nat.is_lt(0n, List.length(&2, Fl.Atom, as))), +h: Ok(Fl.Atoms.fit(as)), +g: Fun(k, sg)) -> Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(i), as), k, as, n), sg, ns):
   match i as:
     case Some{Fc.Info{+ds, +p, +q, +r, +il}} +as0:
-      call.of(Fa.Atoms.fit(ds, as0), ds, k, as0, n, sg, ns, args.fit(ds, as0, h),
-        +m => +e2 =>
-          %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, ns), i, e) : Ok(Pl.Info.takes(_, m))
-          %e2 : Ok(Nat.is_eq(List.length(&2, Bool, ds), _))
-          K.eq.refl(List.length(&2, Bool, ds)), h, g)
+      {\{Some: +xs0 => \{Tuple: y => e3 => (y, known.call(k, List.length(&2, Fl.Atom, xs0), sg, ns, (%Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, ns), i, e) : Ok(Pl.Info.takes(_, List.length(&2, Fl.Atom, xs0))); %e3 : Ok(Nat.is_eq(List.length(&2, Bool, ds), _)); K.eq.refl(List.length(&2, Bool, ds))), g)); \{}}; \{None: x2 => tree.good(k, as0, n, sg, ns, h, g); \{}}} : @xs2: Maybe<&2, List<&2, Fl.Atom>> -> @x2: Args.fit(xs2, ds) -> Good(Fa.Call.code(xs2, k, as0, n), sg, ns)}(Fa.Atoms.fit(ds, as0), args.fit(ds, as0, h))
     case None{} Nil{}:
       K.ff(Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(i), as), k, as, n), sg, ns), l)
     case None{} Con{+a, +rest}:
@@ -565,37 +497,19 @@ def with.nice(r: Fa.Flat, -f: Fl.Code -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Inf
       (h, i) = x
       (Fk.with.any(z => Good(z, sg, ns), c, f, {==}, g(c, h)), i)
 
-def or.of.nice(r: Fa.Flat, +c: Fl.Code, -f: Fl.Code -> Fl.Code -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), h: Good(c, sg, ns), g: @+c: Fl.Code -> @+d: Fl.Code -> Good(c, sg, ns) -> Good(d, sg, ns) -> Good(f(c, d), sg, ns)) ->
-  Nice(Fa.Flat.or.of(r, c, f), sg, ns):
-  match r:
-    case Fa.Flat{+d, _, _}:
-      (i, j) = x
-      (Fk.or.any(z => Good(z, sg, ns), c, d, f, {==}, g(c, d, h, i)), j)
-
 def or.nice(r: Fa.Flat, next: List<&2, Fl.Block> -> Nat -> Fa.Flat, -f: Fl.Code -> Fl.Code -> Fl.Code, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns),
   k: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> Nice(next(bs, u), sg, ns), g: @+c: Fl.Code -> @+d: Fl.Code -> Good(c, sg, ns) -> Good(d, sg, ns) -> Good(f(c, d), sg, ns)) -> Nice(Fa.Flat.or(r, next, f), sg, ns):
   match r:
     case Fa.Flat{+c, +bs, +u}:
       (h, i) = x
-      or.of.nice(next(bs, u), c, f, sg, ns, k(bs, u, i), h, g)
-
-def way.fits(w: Fl.Way, +n: Nat, h: Ok(Nat.is_le(n, 4n))) -> Ok(Fl.Way.fits(w, n)):
-  match w:
-    case Fl.Way.run{}:
-      K.le.trans(n, 4n, 39n, h, {==})
-    case Fl.Way.fun{_}:
-      held.way(n, h)
-    case Fl.Way.exp{}:
-      held.way(n, h)
-    case Fl.Way.frame{}:
-      held.way(n, h)
+      {\{Fa.Flat: +d2 => _ => _ => \{Tuple: i2 => j => (Fk.or.any(z => Good(z, sg, ns), c, d2, f, {==}, g(c, d2, h, i2)), j); \{}}; \{}} : @r2: Fa.Flat -> @x2: Nice(r2, sg, ns) -> Nice(Fa.Flat.or.of(r2, c, f), sg, ns)}(next(bs, u), k(bs, u, i))
 
 def block.nice(r: Fa.Flat, +o: Fa.Place, +w: Fl.Way, +n: Nat, -next: Nt.Fn -> List<&2, Fl.Block> -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, x: Nice(r, sg, ns), y: Ok(Nat.is_le(n, 4n)),
   g: @+f: Nt.Fn -> @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> Nice(next(f, bs, u), sg, ns)) -> Nice(Fa.Flat.block(r, o, w, n, next), sg, ns):
   match r:
     case Fa.Flat{+c, +bs, +u}:
       (h, i) = x
-      g(Fa.Place.fn(o, u), Con{Fl.Block{Fa.Place.fn(o, u), w, n, c}, bs}, 1n+u, ((way.fits(w, n, y), h), i))
+      g(Fa.Place.fn(o, u), Con{Fl.Block{Fa.Place.fn(o, u), w, n, c}, bs}, 1n+u, (({\{Fl.Way.run: K.le.trans(n, 4n, 39n, y, {==}); \{Fl.Way.fun: _ => held.way(n, y); \{Fl.Way.exp: held.way(n, y); \{Fl.Way.frame: held.way(n, y); \{}}}}} : @w2: Fl.Way -> Ok(Fl.Way.fits(w2, n))}(w), h), i))
 
 def push.nice(r: Fa.Caps, +o: Fa.Place, body: List<&2, Fl.Atom> -> Nat -> Fa.Flat, rest: List<&2, Fl.Block> -> Nat -> Fa.Flat, -sg: Sigs, -ns: Nm.Trie<Fc.Info>, h: Caps.fit(r, 3n),
   x: @+as: List<&2, Fl.Atom> -> @+n: Nat -> Ok(Fl.Atoms.fit(as)) -> Nice(body(as, n), sg, ns), g: @+bs: List<&2, Fl.Block> -> @+u: Nat -> Goods(bs, sg, ns) -> Nice(rest(bs, u), sg, ns)) -> Nice(Fa.Flat.push(r, o, body, rest), sg, ns):

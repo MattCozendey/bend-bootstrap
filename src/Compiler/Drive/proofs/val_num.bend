@@ -15,6 +15,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as S
 import ./val_kit.bend as K
+import ../../../Shared/proofs/split.bend as By
 
 def S.val.number(E, z):
   match z:
@@ -103,20 +104,17 @@ def Back.none(s: Nt.Special) -> Maybe<&2, Nt.Number>:
     case _:
       None{}
 
-def Back.u32(n: Nat, w: Word(n)) -> Maybe<&2, Nt.Number>:
-  match n:
-    case 32n:
-      Some{Nt.Number.u32{U32{w}}}
-    case _:
-      None{}
-
 # the constructor s with one field, which is the number x
 def Back.one(s: Nt.Special, x: Maybe<&2, Nt.Number>) -> Maybe<&2, Nt.Number>:
   match s x:
     case Nt.Special.succ{} Some{Nt.Number.nat{n}}:
       Some{Nt.Number.nat{1n+n}}
     case Nt.Special.u32{} Some{Nt.Number.word{n, w}}:
-      Back.u32(n, w)
+      match n:
+        case 32n:
+          Some{Nt.Number.u32{U32{w}}}
+        case _:
+          None{}
     case _ _:
       None{}
 
@@ -147,13 +145,6 @@ def nat.back(n: Nat) -> {Val.back(D.K.nat(n)) == Some{Nt.Number.nat{n}} : Maybe<
       %Equal.sym(Maybe<&2, Nt.Number>, Val.back(D.K.nat(p)), Some{Nt.Number.nat{p}}, nat.back(p)) : {Back.one(Nt.Special.succ{}, _) == Some{Nt.Number.nat{1n+p}} : Maybe<&2, Nt.Number>}
       {==}
 
-def bool.back(b: Bool) -> {Back.bit(D.K.bool(b)) == Some{b} : Maybe<&2, Bool>}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def word.back(n: Nat, w: Word(n)) -> {Val.back(D.K.word(n, w)) == Some{Nt.Number.word{n, w}} : Maybe<&2, Nt.Number>}:
   match n w:
     case 0n WNil{}:
@@ -161,7 +152,7 @@ def word.back(n: Nat, w: Word(n)) -> {Val.back(D.K.word(n, w)) == Some{Nt.Number
     case 1n+(+p) WCon{+b, +t}:
       %Equal.sym(Maybe<&2, Nt.Number>, Val.back(D.K.word(p, t)), Some{Nt.Number.word{p, t}}, word.back(p, t)) :
         {Back.two(Nt.Special.wcon{}, Back.bit(D.K.bool(b)), _) == Some{Nt.Number.word{1n+p, w}} : Maybe<&2, Nt.Number>}
-      %Equal.sym(Maybe<&2, Bool>, Back.bit(D.K.bool(b)), Some{b}, bool.back(b)) :
+      %Equal.sym(Maybe<&2, Bool>, Back.bit(D.K.bool(b)), Some{b}, By.bool(b, b2 => {Back.bit(D.K.bool(b2)) == Some{b2} : Maybe<&2, Bool>}, {==}, {==})) :
         {Back.two(Nt.Special.wcon{}, _, Some{Nt.Number.word{p, t}}) == Some{Nt.Number.word{1n+p, w}} : Maybe<&2, Nt.Number>}
       {==}
 
@@ -226,10 +217,6 @@ def u32.use(x: Nt.Number, h: Of(x, Nt.Num.u32{}), -G: Nt.Number -> Type, f: @+w:
     case Nt.Number.word{_, _}:
       K.ff(G(x), h)
 
-def word.move(-m: Nat, -n: Nat, e: {m == n : Nat}, -G: Nt.Number -> Type, f: @+w: Word(m) -> G(Nt.Number.word{m, w})) -> @+w: Word(n) -> G(Nt.Number.word{n, w}):
-  %e : @+w: Word(_) -> G(Nt.Number.word{_, w})
-  f
-
 def word.use(+m: Nat, x: Nt.Number, h: Of(x, Nt.Num.word{m}), -G: Nt.Number -> Type, f: @+w: Word(m) -> G(Nt.Number.word{m, w})) -> G(x):
   match x:
     case Nt.Number.nat{_}:
@@ -237,7 +224,7 @@ def word.use(+m: Nat, x: Nt.Number, h: Of(x, Nt.Num.word{m}), -G: Nt.Number -> T
     case Nt.Number.u32{_}:
       K.ff(G(x), h)
     case Nt.Number.word{+n, +w}:
-      word.move(m, n, Equal.sym(Nat, n, m, eq.nat(n, m, h)), G, f)(w)
+      {(%Equal.sym(Nat, n, m, eq.nat(n, m, h)) : @+w2: Word(_) -> G(Nt.Number.word{_, w2}); f) : @+w3: Word(n) -> G(Nt.Number.word{n, w3})}(w)
 
 def num.eq(t: Nt.Num, u: Nt.Num, h: R.True(Nt.Num.is_eq(t, u))) -> {t == u : Nt.Num}:
   match t u:
@@ -270,18 +257,6 @@ def number.if(ok: Bool, z: Nt.Number, h: R.True(ok)) -> {Nt.Number.if(ok, z) == 
     case False{}:
       K.ff({None{} == Some{z} : Maybe<&2, Nt.Number>}, h)
 
-# Tests
-# -----
-
-def bit.of(-n: Nat, -b: Bool, -t: Word(n), y: Nt.Number) -> {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.word{1n+n, WCon{b, t}}, y) == Some{b} : Maybe<&2, Bool>}:
-  match y:
-    case Nt.Number.nat{_}:
-      {==}
-    case Nt.Number.u32{_}:
-      {==}
-    case Nt.Number.word{_, _}:
-      {==}
-
 # Flow's operations
 # -----------------
 
@@ -304,17 +279,9 @@ def num.is_num(+t: Nt.Num, z: Nt.Number) -> {Fl.Val.is_num(t, Fl.Number.val(z)) 
     case Nt.Number.word{_, _}:
       {==}
 
-def has.num(-v: Fl.Val, m: Maybe<&2, Nt.Number>, +t: Nt.Num, h: R.True(Nt.Number.has(m, t)), f: @+z: Nt.Number -> @+e: {m == Some{z} : Maybe<&2, Nt.Number>} -> {v == Fl.Number.val(z) : Fl.Val}) ->
-  Sigma<&2, &2, Nt.Number, z => R.P2({v == Fl.Number.val(z) : Fl.Val}, Of(z, t))>:
-  match m:
-    case Some{+z}:
-      (z, f(z, {==}), h)
-    case None{}:
-      K.ff(Sigma<&2, &2, Nt.Number, z => R.P2({v == Fl.Number.val(z) : Fl.Val}, Of(z, t))>, h)
-
 # a value that is a number of the kind t is the value of one
 def is_num.val(+t: Nt.Num, +v: Fl.Val, h: R.True(Fl.Val.is_num(t, v))) -> Sigma<&2, &2, Nt.Number, z => R.P2({v == Fl.Number.val(z) : Fl.Val}, Of(z, t))>:
-  has.num(v, Fl.Val.number(v), t, h, z => e => S.val.is_number(v, z, e))
+  By.maybe(Nt.Number, Fl.Val.number(v), m => @h2: R.True(Nt.Number.has(m, t)) -> @f: (@+z2: Nt.Number -> @+e: {m == Some{z2} : Maybe<&2, Nt.Number>} -> {v == Fl.Number.val(z2) : Fl.Val}) -> Sigma<&2, &2, Nt.Number, z2 => R.P2({v == Fl.Number.val(z2) : Fl.Val}, Of(z2, t))>, h2 => f => K.ff(Sigma<&2, &2, Nt.Number, z2 => R.P2({v == Fl.Number.val(z2) : Fl.Val}, Of(z2, t))>, h2), +z2 => h2 => f => (z2, f(z2, {==}), h2))(h)(z => e => S.val.is_number(v, z, e))
 
 def or.num(z: Nt.Number) -> {Fl.Number.or(Fl.Val.number(Fl.Number.val(z))) == z : Nt.Number}:
   match z:
@@ -325,21 +292,10 @@ def or.num(z: Nt.Number) -> {Fl.Number.or(Fl.Val.number(Fl.Number.val(z))) == z 
     case Nt.Number.word{_, _}:
       {==}
 
-# Flow's operation on the values of two numbers is the one on the numbers
-def prim.run(+p: Nt.Prim, a: Nt.Number, +b: Nt.Number) ->
-  {Fl.Prim.run(p, Fl.Number.val(a), Fl.Number.val(b)) == Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, b)) : Maybe<&2, Fl.Val>}:
-  match a:
-    case Nt.Number.nat{+n}:
-      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
-    case Nt.Number.u32{+x}:
-      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
-    case Nt.Number.word{+n, +w}:
-      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
-
 # the same, once the numbers give z
 def prim.gives(+p: Nt.Prim, +a: Nt.Number, +b: Nt.Number, -z: Nt.Number, h: {Nt.Prim.run(p, a, b) == Some{z} : Maybe<&2, Nt.Number>}) ->
   {Fl.Prim.run(p, Fl.Number.val(a), Fl.Number.val(b)) == Some{Fl.Number.val(z)} : Maybe<&2, Fl.Val>}:
-  Equal.trans(Maybe<&2, Fl.Val>, Fl.Prim.run(p, Fl.Number.val(a), Fl.Number.val(b)), Maybe.map(&2, Nt.Number, Fl.Val, x => Fl.Number.val(x), Nt.Prim.run(p, a, b)), Some{Fl.Number.val(z)}, prim.run(p, a, b),
+  Equal.trans(Maybe<&2, Fl.Val>, Fl.Prim.run(p, Fl.Number.val(a), Fl.Number.val(b)), Maybe.map(&2, Nt.Number, Fl.Val, x => Fl.Number.val(x), Nt.Prim.run(p, a, b)), Some{Fl.Number.val(z)}, {\{Nt.Number.nat: +n => Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z2 => Fl.Number.val(z2), Nt.Prim.run(p, Nt.Number.nat{n}, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b)); \{Nt.Number.u32: +x2 => Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z2 => Fl.Number.val(z2), Nt.Prim.run(p, Nt.Number.u32{x2}, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b)); \{Nt.Number.word: +n => +w => Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z2 => Fl.Number.val(z2), Nt.Prim.run(p, Nt.Number.word{n, w}, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b)); \{}}}} : @a2: Nt.Number -> {Fl.Prim.run(p, Fl.Number.val(a2), Fl.Number.val(b)) == Maybe.map(&2, Nt.Number, Fl.Val, z3 => Fl.Number.val(z3), Nt.Prim.run(p, a2, b)) : Maybe<&2, Fl.Val>}}(a),
     Equal.cong(Maybe<&2, Nt.Number>, Maybe<&2, Fl.Val>, m => Maybe.map(&2, Nt.Number, Fl.Val, x => Fl.Number.val(x), m), Nt.Prim.run(p, a, b), Some{z}, h))
 
 # Flow's test of the values of two numbers is the one of the numbers
@@ -368,36 +324,19 @@ def word.empty() -> R.View(D.K.num(Nt.Number.word{0n, WNil{}}), Pg.Program.name.
 def Field(-p: Nt.Prim, -k: List<&2, Word(8n)>, -z: Nt.Number) -> Data:
   Sigma<&2, &2, Nt.Number, y => R.P3({Nt.Prim.run(p, z, z) == Some{y} : Maybe<&2, Nt.Number>}, Of(y, Nt.Prim.num(p)), R.View(D.K.num(z), k, 1n, D.K.one(D.K.num(y))))>
 
-def u32.field(+w: Word(32n)) -> Field(Nt.Prim.u32_word{}, Nt.Name.u32(), Nt.Number.u32{U32{w}}):
-  (Nt.Number.word{32n, w}, {==}, {==}, Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(32n, w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==})
-
 # z is the constructor WCon of its first bit and of the other n bits
 def Bits(-n: Nat, -z: Nt.Number) -> Data:
   Sigma<&2, &2, Bool, c => Sigma<&2, &2, Nt.Number, y => R.P4({Nt.Rel.run(Nt.Rel.bit{}, z, z) == Some{c} : Maybe<&2, Bool>},
     {Nt.Prim.run(Nt.Prim.word_tail{n}, z, z) == Some{y} : Maybe<&2, Nt.Number>}, Of(y, Nt.Num.word{n}),
     R.View(D.K.num(z), Pg.Program.name.wcon(), 2n, Cd.Val.con{D.K.bool(c), D.K.one(D.K.num(y))}))>>
 
-def word.bits(+n: Nat, +b: Bool, +w: Word(n)) -> Bits(n, Nt.Number.word{1n+n, WCon{b, w}}):
-  (b, Nt.Number.word{n, w}, bit.of(n, b, w, Nt.Number.word{1n+n, WCon{b, w}}), number.if(Nat.is_eq(n, n), Nt.Number.word{n, w}, nat.same(n)), nat.same(n),
-    Cd.Val.tup{Bk.Quan.Q1{}, D.K.bool(b), Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(n, w), Cd.Val.lab{Pg.Program.name.unit()}}}, {==}, {==})
-
 # Which one, the kind and a test with 0n say.
 
 def u32.view(z: Nt.Number, h: Of(z, Nt.Num.u32{})) -> Field(Nt.Prim.u32_word{}, Nt.Name.u32(), z):
-  u32.use(z, h, z2 => Field(Nt.Prim.u32_word{}, Nt.Name.u32(), z2), w => u32.field(w))
-
-def word.view.of(+n: Nat, w: Word(1n+n)) -> Bits(n, Nt.Number.word{1n+n, w}):
-  match w:
-    case WCon{b, t}:
-      word.bits(n, b, t)
+  u32.use(z, h, z2 => Field(Nt.Prim.u32_word{}, Nt.Name.u32(), z2), +w => (Nt.Number.word{32n, w}, {==}, {==}, Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(32n, w), Cd.Val.lab{Pg.Program.name.unit()}}, {==}, {==}))
 
 def word.view(+n: Nat, z: Nt.Number, h: Of(z, Nt.Num.word{1n+n})) -> Bits(n, z):
-  word.use(1n+n, z, h, z2 => Bits(n, z2), w => word.view.of(n, w))
-
-def word.is_empty.of(w: Word(0n)) -> {Nt.Number.word{0n, w} == Nt.Number.word{0n, WNil{}} : Nt.Number}:
-  match w:
-    case WNil{}:
-      {==}
+  word.use(1n+n, z, h, z2 => Bits(n, z2), w => {\{WCon: +b => +t => (b, Nt.Number.word{n, t}, {\{Nt.Number.nat: _ => {==}; \{Nt.Number.u32: _ => {==}; \{Nt.Number.word: _ => _ => {==}; \{}}}} : @y2: Nt.Number -> {Nt.Rel.run(Nt.Rel.bit{}, Nt.Number.word{1n+n, WCon{b, t}}, y2) == Some{b} : Maybe<&2, Bool>}}(Nt.Number.word{1n+n, WCon{b, t}}), number.if(Nat.is_eq(n, n), Nt.Number.word{n, t}, nat.same(n)), nat.same(n), Cd.Val.tup{Bk.Quan.Q1{}, D.K.bool(b), Cd.Val.tup{Bk.Quan.Q1{}, D.K.word(n, t), Cd.Val.lab{Pg.Program.name.unit()}}}, {==}, {==}); \{}} : @w2: Word(1n+n) -> Bits(n, Nt.Number.word{1n+n, w2})}(w))
 
 def word.is_empty(z: Nt.Number, h: Of(z, Nt.Num.word{0n})) -> {z == Nt.Number.word{0n, WNil{}} : Nt.Number}:
-  word.use(0n, z, h, z2 => {z2 == Nt.Number.word{0n, WNil{}} : Nt.Number}, w => word.is_empty.of(w))
+  word.use(0n, z, h, z2 => {z2 == Nt.Number.word{0n, WNil{}} : Nt.Number}, w => {\{WNil: {==}; \{}} : @w2: Word(0n) -> {Nt.Number.word{0n, w2} == Nt.Number.word{0n, WNil{}} : Nt.Number}}(w))

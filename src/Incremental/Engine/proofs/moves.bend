@@ -12,6 +12,7 @@ import ../../impl.bend as Inc
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./tables.bend as Tb
+import ../../../Shared/proofs/split.bend as By
 
 type Move is Data:
   Move.load{ds: List<&2, Bk.Def>}
@@ -59,17 +60,6 @@ def move.out(m: Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, +o: St.Out(Move.na
     case Move.edit{+es}:
       Tb.edit.out(es, Eg.Engine.defs(st), k, o)
 
-def edit.sigs(b: Bool, +es: List<&2, Inc.DefDelta>, +t: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +e: {Eg.Names.has(Eg.Edits.names(es), k) == b : Bool}, h: {Nm.Trie.get(Nv.Sig, k, sg) == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, t)) : Maybe<&2, Nv.Sig>}) ->
-  {Nm.Trie.get(Nv.Sig, k, Eg.Sigs.redo(Eg.Edits.names(es), Eg.Defs.edit(es, t), sg)) == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, Eg.Defs.edit(es, t))) : Maybe<&2, Nv.Sig>}:
-  match b:
-    case True{}:
-      Tb.redo.in(Eg.Edits.names(es), Eg.Defs.edit(es, t), sg, k, e)
-    case False{}:
-      %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Eg.Sigs.redo(Eg.Edits.names(es), Eg.Defs.edit(es, t), sg)), Nm.Trie.get(Nv.Sig, k, sg), Tb.redo.out(Eg.Edits.names(es), Eg.Defs.edit(es, t), sg, k, e)) :
-        {_ == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, Eg.Defs.edit(es, t))) : Maybe<&2, Nv.Sig>}
-      %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Eg.Defs.edit(es, t)), Nm.Trie.get(Bk.Def, k, t), Tb.edit.out(es, t, k, e)) : {Nm.Trie.get(Nv.Sig, k, sg) == Eg.Sig.of(_) : Maybe<&2, Nv.Sig>}
-      h
-
 # the signature of each name is right after a move when it was right before
 def move.sigs(m: Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: {Nm.Trie.get(Nv.Sig, k, Bd.Known.sigs(Eg.Engine.known(st))) == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, Eg.Engine.defs(st))) : Maybe<&2, Nv.Sig>}) ->
   {Nm.Trie.get(Nv.Sig, k, Move.sigs(m, st)) == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, Move.defs(m, st))) : Maybe<&2, Nv.Sig>}:
@@ -77,4 +67,4 @@ def move.sigs(m: Move, +st: Eg.Engine, +k: List<&2, Word(8n)>, h: {Nm.Trie.get(N
     case Move.load{+ds}:
       Tb.sigs.fresh(ds, k)
     case Move.edit{+es}:
-      edit.sigs(Eg.Names.has(Eg.Edits.names(es), k), es, Eg.Engine.defs(st), Bd.Known.sigs(Eg.Engine.known(st)), k, {==}, h)
+      By.bool.of(Eg.Names.has(Eg.Edits.names(es), k), b => {Nm.Trie.get(Nv.Sig, k, Eg.Sigs.redo(Eg.Edits.names(es), Eg.Defs.edit(es, Eg.Engine.defs(st)), Bd.Known.sigs(Eg.Engine.known(st)))) == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, Eg.Defs.edit(es, Eg.Engine.defs(st)))) : Maybe<&2, Nv.Sig>}, +e => Tb.redo.in(Eg.Edits.names(es), Eg.Defs.edit(es, Eg.Engine.defs(st)), Bd.Known.sigs(Eg.Engine.known(st)), k, e), +e => (%Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Eg.Sigs.redo(Eg.Edits.names(es), Eg.Defs.edit(es, Eg.Engine.defs(st)), Bd.Known.sigs(Eg.Engine.known(st)))), Nm.Trie.get(Nv.Sig, k, Bd.Known.sigs(Eg.Engine.known(st))), Tb.redo.out(Eg.Edits.names(es), Eg.Defs.edit(es, Eg.Engine.defs(st)), Bd.Known.sigs(Eg.Engine.known(st)), k, e)) : {_ == Eg.Sig.of(Nm.Trie.get(Bk.Def, k, Eg.Defs.edit(es, Eg.Engine.defs(st)))) : Maybe<&2, Nv.Sig>}; %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Eg.Defs.edit(es, Eg.Engine.defs(st))), Nm.Trie.get(Bk.Def, k, Eg.Engine.defs(st)), Tb.edit.out(es, Eg.Engine.defs(st), k, e)) : {Nm.Trie.get(Nv.Sig, k, Bd.Known.sigs(Eg.Engine.known(st))) == Eg.Sig.of(_) : Maybe<&2, Nv.Sig>}; h))

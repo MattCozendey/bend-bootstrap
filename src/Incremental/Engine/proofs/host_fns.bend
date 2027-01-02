@@ -16,6 +16,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ./host_at.bend as A
 import ./host_sent.bend as S
 import ../../../Shared/proofs/order.bend as Ord
+import ../../../Shared/proofs/split.bend as Sz
 
 def Bodies() -> Data:
   List<&2, Ob.Body>
@@ -448,15 +449,6 @@ def parts.same(ps: List<&2, Ob.Part>, qs: List<&2, Ob.Part>, +t: Ob.Rows, +u: Ob
       %q1 : {Ob.Parts.bytes(ps2, t, Ob.Four(a1, Ob.Four(a0, r))) == Ob.Parts.bytes(qs2, u, Ob.Four(_, Ob.Four(a0, r))) : A.Bs()}
       parts.same(ps2, qs2, t, u, Ob.Four(a1, Ob.Four(a0, r)), same.r(Bool.and(U32.is_eq(a0, b0), U32.is_eq(a1, b1)), z => Lk.Parts.same(ps2, qs2, t, u), h0))
 
-# FACT: when the linker finds two functions the same, they are the same bytes
-def body.same(b: Ob.Body, c: Ob.Body, +t: Ob.Rows, +u: Ob.Rows, h: {Lk.Body.same(b, c, t, u) == True{} : Bool}) -> {Ob.Body.bytes(b, t, Nil{}) == Ob.Body.bytes(c, u, Nil{}) : A.Bs()}:
-  match b c:
-    case Ob.Body{_, +m, +ps} Ob.Body{_, +n, +qs}:
-      +h0 = h
-      %K.eq.nat(m, n, same.l(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, u), h0)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(_, Ob.Parts.bytes(qs, u, Nil{})) : A.Bs()}
-      %parts.same(ps, qs, t, u, Nil{}, same.r(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, u), h0)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(m, _) : A.Bs()}
-      {==}
-
 # What a home has
 # ---------------
 
@@ -508,15 +500,6 @@ def bodies.makes(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.N
       +i = Lk.Numbers.at(ns, u)
       patch.makes(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(b, c, t, s)), i, b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), x, bodies.makes(rest, more, 1n+u, ns, ms, t, s, r, x, h))
 
-def here.if(same: Bool, +b: Ob.Body, +c: Ob.Body, +more: Bodies(), +i: U32, +j: U32, +t: Ob.Rows, +s: Ob.Rows, +r: A.Patches(), es: {Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s)) == same : Bool}) ->
-  Sent(Lk.Body.patch(same, i, b, t, r), Con{c, more}, 0n, i, j, b, t, s):
-  match same:
-    case True{}:
-      +h0 = es
-      Inr{(c, ({==}, (u32.is(i, j, same.l(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)), body.same(b, c, t, s, same.r(U32.is_eq(i, j), y => Lk.Body.same(b, c, t, s), h0)))))}
-    case False{}:
-      Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, S.u32.refl(i)) : {Bool.or(_, A.Makes(r, i)) == True{} : Bool}; {==})}
-
 def sent.up(+same: Bool, +i: U32, +c: Ob.Body, +t0: Ob.Rows, +r: A.Patches(), +o0: Ob.Body, -cs: Bodies(), -k: Nat, +x: U32, -y: U32, -b: Ob.Body, -t: Ob.Rows, -s: Ob.Rows, h: Sent(r, cs, k, x, y, b, t, s)) -> Sent(Lk.Body.patch(same, i, c, t0, r), Con{o0, cs}, 1n+k, x, y, b, t, s):
   match h:
     case Inl{e}:
@@ -531,17 +514,14 @@ def at.nil(k: Nat) -> {At(Nil{}, k) == None{} : Maybe<&2, Ob.Body>}:
     case 1n+_:
       {==}
 
-def none.same(-G: Type, +k: Nat, -x: U32, -y: U32, -b: Ob.Body, -t: Ob.Rows, -s: Ob.Rows, h: Same(Nil{}, k, x, y, b, t, s)) -> G:
-  match h:
-    case Tuple{+o, Tuple{e, _}}:
-      K.none.some(Ob.Body, G, o, Equal.trans(Maybe<&2, Ob.Body>, None{}, At(Nil{}, k), Some{o}, Equal.sym(Maybe<&2, Ob.Body>, At(Nil{}, k), None{}, at.nil(k)), e))
-
 def sent.new(+i: U32, +c: Ob.Body, +t0: Ob.Rows, +r: A.Patches(), +k: Nat, +x: U32, -y: U32, -b: Ob.Body, -t: Ob.Rows, -s: Ob.Rows, h: Sent(r, Nil{}, k, x, y, b, t, s)) -> Sent(Con{Lk.Patch.fn{i, c, t0}, r}, Nil{}, 1n+k, x, y, b, t, s):
   match h:
     case Inl{e}:
       Inl{S.or.r(U32.is_eq(x, i), A.Makes(r, x), e)}
     case Inr{w}:
-      none.same(Sent(Con{Lk.Patch.fn{i, c, t0}, r}, Nil{}, 1n+k, x, y, b, t, s), k, x, y, b, t, s, w)
+      match w:
+        case Tuple{+o, Tuple{e2, _}}:
+          K.none.some(Ob.Body, Sent(Con{Lk.Patch.fn{i, c, t0}, r}, Nil{}, 1n+k, x, y, b, t, s), o, Equal.trans(Maybe<&2, Ob.Body>, None{}, At(Nil{}, k), Some{o}, Equal.sym(Maybe<&2, Ob.Body>, At(Nil{}, k), None{}, at.nil(k)), e2))
 
 # the function k of bs, which has the number k more than u
 def bodies.sent(bs: Bodies(), cs: Bodies(), k: Nat, +u: Nat, +ns: Lk.Numbers, +ms: Lk.Numbers, +t: Ob.Rows, +s: Ob.Rows, +r: A.Patches(), +b: Ob.Body, e: {At(bs, k) == Some{b} : Maybe<&2, Ob.Body>}) ->
@@ -560,7 +540,7 @@ def bodies.sent(bs: Bodies(), cs: Bodies(), k: Nat, +u: Nat, +ns: Lk.Numbers, +m
       +i = Lk.Numbers.at(ns, u)
       +j = Lk.Numbers.at(ms, u)
       %K.some.inj(Ob.Body, c, b, e) : Sent(Lk.Body.patch(Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), cs, 0n, i, j, _, t, s)
-      here.if(Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(c, d, t, s)), c, d, more, i, j, t, s, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), {==})
+      Sz.bool.of(Lk.Same.if(U32.is_eq(i, j), y => Lk.Body.same(c, d, t, s)), same => Sent(Lk.Body.patch(same, i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), Con{d, more}, 0n, i, j, c, t, s), es => (+h0 = es; Inr{(d, ({==}, (u32.is(i, j, same.l(U32.is_eq(i, j), y2 => Lk.Body.same(c, d, t, s), h0)), {\{Ob.Body: _ => +m => +ps => \{Ob.Body: _ => +n => +qs => h2 => (+h02 = h2; %K.eq.nat(m, n, same.l(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, s), h02)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(_, Ob.Parts.bytes(qs, s, Nil{})) : A.Bs()}; %parts.same(ps, qs, t, s, Nil{}, same.r(Nat.is_eq(m, n), x => Lk.Parts.same(ps, qs, t, s), h02)) : {By.Uleb.nat(m, Ob.Parts.bytes(ps, t, Nil{})) == By.Uleb.nat(m, _) : A.Bs()}; {==}); \{}}; \{}} : @b2: Ob.Body -> @c2: Ob.Body -> @h2: {Lk.Body.same(b2, c2, t, s) == True{} : Bool} -> {Ob.Body.bytes(b2, t, Nil{}) == Ob.Body.bytes(c2, s, Nil{}) : A.Bs()}}(c, d, same.r(U32.is_eq(i, j), y2 => Lk.Body.same(c, d, t, s), h0)))))}), es => Inl{(%Equal.sym(Bool, U32.is_eq(i, i), True{}, S.u32.refl(i)) : {Bool.or(_, A.Makes(Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), i)) == True{} : Bool}; {==})})
     case Con{+c, +rest} Con{+d, +more} 1n++j:
       +i = Lk.Numbers.at(ns, u)
       %K.add.succ(j, u) : Sent(Lk.Body.patch(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(c, d, t, s)), i, c, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r)), cs, 1n+j, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
@@ -572,11 +552,6 @@ def code.sent(c: Lk.Code, d: Lk.Code, +k: Nat, +r: A.Patches(), +b: Ob.Body, e: 
     case Lk.Code{+bs, +ns, +t} Lk.Code{+cs, +ms, +s}:
       %K.add.zero(k) : Sent(Lk.Bodies.patches(bs, cs, 0n, ns, ms, t, s, r), cs, k, Lk.Numbers.at(ns, _), Lk.Numbers.at(ms, _), b, t, s)
       bodies.sent(bs, cs, k, 0n, ns, ms, t, s, r, b, e)
-
-def code.makes(c: Lk.Code, d: Lk.Code, +r: A.Patches(), +x: U32, h: {A.Makes(r, x) == True{} : Bool}) -> {A.Makes(Lk.Code.patches(c, d, r), x) == True{} : Bool}:
-  match c d:
-    case Lk.Code{+bs, +ns, +t} Lk.Code{+cs, +ms, +s}:
-      bodies.makes(bs, cs, 0n, ns, ms, t, s, r, x, h)
 
 # Homes
 # -----
@@ -610,7 +585,7 @@ def Goes(+qs: A.Patches(), +o: Lk.Linked, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +
 def goes.up(+c: Lk.Code, +d: Lk.Code, +r: A.Patches(), -cs: Bodies(), -k: Nat, +x: U32, -y: U32, -b: Ob.Body, -t: Ob.Rows, -s: Ob.Rows, h: Sent(r, cs, k, x, y, b, t, s)) -> Sent(Lk.Code.patches(c, d, r), cs, k, x, y, b, t, s):
   match h:
     case Inl{e}:
-      Inl{code.makes(c, d, r, x, e)}
+      Inl{{\{Lk.Code: +bs => +ns => +t2 => \{Lk.Code: +cs2 => +ms => +s2 => bodies.makes(bs, cs2, 0n, ns, ms, t2, s2, r, x, e); \{}}; \{}} : @c2: Lk.Code -> @d2: Lk.Code -> {A.Makes(Lk.Code.patches(c2, d2, r), x) == True{} : Bool}}(c, d)}
     case Inr{_}:
       h
 
@@ -670,11 +645,6 @@ def bodies.gives(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.N
       +i = Lk.Numbers.at(ns, u)
       patch.gives(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(b, c, t, s)), i, b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), x, w, g1, bodies.gives(rest, more, 1n+u, ns, ms, t, s, r, x, w, g2, o))
 
-def code.gives(c: Lk.Code, d: Lk.Code, +r: A.Patches(), +x: U32, +w: A.Bs(), g: Code.give(c, x, w), o: A.Gives(r, x, w)) -> A.Gives(Lk.Code.patches(c, d, r), x, w):
-  match c d:
-    case Lk.Code{+bs, +ns, +t} Lk.Code{+cs, +ms, +s}:
-      bodies.gives(bs, cs, 0n, ns, ms, t, s, r, x, w, g, o)
-
 # FACT: the patches give the bytes of these functions
 def homes.gives(hs: Homes(), +o: Lk.Linked, +l: Lk.Linked, +r: A.Patches(), +x: U32, +w: A.Bs(), g: Homes.give(hs, l, x, w), z: A.Gives(r, x, w)) -> A.Gives(Lk.Homes.patches(hs, o, l, r), x, w):
   match hs:
@@ -682,7 +652,7 @@ def homes.gives(hs: Homes(), +o: Lk.Linked, +l: Lk.Linked, +r: A.Patches(), +x: 
       z
     case Con{+h, +rest}:
       (g1, g2) = g
-      code.gives(Lk.Home.code(h, l), Lk.Home.code(h, o), Lk.Homes.patches(rest, o, l, r), x, w, g1, homes.gives(rest, o, l, r, x, w, g2, z))
+      {\{Lk.Code: +bs => +ns => +t => \{Lk.Code: +cs => +ms => +s => g3 => bodies.gives(bs, cs, 0n, ns, ms, t, s, Lk.Homes.patches(rest, o, l, r), x, w, g3, homes.gives(rest, o, l, r, x, w, g2, z)); \{}}; \{}} : @c2: Lk.Code -> @d2: Lk.Code -> @g3: Code.give(c2, x, w) -> A.Gives(Lk.Code.patches(c2, d2, Lk.Homes.patches(rest, o, l, r)), x, w)}(Lk.Home.code(h, l), Lk.Home.code(h, o), g1)
 
 # Functions only
 # --------------
@@ -701,14 +671,7 @@ def Fns(qs: A.Patches()) -> Data:
     case Con{p, rest}:
       K.P2({Patch.is_fn(p) == True{} : Bool}, Fns(rest))
 
-def patch.fns(b: Bool, -i: U32, -c: Ob.Body, -t: Ob.Rows, -r: A.Patches(), f: Fns(r)) -> Fns(Lk.Body.patch(b, i, c, t, r)):
-  match b:
-    case True{}:
-      f
-    case False{}:
-      ({==}, f)
-
-def bodies.fns(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.Numbers, +t: Ob.Rows, +s: Ob.Rows, +r: A.Patches(), f: Fns(r)) -> Fns(Lk.Bodies.patches(bs, cs, u, ns, ms, t, s, r)):
+def bodies.fns(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.Numbers, +t: Ob.Rows, +s: Ob.Rows, +r: A.Patches(), +f: Fns(r)) -> Fns(Lk.Bodies.patches(bs, cs, u, ns, ms, t, s, r)):
   match bs cs:
     case Nil{} Nil{}:
       f
@@ -718,12 +681,7 @@ def bodies.fns(bs: Bodies(), cs: Bodies(), +u: Nat, +ns: Lk.Numbers, +ms: Lk.Num
       ({==}, bodies.fns(rest, cs, 1n+u, ns, ms, t, s, r, f))
     case Con{+b, +rest} Con{+c, +more}:
       +i = Lk.Numbers.at(ns, u)
-      patch.fns(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(b, c, t, s)), i, b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), bodies.fns(rest, more, 1n+u, ns, ms, t, s, r, f))
-
-def code.fns(c: Lk.Code, d: Lk.Code, +r: A.Patches(), f: Fns(r)) -> Fns(Lk.Code.patches(c, d, r)):
-  match c d:
-    case Lk.Code{+bs, +ns, +t} Lk.Code{+cs, +ms, +s}:
-      bodies.fns(bs, cs, 0n, ns, ms, t, s, r, f)
+      Sz.bool(Lk.Same.if(U32.is_eq(i, Lk.Numbers.at(ms, u)), y => Lk.Body.same(b, c, t, s)), b2 => Fns(Lk.Body.patch(b2, i, b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r))), bodies.fns(rest, more, 1n+u, ns, ms, t, s, r, f), ({==}, bodies.fns(rest, more, 1n+u, ns, ms, t, s, r, f)))
 
 # FACT: the homes send functions only
 def homes.fns(hs: Homes(), +o: Lk.Linked, +l: Lk.Linked, +r: A.Patches(), f: Fns(r)) -> Fns(Lk.Homes.patches(hs, o, l, r)):
@@ -731,41 +689,7 @@ def homes.fns(hs: Homes(), +o: Lk.Linked, +l: Lk.Linked, +r: A.Patches(), f: Fns
     case Nil{}:
       f
     case Con{+h, +rest}:
-      code.fns(Lk.Home.code(h, l), Lk.Home.code(h, o), Lk.Homes.patches(rest, o, l, r), homes.fns(rest, o, l, r, f))
-
-def fn.only(p: Lk.Patch, -q: Lk.Part, -n: Lk.Naming, f: {Patch.is_fn(p) == True{} : Bool}) -> A.Patch.only(p, q, n):
-  match p:
-    case Lk.Patch.count{_, _}:
-      Unit{}
-    case Lk.Patch.start{_, _, _}:
-      Unit{}
-    case Lk.Patch.table{_, _, _}:
-      Unit{}
-    case Lk.Patch.code{_, _}:
-      Unit{}
-    case Lk.Patch.names{_, _}:
-      Unit{}
-    case Lk.Patch.part{_, _}:
-      K.ff(A.Patch.only(p, q, n), f)
-    case Lk.Patch.fn{_, _, _}:
-      Unit{}
-
-def fn.low(p: Lk.Patch, f: {Patch.is_fn(p) == True{} : Bool}) -> {A.Patch.is_low(p) == True{} : Bool}:
-  match p:
-    case Lk.Patch.count{_, _}:
-      f
-    case Lk.Patch.start{_, _, _}:
-      f
-    case Lk.Patch.table{_, _, _}:
-      f
-    case Lk.Patch.code{_, _}:
-      f
-    case Lk.Patch.names{_, _}:
-      f
-    case Lk.Patch.part{_, _}:
-      {==}
-    case Lk.Patch.fn{_, _, _}:
-      {==}
+      {\{Lk.Code: +bs => +ns => +t => \{Lk.Code: +cs => +ms => +s => bodies.fns(bs, cs, 0n, ns, ms, t, s, Lk.Homes.patches(rest, o, l, r), homes.fns(rest, o, l, r, f)); \{}}; \{}} : @c2: Lk.Code -> @d2: Lk.Code -> Fns(Lk.Code.patches(c2, d2, Lk.Homes.patches(rest, o, l, r)))}(Lk.Home.code(h, l), Lk.Home.code(h, o))
 
 # FACT: a function is no part, and no head
 def fns.only(qs: A.Patches(), +q: Lk.Part, +n: Lk.Naming, f: Fns(qs)) -> A.Only(qs, q, n):
@@ -774,7 +698,7 @@ def fns.only(qs: A.Patches(), +q: Lk.Part, +n: Lk.Naming, f: Fns(qs)) -> A.Only(
       Unit{}
     case Con{+p, +rest}:
       (a, b) = f
-      (fn.only(p, q, n, a), fns.only(rest, q, n, b))
+      ({\{Lk.Patch.count: _ => _ => f2 => Unit{}; \{Lk.Patch.start: _ => _ => _ => f2 => Unit{}; \{Lk.Patch.table: _ => _ => _ => f2 => Unit{}; \{Lk.Patch.code: _ => _ => f2 => Unit{}; \{Lk.Patch.names: _ => _ => f2 => Unit{}; \{Lk.Patch.part: +w2855 => +w2856 => f2 => K.ff(A.Patch.only(Lk.Patch.part{w2855, w2856}, q, n), f2); \{Lk.Patch.fn: _ => _ => _ => f2 => Unit{}; \{}}}}}}}} : @p2: Lk.Patch -> @f2: {Patch.is_fn(p2) == True{} : Bool} -> A.Patch.only(p2, q, n)}(p, a), fns.only(rest, q, n, b))
 
 def fns.low(qs: A.Patches(), f: Fns(qs)) -> A.Low(qs):
   match qs:
@@ -782,4 +706,4 @@ def fns.low(qs: A.Patches(), f: Fns(qs)) -> A.Low(qs):
       Unit{}
     case Con{+p, +rest}:
       (a, b) = f
-      (fn.low(p, a), fns.low(rest, b))
+      ({\{Lk.Patch.count: _ => _ => f2 => f2; \{Lk.Patch.start: _ => _ => _ => f2 => f2; \{Lk.Patch.table: _ => _ => _ => f2 => f2; \{Lk.Patch.code: _ => _ => f2 => f2; \{Lk.Patch.names: _ => _ => f2 => f2; \{Lk.Patch.part: _ => _ => f2 => {==}; \{Lk.Patch.fn: _ => _ => _ => f2 => {==}; \{}}}}}}}} : @p2: Lk.Patch -> @f2: {Patch.is_fn(p2) == True{} : Bool} -> {A.Patch.is_low(p2) == True{} : Bool}}(p, a), fns.low(rest, b))
