@@ -171,6 +171,12 @@ def Hole.new(r: K.Q & U32, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +
 def Name.old(k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   List.append(&2, Word(8n), k, [Sd.Byte.from_u32(46), Sd.Byte.from_u32(111), Sd.Byte.from_u32(108), Sd.Byte.from_u32(100)])
 
+# whether the def old has an old proof of the hole
+def Short.is(old: S.Def, hole: S.Def) -> Bool:
+  match old hole:
+    case S.Def{+j, ty2, +v, _} S.Def{i, ty, _, _}:
+      Bool.and(Bool.and(U32.is_lt(j, i), U32.is_lt(0, j)), Bool.and(U32.is_eq(ty, ty2), U32.is_lt(0, v)))
+
 # a proof gets at least these steps: with fewer, only its first parts would be looked at
 def SHORT() -> U32:
   4000000
@@ -209,8 +215,8 @@ def Hole.def.if(short: Bool, s: S.St, m: Array<U32>, uses: Array<U32>, x: O.Name
 
 def Hole.def(r: C.Found, old: S.Def, m: Array<U32>, uses: Array<U32>, x: O.Names, room: U32, top: U32, +k: U32, steps: U32) -> Tell:
   match r old:
-    case C.Found{s, S.Def{+i, +ty, _, _}} S.Def{+j, +ty2, +v, _}:
-      Hole.def.if(Bool.and(Bool.and(U32.is_lt(j, i), U32.is_lt(0, j)), Bool.and(U32.is_eq(ty, ty2), U32.is_lt(0, v))), s, m, uses, x, room, top, k, i, ty, steps, U32.sub(j, 1), v)
+    case C.Found{s, S.Def{+i, +ty, +w, +f}} S.Def{+j, +ty2, +v, +g}:
+      Hole.def.if(Short.is(S.Def{j, ty2, v, g}, S.Def{i, ty, w, f}), s, m, uses, x, room, top, k, i, ty, steps, U32.sub(j, 1), v)
 
 # the search goes on where it stopped. What the store kept when the steps ended is forgotten
 def Hole.on(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, k: U32, rest: Sr.Rest) -> Tell:
@@ -406,11 +412,36 @@ def Parted.number(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U3
     case (x, n) K.Q{s, m} B.At.none{}:
       Parted.put(Law.look(C.Def.of(s, n), m, ns), uses, x, room, top, k, laws, progs)
 
+# a hole that has an old proof is one to make shorter, whatever its type ends in. Each part of it that is no statement stays
+def Parted.old.if(short: Bool, r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match short:
+    case True{}:
+      (x, _) = r
+      Parted{B.Kept{q, uses, x, room, top, True{}, B.At.none{}}, Con{k, laws}, progs}
+    case False{}:
+      Parted.number(r, q, uses, room, top, at, ns, k, laws, progs)
+
+def Parted.old.at(r: C.Found, old: S.Def, x: O.Names, n: U32, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r:
+    case C.Found{s, hole}:
+      Parted.old.if(Short.is(old, hole), (x, n), K.Q{s, m}, uses, room, top, at, ns, k, laws, progs)
+
+def Parted.old.of(r: O.Names & U32, f: C.Found, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r f:
+    case (x, +n) C.Found{s, old}:
+      Parted.old.at(C.Def.of(s, n), old, x, n, m, uses, room, top, at, ns, k, laws, progs)
+
+# r: the number of the old proof of k
+def Parted.old(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, +k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r q:
+    case (x, j) K.Q{s, m}:
+      Parted.old.of(O.Names.number(x, k), C.Def.of(s, j), m, uses, room, top, at, ns, k, laws, progs)
+
 # ks: the last hole first, so that both lists have the order of the question. ns: the numbers of all holes
 def Parted.of(ks: List<&2, List<&2, Word(8n)>>, x: Parted, +ns: List<&2, U32>) -> Parted:
   match ks x:
     case Con{+k, rest} Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, progs}:
-      Parted.of(rest, Parted.number(O.Names.number(x, k), q, uses, room, top, at, ns, k, laws, progs), ns)
+      Parted.of(rest, Parted.old(O.Names.number(x, Name.old(k)), q, uses, room, top, at, ns, k, laws, progs), ns)
     case _ x:
       x
 

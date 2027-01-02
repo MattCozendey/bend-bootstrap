@@ -183,18 +183,18 @@ def Rd.term(t: Bk.Term, r: R.Reader) -> R.Reader:
     case Bk.Term.Rwt{e, P, f}:
       Rd.tok(32n, 0, Rd.term(f, Rd.term(P, Rd.term(e, r))))
 
-# ds: the last def first
-def Rd.defs(ds: List<&2, Bk.Def>, r: R.Reader) -> R.Reader:
+# ds: the last def first. Each def has steps of its own (C.St.refill), since a large book takes more than one def may
+def Rd.defs(ds: List<&2, Bk.Def>, r: R.Reader, +room: U32) -> R.Reader:
   match ds:
     case Nil{}:
       r
     case Con{Bk.Def{k, T, v, o}, rest}:
-      Rd.defs(rest, Rd.tok(12n, 0, Rd.tok(13n, 0, Rd.flag(o, Rd.term(v, Rd.term(T, Rd.name(k, r)))))))
+      Rd.defs(rest, Rd.tok(12n, 0, Rd.tok(13n, 0, Rd.flag(o, Rd.term(v, Rd.term(T, Rd.name(k, C.Reader.refill(r, room))))))), room)
 
 def Core.fill(c: C.Core, ds: List<&2, Bk.Def>) -> C.Core:
   match c:
     case C.Core{r, uses, +room, known, whole, a, b, d}:
-      C.Core{Rd.defs(ds, Rd.tok(11n, 0, C.Reader.refill(r, room))), uses, room, known, whole, a, b, d}
+      C.Core{Rd.defs(ds, Rd.tok(11n, 0, C.Reader.refill(r, room)), room), uses, room, known, whole, a, b, d}
 
 # The kept book
 # -------------
