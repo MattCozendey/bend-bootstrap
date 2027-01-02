@@ -165,6 +165,13 @@ export const getEdit = (change: Change): Uint8Array => {
   return getCommand("E", getBookBytes([getSign(change.kind === "put" ? [] : [change.next], change.isHole), change.def]));
 };
 
+// the changes that ask for a shorter body than the one of the def: the solver finds the old one by its name, right before the hole
+// (src/Solver/Core/propose.bend). The hole has no body, or the solver tries that one first
+export const getShorten = (def: Def): readonly [old: Change & { kind: "before" }, hole: Change & { kind: "put" }] => [
+  { kind: "before", def: { ...def, name: `${def.name}.old` }, next: def.name, isHole: false },
+  { kind: "put", def: { ...def, body: ["Efq"] }, isHole: true },
+];
+
 export const getAsk = (questions: readonly Question[], implied: Implied = "nothing"): Uint8Array => {
   const defs = questions.flatMap(({ asked, rest }) => [
     getSign([getByte(TAGS.indexOf(rest))]),
