@@ -38,18 +38,22 @@ const LAKE_ENV = {
 // Bend runs in a bun whose JavaScriptCore may use STACK_BYTES of stack. In a POSIX shell, the stack
 // limit must allow as much too.
 const STACK_BYTES = 2_000_000_000;
-const STACK_VAR = "BUN_JSC_maxPerThreadStackUsage";
 const STACK_LIMIT = `ulimit -s ${STACK_BYTES / 1024}`;
-// The RAM that it takes the machine to have: with all of 16 GB, its collector waits until the book of src/main.bend has 11 GB,
-// of which 5 are in use
-const RAM_BYTES = 5_000_000_000;
-const RAM_VAR = "BUN_JSC_forceRAMSize";
-const BEND_ENV = { ...process.env, [STACK_VAR]: String(STACK_BYTES), [RAM_VAR]: String(RAM_BYTES) };
+const BEND_VARS = {
+  BUN_JSC_maxPerThreadStackUsage: String(STACK_BYTES),
+  // The RAM that it takes the machine to have. Its collector lets a heap above 0.9 of this grow by 1.24 before the next
+  // collection, and a smaller one by 2, which src/main.bend's has no room for
+  BUN_JSC_forceRAMSize: "1000000000",
+  // A collection that reads only the new values is enough while they have more than this part of the heap. Growth by 1.24 gives
+  // them 0.19, so with the default, 0.33, each collection reads the whole book again
+  BUN_JSC_minEdenToOldGenerationRatio: "0.15",
+};
+const BEND_ENV = { ...process.env, ...BEND_VARS };
 const BIG_STACK =
   process.platform === "win32" ? [] : ["sh", "-c", `${STACK_LIMIT} && exec "$0" "$@"`];
 
 // the bun that runs Bend: on Windows, WSL's (AGENTS.md 2.4.1), whose shell first turns each
-// Windows path (C:\…) into its WSL path, and sets the stack and the RAM that the Windows env cannot give it
+// Windows path (C:\…) into its WSL path, and sets the stack and BEND_VARS, which the Windows env cannot give it
 const BEND_BUN =
   process.platform === "win32"
     ? [
@@ -57,7 +61,7 @@ const BEND_BUN =
         "-e",
         "bash",
         "-lc",
-        `${STACK_LIMIT} && export ${STACK_VAR}=${STACK_BYTES} ${RAM_VAR}=${RAM_BYTES} && ` +
+        `${STACK_LIMIT} && export ${Object.entries(BEND_VARS).map(([name, value]) => `${name}=${value}`).join(" ")} && ` +
           'for a; do case $a in [A-Za-z]:[\\\\/]*) a=$(wslpath -a "$a");; esac; set -- "$@" "$a"; shift; done; exec bun "$@"',
         "bun",
       ]
