@@ -58,7 +58,7 @@ def whole_y(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: Tries(), +
   ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y)), none: Cc.Unpriced(i, q, Go.Worked.t(Pair.fst(V.Worked, V.Stay, y)))) ->
   Fuel(j, m, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, units))), q, room) -> Empty:
   match y ok none:
-    case (V.Worked{+n, +u}, st) ok none:
+    case (V.Worked{_, +u}, _) ok none:
       l => none(Empty, more, j, m, Cy.says_back(Cc.Asked(i, q), i, Co.Whole(i), u, more, turns, room, j, m, us, ok, l))
 
 def whole_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
@@ -70,7 +70,7 @@ def part_y(y: V.Worked & V.Stay, +i: D.Instance, +t: V.Tried, +more: Tries(), +t
   +ts: Sp.Every(V.Tried, more, t => Sp.Tried.Ok(i, t)), +us: Sp.Every(V.Turn, turns, u => Sp.Turn.Ok(i, u)), +paid: U32, +left: U32, +room: Bool, ok: W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, y))) ->
   Cy.Priced<Cc.Asked(i, q), Go.Worked.t(Pair.fst(V.Worked, V.Stay, y)), i, more, k, left> -> Fuel(k, left, P.Paid.c(Pair.fst(V.Paid, V.Stay, V.Paid.of(y, i, Sp.Names.marked(i), Co.Bad(i), Co.Whole(i), V.Open.over(Sl.Instance.open(i), V.Tried.x(t)), more, turns, paid))), q, room):
   match y ok:
-    case (V.Worked{+n, +u}, st) ok:
+    case (V.Worked{_, +u}, _) ok:
       pr => Cy.says_in(Cc.Asked(i, q), u, i, Co.Whole(i), more, turns, room, k, left, ok, pr)
 
 def part_at(+i: D.Instance, +t: V.Tried, +more: Tries(), +turns: Turns(), +q: D.Question, +k: Name(), +units: U32, +eg: {V.Tried.world(t) == V.World.given(Sl.Instance.open(i), Sl.Instance.book(i)) : List<&2, Bk.Term>}, +tt: Sp.Tried.Ok(i, t),
@@ -125,7 +125,7 @@ def first_r(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
   Fr.First.Of(~X, ~make, ~edit, ~propose, ~steps, F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, P.Limits.m(limits), P.Limits.room(limits), [q], [q], 0n, False{}), Q):
   match r limits:
     case (V.Paid{+c2, +f2}, st2) Contract.Limits{+la, +lw, +ln, +lo}:
-      +l = {Contract.Limits{la, lw, ln, lo} : Contract.Limits}
+      +l = {limits : Contract.Limits}
       P.after(X, c2, held, f2, False{}, [q], [q], 0n, False{}, l, st2, x => Fr.First.Of(~X, ~make, ~edit, ~propose, ~steps, x, Q),
         P.on_page(~X, ~make, ~edit, ~propose, ~steps, D.Questions.drop(P.Limits.m(l), [q]), P.Seen(c2, [q], l), held, [q], Nat.add(0n, P.Limits.m(l)), False{}, P.The(P.Seen(c2, [q], l), [q], 0n, l), f2, st2, Q, s => Fr.Nothing(X, s), h))
 
@@ -134,7 +134,7 @@ def first(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<
   h: Q(P.The(P.Seen(Worked(c, fuel, q, st), [q], limits), [q], 0n, limits))) -> Fr.First(~X, ~make, ~edit, ~propose, ~steps, c, held, st, q, fuel, limits, Q):
   match limits:
     case Contract.Limits{+la, +lw, +ln, +lo}:
-      first_r(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, [q], False{}, st), held, q, Contract.Limits{la, lw, ln, lo}, Q, h)
+      first_r(~X, ~make, ~edit, ~propose, ~steps, V.Compiled.work(c, fuel, [q], False{}, st), held, q, limits, Q, h)
 
 # what the first page tells, c says
 def page_back(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, +c: V.Compiled, +q: D.Question, +limits: Contract.Limits, allowed: Sl.Some.Allowed(Contract.Limits.max_answers_per_page(limits)), +n: Sl.News,
@@ -193,7 +193,7 @@ type Back<-d: V.Compiled, -c: V.Compiled, -st: V.Stay, -i: D.Instance> is Type:
 def back(~X: Type, s: F.Session<X>, -batch: List<&2, D.Question>, -d: V.Compiled, -c: V.Compiled, -held: P.Held(X), -st: V.Stay, -left: List<&2, D.Question>, -i: D.Instance, nx: Rw.Next(X, batch, d, s), hs: Rw.Stays(X, i, s),
   +e: {F.Solver.end(~X, s) == Tuple{F.Kept{c, held, st}, left} : F.Kept<X> & List<&2, D.Question>}) -> Back<d, c, st, i>:
   match s:
-    case F.Session{V.Session{d0, asked, rest, next, again}, held0, st0}:
+    case F.Session{V.Session{d0, asked, _, _, _}, held0, st0}:
       Back{Equal.trans(V.Compiled, d, d0, c, Equal.sym(V.Compiled, d0, d, Equal.cong(Fr.Ended(), V.Compiled, x => Fr.Ended.c(x), Tuple{d0, asked}, Tuple{d, batch}, nx)),
           Equal.cong(F.Kept<X> & List<&2, D.Question>, V.Compiled, x => Fr.Both.c(X, x), Tuple{F.Kept{d0, held0, st0}, asked}, Tuple{F.Kept{c, held, st}, left}, e)),
         (%Equal.cong(F.Kept<X> & List<&2, D.Question>, V.Stay, x => Kept.st(X, Pair.fst(F.Kept<X>, List<&2, D.Question>, x)), Tuple{F.Kept{d0, held0, st0}, asked}, Tuple{F.Kept{c, held, st}, left}, e) : Sp.Stay.Part<_, i>; hs)}

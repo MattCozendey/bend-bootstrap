@@ -154,11 +154,11 @@ def Ways.put(way: List<&2, Bool>, w: Ways) -> Ways:
     case Nil{} _:
       Ways.here{}
     case Con{_, _} Ways.here{}:
-      Ways.here{}
+      w
     case Con{False{}, rest} Ways.none{}:
-      Ways.node{Ways.put(rest, Ways.none{}), Ways.none{}}
+      Ways.node{Ways.put(rest, w), w}
     case Con{True{}, rest} Ways.none{}:
-      Ways.node{Ways.none{}, Ways.put(rest, Ways.none{})}
+      Ways.node{w, Ways.put(rest, w)}
     case Con{False{}, rest} Ways.node{l, r}:
       Ways.node{Ways.put(rest, l), r}
     case Con{True{}, rest} Ways.node{l, r}:
@@ -185,7 +185,7 @@ def Ways.of(ks: List<&2, List<&2, Word(8n)>>, +at: Nm.Trie<List<&2, List<&2, Boo
 def Defs.part(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       D.Defs.keep.if(Y.Marks.has(k, s), Bk.Def{k, T, v, o}, Defs.part(rest, s))
 
@@ -197,7 +197,7 @@ def Tree.take(t: Tree, w: Ways, +s: Nm.Trie<Bool>, more: List<&2, Bk.Def>) -> Li
     case Tree.leaf{ds} _:
       List.append(&2, Bk.Def, Defs.part(ds, s), more)
     case Tree.node{l, r} Ways.here{}:
-      Tree.take(l, Ways.here{}, s, Tree.take(r, Ways.here{}, s, more))
+      Tree.take(l, w, s, Tree.take(r, w, s, more))
     case Tree.node{l, r} Ways.node{a, b}:
       Tree.take(l, a, s, Tree.take(r, b, s, more))
 
@@ -249,7 +249,7 @@ def News.put(new: List<&2, New>, +k: List<&2, Word(8n)>, rest: List<&2, Bk.Def>)
 def Defs.with(ds: List<&2, Bk.Def>, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       News.put(new, k, Con{Bk.Def{k, T, Choice.get(cs, k, v), o}, Defs.with(rest, cs, new)})
 
@@ -261,14 +261,14 @@ def Tree.with(t: Tree, w: Ways, +cs: List<&2, Sl.Choice>, +new: List<&2, New>) -
     case Tree.leaf{ds} _:
       Tree.leaf{Defs.with(ds, cs, new)}
     case Tree.node{l, r} Ways.here{}:
-      Tree.node{Tree.with(l, Ways.here{}, cs, new), Tree.with(r, Ways.here{}, cs, new)}
+      Tree.node{Tree.with(l, w, cs, new), Tree.with(r, w, cs, new)}
     case Tree.node{l, r} Ways.node{a, b}:
       Tree.node{Tree.with(l, a, cs, new), Tree.with(r, b, cs, new)}
 
 def Choices.names(cs: List<&2, Sl.Choice>) -> List<&2, List<&2, Word(8n)>>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Sl.Choice{k, _}, rest}:
       Con{k, Choices.names(rest)}
 
@@ -280,7 +280,7 @@ def Def.name(d: Bk.Def) -> List<&2, Word(8n)>:
 def News.names(new: List<&2, New>) -> List<&2, List<&2, Word(8n)>>:
   match new:
     case Nil{}:
-      Nil{}
+      new
     case Con{New{d, _}, rest}:
       Con{Def.name(d), News.names(rest)}
 
@@ -288,7 +288,7 @@ def News.names(new: List<&2, New>) -> List<&2, List<&2, Word(8n)>>:
 def News.places(new: List<&2, New>) -> List<&2, List<&2, Word(8n)>>:
   match new:
     case Nil{}:
-      Nil{}
+      new
     case Con{New{_, k}, rest}:
       Con{k, News.places(rest)}
 
@@ -313,7 +313,7 @@ def By.with(by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, ks: List<&2, L
     case Some{by} Y.Index{refs, _}:
       Some{U.Users.add(False{}, ks, refs, by)}
     case None{} _:
-      None{}
+      by
 
 def Shelf.at(t: Tree, at: Nm.Trie<List<&2, List<&2, Bool>>>, x: Y.Index, by: Maybe<&2, Nm.Trie<List<&2, List<&2, Word(8n)>>>>, +ks: List<&2, List<&2, Word(8n)>>) -> Shelf:
   +t = t
@@ -363,7 +363,7 @@ def Ended.last(has_room: Bool, ds: List<&2, Bk.Def>, d: Bk.Def) -> Ended:
 def Tree.end(t: Tree, +d: Bk.Def) -> Ended:
   match t:
     case Tree.leaf{Nil{}}:
-      Ended{Tree.node{Tree.leaf{[d]}, Tree.leaf{Nil{}}}, [False{}]}
+      Ended{Tree.node{Tree.leaf{[d]}, t}, [False{}]}
     case Tree.leaf{Con{e, rest}}:
       Ended{Tree.leaf{List.append(&2, Bk.Def, Con{e, rest}, [d])}, Nil{}}
     case Tree.node{Tree.leaf{+ds}, Tree.leaf{Nil{}}}:
@@ -393,7 +393,7 @@ def Tree.less(t: Tree, w: Ways, +n: List<&2, Word(8n)>) -> Tree:
     case Tree.leaf{ds} _:
       Tree.leaf{Sl.Defs.drop(ds, [n])}
     case Tree.node{l, r} Ways.here{}:
-      Tree.node{Tree.less(l, Ways.here{}, n), Tree.less(r, Ways.here{}, n)}
+      Tree.node{Tree.less(l, w, n), Tree.less(r, w, n)}
     case Tree.node{l, r} Ways.node{a, b}:
       Tree.node{Tree.less(l, a, n), Tree.less(r, b, n)}
 

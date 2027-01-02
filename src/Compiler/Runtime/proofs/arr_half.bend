@@ -79,7 +79,7 @@ def code.sum(+k: Nat, +s: Nat, +x: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), x
 # a sees array has at most 2^22 elements
 def len.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +ea: List<&2, A.Row()>, +b: Nat, x: A.Blk, +at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}, g: Al.Block.is(x, b, Nt.Flat.ws(f), A.Dir.end(ds))) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())):
   match x g:
-    case A.Blk{+u, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, len}}, _}, _}, _}:
+    case A.Blk{_, +j, +es, +us} Tuple{Tuple{Tuple{Tuple{_, Tuple{deep, len}}, _}, _}, _}:
       %Equal.sym(Nat, A.Els.len(ea), Nt.Flat.size(j), Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(us, es, 2n+b, a, ea, at), len)) : Sp.Le(_, Nt.Flat.size(Nt.Flat.depth()))
       Ad2.size.mono(j, Nt.Flat.depth(), deep)
     case A.Gap{_} _:

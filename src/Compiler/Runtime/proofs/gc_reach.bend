@@ -46,7 +46,7 @@ def is_nil(bs: List<&2, Bool>) -> Bool:
 def app.nil(ks: List<&2, Bool>, -xs: List<&2, Bool>, e: {Nil{} == En.Oks.app(ks, xs) : List<&2, Bool>}) -> {xs == Nil{} : List<&2, Bool>}:
   match ks:
     case Nil{}:
-      Equal.sym(List<&2, Bool>, Nil{}, xs, e)
+      Equal.sym(List<&2, Bool>, ks, xs, e)
     case Con{+b, +rest}:
       K.ft({xs == Nil{} : List<&2, Bool>}, Equal.cong(List<&2, Bool>, Bool, bs => is_nil(bs), Nil{}, Con{b, En.Oks.app(rest, xs)}, e))
 
@@ -110,9 +110,9 @@ def reach.no(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, 
     case Sp.Lim.none{} _:
       Inr{(h, (end, (run, (gr, ({==}, why)))))}
     case Sp.Lim.most{+l, +a0} Inl{there}:
-      Se.no.both(Reach(y, Sp.Lim.most{l, a0}, k, e, m, r, g, fs), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, grown.end(g, h, end, pg, gr)))
+      Se.no.both(Reach(y, lq, k, e, m, r, g, fs), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, grown.end(g, h, end, pg, gr)))
     case Sp.Lim.most{+l, +a0} Inr{Tuple{nil, rm}}:
-      stop.no(Reach(y, Sp.Lim.most{l, a0}, k, e, m, r, g, fs), y, g, h, e, end, pg, lt, nil, rm, why)
+      stop.no(Reach(y, lq, k, e, m, r, g, fs), y, g, h, e, end, pg, lt, nil, rm, why)
 
 def reach.of(+y: Rt.Layout, +lq: Sp.Lim, +k: Nat, +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, s: En.Ensured(y, k, e, m, r, g, fs), room: Roomy(y, lq, g, e)) -> Reach(y, lq, k, e, m, r, g, fs):
   (+h, (+end, (+ok, (run, (pg, (gr, (up, alt))))))) = s

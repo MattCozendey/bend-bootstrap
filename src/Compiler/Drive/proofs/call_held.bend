@@ -35,7 +35,7 @@ def Gave(-x: R.Cx, -n: Nat, +v: Cd.Val, +kf: List<&2, Cd.Frame>) -> Data:
 
 def gave(x: R.Cx, +n: Nat, +s: Cd.Step, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +e: {R.Cx.at(x, n) == s : Cd.Step}, h: O.Gets(R.Cx.defs(x), s, v, kf)) -> Gave(x, n, v, kf):
   match x:
-    case R.Cx{+E, +s0, +w0, +nb, +fs, +pl}:
+    case R.Cx{+E, +s0, _, _, _, _}:
       (+m, +t, em, es, (+w, ew, hw)) = h
       +kd = D.Env.defs(E)
       +k = Nat.add(n, m)

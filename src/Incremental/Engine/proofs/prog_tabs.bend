@@ -122,15 +122,15 @@ def def.full(t: Nt.Side, o: Ob.Out, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, h: 
   match t o:
     case Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       (a, r) = h
-      def.of(Nt.Side.call{}, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, (add.found(j, cs, a), r))
+      def.of(t, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, (add.found(j, cs, a), r))
     case Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       (a, r) = h
       (b, c) = r
-      def.of(Nt.Side.value{}, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, (a, (add.found(j, vs, b), c)))
+      def.of(t, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, (a, (add.found(j, vs, b), c)))
     case Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
       (a, r) = h
       (b, c) = r
-      def.of(Nt.Side.tree{}, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, (a, (b, add.found(j, ts, c))))
+      def.of(t, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, (a, (b, add.found(j, ts, c))))
 
 def tabs.full(-t: Ob.Tables, -u: Ob.Tables, e: {u == t : Ob.Tables}, h: Full(t)) -> Full(u):
   %Equal.sym(Ob.Tables, u, t, e) : Full(_)
@@ -255,7 +255,7 @@ def obj.names(o: Ob.Obj, h: Full(O.Obj.tabs(o))) -> Names(Ob.Obj.homes(o, Nil{})
     case Ob.Obj{+n, +size, +bs, Ob.Tables{+ls, +cs, +vs, +ts}}:
       (a, r) = h
       (b, c) = r
-      +o0 = {Ob.Obj{n, size, bs, Ob.Tables{ls, cs, vs, ts}} : Ob.Obj}
+      +o0 = {o : Ob.Obj}
       table.names(cs, Nt.Side.call{}, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), o0, a,
         table.names(vs, Nt.Side.value{}, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), o0, b, table.names(ts, Nt.Side.tree{}, Nil{}, o0, c, Unit{})))
 

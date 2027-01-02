@@ -385,7 +385,7 @@ def Two.val(t: Maybe<&2, Fl.Two>) -> Maybe<&2, Fl.Val>:
     case Some{Fl.Two{q, a, b}}:
       Some{Fl.Val.tup{q, a, b}}
     case None{}:
-      None{}
+      t
 
 def Min.val(s: Fl.Step) -> Maybe<&2, Fl.Val>:
   match s:

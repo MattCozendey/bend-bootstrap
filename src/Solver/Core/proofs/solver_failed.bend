@@ -82,7 +82,7 @@ def heard_whys(-ds: Defs(), -old: Nm.Trie<Bool>, x: V.Heard, -y: V.Heard, e: {x 
 def heard_if(all: Bool, +x: Sh.Shelf, +p: V.Part, +old: V.Part, +step: Nat, -why: List<&2, V.Why>, -sure: Bool, e: {V.Job.heard.if(all, p, old, step, x) == V.Heard{why, sure} : V.Heard}) -> H.Whys(V.Part.book(p, x), why):
   match all:
     case True{}:
-      %Equal.cong(V.Heard, List<&2, V.Why>, y => Heard.why(y), V.Heard{Nil{}, True{}}, V.Heard{why, sure}, e) : H.Whys(V.Part.book(p, x), _)
+      %Equal.cong(V.Heard, List<&2, V.Why>, y => Heard.why(y), V.Heard{Nil{}, all}, V.Heard{why, sure}, e) : H.Whys(V.Part.book(p, x), _)
       Unit{}
     case False{}:
       +ds = V.Part.book(p, x)
@@ -111,7 +111,7 @@ def fit_any(cs: List<&2, Sl.Choice>, +f: Bool, +open: Names(), +a: Names(), +b: 
     case Nil{}:
       {==}
     case Con{+c, +rest}:
-      fit_more(Con{c, rest}, open, a, b, hi, K.and.r(f, Sl.Choices.fit(Con{c, rest}, open, a), or_false(Bool.and(f, Sl.Choices.fit(Con{c, rest}, open, a)), h)))
+      fit_more(cs, open, a, b, hi, K.and.r(f, Sl.Choices.fit(cs, open, a), or_false(Bool.and(f, Sl.Choices.fit(cs, open, a)), h)))
 
 def kept_names(+i: D.Instance, +w: Terms(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, D.Instance.fill(i, w)>, +ks: Names()) -> O.In(Sl.Defs.names(H.Kept(i, w, Pt.C(x, ks))), Sl.Defs.names(Sl.Instance.book(i))):
   +c = Pt.C(x, ks)
@@ -157,7 +157,7 @@ def Kept.Whys(-ds: Defs(), why: List<&2, V.Why>) -> Data:
 def not_one(b: Bool, +c: Bool, h: {Bool.and(c, Bool.not(b)) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, K.and.r(c, Bool.not(True{}), h))
+      K.ff({b == False{} : Bool}, K.and.r(c, Bool.not(b), h))
     case False{}:
       {==}
 
@@ -170,7 +170,7 @@ def put_said(old: Bool, -ds: Defs(), +k: List<&2, Word(8n)>, +j: Nat, +b: Word(8
   x: Kept.Whys(ds, why)) -> Kept.Whys(ds, Con{V.Why{j, k, b}, why}):
   match old:
     case True{}:
-      K.ft(Kept.Whys(ds, Con{V.Why{j, k, b}, why}), Equal.trans(Bool, True{}, V.Byte.is_one(b), False{}, (%Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), s) : {True{} == V.Byte.is_one(_) : Bool}; {==}), not_one(V.Byte.is_one(b), c, hb)))
+      K.ft(Kept.Whys(ds, Con{V.Why{j, k, b}, why}), Equal.trans(Bool, old, V.Byte.is_one(b), False{}, (%Equal.sym(Word(8n), b, Sd.Byte.from_u32(49), s) : {old == V.Byte.is_one(_) : Bool}; {==}), not_one(V.Byte.is_one(b), c, hb)))
     case False{}:
       put_at(ds, k, b, j, why, s, not_one(V.Byte.is_one(b), c, hb), x)
 
@@ -190,7 +190,7 @@ def heard_kept(rest: Defs(), bs: List<&2, Word(8n)>, +from: Nat, why: List<&2, V
       x
     case Con{_, _} Nil{} _:
       x
-    case Con{Bk.Def{+k, T, v, o}, more} Con{+b, +bs2} Sp.And{s, said2}:
+    case Con{Bk.Def{+k, T, _, _}, more} Con{+b, +bs2} Sp.And{s, said2}:
       +c = V.Index.fits(from)
       heard_kept(more, bs2, 1n+from, V.Why.put(Bool.and(c, Bool.not(V.Byte.is_one(b))), k, from, b, why), Bool.and(sure, c), ds, old, said2,
         put_ok(Bool.and(c, Bool.not(V.Byte.is_one(b))), Y.Marks.has(k, old), ds, k, from, b, c, why, {==}, s, x))
@@ -200,22 +200,22 @@ def fill_open(ds: Defs(), +w: Terms()) -> {D.Defs.fill(ds, Nil{}, w) == ds : Def
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %Equal.sym(Defs(), D.Defs.fill(rest, Nil{}, w), rest, fill_open(rest, w)) : {Con{Bk.Def{k, T, v, o}, _} == Con{Bk.Def{k, T, v, o}, rest} : Defs()}
+      %Equal.sym(Defs(), D.Defs.fill(rest, Nil{}, w), rest, fill_open(rest, w)) : {Con{Bk.Def{k, T, v, o}, _} == ds : Defs()}
       {==}
 
 def choices_nil(ds: Defs()) -> {V.Choices.of(ds, Nil{}) == Nil{} : List<&2, Sl.Choice>}:
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+k, T, +v, o}, +rest}:
+    case Con{Bk.Def{_, T, _, _}, +rest}:
       choices_nil(rest)
 
 def names_nil(ks: Names(), h: {V.Names.none(ks) == True{} : Bool}) -> {ks == Nil{} : Names()}:
   match ks:
     case Nil{}:
       {==}
-    case Con{y, more}:
-      K.ff({Con{y, more} == Nil{} : Names()}, h)
+    case Con{_, _}:
+      K.ff({ks == Nil{} : Names()}, h)
 
 def kept_said(+k: List<&2, Word(8n)>, +b: Word(8n), -rest: List<&2, Sl.Hint>, +book: Defs(), +ps: Names(), +wb: {Sl.Defs.within(D.Defs.keep(book, ps), ps) == True{} : Bool},
   y: Said.Kept<D.Defs.keep(book, ps), k, b>, a: H.Listed(D.Instance{book, Nil{}}, rest)) -> H.Listed(D.Instance{book, Nil{}}, V.Why.put.hint(True{}, Nil{}, k, b, rest)):
@@ -241,7 +241,7 @@ def kept_all(why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +rest: List<&2, Sl.Hint>, 
   match why x:
     case Nil{} _:
       a
-    case Con{V.Why{+j, +k, +b}, +more} Sp.And{y, z}:
+    case Con{V.Why{_, +k, +b}, +more} Sp.And{y, z}:
       kept_all(more, s, V.Why.put.hint(Y.Marks.has(k, s), Nil{}, k, b, rest), book, ps, wb, z, kept_put(Y.Marks.has(k, s), k, b, rest, book, ps, wb, y, a))
 
 def kept_nil(+book: Defs(), +open: Names(), +w: Terms(), +cs: Names(), +why: List<&2, V.Why>, +s: Nm.Trie<Bool>, +eo: {open == Nil{} : Names()}, +ps: Names(),
@@ -260,9 +260,9 @@ def kept_inst(i: D.Instance, +w: Terms(), +cs: Names(), +why: List<&2, V.Why>, +
   x: Kept.Whys(D.Defs.keep(D.Instance.fill(i, w), ps), why)) -> H.Listed(i, V.Whys.hints(why, H.Chosen(i, w, cs), s, Nil{})):
   match i:
     case D.Instance{+book, +open}:
-      +bad = V.Hints.bad(book, Sp.Names.marked(D.Instance{book, open}))
+      +bad = V.Hints.bad(book, Sp.Names.marked(i))
       +A = Bool.and(V.Hints.none(bad), V.Names.none(open))
-      +B = Bool.and(V.Names.are_once(Sl.Defs.names(book), Sp.Names.marked(D.Instance{book, open})), V.Index.fits(List.length(&2, Bk.Def, book)))
+      +B = Bool.and(V.Names.are_once(Sl.Defs.names(book), Sp.Names.marked(i)), V.Index.fits(List.length(&2, Bk.Def, book)))
       kept_nil(book, open, w, cs, why, s, names_nil(open, K.and.r(V.Hints.none(bad), V.Names.none(open), K.and.l(A, B, fits))), ps, wb, x)
 
 def hints_kept(b: Bool, -i: D.Instance, -ch: List<&2, Sl.Choice>, -why: List<&2, V.Why>, -c: V.Part, x: H.Listed(i, V.Whys.hints(why, ch, V.Part.s(c), Nil{}))) -> H.Listed(i, V.Failed.hints.if(b, ch, why, c)):

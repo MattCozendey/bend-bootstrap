@@ -31,7 +31,7 @@ def program.valid(+y: Rt.Layout, +fits: V.T(R.Layout.fits(y)), +st: List<&2, Fl.
 def Raw.a_program_is_valid(p, ok):
   match p:
     case Fs.Prog{+st, +ps}:
-      +bs = Fs.Prog.blocks(Fs.Prog{st, ps})
+      +bs = Fs.Prog.blocks(p)
       +t1 = Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())
       +t2 = Fs.Parts.are_named(ps)
       +t3 = Fs.Block.takes(Fl.Block.find(bs, Nt.Fn.rt{Fs.Prog.start()}), 1n)
@@ -40,5 +40,5 @@ def Raw.a_program_is_valid(p, ok):
       +h3 = K.and.l(t1 && t2 && t3, t4, h4)
       +h2 = K.and.l(t1 && t2, t3, h3)
       (V.Depths(),
-        (%Equal.sym(Rup.Source, Raw.Prog.sel(Fs.Prog{st, ps}), So.Source.of(Rt.Layout.main(), st, ps), So.source.eq(st, ps)) : {Nt.Program.is_valid(Rup.Source.program(_), V.Depths()) == True{} : Bool};
+        (%Equal.sym(Rup.Source, Raw.Prog.sel(p), So.Source.of(Rt.Layout.main(), st, ps), So.source.eq(st, ps)) : {Nt.Program.is_valid(Rup.Source.program(_), V.Depths()) == True{} : Bool};
          program.valid(Rt.Layout.main(), R.main.fits(), st, ps, K.and.l(t1, t2, h2), K.and.r(t1, t2, h2), K.and.r(t1 && t2, t3, h3), K.and.r(t1 && t2 && t3, t4, h4))))

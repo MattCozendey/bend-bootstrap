@@ -141,9 +141,9 @@ def own.append(new: List<&2, Dr.Todo>, -td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -E: 
       h
     case Con{head, tail}:
       match head:
-        case Dr.Todo{u, t}:
+        case Dr.Todo{_, _}:
           match h:
-            case Tuple{fst, snd}:
+            case Tuple{_, snd}:
               own.append(tail, td, cx, E, snd)
 
 def own.less(-w: Dr.World, -w2: Dr.World, -cx: Dr.Ctx, -E: D.Env, h: W.World.grows(w, w2), k: W.Todos.own(W.World.todos(w2), cx, E)) -> W.Todos.own(W.World.todos(w), cx, E):

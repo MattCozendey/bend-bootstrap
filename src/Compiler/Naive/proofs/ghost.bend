@@ -232,7 +232,7 @@ def bod(m: Maybe<Bk.Def>) -> Maybe<Bk.Term>:
     case Some{Bk.Def{_, _, v, _}}:
       Some{v}
     case None{}:
-      None{}
+      m
 
 def rapp(xs: List<&2, El.Arg>, ys: List<&2, El.Arg>) -> List<&2, El.Arg>:
   match xs:
@@ -253,7 +253,7 @@ def wfm(g: G, m: Md, -ds: List<&2, Bk.Def>) -> Data:
     case G.opq{t} Md.val{}:
       {is_ty(t) == True{} : Bool}
     case G.tup{_, a, b} Md.val{}:
-      K.P2(wfm(a, Md.val{}, ds), wfm(b, Md.val{}, ds))
+      K.P2(wfm(a, m, ds), wfm(b, m, ds))
     case G.ref{+k, +v} Md.val{}:
       K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool})
     case G.fun{u, es} Md.val{}:
@@ -264,9 +264,9 @@ def wfm(g: G, m: Md, -ds: List<&2, Bk.Def>) -> Data:
     case G.thk{u, es} Md.val{}:
       K.P2({runs(u) == True{} : Bool}, wfm(es, Md.env{}, ds))
     case G.con{t, +a, b} Md.env{}:
-      K.P2({Bool.or(t, full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, Md.env{}, ds)))
+      K.P2({Bool.or(t, full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, m, ds)))
     case G.arg{q, +a, b} Md.args{}:
-      K.P2({Bool.or(Cd.Quan.is_dead(q), full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, Md.args{}, ds)))
+      K.P2({Bool.or(Cd.Quan.is_dead(q), full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, m, ds)))
     case G.nil{} Md.val{}:
       Empty
     case G.con{_, _, _} Md.val{}:
@@ -300,7 +300,7 @@ def ng(es: G, i: Nat) -> G:
 
 def ng.tm(es: G, i: Nat) -> {tm(ng(es, i)) == El.Env.sub(te(es), i) : Bk.Term}:
   match es:
-    case G.con{+t, +a, +b}:
+    case G.con{_, _, +b}:
       match i:
         case 0n:
           {==}
@@ -338,7 +338,7 @@ def nthv.nil(i: Nat) -> {Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}} == P.nthv(i, 
 
 def ng.val(es: G, i: Nat, +sg: Nm.Trie<Nv.Sig>) -> {val(sg, ng(es, i)) == P.nthv(i, val(sg, es)) : Cd.Val}:
   match es:
-    case G.con{+t, +a, +b}:
+    case G.con{_, _, +b}:
       match i:
         case 0n:
           {==}
@@ -413,7 +413,7 @@ def ng.val(es: G, i: Nat, +sg: Nm.Trie<Nv.Sig>) -> {val(sg, ng(es, i)) == P.nthv
 
 def ng.wf(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds)) -> wf(ng(es, i), ds):
   match es:
-    case G.con{+t, +a, +b}:
+    case G.con{_, _, +b}:
       match i:
         case 0n:
           (_, ha, _) = h
@@ -477,27 +477,27 @@ def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds), e: {List.get(&2
           (_, _, hb) = h
           ng.full(b, p, ds, hb, e)
     case G.lab{+k}:
-      mb.no({full(ng(G.lab{k}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.rfl{}:
-      mb.no({full(ng(G.rfl{}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.opq{+t}:
-      mb.no({full(ng(G.opq{t}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.tup{+q, +a, +b}:
-      mb.no({full(ng(G.tup{q, a, b}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.bad{+i}:
-      mb.no({full(ng(G.bad{i}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.ref{+k, +v}:
-      mb.no({full(ng(G.ref{k, v}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.fun{+u, +es}:
       mb.no({full(ng(G.fun{u, es}, i)) == True{} : Bool}, False{}, e)
     case G.par{+k, +v, +xs, +u, +e2}:
-      mb.no({full(ng(G.par{k, v, xs, u, e2}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.thk{+u, +es}:
       mb.no({full(ng(G.thk{u, es}, i)) == True{} : Bool}, False{}, e)
     case G.nil{}:
-      mb.no({full(ng(G.nil{}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
     case G.arg{+q, +a, +b}:
-      mb.no({full(ng(G.arg{q, a, b}, i)) == True{} : Bool}, False{}, e)
+      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
 
 # a variable with no binder
 def ng.none(es: G, i: Nat, e: {List.get(&2, Bool, tns(es), i) == None{} : Maybe<&2, Bool>}) -> Sigma<&2, &2, Nat, j => {ng(es, i) == G.bad{j} : G}>:

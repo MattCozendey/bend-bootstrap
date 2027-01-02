@@ -73,7 +73,7 @@ def inc.nat(w: Nat, x: Word(w)) -> {to(w, Word.inc(w, x)) == bump(full(w, x), to
 def bump.pred(b: Bool, +n: Nat, +m: Nat, h: {bump(b, n) == 1n+m : Nat}) -> K.P2({b == False{} : Bool}, {n == m : Nat}):
   match b:
     case True{}:
-      K.zero.succ(K.P2({True{} == False{} : Bool}, {n == m : Nat}), m, h)
+      K.zero.succ(K.P2({b == False{} : Bool}, {n == m : Nat}), m, h)
     case False{}:
       ({==}, K.succ.inj(n, m, h))
 
@@ -235,21 +235,21 @@ def add.sub(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {Word.adc(w, Word.adc(w,
     case 0n WNil{} WNil{} _:
       {==}
     case 1n++p WCon{False{}, +t} WCon{False{}, +u} False{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, False{}, False{}), u, True{}, True{}), t, add.sub(p, t, u, False{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, c, c), u, True{}, True{}), t, add.sub(p, t, u, c))
     case 1n++p WCon{False{}, +t} WCon{False{}, +u} True{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, False{}, False{}), u, True{}, True{}), t, add.sub(p, t, u, False{}))
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, False{}, False{}), u, c, c), t, add.sub(p, t, u, False{}))
     case 1n++p WCon{False{}, +t} WCon{True{}, +u} False{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, False{}, False{}), u, True{}, True{}), t, add.sub(p, t, u, False{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, c, c), u, True{}, True{}), t, add.sub(p, t, u, c))
     case 1n++p WCon{False{}, +t} WCon{True{}, +u} True{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, False{}, True{}), u, True{}, False{}), t, add.sub(p, t, u, True{}))
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, False{}, c), u, c, False{}), t, add.sub(p, t, u, c))
     case 1n++p WCon{True{}, +t} WCon{False{}, +u} False{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, False{}, False{}), u, True{}, True{}), t, add.sub(p, t, u, False{}))
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, c, c), u, True{}, True{}), t, add.sub(p, t, u, c))
     case 1n++p WCon{True{}, +t} WCon{False{}, +u} True{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, False{}, True{}), u, True{}, False{}), t, add.sub(p, t, u, True{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, False{}, c), u, c, False{}), t, add.sub(p, t, u, c))
     case 1n++p WCon{True{}, +t} WCon{True{}, +u} False{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, False{}, True{}), u, True{}, False{}), t, add.sub(p, t, u, True{}))
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, c, True{}), u, True{}, c), t, add.sub(p, t, u, True{}))
     case 1n++p WCon{True{}, +t} WCon{True{}, +u} True{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, False{}, True{}), u, True{}, False{}), t, add.sub(p, t, u, True{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, False{}, c), u, c, False{}), t, add.sub(p, t, u, c))
 
 # a - b with the borrow c, and b and c again
 def sub.add(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {Word.adc(w, Word.adc(w, a, b, True{}, c), b, False{}, Bool.not(c)) == a : Word(w)}:
@@ -257,21 +257,21 @@ def sub.add(w: Nat, a: Word(w), b: Word(w), c: Bool) -> {Word.adc(w, Word.adc(w,
     case 0n WNil{} WNil{} _:
       {==}
     case 1n++p WCon{False{}, +t} WCon{False{}, +u} False{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, True{}, c), u, c, True{}), t, sub.add(p, t, u, c))
     case 1n++p WCon{False{}, +t} WCon{False{}, +u} True{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, c, c), u, False{}, False{}), t, sub.add(p, t, u, c))
     case 1n++p WCon{False{}, +t} WCon{True{}, +u} False{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, True{}, c), u, c, True{}), t, sub.add(p, t, u, c))
     case 1n++p WCon{False{}, +t} WCon{True{}, +u} True{}:
-      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+      W.con.eq(p, False{}, Word.adc(p, Word.adc(p, t, u, c, False{}), u, False{}, c), t, sub.add(p, t, u, False{}))
     case 1n++p WCon{True{}, +t} WCon{False{}, +u} False{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, c, c), t, sub.add(p, t, u, True{}))
     case 1n++p WCon{True{}, +t} WCon{False{}, +u} True{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, c, c), u, False{}, False{}), t, sub.add(p, t, u, c))
     case 1n++p WCon{True{}, +t} WCon{True{}, +u} False{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, False{}), u, False{}, True{}), t, sub.add(p, t, u, False{}))
+      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, c), u, c, True{}), t, sub.add(p, t, u, c))
     case 1n++p WCon{True{}, +t} WCon{True{}, +u} True{}:
-      W.con.eq(p, True{}, Word.adc(p, Word.adc(p, t, u, True{}, True{}), u, False{}, False{}), t, sub.add(p, t, u, True{}))
+      W.con.eq(p, c, Word.adc(p, Word.adc(p, t, u, c, c), u, False{}, False{}), t, sub.add(p, t, u, c))
 
 # the number a + b less b
 def sub(+a: Nat, +b: Nat, +w: Nat) -> {Word.sub(w, from(w, Nat.add(a, b)), from(w, b)) == from(w, a) : Word(w)}:

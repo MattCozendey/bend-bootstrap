@@ -75,7 +75,7 @@ def after_u(+u: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<B
   match a:
     case Go.After.done{+h}:
       %Equal.sym(V.Work, Go.Wo(u, i, names, over, q, again), V.Work.idle{u}, Go.settled_idle(u, i, names, over, q, again, ks, ea, h)) : Both(ks, Sl.Instance.open(i), over, s, m, _)
-      Inr{Go.After.done{h}}
+      Inr{a}
     case Go.After.more{h}:
       Inr{works_b(Go.Wo(u, i, names, over, q, again), ks, Sl.Instance.open(i), over, s, Go.of_keep(u, i, names, over, q, again, 1n+s, ks, Sl.Instance.open(i), h))}
 
@@ -84,7 +84,7 @@ def or_not(a: Bool, b: Bool, ha: Kk.Is(a), h: Kk.Is(Bool.or(Bool.not(a), b))) ->
     case True{} True{}:
       {==}
     case True{} False{}:
-      K.ff(Kk.Is(False{}), h)
+      K.ff(Kk.Is(b), h)
     case False{} _:
       K.ff(Kk.Is(b), ha)
 
@@ -94,12 +94,12 @@ def kept_a(+ds: List<&2, Bk.Def>, j: V.Job, t: V.Tried, +u: V.Tried, +over: Nm.T
   match j t f h:
     case V.Job{+asked, +p, +old, +step, +ch, +fit} V.Tried{+w, +x, +ps, +os, +fs, +rs, +g} Inv.Kept.Facts{_, _, +bs, _, el, hf, +ek, e} Go.Starts{+hs, +le, +ep, +hk, +hst}:
       +j2 = {V.Job{asked, p, V.Part.known(step, ps, os, p), step, ch, fit} : V.Job}
-      +t2 = {V.Tried{w, x, ps, os, fs, rs, g} : V.Tried}
-      +ea = Go.names_eq(asked, ks, or_not(V.Job.stays(V.Job{asked, p, old, step, ch, fit}), V.Names.same(asked, ks), hy, hst))
+      +t2 = {t : V.Tried}
+      +ea = Go.names_eq(asked, ks, or_not(V.Job.stays(j), V.Names.same(asked, ks), hy, hst))
       +hc = {(%Equal.sym(List<&2, Bk.Def>, V.Kept.book(asked, x), D.Defs.keep(ds, asked), ek) : Kk.Cover(ks, _, V.Part.s(V.Part.known(step, ps, os, p)), ps, os);
         Kk.cover_of(ks, ds, asked, step, ps, os, p, hb, (%Equal.sym(Names(), asked, ks, ea) : Kk.Is(Th.Names.within(ks, _)); Rf.within_refl(ks)))) : Kk.Cover(ks, V.Kept.book(asked, x), V.Part.s(V.Part.known(step, ps, os, p)), ps, os)}
       %Equal.sym(V.Tried, u, V.Tried.kept.of(V.Kept.book(asked, x), bs, j2, t2), e) : Go.After<ks, open, over, s, _>
-      Go.kept_ends(bs, j2, t2, s, ks, open, over, Go.Starts{hs, le, ep, hk, hst}, el, hf, hc)
+      Go.kept_ends(bs, j2, t2, s, ks, open, over, h, el, hf, hc)
 
 def ran_a(+ds: List<&2, Bk.Def>, +j: V.Job, +t: V.Tried, +u: V.Tried, +over: Nm.Trie<Bool>, +ks: Names(), +open: Names(), +s: Nat, hb: Kk.Is(Th.Names.within(ks, Sl.Defs.names(ds))), ri: Inv.Ran.Is<ds, j, t, u>, h: Go.Starts<j, t, s, ks, open>) -> Go.After<ks, open, over, s, u>:
   match ri h:
@@ -137,24 +137,24 @@ def pay_step(c: Ctx, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>
 def pay_wait(c: Ctx, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +m: Nat, +t: V.Tried, +j: V.Job, +l: Nat,
   hu: Pay.U(c, i, names, over, qs, 1n+m, V.Work.run{t, V.Run{j, 1n+(1n+l)}})) -> Pay.U(c, i, names, over, qs, m, V.Work.run{t, V.Run{j, 1n+l}}):
   match c hu:
-    case Ctx{+ks, +q, +s} Sp.And{e, Inl{Sp.And{Sp.And{_, +hl}, h}}}:
+    case Ctx{_, _, _} Sp.And{e, Inl{Sp.And{Sp.And{_, +hl}, h}}}:
       Sp.And{e, Inl{Sp.And{Sp.And{K.le.trans(1n, 1n+l, m, K.le.of_zero(l), hl), hl}, h}}}
-    case Ctx{+ks, +q, +s} Sp.And{e, Inr{h}}:
-      Sp.And{e, Inr{h}}
+    case Ctx{_, _, _} Sp.And{_, Inr{_}}:
+      hu
 
 def pay_idle(c: Ctx, +i: D.Instance, -names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, -qs: List<&2, D.Question>, -n: Nat, -t: V.Tried, hu: Pay.U(c, i, names, over, qs, n, V.Work.idle{t})) -> Pay.F(c, i, names, over, qs, V.Worked{n, t}):
   match c hu:
     case Ctx{+ks, _, +s} Sp.And{_, Inl{no}}:
       Empty.absurd(Go.After<ks, Sl.Instance.open(i), over, s, t>, no)
-    case Ctx{+ks, _, +s} Sp.And{_, Inr{a}}:
+    case Ctx{_, _, _} Sp.And{_, Inr{a}}:
       a
 
 def pay_out(c: Ctx, +i: D.Instance, -names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, -qs: List<&2, D.Question>, +t: V.Tried, r: V.Run, hu: Pay.U(c, i, names, over, qs, 0n, V.Work.run{t, r})) -> Pay.F(c, i, names, over, qs, V.Worked{0n, V.Tried.wait(t, r)}):
   match c r hu:
-    case Ctx{+ks, _, +s} V.Run{j, l} Sp.And{_, Inl{Sp.And{Sp.And{h1, _}, _}}}:
-      K.ff(Go.After<ks, Sl.Instance.open(i), over, s, V.Tried.wait(t, V.Run{j, l})>, h1)
+    case Ctx{+ks, _, +s} V.Run{_, _} Sp.And{_, Inl{Sp.And{Sp.And{h1, _}, _}}}:
+      K.ff(Go.After<ks, Sl.Instance.open(i), over, s, V.Tried.wait(t, r)>, h1)
     case Ctx{+ks, _, +s} V.Run{+j, +l} Sp.And{_, Inr{h}}:
-      Go.After.more{Go.wait_keep(t, V.Run{j, l}, 1n+s, ks, Sl.Instance.open(i), h)}
+      Go.After.more{Go.wait_keep(t, r, 1n+s, ks, Sl.Instance.open(i), h)}
 
 # The stage of a question
 # -----------------------
@@ -195,10 +195,10 @@ def stage_inv(+n: Nat, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over
   g: Go.Stage<ks, Sl.Instance.open(i), over, s, t>) -> Go.By(x => Go.Stage<ks, Sl.Instance.open(i), over, 1n+s, x>, V.Work.all(n, t, i, names, over, [q], True{}, fits, st)):
   match n g:
     case 0n Go.Stage.done{+h0}:
-      R => k => k((V.Worked{0n, t}, st), Go.Stage.done{h0})
+      R => k => k((V.Worked{0n, t}, st), g)
     case 1n++m Go.Stage.done{+h0}:
       R => k => (%Equal.sym(V.Work, Go.Wo(t, i, names, over, q, True{}), V.Work.idle{t}, Go.settled_idle(t, i, names, over, q, True{}, ks, ea, h0)) : R(V.Work.go(1n+m, _, i, names, over, [q], True{}, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names([q], names))))
-        k((V.Worked{1n+m, t}, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names([q], names))), Go.Stage.done{h0}))
+        k((V.Worked{1n+m, t}, V.Stay.or(fits, st, V.Tried.x(t), z => V.Asks.names([q], names))), g))
     case 0n Go.Stage.at{_}:
       K.ff(Go.By(x => Go.Stage<ks, Sl.Instance.open(i), over, 1n+s, x>, V.Work.all(0n, t, i, names, over, [q], True{}, fits, st)), hn)
     case 1n++m Go.Stage.at{l0}:

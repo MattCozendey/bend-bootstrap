@@ -49,7 +49,7 @@ def pick_with(w: Nat, -x: J.Table, t: J.Table) -> {J.Table.pick(w, J.Table.with(
 def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) == True{} : Bool}, lv: {Nat.is_lt(v, 4n) == True{} : Bool}, ne: {Nat.is_eq(w, v) == False{} : Bool}) -> {J.Table.pick(v, J.Table.with(w, x, t)) == J.Table.pick(v, t) : J.Table}:
   match t w v:
     case J.Table.none{} 0n 0n:
-      Ar.no({J.Table.pick(0n, J.Table.with(0n, x, J.Table.none{})) == J.Table.pick(0n, J.Table.none{}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+      Ar.no({J.Table.pick(0n, J.Table.with(0n, x, t)) == J.Table.pick(0n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
     case J.Table.none{} 0n 1n:
       {==}
     case J.Table.none{} 0n 2n:
@@ -57,27 +57,27 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.none{} 0n 3n:
       {==}
     case J.Table.none{} 0n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, J.Table.none{})) == J.Table.pick(4n+v, J.Table.none{}) : J.Table}, v, lv)
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
     case J.Table.none{} 1n 0n:
       {==}
     case J.Table.none{} 1n 1n:
-      Ar.no({J.Table.pick(1n, J.Table.with(1n, x, J.Table.none{})) == J.Table.pick(1n, J.Table.none{}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+      Ar.no({J.Table.pick(1n, J.Table.with(1n, x, t)) == J.Table.pick(1n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
     case J.Table.none{} 1n 2n:
       {==}
     case J.Table.none{} 1n 3n:
       {==}
     case J.Table.none{} 1n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, J.Table.none{})) == J.Table.pick(4n+v, J.Table.none{}) : J.Table}, v, lv)
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
     case J.Table.none{} 2n 0n:
       {==}
     case J.Table.none{} 2n 1n:
       {==}
     case J.Table.none{} 2n 2n:
-      Ar.no({J.Table.pick(2n, J.Table.with(2n, x, J.Table.none{})) == J.Table.pick(2n, J.Table.none{}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+      Ar.no({J.Table.pick(2n, J.Table.with(2n, x, t)) == J.Table.pick(2n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
     case J.Table.none{} 2n 3n:
       {==}
     case J.Table.none{} 2n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, J.Table.none{})) == J.Table.pick(4n+v, J.Table.none{}) : J.Table}, v, lv)
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
     case J.Table.none{} 3n 0n:
       {==}
     case J.Table.none{} 3n 1n:
@@ -85,95 +85,95 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.none{} 3n 2n:
       {==}
     case J.Table.none{} 3n 3n:
-      Ar.no({J.Table.pick(3n, J.Table.with(3n, x, J.Table.none{})) == J.Table.pick(3n, J.Table.none{}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+      Ar.no({J.Table.pick(3n, J.Table.with(3n, x, t)) == J.Table.pick(3n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
     case J.Table.none{} 3n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(3n, x, J.Table.none{})) == J.Table.pick(4n+v, J.Table.none{}) : J.Table}, v, lv)
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(3n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
     case J.Table.none{} 4n+w v:
-      K.lt.zero({J.Table.pick(v, J.Table.with(4n+w, x, J.Table.none{})) == J.Table.pick(v, J.Table.none{}) : J.Table}, w, lw)
-    case J.Table.leaf{x0} 0n 0n:
-      Ar.no({J.Table.pick(0n, J.Table.with(0n, x, J.Table.leaf{x0})) == J.Table.pick(0n, J.Table.leaf{x0}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.leaf{x0} 0n 1n:
+      K.lt.zero({J.Table.pick(v, J.Table.with(4n+w, x, t)) == J.Table.pick(v, t) : J.Table}, w, lw)
+    case J.Table.leaf{_} 0n 0n:
+      Ar.no({J.Table.pick(0n, J.Table.with(0n, x, t)) == J.Table.pick(0n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.leaf{_} 0n 1n:
       {==}
-    case J.Table.leaf{x0} 0n 2n:
+    case J.Table.leaf{_} 0n 2n:
       {==}
-    case J.Table.leaf{x0} 0n 3n:
+    case J.Table.leaf{_} 0n 3n:
       {==}
-    case J.Table.leaf{x0} 0n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, J.Table.leaf{x0})) == J.Table.pick(4n+v, J.Table.leaf{x0}) : J.Table}, v, lv)
-    case J.Table.leaf{x0} 1n 0n:
+    case J.Table.leaf{_} 0n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.leaf{_} 1n 0n:
       {==}
-    case J.Table.leaf{x0} 1n 1n:
-      Ar.no({J.Table.pick(1n, J.Table.with(1n, x, J.Table.leaf{x0})) == J.Table.pick(1n, J.Table.leaf{x0}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.leaf{x0} 1n 2n:
+    case J.Table.leaf{_} 1n 1n:
+      Ar.no({J.Table.pick(1n, J.Table.with(1n, x, t)) == J.Table.pick(1n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.leaf{_} 1n 2n:
       {==}
-    case J.Table.leaf{x0} 1n 3n:
+    case J.Table.leaf{_} 1n 3n:
       {==}
-    case J.Table.leaf{x0} 1n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, J.Table.leaf{x0})) == J.Table.pick(4n+v, J.Table.leaf{x0}) : J.Table}, v, lv)
-    case J.Table.leaf{x0} 2n 0n:
+    case J.Table.leaf{_} 1n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.leaf{_} 2n 0n:
       {==}
-    case J.Table.leaf{x0} 2n 1n:
+    case J.Table.leaf{_} 2n 1n:
       {==}
-    case J.Table.leaf{x0} 2n 2n:
-      Ar.no({J.Table.pick(2n, J.Table.with(2n, x, J.Table.leaf{x0})) == J.Table.pick(2n, J.Table.leaf{x0}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.leaf{x0} 2n 3n:
+    case J.Table.leaf{_} 2n 2n:
+      Ar.no({J.Table.pick(2n, J.Table.with(2n, x, t)) == J.Table.pick(2n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.leaf{_} 2n 3n:
       {==}
-    case J.Table.leaf{x0} 2n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, J.Table.leaf{x0})) == J.Table.pick(4n+v, J.Table.leaf{x0}) : J.Table}, v, lv)
-    case J.Table.leaf{x0} 3n 0n:
+    case J.Table.leaf{_} 2n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.leaf{_} 3n 0n:
       {==}
-    case J.Table.leaf{x0} 3n 1n:
+    case J.Table.leaf{_} 3n 1n:
       {==}
-    case J.Table.leaf{x0} 3n 2n:
+    case J.Table.leaf{_} 3n 2n:
       {==}
-    case J.Table.leaf{x0} 3n 3n:
-      Ar.no({J.Table.pick(3n, J.Table.with(3n, x, J.Table.leaf{x0})) == J.Table.pick(3n, J.Table.leaf{x0}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.leaf{x0} 3n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(3n, x, J.Table.leaf{x0})) == J.Table.pick(4n+v, J.Table.leaf{x0}) : J.Table}, v, lv)
-    case J.Table.leaf{x0} 4n+w v:
-      K.lt.zero({J.Table.pick(v, J.Table.with(4n+w, x, J.Table.leaf{x0})) == J.Table.pick(v, J.Table.leaf{x0}) : J.Table}, w, lw)
-    case J.Table.node{a, b, c, d} 0n 0n:
-      Ar.no({J.Table.pick(0n, J.Table.with(0n, x, J.Table.node{a, b, c, d})) == J.Table.pick(0n, J.Table.node{a, b, c, d}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.node{a, b, c, d} 0n 1n:
+    case J.Table.leaf{_} 3n 3n:
+      Ar.no({J.Table.pick(3n, J.Table.with(3n, x, t)) == J.Table.pick(3n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.leaf{_} 3n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(3n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.leaf{_} 4n+w v:
+      K.lt.zero({J.Table.pick(v, J.Table.with(4n+w, x, t)) == J.Table.pick(v, t) : J.Table}, w, lw)
+    case J.Table.node{_, _, _, _} 0n 0n:
+      Ar.no({J.Table.pick(0n, J.Table.with(0n, x, t)) == J.Table.pick(0n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.node{_, _, _, _} 0n 1n:
       {==}
-    case J.Table.node{a, b, c, d} 0n 2n:
+    case J.Table.node{_, _, _, _} 0n 2n:
       {==}
-    case J.Table.node{a, b, c, d} 0n 3n:
+    case J.Table.node{_, _, _, _} 0n 3n:
       {==}
-    case J.Table.node{a, b, c, d} 0n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, J.Table.node{a, b, c, d})) == J.Table.pick(4n+v, J.Table.node{a, b, c, d}) : J.Table}, v, lv)
-    case J.Table.node{a, b, c, d} 1n 0n:
+    case J.Table.node{_, _, _, _} 0n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.node{_, _, _, _} 1n 0n:
       {==}
-    case J.Table.node{a, b, c, d} 1n 1n:
-      Ar.no({J.Table.pick(1n, J.Table.with(1n, x, J.Table.node{a, b, c, d})) == J.Table.pick(1n, J.Table.node{a, b, c, d}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.node{a, b, c, d} 1n 2n:
+    case J.Table.node{_, _, _, _} 1n 1n:
+      Ar.no({J.Table.pick(1n, J.Table.with(1n, x, t)) == J.Table.pick(1n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.node{_, _, _, _} 1n 2n:
       {==}
-    case J.Table.node{a, b, c, d} 1n 3n:
+    case J.Table.node{_, _, _, _} 1n 3n:
       {==}
-    case J.Table.node{a, b, c, d} 1n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, J.Table.node{a, b, c, d})) == J.Table.pick(4n+v, J.Table.node{a, b, c, d}) : J.Table}, v, lv)
-    case J.Table.node{a, b, c, d} 2n 0n:
+    case J.Table.node{_, _, _, _} 1n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.node{_, _, _, _} 2n 0n:
       {==}
-    case J.Table.node{a, b, c, d} 2n 1n:
+    case J.Table.node{_, _, _, _} 2n 1n:
       {==}
-    case J.Table.node{a, b, c, d} 2n 2n:
-      Ar.no({J.Table.pick(2n, J.Table.with(2n, x, J.Table.node{a, b, c, d})) == J.Table.pick(2n, J.Table.node{a, b, c, d}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.node{a, b, c, d} 2n 3n:
+    case J.Table.node{_, _, _, _} 2n 2n:
+      Ar.no({J.Table.pick(2n, J.Table.with(2n, x, t)) == J.Table.pick(2n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.node{_, _, _, _} 2n 3n:
       {==}
-    case J.Table.node{a, b, c, d} 2n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, J.Table.node{a, b, c, d})) == J.Table.pick(4n+v, J.Table.node{a, b, c, d}) : J.Table}, v, lv)
-    case J.Table.node{a, b, c, d} 3n 0n:
+    case J.Table.node{_, _, _, _} 2n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.node{_, _, _, _} 3n 0n:
       {==}
-    case J.Table.node{a, b, c, d} 3n 1n:
+    case J.Table.node{_, _, _, _} 3n 1n:
       {==}
-    case J.Table.node{a, b, c, d} 3n 2n:
+    case J.Table.node{_, _, _, _} 3n 2n:
       {==}
-    case J.Table.node{a, b, c, d} 3n 3n:
-      Ar.no({J.Table.pick(3n, J.Table.with(3n, x, J.Table.node{a, b, c, d})) == J.Table.pick(3n, J.Table.node{a, b, c, d}) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
-    case J.Table.node{a, b, c, d} 3n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(3n, x, J.Table.node{a, b, c, d})) == J.Table.pick(4n+v, J.Table.node{a, b, c, d}) : J.Table}, v, lv)
-    case J.Table.node{a, b, c, d} 4n+w v:
-      K.lt.zero({J.Table.pick(v, J.Table.with(4n+w, x, J.Table.node{a, b, c, d})) == J.Table.pick(v, J.Table.node{a, b, c, d}) : J.Table}, w, lw)
+    case J.Table.node{_, _, _, _} 3n 3n:
+      Ar.no({J.Table.pick(3n, J.Table.with(3n, x, t)) == J.Table.pick(3n, t) : J.Table}, Equal.sym(Bool, True{}, False{}, ne))
+    case J.Table.node{_, _, _, _} 3n 4n+v:
+      K.lt.zero({J.Table.pick(4n+v, J.Table.with(3n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+    case J.Table.node{a, _, _, _} 4n+w v:
+      K.lt.zero({J.Table.pick(v, J.Table.with(4n+w, x, t)) == J.Table.pick(v, t) : J.Table}, w, lw)
 
 # The way of a number
 # -------------------
@@ -304,11 +304,11 @@ def same_word(x: U32, y: U32, +e: {U32.shr(U32.shr(x)) == U32.shr(U32.shr(y)) : 
     case U32{WCon{+a, WCon{+b, +r}}} U32{WCon{+c, WCon{+d, +s}}}:
       +m = Q.bit(a, Q.bit(b, 0n))
       +n = Q.bit(c, Q.bit(d, 0n))
-      +u = U32.shr(U32.shr(U32{WCon{a, WCon{b, r}}}))
-      +v = U32.shr(U32.shr(U32{WCon{c, WCon{d, s}}}))
-      %across(Bool, a, First(m), First(n), c, first(a, b), Equal.cong(Nat, Bool, k => First(k), m, n, l), first(c, d)) : {U32{WCon{a, WCon{b, r}}} == U32{WCon{_, WCon{d, s}}} : U32}
-      %across(Bool, b, Second(m), Second(n), d, second(a, b), Equal.cong(Nat, Bool, k => Second(k), m, n, l), second(c, d)) : {U32{WCon{a, WCon{b, r}}} == U32{WCon{a, WCon{_, s}}} : U32}
-      %across(Word(30n), r, Rest(u), Rest(v), s, rest(a, b, r), Equal.cong(U32, Word(30n), k => Rest(k), u, v, e), rest(c, d, s)) : {U32{WCon{a, WCon{b, r}}} == U32{WCon{a, WCon{b, _}}} : U32}
+      +u = U32.shr(U32.shr(x))
+      +v = U32.shr(U32.shr(y))
+      %across(Bool, a, First(m), First(n), c, first(a, b), Equal.cong(Nat, Bool, k => First(k), m, n, l), first(c, d)) : {x == U32{WCon{_, WCon{d, s}}} : U32}
+      %across(Bool, b, Second(m), Second(n), d, second(a, b), Equal.cong(Nat, Bool, k => Second(k), m, n, l), second(c, d)) : {x == U32{WCon{a, WCon{_, s}}} : U32}
+      %across(Word(30n), r, Rest(u), Rest(v), s, rest(a, b, r), Equal.cong(U32, Word(30n), k => Rest(k), u, v, e), rest(c, d, s)) : {x == U32{WCon{a, WCon{b, _}}} : U32}
       {==}
 
 # i and j go the same way at each of the last n steps

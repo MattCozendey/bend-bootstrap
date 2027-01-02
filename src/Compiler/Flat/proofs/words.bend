@@ -125,16 +125,16 @@ def trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +e: Cd.Atom, +n: Nat, 
     case Con{True{}, +a2} +b0 0n:
       trim.end(xs, e, n, ops, Nat.min(1n+Len(a2), Len(b0)))
     case Con{True{}, +a2} Nil{} 1n+(+r2):
-      K.zero.succ({Nat.is_le(Words(Nv.Ops.trim.go(Con{True{}, a2}, Nil{}, 1n+r2, e, n, ops, xs)), Nat.add(Nat.mul(2n, Nat.add(List.length(&2, Cd.Atom, xs), Nat.min(1n+Len(a2), 0n))), Ops.words(ops))) == True{} : Bool}, r2, g)
+      K.zero.succ({Nat.is_le(Words(Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs)), Nat.add(Nat.mul(2n, Nat.add(List.length(&2, Cd.Atom, xs), Nat.min(1n+Len(a2), 0n))), Ops.words(ops))) == True{} : Bool}, r2, g)
     case Con{True{}, +a2} Con{_, +b2} 1n+(+r2):
       +k = List.length(&2, Cd.Atom, xs)
       +m = Nat.min(Len(a2), Len(b2))
       +x = Words(Nv.Ops.trim.go(a2, b2, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}))
       L.le([x, k, m, Ops.words(ops)], [L.F{L.V{0n}, L.P{L.M{2n, L.P{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}}, L.V{3n}}}], L.V{0n}, L.P{L.M{2n, L.P{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}}, L.V{3n}}, (trim.go(a2, b2, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, g), {==}))
-    case Con{False{}, +a2} Nil{} 0n:
+    case Con{False{}, _} Nil{} 0n:
       trim.end(xs, e, n, ops, 0n)
     case Con{False{}, +a2} Nil{} 1n+(+r2):
-      K.zero.succ({Nat.is_le(Words(Nv.Ops.trim.go(Con{False{}, a2}, Nil{}, 1n+r2, e, n, ops, xs)), Nat.add(Nat.mul(2n, Nat.add(List.length(&2, Cd.Atom, xs), Nat.min(1n+Len(a2), 0n))), Ops.words(ops))) == True{} : Bool}, r2, g)
+      K.zero.succ({Nat.is_le(Words(Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs)), Nat.add(Nat.mul(2n, Nat.add(List.length(&2, Cd.Atom, xs), Nat.min(1n+Len(a2), 0n))), Ops.words(ops))) == True{} : Bool}, r2, g)
     case Con{False{}, +a2} Con{True{}, +b2} 0n:
       trim.end(xs, e, n, ops, 1n+Nat.min(Len(a2), Len(b2)))
     case Con{False{}, +a2} Con{False{}, +b2} 0n:
@@ -202,8 +202,8 @@ def no_split(c: Cd.Code) -> Data:
 # the cost of an open looks at the code after it only when that is a split
 def open.near(a: Cd.Atom, d: Cd.Code, h: no_split(d)) -> {C.Code.cost(Cd.Code.open{a, d}, True{}) == C.Code.cost(d, False{}) : Nat}:
   match d:
-    case Cd.Code.split{+q, +a3, +d2}:
-      K.ft({C.Code.cost(Cd.Code.open{a, Cd.Code.split{q, a3, d2}}, True{}) == C.Code.cost(Cd.Code.split{q, a3, d2}, False{}) : Nat}, h)
+    case Cd.Code.split{_, _, _}:
+      K.ft({C.Code.cost(Cd.Code.open{a, d}, True{}) == C.Code.cost(d, False{}) : Nat}, h)
     case Cd.Code.ret{_}:
       {==}
     case Cd.Code.lit{_}:
@@ -449,15 +449,15 @@ def leaf.cost(ds: List<&2, Nv.Pend>, me: Me(), +c: Cd.Code) -> {Nat.is_le(C.Code
     case Nil{} Some{_}:
       A.le.more(27n, C.Code.cost(c, False{}))
     case Con{Nv.Pend.two{+t}, +rest} _:
-      any(Nv.Pend.leaf(Con{Nv.Pend.two{t}, rest}, None{}, c), Nat.add(43n, C.Code.cost(c, False{})), leaf.of(Nv.Pend.args.ops(Con{Nv.Pend.two{t}, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{Nv.Pend.two{t}, rest}), c), True{})
+      any(Nv.Pend.leaf(ds, None{}, c), Nat.add(43n, C.Code.cost(c, False{})), leaf.of(Nv.Pend.args.ops(ds, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ds), c), True{})
     case Con{Nv.Pend.arg{+t}, +rest} _:
-      +ds1 = {Con{Nv.Pend.arg{t}, rest} : List<&2, Nv.Pend>}
+      +ds1 = {ds : List<&2, Nv.Pend>}
       K.le.trans(C.Code.cost(Nv.Pend.leaf(ds1, None{}, c), True{}), 3n+C.Code.cost(c, False{}), 27n+C.Code.cost(c, False{}), any(Nv.Pend.leaf(ds1, None{}, c), 3n+C.Code.cost(c, False{}), leaf.of(Nv.Ops{Nil{}, Nv.Atom.p(), 3n}, Nv.Pend.is_raw(ds1), c), True{}), A.le.more(24n, C.Code.cost(c, False{})))
     case Con{Nv.Pend.field{+t}, +rest} _:
-      +ds1 = {Con{Nv.Pend.field{t}, rest} : List<&2, Nv.Pend>}
+      +ds1 = {ds : List<&2, Nv.Pend>}
       K.le.trans(C.Code.cost(Nv.Pend.leaf(ds1, None{}, c), True{}), 3n+C.Code.cost(c, False{}), 27n+C.Code.cost(c, False{}), any(Nv.Pend.leaf(ds1, None{}, c), 3n+C.Code.cost(c, False{}), leaf.of(Nv.Ops{Nil{}, Nv.Atom.p(), 3n}, Nv.Pend.is_raw(ds1), c), True{}), A.le.more(24n, C.Code.cost(c, False{})))
     case Con{Nv.Pend.fields{+i, +t}, +rest} _:
-      +ds1 = {Con{Nv.Pend.fields{i, t}, rest} : List<&2, Nv.Pend>}
+      +ds1 = {ds : List<&2, Nv.Pend>}
       K.le.trans(C.Code.cost(Nv.Pend.leaf(ds1, None{}, c), True{}), 3n+C.Code.cost(c, False{}), 27n+C.Code.cost(c, False{}), any(Nv.Pend.leaf(ds1, None{}, c), 3n+C.Code.cost(c, False{}), leaf.of(Nv.Ops{Nil{}, Nv.Atom.p(), 3n}, Nv.Pend.is_raw(ds1), c), True{}), A.le.more(24n, C.Code.cost(c, False{})))
 
 def leaf.under(ds: List<&2, Nv.Pend>, me: Me(), -c: Cd.Code, +most: Nat, h: A.Under(c, most)) -> A.Under(Nv.Pend.leaf(ds, me, c), most):
@@ -467,7 +467,7 @@ def leaf.under(ds: List<&2, Nv.Pend>, me: Me(), -c: Cd.Code, +most: Nat, h: A.Un
     case Nil{} Some{_}:
       h
     case Con{+d, +rest} _:
-      leaf.of.under(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{d, rest}), c, most, h)
+      leaf.of.under(Nv.Pend.args.ops(ds, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ds), c, most, h)
 
 # a term with the words W whose code c takes no argument, with the arguments ds
 def leaf.with(+ds: List<&2, Nv.Pend>, +me: Me(), o: Nv.Out, +W: Nat, +most: Nat, h: Fit(o, False{}, W, W, most)) -> Fit(Nv.Out.leaf.with(ds, me, o), C.Pend.near(ds, me), Nat.add(W, Pw(ds, me)), W, most):
@@ -498,9 +498,9 @@ def out.leaf(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out, +W: Nat, +most: Nat, h:
     case Nil{} None{}:
       plus.zero(o, W, most, h)
     case Nil{} Some{+k}:
-      leaf.with(Nil{}, Some{k}, o, W, most, h)
+      leaf.with(ds, me, o, W, most, h)
     case Con{+d, +rest} +me0:
-      leaf.with(Con{d, rest}, me0, o, W, most, h)
+      leaf.with(ds, me0, o, W, most, h)
 
 def leaf.front(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out, -M: Nat) -> Front(ds, Nv.Out.leaf(ds, me, o), M):
   match ds me o:
@@ -553,14 +553,14 @@ def fun.fit(ds: List<&2, Nv.Pend>, me: Me(), +dead: Bool, +s: List<&2, Bool>, +c
       value.fit(s, Cd.Code.more{Nv.Atom.p(), c, Cd.Code.pap{k, dead, Nv.Atom.all(), Cd.Code.ret{Cd.Atom.loc{3n}}}}, True{}, Nat.add(W, 27n), W, most,
         add.max(Nat.mul(4n, Len(s)), C.Code.cost(c, False{}), 2n, Nat.add(W, 27n), hf, L.le([Len(s), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.V{1n}}], L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.P{L.V{1n}, L.C{27n}}, (h2, {==}))), L.le([Len(s), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.V{1n}}], L.M{4n, L.V{0n}}, L.V{1n}, (h2, {==})), (u, {==}))
     case Con{+d, +rest} +me0:
-      value.fit(s, c, True{}, Nat.add(W, Pw(Con{d, rest}, me0)), W, most, ht, L.le([Len(s), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.V{1n}}], L.M{4n, L.V{0n}}, L.V{1n}, (h2, {==})), u)
+      value.fit(s, c, True{}, Nat.add(W, Pw(ds, me0)), W, most, ht, L.le([Len(s), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.V{1n}}], L.M{4n, L.V{0n}}, L.V{1n}, (h2, {==})), u)
 
 def expect.le(dead: Bool, -a: Cd.Atom, +c: Cd.Code, +near: Bool) -> {Nat.is_le(C.Code.cost(Nv.Code.expect(dead, a, c), near), C.Code.cost(c, False{})) == True{} : Bool}:
   match dead:
     case True{}:
       A.max.le(C.Code.cost(c, False{}), 0n, C.Code.cost(c, False{}), K.le.refl(C.Code.cost(c, False{})), K.le.of_zero(C.Code.cost(c, False{})))
     case False{}:
-      K.le.refl(C.Code.cost(c, False{}))
+      K.le.refl(C.Code.cost(c, dead))
 
 def expect.split(dead: Bool, -a: Cd.Atom, -c: Cd.Code) -> no_split(Nv.Code.expect(dead, a, c)):
   match dead:
@@ -636,105 +636,105 @@ def split.two(+a1: Cd.Atom, -q: Bool, +a3: Cd.Atom, -x1: Cd.Atom, -y1: Cd.Atom, 
     case Cd.Code.con{+a5, _, Cd.Code.cut{Con{_, Con{+a9, Con{_, Nil{}}}}, +d2}}:
       twin.le(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d2), C.Code.cost(d2, True{}))
     case Cd.Code.ret{+za}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.ret{za}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.lit{+zv}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.lit{zv}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.eval{+za}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.eval{za}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.app{+zd, +zf, +zx}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.app{zd, zf, zx}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.apply{+zt, +zf, +zp}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.apply{zt, zf, zp}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.call{+zk, +zas}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.call{zk, zas}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.jump{+zk}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.jump{zk}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.push{+zf, +zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.push{zf, zas, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.tup{+zq, +za, +zb, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.tup{zq, za, zb, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.clo{+zd, +zf, +zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.clo{zd, zf, zas, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.exp{+zf, +zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.exp{zf, zas, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.pap{+zk, +zd, +za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.pap{zk, zd, za, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.open{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.open{za, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.split{+zd, +za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.split{zd, za, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.unpair{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.unpair{za, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.data{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.data{za, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.mat{+za, +zk, +zh, +zm}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.mat{za, zk, zh, zm}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.case{+za, +zk, +zn, +zh, +zm}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.case{za, zk, zn, zh, zm}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.rfl{+za, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.rfl{za, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.min{+za, +zb}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.min{za, zb}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.cut{+zas, +zc}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.cut{zas, zc}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.more{+za, +zh, +zm}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.more{za, zh, zm}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.stuck{}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.stuck{}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.ret{+za}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.ret{za}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.lit{+zv}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.lit{zv}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.eval{+za}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.eval{za}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.app{+zd, +zf, +zx}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.app{zd, zf, zx}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.apply{+zt, +zf, +zp}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.apply{zt, zf, zp}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.call{+zk, +zas}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.call{zk, zas}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.jump{+zk}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.jump{zk}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.push{+zf, +zas, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.push{zf, zas, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.tup{+zq, +za, +zb, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.tup{zq, za, zb, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.con{+za, +zb, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.con{za, zb, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.clo{+zd, +zf, +zas, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.clo{zd, zf, zas, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.exp{+zf, +zas, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.exp{zf, zas, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.pap{+zk, +zd, +za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.pap{zk, zd, za, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.open{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.open{za, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.split{+zd, +za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.split{zd, za, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.unpair{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.unpair{za, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.data{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.data{za, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.mat{+za, +zk, +zh, +zm}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.mat{za, zk, zh, zm}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.case{+za, +zk, +zn, +zh, +zm}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.case{za, zk, zn, zh, zm}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.rfl{+za, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.rfl{za, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.min{+za, +zb}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.min{za, zb}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.more{+za, +zh, +zm}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.more{za, zh, zm}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.stuck{}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.stuck{}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.cut{Nil{}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Nil{}, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Nil{}}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Con{z1, Nil{}}, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Con{+z2, Nil{}}}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Con{z1, Con{z2, Nil{}}}, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Con{+z2, Con{+z3, Con{+z4, +z5}}}}, +zc}}:
-      K.le.refl(36n+C.Code.cost(Cd.Code.con{w1, w2, Cd.Code.cut{Con{z1, Con{z2, Con{z3, Con{z4, z5}}}}, zc}}, False{}))
+      K.le.refl(36n+C.Code.cost(d, False{}))
 
 def expect.both(+dead: Bool, +a: Cd.Atom, +c: Cd.Code, +k: Nat, +h: {Nat.is_le(C.Code.cost(c, False{}), k) == True{} : Bool}) -> Both(Nv.Code.expect(dead, a, c), k):
   +e = Nv.Code.expect(dead, a, c)
@@ -774,8 +774,8 @@ def lam.two(near: Bool, +a1: Cd.Atom, +q: Bool, +a3: Cd.Atom, +x1: Cd.Atom, +y1:
       split.two(a1, q, a3, x1, y1, x2, y2, d)
     case False{}:
       +c = {Cd.Code.split{q, a3, Cd.Code.con{x1, y1, Cd.Code.con{x2, y2, d}}} : Cd.Code}
-      %Equal.sym(Nat, C.Code.cost(Cd.Code.open{a1, c}, False{}), C.Code.cost(c, False{}), A.open.far(a1, c)) : {Nat.is_le(_, Nat.add(36n, C.Code.cost(d, False{}))) == True{} : Bool}
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      %Equal.sym(Nat, C.Code.cost(Cd.Code.open{a1, c}, near), C.Code.cost(c, near), A.open.far(a1, c)) : {Nat.is_le(_, Nat.add(36n, C.Code.cost(d, near))) == True{} : Bool}
+      K.le.refl(36n+C.Code.cost(d, near))
 
 def lam.cost(+me: Me(), +q: Bk.Quan, ds: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +near: Bool) -> {Nat.is_le(C.Code.cost(Nv.Lam.code(me, q, ds, s, c), near), Nat.add(Lam.extra(ds), Near(Nv.Lam.rest(ds), me, c))) == True{} : Bool}:
   match ds:
@@ -795,7 +795,7 @@ def lam.cost(+me: Me(), +q: Bk.Quan, ds: List<&2, Nv.Pend>, +s: List<&2, Bool>, 
     case Con{Nv.Pend.fields{_, _}, +rest}:
       K.le.of_zero(Nat.add(2n, Near(rest, me, c)))
     case Nil{}:
-      K.le.of_zero(Nat.add(2n, Near(Nil{}, me, c)))
+      K.le.of_zero(Nat.add(2n, Near(ds, me, c)))
 
 def lam.pay(ds: List<&2, Nv.Pend>, +me: Me()) -> {Nat.is_le(Nat.add(Lam.extra(ds), Pw(Nv.Lam.rest(ds), me)), Nat.add(24n, Pw(ds, me))) == True{} : Bool}:
   match ds:
@@ -808,7 +808,7 @@ def lam.pay(ds: List<&2, Nv.Pend>, +me: Me()) -> {Nat.is_le(Nat.add(Lam.extra(ds
     case Con{Nv.Pend.fields{_, _}, +rest}:
       K.le.trans(2n+Pw(rest, me), 45n, 51n, pw.le(rest, me), {==})
     case Nil{}:
-      A.le.more(22n, 2n+Pw(Nil{}, me))
+      A.le.more(22n, 2n+Pw(ds, me))
 
 def lam.under(+me: Me(), +q: Bk.Quan, ds: List<&2, Nv.Pend>, +s: List<&2, Bool>, -c: Cd.Code, -most: Nat, h: A.Under(c, most)) -> A.Under(Nv.Lam.code(me, q, ds, s, c), most):
   match ds:
@@ -912,7 +912,7 @@ def prj.near(+me: Me(), ds: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, 
     case Con{Nv.Pend.field{_}, _}:
       L.le([Len(s), W], [L.F{L.M{4n, L.V{0n}}, L.V{1n}}], L.P{L.M{4n, L.V{0n}}, L.C{0n}}, L.P{L.P{L.C{16n}, L.V{1n}}, L.C{27n}}, (j, {==}))
     case Nil{}:
-      L.le([Len(s), W, Pw(Nil{}, me)], [L.F{L.M{4n, L.V{0n}}, L.V{1n}}], L.P{L.M{4n, L.V{0n}}, L.C{0n}}, L.P{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}, (j, {==}))
+      L.le([Len(s), W, Pw(ds, me)], [L.F{L.M{4n, L.V{0n}}, L.V{1n}}], L.P{L.M{4n, L.V{0n}}, L.C{0n}}, L.P{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}, (j, {==}))
 
 def prj.alone(+me: Me(), ds: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +W: Nat, i: {Nat.is_le(Big(s, c, C.Pend.near(Nv.Prj.rest(Nv.Pend.some(ds)), me)), Nat.add(W, Pw(Nv.Prj.rest(Nv.Pend.some(ds)), me))) == True{} : Bool}) -> Alone(ds, s, Nv.Prj.code(Nv.Pend.some(ds), c), 16n+W):
   match ds:
@@ -1198,13 +1198,13 @@ def case.under(+me: Me(), o: Nv.Ops, +s: List<&2, Bool>, +s2: List<&2, Bool>, +d
 def mat.under(+me: Me(), o: Nv.Mode, -k: List<&2, Word(8n)>, +ds: List<&2, Nv.Pend>, +sh: List<&2, Bool>, -ch: Cd.Code, +sm: List<&2, Bool>, -cm: Cd.Code, -most: Nat, h: A.Under(ch, most), m: A.Under(cm, most)) -> A.Under(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), most):
   match o:
     case Nv.Mode.one{}:
-      ({==}, (trim.under(me, sh, sm, Nv.Atom.e(), 7n, Nv.Mat.hit(Nv.Mode.one{}, ds), Cd.Atom.loc{6n}, ch, most, h), trim.under(me, sm, sh, Nv.Atom.e(), 7n, Nv.Mat.miss(Nv.Mode.one{}, ds), Nv.Atom.p(), cm, most, m)))
+      ({==}, (trim.under(me, sh, sm, Nv.Atom.e(), 7n, Nv.Mat.hit(o, ds), Cd.Atom.loc{6n}, ch, most, h), trim.under(me, sm, sh, Nv.Atom.e(), 7n, Nv.Mat.miss(o, ds), Nv.Atom.p(), cm, most, m)))
     case Nv.Mode.two{}:
-      (trim.under(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(Nv.Mode.two{}, ds), Cd.Atom.loc{8n}, ch, most, h), trim.under(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(Nv.Mode.two{}, ds), Cd.Atom.loc{10n}, cm, most, m))
+      (trim.under(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(o, ds), Cd.Atom.loc{8n}, ch, most, h), trim.under(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(o, ds), Cd.Atom.loc{10n}, cm, most, m))
     case Nv.Mode.case{+n}:
-      (case.under(me, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Nv.Mat.hit(Nv.Mode.case{n}, ds), ch, most, h), trim.under(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(Nv.Mode.case{n}, ds), Nv.Atom.p(), cm, most, m))
+      (case.under(me, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Nv.Mat.hit(o, ds), ch, most, h), trim.under(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o, ds), Nv.Atom.p(), cm, most, m))
     case Nv.Mode.unit{}:
-      enter.under(Nv.Mat.hit(Nv.Mode.unit{}, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, most, h)
+      enter.under(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, most, h)
     case Nv.Mode.none{}:
       {==}
 
@@ -1257,7 +1257,7 @@ def mat.big(+me: Me(), o: Nv.Mode, ds: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>
   +a: {Nat.is_le(Nat.mul(4n, Len(sh)), Wh) == True{} : Bool}, +b: {Nat.is_le(Nat.mul(4n, Len(sm)), Wm) == True{} : Bool}) -> {Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}:
   match o ds:
     case Nv.Mode.one{} Con{Nv.Pend.arg{+t}, +rest}:
-      +ds1 = {Con{Nv.Pend.arg{t}, rest} : List<&2, Nv.Pend>}
+      +ds1 = {ds : List<&2, Nv.Pend>}
       +s = Nv.Mask.or(sh, sm)
       +c1 = Nv.Code.trim(me, sh, sm, Nv.Atom.e(), 7n, rest, Cd.Atom.loc{6n}, ch)
       +c2 = Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 7n, ds1, Nv.Atom.p(), cm)
@@ -1282,7 +1282,7 @@ def mat.big(+me: Me(), o: Nv.Mode, ds: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>
         swap(Nat.add(Nat.mul(4n, Len(s)), t2), Wm, Wh, 37n, branch(sm, sh, Nv.Atom.e(), 11n, s, or.max2(sh, sm), C.Code.cost(cm, True{}), t2, 4n, Wm, Wh, 27n, 37n, j, a, any(c2, Nat.add(Trim(sm, sh, Nv.Atom.e(), 11n), C.Code.cost(cm, True{})), trim.both(me, sm, sh, Nv.Atom.e(), 11n, miss, Cd.Atom.loc{10n}, cm), False{}), {==})),
         K.le.refl(36n+Nat.max(t1, t2)), {==})
     case Nv.Mode.case{+n} Con{Nv.Pend.two{+t}, +rest}:
-      +ds1 = {Con{Nv.Pend.two{t}, rest} : List<&2, Nv.Pend>}
+      +ds1 = {ds : List<&2, Nv.Pend>}
       +hit = {Con{Nv.Pend.fields{n, t}, rest} : List<&2, Nv.Pend>}
       +s = Nv.Mask.or(sh, sm)
       +o1 = Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{})
@@ -1292,7 +1292,7 @@ def mat.big(+me: Me(), o: Nv.Mode, ds: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>
       +w = Nat.add(Words(o1), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{})))
       +t1 = Nat.add(x0, C.Code.cost(c1, False{}))
       +t2 = C.Code.cost(c2, False{})
-      +e = Case.spare(Nv.Mode.case{n})
+      +e = Case.spare(o)
       mat.fin(Nat.mul(4n, Len(s)), 24n+Nat.max(t1, t2), 24n, t1, t2, Nat.add(Wh, Wm), Nat.add(e, 49n), Nat.add(e, 43n),
         branch(sh, sm, Nv.Atom.e(), Ops.level(o1), s, or.max(sh, sm), C.Code.cost(ch, True{}), t1, Nat.add(x0, Nat.mul(2n, n)), Wh, Wm, 27n, Nat.add(e, 49n), i, b,
           %fields.words(n, Cd.Atom.loc{4n}, Nat.add(5n, n)) : {Nat.is_le(t1, Nat.add(Nat.add(x0, _), Nat.add(Trim(sh, sm, Nv.Atom.e(), Ops.level(o1)), C.Code.cost(ch, True{})))) == True{} : Bool}
@@ -1306,37 +1306,37 @@ def mat.big(+me: Me(), o: Nv.Mode, ds: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>
     case Nv.Mode.none{} +ds0:
       K.le.of_zero(Nat.add(30n+Nat.add(Wh, Wm), Pw(ds0, me)))
     case Nv.Mode.one{} Nil{}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Nil{}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.one{} Con{Nv.Pend.two{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Con{Nv.Pend.two{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.one{} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Con{Nv.Pend.field{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.one{} Con{Nv.Pend.fields{+i2, +t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.one{}, sh, sm), Nv.Mat.code(me, Nv.Mode.one{}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.one{}), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me)))) == True{} : Bool}, ok)
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.one{} Con{Nv.Pend.two{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.one{} Con{Nv.Pend.field{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.one{} Con{Nv.Pend.fields{_, _}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
     case Nv.Mode.two{} Nil{}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Nil{}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.two{} Con{Nv.Pend.arg{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Con{Nv.Pend.arg{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.two{} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Con{Nv.Pend.field{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.two{} Con{Nv.Pend.fields{+i2, +t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.two{}, sh, sm), Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.two{}), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.case{+n} Nil{}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Nil{}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.case{+n} Con{Nv.Pend.arg{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Con{Nv.Pend.arg{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.case{+n} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Con{Nv.Pend.field{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.case{+n} Con{Nv.Pend.fields{+i2, +t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.case{n}, sh, sm), Nv.Mat.code(me, Nv.Mode.case{n}, k, Con{Nv.Pend.fields{i2, t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.case{n}), Pw(Con{Nv.Pend.fields{i2, t}, rest}, me)))) == True{} : Bool}, ok)
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.two{} Con{Nv.Pend.arg{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.two{} Con{Nv.Pend.field{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.two{} Con{Nv.Pend.fields{_, _}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.case{_} Nil{}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.case{_} Con{Nv.Pend.arg{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.case{_} Con{Nv.Pend.field{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.case{_} Con{Nv.Pend.fields{_, _}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
     case Nv.Mode.unit{} Nil{}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Nil{}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Nil{}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.unit{} Con{Nv.Pend.arg{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.arg{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Con{Nv.Pend.arg{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.unit{} Con{Nv.Pend.two{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Con{Nv.Pend.two{t}, rest}, me)))) == True{} : Bool}, ok)
-    case Nv.Mode.unit{} Con{Nv.Pend.field{+t}, +rest}:
-      K.ff({Nat.is_le(Big(Nv.Mat.needs(Nv.Mode.unit{}, sh, sm), Nv.Mat.code(me, Nv.Mode.unit{}, k, Con{Nv.Pend.field{t}, rest}, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(Nv.Mode.unit{}), Pw(Con{Nv.Pend.field{t}, rest}, me)))) == True{} : Bool}, ok)
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.unit{} Con{Nv.Pend.arg{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.unit{} Con{Nv.Pend.two{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
+    case Nv.Mode.unit{} Con{Nv.Pend.field{_}, _}:
+      K.ff({Nat.is_le(Big(Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), near), Nat.add(30n+Nat.add(Wh, Wm), Nat.add(Case.spare(o), Pw(ds, me)))) == True{} : Bool}, ok)
 
 def mat.alone(+me: Me(), ds: List<&2, Nv.Pend>, +o: Nv.Mode, +k: List<&2, Word(8n)>, +sh: List<&2, Bool>, +ch: Cd.Code, +sm: List<&2, Bool>, +cm: Cd.Code, +Wh: Nat, +Wm: Nat, ok: Mode.ok(o, Nv.Pend.some(ds)),
   i: {Nat.is_le(Big(sh, ch, C.Pend.near(Nv.Mat.hit(o, Nv.Pend.some(ds)), me)), Nat.add(Wh, Pw(Nv.Mat.hit(o, Nv.Pend.some(ds)), me))) == True{} : Bool}, j: {Nat.is_le(Big(sm, cm, C.Pend.near(Nv.Mat.miss(o, Nv.Pend.some(ds)), me)), Nat.add(Wm, Pw(Nv.Mat.miss(o, Nv.Pend.some(ds)), me))) == True{} : Bool},
@@ -1537,10 +1537,10 @@ def arg.out(ds: List<&2, Nv.Pend>, me: Me(), +s: List<&2, Bool>, +d: Cd.Code, +W
       +c = {Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], d} : Cd.Code}
       plus.zero(Nv.Out.run(s, c), 28n+W, most, run.fit(s, c, 28n+W, most, L.le([Len(s), C.Code.cost(d, True{}), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.C{0n}, L.P{L.V{2n}, L.C{7n}}}}], L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.C{28n}, L.V{2n}}, (h, {==})), L.le([Len(s), C.Code.cost(d, True{}), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.C{0n}, L.P{L.V{2n}, L.C{7n}}}}], L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.P{L.C{28n}, L.V{2n}}, (h, {==})),
         L.le([Len(s), C.Code.cost(d, True{}), W, most], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.C{0n}, L.P{L.V{2n}, L.C{7n}}}}, L.F{L.P{L.C{128n}, L.P{L.C{28n}, L.V{2n}}}, L.V{3n}}], L.V{1n}, L.V{3n}, (h, (hm, {==}))), u))
-    case Nil{} Some{+k}:
+    case Nil{} Some{_}:
       value.fit(s, d, True{}, Nat.add(28n+W, 27n), 28n+W, most, L.le([Len(s), C.Code.cost(d, True{}), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.C{0n}, L.P{L.V{2n}, L.C{7n}}}}], L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.P{L.C{28n}, L.V{2n}}, L.C{27n}}, (h, {==})), L.le([Len(s), C.Code.cost(d, True{}), W], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.C{0n}, L.P{L.V{2n}, L.C{7n}}}}], L.M{4n, L.V{0n}}, L.P{L.C{28n}, L.V{2n}}, (h, {==})), u)
     case Con{+e, +rest} +me0:
-      +ds1 = {Con{e, rest} : List<&2, Nv.Pend>}
+      +ds1 = {ds : List<&2, Nv.Pend>}
       value.fit(s, d, True{}, Nat.add(28n+W, Pw(ds1, me0)), 28n+W, most,
         L.le([Len(s), C.Code.cost(d, True{}), Extra(ds1), W, Pw(ds1, me0)], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.V{2n}, L.P{L.V{3n}, L.C{7n}}}}, L.F{L.P{L.V{2n}, L.C{7n}}, L.P{L.C{28n}, L.V{4n}}}], L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.P{L.P{L.C{28n}, L.V{3n}}, L.V{4n}}, (h, (extra.le(ds1, me0), {==}))),
         L.le([Len(s), W], [L.F{L.M{4n, L.V{0n}}, L.P{L.V{1n}, L.C{7n}}}], L.M{4n, L.V{0n}}, L.P{L.C{28n}, L.V{1n}}, (h0, {==})), u)
@@ -1635,7 +1635,7 @@ def run.under(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, -a: Cd.Code,
     case Nil{}:
       (h, ({==}, ux))
     case Con{+e, +rest}:
-      +ds1 = {Con{d, Con{e, rest}} : List<&2, Bool>}
+      +ds1 = {Con{d, ds} : List<&2, Bool>}
       (%Equal.sym(Nat, C.Code.cost(Nv.Spine.call(ds1, Nv.Atom.e(), 1n, k, Nil{}), False{}), Nat.add(Nat.mul(4n, Len(ds1)), 0n), call.cost(ds1, Nv.Atom.e(), 1n, k, Nil{})) : {Nat.is_le(_, most) == True{} : Bool}
         h, (call.under(ds1, Nv.Atom.e(), 1n, k, Nil{}, most), ua))
 
@@ -1702,7 +1702,7 @@ def var.ok(+raw: Bool, +v: Nat, t: Maybe<&2, Bool>) -> Call.ok(Nv.Call.mode.var(
     case Some{True{}}:
       raw.ok(raw, Some{v}, VarW(v), K.le.refl(VarW(v)))
     case None{}:
-      raw.ok(raw, None{}, VarW(v), K.le.add(28n, Nat.mul(8n, v)))
+      raw.ok(raw, t, VarW(v), K.le.add(28n, Nat.mul(8n, v)))
 
 # the argument of an application that does not run it is a variable
 def mode.arg(takes: Bool, +raw: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> Call.ok(Nv.Call.mode(takes, raw, x, tn), C.Term.words(x)):
@@ -1860,9 +1860,9 @@ def let.dead(has: Bool, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, 
     case False{}:
       +s = Nv.Mask.tail(sf)
       +t = tail.len(sf)
-      run.fit(s, cf, 16n+Nat.add(Wv, Wf), most, L.le([Len(s), Len(sf), C.Code.cost(cf, False{}), Wf, Wv], [L.W{4n, L.V{0n}, L.V{1n}}, L.F{L.P{L.M{4n, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.M{4n, L.V{0n}}, L.V{2n}}, L.P{L.C{16n}, L.P{L.V{4n}, L.V{3n}}}, (t, (hf, {==}))),
-        L.le([Len(s), Len(sf), C.Code.cost(cf, False{}), Wf, Wv], [L.W{4n, L.V{0n}, L.V{1n}}, L.F{L.P{L.M{4n, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.P{L.C{16n}, L.P{L.V{4n}, L.V{3n}}}, (t, (hf, {==}))),
-        L.le([Len(sf), C.Code.cost(cf, False{}), Wf, Wv, most], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.C{128n}, L.P{L.C{16n}, L.P{L.V{3n}, L.V{2n}}}}, L.V{4n}}], L.V{1n}, L.V{4n}, (hf, (hm, {==}))), uf)
+      run.fit(s, cf, 16n+Nat.add(Wv, Wf), most, L.le([Len(s), Len(sf), C.Code.cost(cf, has), Wf, Wv], [L.W{4n, L.V{0n}, L.V{1n}}, L.F{L.P{L.M{4n, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.M{4n, L.V{0n}}, L.V{2n}}, L.P{L.C{16n}, L.P{L.V{4n}, L.V{3n}}}, (t, (hf, {==}))),
+        L.le([Len(s), Len(sf), C.Code.cost(cf, has), Wf, Wv], [L.W{4n, L.V{0n}, L.V{1n}}, L.F{L.P{L.M{4n, L.V{1n}}, L.V{2n}}, L.V{3n}}], L.P{L.M{4n, L.V{0n}}, L.C{2n}}, L.P{L.C{16n}, L.P{L.V{4n}, L.V{3n}}}, (t, (hf, {==}))),
+        L.le([Len(sf), C.Code.cost(cf, has), Wf, Wv, most], [L.F{L.P{L.M{4n, L.V{0n}}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.C{128n}, L.P{L.C{16n}, L.P{L.V{3n}, L.V{2n}}}}, L.V{4n}}], L.V{1n}, L.V{4n}, (hf, (hm, {==}))), uf)
 
 def let.out(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +Wv: Nat, +Wf: Nat, +most: Nat, hm: {Nat.is_le(Nat.add(128n, Nat.add(16n, Nat.add(Wv, Wf))), most) == True{} : Bool}, h: Fit(v, False{}, Wv, Wv, most), g: Fit(f, False{}, Wf, Wf, most)) -> Fit(Nv.Let.out(q, v, f), False{}, 16n+Nat.add(Wv, Wf), 16n+Nat.add(Wv, Wf), most):
   match q v f:
@@ -1890,7 +1890,7 @@ def let.out(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +Wv: Nat, +Wf: Nat, +most: Nat, hm
       (_, g4) = g3
       (_, g5) = g4
       (uf, _) = g5
-      let.fit(Bk.Quan.Q1{}, sf, cf, sv, cv, Wv, Wf, most, hm, j, i, uf, uv)
+      let.fit(q, sf, cf, sv, cv, Wv, Wf, most, hm, j, i, uf, uv)
     case Bk.Quan.Q2{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (i, h2) = h
       (_, h3) = h2
@@ -1902,7 +1902,7 @@ def let.out(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +Wv: Nat, +Wf: Nat, +most: Nat, hm
       (_, g4) = g3
       (_, g5) = g4
       (uf, _) = g5
-      let.fit(Bk.Quan.Q2{}, sf, cf, sv, cv, Wv, Wf, most, hm, j, i, uf, uv)
+      let.fit(q, sf, cf, sv, cv, Wv, Wf, most, hm, j, i, uf, uv)
 
 # a constant is a pair of two constants, and 2 words more
 def Const.le(m: Maybe<&2, Cd.Val>, k: Nat) -> Data:
@@ -2102,10 +2102,10 @@ def mat.front(+me: Me(), ds: List<&2, Nv.Pend>, o: Nv.Mode, -k: List<&2, Word(8n
       {==}
     case Con{Nv.Pend.two{_}, _} Nv.Mode.none{} Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       {==}
-    case Con{Nv.Pend.two{+t}, +rest} Nv.Mode.one{} +a0 +b0:
-      K.ff(Front(Con{Nv.Pend.two{t}, rest}, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.one{}, k, a0, b0), M), ok)
-    case Con{Nv.Pend.two{+t}, +rest} Nv.Mode.unit{} +a0 +b0:
-      K.ff(Front(Con{Nv.Pend.two{t}, rest}, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.unit{}, k, a0, b0), M), ok)
+    case Con{Nv.Pend.two{_}, _} Nv.Mode.one{} +a0 +b0:
+      K.ff(Front(ds, Nv.Mat.out(me, ds, o, k, a0, b0), M), ok)
+    case Con{Nv.Pend.two{_}, _} Nv.Mode.unit{} +a0 +b0:
+      K.ff(Front(ds, Nv.Mat.out(me, ds, o, k, a0, b0), M), ok)
     case Con{Nv.Pend.arg{_}, _} _ Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       {==}
     case Con{Nv.Pend.field{_}, _} _ Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:

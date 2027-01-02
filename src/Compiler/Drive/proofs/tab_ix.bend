@@ -112,11 +112,11 @@ def bit.zero(x: Nat, h: {Nat.is_eq(x, 0n) == True{} : Bool}) -> {x == 0n : Nat}:
 def bits.same(l: Bool, +p: Nat, +q: Nat, hi: {l == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool}, hj: {l == Nat.is_eq(Nat.mod(q, 2n), 0n) : Bool}) -> {Nat.mod(p, 2n) == Nat.mod(q, 2n) : Nat}:
   match l:
     case True{}:
-      Equal.trans(Nat, Nat.mod(p, 2n), 0n, Nat.mod(q, 2n), bit.zero(Nat.mod(p, 2n), Equal.sym(Bool, True{}, Nat.is_eq(Nat.mod(p, 2n), 0n), hi)),
-        Equal.sym(Nat, Nat.mod(q, 2n), 0n, bit.zero(Nat.mod(q, 2n), Equal.sym(Bool, True{}, Nat.is_eq(Nat.mod(q, 2n), 0n), hj))))
+      Equal.trans(Nat, Nat.mod(p, 2n), 0n, Nat.mod(q, 2n), bit.zero(Nat.mod(p, 2n), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(p, 2n), 0n), hi)),
+        Equal.sym(Nat, Nat.mod(q, 2n), 0n, bit.zero(Nat.mod(q, 2n), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(q, 2n), 0n), hj))))
     case False{}:
-      Equal.trans(Nat, Nat.mod(p, 2n), 1n, Nat.mod(q, 2n), bit.one(Nat.mod(p, 2n), bit.le(p), Equal.sym(Bool, False{}, Nat.is_eq(Nat.mod(p, 2n), 0n), hi)),
-        Equal.sym(Nat, Nat.mod(q, 2n), 1n, bit.one(Nat.mod(q, 2n), bit.le(q), Equal.sym(Bool, False{}, Nat.is_eq(Nat.mod(q, 2n), 0n), hj))))
+      Equal.trans(Nat, Nat.mod(p, 2n), 1n, Nat.mod(q, 2n), bit.one(Nat.mod(p, 2n), bit.le(p), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(p, 2n), 0n), hi)),
+        Equal.sym(Nat, Nat.mod(q, 2n), 1n, bit.one(Nat.mod(q, 2n), bit.le(q), Equal.sym(Bool, l, Nat.is_eq(Nat.mod(q, 2n), 0n), hj))))
 
 def kids.ne.if(c: Bool, +p: Nat, +q: Nat, +b: {Nat.mod(p, 2n) == Nat.mod(q, 2n) : Nat}, ec: {Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == c : Bool}, ne: {Nat.is_eq(p, q) == False{} : Bool}) ->
   {Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}:
@@ -125,7 +125,7 @@ def kids.ne.if(c: Bool, +p: Nat, +q: Nat, +b: {Nat.mod(p, 2n) == Nat.mod(q, 2n) 
       ec
     case True{}:
       +e = half.same(p, q, nat.eq(Nat.div(p, 2n), Nat.div(q, 2n), ec), b)
-      K.ft({Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(p, q), False{}, (%e : {True{} == Nat.is_eq(p, _) : Bool}; Equal.sym(Bool, Nat.is_eq(p, p), True{}, nat.refl(p))), ne))
+      K.ft({Nat.is_eq(Nat.div(p, 2n), Nat.div(q, 2n)) == False{} : Bool}, Equal.trans(Bool, c, Nat.is_eq(p, q), False{}, (%e : {c == Nat.is_eq(p, _) : Bool}; Equal.sym(Bool, Nat.is_eq(p, p), c, nat.refl(p))), ne))
 
 # two other numbers on the same side are other numbers on the next level
 def kids.ne(l: Bool, +p: Nat, +q: Nat, hi: {l == Nat.is_eq(Nat.mod(p, 2n), 0n) : Bool}, hj: {l == Nat.is_eq(Nat.mod(q, 2n), 0n) : Bool}, ne: {Nat.is_eq(p, q) == False{} : Bool}) ->
@@ -144,98 +144,98 @@ def one.other(n: Nat, li: Bool, +i: Nat, lj: Bool, +j: Nat, -e: Dr.Ent, hi: {li 
   match n li i lj j:
     case 0n True{} 0n True{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 0n True{} 0n True{} 1n+(+q):
+    case 0n True{} 0n True{} 1n+(_):
       {==}
-    case 0n True{} 1n+(+p) True{} +j0:
+    case 0n True{} 1n+(_) True{} +j0:
       {==}
     case 0n True{} 0n False{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 0n True{} 0n False{} 1n+(+q):
+    case 0n True{} 0n False{} 1n+(_):
       {==}
-    case 0n True{} 1n+(+p) False{} +j0:
+    case 0n True{} 1n+(_) False{} +j0:
       {==}
     case 0n False{} 0n True{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 0n False{} 0n True{} 1n+(+q):
+    case 0n False{} 0n True{} 1n+(_):
       {==}
-    case 0n False{} 1n+(+p) True{} +j0:
+    case 0n False{} 1n+(_) True{} +j0:
       {==}
     case 0n False{} 0n False{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 0n False{} 0n False{} 1n+(+q):
+    case 0n False{} 0n False{} 1n+(_):
       {==}
-    case 0n False{} 1n+(+p) False{} +j0:
+    case 0n False{} 1n+(_) False{} +j0:
       {==}
-    case 1n+(+m) True{} 0n True{} 0n:
+    case 1n+(_) True{} 0n True{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 1n+(+m) True{} 0n True{} 1n+(+q):
+    case 1n+(_) True{} 0n True{} 1n+(_):
       {==}
-    case 1n+(+m) True{} 1n+(+p) True{} 0n:
+    case 1n+(_) True{} 1n+(_) True{} 0n:
       {==}
     case 1n+(+m) True{} 1n+(+p) True{} 1n+(+q):
-      one.other(m, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(True{}, p, q, side.is(True{}, p, hi), side.is(True{}, q, hj), ne))
-    case 1n+(+m) True{} 0n False{} 0n:
+      one.other(m, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(li, p, q, side.is(li, p, hi), side.is(li, q, hj), ne))
+    case 1n+(_) True{} 0n False{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 1n+(+m) True{} 0n False{} 1n+(+q):
+    case 1n+(_) True{} 0n False{} 1n+(_):
       {==}
-    case 1n+(+m) True{} 1n+(+p) False{} 0n:
+    case 1n+(_) True{} 1n+(_) False{} 0n:
       {==}
-    case 1n+(+m) True{} 1n+(+p) False{} 1n+(+q):
+    case 1n+(_) True{} 1n+(_) False{} 1n+(_):
       {==}
-    case 1n+(+m) False{} 0n True{} 0n:
+    case 1n+(_) False{} 0n True{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 1n+(+m) False{} 0n True{} 1n+(+q):
+    case 1n+(_) False{} 0n True{} 1n+(_):
       {==}
-    case 1n+(+m) False{} 1n+(+p) True{} 0n:
+    case 1n+(_) False{} 1n+(_) True{} 0n:
       {==}
-    case 1n+(+m) False{} 1n+(+p) True{} 1n+(+q):
+    case 1n+(_) False{} 1n+(_) True{} 1n+(_):
       {==}
-    case 1n+(+m) False{} 0n False{} 0n:
+    case 1n+(_) False{} 0n False{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.one(n, li, i, e), lj, j) == None{} : Maybe<&2, Dr.Ent>}, ne)
-    case 1n+(+m) False{} 0n False{} 1n+(+q):
+    case 1n+(_) False{} 0n False{} 1n+(_):
       {==}
-    case 1n+(+m) False{} 1n+(+p) False{} 0n:
+    case 1n+(_) False{} 1n+(_) False{} 0n:
       {==}
     case 1n+(+m) False{} 1n+(+p) False{} 1n+(+q):
-      one.other(m, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(False{}, p, q, side.is(False{}, p, hi), side.is(False{}, q, hj), ne))
+      one.other(m, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(li, p, q, side.is(li, p, hi), side.is(li, q, hj), ne))
 
 def set.other.in(t: Dr.Ix, li: Bool, +i: Nat, lj: Bool, +j: Nat, -e: Dr.Ent, hi: {li == Dr.Ix.side(i) : Bool}, hj: {lj == Dr.Ix.side(j) : Bool}, ne: {Nat.is_eq(i, j) == False{} : Bool}) ->
   {Dr.Ix.get.in(Dr.Ix.set.in(t, li, i, e), lj, j) == Dr.Ix.get.in(t, lj, j) : Maybe<&2, Dr.Ent>}:
   match t li i lj j:
     case Dr.Ix.tip{} +l0 +i0 +l1 +j0:
       one.other(i0, l0, i0, l1, j0, e, hi, hj, ne)
-    case Dr.Ix.bin{+e0, +l, +r} True{} 0n True{} 0n:
+    case Dr.Ix.bin{_, _, _} True{} 0n True{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.set.in(t, li, i, e), lj, j) == Dr.Ix.get.in(t, lj, j) : Maybe<&2, Dr.Ent>}, ne)
-    case Dr.Ix.bin{+e0, +l, +r} True{} 0n True{} 1n+(+q):
+    case Dr.Ix.bin{_, _, _} True{} 0n True{} 1n+(_):
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} True{} 1n+(+p) True{} 0n:
+    case Dr.Ix.bin{_, _, _} True{} 1n+(_) True{} 0n:
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} True{} 1n+(+p) True{} 1n+(+q):
-      set.other.in(l, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(True{}, p, q, side.is(True{}, p, hi), side.is(True{}, q, hj), ne))
-    case Dr.Ix.bin{+e0, +l, +r} True{} 0n False{} 0n:
+    case Dr.Ix.bin{_, +l, _} True{} 1n+(+p) True{} 1n+(+q):
+      set.other.in(l, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(li, p, q, side.is(li, p, hi), side.is(li, q, hj), ne))
+    case Dr.Ix.bin{_, _, _} True{} 0n False{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.set.in(t, li, i, e), lj, j) == Dr.Ix.get.in(t, lj, j) : Maybe<&2, Dr.Ent>}, ne)
-    case Dr.Ix.bin{+e0, +l, +r} True{} 0n False{} 1n+(+q):
+    case Dr.Ix.bin{_, _, _} True{} 0n False{} 1n+(_):
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} True{} 1n+(+p) False{} 0n:
+    case Dr.Ix.bin{_, _, _} True{} 1n+(_) False{} 0n:
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} True{} 1n+(+p) False{} 1n+(+q):
+    case Dr.Ix.bin{_, _, _} True{} 1n+(_) False{} 1n+(_):
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} False{} 0n True{} 0n:
+    case Dr.Ix.bin{_, _, _} False{} 0n True{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.set.in(t, li, i, e), lj, j) == Dr.Ix.get.in(t, lj, j) : Maybe<&2, Dr.Ent>}, ne)
-    case Dr.Ix.bin{+e0, +l, +r} False{} 0n True{} 1n+(+q):
+    case Dr.Ix.bin{_, _, _} False{} 0n True{} 1n+(_):
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} False{} 1n+(+p) True{} 0n:
+    case Dr.Ix.bin{_, _, _} False{} 1n+(_) True{} 0n:
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} False{} 1n+(+p) True{} 1n+(+q):
+    case Dr.Ix.bin{_, _, _} False{} 1n+(_) True{} 1n+(_):
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} False{} 0n False{} 0n:
+    case Dr.Ix.bin{_, _, _} False{} 0n False{} 0n:
       K.ft({Dr.Ix.get.in(Dr.Ix.set.in(t, li, i, e), lj, j) == Dr.Ix.get.in(t, lj, j) : Maybe<&2, Dr.Ent>}, ne)
-    case Dr.Ix.bin{+e0, +l, +r} False{} 0n False{} 1n+(+q):
+    case Dr.Ix.bin{_, _, _} False{} 0n False{} 1n+(_):
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} False{} 1n+(+p) False{} 0n:
+    case Dr.Ix.bin{_, _, _} False{} 1n+(_) False{} 0n:
       {==}
-    case Dr.Ix.bin{+e0, +l, +r} False{} 1n+(+p) False{} 1n+(+q):
-      set.other.in(r, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(False{}, p, q, side.is(False{}, p, hi), side.is(False{}, q, hj), ne))
+    case Dr.Ix.bin{_, _, +r} False{} 1n+(+p) False{} 1n+(+q):
+      set.other.in(r, Dr.Ix.side(Nat.div(p, 2n)), Nat.div(p, 2n), Dr.Ix.side(Nat.div(q, 2n)), Nat.div(q, 2n), e, {==}, {==}, kids.ne(li, p, q, side.is(li, p, hi), side.is(li, q, hj), ne))
 
 def set.other(t: Dr.Ix, +i: Nat, +j: Nat, -e: Dr.Ent, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Dr.Ix.get(Dr.Ix.set(t, i, e), j) == Dr.Ix.get(t, j) : Maybe<&2, Dr.Ent>}:
   set.other.in(t, Dr.Ix.side(i), i, Dr.Ix.side(j), j, e, {==}, {==}, ne)

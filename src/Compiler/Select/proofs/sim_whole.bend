@@ -40,11 +40,11 @@ def Exp.pick(c: Bool, a: Nt.Exp, b: Nt.Exp) -> Nt.Exp:
 def if.run(c: Bool, h: Ss.Here, +o: Nt.Test, +e1: Nt.Exp, +e2: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, t: {Nt.State.test(Ss.Here.state(h), o, e1, e2, ls) == Some{c} : Maybe<&2, Bool>},
   g: {Nt.State.exp(Ss.Here.state(h), Exp.pick(c, a, b), ls) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Nt.Exp.if{o, e1, e2, a, b}, ls) == Some{w} : Maybe<&2, Nt.Wd>}:
   match c h:
-    case True{} Ss.Here{+m, +r0, +g0, +new, +old}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r0, g0), o, e1, e2, ls), Some{True{}}, t) : {Nt.Exp.if.run(_, Nt.State.exp(Hp.State.of(m, r0, g0), a, ls), Nt.State.exp(Hp.State.of(m, r0, g0), b, ls)) == Some{w} : Maybe<&2, Nt.Wd>}
+    case True{} Ss.Here{+m, +r0, +g0, _, _}:
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r0, g0), o, e1, e2, ls), Some{c}, t) : {Nt.Exp.if.run(_, Nt.State.exp(Hp.State.of(m, r0, g0), a, ls), Nt.State.exp(Hp.State.of(m, r0, g0), b, ls)) == Some{w} : Maybe<&2, Nt.Wd>}
       g
-    case False{} Ss.Here{+m, +r0, +g0, +new, +old}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r0, g0), o, e1, e2, ls), Some{False{}}, t) : {Nt.Exp.if.run(_, Nt.State.exp(Hp.State.of(m, r0, g0), a, ls), Nt.State.exp(Hp.State.of(m, r0, g0), b, ls)) == Some{w} : Maybe<&2, Nt.Wd>}
+    case False{} Ss.Here{+m, +r0, +g0, _, _}:
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r0, g0), o, e1, e2, ls), Some{c}, t) : {Nt.Exp.if.run(_, Nt.State.exp(Hp.State.of(m, r0, g0), a, ls), Nt.State.exp(Hp.State.of(m, r0, g0), b, ls)) == Some{w} : Maybe<&2, Nt.Wd>}
       g
 
 # whether the word w is a pair of the quantity Q2, when the expression x gives it
@@ -218,33 +218,33 @@ def whole.go(u: Fl.Val, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom,
     case Fl.Val.tup{Bk.Quan.Q2{}, +u1, +u2} Tuple{+l, g}:
       whole.two(u1, u2, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, ih)
     case Fl.Val.tup{Bk.Quan.Q1{}, +u1, +u2} Tuple{+l, g}:
-      whole.same(Fl.Val.tup{Bk.Quan.Q1{}, u1, u2}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => {==}, +j => {==}, ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => {==}, +j => {==}, ih)
     case Fl.Val.tup{Bk.Quan.Q0{}, +u1, +u2} Tuple{+l, g}:
-      whole.same(Fl.Val.tup{Bk.Quan.Q0{}, u1, u2}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => {==}, +j => {==}, ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => {==}, +j => {==}, ih)
     case Fl.Val.lab{+k0} Tuple{+l, g}:
-      whole.same(Fl.Val.lab{k0}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.lab{k0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.lab{k0}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.rfl{} Tuple{+l, g}:
-      whole.same(Fl.Val.rfl{}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.rfl{}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.rfl{}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.opq{} Tuple{+l, g}:
-      whole.same(Fl.Val.opq{}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.opq{}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.opq{}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.ctor{+k0, +vs} Tuple{+l, g}:
-      whole.same(Fl.Val.ctor{k0, vs}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.ctor{k0, vs}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.ctor{k0, vs}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.nat{+n0} Tuple{+l, g}:
-      whole.same(Fl.Val.nat{n0}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.nat{n0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.nat{n0}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.u32{+x0} Tuple{+l, g}:
-      whole.same(Fl.Val.u32{x0}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.u32{x0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.u32{x0}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.word{+n0, +w0} Tuple{+l, g}:
-      whole.same(Fl.Val.word{n0, w0}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.word{n0, w0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.word{n0, w0}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.odd{+k0} Tuple{+l, g}:
-      whole.same(Fl.Val.odd{k0}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.odd{k0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.odd{k0}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.fun{+f0, +vs} Tuple{+l, g}:
-      whole.same(Fl.Val.fun{f0, vs}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.fun{f0, vs}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.fun{f0, vs}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.exp{+f0, +vs} Tuple{+l, g}:
-      whole.same(Fl.Val.exp{f0, vs}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.exp{f0, vs}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.exp{f0, vs}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.nil{} Tuple{+l, g}:
-      whole.same(Fl.Val.nil{}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.nil{}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.nil{}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
     case Fl.Val.con{+x0, +z0} Tuple{+l, g}:
-      whole.same(Fl.Val.con{x0, z0}, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(Fl.Val.con{x0, z0}, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(Fl.Val.con{x0, z0}, Bk.Quan.Q2{}, j, term, {==}), ih)
+      whole.same(u, x, fine, n, a, d, room, env, k, m, ls, h, e, fs, at, fits, eu, l, g, +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), +j => Rf.quan.no(u, Bk.Quan.Q2{}, j, term, {==}), ih)
 
 def whole.op(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +a: Fl.Atom, +d: Fl.Code, +room: Nat, +env: Sl.Env, +k: Nt.Exp, +m: Nat, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +e: Fl.Val, +fs: List<&2, Fl.Frame>, +at: Sp.At(x, Sp.Pt{env, k, m, ls, h, e, fs}, Nat.add(2n, room)),
   +fits: Ss.T(Fl.Atom.fits(a)), +v: Fl.Val, i: So.Mapped(Fl.Atom.val(e, a), u => Fl.Val.whole(u), v), terms: Ss.T(Fl.Op.is_fine(Fl.Op.whole{a}, e)), ih: @+q: Sp.Pt -> Sp.At(x, q, room) -> Sn.Sim(x, n, d, q)) ->

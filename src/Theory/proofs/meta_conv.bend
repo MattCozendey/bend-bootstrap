@@ -18,26 +18,10 @@ def conv_subst(+ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, c: Th.Conv<ds, a
     case Th.Conv{+m, pa, pb}:
       Th.Conv{Ev.Term.subst(m, e, d), MP.pars_subst(ds, a, m, pa, e, d), MP.pars_subst(ds, b, m, pb, e, d)}
 
-# two terms that convert have shifts that convert
-def conv_shift(+ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, c: Th.Conv<ds, a, b>, +d: Nat, +k: Nat) -> Th.Conv<ds, Ev.Term.shift(a, d, k), Ev.Term.shift(b, d, k)>:
-  match c:
-    case Th.Conv{+m, pa, pb}:
-      Th.Conv{Ev.Term.shift(m, d, k), MP.pars_shift(ds, a, m, pa, d, k), MP.pars_shift(ds, b, m, pb, d, k)}
-
 # Term forms
 # ----------
 #
 # The parts of a form convert: the forms convert.
-
-def conv_ann(-ds: List<&2, Bk.Def>, +x1: Bk.Term, +T1: Bk.Term, +x2: Bk.Term, +T2: Bk.Term, cx: Th.Conv<ds, x1, x2>, cT: Th.Conv<ds, T1, T2>) -> Th.Conv<ds, Bk.Term.Ann{x1, T1}, Bk.Term.Ann{x2, T2}>:
-  match cx cT:
-    case Th.Conv{+mx, lx, rx} Th.Conv{+mT, lT, rT}:
-      Th.Conv{Bk.Term.Ann{mx, mT}, P.trans(ds, Bk.Term.Ann{x1, T1}, Bk.Term.Ann{mx, T1}, Bk.Term.Ann{mx, mT}, Ps.ann_x(ds, T1, x1, mx, lx, x1, {==}), Ps.ann_T(ds, mx, T1, mT, lT, T1, {==})), P.trans(ds, Bk.Term.Ann{x2, T2}, Bk.Term.Ann{mx, T2}, Bk.Term.Ann{mx, mT}, Ps.ann_x(ds, T2, x2, mx, rx, x2, {==}), Ps.ann_T(ds, mx, T2, mT, rT, T2, {==}))}
-
-def conv_let(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +v1: Bk.Term, +f1: Bk.Term, +v2: Bk.Term, +f2: Bk.Term, cv: Th.Conv<ds, v1, v2>, cf: Th.Conv<ds, f1, f2>) -> Th.Conv<ds, Bk.Term.Let{q, v1, f1}, Bk.Term.Let{q, v2, f2}>:
-  match cv cf:
-    case Th.Conv{+mv, lv, rv} Th.Conv{+mf, lf, rf}:
-      Th.Conv{Bk.Term.Let{q, mv, mf}, P.trans(ds, Bk.Term.Let{q, v1, f1}, Bk.Term.Let{q, mv, f1}, Bk.Term.Let{q, mv, mf}, Ps.let_v(ds, q, f1, v1, mv, lv, v1, {==}), Ps.let_f(ds, q, mv, f1, mf, lf, f1, {==})), P.trans(ds, Bk.Term.Let{q, v2, f2}, Bk.Term.Let{q, mv, f2}, Bk.Term.Let{q, mv, mf}, Ps.let_v(ds, q, f2, v2, mv, rv, v2, {==}), Ps.let_f(ds, q, mv, f2, mf, rf, f2, {==}))}
 
 def conv_typ(-ds: List<&2, Bk.Def>, +q1: Bk.Term, +q2: Bk.Term, cq: Th.Conv<ds, q1, q2>) -> Th.Conv<ds, Bk.Term.Typ{q1}, Bk.Term.Typ{q2}>:
   match cq:

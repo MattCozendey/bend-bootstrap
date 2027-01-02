@@ -42,7 +42,7 @@ def loc.of(+p: Pc.Pl, +i: Nat, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +w
 def wds.len(ws: Sa.Wds(), i: Nat, -w: Nt.Wd, e: {Nt.Wds.get(ws, i) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Nat.is_lt(i, Sa.Len(ws)) == True{} : Bool}:
   match ws i:
     case Nil{} +i0:
-      K.none.some(Nt.Wd, {Nat.is_lt(i0, Sa.Len(Nil{})) == True{} : Bool}, w, e)
+      K.none.some(Nt.Wd, {Nat.is_lt(i0, Sa.Len(ws)) == True{} : Bool}, w, e)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+p:
@@ -153,7 +153,7 @@ def reg.of(gs: Sa.Wds(), gl: Pc.Values(), i: Nat, +p: Pc.Pl, +hp: Em.Hp, +ps: Pc
       hold(hp, p, ps, st, h, l, r, g, x, us, eg, hd, ap)
     case Con{_, +rest} Con{+x, +us} 1n++j:
       (_, hr) = k
-      reg.val(Pc.Pl.n(p), w, Con{x, us}, 1n+j, reg.next(Pc.Pl.n(p), w, x, us, j, Sa.locs.get(rest, us, j, Pc.Pl.n(p), w, hr, e)), p, ps, st, h, l, N.fits.le(32n, 1n+j, 8n, K.lt.weak(1n+j, 8n, v), {==}), eg, {==})
+      reg.val(Pc.Pl.n(p), w, gl, 1n+j, reg.next(Pc.Pl.n(p), w, x, us, j, Sa.locs.get(rest, us, j, Pc.Pl.n(p), w, hr, e)), p, ps, st, h, l, N.fits.le(32n, 1n+j, 8n, K.lt.weak(1n+j, 8n, v), {==}), eg, {==})
     case Nil{} _ +i0:
       K.ff(Gets(p, Em.Reg.put(i0, hp, ps), st, h, l, ps, st, w), k)
     case Con{_, _} Nil{} +i0:
@@ -174,7 +174,7 @@ def load.if(b: Bool, -m: Sa.Wds(), -j: Nat, -w: Nt.Wd, e: {Nt.Mem.load.if(b, m, 
     case True{}:
       ({==}, e)
     case False{}:
-      K.none.some(Nt.Wd, K.P2({False{} == True{} : Bool}, {Some{Nt.Mem.get(m, j)} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
+      K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {Some{Nt.Mem.get(m, j)} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
 
 def load.has(+j: Nat, +pages: Nat, -m: Sa.Wds(), -w: Nt.Wd, e: {Nt.Mem.load.if(Nt.Mem.has(j, pages), m, j) == Some{w} : Maybe<&2, Nt.Wd>}) -> A.Has(pages, j):
   %has.eq(j, pages) : {_ == True{} : Bool}

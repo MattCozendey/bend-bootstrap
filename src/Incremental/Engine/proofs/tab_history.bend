@@ -38,7 +38,7 @@ def make.case(-P: Eg.Engine -> Type, y: Maybe<&2, Bui.Out>, +s: Nt.Side, +k: Lis
 def look.case(-P: Eg.Engine -> Type, x: Maybe<&2, Bui.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Eg.Engine, e: {Eg.Entry.out(Ag.Entry.at(st, k), s) == x : Maybe<&2, Bui.Out>}, p: P(st),
   q: @+o: Bui.Out -> {Made(st, s, k) == Some{o} : Maybe<&2, Bui.Out>} -> {Eg.Entry.out(Ag.Entry.at(st, k), s) == None{} : Maybe<&2, Bui.Out>} -> P(Eg.Engine.keep(o, s, k, st))) -> P(Op.Got.state(Eg.Engine.look(x, s, k, st))):
   match x:
-    case Some{o}:
+    case Some{_}:
       p
     case None{}:
       make.case(P, Made(st, s, k), s, k, st, {==}, p, +o => f => q(o, f, e))
@@ -282,11 +282,11 @@ def users.keep(b: Bool, +o: Bui.Out, +s: Nt.Side, +j: List<&2, Word(8n)>, +st: E
   match b:
     case True{}:
       +q = Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e))
-      %Np.name.eq(j, k, e) : {Us.Reg(Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), i, _) == True{} : Bool}
-      %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), Eg.Users.move(Eg.Picked.of(Eg.Entry.names(Ag.Entry.at(st, j))), New(o, j, st), j, Eg.Engine.users(st)), kept.users(o, s, j, st)) : {Us.Reg(_, i, j) == True{} : Bool}
+      %Np.name.eq(j, k, e) : {Us.Reg(Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), i, _) == b : Bool}
+      %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), Eg.Users.move(Eg.Picked.of(Eg.Entry.names(Ag.Entry.at(st, j))), New(o, j, st), j, Eg.Engine.users(st)), kept.users(o, s, j, st)) : {Us.Reg(_, i, j) == b : Bool}
       Us.move.here(Eg.Picked.of(Eg.Entry.names(Ag.Entry.at(st, j))), New(o, j, st), j, Eg.Engine.users(st), i, St.of.good(Eg.Entry.names(Ag.Entry.at(st, j))), new.good(o, j, st),
         (%kept.names(o, s, j, st) : St.In(_, i); (%q : St.In(Eg.Entry.names(Ag.Entry.at(Eg.Engine.keep(o, s, j, st), _)), i); h : St.In(Eg.Entry.names(Ag.Entry.at(Eg.Engine.keep(o, s, j, st), j)), i)) : St.In(Eg.Picked.names(New(o, j, st)), i)),
-        x => (%q : {Us.Reg(Eg.Engine.users(st), i, _) == True{} : Bool}; ih((%Np.name.eq(j, k, e) : St.In(Eg.Entry.names(Ag.Entry.at(st, _)), i); St.of.inv(Eg.Entry.names(Ag.Entry.at(st, j)), i, x) : St.In(Eg.Entry.names(Ag.Entry.at(st, k)), i))) : {Us.Reg(Eg.Engine.users(st), i, j) == True{} : Bool}))
+        x => (%q : {Us.Reg(Eg.Engine.users(st), i, _) == b : Bool}; ih((%Np.name.eq(j, k, e) : St.In(Eg.Entry.names(Ag.Entry.at(st, _)), i); St.of.inv(Eg.Entry.names(Ag.Entry.at(st, j)), i, x) : St.In(Eg.Entry.names(Ag.Entry.at(st, k)), i))) : {Us.Reg(Eg.Engine.users(st), i, j) == b : Bool}))
     case False{}:
       %Equal.sym(Nm.Trie<List<&2, List<&2, Word(8n)>>>, Eg.Engine.users(Eg.Engine.keep(o, s, j, st)), Eg.Users.move(Eg.Picked.of(Eg.Entry.names(Ag.Entry.at(st, j))), New(o, j, st), j, Eg.Engine.users(st)), kept.users(o, s, j, st)) : {Us.Reg(_, i, k) == True{} : Bool}
       Us.move.other(Eg.Picked.of(Eg.Entry.names(Ag.Entry.at(st, j))), New(o, j, st), j, Eg.Engine.users(st), i, k, e,

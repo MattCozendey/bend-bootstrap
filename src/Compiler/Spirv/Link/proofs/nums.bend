@@ -54,8 +54,8 @@ def u32.ne.sym.go(b: Bool, +x: U32, +y: U32, e: {U32.is_eq(y, x) == b : Bool}, h
     case False{} _:
       {==}
     case True{} et:
-      K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, U32.is_eq(x, x), False{},
-        Equal.sym(Bool, U32.is_eq(x, x), True{}, Nmp.u32.refl(x)),
+      K.ft({b == False{} : Bool}, Equal.trans(Bool, b, U32.is_eq(x, x), False{},
+        Equal.sym(Bool, U32.is_eq(x, x), b, Nmp.u32.refl(x)),
         (%U321.u32.eq(y, x, et) : {U32.is_eq(x, _) == False{} : Bool}; h)))
 
 def u32.ne.sym(+x: U32, +y: U32, h: {U32.is_eq(x, y) == False{} : Bool}) -> {U32.is_eq(y, x) == False{} : Bool}:
@@ -66,7 +66,7 @@ def u32.lt.ne.go(b: Bool, +x: U32, +y: U32, e: {U32.is_eq(y, x) == b : Bool}, h:
     case False{} _:
       {==}
     case True{} et:
-      Empty.absurd({True{} == False{} : Bool}, u32.lt.irrefl(x, (%U321.u32.eq(y, x, et) : {U32.is_lt(x, _) == True{} : Bool}; h)))
+      Empty.absurd({b == False{} : Bool}, u32.lt.irrefl(x, (%U321.u32.eq(y, x, et) : {U32.is_lt(x, _) == b : Bool}; h)))
 
 def u32.lt.ne(+x: U32, +y: U32, h: {U32.is_lt(x, y) == True{} : Bool}) -> {U32.is_eq(y, x) == False{} : Bool}:
   u32.lt.ne.go(U32.is_eq(y, x), x, y, {==}, h)
@@ -251,10 +251,10 @@ def range.find.if(has: Bool, zero: Bool, v: Maybe<&2, U32>, +n: U32, +x: U32,
     case True{} _ ev:
       match v hv ev:
         case None{} _ e0:
-          K.none.some(U32, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, n) == True{} : Bool}), x, e0)
+          K.none.some(U32, K.P2({U32.is_lt(63, x) == has : Bool}, {U32.is_lt(x, n) == has : Bool}), x, e0)
         case Some{+y} +hvy e0:
           +eyx = K.some.inj(U32, y, x, e0)
-          %eyx : K.P2({U32.is_lt(63, _) == True{} : Bool}, {U32.is_lt(_, n) == True{} : Bool})
+          %eyx : K.P2({U32.is_lt(63, _) == has : Bool}, {U32.is_lt(_, n) == has : Bool})
           (K.and.l(U32.is_lt(63, y), U32.is_lt(y, n), hvy), K.and.r(U32.is_lt(63, y), U32.is_lt(y, n), hvy))
     case False{} True{} el:
       plo(el)
@@ -306,7 +306,7 @@ def no_val.find(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +x: U32,
     case Nm.Trie.node{+i, +l, v, +lo, +hi} +hnv0 hg0:
       match v hnv0 hg0:
         case None{} +hn1 hg1:
-          no_val.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), None{}, x,
+          no_val.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), v, x,
             Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
             e => K.none.some(U32, Empty, x, e),
             e => no_val.find(lo, U32.shr(b), h, k, x, K.and.l(Trie.no_val(lo, x), Trie.no_val(hi, x), hn1), e),
@@ -314,7 +314,7 @@ def no_val.find(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +x: U32,
         case Some{+y} +hn1 hg1:
           +hne = K.not.t(U32.is_eq(x, y), K.and.l(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(hi, x), hn1))
           +hsub = K.and.r(Bool.not(U32.is_eq(x, y)), Trie.no_val(lo, x) && Trie.no_val(hi, x), hn1)
-          no_val.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), Some{y}, x,
+          no_val.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), v, x,
             Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
             e => K.ft(Empty, Equal.trans(Bool, True{}, U32.is_eq(x, x), False{},
               Equal.sym(Bool, U32.is_eq(x, x), True{}, Nmp.u32.refl(x)),
@@ -346,7 +346,7 @@ def disjoint.find(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re.
     case Nm.Trie.node{+i, +l, v, +lo, +hi} +hd0 hg0:
       match v hd0 hg0:
         case None{} +hd1 hg1:
-          disjoint.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(bb), None{}, b2, x,
+          disjoint.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(bb), v, b2, x,
             Nm.Trie.find(U32, lo, U32.shr(bb), h, k), Nm.Trie.find(U32, hi, U32.shr(bb), h, k),
             e => K.none.some(U32, {Trie.no_val(b2, x) == True{} : Bool}, x, e),
             e => disjoint.find(lo, b2, U32.shr(bb), h, k, x, K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1), e),
@@ -354,7 +354,7 @@ def disjoint.find(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re.
         case Some{+y} +hd1 hg1:
           +hnv = K.and.l(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
           +hsub = K.and.r(Trie.no_val(b2, y), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hd1)
-          disjoint.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(bb), Some{y}, b2, x,
+          disjoint.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(bb), v, b2, x,
             Nm.Trie.find(U32, lo, U32.shr(bb), h, k), Nm.Trie.find(U32, hi, U32.shr(bb), h, k),
             e => (%K.some.inj(U32, y, x, e) : {Trie.no_val(b2, _) == True{} : Bool}; hnv),
             e => disjoint.find(lo, b2, U32.shr(bb), h, k, x, K.and.l(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub), e),
@@ -409,7 +409,7 @@ def inj.find(t: Nm.Trie<U32>, +b1: U32, +h1: U32, +j: Re.Bs(), +b2: U32, +h2: U3
           +hlo = K.and.l(Trie.unique(lo), Trie.unique(hi), hsub)
           +hhi = K.and.r(Trie.unique(lo), Trie.unique(hi), hsub)
           inj.find.node(Nm.Node.has(i, l, h1, j), Nm.Node.has(i, l, h2, k), Nm.Bit.is_zero(b1), Nm.Bit.is_zero(b2),
-            i, l, None{}, lo, hi, b1, h1, j, b2, h2, k, x, {==}, {==}, hd,
+            i, l, v, lo, hi, b1, h1, j, b2, h2, k, x, {==}, {==}, hd,
             e => K.none.some(U32, {Trie.no_val(lo, x) == True{} : Bool}, x, e),
             e => K.none.some(U32, {Trie.no_val(hi, x) == True{} : Bool}, x, e),
             e1 => e2 => inj.find(lo, U32.shr(b1), h1, j, U32.shr(b2), h2, k, x, hlo, e1, e2),
@@ -424,7 +424,7 @@ def inj.find(t: Nm.Trie<U32>, +b1: U32, +h1: U32, +j: Re.Bs(), +b2: U32, +h2: U3
           +hlo = K.and.l(Trie.unique(lo), Trie.unique(hi), hsub)
           +hhi = K.and.r(Trie.unique(lo), Trie.unique(hi), hsub)
           inj.find.node(Nm.Node.has(i, l, h1, j), Nm.Node.has(i, l, h2, k), Nm.Bit.is_zero(b1), Nm.Bit.is_zero(b2),
-            i, l, Some{y}, lo, hi, b1, h1, j, b2, h2, k, x, {==}, {==}, hd,
+            i, l, v, lo, hi, b1, h1, j, b2, h2, k, x, {==}, {==}, hd,
             e => (%K.some.inj(U32, y, x, e) : {Trie.no_val(lo, _) == True{} : Bool}; hnlo),
             e => (%K.some.inj(U32, y, x, e) : {Trie.no_val(hi, _) == True{} : Bool}; hnhi),
             e1 => e2 => inj.find(lo, U32.shr(b1), h1, j, U32.shr(b2), h2, k, x, hlo, e1, e2),
@@ -441,7 +441,7 @@ def inj.get(+t: Nm.Trie<U32>, +j: Re.Bs(), +k: Re.Bs(), +x: U32,
 def maybe.eq_u32.some(m: Maybe<&2, U32>, +x: U32, h: {Maybe.eq_u32(m, x) == True{} : Bool}) -> {m == Some{x} : Maybe<&2, U32>}:
   match m h:
     case None{} hf:
-      K.ff({None{} == Some{x} : Maybe<&2, U32>}, hf)
+      K.ff({m == Some{x} : Maybe<&2, U32>}, hf)
     case Some{+y} heq:
       Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, y, x, U321.u32.eq(y, x, heq))
 
@@ -475,7 +475,7 @@ def ext.find(t: Nm.Trie<U32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +b: U32, +h:
     case Nm.Trie.node{+i, +l, v, +lo, +hi} +hs0 hg0:
       match v hs0 hg0:
         case None{} +hs1 g0:
-          ext.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, None{}, t1, t2, h, k, x, {==},
+          ext.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, v, t1, t2, h, k, x, {==},
             Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
             _ => e => K.none.some(U32, {Nm.Trie.get(U32, k, t2) == Some{x} : Maybe<&2, U32>}, x, e),
             e => ext.find(lo, t1, t2, U32.shr(b), h, k, x, K.and.l(Trie.sub(lo, t1, t2), Trie.sub(hi, t1, t2), hs1), hg1, e),
@@ -485,14 +485,14 @@ def ext.find(t: Nm.Trie<U32>, +t1: Nm.Trie<U32>, +t2: Nm.Trie<U32>, +b: U32, +h:
             Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2), hs1)
           +hsub = K.and.r(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t1), y)) || Maybe.eq_u32(Nm.Trie.get(U32, l, t2), y),
             Trie.sub(lo, t1, t2) && Trie.sub(hi, t1, t2), hs1)
-          ext.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, Some{y}, t1, t2, h, k, x, {==},
+          ext.find.if(Nm.Node.has(i, l, h, k), Nm.Bit.is_zero(b), i, l, v, t1, t2, h, k, x, {==},
             Nm.Trie.find(U32, lo, U32.shr(b), h, k), Nm.Trie.find(U32, hi, U32.shr(b), h, k),
             +elk => ev =>
               +eyx = K.some.inj(U32, y, x, ev)
-              +hg1_l : {Nm.Trie.get(U32, l, t1) == Some{y} : Maybe<&2, U32>} =
-                (%Equal.sym(Re.Bs(), l, k, elk) : {Nm.Trie.get(U32, _, t1) == Some{y} : Maybe<&2, U32>};
+              +hg1_l : {Nm.Trie.get(U32, l, t1) == v : Maybe<&2, U32>} =
+                (%Equal.sym(Re.Bs(), l, k, elk) : {Nm.Trie.get(U32, _, t1) == v : Maybe<&2, U32>};
                  %Equal.sym(U32, y, x, eyx) : {Nm.Trie.get(U32, k, t1) == Some{_} : Maybe<&2, U32>}; hg1)
-              +hg2_l : {Nm.Trie.get(U32, l, t2) == Some{y} : Maybe<&2, U32>} =
+              +hg2_l : {Nm.Trie.get(U32, l, t2) == v : Maybe<&2, U32>} =
                 maybe.eq_u32.some(Nm.Trie.get(U32, l, t2), y,
                   or.excl(Maybe.eq_u32(Nm.Trie.get(U32, l, t1), y), Maybe.eq_u32(Nm.Trie.get(U32, l, t2), y),
                     himp, maybe.eq_u32.of(Nm.Trie.get(U32, l, t1), y, hg1_l)))
@@ -532,7 +532,7 @@ def sub.trans.if(b: Bool, +k: Re.Bs(), +x: U32, +t1: Nm.Trie<U32>, +t2: Nm.Trie<
   {Bool.or(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x)), Maybe.eq_u32(Nm.Trie.get(U32, k, t3), x)) == True{} : Bool}:
   match b eb:
     case False{} ef:
-      %Equal.sym(Bool, Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x), False{}, ef) :
+      %Equal.sym(Bool, Maybe.eq_u32(Nm.Trie.get(U32, k, t1), x), b, ef) :
         {Bool.or(Bool.not(_), Maybe.eq_u32(Nm.Trie.get(U32, k, t3), x)) == True{} : Bool}
       {==}
     case True{} et:
@@ -661,8 +661,8 @@ def no_val.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32, +x: U32,
           +hhi = K.and.r(Trie.no_val(lo, x), Trie.no_val(hi, x), hn1)
           put.if.prop(s => {Trie.no_val(s, x) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
             Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, None{}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, None{}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
+            Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
+            Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
             K.and.i(Bool.not(U32.is_eq(x, n)), Trie.no_val(lo, x) && Trie.no_val(hi, x), not.f(U32.is_eq(x, n), hne), hn1),
             K.and.i(Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), x), Trie.no_val(hi, x), no_val.put(lo, U32.shr(b), h, k, n, x, hne, hlo), hhi),
             K.and.i(Trie.no_val(lo, x), Trie.no_val(Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n}), x), hlo, no_val.put(hi, U32.shr(b), h, k, n, x, hne, hhi)))
@@ -673,8 +673,8 @@ def no_val.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32, +x: U32,
           +hhi = K.and.r(Trie.no_val(lo, x), Trie.no_val(hi, x), hsub)
           put.if.prop(s => {Trie.no_val(s, x) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
             Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, Some{y}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, Some{y}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
+            Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
+            Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
             K.and.i(Bool.not(U32.is_eq(x, n)), Trie.no_val(lo, x) && Trie.no_val(hi, x), not.f(U32.is_eq(x, n), hne), hsub),
             K.and.i(Bool.not(U32.is_eq(x, y)), Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), x) && Trie.no_val(hi, x),
               hxy, K.and.i(Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), x), Trie.no_val(hi, x), no_val.put(lo, U32.shr(b), h, k, n, x, hne, hlo), hhi)),
@@ -694,8 +694,8 @@ def disjoint.put.l(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re
           +hhi = K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hd1)
           put.if.prop(s => {Trie.disjoint(s, b2) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(bb),
             Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, None{}, Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, None{}, lo, Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n})},
+            Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), hi},
+            Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n})},
             K.and.i(Trie.no_val(b2, n), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hnv, hd1),
             K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), b2), Trie.disjoint(hi, b2), disjoint.put.l(lo, b2, U32.shr(bb), h, k, n, hlo, hnv), hhi),
             K.and.i(Trie.disjoint(lo, b2), Trie.disjoint(Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n}), b2), hlo, disjoint.put.l(hi, b2, U32.shr(bb), h, k, n, hhi, hnv)))
@@ -706,8 +706,8 @@ def disjoint.put.l(a: Nm.Trie<U32>, +b2: Nm.Trie<U32>, +bb: U32, +h: U32, +k: Re
           +hhi = K.and.r(Trie.disjoint(lo, b2), Trie.disjoint(hi, b2), hsub)
           put.if.prop(s => {Trie.disjoint(s, b2) == True{} : Bool}, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(bb),
             Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, Some{y}, Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, Some{y}, lo, Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n})},
+            Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), hi},
+            Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(bb), h, k, Some{n})},
             K.and.i(Trie.no_val(b2, n), Trie.disjoint(lo, b2) && Trie.disjoint(hi, b2), hnv, hsub),
             K.and.i(Trie.no_val(b2, y), Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), b2) && Trie.disjoint(hi, b2),
               hy, K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(bb), h, k, Some{n}), b2), Trie.disjoint(hi, b2), disjoint.put.l(lo, b2, U32.shr(bb), h, k, n, hlo, hnv), hhi)),
@@ -755,8 +755,8 @@ def unique.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32,
           +hnhi = K.and.r(Trie.no_val(lo, n), Trie.no_val(hi, n), hn1)
           put.if.prop(s => Inj(s), Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
             Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, None{}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, None{}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
+            Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
+            Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
             K.and.i(Trie.no_val(lo, n), Trie.no_val(hi, n) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))),
               hnlo, K.and.i(Trie.no_val(hi, n), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hnhi, hu1)),
             K.and.i(Trie.disjoint(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi),
@@ -782,8 +782,8 @@ def unique.put(t: Nm.Trie<U32>, +b: U32, +h: U32, +k: Re.Bs(), +n: U32,
           +hnhi = K.and.r(Trie.no_val(lo, n), Trie.no_val(hi, n), hnsub)
           put.if.prop(s => Inj(s), Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b),
             Nm.Trie.node{i, j, Some{n}, lo, hi},
-            Nm.Trie.node{i, j, Some{y}, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
-            Nm.Trie.node{i, j, Some{y}, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
+            Nm.Trie.node{i, j, u, Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), hi},
+            Nm.Trie.node{i, j, u, lo, Nm.Trie.put(U32, hi, U32.shr(b), h, k, Some{n})},
             K.and.i(Trie.no_val(lo, n), Trie.no_val(hi, n) && (Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi))),
               hnlo, K.and.i(Trie.no_val(hi, n), Trie.disjoint(lo, hi) && (Trie.unique(lo) && Trie.unique(hi)), hnhi, hr2)),
             K.and.i(Trie.no_val(Nm.Trie.put(U32, lo, U32.shr(b), h, k, Some{n}), y),
@@ -808,7 +808,7 @@ def sub.set.none.if(b: Bool, +l: Re.Bs(), +x: U32, +k: Re.Bs(), +n: U32, +t: Nm.
   {Bool.or(Bool.not(Maybe.eq_u32(Nm.Trie.get(U32, l, t), x)), Maybe.eq_u32(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x)) == True{} : Bool}:
   match b eb:
     case False{} ef:
-      %Equal.sym(Bool, Maybe.eq_u32(Nm.Trie.get(U32, l, t), x), False{}, ef) :
+      %Equal.sym(Bool, Maybe.eq_u32(Nm.Trie.get(U32, l, t), x), b, ef) :
         {Bool.or(Bool.not(_), Maybe.eq_u32(Nm.Trie.get(U32, l, Nm.Trie.set(U32, k, Some{n}, t)), x)) == True{} : Bool}
       {==}
     case True{} et:
@@ -1223,7 +1223,7 @@ def Bs.head(xs: Re.Bs(), d: Word(8n)) -> Word(8n):
 def Bs.tail(xs: Re.Bs()) -> Re.Bs():
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, rest}:
       rest
 
@@ -1372,17 +1372,17 @@ def side.byte.inj(s1: Nt.Side, s2: Nt.Side, h: {Sd.Byte.from_u32(Lk.Side.byte(s1
     case Nt.Side.tree{} Nt.Side.tree{} _:
       {==}
     case Nt.Side.call{} Nt.Side.value{} e:
-      K.ft({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(1), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(1), e))
     case Nt.Side.call{} Nt.Side.tree{} e:
-      K.ft({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(2), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(2), e))
     case Nt.Side.value{} Nt.Side.call{} e:
-      K.ft({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(0), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(0), e))
     case Nt.Side.value{} Nt.Side.tree{} e:
-      K.ft({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(2), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(2), e))
     case Nt.Side.tree{} Nt.Side.call{} e:
-      K.ft({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(0), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(0), e))
     case Nt.Side.tree{} Nt.Side.value{} e:
-      K.ft({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(1), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(1), e))
 
 def side.not.rt(-G: Type, s: Nt.Side, h: {Sd.Byte.from_u32(Lk.Side.byte(s)) == Sd.Byte.from_u32(3) : Word(8n)}) -> G:
   match s h:
@@ -1428,9 +1428,9 @@ def fn.key.inj(f1: Nt.Fn, f2: Nt.Fn,
     case Nt.Fn.rt{+u1} Nt.Fn.rt{+u2} hf1 hf2 e:
       fn.key.inj.rt(u1, u2, key.of.inj(3, 3, u1, u2, Nil{}, Nil{}, hf1, hf2, e))
     case Nt.Fn.def{+s1, +k1, +u1} Nt.Fn.rt{+u2} hf1 hf2 e:
-      fn.key.inj.def_rt({Nt.Fn.def{s1, k1, u1} == Nt.Fn.rt{u2} : Nt.Fn}, s1, u1, u2, k1, key.of.inj(Lk.Side.byte(s1), 3, u1, u2, k1, Nil{}, hf1, hf2, e))
+      fn.key.inj.def_rt({f1 == f2 : Nt.Fn}, s1, u1, u2, k1, key.of.inj(Lk.Side.byte(s1), 3, u1, u2, k1, Nil{}, hf1, hf2, e))
     case Nt.Fn.rt{+u1} Nt.Fn.def{+s2, +k2, +u2} hf1 hf2 e:
-      fn.key.inj.rt_def({Nt.Fn.rt{u1} == Nt.Fn.def{s2, k2, u2} : Nt.Fn}, s2, u1, u2, k2, key.of.inj(3, Lk.Side.byte(s2), u1, u2, Nil{}, k2, hf1, hf2, e))
+      fn.key.inj.rt_def({f1 == f2 : Nt.Fn}, s2, u1, u2, k2, key.of.inj(3, Lk.Side.byte(s2), u1, u2, Nil{}, k2, hf1, hf2, e))
 
 def fn.key.ne(+f1: Nt.Fn, +f2: Nt.Fn,
   +h1: {Fn.valid(f1) == True{} : Bool}, +h2: {Fn.valid(f2) == True{} : Bool},

@@ -82,7 +82,7 @@ def count.zero(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(0n, i, d)
-      %c : Sh.Fin(p, Em.Is.fields.if(True{}, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      %c : Sh.Fin(p, Em.Is.fields.if(same, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
       Sc.count.zero.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 0n, i, c) : {Nt.Test.run(Nt.Test.count{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.count{k, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       count.zero.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, d, e)
@@ -105,7 +105,7 @@ def count.succ(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(1n, i, d)
-      %c : Sh.Fin(p, Em.Is.fields.if(True{}, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      %c : Sh.Fin(p, Em.Is.fields.if(same, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
       Sc.count.succ.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 1n, i, c) : {Nt.Test.run(Nt.Test.count{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.count{k, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       count.succ.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, d, e)
@@ -128,7 +128,7 @@ def count.wnil(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(0n, i, d)
-      %c : Sh.Fin(p, Em.Is.fields.if(True{}, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      %c : Sh.Fin(p, Em.Is.fields.if(same, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
       Sc.count.wnil.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 0n, i, c) : {Nt.Test.run(Nt.Test.count{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.count{k, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       count.wnil.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, d, e)
@@ -151,7 +151,7 @@ def count.wcon(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(2n, i, d)
-      %c : Sh.Fin(p, Em.Is.fields.if(True{}, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      %c : Sh.Fin(p, Em.Is.fields.if(same, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
       Sc.count.wcon.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 2n, i, c) : {Nt.Test.run(Nt.Test.count{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.count{k, 2n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       count.wcon.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, d, e)
@@ -174,7 +174,7 @@ def count.u32(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd
   match same:
     case True{}:
       +c = K.eq.nat(1n, i, d)
-      %c : Sh.Fin(p, Em.Is.fields.if(True{}, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      %c : Sh.Fin(p, Em.Is.fields.if(same, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
       Sc.count.u32.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 1n, i, c) : {Nt.Test.run(Nt.Test.count{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.count{k, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       count.u32.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, d, e)
@@ -237,8 +237,8 @@ def exact.zero(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(0n, i, d)
-      %c : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.zero{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
-      exact.zero.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 0n, i, c) : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.zero{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.zero{}, k, 0n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 0n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}))
+      %c : Sh.Fin(p, Em.Is.exact.if(same, Nt.Special.zero{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      exact.zero.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 0n, i, c) : Us.Knows(Em.Is.exact.if(same, Nt.Special.zero{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(same, Nt.Special.zero{}, k, 0n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 0n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       exact.zero.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, g, d, e)
 
@@ -266,8 +266,8 @@ def exact.succ(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(1n, i, d)
-      %c : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.succ{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
-      exact.succ.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 1n, i, c) : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.succ{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.succ{}, k, 1n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 1n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}))
+      %c : Sh.Fin(p, Em.Is.exact.if(same, Nt.Special.succ{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      exact.succ.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 1n, i, c) : Us.Knows(Em.Is.exact.if(same, Nt.Special.succ{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(same, Nt.Special.succ{}, k, 1n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 1n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       exact.succ.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, g, d, e)
 
@@ -295,8 +295,8 @@ def exact.wnil(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(0n, i, d)
-      %c : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.wnil{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
-      exact.wnil.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 0n, i, c) : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.wnil{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.wnil{}, k, 0n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 0n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}))
+      %c : Sh.Fin(p, Em.Is.exact.if(same, Nt.Special.wnil{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      exact.wnil.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 0n, i, c) : Us.Knows(Em.Is.exact.if(same, Nt.Special.wnil{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(same, Nt.Special.wnil{}, k, 0n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 0n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 0n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       exact.wnil.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, g, d, e)
 
@@ -324,8 +324,8 @@ def exact.wcon(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.W
   match same:
     case True{}:
       +c = K.eq.nat(2n, i, d)
-      %c : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.wcon{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
-      exact.wcon.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 2n, i, c) : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.wcon{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.wcon{}, k, 2n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 2n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 2n}, x, y) == Some{b} : Maybe<&2, Bool>}))
+      %c : Sh.Fin(p, Em.Is.exact.if(same, Nt.Special.wcon{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      exact.wcon.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 2n, i, c) : Us.Knows(Em.Is.exact.if(same, Nt.Special.wcon{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(same, Nt.Special.wcon{}, k, 2n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 2n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 2n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       exact.wcon.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, g, d, e)
 
@@ -353,8 +353,8 @@ def exact.u32(same: Bool, +i: Nat, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd
   match same:
     case True{}:
       +c = K.eq.nat(1n, i, d)
-      %c : Sh.Fin(p, Em.Is.exact.if(True{}, Nt.Special.u32{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
-      exact.u32.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 1n, i, c) : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.u32{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(True{}, Nt.Special.u32{}, k, 1n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 1n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}))
+      %c : Sh.Fin(p, Em.Is.exact.if(same, Nt.Special.u32{}, k, _, Pc.Pl.t(p), ps), Con{Fg.El.w{hx, lx}, st}, h, l, ps, b, st)
+      exact.u32.same(p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, (%Equal.sym(Nat, 1n, i, c) : Us.Knows(Em.Is.exact.if(same, Nt.Special.u32{}, k, _, 0, Nil{}), Pc.Pl.n(p)); g : Us.Knows(Em.Is.exact.if(same, Nt.Special.u32{}, k, 1n, 0, Nil{}), Pc.Pl.n(p))), (%Equal.sym(Nat, 1n, i, c) : {Nt.Test.run(Nt.Test.exact{k, _}, x, y) == Some{b} : Maybe<&2, Bool>}; e : {Nt.Test.run(Nt.Test.exact{k, 1n}, x, y) == Some{b} : Maybe<&2, Bool>}))
     case False{}:
       exact.u32.other(i, p, ps, x, y, hx, lx, st, h, l, b, r, m, w, v, k, says, g, d, e)
 
@@ -522,10 +522,10 @@ def fin(o: Nt.Test, +p: Pc.Pl, +ps: Pc.Is(), +x: Nt.Wd, +y: Nt.Wd, +hx: U32, +lx
     case Nt.Test.bits{}:
       Su.bits.fin(p, ps, x, y, hx, lx, st, h, l, b, r, m, rx, e, hy, ly, ry)
     case Nt.Test.ctor{+k}:
-      ctor.of(Nt.Special.of(k), p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, Nt.Test.ctor{k}, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.ctor(x, k, y, b, e), k, Sp.says(k), g, e)
+      ctor.of(Nt.Special.of(k), p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, o, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.ctor(x, k, y, b, e), k, Sp.says(k), g, e)
     case Nt.Test.count{+k, +i}:
-      count.of(Nt.Special.of(k), i, p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, Nt.Test.count{k, i}, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.count(x, k, i, y, b, e), k, Sp.says(k), e)
+      count.of(Nt.Special.of(k), i, p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, o, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.count(x, k, i, y, b, e), k, Sp.says(k), e)
     case Nt.Test.exact{+k, +i}:
-      exact.of(Nt.Special.of(k), i, p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, Nt.Test.exact{k, i}, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.exact(x, k, i, y, b, e), k, Sp.says(k), g, e)
+      exact.of(Nt.Special.of(k), i, p, ps, x, y, hx, lx, st, h, l, b, r, m, Se.whole(x, o, y, Pc.Pl.n(p), hx, lx, b, rx, e), Sc.vis.exact(x, k, i, y, b, e), k, Sp.says(k), g, e)
     case Nt.Test.arr{}:
       St.arr(p, ps, x, y, hx, lx, st, h, l, b, r, m, rx, e)

@@ -81,7 +81,7 @@ def upsert.moved(b: Maybe<Sp.Book()>, +rev: U32, +n: Op.Seed, +h: Op.Ops(), +us:
   Moved(Sv.Server.upsert(b, Op.run(h, n), rev, ps), c, n, Sp.Book.upserted(b, Op.book(h))):
   match b:
     case Some{+es}:
-      move.moved(Mv.Move.edit{Sv.Defs.upserts(es)}, U32.inc(rev), U32.inc(rev), n, h, us, bs, ps, c, Sp.Book.upserted(Some{es}, Op.book(h)), kept, e, s,
+      move.moved(Mv.Move.edit{Sv.Defs.upserts(es)}, U32.inc(rev), U32.inc(rev), n, h, us, bs, ps, c, Sp.Book.upserted(b, Op.book(h)), kept, e, s,
         Equal.cong(List<&2, Inc.DefDelta>, Sp.Book(), x => Inc.Book.apply_deltas(Op.book(h), x), Sv.Defs.upserts(es), Sp.Book.takes(es), takes.is(es)))
     case None{}:
       same.moved(Sv.Reply.no_book{}, rev, n, h, us, bs, ps, c, kept, e, s, {==})
@@ -119,7 +119,7 @@ def compiled.goes(c: En.Compiled, +ps: P.Patches(), +rev: U32, +cl: P.Pieces(), 
 def compiled.moved(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ps: P.Patches(), +rev: U32, +cl: P.Pieces(), +w: P.Pieces(), +e: {Is.Host.patches(ps, cl) == w : P.Pieces()}, g: C.Goes(Sv.Server.compiled(c, ps, rev), Behind(ps, c), cl), good: Lc.Good(c, n, h, Op.book(h), w)) ->
   Moved(Sv.Server.compiled(c, ps, rev), cl, n, Op.book(h)):
   match c:
-    case En.Compiled{+qs, +st, +ok}:
+    case En.Compiled{+qs, +st, _}:
       (_, x0) = good
       (+g2, x1) = x0
       (+us, x2) = x1
@@ -139,7 +139,7 @@ def good.module(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +w: P.Pieces(), good:
   match c:
     case En.Compiled{+qs, +st, +ok}:
       (a, _) = good
-      %{{==} : {qs == Eg.Patches.of(En.Compiled{qs, st, ok}) : P.Patches()}} : {Is.Host.join(Is.Host.patches(_, w)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
+      %{{==} : {qs == Eg.Patches.of(c) : P.Patches()}} : {Is.Host.join(Is.Host.patches(_, w)) == Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)) : Sp.Bytes()}
       as.bytes(Is.Host.join(Is.Host.patches(qs, w)), Bui.Book.build(Op.Seed.runtime(n), Op.Seed.fuel(n), Op.book(h)), a)
 
 # and with those that wait too. p: that module, which Bend must not evaluate

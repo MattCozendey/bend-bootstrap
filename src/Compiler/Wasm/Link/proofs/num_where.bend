@@ -109,7 +109,7 @@ def slots.app(ss: Re.Slots(), ts: Re.Slots(), +i: U32, +r: Rest(), +z: Lk.Func) 
     case Con{_, _} Nil{}:
       Equal.sym(Re.Where(), E.First(U32, Me.Last(r, z), None{}), Me.Last(r, z), E.or.none(U32, Me.Last(r, z)))
     case Nil{} Con{+t, +more}:
-      slots.app.if(False{}, t, i, Lk.Slots.puts(Nil{}, more, U32.inc(i), r), Re.Puts(Nil{}, more, U32.inc(i)), r, z, slots.app(Nil{}, more, U32.inc(i), r, z))
+      slots.app.if(False{}, t, i, Lk.Slots.puts(ss, more, U32.inc(i), r), Re.Puts(ss, more, U32.inc(i)), r, z, slots.app(ss, more, U32.inc(i), r, z))
     case Con{+s, +rest} Con{+t, +more}:
       slots.app.if(Lk.Slot.is_same(s, t), t, i, Lk.Slots.puts(rest, more, U32.inc(i), r), Re.Puts(rest, more, U32.inc(i)), r, z, slots.app(rest, more, U32.inc(i), r, z))
 

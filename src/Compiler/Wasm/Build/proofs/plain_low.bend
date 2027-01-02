@@ -36,7 +36,7 @@ def Words(f: Nt.Fun) -> Nat:
 def put.type(f: Nt.Fun) -> {Type.of(Em.Fun.put(f)) == Em.Type.words(Words(f)) : U32}:
   match f:
     case Nt.Fun{+f0, +n, +c}:
-      %Equal.sym(Em.Body, Em.Fun.put(Nt.Fun{f0, n, c}), Bo.Shape(Bo.IsLoop(f0, n, c), Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : {Type.of(_) == Em.Type.words(n) : U32}
+      %Equal.sym(Em.Body, Em.Fun.put(f), Bo.Shape(Bo.IsLoop(f0, n, c), Em.Ins.seen(c, U32.from_nat(n), Em.Seen{0, False{}}), f0, n, U32.from_nat(n), c), Bo.shape(f0, n, c)) : {Type.of(_) == Em.Type.words(n) : U32}
       {==}
 
 def gen.words(g: Sl.Gen, -f: Nt.Fn, +n: Nat) -> {Words(Sl.Gen.fun(g, f, n)) == n : Nat}:
@@ -146,14 +146,14 @@ def dead.low(d: Bool) -> Low(Em.Type.words(Sl.Fun.words(d))):
 def block.words(b: Fl.Block, h: {B.Block.is_bare(b) == True{} : Bool}) -> Low(Em.Type.words(Words(Sl.Block.fun(b)))):
   match b:
     case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
-      two.words(1n+n, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.run{}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n), run.low(n, K.and.l(Nat.is_le(n, 39n), B.Code.is_bare(c), h)))
+      two.words(1n+n, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), f, 1n+n), run.low(n, K.and.l(Nat.is_le(n, 39n), B.Code.is_bare(c), h)))
     case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
       +m = Sl.Fun.words(d)
-      two.words(m, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.fun{d}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m), f, m), dead.low(d))
+      two.words(m, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{1n}, 0n, 1n)), Nt.Exp.loc{2n}, m), f, m), dead.low(d))
     case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
-      two.words(2n, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.exp{}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.loads(n, 0n, 1n)), Nt.Exp.loc{1n}, 2n), f, 2n), {==})
+      two.words(2n, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.loads(n, 0n, 1n)), Nt.Exp.loc{1n}, 2n), f, 2n), {==})
     case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
-      two.words(2n, Words(Sl.Block.fun(Fl.Block{f, Fl.Way.frame{}, n, c})), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n), {==})
+      two.words(2n, Words(Sl.Block.fun(b)), gen.words(Sl.Code.gen(c, Sl.Env.of(Sl.Held.env(n, Nt.Exp.loc{0n}, 1n, 2n)), Nt.Exp.load{Nt.Exp.loc{1n}, 1n}, 2n), f, 2n), {==})
 
 def body.low(b: Em.Body, +rest: List<&2, Em.Body>, h: Low(Type.of(b)), g: {So.Funs.low(rest, 32768) == True{} : Bool}) -> {So.Funs.low(Con{b, rest}, 32768) == True{} : Bool}:
   match b:
@@ -202,7 +202,7 @@ def of.low(+h: Nt.Home, +all: List<&2, Fl.Block>, b: Fl.Block, g: {B.Block.is_ba
   match b:
     case Fl.Block{+f, +w, +n, +c}:
       +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
-      made.low(Sl.Walk.is(t, h, all, Fl.Block{f, w, n, c}), t, h, all, Fl.Block{f, w, n, c}, {==}, g)
+      made.low(Sl.Walk.is(t, h, all, b), t, h, all, b, {==}, g)
 
 def put.low(+f: Nt.Fun, h: Low(Em.Type.words(Words(f)))) -> Low(Type.of(Em.Fun.put(f))):
   %Equal.sym(U32, Type.of(Em.Fun.put(f)), Em.Type.words(Words(f)), put.type(f)) : Low(_)

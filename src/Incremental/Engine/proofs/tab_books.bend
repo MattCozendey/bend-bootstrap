@@ -36,7 +36,7 @@ def remove.con(b: Bool, c: Bool, +d: Bk.Def, +ds: List<&2, Bk.Def>, +j: List<&2,
   match b c:
     case True{} True{}:
       K.ft({Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Inc.Book.remove(ds, j))) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, ds})) : Maybe<&2, Bk.Def>},
-        Equal.trans(Bool, True{}, Sd.Name.is_eq(Bd.Def.name(d), k), False{}, Equal.sym(Bool, Sd.Name.is_eq(Bd.Def.name(d), k), True{}, f),
+        Equal.trans(Bool, b, Sd.Name.is_eq(Bd.Def.name(d), k), False{}, Equal.sym(Bool, Sd.Name.is_eq(Bd.Def.name(d), k), b, f),
           (%Equal.sym(List<&2, Word(8n)>, Bd.Def.name(d), j, Np.name.eq(Bd.Def.name(d), j, e)) : {Sd.Name.is_eq(_, k) == False{} : Bool}; n : {Sd.Name.is_eq(Bd.Def.name(d), k) == False{} : Bool})))
     case True{} False{}:
       Equal.trans(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Inc.Book.remove(ds, j))), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, ds})), ih,
@@ -56,7 +56,7 @@ def remove.other(ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +k: List<&2, Word
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      %Equal.sym(List<&2, Word(8n)>, Inc.Def.name(d), Bd.Def.name(d), name.same(d)) : {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Inc.Book.remove.if(Sd.Name.is_eq(_, j), d, Inc.Book.remove(rest, j)))) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})) : Maybe<&2, Bk.Def>}
+      %Equal.sym(List<&2, Word(8n)>, Inc.Def.name(d), Bd.Def.name(d), name.same(d)) : {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Inc.Book.remove.if(Sd.Name.is_eq(_, j), d, Inc.Book.remove(rest, j)))) == Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) : Maybe<&2, Bk.Def>}
       remove.con(Sd.Name.is_eq(Bd.Def.name(d), j), Sd.Name.is_eq(Bd.Def.name(d), k), d, rest, j, k, {==}, {==}, n, remove.other(rest, j, k, n))
 
 def remove.here.if(b: Bool, +d: Bk.Def, +ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(Bd.Def.name(d), j) == b : Bool}, ih: {Nm.Trie.get(Bk.Def, j, Bd.Defs.of(Inc.Book.remove(ds, j))) == None{} : Maybe<&2, Bk.Def>}) ->
@@ -125,7 +125,7 @@ def book.ok(h: Op.Ops(), +n: Op.Seed, +k: List<&2, Word(8n)>) -> {Ag.Def.at(Op.r
   match h:
     case Nil{}:
       {==}
-    case Con{Op.Op.move{Mv.Move.load{+ds}}, +rest}:
+    case Con{Op.Op.move{Mv.Move.load{_}}, _}:
       {==}
     case Con{Op.Op.move{Mv.Move.edit{+es}}, +rest}:
       edits.same(es, Eg.Engine.defs(Op.run(rest, n)), Op.book(rest), k, book.ok(rest, n, k))
@@ -143,7 +143,7 @@ def got.core(d: Maybe<Bk.Def>) -> Maybe<&2, Bk.Def>:
     case Some{d0}:
       Some{Bd.Def.core(d0)}
     case None{}:
-      None{}
+      d
 
 def got.if(b: Bool, +d: Bk.Def, +rest: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +e: {Sd.Name.is_eq(Bd.Def.name(d), k) == b : Bool}, ih: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)) == got.core(El.Book.get(rest, k)) : Maybe<&2, Bk.Def>}) ->
   {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{d, rest})) == got.core(El.Book.get.if(b, d, El.Book.get(rest, k))) : Maybe<&2, Bk.Def>}:
@@ -175,7 +175,7 @@ def none.get(ds: List<&2, Bk.Def>, +ks: List<&2, List<&2, Word(8n)>>, +k: List<&
     case Nil{}:
       {==}
     case Con{Bk.Def{+j, +t, +v, +b}, +rest}:
-      Equal.trans(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(Con{Bk.Def{j, t, v, b}, rest})), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), None{}, get.con.other(Bk.Def{j, t, v, b}, rest, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)),
+      Equal.trans(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(rest)), None{}, get.con.other(Bk.Def{j, t, v, b}, rest, k, St.or.no.l(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)),
         none.get(rest, ks, k, St.or.no.r(Sd.Name.is_eq(j, k), Eg.Names.has(Sp.Book.names(rest, ks), k), o)))
 
 def agree.if(b: Bool, +j: List<&2, Word(8n)>, +rest: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +es: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, e: {Sd.Name.is_eq(j, k) == b : Bool}, i: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool}, a: Sp.Books.agree(Con{j, rest}, ds, es),

@@ -76,7 +76,7 @@ def if_old(b: Bool, c: Bool, +j: Name(), +k: Name(), +r: Name(), +i: Name(), +by
       %Np.name.eq(r, k, ec) : Has(U.Users.get(r, Nm.Trie.set(Names(), _, Some{Con{j, U.Users.get(_, by)}}, by)), i)
       %Equal.sym(Names(), U.Users.get(r, Nm.Trie.set(Names(), r, Some{Con{j, U.Users.get(r, by)}}, by)), Con{j, U.Users.get(r, by)},
         found_get(Nm.Trie.set(Names(), r, Some{Con{j, U.Users.get(r, by)}}, by), r, Con{j, U.Users.get(r, by)}, Np.get.same(Names(), r, Some{Con{j, U.Users.get(r, by)}}, by))) : Has(_, i)
-      %Equal.sym(Bool, Th.Names.has(U.Users.get(r, by), i), True{}, h) : {Bool.or(Sd.Name.is_eq(j, i), _) == True{} : Bool}
+      %Equal.sym(Bool, Th.Names.has(U.Users.get(r, by), i), c, h) : {Bool.or(Sd.Name.is_eq(j, i), _) == c : Bool}
       K.or.t(Sd.Name.is_eq(j, i))
     case False{} False{}:
       %Equal.sym(Maybe<&2, Names()>, Nm.Trie.get(Names(), r, Nm.Trie.set(Names(), k, Some{Con{j, U.Users.get(k, by)}}, by)), Nm.Trie.get(Names(), r, by), Np.get.other(Names(), r, k, Some{Con{j, U.Users.get(k, by)}}, by, ec)) : Has(Y.Refs.list(_), i)
@@ -162,7 +162,7 @@ def with_if(b: Bool, +ks: Names(), +refs: Index(), +old: Names(), +by0: Index(),
     case True{}:
       add_new(ks, False{}, refs, j, r, by0, eb, hr)
     case False{}:
-      add_old(ks, False{}, refs, r, j, by0, go((%eo({==}) : Has(_, r); hr)))
+      add_old(ks, b, refs, r, j, by0, go((%eo({==}) : Has(_, r); hr)))
 
 def pick_no(-b: Bool, -x: Re.Found(), -y: Re.Found(), h: {b == False{} : Bool}) -> {Sf.Pick(b, x, y) == y : Re.Found()}:
   %Equal.sym(Bool, b, False{}, h) : {Sf.Pick(_, x, y) == y : Re.Found()}
@@ -190,16 +190,16 @@ def full_at(m: Maybe<&2, Index()>, +t: Sh.Tree, +at: Sf.Ats(), +ix: Y.Index, +cs
       none_some(Has(U.Users.get(r, by), j), by, e)
     case Some{+b0}:
       +ks = Sf.Fresh(cs, new)
-      +x2 = Sh.Shelf.x(Sh.Shelf.with(Sh.Shelf{t, at, ix, Some{b0}}, cs, new))
+      +x2 = Sh.Shelf.x(Sh.Shelf.with(Sh.Shelf{t, at, ix, m}, cs, new))
       %by_with(b0, ks, x2, by, e) : Has(U.Users.get(r, _), j)
       with_if(Th.Names.has(ks, j), ks, Re.Ix.refs(x2), Refs(Re.Ix.refs(ix), j), b0, j, r, {==}, hr, eo, y => go(b0, {==}, y))
 
 def full_with(+x0: Sh.Shelf, +ds0: Defs(), +cs: Sf.Choices(), +new: Sf.News(), +h: Sf.Ok<x0, ds0>, +by: Index(), +j: Name(), +r: Name(), e: {By(Sh.Shelf.with(x0, cs, new)) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Rf(Sh.Shelf.with(x0, cs, new)), j), r),
   go: @+b0: Index() -> {By(x0) == Some{b0} : Maybe<&2, Index()>} -> Has(Refs(Rf(x0), j), r) -> Has(U.Users.get(r, b0), j)) -> Has(U.Users.get(r, by), j):
   match h:
-    case Sf.Ok{+t, +at, +ix, +m, +e0, ed, +inv}:
+    case Sf.Ok{+t, +at, +ix, +m, +e0, _, +inv}:
       full_at(m, t, at, ix, cs, new, by, j, r, (%e0 : {By(Sh.Shelf.with(_, cs, new)) == Some{by} : Maybe<&2, Index()>}; e), (%e0 : Has(Refs(Rf(Sh.Shelf.with(_, cs, new)), j), r); hr),
-        y => (%e0 : {Refs(Rf(Sh.Shelf.with(_, cs, new)), j) == Refs(Rf(_), j) : Names()}; as_before(x0, ds0, cs, new, Sf.Ok{t, at, ix, m, e0, ed, inv}, j, y)),
+        y => (%e0 : {Refs(Rf(Sh.Shelf.with(_, cs, new)), j) == Refs(Rf(_), j) : Names()}; as_before(x0, ds0, cs, new, h, j, y)),
         +b0 => y => z => go(b0, (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : {By(_) == Some{b0} : Maybe<&2, Index()>}; y), (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : Has(Refs(Rf(_), j), r); z)))
 
 # after the first edit asked for the index
@@ -213,7 +213,7 @@ def spec_there(m: Re.Found(), +ds: Defs(), +j: Name(), -r: Name(), em: {Re.Spec(
 def users_at(m: Maybe<&2, Index()>, ix: Y.Index, +ns: Names(), +by: Index(), +j: Name(), +r: Name(), e: {Sh.Users.of(m, ix, u => ns) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Re.Ix.refs(ix), j), r), hj: Has(ns, j),
   go: @+b0: Index() -> {m == Some{b0} : Maybe<&2, Index()>} -> Has(Refs(Re.Ix.refs(ix), j), r) -> Has(U.Users.get(r, b0), j)) -> Has(U.Users.get(r, by), j):
   match m ix:
-    case Some{+b0} +ix:
+    case Some{_} +ix:
       go(by, e, hr)
     case None{} Y.Index{+refs, _}:
       %Equal.cong(Maybe<&2, Index()>, Index(), m => Maybe.default(&2, Index(), m, Nm.Trie.empty{}), Some{U.Users.add(True{}, ns, refs, Nm.Trie.empty{})}, Some{by}, e) : Has(U.Users.get(r, _), j)
@@ -229,7 +229,7 @@ def full_users(-x0: Sh.Shelf, +ds: Defs(), +h: Sf.Ok<x0, ds>, +by: Index(), +j: 
 # after a def went
 def by_less(x: Sh.Shelf, -n: Name()) -> {By(Sh.Shelf.less(x, n)) == By(x) : Maybe<&2, Index()>}:
   match x:
-    case Sh.Shelf{t, at, Y.Index{refs, m}, by}:
+    case Sh.Shelf{_, _, Y.Index{_, _}, _}:
       {==}
 
 def cut_has(b: Bool, -m: Re.Found(), +r: Name(), h: Has(Y.Refs.list(Sf.Cut(b, m)), r)) -> Has(Y.Refs.list(m), r):
@@ -265,11 +265,11 @@ def end_shelf(+t: Sh.Tree, +at: Sf.Ats(), +ix: Y.Index, +m: Maybe<&2, Index()>, 
 def full_end(+x0: Sh.Shelf, +ds0: Defs(), +d: Bk.Def, +h: Sf.Ok<x0, ds0>, +by: Index(), +j: Name(), +r: Name(), e: {By(Sh.Shelf.end(x0, d)) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Rf(Sh.Shelf.end(x0, d)), j), r),
   go: @+b0: Index() -> {By(x0) == Some{b0} : Maybe<&2, Index()>} -> Has(Refs(Rf(x0), j), r) -> Has(U.Users.get(r, b0), j)) -> Has(U.Users.get(r, by), j):
   match h:
-    case Sf.Ok{+t, +at, +ix, +m, +e0, ed, +inv}:
+    case Sf.Ok{+t, +at, +ix, +m, +e0, _, +inv}:
       +es = end_shelf(t, at, ix, m, d)
       end_at(m, Tr.Et(Sh.Tree.end(t, d)), Sf.EndAt(t, d, at), ix, [Sh.Def.name(d)], by, j, r, (%es : {By(_) == Some{by} : Maybe<&2, Index()>}; %e0 : {By(Sh.Shelf.end(_, d)) == Some{by} : Maybe<&2, Index()>}; e),
         (%es : Has(Refs(Rf(_), j), r); %e0 : Has(Refs(Rf(Sh.Shelf.end(_, d)), j), r); hr),
-        y => (%es : {Refs(Rf(_), j) == Refs(Re.Ix.refs(ix), j) : Names()}; %e0 : {Refs(Rf(Sh.Shelf.end(_, d)), j) == Refs(Rf(_), j) : Names()}; end_as_before(x0, ds0, d, Sf.Ok{t, at, ix, m, e0, ed, inv}, j, y)),
+        y => (%es : {Refs(Rf(_), j) == Refs(Re.Ix.refs(ix), j) : Names()}; %e0 : {Refs(Rf(Sh.Shelf.end(_, d)), j) == Refs(Rf(_), j) : Names()}; end_as_before(x0, ds0, d, h, j, y)),
         +b0 => y => z => go(b0, (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : {By(_) == Some{b0} : Maybe<&2, Index()>}; y), (%Equal.sym(Sh.Shelf, x0, Sh.Shelf{t, at, ix, m}, e0) : Has(Refs(Rf(_), j), r); z)))
 
 def full_go(-x: Sh.Shelf, -ds0a: Defs(), p: Sp.Shelf.For<x, ds0a>, +ds: Defs(), +ea: {ds == ds0a : Defs()}, +by: Index(), +j: Name(), +r: Name(), e: {By(x) == Some{by} : Maybe<&2, Index()>}, hr: Has(Refs(Rf(x), j), r)) -> Has(U.Users.get(r, by), j):
@@ -337,7 +337,7 @@ def step_ok(a: Bool, b: Bool, c: Bool, d: Bool, x: Bool, x2: Bool, old: {Imp(b, 
     case False{} True{} False{} False{} True{} False{}:
       keep
     case False{} True{} False{} False{} False{} _:
-      K.ff({Imp(True{}, Bool.or(Bool.or(False{}, False{}), x2)) == True{} : Bool}, old)
+      K.ff({Imp(b, Bool.or(Bool.or(a, a), x2)) == b : Bool}, old)
     case True{} True{} True{} _ _ _:
       {==}
     case True{} True{} False{} True{} _ _:
@@ -347,7 +347,7 @@ def step_ok(a: Bool, b: Bool, c: Bool, d: Bool, x: Bool, x2: Bool, old: {Imp(b, 
     case True{} True{} False{} False{} True{} False{}:
       keep
     case True{} True{} False{} False{} False{} _:
-      K.ff({Imp(True{}, Bool.or(Bool.or(False{}, False{}), x2)) == True{} : Bool}, old)
+      K.ff({Imp(a, Bool.or(Bool.or(c, c), x2)) == a : Bool}, old)
 
 def Near(js: Names(), +k: Name(), +refs: Index(), more: Names()) -> Names():
   U.Users.near(js, k, refs, more)
@@ -355,7 +355,7 @@ def Near(js: Names(), +k: Name(), +refs: Index(), more: Names()) -> Names():
 def near_if(b: Bool, +i: Name(), +j: Name(), +rest: Names(), h: Has(rest, j)) -> Has(U.Near.if(b, i, rest), j):
   match b:
     case True{}:
-      %Equal.sym(Bool, Th.Names.has(rest, j), True{}, h) : {Bool.or(Sd.Name.is_eq(i, j), _) == True{} : Bool}
+      %Equal.sym(Bool, Th.Names.has(rest, j), b, h) : {Bool.or(Sd.Name.is_eq(i, j), _) == b : Bool}
       K.or.t(Sd.Name.is_eq(i, j))
     case False{}:
       h
@@ -372,7 +372,7 @@ def near_new_if(b: Bool, +i: Name(), +j: Name(), +k: Name(), +refs: Index(), +re
   match b:
     case True{}:
       %Equal.sym(Name(), i, j, Np.name.eq(i, j, eb)) : Has(U.Near.if(Th.Names.has(Refs(refs, _), k), _, rest), j)
-      %Equal.sym(Bool, Th.Names.has(Refs(refs, j), k), True{}, hk) : Has(U.Near.if(_, j, rest), j)
+      %Equal.sym(Bool, Th.Names.has(Refs(refs, j), k), b, hk) : Has(U.Near.if(_, j, rest), j)
       has_head(j, rest)
     case False{}:
       near_if(Th.Names.has(Refs(refs, i), k), i, j, rest, go(h, hk))
@@ -392,8 +392,8 @@ def new_r(b: Bool, +k: Name(), +r: Name(), +j: Name(), +s: Nm.Trie<Bool>, +by: I
   {Bool.or(Y.Marks.has(r, s), Th.Names.has(Todo(b, k, by, refs, more), j)) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(k, r, e) : {Bool.or(Y.Marks.has(_, s), Th.Names.has(more, j)) == True{} : Bool}
-      %Equal.sym(Bool, Y.Marks.has(k, s), True{}, eb) : {Bool.or(_, Th.Names.has(more, j)) == True{} : Bool}
+      %Np.name.eq(k, r, e) : {Bool.or(Y.Marks.has(_, s), Th.Names.has(more, j)) == b : Bool}
+      %Equal.sym(Bool, Y.Marks.has(k, s), b, eb) : {Bool.or(_, Th.Names.has(more, j)) == b : Bool}
       {==}
     case False{}:
       %Equal.sym(Name(), k, r, Np.name.eq(k, r, e)) : {Bool.or(Y.Marks.has(r, s), Th.Names.has(Near(U.Users.get(_, by), _, refs, more), j)) == True{} : Bool}
@@ -419,10 +419,10 @@ def go_up(n: Nat, todo: Names(), +s: Nm.Trie<Bool>, +by: Index(), +refs: Index()
   h: {Rests(s, todo, j, r) == True{} : Bool}) -> {Rests(g, Nil{}, j, r) == True{} : Bool}:
   match n todo:
     case 0n Nil{}:
-      %some_is(s, g, e) : {Rests(_, Nil{}, j, r) == True{} : Bool}
+      %some_is(s, g, e) : {Rests(_, todo, j, r) == True{} : Bool}
       h
     case 1n+_ Nil{}:
-      %some_is(s, g, e) : {Rests(_, Nil{}, j, r) == True{} : Bool}
+      %some_is(s, g, e) : {Rests(_, todo, j, r) == True{} : Bool}
       h
     case 0n Con{_, _}:
       K.ff({Rests(g, Nil{}, j, r) == True{} : Bool}, Equal.cong(Maybe<&2, Nm.Trie<Bool>>, Bool, m => Maybe.is_some(&2, Nm.Trie<Bool>, m), None{}, Some{g}, e))
@@ -464,8 +464,8 @@ type Walk<-x: Sh.Shelf, -k: Name(), -g: Marks()> is Data:
 def walk_if(a: Maybe<&2, Marks()>, -t: Sh.Tree, -at: Sf.Ats(), -refs: Index(), +n: Nat, +by: Index(), -k: Name(), -g: Marks(), ea: {U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs) == a : Maybe<&2, Marks()>},
   e: {U.Gone.if(a, u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs)) == Some{g} : Maybe<&2, Marks()>}) -> Walk<Sh.Shelf{t, at, Y.Index{refs, n}, Some{by}}, k, g>:
   match a:
-    case Some{g2}:
-      Walk{n, by, {==}, Equal.trans(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), Some{g2}, Some{g}, ea, e)}
+    case Some{_}:
+      Walk{n, by, {==}, Equal.trans(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), a, Some{g}, ea, e)}
     case None{}:
       Walk{U.Users.weight(by), by, {==}, e}
 
@@ -473,8 +473,8 @@ def walk(x: Sh.Shelf, +k: Name(), -g: Marks(), e: {Sh.Shelf.gone(x, k) == Some{g
   match x:
     case Sh.Shelf{t, at, Y.Index{refs, +n}, Some{+by}}:
       walk_if(U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), t, at, refs, n, by, k, g, {==}, e)
-    case Sh.Shelf{t, at, Y.Index{refs, n}, None{}}:
-      K.ff(Walk<Sh.Shelf{t, at, Y.Index{refs, n}, None{}}, k, g>, Equal.cong(Maybe<&2, Marks()>, Bool, m => Maybe.is_some(&2, Marks(), m), None{}, Some{g}, e))
+    case Sh.Shelf{_, _, Y.Index{_, _}, None{}}:
+      K.ff(Walk<x, k, g>, Equal.cong(Maybe<&2, Marks()>, Bool, m => Maybe.is_some(&2, Marks(), m), None{}, Some{g}, e))
 
 def gone_n(-x: Sh.Shelf, +k: Name(), +g: Marks(), h: Walk<x, k, g>, +refs: Index(), er: {Rf(x) == refs : Index()}) -> Lf.In(g, k):
   match h:
@@ -619,7 +619,7 @@ def stays_go(xs: Defs(), +a: Defs(), +x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For
       Sp.And{stay_if(Y.Marks.has(k, g), x, ds, p, n, g, w, k, T, v, o, {==},
           (%Equal.sym(Re.Found(), Sf.At2(Sh.Shelf.x(x), k), Re.Spec(ds, k), Sf.serves(x, ds, p, k)) : O.In(Re.Ns(T, v), Y.Refs.list(_))
             %e : O.In(Re.Ns(T, v), Y.Refs.list(Re.Spec(_, k)))
-            spec_back(a, Con{Bk.Def{k, T, v, o}, rest}, k, Re.Ns(T, v), spec_own(k, T, v, o, rest)))),
+            spec_back(a, xs, k, Re.Ns(T, v), spec_own(k, T, v, o, rest)))),
         stays_go(rest, Con{Bk.Def{k, T, v, o}, a}, x, ds, p, n, g, w, e)}
 
 def stays_all(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +n: Name(), +g: Marks(), +w: Walk<x, n, g>) -> Stays(ds, g):

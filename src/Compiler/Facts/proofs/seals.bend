@@ -29,7 +29,7 @@ def less(b: Bool, +j: Tr.Name(), +k: Tr.Name(), +real: Nm.Trie<Bool>, h: {Bool.a
       %Np.name.eq(j, k, e) : No(_, Nm.Trie.set(Bool, j, None{}, real))
       Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, None{}, real)), None{}, Np.get.same(Bool, j, None{}, real))
     case False{}:
-      Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, None{}, real)), Y.Marks.has(k, real), False{},
+      Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, None{}, real)), Y.Marks.has(k, real), b,
         Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, None{}, real)), Nm.Trie.get(Bool, k, real),
           Np.get.other(Bool, k, j, None{}, real, Np.name.sym(j, k, e))), h)
 
@@ -56,7 +56,7 @@ def here(b: Bool, +rest: Tr.Names(), +ls: F.Links, +j: Tr.Name(), +k: Tr.Name(),
     case True{}:
       +ej = Np.name.eq(j, k, e)
       stays(rest, ls, k, Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real),
-        (%Equal.sym(Tr.Name(), j, k, ej) : No(k, Pick(F.Link.is_sealed(F.Links.get(_, ls)), _, real)); %Equal.sym(Bool, F.Link.is_sealed(F.Links.get(k, ls)), True{}, s) : No(k, Pick(_, k, real));
+        (%Equal.sym(Tr.Name(), j, k, ej) : No(k, Pick(F.Link.is_sealed(F.Links.get(_, ls)), _, real)); %Equal.sym(Bool, F.Link.is_sealed(F.Links.get(k, ls)), b, s) : No(k, Pick(_, k, real));
           Equal.cong(Maybe<&2, Bool>, Bool, m => Tr.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, k, None{}, real)), None{}, Np.get.same(Bool, k, None{}, real))))
     case False{}:
       go(Pick(F.Link.is_sealed(F.Links.get(j, ls)), j, real), h)
@@ -110,7 +110,7 @@ def index_tail(b: Bool, m: Maybe<&2, Nat>, -q: Nat, h: {Lv.Book.index.if(b, m) =
     case True{} +m:
       K.ft({m == Some{q} : Maybe<&2, Nat>}, Equal.cong(Maybe<&2, Nat>, Bool, x => is_later(x), Some{0n}, Some{1n+q}, h))
     case False{} None{}:
-      K.none.some(Nat, {None{} == Some{q} : Maybe<&2, Nat>}, 1n+q, h)
+      K.none.some(Nat, {m == Some{q} : Maybe<&2, Nat>}, 1n+q, h)
     case False{} Some{+i}:
       Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, x => less_one(x), Some{1n+i}, Some{1n+q}, h)
 
@@ -118,7 +118,7 @@ def index_tail(b: Bool, m: Maybe<&2, Nat>, -q: Nat, h: {Lv.Book.index.if(b, m) =
 def link(ds: Tr.Defs(), p: Nat, +k: Tr.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, h: {List.get(&2, Bk.Def, ds, p) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, +i: {Lv.Book.index(ds, k) == Some{p} : Maybe<&2, Nat>}) -> Links.at(ds, k, o):
   match ds p:
     case Nil{} p:
-      K.none.some(Bk.Def, Links.at(Nil{}, k, o), Bk.Def{k, T, v, o}, h)
+      K.none.some(Bk.Def, Links.at(ds, k, o), Bk.Def{k, T, v, o}, h)
     case Con{+d, +rest} 0n:
       %Equal.sym(Bk.Def, d, Bk.Def{k, T, v, o}, K.some.inj(Bk.Def, d, Bk.Def{k, T, v, o}, h)) : Links.at(Con{_, rest}, k, o)
       %Equal.sym(Maybe<&2, F.Link>, Nm.Trie.get(F.Link, k, F.Links.put(Con{Bk.Def{k, T, v, o}, rest}, Nm.Trie.empty{})), Some{F.Link.of(Bk.Def{k, T, v, o})},

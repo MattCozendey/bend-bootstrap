@@ -85,7 +85,7 @@ def spine.run(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +d: Bool, +a: Cd.Code,
     case Nil{}:
       (K.Sort.term{}, kx, (({==}, {==}, Unit{}), {==}))
     case Con{+e, +rest}:
-      (K.Sort.list{}, ka, spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, kd, C.E1(), {==}, {==}, Unit{}))
+      (K.Sort.list{}, ka, spine.call(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{}, kd, C.E1(), {==}, {==}, Unit{}))
 
 def call.run(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, +cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, +kd: List<&2, Cd.Def>,
   kf: K.Kd(cf, kd, C.E1(), K.Sort.term{}), ka: K.Kd(af, kd, C.E1(), K.Sort.list{}), +kx: K.Kd(x, kd, C.E1(), K.Sort.term{})) -> Ou.OutK(Nv.Call.run.out(dead, p, sf, cf, af, sx, x), kd, C.E1()):

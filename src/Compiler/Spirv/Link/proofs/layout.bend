@@ -255,7 +255,7 @@ def instrs.block.go(xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32>, 
     Bl.Block(xs, n, m, pc, U32.add(pc, at))):
   match xs h:
     case Nil{} h0:
-      ((%Equal.sym(U32, U32.add(pc, 0), pc, Bl.u32.add.zero(pc)) : De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, Nil{}), m, _); h0), Unit{})
+      ((%Equal.sym(U32, U32.add(pc, 0), pc, Bl.u32.add.zero(pc)) : De.Code(De.Link.words(List.reverse(&2, Cd.Word32, ks), n, xs), m, _); h0), Unit{})
     case Con{Cd.Instr{+o, +x, +y, +e, +d}, +rest} h0:
       +mx = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(mx))
@@ -314,9 +314,9 @@ def out.body.block(+cnt: U32, +top: Nat, +xs: List<&2, Cd.Instr>, +f: Nt.Fn, +ar
   match n hc:
     case Re.Nums{+ps, +ls} Tuple{ha, hrest}:
       +hrest2 = {(%ecnt :
-        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(_, 2n), Nil{}), Re.Nums{ps, ls}, Nil{}), m, U32.add(at_f, 1)); hrest) :
-        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), Re.Nums{ps, ls}, Nil{}), m, U32.add(at_f, 1))}
-      (ha, instrs.block(xs, Re.Nums{ps, ls}, m, U32.add(at_f, 1), hrest2))
+        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(_, 2n), Nil{}), n, Nil{}), m, U32.add(at_f, 1)); hrest) :
+        De.Code(De.Link.words(Cd.Instrs.words(xs, U32.shln(U32.from_nat(List.length(&2, Cd.Instr, xs)), 2n), Nil{}), n, Nil{}), m, U32.add(at_f, 1))}
+      (ha, instrs.block(xs, n, m, U32.add(at_f, 1), hrest2))
 
 # Bodies.link -> per-body De.Code at Places.of offsets
 # ----------------------------------------------------

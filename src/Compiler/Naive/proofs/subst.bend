@@ -125,7 +125,7 @@ def shift_zero(+t: Bk.Term, +c: Nat) -> {El.Term.shift(t, 0n, c) == t : Bk.Term}
   match t:
     case Bk.Term.Var{+i}:
       Equal.cong(Nat, Bk.Term, n => Bk.Term.Var{n}, El.Term.shift.at(Nat.is_lt(i, c), i, 0n), i, shift_zero.var(Nat.is_lt(i, c), i))
-    case Bk.Term.Ref{k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{z0, z1}:
       %shift_zero(z0, c) :
@@ -181,9 +181,9 @@ def shift_zero(+t: Bk.Term, +c: Nat) -> {El.Term.shift(t, 0n, c) == t : Bk.Term}
       %shift_zero(z0, c) :
         {Bk.Term.Prj{El.Term.shift(z0, 0n, c)} == Bk.Term.Prj{_} : Bk.Term}
       {==}
-    case Bk.Term.Enu{k}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{k, z0, z1}:
       %shift_zero(z0, c) :
@@ -260,7 +260,7 @@ def shsub(+u: Bk.Term, +x: Bk.Term, +c: Nat, +d: Nat) ->
   match u:
     case Bk.Term.Var{+i}:
       shsub.var(Nat.is_lt(i, c), x, c, d, i, {==})
-    case Bk.Term.Ref{k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{z0, z1}:
       %shsub(z0, x, c, d) :
@@ -316,9 +316,9 @@ def shsub(+u: Bk.Term, +x: Bk.Term, +c: Nat, +d: Nat) ->
       %shsub(z0, x, c, d) :
         {Bk.Term.Prj{El.Term.subst(El.Term.shift(z0, 1n+d, c), Con{x, Nil{}}, Nat.add(c, d))} == Bk.Term.Prj{_} : Bk.Term}
       {==}
-    case Bk.Term.Enu{k}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{k, z0, z1}:
       %shsub(z0, x, c, d) :
@@ -419,12 +419,12 @@ def sc.var(lt: Bool, +x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +i: Nat, +h: {
   {El.Term.subst(El.Term.lift(e, 1n+d, i), Con{x, Nil{}}, d) == El.Term.lift(Con{x, e}, d, i) : Bk.Term}:
   match lt:
     case True{}:
-      %Equal.sym(Bool, Nat.is_lt(i, 1n+d), True{}, h) :
+      %Equal.sym(Bool, Nat.is_lt(i, 1n+d), lt, h) :
         {El.Term.subst(El.Term.lift.at(_, i, El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n)), Con{x, Nil{}}, d) ==
           El.Term.lift(Con{x, e}, d, i) : Bk.Term}
       sc.lo(x, e, d, i, h)
     case False{}:
-      %Equal.sym(Bool, Nat.is_lt(i, 1n+d), False{}, h) :
+      %Equal.sym(Bool, Nat.is_lt(i, 1n+d), lt, h) :
         {El.Term.subst(El.Term.lift.at(_, i, El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n)), Con{x, Nil{}}, d) ==
           El.Term.lift(Con{x, e}, d, i) : Bk.Term}
       %Equal.sym(Bk.Term, El.Term.subst(El.Term.shift(El.Env.sub(e, Nat.sub(i, 1n+d)), 1n+d, 0n), Con{x, Nil{}}, d),
@@ -438,7 +438,7 @@ def sc(+t: Bk.Term, +x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) ->
   match t:
     case Bk.Term.Var{+i}:
       sc.var(Nat.is_lt(i, 1n+d), x, e, d, i, {==})
-    case Bk.Term.Ref{k}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{z0, z1}:
       %sc(z0, x, e, d) :
@@ -494,9 +494,9 @@ def sc(+t: Bk.Term, +x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) ->
       %sc(z0, x, e, d) :
         {Bk.Term.Prj{El.Term.subst(El.Term.subst(z0, e, 1n+d), Con{x, Nil{}}, d)} == Bk.Term.Prj{_} : Bk.Term}
       {==}
-    case Bk.Term.Enu{k}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{k}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{k, z0, z1}:
       %sc(z0, x, e, d) :

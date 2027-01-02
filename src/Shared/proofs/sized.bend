@@ -147,7 +147,7 @@ def shr.pad(q: Nat, p: Nat, x: Word(p), h: {Nat.is_le(p, q) == True{} : Bool}) -
     case 0n 0n WNil{}:
       {==}
     case 1n++q0 0n WNil{}:
-      %Equal.sym(Word(1n+q0), Word.shr.pad(q0, Word.zero(q0)), Word.zero(1n+q0), shr.zero(q0)) : {Sd.Word.resize(2n+q0, 1n, WCon{False{}, _}) == Word.shr.pad(0n, WNil{}) : Word(1n)}
+      %Equal.sym(Word(1n+q0), Word.shr.pad(q0, Word.zero(q0)), Word.zero(1n+q0), shr.zero(q0)) : {Sd.Word.resize(2n+q0, 1n, WCon{False{}, _}) == Word.shr.pad(0n, x) : Word(1n)}
       {==}
     case 0n 1n+(+p0) +x0:
       K.ff({Sd.Word.resize(1n, 2n+p0, Word.shr.pad(0n, Sd.Word.resize(1n+p0, 0n, x0))) == Word.shr.pad(1n+p0, x0) : Word(2n+p0)}, h)
@@ -162,7 +162,7 @@ def shr(m: Nat, n: Nat, x: Word(n), h: {Nat.is_le(n, m) == True{} : Bool}) -> {S
       {==}
     case 0n 1n+(+p) +x0:
       K.ff({Sd.Word.resize(0n, 1n+p, Word.shr(0n, Sd.Word.resize(1n+p, 0n, x0))) == Word.shr(1n+p, x0) : Word(1n+p)}, h)
-    case 1n++q 1n++p WCon{+a, +s}:
+    case 1n++q 1n++p WCon{_, +s}:
       shr.pad(q, p, s, h)
 
 # Sums
@@ -183,9 +183,9 @@ def adc(m: Nat, n: Nat, x: Word(m), y: Word(m), f: Bool, c: Bool, h: {Nat.is_le(
     case 0n 1n+(+p) +x0 +y0 +f0:
       K.ff({Sd.Word.resize(0n, 1n+p, Word.adc(0n, x0, y0, f0, c)) == Word.adc(1n+p, Sd.Word.resize(0n, 1n+p, x0), Sd.Word.resize(0n, 1n+p, y0), f0, c) : Word(1n+p)}, h)
     case 1n++q 1n++p WCon{+a, +s} WCon{+b, +t} False{}:
-      adc.con(q, p, s, t, Sd.Word.resize(q, p, s), Sd.Word.resize(q, p, t), False{}, Bool.full_add(a, b, c), +k => adc(q, p, s, t, False{}, k, h))
+      adc.con(q, p, s, t, Sd.Word.resize(q, p, s), Sd.Word.resize(q, p, t), f, Bool.full_add(a, b, c), +k => adc(q, p, s, t, f, k, h))
     case 1n++q 1n++p WCon{+a, +s} WCon{+b, +t} True{}:
-      adc.con(q, p, s, t, Sd.Word.resize(q, p, s), Sd.Word.resize(q, p, t), True{}, Bool.full_add(a, Bool.not(b), c), +k => adc(q, p, s, t, True{}, k, h))
+      adc.con(q, p, s, t, Sd.Word.resize(q, p, s), Sd.Word.resize(q, p, t), f, Bool.full_add(a, Bool.not(b), c), +k => adc(q, p, s, t, f, k, h))
 
 # Products
 # --------

@@ -33,7 +33,7 @@ def Added.t(a: Ob.Added) -> Tb.Tab():
 def is.some(m: Maybe<&2, Ob.Place>, +j: Tb.Key(), +t: Tb.Tab(), e: {Nm.Trie.get(Ob.Place, j, t) == m : Maybe<&2, Ob.Place>}) -> In(Added.t(Ob.Table.add.if(m, Nm.Name.hash(j), j, t)), j):
   match m:
     case Some{+p}:
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, t), Some{p}, e) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, t), m, e) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
       {==}
     case None{}:
       +q = Ob.Table.free(t, Nm.Name.hash(j))
@@ -49,7 +49,7 @@ def set.keep(b: Bool, +j: Tb.Key(), +t: Tb.Tab(), +q: Ob.Place, +k: Tb.Key(), e:
   match b:
     case True{}:
       %Equal.sym(Tb.Key(), k, j, Np.name.eq(k, j, e)) : In(Nm.Trie.set(Ob.Place, j, Some{q}, t), _)
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, j, Some{q}, t)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, j, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Some{q}, Np.get.same(Ob.Place, j, Some{q}, t)) : {Maybe.is_some(&2, Ob.Place, _) == b : Bool}
       {==}
     case False{}:
       %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, Nm.Trie.set(Ob.Place, j, Some{q}, t)), Nm.Trie.get(Ob.Place, k, t), Np.get.other(Ob.Place, k, j, Some{q}, t, e)) : {Maybe.is_some(&2, Ob.Place, _) == True{} : Bool}

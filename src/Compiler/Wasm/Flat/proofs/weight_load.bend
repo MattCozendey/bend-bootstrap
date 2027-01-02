@@ -37,8 +37,8 @@ def with.load(o: Ob.Out, +t: U32, +n: Nat, +z: Nat, +bs: List<&2, Ob.Body>) -> {
 def add.load(b: Em.Body, o: Ob.Obj) -> {Pla.Obj.load(Ob.Obj.add(b, o)) == Nat.add(7n+Sc.Fun.size(b), Pla.Obj.load(o)) : Nat}:
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
-      %Sc.fun.size(Em.Body{t, ls, xs}, tb) : {Pla.Obj.load(Ob.Obj.add(Em.Body{t, ls, xs}, Ob.Obj{n, z, bs, tb})) == Nat.add(7n+_, Pla.Bodies.load(bs)) : Nat}
-      with.load(Sc.Fun.out(Em.Body{t, ls, xs}, tb), t, n, z, bs)
+      %Sc.fun.size(b, tb) : {Pla.Obj.load(Ob.Obj.add(b, o)) == Nat.add(7n+_, Pla.Bodies.load(bs)) : Nat}
+      with.load(Sc.Fun.out(b, tb), t, n, z, bs)
 
 def funs.load(bs: List<&2, Fl.Block>, +o: Ob.Obj) -> {Pla.Obj.load(Ob.Obj.funs(Sl.Blocks.each(bs), o)) == Nat.add(Sum(bs), Pla.Obj.load(o)) : Nat}:
   match bs:
@@ -158,95 +158,95 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
     case Nil{}:
       {==}
     case Con{Em.Instr.get{+i}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(i), _) == Sc.Code.size(Con{Em.Instr.get{i}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(i), _) == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.op{+x0}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+_ == Sc.Code.size(Con{Em.Instr.op{x0}, rest}) : Nat}
+    case Con{Em.Instr.op{_}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.i64{+hi, +lo}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Room(hi, lo), _) == Sc.Code.size(Con{Em.Instr.i64{hi, lo}, rest}) : Nat}
-      %Equal.sym(Nat, Room(hi, lo), Sc.Sleb.room(10n, hi, lo), room(hi, lo)) : {1n+Nat.add(_, Sc.Code.size(rest)) == Sc.Code.size(Con{Em.Instr.i64{hi, lo}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Room(hi, lo), _) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Room(hi, lo), Sc.Sleb.room(10n, hi, lo), room(hi, lo)) : {1n+Nat.add(_, Sc.Code.size(rest)) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.load{+a}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Lk.Uleb.room(a), _) == Sc.Code.size(Con{Em.Instr.load{a}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Lk.Uleb.room(a), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.set{+i}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(i), _) == Sc.Code.size(Con{Em.Instr.set{i}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(i), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.tee{+i}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(i), _) == Sc.Code.size(Con{Em.Instr.tee{i}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(i), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.store{+a}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Lk.Uleb.room(a), _) == Sc.Code.size(Con{Em.Instr.store{a}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Lk.Uleb.room(a), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.if{+a, +b}, +rest}:
-      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Nat.add(Quick(b), 1n+Quick(rest))) == Sc.Code.size(Con{Em.Instr.if{a, b}, rest}) : Nat}
-      %Equal.sym(Nat, Quick(b), Sc.Code.size(b), quick(b)) : {2n+Nat.add(Sc.Code.size(a), 1n+Nat.add(_, 1n+Quick(rest))) == Sc.Code.size(Con{Em.Instr.if{a, b}, rest}) : Nat}
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+Nat.add(Sc.Code.size(b), 1n+_)) == Sc.Code.size(Con{Em.Instr.if{a, b}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Nat.add(Quick(b), 1n+Quick(rest))) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Quick(b), Sc.Code.size(b), quick(b)) : {2n+Nat.add(Sc.Code.size(a), 1n+Nat.add(_, 1n+Quick(rest))) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+Nat.add(Sc.Code.size(b), 1n+_)) == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.ctor{+x0, +x1, +x2}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {11n+_ == Sc.Code.size(Con{Em.Instr.ctor{x0, x1, x2}, rest}) : Nat}
+    case Con{Em.Instr.ctor{_, _, _}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {11n+_ == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.kind{+x0}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+_ == Sc.Code.size(Con{Em.Instr.kind{x0}, rest}) : Nat}
+    case Con{Em.Instr.kind{_}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+_ == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.reg{+x0}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(Con{Em.Instr.reg{x0}, rest}) : Nat}
+    case Con{Em.Instr.reg{_}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.reg_set{+x0}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(Con{Em.Instr.reg_set{x0}, rest}) : Nat}
+    case Con{Em.Instr.reg_set{_}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.ref{+hi, +x1, +x2, +x3}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+Nat.add(Sc.High.size(hi), _) == Sc.Code.size(Con{Em.Instr.ref{hi, x1, x2, x3}, rest}) : Nat}
+    case Con{Em.Instr.ref{+hi, _, _, _}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+Nat.add(Sc.High.size(hi), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.call{+u}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(u), _) == Sc.Code.size(Con{Em.Instr.call{u}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(u), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.br{+u}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(u), _) == Sc.Code.size(Con{Em.Instr.br{u}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(u), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.jump{+f}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Sc.Fn.size(f), _) == Sc.Code.size(Con{Em.Instr.jump{f}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Sc.Fn.size(f), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.goto{+y}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(y), 1n+_) == Sc.Code.size(Con{Em.Instr.goto{y}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Lk.Uleb.room(y), 1n+_) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.mask{+m}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Sc.Mask.size(m), _) == Sc.Code.size(Con{Em.Instr.mask{m}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Sc.Mask.size(m), _) == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.i32{+x0}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(Con{Em.Instr.i32{x0}, rest}) : Nat}
+    case Con{Em.Instr.i32{_}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(xs) : Nat}
       {==}
-    case Con{Em.Instr.lab{+x0}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+Nat.add(Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), _) == Sc.Code.size(Con{Em.Instr.lab{x0}, rest}) : Nat}
+    case Con{Em.Instr.lab{_}, +rest}:
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+Nat.add(Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.when{+a}, +rest}:
-      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(Con{Em.Instr.when{a}, rest}) : Nat}
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+_) == Sc.Code.size(Con{Em.Instr.when{a}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+_) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.loop{+a}, +rest}:
-      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(Con{Em.Instr.loop{a}, rest}) : Nat}
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+_) == Sc.Code.size(Con{Em.Instr.loop{a}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Sc.Code.size(a), 1n+_) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.load8{}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {3n+_ == Sc.Code.size(Con{Em.Instr.load8{}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {3n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.store8{}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {3n+_ == Sc.Code.size(Con{Em.Instr.store8{}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {3n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.grow{}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(Con{Em.Instr.grow{}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.flat_load{}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {4n+_ == Sc.Code.size(Con{Em.Instr.flat_load{}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {4n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.flat_store{}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {4n+_ == Sc.Code.size(Con{Em.Instr.flat_store{}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {4n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.flo{+o, +t}, +rest}:
       Equal.cong(Nat, Nat, n => Nat.add(Sc.Flo.size(Fo.Flo.code(o), t), n), Quick(rest), Sc.Code.size(rest), quick(rest))
     case Con{Em.Instr.flat_grow{}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(Con{Em.Instr.flat_grow{}, rest}) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(xs) : Nat}
       {==}
 
 def Body.quick(b: Em.Body) -> Nat:

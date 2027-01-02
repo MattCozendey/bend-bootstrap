@@ -30,29 +30,29 @@ def after(n: Nat, ds: Defs()) -> Defs():
     case 0n ds:
       ds
     case 1n+_ Nil{}:
-      Nil{}
+      ds
     case 1n+m Con{_, rest}:
       after(m, rest)
 
 def after_succ(n: Nat, ds: Defs(), +d: Bk.Def, +rest: Defs(), h: {after(n, ds) == Con{d, rest} : Defs()}) -> {after(1n+n, ds) == rest : Defs()}:
   match n ds:
     case 0n Nil{}:
-      K.ff({after(1n, Nil{}) == rest : Defs()}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), Nil{}, Con{d, rest}, h))
+      K.ff({after(1n, ds) == rest : Defs()}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), ds, Con{d, rest}, h))
     case 0n Con{x, xs}:
       Equal.cong(Defs(), Defs(), ys => after(1n, ys), Con{x, xs}, Con{d, rest}, h)
     case 1n+m Nil{}:
-      K.ff({after(2n+m, Nil{}) == rest : Defs()}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), Nil{}, Con{d, rest}, h))
+      K.ff({after(2n+m, ds) == rest : Defs()}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), ds, Con{d, rest}, h))
     case 1n+m Con{_, xs}:
       after_succ(m, xs, d, rest, h)
 
 def after_get(n: Nat, ds: Defs(), +d: Bk.Def, +rest: Defs(), h: {after(n, ds) == Con{d, rest} : Defs()}) -> {List.get(&2, Bk.Def, ds, n) == Some{d} : Maybe<&2, Bk.Def>}:
   match n ds:
     case 0n Nil{}:
-      K.ff({List.get(&2, Bk.Def, Nil{}, 0n) == Some{d} : Maybe<&2, Bk.Def>}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), Nil{}, Con{d, rest}, h))
+      K.ff({List.get(&2, Bk.Def, ds, 0n) == Some{d} : Maybe<&2, Bk.Def>}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), ds, Con{d, rest}, h))
     case 0n Con{x, xs}:
       Equal.cong(Defs(), Maybe<&2, Bk.Def>, ys => List.get(&2, Bk.Def, ys, 0n), Con{x, xs}, Con{d, rest}, h)
     case 1n+m Nil{}:
-      K.ff({List.get(&2, Bk.Def, Nil{}, 1n+m) == Some{d} : Maybe<&2, Bk.Def>}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), Nil{}, Con{d, rest}, h))
+      K.ff({List.get(&2, Bk.Def, ds, 1n+m) == Some{d} : Maybe<&2, Bk.Def>}, Equal.cong(Defs(), Bool, xs => Nat.is_gt(List.length(&2, Bk.Def, xs), 0n), ds, Con{d, rest}, h))
     case 1n+m Con{_, xs}:
       after_get(m, xs, d, rest, h)
 
@@ -126,10 +126,10 @@ def Heard.Ok(-ds: Defs(), -old: Nm.Trie<Bool>, x: V.Heard) -> Data:
 
 def judged_more(-ds: Defs(), -old: Nm.Trie<Bool>, +w: V.Why, +why: List<&2, V.Why>, -j: Nat, x: Judged<ds, old, why, j>) -> Judged<ds, old, Con{w, why}, j>:
   match w x:
-    case _ Judged.one{f}:
-      Judged.one{f}
-    case _ Judged.held{d, get, h}:
-      Judged.held{d, get, h}
+    case _ Judged.one{_}:
+      x
+    case _ Judged.held{_, _, _}:
+      x
     case V.Why{_, +n, _} Judged.no{+d, get, h}:
       Judged.no{d, get, (%Equal.sym(Bool, Whys.has(why, L.Def.name(d)), True{}, h) : {Bool.or(Sd.Name.is_eq(n, L.Def.name(d)), _) == True{} : Bool}; K.or.t(Sd.Name.is_eq(n, L.Def.name(d))))}
 
@@ -162,7 +162,7 @@ def clean_next(clean: Bool, fits: Bool, one: Bool, +ds: Defs(), -old: Nm.Trie<Bo
       Sp.And{judged_one(old, why, ds, from, d, b, after_get(from, ds, d, rest, er), ef, eo, said), h}
     case True{} True{} False{}:
       Sp.And{
-        Judged.no{d, after_get(from, ds, d, rest, er), (%Equal.sym(Bool, Sd.Name.is_eq(L.Def.name(d), L.Def.name(d)), True{}, Np.name.refl(L.Def.name(d))) : {Bool.or(_, Whys.has(why, L.Def.name(d))) == True{} : Bool}; {==})},
+        Judged.no{d, after_get(from, ds, d, rest, er), (%Equal.sym(Bool, Sd.Name.is_eq(L.Def.name(d), L.Def.name(d)), clean, Np.name.refl(L.Def.name(d))) : {Bool.or(_, Whys.has(why, L.Def.name(d))) == clean : Bool}; {==})},
         all_more(ds, old, V.Why{from, L.Def.name(d), b}, why, from, h)}
     case True{} False{} _:
       Unit{}
@@ -197,22 +197,22 @@ def no_con(-A: Type, -x: Word(8n), -xs: Bytes(), h: {Nil{} == Con{x, xs} : Bytes
 def drop_get(n: Nat, bs: Bytes(), +b: Word(8n), +more: Bytes(), h: {V.Bytes.drop(n, bs) == Con{b, more} : Bytes()}) -> {L.Bytes.at(bs, n) == Some{b} : Maybe<&2, Word(8n)>}:
   match n bs:
     case 0n Nil{}:
-      no_con({L.Bytes.at(Nil{}, 0n) == Some{b} : Maybe<&2, Word(8n)>}, b, more, h)
-    case 0n Con{x, xs}:
-      Equal.cong(Bytes(), Maybe<&2, Word(8n)>, ys => L.Bytes.at(ys, 0n), Con{x, xs}, Con{b, more}, h)
+      no_con({L.Bytes.at(bs, 0n) == Some{b} : Maybe<&2, Word(8n)>}, b, more, h)
+    case 0n Con{_, _}:
+      Equal.cong(Bytes(), Maybe<&2, Word(8n)>, ys => L.Bytes.at(ys, 0n), bs, Con{b, more}, h)
     case 1n+m Nil{}:
-      no_con({L.Bytes.at(Nil{}, 1n+m) == Some{b} : Maybe<&2, Word(8n)>}, b, more, h)
+      no_con({L.Bytes.at(bs, 1n+m) == Some{b} : Maybe<&2, Word(8n)>}, b, more, h)
     case 1n+m Con{_, xs}:
       drop_get(m, xs, b, more, h)
 
 def drop_succ(n: Nat, bs: Bytes(), +b: Word(8n), +more: Bytes(), h: {V.Bytes.drop(n, bs) == Con{b, more} : Bytes()}) -> {V.Bytes.drop(1n+n, bs) == more : Bytes()}:
   match n bs:
     case 0n Nil{}:
-      no_con({V.Bytes.drop(1n, Nil{}) == more : Bytes()}, b, more, h)
-    case 0n Con{x, xs}:
-      Equal.cong(Bytes(), Bytes(), ys => V.Bytes.drop(1n, ys), Con{x, xs}, Con{b, more}, h)
+      no_con({V.Bytes.drop(1n, bs) == more : Bytes()}, b, more, h)
+    case 0n Con{_, _}:
+      Equal.cong(Bytes(), Bytes(), ys => V.Bytes.drop(1n, ys), bs, Con{b, more}, h)
     case 1n+m Nil{}:
-      no_con({V.Bytes.drop(2n+m, Nil{}) == more : Bytes()}, b, more, h)
+      no_con({V.Bytes.drop(2n+m, bs) == more : Bytes()}, b, more, h)
     case 1n+m Con{_, xs}:
       drop_succ(m, xs, b, more, h)
 
@@ -272,9 +272,9 @@ def tells_whole(rest: Defs(), more: Bytes(), +n: Sl.Sizes, +ds: Defs(), -old: Nm
   match rest more:
     case Nil{} _:
       Unit{}
-    case Con{d, rest} Nil{}:
+    case Con{_, _} Nil{}:
       Unit{}
-    case Con{+d, +rest} Con{+b, +more}:
+    case Con{_, +rest} Con{+b, +more}:
       Sp.And{Say.told{told_whole(V.Index.fits(from), n, ds, from, bs, b, read, eb, {==}, drop_get(from, V.Bytes.drop(12n, bs), b, more, el))},
         tells_whole(rest, more, n, ds, old, 1n+from, bs, read, eb, drop_succ(from, V.Bytes.drop(12n, bs), b, more, el))}
 
@@ -349,8 +349,8 @@ def part_heard(+n: Sl.Sizes, +ds: Defs(), old: V.Part, +read: Ck.Reads(ds, Sl.Co
   match old:
     case V.Part{Nil{}, +s}:
       heard(ds, V.Core.letters(n, ds), ds, s, 0n, Nil{}, True{}, tells_whole(ds, V.Core.letters(n, ds), n, ds, s, 0n, Ck.Reply(n, ds), read, {==}, Ck.reply_letters(n, ds)), start(ds, s))
-    case V.Part{Con{k, ks}, +s}:
-      heard(ds, V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), ds, s, 0n, Nil{}, True{}, tells_each(ds, ds, s, 0n, V.Core.book(n, ds, C.Core.first()), Sl.Commands.whole(n, ds), Equal.sym(C.Core, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()), V.Core.book(n, ds, C.Core.first()), Ck.book_sent(n, ds, C.Core.first())), read), start(ds, s))
+    case V.Part{Con{_, _}, +s}:
+      heard(ds, V.Part.letters(n, ds, old), ds, s, 0n, Nil{}, True{}, tells_each(ds, ds, s, 0n, V.Core.book(n, ds, C.Core.first()), Sl.Commands.whole(n, ds), Equal.sym(C.Core, L.Core.after(Sl.Commands.whole(n, ds), C.Core.first()), V.Core.book(n, ds, C.Core.first()), Ck.book_sent(n, ds, C.Core.first())), read), start(ds, s))
 
 # A run of which each def was accepted before asks for nothing
 # ------------------------------------------------------------
@@ -359,7 +359,7 @@ def in_step(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +rest: List
   go: {Y.Names.in(rest, s) == True{} : Bool} -> {Th.Names.has(rest, k) == True{} : Bool} -> {Y.Marks.has(k, s) == True{} : Bool}) -> {Y.Marks.has(k, s) == True{} : Bool}:
   match b:
     case True{}:
-      %Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == True{} : Bool}
+      %Np.name.eq(j, k, eb) : {Y.Marks.has(_, s) == b : Bool}
       K.and.l(Y.Marks.has(j, s), Y.Names.in(rest, s), h)
     case False{}:
       go(K.and.r(Y.Marks.has(j, s), Y.Names.in(rest, s), h), hk)
@@ -379,7 +379,7 @@ def held_next(+ds: Defs(), +old: Nm.Trie<Bool>, +d: Bk.Def, +rest: Defs(), +from
 def held_all(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, +ks: List<&2, List<&2, Word(8n)>>, +from: Nat, +hi: {Y.Names.in(ks, old) == True{} : Bool}, +hn: {Th.Names.within(Sl.Defs.names(rest), ks) == True{} : Bool}, o: Of<ds, old, rest, from, Nil{}, True{}>) -> Heard.Of<ds, old, Nil{}, True{}>:
   match rest:
     case Nil{}:
-      heard_end(ds, old, from, Nil{}, True{}, o)
+      heard_end(ds, old, from, rest, True{}, o)
     case Con{Bk.Def{+k, +T, +v, +o1}, +rest}:
       held_all(rest, ds, old, ks, 1n+from, hi, K.and.r(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(rest), ks), hn),
         held_next(ds, old, Bk.Def{k, T, v, o1}, rest, from, in_has(ks, old, k, hi, K.and.l(Th.Names.has(ks, k), Th.Names.within(Sl.Defs.names(rest), ks), hn)), o))

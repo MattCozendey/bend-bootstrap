@@ -16,13 +16,13 @@ import ./nodes.bend as N
 def prj.arg(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, -kd: List<&2, Cd.Def>, -x: Cd.Val, -r: Cd.Val, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   N.KN(Z, kd, Nv.Prj.out(me, Con{Nv.Pend.arg{t}, rest}, o), vs, N.ar(False{}, x, r), fs, N.St(Nv.Out.code(o), N.en2(Z, P.pick(N.ms(o), vs), Cd.Val.con{x, r}), fs)):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (2n, {==})
 
 def prj.arg.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, -kd: List<&2, Cd.Def>, -x: Cd.Val, -r: Cd.Val, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   N.KN(Z, kd, Nv.Prj.out(me, Con{Nv.Pend.arg{t}, rest}, o), vs, N.ar(True{}, x, r), fs, Cd.Step.stuck{}):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (2n, {==})
 
 def prj.two(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, rq: Bk.Quan, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, -kd: List<&2, Cd.Def>, -a: Cd.Val, -b: Cd.Val, -r: Cd.Val, -vs: Cd.Val, -fs: List<&2, Cd.Frame>,
@@ -30,18 +30,18 @@ def prj.two(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, rq: Bk.Quan, +t: Boo
   N.KN(Z, kd, Nv.Prj.out(me, Con{Nv.Pend.two{t}, rest}, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs,
     N.St(Nv.Out.code(o), N.en2(Z, P.pick(N.ms(o), vs), Cd.Val.con{a, N.ar(False{}, b, r)}), fs)):
   match rq o:
-    case Bk.Quan.Q0{} Nv.Out{s, c, z0, z1, z2}:
-      K.ft(N.KN(Z, kd, Nv.Prj.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Out{s, c, z0, z1, z2}), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}, fs,
+    case Bk.Quan.Q0{} Nv.Out{s, c, _, _, _}:
+      K.ft(N.KN(Z, kd, Nv.Prj.out(me, Con{Nv.Pend.two{t}, rest}, o), vs, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}, fs,
         N.St(c, N.en2(Z, P.pick(s, vs), Cd.Val.con{a, N.ar(False{}, b, r)}), fs)), hd)
-    case Bk.Quan.Q1{} Nv.Out{+s, +c, _, _, _}:
+    case Bk.Quan.Q1{} Nv.Out{_, _, _, _, _}:
       (5n, {==})
-    case Bk.Quan.Q2{} Nv.Out{+s, +c, _, _, _}:
+    case Bk.Quan.Q2{} Nv.Out{_, _, _, _, _}:
       (5n, {==})
 
 def prj.two.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, o: Nv.Out, -kd: List<&2, Cd.Def>, -a: Cd.Val, -b: Cd.Val, -r: Cd.Val, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   N.KN(Z, kd, Nv.Prj.out(me, Con{Nv.Pend.two{t}, rest}, o), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}, fs, Cd.Step.stuck{}):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       (1n, {==})
 
 # Prj on the fields of a constructor has the code of its child
@@ -49,7 +49,7 @@ def prj.fields(+me: Maybe<&2, List<&2, Word(8n)>>, +n: Nat, +t: Bool, +rest: Lis
   K.P2({Nv.Out.code(Nv.Prj.out(me, Con{Nv.Pend.fields{1n+n, t}, rest}, o)) == Nv.Out.code(o) : Cd.Code},
     {N.ms(Nv.Prj.out(me, Con{Nv.Pend.fields{1n+n, t}, rest}, o)) == N.ms(o) : List<&2, Bool>}):
   match o:
-    case Nv.Out{+s, +c, _, _, _}:
+    case Nv.Out{_, _, _, _, _}:
       ({==}, {==})
 
 # Labels
@@ -72,8 +72,8 @@ def is_tup(v: Cd.Val) -> Bool:
 def mat.nl(v: Cd.Val, +k: List<&2, Word(8n)>, +h: Cd.Code, +m: Cd.Code, +X: Cd.Val, +fs: List<&2, Cd.Frame>, e: {is_lab(v) == False{} : Bool}) ->
   {Cd.Step.mat(v, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}:
   match v:
-    case Cd.Val.lab{j}:
-      K.ft({Cd.Step.mat(Cd.Val.lab{j}, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
+    case Cd.Val.lab{_}:
+      K.ft({Cd.Step.mat(v, k, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -118,8 +118,8 @@ def case.nl(q: Bk.Quan, v: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, 
   match q v:
     case Bk.Quan.Q0{} v0:
       case.dead(v0, t, k, n, h, m, X, fs)
-    case Bk.Quan.Q1{} Cd.Val.lab{j}:
-      K.ft({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{j}, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
+    case Bk.Quan.Q1{} Cd.Val.lab{_}:
+      K.ft({Cd.Step.case(Cd.Val.tup{q, v, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
     case Bk.Quan.Q1{} Cd.Val.rfl{}:
       {==}
     case Bk.Quan.Q1{} Cd.Val.opq{}:
@@ -136,8 +136,8 @@ def case.nl(q: Bk.Quan, v: Cd.Val, +t: Cd.Val, +k: List<&2, Word(8n)>, +n: Nat, 
       {==}
     case Bk.Quan.Q1{} Cd.Val.con{_, _}:
       {==}
-    case Bk.Quan.Q2{} Cd.Val.lab{j}:
-      K.ft({Cd.Step.case(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{j}, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
+    case Bk.Quan.Q2{} Cd.Val.lab{_}:
+      K.ft({Cd.Step.case(Cd.Val.tup{q, v, t}, k, n, h, m, X, fs) == Cd.Step.stuck{} : Cd.Step}, e)
     case Bk.Quan.Q2{} Cd.Val.rfl{}:
       {==}
     case Bk.Quan.Q2{} Cd.Val.opq{}:
@@ -247,7 +247,7 @@ def mat.one.nl(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: 
 def mat.one.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, -kd: List<&2, Cd.Def>, -x: Cd.Val, -r: Cd.Val, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.arg{t}, rest}, Nv.Mode.one{}, k, h, m), vs, N.ar(True{}, x, r), fs, Cd.Step.stuck{}):
   match h m:
-    case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
+    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       (2n, {==})
 
 # Mat on the first component of a pair
@@ -271,8 +271,8 @@ def mat.two.go(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, rq: Bk.Quan, +t: 
     N.St(Cd.Code.mat{Cd.Atom.loc{5n}, k, mat.two.c1(me, k, t, rest, sh, ch, sm, cm), mat.two.c2(me, k, t, rest, sh, ch, sm, cm)}, mat.two.env(Z, E, rq, a, b, r), fs)):
   match rq:
     case Bk.Quan.Q0{}:
-      K.ft(K.KR1(kd, N.St(Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}), fs),
-        N.St(Cd.Code.mat{Cd.Atom.loc{5n}, k, mat.two.c1(me, k, t, rest, sh, ch, sm, cm), mat.two.c2(me, k, t, rest, sh, ch, sm, cm)}, mat.two.env(Z, E, Bk.Quan.Q0{}, a, b, r), fs)), hd)
+      K.ft(K.KR1(kd, N.St(Nv.Mat.code(me, Nv.Mode.two{}, k, Con{Nv.Pend.two{t}, rest}, sh, ch, sm, cm), N.en2(Z, E, Cd.Val.con{Cd.Val.tup{rq, a, b}, r}), fs),
+        N.St(Cd.Code.mat{Cd.Atom.loc{5n}, k, mat.two.c1(me, k, t, rest, sh, ch, sm, cm), mat.two.c2(me, k, t, rest, sh, ch, sm, cm)}, mat.two.env(Z, E, rq, a, b, r), fs)), hd)
     case Bk.Quan.Q1{}:
       (3n, {==})
     case Bk.Quan.Q2{}:
@@ -338,5 +338,5 @@ def mat.two.nl(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +rq: Bk.Quan, +t:
 def mat.two.stuck(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +t: Bool, +rest: List<&2, Nv.Pend>, +k: List<&2, Word(8n)>, h: Nv.Out, m: Nv.Out, -kd: List<&2, Cd.Def>, -a: Cd.Val, -b: Cd.Val, -r: Cd.Val, -vs: Cd.Val, -fs: List<&2, Cd.Frame>) ->
   N.KN(Z, kd, Nv.Mat.out(me, Con{Nv.Pend.two{t}, rest}, Nv.Mode.two{}, k, h, m), vs, Cd.Val.con{Cd.Val.tup{Bk.Quan.Q0{}, a, b}, r}, fs, Cd.Step.stuck{}):
   match h m:
-    case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
+    case Nv.Out{_, _, _, _, _} Nv.Out{_, _, _, _, _}:
       (1n, {==})

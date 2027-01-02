@@ -105,7 +105,7 @@ def enter.ok(-u: Dr.Run, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>
   +es: Cd.Val, +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), es), k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, es, gs}} : Cd.Step}, w: R.Went(Dr.Mode.goes(o), x, n), m: R.Held(x, n, 4n, R.Gives(es, gs)),
   tk: R.Tasks(St.tasks(o), r), pl: {Dr.Mode.has_plain(o) == R.Cx.plain(x) : Bool}) -> R.StOk(Dr.St.enter(Dr.St{u, fs, t, o}, c, e), x, env, r, n):
   match o:
-    case Dr.Mode{+l, +sh, +no, +sl, +p, +go, +ev}:
+    case Dr.Mode{+l, +sh, +no, +sl, +p, +go, _}:
       St.st.code(c, e, fs, t, Dr.Mode{l, Bool.or(sh, Bool.not(Dr.Code.is_small(c))), no, sl, p, go, Some{e}}, x, env, r, n, tb, gs, a, es, b, k0, w, (es, (gs, (b, (a, m)))), tk, pl)
 
 # the call of the state stays

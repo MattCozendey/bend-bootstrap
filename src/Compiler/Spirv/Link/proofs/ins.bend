@@ -16,6 +16,7 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/made.bend as Mk
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./frames.bend as Fr
@@ -247,10 +248,10 @@ def u32.ne.of_nat_ne.if(b: Bool, +x: Nat, +y: Nat,
         Equal.trans(Nat, x, U32.to_nat(U32.from_nat(x)), y, Equal.sym(Nat, U32.to_nat(U32.from_nat(x)), x, ex),
           Equal.trans(Nat, U32.to_nat(U32.from_nat(x)), U32.to_nat(U32.from_nat(y)), y,
             Equal.cong(U32, Nat, u => U32.to_nat(u), U32.from_nat(x), U32.from_nat(y), eu), ey))
-      +et_nat : {Nat.is_eq(x, y) == True{} : Bool} =
-        (%exy : {Nat.is_eq(x, _) == True{} : Bool}; K.eq.refl(x))
-      K.ft({True{} == False{} : Bool},
-        Equal.trans(Bool, True{}, Nat.is_eq(x, y), False{}, Equal.sym(Bool, Nat.is_eq(x, y), True{}, et_nat), hne))
+      +et_nat : {Nat.is_eq(x, y) == b : Bool} =
+        (%exy : {Nat.is_eq(x, _) == b : Bool}; K.eq.refl(x))
+      K.ft({b == False{} : Bool},
+        Equal.trans(Bool, b, Nat.is_eq(x, y), False{}, Equal.sym(Bool, Nat.is_eq(x, y), b, et_nat), hne))
 
 def u32.ne.of_nat_ne(+x: Nat, +y: Nat,
   +hx: {Nat.is_lt(x, Nt.Fun.limit()) == True{} : Bool},
@@ -298,412 +299,36 @@ def iwo.drop_ins(+r: Cd.Out, +i: Cd.Instr, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Out.ins(r, i)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
   K.p2.snd(Is.InstrOk(i, n), Is.InstrWordsOk(Ex.Out.xs(r), n), Is.instr_words_ok.ins(r, i, n, h))
 
-def iwo.drop_give(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Give(o, x, y, d, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  iwo.drop_ins(r, Cd.Instr{o, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}, n,
-    Is.instr_words_ok.uses(Cd.Put(o, x, y, d, r), d, n, h))
+def iwo.drop_uses(r: Cd.Out, +d: Nat, +n: Re.Nums, h: Is.InstrWordsOk(Ex.Out.xs(Cd.Out.uses(r, d)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
+  match r h:
+    case Cd.Out{_, _, _} h0:
+      h0
 
-def iwo.drop_steps(ss: List<&2, Cd.Step>, +y: U32, +no: U32, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Steps.put(ss, y, no, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match ss h:
+def iwo.drop.on(ms: List<&2, Mk.Mark>, +z: Cd.Out, +n: Re.Nums, h: Is.InstrWordsOk(Ex.Out.xs(Mk.Marks.on(ms, z)), n)) -> Is.InstrWordsOk(Ex.Out.xs(z), n):
+  match ms h:
     case Nil{} h0:
       h0
-    case Con{Cd.Step.hit{+o, +a, +b}, +rest} h0:
-      iwo.drop_steps(rest, y, no, r, n,
-        iwo.drop_ins(Cd.Steps.put(rest, y, no, r), Cd.Instr{Ma.Op.no{o}, a, b, 0, Cd.Far(y, Cd.Steps.put(rest, y, no, r))}, n, h0))
-    case Con{Cd.Step.need{+o, +a, +b}, +rest} h0:
-      iwo.drop_steps(rest, y, no, r, n,
-        iwo.drop_ins(Cd.Steps.put(rest, y, no, r), Cd.Instr{o, a, b, 0, Cd.Far(no, Cd.Steps.put(rest, y, no, r))}, n, h0))
+    case Con{Mk.Mark.ins{+i}, +rest} h0:
+      iwo.drop.on(rest, z, n, iwo.drop_ins(Mk.Marks.on(rest, z), i, n, h0))
+    case Con{Mk.Mark.uses{+d}, +rest} h0:
+      iwo.drop.on(rest, z, n, iwo.drop_uses(Mk.Marks.on(rest, z), d, n, h0))
 
-def iwo.drop_calc(c: Cd.Calc, +d: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Calc.put(c, d, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match c h:
-    case Cd.Calc{+o, +x, +y} h0:
-      iwo.drop_give(o, x, y, d, r, n, h0)
-    case Cd.Calc.two{+o, +x, +y, +p, +z} h0:
-      iwo.drop_give(p, Cd.Ref.local{d}, z, d, r, n,
-        iwo.drop_give(o, x, y, d, Cd.Give(p, Cd.Ref.local{d}, z, d, r), n, h0))
+def iwo.drop.of(+z: Cd.Out, +n: Re.Nums, +o: Cd.Out, m: Mk.Made(z, o), h: Is.InstrWordsOk(Ex.Out.xs(o), n)) -> Is.InstrWordsOk(Ex.Out.xs(z), n):
+  match m:
+    case Tuple{+ms, +e}:
+      iwo.drop.on(ms, z, n, (%Equal.sym(Cd.Out, Mk.Marks.on(ms, z), o, e) : Is.InstrWordsOk(Ex.Out.xs(_), n); h))
 
-def iwo.drop_field(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Field.put(s, i, x, d, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match s h:
-    case Nt.Special.none{} h0:
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n, h0)
-    case Nt.Special.zero{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(Nt.Special.zero{}, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(Nt.Special.zero{}, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.succ{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(Nt.Special.succ{}, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(Nt.Special.succ{}, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.wnil{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(Nt.Special.wnil{}, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(Nt.Special.wnil{}, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.wcon{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(Nt.Special.wcon{}, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(Nt.Special.wcon{}, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.u32{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(Nt.Special.u32{}, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(Nt.Special.u32{}, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-
-def iwo.pick(b: Bool, +a: Cd.Out, +b0: Cd.Out, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Bool.pick(Cd.Out, b, a, b0)), n),
-  fa: Is.InstrWordsOk(Ex.Out.xs(a), n) -> Is.InstrWordsOk(Ex.Out.xs(r), n),
-  fb: Is.InstrWordsOk(Ex.Out.xs(b0), n) -> Is.InstrWordsOk(Ex.Out.xs(r), n)) ->
-  Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match b h:
-    case True{} h0:
-      fa(h0)
-    case False{} h0:
-      fb(h0)
-
-def iwo.drop_exp(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
+def iwo.drop_exp(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Exp.put(e, d, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match e h:
-    case Nt.Exp.loc{+i} h0:
-      iwo.drop_give(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r, n, h0)
-    case Nt.Exp.imm{+w} h0:
-      iwo.drop_give(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r, n, h0)
-    case Nt.Exp.reg{+i} h0:
-      iwo.drop_give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r, n, h0)
-    case Nt.Exp.load{+x, +i} h0:
-      +ld1 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
-      +ld2 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
-      iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})),
-        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
-        Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), ld1, Cd.Exp.put(x, t, t, ld2)),
-        r, n, h0,
-        ha => iwo.drop_give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r, n, ha),
-        hb => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), ld1, Cd.Exp.put(x, t, t, ld2), r, n, hb,
-          h1 => iwo.drop_give(Ma.Op.load{}, Cd.Exp.ref(x, False{}, t), Cd.Num(i), d, r, n, h1),
-          h2 => iwo.drop_give(Ma.Op.load{}, Cd.Ref.local{t}, Cd.Num(i), d, r, n, iwo.drop_exp(x, t, t, ld2, n, h2))))
-    case Nt.Exp.field{+k, +x, +i} h0:
-      +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
-      iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o), r, n, h0,
-        ha => iwo.drop_field(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r, n, ha),
-        hb => iwo.drop_field(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r, n, iwo.drop_exp(x, t, t, o, n, hb)))
-    case Nt.Exp.byte{+x, +y} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +o = Cd.Give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o))
-      +ho = iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), o, n, h0,
-        hp => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), o, n, hp, z => z, hy => iwo.drop_exp(y, u, u, o, n, hy)),
-        hx => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), o, n, iwo.drop_exp(x, t, t, p, n, hx), z => z, hy => iwo.drop_exp(y, u, u, o, n, hy)))
-      iwo.drop_give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r, n, ho)
-    case Nt.Exp.op{+op, +x, +y} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +q = Cd.Calc.put(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      +hq = iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), q, n, h0,
-        hp => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, hp, z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)),
-        hx => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, iwo.drop_exp(x, t, t, p, n, hx), z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)))
-      iwo.drop_calc(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r, n, hq)
-    case Nt.Exp.if{+o, +x, +y, +a, +b} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +m0 = Cd.Exp.put(b, d, t, r)
-      +gm = Cd.Go(Cd.Out.count(r), m0)
-      +h1 = Cd.Exp.put(a, d, t, gm)
-      +q = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      +hq = iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), q, n, h0,
-        hp => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, hp, z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)),
-        hx => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, iwo.drop_exp(x, t, t, p, n, hx), z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)))
-      +hh = iwo.drop_steps(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1, n, hq)
-      +hgm = iwo.drop_exp(a, d, t, gm, n, hh)
-      +hm = iwo.drop_ins(m0, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), m0)}, n, hgm)
-      iwo.drop_exp(b, d, t, r, n, hm)
+  iwo.drop.of(r, n, Cd.Exp.put(e, d, t, r), Mk.exp(r, e, d, t, r, Mk.refl(r)), h)
 
-def iwo.drop_need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, ok)), r, Cd.Exp.put(e, t, t, r), r, n, h, z => z, hp => iwo.drop_exp(e, t, t, r, n, hp))
-
-def iwo.drop_args_one(+op: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Args.one(op, x, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  +p = Cd.Put(op, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, i, r)
-  iwo.drop_ins(r, Cd.Instr{op, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, n, iwo.drop_need(x, True{}, t, p, n, h))
-
-def iwo.drop_args_two(+op: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Args.two(op, x, y, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  +u = Cd.Exp.next(x, True{}, t)
-  +ok = Cd.Exp.ok2(x, True{}, t)
-  +p = Cd.Put(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r)
-  +ny = Cd.Exp.need(y, ok, u, p)
-  iwo.drop_ins(r, Cd.Instr{op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), 0, Cd.Word32.k{U32.from_nat(i)}}, n,
-    iwo.drop_need(y, ok, u, p, n, iwo.drop_need(x, True{}, t, ny, n, h)))
-
-def iwo.drop_call(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
+def iwo.drop_call(+es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Call.put(es, f, d, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      +l = Cd.Last(Ma.Op.call{}, Cd.Ref.any{}, f, 0n, Cd.Word32.k{U32.from_nat(d)}, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.call{}, Cd.Ref.any{}, f, 0, Cd.Word32.k{U32.from_nat(d)}}, n, Is.instr_words_ok.uses(l, d, n, h0))
-    case Con{+x, Nil{}} h0:
-      +l = Cd.Last(Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, i, Cd.Word32.k{U32.from_nat(d)}, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}}, n,
-        Is.instr_words_ok.uses(l, d, n, iwo.drop_need(x, False{}, t, Cd.Out.uses(l, d), n, h0)))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      +r2 = Cd.Call.put([y], f, d, 1n+i, t, r)
-      iwo.drop_call([y], f, d, 1n+i, t, r, n, iwo.drop_args_one(Ma.Op.call_arg{}, x, i, t, r2, n, h0))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +r2 = Cd.Call.put(Con{z, rest}, f, d, 2n+i, t, r)
-      iwo.drop_call(Con{z, rest}, f, d, 2n+i, t, r, n, iwo.drop_args_two(Ma.Op.call_arg_two{}, x, y, i, t, r2, n, h0))
+  iwo.drop.of(r, n, Cd.Call.put(es, f, d, i, t, r), Mk.call(r, es, f, d, i, t, r, Mk.refl(r)), h)
 
-def iwo.drop_jump(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Jump.put(es, f, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}, n, h0)
-    case Con{+x, Nil{}} h0:
-      +l = Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, U32.from_nat(i), f}, n, iwo.drop_need(x, False{}, t, l, n, h0))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      +u = Cd.Exp.next(x, False{}, t)
-      +l = Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r)
-      +ny = Cd.Exp.need(y, False{}, u, l)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), U32.from_nat(i), f}, n,
-        iwo.drop_need(y, False{}, u, l, n, iwo.drop_need(x, False{}, t, ny, n, h0)))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +r2 = Cd.Jump.put(Con{z, rest}, f, 2n+i, t, r)
-      iwo.drop_jump(Con{z, rest}, f, 2n+i, t, r, n, iwo.drop_args_two(Ma.Op.arg_two{}, x, y, i, t, r2, n, h0))
-
-def iwo.drop_goto(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n0: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Goto.put(es, g, n0, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      +l = Cd.Last(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, n0, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0, n0}, n, iwo.drop_need(g, False{}, t, l, n, h0))
-    case Con{+y, Nil{}} h0:
-      +u = Cd.Exp.next(g, False{}, t)
-      +l = Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n0, r)
-      +ny = Cd.Exp.need(y, False{}, u, l)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), U32.from_nat(i), n0}, n,
-        iwo.drop_need(y, False{}, u, l, n, iwo.drop_need(g, False{}, t, ny, n, h0)))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      +r2 = Cd.Goto.put([y], g, n0, 1n+i, t, r)
-      iwo.drop_goto([y], g, n0, 1n+i, t, r, n, iwo.drop_args_one(Ma.Op.arg{}, x, i, t, r2, n, h0))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +r2 = Cd.Goto.put(Con{z, rest}, g, n0, 2n+i, t, r)
-      iwo.drop_goto(Con{z, rest}, g, n0, 2n+i, t, r, n, iwo.drop_args_two(Ma.Op.arg_two{}, x, y, i, t, r2, n, h0))
-
-def iwo.drop_exps_need(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Exps.need(es, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0: h0
-    case Con{+e, +rest} h0:
-      +r2 = Cd.Exps.need(rest, Cd.Exp.next(e, False{}, t), r)
-      iwo.drop_exps_need(rest, Cd.Exp.next(e, False{}, t), r, n, iwo.drop_need(e, False{}, t, r2, n, h0))
-
-def iwo.drop_fields_put(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Fields.put(es, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0: h0
-    case Con{+x, Nil{}} h0:
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.cell{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, n, h0)
-    case Con{+x, Con{+y, +rest}} h0:
-      +u = Cd.Exp.next(x, False{}, t)
-      +v = Cd.Exp.next(y, False{}, u)
-      +r2 = Cd.Fields.put(rest, 2n+i, v, r)
-      iwo.drop_fields_put(rest, 2n+i, v, r, n,
-        iwo.drop_ins(r2, Cd.Instr{Ma.Op.cell_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), 0, Cd.Word32.k{U32.from_nat(i)}}, n, h0))
-
-def iwo.drop_cell_fields.two.of(+t: Nt.Cell, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Cell.fields(t, [x, y], i, r)), n),
-  hs: Either<&2, &1,
-    K.P2({t == Nt.Cell.pair{Bk.Quan.Q0{}} : Nt.Cell}, {Cd.Cell.fields(t, [x, y], i, r) == Is.CellFieldsQ0(x, y, i, r) : Cd.Out}),
-    {Cd.Cell.fields(t, [x, y], i, r) == Is.CellFieldsTwo(x, y, i, r) : Cd.Out}>) ->
-  Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match hs:
-    case Inl{Tuple{_, eq}}:
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsQ0(x, y, i, r)), n) = (%eq : Is.InstrWordsOk(Ex.Out.xs(_), n); h)
-      +u = Cd.Exp.next(x, False{}, i)
-      +p1 = Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)
-      +p2 = Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, p1)
-      +ny = Cd.Exp.need(y, True{}, u, p2)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0, Cd.Word32.k{0}}, n,
-        iwo.drop_ins(p1, Cd.Instr{Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 0, Cd.Word32.k{1}}, n,
-          iwo.drop_need(y, True{}, u, p2, n, iwo.drop_need(x, False{}, i, ny, n, h1))))
-    case Inr{eq}:
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsTwo(x, y, i, r)), n) = (%eq : Is.InstrWordsOk(Ex.Out.xs(_), n); h)
-      +u = Cd.Exp.next(x, True{}, i)
-      +ok = Cd.Exp.ok2(x, True{}, i)
-      +p1 = Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r)
-      +ny = Cd.Exp.need(y, ok, u, p1)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0, Cd.Word32.k{0}}, n,
-        iwo.drop_need(y, ok, u, p1, n, iwo.drop_need(x, True{}, i, ny, n, h1)))
-
-def iwo.drop_cell_fields(+t: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Cell.fields(t, es, i, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsGen(Nil{}, i, r)), n) = (%Is.cell_fields.eq.nil(t, i, r) : Is.InstrWordsOk(Ex.Out.xs(_), n); h0)
-      iwo.drop_fields_put(Nil{}, 0n, i, r, n, iwo.drop_exps_need(Nil{}, i, Cd.Fields.put(Nil{}, 0n, i, r), n, h1))
-    case Con{+x, Nil{}} h0:
-      +es0 : List<&2, Nt.Exp> = [x]
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsGen(es0, i, r)), n) = (%Is.cell_fields.eq.one(t, x, i, r) : Is.InstrWordsOk(Ex.Out.xs(_), n); h0)
-      iwo.drop_fields_put(es0, 0n, i, r, n, iwo.drop_exps_need(es0, i, Cd.Fields.put(es0, 0n, i, r), n, h1))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      iwo.drop_cell_fields.two.of(t, x, y, i, r, n, h0, Is.cell_fields.eq.two(t, x, y, i, r))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsGen(es0, i, r)), n) = (%Is.cell_fields.eq.many(t, x, y, z, rest, i, r) : Is.InstrWordsOk(Ex.Out.xs(_), n); h0)
-      iwo.drop_fields_put(es0, 0n, i, r, n, iwo.drop_exps_need(es0, i, Cd.Fields.put(es0, 0n, i, r), n, h1))
-
-def iwo.drop_grow(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Grow.put(b, x, d, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  +p = U32.add(14, U32.shln(b, 1n))
-  +q = U32.inc(p)
-  +l = Cd.Local(t)
-  +no = Cd.Give(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r)
-  +g0 = Cd.Go(Cd.Out.count(r), no)
-  +reg0 = Cd.Reg.put(p, l, g0)
-  +yes = Cd.Give(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, reg0)
-  +n0 = Cd.Out.count(no)
-  +t1 = Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, n0, yes)
-  +r2 = Cd.Reg.put(q, Cd.Ref.reg{2}, t1)
-  +ask = Cd.Host.put(Cd.Status.pages(), Cd.Const(b, 0), Cd.Ref.local{1n+t}, r2)
-  +sub1 = Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask)
-  +t2 = Cd.Test(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), sub1)
-  +t3 = Cd.Test(Ma.Op.lt{}, l, Cd.Const(65536, 0), n0, t2)
-  +add1 = Cd.Give(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, t3)
-  +h1 = iwo.drop_ins(add1, Cd.Instr{Ma.Op.lt{}, x, Cd.Const(65536, 0), 0, Cd.Far(n0, add1)}, n, h)
-  +h2 = iwo.drop_give(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, t3, n, h1)
-  +h3 = iwo.drop_ins(t2, Cd.Instr{Ma.Op.lt{}, l, Cd.Const(65536, 0), 0, Cd.Far(n0, t2)}, n, h2)
-  +h4 = iwo.drop_ins(sub1, Cd.Instr{Ma.Op.lt{}, Cd.Ref.reg{q}, l, 0, Cd.Far(Cd.Out.count(yes), sub1)}, n, h3)
-  +h5 = iwo.drop_give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask, n, h4)
-  +h6 = iwo.drop_ins(r2, Cd.Instr{Ma.Op.host{}, Cd.Const(b, 0), Cd.Ref.local{1n+t}, 0, Cd.Word32.k{Cd.Status.pages()}}, n, h5)
-  +h7 = iwo.drop_ins(t1, Cd.Instr{Ma.Op.set{}, Cd.Ref.reg{2}, Cd.Ref.any{}, 0, Cd.Word32.k{q}}, n, h6)
-  +h8 = iwo.drop_ins(yes, Cd.Instr{Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, 0, Cd.Far(n0, yes)}, n, h7)
-  +h9 = iwo.drop_give(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, reg0, n, h8)
-  +h10 = iwo.drop_ins(g0, Cd.Instr{Ma.Op.set{}, l, Cd.Ref.any{}, 0, Cd.Word32.k{p}}, n, h9)
-  +h11 = iwo.drop_ins(no, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), no)}, n, h10)
-  iwo.drop_give(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r, n, h11)
-
-def iwo.drop_ins_code(c: Nt.Ins, +t: Nat, +r: Cd.Out, +n: Re.Nums,
+def iwo.drop_ins_code(+c: Nt.Ins, +t: Nat, +r: Cd.Out, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Ins.code(c, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match c h:
-    case Nt.Ins.let{+e, +d} h0:
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_exp(e, t, t, Cd.Ins.code(d, 1n+t, r), n, h0))
-    case Nt.Ins.if{+o, +x, +y, +a, +b} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +m0 = Cd.Ins.code(b, t, r)
-      +h1 = Cd.Ins.code(a, t, m0)
-      +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1)
-      +ny = Cd.Exp.need(y, ok, u, st)
-      iwo.drop_ins_code(b, t, r, n, iwo.drop_ins_code(a, t, m0, n,
-        iwo.drop_steps(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1, n,
-          iwo.drop_need(y, ok, u, st, n, iwo.drop_need(x, True{}, t, ny, n, h0)))))
-    case Nt.Ins.cell{+ct, +es, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, True{})}, t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n,
-        iwo.drop_give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, True{})}, t, d0, n,
-          iwo.drop_cell_fields(ct, es, t, g0, n, h0)))
-    case Nt.Ins.call{+u, +es, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, d0, n, h0))
-    case Nt.Ins.fix{+o, +x, +y, +a, +f, +es, +d} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +q0 = Cd.Ins.code(d, 1n+t, r)
-      +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
-      +tr = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
-      +m0 = Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, t, 0n, t, tr)
-      +gm = Cd.Go(Cd.Out.count(q0), m0)
-      +h1 = Cd.Exp.put(a, t, t, gm)
-      +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1)
-      +ny = Cd.Exp.need(y, ok, u, st)
-      +hh = iwo.drop_steps(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1, n,
-        iwo.drop_need(y, ok, u, st, n, iwo.drop_need(x, True{}, t, ny, n, h0)))
-      +hm = iwo.drop_ins(m0, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(q0), m0)}, n, iwo.drop_exp(a, t, t, gm, n, hh))
-      +htr = iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, t, 0n, t, tr, n, hm)
-      +hp1 = iwo.drop_ins(p1, Cd.Instr{Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), 0, Cd.Far(Cd.Out.count(q0), p1)}, n, htr)
-      +hq = iwo.drop_ins(q0, Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{0}}, n, hp1)
-      iwo.drop_ins_code(d, 1n+t, r, n, hq)
-    case Nt.Ins.store{+a, +i, +e, +d} h0:
-      +u = Cd.Exp.next(a, False{}, t)
-      +d0 = Cd.Ins.code(d, t, r)
-      +p1 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), i, d0)
-      +ne = Cd.Exp.need(e, True{}, u, p1)
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), 0, Cd.Word32.k{U32.from_nat(i)}}, n,
-          iwo.drop_need(e, True{}, u, p1, n, iwo.drop_need(a, False{}, t, ne, n, h0))))
-    case Nt.Ins.set{+i, +e, +d} h0:
-      +d0 = Cd.Ins.code(d, t, r)
-      +p1 = Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, t), d0)
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.set{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{U32.add(8, U32.from_nat(i))}}, n,
-          iwo.drop_need(e, True{}, t, p1, n, h0)))
-    case Nt.Ins.put{+a, +x, +e, +d} h0:
-      +u = Cd.Exp.next(a, True{}, t)
-      +ok = Cd.Exp.ok2(a, True{}, t)
-      +d0 = Cd.Ins.code(d, t, r)
-      +p2 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, d0)
-      +n2 = Cd.Exp.need(e, True{}, 1n+t, p2)
-      +g1 = Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok, u), t, n2)
-      +nx = Cd.Exp.need(x, ok, u, g1)
-      +hn2 = iwo.drop_give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok, u), t, n2, n,
-        iwo.drop_need(x, ok, u, g1, n, iwo.drop_need(a, True{}, t, nx, n, h0)))
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0, Cd.Word32.k{0}}, n,
-          iwo.drop_need(e, True{}, 1n+t, p2, n, hn2)))
-    case Nt.Ins.grow{+e, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Grow.put(1, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_grow(1, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0, n, iwo.drop_need(e, False{}, t, g0, n, h0)))
-    case Nt.Ins.flat_get{+e, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0, n, iwo.drop_need(e, True{}, t, g0, n, h0)))
-    case Nt.Ins.flat_set{+a, +e, +d} h0:
-      +u = Cd.Exp.next(a, True{}, t)
-      +ok = Cd.Exp.ok2(a, True{}, t)
-      +d0 = Cd.Ins.code(d, t, r)
-      +p1 = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok, u), 0n, d0)
-      +ne = Cd.Exp.need(e, ok, u, p1)
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok, u), 0, Cd.Word32.k{0}}, n,
-          iwo.drop_need(e, ok, u, p1, n, iwo.drop_need(a, True{}, t, ne, n, h0))))
-    case Nt.Ins.flat_grow{+e, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Grow.put(2, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_grow(2, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0, n, iwo.drop_need(e, False{}, t, g0, n, h0)))
-    case Nt.Ins.jump{+f, +es} h0:
-      iwo.drop_jump(es, Cd.Word32.fn{f}, 0n, t, r, n, h0)
-    case Nt.Ins.goto{+e, +es} h0:
-      iwo.drop_goto(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, t, r, n, h0)
-    case Nt.Ins.ret{+e} h0:
-      +p1 = Cd.Put(Ma.Op.return{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0n, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.return{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{0}}, n, iwo.drop_need(e, True{}, t, p1, n, h0))
-    case Nt.Ins.trap{} h0:
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, n, h0)
+  iwo.drop.of(r, n, Cd.Ins.code(c, t, r), Mk.ins_code(r, c, t, r, Mk.refl(r)), h)
 
 # Section 2: Generalized `ExecRet` / `ExecOut` & Outcome Combinators
 # ------------------------------------------------------------------
@@ -1185,7 +810,7 @@ def out.chain_fix.ret_check(tb: Maybe<&2, Bool>,
         Nt.Ins.run(p, body_f, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks1}, fs),
         Nt.Res.ret{w_out, Nt.State{ws2, gs_r2, pg2, U32.to_nat(most), Nil{}}}, er_f0)
       +ew2 = Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.need.if(z, w_out, Nt.State{ws2, gs_r2, pg2, U32.to_nat(most), Nil{}}, w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)),
-        Nt.Test.run(Nt.Test.none{}, w_out, w_out), None{}, enone)
+        Nt.Test.run(Nt.Test.none{}, w_out, w_out), tb, enone)
       (oks1, Inl{(ho1, Equal.trans(Nt.Res,
         Nt.Ins.run(1n+p, body, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks1}, fs),
         Nt.Res.need(Nt.Ins.run(p, body_f, vs_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks1}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)),
@@ -1817,7 +1442,7 @@ def exec.let.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: 
           Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)), Nt.Res.wrong{},
           ins.run.let(nf, e, d_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Exp.run(e, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(e, vs, ws, gs_r, pg), me, enone)))
     case Some{+w} +esome:
       +t = List.length(&2, Nt.Wd, vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
@@ -1878,8 +1503,8 @@ def exec.if.branch(res: Bool, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_
       +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
       +m0 = Cd.Ins.code(m_ins, t, r)
       +h0 = Cd.Ins.code(h_ins, t, m0)
-      +et_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{True{}} : Maybe<&2, Bool>} =
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{True{}},
+      +et_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{res} : Maybe<&2, Bool>} =
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{res},
           Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), et)
@@ -1892,15 +1517,15 @@ def exec.if.branch(res: Bool, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_
             Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs),
             ins.run.if(nf, o, x, y, h_ins, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs),
             Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.if(z, u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs)),
-              Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{True{}}, et_st)),
+              Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{res}, et_st)),
         st0, +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 => go_h(k1)(m1)(pc1)(kc1)(s3_1)(ht_h0)(hiw_h0)(hb1)(hsi1)(at1))
     case False{} +ef st0:
       +t = List.length(&2, Nt.Wd, vs)
       +bt = Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(y), 4n))
       +m0 = Cd.Ins.code(m_ins, t, r)
       +h0 = Cd.Ins.code(h_ins, t, m0)
-      +ef_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{False{}} : Maybe<&2, Bool>} =
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{False{}},
+      +ef_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{res} : Maybe<&2, Bool>} =
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{res},
           Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), ef)
@@ -1915,7 +1540,7 @@ def exec.if.branch(res: Bool, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_
             Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs),
             ins.run.if(nf, o, x, y, h_ins, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs),
             Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.if(z, u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs)),
-              Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{False{}}, ef_st)),
+              Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{res}, ef_st)),
         st0, +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 => go_m(k1)(m1)(pc1)(kc1)(s3_1)(ht_m0)(hiw_m0)(hb1)(hsi1)(at1))
 
 def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +h_ins: Nt.Ins, +m_ins: Nt.Ins, +r: Cd.Out,
@@ -1957,7 +1582,7 @@ def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.
   ExecOut(InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most):
   match mt emt:
     case None{} enone:
-      +ew = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), None{},
+      +ew = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), mt,
         Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
           Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
           Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), enone)
@@ -1966,7 +1591,7 @@ def exec.if.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.
           Nt.Res.if(Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
           Nt.Res.wrong{}, ins.run.if(nf, o, x, y, h_ins, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.if(z, u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), None{}, ew)))
+            Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), mt, ew)))
     case Some{+res} +eres:
       +t = List.length(&2, Nt.Wd, vs)
       +m0 = Cd.Ins.code(m_ins, t, r)
@@ -2021,18 +1646,18 @@ def exec.if.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test
           Nt.Res.if(Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
           Nt.Res.wrong{}, ins.run.if(nf, o, x, y, h_ins, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.if(Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Exp.run(x, vs, ws, gs_r, pg), None{}, ex)))
+            Nt.Exp.run(x, vs, ws, gs_r, pg), mx, ex)))
     case Some{+xw} None{} ex ey:
-      +et = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, None{}), None{},
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, None{}),
-          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, ex),
-          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), None{}, ey)), {==})
+      +et = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, mx, my), my,
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, mx, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, mx, my),
+          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), mx, ex),
+          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, mx, z), Nt.Exp.run(y, vs, ws, gs_r, pg), my, ey)), {==})
       out.wrong(InsBound(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.trans(Nt.Res, Nt.Ins.run(nf, Nt.Ins.if{o, x, y, h_ins, m_ins}, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Nt.Res.if(Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
           Nt.Res.wrong{}, ins.run.if(nf, o, x, y, h_ins, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.if(z, u => Nt.Ins.run(nf, h_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u => Nt.Ins.run(nf, m_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), None{}, et)))
+            Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), my, et)))
     case Some{+xw} Some{+yw} ex ey:
       exec.if.test(Nt.Test.run(o, xw, yw), nf, o, x, y, h_ins, m_ins, r, xw, yw, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         {==}, ex, ey, htop, hvs_top, htop_o, hsp, hbool, hu, hvo, hvx, hvy, hiw, hsi, hb, at, go_h, go_m)
@@ -2072,7 +1697,7 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
       +e1 = Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, xs0 => Nt.Res.made(Nt.State.cell(Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, U32.to_nat(most), Nil{}}, ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
         Nt.Exp.runs(es, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg), Some{vals}, evws)
       +e2 = Equal.cong(Bool, Nt.Res, b => Nt.Res.made(Nt.State.cell.if(b, ct, vals, h, ws, gs_rest, pg, U32.to_nat(most), Nil{}), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs)),
-        Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), False{}, ef)
+        Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), ok, ef)
       out.wrong(InsBound(nf, Nt.Ins.cell{ct, es, d_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.cell{ct, es, d_ins}, vs, vs_caller, rest_cs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.trans(Nt.Res, Nt.Ins.run(nf, Nt.Ins.cell{ct, es, d_ins}, vs, Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, U32.to_nat(most), Nil{}}, fs),
           Nt.Res.words(Nt.Exp.runs(es, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg), xs0 => Nt.Res.made(Nt.State.cell(Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, U32.to_nat(most), Nil{}}, ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
@@ -2089,10 +1714,10 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
       +evp = Is.exps.runs.eval(es, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, vals, evws)
       +elen_v = K.p2.fst({List.length(&2, Nt.Wd, vals) == List.length(&2, Nt.Exp, es) : Nat}, Is.ExpsEval(es, vals, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg), evp)
       +hev = K.p2.snd({List.length(&2, Nt.Wd, vals) == List.length(&2, Nt.Exp, es) : Nat}, Is.ExpsEval(es, vals, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg), evp)
-      +gnew = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, True{})}, t, d0)
+      +gnew = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, ok)}, t, d0)
       +ht_gn = K.le.trans(Ex.Out.top(gnew), Ex.Out.top(Cd.Cell.put(ct, es, t, d0)), top, Is.out.top.cell_fields.ge(ct, es, t, gnew), htop_o)
-      +gg = Is.out.top.give.ge(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, True{})}, t, d0)
-      +w_out : Nt.Wd = Nt.Wd.ptr{ct, Nt.Cell.is_data(ct, vals), h, True{}}
+      +gg = Is.out.top.give.ge(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, ok)}, t, d0)
+      +w_out : Nt.Wd = Nt.Wd.ptr{ct, Nt.Cell.is_data(ct, vals), h, ok}
       +ws2 = Nt.Mem.put(vals, ws, h)
       +gs_r2 : List<&2, Nt.Wd> = Con{Nt.Wd.adr{Nat.add(List.length(&2, Nt.Wd, vals), h)}, gs_rest}
       +hvs2 = snoc.valid_le(vs, w_out, top, K.le.trans(1n+t, Ex.Out.top(gnew), top, K.p2.fst(Li.Le(1n+t, Ex.Out.top(gnew)), Li.Le(Ex.Out.top(d0), Ex.Out.top(gnew)), gg), ht_gn))
@@ -2118,7 +1743,7 @@ def exec.cell.ok(ok: Bool, +nf: Nat, +ct: Nt.Cell, +es: List<&2, Nt.Exp>, +d_ins
               Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, xs0 => Nt.Res.made(Nt.State.cell(Nt.State{ws, Con{Nt.Wd.adr{h}, gs_rest}, pg, U32.to_nat(most), oks}, ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
                 Nt.Exp.runs(es, vs, ws, Con{Nt.Wd.adr{h}, gs_rest}, pg), Some{vals}, evws),
               Equal.cong(Bool, Nt.Res, b => Nt.Res.made(Nt.State.cell.if(b, ct, vals, h, ws, gs_rest, pg, U32.to_nat(most), oks), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs)),
-                Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), True{}, et))),
+                Nat.is_lt(1n, h) && Nat.is_le(Nat.add(List.length(&2, Nt.Wd, vals), h), Nat.mul(pg, Nt.Page.words())) && Nt.Cell.fits(ct, List.length(&2, Nt.Wd, vals), vals), ok, et))),
         st,
         +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 =>
           go_d(w_out)(ws2)(gs_r2)(k1)(m1)(pc1)(kc1)(s3_1)(hvs2)(%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w_out)), 1n+t, elen) : Li.Le(Ex.Out.top(Cd.Ins.code(d_ins, _, r)), top); htd)(%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w_out)), 1n+t, elen) : Is.InstrWordsOk(Ex.Out.xs(Cd.Ins.code(d_ins, _, r)), n); hiw_d)(%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w_out)), 1n+t, elen) : Bl.Block(Ex.Out.xs(Cd.Ins.code(d_ins, _, r)), n, m1, pc1, kc1); hb1)(hsi1)(at1))
@@ -2207,7 +1832,7 @@ def exec.cell.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +nf: Nat, +ct: Nt.Cell, +es: L
           Nt.Res.words(Nt.Exp.runs(es, vs, ws, gs_r, pg), xs0 => Nt.Res.made(Nt.State.cell(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
           Nt.Res.wrong{}, ins.run.cell(nf, ct, es, d_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, xs0 => Nt.Res.made(Nt.State.cell(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, ct, xs0), w => s2 => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
-            Nt.Exp.runs(es, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.runs(es, vs, ws, gs_r, pg), mws, enone)))
     case Some{+vals} evws:
       exec.cell.gs.sp(gs_r, nf, ct, es, d_ins, r, vals, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         state.cell.gs.split(gs_r, ws, pg, U32.to_nat(most), Nil{}, ct, vals),
@@ -2253,7 +1878,7 @@ def exec.store.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: N
       +e2 = Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs))),
         Nt.Exp.run(e, vs, ws, gs_r, pg), Some{ew}, eve)
       +e3 = Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.store.if(k, b, ew, ws, gs_r, pg, U32.to_nat(most), Nil{}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-        Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), False{}, ef)
+        Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), ok, ef)
       out.wrong(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.store{a, i, e, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.trans(Nt.Res, Nt.Ins.run(nf, Nt.Ins.store{a, i, e, d_ins}, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Nt.Res.adr(Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), b0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b0, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
@@ -2273,10 +1898,10 @@ def exec.store.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: N
       +hhas = K.and.l(Nt.Mem.has(b, pg), Bool.not(Nat.is_eq(b, 1n)), et)
       +hne1 = bool.not_eq.false(b, K.and.r(Nt.Mem.has(b, pg), Bool.not(Nat.is_eq(b, 1n)), et))
       +u = Cd.Exp.next(a, False{}, t)
-      +p1 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), i, d0)
-      +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Exp.need(e, True{}, u, p1)), top,
-        (%Ex.out.top.ins(d0, Cd.Instr{Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), 0, Cd.Word32.k{U32.from_nat(i)}}) : Li.Le(_, Ex.Out.top(Cd.Exp.need(e, True{}, u, p1))); Is.out.top.need.ge(e, True{}, u, p1)),
-        K.le.trans(Ex.Out.top(Cd.Exp.need(e, True{}, u, p1)), Ex.Out.top(Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, t, r)), top, Is.out.top.need.ge(a, False{}, t, Cd.Exp.need(e, True{}, u, p1)), htop_o))
+      +p1 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, ok, u), i, d0)
+      +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Exp.need(e, ok, u, p1)), top,
+        (%Ex.out.top.ins(d0, Cd.Instr{Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, ok, u), 0, Cd.Word32.k{U32.from_nat(i)}}) : Li.Le(_, Ex.Out.top(Cd.Exp.need(e, ok, u, p1))); Is.out.top.need.ge(e, ok, u, p1)),
+        K.le.trans(Ex.Out.top(Cd.Exp.need(e, ok, u, p1)), Ex.Out.top(Cd.Ins.code(Nt.Ins.store{a, i, e, d_ins}, t, r)), top, Is.out.top.need.ge(a, False{}, t, Cd.Exp.need(e, ok, u, p1)), htop_o))
       +st_p = Is.step.store(n, top, ws, gs_r, pg, vs, Con{Fr.Saved{pc_call, bank_caller, vs_caller}, rest_cs}, bank, a, i, e, aw, b, ew, d0, cfg, m, pc, kc, 4294967295, gs, xs, qs, most, t,
         htop, hvs_top, htop_o, hsp, hbool, hu, hva, hve, eva, eve, eplus, hhas, hne1, hiw, hsi, hb, at)
       +bt = Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n))
@@ -2304,7 +1929,7 @@ def exec.store.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: N
                 Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, b, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs))),
                   Nt.Exp.run(e, vs, ws, gs_r, pg), Some{ew}, eve),
                 Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.store.if(k, b, ew, ws, gs_r, pg, U32.to_nat(most), oks), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-                  Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), True{}, et)))),
+                  Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), ok, et)))),
         st, +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 => go_d(Nt.Wds.set(ws, b, ew))(k1)(m1)(pc1)(kc1)(s3_1)(ht_d0)(hiw_d)(hb1)(hsi1)(at1))
 
 def exec.store.e(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
@@ -2351,7 +1976,7 @@ def exec.store.e(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Exp
             Equal.cong(Maybe<&2, Nat>, Nt.Res, z => Nt.Res.adr(z, b0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b0, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
               Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), Some{b}, ep),
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs))),
-              Nt.Exp.run(e, vs, ws, gs_r, pg), None{}, enone))))
+              Nt.Exp.run(e, vs, ws, gs_r, pg), me, enone))))
     case Some{+ew} eve:
       exec.store.ok(Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), nf, a, i, e, d_ins, r, aw, b, ew, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         {==}, eva, eplus, eve, htop, hvs_top, htop_o, hsp, hbool, hu, hva, hve, hiw, hsi, hb, at, go_d)
@@ -2385,14 +2010,14 @@ def exec.store.plus(mp: Maybe<&2, Nat>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
   ExecOut(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.store{a, i, e, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most):
   match mp emp:
     case None{} enone:
-      +ep = Equal.trans(Maybe<&2, Nat>, Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), Nt.Wd.plus(Some{aw}, i), None{},
+      +ep = Equal.trans(Maybe<&2, Nat>, Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), Nt.Wd.plus(Some{aw}, i), mp,
         Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nat>, z => Nt.Wd.plus(z, i), Nt.Exp.run(a, vs, ws, gs_r, pg), Some{aw}, eva), enone)
       out.wrong(InsBound(nf, Nt.Ins.store{a, i, e, d_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.store{a, i, e, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.trans(Nt.Res, Nt.Ins.run(nf, Nt.Ins.store{a, i, e, d_ins}, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Nt.Res.adr(Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), b0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b0, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
           Nt.Res.wrong{}, ins.run.store(nf, a, i, e, d_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nat>, Nt.Res, z => Nt.Res.adr(z, b0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b0, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
-            Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), None{}, ep)))
+            Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), mp, ep)))
     case Some{+b} eplus:
       exec.store.e(Nt.Exp.run(e, vs, ws, gs_r, pg), nf, a, i, e, d_ins, r, aw, b, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         {==}, eva, eplus, htop, hvs_top, htop_o, hsp, hbool, hu, hva, hve, hiw, hsi, hb, at, go_d)
@@ -2430,9 +2055,9 @@ def exec.store.of(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +i: Nat, +e: Nt.Ex
           Nt.Res.adr(Nt.Wd.plus(Nt.Exp.run(a, vs, ws, gs_r, pg), i), b0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b0, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
           Nt.Res.wrong{}, ins.run.store(nf, a, i, e, d_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.adr(Nt.Wd.plus(z, i), b0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.store(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b0, w), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
-            Nt.Exp.run(a, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(a, vs, ws, gs_r, pg), ma, enone)))
     case Some{+aw} eva:
-      exec.store.plus(Nt.Wd.plus(Some{aw}, i), nf, a, i, e, d_ins, r, aw, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
+      exec.store.plus(Nt.Wd.plus(ma, i), nf, a, i, e, d_ins, r, aw, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         {==}, eva, htop, hvs_top, htop_o, hsp, hbool, hu, hva, hve, hiw, hsi, hb, at, go_d)
 
 # 3.5 exec.set
@@ -2468,7 +2093,7 @@ def exec.set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +i: Nat, +e: Nt.Exp, +d_ins: Nt.
           Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Ins.run(nf, d_ins, vs, Nt.State{ws, Nt.Wds.set(gs_r, i, w), pg, U32.to_nat(most), Nil{}}, fs)),
           Nt.Res.wrong{}, ins.run.set(nf, i, e, d_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Ins.run(nf, d_ins, vs, Nt.State{ws, Nt.Wds.set(gs_r, i, w), pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Exp.run(e, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(e, vs, ws, gs_r, pg), me, enone)))
     case Some{+w} +esome:
       +t = List.length(&2, Nt.Wd, vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
@@ -2541,7 +2166,7 @@ def exec.put.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: 
       +e3 = Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Nt.State.put.of(z, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
         Nt.Raw.put(j, Nt.Mem.get(ws, b), byte), Some{w_new}, eraw)
       +e4 = Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.store.if(k, b, w_new, ws, gs_r, pg, U32.to_nat(most), Nil{}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-        Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), False{}, ef)
+        Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), ok, ef)
       out.wrong(InsBound(nf, Nt.Ins.put{a, x, e, d_ins}, fs), nf, n, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.put{a, x, e, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.trans(Nt.Res, Nt.Ins.run(nf, Nt.Ins.put{a, x, e, d_ins}, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Nt.Res.place(Nt.Wd.place(Nt.Exp.run(a, vs, ws, gs_r, pg), Nt.Exp.run(x, vs, ws, gs_r, pg)), p0 => Nt.Res.byte(Nt.Exp.run(e, vs, ws, gs_r, pg), by => Nt.Res.state(Nt.State.put(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, p0, by), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)))),
@@ -2566,18 +2191,18 @@ def exec.put.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: 
       +d0 = Cd.Ins.code(d_ins, t, r)
       +hhas = K.and.l(Nt.Mem.has(b, pg), Bool.not(Nat.is_eq(b, 1n)), et)
       +hne1 = bool.not_eq.false(b, K.and.r(Nt.Mem.has(b, pg), Bool.not(Nat.is_eq(b, 1n)), et))
-      +u = Cd.Exp.next(a, True{}, t)
-      +ok2 = Cd.Exp.ok2(a, True{}, t)
-      +p2 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, d0)
-      +n2 = Cd.Exp.need(e, True{}, 1n+t, p2)
-      +g1 = Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok2, u), t, n2)
+      +u = Cd.Exp.next(a, ok, t)
+      +ok2 = Cd.Exp.ok2(a, ok, t)
+      +p2 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, ok, 1n+t), 0n, d0)
+      +n2 = Cd.Exp.need(e, ok, 1n+t, p2)
+      +g1 = Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, ok, t), Cd.Exp.ref(x, ok2, u), t, n2)
       +nx = Cd.Exp.need(x, ok2, u, g1)
       +ht_g1 = K.le.trans(Ex.Out.top(g1), Ex.Out.top(nx), top, Is.out.top.need.ge(x, ok2, u, g1),
-        K.le.trans(Ex.Out.top(nx), Ex.Out.top(Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, t, r)), top, Is.out.top.need.ge(a, True{}, t, nx), htop_o))
+        K.le.trans(Ex.Out.top(nx), Ex.Out.top(Cd.Ins.code(Nt.Ins.put{a, x, e, d_ins}, t, r)), top, Is.out.top.need.ge(a, ok, t, nx), htop_o))
       +ht_n2 = K.le.trans(Ex.Out.top(n2), Ex.Out.top(g1), top,
-        K.p2.snd(Li.Le(1n+t, Ex.Out.top(g1)), Li.Le(Ex.Out.top(n2), Ex.Out.top(g1)), Is.out.top.give.ge(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok2, u), t, n2)), ht_g1)
+        K.p2.snd(Li.Le(1n+t, Ex.Out.top(g1)), Li.Le(Ex.Out.top(n2), Ex.Out.top(g1)), Is.out.top.give.ge(Ma.Op.add{}, Cd.Exp.ref(a, ok, t), Cd.Exp.ref(x, ok2, u), t, n2)), ht_g1)
       +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(n2), top,
-        (%Ex.out.top.ins(d0, Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0, Cd.Word32.k{0}}) : Li.Le(_, Ex.Out.top(n2)); Is.out.top.need.ge(e, True{}, 1n+t, p2)), ht_n2)
+        (%Ex.out.top.ins(d0, Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, ok, 1n+t), 0, Cd.Word32.k{0}}) : Li.Le(_, Ex.Out.top(n2)); Is.out.top.need.ge(e, ok, 1n+t, p2)), ht_n2)
       +bt = Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(x), Nat.add(Ex.Exp.budget(e), 4n)))
       +st_p = Is.step.put(n, top, ws, gs_r, pg, vs, Con{Fr.Saved{pc_call, bank_caller, vs_caller}, rest_cs}, bank, a, x, e, a0, off, b, j, byte, w_new, d0, cfg, m, pc, kc, 4294967295, gs, xs, qs, most, t,
         htop, hvs_top, htop_o, hsp, hbool, hu, hva, hvx, hve, eva, evx, eve, epl, hhas, hne1, eraw, hiw, hsi, hb, at)
@@ -2611,7 +2236,7 @@ def exec.put.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: 
                   Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Nt.State.put.of(z, Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, b), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
                     Nt.Raw.put(j, Nt.Mem.get(ws, b), byte), Some{w_new}, eraw),
                   Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.store.if(k, b, w_new, ws, gs_r, pg, U32.to_nat(most), oks), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-                    Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), True{}, et))))),
+                    Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), ok, et))))),
         st, +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 => go_d(Nt.Wds.set(ws, b, w_new))(k1)(m1)(pc1)(kc1)(s3_1)(ht_d0)(hiw_d)(hb1)(hsi1)(at1))
 
 def exec.put.raw(mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
@@ -2671,7 +2296,7 @@ def exec.put.raw(mr: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +x: Nt.Exp, +e: Nt.
               Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.byte(z, by => Nt.Res.state(Nt.State.put(Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, Nt.Place{b, j}, by), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs))),
                 Nt.Exp.run(e, vs, ws, gs_r, pg), Some{Nt.Wd.word{8n, byte}}, eve),
               Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Nt.State.put.of(z, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, b), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-                Nt.Raw.put(j, Nt.Mem.get(ws, b), byte), None{}, enone)))))
+                Nt.Raw.put(j, Nt.Mem.get(ws, b), byte), mr, enone)))))
     case Some{+w_new} eraw:
       exec.put.ok(Nt.Mem.has(b, pg) && Bool.not(Nat.is_eq(b, 1n)), nf, a, x, e, d_ins, r, a0, off, b, j, byte, w_new, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         {==}, eva, evx, epl, eve, eraw, htop, hvs_top, htop_o, hsp, hbool, hu, hva, hvx, hve, hiw, hsi, hb, at, go_d)
@@ -2901,13 +2526,13 @@ def exec.flat_get.ok(ok: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(Nt.Flat.get(Nt.Mem.get(ws, Nt.Flat.at()), z), w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
               Nt.Exp.run(e, vs, ws, gs_r, pg), Some{Nt.Wd.adr{a0}}, eve),
             Equal.cong(Bool, Nt.Res, k => Nt.Res.word(Nt.Flat.get.if(k, Nt.Mem.get(ws, Nt.Flat.at()), a0), w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-              Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), False{}, ef))))
+              Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), ok, ef))))
     case True{} +et:
       +t = List.length(&2, Nt.Wd, vs)
       +d0 = Cd.Ins.code(d_ins, 1n+t, r)
-      +g0 = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0)
-      +ht_g0 = K.le.trans(Ex.Out.top(g0), Ex.Out.top(Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, t, r)), top, Is.out.top.need.ge(e, True{}, t, g0), htop_o)
-      +gg = Is.out.top.give.ge(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0)
+      +g0 = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, ok, t), Cd.Ref.any{}, t, d0)
+      +ht_g0 = K.le.trans(Ex.Out.top(g0), Ex.Out.top(Cd.Ins.code(Nt.Ins.flat_get{e, d_ins}, t, r)), top, Is.out.top.need.ge(e, ok, t, g0), htop_o)
+      +gg = Is.out.top.give.ge(Ma.Op.flat_get{}, Cd.Exp.ref(e, ok, t), Cd.Ref.any{}, t, d0)
       +w_out = Maybe.default(&2, Nt.Wd, Nt.Wds.get(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0), Nt.Flat.word())
       +hvs2 = snoc.valid_le(vs, w_out, top, K.le.trans(1n+t, Ex.Out.top(g0), top, K.p2.fst(Li.Le(1n+t, Ex.Out.top(g0)), Li.Le(Ex.Out.top(d0), Ex.Out.top(g0)), gg), ht_g0))
       +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(g0), top, K.p2.snd(Li.Le(1n+t, Ex.Out.top(g0)), Li.Le(Ex.Out.top(d0), Ex.Out.top(g0)), gg), ht_g0)
@@ -2933,7 +2558,7 @@ def exec.flat_get.ok(ok: Bool, +nf: Nat, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out,
               Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(Nt.Flat.get(Nt.Mem.get(ws, Nt.Flat.at()), z), w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs)),
                 Nt.Exp.run(e, vs, ws, gs_r, pg), Some{Nt.Wd.adr{a0}}, eve),
               Equal.cong(Bool, Nt.Res, k => Nt.Res.word(Nt.Flat.get.if(k, Nt.Mem.get(ws, Nt.Flat.at()), a0), w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}, fs)),
-                Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), True{}, et))),
+                Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), ok, et))),
         st,
         +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 =>
           go_d(w_out)(k1)(m1)(pc1)(kc1)(s3_1)(hvs2)(%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w_out)), 1n+t, elen) : Li.Le(Ex.Out.top(Cd.Ins.code(d_ins, _, r)), top); ht_d0)(%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w_out)), 1n+t, elen) : Is.InstrWordsOk(Ex.Out.xs(Cd.Ins.code(d_ins, _, r)), n); hiw_d)(%Equal.sym(Nat, List.length(&2, Nt.Wd, Nt.Wds.snoc(vs, w_out)), 1n+t, elen) : Bl.Block(Ex.Out.xs(Cd.Ins.code(d_ins, _, r)), n, m1, pc1, kc1); hb1)(hsi1)(at1))
@@ -3025,16 +2650,16 @@ def exec.flat_set.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins,
               Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(ws, Nt.Flat.at()), z, ew), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
                 Nt.Exp.run(a, vs, ws, gs_r, pg), Some{Nt.Wd.adr{a0}}, eva),
               Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set.if(k, Nt.Mem.get(ws, Nt.Flat.at()), a0, ew), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-                Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), False{}, ef)))))
+                Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), ok, ef)))))
     case True{} +et:
       +t = List.length(&2, Nt.Wd, vs)
       +d0 = Cd.Ins.code(d_ins, t, r)
-      +u = Cd.Exp.next(a, True{}, t)
-      +ok2 = Cd.Exp.ok2(a, True{}, t)
-      +p1 = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok2, u), 0n, d0)
+      +u = Cd.Exp.next(a, ok, t)
+      +ok2 = Cd.Exp.ok2(a, ok, t)
+      +p1 = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, ok, t), Cd.Exp.ref(e, ok2, u), 0n, d0)
       +ht_d0 = K.le.trans(Ex.Out.top(d0), Ex.Out.top(Cd.Exp.need(e, ok2, u, p1)), top,
-        (%Ex.out.top.ins(d0, Cd.Instr{Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok2, u), 0, Cd.Word32.k{0}}) : Li.Le(_, Ex.Out.top(Cd.Exp.need(e, ok2, u, p1))); Is.out.top.need.ge(e, ok2, u, p1)),
-        K.le.trans(Ex.Out.top(Cd.Exp.need(e, ok2, u, p1)), Ex.Out.top(Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, t, r)), top, Is.out.top.need.ge(a, True{}, t, Cd.Exp.need(e, ok2, u, p1)), htop_o))
+        (%Ex.out.top.ins(d0, Cd.Instr{Ma.Op.flat_set{}, Cd.Exp.ref(a, ok, t), Cd.Exp.ref(e, ok2, u), 0, Cd.Word32.k{0}}) : Li.Le(_, Ex.Out.top(Cd.Exp.need(e, ok2, u, p1))); Is.out.top.need.ge(e, ok2, u, p1)),
+        K.le.trans(Ex.Out.top(Cd.Exp.need(e, ok2, u, p1)), Ex.Out.top(Cd.Ins.code(Nt.Ins.flat_set{a, e, d_ins}, t, r)), top, Is.out.top.need.ge(a, ok, t, Cd.Exp.need(e, ok2, u, p1)), htop_o))
       +bt = Nat.add(Ex.Exp.budget(a), Nat.add(Ex.Exp.budget(e), 2n))
       +ws2 = Nt.Wds.set(ws, Nt.Flat.at(), Nt.Wd.flat{Nt.Flat.sets(Nt.Flat.ws(Nt.Mem.get(ws, Nt.Flat.at())), a0, ew), Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))})
       +st_p = Is.step.flat_set(n, top, ws, gs_r, pg, vs, Con{Fr.Saved{pc_call, bank_caller, vs_caller}, rest_cs}, bank, a, e, a0, ew, d0, cfg, m, pc, kc, 4294967295, gs, xs, qs, most, t,
@@ -3063,7 +2688,7 @@ def exec.flat_set.ok(ok: Bool, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins,
                 Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(ws, Nt.Flat.at()), z, ew), Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
                   Nt.Exp.run(a, vs, ws, gs_r, pg), Some{Nt.Wd.adr{a0}}, eva),
                 Equal.cong(Bool, Nt.Res, k => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set.if(k, Nt.Mem.get(ws, Nt.Flat.at()), a0, ew), Nt.State{ws, gs_r, pg, U32.to_nat(most), oks}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs)),
-                  Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), True{}, et)))),
+                  Nt.Mem.has(a0, Nt.Flat.pages(Nt.Mem.get(ws, Nt.Flat.at()))), ok, et)))),
         st, +k1 => +m1 => +pc1 => +kc1 => s3_1 => hb1 => hsi1 => at1 => go_d(ws2)(k1)(m1)(pc1)(kc1)(s3_1)(ht_d0)(hiw_d)(hb1)(hsi1)(at1))
 
 def exec.flat_set.a(+nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_ins: Nt.Ins, +r: Cd.Out, +ew: Nt.Wd,
@@ -3145,7 +2770,7 @@ def exec.flat_set.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +a: Nt.Exp, +e: Nt.Exp, +d_
           Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(ws, Nt.Flat.at()), Nt.Exp.run(a, vs, ws, gs_r, pg), w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs))),
           Nt.Res.wrong{}, ins.run.flat_set(nf, a, e, d_ins, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.Mem.get(ws, Nt.Flat.at()), Nt.Exp.run(a, vs, ws, gs_r, pg), w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}), s2 => Nt.Ins.run(nf, d_ins, vs, s2, fs))),
-            Nt.Exp.run(e, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(e, vs, ws, gs_r, pg), me, enone)))
     case Some{+ew} eve:
       exec.flat_set.a(nf, a, e, d_ins, r, ew, n, top, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, fs, cfg, m, pc, kc, gs, xs, qs, most,
         flat.set.split(Nt.Mem.get(ws, Nt.Flat.at()), Nt.Exp.run(a, vs, ws, gs_r, pg), ew),
@@ -3271,7 +2896,7 @@ def exec.ret.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +r: Cd.Out,
           Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), w => Nt.Res.ret{w, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}}),
           Nt.Res.wrong{}, ins.run.ret(nf, e, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.ret{w, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}}),
-            Nt.Exp.run(e, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(e, vs, ws, gs_r, pg), me, enone)))
     case Some{+we} +eve:
       +t = List.length(&2, Nt.Wd, vs)
       out.ret(Nat.add(Ex.Exp.budget(e), 2n), InsBound(nf, Nt.Ins.ret{e}, fs), nf, n, top, bank_caller, pc_call, Nt.Ins.ret{e}, vs, vs_caller, rest_cs, ws, gs_r, pg, we, fs, cfg, m, gs, xs, qs, most,
@@ -3282,7 +2907,7 @@ def exec.ret.of(me: Maybe<&2, Nt.Wd>, +nf: Nat, +e: Nt.Exp, +r: Cd.Out,
             Nt.Res.ret{we, Nt.State{ws, gs_r, pg, U32.to_nat(most), tail}},
             ins.run.ret(nf, e, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), tail}, fs),
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Res.ret{w, Nt.State{ws, gs_r, pg, U32.to_nat(most), tail}}),
-              Nt.Exp.run(e, vs, ws, gs_r, pg), Some{we}, eve)),
+              Nt.Exp.run(e, vs, ws, gs_r, pg), me, eve)),
         Is.ret.code5(n, top, ws, gs_r, pg, vs, pc_call, bank_caller, vs_caller, rest_cs, bank, e, we, t, r, cfg, m, pc, kc, 4294967295, gs, xs, qs, most, t,
           K.le.refl(t), hvs_top, htop_o, hvc_top, hsp, hbool, hu, hve, eve, hdat, hiw, hsi, hb, at))
 
@@ -3573,7 +3198,7 @@ def exec.call.arity(ok: Bool, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp>, +d_ins: N
             Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
               Nt.Fun.find(fs, Nt.Fn.rt{u}), Some{Nt.Fun{f0, ar, body_f}}, hfind),
             Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Res.then(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
-              Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef))))
+              Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), ok, ef))))
     case True{} +et:
       +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
       +t = List.length(&2, Nt.Wd, vs)
@@ -3672,7 +3297,7 @@ def exec.call.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +u: Nat, +es: List<&2, Nt.Exp
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.then(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)))),
             Nt.Exp.runs(es, vs, ws, gs_r, pg), Some{ws_args}, evws),
           Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.then(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
-            Nt.Fun.find(fs, Nt.Fn.rt{u}), None{}, enone)))
+            Nt.Fun.find(fs, Nt.Fn.rt{u}), mf, enone)))
     case Some{Nt.Fun{+f0, +ar, +body_f}} hfind:
       exec.call.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, u, es, d_ins, r, ws_args, f0, ar, body_f, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, hfind, henv, hvs_top, htop_o, hd_sp, hves, hd_lt, hiw, hsi, hb, at, go_callee(body_f), go_d)
@@ -3731,7 +3356,7 @@ def exec.call.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +u: Nat, +es: List<&2
       +fs = Ss.Program.funs(c_src)
       out.wrong(InsBound(1n+p, Nt.Ins.call{u, es, d_ins}, fs), 1n+p, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.call{u, es, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.then(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)))),
-          Nt.Exp.runs(es, vs, ws, gs_r, pg), None{}, enone))
+          Nt.Exp.runs(es, vs, ws, gs_r, pg), mws, enone))
     case Some{+ws_args} evws:
       exec.call.find(Nt.Fun.find(Ss.Program.funs(c_src), Nt.Fn.rt{u}), p, u, es, d_ins, r, ws_args, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, henv, hvs_top, htop_o, hd_sp, hves, hd_lt, hiw, hsi, hb, at, go_callee(ws_args), go_d)
@@ -3903,7 +3528,7 @@ def exec.fix.true(ma: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: N
           Nt.Res.word(Nt.Exp.run(a, vs, ws, gs_r, pg), w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
           Nt.Res.wrong{}, ins.run.fix.true(nf, o, x, y, a, u, es, d_ins, vs, ws, gs_r, pg, U32.to_nat(most), Nil{}, fs, et_st),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, w => Nt.Ins.run(nf, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Exp.run(a, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(a, vs, ws, gs_r, pg), ma, enone)))
     case Some{+wa} +eva:
       +t = List.length(&2, Nt.Wd, vs)
       +q0 = Cd.Ins.code(d_ins, 1n+t, r)
@@ -4139,7 +3764,7 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
           Nt.Res.wrong{},
           Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, Nt.Exp.run(a, vs, ws, gs_r, pg), w => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs),
             u0 => Nt.Res.words(Nt.Exp.runs(es, vs, ws, gs_r, pg), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))))),
-            Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{False{}}, ef_st),
+            Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{ok}, ef_st),
           Equal.trans(Nt.Res,
             Nt.Res.words(Nt.Exp.runs(es, vs, ws, gs_r, pg), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)))),
             Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
@@ -4153,7 +3778,7 @@ def exec.fix.false.arity(ok: Bool, +p: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp,
               Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
                 Nt.Fun.find(fs, Nt.Fn.rt{u}), Some{Nt.Fun{f0, ar, body_f}}, hfind),
               Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Res.need(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
-                Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef)))))
+                Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), ok, ef)))))
     case True{} +et:
       +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
       +t = List.length(&2, Nt.Wd, vs)
@@ -4277,7 +3902,7 @@ def exec.fix.false.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +o: Nt.Test, +x: Nt.Exp,
             Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)))),
               Nt.Exp.runs(es, vs, ws, gs_r, pg), Some{ws_args}, evws),
             Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Res.need(Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))),
-              Nt.Fun.find(fs, Nt.Fn.rt{u}), None{}, enone))))
+              Nt.Fun.find(fs, Nt.Fn.rt{u}), mf, enone))))
     case Some{Nt.Fun{+f0, +ar, +body_f}} hfind:
       exec.fix.false.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, o, x, y, a, u, es, d_ins, r, ws_args, f0, ar, body_f, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, k_t, m, m_t, pc_t, kc_t, gs, xs, qs, most, d,
         {==}, hk_t, s3_t, ef_st, evws, hfind, henv_t, hvs_top, hvc_top, hd_sp, hves, hd_lt, ht_m0, hiw_m0, hdat_t, hsi_t, hb_t, at_t, go_callee(body_f), go_d)
@@ -4356,7 +3981,7 @@ def exec.fix.false.exps(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +o: Nt.Test, +
             u0 => Nt.Res.words(Nt.Exp.runs(es, vs, ws, gs_r, pg), +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs))))),
             Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{False{}}, ef_st),
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, xs0)), b => Nt.Res.need(Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), w => s2 => Nt.Ins.run(1n+p, d_ins, Nt.Wds.snoc(vs, w), s2, fs)))),
-            Nt.Exp.runs(es, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.runs(es, vs, ws, gs_r, pg), mws, enone)))
     case Some{+ws_args} evws:
       exec.fix.false.find(Nt.Fun.find(Ss.Program.funs(c_src), Nt.Fn.rt{u}), p, o, x, y, a, u, es, d_ins, r, ws_args, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, k_t, m, m_t, pc_t, kc_t, gs, xs, qs, most, d,
         {==}, hk_t, s3_t, ef_st, evws, henv_t, hvs_top, hvc_top, hd_sp, hves, hd_lt, ht_m0, hiw_m0, hdat_t, hsi_t, hb_t, at_t, go_callee(ws_args), go_d)
@@ -4437,8 +4062,8 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
   match res nf evt st go_d_true go_false:
     case True{} +nf0 +et st0 gdt _:
       (+k_t, (+m_t, (+pc_t, (+kc_t, (+hk_t, (+s3_t, (hb_t, (hsi_t, at_t)))))))) = st0
-      +et_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{True{}} : Maybe<&2, Bool>} =
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{True{}},
+      +et_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{res} : Maybe<&2, Bool>} =
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{res},
           Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), et)
@@ -4450,8 +4075,8 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
     case False{} 0n +ef st0 _ _:
       (+k_t, (+m_t, (+pc_t, (_, (_, (_, (_, (_, at_t)))))))) = st0
       +fs = Ss.Program.funs(c_src)
-      +ef_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{False{}} : Maybe<&2, Bool>} =
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{False{}},
+      +ef_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{res} : Maybe<&2, Bool>} =
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{res},
           Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), ef)
@@ -4460,7 +4085,7 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
         cfg, k_t, m, m_t, pc_t, U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)), U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)), U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)),
         gs, xs, qs, most, Li.le([k_t], [], Li.C{0n}, Li.V{0n}, {==}),
         Equal.cong(Maybe<&2, Bool>, Nt.Res, z => Nt.Res.fix(z, Nt.Exp.run(a, vs, ws, gs_r, pg), w => Nt.Ins.run(0n, d_ins, Nt.Wds.snoc(vs, w), Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs), u0 => Nt.Res.more{}),
-          Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{False{}}, ef_st), at_t)
+          Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Some{res}, ef_st), at_t)
     case False{} 1n++p +ef st0 _ gfl:
       (+k_t, (+m_t, (+pc_t, (+kc_t, (+hk_t, (+s3_t, (hb_t, (hsi_t, at_t)))))))) = st0
       +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
@@ -4473,8 +4098,8 @@ def exec.fix.branch(res: Bool, nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a:
       +ht_gm = K.le.trans(Ex.Out.top(gm), Ex.Out.top(Cd.Exp.put(a, t, t, gm)), top, K.p2.snd(Li.Le(1n+t, Ex.Out.top(Cd.Exp.put(a, t, t, gm))), Li.Le(Ex.Out.top(gm), Ex.Out.top(Cd.Exp.put(a, t, t, gm))), Ex.out.top.exp(a, t, t, gm)), ht_h0)
       +ht_m0 : Li.Le(Ex.Out.top(m0), top) = (%Ex.out.top.ins(m0, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(q0), m0)}) : Li.Le(_, top); ht_gm)
       +hiw_m0 = iwo.drop_ins(m0, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(q0), m0)}, n, iwo.drop_exp(a, t, t, gm, n, hiw_h0))
-      +ef_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{False{}} : Maybe<&2, Bool>} =
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{False{}},
+      +ef_st : {Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)) == Some{res} : Maybe<&2, Bool>} =
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), Some{res},
           Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
             Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), ef)
@@ -4544,7 +4169,7 @@ def exec.fix.test(mt: Maybe<&2, Bool>, +nf: Nat, +o: Nt.Test, +x: Nt.Exp, +y: Nt
   match mt emt:
     case None{} enone:
       +fs = Ss.Program.funs(c_src)
-      +ew = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), None{},
+      +ew = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}), mt,
         Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Some{yw}),
           Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, evx),
           Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), Some{yw}, evy)), enone)
@@ -4633,15 +4258,15 @@ def exec.fix.of(mx: Maybe<&2, Nt.Wd>, my: Maybe<&2, Nt.Wd>, +nf: Nat, +o: Nt.Tes
   match mx my emx emy:
     case None{} _ ex _:
       +fs = Ss.Program.funs(c_src)
-      +ew = Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), None{}, ex)
+      +ew = Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), mx, ex)
       out.wrong(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, fs), nf, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         ins.run.fix.none(nf, o, x, y, a, u, es, d_ins, vs, ws, gs_r, pg, U32.to_nat(most), Nil{}, fs, ew))
     case Some{+xw} None{} ex ey:
       +fs = Ss.Program.funs(c_src)
-      +ew = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, None{}), None{},
-        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, Some{xw}, None{}),
-          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), Some{xw}, ex),
-          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, Some{xw}, z), Nt.Exp.run(y, vs, ws, gs_r, pg), None{}, ey)), {==})
+      +ew = Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, mx, my), my,
+        Equal.trans(Maybe<&2, Bool>, Nt.Exp.test.run(o, Nt.Exp.run(x, vs, ws, gs_r, pg), Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, mx, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.test.run(o, mx, my),
+          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, z, Nt.Exp.run(y, vs, ws, gs_r, pg)), Nt.Exp.run(x, vs, ws, gs_r, pg), mx, ex),
+          Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Bool>, z => Nt.Exp.test.run(o, mx, z), Nt.Exp.run(y, vs, ws, gs_r, pg), my, ey)), {==})
       out.wrong(InsBound(nf, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, fs), nf, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         ins.run.fix.none(nf, o, x, y, a, u, es, d_ins, vs, ws, gs_r, pg, U32.to_nat(most), Nil{}, fs, ew))
     case Some{+xw} Some{+yw} ex ey:
@@ -4783,7 +4408,7 @@ def exec.jump.arity(ok: Bool, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.Exp>, +r: Cd.
             Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
               Nt.Fun.find(fs, f), Some{Nt.Fun{f0, ar, body_f}}, hfind),
             Equal.cong(Bool, Nt.Res, k => Nt.Res.code(Nt.Fun.code.if(k, body_f), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-              Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef))))
+              Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), ok, ef))))
     case True{} +et:
       +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
       +two = U32.from_nat(Nat.double(top))
@@ -4860,7 +4485,7 @@ def exec.jump.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +f: Nt.Fn, +es: List<&2, Nt.E
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, xs0)), b => Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs))),
             Nt.Exp.runs(es, vs, ws, gs_r, pg), Some{ws_args}, evws),
           Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.code(Nt.Fun.code(z, List.length(&2, Nt.Wd, ws_args)), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-            Nt.Fun.find(fs, f), None{}, enone)))
+            Nt.Fun.find(fs, f), mf, enone)))
     case Some{Nt.Fun{+f0, +ar, +body_f}} hfind:
       exec.jump.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, f, es, r, ws_args, f0, ar, body_f, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, hfind, henv, hvs_top, htop_o, hd_sp, hves, hd_le, hiw, hdat, hsi, hb, at, go_callee(body_f))
@@ -4906,7 +4531,7 @@ def exec.jump.of(mws: Maybe<&2, List<&2, Nt.Wd>>, +p: Nat, +f: Nt.Fn, +es: List<
       +fs = Ss.Program.funs(c_src)
       out.wrong(InsBound(1n+p, Nt.Ins.jump{f, es}, fs), 1n+p, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.jump{f, es}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, xs0)), b => Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs))),
-          Nt.Exp.runs(es, vs, ws, gs_r, pg), None{}, enone))
+          Nt.Exp.runs(es, vs, ws, gs_r, pg), mws, enone))
     case Some{+ws_args} evws:
       exec.jump.find(Nt.Fun.find(Ss.Program.funs(c_src), f), p, f, es, r, ws_args, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, henv, hvs_top, htop_o, hd_sp, hves, hd_le, hiw, hdat, hsi, hb, at, go_callee(ws_args))
@@ -5069,7 +4694,7 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
           +hlim_ws : Li.Le(List.length(&2, Nt.Wd, ws_args), 32768n) =
             (%Equal.sym(Nat, List.length(&2, Nt.Wd, ws_args), List.length(&2, Nt.Exp, es), elen_ws) : Li.Le(_, 32768n);
              Li.le([List.length(&2, Nt.Exp, es)], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{32768n}}], Li.V{0n}, Li.C{32768n}, (K.lt.le(List.length(&2, Nt.Exp, es), 32768n, hlt_es), {==})))
-          +hne_es : {Nat.is_eq(ar, List.length(&2, Nt.Exp, es)) == False{} : Bool} = (%elen_ws : {Nat.is_eq(ar, _) == False{} : Bool}; ef)
+          +hne_es : {Nat.is_eq(ar, List.length(&2, Nt.Exp, es)) == ok : Bool} = (%elen_ws : {Nat.is_eq(ar, _) == ok : Bool}; ef)
           +hne_u = u32.ne.of_nat_ne(ar, List.length(&2, Nt.Exp, es), hlt_ar, hlt_es, hne_es)
           +b1 = Nat.add(Ex.Exp.budget(e), Ct.Exps.budget(es))
           +et : {Nt.Ins.run(1n+p, Nt.Ins.goto{e, es}, vs, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs) == Nt.Res.trap{} : Nt.Res} =
@@ -5098,7 +4723,7 @@ def exec.goto.arity(ok: Bool, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +r: Cd
                     Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
                       Nt.Fun.find(fs, g), Some{Nt.Fun{f0, ar, body_g}}, hfind),
                     Equal.cong(Bool, Nt.Res, k => Nt.Res.goto.if(k, body_g, b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-                      Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), False{}, ef)))))
+                      Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), ok, ef)))))
           out.trap(b1, InsBound(1n+p, Nt.Ins.goto{e, es}, fs), 1n+p, n, top, two, bank_caller, pc_call, Nt.Ins.goto{e, es}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
             K.le.add(b1, FnBound(p, fs)), et,
             Is.goto.put.wrong5(es, ws_args, n, top, two, ws, gs_r, pg, vs, Nil{}, Con{Fr.Saved{pc_call, bank_caller, vs_caller}, rest_cs}, bank,
@@ -5203,7 +4828,7 @@ def exec.goto.find(mf: Maybe<&2, Nt.Fun>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.
               Equal.cong(Maybe<&2, Nt.Fn>, Nt.Res, z => Nt.Res.goto(Nt.Fun.named(fs, z), List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
                 Nt.Wd.fn(wg), Some{g}, efn),
               Equal.cong(Maybe<&2, Nt.Fun>, Nt.Res, z => Nt.Res.goto(z, List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-                Nt.Fun.find(fs, g), None{}, enone)))))
+                Nt.Fun.find(fs, g), mf, enone)))))
     case Some{Nt.Fun{+f0, +ar, +body_g}} hfind:
       exec.goto.arity(Nat.is_eq(ar, List.length(&2, Nt.Wd, ws_args)), p, e, es, r, ws_args, wg, g, f0, ar, body_g, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, eve, efn, hfind, henv, hvs_top, htop_o, hd_sp, hve, hves, hany, hd14, hiw, hdat, hsi, hb, at, go_callee(body_g))
@@ -5266,7 +4891,7 @@ def exec.goto.fn(mg: Maybe<&2, Nt.Fn>, +p: Nat, +e: Nt.Exp, +es: List<&2, Nt.Exp
             Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs))),
               Nt.Exp.run(e, vs, ws, gs_r, pg), Some{wg}, eve),
             Equal.cong(Maybe<&2, Nt.Fn>, Nt.Res, z => Nt.Res.goto(Nt.Fun.named(fs, z), List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)),
-              Nt.Wd.fn(wg), None{}, enone))))
+              Nt.Wd.fn(wg), mg, enone))))
     case Some{+g} efn:
       exec.goto.find(Nt.Fun.find(Ss.Program.funs(c_src), g), p, e, es, r, ws_args, wg, g, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, eve, efn, henv, hvs_top, htop_o, hd_sp, hve, hves, hany, hd14, hiw, hdat, hsi, hb, at, go_callee(g))
@@ -5315,7 +4940,7 @@ def exec.goto.of(mws: Maybe<&2, List<&2, Nt.Wd>>, me: Maybe<&2, Nt.Wd>, +p: Nat,
       +fs = Ss.Program.funs(c_src)
       out.wrong(InsBound(1n+p, Nt.Ins.goto{e, es}, fs), 1n+p, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.goto{e, es}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
         Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), x0 => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, xs0), b => Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)))),
-          Nt.Exp.runs(es, vs, ws, gs_r, pg), None{}, enone))
+          Nt.Exp.runs(es, vs, ws, gs_r, pg), mws, enone))
     case Some{+ws_args} None{} evws enone:
       +fs = Ss.Program.funs(c_src)
       out.wrong(InsBound(1n+p, Nt.Ins.goto{e, es}, fs), 1n+p, Re.Nums{ps, Lk.Labels.trie(ls)}, top, U32.from_nat(Nat.double(top)), bank_caller, pc_call, Nt.Ins.goto{e, es}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most,
@@ -5324,9 +4949,9 @@ def exec.goto.of(mws: Maybe<&2, List<&2, Nt.Wd>>, me: Maybe<&2, Nt.Wd>, +p: Nat,
           Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), x0 => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs))),
           Nt.Res.wrong{},
           Equal.cong(Maybe<&2, List<&2, Nt.Wd>>, Nt.Res, z => Nt.Res.words(z, +xs0 => Nt.Res.word(Nt.Exp.run(e, vs, ws, gs_r, pg), x0 => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, xs0), b => Nt.Ins.run(p, b, xs0, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs)))),
-            Nt.Exp.runs(es, vs, ws, gs_r, pg), Some{ws_args}, evws),
+            Nt.Exp.runs(es, vs, ws, gs_r, pg), mws, evws),
           Equal.cong(Maybe<&2, Nt.Wd>, Nt.Res, z => Nt.Res.word(z, x0 => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x0)), List.length(&2, Nt.Wd, ws_args), b => Nt.Ins.run(p, b, ws_args, Nt.State{ws, gs_r, pg, U32.to_nat(most), Nil{}}, fs))),
-            Nt.Exp.run(e, vs, ws, gs_r, pg), None{}, enone)))
+            Nt.Exp.run(e, vs, ws, gs_r, pg), me, enone)))
     case Some{+ws_args} Some{+wg} evws eve:
       exec.goto.fn(Nt.Wd.fn(wg), p, e, es, r, ws_args, wg, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, m, pc, kc, gs, xs, qs, most, d,
         {==}, evws, eve, henv, hvs_top, htop_o, hd_sp, hve, hves, hany, hd14, hiw, hdat, hsi, hb, at, go_callee(ws_args))
@@ -5562,8 +5187,8 @@ def exec.ins(+nf: Nat, c: Nt.Ins, +r: Cd.Out,
           +fs = Ss.Program.funs(c_src)
           +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
           +two = U32.from_nat(Nat.double(top))
-          out.more.at(InsBound(0n, Nt.Ins.call{u, es, d_ins}, fs), 0n, n, top, two, bank_caller, pc_call,
-            Nt.Ins.call{u, es, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, 0n, m, m, pc,
+          out.more.at(InsBound(0n, c, fs), 0n, n, top, two, bank_caller, pc_call,
+            c, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, 0n, m, m, pc,
             U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
             U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
             U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), gs, xs, qs, most, {==}, {==}, at)
@@ -5595,13 +5220,13 @@ def exec.ins(+nf: Nat, c: Nt.Ins, +r: Cd.Out,
                 Ss.prog_env.same3(c_src, ds, top, ps, ls, m, m_d, s3, henv), dat.same3(m, m_d, pc_call, vs_caller, s3, hdat),
                 hvc_top, hd_sp, hvd2, hvs2, htd, hiwd, hsi_d, hbd, at_d),
             +p0 => eq => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ =>
-              zero.succ(ExecOut(InsBound(1n+p0, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, fs), 1n+p0, n, top, two, bank_caller, pc_call, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most), p0, eq))
+              zero.succ(ExecOut(InsBound(1n+p0, c, fs), 1n+p0, n, top, two, bank_caller, pc_call, c, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most), p0, eq))
         case Nt.Ins.jump{+f, +es} _ _ _ _:
           +fs = Ss.Program.funs(c_src)
           +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
           +two = U32.from_nat(Nat.double(top))
-          out.more.at(InsBound(0n, Nt.Ins.jump{f, es}, fs), 0n, n, top, two, bank_caller, pc_call,
-            Nt.Ins.jump{f, es}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, 0n, m, m, pc,
+          out.more.at(InsBound(0n, c, fs), 0n, n, top, two, bank_caller, pc_call,
+            c, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, 0n, m, m, pc,
             U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
             U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
             U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), gs, xs, qs, most, {==}, {==}, at)
@@ -5609,8 +5234,8 @@ def exec.ins(+nf: Nat, c: Nt.Ins, +r: Cd.Out,
           +fs = Ss.Program.funs(c_src)
           +n : Re.Nums = Re.Nums{ps, Lk.Labels.trie(ls)}
           +two = U32.from_nat(Nat.double(top))
-          out.more.at(InsBound(0n, Nt.Ins.goto{e, es}, fs), 0n, n, top, two, bank_caller, pc_call,
-            Nt.Ins.goto{e, es}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, 0n, m, m, pc,
+          out.more.at(InsBound(0n, c, fs), 0n, n, top, two, bank_caller, pc_call,
+            c, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, 0n, m, m, pc,
             U32.from_nat(Fr.Fp(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
             U32.from_nat(Fr.Alt(1n+List.length(&2, Fr.Saved, rest_cs), top, bank)),
             U32.from_nat(1n+List.length(&2, Fr.Saved, rest_cs)), gs, xs, qs, most, {==}, {==}, at)
@@ -5862,7 +5487,7 @@ def exec.ins(+nf: Nat, c: Nt.Ins, +r: Cd.Out,
                 hvc_top, hd_sp, hvd2, hvs2, htd, hiwd, hsi_d, hbd, at_d),
             +p0 => eq => +k_t => +m_t => +pc_t => +kc_t => +hk_t => +s3_t => +ef_st => +henv_t => +ht_m0 => +hiw_m0 => hdat_t => hsi_t => hb_t => at_t =>
               +ep = K.succ.inj(p, p0, eq)
-              %ep : ExecOut(InsBound(1n+_, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, fs), 1n+_, n, top, two, bank_caller, pc_call, Nt.Ins.fix{o, x, y, a, u, es, d_ins}, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most)
+              %ep : ExecOut(InsBound(1n+_, c, fs), 1n+_, n, top, two, bank_caller, pc_call, c, vs, vs_caller, rest_cs, ws, gs_r, pg, fs, cfg, m, gs, xs, qs, most)
               exec.fix.false.exps(Nt.Exp.runs(es, vs, ws, gs_r, pg), p, o, x, y, a, u, es, d_ins, r, c_src, ds, top, ps, ls, vs, vs_caller, rest_cs, bank, bank_caller, pc_call, ws, gs_r, pg, cfg, k_t, m, m_t, pc_t, kc_t, gs, xs, qs, most, d,
                 {==}, hk_t, s3_t, ef_st, henv_t, hvs_top, hvc_top, hd_sp, hves, hd_lt, ht_m0, hiw_m0, hdat_t, hsi_t, hb_t, at_t,
                 +ws_args => +body_f => +at_f => +pc_c => +k1 => +m1 => +kc_f => +henv1 => +hdat_c => +hvs1 => +hd_sp_f => +hvi_f => +hws_top => +htop_f => +hiw_f => hb_f => hsi_1 => at_1 =>

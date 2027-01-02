@@ -35,7 +35,7 @@ def ref.sig(g: Nv.Sig, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, -v: Bk.Term
   e: {Cd.Def.find(kd, k) == Some{Nv.Def.code.of(g, sg, k, v)} : Maybe<&2, Cd.Def>}) -> Ou.OutK(Nv.Ref.out(k, Some{g}), kd, C.E1()):
   match g:
     case Nv.Sig.fun{+n}:
-      +h = Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, K.Sort>, d => K.Sort.glo(d), Cd.Def.find(kd, k), Some{Nv.Def.code.of(Nv.Sig.fun{n}, sg, k, v)}, e)
+      +h = Equal.cong(Maybe<&2, Cd.Def>, Maybe<&2, K.Sort>, d => K.Sort.glo(d), Cd.Def.find(kd, k), Some{Nv.Def.code.of(g, sg, k, v)}, e)
       (h, h, {==})
     case Nv.Sig.run{}:
       Ou.run.k(Nil{}, Cd.Code.jump{k}, kd, {==})
@@ -92,11 +92,11 @@ def let.k(q: Bk.Quan, v: Nv.Out, f: Nv.Out, +kd: List<&2, Cd.Def>, hv: Ou.OutK(v
     case Bk.Quan.Q1{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (kv, _, _) = hv
       (kf, _, _) = hf
-      let.live(Bk.Quan.Q1{}, sf, cf, sv, cv, kd, kf, kv)
+      let.live(q, sf, cf, sv, cv, kd, kf, kv)
     case Bk.Quan.Q2{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (kv, _, _) = hv
       (kf, _, _) = hf
-      let.live(Bk.Quan.Q2{}, sf, cf, sv, cv, kd, kf, kv)
+      let.live(q, sf, cf, sv, cv, kd, kf, kv)
 
 def rwt.k(e: Nv.Out, f: Nv.Out, +kd: List<&2, Cd.Def>, he: Ou.OutK(e, kd, C.E1()), hf: Ou.OutK(f, kd, C.E1())) -> Ou.OutK(Nv.Rwt.out(e, f), kd, C.E1()):
   match e f:

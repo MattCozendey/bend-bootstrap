@@ -83,8 +83,8 @@ def add_more(more: Worlds(), +t: V.Tried, +js: Names(), +room: Bool, +room2: Boo
 def goal_there(g: V.Glance, +i: S.Instance, +whole: Bool, +world: List<&2, Bk.Term>, +more: Worlds(), +t: V.Tried, +ts2: List<&2, V.Turn>, +room: Bool, +js: Names(), -y: V.Say, h: Is(V.Tried.has(t, js))) -> Sa.More<y, V.Goals.say(g, i, Sp.Names.marked(i), whole, world, add(more, t), ts2, room, js)>:
   match g:
     case V.Glance{+ks, +clear, +hints}:
-      if_there(clear, room, world, u => V.Tried.say(add(more, t), js, room, v => V.Say.unknown{G.Hs(G.Ok(i, whole, js), i, ts2, js, V.Glance{ks, clear, hints})}), y,
-        add_there(more, t, js, room, v => V.Say.unknown{G.Hs(G.Ok(i, whole, js), i, ts2, js, V.Glance{ks, clear, hints})}, y, h))
+      if_there(clear, room, world, u => V.Tried.say(add(more, t), js, room, v => V.Say.unknown{G.Hs(G.Ok(i, whole, js), i, ts2, js, g)}), y,
+        add_there(more, t, js, room, v => V.Say.unknown{G.Hs(G.Ok(i, whole, js), i, ts2, js, g)}, y, h))
 
 def none_same(b: Bool, -A: Type, e: {b == False{} : Bool}, h: Is(b)) -> A:
   K.ft(A, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, h), e))
@@ -102,7 +102,7 @@ def app_ok(ts: Worlds(), +t: V.Tried, +i: S.Instance, h: Sp.Every(V.Tried, ts, t
   match ts h:
     case Nil{} _:
       Sp.And{ht, Unit{}}
-    case Con{+u, +us} Sp.And{a, b}:
+    case Con{_, +us} Sp.And{a, b}:
       Sp.And{a, app_ok(us, t, i, b, ht)}
 
 def Empty.turn(+ks: Names()) -> V.Turn:
@@ -150,13 +150,13 @@ def judged_ok(j: T.Judged, +i: S.Instance, +c: V.Compiled, +r: Sp.Represents(c, 
       +t = T.Turns.get(T.Compiled.turns(c), ks)
       found_ok(i, c, r, fuel, fuel2, w, T.Turn.ks(T.Turn.rest(t, left)), ht, (%Equal.sym(Names(), T.Turn.ks(T.Turn.rest(t, left)), T.Turn.ks(t), rest_ks(t, left)) : Is(V.Tried.has(w, _)); hh), le)
     case T.Judged.stays{+a, +b, +hs} +g:
-      put_in(T.Judged.stays{a, b, hs}, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
+      put_in(j, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
     case T.Judged.split{+b} +g:
-      put_in(T.Judged.split{b}, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
+      put_in(j, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
     case T.Judged.more{} +g:
-      put_in(T.Judged.more{}, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
+      put_in(j, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
     case T.Judged.refused{+hs} +g:
-      put_in(T.Judged.refused{hs}, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
+      put_in(j, i, c, r, fuel, fuel2, ks, left, cs, goals, step, g, le)
 
 # The try of a turn
 # -----------------
@@ -318,7 +318,7 @@ def turn_ok(asks: List<&2, Names()>, +i: S.Instance, +c: V.Compiled, +r: Sp.Repr
     case Nil{} _:
       Unit{}
     case Con{+ks, +rest} hw:
-      next_ok(T.Turns.pick(Con{ks, rest}, T.Compiled.turns(c)), i, c, r, fuel, price, hw, same, picks(Con{ks, rest}, T.Compiled.turns(c)))
+      next_ok(T.Turns.pick(asks, T.Compiled.turns(c)), i, c, r, fuel, price, hw, same, picks(asks, T.Compiled.turns(c)))
 
 def any_asks(asks: List<&2, Names()>, +i: S.Instance, h: Is(Co.Whole(i))) -> Asking(i, asks):
   match asks:

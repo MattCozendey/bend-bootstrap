@@ -385,13 +385,13 @@ def TypedD.th(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.
   match p:
     case TypedD.var{+i, +A, +eg, +et, +eT}:
       Th.Typed.var{i, A, eg, et, eT}
-    case TypedD.ref{+k, +n, +D, +v, +o, +eg, +ec, +et, +eT}:
+    case TypedD.ref{+k, +n, +D, +v, +o, +eg, _, +et, +eT}:
       Th.Typed.ref{k, n, D, v, o, Nil{}, eg, et, Equal.trans(Bk.Term, T, D, Ev.Term.subst(D, Nil{}, 0n), eT, Sb.subst_nil(D, 0n))}
     case TypedD.ann{+x, +pT, +px, +et}:
       Th.Typed.ann{x, TypedD.th(ds, G, T, Th.Term.T1(), pT), TypedD.th(ds, G, x, T, px), et}
-    case TypedD.lett{Bk.Quan.Q0{}, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TypedD.lett{Bk.Quan.Q0{}, +v, +V, +f, +pv, _, +pf, +et}:
       Th.Typed.lett{Bk.Quan.Q0{}, v, V, f, TypedD.th(ds, G, v, V, pv), Unit{}, TypedD.th(ds, G, Ev.Term.inst(f, v), T, pf), et}
-    case TypedD.lett{Bk.Quan.Q1{}, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TypedD.lett{Bk.Quan.Q1{}, +v, +V, +f, +pv, _, +pf, +et}:
       Th.Typed.lett{Bk.Quan.Q1{}, v, V, f, TypedD.th(ds, G, v, V, pv), Unit{}, TypedD.th(ds, G, Ev.Term.inst(f, v), T, pf), et}
     case TypedD.lett{Bk.Quan.Q2{}, +v, +V, +f, +pv, +pd, +pf, +et}:
       Th.Typed.lett{Bk.Quan.Q2{}, v, V, f, TypedD.th(ds, G, v, V, pv), TypedD.th(ds, G, V, Th.Term.T2(), pd), TypedD.th(ds, G, Ev.Term.inst(f, v), T, pf), et}
@@ -401,9 +401,9 @@ def TypedD.th(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.
       Th.Typed.min{a, b, TypedD.th(ds, G, a, Bk.Term.Enu{Th.Names.quans()}, pa), TypedD.th(ds, G, b, Bk.Term.Enu{Th.Names.quans()}, pb), et, eT}
     case TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
       Th.Typed.all{q, A, B, TypedD.th(ds, G, A, Th.Term.kindof(q, Th.Term.T1()), pA), TypedD.th(ds, Con{A, G}, B, Th.Term.T1(), pB), et, eT}
-    case TypedD.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TypedD.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, +el, _, +pf, +et, +eT}:
       Th.Typed.lam{Bk.Quan.Q0{}, p, A, B, f, el, Unit{}, TypedD.th(ds, Con{A, G}, f, B, pf), et, eT}
-    case TypedD.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TypedD.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, +el, _, +pf, +et, +eT}:
       Th.Typed.lam{Bk.Quan.Q1{}, p, A, B, f, el, Unit{}, TypedD.th(ds, Con{A, G}, f, B, pf), et, eT}
     case TypedD.lam{Bk.Quan.Q2{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
       Th.Typed.lam{Bk.Quan.Q2{}, p, A, B, f, el, TypedD.th(ds, G, A, Th.Term.T2(), pd), TypedD.th(ds, Con{A, G}, f, B, pf), et, eT}

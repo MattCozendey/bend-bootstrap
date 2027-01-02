@@ -40,7 +40,7 @@ def Needs.if(b: Bool, k: Name(), rest: Names()) -> Names():
 def Needs(ats: List<&2, D.Position>, +ks: Names()) -> Names():
   match ats:
     case Nil{}:
-      Nil{}
+      ats
     case Con{D.Position{+k, _}, more}:
       Needs.if(Th.Names.has(ks, k), k, Needs(more, ks))
 
@@ -64,7 +64,7 @@ def agrees_goal(+i: D.Instance, +w: List<&2, Bk.Term>, +k: Name(), -at: D.Positi
   match i:
     case D.Instance{+ds, +open}:
       %et : Contract.Agrees(_, D.Holds(constraint, w))
-      F.holds_if(w, D.Instance{ds, open}, k, Ev.Book.get(ds, k), constraint, (%Equal.sym(D.Position, D.Position{k, D.Claim.Proven{}}, at, ep) : {D.constraint_at(D.Instance{ds, open}, _) == Some{constraint} : Maybe<&1, D.Constraint>}; h), _ => p)
+      F.holds_if(w, i, k, Ev.Book.get(ds, k), constraint, (%Equal.sym(D.Position, D.Position{k, D.Claim.Proven{}}, at, ep) : {D.constraint_at(i, _) == Some{constraint} : Maybe<&1, D.Constraint>}; h), _ => p)
 
 def Has(b: Bool, ds: Defs(), k: Name()) -> Type:
   match b:
@@ -86,7 +86,7 @@ def goal_if(b: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: Names(), +k: Na
     case True{}:
       agrees_goal(i, w, k, D.Position{n, c}, t, constraint, ep, et, h, (%Equal.sym(Name(), k, n, ek) : D.Proven<D.Instance.fill(i, w), _>; p))
     case False{}:
-      K.ft(Contract.Agrees(t, D.Holds(constraint, w)), Equal.trans(Bool, True{}, Th.Names.has(ks, n), False{}, (%ek : {True{} == Th.Names.has(ks, _) : Bool}; Equal.sym(Bool, Th.Names.has(ks, k), True{}, hk)), eb))
+      K.ft(Contract.Agrees(t, D.Holds(constraint, w)), Equal.trans(Bool, True{}, Th.Names.has(ks, n), b, (%ek : {True{} == Th.Names.has(ks, _) : Bool}; Equal.sym(Bool, Th.Names.has(ks, k), True{}, hk)), eb))
 
 def agrees_if(b: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: Names(), -n: Name(), -c: D.Claim, -t: Contract.Tag, -constraint: D.Constraint, eb: {Th.Names.has(ks, n) == b : Bool}, a: F.Asks<ks, D.Position{n, c}, t>,
   h: {D.constraint_at(i, D.Position{n, c}) == Some{constraint} : Maybe<&1, D.Constraint>}, p: Has(b, D.Instance.fill(i, w), n)) -> Contract.Agrees(t, D.Holds(constraint, w)):

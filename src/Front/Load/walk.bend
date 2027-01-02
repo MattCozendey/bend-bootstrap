@@ -74,7 +74,7 @@ def Mp.at(m: Mp, s: R.Scan) -> R.Scan:
 def Ms(+m: Mp, ss: List<&2, L.Step>) -> List<&2, L.Step>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{L.Step.file{s}, r}:
       Con{L.Step.file{Mp.at(m, s)}, Ms(m, r)}
     case Con{L.Step.host{}, r}:
@@ -102,15 +102,15 @@ def Rs.U(+c: Cf, r: L.Res) -> L.Res:
   match r:
     case L.Res.ok{l}:
       L.Res.ok{Ld.U(c, l)}
-    case L.Res.bad{p, at, why}:
-      L.Res.bad{p, at, why}
+    case L.Res.bad{_, _, _}:
+      r
 
 def Rs.T(+c: Cf, r: L.Res) -> L.Res:
   match r:
     case L.Res.ok{l}:
       L.Res.ok{Ld.T(c, l)}
-    case L.Res.bad{p, at, why}:
-      L.Res.bad{p, at, why}
+    case L.Res.bad{_, _, _}:
+      r
 
 def Ld.one(+c: Cf, w: S.World, seen: Nm.Trie<Bool>, top: L.Segs(), hooks: Maybe<&2, L.Hooks>, ss: List<&2, L.Step>) -> L.Load:
   L.Load{w, seen, Cf.A(c), top, hooks, L.Ix.collect{ss, Cf.X(c)}}
@@ -258,7 +258,7 @@ def jr.ne.fix(-al: Txs(), -fx: Fxs(), -bs: X.Bytes, +x: L.Fix, +k: X.Bytes, +ns:
 def u32.eq(+a: U32, +b: U32, +h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      %Np.word.eq(32n, x, y, h) : {U32{x} == U32{_} : U32}
+      %Np.word.eq(32n, x, y, h) : {a == U32{_} : U32}
       {==}
 
 def imp.eq(+i: L.Import, +j: L.Import, +h: {L.Import.is_eq(i, j) == True{} : Bool}) -> {i == j : L.Import}:
@@ -268,8 +268,8 @@ def imp.eq(+i: L.Import, +j: L.Import, +h: {L.Import.is_eq(i, j) == True{} : Boo
     case L.Import.bad{} L.Import.bad{}:
       {==}
     case L.Import.file{+k, +a} L.Import.file{+k2, +a2}:
-      %Np.name.eq(k, k2, Np.and.l(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {L.Import.file{k, a} == L.Import.file{_, a2} : L.Import}
-      %Np.name.eq(a, a2, Np.and.r(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {L.Import.file{k, a} == L.Import.file{k, _} : L.Import}
+      %Np.name.eq(k, k2, Np.and.l(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {i == L.Import.file{_, a2} : L.Import}
+      %Np.name.eq(a, a2, Np.and.r(Sd.Name.is_eq(k, k2), Sd.Name.is_eq(a, a2), h)) : {i == L.Import.file{k, _} : L.Import}
       {==}
     case L.Import.base{} L.Import.bad{}:
       Np.ft({i == j : L.Import}, h)
@@ -308,9 +308,9 @@ def ims.eq(+a: List<&2, L.Item>, +b: List<&2, L.Item>, +e: {L.Ims.is_eq(a, b) ==
       Np.ft({a == b : List<&2, L.Item>}, e)
     case Con{L.Item{+i, +at}, +r} Con{L.Item{+j, +bt}, +q}:
       +ab = at.l(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)
-      %u32.eq(at, bt, Np.and.l(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {Con{L.Item{i, at}, r} == Con{L.Item{j, _}, q} : List<&2, L.Item>}
-      %imp.eq(i, j, Np.and.r(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {Con{L.Item{i, at}, r} == Con{L.Item{_, at}, q} : List<&2, L.Item>}
-      %ims.eq(r, q, at.r(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)) : {Con{L.Item{i, at}, r} == Con{L.Item{i, at}, _} : List<&2, L.Item>}
+      %u32.eq(at, bt, Np.and.l(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {a == Con{L.Item{j, _}, q} : List<&2, L.Item>}
+      %imp.eq(i, j, Np.and.r(U32.is_eq(at, bt), L.Import.is_eq(i, j), ab)) : {a == Con{L.Item{_, at}, q} : List<&2, L.Item>}
+      %ims.eq(r, q, at.r(Bool.and(U32.is_eq(at, bt), L.Import.is_eq(i, j)), u => L.Ims.is_eq(r, q), e)) : {a == Con{L.Item{i, at}, _} : List<&2, L.Item>}
       {==}
 
 def has.edit(b: Bool, +k: X.Bytes, +path: X.Bytes, +al: Txs(), +bs: X.Bytes, +had: {Maybe.is_some(&2, X.Pack, Nm.Trie.get(X.Pack, path, al)) == True{} : Bool}, +e: {Sd.Name.is_eq(k, path) == b : Bool})

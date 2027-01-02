@@ -65,8 +65,8 @@ def no_byte(bs: List<&2, Word(8n)>, -j: Nat, h: {List.length(&2, Word(8n), bs) =
   match bs:
     case Nil{}:
       {==}
-    case Con{b, rest}:
-      K.ft({La.Bytes.at(Con{b, rest}, j) == None{} : Maybe<&2, Word(8n)>}, Equal.cong(Nat, Bool, m => is_none(m), 0n, 1n+List.length(&2, Word(8n), rest), Equal.sym(Nat, 1n+List.length(&2, Word(8n), rest), 0n, h)))
+    case Con{_, rest}:
+      K.ft({La.Bytes.at(bs, j) == None{} : Maybe<&2, Word(8n)>}, Equal.cong(Nat, Bool, m => is_none(m), 0n, 1n+List.length(&2, Word(8n), rest), Equal.sym(Nat, 1n+List.length(&2, Word(8n), rest), 0n, h)))
 
 def count_if(b: Bool, +n: Sl.Sizes, +ds: Defs(), +j: Nat, +b1: Word(8n), +c: U32, +e: {U32.is_zero(c) == b : Bool}, h: {La.Bytes.at(V.Bytes.drop(12n, Reply(n, ds, c)), j) == Some{b1} : Maybe<&2, Word(8n)>}) ->
   {La.Bytes.at(V.Bytes.drop(12n, Reply(n, ds, V.Count.if(b, c))), j) == Some{b1} : Maybe<&2, Word(8n)>}:
@@ -114,7 +114,7 @@ def Shuts(xs: Defs(), +r: Names(), +open: Names()) -> Bool:
 def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -156,7 +156,7 @@ def apart_no(ks: Names(), +open: Names(), +k: Name(), +h: {Sl.Names.apart(ks, op
 def shut_if(b: Bool, +k: Name(), +open: Names(), h: {b == True{} : Bool} -> {Th.Names.has(open, k) == False{} : Bool}) -> {Bool.not(Bool.and(b, Th.Names.has(open, k))) == True{} : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Th.Names.has(open, k), False{}, h({==})) : {Bool.not(_) == True{} : Bool}
+      %Equal.sym(Bool, Th.Names.has(open, k), False{}, h({==})) : {Bool.not(_) == b : Bool}
       {==}
     case False{}:
       {==}
@@ -197,15 +197,15 @@ def asked_in(asked: List<&2, D.Asked>, +ks: Names(), +js: Names(), +names: Names
       K.and.i(Th.Names.has(js, k), Sl.Asked.within(more, js),
         R.cover_in(k, js, names, R.cover_at(all, js, names, k, cv, K.and.l(Th.Names.has(all, k), Th.Names.within(Asked.names(more), all), ha)), K.and.l(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn)),
         asked_in(more, ks, js, names, K.and.r(Th.Names.has(ks, k), Sl.Asked.within(more, ks), h), K.and.r(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn), all, K.and.r(Th.Names.has(all, k), Th.Names.within(Asked.names(more), all), ha), cv))
-    case Con{D.Asked{D.Position{k, D.Claim.Proven{}}, Contract.Break{}}, more}:
+    case Con{D.Asked{D.Position{_, D.Claim.Proven{}}, Contract.Break{}}, _}:
       K.ff({False{} == True{} : Bool}, h)
     case Con{D.Asked{D.Position{+k, D.Claim.Proven{}}, Contract.Ignore{}}, +more}:
       asked_in(more, ks, js, names, h, K.and.r(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn), all, ha, cv)
     case Con{D.Asked{D.Position{+k, D.Claim.True{}}, Contract.Ignore{}}, +more}:
       asked_in(more, ks, js, names, h, K.and.r(Th.Names.has(names, k), Sl.Asked.Known(more, names), kn), all, ha, cv)
-    case Con{D.Asked{D.Position{k, D.Claim.True{}}, Contract.Obey{}}, more}:
+    case Con{D.Asked{D.Position{_, D.Claim.True{}}, Contract.Obey{}}, _}:
       K.ff({False{} == True{} : Bool}, h)
-    case Con{D.Asked{D.Position{k, D.Claim.True{}}, Contract.Break{}}, more}:
+    case Con{D.Asked{D.Position{_, D.Claim.True{}}, Contract.Break{}}, _}:
       K.ff({False{} == True{} : Bool}, h)
 
 def Asked.known(q: D.Question, +names: Names()) -> Bool:
@@ -218,9 +218,9 @@ def question_in(q: D.Question, +ks: Names(), +js: Names(), +names: Names(), +all
   match q:
     case D.Question{asked, Contract.Ignore{}}:
       asked_in(asked, ks, js, names, h, kn, all, ha, cv)
-    case D.Question{asked, Contract.Obey{}}:
+    case D.Question{_, Contract.Obey{}}:
       h
-    case D.Question{asked, Contract.Break{}}:
+    case D.Question{_, Contract.Break{}}:
       h
 
 # each name of all that a def has is in js
@@ -290,7 +290,7 @@ def one_closed(a: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +open: N
     case True{}:
       +hd = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(kept, ks), h)
       Sp.And{
-        (%Equal.sym(Bk.Term, D.World.body(open, w, k, v), v, H.body_closed(open, w, k, v, apart_no(ks, open, k, ap, e))) : {Bool.and(Sl.Term.within(T, ks), Sl.Term.within(_, ks)) == True{} : Bool}; hd),
+        (%Equal.sym(Bk.Term, D.World.body(open, w, k, v), v, H.body_closed(open, w, k, v, apart_no(ks, open, k, ap, e))) : {Bool.and(Sl.Term.within(T, ks), Sl.Term.within(_, ks)) == a : Bool}; hd),
         K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(kept, ks), h)}
     case False{}:
       Sp.And{{==}, h}
@@ -313,9 +313,9 @@ def asked_names(asked: List<&2, D.Asked>, +ks: Names(), +h: {Sl.Asked.within(ask
       K.and.i(Th.Names.has(ks, k), Th.Names.within(Asked.names(more), ks), K.and.l(Th.Names.has(ks, k), Sl.Asked.within(more, ks), h), asked_names(more, ks, K.and.r(Th.Names.has(ks, k), Sl.Asked.within(more, ks), h)))
     case Con{D.Asked{D.Position{+k, D.Claim.Proven{}}, Contract.Break{}}, +more}:
       K.ff(O.In(Con{k, Asked.names(more)}, ks), h)
-    case Con{D.Asked{D.Position{+k, D.Claim.Proven{}}, Contract.Ignore{}}, +more}:
+    case Con{D.Asked{D.Position{_, D.Claim.Proven{}}, Contract.Ignore{}}, +more}:
       asked_names(more, ks, h)
-    case Con{D.Asked{D.Position{+k, D.Claim.True{}}, Contract.Ignore{}}, +more}:
+    case Con{D.Asked{D.Position{_, D.Claim.True{}}, Contract.Ignore{}}, +more}:
       asked_names(more, ks, h)
     case Con{D.Asked{D.Position{+k, D.Claim.True{}}, Contract.Obey{}}, +more}:
       K.ff(O.In(Con{k, Asked.names(more)}, ks), h)
@@ -385,14 +385,14 @@ def Drop(n: Nat, ds: Defs()) -> Defs():
     case 0n ds:
       ds
     case 1n+_ Nil{}:
-      Nil{}
+      ds
     case 1n+p Con{_, rest}:
       Drop(p, rest)
 
 def tail(ds: Defs()) -> Defs():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{_, rest}:
       rest
 
@@ -443,7 +443,7 @@ def name_first(ds: Defs()) -> Maybe<&2, Name()>:
 def byte_tail(bs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{_, rest}:
       rest
 
@@ -470,9 +470,9 @@ def one_if(in_ks: Bool, m: Maybe<&2, Word(8n)>, +n: Sl.Sizes, +ds: Defs(), +j: N
     case False{} _:
       {==}
     case True{} None{}:
-      K.ff({V.Byte.is_one(b) == True{} : Bool}, h)
+      K.ff({V.Byte.is_one(b) == in_ks : Bool}, h)
     case True{} Some{+b2}:
-      %K.some.inj(Word(8n), b2, b, Equal.trans(Maybe<&2, Word(8n)>, Some{b2}, La.Bytes.at(V.Core.letters(n, ds), j), Some{b}, Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(V.Core.letters(n, ds), j), Some{b2}, letter_read(n, ds, j, b2, em)), hb)) : {V.Byte.is_one(_) == True{} : Bool}
+      %K.some.inj(Word(8n), b2, b, Equal.trans(Maybe<&2, Word(8n)>, m, La.Bytes.at(V.Core.letters(n, ds), j), Some{b}, Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(V.Core.letters(n, ds), j), m, letter_read(n, ds, j, b2, em)), hb)) : {V.Byte.is_one(_) == in_ks : Bool}
       one_49(b2, h)
 
 def Quiet(ks: Names(), w: V.Why) -> Data:
@@ -492,11 +492,11 @@ def quiet_name(a: Bool, one: Bool, fits: Bool, h: {Bool.or(Bool.not(a), one) == 
     case False{} _ _:
       {==}
     case True{} False{} _:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == one : Bool}, h)
     case True{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, bad)
+      K.ff({a == False{} : Bool}, bad)
     case True{} True{} False{}:
-      K.ff({True{} == False{} : Bool}, bad)
+      K.ff({a == fits : Bool}, bad)
 
 def quiet_go(xs: Defs(), ys: List<&2, Word(8n)>, +from: Nat, +why: List<&2, V.Why>, +clean: Bool, +n: Sl.Sizes, +ds: Defs(), +ks: Names(), +l: Sl.Letters(True{}, n, ds, ks, List.length(&2, Bk.Def, ds)),
   +ex: {Drop(from, ds) == xs : Defs()}, +ey: {V.Bytes.drop(from, V.Core.letters(n, ds)) == ys : List<&2, Word(8n)>}, a: Sp.Every(V.Why, why, w => Quiet(ks, w))) -> Sp.Every(V.Why, Pa.Heard.why(V.Heard.of(xs, ys, from, why, clean)), w => Quiet(ks, w)):
@@ -509,15 +509,15 @@ def quiet_go(xs: Defs(), ys: List<&2, Word(8n)>, +from: Nat, +why: List<&2, V.Wh
       +one = V.Byte.is_one(b)
       +bad = Bool.and(V.Index.fits(from), Bool.not(one))
       quiet_go(rest, more, 1n+from, V.Why.put(bad, La.Def.name(d), from, b, why), Bool.and(clean, V.Index.fits(from)), n, ds, ks, l,
-        Equal.trans(Defs(), Drop(1n+from, ds), tail(Drop(from, ds)), rest, drop_tail(from, ds), Equal.cong(Defs(), Defs(), z => tail(z), Drop(from, ds), Con{d, rest}, ex)),
-        Equal.trans(List<&2, Word(8n)>, V.Bytes.drop(1n+from, V.Core.letters(n, ds)), byte_tail(V.Bytes.drop(from, V.Core.letters(n, ds))), more, drop_bytes(from, V.Core.letters(n, ds)), Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => byte_tail(z), V.Bytes.drop(from, V.Core.letters(n, ds)), Con{b, more}, ey)),
+        Equal.trans(Defs(), Drop(1n+from, ds), tail(Drop(from, ds)), rest, drop_tail(from, ds), Equal.cong(Defs(), Defs(), z => tail(z), Drop(from, ds), xs, ex)),
+        Equal.trans(List<&2, Word(8n)>, V.Bytes.drop(1n+from, V.Core.letters(n, ds)), byte_tail(V.Bytes.drop(from, V.Core.letters(n, ds))), more, drop_bytes(from, V.Core.letters(n, ds)), Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, z => byte_tail(z), V.Bytes.drop(from, V.Core.letters(n, ds)), ys, ey)),
         put_quiet(bad, ks, La.Def.name(d), from, b, why,
           y => quiet_name(Th.Names.has(ks, La.Def.name(d)), one, V.Index.fits(from),
             one_if(Th.Names.has(ks, La.Def.name(d)), Sl.Letter(n, ds, from), n, ds, from, b, {==},
               (%K.add.zero(from) : {La.Bytes.at(V.Core.letters(n, ds), _) == Some{b} : Maybe<&2, Word(8n)>};
                %Equal.sym(Maybe<&2, Word(8n)>, La.Bytes.at(V.Core.letters(n, ds), Nat.add(from, 0n)), La.Bytes.at(V.Bytes.drop(from, V.Core.letters(n, ds)), 0n), Ck.at_drop(from, V.Core.letters(n, ds), 0n)) : {_ == Some{b} : Maybe<&2, Word(8n)>};
-               %Equal.sym(List<&2, Word(8n)>, V.Bytes.drop(from, V.Core.letters(n, ds)), Con{b, more}, ey) : {La.Bytes.at(_, 0n) == Some{b} : Maybe<&2, Word(8n)>}; {==}),
-              (%Equal.trans(Maybe<&2, Name()>, Sl.Name.at(ds, from), Sl.Name.at(Drop(from, ds), 0n), Some{La.Def.name(d)}, drop_name(from, ds), Equal.cong(Defs(), Maybe<&2, Name()>, z => name_first(z), Drop(from, ds), Con{d, rest}, ex)) :
+               %Equal.sym(List<&2, Word(8n)>, V.Bytes.drop(from, V.Core.letters(n, ds)), ys, ey) : {La.Bytes.at(_, 0n) == Some{b} : Maybe<&2, Word(8n)>}; {==}),
+              (%Equal.trans(Maybe<&2, Name()>, Sl.Name.at(ds, from), Sl.Name.at(Drop(from, ds), 0n), Some{La.Def.name(d)}, drop_name(from, ds), Equal.cong(Defs(), Maybe<&2, Name()>, z => name_first(z), Drop(from, ds), xs, ex)) :
                 {Sl.Letter.when(Sl.Name.among(_, ks), Sl.Letter(n, ds, from), True{}) == True{} : Bool};
                letters_at(List.length(&2, Bk.Def, ds), True{}, n, ds, ks, from, l, drop_lt(from, ds, d, rest, ex)))), y), a))
 
@@ -542,8 +542,8 @@ def calm_one(one: Bool, +b: Word(8n), -a: Bool, +e: {V.Byte.is_one(b) == one : B
   {Bool.or(Bool.not(a2), Bool.not(Sl.Letter.gives_up(Sd.Byte.to_u32(b)))) == True{} : Bool}:
   match one:
     case True{}:
-      %Equal.sym(U32, Sd.Byte.to_u32(b), 49, Q.eq.of(Sd.Byte.to_u32(b), 49, Le.is_49(b, e))) : {Bool.or(Bool.not(a2), Bool.not(Sl.Letter.gives_up(_))) == True{} : Bool}
-      O.or_right(Bool.not(a2), True{}, {==})
+      %Equal.sym(U32, Sd.Byte.to_u32(b), 49, Q.eq.of(Sd.Byte.to_u32(b), 49, Le.is_49(b, e))) : {Bool.or(Bool.not(a2), Bool.not(Sl.Letter.gives_up(_))) == one : Bool}
+      O.or_right(Bool.not(a2), one, {==})
     case False{}:
       %Equal.sym(Bool, a2, a, ea) : {Bool.or(Bool.not(_), Bool.not(Sl.Letter.gives_up(Sd.Byte.to_u32(b)))) == True{} : Bool}
       no(e)
@@ -553,7 +553,7 @@ def def_name(m: Maybe<&2, Bk.Def>) -> Maybe<&2, Name()>:
     case Some{d}:
       Some{La.Def.name(d)}
     case None{}:
-      None{}
+      m
 
 def get_name(ds: Defs(), j: Nat, d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}) -> {Sl.Name.at(ds, j) == Some{La.Def.name(d)} : Maybe<&2, Name()>}:
   match ds j:
@@ -619,4 +619,4 @@ def letters_calm(+n: Sl.Sizes, ds: Defs(), +ks: Names(), +hf: {Nu.fits(32n, List
     case Nil{}:
       Unit{}
     case Con{+d, +rest}:
-      calm_to(List.length(&2, Bk.Def, Con{d, rest}), n, Con{d, rest}, ks, K.le.refl(List.length(&2, Bk.Def, Con{d, rest})), some_fits(List.length(&2, Bk.Def, rest), hf, U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), {==}), hf, Pa.letters_all(n, d, rest, hf), a)
+      calm_to(List.length(&2, Bk.Def, ds), n, ds, ks, K.le.refl(List.length(&2, Bk.Def, ds)), some_fits(List.length(&2, Bk.Def, rest), hf, U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds))), {==}), hf, Pa.letters_all(n, d, rest, hf), a)

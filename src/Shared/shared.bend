@@ -191,7 +191,7 @@ def Word.times.go(~S: Data, ~f: S -> Maybe<&2, S>, +q: Nat, n: Word(q), z: Bool,
             case False{}:
               match s:
                 case None{}:
-                  None{}
+                  s
                 case Some{x}:
                   +zt = Word.is_zero(p, t)
                   Word.times.go(~S, ~f, p, t, zt, Word.times.go(~S, ~f, p, t, zt, Word.times.bit(~S, ~f, b, x)))

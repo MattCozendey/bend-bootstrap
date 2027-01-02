@@ -64,12 +64,12 @@ type Nd<-ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -l: Se.Lts, -count: U32, -
 def env_tb(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, -n2: Da.NM, -l: Se.Lts, -l2: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, tb2: Rn.Tb<n2, l2, N, dn>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
   Rt.Env<N, ds, w, m, n2, l2, count, d, dn, kp>:
   match en:
-    case Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
+    case Rt.Env{ok, _, fd, pl, ec, fl, fi, sd, kn}:
       Rt.Env{ok, tb2, fd, pl, ec, fl, fi, sd, kn}
 
 def tb_of(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -n: Da.NM, -l: Se.Lts, -count: U32, -d: Nat, -dn: Nat, -kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) -> Rn.Tb<n, l, N, dn>:
   match en:
-    case Rt.Env{ok, tb, fd, pl, ec, fl, fi, sd, kn}:
+    case Rt.Env{_, tb, _, _, _, _, _, _, _}:
       tb
 
 def nd_go(+N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, -n: Da.NM, +l: Se.Lts, -count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,
@@ -94,7 +94,7 @@ def no_room(-n: Da.NM, z: {Ov.NM.room(n) == 0 : U32}) -> {U32.is_zero(Ov.NM.room
 
 def leaf_en(-t: U32, -k: U32, -i: U32, r: B.RefIs<t, k, i, 0, False{}>) -> {Mg.Ref.is_new(t) == False{} : Bool}:
   match r:
-    case B.RefIs{ek, ea, el, en}:
+    case B.RefIs{_, _, _, en}:
       en
 
 # the leaf of the kind kd with the number i has no bit 31

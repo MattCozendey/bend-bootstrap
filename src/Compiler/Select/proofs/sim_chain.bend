@@ -18,28 +18,28 @@ import ./rt_kit.bend as Hk
 # the chain is Data when the fields are
 def data(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}:
   match vs:
-    case Fl.Val.lab{+k1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.lab{k1}), False{}) == Fl.Val.is_data.go(Fl.Val.lab{k1}, True{}) : Bool}, good)
+    case Fl.Val.lab{_}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
     case Fl.Val.rfl{}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.rfl{}), False{}) == Fl.Val.is_data.go(Fl.Val.rfl{}, True{}) : Bool}, good)
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
     case Fl.Val.opq{}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.opq{}), False{}) == Fl.Val.is_data.go(Fl.Val.opq{}, True{}) : Bool}, good)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.tup{q1, a1, b1}), False{}) == Fl.Val.is_data.go(Fl.Val.tup{q1, a1, b1}, True{}) : Bool}, good)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.ctor{k1, vs1}), False{}) == Fl.Val.is_data.go(Fl.Val.ctor{k1, vs1}, True{}) : Bool}, good)
-    case Fl.Val.nat{+n1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.nat{n1}), False{}) == Fl.Val.is_data.go(Fl.Val.nat{n1}, True{}) : Bool}, good)
-    case Fl.Val.u32{+u1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.u32{u1}), False{}) == Fl.Val.is_data.go(Fl.Val.u32{u1}, True{}) : Bool}, good)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.word{n1, w1}), False{}) == Fl.Val.is_data.go(Fl.Val.word{n1, w1}, True{}) : Bool}, good)
-    case Fl.Val.odd{+k1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.odd{k1}), False{}) == Fl.Val.is_data.go(Fl.Val.odd{k1}, True{}) : Bool}, good)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.fun{f1, vs1}), False{}) == Fl.Val.is_data.go(Fl.Val.fun{f1, vs1}, True{}) : Bool}, good)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff({Fl.Val.is_data.go(Fl.Val.chain(Fl.Val.exp{f1, vs1}), False{}) == Fl.Val.is_data.go(Fl.Val.exp{f1, vs1}, True{}) : Bool}, good)
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.nat{_}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.u32{_}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.word{_, _}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.odd{_}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({Fl.Val.is_data.go(Fl.Val.chain(vs), False{}) == Fl.Val.is_data.go(vs, True{}) : Bool}, good)
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+a1, +b1}:
@@ -49,28 +49,28 @@ def data(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.
 # the chain has a cell of two words for each field
 def words(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}:
   match vs:
-    case Fl.Val.lab{+k1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.lab{k1}))) == Nat.add(Fl.Val.length(Fl.Val.lab{k1}), Nat.add(Fl.Val.length(Fl.Val.lab{k1}), Gc.Tree.words(Re.Val.tree(Fl.Val.lab{k1}, True{})))) : Nat}, good)
+    case Fl.Val.lab{_}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
     case Fl.Val.rfl{}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.rfl{}))) == Nat.add(Fl.Val.length(Fl.Val.rfl{}), Nat.add(Fl.Val.length(Fl.Val.rfl{}), Gc.Tree.words(Re.Val.tree(Fl.Val.rfl{}, True{})))) : Nat}, good)
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
     case Fl.Val.opq{}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.opq{}))) == Nat.add(Fl.Val.length(Fl.Val.opq{}), Nat.add(Fl.Val.length(Fl.Val.opq{}), Gc.Tree.words(Re.Val.tree(Fl.Val.opq{}, True{})))) : Nat}, good)
-    case Fl.Val.tup{+q1, +a1, +b1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.tup{q1, a1, b1}))) == Nat.add(Fl.Val.length(Fl.Val.tup{q1, a1, b1}), Nat.add(Fl.Val.length(Fl.Val.tup{q1, a1, b1}), Gc.Tree.words(Re.Val.tree(Fl.Val.tup{q1, a1, b1}, True{})))) : Nat}, good)
-    case Fl.Val.ctor{+k1, +vs1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.ctor{k1, vs1}))) == Nat.add(Fl.Val.length(Fl.Val.ctor{k1, vs1}), Nat.add(Fl.Val.length(Fl.Val.ctor{k1, vs1}), Gc.Tree.words(Re.Val.tree(Fl.Val.ctor{k1, vs1}, True{})))) : Nat}, good)
-    case Fl.Val.nat{+n1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.nat{n1}))) == Nat.add(Fl.Val.length(Fl.Val.nat{n1}), Nat.add(Fl.Val.length(Fl.Val.nat{n1}), Gc.Tree.words(Re.Val.tree(Fl.Val.nat{n1}, True{})))) : Nat}, good)
-    case Fl.Val.u32{+u1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.u32{u1}))) == Nat.add(Fl.Val.length(Fl.Val.u32{u1}), Nat.add(Fl.Val.length(Fl.Val.u32{u1}), Gc.Tree.words(Re.Val.tree(Fl.Val.u32{u1}, True{})))) : Nat}, good)
-    case Fl.Val.word{+n1, +w1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.word{n1, w1}))) == Nat.add(Fl.Val.length(Fl.Val.word{n1, w1}), Nat.add(Fl.Val.length(Fl.Val.word{n1, w1}), Gc.Tree.words(Re.Val.tree(Fl.Val.word{n1, w1}, True{})))) : Nat}, good)
-    case Fl.Val.odd{+k1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.odd{k1}))) == Nat.add(Fl.Val.length(Fl.Val.odd{k1}), Nat.add(Fl.Val.length(Fl.Val.odd{k1}), Gc.Tree.words(Re.Val.tree(Fl.Val.odd{k1}, True{})))) : Nat}, good)
-    case Fl.Val.fun{+f1, +vs1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.fun{f1, vs1}))) == Nat.add(Fl.Val.length(Fl.Val.fun{f1, vs1}), Nat.add(Fl.Val.length(Fl.Val.fun{f1, vs1}), Gc.Tree.words(Re.Val.tree(Fl.Val.fun{f1, vs1}, True{})))) : Nat}, good)
-    case Fl.Val.exp{+f1, +vs1}:
-      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(Fl.Val.exp{f1, vs1}))) == Nat.add(Fl.Val.length(Fl.Val.exp{f1, vs1}), Nat.add(Fl.Val.length(Fl.Val.exp{f1, vs1}), Gc.Tree.words(Re.Val.tree(Fl.Val.exp{f1, vs1}, True{})))) : Nat}, good)
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.nat{_}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.u32{_}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.word{_, _}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.odd{_}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({Gc.Tree.words(Re.Tree.of(Fl.Val.chain(vs))) == Nat.add(Fl.Val.length(vs), Nat.add(Fl.Val.length(vs), Gc.Tree.words(Re.Val.tree(vs, True{})))) : Nat}, good)
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+a1, +b1}:

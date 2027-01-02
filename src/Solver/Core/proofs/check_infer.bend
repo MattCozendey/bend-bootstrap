@@ -82,13 +82,13 @@ def level_had(
     case X.Had.none{e, _}:
       %Equal.sym(Ch.Ty, y, Ch.Ty{0, 0, Nil{}}, e) : J.Stepped<c, w, m, Ch.Job.same(St.st(m), _, x), Q>
       no_cell(c, w, m, ok, Q, U32.is_eq(0, x))
-    case X.Had.some{+v, +t, +e, +X0, +T0, ey, eg, B.TyOf{pv, tv, pt}}:
+    case X.Had.some{+v, +t, +e, +X0, +T0, ey, eg, B.TyOf{pv, _, pt}}:
       %Equal.sym(Ch.Ty, y, Ch.Ty{v, t, e}, ey) : J.Stepped<c, w, m, Ch.Job.same(St.st(m), _, x), Q>
       same_cell(U32.is_eq(v, x), c, w, m, ok, cs, Q, n, x, v, {==}, S0, px, X0, T0, eg, pv, t, e, pt, so, back)
 
 def cx_get(-c: St.Ctx, -w: Mg.Rows, cx: Ch.Cx, +cs: FT.Cells(), -xs: List<&2, Bk.Term>, p: B.CxIs(c, w, cx, cs, xs), +i: U32) -> X.Had<c, w, Ch.Types.get(X.Cx.ts(cx), i), cs, U32.to_nat(i)>:
   match cx p:
-    case Ch.Cx{_, _, +ts} B.CxOf{nl, pv, pr, pt}:
+    case Ch.Cx{_, _, +ts} B.CxOf{_, _, _, pt}:
       X.tys_get(c, w, ts, cs, pt, U32.is_zero(i), i, {==})
 
 # the variable x of the level i
@@ -97,18 +97,18 @@ def level(
   px: St.Is(c, w, x, T0), tx: Sl.Tight(T0), u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.level(St.st(m), cx, i, x), Q>:
   match cx u:
-    case Ch.Cx{+l, +vs, +ts} P.ToInfer{pc, cv, so, back}:
+    case Ch.Cx{+l, +vs, +ts} P.ToInfer{pc, _, so, back}:
       level_had(c, w, m, ok, cs, Q, U32.to_nat(U32.sub(l, U32.inc(i))), x, J.At(T0, xs), (%R.at_tight(T0, xs, tx) : St.Is(c, w, x, _); px),
-        Ch.Types.get(ts, U32.sub(l, U32.inc(i))), cx_get(c, w, Ch.Cx{l, vs, ts}, cs, xs, pc, U32.sub(l, U32.inc(i))), so, back)
+        Ch.Types.get(ts, U32.sub(l, U32.inc(i))), cx_get(c, w, cx, cs, xs, pc, U32.sub(l, U32.inc(i))), so, back)
 
 def index_had(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, +n: Nat,
   vs: B.Vals(xs, cs), cv: Su.Covers(Bk.Term.Var{n}, xs), -y: Ch.Ty, h: X.Had<c, w, y, cs, n>, so: St.May<m, J.Soft<c, cs, Ev.Env.sub(xs, n), Bk.Term.Rfl{}>>, back: J.FinT(c, w, m, cs, Ev.Env.sub(xs, n), Q)
 ) -> J.Stepped<c, w, m, Ch.Job.type(St.st(m), y), Q>:
   match h:
-    case X.Had.none{e, h}:
+    case X.Had.none{_, h}:
       Empty.absurd(J.Stepped<c, w, m, Ch.Job.type(St.st(m), y), Q>, X.vals_in(xs, cs, n, vs, cv, h))
-    case X.Had.some{+v, +t, +e, +X0, +T0, ey, +eg, B.TyOf{pv, tv, pt}}:
+    case X.Had.some{+v, +t, +e, +X0, +T0, ey, +eg, B.TyOf{_, _, pt}}:
       %Equal.sym(Ch.Ty, y, Ch.Ty{v, t, e}, ey) : J.Stepped<c, w, m, Ch.Job.type(St.st(m), _), Q>
       J.step(c, w, m, ok, Ch.Job.done{St.st(m), t, e}, Q, J.JobIs.done{t, e, {==}, J.nz_yes(t, Q(w, m, t, e),
         cell_told(c, w, m, cs, Q, n, Ev.Env.sub(xs, n), X0, T0, eg, Equal.sym(Bk.Term, Ev.Env.sub(xs, n), X0, X.vals_get(xs, cs, n, vs, cv, X0, T0, eg)), t, e, pt, so, back))})
@@ -119,7 +119,7 @@ def index(
 ) -> J.Stepped<c, w, m, Ch.Job.index(St.st(m), cx, i), Q>:
   match cx u:
     case Ch.Cx{+l, +vs, +ts} P.ToInfer{+pc, cv, so, back}:
-      index_had(c, w, m, ok, cs, xs, Q, U32.to_nat(i), X.cx_vals(c, w, Ch.Cx{l, vs, ts}, cs, xs, pc), cv, Ch.Types.get(ts, i), cx_get(c, w, Ch.Cx{l, vs, ts}, cs, xs, pc, i), so, back)
+      index_had(c, w, m, ok, cs, xs, Q, U32.to_nat(i), X.cx_vals(c, w, cx, cs, xs, pc), cv, Ch.Types.get(ts, i), cx_get(c, w, cx, cs, xs, pc, i), so, back)
 
 # A def
 # -----
@@ -318,7 +318,7 @@ def inf_enu(
   +ks: List<&2, Mg.Name>, u: P.ToInfer<c, w, m, cx, cs, xs, Bk.Term.Enu{ks}, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.done{St.st(m), S.T2(), Nil{}}, Q>:
   match u:
-    case P.ToInfer{px, cv, so, back}:
+    case P.ToInfer{_, _, _, back}:
       J.step(c, w, m, ok, Ch.Job.done{St.st(m), S.T2(), Nil{}}, Q, J.JobIs.done{S.T2(), Nil{}, {==}, J.nz_yes(S.T2(), Q(w, m, S.T2(), Nil{}),
         back(w, m, S.T2(), Nil{}, Sl.later_refl(w, m), J.Inferred{Th.Term.T2(), P.ty_t2(c, w, m, ok, ba), St.May.yes{Su.Both{{==}, R.enu(c, cs, ks)}}}))})
 
@@ -327,7 +327,7 @@ def ref_go(
   hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, u: P.ToInfer<c, w, m, cx, cs, xs, Bk.Term.Ref{Mg.Names.get(St.Ctx.N(c), k)}, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.def(E.Def.type(St.st(m), k)), Q>:
   match u:
-    case P.ToInfer{px, cv, so, back}:
+    case P.ToInfer{_, _, _, back}:
       ref_next(c, P.solid(c, ba), w, m, cs, Q, Mg.Names.get(St.Ctx.N(c), k), E.Def.type(St.st(m), k), El.def_type(c, w, m, ok, k, hk, cu), back)
 
 # By kinds
@@ -428,7 +428,7 @@ def go_flt(
   r: T.Row1b<c, w, m, t, 4n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Infer.row(8n, S.Row.view(St.st(m), t), cx, t), Q>:
   match r:
-    case T.Row1b{+n, +a, +b, +d, +V, ev, pa, h, eq}:
+    case T.Row1b{+n, +a, +b, +d, +V, ev, _, h, eq}:
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), n, a, b, d}, ev) : J.Stepped<c, w, m, Ch.Infer.row(8n, _, cx, t), Q>
       level(c, w, m, ok, cx, cs, xs, Q, a, t, T0, pt,
         (%Equal.sym(Bk.Term, T0, V, eq) : Sl.Tight(_); K.eq.nat(Mg.Term.loose(V), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(V), 0n), Mg.Term.below(V, U32.to_nat(a)), h))), u)
@@ -448,7 +448,7 @@ def go_var(
   v: Mg.View0<St.Ctx.N(c), t, 23n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.index(St.st(m), cx, S.Ref.at(t)), Q>:
   match v:
-    case Mg.View0{_, eq, cu0}:
+    case Mg.View0{_, eq, _}:
       index(c, w, m, ok, cx, cs, xs, Q, S.Ref.at(t), to_is(c, w, m, cx, cs, xs, T0, Bk.Term.Var{U32.to_nat(S.Ref.at(t))}, eq, Q, u))
 
 def go_fvr(
@@ -456,7 +456,7 @@ def go_fvr(
   v: Mg.View0<St.Ctx.N(c), t, 16n, T0>, u: P.ToInfer<c, w, m, cx, cs, xs, T0, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.level(St.st(m), cx, S.Ref.at(t), t), Q>:
   match v:
-    case Mg.View0{_, eq, cu0}:
+    case Mg.View0{_, eq, _}:
       level(c, w, m, ok, cx, cs, xs, Q, S.Ref.at(t), t, T0, pt, (%Equal.sym(Bk.Term, T0, Bk.Term.Ref{Mg.Free.name(S.Ref.at(t))}, eq) : Sl.Tight(_); {==}), u)
 
 def go_enu(
@@ -533,7 +533,7 @@ def Of(r: S.St & Bool, +c: Ch.Cx, t: U32) -> Ch.Job:
 
 def of_is(m: St.M, +c: Ch.Cx, t: U32) -> {Ch.Infer.of(St.st(m), c, t) == Of(S.St.tick(St.st(m)), c, t) : Ch.Job}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, v}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def step_if(

@@ -134,10 +134,10 @@ def pops.right(fs: List<&2, Fl.Frame>, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx
     case Con{Fl.Frame{+f, +vs}, +rest}:
       +bk = S.Env.names(R.Cx.env(x))
       +ps = S.Prog.parts(p)
-      step.mk(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, Con{Fl.Frame{f, vs}, rest}}, Fl.Step.ret(Fs.Prog.blocks(p), v, Con{Fl.Frame{f, vs}, rest}), p, x, n, q, {==}, e,
+      step.mk(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs}, Fl.Step.ret(Fs.Prog.blocks(p), v, fs), p, x, n, q, {==}, e,
         enters.right(p, x, has, f, Fl.Way.frame{}, Fl.Val.con{v, vs}, rest, n, q, K.and.l(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(Bool.and(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps)), H.Frames.in(rest, bk, ps), hf)), h))
     case Nil{}:
-      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, Nil{}}), p, x, n, q), h)
+      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs}), p, x, n, q), h)
 
 def ret.if(b: Bool, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +fs: List<&2, Fl.Frame>, +v: Fl.Val, +n: Nat, -q: Nat, hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), +ea: {Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>},
   h: R.Data.if(b, N.Rets(x, n, v, fs), N.Pops(fs, x, n, q, v))) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs}), p, x, n, q):
@@ -253,53 +253,53 @@ def ends(e: Fl.State, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N
     case Fl.State{c, +env, +fs}:
       match c:
         case Fl.Code.ret{+a}:
-          ret.end(p, x, has, env, a, fs, n, q, names.of(Fl.Code.ret{a}, env, fs, x, p, h), r)
+          ret.end(p, x, has, env, a, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.eval{+a}:
-          eval.end(p, x, has, env, a, fs, n, q, names.of(Fl.Code.eval{a}, env, fs, x, p, h), r)
+          eval.end(p, x, has, env, a, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.app{+d, +a, +b}:
-          app.end(p, x, has, d, env, a, b, fs, n, q, names.of(Fl.Code.app{d, a, b}, env, fs, x, p, h), r)
+          app.end(p, x, has, d, env, a, b, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.apply{+t, +a, +b}:
-          apply.end(p, x, has, real, t, env, a, b, fs, n, q, names.of(Fl.Code.apply{t, a, b}, env, fs, x, p, h), r)
+          apply.end(p, x, has, real, t, env, a, b, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.min{+a, +b}:
-          min.end(p, x, has, env, a, b, fs, n, q, names.of(Fl.Code.min{a, b}, env, fs, x, p, h), r)
+          min.end(p, x, has, env, a, b, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.jump{+g, +as}:
-          jump.end(p, x, has, g, as, env, fs, n, q, names.of(Fl.Code.jump{g, as}, env, fs, x, p, h), r)
+          jump.end(p, x, has, g, as, env, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.op{+o, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.op{o, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.push{+f, +as, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.push{f, as, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.open{+a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.open{a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.split{+b, +a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.split{b, a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.pair{+b, +a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.pair{b, a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.unpair{+a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.unpair{a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.data{+a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.data{a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.rfl{+a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.rfl{a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.mat{+a, +k, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.mat{a, k, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.norm{+a, +d}:
-          stuck.end(p, x, Fl.State{Fl.Code.norm{a, d}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.arm{+a, +k, +j, +i, +o, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.arm{a, k, j, i, o, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.more{+a, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.more{a, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.num{+t, +a, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.num{t, a, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.test{+o, +a, +b, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.test{o, a, b, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.len{+a, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.len{a, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.at{+a, +b, +o, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.at{a, b, o, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.put{+a, +b, +o, +v, +i, +m}:
-          stuck.end(p, x, Fl.State{Fl.Code.put{a, b, o, v, i, m}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.stuck{}:
-          stuck.end(p, x, Fl.State{Fl.Code.stuck{}, env, fs}, n, q, {==}, r)
+          stuck.end(p, x, e, n, q, {==}, r)
 
 def S.end.step(p, x, has, real, e, h, n, q, r):
   ends(e, p, x, has, real, h, n, q, r)

@@ -105,23 +105,23 @@ def got(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name
   match ds ds2 h:
     case Nil{} ds2 _:
       none_some(Got<ds2, k, n, T, v>, Bk.Def{n, T, v, o}, eg)
-    case Con{Bk.Def{+k1, +T1, +v1, +o1}, +rest} Con{Bk.Def{+k2, +T2, +v2, +o2}, +rest2} Tuple{ek, Tuple{eT, Tuple{b, h}}}:
+    case Con{Bk.Def{+k1, +T1, +v1, +o1}, +rest} Con{Bk.Def{_, +T2, +v2, +o2}, +rest2} Tuple{ek, Tuple{eT, Tuple{b, h}}}:
       %ek : Got<Con{Bk.Def{_, T2, v2, o2}, rest2}, k, n, T, v>
       %eT : Got<Con{Bk.Def{k1, _, v2, o2}, rest2}, k, n, T, v>
       got_at(Sd.Name.is_eq(k1, k), rest2, k, k1, T1, v1, o1, v2, o2, Ev.Book.get(rest, k), n, T, v, o, {==}, b, eg, e => got(rest, rest2, h, k, n, T, v, o, e))
     case Con{_, _} Nil{} h:
-      Empty.absurd(Got<Nil{}, k, n, T, v>, h)
+      Empty.absurd(Got<ds2, k, n, T, v>, h)
 
 def step_delta(-ds2: List<&2, Bk.Def>, +k: Name(), +n: Name(), +T: Bk.Term, -u: Bk.Term, -o: Bool, -t: Bk.Term, g: Got<ds2, k, n, T, u>, ec: {Th.Term.is_closed(u, 0n) == True{} : Bool}, et: {t == Bk.Term.Ref{k} : Bk.Term}) -> MP.Step<ds2, t, u>:
   match g:
-    case Got{+v2, +o2, e, en, BodyOf.same{+b}}:
+    case Got{+v2, +o2, e, _, BodyOf.same{+b}}:
       MP.Step.delta{k, n, T, o2, (%Equal.sym(Bk.Term, u, v2, b) : {Ev.Book.get(ds2, k) == Some{Bk.Def{n, T, _, o2}} : Maybe<Bk.Def>}; e), ec, et}
-    case Got{+v2, +o2, e, en, BodyOf.head{b}}:
+    case Got{_, _, _, en, BodyOf.head{b}}:
       MP.Step.ref{k, et, (%en : {u == Bk.Term.Ref{_} : Bk.Term}; b)}
 
 def typed_ref(-ds2: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +k: Name(), +n: Name(), +D: Bk.Term, -v: Bk.Term, -o: Bool, -t: Bk.Term, -T: Bk.Term, g: Got<ds2, k, n, D, v>, ec: {Th.Term.is_closed(D, 0n) == True{} : Bool}, et: {t == Bk.Term.Ref{k} : Bk.Term}, eT: {T == D : Bk.Term}) -> TD.TypedD<ds2, G, t, T>:
   match g:
-    case Got{+v2, +o2, e, en, b}:
+    case Got{+v2, +o2, e, _, _}:
       TD.TypedD.ref{k, n, D, v2, o2, e, ec, et, eT}
 
 # Reduction
@@ -129,10 +129,10 @@ def typed_ref(-ds2: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +k: Name(), +n: Nam
 
 def step(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>) -> MP.Step<ds2, t, u>:
   match p:
-    case MP.Step.var{+i, et, eu}:
-      MP.Step.var{i, et, eu}
-    case MP.Step.ref{+k, et, eu}:
-      MP.Step.ref{k, et, eu}
+    case MP.Step.var{+i, _, _}:
+      p
+    case MP.Step.ref{+k, _, _}:
+      p
     case MP.Step.ann{+x, +x2, +T, +T2, px, pT, et, eu}:
       MP.Step.ann{x, x2, T, T2, step(ds, ds2, hd, x, x2, px), step(ds, ds2, hd, T, T2, pT), et, eu}
     case MP.Step.lett{+q, +v, +v2, +f, +f2, pv, pf, et, eu}:
@@ -153,18 +153,18 @@ def step(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t:
       MP.Step.tup{q, a, a2, b, b2, step(ds, ds2, hd, a, a2, pa), step(ds, ds2, hd, b, b2, pb), et, eu}
     case MP.Step.prj{+h, +h2, ph, et, eu}:
       MP.Step.prj{h, h2, step(ds, ds2, hd, h, h2, ph), et, eu}
-    case MP.Step.enu{+ks, et, eu}:
-      MP.Step.enu{ks, et, eu}
-    case MP.Step.lab{+k, et, eu}:
-      MP.Step.lab{k, et, eu}
+    case MP.Step.enu{+ks, _, _}:
+      p
+    case MP.Step.lab{+k, _, _}:
+      p
     case MP.Step.mat{+k, +h, +h2, +m, +m2, ph, pm, et, eu}:
       MP.Step.mat{k, h, h2, m, m2, step(ds, ds2, hd, h, h2, ph), step(ds, ds2, hd, m, m2, pm), et, eu}
-    case MP.Step.efq{et, eu}:
-      MP.Step.efq{et, eu}
+    case MP.Step.efq{_, _}:
+      p
     case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, pa, pb, pT, et, eu}:
       MP.Step.eql{a, a2, b, b2, T, T2, step(ds, ds2, hd, a, a2, pa), step(ds, ds2, hd, b, b2, pb), step(ds, ds2, hd, T, T2, pT), et, eu}
-    case MP.Step.rfl{et, eu}:
-      MP.Step.rfl{et, eu}
+    case MP.Step.rfl{_, _}:
+      p
     case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, pe, pP, pf, et, eu}:
       MP.Step.rwt{e, e2, P, P2, f, f2, step(ds, ds2, hd, e, e2, pe), step(ds, ds2, hd, P, P2, pP), step(ds, ds2, hd, f, f2, pf), et, eu}
     case MP.Step.delta{+k, +n, +T, +o, eg, ec, et}:
@@ -188,8 +188,8 @@ def step(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t:
 
 def run(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>) -> MF.Run<ds2, t, u>:
   match r:
-    case MF.Run.refl{e}:
-      MF.Run.refl{e}
+    case MF.Run.refl{_}:
+      r
     case MF.Run.step{+m, p, rest}:
       MF.Run.step{m, step(ds, ds2, hd, t, m, p), run(ds, ds2, hd, m, u, rest)}
 
@@ -205,10 +205,10 @@ def above(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -x
   match p:
     case TD.AboveD.conv{c}:
       TD.AboveD.conv{convs(ds, ds2, hd, x, y, c)}
-    case TD.AboveD.q2{eg}:
-      TD.AboveD.q2{eg}
-    case TD.AboveD.low{q, lo, eh}:
-      TD.AboveD.low{q, lo, eh}
+    case TD.AboveD.q2{_}:
+      p
+    case TD.AboveD.low{_, _, _}:
+      p
     case TD.AboveD.min{+a, +b, pa, pb, eg}:
       TD.AboveD.min{a, b, above(ds, ds2, hd, a, y, pa), above(ds, ds2, hd, b, y, pb), eg}
     case TD.AboveD.min_a{+a, +b, pa, eh}:
@@ -224,8 +224,8 @@ def fits(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -U:
       TD.FitsD.conv{convs(ds, ds2, hd, U, T, c)}
     case TD.FitsD.typ{+x, +y, f, eU, eT}:
       TD.FitsD.typ{x, y, above(ds, ds2, hd, x, y, f), eU, eT}
-    case TD.FitsD.enu{ks, js, es, eU, eT}:
-      TD.FitsD.enu{ks, js, es, eU, eT}
+    case TD.FitsD.enu{_, _, _, _, _}:
+      p
     case TD.FitsD.all{q, +A, +B, +C, +D, pA, pB, eU, eT}:
       TD.FitsD.all{q, A, B, C, D, fits(ds, ds2, hd, C, A, pA), fits(ds, ds2, hd, B, D, pB), eU, eT}
     case TD.FitsD.trans{+M, p1, p2}:
@@ -237,14 +237,14 @@ def fits(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -U:
 def typed(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds2, G, t, T>:
   match p:
     case TD.TypedD.var{+i, +A, +eg, +et, +eT}:
-      TD.TypedD.var{i, A, eg, et, eT}
+      p
     case TD.TypedD.ref{+k, +n, +D, +v, +o, eg, ec, et, eT}:
       typed_ref(ds2, G, k, n, D, v, o, t, T, got(ds, ds2, hd, k, n, D, v, o, eg), ec, et, eT)
     case TD.TypedD.ann{+x, +pT, +px, +et}:
       TD.TypedD.ann{x, typed(ds, ds2, hd, G, T, Th.Term.T1(), pT), typed(ds, ds2, hd, G, x, T, px), et}
-    case TD.TypedD.lett{Bk.Quan.Q0{}, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{Bk.Quan.Q0{}, +v, +V, +f, +pv, _, +pf, +et}:
       TD.TypedD.lett{Bk.Quan.Q0{}, v, V, f, typed(ds, ds2, hd, G, v, V, pv), Unit{}, typed(ds, ds2, hd, G, Ev.Term.inst(f, v), T, pf), et}
-    case TD.TypedD.lett{Bk.Quan.Q1{}, +v, +V, +f, +pv, +pd, +pf, +et}:
+    case TD.TypedD.lett{Bk.Quan.Q1{}, +v, +V, +f, +pv, _, +pf, +et}:
       TD.TypedD.lett{Bk.Quan.Q1{}, v, V, f, typed(ds, ds2, hd, G, v, V, pv), Unit{}, typed(ds, ds2, hd, G, Ev.Term.inst(f, v), T, pf), et}
     case TD.TypedD.lett{Bk.Quan.Q2{}, +v, +V, +f, +pv, +pd, +pf, +et}:
       TD.TypedD.lett{Bk.Quan.Q2{}, v, V, f, typed(ds, ds2, hd, G, v, V, pv), typed(ds, ds2, hd, G, V, Th.Term.T2(), pd), typed(ds, ds2, hd, G, Ev.Term.inst(f, v), T, pf), et}
@@ -254,9 +254,9 @@ def typed(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -G
       TD.TypedD.min{a, b, typed(ds, ds2, hd, G, a, Bk.Term.Enu{Th.Names.quans()}, pa), typed(ds, ds2, hd, G, b, Bk.Term.Enu{Th.Names.quans()}, pb), et, eT}
     case TD.TypedD.all{+q, +A, +B, +pA, +pB, +et, +eT}:
       TD.TypedD.all{q, A, B, typed(ds, ds2, hd, G, A, Th.Term.kindof(q, Th.Term.T1()), pA), typed(ds, ds2, hd, Con{A, G}, B, Th.Term.T1(), pB), et, eT}
-    case TD.TypedD.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{Bk.Quan.Q0{}, +p, +A, +B, +f, +el, _, +pf, +et, +eT}:
       TD.TypedD.lam{Bk.Quan.Q0{}, p, A, B, f, el, Unit{}, typed(ds, ds2, hd, Con{A, G}, f, B, pf), et, eT}
-    case TD.TypedD.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
+    case TD.TypedD.lam{Bk.Quan.Q1{}, +p, +A, +B, +f, +el, _, +pf, +et, +eT}:
       TD.TypedD.lam{Bk.Quan.Q1{}, p, A, B, f, el, Unit{}, typed(ds, ds2, hd, Con{A, G}, f, B, pf), et, eT}
     case TD.TypedD.lam{Bk.Quan.Q2{}, +p, +A, +B, +f, +el, +pd, +pf, +et, +eT}:
       TD.TypedD.lam{Bk.Quan.Q2{}, p, A, B, f, el, typed(ds, ds2, hd, G, A, Th.Term.T2(), pd), typed(ds, ds2, hd, Con{A, G}, f, B, pf), et, eT}
@@ -269,13 +269,13 @@ def typed(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +hd: Heads(ds, ds2), -G
     case TD.TypedD.prj{+q, +r, +h, +A, +B, +P, +el, +ph, +et, +eT}:
       TD.TypedD.prj{q, r, h, A, B, P, el, typed(ds, ds2, hd, G, h, Bk.Term.All{Ev.Quan.fld(r, q), A, Bk.Term.All{q, B, Th.Term.at_pair(r, P)}}, ph), et, eT}
     case TD.TypedD.enu{+ks, +et, +eT}:
-      TD.TypedD.enu{ks, et, eT}
+      p
     case TD.TypedD.lab{+k, +ks, +ek, +et, +eT}:
-      TD.TypedD.lab{k, ks, ek, et, eT}
+      p
     case TD.TypedD.mat{+q, +k, +ks, +h, +m, +P, +el, +ek, +ph, +pm, +et, +eT}:
       TD.TypedD.mat{q, k, ks, h, m, P, el, ek, typed(ds, ds2, hd, G, h, Ev.Term.inst(P, Bk.Term.Lab{k}), ph), typed(ds, ds2, hd, G, m, Bk.Term.All{q, Bk.Term.Enu{Th.Names.erase(ks, k)}, P}, pm), et, eT}
     case TD.TypedD.efq{+q, +P, +el, +et, +eT}:
-      TD.TypedD.efq{q, P, el, et, eT}
+      p
     case TD.TypedD.eql{+a, +b, +A, +pA, +pa, +pb, +et, +eT}:
       TD.TypedD.eql{a, b, A, typed(ds, ds2, hd, G, A, Th.Term.T1(), pA), typed(ds, ds2, hd, G, a, A, pa), typed(ds, ds2, hd, G, b, A, pb), et, eT}
     case TD.TypedD.rfl{+a, +b, +A, +c, +et, +eT}:

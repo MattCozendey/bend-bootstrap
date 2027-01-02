@@ -45,44 +45,44 @@ def pl.vl(t: Bk.Term, +ds: List<&2, Bk.Def>, +h: Pl(t)) -> Vl(ds, t):
       ({==}, {==})
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
       vl.tup(ds, a, b, pl.vl(a, ds, K.and.l(plain(a), plain(b), h)), pl.vl(b, ds, K.and.r(plain(a), plain(b), h)))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff(Vl(ds, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}), h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff(Vl(ds, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}), h)
-    case Bk.Term.Var{+a}:
-      K.ff(Vl(ds, Bk.Term.Var{a}), h)
-    case Bk.Term.Ref{+a}:
-      K.ff(Vl(ds, Bk.Term.Ref{a}), h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff(Vl(ds, Bk.Term.Ann{a, b}), h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Let{a, b, c}), h)
-    case Bk.Term.Typ{+a}:
-      K.ff(Vl(ds, Bk.Term.Typ{a}), h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff(Vl(ds, Bk.Term.Min{a, b}), h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.All{a, b, c}), h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff(Vl(ds, Bk.Term.Lam{a, b}), h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.App{a, b, c}), h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Sig{a, b, c}), h)
-    case Bk.Term.Prj{+a}:
-      K.ff(Vl(ds, Bk.Term.Prj{a}), h)
-    case Bk.Term.Enu{+a}:
-      K.ff(Vl(ds, Bk.Term.Enu{a}), h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Mat{a, b, c}), h)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Var{_}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Ref{_}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Ann{_, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Typ{_}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Min{_, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.All{_, _, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Lam{_, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.App{_, _, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Prj{_}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Enu{_}:
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff(Vl(ds, t), h)
     case Bk.Term.Efq{}:
-      K.ff(Vl(ds, Bk.Term.Efq{}), h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Eql{a, b, c}), h)
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff(Vl(ds, t), h)
     case Bk.Term.Rfl{}:
-      K.ff(Vl(ds, Bk.Term.Rfl{}), h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff(Vl(ds, Bk.Term.Rwt{a, b, c}), h)
+      K.ff(Vl(ds, t), h)
+    case Bk.Term.Rwt{+a, _, _}:
+      K.ff(Vl(ds, t), h)
 
 # a plain term is Data
 def pl.data(t: Bk.Term, +h: Pl(t)) -> {El.Term.is_data(t) == True{} : Bool}:
@@ -91,43 +91,43 @@ def pl.data(t: Bk.Term, +h: Pl(t)) -> {El.Term.is_data(t) == True{} : Bool}:
       {==}
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
       K.and.i(El.Term.is_data(a), El.Term.is_data(b), pl.data(a, K.and.l(plain(a), plain(b), h)), pl.data(b, K.and.r(plain(a), plain(b), h)))
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({El.Term.is_data(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}) == True{} : Bool}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({El.Term.is_data(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}) == True{} : Bool}, h)
-    case Bk.Term.Var{+a}:
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({El.Term.is_data(t) == True{} : Bool}, h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({El.Term.is_data(t) == True{} : Bool}, h)
+    case Bk.Term.Var{_}:
       h
-    case Bk.Term.Ref{+a}:
+    case Bk.Term.Ref{_}:
       h
-    case Bk.Term.Ann{+a, +b}:
+    case Bk.Term.Ann{_, _}:
       h
-    case Bk.Term.Let{+a, +b, +c}:
+    case Bk.Term.Let{_, _, _}:
       h
-    case Bk.Term.Typ{+a}:
+    case Bk.Term.Typ{_}:
       h
-    case Bk.Term.Min{+a, +b}:
+    case Bk.Term.Min{_, _}:
       h
-    case Bk.Term.All{+a, +b, +c}:
+    case Bk.Term.All{_, _, _}:
       h
-    case Bk.Term.Lam{+a, +b}:
+    case Bk.Term.Lam{_, _}:
       h
-    case Bk.Term.App{+a, +b, +c}:
+    case Bk.Term.App{_, _, _}:
       h
-    case Bk.Term.Sig{+a, +b, +c}:
+    case Bk.Term.Sig{_, _, _}:
       h
-    case Bk.Term.Prj{+a}:
+    case Bk.Term.Prj{_}:
       h
-    case Bk.Term.Enu{+a}:
+    case Bk.Term.Enu{_}:
       h
-    case Bk.Term.Mat{+a, +b, +c}:
+    case Bk.Term.Mat{_, _, _}:
       h
     case Bk.Term.Efq{}:
       h
-    case Bk.Term.Eql{+a, +b, +c}:
+    case Bk.Term.Eql{_, _, _}:
       h
     case Bk.Term.Rfl{}:
       {==}
-    case Bk.Term.Rwt{+a, +b, +c}:
+    case Bk.Term.Rwt{+a, +b, _}:
       h
 
 # Contexts

@@ -115,19 +115,19 @@ def each_if(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Lis
     case True{}:
       goes_same(~X, ~make, ~edit, ~propose, ~steps, t, c, d, held, Nil{}, A => B => R(A(U32.sub(u, need), u), B(U32.sub(u, need), u)), n, c2 => d2 => held2 => _ => kc => kd => n2 => k(c2, d2, held2, U32.sub(u, need), U32.is_lt(0, U32.sub(u, need)), kc, kd, n2, Left.goes{{==}, H.less(need, u, h1, eb)}))
     case False{}:
-      k(T.Compiled.with(c, T.Turn.pay(t, u)), T.Compiled.with(d, T.Turn.pay(t, u)), held, 0, False{}, U.kin_with(c, T.Turn.pay(t, u)), U.kin_with(d, T.Turn.pay(t, u)), U.near_with(c, d, T.Turn.pay(t, u), n), Left.stops{{==}})
+      k(T.Compiled.with(c, T.Turn.pay(t, u)), T.Compiled.with(d, T.Turn.pay(t, u)), held, 0, b, U.kin_with(c, T.Turn.pay(t, u)), U.kin_with(d, T.Turn.pay(t, u)), U.near_with(c, d, T.Turn.pay(t, u), n), Left.stops{{==}})
 
 def each_at(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m: Maybe<&2, V.Turn>, +making: U32, +c: V.Compiled, +d: V.Compiled, held: Held(X), +asks: Asks(), +u: U32, -R: F.Step<X> -> F.Step<X> -> Type, +n: U.Near(c, d), +e: {T.Turns.pick(asks, T.Compiled.turns(c)) == m : Maybe<&2, V.Turn>}, k: Goes(X, c, d, u, R)) ->
   R(H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, making, c, asks, u), c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, making, d, asks, u), d, held, u)):
   match m:
     case None{}:
-      +e2 : {T.Turns.pick(asks, T.Compiled.turns(d)) == None{} : Maybe<&2, V.Turn>} = (%U.near_turns(c, d, n) : {T.Turns.pick(asks, _) == None{} : Maybe<&2, V.Turn>}; e)
+      +e2 : {T.Turns.pick(asks, T.Compiled.turns(d)) == m : Maybe<&2, V.Turn>} = (%U.near_turns(c, d, n) : {T.Turns.pick(asks, _) == m : Maybe<&2, V.Turn>}; e)
       %Equal.sym(T.Next, H.Next(~steps, making, c, asks, u), T.Next.done{}, H.next_none(~steps, making, c, asks, u, e)) : R(H.Of(~X, ~make, ~edit, ~propose, ~steps, _, c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, making, d, asks, u), d, held, u))
       %Equal.sym(T.Next, H.Next(~steps, making, d, asks, u), T.Next.done{}, H.next_none(~steps, making, d, asks, u, e2)) : R(F.Step{c, held, u, False{}}, H.Of(~X, ~make, ~edit, ~propose, ~steps, _, d, held, u))
       k(c, d, held, u, False{}, {==}, {==}, n, Left.stops{{==}})
     case Some{+t}:
       +a = H.Need(~steps, making, t, c)
-      +e2 : {T.Turns.pick(asks, T.Compiled.turns(d)) == Some{t} : Maybe<&2, V.Turn>} = (%U.near_turns(c, d, n) : {T.Turns.pick(asks, _) == Some{t} : Maybe<&2, V.Turn>}; e)
+      +e2 : {T.Turns.pick(asks, T.Compiled.turns(d)) == m : Maybe<&2, V.Turn>} = (%U.near_turns(c, d, n) : {T.Turns.pick(asks, _) == m : Maybe<&2, V.Turn>}; e)
       %Equal.sym(T.Next, H.Next(~steps, making, c, asks, u), Se.Act(U32.is_le(a, u), t, c, a, u), H.next_some(~steps, making, c, asks, u, t, e)) : R(H.Of(~X, ~make, ~edit, ~propose, ~steps, _, c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, making, d, asks, u), d, held, u))
       %Equal.sym(T.Next, H.Next(~steps, making, d, asks, u), Se.Act(U32.is_le(H.Need(~steps, making, t, d), u), t, d, H.Need(~steps, making, t, d), u), H.next_some(~steps, making, d, asks, u, t, e2)) : R(H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(U32.is_le(a, u), t, c, a, u), c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, _, d, held, u))
       %U.near_need(~steps, making, t, c, d, n) : R(H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(U32.is_le(a, u), t, c, a, u), c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(U32.is_le(_, u), t, d, _, u), d, held, u))
@@ -138,10 +138,10 @@ def each(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
   R(F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, asks, u), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, d, held, asks, u)):
   match held:
     case None{}:
-      %U.near_count(c, d, n) : R(H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, F.Compiled.count(c), c, asks, u), c, None{}, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, _, d, asks, u), d, None{}, u))
-      each_at(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(asks, T.Compiled.turns(c)), F.Compiled.count(c), c, d, None{}, asks, u, R, n, {==}, k)
-    case Some{h}:
-      each_at(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(asks, T.Compiled.turns(c)), 0, c, d, Some{h}, asks, u, R, n, {==}, k)
+      %U.near_count(c, d, n) : R(H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, F.Compiled.count(c), c, asks, u), c, held, u), H.Of(~X, ~make, ~edit, ~propose, ~steps, H.Next(~steps, _, d, asks, u), d, held, u))
+      each_at(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(asks, T.Compiled.turns(c)), F.Compiled.count(c), c, d, held, asks, u, R, n, {==}, k)
+    case Some{_}:
+      each_at(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(asks, T.Compiled.turns(c)), 0, c, d, held, asks, u, R, n, {==}, k)
 
 def both_stop(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, m1: Nat, m2: Nat, -b: Bool, -qs: List<&2, S.Question>, -asks: Asks(), -n: Nat, c: V.Compiled, d: V.Compiled, held: Held(X), -u: U32, +h: No(b), -R: F.Step<X> -> F.Step<X> -> Type, kc: U.Near(c, d), fin: Fin(X, c, d, R)) ->
   R(H.Go(~X, ~make, ~edit, ~propose, ~steps, m1, qs, asks, n, F.Step{c, held, u, b}), H.Go(~X, ~make, ~edit, ~propose, ~steps, m2, qs, asks, n, F.Step{d, held, u, b})):
@@ -178,13 +178,13 @@ def near_run(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> Li
   match m1 m2 more room:
     case +m1 +m2 more Room.stops{h}:
       both_stop(~X, ~make, ~edit, ~propose, ~steps, m1, m2, more, qs, asks, n, c, d, held, u, h, R, nr, fin)
-    case 0n +m2 more Room.goes{+em, +h1, +h2}:
+    case 0n +m2 more Room.goes{+em, +h1, _}:
       both_stop(~X, ~make, ~edit, ~propose, ~steps, 0n, m2, more, qs, asks, n, c, d, held, u, (%em : No(_); H.no_fuel(u, h1)), R, nr, fin)
-    case 1n++m1 0n more Room.goes{+em, +h1, +h2}:
+    case 1n++m1 0n more Room.goes{+em, _, +h2}:
       both_stop(~X, ~make, ~edit, ~propose, ~steps, 1n+m1, 0n, more, qs, asks, n, c, d, held, u, (%em : No(_); H.no_fuel(u, h2)), R, nr, fin)
-    case 1n++m1 1n++m2 False{} Room.goes{+em, +h1, +h2}:
-      both_stop(~X, ~make, ~edit, ~propose, ~steps, 1n+m1, 1n+m2, False{}, qs, asks, n, c, d, held, u, {==}, R, nr, fin)
-    case 1n++m1 1n++m2 True{} Room.goes{+em, +h1, +h2}:
+    case 1n++m1 1n++m2 False{} Room.goes{_, _, _}:
+      both_stop(~X, ~make, ~edit, ~propose, ~steps, 1n+m1, 1n+m2, more, qs, asks, n, c, d, held, u, {==}, R, nr, fin)
+    case 1n++m1 1n++m2 True{} Room.goes{_, +h1, +h2}:
       +now = F.Compiled.found(c)
       +asks2 = F.Asks.now(Nat.is_eq(n, now), asks, c, qs)
       %U.near_found(c, d, nr) :
@@ -268,13 +268,13 @@ def paid_second(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change ->
       +l = H.Later(c, t, f)
       +u = T.Turn.pay(t, f)
       +v = T.Turn.pay(u, g)
-      %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(False{}, t, c, H.Need(~steps, making, t, c), k), c, held, k)), F.Step{H.Later(c, t, k), held, 0, False{}},
-          H.wait_stops(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), t, c, H.Need(~steps, making, t, c), held, k, False{}, {==})) :
-        R(_, H.Go(~X, ~make, ~edit, ~propose, ~steps, mg, qs, T.Compiled.asks(d, qs), F.Compiled.found(d), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(False{}, u, d, H.Need(~steps, making, u, d), g), d, held, g)))
-      %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, mg, qs, T.Compiled.asks(d, qs), F.Compiled.found(d), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(False{}, u, d, H.Need(~steps, making, u, d), g), d, held, g)), F.Step{H.Later(d, u, g), held, 0, False{}},
-          H.wait_stops(~X, ~make, ~edit, ~propose, ~steps, mg, qs, T.Compiled.asks(d, qs), F.Compiled.found(d), u, d, H.Need(~steps, making, u, d), held, g, False{}, {==})) :
-        R(F.Step{H.Later(c, t, k), held, 0, False{}}, _)
-      %H.pay_later(c, t, f, g, k, Fu.paid_after(H.PriceOf(~steps, making, t, c), T.Turn.paid(t), f, g, k, ek, hf, eb)) : R(F.Step{_, held, 0, False{}}, F.Step{H.Later(d, u, g), held, 0, False{}})
+      %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(b, t, c, H.Need(~steps, making, t, c), k), c, held, k)), F.Step{H.Later(c, t, k), held, 0, b},
+          H.wait_stops(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), t, c, H.Need(~steps, making, t, c), held, k, b, {==})) :
+        R(_, H.Go(~X, ~make, ~edit, ~propose, ~steps, mg, qs, T.Compiled.asks(d, qs), F.Compiled.found(d), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(b, u, d, H.Need(~steps, making, u, d), g), d, held, g)))
+      %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, mg, qs, T.Compiled.asks(d, qs), F.Compiled.found(d), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(b, u, d, H.Need(~steps, making, u, d), g), d, held, g)), F.Step{H.Later(d, u, g), held, 0, b},
+          H.wait_stops(~X, ~make, ~edit, ~propose, ~steps, mg, qs, T.Compiled.asks(d, qs), F.Compiled.found(d), u, d, H.Need(~steps, making, u, d), held, g, b, {==})) :
+        R(F.Step{H.Later(c, t, k), held, 0, b}, _)
+      %H.pay_later(c, t, f, g, k, Fu.paid_after(H.PriceOf(~steps, making, t, c), T.Turn.paid(t), f, g, k, ek, hf, eb)) : R(F.Step{_, held, 0, b}, F.Step{H.Later(d, u, g), held, 0, b})
       fin(T.Compiled.with(l, v), T.Compiled.with(d, v), held, U.kin_with(l, v), U.kin_with(d, v), U.near_with(l, d, v, n), 0, 0)
 
 def second(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, mg: Nat, more: Bool, +mk: Nat, +making: U32, +t: V.Turn, +c: V.Compiled, +d: V.Compiled, held: Held(X), +qs: List<&2, S.Question>, +f: U32, +g: U32, +k: U32, +ek: Fu.Sum(k, f, g), +hf: No(U32.is_le(H.Need(~steps, making, t, c), f)), +em: {U32.is_lt(0, g) == more : Bool},
@@ -282,10 +282,10 @@ def second(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List
   R(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), H.Run(~X, ~make, ~edit, ~propose, ~steps, mg, d, held, qs, g)):
   match mg more:
     case +mg False{}:
-      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, mg, d, held, qs, g), F.Step{d, held, g, False{}}, H.run_stop(~X, ~make, ~edit, ~propose, ~steps, mg, d, held, qs, g, em)) : R(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), _)
-      %H.none_later(f, g, k, ek, em) : R(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, _), F.Step{d, held, g, False{}})
-      %Equal.sym(F.Step<X>, Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, f), F.Step{H.Later(c, t, f), held, 0, False{}}, H.wait_stops(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), t, c, H.Need(~steps, making, t, c), held, f, U32.is_le(H.Need(~steps, making, t, c), f), hf)) :
-        R(_, F.Step{d, held, g, False{}})
+      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, mg, d, held, qs, g), F.Step{d, held, g, more}, H.run_stop(~X, ~make, ~edit, ~propose, ~steps, mg, d, held, qs, g, em)) : R(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), _)
+      %H.none_later(f, g, k, ek, em) : R(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, _), F.Step{d, held, g, more})
+      %Equal.sym(F.Step<X>, Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, f), F.Step{H.Later(c, t, f), held, 0, more}, H.wait_stops(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), t, c, H.Need(~steps, making, t, c), held, f, U32.is_le(H.Need(~steps, making, t, c), f), hf)) :
+        R(_, F.Step{d, held, g, more})
       fin(H.Later(c, t, f), d, held, {==}, {==}, n, 0, g)
     case 0n True{}:
       H.clash(R(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), H.Run(~X, ~make, ~edit, ~propose, ~steps, 0n, d, held, qs, g)), U32.is_lt(0, g), H.no_fuel(g, hg), em)
@@ -339,7 +339,7 @@ def turn(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
       +a = H.Need(~steps, making, t, c)
       +asks = T.Compiled.asks(c, qs)
       +n = F.Compiled.found(c)
-      %Equal.sym(Bool, U32.is_le(a, k), True{}, Fu.enough_more(a, f, g, k, ek, eb)) : P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(_, t, c, a, k), c, held, k)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(True{}, t, c, a, f), c, held, f)))
+      %Equal.sym(Bool, U32.is_le(a, k), b, Fu.enough_more(a, f, g, k, ek, eb)) : P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(_, t, c, a, k), c, held, k)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Of(~X, ~make, ~edit, ~propose, ~steps, Se.Act(b, t, c, a, f), c, held, f)))
       # A comes twice, and is no Data: so only below an arrow
       goes_same(~X, ~make, ~edit, ~propose, ~steps, t, c, c, held, qs, A => _ => (@-o: Unit -> P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, asks, n, A(U32.sub(k, a), k)), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, asks, n, A(U32.sub(f, a), f)))), {==},
         +c2 => _ => held2 => +kp => kc => _ => _ => _ =>
@@ -349,7 +349,7 @@ def turn(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&
             P(H.Run(~X, ~make, ~edit, ~propose, ~steps, mk, c2, held2, qs, U32.sub(k, a)), _);
            ih(c2, held2, U32.sub(f, a), U32.sub(k, a), kc, Fu.left_sum(a, f, g, k, ek, eb), Fu.step_less(a, f, m, eb, H.need_one(~steps, making, t, c), hm), Fu.step_less(a, k, mk, Fu.enough_more(a, f, g, k, ek, eb), H.need_one(~steps, making, t, c), hk), fin)))(Unit{})
     case False{}:
-      %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step{H.Later(c, t, f), held, 0, False{}}), F.Step{H.Later(c, t, f), held, 0, False{}}, H.go_stop(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Later(c, t, f), held, 0)) :
+      %Equal.sym(F.Step<X>, H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step{H.Later(c, t, f), held, 0, b}), F.Step{H.Later(c, t, f), held, 0, b}, H.go_stop(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), H.Later(c, t, f), held, 0)) :
         P(Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), _)
       fin(H.Later(c, t, f), held, 0, Waits(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, k), U.kin_with(c, T.Turn.pay(t, f)), tail_later(~X, ~make, ~edit, ~propose, ~steps, mk, making, t, c, held, qs, f, g, k, ek, eb, e, hk, st))
 
@@ -382,16 +382,16 @@ def master(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List
     case 1n++m 0n True{} held:
       H.clash(P(H.Run(~X, ~make, ~edit, ~propose, ~steps, 0n, c, held, qs, k), H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, held, qs, f)), U32.is_lt(0, k), H.no_fuel(k, hk), H.first_lt(f, g, k, ek, em))
     case 1n++m 1n++mk True{} None{}:
-      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+mk, c, None{}, qs, k), H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, None{}, T.Compiled.asks(c, qs), k)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, mk, c, None{}, qs, k, H.first_lt(f, g, k, ek, em))) :
-        P(_, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, None{}, qs, f))
-      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, None{}, qs, f), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, None{}, T.Compiled.asks(c, qs), f)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, m, c, None{}, qs, f, em)) :
-        P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, None{}, T.Compiled.asks(c, qs), k)), _)
-      pick(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)), m, mk, F.Compiled.count(c), c, None{}, qs, f, g, k, ek, {==}, hm, hk, H.none_steps(~X, ~make, ~edit, ~propose, ~steps, c), P,
+      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+mk, c, held, qs, k), H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, T.Compiled.asks(c, qs), k)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, mk, c, held, qs, k, H.first_lt(f, g, k, ek, em))) :
+        P(_, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, held, qs, f))
+      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, held, qs, f), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, T.Compiled.asks(c, qs), f)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, m, c, held, qs, f, em)) :
+        P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, T.Compiled.asks(c, qs), k)), _)
+      pick(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)), m, mk, F.Compiled.count(c), c, held, qs, f, g, k, ek, {==}, hm, hk, H.none_steps(~X, ~make, ~edit, ~propose, ~steps, c), P,
         +c2 => held2 => +f2 => +k2 => kc => +ek2 => +hm2 => +hk2 => fin2 => master(~X, ~make, ~edit, ~propose, ~steps, m, mk, U32.is_lt(0, f2), c2, held2, qs, f2, g, k2, ek2, {==}, hm2, hk2, P, parts_then(~X, ~make, ~edit, ~propose, ~steps, qs, g, c, c2, P, kc, fin2)), fin)
     case 1n++m 1n++mk True{} Some{h}:
-      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+mk, c, Some{h}, qs, k), H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, Some{h}, T.Compiled.asks(c, qs), k)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, mk, c, Some{h}, qs, k, H.first_lt(f, g, k, ek, em))) :
-        P(_, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, Some{h}, qs, f))
-      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, Some{h}, qs, f), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, Some{h}, T.Compiled.asks(c, qs), f)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, m, c, Some{h}, qs, f, em)) :
-        P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, Some{h}, T.Compiled.asks(c, qs), k)), _)
-      pick(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)), m, mk, 0, c, Some{h}, qs, f, g, k, ek, {==}, hm, hk, H.some_steps(~X, ~make, ~edit, ~propose, ~steps, c, h), P,
+      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+mk, c, held, qs, k), H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, T.Compiled.asks(c, qs), k)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, mk, c, held, qs, k, H.first_lt(f, g, k, ek, em))) :
+        P(_, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, held, qs, f))
+      %Equal.sym(F.Step<X>, H.Run(~X, ~make, ~edit, ~propose, ~steps, 1n+m, c, held, qs, f), H.Go(~X, ~make, ~edit, ~propose, ~steps, m, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, T.Compiled.asks(c, qs), f)), H.run_step(~X, ~make, ~edit, ~propose, ~steps, m, c, held, qs, f, em)) :
+        P(H.Go(~X, ~make, ~edit, ~propose, ~steps, mk, qs, T.Compiled.asks(c, qs), F.Compiled.found(c), F.Step.go(~X, ~make, ~edit, ~propose, ~steps, c, held, T.Compiled.asks(c, qs), k)), _)
+      pick(~X, ~make, ~edit, ~propose, ~steps, T.Turns.pick(T.Compiled.asks(c, qs), T.Compiled.turns(c)), m, mk, 0, c, held, qs, f, g, k, ek, {==}, hm, hk, H.some_steps(~X, ~make, ~edit, ~propose, ~steps, c, h), P,
         +c2 => held2 => +f2 => +k2 => kc => +ek2 => +hm2 => +hk2 => fin2 => master(~X, ~make, ~edit, ~propose, ~steps, m, mk, U32.is_lt(0, f2), c2, held2, qs, f2, g, k2, ek2, {==}, hm2, hk2, P, parts_then(~X, ~make, ~edit, ~propose, ~steps, qs, g, c, c2, P, kc, fin2)), fin)

@@ -49,7 +49,7 @@ def set.set(m: List<&2, Nt.Wd>, x: Nat, +v: Nt.Wd, +w: Nt.Wd) -> {Nt.Wds.set(Nt.
     case Nil{} 0n:
       {==}
     case Nil{} 1n+(+p):
-      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, z => Con{Nt.Wd.raw{Nil{}}, z}, Nt.Wds.set(Nt.Wds.set(Nil{}, p, v), p, w), Nt.Wds.set(Nil{}, p, w), set.set(Nil{}, p, v, w))
+      Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, z => Con{Nt.Wd.raw{m}, z}, Nt.Wds.set(Nt.Wds.set(m, p, v), p, w), Nt.Wds.set(m, p, w), set.set(m, p, v, w))
     case Con{_, _} 0n:
       {==}
     case Con{+y, +rest} 1n+(+p):

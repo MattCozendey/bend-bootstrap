@@ -35,9 +35,9 @@ def Any(j: Nat, n: Nat, w: Word(n)) -> Bool:
 def Fill(+j: Nat, n: Nat, +w: Word(n)) -> Word(n):
   match n w:
     case 0n WNil{}:
-      WNil{}
+      w
     case 1n++p WCon{+b, +t}:
-      WCon{Any(j, 1n+p, WCon{b, t}), Fill(j, p, t)}
+      WCon{Any(j, 1n+p, w), Fill(j, p, t)}
 
 def any.pad(j: Nat, n: Nat, w: Word(n)) -> {Any(j, 1n+n, Word.shr.pad(n, w)) == Any(j, n, w) : Bool}:
   match j n w:
@@ -67,15 +67,15 @@ def any.one(j: Nat) -> {Any(j, 1n, WCon{False{}, WNil{}}) == False{} : Bool}:
 def fill.pad(+j: Nat, n: Nat, w: Word(n)) -> Same(1n+n, Fill(j, 1n+n, Word.shr.pad(n, w)), Word.shr.pad(n, Fill(j, n, w))):
   match n w:
     case 0n WNil{}:
-      W.con2.eq(0n, Any(j, 1n, WCon{False{}, WNil{}}), False{}, WNil{}, WNil{}, any.one(j), {==})
+      W.con2.eq(0n, Any(j, 1n, WCon{False{}, w}), False{}, w, w, any.one(j), {==})
     case 1n++p WCon{+b, +t}:
-      W.con2.eq(1n+p, Any(j, 2n+p, WCon{b, Word.shr.pad(p, t)}), Any(j, 1n+p, WCon{b, t}), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), any.pad(j, 1n+p, WCon{b, t}), fill.pad(j, p, t))
+      W.con2.eq(1n+p, Any(j, 2n+p, WCon{b, Word.shr.pad(p, t)}), Any(j, 1n+p, w), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), any.pad(j, 1n+p, w), fill.pad(j, p, t))
 
 def fill.shr(+j: Nat, n: Nat, w: Word(n)) -> Same(n, Word.shr(n, Fill(j, n, w)), Fill(j, n, Word.shr(n, w))):
   match n w:
     case 0n WNil{}:
       {==}
-    case 1n++p WCon{+b, +t}:
+    case 1n++p WCon{_, +t}:
       Equal.sym(Word(1n+p), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), fill.pad(j, p, t))
 
 def fill.shift(k: Nat, +j: Nat, +n: Nat, +w: Word(n)) -> Same(n, Sd.Word.shr_by(n, k, Fill(j, n, w)), Fill(j, n, Sd.Word.shr_by(n, k, w))):
@@ -97,16 +97,16 @@ def fill.none(n: Nat, w: Word(n)) -> Same(n, Fill(0n, n, w), Word.zero(n)):
   match n w:
     case 0n WNil{}:
       {==}
-    case 1n++p WCon{+b, +t}:
+    case 1n++p WCon{_, +t}:
       W.con.eq(p, False{}, Fill(0n, p, t), Word.zero(p), fill.none(p, t))
 
 def first.pad(+j: Nat, n: Nat, +b: Bool, w: Word(n)) -> Same(1n+n, Fill(1n+j, 1n+n, WCon{b, w}), Word.or(1n+n, WCon{b, w}, Word.shr.pad(n, Fill(j, n, w)))):
   match n w:
     case 0n WNil{}:
-      %Equal.sym(Bool, Any(j, 0n, WNil{}), False{}, any.none(j)) : Same(1n, WCon{Bool.or(b, _), WNil{}}, WCon{Bool.or(b, False{}), WNil{}})
+      %Equal.sym(Bool, Any(j, 0n, w), False{}, any.none(j)) : Same(1n, WCon{Bool.or(b, _), w}, WCon{Bool.or(b, False{}), w})
       {==}
     case 1n++p WCon{+c, +t}:
-      W.con.eq(1n+p, Bool.or(b, Any(j, 1n+p, WCon{c, t})), Fill(1n+j, 1n+p, WCon{c, t}), Word.or(1n+p, WCon{c, t}, Word.shr.pad(p, Fill(j, p, t))), first.pad(j, p, c, t))
+      W.con.eq(1n+p, Bool.or(b, Any(j, 1n+p, w)), Fill(1n+j, 1n+p, w), Word.or(1n+p, w, Word.shr.pad(p, Fill(j, p, t))), first.pad(j, p, c, t))
 
 # the first bit, and the j bits after it
 def first(+j: Nat, n: Nat, w: Word(n)) -> Same(n, Fill(1n+j, n, w), Word.or(n, w, Fill(j, n, Word.shr(n, w)))):
@@ -114,7 +114,7 @@ def first(+j: Nat, n: Nat, w: Word(n)) -> Same(n, Fill(1n+j, n, w), Word.or(n, w
     case 0n WNil{}:
       {==}
     case 1n++p WCon{+b, +t}:
-      %Equal.sym(Word(1n+p), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), fill.pad(j, p, t)) : Same(1n+p, Fill(1n+j, 1n+p, WCon{b, t}), Word.or(1n+p, WCon{b, t}, _))
+      %Equal.sym(Word(1n+p), Fill(j, 1n+p, Word.shr.pad(p, t)), Word.shr.pad(p, Fill(j, p, t)), fill.pad(j, p, t)) : Same(1n+p, Fill(1n+j, 1n+p, w), Word.or(1n+p, w, _))
       first.pad(j, p, b, t)
 
 # the first a bits, and the b bits after them

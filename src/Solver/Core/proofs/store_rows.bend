@@ -142,7 +142,7 @@ def ent_ok(k: Bool, e: Mg.Ent) -> Bool:
 
 def whole_here(-k: Bool, -M: Nat, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -m: U32, -a: U32, -b: U32, -c: U32, ok: St.Rows.Ok(k, M, Con{Mg.Ent{i, m, a, b, c}, t}, all, rows)) -> Whole<k, all, rows, i, m, a, b, c>:
   match ok:
-    case St.Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, ei, +ea, nz, at, op, bo, nx, r}:
+    case St.Row.Ok{+i2, m2, a2, b2, c2, +next, +ee, _, +ea, nz, at, op, bo, nx, _}:
       Whole{next,
         (%Equal.sym(U32, i, i2, Equal.cong(Mg.Ent, U32, St.ent_i, Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(_)) == S.Row{m, a, b, c, next} : S.Row};
          %Equal.sym(S.Row, S.Row{m, a, b, c, next}, S.Row{m2, a2, b2, c2, next}, Equal.cong(Mg.Ent, S.Row, h => St.ent_row(h, next), Mg.Ent{i, m, a, b, c}, Mg.Ent{i2, m2, a2, b2, c2}, ee)) : {P.At(S.Row, rows, S.Ref.at(i2)) == _ : S.Row};
@@ -208,13 +208,13 @@ def entry_con(
   ok: St.Rows.Ok(k, M, Con{h, t}, all, rows), r: {Nat.is_lt(j, St.Nc(t)) == True{} : Bool} -> Entry<k, t, all, rows, Nat.add(j, M)>
 ) -> Entry<k, Con{h, t}, all, rows, Nat.add(j, M)>:
   match ok:
-    case St.Row.Ok{+i, +m, +a, +b, +c, +next, +ee, ei, ea, nz, at, op, bo, nx, _}:
+    case St.Row.Ok{+i, +m, +a, +b, +c, +next, +ee, ei, _, _, at, op, _, nx, _}:
       entry_at(k, M, h, t, all, rows, j, Mg.Ref.is_new(i), (%ee : {Nat.is_lt(j, St.Nc(Con{_, t})) == True{} : Bool}; hj), i, m, a, b, c, next, ee, ei, at, op, nx, r)
 
 def entry(-k: Bool, -M: Nat, w: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, +j: Nat, +h: {Nat.is_lt(j, St.Nc(w)) == True{} : Bool}, +ok: St.Rows.Ok(k, M, w, all, rows)) -> Entry<k, w, all, rows, Nat.add(j, M)>:
   match w:
     case Nil{}:
-      K.lt.zero(Entry<k, Nil{}, all, rows, Nat.add(j, M)>, j, h)
+      K.lt.zero(Entry<k, w, all, rows, Nat.add(j, M)>, j, h)
     case Con{+x, +t}:
       entry_con(k, M, x, t, all, rows, j, h, ok, g => entry(k, M, t, all, rows, j, g, St.row_rest(k, M, x, t, all, rows, ok)))
 
@@ -257,11 +257,11 @@ def link_ok(nw: Bool, +M: Nat, +t: Mg.Rows, +p: Nat, -i: U32, -a: U32, -b: U32, 
 ) -> {St.Stays(i, a, b, c, n1) == True{} : Bool}:
   match nw:
     case True{}:
-      %Equal.sym(Bool, Mg.Ref.is_new(i), True{}, en) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, n1)))))) == True{} : Bool}
+      %Equal.sym(Bool, Mg.Ref.is_new(i), nw, en) : {Bool.or(_, Bool.not(Mg.Ref.is_new(U32.or(a, U32.or(b, U32.or(c, n1)))))) == nw : Bool}
       {==}
     case False{}:
       Ar.no({St.Stays(i, a, b, c, n1) == True{} : Bool},
-        Equal.trans(Bool, False{}, Nat.is_eq(1n+St.Nb(t), p), True{}, Equal.sym(Bool, Nat.is_eq(1n+St.Nb(t), p), False{}, K.lt.ne(1n+St.Nb(t), p, hb)),
+        Equal.trans(Bool, nw, Nat.is_eq(1n+St.Nb(t), p), True{}, Equal.sym(Bool, Nat.is_eq(1n+St.Nb(t), p), nw, K.lt.ne(1n+St.Nb(t), p, hb)),
           (%Equal.sym(Nat, p, 1n+St.Nb(t), hz) : {Nat.is_eq(1n+St.Nb(t), _) == True{} : Bool}; K.eq.refl(1n+St.Nb(t)))))
 
 def write_here(

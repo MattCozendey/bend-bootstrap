@@ -69,7 +69,7 @@ def fl_pick(o: Bool) -> {Bool.pick(U32, o, 1, 0) == Ss.Fl(o) : U32}:
 
 def put_full(m: St.M, +dn: Nat, +k: U32, -x: S.Def, f: P.Full(S.Def, dn, St.World.defs(St.M.w(m)))) -> P.Full(S.Def, dn, St.World.defs(St.M.w(Ov.With.def(m, k, x)))):
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, +defs, same, seen, log, logged, turn, mark, wtop, wera, open}}:
+    case St.M{_, _, _, _, _, _, _, _, St.World{_, _, +defs, _, _, _, _, _, _, _, _, _}}:
       P.with_full(S.Def, dn, defs, k, x, f)
 
 def room_more(+q: Nat, +fl: {Nu.fits(32n, q) == True{} : Bool}, h: {U32.is_lt(U.U(q), R.DEFS()) == True{} : Bool}) -> {Nu.fits(32n, 1n+q) == True{} : Bool}:
@@ -115,7 +115,7 @@ def put_env(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
   hs: {Mg.Name.below(K, 0n) == True{} : Bool}, hv: {Mg.Term.below(v, 0n) == True{} : Bool}, +lt: {U32.is_lt(count, R.DEFS()) == True{} : Bool}, e: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>) ->
   Rt.Env<N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), n, l, U32.inc(count), d, dn, kp>:
   match e:
-    case Rt.Env{ok, tb, fd, +pl, +ec, +fl, fi, sd, kn}:
+    case Rt.Env{_, tb, fd, +pl, +ec, +fl, fi, sd, kn}:
       env_put(N, Con{Bk.Def{K, T, v, o}, ds}, w, Ov.With.def(m, k, Dx(count, t, b, o)), n, l, U32.inc(count), d, dn, kp,
         put_ok(N, ds, w, m, n, l, order, count, d, dn, kp, en, k, K, t, b, o, T, v, hk, g, pt, pb, ct, cb, ec, fl, pl, lt), tb, put_full(m, dn, k, Dx(count, t, b, o), fd),
         (%Equal.sym(U32, count, U.U(List.length(&2, Bk.Def, ds)), ec) : {U32.inc(_) == U.U(1n+List.length(&2, Bk.Def, ds)) : U32}; Rn.inc_u(List.length(&2, Bk.Def, ds))),
@@ -148,7 +148,7 @@ def def_two(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.N
   hs: {Mg.Name.below(K, 0n) == True{} : Bool}, pb: Ss.Tm<N, w, b, v>, y: Tm.Two<Ss.Tm<N, w, t, T>, Ss.Sk(Con{Bk.Item.defs{ds}, Nil{}}, [0], N, ds, w, l)>) ->
   Rt.Tk<Some{Con{Bk.Item.defs{Con{Bk.Def{K, T, v, o}, ds}}, Nil{}}}, R.Reader.def(R.Named{Da.na(n), k}, Bool.and(Bool.and(S.Ref.is_closed(t), S.Ref.is_closed(b)), U32.is_lt(count, R.DEFS())), St.st(m), Ar.arr(U32, order), count, Nil{}, Ss.Fl(o), b, t), d, dn, kp>:
   match y:
-    case Tm.Two{pt, s}:
+    case Tm.Two{pt, _}:
       def_on(N, ds, w, m, n, l, order, count, d, dn, kp, en, S.Ref.is_closed(t), S.Ref.is_closed(b), U32.is_lt(count, R.DEFS()), k, K, t, b, o, T, v, hk, g, pt, pb, hs, {==}, {==}, {==})
 
 def def_one(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, +en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>,

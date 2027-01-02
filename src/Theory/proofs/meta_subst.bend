@@ -24,8 +24,8 @@ type Tri<-i: Nat, -k: Nat> is Data:
 
 def Tri.succ(-i: Nat, -k: Nat, w: Tri<i, k>) -> Tri<1n+i, 1n+k>:
   match w:
-    case Tri.lt{h}:
-      Tri.lt{h}
+    case Tri.lt{_}:
+      w
     case Tri.eq{e}:
       Tri.eq{Equal.cong(Nat, Nat, n => 1n+n, k, i, e)}
     case Tri.gt{j, e, h}:
@@ -218,9 +218,9 @@ def closed_shift(+t: Bk.Term, +n: Nat, +d: Nat, +c: Nat, +h: {Th.Term.is_closed(
   match t:
     case Bk.Term.Var{+p0}:
       %S.lt_add(p0, n, c, Equal.sym(Bool, Nat.is_lt(p0, n), True{}, h)) :
-        {Bk.Term.Var{p0} == Bk.Term.Var{Ev.Term.shift.at(_, p0, d)} : Bk.Term}
+        {t == Bk.Term.Var{Ev.Term.shift.at(_, p0, d)} : Bk.Term}
       {==}
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(p0, Ev.Term.shift(p0, d, Nat.add(n, c)), p1, Ev.Term.shift(p1, d, Nat.add(n, c)), closed_shift(p0, n, d, c, K.and.l(Th.Term.is_closed(p0, n), Th.Term.is_closed(p1, n), h)), closed_shift(p1, n, d, c, K.and.r(Th.Term.is_closed(p0, n), Th.Term.is_closed(p1, n), h)))
@@ -242,9 +242,9 @@ def closed_shift(+t: Bk.Term, +n: Nat, +d: Nat, +c: Nat, +h: {Th.Term.is_closed(
       Cg.Tup(p0, p1, Ev.Term.shift(p1, d, Nat.add(n, c)), p2, Ev.Term.shift(p2, d, Nat.add(n, c)), closed_shift(p1, n, d, c, K.and.l(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)), closed_shift(p2, n, d, c, K.and.r(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(p0, Ev.Term.shift(p0, d, Nat.add(n, c)), closed_shift(p0, n, d, c, h))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, p1, Ev.Term.shift(p1, d, Nat.add(n, c)), p2, Ev.Term.shift(p2, d, Nat.add(n, c)), closed_shift(p1, n, d, c, K.and.l(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)), closed_shift(p2, n, d, c, K.and.r(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)))
@@ -262,7 +262,7 @@ def closed_subst(+t: Bk.Term, +n: Nat, +e: List<&2, Bk.Term>, +c: Nat, +h: {Th.T
   match t:
     case Bk.Term.Var{+p0}:
       S.lift_lt(e, Nat.add(n, c), p0, S.lt_add(p0, n, c, Equal.sym(Bool, Nat.is_lt(p0, n), True{}, h)))
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(p0, Ev.Term.subst(p0, e, Nat.add(n, c)), p1, Ev.Term.subst(p1, e, Nat.add(n, c)), closed_subst(p0, n, e, c, K.and.l(Th.Term.is_closed(p0, n), Th.Term.is_closed(p1, n), h)), closed_subst(p1, n, e, c, K.and.r(Th.Term.is_closed(p0, n), Th.Term.is_closed(p1, n), h)))
@@ -284,9 +284,9 @@ def closed_subst(+t: Bk.Term, +n: Nat, +e: List<&2, Bk.Term>, +c: Nat, +h: {Th.T
       Cg.Tup(p0, p1, Ev.Term.subst(p1, e, Nat.add(n, c)), p2, Ev.Term.subst(p2, e, Nat.add(n, c)), closed_subst(p1, n, e, c, K.and.l(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)), closed_subst(p2, n, e, c, K.and.r(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(p0, Ev.Term.subst(p0, e, Nat.add(n, c)), closed_subst(p0, n, e, c, h))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, p1, Ev.Term.subst(p1, e, Nat.add(n, c)), p2, Ev.Term.subst(p2, e, Nat.add(n, c)), closed_subst(p1, n, e, c, K.and.l(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)), closed_subst(p2, n, e, c, K.and.r(Th.Term.is_closed(p1, n), Th.Term.is_closed(p2, n), h)))
@@ -325,7 +325,7 @@ def shift_shift(+t: Bk.Term, +k: Nat, +b: Nat, +d: Nat, +c: Nat) -> {Ev.Term.shi
   match t:
     case Bk.Term.Var{+p0}:
       shift_shift.var(Nat.is_lt(p0, b), p0, k, b, d, c, {==})
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(Ev.Term.shift(Ev.Term.shift(p0, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p0, d, Nat.add(b, c)), k, b), Ev.Term.shift(Ev.Term.shift(p1, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p1, d, Nat.add(b, c)), k, b), shift_shift(p0, k, b, d, c), shift_shift(p1, k, b, d, c))
@@ -347,9 +347,9 @@ def shift_shift(+t: Bk.Term, +k: Nat, +b: Nat, +d: Nat, +c: Nat) -> {Ev.Term.shi
       Cg.Tup(p0, Ev.Term.shift(Ev.Term.shift(p1, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p1, d, Nat.add(b, c)), k, b), Ev.Term.shift(Ev.Term.shift(p2, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p2, d, Nat.add(b, c)), k, b), shift_shift(p1, k, b, d, c), shift_shift(p2, k, b, d, c))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(Ev.Term.shift(Ev.Term.shift(p0, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p0, d, Nat.add(b, c)), k, b), shift_shift(p0, k, b, d, c))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, Ev.Term.shift(Ev.Term.shift(p1, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p1, d, Nat.add(b, c)), k, b), Ev.Term.shift(Ev.Term.shift(p2, k, b), d, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Ev.Term.shift(p2, d, Nat.add(b, c)), k, b), shift_shift(p1, k, b, d, c), shift_shift(p2, k, b, d, c))
@@ -383,7 +383,7 @@ def shift_merge(+t: Bk.Term, +c: Nat, +d: Nat, +b: Nat, +k: Nat) -> {Ev.Term.shi
   match t:
     case Bk.Term.Var{+p0}:
       shift_merge.var(Nat.is_lt(p0, b), p0, b, c, d, k, {==})
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(Ev.Term.shift(Ev.Term.shift(p0, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p0, Nat.add(Nat.add(c, d), k), b), Ev.Term.shift(Ev.Term.shift(p1, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p1, Nat.add(Nat.add(c, d), k), b), shift_merge(p0, c, d, b, k), shift_merge(p1, c, d, b, k))
@@ -405,9 +405,9 @@ def shift_merge(+t: Bk.Term, +c: Nat, +d: Nat, +b: Nat, +k: Nat) -> {Ev.Term.shi
       Cg.Tup(p0, Ev.Term.shift(Ev.Term.shift(p1, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p1, Nat.add(Nat.add(c, d), k), b), Ev.Term.shift(Ev.Term.shift(p2, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p2, Nat.add(Nat.add(c, d), k), b), shift_merge(p1, c, d, b, k), shift_merge(p2, c, d, b, k))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(Ev.Term.shift(Ev.Term.shift(p0, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p0, Nat.add(Nat.add(c, d), k), b), shift_merge(p0, c, d, b, k))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, Ev.Term.shift(Ev.Term.shift(p1, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p1, Nat.add(Nat.add(c, d), k), b), Ev.Term.shift(Ev.Term.shift(p2, Nat.add(c, d), b), k, Nat.add(b, c)), Ev.Term.shift(p2, Nat.add(Nat.add(c, d), k), b), shift_merge(p1, c, d, b, k), shift_merge(p2, c, d, b, k))
@@ -423,7 +423,7 @@ def shift_merge(+t: Bk.Term, +c: Nat, +d: Nat, +b: Nat, +k: Nat) -> {Ev.Term.shi
 def subst_shift.var2(lt: Bool, +j: Nat, +k: Nat, +c: Nat, +e: List<&2, Bk.Term>, +d: Nat, +h: {False{} == Nat.is_lt(j, c) : Bool}, +g: {lt == Nat.is_lt(j, Nat.add(c, d)) : Bool}) -> {Ev.Term.lift(e, Nat.add(Nat.add(c, d), k), Nat.add(j, k)) == Ev.Term.shift(Ev.Term.lift(e, Nat.add(c, d), j), k, c) : Bk.Term}:
   match lt:
     case True{}:
-      %S.lift_lt(e, Nat.add(Nat.add(c, d), k), Nat.add(j, k), Equal.trans(Bool, True{}, Nat.is_lt(j, Nat.add(c, d)), Nat.is_lt(Nat.add(j, k), Nat.add(Nat.add(c, d), k)), g, lt_cancel(j, Nat.add(c, d), k))) : {_ == Ev.Term.shift(Ev.Term.lift(e, Nat.add(c, d), j), k, c) : Bk.Term}
+      %S.lift_lt(e, Nat.add(Nat.add(c, d), k), Nat.add(j, k), Equal.trans(Bool, lt, Nat.is_lt(j, Nat.add(c, d)), Nat.is_lt(Nat.add(j, k), Nat.add(Nat.add(c, d), k)), g, lt_cancel(j, Nat.add(c, d), k))) : {_ == Ev.Term.shift(Ev.Term.lift(e, Nat.add(c, d), j), k, c) : Bk.Term}
       %S.lift_lt(e, Nat.add(c, d), j, g) : {Bk.Term.Var{Nat.add(j, k)} == Ev.Term.shift(_, k, c) : Bk.Term}
       %h : {Bk.Term.Var{Nat.add(j, k)} == Bk.Term.Var{Ev.Term.shift.at(_, j, k)} : Bk.Term}
       {==}
@@ -451,7 +451,7 @@ def subst_shift(+t: Bk.Term, +k: Nat, +c: Nat, +e: List<&2, Bk.Term>, +d: Nat) -
   match t:
     case Bk.Term.Var{+p0}:
       subst_shift.var(Nat.is_lt(p0, c), p0, k, c, e, d, {==})
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(Ev.Term.subst(Ev.Term.shift(p0, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p0, e, Nat.add(c, d)), k, c), Ev.Term.subst(Ev.Term.shift(p1, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p1, e, Nat.add(c, d)), k, c), subst_shift(p0, k, c, e, d), subst_shift(p1, k, c, e, d))
@@ -473,9 +473,9 @@ def subst_shift(+t: Bk.Term, +k: Nat, +c: Nat, +e: List<&2, Bk.Term>, +d: Nat) -
       Cg.Tup(p0, Ev.Term.subst(Ev.Term.shift(p1, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p1, e, Nat.add(c, d)), k, c), Ev.Term.subst(Ev.Term.shift(p2, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p2, e, Nat.add(c, d)), k, c), subst_shift(p1, k, c, e, d), subst_shift(p2, k, c, e, d))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(Ev.Term.subst(Ev.Term.shift(p0, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p0, e, Nat.add(c, d)), k, c), subst_shift(p0, k, c, e, d))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, Ev.Term.subst(Ev.Term.shift(p1, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p1, e, Nat.add(c, d)), k, c), Ev.Term.subst(Ev.Term.shift(p2, k, c), e, Nat.add(Nat.add(c, d), k)), Ev.Term.shift(Ev.Term.subst(p2, e, Nat.add(c, d)), k, c), subst_shift(p1, k, c, e, d), subst_shift(p2, k, c, e, d))
@@ -501,7 +501,7 @@ def unshift_at(+t: Bk.Term, +k: Nat, +d: Nat, +b: Nat, +x: Bk.Term) -> {Ev.Term.
   match t:
     case Bk.Term.Var{+p0}:
       unshift_at.var(Nat.is_lt(p0, b), p0, k, d, b, x, {==})
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(Ev.Term.shift(p0, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p0, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), Ev.Term.shift(p1, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p1, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), unshift_at(p0, k, d, b, x), unshift_at(p1, k, d, b, x))
@@ -523,9 +523,9 @@ def unshift_at(+t: Bk.Term, +k: Nat, +d: Nat, +b: Nat, +x: Bk.Term) -> {Ev.Term.
       Cg.Tup(p0, Ev.Term.shift(p1, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p1, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), Ev.Term.shift(p2, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p2, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), unshift_at(p1, k, d, b, x), unshift_at(p2, k, d, b, x))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(Ev.Term.shift(p0, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p0, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), unshift_at(p0, k, d, b, x))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, Ev.Term.shift(p1, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p1, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), Ev.Term.shift(p2, Nat.add(k, d), b), Ev.Term.subst(Ev.Term.shift(p2, 1n+Nat.add(k, d), b), Con{x, Nil{}}, Nat.add(b, k)), unshift_at(p1, k, d, b, x), unshift_at(p2, k, d, b, x))
@@ -569,7 +569,7 @@ def shift_inst.at(+t: Bk.Term, +v: Bk.Term, +k: Nat, +d: Nat, +c: Nat) -> {Ev.Te
   match t:
     case Bk.Term.Var{+p0}:
       shift_inst.var(p0, k, v, d, c, Tri.of(p0, k))
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(Ev.Term.shift(Ev.Term.subst(p0, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p0, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), Ev.Term.shift(Ev.Term.subst(p1, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p1, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), shift_inst.at(p0, v, k, d, c), shift_inst.at(p1, v, k, d, c))
@@ -591,9 +591,9 @@ def shift_inst.at(+t: Bk.Term, +v: Bk.Term, +k: Nat, +d: Nat, +c: Nat) -> {Ev.Te
       Cg.Tup(p0, Ev.Term.shift(Ev.Term.subst(p1, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p1, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), Ev.Term.shift(Ev.Term.subst(p2, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p2, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), shift_inst.at(p1, v, k, d, c), shift_inst.at(p2, v, k, d, c))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(Ev.Term.shift(Ev.Term.subst(p0, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p0, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), shift_inst.at(p0, v, k, d, c))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, Ev.Term.shift(Ev.Term.subst(p1, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p1, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), Ev.Term.shift(Ev.Term.subst(p2, Con{v, Nil{}}, k), d, Nat.add(k, c)), Ev.Term.subst(Ev.Term.shift(p2, d, 1n+Nat.add(k, c)), Con{Ev.Term.shift(v, d, c), Nil{}}, k), shift_inst.at(p1, v, k, d, c), shift_inst.at(p2, v, k, d, c))
@@ -638,7 +638,7 @@ def inst_subst.at(+t: Bk.Term, +x: Bk.Term, +k: Nat, +e: List<&2, Bk.Term>, +d: 
   match t:
     case Bk.Term.Var{+p0}:
       inst_subst.var(p0, k, x, e, d, Tri.of(p0, k))
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       Cg.Ann(Ev.Term.subst(Ev.Term.subst(p0, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p0, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p1, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), inst_subst.at(p0, x, k, e, d), inst_subst.at(p1, x, k, e, d))
@@ -660,9 +660,9 @@ def inst_subst.at(+t: Bk.Term, +x: Bk.Term, +k: Nat, +e: List<&2, Bk.Term>, +d: 
       Cg.Tup(p0, Ev.Term.subst(Ev.Term.subst(p1, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p1, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p2, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), inst_subst.at(p1, x, k, e, d), inst_subst.at(p2, x, k, e, d))
     case Bk.Term.Prj{+p0}:
       Cg.Prj(Ev.Term.subst(Ev.Term.subst(p0, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p0, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), inst_subst.at(p0, x, k, e, d))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       Cg.Mat(p0, Ev.Term.subst(Ev.Term.subst(p1, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p1, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{x, Nil{}}, k), e, Nat.add(k, d)), Ev.Term.subst(Ev.Term.subst(p2, e, 1n+Nat.add(k, d)), Con{Ev.Term.subst(x, e, d), Nil{}}, k), inst_subst.at(p1, x, k, e, d), inst_subst.at(p2, x, k, e, d))
@@ -682,64 +682,6 @@ def lt_self(b: Nat) -> {True{} == Nat.is_lt(b, 1n+b) : Bool}:
     case 1n+bp:
       lt_self(bp)
 
-def pick_inst.var(+i: Nat, +b: Nat, w: Tri<i, b>) -> {Bk.Term.Var{i} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, Ev.Term.shift.at(Nat.is_lt(i, 1n+b), i, 1n)) : Bk.Term}:
-  match w:
-    case Tri.lt{+h}:
-      %lt_succ(i, b, h) : {Bk.Term.Var{i} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, Ev.Term.shift.at(_, i, 1n)) : Bk.Term}
-      S.lift_lt(Con{Bk.Term.Var{0n}, Nil{}}, b, i, h)
-    case Tri.eq{e}:
-      %e : {Bk.Term.Var{_} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, Ev.Term.shift.at(Nat.is_lt(_, 1n+b), _, 1n)) : Bk.Term}
-      %lt_self(b) : {Bk.Term.Var{b} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, Ev.Term.shift.at(_, b, 1n)) : Bk.Term}
-      %lift_self(Bk.Term.Var{0n}, Nil{}, b) : {Bk.Term.Var{b} == _ : Bk.Term}
-      {==}
-    case Tri.gt{+j, e, +h}:
-      %e : {Bk.Term.Var{_} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, Ev.Term.shift.at(Nat.is_lt(_, 1n+b), _, 1n)) : Bk.Term}
-      %h : {Bk.Term.Var{1n+j} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, Ev.Term.shift.at(_, 1n+j, 1n)) : Bk.Term}
-      %K.add.comm(j, 1n) : {Bk.Term.Var{_} == Ev.Term.lift(Con{Bk.Term.Var{0n}, Nil{}}, b, 1n+Nat.add(j, 1n)) : Bk.Term}
-      S.lift_gt(Bk.Term.Var{0n}, b, Nat.add(j, 1n), ge_add_l(j, b, 1n, h))
-
-# a term with room made for a variable under b binders, and that variable put in
-def pick_inst.at(+t: Bk.Term, +b: Nat) -> {t == Ev.Term.subst(Ev.Term.shift(t, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b) : Bk.Term}:
-  match t:
-    case Bk.Term.Var{+p0}:
-      pick_inst.var(p0, b, Tri.of(p0, b))
-    case Bk.Term.Ref{+p0}:
-      {==}
-    case Bk.Term.Ann{+p0, +p1}:
-      Cg.Ann(p0, Ev.Term.subst(Ev.Term.shift(p0, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p0, b), pick_inst.at(p1, b))
-    case Bk.Term.Let{+p0, +p1, +p2}:
-      Cg.Let(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+1n+b), Con{Bk.Term.Var{0n}, Nil{}}, 1n+b), pick_inst.at(p1, b), pick_inst.at(p2, 1n+b))
-    case Bk.Term.Typ{+p0}:
-      Cg.Typ(p0, Ev.Term.subst(Ev.Term.shift(p0, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p0, b))
-    case Bk.Term.Min{+p0, +p1}:
-      Cg.Min(p0, Ev.Term.subst(Ev.Term.shift(p0, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p0, b), pick_inst.at(p1, b))
-    case Bk.Term.All{+p0, +p1, +p2}:
-      Cg.All(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+1n+b), Con{Bk.Term.Var{0n}, Nil{}}, 1n+b), pick_inst.at(p1, b), pick_inst.at(p2, 1n+b))
-    case Bk.Term.Lam{+p0, +p1}:
-      Cg.Lam(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+1n+b), Con{Bk.Term.Var{0n}, Nil{}}, 1n+b), pick_inst.at(p1, 1n+b))
-    case Bk.Term.App{+p0, +p1, +p2}:
-      Cg.App(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p1, b), pick_inst.at(p2, b))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
-      Cg.Sig(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+1n+b), Con{Bk.Term.Var{0n}, Nil{}}, 1n+b), pick_inst.at(p1, b), pick_inst.at(p2, 1n+b))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
-      Cg.Tup(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p1, b), pick_inst.at(p2, b))
-    case Bk.Term.Prj{+p0}:
-      Cg.Prj(p0, Ev.Term.subst(Ev.Term.shift(p0, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p0, b))
-    case Bk.Term.Enu{+p0}:
-      {==}
-    case Bk.Term.Lab{+p0}:
-      {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
-      Cg.Mat(p0, p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p1, b), pick_inst.at(p2, b))
-    case Bk.Term.Efq{}:
-      {==}
-    case Bk.Term.Eql{+p0, +p1, +p2}:
-      Cg.Eql(p0, Ev.Term.subst(Ev.Term.shift(p0, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p0, b), pick_inst.at(p1, b), pick_inst.at(p2, b))
-    case Bk.Term.Rfl{}:
-      {==}
-    case Bk.Term.Rwt{+p0, +p1, +p2}:
-      Cg.Rwt(p0, Ev.Term.subst(Ev.Term.shift(p0, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), p1, Ev.Term.subst(Ev.Term.shift(p1, 1n, 1n+2n+b), Con{Bk.Term.Var{0n}, Nil{}}, 2n+b), p2, Ev.Term.subst(Ev.Term.shift(p2, 1n, 1n+b), Con{Bk.Term.Var{0n}, Nil{}}, b), pick_inst.at(p0, b), pick_inst.at(p1, 2n+b), pick_inst.at(p2, b))
-
 # the shift of an instance is the instance of the shifts (Lean: ren_inst)
 def shift_inst(+f: Bk.Term, +v: Bk.Term, +d: Nat, +c: Nat) -> {Ev.Term.shift(Ev.Term.inst(f, v), d, c) == Ev.Term.inst(Ev.Term.shift(f, d, 1n+c), Ev.Term.shift(v, d, c)) : Bk.Term}:
   shift_inst.at(f, v, 0n, d, c)
@@ -747,11 +689,6 @@ def shift_inst(+f: Bk.Term, +v: Bk.Term, +d: Nat, +c: Nat) -> {Ev.Term.shift(Ev.
 # the substitution of an instance is the instance of the substitutions (Lean: inst_sub)
 def inst_subst(+f: Bk.Term, +x: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat) -> {Ev.Term.subst(Ev.Term.inst(f, x), e, d) == Ev.Term.inst(Ev.Term.subst(f, e, 1n+d), Ev.Term.subst(x, e, d)) : Bk.Term}:
   inst_subst.at(f, x, 0n, e, d)
-
-# a term with room made for a new variable 0 under its first binder, and that variable put in,
-# is the term (Lean: pick_inst, at the variable 0)
-def pick_inst(+t: Bk.Term) -> {t == Ev.Term.inst(Ev.Term.shift(t, 1n, 1n), Bk.Term.Var{0n}) : Bk.Term}:
-  pick_inst.at(t, 0n)
 
 # a closed term is its own substitution (Lean: Closed)
 def closed_any(+t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +h: {Th.Term.is_closed(t, 0n) == True{} : Bool}) -> {t == Ev.Term.subst(t, e, d) : Bk.Term}:

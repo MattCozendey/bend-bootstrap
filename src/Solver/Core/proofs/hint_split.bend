@@ -52,7 +52,7 @@ def one_head(h: Bool, -plain: Bool, +k: Fi.Name(), +Q: Bk.Term, +v: Bk.Term, +u:
     case True{}:
       Tuple{{==}, Tuple{{==}, Tuple{Hd.BodyOf.head{{==}}, ih}}}
     case False{}:
-      K.ff(Hd.Heads(Con{Sl.Def.headed(False{}, plain, k, Q, v, o), x}, Con{Bk.Def{k, Q, u, o}, y}), eh)
+      K.ff(Hd.Heads(Con{Sl.Def.headed(h, plain, k, Q, v, o), x}, Con{Bk.Def{k, Q, u, o}, y}), eh)
 
 def one_same(h: Bool, -plain: Bool, +k: Fi.Name(), +Q: Bk.Term, +v: Bk.Term, +u: Bk.Term, +o: Bool, -x: Fi.Defs(), -y: Fi.Defs(), e: {v == u : Bk.Term}, ih: Hd.Heads(x, y)) -> Hd.Heads(Con{Sl.Def.headed(h, plain, k, Q, v, o), x}, Con{Bk.Def{k, Q, u, o}, y}):
   match h:
@@ -84,7 +84,7 @@ def put_if(b: Bool, +left: Fi.Names(), +c: Fi.Names(), +w: Fi.World(), +plain: B
   match b d:
     case True{} Bk.Def{+k, +Q, +v, +o}:
       +hl = hl
-      one(Th.Names.has(c, k), True{}, left, c, w, plain, k, Q, v, v, o, x, y, {==}, hl, e => {==}, ih)
+      one(Th.Names.has(c, k), b, left, c, w, plain, k, Q, v, v, o, x, y, {==}, hl, e => {==}, ih)
     case False{} _:
       ih
 
@@ -120,7 +120,7 @@ def left_has_if(b: Bool, c: Bool, +j: Fi.Name(), +k: Fi.Name(), +rest: Fi.Names(
     case True{} True{}:
       K.ft(Has(kept, k), hc({==}))
     case True{} False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(kept, k)) == True{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Bool.or(_, Th.Names.has(kept, k)) == b : Bool}
       {==}
     case False{} True{}:
       go(h)
@@ -135,7 +135,7 @@ def not_same(-hs: Fi.Names(), +j: Fi.Name(), +k: Fi.Name(), +hk: Not(hs, k), e: 
 def left_has(open: Fi.Names(), +hs: Fi.Names(), +k: Fi.Name(), +hk: Not(hs, k), h: Has(open, k)) -> Has(V.Names.left(open, hs), k):
   match open:
     case Nil{}:
-      K.ff(Has(Nil{}, k), h)
+      K.ff(Has(open, k), h)
     case Con{+j, +rest}:
       left_has_if(Sd.Name.is_eq(j, k), Th.Names.has(hs, j), j, k, rest, {==}, h, e => not_same(hs, j, k, hk, e), V.Names.left(rest, hs), x => left_has(rest, hs, k, hk, x))
 
@@ -174,7 +174,7 @@ def fact_one(h: Bool, a: Bool, b: Bool, +S: Fi.Defs(), +i: Nat, el: {h == False{
     case False{} False{} True{}:
       La.found_fact(S, i, y)
     case False{} False{} False{}:
-      K.ff(Pr.Fact(False{}, S, i), el({==}, {==}))
+      K.ff(Pr.Fact(h, S, i), el({==}, {==}))
 
 def left_two(+ns: Fi.Names(), +hs: Fi.Names(), +old: Fi.Names(), +k: Fi.Name(), hk: Has(ns, k), +hh: Not(hs, k), +ho: Not(old, k)) -> Has(V.Names.left(V.Names.left(ns, hs), old), k):
   left_has(V.Names.left(ns, hs), old, k, ho, left_has(ns, hs, k, hh, hk))

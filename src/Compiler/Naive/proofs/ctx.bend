@@ -108,21 +108,21 @@ def st.tupa(q: Bk.Quan, +ds: List<&2, Bk.Def>, +a: Bk.Term, -b: Bk.Term, -b2: Bk
   {El.Eval.step.tup(q, a, b, El.Quan.live(q), El.Eval.step(ds, a), El.Eval.vals(ds, a, False{}), sb) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}:
   match q:
     case Bk.Quan.Q0{}:
-      %Equal.sym(Maybe<Bk.Term>, sb, Some{b2}, eb) : {El.Eval.step.tup_b(Bk.Quan.Q0{}, a, _) == Some{Bk.Term.Tup{Bk.Quan.Q0{}, a, b2}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sb, Some{b2}, eb) : {El.Eval.step.tup_b(q, a, _) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q1{}:
-      %Equal.sym(Maybe<Bk.Term>, sb, Some{b2}, eb) : {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, El.Eval.step(ds, a), El.Eval.vals(ds, a, False{}), _) == Some{Bk.Term.Tup{Bk.Quan.Q1{}, a, b2}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sb, Some{b2}, eb) : {El.Eval.step.tup(q, a, b, True{}, El.Eval.step(ds, a), El.Eval.vals(ds, a, False{}), _) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, a), None{}, E.vl.none(ds, a, ha)) :
-        {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, _, El.Eval.vals(ds, a, False{}), Some{b2}) == Some{Bk.Term.Tup{Bk.Quan.Q1{}, a, b2}} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, _, El.Eval.vals(ds, a, False{}), Some{b2}) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       %Equal.sym(Bool, El.Eval.vals(ds, a, False{}), True{}, ha) :
-        {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, None{}, _, Some{b2}) == Some{Bk.Term.Tup{Bk.Quan.Q1{}, a, b2}} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, None{}, _, Some{b2}) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q2{}:
-      %Equal.sym(Maybe<Bk.Term>, sb, Some{b2}, eb) : {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, El.Eval.step(ds, a), El.Eval.vals(ds, a, False{}), _) == Some{Bk.Term.Tup{Bk.Quan.Q2{}, a, b2}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sb, Some{b2}, eb) : {El.Eval.step.tup(q, a, b, True{}, El.Eval.step(ds, a), El.Eval.vals(ds, a, False{}), _) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, a), None{}, E.vl.none(ds, a, ha)) :
-        {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, _, El.Eval.vals(ds, a, False{}), Some{b2}) == Some{Bk.Term.Tup{Bk.Quan.Q2{}, a, b2}} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, _, El.Eval.vals(ds, a, False{}), Some{b2}) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       %Equal.sym(Bool, El.Eval.vals(ds, a, False{}), True{}, ha) :
-        {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, None{}, _, Some{b2}) == Some{Bk.Term.Tup{Bk.Quan.Q2{}, a, b2}} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, None{}, _, Some{b2}) == Some{Bk.Term.Tup{q, a, b2}} : Maybe<Bk.Term>}
       {==}
 
 def st.tupb(q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -a2: Bk.Term, -sa: Maybe<Bk.Term>, -va: Bool, -sb: Maybe<Bk.Term>,
@@ -130,12 +130,12 @@ def st.tupb(q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -a2: Bk.Term, -sa: Maybe<Bk.Te
   {El.Eval.step.tup(q, a, b, El.Quan.live(q), sa, va, sb) == Some{Bk.Term.Tup{q, a2, b}} : Maybe<Bk.Term>}:
   match q:
     case Bk.Quan.Q0{}:
-      K.ff({El.Eval.step.tup(Bk.Quan.Q0{}, a, b, False{}, sa, va, sb) == Some{Bk.Term.Tup{Bk.Quan.Q0{}, a2, b}} : Maybe<Bk.Term>}, hl)
+      K.ff({El.Eval.step.tup(q, a, b, False{}, sa, va, sb) == Some{Bk.Term.Tup{q, a2, b}} : Maybe<Bk.Term>}, hl)
     case Bk.Quan.Q1{}:
-      %Equal.sym(Maybe<Bk.Term>, sa, Some{a2}, ea) : {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, _, va, sb) == Some{Bk.Term.Tup{Bk.Quan.Q1{}, a2, b}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sa, Some{a2}, ea) : {El.Eval.step.tup(q, a, b, True{}, _, va, sb) == Some{Bk.Term.Tup{q, a2, b}} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q2{}:
-      %Equal.sym(Maybe<Bk.Term>, sa, Some{a2}, ea) : {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, _, va, sb) == Some{Bk.Term.Tup{Bk.Quan.Q2{}, a2, b}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sa, Some{a2}, ea) : {El.Eval.step.tup(q, a, b, True{}, _, va, sb) == Some{Bk.Term.Tup{q, a2, b}} : Maybe<Bk.Term>}
       {==}
 
 def st.let(q: Bk.Quan, -v: Bk.Term, -f: Bk.Term, -v2: Bk.Term, -sv: Maybe<Bk.Term>, -vv: Bool, -ft: Bool,
@@ -143,12 +143,12 @@ def st.let(q: Bk.Quan, -v: Bk.Term, -f: Bk.Term, -v2: Bk.Term, -sv: Maybe<Bk.Ter
   {El.Eval.step.let(q, v, f, El.Quan.live(q), sv, vv, ft) == Some{Bk.Term.Let{q, v2, f}} : Maybe<Bk.Term>}:
   match q:
     case Bk.Quan.Q0{}:
-      K.ff({El.Eval.step.let(Bk.Quan.Q0{}, v, f, False{}, sv, vv, ft) == Some{Bk.Term.Let{Bk.Quan.Q0{}, v2, f}} : Maybe<Bk.Term>}, hl)
+      K.ff({El.Eval.step.let(q, v, f, False{}, sv, vv, ft) == Some{Bk.Term.Let{q, v2, f}} : Maybe<Bk.Term>}, hl)
     case Bk.Quan.Q1{}:
-      %Equal.sym(Maybe<Bk.Term>, sv, Some{v2}, ev) : {El.Eval.step.let(Bk.Quan.Q1{}, v, f, True{}, _, vv, ft) == Some{Bk.Term.Let{Bk.Quan.Q1{}, v2, f}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sv, Some{v2}, ev) : {El.Eval.step.let(q, v, f, True{}, _, vv, ft) == Some{Bk.Term.Let{q, v2, f}} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q2{}:
-      %Equal.sym(Maybe<Bk.Term>, sv, Some{v2}, ev) : {El.Eval.step.let(Bk.Quan.Q2{}, v, f, True{}, _, vv, ft) == Some{Bk.Term.Let{Bk.Quan.Q2{}, v2, f}} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sv, Some{v2}, ev) : {El.Eval.step.let(q, v, f, True{}, _, vv, ft) == Some{Bk.Term.Let{q, v2, f}} : Maybe<Bk.Term>}
       {==}
 
 def arg.step(q: Bk.Quan, -x: Bk.Term, -t: Bk.Term, -u: Bk.Term, -ds: List<&2, Bk.Def>, e: {El.Eval.step(ds, t) == Some{u} : Maybe<Bk.Term>}) ->
@@ -218,21 +218,21 @@ def no.tupa(q: Bk.Quan, +ds: List<&2, Bk.Def>, +a: Bk.Term, -b: Bk.Term, +ha: Lv
   {El.Eval.step.tup(q, a, b, El.Quan.live(q), El.Eval.step(ds, a), El.Eval.vals(ds, a, False{}), El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}:
   match q:
     case Bk.Quan.Q0{}:
-      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, b), None{}, eb) : {El.Eval.step.tup_b(Bk.Quan.Q0{}, a, _) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, b), None{}, eb) : {El.Eval.step.tup_b(q, a, _) == None{} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q1{}:
       %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, a), None{}, E.vl.none(ds, a, ha)) :
-        {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, _, El.Eval.vals(ds, a, False{}), El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, _, El.Eval.vals(ds, a, False{}), El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
       %Equal.sym(Bool, El.Eval.vals(ds, a, False{}), True{}, ha) :
-        {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, None{}, _, El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
-      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, b), None{}, eb) : {El.Eval.step.tup_b(Bk.Quan.Q1{}, a, _) == None{} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, None{}, _, El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, b), None{}, eb) : {El.Eval.step.tup_b(q, a, _) == None{} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q2{}:
       %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, a), None{}, E.vl.none(ds, a, ha)) :
-        {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, _, El.Eval.vals(ds, a, False{}), El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, _, El.Eval.vals(ds, a, False{}), El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
       %Equal.sym(Bool, El.Eval.vals(ds, a, False{}), True{}, ha) :
-        {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, None{}, _, El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
-      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, b), None{}, eb) : {El.Eval.step.tup_b(Bk.Quan.Q2{}, a, _) == None{} : Maybe<Bk.Term>}
+        {El.Eval.step.tup(q, a, b, True{}, None{}, _, El.Eval.step(ds, b)) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, b), None{}, eb) : {El.Eval.step.tup_b(q, a, _) == None{} : Maybe<Bk.Term>}
       {==}
 
 def no.tupb(q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -sa: Maybe<Bk.Term>, -va: Bool, -sb: Maybe<Bk.Term>, -vb: Bool,
@@ -240,18 +240,18 @@ def no.tupb(q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -sa: Maybe<Bk.Term>, -va: Bool
   K.P2({El.Eval.step.tup(q, a, b, El.Quan.live(q), sa, va, sb) == None{} : Maybe<Bk.Term>}, {Bool.and(Bool.or(Bool.not(El.Quan.live(q)), va), vb) == False{} : Bool}):
   match q:
     case Bk.Quan.Q0{}:
-      K.ff(K.P2({El.Eval.step.tup(Bk.Quan.Q0{}, a, b, False{}, sa, va, sb) == None{} : Maybe<Bk.Term>}, {vb == False{} : Bool}), hl)
+      K.ff(K.P2({El.Eval.step.tup(q, a, b, False{}, sa, va, sb) == None{} : Maybe<Bk.Term>}, {vb == False{} : Bool}), hl)
     case Bk.Quan.Q1{}:
-      ((%Equal.sym(Maybe<Bk.Term>, sa, None{}, ea) : {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, _, va, sb) == None{} : Maybe<Bk.Term>};
-        (%Equal.sym(Bool, va, False{}, ha) : {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, None{}, _, sb) == None{} : Maybe<Bk.Term>}; {==}
-          : {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, None{}, va, sb) == None{} : Maybe<Bk.Term>})
-        : {El.Eval.step.tup(Bk.Quan.Q1{}, a, b, True{}, sa, va, sb) == None{} : Maybe<Bk.Term>}),
+      ((%Equal.sym(Maybe<Bk.Term>, sa, None{}, ea) : {El.Eval.step.tup(q, a, b, True{}, _, va, sb) == None{} : Maybe<Bk.Term>};
+        (%Equal.sym(Bool, va, False{}, ha) : {El.Eval.step.tup(q, a, b, True{}, None{}, _, sb) == None{} : Maybe<Bk.Term>}; {==}
+          : {El.Eval.step.tup(q, a, b, True{}, None{}, va, sb) == None{} : Maybe<Bk.Term>})
+        : {El.Eval.step.tup(q, a, b, True{}, sa, va, sb) == None{} : Maybe<Bk.Term>}),
        (%Equal.sym(Bool, va, False{}, ha) : {Bool.and(_, vb) == False{} : Bool}; {==} : {Bool.and(va, vb) == False{} : Bool}))
     case Bk.Quan.Q2{}:
-      ((%Equal.sym(Maybe<Bk.Term>, sa, None{}, ea) : {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, _, va, sb) == None{} : Maybe<Bk.Term>};
-        (%Equal.sym(Bool, va, False{}, ha) : {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, None{}, _, sb) == None{} : Maybe<Bk.Term>}; {==}
-          : {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, None{}, va, sb) == None{} : Maybe<Bk.Term>})
-        : {El.Eval.step.tup(Bk.Quan.Q2{}, a, b, True{}, sa, va, sb) == None{} : Maybe<Bk.Term>}),
+      ((%Equal.sym(Maybe<Bk.Term>, sa, None{}, ea) : {El.Eval.step.tup(q, a, b, True{}, _, va, sb) == None{} : Maybe<Bk.Term>};
+        (%Equal.sym(Bool, va, False{}, ha) : {El.Eval.step.tup(q, a, b, True{}, None{}, _, sb) == None{} : Maybe<Bk.Term>}; {==}
+          : {El.Eval.step.tup(q, a, b, True{}, None{}, va, sb) == None{} : Maybe<Bk.Term>})
+        : {El.Eval.step.tup(q, a, b, True{}, sa, va, sb) == None{} : Maybe<Bk.Term>}),
        (%Equal.sym(Bool, va, False{}, ha) : {Bool.and(_, vb) == False{} : Bool}; {==} : {Bool.and(va, vb) == False{} : Bool}))
 
 def no.let(q: Bk.Quan, -v: Bk.Term, -f: Bk.Term, -sv: Maybe<Bk.Term>, -vv: Bool, -ft: Bool,
@@ -259,20 +259,20 @@ def no.let(q: Bk.Quan, -v: Bk.Term, -f: Bk.Term, -sv: Maybe<Bk.Term>, -vv: Bool,
   {El.Eval.step.let(q, v, f, El.Quan.live(q), sv, vv, ft) == None{} : Maybe<Bk.Term>}:
   match q:
     case Bk.Quan.Q0{}:
-      K.ff({El.Eval.step.let(Bk.Quan.Q0{}, v, f, False{}, sv, vv, ft) == None{} : Maybe<Bk.Term>}, hl)
+      K.ff({El.Eval.step.let(q, v, f, False{}, sv, vv, ft) == None{} : Maybe<Bk.Term>}, hl)
     case Bk.Quan.Q1{}:
-      %Equal.sym(Maybe<Bk.Term>, sv, None{}, ev) : {El.Eval.step.let(Bk.Quan.Q1{}, v, f, True{}, _, vv, ft) == None{} : Maybe<Bk.Term>}
-      %Equal.sym(Bool, vv, False{}, hv) : {El.Eval.step.let(Bk.Quan.Q1{}, v, f, True{}, None{}, _, ft) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sv, None{}, ev) : {El.Eval.step.let(q, v, f, True{}, _, vv, ft) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Bool, vv, False{}, hv) : {El.Eval.step.let(q, v, f, True{}, None{}, _, ft) == None{} : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q2{}:
-      %Equal.sym(Maybe<Bk.Term>, sv, None{}, ev) : {El.Eval.step.let(Bk.Quan.Q2{}, v, f, True{}, _, vv, ft) == None{} : Maybe<Bk.Term>}
-      %Equal.sym(Bool, vv, False{}, hv) : {El.Eval.step.let(Bk.Quan.Q2{}, v, f, True{}, None{}, _, ft) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sv, None{}, ev) : {El.Eval.step.let(q, v, f, True{}, _, vv, ft) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Bool, vv, False{}, hv) : {El.Eval.step.let(q, v, f, True{}, None{}, _, ft) == None{} : Maybe<Bk.Term>}
       {==}
 
 def f.of(b: Bool, h: @e: {b == True{} : Bool} -> {False{} == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h({==}))
+      K.ff({b == False{} : Bool}, h({==}))
     case False{}:
       {==}
 
@@ -391,7 +391,7 @@ def run.add(a: Nat, +b: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>) ->
     case 0n r0:
       {==}
     case 1n+m None{}:
-      Equal.sym(Maybe<Bk.Term>, El.Eval.run(b, ds, None{}), None{}, run.none(b, ds))
+      Equal.sym(Maybe<Bk.Term>, El.Eval.run(b, ds, r), r, run.none(b, ds))
     case 1n+m Some{+t}:
       run.add(m, b, ds, El.Eval.step(ds, t))
 
@@ -400,7 +400,7 @@ def pm(cs: List<&2, C>, r: Maybe<Bk.Term>) -> Maybe<Bk.Term>:
     case Some{t}:
       Some{plugs(cs, t)}
     case None{}:
-      None{}
+      r
 
 def pm.step(r: Maybe<Bk.Term>, +m: Nat, +cs: List<&2, C>, +ds: List<&2, Bk.Def>, +t: Bk.Term, -u: Bk.Term, h: CsOk(cs, ds),
   er: {El.Eval.step(ds, t) == r : Maybe<Bk.Term>}, e: {El.Eval.run(m, ds, r) == Some{u} : Maybe<Bk.Term>}) ->
@@ -409,7 +409,7 @@ def pm.step(r: Maybe<Bk.Term>, +m: Nat, +cs: List<&2, C>, +ds: List<&2, Bk.Def>,
     case Some{+v}:
       plugs.step(cs, ds, t, v, h, er)
     case None{}:
-      tm.no({El.Eval.step(ds, plugs(cs, t)) == None{} : Maybe<Bk.Term>}, u, (%run.none(m, ds) : {_ == Some{u} : Maybe<Bk.Term>}; e : {None{} == Some{u} : Maybe<Bk.Term>}))
+      tm.no({El.Eval.step(ds, plugs(cs, t)) == r : Maybe<Bk.Term>}, u, (%run.none(m, ds) : {_ == Some{u} : Maybe<Bk.Term>}; e : {r == Some{u} : Maybe<Bk.Term>}))
 
 def lift(j: Nat, +ds: List<&2, Bk.Def>, +cs: List<&2, C>, r: Maybe<Bk.Term>, -u: Bk.Term, +h: CsOk(cs, ds), +e: {El.Eval.run(j, ds, r) == Some{u} : Maybe<Bk.Term>}) ->
   {El.Eval.run(j, ds, pm(cs, r)) == Some{plugs(cs, u)} : Maybe<Bk.Term>}:
@@ -418,7 +418,7 @@ def lift(j: Nat, +ds: List<&2, Bk.Def>, +cs: List<&2, C>, r: Maybe<Bk.Term>, -u:
       %Equal.sym(Maybe<Bk.Term>, r0, Some{u}, e) : {pm(cs, _) == Some{plugs(cs, u)} : Maybe<Bk.Term>}
       {==}
     case 1n+m None{}:
-      tm.no({None{} == Some{plugs(cs, u)} : Maybe<Bk.Term>}, u, e)
+      tm.no({r == Some{plugs(cs, u)} : Maybe<Bk.Term>}, u, e)
     case 1n++m Some{+t}:
       %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, plugs(cs, t)), pm(cs, El.Eval.step(ds, t)), pm.step(El.Eval.step(ds, t), m, cs, ds, t, u, h, {==}, e)) :
         {El.Eval.run(m, ds, _) == Some{plugs(cs, u)} : Maybe<Bk.Term>}
@@ -468,8 +468,8 @@ def pg.arith(-w: Nat, -x: Nat, +y: Nat, +d: Nat, +d2: Nat, g: {w == 1n+Nat.add(d
 
 def pg.trans.e(-ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -x: Nat, -v: Bk.Term, +y: Nat, +d: Nat, g: {w == 1n+Nat.add(d, x) : Nat}, q: Pg<ds, t, x, v, y>) -> Pg<ds, t, w, v, y>:
   match q:
-    case Pg.steps{k, e}:
-      Pg.steps{k, e}
+    case Pg.steps{_, _}:
+      q
     case Pg.same{e, +d2, g2}:
       Pg.same{e, Nat.add(d, 1n+d2), pg.arith(w, x, y, d, d2, g, g2)}
 

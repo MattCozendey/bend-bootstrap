@@ -122,37 +122,37 @@ def fine.good(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Good(w):
     case Nt.Wd.u32{_}:
       ({==}, {==})
     case Nt.Wd.arr{+a, +s, +k, +uw1696}:
-      Ash.arr.no(Good(Nt.Wd.arr{a, s, k, uw1696}), Nt.Nat.fits8(a), h)
-    case Nt.Wd.ptr{+t, True{}, +a, +uw1697}:
-      K.ft(Good(Nt.Wd.ptr{t, True{}, a, uw1697}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.ptr{+t, False{}, +a, +uw1698}:
-      K.ft(Good(Nt.Wd.ptr{t, False{}, a, uw1698}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.odd{+k}:
-      K.ft(Good(Nt.Wd.odd{k}), Equal.sym(Bool, False{}, True{}, h))
+      Ash.arr.no(Good(w), Nt.Nat.fits8(a), h)
+    case Nt.Wd.ptr{_, True{}, _, _}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.ptr{_, False{}, _, _}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.odd{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.opq{}:
-      K.ft(Good(Nt.Wd.opq{}), Equal.sym(Bool, False{}, True{}, h))
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.nil{}:
-      K.ft(Good(Nt.Wd.nil{}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.fun{+f}:
-      K.ft(Good(Nt.Wd.fun{f}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.exp{+f}:
-      K.ft(Good(Nt.Wd.exp{f}), Equal.sym(Bool, False{}, True{}, h))
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.fun{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.exp{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.none{}:
-      K.ft(Good(Nt.Wd.none{}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.hdr{+n, +f}:
-      K.ft(Good(Nt.Wd.hdr{n, f}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.fwd{+a}:
-      K.ft(Good(Nt.Wd.fwd{a}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.adr{+a}:
-      K.ft(Good(Nt.Wd.adr{a}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.num{+n}:
-      K.ft(Good(Nt.Wd.num{n}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.flat{+ws, +p}:
-      K.ft(Good(Nt.Wd.flat{ws, p}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.slot{+a, +n}:
-      K.ft(Good(Nt.Wd.slot{a, n}), Equal.sym(Bool, False{}, True{}, h))
-    case Nt.Wd.raw{+bs}:
-      K.ft(Good(Nt.Wd.raw{bs}), Equal.sym(Bool, False{}, True{}, h))
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.hdr{_, _}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.fwd{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.adr{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.num{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.flat{_, _}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.slot{_, _}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
+    case Nt.Wd.raw{_}:
+      K.ft(Good(w), Equal.sym(Bool, False{}, True{}, h))
 
 def and.yes(-a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {(a && b) == True{} : Bool}:
   %Equal.sym(Bool, a, True{}, h) : {(_ && b) == True{} : Bool}
@@ -294,7 +294,7 @@ def cell.made(+u: List<&2, Word(8n)>, +w: List<&2, Nt.Wd>, +r: Nat, +h: Nat, +m:
 
 def blk.fine(x: A.Blk, +t: A.Sh, +b: Nat, +ws: List<&2, Nt.Wd>, +a: Nat, +ea: List<&2, A.Row()>, +end: Nat, h: Al.Block.is(x, b, ws, end), sh: {A.Blk.sh(x) == t : A.Sh}, at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> Sp.And(A.Sh.fine(t), A.Els.fine(A.Sh.r(t), ea)):
   match x h:
-    case A.Blk{+u, +k, +es, +us} Tuple{Tuple{Tuple{Tuple{ft, _}, Tuple{fe, fu}}, _}, _}:
+    case A.Blk{+u, _, +es, +us} Tuple{Tuple{Tuple{Tuple{ft, _}, Tuple{fe, fu}}, _}, _}:
       %sh : Sp.And(A.Sh.fine(_), A.Els.fine(A.Sh.r(_), ea))
       (ft, Ae.vers.fine(A.Sh.r(u), us, es, 2n+b, a, ea, fe, fu, at))
     case A.Gap{_} _:
@@ -359,9 +359,9 @@ def read.one(+q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +z: Nat, +w: Nt.
   Read.does(q, A.Sh{k, r, False{}}, b, z, w, i, a, v, s, fs):
   match v s at:
     case Nil{} +s0 _:
-      K.zero.succ(Read.does(q, A.Sh{k, r, False{}}, b, z, w, i, a, Nil{}, s0, fs), 0n, Equal.trans(Nat, 0n, r, 1n, len, Equal.sym(Nat, 1n, r, e)))
+      K.zero.succ(Read.does(q, A.Sh{k, r, False{}}, b, z, w, i, a, v, s0, fs), 0n, Equal.trans(Nat, 0n, r, 1n, len, Equal.sym(Nat, 1n, r, e)))
     case Con{+x, _} Nt.State{+m, +gs, +pages, +max, +oks} Tuple{Tuple{has, _}, hi}:
-      +s1 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +f = Nt.State.flat(s1)
       (Nt.Res.ret{x, s1}, (Inr{({==}, (x, (Ao.fetch(s1, f, Some{Nt.Wd.adr{z}}, z, x, {==}, {==}, (%Equal.sym(Nat, 1n, r, e) : Sp.Le(Nat.add(_, z), A.Flat.end(f)); hi), has), (x, ({==}, {==})))))}, {==}))
 
@@ -370,7 +370,7 @@ def read.row(+q: Nat, +k: List<&2, Word(8n)>, +r: Nat, +b: Nat, +z: Nat, +w: Nt.
   match s sh fine room at:
     case Nt.State{+m, +gs, +pages, +max, +oks} Tuple{+one, +most} Tuple{+len, fv} Tuple{+cm, Tuple{+h, Tuple{+rest, Tuple{+eg, Tuple{+lo, +ro}}}}} Tuple{in, +hi}:
       %Equal.sym(List<&2, Nt.Wd>, gs, Con{Nt.Wd.adr{h}, rest}, eg) : Read.does(q, A.Sh{k, r, True{}}, b, z, w, i, a, v, Nt.State{m, _, pages, max, oks}, fs)
-      +f = Nt.State.flat(Nt.State{m, gs, pages, max, oks})
+      +f = Nt.State.flat(s)
       +n = List.length(&2, Nt.Wd, v)
       +t = {Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, b, False{}} : Nt.Wd}
       +w2 = {Nt.Wd.ptr{Nt.Cell.ctor{k, r}, True{}, h, True{}} : Nt.Wd}
@@ -389,14 +389,14 @@ def read.does(+q: Nat, t: A.Sh, +b: Nat, +z: Nat, +w: Nt.Wd, +i: Nat, +a: Nat, +
     case A.Sh{+k, +r, True{}}:
       read.row(q, k, r, b, z, w, i, a, v, s, fs, found, c, sh.row(k, r, sh), fine, room, steps, at)
     case A.Sh{+k, +r, False{}}:
-      read.one(q, k, r, b, z, w, i, a, v, s, fs, Equal.cong(A.Sh, Nat, x => A.Sh.r(x), A.Sh.one(), A.Sh{k, r, False{}}, Equal.sym(A.Sh, A.Sh{k, r, False{}}, A.Sh.one(), sh.one(k, r, sh))), K.p2.fst({List.length(&2, Nt.Wd, v) == r : Nat}, A.Row.fine(v), fine), at)
+      read.one(q, k, r, b, z, w, i, a, v, s, fs, Equal.cong(A.Sh, Nat, x => A.Sh.r(x), A.Sh.one(), t, Equal.sym(A.Sh, t, A.Sh.one(), sh.one(k, r, sh))), K.p2.fst({List.length(&2, Nt.Wd, v) == r : Nat}, A.Row.fine(v), fine), at)
 
 def get.goes(+q: Nat, +a: Nat, +o: Nat, +k0: Nat, +ou: Bool, +i: Nat, +t: A.Sh, +b: Nat, +z: Nat, s: Nt.State, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Sl.Rt.array.get()}) == Some{Rt.Fun.array.get()} : Maybe<&2, Nt.Fun>}, +fa: {Nt.Nat.fits(a) == True{} : Bool}, +fo: {Nt.Nat.fits(o) == True{} : Bool}, +fi: {Nt.Nat.fits(Nat.add(i, o)) == True{} : Bool},
   +in: Ao.In(Nt.State.flat(s), a), +has: A.Is(Nt.Flat.ws(Nt.State.flat(s)), a, A.Sh.wd(t, b)), +find: {Ag.Find.run(q, a, t, b, Nat.add(i, o), s, fs) == Nt.Res.ret{Nt.Wd.adr{z}, s} : Nt.Res},
   h: D.Does(Rt.Shape.read(Rt.L(3n), Rt.L(4n), 5n), q, [Nt.Wd.arr{a, o, k0, ou}, Nt.Wd.num{i}, Nt.Wd.adr{a}, A.Sh.wd(t, b), Nt.Wd.adr{z}], s, fs, u)) -> {Get.run(1n+q, Nt.Wd.arr{a, o, k0, ou}, i, s, fs) == u : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      +s1 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +w = {Nt.Wd.arr{a, o, k0, ou} : Nt.Wd}
       +tw = A.Sh.wd(t, b)
       +j = {Nt.Exp.op.run(Nt.Op.add{}, Nt.Op.run(Nt.Op.from{}, w, Nt.Wd.none{}), Some{Nt.Wd.num{i}}) : Maybe<&2, Nt.Wd>}

@@ -54,7 +54,7 @@ def none.ends(+p: Nat, +ls: List<&2, Nt.Wd>, +j: Nat, +v: Nt.Wd, +d: Nt.Ins, t: 
   {Nt.Ins.run(1n+p, Rt.If1(Nt.Test.none{}, Rt.L(j), Rt.Ret(v), d), ls, t, fs) == Nt.Res.ret{v, t} : Nt.Res}:
   match t:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      St.if.yes(p, Nt.Test.none{}, Rt.L(j), Sl.Exp.any(), Rt.Ret(v), d, ls, Nt.State{m, gs, pages, max, oks}, fs, test.get(Nt.Test.none{}, Nt.Wds.get(ls, j), Nt.Wd.none{}, True{}, at, {==}))
+      St.if.yes(p, Nt.Test.none{}, Rt.L(j), Sl.Exp.any(), Rt.Ret(v), d, ls, t, fs, test.get(Nt.Test.none{}, Nt.Wds.get(ls, j), Nt.Wd.none{}, True{}, at, {==}))
 
 def adr.goes(+p: Nat, +ls: List<&2, Nt.Wd>, +j: Nat, +v: Nt.Wd, +d: Nt.Ins, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +a: Nat, +at: {Nt.Wds.get(ls, j) == Some{Nt.Wd.adr{a}} : Maybe<&2, Nt.Wd>}) ->
   {Nt.Ins.run(1n+p, Rt.If1(Nt.Test.none{}, Rt.L(j), Rt.Ret(v), d), ls, Hp.State.of(m, r, g), fs) == Nt.Ins.run(1n+p, d, ls, Hp.State.of(m, r, g), fs) : Nt.Res}:

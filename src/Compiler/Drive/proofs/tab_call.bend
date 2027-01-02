@@ -35,26 +35,26 @@ def syms.snoc(e: List<&2, Dr.Sym>, +s: Dr.Sym, +kd: List<&2, Cd.Def>, +p: D.Rho(
 def cost.snoc(xs: Cd.Val, +v: Cd.Val) -> W.Le(W.cost(Cd.Val.snoc(xs, v)), Nat.add(W.one(v), W.cost(xs))):
   match xs:
     case Cd.Val.con{+a, +b}:
-      %Equal.sym(Nat, W.cost(Cd.Val.con{a, Cd.Val.snoc(b, v)}), Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), W.entry.add(a, W.own(a), W.cost(Cd.Val.snoc(b, v)))) : W.Le(_, Nat.add(W.one(v), W.cost(Cd.Val.con{a, b})))
-      %Equal.sym(Nat, W.cost(Cd.Val.con{a, b}), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))) : W.Le(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(v), _))
+      %Equal.sym(Nat, W.cost(Cd.Val.con{a, Cd.Val.snoc(b, v)}), Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), W.entry.add(a, W.own(a), W.cost(Cd.Val.snoc(b, v)))) : W.Le(_, Nat.add(W.one(v), W.cost(xs)))
+      %Equal.sym(Nat, W.cost(xs), Nat.add(W.one(a), W.cost(b)), W.entry.add(a, W.own(a), W.cost(b))) : W.Le(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(v), _))
       W.le.to(Nat.add(W.one(a), W.cost(Cd.Val.snoc(b, v))), Nat.add(W.one(a), Nat.add(W.one(v), W.cost(b))), Nat.add(W.one(v), Nat.add(W.one(a), W.cost(b))),
         W.le.add(W.one(a), W.one(a), W.cost(Cd.Val.snoc(b, v)), Nat.add(W.one(v), W.cost(b)), W.le.refl(W.one(a)), cost.snoc(b, v)), W.add.swap(W.one(a), W.one(v), W.cost(b)))
     case Cd.Val.nil{}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.nil{})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.nil{}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.nil{}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.lab{+k}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.lab{k})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.lab{k}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.lab{k}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.rfl{}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.rfl{})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.rfl{}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.rfl{}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.opq{}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.opq{})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.opq{}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.opq{}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.tup{+q, +a, +b}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.tup{q, a, b})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.tup{q, a, b}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.tup{q, a, b}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.fun{+d, +f, +vs}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.fun{d, f, vs})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.fun{d, f, vs}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.fun{d, f, vs}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.exp{+f, +vs}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.exp{f, vs})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.exp{f, vs}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.exp{f, vs}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
     case Cd.Val.pap{+k, +d, +vs}:
-      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(Cd.Val.pap{k, d, vs})), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(Cd.Val.pap{k, d, vs}), W.le.refl(W.one(v)), W.le.zero(W.cost(Cd.Val.pap{k, d, vs}))))
+      W.le.from(W.one(v), Nat.add(W.one(v), 0n), Nat.add(W.one(v), W.cost(xs)), Equal.sym(Nat, Nat.add(W.one(v), 0n), W.one(v), W.add.zero(W.one(v))), W.le.add(W.one(v), W.one(v), 0n, W.cost(xs), W.le.refl(W.one(v)), W.le.zero(W.cost(xs))))
 
 # The words of a call
 # -------------------
@@ -136,7 +136,7 @@ def app.fun(+d: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +t: Dr.Tab, +sl: Bool, 
 def words.con(z: Cd.Val, -n: Nat, -r: Nat, h: {S.is_nil(z) == False{} : Bool}) -> {Sp.List.words(z, n, r) == 2n+Nat.add(n, r) : Nat}:
   match z:
     case Cd.Val.nil{}:
-      K.ft({Sp.List.words(Cd.Val.nil{}, n, r) == 2n+Nat.add(n, r) : Nat}, h)
+      K.ft({Sp.List.words(z, n, r) == 2n+Nat.add(n, r) : Nat}, h)
     case Cd.Val.con{_, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -167,21 +167,21 @@ def args.con(+a: Cd.Val, b: Cd.Val) -> {args(Cd.Val.con{a, b}) == 2n+Nat.add(W.o
     case Cd.Val.nil{}:
       Equal.cong(Nat, Nat, i => 2n+i, W.own(a), Nat.add(W.own(a), 0n), Equal.sym(Nat, Nat.add(W.own(a), 0n), W.own(a), W.add.zero(W.own(a))))
     case Cd.Val.con{+x, +y}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.con{x, y})), Nat.add(W.own(a), 2n+W.own(Cd.Val.con{x, y})), two.in(W.own(a), W.own(Cd.Val.con{x, y})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.lab{+k}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.lab{k})), Nat.add(W.own(a), 2n+W.own(Cd.Val.lab{k})), two.in(W.own(a), W.own(Cd.Val.lab{k})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.rfl{}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.rfl{})), Nat.add(W.own(a), 2n+W.own(Cd.Val.rfl{})), two.in(W.own(a), W.own(Cd.Val.rfl{})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.opq{}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.opq{})), Nat.add(W.own(a), 2n+W.own(Cd.Val.opq{})), two.in(W.own(a), W.own(Cd.Val.opq{})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.tup{+q, +x, +y}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.tup{q, x, y})), Nat.add(W.own(a), 2n+W.own(Cd.Val.tup{q, x, y})), two.in(W.own(a), W.own(Cd.Val.tup{q, x, y})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.fun{+d, +f, +vs}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.fun{d, f, vs})), Nat.add(W.own(a), 2n+W.own(Cd.Val.fun{d, f, vs})), two.in(W.own(a), W.own(Cd.Val.fun{d, f, vs})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.exp{+f, +vs}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.exp{f, vs})), Nat.add(W.own(a), 2n+W.own(Cd.Val.exp{f, vs})), two.in(W.own(a), W.own(Cd.Val.exp{f, vs})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
     case Cd.Val.pap{+k, +d, +vs}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(Cd.Val.pap{k, d, vs})), Nat.add(W.own(a), 2n+W.own(Cd.Val.pap{k, d, vs})), two.in(W.own(a), W.own(Cd.Val.pap{k, d, vs})))
+      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
 
 # the list xs of arguments, and then v: not much more words than the def on xs and v have
 
@@ -266,9 +266,9 @@ def bool.eq(a: Bool, b: Bool, h: R.True(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}
     case False{} False{}:
       {==}
     case True{} False{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
     case False{} True{}:
-      K.ff({False{} == True{} : Bool}, h)
+      K.ff({a == b : Bool}, h)
 
 # d2: the dead flag that the body says, which is that of the block
 def app.def(+d2: Bool, +d: Bool, +e2: {d2 == d : Bool}, +c: List<&2, Word(8n)>, +e: Dr.Sym, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, +vs: Fl.Val, +ys: Cd.Val, +a: Fl.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, -u: Cd.Val, i: R.Is(D.Val.den(E, vs), ys), k: R.Is(D.Val.den(E, a), v),
@@ -282,14 +282,14 @@ def app.body(b: Dr.Body, +d: Bool, +t: Dr.Tab, +sl: Bool, +l: D.Fit, +E: D.Env, 
   f: R.True(D.Vals.fit(l, ys)), o: R.True(D.Body.takes(b, d)), g: R.True(D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), h: R.Is(D.Fun.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), d), u), m: Vk.Room(ys, u)) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf):
   match b:
     case Dr.Body.fun{+c, +e}:
-      {S.map.use(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.fun{d, c, z}, u => Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}}, l, E, vs, u, a, v, kf), u, h,
-        xs => j => n => app.fun(d, c, e, t, sl, l, E, vs, ys, a, v, kf, xs, i, k, w, f, g, j, n)) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.fun{c, e}, t, sl}}, l, E, vs, u, a, v, kf)}(m)
+      {S.map.use(D.Syms.den(D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), e), z => Cd.Val.fun{d, c, z}, u => Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h,
+        xs => j => n => app.fun(d, c, e, t, sl, l, E, vs, ys, a, v, kf, xs, i, k, w, f, g, j, n)) : Vk.Room(ys, u) -> Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf)}(m)
     case Dr.Body.pap{+c, +d2, +e}:
       app.def(d2, d, bool.eq(d2, d, o), c, e, t, sl, l, E, vs, ys, a, v, kf, u, i, k, w, f, g, h, m)
-    case Dr.Body.args{c, e}:
-      K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.args{c, e}, t, sl}}, l, E, vs, u, a, v, kf), u, h)
-    case Dr.Body.frs{fs}:
-      K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.frs{fs}, t, sl}}, l, E, vs, u, a, v, kf), u, h)
+    case Dr.Body.args{_, _}:
+      K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
+    case Dr.Body.frs{_}:
+      K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
     case Dr.Body.go{c, e, fs, n}:
       K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, Dr.Body.go{c, e, fs, n}, t, sl}}, l, E, vs, u, a, v, kf), u, h)
 
@@ -298,21 +298,21 @@ def app.of(o: Maybe<&2, Dr.Tpl>, m: Maybe<&2, Cd.Val>, +l: D.Fit, +E: D.Env, +vs
   match o m:
     case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t, +sl}} Some{+ys}:
       Vk.when.use(Bool.and(D.Vals.fit(l, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs}))), z => D.Holds.den(D.Fun.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), d), ys),
-        Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h,
-        +c => e => Vk.holds.use(D.Fun.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), d), ys, Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, e,
+        Calls(o, l, E, vs, u, a, v, kf), u, h,
+        +c => e => Vk.holds.use(D.Fun.den.body(b, D.Env.defs(E), D.Tab.eval(D.Env.defs(E), t, Con{None{}, D.Rho.of(ys)}), d), ys, Calls(o, l, E, vs, u, a, v, kf), u, e,
           j => n => app.body(b, d, t, sl, l, E, vs, ys, a, v, kf, u, i, k, w, K.and.l(D.Vals.fit(l, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), c),
             K.and.l(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs}), K.and.r(D.Vals.fit(l, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), c)),
             K.and.r(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs}), K.and.r(D.Vals.fit(l, ys), Bool.and(D.Body.takes(b, d), D.Tab.fits(True{}, t, Fl.Val.con{Fl.Val.nil{}, vs})), c)), j, n)))
-    case Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}} None{}:
-      K.no(Calls(Some{Dr.Tpl{Fl.Way.fun{d}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
-    case Some{Dr.Tpl{Fl.Way.run{}, b, t, sl}} m0:
-      K.no(Calls(Some{Dr.Tpl{Fl.Way.run{}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
-    case Some{Dr.Tpl{Fl.Way.exp{}, b, t, sl}} m0:
-      K.no(Calls(Some{Dr.Tpl{Fl.Way.exp{}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
-    case Some{Dr.Tpl{Fl.Way.frame{}, b, t, sl}} m0:
-      K.no(Calls(Some{Dr.Tpl{Fl.Way.frame{}, b, t, sl}}, l, E, vs, u, a, v, kf), u, h)
+    case Some{Dr.Tpl{Fl.Way.fun{_}, _, _, _}} None{}:
+      K.no(Calls(o, l, E, vs, u, a, v, kf), u, h)
+    case Some{Dr.Tpl{Fl.Way.run{}, _, _, _}} m0:
+      K.no(Calls(o, l, E, vs, u, a, v, kf), u, h)
+    case Some{Dr.Tpl{Fl.Way.exp{}, _, _, _}} m0:
+      K.no(Calls(o, l, E, vs, u, a, v, kf), u, h)
+    case Some{Dr.Tpl{Fl.Way.frame{}, _, _, _}} m0:
+      K.no(Calls(o, l, E, vs, u, a, v, kf), u, h)
     case None{} m0:
-      K.no(Calls(None{}, l, E, vs, u, a, v, kf), u, h)
+      K.no(Calls(o, l, E, vs, u, a, v, kf), u, h)
 
 def T.app.starts(E, f, vs, u, h, a, v, k, w, kf):
   app.of(D.Spec.at(E, f), D.Val.den(E, vs), D.Fn.gets(E, f), E, vs, a, v, kf, u, {==}, k, w, h)

@@ -55,6 +55,6 @@ def after_next(+cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.
 def one_some(b: Maybe<&2, Word(8n)>, h: {Sd.Byte.is_eq(L.Byte.or(b), Sd.Byte.from_u32(49)) == True{} : Bool}) -> {b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
   match b:
     case None{}:
-      K.ff({None{} == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
+      K.ff({b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
     case Some{x}:
       Equal.cong(Word(8n), Maybe<&2, Word(8n)>, y => Some{y}, x, Sd.Byte.from_u32(49), Np.word.eq(8n, x, Sd.Byte.from_u32(49), h))

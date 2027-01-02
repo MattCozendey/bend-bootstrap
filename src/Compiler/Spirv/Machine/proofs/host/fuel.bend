@@ -17,9 +17,9 @@ def more(f: Nat, +g: Nat, x: Sv.Spirv.Next, +h: Sv.Spirv.Host) ->
   match f x:
     case 0n Sv.Spirv.Next.end{+o}:
       Inr{ended(g, o, h)}
-    case 0n Sv.Spirv.Next.go{s}:
+    case 0n Sv.Spirv.Next.go{_}:
       Inl{{==}}
-    case 1n+p Sv.Spirv.Next.end{o}:
+    case 1n+p Sv.Spirv.Next.end{_}:
       Inr{{==}}
     case 1n+p Sv.Spirv.Next.go{+s}:
       more(p, g, Sv.Spirv.step(s, h), h)

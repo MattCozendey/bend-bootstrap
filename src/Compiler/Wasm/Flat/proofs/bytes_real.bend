@@ -73,6 +73,6 @@ def by.sum(+bs: List<&2, Fl.Block>, +then: List<&2, Fl.Block>, +b: Nat, h: {Nat.
 def Sp.count(c, slim, fun, h, ns, f, u, then):
   match fun:
     case True{}:
-      by.sum(Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(True{})]), 1n, Nil{}, u), f, 1n, then), then, By.Main.cost(c, Sp.Main.know(True{}), 2n), sum.fun(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(True{})]), 1n, Nil{}, u), f, then, Nat.add(By.Main.cost(c, Sp.Main.know(True{}), 2n), 0n), main.fun(c, slim, h, ns, f, u)))
+      by.sum(Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(fun)]), 1n, Nil{}, u), f, 1n, then), then, By.Main.cost(c, Sp.Main.know(fun), 2n), sum.fun(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(fun)]), 1n, Nil{}, u), f, then, Nat.add(By.Main.cost(c, Sp.Main.know(fun), 2n), 0n), main.fun(c, slim, h, ns, f, u)))
     case False{}:
-      by.sum(Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(False{})]), 0n, Nil{}, u), f, 0n, then), then, By.Main.cost(c, Sp.Main.know(False{}), 1n), sum.run(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(False{})]), 0n, Nil{}, u), f, then, Nat.add(By.Main.cost(c, Sp.Main.know(False{}), 1n), 0n), main.run(c, slim, h, ns, f, u)))
+      by.sum(Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(fun)]), 0n, Nil{}, u), f, 0n, then), then, By.Main.cost(c, Sp.Main.know(fun), 1n), sum.run(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Sp.Main.atom(fun)]), 0n, Nil{}, u), f, then, Nat.add(By.Main.cost(c, Sp.Main.know(fun), 1n), 0n), main.run(c, slim, h, ns, f, u)))

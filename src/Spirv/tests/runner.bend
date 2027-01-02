@@ -142,7 +142,7 @@ def Setup.count(ws: List<&2, U32>, groups: Sx.Three, seed: U32, +x: U32, name: L
     case Con{k, rest}:
       Setup.pick(U32.is_eq(x, 2), Setup.read(U32.to_nat(k), rest), groups, seed, x, name)
     case Nil{}:
-      Nil{}
+      ws
 
 def Setup.named(c: Cut, groups: Sx.Three, seed: U32, x: U32) -> List<&2, Word(8n)>:
   match c:

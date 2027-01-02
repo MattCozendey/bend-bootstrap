@@ -96,8 +96,8 @@ def Dev.rwt(e: Bk.Term, de: Bk.Term, dP: Bk.Term, df: Bk.Term) -> Bk.Term:
 # each redex of t, at once (Lean: Term.dev)
 def dev(+ds: List<&2, Bk.Def>, t: Bk.Term) -> Bk.Term:
   match t:
-    case Bk.Term.Var{i}:
-      Bk.Term.Var{i}
+    case Bk.Term.Var{_}:
+      t
     case Bk.Term.Ref{+k}:
       Dev.ref(Ev.Book.get(ds, k), k)
     case Bk.Term.Ann{x, _}:
@@ -120,18 +120,18 @@ def dev(+ds: List<&2, Bk.Def>, t: Bk.Term) -> Bk.Term:
       Bk.Term.Tup{q, dev(ds, a), dev(ds, b)}
     case Bk.Term.Prj{h}:
       Bk.Term.Prj{dev(ds, h)}
-    case Bk.Term.Enu{ks}:
-      Bk.Term.Enu{ks}
-    case Bk.Term.Lab{k}:
-      Bk.Term.Lab{k}
+    case Bk.Term.Enu{_}:
+      t
+    case Bk.Term.Lab{_}:
+      t
     case Bk.Term.Mat{k, h, m}:
       Bk.Term.Mat{k, dev(ds, h), dev(ds, m)}
     case Bk.Term.Efq{}:
-      Bk.Term.Efq{}
+      t
     case Bk.Term.Eql{a, b, A}:
       Bk.Term.Eql{dev(ds, a), dev(ds, b), dev(ds, A)}
     case Bk.Term.Rfl{}:
-      Bk.Term.Rfl{}
+      t
     case Bk.Term.Rwt{+e, P, f}:
       Dev.rwt(e, dev(ds, e), dev(ds, P), dev(ds, f))
 
@@ -250,297 +250,297 @@ type InvMat<-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -h: Bk.Term, -m: Bk.T
 
 def Inv.lam(-ds: List<&2, Bk.Def>, -q0: Bk.Quan, -g: Bk.Term, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Lam{q0, g}, u>) -> InvLam<ds, g, u>:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.min{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, _, +y_et, +y_eu}:
       InvLam{y_p, y_f2, (%Equal.cong(Bk.Term, Bk.Term, s => Un.lam(s), Bk.Term.Lam{y_q, y_f}, Bk.Term.Lam{q0, g}, Equal.sym(Bk.Term, Bk.Term.Lam{q0, g}, Bk.Term.Lam{y_q, y_f}, y_et)) : Th.Par<ds, _, y_f2>; y_pf), y_eu}
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.tup{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
+    case Th.Par.prj{_, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.lab{+y_k, +y_et, +y_eu}:
+    case Th.Par.lab{_, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
+    case Th.Par.mat{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{+y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
-    case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.meet{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvLam<ds, g, u>, (%y_et : Is.lam(_); Unit{} : Empty))
 
 def Inv.prj(-ds: List<&2, Bk.Def>, -h: Bk.Term, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Prj{h}, u>) -> InvPrj<ds, h, u>:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.min{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.tup{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
     case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
       InvPrj{y_h2, (%Equal.cong(Bk.Term, Bk.Term, s => Un.prj(s), Bk.Term.Prj{y_h}, Bk.Term.Prj{h}, Equal.sym(Bk.Term, Bk.Term.Prj{h}, Bk.Term.Prj{y_h}, y_et)) : Th.Par<ds, _, y_h2>; y_ph), y_eu}
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.lab{+y_k, +y_et, +y_eu}:
+    case Th.Par.lab{_, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
+    case Th.Par.mat{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{+y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
-    case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.meet{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvPrj<ds, h, u>, (%y_et : Is.prj(_); Unit{} : Empty))
 
 def Inv.tup(-ds: List<&2, Bk.Def>, -r: Bk.Quan, -a: Bk.Term, -b: Bk.Term, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Tup{r, a, b}, u>) -> InvTup<ds, r, a, b, u>:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.min{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
     case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
       InvTup{y_a2, y_b2, (%Equal.cong(Bk.Term, Bk.Term, s => Un.tup.a(s), Bk.Term.Tup{y_q, y_a, y_b}, Bk.Term.Tup{r, a, b}, Equal.sym(Bk.Term, Bk.Term.Tup{r, a, b}, Bk.Term.Tup{y_q, y_a, y_b}, y_et)) : Th.Par<ds, _, y_a2>; y_pa), (%Equal.cong(Bk.Term, Bk.Term, s => Un.tup.b(s), Bk.Term.Tup{y_q, y_a, y_b}, Bk.Term.Tup{r, a, b}, Equal.sym(Bk.Term, Bk.Term.Tup{r, a, b}, Bk.Term.Tup{y_q, y_a, y_b}, y_et)) : Th.Par<ds, _, y_b2>; y_pb), (%Equal.cong(Bk.Term, Bk.Quan, s => Un.tup.q(s), Bk.Term.Tup{y_q, y_a, y_b}, Bk.Term.Tup{r, a, b}, Equal.sym(Bk.Term, Bk.Term.Tup{r, a, b}, Bk.Term.Tup{y_q, y_a, y_b}, y_et)) : {u == Bk.Term.Tup{_, y_a2, y_b2} : Bk.Term}; y_eu)}
-    case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
+    case Th.Par.prj{_, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.lab{+y_k, +y_et, +y_eu}:
+    case Th.Par.lab{_, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
+    case Th.Par.mat{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{+y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
-    case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.meet{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvTup<ds, r, a, b, u>, (%y_et : Is.tup(_); Unit{} : Empty))
 
 def Inv.mat(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -h: Bk.Term, -m: Bk.Term, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Mat{k, h, m}, u>) -> InvMat<ds, k, h, m, u>:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.min{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.tup{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
+    case Th.Par.prj{_, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.lab{+y_k, +y_et, +y_eu}:
+    case Th.Par.lab{_, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
     case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
       InvMat{y_h2, y_m2, (%Equal.cong(Bk.Term, Bk.Term, s => Un.mat.h(s), Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Mat{k, h, m}, Equal.sym(Bk.Term, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{y_k, y_h, y_m}, y_et)) : Th.Par<ds, _, y_h2>; y_ph), (%Equal.cong(Bk.Term, Bk.Term, s => Un.mat.m(s), Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Mat{k, h, m}, Equal.sym(Bk.Term, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{y_k, y_h, y_m}, y_et)) : Th.Par<ds, _, y_m2>; y_pm), (%Equal.cong(Bk.Term, List<&2, Word(8n)>, s => Un.mat.k(s), Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Mat{k, h, m}, Equal.sym(Bk.Term, Bk.Term.Mat{k, h, m}, Bk.Term.Mat{y_k, y_h, y_m}, y_et)) : {u == Bk.Term.Mat{_, y_h2, y_m2} : Bk.Term}; y_eu)}
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{+y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
-    case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.meet{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd(InvMat<ds, k, h, m, u>, (%y_et : Is.mat(_); Unit{} : Empty))
 
 def Inv.lab(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Lab{k}, u>) -> {u == Bk.Term.Lab{k} : Bk.Term}:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.min{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.tup{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
+    case Th.Par.prj{_, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
     case Th.Par.lab{+y_k, +y_et, +y_eu}:
       (%Equal.cong(Bk.Term, List<&2, Word(8n)>, s => Un.lab(s), Bk.Term.Lab{y_k}, Bk.Term.Lab{k}, Equal.sym(Bk.Term, Bk.Term.Lab{k}, Bk.Term.Lab{y_k}, y_et)) : {u == Bk.Term.Lab{_} : Bk.Term}; y_eu)
-    case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
+    case Th.Par.mat{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{+y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
-    case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.meet{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Lab{k} : Bk.Term}, (%y_et : Is.lab(_); Unit{} : Empty))
 
 # The triangle
@@ -562,10 +562,10 @@ def Tri.split(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +r: Bk.Quan, +h2: Bk.Term, +a2
 def Tri.case.if(b: Bool, -ds: List<&2, Bk.Def>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h2: Bk.Term, +m2: Bk.Term, +H: Bk.Term, +M: Bk.Term, ph: Th.Par<ds, h2, H>, pm: Th.Par<ds, m2, M>, +hb: {b == Sd.Name.is_eq(j, k) : Bool}) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.if(b, H, Bk.Term.App{q, M, Bk.Term.Lab{j}})>:
   match b:
     case True{}:
-      %Equal.sym(List<&2, Word(8n)>, j, k, Pk.name.eq(j, k, Equal.sym(Bool, True{}, Sd.Name.is_eq(j, k), hb))) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{_}}, H>
+      %Equal.sym(List<&2, Word(8n)>, j, k, Pk.name.eq(j, k, Equal.sym(Bool, b, Sd.Name.is_eq(j, k), hb))) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{_}}, H>
       Th.Par.hit{q, k, h2, m2, ph, {==}}
     case False{}:
-      Th.Par.miss{q, j, k, h2, m2, M, pm, Equal.sym(Bool, False{}, Sd.Name.is_eq(j, k), hb), {==}, {==}}
+      Th.Par.miss{q, j, k, h2, m2, M, pm, Equal.sym(Bool, b, Sd.Name.is_eq(j, k), hb), {==}, {==}}
 
 def Tri.case(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +h2: Bk.Term, +m2: Bk.Term, -DF: Bk.Term, i: InvMat<ds, k, h2, m2, DF>) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, Bk.Term.Lab{j}}, Dev.case(q, j, DF)>:
   match i:
@@ -576,7 +576,7 @@ def Tri.case(-ds: List<&2, Bk.Def>, +q: Bk.Quan, +j: List<&2, Word(8n)>, +k: Lis
 def Tri.ref.if(b: Bool, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +n: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, e: {Some{Bk.Def{n, T, v, o}} == Ev.Book.get(ds, k) : Maybe<Bk.Def>}, hb: {b == Th.Term.is_closed(v, 0n) : Bool}) -> Th.Par<ds, Bk.Term.Ref{k}, Dev.if(b, v, Bk.Term.Ref{k})>:
   match b:
     case True{}:
-      Th.Par.delta{k, n, T, o, Equal.sym(Maybe<Bk.Def>, Some{Bk.Def{n, T, v, o}}, Ev.Book.get(ds, k), e), Equal.sym(Bool, True{}, Th.Term.is_closed(v, 0n), hb), {==}}
+      Th.Par.delta{k, n, T, o, Equal.sym(Maybe<Bk.Def>, Some{Bk.Def{n, T, v, o}}, Ev.Book.get(ds, k), e), Equal.sym(Bool, b, Th.Term.is_closed(v, 0n), hb), {==}}
     case False{}:
       Th.Par.ref{k, {==}, {==}}
 
@@ -598,19 +598,19 @@ def Tri.lams(p: Bk.Quan, q: Bk.Quan, ep: {Th.Quan.lams_as(p, q) == True{} : Bool
     case Bk.Quan.Q0{} Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q1{}), Bk.Quan.Q0{}) == True{} : Bool}, ep)
+      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
     case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q2{}), Bk.Quan.Q0{}) == True{} : Bool}, ep)
+      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
     case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q0{}), Bk.Quan.Q1{}) == True{} : Bool}, ep)
+      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
     case Bk.Quan.Q1{} Bk.Quan.Q1{}:
       {==}
     case Bk.Quan.Q1{} Bk.Quan.Q2{}:
       {==}
     case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q0{}), Bk.Quan.Q2{}) == True{} : Bool}, ep)
+      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
     case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({Th.Quan.lams_as(Th.Quan.lin(Bk.Quan.Q1{}), Bk.Quan.Q2{}) == True{} : Bool}, ep)
+      K.ff({Th.Quan.lams_as(Th.Quan.lin(q), p) == True{} : Bool}, ep)
     case Bk.Quan.Q2{} Bk.Quan.Q2{}:
       {==}
 
@@ -651,355 +651,355 @@ def qmin_par(-ds: List<&2, Bk.Def>, +a: Bk.Term, +A: Bk.Term, +b: Bk.Term, +B: B
 
 def Tri.prj(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +h2: Bk.Term, -x: Bk.Term, +x2: Bk.Term, +DF: Bk.Term, +DX: Bk.Term, px: MP.Step<ds, x, x2>, ihf: Th.Par<ds, Bk.Term.Prj{h2}, DF>, ihx: Th.Par<ds, x2, DX>) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, x, DX)>:
   match px:
-    case MP.Step.var{+z_i, +z_et, +z_eu}:
+    case MP.Step.var{+z_i, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Var{z_i}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.ref{+z_k, +z_et, +z_eu}:
+    case MP.Step.ref{+z_k, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ref{z_k}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.ann{+z_x, +z_x2, +z_T, +z_T2, +z_px, +z_pT, +z_et, +z_eu}:
+    case MP.Step.ann{+z_x, _, +z_T, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ann{z_x, z_T}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lett{+z_q, +z_v, +z_v2, +z_f, +z_f2, +z_pv, +z_pf, +z_et, +z_eu}:
+    case MP.Step.lett{+z_q, +z_v, _, +z_f, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Let{z_q, z_v, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.typ{+z_q, +z_q2, +z_pq, +z_et, +z_eu}:
+    case MP.Step.typ{+z_q, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Typ{z_q}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.min{+z_a, +z_a2, +z_b, +z_b2, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.min{+z_a, _, +z_b, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Min{z_a, z_b}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.all{+z_q, +z_A, +z_A2, +z_B, +z_B2, +z_pA, +z_pB, +z_et, +z_eu}:
+    case MP.Step.all{+z_q, +z_A, _, +z_B, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.All{z_q, z_A, z_B}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lam{+z_q, +z_p, +z_f, +z_f2, +z_pf, +z_ep, +z_et, +z_eu}:
+    case MP.Step.lam{+z_q, _, +z_f, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Lam{z_q, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.app{+z_q, +z_f, +z_f2, +z_x, +z_x2, +z_pf, +z_px, +z_et, +z_eu}:
+    case MP.Step.app{+z_q, +z_f, _, +z_x, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, z_f, z_x}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.sig{+z_q, +z_A, +z_A2, +z_B, +z_B2, +z_pA, +z_pB, +z_et, +z_eu}:
+    case MP.Step.sig{+z_q, +z_A, _, +z_B, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Sig{z_q, z_A, z_B}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.tup{+z_q, +z_a, +z_a2, +z_b, +z_b2, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.tup{+z_q, +z_a, +z_a2, +z_b, +z_b2, _, _, +z_et, +z_eu}:
       %Equal.sym(Bk.Term, x, Bk.Term.Tup{z_q, z_a, z_b}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       %Equal.sym(Bk.Term, x2, Bk.Term.Tup{z_q, z_a2, z_b2}, z_eu) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, _}, Dev.prj(q, DF, DX)>
       Tri.split(ds, q, z_q, h2, z_a2, z_b2, DF, DX, Inv.prj(ds, h2, DF, ihf), Inv.tup(ds, z_q, z_a2, z_b2, DX, (%z_eu : Th.Par<ds, _, DX>; ihx)))
-    case MP.Step.prj{+z_h, +z_h2, +z_ph, +z_et, +z_eu}:
+    case MP.Step.prj{+z_h, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Prj{z_h}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.enu{+z_ks, +z_et, +z_eu}:
+    case MP.Step.enu{+z_ks, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Enu{z_ks}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lab{+z_k, +z_et, +z_eu}:
+    case MP.Step.lab{+z_k, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Lab{z_k}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.mat{+z_k, +z_h, +z_h2, +z_m, +z_m2, +z_ph, +z_pm, +z_et, +z_eu}:
+    case MP.Step.mat{+z_k, +z_h, _, +z_m, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Mat{z_k, z_h, z_m}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.efq{+z_et, +z_eu}:
+    case MP.Step.efq{+z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Efq{}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.eql{+z_a, +z_a2, +z_b, +z_b2, +z_T, +z_T2, +z_pa, +z_pb, +z_pT, +z_et, +z_eu}:
+    case MP.Step.eql{+z_a, _, +z_b, _, +z_T, _, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Eql{z_a, z_b, z_T}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.rfl{+z_et, +z_eu}:
+    case MP.Step.rfl{+z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Rfl{}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.rwt{+z_e, +z_e2, +z_P, +z_P2, +z_f, +z_f2, +z_pe, +z_pP, +z_pf, +z_et, +z_eu}:
+    case MP.Step.rwt{+z_e, _, +z_P, _, +z_f, _, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Rwt{z_e, z_P, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.delta{+z_k, +z_n, +z_T, +z_o, +z_eg, +z_ec, +z_et}:
+    case MP.Step.delta{+z_k, _, _, _, _, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ref{z_k}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.unann{+z_x, +z_T, +z_px, +z_et}:
+    case MP.Step.unann{+z_x, +z_T, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ann{z_x, z_T}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.unlet{+z_q, +z_v, +z_v2, +z_f, +z_f2, +z_pv, +z_pf, +z_et, +z_eu}:
+    case MP.Step.unlet{+z_q, +z_v, _, +z_f, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Let{z_q, z_v, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.beta{+z_q, +z_p, +z_f, +z_f2, +z_x, +z_x2, +z_pf, +z_px, +z_et, +z_eu}:
+    case MP.Step.beta{+z_q, +z_p, +z_f, _, +z_x, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Lam{z_p, z_f}, z_x}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.split{+z_q, +z_r, +z_h, +z_h2, +z_a, +z_a2, +z_b, +z_b2, +z_ph, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.split{+z_q, +z_r, +z_h, _, +z_a, _, +z_b, _, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Prj{z_h}, Bk.Term.Tup{z_r, z_a, z_b}}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.hit{+z_q, +z_k, +z_h, +z_m, +z_ph, +z_et}:
+    case MP.Step.hit{+z_q, +z_k, +z_h, +z_m, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.Lab{z_k}}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.miss{+z_q, +z_j, +z_k, +z_h, +z_m, +z_m2, +z_pm, +z_ne, +z_et, +z_eu}:
+    case MP.Step.miss{+z_q, +z_j, +z_k, +z_h, +z_m, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.Lab{z_j}}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.cast{+z_P, +z_f, +z_pf, +z_et}:
+    case MP.Step.cast{+z_P, +z_f, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.Rwt{Bk.Term.Rfl{}, z_P, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.meet{+z_a, +z_a2, +z_b, +z_b2, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.meet{+z_a, _, +z_b, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Min{z_a, z_b}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Prj{h2}, x2}, Dev.prjx(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Prj{h2}, DF, x2, DX, ihf, ihx, {==}, {==}}
 
 def Tri.mat(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +k: List<&2, Word(8n)>, +h2: Bk.Term, +m2: Bk.Term, -x: Bk.Term, +x2: Bk.Term, +DF: Bk.Term, +DX: Bk.Term, px: MP.Step<ds, x, x2>, ihf: Th.Par<ds, Bk.Term.Mat{k, h2, m2}, DF>, ihx: Th.Par<ds, x2, DX>) -> Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, x, DX)>:
   match px:
-    case MP.Step.var{+z_i, +z_et, +z_eu}:
+    case MP.Step.var{+z_i, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Var{z_i}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.ref{+z_k, +z_et, +z_eu}:
+    case MP.Step.ref{+z_k, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ref{z_k}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.ann{+z_x, +z_x2, +z_T, +z_T2, +z_px, +z_pT, +z_et, +z_eu}:
+    case MP.Step.ann{+z_x, _, +z_T, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ann{z_x, z_T}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lett{+z_q, +z_v, +z_v2, +z_f, +z_f2, +z_pv, +z_pf, +z_et, +z_eu}:
+    case MP.Step.lett{+z_q, +z_v, _, +z_f, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Let{z_q, z_v, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.typ{+z_q, +z_q2, +z_pq, +z_et, +z_eu}:
+    case MP.Step.typ{+z_q, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Typ{z_q}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.min{+z_a, +z_a2, +z_b, +z_b2, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.min{+z_a, _, +z_b, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Min{z_a, z_b}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.all{+z_q, +z_A, +z_A2, +z_B, +z_B2, +z_pA, +z_pB, +z_et, +z_eu}:
+    case MP.Step.all{+z_q, +z_A, _, +z_B, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.All{z_q, z_A, z_B}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lam{+z_q, +z_p, +z_f, +z_f2, +z_pf, +z_ep, +z_et, +z_eu}:
+    case MP.Step.lam{+z_q, _, +z_f, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Lam{z_q, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.app{+z_q, +z_f, +z_f2, +z_x, +z_x2, +z_pf, +z_px, +z_et, +z_eu}:
+    case MP.Step.app{+z_q, +z_f, _, +z_x, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, z_f, z_x}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.sig{+z_q, +z_A, +z_A2, +z_B, +z_B2, +z_pA, +z_pB, +z_et, +z_eu}:
+    case MP.Step.sig{+z_q, +z_A, _, +z_B, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Sig{z_q, z_A, z_B}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.tup{+z_q, +z_a, +z_a2, +z_b, +z_b2, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.tup{+z_q, +z_a, _, +z_b, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Tup{z_q, z_a, z_b}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.prj{+z_h, +z_h2, +z_ph, +z_et, +z_eu}:
+    case MP.Step.prj{+z_h, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Prj{z_h}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.enu{+z_ks, +z_et, +z_eu}:
+    case MP.Step.enu{+z_ks, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Enu{z_ks}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
     case MP.Step.lab{+z_k, +z_et, +z_eu}:
       %Equal.sym(Bk.Term, x, Bk.Term.Lab{z_k}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       %Equal.sym(Bk.Term, x2, Bk.Term.Lab{z_k}, z_eu) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, _}, Dev.case(q, z_k, DF)>
       Tri.case(ds, q, z_k, k, h2, m2, DF, Inv.mat(ds, k, h2, m2, DF, ihf))
-    case MP.Step.mat{+z_k, +z_h, +z_h2, +z_m, +z_m2, +z_ph, +z_pm, +z_et, +z_eu}:
+    case MP.Step.mat{+z_k, +z_h, _, +z_m, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Mat{z_k, z_h, z_m}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.efq{+z_et, +z_eu}:
+    case MP.Step.efq{+z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Efq{}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.eql{+z_a, +z_a2, +z_b, +z_b2, +z_T, +z_T2, +z_pa, +z_pb, +z_pT, +z_et, +z_eu}:
+    case MP.Step.eql{+z_a, _, +z_b, _, +z_T, _, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Eql{z_a, z_b, z_T}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.rfl{+z_et, +z_eu}:
+    case MP.Step.rfl{+z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Rfl{}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.rwt{+z_e, +z_e2, +z_P, +z_P2, +z_f, +z_f2, +z_pe, +z_pP, +z_pf, +z_et, +z_eu}:
+    case MP.Step.rwt{+z_e, _, +z_P, _, +z_f, _, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Rwt{z_e, z_P, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.delta{+z_k, +z_n, +z_T, +z_o, +z_eg, +z_ec, +z_et}:
+    case MP.Step.delta{+z_k, _, _, _, _, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ref{z_k}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.unann{+z_x, +z_T, +z_px, +z_et}:
+    case MP.Step.unann{+z_x, +z_T, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.Ann{z_x, z_T}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.unlet{+z_q, +z_v, +z_v2, +z_f, +z_f2, +z_pv, +z_pf, +z_et, +z_eu}:
+    case MP.Step.unlet{+z_q, +z_v, _, +z_f, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Let{z_q, z_v, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.beta{+z_q, +z_p, +z_f, +z_f2, +z_x, +z_x2, +z_pf, +z_px, +z_et, +z_eu}:
+    case MP.Step.beta{+z_q, +z_p, +z_f, _, +z_x, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Lam{z_p, z_f}, z_x}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.split{+z_q, +z_r, +z_h, +z_h2, +z_a, +z_a2, +z_b, +z_b2, +z_ph, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.split{+z_q, +z_r, +z_h, _, +z_a, _, +z_b, _, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Prj{z_h}, Bk.Term.Tup{z_r, z_a, z_b}}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.hit{+z_q, +z_k, +z_h, +z_m, +z_ph, +z_et}:
+    case MP.Step.hit{+z_q, +z_k, +z_h, +z_m, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.Lab{z_k}}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.miss{+z_q, +z_j, +z_k, +z_h, +z_m, +z_m2, +z_pm, +z_ne, +z_et, +z_eu}:
+    case MP.Step.miss{+z_q, +z_j, +z_k, +z_h, +z_m, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.App{z_q, Bk.Term.Mat{z_k, z_h, z_m}, Bk.Term.Lab{z_j}}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.cast{+z_P, +z_f, +z_pf, +z_et}:
+    case MP.Step.cast{+z_P, +z_f, _, +z_et}:
       %Equal.sym(Bk.Term, x, Bk.Term.Rwt{Bk.Term.Rfl{}, z_P, z_f}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.meet{+z_a, +z_a2, +z_b, +z_b2, +z_pa, +z_pb, +z_et, +z_eu}:
+    case MP.Step.meet{+z_a, _, +z_b, _, _, _, +z_et, _}:
       %Equal.sym(Bk.Term, x, Bk.Term.Min{z_a, z_b}, z_et) : Th.Par<ds, Bk.Term.App{q, Bk.Term.Mat{k, h2, m2}, x2}, Dev.mat(q, DF, _, DX)>
       Th.Par.app{q, Bk.Term.Mat{k, h2, m2}, DF, x2, DX, ihf, ihx, {==}, {==}}
 
 def Tri.app(+ds: List<&2, Bk.Def>, +q: Bk.Quan, -f: Bk.Term, +f2: Bk.Term, -x: Bk.Term, +x2: Bk.Term, +DF: Bk.Term, +DX: Bk.Term, pf: MP.Step<ds, f, f2>, px: MP.Step<ds, x, x2>, ihf: Th.Par<ds, f2, DF>, ihx: Th.Par<ds, x2, DX>) -> Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, f, x, DF, DX)>:
   match pf:
-    case MP.Step.var{+y_i, +y_et, +y_eu}:
+    case MP.Step.var{+y_i, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Var{y_i}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.ref{+y_k, +y_et, +y_eu}:
+    case MP.Step.ref{+y_k, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Ref{y_k}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.ann{+y_x, +y_x2, +y_T, +y_T2, +y_px, +y_pT, +y_et, +y_eu}:
+    case MP.Step.ann{+y_x, _, +y_T, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Ann{y_x, y_T}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, +y_pv, +y_pf, +y_et, +y_eu}:
+    case MP.Step.lett{+y_q, +y_v, _, +y_f, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Let{y_q, y_v, y_f}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.typ{+y_q, +y_q2, +y_pq, +y_et, +y_eu}:
+    case MP.Step.typ{+y_q, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Typ{y_q}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.min{+y_a, +y_a2, +y_b, +y_b2, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.min{+y_a, _, +y_b, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Min{y_a, y_b}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, +y_pA, +y_pB, +y_et, +y_eu}:
+    case MP.Step.all{+y_q, +y_A, _, +y_B, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.All{y_q, y_A, y_B}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lam{+y_q, +y_p, +y_f, +y_f2, +y_pf, +y_ep, +y_et, +y_eu}:
+    case MP.Step.lam{+y_q, +y_p, +y_f, +y_f2, _, _, +y_et, +y_eu}:
       %Equal.sym(Bk.Term, f, Bk.Term.Lam{y_q, y_f}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       %Equal.sym(Bk.Term, f2, Bk.Term.Lam{y_p, y_f2}, y_eu) : Th.Par<ds, Bk.Term.App{q, _, x2}, Dev.beta(q, DF, DX)>
       Tri.beta(ds, q, y_p, y_f2, x2, DF, DX, Inv.lam(ds, y_p, y_f2, DF, (%y_eu : Th.Par<ds, _, DF>; ihf)), ihx)
-    case MP.Step.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, +y_pf, +y_px, +y_et, +y_eu}:
+    case MP.Step.app{+y_q, +y_f, _, +y_x, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.App{y_q, y_f, y_x}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, +y_pA, +y_pB, +y_et, +y_eu}:
+    case MP.Step.sig{+y_q, +y_A, _, +y_B, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Sig{y_q, y_A, y_B}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.tup{+y_q, +y_a, _, +y_b, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Tup{y_q, y_a, y_b}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.prj{+y_h, +y_h2, +y_ph, +y_et, +y_eu}:
+    case MP.Step.prj{+y_h, +y_h2, _, +y_et, +y_eu}:
       %Equal.sym(Bk.Term, f, Bk.Term.Prj{y_h}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       %Equal.sym(Bk.Term, f2, Bk.Term.Prj{y_h2}, y_eu) : Th.Par<ds, Bk.Term.App{q, _, x2}, Dev.prjx(q, DF, x, DX)>
       Tri.prj(ds, q, y_h2, x, x2, DF, DX, px, (%y_eu : Th.Par<ds, _, DF>; ihf), ihx)
-    case MP.Step.enu{+y_ks, +y_et, +y_eu}:
+    case MP.Step.enu{+y_ks, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Enu{y_ks}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.lab{+y_k, +y_et, +y_eu}:
+    case MP.Step.lab{+y_k, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Lab{y_k}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, +y_ph, +y_pm, +y_et, +y_eu}:
+    case MP.Step.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, _, _, +y_et, +y_eu}:
       %Equal.sym(Bk.Term, f, Bk.Term.Mat{y_k, y_h, y_m}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       %Equal.sym(Bk.Term, f2, Bk.Term.Mat{y_k, y_h2, y_m2}, y_eu) : Th.Par<ds, Bk.Term.App{q, _, x2}, Dev.mat(q, DF, x, DX)>
       Tri.mat(ds, q, y_k, y_h2, y_m2, x, x2, DF, DX, px, (%y_eu : Th.Par<ds, _, DF>; ihf), ihx)
-    case MP.Step.efq{+y_et, +y_eu}:
+    case MP.Step.efq{+y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Efq{}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, +y_pa, +y_pb, +y_pT, +y_et, +y_eu}:
+    case MP.Step.eql{+y_a, _, +y_b, _, +y_T, _, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Eql{y_a, y_b, y_T}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.rfl{+y_et, +y_eu}:
+    case MP.Step.rfl{+y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Rfl{}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, +y_pe, +y_pP, +y_pf, +y_et, +y_eu}:
+    case MP.Step.rwt{+y_e, _, +y_P, _, +y_f, _, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Rwt{y_e, y_P, y_f}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case MP.Step.delta{+y_k, _, _, _, _, _, +y_et}:
       %Equal.sym(Bk.Term, f, Bk.Term.Ref{y_k}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.unann{+y_x, +y_T, +y_px, +y_et}:
+    case MP.Step.unann{+y_x, +y_T, _, +y_et}:
       %Equal.sym(Bk.Term, f, Bk.Term.Ann{y_x, y_T}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, +y_pv, +y_pf, +y_et, +y_eu}:
+    case MP.Step.unlet{+y_q, +y_v, _, +y_f, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Let{y_q, y_v, y_f}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, +y_pf, +y_px, +y_et, +y_eu}:
+    case MP.Step.beta{+y_q, +y_p, +y_f, _, +y_x, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.App{y_q, Bk.Term.Lam{y_p, y_f}, y_x}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, +y_ph, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.split{+y_q, +y_r, +y_h, _, +y_a, _, +y_b, _, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.App{y_q, Bk.Term.Prj{y_h}, Bk.Term.Tup{y_r, y_a, y_b}}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.hit{+y_q, +y_k, +y_h, +y_m, +y_ph, +y_et}:
+    case MP.Step.hit{+y_q, +y_k, +y_h, +y_m, _, +y_et}:
       %Equal.sym(Bk.Term, f, Bk.Term.App{y_q, Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Lab{y_k}}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, +y_pm, +y_ne, +y_et, +y_eu}:
+    case MP.Step.miss{+y_q, +y_j, +y_k, +y_h, +y_m, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.App{y_q, Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Lab{y_j}}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.cast{+y_P, +y_f, +y_pf, +y_et}:
+    case MP.Step.cast{+y_P, +y_f, _, +y_et}:
       %Equal.sym(Bk.Term, f, Bk.Term.Rwt{Bk.Term.Rfl{}, y_P, y_f}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
-    case MP.Step.meet{+y_a, +y_a2, +y_b, +y_b2, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.meet{+y_a, _, +y_b, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, f, Bk.Term.Min{y_a, y_b}, y_et) : Th.Par<ds, Bk.Term.App{q, f2, x2}, Dev.app(q, _, x, DF, DX)>
       Th.Par.app{q, f2, DF, x2, DX, ihf, ihx, {==}, {==}}
 
 def Tri.rwt(+ds: List<&2, Bk.Def>, -e: Bk.Term, +e2: Bk.Term, +P2: Bk.Term, +f2: Bk.Term, +De: Bk.Term, +DP: Bk.Term, +Df: Bk.Term, pe: MP.Step<ds, e, e2>, ihe: Th.Par<ds, e2, De>, ihP: Th.Par<ds, P2, DP>, ihf: Th.Par<ds, f2, Df>) -> Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(e, De, DP, Df)>:
   match pe:
-    case MP.Step.var{+y_i, +y_et, +y_eu}:
+    case MP.Step.var{+y_i, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Var{y_i}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.ref{+y_k, +y_et, +y_eu}:
+    case MP.Step.ref{+y_k, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Ref{y_k}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.ann{+y_x, +y_x2, +y_T, +y_T2, +y_px, +y_pT, +y_et, +y_eu}:
+    case MP.Step.ann{+y_x, _, +y_T, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Ann{y_x, y_T}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, +y_pv, +y_pf, +y_et, +y_eu}:
+    case MP.Step.lett{+y_q, +y_v, _, +y_f, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Let{y_q, y_v, y_f}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.typ{+y_q, +y_q2, +y_pq, +y_et, +y_eu}:
+    case MP.Step.typ{+y_q, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Typ{y_q}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.min{+y_a, +y_a2, +y_b, +y_b2, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.min{+y_a, _, +y_b, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Min{y_a, y_b}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, +y_pA, +y_pB, +y_et, +y_eu}:
+    case MP.Step.all{+y_q, +y_A, _, +y_B, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.All{y_q, y_A, y_B}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.lam{+y_q, +y_p, +y_f, +y_f2, +y_pf, +y_ep, +y_et, +y_eu}:
+    case MP.Step.lam{+y_q, _, +y_f, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Lam{y_q, y_f}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, +y_pf, +y_px, +y_et, +y_eu}:
+    case MP.Step.app{+y_q, +y_f, _, +y_x, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.App{y_q, y_f, y_x}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, +y_pA, +y_pB, +y_et, +y_eu}:
+    case MP.Step.sig{+y_q, +y_A, _, +y_B, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Sig{y_q, y_A, y_B}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.tup{+y_q, +y_a, _, +y_b, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Tup{y_q, y_a, y_b}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.prj{+y_h, +y_h2, +y_ph, +y_et, +y_eu}:
+    case MP.Step.prj{+y_h, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Prj{y_h}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.enu{+y_ks, +y_et, +y_eu}:
+    case MP.Step.enu{+y_ks, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Enu{y_ks}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.lab{+y_k, +y_et, +y_eu}:
+    case MP.Step.lab{+y_k, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Lab{y_k}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, +y_ph, +y_pm, +y_et, +y_eu}:
+    case MP.Step.mat{+y_k, +y_h, _, +y_m, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Mat{y_k, y_h, y_m}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.efq{+y_et, +y_eu}:
+    case MP.Step.efq{+y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Efq{}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, +y_pa, +y_pb, +y_pT, +y_et, +y_eu}:
+    case MP.Step.eql{+y_a, _, +y_b, _, +y_T, _, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Eql{y_a, y_b, y_T}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
     case MP.Step.rfl{+y_et, +y_eu}:
       %Equal.sym(Bk.Term, e, Bk.Term.Rfl{}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       %Equal.sym(Bk.Term, e2, Bk.Term.Rfl{}, y_eu) : Th.Par<ds, Bk.Term.Rwt{_, P2, f2}, Df>
       Th.Par.cast{P2, f2, ihf, {==}}
-    case MP.Step.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, +y_pe, +y_pP, +y_pf, +y_et, +y_eu}:
+    case MP.Step.rwt{+y_e, _, +y_P, _, +y_f, _, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Rwt{y_e, y_P, y_f}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case MP.Step.delta{+y_k, _, _, _, _, _, +y_et}:
       %Equal.sym(Bk.Term, e, Bk.Term.Ref{y_k}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.unann{+y_x, +y_T, +y_px, +y_et}:
+    case MP.Step.unann{+y_x, +y_T, _, +y_et}:
       %Equal.sym(Bk.Term, e, Bk.Term.Ann{y_x, y_T}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, +y_pv, +y_pf, +y_et, +y_eu}:
+    case MP.Step.unlet{+y_q, +y_v, _, +y_f, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Let{y_q, y_v, y_f}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, +y_pf, +y_px, +y_et, +y_eu}:
+    case MP.Step.beta{+y_q, +y_p, +y_f, _, +y_x, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.App{y_q, Bk.Term.Lam{y_p, y_f}, y_x}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, +y_ph, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.split{+y_q, +y_r, +y_h, _, +y_a, _, +y_b, _, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.App{y_q, Bk.Term.Prj{y_h}, Bk.Term.Tup{y_r, y_a, y_b}}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.hit{+y_q, +y_k, +y_h, +y_m, +y_ph, +y_et}:
+    case MP.Step.hit{+y_q, +y_k, +y_h, +y_m, _, +y_et}:
       %Equal.sym(Bk.Term, e, Bk.Term.App{y_q, Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Lab{y_k}}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, +y_pm, +y_ne, +y_et, +y_eu}:
+    case MP.Step.miss{+y_q, +y_j, +y_k, +y_h, +y_m, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.App{y_q, Bk.Term.Mat{y_k, y_h, y_m}, Bk.Term.Lab{y_j}}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.cast{+y_P, +y_f, +y_pf, +y_et}:
+    case MP.Step.cast{+y_P, +y_f, _, +y_et}:
       %Equal.sym(Bk.Term, e, Bk.Term.Rwt{Bk.Term.Rfl{}, y_P, y_f}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
-    case MP.Step.meet{+y_a, +y_a2, +y_b, +y_b2, +y_pa, +y_pb, +y_et, +y_eu}:
+    case MP.Step.meet{+y_a, _, +y_b, _, _, _, +y_et, _}:
       %Equal.sym(Bk.Term, e, Bk.Term.Min{y_a, y_b}, y_et) : Th.Par<ds, Bk.Term.Rwt{e2, P2, f2}, Dev.rwt(_, De, DP, Df)>
       Th.Par.rwt{e2, De, P2, DP, f2, Df, ihe, ihP, ihf, {==}, {==}}
 
@@ -1014,7 +1014,7 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : Th.Par<ds, u, dev(ds, _)>
       %Equal.sym(Bk.Term, u, Bk.Term.Ref{k}, eu) : Th.Par<ds, _, dev(ds, Bk.Term.Ref{k})>
       Tri.ref(ds, Ev.Book.get(ds, k), k, {==})
-    case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}:
+    case MP.Step.ann{+x, +x2, +T, +T2, +px, _, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : Th.Par<ds, u, dev(ds, _)>
       %Equal.sym(Bk.Term, u, Bk.Term.Ann{x2, T2}, eu) : Th.Par<ds, _, dev(ds, Bk.Term.Ann{x, T})>
       Th.Par.unann{x2, T2, tri(ds, x, x2, px), {==}}
@@ -1121,14 +1121,6 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
 
 # The diamond property, and confluence
 # ------------------------------------
-
-# a term that b and c both reach in one step
-type Dia<-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term> is Type:
-  Dia{d: Bk.Term, pb: Th.Par<ds, b, d>, pc: Th.Par<ds, c, d>}
-
-# the diamond property: two steps from one term meet in one step each
-def diamond(+ds: List<&2, Bk.Def>, +a: Bk.Term, -b: Bk.Term, -c: Bk.Term, p: Th.Par<ds, a, b>, q: Th.Par<ds, a, c>) -> Dia<ds, b, c>:
-  Dia{dev(ds, a), tri(ds, a, b, MP.Step.of(ds, a, b, p)), tri(ds, a, c, MP.Step.of(ds, a, c, q))}
 
 # a term that b reaches in a run of steps and c in one step
 type Strip<-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term> is Type:

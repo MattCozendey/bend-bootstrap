@@ -100,19 +100,19 @@ def def.has(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +
   O.Tpl.there(Bp.Def.blocks(Bd.Known.of(n, ds), s, d), H.Def.home(s, ds, d), u, t):
   match s n:
     case Nt.Side.call{} 0n:
-      plain.has(Nt.Side.call{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(Nt.Side.call{}, ds, d), u, t, e)
+      plain.has(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(s, ds, d), u, t, e)
     case Nt.Side.call{} 1n+(+p):
-      %Equal.sym(List<&2, Fl.Block>, Bp.Def.blocks(Bd.Known.of(1n+p, ds), Nt.Side.call{}, d), Bp.Opt.blocks(Dr.Call.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Cx.blocks.call(1n+p, ds, d)) : O.Tpl.there(_, H.Def.home(Nt.Side.call{}, ds, d), u, t)
+      %Equal.sym(List<&2, Fl.Block>, Bp.Def.blocks(Bd.Known.of(1n+p, ds), s, d), Bp.Opt.blocks(Dr.Call.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Cx.blocks.call(1n+p, ds, d)) : O.Tpl.there(_, H.Def.home(s, ds, d), u, t)
       call.has(p, ds, k, d, at, u, t, e)
     case Nt.Side.value{} 0n:
-      plain.has(Nt.Side.value{}, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(Nt.Side.value{}, ds, d), u, t, e)
+      plain.has(s, B.Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(s, ds, d), u, t, e)
     case Nt.Side.value{} 1n+(+p):
-      %Equal.sym(List<&2, Fl.Block>, Bp.Def.blocks(Bd.Known.of(1n+p, ds), Nt.Side.value{}, d), Bp.Opt.blocks(Dr.Value.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Cx.blocks.value(1n+p, ds, d)) : O.Tpl.there(_, H.Def.home(Nt.Side.value{}, ds, d), u, t)
+      %Equal.sym(List<&2, Fl.Block>, Bp.Def.blocks(Bd.Known.of(1n+p, ds), s, d), Bp.Opt.blocks(Dr.Value.opt(1n+p, B.Def.infos(ds, d), S.Def.info(ds, d), S.Def.code(ds, d))), Cx.blocks.value(1n+p, ds, d)) : O.Tpl.there(_, H.Def.home(s, ds, d), u, t)
       value.has(p, ds, k, d, at, u, t, e)
     case Nt.Side.tree{} 0n:
-      plain.has(Nt.Side.tree{}, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(Nt.Side.tree{}, ds, d), u, t, e)
+      plain.has(s, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(s, ds, d), u, t, e)
     case Nt.Side.tree{} 1n+_:
-      plain.has(Nt.Side.tree{}, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(Nt.Side.tree{}, ds, d), u, t, e)
+      plain.has(s, B.Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), ds, k, d, at, H.Def.home(s, ds, d), u, t, e)
 
 def def.has.at(+s: Nt.Side, +k: List<&2, Word(8n)>, +n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def, +u: Nat, +t: Dr.Tpl, +q: S.Def.at(ds, k, d), +g: {k == Cd.Def.name(S.Def.code(ds, d)) : List<&2, Word(8n)>}, e: Lo.Found(B.Def.specs(s, n, ds, d), Nt.Fn.def{s, k, u}, t)) ->
   O.Tpl.there(Bp.Def.blocks(Bd.Known.of(n, ds), s, d), Nt.Home.def{s, k}, u, t):

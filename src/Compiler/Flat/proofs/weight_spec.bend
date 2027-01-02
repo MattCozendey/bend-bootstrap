@@ -138,7 +138,7 @@ def Prj.pays(path: Bool, on: Bool, n: Nat, m: Nat) -> Bool:
     case True{} False{}:
       Nat.is_le(m, 1n)
     case False{} True{}:
-      False{}
+      path
 
 # LAW: a function that takes a pair
 law prj:

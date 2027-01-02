@@ -60,8 +60,8 @@ def sub.trans(t: Tab(), u: Tab(), v: Tab(), s: Sub(t, u), r: Sub(u, v)) -> Sub(t
       (Equal.trans(Key(), i, j, k, a, b), (sub.trans(lo, lo2, lo3, sl, rl), sub.trans(hi, hi2, hi3, sh, rh)))
     case Nm.Trie.node{_, _, _, _, _} Nm.Trie.node{_, _, _, _, _} Nm.Trie.empty{}:
       Empty.absurd(Empty, r)
-    case Nm.Trie.node{+i, +j, +x, +lo, +hi} Nm.Trie.empty{} +v0:
-      Empty.absurd(Sub(Nm.Trie.node{i, j, x, lo, hi}, v0), s)
+    case Nm.Trie.node{_, _, _, _, _} Nm.Trie.empty{} +v0:
+      Empty.absurd(Sub(t, v0), s)
 
 def sub.at(t: Tab(), u: Tab(), p: Ob.Place, +k: Key(), s: Sub(t, u), e: {at(t, p) == Some{k} : Maybe<&2, Key()>}) -> {at(u, p) == Some{k} : Maybe<&2, Key()>}:
   match t u p:
@@ -140,7 +140,7 @@ def found.if(has: Bool, zero: Bool, -h: U32, +j: Key(), -u: Maybe<&2, Ob.Place>,
 def found(t: Tab(), -f: Ob.Place -> Ob.Place, +b: U32, +h: U32, +k: Key(), +p: Ob.Place, o: Own(t, f), e: {Nm.Trie.find(Ob.Place, t, b, h, k) == Some{p} : Maybe<&2, Ob.Place>}) -> Found(t, f, p, k):
   match t:
     case Nm.Trie.empty{}:
-      K.none.some(Ob.Place, Found(Nm.Trie.empty{}, f, p, k), p, e)
+      K.none.some(Ob.Place, Found(t, f, p, k), p, e)
     case Nm.Trie.node{+i, +j, +u, +lo, +hi}:
       (eu, r) = o
       (_, s) = r

@@ -67,11 +67,11 @@ def r.arg(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2
     case Bk.Quan.Q0{}:
       r.arg.dead(ds, kf, g, fs, hg, hw, hf, x, es, hs)
     case Bk.Quan.Q1{}:
-      S.Res.go{S.Cf.ev{x, es, Con{S.Fr.fun{Bk.Quan.Q1{}, g}, fs}}, {==}, (hs, ({==}, hg, hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.arg{q, x, es}, fs}}, S.Cf.ev{x, es, Con{S.Fr.fun{Bk.Quan.Q1{}, g}, fs}}, kf), (1n, {==}),
-        S3.rv.lift(ds, fs, hf, Bk.Term.App{Bk.Quan.Q1{}, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, 1n+Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Bk.Term.App{Bk.Quan.Q1{}, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Cx.Pg.same{{==}, 0n, {==}})}
+      S.Res.go{S.Cf.ev{x, es, Con{S.Fr.fun{q, g}, fs}}, {==}, (hs, ({==}, hg, hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.arg{q, x, es}, fs}}, S.Cf.ev{x, es, Con{S.Fr.fun{q, g}, fs}}, kf), (1n, {==}),
+        S3.rv.lift(ds, fs, hf, Bk.Term.App{q, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, 1n+Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Bk.Term.App{q, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Cx.Pg.same{{==}, 0n, {==}})}
     case Bk.Quan.Q2{}:
-      S.Res.go{S.Cf.ev{x, es, Con{S.Fr.fun{Bk.Quan.Q2{}, g}, fs}}, {==}, (hs, ({==}, hg, hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.arg{q, x, es}, fs}}, S.Cf.ev{x, es, Con{S.Fr.fun{Bk.Quan.Q2{}, g}, fs}}, kf), (1n, {==}),
-        S3.rv.lift(ds, fs, hf, Bk.Term.App{Bk.Quan.Q2{}, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, 1n+Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Bk.Term.App{Bk.Quan.Q2{}, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Cx.Pg.same{{==}, 0n, {==}})}
+      S.Res.go{S.Cf.ev{x, es, Con{S.Fr.fun{q, g}, fs}}, {==}, (hs, ({==}, hg, hw), hf), 0n, Bd.bz(ds, S.Cf.ret{g, Con{S.Fr.arg{q, x, es}, fs}}, S.Cf.ev{x, es, Con{S.Fr.fun{q, g}, fs}}, kf), (1n, {==}),
+        S3.rv.lift(ds, fs, hf, Bk.Term.App{q, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, 1n+Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Bk.Term.App{q, Gh.tm(g), El.Term.subst(x, Gh.te(es), 0n)}, Wt.uw(x, Wt.gws(es), 2n+S.fw(fs)), Cx.Pg.same{{==}, 0n, {==}})}
 
 # Pairs
 # -----

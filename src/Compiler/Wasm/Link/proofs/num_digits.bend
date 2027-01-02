@@ -57,7 +57,7 @@ def Dig.u32(d: Dig) -> U32:
 def Us(ds: List<&2, Dig>) -> List<&2, U32>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, rest}:
       Con{Dig.u32(d), Us(rest)}
 
@@ -99,23 +99,23 @@ def up.is(ds: List<&2, Dig>) -> {Lk.Digits.next(Us(ds)) == Us(Up(ds)) : List<&2,
   match ds:
     case Nil{}:
       {==}
-    case Con{Dig.d0{}, +rest}:
+    case Con{Dig.d0{}, _}:
       {==}
-    case Con{Dig.d1{}, +rest}:
+    case Con{Dig.d1{}, _}:
       {==}
-    case Con{Dig.d2{}, +rest}:
+    case Con{Dig.d2{}, _}:
       {==}
-    case Con{Dig.d3{}, +rest}:
+    case Con{Dig.d3{}, _}:
       {==}
-    case Con{Dig.d4{}, +rest}:
+    case Con{Dig.d4{}, _}:
       {==}
-    case Con{Dig.d5{}, +rest}:
+    case Con{Dig.d5{}, _}:
       {==}
-    case Con{Dig.d6{}, +rest}:
+    case Con{Dig.d6{}, _}:
       {==}
-    case Con{Dig.d7{}, +rest}:
+    case Con{Dig.d7{}, _}:
       {==}
-    case Con{Dig.d8{}, +rest}:
+    case Con{Dig.d8{}, _}:
       {==}
     case Con{Dig.d9{}, +rest}:
       Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.next(Us(rest)), Us(Up(rest)), up.is(rest))
@@ -135,25 +135,25 @@ def twice.next(ds: List<&2, Dig>) -> {Lk.Digits.twice(Us(ds), True{}) == Lk.Digi
   match ds:
     case Nil{}:
       {==}
-    case Con{Dig.d0{}, +rest}:
+    case Con{Dig.d0{}, _}:
       {==}
-    case Con{Dig.d1{}, +rest}:
+    case Con{Dig.d1{}, _}:
       {==}
-    case Con{Dig.d2{}, +rest}:
+    case Con{Dig.d2{}, _}:
       {==}
-    case Con{Dig.d3{}, +rest}:
+    case Con{Dig.d3{}, _}:
       {==}
-    case Con{Dig.d4{}, +rest}:
+    case Con{Dig.d4{}, _}:
       {==}
-    case Con{Dig.d5{}, +rest}:
+    case Con{Dig.d5{}, _}:
       {==}
-    case Con{Dig.d6{}, +rest}:
+    case Con{Dig.d6{}, _}:
       {==}
-    case Con{Dig.d7{}, +rest}:
+    case Con{Dig.d7{}, _}:
       {==}
-    case Con{Dig.d8{}, +rest}:
+    case Con{Dig.d8{}, _}:
       {==}
-    case Con{Dig.d9{}, +rest}:
+    case Con{Dig.d9{}, _}:
       {==}
 
 # two times the next number is two more
@@ -163,46 +163,46 @@ def next.twice(ds: List<&2, Dig>, b: Bool) -> {Lk.Digits.twice(Lk.Digits.next(Us
       {==}
     case Nil{} True{}:
       {==}
-    case Con{Dig.d0{}, +rest} False{}:
+    case Con{Dig.d0{}, _} False{}:
       {==}
-    case Con{Dig.d0{}, +rest} True{}:
+    case Con{Dig.d0{}, _} True{}:
       {==}
-    case Con{Dig.d1{}, +rest} False{}:
+    case Con{Dig.d1{}, _} False{}:
       {==}
-    case Con{Dig.d1{}, +rest} True{}:
+    case Con{Dig.d1{}, _} True{}:
       {==}
-    case Con{Dig.d2{}, +rest} False{}:
+    case Con{Dig.d2{}, _} False{}:
       {==}
-    case Con{Dig.d2{}, +rest} True{}:
+    case Con{Dig.d2{}, _} True{}:
       {==}
-    case Con{Dig.d3{}, +rest} False{}:
+    case Con{Dig.d3{}, _} False{}:
       {==}
-    case Con{Dig.d3{}, +rest} True{}:
+    case Con{Dig.d3{}, _} True{}:
       {==}
     case Con{Dig.d4{}, +rest} False{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest))
+      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), twice.next(rest))
     case Con{Dig.d4{}, +rest} True{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest))
-    case Con{Dig.d5{}, +rest} False{}:
+      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Us(rest), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest))
+    case Con{Dig.d5{}, _} False{}:
       {==}
-    case Con{Dig.d5{}, +rest} True{}:
+    case Con{Dig.d5{}, _} True{}:
       {==}
-    case Con{Dig.d6{}, +rest} False{}:
+    case Con{Dig.d6{}, _} False{}:
       {==}
-    case Con{Dig.d6{}, +rest} True{}:
+    case Con{Dig.d6{}, _} True{}:
       {==}
-    case Con{Dig.d7{}, +rest} False{}:
+    case Con{Dig.d7{}, _} False{}:
       {==}
-    case Con{Dig.d7{}, +rest} True{}:
+    case Con{Dig.d7{}, _} True{}:
       {==}
-    case Con{Dig.d8{}, +rest} False{}:
+    case Con{Dig.d8{}, _} False{}:
       {==}
-    case Con{Dig.d8{}, +rest} True{}:
+    case Con{Dig.d8{}, _} True{}:
       {==}
     case Con{Dig.d9{}, +rest} False{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), False{}))), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), next.twice(rest, False{}), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), Lk.Digits.twice(Us(rest), True{}), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest)))))
+      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), b), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), b))), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), next.twice(rest, b), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), Lk.Digits.twice(Us(rest), True{}), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), twice.next(rest)))))
     case Con{Dig.d9{}, +rest} True{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), False{}))), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), next.twice(rest, False{}), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), Lk.Digits.twice(Us(rest), True{}), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest)))))
+      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), False{}))), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), next.twice(rest, False{}), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), Lk.Digits.twice(Us(rest), b), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest)))))
 
 def double.zero(b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(0n), b) == Nb.Digits.of(Q.bit(b, 0n)) : List<&2, U32>}:
   match b:
@@ -228,10 +228,10 @@ def double(n: Nat, +b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(n), b) == Nb.Digit
 def low.of(b: Bool, +t: Word(31n)) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}})) == b : Bool}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{True{}, t}}), False{}, Nf.zero.is(True{}, t)) : {Bool.not(_) == True{} : Bool}
+      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{b, t}}), False{}, Nf.zero.is(b, t)) : {Bool.not(_) == b : Bool}
       {==}
     case False{}:
-      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{False{}, t}}), True{}, Nf.zero.is(False{}, t)) : {Bool.not(_) == False{} : Bool}
+      %Equal.sym(Bool, Nm.Bit.is_zero(U32{WCon{b, t}}), True{}, Nf.zero.is(b, t)) : {Bool.not(_) == b : Bool}
       {==}
 
 # the lowest bit of a number
@@ -257,7 +257,7 @@ def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, 
 def back(x: U32) -> {U32.from_nat(U32.to_nat(x)) == x : U32}:
   match x:
     case U32{+w}:
-      Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, U32{w}, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
+      Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, x, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
 
 # LAW: the digits by doubling are the digits by counting
 def digits(+x: U32) -> {Lk.Bits.digits(32n, x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:

@@ -102,11 +102,11 @@ def past.free(+y: Rt.Layout, +fine: Gc.Layout.fine(y), r: Gc.Regs, +new: List<&2
   match r fit:
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (el, (_, (_, (fo, _)))) = in
-      +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
+      +rs = {r : Gc.Regs}
       free.le(y, rs, True{}, Nat.add(Fl.Split.room(), hp), Wr.small.yes(y, rs, new, old, in),
         nursery.sum(Fl.Split.room(), hp, lim, Rt.Layout.spare(y), Rt.Layout.old(y), top, spare.room(y, fine), room, (%Equal.sym(Nat, lim, Rt.Layout.lim(y), el) : Gc.Le(Nat.add(Rt.Layout.spare(y), _), Rt.Layout.old(y)); lim.old(y, fine)), Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo)))
     case Gc.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
-      +rs = {Gc.Regs{hp, lim, from, to, top, full, end, next} : Gc.Regs}
+      +rs = {r : Gc.Regs}
       free.le(y, rs, False{}, Nat.add(Fl.Split.room(), hp), Wr.small.no(y, fine, rs, new, old, in), L.le.sum(Fl.Split.room(), Rt.Layout.spare(y), hp, hp, spare.room(y, fine), K.le.refl(hp)))
 
 # LEMMA: what Rt.output asks for is so at the end of a turn, but for Reg.next
@@ -141,7 +141,7 @@ def keep.holds(c: Ss.Here, -w: Nt.Wd, +z: Gc.Tree, +u: Nt.Wd, h: Ss.Here.holds(c
 
 def keep.frame(x: Ss.Fix, c: Ss.Here, +a: Nat, +w: Nt.Wd, +t: Gc.Tree, f: Dl.Frame(x, c, a, None{}), h: Ss.Here.holds(c, t, w)) -> Dl.Frame(x, Here.keep(c, w), a, Some{t}):
   match x c f:
-    case Ss.Fix{+y, _, _, _, _} Ss.Here{+m, Gc.Regs{_, _, _, _, _, _, _, _}, _, +new, +old} Tuple{s, Tuple{p, Tuple{e, _}}}:
+    case Ss.Fix{_, _, _, _, _} Ss.Here{_, Gc.Regs{_, _, _, _, _, _, _, _}, _, _, _} Tuple{s, Tuple{p, Tuple{e, _}}}:
       (s, (p, (e, h)))
 
 # The call of Rt.output
@@ -188,8 +188,8 @@ def goal.up(+x: Ss.Fix, +v: Fl.Val, +z: Maybe<&2, Gc.Tree>, +s: Nt.Wd, +u: Fl.Va
   match g:
     case Inl{Tuple{e, lt}}:
       Inl{(e, steps.next(Ds.Val.size(u), Ds.Val.size(v), n, Gc.Steps(Ss.Fix.max(x)), le, lt))}
-    case Inr{Inl{f}}:
-      Inr{Inl{f}}
+    case Inr{Inl{_}}:
+      g
     case Inr{Inr{o}}:
       Inr{Inr{ends(o)}}
 
@@ -238,10 +238,10 @@ def ask.ends(bs: Maybe<&2, List<&2, Word(8n)>>, +x: Ss.Fix, +v: Fl.Val, +a: Fl.V
   o: Dn.Out(x, Some{Re.Tree.of(b)}, Nt.Status.more(), Nil{}, bs, r)) -> Ds.Ended(x, Fs.Val.turn(v), r):
   match bs o:
     case Some{+cs} Tuple{+k, Tuple{er, Tuple{rd, Tuple{lv, nx}}}}:
-      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.ask{cs, b}, turn.none(v, Fs.Turn.ask{cs, b}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(a), b), Fs.Turn.ask{cs, b}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(a), Some{cs}, ea)))) : Ds.Ended(x, _, r)
+      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.ask{cs, b}, turn.none(v, Fs.Turn.ask{cs, b}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(a), b), Fs.Turn.ask{cs, b}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(a), bs, ea)))) : Ds.Ended(x, _, r)
       (k, (er, (rd, (lv, (nx, good)))))
     case None{} Tuple{+s, er}:
-      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, turn.none(v, Fs.Turn.none{}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(a), b), Fs.Turn.none{}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(a), None{}, ea)))) : Ds.Ended(x, _, r)
+      %Equal.sym(Fs.Turn, Fs.Val.turn(v), Fs.Turn.none{}, turn.none(v, Fs.Turn.none{}, eb, Equal.trans(Fs.Turn, Fs.Val.ask(Fs.Val.live(v)), Fs.Ask.if(True{}, Fs.Val.bytes(a), b), Fs.Turn.none{}, ask, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Fs.Turn, m => Fs.Ask.if(True{}, m, b), Fs.Val.bytes(a), bs, ea)))) : Ds.Ended(x, _, r)
       (s, er)
 
 # the two fields, and Reg.next

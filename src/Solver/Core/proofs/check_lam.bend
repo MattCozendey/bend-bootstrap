@@ -153,9 +153,9 @@ def lam_if(
   pk: B.CodIs(c, w, k, K0), h: Headed<c, w, m, cx, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), F}, Bk.Term.All{Mg.Quan.of(p), D, K0}, Q>
 ) -> J.Stepped<c, w, m, Ch.Lam.if(b, St.st(m), q, cx, f, d, e, k), Q>:
   match b h:
-    case True{} Headed{+px, cv, so, back}:
+    case True{} Headed{+px, _, _, _}:
       lam_go(c, hc, ba, w, m, cx, ro, cs, xs, Q, q, hq, f, F, pf, Mg.Quan.of(p), d, e, D, K0, pd, Qn.lives(p, q, hp, hq, eb), Ch.Cod.of(St.st(m), k, S.Ref.free(Ch.Cx.l(cx))),
-        Cd.cod_go(c, hc, k, w, m, ok, K0, pk, S.Ref.free(Ch.Cx.l(cx)), Fr.Term.free(FT.Cells.len(cs)), X.cx_free(c, w, cx, cs, xs, px, ro), {==}), Headed{px, cv, so, back})
+        Cd.cod_go(c, hc, k, w, m, ok, K0, pk, S.Ref.free(Ch.Cx.l(cx)), Fr.Term.free(FT.Cells.len(cs)), X.cx_free(c, w, cx, cs, xs, px, ro), {==}), h)
     case False{} _:
       J.no(c, w, m, ok, Q)
 
@@ -164,7 +164,7 @@ def lam(
   +q: U32, +hq: B.IsQuan(q), +f: U32, +F: Bk.Term, +pf: St.Is(c, w, f, F), -r: Ch.Fun, g: T.FunGot<c, w, m, r, Y>, u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Lam{Mg.Quan.of(q), F}, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Lam.fun(r, q, cx, f), Q>:
   match g:
-    case T.FunGot.no{w2, +m2, d, e, k, D, er, ok, la, pd}:
+    case T.FunGot.no{w2, +m2, d, e, k, D, er, ok, la, _}:
       %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), 4, d, e, k}, er) : J.Stepped<c, w, m, Ch.Lam.fun(_, q, cx, f), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Job.no(St.st(m2)), Q, J.no(c, w2, m2, ok, Q))
     case T.FunGot.yes{w2, +m2, +p, +d, +e, +k, +D, +K0, er, +ok, +la, +hp, pd, pk, so}:

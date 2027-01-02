@@ -36,7 +36,7 @@ def join(ws: List<&2, Low>, +vs: List<&2, Low>, +m: Mm.Buffers, +d: Mm.Buffers, 
     case Nil{}:
       %Equal.sym(Mm.Buffers, m, d, h) : Lows(vs, _, m2)
       g
-    case Con{Low{+i, +x}, +rest}:
+    case Con{Low{_, _}, +rest}:
       (+c, h1) = h
       (l, h2) = h1
       (w, h3) = h2
@@ -52,7 +52,7 @@ def far.if(s: Bool, r: Bool, +c: U32, +i: U32, +j: U32, l: Yes(U32.is_lt(i, 12))
     case True{} False{}:
       {==}
     case True{} True{}:
-      K.ff(Yes(False{}), Equal.trans(Bool, False{}, Bool.not(U32.is_lt(j, 12)), True{}, (%Equal.sym(U32, j, i, Q.eq.of(j, i, hr)) : {False{} == Bool.not(U32.is_lt(_, 12)) : Bool}; %Equal.sym(Bool, U32.is_lt(i, 12), True{}, l) : {False{} == Bool.not(_) : Bool}; {==}), h))
+      K.ff(Yes(False{}), Equal.trans(Bool, False{}, Bool.not(U32.is_lt(j, 12)), s, (%Equal.sym(U32, j, i, Q.eq.of(j, i, hr)) : {False{} == Bool.not(U32.is_lt(_, 12)) : Bool}; %Equal.sym(Bool, U32.is_lt(i, 12), s, l) : {False{} == Bool.not(_) : Bool}; {==}), h))
 
 def far(+c: U32, +i: U32, +j: U32, l: Yes(U32.is_lt(i, 12)), h: Yes(Far(c, j))) -> Yes(W.Apart(0, i, c, j)):
   far.if(U32.is_eq(c, 0), U32.is_eq(j, i), c, i, j, l, {==}, h)

@@ -295,7 +295,7 @@ def driven.held(b: Maybe<&2, Dr.Bind>, r: Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -l
 # no: the code that goes to the plain version, written at the world w1
 def driven.guard(-u: Nt.Num, -a: Fl.Atom, +no: Fl.Code, r: Dr.Driven, -cx: Dr.Ctx, +t: Dr.Tpl, +lo: Nat, +w1: Dr.World, j: Code.to(no, cx, W.World.todos(w1)), k: Driven.good(r, cx, t, lo, w1)) -> Driven.good(Dr.Driven.guard(u, a, no, r), cx, t, lo, w1):
   match r:
-    case Dr.Driven{Some{c}, +w, _}:
+    case Dr.Driven{Some{_}, +w, _}:
       (+f, (+g, i)) = k
       (f, (g, (i, code.more(no, w1, w, lo, more.of(w1, w, t, lo, f, g), cx, j))))
     case Dr.Driven{None{}, _, _}:
@@ -385,7 +385,7 @@ def plain.at(+cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -l
 def plain.new(r: Dr.Placed, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -> Dr.Driven, -lo: Nat, -w0: Dr.World, p: F.Placed.fits(r, Dr.Tpl.plain(t), t, lo, w0),
   k: @+c: Fl.Code -> @+w: Dr.World -> @f: W.World.fits(w, t, lo) -> @j: Code.to(c, cx, W.World.todos(w)) -> Driven.good(next(c, w), cx, t, lo, w)) -> Driven.good(Dr.Plain.new(r, cx, t, next), cx, t, lo, w0):
   match r:
-    case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, pl}}:
+    case Dr.Placed{+u, Dr.World{+v, +ms, +td, +z, _}}:
       match p:
         case ((a, (b, _)), (g, e)):
           plain.at(cx, t, next, lo, w0, v, ms, td, z, u, a, b, e, g, k)
@@ -397,7 +397,7 @@ def plain.jump(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, next: Fl.Code -> Dr.World -
       (a, (b, e)) = f
       plain.at(cx, t, next, lo, w0, u, ms, td, z, p, a, b, e, g, k)
     case Dr.World{+u, +ms, +td, +z, None{}}:
-      plain.new(Dr.World.place(Dr.World{u, ms, td, z, None{}}, Dr.Tpl.plain(t)), cx, t, next, lo, w0, U.place(Dr.World{u, ms, td, z, None{}}, Dr.Tpl.plain(t), t, lo, w0, f, g), k)
+      plain.new(Dr.World.place(w, Dr.Tpl.plain(t)), cx, t, next, lo, w0, U.place(w, Dr.Tpl.plain(t), t, lo, w0, f, g), k)
 
 # Steps
 # -----

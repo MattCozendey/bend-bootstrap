@@ -53,15 +53,15 @@ def mod.no(b: Bool, -x: Word(32n), -k: Nat) -> {Vl.Int.shift.if(32n, b, Sx.Opc.U
 def only(m: Maybe<&2, Word(32n)>, -s: Maybe<&2, Word(32n)>, h: {s == None{} : Maybe<&2, Word(32n)>}) ->
   {Maybe.or(&2, Sx.Val, Vl.Val.of_word32(m), Maybe.or(&2, Sx.Val, Vl.Val.of_bool(None{}), Vl.Val.of_word32(s))) == Lits(Me.Of(m)) : Maybe<&2, Sx.Val>}:
   match m:
-    case Some{w}:
+    case Some{_}:
       {==}
     case None{}:
-      %Equal.sym(Maybe<&2, Word(32n)>, s, None{}, h) : {Vl.Val.of_word32(_) == None{} : Maybe<&2, Sx.Val>}
+      %Equal.sym(Maybe<&2, Word(32n)>, s, m, h) : {Vl.Val.of_word32(_) == m : Maybe<&2, Sx.Val>}
       {==}
 
 def shifted(m: Maybe<&2, Word(32n)>) -> {Vl.Val.of_word32(m) == Lits(Me.Of(m)) : Maybe<&2, Sx.Val>}:
   match m:
-    case Some{w}:
+    case Some{_}:
       {==}
     case None{}:
       {==}
@@ -69,33 +69,33 @@ def shifted(m: Maybe<&2, Word(32n)>) -> {Vl.Val.of_word32(m) == Lits(Me.Of(m)) :
 def bin(o: Sh.Bin, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
   {Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(x), Sp.Lit(y)], Nil{}, t, exact) == Gives(Sh.Bin.is_test(o), o, x, y) : Maybe<&2, Sx.Val>}:
   match o x y:
-    case Sh.Bin.add{} U32{+a} U32{+b}:
+    case Sh.Bin.add{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.sub{} U32{+a} U32{+b}:
+    case Sh.Bin.sub{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.mul{} U32{+a} U32{+b}:
+    case Sh.Bin.mul{} U32{_} U32{_}:
       {==}
     case Sh.Bin.div{} U32{+a} U32{+b}:
       only(I.Int.div_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UDiv{}, a, Word.to_nat(32n, b)), div.no(Nat.is_lt(Word.to_nat(32n, b), 32n), a, Word.to_nat(32n, b)))
     case Sh.Bin.mod{} U32{+a} U32{+b}:
       only(I.Int.rem_u(32n, a, b), Vl.Int.shift(32n, Sx.Opc.UMod{}, a, Word.to_nat(32n, b)), mod.no(Nat.is_lt(Word.to_nat(32n, b), 32n), a, Word.to_nat(32n, b)))
-    case Sh.Bin.and{} U32{+a} U32{+b}:
+    case Sh.Bin.and{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.or{} U32{+a} U32{+b}:
+    case Sh.Bin.or{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.xor{} U32{+a} U32{+b}:
+    case Sh.Bin.xor{} U32{_} U32{_}:
       {==}
     case Sh.Bin.shl{} U32{+a} U32{+b}:
       shifted(Vl.Int.shift(32n, Sx.Opc.ShiftLeftLogical{}, a, Word.to_nat(32n, b)))
     case Sh.Bin.shr{} U32{+a} U32{+b}:
       shifted(Vl.Int.shift(32n, Sx.Opc.ShiftRightLogical{}, a, Word.to_nat(32n, b)))
-    case Sh.Bin.eq{} U32{+a} U32{+b}:
+    case Sh.Bin.eq{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.ne{} U32{+a} U32{+b}:
+    case Sh.Bin.ne{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.lt{} U32{+a} U32{+b}:
+    case Sh.Bin.lt{} U32{_} U32{_}:
       {==}
-    case Sh.Bin.ge{} U32{+a} U32{+b}:
+    case Sh.Bin.ge{} U32{+a} U32{_}:
       {==}
 
 # a test gives 1 or 0
@@ -110,25 +110,25 @@ def test(o: Sh.Bin, -x: U32, -y: U32, h: {Sh.Bin.is_test(o) == True{} : Bool}) -
     case Sh.Bin.ge{}:
       {==}
     case Sh.Bin.add{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.add{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.sub{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.sub{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.mul{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.mul{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.div{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.div{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.mod{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.mod{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.and{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.and{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.or{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.or{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.xor{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.xor{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.shl{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.shl{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
     case Sh.Bin.shr{}:
-      Pl.no({Me.Bin.eval(Sh.Bin.shr{}, x, y) == Some{0} : Maybe<&2, U32>}, h)
+      Pl.no({Me.Bin.eval(o, x, y) == Some{0} : Maybe<&2, U32>}, h)
 
 def select(b: Bool, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
   {Vl.Val.apply(Sx.Opc.Select{}, [Sx.Val.bool{b}, Sp.Lit(x), Sp.Lit(y)], Nil{}, t, exact) == Some{Sp.Lit(Bool.pick(U32, b, x, y))} : Maybe<&2, Sx.Val>}:
@@ -140,7 +140,7 @@ def select(b: Bool, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
 
 def ones(x: U32, -k: Sx.Ty, -exact: Bool) -> {Vl.Val.apply(Sx.Opc.BitCount{}, [Sp.Lit(x)], Nil{}, k, exact) == Some{Sp.Lit(Me.Ones(x))} : Maybe<&2, Sx.Val>}:
   match x:
-    case U32{w}:
+    case U32{_}:
       {==}
 
 def extract(-v: Sx.Val, -more: List<&2, Sx.Val>, -t: Sx.Ty, -exact: Bool) ->
@@ -151,5 +151,5 @@ def extract(-v: Sx.Val, -more: List<&2, Sx.Val>, -t: Sx.Ty, -exact: Bool) ->
 def not_zero(x: U32, -t: Sx.Ty, -exact: Bool) ->
   {Vl.Val.apply(Sx.Opc.INotEqual{}, [Sp.Lit(x), Sp.Lit(0)], Nil{}, t, exact) == Some{Sx.Val.bool{U32.is_ne(x, 0)}} : Maybe<&2, Sx.Val>}:
   match x:
-    case U32{w}:
+    case U32{_}:
       {==}

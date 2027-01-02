@@ -99,7 +99,7 @@ def Flags.lam(d: Bool, r: Maybe<&2, List<&2, Bool>>) -> Maybe<&2, List<&2, Bool>
     case Some{ds}:
       Some{Con{d, ds}}
     case None{}:
-      None{}
+      r
 
 # a pair in place of the next two arguments
 def Flags.prj(r: Maybe<&2, List<&2, Bool>>) -> Maybe<&2, List<&2, Bool>>:
@@ -109,7 +109,7 @@ def Flags.prj(r: Maybe<&2, List<&2, Bool>>) -> Maybe<&2, List<&2, Bool>>:
     case Some{_}:
       Some{[False{}]}
     case None{}:
-      None{}
+      r
 
 # the shorter list
 def Flags.min(a: List<&2, Bool>, b: List<&2, Bool>) -> List<&2, Bool>:
@@ -133,7 +133,7 @@ def Flags.mat(h: Maybe<&2, List<&2, Bool>>, m: Maybe<&2, List<&2, Bool>>) -> May
     case None{} Some{Nil{}}:
       Some{[False{}]}
     case None{} None{}:
-      None{}
+      h
 
 def Flags.app(r: Maybe<&2, List<&2, Bool>>) -> Maybe<&2, List<&2, Bool>>:
   match r:
@@ -248,7 +248,7 @@ def Arith.flo(o: Maybe<&2, F32.Flo>) -> Maybe<&2, Arith>:
     case Some{+o0}:
       Arith.flo.of(F32.Flo.is_two(o0), o0)
     case None{}:
-      None{}
+      o
 
 # what a primitive does with numbers
 def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
@@ -286,37 +286,37 @@ def Arith.of(p: Pm.Prim) -> Maybe<&2, Arith>:
     case Pm.Prim.word_to_nat{}:
       Some{Arith.nat{}}
     case Pm.Prim.word_and{}:
-      Some{Arith.form{Pm.Prim.word_and{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_or{}:
-      Some{Arith.form{Pm.Prim.word_or{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_xor{}:
-      Some{Arith.form{Pm.Prim.word_xor{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_not{}:
-      Some{Arith.form{Pm.Prim.word_not{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_inc{}:
-      Some{Arith.form{Pm.Prim.word_inc{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_shl{}:
-      Some{Arith.form{Pm.Prim.word_shl{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_shr{}:
-      Some{Arith.form{Pm.Prim.word_shr{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_add{}:
-      Some{Arith.form{Pm.Prim.word_add{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_sub{}:
-      Some{Arith.form{Pm.Prim.word_sub{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_mul{}:
-      Some{Arith.form{Pm.Prim.word_mul{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_adc{}:
-      Some{Arith.form{Pm.Prim.word_adc{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_mul_go{}:
-      Some{Arith.form{Pm.Prim.word_mul_go{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_pad{}:
-      Some{Arith.form{Pm.Prim.word_pad{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.word_low{}:
-      Some{Arith.form{Pm.Prim.word_low{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.nat_divmod_go{}:
-      Some{Arith.form{Pm.Prim.nat_divmod_go{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.u32_divmod_go{}:
-      Some{Arith.form{Pm.Prim.u32_divmod_go{}}}
+      Some{Arith.form{p}}
     case Pm.Prim.u32_add{}:
       Arith.two(Nt.Num.u32{}, Nt.Prim.u32_add{})
     case Pm.Prim.u32_sub{}:
@@ -464,7 +464,7 @@ def Shape.of(p: Pm.Prim, +n: Nat, +m: Nat, +b: Bool, +u: U32) -> Maybe<&2, Shape
 def Pars.nums(ps: List<&2, Par>) -> List<&2, Nt.Num>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Par.fix{_}, rest}:
       Pars.nums(rest)
     case Con{Par.num{t}, rest}:
@@ -481,14 +481,14 @@ def Lit.size(v: Cd.Val) -> Nat:
 # v, when it has no cell
 def Val.flat(v: Fl.Val) -> Maybe<&2, Fl.Val>:
   match v:
-    case Fl.Val.nat{n}:
-      Some{Fl.Val.nat{n}}
-    case Fl.Val.u32{x}:
-      Some{Fl.Val.u32{x}}
-    case Fl.Val.word{n, w}:
-      Some{Fl.Val.word{n, w}}
-    case Fl.Val.ctor{k, Fl.Val.nil{}}:
-      Some{Fl.Val.ctor{k, Fl.Val.nil{}}}
+    case Fl.Val.nat{_}:
+      Some{v}
+    case Fl.Val.u32{_}:
+      Some{v}
+    case Fl.Val.word{_, _}:
+      Some{v}
+    case Fl.Val.ctor{_, Fl.Val.nil{}}:
+      Some{v}
     case _:
       None{}
 
@@ -525,7 +525,7 @@ def Term.const(t: Bk.Term, in: Bool) -> Maybe<&2, Fl.Val>:
     case Bk.Term.Lab{k} False{}:
       Some{Fl.Val.lab{k}}
     case Bk.Term.Tup{Bk.Quan.Q1{}, a, b} True{}:
-      Fields.con(Term.const(a, False{}), Term.const(b, True{}))
+      Fields.con(Term.const(a, False{}), Term.const(b, in))
     case Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{+k}, b} False{}:
       Maybe.bind(&2, Fl.Val, Fl.Val, Term.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
     case _ _:
@@ -557,7 +557,7 @@ def Term.left(t: Bk.Term, +k: List<&2, Word(8n)>, n: Nat) -> Nat:
     case Bk.Term.App{_, f, x} 1n+p:
       Term.left(f, k, Term.left(x, k, p))
     case Bk.Term.Tup{+q, +a, +b} 1n+(+p):
-      Lits.if(Term.const(Bk.Term.Tup{q, a, b}, False{}), p, u => Term.left(a, k, Term.left(b, k, p)))
+      Lits.if(Term.const(t, False{}), p, u => Term.left(a, k, Term.left(b, k, p)))
     case Bk.Term.Prj{h} 1n+p:
       Term.left(h, k, p)
     case Bk.Term.Mat{_, h, m} 1n+p:
@@ -575,7 +575,7 @@ def Lit.const(v: Cd.Val, in: Bool) -> Maybe<&2, Fl.Val>:
     case Cd.Val.lab{k} False{}:
       Some{Fl.Val.lab{k}}
     case Cd.Val.tup{Bk.Quan.Q1{}, a, b} True{}:
-      Fields.con(Lit.const(a, False{}), Lit.const(b, True{}))
+      Fields.con(Lit.const(a, False{}), Lit.const(b, in))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, b} False{}:
       Maybe.bind(&2, Fl.Val, Fl.Val, Lit.const(b, True{}), vs => Val.flat(Fl.Val.pack(k, vs)))
     case _ _:
@@ -592,7 +592,7 @@ def Lit.number.if(s: Nt.Special, v: Unit -> Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.V
 def Lit.number(+v: Cd.Val) -> Maybe<&2, Fl.Val>:
   match v:
     case Cd.Val.tup{+q, Cd.Val.lab{+k}, +b}:
-      Lit.number.if(Nt.Special.of(k), u => Lit.const(Cd.Val.tup{q, Cd.Val.lab{k}, b}, False{}))
+      Lit.number.if(Nt.Special.of(k), u => Lit.const(v, False{}))
     case _:
       None{}
 
@@ -776,7 +776,7 @@ def Def.body(+d: Bk.Def, code: Bk.Def -> Cd.Def) -> Maybe<&2, Body>:
     case Bk.Def{+k, +t, +v, +o}:
       +c = Copy.is(k)
       Body.const(Term.const(v, False{}), u => Body.pick(Bool.or(c, Nat.is_lt(0n, Term.left(v, k, Term.limit()))), c,
-        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit())), Term.has(v, k)), z => code(Bk.Def{k, t, v, o})))
+        u => Bool.and(Nat.is_lt(0n, Term.left(v, Nil{}, Term.rec.limit())), Term.has(v, k)), z => code(d)))
 
 # Chains
 #
@@ -826,7 +826,7 @@ def Info.of(+ds: List<&2, Bool>, w: Nat, +b: Maybe<&2, Body>, a: Maybe<&2, Arith
 def Def.info(+d: Bk.Def, code: Bk.Def -> Cd.Def, p: Maybe<&2, Pm.Prim>) -> Info:
   match d:
     case Bk.Def{+k, +t, +v, +o}:
-      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(Bk.Def{k, t, v, o}, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)), v, k)
+      Info.of(Def.args(Nv.Term.is_fun(v), v), Term.lams(v), Def.body(d, code), Maybe.bind(&2, Pm.Prim, Arith, p, q => Arith.of(q)), v, k)
 
 def Info.args(i: Maybe<&2, Info>) -> List<&2, Bool>:
   match i:

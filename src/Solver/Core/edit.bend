@@ -60,7 +60,7 @@ def Defs.before(ds: List<&2, Bk.Def>, +d: Bk.Def, +k: List<&2, Word(8n)>) -> Lis
 def Defs.drop(ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{+d, rest}:
       Sl.Defs.drop.if(Nm.Name.same(k, L.Def.name(d)), d, Defs.drop(rest, k))
 
@@ -188,7 +188,7 @@ def Names.out.if(gone: Bool, k: List<&2, Word(8n)>, rest: List<&2, List<&2, Word
 def Names.out(ks: List<&2, List<&2, Word(8n)>>, +s: Nm.Trie<Bool>) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+k, rest}:
       Names.out.if(Y.Marks.has(k, s), k, Names.out(rest, s))
 
@@ -196,8 +196,8 @@ def Parts.put(ks: List<&2, List<&2, Word(8n)>>, rest: List<&2, V.Part>) -> List<
   match ks:
     case Nil{}:
       rest
-    case Con{k, more}:
-      Con{V.Part.of(Con{k, more}), rest}
+    case Con{_, _}:
+      Con{V.Part.of(ks), rest}
 
 def Part.change(has: Bool, p: V.Part, ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, rest: List<&2, V.Part>) -> List<&2, V.Part>:
   match has p:
@@ -210,7 +210,7 @@ def Part.change(has: Bool, p: V.Part, ds: List<&2, Bk.Def>, +n: List<&2, Word(8n
 def Parts.change(ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>) -> List<&2, V.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{+p, rest}:
       Part.change(V.Part.has(p, n), p, ds, n, Parts.change(rest, ds, n))
 
@@ -224,7 +224,7 @@ def Part.less(has: Bool, p: V.Part, +gone: Nm.Trie<Bool>, rest: List<&2, V.Part>
 def Parts.less(ps: List<&2, V.Part>, +n: List<&2, Word(8n)>, +gone: Nm.Trie<Bool>) -> List<&2, V.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{+p, rest}:
       Part.less(V.Part.has(p, n), p, gone, Parts.less(rest, n, gone))
 
@@ -285,7 +285,7 @@ def Def.kept(d: Maybe<Bk.Def>) -> Maybe<&2, Bk.Def>:
     case Some{d}:
       Some{d}
     case None{}:
-      None{}
+      d
 
 # the def of the name n before the change. once: whether the book had two of them. ds: the defs before the change
 def Change.old(once: Maybe<&2, Bool>, ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>) -> Maybe<&2, Bk.Def>:
@@ -293,7 +293,7 @@ def Change.old(once: Maybe<&2, Bool>, ds: List<&2, Bk.Def>, +n: List<&2, Word(8n
     case Some{_}:
       Def.kept(Book.find(ds, n))
     case None{}:
-      None{}
+      once
 
 def Type.is_same(d: Maybe<&2, Bk.Def>, T: Bk.Term) -> Bool:
   match d:
@@ -330,7 +330,7 @@ def Change.refs(change: Sl.Change, old: Maybe<&2, Bk.Def>) -> List<&2, List<&2, 
 def Flag.is_same(d: Maybe<&2, Bk.Def>, o: Bool) -> Bool:
   match d o:
     case Some{Bk.Def{_, _, _, True{}}} True{}:
-      True{}
+      o
     case Some{Bk.Def{_, _, _, False{}}} False{}:
       True{}
     case _ _:
@@ -465,7 +465,7 @@ def Failed.stays(f: V.Failed, +gone: Nm.Trie<Bool>, +kept: Bool) -> Bool:
 def Fails.less(fs: List<&2, V.Failed>, +gone: Nm.Trie<Bool>, +kept: Bool) -> List<&2, V.Failed>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{+f, rest}:
       Fails.if(Failed.stays(f, gone, kept), f, Fails.less(rest, gone, kept))
 
@@ -473,7 +473,7 @@ def Fails.less(fs: List<&2, V.Failed>, +gone: Nm.Trie<Bool>, +kept: Bool) -> Lis
 def Fails.went(fs: List<&2, V.Failed>, +gone: Nm.Trie<Bool>, +kept: Bool) -> List<&2, V.Failed>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{+f, rest}:
       Fails.if(Bool.not(Failed.stays(f, gone, kept)), f, Fails.went(rest, gone, kept))
 
@@ -517,7 +517,7 @@ def Tried.change(t: V.Tried, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Boo
 def Worlds.change(ts: List<&2, V.Tried>, +i: D.Instance, +j: D.Instance, +names: Nm.Trie<Bool>, +change: Sl.Change, +kept: Bool) -> List<&2, V.Tried>:
   match ts:
     case Nil{}:
-      Nil{}
+      ts
     case Con{t, rest}:
       Con{Tried.change(t, i, j, names, change, kept), Worlds.change(rest, i, j, names, change, kept)}
 
@@ -583,7 +583,7 @@ def Looks.put(ks: List<&2, List<&2, Word(8n)>>, known: Nm.Trie<Known>) -> Nm.Tri
 def Def.hint(gone: Bool, known: Maybe<&2, Known>, look: Unit -> Maybe<&2, Sl.Hint>) -> Maybe<&2, Sl.Hint>:
   match gone known:
     case False{} None{}:
-      None{}
+      known
     case False{} Some{Known.stays{h}}:
       Some{h}
     case _ _:
@@ -593,7 +593,7 @@ def Def.hint(gone: Bool, known: Maybe<&2, Known>, look: Unit -> Maybe<&2, Sl.Hin
 def Hints.again(ds: List<&2, Bk.Def>, +gone: Nm.Trie<Bool>, +ks: Nm.Trie<Known>, +names: Nm.Trie<Bool>) -> List<&2, Sl.Hint>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, _}, rest}:
       V.Hint.cons(Def.hint(Y.Marks.has(k, gone), Nm.Trie.get(Known, k, ks), u => V.Hint.bad(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k)), Hints.again(rest, gone, ks, names))
 

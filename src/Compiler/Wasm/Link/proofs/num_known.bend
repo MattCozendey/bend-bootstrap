@@ -92,7 +92,7 @@ def free.all(n: Nat, +r: List<&2, Lk.Slot>, -p: Lk.Func -> Data, g: C.Slots.All(
 def Tail(bs: List<&2, Ob.Body>) -> List<&2, Ob.Body>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{_, rest}:
       rest
 
@@ -129,12 +129,12 @@ def First(bs: List<&2, Ob.Body>) -> Maybe<&2, Ob.Body>:
 def past.get(bs: List<&2, Ob.Body>, n: Nat) -> {List.get(&2, Ob.Body, bs, n) == First(Past(bs, n)) : Maybe<&2, Ob.Body>}:
   match bs n:
     case Nil{} +m:
-      %Equal.sym(List<&2, Ob.Body>, Past(Nil{}, m), Nil{}, past.nil(m)) : {None{} == First(_) : Maybe<&2, Ob.Body>}
+      %Equal.sym(List<&2, Ob.Body>, Past(bs, m), bs, past.nil(m)) : {None{} == First(_) : Maybe<&2, Ob.Body>}
       {==}
     case Con{_, _} 0n:
       {==}
     case Con{+b, +rest} 1n++m:
-      %Equal.sym(List<&2, Ob.Body>, Past(Con{b, rest}, 1n+m), Past(rest, m), past.con(m, b, rest)) : {List.get(&2, Ob.Body, rest, m) == First(_) : Maybe<&2, Ob.Body>}
+      %Equal.sym(List<&2, Ob.Body>, Past(bs, 1n+m), Past(rest, m), past.con(m, b, rest)) : {List.get(&2, Ob.Body, rest, m) == First(_) : Maybe<&2, Ob.Body>}
       past.get(rest, m)
 
 # the functions of the runtime from the number n on
@@ -144,8 +144,8 @@ def own.all(bs: List<&2, Ob.Body>, +n: Nat, +rt: Ob.Obj, +ps: Homes(), +e: {Past
       Unit{}
     case Con{+b, +rest}:
       ((rt, ({==}, Equal.trans(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Lk.Obj.bodies(rt), n), First(Past(Lk.Obj.bodies(rt), n)), Some{b}, past.get(Lk.Obj.bodies(rt), n),
-        Equal.cong(List<&2, Ob.Body>, Maybe<&2, Ob.Body>, l => First(l), Past(Lk.Obj.bodies(rt), n), Con{b, rest}, e)))),
-        own.all(rest, 1n+n, rt, ps, Equal.cong(List<&2, Ob.Body>, List<&2, Ob.Body>, l => Tail(l), Past(Lk.Obj.bodies(rt), n), Con{b, rest}, e)))
+        Equal.cong(List<&2, Ob.Body>, Maybe<&2, Ob.Body>, l => First(l), Past(Lk.Obj.bodies(rt), n), bs, e)))),
+        own.all(rest, 1n+n, rt, ps, Equal.cong(List<&2, Ob.Body>, List<&2, Ob.Body>, l => Tail(l), Past(Lk.Obj.bodies(rt), n), bs, e)))
 
 def runtime.all(+rt: Ob.Obj, +ps: Homes()) -> C.Slots.All(Lk.Runtime.slots(rt), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)):
   slots.all(Lk.Home.funcs(Nt.Home.rt{}, rt, Nil{}), Lk.Slots.free(Lk.Runtime.free(Lk.Obj.count(rt)), Nil{}), f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f),
@@ -170,10 +170,10 @@ def func.or(m: Maybe<&2, Lk.Func>, f: Lk.Func) -> Lk.Func:
 def its.get(m: Maybe<&2, Ob.Body>, +h: Nt.Home, +u: Nat, +f: Lk.Func, e: {E.Its(h, u, m) == Some{f} : E.One()}) -> {m == Some{F.B(f)} : Maybe<&2, Ob.Body>}:
   match m:
     case Some{+b}:
-      %Equal.cong(E.One(), Lk.Func, x => func.or(x, f), Some{F.Fn(h, u, b)}, Some{f}, e) : {Some{b} == Some{F.B(_)} : Maybe<&2, Ob.Body>}
+      %Equal.cong(E.One(), Lk.Func, x => func.or(x, f), Some{F.Fn(h, u, b)}, Some{f}, e) : {m == Some{F.B(_)} : Maybe<&2, Ob.Body>}
       {==}
     case None{}:
-      some.no({None{} == Some{F.B(f)} : Maybe<&2, Ob.Body>}, Lk.Func, f, e)
+      some.no({m == Some{F.B(f)} : Maybe<&2, Ob.Body>}, Lk.Func, f, e)
 
 # a home of ps is not the runtime
 def find.rest(h: Nt.Home, +rt: Ob.Obj, +ps: Homes(), +o: Ob.Obj, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, e: {Nb.Parts.find(ps, h) == Some{o} : G.Obj()}) -> {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, h) == Some{o} : G.Obj()}:
@@ -181,8 +181,8 @@ def find.rest(h: Nt.Home, +rt: Ob.Obj, +ps: Homes(), +o: Ob.Obj, +new: {Nb.Parts
     case Nt.Home.def{_, _}:
       e
     case Nt.Home.rt{}:
-      some.no({Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, Nt.Home.rt{}) == Some{o} : G.Obj()}, Ob.Obj, o,
-        Equal.trans(G.Obj(), None{}, Nb.Parts.find(ps, Nt.Home.rt{}), Some{o}, Equal.sym(G.Obj(), Nb.Parts.find(ps, Nt.Home.rt{}), None{}, Nw.gone(ps, Nw.Rt(rt), Nt.Home.rt{}, {==}, new)), e))
+      some.no({Nb.Parts.find(Con{Nb.Part{h, rt}, ps}, h) == Some{o} : G.Obj()}, Ob.Obj, o,
+        Equal.trans(G.Obj(), None{}, Nb.Parts.find(ps, h), Some{o}, Equal.sym(G.Obj(), Nb.Parts.find(ps, h), None{}, Nw.gone(ps, Nw.Rt(rt), h, {==}, new)), e))
 
 def home.known(m: G.Obj(), +rt: Ob.Obj, +ps: Homes(), +f: Lk.Func, +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}, +e: {Nb.Parts.find(ps, F.H(f)) == m : G.Obj()}, g: {E.Of(m, F.H(f), F.U(f)) == Some{f} : E.One()}) -> Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f):
   match m:
@@ -245,15 +245,15 @@ def leaf.all(n: Nat, t: Lk.Pages, +a: U32, +y: Lk.Layout, +deep: Nat, -p: Lk.Fun
     case _ Lk.Pages.none{}:
       Unit{}
     case 0n Lk.Pages.page{+s, +q}:
-      K.ft(Tree.All(0n, Lk.Pages.page{s, q}, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_page(x), Lk.Pages.page{s, q}, Lk.Pages.none{}, e))
+      K.ft(Tree.All(0n, t, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_page(x), t, Lk.Pages.none{}, e))
     case 1n+_ Lk.Pages.page{+s, +q}:
       %Equal.sym(Lk.Page, q, Lk.Page.of(Lk.Page.funcs(q), Lk.Layout.places(y)),
-        Equal.cong(Lk.Pages, Lk.Page, x => Page.or(x, q), Lk.Pages.page{s, q}, Lk.Pages.made(Lk.Page.of(Lk.Page.funcs(q), Lk.Layout.places(y)), a, y, deep), e)) : C.Page.All(_, p)
+        Equal.cong(Lk.Pages, Lk.Page, x => Page.or(x, q), t, Lk.Pages.made(Lk.Page.of(Lk.Page.funcs(q), Lk.Layout.places(y)), a, y, deep), e)) : C.Page.All(_, p)
       C.page.all(Lk.Page.funcs(q), Lk.Layout.places(y), p, h)
     case 0n Lk.Pages.node{+s, +l, +r}:
-      K.ft(Tree.All(0n, Lk.Pages.node{s, l, r}, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_node(x), Lk.Pages.node{s, l, r}, Lk.Pages.none{}, e))
+      K.ft(Tree.All(0n, t, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_node(x), t, Lk.Pages.none{}, e))
     case 1n+_ Lk.Pages.node{+s, +l, +r}:
-      K.ft(Tree.All(0n, Lk.Pages.node{s, l, r}, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_node(x), Lk.Pages.node{s, l, r}, Lk.Pages.made(Lk.Page.of(Nil{}, Lk.Layout.places(y)), a, y, deep), e))
+      K.ft(Tree.All(0n, t, p), Equal.cong(Lk.Pages, Bool, x => Pages.is_node(x), t, Lk.Pages.made(Lk.Page.of(Nil{}, Lk.Layout.places(y)), a, y, deep), e))
 
 # FACT: each function in the pages of the homes ps is known
 def tree.all(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +deep: Nat, +b: U32, +rt: Ob.Obj, +ps: Homes(), +new: {Nb.Parts.are_new(ps, [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool},
@@ -266,8 +266,8 @@ def tree.all(d: Nat, t: Lk.Pages, +n: Nat, +a: Nat, +z: Nat, +y: Lk.Layout, +dee
       Unit{}
     case 1n++e Lk.Pages.page{+s, +q}:
       (e1, _) = good
-      K.ft(Tree.All(1n+e, Lk.Pages.page{s, q}, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)), Equal.cong(Lk.Pages, Bool, x => Pages.is_page(x), Lk.Pages.page{s, q}, Lk.Pages.none{}, e1))
-    case 1n++e Lk.Pages.node{+s, +lo, +hi}:
+      K.ft(Tree.All(1n+e, t, f => Known(Con{Nb.Part{Nt.Home.rt{}, rt}, ps}, f)), Equal.cong(Lk.Pages, Bool, x => Pages.is_page(x), t, Lk.Pages.none{}, e1))
+    case 1n++e Lk.Pages.node{_, +lo, +hi}:
       (_, (gl, gh)) = good
       (sl, sh) = sound
       (tree.all(e, lo, n, a, z, y, deep, b, rt, ps, new, gl, sl), tree.all(e, hi, Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), Nat.add(z, R.Two(e)), y, deep, b, rt, ps, new, gh, sh))
@@ -281,10 +281,10 @@ def parts.all(d: Nat, t: Lk.Pages, +a: U32, +y: Lk.Layout, +r: List<&2, Lk.Part>
     case 0n Lk.Pages.page{_, Lk.Page{_, _, _}}:
       (x, _) = h
       (x, g)
-    case 1n++e Lk.Pages.page{+s, +q}:
-      Empty.absurd(Parts.All(Lk.Pages.parts(1n+e, Lk.Pages.page{s, q}, a, y, r), p), h)
-    case 0n Lk.Pages.node{+s, +l, +i}:
-      Empty.absurd(Parts.All(Lk.Pages.parts(0n, Lk.Pages.node{s, l, i}, a, y, r), p), h)
+    case 1n++e Lk.Pages.page{_, _}:
+      Empty.absurd(Parts.All(Lk.Pages.parts(1n+e, t, a, y, r), p), h)
+    case 0n Lk.Pages.node{_, _, _}:
+      Empty.absurd(Parts.All(Lk.Pages.parts(0n, t, a, y, r), p), h)
     case 1n++e Lk.Pages.node{_, +lo, +hi}:
       (x, z) = h
       parts.all(e, lo, a, y, Lk.Pages.parts(e, hi, U32.add(a, U32.shln(1, e)), y, r), p, x, parts.all(e, hi, U32.add(a, U32.shln(1, e)), y, r, p, z, g))
@@ -314,8 +314,8 @@ def over.all(d: Nat, t: Lk.Pages, +r: Fns(), -p: Lk.Func -> Data, h: Tree.All(d,
       app.all(os, r, p, x, g)
     case 1n++e Lk.Pages.page{+s, +q}:
       Empty.absurd(S.All(Lk.Func, Lk.Pages.over(Lk.Pages.page{s, q}, r), p), h)
-    case 0n Lk.Pages.node{+s, +l, +i}:
-      Empty.absurd(S.All(Lk.Func, Lk.Pages.over(Lk.Pages.node{s, l, i}, r), p), h)
+    case 0n Lk.Pages.node{_, _, _}:
+      Empty.absurd(S.All(Lk.Func, Lk.Pages.over(t, r), p), h)
     case 1n++e Lk.Pages.node{+s, +lo, +hi}:
       (x, z) = h
       leaving.all(Bool.not(Nat.is_eq(Lk.Sum.over(s), 0n)), r, q => Lk.Pages.over(lo, Lk.Pages.over(hi, q)), p, g, over.all(e, lo, Lk.Pages.over(hi, r), p, x, over.all(e, hi, r, p, z, g)))

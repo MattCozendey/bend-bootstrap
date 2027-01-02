@@ -36,22 +36,22 @@ def out.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +a: Nat, +k: Na
   match ps h g:
     case Nil{} _ g0:
       match g0:
-    case Con{Sp.Spot{+c, +n}, _} Tuple{o, _} Inl{Tuple{e, f}}:
+    case Con{Sp.Spot{+c, _}, _} Tuple{o, _} Inl{Tuple{e, f}}:
       %e : Sp.Alt(Sp.Le(Nat.add(k, _), lo), Sp.Le(hi, _))
       %f : Sp.Alt(Sp.Le(Nat.add(_, c), lo), Sp.Le(hi, c))
       o
-    case Con{Sp.Spot{+c, +n}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
+    case Con{Sp.Spot{_, _}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
       out.has(rest, lo, hi, at, a, k, t, g1)
 
 def out.end(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, +a: Nat, +k: Nat, h: Spots.out(ps, lo, hi, at), g: Sp.Spots.has(ps, a, k)) -> Sp.Le(Nat.add(k, a), at):
   match ps h g:
     case Nil{} _ g0:
       match g0:
-    case Con{Sp.Spot{+c, +n}, _} Tuple{_, Tuple{o, _}} Inl{Tuple{e, f}}:
+    case Con{Sp.Spot{+c, _}, _} Tuple{_, Tuple{o, _}} Inl{Tuple{e, f}}:
       %e : Sp.Le(Nat.add(k, _), at)
       %f : Sp.Le(Nat.add(_, c), at)
       o
-    case Con{Sp.Spot{+c, +n}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
+    case Con{Sp.Spot{_, _}, +rest} Tuple{_, Tuple{_, t}} Inr{g1}:
       out.end(rest, lo, hi, at, a, k, t, g1)
 
 # nor is a word between lo and hi
@@ -84,7 +84,7 @@ def out.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +at: Nat, h: Spots.out(
       {==}
     case Con{Sp.Spot{+c, 0n}, _} Tuple{_, Tuple{e, _}}:
       O.not.lt(a, c, K.le.trans(c, at, a, e, le))
-    case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, t}}:
+    case Con{Sp.Spot{_, 1n+_}, +rest} Tuple{_, Tuple{_, t}}:
       out.below(rest, lo, hi, at, t, a, le)
 
 # Words
@@ -129,21 +129,21 @@ def Sim(+lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>,
 
 def ptr.kind(w: Nt.Wd) -> Nt.Cell:
   match w:
-    case Nt.Wd.ptr{t, _, _, uw1742}:
+    case Nt.Wd.ptr{t, _, _, _}:
       t
     case _:
       Nt.Cell.con{}
 
 def ptr.flag(w: Nt.Wd) -> Bool:
   match w:
-    case Nt.Wd.ptr{_, d, _, uw1743}:
+    case Nt.Wd.ptr{_, d, _, _}:
       d
     case _:
       False{}
 
 def ptr.adr(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{_, _, a, uw1744}:
+    case Nt.Wd.ptr{_, _, a, _}:
       a
     case Nt.Wd.fwd{a}:
       a
@@ -217,19 +217,19 @@ def out.first(+lo: Nat, +hi: Nat, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), h: Sp.A
   match h:
     case Inl{e}:
       Inl{K.le.trans(1n+a, Nat.add(k, a), lo, L.le.right(1n, k, a, some), e)}
-    case Inr{e}:
-      Inr{e}
+    case Inr{_}:
+      h
 
 def place.at(ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, +lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>,
   places: Places(ps, lo, hi, f, h, m, cs), has: Sp.Spots.has(ps, a, k)) -> Place(a, k, lo, hi, f, h, m, cs):
   match ps places has:
     case Nil{} _ h0:
       match h0:
-    case Con{Sp.Spot{+b, +n}, +rest} Tuple{p, _} Inl{Tuple{e, g}}:
+    case Con{Sp.Spot{+b, _}, _} Tuple{p, _} Inl{Tuple{e, g}}:
       %e : Place(_, k, lo, hi, f, h, m, cs)
       %g : Place(b, _, lo, hi, f, h, m, cs)
       p
-    case Con{Sp.Spot{+b, +n}, +rest} Tuple{_, q} Inr{t}:
+    case Con{Sp.Spot{_, _}, +rest} Tuple{_, q} Inr{t}:
       place.at(rest, a, k, lo, hi, f, h, m, cs, q, t)
 
 def moves.first(k: Nat, -lo: Nat, -hi: Nat, -f: List<&2, Nt.Wd>, -h: List<&2, Nt.Wd>, -a: Nat, -m: List<&2, Nt.Wd>, -b: Nat, some: Sp.Le(1n, k), mv: Moves(k, lo, hi, f, h, a, m, b)) ->
@@ -284,8 +284,8 @@ def cell.still(+t: Nt.Cell, +d: Bool, +o: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat
   match wh:
     case Inl{(+has, _)}:
       still.no(Sp.Holds(Sp.Tree.cell{t, d, xs}, m, Nil{}, cs, Nt.Wd.ptr{t, d, a, o}), lo, hi, a, Sp.Tree.count(xs), some, still, Wr.has.start(new, lo, hi, a, Sp.Tree.count(xs), fn, has), Wr.has.end(new, lo, hi, a, Sp.Tree.count(xs), fn, has))
-    case Inr{wh2}:
-      Hp.keep(Sp.Tree.cell{t, d, xs}, h, Nil{}, old, m, Nil{}, cs, keeps, Nt.Wd.ptr{t, d, a, o}, Kp.cell.out(t, d, xs, h, Nil{}, old, a, o, (size, (some, Inr{wh2}))))
+    case Inr{_}:
+      Hp.keep(Sp.Tree.cell{t, d, xs}, h, Nil{}, old, m, Nil{}, cs, keeps, Nt.Wd.ptr{t, d, a, o}, Kp.cell.out(t, d, xs, h, Nil{}, old, a, o, (size, (some, wh))))
 
 def cell.sim(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +lo: Nat, +hi: Nat, +top: Nat, +f: List<&2, Nt.Wd>, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +cs: List<&2, Sp.Spot>,
   +sim: Sim(lo, hi, top, f, h, m, new, old, cs), +w: Nt.Wd, +v: Nt.Wd, link: Moved(lo, hi, f, w, v), c: Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Kp.Cell.in(t, xs, h, new, old, a)))),

@@ -46,7 +46,7 @@ def one.closed(f: Nt.Fn, -w: Fl.Way, n: Nat, -c: Fl.Code) -> {Sl.Blocks.are_open
 def one(b: Fl.Block) -> Same([b]):
   match b:
     case Fl.Block{+f, +w, +n, +c}:
-      closed([Fl.Block{f, w, n, c}], one.closed(f, w, n, c))
+      closed([b], one.closed(f, w, n, c))
 
 def bare.closed(f: Nt.Fn, -w: Fl.Way, -c: Fl.Code, -rest: List<&2, Fl.Block>) -> {Sl.Blocks.are_open(Con{Fl.Block{f, w, 0n, c}, rest}) == False{} : Bool}:
   match f:

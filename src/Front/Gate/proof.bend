@@ -85,8 +85,8 @@ def fast.good(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.Def>,
     case True{}:
       +q = P.Book.part(ds)
       gave(m, ds, q, Fst.fast_good(Bd.Known.work(t), q, eo), Pp.part_right(ds),
-        Equal.trans(Bs(), G.Module.build(q), G.Module.build.in(q, t, True{}), m,
-          Equal.sym(Bs(), G.Module.build.in(q, t, True{}), G.Module.build(q), Fst.fast_build(q, t, et, eo)), e))
+        Equal.trans(Bs(), G.Module.build(q), G.Module.build.in(q, t, ok), m,
+          Equal.sym(Bs(), G.Module.build.in(q, t, ok), G.Module.build(q), Fst.fast_build(q, t, et, eo)), e))
     case False{}:
       if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
 
@@ -97,9 +97,9 @@ def of.good(w: G.Written, +m: Bs(), e: {G.Module.of(w, True{}) == m : Bs()}, no:
       +t = Bd.Defs.of(q)
       fast.good(Fa.Book.fast(Bd.Known.work(t), q), ds, m, t, {==}, {==}, e, no)
     case G.Written.refused{+why}:
-      error.no(Whole(G.Written.refused{why}, m), why, m, e, no)
+      error.no(Whole(w, m), why, m, e, no)
     case G.Written.short{+bs}:
-      error.no(Whole(G.Written.short{bs}, m), X.Bytes.of("a book that the solver can judge"), m, e, no)
+      error.no(Whole(w, m), X.Bytes.of("a book that the solver can judge"), m, e, no)
 
 def S.a_module_comes_from_a_good_part(write, files, m, e, no):
   of.good(write(files), m, e, no)
@@ -158,8 +158,8 @@ def fast.seals(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.Def>,
     case True{}:
       +q = P.Book.part(ds)
       sealed.fast(m, ds, q, Bd.Known.work(t), Pp.part_right(ds),
-        Equal.trans(Bs(), G.Module.build(q), G.Module.build.in(q, t, True{}), m,
-          Equal.sym(Bs(), G.Module.build.in(q, t, True{}), G.Module.build(q), Fst.fast_build(q, t, et, eo)), e), eo)
+        Equal.trans(Bs(), G.Module.build(q), G.Module.build.in(q, t, ok), m,
+          Equal.sym(Bs(), G.Module.build.in(q, t, ok), G.Module.build(q), Fst.fast_build(q, t, et, eo)), e), eo)
     case False{}:
       if.seals(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
 
@@ -216,8 +216,8 @@ def spirv.fast.good(ok: Bool, +ds: List<&2, Bk.Def>, +m: Bs(), +t: Nm.Trie<Bk.De
     case True{}:
       +q = P.Book.part(ds)
       spirv.gave(m, ds, q, Fst.fast_good(Bd.Known.work(t), q, eo), Pp.part_right(ds),
-        Equal.trans(Bs(), G.Spirv.build(q), G.Spirv.build.in(q, t, True{}), m,
-          Equal.sym(Bs(), G.Spirv.build.in(q, t, True{}), G.Spirv.build(q), Fst.fast_spirv_build(q, t, et, eo)), e))
+        Equal.trans(Bs(), G.Spirv.build(q), G.Spirv.build.in(q, t, ok), m,
+          Equal.sym(Bs(), G.Spirv.build.in(q, t, ok), G.Spirv.build(q), Fst.fast_spirv_build(q, t, et, eo)), e))
     case False{}:
       spirv.if.good(A.Book.left(P.Book.part(ds)), ds, m, {==}, e, no)
 
@@ -228,9 +228,9 @@ def spirv.of.good(w: G.Written, +m: Bs(), e: {G.Spirv.of(w) == m : Bs()}, no: {S
       +t = Bd.Defs.of(q)
       spirv.fast.good(Fa.Book.fast(Bd.Known.work(t), q), ds, m, t, {==}, {==}, e, no)
     case G.Written.refused{+why}:
-      error.no(SpirvWhole(G.Written.refused{why}, m), why, m, e, no)
+      error.no(SpirvWhole(w, m), why, m, e, no)
     case G.Written.short{+bs}:
-      error.no(SpirvWhole(G.Written.short{bs}, m), X.Bytes.of("a book that the solver can judge"), m, e, no)
+      error.no(SpirvWhole(w, m), X.Bytes.of("a book that the solver can judge"), m, e, no)
 
 def S.a_spirv_comes_from_a_good_part(write, files, m, e, no):
   spirv.of.good(write(files), m, e, no)

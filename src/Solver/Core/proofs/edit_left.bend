@@ -317,7 +317,7 @@ def all_in(ds: Defs(), -g: Gone(), -Q: (Bk.Def -> Data), e: Sp.Every(Bk.Def, ds,
   match ds e:
     case Nil{} _:
       Unit{}
-    case Con{+d, +rest} Sp.And{a, b}:
+    case Con{_, +rest} Sp.And{a, b}:
       Sp.And{Stay.in{a}, all_in(rest, g, Q, b)}
 
 def left_of(-A: Data, -B: Data, x: Sp.And<A, B>) -> A:
@@ -410,7 +410,7 @@ def not_in(b: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +ks: R.Names(), +gon
   eh: {E.Def.hits(n, T, v, gone) == True{} : Bool}) -> {b == False{} : Bool}:
   match b s:
     case True{} Sp.And{wT, wv}:
-      K.ff({True{} == False{} : Bool},
+      K.ff({b == False{} : Bool},
         (%eh : {False{} == _ : Bool}
           Equal.sym(Bool, E.Def.hits(n, T, v, gone), False{},
             R.or_no(Y.Marks.has(n, gone), Bool.or(E.Term.hits(T, gone), E.Term.hits(v, gone)), R.every_has(ks, n, j => {Y.Marks.has(j, gone) == False{} : Bool}, a, eb),

@@ -172,7 +172,7 @@ def F32.nat.go(f: Nat, +n: Nat, +low: Bool, +q: U32, fits: Bool) -> F32:
     case _ True{}:
       F32.nat.round(U32.from_nat(n), low, q)
     case 0n False{}:
-      F32{Fl.Float.inf(23n, 8n, False{})}
+      F32{Fl.Float.inf(23n, 8n, fits)}
     case 1n+p False{}:
       +h = Nat.div(n, 2n)
       F32.nat.go(p, h, Bool.or(low, Nat.is_eq(Nat.mod(n, 2n), 1n)), U32.add(q, 1), F32.nat.fits(h))

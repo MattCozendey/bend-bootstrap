@@ -416,9 +416,9 @@ def write.then(o: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.H
     case None{} Tuple{+k, Tuple{e, Tuple{live, after}}}:
       +n = {1n+Tp.Less(Tu.Most(x)) : Nat}
       +ls = Ls(w, b, uy, u, Nt.Wd.none{})
-      %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)}, e) : Fw(x, h, None{}, Nt.Res.then(_, z => s => Nt.Ins.run(n, Write.last(), Ls(w, b, uy, u, z), s, Ss.Fix.fs(x))))
-      Tk.one(r => Fw(x, h, None{}, r), x, n, True{}, Nt.Test.none{}, Rt.L(4n), Tu.None.code(), Rt.Go(Rt.Rt.tree.down(), Down.es()), ls, k, Nt.Wd.none{}, Tk.loc(k, 4n, ls, Nt.Wd.none{}, {==}), {==},
-        Tk.ret(r => Fw(x, h, None{}, r), x, n, Rt.W(Nt.Wd.none{}), ls, k, Nt.Wd.none{}, Tk.imm(k, Nt.Wd.none{}, ls), lost.up(x, h, k, live, after)))
+      %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)}, e) : Fw(x, h, o, Nt.Res.then(_, z => s => Nt.Ins.run(n, Write.last(), Ls(w, b, uy, u, z), s, Ss.Fix.fs(x))))
+      Tk.one(r => Fw(x, h, o, r), x, n, True{}, Nt.Test.none{}, Rt.L(4n), Tu.None.code(), Rt.Go(Rt.Rt.tree.down(), Down.es()), ls, k, Nt.Wd.none{}, Tk.loc(k, 4n, ls, Nt.Wd.none{}, {==}), {==},
+        Tk.ret(r => Fw(x, h, o, r), x, n, Rt.W(Nt.Wd.none{}), ls, k, Nt.Wd.none{}, Tk.imm(k, Nt.Wd.none{}, ls), lost.up(x, h, k, live, after)))
 
 # the write in an array of u elements that is not flat
 def write.go(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd, +y: Fl.Val, +uy: Nt.Wd, +given: Given(x, h, v, w, y, uy), +b: U32, +u: U32, +t: Term(y, Read(Some{Fl.Val.u32{u}}, v, b))) ->
@@ -534,7 +534,7 @@ def none.view(+c: Nt.Ins, +i: Nat, +es: List<&2, Nt.Wd>, +o: Nt.Ins, +a: Nat, +x
         size.then(r => Ts.Finds(x, a, h, None{}, r), x, fine, h, live, v, fv, w, holds, q, L.le([Tu.End(h), q], [L.F{L.P{L.C{32n}, L.P{L.C{12n}, L.V{0n}}}, L.V{1n}}], L.C{32n}, L.V{1n}, (few(Tu.Most(x), Tu.End(h), Tu.end.max(x, h, live)), {==})), i, c, ls, {==},
           (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.size(v), None{}, no) : Ts.Finds(x, a, h, None{}, Tk.Run(x, 1n+q, Sized.rest(i, c), Nt.Wds.snoc(ls, Ts.Size.wd(_)), h));
             Tk.one(r => Ts.Finds(x, a, h, None{}, r), x, 1n+q, True{}, Nt.Test.nil{}, Rt.L(i), Tu.None.code(), c, Nt.Wds.snoc(ls, Nt.Wd.nil{}), h, Nt.Wd.nil{}, Tk.loc(h, i, Nt.Wds.snoc(ls, Nt.Wd.nil{}), Nt.Wd.nil{}, l), {==}, Tu.none.run(x, 1n+q, a, Nt.Wds.snoc(ls, Nt.Wd.nil{}), h, live, None{}, {==})))))
-    case Inr{Tuple{+ds, Tuple{+f, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+uw, Tuple{+ew, Tuple{+sh, Tuple{+es1, Tuple{+t, op}}}}}}}}}}}:
+    case Inr{Tuple{+ds, Tuple{_, Tuple{+p, Tuple{+s, Tuple{+k, Tuple{_, Tuple{_, Tuple{+sh, Tuple{+es1, Tuple{+t, op}}}}}}}}}}}:
       K.none.some(Fl.Val, Ts.Finds(x, a, h, None{}, Tk.Run(x, 1n+Tp.Less(Tu.Most(x)), Rt.If1(Nt.Test.arr{}, Rt.L(0n), o, Rt.Tree.sized(Rt.L(0n), i, c)), Con{w, es}, h)), W.Num(W.Size(k)), Equal.trans(Maybe<&2, Fl.Val>, None{}, Fl.Val.size(v), Some{W.Num(W.Size(k))}, Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.size(v), None{}, no), Tv.size.flat(v, ds, p, s, k, sh, es1, t, op)))
 
 def Ts.near_none(x, fine, h, live, v, term, good, no, w, holds, z, n):

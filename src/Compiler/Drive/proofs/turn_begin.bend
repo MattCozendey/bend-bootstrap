@@ -78,21 +78,21 @@ def find.skip(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>
   match kd:
     case Nil{}:
       {==}
-    case Con{+d, +rest}:
+    case Con{_, +rest}:
       find.skip(rest, ds, ts, u)
 
 def gets.skip(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Nat) -> {D.Specs.gets(List.append(&2, D.Spec, B.Entries.specs(kd, ds), ts), Nt.Fn.rt{u}) == D.Specs.gets(ts, Nt.Fn.rt{u}) : D.Fit}:
   match kd:
     case Nil{}:
       {==}
-    case Con{+d, +rest}:
+    case Con{_, +rest}:
       gets.skip(rest, ds, ts, u)
 
 def gives.skip(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +u: Nat) -> {N.Specs.gives(List.append(&2, D.Spec, B.Entries.specs(kd, ds), ts), Nt.Fn.rt{u}) == N.Specs.gives(ts, Nt.Fn.rt{u}) : Bool}:
   match kd:
     case Nil{}:
       {==}
-    case Con{+d, +rest}:
+    case Con{_, +rest}:
       gives.skip(rest, ds, ts, u)
 
 # the templates after those of the calls
@@ -173,14 +173,14 @@ def begins(k: Maybe<&2, Fl.Val>, u: Maybe<&2, Cd.Val>, +n: Nat, +ds: List<&2, Bk
       +p = Bp.Book.prog(n, ds, hs)
       +E = B.Book.env(n, ds, hs)
       +g2 = N.Val.with(Bw.Book.found(ds), g)
-      %own.with(Bw.Book.found(ds), g) : S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(Some{f}, i)), p, R.Cx{E, Cd.Step.app(Bw.Book.made(ds), False{}, g2, Ti.bytes(i), Nil{}), Nat.add(_, W.own(Ti.bytes(i))), 0n, Nil{}, False{}}, 0n, 8n)
+      %own.with(Bw.Book.found(ds), g) : S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fs.Turn.start(k, i)), p, R.Cx{E, Cd.Step.app(Bw.Book.made(ds), False{}, g2, Ti.bytes(i), Nil{}), Nat.add(_, W.own(Ti.bytes(i))), 0n, Nil{}, False{}}, 0n, 8n)
       call.begins(p, E, B.book.has(n, ds, hs, ok), f, g2, i, h)
     case None{} None{}:
       jump.begins(Bp.Book.prog(n, ds, hs), n, ds, hs, B.book.has(n, ds, hs, ok), i)
-    case Some{+f} None{}:
-      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(Some{f}, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), None{}, i), 0n, 8n), h)
-    case None{} Some{+g}:
-      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(None{}, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), Some{g}, i), 0n, 8n), h)
+    case Some{_} None{}:
+      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), u, i), 0n, 8n), h)
+    case None{} Some{_}:
+      Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(Bp.Book.prog(n, ds, hs)), Fs.Turn.start(k, i)), Bp.Book.prog(n, ds, hs), B.Turn.cx(B.Book.env(n, ds, hs), u, i), 0n, 8n), h)
 
 def B.turn.begins(n, ds, hs, ok, js, k, u, w, h, i):
   begins(k, u, n, ds, hs, ok, h, i)

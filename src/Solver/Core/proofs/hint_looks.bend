@@ -58,7 +58,7 @@ def of_ok(hs: Hints(), +i: D.Instance, -ks: Names(), -left: U32, h: H.Listed(i, 
   match hs h:
     case Nil{} _:
       Unit{}
-    case Con{+h0, +rest} Sp.And{a, b}:
+    case Con{_, +rest} Sp.And{a, b}:
       Sp.And{Tells.ok{a}, of_ok(rest, i, ks, left, b)}
 
 def join(a: Hints(), -i: D.Instance, -ks: Names(), -left: U32, -b: Hints(), ha: All(i, ks, left, a), hb: All(i, ks, left, b)) -> All(i, ks, left, List.append(&2, Sl.Hint, a, b)):
@@ -95,7 +95,7 @@ def twin_if(x: Maybe<&2, Bool>, +k: Name(), +rest: Names(), +book: Defs(), +m: V
   match x:
     case Some{True{}}:
       Twin{k, Equal.cong(To.Bad(), V.Misnamed, y => some_of(y, m), Some{V.Misnamed{True{}, k}}, Some{m}, e), or_left(Sd.Name.is_eq(k, k), Th.Names.has(rest, k), Np.name.refl(k)),
-        H.count_twice(Sl.Defs.count(book, k), (%H.counted(book, k) : {_ == Some{True{}} : Maybe<&2, Bool>}; ex))}
+        H.count_twice(Sl.Defs.count(book, k), (%H.counted(book, k) : {_ == x : Maybe<&2, Bool>}; ex))}
     case Some{False{}}:
       twin_next(k, rest, book, m, go(e))
     case None{}:
@@ -104,7 +104,7 @@ def twin_if(x: Maybe<&2, Bool>, +k: Name(), +rest: Names(), +book: Defs(), +m: V
 def twin(ks: Names(), +book: Defs(), +m: V.Misnamed, e: {V.Names.twice(ks, H.Known(book)) == Some{m} : To.Bad()}) -> Twin<ks, book, m>:
   match ks:
     case Nil{}:
-      K.ff(Twin<Nil{}, book, m>, Equal.cong(To.Bad(), Bool, y => Maybe.is_some(&2, V.Misnamed, y), None{}, Some{m}, e))
+      K.ff(Twin<ks, book, m>, Equal.cong(To.Bad(), Bool, y => Maybe.is_some(&2, V.Misnamed, y), None{}, Some{m}, e))
     case Con{+k, +rest}:
       twin_if(Nm.Trie.get(Bool, k, H.Known(book)), k, rest, book, m, {==}, e, g => twin(rest, book, m, g))
 
@@ -142,13 +142,13 @@ def none_r(a: Hints(), -b: Hints(), h: {List.append(&2, Sl.Hint, a, b) == Nil{} 
 def less_if(a: Bool, b: Bool, -x: Sl.Hint, -hs: Hints(), -gs: Hints(), hab: Is(a) -> Is(b), h: {To.Hinted(V.Hint.put(Bool.not(b), x, hs)) == False{} : Bool}, go: {To.Hinted(hs) == False{} : Bool} -> {To.Hinted(gs) == False{} : Bool}) -> {To.Hinted(V.Hint.put(Bool.not(a), x, gs)) == False{} : Bool}:
   match a b:
     case False{} True{}:
-      K.ft({To.Hinted(gs) == False{} : Bool}, h)
+      K.ft({To.Hinted(gs) == a : Bool}, h)
     case False{} False{}:
       go(h)
     case True{} True{}:
       h
     case True{} False{}:
-      K.ff({To.Hinted(V.Hint.put(False{}, x, gs)) == False{} : Bool}, hab({==}))
+      K.ff({To.Hinted(V.Hint.put(b, x, gs)) == b : Bool}, hab({==}))
 
 def less(hs: Hints(), +a: Names(), +b: Names(), +hi: O.In(a, b), h: {To.Hinted(V.Hints.within(hs, V.Marks.of(b))) == False{} : Bool}) -> {To.Hinted(V.Hints.within(hs, V.Marks.of(a))) == False{} : Bool}:
   match hs:
@@ -187,7 +187,7 @@ def limit_by(+book: Defs(), +open: Names(), +x: Sh.Shelf, +sf: Sp.Shelf.For<x, T
 def first_in(ks: Names(), +js: Names(), hn: Is(Li.Some_(Name(), ks)), h: O.In(ks, js)) -> Has(js, V.Name.first(ks)):
   match ks:
     case Nil{}:
-      K.ff(Has(js, V.Name.first(Nil{})), hn)
+      K.ff(Has(js, V.Name.first(ks)), hn)
     case Con{+k, +rest}:
       K.and.l(Th.Names.has(js, k), Th.Names.within(rest, js), h)
 

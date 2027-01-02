@@ -243,8 +243,8 @@ def mode.e.noncell(r: Cd.Ref, +at: U32, h: NonCell(r)) -> {De.Mode.e(Cd.Ref.mode
       {==}
     case Cd.Ref.const{_, _} _:
       {==}
-    case Cd.Ref.cell{j, k} h0:
-      Empty.absurd({De.Mode.e(Cd.Ref.mode(Cd.Ref.cell{j, k}, at)) == 0 : U32}, h0)
+    case Cd.Ref.cell{_, _} h0:
+      Empty.absurd({De.Mode.e(Cd.Ref.mode(r, at)) == 0 : U32}, h0)
     case Cd.Ref.reg{_} _:
       {==}
     case Cd.Ref.any{} _:
@@ -293,7 +293,7 @@ def any.arg.of(mx: Cd.Mode, my: Cd.Mode, +o: U32, +e0: U32, +d: Cd.Word32, n: Re
   hc: De.Code(De.Link.words(Cd.Modes.instr(mx, my, o, e0, d, Nil{}), n, Nil{}), m, pc)) ->
   Sigma<&2, &2, U32, l => Sigma<&2, &2, U32, h => O.Arg(O.Mode.const{}, 0, ee, pc, fp, m, l, h)>>:
   match mx my n hc:
-    case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, +bv, +jv, _} Re.Nums{+ps, +ls} Tuple{h0, Tuple{h1, _}}:
+    case Cd.Mode{+mv, +av, +iv, _} Cd.Mode{+lv, _, +jv, _} Re.Nums{_, _} Tuple{h0, Tuple{h1, _}}:
       +w0 = De.Pack(o, mv, lv, U32.or(e0, U32.or(iv, jv)))
       (w0, (av,
         ((%Equal.sym(U32, U32.add(pc, 0), pc, Bl.u32.add.zero(pc)) : F.At(m, 3, _, w0); h0),
@@ -336,7 +336,7 @@ def ref.val.arg(r: Cd.Ref, +at: U32, +ee: U32, +pc: U32, +fp: Nat, +kc: U32, +tl
         Equal.trans(U32, U32.add(i, 0), i, U32.from_nat(U32.to_nat(i)), Bl.u32.add.zero(i), Equal.sym(U32, U32.from_nat(U32.to_nat(i)), i, U321.back(i)))
       (O.Mode.reg{}, ({==}, (%Equal.sym(U32, U32.add(i, 0), U32.from_nat(U32.to_nat(i)), ei) : O.Two(m, 0, O.Left(_, 1n), lo, hi); hh)))
     case Cd.Ref.any{} _ h0 _:
-      Empty.absurd(Sigma<&2, &2, O.Mode, p => K.P2({De.Mode.m(Cd.Ref.mode(Cd.Ref.any{}, at)) == O.Mode.number(p) : U32}, O.Arg(p, De.Mode.a(Cd.Ref.mode(Cd.Ref.any{}, at)), ee, pc, U32.from_nat(fp), m, lo, hi))>, h0)
+      Empty.absurd(Sigma<&2, &2, O.Mode, p => K.P2({De.Mode.m(Cd.Ref.mode(r, at)) == O.Mode.number(p) : U32}, O.Arg(p, De.Mode.a(Cd.Ref.mode(r, at)), ee, pc, U32.from_nat(fp), m, lo, hi))>, h0)
 
 def ee.eq.noncell(+e0: U32, +x: Cd.Ref, +y: Cd.Ref, +at: U32, +a2: U32, hx: NonCell(x), hy: NonCell(y)) ->
   {U32.or(e0, U32.or(De.Mode.e(Cd.Ref.mode(x, at)), De.Mode.e(Cd.Ref.mode(y, a2)))) == e0 : U32}:
@@ -358,7 +358,7 @@ def cell.fits20(r: Cd.Ref, +at: U32, +n: Re.Nums, +lo: U32, +hi: U32, +m: Mm.Buf
     case Cd.Ref.reg{_} _:
       {==}
     case Cd.Ref.any{} h0:
-      Empty.absurd({N.fits(20n, U32.to_nat(De.Mode.e(Cd.Ref.mode(Cd.Ref.any{}, at)))) == True{} : Bool}, h0)
+      Empty.absurd({N.fits(20n, U32.to_nat(De.Mode.e(Cd.Ref.mode(r, at)))) == True{} : Bool}, h0)
 
 def noncell.absurd(-G: Type, +r: Cd.Ref, +j: Nat, +k: Nat, h: NonCell(r), e: {r == Cd.Ref.cell{j, k} : Cd.Ref}) -> G:
   Empty.absurd(G, (%e : NonCell(_); h))
@@ -574,22 +574,22 @@ def block.ins.xy.e0.go(+o: Ma.Op, x: Cd.Ref, +y: Cd.Ref, +d: Cd.Word32, +n: Re.N
          Equal.trans(U32, U32.or(0, U32.or(U32.from_nat(k), 0)), U32.or(U32.from_nat(k), 0), U32.from_nat(k), u32.zero.or(U32.or(U32.from_nat(k), 0)), u32.or.zero(U32.from_nat(k))))
       +he : {N.fits(20n, U32.to_nat(U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))))) == True{} : Bool} =
         (%Equal.sym(U32, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), U32.from_nat(k), ee_eq) : {N.fits(20n, U32.to_nat(_)) == True{} : Bool}; fits20.from_nat(k, hk20))
-      +hk_y = hk.for.y(Cd.Ref.cell{j, k}, y, at, n, m, kc, hk0)
-      block.ins.xy.e0.of(o, Cd.Ref.cell{j, k}, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, he, hc0,
-        ref.val.arg(Cd.Ref.cell{j, k}, at, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), pc, fp, kc, Cd.Mode.words(my, Nil{}), n, m, xl, xh,
+      +hk_y = hk.for.y(x, y, at, n, m, kc, hk0)
+      block.ins.xy.e0.of(o, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, he, hc0,
+        ref.val.arg(x, at, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), pc, fp, kc, Cd.Mode.words(my, Nil{}), n, m, xl, xh,
           Bl.u32.sub.cancel(pc, kc),
           +j2 => +k2 => eq => Equal.trans(U32, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), U32.from_nat(k), U32.from_nat(k2), ee_eq,
-            Equal.cong(Cd.Ref, U32, r => De.Mode.e(Cd.Ref.mode(r, 0)), Cd.Ref.cell{j, k}, Cd.Ref.cell{j2, k2}, eq)),
+            Equal.cong(Cd.Ref, U32, r => De.Mode.e(Cd.Ref.mode(r, 0)), x, Cd.Ref.cell{j2, k2}, eq)),
           (p0, (hf0, (h60, (hk20, (hp0, hh0))))), hk0),
         ref.val.arg(y, a2, U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))), pc, fp, U32.add(kc, 0), Nil{}, n, m, yl, yh,
           Bl.u32.sub.cancel.off(pc, kc, 0),
           +j2 => +k2 => eq => noncell.absurd({U32.or(0, U32.or(U32.from_nat(k), De.Mode.e(my))) == U32.from_nat(k2) : U32}, y, j2, k2, hy_nc, eq), hy_val, hk_y))
     case Cd.Ref.local{+j} _ hx_v hc0 hk0:
-      block.ins.xy.e0.noncell(o, Cd.Ref.local{j}, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Unit{}, hx_v, hy_val, hc0, hk0)
+      block.ins.xy.e0.noncell(o, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Unit{}, hx_v, hy_val, hc0, hk0)
     case Cd.Ref.const{+wl, +wh} _ hx_v hc0 hk0:
-      block.ins.xy.e0.noncell(o, Cd.Ref.const{wl, wh}, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Unit{}, hx_v, hy_val, hc0, hk0)
+      block.ins.xy.e0.noncell(o, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Unit{}, hx_v, hy_val, hc0, hk0)
     case Cd.Ref.reg{+ri} _ hx_v hc0 hk0:
-      block.ins.xy.e0.noncell(o, Cd.Ref.reg{ri}, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Unit{}, hx_v, hy_val, hc0, hk0)
+      block.ins.xy.e0.noncell(o, x, y, d, n, m, pc, kc, fp, xl, xh, yl, yh, Unit{}, hx_v, hy_val, hc0, hk0)
     case Cd.Ref.any{} _ h0 _ _:
       Empty.absurd(Sigma<&2, &2, U32, ee => S.Ins(m, pc, U32.from_nat(fp), Ma.Op.number(o), ee, Re.Number(n, d), xl, xh, yl, yh)>, h0)
 

@@ -381,7 +381,7 @@ def Atom.sym(e: List<&2, Sym>, a: Cd.Atom) -> Sym:
 def Atom.syms(+e: List<&2, Sym>, as: List<&2, Cd.Atom>) -> List<&2, Sym>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Atom.sym(e, a), Atom.syms(e, rest)}
 
@@ -675,7 +675,7 @@ def Look.atom(l: Look) -> Got:
 def Tab.atoms(+t: Tab, ss: List<&2, Sym>) -> Got:
   match ss:
     case Nil{}:
-      Got.ok{Nil{}}
+      Got.ok{ss}
     case Con{s, rest}:
       Got.then(Look.atom(Tab.look(t, s)), u => Tab.atoms(t, rest))
 
@@ -685,7 +685,7 @@ def Tab.atoms(+t: Tab, ss: List<&2, Sym>) -> Got:
 def Bool.any(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
     case True{}:
-      True{}
+      a
     case False{}:
       b(Unit{})
 
@@ -694,7 +694,7 @@ def Bool.all(a: Bool, b: Unit -> Bool) -> Bool:
     case True{}:
       b(Unit{})
     case False{}:
-      False{}
+      a
 
 def Nat.maybe_eq(a: Maybe<&2, Nat>, b: Maybe<&2, Nat>) -> Bool:
   match a b:
@@ -887,7 +887,7 @@ def Val.sort(x: Maybe<&2, Nt.Number>) -> Sort:
 def Sort.part(so: Sort) -> Sort:
   match so:
     case Sort.data{}:
-      Sort.data{}
+      so
     case Sort.num{_}:
       Sort.data{}
     case _:
@@ -1211,7 +1211,7 @@ def Hash.syms(ss: List<&2, Sym>, h: U32) -> U32:
 def Frs.codes(fs: List<&2, Fr>) -> List<&2, Cd.Code>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{Fr{f, _, _}, rest}:
       Con{f, Frs.codes(rest)}
 
@@ -1288,7 +1288,7 @@ def Look.is_bool(l: Look) -> Bool:
 def Ctor.sort.nat(so: Sort) -> Sort:
   match so:
     case Sort.num{Nt.Num.nat{}}:
-      Sort.num{Nt.Num.nat{}}
+      so
     case _:
       Sort.any{}
 
@@ -1333,7 +1333,7 @@ def Node.sort(nd: Node, so: Sort, t: Tab) -> Sort:
     case Node.ctor{k, as} _:
       Ctor.sort(Nt.Special.of(k), as, t)
     case _ Sort.free{}:
-      Sort.free{}
+      so
     case _ _:
       Sort.any{}
 
@@ -1399,8 +1399,8 @@ def Abs.capture(b: Abs, i: Nat, a: Fl.Atom, so: Sort) -> Visit:
 
 def Miss.or(ms: Maybe<&2, Nat>, i: Nat) -> Maybe<&2, Nat>:
   match ms:
-    case Some{j}:
-      Some{j}
+    case Some{_}:
+      ms
     case None{}:
       Some{i}
 
@@ -1484,8 +1484,8 @@ def Abs.nam(hit: Maybe<&2, Sym>, t: Tab, bd: Bool, +b: Abs, i: Nat) -> Visit:
 # bd: a pair must be built before the block captures it
 def Abs.visit(s: Sym, t: Tab, bd: Bool, +b: Abs) -> Visit:
   match s:
-    case Sym.imm{v}:
-      Visit.done{Sym.imm{v}, b}
+    case Sym.imm{_}:
+      Visit.done{s, b}
     case Sym.con{x, y}:
       Visit.con{x, y}
     case Sym.nam{+i}:
@@ -1572,7 +1572,7 @@ def Visit.then(v: Visit, b: Abs, kids: List<&2, Sym> -> Abs -> AbsSyms, next: Ab
 def Abs.syms(n: Nat, +t: Tab, +bd: Bool, ss: List<&2, Sym>, +b: Abs) -> AbsSyms:
   match n ss:
     case _ Nil{}:
-      AbsSyms{Nil{}, b}
+      AbsSyms{ss, b}
     case 1n+(+p) Con{s, rest}:
       Visit.then(Abs.visit(s, t, bd, b), b, ks => b2 => Abs.syms(p, t, bd, ks, b2), b2 => Abs.syms(p, t, bd, rest, b2))
     case 0n _:
@@ -1598,7 +1598,7 @@ def AbsFrs.then(r: AbsSyms, f: Cd.Code, mk: Mark, next: Abs -> AbsFrs) -> AbsFrs
 def Abs.frs(+t: Tab, fs: List<&2, Fr>, mk: Mark, b: Abs) -> AbsFrs:
   match fs:
     case Nil{}:
-      AbsFrs{Nil{}, b}
+      AbsFrs{fs, b}
     case Con{Fr{f, vs, _}, rest}:
       AbsFrs.then(Abs.syms(Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Abs.frs(t, rest, Mark.some{}, b2))
 
@@ -1712,8 +1712,8 @@ type Hit is Data:
 
 def Hit.or(h: Hit) -> Hit:
   match h:
-    case Hit.at{u}:
-      Hit.at{u}
+    case Hit.at{_}:
+      h
     case _:
       Hit.open{}
 
@@ -1828,7 +1828,7 @@ def Memos.join(few: Bool, h: U32, n: Nat, ms: List<&2, Memo>, m: Memo, lo: Memos
 def Memos.add(ms: Memos, +b: U32, +r: Read, +n: Nat, +m: Memo) -> Memos:
   match ms:
     case Memos.none{}:
-      Memos.node{Read.hash(r), [m], Memos.none{}, Memos.none{}}
+      Memos.node{Read.hash(r), [m], ms, ms}
     case Memos.node{+i, +ms0, +lo, +hi}:
       Bit.pick(~Memos, U32.is_eq(i, Read.hash(r)),
         x => Memos.join(Bool.or(Read.is_all(r), Nat.is_lt(List.length(&2, Memo, ms0), Memos.limit())), i, n, ms0, m, lo, hi),
@@ -2158,7 +2158,7 @@ def St.frame(s: St, f: Fr) -> St:
 def Frs.mark(fs: List<&2, Fr>) -> List<&2, Fr>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{Fr{f, vs, _}, rest}:
       Con{Fr{f, vs, Mark.two{}}, Frs.mark(rest)}
 
@@ -2304,10 +2304,10 @@ def St.topped(+s: St) -> St:
 def Frs.pushes(n: Nat, +t: Tab, +sl: Bool, fs: List<&2, Fr>) -> Pushes:
   match n fs:
     case _ Nil{}:
-      Pushes.ok{Nil{}}
+      Pushes.ok{fs}
     case 1n+p Con{+f, +rest}:
-      +k = Frs.count(Con{f, rest}, True{}, Frs.room())
-      Made.push(Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Fr, Con{f, rest}, k), sl), u => Frs.pushes(p, t, sl, List.drop(&2, Fr, Con{f, rest}, k)))
+      +k = Frs.count(fs, True{}, Frs.room())
+      Made.push(Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Fr, fs, k), sl), u => Frs.pushes(p, t, sl, List.drop(&2, Fr, fs, k)))
     case 0n _:
       Pushes.no{}
 
@@ -2585,8 +2585,8 @@ def Row.split(as: List<&2, Sym>, +t: Tab, i: Nat, a: Sym) -> Tab:
   match as:
     case Nil{}:
       Tab.set(t, i, Ent{None{}, Node.tup{Bk.Quan.Q1{}, a, Sym.unit()}, Sort.any{}, None{}})
-    case Con{b, rest}:
-      Tab.set(Tab.add(t, Ent{None{}, Node.row{Con{b, rest}}, Sort.any{}, None{}}), i, Ent{None{}, Node.tup{Bk.Quan.Q1{}, a, Tab.next(t)}, Sort.any{}, None{}})
+    case Con{_, _}:
+      Tab.set(Tab.add(t, Ent{None{}, Node.row{as}, Sort.any{}, None{}}), i, Ent{None{}, Node.tup{Bk.Quan.Q1{}, a, Tab.next(t)}, Sort.any{}, None{}})
 
 def Tab.half(+t: Tab, j: Maybe<&2, Nat>, a: Fl.Atom) -> Tab:
   match j:
@@ -2627,7 +2627,7 @@ def Args.prefix.con(x: Sym, r: Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, S
     case Some{xs}:
       Some{Con{x, xs}}
     case None{}:
-      None{}
+      r
 
 def Args.prefix.if(ok: Bool, x: Sym, rest: Unit -> Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, Sym>>:
   match ok:
@@ -2872,7 +2872,7 @@ def Syms.vals.con(v: Fl.Val, r: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
     case Some{vs}:
       Some{Fl.Val.con{v, vs}}
     case None{}:
-      None{}
+      r
 
 # the list of the values of ss, when they have no cells
 def Syms.vals(ss: List<&2, Sym>) -> Maybe<&2, Fl.Val>:
@@ -2911,14 +2911,14 @@ def Ctor.old.of(up: Maybe<&2, Nat>, t: Tab, k: List<&2, Word(8n)>, as: List<&2, 
     case Some{+p}:
       Ctor.old.if(Ctor.same(Tab.at(t, p), k, as), p)
     case None{}:
-      None{}
+      up
 
 # the name of the constructor k with the fields as, when a case has taken it
 # apart
 def Ctor.old(+t: Tab, k: List<&2, Word(8n)>, as: List<&2, Sym>) -> Maybe<&2, Nat>:
   match as:
-    case Con{Sym.nam{+i}, rest}:
-      Ctor.old.of(Ent.up(Tab.at(t, i)), t, k, Con{Sym.nam{i}, rest})
+    case Con{Sym.nam{+i}, _}:
+      Ctor.old.of(Ent.up(Tab.at(t, i)), t, k, as)
     case _:
       None{}
 
@@ -3027,8 +3027,8 @@ def Tail.named(+t: Tab, x: Sym, i: Nat, as: List<&2, Sym>, so: Sort) -> Named:
   match as:
     case Nil{}:
       Named{Sym.unit(), t}
-    case Con{a, rest}:
-      Tab.node(t, Node.tail{x, i, Con{a, rest}}, so)
+    case Con{a, _}:
+      Tab.node(t, Node.tail{x, i, as}, so)
 
 # the components of a tail that is open
 def Tab.opened(+t: Tab, i: Nat) -> Parts:
@@ -3248,7 +3248,7 @@ def Named.act(s: St, r: Maybe<&2, Named>) -> Maybe<&2, Act>:
     case Some{n}:
       Some{Act.step{Named.ret(s, n)}}
     case None{}:
-      None{}
+      r
 
 def Ent.num(e: Ent, t: Nt.Num) -> Ent:
   match e:
@@ -3347,13 +3347,13 @@ def Pars.con(x: Sym, rest: Maybe<&2, List<&2, Sym>>) -> Maybe<&2, List<&2, Sym>>
     case Some{xs}:
       Some{Con{x, xs}}
     case None{}:
-      None{}
+      rest
 
 # the arguments of xs that are numbers, if the others are the constants that ps says
 def Pars.fit(ps: List<&2, Fc.Par>, xs: List<&2, Sym>) -> Maybe<&2, List<&2, Sym>>:
   match ps xs:
     case Nil{} Nil{}:
-      Some{Nil{}}
+      Some{ps}
     case Con{Fc.Par.fix{v}, ps2} Con{x, xs2}:
       Pars.then(Sym.is_eq(x, Sym.imm{v}), u => Pars.fit(ps2, xs2))
     case Con{Fc.Par.num{_}, ps2} Con{x, xs2}:
@@ -3403,14 +3403,14 @@ def St.form(ys: Maybe<&2, List<&2, Sym>>, ts: List<&2, Nt.Num>, g: Fc.Form, +s: 
     case Some{+xs}:
       St.form.of(Args.fit(ts, xs, St.tab(s)), g, xs, s)
     case None{}:
-      None{}
+      ys
 
 def St.sized(h: Maybe<&2, Fc.Shape>, xs: List<&2, Sym>, s: St) -> Maybe<&2, Act>:
   match h:
     case Some{Fc.Shape{+ps, g}}:
       St.form(Pars.fit(ps, xs), Fc.Pars.nums(ps), g, s)
     case None{}:
-      None{}
+      h
 
 # g, unless the call stays: a test found no number there
 def Arith.unless(stays: Bool, g: Maybe<&2, Fc.Arith>) -> Maybe<&2, Fc.Arith>:
@@ -3510,13 +3510,13 @@ def Loop.copy(ks: Maybe<&2, Kinds()>, own: Bool, k: List<&2, Word(8n)>, ds: List
     case Some{+js}:
       Loop.if(Bool.all(Bool.not(own), u => Syms.are(js, xs, t)), u => Loop.tpl(k, ds, js))
     case None{}:
-      None{}
+      ks
 
 # the block where a call of the def k with the arguments xs goes, when it is a round of a loop
 def Loop.or(a: Maybe<&2, Tpl>, b: Unit -> Maybe<&2, Tpl>) -> Maybe<&2, Tpl>:
   match a:
-    case Some{t}:
-      Some{t}
+    case Some{_}:
+      a
     case None{}:
       b(Unit{})
 
@@ -3569,7 +3569,7 @@ def Take.con(+d: Bool, +x: Sym, r: Take) -> Take:
     case Take.end{}:
       Take.some{0n, Sym.nil(), d, x}
     case Take.no{}:
-      Take.no{}
+      r
 
 def Take.if(ok: Bool, d: Bool, x: Sym, rest: Unit -> Take) -> Take:
   match ok:
@@ -3582,7 +3582,7 @@ def Take.if(ok: Bool, d: Bool, x: Sym, rest: Unit -> Take) -> Take:
 def Args.take(ds: List<&2, Bool>, p: Sym) -> Take:
   match ds p:
     case Nil{} Sym.imm{Fl.Val.nil{}}:
-      Take.all{Nil{}}
+      Take.all{ds}
     case Con{+d, rest} Sym.con{Sym.imm{Fl.Val.lab{q}}, Sym.con{x, p2}}:
       Take.if(Sd.Name.is_eq(q, Cd.Name.quan(d)), d, x, u => Args.take(rest, p2))
     case Con{_, _} Sym.imm{Fl.Val.nil{}}:
@@ -3769,7 +3769,7 @@ def Ctx.runs(cx: Ctx, chain: Bool, d: Cd.Def) -> Bool:
     case True{} Cd.Def.run{_, c}:
       Code.runs(c, cx)
     case False{} _:
-      False{}
+      chain
 
 # b, unless it is a chain with a loop (runs), or is long and the call knows no number (num)
 def Body.fit(b: Maybe<&2, Fc.Body>, runs: Cd.Def -> Bool, num: Unit -> Bool) -> Maybe<&2, Fc.Body>:
@@ -3795,7 +3795,7 @@ def St.args.some(runs: Cd.Def -> Bool, few: Bool, e: Bool, b: Maybe<&2, Fc.Body>
     case True{}:
       Act.step{Named.ret(s, Tab.node(St.tab(s), Node.pap{k, e, p}, Sort.any{}))}
     case False{}:
-      Act.or(St.small(Body.fit(b, runs, u => False{}), Mode.stays(St.mode(s)), k, p, s), u => Act.step{St.part.call(s, k, d, p2, x)})
+      Act.or(St.small(Body.fit(b, runs, u => few), Mode.stays(St.mode(s)), k, p, s), u => Act.step{St.part.call(s, k, d, p2, x)})
 
 def St.args.of(f: Take, i: Maybe<&2, Fc.Info>, +cx: Ctx, +s: St, +k: List<&2, Word(8n)>, +p: Sym) -> Act:
   match f i:
@@ -3886,8 +3886,8 @@ def Args.first(p: Sym) -> First:
 # the frame that gives the rest p of a list of arguments, when there is one
 def Rest.frames(p: Sym, t: Bool, fs: List<&2, Fr>) -> List<&2, Fr>:
   match p:
-    case Sym.con{a, b}:
-      Con{Fr{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Sym.con{a, b}], Mark.one{}}, fs}
+    case Sym.con{_, _}:
+      Con{Fr{Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Mark.one{}}, fs}
     case _:
       fs
 
@@ -3907,7 +3907,7 @@ def St.app.eval(s: St, p: Sym, f: Sym, x: Sym) -> St:
 def St.apply.live(t: Bool, cx: Ctx, s: St, +f: Sym, +x: Sym, rest: Sym) -> Act:
   match t:
     case False{}:
-      St.call(cx, St.app(s, rest, False{}, False{}, f, x), False{}, f, x)
+      St.call(cx, St.app(s, rest, t, t, f, x), t, f, x)
     case True{}:
       Act.step{St.app.eval(s, rest, f, x)}
 
@@ -3943,7 +3943,7 @@ def Info.body(i: Maybe<&2, Fc.Info>) -> Maybe<&2, Fc.Body>:
     case Some{Fc.Info{_, _, b, _, _}}:
       b
     case None{}:
-      None{}
+      i
 
 # whether k has a body and is a chain
 def Info.chain(i: Maybe<&2, Fc.Info>) -> Bool:
@@ -4430,7 +4430,7 @@ def Val.is_thunk(v: Fl.Val) -> Bool:
 def Eval.imm(thunk: Bool, +s: St, x: Sym) -> Act:
   match thunk:
     case True{}:
-      St.tail(s, True{}, [x], Fin.eval{})
+      St.tail(s, thunk, [x], Fin.eval{})
     case False{}:
       St.ret(St.moved(s), x)
 
@@ -4469,7 +4469,7 @@ def Lit.named(+v: Cd.Val, t: Tab) -> Named:
     case Cd.Val.lab{k}:
       Named{Sym.lab(k), t}
     case Cd.Val.tup{+q, +a, +b}:
-      Lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), t,
+      Lit.or(Fc.Lit.number(v), t,
         t2 => Named.with(Lit.named(a, t2), x => t3 => Named.with(Lit.named(b, t3), y => t4 => Pair.named(q, t4, x, y))))
     case _:
       Named{Sym.imm{Fl.Val.rfl{}}, t}
@@ -4549,9 +4549,9 @@ def St.tup(w: Maybe<&2, Sym>, +s: St, a: Cd.Atom, b: Cd.Atom, c: Cd.Code, +e: Li
 def St.named.ret(s: St, r: Named) -> St:
   match r:
     case Named{Sym.nam{+i}, +t}:
-      St.trim(Named.ret(St.moved(s), Named{Sym.nam{i}, t}), t, i)
-    case Named{x, t}:
-      Named.ret(St.moved(s), Named{x, t})
+      St.trim(Named.ret(St.moved(s), r), t, i)
+    case Named{_, _}:
+      Named.ret(St.moved(s), r)
 
 def St.open(p: Sym, +s: St, c: Cd.Code, e: List<&2, Sym>) -> Act:
   match p:
@@ -4607,7 +4607,7 @@ def Arm.atom(e: List<&2, Sym>, a: Cd.Atom) -> Maybe<&2, Sym>:
 def Arm.atoms(+e: List<&2, Sym>, as: List<&2, Cd.Atom>) -> Maybe<&2, List<&2, Sym>>:
   match as:
     case Nil{}:
-      Some{Nil{}}
+      Some{as}
     case Con{a, rest}:
       Maybe.bind(&2, Sym, List<&2, Sym>, Arm.atom(e, a), s => Maybe.map(&2, List<&2, Sym>, List<&2, Sym>, ss => Con{s, ss}, Arm.atoms(e, rest)))
 
@@ -4705,7 +4705,7 @@ def Look.is_unit(l: Look) -> Bool:
 def Sel.sorts(a: Sort, b: Sort, x: Look, y: Look) -> Maybe<&2, Sort>:
   match a b:
     case Sort.num{+u} Sort.num{v}:
-      Sel.sort(Nt.Num.is_eq(u, v), Sort.num{u})
+      Sel.sort(Nt.Num.is_eq(u, v), a)
     case _ _:
       Sel.sort(Bool.and(Look.is_unit(x), Look.is_unit(y)), Sort.data{})
 
@@ -4714,7 +4714,7 @@ def Sel.act(so: Maybe<&2, Sort>, +s: St, r: Nt.Rel, a: Sym, b: Sym, x: Sym, y: S
     case Some{so0}:
       Some{Act.step{Named.ret(s, Tab.node(St.tab(s), Node.pick{r, a, b, x, y}, so0))}}
     case None{}:
-      None{}
+      so
 
 def Sel.looks(+l: Look, +m: Look, +s: St, r: Nt.Rel, a: Sym, b: Sym, x: Sym, y: Sym) -> Maybe<&2, Act>:
   Sel.act(Sel.sorts(Look.sort(l), Look.sort(m), l, m), s, r, a, b, x, y)
@@ -4799,7 +4799,7 @@ def St.code(c: Cd.Code, +cx: Ctx, +s: St, +e: List<&2, Sym>) -> Act:
     case Cd.Code.mat{a, k, h, m}:
       St.mat(Tab.look(St.tab(s), Atom.sym(e, a)), s, k, h, m, e)
     case Cd.Code.case{+a, +k, +n, +h, +m}:
-      Act.or(St.select(Tab.look(St.tab(s), Atom.sym(e, a)), cx, s, Cd.Code.case{a, k, n, h, m}, e), u => St.case(Nat.is_lt(n, 16n), s, Atom.sym(e, a), k, n, h, m, e))
+      Act.or(St.select(Tab.look(St.tab(s), Atom.sym(e, a)), cx, s, c, e), u => St.case(Nat.is_lt(n, 16n), s, Atom.sym(e, a), k, n, h, m, e))
     case Cd.Code.rfl{a, c2}:
       St.rfl(Tab.look(St.tab(s), Atom.sym(e, a)), s, c2, e)
     case Cd.Code.min{a, b}:
@@ -4825,9 +4825,9 @@ def St.run(r: Run, +cx: Ctx, +s: St) -> Act:
 def St.do(+cx: Ctx, s: St) -> Act:
   match s:
     case St{+r, +fs, +t, Mode{Con{+i, +tk}, +sh, +no, +sl, +pl, +go, +ev}}:
-      St.build(Tab.at(t, i), cx, St{r, fs, t, Mode{Con{i, tk}, sh, no, sl, pl, go, ev}}, i)
+      St.build(Tab.at(t, i), cx, s, i)
     case St{+r, +fs, +t, +o}:
-      St.run(r, cx, St{r, fs, t, o})
+      St.run(r, cx, s)
 
 # how many values a block binds, before the next block goes on: an engine takes no
 # function of any size
@@ -5058,8 +5058,8 @@ def Held.of(as: List<&2, Fl.Atom>, h: Tpl, g: Nt.Fn, +i: Nat, nd: Node, +s: St, 
   match as:
     case Nil{}:
       Held{None{}, St.done(s, Tab.put(St.tab(s), i, Fl.Atom.imm{Hold.val(h, g)}, nd)), w}
-    case Con{a, rest}:
-      Held{Some{Bind.op{Hold.op(h, g, Con{a, rest})}}, St.held(s, i, nd), w}
+    case Con{_, _}:
+      Held{Some{Bind.op{Hold.op(h, g, as)}}, St.held(s, i, nd), w}
 
 # Blocks
 # ------
@@ -5132,14 +5132,14 @@ def Chooser.log(same: Bool, u: Bool, cs: List<&2, Choice>, k: List<&2, Word(8n)>
     case True{}:
       Chosen.of(u, Oracle.log{cs}, k, lg)
     case False{}:
-      Chosen.of(False{}, Oracle.bad{}, k, lg)
+      Chosen.of(same, Oracle.bad{}, k, lg)
 
 # whether the oracle lets the code of the def k in: there is room for it, or it is in a copy of a walk
 # down an array, which costs far more than its code when it has a call in it
 def Oracle.lets(room: Bool, k: List<&2, Word(8n)>) -> Bool:
   match room:
     case True{}:
-      True{}
+      room
     case False{}:
       Fc.Copy.back(k)
 
@@ -5188,7 +5188,7 @@ def Recall.go(copy: Bool, +s: St, +t: Tpl, as: List<&2, Fl.Atom>, w: World) -> A
     case True{}:
       Acted{Act.step{St.shared(s, False{})}, w}
     case False{}:
-      Acted{Act.or(St.goto(s, t, as), u => Act.step{St.shared(s, False{})}), w}
+      Acted{Act.or(St.goto(s, t, as), u => Act.step{St.shared(s, copy)}), w}
 
 # h: what is known of the template t of the state s. The first path goes on; the
 # next ones go to its block
@@ -5204,7 +5204,7 @@ def Recall.boxes(copy: Bool, +s: St, w: World) -> Acted:
     case True{}:
       Acted{Act.step{St.shared(s, False{})}, w}
     case False{}:
-      Acted{Act.or(St.box(s), u => Act.step{St.shared(s, False{})}), w}
+      Acted{Act.or(St.box(s), u => Act.step{St.shared(s, copy)}), w}
 
 # the same when a jump cannot give the values as: only a template that came before, a
 # round of a loop, goes into a frame; another path goes on where it is
@@ -5235,7 +5235,7 @@ def Recall.made(m: Made, +s: St, w: World) -> Acted:
 def Recall.of(there: Bool, +s: St, +r: St, w: World) -> Acted:
   match there:
     case False{}:
-      Acted{Act.step{St.shared(s, False{})}, World.memo(w, St.hash(r), Memo.raw{r})}
+      Acted{Act.step{St.shared(s, there)}, World.memo(w, St.hash(r), Memo.raw{r})}
     case True{}:
       Recall.made(St.made(r), s, w)
 
@@ -5304,8 +5304,8 @@ def Tail.ent(x: Nat, as: List<&2, Sym>, so: Sort) -> Ent:
   match as:
     case Nil{}:
       Ent.known(Ent.none(), Fl.Val.lab{Pg.Program.name.unit()})
-    case Con{a, rest}:
-      Ent{None{}, Node.tail{Sym.nam{x}, 0n, Con{a, rest}}, so, None{}}
+    case Con{a, _}:
+      Ent{None{}, Node.tail{Sym.nam{x}, 0n, as}, so, None{}}
 
 # s, where the value x, whose normal form is at a, is the constructor k with r
 # fields: the names y and z are its label and what follows
@@ -5357,8 +5357,8 @@ def Plain.new(r: Placed, cx: Ctx, t: Tpl, next: Fl.Code -> World -> Driven) -> D
 # t, in its plain version
 def Plain.jump(w: World, cx: Ctx, +t: Tpl, next: Fl.Code -> World -> Driven) -> Driven:
   match w:
-    case World{u, ms, td, z, Some{+p}}:
-      next(Plain.code(cx, p, t), World{u, ms, td, z, Some{p}})
+    case World{_, _, _, _, Some{+p}}:
+      next(Plain.code(cx, p, t), w)
     case w0:
       Plain.new(World.place(w0, Tpl.plain(t)), cx, t, next)
 
@@ -5433,7 +5433,7 @@ def Parts.add(ps: List<&2, Part>, +z: Nat, +b: Nat, +t: Tree) -> List<&2, Part>:
     case Nil{}:
       [Part{z, b, t}]
     case Con{Part{+y, +a, +s}, +rest}:
-      Bit.pick(~List<&2, Part>, Nat.is_eq(y, z), u => Parts.add(rest, Nat.add(y, z), a, Tree.node{b, s, t}), u => Con{Part{z, b, t}, Con{Part{y, a, s}, rest}})
+      Bit.pick(~List<&2, Part>, Nat.is_eq(y, z), u => Parts.add(rest, Nat.add(y, z), a, Tree.node{b, s, t}), u => Con{Part{z, b, t}, ps})
 
 # as Syms.snoc
 def Env.add(e: Env, s: Sym) -> Env:
@@ -5599,18 +5599,18 @@ def Pace.list(n: Nat, z: Nat, +c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +fs: Lis
 def Pace.loop(n: Nat, z: Nat, c: Cd.Code, +cx: Ctx, +e: List<&2, Sym>, +fs: List<&2, Fr>, +t: Tab, +o: Mode, +w: World) -> Pace:
   match n z c:
     case 1n+(+p) 1n+(+q) Cd.Code.cut{+as, +d}:
-      Bit.pick(~Pace, Mode.is_shared(o), u => Pace.stop(1n+p, 1n+q, Cd.Code.cut{as, d}, cx, e, fs, t, o, w), u => Pace.loop(p, q, d, cx, Atom.syms(e, as), fs, t, o, w))
+      Bit.pick(~Pace, Mode.is_shared(o), u => Pace.stop(1n+p, 1n+q, c, cx, e, fs, t, o, w), u => Pace.loop(p, q, d, cx, Atom.syms(e, as), fs, t, o, w))
     case 1n+(+p) 1n+(+q) Cd.Code.open{+a, +d}:
-      Bit.pick(~Pace, Code.lists(6n, d), u => Pace.list(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, t, o, w),
-        u => Sym.opened(~Pace, Atom.sym(e, a), x => y => Pace.loop(p, q, d, cx, Syms.append(e, [x, y]), fs, t, o, w), u => Pace.stop(1n+p, 1n+q, Cd.Code.open{a, d}, cx, e, fs, t, o, w)))
+      Bit.pick(~Pace, Code.lists(6n, d), u => Pace.list(1n+p, 1n+q, c, cx, e, fs, t, o, w),
+        u => Sym.opened(~Pace, Atom.sym(e, a), x => y => Pace.loop(p, q, d, cx, Syms.append(e, [x, y]), fs, t, o, w), u => Pace.stop(1n+p, 1n+q, c, cx, e, fs, t, o, w)))
     case 1n+(+p) 1n+(+q) Cd.Code.con{+a, +b, +d}:
-      Bit.pick(~Pace, Code.lists(6n, d), u => Pace.list(1n+p, 1n+q, Cd.Code.con{a, b, d}, cx, e, fs, t, o, w),
+      Bit.pick(~Pace, Code.lists(6n, d), u => Pace.list(1n+p, 1n+q, c, cx, e, fs, t, o, w),
         u => Pace.loop(p, q, d, cx, Syms.snoc(e, Sym.con{Atom.sym(e, a), Atom.sym(e, b)}), fs, t, o, w))
     case 1n+(+p) 1n+(+q) Cd.Code.push{+f, +as, +d}:
       Pace.loop(p, q, d, cx, e, Con{Fr{f, Atom.syms(e, as), Mark.one{}}, fs}, t, Mode.framed(o), w)
     case 1n+(+p) 1n+(+q) Cd.Code.ret{+a}:
       Frs.first(~Pace, fs, f => vs => rest => Syms.with(~Pace, Syms.snoc(vs, Atom.sym(e, a)), +k => Pace.loop(p, q, f, cx, k, rest, t, Mode.enter(o, Mode.is_shared(o), k), w)),
-        u => Pace.stop(1n+p, 1n+q, Cd.Code.ret{a}, cx, e, fs, t, o, w))
+        u => Pace.stop(1n+p, 1n+q, c, cx, e, fs, t, o, w))
     case +n0 +z0 +c0:
       Pace.stop(n0, z0, c0, cx, e, fs, t, o, w)
 
@@ -5729,7 +5729,7 @@ def Ent.place.of(e: Maybe<&2, Ent>) -> Maybe<&2, Fl.Atom>:
     case Some{Ent{at, _, _, _}}:
       at
     case None{}:
-      None{}
+      e
 
 def Ents.first.go(m: Nat, +es: Ix, +lo: Nat, +hi: Nat) -> List<&2, Sym>:
   match m:
@@ -5763,7 +5763,7 @@ def Pap.start(c: Maybe<&2, Cd.Code>, p: Sym, t: Tab, sl: Bool, pl: Bool) -> Mayb
     case Some{c0}:
       Some{Fun.start(c0, [p], t, sl, pl)}
     case None{}:
-      None{}
+      c
 
 # the state that a block starts with
 def Body.start(b: Body, w: Fl.Way, +cx: Ctx, +t: Tab, sl: Bool, pl: Bool) -> Maybe<&2, St>:
@@ -5807,7 +5807,7 @@ def Tpl.drive.of(s: Maybe<&2, St>, +cx: Ctx, t: Tpl, +w: World, h: Chooser) -> D
       +n = Drive.depth(World.left(w))
       Drive.fast(n, cx, t, Pace.next(n, cx, s0, World.plain(w, None{})), h)
     case None{}:
-      Driven{None{}, w, h}
+      Driven{s, w, h}
 
 # the code of the template t
 def Tpl.drive(+t: Tpl, +cx: Ctx, w: World, h: Chooser) -> Driven:
@@ -5909,10 +5909,10 @@ def Last.atom(n: Nat) -> Fl.Atom:
 def Does.code(d: Fc.Does, +n: Nat) -> Fl.Code:
   match d:
     case Fc.Does.cmp{}:
-      Fl.Code.op{Does.op(Fc.Does.cmp{}, Fl.Atom.loc{0n}, Last.atom(n)),
+      Fl.Code.op{Does.op(d, Fl.Atom.loc{0n}, Last.atom(n)),
         Fl.Code.op{Fl.Op.pick{Nt.Rel.lt{}, Fl.Atom.loc{0n}, Last.atom(n), Fl.Atom.imm{Fl.Val.nullary(Nt.Name.lt())}, Fl.Atom.loc{n}}, Fl.Code.ret{Fl.Atom.loc{1n+n}}}}
     case Fc.Does.divmod{}:
-      Fl.Code.op{Does.op(Fc.Does.divmod{}, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.op{Fl.Op.prim{Nt.Prim.nat_mod{}, Fl.Atom.loc{0n}, Last.atom(n)},
+      Fl.Code.op{Does.op(d, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.op{Fl.Op.prim{Nt.Prim.nat_mod{}, Fl.Atom.loc{0n}, Last.atom(n)},
         Fl.Code.op{Fl.Op.ctor{Nt.Name.tuple(), [Fl.Atom.loc{n}, Fl.Atom.loc{1n+n}]}, Fl.Code.ret{Fl.Atom.loc{2n+n}}}}}
     case d0:
       Fl.Code.op{Does.op(d0, Fl.Atom.loc{0n}, Last.atom(n)), Fl.Code.ret{Fl.Atom.loc{n}}}
@@ -6117,10 +6117,10 @@ def Wished.join(a: Maybe<&2, Arg>, b: Wished) -> Wished:
   match a b:
     case None{} b0:
       b0
-    case Some{x} Wished{w, None{}}:
-      Wished{w, Some{x}}
+    case Some{_} Wished{w, None{}}:
+      Wished{w, a}
     case Some{Arg.call{}} Wished{w, Some{Arg.call{}}}:
-      Wished{w, Some{Arg.call{}}}
+      Wished{w, a}
     case Some{_} Wished{w, Some{_}}:
       Wished.any(w)
 
@@ -6135,8 +6135,8 @@ def Wished.then(a: Wished, next: Arg -> Wish -> Wished) -> Wished:
   match a:
     case Wished{w, Some{x}}:
       next(x)(w)
-    case Wished{w, None{}}:
-      Wished{w, None{}}
+    case Wished{_, None{}}:
+      a
 
 # the code of a closure gives its value to others
 def Wished.clo(a: Wished) -> Wished:
@@ -6149,8 +6149,8 @@ def Wish.case(w: Wish, next: Wish -> Wished) -> Wished:
   match w:
     case Wish{ks, 1n+p, cs}:
       next(Wish{ks, p, cs})
-    case Wish{ks, 0n, cs}:
-      Wished{Wish{ks, 0n, cs}, None{}}
+    case Wish{_, 0n, _}:
+      Wished{w, None{}}
 
 def Ctx.is_own(cx: Ctx, k: List<&2, Word(8n)>) -> Bool:
   match cx:
@@ -6215,7 +6215,7 @@ def Args.own(ds: List<&2, Bool>, +i: Nat) -> Arg:
 def Kinds.none(ds: List<&2, Bool>) -> Kinds():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{_, rest}:
       Con{None{}, Kinds.none(rest)}
 
@@ -6252,7 +6252,7 @@ def Kinds.drop(ks: Kinds(), i: Nat) -> Kinds():
     case Con{k, rest} 1n+p:
       Con{k, Kinds.drop(rest, p)}
     case Nil{} _:
-      Nil{}
+      ks
 
 def Kinds.keep(b: Bool, ks: Kinds(), i: Nat) -> Kinds():
   match b:

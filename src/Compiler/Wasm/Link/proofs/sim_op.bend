@@ -274,19 +274,19 @@ def place.few(x: Nat, +a: Nat) -> {Nat.is_lt(Place.rest(Nt.Place.of(x, a)), 8n) 
 def aligned.bits(b0: Bool, b1: Bool, b2: Bool, +w: Word(61n)) -> {Word.and(64n, WCon{b0, WCon{b1, WCon{b2, w}}}, H.W64(4294967295, 4294967288)) == WCon{False{}, WCon{False{}, WCon{False{}, w}}} : Word(64n)}:
   match b0 b1 b2:
     case False{} False{} False{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b0, WCon{b0, WCon{b0, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case True{} False{} False{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b1, WCon{b1, WCon{b1, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case False{} True{} False{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b0, WCon{b0, WCon{b0, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case True{} True{} False{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b2, WCon{b2, WCon{b2, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case False{} False{} True{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b0, WCon{b0, WCon{b0, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case True{} False{} True{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b1, WCon{b1, WCon{b1, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case False{} True{} True{}:
-      Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
+      Equal.cong(Word(61n), Word(64n), x => WCon{b0, WCon{b0, WCon{b0, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
     case True{} True{} True{}:
       Equal.cong(Word(61n), Word(64n), x => WCon{False{}, WCon{False{}, WCon{False{}, x}}}, Word.and(61n, w, W.ones(61n)), w, W.and.ones(61n, w))
 # the mask of an address of 8 bytes

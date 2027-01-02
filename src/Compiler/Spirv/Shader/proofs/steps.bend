@@ -104,14 +104,14 @@ def place(+r: U32, +t: Sx.Ty, +p: U32, +z: U32, +x: U32, +b: U32, +i: U32, +l: L
       %Equal.sym(Maybe<&2, Sx.Val>, Ln.Lane.val(l, c, p), Some{Buf(b)}, h) :
         {Maybe.bind(&2, Ln.Pointer, Ln.Stepped, Maybe.bind(&2, Sx.Val, Ln.Pointer, _, v => Ln.Val.pointer(v)), q => Maybe.bind(&2, List<&2, Sx.Val>, Ln.Stepped, Ln.Lane.values([z, x], l, c),
           vs => Maybe.map(&2, Ln.Pointer, Ln.Stepped, y => Ln.Stepped{Some{Ln.Lane.with(l, r, Ln.Pointer.val(y))}, bs}, Ln.Pointer.chain(vs, q))))
-          == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, U32{w}))}, bs}} : Maybe<&2, Ln.Stepped>}
-      %Equal.sym(Maybe<&2, List<&2, Sx.Val>>, Ln.Lane.values([z, x], l, c), Some{[Lit(0), Lit(U32{w})]}, values.two(l, c, z, x, Lit(0), Lit(U32{w}), g, k)) :
+          == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, i))}, bs}} : Maybe<&2, Ln.Stepped>}
+      %Equal.sym(Maybe<&2, List<&2, Sx.Val>>, Ln.Lane.values([z, x], l, c), Some{[Lit(0), Lit(i)]}, values.two(l, c, z, x, Lit(0), Lit(i), g, k)) :
         {Maybe.bind(&2, List<&2, Sx.Val>, Ln.Stepped, _, vs => Maybe.map(&2, Ln.Pointer, Ln.Stepped, y => Ln.Stepped{Some{Ln.Lane.with(l, r, Ln.Pointer.val(y))}, bs},
-          Ln.Pointer.chain(vs, Ln.Pointer{Sx.Place.buffer{b, 0}, Tt.Ty.buffer()}))) == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, U32{w}))}, bs}} : Maybe<&2, Ln.Stepped>}
-      %Equal.sym(Maybe<&2, U32>, Ln.U32.spot(U32{w}, 4, 0), Some{Sp.Four(U32{w})}, Sp.spot(U32{w}, f)) :
+          Ln.Pointer.chain(vs, Ln.Pointer{Sx.Place.buffer{b, 0}, Tt.Ty.buffer()}))) == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, i))}, bs}} : Maybe<&2, Ln.Stepped>}
+      %Equal.sym(Maybe<&2, U32>, Ln.U32.spot(i, 4, 0), Some{Sp.Four(i)}, Sp.spot(i, f)) :
         {Maybe.map(&2, Ln.Pointer, Ln.Stepped, y => Ln.Stepped{Some{Ln.Lane.with(l, r, Ln.Pointer.val(y))}, bs}, Maybe.bind(&2, Ln.Pointer, Ln.Pointer,
           Ln.Pointer.to(Maybe.map(&2, U32, Sx.Place, y => Sx.Place.buffer{b, y}, _), Tt.Ty.word()), q => Ln.Pointer.chain(Nil{}, q)))
-          == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, U32{w}))}, bs}} : Maybe<&2, Ln.Stepped>}
+          == Some{Ln.Stepped{Some{Ln.Lane.with(l, r, Spot(b, i))}, bs}} : Maybe<&2, Ln.Stepped>}
       {==}
 
 # the number at the byte of the word i

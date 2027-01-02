@@ -52,10 +52,10 @@ def env_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, +a: St
   match e es:
     case Nil{} Nil{}:
       Unit{}
-    case Nil{} Con{T, more}:
-      Empty.absurd(Env(c, w2, Nil{}, Con{T, more}), p)
-    case Con{t, rest} Nil{}:
-      Empty.absurd(Env(c, w2, Con{t, rest}, Nil{}), p)
+    case Nil{} Con{T, _}:
+      Empty.absurd(Env(c, w2, e, es), p)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Env(c, w2, e, es), p)
     case Con{t, rest} Con{+T, more}:
       Both{Both{i, h}, r} = p
       Both{Both{Sl.is_later(c, w, m, w2, m2, a, t, T, i), h}, env_later(c, w, m, w2, m2, a, rest, more, r)}
@@ -68,11 +68,11 @@ def env_pairs(-c: St.Ctx, -w: Mg.Rows, e: List<&2, U32>, es: List<&2, Bk.Term>, 
   match e es:
     case Nil{} Nil{}:
       Unit{}
-    case Nil{} Con{T, more}:
-      Empty.absurd(Pe.Env(c, w, Nil{}, Con{T, more}), p)
-    case Con{t, rest} Nil{}:
-      Empty.absurd(Pe.Env(c, w, Con{t, rest}, Nil{}), p)
-    case Con{t, rest} Con{T, more}:
+    case Nil{} Con{T, _}:
+      Empty.absurd(Pe.Env(c, w, e, es), p)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Pe.Env(c, w, e, es), p)
+    case Con{_, rest} Con{T, more}:
       Both{Both{i, h}, r} = p
       ((i, h), env_pairs(c, w, rest, more, r))
 
@@ -87,7 +87,7 @@ def inst_if(
     case True{}:
       +tT = Sl.is_tight(c, w, t, T, pt, eb)
       St.Ran{w, m, t, T, {==}, ok, Sl.later_refl(w, m), pt, Jo.old(c, hc, t), tT,
-        St.May.yes{Tm.subst_low(T, es, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tT) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}))}}
+        St.May.yes{Tm.subst_low(T, es, 0n, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tT) : {Nat.is_le(_, 0n) == b : Bool}; {==}))}}
     case False{}:
       Mp.map_of(c, hc, w, m, ok, E.Sub.env{e}, Pa.Sb.env{es}, t, T, pt, Pe.Subs.env{e, es, {==}, {==}, env_pairs(c, w, e, es, pe)}, cv,
         R => Sl.Tight(R), R => {R == Ev.Term.subst(T, es, 0n) : Bk.Term},
@@ -121,7 +121,7 @@ def picked_out(-v: U32, +top: U32, -T: Bk.Term, +R: Bk.Term, a: Bool, b: Bool, e
     case True{} False{}:
       Out.more{eb}
     case True{} True{}:
-      Out.yes{Pa.imp_get(True{}, Mg.Term.below(R, U32.to_nat(top)), h, {==})}
+      Out.yes{Pa.imp_get(a, Mg.Term.below(R, U32.to_nat(top)), h, {==})}
 
 def picked(+v: U32, +top: U32, +T: Bk.Term, -V: Bk.Term, +R: Bk.Term, +g: Pa.Good<Pa.Sb.pick{v, top, V}, 0n, T, R>) -> Picked<T, v, V, top, R>:
   Picked{

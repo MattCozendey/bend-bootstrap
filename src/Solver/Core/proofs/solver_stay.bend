@@ -137,7 +137,7 @@ def at_name(b: Bool, +k: Bytes(), +n: Bytes(), +T: Bk.Term, +v: Bk.Term, +o: Boo
 def at_of(ds: Defs(), +j: Nat, +k: Bytes(), +m: U32, h: {Nm.Trie.get(U32, k, V.At.of(ds, U32.from_nat(j))) == Some{m} : Maybe<&2, U32>}) -> At.Of<ds, k, m, j>:
   match ds:
     case Nil{}:
-      no_some(At.Of<Nil{}, k, m, j>, m, h)
+      no_some(At.Of<ds, k, m, j>, m, h)
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       at_name(Sd.Name.is_eq(k, n), k, n, T, v, o, rest, j, m, {==}, h, h2 => at_of(rest, 1n+j, k, m, h2))
 
@@ -171,7 +171,7 @@ def letter(b: Letter(), +ds: Defs(), +k: Bytes(), +m: U32, +cs: List<&2, Bytes()
   match b x:
     case None{} _:
       Unit{}
-    case Some{+b} At.Of{+n, Sp.Def.At{+d, +get, name}, e}:
+    case Some{_} At.Of{+n, Sp.Def.At{+d, +get, name}, e}:
       Sp.Said.At{n, Sp.Def.At{d, get, name}, Sl.Told{cs, m, 1, 0n, read, index_is(n, m, e, fit_at(ds, n, d, get, fit)), said}}
 
 def said(r: C.Reply, +ds: Defs(), +k: Bytes(), +m: U32, +cs: List<&2, Bytes()>, +read: Af.Reads(ds, cs), x: At.Of<ds, k, m, 0n>, fit: Fit(ds),
@@ -201,7 +201,7 @@ def next_ok(known: Bool, +ds: Defs(), +k: Bytes(), m: Maybe<&2, U32>, c: C.Core,
     case True{} _:
       Next.Is{Some{Sd.Byte.from_u32(49)}, c, {==}, {==}, a}
     case False{} None{}:
-      Next.Is{None{}, c, {==}, Unit{}, a}
+      Next.Is{m, c, {==}, Unit{}, a}
     case False{} Some{+m}:
       asked(ds, k, m, c, hm, a, fit)
 
@@ -229,14 +229,14 @@ def fill_length(ds: Defs(), +open: List<&2, Bytes()>, +world: List<&2, Bk.Term>)
   match ds:
     case Nil{}:
       {==}
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
+    case Con{Bk.Def{_, +T, _, _}, +rest}:
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, D.Defs.fill(rest, open, world)), List.length(&2, Bk.Def, rest), fill_length(rest, open, world))
 
 # an instance that fits has fewer than 2^32 defs
 def fits_fit(i: D.Instance, hf: Sp.Fits(i)) -> Fit(Sp.Stay.book(i)):
   match i:
     case D.Instance{+ds, +open}:
-      +names = Sp.Names.marked(D.Instance{ds, open})
+      +names = Sp.Names.marked(i)
       +bad = V.Hints.bad(ds, names)
       +l = List.length(&2, Bk.Def, ds)
       +h = K.and.r(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(l)), hf)
@@ -260,7 +260,7 @@ def or_new(b: Bool, +x: Sh.Shelf, ks: Unit -> List<&2, Bytes()>, +i: D.Instance,
   hf: {b == V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))) : Bool}) -> Or.Is<i, V.Stay.new(b, x, ks)>:
   match b:
     case True{}:
-      Or.Is{V.Stay.of(V.Part.book(V.Names.part(ks(Unit{}), x), x)), {==}, hx({==}), Equal.sym(Bool, True{}, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)}
+      Or.Is{V.Stay.of(V.Part.book(V.Names.part(ks(Unit{}), x), x)), {==}, hx({==}), Equal.sym(Bool, b, V.Instance.fits(i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i))), hf)}
     case False{}:
       Or.Is{V.Stay.none{}, {==}, none_part(i), Unit{}}
 
@@ -270,8 +270,8 @@ def or_is(fits: Unit -> Bool, st: V.Stay, +x: Sh.Shelf, ks: Unit -> List<&2, Byt
   match st:
     case V.Stay.none{}:
       or_new(fits(Unit{}), x, ks, i, hx, hf)
-    case V.Stay.kept{c, +at}:
-      Or.Is{V.Stay.kept{c, at}, {==}, h, sf}
+    case V.Stay.kept{_, +at}:
+      Or.Is{st, {==}, h, sf}
 
 # A book that fits
 # ----------------
@@ -294,11 +294,11 @@ def ref_clean(m: Maybe<&2, Bool>, +k: Bytes(), +ks: Names(), -rest: Bad(), em: {
   match m:
     case Some{False{}}:
       Sp.And{Equal.trans(Bool, Th.Names.has(ks, k), Y.Marks.has(k, V.Names.of(ks)), True{}, Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ks)), Th.Names.has(ks, k), Nd.named(ks, k)),
-        Equal.cong(Maybe<&2, Bool>, Bool, x => Maybe.is_some(&2, Bool, x), Nm.Trie.get(Bool, k, V.Names.of(ks)), Some{False{}}, em)), h}
+        Equal.cong(Maybe<&2, Bool>, Bool, x => Maybe.is_some(&2, Bool, x), Nm.Trie.get(Bool, k, V.Names.of(ks)), m, em)), h}
     case Some{True{}}:
       no_bad(Sp.And<Is(Th.Names.has(ks, k)), {rest == None{} : Bad()}>, V.Misnamed{True{}, k}, h)
     case None{}:
-      no_bad(Sp.And<Is(Th.Names.has(ks, k)), {rest == None{} : Bad()}>, V.Misnamed{False{}, k}, h)
+      no_bad(Sp.And<Is(Th.Names.has(ks, k)), {rest == m : Bad()}>, V.Misnamed{False{}, k}, h)
 
 def both_of(wa: Bool, -wb: Bool, -rest: Bad(), ha: Is(wa), y: Sp.And<Is(wb), {rest == None{} : Bad()}>) -> Sp.And<Is(Bool.and(wa, wb)), {rest == None{} : Bad()}>:
   match y:
@@ -367,8 +367,8 @@ def defs_clean_step(m: Bad(), +k: Bytes(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +
       +n = V.Names.of(ks)
       +w = Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks))
       K.and.i(w, Sl.Defs.within(rest, ks),
-        first_of(w, None{}, both(Sl.Term.within(T, ks), Sl.Term.within(v, ks), V.Term.bad(v, n, None{}), None{}, term_clean(T, ks, V.Term.bad(v, n, None{}), em), e2 => term_clean(v, ks, None{}, e2))), go(h))
-    case Some{x}:
+        first_of(w, m, both(Sl.Term.within(T, ks), Sl.Term.within(v, ks), V.Term.bad(v, n, m), m, term_clean(T, ks, V.Term.bad(v, n, m), em), e2 => term_clean(v, ks, m, e2))), go(h))
+    case Some{_}:
       K.ff(Is(Sl.Defs.within(Con{Bk.Def{k, T, v, o}, rest}, ks)), h)
 
 # a book with no misnamed name names only its own defs
@@ -411,7 +411,7 @@ def opaque_at(ds: Defs(), +j: Nat, +k: Bytes(), -T: Bk.Term, -v: Bk.Term, g: {Li
       K.none.some(Bk.Def, Is(False{}), Bk.Def{k, T, v, True{}}, g)
     case Con{Bk.Def{+n, T0, v0, +o}, +r} 0n:
       opaque_head(n, T0, v0, o, r, k, T, v, g)
-    case Con{Bk.Def{+n, T0, v0, +o}, +r} 1n+p:
+    case Con{Bk.Def{+n, T0, _, +o}, +r} 1n+p:
       Ns.or.r(Bool.and(Th.Names.has([k], n), o), Sl.Defs.is_opaque(r, k), opaque_at(r, p, k, T, v, g))
 
 def kept_seal(o: Bool, +ds: Defs(), +j: Nat, +k: Bytes(), +T: Bk.Term, +v: Bk.Term, +X: Defs(), ex: {ds == X : Defs()}, g: {List.get(&2, Bk.Def, ds, j) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}) ->
@@ -420,7 +420,7 @@ def kept_seal(o: Bool, +ds: Defs(), +j: Nat, +k: Bytes(), +T: Bk.Term, +v: Bk.Te
     case True{}:
       Se.Seal.opaque{(%ex : Is(Sl.Defs.is_opaque(_, k)); opaque_at(ds, j, k, T, v, g))}
     case False{}:
-      Se.Seal.both{(%Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{k, T, v, False{}}}, g) : {Se.Got.flag(_) == False{} : Bool}; {==}), Pk.heads_refl(Se.Sealed(X))}
+      Se.Seal.both{(%Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, ds, j), Some{Bk.Def{k, T, v, o}}, g) : {Se.Got.flag(_) == o : Bool}; {==}), Pk.heads_refl(Se.Sealed(X))}
 
 # the core that stays got the part of ds of the closed names ks, and said 1 of its def k
 def kept_at(+i: D.Instance, +world: List<&2, Bk.Term>, +hf: Sp.Fits(i), +ks: List<&2, Bytes()>, +k: Bytes(), +b: Word(8n), sa: Sp.Said.At<D.Defs.keep(D.Instance.fill(i, world), ks), k, b>, one: {V.Byte.is_one(b) == True{} : Bool},
@@ -445,8 +445,8 @@ def open_nil(open: Names(), h: Is(V.Names.none(open))) -> {open == Nil{} : Names
   match open:
     case Nil{}:
       {==}
-    case Con{+a, +r}:
-      K.ff({Con{a, r} == Nil{} : Names()}, h)
+    case Con{_, _}:
+      K.ff({open == Nil{} : Names()}, h)
 
 def fill_nil(ds: Defs(), +w: List<&2, Bk.Term>) -> {D.Defs.fill(ds, Nil{}, w) == ds : Defs()}:
   match ds:
@@ -459,7 +459,7 @@ def fill_nil(ds: Defs(), +w: List<&2, Bk.Term>) -> {D.Defs.fill(ds, Nil{}, w) ==
 def fits_book(i: D.Instance, hf: Sp.Fits(i)) -> {Sp.Stay.book(i) == Sl.Instance.book(i) : Defs()}:
   match i:
     case D.Instance{+ds, +open}:
-      +names = Sp.Names.marked(D.Instance{ds, open})
+      +names = Sp.Names.marked(i)
       +bad = V.Hints.bad(ds, names)
       +a = K.and.l(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(List.length(&2, Bk.Def, ds))), hf)
       +eo = open_nil(open, K.and.r(V.Hints.none(bad), V.Names.none(open), a))
@@ -469,10 +469,10 @@ def fits_book(i: D.Instance, hf: Sp.Fits(i)) -> {Sp.Stay.book(i) == Sl.Instance.
 def fits_closed(i: D.Instance, +hf: Sp.Fits(i)) -> Is(Sl.Defs.within(Sp.Stay.book(i), Sl.Defs.names(Sp.Stay.book(i)))):
   match i:
     case D.Instance{+ds, +open}:
-      +names = Sp.Names.marked(D.Instance{ds, open})
+      +names = Sp.Names.marked(i)
       +bad = V.Hints.bad(ds, names)
       +a = K.and.l(Bool.and(V.Hints.none(bad), V.Names.none(open)), Bool.and(V.Names.are_once(Sl.Defs.names(ds), names), V.Index.fits(List.length(&2, Bk.Def, ds))), hf)
-      %Equal.sym(Defs(), Sp.Stay.book(D.Instance{ds, open}), ds, fits_book(D.Instance{ds, open}, hf)) : Is(Sl.Defs.within(_, Sl.Defs.names(_)))
+      %Equal.sym(Defs(), Sp.Stay.book(i), ds, fits_book(i, hf)) : Is(Sl.Defs.within(_, Sl.Defs.names(_)))
       defs_clean(ds, Sl.Defs.names(ds), K.and.l(V.Hints.none(bad), V.Names.none(open), a))
 
 # the defs of ds of the names ks, which name only names of ns and none of ns outside ks, name only names of ks
@@ -537,7 +537,7 @@ def ones_kept(rest: Defs(), bs: Bytes(), +old: Nm.Trie<Bool>, +ones: Nm.Trie<O.O
   os: Sp.Ones.Ok(D.Instance.fill(i, world), ones), +hf: Sp.Fits(i), +closed: Is(Sl.Defs.within(D.Defs.keep(D.Instance.fill(i, world), ks), ks))) ->
   Sp.Ones.Ok(D.Instance.fill(i, world), V.Ones.kept(rest, bs, old, ones)):
   match rest bs said:
-    case Con{Bk.Def{+k, T, v, o}, +more} Con{+b, +bs2} Sp.And{sb, sa}:
+    case Con{Bk.Def{+k, T, _, _}, +more} Con{+b, +bs2} Sp.And{sb, sa}:
       +c = Bool.and(V.Byte.is_one(b), Bool.not(Y.Marks.has(k, old)))
       ones_kept(more, bs2, old, V.One.kept.put(c, k, ones), i, world, ks, sa, one_put(c, k, b, old, ones, i, world, ks, {==}, sb, os, hf, closed), hf, closed)
     case Nil{} _ _:
@@ -549,7 +549,7 @@ def fails_add(fs: List<&2, V.Failed>, -f: V.Failed, -P: V.Failed -> Data, e: Sp.
   match fs e:
     case Nil{} _:
       Sp.And{p, Unit{}}
-    case Con{x, rest} Sp.And{px, e}:
+    case Con{_, rest} Sp.And{px, e}:
       Sp.And{px, fails_add(rest, f, P, e, p)}
 
 # the defs that the core that stays did not accept are a failure that it heard
@@ -564,7 +564,7 @@ def kept_heard(y: V.Heard, +bs: Bytes(), +j: V.Job, +i: D.Instance, +world: List
     case V.Heard{Con{+w, +ws}, +s} Sp.Tried.Of{en, ex, ps, os, fs, rs, _}:
       Sp.Tried.Of{en, ex, ps, os,
         fails_add(fails, V.Failed{j, Con{w, ws}, False{}}, f => Sp.Failed.Ok(i, world, x, f), fs,
-          Sp.And{hj, Sp.Heard.kept{bs, hf, hst, Equal.cong(V.Heard, V.Heard, h => V.Heard{Sp.Heard.why(h), False{}}, V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}), V.Heard{Con{w, ws}, s}, ey), ks, closed, said}}),
+          Sp.And{hj, Sp.Heard.kept{bs, hf, hst, Equal.cong(V.Heard, V.Heard, h => V.Heard{Sp.Heard.why(h), False{}}, V.Heard.of(V.Kept.book(V.Job.asked(j), x), bs, 0n, Nil{}, True{}), y, ey), ks, closed, said}}),
         rs, Unit{}}
 
 # a run of the core that stays, which got the closed part of the book of the names ks, keeps all that the world holds
@@ -576,7 +576,7 @@ def kept_of_ok(+bs: Bytes(), +j: V.Job, t: V.Tried, +i: D.Instance, +hj: Sp.Job.
       +ds = D.Instance.fill(i, world)
       +book = V.Kept.book(V.Job.asked(j), x)
       +old = V.Part.s(V.Job.old(j))
-      +ed : {Sp.Stay.book(i) == ds : Defs()} = Equal.sym(Defs(), ds, Sp.Stay.book(i), fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew))
+      +ed : {Sp.Stay.book(i) == ds : Defs()} = Equal.sym(Defs(), ds, Sp.Stay.book(i), fill_given(i, t, ew))
       +said2 : Sp.Said.all(D.Defs.keep(ds, ks), book, old, bs) = (%ed : Sp.Said.all(D.Defs.keep(_, ks), book, old, bs); said)
       +closed2 : Is(Sl.Defs.within(D.Defs.keep(ds, ks), ks)) = (%ed : Is(Sl.Defs.within(D.Defs.keep(_, ks), ks)); closed)
       kept_heard(V.Heard.of(book, bs, 0n, Nil{}, True{}), bs, j, i, world, x, parts, V.Ones.kept(book, bs, old, ones), fails, runs, glances, {==}, hj, hf, hst, ks, closed2, said2,
@@ -602,18 +602,18 @@ def nat_ne(-A: Type, -p: Nat, h: {0n == 1n+p : Nat}) -> A:
 def drop_some(n: Nat, bs: Bytes(), -p: Nat, h: {List.length(&2, Word(8n), V.Bytes.drop(n, bs)) == 1n+p : Nat}) -> Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(bs, n))):
   match n bs:
     case 0n Nil{}:
-      nat_ne(Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(Nil{}, 0n))), p, h)
+      nat_ne(Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(bs, 0n))), p, h)
     case 0n Con{_, _}:
       {==}
     case 1n+m Nil{}:
-      nat_ne(Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(Nil{}, 1n+m))), p, h)
+      nat_ne(Is(Maybe.is_some(&2, Word(8n), L.Bytes.at(bs, 1n+m))), p, h)
     case 1n+m Con{_, rest}:
       drop_some(m, rest, p, h)
 
 def reply_some(r: C.Reply, +cs: List<&2, Bytes()>, +m: U32, er: {C.Core.run(L.Command.ask(m, 1), L.Core.after(cs, C.Core.first())) == r : C.Reply}) ->
   Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Reply.next(r)))):
   match r:
-    case C.Reply{+bs, c2}:
+    case C.Reply{+bs, _}:
       drop_some(12n, bs, 0n, (%er : {List.length(&2, Word(8n), V.Bytes.drop(12n, L.Reply.bytes(_))) == 1n : Nat}; ask_is_one(cs, m)))
 
 def at_step(b: Bool, +n: Bytes(), +k: Bytes(), +j: U32, +rest: Defs(), eb: {Sd.Name.is_eq(n, k) == b : Bool}, hk: Is(Bool.or(b, Th.Names.has(Sl.Defs.names(rest), k))),
@@ -635,8 +635,8 @@ def at_step(b: Bool, +n: Bytes(), +k: Bytes(), +j: U32, +rest: Defs(), eb: {Sd.N
 def at_some(ds: Defs(), +j: U32, +k: Bytes(), hk: Is(Th.Names.has(Sl.Defs.names(ds), k))) -> Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, V.At.of(ds, j)))):
   match ds:
     case Nil{}:
-      K.ff(Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, V.At.of(Nil{}, j)))), hk)
-    case Con{Bk.Def{+n, T, v, o}, +rest}:
+      K.ff(Is(Maybe.is_some(&2, U32, Nm.Trie.get(U32, k, V.At.of(ds, j)))), hk)
+    case Con{Bk.Def{+n, T, _, _}, +rest}:
       at_step(Sd.Name.is_eq(n, k), n, k, j, rest, {==}, hk, h => at_some(rest, U32.add(j, 1), k, h))
 
 # an asked def of ds gets a letter
@@ -646,11 +646,11 @@ def next_some(+known: Bool, +ds: Defs(), +k: Bytes(), +m: Maybe<&2, U32>, -c: C.
     case True{} _:
       {==}
     case False{} None{}:
-      K.ff(Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(False{}, None{}, c)))), (%hm : Is(Maybe.is_some(&2, U32, _)); at_some(ds, 0, k, hk)))
+      K.ff(Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(known, m, c)))), (%hm : Is(Maybe.is_some(&2, U32, _)); at_some(ds, 0, k, hk)))
     case False{} Some{+m}:
       match a:
         case After{+cs, _, ec}:
-          %Equal.sym(C.Core, c, L.Core.after(cs, C.Core.first()), ec) : Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(False{}, Some{m}, _))))
+          %Equal.sym(C.Core, c, L.Core.after(cs, C.Core.first()), ec) : Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, V.Kept.next(known, Some{m}, _))))
           reply_some(C.Core.run(L.Command.ask(m, 1), L.Core.after(cs, C.Core.first())), cs, m, {==})
 
 # r: the letter b that the core said of the def k, and the core c after it, which still has the book ds
@@ -662,7 +662,7 @@ def full_b(b: Letter(), c: C.Core, known: Bool, -ds: Defs(), -k: Bytes(), hs: Is
     case Some{b}:
       Next.Full{b, c, {==}, said, a}
     case None{}:
-      K.ff(Next.Full<known, ds, k, (None{}, c)>, hs)
+      K.ff(Next.Full<known, ds, k, (b, c)>, hs)
 
 def full_of(-r: Letter() & C.Core, known: Bool, -ds: Defs(), -k: Bytes(), x: Next.Is<known, ds, k, r>, hs: Is(Maybe.is_some(&2, Word(8n), Pair.fst(Letter(), C.Core, r)))) -> Next.Full<known, ds, k, r>:
   match x:
@@ -697,7 +697,7 @@ def each_full(rest: Defs(), +ds: Defs(), +old: Nm.Trie<Bool>, c: C.Core, +a: Aft
   Each.Full<ds, rest, old, V.Kept.each(rest, old, V.At.of(ds, 0), c)>:
   match rest:
     case Nil{}:
-      Each.Full{Nil{}, c, {==}, Unit{}, {==}, a}
+      Each.Full{rest, c, {==}, Unit{}, {==}, a}
     case Con{Bk.Def{+k, +T, +v, +o}, +more}:
       +at = V.At.of(ds, 0)
       +ns = Sl.Defs.names(ds)
@@ -733,7 +733,7 @@ def at_drop(k: Nat, bs: Bytes(), -b: Word(8n), -more: Bytes(), h: {V.Bytes.drop(
     case 0n _:
       Equal.cong(Bytes(), Letter(), l => L.Bytes.at(l, 0n), bs, Con{b, more}, h)
     case 1n+p Nil{}:
-      nil_con({L.Bytes.at(Nil{}, 1n+p) == Some{b} : Letter()}, b, more, h)
+      nil_con({L.Bytes.at(bs, 1n+p) == Some{b} : Letter()}, b, more, h)
     case 1n+p Con{_, +r}:
       at_drop(p, r, b, more, h)
 
@@ -742,7 +742,7 @@ def drop_next(k: Nat, bs: Bytes(), -b: Word(8n), -more: Bytes(), h: {V.Bytes.dro
     case 0n _:
       Equal.cong(Bytes(), Bytes(), l => V.Bytes.drop(1n, l), bs, Con{b, more}, h)
     case 1n+p Nil{}:
-      nil_con({V.Bytes.drop(1n+(1n+p), Nil{}) == more : Bytes()}, b, more, h)
+      nil_con({V.Bytes.drop(1n+(1n+p), bs) == more : Bytes()}, b, more, h)
     case 1n+p Con{_, +r}:
       drop_next(p, r, b, more, h)
 
@@ -762,10 +762,10 @@ def drop_full(
     case True{} Con{+b, +rest2}:
       +es : {Nat.add(i, Nat.sub(n, i)) == n : Nat} = K.le.sub(i, n, eok)
       +ed : {V.Bytes.drop(Nat.sub(n, i), V.Bytes.drop(Nat.add(12n, i), B)) == V.Bytes.drop(Nat.add(Nat.add(12n, i), Nat.sub(n, i)), B) : Bytes()} = drop_drop(Nat.sub(n, i), Nat.add(12n, i), B)
-      +e1 : {V.Bytes.drop(Nat.add(12n, n), B) == Con{b, rest2} : Bytes()} =
-        (%es : {V.Bytes.drop(Nat.add(12n, _), B) == Con{b, rest2} : Bytes()};
-         (%ed : {_ == Con{b, rest2} : Bytes()};
-          (%eb : {V.Bytes.drop(Nat.sub(n, i), _) == Con{b, rest2} : Bytes()}; ebs)))
+      +e1 : {V.Bytes.drop(Nat.add(12n, n), B) == bs2 : Bytes()} =
+        (%es : {V.Bytes.drop(Nat.add(12n, _), B) == bs2 : Bytes()};
+         (%ed : {_ == bs2 : Bytes()};
+          (%eb : {V.Bytes.drop(Nat.sub(n, i), _) == bs2 : Bytes()}; ebs)))
       +one : {L.Bytes.at(L.Reply.bytes(Asked(m, cs)), Nat.add(12n, n0)) == Some{b} : Letter()} =
         (%Equal.sym(C.Reply, Asked(m, cs), C.Reply{B, c2}, er) : {L.Bytes.at(L.Reply.bytes(_), Nat.add(12n, n0)) == Some{b} : Letter()}; (%en : {L.Bytes.at(B, Nat.add(12n, _)) == Some{b} : Letter()}; at_drop(Nat.add(12n, n), B, b, rest2, e1)))
       +told : Sl.Told<ds, n0, b> = Sl.Told{cs, 0, U32.from_nat(m), n0, read, K.eq.nat(n0, U32.to_nat(U32.add(0, U32.from_nat(n0))), fit_at(ds, n0, d, g, fit)), one}
@@ -814,7 +814,7 @@ def walk_full(rest: Defs(), +bs: Bytes(), +i: Nat, +ds: Defs(), +cs: List<&2, By
   Each.Full<ds, rest, Nm.Trie.empty{}, V.Kept.walk(rest, bs, i, V.At.of(ds, 0), c2)>:
   match rest:
     case Nil{}:
-      Each.Full{Nil{}, c2, {==}, Unit{}, {==}, a2}
+      Each.Full{rest, c2, {==}, Unit{}, {==}, a2}
     case Con{Bk.Def{+k, +T, +v, +o}, +more}:
       +ns = Sl.Defs.names(ds)
       step_full(k, T, v, o, more, bs, i, ds, cs, read, m, B, c2, eb, er, a2, fit, hin, Nm.Trie.get(U32, k, V.At.of(ds, 0)), {==},
@@ -852,7 +852,7 @@ def ask_full(all: Bool, +old: V.Part, he: Is(all) -> Is(V.Part.is_empty(old)), m
       each_full(bk, ds, V.Part.s(old), c, a, fit, hin)
     case True{}:
       +es : {V.Part.s(old) == Nm.Trie.empty{} : Nm.Trie<Bool>} = empty_s(old, mo, he({==}))
-      %Equal.sym(Nm.Trie<Bool>, V.Part.s(old), Nm.Trie.empty{}, es) : Each.Full<ds, bk, _, V.Kept.ask(True{}, m, bk, _, V.At.of(ds, 0), c)>
+      %Equal.sym(Nm.Trie<Bool>, V.Part.s(old), Nm.Trie.empty{}, es) : Each.Full<ds, bk, _, V.Kept.ask(all, m, bk, _, V.At.of(ds, 0), c)>
       ask_read(m, bk, ds, c, a, fit, hin)
 
 # the letters of the core that stays for a job, one for each asked def: what it said of each

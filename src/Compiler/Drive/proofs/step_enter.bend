@@ -164,7 +164,7 @@ def enter.tpl(t: Dr.Tpl, +p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +w: Fl.Way, +c: Fl.Co
   match t:
     case Dr.Tpl{+w2, +b2, +t2, +sl}:
       start.if(Bool.and(Fl.Way.is_eq(w2, w), Nat.is_eq(Dr.Tab.vals(t2), Fl.Val.length(env))), p, x, c, env, fs, n, q, takes.eq(w, w2, Dr.Tab.vals(t2), Fl.Val.length(env), way, count),
-        start.right(p, x, f, Dr.Tpl{w2, b2, t2, sl}, c, env, fs, kf, n, m, q, find, l, b))
+        start.right(p, x, f, t, c, env, fs, kf, n, m, q, find, l, b))
 
 # the block f, of the template t, gets the values env in its way w
 def enter.right(+p: Fs.Prog, +x: R.Cx, +f: Nt.Fn, +t: Dr.Tpl, +w: Fl.Way, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, -n: Nat, +m: Nat, -q: Nat, h: Found(p, f, t),

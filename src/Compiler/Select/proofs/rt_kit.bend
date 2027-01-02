@@ -99,11 +99,11 @@ def exp.pick(h: Ss.Here, b: Bool, +o: Nt.Test, +e: Nt.Exp, +a: Nt.Exp, +c: Nt.Ex
   {Nt.State.exp(Ss.Here.state(h), Nt.Exp.if{o, e, Sl.Exp.any(), a, c}, ls) == Nt.State.exp(Ss.Here.state(h), Bool.pick(Nt.Exp, b, a, c), ls) : Maybe<&2, Nt.Wd>}:
   match h b:
     case Ss.Here{+m, +r, +g0, _, _} True{}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r, g0), o, e, Sl.Exp.any(), ls), Some{True{}}, t) :
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r, g0), o, e, Sl.Exp.any(), ls), Some{b}, t) :
         {Nt.Exp.if.run(_, Nt.State.exp(Hp.State.of(m, r, g0), a, ls), Nt.State.exp(Hp.State.of(m, r, g0), c, ls)) == Nt.State.exp(Hp.State.of(m, r, g0), a, ls) : Maybe<&2, Nt.Wd>}
       {==}
     case Ss.Here{+m, +r, +g0, _, _} False{}:
-      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r, g0), o, e, Sl.Exp.any(), ls), Some{False{}}, t) :
+      %Equal.sym(Maybe<&2, Bool>, Nt.State.test(Hp.State.of(m, r, g0), o, e, Sl.Exp.any(), ls), Some{b}, t) :
         {Nt.Exp.if.run(_, Nt.State.exp(Hp.State.of(m, r, g0), a, ls), Nt.State.exp(Hp.State.of(m, r, g0), c, ls)) == Nt.State.exp(Hp.State.of(m, r, g0), c, ls) : Maybe<&2, Nt.Wd>}
       {==}
 
@@ -262,28 +262,28 @@ def held.of(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> S
       {==}
     case Fl.Val.con{+a, +b}:
       K.and.i(Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.held{}), field.good(a, b, good), held.of(b, field.rest(a, b, good)))
-    case Fl.Val.lab{+k0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.lab{k0}, Re.Place.held{})), good)
+    case Fl.Val.lab{_}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
     case Fl.Val.rfl{}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.rfl{}, Re.Place.held{})), good)
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
     case Fl.Val.opq{}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.opq{}, Re.Place.held{})), good)
-    case Fl.Val.tup{+q0, +a0, +b0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.tup{q0, a0, b0}, Re.Place.held{})), good)
-    case Fl.Val.ctor{+k0, +vs0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.ctor{k0, vs0}, Re.Place.held{})), good)
-    case Fl.Val.nat{+n0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.nat{n0}, Re.Place.held{})), good)
-    case Fl.Val.u32{+u0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.u32{u0}, Re.Place.held{})), good)
-    case Fl.Val.word{+n0, +w0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.word{n0, w0}, Re.Place.held{})), good)
-    case Fl.Val.odd{+k0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.odd{k0}, Re.Place.held{})), good)
-    case Fl.Val.fun{+f0, +vs0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.fun{f0, vs0}, Re.Place.held{})), good)
-    case Fl.Val.exp{+f0, +vs0}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.exp{f0, vs0}, Re.Place.held{})), good)
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.ctor{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.nat{_}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.u32{_}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.word{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.odd{_}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.fun{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
+    case Fl.Val.exp{_, _}:
+      K.ff(Ss.T(Re.Val.is_good(vs, Re.Place.held{})), good)
 
 # A cell by its pointer
 # ---------------------

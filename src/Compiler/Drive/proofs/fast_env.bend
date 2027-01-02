@@ -78,11 +78,11 @@ def From(l: Nat, E: List<&2, Dr.Sym>) -> List<&2, Dr.Sym>:
 def from.at(l: Nat, E: List<&2, Dr.Sym>, h: R.True(Nat.is_lt(l, Len(E)))) -> {From(l, E) == Con{Dr.Syms.at(E, l), From(1n+l, E)} : List<&2, Dr.Sym>}:
   match l E:
     case 0n Nil{}:
-      K.ff({Nil{} == Con{Dr.Syms.at(Nil{}, 0n), Nil{}} : List<&2, Dr.Sym>}, h)
+      K.ff({E == Con{Dr.Syms.at(E, 0n), E} : List<&2, Dr.Sym>}, h)
     case 0n Con{_, _}:
       {==}
     case 1n+p Nil{}:
-      K.ff({Nil{} == Con{Dr.Syms.at(Nil{}, 1n+p), Nil{}} : List<&2, Dr.Sym>}, h)
+      K.ff({E == Con{Dr.Syms.at(E, 1n+p), E} : List<&2, Dr.Sym>}, h)
     case 1n+p Con{_, rest}:
       from.at(p, rest, h)
 
@@ -97,7 +97,7 @@ def at.end(E: List<&2, Dr.Sym>, i: Nat, h: {Nat.is_lt(i, Len(E)) == False{} : Bo
   match E i:
     case Nil{} _:
       {==}
-    case Con{s, rest} 0n:
+    case Con{s, _} 0n:
       K.ft({Dr.Sym.nil() == s : Dr.Sym}, h)
     case Con{_, rest} 1n+p:
       at.end(rest, p, h)
@@ -139,7 +139,7 @@ def append.nil(E: List<&2, Dr.Sym>) -> {Dr.Syms.append(E, Nil{}) == E : List<&2,
     case Nil{}:
       {==}
     case Con{+x, +rest}:
-      %Equal.sym(List<&2, Dr.Sym>, Dr.Syms.append(rest, Nil{}), rest, append.nil(rest)) : {Con{x, _} == Con{x, rest} : List<&2, Dr.Sym>}
+      %Equal.sym(List<&2, Dr.Sym>, Dr.Syms.append(rest, Nil{}), rest, append.nil(rest)) : {Con{x, _} == E : List<&2, Dr.Sym>}
       {==}
 
 # The index
@@ -183,7 +183,7 @@ def tree.at(t: Dr.Tree, +lo: Nat, +hi: Nat, -E: List<&2, Dr.Sym>, +i: Nat, h: Tr
       Ki.p3.use({hi == 1n+lo : Nat}, R.True(Nat.is_lt(lo, Len(E))), {Dr.Syms.at(E, lo) == s : Dr.Sym}, {s == Dr.Syms.at(E, i) : Dr.Sym}, h, e => _ => g =>
         (%le.only(lo, i, a, (%e : R.True(Nat.is_lt(i, _)); b)) : {s == Dr.Syms.at(E, _) : Dr.Sym}; Equal.sym(Dr.Sym, Dr.Syms.at(E, lo), s, g)))
     case Dr.Tree.node{+m, +l, +r}:
-      Ki.p2.use(Tree.has(l, lo, m, E), Tree.has(r, m, hi, E), {Dr.Tree.at(Dr.Tree.node{m, l, r}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, g => k =>
+      Ki.p2.use(Tree.has(l, lo, m, E), Tree.has(r, m, hi, E), {Dr.Tree.at(t, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, g => k =>
         pick.is(~Dr.Sym, Nat.is_le(m, i), Dr.Tree.at(r, i), Dr.Tree.at(l, i), Dr.Syms.at(E, i),
           e => tree.at(r, m, hi, E, i, k, e, b),
           e => tree.at(l, lo, m, E, i, g, a, le.no(m, i, e))))
@@ -192,8 +192,8 @@ def parts.at(ps: List<&2, Dr.Part>, +hi: Nat, -E: List<&2, Dr.Sym>, +i: Nat, h: 
   match ps:
     case Nil{}:
       lt.zero({Dr.Sym.nil() == Dr.Syms.at(E, i) : Dr.Sym}, i, (%h : R.True(Nat.is_lt(i, _)); b))
-    case Con{Dr.Part{z, +lo, +t}, +rest}:
-      Ki.p2.use(Tree.has(t, lo, hi, E), Parts.has(rest, lo, E), {Dr.Parts.at(Con{Dr.Part{z, lo, t}, rest}, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, g => k =>
+    case Con{Dr.Part{_, +lo, +t}, +rest}:
+      Ki.p2.use(Tree.has(t, lo, hi, E), Parts.has(rest, lo, E), {Dr.Parts.at(ps, i) == Dr.Syms.at(E, i) : Dr.Sym}, h, g => k =>
         pick.is(~Dr.Sym, Nat.is_le(lo, i), Dr.Tree.at(t, i), Dr.Parts.at(rest, i), Dr.Syms.at(E, i),
           e => tree.at(t, lo, hi, E, i, g, e, b),
           e => parts.at(rest, lo, E, i, k, le.no(lo, i, e))))
@@ -229,7 +229,7 @@ def env.sym(+e: Dr.Env, +E: List<&2, Dr.Sym>, a: Cd.Atom, h: Env.has(e, E)) -> {
 def tree.more(t: Dr.Tree, +lo: Nat, -hi: Nat, +E: List<&2, Dr.Sym>, -s: Dr.Sym, h: Tree.has(t, lo, hi, E)) -> Tree.has(t, lo, hi, Dr.Syms.snoc(E, s)):
   match t:
     case Dr.Tree.leaf{x}:
-      Ki.p3.use({hi == 1n+lo : Nat}, R.True(Nat.is_lt(lo, Len(E))), {Dr.Syms.at(E, lo) == x : Dr.Sym}, Tree.has(Dr.Tree.leaf{x}, lo, hi, Dr.Syms.snoc(E, s)), h, e => l => g =>
+      Ki.p3.use({hi == 1n+lo : Nat}, R.True(Nat.is_lt(lo, Len(E))), {Dr.Syms.at(E, lo) == x : Dr.Sym}, Tree.has(t, lo, hi, Dr.Syms.snoc(E, s)), h, e => l => g =>
         (e, ((%Equal.sym(Nat, Len(Dr.Syms.snoc(E, s)), 1n+Len(E), snoc.length(E, s)) : R.True(Nat.is_lt(lo, _)); lt.s(lo, Len(E), l)),
           (%Equal.sym(Dr.Sym, Dr.Syms.at(Dr.Syms.snoc(E, s), lo), Dr.Syms.at(E, lo), snoc.at(E, lo, s, l)) : {_ == x : Dr.Sym}; g))))
     case Dr.Tree.node{+m, l, r}:
@@ -256,15 +256,15 @@ def parts.add(ps: List<&2, Dr.Part>, +z: Nat, +b: Nat, +t: Dr.Tree, -hi: Nat, -E
     case Nil{}:
       (g, h)
     case Con{Dr.Part{+y, +a, +s}, +rest}:
-      Ki.p2.use(Tree.has(s, a, b, E), Parts.has(rest, a, E), Parts.has(Dr.Parts.add(Con{Dr.Part{y, a, s}, rest}, z, b, t), hi, E), h, k => q =>
-        pick.parts(Nat.is_eq(y, z), Dr.Parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}), Con{Dr.Part{z, b, t}, Con{Dr.Part{y, a, s}, rest}}, hi, E,
+      Ki.p2.use(Tree.has(s, a, b, E), Parts.has(rest, a, E), Parts.has(Dr.Parts.add(ps, z, b, t), hi, E), h, k => q =>
+        pick.parts(Nat.is_eq(y, z), Dr.Parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}), Con{Dr.Part{z, b, t}, ps}, hi, E,
           parts.add(rest, Nat.add(y, z), a, Dr.Tree.node{b, s, t}, hi, E, q, (k, g)),
           (g, (k, q))))
 
 def env.add(e: Dr.Env, +E: List<&2, Dr.Sym>, +s: Dr.Sym, h: Env.has(e, E)) -> Env.has(Dr.Env.add(e, s), Dr.Syms.snoc(E, s)):
   match e:
     case Dr.Env{+n, +ps}:
-      Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), Env.has(Dr.Env.add(Dr.Env{n, ps}, s), Dr.Syms.snoc(E, s)), h, q => g =>
+      Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), Env.has(Dr.Env.add(e, s), Dr.Syms.snoc(E, s)), h, q => g =>
         ((%Equal.sym(Nat, Len(Dr.Syms.snoc(E, s)), 1n+Len(E), snoc.length(E, s)) : {1n+n == _ : Nat}; (%q : {1n+n == 1n+_ : Nat}; {==})),
           parts.add(ps, 1n, n, Dr.Tree.leaf{s}, 1n+n, Dr.Syms.snoc(E, s), parts.more(ps, n, E, s, g),
             ({==}, ((%Equal.sym(Nat, Len(Dr.Syms.snoc(E, s)), 1n+Len(E), snoc.length(E, s)) : R.True(Nat.is_lt(n, _)); (%q : R.True(Nat.is_lt(n, 1n+_)); lt.next(n))),
@@ -273,7 +273,7 @@ def env.add(e: Dr.Env, +E: List<&2, Dr.Sym>, +s: Dr.Sym, h: Env.has(e, E)) -> En
 def env.adds(ss: List<&2, Dr.Sym>, +e: Dr.Env, +E: List<&2, Dr.Sym>, h: Env.has(e, E)) -> Env.has(Dr.Env.adds(ss, e), Dr.Syms.append(E, ss)):
   match ss:
     case Nil{}:
-      %Equal.sym(List<&2, Dr.Sym>, Dr.Syms.append(E, Nil{}), E, append.nil(E)) : Env.has(e, _)
+      %Equal.sym(List<&2, Dr.Sym>, Dr.Syms.append(E, ss), E, append.nil(E)) : Env.has(e, _)
       h
     case Con{+s, +rest}:
       %append.snoc(E, s, rest) : Env.has(Dr.Env.adds(rest, Dr.Env.add(e, s)), _)
@@ -314,7 +314,7 @@ def parts.syms(ps: List<&2, Dr.Part>, +hi: Nat, +E: List<&2, Dr.Sym>, h: Parts.h
 def env.syms(e: Dr.Env, +E: List<&2, Dr.Sym>, h: Env.has(e, E)) -> {Dr.Env.syms(e) == E : List<&2, Dr.Sym>}:
   match e:
     case Dr.Env{+n, +ps}:
-      Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), {Dr.Env.syms(Dr.Env{n, ps}) == E : List<&2, Dr.Sym>}, h, q => g =>
+      Ki.p2.use({n == Len(E) : Nat}, Parts.has(ps, n, E), {Dr.Env.syms(e) == E : List<&2, Dr.Sym>}, h, q => g =>
         (%from.end(E) : {Dr.Parts.syms(ps, _) == E : List<&2, Dr.Sym>}; (%q : {Dr.Parts.syms(ps, From(_, E)) == E : List<&2, Dr.Sym>}; parts.syms(ps, n, E, g))))
 
 def env.none() -> Env.has(Dr.Env{0n, Nil{}}, Nil{}):

@@ -169,7 +169,7 @@ def whole.is(+s: Lk.Step, +us: Tn.Users(), +os: List<&2, Nt.Home>, e: New(s)) ->
   match s:
     case Lk.Step{+o, +l, +es, +ps, +cs}:
       %homes.new(Nat.is_eq(Lk.Linked.count(o), 0n), Sm.Names.same(Lk.Labels.others(Lk.Linked.labels(o)), Lk.Labels.others(Lk.Linked.labels(l))), l, es, ps, us, os, e) :
-        {En.Step.whole(Lk.Step{o, l, es, ps, cs}) == Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, _) : List<&2, Lk.Patch>}
+        {En.Step.whole(s) == Lk.Step.patches(s, _) : List<&2, Lk.Patch>}
       {==}
 
 def patches.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {Lk.Step.patches(Tn.Turn.step(t, ts), En.Step.homes(Tn.Turn.step(t, ts), Tn.Turn.users(t), Tn.Turn.odd(t))) == Tn.Turn.patches(t, ts) : List<&2, Lk.Patch>}:
@@ -192,8 +192,8 @@ def walk.new(-ns: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, -k: Nat, +ts: List
 def walk.linked(w: Bui.Walk<Bd.Book>, +rt: Ob.Obj) -> {Bui.Walk.linked(w, rt) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, La.Walk.edits(Bd.Book, w))) : Lk.Linked}:
   match w:
     case Bui.Walk{+ns, +hs, +k, +ts, +b}:
-      %walk.new(ns, hs, k, ts, b) : {Bui.Walk.linked(Bui.Walk{ns, hs, k, ts, b}, rt) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) : Lk.Linked}
-      Mk.eq(Bui.Walk.linked(Bui.Walk{ns, hs, k, ts, b}, rt), Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{}))), ({==}, ({==}, ({==}, ({==}, {==})))))
+      %walk.new(ns, hs, k, ts, b) : {Bui.Walk.linked(w, rt) == Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, _)) : Lk.Linked}
+      Mk.eq(Bui.Walk.linked(w, rt), Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{}))), ({==}, ({==}, ({==}, ({==}, {==})))))
 
 def book.linked(+rt: Ob.Obj, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) ->
   {Bui.Book.linked(rt, t, kn) == Bui.Walk.linked(Bui.Program.walk(~Bd.Book, ~Bui.Book.get, Bd.Book.defs(Bd.Book{t, kn}), Ob.Obj.homes(Lk.Runtime.with(rt, Bd.Start.funs(kn)), Nil{}), Bd.Book{t, kn}), Lk.Runtime.with(rt, Bd.Start.funs(kn))) : Lk.Linked}:

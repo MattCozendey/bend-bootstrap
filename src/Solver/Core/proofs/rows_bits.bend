@@ -85,7 +85,7 @@ def word_or_zero(n: Nat, x: Word(n)) -> {Word.or(n, x, Word.zero(n)) == x : Word
     case 0n WNil{}:
       {==}
     case 1n++p WCon{+a, +s}:
-      %Equal.sym(Bool, Bool.or(a, False{}), a, bor_f(a)) : {WCon{_, Word.or(p, s, Word.zero(p))} == WCon{a, s} : Word(1n+p)}
+      %Equal.sym(Bool, Bool.or(a, False{}), a, bor_f(a)) : {WCon{_, Word.or(p, s, Word.zero(p))} == x : Word(1n+p)}
       Equal.cong(Word(p), Word(1n+p), r => WCon{a, r}, Word.or(p, s, Word.zero(p)), s, word_or_zero(p, s))
 
 def or_zero(x: U32) -> {U32.or(x, 0) == x : U32}:
@@ -117,7 +117,7 @@ def idx_join(b31: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +
     case True{}:
       at_new_w(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23)
     case False{}:
-      or_zero(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}))
+      or_zero(B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, b31, b31, b31, b31, b31, b31, b31, b31))
 
 # a number with its place and bit 31 has the same Idx
 def idx_split(x: U32) -> {Mg.Idx(x) == U32.or(S.Ref.at(x), B.New(Mg.Ref.is_new(x))) : U32}:
@@ -134,19 +134,19 @@ def far_w(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6:
 def far_top(b29: Bool, b30: Bool, b31: Bool, h: {U32.is_zero(B.W(False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}, b29, b30, b31)) == True{} : Bool}) -> {b31 == False{} : Bool}:
   match b29 b30 b31:
     case True{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b29 == False{} : Bool}, h)
     case True{} True{} False{}:
       {==}
     case True{} False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b29 == b30 : Bool}, h)
     case True{} False{} False{}:
       {==}
     case False{} True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b30 == b29 : Bool}, h)
     case False{} True{} False{}:
       {==}
     case False{} False{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b31 == b29 : Bool}, h)
     case False{} False{} False{}:
       {==}
 

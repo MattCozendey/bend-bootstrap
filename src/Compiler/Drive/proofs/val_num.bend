@@ -28,34 +28,34 @@ def S.val.number(E, z):
 def S.val.is_number(v, z, h):
   match v:
     case Fl.Val.nat{+n}:
-      %K.some.inj(Nt.Number, Nt.Number.nat{n}, z, h) : {Fl.Val.nat{n} == Fl.Number.val(_) : Fl.Val}
+      %K.some.inj(Nt.Number, Nt.Number.nat{n}, z, h) : {v == Fl.Number.val(_) : Fl.Val}
       {==}
     case Fl.Val.u32{+x}:
-      %K.some.inj(Nt.Number, Nt.Number.u32{x}, z, h) : {Fl.Val.u32{x} == Fl.Number.val(_) : Fl.Val}
+      %K.some.inj(Nt.Number, Nt.Number.u32{x}, z, h) : {v == Fl.Number.val(_) : Fl.Val}
       {==}
     case Fl.Val.word{+n, +w}:
-      %K.some.inj(Nt.Number, Nt.Number.word{n, w}, z, h) : {Fl.Val.word{n, w} == Fl.Number.val(_) : Fl.Val}
+      %K.some.inj(Nt.Number, Nt.Number.word{n, w}, z, h) : {v == Fl.Number.val(_) : Fl.Val}
       {==}
     case Fl.Val.lab{+k}:
-      K.none.some(Nt.Number, {Fl.Val.lab{k} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.rfl{}:
-      K.none.some(Nt.Number, {Fl.Val.rfl{} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.opq{}:
-      K.none.some(Nt.Number, {Fl.Val.opq{} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.tup{+q, +a, +b}:
-      K.none.some(Nt.Number, {Fl.Val.tup{q, a, b} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.ctor{+k, +vs}:
-      K.none.some(Nt.Number, {Fl.Val.ctor{k, vs} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.odd{+k}:
-      K.none.some(Nt.Number, {Fl.Val.odd{k} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.fun{+f, +vs}:
-      K.none.some(Nt.Number, {Fl.Val.fun{f, vs} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.exp{+f, +vs}:
-      K.none.some(Nt.Number, {Fl.Val.exp{f, vs} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.nil{}:
-      K.none.some(Nt.Number, {Fl.Val.nil{} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
     case Fl.Val.con{+a, +b}:
-      K.none.some(Nt.Number, {Fl.Val.con{a, b} == Fl.Number.val(z) : Fl.Val}, z, h)
+      K.none.some(Nt.Number, {v == Fl.Number.val(z) : Fl.Val}, z, h)
 
 # Numbers are Data
 # ----------------
@@ -71,7 +71,7 @@ def word.data(n: Nat, w: Word(n)) -> R.True(Cd.Val.is_data(D.K.word(n, w))):
   match n w:
     case 0n WNil{}:
       {==}
-    case 1n+(+p) WCon{b, +t}:
+    case 1n+(+p) WCon{_, +t}:
       K.and.i(Cd.Val.is_data(D.K.word(p, t)), True{}, word.data(p, t), {==})
 
 def S.num.data(z):
@@ -160,9 +160,9 @@ def word.back(n: Nat, w: Word(n)) -> {Val.back(D.K.word(n, w)) == Some{Nt.Number
       {==}
     case 1n+(+p) WCon{+b, +t}:
       %Equal.sym(Maybe<&2, Nt.Number>, Val.back(D.K.word(p, t)), Some{Nt.Number.word{p, t}}, word.back(p, t)) :
-        {Back.two(Nt.Special.wcon{}, Back.bit(D.K.bool(b)), _) == Some{Nt.Number.word{1n+p, WCon{b, t}}} : Maybe<&2, Nt.Number>}
+        {Back.two(Nt.Special.wcon{}, Back.bit(D.K.bool(b)), _) == Some{Nt.Number.word{1n+p, w}} : Maybe<&2, Nt.Number>}
       %Equal.sym(Maybe<&2, Bool>, Back.bit(D.K.bool(b)), Some{b}, bool.back(b)) :
-        {Back.two(Nt.Special.wcon{}, _, Some{Nt.Number.word{p, t}}) == Some{Nt.Number.word{1n+p, WCon{b, t}}} : Maybe<&2, Nt.Number>}
+        {Back.two(Nt.Special.wcon{}, _, Some{Nt.Number.word{p, t}}) == Some{Nt.Number.word{1n+p, w}} : Maybe<&2, Nt.Number>}
       {==}
 
 def num.back(z: Nt.Number) -> {Val.back(D.K.num(z)) == Some{z} : Maybe<&2, Nt.Number>}:
@@ -171,7 +171,7 @@ def num.back(z: Nt.Number) -> {Val.back(D.K.num(z)) == Some{z} : Maybe<&2, Nt.Nu
       nat.back(n)
     case Nt.Number.u32{U32{+w}}:
       %Equal.sym(Maybe<&2, Nt.Number>, Val.back(D.K.word(32n, w)), Some{Nt.Number.word{32n, w}}, word.back(32n, w)) :
-        {Back.one(Nt.Special.u32{}, _) == Some{Nt.Number.u32{U32{w}}} : Maybe<&2, Nt.Number>}
+        {Back.one(Nt.Special.u32{}, _) == Some{z} : Maybe<&2, Nt.Number>}
       {==}
     case Nt.Number.word{n, w}:
       word.back(n, w)
@@ -212,19 +212,19 @@ def nat.use(x: Nt.Number, h: Of(x, Nt.Num.nat{}), -G: Nt.Number -> Type, f: @+n:
   match x:
     case Nt.Number.nat{+n}:
       f(n)
-    case Nt.Number.u32{+a}:
-      K.ff(G(Nt.Number.u32{a}), h)
-    case Nt.Number.word{+n, +w}:
-      K.ff(G(Nt.Number.word{n, w}), h)
+    case Nt.Number.u32{_}:
+      K.ff(G(x), h)
+    case Nt.Number.word{_, _}:
+      K.ff(G(x), h)
 
 def u32.use(x: Nt.Number, h: Of(x, Nt.Num.u32{}), -G: Nt.Number -> Type, f: @+w: Word(32n) -> G(Nt.Number.u32{U32{w}})) -> G(x):
   match x:
-    case Nt.Number.nat{+n}:
-      K.ff(G(Nt.Number.nat{n}), h)
+    case Nt.Number.nat{_}:
+      K.ff(G(x), h)
     case Nt.Number.u32{U32{+w}}:
       f(w)
-    case Nt.Number.word{+n, +w}:
-      K.ff(G(Nt.Number.word{n, w}), h)
+    case Nt.Number.word{_, _}:
+      K.ff(G(x), h)
 
 def word.move(-m: Nat, -n: Nat, e: {m == n : Nat}, -G: Nt.Number -> Type, f: @+w: Word(m) -> G(Nt.Number.word{m, w})) -> @+w: Word(n) -> G(Nt.Number.word{n, w}):
   %e : @+w: Word(_) -> G(Nt.Number.word{_, w})
@@ -232,10 +232,10 @@ def word.move(-m: Nat, -n: Nat, e: {m == n : Nat}, -G: Nt.Number -> Type, f: @+w
 
 def word.use(+m: Nat, x: Nt.Number, h: Of(x, Nt.Num.word{m}), -G: Nt.Number -> Type, f: @+w: Word(m) -> G(Nt.Number.word{m, w})) -> G(x):
   match x:
-    case Nt.Number.nat{+n}:
-      K.ff(G(Nt.Number.nat{n}), h)
-    case Nt.Number.u32{+a}:
-      K.ff(G(Nt.Number.u32{a}), h)
+    case Nt.Number.nat{_}:
+      K.ff(G(x), h)
+    case Nt.Number.u32{_}:
+      K.ff(G(x), h)
     case Nt.Number.word{+n, +w}:
       word.move(m, n, Equal.sym(Nat, n, m, eq.nat(n, m, h)), G, f)(w)
 
@@ -244,19 +244,19 @@ def num.eq(t: Nt.Num, u: Nt.Num, h: R.True(Nt.Num.is_eq(t, u))) -> {t == u : Nt.
     case Nt.Num.nat{} Nt.Num.nat{}:
       {==}
     case Nt.Num.nat{} Nt.Num.u32{}:
-      K.ff({Nt.Num.nat{} == Nt.Num.u32{} : Nt.Num}, h)
-    case Nt.Num.nat{} Nt.Num.word{+m}:
-      K.ff({Nt.Num.nat{} == Nt.Num.word{m} : Nt.Num}, h)
+      K.ff({t == u : Nt.Num}, h)
+    case Nt.Num.nat{} Nt.Num.word{_}:
+      K.ff({t == u : Nt.Num}, h)
     case Nt.Num.u32{} Nt.Num.nat{}:
-      K.ff({Nt.Num.u32{} == Nt.Num.nat{} : Nt.Num}, h)
+      K.ff({t == u : Nt.Num}, h)
     case Nt.Num.u32{} Nt.Num.u32{}:
       {==}
-    case Nt.Num.u32{} Nt.Num.word{+m}:
-      K.ff({Nt.Num.u32{} == Nt.Num.word{m} : Nt.Num}, h)
-    case Nt.Num.word{+n} Nt.Num.nat{}:
-      K.ff({Nt.Num.word{n} == Nt.Num.nat{} : Nt.Num}, h)
-    case Nt.Num.word{+n} Nt.Num.u32{}:
-      K.ff({Nt.Num.word{n} == Nt.Num.u32{} : Nt.Num}, h)
+    case Nt.Num.u32{} Nt.Num.word{_}:
+      K.ff({t == u : Nt.Num}, h)
+    case Nt.Num.word{_} Nt.Num.nat{}:
+      K.ff({t == u : Nt.Num}, h)
+    case Nt.Num.word{_} Nt.Num.u32{}:
+      K.ff({t == u : Nt.Num}, h)
     case Nt.Num.word{+n} Nt.Num.word{+m}:
       Equal.cong(Nat, Nt.Num, i => Nt.Num.word{i}, n, m, eq.nat(n, m, h))
 
@@ -330,11 +330,11 @@ def prim.run(+p: Nt.Prim, a: Nt.Number, +b: Nt.Number) ->
   {Fl.Prim.run(p, Fl.Number.val(a), Fl.Number.val(b)) == Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, b)) : Maybe<&2, Fl.Val>}:
   match a:
     case Nt.Number.nat{+n}:
-      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, Nt.Number.nat{n}, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
+      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
     case Nt.Number.u32{+x}:
-      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, Nt.Number.u32{x}, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
+      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
     case Nt.Number.word{+n, +w}:
-      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, Nt.Number.word{n, w}, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
+      Equal.cong(Nt.Number, Maybe<&2, Fl.Val>, y => Maybe.map(&2, Nt.Number, Fl.Val, z => Fl.Number.val(z), Nt.Prim.run(p, a, y)), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
 
 # the same, once the numbers give z
 def prim.gives(+p: Nt.Prim, +a: Nt.Number, +b: Nt.Number, -z: Nt.Number, h: {Nt.Prim.run(p, a, b) == Some{z} : Maybe<&2, Nt.Number>}) ->
@@ -346,11 +346,11 @@ def prim.gives(+p: Nt.Prim, +a: Nt.Number, +b: Nt.Number, -z: Nt.Number, h: {Nt.
 def rel.run(+r: Nt.Rel, a: Nt.Number, +b: Nt.Number) -> {Fl.Rel.run(r, Fl.Number.val(a), Fl.Number.val(b)) == Nt.Rel.run(r, a, b) : Maybe<&2, Bool>}:
   match a:
     case Nt.Number.nat{+n}:
-      Equal.cong(Nt.Number, Maybe<&2, Bool>, y => Nt.Rel.run(r, Nt.Number.nat{n}, y), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
+      Equal.cong(Nt.Number, Maybe<&2, Bool>, y => Nt.Rel.run(r, a, y), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
     case Nt.Number.u32{+x}:
-      Equal.cong(Nt.Number, Maybe<&2, Bool>, y => Nt.Rel.run(r, Nt.Number.u32{x}, y), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
+      Equal.cong(Nt.Number, Maybe<&2, Bool>, y => Nt.Rel.run(r, a, y), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
     case Nt.Number.word{+n, +w}:
-      Equal.cong(Nt.Number, Maybe<&2, Bool>, y => Nt.Rel.run(r, Nt.Number.word{n, w}, y), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
+      Equal.cong(Nt.Number, Maybe<&2, Bool>, y => Nt.Rel.run(r, a, y), Fl.Number.or(Fl.Val.number(Fl.Number.val(b))), b, or.num(b))
 
 # The constructor that a number is
 # --------------------------------

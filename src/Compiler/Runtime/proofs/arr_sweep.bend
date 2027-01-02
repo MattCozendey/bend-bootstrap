@@ -88,7 +88,7 @@ def ups.tops(xs: List<&2, A.Blk>, +acc: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +
       h
     case Con{+x, +rest}:
       +b = A.Dir.end(rest)
-      ups.tops(rest, Con{x, acc}, ds, f, m, Wa.sub.down(ds, x, rest, sub), (Agp.dir.tops(ds, f, b, x, Wa.sub.has(ds, Con{x, rest}, b, x, sub, Inl{({==}, {==})}), m), h))
+      ups.tops(rest, Con{x, acc}, ds, f, m, Wa.sub.down(ds, x, rest, sub), (Agp.dir.tops(ds, f, b, x, Wa.sub.has(ds, xs, b, x, sub, Inl{({==}, {==})}), m), h))
 
 # What a sweep saves
 # ------------------
@@ -108,7 +108,7 @@ def keep.has(ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e
   match ds h has:
     case Nil{} _ n:
       Empty.absurd(Sp.Alt(Wa.Dead(ws, e, b, x), A.Dir.has(es, b, Ab.Bare(x))), n)
-    case Con{+y, +rest} Tuple{a, _} Inl{Tuple{eb, ey}}:
+    case Con{+y, _} Tuple{a, _} Inl{Tuple{eb, ey}}:
       %ey : Sp.Alt(Wa.Dead(ws, e, b, _), A.Dir.has(es, b, Ab.Bare(_)))
       %eb : Sp.Alt(Wa.Dead(ws, e, _, y), A.Dir.has(es, _, Ab.Bare(y)))
       a
@@ -125,9 +125,9 @@ def keep.marked(+es: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +e: Nat, +b: Nat, +x
 
 def Wd.at(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.ptr{_, _, a, uw1724}:
+    case Nt.Wd.ptr{_, _, a, _}:
       a
-    case Nt.Wd.arr{a, _, _, uw1725}:
+    case Nt.Wd.arr{a, _, _, _}:
       a
     case Nt.Wd.num{n}:
       n
@@ -136,14 +136,14 @@ def Wd.at(w: Nt.Wd) -> Nat:
 
 def Wd.s(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{_, s, _, uw1726}:
+    case Nt.Wd.arr{_, s, _, _}:
       s
     case _:
       0n
 
 def Wd.k(w: Nt.Wd) -> Nat:
   match w:
-    case Nt.Wd.arr{_, _, k, uw1727}:
+    case Nt.Wd.arr{_, _, k, _}:
       k
     case _:
       0n
@@ -175,7 +175,7 @@ def top.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +hm
   match h:
     case Inl{Tuple{no, e}}:
       Inl{(%Equal.sym(Nt.Wd, w, v, e) : Mk.No.arr(_); no)}
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{_, Tuple{ew, Tuple{_, Tuple{+b, Tuple{+t, Tuple{+m, Tuple{+eb, Tuple{+us, Tuple{+ec, Tuple{+has, Tuple{+le, Tuple{+at, _}}}}}}}}}}}}}}}}}}}}}:
+    case Inr{Tuple{_, Tuple{_, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{_, Tuple{+u2, Tuple{_, Tuple{_, Tuple{ew, Tuple{_, Tuple{+b, Tuple{+t, Tuple{+m, Tuple{+eb, Tuple{+us, Tuple{+ec, Tuple{+has, Tuple{+le, Tuple{+at, _}}}}}}}}}}}}}}}}}}}}}:
       Inr{(c, (j, (k, (t, (b, (u2, (ew, (Afh.fits.of(f, ds, max, c, t, eb, j, k, flat, (b, (A.Blk{t, m, eb, us}, (has, ({==}, (%Equal.sym(Nat, c, A.Olds.top(us, 2n+b), ec) : {A.Vers.at(us, eb, 2n+b, _) == Some{eb} : Maybe<&2, List<&2, A.Row()>>}; Ag.at.top(us, eb, 2n+b)))))), le, at), newest.named(ds, f, ws, rd, in, c, b, t, m, eb, us, ec, has)))))))))}
 
 def tops.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), vs: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>, h: He.Tops(d0, ds, vs, ns)) -> Mk.Words.ok(ns, ws, A.Dir.end(ds)):
@@ -184,21 +184,21 @@ def tops.ok(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +f: Nt.Wd, +max: Nat, +h
       Unit{}
     case Con{+v, +rest} Con{+w, +more} Tuple{a, b}:
       (top.ok(d0, ds, f, max, hm, flat, ws, rd, in, v, w, a), tops.ok(d0, ds, f, max, hm, flat, ws, rd, in, rest, more, b))
-    case Nil{} Con{+w, +more} n:
-      Empty.absurd(Mk.Words.ok(Con{w, more}, ws, A.Dir.end(ds)), n)
-    case Con{+v, +rest} Nil{} n:
-      Empty.absurd(Mk.Words.ok(Nil{}, ws, A.Dir.end(ds)), n)
+    case Nil{} Con{_, _} n:
+      Empty.absurd(Mk.Words.ok(ns, ws, A.Dir.end(ds)), n)
+    case Con{_, _} Nil{} n:
+      Empty.absurd(Mk.Words.ok(ns, ws, A.Dir.end(ds)), n)
 
 def tops.len(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, ns: List<&2, Nt.Wd>, h: He.Tops(d0, ds, vs, ns)) -> {M.len(vs) == M.len(ns) : Nat}:
   match vs ns h:
     case Nil{} Nil{} _:
       {==}
-    case Con{+v, +rest} Con{+w, +more} Tuple{_, b}:
+    case Con{_, +rest} Con{_, +more} Tuple{_, b}:
       Equal.cong(Nat, Nat, n => 1n+n, M.len(rest), M.len(more), tops.len(d0, ds, rest, more, b))
-    case Nil{} Con{+w, +more} n:
-      Empty.absurd({M.len(Nil{}) == M.len(Con{w, more}) : Nat}, n)
-    case Con{+v, +rest} Nil{} n:
-      Empty.absurd({M.len(Con{v, rest}) == M.len(Nil{}) : Nat}, n)
+    case Nil{} Con{_, _} n:
+      Empty.absurd({M.len(vs) == M.len(ns) : Nat}, n)
+    case Con{_, _} Nil{} n:
+      Empty.absurd({M.len(vs) == M.len(ns) : Nat}, n)
 
 # the newest version is the first one after the walk
 def saved.arr(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +f: Nt.Wd, +ws: List<&2, Nt.Wd>, +rd: Ag.Reads(ds, f), +in: A.Dir.in(ds, ws), +keep: Wa.Keep(ds, es, ws, A.Dir.end(ds)), +c: Nat, +j: Nat, +k: Nat, +z: Sp.Tree, +u: A.Sh, +b2: Nat, +at: A.Is(ws, c, A.Sh.wd(u, b2)), +one: A.Is(ws, Nat.add(Mk.Group(b2), A.Dir.end(ds)), Nt.Wd.num{1n}), h: He.Newest(ds, c, j, k, z)) -> A.Arr(es, 2n+b2, j, k, z):
@@ -217,9 +217,9 @@ def saved.of(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +
   match h g:
     case Inl{Tuple{no, e}} Inl{Tuple{_, e2}}:
       Inl{(no, Equal.trans(Nt.Wd, n, w, v, e2, e))}
-    case Inl{Tuple{no, e}} Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{+t, Tuple{+b, Tuple{+ua, Tuple{ew, _}}}}}}}}:
+    case Inl{Tuple{no, e}} Inr{Tuple{+a, Tuple{+i, Tuple{+k, Tuple{_, Tuple{_, Tuple{+ua, Tuple{ew, _}}}}}}}}:
       Empty.absurd(He.Same(d0, es, v, n), arr.no(a, i, k, ua, (%ew : Mk.No.arr(_); %Equal.sym(Nt.Wd, w, v, e) : Mk.No.arr(_); no)))
-    case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{_, Tuple{ew, _}}}}}}}}}}} Inl{Tuple{no, _}}:
+    case Inr{Tuple{_, Tuple{_, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{_, Tuple{+u2, Tuple{_, Tuple{_, Tuple{ew, _}}}}}}}}}}} Inl{Tuple{no, _}}:
       Empty.absurd(He.Same(d0, es, v, n), arr.no(c, j, k, u2, (%ew : Mk.No.arr(_); no)))
     case Inr{Tuple{+a, Tuple{+s, Tuple{+k, Tuple{+c, Tuple{+j, Tuple{+u, Tuple{+u2, Tuple{+z, Tuple{+ev, Tuple{+ew, Tuple{+arr, new}}}}}}}}}}}} Inr{Tuple{+c2, Tuple{+i, Tuple{+k2, Tuple{+t, Tuple{+b, Tuple{+ua, Tuple{+ew2, Tuple{+en, Tuple{Tuple{+at, _}, one}}}}}}}}}}:
       +ee = {Equal.trans(Nt.Wd, Nt.Wd.arr{c, j, k, u2}, w, Nt.Wd.arr{c2, i, k2, ua}, Equal.sym(Nt.Wd, w, Nt.Wd.arr{c, j, k, u2}, ew), ew2) : {Nt.Wd.arr{c, j, k, u2} == Nt.Wd.arr{c2, i, k2, ua} : Nt.Wd}}
@@ -235,14 +235,14 @@ def saved.all(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, 
       Unit{}
     case Con{+v, +vs1} Con{+u, +us1} Con{+n, +ns1} Tuple{a, b} Tuple{c, d}:
       (saved.of(d0, ds, es, f, ws, rd, in, keep, v, u, n, a, c), saved.all(d0, ds, es, f, ws, rd, in, keep, vs1, us1, ns1, b, d))
-    case Nil{} Con{+u, +us1} +ns1 n _:
-      Empty.absurd(He.Sames(d0, es, Nil{}, ns1), n)
-    case Con{+v, +vs1} Nil{} +ns1 n _:
-      Empty.absurd(He.Sames(d0, es, Con{v, vs1}, ns1), n)
-    case Nil{} Nil{} Con{+n1, +ns1} _ n:
-      Empty.absurd(He.Sames(d0, es, Nil{}, Con{n1, ns1}), n)
-    case Con{+v, +vs1} Con{+u, +us1} Nil{} _ n:
-      Empty.absurd(He.Sames(d0, es, Con{v, vs1}, Nil{}), n)
+    case Nil{} Con{_, _} +ns1 n _:
+      Empty.absurd(He.Sames(d0, es, vs, ns1), n)
+    case Con{_, _} Nil{} +ns1 n _:
+      Empty.absurd(He.Sames(d0, es, vs, ns1), n)
+    case Nil{} Nil{} Con{_, _} _ n:
+      Empty.absurd(He.Sames(d0, es, vs, ns), n)
+    case Con{_, _} Con{_, _} Nil{} _ n:
+      Empty.absurd(He.Sames(d0, es, vs, ns), n)
 
 # The code
 # --------
@@ -277,8 +277,8 @@ def code.full(s: Nt.State, t: Nt.State, +y: Rt.Layout, +z: Nat, +q: Nat, +tp: Na
   match s t:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
       (code, _) = found
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +t0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
+      +s0 = {s : Nt.State}
+      +t0 = {t : Nt.State}
       +old = {Nt.Wd.adr{Rt.Layout.old(y)} : Nt.Wd}
       D.fun.run(Rt.Fun.tidy.sweep(y, z), q, [], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, t0}, code, {==},
         (Nt.Wd.num{Ft.Words(z)}, (First(s0, ws, pg, z), (Ao.mul(Nt.Page.words(), z, fz), (Ao.store(s0, Nt.Wd.flat{ws, pg}, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{Ft.Words(z)}, hf, {==}, K.le.trans(5n, 8n, Nat.mul(pg, Nt.Page.words()), {==}, t8)),
@@ -291,9 +291,9 @@ def code.none(s: Nt.State, t: Nt.State, u: Nt.State, +y: Rt.Layout, +z: Nat, +q:
   match s t u:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1} Nt.State{+m2, +gs2, +pages2, +max2, +oks2}:
       (code, _) = found
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +t0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
-      +u0 = {Nt.State{m2, gs2, pages2, max2, oks2} : Nt.State}
+      +s0 = {s : Nt.State}
+      +t0 = {t : Nt.State}
+      +u0 = {u : Nt.State}
       +old = {Nt.Wd.adr{Rt.Layout.old(y)} : Nt.Wd}
       +ne = Nt.Exp.op.run(Nt.Op.add{}, Mk.Group.exp(Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{0n}, Nt.Wd.num{e})), Some{Nt.Wd.num{1n}})
       D.fun.run(Rt.Fun.tidy.sweep(y, z), q, [], s0, fs, Nt.Res.ret{Nt.Wd.num{0n}, u0}, code, {==},
@@ -321,11 +321,11 @@ def code.goes(s: Nt.State, t: Nt.State, u: Nt.State, v: Nt.State, w: Nt.State, +
   match s t u v w:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1} Nt.State{+m2, +gs2, +pages2, +max2, +oks2} Nt.State{+m3, +gs3, +pages3, +max3, +oks3} Nt.State{+m4, +gs4, +pages4, +max4, +oks4}:
       (code, _) = found
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +t0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
-      +u0 = {Nt.State{m2, gs2, pages2, max2, oks2} : Nt.State}
-      +v0 = {Nt.State{m3, gs3, pages3, max3, oks3} : Nt.State}
-      +w0 = {Nt.State{m4, gs4, pages4, max4, oks4} : Nt.State}
+      +s0 = {s : Nt.State}
+      +t0 = {t : Nt.State}
+      +u0 = {u : Nt.State}
+      +v0 = {v : Nt.State}
+      +w0 = {w : Nt.State}
       +we = {Nt.Wd.adr{e} : Nt.Wd}
       +zero = {Nt.Wd.num{0n} : Nt.Wd}
       +g = Ao.Wrote(f2, 2n, zero)
@@ -474,10 +474,10 @@ def tops.sames(+d0: List<&2, A.Blk>, +ds: List<&2, A.Blk>, vs: List<&2, Nt.Wd>, 
       Unit{}
     case Con{+v, +rest} Con{+w, +more} Tuple{a, b}:
       (He.top.same(d0, ds, v, w, a), tops.sames(d0, ds, rest, more, b))
-    case Nil{} Con{+w, +more} n:
-      Empty.absurd(He.Sames(d0, ds, Nil{}, Con{w, more}), n)
-    case Con{+v, +rest} Nil{} n:
-      Empty.absurd(He.Sames(d0, ds, Con{v, rest}, Nil{}), n)
+    case Nil{} Con{_, _} n:
+      Empty.absurd(He.Sames(d0, ds, vs, ns), n)
+    case Con{_, _} Nil{} n:
+      Empty.absurd(He.Sames(d0, ds, vs, ns), n)
 
 # the first word still says where the blocks end
 def ends.some(+s: Nt.State, +t: Nt.State, +ds: List<&2, A.Blk>, +es: List<&2, A.Blk>, +i0: A.Is(Nt.Flat.ws(Nt.State.flat(s)), 0n, Nt.Wd.num{A.Dir.end(ds)}), g: He.Grew(s, t, es), h: A.Ends.at(es, Nt.Flat.ws(Nt.State.flat(t)))) -> A.Is(Nt.Flat.ws(Nt.State.flat(t)), 0n, Nt.Wd.num{A.Dir.end(es)}):
@@ -649,12 +649,12 @@ def sweep.high(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat, 
   +hl: {He.Heal.run(q, Rt.Layout.old(y), tp, First(s, ws, pg, z), fs) == Nt.Res.ret{Nt.Wd.num{0n}, t} : Nt.Res}, +i1: A.Is(Nt.Flat.ws(Nt.State.flat(t)), 0n, Nt.Wd.num{A.Dir.end(ds)}), +flat: A.Flat.is(Nt.State.flat(t), ds, max), +tops: He.Tops(d0, ds, vs, us), +ready: Marks.ready(q, o, tp, pages, us, t), +sh: Ah.Shift(o, s, t),
   +et: Sp.Le(A.Dir.end(ds), A.Flat.end(Nt.State.flat(t))), +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(Nt.State.flat(t))), +nt: Sp.Le(Need(A.Dir.end(ds)), A.Flat.end(Nt.State.flat(t))), h: Ar.High.got(ds, max, Need(A.Dir.end(ds)), t, Ar.High.run(q, Need(A.Dir.end(ds)), t, fs))) -> Tidied(d0, vs, o, max, s, Sweep.run(1n+q, s, fs)):
   match h:
-    case Tuple{+w, Tuple{+u, Tuple{er, Tuple{+mv, Tuple{is0, Inl{no}}}}}}:
+    case Tuple{_, Tuple{+u, Tuple{er, Tuple{+mv, Tuple{is0, Inl{no}}}}}}:
       +e = A.Dir.end(ds)
       +f = Nt.State.flat(t)
       (u, (ds, (us, (code.none(s, t, u, y, z, q, tp, e, ws, pg, f, fs, found, fz, hf, t8, tt, hl, {==}, K.le.trans(1n, e, A.Flat.end(f), K.le.trans(1n, 8n, e, {==}, Am.end.low(ds)), et), i1, Ft.below(e, A.Flat.end(f), c, et), Ft.below(Need(e), A.Flat.end(f), c, nt), (%no : {Ar.High.run(q, Need(e), t, fs) == Nt.Res.ret{_, u} : Nt.Res}; er)),
         (Ah.shift.trans(o, s, t, u, sh, Ah.shift.of(o, t, u, mv)), (is0, ((%Equal.sym(Nat, M.len(vs), M.len(us), tops.len(d0, ds, vs, us, tops)) : {Hp.Mem.words(_, Sp.State.mem(u), 2n+o) == us : List<&2, Nt.Wd>}; ready.words(q, o, tp, pages, us, u, ready.moves(q, o, tp, pages, us, t, u, mv, ready))), tops.sames(d0, ds, vs, us, tops))))))))
-    case Tuple{+w, Tuple{+u, Tuple{er, Tuple{+mv, Tuple{+is0, Inr{Tuple{yes, room0}}}}}}}:
+    case Tuple{_, Tuple{+u, Tuple{er, Tuple{+mv, Tuple{+is0, Inr{Tuple{yes, room0}}}}}}}:
       +room = {room0 : Sp.Le(Nat.add(Need(A.Dir.end(ds)), A.Dir.end(ds)), A.Flat.end(Nt.State.flat(u)))}
       +e = A.Dir.end(ds)
       +f = Nt.State.flat(t)
@@ -672,11 +672,11 @@ def sweep.healed(+y: Rt.Layout, +z: Nat, +q: Nat, +o: Nat, +tp: Nat, +pages: Nat
   +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +ot: Sp.Le(Rt.Layout.old(y), tp), +ft: {Nt.Nat.fits(tp) == True{} : Bool}, +eo: {2n+o == Rt.Layout.old(y) : Nat}, +hf: {Nt.State.flat(s) == Nt.Wd.flat{ws, pg} : Nt.Wd}, +i0: A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)}), +t8: Sp.Le(8n, Nat.mul(pg, Nt.Page.words())), +tt: Wa.Top.is(s, tp), +fh: Ar.High.found(fs), +ey: {Nat.add(M.len(vs), 2n+o) == tp : Nat}, +ep: {Ah.State.pages(First(s, ws, pg, z)) == pages : Nat}, +em: {Sp.State.max(First(s, ws, pg, z)) == max : Nat},
   h: He.Healed(ds, ds, vs, o, max, First(s, ws, pg, z), He.Heal.run(q, 2n+o, tp, First(s, ws, pg, z), fs))) -> Tidied(ds, vs, o, max, s, Sweep.run(1n+q, s, fs)):
   match h:
-    case Tuple{+t, Tuple{+es, Tuple{+us, Tuple{Tuple{+sh, Tuple{+is1, st}}, Tuple{+wd, Inr{Tuple{er, sames}}}}}}}:
+    case Tuple{+t, Tuple{+es, Tuple{+us, Tuple{Tuple{+sh, Tuple{+is1, _}}, Tuple{+wd, Inr{Tuple{er, sames}}}}}}}:
       +s1 = First(s, ws, pg, z)
       +f1 = {Nt.Wd.flat{Nt.Flat.sets(ws, 4n, Nt.Wd.num{Ft.Words(z)}), pg} : Nt.Wd}
       (t, (es, (us, (code.full(s, t, y, z, q, tp, ws, pg, fs, found, fz, hf, t8, tt, (%eo : {He.Heal.run(q, _, tp, s1, fs) == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}; er)), (Ah.shift.trans(o, s, s1, t, Ah.shift.of(o, s, s1, As.moves.with(s, f1)), sh), (is1, (wd, sames)))))))
-    case Tuple{+t, Tuple{+es, Tuple{+us, Tuple{Tuple{+sh, Tuple{+is1, st}}, Tuple{+wd, Inl{Tuple{er, Tuple{+tops, gr}}}}}}}}:
+    case Tuple{+t, Tuple{+es, Tuple{+us, Tuple{Tuple{+sh, Tuple{+is1, _}}, Tuple{+wd, Inl{Tuple{er, Tuple{+tops, gr}}}}}}}}:
       +s1 = First(s, ws, pg, z)
       +f1 = {Nt.Wd.flat{Nt.Flat.sets(ws, 4n, Nt.Wd.num{Ft.Words(z)}), pg} : Nt.Wd}
       +f = Nt.State.flat(t)

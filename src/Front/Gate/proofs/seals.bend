@@ -78,11 +78,11 @@ def new.same(ds: Tr.Defs(), es: Tr.Defs(), +s: Nm.Trie<Bool>, r: La.Defs.Reseale
   match ds es r:
     case Nil{} Nil{} _:
       {==}
-    case Nil{} Con{d, more} r:
-      Empty.absurd({F.Defs.are_new(Nil{}, s) == F.Defs.are_new(Con{d, more}, s) : Bool}, r)
-    case Con{d, rest} Nil{} r:
-      Empty.absurd({F.Defs.are_new(Con{d, rest}, s) == F.Defs.are_new(Nil{}, s) : Bool}, r)
-    case Con{Bk.Def{+k, _, _, _}, +rest} Con{Bk.Def{+j, _, _, _}, +more} Tuple{ek, Tuple{_, Tuple{_, Tuple{_, r}}}}:
+    case Nil{} Con{_, _} r:
+      Empty.absurd({F.Defs.are_new(ds, s) == F.Defs.are_new(es, s) : Bool}, r)
+    case Con{_, _} Nil{} r:
+      Empty.absurd({F.Defs.are_new(ds, s) == F.Defs.are_new(es, s) : Bool}, r)
+    case Con{Bk.Def{+k, _, _, _}, +rest} Con{Bk.Def{_, _, _, _}, +more} Tuple{ek, Tuple{_, Tuple{_, Tuple{_, r}}}}:
       %ek : {F.And.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, Y.Marks.put(k, s))) == F.And.then(Bool.not(Y.Marks.has(_, s)), u => F.Defs.are_new(more, Y.Marks.put(_, s))) : Bool}
       new.then(Bool.not(Y.Marks.has(k, s)), F.Defs.are_new(rest, Y.Marks.put(k, s)), F.Defs.are_new(more, Y.Marks.put(k, s)), new.same(rest, more, Y.Marks.put(k, s), r))
 
@@ -91,7 +91,7 @@ def one.good(o: Bool, b: Bool, +es: Tr.Defs(), +p: Nat, +k: Tr.Name(), +T: Bk.Te
   h: Held.if(b, es, k), g: S.Opaque.Good(o, es, p, Bk.Def{k, T, v, o})) -> La.Good<es, p>:
   match o b:
     case True{} _:
-      La.Good{Bk.Def{k, T, v, True{}}, at, g, i}
+      La.Good{Bk.Def{k, T, v, o}, at, g, i}
     case False{} False{}:
       Gr.held.at(es, p, k, i, h)
     case False{} True{}:
@@ -101,13 +101,13 @@ def merge(rd: Tr.Defs(), re: Tr.Defs(), +ds: Tr.Defs(), +es: Tr.Defs(), +p: Nat,
   +ed: {Lp.drop(p, ds) == rd : Tr.Defs()}, +ee: {Lp.drop(p, es) == re : Tr.Defs()}, a: All(Sl.Defs.names(rd), F.Links.on(ds, Nm.Trie.empty{}), es), b: S.Opaques.Good(es, p, re)) -> D.Defs.Good(es, p, Lp.drop(p, es)):
   match rd re r:
     case Nil{} Nil{} _:
-      %Equal.sym(Tr.Defs(), Lp.drop(p, es), Nil{}, ee) : D.Defs.Good(es, p, _)
+      %Equal.sym(Tr.Defs(), Lp.drop(p, es), rd, ee) : D.Defs.Good(es, p, _)
       Unit{}
-    case Nil{} Con{d, more} r:
+    case Nil{} Con{_, _} r:
       Empty.absurd(D.Defs.Good(es, p, Lp.drop(p, es)), r)
-    case Con{d, rest} Nil{} r:
+    case Con{_, _} Nil{} r:
       Empty.absurd(D.Defs.Good(es, p, Lp.drop(p, es)), r)
-    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{+j, +U, +w, +q}, +more} Tuple{+ek, Tuple{eT, Tuple{+eo, Tuple{_, r}}}}:
+    case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{+j, +U, +w, +q}, +more} Tuple{+ek, Tuple{_, Tuple{+eo, Tuple{_, r}}}}:
       (h, a) = a
       (g, b) = b
       +zd = Gr.get.drop(p, ds, Bk.Def{k, T, v, o}, rest, ed)
@@ -125,7 +125,7 @@ def new.good(b: Bool, +ds: Tr.Defs(), +es: Tr.Defs(), +r: La.Defs.Resealed(ds, e
   match b:
     case True{}:
       +ls = F.Links.on(ds, Nm.Trie.empty{})
-      merge(ds, es, ds, es, 0n, n, (%new.same(ds, es, Nm.Trie.empty{}, r) : {_ == True{} : Bool}; n), r, {==}, {==},
+      merge(ds, es, ds, es, 0n, n, (%new.same(ds, es, Nm.Trie.empty{}, r) : {_ == b : Bool}; n), r, {==}, {==},
         (%As.names(ds) : All(_, ls, es); parts.good(A.Defs.names(ds), ds, es, ls, As.Mode.seals{{==}, r, n, {==}}, e)), o)
     case False{}:
       K.ff(D.Defs.Good(es, 0n, es), Equal.cong(A.Names(), Bool, l => As.is_nil(l), [X.Bytes.of("two defs of one name")], Nil{}, e))

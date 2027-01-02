@@ -126,7 +126,7 @@ def link.words.app(ws: List<&2, Cd.Word32>, n: Re.Nums, +r: List<&2, U32>) ->
     case Con{+w, +rest} Re.Nums{+ps, +ls}:
       Equal.cong(List<&2, U32>, List<&2, U32>, t => Con{Lk.Word32.number(w, ps, ls), t},
         Lk.Words.link(rest, ps, ls, r), List.append(&2, U32, Lk.Words.link(rest, ps, ls, Nil{}), r),
-        link.words.app(rest, Re.Nums{ps, ls}, r))
+        link.words.app(rest, n, r))
 
 def link.append(ws: List<&2, Cd.Word32>, +rs: List<&2, Cd.Word32>, n: Re.Nums, +tl: List<&2, U32>) ->
   {De.Link.words(List.append(&2, Cd.Word32, ws, rs), n, tl) == De.Link.words(ws, n, De.Link.words(rs, n, tl)) : List<&2, U32>}:
@@ -136,7 +136,7 @@ def link.append(ws: List<&2, Cd.Word32>, +rs: List<&2, Cd.Word32>, n: Re.Nums, +
     case Con{+w, +rest} Re.Nums{+ps, +ls}:
       Equal.cong(List<&2, U32>, List<&2, U32>, t => Con{Lk.Word32.number(w, ps, ls), t},
         Lk.Words.link(List.append(&2, Cd.Word32, rest, rs), ps, ls, tl), Lk.Words.link(rest, ps, ls, Lk.Words.link(rs, ps, ls, tl)),
-        link.append(rest, rs, Re.Nums{ps, ls}, tl))
+        link.append(rest, rs, n, tl))
 
 def link.len(ws: List<&2, Cd.Word32>, n: Re.Nums, +r: List<&2, U32>) ->
   {List.length(&2, U32, De.Link.words(ws, n, r)) == Nat.add(List.length(&2, Cd.Word32, ws), List.length(&2, U32, r)) : Nat}:
@@ -146,7 +146,7 @@ def link.len(ws: List<&2, Cd.Word32>, n: Re.Nums, +r: List<&2, U32>) ->
     case Con{_, +rest} Re.Nums{+ps, +ls}:
       Equal.cong(Nat, Nat, k => 1n+k,
         List.length(&2, U32, Lk.Words.link(rest, ps, ls, r)), Nat.add(List.length(&2, Cd.Word32, rest), List.length(&2, U32, r)),
-        link.len(rest, Re.Nums{ps, ls}, r))
+        link.len(rest, n, r))
 
 def u32.add.zero(+pc: U32) -> {U32.add(pc, 0) == pc : U32}:
   Gr.eq([], [pc], Gr.G.a{Gr.G.v{0n}, Gr.G.k{0}}, Gr.G.v{0n}, {==})

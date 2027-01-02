@@ -69,7 +69,7 @@ def cell.made(s: Nt.State, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, h: Space(s, t, ws)
 
 def moves.space(s: Nt.State, u: Nt.State, +t: Nt.Cell, +ws: List<&2, Nt.Wd>, mv: As.Moves(s, u), h: Space(s, t, ws)) -> Space(u, t, ws):
   match s u mv:
-    case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+n, +hs, +pages2, +max2, +ans} Tuple{_, Tuple{+eg, Tuple{+ep, _}}}:
+    case Nt.State{_, +gs, +pages, _, _} Nt.State{+n, +hs, +pages2, +max2, +ans} Tuple{_, Tuple{+eg, Tuple{+ep, _}}}:
       %Equal.sym(List<&2, Nt.Wd>, hs, gs, eg) : Space(Nt.State{n, _, pages2, max2, ans}, t, ws)
       %Equal.sym(Nat, pages2, pages, ep) : Space(Nt.State{n, gs, _, max2, ans}, t, ws)
       h
@@ -126,11 +126,11 @@ def spot.block(+f: Nt.Wd, +ds: List<&2, A.Blk>, +a: Nat, +t: A.Sh, +ea: List<&2,
   match x has g at:
     case A.Gap{+n} _ _ e:
       K.none.some(List<&2, A.Row()>, Hp.Ex(Nat, m => Hp.Ex(Nat, n => Spot(f, a, t, b, m, n))), ea, e)
-    case A.Log{+n, +vs} _ _ e:
+    case A.Log{+n, _} _ _ e:
       K.none.some(List<&2, A.Row()>, Hp.Ex(Nat, m => Hp.Ex(Nat, n => Spot(f, a, t, b, m, n))), ea, e)
     case A.Blk{+t0, +j, +es, +us} +has1 Tuple{Tuple{_, Tuple{top, Tuple{size, _}}}, Tuple{_, +hi}} _:
       +u = A.Olds.top(us, 2n+b)
-      +y = {A.Blk{t0, j, es, us} : A.Blk}
+      +y = {x : A.Blk}
       +ws = Nt.Flat.ws(f)
       (u, (Nt.Flat.size(j), (ia, (wd, (L.le([Nat.mul(Nt.Flat.size(j), A.Sh.r(t0)), b, A.Flat.end(f)], [L.F{L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.C{2n}, L.V{1n}}, L.V{2n}, (hi, {==})), (top, (size, Ag.top.fits(ds, f, u, A.Sh.wd(t0, b), Ag.reads.memory(ds, f, m),
         Ag.blk.word(y, ds, ws, in, u, t0, b, es, Ag.reads.linked(ds, f, b, y, m, has1), has1, Al.dir.block(ds, ws, b, y, in, has1), {==}, Ag.at.top(us, es, 2n+b))))))))))
@@ -358,7 +358,7 @@ def in.app(+r: Nat, xs: List<&2, A.Row()>, +ys: List<&2, A.Row()>, +ws: List<&2,
   match xs h:
     case Nil{} _:
       g
-    case Con{+w, +rest} Tuple{i, more}:
+    case Con{_, +rest} Tuple{i, more}:
       (i, in.app(r, rest, ys, ws, Nat.add(r, a), more, (%L.eq([Nat.mul(A.Els.len(rest), r), a, r], [], L.P{L.P{L.V{2n}, L.V{0n}}, L.V{1n}}, L.P{L.V{0n}, L.P{L.V{2n}, L.V{1n}}}, {==}) : A.Els.in(r, ys, ws, _); g)))
 
 # the loop over the second half leaves the first one
@@ -538,7 +538,7 @@ def body.j(+q: Nat, +tt: A.Sh, +b1: Nat, +b2: Nat, +x1: A.Blk, +x2: A.Blk, +a1: 
   +sp: Space(s, Node(), [Nt.Wd.arr{a1, s1, k, ux}, Nt.Wd.arr{a2, s2, k, uy}]), h: Arg.Roomed(ds, max, A.Block.size(A.Sh.r(tt), Nt.Flat.size(1n+k)), s, Arg.Room.run(1n+q, A.Block.size(A.Sh.r(tt), Nt.Flat.size(1n+k)), s, fs))) ->
   J(Body(), 1n+q, Lb(Nt.Wd.arr{a1, s1, k, ux}, Nt.Wd.arr{a2, s2, k, uy}, a1, tt, b1, m1, Nt.Flat.size(k), a2, tt, b2, m2, n2, Nil{}), s, fs, ds, max, s, Nt.Wd.arr{a1, s1, k, ux}, Nt.Wd.arr{a2, s2, k, uy}, 1n+k, Z(k, tt, s1, ea1, tt, s2, ea2)):
   match h:
-    case Tuple{+w, Tuple{+t, Tuple{ra, Tuple{+mv, Tuple{is0, Inl{+e}}}}}}:
+    case Tuple{_, Tuple{+t, Tuple{ra, Tuple{+mv, Tuple{is0, Inl{+e}}}}}}:
       +x = {Nt.Wd.arr{a1, s1, k, ux} : Nt.Wd}
       +y = {Nt.Wd.arr{a2, s2, k, uy} : Nt.Wd}
       +n = Nt.Flat.size(k)
@@ -550,7 +550,7 @@ def body.j(+q: Nat, +tt: A.Sh, +b1: Nat, +b2: Nat, +x1: A.Blk, +x2: A.Blk, +a1: 
       +o = {[Nt.Wd.adr{a1}, A.Sh.wd(tt, b1), Nt.Wd.num{m1}, Nt.Wd.num{n}, Nt.Wd.adr{a2}, A.Sh.wd(tt, b2), Nt.Wd.num{m2}, Nt.Wd.num{n2}, Nt.Wd.none{}] : List<&2, Nt.Wd>}
       j.map(Rt.Ins.node(11n), Body(), 1n+q, Con{x, Con{y, o}}, Lb(x, y, a1, tt, b1, m1, n, a2, tt, b2, m2, n2, Nil{}), t, s, fs, ds, max, s, x, y, 1n+k, zt, node.j(11n, 1n+q, o, t, fs, ds, max, s, x, y, 1n+k, zt, mv, is0, +v => {==}, sp),
         +r => g => body.does(1n+q, x, y, a1, tt, b1, m1, n, a2, tt, b2, m2, n2, z, Nt.Wd.none{}, s, t, fs, r, room.args(s, x, y, a1, tt, b1, m1, n, a2, tt, b2, m2, n2, two, et, one, fr, fits), r1, body.no(1n+q, x, y, a1, tt, b1, m1, n, a2, tt, b2, m2, n2, t, fs, r, g)))
-    case Tuple{+w, Tuple{+t, Tuple{ra, Tuple{+mv, Tuple{is0, Inr{Tuple{+b, Tuple{+e, Tuple{place, le0}}}}}}}}}:
+    case Tuple{_, Tuple{+t, Tuple{ra, Tuple{+mv, Tuple{is0, Inr{Tuple{+b, Tuple{+e, Tuple{place, le0}}}}}}}}}:
       +le = {le0 : Sp.Le(Nat.add(Ase.Size(tt, Nt.Flat.size(1n+k)), b), A.Flat.end(Nt.State.flat(t)))}
       +x = {Nt.Wd.arr{a1, s1, k, ux} : Nt.Wd}
       +y = {Nt.Wd.arr{a2, s2, k, uy} : Nt.Wd}

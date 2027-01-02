@@ -77,7 +77,7 @@ def free.of(+y: Rt.Layout, r: Sp.Regs, -small: Bool, e: {Hp.Regs.is_small(y, r) 
   {Hp.Regs.free(y, r) == Bool.pick(Nat, small, Regs.top(r), Nat.add(Rt.Layout.spare(y), Sp.Regs.hp(r))) : Nat}:
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      Equal.cong(Bool, Nat, b => Bool.pick(Nat, b, top, Nat.add(Rt.Layout.spare(y), hp)), Hp.Regs.is_small(y, Sp.Regs{hp, lim, from, to, top, full, end, next}), small, e)
+      Equal.cong(Bool, Nat, b => Bool.pick(Nat, b, top, Nat.add(Rt.Layout.spare(y), hp)), Hp.Regs.is_small(y, r), small, e)
 
 def free.past(+y: Rt.Layout, +r: Sp.Regs, -small: Bool, +a: Nat, e: {Hp.Regs.is_small(y, r) == small : Bool}, h: Sp.Le(Hp.Regs.free(y, r), a)) ->
   Sp.Le(Bool.pick(Nat, small, Regs.top(r), Nat.add(Rt.Layout.spare(y), Sp.Regs.hp(r))), a):
@@ -89,13 +89,13 @@ def free.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (_, (fn, (le, (+fo, _)))) = in
-      +rs = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +rs = {r : Sp.Regs}
       +p = free.past(y, rs, True{}, a, Wr.small.yes(y, rs, new, old, in), past)
       +h = K.le.trans(hp, Rt.Layout.old(y), a, le, K.le.trans(Rt.Layout.old(y), top, a, Wr.old.le(from, to, old, Rt.Layout.old(y), top, fo), p))
       (h, (Hp.apart.above(new, Rt.Layout.start(y), hp, fn, a, n, h), Wr.old.above(from, to, old, Rt.Layout.old(y), top, fo, a, n, p)))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{in}:
       (_, (e, (fo, _))) = in
-      +rs = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +rs = {r : Sp.Regs}
       +h = K.le.trans(hp, Nat.add(Rt.Layout.spare(y), hp), a, L.le.up(Rt.Layout.spare(y), hp), free.past(y, rs, False{}, a, Wr.small.no(y, fine, rs, new, old, in), past))
       (h, ((%Equal.sym(List<&2, Sp.Spot>, new, Nil{}, e) : Hp.Spots.apart(_, a, n); Unit{} : Hp.Spots.apart(new, a, n)), Wr.old.above(from, to, old, Rt.Layout.old(y), hp, fo, a, n, h)))
 
@@ -183,10 +183,10 @@ def fine.turn(+y: Rt.Layout, fine: Sp.Layout.fine(y)) -> Sp.Le(Nat.mul(Rt.Layout
 def Hp.free.le(y, fine, l, k, max, r, g, new, old, live):
   match r live:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Tuple{Tuple{_, Tuple{fit, _}}, Tuple{Tuple{Tuple{_, need}, Tuple{a, Inl{Tuple{b, c}}}}, e}}:
-      %e : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, Hp.Regs.free(y, Sp.Regs{hp, lim, from, to, top, full, end, next}))), Nat.mul(_, Nt.Page.words()))
+      %e : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, Hp.Regs.free(y, r))), Nat.mul(_, Nt.Page.words()))
       pick.le(Nat.is_eq(lim, Rt.Layout.lim(y)), top, Nat.add(Rt.Layout.spare(y), hp), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), l, Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
         free.bound(l, k, Rt.Layout.old(y), Rt.Layout.spare(y), Rt.Layout.slack(y), Rt.Layout.nursery(y), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nt.Nat.half(Nat.add(40n, l)), full, lim, top, hp, Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
-          a, b, c, Nw.hp.most(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, fit), half.le(Nat.add(40n, l)), need))
+          a, b, c, Nw.hp.most(y, fine, r, new, old, fit), half.le(Nat.add(40n, l)), need))
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Tuple{Tuple{_, Tuple{fit, Tuple{pg, Tuple{le, _}}}}, Tuple{Tuple{Tuple{_, need}, Tuple{_, Inr{Tuple{b, c}}}}, e}}:
       +old1 = Rt.Layout.old(y)
       +spare = Rt.Layout.spare(y)
@@ -194,10 +194,10 @@ def Hp.free.le(y, fine, l, k, max, r, g, new, old, live):
       +nur = Rt.Layout.nursery(y)
       +turn = fine.turn(y, fine)
       +he = {(%Equal.sym(Nat, end, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), pg) : Sp.Le(_, Nat.mul(Hp.Eng.max(g), Nt.Page.words())); L.le.mul(Hp.Eng.pages(g), Hp.Eng.max(g), Nt.Page.words(), le)) : Sp.Le(end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()))}
-      %e : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, Hp.Regs.free(y, Sp.Regs{hp, lim, from, to, top, full, end, next}))), Nat.mul(_, Nt.Page.words()))
+      %e : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.add(l, Hp.Regs.free(y, r))), Nat.mul(_, Nt.Page.words()))
       pick.le(Nat.is_eq(lim, Rt.Layout.lim(y)), top, Nat.add(spare, hp), Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), l, Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
         (late.top(l, top, spare, Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
             late.le(l, k, top, old1, spare, slack, nur, Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), b, he, turn, need, M.le.or(Nat.add(l, old1), top))),
           late.hp(l, lim, hp, spare, Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Nat.mul(Hp.Eng.max(g), Nt.Page.words()),
             late.le(l, k, lim, old1, spare, slack, nur, Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), end, Nat.mul(Hp.Eng.max(g), Nt.Page.words()), c, he, turn, need, M.le.or(Nat.add(l, old1), lim)),
-            Nw.hp.most(y, fine, Sp.Regs{hp, lim, from, to, top, full, end, next}, new, old, fit))))
+            Nw.hp.most(y, fine, r, new, old, fit))))

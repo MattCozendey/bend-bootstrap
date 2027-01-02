@@ -131,21 +131,21 @@ def word_low(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Pri
 
 def pick_word(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, +w: Nat, c: Bool, +a: Word(w), +b: Word(w)) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, Bool.pick(Word(w), c, a, b))>:
   match g c:
-    case G.Good.mk{+ns, +hb, hg} False{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(False{})}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.word(w, b)}, hb, {==}, P.word(w, b), {==})
-    case G.Good.mk{+ns, +hb, hg} True{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(True{})}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.word(w, a)}, hb, {==}, P.word(w, a), {==})
+    case G.Good.mk{+ns, +hb, _} False{}:
+      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.word(w, b)}, hb, {==}, P.word(w, b), {==})
+    case G.Good.mk{+ns, +hb, _} True{}:
+      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{Sp.T.word(w, a)}, W.A.l{Sp.T.word(w, b)}], Sp.T.word(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{Sp.T.word(w, a)}, hb, {==}, P.word(w, a), {==})
 
 def pick_real(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, +w: Nat, c: Bool, +a: Fl.Float.Real<w>, +b: Fl.Float.Real<w>) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, Bool.pick(Fl.Float.Real<w>, c, a, b))>:
   match g c:
-    case G.Good.mk{+ns, +hb, hg} False{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(False{})}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.real(w, b)}, hb, {==}, En.real(w, b), {==})
-    case G.Good.mk{+ns, +hb, hg} True{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(True{})}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.real(w, a)}, hb, {==}, En.real(w, a), {==})
+    case G.Good.mk{+ns, +hb, _} False{}:
+      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.real(w, b)}, hb, {==}, En.real(w, b), {==})
+    case G.Good.mk{+ns, +hb, _} True{}:
+      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.real(w, a)}, W.A.l{En.T.real(w, b)}], En.T.real(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.real(w, a)}, hb, {==}, En.real(w, a), {==})
 
 def pick_class(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.bool_pick{}, n>, +t: Bk.Term, +w: Nat, c: Bool, +a: Fl.Float.Class<w>, +b: Fl.Float.Class<w>) -> E.Cl<ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.class(w, a)}, W.A.l{En.T.class(w, b)}], En.T.class(w, Bool.pick(Fl.Float.Class<w>, c, a, b))>:
   match g c:
-    case G.Good.mk{+ns, +hb, hg} False{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(False{})}, W.A.l{En.T.class(w, a)}, W.A.l{En.T.class(w, b)}], En.T.class(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.class(w, b)}, hb, {==}, En.class(w, b), {==})
-    case G.Good.mk{+ns, +hb, hg} True{}:
-      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(True{})}, W.A.l{En.T.class(w, a)}, W.A.l{En.T.class(w, b)}], En.T.class(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.class(w, a)}, hb, {==}, En.class(w, a), {==})
+    case G.Good.mk{+ns, +hb, _} False{}:
+      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.class(w, a)}, W.A.l{En.T.class(w, b)}], En.T.class(w, b), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.class(w, b)}, hb, {==}, En.class(w, b), {==})
+    case G.Good.mk{+ns, +hb, _} True{}:
+      E.cl(ds, n, [W.A.d{t}, W.A.l{Sp.T.bool(c)}, W.A.l{En.T.class(w, a)}, W.A.l{En.T.class(w, b)}], En.T.class(w, a), G.tm(Pm.Prim.bool_pick{}, Con{n, ns}), E.X.v{En.T.class(w, a)}, hb, {==}, En.class(w, a), {==})

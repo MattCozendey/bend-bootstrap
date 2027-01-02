@@ -36,7 +36,7 @@ import ./run_spec.bend as S
 def Todos.specs(td: List<&2, Dr.Todo>, +cx: Dr.Ctx) -> List<&2, D.Spec>:
   match td:
     case Nil{}:
-      Nil{}
+      td
     case Con{Dr.Todo{u, t}, rest}:
       Con{D.Spec{Dr.Ctx.fn(cx, u), t, D.Fit.terms{}, False{}}, Todos.specs(rest, cx)}
 
@@ -75,21 +75,21 @@ def Def.loop(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Loop:
 def Def.specs(s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>, +d: Bk.Def) -> List<&2, D.Spec>:
   match s n:
     case Nt.Side.call{} 0n:
-      Fx.Side.specs(Nt.Side.call{}, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
+      Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
     case Nt.Side.call{} 1n+p:
-      +cx = S.Def.ctx(ds, Nt.Side.call{}, d)
+      +cx = S.Def.ctx(ds, s, d)
       +z = Fc.Def.size(S.Def.code(ds, d))
       Blocks.specs(Dr.Def.calls(S.Def.code(ds, d), S.Def.info(ds, d), cx, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), cx,
-        u => Fx.Side.specs(Nt.Side.call{}, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))
+        u => Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))
     case Nt.Side.value{} 0n:
-      Fx.Side.specs(Nt.Side.value{}, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
+      Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
     case Nt.Side.value{} 1n+p:
-      +cx = S.Def.ctx(ds, Nt.Side.value{}, d)
+      +cx = S.Def.ctx(ds, s, d)
       +z = Fc.Def.size(S.Def.code(ds, d))
       Blocks.specs(Dr.Def.values(S.Def.code(ds, d), S.Def.info(ds, d), cx, Dr.Oracle.of(1n+p, z), Dr.Acts.of(z)), cx,
-        u => Fx.Side.specs(Nt.Side.value{}, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))
+        u => Fx.Side.specs(s, Def.own(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d)))
     case Nt.Side.tree{} _:
-      Fx.Side.specs(Nt.Side.tree{}, Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
+      Fx.Side.specs(s, Def.scope(ds, d), Dr.Info.ds(S.Def.info(ds, d)), S.Def.code(ds, d))
 
 def Home.specs.of(d: Maybe<&2, Bk.Def>, s: Nt.Side, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
   match d:
@@ -108,7 +108,7 @@ def Home.specs(h: Nt.Home, n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
 def Homes.specs(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
   match hs:
     case Nil{}:
-      Nil{}
+      hs
     case Con{h, rest}:
       List.append(&2, D.Spec, Home.specs(h, n, ds), Homes.specs(rest, n, ds))
 
@@ -116,7 +116,7 @@ def Homes.specs(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>) -> List<&
 def Entries.specs(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>) -> List<&2, D.Spec>:
   match kd:
     case Nil{}:
-      Nil{}
+      kd
     case Con{+d, rest}:
       +k = Cd.Def.name(d)
       Con{D.Spec{Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{}}, Entries.specs(rest, ds)}
@@ -233,8 +233,8 @@ law input.same:
 # the run of the plain code in a turn
 def Turn.cx(E: D.Env, u: Maybe<&2, Cd.Val>, +i: List<&2, Word(8n)>) -> R.Cx:
   match E u:
-    case D.Env{+ds, ts} +u0:
-      R.Cx{D.Env{ds, ts}, N.Turn.start(u0, ds, i), Nu.Start.words(u0, i), 0n, Nil{}, False{}}
+    case D.Env{+ds, _} +u0:
+      R.Cx{E, N.Turn.start(u0, ds, i), Nu.Start.words(u0, i), 0n, Nil{}, False{}}
 
 # LAW: the first step of a turn is right. Each rank is less than 8
 law turn.begins:

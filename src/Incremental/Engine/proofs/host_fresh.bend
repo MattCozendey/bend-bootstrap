@@ -50,14 +50,14 @@ def edit.mem(c: Cmp, +i: Nt.Home, +h: Nt.Home, +p: G.Obj(), +m: G.Obj(), +r: Fn.
   match c w:
     case EQ{} _:
       Inr{Inl{Equal.sym(Nt.Home, h, i, O.home.eq(h, i, ec))}}
-    case LT{} Inl{e}:
-      Inl{e}
-    case LT{} Inr{n}:
-      Inr{Inr{n}}
-    case GT{} Inl{e}:
-      Inl{e}
-    case GT{} Inr{n}:
-      Inr{Inr{n}}
+    case LT{} Inl{_}:
+      w
+    case LT{} Inr{_}:
+      Inr{w}
+    case GT{} Inl{_}:
+      w
+    case GT{} Inr{_}:
+      Inr{w}
 
 # a home that has an object after the edits is one of the edits, or of r
 def edits.mem(es: List<&2, Lk.Edit>, +h: Nt.Home, +o: Ob.Obj, +m: G.Obj(), +r: Fn.Homes(), w: Either<&2, &2, {m == None{} : G.Obj()}, Fn.Mem(r, h)>, e: {G.After(es, h, m) == Some{o} : G.Obj()}) -> Fn.Mem(En.Edits.homes(es, r), h):
@@ -66,7 +66,7 @@ def edits.mem(es: List<&2, Lk.Edit>, +h: Nt.Home, +o: Ob.Obj, +m: G.Obj(), +r: F
       K.none.some(Ob.Obj, Fn.Mem(r, h), o, Equal.trans(G.Obj(), None{}, m, Some{o}, Equal.sym(G.Obj(), m, None{}, z), e))
     case Nil{} Inr{n}:
       n
-    case Con{Lk.Edit{+i, +q, +p}, +rest} +w0:
+    case Con{Lk.Edit{+i, _, +p}, +rest} +w0:
       edits.mem(rest, h, o, So.At(Ob.Obj, Lk.Home.cmp(h, i), p, m), Con{i, r}, edit.mem(Lk.Home.cmp(h, i), i, h, p, m, r, {==}, w0), e)
 
 def none.its(h: Nt.Home) -> {Me.Its(Lk.Linked.members(Lk.Linked.empty()), h) == None{} : G.Obj()}:

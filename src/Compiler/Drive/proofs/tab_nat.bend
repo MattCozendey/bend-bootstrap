@@ -186,23 +186,23 @@ def cost.con(+y: Cd.Val, +ys: Cd.Val, +w: Nat) -> {Nat.add(cost(ys), Nat.add(one
 def one.term(v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> {one(v) == 1n+own(v) : Nat}:
   match v:
     case Cd.Val.nil{}:
-      K.ff({one(Cd.Val.nil{}) == 1n+own(Cd.Val.nil{}) : Nat}, h)
+      K.ff({one(v) == 1n+own(v) : Nat}, h)
     case Cd.Val.con{+a, +b}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.con{a, b}), 0n), own(Cd.Val.con{a, b}), add.zero(own(Cd.Val.con{a, b})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.lab{+k}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.lab{k}), 0n), own(Cd.Val.lab{k}), add.zero(own(Cd.Val.lab{k})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.rfl{}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.rfl{}), 0n), own(Cd.Val.rfl{}), add.zero(own(Cd.Val.rfl{})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.opq{}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.opq{}), 0n), own(Cd.Val.opq{}), add.zero(own(Cd.Val.opq{})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.tup{+q, +a, +b}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.tup{q, a, b}), 0n), own(Cd.Val.tup{q, a, b}), add.zero(own(Cd.Val.tup{q, a, b})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.fun{+d, +f, +vs}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.fun{d, f, vs}), 0n), own(Cd.Val.fun{d, f, vs}), add.zero(own(Cd.Val.fun{d, f, vs})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.exp{+f, +vs}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.exp{f, vs}), 0n), own(Cd.Val.exp{f, vs}), add.zero(own(Cd.Val.exp{f, vs})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.pap{+k, +d, +vs}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(Cd.Val.pap{k, d, vs}), 0n), own(Cd.Val.pap{k, d, vs}), add.zero(own(Cd.Val.pap{k, d, vs})))
+      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
 
 # one more captured value
 def size.snoc(ys: Cd.Val, +v: Cd.Val) -> Le(D.Held.size(Cd.Val.snoc(ys, v)), Nat.add(1n+own(v), D.Held.size(ys))):
@@ -216,21 +216,21 @@ def size.snoc(ys: Cd.Val, +v: Cd.Val) -> Le(D.Held.size(Cd.Val.snoc(ys, v)), Nat
               : {1n+_ == 2n+Nat.add(own(v), Nat.add(own(a), D.Held.size(b))) : Nat};
             Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(a), Nat.add(own(v), D.Held.size(b))), Nat.add(own(v), Nat.add(own(a), D.Held.size(b))), add.swap(own(a), own(v), D.Held.size(b))))))
     case Cd.Val.lab{+k}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.lab{k}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.lab{k})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.rfl{}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.rfl{}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.rfl{})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.opq{}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.opq{}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.opq{})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.tup{+q, +a, +b}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.tup{q, a, b}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.tup{q, a, b})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.fun{+d, +f, +vs}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.fun{d, f, vs}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.fun{d, f, vs})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.exp{+f, +vs}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.exp{f, vs}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.exp{f, vs})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.pap{+k, +d, +vs}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.pap{k, d, vs}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.pap{k, d, vs})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
     case Cd.Val.nil{}:
-      le.add(own(v), own(v), 0n, D.Held.size(Cd.Val.nil{}), le.refl(own(v)), le.zero(D.Held.size(Cd.Val.nil{})))
+      le.add(own(v), own(v), 0n, D.Held.size(ys), le.refl(own(v)), le.zero(D.Held.size(ys)))
 
 # The parts of a value
 # --------------------
@@ -269,21 +269,21 @@ def con.kids(+u: Cd.Val, v: Cd.Val) -> Le(cost(Cd.Val.con{u, Cd.Val.con{v, Cd.Va
     case Cd.Val.nil{}:
       entry.le(u, own(u), 0n)
     case Cd.Val.con{+a, +b}:
-      con.some(u, Cd.Val.con{a, b}, {==})
+      con.some(u, v, {==})
     case Cd.Val.lab{+k}:
-      con.some(u, Cd.Val.lab{k}, {==})
+      con.some(u, v, {==})
     case Cd.Val.rfl{}:
-      con.some(u, Cd.Val.rfl{}, {==})
+      con.some(u, v, {==})
     case Cd.Val.opq{}:
-      con.some(u, Cd.Val.opq{}, {==})
+      con.some(u, v, {==})
     case Cd.Val.tup{+q, +a, +b}:
-      con.some(u, Cd.Val.tup{q, a, b}, {==})
+      con.some(u, v, {==})
     case Cd.Val.fun{+d, +f, +vs}:
-      con.some(u, Cd.Val.fun{d, f, vs}, {==})
+      con.some(u, v, {==})
     case Cd.Val.exp{+f, +vs}:
-      con.some(u, Cd.Val.exp{f, vs}, {==})
+      con.some(u, v, {==})
     case Cd.Val.pap{+k, +d, +vs}:
-      con.some(u, Cd.Val.pap{k, d, vs}, {==})
+      con.some(u, v, {==})
 
 # of a row, whose values are terms
 def row.kids(xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> Le(cost(xs), own(D.K.row(xs))):
@@ -291,22 +291,22 @@ def row.kids(xs: Cd.Val, +h: R.True(Ks.Val.are_terms(xs))) -> Le(cost(xs), own(D
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{+a, +b}:
-      le.trans(cost(Cd.Val.con{a, b}), 1n+Nat.add(own(a), cost(b)), 2n+Nat.add(own(a), own(D.K.row(b))), entry.le(a, own(a), cost(b)),
+      le.trans(cost(xs), 1n+Nat.add(own(a), cost(b)), 2n+Nat.add(own(a), own(D.K.row(b))), entry.le(a, own(a), cost(b)),
         le.s(Nat.add(own(a), cost(b)), Nat.add(own(a), own(D.K.row(b))), le.add(own(a), own(a), cost(b), own(D.K.row(b)), le.refl(own(a)), row.kids(b, K.and.r(Ks.Val.is_term(a), Ks.Val.are_terms(b), h)))))
-    case Cd.Val.lab{+k}:
-      K.ff(Le(cost(Cd.Val.lab{k}), own(D.K.row(Cd.Val.lab{k}))), h)
+    case Cd.Val.lab{_}:
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
     case Cd.Val.rfl{}:
-      K.ff(Le(cost(Cd.Val.rfl{}), own(D.K.row(Cd.Val.rfl{}))), h)
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
     case Cd.Val.opq{}:
-      K.ff(Le(cost(Cd.Val.opq{}), own(D.K.row(Cd.Val.opq{}))), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      K.ff(Le(cost(Cd.Val.tup{q, a, b}), own(D.K.row(Cd.Val.tup{q, a, b}))), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      K.ff(Le(cost(Cd.Val.fun{d, f, vs}), own(D.K.row(Cd.Val.fun{d, f, vs}))), h)
-    case Cd.Val.exp{+f, +vs}:
-      K.ff(Le(cost(Cd.Val.exp{f, vs}), own(D.K.row(Cd.Val.exp{f, vs}))), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      K.ff(Le(cost(Cd.Val.pap{k, d, vs}), own(D.K.row(Cd.Val.pap{k, d, vs}))), h)
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
+    case Cd.Val.tup{_, _, _}:
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
+    case Cd.Val.exp{_, _}:
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(Le(cost(xs), own(D.K.row(xs))), h)
 
 def row.term(xs: Cd.Val) -> R.True(Ks.Val.is_term(D.K.row(xs))):
   match xs:
@@ -369,21 +369,21 @@ def pap.cell(+k: List<&2, Word(8n)>, +d: Bool, xs: Cd.Val) -> Le(Sp.Cell.words(o
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{+a, +b}:
-      le.eq(2n+Nat.add(own(Cd.Val.con{a, b}), 0n), 2n+own(Cd.Val.con{a, b}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.con{a, b}), 0n), own(Cd.Val.con{a, b}), add.zero(own(Cd.Val.con{a, b}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.lab{+k}:
-      le.eq(2n+Nat.add(own(Cd.Val.lab{k}), 0n), 2n+own(Cd.Val.lab{k}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.lab{k}), 0n), own(Cd.Val.lab{k}), add.zero(own(Cd.Val.lab{k}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.rfl{}:
-      le.eq(2n+Nat.add(own(Cd.Val.rfl{}), 0n), 2n+own(Cd.Val.rfl{}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.rfl{}), 0n), own(Cd.Val.rfl{}), add.zero(own(Cd.Val.rfl{}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.opq{}:
-      le.eq(2n+Nat.add(own(Cd.Val.opq{}), 0n), 2n+own(Cd.Val.opq{}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.opq{}), 0n), own(Cd.Val.opq{}), add.zero(own(Cd.Val.opq{}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.tup{+q, +a, +b}:
-      le.eq(2n+Nat.add(own(Cd.Val.tup{q, a, b}), 0n), 2n+own(Cd.Val.tup{q, a, b}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.tup{q, a, b}), 0n), own(Cd.Val.tup{q, a, b}), add.zero(own(Cd.Val.tup{q, a, b}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.fun{+d, +f, +vs}:
-      le.eq(2n+Nat.add(own(Cd.Val.fun{d, f, vs}), 0n), 2n+own(Cd.Val.fun{d, f, vs}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.fun{d, f, vs}), 0n), own(Cd.Val.fun{d, f, vs}), add.zero(own(Cd.Val.fun{d, f, vs}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.exp{+f, +vs}:
-      le.eq(2n+Nat.add(own(Cd.Val.exp{f, vs}), 0n), 2n+own(Cd.Val.exp{f, vs}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.exp{f, vs}), 0n), own(Cd.Val.exp{f, vs}), add.zero(own(Cd.Val.exp{f, vs}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.pap{+k, +d, +vs}:
-      le.eq(2n+Nat.add(own(Cd.Val.pap{k, d, vs}), 0n), 2n+own(Cd.Val.pap{k, d, vs}), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(Cd.Val.pap{k, d, vs}), 0n), own(Cd.Val.pap{k, d, vs}), add.zero(own(Cd.Val.pap{k, d, vs}))))
+      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
 
 def pap.one(+k: List<&2, Word(8n)>, +d: Bool, +xs: Cd.Val) -> Le(one(xs), one(Cd.Val.pap{k, d, xs})):
   le.trans(one(xs), Sp.Cell.words(one(xs)), one(Cd.Val.pap{k, d, xs}), cell.le(one(xs)),

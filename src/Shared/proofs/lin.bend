@@ -56,8 +56,8 @@ def Plus(cs: List<&2, Nat>, ds: List<&2, Nat>) -> List<&2, Nat>:
   match cs ds:
     case Nil{} es:
       es
-    case Con{c, r} Nil{}:
-      Con{c, r}
+    case Con{_, _} Nil{}:
+      cs
     case Con{c, r} Con{d, s}:
       Con{Nat.add(c, d), Plus(r, s)}
 
@@ -79,7 +79,7 @@ def Terms.add(a: Terms, b: Terms) -> Terms:
 def Times(+n: Nat, cs: List<&2, Nat>) -> List<&2, Nat>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{c, r}:
       Con{Nat.mul(n, c), Times(n, r)}
 
@@ -126,11 +126,11 @@ def dot.plus(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, Nat>) -> {Dot(Pl
   match cs ds xs:
     case Nil{} _ _:
       {==}
-    case Con{+c, +r} Nil{} Nil{}:
+    case Con{_, _} Nil{} Nil{}:
       {==}
     case Con{+c, +r} Nil{} Con{+x, +t}:
-      Equal.sym(Nat, Nat.add(Dot(Con{c, r}, Con{x, t}), 0n), Dot(Con{c, r}, Con{x, t}), K.add.zero(Dot(Con{c, r}, Con{x, t})))
-    case Con{+c, +r} Con{+d, +s} Nil{}:
+      Equal.sym(Nat, Nat.add(Dot(cs, xs), 0n), Dot(cs, xs), K.add.zero(Dot(cs, xs)))
+    case Con{_, _} Con{_, _} Nil{}:
       {==}
     case Con{+c, +r} Con{+d, +s} Con{+x, +t}:
       %Equal.sym(Nat, Dot(Plus(r, s), t), Nat.add(Dot(r, t), Dot(s, t)), dot.plus(r, s, t)) : {Nat.add(Nat.mul(Nat.add(c, d), x), _) == Nat.add(Nat.add(Nat.mul(c, x), Dot(r, t)), Nat.add(Nat.mul(d, x), Dot(s, t))) : Nat}
@@ -141,7 +141,7 @@ def dot.one(i: Nat, xs: List<&2, Nat>) -> {Dot(One(i), xs) == Nth(i, xs) : Nat}:
   match i xs:
     case 0n Nil{}:
       {==}
-    case 0n Con{+x, +t}:
+    case 0n Con{+x, _}:
       %Equal.sym(Nat, Nat.add(Nat.add(x, 0n), 0n), Nat.add(x, 0n), K.add.zero(Nat.add(x, 0n))) : {_ == x : Nat}
       K.add.zero(x)
     case 1n+p Nil{}:
@@ -253,7 +253,7 @@ def Less(cs: List<&2, Nat>, ds: List<&2, Nat>) -> Bool:
     case Nil{} _:
       True{}
     case Con{0n, r} Nil{}:
-      Less(r, Nil{})
+      Less(r, ds)
     case Con{1n+_, _} Nil{}:
       False{}
     case Con{c, r} Con{d, s}:
@@ -287,7 +287,7 @@ def less(cs: List<&2, Nat>, ds: List<&2, Nat>, xs: List<&2, Nat>, h: {Less(cs, d
     case Con{0n, _} Nil{} Nil{}:
       {==}
     case Con{0n, r} Nil{} Con{_, t}:
-      less(r, Nil{}, t, h)
+      less(r, ds, t, h)
     case Con{1n+_, _} Nil{} _:
       K.ff(Le(Dot(cs, xs), 0n), h)
     case Con{_, _} Con{_, _} Nil{}:
@@ -424,7 +424,7 @@ def Equals(hs: List<&2, Hy>, +xs: List<&2, Nat>) -> Data:
 def Other(hs: List<&2, Hy>) -> List<&2, Hy>:
   match hs:
     case Nil{}:
-      Nil{}
+      hs
     case Con{F{l, r}, rest}:
       Con{F{r, l}, Other(rest)}
     case Con{W{n, l, r}, rest}:

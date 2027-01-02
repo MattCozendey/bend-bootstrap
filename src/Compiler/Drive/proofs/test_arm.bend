@@ -92,7 +92,7 @@ def fields.far(r: Maybe<&2, Cd.Val>, +l: Nat, +t0: Cd.Val, few: R.True(Nat.is_lt
     case None{}:
       {==}
     case Some{+zs}:
-      K.some.none(Nat, {Some{zs} == None{} : Maybe<&2, Cd.Val>}, l, Equal.trans(Maybe<&2, Nat>, Some{l}, R.K.count(15n, t0), None{}, Equal.sym(Maybe<&2, Nat>, R.K.count(15n, t0), Some{l}, S.fields.count(l, 15n, t0, zs, e, Ki.lt.le(l, 16n, few))), b))
+      K.some.none(Nat, {r == None{} : Maybe<&2, Cd.Val>}, l, Equal.trans(Maybe<&2, Nat>, Some{l}, R.K.count(15n, t0), None{}, Equal.sym(Maybe<&2, Nat>, R.K.count(15n, t0), Some{l}, S.fields.count(l, 15n, t0, zs, e, Ki.lt.le(l, 16n, few))), b))
 
 def arm.odd(same: Bool, +one: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +v: Cd.Val, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +l: Nat, +t0: Cd.Val, +few: R.True(Nat.is_lt(l, 16n)), +a: {R.K.view(v) == Some{R.Ctor{j, t0}} : Maybe<&2, R.Ctor>},
   +b: {R.K.count(15n, t0) == None{} : Maybe<&2, Nat>}, +h1: Cd.Code, +m1: Cd.Code, -hh: Dr.St, +es: {Sd.Name.is_eq(j, k) == same : Bool}, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs)) ->
@@ -160,14 +160,14 @@ def arm.act(a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>,
   +h1: Cd.Code, +m1: Cd.Code, +kk: Kn.Casing(x, n, v, k, l, h1, m1, xs, gs), q: R.Known(Dr.Node.norm{a}, R.Cx.env(x), env, r, v)) ->
   R.Act.is(Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env):
   match a:
-    case Fl.Atom.imm{+u}:
-      Empty.absurd(R.Act.is(Dr.Act.test(Dr.Fork.arm{Fl.Atom.imm{u}, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, Fl.Atom.imm{u}, i, Dr.Ent{at, Dr.Node.norm{Fl.Atom.imm{u}}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env), q)
+    case Fl.Atom.imm{_}:
+      Empty.absurd(R.Act.is(Dr.Act.test(Dr.Fork.arm{a, k, l}, Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t), m1), x, env), q)
     case Fl.Atom.loc{+j0}:
       (+y, q2) = q
       (+p, ny) = q2
-      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(env, j0), Some{y}, p) : R.Way.is(R.Way.arm(_, k, l, env), x, env, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, Fl.Atom.loc{j0}, i, Dr.Ent{at, Dr.Node.norm{Fl.Atom.loc{j0}}, so, up}, k, l)),
+      %Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(env, j0), Some{y}, p) : R.Way.is(R.Way.arm(_, k, l, env), x, env, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.hit(Sp.at(c, e, fs, t, o), h1, e, a, i, Dr.Ent{at, Dr.Node.norm{a}, so, up}, k, l)),
         Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)))
-      arm.way(y, Dr.Code.is_stuck(m1), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, Dr.Ent{at, Dr.Node.norm{Fl.Atom.loc{j0}}, so, up}, ke, {==}, g, j0, p, k, l, few, h1, m1, kk, ny)
+      arm.way(y, Dr.Code.is_stuck(m1), c, e, fs, t, o, x, env, r, n, xs, gs, sp, i, v, Dr.Ent{at, Dr.Node.norm{a}, so, up}, ke, {==}, g, j0, p, k, l, few, h1, m1, kk, ny)
 
 # ask the normal form at the atom a, which the entry of the name i knows
 def arm.ok(+a: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +i: Nat, +v: Cd.Val, +at: Maybe<&2, Fl.Atom>, +so: Dr.Sort, +up: Maybe<&2, Nat>, +ke: R.EntOk(Dr.Ent{at, Dr.Node.norm{a}, so, up}, x, i, env, r, v), +g: R.Is(D.Rho.at(r, i), v), +k: List<&2, Word(8n)>, +l: Nat, +few: R.True(Nat.is_lt(l, 16n)),

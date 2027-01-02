@@ -38,11 +38,11 @@ def run.last(j: Nat, r: Fl.Step, +bs: List<&2, Fl.Block>, +e: Fl.State, d: Leads
     case 1n+(+i) Fl.Step.next{+s}:
       run.last(i, Fl.State.step(bs, s), bs, e, d)
     case 1n+(+i) Fl.Step.done{+v}:
-      no.lead({Fl.Step.done{v} == Fl.State.step(bs, e) : Fl.Step}, 1n+i, bs, Fl.Step.done{v}, {==}, e, d)
+      no.lead({r == Fl.State.step(bs, e) : Fl.Step}, 1n+i, bs, r, {==}, e, d)
     case 1n+(+i) Fl.Step.stuck{}:
-      no.lead({Fl.Step.stuck{} == Fl.State.step(bs, e) : Fl.Step}, 1n+i, bs, Fl.Step.stuck{}, {==}, e, d)
+      no.lead({r == Fl.State.step(bs, e) : Fl.Step}, 1n+i, bs, r, {==}, e, d)
     case 1n+(+i) Fl.Step.wrong{}:
-      no.lead({Fl.Step.wrong{} == Fl.State.step(bs, e) : Fl.Step}, 1n+i, bs, Fl.Step.wrong{}, {==}, e, d)
+      no.lead({r == Fl.State.step(bs, e) : Fl.Step}, 1n+i, bs, r, {==}, e, d)
 
 # w: the words of the states before e; we: those of e
 def words.last(j: Nat, r: Fl.Step, +x: R.Cx, +bs: List<&2, Fl.Block>, +e: Fl.State, d: Leads(j, bs, r, e), +w: R.Ever(x, Fs.Run.words(j, bs, r)), +we: R.Ever(x, Fs.State.words(e))) -> R.Ever(x, Fs.Run.words(1n+j, bs, r)):
@@ -71,11 +71,11 @@ def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +bk: Nm.Trie<Bk.Def>, +closed: 
     case 1n+(+i) Fl.Step.next{+s}:
       within.last(i, Fl.State.step(Fs.Prog.blocks(p), s), p, bk, closed, S.step.within(p, bk, closed, s, h), e, d)
     case +j0 Fl.Step.done{+v}:
-      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), Fl.Step.done{v}, {==}, e, d)
+      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), r, {==}, e, d)
     case +j0 Fl.Step.stuck{}:
-      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), Fl.Step.stuck{}, {==}, e, d)
+      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), r, {==}, e, d)
     case +j0 Fl.Step.wrong{}:
-      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), Fl.Step.wrong{}, {==}, e, d)
+      no.lead(S.Within(e, bk, p), j0, Fs.Prog.blocks(p), r, {==}, e, d)
 
 # The law
 # -------

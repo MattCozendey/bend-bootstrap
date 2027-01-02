@@ -97,7 +97,7 @@ def limit_of(ds: List<&2, Bk.Def>, +i: D.Instance, +w: List<&2, Bk.Term>, +ks: L
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      +all : List<&2, Bk.Def> = Con{Bk.Def{k, T, v, o}, rest}
+      +all : List<&2, Bk.Def> = ds
       Sp.And{Sp.And{{==}, H.said_part(i, w, H.Outer(i, w, ks), all, k, Sd.Byte.from_u32(63), 0n, Equal.trans(List<&2, Bk.Def>, all, H.Kept(i, w, ks), H.Kept(i, w, H.Outer(i, w, ks)), ed, H.outer_keep(i, w, ks)),
         (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Defs.within(_, H.Outer(i, w, ks)) == True{} : Bool}; H.outer_within(i, w, ks, c)),
         (%Equal.sym(List<&2, Bk.Def>, all, H.Kept(i, w, ks), ed) : {Sl.Choices.fit(V.Choices.of(_, Sl.Instance.open(i)), Sl.Instance.open(i), Sl.Defs.names(Sl.Instance.book(i))) == True{} : Bool}; fit),

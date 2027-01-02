@@ -47,14 +47,14 @@ def Alias.of(m: Maybe<&2, X.Bytes>, +rest: X.Bytes) -> Maybe<&2, X.Bytes>:
     case Some{+ns}:
       Some{Qual(ns, rest)}
     case None{}:
-      None{}
+      m
 
 def Alias.split(r: Maybe<&2, Sigma<&2, &2, X.Bytes, _ => X.Bytes>>, +al: List<&2, S.Alias>) -> Maybe<&2, X.Bytes>:
   match r:
     case Some{(+a, +rest)}:
       Alias.of(S.Alias.find(al, a), rest)
     case None{}:
-      None{}
+      r
 
 # the name k in the namespace of the alias that heads it
 def Aliased(+al: List<&2, S.Alias>, +k: X.Bytes) -> Maybe<&2, X.Bytes>:
@@ -129,7 +129,7 @@ def Decl.names(d: I.Decl, +ns: X.Bytes, +al: List<&2, S.Alias>) -> List<&2, X.By
 def Decl.list(ds: List<&2, I.Decl>, +ns: X.Bytes, +al: List<&2, S.Alias>) -> List<&2, X.Bytes>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, r}:
       List.append(&2, X.Bytes, Decl.names(d, ns, al), Decl.list(r, ns, al))
 
@@ -176,7 +176,7 @@ def Tokens.line.if(end: Bool, +r: X.Bytes, rest: Unit -> X.Bytes) -> X.Bytes:
 def Tokens.line(bs: X.Bytes) -> X.Bytes:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{b, +r}:
       Tokens.line.if(U32.is_eq(Sd.Byte.to_u32(b), 10), r, u => Tokens.line(r))
 
@@ -296,7 +296,7 @@ def Ref.file(r: Maybe<&2, Ref>, +files: T.Tab<Scan>) -> Maybe<&2, Scan>:
     case Some{Ref{f, _, _, _}}:
       T.Tab.get(Scan, files, f)
     case None{}:
-      None{}
+      r
 
 # the item i, by the edges that the walk keeps for it, or else from its text
 def Walk.step(m: Maybe<&2, List<&2, U32>>, +i: U32, w: Walk, +b: Known, +files: T.Tab<Scan>, +fs: Nm.Trie<X.Pack>) -> Walk:
@@ -343,14 +343,14 @@ def Only.if(keep: Bool, +at: U32, rest: List<&2, U32>) -> List<&2, U32>:
 def Only.of(xs: List<&2, I.Item>, +i: U32, +seen: T.Tab<Bool>) -> List<&2, U32>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{I.Item{+at, _}, r}:
       Only.if(Maybe.is_some(&2, Bool, T.Tab.get(Bool, seen, i)), at, Only.of(r, U32.add(i, 1), seen))
 
 def Only.all(xs: List<&2, I.Item>) -> List<&2, U32>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{I.Item{at, _}, r}:
       Con{at, Only.all(r)}
 
@@ -493,7 +493,7 @@ def Scans.find(fs: List<&2, Scan>, +path: X.Bytes, +f: U32, +i: U32) -> Maybe<&2
 def Scans.with(fs: List<&2, Scan>, +path: X.Bytes, +xs: List<&2, I.Item>) -> List<&2, Scan>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{Scan{+p, ns, al, ys, end}, r}:
       Con{Scan{p, ns, al, Items.pick(Sd.Name.is_eq(p, path), xs, ys), end}, Scans.with(r, path, xs)}
 

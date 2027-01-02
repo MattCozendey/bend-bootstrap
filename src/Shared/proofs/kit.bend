@@ -125,7 +125,7 @@ def or.t(a: Bool) -> {Bool.or(a, True{}) == True{} : Bool}:
 def not.t(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
   match a:
     case True{}:
-      ff({True{} == False{} : Bool}, h)
+      ff({a == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -289,21 +289,21 @@ def most.number() -> {U32.to_nat(65536) == 65536n : Nat}:
 # prev.eq for two names of one list that is not empty
 def Heads(-A: Data, xs: List<&2, A>, ys: List<&2, A>) -> Data:
   match xs ys:
-    case Con{x, xs1} Con{y, ys1}:
-      {Con{x, xs1} == Con{y, ys1} : List<&2, A>}
+    case Con{_, _} Con{_, _}:
+      {xs == ys : List<&2, A>}
     case _ _:
       Empty
 
 def heads.eq(-A: Data, xs: List<&2, A>, ys: List<&2, A>, h: Heads(A, xs, ys)) -> {xs == ys : List<&2, A>}:
   match xs ys:
-    case Con{x, xs1} Con{y, ys1}:
+    case Con{_, _} Con{_, _}:
       h
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{y, ys1}:
-      Empty.absurd({Nil{} == Con{y, ys1} : List<&2, A>}, h)
-    case Con{x, xs1} Nil{}:
-      Empty.absurd({Con{x, xs1} == Nil{} : List<&2, A>}, h)
+    case Nil{} Con{_, _}:
+      Empty.absurd({xs == ys : List<&2, A>}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({xs == ys : List<&2, A>}, h)
 
 def le.zero(a: Nat, h: {Nat.is_le(a, 0n) == True{} : Bool}) -> {a == 0n : Nat}:
   match a:
@@ -499,7 +499,7 @@ def len.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) -> {len(A, app(A, xs, y
   match xs:
     case Nil{}:
       {==}
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       Equal.cong(Nat, Nat, n => 1n+n, len(A, app(A, rest, ys)), Nat.add(len(A, rest), len(A, ys)), len.app(A, rest, ys))
 
 def rev.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +zs: List<&2, A>) ->
@@ -559,7 +559,7 @@ def drop.app(-A: Data, xs: List<&2, A>, +ys: List<&2, A>) -> {List.drop(&2, A, a
   match xs:
     case Nil{}:
       drop.zero(A, ys)
-    case Con{+x, +rest}:
+    case Con{_, +rest}:
       drop.app(A, rest, ys)
 
 def len.rep(-A: Data, n: Nat, +x: A) -> {len(A, List.replicate(A, n, x)) == n : Nat}:

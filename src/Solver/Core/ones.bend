@@ -59,7 +59,7 @@ def Marks.less.if(out: Bool, v: Maybe<&2, Bool>) -> Maybe<&2, Bool>:
 def Marks.less(s: Nm.Trie<Bool>, +g: Nm.Trie<Bool>) -> Nm.Trie<Bool>:
   match s:
     case Nm.Trie.empty{}:
-      Nm.Trie.empty{}
+      s
     case Nm.Trie.node{h, +k, v, lo, hi}:
       Nm.Trie.node{h, k, Marks.less.if(Maybe.is_some(&2, Bool, Nm.Trie.get(Bool, k, g)), v), Marks.less(lo, g), Marks.less(hi, g)}
 
@@ -79,18 +79,18 @@ def One.small(same: Bool, far: Bool, s: Nm.Trie<Bool>, shown: List<&2, List<&2, 
     case False{} True{}:
       Some{One{Marks.cut(s, gone), shown, stands}}
     case False{} False{}:
-      Some{One{s, shown, False{}}}
+      Some{One{s, shown, same}}
 
 # far: the def does not rest on the one that changes. A 1 that stands stays then, of any kind; a 1 of a small book also
 # stays when its small book stays the same. gone: the def that changes and all that rests on it, when it is known
 def One.change(o: Maybe<&2, One>, +n: List<&2, Word(8n)>, typed: Bool, far: Bool, gone: Maybe<&2, Nm.Trie<Bool>>) -> Maybe<&2, One>:
   match o far:
     case None{} _:
-      None{}
+      o
     case Some{One{+s, shown, stands}} far:
       One.small(Small.stays(Nm.Trie.get(Bool, n, s), typed), far, s, shown, stands, gone)
     case Some{One.kept{}} True{}:
-      Some{One.kept{}}
+      o
     case Some{One.kept{}} False{}:
       None{}
 
@@ -106,7 +106,7 @@ def Kept.far(gone: Maybe<&2, Nm.Trie<Bool>>, +k: List<&2, Word(8n)>) -> Bool:
 def Ones.change(ones: Nm.Trie<One>, +n: List<&2, Word(8n)>, +typed: Bool, +gone: Maybe<&2, Nm.Trie<Bool>>) -> Nm.Trie<One>:
   match ones:
     case Nm.Trie.empty{}:
-      Nm.Trie.empty{}
+      ones
     case Nm.Trie.node{h, +k, o, lo, hi}:
       Nm.Trie.node{h, k, One.change(o, n, typed, Kept.far(gone, k), gone), Ones.change(lo, n, typed, gone), Ones.change(hi, n, typed, gone)}
 

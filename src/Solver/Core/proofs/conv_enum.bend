@@ -56,7 +56,7 @@ def look(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, +t: U32, -ks: Li
     case Mg.Labs.none{ex, eq}:
       %Equal.sym(U32, S.Ref.at(t), 0, (%Mg.at_idx(t) : {_ == 0 : U32}; ex)) : Look<c, w, m, Cv.Sub.if(Bool.pick(Nat, U32.is_zero(_), 2n, 0n), St.st(m), t), W, js>
       Look.all{{==}, left_as(m, W, ks, Nil{}, js, eq, h)}
-    case Mg.Labs.more{+mm, +a, +b, +d, +ls, in, km, na, ne, p2, eq}:
+    case Mg.Labs.more{+mm, +a, +b, +d, +ls, in, _, _, ne, p2, eq}:
       %Equal.sym(Bool, U32.is_zero(S.Ref.at(t)), False{}, (%Mg.at_idx(t) : {U32.is_zero(_) == False{} : Bool}; ne)) : Look<c, w, m, Cv.Sub.if(Bool.pick(Nat, _, 2n, 0n), St.st(m), t), W, js>
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, d}, St.row_view(m, t, mm, a, b, d, (%Mg.at_idx(t) : St.Held<St.M.rows(m), _, mm, a, b, d>; St.row_held(St.Ctx.checks(c), St.Mark(m), w, w, St.M.rows(m), Mg.Idx(t), mm, a, b, d, in, St.ok_rows(c, w, m, ok))))) : Look<c, w, m, Cv.Sub.view(_), W, js>
       Look.at{a, b, ls, {==}, p2, left_as(m, W, ks, Con{Mg.Names.get(St.Ctx.N(c), a), ls}, js, eq, h)}
@@ -67,7 +67,7 @@ def left_next(-W: Bool, -y: Bool, -z: Bool, h: {W == Bool.and(y, z) : Bool}, e: 
 
 def labs_later(-N: Mg.Names, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, la: St.Later<w, m, w2, m2>, -x: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<N, w, x, ks>) -> Mg.Labs<N, w2, x, ks>:
   match la:
-    case St.Later{x2, dd, em, eo, ed}:
+    case St.Later{x2, _, _, _, _}:
       Mg.Labs.up(N, w, w2, x2, x, ks, p)
 
 # after the search for the label k
@@ -80,7 +80,7 @@ def look_if(
 ) -> Look<c, w, m, Cv.Sub.if(Bool.pick(Nat, y, Bool.pick(Nat, U32.is_zero(S.Ref.at(t)), 2n, 0n), 1n), St.st(m), t), W, js>:
   match y:
     case True{}:
-      look(c, w, m, ok, t, ks, p, W, js, Ca.may_zip(m, {W == Bool.and(Th.Names.has(js, k), Th.Names.within(ks, js)) : Bool}, {Th.Names.has(js, k) == True{} : Bool}, {W == Th.Names.within(ks, js) : Bool}, h, Cr.if_true(St.May<m, {Th.Names.has(js, k) == True{} : Bool}>, q),
+      look(c, w, m, ok, t, ks, p, W, js, Ca.may_zip(m, {W == Bool.and(Th.Names.has(js, k), Th.Names.within(ks, js)) : Bool}, {Th.Names.has(js, k) == y : Bool}, {W == Th.Names.within(ks, js) : Bool}, h, Cr.if_true(St.May<m, {Th.Names.has(js, k) == y : Bool}>, q),
         a => b => left_next(W, Th.Names.has(js, k), Th.Names.within(ks, js), a, b)))
     case False{}:
       Look.no{{==}}
@@ -116,13 +116,13 @@ def go(
   n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +j: U32, +hx: {S.Ref.is(j, S.K.ENU()) == True{} : Bool}, +js: List<&2, Mg.Name>, +pj: St.Is(c, w, j, Bk.Term.Enu{js}), -x: Cv.Sub, -W: Bool, o: Look<c, w, m, x, W, js>
 ) -> St.Said<c, w, m, Cv.Sub.go(n, x, j), {W == True{} : Bool}>:
   match n o:
-    case 0n Look.at{+k, +rest, +ks, +e, +p, +h}:
+    case 0n Look.at{+k, +rest, _, +e, _, _}:
       %Equal.sym(Cv.Sub, x, Cv.Sub{0n, St.st(m), k, rest}, e) : St.Said<c, w, m, Cv.Sub.go(0n, _, j), {W == True{} : Bool}>
       Cr.halted(c, w, m, {W == True{} : Bool}, Sl.halt(c, w, m, ok))
     case 0n Look.no{+e}:
       %Equal.sym(Cv.Sub, x, Cv.Sub{1n, St.st(m), 0, 0}, e) : St.Said<c, w, m, Cv.Sub.go(0n, _, j), {W == True{} : Bool}>
       Cr.halted(c, w, m, {W == True{} : Bool}, Sl.halt(c, w, m, ok))
-    case 0n Look.all{+e, +h}:
+    case 0n Look.all{+e, _}:
       %Equal.sym(Cv.Sub, x, Cv.Sub{2n, St.st(m), 0, 0}, e) : St.Said<c, w, m, Cv.Sub.go(0n, _, j), {W == True{} : Bool}>
       Cr.halted(c, w, m, {W == True{} : Bool}, Sl.halt(c, w, m, ok))
     case 1n++p Look.at{+k, +rest, +ks, +e, +q, +h}:
@@ -140,6 +140,6 @@ def go(
 # whether each label of ks is one of js
 def enum_fits(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +j: U32, +hx: {S.Ref.is(j, S.K.ENU()) == True{} : Bool}, +ks: List<&2, Mg.Name>, +js: List<&2, Mg.Name>, pt: Mg.ViewL<St.Ctx.N(c), w, t, Bk.Term.Enu{ks}>, +pj: St.Is(c, w, j, Bk.Term.Enu{js})) -> St.Said<c, w, m, Cv.Enum.fits(St.st(m), t, j), {Th.Names.within(ks, js) == True{} : Bool}>:
   match pt:
-    case Mg.ViewL{+ls, +cl, +p, +eq}:
+    case Mg.ViewL{+ls, _, +p, +eq}:
       go(S.Steps.of(t), c, w, m, ok, j, hx, js, pj, Cv.Sub.if(Bool.pick(Nat, U32.is_zero(S.Ref.at(t)), 2n, 0n), St.st(m), t), Th.Names.within(ks, js),
         look(c, w, m, ok, t, ks, (%enu_eq(ls, ks, Equal.sym(Bk.Term, Bk.Term.Enu{ks}, Bk.Term.Enu{ls}, eq)) : Mg.Labs<St.Ctx.N(c), w, Mg.Idx(t), _>; p), Th.Names.within(ks, js), js, St.May.yes{{==}}))

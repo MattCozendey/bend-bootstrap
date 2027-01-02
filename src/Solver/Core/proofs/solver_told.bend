@@ -58,7 +58,7 @@ def is_none(n: Nat) -> Bool:
 def some_if(b: Bool, +n: U32, +p: Nat, +e: {U32.is_zero(n) == b : Bool}, +h: {U32.to_nat(n) == 1n+p : Nat}) -> {U32.to_nat(V.Count.if(b, n)) == 1n+p : Nat}:
   match b:
     case True{}:
-      K.ff({U32.to_nat(1) == 1n+p : Nat}, Equal.sym(Bool, True{}, False{}, Equal.cong(Nat, Bool, m => is_none(m), 0n, 1n+p, (%Q.eq.of(n, 0, e) : {U32.to_nat(_) == 1n+p : Nat}; h))))
+      K.ff({U32.to_nat(1) == 1n+p : Nat}, Equal.sym(Bool, b, False{}, Equal.cong(Nat, Bool, m => is_none(m), 0n, 1n+p, (%Q.eq.of(n, 0, e) : {U32.to_nat(_) == 1n+p : Nat}; h))))
     case False{}:
       h
 
@@ -74,9 +74,9 @@ def sure_core(+n: Sl.Sizes, ds: Defs(), +hf: {Nu.fits(32n, List.length(&2, Bk.De
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      Le.sure_heard(Con{d, rest}, Letters(n, Con{d, rest}), 0n, Nil{}, True{},
-        Equal.trans(Nat, List.length(&2, Word(8n), Letters(n, Con{d, rest})), U32.to_nat(V.Defs.count(Con{d, rest})), List.length(&2, Bk.Def, Con{d, rest}), letters_len(n, Con{d, rest}),
-          some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, Con{d, rest}))), U32.from_nat(List.length(&2, Bk.Def, Con{d, rest})), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, Con{d, rest}), hf))), hf, {==})
+      Le.sure_heard(ds, Letters(n, ds), 0n, Nil{}, True{},
+        Equal.trans(Nat, List.length(&2, Word(8n), Letters(n, ds)), U32.to_nat(V.Defs.count(ds)), List.length(&2, Bk.Def, ds), letters_len(n, ds),
+          some_if(U32.is_zero(U32.from_nat(List.length(&2, Bk.Def, ds))), U32.from_nat(List.length(&2, Bk.Def, ds)), List.length(&2, Bk.Def, rest), {==}, U321.to.from(List.length(&2, Bk.Def, ds), hf))), hf, {==})
 
 # A def with no bad name
 # ----------------------
@@ -153,7 +153,7 @@ def bad_tail(t: Bk.Term, +names: Nm.Trie<Bool>, +rest: Bad(), h: None_(V.Term.ba
 def ref_if(b: Bool, +names: Nm.Trie<Bool>, +k: Name(), +rest: Bad(), -l: Names(), +j: Name(), +e: {Sd.Name.is_eq(k, j) == b : Bool}, +tw: Twice(names, j), +h: None_(V.Name.bad(Nm.Trie.get(Bool, k, names), k, rest)), hr: {Bool.or(b, Th.Names.has(l, j)) == True{} : Bool}) -> Has(l, j):
   match b:
     case True{}:
-      no_some(Has(l, j), V.Misnamed{True{}, j}, (%tw : None_(V.Name.bad(_, j, rest)); %Np.name.eq(k, j, e) : None_(V.Name.bad(Nm.Trie.get(Bool, _, names), _, rest)); h))
+      no_some(Has(l, j), V.Misnamed{b, j}, (%tw : None_(V.Name.bad(_, j, rest)); %Np.name.eq(k, j, e) : None_(V.Name.bad(Nm.Trie.get(Bool, _, names), _, rest)); h))
     case False{}:
       hr
 
@@ -215,7 +215,7 @@ def put_rest(b: Bool, -h: Sl.Hint, -hs: List<&2, Sl.Hint>, g: {Hinted(V.Hint.put
     case True{}:
       g
     case False{}:
-      K.ft({Hinted(hs) == False{} : Bool}, g)
+      K.ft({Hinted(hs) == b : Bool}, g)
 
 def cons_rest(m: Bad(), +k: Name(), +hs: List<&2, Sl.Hint>, +s: Nm.Trie<Bool>, g: {Hinted(V.Hints.within(V.Hint.cons(V.Hint.bad(m, k), hs), s)) == False{} : Bool}) -> {Hinted(V.Hints.within(hs, s)) == False{} : Bool}:
   match m:
@@ -237,9 +237,9 @@ def cons_none(m: Bad(), +k: Name(), +hs: List<&2, Sl.Hint>, +s: Nm.Trie<Bool>, h
     case None{}:
       {==}
     case Some{V.Misnamed{True{}, +j}}:
-      put_none(None_(Some{V.Misnamed{True{}, j}}), Y.Marks.has(k, s), Sl.Hint.twice{Some{k}, j}, V.Hints.within(hs, s), hk, g)
+      put_none(None_(m), Y.Marks.has(k, s), Sl.Hint.twice{Some{k}, j}, V.Hints.within(hs, s), hk, g)
     case Some{V.Misnamed{False{}, +j}}:
-      put_none(None_(Some{V.Misnamed{False{}, j}}), Y.Marks.has(k, s), Sl.Hint.missing{Some{k}, j}, V.Hints.within(hs, s), hk, g)
+      put_none(None_(m), Y.Marks.has(k, s), Sl.Hint.missing{Some{k}, j}, V.Hints.within(hs, s), hk, g)
 
 def good_here(+k: Name(), +T: Bk.Term, +v: Bk.Term, -o: Bool, +rest: Defs(), +r: Names(), +names: Nm.Trie<Bool>, +hk: Has(r, k), g: Good(Con{Bk.Def{k, T, v, o}, rest}, r, names)) -> None_(V.Term.bad(T, names, V.Term.bad(v, names, None{}))):
   cons_none(V.Term.bad(T, names, V.Term.bad(v, names, None{})), k, V.Hints.bad(rest, names), V.Marks.of(r), Equal.trans(Bool, Y.Marks.has(k, V.Marks.of(r)), Th.Names.has(r, k), True{}, Ck.marks(r, k), hk), g)
@@ -306,7 +306,7 @@ def ref_in(b: Bool, +k: Name(), +j: Name(), +l: Names(), +r: Names(), +names: Nm
   match b:
     case True{}:
       O.or_right(Th.Names.has(l, j), Th.Names.has(r, j), R.cover_out(Th.Names.has(r, j), Y.Marks.has(j, names),
-        (%Ck.marks(r, j) : {Bool.or(_, Bool.not(Y.Marks.has(j, names))) == True{} : Bool}; %Np.name.eq(k, j, e) : {Cl.Name.is_closed(_, V.Marks.of(r), names) == True{} : Bool}; c), hj))
+        (%Ck.marks(r, j) : {Bool.or(_, Bool.not(Y.Marks.has(j, names))) == b : Bool}; %Np.name.eq(k, j, e) : {Cl.Name.is_closed(_, V.Marks.of(r), names) == b : Bool}; c), hj))
     case False{}:
       N.or.l(Th.Names.has(l, j), Th.Names.has(r, j), h)
 
@@ -481,7 +481,7 @@ def twice_if(b: Bool, -A: Type, +names: Nm.Trie<Bool>, +k: Name(), +j: Name(), +
   hj: {Bool.or(b, Th.Names.has(rest, j)) == True{} : Bool}, go: None_(V.Names.twice(rest, names)) -> Has(rest, j) -> A) -> A:
   match b:
     case True{}:
-      no_some(A, V.Misnamed{True{}, j}, (%tw : None_(V.Name.twice(_, j, V.Names.twice(rest, names))); %Np.name.eq(k, j, e) : None_(V.Name.twice(Nm.Trie.get(Bool, _, names), _, V.Names.twice(rest, names))); h))
+      no_some(A, V.Misnamed{b, j}, (%tw : None_(V.Name.twice(_, j, V.Names.twice(rest, names))); %Np.name.eq(k, j, e) : None_(V.Name.twice(Nm.Trie.get(Bool, _, names), _, V.Names.twice(rest, names))); h))
     case False{}:
       go(twice_tail(Nm.Trie.get(Bool, k, names), k, V.Names.twice(rest, names), h), hj)
 
@@ -508,7 +508,7 @@ type Dup<-ds: Defs(), -r: Names()> is Data:
 def gt_more(b: Bool, c: Nat, h: {Nat.is_gt(c, 1n) == True{} : Bool}) -> {Nat.is_gt(Sl.Defs.count.if(b, c), 1n) == True{} : Bool}:
   match b c:
     case True{} 0n:
-      K.ff({Nat.is_gt(1n, 1n) == True{} : Bool}, h)
+      K.ff({Nat.is_gt(1n, 1n) == b : Bool}, h)
     case True{} 1n+_:
       {==}
     case False{} c:
@@ -542,7 +542,7 @@ def dup_if(a: Bool, b: Bool, +k: Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, +re
 def dup(ds: Defs(), +r: Names(), h: {Single(ds, r) == False{} : Bool}) -> Dup<ds, r>:
   match ds:
     case Nil{}:
-      K.ft(Dup<Nil{}, r>, h)
+      K.ft(Dup<ds, r>, h)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       dup_if(Th.Names.has(r, k), Th.Names.has(Sl.Defs.names(rest), k), k, T, v, o, rest, r, {==}, {==}, h, y => dup(rest, r, y))
 
@@ -592,7 +592,7 @@ def drop_if(a: Bool, b: Bool, +j: Name(), +k: Name(), +n: Name(), +dropped: Name
   go: {more == True{} : Bool} -> Has(dropped, n)) -> Has(Sl.Names.drop.if(b, j, dropped), n):
   match a b:
     case True{} True{}:
-      H.true_not(Has(dropped, n), Sd.Name.is_eq(n, k), (%Np.name.eq(j, n, ea) : {Sd.Name.is_eq(_, k) == True{} : Bool}; eb), ne)
+      H.true_not(Has(dropped, n), Sd.Name.is_eq(n, k), (%Np.name.eq(j, n, ea) : {Sd.Name.is_eq(_, k) == a : Bool}; eb), ne)
     case True{} False{}:
       N.or.l(Sd.Name.is_eq(j, n), Th.Names.has(dropped, n), ea)
     case False{} True{}:
@@ -628,18 +628,18 @@ def left_drop(xs: Defs(), +r: Names(), +open: Names(), +l: Names(), +k: Name(), 
 def single_no(a: Bool, b: Bool, h: {Bool.or(Bool.not(a), Bool.not(b)) == True{} : Bool}, e: {a == True{} : Bool}) -> {b == False{} : Bool}:
   match a b:
     case True{} True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == False{} : Bool}, h)
     case _ False{}:
       {==}
     case False{} True{}:
-      K.ff({True{} == False{} : Bool}, e)
+      K.ff({b == a : Bool}, e)
 
 def left_at(a: Bool, b: Bool, -c: Bool, h: {Bool.or(Bool.not(Bool.and(a, b)), c) == True{} : Bool}, ea: {a == True{} : Bool}, eb: {b == True{} : Bool}) -> {c == True{} : Bool}:
   match a b:
     case True{} True{}:
       h
     case True{} False{}:
-      K.ff({c == True{} : Bool}, eb)
+      K.ff({c == a : Bool}, eb)
     case False{} _:
       K.ff({c == True{} : Bool}, ea)
 

@@ -28,7 +28,7 @@ def Maybe.core(d: Maybe<&2, Bk.Def>) -> Maybe<&2, Bk.Def>:
     case Some{d0}:
       Some{Bd.Def.core(d0)}
     case None{}:
-      None{}
+      d
 
 # The two maps
 # ------------
@@ -133,13 +133,13 @@ def whole.if(b: Bool, +j: List<&2, Word(8n)>, +t: Bk.Term, +v: Bk.Term, +o: Bool
   {Ps.Defs.first(Nm.Trie.get(Bk.Def, k, Defs.whole(Con{Bk.Def{j, t, v, o}, rest}))) == El.Book.get(Con{Bk.Def{j, t, v, o}, rest}, k) : Maybe<Bk.Def>}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, e) : {Ps.Defs.first(Nm.Trie.get(Bk.Def, k, Defs.whole(Con{Bk.Def{j, t, v, o}, rest}))) == El.Book.get.if(_, Bk.Def{j, t, v, o}, El.Book.get(rest, k)) : Maybe<Bk.Def>}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, e) : {Ps.Defs.first(Nm.Trie.get(Bk.Def, k, Defs.whole(Con{Bk.Def{j, t, v, o}, rest}))) == El.Book.get.if(_, Bk.Def{j, t, v, o}, El.Book.get(rest, k)) : Maybe<Bk.Def>}
       %Np.name.eq(j, k, e) : {Ps.Defs.first(Nm.Trie.get(Bk.Def, _, Defs.whole(Con{Bk.Def{j, t, v, o}, rest}))) == Some{Bk.Def{j, t, v, o}} : Maybe<Bk.Def>}
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, j, Defs.whole(Con{Bk.Def{j, t, v, o}, rest})), Some{Bk.Def{j, t, v, o}}, Np.get.same(Bk.Def, j, Some{Bk.Def{j, t, v, o}}, Defs.whole(rest))) :
         {Ps.Defs.first(_) == Some{Bk.Def{j, t, v, o}} : Maybe<Bk.Def>}
       {==}
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, e) : {Ps.Defs.first(Nm.Trie.get(Bk.Def, k, Defs.whole(Con{Bk.Def{j, t, v, o}, rest}))) == El.Book.get.if(_, Bk.Def{j, t, v, o}, El.Book.get(rest, k)) : Maybe<Bk.Def>}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, e) : {Ps.Defs.first(Nm.Trie.get(Bk.Def, k, Defs.whole(Con{Bk.Def{j, t, v, o}, rest}))) == El.Book.get.if(_, Bk.Def{j, t, v, o}, El.Book.get(rest, k)) : Maybe<Bk.Def>}
       %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Defs.whole(Con{Bk.Def{j, t, v, o}, rest})), Nm.Trie.get(Bk.Def, k, Defs.whole(rest)), Np.get.other(Bk.Def, k, j, Some{Bk.Def{j, t, v, o}}, Defs.whole(rest), Np.name.sym(j, k, e))) :
         {Ps.Defs.first(_) == El.Book.get(rest, k) : Maybe<Bk.Def>}
       ih

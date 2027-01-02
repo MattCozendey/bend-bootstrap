@@ -188,14 +188,14 @@ def const.ok(+u: Fl.Val, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>
     case Fl.Val.con{_, _}:
       K.no.use(R.Act.is(Dr.Act.stuck(), x, env), v, hd)
     case Fl.Val.lab{+j}:
-      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), Fl.Val.lab{j}, v, S.val.imm(R.Cx.env(x), Fl.Val.lab{j}, v, hd)))
+      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), u, v, S.val.imm(R.Cx.env(x), u, v, hd)))
     case Fl.Val.rfl{}:
-      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), Fl.Val.rfl{}, v, S.val.imm(R.Cx.env(x), Fl.Val.rfl{}, v, hd)))
+      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), u, v, S.val.imm(R.Cx.env(x), u, v, hd)))
     case Fl.Val.opq{}:
-      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), Fl.Val.opq{}, v, S.val.imm(R.Cx.env(x), Fl.Val.opq{}, v, hd)))
+      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), u, v, S.val.imm(R.Cx.env(x), u, v, hd)))
     case Fl.Val.nil{}:
-      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), Fl.Val.nil{}, v, S.val.imm(R.Cx.env(x), Fl.Val.nil{}, v, hd)))
+      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), u, v, S.val.imm(R.Cx.env(x), u, v, hd)))
     case Fl.Val.fun{+f, +vs}:
-      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), Fl.Val.fun{f, vs}, v, S.val.imm(R.Cx.env(x), Fl.Val.fun{f, vs}, v, hd)))
+      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), u, v, S.val.imm(R.Cx.env(x), u, v, hd)))
     case Fl.Val.exp{+f, +vs}:
-      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), Fl.Val.exp{f, vs}, v, S.val.imm(R.Cx.env(x), Fl.Val.exp{f, vs}, v, hd)))
+      none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, l, h1, m1, kk, S.val.norm(R.Cx.env(x), u, v, S.val.imm(R.Cx.env(x), u, v, hd)))

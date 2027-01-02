@@ -53,7 +53,7 @@ def engine.named(+p: Nat, +m: Nat, +p2: Nat, +m2: Nat, +ep: {p == p2 : Nat}, +em
 def engine.split(h: Hp.Eng, ok: Engine(h)) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Le(Hp.Eng.max(h), U32.to_nat(Sp.Pages.most()))):
   match h ok:
     case Hp.Eng{+p, +m, +a} Tuple{le, most}:
-      +g = {Hp.Eng{p, m, a} : Hp.Eng}
+      +g = {h : Hp.Eng}
       engine.named(p, m, Hp.Eng.pages(g), Hp.Eng.max(g), {==}, {==}, (le, most))
 
 def most.heap(+p: Nat, +m: Nat, h: Sp.And(Sp.Le(p, m), Sp.Le(m, U32.to_nat(Sp.Pages.most())))) -> Sp.And(Sp.Le(p, m), Sp.Upto(m, Sp.Pages.most())):
@@ -85,7 +85,7 @@ def round.done(+q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.fi
   +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}, +le: Sp.Le(Hp.Eng.pages(g), Hp.Eng.max(g)), +h: Sp.Le(e, Sp.Regs.end(r))) -> Ensured(y, 1n+q, e, m, r, g, fs):
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      +r0 = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +r0 = {r : Sp.Regs}
       (g, (end, (True{}, (D.fun.run(Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r0, g), fs, Nt.Res.ret{Nt.Wd.num{0n}, Hp.State.of(m, r0, g)}, found, {==}, Inr{(O.lt.no(end, e, h), (Nt.Wd.num{0n}, ({==}, {==})))}),
         (pg, (grown.refl(g, le), (K.le.refl(end), Inl{({==}, h)})))))))
 
@@ -117,7 +117,7 @@ def first.yes(+q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +e: Nat, +m: List<&
   D.Does(First(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r, Hp.Eng{pages, max, oks}), fs, Next(q, Rt.Layout.leap(y), e, m, r, pages, max, oks2, fs)):
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      +r0 = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +r0 = {r : Sp.Regs}
       +end2 = Nat.add(Nat.mul(Rt.Layout.leap(y), Nt.Page.words()), end)
       (Rt.Layout.leap(y), (Nt.Wd.num{pages}, (Hp.State.of(m, r0, Hp.Eng{Nat.add(Rt.Layout.leap(y), pages), max, oks2}), ({==}, (grow, Inr{({==},
         (Nt.Wd.adr{end2}, (O.plus(end, Nat.mul(Rt.Layout.leap(y), Nt.Page.words()), Ft.below(end2, end2, cap.up(Nat.add(Rt.Layout.leap(y), pages), end2, max, end.up(Rt.Layout.leap(y), end, pages, pg), le, most), K.le.refl(end2))),
@@ -128,7 +128,7 @@ def second.yes(+q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +e: Nat, +m: List<
   D.Does(Second(y), q, [Nt.Wd.adr{e}, Nt.Wd.none{}], Hp.State.of(m, r, Hp.Eng{pages, max, oks}), fs, Next(q, Rt.Layout.grow(y), e, m, r, pages, max, oks2, fs)):
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      +r0 = {Sp.Regs{hp, lim, from, to, top, full, end, next} : Sp.Regs}
+      +r0 = {r : Sp.Regs}
       +end2 = Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), end)
       (Rt.Layout.grow(y), (Nt.Wd.num{pages}, (Hp.State.of(m, r0, Hp.Eng{Nat.add(Rt.Layout.grow(y), pages), max, oks2}), ({==}, (grow, Inr{({==},
         (Nt.Wd.adr{end2}, (O.plus(end, Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), Ft.below(end2, end2, cap.up(Nat.add(Rt.Layout.grow(y), pages), end2, max, end.up(Rt.Layout.grow(y), end, pages, pg), le, most), K.le.refl(end2))),
@@ -148,7 +148,7 @@ def round(+q: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs
   +lt: Sp.Le(1n+Sp.Regs.end(r), e), h: D.Does(First(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs, res)) -> {Ensure(1n+q, e, m, r, g, fs) == res : Nt.Res}:
   match r:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next}:
-      D.fun.run(Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, Sp.Regs{hp, lim, from, to, top, full, end, next}, g), fs, res, found, {==}, Inl{(O.lt.yes(end, e, lt), h)})
+      D.fun.run(Rt.Fun.ensure(y), q, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs, res, found, {==}, Inl{(O.lt.yes(end, e, lt), h)})
 
 # the engine gives no more memory: its next answers are oks2
 def ended.same(r: Sp.Regs) -> {r == Hp.Regs.ended(r, Sp.Regs.end(r)) : Sp.Regs}:
@@ -201,8 +201,8 @@ def stopped.back(+y: Rt.Layout, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +k
   match s:
     case Inl{e}:
       Inl{refuse.back(oks, ks, oks2, ek, e)}
-    case Inr{e}:
-      Inr{e}
+    case Inr{_}:
+      s
 
 def Reached(+y: Rt.Layout, +e: Nat, +end: Nat, +ok: Bool, +g: Hp.Eng, +h: Hp.Eng) -> Data:
   Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, Sp.And(Sp.Le(1n+end, e), Stopped(y, g, h))))
@@ -210,8 +210,8 @@ def Reached(+y: Rt.Layout, +e: Nat, +end: Nat, +ok: Bool, +g: Hp.Eng, +h: Hp.Eng
 def alt.back(+y: Rt.Layout, +e: Nat, +end: Nat, +ok: Bool, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +ks: List<&2, Bool>, +n: Nat, +oks2: List<&2, Bool>, +h: Hp.Eng, ek: {oks == Oks.app(ks, oks2) : List<&2, Bool>}, a: Reached(y, e, end, ok, Hp.Eng{n, max, oks2}, h)) ->
   Reached(y, e, end, ok, Hp.Eng{pages, max, oks}, h):
   match a:
-    case Inl{b}:
-      Inl{b}
+    case Inl{_}:
+      a
     case Inr{(b, (c, d))}:
       Inr{(b, (c, stopped.back(y, pages, max, oks, ks, n, oks2, h, ek, d)))}
 
@@ -280,11 +280,11 @@ def Tried(+n: Nat, +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +m: List<&2, Nt
 def tried(+n: Nat, +pages: Nat, +max: Nat, oks: List<&2, Bool>, +m: List<&2, Nt.Wd>, +r: Sp.Regs, p: Sp.Alt(Sp.Le(Nat.add(n, pages), max), Sp.Le(1n+max, Nat.add(n, pages)))) -> Tried(n, pages, max, oks, m, r):
   match oks p:
     case +oks0 Inr{+t}:
-      (Nil{}, (oks0, ({==}, Inr{(Inr{t}, grow.top(m, r, n, pages, max, oks0, t))})))
+      (Nil{}, (oks0, ({==}, Inr{(p, grow.top(m, r, n, pages, max, oks0, t))})))
     case Nil{} Inl{+t}:
-      (Nil{}, (Nil{}, ({==}, Inl{(t, grow.yes(m, r, n, pages, max, t, Nil{}, Nil{}, Inl{({==}, {==})}))})))
+      (oks, (oks, ({==}, Inl{(t, grow.yes(m, r, n, pages, max, t, oks, oks, Inl{({==}, {==})}))})))
     case Con{True{}, +rest} Inl{+t}:
-      ([True{}], (rest, ({==}, Inl{(t, grow.yes(m, r, n, pages, max, t, Con{True{}, rest}, rest, Inr{{==}}))})))
+      ([True{}], (rest, ({==}, Inl{(t, grow.yes(m, r, n, pages, max, t, oks, rest, Inr{{==}}))})))
     case Con{False{}, +rest} Inl{+t}:
       ([False{}], (rest, ({==}, Inr{(Inl{{==}}, grow.no(m, r, n, pages, max, rest, t))})))
 

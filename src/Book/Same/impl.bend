@@ -13,7 +13,7 @@ def Bool.then(a: Bool, b: Unit -> Bool) -> Bool:
     case True{}:
       b(Unit{})
     case False{}:
-      False{}
+      a
 
 def Quan.same(p: Bk.Quan, q: Bk.Quan) -> Bool:
   match p q:

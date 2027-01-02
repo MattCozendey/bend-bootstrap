@@ -28,7 +28,7 @@ def At(-A: Data, xs: List<&2, A>, +i: U32, +j: U32) -> Maybe<&2, A>:
 def With(-A: Data, xs: List<&2, A>, +i: U32, +j: U32, +x: A) -> List<&2, A>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{+y, +rest}:
       Bool.pick(List<&2, A>, U32.is_eq(j, i), Con{x, rest}, Con{y, With(A, rest, i, U32.inc(j), x)})
 
@@ -127,7 +127,7 @@ def Exp.eval(e: Sh.Exp, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers) -> Maybe<&
 def St.then(m: Maybe<&2, St>, f: List<&2, U32> -> Mm.Buffers -> Maybe<&2, St>) -> Maybe<&2, St>:
   match m:
     case None{}:
-      None{}
+      m
     case Some{St{vs, bs}}:
       f(vs)(bs)
 

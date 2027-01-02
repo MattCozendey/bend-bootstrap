@@ -34,10 +34,10 @@ def No(-v: Cd.Val) -> Data:
 # K is stuck
 def no.stuck(u: Cd.Val, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -gs: List<&2, Cd.Frame>, h: No(u)) -> {Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}:
   match u:
-    case Cd.Val.fun{+e, +c, +us}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.fun{e, c, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
-    case Cd.Val.pap{+k, +e, +us}:
-      K.ft({Cd.Step.app(kd, d, Cd.Val.pap{k, e, us}, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
+    case Cd.Val.fun{_, _, _}:
+      K.ft({Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
+    case Cd.Val.pap{_, _, _}:
+      K.ft({Cd.Step.app(kd, d, u, v, gs) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -58,10 +58,10 @@ def no.stuck(u: Cd.Val, -kd: List<&2, Cd.Def>, -d: Bool, -v: Cd.Val, -gs: List<&
 
 def data.no(v: Cd.Val, h: R.True(Cd.Val.is_data(v))) -> No(v):
   match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      K.ff(No(Cd.Val.fun{e, c, us}), h)
-    case Cd.Val.pap{+k, +e, +us}:
-      K.ff(No(Cd.Val.pap{k, e, us}), h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(No(v), h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(No(v), h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -80,9 +80,9 @@ def data.no(v: Cd.Val, h: R.True(Cd.Val.is_data(v))) -> No(v):
 def view.no(v: Cd.Val, -c: R.Ctor, h: {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}) -> No(v):
   match v:
     case Cd.Val.fun{+e, +f, +us}:
-      Ki.none.some(R.Ctor, No(Cd.Val.fun{e, f, us}), c, h)
+      Ki.none.some(R.Ctor, No(v), c, h)
     case Cd.Val.pap{+k, +e, +us}:
-      Ki.none.some(R.Ctor, No(Cd.Val.pap{k, e, us}), c, h)
+      Ki.none.some(R.Ctor, No(v), c, h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -100,10 +100,10 @@ def view.no(v: Cd.Val, -c: R.Ctor, h: {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor
 
 def ctor.no(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> No(v):
   match v:
-    case Cd.Val.fun{+e, +c, +us}:
-      K.ff(No(Cd.Val.fun{e, c, us}), h)
-    case Cd.Val.pap{+k, +e, +us}:
-      K.ff(No(Cd.Val.pap{k, e, us}), h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(No(v), h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(No(v), h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -122,9 +122,9 @@ def ctor.no(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> No(v):
 def fields.no(-n: Nat, v: Cd.Val, -xs: Cd.Val, h: R.Is(Cd.Val.fields(1n+n, v), xs)) -> No(v):
   match v:
     case Cd.Val.fun{+e, +c, +us}:
-      Sy.no.use(No(Cd.Val.fun{e, c, us}), xs, h)
+      Sy.no.use(No(v), xs, h)
     case Cd.Val.pap{+k, +e, +us}:
-      Sy.no.use(No(Cd.Val.pap{k, e, us}), xs, h)
+      Sy.no.use(No(v), xs, h)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.lab{_}:
@@ -321,7 +321,7 @@ def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {No
       Ki.sig.use(Cd.Val, xs => R.P2(R.Is(D.Syms.den(R.Cx.defs(x), r, as), xs), R.View(v, k, List.length(&2, Dr.Sym, as), xs)), No(v), h,
         xs => p => Ki.p2.use(R.Is(D.Syms.den(R.Cx.defs(x), r, as), xs), R.View(v, k, List.length(&2, Dr.Sym, as), xs), No(v), p,
           _ => q => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, No(v), Rf.view.of(v, k, List.length(&2, Dr.Sym, as), xs, q), c => e => view.no(v, c, e))))
-    case Dr.Node.two{+l, +a, +b}:
+    case Dr.Node.two{_, _, _}:
       (+q, p) = h
       (+y, p2) = p
       (+z, p3) = p2
@@ -330,16 +330,16 @@ def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {No
       {==}
     case Dr.Node.exp{+f, +vs}:
       Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => No(z), v, h, ys => p => {==})
-    case Dr.Node.tail{+s, +n, Con{+a, +as}}:
+    case Dr.Node.tail{_, _, Con{_, +as}}:
       (_, q) = h
       (+xs, q2) = q
       (_, f) = q2
       fields.no(List.length(&2, Dr.Sym, as), v, xs, f)
-    case Dr.Node.tail{+s, +n, Nil{}}:
+    case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd(No(v), h)
     case Dr.Node.open{_}:
       Empty.absurd(No(v), h)
-    case Dr.Node.prim{+p, +a, +b}:
+    case Dr.Node.prim{_, _, _}:
       (_, q) = h
       (_, q2) = q
       (+z, q3) = q2
@@ -348,7 +348,7 @@ def node.no(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {No
       (_, e) = q5
       %Equal.sym(Cd.Val, v, D.K.num(z), e) : No(_)
       num.no(z)
-    case Dr.Node.pick{+o, +a, +b, +s, +t}:
+    case Dr.Node.pick{_, +a, _, _, _}:
       (_, q) = h
       (_, q2) = q
       (_, q3) = q2

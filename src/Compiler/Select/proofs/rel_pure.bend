@@ -59,17 +59,17 @@ def pure.held(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, +no: {Gc.
 def value(v: Fl.Val, +in: Bool) -> Ak.Pure(Re.Val.tree(v, in)):
   match v in:
     case Fl.Val.con{+a, +b} True{}:
-      (value(a, False{}), value(b, True{}))
+      (value(a, False{}), value(b, in))
     case Fl.Val.nil{} True{}:
       Unit{}
     case Fl.Val.con{+a, +b} False{}:
-      pure.list(b, Re.Val.tree(a, False{}), Re.Val.tree(b, False{}), value(a, False{}), value(b, False{}))
+      pure.list(b, Re.Val.tree(a, in), Re.Val.tree(b, in), value(a, in), value(b, in))
     case Fl.Val.nil{} False{}:
       {==}
     case Fl.Val.tup{_, +a, +b} +in0:
       (value(a, False{}), (value(b, False{}), Unit{}))
     case Fl.Val.ctor{+k, +vs} +in0:
-      pure.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Re.Val.tree(vs, True{}), value(vs, True{}))
+      pure.ctor(Fl.Val.length(vs), k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}), value(vs, True{}))
     case Fl.Val.fun{+f, +vs} +in0:
       pure.held(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==}, value(vs, True{}))
     case Fl.Val.exp{+f, +vs} +in0:
@@ -94,12 +94,12 @@ def frames(fs: List<&2, Fl.Frame>) -> Ak.Pure(Re.Frames.tree(fs)):
   match fs:
     case Nil{}:
       ({==}, ({==}, Unit{}))
-    case Con{Fl.Frame{+f, +vs}, +rest}:
+    case Con{Fl.Frame{_, +vs}, +rest}:
       ({==}, (frames(rest), value(vs, True{})))
 
 def append(xs: Gc.Tree, +ys: Gc.Tree, h: Ak.Pure(xs), g: Ak.Pure(ys)) -> Ak.Pure(Re.Trees.append(xs, ys)):
   match xs h:
-    case Gc.Tree.con{+x, +rest} Tuple{a, b}:
+    case Gc.Tree.con{_, +rest} Tuple{a, b}:
       (a, append(rest, ys, b, g))
     case Gc.Tree.nil{} _:
       g
@@ -186,5 +186,5 @@ def call(c: Ss.Call) -> Ak.Pure(Ss.Call.trees(c)):
       (value(v, False{}), (frames(fs), Unit{}))
     case Ss.Call.apply{_, +f, +p, +fs}:
       (value(f, False{}), (value(p, False{}), (frames(fs), Unit{})))
-    case Ss.Call.call{_, +q, +f, +x, +fs}:
+    case Ss.Call.call{_, _, +f, +x, +fs}:
       ({==}, (value(f, False{}), (value(x, False{}), (frames(fs), Unit{}))))

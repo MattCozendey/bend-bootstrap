@@ -54,12 +54,12 @@ def code.ret(+x: R.Cx, +cx: Dr.Ctx, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List
 def min.end(as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, +n: Nat, +u: Cd.Val, +v: Cd.Val, +gs: List<&2, Cd.Frame>, i: Ta.Each(as, R.Cx.env(x), env, Sy.two(u, v)), +w: R.True(Ks.Val.are_terms(Sy.two(u, v))), l: Ki.Lt(R.Cx.start(x), n),
   k: {R.Cx.at(x, n) == Cd.Step.min(u, v, gs) : Cd.Step}, m: R.Held(x, n, 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)))) -> R.End.is(Dr.Fin.end(Dr.Fin.min{}, as), x, env, gs):
   match as:
-    case Con{+a, Con{+b, _}}:
+    case Con{_, Con{_, _}}:
       (p, q) = i
       (p2, _) = q
       (u, (v, ((p, K.and.l(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w)), ((p2, K.and.l(Ks.Val.is_term(v), True{}, K.and.r(Ks.Val.is_term(u), Bool.and(Ks.Val.is_term(v), True{}), w))), (n, (l, (k, m)))))))
     case Nil{}:
-      Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.min{}, Nil{}), x, env, gs), i)
+      Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.min{}, as), x, env, gs), i)
     case Con{+a, Nil{}}:
       (_, q) = i
       Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.min{}, [a]), x, env, gs), q)

@@ -23,7 +23,7 @@ def Name() -> Data:
 
 def ds_shut(+c: St.Ctx, -ds: Sb.Defs(), e: {St.Ctx.ds(c) == ds : List<&2, Bk.Def>}) -> {St.Ctx.ds(Tl.Shut(c)) == Se.Sealed(ds) : List<&2, Bk.Def>}:
   match c:
-    case St.Ctx{k, N, es, w0, d}:
+    case St.Ctx{_, N, es, _, _}:
       Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, x => Se.Sealed(x), es, ds, e)
 
 # what is known at the place of the index i is known at i

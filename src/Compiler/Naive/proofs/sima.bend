@@ -87,9 +87,9 @@ def ap.step(-kd: List<&2, Cd.Def>, q: Bk.Quan, t: Bool, h: {Bool.or(Cd.Quan.is_d
     case Bk.Quan.Q2{} False{}:
       {==}
     case Bk.Quan.Q1{} True{}:
-      K.ff({Cd.Step.apply(kd, True{}, f, N.ar(False{}, x, r), kf) == Cd.Step.app(kd, False{}, f, x, Cd.Step.apply.rest(True{}, r, kf)) : Cd.Step}, h)
+      K.ff({Cd.Step.apply(kd, t, f, N.ar(False{}, x, r), kf) == Cd.Step.app(kd, False{}, f, x, Cd.Step.apply.rest(t, r, kf)) : Cd.Step}, h)
     case Bk.Quan.Q2{} True{}:
-      K.ff({Cd.Step.apply(kd, True{}, f, N.ar(False{}, x, r), kf) == Cd.Step.app(kd, False{}, f, x, Cd.Step.apply.rest(True{}, r, kf)) : Cd.Step}, h)
+      K.ff({Cd.Step.apply(kd, t, f, N.ar(False{}, x, r), kf) == Cd.Step.app(kd, False{}, f, x, Cd.Step.apply.rest(t, r, kf)) : Cd.Step}, h)
 
 def ap.raw(-kd: List<&2, Cd.Def>, d: Bool, h: {d == False{} : Bool}, -f: Cd.Val, -x: Cd.Val, -r: Cd.Val, -kf: List<&2, Cd.Frame>) ->
   {Cd.Step.apply(kd, True{}, f, N.ar(d, x, r), kf) ==
@@ -98,8 +98,8 @@ def ap.raw(-kd: List<&2, Cd.Def>, d: Bool, h: {d == False{} : Bool}, -f: Cd.Val,
     case False{}:
       {==}
     case True{}:
-      K.ft({Cd.Step.apply(kd, True{}, f, N.ar(True{}, x, r), kf) ==
-        Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{x, Cd.Val.nil{}}, Con{Cd.Frame{Cd.Code.app{True{}, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, Cd.Val.con{f, Cd.Val.nil{}}}, Cd.Step.apply.rest(True{}, r, kf)}}} : Cd.Step}, h)
+      K.ft({Cd.Step.apply(kd, d, f, N.ar(d, x, r), kf) ==
+        Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{x, Cd.Val.nil{}}, Con{Cd.Frame{Cd.Code.app{d, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, Cd.Val.con{f, Cd.Val.nil{}}}, Cd.Step.apply.rest(d, r, kf)}}} : Cd.Step}, h)
 
 def ap.w1(q: Bk.Quan, t: Bool, h: {Bool.or(Cd.Quan.is_dead(q), Bool.not(t)) == True{} : Bool}, -t0: Bool, +x: Gh.G, -xs: List<&2, Pd.AI>, -F: Nat) -> {S.aw(t, Con{Pd.AI{t0, q, x}, xs}, F) == 3n+S.aw(t, xs, F) : Nat}:
   match q t:
@@ -112,9 +112,9 @@ def ap.w1(q: Bk.Quan, t: Bool, h: {Bool.or(Cd.Quan.is_dead(q), Bool.not(t)) == T
     case Bk.Quan.Q2{} False{}:
       {==}
     case Bk.Quan.Q1{} True{}:
-      K.ff({S.aw(True{}, Con{Pd.AI{t0, Bk.Quan.Q1{}, x}, xs}, F) == 3n+S.aw(True{}, xs, F) : Nat}, h)
+      K.ff({S.aw(t, Con{Pd.AI{t0, q, x}, xs}, F) == 3n+S.aw(t, xs, F) : Nat}, h)
     case Bk.Quan.Q2{} True{}:
-      K.ff({S.aw(True{}, Con{Pd.AI{t0, Bk.Quan.Q2{}, x}, xs}, F) == 3n+S.aw(True{}, xs, F) : Nat}, h)
+      K.ff({S.aw(t, Con{Pd.AI{t0, q, x}, xs}, F) == 3n+S.aw(t, xs, F) : Nat}, h)
 
 def ap.w2(d: Bool, h: {d == False{} : Bool}, +g: Nat, +b: Nat) -> {3n+Wt.ifw(d, b, Nat.add(g, b)) == 1n+Nat.add(g, 2n+b) : Nat}:
   match d:
@@ -133,9 +133,9 @@ def ap.ok1(q: Bk.Quan, t: Bool, -fx: Bool, h: {Bool.or(Cd.Quan.is_dead(q), Bool.
     case Bk.Quan.Q2{} False{}:
       i
     case Bk.Quan.Q1{} True{}:
-      K.ff({fx == True{} : Bool}, h)
+      K.ff({fx == t : Bool}, h)
     case Bk.Quan.Q2{} True{}:
-      K.ff({fx == True{} : Bool}, h)
+      K.ff({fx == t : Bool}, h)
 
 def PA(-ds: List<&2, Bk.Def>, -kf: List<&2, Cd.Frame>, -s: S.Cf, -g: Gh.G, -t: Bool, -q: Bk.Quan, -x: Gh.G, -xs: List<&2, Pd.AI>, -fs: List<&2, S.Fr>, -w: Nat) -> Data:
   K.KE(Nv.Book.code(ds), S.kst(ds, s, kf), Cd.Step.apply(Nv.Book.code(ds), t, Gh.val(Nv.Sigs.of(ds), g), N.ar(Cd.Quan.is_dead(q), Gh.val(Nv.Sigs.of(ds), x), Pd.plx(Nv.Sigs.of(ds), xs)), S.kfs(Nv.Sigs.of(ds), fs, kf)), w)
@@ -189,13 +189,13 @@ def ap(t: Bool, q: Bk.Quan, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +s: 
   ew: {S.mw(s) == S.aw(t, Con{Pd.AI{t, q, x}, xs}, S.fw(fs)) : Nat}) -> S.Res<ds, kf, s>:
   match t q:
     case False{} +q0:
-      ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, False{}, q0, x, xs, ha, w, b0, k0, ea, et, ew, Pd.or.r(Cd.Quan.is_dead(q0), True{}, {==}))
+      ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, t, q0, x, xs, ha, w, b0, k0, ea, et, ew, Pd.or.r(Cd.Quan.is_dead(q0), True{}, {==}))
     case True{} Bk.Quan.Q0{}:
-      ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, True{}, Bk.Quan.Q0{}, x, xs, ha, w, b0, k0, ea, et, ew, {==})
+      ap.cal(ds, kf, s, fs, nf, hf, g, hg, hw, t, q, x, xs, ha, w, b0, k0, ea, et, ew, {==})
     case True{} Bk.Quan.Q1{}:
-      ap.run(ds, kf, s, fs, nf, hf, g, hg, hw, Bk.Quan.Q1{}, x, xs, ha, w, b0, k0, ea, et, ew, {==})
+      ap.run(ds, kf, s, fs, nf, hf, g, hg, hw, q, x, xs, ha, w, b0, k0, ea, et, ew, {==})
     case True{} Bk.Quan.Q2{}:
-      ap.run(ds, kf, s, fs, nf, hf, g, hg, hw, Bk.Quan.Q2{}, x, xs, ha, w, b0, k0, ea, et, ew, {==})
+      ap.run(ds, kf, s, fs, nf, hf, g, hg, hw, q, x, xs, ha, w, b0, k0, ea, et, ew, {==})
 
 def r.app(+ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>, +g: Gh.G, +fs: List<&2, S.Fr>, +hg: {Gh.full(g) == True{} : Bool}, +hw: Gh.wf(g, ds), +hf: S.FsOk(fs, ds), +t: Bool, +q: Bk.Quan, +x: Gh.G, +xs: List<&2, Pd.AI>, +ha: S.AOk(Con{Pd.AI{t, q, x}, xs}, t, ds)) -> S.Res<ds, kf, S.Cf.ret{g, Con{S.Fr.app{t, q, x, xs}, fs}}>:
   ap(t, q, ds, kf, S.Cf.ret{g, Con{S.Fr.app{t, q, x, xs}, fs}}, fs, {==}, hf, g, hg, hw, x, xs, ha, K.rw2(Gh.val(Nv.Sigs.of(ds), g), Pd.plx(Nv.Sigs.of(ds), Con{Pd.AI{t, q, x}, xs}), S.kfs(Nv.Sigs.of(ds), fs, kf)),

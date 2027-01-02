@@ -81,8 +81,8 @@ def Cfg.step(fx: Ex.Wasm.Fixed, c: Cfg) -> Cfg:
       Cfg.off{End.trap{}, s, cs}
     case Cfg.on{Con{f, callers}, +s, cs}:
       Cfg.blind(Bl.Blind.step(fx, f, s), s, callers, cs)
-    case Cfg.off{e, s, cs}:
-      Cfg.off{e, s, cs}
+    case Cfg.off{_, _, _}:
+      c
 
 def Cfg.steps(k: Nat, +fx: Ex.Wasm.Fixed, c: Cfg) -> Cfg:
   match k:
@@ -223,8 +223,8 @@ def ends.more(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List
 def ends.off(k: Nat, -fx: Ex.Wasm.Fixed, c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, hb: {Cfg.is_on(c) == False{} : Bool}, h: {Cfg.steps(k, fx, c) == Cfg.off{e, s, cs} : Cfg}) ->
   {c == Cfg.off{e, s, cs} : Cfg}:
   match c:
-    case Cfg.on{+fs, +s1, +cs1}:
-      K.ft({Cfg.on{fs, s1, cs1} == Cfg.off{e, s, cs} : Cfg}, hb)
+    case Cfg.on{_, _, _}:
+      K.ft({c == Cfg.off{e, s, cs} : Cfg}, hb)
     case Cfg.off{+e1, +s1, +cs1}:
       %off.steps(k, fx, e1, s1, cs1) : {_ == Cfg.off{e, s, cs} : Cfg}
       h

@@ -55,8 +55,8 @@ def with.le(mv: Maybe<&2, List<&2, K.Sh>>, mu: Maybe<&2, List<&2, K.Sh>>, r: L.M
   match mv mu:
     case None{} +mu0:
       Empty.absurd(K.With(mu0, G), h)
-    case Some{+vs} None{}:
-      Empty.absurd(K.With(None{}, G), r)
+    case Some{_} None{}:
+      Empty.absurd(K.With(mu, G), r)
     case Some{+vs} Some{+us}:
       f(vs, us, r, h)
 
@@ -64,23 +64,23 @@ def apart.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, r: L.MLe(mw, ms), -A: Dat
   match mw ms:
     case None{} +ms0:
       Empty.absurd(K.Apart(ms0, D), h)
-    case Some{+w} None{}:
-      Empty.absurd(K.Apart(None{}, D), r)
+    case Some{_} None{}:
+      Empty.absurd(K.Apart(ms, D), r)
     case Some{+w} Some{+s}:
       {L.le.use(x => y => K.Apart(Some{x}, A) -> (A -> D) -> K.Apart(Some{y}, D), w, s, r, a => e => e(a), k => a => e => e(a), a => e => Unit{}, k => a => e => e(a), a => e => Unit{},
-        a => e => a, a => e => a, n => m => l => a => e => a, n => x => y => i => l => a => e => a, x => y => u => v => l => m => a => e => a) : K.Apart(Some{w}, A) -> (A -> D) -> K.Apart(Some{s}, D)}(h, f)
+        a => e => a, a => e => a, n => m => l => a => e => a, n => x => y => i => l => a => e => a, x => y => u => v => l => m => a => e => a) : K.Apart(mw, A) -> (A -> D) -> K.Apart(ms, D)}(h, f)
 
 def mat.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, r: L.MLe(mw, ms), +k: List<&2, Word(8n)>, -H: Data, -M: Data, -H2: Data, -M2: Data, h: K.Mat(mw, k, H, M), f: H -> H2, g: M -> M2) -> K.Mat(ms, k, H2, M2):
   match mw ms:
     case None{} +ms0:
       Empty.absurd(K.Mat(ms0, k, H2, M2), h)
-    case Some{+w} None{}:
-      Empty.absurd(K.Mat(None{}, k, H2, M2), r)
+    case Some{_} None{}:
+      Empty.absurd(K.Mat(ms, k, H2, M2), r)
     case Some{+w} Some{+s}:
       {L.le.use(x => y => K.Mat(Some{x}, k, H, M) -> (H -> H2) -> (M -> M2) -> K.Mat(Some{y}, k, H2, M2), w, s, r, a => e => o => both(H, M, H2, M2, a, e, o),
         j => a => e => o => one(Sd.Name.is_eq(j, k), H, M, H2, M2, a, e, o), a => e => o => Unit{}, j => a => e => o => if.le(Sd.Name.is_eq(j, k), H, M, H2, M2, a, e, o), a => e => o => Unit{},
         a => e => o => a, a => e => o => a, n => m => l => a => e => o => a, n => x => y => i => l => a => e => o => a, x => y => u => v => l => m => a => e => o => a) :
-        K.Mat(Some{w}, k, H, M) -> (H -> H2) -> (M -> M2) -> K.Mat(Some{s}, k, H2, M2)}(h, f, g)
+        K.Mat(mw, k, H, M) -> (H -> H2) -> (M -> M2) -> K.Mat(ms, k, H2, M2)}(h, f, g)
 
 # s is not the empty list
 def NotNil(s: Maybe<&2, K.Sh>) -> Data:
@@ -94,12 +94,12 @@ def more.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, r: L.MLe(mw, ms), -H: Data
   match mw ms:
     case None{} +ms0:
       Empty.absurd(K.More(ms0, H2, M2), h)
-    case Some{+w} None{}:
-      Empty.absurd(K.More(None{}, H2, M2), r)
+    case Some{_} None{}:
+      Empty.absurd(K.More(ms, H2, M2), r)
     case Some{+w} Some{+s}:
       {L.le.use(x => y => K.More(Some{x}, H, M) -> (NotNil(Some{y}) -> H -> H2) -> (M -> M2) -> K.More(Some{y}, H2, M2), w, s, r, a => e => o => a, k => a => e => o => a, a => e => o => a, k => a => e => o => a, a => e => o => a,
         a => e => o => o(a), a => e => o => right(H, M, M2, a, o), n => m => l => a => e => o => both(H, M, H2, M2, a, e(Unit{}), o), n => x => y => i => l => a => e => o => left(H, M, H2, a, e(Unit{})),
-        x => y => u => v => l => m => a => e => o => e(Unit{}, a)) : K.More(Some{w}, H, M) -> (NotNil(Some{s}) -> H -> H2) -> (M -> M2) -> K.More(Some{s}, H2, M2)}(h, f, g)
+        x => y => u => v => l => m => a => e => o => e(Unit{}, a)) : K.More(mw, H, M) -> (NotNil(ms) -> H -> H2) -> (M -> M2) -> K.More(ms, H2, M2)}(h, f, g)
 
 def less.le(n: Nat, m: Nat, h: W.Le(n, m)) -> W.Le(Ps.Nat.less(n), Ps.Nat.less(m)):
   match n m:
@@ -131,8 +131,8 @@ def open.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, r: L.MLe(mw, ms), -F: List
   match mw ms:
     case None{} +ms0:
       Empty.absurd(K.Open(ms0, G), h)
-    case Some{+w} None{}:
-      Empty.absurd(K.Open(None{}, G), r)
+    case Some{_} None{}:
+      Empty.absurd(K.Open(ms, G), r)
     case Some{+w} Some{+s}:
       +T = {K.Sh.term{} : K.Sh}
       +Z = {K.Sh.list{0n} : K.Sh}
@@ -141,7 +141,7 @@ def open.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, r: L.MLe(mw, ms), -F: List
         n => m => l => a => e => e([T, K.Sh.list{Ps.Nat.less(n)}], [T, K.Sh.list{Ps.Nat.less(m)}], (Unit{}, (less.le(n, m, l), Unit{})), a),
         n => x => y => i => l => a => e => e([T, K.Sh.list{Ps.Nat.less(n)}], [x, y], (any.term(x, i), (l, Unit{})), a),
         x => y => u => v => l => m => a => e => e([x, y], [u, v], (l, (m, Unit{})), a)) :
-        K.Open(Some{w}, F) -> (@+vs: List<&2, K.Sh> -> @+us: List<&2, K.Sh> -> @r: L.Les(vs, us) -> F(vs) -> G(us)) -> K.Open(Some{s}, G)}(h, f)
+        K.Open(mw, F) -> (@+vs: List<&2, K.Sh> -> @+us: List<&2, K.Sh> -> @r: L.Les(vs, us) -> F(vs) -> G(us)) -> K.Open(ms, G)}(h, f)
 
 def made.le(ma: Maybe<&2, K.Sh>, mb: Maybe<&2, K.Sh>, na: Maybe<&2, K.Sh>, nb: Maybe<&2, K.Sh>, +ra: L.MLe(ma, na), +rb: L.MLe(mb, nb), -F: K.Sh -> Data, -G: K.Sh -> Data, h: K.Made(ma, mb, F),
   f: @+w: K.Sh -> @+s: K.Sh -> @r: L.Le(w, s) -> F(w) -> G(s)) -> K.Made(na, nb, G):
@@ -150,13 +150,13 @@ def made.le(ma: Maybe<&2, K.Sh>, mb: Maybe<&2, K.Sh>, na: Maybe<&2, K.Sh>, nb: M
       Empty.absurd(K.Made(na0, nb0, G), h)
     case Some{_} None{} +na0 +nb0:
       Empty.absurd(K.Made(na0, nb0, G), h)
-    case Some{+x} Some{+y} None{} +nb0:
-      Empty.absurd(K.Made(None{}, nb0, G), ra)
-    case Some{+x} Some{+y} Some{+u} None{}:
-      Empty.absurd(K.Made(Some{u}, None{}, G), rb)
+    case Some{_} Some{_} None{} +nb0:
+      Empty.absurd(K.Made(na, nb0, G), ra)
+    case Some{_} Some{_} Some{_} None{}:
+      Empty.absurd(K.Made(na, nb, G), rb)
     case Some{+x} Some{+y} Some{+u} Some{+v}:
       (t, (l, a)) = h
-      (L.term.le(Some{x}, Some{u}, ra, t), (L.list.le(Some{y}, Some{v}, rb, l), f(K.Sh.con{x, y}, K.Sh.con{u, v}, (ra, rb), a)))
+      (L.term.le(ma, na, ra, t), (L.list.le(mb, nb, rb, l), f(K.Sh.con{x, y}, K.Sh.con{u, v}, (ra, rb), a)))
 
 # A list that has a value
 # -----------------------
@@ -188,10 +188,10 @@ def fill.le(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>, i: Nat, h: L.Les(ws, ss), g:
   match ws ss i:
     case Nil{} Nil{} _:
       Unit{}
-    case Nil{} Con{+s, +ss2} +j:
-      Empty.absurd(L.Les(Nil{}, K.Shs.fill(Con{s, ss2}, j)), h)
-    case Con{+w, +ws2} Nil{} +j:
-      Empty.absurd(L.Les(K.Shs.fill(Con{w, ws2}, j), Nil{}), h)
+    case Nil{} Con{_, _} +j:
+      Empty.absurd(L.Les(ws, K.Shs.fill(ss, j)), h)
+    case Con{_, _} Nil{} +j:
+      Empty.absurd(L.Les(K.Shs.fill(ws, j), ss), h)
     case Con{+w, _} Con{+s, _} 0n:
       (l, m) = h
       (fill.one(w, s, l, g), m)
@@ -239,8 +239,8 @@ def mono(c: Cd.Code, +kd: List<&2, Cd.Def>, +ws: List<&2, K.Sh>, +ss: List<&2, K
     case Cd.Code.apply{_, +f, +p}:
       (z, (t, u)) = k
       (z, (L.term.le(K.Atom.sh(f, kd, ws), K.Atom.sh(f, kd, ss), L.atom.le(f, kd, ws, ss, h), t), L.list.le(K.Atom.sh(p, kd, ws), K.Atom.sh(p, kd, ss), L.atom.le(p, kd, ws, ss, h), u)))
-    case Cd.Code.call{+j, Nil{}}:
-      Empty.absurd(K.Kd(Cd.Code.call{j, Nil{}}, kd, ss, g), k)
+    case Cd.Code.call{_, Nil{}}:
+      Empty.absurd(K.Kd(c, kd, ss, g), k)
     case Cd.Code.call{_, Con{+a, +as}}:
       (z, t) = k
       (z, L.terms.le(Con{a, as}, kd, ws, ss, h, t))

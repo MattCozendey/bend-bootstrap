@@ -76,7 +76,7 @@ def Held(+n: Nu.Nums, t: Nt.Cell) -> Data:
 
 def Sound(+n: Nu.Nums, w: Nt.Wd) -> Data:
   match w:
-    case Nt.Wd.ptr{t, _, _, uw1609}:
+    case Nt.Wd.ptr{t, _, _, _}:
       Held(n, t)
     case Nt.Wd.ctor{+k}:
       Nu.Used(n, k)
@@ -161,12 +161,12 @@ def own(+n: Nu.Nums, w: Nt.Wd, h: Ok(n, w)) -> Is(n, w, Hi(n, w), Lw(n, w)):
       (h, ({==}, {==}))
     case Nt.Wd.flat{_, _}:
       Unit{}
-    case Nt.Wd.raw{+bs}:
+    case Nt.Wd.raw{_}:
       (_, x) = h
-      K.ff(Is(n, Nt.Wd.raw{bs}, Hi(n, Nt.Wd.raw{bs}), Lw(n, Nt.Wd.raw{bs})), x)
-    case Nt.Wd.flat{+ws, +pg}:
+      K.ff(Is(n, w, Hi(n, w), Lw(n, w)), x)
+    case Nt.Wd.flat{_, _}:
       (_, x) = h
-      K.ff(Is(n, Nt.Wd.flat{ws, pg}, Hi(n, Nt.Wd.flat{ws, pg}), Lw(n, Nt.Wd.flat{ws, pg})), x)
+      K.ff(Is(n, w, Hi(n, w), Lw(n, w)), x)
     case Nt.Wd.arr{_, _, _, _}:
       (h, ({==}, {==}))
 
@@ -178,7 +178,7 @@ def fit.if(b: Bool, -w: Nt.Wd, -v: Nt.Wd, h: {Nt.Op.fit(b, w) == Some{v} : Maybe
     case True{}:
       {==}
     case False{}:
-      K.none.some(Nt.Wd, {False{} == True{} : Bool}, v, h)
+      K.none.some(Nt.Wd, {b == True{} : Bool}, v, h)
 
 # Labels
 # ------
@@ -206,13 +206,13 @@ def u32.refl(x: U32) -> {U32.is_eq(x, x) == True{} : Bool}:
 def lab.eq.of(b: Bool, c: Bool, +n: Nu.Nums, +j: Tb.Key(), +k: Tb.Key(), m: Nu.Made(n), uj: Nu.Used(n, j), uk: Nu.Used(n, k), +eb: {Sd.Name.is_eq(j, k) == b : Bool}, +ec: {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, k)) == c : Bool}) -> {c == b : Bool}:
   match b c:
     case True{} _:
-      %ec : {_ == True{} : Bool}
-      %Np.name.eq(j, k, eb) : {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, _)) == True{} : Bool}
+      %ec : {_ == b : Bool}
+      %Np.name.eq(j, k, eb) : {U32.is_eq(Nu.Lab(n, j), Nu.Lab(n, _)) == b : Bool}
       u32.refl(Nu.Lab(n, j))
     case False{} True{}:
-      %eb : {True{} == _ : Bool}
-      %Nu.apart(n, j, k, m, uj, uk, U321.u32.eq(Nu.Lab(n, j), Nu.Lab(n, k), ec)) : {True{} == Sd.Name.is_eq(j, _) : Bool}
-      Equal.sym(Bool, Sd.Name.is_eq(j, j), True{}, Np.name.refl(j))
+      %eb : {c == _ : Bool}
+      %Nu.apart(n, j, k, m, uj, uk, U321.u32.eq(Nu.Lab(n, j), Nu.Lab(n, k), ec)) : {c == Sd.Name.is_eq(j, _) : Bool}
+      Equal.sym(Bool, Sd.Name.is_eq(j, j), c, Np.name.refl(j))
     case False{} False{}:
       {==}
 

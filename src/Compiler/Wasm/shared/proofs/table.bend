@@ -117,9 +117,9 @@ def get.splice(n: Nat, k: Word(n), w: Word(n), +a: Ex.Wasm.Refs, +b: Ex.Wasm.Ref
     case 1n++p WCon{False{}, +t} WCon{False{}, +u}:
       Equal.trans(Sx.Wasm.Value, get.go(p, t, Ex.Wasm.Refs.splice.go(p, u, Ex.Wasm.Refs.lo(a), Ex.Wasm.Refs.lo(b))),
         Bool.pick(Sx.Wasm.Value, Cmp.is_lt(order(p, t, u)), get.go(p, t, Ex.Wasm.Refs.lo(a)), get.go(p, t, Ex.Wasm.Refs.lo(b))),
-        Bool.pick(Sx.Wasm.Value, Cmp.is_lt(order(p, t, u)), get.go(1n+p, WCon{False{}, t}, a), get.go(1n+p, WCon{False{}, t}, b)),
+        Bool.pick(Sx.Wasm.Value, Cmp.is_lt(order(p, t, u)), get.go(1n+p, k, a), get.go(1n+p, k, b)),
         get.splice(p, t, u, Ex.Wasm.Refs.lo(a), Ex.Wasm.Refs.lo(b)),
-        pick.eq(Cmp.is_lt(order(p, t, u)), get.go(p, t, Ex.Wasm.Refs.lo(a)), get.go(1n+p, WCon{False{}, t}, a), get.go(p, t, Ex.Wasm.Refs.lo(b)), get.go(1n+p, WCon{False{}, t}, b), get.lo(p, t, a), get.lo(p, t, b)))
+        pick.eq(Cmp.is_lt(order(p, t, u)), get.go(p, t, Ex.Wasm.Refs.lo(a)), get.go(1n+p, k, a), get.go(p, t, Ex.Wasm.Refs.lo(b)), get.go(1n+p, k, b), get.lo(p, t, a), get.lo(p, t, b)))
     case 1n++p WCon{False{}, +t} WCon{True{}, _}:
       get.lo(p, t, a)
     case 1n++p WCon{True{}, +t} WCon{False{}, _}:
@@ -127,9 +127,9 @@ def get.splice(n: Nat, k: Word(n), w: Word(n), +a: Ex.Wasm.Refs, +b: Ex.Wasm.Ref
     case 1n++p WCon{True{}, +t} WCon{True{}, +u}:
       Equal.trans(Sx.Wasm.Value, get.go(p, t, Ex.Wasm.Refs.splice.go(p, u, Ex.Wasm.Refs.hi(a), Ex.Wasm.Refs.hi(b))),
         Bool.pick(Sx.Wasm.Value, Cmp.is_lt(order(p, t, u)), get.go(p, t, Ex.Wasm.Refs.hi(a)), get.go(p, t, Ex.Wasm.Refs.hi(b))),
-        Bool.pick(Sx.Wasm.Value, Cmp.is_lt(order(p, t, u)), get.go(1n+p, WCon{True{}, t}, a), get.go(1n+p, WCon{True{}, t}, b)),
+        Bool.pick(Sx.Wasm.Value, Cmp.is_lt(order(p, t, u)), get.go(1n+p, k, a), get.go(1n+p, k, b)),
         get.splice(p, t, u, Ex.Wasm.Refs.hi(a), Ex.Wasm.Refs.hi(b)),
-        pick.eq(Cmp.is_lt(order(p, t, u)), get.go(p, t, Ex.Wasm.Refs.hi(a)), get.go(1n+p, WCon{True{}, t}, a), get.go(p, t, Ex.Wasm.Refs.hi(b)), get.go(1n+p, WCon{True{}, t}, b), get.hi(p, t, a), get.hi(p, t, b)))
+        pick.eq(Cmp.is_lt(order(p, t, u)), get.go(p, t, Ex.Wasm.Refs.hi(a)), get.go(1n+p, k, a), get.go(p, t, Ex.Wasm.Refs.hi(b)), get.go(1n+p, k, b), get.hi(p, t, a), get.hi(p, t, b)))
 
 # At a number
 # -----------

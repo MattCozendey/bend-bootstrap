@@ -69,7 +69,7 @@ def min.l(a: Nat, b: Nat) -> {Nat.is_le(Nat.min(a, b), a) == True{} : Bool}:
   match a b:
     case 0n _:
       {==}
-    case 1n+(+p) 0n:
+    case 1n+(_) 0n:
       {==}
     case 1n+p 1n+q:
       min.l(p, q)
@@ -285,11 +285,11 @@ def pay.large(b: Bool, +l: Nat, +m: Nat, +e: {Nat.is_lt(l, 1671n) == b : Bool}, 
 def pay(z: Cls, +l: Nat, +m: Nat, +t: U32, +w: Pi.Reg, h: Ok(Go(z, m, t, w)), g: {Nat.is_le(l, m) == True{} : Bool}) -> {Nat.is_le(Nat.add(1n+In.Dx(l), Gain(z, l, m)), Nat.add(1n+Cls.r(z), Gain(z, 1n+l, m))) == True{} : Bool}:
   match z:
     case Cls.small{}:
-      L.le([In.Dx(l)], [L.F{L.V{0n}, L.C{1n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{2n}, L.C{0n}}, (dx.le(Cls.small{}, l, m, t, w, h, g), {==}))
+      L.le([In.Dx(l)], [L.F{L.V{0n}, L.C{1n}}], L.P{L.P{L.C{1n}, L.V{0n}}, L.C{0n}}, L.P{L.C{2n}, L.C{0n}}, (dx.le(z, l, m, t, w, h, g), {==}))
     case Cls.mid{}:
-      pay.mid(Nat.is_lt(l, 127n), l, m, {==}, dx.le(Cls.mid{}, l, m, t, w, h, g))
+      pay.mid(Nat.is_lt(l, 127n), l, m, {==}, dx.le(z, l, m, t, w, h, g))
     case Cls.large{}:
-      pay.large(Nat.is_lt(l, 1671n), l, m, {==}, dx.le(Cls.large{}, l, m, t, w, h, g))
+      pay.large(Nat.is_lt(l, 1671n), l, m, {==}, dx.le(z, l, m, t, w, h, g))
 
 # what two ways give back, and the end of a code
 def gain.split(+z: Cls, +l: Nat, +a: Nat, +b: Nat) -> {Nat.is_le(Gain(z, l, Nat.max(a, b)), Nat.add(Gain(z, l, a), Gain(z, l, b))) == True{} : Bool}:

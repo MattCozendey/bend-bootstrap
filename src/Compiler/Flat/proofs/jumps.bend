@@ -178,8 +178,8 @@ def up(f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, -sg: Sigs(), -ns: Infos(), h:
       h
     case Nt.Fn.def{Nt.Side.tree{}, +k, 1n+(+u)}:
       K.ff(G.Ok(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{Nt.Side.tree{}, k, 1n+u}), n)), h)
-    case Nt.Fn.def{Nt.Side.value{}, +k, +u}:
-      K.ff(G.Ok(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.def{Nt.Side.value{}, k, u}), n)), h)
+    case Nt.Fn.def{Nt.Side.value{}, _, _}:
+      K.ff(G.Ok(Fs.Block.takes(Fl.Block.find(cs, f), n)), h)
     case Nt.Fn.rt{+u}:
       up.rt(u, n, cs, sg, ns, h)
 
@@ -226,16 +226,16 @@ def code.known(c: Fl.Code, +js: List<&2, Pl.Jump>, +cs: List<&2, Fl.Block>, +sg:
       (i, h3) = h2
       (j, k) = h3
       code.known(x, Pl.Code.jumps(o, Pl.Code.jumps(y, js)), cs, sg, ns, i, code.known(o, Pl.Code.jumps(y, js), cs, sg, ns, j, code.known(y, js, cs, sg, ns, k, g)))
-    case Fl.Code.num{+t, +a, +x, +y}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.num{t, a, x, y}, js), cs, sg, ns)), h)
-    case Fl.Code.test{+r, +a, +b, +x, +y}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.test{r, a, b, x, y}, js), cs, sg, ns)), h)
-    case Fl.Code.len{+za, +zx, +zy}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.len{za, zx, zy}, js), cs, sg, ns)), h)
-    case Fl.Code.at{+za, +zv, +zi, +zx, +zy}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.at{za, zv, zi, zx, zy}, js), cs, sg, ns)), h)
-    case Fl.Code.put{+za, +zv, +zi, +zw, +zx, +zy}:
-      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(Fl.Code.put{za, zv, zi, zw, zx, zy}, js), cs, sg, ns)), h)
+    case Fl.Code.num{_, _, _, _}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+    case Fl.Code.test{_, _, _, _, _}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+    case Fl.Code.len{_, _, _}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+    case Fl.Code.at{_, _, _, _, _}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
+    case Fl.Code.put{_, _, _, _, _, _}:
+      K.ff(G.Ok(Pl.Jumps.are_known(Pl.Code.jumps(c, js), cs, sg, ns)), h)
     case Fl.Code.jump{+f, +as}:
       (_, k) = h
       +n = List.length(&2, Fl.Atom, as)
@@ -269,7 +269,7 @@ def blocks.known(bs: List<&2, Fl.Block>, +cs: List<&2, Fl.Block>, +sg: Sigs(), +
 def self.known(g: Nv.Sig, -sg: Sigs(), +k: List<&2, Word(8n)>, -v: Bk.Term, +e: {Nm.Trie.get(Nv.Sig, k, sg) == Some{g} : Maybe<&2, Nv.Sig>}) -> S.Self(Nv.Def.code.of(g, sg, k, v), G.Sigs{False{}, sg}):
   match g:
     case Nv.Sig.fun{+n}:
-      %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.fun{n}}, e) : G.Ok(Pl.Sig.is_fun(_))
+      %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{g}, e) : G.Ok(Pl.Sig.is_fun(_))
       {==}
     case Nv.Sig.run{}:
       {==}
@@ -292,13 +292,13 @@ def last.known(takes: Bool, n: Maybe<&2, Nat>, +s: Nt.Side, +sg: Sigs(), +ns: In
   match takes n:
     case True{} Some{1n+(+m)}:
       +i = Nat.min(1n+m, Nv.Sig.limit())
-      last.fun(s, Fc.Def.args(True{}, v), i, sg, ns, k, v, self.known(Nv.Sig.fun{i}, sg, k, v, e), h)
+      last.fun(s, Fc.Def.args(takes, v), i, sg, ns, k, v, self.known(Nv.Sig.fun{i}, sg, k, v, e), h)
     case True{} Some{0n}:
-      last.fun(s, Fc.Def.args(True{}, v), 1n, sg, ns, k, v, self.known(Nv.Sig.fun{1n}, sg, k, v, e), h)
+      last.fun(s, Fc.Def.args(takes, v), 1n, sg, ns, k, v, self.known(Nv.Sig.fun{1n}, sg, k, v, e), h)
     case True{} None{}:
-      last.fun(s, Fc.Def.args(True{}, v), 1n, sg, ns, k, v, self.known(Nv.Sig.fun{1n}, sg, k, v, e), h)
+      last.fun(s, Fc.Def.args(takes, v), 1n, sg, ns, k, v, self.known(Nv.Sig.fun{1n}, sg, k, v, e), h)
     case False{} _:
-      S.last.run(s, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v), G.Sigs{False{}, sg}, ns)
+      S.last.run(s, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v), G.Sigs{takes, sg}, ns)
 
 def Sp.jumps(s, sg, ns, d, own, args):
   match d:
@@ -306,6 +306,6 @@ def Sp.jumps(s, sg, ns, d, own, args):
       +takes = Nv.Term.is_fun(v)
       +n = Nv.Term.arity(v)
       +g = Nv.Sig.of(takes, n)
-      +e = Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Bk.Def{k, T, v, x}])), Some{g}, own, Np.get.same(Nv.Sig, k, Some{g}, Nm.Trie.empty{}))
-      +bs = Pl.Plain.blocks(s, sg, ns, Bk.Def{k, T, v, x})
+      +e = Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([d])), Some{g}, own, Np.get.same(Nv.Sig, k, Some{g}, Nm.Trie.empty{}))
+      +bs = Pl.Plain.blocks(s, sg, ns, d)
       blocks.known(bs, bs, sg, ns, S.side.good(s, Nv.Def.code.of(g, sg, k, v), Fc.Def.args(takes, v), G.Sigs{False{}, sg}, ns, C.def.of(False{}, g, sg, k, v), self.known(g, sg, k, v, e), S.args.few(takes, v), last.known(takes, n, s, sg, ns, k, v, e, args)))

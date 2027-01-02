@@ -165,8 +165,8 @@ def far_s(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.
 def weak_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M,
   dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -x: S.Weak, p: St.WeakOk<N, ds, w, g, m, x>) -> St.WeakOk<N2, ds2, w, g, m2, x>:
   match p:
-    case St.WeakOk.old{h, t, r, e, lt}:
-      St.WeakOk.old{h, t, r, e, lt}
+    case St.WeakOk.old{_, _, _, _, _}:
+      p
     case St.WeakOk.now{+t, +r, e, T, R, pt, pr, _, tr}:
       St.WeakOk.now{t, r, e, T, R, Link.ic(N, ds, N2, ds2, l, w, t, T, pt), Link.ic(N, ds, N2, ds2, l, w, r, R, pr), St.May.dead{dz}, tr}
 
@@ -181,10 +181,10 @@ def weaks_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2
 def same_dead(-N: Mg.Names, -ds: List<&2, Bk.Def>, -N2: Mg.Names, -ds2: List<&2, Bk.Def>, +l: Link<N, ds, N2, ds2>, -w: Mg.Rows, -g: U32, -m: St.M, -m2: St.M,
   dz: {U32.is_zero(St.M.left(m2)) == True{} : Bool}, -x: S.Same, p: St.SameOk<N, ds, w, g, m, x>) -> St.SameOk<N2, ds2, w, g, m2, x>:
   match p:
-    case St.SameOk.old{h, a, b, r, e, lt}:
-      St.SameOk.old{h, a, b, r, e, lt}
-    case St.SameOk.no{h, a, b, e}:
-      St.SameOk.no{h, a, b, e}
+    case St.SameOk.old{_, _, _, _, _, _}:
+      p
+    case St.SameOk.no{_, _, _, _}:
+      p
     case St.SameOk.now{+a, +b, r, e, A, B, pa, pb, _}:
       St.SameOk.now{a, b, r, e, A, B, Link.ic(N, ds, N2, ds2, l, w, a, A, pa), Link.ic(N, ds, N2, ds2, l, w, b, B, pb), St.May.dead{dz}}
 
@@ -210,7 +210,7 @@ def across_check(
   so: {Bool.and(St.Shut(N2), open) == False{} : Bool}, fs: I.FactsAt<ds2, open, wera>, +es: {U32.is_lt(g, 4294967280) == True{} : Bool}
 ) -> I.Begun<St.Ctx{True{}, N2, ds2, w0, d0}, defs, open, St.st(St.M{rows, heads, S.Mask.small(), weak, mark, T.Next(g), 2147483648, left, St.World{book, bm, defs, same, seen, log, 0, U32.inc(turn), mark, wtop, wera, open}})>:
   match ok da:
-    case St.Ok{_, +x0, +d, St.Room{+le, +de2}, fr2, St.Rows.Held{+u, +eu, +rk}, en, ro, hs, St.Weaks{+wx, +wy, we, wsx, wsy, wnear, wfar}, nw, gb, mk, St.Based.check{e, +fr, +et, +tm, +b0, +ob, _, _, _, _, _}, St.WorldOk{+hb, _, _, _, _, _, St.Sames{+sx, +sy, se, ssx, ssy, snear, sfar, _}, _}} DefsAt{+dn, +fd, +fn, +ln, +de}:
+    case St.Ok{_, +x0, +d, St.Room{+le, +de2}, fr2, St.Rows.Held{+u, +eu, +rk}, _, _, hs, St.Weaks{+wx, +wy, we, wsx, wsy, wnear, wfar}, _, _, _, St.Based.check{_, +fr, +et, +tm, +b0, +ob, _, _, _, _, _}, St.WorldOk{+hb, _, _, _, _, _, St.Sames{+sx, +sy, se, ssx, ssy, snear, sfar, _}, _}} DefsAt{+dn, +fd, +fn, +ln, +de}:
       +g2 = T.Next(g)
       +lt = T.next_more(g, es)
       +M0 = U32.to_nat(mark)

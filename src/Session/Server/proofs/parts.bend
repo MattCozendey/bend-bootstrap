@@ -80,7 +80,7 @@ def cut.host(ps: Patches(), room: Nat, +r: Patches(), +c: Pieces()) -> {Cut.host
   match ps room:
     case Nil{} _:
       {==}
-    case Con{+p, +rest} 0n:
+    case Con{_, _} 0n:
       {==}
     case Con{+p, +rest} 1n++m:
       cut.host(rest, Nat.sub(1n+m, Lk.Patch.room(p)), Con{p, r}, c)
@@ -119,15 +119,15 @@ def patch.put(p: Lk.Patch, +r: Sp.Bytes(), h: Sized(p)) -> {Lk.Patch.put(p, r) =
       +g = {h : Cd.Sized(b)}
       +z = {Equal.trans(Nat, Lk.Body.room(b), Ob.Body.room(b), List.length(&2, Word(8n), c), B.body.room(b), Equal.sym(Nat, List.length(&2, Word(8n), c), Ob.Body.room(b),
         Equal.trans(Nat, List.length(&2, Word(8n), c), Nat.add(Ob.Body.room(b), 0n), Ob.Body.room(b), Cd.body.room(b, t, Nil{}, g), K.add.zero(Ob.Body.room(b))))) : {Lk.Body.room(b) == List.length(&2, Word(8n), c) : Nat}}
-      %z : {Lk.Patch.put(Lk.Patch.fn{i, b, t}, r) == By.Put(70, Lk.Put.number(i, Lk.Put.number(U32.from_nat(_), List.append(&2, Word(8n), c, r)))) : Sp.Bytes()}
-      %Cd.body.app(b, t, r, g) : {Lk.Patch.put(Lk.Patch.fn{i, b, t}, r) == By.Put(70, Lk.Put.number(i, Lk.Put.number(U32.from_nat(Lk.Body.room(b)), _))) : Sp.Bytes()}
+      %z : {Lk.Patch.put(p, r) == By.Put(70, Lk.Put.number(i, Lk.Put.number(U32.from_nat(_), List.append(&2, Word(8n), c, r)))) : Sp.Bytes()}
+      %Cd.body.app(b, t, r, g) : {Lk.Patch.put(p, r) == By.Put(70, Lk.Put.number(i, Lk.Put.number(U32.from_nat(Lk.Body.room(b)), _))) : Sp.Bytes()}
       {==}
     case Lk.Patch.count{_, _}:
       {==}
     case Lk.Patch.start{_, _, _}:
       {==}
     case Lk.Patch.table{+n, +a, +es}:
-      K.heads.eq(Word(8n), Lk.Patch.put(Lk.Patch.table{n, a, es}, r), Lk.Pieces.put(Lk.Patch.pieces(Lk.Patch.table{n, a, es}), r), {==})
+      K.heads.eq(Word(8n), Lk.Patch.put(p, r), Lk.Pieces.put(Lk.Patch.pieces(p), r), {==})
     case Lk.Patch.code{_, _}:
       {==}
     case Lk.Patch.names{_, _}:
@@ -204,7 +204,7 @@ def piece.len.is(+k: U32, +i: U32, +bs: Sp.Bytes(), +r: Sp.Bytes()) -> {Len(Lk.P
 def piece.len(p: Lk.Piece, +r: Sp.Bytes()) -> K.P2(Yes(Nat.is_le(Len(Piece.bytes(p)), Len(Lk.Piece.put(p, r)))), Yes(Nat.is_le(1n+Len(r), Len(Lk.Piece.put(p, r))))):
   match p:
     case Lk.Piece{+k, +i, +bs}:
-      +e = {Equal.sym(Nat, Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)), Nat.add(9n, Nat.add(Len(bs), Len(r))), piece.len.is(k, i, bs, r)) : {Nat.add(9n, Nat.add(Len(bs), Len(r))) == Len(Lk.Piece.put(Lk.Piece{k, i, bs}, r)) : Nat}}
+      +e = {Equal.sym(Nat, Len(Lk.Piece.put(p, r)), Nat.add(9n, Nat.add(Len(bs), Len(r))), piece.len.is(k, i, bs, r)) : {Nat.add(9n, Nat.add(Len(bs), Len(r))) == Len(Lk.Piece.put(p, r)) : Nat}}
       ((%e : Yes(Nat.is_le(Len(bs), _)); le.more(9n, Len(bs), Nat.add(Len(bs), Len(r)), K.le.add(Len(bs), Len(r)))),
        (%e : Yes(Nat.is_le(1n+Len(r), _)); le.more(8n, Len(r), Nat.add(Len(bs), Len(r)), le.more(Len(bs), Len(r), Len(r), K.le.refl(Len(r))))))
 

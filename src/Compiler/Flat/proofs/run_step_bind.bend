@@ -162,37 +162,37 @@ def Pap(-E: D.Env, -k: List<&2, Word(8n)>, -q0: Bool) -> Data:
 def pap.holds(+k: List<&2, Word(8n)>, +q0: Bool, xs: Cd.Val, h: R.True(D.Val.is_long(1n, xs))) -> {D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}:
   match xs:
     case Cd.Val.con{+a, +b}:
-      %Equal.sym(Bool, Nat.is_le(Sp.Cell.words(D.Held.size(Cd.Val.con{Cd.Val.con{a, b}, Cd.Val.nil{}})), Sp.Val.words(Cd.Val.pap{k, q0, Cd.Val.con{a, b}}, False{})), True{}, Tn.pap.cell(k, q0, Cd.Val.con{a, b})) :
-        {D.Maybe.when(_, u => Some{Cd.Val.pap{k, q0, Cd.Val.con{a, b}}}) == Some{Cd.Val.pap{k, q0, Cd.Val.con{a, b}}} : Maybe<&2, Cd.Val>}
+      %Equal.sym(Bool, Nat.is_le(Sp.Cell.words(D.Held.size(Cd.Val.con{xs, Cd.Val.nil{}})), Sp.Val.words(Cd.Val.pap{k, q0, xs}, False{})), True{}, Tn.pap.cell(k, q0, xs)) :
+        {D.Maybe.when(_, u => Some{Cd.Val.pap{k, q0, xs}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}
       {==}
-    case Cd.Val.lab{+j}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.lab{j}}}, Cd.Val.con{Cd.Val.lab{j}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.lab{j}}} : Maybe<&2, Cd.Val>}, h)
+    case Cd.Val.lab{_}:
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
     case Cd.Val.rfl{}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.rfl{}}}, Cd.Val.con{Cd.Val.rfl{}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.rfl{}}} : Maybe<&2, Cd.Val>}, h)
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
     case Cd.Val.opq{}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.opq{}}}, Cd.Val.con{Cd.Val.opq{}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.opq{}}} : Maybe<&2, Cd.Val>}, h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.tup{q, a, b}}}, Cd.Val.con{Cd.Val.tup{q, a, b}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.tup{q, a, b}}} : Maybe<&2, Cd.Val>}, h)
-    case Cd.Val.fun{+d, +c, +ws}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.fun{d, c, ws}}}, Cd.Val.con{Cd.Val.fun{d, c, ws}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.fun{d, c, ws}}} : Maybe<&2, Cd.Val>}, h)
-    case Cd.Val.exp{+c, +ws}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.exp{c, ws}}}, Cd.Val.con{Cd.Val.exp{c, ws}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.exp{c, ws}}} : Maybe<&2, Cd.Val>}, h)
-    case Cd.Val.pap{+j, +d, +ws}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.pap{j, d, ws}}}, Cd.Val.con{Cd.Val.pap{j, d, ws}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.pap{j, d, ws}}} : Maybe<&2, Cd.Val>}, h)
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
+    case Cd.Val.tup{_, _, _}:
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
+    case Cd.Val.fun{_, _, _}:
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
+    case Cd.Val.exp{_, _}:
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
+    case Cd.Val.pap{_, _, _}:
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
     case Cd.Val.nil{}:
-      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, Cd.Val.nil{}}}, Cd.Val.con{Cd.Val.nil{}, Cd.Val.nil{}}) == Some{Cd.Val.pap{k, q0, Cd.Val.nil{}}} : Maybe<&2, Cd.Val>}, h)
+      Tk.ff({D.Holds.den(Some{Cd.Val.pap{k, q0, xs}}, Cd.Val.con{xs, xs}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}, h)
 
 def pap.at(+k: List<&2, Word(8n)>, q0: Bool, +kd: List<&2, Cd.Def>, +v: Fl.Val, +xs: Cd.Val, +h: R.True(D.Val.is_long(1n, xs))) ->
   {D.Fun.den(Some{D.Tree.fun(k, q0)}, kd, D.Fit.of{False{}, [1n]}, Fl.Val.con{v, Fl.Val.nil{}}, Some{Cd.Val.con{xs, Cd.Val.nil{}}}) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}:
   match q0:
     case True{}:
-      %Equal.sym(Bool, D.Val.is_long(1n, xs), True{}, h) : {D.Maybe.when(Bool.and(Bool.and(_, True{}), Bool.and(D.Body.takes(Dr.Body.pap{k, True{}, Dr.Sym.nam{1n}}, True{}), D.Tab.fits(True{}, Dr.Tab.args(2n), Fl.Val.con{Fl.Val.nil{}, Fl.Val.con{v, Fl.Val.nil{}}}))),
-        u => D.Holds.den(D.Fun.den.body(Dr.Body.pap{k, True{}, Dr.Sym.nam{1n}}, kd, D.Tab.eval(kd, Dr.Tab.args(2n), Con{None{}, D.Rho.of(Cd.Val.con{xs, Cd.Val.nil{}})}), True{}), Cd.Val.con{xs, Cd.Val.nil{}})) == Some{Cd.Val.pap{k, True{}, xs}} : Maybe<&2, Cd.Val>}
-      pap.holds(k, True{}, xs, h)
+      %Equal.sym(Bool, D.Val.is_long(1n, xs), q0, h) : {D.Maybe.when(Bool.and(Bool.and(_, q0), Bool.and(D.Body.takes(Dr.Body.pap{k, q0, Dr.Sym.nam{1n}}, q0), D.Tab.fits(q0, Dr.Tab.args(2n), Fl.Val.con{Fl.Val.nil{}, Fl.Val.con{v, Fl.Val.nil{}}}))),
+        u => D.Holds.den(D.Fun.den.body(Dr.Body.pap{k, q0, Dr.Sym.nam{1n}}, kd, D.Tab.eval(kd, Dr.Tab.args(2n), Con{None{}, D.Rho.of(Cd.Val.con{xs, Cd.Val.nil{}})}), q0), Cd.Val.con{xs, Cd.Val.nil{}})) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}
+      pap.holds(k, q0, xs, h)
     case False{}:
-      %Equal.sym(Bool, D.Val.is_long(1n, xs), True{}, h) : {D.Maybe.when(Bool.and(Bool.and(_, True{}), Bool.and(D.Body.takes(Dr.Body.pap{k, False{}, Dr.Sym.nam{1n}}, False{}), D.Tab.fits(True{}, Dr.Tab.args(2n), Fl.Val.con{Fl.Val.nil{}, Fl.Val.con{v, Fl.Val.nil{}}}))),
-        u => D.Holds.den(D.Fun.den.body(Dr.Body.pap{k, False{}, Dr.Sym.nam{1n}}, kd, D.Tab.eval(kd, Dr.Tab.args(2n), Con{None{}, D.Rho.of(Cd.Val.con{xs, Cd.Val.nil{}})}), False{}), Cd.Val.con{xs, Cd.Val.nil{}})) == Some{Cd.Val.pap{k, False{}, xs}} : Maybe<&2, Cd.Val>}
-      pap.holds(k, False{}, xs, h)
+      %Equal.sym(Bool, D.Val.is_long(1n, xs), True{}, h) : {D.Maybe.when(Bool.and(Bool.and(_, True{}), Bool.and(D.Body.takes(Dr.Body.pap{k, q0, Dr.Sym.nam{1n}}, q0), D.Tab.fits(True{}, Dr.Tab.args(2n), Fl.Val.con{Fl.Val.nil{}, Fl.Val.con{v, Fl.Val.nil{}}}))),
+        u => D.Holds.den(D.Fun.den.body(Dr.Body.pap{k, q0, Dr.Sym.nam{1n}}, kd, D.Tab.eval(kd, Dr.Tab.args(2n), Con{None{}, D.Rho.of(Cd.Val.con{xs, Cd.Val.nil{}})}), q0), Cd.Val.con{xs, Cd.Val.nil{}})) == Some{Cd.Val.pap{k, q0, xs}} : Maybe<&2, Cd.Val>}
+      pap.holds(k, q0, xs, h)
 
 def pap.den(+E: D.Env, +k: List<&2, Word(8n)>, +q0: Bool, +v: Fl.Val, +xs: Cd.Val, o: Pap(E, k, q0), d: R.Is(D.Val.den(E, v), xs), h: R.True(D.Val.is_long(1n, xs))) -> R.Is(D.Val.den(E, Fl.Val.fun{Fa.Fn.pap(k, q0), Fl.Val.con{v, Fl.Val.nil{}}}), Cd.Val.pap{k, q0, xs}):
   match o:

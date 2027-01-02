@@ -41,9 +41,9 @@ def size.rev(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val) -> {size(List.rever
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      %Equal.sym(List<&2, Fl.Atom>, List.reverse(&2, Fl.Atom, Con{a, rest}), List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, rest), [a]), P.rev.con(a, rest)) : {size(_, E, env) == size(Con{a, rest}, E, env) : Nat}
-      %Equal.sym(Nat, size(List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, rest), [a]), E, env), Nat.add(size(List.reverse(&2, Fl.Atom, rest), E, env), size([a], E, env)), size.append(List.reverse(&2, Fl.Atom, rest), [a], E, env)) : {_ == size(Con{a, rest}, E, env) : Nat}
-      %Equal.sym(Nat, size(List.reverse(&2, Fl.Atom, rest), E, env), size(rest, E, env), size.rev(rest, E, env)) : {Nat.add(_, size([a], E, env)) == size(Con{a, rest}, E, env) : Nat}
+      %Equal.sym(List<&2, Fl.Atom>, List.reverse(&2, Fl.Atom, as), List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, rest), [a]), P.rev.con(a, rest)) : {size(_, E, env) == size(as, E, env) : Nat}
+      %Equal.sym(Nat, size(List.append(&2, Fl.Atom, List.reverse(&2, Fl.Atom, rest), [a]), E, env), Nat.add(size(List.reverse(&2, Fl.Atom, rest), E, env), size([a], E, env)), size.append(List.reverse(&2, Fl.Atom, rest), [a], E, env)) : {_ == size(as, E, env) : Nat}
+      %Equal.sym(Nat, size(List.reverse(&2, Fl.Atom, rest), E, env), size(rest, E, env), size.rev(rest, E, env)) : {Nat.add(_, size([a], E, env)) == size(as, E, env) : Nat}
       %Equal.sym(Nat, Nat.add(one(a, E, env), 0n), one(a, E, env), W.add.zero(one(a, E, env))) : {Nat.add(size(rest, E, env), _) == Nat.add(one(a, E, env), size(rest, E, env)) : Nat}
       W.add.comm(size(rest, E, env), one(a, E, env))
 
@@ -54,11 +54,11 @@ def size.are(as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, -us: Fl.Val, +ys: C
       %K.some.inj(Cd.Val, Cd.Val.nil{}, ys, (%Equal.sym(Fl.Val, Fl.Val.nil{}, us, K.some.inj(Fl.Val, Fl.Val.nil{}, us, h)) : R.Is(D.Val.den(E, _), ys); d)) : {D.Held.size(_) == 0n : Nat}
       {==}
     case Con{+a, +rest}:
-      {P.cons.use(Fl.Atom.val(env, a), Fl.Atom.vals(env, rest), us0 => R.Is(D.Val.den(E, us0), ys) -> {D.Held.size(ys) == size(Con{a, rest}, E, env) : Nat}, us, h,
-        u => us1 => i => j => d2 => N.cons.use(D.Val.den(E, u), D.Val.den(E, us1), z => {D.Held.size(z) == size(Con{a, rest}, E, env) : Nat}, ys, d2,
+      {P.cons.use(Fl.Atom.val(env, a), Fl.Atom.vals(env, rest), us0 => R.Is(D.Val.den(E, us0), ys) -> {D.Held.size(ys) == size(as, E, env) : Nat}, us, h,
+        u => us1 => i => j => d2 => N.cons.use(D.Val.den(E, u), D.Val.den(E, us1), z => {D.Held.size(z) == size(as, E, env) : Nat}, ys, d2,
           y => ys1 => k => l => (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, i) : {1n+Nat.add(W.own(y), D.Held.size(ys1)) == 1n+Nat.add(D.Maybe.words(D.Vals.den(_, E), False{}), size(rest, E, env)) : Nat};
             (%Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, u), Some{y}, k) : {1n+Nat.add(W.own(y), D.Held.size(ys1)) == 1n+Nat.add(D.Maybe.words(_, False{}), size(rest, E, env)) : Nat};
-              Equal.cong(Nat, Nat, n => 1n+Nat.add(W.own(y), n), D.Held.size(ys1), size(rest, E, env), size.are(rest, E, env, us1, ys1, j, l)))))) : R.Is(D.Val.den(E, us), ys) -> {D.Held.size(ys) == size(Con{a, rest}, E, env) : Nat}}(d)
+              Equal.cong(Nat, Nat, n => 1n+Nat.add(W.own(y), n), D.Held.size(ys1), size(rest, E, env), size.are(rest, E, env, us1, ys1, j, l)))))) : R.Is(D.Val.den(E, us), ys) -> {D.Held.size(ys) == size(as, E, env) : Nat}}(d)
 
 # Among
 # -----
@@ -67,12 +67,12 @@ def loc.eq(a: Fl.Atom, b: Fl.Atom, h: R.True(Dr.Loc.is_eq(a, b))) -> {a == b : F
   match a b:
     case Fl.Atom.loc{+i} Fl.Atom.loc{+j}:
       Equal.cong(Nat, Fl.Atom, n => Fl.Atom.loc{n}, i, j, P.nat.eq(i, j, h))
-    case Fl.Atom.loc{i} Fl.Atom.imm{v}:
-      K.ff({Fl.Atom.loc{i} == Fl.Atom.imm{v} : Fl.Atom}, h)
-    case Fl.Atom.imm{v} Fl.Atom.loc{i}:
-      K.ff({Fl.Atom.imm{v} == Fl.Atom.loc{i} : Fl.Atom}, h)
-    case Fl.Atom.imm{v} Fl.Atom.imm{u}:
-      K.ff({Fl.Atom.imm{v} == Fl.Atom.imm{u} : Fl.Atom}, h)
+    case Fl.Atom.loc{_} Fl.Atom.imm{_}:
+      K.ff({a == b : Fl.Atom}, h)
+    case Fl.Atom.imm{_} Fl.Atom.loc{_}:
+      K.ff({a == b : Fl.Atom}, h)
+    case Fl.Atom.imm{_} Fl.Atom.imm{_}:
+      K.ff({a == b : Fl.Atom}, h)
 
 # cs is bs without the atom a
 def Less(-a: Fl.Atom, -bs: List<&2, Fl.Atom>, -cs: List<&2, Fl.Atom>, -E: D.Env, -env: Fl.Val) -> Data:
@@ -101,7 +101,7 @@ def less.if(hit: Bool, +a: Fl.Atom, +b: Fl.Atom, +bs: List<&2, Fl.Atom>, m: Mayb
 def less.size(bs: List<&2, Fl.Atom>, +a: Fl.Atom, +cs: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Val, h: {Dr.Atoms.less(bs, a) == Some{cs} : Maybe<&2, List<&2, Fl.Atom>>}) -> Less(a, bs, cs, E, env):
   match bs:
     case Nil{}:
-      K.none.some(List<&2, Fl.Atom>, Less(a, Nil{}, cs, E, env), cs, h)
+      K.none.some(List<&2, Fl.Atom>, Less(a, bs, cs, E, env), cs, h)
     case Con{+b, +rest}:
       less.if(Dr.Loc.is_eq(a, b), a, b, rest, Dr.Atoms.less(rest, a), cs, E, env, h, i => loc.eq(a, b, i), ds => i => less.size(rest, a, ds, E, env, i))
 
@@ -117,8 +117,8 @@ def within.size(as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Atom>, +E: D.Env, +env: 
     case Nil{}:
       W.le.zero(size(bs, E, env))
     case Con{+a, +rest}:
-      within.if(Dr.Atoms.less(bs, a), cs => Dr.Atoms.within(rest, cs), W.Le(size(Con{a, rest}, E, env), size(bs, E, env)), h,
-        cs => i => j => (%Equal.sym(Nat, size(bs, E, env), Nat.add(one(a, E, env), size(cs, E, env)), less.size(bs, a, cs, E, env, i)) : W.Le(size(Con{a, rest}, E, env), _);
+      within.if(Dr.Atoms.less(bs, a), cs => Dr.Atoms.within(rest, cs), W.Le(size(as, E, env), size(bs, E, env)), h,
+        cs => i => j => (%Equal.sym(Nat, size(bs, E, env), Nat.add(one(a, E, env), size(cs, E, env)), less.size(bs, a, cs, E, env, i)) : W.Le(size(as, E, env), _);
           W.le.add(one(a, E, env), one(a, E, env), size(rest, E, env), size(cs, E, env), W.le.refl(one(a, E, env)), within.size(rest, cs, E, env, j))))
 
 # The first ones

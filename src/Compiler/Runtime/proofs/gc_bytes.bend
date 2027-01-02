@@ -175,7 +175,7 @@ def alloc.store(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat
     Nt.Ins.run(1n+p, Code.staled(y), Ls(b, [Nt.Wd.adr{at}]), Hp.State.of(Nt.Mem.put([Sp.Regs.next(r1)], m, at), r1, h), fs) : Nt.Res}:
   match r1:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next}:
-      +r0 = {Sp.Regs{hp, lim, from, to, top, full, en, next} : Sp.Regs}
+      +r0 = {r1 : Sp.Regs}
       +ls = Ls(b, [Nt.Wd.adr{at}])
       +t = Hp.State.of(Nt.Wds.set(m, at, next), r0, h)
       D.adr.to(Some{at}, at, a => Nt.Res.word(Some{next}, w => Nt.Res.state(Nt.State.store(Hp.State.of(m, r0, h), a, w), s2 => Nt.Ins.run(1n+p, Code.staled(y), ls, s2, fs))), Nt.Ins.run(1n+p, Code.staled(y), ls, t, fs), {==},
@@ -340,7 +340,7 @@ def last.run(+p: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +b: Nat, +at: Nat, +
       +f = Sp.Wd.place(from)
       +u = Listed(b, f, top)
       +ue = listed.le(Nat.add(b, b), Nat.sub(top, f), end, be, K.le.trans(Nat.sub(top, f), top, end, Sl.sub.le(top, f, ft), te))
-      +r0 = {Sp.Regs{hp, lim, from, too, top, full, en, next} : Sp.Regs}
+      +r0 = {r : Sp.Regs}
       +w = Nt.Mem.get(m, to)
       +wb = Nt.Byte.words(b)
       +o = Rt.Layout.old(y)

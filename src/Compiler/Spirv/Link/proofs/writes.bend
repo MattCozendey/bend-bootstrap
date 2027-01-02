@@ -136,8 +136,8 @@ def lt.fits.step(b: Bool, +p: Nat, +n: Nat, h1: L.Le(1n+n, Nat.double(Q.times2(p
       +h2 : L.Le(1n+Nat.double(Q.half(n)), Nat.double(Q.times2(p, 1n))) =
         L.le([Nat.double(Q.half(n)), Nat.double(Q.times2(p, 1n))], [L.F{L.P{L.C{2n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, ((%eh0 : L.Le(1n+_, Nat.double(Q.times2(p, 1n))); h1), {==}))
       +le = le.half(Q.half(n), Q.times2(p, 1n), h2)
-      %Equal.sym(Nat, n, 1n+Nat.double(Q.half(n)), eh0) : {N.fits(1n+p, _) == True{} : Bool}
-      Q.fits.bit(True{}, Q.half(n), p, rec(Q.half(n))(le))
+      %Equal.sym(Nat, n, 1n+Nat.double(Q.half(n)), eh0) : {N.fits(1n+p, _) == b : Bool}
+      Q.fits.bit(b, Q.half(n), p, rec(Q.half(n))(le))
 
 def lt.fits.step.of(+p: Nat, +n: Nat, h1: L.Le(1n+n, Nat.double(Q.times2(p, 1n))),
   sp: Sigma<&2, &2, Bool, b => {n == Q.bit(b, Q.half(n)) : Nat}>,

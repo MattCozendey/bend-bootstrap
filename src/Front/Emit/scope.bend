@@ -190,7 +190,7 @@ def Ker.move(o: Kr.Ker, +a: U32, +b: U32) -> Kr.Ker:
 def Kers.move(os: List<&2, Kr.Ker>, +a: U32, +b: U32) -> List<&2, Kr.Ker>:
   match os:
     case Nil{}:
-      Nil{}
+      os
     case Con{o, r}:
       Con{Ker.move(o, a, b), Kers.move(r, a, b)}
 
@@ -199,19 +199,19 @@ def Known.move(m: Maybe<&2, Known>, a: U32, b: U32) -> Maybe<&2, Known>:
     case Some{Known{o, A, v, w}}:
       Some{Known{Ker.move(o, a, b), A, v, w}}
     case None{}:
-      None{}
+      m
 
 def Knowns.move(c: T.Tab<Known>, +a: U32, +b: U32) -> T.Tab<Known>:
   match c:
     case T.Tip{}:
-      T.Tip{}
+      c
     case T.Bin{m, l, r}:
       T.Bin{Known.move(m, a, b), Knowns.move(l, a, b), Knowns.move(r, a, b)}
 
 def Tags.move(ts: List<&2, U32>, +a: U32, +b: U32) -> List<&2, U32>:
   match ts:
     case Nil{}:
-      Nil{}
+      ts
     case Con{+t, r}:
       Con{t, List.append(&2, U32, Bool.pick(List<&2, U32>, U32.is_eq(t, a), [b], Nil{}), Tags.move(r, a, b))}
 
@@ -268,8 +268,8 @@ def Term.source(t: T.Term, +h: H.Heap) -> T.Term:
   match t:
     case T.Lvr{i, _}:
       T.Var{i}
-    case T.Adr{a}:
-      H.Term.view(h, T.Adr{a})
+    case T.Adr{_}:
+      H.Term.view(h, t)
     case t:
       t
 
@@ -286,8 +286,8 @@ def Term.placed(n: Nat, t: T.Term, +h: H.Heap) -> T.Term:
 
 def Maybe.first(a: Maybe<&2, T.Term>, b: Maybe<&2, T.Term>) -> Maybe<&2, T.Term>:
   match a b:
-    case Some{t} _:
-      Some{t}
+    case Some{_} _:
+      a
     case None{} b:
       b
 
@@ -320,7 +320,7 @@ def C.typed(+t: T.Term, A: Maybe<&2, T.Term>) -> S.C(T.Term):
 def C.all_of(A: Maybe<&2, T.Term>) -> S.C(Maybe<&2, S.Fun>):
   match A:
     case None{}:
-      S.C.pure(Maybe<&2, S.Fun>, None{})
+      S.C.pure(Maybe<&2, S.Fun>, A)
     case Some{A}:
       S.C.fun(A)
 
@@ -452,8 +452,8 @@ def Ctrs.all(ks: List<&2, U32>) -> S.C(Bool):
   match ks:
     case Nil{}:
       S.C.pure(Bool, False{})
-    case Con{+k, r}:
-      S.C.bind(T.Book, Bool, S.C.book, b => Own.gone(T.Book.own(b, k), Con{k, r}))
+    case Con{+k, _}:
+      S.C.bind(T.Book, Bool, S.C.book, b => Own.gone(T.Book.own(b, k), ks))
 
 # the normal form of t, written out, where d binders are around it
 def Snf.go(n: Nat, j: Nj, +d: U32) -> S.C(T.Term):
@@ -474,7 +474,7 @@ def Snf.go(n: Nat, j: Nj, +d: U32) -> S.C(T.Term):
         X : T.Term <- Snf.go(p, Nj.term{A}, d)
         Y : T.Term <- Snf.go(p, Nj.term{T.Term.at(i, T.Var{d}, e, B)}, U32.add(d, 1))
         return T.All{q, d, X, T.Nul{}, Y}
-    case 1n+p Nj.of{T.Lam{q, i, e, f}}:
+    case 1n+p Nj.of{T.Lam{_, i, e, f}}:
       do S.C<T.Term>:
         g : T.Term <- Snf.go(p, Nj.term{T.Term.at(i, T.Var{d}, e, f)}, U32.add(d, 1))
         # the source uses the variable as often as it may: what is written out here can use it more often
@@ -761,7 +761,7 @@ def Tld.type(t: Maybe<&2, T.Tld>) -> Maybe<&2, T.Term>:
     case Some{T.Def{_, _, _, A, _, _, _, _, _, _}}:
       Some{A}
     case None{}:
-      None{}
+      t
 
 def Quan.kind(m: Maybe<&2, T.Term>) -> U32:
   match m:

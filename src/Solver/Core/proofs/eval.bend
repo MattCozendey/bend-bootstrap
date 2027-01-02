@@ -50,15 +50,15 @@ type Typing<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: Mg.Name, -r: E.Got> is Data:
 
 def type_of(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -k: U32, -r: E.Got, cu: {Mg.Names.cut(St.Ctx.N(c), k) == False{} : Bool}, v: Es.Viewed<c, w, m, k, False{}, r>) -> Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), r>:
   match v:
-    case Es.Viewed{x, d, m2, o, e, so, ok, la}:
+    case Es.Viewed{x, d, m2, o, e, _, ok, la}:
       match d:
         case St.DefOk.none{ex}:
           Typing{m2, 0, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{0, 0, 0, 0}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.none{{==}}}
         case St.DefOk.out{kc, _, _}:
           St.cut_open(Typing<c, w, m, Mg.Names.get(St.Ctx.N(c), k), r>, Mg.Names.cut(St.Ctx.N(c), k), kc, cu)
-        case St.DefOk.shut{sh, i, t, b, f, ex, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+        case St.DefOk.shut{_, i, t, b, f, ex, _, T, v, _, _, _, _, gb, _, pt, ct, _, _}:
           Typing{m2, t, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{i, t, b, f}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.some{T, v, True{}, gb, pt, ct}}
-        case St.DefOk.some{i, t, b, f, ex, j, T, v, o2, hk, nz, pl, gi, gb, gj, pt, pb, ct, cv, nt, nb, op, ru}:
+        case St.DefOk.some{i, t, b, f, ex, _, T, v, o2, _, _, _, _, gb, _, pt, _, ct, _, _, _, _, _}:
           Typing{m2, t, Es.Rule(x), (%Equal.cong(S.Def, U32, y => Es.Part(False{}, o, y), x, S.Def{i, t, b, f}, ex) : {r == E.Got{St.st(m2), _, Es.Rule(x)} : E.Got}; e), ok, la, TypeOf.some{T, v, o2, gb, pt, ct}}
 
 def def_type(

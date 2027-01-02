@@ -167,7 +167,7 @@ def uw.zero(+a: Nat, +u: Bk.Term, +ws: List<&2, Nat>) -> {Nat.add(uw(u, ws, 0n),
 
 def ng.w(es: Gh.G, i: Nat) -> {gw(Gh.ng(es, i)) == nw(gws(es), i) : Nat}:
   match es:
-    case Gh.G.con{+t, +a, +b}:
+    case Gh.G.con{_, _, +b}:
       match i:
         case 0n:
           {==}

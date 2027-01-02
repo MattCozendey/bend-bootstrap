@@ -26,7 +26,7 @@ def made(b: Bool, +m: Mm.Buffers, +m2: Mm.Buffers, h: {Made(b, m) == Some{m2} : 
     case True{}:
       ({==}, K.some.inj(Mm.Buffers, m, m2, h))
     case False{}:
-      K.none.some(Mm.Buffers, K.P2({False{} == True{} : Bool}, {m == m2 : Mm.Buffers}), m2, h)
+      K.none.some(Mm.Buffers, K.P2({b == True{} : Bool}, {m == m2 : Mm.Buffers}), m2, h)
 
 # Buffers
 # -------
@@ -49,7 +49,7 @@ def of(x: U32) -> {U32{Me.Word.of(x)} == x : U32}:
 def word.same(d: Mm.Buffer, +i: U32, +x: U32, h: {Me.Has(d, i) == True{} : Bool}) -> {Me.Read.of(Mm.Buffer.with_word(d, i, Me.Word.of(x)), i) == Some{x} : Maybe<&2, U32>}:
   match d:
     case Mm.Buffer{+n, +ws, +cs}:
-      %Equal.sym(Bool, Me.Has(Mm.Buffer{n, ws, cs}, i), True{}, h) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), i), Word.zero(32n))}}, None{}) == Some{x} : Maybe<&2, U32>}
+      %Equal.sym(Bool, Me.Has(d, i), True{}, h) : {Bool.pick(Maybe<&2, U32>, _, Some{U32{Maybe.default(&2, Word(32n), Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), i), Word.zero(32n))}}, None{}) == Some{x} : Maybe<&2, U32>}
       %Equal.sym(Maybe<&2, Word(32n)>, Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), i), Some{Me.Word.of(x)}, Tp.set(Word(32n), i, Me.Word.of(x), ws)) :
         {Some{U32{Maybe.default(&2, Word(32n), _, Word.zero(32n))}} == Some{x} : Maybe<&2, U32>}
       Equal.cong(U32, Maybe<&2, U32>, z => Some{z}, U32{Me.Word.of(x)}, x, of(x))
@@ -57,7 +57,7 @@ def word.same(d: Mm.Buffer, +i: U32, +x: U32, h: {Me.Has(d, i) == True{} : Bool}
 def word.other(d: Mm.Buffer, +i: U32, +x: U32, +j: U32, h: {U32.is_eq(j, i) == False{} : Bool}) -> {Me.Read.of(Mm.Buffer.with_word(d, i, Me.Word.of(x)), j) == Me.Read.of(d, j) : Maybe<&2, U32>}:
   match d:
     case Mm.Buffer{+n, +ws, +cs}:
-      Equal.cong(Maybe<&2, Word(32n)>, Maybe<&2, U32>, z => Bool.pick(Maybe<&2, U32>, Me.Has(Mm.Buffer{n, ws, cs}, j), Some{U32{Maybe.default(&2, Word(32n), z, Word.zero(32n))}}, None{}),
+      Equal.cong(Maybe<&2, Word(32n)>, Maybe<&2, U32>, z => Bool.pick(Maybe<&2, U32>, Me.Has(d, j), Some{U32{Maybe.default(&2, Word(32n), z, Word.zero(32n))}}, None{}),
         Tr.Tree.get(Word(32n), Tr.Tree.set(Word(32n), ws, i, Me.Word.of(x)), j), Tr.Tree.get(Word(32n), ws, j), Tp.other(Word(32n), j, i, Me.Word.of(x), ws, h))
 
 def word.size(d: Mm.Buffer, -i: U32, -x: U32) -> {Mm.Buffer.size(Mm.Buffer.with_word(d, i, Me.Word.of(x))) == Mm.Buffer.size(d) : U32}:
@@ -160,7 +160,7 @@ def in.of(a: Maybe<&2, Mm.Buffer>, +i: U32, +n: U32, e: {Size.of(a) == Some{n} :
   Sigma<&2, &2, Mm.Buffer, d => K.P2({a == Some{d} : Maybe<&2, Mm.Buffer>}, {Me.Has(d, i) == True{} : Bool})>:
   match a:
     case None{}:
-      K.none.some(U32, Sigma<&2, &2, Mm.Buffer, d => K.P2({None{} == Some{d} : Maybe<&2, Mm.Buffer>}, {Me.Has(d, i) == True{} : Bool})>, n, e)
+      K.none.some(U32, Sigma<&2, &2, Mm.Buffer, d => K.P2({a == Some{d} : Maybe<&2, Mm.Buffer>}, {Me.Has(d, i) == True{} : Bool})>, n, e)
     case Some{+d}:
       (d, ({==}, (%Equal.sym(U32, Mm.Buffer.size(d), n, K.some.inj(U32, Mm.Buffer.size(d), n, e)) : {Bool.and(U32.is_lt(i, 1073741824), U32.is_lt(i, _)) == True{} : Bool}; h)))
 

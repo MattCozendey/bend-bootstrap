@@ -33,8 +33,8 @@ def ret.end(as: List<&2, Fl.Atom>, +x: R.Cx, +env: Fl.Val, +n: Nat, +v: Cd.Val, 
   k: {R.Cx.at(x, n) == Cd.Step.ret(v, gs) : Cd.Step}, m: R.Held(x, n, 4n, R.Hands(v, gs))) -> R.End.is(Dr.Fin.end(Dr.Fin.ret{}, as), x, env, gs):
   match as:
     case Nil{}:
-      Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.ret{}, Nil{}), x, env, gs), i)
-    case Con{+a, rest}:
+      Empty.absurd(R.End.is(Dr.Fin.end(Dr.Fin.ret{}, as), x, env, gs), i)
+    case Con{+a, _}:
       (p, _) = i
       (v, ((p, K.and.l(Ks.Val.is_term(v), True{}, w)), (n, (l, (k, m)))))
 
@@ -89,7 +89,7 @@ def join.made(m: Dr.Made, +y: Dr.Sym, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: D
 def later(fs: List<&2, Dr.Fr>) -> List<&2, Dr.Fr>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{_, rest}:
       rest
 
@@ -115,10 +115,10 @@ def join.one(as: List<&2, Fl.Atom>, +y: Dr.Sym, +f: Cd.Code, +vs: List<&2, Dr.Sy
             T.join.ok(t, x, env, r, St.tab.of(Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o, x, env, r, n, h), Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}), Dr.Fr{f, vs, mk}, top.rest(f, vs, mk, fs), gs, hs, c, at, v, p,
               K.and.l(Ks.Val.is_term(v), True{}, u)))))
     case Nil{}:
-      Empty.absurd(R.Act.is(Dr.St.join.made(Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{f, vs, mk}, top.rest(f, vs, mk, fs)}, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, Nil{}), x, env), i)
-    case Con{+at, Con{+at2, +rest}}:
+      Empty.absurd(R.Act.is(Dr.St.join.made(Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{f, vs, mk}, top.rest(f, vs, mk, fs)}, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, as), x, env), i)
+    case Con{_, Con{_, _}}:
       (_, q) = i
-      Empty.absurd(R.Act.is(Dr.St.join.made(Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{f, vs, mk}, top.rest(f, vs, mk, fs)}, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, Con{at, Con{at2, rest}}), x, env), q)
+      Empty.absurd(R.Act.is(Dr.St.join.made(Dr.Frs.tpl(t, Fl.Way.run{}, Con{Dr.Fr{f, vs, mk}, top.rest(f, vs, mk, fs)}, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, as), x, env), q)
 
 def tab.is(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode) -> {Dr.St.tab(Dr.St{u, fs, t, o}) == t : Dr.Tab}:
   {==}
@@ -132,8 +132,8 @@ def join.got(g: Dr.Got, +y: Dr.Sym, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.
   R.Act.is(Dr.St.join.got(g, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y), x, env):
   match g:
     case Dr.Got.ok{+as}:
-      Ki.p2.use(Sigma<&2, &2, Fl.Val, us => R.Atoms.are(R.Cx.env(x), env, as, us, Sy.one(v))>, R.True(Ks.Val.are_terms(Sy.one(v))), R.Act.is(Dr.St.join.got(Dr.Got.ok{as}, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y), x, env), q,
-        i => u => (%Equal.sym(Dr.Act, Dr.St.join.got(Dr.Got.ok{as}, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y), Dr.St.join.made(Dr.Frs.tpl(Dr.St.tab(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}), Fl.Way.run{}, Dr.Frs.top(Dr.St.frames(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, as), Fu.join.is(as, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y)) : R.Act.is(_, x, env);
+      Ki.p2.use(Sigma<&2, &2, Fl.Val, us => R.Atoms.are(R.Cx.env(x), env, as, us, Sy.one(v))>, R.True(Ks.Val.are_terms(Sy.one(v))), R.Act.is(Dr.St.join.got(g, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y), x, env), q,
+        i => u => (%Equal.sym(Dr.Act, Dr.St.join.got(g, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y), Dr.St.join.made(Dr.Frs.tpl(Dr.St.tab(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}), Fl.Way.run{}, Dr.Frs.top(Dr.St.frames(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, as), Fu.join.is(as, Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y)) : R.Act.is(_, x, env);
           %Equal.sym(Dr.Tab, Dr.St.tab(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}), t, tab.is(Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o)) : R.Act.is(Dr.St.join.made(Dr.Frs.tpl(_, Fl.Way.run{}, Dr.Frs.top(Dr.St.frames(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, as), x, env);
           %Equal.sym(List<&2, Dr.Fr>, Dr.Frs.top(Dr.St.frames(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Con{Dr.Fr{f, vs, mk}, top.rest(f, vs, mk, fs)}, top.is(y, f, vs, mk, fs, t, o)) : R.Act.is(Dr.St.join.made(Dr.Frs.tpl(t, Fl.Way.run{}, _, Dr.St.is_slow(Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o})), Dr.St{Dr.Run.val{y}, Con{Dr.Fr{f, vs, mk}, fs}, t, o}, y, as), x, env);
           join.one(as, y, f, vs, mk, fs, t, o, x, env, r, n, h, w, v, hs, a, k, l, Ta.each.got(as, R.Cx.env(x), env, Sy.one(v), i), u)))
@@ -160,6 +160,6 @@ def give.if(copy: Bool, +y: Dr.Sym, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.
 def A.ret.ok(x, u, fs, t, o, y, env, r, n, h):
   match fs:
     case Nil{}:
-      tail.ret(y, Nil{}, t, o, x, env, r, n, h)
+      tail.ret(y, fs, t, o, x, env, r, n, h)
     case Con{Dr.Fr{+f, +vs, +mk}, +rest}:
       give.if(Dr.Bool.any(Bool.not(Bool.and(Dr.Mark.is_two(mk), Dr.Mode.goes(o))), u => Dr.Fr.copies(Dr.Tab.look(t, y), f, vs)), y, f, vs, mk, rest, t, o, x, env, r, n, h)

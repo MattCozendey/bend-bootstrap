@@ -35,36 +35,36 @@ def longer.refl(env: Fl.Val) -> T.Longer(env, env):
     case Fl.Val.con{+a, +b}:
       longer.con(a, b, longer.refl(b))
     case Fl.Val.lab{+a}:
-      (Fl.Val.lab{a}, {==})
+      (env, {==})
     case Fl.Val.rfl{}:
-      (Fl.Val.rfl{}, {==})
+      (env, {==})
     case Fl.Val.opq{}:
-      (Fl.Val.opq{}, {==})
+      (env, {==})
     case Fl.Val.tup{+a, +b, +c}:
-      (Fl.Val.tup{a, b, c}, {==})
+      (env, {==})
     case Fl.Val.ctor{+a, +b}:
-      (Fl.Val.ctor{a, b}, {==})
+      (env, {==})
     case Fl.Val.nat{+a}:
-      (Fl.Val.nat{a}, {==})
+      (env, {==})
     case Fl.Val.u32{+a}:
-      (Fl.Val.u32{a}, {==})
+      (env, {==})
     case Fl.Val.word{+a, +b}:
-      (Fl.Val.word{a, b}, {==})
+      (env, {==})
     case Fl.Val.odd{+a}:
-      (Fl.Val.odd{a}, {==})
+      (env, {==})
     case Fl.Val.fun{+a, +b}:
-      (Fl.Val.fun{a, b}, {==})
+      (env, {==})
     case Fl.Val.exp{+a, +b}:
-      (Fl.Val.exp{a, b}, {==})
+      (env, {==})
     case Fl.Val.nil{}:
-      (Fl.Val.nil{}, {==})
+      (env, {==})
 
 # s: the state of the template t, if it has one
 def drive.does(s: Maybe<&2, Dr.St>, +t: Dr.Tpl, +cx: Dr.Ctx, +w: Dr.World, +c: Dr.Chooser, +lo: Nat, +f: W.World.fits(Dr.World.plain(w, None{}), t, lo), +x: R.Cx, +g: Nt.Fn, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +h: Rn.Here(cx, t, lo, x, env, fs),
   +pl: {R.Cx.plain(x) == T.Tpl.has_plain(t) : Bool}, +start: R.Starts(t, x, env, fs), e: {Dr.Tpl.start(t, cx) == s : Maybe<&2, Dr.St>}) -> Do.Does(Dr.Tpl.drive.of(s, cx, t, w, c), cx, x, N.Rank.of(g, t), p, env, fs):
   match s:
     case Some{+s0}:
-      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(Some{s0}, cx, t, w, c), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), c), Fr.drive.of(s0, cx, t, w, c)) : Do.Does(_, cx, x, N.Rank.of(g, t), p, env, fs)
+      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(s, cx, t, w, c), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), c), Fr.drive.of(s0, cx, t, w, c)) : Do.Does(_, cx, x, N.Rank.of(g, t), p, env, fs)
       Rn.run.go(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), c, lo, x, g, p, env, env, fs, h, longer.refl(env), Rn.next.fine(Dr.World.plain(w, None{}), cx, s0, t, lo, f),
         Rn.next.right(Dr.World.plain(w, None{}), cx, s0, x, env, Rn.here.real(cx, t, lo, x, env, fs, h), Rn.here.made(cx, t, lo, x, env, fs, h),
           T.start.ok(t, x, pl, env, fs, start, cx, W.ctx.made(cx, R.Cx.env(x), Rn.here.made(cx, t, lo, x, env, fs, h)), s0, e)))

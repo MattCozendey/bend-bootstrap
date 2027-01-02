@@ -172,11 +172,11 @@ def put.part(p: Lk.Patch, +r: Row, +q: Lk.Part, +n: Lk.Naming, +d: Bs(), o: Patc
     case Lk.Patch.names{_, _} Row.names{}:
       {==}
     case Lk.Patch.part{Lk.Part{+i, +x, +ss}, +m} Row.types{}:
-      one(U32.is_eq(Index(q), i), 84, i, Lk.Slots.types(ss, Nil{}), d, Row.bytes(Row.types{}, q, n), when.bytes(U32.is_eq(Index(q), i), Row.types{}, Lk.Part{i, x, ss}, m, q, n, o))
+      one(U32.is_eq(Index(q), i), 84, i, Lk.Slots.types(ss, Nil{}), d, Row.bytes(r, q, n), when.bytes(U32.is_eq(Index(q), i), r, Lk.Part{i, x, ss}, m, q, n, o))
     case Lk.Patch.part{Lk.Part{+i, +x, +ss}, +m} Row.entries{}:
-      one(U32.is_eq(Index(q), i), 88, i, Lk.Slots.entries(ss, x, Nil{}), d, Row.bytes(Row.entries{}, q, n), when.bytes(U32.is_eq(Index(q), i), Row.entries{}, Lk.Part{i, x, ss}, m, q, n, o))
+      one(U32.is_eq(Index(q), i), 88, i, Lk.Slots.entries(ss, x, Nil{}), d, Row.bytes(r, q, n), when.bytes(U32.is_eq(Index(q), i), r, Lk.Part{i, x, ss}, m, q, n, o))
     case Lk.Patch.part{Lk.Part{+i, +x, +ss}, +m} Row.names{}:
-      one(U32.is_eq(Index(q), i), 77, i, Lk.Slots.named(ss, x, m, Nil{}), d, Row.bytes(Row.names{}, q, n), when.bytes(U32.is_eq(Index(q), i), Row.names{}, Lk.Part{i, x, ss}, m, q, n, o))
+      one(U32.is_eq(Index(q), i), 77, i, Lk.Slots.named(ss, x, m, Nil{}), d, Row.bytes(r, q, n), when.bytes(U32.is_eq(Index(q), i), r, Lk.Part{i, x, ss}, m, q, n, o))
     case Lk.Patch.fn{_, _, _} Row.types{}:
       {==}
     case Lk.Patch.fn{_, _, _} Row.entries{}:
@@ -354,16 +354,16 @@ def low.put(p: Lk.Patch, h: Head, +d: Bs(), l: {Patch.is_low(p) == True{} : Bool
       {==}
     case Lk.Patch.fn{_, _, _} Head.names{}:
       {==}
-    case Lk.Patch.count{+n, +q} +h0:
-      K.ff({Put(Lk.Patch.pieces(Lk.Patch.count{n, q}), Head.kind(h0), 0, d) == d : Bs()}, l)
-    case Lk.Patch.start{+t, +n, +z} +h0:
-      K.ff({Put(Lk.Patch.pieces(Lk.Patch.start{t, n, z}), Head.kind(h0), 0, d) == d : Bs()}, l)
-    case Lk.Patch.table{+n, +a, +z} +h0:
-      K.ff({Put(Lk.Patch.pieces(Lk.Patch.table{n, a, z}), Head.kind(h0), 0, d) == d : Bs()}, l)
-    case Lk.Patch.code{+n, +z} +h0:
-      K.ff({Put(Lk.Patch.pieces(Lk.Patch.code{n, z}), Head.kind(h0), 0, d) == d : Bs()}, l)
-    case Lk.Patch.names{+k, +z} +h0:
-      K.ff({Put(Lk.Patch.pieces(Lk.Patch.names{k, z}), Head.kind(h0), 0, d) == d : Bs()}, l)
+    case Lk.Patch.count{_, _} +h0:
+      K.ff({Put(Lk.Patch.pieces(p), Head.kind(h0), 0, d) == d : Bs()}, l)
+    case Lk.Patch.start{_, _, _} +h0:
+      K.ff({Put(Lk.Patch.pieces(p), Head.kind(h0), 0, d) == d : Bs()}, l)
+    case Lk.Patch.table{_, _, _} +h0:
+      K.ff({Put(Lk.Patch.pieces(p), Head.kind(h0), 0, d) == d : Bs()}, l)
+    case Lk.Patch.code{_, _} +h0:
+      K.ff({Put(Lk.Patch.pieces(p), Head.kind(h0), 0, d) == d : Bs()}, l)
+    case Lk.Patch.names{_, _} +h0:
+      K.ff({Put(Lk.Patch.pieces(p), Head.kind(h0), 0, d) == d : Bs()}, l)
 
 # FACT: the heads stay
 def head.same(qs: Patches(), +h: Head, +d: Bs(), l: Low(qs)) -> {New(qs, Head.kind(h), 0, d) == d : Bs()}:
@@ -393,16 +393,16 @@ def low.count(p: Lk.Patch, fns: Bool, +ps: Pieces(), l: {Patch.is_low(p) == True
       {==}
     case Lk.Patch.fn{_, _, _} False{}:
       {==}
-    case Lk.Patch.count{+n, +q} +b:
-      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(Lk.Patch.count{n, q}), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
-    case Lk.Patch.start{+t, +n, +z} +b:
-      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(Lk.Patch.start{t, n, z}), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
-    case Lk.Patch.table{+n, +a, +z} +b:
-      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(Lk.Patch.table{n, a, z}), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
-    case Lk.Patch.code{+n, +z} +b:
-      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(Lk.Patch.code{n, z}), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
-    case Lk.Patch.names{+k, +z} +b:
-      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(Lk.Patch.names{k, z}), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
+    case Lk.Patch.count{_, _} +b:
+      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
+    case Lk.Patch.start{_, _, _} +b:
+      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
+    case Lk.Patch.table{_, _, _} +b:
+      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
+    case Lk.Patch.code{_, _} +b:
+      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
+    case Lk.Patch.names{_, _} +b:
+      K.ff({Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(b)) == Sp.Host.count(ps, Count.kind(b)) : U32}, l)
 
 # FACT: how many functions and parts there are stays
 def count.same(qs: Patches(), +fns: Bool, +ps: Pieces(), l: Low(qs)) -> {Sp.Host.count(Sp.Host.patches(qs, ps), Count.kind(fns)) == Sp.Host.count(ps, Count.kind(fns)) : U32}:

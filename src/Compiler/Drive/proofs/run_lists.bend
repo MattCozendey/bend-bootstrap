@@ -99,7 +99,7 @@ def up.named(ss: List<&2, D.Spec>, -h: Nt.Home, +m: Nat, +lo: Nat, l: T.Le(lo, m
   match ss:
     case Nil{}:
       Unit{}
-    case Con{D.Spec{f, _, _, _}, rest}:
+    case Con{D.Spec{_, _, _, _}, rest}:
       (e, r) = h1
       +l1 = {l : T.Le(lo, m)}
       ((m, (e, l1)), up.named(rest, h, 1n+m, lo, T.le.s(lo, m, l1), r))

@@ -27,7 +27,7 @@ import ../../../Compiler/Names/proof.bend as Np
 def Bare(ds: Fi.Defs()) -> Fi.Defs():
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{k, T, v, _}, rest}:
       Con{Bk.Def{k, T, v, False{}}, Bare(rest)}
 
@@ -75,9 +75,9 @@ def to_bare(x: Fi.Defs(), a: Fi.Defs(), h: Hd.Heads(x, a)) -> Hd.Heads(x, Bare(a
     case Nil{} Nil{} _:
       Unit{}
     case Nil{} Con{_, _} h:
-      Empty.absurd(Hd.Heads(Nil{}, Bare(a)), h)
+      Empty.absurd(Hd.Heads(x, Bare(a)), h)
     case Con{_, _} Nil{} h:
-      Empty.absurd(Hd.Heads(x, Nil{}), h)
+      Empty.absurd(Hd.Heads(x, a), h)
     case Con{Bk.Def{_, _, _, _}, +r} Con{Bk.Def{_, _, _, _}, +r2} Tuple{ek, Tuple{eT, Tuple{hb, h}}}:
       (ek, eT, hb, to_bare(r, r2, h))
 
@@ -113,7 +113,7 @@ def Flat(plain: Bool, ds: Fi.Defs()) -> Fi.Defs():
 def flat_piece(plain: Bool, +a: Fi.Defs(), +ks: Fi.Names(), x: Sp.Piece<ks, a>) -> Sp.Piece<ks, Flat(plain, a)>:
   match plain x:
     case True{} Sp.Piece{closed, all}:
-      Sp.Piece{(%Equal.sym(Bool, Sl.Defs.within(Bare(a), ks), Sl.Defs.within(a, ks), bare_within(a, ks)) : {_ == True{} : Bool}; closed), knowns_bare(a, a, 0n, all)}
+      Sp.Piece{(%Equal.sym(Bool, Sl.Defs.within(Bare(a), ks), Sl.Defs.within(a, ks), bare_within(a, ks)) : {_ == plain : Bool}; closed), knowns_bare(a, a, 0n, all)}
     case False{} x:
       x
 
@@ -135,7 +135,7 @@ def headed_if(b: Bool, h: Bool, +plain: Bool, +k: Fi.Name(), +T: Bk.Term, +v: Bk
     case True{} False{}:
       flat_con(plain, k, T, v, o, x, y, e)
     case True{} True{}:
-      K.ft({Flat(plain, D.Defs.keep.if(True{}, Bk.Def{k, T, v, o}, x)) == D.Defs.keep.if(True{}, Sl.Def.headed(True{}, plain, k, T, v, o), y) : Fi.Defs()}, eh({==}))
+      K.ft({Flat(plain, D.Defs.keep.if(b, Bk.Def{k, T, v, o}, x)) == D.Defs.keep.if(b, Sl.Def.headed(b, plain, k, T, v, o), y) : Fi.Defs()}, eh({==}))
 
 def flat_nil(plain: Bool) -> {Flat(plain, Nil{}) == Nil{} : Fi.Defs()}:
   match plain:
@@ -157,7 +157,7 @@ def keep_headed(ds: Fi.Defs(), +hs: Fi.Names(), +plain: Bool, +js: Fi.Names(), +
       flat_nil(plain)
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
       %Equal.sym(Fi.Defs(), D.Defs.keep(Con{Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), Sl.Defs.headed(rest, hs, plain)}, js), D.Defs.keep.if(Th.Names.has(js, k), Sl.Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), D.Defs.keep(Sl.Defs.headed(rest, hs, plain), js)),
-        keep_headed_if(Th.Names.has(hs, k), js, k, T, v, o, plain, Sl.Defs.headed(rest, hs, plain))) : {Flat(plain, D.Defs.keep(Con{Bk.Def{k, T, v, o}, rest}, js)) == _ : Fi.Defs()}
+        keep_headed_if(Th.Names.has(hs, k), js, k, T, v, o, plain, Sl.Defs.headed(rest, hs, plain))) : {Flat(plain, D.Defs.keep(ds, js)) == _ : Fi.Defs()}
       headed_if(Th.Names.has(js, k), Th.Names.has(hs, k), plain, k, T, v, o, D.Defs.keep(rest, js), D.Defs.keep(Sl.Defs.headed(rest, hs, plain), js), h => Sc.apart_no(js, hs, k, ap, h), keep_headed(rest, hs, plain, js, ap))
 
 def app_if(b: Bool, +d: Bk.Def, -x: Fi.Defs(), -y: Fi.Defs(), -z: Fi.Defs(), e: {x == List.append(&2, Bk.Def, y, z) : Fi.Defs()}) -> {D.Defs.keep.if(b, d, x) == List.append(&2, Bk.Def, D.Defs.keep.if(b, d, y), z) : Fi.Defs()}:
@@ -234,4 +234,4 @@ def too_long(b: Bool, +ks: Fi.Names(), +n: Nat, eb: {Th.Names.has(ks, V.Name.of(
       {==}
     case True{}:
       +l = T.Names.longest(ks)
-      no_le({True{} == False{} : Bool}, l, K.le.trans(1n+l, n, l, K.lt.le(l, n, hn), (%of_length(n) : Le(_, l); long(ks, V.Name.of(n), eb))))
+      no_le({b == False{} : Bool}, l, K.le.trans(1n+l, n, l, K.lt.le(l, n, hn), (%of_length(n) : Le(_, l); long(ks, V.Name.of(n), eb))))

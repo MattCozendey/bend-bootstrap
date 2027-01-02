@@ -82,57 +82,57 @@ def dsz(v: Cd.Val) -> Nat:
 
 def dsz.b(v: Cd.Val) -> Li.Le(Nat.add(Nat.mul(2n, Wd.w(v)), 5n), Nat.mul(5n, dsz(v))):
   match v:
-    case Cd.Val.tup{+q, +a, +b}:
+    case Cd.Val.tup{_, +a, +b}:
       Li.le([Wd.w(a), Wd.w(b), dsz(a), dsz(b)], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.P{Li.M{2n, Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, (dsz.b(a), dsz.b(b), {==}))
     case Cd.Val.lab{+y0}:
-      Li.le([Wd.w(Cd.Val.lab{y0})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.rfl{}:
-      Li.le([Wd.w(Cd.Val.rfl{})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.opq{}:
-      Li.le([Wd.w(Cd.Val.opq{})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.fun{+y0, +y1, +y2}:
-      Li.le([Wd.w(Cd.Val.fun{y0, y1, y2})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.exp{+y0, +y1}:
-      Li.le([Wd.w(Cd.Val.exp{y0, y1})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.pap{+y0, +y1, +y2}:
-      Li.le([Wd.w(Cd.Val.pap{y0, y1, y2})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.nil{}:
-      Li.le([Wd.w(Cd.Val.nil{})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
     case Cd.Val.con{+y0, +y1}:
-      Li.le([Wd.w(Cd.Val.con{y0, y1})], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
+      Li.le([Wd.w(v)], Nil{}, Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, {==})
 
 def lit.k(v: Cd.Val, +kd: List<&2, Cd.Def>, +E: Cd.Val, +fs: List<&2, Cd.Frame>) -> Pk.KB(kd, N.St(Cd.Code.lit{v}, E, fs), Cd.Step.ret(v, fs), Nat.add(Nat.mul(5n, dsz(v)), Nat.mul(2n, Sp.Frames.words(fs)))):
   match v:
     case Cd.Val.tup{+q, +a, +b}:
       +F1 = {Con{Cd.Frame{Cd.Code.push{Cd.Code.pair_b(q), [Cd.Atom.loc{0n}], Cd.Code.lit{b}}, Cd.Val.nil{}}, fs} : List<&2, Cd.Frame>}
       +F2 = {Con{Cd.Frame{Cd.Code.pair_b(q), P.en1(a)}, fs} : List<&2, Cd.Frame>}
-      +s0 = N.St(Cd.Code.lit{Cd.Val.tup{q, a, b}}, E, fs)
+      +s0 = N.St(Cd.Code.lit{v}, E, fs)
       +s1 = N.St(Cd.Code.lit{a}, Cd.Val.nil{}, F1)
       +s2 = Cd.Step.ret(a, F1)
       +s3 = N.St(Cd.Code.lit{b}, P.en1(a), F2)
       +s4 = Cd.Step.ret(b, F2)
-      +s5 = Cd.Step.ret(Cd.Val.tup{q, a, b}, fs)
-      +w = K.rw(Cd.Val.tup{q, a, b}, fs)
+      +s5 = Cd.Step.ret(v, fs)
+      +w = K.rw(v, fs)
       +B = Nat.add(Nat.mul(5n, 1n+Nat.add(dsz(a), dsz(b))), Nat.mul(2n, Sp.Frames.words(fs)))
       +hw = {Li.le([Wd.w(a), Wd.w(b), dsz(a), dsz(b), Sp.Frames.words(fs)], [Li.F{Li.P{Li.M{2n, Li.V{0n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{3n}}}], Li.M{2n, Li.P{Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{4n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.M{2n, Li.V{4n}}}, (dsz.b(a), dsz.b(b), {==})) : Pk.Hw(w, B)}
       Pk.kb.trans(kd, s0, s1, s5, B, (w, (0n, {==}), hw), Pk.kb.trans(kd, s1, s2, s5, B, Pk.kb.mono(kd, s1, s2, Nat.add(Nat.mul(5n, dsz(a)), Nat.mul(2n, Sp.Frames.words(F1))), B, Li.le([dsz(a), dsz(b), Sp.Frames.words(fs)], Nil{}, Li.P{Li.M{5n, Li.V{0n}}, Li.M{2n, Li.P{Li.P{Li.C{2n}, Li.C{0n}}, Li.V{2n}}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{0n}, Li.V{1n}}}}, Li.M{2n, Li.V{2n}}}, {==}), lit.k(a, kd, Cd.Val.nil{}, F1)),
         Pk.kb.pre(kd, s2, s3, s5, B, (1n, {==}), Pk.kb.trans(kd, s3, s4, s5, B, Pk.kb.mono(kd, s3, s4, Nat.add(Nat.mul(5n, dsz(b)), Nat.mul(2n, Sp.Frames.words(F2))), B, Li.le([Wd.ew(P.en1(a)), Wd.w(a), dsz(a), dsz(b), Sp.Frames.words(fs)], [Li.W{2n, Li.V{0n}, Li.P{Li.C{1n}, Li.V{1n}}}, Li.F{Li.P{Li.M{2n, Li.V{1n}}, Li.C{5n}}, Li.M{5n, Li.V{2n}}}], Li.P{Li.M{5n, Li.V{3n}}, Li.M{2n, Li.P{Li.P{Li.C{2n}, Li.V{0n}}, Li.V{4n}}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.M{2n, Li.V{4n}}}, (Wd.ew.one(a), dsz.b(a), {==})), lit.k(b, kd, P.en1(a), F2)), (w, (1n, {==}), hw)))))
     case Cd.Val.lab{+y0}:
-      (K.rw(Cd.Val.lab{y0}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.lab{y0}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.rfl{}:
-      (K.rw(Cd.Val.rfl{}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.rfl{}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.opq{}:
-      (K.rw(Cd.Val.opq{}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.opq{}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.fun{+y0, +y1, +y2}:
-      (K.rw(Cd.Val.fun{y0, y1, y2}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.fun{y0, y1, y2}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.exp{+y0, +y1}:
-      (K.rw(Cd.Val.exp{y0, y1}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.exp{y0, y1}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.pap{+y0, +y1, +y2}:
-      (K.rw(Cd.Val.pap{y0, y1, y2}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.pap{y0, y1, y2}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.nil{}:
-      (K.rw(Cd.Val.nil{}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.nil{}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
     case Cd.Val.con{+y0, +y1}:
-      (K.rw(Cd.Val.con{y0, y1}, fs), (0n, {==}), Li.le([Wd.w(Cd.Val.con{y0, y1}), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
+      (K.rw(v, fs), (0n, {==}), Li.le([Wd.w(v), Sp.Frames.words(fs)], Nil{}, Li.M{2n, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.M{5n, Li.P{Li.C{1n}, Li.V{0n}}}, Li.M{2n, Li.V{1n}}}, {==}))
 
 # Codes that are no constant
 # --------------------------
@@ -219,10 +219,10 @@ def so.no(-X: Type, -m: Maybe<&2, Cd.Val>, -b: Cd.Val, h: {m == None{} : Maybe<&
 # a constant pair is the constant of its raw code
 def ct.of(c: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: List<&2, Bool>, -ca: Cd.Code, +ra: Cd.Code, +sb: List<&2, Bool>, -cb: Cd.Code, +rb: Cd.Code, -x: Cd.Val, h: {Nv.Code.const(N.rw(Nv.Tup.out.of(c, q, sa, ca, ra, sb, cb, rb))) == Some{x} : Maybe<&2, Cd.Val>}) -> {c == Some{x} : Maybe<&2, Cd.Val>}:
   match c:
-    case Some{+y}:
+    case Some{_}:
       h
     case None{}:
-      so.no({None{} == Some{x} : Maybe<&2, Cd.Val>}, Nv.Code.const(Nv.Code.wait(sb, sa, Nv.Code.then(Cd.Code.pair_b(q), rb), ra)), x, nc.wait(Nv.Ops.trim(sb, sa, Nv.Atom.e(), 1n, Nil{}), sb, sa, Nv.Code.then(Cd.Code.pair_b(q), rb), ra), h)
+      so.no({c == Some{x} : Maybe<&2, Cd.Val>}, Nv.Code.const(Nv.Code.wait(sb, sa, Nv.Code.then(Cd.Code.pair_b(q), rb), ra)), x, nc.wait(Nv.Ops.trim(sb, sa, Nv.Atom.e(), 1n, Nil{}), sb, sa, Nv.Code.then(Cd.Code.pair_b(q), rb), ra), h)
 
 def ct.out(a: Nv.Out, b: Nv.Out, +q: Bk.Quan, -x: Cd.Val, h: {Nv.Code.const(N.rw(Nv.Tup.out(q, a, b))) == Some{x} : Maybe<&2, Cd.Val>}) -> {Nv.Tup.const(q, Nv.Code.const(N.rw(a)), Nv.Code.const(N.rw(b))) == Some{x} : Maybe<&2, Cd.Val>}:
   match a b:
@@ -247,23 +247,23 @@ def ct.tup(q: Bk.Quan, ma: Maybe<&2, Cd.Val>, mb: Maybe<&2, Cd.Val>, -sg: Nm.Tri
   ha: @+y: Cd.Val -> @h: {ma == Some{y} : Maybe<&2, Cd.Val>} -> CN(ga, sg, y), hb: @+y: Cd.Val -> @h: {mb == Some{y} : Maybe<&2, Cd.Val>} -> CN(gb, sg, y)) -> CN(Gh.G.tup{q, ga, gb}, sg, x):
   match q ma mb:
     case Bk.Quan.Q0{} Some{_} Some{_}:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q0{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), None{}, x, {==}, e)
     case Bk.Quan.Q0{} Some{_} None{}:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q0{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), mb, x, {==}, e)
     case Bk.Quan.Q0{} None{} _:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q0{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), ma, x, {==}, e)
     case Bk.Quan.Q1{} Some{+xa} Some{+xb}:
-      ct.pair(Bk.Quan.Q1{}, sg, ga, gb, xa, xb, x, ha(xa, {==}), hb(xb, {==}), so.eq(Cd.Val.tup{Bk.Quan.Q1{}, xa, xb}, x, e))
+      ct.pair(q, sg, ga, gb, xa, xb, x, ha(xa, {==}), hb(xb, {==}), so.eq(Cd.Val.tup{q, xa, xb}, x, e))
     case Bk.Quan.Q2{} Some{+xa} Some{+xb}:
-      ct.pair(Bk.Quan.Q2{}, sg, ga, gb, xa, xb, x, ha(xa, {==}), hb(xb, {==}), so.eq(Cd.Val.tup{Bk.Quan.Q2{}, xa, xb}, x, e))
+      ct.pair(q, sg, ga, gb, xa, xb, x, ha(xa, {==}), hb(xb, {==}), so.eq(Cd.Val.tup{q, xa, xb}, x, e))
     case Bk.Quan.Q1{} None{} _:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q1{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), ma, x, {==}, e)
     case Bk.Quan.Q2{} None{} _:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q2{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), ma, x, {==}, e)
     case Bk.Quan.Q1{} Some{_} None{}:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q1{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), mb, x, {==}, e)
     case Bk.Quan.Q2{} Some{_} None{}:
-      so.no(CN(Gh.G.tup{Bk.Quan.Q2{}, ga, gb}, sg, x), None{}, x, {==}, e)
+      so.no(CN(Gh.G.tup{q, ga, gb}, sg, x), mb, x, {==}, e)
 
 # a term whose raw code is the constant x has this value
 def ct.raw(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, +h: {Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))) == Some{x} : Maybe<&2, Cd.Val>}) -> CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x):
@@ -277,15 +277,15 @@ def ct.raw(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, +h: {Nv.Cod
       +ob = Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{})
       ct.tup(q, Nv.Code.const(N.rw(oa)), Nv.Code.const(N.rw(ob)), Nv.Sigs.of(ds), Rw.RAW(ds, a, es), Rw.RAW(ds, b, es), x, ct.out(oa, ob, q, x, h), y => e => ct.raw(a, ds, es, y, e), y => e => ct.raw(b, ds, es, y, e))
     case Bk.Term.Var{+i}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Var{i}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Var{i}, es, None{}, Nil{}))), x, nc.var(i, List.get(&2, Bool, Gh.tns(es), i)), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.var(i, List.get(&2, Bool, Gh.tns(es), i)), h)
     case Bk.Term.Ref{+k}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Ref{k}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Ref{k}, es, None{}, Nil{}))), x, nc.ref(k, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.ref(k, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), h)
     case Bk.Term.Ann{+y, +T}:
       so.no(CN(Rw.RAW(ds, Bk.Term.Ann{y, T}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Ann{y, T}, es, None{}, Nil{}))), x, nc.rt(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Ann{y, T}, es, None{}, Nil{}), rt.ann(Pd.OU(Nv.Sigs.of(ds), y, es, None{}, Nil{}))), h)
     case Bk.Term.Let{+q, +v, +f}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Let{q, v, f}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Let{q, v, f}, es, None{}, Nil{}))), x, nc.rt(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Let{q, v, f}, es, None{}, Nil{}), rt.let(q, Pd.OU(Nv.Sigs.of(ds), v, es, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), f, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, None{}, None{}, Nil{}))), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.rt(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}), rt.let(q, Pd.OU(Nv.Sigs.of(ds), v, es, None{}, Nil{}), Nv.Term.out(Nv.Sigs.of(ds), f, Con{Cd.Quan.is_dead(q), Gh.tns(es)}, None{}, None{}, Nil{}))), h)
     case Bk.Term.Min{+a, +b}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Min{a, b}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Min{a, b}, es, None{}, Nil{}))), x, nc.rt(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Min{a, b}, es, None{}, Nil{}), rt.min(Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{}), Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{}))), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.rt(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}), rt.min(Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{}), Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{}))), h)
     case Bk.Term.Rwt{+e, +P0, +f}:
       so.no(CN(Rw.RAW(ds, Bk.Term.Rwt{e, P0, f}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Rwt{e, P0, f}, es, None{}, Nil{}))), x, nc.rt(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Rwt{e, P0, f}, es, None{}, Nil{}), rt.rwt(Pd.OU(Nv.Sigs.of(ds), e, es, None{}, Nil{}), Pd.OU(Nv.Sigs.of(ds), f, es, None{}, Nil{}))), h)
     case Bk.Term.App{+q, +f, +y}:
@@ -293,24 +293,24 @@ def ct.raw(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, +h: {Nv.Cod
       +o = Pd.OU(Nv.Sigs.of(ds), Bk.Term.App{q, f, y}, es, None{}, Nil{})
       so.no(CN(Rw.RAW(ds, Bk.Term.App{q, f, y}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(o)), x, nc.rt(o, rt.app(c, Nv.Term.out(Nv.Sigs.of(ds), f, Gh.tns(es), Nv.Call.in_tree(c, None{}), Some{El.Term.takes(El.Term.head(f))}, Nv.Call.args(c, Nil{})), Pd.OU(Nv.Sigs.of(ds), y, es, None{}, Nil{}), Cd.Quan.is_dead(q))), h)
     case Bk.Term.Lam{+q, +b}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Lam{q, b}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Lam{q, b}, es, None{}, Nil{}))), x, nc.lam(Nv.Term.out(Nv.Sigs.of(ds), b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), L.arg0()), Gh.tns(es)}, None{}, None{}, Nv.Lam.rest(L.arg0())), q), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.lam(Nv.Term.out(Nv.Sigs.of(ds), b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), L.arg0()), Gh.tns(es)}, None{}, None{}, Nv.Lam.rest(L.arg0())), q), h)
     case Bk.Term.Prj{+f}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Prj{f}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Prj{f}, es, None{}, Nil{}))), x, nc.prj(Nv.Term.out(Nv.Sigs.of(ds), f, Gh.tns(es), None{}, None{}, Nv.Prj.rest(L.arg0()))), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.prj(Nv.Term.out(Nv.Sigs.of(ds), f, Gh.tns(es), None{}, None{}, Nv.Prj.rest(L.arg0()))), h)
     case Bk.Term.Mat{+k, +a, +m}:
       +o = Nv.Mat.mode(L.arg0(), Nv.Mat.fields(a))
-      so.no(CN(Rw.RAW(ds, Bk.Term.Mat{k, a, m}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Mat{k, a, m}, es, None{}, Nil{}))), x, nc.mat(Nv.Term.out(Nv.Sigs.of(ds), a, Gh.tns(es), None{}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(Nv.Sigs.of(ds), m, Gh.tns(es), None{}, None{}, Nv.Mat.miss(o, L.arg0())), o, k), h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, nc.mat(Nv.Term.out(Nv.Sigs.of(ds), a, Gh.tns(es), None{}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(Nv.Sigs.of(ds), m, Gh.tns(es), None{}, None{}, Nv.Mat.miss(o, L.arg0())), o, k), h)
     case Bk.Term.Efq{}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Efq{}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Efq{}, es, None{}, Nil{}))), x, {==}, h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, {==}, h)
     case Bk.Term.Typ{+z0}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Typ{z0}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Typ{z0}, es, None{}, Nil{}))), x, {==}, h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, {==}, h)
     case Bk.Term.All{+z0, +z1, +z2}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.All{z0, z1, z2}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.All{z0, z1, z2}, es, None{}, Nil{}))), x, {==}, h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, {==}, h)
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Sig{z0, z1, z2}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Sig{z0, z1, z2}, es, None{}, Nil{}))), x, {==}, h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, {==}, h)
     case Bk.Term.Enu{+z0}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Enu{z0}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Enu{z0}, es, None{}, Nil{}))), x, {==}, h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, {==}, h)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      so.no(CN(Rw.RAW(ds, Bk.Term.Eql{z0, z1, z2}, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), Bk.Term.Eql{z0, z1, z2}, es, None{}, Nil{}))), x, {==}, h)
+      so.no(CN(Rw.RAW(ds, u, es), Nv.Sigs.of(ds), x), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), u, es, None{}, Nil{}))), x, {==}, h)
 
 # the constant of a pair
 def tup.cn(+q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +x: Cd.Val, e: {Nv.Tup.const(q, Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), a, es, None{}, Nil{}))), Nv.Code.const(N.rw(Pd.OU(Nv.Sigs.of(ds), b, es, None{}, Nil{})))) == Some{x} : Maybe<&2, Cd.Val>}) ->

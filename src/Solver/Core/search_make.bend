@@ -56,7 +56,7 @@ def Terms.mix(n: Nat, a: List<&2, U32>, b: List<&2, U32>) -> List<&2, U32>:
 def Consts.go(ts: List<&2, U32>, q: K.Q, +u: U32) -> G.Terms:
   match ts:
     case Nil{}:
-      G.Terms{q, Nil{}}
+      G.Terms{q, ts}
     case Con{t, rest}:
       K.On(G.Terms, K.Q.lam(q, u, t), q => +r =>
       G.Terms.on(G.Terms, Consts.go(rest, q, u), q => +more =>
@@ -92,7 +92,7 @@ def Values(n: Nat, q: K.Q, w: Want, +nat: U32) -> G.Terms:
                 q => G.Terms.on(G.Terms, Values(p, q, Want.type{b, U32.min(2, most)}, nat), q => +ts =>
                 Consts.go(ts, q, S.Quan.of(r))))),
               q => G.Terms{q, Bool.pick(List<&2, U32>, S.Ref.is(h, S.K.TYP()), Con{nat, Nil{}}, Nil{})})))))
-    case 1n++p Want.pairs{r, b, Nil{}, _}:
+    case 1n++p Want.pairs{_, _, Nil{}, _}:
       G.Terms{q, Nil{}}
     case 1n++p Want.pairs{+r, +b, Con{+x, +rest}, +most}:
       K.If(G.Terms, U32.is_zero(most), q,
@@ -273,7 +273,7 @@ def Dues.on(-R: Type, x: Dues, k: K.Q -> Bool -> List<&2, Due> -> R) -> R:
 def Dues.of(cs: List<&2, Case>) -> List<&2, Due>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Case{a, b}, rest}:
       Con{Due{a, b, 0}, Dues.of(rest)}
 
@@ -282,7 +282,7 @@ def Dues.of(cs: List<&2, Case>) -> List<&2, Due>:
 def Cases.say(ws: List<&2, Due>, q: K.Q, +most: U32, +k: U32) -> Dues:
   match ws:
     case Nil{}:
-      Dues{q, True{}, Nil{}}
+      Dues{q, True{}, ws}
     case Con{Due{+a, +b, +h}, +rest}:
       K.If(Dues, Bool.and(U32.is_lt(2, h), Bool.not(U32.is_eq(h, k))), q,
         q => Dues.on(Dues, Cases.say(rest, q, most, k), q => +ok => +more =>
@@ -338,7 +338,7 @@ def Mark.of(v: G.V) -> U32:
 def Marks.of(vs: List<&2, G.V>) -> List<&2, U32>:
   match vs:
     case Nil{}:
-      Nil{}
+      vs
     case Con{v, rest}:
       Con{Mark.of(v), Marks.of(rest)}
 
@@ -374,7 +374,7 @@ def Goal.under(n: Nat, q: K.Q, g: G.Goal, +marks: List<&2, U32>, +i: U32) -> Und
     case 1n+p G.Goal{+vs, +t, +args, +new}:
       K.On(Under, K.Q.weak(q, t), q => +w =>
       K.If(Under, Bool.not(S.Ref.is(w, S.K.ALL())), q,
-        q => Under{q, G.Goal{vs, t, args, new}},
+        q => Under{q, g},
         q => K.Row(Under, q, w, q => +u => +a => +b => _ =>
         K.On(Under, G.Many(q, vs, new, a, S.Quan.of(u)), q => +many =>
         +y = S.Ref.free(new)
@@ -460,7 +460,7 @@ def Goal.args(g: G.Goal, q: K.Q, +call: U32) -> Under:
   match g:
     case G.Goal{+vs, +t, +args, +new}:
       K.If(Under, U32.is_zero(call), q,
-        q => Under{q, G.Goal{vs, t, args, new}},
+        q => Under{q, g},
         q => K.On(Under, Lams.open(vs, q, call), q => +c =>
         G.Terms.on(Under, Args.of(64n, q, c), q => +ys =>
         Under{q, G.Goal{vs, t, ys, new}})))
@@ -531,7 +531,7 @@ def Fit.on(-R: Type, x: Fit, k: K.Q -> Bool -> List<&2, U32> -> R) -> R:
 def List.put(xs: List<&2, U32>, +i: U32, +x: U32) -> List<&2, U32>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{+y, +rest}:
       Bool.pick(List<&2, U32>, U32.is_zero(i), Con{x, rest}, Con{y, List.put(rest, U32.sub(i, 1), x)})
 
@@ -608,7 +608,7 @@ def Is.type(q: K.Q, +k: U32) -> K.Q & U32:
 def Calls.of(ks: List<&2, U32>, q: K.Q, +i: U32) -> G.Terms:
   match ks:
     case Nil{}:
-      G.Terms{q, Nil{}}
+      G.Terms{q, ks}
     case Con{+k, rest}:
       G.Terms.on(G.Terms, Calls.of(rest, q, i), q => +more =>
       K.On(G.Terms, Is.before(q, k, i), q => +ok =>
@@ -726,7 +726,7 @@ def Moves.on(-R: Type, x: Moves, k: K.Q -> List<&2, Move> -> R) -> R:
 def Moves.laws(ks: List<&2, U32>, q: K.Q, +args: List<&2, U32>, +root: U32) -> Moves:
   match ks:
     case Nil{}:
-      Moves{q, Nil{}}
+      Moves{q, ks}
     case Con{+k, +rest}:
       K.On(Moves, Law.less(q, k, 0, args, root), q => +a =>
       K.If(Moves, K.is_some(a), q,
@@ -743,7 +743,7 @@ def Moves.laws(ks: List<&2, U32>, q: K.Q, +args: List<&2, U32>, +root: U32) -> M
 def Moves.vars(vs: List<&2, G.V>, q: K.Q, +t: U32, +l: U32) -> Moves:
   match vs:
     case Nil{}:
-      Moves{q, Nil{}}
+      Moves{q, vs}
     case Con{G.V{+v, +a, +u, _, _}, rest}:
       Moves.on(Moves, Moves.vars(rest, q, t, l), q => +ms =>
       K.If(Moves, U32.is_zero(u), q,
@@ -755,7 +755,7 @@ def Moves.vars(vs: List<&2, G.V>, q: K.Q, +t: U32, +l: U32) -> Moves:
 def Moves.rec(vs: List<&2, G.V>) -> List<&2, Move>:
   match vs:
     case Nil{}:
-      Nil{}
+      vs
     case Con{G.V{+v, _, +u, +org, +sub}, rest}:
       Bool.pick(
         List<&2, Move> -> List<&2, Move>, Bool.or(U32.is_zero(u), Bool.or(U32.is_zero(sub), U32.is_zero(org))),
@@ -765,7 +765,7 @@ def Moves.rec(vs: List<&2, G.V>) -> List<&2, Move>:
 def Moves.split(vs: List<&2, G.V>, q: K.Q) -> Moves:
   match vs:
     case Nil{}:
-      Moves{q, Nil{}}
+      Moves{q, vs}
     case Con{G.V{+v, +a, +u, _, _}, rest}:
       Moves.on(Moves, Moves.split(rest, q), q => +ms =>
       K.If(Moves, U32.is_zero(u), q,
@@ -783,14 +783,14 @@ def Moves.cons(n: Nat, +i: U32) -> List<&2, Move>:
 def Moves.labs(ls: List<&2, U32>) -> List<&2, Move>:
   match ls:
     case Nil{}:
-      Nil{}
+      ls
     case Con{k, rest}:
       Con{Move.lab{k}, Moves.labs(rest)}
 
 def Moves.calls(ks: List<&2, U32>) -> List<&2, Move>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, rest}:
       Con{Move.call{k}, Moves.calls(rest)}
 
@@ -835,7 +835,7 @@ def Move.open(q: K.Q, m: Move, g: G.Goal, +root: U32, +rt: U32, +next: U32) -> M
     case Move.split{+v} G.Goal{+vs, +t, +args, +new}:
       G.Deps.on(Made, G.Deps.of(vs, q, v), q => +ds => +keep =>
       +x: G.V = G.Vars.get(vs, v)
-      G.Arms.on(Made, G.Split(q, G.Goal{vs, t, args, new}, x, ds, keep), q => _ => +xs =>
+      G.Arms.on(Made, G.Split(q, g, x, ds, keep), q => _ => +xs =>
       Arms.holes(xs, q, root, next, Nil{}, Nil{}, x, ds)))
     case Move.rec{+i, +v} G.Goal{+vs, +t, _, _}:
       Args.holes(32n, q, vs, S.Ref.ref(root), rt, 1, i, v, Nil{}, t, next, Nil{})

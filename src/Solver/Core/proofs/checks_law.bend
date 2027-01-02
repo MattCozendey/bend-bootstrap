@@ -140,7 +140,7 @@ def ran_st(stays: Bool, +j: V.Job, t: V.Tried, st: V.Stay, +m: Nat, +i: D.Instan
     case True{} +j +t V.Stay.kept{c, +at}:
       held_st(V.Names.held(V.Job.asked(j), at), j, t, c, at, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
     case True{} +j +t V.Stay.none{}:
-      run_st(j, t, V.Stay.none{}, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
+      run_st(j, t, st, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
     case False{} +j +t st:
       run_st(j, t, st, m, i, names, over, qs, again, bad, whole, more, turns, fuel, ih)
 
@@ -172,7 +172,7 @@ def all_st(n: Nat, t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.
     case 0n _:
       {==}
     case 1n+m V.Tried{+w, +x, +p, +o, +f, +rs, +g}:
-      +u = {V.Tried{w, x, p, o, f, rs, g} : V.Tried}
+      +u = {t : V.Tried}
       s = V.Stay.or(fits, st, x, z => V.Asks.names(qs, names))
       Equal.trans(V.Stay, Gsn(1n+m, V.Work.of(B.bare(u), i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, s),
         Gsn(1n+m, B.Bare.work(V.Work.of(u, i, names, over, qs, again)), i, names, over, qs, again, bad, whole, more, turns, fuel, s), Gsn(1n+m, V.Work.of(u, i, names, over, qs, again), i, names, over, qs, again, bad, whole, more, turns, fuel, s),
@@ -229,7 +229,7 @@ def U3(+c: V.Compiled, +mx: U32, +q: D.Question, +m: Maybe<&2, Lst.Cmds()>, +pk:
 def tells_of(+book: List<&2, Bk.Def>, +open: Names(), +q: D.Question, +r: Names(), kw: St.Known<book, open, q, r>, c: V.Compiled, rep: Sp.Represents(c, D.Instance{book, open}), least: Sa.Least(book, open, q, r), s: St.Stands(Cs.Question.names(q), open, 3n, c)) ->
   Sa.Tells(book, open, St.Compiled.t(c), Cs.Question.names(q), r):
   match kw c rep:
-    case St.Known{+kn, +hq, +hc, +ap} V.Compiled{_, _, _, _, +over, +t, _, _} Sp.Compiled.Of{_, _, _, _, _, eo, +tt, _, _}:
+    case St.Known{+kn, +hq, +hc, +ap} V.Compiled{_, _, _, _, _, +t, _, _} Sp.Compiled.Of{_, _, _, _, _, eo, +tt, _, _}:
       +i = {D.Instance{book, open} : D.Instance}
       +ks = Cs.Question.names(q)
       En.stage_tells(book, open, V.Tried.world(t), t, St.tried_of(i, t, tt), q, r, kn, hq, hc, least, ap, St.fails_of(i, t, tt),
@@ -296,7 +296,7 @@ def nat_zero(b: Bool, +n: U32, e: {Nat.is_eq(U32.to_nat(n), 0n) == b : Bool}, h:
   match b:
     case True{}:
       +z = Equal.trans(U32, n, U32.from_nat(U32.to_nat(n)), 0, Equal.sym(U32, U32.from_nat(U32.to_nat(n)), n, Nn.from.to(n)), Equal.cong(Nat, U32, m => U32.from_nat(m), U32.to_nat(n), 0n, K.eq.nat(U32.to_nat(n), 0n, e)))
-      K.ft({True{} == False{} : Bool}, (%z : {U32.is_zero(_) == False{} : Bool}; h))
+      K.ft({b == False{} : Bool}, (%z : {U32.is_zero(_) == False{} : Bool}; h))
     case False{}:
       {==}
 
@@ -405,7 +405,7 @@ def told_page(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> L
   Tells(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits)):
   match n h:
     case Now{+r, +e, +es, +cp} Inl{+h}:
-      sure_page(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits), found_page(book, open, q, ks, ea, c, d, s, u, Now{r, e, es, cp}, limits, hz, h))
+      sure_page(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits), found_page(book, open, q, ks, ea, c, d, s, u, n, limits, hz, h))
     case Now{+r, +e, _, _} Inr{h}:
       +room = P.Limits.room(limits)
       answer_page(~X, ~make, ~edit, ~propose, ~steps, k, b, P.The(c, [q], 0n, limits), V.Say.of(c, q, room), the_at(P.Limits.m(limits), q, c, room, hz),

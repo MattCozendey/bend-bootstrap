@@ -20,7 +20,7 @@ import ./code_kit.bend as Ki
 # what the memos say of the blocks td stays true with the new ones
 def memo.more(m: Dr.Memo, +new: List<&2, Dr.Todo>, +td: List<&2, Dr.Todo>, +u: Nat, +lo: Nat, +d: R.True(W.Todos.go_down(List.append(&2, Dr.Todo, new, td), u, lo)), h: W.Memo.fits(m, td)) -> W.Memo.fits(m, List.append(&2, Dr.Todo, new, td)):
   match m:
-    case Dr.Memo.raw{s}:
+    case Dr.Memo.raw{_}:
       Unit{}
     case Dr.Memo.tpl{t, u1}:
       match u1:
@@ -70,7 +70,7 @@ def memos.put(ms: Dr.Memos, +b: U32, +h: U32, +m: Dr.Memo, -td: List<&2, Dr.Todo
     case Dr.Memos.none{}:
       ((k, Unit{}), (Unit{}, Unit{}))
     case Dr.Memos.node{+i, +ms0, +lo, +hi}:
-      Ki.p3.use(W.Memo.fit(ms0, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.put(Dr.Memos.node{i, ms0, lo, hi}, b, h, m), td), f, fn => fl => fh =>
+      Ki.p3.use(W.Memo.fit(ms0, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.put(ms, b, h, m), td), f, fn => fl => fh =>
         pick.fit(U32.is_eq(i, h), Dr.Memos.node{i, Con{m, ms0}, lo, hi},
           Dr.Bit.pick(~Dr.Memos, Dr.Bit.is_zero(b), y => Dr.Memos.node{i, ms0, Dr.Memos.put(lo, U32.shr(b), h, m), hi}, y => Dr.Memos.node{i, ms0, lo, Dr.Memos.put(hi, U32.shr(b), h, m)}), td,
           ((k, fn), (fl, fh)),
@@ -84,7 +84,7 @@ def memos.split(ms: List<&2, Dr.Memo>, +n: Nat, -td: List<&2, Dr.Todo>, f: W.Mem
     case Nil{}:
       Unit{}
     case Con{+m, +rest}:
-      Ki.p2.use(W.Memo.fits(m, td), W.Memo.fit(rest, td), W.Memos.fit(Dr.Memos.split(Con{m, rest}, n), td), f,
+      Ki.p2.use(W.Memo.fits(m, td), W.Memo.fit(rest, td), W.Memos.fit(Dr.Memos.split(ms, n), td), f,
         k => g => memos.put(Dr.Memos.split(rest, n), Dr.Read.hash(Dr.Memo.read(m, n)), Dr.Read.hash(Dr.Memo.read(m, n)), m, td, memos.split(rest, n, td, g), k))
 
 def memos.join(few: Bool, -h: U32, +n: Nat, +ms: List<&2, Dr.Memo>, +m: Dr.Memo, -lo: Dr.Memos, -hi: Dr.Memos, -td: List<&2, Dr.Todo>, k: W.Memo.fits(m, td), a: W.Memo.fit(ms, td), b: W.Memos.fit(lo, td), c: W.Memos.fit(hi, td)) ->
@@ -100,14 +100,14 @@ def memos.add(ms: Dr.Memos, +b: U32, +r: Dr.Read, +n: Nat, +m: Dr.Memo, -td: Lis
     case Dr.Memos.none{}:
       ((k, Unit{}), (Unit{}, Unit{}))
     case Dr.Memos.node{+i, +ms0, +lo, +hi}:
-      Ki.p3.use(W.Memo.fit(ms0, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.add(Dr.Memos.node{i, ms0, lo, hi}, b, r, n, m), td), f, fn => fl => fh =>
+      Ki.p3.use(W.Memo.fit(ms0, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.add(ms, b, r, n, m), td), f, fn => fl => fh =>
         pick.fit(U32.is_eq(i, Dr.Read.hash(r)), Dr.Memos.join(Bool.or(Dr.Read.is_all(r), Nat.is_lt(List.length(&2, Dr.Memo, ms0), Dr.Memos.limit())), i, n, ms0, m, lo, hi),
           Dr.Bit.pick(~Dr.Memos, Dr.Bit.is_zero(b), y => Dr.Memos.node{i, ms0, Dr.Memos.add(lo, U32.shr(b), r, n, m), hi}, y => Dr.Memos.node{i, ms0, lo, Dr.Memos.add(hi, U32.shr(b), r, n, m)}), td,
           memos.join(Bool.or(Dr.Read.is_all(r), Nat.is_lt(List.length(&2, Dr.Memo, ms0), Dr.Memos.limit())), i, n, ms0, m, lo, hi, td, k, fn, fl, fh),
           pick.fit(Dr.Bit.is_zero(b), Dr.Memos.node{i, ms0, Dr.Memos.add(lo, U32.shr(b), r, n, m), hi}, Dr.Memos.node{i, ms0, lo, Dr.Memos.add(hi, U32.shr(b), r, n, m)}, td,
             (fn, (memos.add(lo, U32.shr(b), r, n, m, td, fl, k), fh)), (fn, (fl, memos.add(hi, U32.shr(b), r, n, m, td, fh, k))))))
     case Dr.Memos.more{+i, +eq, +lo, +hi}:
-      Ki.p3.use(W.Memos.fit(eq, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.add(Dr.Memos.more{i, eq, lo, hi}, b, r, n, m), td), f, fn => fl => fh =>
+      Ki.p3.use(W.Memos.fit(eq, td), W.Memos.fit(lo, td), W.Memos.fit(hi, td), W.Memos.fit(Dr.Memos.add(ms, b, r, n, m), td), f, fn => fl => fh =>
         pick.fit(U32.is_eq(i, Dr.Read.hash(r)), Dr.Memos.more{i, Dr.Memos.add(eq, Dr.Read.hash(Dr.Memo.read(m, n)), Dr.Memo.read(m, n), Nat.mul(4n, n), m), lo, hi},
           Dr.Bit.pick(~Dr.Memos, Dr.Bit.is_zero(b), y => Dr.Memos.more{i, eq, Dr.Memos.add(lo, U32.shr(b), r, n, m), hi}, y => Dr.Memos.more{i, eq, lo, Dr.Memos.add(hi, U32.shr(b), r, n, m)}), td,
           (memos.add(eq, Dr.Read.hash(Dr.Memo.read(m, n)), Dr.Memo.read(m, n), Nat.mul(4n, n), m, td, fn, k), (fl, fh)),
@@ -136,7 +136,7 @@ def memo.num(m: Dr.Memo, +t: Dr.Tpl, -td: List<&2, Dr.Todo>, h: R.True(Dr.Memo.i
   match m:
     case Dr.Memo.raw{_}:
       Unit{}
-    case Dr.Memo.tpl{+t2, None{}}:
+    case Dr.Memo.tpl{_, None{}}:
       Unit{}
     case Dr.Memo.tpl{+t2, Some{+n}}:
       %Eq.tpl.eq(t2, t, h) : {W.Todos.find(td, n) == Some{_} : Maybe<&2, Dr.Tpl>}
@@ -148,7 +148,7 @@ def hit.or(h: Dr.Hit, -td: List<&2, Dr.Todo>, -t: Dr.Tpl, f: Hit.fits(h, td, t))
       Unit{}
     case Dr.Hit.open{}:
       Unit{}
-    case Dr.Hit.at{u}:
+    case Dr.Hit.at{_}:
       f
 
 def hit.pick(same: Bool, u: Maybe<&2, Nat>, +r: Dr.Hit, -td: List<&2, Dr.Todo>, -t: Dr.Tpl, k: @e: R.True(same) -> Num.fits(u, td, t), f: Hit.fits(r, td, t)) -> Hit.fits(Dr.Hit.pick(same, u, x => r), td, t):
@@ -159,7 +159,7 @@ def hit.pick(same: Bool, u: Maybe<&2, Nat>, +r: Dr.Hit, -td: List<&2, Dr.Todo>, 
       match u:
         case None{}:
           hit.or(r, td, t, f)
-        case Some{value}:
+        case Some{_}:
           k({==})
 
 def find.if(z: Bool, -l: Dr.Hit, -r: Dr.Hit, -td: List<&2, Dr.Todo>, -t: Dr.Tpl, a: Hit.fits(l, td, t), b: Hit.fits(r, td, t)) -> Hit.fits(Dr.Bit.pick(~Dr.Hit, z, y => l, y => r), td, t):
@@ -207,11 +207,11 @@ def Placed.fits(r: Dr.Placed, -h: Dr.Tpl, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World) -
 
 def world.find(w: Dr.World, +h: Dr.Tpl, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Hit.fits(Dr.World.find(w, h), W.World.todos(w), h):
   match w:
-    case Dr.World{u, ms, td, z, pl}:
+    case Dr.World{_, ms, td, _, _}:
       match f:
-        case Tuple{fst, snd}:
+        case Tuple{_, snd}:
           match snd:
-            case Tuple{fst1, snd1}:
+            case Tuple{fst1, _}:
               memos.find(ms, Dr.Tpl.hash(h), Dr.Tpl.hash(h), Dr.Read.first(), h, td, fst1)
 
 def nat.same.g1(
@@ -246,7 +246,7 @@ def world.new(w: Dr.World, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, f: W.World.fits(w, 
 
 def place.of(i: Dr.Hit, +w: Dr.World, +h: Dr.Tpl, +t: Dr.Tpl, +lo: Nat, f: W.World.fits(w, t, lo), k: Hit.fits(i, W.World.todos(w), h)) -> Placed.fits(Dr.World.place.of(i, w, h), h, t, lo, w):
   match i:
-    case Dr.Hit.at{+u}:
+    case Dr.Hit.at{_}:
       (f, (G.grows.refl(w), k))
     case Dr.Hit.none{}:
       world.new(w, h, t, lo, f)
@@ -267,8 +267,8 @@ def Acted.same(r: Dr.Acted, -t: Dr.Tpl, -lo: Nat, -w0: Dr.World) -> Data:
 
 def world.memo(w: Dr.World, +h: U32, +m: Dr.Memo, -a: Dr.Act, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo), k: W.Memo.fits(m, W.World.todos(w))) -> Acted.same(Dr.Acted{a, Dr.World.memo(w, h, m)}, t, lo, w):
   match w:
-    case Dr.World{u, ms, td, z, pl}:
-      {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{Tuple{f1, Tuple{memos.add(ms, h, Dr.Read{h, False{}}, Dr.Read.first(), m, td, f21, k), f22}}, {==}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Acted.same(Dr.Acted{a, Dr.World.memo(Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f2)} : W.World.fits(Dr.World{u, ms, td, z, pl}, t, lo) -> Acted.same(Dr.Acted{a, Dr.World.memo(Dr.World{u, ms, td, z, pl}, h, m)}, t, lo, Dr.World{u, ms, td, z, pl})}(f)
+    case Dr.World{_, ms, td, _, pl}:
+      {\{Tuple: f1 => f2 => {\{Tuple: f21 => f22 => Tuple{Tuple{f1, Tuple{memos.add(ms, h, Dr.Read{h, False{}}, Dr.Read.first(), m, td, f21, k), f22}}, {==}}} : R.P2(W.Memos.fit(ms, td), W.Plain.fits(pl, td, t)) -> Acted.same(Dr.Acted{a, Dr.World.memo(w, h, m)}, t, lo, w)}(f2)} : W.World.fits(w, t, lo) -> Acted.same(Dr.Acted{a, Dr.World.memo(w, h, m)}, t, lo, w)}(f)
 
 def go.same(copy: Bool, +s: Dr.St, +t1: Dr.Tpl, +as: List<&2, Fl.Atom>, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.go(copy, s, t1, as, w), t, lo, w):
   match copy:
@@ -321,7 +321,7 @@ def recall.made(m: Dr.Made, +s: Dr.St, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.
 def recall.of(there: Bool, +s: Dr.St, +r: Dr.St, +w: Dr.World, -t: Dr.Tpl, -lo: Nat, f: W.World.fits(w, t, lo)) -> Acted.same(Dr.Recall.of(there, s, r, w), t, lo, w):
   match there:
     case False{}:
-      world.memo(w, Dr.St.hash(r), Dr.Memo.raw{r}, Dr.Act.step{Dr.St.shared(s, False{})}, t, lo, f, Unit{})
+      world.memo(w, Dr.St.hash(r), Dr.Memo.raw{r}, Dr.Act.step{Dr.St.shared(s, there)}, t, lo, f, Unit{})
     case True{}:
       recall.made(Dr.St.made(r), s, w, t, lo, f)
 

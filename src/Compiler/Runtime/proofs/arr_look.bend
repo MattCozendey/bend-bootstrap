@@ -156,7 +156,7 @@ def is.at(+q: Nat, +a: Nat, +b: Bool, fit: {Nt.Nat.fits(q) == True{} : Bool}, e:
 def old.here(+k: Nat, +a: Nat, +q: Nat, +j: Nat, +e: Nat, s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Old.found(fs), fit: {Nt.Nat.fits(q) == True{} : Bool}, eq: {Nat.is_eq(q, a) == True{} : Bool}) -> {Old.run(1n+k, a, q, j, e, s, fs) == Nt.Res.ret{Nt.Wd.adr{e}, s} : Nt.Res}:
   match s:
     case Nt.State{+mm, +gs, +pages, +max, +oks}:
-      +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       D.fun.run(Rt.Fun.array.old(), k, [Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{e}], s1, fs, Nt.Res.ret{Nt.Wd.adr{e}, s1}, found, {==},
         Inl{(is.at(q, a, True{}, fit, eq), (Nt.Wd.adr{e}, ({==}, {==})))})
 
@@ -172,10 +172,10 @@ def next.exp(b: Bool, +q: Nat, +e: Nat, +i: Nat, +j: Nat, h: {Nat.is_eq(i, j) ==
   {Nt.Exp.if.run(Nt.Test.run(Nt.Test.eq{}, Nt.Wd.num{i}, Nt.Wd.num{j}), Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{3n}}, Some{Nt.Wd.num{q}}), Some{Nt.Wd.adr{e}}) == Some{Nt.Wd.adr{Next(b, q, e)}} : Maybe<&2, Nt.Wd>}:
   match b h:
     case True{} g:
-      %Equal.sym(Bool, Nat.is_eq(i, j), True{}, g) : {Nt.Exp.if.run(Some{_}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{3n}}, Some{Nt.Wd.num{q}}), Some{Nt.Wd.adr{e}}) == Some{Nt.Wd.adr{3n+q}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Bool, Nat.is_eq(i, j), b, g) : {Nt.Exp.if.run(Some{_}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{3n}}, Some{Nt.Wd.num{q}}), Some{Nt.Wd.adr{e}}) == Some{Nt.Wd.adr{3n+q}} : Maybe<&2, Nt.Wd>}
       Ao.plus(3n, q, 3n+q, L.eq([q], [], L.P{L.V{0n}, L.C{3n}}, L.P{L.C{3n}, L.V{0n}}, {==}), fit)
     case False{} g:
-      %Equal.sym(Bool, Nat.is_eq(i, j), False{}, g) : {Nt.Exp.if.run(Some{_}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{3n}}, Some{Nt.Wd.num{q}}), Some{Nt.Wd.adr{e}}) == Some{Nt.Wd.adr{e}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Bool, Nat.is_eq(i, j), b, g) : {Nt.Exp.if.run(Some{_}, Nt.Exp.op.run(Nt.Op.plus{}, Some{Nt.Wd.adr{3n}}, Some{Nt.Wd.num{q}}), Some{Nt.Wd.adr{e}}) == Some{Nt.Wd.adr{e}} : Maybe<&2, Nt.Wd>}
       {==}
 
 # the version q is not a: it comes after the version p, and replaced the element i
@@ -183,7 +183,7 @@ def old.step(+k: Nat, +a: Nat, +q: Nat, +j: Nat, +e: Nat, +p: Nat, +i: Nat, +b: 
   +one: A.Is(Nt.Flat.ws(Nt.State.flat(s)), 1n+q, Nt.Wd.num{p}), +two: A.Is(Nt.Flat.ws(Nt.State.flat(s)), 2n+q, Nt.Wd.num{i})) -> {Old.run(1n+k, a, q, j, e, s, fs) == Old.run(k, a, p, j, Next(b, q, e), s, fs) : Nt.Res}:
   match s:
     case Nt.State{+mm, +gs, +pages, +max, +oks}:
-      +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +f = Nt.State.flat(s1)
       +up = A.Flat.end(f)
       +args = {[Nt.Wd.adr{a}, Nt.Wd.num{q}, Nt.Wd.num{j}, Nt.Wd.adr{e}] : List<&2, Nt.Wd>}
@@ -221,10 +221,10 @@ def look.next(b: Bool, +k: Nat, +ds: List<&2, A.Blk>, +t: A.Sh, +ab: Nat, +es: L
     case True{} +e1 Tuple{Tuple{_, Tuple{one, Tuple{two, row}}}, +held}:
       +n = List.length(&2, Nt.Wd, x)
       +g = {(%Equal.sym(Nat, i, j, K.eq.nat(i, j, e1)) : {A.Els.get(es, _) == Some{w} : Maybe<&2, A.Row()>}; get) : {A.Els.get(es, i) == Some{w} : Maybe<&2, A.Row()>}}
-      found.move(ds, A.Sh.r(t), ea, j, s, Old.run(k, a, p, j, 3n+q, s, fs), Old.run(1n+k, a, q, j, e, s, fs), old.step(k, a, q, j, e, p, i, True{}, s, fs, ds, n, found, m, held, eq, e1, one, two),
+      found.move(ds, A.Sh.r(t), ea, j, s, Old.run(k, a, p, j, 3n+q, s, fs), Old.run(1n+k, a, q, j, e, s, fs), old.step(k, a, q, j, e, p, i, b, s, fs, ds, n, found, m, held, eq, e1, one, two),
         ih(x, 3n+q, (%K.eq.nat(i, j, e1) : {A.Els.get(A.Els.set(es, i, x), _) == Some{x} : Maybe<&2, A.Row()>}; Ae.get.same(es, i, x, w, g)), (row, (%len : Held(ds, 3n+q, _); held.less(ds, q, 3n+n, 3n+q, n, L.le([q], [], L.V{0n}, L.P{L.C{3n}, L.V{0n}}, {==}), L.le([q, n], [], L.P{L.V{1n}, L.P{L.C{3n}, L.V{0n}}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{0n}}, {==}), held)))))
     case False{} +e1 Tuple{Tuple{_, Tuple{one, Tuple{two, _}}}, +held}:
-      found.move(ds, A.Sh.r(t), ea, j, s, Old.run(k, a, p, j, e, s, fs), Old.run(1n+k, a, q, j, e, s, fs), old.step(k, a, q, j, e, p, i, False{}, s, fs, ds, List.length(&2, Nt.Wd, x), found, m, held, eq, e1, one, two),
+      found.move(ds, A.Sh.r(t), ea, j, s, Old.run(k, a, p, j, e, s, fs), Old.run(1n+k, a, q, j, e, s, fs), old.step(k, a, q, j, e, p, i, b, s, fs, ds, List.length(&2, Nt.Wd, x), found, m, held, eq, e1, one, two),
         ih(w, e, Equal.trans(Maybe<&2, A.Row()>, A.Els.get(A.Els.set(es, i, x), j), A.Els.get(es, j), Some{w}, Ae.get.other(es, i, j, x, e1), get), here))
 
 def look.case(+k: Nat, +ds: List<&2, A.Blk>, +r: Nat, +es: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, +j: Nat, +w: A.Row(), +e: Nat, +u: A.Old, +rest: List<&2, A.Old>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +found: Old.found(fs), +fit: {Nt.Nat.fits(A.Old.adr(u)) == True{} : Bool},

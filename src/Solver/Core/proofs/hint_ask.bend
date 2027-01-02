@@ -44,17 +44,17 @@ def Hard(q: D.Question, a: V.Ask) -> Type:
 
 def hard_tag(at: D.Position, tag: Contract.Tag, h: Is(V.Tag.is_hard(at, tag))) -> Sl.Tag.Hard(at, tag):
   match at tag:
-    case D.Position{k, D.Claim.Proven{}} Contract.Break{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Break{}:
       Unit{}
-    case D.Position{k, D.Claim.Proven{}} Contract.Obey{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Obey{}:
       K.ff(Empty, h)
-    case D.Position{k, D.Claim.Proven{}} Contract.Ignore{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Ignore{}:
       K.ff(Empty, h)
-    case D.Position{k, D.Claim.True{}} Contract.Break{}:
+    case D.Position{_, D.Claim.True{}} Contract.Break{}:
       Unit{}
-    case D.Position{k, D.Claim.True{}} Contract.Obey{}:
+    case D.Position{_, D.Claim.True{}} Contract.Obey{}:
       Unit{}
-    case D.Position{k, D.Claim.True{}} Contract.Ignore{}:
+    case D.Position{_, D.Claim.True{}} Contract.Ignore{}:
       K.ff(Empty, h)
 
 def hard_if(b: Bool, +at: D.Position, +tag: Contract.Tag, -q: D.Question, -rest: V.Ask, eb: {V.Tag.is_hard(at, tag) == b : Bool}, et: {D.tag(q, at) == tag : Contract.Tag}, h: Hard(q, rest)) -> Hard(q, V.Ask.if(b, at, tag, rest)):
@@ -73,26 +73,26 @@ def hard_again(looks: Bool, +at: D.Position, +q: D.Question, -rest: V.Ask, h: Ha
 
 def hard_put(+k: Name(), -q: D.Question, rest: V.Ask, h: Hard(q, rest)) -> Hard(q, V.Ask.goal(D.Position{k, D.Claim.Proven{}}, Contract.Obey{}, rest)):
   match rest:
-    case V.Ask.goals{ks}:
+    case V.Ask.goals{_}:
       Unit{}
-    case V.Ask.bad{m}:
+    case V.Ask.bad{_}:
       Unit{}
-    case V.Ask.open{at, tag}:
+    case V.Ask.open{_, _}:
       h
 
 def hard_goal(at: D.Position, tag: Contract.Tag, -q: D.Question, +rest: V.Ask, h: Hard(q, rest)) -> Hard(q, V.Ask.goal(at, tag, rest)):
   match at tag:
     case D.Position{+k, D.Claim.Proven{}} Contract.Obey{}:
       hard_put(k, q, rest, h)
-    case D.Position{k, D.Claim.Proven{}} Contract.Break{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Break{}:
       h
-    case D.Position{k, D.Claim.Proven{}} Contract.Ignore{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Ignore{}:
       h
-    case D.Position{k, D.Claim.True{}} Contract.Obey{}:
+    case D.Position{_, D.Claim.True{}} Contract.Obey{}:
       h
-    case D.Position{k, D.Claim.True{}} Contract.Break{}:
+    case D.Position{_, D.Claim.True{}} Contract.Break{}:
       h
-    case D.Position{k, D.Claim.True{}} Contract.Ignore{}:
+    case D.Position{_, D.Claim.True{}} Contract.Ignore{}:
       h
 
 def hard_asked(asked: List<&2, D.Asked>, +q: D.Question) -> Hard(q, V.Asked.ask(asked, q)):
@@ -123,8 +123,8 @@ def long_other(k: Name(), n: Nat, h: Short(k, n)) -> {Sd.Name.is_eq(k, V.Name.of
   match k n:
     case Nil{} _:
       {==}
-    case Con{c, rest} 0n:
-      K.ff({Sd.Name.is_eq(Con{c, rest}, V.Name.of(1n)) == False{} : Bool}, h)
+    case Con{_, _} 0n:
+      K.ff({Sd.Name.is_eq(k, V.Name.of(1n)) == False{} : Bool}, h)
     case Con{+c, +rest} 1n+m:
       and_no(Sd.Byte.is_eq(c, Sd.Byte.from_u32(120)), Sd.Name.is_eq(rest, V.Name.of(1n+m)), long_other(rest, m, h))
 
@@ -143,11 +143,11 @@ def longer_rest(k: Name(), n: Nat, +m: Nat, h: Is(Nat.is_le(m, n))) -> Is(Nat.is
   match k n m:
     case Nil{} n m:
       h
-    case Con{_, rest} 0n 0n:
+    case Con{_, _} 0n 0n:
       {==}
-    case Con{c, rest} 0n 1n+m:
-      K.ff(Is(Nat.is_le(1n+m, V.Name.longer(Con{c, rest}, 0n))), h)
-    case Con{_, rest} 1n+n 0n:
+    case Con{_, _} 0n 1n+m:
+      K.ff(Is(Nat.is_le(1n+m, V.Name.longer(k, 0n))), h)
+    case Con{_, _} 1n+n 0n:
       {==}
     case Con{_, rest} 1n+n 1n+m:
       longer_rest(rest, n, m, h)
@@ -175,11 +175,11 @@ def hard_rest(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, rest: Contrac
     case Some{_} rest:
       Unit{}
     case None{} Contract.Ignore{}:
-      hard_asked(asked, D.Question{asked, Contract.Ignore{}})
+      hard_asked(asked, D.Question{asked, rest})
     case None{} Contract.Obey{}:
-      Tuple{Unit{}, tag_rest(asked, V.Asked.longest(asked), Contract.Obey{}, K.le.refl(V.Asked.longest(asked)))}
+      Tuple{Unit{}, tag_rest(asked, V.Asked.longest(asked), rest, K.le.refl(V.Asked.longest(asked)))}
     case None{} Contract.Break{}:
-      Tuple{Unit{}, tag_rest(asked, V.Asked.longest(asked), Contract.Break{}, K.le.refl(V.Asked.longest(asked)))}
+      Tuple{Unit{}, tag_rest(asked, V.Asked.longest(asked), rest, K.le.refl(V.Asked.longest(asked)))}
 
 def hard(q: D.Question, +names: Nm.Trie<Bool>) -> Hard(q, V.Question.ask(q, names)):
   match q:
@@ -211,7 +211,7 @@ def missing_if(x: Maybe<&2, Bool>, +book: H.Defs(), +k: Name(), +c: D.Claim, +t:
       missing_next(D.Asked{D.Position{k, c}, t}, k, rest, book, m, {==}, go(e))
     case None{}:
       Missing{k, Equal.cong(Maybe<&2, V.Misnamed>, V.Misnamed, y => some_of(y, m), Some{V.Misnamed{False{}, k}}, Some{m}, e), F.or_l(Sd.Name.is_eq(k, k), Th.Names.has(Sl.Asked.names(rest), k), Np.name.refl(k)),
-        H.none_there(book, k, (%H.counted(book, k) : {_ == None{} : Maybe<&2, Bool>}; ex))}
+        H.none_there(book, k, (%H.counted(book, k) : {_ == x : Maybe<&2, Bool>}; ex))}
 
 def missing(asked: List<&2, D.Asked>, +book: H.Defs(), +m: V.Misnamed, e: {V.Asked.bad(asked, H.Known(book)) == Some{m} : Maybe<&2, V.Misnamed>}) -> Missing<asked, book, m>:
   match asked:
@@ -230,7 +230,7 @@ def Bad.True(i: D.Instance, q: D.Question, a: V.Ask) -> Type:
 
 def bad_hint(-asked: List<&2, D.Asked>, -r: Contract.Tag, -book: H.Defs(), -open: Names(), -m: V.Misnamed, x: Missing<asked, book, m>) -> @left: U32 -> Sl.Hint.True(D.Instance{book, open}, left, V.Misnamed.hint(m, None{}), D.Question{asked, r}):
   match x:
-    case Missing{+k, em, +hq, +hb}:
+    case Missing{_, em, +hq, +hb}:
       left => (%em : Sl.Hint.True(D.Instance{book, open}, left, V.Misnamed.hint(_, None{}), D.Question{asked, r}); Tuple{hq, hb})
 
 def if_plain(b: Bool, -i: D.Instance, -q: D.Question, -at: D.Position, -tag: Contract.Tag, -rest: V.Ask, h: Bad.True(i, q, rest)) -> Bad.True(i, q, V.Ask.if(b, at, tag, rest)):
@@ -243,33 +243,33 @@ def if_plain(b: Bool, -i: D.Instance, -q: D.Question, -at: D.Position, -tag: Con
 def again_plain(looks: Bool, -i: D.Instance, -q: D.Question, -at: D.Position, +p: D.Question, -rest: V.Ask, h: Bad.True(i, q, rest), +at2: D.Position, e: {at2 == at : D.Position}) -> Bad.True(i, q, V.Hard.again(looks, at, p, rest)):
   match looks:
     case True{}:
-      %e : Bad.True(i, q, V.Hard.again(True{}, _, p, rest))
+      %e : Bad.True(i, q, V.Hard.again(looks, _, p, rest))
       if_plain(V.Tag.is_hard(at2, D.tag(p, at2)), i, q, at2, D.tag(p, at2), rest, h)
     case False{}:
       h
 
 def put_plain(-k: Name(), -i: D.Instance, -q: D.Question, rest: V.Ask, h: Bad.True(i, q, rest)) -> Bad.True(i, q, V.Ask.goal(D.Position{k, D.Claim.Proven{}}, Contract.Obey{}, rest)):
   match rest:
-    case V.Ask.goals{ks}:
+    case V.Ask.goals{_}:
       Unit{}
-    case V.Ask.bad{m}:
+    case V.Ask.bad{_}:
       h
-    case V.Ask.open{at, tag}:
+    case V.Ask.open{_, _}:
       h
 
 def goal_plain(at: D.Position, tag: Contract.Tag, -i: D.Instance, -q: D.Question, +rest: V.Ask, h: Bad.True(i, q, rest)) -> Bad.True(i, q, V.Ask.goal(at, tag, rest)):
   match at tag:
     case D.Position{k, D.Claim.Proven{}} Contract.Obey{}:
       put_plain(k, i, q, rest, h)
-    case D.Position{k, D.Claim.Proven{}} Contract.Break{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Break{}:
       h
-    case D.Position{k, D.Claim.Proven{}} Contract.Ignore{}:
+    case D.Position{_, D.Claim.Proven{}} Contract.Ignore{}:
       h
-    case D.Position{k, D.Claim.True{}} Contract.Obey{}:
+    case D.Position{_, D.Claim.True{}} Contract.Obey{}:
       h
-    case D.Position{k, D.Claim.True{}} Contract.Break{}:
+    case D.Position{_, D.Claim.True{}} Contract.Break{}:
       h
-    case D.Position{k, D.Claim.True{}} Contract.Ignore{}:
+    case D.Position{_, D.Claim.True{}} Contract.Ignore{}:
       h
 
 def asked_plain(asked: List<&2, D.Asked>, -i: D.Instance, -q: D.Question, +p: D.Question) -> Bad.True(i, q, V.Asked.ask(asked, p)):
@@ -284,7 +284,7 @@ def bad_rest(m: Maybe<&2, V.Misnamed>, rest: Contract.Tag, +asked: List<&2, D.As
     case Some{+m} rest:
       bad_hint(asked, rest, book, open, m, missing(asked, book, m, em))
     case None{} Contract.Ignore{}:
-      asked_plain(asked, D.Instance{book, open}, D.Question{asked, Contract.Ignore{}}, D.Question{asked, Contract.Ignore{}})
+      asked_plain(asked, D.Instance{book, open}, D.Question{asked, rest}, D.Question{asked, rest})
     case None{} Contract.Obey{}:
       Unit{}
     case None{} Contract.Break{}:
@@ -317,8 +317,8 @@ def in_put(b: Bool, +k: Name(), +more: Names(), +js: Names(), h: In(more, js)) -
 def in_goal(at: D.Position, +t: Contract.Tag, +rest: List<&2, D.Asked>, -ask: V.Ask, -ks: Names(), x: F.Goal<at, t, ask, ks>, go: @more: Names() -> {ask == V.Ask.goals{more} : V.Ask} -> In(more, Sl.Asked.names(rest))) -> In(ks, Sl.Asked.names(Con{D.Asked{at, t}, rest})):
   match at x:
     case D.Position{+k, +c} F.Goal{+more, er, es}:
-      %Equal.sym(Names(), ks, F.Names.put(F.Tag.is_goal(D.Position{k, c}, t), k, more), es) : In(_, Con{k, Sl.Asked.names(rest)})
-      in_put(F.Tag.is_goal(D.Position{k, c}, t), k, more, Sl.Asked.names(rest), go(more, er))
+      %Equal.sym(Names(), ks, F.Names.put(F.Tag.is_goal(at, t), k, more), es) : In(_, Con{k, Sl.Asked.names(rest)})
+      in_put(F.Tag.is_goal(at, t), k, more, Sl.Asked.names(rest), go(more, er))
 
 def strip_e(-looks: Bool, -p: D.Position, -q: D.Question, -rest: V.Ask, -ks: Names(), x: F.Strip<looks, p, q, rest, ks>) -> {rest == V.Ask.goals{ks} : V.Ask}:
   match x:
@@ -343,11 +343,11 @@ def rest_in(m: Maybe<&2, V.Misnamed>, +asked: List<&2, D.Asked>, r: Contract.Tag
     case Some{+m} r:
       F.not_goals(In(ks, Sl.Asked.names(asked)), V.Ask.bad{m}, ks, e, {==})
     case None{} Contract.Ignore{}:
-      asked_in(asked, D.Question{asked, Contract.Ignore{}}, ks, e)
+      asked_in(asked, D.Question{asked, r}, ks, e)
     case None{} Contract.Obey{}:
-      F.not_goals(In(ks, Sl.Asked.names(asked)), V.Ask.open{V.Asked.other(asked), Contract.Obey{}}, ks, e, {==})
+      F.not_goals(In(ks, Sl.Asked.names(asked)), V.Ask.open{V.Asked.other(asked), r}, ks, e, {==})
     case None{} Contract.Break{}:
-      F.not_goals(In(ks, Sl.Asked.names(asked)), V.Ask.open{V.Asked.other(asked), Contract.Break{}}, ks, e, {==})
+      F.not_goals(In(ks, Sl.Asked.names(asked)), V.Ask.open{V.Asked.other(asked), r}, ks, e, {==})
 
 # the names of the goals are names of the question
 def names_in(q: D.Question, +names: Nm.Trie<Bool>, +ks: Names(), e: {V.Question.ask(q, names) == V.Ask.goals{ks} : V.Ask}) -> In(ks, Sl.Question.names(q)):

@@ -61,8 +61,8 @@ def known.eq(+qs: Kn.Homes(), +z: Lk.Func, +f: Lk.Func, hz: Kn.Known(qs, z), hf:
 # one slot more before them
 def found.skip(+w: Maybe<&2, U32>, +c: Nat, +n: Nat, +t: Nat, +s: Nb.Slot, +ns: L.Ns(), +z: Lk.Func, h: Found(w, c, 1n+n, t, ns, z)) -> Found(w, c, n, 1n+t, Con{s, ns}, z):
   match h:
-    case Inl{o}:
-      Inl{o}
+    case Inl{_}:
+      h
     case Inr{Tuple{+k, Tuple{e, Tuple{lt, g}}}}:
       Inr{(1n+k, ((%Equal.sym(Nat, Nat.add(n, 1n+k), 1n+Nat.add(n, k), K.add.succ(n, k)) : {w == Some{L.U(_)} : Maybe<&2, U32>}; e), (lt, g)))}
 
@@ -115,8 +115,8 @@ def found.first(+w: Maybe<&2, U32>, +v: Maybe<&2, U32>, +c: Nat, +n: Nat, +t: Na
 
 def found.next(+v: Maybe<&2, U32>, +c: Nat, +n: Nat, +ss: L.Ss(), +u: Nat, +r: L.Ns(), +z: Lk.Func, h: Found(v, c, Nat.add(n, L.Len(ss)), u, r, z)) -> Found(v, c, n, Nat.add(L.Len(ss), u), Nb.Slots.of(ss, r), z):
   match h:
-    case Inl{o}:
-      Inl{o}
+    case Inl{_}:
+      h
     case Inr{Tuple{+k, Tuple{e, Tuple{lt, g}}}}:
       +m = L.Len(ss)
       Inr{(Nat.add(m, k), ((%K.add.assoc(n, m, k) : {v == Some{L.U(_)} : Maybe<&2, U32>}; e),

@@ -54,72 +54,72 @@ def le.use(-P: K.Sh -> K.Sh -> Type, w: K.Sh, s: K.Sh, h: Le(w, s), tt: P(K.Sh.t
     case K.Sh.term{} K.Sh.bad{}:
       tb
     case K.Sh.term{} K.Sh.nil{}:
-      Empty.absurd(P(K.Sh.term{}, K.Sh.nil{}), h)
+      Empty.absurd(P(w, s), h)
     case K.Sh.term{} K.Sh.list{+m}:
-      Empty.absurd(P(K.Sh.term{}, K.Sh.list{m}), h)
-    case K.Sh.term{} K.Sh.con{+c, +d}:
-      Empty.absurd(P(K.Sh.term{}, K.Sh.con{c, d}), h)
-    case K.Sh.lab{+k} K.Sh.term{}:
-      Empty.absurd(P(K.Sh.lab{k}, K.Sh.term{}), h)
-    case K.Sh.lab{+k} K.Sh.lab{+j}:
-      %h : P(K.Sh.lab{k}, K.Sh.lab{_})
+      Empty.absurd(P(w, K.Sh.list{m}), h)
+    case K.Sh.term{} K.Sh.con{_, _}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.lab{_} K.Sh.term{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.lab{+k} K.Sh.lab{_}:
+      %h : P(w, K.Sh.lab{_})
       ll(k)
-    case K.Sh.lab{+k} K.Sh.bad{}:
-      Empty.absurd(P(K.Sh.lab{k}, K.Sh.bad{}), h)
-    case K.Sh.lab{+k} K.Sh.nil{}:
-      Empty.absurd(P(K.Sh.lab{k}, K.Sh.nil{}), h)
-    case K.Sh.lab{+k} K.Sh.list{+m}:
-      Empty.absurd(P(K.Sh.lab{k}, K.Sh.list{m}), h)
-    case K.Sh.lab{+k} K.Sh.con{+c, +d}:
-      Empty.absurd(P(K.Sh.lab{k}, K.Sh.con{c, d}), h)
+    case K.Sh.lab{_} K.Sh.bad{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.lab{_} K.Sh.nil{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.lab{_} K.Sh.list{+m}:
+      Empty.absurd(P(w, K.Sh.list{m}), h)
+    case K.Sh.lab{_} K.Sh.con{_, _}:
+      Empty.absurd(P(w, s), h)
     case K.Sh.bad{} K.Sh.term{}:
-      Empty.absurd(P(K.Sh.bad{}, K.Sh.term{}), h)
-    case K.Sh.bad{} K.Sh.lab{+j}:
-      Empty.absurd(P(K.Sh.bad{}, K.Sh.lab{j}), h)
+      Empty.absurd(P(w, s), h)
+    case K.Sh.bad{} K.Sh.lab{_}:
+      Empty.absurd(P(w, s), h)
     case K.Sh.bad{} K.Sh.bad{}:
       bb
     case K.Sh.bad{} K.Sh.nil{}:
-      Empty.absurd(P(K.Sh.bad{}, K.Sh.nil{}), h)
+      Empty.absurd(P(w, s), h)
     case K.Sh.bad{} K.Sh.list{+m}:
-      Empty.absurd(P(K.Sh.bad{}, K.Sh.list{m}), h)
-    case K.Sh.bad{} K.Sh.con{+c, +d}:
-      Empty.absurd(P(K.Sh.bad{}, K.Sh.con{c, d}), h)
+      Empty.absurd(P(w, K.Sh.list{m}), h)
+    case K.Sh.bad{} K.Sh.con{_, _}:
+      Empty.absurd(P(w, s), h)
     case K.Sh.nil{} K.Sh.term{}:
-      Empty.absurd(P(K.Sh.nil{}, K.Sh.term{}), h)
-    case K.Sh.nil{} K.Sh.lab{+j}:
-      Empty.absurd(P(K.Sh.nil{}, K.Sh.lab{j}), h)
+      Empty.absurd(P(w, s), h)
+    case K.Sh.nil{} K.Sh.lab{_}:
+      Empty.absurd(P(w, s), h)
     case K.Sh.nil{} K.Sh.bad{}:
-      Empty.absurd(P(K.Sh.nil{}, K.Sh.bad{}), h)
+      Empty.absurd(P(w, s), h)
     case K.Sh.nil{} K.Sh.nil{}:
       nn
     case K.Sh.nil{} K.Sh.list{+m}:
-      Empty.absurd(P(K.Sh.nil{}, K.Sh.list{m}), h)
-    case K.Sh.nil{} K.Sh.con{+c, +d}:
-      Empty.absurd(P(K.Sh.nil{}, K.Sh.con{c, d}), h)
-    case K.Sh.list{+n} K.Sh.term{}:
-      Empty.absurd(P(K.Sh.list{n}, K.Sh.term{}), h)
-    case K.Sh.list{+n} K.Sh.lab{+j}:
-      Empty.absurd(P(K.Sh.list{n}, K.Sh.lab{j}), h)
-    case K.Sh.list{+n} K.Sh.bad{}:
-      Empty.absurd(P(K.Sh.list{n}, K.Sh.bad{}), h)
+      Empty.absurd(P(w, K.Sh.list{m}), h)
+    case K.Sh.nil{} K.Sh.con{_, _}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.list{_} K.Sh.term{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.list{_} K.Sh.lab{_}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.list{_} K.Sh.bad{}:
+      Empty.absurd(P(w, s), h)
     case K.Sh.list{+n} K.Sh.nil{}:
-      %Equal.sym(Nat, n, 0n, h) : P(K.Sh.list{_}, K.Sh.nil{})
+      %Equal.sym(Nat, n, 0n, h) : P(K.Sh.list{_}, s)
       ln
     case K.Sh.list{+n} K.Sh.list{+m}:
       lL(n, m, h)
     case K.Sh.list{+n} K.Sh.con{+c, +d}:
       (i, l) = h
       lc(n, c, d, i, l)
-    case K.Sh.con{+a, +b} K.Sh.term{}:
-      Empty.absurd(P(K.Sh.con{a, b}, K.Sh.term{}), h)
-    case K.Sh.con{+a, +b} K.Sh.lab{+j}:
-      Empty.absurd(P(K.Sh.con{a, b}, K.Sh.lab{j}), h)
-    case K.Sh.con{+a, +b} K.Sh.bad{}:
-      Empty.absurd(P(K.Sh.con{a, b}, K.Sh.bad{}), h)
-    case K.Sh.con{+a, +b} K.Sh.nil{}:
-      Empty.absurd(P(K.Sh.con{a, b}, K.Sh.nil{}), h)
-    case K.Sh.con{+a, +b} K.Sh.list{+m}:
-      Empty.absurd(P(K.Sh.con{a, b}, K.Sh.list{m}), h)
+    case K.Sh.con{_, _} K.Sh.term{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.con{_, _} K.Sh.lab{_}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.con{_, _} K.Sh.bad{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.con{_, _} K.Sh.nil{}:
+      Empty.absurd(P(w, s), h)
+    case K.Sh.con{_, _} K.Sh.list{+m}:
+      Empty.absurd(P(w, K.Sh.list{m}), h)
     case K.Sh.con{+a, +b} K.Sh.con{+c, +d}:
       (l, m) = h
       cc(a, b, c, d, l, m)
@@ -191,21 +191,21 @@ def term.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(
   match mw ms:
     case None{} +ms0:
       B.ff(K.True(K.Sh.is_term(ms0)), t)
-    case Some{w} None{}:
-      Empty.absurd(K.True(K.Sh.is_term(None{})), h)
+    case Some{_} None{}:
+      Empty.absurd(K.True(K.Sh.is_term(ms)), h)
     case Some{+w} Some{+s}:
       {le.use(x => y => K.True(K.Sh.is_term(Some{x})) -> K.True(K.Sh.is_term(Some{y})), w, s, h, e => e, k => e => {==}, e => {==}, k => e => e, e => e,
-        e => e, e => e, n => m => l => e => e, n => a => b => i => l => e => B.ff(K.True(K.Sh.is_term(Some{K.Sh.con{a, b}})), e), a => b => c => d => l => m => e => e) : K.True(K.Sh.is_term(Some{w})) -> K.True(K.Sh.is_term(Some{s}))}(t)
+        e => e, e => e, n => m => l => e => e, n => a => b => i => l => e => B.ff(K.True(K.Sh.is_term(Some{K.Sh.con{a, b}})), e), a => b => c => d => l => m => e => e) : K.True(K.Sh.is_term(mw)) -> K.True(K.Sh.is_term(ms))}(t)
 
 def list.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(K.Sh.is_list(mw))) -> K.True(K.Sh.is_list(ms)):
   match mw ms:
     case None{} +ms0:
       B.ff(K.True(K.Sh.is_list(ms0)), t)
-    case Some{w} None{}:
-      Empty.absurd(K.True(K.Sh.is_list(None{})), h)
+    case Some{_} None{}:
+      Empty.absurd(K.True(K.Sh.is_list(ms)), h)
     case Some{+w} Some{+s}:
       {le.use(x => y => K.True(K.Sh.is_list(Some{x})) -> K.True(K.Sh.is_list(Some{y})), w, s, h, e => e, k => e => e, e => e, k => e => e, e => e,
-        e => e, e => {==}, n => m => l => e => {==}, n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K.True(K.Sh.is_list(Some{w})) -> K.True(K.Sh.is_list(Some{s}))}(t)
+        e => e, e => {==}, n => m => l => e => {==}, n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K.True(K.Sh.is_list(mw)) -> K.True(K.Sh.is_list(ms))}(t)
 
 def full.list(n: Nat, m: Nat, l: W.Le(n, m), e: K.True(K.Sh.is_full(Some{K.Sh.list{n}}))) -> K.True(K.Sh.is_full(Some{K.Sh.list{m}})):
   match n m:
@@ -220,11 +220,11 @@ def full.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(
   match mw ms:
     case None{} +ms0:
       B.ff(K.True(K.Sh.is_full(ms0)), t)
-    case Some{w} None{}:
-      Empty.absurd(K.True(K.Sh.is_full(None{})), h)
+    case Some{_} None{}:
+      Empty.absurd(K.True(K.Sh.is_full(ms)), h)
     case Some{+w} Some{+s}:
       {le.use(x => y => K.True(K.Sh.is_full(Some{x})) -> K.True(K.Sh.is_full(Some{y})), w, s, h, e => e, k => e => e, e => e, k => e => e, e => e,
-        e => e, e => e, n => m => l => e => full.list(n, m, l, e), n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K.True(K.Sh.is_full(Some{w})) -> K.True(K.Sh.is_full(Some{s}))}(t)
+        e => e, e => e, n => m => l => e => full.list(n, m, l, e), n => a => b => i => l => e => {==}, a => b => c => d => l => m => e => {==}) : K.True(K.Sh.is_full(mw)) -> K.True(K.Sh.is_full(ms))}(t)
 
 def gives.le(g: Bool, +mw: Maybe<&2, K.Sh>, +ms: Maybe<&2, K.Sh>, h: MLe(mw, ms), t: K.True(K.Sh.gives(mw, g))) -> K.True(K.Sh.gives(ms, g)):
   match g:
@@ -242,8 +242,8 @@ def at.le(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>, i: Nat, h: Les(ws, ss)) -> MLe
       Unit{}
     case Nil{} Con{_, _} _:
       Unit{}
-    case Con{+w, +ws2} Nil{} +j:
-      Empty.absurd(MLe(K.Shs.at(Con{w, ws2}, j), None{}), h)
+    case Con{_, _} Nil{} +j:
+      Empty.absurd(MLe(K.Shs.at(ws, j), None{}), h)
     case Con{_, _} Con{_, _} 0n:
       (l, _) = h
       l
@@ -272,10 +272,10 @@ def append.le(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>, +vs: List<&2, K.Sh>, +us: 
   match ws ss:
     case Nil{} Nil{}:
       g
-    case Nil{} Con{+s, +ss2}:
-      Empty.absurd(Les(vs, K.Shs.append(Con{s, ss2}, us)), h)
-    case Con{+w, +ws2} Nil{}:
-      Empty.absurd(Les(K.Shs.append(Con{w, ws2}, vs), us), h)
+    case Nil{} Con{_, _}:
+      Empty.absurd(Les(vs, K.Shs.append(ss, us)), h)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Les(K.Shs.append(ws, vs), us), h)
     case Con{_, ws2} Con{_, ss2}:
       (l, m) = h
       (l, append.le(ws2, ss2, vs, us, m, g))
@@ -284,10 +284,10 @@ def length.le(ws: List<&2, K.Sh>, ss: List<&2, K.Sh>, h: Les(ws, ss)) -> {K.Shs.
   match ws ss:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{+s, +ss2}:
-      Empty.absurd({0n == K.Shs.length(Con{s, ss2}) : Nat}, h)
-    case Con{+w, +ws2} Nil{}:
-      Empty.absurd({K.Shs.length(Con{w, ws2}) == 0n : Nat}, h)
+    case Nil{} Con{_, _}:
+      Empty.absurd({0n == K.Shs.length(ss) : Nat}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({K.Shs.length(ws) == 0n : Nat}, h)
     case Con{_, +ws2} Con{_, +ss2}:
       (_, m) = h
       Equal.cong(Nat, Nat, n => 1n+n, K.Shs.length(ws2), K.Shs.length(ss2), length.le(ws2, ss2, m))
@@ -356,7 +356,7 @@ def con.size(a: K.Sh, +b: K.Sh, h: Le(a, b)) -> W.Le(K.Sh.size(a), K.Sh.size(b))
       W.le.zero(K.Sh.size(b))
     case K.Sh.list{+n}:
       size.le(b, n, h)
-    case K.Sh.con{+a0, +x}:
+    case K.Sh.con{_, +x}:
       match b:
         case K.Sh.con{_, +y}:
           (_, l) = h
@@ -376,8 +376,8 @@ def held.one(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, h: MLe(mw, ms)) -> MLe(K.
   match mw ms:
     case None{} _:
       Unit{}
-    case Some{+w} None{}:
-      Empty.absurd(MLe(K.Sh.held(Some{w}), None{}), h)
+    case Some{_} None{}:
+      Empty.absurd(MLe(K.Sh.held(mw), ms), h)
     case Some{+w} Some{+s}:
       le.use(x => y => MLe(K.Sh.held(Some{x}), K.Sh.held(Some{y})), w, s, h, Unit{}, k => Unit{}, Unit{}, k => {==}, Unit{},
         Unit{}, Unit{}, n => m => l => held.list(n, m, l), n => a => b => i => l => held.con(n, b, l), a => b => c => d => l => m => con.size(b, d, m))
@@ -389,9 +389,9 @@ def con.le(mw: Maybe<&2, K.Sh>, ms: Maybe<&2, K.Sh>, ws: Maybe<&2, List<&2, K.Sh
     case Some{_} _ None{} _:
       Unit{}
     case Some{+w} None{} Some{+x} +ss0:
-      Empty.absurd(MLes(Some{Con{w, x}}, K.Shs.con(None{}, ss0)), h)
-    case Some{+w} Some{+s} Some{+x} None{}:
-      Empty.absurd(MLes(Some{Con{w, x}}, None{}), g)
+      Empty.absurd(MLes(Some{Con{w, x}}, K.Shs.con(ms, ss0)), h)
+    case Some{+w} Some{_} Some{+x} None{}:
+      Empty.absurd(MLes(Some{Con{w, x}}, ss), g)
     case Some{_} Some{_} Some{_} Some{_}:
       (h, g)
 

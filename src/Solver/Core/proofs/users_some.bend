@@ -99,7 +99,7 @@ def weight_set(+k: Name(), t: Index()) -> {Nat.add(W(Nm.Trie.set(Names(), k, Non
       {==}
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
       +h = Nm.Name.hash(k)
-      weight_put(Nm.Trie.node{i, j, v, lo, hi}, h, h, k)
+      weight_put(t, h, h, k)
 
 # The walk
 # --------
@@ -215,16 +215,16 @@ def some_of(m: Maybe<&2, Marks()>, h: {Maybe.is_some(&2, Marks(), m) == True{} :
     case Some{+g}:
       Is.Some{g, {==}}
     case None{}:
-      K.ff(Is.Some<None{}>, h)
+      K.ff(Is.Some<m>, h)
 
 def gone_if(a: Maybe<&2, Marks()>, +k: Name(), +by: Index(), +refs: Index(), -n: Nat, ea: {U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs) == a : Maybe<&2, Marks()>}) ->
   Is.Some<U.Gone.if(U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs))>:
   match a:
     case Some{+g}:
-      %Equal.sym(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), Some{g}, ea) : Is.Some<U.Gone.if(_, u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs))>
+      %Equal.sym(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), a, ea) : Is.Some<U.Gone.if(_, u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs))>
       Is.Some{g, {==}}
     case None{}:
-      %Equal.sym(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), None{}, ea) : Is.Some<U.Gone.if(_, u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs))>
+      %Equal.sym(Maybe<&2, Marks()>, U.Users.go(1n+n, [k], Nm.Trie.empty{}, by, refs), a, ea) : Is.Some<U.Gone.if(_, u => U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs))>
       some_of(U.Users.go(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs), go_some(1n+U.Users.weight(by), [k], Nm.Trie.empty{}, by, refs, Nil{}, K.le.refl(U.Users.weight(by)), Unit{}))
 
 def gone_by(+by: Index(), +refs: Index(), +n: Nat, +k: Name()) -> Is.Some<U.Users.gone(Some{by}, Y.Index{refs, n}, k)>:
@@ -233,7 +233,7 @@ def gone_by(+by: Index(), +refs: Index(), +n: Nat, +k: Name()) -> Is.Some<U.User
 # once the shelf has the index of who names a name, what goes with a name is known
 def gone_some(x: Sh.Shelf, +k: Name()) -> Is.Some<Sh.Shelf.gone(Sh.Shelf.users(x), k)>:
   match x:
-    case Sh.Shelf{+t, +at, Y.Index{+refs, +n}, Some{+by}}:
+    case Sh.Shelf{_, _, Y.Index{+refs, +n}, Some{+by}}:
       gone_by(by, refs, n, k)
-    case Sh.Shelf{+t, +at, Y.Index{+refs, +n}, None{}}:
+    case Sh.Shelf{+t, _, Y.Index{+refs, +n}, None{}}:
       gone_by(U.Users.add(True{}, Sl.Defs.names(Sh.Tree.defs(t, Nil{})), refs, Nm.Trie.empty{}), refs, n, k)

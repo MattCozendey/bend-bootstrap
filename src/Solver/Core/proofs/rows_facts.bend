@@ -33,8 +33,8 @@ def Old2.nb(-a: U32, -b: U32, o: Old2<a, b>) -> {Mg.Ref.is_new(b) == False{} : B
 
 def factw_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -x: S.Weak, p: St.FactW<N, ds, w, x>) -> St.FactW<N, ds, St.Base(w), x>:
   match p:
-    case St.FactW.none{e}:
-      St.FactW.none{e}
+    case St.FactW.none{_}:
+      p
     case St.FactW.is{s, +t, +r, e, nz, +T, +R, pt, pr, q, q2, tr, +nn}:
       +o = old2(t, r, nn)
       St.FactW.is{s, t, r, e, nz, T, R, Rs.is_base(k, M, N, w, rows, ok, t, T, pt, Old2.na(t, r, o)), Rs.is_base(k, M, N, w, rows, ok, r, R, pr, Old2.nb(t, r, o)), q, q2, tr, nn}
@@ -43,8 +43,8 @@ def factw_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Ro
 
 def facts_base(-k: Bool, +M: Nat, -N: Mg.Names, -ds: List<&2, Bk.Def>, +w: Mg.Rows, +rows: Ar.Tree<S.Row>, +ok: St.Rows.Ok(k, M, w, w, rows), -x: S.Same, p: St.FactS<N, ds, w, x>) -> St.FactS<N, ds, St.Base(w), x>:
   match p:
-    case St.FactS.none{e}:
-      St.FactS.none{e}
+    case St.FactS.none{_}:
+      p
     case St.FactS.is{s, +a, +b, r, e, nz, +A, +B, pa, pb, q, q2, +nn}:
       +o = old2(a, b, nn)
       St.FactS.is{s, a, b, r, e, nz, A, B, Rs.is_base(k, M, N, w, rows, ok, a, A, pa, Old2.na(a, b, o)), Rs.is_base(k, M, N, w, rows, ok, b, B, pb, Old2.nb(a, b, o)), q, q2, nn}
@@ -102,27 +102,27 @@ def all_leaf(-T: Data, -P: T -> Data, +x: T, p: Ar.All<T, P, Ar.Leaf{x}>) -> P(x
   match p:
     case Ar.All.leaf{+x2, px, +e}:
       (%Equal.sym(T, x, x2, Equal.cong(Ar.Tree<T>, T, t => leaf_val(T, t, x), Ar.Leaf{x}, Ar.Leaf{x2}, e)) : P(_); px)
-    case Ar.All.node{xs, ys, l, r, e}:
+    case Ar.All.node{xs, ys, _, _, e}:
       Ar.no(P(x), Equal.sym(Bool, True{}, False{}, Equal.cong(Ar.Tree<T>, Bool, t => is_leaf(T, t), Ar.Leaf{x}, Ar.Node{xs, ys}, e)))
 
 def all_l(-T: Data, -P: T -> Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, p: Ar.All<T, P, Ar.Node{xs, ys}>) -> Ar.All<T, P, xs>:
   match p:
-    case Ar.All.leaf{x, px, e}:
+    case Ar.All.leaf{x, _, e}:
       Ar.no(Ar.All<T, P, xs>, Equal.cong(Ar.Tree<T>, Bool, t => is_leaf(T, t), Ar.Node{xs, ys}, Ar.Leaf{x}, e))
-    case Ar.All.node{+xs2, +ys2, l, r, +e}:
+    case Ar.All.node{+xs2, +ys2, l, _, +e}:
       (%Equal.sym(Ar.Tree<T>, xs, xs2, Equal.cong(Ar.Tree<T>, Ar.Tree<T>, t => tree_l(T, t, xs), Ar.Node{xs, ys}, Ar.Node{xs2, ys2}, e)) : Ar.All<T, P, _>; l)
 
 def all_r(-T: Data, -P: T -> Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, p: Ar.All<T, P, Ar.Node{xs, ys}>) -> Ar.All<T, P, ys>:
   match p:
-    case Ar.All.leaf{x, px, e}:
+    case Ar.All.leaf{x, _, e}:
       Ar.no(Ar.All<T, P, ys>, Equal.cong(Ar.Tree<T>, Bool, t => is_leaf(T, t), Ar.Node{xs, ys}, Ar.Leaf{x}, e))
-    case Ar.All.node{+xs2, +ys2, l, r, +e}:
+    case Ar.All.node{+xs2, +ys2, _, r, +e}:
       (%Equal.sym(Ar.Tree<T>, ys, ys2, Equal.cong(Ar.Tree<T>, Ar.Tree<T>, t => tree_r(T, t, ys), Ar.Node{xs, ys}, Ar.Node{xs2, ys2}, e)) : Ar.All<T, P, _>; r)
 
 def head_base(-k: Bool, -w: Mg.Rows, +x: S.Head, h: St.HeadOk<k, w, 1, x>, nr: {Mg.Ref.is_new(S.Head.ref(x, 1)) == False{} : Bool}) -> St.HeadOk<k, St.Base(w), 1, x>:
   match h:
-    case St.HeadOk.old{g2, r, e, lt}:
-      St.HeadOk.old{g2, r, e, lt}
+    case St.HeadOk.old{_, _, _, _}:
+      h
     case St.HeadOk.now{+r, +e, p}:
       St.HeadOk.now{r, e, Rs.num_base(k, w, r, p, (%e : {Mg.Ref.is_new(S.Head.ref(_, 1)) == False{} : Bool}; nr))}
 

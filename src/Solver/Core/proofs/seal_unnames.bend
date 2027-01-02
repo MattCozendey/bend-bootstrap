@@ -136,8 +136,8 @@ def leaf_unshut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term
 
 def labs_unshut(-N: Mg.Names, +n: Pc.Split<N>, -w: Mg.Rows, -t: U32, -ls: List<&2, Mg.Name>, p: Mg.Labs<Sn.Shuts(N), w, t, ls>) -> Mg.Labs<N, w, t, ls>:
   match p:
-    case Mg.Labs.none{ex, eq}:
-      Mg.Labs.none{ex, eq}
+    case Mg.Labs.none{_, _}:
+      p
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
       +hn = has_unshut(N, n, a, na)
       Mg.Labs.more{m, a, b, c, js, in, km, hn, ne, labs_unshut(N, n, w, Mg.Idx(b), js, p),
@@ -167,7 +167,7 @@ def is_unshut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Pc.Split<N>, -w: Mg.Rows,
       Mg.Is.bc{m, a, b, c, X, Y, f, r, is_unshut_go(N, no, n, w, b, X, px, Pc.Live{b, {==}}), is_unshut_go(N, no, n, w, c, Y, py, Pc.Live{c, {==}}), hn,
         Equal.trans(Bk.Term, T, Mg.Made2(Sn.Shuts(N), Mg.Knd(t), m, a, X, Y), Mg.Made2(N, Mg.Knd(t), m, a, X, Y), eq, (%e : {Mg.Made2(Sn.Shuts(N), Mg.Knd(_), m, a, X, Y) == Mg.Made2(N, Mg.Knd(_), m, a, X, Y) : Bk.Term};
           Equal.sym(Bk.Term, Mg.Made2(N, Mg.Knd(u), m, a, X, Y), Mg.Made2(Sn.Shuts(N), Mg.Knd(u), m, a, X, Y), Rn.made_two(Mg.Knd(u), N, Sn.Shuts(N), m, a, X, Y, Sn.get_shut(N, n, a, hn)))))}
-    case Mg.Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, +eq} Pc.Live{+u, +e}:
+    case Mg.Is.abc{+m, +a, +b, +c, +X, +Y, +Z, f, r, px, py, pz, +eq} Pc.Live{_, _}:
       Mg.Is.abc{m, a, b, c, X, Y, Z, f, r, is_unshut_go(N, no, n, w, a, X, px, Pc.Live{a, {==}}), is_unshut_go(N, no, n, w, b, Y, py, Pc.Live{b, {==}}), is_unshut_go(N, no, n, w, c, Z, pz, Pc.Live{c, {==}}),
         eq}
     case Mg.Is.labs{+ls, f, ok, p, eq} _:

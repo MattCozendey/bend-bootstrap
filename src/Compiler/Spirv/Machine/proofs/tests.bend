@@ -107,22 +107,22 @@ def goes(neg: Bool, b: Bool, +n: U32, +pc: U32, +d: U32, i: Is(n)) ->
       (i0, i1) = i
       (i2, i3) = i1
       (i4, i5) = i3
-      (i2, (%Equal.sym(U32, O.Right(U32.or(128, n), 7n), 1, i5) : {Bool.pick(U32, U32.is_eq(Me.Bit(True{}), _), U32.add(pc, d), U32.add(pc, 4)) == Next(True{}, True{}, pc, d) : U32}; {==}))
+      (i2, (%Equal.sym(U32, O.Right(U32.or(128, n), 7n), 1, i5) : {Bool.pick(U32, U32.is_eq(Me.Bit(neg), _), U32.add(pc, d), U32.add(pc, 4)) == Next(neg, neg, pc, d) : U32}; {==}))
     case True{} False{}:
       (i0, i1) = i
       (i2, i3) = i1
       (i4, i5) = i3
-      (i2, (%Equal.sym(U32, O.Right(U32.or(128, n), 7n), 1, i5) : {Bool.pick(U32, U32.is_eq(Me.Bit(False{}), _), U32.add(pc, d), U32.add(pc, 4)) == Next(True{}, False{}, pc, d) : U32}; {==}))
+      (i2, (%Equal.sym(U32, O.Right(U32.or(128, n), 7n), 1, i5) : {Bool.pick(U32, U32.is_eq(Me.Bit(b), _), U32.add(pc, d), U32.add(pc, 4)) == Next(neg, b, pc, d) : U32}; {==}))
     case False{} True{}:
       (i0, i1) = i
       (i2, i3) = i1
       (i4, i5) = i3
-      (i0, (%Equal.sym(U32, O.Right(n, 7n), 0, i4) : {Bool.pick(U32, U32.is_eq(Me.Bit(True{}), _), U32.add(pc, d), U32.add(pc, 4)) == Next(False{}, True{}, pc, d) : U32}; {==}))
+      (i0, (%Equal.sym(U32, O.Right(n, 7n), 0, i4) : {Bool.pick(U32, U32.is_eq(Me.Bit(b), _), U32.add(pc, d), U32.add(pc, 4)) == Next(neg, b, pc, d) : U32}; {==}))
     case False{} False{}:
       (i0, i1) = i
       (i2, i3) = i1
       (i4, i5) = i3
-      (i0, (%Equal.sym(U32, O.Right(n, 7n), 0, i4) : {Bool.pick(U32, U32.is_eq(Me.Bit(False{}), _), U32.add(pc, d), U32.add(pc, 4)) == Next(False{}, False{}, pc, d) : U32}; {==}))
+      (i0, (%Equal.sym(U32, O.Right(n, 7n), 0, i4) : {Bool.pick(U32, U32.is_eq(Me.Bit(neg), _), U32.add(pc, d), U32.add(pc, 4)) == Next(neg, neg, pc, d) : U32}; {==}))
 
 def after(+n: U32, +neg: Bool, +b: Bool, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +m: Mm.Buffers, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +e: U32, +d: U32, +run: U32, +left: U32, +pa: U32, +pb: U32, +ok: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, h: {S.Op.run(Test(n, neg), pc, fp, alt, sp, two, acc, e, d, x1, x2, y1, y2, m, run, left, pa, pb, ok, u, w, fs, fe, fm) == Some{Me.St{[run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, Test(n, neg), e, pa, pb, d, x1, x2, y1, y2, x1, x2, 0, fp, Me.Bit(b), u, w, fs, fe, fm], m}} : R.End()},
   i: K.P2({U32.is_lt(U32.and(Test(n, neg), 127), 6) == True{} : Bool}, {Bool.pick(U32, U32.is_eq(Me.Bit(b), O.Right(Test(n, neg), 7n)), U32.add(pc, d), U32.add(pc, 4)) == Next(neg, b, pc, d) : U32})) ->

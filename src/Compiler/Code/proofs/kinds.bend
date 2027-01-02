@@ -93,7 +93,7 @@ def Atoms.sorts.con(k: Maybe<&2, Sort>, ks: Maybe<&2, List<&2, Sort>>) -> Maybe<
 def Atoms.sorts(as: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +ks: List<&2, Sort>) -> Maybe<&2, List<&2, Sort>>:
   match as:
     case Nil{}:
-      Some{Nil{}}
+      Some{as}
     case Con{a, rest}:
       Atoms.sorts.con(Atom.sort(a, kd, ks), Atoms.sorts(rest, kd, ks))
 
@@ -197,7 +197,7 @@ def Wf(v: Cd.Val, -kd: List<&2, Cd.Def>, s: Shape) -> Data:
     case Cd.Val.opq{} Shape.one{Sort.term{}}:
       Unit
     case Cd.Val.tup{_, a, b} Shape.one{Sort.term{}}:
-      P2(Wf(a, kd, Shape.one{Sort.term{}}), Wf(b, kd, Shape.one{Sort.term{}}))
+      P2(Wf(a, kd, s), Wf(b, kd, s))
     case Cd.Val.fun{_, f, vs} Shape.one{Sort.term{}}:
       Sigma<&2, &2, List<&2, Sort>, ks => P2(Wf(vs, kd, Shape.env{ks}), Kd(f, kd, Sorts.snoc(ks, Sort.term{}), Sort.term{}))>
     case Cd.Val.exp{f, vs} Shape.one{Sort.term{}}:
@@ -207,7 +207,7 @@ def Wf(v: Cd.Val, -kd: List<&2, Cd.Def>, s: Shape) -> Data:
     case Cd.Val.nil{} Shape.one{Sort.list{}}:
       Unit
     case Cd.Val.con{a, b} Shape.one{Sort.list{}}:
-      P2(Wf(a, kd, Shape.one{Sort.term{}}), Wf(b, kd, Shape.one{Sort.list{}}))
+      P2(Wf(a, kd, Shape.one{Sort.term{}}), Wf(b, kd, s))
     case Cd.Val.nil{} Shape.env{Nil{}}:
       Unit
     case Cd.Val.con{a, b} Shape.env{Con{k, ks}}:

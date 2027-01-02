@@ -99,7 +99,7 @@ def slot.at(s: Nb.Slot, +t: Tn.Turn, +ts: Tn.Turns(), +ps: A.Pieces(), +deep: Na
 def Tail(ns: M.Ns()) -> M.Ns():
   match ns:
     case Nil{}:
-      Nil{}
+      ns
     case Con{_, rest}:
       rest
 
@@ -136,13 +136,13 @@ def past.nil(k: Nat) -> {Past(Nil{}, k) == Nil{} : M.Ns()}:
 def past.get(ns: M.Ns(), k: Nat) -> {M.At(ns, k) == First(Past(ns, k)) : Maybe<&2, Nb.Slot>}:
   match ns k:
     case Nil{} +j:
-      %Equal.sym(M.Ns(), Past(Nil{}, j), Nil{}, past.nil(j)) : {M.At(Nil{}, j) == First(_) : Maybe<&2, Nb.Slot>}
+      %Equal.sym(M.Ns(), Past(ns, j), ns, past.nil(j)) : {M.At(ns, j) == First(_) : Maybe<&2, Nb.Slot>}
       %M.nil.at(j) : {_ == None{} : Maybe<&2, Nb.Slot>}
       {==}
-    case Con{+s, +rest} 0n:
+    case Con{_, _} 0n:
       {==}
     case Con{+s, +rest} 1n++j:
-      %Equal.sym(M.Ns(), Past(Con{s, rest}, 1n+j), Past(rest, j), past.con(j, s, rest)) : {M.At(rest, j) == First(_) : Maybe<&2, Nb.Slot>}
+      %Equal.sym(M.Ns(), Past(ns, 1n+j), Past(rest, j), past.con(j, s, rest)) : {M.At(rest, j) == First(_) : Maybe<&2, Nb.Slot>}
       past.get(rest, j)
 
 # FACT: the host has all functions
@@ -152,8 +152,8 @@ def fns.are(ns: M.Ns(), +t: Tn.Turn, +ts: Tn.Turns(), +ps: A.Pieces(), +deep: Na
       Unit{}
     case Con{+s, +rest}:
       +all = Gd.Slots(deep, Tn.Turns.linked(Con{t, ts}))
-      (slot.at(s, t, ts, ps, deep, ed, r, k, Equal.trans(Maybe<&2, Nb.Slot>, M.At(all, k), First(Past(all, k)), Some{s}, past.get(all, k), Equal.cong(M.Ns(), Maybe<&2, Nb.Slot>, l => First(l), Past(all, k), Con{s, rest}, e))),
-        fns.are(rest, t, ts, ps, deep, ed, r, 1n+k, Equal.cong(M.Ns(), M.Ns(), l => Tail(l), Past(all, k), Con{s, rest}, e)))
+      (slot.at(s, t, ts, ps, deep, ed, r, k, Equal.trans(Maybe<&2, Nb.Slot>, M.At(all, k), First(Past(all, k)), Some{s}, past.get(all, k), Equal.cong(M.Ns(), Maybe<&2, Nb.Slot>, l => First(l), Past(all, k), ns, e))),
+        fns.are(rest, t, ts, ps, deep, ed, r, 1n+k, Equal.cong(M.Ns(), M.Ns(), l => Tail(l), Past(all, k), ns, e)))
 
 # The code
 # --------

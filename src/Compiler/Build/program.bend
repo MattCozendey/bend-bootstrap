@@ -51,7 +51,7 @@ def Part.con(d: Maybe<&2, Bk.Def>, h: Nt.Home, s: Nt.Side, kn: Bd.Known, ps: Lis
 def Home.con(+h: Nt.Home, t: Nm.Trie<Bk.Def>, kn: Bd.Known, ps: List<&2, Fs.Part>) -> List<&2, Fs.Part>:
   match h:
     case Nt.Home.def{+s, +k}:
-      Part.con(Nm.Trie.get(Bk.Def, k, t), Nt.Home.def{s, k}, s, kn, ps)
+      Part.con(Nm.Trie.get(Bk.Def, k, t), h, s, kn, ps)
     case Nt.Home.rt{}:
       ps
 
@@ -59,7 +59,7 @@ def Home.con(+h: Nt.Home, t: Nm.Trie<Bk.Def>, kn: Bd.Known, ps: List<&2, Fs.Part
 def Homes.parts(hs: List<&2, Nt.Home>, +t: Nm.Trie<Bk.Def>, +kn: Bd.Known) -> List<&2, Fs.Part>:
   match hs:
     case Nil{}:
-      Nil{}
+      hs
     case Con{h, rest}:
       Home.con(h, t, kn, Homes.parts(rest, t, kn))
 
@@ -184,7 +184,7 @@ def Code.homes(c: Fl.Code, r: List<&2, Nt.Home>) -> List<&2, Nt.Home>:
 def Blocks.homes(bs: List<&2, Fl.Block>) -> List<&2, Nt.Home>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{Fl.Block{_, _, _, c}, rest}:
       Code.homes(c, Blocks.homes(rest))
 

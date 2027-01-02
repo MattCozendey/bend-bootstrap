@@ -136,7 +136,7 @@ def body(b: Bool, +me: Em.Self, +bs: En.Labels(), +c: Nt.Ins, +us: Sa.Wds(), +ls
   match b:
     case False{}:
       sim(Em.Hp.global{}, ls, h, l, Ld.live(fx, n, gl, mem, m0, gs, pages, max, oks, Em.Hp.global{}, us, ls, U32.from_nat(mm), gb, a, Ir.regs.any(gs, gl, Nil{}, ls, n, Ld.glob.regs(fx, n, gl, mem, m0, gs, pages, max, oks, gb)), (shape.few(mm, us, f, hn), (tmp.in(U32.from_nat(mm), ls, r), r))),
-        Lc.room(c, Sa.Len(us), 0n, False{}, U32.to_nat(U32.from_nat(mm)), False{}, last.few(c, mm, us, hm, f), (%Equal.sym(Bool, Lc.Cells(c, False{}), False{}, eb) : {Lc.Imp(_, False{}) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, False{}), False{}) == True{} : Bool})))
+        Lc.room(c, Sa.Len(us), 0n, b, U32.to_nat(U32.from_nat(mm)), b, last.few(c, mm, us, hm, f), (%Equal.sym(Bool, Lc.Cells(c, b), b, eb) : {Lc.Imp(_, b) == True{} : Bool}; {==} : {Lc.Imp(Lc.Cells(c, b), b) == True{} : Bool})))
     case True{}:
       loaded(me, bs, c, us, ls, mm, p, z, fx, o, n, callers, cs, gl, mem, h, l, m0, gs, pages, max, oks, fs, hm, f, sim,
         Ld.load(fx, o, n, z, bs, callers, cs, Nil{}, ls, U32.from_nat(mm), gl, mem, h, l, us, m0, gs, pages, max, oks, Em.Hp.local{U32.from_nat(1n+mm), 0}, Nil{}, Em.Ins.code(c, U32.from_nat(Sa.Len(us)), Em.At{U32.from_nat(mm), Em.Hp.local{U32.from_nat(1n+mm), 0}}, me), a, (shape.few(mm, us, f, hn), (tmp.in(U32.from_nat(mm), ls, r), hp.at(mm, ls, f, r))), gb))

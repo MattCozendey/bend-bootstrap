@@ -39,29 +39,29 @@ def EN(tree: Bool, -ds: List<&2, Bk.Def>, -t: Bk.Term, -r: W.WR) -> Data:
 def Vx(tree: Bool, -ds: List<&2, Bk.Def>, -q: Bk.Quan, -x: Bk.Term) -> Data:
   match tree:
     case True{}:
-      {True{} == True{} : Bool}
+      {tree == tree : Bool}
     case False{}:
-      {Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})) == True{} : Bool}
+      {Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, tree)) == True{} : Bool}
 
 def ap.step(q: Bk.Quan, +ds: List<&2, Bk.Def>, -f: Bk.Term, +x: Bk.Term, -sf: Maybe<Bk.Term>, -vf: Bool, -r: Maybe<Bk.Term>,
   ef: {sf == None{} : Maybe<Bk.Term>}, hf: {vf == True{} : Bool}, +hx: {Bool.or(Bool.not(El.Quan.live(q)), El.Eval.vals(ds, x, False{})) == True{} : Bool}) ->
   {El.Eval.step.app(q, f, x, sf, vf, El.Quan.live(q), El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}:
   match q:
     case Bk.Quan.Q0{}:
-      %Equal.sym(Maybe<Bk.Term>, sf, None{}, ef) : {El.Eval.step.app(Bk.Quan.Q0{}, f, x, _, vf, False{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Bool, vf, True{}, hf) : {El.Eval.step.app(Bk.Quan.Q0{}, f, x, None{}, _, False{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sf, None{}, ef) : {El.Eval.step.app(q, f, x, _, vf, False{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Bool, vf, True{}, hf) : {El.Eval.step.app(q, f, x, None{}, _, False{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q1{}:
-      %Equal.sym(Maybe<Bk.Term>, sf, None{}, ef) : {El.Eval.step.app(Bk.Quan.Q1{}, f, x, _, vf, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Bool, vf, True{}, hf) : {El.Eval.step.app(Bk.Quan.Q1{}, f, x, None{}, _, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, x), None{}, E.vl.none(ds, x, hx)) : {El.Eval.step.app(Bk.Quan.Q1{}, f, x, None{}, True{}, True{}, _, El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hx) : {El.Eval.step.app(Bk.Quan.Q1{}, f, x, None{}, True{}, True{}, None{}, _, r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sf, None{}, ef) : {El.Eval.step.app(q, f, x, _, vf, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Bool, vf, True{}, hf) : {El.Eval.step.app(q, f, x, None{}, _, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, x), None{}, E.vl.none(ds, x, hx)) : {El.Eval.step.app(q, f, x, None{}, True{}, True{}, _, El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hx) : {El.Eval.step.app(q, f, x, None{}, True{}, True{}, None{}, _, r) == r : Maybe<Bk.Term>}
       {==}
     case Bk.Quan.Q2{}:
-      %Equal.sym(Maybe<Bk.Term>, sf, None{}, ef) : {El.Eval.step.app(Bk.Quan.Q2{}, f, x, _, vf, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Bool, vf, True{}, hf) : {El.Eval.step.app(Bk.Quan.Q2{}, f, x, None{}, _, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, x), None{}, E.vl.none(ds, x, hx)) : {El.Eval.step.app(Bk.Quan.Q2{}, f, x, None{}, True{}, True{}, _, El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
-      %Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hx) : {El.Eval.step.app(Bk.Quan.Q2{}, f, x, None{}, True{}, True{}, None{}, _, r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, sf, None{}, ef) : {El.Eval.step.app(q, f, x, _, vf, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Bool, vf, True{}, hf) : {El.Eval.step.app(q, f, x, None{}, _, True{}, El.Eval.step(ds, x), El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Maybe<Bk.Term>, El.Eval.step(ds, x), None{}, E.vl.none(ds, x, hx)) : {El.Eval.step.app(q, f, x, None{}, True{}, True{}, _, El.Eval.vals(ds, x, False{}), r) == r : Maybe<Bk.Term>}
+      %Equal.sym(Bool, El.Eval.vals(ds, x, False{}), True{}, hx) : {El.Eval.step.app(q, f, x, None{}, True{}, True{}, None{}, _, r) == r : Maybe<Bk.Term>}
       {==}
 
 # App q f x has no step, and is no value
@@ -85,7 +85,7 @@ def lam.ok(tree: Bool, +ds: List<&2, Bk.Def>, +p: Bk.Quan, +b: Bk.Term, +e: List
     El.Term.spine(ys, El.Term.subst(b, Con{x, e}, 0n)), W.WP(b, Con{x, e}, ys)):
   match tree:
     case True{}:
-      %Equal.sym(Bool, El.Quan.binds(p, q, x), True{}, hb) : {W.WP.if(_, W.WP(b, Con{x, e}, ys)) == W.WP(b, Con{x, e}, ys) : W.WR}
+      %Equal.sym(Bool, El.Quan.binds(p, q, x), tree, hb) : {W.WP.if(_, W.WP(b, Con{x, e}, ys)) == W.WP(b, Con{x, e}, ys) : W.WR}
       {==}
     case False{}:
       +b1 = El.Term.subst(b, e, 1n)
@@ -109,7 +109,7 @@ def lam.no(tree: Bool, +ds: List<&2, Bk.Def>, +p: Bk.Quan, +b: Bk.Term, +e: List
       no.of(ys, ds, Bk.Term.App{q, f, x},
         Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, Bk.Term.App{q, f, x}), El.Eval.redex(ds, q, f, x), None{},
           ap.step(q, ds, f, x, None{}, True{}, El.Eval.redex(ds, q, f, x), {==}, {==}, hv),
-          (%Equal.sym(Bool, El.Quan.binds(p, q, x), False{}, hb) : {El.Eval.redex.if(_, El.Term.inst(b1, x)) == None{} : Maybe<Bk.Term>}; {==})), {==})
+          (%Equal.sym(Bool, El.Quan.binds(p, q, x), tree, hb) : {El.Eval.redex.if(_, El.Term.inst(b1, x)) == None{} : Maybe<Bk.Term>}; {==})), {==})
 
 # Prj
 # ---
@@ -121,7 +121,7 @@ def prj.ok(tree: Bool, +ds: List<&2, Bk.Def>, +h: Bk.Term, +e: List<&2, Bk.Term>
   match tree:
     case True{}:
       +w = W.WP(h, e, Con{El.Arg{El.Quan.fld(r, q), a}, Con{El.Arg{q, b}, ys}})
-      %Equal.sym(Bool, El.Quan.live(q), True{}, hq) : {W.WP.if(_, w) == w : W.WR}
+      %Equal.sym(Bool, El.Quan.live(q), tree, hq) : {W.WP.if(_, w) == w : W.WR}
       {==}
     case False{}:
       +h1 = El.Term.subst(h, e, 0n)
@@ -244,8 +244,8 @@ def mat.hit(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Te
     case True{}:
       +w = W.WP(h, e, ys)
       +v = W.WP(m, e, Con{El.Arg{q, Bk.Term.Lab{j}}, ys})
-      %Equal.sym(Bool, El.Quan.live(q), True{}, hq) : {W.WP.if(_, W.WP.pick(Sd.Name.is_eq(j, k), w, v)) == w : W.WR}
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, hk) : {W.WP.pick(_, w, v) == w : W.WR}
+      %Equal.sym(Bool, El.Quan.live(q), tree, hq) : {W.WP.if(_, W.WP.pick(Sd.Name.is_eq(j, k), w, v)) == w : W.WR}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), tree, hk) : {W.WP.pick(_, w, v) == w : W.WR}
       {==}
     case False{}:
       +h1 = El.Term.subst(h, e, 0n)
@@ -267,7 +267,7 @@ def mat.miss(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.T
     case True{}:
       +w = W.WP(h, e, ys)
       +v = W.WP(m, e, Con{El.Arg{q, Bk.Term.Lab{j}}, ys})
-      %Equal.sym(Bool, El.Quan.live(q), True{}, hq) : {W.WP.if(_, W.WP.pick(Sd.Name.is_eq(j, k), w, v)) == v : W.WR}
+      %Equal.sym(Bool, El.Quan.live(q), tree, hq) : {W.WP.if(_, W.WP.pick(Sd.Name.is_eq(j, k), w, v)) == v : W.WR}
       %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, hk) : {W.WP.pick(_, w, v) == v : W.WR}
       {==}
     case False{}:
@@ -280,14 +280,14 @@ def mat.miss(tree: Bool, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.T
         Equal.trans(Maybe<Bk.Term>, El.Eval.step(ds, Bk.Term.App{q, f, x}), El.Eval.redex(ds, q, f, x), Some{u},
           ap.step(q, ds, f, x, None{}, True{}, El.Eval.redex(ds, q, f, x), {==}, {==}, hv),
           (%Equal.sym(Bool, El.Quan.live(q), True{}, hq) : {El.Eval.redex.if(_, El.Eval.redex.pick(Sd.Name.is_eq(j, k), h1, u)) == Some{u} : Maybe<Bk.Term>};
-            (%Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, hk) : {Some{El.Eval.redex.pick(_, h1, u)} == Some{u} : Maybe<Bk.Term>}; {==}
+            (%Equal.sym(Bool, Sd.Name.is_eq(j, k), tree, hk) : {Some{El.Eval.redex.pick(_, h1, u)} == Some{u} : Maybe<Bk.Term>}; {==}
               : {El.Eval.redex.if(True{}, El.Eval.redex.pick(Sd.Name.is_eq(j, k), h1, u)) == Some{u} : Maybe<Bk.Term>}))))
 
 def mat.wn(x: Bk.Term, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +e: List<&2, Bk.Term>, +q: Bk.Quan, +ys: List<&2, El.Arg>, g: {Bool.and(El.Quan.live(q), G2.isL(x)) == False{} : Bool}) ->
   {W.WP(Bk.Term.Mat{k, h, m}, e, Con{El.Arg{q, x}, ys}) == W.WR.none{} : W.WR}:
   match x:
     case Bk.Term.Lab{+j}:
-      +w = W.WP.pick(Sd.Name.is_eq(j, k), W.WP(h, e, ys), W.WP(m, e, Con{El.Arg{q, Bk.Term.Lab{j}}, ys}))
+      +w = W.WP.pick(Sd.Name.is_eq(j, k), W.WP(h, e, ys), W.WP(m, e, Con{El.Arg{q, x}, ys}))
       %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {W.WP.if(_, w) == W.WR.none{} : W.WR}
       {==}
     case Bk.Term.Var{_}:
@@ -331,7 +331,7 @@ def mat.rn(x: Bk.Term, -ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +h: Bk.Ter
   {El.Eval.redex(ds, q, Bk.Term.Mat{k, h, m}, x) == None{} : Maybe<Bk.Term>}:
   match x:
     case Bk.Term.Lab{+j}:
-      %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {El.Eval.redex.if(_, El.Eval.redex.pick(Sd.Name.is_eq(j, k), h, Bk.Term.App{q, m, Bk.Term.Lab{j}})) == None{} : Maybe<Bk.Term>}
+      %Equal.sym(Bool, El.Quan.live(q), False{}, and.t(El.Quan.live(q), g)) : {El.Eval.redex.if(_, El.Eval.redex.pick(Sd.Name.is_eq(j, k), h, Bk.Term.App{q, m, x})) == None{} : Maybe<Bk.Term>}
       {==}
     case Bk.Term.Var{_}:
       {==}

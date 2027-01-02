@@ -1,8 +1,5 @@
 import Base
-import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
-import ../impl.bend as Th
 import ./meta_par.bend as MP
 import ./meta_diamond.bend as MD
 import ./meta_fits.bend as MF
@@ -68,13 +65,6 @@ def pred(n: Nat) -> Nat:
 
 def succ_inj(-a: Nat, -b: Nat, e: {1n+a == 1n+b : Nat}) -> {a == b : Nat}:
   Equal.cong(Nat, Nat, n => pred(n), 1n+a, 1n+b, e)
-
-def Typ.g(t: Bk.Term) -> Bk.Term:
-  match t:
-    case Bk.Term.Typ{g}:
-      g
-    case _:
-      Bk.Term.Rfl{}
 
 def All.q(t: Bk.Term) -> Bk.Quan:
   match t:
@@ -156,16 +146,16 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Let{_, _, _}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
-    case Bk.Term.Typ{+g}:
+    case Bk.Term.Typ{_}:
       match p:
-        case RS.FromTyp.same{+g2, pg, eu}:
+        case RS.FromTyp.same{+g2, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Typ{g2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Min{_, _}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.All{+q, +A, +B}:
       match p:
-        case RS.FromAll.same{+A2, +B2, pA, pB, eu}:
+        case RS.FromAll.same{+A2, +B2, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.All{q, A2, B2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Lam{_, _}:
@@ -174,7 +164,7 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Sig{+q, +A, +B}:
       match p:
-        case RS.FromSig.same{+A2, +B2, pA, pB, eu}:
+        case RS.FromSig.same{+A2, +B2, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Sig{q, A2, B2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Tup{_, _, _}:
@@ -184,7 +174,7 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
     case Bk.Term.Enu{+ks}:
       match p:
         case RS.FromEnu.same{eu}:
-          %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks}, eu) : {kind(_) == 1n+k : Nat}
+          %Equal.sym(Bk.Term, u, t, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Lab{_}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
@@ -192,9 +182,9 @@ def step_kind(t: Bk.Term, -ds: List<&2, Bk.Def>, -u: Bk.Term, -k: Nat, p: RS.Fro
       no_succ({kind(u) == 1n+k : Nat}, k, e)
     case Bk.Term.Efq{}:
       no_succ({kind(u) == 1n+k : Nat}, k, e)
-    case Bk.Term.Eql{+a, +b, +T}:
+    case Bk.Term.Eql{_, _, +T}:
       match p:
-        case RS.FromEql.same{+a2, +b2, +T2, pa, pb, pT, eu}:
+        case RS.FromEql.same{+a2, +b2, +T2, _, _, _, eu}:
           %Equal.sym(Bk.Term, u, Bk.Term.Eql{a2, b2, T2}, eu) : {kind(_) == 1n+k : Nat}
           e
     case Bk.Term.Rfl{}:
@@ -219,39 +209,6 @@ def conv_kind(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, -i: Nat, -j: Nat,
 
 # Typ
 # ---
-
-type RunTyp<-ds: List<&2, Bk.Def>, -g: Bk.Term, -u: Bk.Term> is Data:
-  RunTyp{g2: Bk.Term, rg: MF.Run<ds, g, g2>, eu: {u == Bk.Term.Typ{g2} : Bk.Term}}
-
-def RunTyp.next(-ds: List<&2, Bk.Def>, -g: Bk.Term, +g2: Bk.Term, -u: Bk.Term, pg: MP.Step<ds, g, g2>, r: RunTyp<ds, g2, u>) -> RunTyp<ds, g, u>:
-  match r:
-    case RunTyp{g3, rg, eu}:
-      RunTyp{g3, MF.Run.step{g2, pg, rg}, eu}
-
-def RunTyp.pre(-ds: List<&2, Bk.Def>, -g: Bk.Term, -m: Bk.Term, -u: Bk.Term, s: RS.FromTyp<ds, g, m>, rec: @g2: Bk.Term -> {m == Bk.Term.Typ{g2} : Bk.Term} -> RunTyp<ds, g2, u>) -> RunTyp<ds, g, u>:
-  match s:
-    case RS.FromTyp.same{+g2, pg, eu}:
-      RunTyp.next(ds, g, g2, u, pg, rec(g2, eu))
-
-def run_typ(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, r: MF.Run<ds, t, u>, +g: Bk.Term, +et: {t == Bk.Term.Typ{g} : Bk.Term}) -> RunTyp<ds, g, u>:
-  match r:
-    case MF.Run.refl{e}:
-      RunTyp{g, MF.Run.refl{{==}}, Equal.trans(Bk.Term, u, t, Bk.Term.Typ{g}, Equal.sym(Bk.Term, t, u, e), et)}
-    case MF.Run.step{+m, p, +rest}:
-      RunTyp.pre(ds, g, m, u, RS.from(ds, Bk.Term.Typ{g}, m, (%et : MP.Step<ds, _, m>; p)), g2 => em => run_typ(ds, m, u, rest, g2, em))
-
-type SameTyp<-ds: List<&2, Bk.Def>, -g1: Bk.Term, -g2: Bk.Term> is Data:
-  SameTyp{cg: TD.ConvD<ds, g1, g2>}
-
-def same_typ.of(-ds: List<&2, Bk.Def>, -g1: Bk.Term, -g2: Bk.Term, -m: Bk.Term, x: RunTyp<ds, g1, m>, y: RunTyp<ds, g2, m>) -> SameTyp<ds, g1, g2>:
-  match x y:
-    case RunTyp{+g1x, rg1, +e1} RunTyp{+g2x, rg2, +e2}:
-      SameTyp{TD.ConvD{g2x, (%Equal.cong(Bk.Term, Bk.Term, s => Typ.g(s), Bk.Term.Typ{g1x}, Bk.Term.Typ{g2x}, Equal.trans(Bk.Term, Bk.Term.Typ{g1x}, m, Bk.Term.Typ{g2x}, Equal.sym(Bk.Term, m, Bk.Term.Typ{g1x}, e1), e2)) : MF.Run<ds, g1, _>; rg1), rg2}}
-
-def same_typ(+ds: List<&2, Bk.Def>, +g1: Bk.Term, +g2: Bk.Term, c: TD.ConvD<ds, Bk.Term.Typ{g1}, Bk.Term.Typ{g2}>) -> SameTyp<ds, g1, g2>:
-  match c:
-    case TD.ConvD{+m, pa, pb}:
-      same_typ.of(ds, g1, g2, m, run_typ(ds, Bk.Term.Typ{g1}, m, pa, g1, {==}), run_typ(ds, Bk.Term.Typ{g2}, m, pb, g2, {==}))
 
 # All
 # ---
@@ -333,8 +290,8 @@ type RunEnu<-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Ter
 
 def RunEnu.next(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -u: Bk.Term, r: RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
   match r:
-    case RunEnu{eu}:
-      RunEnu{eu}
+    case RunEnu{_}:
+      r
 
 def RunEnu.pre(-ds: List<&2, Bk.Def>, -ks: List<&2, List<&2, Word(8n)>>, -m: Bk.Term, -u: Bk.Term, s: RS.FromEnu<ds, ks, m>, rec: {m == Bk.Term.Enu{ks} : Bk.Term} -> RunEnu<ds, ks, u>) -> RunEnu<ds, ks, u>:
   match s:

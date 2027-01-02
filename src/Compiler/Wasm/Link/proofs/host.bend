@@ -37,7 +37,7 @@ def Ss() -> Data:
 def fns.at(ss: Ss(), i: Nat, +n: Nu.Nums, +s: Sl.Slot, e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) -> {List.get(&2, F.Fn, Sl.Slots.fns(ss, n), i) == Some{Lo.Low.fn(Sl.Slot.body(s), n)} : Maybe<&2, F.Fn>}:
   match ss i:
     case Nil{} +j:
-      K.none.some(Sl.Slot, {List.get(&2, F.Fn, Nil{}, j) == Some{Lo.Low.fn(Sl.Slot.body(s), n)} : Maybe<&2, F.Fn>}, s, e)
+      K.none.some(Sl.Slot, {List.get(&2, F.Fn, ss, j) == Some{Lo.Low.fn(Sl.Slot.body(s), n)} : Maybe<&2, F.Fn>}, s, e)
     case Con{+t, _} 0n:
       Equal.cong(Sl.Slot, Maybe<&2, F.Fn>, x => Some{Lo.Low.fn(Sl.Slot.body(x), n)}, t, s, K.some.inj(Sl.Slot, t, s, e))
     case Con{_, rest} 1n+j:

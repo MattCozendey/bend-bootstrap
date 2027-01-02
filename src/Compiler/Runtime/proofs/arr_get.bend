@@ -70,7 +70,7 @@ def find.go(+k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s: Nt.State, 
   h: Sp.Alt(Sp.And({Nat.is_eq(q, a) == True{} : Bool}, {Nt.Res.ret{Nt.Wd.adr{Place(A.Sh.r(t), j, b)}, s} == u : Nt.Res}), Sp.And({Nat.is_eq(q, a) == False{} : Bool}, {Al.Old.run(k, a, q, j, Place(A.Sh.r(t), j, b), s, fs) == u : Nt.Res}))) -> {Find.run(1n+k, a, t, b, j, s, fs) == u : Nt.Res}:
   match s h:
     case Nt.State{+mm, +gs, +pages, +max, +oks} Inl{Tuple{e, g}}:
-      +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +f = Nt.State.flat(s1)
       +r = A.Sh.r(t)
       +x = Place(r, j, b)
@@ -81,7 +81,7 @@ def find.go(+k: Nat, +a: Nat, +t: A.Sh, +b: Nat, +j: Nat, +q: Nat, s: Nt.State, 
           (Nt.Wd.num{q}, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.adr{}, tw, Hd.any()), b, Nt.Wd.num{q}, {==}, hb, (%Equal.sym(Nat, A.Flat.end(f), end, ee) : Sp.Le(1n+b, _); L.le([b, end, Nat.mul(j, r)], [L.F{L.P{L.V{2n}, L.P{L.C{3n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (in, {==}))), top),
             Inl{(Al.is.at(q, a, True{}, fit, e), (Nt.Wd.adr{x}, ({==}, g)))})))))
     case Nt.State{+mm, +gs, +pages, +max, +oks} Inr{Tuple{e, g}}:
-      +s1 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s1 = {s : Nt.State}
       +f = Nt.State.flat(s1)
       +r = A.Sh.r(t)
       +x = Place(r, j, b)

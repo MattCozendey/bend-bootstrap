@@ -44,7 +44,7 @@ def view.lab(+v: Cd.Val, c: R.Ctor, h: {R.K.view(v) == Some{c} : Maybe<&2, R.Cto
 def fields.lab(-l: Nat, v: Cd.Val, -xs: Cd.Val, h: R.Is(Cd.Val.fields(1n+l, v), xs)) -> NoLab(v):
   match v:
     case Cd.Val.lab{+j}:
-      K.no.use(NoLab(Cd.Val.lab{j}), xs, h)
+      K.no.use(NoLab(v), xs, h)
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -64,8 +64,8 @@ def fields.lab(-l: Nat, v: Cd.Val, -xs: Cd.Val, h: R.Is(Cd.Val.fields(1n+l, v), 
 
 def ctor.lab(v: Cd.Val, h: R.True(R.K.is_ctor(v))) -> NoLab(v):
   match v:
-    case Cd.Val.lab{+j}:
-      K.ff(NoLab(Cd.Val.lab{j}), h)
+    case Cd.Val.lab{_}:
+      K.ff(NoLab(v), h)
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -134,7 +134,7 @@ def node.lab(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {N
       K.no.use(NoLab(v), v, h)
     case Dr.Node.ctor{+j, +as}:
       K.ctor.use(j, D.Syms.den(R.Cx.defs(x), r, as), z => NoLab(z), v, h, ys => i => u => {==})
-    case Dr.Node.norm{Fl.Atom.loc{+j}}:
+    case Dr.Node.norm{Fl.Atom.loc{_}}:
       match h:
         case (+y, (_, ny)):
           Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, NoLab(v), Rf.norm.view(y, R.Cx.env(x), v, ny), c => e => view.lab(v, c, e))
@@ -144,7 +144,7 @@ def node.lab(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {N
       match h:
         case (+ys, (_, w)):
           Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, NoLab(v), Rf.view.of(v, j, List.length(&2, Dr.Sym, as), ys, w), c => e => view.lab(v, c, e))
-    case Dr.Node.two{+l, +a, +b}:
+    case Dr.Node.two{_, _, _}:
       match h:
         case (+q, (+y, (+z, (e, _)))):
           %Equal.sym(Cd.Val, v, Cd.Val.tup{q, y, z}, e) : NoLab(_)
@@ -155,22 +155,22 @@ def node.lab(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {N
       K.map.use(D.Sym.den(R.Cx.defs(x), r, p), z => Cd.Val.pap{j, d, z}, z => NoLab(z), v, h, ys => p => {==})
     case Dr.Node.exp{+f, +vs}:
       K.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => NoLab(z), v, h, ys => p => {==})
-    case Dr.Node.tail{+s, +l, Con{+a, +as}}:
+    case Dr.Node.tail{_, _, Con{_, +as}}:
       match h:
         case (_, (+ys, (_, f))):
           fields.lab(List.length(&2, Dr.Sym, as), v, ys, f)
-    case Dr.Node.tail{+s, +l, Nil{}}:
+    case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd(NoLab(v), h)
     case Dr.Node.open{_}:
       Empty.absurd(NoLab(v), h)
-    case Dr.Node.prim{+p, +a, +b}:
+    case Dr.Node.prim{_, _, _}:
       match h:
-        case (+m1, (+m2, (+z, (_, (_, (_, e)))))):
+        case (_, (_, (+z, (_, (_, (_, e)))))):
           %Equal.sym(Cd.Val, v, D.K.num(z), e) : NoLab(_)
           num.lab(z)
-    case Dr.Node.pick{+o, +a, +b, +s, +u}:
+    case Dr.Node.pick{_, _, _, _, _}:
       match h:
-        case (+m1, (+m2, (+m3, (_, (_, (_, (_, (e, _)))))))):
+        case (_, (_, (_, (_, (_, (_, (_, (e, _)))))))):
           ctor.lab(v, e)
 
 # no label: K is stuck
@@ -296,7 +296,7 @@ def mat.of(lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
       none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, h1, m1, kk, No.lab.not(Fl.Val.con{a0, b0}, R.Cx.env(x), v, S.val.imm(R.Cx.env(x), Fl.Val.con{a0, b0}, v, hl), {==}))
     case Dr.Look.con{_, _}:
       Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.any{}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.any{}, _, _}}:
       match hl:
         case (_, (_, (_, (b0, _)))):
           Empty.absurd(R.Act.is(Dr.Act.stuck(), x, env), b0)
@@ -362,7 +362,7 @@ def mat.of(lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
       match hl:
         case (_, (_, ke)):
           none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, h1, m1, kk, node.lab(Dr.Node.tail{s0, n0, as0}, x, env, r, v, {==}, En.ent.known(Dr.Ent{None{}, Dr.Node.tail{s0, n0, as0}, so, up}, x, i, env, r, v, ke)))
-    case Dr.Look.nam{+i, Dr.Ent{None{}, Dr.Node.open{+n0}, _, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.open{+n0}, _, _}}:
       match hl:
         case (_, (_, (_, (_, (k0, _))))):
           Empty.absurd(R.Act.is(Dr.Open.fields(Sd.Name.is_eq(k, Pg.Program.name.unit()), n0), x, env), k0)
@@ -424,7 +424,7 @@ def mat.of(lk: Dr.Look, -s: Dr.Sym, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
       match hl:
         case (_, (_, ke)):
           none.ok(c, e, fs, t, o, x, env, r, n, xs, gs, sp, v, k, h1, m1, kk, node.lab(Dr.Node.tail{s0, n0, as0}, x, env, r, v, {==}, En.ent.known(Dr.Ent{Some{a}, Dr.Node.tail{s0, n0, as0}, so, up}, x, i, env, r, v, ke)))
-    case Dr.Look.nam{+i, Dr.Ent{Some{_}, Dr.Node.open{+n0}, _, _}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.open{+n0}, _, _}}:
       match hl:
         case (_, (_, (_, (_, (k0, _))))):
           Empty.absurd(R.Act.is(Dr.Open.fields(Sd.Name.is_eq(k, Pg.Program.name.unit()), n0), x, env), k0)

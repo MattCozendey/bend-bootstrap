@@ -20,8 +20,8 @@ import ./nodes2.bend as M
 def split.no(d: Bool, v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M.is_tup(v) == False{} : Bool}) ->
   {K.At{Cd.Step.split(d, v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
   match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({K.At{Cd.Step.split(d, Cd.Val.tup{q, a, b}, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, h)
+    case Cd.Val.tup{_, _, _}:
+      K.ft({K.At{Cd.Step.split(d, v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -42,8 +42,8 @@ def split.no(d: Bool, v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame
 def unpair.no(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M.is_tup(v) == False{} : Bool}) ->
   {K.At{Cd.Step.unpair(v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
   match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({K.At{Cd.Step.unpair(Cd.Val.tup{q, a, b}, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, h)
+    case Cd.Val.tup{_, _, _}:
+      K.ft({K.At{Cd.Step.unpair(v, c, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -64,8 +64,8 @@ def unpair.no(v: Cd.Val, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, h: {M
 def case.no(v: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -h: Cd.Code, -m: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, g: {M.is_tup(v) == False{} : Bool}) ->
   {K.At{Cd.Step.case(v, k, n, h, m, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}:
   match v:
-    case Cd.Val.tup{q, a, b}:
-      K.ft({K.At{Cd.Step.case(Cd.Val.tup{q, a, b}, k, n, h, m, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, g)
+    case Cd.Val.tup{_, _, _}:
+      K.ft({K.At{Cd.Step.case(v, k, n, h, m, e, fs), 0n} == K.At{Cd.Step.stuck{}, 0n} : K.At}, g)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -117,7 +117,7 @@ def bog.mat(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, few: Bool, +n: Nat, 
         Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 5n, Con{Nv.Pend.two{t}, rest}, Nv.Atom.p(), cm),
         Cd.Val.con{P.pick(Nv.Mask.or(sh, sm), vs), Cd.Val.con{Cd.Val.con{x, r}, Cd.Val.con{Z, Cd.Val.con{x, Cd.Val.con{r, Cd.Val.nil{}}}}}}, fs, h))
     case False{} Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
-      (1n, split.no(False{}, x, Cd.Code.con{Cd.Atom.loc{6n}, Cd.Atom.loc{4n}, Cd.Code.con{Nv.Atom.flag(False{}), Cd.Atom.loc{7n},
+      (1n, split.no(few, x, Cd.Code.con{Cd.Atom.loc{6n}, Cd.Atom.loc{4n}, Cd.Code.con{Nv.Atom.flag(few), Cd.Atom.loc{7n},
           Cd.Code.mat{Cd.Atom.loc{5n}, k, M.mat.two.c1(me, k, t, rest, sh, ch, sm, cm), M.mat.two.c2(me, k, t, rest, sh, ch, sm, cm)}}},
         Cd.Val.con{P.pick(Nv.Mask.or(sh, sm), vs), Cd.Val.con{Cd.Val.con{x, r}, Cd.Val.con{Z, Cd.Val.con{x, Cd.Val.con{r, Cd.Val.nil{}}}}}}, fs, h))
 

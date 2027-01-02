@@ -38,7 +38,7 @@ def at_valued(
   -c: St.Ctx, -w: Mg.Rows, +named: Bool, +p: U32, +e: List<&2, U32>, +K0: Bk.Term, k: B.AtIs<c, w, named, p, e, K0>, +x: U32, +X0: Bk.Term, px: St.Is(c, w, x, X0), tx: Sl.Tight(X0)
 ) -> B.Valued<c, w, p, Con{x, e}, Ev.Term.inst(K0, X0)>:
   match k:
-    case B.AtIs{+P0, +es, pp, pe, cv, nm, eK}:
+    case B.AtIs{+P0, +es, pp, pe, cv, _, eK}:
       B.Valued{P0, Con{X0, es}, pp, Su.Both{Su.Both{px, tx}, pe}, cv,
         %Equal.sym(Bk.Term, K0, Ev.Term.subst(P0, es, 1n), eK) : {Ev.Term.inst(_, X0) == Ev.Term.subst(P0, Con{X0, es}, 0n) : Bk.Term}
         Sb.subst_inst(P0, es, X0)}
@@ -89,4 +89,4 @@ def flt(
     case St.May.yes{b}:
       Sl.mk_flt(c, w, m, ok, l, a, A, hl, pa, ta, b, Cd.older(c, hc, a))
     case St.May.dead{+e}:
-      St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, flt_dead(m, l, a, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, St.May.dead{e}}
+      St.Ran{w, m, S.RFL(), Bk.Term.Rfl{}, flt_dead(m, l, a, e), ok, Sl.later_refl(w, m), Sl.is_rfl(c, w), Cd.older(c, hc, S.RFL()), Sl.Made.rfl{{==}}, ba}

@@ -17,7 +17,7 @@ def Eq(-a: Nat, -b: Nat) -> Data:
 def Jam(b: Bool, m: Nat) -> Nat:
   match b:
     case True{}:
-      Q.bit(True{}, Q.half(m))
+      Q.bit(b, Q.half(m))
     case False{}:
       m
 
@@ -108,7 +108,7 @@ def lose.move(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +m: Nat, +e: Eq(Nat.add(a, d),
 def half.jam(b: Bool, +m: Nat) -> Eq(Q.half(Jam(b, m)), Q.half(m)):
   match b:
     case True{}:
-      Q.bit.half(True{}, Q.half(m))
+      Q.bit.half(b, Q.half(m))
     case False{}:
       {==}
 

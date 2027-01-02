@@ -51,7 +51,7 @@ def Onces(bs: List<&2, Fl.Block>) -> Data:
 def put.of(b: Bool, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins, e: Not(b)) -> {Em.Fun.of(b, f, k, n, c) == Em.Fun.body(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c) : Em.Body}:
   match b:
     case True{}:
-      K.ft({Em.Fun.of(True{}, f, k, n, c) == Em.Fun.body(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c) : Em.Body}, e)
+      K.ft({Em.Fun.of(b, f, k, n, c) == Em.Fun.body(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c) : Em.Body}, e)
     case False{}:
       {==}
 
@@ -116,12 +116,12 @@ def tree.at(f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, -k: N.Key(), -u: Nat, h:
   match f:
     case Nt.Fn.def{Nt.Side.tree{}, +j, +i}:
       tree.block(j, i, w, n, c)
-    case Nt.Fn.def{Nt.Side.call{}, +j, +i}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.call{}, j, i}, w, n, c})), h)
-    case Nt.Fn.def{Nt.Side.value{}, +j, +i}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.value{}, j, i}, w, n, c})), h)
-    case Nt.Fn.rt{+i}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.rt{i}, w, n, c})), h)
+    case Nt.Fn.def{Nt.Side.call{}, _, _}:
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), h)
+    case Nt.Fn.def{Nt.Side.value{}, _, _}:
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), h)
+    case Nt.Fn.rt{_}:
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), h)
 
 # FACT: blocks of the side tree have no loop
 def tree(bs: List<&2, Fl.Block>, +k: N.Key(), +u: Nat, +h: Ok(Fs.Blocks.are_of(bs, Nt.Home.def{Nt.Side.tree{}, k}, u))) -> Onces(bs):
@@ -162,7 +162,7 @@ def far.eq(f: Nt.Fn, +k: N.Key(), +u: Nat, h: E.Far(f)) -> Not(Nt.Fn.is_eq(At(k,
 def or.no(a: Bool, b: Bool, h: Not(a), g: Not(b)) -> Not(Bool.or(a, b)):
   match a:
     case True{}:
-      K.ft(Not(True{}), h)
+      K.ft(Not(a), h)
     case False{}:
       g
 
@@ -207,16 +207,16 @@ def again(c: Nt.Ins, +k: N.Key(), +u: Nat, +n: Nat, -xs: N.Keys(), h: E.Ins.only
       K.ff(Not(Em.Ins.again(Nt.Ins.store{a, i, e, d}, At(k, u), n)), h)
     case Nt.Ins.set{+i, +e, +d}:
       K.ff(Not(Em.Ins.again(Nt.Ins.set{i, e, d}, At(k, u), n)), h)
-    case Nt.Ins.put{+a, +x, +e, +d}:
-      K.ff(Not(Em.Ins.again(Nt.Ins.put{a, x, e, d}, At(k, u), n)), h)
-    case Nt.Ins.grow{+e, +d}:
-      K.ff(Not(Em.Ins.again(Nt.Ins.grow{e, d}, At(k, u), n)), h)
-    case Nt.Ins.flat_grow{+e, +d}:
-      K.ff(Not(Em.Ins.again(Nt.Ins.flat_grow{e, d}, At(k, u), n)), h)
-    case Nt.Ins.flat_set{+a, +e, +d}:
-      K.ff(Not(Em.Ins.again(Nt.Ins.flat_set{a, e, d}, At(k, u), n)), h)
-    case Nt.Ins.flat_get{+e, +d}:
-      K.ff(Not(Em.Ins.again(Nt.Ins.flat_get{e, d}, At(k, u), n)), h)
+    case Nt.Ins.put{_, _, _, _}:
+      K.ff(Not(Em.Ins.again(c, At(k, u), n)), h)
+    case Nt.Ins.grow{_, _}:
+      K.ff(Not(Em.Ins.again(c, At(k, u), n)), h)
+    case Nt.Ins.flat_grow{_, _}:
+      K.ff(Not(Em.Ins.again(c, At(k, u), n)), h)
+    case Nt.Ins.flat_set{_, _, _}:
+      K.ff(Not(Em.Ins.again(c, At(k, u), n)), h)
+    case Nt.Ins.flat_get{_, _}:
+      K.ff(Not(Em.Ins.again(c, At(k, u), n)), h)
 
 # the block after the first one: with xs, the labels that its code may name
 def far.of(m: Nat, +k: N.Key(), +u: Nat, +n: Nat, +c: Nt.Ins, -xs: N.Keys(), h: E.Ins.only(c, xs)) -> Once(Sl.Fun.of(m, At(k, u), n, c)):
@@ -266,13 +266,13 @@ def far.at(f: Nt.Fn, +w: Fl.Way, +n: Nat, +c: Fl.Code, +k: N.Key(), +u: Nat, +xs
     case Nt.Fn.def{Nt.Side.call{}, +j, 1n+(+i)}:
       far.block(j, i, w, n, c, xs, g)
     case Nt.Fn.def{Nt.Side.call{}, +j, 0n}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.call{}, j, 0n}, w, n, c})), far.zero(True{}, Sd.Name.is_eq(j, k), h))
-    case Nt.Fn.def{Nt.Side.tree{}, +j, +i}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.tree{}, j, i}, w, n, c})), h)
-    case Nt.Fn.def{Nt.Side.value{}, +j, +i}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.def{Nt.Side.value{}, j, i}, w, n, c})), h)
-    case Nt.Fn.rt{+i}:
-      K.ff(Once(Sl.Block.fun(Fl.Block{Nt.Fn.rt{i}, w, n, c})), h)
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), far.zero(True{}, Sd.Name.is_eq(j, k), h))
+    case Nt.Fn.def{Nt.Side.tree{}, _, _}:
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), h)
+    case Nt.Fn.def{Nt.Side.value{}, _, _}:
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), h)
+    case Nt.Fn.rt{_}:
+      K.ff(Once(Sl.Block.fun(Fl.Block{f, w, n, c})), h)
 
 def far(bs: List<&2, Fl.Block>, +k: N.Key(), +u: Nat, +xs: N.Keys(), +h: Ok(Fs.Blocks.are_of(bs, Nt.Home.def{Nt.Side.call{}, k}, 1n+u)), g: S.Blocks.only(bs, xs)) -> Onces(bs):
   match bs:

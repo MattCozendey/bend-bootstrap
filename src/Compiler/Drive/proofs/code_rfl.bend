@@ -45,7 +45,7 @@ def Val.is_rfl(u: Fl.Val) -> Bool:
 def rfl.stuck(v: Cd.Val, -s: Cd.State, h: {is_rfl(v) == False{} : Bool}) -> {Cd.Step.rfl(v, s) == Cd.Step.stuck{} : Cd.Step}:
   match v:
     case Cd.Val.rfl{}:
-      K.ft({Cd.Step.rfl(Cd.Val.rfl{}, s) == Cd.Step.stuck{} : Cd.Step}, h)
+      K.ft({Cd.Step.rfl(v, s) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.opq{}:
@@ -126,7 +126,7 @@ def den.rfl(u: Fl.Val, +E: D.Env, -v: Cd.Val, d: V.Is(E, u, v)) -> {is_rfl(v) ==
       Sy.is.use(D.K.u32(w), z => {is_rfl(z) == False{} : Bool}, v, d, num.rfl(Nt.Number.u32{w}))
     case Fl.Val.word{+n, +w}:
       Sy.is.use(D.K.word(n, w), z => {is_rfl(z) == False{} : Bool}, v, d, word.rfl(n, w))
-    case Fl.Val.odd{+k}:
+    case Fl.Val.odd{_}:
       Sy.no.use({is_rfl(v) == False{} : Bool}, v, d)
     case Fl.Val.fun{+f, +vs}:
       Vd.fun.parts(E, f, vs, z => {is_rfl(z) == False{} : Bool}, v, d, ys => a => e => c => xs => z => {==}, ys => a => k => e => xs => z => {==})
@@ -226,30 +226,30 @@ def norm.view(y: Fl.Val, -E: D.Env, -v: Cd.Val, h: R.Norm(y, E, v)) -> Sigma<&2,
       (+t, p) = h
       (e, _) = p
       (R.Ctor{j, t}, e)
-    case Fl.Val.lab{k}:
-      norm.any(Fl.Val.lab{k}, E, v, h)
+    case Fl.Val.lab{_}:
+      norm.any(y, E, v, h)
     case Fl.Val.rfl{}:
-      norm.any(Fl.Val.rfl{}, E, v, h)
+      norm.any(y, E, v, h)
     case Fl.Val.opq{}:
-      norm.any(Fl.Val.opq{}, E, v, h)
-    case Fl.Val.tup{q, a, b}:
-      norm.any(Fl.Val.tup{q, a, b}, E, v, h)
-    case Fl.Val.ctor{k, vs}:
-      norm.any(Fl.Val.ctor{k, vs}, E, v, h)
-    case Fl.Val.nat{n}:
-      norm.any(Fl.Val.nat{n}, E, v, h)
-    case Fl.Val.u32{w}:
-      norm.any(Fl.Val.u32{w}, E, v, h)
-    case Fl.Val.word{n, w}:
-      norm.any(Fl.Val.word{n, w}, E, v, h)
-    case Fl.Val.fun{f, vs}:
-      norm.any(Fl.Val.fun{f, vs}, E, v, h)
-    case Fl.Val.exp{f, vs}:
-      norm.any(Fl.Val.exp{f, vs}, E, v, h)
+      norm.any(y, E, v, h)
+    case Fl.Val.tup{_, _, _}:
+      norm.any(y, E, v, h)
+    case Fl.Val.ctor{_, _}:
+      norm.any(y, E, v, h)
+    case Fl.Val.nat{_}:
+      norm.any(y, E, v, h)
+    case Fl.Val.u32{_}:
+      norm.any(y, E, v, h)
+    case Fl.Val.word{_, _}:
+      norm.any(y, E, v, h)
+    case Fl.Val.fun{_, _}:
+      norm.any(y, E, v, h)
+    case Fl.Val.exp{_, _}:
+      norm.any(y, E, v, h)
     case Fl.Val.nil{}:
-      norm.any(Fl.Val.nil{}, E, v, h)
-    case Fl.Val.con{a, b}:
-      norm.any(Fl.Val.con{a, b}, E, v, h)
+      norm.any(y, E, v, h)
+    case Fl.Val.con{a, _}:
+      norm.any(y, E, v, h)
 
 # a node of a value that can be Rfl
 def Node.is_loose(nd: Dr.Node) -> Bool:
@@ -289,7 +289,7 @@ def node.rfl(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {N
       Ki.sig.use(Cd.Val, xs => R.P2(R.Is(D.Syms.den(R.Cx.defs(x), r, as), xs), R.View(v, k, List.length(&2, Dr.Sym, as), xs)), {is_rfl(v) == False{} : Bool}, h,
         xs => p => Ki.p2.use(R.Is(D.Syms.den(R.Cx.defs(x), r, as), xs), R.View(v, k, List.length(&2, Dr.Sym, as), xs), {is_rfl(v) == False{} : Bool}, p,
           _ => q => Ki.sig.use(R.Ctor, c => {R.K.view(v) == Some{c} : Maybe<&2, R.Ctor>}, {is_rfl(v) == False{} : Bool}, view.of(v, k, List.length(&2, Dr.Sym, as), xs, q), c => e => view.rfl(v, c, e))))
-    case Dr.Node.two{+l, +a, +b}:
+    case Dr.Node.two{_, _, _}:
       (+q, p) = h
       (+y, p2) = p
       (+z, p3) = p2
@@ -302,16 +302,16 @@ def node.rfl(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {N
       Vk.map.use(D.Sym.den(R.Cx.defs(x), r, p), z => Cd.Val.pap{j, d, z}, z => {is_rfl(z) == False{} : Bool}, v, h, ys => p => {==})
     case Dr.Node.exp{+f, +vs}:
       Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => {is_rfl(z) == False{} : Bool}, v, h, ys => p => {==})
-    case Dr.Node.tail{+s, +n, Con{+a, +as}}:
+    case Dr.Node.tail{_, _, Con{_, +as}}:
       (_, q) = h
       (+xs, q2) = q
       (_, f) = q2
       fields.rfl(List.length(&2, Dr.Sym, as), v, xs, f)
-    case Dr.Node.tail{+s, +n, Nil{}}:
+    case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd({is_rfl(v) == False{} : Bool}, h)
     case Dr.Node.open{_}:
       Empty.absurd({is_rfl(v) == False{} : Bool}, h)
-    case Dr.Node.prim{+p, +a, +b}:
+    case Dr.Node.prim{_, _, _}:
       (m1, q) = h
       (m2, q2) = q
       (+z, q3) = q2
@@ -320,7 +320,7 @@ def node.rfl(nd: Dr.Node, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, c: {N
       (_, e) = q5
       %Equal.sym(Cd.Val, v, D.K.num(z), e) : {is_rfl(_) == False{} : Bool}
       num.rfl(z)
-    case Dr.Node.pick{+o, +a, +b, +s, +t}:
+    case Dr.Node.pick{_, _, _, _, _}:
       (m1, q) = h
       (m2, q2) = q
       (m3, q3) = q2
@@ -347,32 +347,32 @@ def rfl.if(u: Fl.Val, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List
   R.Ran.is(R.Ran.step(Fl.Step.rfl(u, Fl.State{Fl.Code.stuck{}, env, Nil{}})), x, Dr.St.go(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), c2, e, Dr.Tab.set(t, i, Dr.Ent.known(e0, Fl.Val.rfl{})))):
   match u:
     case Fl.Val.rfl{}:
-      St.go.next(Cd.Code.rfl{a, c2}, e, fs, t, o, x, env, r, n, h, c2, e, Dr.Tab.set(t, i, Dr.Ent.known(e0, Fl.Val.rfl{})), env, r, St.grown.refl(r),
-        T.tab.set(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.rfl{a, c2}, e}, fs, t, o, x, env, r, n, h), i, Dr.Ent.known(e0, Fl.Val.rfl{}), v, m,
-          En.known.ok(e0, Fl.Val.rfl{}, x, i, env, r, v, en, d, Sy.is.use(Cd.Val.rfl{}, z => R.True(Cd.Val.is_data(z)), v, d, {==}))),
+      St.go.next(Cd.Code.rfl{a, c2}, e, fs, t, o, x, env, r, n, h, c2, e, Dr.Tab.set(t, i, Dr.Ent.known(e0, u)), env, r, St.grown.refl(r),
+        T.tab.set(t, x, env, r, St.tab.of(Dr.Run.code{Cd.Code.rfl{a, c2}, e}, fs, t, o, x, env, r, n, h), i, Dr.Ent.known(e0, u), v, m,
+          En.known.ok(e0, u, x, i, env, r, v, en, d, Sy.is.use(Cd.Val.rfl{}, z => R.True(Cd.Val.is_data(z)), v, d, {==}))),
         gs, p, xs, b, Sy.is.use(Cd.Val.rfl{}, z => @k: {R.Cx.at(x, 1n+n) == Cd.Step.rfl(z, Cd.State{c2, xs, gs}) : Cd.Step} -> {R.Cx.at(x, 1n+n) == Cd.Step.next{Cd.State{c2, xs, gs}} : Cd.Step}, v, d, k => k)(k))
     case Fl.Val.lab{+j}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.lab{j}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.opq{}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.opq{}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.tup{+q, +y, +z}:
       off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.tup{q, y, z}, R.Cx.env(x), v, d))
     case Fl.Val.ctor{+j, +vs}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.ctor{j, vs}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.nat{+j}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.nat{j}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.u32{+w}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.u32{w}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.word{+j, +w}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.word{j, w}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.odd{+j}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.odd{j}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.fun{+f, +vs}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.fun{f, vs}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.exp{+f, +vs}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.exp{f, vs}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.nil{}:
-      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.nil{}, R.Cx.env(x), v, d))
+      off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(u, R.Cx.env(x), v, d))
     case Fl.Val.con{+y, +z}:
       off(x, 1n+n, v, Cd.State{c2, xs, gs}, k, den.rfl(Fl.Val.con{y, z}, R.Cx.env(x), v, d))
 
@@ -422,200 +422,200 @@ def rfl.of(l: Dr.Look, +a: Cd.Atom, +c2: Cd.Code, +e: List<&2, Dr.Sym>, +fs: Lis
       (_, q) = i
       (m, en) = q
       rfl.name(at, so, up, a, c2, e, fs, t, o, x, env, r, n, h, xs, gs, p, b, v, k, j, m, en)
-    case Dr.Look.nam{+j, Dr.Ent{None{}, Dr.Node.any{}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.any{}, _, _}}:
       (_, q) = i
       (_, en) = q
       (_, en2) = en
       (no, _) = en2
       Empty.absurd(R.Act.is(Dr.Act.stuck(), x, env), no)
-    case Dr.Look.nam{+j, Dr.Ent{Some{+at}, Dr.Node.part{+y, +f, +j2}, +so, +up}}:
+    case Dr.Look.nam{+j, Dr.Ent{Some{_}, Dr.Node.part{_, _, _}, _, _}}:
       (_, q) = i
       (m, _) = q
       Ac.task.act(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n, h, j, (v, m))
-    case Dr.Look.nam{+j, Dr.Ent{Some{+at}, Dr.Node.rest{_, _}, _, _}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.rest{_, _}, _, _}}:
       Unit{}
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.tup{+q, +y, +z}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.tup{+q, +y, +z}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.tup{q, y, z}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.row{+as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.row{+as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.row{as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.ctor{+j, +as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.ctor{+j, +as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.ctor{j, as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.norm{+y}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.norm{+y}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.norm{y}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.view{+j, +as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.view{+j, +as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.view{j, as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.two{+l, +y, +z}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.two{+l, +y, +z}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.two{l, y, z}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.fun{+d, +f, +vs}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.fun{+d, +f, +vs}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.fun{d, f, vs}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.pap{+j, +d, +y}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.pap{+j, +d, +y}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.pap{j, d, y}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.exp{+f, +vs}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.exp{+f, +vs}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.exp{f, vs}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.tail{+y, +j, +as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.tail{+y, +j, +as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.tail{y, j, as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.open{+j}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.open{+j}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.open{j}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.prim{+q, +y, +z}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.prim{+q, +y, +z}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.prim{q, y, z}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{Some{_}, Dr.Node.pick{+q, +y, +z, +y2, +z2}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{Some{_}, Dr.Node.pick{+q, +y, +z, +y2, +z2}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.pick{q, y, z, y2, z2}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+j, Dr.Ent{None{}, Dr.Node.part{+y, +f, +j2}, +so, +up}}:
+    case Dr.Look.nam{+j, Dr.Ent{None{}, Dr.Node.part{_, _, _}, _, _}}:
       (_, q) = i
       (m, _) = q
       Ac.task.act(Se.at(Cd.Code.rfl{a, c2}, e, fs, t, o), x, env, r, n, h, j, (v, m))
-    case Dr.Look.nam{+j, Dr.Ent{None{}, Dr.Node.rest{_, _}, _, _}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.rest{_, _}, _, _}}:
       Unit{}
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.tup{+q, +y, +z}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tup{+q, +y, +z}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.tup{q, y, z}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.row{+as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.row{+as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.row{as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.ctor{+j, +as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.ctor{+j, +as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.ctor{j, as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.norm{+y}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.norm{+y}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.norm{y}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.view{+j, +as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.view{+j, +as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.view{j, as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.two{+l, +y, +z}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.two{+l, +y, +z}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.two{l, y, z}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.fun{+d, +f, +vs}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.fun{+d, +f, +vs}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.fun{d, f, vs}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.pap{+j, +d, +y}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.pap{+j, +d, +y}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.pap{j, d, y}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.exp{+f, +vs}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.exp{+f, +vs}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.exp{f, vs}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.tail{+y, +j, +as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.tail{+y, +j, +as}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.tail{y, j, as}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.open{+j}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.open{+j}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.open{j}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.prim{+q, +y, +z}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.prim{+q, +y, +z}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en
       (_, en3) = en2
       (kn, _) = en3
       off.act(x, env, 1n+n, v, Cd.State{c2, xs, gs}, k, node.rfl(Dr.Node.prim{q, y, z}, x, env, r, v, {==}, kn))
-    case Dr.Look.nam{+i0, Dr.Ent{None{}, Dr.Node.pick{+q, +y, +z, +y2, +z2}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{None{}, Dr.Node.pick{+q, +y, +z, +y2, +z2}, _, _}}:
       (_, w) = i
       (_, en) = w
       (_, en2) = en

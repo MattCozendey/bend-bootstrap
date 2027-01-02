@@ -27,13 +27,13 @@ def set.le(ms: Sa.Wds(), i: Nat, -w: Nt.Wd, b: Nat, h: {Nat.is_le(Sa.Len(ms), b)
     case Nil{} 0n _:
       g
     case Nil{} 1n+k 0n:
-      K.ff({Nat.is_le(Sa.Len(Nt.Wds.set(Nil{}, 1n+k, w)), 0n) == True{} : Bool}, g)
+      K.ff({Nat.is_le(Sa.Len(Nt.Wds.set(ms, 1n+k, w)), 0n) == True{} : Bool}, g)
     case Nil{} 1n+k 1n++c:
-      set.le(Nil{}, k, w, c, K.le.of_zero(c), g)
+      set.le(ms, k, w, c, K.le.of_zero(c), g)
     case Con{_, _} 0n _:
       h
-    case Con{+x, +rest} 1n++k 0n:
-      K.ff({Nat.is_le(Sa.Len(Nt.Wds.set(Con{x, rest}, 1n+k, w)), 0n) == True{} : Bool}, h)
+    case Con{_, _} 1n++k 0n:
+      K.ff({Nat.is_le(Sa.Len(Nt.Wds.set(ms, 1n+k, w)), 0n) == True{} : Bool}, h)
     case Con{_, rest} 1n+k 1n+c:
       set.le(rest, k, w, c, h, g)
 
@@ -58,20 +58,20 @@ def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool
     case False{}:
       {==}
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
 
 def get.other(ms: Sa.Wds(), i: Nat, j: Nat, +w: Nt.Wd, ne: {Nat.is_eq(i, j) == False{} : Bool}) -> {Nt.Mem.get(Nt.Wds.set(ms, i, w), j) == Nt.Mem.get(ms, j) : Nt.Wd}:
   match ms i j:
     case Nil{} 0n 0n:
-      K.ft({Nt.Mem.get(Nt.Wds.set(Nil{}, 0n, w), 0n) == Nt.Mem.get(Nil{}, 0n) : Nt.Wd}, ne)
+      K.ft({Nt.Mem.get(Nt.Wds.set(ms, 0n, w), 0n) == Nt.Mem.get(ms, 0n) : Nt.Wd}, ne)
     case Nil{} 0n 1n+_:
       {==}
     case Nil{} 1n+_ 0n:
       {==}
     case Nil{} 1n+k 1n+q:
-      get.other(Nil{}, k, q, w, ne)
-    case Con{+x, +rest} 0n 0n:
-      K.ft({Nt.Mem.get(Nt.Wds.set(Con{x, rest}, 0n, w), 0n) == Nt.Mem.get(Con{x, rest}, 0n) : Nt.Wd}, ne)
+      get.other(ms, k, q, w, ne)
+    case Con{_, _} 0n 0n:
+      K.ft({Nt.Mem.get(Nt.Wds.set(ms, 0n, w), 0n) == Nt.Mem.get(ms, 0n) : Nt.Wd}, ne)
     case Con{_, _} 0n 1n+_:
       {==}
     case Con{_, _} 1n+_ 0n:
@@ -151,9 +151,9 @@ def mems.byte(ms: Sa.Wds(), i: Nat, +j: Nat, +p: Nat, +mem: Mm.Wasm.Bytes, +w: N
       (byte.new(n, w, j, mem, b, b0, b1, b2, hw), Unit{})
     case Nil{} 1n++k:
       (Sa.raw.any(n, H.hi(A.Mem.word(j, A.Mem.byte.set(b0, b1, b2, 1n+Nat.add(k, j), mem, b))), H.lo(A.Mem.word(j, A.Mem.byte.set(b0, b1, b2, 1n+Nat.add(k, j), mem, b)))),
-        (%K.add.succ(k, j) : Sa.Mems(Nt.Wds.set(Nil{}, k, w), 1n+j, A.Mem.byte.set(b0, b1, b2, _, mem, b), n);
-         mems.byte(Nil{}, k, 1n+j, p, mem, w, b, b0, b1, b2, n, few, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j))), Sa.nil.in(1n+j, k, p, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j)))), Unit{}, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : Re.Is(n, w, H.hi(New(b0, b1, b2, _, mem, b)), H.lo(New(b0, b1, b2, _, mem, b))); hw : Re.Is(n, w, H.hi(New(b0, b1, b2, Nat.add(k, 1n+j), mem, b)), H.lo(New(b0, b1, b2, Nat.add(k, 1n+j), mem, b)))))
-         : Sa.Mems(Nt.Wds.set(Nil{}, k, w), 1n+j, A.Mem.byte.set(b0, b1, b2, 1n+Nat.add(k, j), mem, b), n)))
+        (%K.add.succ(k, j) : Sa.Mems(Nt.Wds.set(ms, k, w), 1n+j, A.Mem.byte.set(b0, b1, b2, _, mem, b), n);
+         mems.byte(ms, k, 1n+j, p, mem, w, b, b0, b1, b2, n, few, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j))), Sa.nil.in(1n+j, k, p, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : A.Has(p, _); hk : A.Has(p, Nat.add(k, 1n+j)))), Unit{}, (%Equal.sym(Nat, Nat.add(k, 1n+j), 1n+Nat.add(k, j), K.add.succ(k, j)) : Re.Is(n, w, H.hi(New(b0, b1, b2, _, mem, b)), H.lo(New(b0, b1, b2, _, mem, b))); hw : Re.Is(n, w, H.hi(New(b0, b1, b2, Nat.add(k, 1n+j), mem, b)), H.lo(New(b0, b1, b2, Nat.add(k, 1n+j), mem, b)))))
+         : Sa.Mems(Nt.Wds.set(ms, k, w), 1n+j, A.Mem.byte.set(b0, b1, b2, 1n+Nat.add(k, j), mem, b), n)))
     case Con{+x, +rest} 0n:
       (_, d) = h
       (byte.new(n, w, j, mem, b, b0, b1, b2, hw), byte.after(rest, 1n+j, j, p, mem, b, b0, b1, b2, n, few, hk, Sa.next(j), Sa.in.rest(x, rest, j, p, q), d))

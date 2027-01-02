@@ -108,11 +108,11 @@ def owned.in(ps: L.Parts(), +p: Lk.Part, i: L.In(ps, p), o: P.Owned(ps)) -> N.Ow
   match ps i:
     case Nil{} +e:
       K.ff(N.Owned(Lk.Part.slots(p)), e)
-    case Con{Lk.Part{+j, +x, +ss}, +rest} Inl{e}:
+    case Con{Lk.Part{_, _, _}, _} Inl{e}:
       (a, _) = o
       %e : N.Owned(Lk.Part.slots(_))
       a
-    case Con{Lk.Part{+j, +x, +ss}, +rest} Inr{k}:
+    case Con{Lk.Part{_, _, _}, +rest} Inr{k}:
       (_, b) = o
       owned.in(rest, p, k, b)
 

@@ -68,7 +68,7 @@ def get(-fx: Ex.Wasm.Fixed, +e: Env, -i: U32, -v: Sx.Wasm.Value, -k: List<&2, Sx
   {R.Cfg.step(fx, At(e, Con{Sx.Wasm.Instr.local_get{i}, k}, st, ls, s)) == At(e, k, Con{v, st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      Equal.cong(Maybe<&2, Sx.Wasm.Value>, R.Cfg, m => At(Env{labels, results, callers, cs}, k, Con{Maybe.default(&2, Sx.Wasm.Value, m, Sx.Wasm.Value.i32{0}), st}, ls, s),
+      Equal.cong(Maybe<&2, Sx.Wasm.Value>, R.Cfg, m => At(e, k, Con{Maybe.default(&2, Sx.Wasm.Value, m, Sx.Wasm.Value.i32{0}), st}, ls, s),
         Ex.Wasm.at(Sx.Wasm.Value, ls, i), Some{v}, h)
 
 def set(-fx: Ex.Wasm.Fixed, e: Env, -i: U32, -v: Sx.Wasm.Value, -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
@@ -107,7 +107,7 @@ def bin(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Binop, -x: Word(64n), -y: Word(
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.bin{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)) == At(e, k, Con{V(z), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{V(z), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.bin{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)),
+      kept(e, k, Con{V(z), st}, ls, s, R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.bin{o}), k}, Con{V(y), Con{V(x), st}}, ls, s)),
         Equal.cong(Maybe<&2, Word(64n)>, R.Cfg, m => R.Cfg.stepped(Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(s)), st, s), k, labels, results, ls), callers, cs),
           Ex.Wasm.ibinop(64n, o, x, y), Some{z}, h))
 
@@ -131,7 +131,7 @@ def bin32(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Binop, -x: U32, -y: U32, -z: 
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.bin32{o}), k}, Con{I(y), Con{I(x), st}}, ls, s)) == At(e, k, Con{I(z), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{I(z), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.bin32{o}), k}, Con{I(y), Con{I(x), st}}, ls, s)),
+      kept(e, k, Con{I(z), st}, ls, s, R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.bin32{o}), k}, Con{I(y), Con{I(x), st}}, ls, s)),
         Equal.cong(Maybe<&2, U32>, R.Cfg, m => R.Cfg.stepped(Ex.Wasm.step.plain(Ex.Wasm.pushed(Ex.Wasm.Got{Maybe.map(&2, U32, Sx.Wasm.Value, u => Sx.Wasm.Value.i32{u}, m), Ex.Wasm.Store.bits(s)}, st, s), k, labels, results, ls), callers, cs),
           Ex.Wasm.op(o, x, y), Some{z}, h))
 
@@ -155,26 +155,26 @@ def un(-fx: Ex.Wasm.Fixed, +e: Env, -o: Sx.Wasm.Unop, -x: Word(64n), -k: List<&2
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)), {==})
+      kept(e, k, Con{V(Ex.Wasm.iunop64(o, x)), st}, ls, s, R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.un{o}), k}, Con{V(x), st}, ls, s)), {==})
 
 def wrap(-fx: Ex.Wasm.Fixed, +e: Env, -x: Word(64n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.wrap{}), k}, Con{V(x), st}, ls, s)) == At(e, k, Con{I(H.lo(x)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{I(H.lo(x)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.wrap{}), k}, Con{V(x), st}, ls, s)), {==})
+      kept(e, k, Con{I(H.lo(x)), st}, ls, s, R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.wrap{}), k}, Con{V(x), st}, ls, s)), {==})
 
 def extend.of(-fx: Ex.Wasm.Fixed, +e: Env, -g: Bool, -w: Word(32n), -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)) == At(e, k, Con{V(Sd.Word.extend(32n, 32n, g, w)), st}, ls, s) : R.Cfg}:
   match e:
     case Env{+labels, +results, +callers, +cs}:
-      kept(Env{labels, results, callers, cs}, k, Con{V(Sd.Word.extend(32n, 32n, g, w)), st}, ls, s, R.Cfg.step(fx, At(Env{labels, results, callers, cs}, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)), {==})
+      kept(e, k, Con{V(Sd.Word.extend(32n, 32n, g, w)), st}, ls, s, R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{g}), k}, Con{I(U32{w}), st}, ls, s)), {==})
 
 # with 0 bits
 def extend(-fx: Ex.Wasm.Fixed, +e: Env, u: U32, -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{False{}}), k}, Con{I(u), st}, ls, s)) == At(e, k, Con{V(H.W64(0, u)), st}, ls, s) : R.Cfg}:
   match u:
     case U32{+w}:
-      %H.extend_u(U32{w}) : {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{False{}}), k}, Con{I(U32{w}), st}, ls, s)) == At(e, k, Con{V(_), st}, ls, s) : R.Cfg}
+      %H.extend_u(u) : {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{False{}}), k}, Con{I(u), st}, ls, s)) == At(e, k, Con{V(_), st}, ls, s) : R.Cfg}
       extend.of(fx, e, False{}, w, k, st, ls, s)
 
 # with copies of the sign
@@ -182,7 +182,7 @@ def extend_s(-fx: Ex.Wasm.Fixed, +e: Env, u: U32, -k: List<&2, Sx.Wasm.Instr>, -
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{True{}}), k}, Con{I(u), st}, ls, s)) == At(e, k, Con{V(H.W64(Bool.pick(U32, H.sign(u), 4294967295, 0), u)), st}, ls, s) : R.Cfg}:
   match u:
     case U32{+w}:
-      %H.extend_s(U32{w}) : {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{True{}}), k}, Con{I(U32{w}), st}, ls, s)) == At(e, k, Con{V(_), st}, ls, s) : R.Cfg}
+      %H.extend_s(u) : {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.extend{True{}}), k}, Con{I(u), st}, ls, s)) == At(e, k, Con{V(_), st}, ls, s) : R.Cfg}
       extend.of(fx, e, True{}, w, k, st, ls, s)
 
 # Tests
@@ -331,9 +331,9 @@ def taken(-v: Sx.Wasm.Value, st: List<&2, Sx.Wasm.Value>) -> {Ex.Wasm.results(Co
 def ret(-fx: Ex.Wasm.Fixed, e: Env, -v: Sx.Wasm.Value, -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, h: {Env.is_fun(e) == True{} : Bool}) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.return{}), k}, Con{v, st}, ls, s)) == Env.gives(e, v, s) : R.Cfg}:
   match e:
-    case Env{+labels, 0n, +callers, +cs}:
-      K.ff({R.Cfg.step(fx, At(Env{labels, 0n, callers, cs}, Con{C.Op.instr(C.Op.return{}), k}, Con{v, st}, ls, s)) == Env.gives(Env{labels, 0n, callers, cs}, v, s) : R.Cfg}, h)
-    case Env{+labels, 1n, +callers, +cs}:
+    case Env{_, 0n, _, _}:
+      K.ff({R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.return{}), k}, Con{v, st}, ls, s)) == Env.gives(e, v, s) : R.Cfg}, h)
+    case Env{_, 1n, +callers, +cs}:
       Equal.cong(List<&2, Sx.Wasm.Value>, R.Cfg, rs => R.Cfg.returned(rs, callers, s, cs), Ex.Wasm.results(Con{v, st}, 1n), [v], taken(v, st))
     case Env{+labels, 2n++n, +callers, +cs}:
       K.ff({R.Cfg.step(fx, At(Env{labels, 2n+n, callers, cs}, Con{C.Op.instr(C.Op.return{}), k}, Con{v, st}, ls, s)) == Env.gives(Env{labels, 2n+n, callers, cs}, v, s) : R.Cfg}, h)

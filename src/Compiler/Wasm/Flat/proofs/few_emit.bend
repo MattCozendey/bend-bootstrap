@@ -153,15 +153,15 @@ def fields.if(same: Bool, +n: Nat, -t: U32, -ps: Is(), -xs: N.Keys(), g: O.Only(
 def fields(s: Nt.Special, +n: Nat, -t: U32, -ps: Is(), -xs: N.Keys(), g: O.Only(ps, xs)) -> O.Only(Em.Is.fields(s, n, t, ps), xs):
   match s:
     case Nt.Special.zero{}:
-      fields.if(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), n, t, ps, xs, g)
+      fields.if(Nat.is_eq(Em.Special.count(s), n), n, t, ps, xs, g)
     case Nt.Special.succ{}:
-      fields.if(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), n, t, ps, xs, g)
+      fields.if(Nat.is_eq(Em.Special.count(s), n), n, t, ps, xs, g)
     case Nt.Special.wnil{}:
-      fields.if(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), n, t, ps, xs, g)
+      fields.if(Nat.is_eq(Em.Special.count(s), n), n, t, ps, xs, g)
     case Nt.Special.wcon{}:
-      fields.if(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), n, t, ps, xs, g)
+      fields.if(Nat.is_eq(Em.Special.count(s), n), n, t, ps, xs, g)
     case Nt.Special.u32{}:
-      fields.if(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), n, t, ps, xs, g)
+      fields.if(Nat.is_eq(Em.Special.count(s), n), n, t, ps, xs, g)
     case Nt.Special.none{}:
       count(n, ps, xs, g)
 
@@ -189,15 +189,15 @@ def exact.if(same: Bool, s: Nt.Special, -k: N.Key(), +n: Nat, -t: U32, -ps: Is()
 def exact(s: Nt.Special, -k: N.Key(), +n: Nat, -t: U32, -ps: Is(), -xs: N.Keys(), h: N.In(xs, k), g: O.Only(ps, xs)) -> O.Only(Em.Is.exact(s, k, n, t, ps), xs):
   match s:
     case Nt.Special.zero{}:
-      exact.if(Nat.is_eq(Em.Special.count(Nt.Special.zero{}), n), Nt.Special.zero{}, k, n, t, ps, xs, h, g)
+      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, t, ps, xs, h, g)
     case Nt.Special.succ{}:
-      exact.if(Nat.is_eq(Em.Special.count(Nt.Special.succ{}), n), Nt.Special.succ{}, k, n, t, ps, xs, h, g)
+      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, t, ps, xs, h, g)
     case Nt.Special.wnil{}:
-      exact.if(Nat.is_eq(Em.Special.count(Nt.Special.wnil{}), n), Nt.Special.wnil{}, k, n, t, ps, xs, h, g)
+      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, t, ps, xs, h, g)
     case Nt.Special.wcon{}:
-      exact.if(Nat.is_eq(Em.Special.count(Nt.Special.wcon{}), n), Nt.Special.wcon{}, k, n, t, ps, xs, h, g)
+      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, t, ps, xs, h, g)
     case Nt.Special.u32{}:
-      exact.if(Nat.is_eq(Em.Special.count(Nt.Special.u32{}), n), Nt.Special.u32{}, k, n, t, ps, xs, h, g)
+      exact.if(Nat.is_eq(Em.Special.count(s), n), s, k, n, t, ps, xs, h, g)
     case Nt.Special.none{}:
       cell(n, k, ps, xs, h, g)
 
@@ -222,15 +222,15 @@ def special(s: Nt.Special, i: Nat, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Fie
 def field(s: Nt.Special, +i: Nat, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Field.only(s, xs), g: O.Only(ps, xs)) -> O.Only(Em.Field.put(s, i, t, ps), xs):
   match s:
     case Nt.Special.zero{}:
-      (special(Nt.Special.zero{}, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
+      (special(s, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
     case Nt.Special.succ{}:
-      (special(Nt.Special.succ{}, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
+      (special(s, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
     case Nt.Special.wnil{}:
-      (special(Nt.Special.wnil{}, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
+      (special(s, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
     case Nt.Special.wcon{}:
-      (special(Nt.Special.wcon{}, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
+      (special(s, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
     case Nt.Special.u32{}:
-      (special(Nt.Special.u32{}, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
+      (special(s, i, t, Nil{}, xs, h, Unit{}), (Unit{}, g))
     case Nt.Special.none{}:
       g
 
@@ -278,7 +278,7 @@ def mid(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Test.only(o, xs), 
     case Nt.Test.small{}:
       g
     case Nt.Test.bits{}:
-      K.ff(O.Only(Em.Test.mid(Nt.Test.bits{}, t, ps), xs), h)
+      K.ff(O.Only(Em.Test.mid(o, t, ps), xs), h)
     case Nt.Test.num{_}:
       g
     case Nt.Test.rel{_}:
@@ -335,15 +335,15 @@ def fin(o: Nt.Test, -t: U32, -ps: Is(), -xs: N.Keys(), h: Few.Test.only(o, xs), 
     case Nt.Test.small{}:
       g
     case Nt.Test.bits{}:
-      K.ff(O.Only(Em.Test.fin(Nt.Test.bits{}, t, ps), xs), h)
+      K.ff(O.Only(Em.Test.fin(o, t, ps), xs), h)
     case Nt.Test.num{_}:
       g
     case Nt.Test.rel{Nt.Rel.eq{}}:
       g
     case Nt.Test.rel{Nt.Rel.lt{}}:
-      K.ff(O.Only(Em.Test.fin(Nt.Test.rel{Nt.Rel.lt{}}, t, ps), xs), h)
+      K.ff(O.Only(Em.Test.fin(o, t, ps), xs), h)
     case Nt.Test.rel{Nt.Rel.bit{}}:
-      K.ff(O.Only(Em.Test.fin(Nt.Test.rel{Nt.Rel.bit{}}, t, ps), xs), h)
+      K.ff(O.Only(Em.Test.fin(o, t, ps), xs), h)
     case Nt.Test.ptr{}:
       g
     case Nt.Test.data{}:
@@ -446,84 +446,84 @@ def exp(e: Nt.Exp, +at: Em.At, +ps: Is(), +xs: N.Keys(), +h: Few.Exp.only(e, xs)
       (a, b) = h
       +t = Em.At.tmp(at)
       exp(x, at, Em.Field.put(Nt.Special.of(k), i, t, ps), xs, b, field(Nt.Special.of(k), i, t, ps, xs, a, g))
-    case Nt.Exp.byte{+x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.byte{x, y}, at, ps), xs), h)
+    case Nt.Exp.byte{_, _}:
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), h)
     case Nt.Exp.op{Nt.Op.q1{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.q1{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.q1{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.q1{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.succ{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.succ{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.succ{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.succ{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.cons{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.cons{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.cons{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.cons{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.snoc{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.snoc{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.snoc{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.snoc{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.to_u32{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.to_u32{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.to_u32{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.to_u32{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.label{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.label{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.label{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.label{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.build{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.build{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.build{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.build{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.odd{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.odd{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.odd{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.odd{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.data{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.data{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.data{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.data{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.prim{+p9}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.prim{p9}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.prim{p9}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.prim{p9}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.move{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.move{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.move{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.move{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.adr{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.adr{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.adr{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.adr{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.fwd{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.fwd{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.fwd{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.fwd{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.u32_of_num{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.u32_of_num{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.u32_of_num{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.u32_of_num{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.size{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.size{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.size{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.size{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.plus{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.plus{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.plus{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.plus{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.minus{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.minus{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.minus{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.minus{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.at{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.at{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.at{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.at{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.span{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.span{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.span{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.span{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.add{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.add{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.add{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.add{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.sub{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.sub{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.sub{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.sub{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.half{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.half{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.half{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.half{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.words{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.words{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.words{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.words{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.slot{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.slot{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.slot{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
-    case Nt.Exp.op{Nt.Op.left{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.slot{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+    case Nt.Exp.op{Nt.Op.left{}, +x, _}:
       (_, hh) = h
       (hx, _) = hh
       exp(x, at, Em.Op.fin(Nt.Op.left{}, Em.At.tmp(at), ps), xs, hx, g)
-    case Nt.Exp.op{Nt.Op.right{}, +x, +y}:
+    case Nt.Exp.op{Nt.Op.right{}, +x, _}:
       (_, hh) = h
       (hx, _) = hh
       exp(x, at, Em.Op.fin(Nt.Op.right{}, Em.At.tmp(at), ps), xs, hx, g)
     case Nt.Exp.op{Nt.Op.from{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.from{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.from{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
-    case Nt.Exp.op{Nt.Op.count{}, +x, +y}:
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.from{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+    case Nt.Exp.op{Nt.Op.count{}, +x, _}:
       (_, hh) = h
       (hx, _) = hh
       exp(x, at, Em.Op.fin(Nt.Op.count{}, Em.At.tmp(at), ps), xs, hx, g)
     case Nt.Exp.op{Nt.Op.arr{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.arr{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.arr{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.arr{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.num{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.num{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.num{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.num{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.mul{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.mul{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.mul{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.mul{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.share{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.share{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.share{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.share{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.keep{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.keep{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.keep{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.keep{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.own{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.own{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.own{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.own{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.op{Nt.Op.fresh{}, +x, +y}:
-      K.ff(O.Only(Em.Exp.put(Nt.Exp.op{Nt.Op.fresh{}, x, y}, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.fresh{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
+      K.ff(O.Only(Em.Exp.put(e, at, ps), xs), K.p2.fst(Few.Op.plain(Nt.Op.fresh{}), K.P2(Few.Exp.only(x, xs), Few.Exp.only(y, xs)), h))
     case Nt.Exp.if{+o, +x, +y, +a, +b}:
       (ho, h2) = h
       (hx, h3) = h2
@@ -716,16 +716,16 @@ def ins(c: Nt.Ins, +n: U32, +at: Em.At, +me: Em.Self, +xs: N.Keys(), h: Few.Ins.
       K.ff(O.Only(Em.Ins.code(Nt.Ins.store{a, i, e, d}, n, at, me), xs), h)
     case Nt.Ins.set{+i, +e, +d}:
       K.ff(O.Only(Em.Ins.code(Nt.Ins.set{i, e, d}, n, at, me), xs), h)
-    case Nt.Ins.put{+a, +x, +e, +d}:
-      K.ff(O.Only(Em.Ins.code(Nt.Ins.put{a, x, e, d}, n, at, me), xs), h)
-    case Nt.Ins.grow{+e, +d}:
-      K.ff(O.Only(Em.Ins.code(Nt.Ins.grow{e, d}, n, at, me), xs), h)
-    case Nt.Ins.flat_grow{+e, +d}:
-      K.ff(O.Only(Em.Ins.code(Nt.Ins.flat_grow{e, d}, n, at, me), xs), h)
-    case Nt.Ins.flat_set{+a, +e, +d}:
-      K.ff(O.Only(Em.Ins.code(Nt.Ins.flat_set{a, e, d}, n, at, me), xs), h)
-    case Nt.Ins.flat_get{+e, +d}:
-      K.ff(O.Only(Em.Ins.code(Nt.Ins.flat_get{e, d}, n, at, me), xs), h)
+    case Nt.Ins.put{_, _, _, _}:
+      K.ff(O.Only(Em.Ins.code(c, n, at, me), xs), h)
+    case Nt.Ins.grow{_, _}:
+      K.ff(O.Only(Em.Ins.code(c, n, at, me), xs), h)
+    case Nt.Ins.flat_grow{_, _}:
+      K.ff(O.Only(Em.Ins.code(c, n, at, me), xs), h)
+    case Nt.Ins.flat_set{_, _, _}:
+      K.ff(O.Only(Em.Ins.code(c, n, at, me), xs), h)
+    case Nt.Ins.flat_get{_, _}:
+      K.ff(O.Only(Em.Ins.code(c, n, at, me), xs), h)
 
 def ins.room(+r: Nat, +q: Nat, +m: Nat, +a: Nt.Ins, +c: Nt.Ins, +n: U32, +at: Em.At, +me: Em.Self, +xs: N.Keys(), h: Few.Ins.only(a, xs), g: Few.Ins.only(c, xs)) -> O.Only(Em.Ins.code(Few.Room(r, q, m, a, c), n, at, me), xs):
   +hp = Em.At.hp(at)
@@ -755,7 +755,7 @@ def of(b: Bool, +f: Nt.Fn, +k: Nat, +n: U32, +c: Nt.Ins, -xs: N.Keys(), h: @+at:
       +me = {Em.Self.loop{f, k, 0n} : Em.Self}
       loop(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c, me, xs, +at => h(at, me))
     case False{}:
-      body(Em.Ins.seen(c, n, Em.Seen{0, False{}}), Em.Type.words(k), n, c, xs, +at => h(at, Em.Self.none{}))
+      body(Em.Ins.seen(c, n, Em.Seen{0, b}), Em.Type.words(k), n, c, xs, +at => h(at, Em.Self.none{}))
 
 # FACT: the code of a function names only labels of xs when its instructions do
 def fun(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +xs: N.Keys(), +h: Few.Ins.only(c, xs)) -> O.Bodies.only([Em.Fun.put(Nt.Fun{f, n, c})], xs):

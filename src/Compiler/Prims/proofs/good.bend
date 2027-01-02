@@ -67,7 +67,7 @@ def i0.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, ns: List<&
   match ns:
     case Nil{}:
       I0.mk{hb}
-    case Con{+x, +xs}:
+    case Con{_, _}:
       Empty.absurd(I0<ds, n, p>, hg)
 
 def i1.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Prim, ns: List<&2, List<&2, Word(8n)>>, hb: L.Body(ds, n, tm(p, Con{n, ns})), hg: Goods(ds, [a], ns)) -> I1<ds, n, p, a>:
@@ -77,7 +77,7 @@ def i1.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Pri
       I1.mk{i, hb, ga}
     case Nil{}:
       Empty.absurd(I1<ds, n, p, a>, hg)
-    case Con{+i, Con{+x, +xs}}:
+    case Con{_, Con{_, _}}:
       (_, e) = hg
       Empty.absurd(I1<ds, n, p, a>, e)
 
@@ -88,10 +88,10 @@ def i2.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Pri
       I2.mk{i, j, hb, ga, gb}
     case Nil{}:
       Empty.absurd(I2<ds, n, p, a, b>, hg)
-    case Con{+i, Nil{}}:
+    case Con{_, Nil{}}:
       (_, e) = hg
       Empty.absurd(I2<ds, n, p, a, b>, e)
-    case Con{+i, Con{+j, Con{+x, +xs}}}:
+    case Con{_, Con{_, Con{_, _}}}:
       (_, (_, e)) = hg
       Empty.absurd(I2<ds, n, p, a, b>, e)
 
@@ -102,13 +102,13 @@ def i3.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Pri
       I3.mk{i, j, k, hb, ga, gb, gc}
     case Nil{}:
       Empty.absurd(I3<ds, n, p, a, b, c>, hg)
-    case Con{+i, Nil{}}:
+    case Con{_, Nil{}}:
       (_, e) = hg
       Empty.absurd(I3<ds, n, p, a, b, c>, e)
-    case Con{+i, Con{+j, Nil{}}}:
+    case Con{_, Con{_, Nil{}}}:
       (_, (_, e)) = hg
       Empty.absurd(I3<ds, n, p, a, b, c>, e)
-    case Con{+i, Con{+j, Con{+k, Con{+x, +xs}}}}:
+    case Con{_, Con{_, Con{_, Con{_, _}}}}:
       (_, (_, (_, e))) = hg
       Empty.absurd(I3<ds, n, p, a, b, c>, e)
 
@@ -119,16 +119,16 @@ def i4.of(-ds: List<&2, Bk.Def>, -n: List<&2, Word(8n)>, -p: Pm.Prim, -a: Pm.Pri
       I4.mk{i, j, k, l, hb, ga, gb, gc, gd}
     case Nil{}:
       Empty.absurd(I4<ds, n, p, a, b, c, d>, hg)
-    case Con{+i, Nil{}}:
+    case Con{_, Nil{}}:
       (_, e) = hg
       Empty.absurd(I4<ds, n, p, a, b, c, d>, e)
-    case Con{+i, Con{+j, Nil{}}}:
+    case Con{_, Con{_, Nil{}}}:
       (_, (_, e)) = hg
       Empty.absurd(I4<ds, n, p, a, b, c, d>, e)
-    case Con{+i, Con{+j, Con{+k, Nil{}}}}:
+    case Con{_, Con{_, Con{_, Nil{}}}}:
       (_, (_, (_, e))) = hg
       Empty.absurd(I4<ds, n, p, a, b, c, d>, e)
-    case Con{+i, Con{+j, Con{+k, Con{+l, Con{+x, +xs}}}}}:
+    case Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}:
       (_, (_, (_, (_, e)))) = hg
       Empty.absurd(I4<ds, n, p, a, b, c, d>, e)
 

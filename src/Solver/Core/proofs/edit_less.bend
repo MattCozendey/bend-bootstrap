@@ -38,7 +38,7 @@ def out_first(b: Bool, +j: R.Name(), +more: R.Names(), +gone: Lf.Gone(), +k: R.N
   match b:
     case True{}:
       Stays{
-        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {Bool.or(_, Th.Names.has(more, k)) == True{} : Bool}; {==}),
+        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {Bool.or(_, Th.Names.has(more, k)) == b : Bool}; {==}),
         (%Np.name.eq(j, k, eb) : {Y.Marks.has(_, gone) == False{} : Bool}; em)}
     case False{}:
       stays_more(j, more, gone, k, ih(h))
@@ -55,7 +55,7 @@ def out_look(m: Bool, +j: R.Name(), +more: R.Names(), +gone: Lf.Gone(), +k: R.Na
 def out_in(ks: R.Names(), +gone: Lf.Gone(), +k: R.Name(), h: {Th.Names.has(E.Names.out(ks, gone), k) == True{} : Bool}) -> Stays<ks, gone, k>:
   match ks:
     case Nil{}:
-      K.ff(Stays<Nil{}, gone, k>, h)
+      K.ff(Stays<ks, gone, k>, h)
     case Con{+j, +more}:
       out_look(Y.Marks.has(j, gone), j, more, gone, k, {==}, h, x => out_in(more, gone, k, x))
 
@@ -68,13 +68,13 @@ def less_step(b: Bool, m: Bool, +ks: R.Names(), +gone: Lf.Gone(), +k: R.Name(), 
   ih: {D.Defs.keep(a, E.Names.out(ks, gone)) == r : Defs()}) -> {D.Defs.keep(D.Defs.keep.if(b, Bk.Def{k, T, v, o}, a), E.Names.out(ks, gone)) == D.Defs.keep.if(m, Bk.Def{k, T, v, o}, r) : Defs()}:
   match b m:
     case True{} True{}:
-      %Equal.sym(Bool, Th.Names.has(E.Names.out(ks, gone), k), True{}, em) : {D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(a, E.Names.out(ks, gone))) == Con{Bk.Def{k, T, v, o}, r} : Defs()}
+      %Equal.sym(Bool, Th.Names.has(E.Names.out(ks, gone), k), b, em) : {D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(a, E.Names.out(ks, gone))) == Con{Bk.Def{k, T, v, o}, r} : Defs()}
       Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, o}, x}, D.Defs.keep(a, E.Names.out(ks, gone)), r, ih)
     case True{} False{}:
-      %Equal.sym(Bool, Th.Names.has(E.Names.out(ks, gone), k), False{}, em) : {D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(a, E.Names.out(ks, gone))) == r : Defs()}
+      %Equal.sym(Bool, Th.Names.has(E.Names.out(ks, gone), k), m, em) : {D.Defs.keep.if(_, Bk.Def{k, T, v, o}, D.Defs.keep(a, E.Names.out(ks, gone))) == r : Defs()}
       ih
     case False{} True{}:
-      K.ff({D.Defs.keep(a, E.Names.out(ks, gone)) == Con{Bk.Def{k, T, v, o}, r} : Defs()}, (%eb : {_ == True{} : Bool}; out_kept(ks, gone, k, out_in(ks, gone, k, em))))
+      K.ff({D.Defs.keep(a, E.Names.out(ks, gone)) == Con{Bk.Def{k, T, v, o}, r} : Defs()}, (%eb : {_ == m : Bool}; out_kept(ks, gone, k, out_in(ks, gone, k, em))))
     case False{} False{}:
       ih
 

@@ -56,10 +56,10 @@ def ends.back(+j: Nat, +x: Ss.Fix, -b: Nat, -k: Nat, -n: Nat, +t: Fl.Step, +u: F
       Inl{(Nat.add(j, i), run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.wrong{}, e, f))}
     case Inr{Inl{((+i, f), g)}}:
       Inr{Inl{((Nat.add(j, i), run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.stuck{}, e, f)), g)}}
-    case Inr{Inr{Inl{g}}}:
-      Inr{Inr{Inl{g}}}
-    case Inr{Inr{Inr{Inl{(s, Inl{g})}}}}:
-      Inr{Inr{Inr{Inl{(s, Inl{g})}}}}
+    case Inr{Inr{Inl{_}}}:
+      h
+    case Inr{Inr{Inr{Inl{(_, Inl{_})}}}}:
+      h
     case Inr{Inr{Inr{Inl{(s, Inr{(+i, (+v, (f, g)))})}}}}:
       Inr{Inr{Inr{Inl{(s, Inr{(Nat.add(j, i), (v, (run.back(j, i, Ss.Fix.bs(x), t, u, Fl.Step.next{v}, e, f), g)))})}}}}
     case Inr{Inr{Inr{Inr{(+i, (+s, (c, (p, (f, g)))))}}}}:
@@ -107,7 +107,7 @@ def to.fits(+j: Nat, fj: W.Fits(j)) -> {U32.to_nat(U.U(j)) == j : Nat}:
 def num.run(u: U32, +j: Nat, fj: W.Fits(j), e: {U32.to_nat(u) == j : Nat}) -> {Nt.Exp.op.run(Nt.Op.num{}, Some{Wx.Wu(u)}, Wx.None1()) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}:
   match u:
     case U32{+w}:
-      %Equal.sym(Nat, U32.to_nat(U32{w}), j, e) : {Nt.Wd.fit(Nt.Wd.num{_}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
+      %Equal.sym(Nat, U32.to_nat(u), j, e) : {Nt.Wd.fit(Nt.Wd.num{_}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
       %Equal.sym(Bool, Nt.Nat.fits(j), True{}, (%Equal.sym(Bool, Nt.Nat.fits(j), N.fits(32n, j), Li.fits.eq(j)) : {_ == True{} : Bool}; fj)) : {Nt.Op.fit(_, Nt.Wd.num{j}) == Some{Nt.Wd.num{j}} : Maybe<&2, Nt.Wd>}
       {==}
 

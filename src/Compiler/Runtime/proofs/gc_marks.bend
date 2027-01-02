@@ -23,8 +23,8 @@ import ./gc_sim.bend as Sm
 # the marks lie below hi: so words from there on may change
 def marks.put(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +vs: List<&2, Nt.Wd>, +z: Nat, +le: Sp.Le(hi, z), +h: Sm.Moved(lo, hi, f, w, v)) -> Sm.Moved(lo, hi, Nt.Mem.put(vs, f, z), w, v):
   match h:
-    case Inl{s}:
-      Inl{s}
+    case Inl{_}:
+      h
     case Inr{(+t, (+d, (+a, (+b, (+o, (e, (g, (mark, (from, to)))))))))}:
       Inr{(t, (d, (a, (b, (o, (e, (g, (Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put(vs, f, z), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.low(vs, f, z, a, K.le.trans(1n+a, hi, z, to, le)), mark), (from, to)))))))))}
 
@@ -33,14 +33,14 @@ def marks.set.go(+c: Nat, +a: Nat, +b: Nat, +f: List<&2, Nt.Wd>, +u: Nt.Wd, q: {
   {Nt.Mem.get(Nt.Wds.set(f, c, u), a) == Nt.Wd.fwd{b} : Nt.Wd}:
   match eq:
     case True{}:
-      K.ft({Nt.Mem.get(Nt.Wds.set(f, c, u), a) == Nt.Wd.fwd{b} : Nt.Wd}, (%mark : {Hd.Wd.is_fwd(_) == False{} : Bool}; %K.eq.nat(c, a, e) : {Hd.Wd.is_fwd(Nt.Mem.get(f, _)) == False{} : Bool}; q : {True{} == False{} : Bool}))
+      K.ft({Nt.Mem.get(Nt.Wds.set(f, c, u), a) == Nt.Wd.fwd{b} : Nt.Wd}, (%mark : {Hd.Wd.is_fwd(_) == False{} : Bool}; %K.eq.nat(c, a, e) : {Hd.Wd.is_fwd(Nt.Mem.get(f, _)) == False{} : Bool}; q : {eq == False{} : Bool}))
     case False{}:
       Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Wds.set(f, c, u), a), Nt.Mem.get(f, a), Nt.Wd.fwd{b}, M.get.other(f, c, a, u, e), mark)
 
 def marks.set(+lo: Nat, +hi: Nat, +f: List<&2, Nt.Wd>, +w: Nt.Wd, +v: Nt.Wd, +c: Nat, +u: Nt.Wd, q: {Hd.Wd.is_fwd(Nt.Mem.get(f, c)) == False{} : Bool}, h: Sm.Moved(lo, hi, f, w, v)) -> Sm.Moved(lo, hi, Nt.Wds.set(f, c, u), w, v):
   match h:
-    case Inl{s}:
-      Inl{s}
+    case Inl{_}:
+      h
     case Inr{(+t, (+d, (+a, (+b, (+o, (e, (g, (mark, r))))))))}:
       Inr{(t, (d, (a, (b, (o, (e, (g, (marks.set.go(c, a, b, f, u, q, mark, Nat.is_eq(c, a), {==}), r))))))))}
 
@@ -79,11 +79,11 @@ def cells.at(ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, +m: List<&2, Nt.Wd>, +h: L
   match ps cells has:
     case Nil{} _ h0:
       match h0:
-    case Con{Sp.Spot{+b, +n}, +rest} Tuple{c, _} Inl{Tuple{e, g}}:
+    case Con{Sp.Spot{+b, _}, _} Tuple{c, _} Inl{Tuple{e, g}}:
       %e : Cell.at(_, k, m, h, ns)
       %g : Cell.at(b, _, m, h, ns)
       c
-    case Con{Sp.Spot{+b, +n}, +rest} Tuple{_, cs} Inr{t}:
+    case Con{Sp.Spot{_, _}, +rest} Tuple{_, cs} Inr{t}:
       cells.at(rest, a, k, m, h, ns, cs, t)
 
 # at first no cell has moved
@@ -91,7 +91,7 @@ def cells.start(ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spo
   match ps:
     case Nil{}:
       Unit{}
-    case Con{Sp.Spot{+a, +k}, rest}:
+    case Con{Sp.Spot{+a, _}, rest}:
       (Inl{{==}}, cells.start(rest, m, ns))
 
 # a cell below z and top, after writes from z on in m and from top on in h

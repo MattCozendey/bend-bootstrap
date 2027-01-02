@@ -100,4 +100,4 @@ def frag(p: Pl, -xs: Is(), +ps: Is(), +fs: List<&2, Fg.Fr>, +st: Els(), +h: U32,
     case Pl{+fx, +o, +n, +z, +e, +base, +ls, +t, +gl, +pages, +mem, +gr}:
       +s = Ms.St(o, gl, pages, mem, gr)
       (h2, (l2, (%Equal.sym(List<&2, C.As>, Lo.Low.code(xs, n), Fg.Fr.put(t, fs, Lo.Low.code(ps, n)), c) : Fg.Gets(fx, e, _, st, base, ls, t, h, l, s, Fg.Mc{su, h2, l2}, Lo.Low.code(ps, n), z);
-        Fg.run(fs, fx, e, t, Lo.Low.code(ps, n), st, base, ls, h, l, s, Fg.Mc{su, h2, l2}, z, r, eq) : To(Pl{fx, o, n, z, e, base, ls, t, gl, pages, mem, gr}, xs, st, h, l, ps, su, h2, l2))))
+        Fg.run(fs, fx, e, t, Lo.Low.code(ps, n), st, base, ls, h, l, s, Fg.Mc{su, h2, l2}, z, r, eq) : To(p, xs, st, h, l, ps, su, h2, l2))))

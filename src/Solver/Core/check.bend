@@ -138,7 +138,7 @@ def Fun.if(is_all: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Fun:
     case True{}:
       Fun.view(S.Row.view(s, t), e)
     case False{}:
-      Fun{s, 4, S.RFL(), Nil{}, Cod.at{False{}, S.RFL(), Nil{}}}
+      Fun{s, 4, S.RFL(), Nil{}, Cod.at{is_all, S.RFL(), Nil{}}}
 
 def Fun.got(g: Got) -> Fun:
   match g:
@@ -284,7 +284,7 @@ def Cx.inst(s: S.St, c: Cx, t: U32) -> S.St & U32:
 def Types.get.go(ts: List<&2, Ty>, z: Bool, +i: U32) -> Ty:
   match ts z:
     case Nil{} _:
-      Ty{0, 0, Nil{}}
+      Ty{0, 0, ts}
     case Con{t, _} True{}:
       t
     case Con{_, rest} False{}:
@@ -406,7 +406,7 @@ def Sig.if(is_sig: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Sig:
     case True{}:
       Sig.view(S.Row.view(s, t), e)
     case False{}:
-      Sig{s, 4, False{}, S.RFL(), S.RFL(), Nil{}}
+      Sig{s, 4, is_sig, S.RFL(), S.RFL(), Nil{}}
 
 def Sig.of(g: Got) -> Sig:
   match g:
@@ -581,8 +581,8 @@ def Suc.sig(g: Sig, c: Cx, n: U32, x: U32, u: U32) -> Job:
 
 def Suc.got(g: Got, c: Cx, n: U32, x: U32) -> Job:
   match g:
-    case Got{s, +t, e}:
-      Suc.sig(Sig.of(Got{s, t, e}), c, n, x, t)
+    case Got{_, +t, _}:
+      Suc.sig(Sig.of(g), c, n, x, t)
 
 # λ-matches. D: the type of what they match on
 
@@ -660,7 +660,7 @@ def Eql.if(is_eql: Bool, s: S.St, t: U32, e: List<&2, U32>) -> Eql:
     case True{}:
       Eql.view(S.Row.view(s, t), e)
     case False{}:
-      Eql{s, False{}, S.RFL(), S.RFL(), S.RFL(), Nil{}}
+      Eql{s, is_eql, S.RFL(), S.RFL(), S.RFL(), Nil{}}
 
 def Eql.of(g: Got) -> Eql:
   match g:
@@ -757,7 +757,7 @@ def Elim.pick(r: S.St & U32, v: U32) -> S.St & U32:
 def Elim.go(s: S.St, c: Cx, f: U32, q: U32, +v: U32, +i: U32, y: Ex) -> Job:
   match c:
     case Cx{+l, +vs, +ts}:
-      Elim.type(Types.get(ts, i), Elim.pick(Real.term(s, l, y), v), Cx{l, vs, ts}, f, q, v)
+      Elim.type(Types.get(ts, i), Elim.pick(Real.term(s, l, y), v), c, f, q, v)
 
 def Cx.nth(c: Cx, i: U32) -> U32:
   E.Env.get(Cx.e(c), i)

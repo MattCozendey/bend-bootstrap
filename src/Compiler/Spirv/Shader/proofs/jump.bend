@@ -24,7 +24,7 @@ def after.le(s: Maybe<&2, Ln.Stepped>, -f: Ln.Lane -> Mm.Buffers -> Data, -g: Ln
   match s:
     case None{}:
       h
-    case Some{Ln.Stepped{None{}, bs}}:
+    case Some{Ln.Stepped{None{}, _}}:
       h
     case Some{Ln.Stepped{Some{+l}, +bs}}:
       k(l)(bs)(h)

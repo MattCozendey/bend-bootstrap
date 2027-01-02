@@ -119,7 +119,7 @@ def Atom.flat(env: Env(), a: Cd.Atom) -> Fl.Atom:
 def Atoms.flat(+env: Env(), as: List<&2, Cd.Atom>) -> List<&2, Fl.Atom>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Atom.flat(env, a), Atoms.flat(env, rest)}
 
@@ -149,7 +149,7 @@ def Caps.known(a: Fl.Atom, r: Caps) -> Caps:
 def Caps.of(as: List<&2, Fl.Atom>, +i: Nat, last: List<&2, Fl.Atom>) -> Caps:
   match as:
     case Nil{}:
-      Caps{Nil{}, last}
+      Caps{as, last}
     case Con{Fl.Atom.imm{v}, rest}:
       Caps.known(Fl.Atom.imm{v}, Caps.of(rest, i, last))
     case Con{Fl.Atom.loc{j}, rest}:
@@ -159,7 +159,7 @@ def Caps.of(as: List<&2, Fl.Atom>, +i: Nat, last: List<&2, Fl.Atom>) -> Caps:
 def Code.with(c: Fl.Code, f: Fl.Code -> Fl.Code) -> Fl.Code:
   match c:
     case Fl.Code.stuck{}:
-      Fl.Code.stuck{}
+      c
     case c0:
       f(c0)
 
@@ -167,7 +167,7 @@ def Code.with(c: Fl.Code, f: Fl.Code -> Fl.Code) -> Fl.Code:
 def Code.or(c: Fl.Code, d: Fl.Code, f: Fl.Code -> Fl.Code -> Fl.Code) -> Fl.Code:
   match c d:
     case Fl.Code.stuck{} Fl.Code.stuck{}:
-      Fl.Code.stuck{}
+      c
     case c0 d0:
       f(c0, d0)
 
@@ -344,7 +344,7 @@ def Atoms.fit.con(ok: Bool, x: Fl.Atom, r: Maybe<&2, List<&2, Fl.Atom>>) -> Mayb
 def Atoms.fit(ds: List<&2, Bool>, as: List<&2, Fl.Atom>) -> Maybe<&2, List<&2, Fl.Atom>>:
   match ds as:
     case Nil{} Nil{}:
-      Some{Nil{}}
+      Some{ds}
     case Con{d, rest} Con{Fl.Atom.imm{Fl.Val.lab{q}}, Con{x, as2}}:
       Atoms.fit.con(Sd.Name.is_eq(q, Cd.Name.quan(d)), x, Atoms.fit(rest, as2))
     case _ _:
@@ -397,7 +397,7 @@ def Lit.code(+v: Cd.Val, +n: Nat, go: Fl.Atom -> Nat -> Fl.Code) -> Fl.Code:
     case Cd.Val.lab{k}:
       go(Fl.Atom.imm{Fl.Val.lab{k}}, n)
     case Cd.Val.tup{+q, +a, +b}:
-      Lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), n, go,
+      Lit.or(Fc.Lit.number(v), n, go,
         go2 => Lit.code(a, n, x => n2 => Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})))
     case _:
       go(Fl.Atom.imm{Fl.Val.rfl{}}, n)
@@ -549,7 +549,7 @@ def Bools.is_nil(ds: List<&2, Bool>) -> Bool:
 def Vals.blocks(ds: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, Bool>) -> List<&2, Fl.Block>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, +rest}:
       Con{Fl.Block{Nt.Fn.value(k, i), Fl.Way.fun{d}, 1n+i, Val.code(Bools.is_nil(rest), k, i, all)}, Vals.blocks(rest, k, 1n+i, all)}
 

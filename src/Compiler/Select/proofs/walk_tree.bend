@@ -115,29 +115,29 @@ def ctor(v: Fl.Val, +k: List<&2, Word(8n)>, +n: Nat, +d: Bool, +zs: Gc.Tree, ter
     case Fl.Val.ctor{+j, +vs}:
       ctor.go(Fl.Val.length(vs), j, vs, {==}, k, n, d, zs, e)
     case Fl.Val.fun{+f, +vs}:
-      not.ctor(Ctor(Fl.Val.fun{f, vs}, k, n, d, zs), Re.Tree.of(Fl.Val.fun{f, vs}), k, n, d, zs, held.sort(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==}), e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, held.sort(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==}), e)
     case Fl.Val.exp{+f, +vs}:
-      not.ctor(Ctor(Fl.Val.exp{f, vs}, k, n, d, zs), Re.Tree.of(Fl.Val.exp{f, vs}), k, n, d, zs, held.sort(Fl.Val.length(vs), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Re.Val.tree(vs, True{}), {==}), e)
-    case Fl.Val.con{+a, +b}:
-      K.ff(Ctor(Fl.Val.con{a, b}, k, n, d, zs), term)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, held.sort(Fl.Val.length(vs), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Re.Val.tree(vs, True{}), {==}), e)
+    case Fl.Val.con{_, _}:
+      K.ff(Ctor(v, k, n, d, zs), term)
     case Fl.Val.nil{}:
-      K.ff(Ctor(Fl.Val.nil{}, k, n, d, zs), term)
+      K.ff(Ctor(v, k, n, d, zs), term)
     case Fl.Val.lab{+u}:
-      not.ctor(Ctor(Fl.Val.lab{u}, k, n, d, zs), Re.Tree.of(Fl.Val.lab{u}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.rfl{}:
-      not.ctor(Ctor(Fl.Val.rfl{}, k, n, d, zs), Re.Tree.of(Fl.Val.rfl{}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.opq{}:
-      not.ctor(Ctor(Fl.Val.opq{}, k, n, d, zs), Re.Tree.of(Fl.Val.opq{}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.tup{+q, +a, +b}:
-      not.ctor(Ctor(Fl.Val.tup{q, a, b}, k, n, d, zs), Re.Tree.of(Fl.Val.tup{q, a, b}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.nat{+u}:
-      not.ctor(Ctor(Fl.Val.nat{u}, k, n, d, zs), Re.Tree.of(Fl.Val.nat{u}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.u32{+u}:
-      not.ctor(Ctor(Fl.Val.u32{u}, k, n, d, zs), Re.Tree.of(Fl.Val.u32{u}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.word{+u, +w}:
-      not.ctor(Ctor(Fl.Val.word{u, w}, k, n, d, zs), Re.Tree.of(Fl.Val.word{u, w}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
     case Fl.Val.odd{+u}:
-      not.ctor(Ctor(Fl.Val.odd{u}, k, n, d, zs), Re.Tree.of(Fl.Val.odd{u}), k, n, d, zs, {==}, e)
+      not.ctor(Ctor(v, k, n, d, zs), Re.Tree.of(v), k, n, d, zs, {==}, e)
 
 # An array
 # --------
@@ -295,10 +295,10 @@ def at.tree(k: Nat, t: W.Tr, +i: Nat, +sh: A.Sh, +s: Nat, +es: List<&2, A.Row()>
       at.half(Nat.is_lt(i, Nt.Flat.size(p)), i, Nt.Flat.size(p), sh, s, es, W.Tr.at(p, x, i), W.Tr.at(p, y, Nat.sub(i, Nt.Flat.size(p))), {==}, lt,
         +l => at.tree(p, x, i, sh, s, es, ix, good.low(W.Tr.val(x), W.Tr.val(y), good), l, low.tree(W.Tr.val(x), W.Tr.val(y), z1, z2, dx, dy, e)),
         +l => at.tree(p, y, Nat.sub(i, Nt.Flat.size(p)), sh, Nat.add(Nt.Flat.size(p), s), es, iy, good.high(W.Tr.val(x), W.Tr.val(y), good), l, high.tree(W.Tr.val(x), W.Tr.val(y), z1, z2, dx, dy, e)))
-    case 0n W.Tr.node{+x, +y}:
-      K.ff(At(W.Tr.at(0n, W.Tr.node{x, y}, i), A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(i, s))))), ist)
+    case 0n W.Tr.node{_, _}:
+      K.ff(At(W.Tr.at(0n, t, i), A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(i, s))))), ist)
     case 1n+(+p) W.Tr.leaf{+v}:
-      K.ff(At(W.Tr.at(1n+p, W.Tr.leaf{v}, i), A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(i, s))))), ist)
+      K.ff(At(W.Tr.at(1n+p, t, i), A.Row.tree(sh, A.Row.or(A.Els.get(es, Nat.add(i, s))))), ist)
 
 # An array with v in place of the element i
 # -----------------------------------------
@@ -349,7 +349,7 @@ def put.has(k: Nat, t: W.Tr, +i: Nat, +v: Fl.Val, +w: Gc.Tree, +sh: A.Sh, +s: Na
     case 0n W.Tr.node{_, _}:
       leaf
     case 1n+(+p) W.Tr.leaf{+e}:
-      K.ff(Has(1n+p, W.Tr.put(1n+p, W.Tr.leaf{e}, i, v), At.Tree.put(1n+p, i, w, A.Els.tree(sh, 1n+p, s, es))), K.p2.fst(Ss.T(W.Tr.is(1n+p, W.Tr.leaf{e})), K.P2(Ss.T(Re.Val.is_good(W.Tr.val(W.Tr.leaf{e}), Re.Place.value{})), {Re.Tree.of(W.Tr.val(W.Tr.leaf{e})) == A.Els.tree(sh, 1n+p, s, es) : Gc.Tree}), h))
+      K.ff(Has(1n+p, W.Tr.put(1n+p, t, i, v), At.Tree.put(1n+p, i, w, A.Els.tree(sh, 1n+p, s, es))), K.p2.fst(Ss.T(W.Tr.is(1n+p, t)), K.P2(Ss.T(Re.Val.is_good(W.Tr.val(t), Re.Place.value{})), {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, 1n+p, s, es) : Gc.Tree}), h))
 
 # an array of 2^k times v
 def all.has(k: Nat, +v: Fl.Val, +w: Gc.Tree, +leaf: Has(0n, W.Tr.leaf{v}, A.Leaf.tree(w))) -> Has(k, W.Tr.all(k, v), At.Tree.all(k, w)):

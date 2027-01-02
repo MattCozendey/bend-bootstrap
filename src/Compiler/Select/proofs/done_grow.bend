@@ -62,8 +62,8 @@ def ensure.code(+n: Nat, +y: Rt.Layout, +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.
 
 def runs.up(-p: Nat, -max: Nat, -r1: Nt.Res, -e1: Nt.Res, h: Gc.Runs(p, max, r1, e1)) -> Grown(max, 1n+p, r1, e1):
   match h:
-    case Inl{e}:
-      Inl{e}
+    case Inl{_}:
+      h
     case Inr{Tuple{e, lt}}:
       Inr{(e, lt)}
 
@@ -245,9 +245,9 @@ def grown.any(ok: Bool, +x: Ss.Fix, +h: Ss.Here, +k: Ss.Here, +n: Nat, +a: Nat, 
     case True{} Inl{Tuple{_, le}}:
       yes.puts(x, h, k, n, a, bs, w, st1, w4, w5, w6, b, c, Nt.Res.ret{Nt.Wd.num{0n}, Ss.Here.state(k)}, {==}, later, yes(le))
     case True{} Inr{Tuple{e, _}}:
-      K.ft(Puts(x, h, a, bs, b, n, w6, st1, Then(x, n, P.Args(w, a, By.len(bs), st1, w4, w5, w6, b, [Nt.Wd.adr{c}]), Nt.Res.ret{Bool.pick(Nt.Wd, True{}, Nt.Wd.num{0n}, Nt.Wd.none{}), Ss.Here.state(k)})), e)
+      K.ft(Puts(x, h, a, bs, b, n, w6, st1, Then(x, n, P.Args(w, a, By.len(bs), st1, w4, w5, w6, b, [Nt.Wd.adr{c}]), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Ss.Here.state(k)})), e)
     case False{} Inl{Tuple{e, _}}:
-      K.ff(Puts(x, h, a, bs, b, n, w6, st1, Then(x, n, P.Args(w, a, By.len(bs), st1, w4, w5, w6, b, [Nt.Wd.adr{c}]), Nt.Res.ret{Bool.pick(Nt.Wd, False{}, Nt.Wd.num{0n}, Nt.Wd.none{}), Ss.Here.state(k)})), e)
+      K.ff(Puts(x, h, a, bs, b, n, w6, st1, Then(x, n, P.Args(w, a, By.len(bs), st1, w4, w5, w6, b, [Nt.Wd.adr{c}]), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Ss.Here.state(k)})), e)
     case False{} Inr{Tuple{_, none}}:
       Inr{Inl{((Ss.Here.state(k), then.no(x, n, w, a, By.len(bs), st1, w4, w5, w6, b, c, k)), none)}}
 

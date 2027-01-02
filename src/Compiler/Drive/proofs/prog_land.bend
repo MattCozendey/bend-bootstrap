@@ -45,7 +45,7 @@ def Is_fun(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>) -> Data:
 def part.takes(i: Maybe<&2, Fc.Info>, -j: Maybe<&2, Fc.Info>, -n: Nat, h: R.Info.part(i, j), t: R.True(Pl.Info.takes(i, n))) -> R.True(Pl.Info.takes(j, n)):
   match i:
     case Some{+i0}:
-      %Equal.sym(Maybe<&2, Fc.Info>, j, Some{i0}, h) : R.True(Pl.Info.takes(_, n))
+      %Equal.sym(Maybe<&2, Fc.Info>, j, i, h) : R.True(Pl.Info.takes(_, n))
       t
     case None{}:
       K.ff(R.True(Pl.Info.takes(j, n)), t)
@@ -67,14 +67,14 @@ def fun.sig(n: Maybe<&2, Nat>) -> {Pl.Sig.is_run(Some{Nv.Sig.of(True{}, n)}) == 
 def run.body(b: Bool, +n: Maybe<&2, Nat>, -v: Bk.Term, -ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, e: {Nv.Term.is_fun(v) == b : Bool}, h: R.True(Pl.Sig.is_run(Some{Nv.Sig.of(b, n)}))) -> R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)):
   match b:
     case True{}:
-      K.ft(R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)), Equal.trans(Bool, True{}, Pl.Sig.is_run(Some{Nv.Sig.of(True{}, n)}), False{}, Equal.sym(Bool, Pl.Sig.is_run(Some{Nv.Sig.of(True{}, n)}), True{}, h), fun.sig(n)))
+      K.ft(R.True(Pl.Info.takes(Some{Cf.info(ds, k, v)}, 0n)), Equal.trans(Bool, b, Pl.Sig.is_run(Some{Nv.Sig.of(b, n)}), False{}, Equal.sym(Bool, Pl.Sig.is_run(Some{Nv.Sig.of(b, n)}), b, h), fun.sig(n)))
     case False{}:
       run.none(v, k, ds, e)
 
 def run.of(m: Maybe<Bk.Term>, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, h: R.True(Pl.Sig.is_run(Sg.sgm(m)))) -> R.True(Pl.Info.takes(D.Info.made(Cf.core.of(m, k), ds), 0n)):
   match m:
     case None{}:
-      K.ff(R.True(Pl.Info.takes(D.Info.made(Cf.core.of(None{}, k), ds), 0n)), h)
+      K.ff(R.True(Pl.Info.takes(D.Info.made(Cf.core.of(m, k), ds), 0n)), h)
     case Some{+v}:
       run.body(Nv.Term.is_fun(v), Nv.Term.arity(v), v, ds, k, {==}, h)
 
@@ -186,161 +186,161 @@ def call.of(a: Bool, b: Bool, +n: Nat, +k: List<&2, Word(8n)>, -cs: List<&2, Fl.
   Lands(Nt.Fn.call(k), n, cs, ds):
   match a b:
     case True{} _:
-      (True{}, ea)
+      (a, ea)
     case False{} True{}:
-      (False{}, (True{}, (k, ({==}, part.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), D.Info.of(ds, k), n, infos.ok(o, js, ds, h, k), eb)))))
+      (a, (b, (k, ({==}, part.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), D.Info.of(ds, k), n, infos.ok(o, js, ds, h, k), eb)))))
     case False{} False{}:
-      (False{}, (True{}, (k, ({==}, zero.takes(n, ds, k, e)))))
+      (a, (True{}, (k, ({==}, zero.takes(n, ds, k, e)))))
 
 # a jump of the plain code
 def plain.jump(f: Nt.Fn, +n: Nat, +cs: List<&2, Fl.Block>, +ds: List<&2, Bk.Def>, +o: Maybe<&2, Own>, +js: List<&2, List<&2, Word(8n)>>, +h: Own.is(o, ds), +e: R.True(Pl.Jump.is_known(Pl.Jump{f, n}, cs, Nv.Sigs.of(ds), Known.infos(o, js, ds)))) -> Lands(f, n, cs, ds):
   match f:
     case Nt.Fn.def{Nt.Side.call{}, +k, 0n}:
       call.of(Fs.Block.takes(Fl.Block.find(cs, Nt.Fn.call(k)), n), Pl.Info.takes(Nm.Trie.get(Fc.Info, k, Known.infos(o, js, ds)), n), n, k, cs, ds, o, js, h, {==}, {==}, e)
-    case Nt.Fn.def{Nt.Side.call{}, +k, 1n+_}:
+    case Nt.Fn.def{Nt.Side.call{}, _, 1n+_}:
       (True{}, e)
     case Nt.Fn.def{Nt.Side.tree{}, +k, 0n}:
       (False{}, (False{}, (True{}, (k, ({==}, (K.and.l(Nat.is_eq(n, 1n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), e), K.and.r(Nat.is_eq(n, 1n), Pl.Sig.is_fun(Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds))), e)))))))
-    case Nt.Fn.def{Nt.Side.tree{}, +k, 1n+_}:
+    case Nt.Fn.def{Nt.Side.tree{}, _, 1n+_}:
       (True{}, e)
-    case Nt.Fn.def{Nt.Side.value{}, +k, 0n}:
+    case Nt.Fn.def{Nt.Side.value{}, _, 0n}:
       (True{}, e)
-    case Nt.Fn.def{Nt.Side.value{}, +k, 1n+_}:
+    case Nt.Fn.def{Nt.Side.value{}, _, 1n+_}:
       (True{}, e)
     case Nt.Fn.rt{0n}:
-      K.ff(Lands(Nt.Fn.rt{0n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{1n}:
-      K.ff(Lands(Nt.Fn.rt{1n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{2n}:
-      K.ff(Lands(Nt.Fn.rt{2n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{3n}:
-      K.ff(Lands(Nt.Fn.rt{3n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{4n}:
-      K.ff(Lands(Nt.Fn.rt{4n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{5n}:
-      K.ff(Lands(Nt.Fn.rt{5n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{6n}:
-      K.ff(Lands(Nt.Fn.rt{6n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{7n}:
-      K.ff(Lands(Nt.Fn.rt{7n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{8n}:
-      K.ff(Lands(Nt.Fn.rt{8n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{9n}:
-      K.ff(Lands(Nt.Fn.rt{9n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{10n}:
-      K.ff(Lands(Nt.Fn.rt{10n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{11n}:
-      K.ff(Lands(Nt.Fn.rt{11n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{12n}:
-      K.ff(Lands(Nt.Fn.rt{12n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{13n}:
-      K.ff(Lands(Nt.Fn.rt{13n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{14n}:
-      K.ff(Lands(Nt.Fn.rt{14n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{15n}:
-      K.ff(Lands(Nt.Fn.rt{15n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{16n}:
-      K.ff(Lands(Nt.Fn.rt{16n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{17n}:
-      K.ff(Lands(Nt.Fn.rt{17n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{18n}:
-      K.ff(Lands(Nt.Fn.rt{18n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{19n}:
-      K.ff(Lands(Nt.Fn.rt{19n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{20n}:
-      K.ff(Lands(Nt.Fn.rt{20n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{21n}:
-      K.ff(Lands(Nt.Fn.rt{21n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{22n}:
-      K.ff(Lands(Nt.Fn.rt{22n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{23n}:
-      K.ff(Lands(Nt.Fn.rt{23n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{24n}:
-      K.ff(Lands(Nt.Fn.rt{24n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{25n}:
-      K.ff(Lands(Nt.Fn.rt{25n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{26n}:
-      K.ff(Lands(Nt.Fn.rt{26n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{27n}:
-      K.ff(Lands(Nt.Fn.rt{27n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{28n}:
-      K.ff(Lands(Nt.Fn.rt{28n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{29n}:
-      K.ff(Lands(Nt.Fn.rt{29n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{30n}:
-      K.ff(Lands(Nt.Fn.rt{30n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{31n}:
-      K.ff(Lands(Nt.Fn.rt{31n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{32n}:
-      K.ff(Lands(Nt.Fn.rt{32n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{33n}:
-      K.ff(Lands(Nt.Fn.rt{33n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{34n}:
-      K.ff(Lands(Nt.Fn.rt{34n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{35n}:
-      K.ff(Lands(Nt.Fn.rt{35n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{36n}:
-      K.ff(Lands(Nt.Fn.rt{36n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{37n}:
-      K.ff(Lands(Nt.Fn.rt{37n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{38n}:
-      K.ff(Lands(Nt.Fn.rt{38n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{39n}:
-      K.ff(Lands(Nt.Fn.rt{39n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{40n}:
-      K.ff(Lands(Nt.Fn.rt{40n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{41n}:
-      K.ff(Lands(Nt.Fn.rt{41n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{42n}:
-      K.ff(Lands(Nt.Fn.rt{42n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{43n}:
-      K.ff(Lands(Nt.Fn.rt{43n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{44n}:
-      K.ff(Lands(Nt.Fn.rt{44n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{45n}:
-      K.ff(Lands(Nt.Fn.rt{45n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{46n}:
-      K.ff(Lands(Nt.Fn.rt{46n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{47n}:
-      K.ff(Lands(Nt.Fn.rt{47n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{48n}:
-      K.ff(Lands(Nt.Fn.rt{48n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{49n}:
-      K.ff(Lands(Nt.Fn.rt{49n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{50n}:
-      K.ff(Lands(Nt.Fn.rt{50n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{51n}:
-      K.ff(Lands(Nt.Fn.rt{51n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{52n}:
-      K.ff(Lands(Nt.Fn.rt{52n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{53n}:
-      K.ff(Lands(Nt.Fn.rt{53n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{54n}:
-      K.ff(Lands(Nt.Fn.rt{54n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{55n}:
-      K.ff(Lands(Nt.Fn.rt{55n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{56n}:
-      K.ff(Lands(Nt.Fn.rt{56n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{57n}:
-      K.ff(Lands(Nt.Fn.rt{57n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{58n}:
-      K.ff(Lands(Nt.Fn.rt{58n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{59n}:
-      K.ff(Lands(Nt.Fn.rt{59n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{60n}:
-      K.ff(Lands(Nt.Fn.rt{60n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{61n}:
-      K.ff(Lands(Nt.Fn.rt{61n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{62n}:
-      K.ff(Lands(Nt.Fn.rt{62n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{63n}:
-      K.ff(Lands(Nt.Fn.rt{63n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{64n}:
-      K.ff(Lands(Nt.Fn.rt{64n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{65n}:
-      K.ff(Lands(Nt.Fn.rt{65n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{66n}:
-      K.ff(Lands(Nt.Fn.rt{66n}, n, cs, ds), e)
+      K.ff(Lands(f, n, cs, ds), e)
     case Nt.Fn.rt{67n}:
       (False{}, (False{}, (False{}, ({==}, e))))
     case Nt.Fn.rt{68n+(+u)}:

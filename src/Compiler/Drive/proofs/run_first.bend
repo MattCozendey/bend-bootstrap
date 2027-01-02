@@ -70,9 +70,9 @@ def takes.there(m: Maybe<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +f: Nt.Fn, +xs:
       +eg = {E.fn.eq(g, f, found.name(bs, f, Fl.Block{g, Fl.Way.run{}, n, c}, e)) : {g == f : Nt.Fn}}
       +en = {Equal.trans(Nat, n, List.length(&2, Bool, xs), Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))), Nu.eq.nat(n, List.length(&2, Bool, xs), h),
         Equal.sym(Nat, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))), List.length(&2, Bool, xs), O.entry.vals(xs))) : {n == Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))) : Nat}}
-      (c, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(bs, f), Some{Fl.Block{g, Fl.Way.run{}, n, c}}, Some{Fl.Block{f, Fl.Way.run{}, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))), c}}, e,
-        (%eg : {Some{Fl.Block{g, Fl.Way.run{}, n, c}} == Some{Fl.Block{_, Fl.Way.run{}, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))), c}} : Maybe<&2, Fl.Block>};
-          (%en : {Some{Fl.Block{g, Fl.Way.run{}, n, c}} == Some{Fl.Block{g, Fl.Way.run{}, _, c}} : Maybe<&2, Fl.Block>}; {==}))))
+      (c, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(bs, f), m, Some{Fl.Block{f, Fl.Way.run{}, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))), c}}, e,
+        (%eg : {m == Some{Fl.Block{_, Fl.Way.run{}, Dr.Tab.vals(Dr.Tab.args(List.length(&2, Bool, xs))), c}} : Maybe<&2, Fl.Block>};
+          (%en : {m == Some{Fl.Block{g, Fl.Way.run{}, _, c}} : Maybe<&2, Fl.Block>}; {==}))))
     case Some{Fl.Block{_, Fl.Way.fun{_}, _, _}}:
       K.ff(There(bs, f, Dr.Def.entry(xs, c0)), h)
     case Some{Fl.Block{_, Fl.Way.exp{}, _, _}}:
@@ -85,7 +85,7 @@ def takes.there(m: Maybe<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +f: Nt.Fn, +xs:
 def info.calls(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, i: Fc.Info, e: {D.Info.of(ds, k) == Some{i} : Maybe<&2, Fc.Info>}) -> A.Calls(ds, k, List.length(&2, Bool, Dr.Info.ds(i))):
   match i:
     case Fc.Info{+xs, +a, +b, +c, +il}:
-      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{Fc.Info{xs, a, b, c, il}}, e) : R.True(Pl.Info.takes(_, List.length(&2, Bool, xs)))
+      %Equal.sym(Maybe<&2, Fc.Info>, D.Info.of(ds, k), Some{i}, e) : R.True(Pl.Info.takes(_, List.length(&2, Bool, xs)))
       Nu.nat.same(List.length(&2, Bool, xs))
 
 # A function that waits for an argument
@@ -96,7 +96,7 @@ def vals.at(xs: List<&2, Bool>, +k: List<&2, Word(8n)>, +i: Nat, +all: List<&2, 
   Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fa.Vals.blocks(xs, k, i, all), Nt.Fn.value(k, Nat.add(j, i))) == Some{Fl.Block{Nt.Fn.value(k, Nat.add(j, i)), Fl.Way.fun{d}, 1n+Nat.add(j, i), c}} : Maybe<&2, Fl.Block>}>:
   match xs j:
     case Nil{} _:
-      K.none.some(Bool, Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Nil{}, Nt.Fn.value(k, Nat.add(j, i))) == Some{Fl.Block{Nt.Fn.value(k, Nat.add(j, i)), Fl.Way.fun{d}, 1n+Nat.add(j, i), c}} : Maybe<&2, Fl.Block>}>, d, e)
+      K.none.some(Bool, Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(xs, Nt.Fn.value(k, Nat.add(j, i))) == Some{Fl.Block{Nt.Fn.value(k, Nat.add(j, i)), Fl.Way.fun{d}, 1n+Nat.add(j, i), c}} : Maybe<&2, Fl.Block>}>, d, e)
     case Con{+x, +rest} 0n:
       (Fa.Val.code(Fa.Bools.is_nil(rest), k, i, all),
         (%Equal.sym(Bool, Nt.Fn.is_eq(Nt.Fn.value(k, i), Nt.Fn.value(k, i)), True{}, O.fn.refl(Nt.Fn.value(k, i))) :

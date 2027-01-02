@@ -79,7 +79,7 @@ def join(n: Nat, +m: Nat, +a: Nat, +b: Nat) -> {Sd.Word.cat(n, m, N.from(n, a), 
 # the sign after the other bits
 def pack(+s: Bool, m: Word(31n)) -> {Fl.Float.pack(23n, 8n, s, m) == Sd.Word.cat(31n, 1n, m, WCon{s, WNil{}}) : Bits()}:
   match m:
-    case WCon{a0, WCon{a1, WCon{a2, WCon{a3, WCon{a4, WCon{a5, WCon{a6, WCon{a7, WCon{a8, WCon{a9, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WCon{b8, WCon{b9, WCon{c0, WCon{c1, WCon{c2, WCon{c3, WCon{c4, WCon{c5, WCon{c6, WCon{c7, WCon{c8, WCon{c9, WCon{d0, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # The last step
@@ -124,7 +124,7 @@ def double.le(+k: Nat) -> L.Le(k, Nat.double(k)):
 def one.fits(b: Bool, +k: Nat, +h: Ne.Fits(24n, k)) -> Ne.Fits(25n, Nat.add(One(b), k)):
   match b:
     case True{}:
-      N.fits.le(25n, 1n+k, 1n+Nat.double(k), double.le(k), Q.fits.bit(True{}, k, 24n, h))
+      N.fits.le(25n, 1n+k, 1n+Nat.double(k), double.le(k), Q.fits.bit(b, k, 24n, h))
     case False{}:
       N.fits.le(25n, k, Nat.double(k), double.le(k), Q.fits.double(k, 24n, h))
 

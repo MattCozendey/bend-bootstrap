@@ -275,135 +275,135 @@ def bit.two(b2: Bk.Term, +p: Nat, +k: List<&2, Word(8n)>, +c: List<&2, Word(8n)>
     case Bk.Term.Lab{+u1}:
       bit.rest(t, p, k, c, u1)
     case Bk.Term.Var{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Var{c0}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Ref{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Ref{c0}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Ann{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Ann{c0, c1}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Let{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Let{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Typ{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Typ{c0}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Min{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Min{c0, c1}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.All{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.All{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Lam{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Lam{c0, c1}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.App{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.App{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Sig{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Sig{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Prj{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Prj{c0}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Enu{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Enu{c0}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Mat{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Mat{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Efq{}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Efq{}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Eql{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Eql{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Rfl{}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Rfl{}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Rwt{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Rwt{c0, c1, c2}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Tup{Bk.Quan.Q1{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Tup{Bk.Quan.Q1{}, c0, c1}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Tup{Bk.Quan.Q0{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Tup{Bk.Quan.Q0{}, c0, c1}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
     case Bk.Term.Tup{Bk.Quan.Q2{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, Bk.Term.Tup{Bk.Quan.Q2{}, c0, c1}}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{c}, b2}, {==})
 
 def bit.one(b1: Bk.Term, +p: Nat, +k: List<&2, Word(8n)>, +b2: Bk.Term, +t: Bk.Term) -> {Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, t}}) == Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, t}) : Maybe<&2, Word(1n+p)>}:
   match b1:
     case Bk.Term.Lab{+c}:
       bit.two(b2, p, k, c, t)
     case Bk.Term.Var{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{c0}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Ref{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{c0}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Ann{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{c0, c1}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Let{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Typ{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{c0}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Min{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{c0, c1}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.All{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Lam{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{c0, c1}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.App{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Sig{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Prj{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{c0}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Enu{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{c0}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Mat{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Efq{}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Eql{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Rfl{}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Rwt{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{c0, c1, c2}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Tup{Bk.Quan.Q1{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, c0, c1}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Tup{Bk.Quan.Q0{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q0{}, c0, c1}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
     case Bk.Term.Tup{Bk.Quan.Q2{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q2{}, c0, c1}, b2}, {==})
+      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b1, b2}, {==})
 
 def bit.any(b: Bk.Term, +p: Nat, +k: List<&2, Word(8n)>, +t: Bk.Term) -> {Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, b, t}}) == Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, b, t}) : Maybe<&2, Word(1n+p)>}:
   match b:
     case Bk.Term.Tup{Bk.Quan.Q1{}, +b1, +b2}:
       bit.one(b1, p, k, b2, t)
     case Bk.Term.Var{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Var{c0}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Ref{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Ref{c0}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Ann{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Ann{c0, c1}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Let{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Let{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Typ{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Typ{c0}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Min{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Min{c0, c1}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.All{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.All{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Lam{+c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Lam{c0, c1}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.App{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.App{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Sig{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Sig{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Prj{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Prj{c0}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Enu{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Enu{c0}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Mat{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Mat{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Efq{}:
-      nobit.rest(t, p, k, Bk.Term.Efq{}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Eql{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Eql{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Rfl{}:
-      nobit.rest(t, p, k, Bk.Term.Rfl{}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Rwt{+c0, +c1, +c2}:
-      nobit.rest(t, p, k, Bk.Term.Rwt{c0, c1, c2}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Tup{Bk.Quan.Q0{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q0{}, c0, c1}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Tup{Bk.Quan.Q2{}, +c0, +c1}:
-      nobit.rest(t, p, k, Bk.Term.Tup{Bk.Quan.Q2{}, c0, c1}, {==})
+      nobit.rest(t, p, k, b, {==})
     case Bk.Term.Lab{+c0}:
-      nobit.rest(t, p, k, Bk.Term.Lab{c0}, {==})
+      nobit.rest(t, p, k, b, {==})
 
 # LEMMA: a word of 1 + p bits in the pairs t of the name k
 def term.con(t: Bk.Term, +p: Nat, +k: List<&2, Word(8n)>) -> {Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, t}) == Term.con(p, k, t) : Maybe<&2, Word(1n+p)>}:
@@ -507,11 +507,11 @@ def bit.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Term.bit(Bk.Term.Tup{Bk.Qua
   match b:
     case Fl.Val.lab{+k0}:
       bit.lab(Unit.is(k0), k)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       bit.map(Ds.Strict.fields(14n, b0), k, a0)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{j0, ws0}}), Nat.is_lt(Fl.Val.length(ws0), 15n), Fl.Val.con{Fl.Val.lab{j0}, ws0}) : {None{} == Bit.of(Dr.Pairs(k, _)) : Maybe<&2, Bool>}
@@ -526,53 +526,53 @@ def bit.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Term.bit(Bk.Term.Tup{Bk.Qua
       name.none(k, Fl.Val.lab{Nt.Name.succ()}, Fl.Val.con{Fl.Val.nat{n0}, Fl.Val.nil{}})
     case Fl.Val.u32{U32{+w0}}:
       name.none(k, Fl.Val.lab{Nt.Name.u32()}, Fl.Val.con{Fl.Val.word{32n, w0}, Fl.Val.nil{}})
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       name.none(k, Fl.Val.lab{Pg.Program.name.wnil()}, Fl.Val.nil{})
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
       name.none(k, Fl.Val.lab{Pg.Program.name.wcon()}, Fl.Val.con{Fl.Val.bool(c0), Fl.Val.con{Fl.Val.word{n0, w0}, Fl.Val.nil{}}})
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def bit.own(vs: Fl.Val, +k: List<&2, Word(8n)>, good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}:
   match vs:
-    case Fl.Val.lab{+k0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.lab{k0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.lab{k0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.ctor{+j0, +ws0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.ctor{j0, ws0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.ctor{j0, ws0}}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.lab{_}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
     case Fl.Val.rfl{}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.rfl{}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.rfl{}}}) : Maybe<&2, Bool>}, good)
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
     case Fl.Val.opq{}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.opq{}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.opq{}}}) : Maybe<&2, Bool>}, good)
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
     case Fl.Val.nat{0n}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.nat{0n}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.nat{0n}}}) : Maybe<&2, Bool>}, good)
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
     case Fl.Val.nat{1n+(+n0)}:
       K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.nat{1n+n0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.nat{1n+n0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.u32{U32{+w0}}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.u32{U32{w0}}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.u32{U32{w0}}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.word{0n, +w0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.word{0n, w0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.word{0n, w0}}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.word{0n, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
       K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.word{1n+n0, WCon{c0, w0}}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.word{1n+n0, WCon{c0, w0}}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.odd{+k0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.odd{k0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.odd{k0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.fun{+f0, +vs0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.fun{f0, vs0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.fun{f0, vs0}}}) : Maybe<&2, Bool>}, good)
-    case Fl.Val.exp{+f0, +vs0}:
-      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.exp{f0, vs0}, True{})}) == Bit.of(Some{Fl.View{k, Fl.Val.exp{f0, vs0}}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.odd{_}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({Term.bit(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Bit.of(Some{Fl.View{k, vs}}) : Maybe<&2, Bool>}, good)
     case Fl.Val.nil{}:
       name.bit(k)
     case Fl.Val.con{+a0, +b0}:
@@ -582,13 +582,13 @@ def bit.tup(a: Fl.Val, +b: Fl.Val) -> {Term.bit(Fs.Val.term(Fl.Val.tup{Bk.Quan.Q
   match a:
     case Fl.Val.lab{+k0}:
       bit.pairs(b, k0)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -596,35 +596,35 @@ def bit.tup(a: Fl.Val, +b: Fl.Val) -> {Term.bit(Fs.Val.term(Fl.Val.tup{Bk.Quan.Q
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # LEMMA: the bit that a value is
 def bit.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Term.bit(Fs.Val.term(v, False{})) == Bit.of(Dr.Read(v)) : Maybe<&2, Bool>}:
   match v:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       bit.tup(a0, b0)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       bit.own(ws0, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), 16n), Re.Val.is_good(ws0, Re.Place.fields{}), good))
@@ -634,23 +634,23 @@ def bit.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Te
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # No bits
@@ -679,18 +679,18 @@ def zero.lab(e: Bool, +k: List<&2, Word(8n)>) -> {Pg.Program.unword.nil(Sd.Name.
     case True{}:
       {==}
     case False{}:
-      %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wnil()), False{}), False{}, K.and.f(Sd.Name.is_eq(k, Pg.Program.name.wnil()))) : {Pg.Program.unword.nil(_) == Zero.of(Dr.Pairs(k, Fl.Fields.end(False{}))) : Maybe<&2, Word(0n)>}
+      %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wnil()), e), e, K.and.f(Sd.Name.is_eq(k, Pg.Program.name.wnil()))) : {Pg.Program.unword.nil(_) == Zero.of(Dr.Pairs(k, Fl.Fields.end(e))) : Maybe<&2, Word(0n)>}
       {==}
 
 def zero.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(b, False{})}) == Zero.of(Dr.Pairs(k, Ds.Strict.fields(15n, b))) : Maybe<&2, Word(0n)>}:
   match b:
     case Fl.Val.lab{+k0}:
       zero.lab(Unit.is(k0), k)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       zero.map(Ds.Strict.fields(14n, b0), k, a0)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{j0, ws0}}), Nat.is_lt(Fl.Val.length(ws0), 15n), Fl.Val.con{Fl.Val.lab{j0}, ws0}) : {None{} == Zero.of(Dr.Pairs(k, _)) : Maybe<&2, Word(0n)>}
@@ -705,53 +705,53 @@ def zero.pairs(b: Fl.Val, +k: List<&2, Word(8n)>) -> {Pg.Program.unword(0n, Bk.T
       zero.none(k, Fl.Val.lab{Nt.Name.succ()}, Fl.Val.con{Fl.Val.nat{n0}, Fl.Val.nil{}})
     case Fl.Val.u32{U32{+w0}}:
       zero.none(k, Fl.Val.lab{Nt.Name.u32()}, Fl.Val.con{Fl.Val.word{32n, w0}, Fl.Val.nil{}})
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       zero.none(k, Fl.Val.lab{Pg.Program.name.wnil()}, Fl.Val.nil{})
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
       zero.none(k, Fl.Val.lab{Pg.Program.name.wcon()}, Fl.Val.con{Fl.Val.bool(c0), Fl.Val.con{Fl.Val.word{n0, w0}, Fl.Val.nil{}}})
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def zero.own(vs: Fl.Val, +k: List<&2, Word(8n)>, good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}:
   match vs:
-    case Fl.Val.lab{+k0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.lab{k0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.lab{k0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.ctor{+j0, +ws0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.ctor{j0, ws0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.ctor{j0, ws0}}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.lab{_}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
     case Fl.Val.rfl{}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.rfl{}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.rfl{}}}) : Maybe<&2, Word(0n)>}, good)
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
     case Fl.Val.opq{}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.opq{}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.opq{}}}) : Maybe<&2, Word(0n)>}, good)
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
     case Fl.Val.nat{0n}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.nat{0n}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.nat{0n}}}) : Maybe<&2, Word(0n)>}, good)
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
     case Fl.Val.nat{1n+(+n0)}:
       K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.nat{1n+n0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.nat{1n+n0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.u32{U32{+w0}}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.u32{U32{w0}}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.u32{U32{w0}}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.word{0n, +w0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.word{0n, w0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.word{0n, w0}}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.u32{U32{_}}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.word{0n, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
       K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.word{1n+n0, WCon{c0, w0}}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.word{1n+n0, WCon{c0, w0}}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.odd{+k0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.odd{k0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.odd{k0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.fun{+f0, +vs0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.fun{f0, vs0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.fun{f0, vs0}}}) : Maybe<&2, Word(0n)>}, good)
-    case Fl.Val.exp{+f0, +vs0}:
-      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(Fl.Val.exp{f0, vs0}, True{})}) == Zero.of(Some{Fl.View{k, Fl.Val.exp{f0, vs0}}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.odd{_}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({Pg.Program.unword(0n, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Fs.Val.term(vs, True{})}) == Zero.of(Some{Fl.View{k, vs}}) : Maybe<&2, Word(0n)>}, good)
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+a0, +b0}:
@@ -761,13 +761,13 @@ def zero.tup(a: Fl.Val, +b: Fl.Val) -> {Pg.Program.unword(0n, Fs.Val.term(Fl.Val
   match a:
     case Fl.Val.lab{+k0}:
       zero.pairs(b, k0)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -775,35 +775,35 @@ def zero.tup(a: Fl.Val, +b: Fl.Val) -> {Pg.Program.unword(0n, Fs.Val.term(Fl.Val
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # LEMMA: the word of no bits that a value is
 def zero.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Pg.Program.unword(0n, Fs.Val.term(v, False{})) == Zero.of(Dr.Read(v)) : Maybe<&2, Word(0n)>}:
   match v:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       zero.tup(a0, b0)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       zero.own(ws0, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), 16n), Re.Val.is_good(ws0, Re.Place.fields{}), good))
@@ -813,23 +813,23 @@ def zero.read(v: Fl.Val, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {P
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # One bit and more
@@ -842,13 +842,13 @@ def step.end(e: Bool, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +r: Fl.Val, +
   match e:
     case True{}:
       +w = Pg.Program.unword(p, Fs.Val.term(r, False{}))
-      %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), True{}), Sd.Name.is_eq(k, Pg.Program.name.wcon()), K.and.t(Sd.Name.is_eq(k, Pg.Program.name.wcon()))) : {Pg.Program.unword.con(p, _, Term.bit(Fs.Val.term(x, False{})), w) == Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Bit.of(Dr.Read(x)), w) : Maybe<&2, Word(1n+p)>}
+      %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), e), Sd.Name.is_eq(k, Pg.Program.name.wcon()), K.and.t(Sd.Name.is_eq(k, Pg.Program.name.wcon()))) : {Pg.Program.unword.con(p, _, Term.bit(Fs.Val.term(x, False{})), w) == Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Bit.of(Dr.Read(x)), w) : Maybe<&2, Word(1n+p)>}
       %bit.read(x, gx) : {Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Term.bit(Fs.Val.term(x, False{})), w) == Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()), _, w) : Maybe<&2, Word(1n+p)>}
       {==}
     case False{}:
-      +w = Pg.Program.unword(p, Fs.Val.term(r, False{}))
-      %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), False{}), False{}, K.and.f(Sd.Name.is_eq(k, Pg.Program.name.wcon()))) : {Pg.Program.unword.con(p, _, Term.bit(Fs.Val.term(x, False{})), w) == None{} : Maybe<&2, Word(1n+p)>}
-      Equal.sym(Maybe<&2, Word(1n+p)>, None{}, Pg.Program.unword.con(p, False{}, Term.bit(Fs.Val.term(x, False{})), w), con.no(p, Term.bit(Fs.Val.term(x, False{})), w))
+      +w = Pg.Program.unword(p, Fs.Val.term(r, e))
+      %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), e), e, K.and.f(Sd.Name.is_eq(k, Pg.Program.name.wcon()))) : {Pg.Program.unword.con(p, _, Term.bit(Fs.Val.term(x, e)), w) == None{} : Maybe<&2, Word(1n+p)>}
+      Equal.sym(Maybe<&2, Word(1n+p)>, None{}, Pg.Program.unword.con(p, e, Term.bit(Fs.Val.term(x, e)), w), con.no(p, Term.bit(Fs.Val.term(x, e)), w))
 
 # three fields and more
 def step.more(F: Maybe<&2, Fl.Val>, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +r: Fl.Val, +z: Fl.Val) ->
@@ -874,11 +874,11 @@ def step.two(z: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +r: Fl.Val,
   match z:
     case Fl.Val.lab{+k0}:
       step.end(Unit.is(k0), p, k, x, r, gx)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       step.more(Ds.Strict.fields(12n, b0), p, k, x, r, a0)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{j0, ws0}}), Nat.is_lt(Fl.Val.length(ws0), 13n), Fl.Val.con{Fl.Val.lab{j0}, ws0}) : {None{} == Step.of(p, Dr.Pairs(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{r, vs}, _)))) : Maybe<&2, Word(1n+p)>}
@@ -889,23 +889,23 @@ def step.two(z: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +r: Fl.Val,
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def step.one.lab(e: Bool, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val) -> {None{} == Step.of(p, Dr.Pairs(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Fl.Fields.end(e)))) : Maybe<&2, Word(1n+p)>}:
@@ -928,15 +928,15 @@ def step.one.ctor(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +j: L
   {Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(x, False{}), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Fs.Val.term(ws, True{})}}) ==
     Step.of(p, Dr.Pairs(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, Ds.Fields.open(Some{Fl.View{j, ws}}, 14n)))) : Maybe<&2, Word(1n+p)>}:
   match ws:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -944,25 +944,25 @@ def step.one.ctor(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +j: L
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       step.end(True{}, p, k, x, Fl.Val.lab{j}, gx)
     case Fl.Val.con{+a0, +b0}:
-      %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{j, Fl.Val.con{a0, b0}}}), Nat.is_lt(1n+Fl.Val.length(b0), 14n), Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{a0, b0}}) : {None{} == Step.of(p, Dr.Pairs(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, _))) : Maybe<&2, Word(1n+p)>}
-      step.one.con(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{j, Fl.Val.con{a0, b0}}})), Nat.is_lt(1n+Fl.Val.length(b0), 14n)), p, k, x, j, a0, b0)
+      %Dr.open.ctor(Ds.View.leaf(Some{Fl.View{j, ws}}), Nat.is_lt(1n+Fl.Val.length(b0), 14n), Fl.Val.con{Fl.Val.lab{j}, ws}) : {None{} == Step.of(p, Dr.Pairs(k, Maybe.map(&2, Fl.Val, Fl.Val, vs => Fl.Val.con{x, vs}, _))) : Maybe<&2, Word(1n+p)>}
+      step.one.con(Bool.and(Bool.not(Ds.View.leaf(Some{Fl.View{j, ws}})), Nat.is_lt(1n+Fl.Val.length(b0), 14n)), p, k, x, j, a0, b0)
 
 # after one field
 def step.one(y: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +gx: Ss.T(Re.Val.is_good(x, Re.Place.value{}))) ->
@@ -970,11 +970,11 @@ def step.one(y: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +gx: Ss.T(R
   match y:
     case Fl.Val.lab{+k0}:
       step.one.lab(Unit.is(k0), p, k, x)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       step.two(b0, p, k, x, a0, gx)
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       step.one.ctor(ws0, p, k, x, j0, gx)
@@ -984,23 +984,23 @@ def step.one(y: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +gx: Ss.T(R
       {==}
     case Fl.Val.nat{0n}:
       step.end(True{}, p, k, x, Fl.Val.lab{Nt.Name.zero()}, gx)
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       step.end(True{}, p, k, x, Fl.Val.lab{Pg.Program.name.wnil()}, gx)
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # a label in the place of the bit
@@ -1044,7 +1044,7 @@ def con.leaf(b: Bool, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +
     case False{} Fl.Val.exp{_, _} _:
       {==}
     case False{} Fl.Val.nil{} f:
-      K.ff({None{} == Step.of(p, Dr.Pairs(k, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}}))) : Maybe<&2, Word(1n+p)>}, f)
+      K.ff({None{} == Step.of(p, Dr.Pairs(k, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, ws}}))) : Maybe<&2, Word(1n+p)>}, f)
     case False{} Fl.Val.con{_, _} _:
       {==}
 
@@ -1052,43 +1052,43 @@ def con.last(b: Bool, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +
   {Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, None{}, Pg.Program.unword(p, Fs.Val.term(y, False{}))) == Step.of(p, Dr.Pairs(k, Bool.pick(Maybe<&2, Fl.Val>, b, None{}, Fl.Fields.ctor(True{}, Fl.Val.con{Fl.Val.lab{j}, Fl.Val.con{y, Fl.Val.nil{}}})))) : Maybe<&2, Word(1n+p)>}:
   match b:
     case True{}:
-      Equal.sym(Maybe<&2, Word(1n+p)>, None{}, Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, None{}, Pg.Program.unword(p, Fs.Val.term(y, False{}))), con.nobit(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Pg.Program.unword(p, Fs.Val.term(y, False{}))))
+      Equal.sym(Maybe<&2, Word(1n+p)>, None{}, Pg.Program.unword.con(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && b, None{}, Pg.Program.unword(p, Fs.Val.term(y, False{}))), con.nobit(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && b, Pg.Program.unword(p, Fs.Val.term(y, False{}))))
     case False{}:
-      step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(y, False{})))
+      step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(y, b)))
 
 def step.ctor.con(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +y: Fl.Val) ->
   {Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(y, False{}), Fs.Val.term(ws, True{})}}) == Step.of(p, Dr.Pairs(k, Ds.Fields.open(Some{Fl.View{j, Fl.Val.con{y, ws}}}, 15n))) : Maybe<&2, Word(1n+p)>}:
   match ws:
     case Fl.Val.lab{+k0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.lab{k0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.tup{Bk.Quan.Q0{}, a0, b0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.tup{Bk.Quan.Q1{}, a0, b0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.tup{Bk.Quan.Q2{}, a0, b0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.ctor{+j0, +ws0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.ctor{j0, ws0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.rfl{}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.rfl{}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.opq{}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.opq{}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.nat{0n}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.nat{0n}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.nat{1n+(+n0)}:
       con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.nat{1n+n0}, {==})
     case Fl.Val.u32{U32{+w0}}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.u32{U32{w0}}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.word{0n, +w0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.word{0n, w0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
       con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.word{1n+n0, WCon{c0, w0}}, {==})
     case Fl.Val.odd{+k0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.odd{k0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.fun{+f0, +vs0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.fun{f0, vs0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.exp{+f0, +vs0}:
-      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, Fl.Val.exp{f0, vs0}, {==})
+      con.leaf(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y, ws, {==})
     case Fl.Val.nil{}:
       con.last(Sd.Name.is_eq(j, Sl.Name.leaf()), p, k, j, y)
     case Fl.Val.con{+a0, +b0}:
@@ -1097,15 +1097,15 @@ def step.ctor.con(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word
 # a constructor of the name j right after the label k
 def step.ctor(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>) -> {Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j}, Fs.Val.term(ws, True{})}) == Step.of(p, Dr.Pairs(k, Ds.Fields.open(Some{Fl.View{j, ws}}, 15n))) : Maybe<&2, Word(1n+p)>}:
   match ws:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -1113,19 +1113,19 @@ def step.ctor(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
@@ -1143,11 +1143,11 @@ def step.pairs(b: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is
   match b:
     case Fl.Val.lab{+k0}:
       step.zero.lab(Unit.is(k0), p, k)
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       step.one(b0, p, k, a0, Rf.tup.ga(a0, b0, good))
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       step.ctor(ws0, p, k, j0)
@@ -1161,34 +1161,34 @@ def step.pairs(b: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is
       step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(Fl.Val.nat{n0}, False{})))
     case Fl.Val.u32{U32{+w0}}:
       step.lab(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && True{}, Sd.Name.is_eq(k, Pg.Program.name.wcon()), Pg.Program.unword(p, Fs.Val.term(Fl.Val.word{32n, w0}, False{})))
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 # two fields of a constructor k
 def step.own.two(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +r: Fl.Val, +gx: Ss.T(Re.Val.is_good(x, Re.Place.value{}))) ->
   {Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(x, False{}), Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(r, False{}), Fs.Val.term(ws, True{})}}) == Step.of(p, Some{Fl.View{k, Fl.Val.con{x, Fl.Val.con{r, ws}}}}) : Maybe<&2, Word(1n+p)>}:
   match ws:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -1196,37 +1196,37 @@ def step.own.two(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +r: Fl
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       step.end(True{}, p, k, x, r, gx)
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def step.own.one(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +gx: Ss.T(Re.Val.is_good(x, Re.Place.value{}))) ->
   {Term.con(p, k, Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(x, False{}), Fs.Val.term(ws, True{})}) == Step.of(p, Some{Fl.View{k, Fl.Val.con{x, ws}}}) : Maybe<&2, Word(1n+p)>}:
   match ws:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -1234,19 +1234,19 @@ def step.own.one(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +gx: S
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
@@ -1255,15 +1255,15 @@ def step.own.one(ws: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +x: Fl.Val, +gx: S
 
 def step.own(vs: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Term.con(p, k, Fs.Val.term(vs, True{})) == Step.of(p, Some{Fl.View{k, vs}}) : Maybe<&2, Word(1n+p)>}:
   match vs:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -1271,19 +1271,19 @@ def step.own(vs: Fl.Val, +p: Nat, +k: List<&2, Word(8n)>, +good: Ss.T(Re.Val.is_
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
@@ -1294,13 +1294,13 @@ def step.tup(a: Fl.Val, +p: Nat, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Pl
   match a:
     case Fl.Val.lab{+k0}:
       Equal.trans(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k0}, Fs.Val.term(b, False{})}), Term.con(p, k0, Fs.Val.term(b, False{})), Step.of(p, Dr.Pairs(k0, Ds.Strict.fields(15n, b))), term.con(Fs.Val.term(b, False{}), p, k0), step.pairs(b, p, k0, good))
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
-    case Fl.Val.ctor{+j0, +ws0}:
+    case Fl.Val.ctor{_, _}:
       {==}
     case Fl.Val.rfl{}:
       {==}
@@ -1308,23 +1308,23 @@ def step.tup(a: Fl.Val, +p: Nat, +b: Fl.Val, +good: Ss.T(Re.Val.is_good(b, Re.Pl
       {==}
     case Fl.Val.nat{0n}:
       {==}
-    case Fl.Val.nat{1n+(+n0)}:
+    case Fl.Val.nat{1n+(_)}:
       {==}
-    case Fl.Val.u32{U32{+w0}}:
+    case Fl.Val.u32{U32{_}}:
       {==}
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
-    case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
+    case Fl.Val.word{1n+(_), WCon{_, _}}:
       {==}
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}
 
 def bit.term(b: Bool) -> {Pg.Program.bit(b) == Fs.Val.term(Fl.Val.bool(b), False{}) : Bk.Term}:
@@ -1352,13 +1352,13 @@ def step.word(+p: Nat, +c: Bool, +n: Nat, +w: Word(n)) -> {Pg.Program.unword(1n+
 # LEMMA: the word of 1 + p bits that a value is
 def step.read(v: Fl.Val, +p: Nat, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> {Pg.Program.unword(1n+p, Fs.Val.term(v, False{})) == Step.of(p, Dr.Read(v)) : Maybe<&2, Word(1n+p)>}:
   match v:
-    case Fl.Val.lab{+k0}:
+    case Fl.Val.lab{_}:
       {==}
-    case Fl.Val.tup{Bk.Quan.Q0{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
     case Fl.Val.tup{Bk.Quan.Q1{}, +a0, +b0}:
       step.tup(a0, p, b0, Rf.tup.gb(a0, b0, good))
-    case Fl.Val.tup{Bk.Quan.Q2{}, +a0, +b0}:
+    case Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
       {==}
     case Fl.Val.ctor{+j0, +ws0}:
       Equal.trans(Maybe<&2, Word(1n+p)>, Pg.Program.unword(1n+p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{j0}, Fs.Val.term(ws0, True{})}), Term.con(p, j0, Fs.Val.term(ws0, True{})), Step.of(p, Some{Fl.View{j0, ws0}}), term.con(Fs.Val.term(ws0, True{}), p, j0), step.own(ws0, p, j0, K.and.r(Nat.is_lt(Fl.Val.length(ws0), 16n), Re.Val.is_good(ws0, Re.Place.fields{}), good)))
@@ -1372,17 +1372,17 @@ def step.read(v: Fl.Val, +p: Nat, +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}
       term.con(Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(Fl.Val.nat{n0}, False{}), Bk.Term.Lab{Pg.Program.name.unit()}}, p, Nt.Name.succ())
     case Fl.Val.u32{U32{+w0}}:
       term.con(Bk.Term.Tup{Bk.Quan.Q1{}, Fs.Val.term(Fl.Val.word{32n, w0}, False{}), Bk.Term.Lab{Pg.Program.name.unit()}}, p, Nt.Name.u32())
-    case Fl.Val.word{0n, +w0}:
+    case Fl.Val.word{0n, _}:
       {==}
     case Fl.Val.word{1n+(+n0), WCon{+c0, +w0}}:
       step.word(p, c0, n0, w0)
-    case Fl.Val.odd{+k0}:
+    case Fl.Val.odd{_}:
       {==}
-    case Fl.Val.fun{+f0, +vs0}:
+    case Fl.Val.fun{_, _}:
       {==}
-    case Fl.Val.exp{+f0, +vs0}:
+    case Fl.Val.exp{_, _}:
       {==}
     case Fl.Val.nil{}:
       {==}
-    case Fl.Val.con{+a0, +b0}:
+    case Fl.Val.con{_, _}:
       {==}

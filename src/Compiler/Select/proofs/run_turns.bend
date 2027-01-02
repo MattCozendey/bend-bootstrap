@@ -106,8 +106,8 @@ def turn.goes(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps
   match h:
     case Inl{Tuple{g, lt}}:
       Tu.open.at(Ss.Fix{y, q, max, st, ps}, i, 1n+j, n, Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), u, g, lt)
-    case Inr{Inl{g}}:
-      Inr{Inl{g}}
+    case Inr{Inl{_}}:
+      h
     case Inr{Inr{Tuple{+p, Tuple{+r, Tuple{e, Tuple{+le, op}}}}}}:
       %Equal.sym(Nt.Turn, u, Ri.Status(r), e) : Tu.Turn.at(Ss.Fix{y, q, max, st, ps}, i, 1n+j, n, Fl.State.run(j, Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fl.State.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Fs.Turn.start(f, i))), _)
       open.goes(y, q, max, st, ps, fine, w, lim, f, i, j, n, p, r, le, op, over, ws, wr)

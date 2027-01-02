@@ -65,32 +65,32 @@ def same.gets(-x: R.Cx, -n: Nat, -p: Cd.Step, -p2: Cd.Step, +w: Nat, e: {p == p2
 def data.gets(u: Cd.Val, +x: R.Cx, +n: Nat, +kf: List<&2, Cd.Frame>, h: R.True(Cd.Val.is_data(u)), g: N.Gets(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf))) -> N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)):
   match u:
     case Cd.Val.lab{+k}:
-      same.gets(x, n, Cd.Step.ret(Cd.Val.lab{k}, kf), Cd.Step.ret(Cd.Val.lab{k}, kf), R.Hands(Cd.Val.lab{k}, kf), {==}, g)
+      same.gets(x, n, Cd.Step.ret(u, kf), Cd.Step.ret(u, kf), R.Hands(u, kf), {==}, g)
     case Cd.Val.rfl{}:
-      same.gets(x, n, Cd.Step.ret(Cd.Val.rfl{}, kf), Cd.Step.ret(Cd.Val.rfl{}, kf), R.Hands(Cd.Val.rfl{}, kf), {==}, g)
+      same.gets(x, n, Cd.Step.ret(u, kf), Cd.Step.ret(u, kf), R.Hands(u, kf), {==}, g)
     case Cd.Val.tup{Bk.Quan.Q0{}, +a, +b}:
       (+m, (l, (at, _))) = g
-      ends.gets(x, n, m, Rn.second(Bk.Quan.Q0{}, a, Cd.Val.con{b, Cd.Val.nil{}}, kf), Cd.Val.tup{Bk.Quan.Q0{}, a, b}, kf, l, at, second.ends(Bk.Quan.Q0{}, a, b, R.Cx.defs(x), kf, h))
+      ends.gets(x, n, m, Rn.second(Bk.Quan.Q0{}, a, Cd.Val.con{b, Cd.Val.nil{}}, kf), u, kf, l, at, second.ends(Bk.Quan.Q0{}, a, b, R.Cx.defs(x), kf, h))
     case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b}:
       (+m, (l, (at, _))) = g
       +i = {h : R.True(Bool.and(Cd.Val.is_data(a), Cd.Val.is_data(b)))}
-      ends.gets(x, n, m, Rn.first(Bk.Quan.Q1{}, a, b, kf), Cd.Val.tup{Bk.Quan.Q1{}, a, b}, kf, l, at, first.ends(Bk.Quan.Q1{}, a, b, R.Cx.defs(x), kf, K.and.l(Cd.Val.is_data(a), Cd.Val.is_data(b), i), K.and.r(Cd.Val.is_data(a), Cd.Val.is_data(b), i)))
+      ends.gets(x, n, m, Rn.first(Bk.Quan.Q1{}, a, b, kf), u, kf, l, at, first.ends(Bk.Quan.Q1{}, a, b, R.Cx.defs(x), kf, K.and.l(Cd.Val.is_data(a), Cd.Val.is_data(b), i), K.and.r(Cd.Val.is_data(a), Cd.Val.is_data(b), i)))
     case Cd.Val.tup{Bk.Quan.Q2{}, +a, +b}:
       (+m, (l, (at, _))) = g
       +i = {h : R.True(Bool.and(Cd.Val.is_data(a), Cd.Val.is_data(b)))}
-      ends.gets(x, n, m, Rn.first(Bk.Quan.Q2{}, a, b, kf), Cd.Val.tup{Bk.Quan.Q2{}, a, b}, kf, l, at, first.ends(Bk.Quan.Q2{}, a, b, R.Cx.defs(x), kf, K.and.l(Cd.Val.is_data(a), Cd.Val.is_data(b), i), K.and.r(Cd.Val.is_data(a), Cd.Val.is_data(b), i)))
+      ends.gets(x, n, m, Rn.first(Bk.Quan.Q2{}, a, b, kf), u, kf, l, at, first.ends(Bk.Quan.Q2{}, a, b, R.Cx.defs(x), kf, K.and.l(Cd.Val.is_data(a), Cd.Val.is_data(b), i), K.and.r(Cd.Val.is_data(a), Cd.Val.is_data(b), i)))
     case Cd.Val.opq{}:
-      K.ff(N.Gets(x, n, Cd.Step.ret(Cd.Val.opq{}, kf), 4n, R.Hands(Cd.Val.opq{}, kf)), h)
-    case Cd.Val.fun{+d, +f, +xs}:
-      K.ff(N.Gets(x, n, Cd.Step.ret(Cd.Val.fun{d, f, xs}, kf), 4n, R.Hands(Cd.Val.fun{d, f, xs}, kf)), h)
-    case Cd.Val.exp{+f, +xs}:
-      K.ff(N.Gets(x, n, Cd.Step.ret(Cd.Val.exp{f, xs}, kf), 4n, R.Hands(Cd.Val.exp{f, xs}, kf)), h)
-    case Cd.Val.pap{+k, +d, +xs}:
-      K.ff(N.Gets(x, n, Cd.Step.ret(Cd.Val.pap{k, d, xs}, kf), 4n, R.Hands(Cd.Val.pap{k, d, xs}, kf)), h)
+      K.ff(N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)), h)
+    case Cd.Val.fun{_, _, _}:
+      K.ff(N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)), h)
+    case Cd.Val.exp{_, _}:
+      K.ff(N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)), h)
+    case Cd.Val.pap{_, _, _}:
+      K.ff(N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)), h)
     case Cd.Val.nil{}:
-      K.ff(N.Gets(x, n, Cd.Step.ret(Cd.Val.nil{}, kf), 4n, R.Hands(Cd.Val.nil{}, kf)), h)
-    case Cd.Val.con{+a, +b}:
-      K.ff(N.Gets(x, n, Cd.Step.ret(Cd.Val.con{a, b}, kf), 4n, R.Hands(Cd.Val.con{a, b}, kf)), h)
+      K.ff(N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)), h)
+    case Cd.Val.con{_, _}:
+      K.ff(N.Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)), h)
 
 # Thunks
 # ------
@@ -164,11 +164,11 @@ def pair.right(r: Bk.Quan, -p: Fs.Prog, +x: R.Cx, +a: Fl.Val, +c: Fl.Val, +y: Cd
   ty: R.True(Ks.Val.is_term(y)), tz: R.True(Ks.Val.is_term(z)), b: N.Below(R.Cx.env(x), False{}, fs, kf), g: N.Gets(x, n, Cd.Step.eval(Cd.Val.tup{r, y, z}, kf), 0n, w)) -> S.Step.right(Fl.Step.eval.pair(Cd.Quan.is_dead(r), r, a, c, fs), p, x, n, q):
   match r:
     case Bk.Quan.Q0{}:
-      wait.right(p, x, Fl.Rt.pair_b(Bk.Quan.Q0{}), Cd.Code.pair_b(Bk.Quan.Q0{}), c, z, a, y, fs, kf, n, q, w, Wa.second.waits(R.Cx.env(x), Bk.Quan.Q0{}), second.gets(R.Cx.env(x), Bk.Quan.Q0{}), dc, da, tz, ty, b, g)
+      wait.right(p, x, Fl.Rt.pair_b(r), Cd.Code.pair_b(r), c, z, a, y, fs, kf, n, q, w, Wa.second.waits(R.Cx.env(x), r), second.gets(R.Cx.env(x), r), dc, da, tz, ty, b, g)
     case Bk.Quan.Q1{}:
-      wait.right(p, x, Fl.Rt.pair_a(Bk.Quan.Q1{}), Cd.Code.pair_a(Bk.Quan.Q1{}), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), Bk.Quan.Q1{}, {==}), first.gets(R.Cx.env(x), Bk.Quan.Q1{}), da, dc, ty, tz, b, g)
+      wait.right(p, x, Fl.Rt.pair_a(r), Cd.Code.pair_a(r), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), r, {==}), first.gets(R.Cx.env(x), r), da, dc, ty, tz, b, g)
     case Bk.Quan.Q2{}:
-      wait.right(p, x, Fl.Rt.pair_a(Bk.Quan.Q2{}), Cd.Code.pair_a(Bk.Quan.Q2{}), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), Bk.Quan.Q2{}, {==}), first.gets(R.Cx.env(x), Bk.Quan.Q2{}), da, dc, ty, tz, b, g)
+      wait.right(p, x, Fl.Rt.pair_a(r), Cd.Code.pair_a(r), a, y, c, z, fs, kf, n, q, w, Wa.first.waits(R.Cx.env(x), r, {==}), first.gets(R.Cx.env(x), r), da, dc, ty, tz, b, g)
 
 # Values
 # ------
@@ -192,33 +192,33 @@ def eval.if(data: Bool, v: Fl.Val, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env
   match data v:
     case True{} +v0:
       Re.ret.right(p, x, has, v0, fs, u, kf, n, q, hf, d, False{}, tu, b,
-        data.gets(u, x, n, kf, Equal.trans(Bool, Cd.Val.is_data(u), Fl.Val.is_data(v0), True{}, Equal.sym(Bool, Fl.Val.is_data(v0), Cd.Val.is_data(u), V.val.data(R.Cx.env(x), v0, u, d)), e), g))
+        data.gets(u, x, n, kf, Equal.trans(Bool, Cd.Val.is_data(u), Fl.Val.is_data(v0), data, Equal.sym(Bool, Fl.Val.is_data(v0), Cd.Val.is_data(u), V.val.data(R.Cx.env(x), v0, u, d)), e), g))
     case False{} Fl.Val.exp{+f, +vs}:
       exp.right(p, x, has, f, vs, fs, u, kf, n, q, K.and.l(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Val.in(vs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), hv), b, T.eval.starts(R.Cx.env(x), f, vs, u, d, kf), g)
     case False{} Fl.Val.lab{+j}:
-      two.right(Fl.Val.two(Fl.Val.lab{j}), p, x, has, Fl.Val.lab{j}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.lab{j}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.rfl{}:
-      two.right(Fl.Val.two(Fl.Val.rfl{}), p, x, has, Fl.Val.rfl{}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.rfl{}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.opq{}:
-      two.right(Fl.Val.two(Fl.Val.opq{}), p, x, has, Fl.Val.opq{}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.opq{}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.tup{+r, +c1, +c2}:
-      two.right(Fl.Val.two(Fl.Val.tup{r, c1, c2}), p, x, has, Fl.Val.tup{r, c1, c2}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.tup{r, c1, c2}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.ctor{+j, +us}:
-      two.right(Fl.Val.two(Fl.Val.ctor{j, us}), p, x, has, Fl.Val.ctor{j, us}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.ctor{j, us}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.nat{+i}:
-      two.right(Fl.Val.two(Fl.Val.nat{i}), p, x, has, Fl.Val.nat{i}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.nat{i}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.u32{+z}:
-      two.right(Fl.Val.two(Fl.Val.u32{z}), p, x, has, Fl.Val.u32{z}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.u32{z}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.word{+i, +w}:
-      two.right(Fl.Val.two(Fl.Val.word{i, w}), p, x, has, Fl.Val.word{i, w}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.word{i, w}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.odd{+j}:
-      two.right(Fl.Val.two(Fl.Val.odd{j}), p, x, has, Fl.Val.odd{j}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.odd{j}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.fun{+j, +us}:
-      two.right(Fl.Val.two(Fl.Val.fun{j, us}), p, x, has, Fl.Val.fun{j, us}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.fun{j, us}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.nil{}:
-      two.right(Fl.Val.two(Fl.Val.nil{}), p, x, has, Fl.Val.nil{}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.nil{}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
     case False{} Fl.Val.con{+c1, +c2}:
-      two.right(Fl.Val.two(Fl.Val.con{c1, c2}), p, x, has, Fl.Val.con{c1, c2}, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), Fl.Val.con{c1, c2}, u, d), {==})
+      two.right(Fl.Val.two(v), p, x, has, v, fs, u, kf, n, q, hf, d, tu, b, g, V.val.two(R.Cx.env(x), v, u, d), {==})
 
 # the value v, which is u in K, runs on the frames fs
 def eval.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +v: Fl.Val, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, hv: Pv.Ok(v, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), hf: Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), +d: R.Is(D.Val.den(R.Cx.env(x), v), u), +tu: R.True(Ks.Val.is_term(u)),

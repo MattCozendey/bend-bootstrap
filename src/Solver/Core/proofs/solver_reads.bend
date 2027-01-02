@@ -69,12 +69,12 @@ def Say.or(m: Maybe<&2, V.Say>, x: V.Say) -> V.Say:
 def listed(says: List<&2, V.Say>, +from: Nat, j: Nat, -y: V.Say, get: {List.get(&2, V.Say, says, j) == Some{y} : Maybe<&2, V.Say>}) -> Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, Nat.add(from, j))):
   match says j:
     case Nil{} +j:
-      nothing(Sl.Lists(Sl.Row, V.Says.rows(Nil{}, from), V.Say.row(y, Nat.add(from, j))), y, get)
-    case Con{+x, +rest} 0n:
-      %Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : Sl.Lists(Sl.Row, V.Says.rows(Con{x, rest}, from), V.Say.row(y, _))
+      nothing(Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, Nat.add(from, j))), y, get)
+    case Con{+x, _} 0n:
+      %Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
       Inl{Equal.cong(Maybe<&2, V.Say>, Sl.Row, m => V.Say.row(Say.or(m, x), from), Some{x}, Some{y}, get)}
-    case Con{+x, +rest} 1n++p:
-      %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), add_succ(from, p)) : Sl.Lists(Sl.Row, V.Says.rows(Con{x, rest}, from), V.Say.row(y, _))
+    case Con{_, +rest} 1n++p:
+      %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), add_succ(from, p)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
       Inr{listed(rest, 1n+from, p, y, get)}
 
 # the row r is the one of the answer y at the index j
@@ -89,8 +89,8 @@ def row_next(-x: V.Say, -rest: List<&2, V.Say>, +from: Nat, -r: Sl.Row, h: Row.O
 def row_of(says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, l: Sl.Lists(Sl.Row, V.Says.rows(says, from), r)) -> Row.Of<says, from, r>:
   match says l:
     case Nil{} l:
-      Empty.absurd(Row.Of<Nil{}, from, r>, l)
-    case Con{+x, rest} Inl{e}:
+      Empty.absurd(Row.Of<says, from, r>, l)
+    case Con{+x, _} Inl{e}:
       Row.Of{0n, x, {==}, (%Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : {V.Say.row(x, _) == r : Sl.Row}; e)}
     case Con{x, rest} Inr{m}:
       row_next(x, rest, from, r, row_of(rest, 1n+from, r, m))
@@ -125,19 +125,19 @@ def verdict_back(-says: List<&2, V.Say>, -from: Nat, -j: Nat, y: V.Say, -at: Nat
   match y g:
     case V.Say.found{+told} Tuple{ea, ev}:
       %ea : Sp.Gives<V.Page{from, says}, _, v>
-      Sp.Gives{V.Say.found{told}, e, ev}
+      Sp.Gives{y, e, ev}
     case V.Say.unknown{+hints} Tuple{ea, ev}:
       %ea : Sp.Gives<V.Page{from, says}, _, v>
-      Sp.Gives{V.Say.unknown{hints}, e, ev}
+      Sp.Gives{y, e, ev}
 
 def told_back(-says: List<&2, V.Say>, -from: Nat, -j: Nat, told: Maybe<&2, List<&2, Bk.Term>>, -at: Nat, -w: List<&2, Bk.Term>, e: {V.Says.at(says, from, Nat.add(from, j)) == Some{V.Say.found{told}} : Maybe<&2, V.Say>},
   ea: {Nat.add(from, j) == at : Nat}, l: Sl.Lists(List<&2, Bk.Term>, V.Told.list(told), w)) -> Sp.Witnesses<V.Page{from, says}, at, w>:
   match told l:
     case None{} l:
       Empty.absurd(Sp.Witnesses<V.Page{from, says}, at, w>, l)
-    case Some{x} Inr{l}:
+    case Some{_} Inr{l}:
       Empty.absurd(Sp.Witnesses<V.Page{from, says}, at, w>, l)
-    case Some{x} Inl{ew}:
+    case Some{_} Inl{ew}:
       %ea : Sp.Witnesses<V.Page{from, says}, _, w>
       %ew : Sp.Witnesses<V.Page{from, says}, Nat.add(from, j), _>
       Sp.Witnesses{e}
@@ -146,7 +146,7 @@ def world_back(-says: List<&2, V.Say>, -from: Nat, -j: Nat, y: V.Say, -at: Nat, 
   match y g:
     case V.Say.found{told} Tuple{ea, l}:
       told_back(says, from, j, told, at, w, e, ea, l)
-    case V.Say.unknown{hints} Tuple{ea, l}:
+    case V.Say.unknown{_} Tuple{_, l}:
       Empty.absurd(Sp.Witnesses<V.Page{from, says}, at, w>, l)
 
 def gives_of(-says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, -at: Nat, -v: Contract.Verdict, o: Row.Of<says, from, r>, g: Sl.Row.gives(r, at, v)) -> Sp.Gives<V.Page{from, says}, at, v>:

@@ -57,45 +57,45 @@ def real.one(f: Nt.Wd, +p: Nat, h: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{1n+p})) -> 
     case Nt.Wd.flat{_, _} _:
       {==}
     case Nt.Wd.ptr{+t, +d, +a, +uw1748} h0:
-      zero.one(Real(Nt.Wd.ptr{t, d, a, uw1748}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.ctor{+k} h0:
-      zero.one(Real(Nt.Wd.ctor{k}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.odd{+k} h0:
-      zero.one(Real(Nt.Wd.odd{k}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.lab{+k} h0:
-      zero.one(Real(Nt.Wd.lab{k}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.rfl{} h0:
-      zero.one(Real(Nt.Wd.rfl{}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.opq{} h0:
-      zero.one(Real(Nt.Wd.opq{}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.nil{} h0:
-      zero.one(Real(Nt.Wd.nil{}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.nat{+n} h0:
-      zero.one(Real(Nt.Wd.nat{n}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.word{+n, +w} h0:
-      zero.one(Real(Nt.Wd.word{n, w}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.u32{+w} h0:
-      zero.one(Real(Nt.Wd.u32{w}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.fun{+u} h0:
-      zero.one(Real(Nt.Wd.fun{u}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.exp{+u} h0:
-      zero.one(Real(Nt.Wd.exp{u}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.none{} h0:
-      zero.one(Real(Nt.Wd.none{}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.hdr{+n, +u} h0:
-      zero.one(Real(Nt.Wd.hdr{n, u}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.fwd{+a} h0:
-      zero.one(Real(Nt.Wd.fwd{a}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.adr{+a} h0:
-      zero.one(Real(Nt.Wd.adr{a}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.num{+n} h0:
-      zero.one(Real(Nt.Wd.num{n}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.arr{+a, +s, +k, +uw1749} h0:
-      zero.one(Real(Nt.Wd.arr{a, s, k, uw1749}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.slot{+a, +n} h0:
-      zero.one(Real(Nt.Wd.slot{a, n}), p, h0)
+      zero.one(Real(f), p, h0)
     case Nt.Wd.raw{+bs} h0:
-      zero.one(Real(Nt.Wd.raw{bs}), p, h0)
+      zero.one(Real(f), p, h0)
 
 def real(+f: Nt.Wd, e: Nat, low: Sp.Le(1n, e), h: A.Is(Nt.Flat.ws(f), 0n, Nt.Wd.num{e})) -> Real(f):
   match e low h:
@@ -199,7 +199,7 @@ def top.of(rg: Sp.Regs) -> {Nt.Wds.get(Sp.Regs.words(rg), Nt.Reg.top()) == Some{
 
 def topped.aged(+y: Rt.Layout, rg: Sp.Regs, +cs: List<&2, Sp.Spot>, h: Rm.Topped(y, rg, cs)) -> Hp.Ex(Nat, b => Sp.Spots.aged(cs, Rt.Layout.old(y), Rm.Top(rg), b)):
   match rg h:
-    case Sp.Regs{+hp, +lim, +from, +to, +top, _, _, _} Tuple{ag, _}:
+    case Sp.Regs{_, _, +from, +to, +top, _, _, _} Tuple{ag, _}:
       (Sp.Wd.place(from), Wr.old.aged(from, to, cs, Rt.Layout.old(y), top, ag))
 
 def drops.more(+x: Bool, +rest: List<&2, Bool>, +ans: List<&2, Bool>, h: Hp.Ex(List<&2, Bool>, ks => {rest == En.Oks.app(ks, ans) : List<&2, Bool>})) -> Hp.Ex(List<&2, Bool>, ks => {Con{x, rest} == En.Oks.app(ks, ans) : List<&2, Bool>}):
@@ -209,9 +209,9 @@ def drops.more(+x: Bool, +rest: List<&2, Bool>, +ans: List<&2, Bool>, h: Hp.Ex(L
 def drops.app(oks: List<&2, Bool>, +ans: List<&2, Bool>, h: As.Drops(oks, ans)) -> Hp.Ex(List<&2, Bool>, ks => {oks == En.Oks.app(ks, ans) : List<&2, Bool>}):
   match oks h:
     case Nil{} e:
-      (Nil{}, Equal.sym(List<&2, Bool>, ans, Nil{}, e))
+      (oks, Equal.sym(List<&2, Bool>, ans, oks, e))
     case Con{+x, +rest} Inl{e}:
-      (Nil{}, Equal.sym(List<&2, Bool>, ans, Con{x, rest}, e))
+      (Nil{}, Equal.sym(List<&2, Bool>, ans, oks, e))
     case Con{+x, +rest} Inr{d}:
       drops.more(x, rest, ans, drops.app(rest, ans, d))
 
@@ -240,7 +240,7 @@ def parts.of(+o: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +h: Hp.Eng, t: Nt.State
       (n, (ans, ((%Equal.sym(List<&2, Nt.Wd>, hs, Sp.Regs.words(rg), e1) : {Nt.State{n, _, p, x, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State};
         %Equal.sym(Nat, p, Hp.Eng.pages(h), e2) : {Nt.State{n, Sp.Regs.words(rg), _, x, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State};
         %Equal.sym(Nat, x, Hp.Eng.max(h), e3) : {Nt.State{n, Sp.Regs.words(rg), Hp.Eng.pages(h), _, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State};
-        {==} : {Nt.State{n, hs, p, x, ans} == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State}), (on, d))))
+        {==} : {t == Hp.State.of(n, rg, Hp.Eng{Hp.Eng.pages(h), Hp.Eng.max(h), ans}) : Nt.State}), (on, d))))
 
 # the bottom frame stays
 def frame.low(+m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>, h: Ah.Low(2n, m, n)) -> Gw.Stay(2n, m, n, Rt.Bottom.frame()):
@@ -408,7 +408,7 @@ def big.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(F
       +t = Hp.State.of(m2, rg, h)
       +res = {Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}
       (res, (big.does(y, z, fz, 3n+k, r, n, a, u, m, hp, b, c, top, full, end, next, g, fs, res, f, hf, flat.eight(f, ds, Hp.Eng.max(g), flat), ds, big, Nt.Wd.none{}, t, run2, Inl{({==}, (Nt.Wd.none{}, ({==}, {==})))}),
-        (Rm.Got.full{m2, rg, h}, (f, (xs, ({==}, (got2, (ds, (flat, Gw.sims.refl(xs, ds, valid))))))))))
+        (e, (f, (xs, ({==}, (got2, (ds, (flat, Gw.sims.refl(xs, ds, valid))))))))))
 
 def bodied(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +z: Nat, +fz: {Nt.Nat.fits(Ft.Words(z)) == True{} : Bool}, +k: Nat, +r: Nat, +a: Nat, +u: Nat, +m: List<&2, Nt.Wd>, +hp: Nat, +b: Nat, +c: Nat, +top: Nat, +full: Nat, +end: Nat, +next: Nt.Wd, +g: Hp.Eng, +fs: List<&2, Nt.Fun>, +found: Sw.Sweep.found(y, z, fs), +f: Nt.Wd, +hf: {Nt.Mem.get(m, Nt.Flat.at()) == f : Nt.Wd},
   +much: Much(g, k), +ds: List<&2, A.Blk>, +flat: A.Flat.is(f, ds, Hp.Eng.max(g)), +lq: Sp.Lim, +xs: Sp.Tree, +valid: Ke.Valid(xs, ds), one: Ga.Gathered(y, lq, f, False{}, 3n+k, r, Sp.Tree.count(xs), a, u, m, Sp.Regs{hp, Rt.Layout.lim(y), Nt.Wd.adr{b}, Nt.Wd.adr{c}, top, full, end, next}, g, xs, fs),

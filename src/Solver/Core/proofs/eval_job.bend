@@ -154,17 +154,17 @@ def stepped_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, -T
 
 def may_map(-m: St.M, -A: Data, -B: Data, a: St.May<m, A>, f: A -> B) -> St.May<m, B>:
   match a:
-    case St.May.dead{h}:
-      St.May.dead{h}
+    case St.May.dead{_}:
+      a
     case St.May.yes{q}:
       St.May.yes{f(q)}
 
 def may_both(-m: St.M, -A: Data, -B: Data, -C: Data, a: St.May<m, A>, b: St.May<m, B>, f: A -> B -> C) -> St.May<m, C>:
   match a b:
-    case St.May.dead{h} _:
-      St.May.dead{h}
-    case St.May.yes{q} St.May.dead{h}:
-      St.May.dead{h}
+    case St.May.dead{_} _:
+      a
+    case St.May.yes{_} St.May.dead{_}:
+      b
     case St.May.yes{q} St.May.yes{r}:
       St.May.yes{f(q, r)}
 
@@ -243,7 +243,7 @@ def closed(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), -r: S.St & U32, +Z: Bk.Term, +xs: E.Args, +XS: List<&2, Sp.Call>, px: Sp.Args.Is(c, w, xs, XS), s: Gives(c, w, m, Z, r)
 ) -> Gives(c, w, m, Sp.Calls(XS, Z), E.Spine.close(xs, r)):
   match s:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, ol, p, q}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, +la, pt, _, p, q}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : Gives(c, w, m, Sp.Calls(XS, Z), E.Spine.close(xs, _))
       ran_later(c, w, m, w2, m2, E.Spine.close(xs, (St.st(m2), t)), X => Sl.Tight(X), X => {X == Sp.Calls(XS, Z) : Bk.Term}, la,
         closed_eq(c, w2, m2, E.Spine.close(xs, (St.st(m2), t)), T, Z, XS, q, Sp.spine_close(c, w2, m2, ok, hc, t, xs, T, XS, pt, p, Sp.args_later(c, w, m, w2, m2, la, True{}, xs, XS, px))))

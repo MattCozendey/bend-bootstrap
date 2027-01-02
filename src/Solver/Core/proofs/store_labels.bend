@@ -31,17 +31,17 @@ import ./rows_bits.bend as Rb
 
 def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       no
 
 def few_go(+n: Nat, +j: Nat, -k: Bool, -NN: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -m: St.M, -x: St.World, e: {n == List.length(&2, Mg.Name, NN) : Nat}, h: {Nat.is_lt(j, n) == True{} : Bool}, wk: St.WorldOk<k, NN, ds, w, m, x>) -> {Nat.is_lt(j, P.Pow(24n)) == True{} : Bool}:
   match wk:
-    case St.WorldOk{hb, +dn, fd, fn, ln, de, sa, so}:
+    case St.WorldOk{_, +dn, _, fn, ln, _, _, _}:
       K.lt.le.lt(j, P.Pow(dn), P.Pow(24n), K.lt.le.lt(j, n, P.Pow(dn), h, (%Equal.sym(Nat, n, List.length(&2, Mg.Name, NN), e) : {Nat.is_le(_, P.Pow(dn)) == True{} : Bool}; ln)), Kp.pow_le(dn, 24n, fn))
 
 def name_lt(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>, M: Tw.Names<St.Ctx.N(c)>, +j: U32, h: {Mg.Names.has(St.Ctx.N(c), j) == True{} : Bool}) -> {Nat.is_lt(U32.to_nat(j), P.Pow(24n)) == True{} : Bool}:
   match ok M:
-    case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk} Tw.Names{+M, +e}:
+    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, _, wk} Tw.Names{+M, +e}:
       few_go(List.length(&2, Mg.Name, M), U32.to_nat(j), St.Ctx.checks(c), St.Ctx.N(c), St.Ctx.ds(c), w, m, St.M.w(m), Equal.cong(Mg.Names, Nat, z => List.length(&2, Mg.Name, z), M, St.Ctx.N(c), e),
         (%Equal.sym(Mg.Names, M, St.Ctx.N(c), e) : {Nat.is_lt(U32.to_nat(j), List.length(&2, Mg.Name, _)) == True{} : Bool}; K.and.r(Bool.not(U32.is_zero(j)), Nat.is_lt(U32.to_nat(j), List.length(&2, Mg.Name, St.Ctx.N(c))), h)), wk)
 
@@ -81,8 +81,8 @@ def other_if(b: Bool, -NN: Mg.Names, +M: Mg.Names, +e: {M == NN : Mg.Names}, no:
     case False{}:
       {==}
     case True{}:
-      Ar.no({True{} == False{} : Bool}, Equal.trans(Bool, False{}, U32.is_eq(x, y), True{}, Equal.sym(Bool, U32.is_eq(x, y), False{}, h),
-        (%Si.differ(NN, no, x, y, hx, hy, (%e : {Mg.Names.get(_, x) == Mg.Names.get(_, y) : Mg.Name}; Nr.name.eq(Mg.Names.get(M, x), Mg.Names.get(M, y), eb))) : {U32.is_eq(x, _) == True{} : Bool}; Q.eq.same(x))))
+      Ar.no({b == False{} : Bool}, Equal.trans(Bool, False{}, U32.is_eq(x, y), b, Equal.sym(Bool, U32.is_eq(x, y), False{}, h),
+        (%Si.differ(NN, no, x, y, hx, hy, (%e : {Mg.Names.get(_, x) == Mg.Names.get(_, y) : Mg.Name}; Nr.name.eq(Mg.Names.get(M, x), Mg.Names.get(M, y), eb))) : {U32.is_eq(x, _) == b : Bool}; Q.eq.same(x))))
 
 # two numbers are of two names
 def other_name(-NN: Mg.Names, n: Tw.Names<NN>, no: St.NamesOk<NN>, +x: U32, +y: U32, hx: {Mg.Names.has(NN, x) == True{} : Bool}, hy: {Mg.Names.has(NN, y) == True{} : Bool}, h: {U32.is_eq(x, y) == False{} : Bool}) -> {Sd.Name.is_eq(Mg.Names.get(NN, x), Mg.Names.get(NN, y)) == False{} : Bool}:
@@ -99,7 +99,7 @@ type Viewed<-m: St.M, -v: S.View> is Data:
 
 def view_row(+m: St.M, +r: S.Row) -> Viewed<m, S.View.of((Ar.arr(S.Row, St.M.rows(m)), r), St.M.left(m), S.Stay{Ar.arr(S.Head, St.M.heads(m)), St.M.mask(m), Ar.arr(S.Weak, St.M.weak(m)), St.M.n(m), St.M.g(m), St.M.new(m), St.wo(St.M.w(m))})>:
   match r:
-    case S.Row{+mm, +a, +b, +cc, next}:
+    case S.Row{+mm, +a, +b, +cc, _}:
       Viewed{mm, a, b, cc, St.view_st(m, mm, a, b, cc)}
 
 # what is at any place
@@ -117,7 +117,7 @@ def Part.ok(k: Bool, e: Mg.Ent) -> Bool:
 
 def part_here(-k: Bool, -t: Mg.Rows, -all: Mg.Rows, -rows: Ar.Tree<S.Row>, -e: Mg.Ent, -M: Nat, ok: St.Rows.Ok(k, M, Con{e, t}, all, rows)) -> {Part.ok(k, e) == True{} : Bool}:
   match ok:
-    case St.Row.Ok{i, m, a, b, cc, next, ee, ei, ea, nz, at, op, bo, nx, r}:
+    case St.Row.Ok{i, m, a, b, cc, _, ee, _, _, _, _, op, _, _, _}:
       %Equal.sym(Mg.Ent, e, Mg.Ent{i, m, a, b, cc}, ee) : {Part.ok(k, _) == True{} : Bool}
       op
 
@@ -141,7 +141,7 @@ def rest_closed(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, -i: U32,
 
 def whole_nz(-k: Bool, -w: Mg.Rows, -rows: Ar.Tree<S.Row>, -i: U32, -mm: U32, -a: U32, -b: U32, -cc: U32, h: R.Whole<k, w, rows, i, mm, a, b, cc>) -> {U32.is_zero(S.Ref.at(i)) == False{} : Bool}:
   match h:
-    case R.Whole{next, e, op, nx, bo, pz}:
+    case R.Whole{_, _, _, _, _, pz}:
       pz
 
 # no row is at the place 0
@@ -160,7 +160,7 @@ type Listed<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.
 
 def labs_later(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -i: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<St.Ctx.N(c), w, i, ks>) -> Mg.Labs<St.Ctx.N(c), w2, i, ks>:
   match a:
-    case St.Later{+x, dd, em, eo, ed}:
+    case St.Later{+x, _, _, _, _}:
       Mg.Labs.up(St.Ctx.N(c), w, w2, x, i, ks, p)
 
 # the list of the live names N
@@ -177,9 +177,9 @@ def labeled(
   a: Rw.Raw<c, w, m, r, B.Mask.of(0, 0, 24), 24, 0, k, x, 0>
 ) -> Listed<c, w, m, r, Con{Mg.Names.get(St.Ctx.N(c), k), ks}>:
   match n a:
-    case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}:
+    case _ Rw.Raw{w2, m2, _, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}:
       Listed{w2, m2, S.RFL(), Nil{}, (%et : {r == (St.st(m2), _) : S.St & U32}; e), ok, la, Mg.Labs.none{{==}, {==}}, {==}, (%et : St.Older(c, _); ol), St.May.dead{el}}
-    case Cons{+js, +ej} Rw.Raw{w2, +m2, +t, e, +ok, +la, ol, Rw.Gave.yes{nz, +in, km, lm, nw}, _}:
+    case Cons{+js, +ej} Rw.Raw{w2, +m2, +t, e, +ok, +la, ol, Rw.Gave.yes{_, +in, _, lm, _}, _}:
       Listed{w2, m2, t, js, e, ok, la,
         Mg.Labs.more{B.Mask.of(0, 0, 24), k, x, 0, ks, in, {==}, hk, row_nz(c, w2, m2, ok, Mg.Idx(t), B.Mask.of(0, 0, 24), k, x, 0, in), labs_later(c, w, m, w2, m2, la, Mg.Idx(x), ks, px), ej},
         Si.zero_closed(t, lm), ol, St.May.yes{ej}}
@@ -199,16 +199,16 @@ def label(
 
 def not_said(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -Q: Data, h: Si.Halts<c, w, m, S.St.halt(St.st(m))>) -> St.Said<c, w, m, (S.St.halt(St.st(m)), False{}), Q>:
   match h:
-    case Si.Halts{+m2, e, ok, la, o}:
+    case Si.Halts{+m2, e, ok, la, _}:
       %Equal.sym(S.St, S.St.halt(St.st(m)), St.st(m2), e) : St.Said<c, w, m, (_, False{}), Q>
       St.Said{w, m2, False{}, {==}, ok, la, St.If.no{{==}}}
 
 def said_more(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & Bool, -a: Bool, -b: Bool, s: St.Said<c, w, m, r, {b == True{} : Bool}>, f: {b == True{} : Bool} -> {a == True{} : Bool}) -> St.Said<c, w, m, r, {a == True{} : Bool}>:
   match s:
-    case St.Said{w2, m2, b1, e, ok, la, St.If.no{h}}:
-      St.Said{w2, m2, b1, e, ok, la, St.If.no{h}}
-    case St.Said{w2, m2, b1, e, ok, la, St.If.yes{St.May.dead{h}}}:
-      St.Said{w2, m2, b1, e, ok, la, St.If.yes{St.May.dead{h}}}
+    case St.Said{_, _, _, _, _, _, St.If.no{_}}:
+      s
+    case St.Said{_, _, _, _, _, _, St.If.yes{St.May.dead{_}}}:
+      s
     case St.Said{w2, m2, b1, e, ok, la, St.If.yes{St.May.yes{h}}}:
       St.Said{w2, m2, b1, e, ok, la, St.If.yes{St.May.yes{f(h)}}}
 
@@ -234,9 +234,9 @@ def has_step(
       said_more(c, w, m, S.Labels.has.go(n, S.Seek{Bool.pick(Nat, U32.is_zero(S.Ref.at(t)), 2n, 0n), St.st(m), t}, k), Th.Names.has(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k)), Th.Names.has(js, Mg.Names.get(St.Ctx.N(c), k)), rec,
         h => has_not(St.Ctx.N(c), Tw.names(c, w, m, ok), a, k, js, h))
     case 0n True{}:
-      not_said(c, w, m, {Th.Names.has(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}, Si.halts(c, w, m, ok))
+      not_said(c, w, m, {Th.Names.has(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k)) == b : Bool}, Si.halts(c, w, m, ok))
     case 1n+_ True{}:
-      St.Said{w, m, True{}, {==}, ok, Si.refl(w, m), St.If.yes{St.May.yes{has_yes(St.Ctx.N(c), Tw.names(c, w, m, ok), a, k, js, eb)}}}
+      St.Said{w, m, b, {==}, ok, Si.refl(w, m), St.If.yes{St.May.yes{has_yes(St.Ctx.N(c), Tw.names(c, w, m, ok), a, k, js, eb)}}}
 
 def has_go(
   n: Nat, -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +k: U32, -ks: List<&2, Mg.Name>, p: Mg.Labs<St.Ctx.N(c), w, Mg.Idx(t), ks>
@@ -244,10 +244,10 @@ def has_go(
   match n p:
     case 0n _:
       not_said(c, w, m, {Th.Names.has(ks, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}, Si.halts(c, w, m, ok))
-    case 1n+n Mg.Labs.none{ex, eq}:
+    case 1n+n Mg.Labs.none{ex, _}:
       %Equal.sym(U32, S.Ref.at(t), 0, (%Mg.at_idx(t) : {_ == 0 : U32}; ex)) : St.Said<c, w, m, S.Labels.has.go(1n+n, S.Seek{Bool.pick(Nat, U32.is_zero(_), 2n, 0n), St.st(m), t}, k), {Th.Names.has(ks, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}>
       St.Said{w, m, False{}, {==}, ok, Si.refl(w, m), St.If.no{{==}}}
-    case 1n++n Mg.Labs.more{+mm, +a, +b, +cc, +js, +in, km, na, ne, p, eq}:
+    case 1n++n Mg.Labs.more{+mm, +a, +b, +cc, +js, +in, _, _, ne, p, eq}:
       %Equal.sym(List<&2, Mg.Name>, ks, Con{Mg.Names.get(St.Ctx.N(c), a), js}, eq) : St.Said<c, w, m, S.Labels.has.go(1n+n, S.Seek{Bool.pick(Nat, U32.is_zero(S.Ref.at(t)), 2n, 0n), St.st(m), t}, k), {Th.Names.has(_, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}>
       %Equal.sym(Bool, U32.is_zero(S.Ref.at(t)), False{}, (%Mg.at_idx(t) : {U32.is_zero(_) == False{} : Bool}; ne)) : St.Said<c, w, m, S.Labels.has.go(1n+n, S.Seek{Bool.pick(Nat, _, 2n, 0n), St.st(m), t}, k), {Th.Names.has(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}>
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, cc}, view_in(c, w, m, ok, t, mm, a, b, cc, in)) : St.Said<c, w, m, S.Labels.has.go(n, S.Seek.next(_, k), k), {Th.Names.has(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k)) == True{} : Bool}>
@@ -269,10 +269,10 @@ def erase_yes(-NN: Mg.Names, n: Tw.Names<NN>, +a: U32, +k: U32, -js: List<&2, Mg
 
 def may_erase(-m: St.M, -m2: St.M, -w: Mg.Rows, -w2: Mg.Rows, -l2: List<&2, Mg.Name>, -l1: List<&2, Mg.Name>, -g: Mg.Name, -js: List<&2, Mg.Name>, -f: Mg.Name, h: {Sd.Name.is_eq(g, f) == False{} : Bool}, a: St.May<m2, {l2 == Con{g, l1} : List<&2, Mg.Name>}>, b: St.May<m2, {l1 == Th.Names.erase(js, f) : List<&2, Mg.Name>}>) -> St.May<m2, {l2 == Th.Names.erase(Con{g, js}, f) : List<&2, Mg.Name>}>:
   match a b:
-    case St.May.dead{e} _:
-      St.May.dead{e}
-    case _ St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_} _:
+      a
+    case _ St.May.dead{_}:
+      b
     case St.May.yes{x} St.May.yes{y}:
       St.May.yes{
         (%Equal.sym(Bool, Sd.Name.is_eq(g, f), False{}, h) : {l2 == Th.Names.erase.if(_, g, js, Th.Names.erase(js, f)) : List<&2, Mg.Name>};
@@ -330,7 +330,7 @@ def erase_go(
       %Equal.sym(List<&2, Mg.Name>, ks, Nil{}, eq) : Listed<c, w, m, S.Labels.erase.go(1n+n, S.Erase.at(S.Row.view(St.st(m), t), U32.is_zero(S.Ref.at(t)), k), k), Th.Names.erase(_, Mg.Names.get(St.Ctx.N(c), k))>
       %Equal.sym(U32, S.Ref.at(t), 0, (%Mg.at_idx(t) : {_ == 0 : U32}; ex)) : Listed<c, w, m, S.Labels.erase.go(1n+n, S.Erase.at(S.Row.view(St.st(m), t), U32.is_zero(_), k), k), Th.Names.erase(Nil{}, Mg.Names.get(St.Ctx.N(c), k))>
       nil_erase(1n+n, c, w, m, ok, k, hc, S.Row.view(St.st(m), t), view_any(m, t))
-    case 0n Mg.Labs.more{+mm, +a, +b, +cc, +js, in, km, na, ne, p, eq}:
+    case 0n Mg.Labs.more{+mm, +a, +b, +cc, +js, in, _, _, ne, _, eq}:
       %Equal.sym(List<&2, Mg.Name>, ks, Con{Mg.Names.get(St.Ctx.N(c), a), js}, eq) : Listed<c, w, m, S.Labels.erase.go(0n, S.Erase.at(S.Row.view(St.st(m), t), U32.is_zero(S.Ref.at(t)), k), k), Th.Names.erase(_, Mg.Names.get(St.Ctx.N(c), k))>
       %Equal.sym(Bool, U32.is_zero(S.Ref.at(t)), False{}, (%Mg.at_idx(t) : {U32.is_zero(_) == False{} : Bool}; ne)) : Listed<c, w, m, S.Labels.erase.go(0n, S.Erase.at(S.Row.view(St.st(m), t), _, k), k), Th.Names.erase(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k))>
       %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, cc}, view_in(c, w, m, ok, t, mm, a, b, cc, in)) : Listed<c, w, m, S.Labels.erase.go(0n, S.Erase.at(_, False{}, k), k), Th.Names.erase(Con{Mg.Names.get(St.Ctx.N(c), a), js}, Mg.Names.get(St.Ctx.N(c), k))>
@@ -353,7 +353,7 @@ def enu_of(T: Bk.Term) -> List<&2, Mg.Name>:
 
 def labs_view(-NN: Mg.Names, -w: Mg.Rows, -t: U32, -ks: List<&2, Mg.Name>, v: Mg.ViewL<NN, w, t, Bk.Term.Enu{ks}>) -> Mg.Labs<NN, w, Mg.Idx(t), ks>:
   match v:
-    case Mg.ViewL{js, ok, p, eq}:
+    case Mg.ViewL{js, _, p, eq}:
       %Equal.sym(List<&2, Mg.Name>, ks, js, Equal.cong(Bk.Term, List<&2, Mg.Name>, enu_of, Bk.Term.Enu{ks}, Bk.Term.Enu{js}, eq)) : Mg.Labs<NN, w, Mg.Idx(t), _>
       p
 
@@ -371,14 +371,14 @@ def enum_as(-NN: Mg.Names, -w: Mg.Rows, +t: U32, +e: U32, +js: List<&2, Mg.Name>
 
 def may_enum(-m: St.M, -js: List<&2, Mg.Name>, -ks: List<&2, Mg.Name>, q: St.May<m, {js == ks : List<&2, Mg.Name>}>) -> St.May<m, {Bk.Term.Enu{js} == Bk.Term.Enu{ks} : Bk.Term}>:
   match q:
-    case St.May.dead{e}:
-      St.May.dead{e}
+    case St.May.dead{_}:
+      q
     case St.May.yes{x}:
       St.May.yes{Equal.cong(List<&2, Mg.Name>, Bk.Term, l => Bk.Term.Enu{l}, js, ks, x)}
 
 def enum_ran(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: S.St & U32, -ks: List<&2, Mg.Name>, +hc: {St.Ctx.checks(c) == True{} : Bool}, a: Listed<c, w, m, r, ks>) -> St.Ran<c, w, m, S.Labels.erase.enum(r), T => {Mg.Term.loose(T) == 0n : Nat}, T => {T == Bk.Term.Enu{ks} : Bk.Term}>:
   match a:
-    case Listed{w2, m2, +t, +js, e, ok, la, p, tt, ot, q}:
+    case Listed{w2, m2, +t, +js, e, ok, la, p, tt, _, q}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : St.Ran<c, w, m, S.Labels.erase.enum(_), T => {Mg.Term.loose(T) == 0n : Nat}, T => {T == Bk.Term.Enu{ks} : Bk.Term}>
       St.Ran{w2, m2, S.Labels.enum(t), Bk.Term.Enu{js}, {==}, ok, la,
         enum_as(St.Ctx.N(c), w2, t, S.Labels.enum(t), js, S.Ref.at(t), S.Ref.loose(t), Mg.Ref.is_new(t), U.zero.eq(S.Ref.loose(t), Si.closed_zero(t, tt)), {==}, {==}, B.enum_is(t), p),

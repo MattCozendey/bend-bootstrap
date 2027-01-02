@@ -19,7 +19,7 @@ import ../../../Shared/proofs/double.bend as Dou
 def u_nat(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
   match x:
     case U32{+w}:
-      Equal.trans(U32, U.U(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, U32{w}, N.u32.from(N.to(32n, w)),
+      Equal.trans(U32, U.U(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, x, N.u32.from(N.to(32n, w)),
         Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w)))
 
 def nat_u(+n: Nat, +h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U.U(n)) == n : Nat}:
@@ -34,7 +34,7 @@ def not_f(a: Bool, h: {Bool.not(a) == False{} : Bool}) -> {a == True{} : Bool}:
     case True{}:
       {==}
     case False{}:
-      K.ff({False{} == True{} : Bool}, Equal.sym(Bool, True{}, False{}, h))
+      K.ff({a == True{} : Bool}, Equal.sym(Bool, True{}, a, h))
 
 # a sum with no carry
 def add_nat(+x: U32, +y: U32, h: {H.carry(x, y) == False{} : Bool}) -> K.P2({N.fits(32n, Nat.add(U32.to_nat(x), U32.to_nat(y))) == True{} : Bool}, {U32.to_nat(U32.add(x, y)) == Nat.add(U32.to_nat(x), U32.to_nat(y)) : Nat}):
@@ -201,7 +201,7 @@ def min_le.if(b: Bool, +x: Word(32n), +y: Word(32n), e: {U32.is_lt(U32{x}, U32{y
 def min_le(a: U32, b: U32) -> {Nat.is_le(U32.to_nat(U32.min(a, b)), U32.to_nat(b)) == True{} : Bool}:
   match a b:
     case U32{+x} U32{+y}:
-      min_le.if(U32.is_lt(U32{x}, U32{y}), x, y, {==})
+      min_le.if(U32.is_lt(a, b), x, y, {==})
 
 # the steps of a def and the rows of the book fit in the store
 def limit_fits(+n: Nat, +p: Nat, +most: U32, +h: {Nat.is_le(n, p) == True{} : Bool}, +hp: {N.fits(32n, p) == True{} : Bool}) -> {Nat.is_le(Nat.add(n, U32.to_nat(U32.min(most, U32.sub(U.U(p), U.U(n))))), p) == True{} : Bool}:
@@ -221,42 +221,42 @@ def word_sub_add(n: Nat, a: Word(n), b: Word(n), c: Bool) -> {Word.adc(n, Word.a
     case 0n WNil{} WNil{} _:
       {==}
     case 1n++p WCon{False{}, +at} WCon{False{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, c, c), at, word_sub_add(p, at, bt, c))
     case 1n++p WCon{False{}, +at} WCon{False{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, c, False{}), bt, False{}, c), at, word_sub_add(p, at, bt, c))
     case 1n++p WCon{False{}, +at} WCon{True{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, True{}, c), bt, c, True{}), at, word_sub_add(p, at, bt, True{}))
     case 1n++p WCon{False{}, +at} WCon{True{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, c, False{}), bt, False{}, c), at, word_sub_add(p, at, bt, c))
     case 1n++p WCon{True{}, +at} WCon{False{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, c, c), at, word_sub_add(p, at, bt, c))
     case 1n++p WCon{True{}, +at} WCon{False{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, c, c), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
     case 1n++p WCon{True{}, +at} WCon{True{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, False{}, False{}), at, word_sub_add(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, True{}), bt, c, c), at, word_sub_add(p, at, bt, c))
     case 1n++p WCon{True{}, +at} WCon{True{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, True{}, False{}), bt, False{}, True{}), at, word_sub_add(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, c, False{}), bt, False{}, c), at, word_sub_add(p, at, bt, c))
 
 def word_add_sub(n: Nat, a: Word(n), b: Word(n), c: Bool) -> {Word.adc(n, Word.adc(n, a, b, False{}, c), b, True{}, Bool.not(c)) == a : Word(n)}:
   match n a b c:
     case 0n WNil{} WNil{} _:
       {==}
     case 1n++p WCon{False{}, +at} WCon{False{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, c, c), bt, True{}, True{}), at, word_add_sub(p, at, bt, c))
     case 1n++p WCon{False{}, +at} WCon{False{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, c, c), at, word_add_sub(p, at, bt, False{}))
     case 1n++p WCon{False{}, +at} WCon{True{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, c, c), bt, True{}, True{}), at, word_add_sub(p, at, bt, c))
     case 1n++p WCon{False{}, +at} WCon{True{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{False{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, c), bt, c, False{}), at, word_add_sub(p, at, bt, c))
     case 1n++p WCon{True{}, +at} WCon{False{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, False{}), bt, True{}, True{}), at, word_add_sub(p, at, bt, False{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, c, c), bt, True{}, True{}), at, word_add_sub(p, at, bt, c))
     case 1n++p WCon{True{}, +at} WCon{False{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, False{}, c), bt, c, False{}), at, word_add_sub(p, at, bt, c))
     case 1n++p WCon{True{}, +at} WCon{True{}, +bt} False{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, c, True{}), bt, True{}, c), at, word_add_sub(p, at, bt, True{}))
     case 1n++p WCon{True{}, +at} WCon{True{}, +bt} True{}:
-      Equal.cong(Word(p), Word(1n+p), w => WCon{True{}, w}, Word.adc(p, Word.adc(p, at, bt, False{}, True{}), bt, True{}, False{}), at, word_add_sub(p, at, bt, True{}))
+      Equal.cong(Word(p), Word(1n+p), w => WCon{c, w}, Word.adc(p, Word.adc(p, at, bt, False{}, c), bt, c, False{}), at, word_add_sub(p, at, bt, c))
 
 def sub_add(a: U32, b: U32) -> {U32.add(U32.sub(a, b), b) == a : U32}:
   match a b:
@@ -344,19 +344,19 @@ def low_min(b: Bool, +x: Word(32n), h: {Nat.is_le(13n, U32.to_nat(U32{x})) == Tr
 def low_of(x: U32, h: {Nat.is_le(13n, U32.to_nat(x)) == True{} : Bool}) -> {Nat.is_le(13n, U32.to_nat(U32.min(x, 24))) == True{} : Bool}:
   match x:
     case U32{+w}:
-      low_min(U32.is_lt(U32{w}, 24), w, h, {==})
+      low_min(U32.is_lt(x, 24), w, h, {==})
 
 def low_max(b: Bool, +x: Word(32n), e: {U32.is_lt(U32{x}, 13) == b : Bool}) -> {Nat.is_le(13n, U32.to_nat(Bool.pick(U32, b, 13, U32{x}))) == True{} : Bool}:
   match b:
     case True{}:
       {==}
     case False{}:
-      K.lt.not(U32.to_nat(U32{x}), 13n, (%Lo.lt_nat(U32{x}, 13) : {_ == False{} : Bool}; e))
+      K.lt.not(U32.to_nat(U32{x}), 13n, (%Lo.lt_nat(U32{x}, 13) : {_ == b : Bool}; e))
 
 def max_low(x: U32) -> {Nat.is_le(13n, U32.to_nat(U32.max(x, 13))) == True{} : Bool}:
   match x:
     case U32{+w}:
-      low_max(U32.is_lt(U32{w}, 13), w, {==})
+      low_max(U32.is_lt(x, 13), w, {==})
 
 def not_12(n: Nat, h: {Nat.is_le(13n, n) == True{} : Bool}) -> {Nat.is_eq(n, 12n) == False{} : Bool}:
   match n:

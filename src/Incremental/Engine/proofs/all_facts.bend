@@ -106,9 +106,9 @@ def paged.nil(+deep: Nat, +g: G.Reg(), +l: Lk.Linked, eg: {Nil{} == g : G.Reg()}
 def turns.paged(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Sa.Paged(Lk.Pages.depth(), Tn.Turns.homes(ts), Tn.Turns.linked(ts)):
   match ts:
     case Nil{}:
-      paged.nil(Lk.Pages.depth(), Tn.Turns.homes(Nil{}), Tn.Turns.linked(Nil{}), {==}, {==})
+      paged.nil(Lk.Pages.depth(), Tn.Turns.homes(ts), Tn.Turns.linked(ts), {==}, {==})
     case Con{+t, +rest}:
-      turn.paged(t, rest, Th.right.comes(t, rest, r), turns.paged(rest, Th.right.rest(t, rest, r)), Fi.fits.count(Tn.Turns.linked(Con{t, rest}), Th.right.fits(t, rest, r)))
+      turn.paged(t, rest, Th.right.comes(t, rest, r), turns.paged(rest, Th.right.rest(t, rest, r)), Fi.fits.count(Tn.Turns.linked(ts), Th.right.fits(t, rest, r)))
 
 # Numbers
 # -------
@@ -144,7 +144,7 @@ def turns.few(ts: Tn.Turns(), r: Tn.Right(ts)) -> {N.fits(27n, Lk.Linked.count(T
     case Nil{}:
       {==}
     case Con{+t, +rest}:
-      Fi.fits.count(Tn.Turns.linked(Con{t, rest}), Th.right.fits(t, rest, r))
+      Fi.fits.count(Tn.Turns.linked(ts), Th.right.fits(t, rest, r))
 
 def num.nil(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body, +dp: Hs.Deep(deep), el: {Lk.Linked.empty() == l : Lk.Linked}) -> Right(deep, l, h, u, b):
   %el : Right(deep, _, h, u, b)
@@ -154,9 +154,9 @@ def num.nil(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body, +dp: H
 def turns.num(ts: Tn.Turns(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +d: Ol.Def(h), +hu: Ol.Fits(u), +r: Tn.Right(ts)) -> Right(Lk.Pages.depth(), Tn.Turns.linked(ts), h, u, b):
   match ts:
     case Nil{}:
-      num.nil(Lk.Pages.depth(), Tn.Turns.linked(Nil{}), h, u, b, Hs.deep(), {==})
+      num.nil(Lk.Pages.depth(), Tn.Turns.linked(ts), h, u, b, Hs.deep(), {==})
     case Con{+t, +rest}:
-      turn.num(t, rest, Th.right.comes(t, rest, r), h, u, b, d, hu, turns.few(rest, Th.right.rest(t, rest, r)), turns.num(rest, h, u, b, d, hu, Th.right.rest(t, rest, r)), turns.few(Con{t, rest}, r))
+      turn.num(t, rest, Th.right.comes(t, rest, r), h, u, b, d, hu, turns.few(rest, Th.right.rest(t, rest, r)), turns.num(rest, h, u, b, d, hu, Th.right.rest(t, rest, r)), turns.few(ts, r))
 
 def right.is(+deep: Nat, +l: Lk.Linked, +h: Nt.Home, +u: Nat, +b: Ob.Body, n: Right(deep, l, h, u, b)) -> {Me.Num(Lk.Linked.members(l), h, u) == Mb.Number(Mb.Nums(deep, l, F.Fn(h, u, b))) : U32}:
   n

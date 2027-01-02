@@ -54,12 +54,12 @@ def M.fill(m: St.M, +room: U32) -> St.M:
 
 def fill_eq(m: St.M, +room: U32) -> {C.St.refill(St.st(m), room) == St.st(M.fill(m, room)) : S.St}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, w}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 def fill_dead(m: St.M, -room: U32, d: {U32.is_zero(St.M.left(m)) == True{} : Bool}) -> {U32.is_zero(St.M.left(M.fill(m, room))) == True{} : Bool}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, w}:
+    case St.M{_, _, _, _, n, _, _, left, _}:
       %Equal.sym(Bool, U32.is_zero(left), True{}, d) : {U32.is_zero(Bool.pick(U32, _, 0, U32.sub(room, n))) == True{} : Bool}
       {==}
 
@@ -67,8 +67,8 @@ def fill_out(-m: St.M, +n: Da.NM, +room: U32, +m2: St.M, o: Ov.Out<m2, n>) -> Ov
   match o:
     case Ov.Out.steps{e}:
       Ov.Out.steps{fill_dead(m2, room, e)}
-    case Ov.Out.room{e}:
-      Ov.Out.room{e}
+    case Ov.Out.room{_}:
+      o
 
 def fill_over(-r: R.Reader, +room: U32, h: Ov.Over<r>) -> Ov.Over<C.Reader.refill(r, room)>:
   match h:
@@ -84,7 +84,7 @@ def fill_over(-r: R.Reader, +room: U32, h: Ov.Over<r>) -> Ov.Over<C.Reader.refil
 # the reply to more of the book has the core that read it
 def read_core(r: R.Reader, -us: Array<U32>, -room: U32, -known: Kn.Known) -> {La.Reply.core(C.Core.read(r, us, room, known)) == C.Core{r, us, room, known, False{}, 0, 0, 0} : C.Core}:
   match r:
-    case R.Reader{s, ns, st, order, count, bad}:
+    case R.Reader{_, _, _, _, _, _}:
       {==}
 
 def shut_of(-r: R.Reader, +us: Ar.Tree<U32>, +room: U32, +known: Kn.Known, h: Ov.Over<r>) -> Shut<C.Core{r, Ar.arr(U32, us), room, known, False{}, 0, 0, 0}>:
@@ -119,7 +119,7 @@ type Unbad<-c: C.Core> is Data:
 
 def good_any(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> Unbad<c>:
   match k:
-    case Co.Checking{w, m, us, order, n, count, +bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
+    case Co.Checking{_, m, us, order, n, count, +bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}:
       Unbad{bad, As.Any{m, n, Nil{}, order, count, us, room, known, steps, most, reads, e}}
 
 # a book that is being checked takes no more
@@ -145,12 +145,12 @@ def and_f(a: Bool) -> {Bool.and(a, False{}) == False{} : Bool}:
 # the core that a question makes of a book that is not whole
 def fit_eq(n: Da.NM) -> {C.Names.fit(Da.na(n)) == (Da.na(n), Bool.not(U32.is_zero(Ov.NM.room(n)))) : R.Names & Bool}:
   match n:
-    case Da.NM{rows, heads, mask, count, room, dense, used, most}:
+    case Da.NM{_, _, _, _, _, _, _, _}:
       {==}
 
 def left_eq(m: St.M) -> {S.St.left(St.st(m)) == (St.st(m), St.M.left(m)) : S.St & U32}:
   match m:
-    case St.M{rows, heads, mask, weak, n, g, new, left, w}:
+    case St.M{_, _, _, _, _, _, _, _, _}:
       {==}
 
 # whether the book is whole

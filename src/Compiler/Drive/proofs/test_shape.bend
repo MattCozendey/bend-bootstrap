@@ -84,21 +84,21 @@ def unit.of(b: Cd.Val, h: R.Is(Cd.Val.fields.end(Cd.Val.is_unit(b)), Cd.Val.nil{
     case Cd.Val.lab{+k}:
       unit.if(Sd.Name.is_eq(k, Cd.Name.unit()), k, {==}, h)
     case Cd.Val.rfl{}:
-      K.no.use({Cd.Val.rfl{} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
     case Cd.Val.opq{}:
-      K.no.use({Cd.Val.opq{} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
     case Cd.Val.tup{+q, +a, +c}:
-      K.no.use({Cd.Val.tup{q, a, c} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
     case Cd.Val.fun{+d, +f, +vs}:
-      K.no.use({Cd.Val.fun{d, f, vs} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
     case Cd.Val.exp{+f, +vs}:
-      K.no.use({Cd.Val.exp{f, vs} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
     case Cd.Val.pap{+k, +d, +vs}:
-      K.no.use({Cd.Val.pap{k, d, vs} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
     case Cd.Val.nil{}:
-      K.no.use({Cd.Val.nil{} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, b, h)
     case Cd.Val.con{+a, +c}:
-      K.no.use({Cd.Val.con{a, c} == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
+      K.no.use({b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}, Cd.Val.nil{}, h)
 
 # b follows the label of the constructor of the name i, and the symbols as stand for its fields
 def tail.ok(as: List<&2, Dr.Sym>, +x: R.Cx, -i: Nat, -m: Nat, -env: Fl.Val, +p: D.Rho(), +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +ys: Cd.Val, +so: Dr.Sort, d: {Cd.Quan.is_dead(q) == False{} : Bool}, g: R.Is(D.Rho.at(p, i), Cd.Val.tup{q, a, b}),
@@ -108,7 +108,7 @@ def tail.ok(as: List<&2, Dr.Sym>, +x: R.Cx, -i: Nat, -m: Nat, -env: Fl.Val, +p: 
       +e = {unit.of(b, (%Equal.sym(Cd.Val, Cd.Val.nil{}, ys, K.some.inj(Cd.Val, Cd.Val.nil{}, ys, s)) : R.Is(Cd.Val.fields.end(Cd.Val.is_unit(b)), _); f)) : {b == Cd.Val.lab{Pg.Program.name.unit()} : Cd.Val}}
       %Equal.sym(Cd.Val, b, Cd.Val.lab{Pg.Program.name.unit()}, e) : R.EntOk(Dr.Ent{Some{Fl.Atom.imm{Fl.Val.lab{Pg.Program.name.unit()}}}, Dr.Node.any{}, Dr.Sort.data{}, None{}}, x, m, env, p, _)
       En.known.of(None{}, Fl.Val.lab{Pg.Program.name.unit()}, x, m, env, p, Cd.Val.lab{Pg.Program.name.unit()}, {==}, {==}, {==}, Unit{})
-    case Con{+a1, +rest}:
+    case Con{_, _}:
       (c, (Unit{}, (((%Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(p, i), Some{Cd.Val.tup{q, a, b}}, g) : R.Is(R.K.rest(0n, _), b); live.at(q, a, b, d)), (ys, (s, f))), (Fd.part.sorted(so, None{}, x, m, env, b, t), (Unit{}, Unit{})))))
 
 # The table after the test
@@ -276,12 +276,12 @@ def shape.way(+w: Fl.Val, +one: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: Li
 def shape.act(a0: Fl.Atom, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +sp: Pl.Spot(c, e, fs, t, o, x, env, r, n, xs, gs), +k: List<&2, Word(8n)>, +x0: Nat, +y0: Nat, +z0: Nat, +q: Bk.Quan, +a: Cd.Val, +b: Cd.Val, +dq: {Cd.Quan.is_dead(q) == False{} : Bool}, +gx: R.Is(D.Rho.at(r, x0), Cd.Val.tup{q, a, b}), +gy: R.Is(D.Rho.at(r, y0), a), +gz: R.Is(D.Rho.at(r, z0), b), +h1: Cd.Code, +m1: Cd.Code, +kk: Matting(x, n, a, k, h1, m1, xs, gs), pl: R.True(R.Cx.plain(x)), kn: R.Known(Dr.Node.norm{a0}, R.Cx.env(x), env, r, Cd.Val.tup{q, a, b})) ->
   R.Act.is(Dr.Act.shape{a0, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)), Dr.St.task(Sp.at(c, e, fs, t, o), y0)}, x, env):
   match a0:
-    case Fl.Atom.imm{+u}:
-      Empty.absurd(R.Act.is(Dr.Act.shape{Fl.Atom.imm{u}, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)), Dr.St.task(Sp.at(c, e, fs, t, o), y0)}, x, env), kn)
+    case Fl.Atom.imm{_}:
+      Empty.absurd(R.Act.is(Dr.Act.shape{a0, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)), Dr.St.task(Sp.at(c, e, fs, t, o), y0)}, x, env), kn)
     case Fl.Atom.loc{+j0}:
       match kn:
         case (+w, (+pw, nw)):
-          (pl, ((%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(env, j0), Some{w}, pw) : R.Shape.is(_, x, env, Fl.Atom.loc{j0}, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)));
+          (pl, ((%Equal.sym(Maybe<&2, Fl.Val>, Fl.Val.at(env, j0), Some{w}, pw) : R.Shape.is(_, x, env, a0, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)));
               shape.way(w, Dr.Code.is_stuck(m1), c, e, fs, t, o, x, env, r, n, xs, gs, sp, j0, k, x0, y0, z0, q, a, b, dq, gx, gy, gz, pw, h1, m1, kk, nw)),
             (r, (n, T.st.task(Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), y0, (a, gy))))))
 
@@ -291,7 +291,7 @@ def shape.ok(ex: Dr.Ent, plain: Bool, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: Li
   match ex plain:
     case Dr.Ent{+at, Dr.Node.norm{+a0}, +so, +up} True{}:
       Ac.emit.ok(Sp.at(c, e, fs, t, o), u => Dr.Act.shape{a0, k, x0, y0, z0, Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), h1, e, t)), Dr.St.mark.if(Dr.Code.is_stuck(m1), Dr.St.go(Sp.at(c, e, fs, t, o), m1, e, t)), Dr.St.task(Sp.at(c, e, fs, t, o), y0)}, x, env, Pl.right(c, e, fs, t, o, x, env, r, n, xs, gs, sp),
-        shape.act(a0, c, e, fs, t, o, x, env, r, n, xs, gs, sp, k, x0, y0, z0, q, a, b, dq, gx, gy, gz, h1, m1, kk, Equal.sym(Bool, True{}, R.Cx.plain(x), ep), En.ent.known(Dr.Ent{at, Dr.Node.norm{a0}, so, up}, x, x0, env, r, Cd.Val.tup{q, a, b}, ke)))
+        shape.act(a0, c, e, fs, t, o, x, env, r, n, xs, gs, sp, k, x0, y0, z0, q, a, b, dq, gx, gy, gz, h1, m1, kk, Equal.sym(Bool, plain, R.Cx.plain(x), ep), En.ent.known(ex, x, x0, env, r, Cd.Val.tup{q, a, b}, ke)))
     case Dr.Ent{_, Dr.Node.norm{_}, _, _} False{}:
       Ac.task.act(Sp.at(c, e, fs, t, o), x, env, r, n, Pl.Spot.st(c, e, fs, t, o, x, env, r, n, xs, gs, sp), y0, (a, gy))
     case Dr.Ent{_, Dr.Node.any{}, _, _} _:

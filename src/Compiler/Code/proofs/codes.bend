@@ -85,7 +85,7 @@ def enter.kd(ps: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -a: Cd.At
 def ops.enter(+ps: List<&2, Nv.Pend>, +me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +p: Cd.Atom, +c: Cd.Code, +kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, +X1: List<&2, K.Sort>, -r: K.Sort,
   t: O.Tr(kd, X0, X1, o, K.Sort.list{}), hp: Pv(ps, me, kd, X1, p), k: K.Kd(c, kd, Env(ps, me), r)) -> K.Kd(Nv.Ops.enter(me, o, ps, p, c), kd, X0, r):
   match o:
-    case Nv.Ops{+ops, +a, n}:
+    case Nv.Ops{+ops, +a, _}:
       (X, he, hx, ha, hn) = t
       O.ex.kd(ops, kd, X0, X, Nv.Code.enter(ps, me, a, p, c), r, he, enter.kd(ps, me, a, p, c, kd, X, r, ha, pv.ext(ps, me, kd, X1, X, p, hx, hp), k))
 

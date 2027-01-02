@@ -7,7 +7,6 @@ import ../../Drive/impl.bend as Dr
 import ../../Select/impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bui
-import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
 
@@ -105,9 +104,6 @@ def Start.walk(+bs: List<&2, Cd.Body>) -> Walk:
 def Book.bodies.of(rs: List<&2, Nt.Fun>, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
   Walk.go(1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Start.walk(Funs.bodies(rs, Funs.bodies(Bui.Start.funs(kn), Nil{}))), ds, kn)
 
-def Book.bodies(+ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
-  Book.bodies.of(Rt.Runtime.funs(), ds, kn)
-
 # Bytes
 # -----
 
@@ -129,16 +125,16 @@ def Words.bytes(ws: List<&2, U32>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Code.bytes(+ms: List<&2, U32>, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match code:
     case Nil{}:
-      U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, Nil{})))
+      U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, code)))
     case Con{x, rest}:
       U32.bytes(1, U32.bytes(U32.from_nat(List.length(&2, U32, ms)), Words.bytes(ms, U32.bytes(x, Words.bytes(rest, Nil{})))))
 
 def Code.bytes.box(b: Lk.Box, code: List<&2, U32>) -> List<&2, Word(8n)>:
   match code:
     case Nil{}:
-      Code.bytes(Lk.Box.words(b), Nil{})
-    case Con{x, rest}:
-      Code.bytes(Lk.Box.words(b), Con{x, rest})
+      Code.bytes(Lk.Box.words(b), code)
+    case Con{_, _}:
+      Code.bytes(Lk.Box.words(b), code)
 
 # most: how many locals a function may use
 def Bodies.bytes.of(+b: Lk.Box, bs: List<&2, Cd.Body>, most: U32) -> Maybe<&2, List<&2, Word(8n)>>:
@@ -163,9 +159,6 @@ def Locals.most.of(b: Lk.Box) -> U32:
 # a program that ends at once with the status s
 def Status.bytes.of(b: Lk.Box, rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
   Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes.of(b, Funs.bodies(rs, Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{})), Locals.few()), Nil{})
-
-def Status.bytes(s: Nt.Wd) -> List<&2, Word(8n)>:
-  Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), s)
 
 # a program that is too large is compiled again without the optimizer; when it is still too large, it
 # is one that runs out of memory at once

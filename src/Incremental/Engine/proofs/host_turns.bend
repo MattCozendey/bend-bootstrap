@@ -142,7 +142,7 @@ def goes.all(h: Nt.Home, +deep: Nat, +t: Tn.Turn, +ts: Tn.Turns(), +rt: Ob.Obj, 
     case Nt.Home.rt{}:
       Inl{{==}}
     case Nt.Home.def{+s, +k}:
-      Inr{goes.of(deep, t, ts, rt, es, g, f, s, k, u, b, Gd.member(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b, i))}
+      Inr{goes.of(deep, t, ts, rt, es, g, f, s, k, u, b, Gd.member(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Tn.Turns.linked(Con{t, ts}))), Tn.Turns.linked(Con{t, ts}), u, b, i))}
 
 def fn.fresh(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), f: Fr.Fresh(deep, t, ts), +ps: A.Pieces(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> An.There(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), Tn.Turns.linked(Con{t, ts}), h, u, b):
   match f:
@@ -236,7 +236,7 @@ def out.if(+l: Lk.Linked, +o: Lk.Linked, +hs: Fn.Homes(), h: Nt.Home, +u: Nat, +
     case Nt.Home.rt{}:
       Inl{Inl{{==}}}
     case Nt.Home.def{+s, +k}:
-      out.def(l, o, hs, s, k, u, b, quiet(s, k, {==}), An.mem(hs, Nt.Home.def{s, k}))
+      out.def(l, o, hs, s, k, u, b, quiet(s, k, {==}), An.mem(hs, h))
 
 def fn.kept(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +k: T.Kept(deep, t, ts), +ps: A.Pieces(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b),
   ih: @+c: Ob.Body -> Fn.Is(Tn.Turns.linked(ts), h, u, c) -> An.There(ps, Tn.Turns.linked(ts), h, u, c), d: Either<&2, &2, Fn.Mem(Con{Nt.Home.rt{}, T.Hs(t, ts)}, h), An.Stays(Tn.Turns.linked(Con{t, ts}), Tn.Turns.linked(ts), h, u, b)>) -> An.There(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), Tn.Turns.linked(Con{t, ts}), h, u, b):
@@ -274,12 +274,12 @@ def part.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.
 def part(ts: Tn.Turns(), +t: Tn.Turn, +ps: A.Pieces(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +q: Lk.Part, +i: L.In(W.All(deep, Tn.Turns.linked(Con{t, ts})), q)) -> J.Part.is(Tn.Turns.pieces(Con{t, ts}, ps), q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts}))):
   match ts:
     case Nil{}:
-      %pieces.is(t, Nil{}, ps) : J.Part.is(_, q, Lk.Linked.naming(Tn.Turns.linked(Con{t, Nil{}})))
-      part.fresh(deep, ed, t, Nil{}, r, first(deep, ed, t, r), Tn.Turns.pieces(Nil{}, ps), q, i)
+      %pieces.is(t, ts, ps) : J.Part.is(_, q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts})))
+      part.fresh(deep, ed, t, ts, r, first(deep, ed, t, r), Tn.Turns.pieces(ts, ps), q, i)
     case Con{+u, +rest}:
-      %pieces.is(t, Con{u, rest}, ps) : J.Part.is(_, q, Lk.Linked.naming(Tn.Turns.linked(Con{t, Con{u, rest}})))
-      +b = Gd.right.before(t, Con{u, rest}, r)
-      part.case(deep, ed, t, Con{u, rest}, r, Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, rest}), Gd.good.of(u, rest, deep, ed, b), Tn.Turns.pieces(Con{u, rest}, ps), q, i, p => j => part(rest, u, ps, deep, ed, b, p, j), T.cases(deep, ed, t, Con{u, rest}))
+      %pieces.is(t, ts, ps) : J.Part.is(_, q, Lk.Linked.naming(Tn.Turns.linked(Con{t, ts})))
+      +b = Gd.right.before(t, ts, r)
+      part.case(deep, ed, t, ts, r, Tn.Turn.runtime(u), Tn.Turns.homes(ts), Gd.good.of(u, rest, deep, ed, b), Tn.Turns.pieces(ts, ps), q, i, p => j => part(rest, u, ps, deep, ed, b, p, j), T.cases(deep, ed, t, ts))
 
 def free.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +rt0: Ob.Obj, +g0: G.Reg(), +ok: Gd.Good(deep, Tn.Turns.linked(ts), rt0, g0), +ps: A.Pieces(), +x: U32, +z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x),
   ih: M.FreeIn(W.All(deep, Tn.Turns.linked(ts)), x) -> An.Filled(ps, x), d: T.Case(deep, t, ts)) -> An.Filled(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), x):
@@ -293,12 +293,12 @@ def free.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.
 def free(ts: Tn.Turns(), +t: Tn.Turn, +ps: A.Pieces(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +x: U32, +z: M.FreeIn(W.All(deep, Tn.Turns.linked(Con{t, ts})), x)) -> An.Filled(Tn.Turns.pieces(Con{t, ts}, ps), x):
   match ts:
     case Nil{}:
-      %pieces.is(t, Nil{}, ps) : An.Filled(_, x)
-      free.fresh(deep, ed, t, Nil{}, r, first(deep, ed, t, r), Tn.Turns.pieces(Nil{}, ps), x, z)
+      %pieces.is(t, ts, ps) : An.Filled(_, x)
+      free.fresh(deep, ed, t, ts, r, first(deep, ed, t, r), Tn.Turns.pieces(ts, ps), x, z)
     case Con{+u, +rest}:
-      %pieces.is(t, Con{u, rest}, ps) : An.Filled(_, x)
-      +b = Gd.right.before(t, Con{u, rest}, r)
-      free.case(deep, ed, t, Con{u, rest}, r, Tn.Turn.runtime(u), Tn.Turns.homes(Con{u, rest}), Gd.good.of(u, rest, deep, ed, b), Tn.Turns.pieces(Con{u, rest}, ps), x, z, w => free(rest, u, ps, deep, ed, b, x, w), T.cases(deep, ed, t, Con{u, rest}))
+      %pieces.is(t, ts, ps) : An.Filled(_, x)
+      +b = Gd.right.before(t, ts, r)
+      free.case(deep, ed, t, ts, r, Tn.Turn.runtime(u), Tn.Turns.homes(ts), Gd.good.of(u, rest, deep, ed, b), Tn.Turns.pieces(ts, ps), x, z, w => free(rest, u, ps, deep, ed, b, x, w), T.cases(deep, ed, t, ts))
 
 def fn.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Right(Con{t, ts}), +ps: A.Pieces(), +h: Nt.Home, +u: Nat, +b: Ob.Body, +i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b), ih: @+c: Ob.Body -> Fn.Is(Tn.Turns.linked(ts), h, u, c) -> An.There(ps, Tn.Turns.linked(ts), h, u, c),
   out: @+k: T.Kept(deep, t, ts) -> Either<&2, &2, Fn.Mem(Con{Nt.Home.rt{}, T.Hs(t, ts)}, h), An.Stays(Tn.Turns.linked(Con{t, ts}), Tn.Turns.linked(ts), h, u, b)>, d: T.Case(deep, t, ts)) -> An.There(Sp.Host.patches(Tn.Turn.patches(t, ts), ps), Tn.Turns.linked(Con{t, ts}), h, u, b):
@@ -312,14 +312,14 @@ def fn.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +r: Tn.Ri
 def fn(ts: Tn.Turns(), +t: Tn.Turn, +ps: A.Pieces(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts}), +h: Nt.Home, +u: Nat, +b: Ob.Body, +i: Fn.Is(Tn.Turns.linked(Con{t, ts}), h, u, b)) -> An.There(Tn.Turns.pieces(Con{t, ts}, ps), Tn.Turns.linked(Con{t, ts}), h, u, b):
   match ts:
     case Nil{}:
-      %pieces.is(t, Nil{}, ps) : An.There(_, Tn.Turns.linked(Con{t, Nil{}}), h, u, b)
-      fn.fresh(deep, ed, t, Nil{}, r, first(deep, ed, t, r), Tn.Turns.pieces(Nil{}, ps), h, u, b, i)
+      %pieces.is(t, ts, ps) : An.There(_, Tn.Turns.linked(Con{t, ts}), h, u, b)
+      fn.fresh(deep, ed, t, ts, r, first(deep, ed, t, r), Tn.Turns.pieces(ts, ps), h, u, b, i)
     case Con{+v, +rest}:
-      %pieces.is(t, Con{v, rest}, ps) : An.There(_, Tn.Turns.linked(Con{t, Con{v, rest}}), h, u, b)
-      fn.case(deep, ed, t, Con{v, rest}, r, Tn.Turns.pieces(Con{v, rest}, ps), h, u, b, i, c => j => fn(rest, v, ps, deep, ed, Gd.right.before(t, Con{v, rest}, r), h, u, c, j),
-        kept => out.if(Tn.Turns.linked(Con{t, Con{v, rest}}), Tn.Turns.linked(Con{v, rest}), T.Hs(t, Con{v, rest}), h, u, b,
-          s => k => e => n => Qu.a_quiet_home_stays(t, v, rest, deep, ed, r, kept, s, k, u, b, (%e : Fn.Is(Tn.Turns.linked(Con{t, Con{v, rest}}), _, u, b); i), n)),
-        T.cases(deep, ed, t, Con{v, rest}))
+      %pieces.is(t, ts, ps) : An.There(_, Tn.Turns.linked(Con{t, ts}), h, u, b)
+      fn.case(deep, ed, t, ts, r, Tn.Turns.pieces(ts, ps), h, u, b, i, c => j => fn(rest, v, ps, deep, ed, Gd.right.before(t, ts, r), h, u, c, j),
+        kept => out.if(Tn.Turns.linked(Con{t, ts}), Tn.Turns.linked(ts), T.Hs(t, ts), h, u, b,
+          s => k => e => n => Qu.a_quiet_home_stays(t, v, rest, deep, ed, r, kept, s, k, u, b, (%e : Fn.Is(Tn.Turns.linked(Con{t, ts}), _, u, b); i), n)),
+        T.cases(deep, ed, t, ts))
 
 # The heads
 # ---------
@@ -380,8 +380,8 @@ def start.case(+deep: Nat, +ed: T.Is(deep), +t: Tn.Turn, +ts: Tn.Turns(), +ps: A
 def start(ts: Tn.Turns(), +t: Tn.Turn, +ps: A.Pieces(), +deep: Nat, +ed: T.Is(deep), +r: Tn.Right(Con{t, ts})) -> Started(Tn.Turns.pieces(Con{t, ts}, ps), Tn.Turns.linked(Con{t, ts})):
   match ts:
     case Nil{}:
-      %pieces.is(t, Nil{}, ps) : Started(_, Tn.Turns.linked(Con{t, Nil{}}))
-      start.fresh(deep, ed, t, Nil{}, first(deep, ed, t, r), Tn.Turns.pieces(Nil{}, ps))
+      %pieces.is(t, ts, ps) : Started(_, Tn.Turns.linked(Con{t, ts}))
+      start.fresh(deep, ed, t, ts, first(deep, ed, t, r), Tn.Turns.pieces(ts, ps))
     case Con{+u, +rest}:
-      %pieces.is(t, Con{u, rest}, ps) : Started(_, Tn.Turns.linked(Con{t, Con{u, rest}}))
-      start.case(deep, ed, t, Con{u, rest}, Tn.Turns.pieces(Con{u, rest}, ps), start(rest, u, ps, deep, ed, Gd.right.before(t, Con{u, rest}, r)), T.cases(deep, ed, t, Con{u, rest}))
+      %pieces.is(t, ts, ps) : Started(_, Tn.Turns.linked(Con{t, ts}))
+      start.case(deep, ed, t, ts, Tn.Turns.pieces(ts, ps), start(rest, u, ps, deep, ed, Gd.right.before(t, ts, r)), T.cases(deep, ed, t, ts))

@@ -41,24 +41,24 @@ def split.linked(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +y: A.Blk, +
       Empty.absurd(A.Dir.linked(xs0, zs), e)
     case Con{_, _} Nil{} _ _:
       Unit{}
-    case Con{+x0, +rest} Con{+y0, +more} Inl{Tuple{_, Tuple{g, e}}} Tuple{_, m}:
+    case Con{_, +rest} Con{+y0, +more} Inl{Tuple{_, Tuple{g, e}}} Tuple{_, m}:
       ((%Equal.sym(A.Blk, y0, A.Gap{c}, g) : A.Blk.linked(_, A.Dir.end(more), zs); Unit{}), (%Equal.sym(List<&2, A.Blk>, more, Con{y, rest}, e) : A.Dir.linked(_, zs); (new(A.Dir.end(rest)), m)))
-    case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{g, Tuple{e, more2}}} Tuple{k, m}:
+    case Con{_, +rest} Con{+y0, +more} Inr{Tuple{g, Tuple{e, more2}}} Tuple{k, m}:
       ((%e : A.Blk.linked(y0, _, zs); %g : A.Blk.linked(_, A.Dir.end(rest), zs); k), split.linked(rest, more, b, y, c, n, zs, new, more2, m))
 
 def split.vers(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +y: A.Blk, +c: Nat, +n: Nat, +none: {A.Blk.vers(y) == 0n : Nat}, h: Split(ds, xs, b, y, c, n)) -> {A.Dir.vers(ds) == A.Dir.vers(xs) : Nat}:
   match ds xs h:
     case Nil{} +xs0 e:
       Empty.absurd({0n == A.Dir.vers(xs0) : Nat}, e)
-    case Con{+x0, +rest} Nil{} e:
-      Empty.absurd({A.Dir.vers(Con{x0, rest}) == 0n : Nat}, e)
+    case Con{_, _} Nil{} e:
+      Empty.absurd({A.Dir.vers(ds) == 0n : Nat}, e)
     case Con{+x0, +rest} Con{+y0, +more} Inl{Tuple{g, Tuple{i, e}}}:
       %Equal.sym(A.Blk, x0, A.Gap{n}, g) : {Nat.add(A.Blk.vers(_), A.Dir.vers(rest)) == Nat.add(A.Blk.vers(y0), A.Dir.vers(more)) : Nat}
       %Equal.sym(A.Blk, y0, A.Gap{c}, i) : {A.Dir.vers(rest) == Nat.add(A.Blk.vers(_), A.Dir.vers(more)) : Nat}
       %Equal.sym(List<&2, A.Blk>, more, Con{y, rest}, e) : {A.Dir.vers(rest) == A.Dir.vers(_) : Nat}
       %Equal.sym(Nat, A.Blk.vers(y), 0n, none) : {A.Dir.vers(rest) == Nat.add(_, A.Dir.vers(rest)) : Nat}
       {==}
-    case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{g, Tuple{_, more2}}}:
+    case Con{+x0, +rest} Con{_, +more} Inr{Tuple{g, Tuple{_, more2}}}:
       %g : {Nat.add(A.Blk.vers(x0), A.Dir.vers(rest)) == Nat.add(A.Blk.vers(_), A.Dir.vers(more)) : Nat}
       %split.vers(rest, more, b, y, c, n, none, more2) : {Nat.add(A.Blk.vers(x0), A.Dir.vers(rest)) == Nat.add(A.Blk.vers(x0), _) : Nat}
       {==}
@@ -67,14 +67,14 @@ def split.ents(ds: List<&2, A.Blk>, xs: List<&2, A.Blk>, +b: Nat, +y: A.Blk, +c:
   match ds xs h:
     case Nil{} +xs0 e:
       Empty.absurd(Sp.Le(0n, A.Dir.ents(xs0)), e)
-    case Con{+x0, +rest} Nil{} e:
-      Empty.absurd(Sp.Le(A.Dir.ents(Con{x0, rest}), 0n), e)
+    case Con{_, _} Nil{} e:
+      Empty.absurd(Sp.Le(A.Dir.ents(ds), 0n), e)
     case Con{+x0, +rest} Con{+y0, +more} Inl{Tuple{g, Tuple{i, e}}}:
       %Equal.sym(A.Blk, x0, A.Gap{n}, g) : Sp.Le(Nat.add(A.Blk.logs(_), A.Dir.ents(rest)), Nat.add(A.Blk.logs(y0), A.Dir.ents(more)))
       %Equal.sym(A.Blk, y0, A.Gap{c}, i) : Sp.Le(A.Dir.ents(rest), Nat.add(A.Blk.logs(_), A.Dir.ents(more)))
       %Equal.sym(List<&2, A.Blk>, more, Con{y, rest}, e) : Sp.Le(A.Dir.ents(rest), A.Dir.ents(_))
       L.le.up(A.Blk.logs(y), A.Dir.ents(rest))
-    case Con{+x0, +rest} Con{+y0, +more} Inr{Tuple{g, Tuple{_, more2}}}:
+    case Con{+x0, +rest} Con{_, +more} Inr{Tuple{g, Tuple{_, more2}}}:
       %g : Sp.Le(Nat.add(A.Blk.logs(x0), A.Dir.ents(rest)), Nat.add(A.Blk.logs(_), A.Dir.ents(more)))
       L.le([A.Blk.logs(x0), A.Dir.ents(rest), A.Dir.ents(more)], [L.F{L.V{1n}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.P{L.V{0n}, L.V{2n}}, (split.ents(rest, more, b, y, c, n, more2), {==}))
 
@@ -93,7 +93,7 @@ def gap.split(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +ps: List<&2, Am.Put>, 
   fine: A.Blk.fine(x, b), new: A.Blk.in(x, Am.Puts(ps, ws), b), gap: A.Blk.in(A.Gap{c}, Am.Puts(ps, ws), Nat.add(A.Blk.size(x), b)), in: A.Dir.in(ds, ws), has: A.Dir.has(ds, b, A.Gap{n})) -> Hp.Ex(List<&2, A.Blk>, xs => Added(ds, Am.Puts(ps, ws), b, x, c, n, xs)):
   match ds in has:
     case Nil{} _ h:
-      Empty.absurd(Hp.Ex(List<&2, A.Blk>, xs => Added(Nil{}, Am.Puts(ps, ws), b, x, c, n, xs)), h)
+      Empty.absurd(Hp.Ex(List<&2, A.Blk>, xs => Added(ds, Am.Puts(ps, ws), b, x, c, n, xs)), h)
     case Con{+y, +rest} Tuple{_, more} Inl{Tuple{+e, g0}}:
       +g = {g0 : {y == A.Gap{n} : A.Blk}}
       +d = A.Dir.end(rest)
@@ -161,7 +161,7 @@ def zero.word(ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, +b: Nat, +x: A.Blk, has
     case Nil{} e Inl{_}:
       Empty.absurd(A.Is(ws, 0n, Nt.Wd.num{8n}), e)
     case Con{+y, +rest} _ Inl{Tuple{_, e}}:
-      K.ft(A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(Con{y, rest})}), Equal.sym(Bool, False{}, True{}, Equal.cong(List<&2, A.Blk>, Bool, z => is_nil(z), Con{y, rest}, Nil{}, e)))
+      K.ft(A.Is(ws, 0n, Nt.Wd.num{A.Dir.end(ds)}), Equal.sym(Bool, False{}, True{}, Equal.cong(List<&2, A.Blk>, Bool, z => is_nil(z), ds, Nil{}, e)))
 
 # the block y of m words is at b in the words ws, and has no later version
 def Ready(+y: A.Blk, +b: Nat, +m: Nat, +ws: List<&2, Nt.Wd>) -> Data:
@@ -295,7 +295,7 @@ def take.start(s: Nt.State, +q: Nat, +b: Nat, +m: Nat, +g: Nt.Wd, +fs: List<&2, 
   h: D.Does(Take.tail(), q, Take.ls(b, m, a), Ao.With(s, Left.f(g, v)), fs, o)) -> {Take.run(1n+q, b, m, s, fs) == o : Nt.Res}:
   match s:
     case Nt.State{+mm, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s0 = {s : Nt.State}
       D.fun.run(Rt.Fun.array.take(), q, [Nt.Wd.adr{b}, Nt.Wd.num{m}], s0, fs, o, found, {==},
         (Nt.Wd.num{a}, (Ao.fetch(s0, g, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{a}, hf, {==}, in4, i4),
           (Nt.Wd.num{v}, (Ao.With(s0, Left.f(g, v)), (ev, (Ao.store(s0, g, Some{Nt.Wd.adr{4n}}, 4n, Nt.Wd.num{v}, hf, {==}, in4), h)))))))
@@ -322,7 +322,7 @@ def tail.high(s4: Nt.State, +f4: Nt.Wd, +q: Nat, +b: Nat, +m: Nat, +a: Nat, +fs:
   D.Does(Take.tail(), q, Take.ls(b, m, a), s4, fs, Nt.Res.ret{Nt.Wd.num{0n}, High.s(s4, f4, Nat.add(m, b))}):
   match s4:
     case Nt.State{+mm, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s0 = {s4 : Nt.State}
       +e = {Nat.add(m, b) : Nat}
       +z = {Nt.Wd.num{e} : Nt.Wd}
       +fe = {Ft.below(e, A.Flat.end(f4), c, hi) : {Nt.Nat.fits(e) == True{} : Bool}}
@@ -348,7 +348,7 @@ def tail.low(s4: Nt.State, +f4: Nt.Wd, +q: Nat, +b: Nat, +m: Nat, +a: Nat, +fs: 
   D.Does(Take.tail(), q, Take.ls(b, m, a), s4, fs, Nt.Res.ret{Nt.Wd.num{0n}, Low.s(s4, f4, Nat.add(m, b), c)}):
   match s4:
     case Nt.State{+mm, +gs, +pages, +max, +oks}:
-      +s0 = {Nt.State{mm, gs, pages, max, oks} : Nt.State}
+      +s0 = {s4 : Nt.State}
       +e = {Nat.add(m, b) : Nat}
       +end = A.Flat.end(f4)
       +z = {Nt.Wd.num{e} : Nt.Wd}

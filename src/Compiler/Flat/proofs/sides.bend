@@ -36,7 +36,7 @@ def goods.app(bs: List<&2, Fl.Block>, +next: List<&2, Fl.Block>, +sg: Sigs(), +n
   match bs:
     case Nil{}:
       g
-    case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
+    case Con{Fl.Block{_, _, _, _}, +rest}:
       (i, j) = h
       (i, goods.app(rest, next, sg, ns, j, g))
 
@@ -154,7 +154,7 @@ def One(b: Fl.Block, +sg: Sigs(), +ns: Infos()) -> Data:
 def pap.good(+k: List<&2, Word(8n)>, +d: Bool, sg: Sigs(), -ns: Infos()) -> One(Fa.Block.pap(k, d), sg, ns):
   match sg:
     case G.Sigs{+any, +g}:
-      ({==}, ({==}, G.list.good([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Fl.Atom.loc{0n}], 2n, p => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, p]}, G.Sigs{any, g}, ns, {==},
+      ({==}, ({==}, G.list.good([Fl.Atom.imm{Fl.Val.lab{Cd.Name.quan(d)}}, Fl.Atom.loc{0n}], 2n, p => n => Fl.Code.jump{Fl.Rt.spill(), [Fl.Atom.loc{1n}, Fl.Atom.imm{Fl.Val.nil{}}, p]}, sg, ns, {==},
         +p => +m => h => (K.and.i(Fl.Atom.fits(p), True{}, h, {==}), G.or.r(any, True{}, {==})))))
 
 def tree.good(+k: List<&2, Word(8n)>, +sg: Sigs(), +ns: Infos(), +f: G.Fun(k, sg)) ->
@@ -172,7 +172,7 @@ def Self(d: Cd.Def, sg: Sigs()) -> Data:
 # the values of the def d jump to its calls, when it has some
 def Last(s: Nt.Side, ds: List<&2, Bool>, d: Cd.Def, sg: Sigs(), ns: Infos()) -> Data:
   match s ds d:
-    case Nt.Side.value{} Con{x, rest} Cd.Def.fun{k, _, _}:
+    case Nt.Side.value{} Con{_, rest} Cd.Def.fun{k, _, _}:
       G.Known(Nt.Fn.call(k), 1n+List.length(&2, Bool, rest), sg, ns)
     case Nt.Side.value{} Con{_, _} Cd.Def.run{_, _}:
       G.Ok(False{})
@@ -184,9 +184,9 @@ def value.good(ds: List<&2, Bool>, d: Cd.Def, +sg: Sigs(), +ns: Infos(), f: Self
     case Nil{} _:
       {==}
     case Con{+x, +rest} Cd.Def.fun{+k, _, _}:
-      values.good(Con{x, rest}, k, 0n, Con{x, rest}, sg, ns, {==}, few, f, l)
-    case Con{+x, +rest} Cd.Def.run{+k, +c}:
-      K.ff(G.Goods(Fa.Def.value(Con{x, rest}, Cd.Def.run{k, c}), sg, ns), l)
+      values.good(ds, k, 0n, ds, sg, ns, {==}, few, f, l)
+    case Con{_, _} Cd.Def.run{_, _}:
+      K.ff(G.Goods(Fa.Def.value(ds, d), sg, ns), l)
 
 def side.good(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +sg: Sigs(), +ns: Infos(), h: C.Def.calm(d, sg), f: Self(d, sg), +few: G.Ok(Nat.is_le(List.length(&2, Bool, ds), 19n)), l: Last(s, ds, d, sg, ns)) -> G.Goods(Pl.Side.blocks(s, ns, ds, d), sg, ns):
   match s d:
@@ -194,13 +194,13 @@ def side.good(s: Nt.Side, d: Cd.Def, +ds: List<&2, Bool>, +sg: Sigs(), +ns: Info
       +n = List.length(&2, Bool, ds)
       ((K.le.trans(n, 19n, 39n, few, {==}), G.tree.good(k, Fa.Args.zip(ds, Fa.Atoms.levels(n, 0n)), n, sg, ns, zip.fit(ds, Fa.Atoms.levels(n, 0n), levels.fit(n, 0n)), f)), {==})
     case Nt.Side.call{} Cd.Def.run{+k, +c}:
-      +o = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
+      +o = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.imm{Fl.Val.nil{}}])
       blocks.good(Fa.Code.flat(c, Fa.Place{o, ns}, env, 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{}, sg, ns, G.flat.nice(c, o, sg, ns, env, 0n, Nil{}, 1n, h, G.of.fits([Fl.Atom.imm{Fl.Val.nil{}}], {==}), {==}), {==}, {==})
     case Nt.Side.tree{} Cd.Def.fun{+k, _, +c}:
-      +o = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
+      +o = {Nt.Home.def{s, k} : Nt.Home}
       +env = Fa.Env.of([Fl.Atom.loc{0n}])
-      blocks.good(Fa.Code.flat(c, Fa.Place{o, ns}, env, 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}],
+      blocks.good(Fa.Code.flat(c, Fa.Place{o, ns}, env, 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{s, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}],
         sg, ns, G.flat.nice(c, o, sg, ns, env, 1n, Nil{}, 4n, h, G.of.fits([Fl.Atom.loc{0n}], {==}), {==}), tree.good(k, sg, ns, f), {==})
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       {==}
@@ -267,11 +267,11 @@ def last.run(s: Nt.Side, -d: Cd.Def, -sg: Sigs(), -ns: Infos()) -> Last(s, Nil{}
 def last.any(takes: Bool, n: Maybe<&2, Nat>, +s: Nt.Side, -sg: Nm.Trie<Nv.Sig>, -ns: Infos(), -k: List<&2, Word(8n)>, +v: Bk.Term) -> Last(s, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, n), sg, k, v), G.Sigs{True{}, sg}, ns):
   match takes n:
     case True{} Some{1n+(+m)}:
-      last.fun(s, Fc.Def.args(True{}, v), Nat.min(1n+m, Nv.Sig.limit()), sg, ns, k, v)
+      last.fun(s, Fc.Def.args(takes, v), Nat.min(1n+m, Nv.Sig.limit()), sg, ns, k, v)
     case True{} Some{0n}:
-      last.fun(s, Fc.Def.args(True{}, v), 1n, sg, ns, k, v)
+      last.fun(s, Fc.Def.args(takes, v), 1n, sg, ns, k, v)
     case True{} None{}:
-      last.fun(s, Fc.Def.args(True{}, v), 1n, sg, ns, k, v)
+      last.fun(s, Fc.Def.args(takes, v), 1n, sg, ns, k, v)
     case False{} _:
       last.run(s, Nv.Def.code.of(Nv.Sig.run{}, sg, k, v), G.Sigs{True{}, sg}, ns)
 

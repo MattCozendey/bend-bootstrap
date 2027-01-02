@@ -253,22 +253,22 @@ def tree.fair(d: Nat, +t: Lk.Pages, cs: Lk.Changes, +n: Nat, +a: U32, +y: Lk.Lay
 
 def from.tree(+d: Nat, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +s: Parts(), -ws: Looks(), +q: Lk.Part, h: From(ws, s, q)) -> From(ws, Lk.Pages.parts(d, t, a, y, s), q):
   match h:
-    case Inl{k}:
-      Inl{k}
+    case Inl{_}:
+      h
     case Inr{i}:
       Inr{in.tree(d, t, a, y, s, q, i)}
 
 def from.more(-ws: Looks(), -s: Parts(), -p: Lk.Part, -q: Lk.Part, h: From(ws, s, q)) -> From(ws, Con{p, s}, q):
   match h:
-    case Inl{k}:
-      Inl{k}
-    case Inr{i}:
-      Inr{Inr{i}}
+    case Inl{_}:
+      h
+    case Inr{_}:
+      Inr{h}
 
 def page.kept(-r: Parts(), +s: Parts(), +p: Lk.Part, -ws: Looks(), +q: Lk.Part, k: In(r, q) -> From(ws, s, q), m: In(Con{p, r}, q)) -> From(ws, Con{p, s}, q):
   match m:
-    case Inl{e}:
-      Inr{Inl{e}}
+    case Inl{_}:
+      Inr{m}
     case Inr{i}:
       from.more(ws, s, p, q, k(i))
 
@@ -293,13 +293,13 @@ def seen.more(-m: Old(), -p: Lk.Part, -ws: Looks(), -s: Parts(), -q: Lk.Part, h:
   match h:
     case Inl{k}:
       Inl{Inr{k}}
-    case Inr{i}:
-      Inr{i}
+    case Inr{_}:
+      h
 
 def seen.page(-m0: Old(), -r: Parts(), +d: Nat, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +s: Parts(), +p: Lk.Part, +ws: Looks(), +q: Lk.Part, k: In(r, q) -> From(ws, s, q), m: In(Con{p, r}, q)) -> From(Con{Look.at{m0, p}, ws}, Lk.Pages.parts(d, t, a, y, s), q):
   match m:
-    case Inl{e}:
-      Inl{Inl{e}}
+    case Inl{_}:
+      Inl{m}
     case Inr{i}:
       from.tree(d, t, a, y, s, Con{Look.at{m0, p}, ws}, q, seen.more(m0, p, ws, s, q, k(i)))
 

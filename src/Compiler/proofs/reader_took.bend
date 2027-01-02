@@ -384,7 +384,7 @@ def one.took(+ds0: List<&2, Bk.Def>, rest: List<&2, Bk.Item>, +ds: List<&2, Bk.D
     case Nil{}:
       Equal.cong(Maybe<List<&2, Bk.Def>>, Nat, r => Defs.bytes(the.defs(r), 0n), Some{ds0}, Some{ds}, e)
     case Con{+i, +s}:
-      none.no({Defs.bytes(ds0, Stack.bytes(Con{i, s})) == Defs.bytes(ds, 0n) : Nat}, ds, e)
+      none.no({Defs.bytes(ds0, Stack.bytes(rest)) == Defs.bytes(ds, 0n) : Nat}, ds, e)
 
 # at the end the stack has the book, and nothing else
 def done.took(st: List<&2, Bk.Item>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read.done(Some{st}) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {Stack.bytes(st) == Defs.bytes(ds, 0n) : Nat}:

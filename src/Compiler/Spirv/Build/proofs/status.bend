@@ -86,7 +86,7 @@ def pick.true(-A: Data, b: Bool, +x: A, +y: A, h: {b == True{} : Bool}) -> {Bool
     case True{} _:
       {==}
     case False{} e:
-      K.ft({y == x : A}, Equal.sym(Bool, False{}, True{}, e))
+      K.ft({y == x : A}, Equal.sym(Bool, b, True{}, e))
 
 def code.fit.of(+ws: List<&2, U32>, +lim: U32, +len: Nat,
   elen: {List.length(&2, U32, ws) == len : Nat},
@@ -122,7 +122,7 @@ def program.code.go.true(ok: Bool, +regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body
     case True{} _:
       {==}
     case False{} e:
-      K.ft({None{} == Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, n), w => Lk.Code.fit.in(w, lim)) : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, False{}, True{}, e))
+      K.ft({None{} == Maybe.bind(&2, List<&2, U32>, List<&2, U32>, Lk.Bodies.code(Con{Cd.Out.body(Lk.Boot.out.of(regs, Lk.Frames.pages(n)), Lk.Fn.boot(), 0n), Con{Cd.Out.body(Lk.Turn.out(), Lk.Fn.turn(), 0n), bs}}, n), w => Lk.Code.fit.in(w, lim)) : Maybe<&2, List<&2, U32>>}, Equal.sym(Bool, ok, True{}, e))
 
 def program.code.finish(+regs: List<&2, Nt.Wd>, +bs: List<&2, Cd.Body>, +most: U32, +lim: U32, +ws: List<&2, U32>, +len: Nat,
   htop: {Nat.is_le(Lk.Bodies.top(bs, 8n), U32.to_nat(Bool.pick(U32, U32.is_lt(most, 16777216), most, 16777215))) == True{} : Bool},
@@ -210,15 +210,15 @@ def code.bytes.same(+ms: List<&2, U32>, ws: List<&2, U32>) ->
   match ws:
     case Nil{}:
       +n = U32.from_nat(List.length(&2, U32, ms))
-      +lw = Ls.Words.bytes(ms, Nil{})
-      +sw = Sb.Words.bytes(ms, Nil{})
+      +lw = Ls.Words.bytes(ms, ws)
+      +sw = Sb.Words.bytes(ms, ws)
       Equal.trans(List<&2, Word(8n)>,
         Ls.U32.bytes(1, Ls.U32.bytes(n, lw)),
         Sb.U32.bytes(1, Sb.U32.bytes(n, lw)),
         Sb.U32.bytes(1, Sb.U32.bytes(n, sw)),
         Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Sb.U32.bytes(1, t),
           Ls.U32.bytes(n, lw), Sb.U32.bytes(n, lw), u32.bytes.same(n, lw)),
-        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Sb.U32.bytes(1, Sb.U32.bytes(n, t)), lw, sw, words.bytes.same(ms, Nil{})))
+        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Sb.U32.bytes(1, Sb.U32.bytes(n, t)), lw, sw, words.bytes.same(ms, ws)))
     case Con{+x, +rest}:
       +n = U32.from_nat(List.length(&2, U32, ms))
       +lt = Ls.U32.bytes(x, Ls.Words.bytes(rest, Nil{}))
@@ -246,9 +246,9 @@ def code.bytes.box.same(+b: Lk.Box, ws: List<&2, U32>) ->
   {Ls.Code.bytes.box(b, ws) == Sb.Code.bytes.box(b, ws) : List<&2, Word(8n)>}:
   match ws:
     case Nil{}:
-      code.bytes.same(Lk.Box.words(b), Nil{})
+      code.bytes.same(Lk.Box.words(b), ws)
     case Con{+x, +rest}:
-      code.bytes.same(Lk.Box.words(b), Con{x, rest})
+      code.bytes.same(Lk.Box.words(b), ws)
 
 def map.code.bytes.some(m: Maybe<&2, List<&2, U32>>, +b: Lk.Box, +ws: List<&2, U32>,
   e: {m == Some{ws} : Maybe<&2, List<&2, U32>>}) ->
@@ -294,93 +294,93 @@ def Wd.is_nil(w: Nt.Wd) -> Bool:
 
 def wd.adr.of(w: Nt.Wd, h: {Wd.is_adr(w) == True{} : Bool}) -> Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>:
   match w:
-    case Nt.Wd.ptr{a, b, c, d}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.ptr{a, b, c, d} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.ctor{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.ctor{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.odd{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.odd{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.lab{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.lab{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.ctor{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.odd{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.lab{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
     case Nt.Wd.rfl{}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.rfl{} == Nt.Wd.adr{r} : Nt.Wd}>, h)
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
     case Nt.Wd.opq{}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.opq{} == Nt.Wd.adr{r} : Nt.Wd}>, h)
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
     case Nt.Wd.nil{}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.nil{} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.nat{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.nat{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.word{a, b}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.word{a, b} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.u32{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.u32{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.fun{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.fun{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.exp{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.exp{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.nat{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.word{_, _}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.u32{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.fun{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.exp{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
     case Nt.Wd.none{}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.none{} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.hdr{a, b}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.hdr{a, b} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.fwd{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.fwd{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.hdr{_, _}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.fwd{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
     case Nt.Wd.adr{a}:
       (a, {==})
-    case Nt.Wd.num{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.num{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.arr{a, b, c, d}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.arr{a, b, c, d} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.flat{a, b}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.flat{a, b} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.slot{a, b}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.slot{a, b} == Nt.Wd.adr{r} : Nt.Wd}>, h)
-    case Nt.Wd.raw{a}:
-      K.ff(Sigma<&2, &2, Nat, r => {Nt.Wd.raw{a} == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.num{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.flat{_, _}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.slot{_, _}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
+    case Nt.Wd.raw{_}:
+      K.ff(Sigma<&2, &2, Nat, r => {w == Nt.Wd.adr{r} : Nt.Wd}>, h)
 
 def wd.nil.of(w: Nt.Wd, h: {Wd.is_nil(w) == True{} : Bool}) -> {w == Nt.Wd.nil{} : Nt.Wd}:
   match w:
-    case Nt.Wd.ptr{a, b, c, d}:
-      K.ff({Nt.Wd.ptr{a, b, c, d} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.ctor{a}:
-      K.ff({Nt.Wd.ctor{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.odd{a}:
-      K.ff({Nt.Wd.odd{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.lab{a}:
-      K.ff({Nt.Wd.lab{a} == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.ctor{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.odd{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.lab{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
     case Nt.Wd.rfl{}:
-      K.ff({Nt.Wd.rfl{} == Nt.Wd.nil{} : Nt.Wd}, h)
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
     case Nt.Wd.opq{}:
-      K.ff({Nt.Wd.opq{} == Nt.Wd.nil{} : Nt.Wd}, h)
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
     case Nt.Wd.nil{}:
       {==}
-    case Nt.Wd.nat{a}:
-      K.ff({Nt.Wd.nat{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.word{a, b}:
-      K.ff({Nt.Wd.word{a, b} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.u32{a}:
-      K.ff({Nt.Wd.u32{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.fun{a}:
-      K.ff({Nt.Wd.fun{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.exp{a}:
-      K.ff({Nt.Wd.exp{a} == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.nat{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.word{_, _}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.u32{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.fun{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.exp{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
     case Nt.Wd.none{}:
-      K.ff({Nt.Wd.none{} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.hdr{a, b}:
-      K.ff({Nt.Wd.hdr{a, b} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.fwd{a}:
-      K.ff({Nt.Wd.fwd{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.adr{a}:
-      K.ff({Nt.Wd.adr{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.num{a}:
-      K.ff({Nt.Wd.num{a} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.arr{a, b, c, d}:
-      K.ff({Nt.Wd.arr{a, b, c, d} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.flat{a, b}:
-      K.ff({Nt.Wd.flat{a, b} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.slot{a, b}:
-      K.ff({Nt.Wd.slot{a, b} == Nt.Wd.nil{} : Nt.Wd}, h)
-    case Nt.Wd.raw{a}:
-      K.ff({Nt.Wd.raw{a} == Nt.Wd.nil{} : Nt.Wd}, h)
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.hdr{_, _}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.fwd{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.adr{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.num{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.flat{_, _}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.slot{_, _}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
+    case Nt.Wd.raw{_}:
+      K.ff({w == Nt.Wd.nil{} : Nt.Wd}, h)
 
 def Regs.ok(xs: List<&2, Nt.Wd>) -> Bool:
   match xs:
@@ -561,8 +561,8 @@ def boot.len.pick(b: Bool, +m: U32, +n: U32, +o2: Cd.Out, ho2: {Rln.Out.w(o2) ==
   match b:
     case True{}:
       %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n)), 1n+Rln.Out.w(Lk.Pages.ask(0, m, n, o2)),
-        Rln.out.body.len(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, 500n) == True{} : Bool}
-      %Equal.sym(Nat, Rln.Out.w(Lk.Pages.ask(0, m, n, o2)), 118n, pages.ask.w.of(0, m, n, o2, 104n, ho2)) : {Nat.is_le(1n+_, 500n) == True{} : Bool}
+        Rln.out.body.len(Lk.Pages.ask(0, m, n, o2), Lk.Fn.boot(), 0n)) : {Nat.is_le(_, 500n) == b : Bool}
+      %Equal.sym(Nat, Rln.Out.w(Lk.Pages.ask(0, m, n, o2)), 118n, pages.ask.w.of(0, m, n, o2, 104n, ho2)) : {Nat.is_le(1n+_, 500n) == b : Bool}
       {==}
     case False{}:
       %Equal.sym(Nat, Rln.Body.len(Cd.Out.body(o2, Lk.Fn.boot(), 0n)), 1n+Rln.Out.w(o2),
@@ -1059,7 +1059,7 @@ def funs.absent.lt(fs: List<&2, Nt.Fun>, +u0: Nat, +u: Nat, +b_st: Cd.Body,
     case Nil{} _ _:
       +hlt127 : {Nat.is_lt(u, 127n) == True{} : Bool} = K.lt.le.lt(u, u0, 127n, hlt, hu0_le)
       +hfit_u : {N.fits(24n, u) == True{} : Bool} = N.fits.le(24n, u, 127n, K.lt.weak(u, 127n, hlt127), {==})
-      body.key_absent.con(b_st, Nil{}, Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{127n}, est,
+      body.key_absent.con(b_st, fs, Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{127n}, est,
         rt.key.ne.lt(u, 127n, hfit_u, {==}, hlt127), Unit{})
     case Con{+f, +rest} +h0 +hl0:
       +hh = fun.rt.head(f, rest, u0, h0)
@@ -1085,7 +1085,7 @@ def funs.absent.gt(fs: List<&2, Nt.Fun>, +u0: Nat, +u: Nat, +b_st: Cd.Body,
   Nu.KeyAbsent(Ls.Funs.bodies(fs, [b_st]), Lk.Fn.key(Nt.Fn.rt{u})):
   match fs hof hle:
     case Nil{} _ _:
-      body.key_absent.con(b_st, Nil{}, Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{127n}, est,
+      body.key_absent.con(b_st, fs, Lk.Fn.key(Nt.Fn.rt{u}), Nt.Fn.rt{127n}, est,
         rt.key.ne.gt(u, 127n, hfit_u, {==}, hgt), Unit{})
     case Con{+f, +rest} +h0 +hl0:
       +hh = fun.rt.head(f, rest, u0, h0)
@@ -1276,7 +1276,7 @@ def status.code.regs(xs: List<&2, Nt.Wd>, +lim: U32, +rs: List<&2, Nt.Fun>, +non
     Sb.Locals.few(), lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>:
   match xs:
     case Nil{}:
-      K.ff(Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(Nil{}, Sb.Funs.bodies(rs, Sb.Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Ss.Status.word(none)}}}], Nil{})), Sb.Locals.few(), lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>, h)
+      K.ff(Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(xs, Sb.Funs.bodies(rs, Sb.Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Ss.Status.word(none)}}}], xs)), Sb.Locals.few(), lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>, h)
     case Con{w0, Nil{}}:
       K.ff(Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with([w0], Sb.Funs.bodies(rs, Sb.Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Ss.Status.word(none)}}}], Nil{})), Sb.Locals.few(), lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>, h)
     case Con{w0, Con{w1, Nil{}}}:
@@ -1307,8 +1307,8 @@ def status.code.regs(xs: List<&2, Nt.Wd>, +lim: U32, +rs: List<&2, Nt.Fun>, +non
         K.and.l(Wd.is_adr(w5), Bool.and(Wd.is_adr(w6), Wd.is_nil(w7)), p5),
         K.and.l(Wd.is_adr(w6), Wd.is_nil(w7), p6),
         K.and.r(Wd.is_adr(w6), Wd.is_nil(w7), p6))
-    case Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}:
-      K.ff(Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(Con{w0, Con{w1, Con{w2, Con{w3, Con{w4, Con{w5, Con{w6, Con{w7, Con{w8, rest}}}}}}}}}, Sb.Funs.bodies(rs, Sb.Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Ss.Status.word(none)}}}], Nil{})), Sb.Locals.few(), lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>, h)
+    case Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, Con{_, _}}}}}}}}}:
+      K.ff(Sigma<&2, &2, List<&2, U32>, ws => {Lk.Program.code.with(xs, Sb.Funs.bodies(rs, Sb.Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{Ss.Status.word(none)}}}], Nil{})), Sb.Locals.few(), lim) == Some{ws} : Maybe<&2, List<&2, U32>>}>, h)
 
 def box.regs.ok(b: Lk.Box) -> {Regs.ok(Lk.Box.regs(b)) == True{} : Bool}:
   match b:

@@ -40,14 +40,14 @@ def Choices.fresh.if(is_open: Bool, k: List<&2, Word(8n)>, v: Bk.Term, rest: Lis
 def Choices.fresh(cs: List<&2, Sl.Choice>, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Choice>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Sl.Choice{+k, v}, +rest}:
       Choices.fresh.if(Th.Names.has(open, k), k, v, Choices.fresh(rest, Sl.Names.drop(open, k)), Choices.fresh(rest, open))
 
 def Names.in(ks: List<&2, List<&2, Word(8n)>>, +p: V.Part) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+k, rest}:
       V.Names.left.if(Bool.not(V.Part.has(p, k)), k, Names.in(rest, p))
 
@@ -62,7 +62,7 @@ def Choices.left.if(out: Bool, c: Sl.Choice, rest: List<&2, Sl.Choice>) -> List<
 def Choices.left(cs: List<&2, Sl.Choice>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Sl.Choice>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{Sl.Choice{+k, v}, rest}:
       Choices.left.if(Th.Names.has(ks, k), Sl.Choice{k, v}, Choices.left(rest, ks))
 
@@ -77,7 +77,7 @@ type Use is Data:
 def Uses.of(ds: List<&2, Bk.Def>, +cs: List<&2, Sl.Choice>) -> List<&2, Use>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, _, v, _}, rest}:
       Con{Use{k, Y.Term.refs(Sh.Choice.get(cs, k, v))}, Uses.of(rest, cs)}
 
@@ -109,7 +109,7 @@ def Use.put(is_it: Bool, u: Use, ks: List<&2, List<&2, Word(8n)>>) -> Use:
 def Uses.put(us: List<&2, Use>, +k: List<&2, Word(8n)>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, Use>:
   match us:
     case Nil{}:
-      Nil{}
+      us
     case Con{Use{+j, js}, rest}:
       Con{Use.put(Sd.Name.is_eq(j, k), Use{j, js}, ks), Uses.put(rest, k, ks)}
 
@@ -130,7 +130,7 @@ def Placed.uses(x: Placed) -> List<&2, Use>:
 def Goals.place(gs: List<&2, Bk.Def>, us: List<&2, Use>) -> Placed:
   match gs:
     case Nil{}:
-      Placed{Nil{}, us}
+      Placed{gs, us}
     case Con{Bk.Def{+k, T, _, _}, rest}:
       +x = Goals.place(rest, us)
       Placed.put(Uses.first(Placed.uses(x), k), k, T, x)
@@ -160,9 +160,9 @@ def Goals.new.if(ok: Bool, gs: List<&2, Bk.Def>, x: Sh.Shelf, +cs: List<&2, Sl.C
 def Goals.new(gs: List<&2, Bk.Def>, x: Sh.Shelf, cs: List<&2, Sl.Choice>, names: Nm.Trie<Bool>) -> List<&2, Sh.New>:
   match gs:
     case Nil{}:
-      Nil{}
-    case Con{g, rest}:
-      +gs : List<&2, Bk.Def> = Con{g, rest}
+      gs
+    case Con{_, rest}:
+      +gs : List<&2, Bk.Def> = gs
       Goals.new.if(Goals.fit(gs, names), gs, x, cs)
 
 # A try in its world
@@ -185,7 +185,7 @@ def Parts.plain.if(holed: Bool, p: V.Part, rest: List<&2, V.Part>) -> List<&2, V
 def Parts.plain(ps: List<&2, V.Part>, +open: List<&2, List<&2, Word(8n)>>) -> List<&2, V.Part>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{+p, rest}:
       Parts.plain.if(V.Part.meets(p, open), p, Parts.plain(rest, open))
 
@@ -257,7 +257,7 @@ def Whys.out.if(is_head: Bool, w: V.Why, rest: List<&2, V.Why>) -> List<&2, V.Wh
 def Whys.out(why: List<&2, V.Why>, +heads: List<&2, List<&2, Word(8n)>>) -> List<&2, V.Why>:
   match why:
     case Nil{}:
-      Nil{}
+      why
     case Con{V.Why{j, +k, b}, rest}:
       Whys.out.if(Th.Names.has(heads, k), V.Why{j, k, b}, Whys.out(rest, heads))
 
@@ -309,7 +309,7 @@ def Best.is_told(b: V.Best) -> Bool:
 def Partial.of(i: S.Instance, +all: List<&2, Sl.Choice>, +new: List<&2, Sh.New>) -> Sl.Hint:
   match all new:
     case Nil{} Nil{}:
-      Sl.Hint.partial{Nil{}, i}
+      Sl.Hint.partial{all, i}
     case _ _:
       Sl.Hint.partial{Sh.Choices.names(all), V.Instance.with(i, all, new)}
 
@@ -416,7 +416,7 @@ def Goals.typed.if(ok: Bool, rest: Unit -> Bool) -> Bool:
     case True{}:
       rest(Unit{})
     case False{}:
-      False{}
+      ok
 
 def Goals.typed(new: List<&2, Sh.New>, +n: Sl.Sizes, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) -> Bool:
   match new:
@@ -486,7 +486,7 @@ def Turns.drop.if(is_it: Bool, t: V.Turn, rest: List<&2, V.Turn>) -> List<&2, V.
 def Turns.drop(ts: List<&2, V.Turn>, +ks: List<&2, List<&2, Word(8n)>>) -> List<&2, V.Turn>:
   match ts:
     case Nil{}:
-      Nil{}
+      ts
     case Con{+t, rest}:
       Turns.drop.if(V.Names.same(Turn.ks(t), ks), t, Turns.drop(rest, ks))
 
@@ -507,7 +507,7 @@ def Best.none() -> V.Best:
 def Turns.get(ts: List<&2, V.Turn>, +ks: List<&2, List<&2, Word(8n)>>) -> V.Turn:
   match ts:
     case Nil{}:
-      V.Turn{ks, Nil{}, 0, 0, [V.Try{Nil{}, Nil{}, 0n}], Nil{}, 0, Best.none(), Best.none()}
+      V.Turn{ks, ts, 0, 0, [V.Try{ts, ts, 0n}], ts, 0, Best.none(), Best.none()}
     case Con{+t, rest}:
       Turns.get.if(V.Names.same(Turn.ks(t), ks), t, Turns.get(rest, ks))
 
@@ -531,7 +531,7 @@ def Tried.any(ts: List<&2, V.Tried>, +ks: List<&2, List<&2, Word(8n)>>) -> Bool:
 def Bool.else(b: Bool, rest: Unit -> Bool) -> Bool:
   match b:
     case True{}:
-      True{}
+      b
     case False{}:
       rest(Unit{})
 
@@ -552,7 +552,7 @@ def Ask.wants(ask: V.Ask, names: Nm.Trie<Bool>, over: Nm.Trie<Bool>, once: Bool,
 def Asks.of(qs: List<&2, S.Question>, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +once: Bool, +t: V.Tried, +more: List<&2, V.Tried>) -> List<&2, List<&2, List<&2, Word(8n)>>>:
   match qs:
     case Nil{}:
-      Nil{}
+      qs
     case Con{q, rest}:
       Ask.wants(V.Question.ask(q, names), names, over, once, t, more, Asks.of(rest, names, over, once, t, more))
 
@@ -770,7 +770,7 @@ def Compiled.turn(+c: V.Compiled, asks: List<&2, List<&2, List<&2, Word(8n)>>>, 
 def Tries.of(ps: List<&2, Pr.Proposal>) -> List<&2, V.Try>:
   match ps:
     case Nil{}:
-      Nil{}
+      ps
     case Con{Pr.Proposal.fill{Con{c, cs}, goals}, rest}:
       Con{V.Try{Con{c, cs}, goals, 0n}, Tries.of(rest)}
     case Con{Pr.Proposal.cut{Con{c, cs}, _}, rest}:

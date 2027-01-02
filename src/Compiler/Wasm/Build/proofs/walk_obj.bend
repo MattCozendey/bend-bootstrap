@@ -213,7 +213,7 @@ def add.keep(+j: Fun.Name(), +k: Fun.Name(), +t: Tab(), h: Boo.True(Tab.has(t, k
 def add.new.if(m: Maybe<&2, Ob.Place>, +k: Fun.Name(), +t: Tab(), e: {Nm.Trie.get(Ob.Place, k, t) == m : Maybe<&2, Ob.Place>}) -> Boo.True(Tab.has(Added.t(Ob.Table.add.if(m, Nm.Name.hash(k), k, t)), k)):
   match m:
     case Some{+p}:
-      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), Some{p}, e) : Boo.True(Maybe.is_some(&2, Ob.Place, _))
+      %Equal.sym(Maybe<&2, Ob.Place>, Nm.Trie.get(Ob.Place, k, t), m, e) : Boo.True(Maybe.is_some(&2, Ob.Place, _))
       {==}
     case None{}:
       +q = Ob.Table.free(t, Nm.Name.hash(k))
@@ -301,32 +301,32 @@ def def.of(t: Nt.Side, s: Nt.Side, a: Ob.Added, +ls: Tab(), +cs: Tab(), +vs: Tab
 def def.keep(t: Nt.Side, s: Nt.Side, o: Ob.Out, +j: Fun.Name(), -f: Ob.Place -> Ob.Part, +k: Fun.Name(), h: Boo.True(Out.has(o, s, k))) -> Boo.True(Out.has(Ob.Out.def(t, j, f, o), s, k)):
   match t s o:
     case Nt.Side.call{} Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.call{}, Nt.Side.call{}, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, k, add.keep(j, k, cs, h))
+      def.of(t, t, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, k, add.keep(j, k, cs, h))
     case Nt.Side.call{} Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.call{}, Nt.Side.value{}, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
+      def.of(t, s, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
     case Nt.Side.call{} Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.call{}, Nt.Side.tree{}, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
+      def.of(t, s, Ob.Table.add(j, cs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
     case Nt.Side.value{} Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.value{}, Nt.Side.call{}, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
+      def.of(t, s, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
     case Nt.Side.value{} Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.value{}, Nt.Side.value{}, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, k, add.keep(j, k, vs, h))
+      def.of(t, t, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, k, add.keep(j, k, vs, h))
     case Nt.Side.value{} Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.value{}, Nt.Side.tree{}, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
+      def.of(t, s, Ob.Table.add(j, vs), ls, cs, vs, ts, f, n, w, ps, z, k, h)
     case Nt.Side.tree{} Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.tree{}, Nt.Side.call{}, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, k, h)
+      def.of(t, s, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, k, h)
     case Nt.Side.tree{} Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.tree{}, Nt.Side.value{}, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, k, h)
+      def.of(t, s, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, k, h)
     case Nt.Side.tree{} Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.tree{}, Nt.Side.tree{}, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, k, add.keep(j, k, ts, h))
+      def.of(t, t, Ob.Table.add(j, ts), ls, cs, vs, ts, f, n, w, ps, z, k, add.keep(j, k, ts, h))
 
 def def.new(s: Nt.Side, o: Ob.Out, -f: Ob.Place -> Ob.Part, +k: Fun.Name()) -> Boo.True(Out.has(Ob.Out.def(s, k, f, o), s, k)):
   match s o:
     case Nt.Side.call{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.call{}, Nt.Side.call{}, Ob.Table.add(k, cs), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, cs))
+      def.of(s, s, Ob.Table.add(k, cs), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, cs))
     case Nt.Side.value{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.value{}, Nt.Side.value{}, Ob.Table.add(k, vs), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, vs))
+      def.of(s, s, Ob.Table.add(k, vs), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, vs))
     case Nt.Side.tree{} Ob.Out{+n, +w, +ps, +z, Ob.Tables{+ls, +cs, +vs, +ts}}:
-      def.of(Nt.Side.tree{}, Nt.Side.tree{}, Ob.Table.add(k, ts), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, ts))
+      def.of(s, s, Ob.Table.add(k, ts), ls, cs, vs, ts, f, n, w, ps, z, k, add.new(k, ts))
 
 # Bytes
 # -----
@@ -539,7 +539,7 @@ def homes.find(+s: Nt.Side, t: Tab(), +r: List<&2, Nt.Home>, +b: U32, +h: U32, +
       +g = {Nt.Home.def{s, k} : Nt.Home}
       +hr = Ob.Table.homes(s, hi, r)
       +x = Nt.Home.is_eq(Nt.Home.def{s, j}, g)
-      E.find.if(Ob.Place, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(Ob.Place, lo, U32.shr(b), h, k), Nm.Trie.find(Ob.Place, hi, U32.shr(b), h, k), Boo.True(Bp.Homes.has(Ob.Table.homes(s, Nm.Trie.node{i, j, v, lo, hi}, r), g)), e,
+      E.find.if(Ob.Place, Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, Nm.Trie.find(Ob.Place, lo, U32.shr(b), h, k), Nm.Trie.find(Ob.Place, hi, U32.shr(b), h, k), Boo.True(Bp.Homes.has(Ob.Table.homes(s, t, r), g)), e,
         a => Boo.or.l(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), same.home(s, j, k, Np.same.t(U32.is_eq(i, h), j, k, a))),
         a => Boo.or.r(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), homes.find(s, lo, hr, U32.shr(b), h, k, a)),
         a => Boo.or.r(x, Bp.Homes.has(Ob.Table.homes(s, lo, hr), g), homes.keep(s, lo, hr, g, homes.find(s, hi, r, U32.shr(b), h, k, a))))
@@ -551,8 +551,8 @@ def homes.get(+s: Nt.Side, +t: Tab(), +r: List<&2, Nt.Home>, +k: Fun.Name(), e: 
 def obj.homes(o: Ob.Obj, s: Nt.Side, +k: Fun.Name(), h: Boo.True(Obj.has(o, s, k))) -> Boo.True(Bp.Homes.has(Ob.Obj.homes(o, Nil{}), Nt.Home.def{s, k})):
   match o s:
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Side.call{}:
-      homes.get(Nt.Side.call{}, cs, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), k, h)
+      homes.get(s, cs, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), k, h)
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Side.value{}:
-      homes.keep(Nt.Side.call{}, cs, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.value{}, k}, homes.get(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), k, h))
+      homes.keep(Nt.Side.call{}, cs, Ob.Table.homes(s, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{s, k}, homes.get(s, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), k, h))
     case Ob.Obj{_, _, _, Ob.Tables{_, +cs, +vs, +ts}} Nt.Side.tree{}:
-      homes.keep(Nt.Side.call{}, cs, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{})), Nt.Home.def{Nt.Side.tree{}, k}, homes.keep(Nt.Side.value{}, vs, Ob.Table.homes(Nt.Side.tree{}, ts, Nil{}), Nt.Home.def{Nt.Side.tree{}, k}, homes.get(Nt.Side.tree{}, ts, Nil{}, k, h)))
+      homes.keep(Nt.Side.call{}, cs, Ob.Table.homes(Nt.Side.value{}, vs, Ob.Table.homes(s, ts, Nil{})), Nt.Home.def{s, k}, homes.keep(Nt.Side.value{}, vs, Ob.Table.homes(s, ts, Nil{}), Nt.Home.def{s, k}, homes.get(s, ts, Nil{}, k, h)))

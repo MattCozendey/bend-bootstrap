@@ -264,12 +264,12 @@ type Thawed is Type:
 # the finder of the book is the one that is filled, and what the last check made is gone
 def St.thaw(s: S.St, room: U32) -> Thawed:
   match s:
-    case S.St{rows, _, S.Stay{near, _, weak, _, g, _, S.World{book, +bm, defs, same, seen, log, logged, turn, +mark, _, wera, open}}}:
+    case S.St{rows, _, S.Stay{near, _, weak, _, g, _, S.World{book, +bm, defs, same, seen, log, logged, turn, +mark, _, _, open}}}:
       Thawed{S.St{rows, U32.sub(room, mark), S.Stay{book, bm, weak, mark, 1, 0, S.World{near, bm, defs, same, seen, log, logged, turn, mark, mark, 0, open}}}, g}
 
 def St.freeze(s: S.St, g: U32) -> S.St:
   match s:
-    case S.St{rows, _, S.Stay{book, _, weak, +n, _, _, S.World{near, bm, defs, same, seen, log, logged, turn, _, _, wera, open}}}:
+    case S.St{rows, _, S.Stay{book, _, weak, +n, _, _, S.World{near, bm, defs, same, seen, log, logged, turn, _, _, _, open}}}:
       S.St{rows, 0, S.Stay{near, S.Mask.small(), weak, n, g, 2147483648, S.World{book, bm, defs, same, seen, log, logged, turn, n, n, 0, open}}}
 
 def Names.one(r: O.Names & U32) -> O.Names:
@@ -501,10 +501,10 @@ def Index.move(n: Nat, q: K.Q, +from: U32) -> K.Q:
 # the new def k with this place, before a def that had it
 def Gap.moved(q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32, +place: U32) -> Kept:
   match q x:
-    case K.Q{s, m} O.Names{R.Names{rows, heads, mask, count, left, dense, +used, most}, inv}:
+    case K.Q{s, m} O.Names{R.Names{_, _, _, _, _, _, +used, _}, _}:
       Kept{
         K.Q{R.Def.store(Defs.move(U32.to_nat(used), s, place), k, S.Def{place, 0, 0, 0}), m}, uses,
-        O.Names{R.Names{rows, heads, mask, count, left, dense, used, most}, inv}, room, U32.inc(top), fits, At.none{}}
+        x, room, U32.inc(top), fits, At.none{}}
 
 def Gap.made(q: K.Q, uses: Array<U32>, x: O.Names, room: U32, top: U32, fits: Bool, k: U32, +place: U32) -> Kept:
   K.On(Kept, K.Q.get(q, K.Reg.laws()), q => +n =>
@@ -545,13 +545,13 @@ def Kept.gap(kept: Kept, k: List<&2, Word(8n)>, b: List<&2, Word(8n)>) -> Kept:
 
 def Kept.before(kept: Kept, d: Bk.Def, b: List<&2, Word(8n)>, open: Bool) -> Kept:
   match d:
-    case Bk.Def{+k, T, v, o}:
-      Kept.put(Kept.gap(kept, k, b), Bk.Def{k, T, v, o}, open)
+    case Bk.Def{+k, T, _, _}:
+      Kept.put(Kept.gap(kept, k, b), d, open)
 # when the change did not fit, the book is made again
 def Kept.fit(kept: Kept, ds: List<&2, Bk.Def>) -> Kept:
   match kept:
-    case Kept{q, uses, x, room, top, True{}, at}:
-      Kept{q, uses, x, room, top, True{}, at}
+    case Kept{_, _, _, _, _, True{}, _}:
+      kept
     case Kept{_, _, _, _, _, False{}, _}:
       Kept.of(ds)
 

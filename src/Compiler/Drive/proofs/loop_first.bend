@@ -57,9 +57,9 @@ def value.at(n: Nat, j: Nat, +env: Fl.Val, +ys: Cd.Val, +E: D.Env, +dy: R.Is(D.V
 def same.of(ds: List<&2, Bool>, +env: Fl.Val, +ys: Cd.Val, +E: D.Env, +dy: R.Is(D.Val.den(E, env), ys), +t: R.True(Ks.Val.are_terms(ys)), +l: {Fl.Val.length(env) == F.len(ds) : Nat}) -> Ta.Same(ds, ys):
   match ds:
     case Nil{}:
-      Mv.none.use(env, ys, E, e => w => Ta.Same(Nil{}, w), dy, t, l, Unit{})
+      Mv.none.use(env, ys, E, e => w => Ta.Same(ds, w), dy, t, l, Unit{})
     case Con{+d, +r}:
-      Mv.more.use(env, ys, E, F.len(r), e => w => Ta.Same(Con{d, r}, w), dy, t, l, v => rest => y => zs => dv => dr => ty => tr => lr => same.of(r, rest, zs, E, dr, tr, lr))
+      Mv.more.use(env, ys, E, F.len(r), e => w => Ta.Same(ds, w), dy, t, l, v => rest => y => zs => dv => dr => ty => tr => lr => same.of(r, rest, zs, E, dr, tr, lr))
 
 # the levels name them
 def levels.if(+env: Fl.Val, +ys: Cd.Val, +E: D.Env, dy: R.Is(D.Val.den(E, env), ys), t: R.True(Ks.Val.are_terms(ys)), h: T.Longer(env, env)) -> {Fl.Atom.vals(env, Dr.Levels.of(Fl.Val.length(env), 0n)) == Some{env} : Maybe<&2, Fl.Val>}:
@@ -91,9 +91,9 @@ def tests.runs(ks: Dr.Kinds(), +i: Nat, +no: Fl.Code, +yes: Fl.Code, +p: Fs.Prog
     case Con{None{}, +rest}:
       tests.runs(rest, 1n+i, no, yes, p, x, n, q, env, fs, m, ys, dy, t, lv, (%Equal.sym(Nat, Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), 1n+i), 1n+Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), i), K.add_succ(List.length(&2, Maybe<&2, Nt.Num>, rest), i)) : Ki.Le(_, m); l), rn, h => ry(({==}, h)))
     case Con{Some{+u}, +rest}:
-      Ki.sig.use(Fl.Val, v => R.P2({Fl.Val.at(env, i) == Some{v} : Maybe<&2, Fl.Val>}, R.True(Fl.Val.is_term(v))), N.Runs(p, x, n, q, Fl.State{Dr.Kinds.code(Con{Some{u}, rest}, i, no, yes), env, fs}),
+      Ki.sig.use(Fl.Val, v => R.P2({Fl.Val.at(env, i) == Some{v} : Maybe<&2, Fl.Val>}, R.True(Fl.Val.is_term(v))), N.Runs(p, x, n, q, Fl.State{Dr.Kinds.code(ks, i, no, yes), env, fs}),
         value.at(m, i, env, ys, R.Cx.env(x), dy, t, lv, Ki.lt.of(i, m, Ki.le.trans(1n+i, 1n+Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), i), m, Ki.le.after(List.length(&2, Maybe<&2, Nt.Num>, rest), i), l))),
-        v => w => Ki.p2.use({Fl.Val.at(env, i) == Some{v} : Maybe<&2, Fl.Val>}, R.True(Fl.Val.is_term(v)), N.Runs(p, x, n, q, Fl.State{Dr.Kinds.code(Con{Some{u}, rest}, i, no, yes), env, fs}), w,
+        v => w => Ki.p2.use({Fl.Val.at(env, i) == Some{v} : Maybe<&2, Fl.Val>}, R.True(Fl.Val.is_term(v)), N.Runs(p, x, n, q, Fl.State{Dr.Kinds.code(ks, i, no, yes), env, fs}), w,
           a => ft => Ma.num.runs(u, i, Dr.Kinds.code(rest, 1n+i, no, yes), no, p, x, n, q, env, fs, v, a, ft,
             test.pick(Fl.Val.is_num(u, v), u, i, v, env, Dr.Kinds.code(rest, 1n+i, no, yes), no, p, x, n, q, fs, {==}, a, rn,
               f => tests.runs(rest, 1n+i, no, yes, p, x, n, q, env, fs, m, ys, dy, t, lv, (%Equal.sym(Nat, Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), 1n+i), 1n+Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), i), K.add_succ(List.length(&2, Maybe<&2, Nt.Num>, rest), i)) : Ki.Le(_, m); l), rn, h => ry((f, h)))))))

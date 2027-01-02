@@ -26,9 +26,9 @@ def Step.on(s: Cd.Step, kf: List<&2, Cd.Frame>) -> Cd.Step:
     case Cd.Step.done{v}:
       Cd.Step.ret(v, kf)
     case Cd.Step.stuck{}:
-      Cd.Step.stuck{}
+      s
     case Cd.Step.wrong{}:
-      Cd.Step.wrong{}
+      s
 
 # Steps
 # -----
@@ -52,7 +52,7 @@ def with2.on(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, -f: Cd.Val -> Cd.Val ->
   match m n:
     case Some{+x} Some{+y}:
       h(x, y)
-    case Some{+x} None{}:
+    case Some{_} None{}:
       {==}
     case None{} _:
       {==}
@@ -67,23 +67,23 @@ def if.on(ok: Bool, -c: Cd.Code, -e: Cd.Val, -fs: List<&2, Cd.Frame>, -kf: List<
 def lit.on(v: Cd.Val, +fs: List<&2, Cd.Frame>, +kf: List<&2, Cd.Frame>) -> {Cd.Step.lit(v, on(fs, kf)) == Step.on(Cd.Step.lit(v, fs), kf) : Cd.Step}:
   match v:
     case Cd.Val.lab{+k}:
-      ret.on(Cd.Val.lab{k}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.rfl{}:
-      ret.on(Cd.Val.rfl{}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.opq{}:
-      ret.on(Cd.Val.opq{}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.tup{_, _, _}:
       {==}
     case Cd.Val.fun{+d, +f, +vs}:
-      ret.on(Cd.Val.fun{d, f, vs}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.pap{+k, +d, +vs}:
-      ret.on(Cd.Val.pap{k, d, vs}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.exp{+f, +vs}:
-      ret.on(Cd.Val.exp{f, vs}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.nil{}:
-      ret.on(Cd.Val.nil{}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.con{+a, +b}:
-      ret.on(Cd.Val.con{a, b}, fs, kf)
+      ret.on(v, fs, kf)
 
 def tup.on(dead: Bool, -q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -fs: List<&2, Cd.Frame>, -kf: List<&2, Cd.Frame>) -> {Cd.Step.eval.tup(dead, q, a, b, on(fs, kf)) == Step.on(Cd.Step.eval.tup(dead, q, a, b, fs), kf) : Cd.Step}:
   match dead:
@@ -95,23 +95,23 @@ def tup.on(dead: Bool, -q: Bk.Quan, -a: Cd.Val, -b: Cd.Val, -fs: List<&2, Cd.Fra
 def eval.on(v: Cd.Val, +fs: List<&2, Cd.Frame>, +kf: List<&2, Cd.Frame>) -> {Cd.Step.eval(v, on(fs, kf)) == Step.on(Cd.Step.eval(v, fs), kf) : Cd.Step}:
   match v:
     case Cd.Val.lab{+k}:
-      ret.on(Cd.Val.lab{k}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.rfl{}:
-      ret.on(Cd.Val.rfl{}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.opq{}:
-      ret.on(Cd.Val.opq{}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.tup{+q, a, b}:
       tup.on(Cd.Quan.is_dead(q), q, a, b, fs, kf)
     case Cd.Val.fun{+d, +f, +vs}:
-      ret.on(Cd.Val.fun{d, f, vs}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.pap{+k, +d, +vs}:
-      ret.on(Cd.Val.pap{k, d, vs}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.exp{_, _}:
       {==}
     case Cd.Val.nil{}:
-      ret.on(Cd.Val.nil{}, fs, kf)
+      ret.on(v, fs, kf)
     case Cd.Val.con{+a, +b}:
-      ret.on(Cd.Val.con{a, b}, fs, kf)
+      ret.on(v, fs, kf)
 
 def jump.on(d: Maybe<&2, Cd.Def>, -fs: List<&2, Cd.Frame>, -kf: List<&2, Cd.Frame>) -> {Cd.Step.jump(d, on(fs, kf)) == Step.on(Cd.Step.jump(d, fs), kf) : Cd.Step}:
   match d:
@@ -183,9 +183,9 @@ def rest.on(-t: Bool, xs: Cd.Val, -fs: List<&2, Cd.Frame>, -kf: List<&2, Cd.Fram
 def apply.if.on(dead: Bool, t: Bool, +kd: List<&2, Cd.Def>, f: Cd.Val, -x: Cd.Val, -fs: List<&2, Cd.Frame>, -kf: List<&2, Cd.Frame>) -> {Cd.Step.apply.if(kd, dead, t, f, x, on(fs, kf)) == Step.on(Cd.Step.apply.if(kd, dead, t, f, x, fs), kf) : Cd.Step}:
   match dead t:
     case True{} _:
-      app.on(kd, True{}, f, x, fs, kf)
+      app.on(kd, dead, f, x, fs, kf)
     case False{} False{}:
-      app.on(kd, False{}, f, x, fs, kf)
+      app.on(kd, dead, f, x, fs, kf)
     case False{} True{}:
       {==}
 
@@ -208,7 +208,7 @@ def apply.arg.on(+q: List<&2, Word(8n)>, p: Cd.Val, +t: Bool, +kd: List<&2, Cd.D
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.con{x, +rest}:
-      %rest.on(t, rest, fs, kf) : {Cd.Step.apply.if(kd, Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, f, x, _) == Step.on(Cd.Step.apply(kd, t, f, Cd.Val.con{Cd.Val.lab{q}, Cd.Val.con{x, rest}}, fs), kf) : Cd.Step}
+      %rest.on(t, rest, fs, kf) : {Cd.Step.apply.if(kd, Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, f, x, _) == Step.on(Cd.Step.apply(kd, t, f, Cd.Val.con{Cd.Val.lab{q}, p}, fs), kf) : Cd.Step}
       apply.if.on(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, kd, f, x, Cd.Step.apply.rest(t, rest, fs), kf)
 
 def apply.con.on(a: Cd.Val, +p: Cd.Val, +t: Bool, +kd: List<&2, Cd.Def>, f: Cd.Val, -fs: List<&2, Cd.Frame>, -kf: List<&2, Cd.Frame>) -> {Cd.Step.apply(kd, t, f, Cd.Val.con{a, p}, on(fs, kf)) == Step.on(Cd.Step.apply(kd, t, f, Cd.Val.con{a, p}, fs), kf) : Cd.Step}:
@@ -645,11 +645,11 @@ def run.on(n: Nat, s: Cd.Step, +kd: List<&2, Cd.Def>, +x: Cd.State, +kf: List<&2
       %Equal.sym(Cd.Step, Cd.State.step(kd, Cd.State{c, e, on(fs, kf)}), Step.on(Cd.State.step(kd, Cd.State{c, e, fs}), kf), step.on(c, kd, e, fs, kf)) : {Cd.State.run(p, kd, _) == Step.on(Cd.Step.next{x}, kf) : Cd.Step}
       run.on(p, Cd.State.step(kd, Cd.State{c, e, fs}), kd, x, kf, h)
     case 1n+_ Cd.Step.done{+v}:
-      next.no({Cd.State.run(n, kd, Cd.Step.ret(v, kf)) == Step.on(Cd.Step.next{x}, kf) : Cd.Step}, Cd.Step.done{v}, x, {==}, h)
+      next.no({Cd.State.run(n, kd, Cd.Step.ret(v, kf)) == Step.on(Cd.Step.next{x}, kf) : Cd.Step}, s, x, {==}, h)
     case 1n+_ Cd.Step.stuck{}:
-      next.no({Cd.Step.stuck{} == Step.on(Cd.Step.next{x}, kf) : Cd.Step}, Cd.Step.stuck{}, x, {==}, h)
+      next.no({s == Step.on(Cd.Step.next{x}, kf) : Cd.Step}, s, x, {==}, h)
     case 1n+_ Cd.Step.wrong{}:
-      next.no({Cd.Step.wrong{} == Step.on(Cd.Step.next{x}, kf) : Cd.Step}, Cd.Step.wrong{}, x, {==}, h)
+      next.no({s == Step.on(Cd.Step.next{x}, kf) : Cd.Step}, s, x, {==}, h)
 
 # the last state before the end v
 def Last(+kd: List<&2, Cd.Def>, -s: Cd.Step, -v: Cd.Val) -> Data:
@@ -666,11 +666,11 @@ def last.of(n: Nat, s: Cd.Step, +kd: List<&2, Cd.Def>, +t: Cd.State, +v: Cd.Val,
     case 1n++p Cd.Step.next{+u}:
       last.s(kd, t, u, v, e, last.of(p, Cd.State.step(kd, u), kd, u, v, {==}, h))
     case 1n+_ Cd.Step.done{+w}:
-      (0n, t, {==}, Equal.trans(Cd.Step, Cd.State.step(kd, t), Cd.Step.done{w}, Cd.Step.done{v}, e, h))
+      (0n, t, {==}, Equal.trans(Cd.Step, Cd.State.step(kd, t), s, Cd.Step.done{v}, e, h))
     case 1n+_ Cd.Step.stuck{}:
-      done.no(Last(kd, Cd.Step.next{t}, v), Cd.Step.stuck{}, v, {==}, h)
+      done.no(Last(kd, Cd.Step.next{t}, v), s, v, {==}, h)
     case 1n+_ Cd.Step.wrong{}:
-      done.no(Last(kd, Cd.Step.next{t}, v), Cd.Step.wrong{}, v, {==}, h)
+      done.no(Last(kd, Cd.Step.next{t}, v), s, v, {==}, h)
 
 def last(n: Nat, +kd: List<&2, Cd.Def>, +t: Cd.State, +v: Cd.Val, h: {Cd.State.run(n, kd, Cd.Step.next{t}) == Cd.Step.done{v} : Cd.Step}) -> Last(kd, Cd.Step.next{t}, v):
   match n:
@@ -697,7 +697,7 @@ def goes.with2(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, -f: Cd.Val -> Cd.Val 
   match m n:
     case Some{+x} Some{+y}:
       h(x, y)
-    case Some{+x} None{}:
+    case Some{_} None{}:
       {==}
     case None{} _:
       {==}
@@ -765,9 +765,9 @@ def goes.app(+kd: List<&2, Cd.Def>, +d: Bool, f: Cd.Val, -x: Cd.Val, -fs: List<&
 def goes.apply.if(dead: Bool, t: Bool, +kd: List<&2, Cd.Def>, f: Cd.Val, -x: Cd.Val, -fs: List<&2, Cd.Frame>) -> Goes(Cd.Step.apply.if(kd, dead, t, f, x, fs)):
   match dead t:
     case True{} _:
-      goes.app(kd, True{}, f, x, fs)
+      goes.app(kd, dead, f, x, fs)
     case False{} False{}:
-      goes.app(kd, False{}, f, x, fs)
+      goes.app(kd, dead, f, x, fs)
     case False{} True{}:
       {==}
 
@@ -1064,7 +1064,7 @@ def ret.last(+x: Cd.Val, fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Fr
       %done.inj(x, v, h) : L.Le(Nat.add(W(_), F(kf)), Nat.add(W(x), F(kf)))
       Sz.le.refl(Nat.add(W(x), F(kf)))
     case Con{Cd.Frame{+f, +vs}, +rest}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(Con{Cd.Frame{f, vs}, rest}, kf)))), Cd.Step.next{Cd.State{f, Cd.Val.snoc(vs, x), rest}}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(fs, kf)))), Cd.Step.next{Cd.State{f, Cd.Val.snoc(vs, x), rest}}, v, {==}, h)
 
 def M(m: Maybe<&2, Cd.Val>) -> Nat:
   Sp.Maybe.words(m)
@@ -1079,23 +1079,23 @@ def ret.m(m: Maybe<&2, Cd.Val>, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&
 def eval.last(x: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: {Cd.Step.eval(x, fs) == Cd.Step.done{v} : Cd.Step}) -> L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(fs, kf)))):
   match x:
     case Cd.Val.lab{+k}:
-      ret.last(Cd.Val.lab{k}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.rfl{}:
-      ret.last(Cd.Val.rfl{}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.opq{}:
-      ret.last(Cd.Val.opq{}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.tup{+q, +a, +b}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(Cd.Val.tup{q, a, b}), F(on(fs, kf)))), Cd.Step.eval.tup(Cd.Quan.is_dead(q), q, a, b, fs), v, goes.tup(Cd.Quan.is_dead(q), q, a, b, fs), h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(fs, kf)))), Cd.Step.eval.tup(Cd.Quan.is_dead(q), q, a, b, fs), v, goes.tup(Cd.Quan.is_dead(q), q, a, b, fs), h)
     case Cd.Val.fun{+d, +f, +us}:
-      ret.last(Cd.Val.fun{d, f, us}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.pap{+k, +d, +us}:
-      ret.last(Cd.Val.pap{k, d, us}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.exp{+f, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(Cd.Val.exp{f, us}), F(on(fs, kf)))), Cd.Step.next{Cd.State{f, us, fs}}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(fs, kf)))), Cd.Step.next{Cd.State{f, us, fs}}, v, {==}, h)
     case Cd.Val.nil{}:
-      ret.last(Cd.Val.nil{}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.con{+a, +b}:
-      ret.last(Cd.Val.con{a, b}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
 
 def eval.m(m: Maybe<&2, Cd.Val>, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: {Cd.Step.with(m, x => Cd.Step.eval(x, fs)) == Cd.Step.done{v} : Cd.Step}) -> L.Le(Nat.add(W(v), F(kf)), Nat.add(M(m), F(on(fs, kf)))):
   match m:
@@ -1107,45 +1107,45 @@ def eval.m(m: Maybe<&2, Cd.Val>, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<
 def lit.last(x: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: {Cd.Step.lit(x, fs) == Cd.Step.done{v} : Cd.Step}) -> L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(fs, kf)))):
   match x:
     case Cd.Val.lab{+k}:
-      ret.last(Cd.Val.lab{k}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.rfl{}:
-      ret.last(Cd.Val.rfl{}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.opq{}:
-      ret.last(Cd.Val.opq{}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.tup{+q, +a, +b}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(Cd.Val.tup{q, a, b}), F(on(fs, kf)))), Cd.Step.lit(Cd.Val.tup{q, a, b}, fs), v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(W(x), F(on(fs, kf)))), Cd.Step.lit(x, fs), v, {==}, h)
     case Cd.Val.fun{+d, +f, +us}:
-      ret.last(Cd.Val.fun{d, f, us}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.pap{+k, +d, +us}:
-      ret.last(Cd.Val.pap{k, d, us}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.exp{+f, +us}:
-      ret.last(Cd.Val.exp{f, us}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.nil{}:
-      ret.last(Cd.Val.nil{}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
     case Cd.Val.con{+a, +b}:
-      ret.last(Cd.Val.con{a, b}, fs, v, kf, h)
+      ret.last(x, fs, v, kf, h)
 
 def apply.last(xs: Cd.Val, +t: Bool, +kd: List<&2, Cd.Def>, +g: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: {Cd.Step.apply(kd, t, g, xs, fs) == Cd.Step.done{v} : Cd.Step}) -> L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))):
   match xs:
     case Cd.Val.lab{+k}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.lab{k})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.rfl{}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.rfl{})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.opq{}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.opq{})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.tup{+q, +a, +b}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.tup{q, a, b})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.fun{+d, +f, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.fun{d, f, us})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.pap{+k, +d, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.pap{k, d, us})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.exp{+f, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.exp{f, us})), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.wrong{}, v, {==}, h)
     case Cd.Val.nil{}:
       %Equal.sym(Nat, Nat.add(W(g), 0n), W(g), K.add_zero(W(g))) : L.Le(Nat.add(W(v), F(kf)), Nat.add(_, F(on(fs, kf))))
       ret.last(g, fs, v, kf, h)
     case Cd.Val.con{+a, +b}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(Cd.Val.con{a, b})), F(on(fs, kf)))), Cd.Step.apply(kd, t, g, Cd.Val.con{a, b}, fs), v, goes.apply(a, b, t, kd, g, fs), h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(g), W(xs)), F(on(fs, kf)))), Cd.Step.apply(kd, t, g, xs, fs), v, goes.apply(a, b, t, kd, g, fs), h)
 
 def apply.m(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, +t: Bool, +kd: List<&2, Cd.Def>, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: {Cd.Step.with2(m, n, g => xs => Cd.Step.apply(kd, t, g, xs, fs)) == Cd.Step.done{v} : Cd.Step}) ->
   L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(M(m), M(n)), F(on(fs, kf)))):
@@ -1221,37 +1221,37 @@ def min.vals(x: Cd.Val, y: Cd.Val, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: Lis
     case Cd.Val.lab{+i} Cd.Val.lab{+j}:
       min.last(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}), 0n, fs, v, kf, h)
     case Cd.Val.lab{_} Cd.Val.rfl{}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.rfl{})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.opq{}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.opq{})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.tup{+q, +a, +b}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.tup{q, a, b})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.fun{+d, +f, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.fun{d, f, us})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.pap{+k, +d, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.pap{k, d, us})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.exp{+f, +us}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.exp{f, us})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.nil{}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.nil{})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.lab{_} Cd.Val.con{+a, +b}:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(Cd.Val.con{a, b})), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(0n, W(y)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.rfl{} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.rfl{}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.opq{} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.opq{}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.tup{+q, +a, +b} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.tup{q, a, b}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.fun{+d, +f, +us} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.fun{d, f, us}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.pap{+k, +d, +us} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.pap{k, d, us}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.exp{+f, +us} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.exp{f, us}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.nil{} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.nil{}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
     case Cd.Val.con{+a, +b} +y0:
-      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(Cd.Val.con{a, b}), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
+      done.no(L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(W(x), W(y0)), F(on(fs, kf)))), Cd.Step.stuck{}, v, {==}, h)
 
 def min.m(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, +fs: List<&2, Cd.Frame>, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: {Cd.Step.with2(m, n, x => y => Cd.Step.min(x, y, fs)) == Cd.Step.done{v} : Cd.Step}) -> L.Le(Nat.add(W(v), F(kf)), Nat.add(Nat.add(M(m), M(n)), F(on(fs, kf)))):
   match m n:
@@ -1283,43 +1283,43 @@ def holds(c: Cd.Code, +kd: List<&2, Cd.Def>, +e: Cd.Val, +fs: List<&2, Cd.Frame>
     case Cd.Code.min{+a, +b}:
       (Nat.add(Nat.add(M(Cd.Atom.val(kd, e, a)), M(Cd.Atom.val(kd, e, b))), F(on(fs, kf))), {==}, min.m(Cd.Atom.val(kd, e, a), Cd.Atom.val(kd, e, b), fs, v, kf, h))
     case Cd.Code.app{+d, +f, +x0}:
-      holds.no(Cd.Code.app{d, f, x0}, kd, e, fs, v, kf, goes.with2(Cd.Atom.val(kd, e, f), Cd.Atom.val(kd, e, x0), g => y => Cd.Step.app(kd, d, g, y, fs), +g => +y => goes.app(kd, d, g, y, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with2(Cd.Atom.val(kd, e, f), Cd.Atom.val(kd, e, x0), g => y => Cd.Step.app(kd, d, g, y, fs), +g => +y => goes.app(kd, d, g, y, fs)), h)
     case Cd.Code.call{+k, +as}:
-      holds.no(Cd.Code.call{k, as}, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.call(Cd.Def.find(kd, k), v, fs), +v => goes.call(Cd.Def.find(kd, k), v, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.call(Cd.Def.find(kd, k), v, fs), +v => goes.call(Cd.Def.find(kd, k), v, fs)), h)
     case Cd.Code.jump{+k}:
-      holds.no(Cd.Code.jump{k}, kd, e, fs, v, kf, goes.jump(Cd.Def.find(kd, k), fs), h)
+      holds.no(c, kd, e, fs, v, kf, goes.jump(Cd.Def.find(kd, k), fs), h)
     case Cd.Code.push{+f, +as, +d}:
-      holds.no(Cd.Code.push{f, as, d}, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{d, e, Con{Cd.Frame{f, v}, fs}}}, +v => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{d, e, Con{Cd.Frame{f, v}, fs}}}, +v => {==}), h)
     case Cd.Code.tup{+q, +a, +b, +d}:
-      holds.no(Cd.Code.tup{q, a, b, d}, kd, e, fs, v, kf, goes.with2(Cd.Atom.val(kd, e, a), Cd.Atom.val(kd, e, b), x => y => Cd.Step.next{Cd.State{d, Cd.Val.snoc(e, Cd.Val.tup{q, x, y}), fs}}, +x => +y => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with2(Cd.Atom.val(kd, e, a), Cd.Atom.val(kd, e, b), x => y => Cd.Step.next{Cd.State{d, Cd.Val.snoc(e, Cd.Val.tup{q, x, y}), fs}}, +x => +y => {==}), h)
     case Cd.Code.con{+a, +b, +d}:
-      holds.no(Cd.Code.con{a, b, d}, kd, e, fs, v, kf, goes.with2(Cd.Atom.val(kd, e, a), Cd.Atom.val(kd, e, b), x => y => Cd.Step.next{Cd.State{d, Cd.Val.snoc(e, Cd.Val.con{x, y}), fs}}, +x => +y => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with2(Cd.Atom.val(kd, e, a), Cd.Atom.val(kd, e, b), x => y => Cd.Step.next{Cd.State{d, Cd.Val.snoc(e, Cd.Val.con{x, y}), fs}}, +x => +y => {==}), h)
     case Cd.Code.clo{+d, +f, +as, +c2}:
-      holds.no(Cd.Code.clo{d, f, as, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.fun{d, f, v}), fs}}, +v => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.fun{d, f, v}), fs}}, +v => {==}), h)
     case Cd.Code.exp{+f, +as, +c2}:
-      holds.no(Cd.Code.exp{f, as, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.exp{f, v}), fs}}, +v => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.exp{f, v}), fs}}, +v => {==}), h)
     case Cd.Code.pap{+k, +d, +a, +c2}:
-      holds.no(Cd.Code.pap{k, d, a, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.pap{k, d, v}), fs}}, +v => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.next{Cd.State{c2, Cd.Val.snoc(e, Cd.Val.pap{k, d, v}), fs}}, +v => {==}), h)
     case Cd.Code.open{+a, +c2}:
-      holds.no(Cd.Code.open{a, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.open(v, c2, e, fs), +v => goes.open(v, c2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.open(v, c2, e, fs), +v => goes.open(v, c2, e, fs)), h)
     case Cd.Code.split{+d, +a, +c2}:
-      holds.no(Cd.Code.split{d, a, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.split(d, v, c2, e, fs), +v => goes.split(v, d, c2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.split(d, v, c2, e, fs), +v => goes.split(v, d, c2, e, fs)), h)
     case Cd.Code.unpair{+a, +c2}:
-      holds.no(Cd.Code.unpair{a, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.unpair(v, c2, e, fs), +v => goes.unpair(v, c2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.unpair(v, c2, e, fs), +v => goes.unpair(v, c2, e, fs)), h)
     case Cd.Code.data{+a, +c2}:
-      holds.no(Cd.Code.data{a, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{c2, e, fs}), +v => goes.if(Cd.Val.is_data(v), Cd.State{c2, e, fs})), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.if(Cd.Val.is_data(v), Cd.State{c2, e, fs}), +v => goes.if(Cd.Val.is_data(v), Cd.State{c2, e, fs})), h)
     case Cd.Code.mat{+a, +k, +m1, +m2}:
-      holds.no(Cd.Code.mat{a, k, m1, m2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.mat(v, k, m1, m2, e, fs), +v => goes.mat(v, k, m1, m2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.mat(v, k, m1, m2, e, fs), +v => goes.mat(v, k, m1, m2, e, fs)), h)
     case Cd.Code.case{+a, +k, +n, +m1, +m2}:
-      holds.no(Cd.Code.case{a, k, n, m1, m2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.case(v, k, n, m1, m2, e, fs), +v => goes.case(v, k, n, m1, m2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.case(v, k, n, m1, m2, e, fs), +v => goes.case(v, k, n, m1, m2, e, fs)), h)
     case Cd.Code.rfl{+a, +c2}:
-      holds.no(Cd.Code.rfl{a, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.rfl(v, Cd.State{c2, e, fs}), +v => goes.rfl(v, c2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.rfl(v, Cd.State{c2, e, fs}), +v => goes.rfl(v, c2, e, fs)), h)
     case Cd.Code.cut{+as, +c2}:
-      holds.no(Cd.Code.cut{as, c2}, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{c2, v, fs}}, +v => {==}), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.vals(kd, e, as), v => Cd.Step.next{Cd.State{c2, v, fs}}, +v => {==}), h)
     case Cd.Code.more{+a, +m1, +m2}:
-      holds.no(Cd.Code.more{a, m1, m2}, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.more(v, m1, m2, e, fs), +v => goes.more(v, m1, m2, e, fs)), h)
+      holds.no(c, kd, e, fs, v, kf, goes.with(Cd.Atom.val(kd, e, a), v => Cd.Step.more(v, m1, m2, e, fs), +v => goes.more(v, m1, m2, e, fs)), h)
     case Cd.Code.stuck{}:
-      holds.no(Cd.Code.stuck{}, kd, e, fs, v, kf, {==}, h)
+      holds.no(c, kd, e, fs, v, kf, {==}, h)
 
 # from the step s, K gets to the value v for the frames kf in a step or more, and the
 # last block on the way ends with v: at its end, K holds v and kf
@@ -1330,8 +1330,8 @@ def Gets(+kd: List<&2, Cd.Def>, -s: Cd.Step, +v: Cd.Val, +kf: List<&2, Cd.Frame>
 def gets.of(+kd: List<&2, Cd.Def>, +s: Cd.Step, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +m: Nat, t: Cd.State, +e: {Cd.State.run(m, kd, s) == Cd.Step.next{t} : Cd.Step}, +g: {Cd.State.step(kd, t) == Cd.Step.done{v} : Cd.Step}) -> Gets(kd, Step.on(s, kf), v, kf):
   match t:
     case Cd.State{+c, +x, +fs}:
-      (m, Cd.State{c, x, on(fs, kf)}, run.on(m, s, kd, Cd.State{c, x, fs}, kf, e),
-        Equal.trans(Cd.Step, Cd.State.step(kd, Cd.State{c, x, on(fs, kf)}), Step.on(Cd.State.step(kd, Cd.State{c, x, fs}), kf), Cd.Step.ret(v, kf), step.on(c, kd, x, fs, kf), Equal.cong(Cd.Step, Cd.Step, z => Step.on(z, kf), Cd.State.step(kd, Cd.State{c, x, fs}), Cd.Step.done{v}, g)),
+      (m, Cd.State{c, x, on(fs, kf)}, run.on(m, s, kd, t, kf, e),
+        Equal.trans(Cd.Step, Cd.State.step(kd, Cd.State{c, x, on(fs, kf)}), Step.on(Cd.State.step(kd, t), kf), Cd.Step.ret(v, kf), step.on(c, kd, x, fs, kf), Equal.cong(Cd.Step, Cd.Step, z => Step.on(z, kf), Cd.State.step(kd, t), Cd.Step.done{v}, g)),
         holds(c, kd, x, fs, v, kf, g))
 
 def gets.last(+kd: List<&2, Cd.Def>, +t: Cd.State, +v: Cd.Val, +kf: List<&2, Cd.Frame>, h: Last(kd, Cd.Step.next{t}, v)) -> Gets(kd, Step.on(Cd.Step.next{t}, kf), v, kf):

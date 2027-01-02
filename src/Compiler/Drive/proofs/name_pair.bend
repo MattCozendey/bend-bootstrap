@@ -71,7 +71,7 @@ def node.makes(t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabOk(t, x,
       (_, h1) = h
       (e, _) = h1
       +p = D.Rho.snoc(r, Some{v})
-      (p, (grown.snoc(r, Some{v}), (T.tab.add(Dr.Tab{es, m, n}, x, env, r, h, Dr.Ent{None{}, nd, so, None{}}, v, (c, (b, (k, (s, (Unit{}, Unit{})))))),
+      (p, (grown.snoc(r, Some{v}), (T.tab.add(t, x, env, r, h, Dr.Ent{None{}, nd, so, None{}}, v, (c, (b, (k, (s, (Unit{}, Unit{})))))),
         (%Equal.sym(Nat, m, D.Rho.length(r), e) : R.Is(D.Rho.at(p, _), v); Tn.rho.last(r, Some{v})))))
 
 # a symbol of the same table
@@ -89,12 +89,12 @@ def look.clean(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), +v: 
   match l:
     case Dr.Look.imm{+u}:
       V.val.clean(R.Cx.env(x), u, v, V.val.imm(R.Cx.env(x), u, v, h), t)
-    case Dr.Look.nam{+i, Dr.Ent{+at, +nd, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, _, _, _}}:
       (_, h1) = h
       (_, h2) = h1
       (c, _) = h2
       c
-    case Dr.Look.con{+a, +b}:
+    case Dr.Look.con{_, _}:
       (y, h1) = h
       (z, h2) = h1
       (e, _) = h2
@@ -140,9 +140,9 @@ def unit.row(ok: Bool, +k: List<&2, Word(8n)>, -kd: List<&2, Cd.Def>, -r: D.Rho(
 def node.row(as: List<&2, Dr.Sym>, +E: D.Env, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h: R.Known(Dr.Node.row{as}, E, env, r, v)) -> Row.is(Some{as}, D.Env.defs(E), r, v):
   match as:
     case Nil{}:
-      K.no.use(Row.is(Some{Nil{}}, D.Env.defs(E), r, v), v, h)
+      K.no.use(Row.is(Some{as}, D.Env.defs(E), r, v), v, h)
     case Con{+a, +rest}:
-      row.use(D.Syms.den(D.Env.defs(E), r, Con{a, rest}), y => Row.is(Some{Con{a, rest}}, D.Env.defs(E), r, y), v, h, ys => b => t => (ys, (b, (t, {==}))))
+      row.use(D.Syms.den(D.Env.defs(E), r, as), y => Row.is(Some{as}, D.Env.defs(E), r, y), v, h, ys => b => t => (ys, (b, (t, {==}))))
 
 def look.row(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -v: Cd.Val, h: T.Look.is(l, s, x, env, r, v)) -> Row.is(Dr.Look.row(l), R.Cx.defs(x), r, v):
   match l:
@@ -174,7 +174,7 @@ def look.row(l: Dr.Look, -s: Dr.Sym, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), -v: Cd
       Unit{}
     case Dr.Look.imm{Fl.Val.con{_, _}}:
       Unit{}
-    case Dr.Look.nam{+i, Dr.Ent{+at, Dr.Node.row{+as}, +so, +up}}:
+    case Dr.Look.nam{_, Dr.Ent{_, Dr.Node.row{+as}, _, _}}:
       (_, h1) = h
       (_, h2) = h1
       (_, h3) = h2
@@ -331,12 +331,12 @@ def view.same(+l: List<&2, Word(8n)>, +bs: List<&2, Dr.Sym>, +kd: List<&2, Cd.De
 def ent.same(e: Dr.Ent, +x: R.Cx, -i: Nat, -env: Fl.Val, +r: D.Rho(), +w: Cd.Val, +k: List<&2, Word(8n)>, +as: List<&2, Dr.Sym>, +ys: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, as), ys), b: R.True(Dr.Ctor.same(e, k, as)),
   h: R.EntOk(e, x, i, env, r, w)) -> {w == D.K.ctor(k, ys) : Cd.Val}:
   match e:
-    case Dr.Ent{+at, Dr.Node.ctor{+l, +bs}, +so, +up}:
+    case Dr.Ent{_, Dr.Node.ctor{+l, +bs}, _, _}:
       (_, h1) = h
       (_, h2) = h1
       (c, _) = h2
       ctor.same(l, bs, R.Cx.defs(x), r, w, k, as, ys, d, b, c)
-    case Dr.Ent{+at, Dr.Node.view{+l, +bs}, Dr.Sort.num{+t}, +up}:
+    case Dr.Ent{+at, Dr.Node.view{+l, +bs}, Dr.Sort.num{+t}, _}:
       (_, h1) = h
       (_, h2) = h1
       (c, h3) = h2
@@ -423,8 +423,8 @@ def ctor.old(as: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho
     case Con{Dr.Sym.con{_, _}, _}:
       Unit{}
     case Con{Dr.Sym.nam{+i}, +rest}:
-      K.con.use(D.Rho.at(r, i), D.Syms.den(R.Cx.defs(x), r, rest), zs => Old.is(Dr.Ctor.old(t, k, Con{Dr.Sym.nam{i}, rest}), r, D.K.ctor(k, ys)), ys, d,
-        y => z => a => b => old.of(Dr.Ent.up(Dr.Tab.at(t, i)), t, x, env, r, h, ent.up(Dr.Tab.at(t, i), x, i, env, r, y, T.tab.at(t, x, env, r, h, i, y, a)), k, Con{Dr.Sym.nam{i}, rest}, ys, d))
+      K.con.use(D.Rho.at(r, i), D.Syms.den(R.Cx.defs(x), r, rest), zs => Old.is(Dr.Ctor.old(t, k, as), r, D.K.ctor(k, ys)), ys, d,
+        y => z => a => b => old.of(Dr.Ent.up(Dr.Tab.at(t, i)), t, x, env, r, h, ent.up(Dr.Tab.at(t, i), x, i, env, r, y, T.tab.at(t, x, env, r, h, i, y, a)), k, as, ys, d))
 
 # Names
 # -----
@@ -447,7 +447,7 @@ def bind.use(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, -w: Fl.Val, h: {Maybe
     case Some{+vs}:
       (vs, ({==}, h))
     case None{}:
-      K.none.some(Fl.Val, Sigma<&2, &2, Fl.Val, vs => R.P2({None{} == Some{vs} : Maybe<&2, Fl.Val>}, {Fc.Val.flat(Fl.Val.pack(k, vs)) == Some{w} : Maybe<&2, Fl.Val>})>, w, h)
+      K.none.some(Fl.Val, Sigma<&2, &2, Fl.Val, vs => R.P2({m == Some{vs} : Maybe<&2, Fl.Val>}, {Fc.Val.flat(Fl.Val.pack(k, vs)) == Some{w} : Maybe<&2, Fl.Val>})>, w, h)
 
 def const.den(+as: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +k: List<&2, Word(8n)>, +w: Fl.Val, +ys: Cd.Val, d: R.Is(D.Syms.den(kd, r, as), ys),
   b: Sigma<&2, &2, Fl.Val, vs => R.P2({Dr.Syms.vals(as) == Some{vs} : Maybe<&2, Fl.Val>}, {Fc.Val.flat(Fl.Val.pack(k, vs)) == Some{w} : Maybe<&2, Fl.Val>})>) -> R.Is(D.Imm.den(kd, w), D.K.ctor(k, ys)):
@@ -521,9 +521,9 @@ def pair(q: Bk.Quan, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +h: R.TabO
     case Bk.Quan.Q1{}:
       pair.of(Dr.Look.row(Dr.Tab.look(t, b)), t, x, env, r, h, a, b, u, v, ha, hb, ta, tb, ca, cb, look.row(Dr.Tab.look(t, b), b, x, env, r, v, Tn.look(b, t, x, env, r, h, v, hb)))
     case Bk.Quan.Q0{}:
-      tup.named(Bk.Quan.Q0{}, t, x, env, r, h, a, b, u, v, ha, hb, ta, tb, ca, cb)
+      tup.named(q, t, x, env, r, h, a, b, u, v, ha, hb, ta, tb, ca, cb)
     case Bk.Quan.Q2{}:
-      tup.named(Bk.Quan.Q2{}, t, x, env, r, h, a, b, u, v, ha, hb, ta, tb, ca, cb)
+      tup.named(q, t, x, env, r, h, a, b, u, v, ha, hb, ta, tb, ca, cb)
 
 def sym.clean(+t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), h: R.TabOk(t, x, env, r), +s: Dr.Sym, +v: Cd.Val, e: R.Is(D.Sym.den(R.Cx.defs(x), r, s), v), c: R.True(Ks.Val.is_term(v))) -> R.True(Ks.Val.is_clean(v)):
   look.clean(Dr.Tab.look(t, s), s, x, env, r, v, Tn.look(s, t, x, env, r, h, v, e), c)

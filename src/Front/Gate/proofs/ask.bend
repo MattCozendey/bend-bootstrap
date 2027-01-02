@@ -50,7 +50,7 @@ def one(+S: Tr.Defs(), +rows: U32, +e: U32, +a: Nat, +n: Nat, +q: Nat, +f: {N.fi
 def tail(bs: Bs()) -> Bs():
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{_, t}:
       t
 
@@ -58,15 +58,15 @@ def tail(bs: Bs()) -> Bs():
 def mark.drop(p: Nat, bs: Bs(), -b: Word(8n), -t: Bs(), h: {List.drop(&2, Word(8n), bs, p) == Con{b, t} : Bs()}) -> K.P2({La.Bytes.at(bs, p) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), bs, 1n+p) == t : Bs()}):
   match p bs:
     case 0n Nil{}:
-      K.none.some(Word(8n), K.P2({La.Bytes.at(Nil{}, 0n) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), Nil{}, 1n) == t : Bs()}), b, Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), Nil{}, Con{b, t}, h))
+      K.none.some(Word(8n), K.P2({La.Bytes.at(bs, 0n) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), bs, 1n) == t : Bs()}), b, Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), bs, Con{b, t}, h))
     case 1n++p Nil{}:
-      K.none.some(Word(8n), K.P2({La.Bytes.at(Nil{}, 1n+p) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), Nil{}, 2n+p) == t : Bs()}), b, Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), Nil{}, Con{b, t}, h))
+      K.none.some(Word(8n), K.P2({La.Bytes.at(bs, 1n+p) == Some{b} : Maybe<&2, Word(8n)>}, {List.drop(&2, Word(8n), bs, 2n+p) == t : Bs()}), b, Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), bs, Con{b, t}, h))
     case 0n Con{+x, Nil{}}:
       +h = h
-      (Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), Con{x, Nil{}}, Con{b, t}, h), Equal.cong(Bs(), Bs(), l => tail(l), Con{x, Nil{}}, Con{b, t}, h))
+      (Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), bs, Con{b, t}, h), Equal.cong(Bs(), Bs(), l => tail(l), bs, Con{b, t}, h))
     case 0n Con{+x, Con{+y, +r}}:
       +h = h
-      (Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), Con{x, Con{y, r}}, Con{b, t}, h), Equal.cong(Bs(), Bs(), l => tail(l), Con{x, Con{y, r}}, Con{b, t}, h))
+      (Equal.cong(Bs(), Maybe<&2, Word(8n)>, l => La.Bytes.at(l, 0n), bs, Con{b, t}, h), Equal.cong(Bs(), Bs(), l => tail(l), bs, Con{b, t}, h))
     case 1n+p Con{_, r}:
       mark.drop(p, r, b, t, h)
 
@@ -228,11 +228,11 @@ def go.good(m: Nat, +t: A.Try, +sealed: Bool, js: A.Names(), +ds: Tr.Defs(), +es
     case _ Nil{}:
       Unit{}
     case 0n Con{+k, +r}:
-      %Equal.sym(A.Names(), Con{k, r}, Nil{}, e) : Gr.All(_, es)
+      %Equal.sym(A.Names(), js, Nil{}, e) : Gr.All(_, es)
       Unit{}
     case 1n+p Con{+k, +r}:
       +x = F.Defs.shelf(ds)
-      try.good(t, sealed, Con{k, r}, ds, es, ls, o, then.good(A.Try.left(t, sealed, Con{k, r}, x, ls), l => b => A.Names.go(p, A.Try.next(t, b), sealed, l, x, ls), es, e,
+      try.good(t, sealed, js, ds, es, ls, o, then.good(A.Try.left(t, sealed, js, x, ls), l => b => A.Names.go(p, A.Try.next(t, b), sealed, l, x, ls), es, e,
         l => +b => z => go.good(p, A.Try.next(t, b), sealed, l, ds, es, ls, o, z)))
 
 # The book
@@ -250,7 +250,7 @@ def if.good(js: A.Names(), -rest: A.Names(), -X: Type, -Y: Type, e: {A.Names.if(
     case Nil{}:
       (a({==}), b(e))
     case Con{+k, +r}:
-      K.ff(Sigma<X, _ => Y>, Equal.cong(A.Names(), Bool, l => is_nil(l), Con{k, r}, Nil{}, e))
+      K.ff(Sigma<X, _ => Y>, Equal.cong(A.Names(), Bool, l => is_nil(l), js, Nil{}, e))
 
 # the names that are sealed and those that are not are all names
 def keep.good(b: Bool, +k: Tr.Name(), -js: A.Names(), -ks: A.Names(), -rest: A.Names(), -ds: Tr.Defs(), g: Gr.All(js, ds) -> Gr.All(ks, ds) -> Gr.All(rest, ds),

@@ -255,7 +255,7 @@ def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) 
           match k:
             case K.Sort.term{}:
               (x, y) = w
-              (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, K.Shape.one{K.Sort.term{}}, y))
+              (wf.whole(a, kd, s, x), wf.whole(b, kd, s, y))
             case K.Sort.list{}:
               w
         case K.Shape.env{ks}:
@@ -270,7 +270,7 @@ def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) 
           match k:
             case K.Sort.term{}:
               (+ks, (x, y)) = w
-              (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, K.Sorts.snoc(ks, K.Sort.term{}), K.Sort.term{}, y)))
+              (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, K.Sorts.snoc(ks, k), k, y)))
             case K.Sort.list{}:
               w
         case K.Shape.env{ks}:
@@ -285,7 +285,7 @@ def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) 
           match k:
             case K.Sort.term{}:
               (+ks, (x, y)) = w
-              (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, ks, K.Sort.term{}, y)))
+              (ks, (wf.whole(vs, kd, K.Shape.env{ks}, x), kd.whole(f, kd, ks, k, y)))
             case K.Sort.list{}:
               w
         case K.Shape.env{ks}:
@@ -320,7 +320,7 @@ def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) 
           match ks:
             case Nil{}:
               w
-            case Con{+k, +ks2}:
+            case Con{_, _}:
               w
     case Cd.Val.con{+a, +b}:
       match s:
@@ -330,7 +330,7 @@ def wf.whole(+v: Cd.Val, +kd: List<&2, Cd.Def>, +s: K.Shape, w: K.Wf(v, kd, s)) 
               w
             case K.Sort.list{}:
               (x, y) = w
-              (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, K.Shape.one{K.Sort.list{}}, y))
+              (wf.whole(a, kd, K.Shape.one{K.Sort.term{}}, x), wf.whole(b, kd, s, y))
         case K.Shape.env{ks}:
           match ks:
             case Nil{}:

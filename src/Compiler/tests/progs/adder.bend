@@ -4,7 +4,7 @@ import Base
 def adds(~f: Word(8n) -> Word(8n), xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{x, rest}:
       Con{f(x), adds(~f, rest)}
 

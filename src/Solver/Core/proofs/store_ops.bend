@@ -66,7 +66,7 @@ def top_lt(n: Nat, a: Word(1n+n)) -> {Cmp.is_lt(Word.cmp(1n+n, a, Top(n))) == Cm
   match n:
     case 0n:
       match a:
-        case WCon{b, t}:
+        case WCon{b, _}:
           match b:
             case True{}:
               {==}
@@ -85,7 +85,7 @@ def top_lt(n: Nat, a: Word(1n+n)) -> {Cmp.is_lt(Word.cmp(1n+n, a, Top(n))) == Cm
 def old_lt(t: U32) -> {U32.is_lt(t, 2147483648) == Bool.not(Mg.Ref.is_new(t)) : Bool}:
   match t:
     case U32{+w}:
-      %Equal.sym(Bool, Bool.not(Bool.not(U32.is_zero(U32.and(U32{w}, 2147483648)))), U32.is_zero(U32.and(U32{w}, 2147483648)), U.not.not(U32.is_zero(U32.and(U32{w}, 2147483648)))) : {U32.is_lt(U32{w}, 2147483648) == _ : Bool}
+      %Equal.sym(Bool, Bool.not(Bool.not(U32.is_zero(U32.and(t, 2147483648)))), U32.is_zero(U32.and(t, 2147483648)), U.not.not(U32.is_zero(U32.and(t, 2147483648)))) : {U32.is_lt(t, 2147483648) == _ : Bool}
       top_lt(31n, w)
 
 def old_not(+t: U32, h: {U32.is_lt(t, 2147483648) == True{} : Bool}) -> {Bool.not(Mg.Ref.is_new(t)) == True{} : Bool}:
@@ -102,7 +102,7 @@ def one_done(
   match g:
     case Tw.Built.dead{w2, m2, e, ok, la, ol, el}:
       Tw.Done.dead{w2, m2, e, ok, la, ol, el}
-    case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, eq, en, r}}:
+    case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, eq, _, r}}:
       Tw.Done.yes{w2, m2, t, e, ok, la, ol,
         Mg.Is.a{mm, a, 0, 0, A, (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Form(_) == 1n : Nat}; f), r, Tw.up(c, w, m, w2, m2, la, a, A, pa),
           (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Made1(St.Ctx.N(c), k, q, a, A) == Mg.Made1(St.Ctx.N(c), _, mm, a, A) : Bk.Term}; Tw.quan_one(k, St.Ctx.N(c), mm, q, a, A, eq, f))}}
@@ -140,7 +140,7 @@ def three_done(
   match g:
     case Tw.Built.dead{w2, m2, e, ok, la, ol, el}:
       Tw.Done.dead{w2, m2, e, ok, la, ol, el}
-    case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, eq, en, r}}:
+    case Tw.Built.yes{w2, +m2, +t, e, ok, +la, ol, Tw.Row{+mm, +ek, _, _, r}}:
       Tw.Done.yes{w2, m2, t, e, ok, la, ol,
         Mg.Is.abc{mm, a, b, d, A, D, E, (%Equal.sym(Nat, Mg.Knd(t), k, ek) : {Mg.Form(_) == 5n : Nat}; f), r,
           Tw.up(c, w, m, w2, m2, la, a, A, pa), Tw.up(c, w, m, w2, m2, la, b, D, pb), Tw.up(c, w, m, w2, m2, la, d, E, pd),
@@ -202,5 +202,5 @@ def app_if(
     case True{}:
       Tw.two(c, w, m, ok, 2n, q, a, b, A, D, {==}, hq, pa, pb, oa, ob, na, nb, ev)
     case False{}:
-      Tw.two(c, w, m, ok, 1n, q, a, b, A, D, {==}, hq, pa, pb, oa, ob, na, nb, Equal.cong(Bool, Bool, z => Bool.not(z), Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())), False{}, ev))
+      Tw.two(c, w, m, ok, 1n, q, a, b, A, D, {==}, hq, pa, pb, oa, ob, na, nb, Equal.cong(Bool, Bool, z => Bool.not(z), Bool.or(S.Ref.takes(a), S.Ref.is(a, S.K.APL())), v, ev))
 

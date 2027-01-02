@@ -57,94 +57,94 @@ def shift.plain(t: Bk.Term, +d: Nat, +c0: Nat, +h: C.Pl(t)) -> {El.Term.shift(t,
     case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      %Equal.sym(Bk.Term, El.Term.shift(a, d, c0), a, shift.plain(a, d, c0, K.and.l(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, El.Term.shift(b, d, c0)} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, El.Term.shift(b, d, c0), b, shift.plain(b, d, c0, K.and.r(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, El.Term.shift(a, d, c0), a, shift.plain(a, d, c0, K.and.l(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, El.Term.shift(b, d, c0)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, El.Term.shift(b, d, c0), b, shift.plain(b, d, c0, K.and.r(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == t : Bk.Term}
       {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, d, c0) == Bk.Term.Tup{Bk.Quan.Q0{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, d, c0) == Bk.Term.Tup{Bk.Quan.Q2{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Var{+a}:
-      K.ff({El.Term.shift(Bk.Term.Var{a}, d, c0) == Bk.Term.Var{a} : Bk.Term}, h)
-    case Bk.Term.Ref{+a}:
-      K.ff({El.Term.shift(Bk.Term.Ref{a}, d, c0) == Bk.Term.Ref{a} : Bk.Term}, h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Ann{a, b}, d, c0) == Bk.Term.Ann{a, b} : Bk.Term}, h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Let{a, b, c}, d, c0) == Bk.Term.Let{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Typ{+a}:
-      K.ff({El.Term.shift(Bk.Term.Typ{a}, d, c0) == Bk.Term.Typ{a} : Bk.Term}, h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Min{a, b}, d, c0) == Bk.Term.Min{a, b} : Bk.Term}, h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.All{a, b, c}, d, c0) == Bk.Term.All{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff({El.Term.shift(Bk.Term.Lam{a, b}, d, c0) == Bk.Term.Lam{a, b} : Bk.Term}, h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.App{a, b, c}, d, c0) == Bk.Term.App{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Sig{a, b, c}, d, c0) == Bk.Term.Sig{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Prj{+a}:
-      K.ff({El.Term.shift(Bk.Term.Prj{a}, d, c0) == Bk.Term.Prj{a} : Bk.Term}, h)
-    case Bk.Term.Enu{+a}:
-      K.ff({El.Term.shift(Bk.Term.Enu{a}, d, c0) == Bk.Term.Enu{a} : Bk.Term}, h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Mat{a, b, c}, d, c0) == Bk.Term.Mat{a, b, c} : Bk.Term}, h)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Var{_}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
     case Bk.Term.Efq{}:
-      K.ff({El.Term.shift(Bk.Term.Efq{}, d, c0) == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Eql{a, b, c}, d, c0) == Bk.Term.Eql{a, b, c} : Bk.Term}, h)
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
     case Bk.Term.Rfl{}:
-      K.ff({El.Term.shift(Bk.Term.Rfl{}, d, c0) == Bk.Term.Rfl{} : Bk.Term}, h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff({El.Term.shift(Bk.Term.Rwt{a, b, c}, d, c0) == Bk.Term.Rwt{a, b, c} : Bk.Term}, h)
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff({El.Term.shift(t, d, c0) == t : Bk.Term}, h)
 
 def subst.plain(t: Bk.Term, +e: List<&2, Bk.Term>, +d: Nat, +h: C.Pl(t)) -> {El.Term.subst(t, e, d) == t : Bk.Term}:
   match t:
     case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      %Equal.sym(Bk.Term, El.Term.subst(a, e, d), a, subst.plain(a, e, d, K.and.l(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, El.Term.subst(b, e, d)} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
-      %Equal.sym(Bk.Term, El.Term.subst(b, e, d), b, subst.plain(b, e, d, K.and.r(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == Bk.Term.Tup{Bk.Quan.Q1{}, a, b} : Bk.Term}
+      %Equal.sym(Bk.Term, El.Term.subst(a, e, d), a, subst.plain(a, e, d, K.and.l(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, El.Term.subst(b, e, d)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, El.Term.subst(b, e, d), b, subst.plain(b, e, d, K.and.r(C.plain(a), C.plain(b), h))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == t : Bk.Term}
       {==}
-    case Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Tup{Bk.Quan.Q0{}, a, b}, e, d) == Bk.Term.Tup{Bk.Quan.Q0{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Tup{Bk.Quan.Q2{}, a, b}, e, d) == Bk.Term.Tup{Bk.Quan.Q2{}, a, b} : Bk.Term}, h)
-    case Bk.Term.Var{+a}:
-      K.ff({El.Term.subst(Bk.Term.Var{a}, e, d) == Bk.Term.Var{a} : Bk.Term}, h)
-    case Bk.Term.Ref{+a}:
-      K.ff({El.Term.subst(Bk.Term.Ref{a}, e, d) == Bk.Term.Ref{a} : Bk.Term}, h)
-    case Bk.Term.Ann{+a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Ann{a, b}, e, d) == Bk.Term.Ann{a, b} : Bk.Term}, h)
-    case Bk.Term.Let{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Let{a, b, c}, e, d) == Bk.Term.Let{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Typ{+a}:
-      K.ff({El.Term.subst(Bk.Term.Typ{a}, e, d) == Bk.Term.Typ{a} : Bk.Term}, h)
-    case Bk.Term.Min{+a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Min{a, b}, e, d) == Bk.Term.Min{a, b} : Bk.Term}, h)
-    case Bk.Term.All{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.All{a, b, c}, e, d) == Bk.Term.All{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Lam{+a, +b}:
-      K.ff({El.Term.subst(Bk.Term.Lam{a, b}, e, d) == Bk.Term.Lam{a, b} : Bk.Term}, h)
-    case Bk.Term.App{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.App{a, b, c}, e, d) == Bk.Term.App{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Sig{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Sig{a, b, c}, e, d) == Bk.Term.Sig{a, b, c} : Bk.Term}, h)
-    case Bk.Term.Prj{+a}:
-      K.ff({El.Term.subst(Bk.Term.Prj{a}, e, d) == Bk.Term.Prj{a} : Bk.Term}, h)
-    case Bk.Term.Enu{+a}:
-      K.ff({El.Term.subst(Bk.Term.Enu{a}, e, d) == Bk.Term.Enu{a} : Bk.Term}, h)
-    case Bk.Term.Mat{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Mat{a, b, c}, e, d) == Bk.Term.Mat{a, b, c} : Bk.Term}, h)
+    case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Var{_}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
     case Bk.Term.Efq{}:
-      K.ff({El.Term.subst(Bk.Term.Efq{}, e, d) == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Eql{a, b, c}, e, d) == Bk.Term.Eql{a, b, c} : Bk.Term}, h)
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
     case Bk.Term.Rfl{}:
-      K.ff({El.Term.subst(Bk.Term.Rfl{}, e, d) == Bk.Term.Rfl{} : Bk.Term}, h)
-    case Bk.Term.Rwt{+a, +b, +c}:
-      K.ff({El.Term.subst(Bk.Term.Rwt{a, b, c}, e, d) == Bk.Term.Rwt{a, b, c} : Bk.Term}, h)
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
+    case Bk.Term.Rwt{+a, _, _}:
+      K.ff({El.Term.subst(t, e, d) == t : Bk.Term}, h)
 
 # a plain term in the body of a let
 def up(t: Bk.Term) -> Bk.Term:
@@ -169,12 +169,12 @@ def shl_out(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Pr
   E.Cl<ds, n, [live(Sp.T.nat(m)), live(Sp.T.bool(c)), live(Sp.T.word(m, w))], out(m, Word.shl.out(m, c, w))>:
   match i m w:
     case G.I1.mk{+j, +hb, _} 0n WNil{}:
-      E.cl(ds, n, [live(Sp.T.nat(0n)), live(Sp.T.bool(c)), live(Sp.T.word(0n, WNil{}))], out(0n, (c, WNil{})), G.tm(Pm.Prim.word_shl_out{}, [n, j]), pair(Wd.bit(c), Wd.w(0n, WNil{})), hb, {==}, (P.bool(c), {==}), {==})
+      E.cl(ds, n, [live(Sp.T.nat(0n)), live(Sp.T.bool(c)), live(Sp.T.word(0n, w))], out(0n, (c, w)), G.tm(Pm.Prim.word_shl_out{}, [n, j]), pair(Wd.bit(c), Wd.w(0n, w)), hb, {==}, (P.bool(c), {==}), {==})
     case G.I1.mk{+j, +hb, +g} 1n++p WCon{+b, +t}:
       +r = {out(p, Word.shl.out(p, b, t)) : Bk.Term}
       +x = {E.f3(n, Wd.n1(p), Wd.bit(b), Wd.w(p, t), r) : E.X}
       +s = {out(1n+p, Word.shl.out.con(p, c, Word.shl.out(p, b, t))) : Bk.Term}
-      E.cl(ds, n, [live(Sp.T.nat(1n+p)), live(Sp.T.bool(c)), live(Sp.T.word(1n+p, WCon{b, t}))], s, G.tm(Pm.Prim.word_shl_out{}, [n, j]),
+      E.cl(ds, n, [live(Sp.T.nat(1n+p)), live(Sp.T.bool(c)), live(Sp.T.word(1n+p, w))], s, G.tm(Pm.Prim.word_shl_out{}, [n, j]),
         E.X.f{j, E.X.dead{Sp.T.nat(p), arg(Wd.bit(c), arg(x, E.X.nil{}))}, s}, hb, {==},
         ((({==}, P.bool(c)), (({==}, E.ok3(ds, n, Wd.n1(p), Wd.bit(b), Wd.w(p, t), r, P.nat(p), P.bool(b), P.word(p, t), shl_out(ds, n, i, p, b, t))), Unit{})),
           shl_out_con(ds, j, G.i0(ds, j, Pm.Prim.word_shl_out_con{}, g, {==}), p, c, Word.shl.out(p, b, t))), {==})
@@ -186,12 +186,12 @@ def go_fin(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Pri
   E.Cl<ds, n, [dead(Sp.T.nat(p)), live(Sp.T.word(p, q)), live(Sp.T.u32(s)), live(Sp.T.u32(b)), live(Sp.T.bool(g))], qr(1n+p, U32.divmod.go.fin(p, q, s, b, g))>:
   match i g:
     case G.I1.mk{+j, +hb, +h} True{}:
-      E.cl(ds, n, [dead(Sp.T.nat(p)), live(Sp.T.word(p, q)), live(Sp.T.u32(s)), live(Sp.T.u32(b)), live(Sp.T.bool(True{}))], qr(1n+p, (WCon{True{}, q}, U32.sub(s, b))), G.tm(Pm.Prim.u32_divmod_go_fin{}, [n, j]),
-        pair(Wd.wcon(Wd.bit(True{}), Wd.w(p, q)), E.f2(j, U.u(s), U.u(b), Sp.T.u32(U32.sub(s, b)))), hb, {==},
+      E.cl(ds, n, [dead(Sp.T.nat(p)), live(Sp.T.word(p, q)), live(Sp.T.u32(s)), live(Sp.T.u32(b)), live(Sp.T.bool(g))], qr(1n+p, (WCon{g, q}, U32.sub(s, b))), G.tm(Pm.Prim.u32_divmod_go_fin{}, [n, j]),
+        pair(Wd.wcon(Wd.bit(g), Wd.w(p, q)), E.f2(j, U.u(s), U.u(b), Sp.T.u32(U32.sub(s, b)))), hb, {==},
         (({==}, P.word(p, q)), E.ok2(ds, j, U.u(s), U.u(b), Sp.T.u32(U32.sub(s, b)), P.u32(s), P.u32(b), U.sub(ds, j, G.i1(ds, j, Pm.Prim.u32_sub{}, Pm.Prim.word_sub{}, h, {==}), s, b))), {==})
     case G.I1.mk{+j, +hb, _} False{}:
-      E.cl(ds, n, [dead(Sp.T.nat(p)), live(Sp.T.word(p, q)), live(Sp.T.u32(s)), live(Sp.T.u32(b)), live(Sp.T.bool(False{}))], qr(1n+p, (WCon{False{}, q}, s)), G.tm(Pm.Prim.u32_divmod_go_fin{}, [n, j]),
-        pair(Wd.wcon(Wd.bit(False{}), Wd.w(p, q)), U.u(s)), hb, {==}, (({==}, P.word(p, q)), P.u32(s)), {==})
+      E.cl(ds, n, [dead(Sp.T.nat(p)), live(Sp.T.word(p, q)), live(Sp.T.u32(s)), live(Sp.T.u32(b)), live(Sp.T.bool(g))], qr(1n+p, (WCon{g, q}, s)), G.tm(Pm.Prim.u32_divmod_go_fin{}, [n, j]),
+        pair(Wd.wcon(Wd.bit(g), Wd.w(p, q)), U.u(s)), hb, {==}, (({==}, P.word(p, q)), P.u32(s)), {==})
 
 # the call of U32.divmod.go.fin in U32.divmod.go.shl, on terms
 def tm.fin(j: List<&2, Word(8n)>, k: List<&2, Word(8n)>, l: List<&2, Word(8n)>, p: Bk.Term, q: Bk.Term, s: Bk.Term, b: Bk.Term, t: Bk.Term, s2: Bk.Term, b2: Bk.Term) -> Bk.Term:
@@ -249,13 +249,13 @@ def go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Prim.u3
   E.Cl<ds, n, [live(Sp.T.nat(m)), live(Sp.T.word(m, a)), live(Sp.T.u32(b))], qr(m, U32.divmod.go(m, a, b))>:
   match i m a:
     case G.I2.mk{+j, +k, +hb, +gl, _} 0n WNil{}:
-      E.cl(ds, n, [live(Sp.T.nat(0n)), live(Sp.T.word(0n, WNil{})), live(Sp.T.u32(b))], qr(0n, (WNil{}, 0)), G.tm(Pm.Prim.u32_divmod_go{}, [n, j, k]), pair(Wd.w(0n, WNil{}), E.X.f{j, E.X.nil{}, Sp.T.u32(0)}), hb, {==},
+      E.cl(ds, n, [live(Sp.T.nat(0n)), live(Sp.T.word(0n, a)), live(Sp.T.u32(b))], qr(0n, (a, 0)), G.tm(Pm.Prim.u32_divmod_go{}, [n, j, k]), pair(Wd.w(0n, a), E.X.f{j, E.X.nil{}, Sp.T.u32(0)}), hb, {==},
         ({==}, (Unit{}, U.lit0(ds, j, G.i0(ds, j, Pm.Prim.u32_lit0{}, gl, {==})))), {==})
     case G.I2.mk{+j, +k, +hb, _, +gr} 1n++p WCon{+c, +h}:
       +r = {qr(p, U32.divmod.go(p, h, b)) : Bk.Term}
       +z = {qr(1n+p, U32.divmod.go.rec(p, c, b, U32.divmod.go(p, h, b))) : Bk.Term}
       +x = {E.X.f{n, arg(Wd.n1(p), arg(Wd.w(p, h), arg2(U.u(b), E.X.nil{}))), r} : E.X}
-      E.cl(ds, n, [live(Sp.T.nat(1n+p)), live(Sp.T.word(1n+p, WCon{c, h})), live(Sp.T.u32(b))], z, G.tm(Pm.Prim.u32_divmod_go{}, [n, j, k]),
+      E.cl(ds, n, [live(Sp.T.nat(1n+p)), live(Sp.T.word(1n+p, a)), live(Sp.T.u32(b))], z, G.tm(Pm.Prim.u32_divmod_go{}, [n, j, k]),
         E.X.f{k, E.X.dead{Sp.T.nat(p), arg(Wd.bit(c), arg2(U.u(b), arg(x, E.X.nil{})))}, z}, hb, {==},
         ((({==}, P.bool(c)), (({==}, P.u32(b)), (({==}, ((({==}, P.nat(p)), (({==}, P.word(p, h)), (({==}, P.u32(b)), Unit{}))), go(ds, n, i, p, h, b))), Unit{}))),
           go_rec(ds, k, G.i2(ds, k, Pm.Prim.u32_divmod_go_rec{}, Pm.Prim.u32_divmod_go_shl{}, Pm.Prim.word_shl_out{}, gr, {==}), p, c, b, U32.divmod.go(p, h, b))), {==})
@@ -280,23 +280,23 @@ def div_if(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I3<ds, n, Pm.Prim
   E.Cl<ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(z))], Sp.T.u32(U32.div.if(a, b, z))>:
   match i z:
     case G.I3.mk{+j, +k, +l, +hb, +gl, _, _} True{}:
-      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(True{}))], Sp.T.u32(0), G.tm(Pm.Prim.u32_div_if{}, [n, j, k, l]), E.X.f{j, E.X.nil{}, Sp.T.u32(0)}, hb, {==},
+      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(z))], Sp.T.u32(0), G.tm(Pm.Prim.u32_div_if{}, [n, j, k, l]), E.X.f{j, E.X.nil{}, Sp.T.u32(0)}, hb, {==},
         (Unit{}, U.lit0(ds, j, G.i0(ds, j, Pm.Prim.u32_lit0{}, gl, {==}))), {==})
     case G.I3.mk{+j, +k, +l, +hb, _, +gf, +gg} False{}:
       +r = {qr(32n, U32.divmod.go(32n, a, b)) : Bk.Term}
       +s = {Sp.T.u32(U32.div.fin(U32.divmod.go(32n, a, b))) : Bk.Term}
-      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(False{}))], s, G.tm(Pm.Prim.u32_div_if{}, [n, j, k, l]), E.f1(k, go32(l, a, b, r), s), hb, {==},
+      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(z))], s, G.tm(Pm.Prim.u32_div_if{}, [n, j, k, l]), E.f1(k, go32(l, a, b, r), s), hb, {==},
         E.ok1(ds, k, go32(l, a, b, r), s, go32.ok(ds, l, gg, a, b), div_fin(ds, k, G.i0(ds, k, Pm.Prim.u32_div_fin{}, gf, {==}), U32.divmod.go(32n, a, b))), {==})
 
 def div(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_div{}, Pm.Prim.u32_div_if{}, Pm.Prim.u32_is_zero{}>, a: U32, b: U32) -> E.Cl<ds, n, U.u2(a, b), Sp.T.u32(U32.div(a, b))>:
   match i a b:
     case G.I2.mk{+j, +k, +hb, +gi, +gz} U32{+x} U32{+y}:
       +u = {E.X.c1{Pm.Name.u32(), Wd.w(32n, y)} : E.X}
-      +z = U32.is_zero(U32{y})
-      +r = {Sp.T.u32(U32.div.if(x, U32{y}, z)) : Bk.Term}
-      E.cl(ds, n, U.u2(U32{x}, U32{y}), r, G.tm(Pm.Prim.u32_div{}, [n, j, k]), E.f3(j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r), hb, {==},
-        E.ok3(ds, j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r, P.word(32n, x), P.word(32n, y), E.ok1(ds, k, u, Sp.T.bool(z), P.word(32n, y), U.is_zero(ds, k, G.i2(ds, k, Pm.Prim.u32_is_zero{}, Pm.Prim.u32_is_eq{}, Pm.Prim.u32_lit0{}, gz, {==}), U32{y})),
-          div_if(ds, j, G.i3(ds, j, Pm.Prim.u32_div_if{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_div_fin{}, Pm.Prim.u32_divmod_go{}, gi, {==}), x, U32{y}, z)), {==})
+      +z = U32.is_zero(b)
+      +r = {Sp.T.u32(U32.div.if(x, b, z)) : Bk.Term}
+      E.cl(ds, n, U.u2(a, b), r, G.tm(Pm.Prim.u32_div{}, [n, j, k]), E.f3(j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r), hb, {==},
+        E.ok3(ds, j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r, P.word(32n, x), P.word(32n, y), E.ok1(ds, k, u, Sp.T.bool(z), P.word(32n, y), U.is_zero(ds, k, G.i2(ds, k, Pm.Prim.u32_is_zero{}, Pm.Prim.u32_is_eq{}, Pm.Prim.u32_lit0{}, gz, {==}), b)),
+          div_if(ds, j, G.i3(ds, j, Pm.Prim.u32_div_if{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_div_fin{}, Pm.Prim.u32_divmod_go{}, gi, {==}), x, b, z)), {==})
 
 # U32.mod
 # -------
@@ -311,22 +311,22 @@ def mod_if(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim
   E.Cl<ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(z))], Sp.T.u32(U32.mod.if(a, b, z))>:
   match i z:
     case G.I2.mk{+j, +k, +hb, _, _} True{}:
-      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(True{}))], Sp.T.u32(U32{a}), G.tm(Pm.Prim.u32_mod_if{}, [n, j, k]), E.X.c1{Pm.Name.u32(), Wd.w(32n, a)}, hb, {==}, P.word(32n, a), {==})
+      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(z))], Sp.T.u32(U32{a}), G.tm(Pm.Prim.u32_mod_if{}, [n, j, k]), E.X.c1{Pm.Name.u32(), Wd.w(32n, a)}, hb, {==}, P.word(32n, a), {==})
     case G.I2.mk{+j, +k, +hb, +gf, +gg} False{}:
       +r = {qr(32n, U32.divmod.go(32n, a, b)) : Bk.Term}
       +s = {Sp.T.u32(U32.mod.fin(U32.divmod.go(32n, a, b))) : Bk.Term}
-      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(False{}))], s, G.tm(Pm.Prim.u32_mod_if{}, [n, j, k]), E.f1(j, go32(k, a, b, r), s), hb, {==},
+      E.cl(ds, n, [live(Sp.T.word(32n, a)), live(Sp.T.u32(b)), live(Sp.T.bool(z))], s, G.tm(Pm.Prim.u32_mod_if{}, [n, j, k]), E.f1(j, go32(k, a, b, r), s), hb, {==},
         E.ok1(ds, j, go32(k, a, b, r), s, go32.ok(ds, k, gg, a, b), mod_fin(ds, j, G.i0(ds, j, Pm.Prim.u32_mod_fin{}, gf, {==}), U32.divmod.go(32n, a, b))), {==})
 
 def mod(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_mod{}, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_is_zero{}>, a: U32, b: U32) -> E.Cl<ds, n, U.u2(a, b), Sp.T.u32(U32.mod(a, b))>:
   match i a b:
     case G.I2.mk{+j, +k, +hb, +gi, +gz} U32{+x} U32{+y}:
       +u = {E.X.c1{Pm.Name.u32(), Wd.w(32n, y)} : E.X}
-      +z = U32.is_zero(U32{y})
-      +r = {Sp.T.u32(U32.mod.if(x, U32{y}, z)) : Bk.Term}
-      E.cl(ds, n, U.u2(U32{x}, U32{y}), r, G.tm(Pm.Prim.u32_mod{}, [n, j, k]), E.f3(j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r), hb, {==},
-        E.ok3(ds, j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r, P.word(32n, x), P.word(32n, y), E.ok1(ds, k, u, Sp.T.bool(z), P.word(32n, y), U.is_zero(ds, k, G.i2(ds, k, Pm.Prim.u32_is_zero{}, Pm.Prim.u32_is_eq{}, Pm.Prim.u32_lit0{}, gz, {==}), U32{y})),
-          mod_if(ds, j, G.i2(ds, j, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_mod_fin{}, Pm.Prim.u32_divmod_go{}, gi, {==}), x, U32{y}, z)), {==})
+      +z = U32.is_zero(b)
+      +r = {Sp.T.u32(U32.mod.if(x, b, z)) : Bk.Term}
+      E.cl(ds, n, U.u2(a, b), r, G.tm(Pm.Prim.u32_mod{}, [n, j, k]), E.f3(j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r), hb, {==},
+        E.ok3(ds, j, Wd.w(32n, x), u, E.f1(k, u, Sp.T.bool(z)), r, P.word(32n, x), P.word(32n, y), E.ok1(ds, k, u, Sp.T.bool(z), P.word(32n, y), U.is_zero(ds, k, G.i2(ds, k, Pm.Prim.u32_is_zero{}, Pm.Prim.u32_is_eq{}, Pm.Prim.u32_lit0{}, gz, {==}), b)),
+          mod_if(ds, j, G.i2(ds, j, Pm.Prim.u32_mod_if{}, Pm.Prim.u32_mod_fin{}, Pm.Prim.u32_divmod_go{}, gi, {==}), x, b, z)), {==})
 
 # Nat.divmod
 # ----------
@@ -381,9 +381,9 @@ def fin32(r: Word(32n) & U32) -> {qr(32n, r) == Sp.T.both(Sp.T.word(32n, Sp.Bits
 def parts32(+v: Word(32n), b: U32, h0: {U32.is_zero(b) == False{} : Bool}) -> {qr(32n, U32.divmod.go(32n, v, b)) == Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))) : Bk.Term}:
   match b:
     case U32{+w}:
-      %Equal.sym(Bool, U32.is_zero(U32{w}), False{}, h0) :
-        {qr(32n, U32.divmod.go(32n, v, U32{w})) == Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div.if(v, U32{w}, _))), Sp.T.u32(U32.mod.if(v, U32{w}, _))) : Bk.Term}
-      fin32(U32.divmod.go(32n, v, U32{w}))
+      %Equal.sym(Bool, U32.is_zero(b), False{}, h0) :
+        {qr(32n, U32.divmod.go(32n, v, b)) == Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div.if(v, b, _))), Sp.T.u32(U32.mod.if(v, b, _))) : Bk.Term}
+      fin32(U32.divmod.go(32n, v, b))
 
 def go2(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}>, +v: Word(32n), +b: U32, h0: {U32.is_zero(b) == False{} : Bool}) ->
   E.Cl<ds, n, [live(Sp.T.nat(32n)), live(Sp.T.word(32n, v)), live(Sp.T.u32(b))], Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b)))>:

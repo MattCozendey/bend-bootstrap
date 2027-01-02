@@ -47,7 +47,7 @@ def set_kept(+ones: Ones(), +j: Name(), +k: Name(), +v: Maybe<&2, O.One>, hv: Is
 
 def read_one(m: Maybe<&2, O.One>, -shown: Names(), h: Is(O.One.stands(m))) -> Is(O.One.stands(Some{O.One.read(m, shown)})):
   match m:
-    case Some{O.One{_, _, st}}:
+    case Some{O.One{_, _, _}}:
       h
     case Some{O.One.kept{}}:
       {==}
@@ -114,8 +114,8 @@ def told_kept(y: V.Told, +ks: Names(), +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones
 
 def try_kept(n: Nat, ks: Names(), +sealed: Bool, +real: Nm.Trie<Bool>, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.try(n, ks, sealed, real, x, ones), k)):
   match n ks:
-    case 1n+m Con{j, rest}:
-      +ks : Names() = Con{j, rest}
+    case 1n+m Con{_, _}:
+      +ks : Names() = ks
       +y = V.Small.told(Q.Small.names(ks, real, x), ks, real, x)
       +miss = V.Told.miss(y, sealed, real, x)
       try_kept(m, V.Miss.ks(miss), sealed, V.Miss.real(miss), x, V.Ones.told(y, ks, real, x, ones), k, told_kept(y, ks, real, x, ones, k, h))
@@ -130,8 +130,8 @@ def group_kept(+ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ones: Ones(), +k: Nam
 
 def small_kept(n: Nat, ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ones: Ones(), +k: Name(), h: Is(O.Ones.has(ones, k))) -> Is(O.Ones.has(V.Ones.small(n, ks, sealed, x, ones), k)):
   match n ks:
-    case 1n+m Con{j, rest}:
-      +ks : Names() = Con{j, rest}
+    case 1n+m Con{_, _}:
+      +ks : Names() = ks
       small_kept(m, V.Names.after(V.GROUP(), ks), sealed, x, V.Ones.group(V.Names.first(V.GROUP(), ks), sealed, x, ones), k, group_kept(V.Names.first(V.GROUP(), ks), sealed, x, ones, k, h))
     case 0n _:
       h
@@ -153,7 +153,7 @@ def or_kept(a: Bool, b: Bool, -c: Bool, f: Is(b) -> Is(c), h: Is(Bool.or(a, b)))
     case False{} True{}:
       f({==})
     case False{} False{}:
-      K.ff(Is(Bool.or(False{}, c)), h)
+      K.ff(Is(Bool.or(a, c)), h)
 
 def known_read(ks: Names(), +ps: List<&2, V.Part>, +xs: List<&2, V.Shown>, +ones: Ones(), +h: Is(V.Known.all(ks, ps, ones))) -> Is(V.Known.all(ks, ps, V.Ones.read(xs, ones))):
   match ks:
@@ -180,7 +180,7 @@ def known_part(ks: Names(), +ps: List<&2, V.Part>, +ds: List<&2, Bk.Def>, +seale
 def In.parts(ks: Names(), +ps: List<&2, V.Part>) -> Names():
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+k, rest}:
       V.Names.known.if(V.Parts.has(ps, k), k, In.parts(rest, ps))
 
@@ -210,7 +210,7 @@ def or_kept2(a: Bool, -b: Bool, h: Is(a)) -> Is(Bool.or(a, b)):
     case True{}:
       {==}
     case False{}:
-      K.ff(Is(Bool.or(False{}, b)), h)
+      K.ff(Is(Bool.or(a, b)), h)
 
 def grow_if(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +qs: List<&2, V.Part>, +os: Ones(), +eb: {V.Parts.has(ps, k) == b : Bool},
   +h: Is(Bool.or(b, O.Ones.has(os, k))), +g: Is(V.Parts.all(V.Names.known.if(b, k, In.parts(rest, ps)), qs)),

@@ -100,7 +100,7 @@ def if.facts(z: Bool, +t: Sl.Walk, +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +all
 def at.facts(m: Bl(), +p: Fs.Prog, +ok: En.Ok(p), +h: Nt.Home, +all: Rn.Bs(), +home: Js.In(p, h, all), +f: Nt.Fn, +q: {Sl.Block.at(all, f, h) == m : Bl()}) -> Facts(Sl.Walk.at(m, h, all), p, h, f):
   match m:
     case Some{Fl.Block{+g, +w, +n, +c}}:
-      +r = {Js.a_block_of_a_home_is_there(p, ok, h, all, home, f, Fl.Block{g, w, n, c}, q) : {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{g, w, n, c}} : Bl()}}
+      +r = {Js.a_block_of_a_home_is_there(p, ok, h, all, home, f, Fl.Block{g, w, n, c}, q) : {Fl.Block.find(Js.Raw(p), f) == m : Bl()}}
       +t = Sl.Walk.guess(n, Sl.Code.frames(Sl.Walk.depth(), c, Nil{}), all)
       %Sam.fn.eq(g, f, En.name.of(Js.Raw(p), f, Fl.Block{g, w, n, c}, r)) : Facts(Sl.Walk.if(Sl.Walk.is(t, h, all, Fl.Block{g, w, n, c}), t), p, h, _)
       if.facts(Sl.Walk.is(t, h, all, Fl.Block{g, w, n, c}), t, p, ok, h, all, home, g, w, n, c, En.its.name(Js.Raw(p), f, g, w, n, c, r), {==})

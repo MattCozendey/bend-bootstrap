@@ -109,17 +109,17 @@ def Quan.join(a: Quan, b: Quan) -> Quan:
     case Q0{} q:
       q
     case Q2{} _:
-      Q2{}
+      a
     case Q1{} Q2{}:
-      Q2{}
+      b
     case Q1{} _:
-      Q1{}
+      a
 
 # the demand of what a binder of q takes, where the demand is d
 def Quan.dem(q: Quan, d: Quan) -> Quan:
   match q:
     case Q0{}:
-      Q0{}
+      q
     case _:
       d
 
@@ -238,11 +238,11 @@ def Env.sus(+e: Term, t: Term) -> Term:
     case _ Nam{_, _, _, True{}, _}:
       Var{Var.none}
     case Bnd{+j, v, +r} Var{+i}:
-      Bool.pick(Unit -> Term, U32.is_eq(i, j), u => v, u => Env.sus(r, Var{i}))(Unit{})
+      Bool.pick(Unit -> Term, U32.is_eq(i, j), u => v, u => Env.sus(r, t))(Unit{})
     case Bnd{+j, v, +r} Nam{_, +i, True{}, _, _}:
       Bool.pick(Unit -> Term, U32.is_eq(i, j), u => v, u => Env.sus(r, Var{i}))(Unit{})
     case Cmp{+f, +d} Var{+i}:
-      Bool.pick(Unit -> Term, Env.has(d, i), u => Env.sus(f, Env.sus(d, Var{i})), u => Env.sus(f, Var{i}))(Unit{})
+      Bool.pick(Unit -> Term, Env.has(d, i), u => Env.sus(f, Env.sus(d, t)), u => Env.sus(f, t))(Unit{})
     case Cmp{+f, +d} Nam{_, +i, True{}, _, _}:
       Bool.pick(Unit -> Term, Env.has(d, i), u => Env.sus(f, Env.sus(d, Var{i})), u => Env.sus(f, Var{i}))(Unit{})
     case e Nul{}:
@@ -251,12 +251,12 @@ def Env.sus(+e: Term, t: Term) -> Term:
       Bnd{i, Env.sus(e, v), Env.sus(e, r)}
     case e Lvr{i, v}:
       Lvr{i, Env.sus(e, v)}
-    case e Cmp{g, c}:
-      Cmp{e, Cmp{g, c}}
+    case e Cmp{_, _}:
+      Cmp{e, t}
     case e Sus{d, u}:
       Sus{Env.sus(e, d), u}
-    case _ Var{i}:
-      Var{i}
+    case _ Var{_}:
+      t
     case e Arg{x, r}:
       Arg{Env.sus(e, x), Env.sus(e, r)}
     case e Bind{q, i, v, r}:
@@ -267,28 +267,28 @@ def Env.sus(+e: Term, t: Term) -> Term:
       Var{i}
     case e Nam{_, i, False{}, _, _}:
       Ref{i}
-    case e Pva{i, q}:
-      Pva{i, q}
+    case e Pva{_, _}:
+      t
     case e End{}:
-      End{}
-    case e Ref{k}:
-      Ref{k}
+      t
+    case e Ref{_}:
+      t
     case e Qnt{}:
-      Qnt{}
-    case e Qan{q}:
-      Qan{q}
-    case e Num{v}:
-      Num{v}
-    case e Wrd{k, v}:
-      Wrd{k, v}
-    case e Str{cs}:
-      Str{cs}
+      t
+    case e Qan{_}:
+      t
+    case e Num{_}:
+      t
+    case e Wrd{_, _}:
+      t
+    case e Str{_}:
+      t
     case e Efq{}:
-      Efq{}
+      t
     case e Rfl{}:
-      Rfl{}
+      t
     case e Hol{}:
-      Hol{}
+      t
     case e t:
       Sus{e, t}
 
@@ -420,9 +420,9 @@ def Tab.set.go(-V: Data, n: Nat, t: Tab<V>, +k: U32, +x: Maybe<&2, V>) -> Tab<V>
       +j = U32.sub(k, 1)
       +q = p
       Tab.set.if(V, U32.is_zero(k), U32.is_eq(U32.and(j, 1), 1),
-        u => Bin{x, Tip{}, Tip{}},
-        u => Bin{None{}, Tab.set.go(V, q, Tip{}, U32.shr(j), x), Tip{}},
-        u => Bin{None{}, Tip{}, Tab.set.go(V, q, Tip{}, U32.shr(j), x)})
+        u => Bin{x, t, t},
+        u => Bin{None{}, Tab.set.go(V, q, t, U32.shr(j), x), t},
+        u => Bin{None{}, t, Tab.set.go(V, q, t, U32.shr(j), x)})
     case 1n+p Bin{+v, +l, +r}:
       +j = U32.sub(k, 1)
       +q = p
@@ -509,7 +509,7 @@ def Con.tight(c: Con) -> Con:
 def Cons.tight(cs: List<&2, Con>) -> List<&2, Con>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{c, r}:
       Con{Con.tight(c), Cons.tight(r)}
 

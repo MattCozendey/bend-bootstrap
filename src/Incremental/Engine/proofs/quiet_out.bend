@@ -199,7 +199,7 @@ def homes.in(m: En.Moves, +r: Homes(), +s: Nt.Side, +k: Name(), e: T(Bool.or(Has
       +h = {Nt.Home.def{s, k} : Nt.Home}
       +js = List.append(&2, Nt.Home, hs, r)
       Pl.once.has(En.Names.homes(En.Picked.names(ks), js), h, {==}, Pl.names.homes(En.Picked.names(ks), js, s, k,
-        or.case(Has(En.Moves{ks, hs}, s, k), En.Homes.are_in(r, h), T(Bool.or(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(js, h))), e,
+        or.case(Has(m, s, k), En.Homes.are_in(r, h), T(Bool.or(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(js, h))), e,
           a => or.case(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(hs, h), T(Bool.or(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(js, h))), a,
             x => St.or.l(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(js, h), x),
             y => St.or.r(En.Names.has(En.Picked.names(ks), k), En.Homes.are_in(js, h), in.l(hs, r, h, y))),
@@ -235,8 +235,8 @@ def none.of(-A: Data, m: Maybe<&2, A>, h: {Maybe.is_some(&2, A, m) == False{} : 
   match m:
     case None{}:
       {==}
-    case Some{+x}:
-      K.ft({Some{x} == None{} : Maybe<&2, A>}, h)
+    case Some{_}:
+      K.ft({m == None{} : Maybe<&2, A>}, h)
 
 # a home that is there and is not there
 def clash(-hs: Homes(), -h: Nt.Home, a: T(En.Homes.are_in(hs, h)), n: {En.Homes.are_in(hs, h) == False{} : Bool}) -> {True{} == False{} : Bool}:

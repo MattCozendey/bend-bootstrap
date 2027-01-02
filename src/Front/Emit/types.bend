@@ -24,9 +24,9 @@ def Hex.value(+c: U32, +n: U32) -> U32:
 def Bytes.of_tt(k: X.Bytes, at: Maybe<&2, U32>) -> X.Bytes:
   match k at:
     case Nil{} _:
-      Nil{}
+      k
     case Con{+b, +r} None{}:
-      Bool.pick(Unit -> X.Bytes, U32.is_eq(Sd.Byte.to_u32(b), 95), u => Bytes.of_tt(r, Some{0}), u => Con{b, Bytes.of_tt(r, None{})})(Unit{})
+      Bool.pick(Unit -> X.Bytes, U32.is_eq(Sd.Byte.to_u32(b), 95), u => Bytes.of_tt(r, Some{0}), u => Con{b, Bytes.of_tt(r, at)})(Unit{})
     case Con{b, +r} Some{+n}:
       +c = Sd.Byte.to_u32(b)
       Bool.pick(Unit -> X.Bytes, U32.is_eq(c, 95), u => Con{Sd.Byte.from_u32(Bool.pick(U32, U32.is_zero(n), 95, n)), Bytes.of_tt(r, None{})},
@@ -43,7 +43,7 @@ def Level.of(m: Maybe<&2, Sc.Known>) -> Maybe<&2, U32>:
     case Some{Sc.Known{o, _, _, _}}:
       Kr.Ker.level(o)
     case None{}:
-      None{}
+      m
 
 def Level.is(m: Maybe<&2, U32>, l: U32) -> Bool:
   match m:
@@ -64,8 +64,8 @@ def Scope.var(n: Nat, +l: U32, +s: Sc.Scope) -> Maybe<&2, U32>:
 # the variable at the level l: one that vs has, or one of s
 def Level.var(m: Maybe<&2, U32>, l: U32, +s: Sc.Scope) -> Maybe<&2, U32>:
   match m:
-    case Some{i}:
-      Some{i}
+    case Some{_}:
+      m
     case None{}:
       Scope.var(U32.to_nat(Sc.Scope.d(s)), l, s)
 
@@ -140,36 +140,36 @@ def Term.of(n: Nat, fields: Bool, o: Kr.Ker, xs: T.Term, +vs: T.Tab<U32>, +d: U3
       S.C.bind(Maybe<&2, Q.Own>, T.Term, S.C.owned(k), o => Own.apply(o, xs))
     case 1n++p False{} Kr.Ker.app{_, f, x}:
       do S.C<T.Term>:
-        a : T.Term <- Term.of(p, False{}, x, T.End{}, vs, d, s)
-        Term.of(p, False{}, f, T.Arg{a, xs}, vs, d, s)
+        a : T.Term <- Term.of(p, fields, x, T.End{}, vs, d, s)
+        Term.of(p, fields, f, T.Arg{a, xs}, vs, d, s)
     case 1n++p False{} Kr.Ker.ann{x, A}:
       do S.C<T.Term>:
-        a : T.Term <- Term.of(p, False{}, x, T.End{}, vs, d, s)
-        b : T.Term <- Term.of(p, False{}, A, T.End{}, vs, d, s)
+        a : T.Term <- Term.of(p, fields, x, T.End{}, vs, d, s)
+        b : T.Term <- Term.of(p, fields, A, T.End{}, vs, d, s)
         return T.Term.apps(xs, T.Ann{a, b})
     case 1n+p False{} Kr.Ker.typ{q}:
-      S.C.bind(T.Term, T.Term, Term.of(p, False{}, q, T.End{}, vs, d, s), g => S.C.pure(T.Term, T.Typ{g}))
+      S.C.bind(T.Term, T.Term, Term.of(p, fields, q, T.End{}, vs, d, s), g => S.C.pure(T.Term, T.Typ{g}))
     case 1n++p False{} Kr.Ker.min{a, b}:
       do S.C<T.Term>:
-        x : T.Term <- Term.of(p, False{}, a, T.End{}, vs, d, s)
-        y : T.Term <- Term.of(p, False{}, b, T.End{}, vs, d, s)
+        x : T.Term <- Term.of(p, fields, a, T.End{}, vs, d, s)
+        y : T.Term <- Term.of(p, fields, b, T.End{}, vs, d, s)
         return T.Min{x, y}
     case 1n++p False{} Kr.Ker.all{q, +l, A, B}:
       do S.C<T.Term>:
-        X : T.Term <- Term.of(p, False{}, A, T.End{}, vs, d, s)
-        Y : T.Term <- Term.of(p, False{}, B, T.End{}, T.Tab.put(U32, vs, l, d), U32.add(d, 1), s)
+        X : T.Term <- Term.of(p, fields, A, T.End{}, vs, d, s)
+        Y : T.Term <- Term.of(p, fields, B, T.End{}, T.Tab.put(U32, vs, l, d), U32.add(d, 1), s)
         return T.All{q, d, X, T.Nul{}, Y}
     case 1n+p False{} Kr.Ker.lam{q, l, f}:
-      S.C.bind(T.Term, T.Term, Term.of(p, False{}, f, T.End{}, T.Tab.put(U32, vs, l, d), U32.add(d, 1), s), g => S.C.pure(T.Term, T.Term.apps(xs, T.Lam{q, d, T.Nul{}, g})))
+      S.C.bind(T.Term, T.Term, Term.of(p, fields, f, T.End{}, T.Tab.put(U32, vs, l, d), U32.add(d, 1), s), g => S.C.pure(T.Term, T.Term.apps(xs, T.Lam{q, d, T.Nul{}, g})))
     case 1n+_ False{} Kr.Ker.lab{k}:
       Lab.term(k)
     case 1n+_ False{} Kr.Ker.enu{Con{+k, Con{_, Con{_, Nil{}}}}}:
       S.C.if(T.Term, U32.is_eq(k, X.K.q0), u => S.C.pure(T.Term, T.Qnt{}), u => out)
     case 1n++p False{} Kr.Ker.eql{a, b, A}:
       do S.C<T.Term>:
-        x : T.Term <- Term.of(p, False{}, a, T.End{}, vs, d, s)
-        y : T.Term <- Term.of(p, False{}, b, T.End{}, vs, d, s)
-        X : T.Term <- Term.of(p, False{}, A, T.End{}, vs, d, s)
+        x : T.Term <- Term.of(p, fields, a, T.End{}, vs, d, s)
+        y : T.Term <- Term.of(p, fields, b, T.End{}, vs, d, s)
+        X : T.Term <- Term.of(p, fields, A, T.End{}, vs, d, s)
         return T.Eql{x, y, X}
     case 1n+_ False{} Kr.Ker.rfl{}:
       S.C.pure(T.Term, T.Rfl{})
@@ -197,10 +197,10 @@ def C.ask(h: Q.Hd, xs: List<&2, Kr.Ker.Arg>, +s: Sc.Scope) -> S.C(Maybe<&2, T.Te
 # what is known of the variable at the level l: the last one of the first n of s that has a type, or a value
 def Known.or(hit: Bool, m: Maybe<&2, Sc.Known>, rest: Unit -> Maybe<&2, Sc.Known>) -> Maybe<&2, Sc.Known>:
   match hit m:
-    case True{} Some{Sc.Known{o, Some{A}, v, w}}:
-      Some{Sc.Known{o, Some{A}, v, w}}
-    case True{} Some{Sc.Known{o, None{}, v, Some{w}}}:
-      Some{Sc.Known{o, None{}, v, Some{w}}}
+    case True{} Some{Sc.Known{_, Some{A}, _, _}}:
+      m
+    case True{} Some{Sc.Known{_, None{}, _, Some{_}}}:
+      m
     case _ _:
       rest(Unit{})
 

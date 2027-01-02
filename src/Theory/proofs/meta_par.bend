@@ -43,7 +43,7 @@ def Got.of(-u: Bk.Term, m: Maybe<Bk.Def>, -n: List<&2, Word(8n)>, -T: Bk.Term, -
     case None{}:
       Empty.absurd(Got<u>, (%e : Got.none(_); Unit{} : Empty))
     case Some{+d}:
-      Got{Got.body(Some{d}), Equal.cong(Maybe<Bk.Def>, Bk.Term, x => Got.body(x), Some{d}, Some{Bk.Def{n, T, u, o}}, e)}
+      Got{Got.body(m), Equal.cong(Maybe<Bk.Def>, Bk.Term, x => Got.body(x), m, Some{Bk.Def{n, T, u, o}}, e)}
 
 def Got.shift(-u: Bk.Term, g: Got<u>, +d: Nat, +c: Nat, ec: {Th.Term.is_closed(u, 0n) == True{} : Bool}) -> {u == Ev.Term.shift(u, d, c) : Bk.Term}:
   match g:
@@ -217,42 +217,42 @@ def Step.par(-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: Step<ds, t, u>)
 # a term that passes the test of a quantity is its label
 def is_quan_lab(+t: Bk.Term, +q: Bk.Quan, +h: {True{} == Th.Term.is_quan(t, q) : Bool}) -> {Th.Term.quan(q) == t : Bk.Term}:
   match t:
-    case Bk.Term.Var{p0}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Var{p0} : Bk.Term}, h)
-    case Bk.Term.Ref{p0}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Ref{p0} : Bk.Term}, h)
-    case Bk.Term.Ann{p0, p1}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Ann{p0, p1} : Bk.Term}, h)
-    case Bk.Term.Let{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Let{p0, p1, p2} : Bk.Term}, h)
-    case Bk.Term.Typ{p0}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Typ{p0} : Bk.Term}, h)
-    case Bk.Term.Min{p0, p1}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Min{p0, p1} : Bk.Term}, h)
-    case Bk.Term.All{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.All{p0, p1, p2} : Bk.Term}, h)
-    case Bk.Term.Lam{p0, p1}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Lam{p0, p1} : Bk.Term}, h)
-    case Bk.Term.App{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.App{p0, p1, p2} : Bk.Term}, h)
-    case Bk.Term.Sig{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Sig{p0, p1, p2} : Bk.Term}, h)
-    case Bk.Term.Tup{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Tup{p0, p1, p2} : Bk.Term}, h)
-    case Bk.Term.Prj{p0}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Prj{p0} : Bk.Term}, h)
-    case Bk.Term.Enu{p0}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Enu{p0} : Bk.Term}, h)
-    case Bk.Term.Mat{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Mat{p0, p1, p2} : Bk.Term}, h)
+    case Bk.Term.Var{_}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Ref{_}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Ann{_, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Let{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Typ{_}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Min{_, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.All{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Lam{_, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.App{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Prj{_}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Enu{_}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Mat{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
     case Bk.Term.Efq{}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Efq{} : Bk.Term}, h)
-    case Bk.Term.Eql{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Eql{p0, p1, p2} : Bk.Term}, h)
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
     case Bk.Term.Rfl{}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Rfl{} : Bk.Term}, h)
-    case Bk.Term.Rwt{p0, p1, p2}:
-      K.ft({Th.Term.quan(q) == Bk.Term.Rwt{p0, p1, p2} : Bk.Term}, h)
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ft({Th.Term.quan(q) == t : Bk.Term}, h)
     case Bk.Term.Lab{k}:
       Equal.cong(List<&2, Word(8n)>, Bk.Term, n => Bk.Term.Lab{n}, Ev.Quan.name(q), k, Equal.sym(List<&2, Word(8n)>, k, Ev.Quan.name(q), Pk.name.eq(k, Ev.Quan.name(q), Equal.sym(Bool, True{}, Sd.Name.is_eq(k, Ev.Quan.name(q)), h))))
 
@@ -276,14 +276,14 @@ def QV.go(b1: Bool, b2: Bool, b3: Bool, b4: Bool, b5: Bool, +a: Bk.Term, +b: Bk.
     case False{} False{} False{} True{} _:
       QV.r0{is_quan_lab(b, Bk.Quan.Q0{}, h4)}
     case False{} False{} False{} False{} True{}:
-      QV.b1{is_quan_lab(a, Bk.Quan.Q1{}, Equal.sym(Bool, Th.Term.is_quan(a, Bk.Quan.Q1{}), True{}, K.and.l(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{}), Equal.sym(Bool, True{}, Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), h5)))), is_quan_lab(b, Bk.Quan.Q1{}, Equal.sym(Bool, Th.Term.is_quan(b, Bk.Quan.Q1{}), True{}, K.and.r(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{}), Equal.sym(Bool, True{}, Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), h5))))}
+      QV.b1{is_quan_lab(a, Bk.Quan.Q1{}, Equal.sym(Bool, Th.Term.is_quan(a, Bk.Quan.Q1{}), b5, K.and.l(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{}), Equal.sym(Bool, b5, Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), h5)))), is_quan_lab(b, Bk.Quan.Q1{}, Equal.sym(Bool, Th.Term.is_quan(b, Bk.Quan.Q1{}), b5, K.and.r(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{}), Equal.sym(Bool, b5, Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), h5))))}
     case False{} False{} False{} False{} False{}:
       QV.min{(
       %h1 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(_, Th.Term.is_quan(b, Bk.Quan.Q2{}), Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
-      %h2 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(False{}, _, Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
-      %h3 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(False{}, False{}, _, Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
-      %h4 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(False{}, False{}, False{}, _, Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
-      %h5 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(False{}, False{}, False{}, False{}, _, a, b) : Bk.Term}
+      %h2 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(b1, _, Th.Term.is_quan(a, Bk.Quan.Q0{}), Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
+      %h3 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(b1, b1, _, Th.Term.is_quan(b, Bk.Quan.Q0{}), Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
+      %h4 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(b1, b1, b1, _, Bool.and(Th.Term.is_quan(a, Bk.Quan.Q1{}), Th.Term.is_quan(b, Bk.Quan.Q1{})), a, b) : Bk.Term}
+      %h5 : {Bk.Term.Min{a, b} == Th.Term.qmin.pick(b1, b1, b1, b1, _, a, b) : Bk.Term}
       {==})}
 
 def QV.of(+a: Bk.Term, +b: Bk.Term) -> QV<a, b>:
@@ -420,11 +420,11 @@ def Steps.get(-ds: List<&2, Bk.Def>, -e: List<&2, Bk.Term>, -e2: List<&2, Bk.Ter
       %Equal.sym(List<&2, Bk.Term>, e, Nil{}, ee) : Th.Par<ds, Ev.Env.sub(_, j), Ev.Env.sub(e2, j)>
       %Equal.sym(List<&2, Bk.Term>, e2, Nil{}, ee2) : Th.Par<ds, Ev.Env.sub(Nil{}, j), Ev.Env.sub(_, j)>
       Th.Par.var{j, {==}, {==}}
-    case Steps.con{x, x2, r, r2, px, pr, ee, ee2} 0n:
+    case Steps.con{x, x2, r, r2, px, _, ee, ee2} 0n:
       %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : Th.Par<ds, Ev.Env.sub(_, 0n), Ev.Env.sub(e2, 0n)>
       %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : Th.Par<ds, Ev.Env.sub(Con{x, r}, 0n), Ev.Env.sub(_, 0n)>
       Step.par(ds, x, x2, px)
-    case Steps.con{x, x2, r, r2, px, pr, ee, ee2} 1n+j:
+    case Steps.con{x, x2, r, r2, _, pr, ee, ee2} 1n+j:
       %Equal.sym(List<&2, Bk.Term>, e, Con{x, r}, ee) : Th.Par<ds, Ev.Env.sub(_, 1n+j), Ev.Env.sub(e2, 1n+j)>
       %Equal.sym(List<&2, Bk.Term>, e2, Con{x2, r2}, ee2) : Th.Par<ds, Ev.Env.sub(Con{x, r}, 1n+j), Ev.Env.sub(_, 1n+j)>
       Steps.get(ds, r, r2, pr, j)

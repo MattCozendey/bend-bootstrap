@@ -38,7 +38,7 @@ def Hd(n: Nat, w: Word(n)) -> Bool:
 def Shr(n: Nat, w: Word(n)) -> Word(n):
   match n w:
     case 0n WNil{}:
-      WNil{}
+      w
     case 1n+(+p) WCon{_, +t}:
       WCon{Hd(p, t), Shr(p, t)}
 
@@ -361,7 +361,7 @@ def MF(k: Nat) -> Word(Bytes(k)):
 def Twos(k: Nat, w: Word(Quads(k))) -> Word(Quads(k)):
   match k w:
     case 0n WNil{}:
-      WNil{}
+      w
     case 1n+p WCon{+a, WCon{+b, WCon{+c, WCon{+d, t}}}}:
       WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}}}
 
@@ -383,7 +383,7 @@ def First(cs: List<&2, Few>) -> Few:
 def Rest(cs: List<&2, Few>) -> List<&2, Few>:
   match cs:
     case Nil{}:
-      Nil{}
+      cs
     case Con{_, r}:
       r
 
@@ -882,7 +882,7 @@ def a.ok(k: Nat, w: Word(Quads(k))) -> {Word.adc(Quads(k), w, Word.and(Quads(k),
       {==}
     case 1n+(+p) WCon{+a, WCon{+b, WCon{+c, WCon{+d, +t}}}}:
       +u = Word.and(Quads(p), Shr(Quads(p), t), M5(p))
-      Equal.trans(Word(4n+Quads(p)), Word.adc(4n+Quads(p), WCon{a, WCon{b, WCon{c, WCon{d, t}}}}, WCon{Bool.and(b, True{}), WCon{Bool.and(c, False{}), WCon{Bool.and(d, True{}), WCon{Bool.and(Hd(Quads(p), t), False{}), u}}}}, True{}, True{}), WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}}}, WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}}},
+      Equal.trans(Word(4n+Quads(p)), Word.adc(4n+Quads(p), w, WCon{Bool.and(b, True{}), WCon{Bool.and(c, False{}), WCon{Bool.and(d, True{}), WCon{Bool.and(Hd(Quads(p), t), False{}), u}}}}, True{}, True{}), WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}}}, WCon{Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}}},
         a.step(a, b, c, d, Hd(Quads(p), t), Quads(p), t, u),
         W.con.eq(3n+Quads(p), Bool.xor(a, b), WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}}, WCon{Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}}, W.con.eq(2n+Quads(p), Bool.and(a, b), WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}}, WCon{Bool.xor(c, d), WCon{Bool.and(c, d), Twos(p, t)}}, W.con.eq(1n+Quads(p), Bool.xor(c, d), WCon{Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{})}, WCon{Bool.and(c, d), Twos(p, t)}, W.con.eq(Quads(p), Bool.and(c, d), Word.adc(Quads(p), t, u, True{}, True{}), Twos(p, t), a.ok(p, t))))))
 
@@ -2088,71 +2088,71 @@ def s4(s: Nat, c: Nine, h: {Nat.is_le(s, 24n) == True{} : Bool}) ->
 def out.top(s: Nat, x: Word(8n), y: Word(8n), z: Word(8n), h: {Nat.is_le(s, 32n) == True{} : Bool}) ->
   {Out(W.cat(8n, 24n, x, W.cat(8n, 16n, y, W.cat(8n, 8n, z, V(s))))) == s : Nat}:
   match s x y z:
-    case 0n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 0n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 1n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 1n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 2n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 2n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 3n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 3n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 4n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 4n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 5n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 5n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 6n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 6n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 7n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 7n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 8n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 8n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 9n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 9n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 10n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 10n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 11n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 11n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 12n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 12n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 13n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 13n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 14n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 14n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 15n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 15n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 16n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 16n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 17n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 17n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 18n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 18n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 19n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 19n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 20n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 20n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 21n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 21n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 22n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 22n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 23n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 23n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 24n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 24n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 25n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 25n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 26n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 26n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 27n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 27n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 28n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 28n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 29n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 29n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 30n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 30n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 31n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 31n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
-    case 32n WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WNil{}}}}}}}}} WCon{+y0, WCon{+y1, WCon{+y2, WCon{+y3, WCon{+y4, WCon{+y5, WCon{+y6, WCon{+y7, WNil{}}}}}}}}} WCon{+z0, WCon{+z1, WCon{+z2, WCon{+z3, WCon{+z4, WCon{+z5, WCon{+z6, WCon{+z7, WNil{}}}}}}}}}:
+    case 32n WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
     case 33n+(+p) +x +y +z:
       K.ff({Out(W.cat(8n, 24n, x, W.cat(8n, 16n, y, W.cat(8n, 8n, z, V(33n+p))))) == 33n+p : Nat}, h)
@@ -2722,7 +2722,7 @@ def push.all(n: Nat, +b: Bool, x: Word(n), h: {Tz(n, x) == n : Nat}) -> {Tz(1n+n
   match n x:
     case 0n WNil{}:
       push.none(b)
-    case 1n+(+p) WCon{True{}, +t}:
+    case 1n+(+p) WCon{True{}, _}:
       K.zero.succ({0n == Aft(b, 1n+p) : Nat}, p, h)
     case 1n+(+p) WCon{False{}, +t}:
       Equal.trans(Nat, 1n+Tz(1n+p, Sd.Word.push(p, b, t)), 1n+Aft(b, p), Aft(b, 1n+p),

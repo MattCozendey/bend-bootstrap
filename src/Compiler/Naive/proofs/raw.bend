@@ -41,34 +41,34 @@ def RAW(+ds: List<&2, Bk.Def>, u: Bk.Term, +es: Gh.G) -> Gh.G:
       Gh.G.lab{k}
     case Bk.Term.Rfl{}:
       Gh.G.rfl{}
-    case Bk.Term.Lam{q, b}:
-      Gh.G.fun{Bk.Term.Lam{q, b}, es}
-    case Bk.Term.Prj{h}:
-      Gh.G.fun{Bk.Term.Prj{h}, es}
-    case Bk.Term.Mat{k, h, m}:
-      Gh.G.fun{Bk.Term.Mat{k, h, m}, es}
+    case Bk.Term.Lam{_, _}:
+      Gh.G.fun{u, es}
+    case Bk.Term.Prj{_}:
+      Gh.G.fun{u, es}
+    case Bk.Term.Mat{_, _, _}:
+      Gh.G.fun{u, es}
     case Bk.Term.Efq{}:
-      Gh.G.fun{Bk.Term.Efq{}, es}
-    case Bk.Term.App{q, f, x}:
-      Gh.G.thk{Bk.Term.App{q, f, x}, es}
-    case Bk.Term.Ann{x, T}:
-      Gh.G.thk{Bk.Term.Ann{x, T}, es}
-    case Bk.Term.Let{q, v, f}:
-      Gh.G.thk{Bk.Term.Let{q, v, f}, es}
-    case Bk.Term.Min{a, b}:
-      Gh.G.thk{Bk.Term.Min{a, b}, es}
-    case Bk.Term.Rwt{e, P, f}:
-      Gh.G.thk{Bk.Term.Rwt{e, P, f}, es}
-    case Bk.Term.Typ{q}:
-      Gh.G.opq{El.Term.subst(Bk.Term.Typ{q}, Gh.te(es), 0n)}
-    case Bk.Term.All{q, A, B}:
-      Gh.G.opq{El.Term.subst(Bk.Term.All{q, A, B}, Gh.te(es), 0n)}
-    case Bk.Term.Sig{q, A, B}:
-      Gh.G.opq{El.Term.subst(Bk.Term.Sig{q, A, B}, Gh.te(es), 0n)}
-    case Bk.Term.Enu{ks}:
-      Gh.G.opq{Bk.Term.Enu{ks}}
-    case Bk.Term.Eql{a, b, T}:
-      Gh.G.opq{El.Term.subst(Bk.Term.Eql{a, b, T}, Gh.te(es), 0n)}
+      Gh.G.fun{u, es}
+    case Bk.Term.App{_, _, _}:
+      Gh.G.thk{u, es}
+    case Bk.Term.Ann{_, T}:
+      Gh.G.thk{u, es}
+    case Bk.Term.Let{_, _, _}:
+      Gh.G.thk{u, es}
+    case Bk.Term.Min{_, _}:
+      Gh.G.thk{u, es}
+    case Bk.Term.Rwt{_, P, _}:
+      Gh.G.thk{u, es}
+    case Bk.Term.Typ{_}:
+      Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}
+    case Bk.Term.All{_, A, B}:
+      Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}
+    case Bk.Term.Sig{_, A, B}:
+      Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}
+    case Bk.Term.Enu{_}:
+      Gh.G.opq{u}
+    case Bk.Term.Eql{_, _, T}:
+      Gh.G.opq{El.Term.subst(u, Gh.te(es), 0n)}
 
 def rawf.tm(tk: Bool, -v: Bk.Term, -k: List<&2, Word(8n)>, -es: Gh.G) -> {Gh.tm(rawf(tk, v, k, es)) == Bk.Term.Ref{k} : Bk.Term}:
   match tk:
@@ -148,7 +148,7 @@ def raw.wf(u: Bk.Term, +ds: List<&2, Bk.Def>, +es: Gh.G, +h: Gh.we(es, ds)) -> G
       Gh.ng.wf(es, i, ds, h)
     case Bk.Term.Ref{+k}:
       rawr.wf(Gh.bod(El.Book.get(ds, k)), k, es, ds, h, {==})
-    case Bk.Term.Tup{+q, +a, +b}:
+    case Bk.Term.Tup{_, +a, +b}:
       (raw.wf(a, ds, es, h), raw.wf(b, ds, es, h))
     case Bk.Term.Lam{_, _}:
       ({==}, h)
@@ -200,34 +200,34 @@ def clo.run(u: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +es: Gh.G, -kd: List<&2, Cd.Def>, 
       L.clo.mat(o, k, Nv.Term.out(sg, a, Gh.tns(es), None{}, None{}, Nv.Mat.hit(o, L.arg0())), Nv.Term.out(sg, m, Gh.tns(es), None{}, None{}, Nv.Mat.miss(o, L.arg0())), kd, Gh.val(sg, es), kf)
     case Bk.Term.Efq{}:
       (1n, {==})
-    case Bk.Term.Var{+z0}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Var{z0}, es, kf), Pd.clo(sg, Bk.Term.Var{z0}, es), kf), h)
-    case Bk.Term.Ref{+z0}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Ref{z0}, es, kf), Pd.clo(sg, Bk.Term.Ref{z0}, es), kf), h)
-    case Bk.Term.Ann{+z0, +z1}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Ann{z0, z1}, es, kf), Pd.clo(sg, Bk.Term.Ann{z0, z1}, es), kf), h)
-    case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Let{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.Let{z0, z1, z2}, es), kf), h)
-    case Bk.Term.Typ{+z0}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Typ{z0}, es, kf), Pd.clo(sg, Bk.Term.Typ{z0}, es), kf), h)
-    case Bk.Term.Min{+z0, +z1}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Min{z0, z1}, es, kf), Pd.clo(sg, Bk.Term.Min{z0, z1}, es), kf), h)
-    case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.All{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.All{z0, z1, z2}, es), kf), h)
-    case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.App{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.App{z0, z1, z2}, es), kf), h)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Sig{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.Sig{z0, z1, z2}, es), kf), h)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Tup{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.Tup{z0, z1, z2}, es), kf), h)
-    case Bk.Term.Enu{+z0}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Enu{z0}, es, kf), Pd.clo(sg, Bk.Term.Enu{z0}, es), kf), h)
-    case Bk.Term.Lab{+z0}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Lab{z0}, es, kf), Pd.clo(sg, Bk.Term.Lab{z0}, es), kf), h)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Eql{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.Eql{z0, z1, z2}, es), kf), h)
+    case Bk.Term.Var{_}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Ref{_}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Ann{_, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Let{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Typ{_}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Min{_, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.All{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.App{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Sig{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Tup{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Enu{_}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Lab{_}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Eql{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
     case Bk.Term.Rfl{}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Rfl{}, es, kf), Pd.clo(sg, Bk.Term.Rfl{}, es), kf), h)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(K.KV(kd, Pd.stE(sg, Bk.Term.Rwt{z0, z1, z2}, es, kf), Pd.clo(sg, Bk.Term.Rwt{z0, z1, z2}, es), kf), h)
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
+    case Bk.Term.Rwt{_, _, _}:
+      K.ff(K.KV(kd, Pd.stE(sg, u, es, kf), Pd.clo(sg, u, es), kf), h)
 

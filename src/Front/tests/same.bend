@@ -55,7 +55,7 @@ def Defs.trie(ds: List<&2, Bk.Def>, t: Nm.Trie<Bk.Def>) -> Nm.Trie<Bk.Def>:
 def Defs.add(ds: List<&2, Bk.Def>, +theirs: Nm.Trie<Bk.Def>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, r}:
       List.append(&2, Bk.Def, Def.adds(Nm.Trie.get(Bk.Def, k, theirs), Bk.Def{k, T, v, o}), Defs.add(r, theirs))
 
@@ -63,7 +63,7 @@ def Defs.add(ds: List<&2, Bk.Def>, +theirs: Nm.Trie<Bk.Def>) -> List<&2, Bk.Def>
 def Defs.missing(ds: List<&2, Bk.Def>, +ours: Nm.Trie<Bk.Def>) -> List<&2, Word(8n)>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, _, _, _}, r}:
       Bool.pick(List<&2, Word(8n)> -> List<&2, Word(8n)>, Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, k, ours)), l => l,
         l => Con{Sd.Byte.from_u32(45), List.append(&2, Word(8n), k, Con{Sd.Byte.from_u32(10), l})})(Defs.missing(r, ours))

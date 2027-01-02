@@ -38,7 +38,7 @@ def sure.sorted(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: F
 
 def data.ent(e: Dr.Ent, -x: R.Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val, h: R.EntOk(e, x, i, env, r, v), d: R.True(Cd.Val.is_data(v))) -> R.EntOk(Dr.Ent.data(e), x, i, env, r, v):
   match e:
-    case Dr.Ent{at, nd, so, up}:
+    case Dr.Ent{at, _, so, _}:
       (a, (b, (k, (s, w)))) = h
       (a, (b, (k, (sure.sorted(so, at, x, i, env, v, s, d), w))))
 
@@ -49,9 +49,9 @@ def data.if(b: Bool, +u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, 
   match b:
     case True{}:
       (r, (n, T.st.names(Dr.St{u, fs, t, o}, x, env, r, n, h, Dr.Tab.set(t, i, Dr.Ent.data(e)), env, r, St.grown.refl(r),
-        T.tab.set(t, x, env, r, St.tab.of(u, fs, t, o, x, env, r, n, h), i, Dr.Ent.data(e), w, k, data.ent(e, x, i, env, r, w, m, Equal.sym(Bool, True{}, Cd.Val.is_data(w), c))))))
+        T.tab.set(t, x, env, r, St.tab.of(u, fs, t, o, x, env, r, n, h), i, Dr.Ent.data(e), w, k, data.ent(e, x, i, env, r, w, m, Equal.sym(Bool, b, Cd.Val.is_data(w), c))))))
     case False{}:
-      sk(Equal.sym(Bool, False{}, Cd.Val.is_data(w), c))
+      sk(Equal.sym(Bool, b, Cd.Val.is_data(w), c))
 
 def all.ok(+u: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n), +i: Nat, +e: Dr.Ent, +w: Cd.Val, +k: R.Is(D.Rho.at(r, i), w), +m: R.EntOk(e, x, i, env, r, w),
   sk: @q: {Cd.Val.is_data(w) == False{} : Bool} -> R.Stuck(x)) -> R.Act.is(Dr.Look.all(Dr.Look.nam{i, e}, Dr.St{u, fs, t, o}), x, env):

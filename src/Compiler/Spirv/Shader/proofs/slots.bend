@@ -80,10 +80,10 @@ def slots.keep(ss: List<&2, U32>, vs: List<&2, U32>, +vt: F.Vals(), +t: U32, +x:
       Unit{}
     case Con{+s, +rest} Con{+v, more} Tuple{a, b}:
       (slot.keep(vt, s, t, v, x, a, two.r(t, s, Al.and.l(Two(t, s), Apart(t, rest), g))), slots.keep(rest, more, vt, t, x, b, Al.and.r(Two(t, s), Apart(t, rest), g)))
-    case Nil{} Con{+v, +more} z:
-      Empty.absurd(E.Slots(Nil{}, Con{v, more}, Tr.Tree.set(Sx.Val, vt, t, x)), z)
-    case Con{+s, +rest} Nil{} z:
-      Empty.absurd(E.Slots(Con{s, rest}, Nil{}, Tr.Tree.set(Sx.Val, vt, t, x)), z)
+    case Nil{} Con{_, _} z:
+      Empty.absurd(E.Slots(ss, vs, Tr.Tree.set(Sx.Val, vt, t, x)), z)
+    case Con{+s, _} Nil{} z:
+      Empty.absurd(E.Slots(ss, vs, Tr.Tree.set(Sx.Val, vt, t, x)), z)
 
 # the variable i is at s, it has a value, and with the value x there the variables have the values vs
 def Put(+f: F.Fix, +vals: F.Vals(), +vt: F.Vals(), +ss: List<&2, U32>, +vs: List<&2, U32>, +i: U32, +x: U32) -> Data:
@@ -134,14 +134,14 @@ def put.go(ss: List<&2, U32>, vs: List<&2, U32>, +j: U32, +f: F.Fix, +vals: F.Va
   o: Yes(Var.ok(ss, j, i)), +d: Yes(Distinct(ss))) -> Put(f, vals, vt, ss, Me.With(U32, vs, i, j, x), i, x):
   match ss vs h g:
     case Nil{} Nil{} _ _:
-      T.clash(Put(f, vals, vt, Nil{}, Nil{}, i, x), Equal.sym(Bool, False{}, True{}, o))
+      T.clash(Put(f, vals, vt, ss, ss, i, x), Equal.sym(Bool, False{}, True{}, o))
     case Con{+s, +rest} Con{+v, +more} Tuple{(a, _), b} Tuple{c, e}:
       put.pick(U32.is_eq(j, i), f, vals, vt, s, v, rest, more, Me.With(U32, more, i, U32.inc(j), x), j, i, x, Var.ok(rest, U32.inc(j), i), {==}, a, c, e,
         Al.and.l(Apart(s, rest), Distinct(rest), d), o, y => z => put.go(rest, more, U32.inc(j), f, vals, vt, i, x, b, z, y, Al.and.r(Apart(s, rest), Distinct(rest), d)))
-    case Nil{} Con{+v, +more} _ z:
-      Empty.absurd(Put(f, vals, vt, Nil{}, Me.With(U32, Con{v, more}, i, j, x), i, x), z)
-    case Con{+s, +rest} Nil{} _ z:
-      Empty.absurd(Put(f, vals, vt, Con{s, rest}, Nil{}, i, x), z)
+    case Nil{} Con{_, _} _ z:
+      Empty.absurd(Put(f, vals, vt, ss, Me.With(U32, vs, i, j, x), i, x), z)
+    case Con{_, _} Nil{} _ z:
+      Empty.absurd(Put(f, vals, vt, ss, vs, i, x), z)
 
 def put(+f: F.Fix, +vals: F.Vals(), +vs: List<&2, U32>, +vt: F.Vals(), +i: U32, +x: U32, h: F.Globals(f, vals), g: E.Slots(F.Fix.ss(f), vs, vt), o: Yes(Var.ok(F.Fix.ss(f), 0, i)),
   d: Yes(Distinct(F.Fix.ss(f)))) -> Put(f, vals, vt, F.Fix.ss(f), Me.With(U32, vs, i, 0, x), i, x):

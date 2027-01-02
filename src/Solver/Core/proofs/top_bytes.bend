@@ -80,7 +80,7 @@ def items_none(xs: List<&2, Word(8n)>) -> {Items(xs, None{}) == None{} : Maybe<L
       {==}
     case Con{_, Nil{}}:
       {==}
-    case Con{tag, Con{b, rest}}:
+    case Con{_, Con{_, rest}}:
       items_none(rest)
 
 def items_more(ys: List<&2, Word(8n)>, -xs: List<&2, Word(8n)>, -st: Maybe<List<&2, Bk.Item>>, h: {is_even(ys) == True{} : Bool}) -> {Items(List.append(&2, Word(8n), ys, xs), st) == Items(xs, Items(ys, st)) : Maybe<List<&2, Bk.Item>>}:
@@ -98,7 +98,7 @@ def even_more(ys: List<&2, Word(8n)>, -xs: List<&2, Word(8n)>, h: {is_even(ys) =
       {==}
     case Con{a, Nil{}}:
       K.ff({is_even(List.append(&2, Word(8n), [a], xs)) == is_even(xs) : Bool}, h)
-    case Con{tag, Con{b, rest}}:
+    case Con{_, Con{_, rest}}:
       even_more(rest, xs, h)
 
 # no book begins with the bytes bs
@@ -107,7 +107,7 @@ type Never<-bs: List<&2, Word(8n)>> is Data:
 
 def lost_read(-bs: List<&2, Word(8n)>, h: Never<bs>) -> {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}:
   match h:
-    case Never{+ys, eb, ev, e}:
+    case Never{+ys, eb, _, e}:
       %eb : {Bk.Book.read(_) == None{} : Maybe<List<&2, Bk.Def>>}
       %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read.go(ys, Some{Nil{}}), Bk.Book.read.done(Items(ys, Some{Nil{}})), read_items(ys, Some{Nil{}})) : {_ == None{} : Maybe<List<&2, Bk.Def>>}
       %Equal.sym(Maybe<List<&2, Bk.Item>>, Items(ys, Some{Nil{}}), None{}, e) : {Bk.Book.read.done(_) == None{} : Maybe<List<&2, Bk.Def>>}
@@ -141,7 +141,7 @@ def token_of(-r: R.Reader, h: Da.ReOf<r>, +tag: Word(8n), +b: Word(8n)) -> Da.Re
 def odd_go(xs: List<&2, Word(8n)>, -r: R.Reader, h: Da.ReOf<r>, o: {is_even(xs) == False{} : Bool}) -> Ov.Over<R.Reader.bytes(xs, r)>:
   match xs:
     case Nil{}:
-      K.ff(Ov.Over<R.Reader.bytes(Nil{}, r)>, Equal.sym(Bool, True{}, False{}, o))
+      K.ff(Ov.Over<R.Reader.bytes(xs, r)>, Equal.sym(Bool, True{}, False{}, o))
     case Con{x, Nil{}}:
       odd_no(r, h, x)
     case Con{+tag, Con{+b, rest}}:
@@ -193,9 +193,9 @@ def frozen_ask(z: Bool, -bs: List<&2, Word(8n)>, +m: St.M, +n: Da.NM, +st: List<
   ez: {Sh.Whole(bad, m, n, st) == z : Bool}, h: Never<bs>) -> As.Asking<bs, Sh.Frozen(m, n, st, order, count, bad, us, room, known)>:
   match z:
     case True{}:
-      As.Asking.idle{True{}, Sh.any_frozen(m, n, st, order, count, bad, us, room, known, True{}, ez), lost_read(bs, h)}
+      As.Asking.idle{z, Sh.any_frozen(m, n, st, order, count, bad, us, room, known, z, ez), lost_read(bs, h)}
     case False{}:
-      As.Asking.dull{Sh.any_frozen(m, n, st, order, count, bad, us, room, known, False{}, ez)}
+      As.Asking.dull{Sh.any_frozen(m, n, st, order, count, bad, us, room, known, z, ez)}
 
 def lost_freeze(-bs: List<&2, Word(8n)>, -c: C.Core, h: Open<c>, l: Never<bs>) -> As.Asking<bs, C.Core.freeze(c)>:
   match h:

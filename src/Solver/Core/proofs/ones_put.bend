@@ -41,9 +41,9 @@ def one_read(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +shown: List<&2, Name
   match o:
     case None{}:
       Unit{}
-    case Some{O.One{s, _, True{}}}:
+    case Some{O.One{_, _, True{}}}:
       x
-    case Some{O.One{s, _, False{}}}:
+    case Some{O.One{_, _, False{}}}:
       Unit{}
     case Some{O.One.kept{}}:
       x
@@ -70,7 +70,7 @@ def stand_ok(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +s: Nm.Trie<Bool>, y:
   match o:
     case None{}:
       x
-    case Some{O.One{_, shown, _}}:
+    case Some{O.One{_, _, _}}:
       x
     case Some{O.One.kept{}}:
       y

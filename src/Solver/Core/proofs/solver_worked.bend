@@ -48,7 +48,7 @@ def grows_world(-t: V.Tried, -u: V.Tried, -i: D.Instance, g: G.Grows<t, u>, ew: 
 def shelf_for(t: V.Tried, +i: D.Instance, h: Sp.Tried.Ok(i, t), ew: World.Is(i, t)) -> Sp.Shelf.For<V.Tried.x(t), Sp.Stay.book(i)>:
   match t h:
     case V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances} Sp.Tried.Of{_, ex, _, _, _, _, _}:
-      +ef : {D.Instance.fill(i, world) == Sp.Stay.book(i) : List<&2, Bk.Def>} = St.fill_given(i, V.Tried{world, x, parts, ones, fails, runs, glances}, ew)
+      +ef : {D.Instance.fill(i, world) == Sp.Stay.book(i) : List<&2, Bk.Def>} = St.fill_given(i, t, ew)
       %ef : Sp.Shelf.For<x, _>
       ex
 
@@ -162,9 +162,9 @@ def held_by(held: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, c: C.Core, +at: 
           +ea : {at == V.At.of(p, 0) : Nm.Trie<U32>} = St.Kept.Is.ea(p, c, at, ka)
           +j2 = V.Job.again(j, t)
           +hj2 = W.again_ok(j, i, t, hj, h)
-          +e2 = Equal.trans(Bool, V.Job.stays(j2), V.Job.stays(j), True{}, stays_again(j, t), es)
-          +hd : {V.Names.held(V.Job.asked(j2), V.At.of(p, 0)) == True{} : Bool} =
-            (%Equal.sym(List<&2, List<&2, Word(8n)>>, V.Job.asked(V.Job.again(j, t)), V.Job.asked(j), asked_again(j, t)) : {V.Names.held(_, V.At.of(p, 0)) == True{} : Bool}; (%ea : {V.Names.held(V.Job.asked(j), _) == True{} : Bool}; eh))
+          +e2 = Equal.trans(Bool, V.Job.stays(j2), V.Job.stays(j), held, stays_again(j, t), es)
+          +hd : {V.Names.held(V.Job.asked(j2), V.At.of(p, 0)) == held : Bool} =
+            (%Equal.sym(List<&2, List<&2, Word(8n)>>, V.Job.asked(V.Job.again(j, t)), V.Job.asked(j), asked_again(j, t)) : {V.Names.held(_, V.At.of(p, 0)) == held : Bool}; (%ea : {V.Names.held(V.Job.asked(j), _) == held : Bool}; eh))
           kept_by(V.Kept.job(j2, V.Tried.x(t), at, c), j2, t, i, at, hj2, h, sf, e2, ew, ks, closed, ea,
             St.kept_job_full(j2, V.Tried.x(t), p, c, at, ka, St.fit_keep(ds, ks, St.fits_fit(i, sf)), St.held_book_in(V.Job.asked(j2), V.Tried.x(t), ds, shelf_for(t, i, h, ew), p, hd),
               job_marked(j2, i, V.Tried.world(t), V.Tried.x(t), hj2)), G,
@@ -180,11 +180,11 @@ def ran_by(stays: Bool, +j: V.Job, +t: V.Tried, +i: D.Instance, st: V.Stay, +es:
     case True{} V.Stay.kept{c, +at}:
       held_by(V.Names.held(V.Job.asked(j), at), j, t, i, c, at, {==}, es, hj, h, hs, sf, ew, G, k)
     case True{} V.Stay.none{}:
-      k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
-    case False{} V.Stay.kept{c, at}:
-      k((V.Tried.run(j, t), V.Stay.kept{c, at}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
+      k((V.Tried.run(j, t), st), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
+    case False{} V.Stay.kept{_, _}:
+      k((V.Tried.run(j, t), st), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
     case False{} V.Stay.none{}:
-      k((V.Tried.run(j, t), V.Stay.none{}), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
+      k((V.Tried.run(j, t), st), W.run_ok(j, i, t, hj, h), G.run(j, t, G.Tried.marked(i, t, h)), hs, sf)
 
 def work_ran(y: V.Tried & V.Stay, +t: V.Tried, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool,
   ht: Sp.Tried.Ok(i, Pair.fst(V.Tried, V.Stay, y)), g: G.Grows<t, Pair.fst(V.Tried, V.Stay, y)>, hs: Sp.Stay.Part<Pair.snd(V.Tried, V.Stay, y), i>, sf: St.Stay.Fits(i, Pair.snd(V.Tried, V.Stay, y)), -G: V.Work & V.Stay -> Type,
@@ -216,9 +216,9 @@ def paid_by(m: Nat, y: V.Work & V.Stay, +t: V.Tried, +i: D.Instance, +names: Nm.
   k: @z: V.Worked & V.Stay -> W.Worked.Ok(i, Pair.fst(V.Worked, V.Stay, z)) -> G.Grows<t, G.Worked.t(Pair.fst(V.Worked, V.Stay, z))> -> Sp.Stay.Part<Pair.snd(V.Worked, V.Stay, z), i> -> G(z)) ->
   G(V.Work.paid(y, w => st => V.Work.go(m, w, i, names, over, qs, again, st))):
   match y g:
-    case (+w2, st2) G.Grows{+e, ex, ps, cl, hh, kn}:
+    case (+w2, st2) G.Grows{+e, _, _, _, _, _}:
       rec(w2, st2, hw, hs, sf, Equal.trans(List<&2, Bk.Term>, V.Tried.world(G.Work.t(w2)), V.Tried.world(t), Given(i), e, ew),
-        z => hz => g2 => hs3 => k(z, hz, G.then(t, G.Work.t(w2), G.Worked.t(Pair.fst(V.Worked, V.Stay, z)), G.Grows{e, ex, ps, cl, hh, kn}, g2), hs3))
+        z => hz => g2 => hs3 => k(z, hz, G.then(t, G.Work.t(w2), G.Worked.t(Pair.fst(V.Worked, V.Stay, z)), g, g2), hs3))
 
 def go_by(n: Nat, w: V.Work, +i: D.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bool>, +qs: List<&2, D.Question>, +again: Bool, st: V.Stay, h: W.Work.Ok(i, w),
   hs: Sp.Stay.Part<st, i>, +sf: St.Stay.Fits(i, st), +ew: World.Is(i, G.Work.t(w)), -G: V.Worked & V.Stay -> Type,

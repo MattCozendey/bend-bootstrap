@@ -58,15 +58,15 @@ def Get(+ds: List<&2, Bk.Def>, +k: Wa.Key()) -> Maybe<&2, Bk.Def>:
 def plain.is(s: Nt.Side, +ds: List<&2, Bk.Def>, +k: Wa.Key(), +v: Bk.Term, +g: T.Body.at(ds, k, v)) -> {Bp.Def.blocks(Bd.Known.of(0n, ds), s, Cf.core(k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}:
   match s:
     case Nt.Side.call{}:
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.call{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), _, Cf.code(ds, k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.call(A.Known.infos(T.Own.at(ds, k, v), T.Names.at(k, v), ds), Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
     case Nt.Side.value{}:
-      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.value(_, Cf.code(ds, k, v)) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, Nt.Side.value{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(List<&2, Bool>, Dr.Info.ds(T.Info.at(ds, k, v)), Pl.Def.args(Cf.core(k, v)), T.args.same(ds, k, v, g)) : {Fa.Def.value(_, Cf.code(ds, k, v)) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.value(Pl.Def.args(Cf.core(k, v)), _) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
     case Nt.Side.tree{}:
-      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _) == Wa.Blocks(ds, Nt.Side.tree{}, Cf.core(k, v)) : List<&2, Fl.Block>}
+      %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp2.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), T.code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : {Fa.Def.tree(A.Known.infos(None{}, T.Names.at(k, v), ds), _) == Wa.Blocks(ds, s, Cf.core(k, v)) : List<&2, Fl.Block>}
       {==}
 
 # o is the plain object of the side s of k, whose first def has the body q

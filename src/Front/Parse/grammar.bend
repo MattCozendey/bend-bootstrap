@@ -84,7 +84,7 @@ def P.sub(+t: String, why: String) -> S.P(Unit):
 def Keyword.if(hit: Bool, rest: Unit -> Bool) -> Bool:
   match hit:
     case True{}:
-      True{}
+      hit
     case False{}:
       rest(Unit{})
 
@@ -425,7 +425,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
           x : T.Term <- Parse.go(p, Job.term{0})
           S.P.skip
           sep : Bool <- S.P.take(",")
-          r : T.Term <- Parse.go(p, Job.args{c})
+          r : T.Term <- Parse.go(p, j)
           return T.Arg{x, r})
     case 1n+_ Job.tilde{0n}:
       P.none
@@ -467,7 +467,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
             c : U32 <- S.P.reso(Maybe.default(&2, U32, U.Term.name(t), X.K.none), True{})
             S.P.skip
             semi : Bool <- S.P.take(";")
-            m : T.Term <- Parse.go(p, Job.arms{})
+            m : T.Term <- Parse.go(p, j)
             return T.Mat{c, h, m}, u => do S.P<T.Term>:
             semi : Bool <- S.P.take(";")
             S.P.eat("}")
@@ -480,7 +480,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         S.P.skip
         tup : Bool <- S.P.if(Bool, U.Term.is_body(b), u => S.P.pure(Bool, False{}), u => S.P.take(","))
         S.P.if(T.Term, tup, u => do S.P<T.Term>:
-          r : T.Term <- Parse.go(p, Job.group{})
+          r : T.Term <- Parse.go(p, j)
           k : U32 <- S.P.own(X.K.Tuple, True{})
           return T.Ctr{k, T.Term.args2(b, r)}, u => do S.P<T.Term>:
           +t : T.Term <- F.Flat.body(b, T.End{})
@@ -545,7 +545,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         end : Bool <- S.P.take(":")
         S.P.if(T.Term, end, u => S.P.pure(T.Term, T.Term.args1(x)), u => do S.P<T.Term>:
           sep : Bool <- S.P.take(",")
-          r : T.Term <- Parse.go(p, Job.terms{})
+          r : T.Term <- Parse.go(p, j)
           return T.Arg{x, r})
     case 1n++p Job.rows{+c, +m}:
       do S.P<T.Term>:
@@ -560,7 +560,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
           ys : T.Term <- U.P.patt(ps)
           f : T.Term <- Parse.go(p, Job.body{X.Cur.col(cur)})
           S.P.rescope(sc)
-          rs : T.Term <- Parse.go(p, Job.rows{c, m})
+          rs : T.Term <- Parse.go(p, j)
           return T.Row{ys, f, rs}, u => P.none)
     case 1n++p Job.body{+col}:
       do S.P<T.Term>:
@@ -584,7 +584,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
         +c : X.Cur <- S.P.cur
         S.P.if(T.Term, Names.more(c, neg, X.Bytes.name(X.Cur.bs(c))), u => do S.P<T.Term>:
           t : T.Term <- Parse.go(p, Job.term{0})
-          r : T.Term <- Parse.go(p, Job.names{neg})
+          r : T.Term <- Parse.go(p, j)
           return T.Arg{t, r}, u => P.none)
     # one term, and then maybe its type and an =
     case 1n++p Job.stmt{+ts, +neg, +col, +at, +start}:
@@ -599,7 +599,7 @@ def Parse.go(n: Nat, j: Job) -> S.P(T.Term):
           S.P.if(T.Term, let, u => Parse.go(p, Job.typed{ts, neg, col, at, start, Some{X}}), u => do S.P<T.Term>:
             S.P.back(c)
             Parse.go(p, Job.typed{ts, neg, col, at, start, None{}})), u => Parse.go(p, Job.typed{ts, neg, col, at, start, None{}}))
-    case 1n++p Job.typed{+ts, +neg, +col, at, start, Some{X}}:
+    case 1n++p Job.typed{+ts, +neg, +col, _, _, Some{X}}:
       do S.P<T.Term>:
         S.P.eat("=")
         v : T.Term <- Parse.go(p, Job.term{0})

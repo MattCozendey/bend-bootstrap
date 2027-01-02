@@ -95,8 +95,8 @@ def op.words(o: Fl.Op, +c: Fl.Code, +c2: Fl.Code, +e: Fl.Val, +g: Fl.Val, +F: Y.
   {Fs.State.words(Fl.State{Fl.Code.op{Sl.Op.on(o, bs), c2}, g, G}) == Fs.State.words(Fl.State{Fl.Code.op{o, c}, e, F}) : Nat}:
   match o:
     case Fl.Op.prim{+q, +a, +b}:
-      %Equal.sym(E.Mv(), Fl.Op.run(Fl.Op.prim{q, a, b}, e), Some{x}, r) : {Fs.Maybe.words(Fl.Op.run(Sl.Op.on(Fl.Op.prim{q, a, b}, bs), g), False{}) == Fs.Maybe.words(_, False{}) : Nat}
-      %Equal.sym(E.Mv(), Fl.Op.run(Sl.Op.on(Fl.Op.prim{q, a, b}, bs), g), Some{x}, r2) : {Fs.Maybe.words(_, False{}) == Fs.Maybe.words(Some{x}, False{}) : Nat}
+      %Equal.sym(E.Mv(), Fl.Op.run(o, e), Some{x}, r) : {Fs.Maybe.words(Fl.Op.run(Sl.Op.on(o, bs), g), False{}) == Fs.Maybe.words(_, False{}) : Nat}
+      %Equal.sym(E.Mv(), Fl.Op.run(Sl.Op.on(o, bs), g), Some{x}, r2) : {Fs.Maybe.words(_, False{}) == Fs.Maybe.words(Some{x}, False{}) : Nat}
       {==}
     case Fl.Op.tup{_, _, _}:
       {==}

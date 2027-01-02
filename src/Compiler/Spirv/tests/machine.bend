@@ -13,7 +13,7 @@ def U32.bytes(x: U32, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
 def Words.bytes(ws: List<&2, U32>) -> List<&2, Word(8n)>:
   match ws:
     case Nil{}:
-      Nil{}
+      ws
     case Con{x, rest}:
       U32.bytes(x, Words.bytes(rest))
 

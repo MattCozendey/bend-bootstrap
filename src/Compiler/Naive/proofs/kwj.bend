@@ -24,9 +24,9 @@ def and.dead(q: Bk.Quan, -c: Bool, h: {Cd.Quan.is_dead(q) == True{} : Bool}) -> 
     case Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q1{}:
-      K.ff({Bool.and(El.Quan.live(Bk.Quan.Q1{}), c) == False{} : Bool}, h)
+      K.ff({Bool.and(El.Quan.live(q), c) == False{} : Bool}, h)
     case Bk.Quan.Q2{}:
-      K.ff({Bool.and(El.Quan.live(Bk.Quan.Q2{}), c) == False{} : Bool}, h)
+      K.ff({Bool.and(El.Quan.live(q), c) == False{} : Bool}, h)
 
 def and.no(-l: Bool, c: Bool, +b: Bool, h: {c == False{} : Bool}, e: {l == b : Bool}) -> {Bool.and(l, c) == False{} : Bool}:
   %Equal.sym(Bool, l, b, e) : {Bool.and(_, c) == False{} : Bool}
@@ -147,14 +147,14 @@ def k.prj.two(r: Bk.Quan, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List
     case Bk.Quan.Q0{}:
       +rest = Pd.sdx(xs)
       +o = Pd.OU(sg, h, es, me, Con{Nv.Pend.two{t}, Con{Nv.Pend.arg{t}, rest}})
-      Kt.KW.none{K.kr.of1(kd, Pd.stP(sg, Bk.Term.Prj{h}, es, me, Z, Y, Pd.Pn.two{t, q, Bk.Quan.Q0{}, a, b, xs}, kf), Cd.Step.stuck{}, M.prj.two.stuck(me, Z, t, rest, o, kd, Gh.val(sg, a), Gh.val(sg, b), Pd.plx(sg, Pd.cat(xs, Y)), Gh.val(sg, es), kf)),
-        Ev.prj.no(Nv.Me.tree(me), ds, h, Gh.te(es), Bk.Quan.Q0{}, Gh.tm(a), Pd.agx(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y)), {==}, vx.dead(Nv.Me.tree(me), ds, Gh.tm(a)))}
+      Kt.KW.none{K.kr.of1(kd, Pd.stP(sg, Bk.Term.Prj{h}, es, me, Z, Y, Pd.Pn.two{t, q, r, a, b, xs}, kf), Cd.Step.stuck{}, M.prj.two.stuck(me, Z, t, rest, o, kd, Gh.val(sg, a), Gh.val(sg, b), Pd.plx(sg, Pd.cat(xs, Y)), Gh.val(sg, es), kf)),
+        Ev.prj.no(Nv.Me.tree(me), ds, h, Gh.te(es), r, Gh.tm(a), Pd.agx(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y)), {==}, vx.dead(Nv.Me.tree(me), ds, Gh.tm(a)))}
     case Bk.Quan.Q1{}:
       ((+hv, +hw), hr) = hx
-      k.prj.live(ds, sg, kd, me, Z, Y, kf, F, w, es, h, t, q, Bk.Quan.Q1{}, a, b, xs, G2.tv(a, sg, ds, hw), hs, hq, {==}, (hv, hw), hr, hl, f)
+      k.prj.live(ds, sg, kd, me, Z, Y, kf, F, w, es, h, t, q, r, a, b, xs, G2.tv(a, sg, ds, hw), hs, hq, {==}, (hv, hw), hr, hl, f)
     case Bk.Quan.Q2{}:
       ((+hv, +hw), hr) = hx
-      k.prj.live(ds, sg, kd, me, Z, Y, kf, F, w, es, h, t, q, Bk.Quan.Q2{}, a, b, xs, G2.tv(a, sg, ds, hw), hs, hq, {==}, (hv, hw), hr, hl, f)
+      k.prj.live(ds, sg, kd, me, Z, Y, kf, F, w, es, h, t, q, r, a, b, xs, G2.tv(a, sg, ds, hw), hs, hq, {==}, (hv, hw), hr, hl, f)
 
 # Fields
 # ------
@@ -195,7 +195,7 @@ def fit.l0(d: Bool, m: Maybe<&2, Nat>, -G: Type, e: {Nv.Mat.fields.lam(d, m) == 
       P.nat.sz(G, k, Equal.cong(Maybe<&2, Nat>, Nat, mget, Some{1n+k}, Some{0n}, e))
     case False{} None{}:
       Pd.mn.no(G, 0n, e)
-    case True{} Some{+k}:
+    case True{} Some{_}:
       Pd.mn.no(G, 0n, e)
     case True{} None{}:
       Pd.mn.no(G, 0n, e)

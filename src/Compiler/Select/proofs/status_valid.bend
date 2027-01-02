@@ -27,7 +27,7 @@ import ../../Runtime/program.bend as Rup
 def Names(fs: List<&2, Nt.Fun>) -> List<&2, Nt.Fun>:
   match fs:
     case Nil{}:
-      Nil{}
+      fs
     case Con{Nt.Fun{f, n, _}, rest}:
       Con{Nt.Fun{f, n, Nt.Ins.trap{}}, Names(rest)}
 
@@ -68,53 +68,53 @@ def names.call(+u: Nat, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: 
 def ins.names(c: Nt.Ins, +n: Nat, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, +d: Nat) -> {Nt.Ins.is_valid(c, n, fs, ds, d) == Nt.Ins.is_valid(c, n, Names(fs), ds, d) : Bool}:
   match c:
     case Nt.Ins.let{+e, +c2}:
-      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.let{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.if{+o, +x, +y, +h, +m}:
       +t = Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n)
-      %ins.names(h, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.if{o, x, y, h, m}, n, fs, ds, d) == (t && _ && Nt.Ins.is_valid(m, n, Names(fs), ds, d)) : Bool}
-      %ins.names(m, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.if{o, x, y, h, m}, n, fs, ds, d) == (t && Nt.Ins.is_valid(h, n, fs, ds, d) && _) : Bool}
+      %ins.names(h, n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (t && _ && Nt.Ins.is_valid(m, n, Names(fs), ds, d)) : Bool}
+      %ins.names(m, n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (t && Nt.Ins.is_valid(h, n, fs, ds, d) && _) : Bool}
       {==}
     case Nt.Ins.cell{+t, +es, +c2}:
       %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.cell{t, es, c2}, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && _) : Bool}
       {==}
     case Nt.Ins.call{+u, +es, +c2}:
       +k = List.length(&2, Nt.Exp, es)
-      %names.call(u, k, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.call{u, es, c2}, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && _ && Nt.Ins.is_valid(c2, 1n+n, Names(fs), ds, d)) : Bool}
-      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.call{u, es, c2}, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, k, fs, ds, d) && _) : Bool}
+      %names.call(u, k, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && _ && Nt.Ins.is_valid(c2, 1n+n, Names(fs), ds, d)) : Bool}
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && Nt.Call.is_valid(u, k, fs, ds, d) && _) : Bool}
       {==}
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +c2}:
       +k = List.length(&2, Nt.Exp, es)
       +t = Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(y, n) && Nt.Exp.is_valid(a, n) && Nt.Exp.all_valid(es, n)
-      %names.call(u, k, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.fix{o, x, y, a, u, es, c2}, n, fs, ds, d) == (t && _ && Nt.Ins.is_valid(c2, 1n+n, Names(fs), ds, d)) : Bool}
-      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.fix{o, x, y, a, u, es, c2}, n, fs, ds, d) == (t && Nt.Call.is_valid(u, k, fs, ds, d) && _) : Bool}
+      %names.call(u, k, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (t && _ && Nt.Ins.is_valid(c2, 1n+n, Names(fs), ds, d)) : Bool}
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (t && Nt.Call.is_valid(u, k, fs, ds, d) && _) : Bool}
       {==}
-    case Nt.Ins.store{+a, +i, +e, +c2}:
-      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.store{a, i, e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
+    case Nt.Ins.store{+a, _, +e, +c2}:
+      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.set{+i, +e, +c2}:
-      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.set{i, e, c2}, n, fs, ds, d) == (Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nat.is_lt(i, 8n) && Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.put{+a, +x, +e, +c2}:
-      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.put{a, x, e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(x, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.grow{+e, +c2}:
-      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.grow{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.flat_get{+e, +c2}:
-      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.flat_get{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.flat_set{+a, +e, +c2}:
-      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.flat_set{a, e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(a, n) && Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.flat_grow{+e, +c2}:
-      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(Nt.Ins.flat_grow{e, c2}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
+      %ins.names(c2, 1n+n, fs, ds, d) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && _) : Bool}
       {==}
     case Nt.Ins.jump{+f, +es}:
-      %names.in(fs, f, List.length(&2, Nt.Exp, es)) : {Nt.Ins.is_valid(Nt.Ins.jump{f, es}, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && _ && Nat.is_le(Nt.Fn.depth(f, ds), d)) : Bool}
+      %names.in(fs, f, List.length(&2, Nt.Exp, es)) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.all_valid(es, n) && _ && Nat.is_le(Nt.Fn.depth(f, ds), d)) : Bool}
       {==}
     case Nt.Ins.goto{+e, +es}:
-      %names.takes(fs, List.length(&2, Nt.Exp, es)) : {Nt.Ins.is_valid(Nt.Ins.goto{e, es}, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && Nt.Exp.all_valid(es, n) && _ && Nat.is_le(Nt.Call.limit(), d)) : Bool}
+      %names.takes(fs, List.length(&2, Nt.Exp, es)) : {Nt.Ins.is_valid(c, n, fs, ds, d) == (Nt.Exp.is_valid(e, n) && Nt.Exp.all_valid(es, n) && _ && Nat.is_le(Nt.Call.limit(), d)) : Bool}
       {==}
     case Nt.Ins.ret{_}:
       {==}
@@ -127,10 +127,10 @@ def all.names(cs: List<&2, Nt.Fun>, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -
       {==}
     case Con{Nt.Fun{+f, +n, +c}, +rest}:
       +d = Nt.Fn.depth(f, ds)
-      %Equal.sym(Bool, Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, Names(fs), ds), Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, Names(fs), ds, d) && Nt.Fun.all_valid(rest, Names(fs), ds), Nh.all.con(f, n, c, rest, Names(fs), ds)) :
-        {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == _ : Bool}
-      %ins.names(c, n, fs, ds, d) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && _ && Nt.Fun.all_valid(rest, Names(fs), ds)) : Bool}
-      %all.names(rest, fs, ds) : {Nt.Fun.all_valid(Con{Nt.Fun{f, n, c}, rest}, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, d) && _) : Bool}
+      %Equal.sym(Bool, Nt.Fun.all_valid(cs, Names(fs), ds), Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, Names(fs), ds, d) && Nt.Fun.all_valid(rest, Names(fs), ds), Nh.all.con(f, n, c, rest, Names(fs), ds)) :
+        {Nt.Fun.all_valid(cs, fs, ds) == _ : Bool}
+      %ins.names(c, n, fs, ds, d) : {Nt.Fun.all_valid(cs, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && _ && Nt.Fun.all_valid(rest, Names(fs), ds)) : Bool}
+      %all.names(rest, fs, ds) : {Nt.Fun.all_valid(cs, fs, ds) == (Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, ds, d) && _) : Bool}
       Nh.all.con(f, n, c, rest, fs, ds)
 
 # the functions cs are valid among gs when they are among fs, with the same names

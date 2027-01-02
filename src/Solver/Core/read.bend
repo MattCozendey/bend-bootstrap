@@ -50,8 +50,8 @@ def Seek.go(n: Nat, w: Seek, +b: U32, +prev: U32) -> Seek:
   match n w:
     case 0n Seek{rows, _, _}:
       Seek{rows, 0, True{}}
-    case 1n+_ Seek{rows, i, True{}}:
-      Seek{rows, i, True{}}
+    case 1n+_ Seek{_, _, True{}}:
+      w
     case 1n+p Seek{rows, +i, False{}}:
       Seek.go(p, Seek.at(Array.get(Letter, rows, i), i, b, prev), b, prev)
 

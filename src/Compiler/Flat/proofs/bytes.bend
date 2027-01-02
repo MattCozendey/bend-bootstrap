@@ -78,7 +78,7 @@ def Atom.know(a: Cd.Atom, env: List<&2, Know>) -> Know:
 def Atoms.know(as: List<&2, Cd.Atom>, +env: List<&2, Know>) -> List<&2, Know>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{Atom.know(a, env), Atoms.know(rest, env)}
 

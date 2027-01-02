@@ -32,7 +32,7 @@ def high.cat(n: Nat, -m: Nat, a: Word(n), +b: Word(m)) -> {Sd.Word.high(n, m, ca
   match n a:
     case 0n WNil{}:
       {==}
-    case 1n++p WCon{+x, +t}:
+    case 1n++p WCon{_, +t}:
       high.cat(p, m, t, b)
 
 def cat.eta(n: Nat, -m: Nat, w: Word(Nat.add(n, m))) -> {cat(n, m, Sd.Word.low(n, m, w), Sd.Word.high(n, m, w)) == w : Word(Nat.add(n, m))}:
@@ -148,9 +148,9 @@ def out(n: Nat, a: Word(n), b: Word(n), f: Bool, c: Bool) -> Bool:
     case 1n+p:
       match a b f:
         case WCon{x, at} WCon{y, bt} False{}:
-          out(p, at, bt, False{}, out.next(x, y, c))
+          out(p, at, bt, f, out.next(x, y, c))
         case WCon{x, at} WCon{y, bt} True{}:
-          out(p, at, bt, True{}, out.next(x, Bool.not(y), c))
+          out(p, at, bt, f, out.next(x, Bool.not(y), c))
 
 def adc.cat(n: Nat, +m: Nat, a: Word(n), b: Word(n), +c: Word(m), +d: Word(m), f: Bool, +k: Bool) ->
   {Word.adc(Nat.add(n, m), cat(n, m, a, c), cat(n, m, b, d), f, k) ==
@@ -159,21 +159,21 @@ def adc.cat(n: Nat, +m: Nat, a: Word(n), b: Word(n), +c: Word(m), +d: Word(m), f
     case 0n WNil{} WNil{} _:
       {==}
     case 1n++p WCon{False{}, +t} WCon{+y, +u} False{}:
-      con.eq(Nat.add(p, m), Bool.xor(y, k), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), False{}, Bool.and(y, k)),
-        cat(p, m, Word.adc(p, t, u, False{}, Bool.and(y, k)), Word.adc(m, c, d, False{}, out(p, t, u, False{}, Bool.and(y, k)))),
-        adc.cat(p, m, t, u, c, d, False{}, Bool.and(y, k)))
+      con.eq(Nat.add(p, m), Bool.xor(y, k), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), f, Bool.and(y, k)),
+        cat(p, m, Word.adc(p, t, u, f, Bool.and(y, k)), Word.adc(m, c, d, f, out(p, t, u, f, Bool.and(y, k)))),
+        adc.cat(p, m, t, u, c, d, f, Bool.and(y, k)))
     case 1n++p WCon{True{}, +t} WCon{+y, +u} False{}:
-      con.eq(Nat.add(p, m), Bool.not(Bool.xor(y, k)), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), False{}, Bool.or(y, k)),
-        cat(p, m, Word.adc(p, t, u, False{}, Bool.or(y, k)), Word.adc(m, c, d, False{}, out(p, t, u, False{}, Bool.or(y, k)))),
-        adc.cat(p, m, t, u, c, d, False{}, Bool.or(y, k)))
+      con.eq(Nat.add(p, m), Bool.not(Bool.xor(y, k)), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), f, Bool.or(y, k)),
+        cat(p, m, Word.adc(p, t, u, f, Bool.or(y, k)), Word.adc(m, c, d, f, out(p, t, u, f, Bool.or(y, k)))),
+        adc.cat(p, m, t, u, c, d, f, Bool.or(y, k)))
     case 1n++p WCon{False{}, +t} WCon{+y, +u} True{}:
-      con.eq(Nat.add(p, m), Bool.xor(Bool.not(y), k), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), True{}, Bool.and(Bool.not(y), k)),
-        cat(p, m, Word.adc(p, t, u, True{}, Bool.and(Bool.not(y), k)), Word.adc(m, c, d, True{}, out(p, t, u, True{}, Bool.and(Bool.not(y), k)))),
-        adc.cat(p, m, t, u, c, d, True{}, Bool.and(Bool.not(y), k)))
+      con.eq(Nat.add(p, m), Bool.xor(Bool.not(y), k), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), f, Bool.and(Bool.not(y), k)),
+        cat(p, m, Word.adc(p, t, u, f, Bool.and(Bool.not(y), k)), Word.adc(m, c, d, f, out(p, t, u, f, Bool.and(Bool.not(y), k)))),
+        adc.cat(p, m, t, u, c, d, f, Bool.and(Bool.not(y), k)))
     case 1n++p WCon{True{}, +t} WCon{+y, +u} True{}:
-      con.eq(Nat.add(p, m), Bool.not(Bool.xor(Bool.not(y), k)), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), True{}, Bool.or(Bool.not(y), k)),
-        cat(p, m, Word.adc(p, t, u, True{}, Bool.or(Bool.not(y), k)), Word.adc(m, c, d, True{}, out(p, t, u, True{}, Bool.or(Bool.not(y), k)))),
-        adc.cat(p, m, t, u, c, d, True{}, Bool.or(Bool.not(y), k)))
+      con.eq(Nat.add(p, m), Bool.not(Bool.xor(Bool.not(y), k)), Word.adc(Nat.add(p, m), cat(p, m, t, c), cat(p, m, u, d), f, Bool.or(Bool.not(y), k)),
+        cat(p, m, Word.adc(p, t, u, f, Bool.or(Bool.not(y), k)), Word.adc(m, c, d, f, out(p, t, u, f, Bool.or(Bool.not(y), k)))),
+        adc.cat(p, m, t, u, c, d, f, Bool.or(Bool.not(y), k)))
 
 def adc.zero(n: Nat, a: Word(n)) -> {Word.adc(n, a, Word.zero(n), False{}, False{}) == a : Word(n)}:
   match n a:
@@ -218,11 +218,11 @@ def bout.zero(n: Nat, a: Word(n)) -> {out(n, a, Word.zero(n), True{}, True{}) ==
 def seq(hi: Cmp, lo: Cmp) -> Cmp:
   match hi:
     case LT{}:
-      LT{}
+      hi
     case EQ{}:
       lo
     case GT{}:
-      GT{}
+      hi
 
 def seq.fin(hi: Cmp, -x: Bool, -y: Bool, -lo: Cmp) -> {Word.cmp.fin(x, y, seq(hi, lo)) == seq(hi, Word.cmp.fin(x, y, lo)) : Cmp}:
   match hi:
@@ -274,13 +274,13 @@ def fin.eq(x: Bool, y: Bool, c: Cmp, h: {Word.cmp.fin(x, y, c) == EQ{} : Cmp}) -
     case True{} True{} EQ{}:
       ({==}, {==})
     case False{} True{} EQ{}:
-      K.ff(K.P2({False{} == True{} : Bool}, {EQ{} == EQ{} : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), LT{}, EQ{}, h))
+      K.ff(K.P2({x == y : Bool}, {c == c : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), LT{}, c, h))
     case True{} False{} EQ{}:
-      K.ff(K.P2({True{} == False{} : Bool}, {EQ{} == EQ{} : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), GT{}, EQ{}, h))
+      K.ff(K.P2({x == y : Bool}, {c == c : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), GT{}, c, h))
     case +x0 +y0 LT{}:
-      K.ff(K.P2({x0 == y0 : Bool}, {LT{} == EQ{} : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), LT{}, EQ{}, h))
+      K.ff(K.P2({x0 == y0 : Bool}, {c == EQ{} : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), c, EQ{}, h))
     case +x0 +y0 GT{}:
-      K.ff(K.P2({x0 == y0 : Bool}, {GT{} == EQ{} : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), GT{}, EQ{}, h))
+      K.ff(K.P2({x0 == y0 : Bool}, {c == EQ{} : Cmp}), Equal.cong(Cmp, Bool, k => Cmp.is_eq(k), c, EQ{}, h))
 
 def eq.word.con(-p: Nat, -x: Bool, -y: Bool, -t: Word(p), -u: Word(p), r: K.P2({x == y : Bool}, {Word.cmp(p, t, u) == EQ{} : Cmp}),
   ih: {Word.cmp(p, t, u) == EQ{} : Cmp} -> {t == u : Word(p)}) -> {WCon{x, t} == WCon{y, u} : Word(1n+p)}:
@@ -298,11 +298,11 @@ def eq.word(n: Nat, a: Word(n), b: Word(n), h: {Word.cmp(n, a, b) == EQ{} : Cmp}
 def is_eq.cmp(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
   match c:
     case LT{}:
-      K.ff({LT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
     case EQ{}:
       {==}
     case GT{}:
-      K.ff({GT{} == EQ{} : Cmp}, h)
+      K.ff({c == EQ{} : Cmp}, h)
 
 def byte_same(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.is_eq(a, b) == True{} : Bool}) -> {a == b : Word(8n)}:
   eq.word(8n, a, b, is_eq.cmp(Word.cmp(8n, a, b), h))

@@ -53,9 +53,9 @@ def raw.next(c: Bool, +bs: Re.Bs(), +k: Nat, +b: Word(8n), +w: Nt.Wd, -n: Nu.Num
       +x = Mw.nth.put(1n+k, 8n, v, b)
       +el = {K.eq.nat(List.length(&2, Word(8n), bs), 1n+k, ec) : {List.length(&2, Word(8n), bs) == 1n+k : Nat}}
       %K.some.inj(Nt.Wd, Nt.Wd.raw{List.append(&2, Word(8n), bs, [b])}, w, e) : Re.Is(n, _, H.hi(x), H.lo(x))
-      ((%Equal.sym(Nat, List.length(&2, Word(8n), List.append(&2, Word(8n), bs, [b])), 1n+List.length(&2, Word(8n), bs), len.snoc(bs, b)) : {Nat.is_le(_, 8n) == True{} : Bool};
-          %Equal.sym(Nat, List.length(&2, Word(8n), bs), 1n+k, el) : {Nat.is_le(1n+_, 8n) == True{} : Bool}; K.lt.le(1n+k, 8n, l)
-          : {Nat.is_le(List.length(&2, Word(8n), List.append(&2, Word(8n), bs, [b])), 8n) == True{} : Bool}),
+      ((%Equal.sym(Nat, List.length(&2, Word(8n), List.append(&2, Word(8n), bs, [b])), 1n+List.length(&2, Word(8n), bs), len.snoc(bs, b)) : {Nat.is_le(_, 8n) == c : Bool};
+          %Equal.sym(Nat, List.length(&2, Word(8n), bs), 1n+k, el) : {Nat.is_le(1n+_, 8n) == c : Bool}; K.lt.le(1n+k, 8n, l)
+          : {Nat.is_le(List.length(&2, Word(8n), List.append(&2, Word(8n), bs, [b])), 8n) == c : Bool}),
         (%Equal.sym(Word(64n), H.W64(H.hi(x), H.lo(x)), x, H.eta(x)) : Re.Bytes(List.append(&2, Word(8n), bs, [b]), 0n, _);
          Wr.bytes.snoc(bs, 0n, 1n+k, v, b, Equal.trans(Nat, Nat.add(List.length(&2, Word(8n), bs), 0n), List.length(&2, Word(8n), bs), 1n+k, K.add.zero(List.length(&2, Word(8n), bs)), el), l, h)
          : Re.Bytes(List.append(&2, Word(8n), bs, [b]), 0n, H.W64(H.hi(x), H.lo(x)))))
@@ -212,7 +212,7 @@ def put.byte(+b0: Bool, +b1: Bool, +b2: Bool, +y: U32, +j: Nat, +b: Word(8n), +w
 def store.is(c: Bool, +b0: Bool, +b1: Bool, +b2: Bool, +y: U32, +j: Nat, +b: Word(8n), +w: Nt.Wd, f: Nt.State -> Nt.Res, +k: Nat, +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +ys: Pc.Is(), +tl: En.Blocks(bs), +md: Nu.Made(n), +lv: Li.Live(fx, n, hp, ws, ls, t, gl, mem, m, gs, pages, max), +c0: R.Cfg, +q0: Nat, +hi: U32, +lo: U32, +ec: {(Nt.Mem.has(j, pages) && Bool.not(Nat.is_eq(j, Nt.Flat.at()))) == c : Bool}, hw: Re.Is(n, w, H.hi(Wr.New(b0, b1, b2, j, Ms.Two.b(mem), b)), H.lo(Wr.New(b0, b1, b2, j, Ms.Two.b(mem), b))), ey: @has: A.Has(pages, j) -> {y == U32.from_nat(A.Addr(b0, b1, b2, j)) : U32}, rb: Re.Is(n, Nt.Wd.word{8n, b}, hi, lo), pre: R.Goes(fx, c0, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, Con{Em.Instr.store8{}, ys}, Con{Fg.El.w{hi, lo}, Con{Fg.El.u{y}, Nil{}}}, base, ls, t, h, l, Ms.St(o, gl, pages, mem, oks)), q0, Mo.Cost(Con{Em.Instr.store8{}, ys}, n, z)), ih: @+m2: Sa.Wds() -> @+mem2: Ms.Two -> @+h2: U32 -> @+l2: U32 -> @+lv2: Li.Live(fx, n, hp, ws, ls, t, gl, mem2, m2, gs, pages, max) -> En.Code(f(Nt.State{m2, gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem2, h2, l2, pages, oks, ys)) -> Do.Does(Nt.Res.state(Nt.State.store.if(c, j, w, m, gs, pages, max, oks), f), k, fx, c0, Nat.add(En.Depth(bs), q0), o, n, callers, cs):
   match c:
     case True{}:
-      put.byte(b0, b1, b2, y, j, b, w, f(Nt.State{Nt.Wds.set(m, j, w), gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, c0, q0, hi, lo, (%Sr.has.eq(j, pages) : {_ == True{} : Bool}; K.and.l(Nt.Mem.has(j, pages), Bool.not(Nat.is_eq(j, Nt.Flat.at())), ec) : A.Has(pages, j)), Wr.not.true(Nat.is_eq(j, Nt.Flat.at()), K.and.r(Nt.Mem.has(j, pages), Bool.not(Nat.is_eq(j, Nt.Flat.at())), ec)), hw, ey, rb, pre, ih(Nt.Wds.set(m, j, w)))
+      put.byte(b0, b1, b2, y, j, b, w, f(Nt.State{Nt.Wds.set(m, j, w), gs, pages, max, oks}), k, fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, ys, tl, md, lv, c0, q0, hi, lo, (%Sr.has.eq(j, pages) : {_ == c : Bool}; K.and.l(Nt.Mem.has(j, pages), Bool.not(Nat.is_eq(j, Nt.Flat.at())), ec) : A.Has(pages, j)), Wr.not.true(Nat.is_eq(j, Nt.Flat.at()), K.and.r(Nt.Mem.has(j, pages), Bool.not(Nat.is_eq(j, Nt.Flat.at())), ec)), hw, ey, rb, pre, ih(Nt.Wds.set(m, j, w)))
     case False{}:
       Unit{}
 

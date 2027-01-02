@@ -56,7 +56,7 @@ def same_asked(asked: List<&2, D.Asked>) -> {Ka.Names(asked) == Cs.Asked.names(a
   match asked:
     case Nil{}:
       {==}
-    case Con{D.Asked{D.Position{+k, _}, Contract.Ignore{}}, more}:
+    case Con{D.Asked{D.Position{_, _}, Contract.Ignore{}}, more}:
       same_asked(more)
     case Con{D.Asked{D.Position{+k, _}, Contract.Obey{}}, more}:
       Equal.cong(Names(), Names(), z => Con{k, z}, Ka.Names(more), Cs.Asked.names(more), same_asked(more))

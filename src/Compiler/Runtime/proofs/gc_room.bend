@@ -103,9 +103,9 @@ def bounds(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +a: Nat, +hp: Nat, +lim: Nat, 
   match lq b k:
     case Sp.Lim.none{} _ _:
       Unit{}
-    case Sp.Lim.most{+l, +a0} Tuple{_, Tuple{f1, _}} Inl{Tuple{fa, ft}}:
+    case Sp.Lim.most{_, +a0} Tuple{_, Tuple{f1, _}} Inl{Tuple{fa, ft}}:
       (f1, Inl{(K.le.trans(top, full, Nat.add(a0, full), ft, L.le.up(a0, full)), K.le.trans(lim, Nat.add(a, top), Nat.add(a0, full), le, L.le.sum(a, a0, top, full, fa, ft)))})
-    case Sp.Lim.most{+l, +a0} Tuple{_, Tuple{f1, _}} Inr{h}:
+    case Sp.Lim.most{_, _} Tuple{_, Tuple{f1, _}} Inr{h}:
       (f1, Inr{(ready.le(y, top, Nat.add(a, top), end, end2, h, L.le.up(a, top), up), ready.le(y, lim, Nat.add(a, top), end, end2, h, le, up))})
 
 # Rt.room
@@ -141,7 +141,7 @@ def small.fits(+a: Nat, +spare: Nat, +nur: Nat, +st: Nat, +lim: Nat, +ns: Nat, +
 def room.small(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<&2, Nt.Fun>, +found: {Nt.Fun.find(fs, Nt.Fn.rt{Rt.Rt.room()}) == Some{Rt.Fun.room(y)} : Maybe<&2, Nt.Fun>}, +r: Nat, +a: Nat, +m: List<&2, Nt.Wd>, s: Rest, +g: Hp.Eng,
   +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +le: Sp.Le(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)))) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts:
-    case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}}:
+    case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{_, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}}:
       +st = Rt.Layout.start(y)
       +old = Rt.Layout.old(y)
       +lim = Rt.Layout.lim(y)
@@ -181,7 +181,7 @@ def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: Li
   +cs: List<&2, Sp.Spot>, +xs: Sp.Tree, +holds: Sp.Holds.list(xs, m, Nil{}, cs, r), +wf: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +dense: Dense(dn, y, m, cs, Rest.top(s), Sp.Tree.count(xs), r, xs), +facts: Rest.is(y, s, lq, g, cs, r, xs, a), +sp: Sp.Le(Rt.Layout.spare(y), Rt.Layout.nursery(y)), +lt: Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a),
   +re: Re.Reach(y, lq, q, Room.arg(y, a, Rest.top(s)), m, Rest.regs(y, s), g, fs)) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts re:
-    case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}} Inl{Tuple{h, Tuple{end2, Tuple{run, Tuple{pg2, Tuple{gr, Tuple{up, le}}}}}}}:
+    case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{_, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}} Inl{Tuple{h, Tuple{end2, Tuple{run, Tuple{pg2, Tuple{gr, Tuple{up, le}}}}}}}:
       +st = Rt.Layout.start(y)
       +old = Rt.Layout.old(y)
       +rg = {Sp.Regs{st, Rt.Layout.lim(y), from, to, top, full, end, next} : Sp.Regs}
@@ -196,7 +196,7 @@ def room.big(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: Li
         (wf, (Inr{(K.le.trans(old, top, Nat.add(a, top), ot, L.le.up(a, top)), ({==}, (fit, (K.le.trans(top, Nat.add(a, top), arg, L.le.up(a, top), L.le.up(Rt.Layout.spare(y), Nat.add(a, top))), le))))}, (pg2, (Re.engine.later(g, h, gr, ok), (gr, (holds,
           (K.le.refl(Nat.add(a, top)), (bounds(y, lq, g, a, top, Nat.add(a, top), from, to, top, full, end, end2, next, b, k, up, K.le.refl(Nat.add(a, top))),
             (K.le.trans(Nat.add(Sp.Tree.count(xs), r), top, end2, rn, K.le.trans(top, end, end2, te, up)), ((fit, Inr{K.le.refl(top)}), (K.le.trans(top, end, end2, te, up), dense)))))))))))))
-    case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}} Inr{Tuple{h, Tuple{end2, Tuple{run, Tuple{gr, Tuple{no, why}}}}}}:
+    case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{_, Tuple{c, Tuple{_, Tuple{fit, Tuple{te, Tuple{_, Tuple{_, _}}}}}}} Inr{Tuple{h, Tuple{end2, Tuple{run, Tuple{gr, Tuple{no, why}}}}}}:
       +rg = {Sp.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end, next} : Sp.Regs}
       +rg1 = {Sp.Regs{Rt.Layout.start(y), Rt.Layout.lim(y), from, to, top, full, end2, next} : Sp.Regs}
       +e = {Got.full{m, rg1, h} : Got}
@@ -237,16 +237,16 @@ def room.run(+q: Nat, +y: Rt.Layout, +fine: Sp.Layout.fine(y), +lq: Sp.Lim, +fl:
   o: Sp.Alt(Sp.Le(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y))), Sp.Le(1n+Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)), a))) -> Roomed(y, lq, fl, dn, 1n+q, r, a, m, s, g, xs, fs):
   match s dense facts o:
     case Rest{+from, +to, +top, +full, +end, +next} +dense f Inl{le}:
-      room.small(q, y, fine, lq, fl, dn, fs, found, r, a, m, Rest{from, to, top, full, end, next}, g, cs, xs, holds, wf, dense, f, sp, le)
+      room.small(q, y, fine, lq, fl, dn, fs, found, r, a, m, s, g, cs, xs, holds, wf, dense, f, sp, le)
     case Rest{+from, +to, +top, +full, +end, +next} +dense Tuple{pg, Tuple{c, Tuple{ok, Tuple{fit, Tuple{te, Tuple{rn, Tuple{b, k}}}}}}} Inr{lt}:
-      +s0 = {Rest{from, to, top, full, end, next} : Rest}
+      +s0 = {s : Rest}
       room.big(q, y, lq, fl, dn, fs, found, r, a, ask, m, s0, g, cs, xs, holds, wf, dense, (pg, (c, (ok, (fit, (te, (rn, (b, k))))))), sp, lt,
         Re.reach.eng(q, y, lq, fs, ensure, some, Room.arg(y, a, top), m, Rest.regs(y, s0), g, pg, ok, enough, roomy(y, lq, g, a, top, full, end, pg, Wr.old.le(from, to, cs, Rt.Layout.old(y), top, fit), b, k)))
 
 # an end, for the engine before some grows
 def got.back(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +g: Hp.Eng, +h: Hp.Eng, +xs: Sp.Tree, +a: Nat, e: Got, +gr: En.Grown(g, h), got: Got.is(y, lq, fl, dn, h, xs, a, e)) -> Got.is(y, lq, fl, dn, g, xs, a, e):
   match e got:
-    case Got.goes{+r, +m, +rg, +k, +cs} Tuple{fm, Tuple{f, Tuple{p, Tuple{ok, Tuple{gk, rest}}}}}:
+    case Got.goes{_, _, _, +k, _} Tuple{fm, Tuple{f, Tuple{p, Tuple{ok, Tuple{gk, rest}}}}}:
       (fm, (f, (p, (ok, (Re.grown.join(g, h, k, gr, gk), rest)))))
     case Got.full{_, _, +k} Tuple{gk, Tuple{no, why}}:
       (Re.grown.join(g, h, k, gr, gk), (no, Re.stopped.join(y, g, h, k, gr, why)))

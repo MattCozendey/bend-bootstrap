@@ -90,61 +90,61 @@ def Is.efq(t: Bk.Term) -> Type:
 
 def inv_efq(-ds: List<&2, Bk.Def>, -u: Bk.Term, p: Th.Par<ds, Bk.Term.Efq{}, u>) -> {u == Bk.Term.Efq{} : Bk.Term}:
   match p:
-    case Th.Par.var{+y_i, +y_et, +y_eu}:
+    case Th.Par.var{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.ref{+y_k, +y_et, +y_eu}:
+    case Th.Par.ref{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.ann{+y_x, +y_x2, +y_T, +y_T2, y_px, y_pT, +y_et, +y_eu}:
+    case Th.Par.ann{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.lett{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.lett{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.typ{+y_q, +y_q2, y_pq, +y_et, +y_eu}:
+    case Th.Par.typ{_, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.min{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.min{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.all{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.all{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.lam{+y_q, +y_p, +y_f, +y_f2, y_pf, +y_ep, +y_et, +y_eu}:
+    case Th.Par.lam{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.app{+y_q, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.app{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.sig{+y_q, +y_A, +y_A2, +y_B, +y_B2, y_pA, y_pB, +y_et, +y_eu}:
+    case Th.Par.sig{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.tup{+y_q, +y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.tup{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.prj{+y_h, +y_h2, y_ph, +y_et, +y_eu}:
+    case Th.Par.prj{_, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.enu{+y_ks, +y_et, +y_eu}:
+    case Th.Par.enu{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.lab{+y_k, +y_et, +y_eu}:
+    case Th.Par.lab{_, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.mat{+y_k, +y_h, +y_h2, +y_m, +y_m2, y_ph, y_pm, +y_et, +y_eu}:
+    case Th.Par.mat{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.efq{+y_et, +y_eu}:
+    case Th.Par.efq{_, +y_eu}:
       y_eu
-    case Th.Par.eql{+y_a, +y_a2, +y_b, +y_b2, +y_T, +y_T2, y_pa, y_pb, y_pT, +y_et, +y_eu}:
+    case Th.Par.eql{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.rfl{+y_et, +y_eu}:
+    case Th.Par.rfl{+y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.rwt{+y_e, +y_e2, +y_P, +y_P2, +y_f, +y_f2, y_pe, y_pP, y_pf, +y_et, +y_eu}:
+    case Th.Par.rwt{_, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.delta{+y_k, +y_n, +y_T, +y_o, +y_eg, +y_ec, +y_et}:
+    case Th.Par.delta{_, _, _, _, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.unann{+y_x, +y_T, y_px, +y_et}:
+    case Th.Par.unann{_, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.unlet{+y_q, +y_v, +y_v2, +y_f, +y_f2, y_pv, y_pf, +y_et, +y_eu}:
+    case Th.Par.unlet{_, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.beta{+y_q, +y_p, +y_f, +y_f2, +y_x, +y_x2, y_pf, y_px, +y_et, +y_eu}:
+    case Th.Par.beta{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.split{+y_q, +y_r, +y_h, +y_h2, +y_a, +y_a2, +y_b, +y_b2, y_ph, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.split{_, _, _, _, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.hit{+y_q, +y_k, +y_h, +y_m, y_ph, +y_et}:
+    case Th.Par.hit{_, _, _, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.miss{+y_q, +y_j, +y_k, +y_h, +y_m, +y_m2, y_pm, +y_ne, +y_et, +y_eu}:
+    case Th.Par.miss{_, _, _, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.cast{+y_P, +y_f, y_pf, +y_et}:
+    case Th.Par.cast{_, _, _, +y_et}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
-    case Th.Par.meet{+y_a, +y_a2, +y_b, +y_b2, y_pa, y_pb, +y_et, +y_eu}:
+    case Th.Par.meet{_, _, _, _, _, _, +y_et, _}:
       Empty.absurd({u == Bk.Term.Efq{} : Bk.Term}, (%y_et : Is.efq(_); Unit{} : Empty))
 
 # a run of steps from Efq ends at Efq
@@ -165,7 +165,7 @@ def efq_sig(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +A: Bk.Term, +B: Bk.Term, c: TD.
 
 def efq_tup(+es: List<&2, Bk.Def>, -i: List<&2, Word(8n)>, +q: Bk.Quan, -a: Bk.Term, -b: Bk.Term, x: RW.TupAt<es, q, a, b, Ev.Term.inst(Bk.Term.Efq{}, Pg.Program.bytes(i))>) -> Empty:
   match x:
-    case RW.TupAt{+A, +B, pa, pb, c}:
+    case RW.TupAt{+A, +B, _, _, c}:
       efq_sig(es, q, A, B, c)
 
 # Session halt
@@ -220,64 +220,64 @@ def halt.ub(+es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}
 
 def halt.enu(E: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +u: Bk.Term, +A: Bk.Term, +B: Bk.Term, +pu: TD.TypedD<es, Nil{}, u, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}>, +cA: TD.ConvD<es, A, E>, +he: {F.Halt.enu(bk, E, Bk.Term.Sig{Bk.Quan.Q1{}, A, B}) == True{} : Bool}, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> H.Fix(u):
   match E:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Sig{+z0, +z1, +z2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       K.ff(H.Fix(u), he)
     case Bk.Term.Enu{+ks}:
       halt.ub(es, live, bk, sub, u, A, B, ks, pu, cA, he, o, H.ub(B.Term.whole(By.nf(u)), o, h))
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       K.ff(H.Fix(u), he)
     case Bk.Term.Efq{}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ff(H.Fix(u), he)
     case Bk.Term.Rfl{}:
       K.ff(H.Fix(u), he)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff(H.Fix(u), he)
 
 def halt.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, es), +u: Bk.Term, +pu: TD.TypedD<es, Nil{}, u, S>, +hk: {F.Halt.is_type(bk, S) == True{} : Bool}, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> H.Fix(u):
   match S:
-    case Bk.Term.Var{+z0}:
+    case Bk.Term.Var{_}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Ref{+z0}:
+    case Bk.Term.Ref{_}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Ann{+z0, +z1}:
+    case Bk.Term.Ann{_, _}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Let{+z0, +z1, +z2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Typ{+z0}:
+    case Bk.Term.Typ{_}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Min{+z0, +z1}:
+    case Bk.Term.Min{_, _}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.All{+z0, +z1, +z2}:
+    case Bk.Term.All{_, _, _}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Lam{+z0, +z1}:
+    case Bk.Term.Lam{_, _}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.App{+z0, +z1, +z2}:
+    case Bk.Term.App{_, _, _}:
       K.ff(H.Fix(u), hk)
     case Bk.Term.Sig{+q, +A, +B}:
       match q:
@@ -287,23 +287,23 @@ def halt.sig(S: Bk.Term, +es: List<&2, Bk.Def>, +live: {Cl.Book.is_live(es) == T
           halt.enu(Sw.Type.form(bk, A), es, live, bk, sub, u, A, B, pu, SM.form(es, live, bk, sub, A), hk, o, h)
         case Bk.Quan.Q2{}:
           K.ff(H.Fix(u), hk)
-    case Bk.Term.Tup{+z0, +z1, +z2}:
+    case Bk.Term.Tup{_, _, _}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Prj{+z0}:
+    case Bk.Term.Prj{_}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Enu{+z0}:
+    case Bk.Term.Enu{_}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Lab{+z0}:
+    case Bk.Term.Lab{_}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Mat{+z0, +z1, +z2}:
+    case Bk.Term.Mat{_, _, _}:
       K.ff(H.Fix(u), hk)
     case Bk.Term.Efq{}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Eql{+z0, +z1, +z2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ff(H.Fix(u), hk)
     case Bk.Term.Rfl{}:
       K.ff(H.Fix(u), hk)
-    case Bk.Term.Rwt{+z0, +z1, +z2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff(H.Fix(u), hk)
 
 # a halt of a session main whose state's arms Nil and Con are those of a list of bytes (F.Halt.ok, read in es, which

@@ -141,15 +141,15 @@ def field.top(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) -> Le(Out
     case Nt.Special.none{}:
       le.eq(Out.top(Cd.Load.put(x, i, d, r)), Nat.max(1n+d, Out.top(r)), load.put.top(x, i, d, r))
     case Nt.Special.zero{}:
-      field.top.non(Nt.Special.zero{}, i, x, d, r)
+      field.top.non(s, i, x, d, r)
     case Nt.Special.succ{}:
-      field.top.non(Nt.Special.succ{}, i, x, d, r)
+      field.top.non(s, i, x, d, r)
     case Nt.Special.wnil{}:
-      field.top.non(Nt.Special.wnil{}, i, x, d, r)
+      field.top.non(s, i, x, d, r)
     case Nt.Special.wcon{}:
-      field.top.non(Nt.Special.wcon{}, i, x, d, r)
+      field.top.non(s, i, x, d, r)
     case Nt.Special.u32{}:
-      field.top.non(Nt.Special.u32{}, i, x, d, r)
+      field.top.non(s, i, x, d, r)
 
 def grow.put.top(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out) ->
   Le(Out.top(Cd.Grow.put(b, x, d, t, r)), Nat.max(Nat.max(1n+d, 2n+t), Out.top(r))):
@@ -388,16 +388,16 @@ def exp.put.top(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
       le.eq(Out.top(Cd.Give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r)), Nat.max(1n+d, Out.top(r)),
         give.top(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r))
     case Nt.Exp.load{+x, +i}:
-      +b1 = Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{}))
+      +b1 = Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{}))
       +b2 = Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{}))
       +nx = Bool.pick(Nat, b2, 0n, Exp.top(x, t, t))
-      +o1 = Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r)
+      +o1 = Cd.Give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r)
       +o2 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
       +o3 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
       +o4 = Cd.Exp.put(x, t, t, o3)
       +h1 : Le(Out.top(o1), Nat.max(Nat.max(1n+d, nx), Out.top(r))) =
         max.up(Out.top(o1), 1n+d, Nat.max(1n+d, nx), Out.top(r),
-          le.eq(Out.top(o1), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r)),
+          le.eq(Out.top(o1), Nat.max(1n+d, Out.top(r)), give.top(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r)),
           As.max.l(1n+d, nx))
       +h2 : Le(Out.top(Bool.pick(Cd.Out, b2, o2, o4)), Nat.max(Nat.max(1n+d, nx), Out.top(r))) =
         max.swap_chain(Out.top(Bool.pick(Cd.Out, b2, o2, o4)), nx, Out.top(o3), 1n+d, Out.top(r),
@@ -767,11 +767,11 @@ def cell.fields.top(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
   Le(Out.top(Cd.Cell.fields(ty, es, i, r)), Nat.max(Cell.fields.top(ty, es, i), Out.top(r))):
   match es:
     case Nil{}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Nil{}, i, r), r, cell.fields.nil.eq(ty, i, r)) : Le(Out.top(_), Nat.max(Cell.fields.top(ty, Nil{}, i), Out.top(r)))
-      %Equal.sym(Nat, Cell.fields.top(ty, Nil{}, i), 0n, cell.fields.top.nil.eq(ty, i)) : Le(Out.top(r), Nat.max(_, Out.top(r)))
+      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es, i, r), r, cell.fields.nil.eq(ty, i, r)) : Le(Out.top(_), Nat.max(Cell.fields.top(ty, es, i), Out.top(r)))
+      %Equal.sym(Nat, Cell.fields.top(ty, es, i), 0n, cell.fields.top.nil.eq(ty, i)) : Le(Out.top(r), Nat.max(_, Out.top(r)))
       As.max.r(0n, Out.top(r))
     case Con{+x, Nil{}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Nil{}}
+      +es0 : List<&2, Nt.Exp> = es
       +fp = Cd.Fields.put(es0, 0n, i, r)
       %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, fp), cell.fields.one.eq(ty, x, i, r)) : Le(Out.top(_), Nat.max(Cell.fields.top(ty, es0, i), Out.top(r)))
       %Equal.sym(Nat, Cell.fields.top(ty, es0, i), Exps.need.top(es0, i), cell.fields.top.one.eq(ty, x, i)) : Le(Out.top(Cd.Exps.need(es0, i, fp)), Nat.max(_, Out.top(r)))
@@ -780,7 +780,7 @@ def cell.fields.top(+ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
     case Con{+x, Con{+y, Nil{}}}:
       cell.fields.two.top(ty, x, y, i, r)
     case Con{+x, Con{+y, Con{+z, +rest}}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
+      +es0 : List<&2, Nt.Exp> = es
       +fp = Cd.Fields.put(es0, 0n, i, r)
       %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, fp), cell.fields.many.eq(ty, x, y, z, rest, i, r)) : Le(Out.top(_), Nat.max(Cell.fields.top(ty, es0, i), Out.top(r)))
       %Equal.sym(Nat, Cell.fields.top(ty, es0, i), Exps.need.top(es0, i), cell.fields.top.many.eq(ty, x, y, z, rest, i)) : Le(Out.top(Cd.Exps.need(es0, i, fp)), Nat.max(_, Out.top(r)))
@@ -1114,7 +1114,7 @@ def instrs.words.rt_ok(+lim: Nat, xs: List<&2, Cd.Instr>, +at: U32, +ks: List<&2
   {WsRtOkAt(lim, Cd.Instrs.words(xs, at, ks)) == True{} : Bool}:
   match xs:
     case Nil{}:
-      ws.rt_ok.rev_go(lim, ks, Nil{}, hks, {==})
+      ws.rt_ok.rev_go(lim, ks, xs, hks, {==})
     case Con{Cd.Instr{+o, +x, +y, +e, +d}, +rest}:
       +mx = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(mx))
@@ -1291,15 +1291,15 @@ def fields.is.rt_ok(+lim: Nat, s: Nt.Special, +n: Nat, +x: Cd.Ref, +hx: {RefRtOk
     case Nt.Special.none{}:
       count.is.rt_ok(lim, n, x, hx)
     case Nt.Special.zero{}:
-      fields.is.non.rt_ok(lim, Nt.Special.zero{}, n, x, hx)
+      fields.is.non.rt_ok(lim, s, n, x, hx)
     case Nt.Special.succ{}:
-      fields.is.non.rt_ok(lim, Nt.Special.succ{}, n, x, hx)
+      fields.is.non.rt_ok(lim, s, n, x, hx)
     case Nt.Special.wnil{}:
-      fields.is.non.rt_ok(lim, Nt.Special.wnil{}, n, x, hx)
+      fields.is.non.rt_ok(lim, s, n, x, hx)
     case Nt.Special.wcon{}:
-      fields.is.non.rt_ok(lim, Nt.Special.wcon{}, n, x, hx)
+      fields.is.non.rt_ok(lim, s, n, x, hx)
     case Nt.Special.u32{}:
-      fields.is.non.rt_ok(lim, Nt.Special.u32{}, n, x, hx)
+      fields.is.non.rt_ok(lim, s, n, x, hx)
 
 def cell.is.rt_ok(+lim: Nat, n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref, +hx: {RefRtOk(lim, x) == True{} : Bool}) ->
   {StepsRtOk(lim, Cd.Cell.is(n, k, x)) == True{} : Bool}:
@@ -1579,15 +1579,15 @@ def field.put.rt_ok(+lim: Nat, s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: 
     case Nt.Special.none{}:
       load.put.rt_ok(lim, x, i, d, r, hx, hr)
     case Nt.Special.zero{}:
-      field.put.non.rt_ok(lim, Nt.Special.zero{}, i, x, d, r, hx, hr)
+      field.put.non.rt_ok(lim, s, i, x, d, r, hx, hr)
     case Nt.Special.succ{}:
-      field.put.non.rt_ok(lim, Nt.Special.succ{}, i, x, d, r, hx, hr)
+      field.put.non.rt_ok(lim, s, i, x, d, r, hx, hr)
     case Nt.Special.wnil{}:
-      field.put.non.rt_ok(lim, Nt.Special.wnil{}, i, x, d, r, hx, hr)
+      field.put.non.rt_ok(lim, s, i, x, d, r, hx, hr)
     case Nt.Special.wcon{}:
-      field.put.non.rt_ok(lim, Nt.Special.wcon{}, i, x, d, r, hx, hr)
+      field.put.non.rt_ok(lim, s, i, x, d, r, hx, hr)
     case Nt.Special.u32{}:
-      field.put.non.rt_ok(lim, Nt.Special.u32{}, i, x, d, r, hx, hr)
+      field.put.non.rt_ok(lim, s, i, x, d, r, hx, hr)
 
 def grow.put.rt_ok(+lim: Nat, +b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out,
   +hx: {RefRtOk(lim, x) == True{} : Bool}, hr: {OutRtOk(lim, r) == True{} : Bool}) ->
@@ -1827,12 +1827,12 @@ def exp.put.rt_ok(+lim: Nat, e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out,
     case Nt.Exp.reg{+i}:
       give.rt_ok(lim, Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r, {==}, {==}, hr)
     case Nt.Exp.load{+x, +i}:
-      pick.out.rt_ok(lim, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})),
-        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r),
+      pick.out.rt_ok(lim, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})),
+        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r),
         Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r),
           Cd.Exp.put(x, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r))),
-        give.rt_ok(lim, Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r,
-          exp.ref.rt_ok(lim, Nt.Exp.load{x, i}, True{}, t, he), {==}, hr),
+        give.rt_ok(lim, Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r,
+          exp.ref.rt_ok(lim, e, True{}, t, he), {==}, hr),
         pick.out.rt_ok(lim, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})),
           Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r),
           Cd.Exp.put(x, t, t, Cd.Load.put(Cd.Ref.local{t}, i, d, r)),
@@ -2055,10 +2055,10 @@ def cell.fields.rt_ok(+lim: Nat, +ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r
   {OutRtOk(lim, Cd.Cell.fields(ty, es, i, r)) == True{} : Bool}:
   match es:
     case Nil{}:
-      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, Nil{}, i, r), r, cell.fields.nil.eq(ty, i, r)) : {OutRtOk(lim, _) == True{} : Bool}
+      %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es, i, r), r, cell.fields.nil.eq(ty, i, r)) : {OutRtOk(lim, _) == True{} : Bool}
       hr
     case Con{+x, Nil{}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Nil{}}
+      +es0 : List<&2, Nt.Exp> = es
       %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, Cd.Fields.put(es0, 0n, i, r)), cell.fields.one.eq(ty, x, i, r)) : {OutRtOk(lim, _) == True{} : Bool}
       exps.need.rt_ok(lim, es0, i, Cd.Fields.put(es0, 0n, i, r), hes, fields.put.rt_ok(lim, es0, 0n, i, r, hes, hr))
     case Con{+x, Con{+y, Nil{}}}:
@@ -2066,7 +2066,7 @@ def cell.fields.rt_ok(+lim: Nat, +ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r
       +hy = K.and.l(ExpRtOk(lim, y), True{}, K.and.r(ExpRtOk(lim, x), ExpRtOk(lim, y) && True{}, hes))
       cell.fields.two.rt_ok(lim, ty, x, y, i, r, hx, hy, hr)
     case Con{+x, Con{+y, Con{+z, +rest}}}:
-      +es0 : List<&2, Nt.Exp> = Con{x, Con{y, Con{z, rest}}}
+      +es0 : List<&2, Nt.Exp> = es
       %Equal.sym(Cd.Out, Cd.Cell.fields(ty, es0, i, r), Cd.Exps.need(es0, i, Cd.Fields.put(es0, 0n, i, r)), cell.fields.many.eq(ty, x, y, z, rest, i, r)) : {OutRtOk(lim, _) == True{} : Bool}
       exps.need.rt_ok(lim, es0, i, Cd.Fields.put(es0, 0n, i, r), hes, fields.put.rt_ok(lim, es0, 0n, i, r, hes, hr))
 

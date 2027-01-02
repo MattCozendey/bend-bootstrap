@@ -142,7 +142,7 @@ def Only(t: Nm.Trie<Bui.Seen>, +s: Nt.Side, +hs: Lk.Homes<Bui.Seen>, +g: G.Reg()
 def Table(hs: Lk.Homes<Bui.Seen>, +g: G.Reg()) -> Data:
   match hs:
     case Lk.Homes{+cs, +vs, +ts}:
-      K.P2(Only(cs, Nt.Side.call{}, Lk.Homes{cs, vs, ts}, g), K.P2(Only(vs, Nt.Side.value{}, Lk.Homes{cs, vs, ts}, g), Only(ts, Nt.Side.tree{}, Lk.Homes{cs, vs, ts}, g)))
+      K.P2(Only(cs, Nt.Side.call{}, hs, g), K.P2(Only(vs, Nt.Side.value{}, hs, g), Only(ts, Nt.Side.tree{}, hs, g)))
 
 # the engine st, whose last program is la, had these turns since it made one from nothing
 def Kept.in(ts: Tn.Turns(), +la: En.Last, +st: En.Engine) -> Data:
@@ -150,8 +150,8 @@ def Kept.in(ts: Tn.Turns(), +la: En.Last, +st: En.Engine) -> Data:
     case Nil{}:
       {En.Last.rank(la) == 0n : Nat}
     case Con{+t, +rest}:
-      K.P2({En.Last.linked(la) == Tn.Turns.linked(Con{t, rest}) : Lk.Linked}, K.P2(Tn.Right(Con{t, rest}), K.P2(Tn.Odd(Tn.Turns.homes(Con{t, rest}), En.Last.odd(la)),
-        K.P2({En.Last.start(la) == Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}) : List<&2, Nt.Home>}, K.P2(St.Good(En.Last.changes(la)), K.P2(Table(En.Last.homes(la), Tn.Turns.homes(Con{t, rest})), Stay(Tn.Turns.homes(Con{t, rest}), la, st)))))))
+      K.P2({En.Last.linked(la) == Tn.Turns.linked(ts) : Lk.Linked}, K.P2(Tn.Right(ts), K.P2(Tn.Odd(Tn.Turns.homes(ts), En.Last.odd(la)),
+        K.P2({En.Last.start(la) == Ob.Obj.homes(Tn.Turn.runtime(t), Nil{}) : List<&2, Nt.Home>}, K.P2(St.Good(En.Last.changes(la)), K.P2(Table(En.Last.homes(la), Tn.Turns.homes(ts)), Stay(Tn.Turns.homes(ts), la, st)))))))
 
 def Kept(+n: Op.Seed, +h: Op.Ops(), +ts: Tn.Turns()) -> Data:
   Kept.in(ts, En.Engine.last(Op.run(h, n)), Op.run(h, n))
@@ -171,7 +171,7 @@ def After(us: Tn.Turns(), +ts: Tn.Turns()) -> Data:
     case Nil{}:
       Unit
     case Con{+u, +rest}:
-      {Con{u, rest} == ts : Tn.Turns()}
+      {us == ts : Tn.Turns()}
 
 # the engine st has the objects of the program g
 def Had(g: G.Reg(), +st: En.Engine) -> Data:

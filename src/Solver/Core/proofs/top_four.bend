@@ -22,7 +22,7 @@ def or_zero(n: Nat, w: Word(n)) -> {Word.or(n, w, Word.zero(n)) == w : Word(n)}:
     case 1n+p:
       match w:
         case WCon{+b, +t}:
-          %Equal.sym(Bool, Bool.or(b, False{}), b, or_f(b)) : {WCon{_, Word.or(p, t, Word.zero(p))} == WCon{b, t} : Word(1n+p)}
+          %Equal.sym(Bool, Bool.or(b, False{}), b, or_f(b)) : {WCon{_, Word.or(p, t, Word.zero(p))} == w : Word(1n+p)}
           Equal.cong(Word(p), Word(1n+p), z => WCon{b, z}, Word.or(p, t, Word.zero(p)), t, or_zero(p, t))
 
 def next_bits(+b0: Bool, +b1: Bool, +b2: Bool, +b3: Bool, +b4: Bool, +b5: Bool, +b6: Bool, +b7: Bool, +b8: Bool, +b9: Bool, +b10: Bool, +b11: Bool, +b12: Bool, +b13: Bool, +b14: Bool, +b15: Bool, +b16: Bool, +b17: Bool, +b18: Bool, +b19: Bool, +b20: Bool, +b21: Bool, +b22: Bool, +b23: Bool, +b24: Bool, +b25: Bool, +b26: Bool, +b27: Bool, +b28: Bool, +b29: Bool, +b30: Bool, +b31: Bool, -rest: List<&2, Word(8n)>) ->

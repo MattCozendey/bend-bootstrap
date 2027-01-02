@@ -76,7 +76,7 @@ def put_other(+j: Name(), +k: Name(), +s: Marks(), e: {Sd.Name.is_eq(j, k) == Fa
 def or_no(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> Sp.And<{a == False{} : Bool}, {b == False{} : Bool}>:
   match a:
     case True{}:
-      K.ft(Sp.And<{True{} == False{} : Bool}, {b == False{} : Bool}>, h)
+      K.ft(Sp.And<{a == False{} : Bool}, {b == False{} : Bool}>, h)
     case False{}:
       Sp.And{{==}, h}
 
@@ -144,7 +144,7 @@ def or_move(a: Bool, b: Bool, -c: Bool, h: {Bool.or(Bool.or(a, b), c) == True{} 
 def drop_if(b: Bool, +k: Name(), +j: Name(), -c: Bool, -d: Bool, +r: Names(), hr: {Th.Names.has(r, k) == False{} : Bool}, hj: {Th.Names.has(r, j) == True{} : Bool}, e: {Sd.Name.is_eq(k, j) == b : Bool}, h: {Bool.or(Bool.or(b, c), d) == True{} : Bool}) -> {Bool.or(c, d) == True{} : Bool}:
   match b:
     case True{}:
-      K.ft({Bool.or(c, d) == True{} : Bool}, Equal.trans(Bool, True{}, Th.Names.has(r, k), False{}, Equal.trans(Bool, True{}, Th.Names.has(r, j), Th.Names.has(r, k), Equal.sym(Bool, Th.Names.has(r, j), True{}, hj),
+      K.ft({Bool.or(c, d) == b : Bool}, Equal.trans(Bool, b, Th.Names.has(r, k), False{}, Equal.trans(Bool, b, Th.Names.has(r, j), Th.Names.has(r, k), Equal.sym(Bool, Th.Names.has(r, j), b, hj),
         Equal.cong(Name(), Bool, u => Th.Names.has(r, u), j, k, Equal.sym(Name(), k, j, Np.name.eq(k, j, e)))), hr))
     case False{}:
       h
@@ -152,7 +152,7 @@ def drop_if(b: Bool, +k: Name(), +j: Name(), -c: Bool, -d: Bool, +r: Names(), hr
 def no_two(a: Bool, -b: Bool, ha: {a == False{} : Bool}, hb: {b == False{} : Bool}) -> {Bool.or(a, b) == False{} : Bool}:
   match a:
     case True{}:
-      K.ft({True{} == False{} : Bool}, ha)
+      K.ft({a == False{} : Bool}, ha)
     case False{}:
       hb
 
@@ -160,7 +160,7 @@ def hit_in(m: Bool, +k: Name(), +js: Names(), +s: Marks(), +r: Names(), +refs: R
   h: {Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)) == True{} : Bool}) -> {Th.Names.has(r, k) == False{} : Bool}:
   match m:
     case True{}:
-      K.ft({Th.Names.has(r, k) == False{} : Bool}, Equal.trans(Bool, True{}, Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), False{}, Equal.sym(Bool, Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), True{}, h),
+      K.ft({Th.Names.has(r, k) == False{} : Bool}, Equal.trans(Bool, m, Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), False{}, Equal.sym(Bool, Bool.or(Y.Marks.has(k, s), Y.Names.meet(js, s)), m, h),
         no_two(Y.Marks.has(k, s), Y.Names.meet(js, s), off_at(r, s, k, o, em), meet_no(js, r, s, o, (%Equal.sym(Names(), js, Y.Refs.list(Nm.Trie.get(Names(), k, refs)), ejs) : O.In(_, r); inner_at(r, r, refs, k, i, em))))))
     case False{}:
       em
@@ -236,7 +236,7 @@ def over_off(ks: Names(), +x: Y.Index, +all: Names(), +s: Marks(), +r: Names(), 
 def not_true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -310,7 +310,7 @@ def spec_step(b: Bool, c: Bool, +n: Name(), +k: Name(), +T: Bk.Term, +v: Bk.Term
       +w = K.and.l(Bool.and(Sl.Term.within(T, r), Sl.Term.within(v, r)), Sl.Defs.within(kept, r), h)
       Re.join_in(Re.Ns(T, v), Y.Refs.list(m), r, ns_in(T, v, r, K.and.l(Sl.Term.within(T, r), Sl.Term.within(v, r), w), K.and.r(Sl.Term.within(T, r), Sl.Term.within(v, r), w)), go(K.and.r(Bool.and(Sl.Term.within(T, r), Sl.Term.within(v, r)), Sl.Defs.within(kept, r), h)))
     case True{} False{}:
-      K.ft(O.In(Re.Join(Re.Ns(T, v), Y.Refs.list(m)), r), Equal.trans(Bool, True{}, Th.Names.has(r, n), False{}, Equal.sym(Bool, Th.Names.has(r, n), True{}, (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : {Th.Names.has(r, _) == True{} : Bool}; hk)), ec))
+      K.ft(O.In(Re.Join(Re.Ns(T, v), Y.Refs.list(m)), r), Equal.trans(Bool, b, Th.Names.has(r, n), c, Equal.sym(Bool, Th.Names.has(r, n), b, (%Equal.sym(Name(), n, k, Np.name.eq(n, k, eb)) : {Th.Names.has(r, _) == b : Bool}; hk)), ec))
     case False{} True{}:
       go(K.and.r(Bool.and(Sl.Term.within(T, r), Sl.Term.within(v, r)), Sl.Defs.within(kept, r), h))
     case False{} False{}:
@@ -364,7 +364,7 @@ def over_there(open: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds
       off_empty(r)
     case Con{+k, +rest}:
       +all = Sl.Defs.names(Sh.Shelf.defs(x))
-      over_off(all, Sh.Shelf.x(x), all, V.Marks.of(V.Names.there(Con{k, rest}, Sh.Shelf.x(x))), r, inner(r, x, ds, sf, r, O.in_self(r), h), O.in_self(all), off_marks(r, V.Names.there(Con{k, rest}, Sh.Shelf.x(x)), ap))
+      over_off(all, Sh.Shelf.x(x), all, V.Marks.of(V.Names.there(open, Sh.Shelf.x(x))), r, inner(r, x, ds, sf, r, O.in_self(r), h), O.in_self(all), off_marks(r, V.Names.there(open, Sh.Shelf.x(x)), ap))
 
 # no name of a closed list without holes rests on a hole
 def open_over(+open: Names(), +x: Sh.Shelf, +ds: Defs(), +sf: Sp.Shelf.For<x, ds>, +r: Names(), +ap: {Sl.Names.apart(r, open) == True{} : Bool}, +h: {Sl.Defs.within(D.Defs.keep(ds, r), r) == True{} : Bool}) -> Off(r, V.Open.over(open, x)):

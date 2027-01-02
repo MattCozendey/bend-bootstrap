@@ -202,7 +202,7 @@ def pos.when(+xs: Cd.Val, +l: D.Fit, +b: Dr.Body, +es: Dr.Ix, +m: Nat, +n: Nat, 
 def pos.plain(ys: Maybe<&2, Cd.Val>, +l: D.Fit, +b: Dr.Body, t: Dr.Tab, +kd: List<&2, Cd.Def>, +env: Fl.Val, +kf: List<&2, Cd.Frame>, -s: Cd.Step, h: L.StepIs(D.Tpl.pos.of(ys, l, b, t, kd, env, kf), s)) -> L.StepIs(D.Tpl.pos.of(ys, l, b, Dr.Tab.plain(t), kd, env, kf), s):
   match ys t:
     case Some{+xs} Dr.Tab{+es, +m, +n}:
-      pos.when(xs, l, b, es, m, n, kd, env, kf, s, Tb.when.use(Bool.and(D.Vals.fit(l, xs), D.Tab.fits(False{}, Dr.Tab{es, m, n}, env)), u => D.Body.pos(b, kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(xs)), kf), s, h))
+      pos.when(xs, l, b, es, m, n, kd, env, kf, s, Tb.when.use(Bool.and(D.Vals.fit(l, xs), D.Tab.fits(False{}, t, env)), u => D.Body.pos(b, kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(xs)), kf), s, h))
     case None{} _:
       h
 
@@ -251,7 +251,7 @@ def words.plain(ys: Maybe<&2, Cd.Val>, +w: Fl.Way, +b: Dr.Body, +es: Dr.Ix, +m: 
   match ys:
     case Some{+xs}:
       %Equal.sym(D.Rho(), D.Ents.eval(kd, D.Ix.list(Dr.Ents.plain(es, m, n), m), D.Rho.of(xs)), D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(xs)), eval.same(es, m, n, kd, D.Rho.of(xs), h)) :
-        {D.Body.words(b, w, Dr.Tab.plain(Dr.Tab{es, m, n}), kd, _, kf) == D.Tpl.words.of(Some{xs}, w, b, Dr.Tab{es, m, n}, kd, kf) : Nat}
+        {D.Body.words(b, w, Dr.Tab.plain(Dr.Tab{es, m, n}), kd, _, kf) == D.Tpl.words.of(ys, w, b, Dr.Tab{es, m, n}, kd, kf) : Nat}
       words.body(b, w, es, m, n, kd, D.Ents.eval(kd, D.Ix.list(es, m), D.Rho.of(xs)), kf, h)
     case None{}:
       {==}

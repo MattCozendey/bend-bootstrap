@@ -280,16 +280,16 @@ def Same(c: Lk.Linked, d: Lk.Linked) -> Data:
 
 def same.eq(c: Lk.Linked, d: Lk.Linked, h: Same(c, d)) -> {c == d : Lk.Linked}:
   match c d:
-    case Lk.Linked{+a1, +a2, +a3, +a4, +a5} Lk.Linked{+b1, +b2, +b3, +b4, +b5}:
+    case Lk.Linked{+a1, +a2, +a3, +a4, _} Lk.Linked{_, +b2, +b3, +b4, +b5}:
       (e1, h1) = h
       (e2, h2) = h1
       (e3, h3) = h2
       (e4, e5) = h3
-      %e1 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{_, b2, b3, b4, b5} : Lk.Linked}
-      %e2 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, _, b3, b4, b5} : Lk.Linked}
-      %e3 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, a2, _, b4, b5} : Lk.Linked}
-      %e4 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, a2, a3, _, b5} : Lk.Linked}
-      %e5 : {Lk.Linked{a1, a2, a3, a4, a5} == Lk.Linked{a1, a2, a3, a4, _} : Lk.Linked}
+      %e1 : {c == Lk.Linked{_, b2, b3, b4, b5} : Lk.Linked}
+      %e2 : {c == Lk.Linked{a1, _, b3, b4, b5} : Lk.Linked}
+      %e3 : {c == Lk.Linked{a1, a2, _, b4, b5} : Lk.Linked}
+      %e4 : {c == Lk.Linked{a1, a2, a3, _, b5} : Lk.Linked}
+      %e5 : {c == Lk.Linked{a1, a2, a3, a4, _} : Lk.Linked}
       {==}
 
 def source.linked(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>) -> {Ls.Source.linked(Rup.Source{rs, ss, ps}) == Nb.Parts.linked(Lk.Runtime.with(Ob.Obj.of(rs), ss), Ls.Parts.objs(ps)) : Lk.Linked}:
@@ -310,9 +310,9 @@ def named(+rs: Funs(), +ss: Funs(), +ps: List<&2, Nt.Part>, +dp: List<&2, Nat>, 
 def of.source(c: Rup.Source, +dp: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Rup.Source.program(c), dp) == True{} : Bool}, made: {Lk.Linked.module(Ls.Source.linked(c)) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):
   match c:
     case Rup.Source{+rs, +ss, +ps}:
-      of.linked(rs, ss, ps, dp, w, Ls.Source.linked(Rup.Source{rs, ss, ps}), source.linked(rs, ss, ps), named(rs, ss, ps, dp, valid),
-        K.p2.fst({Nt.Fun.all_valid(All(rs, ss, ps), All(rs, ss, ps), dp) == True{} : Bool}, K.P2({Nt.Fun.is_in(All(rs, ss, ps), Nt.Fn.rt{Rt.Rt.alloc()}, 1n) == True{} : Bool}, {Nt.Fun.is_in(All(rs, ss, ps), Nt.Fn.rt{Rt.Rt.run()}, 2n) == True{} : Bool}), So.valid(Rup.Source{rs, ss, ps}, dp, valid)),
-        module.fits(Ls.Source.linked(Rup.Source{rs, ss, ps}), w, made))
+      of.linked(rs, ss, ps, dp, w, Ls.Source.linked(c), source.linked(rs, ss, ps), named(rs, ss, ps, dp, valid),
+        K.p2.fst({Nt.Fun.all_valid(All(rs, ss, ps), All(rs, ss, ps), dp) == True{} : Bool}, K.P2({Nt.Fun.is_in(All(rs, ss, ps), Nt.Fn.rt{Rt.Rt.alloc()}, 1n) == True{} : Bool}, {Nt.Fun.is_in(All(rs, ss, ps), Nt.Fn.rt{Rt.Rt.run()}, 2n) == True{} : Bool}), So.valid(c, dp, valid)),
+        module.fits(Ls.Source.linked(c), w, made))
 
 # FACT: what the laws of ../spec.bend need of the linker
 def of(+c: Rup.Source, +ds: List<&2, Nat>, +w: List<&2, Word(8n)>, +valid: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, +made: {Ls.Source.module(c) == Some{w} : Maybe<&2, List<&2, Word(8n)>>}) -> So.Of(c, w):

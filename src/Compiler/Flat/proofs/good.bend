@@ -264,7 +264,7 @@ def held.of(as: List<&2, Fl.Atom>, m: Nat, h: Ok(Fl.Atoms.fit(as)), g: Ok(Nat.is
   match as m:
     case Nil{} _:
       {==}
-    case Con{+a, +rest} 0n:
+    case Con{_, +rest} 0n:
       K.zero.succ(Ok(False{}), List.length(&2, Fl.Atom, rest), Equal.sym(Nat, 1n+List.length(&2, Fl.Atom, rest), 0n, K.le.zero(1n+List.length(&2, Fl.Atom, rest), g)))
     case Con{+a, +rest} 1n+p:
       +h2 = h
@@ -276,7 +276,7 @@ def held.up(as: List<&2, Fl.Atom>, m: Nat, h: Held(as, m)) -> Held(as, 1n+m):
       {==}
     case Con{_, _} 0n:
       K.ff(Held(as, 1n), h)
-    case Con{+a, +rest} 1n+(+p):
+    case Con{_, +rest} 1n+(+p):
       (x, y) = h
       (x, held.up(rest, p, y))
 
@@ -404,8 +404,8 @@ def lit.good(v: Cd.Val, +n: Nat, -go: Fl.Atom -> Nat -> Fl.Code, -sg: Sigs, -ns:
     case Cd.Val.lab{+k}:
       g(Fl.Atom.imm{Fl.Val.lab{k}}, n, {==})
     case Cd.Val.tup{+q, +a, +b}:
-      lit.or(Fc.Lit.number(Cd.Val.tup{q, a, b}), n, go,
-        go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), sg, ns, Co.number.fits(Cd.Val.tup{q, a, b}), g,
+      lit.or(Fc.Lit.number(v), n, go,
+        go2 => Fa.Lit.code(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go2(Fl.Atom.loc{n3}, 1n+n3)})), sg, ns, Co.number.fits(v), g,
         w => lit.good(a, n, x => n2 => Fa.Lit.code(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}), sg, ns,
           +x => +n2 => hx => lit.good(b, n2, y => +n3 => Fl.Code.op{Fl.Op.tup{q, x, y}, go(Fl.Atom.loc{n3}, 1n+n3)}, sg, ns,
             +y => +n3 => hy => (K.and.i(Fl.Atom.fits(x), Fl.Atom.fits(y), hx, hy), w(Fl.Atom.loc{n3}, 1n+n3, {==})))))
@@ -548,13 +548,13 @@ def call.info(i: Maybe<&2, Fc.Info>, +k: List<&2, Word(8n)>, +as: List<&2, Fl.At
     case Some{Fc.Info{+ds, +p, +q, +r, +il}} +as0:
       call.of(Fa.Atoms.fit(ds, as0), ds, k, as0, n, sg, ns, args.fit(ds, as0, h),
         +m => +e2 =>
-          %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, ns), Some{Fc.Info{ds, p, q, r, il}}, e) : Ok(Pl.Info.takes(_, m))
+          %Equal.sym(Maybe<&2, Fc.Info>, Nm.Trie.get(Fc.Info, k, ns), i, e) : Ok(Pl.Info.takes(_, m))
           %e2 : Ok(Nat.is_eq(List.length(&2, Bool, ds), _))
           K.eq.refl(List.length(&2, Bool, ds)), h, g)
     case None{} Nil{}:
-      K.ff(Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(None{}), Nil{}), k, Nil{}, n), sg, ns), l)
+      K.ff(Good(Fa.Call.code(Fa.Atoms.fit(Fc.Info.args(i), as), k, as, n), sg, ns), l)
     case None{} Con{+a, +rest}:
-      tree.good(k, Con{a, rest}, n, sg, ns, h, g)
+      tree.good(k, as, n, sg, ns, h, g)
 
 # The parts of Code.flat
 # ----------------------

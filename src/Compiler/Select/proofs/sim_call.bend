@@ -27,7 +27,7 @@ def exps.nil(h: Ss.Here, +ls: List<&2, Nt.Wd>) -> {Nt.State.exps(Ss.Here.state(h
 def exps.con(h: Ss.Here, +e: Nt.Exp, +es: List<&2, Nt.Exp>, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +ws: List<&2, Nt.Wd>, g1: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
   g2: {Nt.State.exps(Ss.Here.state(h), es, ls) == Some{ws} : Maybe<&2, List<&2, Nt.Wd>>}) -> {Nt.State.exps(Ss.Here.state(h), Con{e, es}, ls) == Some{Con{w, ws}} : Maybe<&2, List<&2, Nt.Wd>>}:
   match h:
-    case Ss.Here{+m, +r, +g0, +new, +old}:
+    case Ss.Here{+m, +r, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r, g0), e, ls), Some{w}, g1) : {Nt.Wds.cons(_, Nt.State.exps(Hp.State.of(m, r, g0), es, ls)) == Some{Con{w, ws}} : Maybe<&2, List<&2, Nt.Wd>>}
       %Equal.sym(Maybe<&2, List<&2, Nt.Wd>>, Nt.State.exps(Hp.State.of(m, r, g0), es, ls), Some{ws}, g2) : {Nt.Wds.cons(Some{w}, _) == Some{Con{w, ws}} : Maybe<&2, List<&2, Nt.Wd>>}
       {==}

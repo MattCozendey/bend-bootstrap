@@ -40,7 +40,7 @@ def push.made(a: Dr.AbsFrs, res: Dr.Pushes, -sl: Bool, +x: R.Cx, -env: Fl.Val, -
       g
     case Dr.AbsFrs{_, Dr.Abs{_, _, _, None{}, True{}}} Dr.Pushes.no{}:
       Unit{}
-    case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{i}, True{}}} _:
+    case Dr.AbsFrs{_, Dr.Abs{_, _, _, Some{_}, True{}}} _:
       (_, (_, (_, d))) = h
       d
     case Dr.AbsFrs{_, Dr.Abs{_, _, _, None{}, False{}}} _:
@@ -94,9 +94,9 @@ def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: F
       Unit{}
     case 1n+(+m) Con{Dr.Fr{+f, +vs, +mk}, +rest}:
       +k = More(vs, rest)
-      %Equal.sym(Dr.Pushes, Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}), Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))), step.is(m, f, vs, mk, rest, t, sl)) : T.Pushes.make(_, x, env, r, gs, hs)
+      %Equal.sym(Dr.Pushes, Dr.Frs.pushes(1n+m, t, sl, fs), Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))), step.is(m, f, vs, mk, rest, t, sl)) : T.Pushes.make(_, x, env, r, gs, hs)
       push.step(f, vs, mk, List.take(&2, Dr.Fr, rest, k), List.drop(&2, Dr.Fr, rest, k), Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, k)), t, sl, x, env, r, tk, gs, hs,
-        M.frs.split(Con{Dr.Fr{f, vs, mk}, rest}, 1n+k, R.Cx.defs(x), r, gs, hs, e), js => b => pushes(m, List.drop(&2, Dr.Fr, rest, k), t, sl, x, env, r, tk, gs, js, b))
+        M.frs.split(fs, 1n+k, R.Cx.defs(x), r, gs, hs, e), js => b => pushes(m, List.drop(&2, Dr.Fr, rest, k), t, sl, x, env, r, tk, gs, js, b))
 
 def T.pushes.ok(t, x, env, r, h, n, sl, fs, gs, hs, e):
   pushes(n, fs, t, sl, x, env, r, h, gs, hs, e)

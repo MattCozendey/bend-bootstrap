@@ -293,7 +293,7 @@ def Rule.put(ok: Bool, defs: Array<S.Def>, k: U32, x: S.Def, f: U32) -> Rule:
       +f = f
       Rule{Array.set(S.Def, defs, k, S.Def{i, ty, v, U32.or(U32.shl(f), o)}), Bool.or(U32.is_zero(f), U32.is_zero(U32.and(o, 1)))}
     case False{} _:
-      Rule{defs, False{}}
+      Rule{defs, ok}
 
 def Def.has(x: S.Def, body: U32) -> Bool:
   match x:

@@ -119,17 +119,17 @@ def atom.ok(a: Cd.Atom, +e: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho()
     case Cd.Atom.loc{+i}:
       loc.ok(e, i, kd, r, xs, he, s, h)
     case Cd.Atom.lab{+k}:
-      (%Ki.some.inj(Dr.Sym, Dr.Sym.lab(k), s, h) : Atom.is(kd, r, xs, Cd.Atom.lab{k}, _); (Cd.Val.lab{k}, ({==}, {==})))
+      (%Ki.some.inj(Dr.Sym, Dr.Sym.lab(k), s, h) : Atom.is(kd, r, xs, a, _); (Cd.Val.lab{k}, ({==}, {==})))
     case Cd.Atom.nil{}:
-      (%Ki.some.inj(Dr.Sym, Dr.Sym.nil(), s, h) : Atom.is(kd, r, xs, Cd.Atom.nil{}, _); (Cd.Val.nil{}, ({==}, {==})))
+      (%Ki.some.inj(Dr.Sym, Dr.Sym.nil(), s, h) : Atom.is(kd, r, xs, a, _); (Cd.Val.nil{}, ({==}, {==})))
     case Cd.Atom.rfl{}:
-      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, Cd.Atom.rfl{}, s), s, h)
+      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, a, s), s, h)
     case Cd.Atom.opq{}:
-      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, Cd.Atom.opq{}, s), s, h)
+      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, a, s), s, h)
     case Cd.Atom.glo{+k}:
-      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, Cd.Atom.glo{k}, s), s, h)
+      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, a, s), s, h)
     case Cd.Atom.bad{}:
-      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, Cd.Atom.bad{}, s), s, h)
+      Ki.none.some(Dr.Sym, Atom.is(kd, r, xs, a, s), s, h)
 
 def Atoms.is(+as: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, -r: D.Rho(), -xs: Cd.Val, +ss: List<&2, Dr.Sym>) -> Data:
   Sigma<&2, &2, Cd.Val, vs => R.P2({Cd.Atom.vals(kd, xs, as) == Some{vs} : Maybe<&2, Cd.Val>}, R.Is(D.Syms.den(kd, r, ss), vs))>
@@ -155,7 +155,7 @@ def atoms.ok(as: List<&2, Cd.Atom>, +e: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>,
   Atoms.is(as, kd, r, xs, ss):
   match as:
     case Nil{}:
-      (%Ki.some.inj(List<&2, Dr.Sym>, Nil{}, ss, h) : Atoms.is(Nil{}, kd, r, xs, _); (Cd.Val.nil{}, ({==}, {==})))
+      (%Ki.some.inj(List<&2, Dr.Sym>, as, ss, h) : Atoms.is(as, kd, r, xs, _); (Cd.Val.nil{}, ({==}, {==})))
     case Con{+a, +rest}:
       atoms.con(Dr.Arm.atom(e, a), Dr.Arm.atoms(e, rest), a, rest, kd, r, xs, ss, h, s => q => atom.ok(a, e, kd, r, xs, he, s, q), zs => q => atoms.ok(rest, e, kd, r, xs, he, zs, q))
 
@@ -446,94 +446,94 @@ def arm.ok(n: Nat, c: Cd.Code, +b: Bool, +cx: Dr.Ctx, +E: D.Env, kn: Kn(b, cx, E
         s => q => g => open.ok(s, b, a, d, D.Env.defs(E), r, xs, gs, y, e, he, u => t => Dr.Arm.end(p, d, cx, Dr.Syms.append(e, [u, t]), i, j), atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
           u => t => g2 => ys => hy => arm.ok(p, d, b, cx, E, kn, Dr.Syms.append(e, [u, t]), i, j, r, ys, gs, hy, w, y, g2)))
     case 1n+(+p) Cd.Code.more{+a, +c1, +m1}:
-      bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.more(s, c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.more{a, c1, m1}, xs, gs}}, y, gs),
+      bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.more(s, c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs),
         s => q => g => more.ok(s, b, a, c1, m1, D.Env.defs(E), r, xs, gs, y, d => Dr.Arm.end(p, d, cx, e, i, j), atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
           d => g2 => arm.ok(p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
     case 1n+(+p) Cd.Code.mat{+a, +k, +c1, +m1}:
-      bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.mat(s, k, c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.mat{a, k, c1, m1}, xs, gs}}, y, gs),
+      bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.mat(s, k, c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j)), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs),
         s => q => g => mat.ok(s, b, a, k, c1, m1, D.Env.defs(E), r, xs, gs, y, d => Dr.Arm.end(p, d, cx, e, i, j), atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
           d => g2 => arm.ok(p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
     case 1n+(+p) Cd.Code.case{+a, +k, 0n, +c1, +m1}:
-      bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.case(s, i, u => Dr.Arm.pick(Sd.Name.is_eq(j, k), c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j))), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.case{a, k, 0n, c1, m1}, xs, gs}}, y, gs),
+      bind.use(Dr.Sym, Dr.Arm.atom(e, a), s => Dr.Arm.case(s, i, u => Dr.Arm.pick(Sd.Name.is_eq(j, k), c1, m1, d => Dr.Arm.end(p, d, cx, e, i, j))), y, h, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs),
         s => q => g => case.ok(s, b, a, k, c1, m1, D.Env.defs(E), r, xs, gs, y, d => Dr.Arm.end(p, d, cx, e, i, j), i, j, append.nil(e, D.Env.defs(E), r, xs, he), w, atom.ok(a, e, D.Env.defs(E), r, xs, he, s, q), g,
           d => g2 => arm.ok(p, d, b, cx, E, kn, e, i, j, r, xs, gs, he, w, y, g2)))
     case 0n Cd.Code.ret{+f0}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.ret{f0}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.lit{+f0}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.lit{f0}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.eval{+f0}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.eval{f0}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.eval{+f0}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.eval{f0}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.app{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.app{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.app{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.app{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.apply{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.apply{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.apply{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.apply{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.call{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.call{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.call{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.call{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.jump{+f0}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.jump{f0}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.push{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.push{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.push{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.push{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.tup{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.tup{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.tup{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.tup{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.con{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.con{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.clo{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.clo{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.clo{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.clo{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.exp{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.exp{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.exp{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.exp{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.pap{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.pap{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.pap{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.pap{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.open{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.open{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.split{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.split{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.split{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.split{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.unpair{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.unpair{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.unpair{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.unpair{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.data{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.data{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.data{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.data{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.mat{+f0, +f1, +f2, +f3}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.mat{f0, f1, f2, f3}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.case{+f0, +f1, +f2, +f3, +f4}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.case{f0, f1, f2, f3, f4}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.case{+f0, +f1, 1n+(+f2), +f3, +f4}:
       Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.case{f0, f1, 1n+f2, f3, f4}, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.rfl{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.rfl{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.rfl{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.rfl{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.min{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.min{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.min{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.min{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.cut{+f0, +f1}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.cut{f0, f1}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.more{+f0, +f1, +f2}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.more{f0, f1, f2}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 0n Cd.Code.stuck{}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.stuck{}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)
     case 1n+_ Cd.Code.stuck{}:
-      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{Cd.Code.stuck{}, xs, gs}}, y, gs), y, h)
+      Ki.none.some(Dr.Sym, Ends(b, D.Env.defs(E), r, Cd.Step.next{Cd.State{c, xs, gs}}, y, gs), y, h)

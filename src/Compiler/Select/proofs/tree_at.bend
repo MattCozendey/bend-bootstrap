@@ -146,14 +146,14 @@ def leaf.val(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +u: Fl.Val, +fu
   match b:
     case False{}:
       +l4 = {[w, Tn.Wn(n), Tn.Wn(i), y] : List<&2, Nt.Wd>}
-      Tk.one(r => Fd(x, h, Fl.Val.look(W.Leaf(u), n, i), r), x, q, False{}, Nt.Test.data{}, Rt.L(3n), Nt.Ins.ret{Rt.L(3n)}, Tu.None.code(), l4, h, y, Tk.loc(h, 3n, l4, y, {==}), (%eb : {Nt.Test.run(Nt.Test.data{}, y, Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; t),
-        Tu.none.run(x, q, Sl.Row.most(), l4, h, live, Fl.Val.look(W.Leaf(u), n, i), (%Equal.sym(Bool, Fl.Val.is_data(u), False{}, eb) : {Fl.Val.when((Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n)) && _, Some{u}) == None{} : Maybe<&2, Fl.Val>}; off.two(Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n), Some{u}))))
+      Tk.one(r => Fd(x, h, Fl.Val.look(W.Leaf(u), n, i), r), x, q, b, Nt.Test.data{}, Rt.L(3n), Nt.Ins.ret{Rt.L(3n)}, Tu.None.code(), l4, h, y, Tk.loc(h, 3n, l4, y, {==}), (%eb : {Nt.Test.run(Nt.Test.data{}, y, Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; t),
+        Tu.none.run(x, q, Sl.Row.most(), l4, h, live, Fl.Val.look(W.Leaf(u), n, i), (%Equal.sym(Bool, Fl.Val.is_data(u), b, eb) : {Fl.Val.when((Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n)) && _, Some{u}) == None{} : Maybe<&2, Fl.Val>}; off.two(Nat.is_eq(n, 1n) && Nat.is_eq(i, 0n), Some{u}))))
     case True{}:
       +l4 = {[w, Tn.Wn(n), Tn.Wn(i), y] : List<&2, Nt.Wd>}
-      Tk.one(r => Fd(x, h, Fl.Val.look(W.Leaf(u), n, i), r), x, q, True{}, Nt.Test.data{}, Rt.L(3n), Nt.Ins.ret{Rt.L(3n)}, Tu.None.code(), l4, h, y, Tk.loc(h, 3n, l4, y, {==}), (%eb : {Nt.Test.run(Nt.Test.data{}, y, Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; t),
-        (%Equal.sym(Bool, Nat.is_eq(n, 1n), True{}, e1) : Fd(x, h, Fl.Val.when((_ && Nat.is_eq(i, 0n)) && Fl.Val.is_data(u), Some{u}), Tk.Run(x, q, Nt.Ins.ret{Rt.L(3n)}, l4, h));
-         %Equal.sym(Bool, Nat.is_eq(i, 0n), True{}, e2) : Fd(x, h, Fl.Val.when(_ && Fl.Val.is_data(u), Some{u}), Tk.Run(x, q, Nt.Ins.ret{Rt.L(3n)}, l4, h));
-         %Equal.sym(Bool, Fl.Val.is_data(u), True{}, eb) : Fd(x, h, Fl.Val.when(_, Some{u}), Tk.Run(x, q, Nt.Ins.ret{Rt.L(3n)}, l4, h));
+      Tk.one(r => Fd(x, h, Fl.Val.look(W.Leaf(u), n, i), r), x, q, b, Nt.Test.data{}, Rt.L(3n), Nt.Ins.ret{Rt.L(3n)}, Tu.None.code(), l4, h, y, Tk.loc(h, 3n, l4, y, {==}), (%eb : {Nt.Test.run(Nt.Test.data{}, y, Nt.Wd.none{}) == Some{_} : Maybe<&2, Bool>}; t),
+        (%Equal.sym(Bool, Nat.is_eq(n, 1n), b, e1) : Fd(x, h, Fl.Val.when((_ && Nat.is_eq(i, 0n)) && Fl.Val.is_data(u), Some{u}), Tk.Run(x, q, Nt.Ins.ret{Rt.L(3n)}, l4, h));
+         %Equal.sym(Bool, Nat.is_eq(i, 0n), b, e2) : Fd(x, h, Fl.Val.when(_ && Fl.Val.is_data(u), Some{u}), Tk.Run(x, q, Nt.Ins.ret{Rt.L(3n)}, l4, h));
+         %Equal.sym(Bool, Fl.Val.is_data(u), b, eb) : Fd(x, h, Fl.Val.when(_, Some{u}), Tk.Run(x, q, Nt.Ins.ret{Rt.L(3n)}, l4, h));
          Tk.ret(r => Fd(x, h, Some{u}, r), x, q, Rt.L(3n), l4, h, y, Tk.loc(h, 3n, l4, y, {==}), (fu, Rk.gives.old(x, Sl.Row.most(), h, Re.Tree.of(u), y, live, holds)))))
 
 def leaf.load(+x: Ss.Fix, +h: Ss.Here, +live: Ss.Here.live(x, h), +u: Fl.Val, fu: Tk.Fine(u), +w: Nt.Wd, +n: Nat, +i: Nat, +q: Nat, +e1: {Nat.is_eq(n, 1n) == True{} : Bool}, +e2: {Nat.is_eq(i, 0n) == True{} : Bool}, p: Tk.Part(h, Nt.Exp.load{Rt.L(0n), 0n}, Args(w, n, i), u)) -> G(x, h, W.Leaf(u), w, n, i, q, Leaf.load()):
@@ -236,13 +236,13 @@ def node.look(b: Bool, +a: Fl.Val, +c: Fl.Val, +n: Nat, +i: Nat, +e1: {Fl.Half.i
   match b:
     case True{}:
       +m = Nt.Nat.half(n)
-      %Equal.sym(Bool, Fl.Half.is(n, m), True{}, e1) : {Fl.Val.when(_, Fl.Pick.val(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m)))) == Fl.Val.look(a, m, i) : Maybe<&2, Fl.Val>}
-      %Equal.sym(Bool, Nat.is_lt(i, m), True{}, e) : {Fl.Pick.val(_, Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m))) == Fl.Val.look(a, m, i) : Maybe<&2, Fl.Val>}
+      %Equal.sym(Bool, Fl.Half.is(n, m), b, e1) : {Fl.Val.when(_, Fl.Pick.val(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m)))) == Fl.Val.look(a, m, i) : Maybe<&2, Fl.Val>}
+      %Equal.sym(Bool, Nat.is_lt(i, m), b, e) : {Fl.Pick.val(_, Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m))) == Fl.Val.look(a, m, i) : Maybe<&2, Fl.Val>}
       {==}
     case False{}:
       +m = Nt.Nat.half(n)
       %Equal.sym(Bool, Fl.Half.is(n, m), True{}, e1) : {Fl.Val.when(_, Fl.Pick.val(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m)))) == Fl.Val.look(c, m, Nat.sub(i, m)) : Maybe<&2, Fl.Val>}
-      %Equal.sym(Bool, Nat.is_lt(i, m), False{}, e) : {Fl.Pick.val(_, Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m))) == Fl.Val.look(c, m, Nat.sub(i, m)) : Maybe<&2, Fl.Val>}
+      %Equal.sym(Bool, Nat.is_lt(i, m), b, e) : {Fl.Pick.val(_, Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m))) == Fl.Val.look(c, m, Nat.sub(i, m)) : Maybe<&2, Fl.Val>}
       {==}
 
 def node.side(e: Nat, +b: Bool, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +a: Fl.Val, +c: Fl.Val, +good: Ss.T(Re.Val.is_good(W.Node(a, c), Re.Place.value{})), +w: Nt.Wd, +deep: Tv.Deep(w), +holds: Ss.Here.holds(h, Re.Tree.of(W.Node(a, c)), w), +n: Nat, +i: Nat, +fe: {N.fits(e, n) == True{} : Bool}, +fn: W.Fits(n), +fi: W.Fits(i),
@@ -266,12 +266,12 @@ def node.in(k: Bool, +e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss
   match k:
     case False{}:
       +m = Nt.Nat.half(n)
-      Tu.none.run(x, q, Sl.Row.most(), Ls4(w, n, i), h, live, Fl.Val.look(W.Node(a, c), n, i), (%Equal.sym(Bool, Fl.Half.is(n, m), False{}, e1) : {Fl.Val.when(_, Fl.Pick.val(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m)))) == None{} : Maybe<&2, Fl.Val>}; {==}))
+      Tu.none.run(x, q, Sl.Row.most(), Ls4(w, n, i), h, live, Fl.Val.look(W.Node(a, c), n, i), (%Equal.sym(Bool, Fl.Half.is(n, m), k, e1) : {Fl.Val.when(_, Fl.Pick.val(Nat.is_lt(i, m), Fl.Val.look(a, m, i), Fl.Val.look(c, m, Nat.sub(i, m)))) == None{} : Maybe<&2, Fl.Val>}; {==}))
     case True{}:
       +m = Nt.Nat.half(n)
       +b = Nat.is_lt(i, m)
       +ls = Ls4(w, n, i)
-      Tk.two(r => Fd(x, h, Fl.Val.look(W.Node(a, c), n, i), r), x, q, b, Lt.test(), Rt.L(2n), Rt.L(3n), Node.go(True{}), Node.go(False{}), ls, h, Tn.Wn(i), Tn.Wn(m), Tk.loc(h, 2n, ls, Tn.Wn(i), {==}), Tk.loc(h, 3n, ls, Tn.Wn(m), {==}), Tn.test.lt(i, m, fi, Tn.fits.half(n, fn)),
+      Tk.two(r => Fd(x, h, Fl.Val.look(W.Node(a, c), n, i), r), x, q, b, Lt.test(), Rt.L(2n), Rt.L(3n), Node.go(k), Node.go(False{}), ls, h, Tn.Wn(i), Tn.Wn(m), Tk.loc(h, 2n, ls, Tn.Wn(i), {==}), Tk.loc(h, 3n, ls, Tn.Wn(m), {==}), Tn.test.lt(i, m, fi, Tn.fits.half(n, fn)),
         node.pick(b, r => Fd(x, h, Fl.Val.look(W.Node(a, c), n, i), r), x, q, ls, h, node.side(e, b, q, x, fine, h, live, a, c, good, w, deep, holds, n, i, fe, fn, fi, steps, e1, {==}, ih)))
 
 # A flat array
@@ -353,7 +353,7 @@ def cell.of(+e: Nat, +q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +l
       Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Tk.Leaf.test(), Rt.L(0n), Leaf.code(), Tu.None.code(), Args(w, n, i), h, w, loc0(h, w, n, i), t,
         (%Equal.sym(Fl.Val, v, W.Leaf(u), ev) : G(x, h, _, w, n, i, q, Leaf.code());
           leaf(x, h, live, u, Tk.leaf.fine(u, (%ev : Ss.T(Re.Val.is_good(_, Re.Place.value{})); good)), w, n, i, fn, fi, q, Tk.leaf.part(x, fine, h, live, u, w, deep, (%ev : Ss.Here.holds(h, Re.Tree.of(_), w); holds), Rt.L(0n), Args(w, n, i), loc0(h, w, n, i)), Ae.known(Nat.is_eq(n, 1n))))))
-    case Inr{Tuple{no, Inl{Tuple{Tuple{+a, Tuple{+c, ev0}}, t}}}}:
+    case Inr{Tuple{_, Inl{Tuple{Tuple{+a, Tuple{+c, ev0}}, t}}}}:
       +ev = {ev0 : {v == W.Node(a, c) : Fl.Val}}
         Tk.one(r => Fd(x, h, Fl.Val.look(v, n, i), r), x, q, True{}, Tk.Node.test(), Rt.L(0n), Half.code(), Leaf.only(), Args(w, n, i), h, w, loc0(h, w, n, i), t,
           (%Equal.sym(Fl.Val, v, W.Node(a, c), ev) : G(x, h, _, w, n, i, q, Rt.Tree.half(Rt.L(1n), 3n, Node.in()));

@@ -46,7 +46,7 @@ def frees(ss: List<&2, Lk.Slot>, ts: List<&2, Lk.Slot>, +i: U32, +r: P.Patches()
     case Con{_, _} Nil{}:
       h
     case Nil{} Con{+t, +more}:
-      free.if(False{}, t, i, Lk.Slots.frees(Nil{}, more, U32.inc(i), r), frees(Nil{}, more, U32.inc(i), r, h))
+      free.if(False{}, t, i, Lk.Slots.frees(ss, more, U32.inc(i), r), frees(ss, more, U32.inc(i), r, h))
     case Con{+s, +rest} Con{+t, +more}:
       free.if(Lk.Slot.is_same(s, t), t, i, Lk.Slots.frees(rest, more, U32.inc(i), r), frees(rest, more, U32.inc(i), r, h))
 
@@ -54,7 +54,7 @@ def part.if(same: Bool, +ss: List<&2, Lk.Slot>, q: Lk.Part, +n: Lk.Naming, +r: P
   match same q:
     case True{} Lk.Part{_, _, _}:
       h
-    case False{} Lk.Part{+j, +i, +ts}:
+    case False{} Lk.Part{_, +i, +ts}:
       (Unit{}, frees(ss, ts, i, r, h))
 
 def part(ss: Maybe<&2, List<&2, Lk.Slot>>, +q: Lk.Part, +n: Lk.Naming, +r: P.Patches(), h: P.All.sized(r)) -> P.All.sized(Lk.Part.patch(ss, q, n, r)):
@@ -81,7 +81,7 @@ def pages(d: Nat, +t: Lk.Pages, +u: Lk.Pages, cs: Lk.Changes, +a: U32, +y: Lk.La
       page(Lk.Pages.slots(u), Lk.Pages.slots(t), U32.inc(a), Lk.Layout.at(y, a), n, r, h)
     case 0n Lk.Changes.node{_, _}:
       page(Lk.Pages.slots(u), Lk.Pages.slots(t), U32.inc(a), Lk.Layout.at(y, a), n, r, h)
-    case 1n++e Lk.Changes.page{+c}:
+    case 1n++e Lk.Changes.page{_}:
       pages(e, Lk.Pages.lo(t), Lk.Pages.lo(u), Lk.Changes.none{}, a, y, n, Lk.Pages.patches(e, Lk.Pages.hi(t), Lk.Pages.hi(u), Lk.Changes.none{}, U32.add(a, U32.shln(1, e)), y, n, r),
         pages(e, Lk.Pages.hi(t), Lk.Pages.hi(u), Lk.Changes.none{}, U32.add(a, U32.shln(1, e)), y, n, r, h))
     case 1n++e Lk.Changes.node{+lo, +hi}:
@@ -116,9 +116,9 @@ def bodies(bs: List<&2, Ob.Body>, cs: List<&2, Ob.Body>, +u: Nat, +ns: Lk.Number
       h
     case Nil{} Con{_, _}:
       h
-    case Con{+b, +rest} Nil{}:
+    case Con{_, +rest} Nil{}:
       (x, y) = z
-      (x, bodies(rest, Nil{}, 1n+u, ns, ms, t, s, r, y, h))
+      (x, bodies(rest, cs, 1n+u, ns, ms, t, s, r, y, h))
     case Con{+b, +rest} Con{+c, +more}:
       (x, y) = z
       body.if(Lk.Same.if(U32.is_eq(Lk.Numbers.at(ns, u), Lk.Numbers.at(ms, u)), q => Lk.Body.same(b, c, t, s)), Lk.Numbers.at(ns, u), b, t, Lk.Bodies.patches(rest, more, 1n+u, ns, ms, t, s, r), x, bodies(rest, more, 1n+u, ns, ms, t, s, r, y, h))
@@ -167,7 +167,7 @@ def get.sized(g: G.Reg(), +h: Nt.Home, +o: Ob.Obj, z: Reg.sized(g), e: {G.Get(g,
 
 def member.sized(m: Maybe<&2, Lk.Member>, +l: Lk.Linked, +g: G.Reg(), +h: Nt.Home, +z: Reg.sized(g), e: {Lk.Member.obj(m) == G.Get(g, h) : G.Obj()}) -> Code.sized(Lk.Member.code(m, l)):
   match m:
-    case Some{Lk.Member{+o, +ns}}:
+    case Some{Lk.Member{+o, _}}:
       get.sized(g, h, o, z, Equal.sym(G.Obj(), Some{o}, G.Get(g, h), e))
     case None{}:
       Unit{}
@@ -186,7 +186,7 @@ def home.sized(h: Nt.Home, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> Cod
     case Nt.Home.def{+s, +k}:
       (+c, x) = f
       (_, b) = x
-      member.sized(Lk.Homes.get(Lk.Member, Nt.Home.def{s, k}, Lk.Linked.members(Tn.Turns.linked(Con{t, us}))), Tn.Turns.linked(Con{t, us}), Tn.Turns.homes(Con{t, us}), Nt.Home.def{s, k}, b, La.the_turns_objects(t, us, c, Nt.Home.def{s, k}, {==}))
+      member.sized(Lk.Homes.get(Lk.Member, h, Lk.Linked.members(Tn.Turns.linked(Con{t, us}))), Tn.Turns.linked(Con{t, us}), Tn.Turns.homes(Con{t, us}), h, b, La.the_turns_objects(t, us, c, h, {==}))
 
 def homes(hs: List<&2, Nt.Home>, +o: Lk.Linked, +t: Tn.Turn, +us: Tn.Turns(), +f: Fine(t, us)) -> P.All.sized(Lk.Homes.patches(hs, o, Tn.Turns.linked(Con{t, us}), Nil{})):
   match hs:

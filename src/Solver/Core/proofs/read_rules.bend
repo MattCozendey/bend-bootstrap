@@ -89,19 +89,19 @@ type Flags<-F: U32> is Data:
 
 def flags_rule(-F: U32, g: Flags<F>, -f: U32, l: Low<f>) -> {U32.shr(With.rule(F, f)) == F : U32}:
   match g l:
-    case Flags{r0, r1, o0, o1} Low.zero{e}:
+    case Flags{r0, _, _, _} Low.zero{e}:
       %Equal.sym(U32, f, 0, e) : {U32.shr(With.rule(F, _)) == F : U32}
       r0
-    case Flags{r0, r1, o0, o1} Low.one{e}:
+    case Flags{_, r1, _, _} Low.one{e}:
       %Equal.sym(U32, f, 1, e) : {U32.shr(With.rule(F, _)) == F : U32}
       r1
 
 def flags_open(-F: U32, g: Flags<F>, -f: U32, l: Low<f>) -> {U32.is_eq(U32.and(With.rule(F, f), 1), 1) == U32.is_eq(U32.and(f, 1), 1) : Bool}:
   match g l:
-    case Flags{r0, r1, o0, o1} Low.zero{e}:
+    case Flags{_, _, o0, _} Low.zero{e}:
       %Equal.sym(U32, f, 0, e) : {U32.is_eq(U32.and(With.rule(F, _), 1), 1) == U32.is_eq(U32.and(_, 1), 1) : Bool}
       o0
-    case Flags{r0, r1, o0, o1} Low.one{e}:
+    case Flags{_, _, _, o1} Low.one{e}:
       %Equal.sym(U32, f, 1, e) : {U32.is_eq(U32.and(With.rule(F, _), 1), 1) == U32.is_eq(U32.and(_, 1), 1) : Bool}
       o1
 
@@ -126,7 +126,7 @@ def Goes(ok: Bool, x: S.Def, F: U32) -> Bool:
     case True{} S.Def{_, _, _, f}:
       Bool.or(U32.is_zero(F), U32.is_zero(U32.and(f, 1)))
     case False{} _:
-      False{}
+      ok
 
 def put_is(ok: Bool, +t: Ar.Tree<S.Def>, +k: U32, x: S.Def, +F: U32) -> {Kn.Rule.put(ok, Ar.arr(S.Def, t), k, x, F) == Kn.Rule{Ar.arr(S.Def, Tab(ok, t, k, x, F)), Goes(ok, x, F)} : Kn.Rule}:
   match ok x:
@@ -186,9 +186,9 @@ def ruled(
       K.ff(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, (%e : {Kn.Def.has(_, body) == True{} : Bool}; h))
     case St.DefOk.out{kc, _, _}:
       St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
-    case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+    case St.DefOk.shut{sh, _, _, _, _, _, _, T, _, _, _, _, _, _, _, _, _, _, _}:
       St.cut_open(RuledIs<N, ds, w, k, Ruled(x, F), KT, F, Goes(True{}, x, F)>, St.Shut(N), sh, St.uncut_shut(N, uc))
-    case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, ru2}:
+    case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, _}:
       +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
       +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
       +ev = Si.one(N, q, w, rows, M, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
@@ -212,9 +212,9 @@ def body_is(
       K.ff(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, (%e : {Kn.Def.has(_, body) == True{} : Bool}; h))
     case St.DefOk.out{kc, _, _}:
       St.cut_open(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, Mg.Names.cut(N, k), kc, St.uncut_open(N, k, uc))
-    case St.DefOk.shut{sh, i, t, b, f, e, j, T, v, hk, nz, pl, gi, gb, gj, pt, ct, nt, op}:
+    case St.DefOk.shut{sh, _, _, _, _, _, _, T, _, _, _, _, _, _, _, _, _, _, _}:
       St.cut_open(BodyIs<ds, Mg.Names.get(N, k), KT, 0>, St.Shut(N), sh, St.uncut_shut(N, uc))
-    case St.DefOk.some{+i, +t, +b, +f, +e, j, +T, +v, +o, hk, nz, pl2, gi, +gb, gj, pt, +p, ct, cv, nt, nb, +op, ru2}:
+    case St.DefOk.some{+i, _, +b, _, +e, _, +T, +v, +o, _, _, _, _, +gb, _, _, +p, _, _, _, _, _, _}:
       +h2 : {Bool.and(Bool.not(U32.is_zero(i)), U32.is_eq(b, body)) == True{} : Bool} = (%e : {Kn.Def.has(_, body) == True{} : Bool}; h)
       +eb = Q.eq.of(b, body, Mk.and_r(Bool.not(U32.is_zero(i)), U32.is_eq(b, body), h2))
       +ev = Si.one(N, q, w, rows, M, rk, body, v, KT, (%eb : Mg.Is<N, w, _, v>; p), pb)
@@ -243,7 +243,7 @@ def not_t(a: Bool, h: {Bool.not(a) == True{} : Bool}) -> {a == False{} : Bool}:
     case False{}:
       {==}
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({a == False{} : Bool}, h)
 
 def pend_put(js: List<&2, Nat>, +t: Ar.Tree<S.Def>, +dn: Nat, +fd: P.Full(S.Def, dn, t), +hf: {N.fits(32n, P.Pow(dn)) == True{} : Bool}, +h26: {Nat.is_le(26n, P.Pow(dn)) == True{} : Bool}, +k: Nat, +hk: {Nat.is_lt(k, P.Pow(dn)) == True{} : Bool}, +x: S.Def,
   +c: {Clear(k, js) == True{} : Bool}, p: Pend(t, js)) -> Pend(P.With(S.Def, t, U.U(k), x), js):
@@ -266,8 +266,8 @@ type Facts<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat> is Data:
 
 def with_z(-g: Bool, -Z: Data, -B: Data, z: Z, b: When<g, B>) -> When<g, Ar.Both<Z, B>>:
   match b:
-    case When.no{e}:
-      When.no{e}
+    case When.no{_}:
+      b
     case When.yes{b}:
       When.yes{Ar.Both{z, b}}
 
@@ -296,12 +296,12 @@ def staged(
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, Tab(c, t, U.U(k), P.At(S.Def, t, U.U(k)), F)), Goes(c, P.At(S.Def, t, U.U(k)), F)}, Ar.Both<Z, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match c fa:
     case False{} _:
-      Stage{t, False{}, {==}, fd, de, pe, When.no{{==}}}
+      Stage{t, c, {==}, fd, de, pe, When.no{{==}}}
     case True{} Facts{+q, rows, M, +rk, +hf, +h26, uc}:
       +kp = K.lt.le.lt(k, 26n, P.Pow(dn), hk, h26)
       +hh = Mk.and_r(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec)
       +y = is_yes(ok, Z, z0, Mk.and_l(ok, Kn.Def.has(P.At(S.Def, t, U.U(k)), body), ec))
-      staged.yes(N, ds, w, dn, hf, h26, js, t, fd, de, k, kp, cl, pe, KT, F, Goes(True{}, P.At(S.Def, t, U.U(k)), F),
+      staged.yes(N, ds, w, dn, hf, h26, js, t, fd, de, k, kp, cl, pe, KT, F, Goes(c, P.At(S.Def, t, U.U(k)), F),
         ruled(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, F, fg, pb, ru(y), pl, hh, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de)), Z, y)
 
 def step(
@@ -320,7 +320,7 @@ def next(
   +body: U32, -KT: Bk.Term, +F: U32, fg: Flags<F>, pb: Mg.Is<N, w, body, KT>, +ru: St.RuleOk<N, ds, Mg.Names.get(N, U.U(k)), KT, F>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.of(Kn.Rule.defs(r), True{}, U.U(k), body, F), Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>:
   match st:
-    case Stage{+t, ok, e, +fd, +de, pe, z}:
+    case Stage{+t, ok, e, +fd, +de, pe, _}:
       %Equal.sym(Kn.Rule, r, Kn.Rule{Ar.arr(S.Def, t), ok}, e) : Stage<N, ds, w, dn, js, Kn.Rule.of(Kn.Rule.defs(_), True{}, U.U(k), body, F), Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, F>>>
       step(N, ds, w, dn, fa, js, t, True{}, fd, de, k, hk, cl, pe, body, KT, F, fg, pb, Unit, When.yes{Unit{}}, y => ru)
 
@@ -341,10 +341,10 @@ def looked(
 ) -> Stage<N, ds, w, dn, js, Kn.Rule{Ar.arr(S.Def, t), c}, Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>:
   match c fa:
     case False{} _:
-      Stage{t, False{}, {==}, fd, de, pe, When.no{{==}}}
-    case True{} Facts{+q, rows, M, +rk, +hf, +h26, uc}:
+      Stage{t, c, {==}, fd, de, pe, When.no{{==}}}
+    case True{} Facts{+q, rows, M, +rk, _, +h26, uc}:
       +kp = K.lt.le.lt(k, 26n, P.Pow(dn), hk, h26)
-      Stage{t, True{}, {==}, fd, de, pe, When.yes{Ar.Both{Unit{}, body_is(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, pb, ec, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de))}}}
+      Stage{t, c, {==}, fd, de, pe, When.yes{Ar.Both{Unit{}, body_is(N, uc, ds, w, q, rows, M, rk, U.U(k), P.At(S.Def, t, U.U(k)), body, KT, pb, ec, Tp.defs_at(N, ds, w, t, P.Pow(dn), k, kp, de))}}}
 
 # a rule rests on the def k, whose body it looks at: the def keeps its own rule
 def look(
@@ -352,7 +352,7 @@ def look(
   +k: Nat, +hk: {Nat.is_lt(k, 26n) == True{} : Bool}, +body: U32, -KT: Bk.Term, pb: Mg.Is<N, w, body, KT>
 ) -> Stage<N, ds, w, dn, js, Kn.Rule.look(Kn.Rule{Kn.Rule.defs(r), True{}}, U.U(k), body), Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>:
   match st:
-    case Stage{+t, ok, e, +fd, +de, pe, z}:
+    case Stage{+t, ok, e, +fd, +de, pe, _}:
       %Equal.sym(Kn.Rule, r, Kn.Rule{Ar.arr(S.Def, t), ok}, e) : Stage<N, ds, w, dn, js, Kn.Rule.look(Kn.Rule{Kn.Rule.defs(_), True{}}, U.U(k), body), Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>
       %Equal.sym(Kn.Rule, Kn.Rule.look(Kn.Rule{Ar.arr(S.Def, t), True{}}, U.U(k), body), Kn.Rule{Ar.arr(S.Def, t), Same(True{}, P.At(S.Def, t, U.U(k)), body)}, look_is(t, True{}, U.U(k), body)) : Stage<N, ds, w, dn, js, _, Ar.Both<Unit, BodyIs<ds, Mg.Names.get(N, U.U(k)), KT, 0>>>
       looked(Same(True{}, P.At(S.Def, t, U.U(k)), body), N, ds, w, dn, fa, js, t, fd, de, pe, k, hk, body, KT, pb, {==})
@@ -362,7 +362,7 @@ type Tabled<-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -a: Arra
 
 def last(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -dn: Nat, -r: Kn.Rule, -Z: Data, st: Stage<N, ds, w, dn, Nil{}, r, Z>) -> Tabled<N, ds, w, dn, Kn.Rule.defs(r)>:
   match st:
-    case Stage{t, ok, e, fd, de, pe, z}:
+    case Stage{t, ok, e, fd, de, _, _}:
       Tabled{t, (%Equal.sym(Kn.Rule, r, Kn.Rule{Ar.arr(S.Def, t), ok}, e) : {Kn.Rule.defs(_) == Ar.arr(S.Def, t) : Array<S.Def>}; {==}), fd, de}
 
 def mul_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, -k7: Mg.Name, ek: {k == Mg.Names.go(Kt.Kt.names(), 10n) : Mg.Name}, e7: {k7 == Mg.Names.go(Kt.Kt.names(), 6n) : Mg.Name}, b: BodyIs<ds, k7, Kt.Kt.add(), 1>) -> St.RuleOk<N, ds, k, Kt.Kt.mul(), 5>:
@@ -384,13 +384,13 @@ def nat_rule(-N: Mg.Names, -ds: List<&2, Bk.Def>, -k: Mg.Name, ek: {k == Mg.Name
 
 def named_at(-N: Mg.Names, no: St.NamesOk<N>, -x: U32, -y: Mg.Name, h: @k0: Mg.Name -> @more: Mg.Names -> {Mg.Names.get(Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, x) == y : Mg.Name}) -> {Mg.Names.get(N, x) == y : Mg.Name}:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Mg.Names.get(_, x) == y : Mg.Name}
       h(k0, more)
 
 def known_room(-N: Mg.Names, no: St.NamesOk<N>) -> {Nat.is_le(26n, List.length(&2, Mg.Name, N)) == True{} : Bool}:
   match no:
-    case St.NamesOk{k0, +more, eq, df, so}:
+    case St.NamesOk{k0, +more, eq, _, _}:
       %Equal.sym(Mg.Names, N, Con{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more)}, eq) : {Nat.is_le(26n, List.length(&2, Mg.Name, _)) == True{} : Bool}
       K.le.of_zero(List.length(&2, Mg.Name, more))
 

@@ -27,7 +27,7 @@ def some.no(-G: Type, -v: Cd.Val, e: {None{} == Some{v} : Maybe<&2, Cd.Val>}) ->
 def at.old(X: Cd.Val, i: Nat, +w: Cd.Val, -v: Cd.Val, h: {Cd.Val.at(X, i) == Some{v} : Maybe<&2, Cd.Val>}) ->
   {Cd.Val.at(Cd.Val.snoc(X, w), i) == Some{v} : Maybe<&2, Cd.Val>}:
   match X:
-    case Cd.Val.con{+a, +b}:
+    case Cd.Val.con{_, +b}:
       match i:
         case 0n:
           h
@@ -48,7 +48,7 @@ def at.old(X: Cd.Val, i: Nat, +w: Cd.Val, -v: Cd.Val, h: {Cd.Val.at(X, i) == Som
     case Cd.Val.pap{_, _, _}:
       some.no({Cd.Val.at(Cd.Val.con{w, Cd.Val.nil{}}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
     case Cd.Val.nil{}:
-      some.no({Cd.Val.at(Cd.Val.con{w, Cd.Val.nil{}}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
+      some.no({Cd.Val.at(Cd.Val.con{w, X}, i) == Some{v} : Maybe<&2, Cd.Val>}, v, h)
 
 def at.new(X: Cd.Val, +w: Cd.Val) -> {Cd.Val.at(Cd.Val.snoc(X, w), len(X)) == Some{w} : Maybe<&2, Cd.Val>}:
   match X:

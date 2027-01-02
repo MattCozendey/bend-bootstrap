@@ -162,8 +162,8 @@ def instrs.words.labs(ins: List<&2, Cd.Instr>, +at: U32, +ks: List<&2, Cd.Word32
   {Ws.labs(Cd.Instrs.words(ins, at, ks)) == Nat.add(Instrs.labs(ins), Ws.labs(ks)) : Nat}:
   match ins:
     case Nil{}:
-      Equal.trans(Nat, Ws.labs(List.reverse.go(&2, Cd.Word32, ks, Nil{})), Nat.add(Ws.labs(ks), 0n), Ws.labs(ks),
-        ws.labs.rev(ks, Nil{}), K.add.zero(Ws.labs(ks)))
+      Equal.trans(Nat, Ws.labs(List.reverse.go(&2, Cd.Word32, ks, ins)), Nat.add(Ws.labs(ks), 0n), Ws.labs(ks),
+        ws.labs.rev(ks, ins), K.add.zero(Ws.labs(ks)))
     case Con{Cd.Instr{+o, +x, +y, +e, +d}, +rest}:
       +m = Cd.Ref.mode(x, at)
       +a2 = U32.add(at, Cd.Mode.size(m))
@@ -740,15 +740,15 @@ def fields.is.labs(s: Nt.Special, +n: Nat, +x: Cd.Ref) ->
     case Nt.Special.none{}:
       L.le([Steps.labs(Cd.Count.is(n, x)), Ref.labs(x)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.V{1n}, L.V{1n}}, (count.is.labs(n, x), {==}))
     case Nt.Special.zero{}:
-      fields.is.some(Nt.Special.zero{}, n, x)
+      fields.is.some(s, n, x)
     case Nt.Special.succ{}:
-      fields.is.some(Nt.Special.succ{}, n, x)
+      fields.is.some(s, n, x)
     case Nt.Special.wnil{}:
-      fields.is.some(Nt.Special.wnil{}, n, x)
+      fields.is.some(s, n, x)
     case Nt.Special.wcon{}:
-      fields.is.some(Nt.Special.wcon{}, n, x)
+      fields.is.some(s, n, x)
     case Nt.Special.u32{}:
-      fields.is.some(Nt.Special.u32{}, n, x)
+      fields.is.some(s, n, x)
 
 def cell.is.labs(n: Nat, +k: List<&2, Word(8n)>, +x: Cd.Ref) ->
   {Nat.is_le(Steps.labs(Cd.Cell.is(n, k, x)), Nat.add(1n, Ref.labs(x))) == True{} : Bool}:
@@ -1031,15 +1031,15 @@ def field.put.labs(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out) ->
         {Nat.is_le(_, Nat.add(Nat.mul(3n, Ref.labs(x)), Out.labs(r))) == True{} : Bool}
       L.le([Ref.labs(x), Out.labs(r)], Nil{}, L.P{L.V{0n}, L.V{1n}}, L.P{L.M{3n, L.V{0n}}, L.V{1n}}, {==})
     case Nt.Special.zero{}:
-      field.put.some(Nt.Special.zero{}, i, x, d, r)
+      field.put.some(s, i, x, d, r)
     case Nt.Special.succ{}:
-      field.put.some(Nt.Special.succ{}, i, x, d, r)
+      field.put.some(s, i, x, d, r)
     case Nt.Special.wnil{}:
-      field.put.some(Nt.Special.wnil{}, i, x, d, r)
+      field.put.some(s, i, x, d, r)
     case Nt.Special.wcon{}:
-      field.put.some(Nt.Special.wcon{}, i, x, d, r)
+      field.put.some(s, i, x, d, r)
     case Nt.Special.u32{}:
-      field.put.some(Nt.Special.u32{}, i, x, d, r)
+      field.put.some(s, i, x, d, r)
 
 # Expressions, argument lists, cells, and instructions
 # ----------------------------------------------------
@@ -1066,14 +1066,14 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
         {Nat.is_le(_, Out.labs(r)) == True{} : Bool}
       K.le.refl(Out.labs(r))
     case Nt.Exp.load{+x, +i}:
-      +o0 = Cd.Give(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r)
+      +o0 = Cd.Give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r)
       +o1 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
       +o2 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
       +h0 : {Nat.is_le(Out.labs(o0), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool} =
-        %Equal.sym(Nat, Out.labs(o0), Nat.add(Nat.add(Ref.labs(Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t)), 0n), Out.labs(r)),
-          give.labs(Ma.Op.move{}, Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t), Cd.Ref.any{}, d, r)) :
+        %Equal.sym(Nat, Out.labs(o0), Nat.add(Nat.add(Ref.labs(Cd.Exp.ref(e, True{}, t)), 0n), Out.labs(r)),
+          give.labs(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r)) :
           {Nat.is_le(_, Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
-        %Equal.sym(Nat, Ref.labs(Cd.Exp.ref(Nt.Exp.load{x, i}, True{}, t)), 0n, exp.ref.labs(Nt.Exp.load{x, i}, True{}, t)) :
+        %Equal.sym(Nat, Ref.labs(Cd.Exp.ref(e, True{}, t)), 0n, exp.ref.labs(e, True{}, t)) :
           {Nat.is_le(Nat.add(Nat.add(_, 0n), Out.labs(r)), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool}
         L.le([Exp.labs(x), Out.labs(r)], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==})
       +h1 : {Nat.is_le(Out.labs(o1), Nat.add(Exp.labs(x), Out.labs(r))) == True{} : Bool} =
@@ -1088,7 +1088,7 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
         %eo2 :
           {Nat.is_le(Out.labs(Cd.Exp.put(x, t, t, o2)), Nat.add(Exp.labs(x), _)) == True{} : Bool}
         exp.put.labs(x, t, t, o2)
-      pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(Nt.Exp.load{x, i}, True{})), o0,
+      pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})), o0,
         Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2)),
         Nat.add(Exp.labs(x), Out.labs(r)), h0,
         pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o1, Cd.Exp.put(x, t, t, o2),
@@ -1198,7 +1198,7 @@ def exp.put.labs(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out) ->
           L.le([Out.labs(q), Exp.labs(y), bq], [L.F{L.V{0n}, L.V{2n}}], L.V{0n}, L.P{L.V{1n}, L.V{2n}}, (hq, {==})),
           L.le([Out.labs(Cd.Exp.put(y, u, u, q)), Out.labs(q), Exp.labs(y), bq], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
              L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{2n}, L.V{3n}}, (exp.put.labs(y, u, u, q), (hq, {==}))))
-      +bnd = Nat.add(Exp.labs(Nt.Exp.if{op, x, y, a, b}), Out.labs(r))
+      +bnd = Nat.add(Exp.labs(e), Out.labs(r))
       pick.out.le(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), bnd,
         L.le([Out.labs(p), Exp.labs(x), Exp.labs(y), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{6n}, L.P{L.V{7n}, L.V{8n}}}}}}}], L.V{0n}, L.P{L.P{L.V{3n}, L.P{L.P{L.P{L.V{4n}, L.V{4n}}, L.V{5n}}, L.P{L.V{1n}, L.P{L.V{2n}, L.P{L.V{6n}, L.V{7n}}}}}}, L.V{8n}}, (hp, {==})),
         L.le([Out.labs(Cd.Exp.put(x, t, t, p)), Out.labs(p), Exp.labs(x), Exp.labs(y), Test.labs(op), Exp.ref.labs(x), Exp.ref.labs(y), Exp.labs(a), Exp.labs(b), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{2n}, L.V{1n}}},
@@ -1253,7 +1253,7 @@ def jump.put.labs(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.
         Nat.add(Nat.add(W32.labs(f), 0n), Out.labs(r)),
         last.labs(Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0n, f, r)) :
         {Nat.is_le(_, Nat.add(W32.labs(f), Out.labs(r))) == True{} : Bool}
-      L.le([W32.labs(f), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
+      L.le([W32.labs(f), Out.labs(r)], es, L.P{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, {==})
     case Con{+x, Nil{}}:
       +o = Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r)
       +eo : {Out.labs(o) == Nat.add(Nat.add(W32.labs(f), Nat.add(Exp.ref.labs(x), 0n)), Out.labs(r)) : Nat} =
@@ -1300,7 +1300,7 @@ def goto.put.labs(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n: Cd.Word32, +i: Nat, +t: 
       +ho : {Nat.is_le(Out.labs(o), Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), Out.labs(r)))) == True{} : Bool} =
         %Equal.sym(Nat, Out.labs(o), Nat.add(Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), 0n)), Out.labs(r)), eo) :
           {Nat.is_le(_, Nat.add(W32.labs(n), Nat.add(Exp.ref.labs(g), Out.labs(r)))) == True{} : Bool}
-        L.le([W32.labs(n), Exp.ref.labs(g), Out.labs(r)], Nil{}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
+        L.le([W32.labs(n), Exp.ref.labs(g), Out.labs(r)], es, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.V{2n}}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, {==})
       L.le([Out.labs(Cd.Exp.need(g, False{}, t, o)), Out.labs(o), W32.labs(n), Exp.labs(g), Exp.ref.labs(g), Out.labs(r)], [L.F{L.V{0n}, L.P{L.V{3n}, L.V{1n}}},
          L.F{L.V{1n}, L.P{L.V{2n}, L.P{L.V{4n}, L.V{5n}}}}], L.V{0n}, L.P{L.V{2n}, L.P{L.P{L.V{3n}, L.V{4n}}, L.V{5n}}}, (exp.need.labs(g, False{}, t, o), (ho, {==})))
     case Con{+y, Nil{}}:
@@ -1492,21 +1492,21 @@ def cell.fields.labs(ty: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out) ->
     case Nt.Cell.frame{} Con{+x, Nil{}}:
       cell.fields.gen([x], i, r)
     case Nt.Cell.pair{Bk.Quan.Q0{}} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.pair{Bk.Quan.Q1{}} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.pair{Bk.Quan.Q2{}} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.ctor{_, _} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.con{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.fun{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.exp{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
     case Nt.Cell.frame{} Con{+x, Con{+y, Con{+z, +rest}}}:
-      cell.fields.gen(Con{x, Con{y, Con{z, rest}}}, i, r)
+      cell.fields.gen(es, i, r)
 
 def cell.put.labs(+t: Nt.Cell, +es: List<&2, Nt.Exp>, +n: Nat, +r: Cd.Out) ->
   {Nat.is_le(Out.labs(Cd.Cell.put(t, es, n, r)), Nat.add(Cell.labs(t), Nat.add(Exps.labs(es), Out.labs(r)))) == True{} : Bool}:

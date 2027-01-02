@@ -60,12 +60,12 @@ def word.plus(+n: Nat, e: {Nat.is_le(n, 32n) == True{} : Bool}) -> Plus(Em.Hi(Em
 
 def shrn.plus(x: U32) -> Plus(U32.shrn(x, 29n)):
   match x:
-    case U32{WCon{+x0, WCon{+x1, WCon{+x2, WCon{+x3, WCon{+x4, WCon{+x5, WCon{+x6, WCon{+x7, WCon{+x8, WCon{+x9, WCon{+x10, WCon{+x11, WCon{+x12, WCon{+x13, WCon{+x14, WCon{+x15, WCon{+x16, WCon{+x17, WCon{+x18, WCon{+x19, WCon{+x20, WCon{+x21, WCon{+x22, WCon{+x23, WCon{+x24, WCon{+x25, WCon{+x26, WCon{+x27, WCon{+x28, WCon{+x29, WCon{+x30, WCon{+x31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def hdr.bits(w: Word(18n)) -> K.P2({Fx.High(Em.Hi(U32.or(15, U32.shln(U32{Sd.Word.pad(18n, 14n, w)}, 6n)), 0)) == True{} : Bool}, Plus(Em.Hi(U32.or(15, U32.shln(U32{Sd.Word.pad(18n, 14n, w)}, 6n)), 0))):
   match w:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WNil{}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}:
       ({==}, {==})
 
 # the first word of a cell
@@ -197,7 +197,7 @@ def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) =
     case Nt.Wd.nat{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.word{+n, +w0}:
-      word(n, w0, ps, vs, c, fit.word(Nat.is_le(n, 32n), Nt.Wd.word{n, w0}, h))
+      word(n, w0, ps, vs, c, fit.word(Nat.is_le(n, 32n), w, h))
     case Nt.Wd.u32{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
     case Nt.Wd.fun{+f}:
@@ -214,11 +214,11 @@ def put(w: Nt.Wd, -ps: Ad.Is(), -vs: Ad.Vs(), +c: Ad.Cx, h: {Nt.Wd.is_const(w) =
       eight(a, ps, vs, c)
     case Nt.Wd.num{_}:
       ({==}, ({==}, ({==}, (0n, {==}))))
-    case Nt.Wd.slot{+a, +n}:
-      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.slot{a, n}, ps), ps, vs, Con{True{}, vs}, c), h)
-    case Nt.Wd.raw{+bs}:
-      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.raw{bs}, ps), ps, vs, Con{True{}, vs}, c), h)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.flat{ws, pg}, ps), ps, vs, Con{True{}, vs}, c), h)
-    case Nt.Wd.arr{+a, +s, +k, +uw1695}:
-      K.ff(Ad.Adds(Em.Wd.put(Nt.Wd.arr{a, s, k, uw1695}, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.slot{_, _}:
+      K.ff(Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.raw{_}:
+      K.ff(Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.flat{_, _}:
+      K.ff(Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c), h)
+    case Nt.Wd.arr{_, _, _, _}:
+      K.ff(Ad.Adds(Em.Wd.put(w, ps), ps, vs, Con{True{}, vs}, c), h)

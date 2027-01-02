@@ -133,7 +133,7 @@ def sure_heard(ds: Defs(), bs: Bytes(), +from: Nat, +why: List<&2, V.Why>, +sure
   match ds bs:
     case Nil{} _:
       h
-    case Con{d, rest} Nil{}:
+    case Con{_, rest} Nil{}:
       K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, n => is_none(n), 0n, 1n+List.length(&2, Bk.Def, rest), el))
     case Con{+d, +rest} Con{+b, +more}:
       sure_heard(rest, more, 1n+from, V.Why.put(Bool.and(V.Index.fits(from), Bool.not(V.Byte.is_one(b))), La.Def.name(d), from, b, why), Bool.and(sure, V.Index.fits(from)),

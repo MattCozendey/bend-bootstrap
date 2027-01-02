@@ -580,8 +580,8 @@ def Exp.put(e: Nt.Exp, +d: Nat, +t: Nat, +r: Out) -> Out:
     case Nt.Exp.reg{i}:
       Give(Ma.Op.move{}, Ref.reg{U32.add(8, U32.from_nat(i))}, Ref.any{}, d, r)
     case Nt.Exp.load{+x, +i}:
-      Bool.pick(Out, Maybe.is_some(&2, Ref, Exp.place(Nt.Exp.load{x, i}, True{})),
-        Give(Ma.Op.move{}, Exp.ref(Nt.Exp.load{x, i}, True{}, t), Ref.any{}, d, r),
+      Bool.pick(Out, Maybe.is_some(&2, Ref, Exp.place(e, True{})),
+        Give(Ma.Op.move{}, Exp.ref(e, True{}, t), Ref.any{}, d, r),
         Bool.pick(Out, Maybe.is_some(&2, Ref, Exp.place(x, False{})), Load.put(Exp.ref(x, False{}, t), i, d, r),
           Exp.put(x, t, t, Load.put(Ref.local{t}, i, d, r))))
     case Nt.Exp.field{k, +x, +i}:

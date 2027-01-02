@@ -54,7 +54,7 @@ def fine.nil(+g: G.Reg(), +l: Lk.Linked, eg: {Nil{} == g : G.Reg()}, el: {Lk.Lin
 def turns.fine(ts: Tn.Turns(), +r: Tn.Right(ts)) -> Al.Fine(Tn.Turns.homes(ts), Tn.Turns.linked(ts)):
   match ts:
     case Nil{}:
-      fine.nil(Tn.Turns.homes(Nil{}), Tn.Turns.linked(Nil{}), {==}, {==})
+      fine.nil(Tn.Turns.homes(ts), Tn.Turns.linked(ts), {==}, {==})
     case Con{+t, +rest}:
       turn.fine(t, rest, Th.right.comes(t, rest, r), turns.fine(rest, Th.right.rest(t, rest, r)))
 

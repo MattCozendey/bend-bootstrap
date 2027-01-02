@@ -130,10 +130,10 @@ def past.le(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +lim: Nat, +top: Nat, +hp: 
 
 def fit.settled(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs)) -> Sp.Regs.fit(y, By.Regs.settled(y, b, r), Nil{}, Regs.cells(y, r, cs)):
   match r f t:
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{_, te}}}}} Tuple{Tuple{_, Tuple{_, ages}}, _}:
+    case Sp.Regs{_, _, +from, _, +top, _, _, _} Inl{Tuple{e, Tuple{fn, Tuple{ho, Tuple{_, te}}}}} Tuple{Tuple{_, Tuple{_, ages}}, _}:
       +c = Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)))
       Inl{(e, (fn, (ho, (({==}, ({==}, settled.aged(c, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages))), te))))}
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inr{Tuple{+ol, Tuple{e, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{_, Tuple{_, ages}}, o}:
+    case Sp.Regs{+hp, +lim, +from, _, +top, _, _, _} Inr{Tuple{+ol, Tuple{e, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{_, Tuple{_, ages}}, o}:
       +c = Nat.is_lt(top, Nat.add(Rt.Layout.slack(y), Rt.Layout.old(y)))
       +s = Bool.pick(Nat, c, Rt.Layout.old(y), top)
       Inr{(ol, (e, (({==}, ({==}, Wr.aged.up(Settled(c, top, cs), Rt.Layout.old(y), top, s, hp, settled.aged(c, cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages), past.le(y, fine, lim, top, hp, o, ol)))), (x, te))))}
@@ -164,10 +164,10 @@ def bounds.settled(+y: Rt.Layout, +b: Nat, lq: Sp.Lim, r: Sp.Regs, h: Sp.Lim.bou
 # the young part and the list are in the memory
 def placed.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +b: Nat, r: Sp.Regs, +cs: List<&2, Sp.Spot>, f: Sp.Regs.fit(y, r, Nil{}, cs), t: Rm.Topped(y, r, cs), +end: Nat, +ee: {Sp.Regs.end(r) == end : Nat}, +be: Sp.Le(Nat.add(Nat.add(b, b), Sp.Regs.hp(r)), end)) -> By.Placed(y, r, b, end):
   match r f t:
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, _}:
+    case Sp.Regs{+hp, _, +from, _, +top, _, _, _} Inl{Tuple{_, Tuple{_, Tuple{_, Tuple{_, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, _}:
       ((ef, Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages)),
         ((%ee : Sp.Le(top, _); te), K.le.trans(Nat.add(b, b), Nat.add(Nat.add(b, b), hp), end, K.le.add(Nat.add(b, b), hp), be)))
-    case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +en, +next} Inr{Tuple{+ol, Tuple{_, Tuple{_, Tuple{x, te}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, o}:
+    case Sp.Regs{+hp, +lim, +from, _, +top, _, _, _} Inr{Tuple{+ol, Tuple{_, Tuple{_, Tuple{_, _}}}}} Tuple{Tuple{ef, Tuple{_, ages}}, o}:
       ((ef, Wr.aged.from(cs, Rt.Layout.old(y), top, Sp.Wd.place(from), ages)),
         (K.le.trans(top, hp, end, past.le(y, fine, lim, top, hp, o, ol), K.le.trans(hp, Nat.add(Nat.add(b, b), hp), end, L.le.up(Nat.add(b, b), hp), be)), K.le.trans(Nat.add(b, b), Nat.add(Nat.add(b, b), hp), end, K.le.add(Nat.add(b, b), hp), be)))
 
@@ -314,10 +314,10 @@ def from.reserved(+y: Rt.Layout, +lq: Sp.Lim, +fs: List<&2, Nt.Fun>, +m: List<&2
   +bd: Re.Bound(y, lq, g, Rs.Regs.full(r)), +grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), p: Rs.Pre, +pre: Rs.Pre.is(y, lq, new, old, Rs.Regs.from(r), Rs.Regs.to(r), Rs.Regs.full(r), Sp.Regs.end(r), p),
   +kept: Rs.Kept(y, lq, p, 1n, m, r, g, Rs.Reserve(2n+k, 1n, m, r, g, fs))) -> Ended(y, lq, fs, m, r, g, x, b, ds):
   match r good p pre kept:
-    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, rest}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{te, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, ge}}}}}}}:
+    case Sp.Regs{+hp0, +lim0, +from, +to, +top0, +full, +end, +next} Tuple{fine, Tuple{linked, rest}} Rs.Pre{+hp, +top} Tuple{fn, Tuple{ho, Tuple{fo, Tuple{_, rt}}}} Inl{Tuple{h, Tuple{end1, Tuple{run, Tuple{pg1, Tuple{gr, Tuple{up, ge}}}}}}}:
       +a = Sp.Alloc.words(b)
       +lo = Rt.Layout.old(y)
-      +r0 = {Sp.Regs{hp0, lim0, from, to, top0, full, end, next} : Sp.Regs}
+      +r0 = {r : Sp.Regs}
       +f = Sp.Wd.place(from)
       +ages = Wr.old.aged(from, to, old, lo, top, fo)
       +keep = By.Stale.keeps(y, b, f, full)

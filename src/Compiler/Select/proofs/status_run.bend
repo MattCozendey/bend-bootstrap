@@ -184,7 +184,7 @@ def ran.begun(+n: Nat, +y: Rt.Layout, +none: Bool, +fs: List<&2, Nt.Fun>, +found
       +k = Bytes.len(i)
       +j = Nat.sub(n, 2n+k)
       ran.past(j, y, none, fs, found, lk, k, a, s0, w, m, r, g, new, old, b, le, begun.nil(y, q, max, fl, i, m, r, g, new, old, w, bg), n, K.le.sub(2n+k, n, le2), goes(j))
-    case Ss.Here{+m, +r, +g, +new, +old} _ Inr{+lt}:
+    case Ss.Here{_, _, _, _, _} _ Inr{+lt}:
       +k = Bytes.len(i)
       (s0, Inr{(more(n, K.le.lt(n, 2n+k, lt)), few.less(n, k, b, lt, le))})
 
@@ -238,8 +238,8 @@ def zero.any(m: Maybe<&2, Nt.Ins>, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List
   match m h:
     case Some{+c} h0:
       zero.code(c, ws, s, fs, e, max, Hp.more(0n, 1n, c, ws, s, fs), h0)
-    case None{} Inl{g}:
-      Inl{g}
+    case None{} Inl{_}:
+      h
     case None{} Inr{Tuple{g, _}}:
       Inr{(g, {==})}
 
@@ -432,10 +432,10 @@ def ends.main(+n: Nat, +none: Bool, +i: List<&2, Word(8n)>, +rs: List<&2, List<&
 
 def only.of(-none: Bool, -e: Nt.End, -n: Nat, -b: Nat, h: Ended(none, e, n, b)) -> {e == Sp.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End} | {e == Nt.End.more{} : Nt.End}:
   match h:
-    case Inl{q}:
-      Inl{q}
-    case Inr{Inl{q}}:
-      Inr{Inl{q}}
+    case Inl{_}:
+      h
+    case Inr{Inl{_}}:
+      h
     case Inr{Inr{Tuple{q, _}}}:
       Inr{Inr{q}}
 
@@ -448,8 +448,8 @@ def not.below(-G: Data, +n: Nat, lt: Gc.Lt(n, n)) -> G:
 
 def done.of(-none: Bool, -e: Nt.End, +n: Nat, +b: Nat, h: Ended(none, e, n, b), le: Gc.Le(b, n)) -> {e == Sp.Status.end(none) : Nt.End} | {e == Nt.End.memory{} : Nt.End}:
   match h:
-    case Inl{q}:
-      Inl{q}
+    case Inl{_}:
+      h
     case Inr{Inl{q}}:
       Inr{q}
     case Inr{Inr{Tuple{_, lt}}}:

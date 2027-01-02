@@ -68,7 +68,7 @@ def byte.head(xs: Name(), d: Word(8n)) -> Word(8n):
 def byte.tail(xs: Name()) -> Name():
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, rest}:
       rest
 
@@ -81,17 +81,17 @@ def side.byte.inj(s1: Nt.Side, s2: Nt.Side, h: {Sd.Byte.from_u32(Lk.Side.byte(s1
     case Nt.Side.tree{} Nt.Side.tree{} _:
       {==}
     case Nt.Side.call{} Nt.Side.value{} e:
-      K.ft({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(1), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(1), e))
     case Nt.Side.call{} Nt.Side.tree{} e:
-      K.ft({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(2), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(0)), Sd.Byte.from_u32(0), Sd.Byte.from_u32(2), e))
     case Nt.Side.value{} Nt.Side.call{} e:
-      K.ft({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(0), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(0), e))
     case Nt.Side.value{} Nt.Side.tree{} e:
-      K.ft({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(2), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(1)), Sd.Byte.from_u32(1), Sd.Byte.from_u32(2), e))
     case Nt.Side.tree{} Nt.Side.call{} e:
-      K.ft({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(0), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(0), e))
     case Nt.Side.tree{} Nt.Side.value{} e:
-      K.ft({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(1), e))
+      K.ft({s1 == s2 : Nt.Side}, Equal.cong(Word(8n), Bool, w => Sd.Byte.is_eq(w, Sd.Byte.from_u32(2)), Sd.Byte.from_u32(2), Sd.Byte.from_u32(1), e))
 
 def home.key.inj(+s1: Nt.Side, +k1: Name(), +s2: Nt.Side, +k2: Name(),
   +h: {Sb.Home.key(s1, k1) == Sb.Home.key(s2, k2) : Name()}) -> {Nt.Home.def{s1, k1} == Nt.Home.def{s2, k2} : Nt.Home}:
@@ -124,7 +124,7 @@ def def.funs.eq(kn: Bd.Known, +s: Nt.Side, +d: Bk.Def) -> {Sb.Def.funs(kn, s, d)
 def start.same(kn: Bd.Known) -> {Bd.Start.funs(kn) == Sl.Home.funs(Bp.Start.blocks(kn)) : List<&2, Nt.Fun>}:
   match kn:
     case Bd.Known{+n, +sg, +ifs, +fd}:
-      Sf.funs.is(Bd.Known{n, sg, ifs, fd}, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs)))
+      Sf.funs.is(kn, Bd.Scope.infos(Bd.Scope.of([Pg.Program.name.main()], ifs)))
 
 # Seen trie representation (pure Data witness for has)
 # ----------------------------------------------------
@@ -188,9 +188,9 @@ def seen.mem.if(eq: Bool, +s0: Nt.Side, +k0: Name(), +rest: List<&2, Nt.Home>, +
         Boo.True(Maybe.is_some(&2, Unit, _))
       {==}
     case False{}:
-      +hne : {Sd.Name.is_eq(Sb.Home.key(s, k), Sb.Home.key(s0, k0)) == False{} : Bool} =
+      +hne : {Sd.Name.is_eq(Sb.Home.key(s, k), Sb.Home.key(s0, k0)) == eq : Bool} =
         Np.name.ne(Sb.Home.key(s, k), Sb.Home.key(s0, k0), ek =>
-          K.ft(Empty, Equal.trans(Bool, True{}, Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), False{},
+          K.ft(Empty, Equal.trans(Bool, True{}, Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), eq,
             Equal.sym(Bool, Nt.Home.is_eq(Nt.Home.def{s0, k0}, Nt.Home.def{s, k}), True{},
               (%home.key.inj(s, k, s0, k0, ek) : Boo.True(Nt.Home.is_eq(_, Nt.Home.def{s, k})); We.home.refl(Nt.Home.def{s, k}))), heq)))
       %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, Sb.Home.key(s, k), Nm.Trie.set(Unit, Sb.Home.key(s0, k0), Some{Unit{}}, Seen.trie(rest))),
@@ -276,7 +276,7 @@ def seen.in.hs.get.if(eq: Bool, +x: Nt.Home, +rest: List<&2, Nt.Home>, +ds: Nm.T
     case True{}:
       +hx2 : Boo.True(Bool.or(Bool.not(Bp.Home.is_known(h, ds)), Bp.Homes.has(hs, h))) =
         (%We.home.eq(x, h, heq) : Boo.True(Bool.or(Bool.not(Bp.Home.is_known(_, ds)), Bp.Homes.has(hs, _))); hx)
-      +hx3 : Boo.True(Bool.or(Bool.not(True{}), Bp.Homes.has(hs, h))) =
+      +hx3 : Boo.True(Bool.or(Bool.not(eq), Bp.Homes.has(hs, h))) =
         (%hk : Boo.True(Bool.or(Bool.not(_), Bp.Homes.has(hs, h))); hx2)
       hx3
     case False{}:
@@ -296,8 +296,8 @@ def Pending(h: Nt.Home, +seen: List<&2, Nt.Home>, +ns: List<&2, Nt.Home>) -> Dat
   match h:
     case Nt.Home.rt{}:
       Unit
-    case Nt.Home.def{s, k}:
-      Boo.True(Bool.or(Bp.Homes.has(seen, Nt.Home.def{s, k}), Bp.Homes.has(ns, Nt.Home.def{s, k})))
+    case Nt.Home.def{_, _}:
+      Boo.True(Bool.or(Bp.Homes.has(seen, h), Bp.Homes.has(ns, h)))
 
 def AllPending(a: List<&2, Nt.Home>, +seen: List<&2, Nt.Home>, +ns: List<&2, Nt.Home>) -> Data:
   match a:
@@ -522,18 +522,18 @@ def app.sub.r.go(xs: List<&2, Nt.Home>, +y: Nt.Home, +b: List<&2, Nt.Home>) -> H
     case Nil{}:
       Unit{}
     case Con{+h, +rest}:
-      (app.has.r(b, Con{y, Con{h, rest}}, h, Boo.or.r(Nt.Home.is_eq(y, h), Bp.Homes.has(Con{h, rest}, h),
+      (app.has.r(b, Con{y, xs}, h, Boo.or.r(Nt.Home.is_eq(y, h), Bp.Homes.has(xs, h),
          Boo.or.l(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h), We.home.refl(h)))),
-       homes.sub.trans(rest, List.append(&2, Nt.Home, b, Con{h, rest}), List.append(&2, Nt.Home, b, Con{y, Con{h, rest}}),
+       homes.sub.trans(rest, List.append(&2, Nt.Home, b, xs), List.append(&2, Nt.Home, b, Con{y, xs}),
          app.sub.r.go(rest, h, b),
-         app.sub.r.weaken(b, y, Con{h, rest})))
+         app.sub.r.weaken(b, y, xs)))
 
 def app.sub.r(q: List<&2, Nt.Home>, +b: List<&2, Nt.Home>) -> HomesSub(q, List.append(&2, Nt.Home, b, q)):
   match q:
     case Nil{}:
       Unit{}
     case Con{+h, +rest}:
-      (app.has.r(b, Con{h, rest}, h, Boo.or.l(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h), We.home.refl(h))),
+      (app.has.r(b, q, h, Boo.or.l(Nt.Home.is_eq(h, h), Bp.Homes.has(rest, h), We.home.refl(h))),
        app.sub.r.go(rest, h, b))
 
 def app.sub.both(xs: List<&2, Nt.Home>, +ys: List<&2, Nt.Home>, +c: List<&2, Nt.Home>,
@@ -541,7 +541,7 @@ def app.sub.both(xs: List<&2, Nt.Home>, +ys: List<&2, Nt.Home>, +c: List<&2, Nt.
   match xs s1:
     case Nil{} _:
       s2
-    case Con{+h, +rest} Tuple{hh, sr}:
+    case Con{_, +rest} Tuple{hh, sr}:
       (hh, app.sub.both(rest, ys, c, sr, s2))
 
 def pending.drop.q(a: List<&2, Nt.Home>, +seen: List<&2, Nt.Home>, +ns: List<&2, Nt.Home>, +q: List<&2, Nt.Home>,
@@ -615,7 +615,7 @@ def not.in.hs.go(b: Bool, +hs: List<&2, Nt.Home>, +seen: List<&2, Nt.Home>, +s: 
     case True{}:
       +hm : Boo.True(Bp.Homes.has(seen, Nt.Home.def{s, k})) = homes.sub.mem(hs, seen, Nt.Home.def{s, k}, hsub, eb)
       +hsm : Boo.True(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, Sb.Home.key(s, k), Seen.trie(seen)))) = seen.mem(seen, s, k, hm)
-      K.ft({True{} == False{} : Bool}, Equal.sym(Bool, Maybe.is_some(&2, Unit, None{}), True{},
+      K.ft({b == False{} : Bool}, Equal.sym(Bool, Maybe.is_some(&2, Unit, None{}), b,
         (%hnone : Boo.True(Maybe.is_some(&2, Unit, _)); hsm)))
 
 def not.in.hs(+hs: List<&2, Nt.Home>, +seen: List<&2, Nt.Home>, +s: Nt.Side, +k: Name(),
@@ -725,7 +725,7 @@ def walk.add.none.def(d: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: Name(),
       +h_in : Boo.True(Bp.Homes.has(seen2, Nt.Home.def{s, k})) =
         Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Bp.Homes.has(seen, Nt.Home.def{s, k}), We.home.refl(Nt.Home.def{s, k}))
       +sih2 : SeenInHs(seen2, ds, hs) =
-        ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), None{}, edn) :
+        ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), d, edn) :
            Boo.True(Bool.or(Bool.not(Maybe.is_some(&2, Bk.Def, _)), Bp.Homes.has(hs, Nt.Home.def{s, k}))); {==}),
          sih)
       (hs, (seen2,
@@ -745,7 +745,7 @@ def walk.add.none.def(d: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: Name(),
       +sub_nq : HomesSub(List.append(&2, Nt.Home, ns, q_all), List.append(&2, Nt.Home, ns2, q_all)) =
         app.sub.both(ns, q_all, List.append(&2, Nt.Home, ns2, q_all), app.sub.l(ns, ns2, q_all, sub_n), app.sub.r(q_all, ns2))
       +ebs2 : {List.append(&2, Cd.Body, bnew, bs) == Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs2, ds, kn)), bs0) : List<&2, Cd.Body>} =
-        (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), Some{d0}, eds) :
+        (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), d, eds) :
           {List.append(&2, Cd.Body, bnew, bs) == Parts.bodies(Ss.Parts.native(Bp.Part.con(_, Nt.Home.def{s, k}, s, kn, Bp.Homes.parts(hs, ds, kn))), bs0) : List<&2, Cd.Body>};
          Equal.trans(List<&2, Cd.Body>, List.append(&2, Cd.Body, bnew, bs), Sb.Funs.bodies(Sb.Def.funs(kn, s, d0), bs),
            Sb.Funs.bodies(Sl.Home.funs(Bp.Def.blocks(kn, s, d0)), Parts.bodies(Ss.Parts.native(Bp.Homes.parts(hs, ds, kn)), bs0)),
@@ -757,13 +757,13 @@ def walk.add.none.def(d: Maybe<&2, Bk.Def>, +s: Nt.Side, +k: Name(),
         (%Equal.sym(Bool, Bp.Homes.has(hs, Nt.Home.def{s, k}), False{}, not.in.hs(hs, seen, s, k, hsub, hnone)) :
           Boo.True(Bool.and(Bool.not(_), Bp.Homes.are_once(hs))); once)
       +allk2 : We.AllKnown(hs2, ds) =
-        ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), Some{d0}, eds) : Boo.True(Maybe.is_some(&2, Bk.Def, _)); {==}), allk)
+        ((%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), d, eds) : Boo.True(Maybe.is_some(&2, Bk.Def, _)); {==}), allk)
       +sih2 : SeenInHs(seen2, ds, hs2) =
         (Boo.or.r(Bool.not(Bp.Home.is_known(Nt.Home.def{s, k}, ds)), Bp.Homes.has(hs2, Nt.Home.def{s, k}),
            Boo.or.l(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{s, k}), Bp.Homes.has(hs, Nt.Home.def{s, k}), We.home.refl(Nt.Home.def{s, k}))),
          seen.in.hs.weaken(seen, ds, Nt.Home.def{s, k}, hs, sih))
       +ap_new : AllPending(Sb.Bodies.homes(Home.bodies(Nt.Home.def{s, k}, ds, kn), Nil{}), seen2, List.append(&2, Nt.Home, ns2, q_all)) =
-        (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), Some{d0}, eds) :
+        (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), d, eds) :
           AllPending(Sb.Bodies.homes(Sb.Defs.bodies(_, kn, s), Nil{}), seen2, List.append(&2, Nt.Home, ns2, q_all));
          pending.self(Sb.Bodies.homes(bnew, Nil{}), List.append(&2, Nt.Home, ns2, q_all), seen2,
            app.sub.l(Sb.Bodies.homes(bnew, Nil{}), ns2, q_all, bodies.homes.nil.sub(bnew, ns, Nil{}, Unit{}))))
@@ -787,11 +787,11 @@ def walk.add.ok(old: Maybe<&2, Unit>, +s: Nt.Side, +k: Name(),
     case Some{Unit{}} esome Tuple{+ehas, Tuple{+ebs, Tuple{+once, Tuple{+allk, Tuple{+hsub, Tuple{+sih, hsp}}}}}}:
       +hsm : Boo.True(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, Sb.Home.key(s, k), Seen.trie(seen)))) =
         (%ehas : Boo.True(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, Sb.Home.key(s, k), _)));
-         %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, Sb.Home.key(s, k), has), Some{Unit{}}, esome) : Boo.True(Maybe.is_some(&2, Unit, _)); {==})
+         %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, Sb.Home.key(s, k), has), old, esome) : Boo.True(Maybe.is_some(&2, Unit, _)); {==})
       (hs, (seen, ((ehas, (ebs, (once, (allk, (hsub, (sih, hsp)))))), (grow.refl(hs, seen, ns), seen.get(seen, s, k, hsm)))))
     case None{} enone Tuple{+ehas, Tuple{+ebs, Tuple{+once, Tuple{+allk, Tuple{+hsub, Tuple{+sih, hsp}}}}}}:
-      +hnone : {Nm.Trie.get(Unit, Sb.Home.key(s, k), Seen.trie(seen)) == None{} : Maybe<&2, Unit>} =
-        (%ehas : {Nm.Trie.get(Unit, Sb.Home.key(s, k), _) == None{} : Maybe<&2, Unit>}; enone)
+      +hnone : {Nm.Trie.get(Unit, Sb.Home.key(s, k), Seen.trie(seen)) == old : Maybe<&2, Unit>} =
+        (%ehas : {Nm.Trie.get(Unit, Sb.Home.key(s, k), _) == old : Maybe<&2, Unit>}; enone)
       %Equal.sym(Nm.Trie<Unit>, has, Seen.trie(seen), ehas) :
         AddRes(ds, kn, bs0, q_all, hs, seen, ns, Nt.Home.def{s, k}, Sb.Walk.with(Sb.Defs.bodies(Nm.Trie.get(Bk.Def, k, ds), kn, s), Nm.Trie.set(Unit, Sb.Home.key(s, k), Some{Unit{}}, _), bs, ns))
       walk.add.none.def(Nm.Trie.get(Bk.Def, k, ds), s, k, ds, kn, bs0, q_all, hs, seen, bs, ns, {==}, hnone, ebs, once, allk, hsub, sih, hsp)
@@ -848,15 +848,15 @@ def walk.round.ok(q: List<&2, Nt.Home>, w: Sb.Walk, +ds: Nm.Trie<Bk.Def>, +kn: B
   +hs: List<&2, Nt.Home>, +seen: List<&2, Nt.Home>, inv: RoundInv(ds, kn, bs0, q_all, hs, seen, w)) ->
   RoundRes(ds, kn, bs0, q_all, hs, seen, Walk.ns(w), q, Sb.Walk.round(q, w, ds, kn)):
   match q w inv:
-    case Nil{} Sb.Walk{+has, +bs, +ns} i:
+    case Nil{} Sb.Walk{_, _, +ns} i:
       (hs, (seen, (i, (grow.refl(hs, seen, ns), Unit{}))))
     case Con{Nt.Home.def{+s, +k}, +rest} Sb.Walk{+has, +bs, +ns} i:
-      +w1 = Sb.Walk.add(Nm.Trie.get(Unit, Sb.Home.key(s, k), has), s, k, Sb.Walk{has, bs, ns}, ds, kn)
+      +w1 = Sb.Walk.add(Nm.Trie.get(Unit, Sb.Home.key(s, k), has), s, k, w, ds, kn)
       round.step(s, k, rest, ds, kn, bs0, q_all, hs, seen, ns, w1, Sb.Walk.round(rest, w1, ds, kn),
         walk.add.ok(Nm.Trie.get(Unit, Sb.Home.key(s, k), has), s, k, ds, kn, bs0, q_all, hs, seen, has, bs, ns, {==}, i),
         +hs1 => +seen1 => inv1 => walk.round.ok(rest, w1, ds, kn, bs0, q_all, hs1, seen1, inv1))
     case Con{Nt.Home.rt{}, +rest} Sb.Walk{+has, +bs, +ns} i:
-      walk.round.ok(rest, Sb.Walk{has, bs, ns}, ds, kn, bs0, q_all, hs, seen, i)
+      walk.round.ok(rest, w, ds, kn, bs0, q_all, hs, seen, i)
 
 # Full Walk.go: ends with ns == Nil!
 # ----------------------------------
@@ -921,7 +921,7 @@ def walk.go.next(w2: Sb.Walk, +p: Nat, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, +bs0
     case Sb.Walk{+has2, +bs2, Nil{}} _ Tuple{_, Tuple{ebs2, Tuple{once2, Tuple{_, Tuple{_, Tuple{sih2, hsp2}}}}}} ap2 _:
       +hsp_clean = hs.pending.drop.q(hs2, ds, kn, seen2, Nil{}, q, subq, hsp2)
       walk.go.nil(p, has2, bs2, ds, kn, bs0, hs2, seen2, ebs2, once2, sih2, ap2, hsp_clean)
-    case Sb.Walk{+has2, +bs2, Con{+h2, +ns2}} hlt Tuple{ehas2, Tuple{ebs2, Tuple{once2, Tuple{allk2, Tuple{hsub2, Tuple{sih2, hsp2}}}}}} ap2 go0:
+    case Sb.Walk{_, _, Con{+h2, +ns2}} hlt Tuple{ehas2, Tuple{ebs2, Tuple{once2, Tuple{allk2, Tuple{hsub2, Tuple{sih2, hsp2}}}}}} ap2 go0:
       +hsp_clean = hs.pending.drop.q(hs2, ds, kn, seen2, Con{h2, ns2}, q, subq, hsp2)
       +hb2 = step.budget(We.count(hs), We.count(hs2), p, Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), hb, hlt)
       go0(hs2, seen2, (ehas2, (ebs2, (once2, (allk2, (hsub2, (sih2, (ap2, hsp_clean))))))), hb2)
@@ -963,13 +963,13 @@ def walk.go.ok(r: Nat, w: Sb.Walk, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, +bs0: Li
   +hb: {Nat.is_lt(Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), Nat.add(We.count(hs), r)) == True{} : Bool}) ->
   DoneRes(ds, kn, bs0, Sb.Walk.go(r, w, ds, kn)):
   match r w inv hb:
-    case 0n Sb.Walk{_, +bs, Nil{}} Tuple{_, Tuple{ebs, Tuple{once, Tuple{_, Tuple{_, Tuple{sih, Tuple{ap0, hsp}}}}}}} _:
+    case 0n Sb.Walk{_, _, Nil{}} Tuple{_, Tuple{ebs, Tuple{once, Tuple{_, Tuple{_, Tuple{sih, Tuple{ap0, hsp}}}}}}} _:
       (hs, (seen, (ebs, (once, (sih, (ap0, hsp))))))
     case 0n Sb.Walk{_, +bs, Con{_, _}} Tuple{_, Tuple{_, Tuple{once, Tuple{allk, _}}}} hb0:
       +hb1 : {Nat.is_lt(Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), We.count(hs)) == True{} : Bool} =
         (%K.add.zero(We.count(hs)) : {Nat.is_lt(Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), _) == True{} : Bool}; hb0)
       Empty.absurd(DoneRes(ds, kn, bs0, bs), not.le.lt(We.count(hs), Nat.mul(3n, Bd.Trie.size(Bk.Def, ds, 0n)), We.homes.few(hs, ds, once, allk), hb1))
-    case 1n+_ Sb.Walk{_, +bs, Nil{}} Tuple{_, Tuple{ebs, Tuple{once, Tuple{_, Tuple{_, Tuple{sih, Tuple{ap0, hsp}}}}}}} _:
+    case 1n+_ Sb.Walk{_, _, Nil{}} Tuple{_, Tuple{ebs, Tuple{once, Tuple{_, Tuple{_, Tuple{sih, Tuple{ap0, hsp}}}}}}} _:
       (hs, (seen, (ebs, (once, (sih, (ap0, hsp))))))
     case 1n+(+p) Sb.Walk{+has, +bs, Con{+h, +ns}} Tuple{ehas, Tuple{ebs, Tuple{once, Tuple{allk, Tuple{hsub, Tuple{sih, Tuple{ap0, hsp}}}}}}} hb0:
       +q : List<&2, Nt.Home> = Con{h, ns}
@@ -1058,7 +1058,7 @@ def in.app(xs: List<&2, Fl.Block>, +ys: List<&2, Fl.Block>, +t: Nm.Trie<Bk.Def>,
   match xs:
     case Nil{}:
       b
-    case Con{Fl.Block{+f, +w, +n, +c}, +rest}:
+    case Con{Fl.Block{_, _, _, +c}, +rest}:
       Boo.and.i(Hm.Code.in(c, t, ps), Hm.Blocks.in(List.append(&2, Fl.Block, rest, ys), t, ps),
         K.and.l(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a),
         in.app(rest, ys, t, ps, K.and.r(Hm.Code.in(c, t, ps), Hm.Blocks.in(rest, t, ps), a), b))
@@ -1209,15 +1209,15 @@ def code.bytes.same(+ms: List<&2, U32>, ws: List<&2, U32>) ->
   match ws:
     case Nil{}:
       +n = U32.from_nat(List.length(&2, U32, ms))
-      +sw = Sb.Words.bytes(ms, Nil{})
-      +lw = Ls.Words.bytes(ms, Nil{})
+      +sw = Sb.Words.bytes(ms, ws)
+      +lw = Ls.Words.bytes(ms, ws)
       Equal.trans(List<&2, Word(8n)>,
         Sb.U32.bytes(1, Sb.U32.bytes(n, sw)),
         Ls.U32.bytes(1, Ls.U32.bytes(n, sw)),
         Ls.U32.bytes(1, Ls.U32.bytes(n, lw)),
         Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Ls.U32.bytes(1, t),
           Sb.U32.bytes(n, sw), Ls.U32.bytes(n, sw), u32.bytes.same(n, sw)),
-        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Ls.U32.bytes(1, Ls.U32.bytes(n, t)), sw, lw, words.bytes.same(ms, Nil{})))
+        Equal.cong(List<&2, Word(8n)>, List<&2, Word(8n)>, t => Ls.U32.bytes(1, Ls.U32.bytes(n, t)), sw, lw, words.bytes.same(ms, ws)))
     case Con{+x, +rest}:
       +n = U32.from_nat(List.length(&2, U32, ms))
       +st = Sb.U32.bytes(x, Sb.Words.bytes(rest, Nil{}))
@@ -1245,9 +1245,9 @@ def code.bytes.box.same(+b: Lk.Box, ws: List<&2, U32>) ->
   {Sb.Code.bytes.box(b, ws) == Ls.Code.bytes.box(b, ws) : List<&2, Word(8n)>}:
   match ws:
     case Nil{}:
-      code.bytes.same(Lk.Box.words(b), Nil{})
+      code.bytes.same(Lk.Box.words(b), ws)
     case Con{+x, +rest}:
-      code.bytes.same(Lk.Box.words(b), Con{x, rest})
+      code.bytes.same(Lk.Box.words(b), ws)
 
 def map.code.bytes.eq(m: Maybe<&2, List<&2, U32>>, +b: Lk.Box) ->
   {Maybe.map(&2, List<&2, U32>, List<&2, Word(8n)>, ws => Sb.Code.bytes.box(b, ws), m) ==

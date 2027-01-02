@@ -67,7 +67,7 @@ def live.data(dead: Bool, a: Bool, -b: Bool, d: {dead == False{} : Bool}, h: R.T
     case False{} True{}:
       {==}
     case False{} False{}:
-      K.and.l(False{}, b, h)
+      K.and.l(dead, b, h)
     case True{} a0:
       K.ft(R.True(a0), d)
 
@@ -172,7 +172,7 @@ def Each.data(ys: Cd.Val, +so: Dr.Sort, h: Each(ys, so)) -> Datas(so, D.K.row(ys
 
 def Each.length(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> {D.Rho.length(D.Rho.of(ys)) == F.Val.length(ys) : Nat}:
   match ys:
-    case Cd.Val.con{+y, +z}:
+    case Cd.Val.con{_, +z}:
       (_, (_, c)) = h
       Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(D.Rho.of(z)), F.Val.length(z), Each.length(z, so, c))
     case Cd.Val.lab{_}:
@@ -245,13 +245,13 @@ def view.tup(q: Bk.Quan, +j: List<&2, Word(8n)>, +z: Cd.Val, -k: List<&2, Word(8
   f: @+p: Bk.Quan -> @+d: {Cd.Quan.is_dead(p) == False{} : Bool} -> G(Cd.Val.tup{p, Cd.Val.lab{k}, t})) -> G(Cd.Val.tup{q, Cd.Val.lab{j}, z}):
   match q:
     case Bk.Quan.Q0{}:
-      K.none.some(R.Ctor, G(Cd.Val.tup{Bk.Quan.Q0{}, Cd.Val.lab{j}, z}), R.Ctor{k, t}, h)
+      K.none.some(R.Ctor, G(Cd.Val.tup{q, Cd.Val.lab{j}, z}), R.Ctor{k, t}, h)
     case Bk.Quan.Q1{}:
-      %Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h) : G(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)})
-      f(Bk.Quan.Q1{}, {==})
+      %Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h) : G(Cd.Val.tup{q, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)})
+      f(q, {==})
     case Bk.Quan.Q2{}:
-      %Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h) : G(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)})
-      f(Bk.Quan.Q2{}, {==})
+      %Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h) : G(Cd.Val.tup{q, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)})
+      f(q, {==})
 
 def view.not(+q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Type, h: {R.K.view(Cd.Val.tup{q, y, z}) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>}, e: {No.Val.is_lab(y) == False{} : Bool}) -> G:
   K.none.some(R.Ctor, G, R.Ctor{k, t}, Equal.trans(Maybe<&2, R.Ctor>, None{}, R.K.view(Cd.Val.tup{q, y, z}), Some{R.Ctor{k, t}}, Equal.sym(Maybe<&2, R.Ctor>, R.K.view(Cd.Val.tup{q, y, z}), None{}, No.view.none(q, y, z, e)), h))

@@ -20,8 +20,8 @@ import ./code_kit.bend as Ki
 
 def Find.or(m: Maybe<&2, Fl.Block>, n: Maybe<&2, Fl.Block>) -> Maybe<&2, Fl.Block>:
   match m:
-    case Some{b}:
-      Some{b}
+    case Some{_}:
+      m
     case None{}:
       n
 
@@ -106,7 +106,7 @@ def or.none(m: Maybe<&2, Fl.Block>) -> {Find.or(m, None{}) == m : Maybe<&2, Fl.B
 def not.false(b: Bool, h: R.True(Bool.not(b))) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -123,10 +123,10 @@ def home.eq(h: Nt.Home, g: Nt.Home, +e: R.True(Nt.Home.is_eq(h, g))) -> {h == g 
     case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
       +a = {E.fn.eq(Nt.Fn.def{s, k, 0n}, Nt.Fn.def{t, j, 0n}, e) : {Nt.Fn.def{s, k, 0n} == Nt.Fn.def{t, j, 0n} : Nt.Fn}}
       Equal.cong(Nt.Fn, Nt.Home, f => Fn.home(f), Nt.Fn.def{s, k, 0n}, Nt.Fn.def{t, j, 0n}, a)
-    case Nt.Home.def{+s, +k} Nt.Home.rt{}:
-      K.ff({Nt.Home.def{s, k} == Nt.Home.rt{} : Nt.Home}, e)
-    case Nt.Home.rt{} Nt.Home.def{+s, +k}:
-      K.ff({Nt.Home.rt{} == Nt.Home.def{s, k} : Nt.Home}, e)
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      K.ff({h == g : Nt.Home}, e)
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      K.ff({h == g : Nt.Home}, e)
     case Nt.Home.rt{} Nt.Home.rt{}:
       {==}
 
@@ -153,7 +153,7 @@ def named.parts(+g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Part>, 
 def or.false(a: Bool, -b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> R.P2({a == False{} : Bool}, {b == False{} : Bool}):
   match a:
     case True{}:
-      K.ft(R.P2({True{} == False{} : Bool}, {b == False{} : Bool}), h)
+      K.ft(R.P2({a == False{} : Bool}, {b == False{} : Bool}), h)
     case False{}:
       ({==}, h)
 
@@ -193,7 +193,7 @@ def find.if(b: Bool, +g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Pa
       (a, m) = n
       (_, d) = m
       %home.eq(g, h, e) : At(Con{Fs.Part{g, bs}, rest}, _, u)
-      (bs, ((True{}, ({==}, {==})), find.first(bs, Fs.Parts.blocks(rest), Nt.Home.fn(g, u), parts.none(rest, g, u, a, d))))
+      (bs, ((b, ({==}, {==})), find.first(bs, Fs.Parts.blocks(rest), Nt.Home.fn(g, u), parts.none(rest, g, u, a, d))))
     case False{}:
       (_, m) = n
       (o, d) = m
@@ -203,6 +203,6 @@ def find.if(b: Bool, +g: Nt.Home, +bs: List<&2, Fl.Block>, +rest: List<&2, Fs.Pa
 def parts.find(ps: List<&2, Fs.Part>, +h: Nt.Home, +u: Nat, +e: R.True(Fs.Parts.has(ps, h)), +n: R.True(Fs.Parts.are_named(ps))) -> At(ps, h, u):
   match ps:
     case Nil{}:
-      K.ff(At(Nil{}, h, u), e)
+      K.ff(At(ps, h, u), e)
     case Con{Fs.Part{+g, +bs}, +rest}:
       find.if(Nt.Home.is_eq(g, h), g, bs, rest, h, u, {==}, e, named.parts(g, bs, rest, n), i => j => parts.find(rest, h, u, i, j))

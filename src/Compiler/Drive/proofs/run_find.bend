@@ -51,11 +51,11 @@ def entries.if(b: Bool, +d0: Cd.Def, +rest: List<&2, Cd.Def>, +ds: List<&2, Bk.D
       +ts = List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs)
       %K.some.inj(Cd.Def, d0, d, e) : At(Con{D.Spec{Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}}, ts}, Nt.Fn.call(k), R.Call.tpl(_, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{})
       %Vk.name.eq(j, k, eb) : At(Con{D.Spec{Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}}, ts}, Nt.Fn.call(_), R.Call.tpl(d0, D.Env{ds, Nil{}}, _), D.Fit.terms{}, False{})
-      at.here(Nt.Fn.call(j), Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}, ts, (%Equal.sym(List<&2, Word(8n)>, j, k, Vk.name.eq(j, k, eb)) : {(Sd.Name.is_eq(j, _) && True{}) == True{} : Bool}; (%Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, eb) : {(_ && True{}) == True{} : Bool}; {==})))
+      at.here(Nt.Fn.call(j), Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}, ts, (%Equal.sym(List<&2, Word(8n)>, j, k, Vk.name.eq(j, k, eb)) : {(Sd.Name.is_eq(j, _) && b) == b : Bool}; (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {(_ && b) == b : Bool}; {==})))
     case False{}:
       +j = Cd.Def.name(d0)
-      at.skip(Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, False{}, Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, False{}, List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs),
-        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, eb) : {(_ && True{}) == False{} : Bool}; {==}), ih(e))
+      at.skip(Nt.Fn.call(j), R.Call.tpl(d0, D.Env{ds, Nil{}}, j), D.Fit.terms{}, b, Nt.Fn.call(k), R.Call.tpl(d, D.Env{ds, Nil{}}, k), D.Fit.terms{}, b, List.append(&2, D.Spec, B.Entries.specs(rest, ds), xs),
+        (%Equal.sym(Bool, Sd.Name.is_eq(j, k), b, eb) : {(_ && True{}) == b : Bool}; {==}), ih(e))
 
 def entries.at(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +xs: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +d: Cd.Def, e: {Cd.Def.find(kd, k) == Some{d} : Maybe<&2, Cd.Def>}) -> Entry(ds, List.append(&2, D.Spec, B.Entries.specs(kd, ds), xs), d, k):
   match kd:

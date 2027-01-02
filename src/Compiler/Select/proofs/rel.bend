@@ -51,15 +51,15 @@ def List.tree(b: Fl.Val, x: Gc.Tree, y: Gc.Tree) -> Gc.Tree:
 def Val.tree(v: Fl.Val, in: Bool) -> Gc.Tree:
   match v in:
     case Fl.Val.con{a, b} True{}:
-      Gc.Tree.con{Val.tree(a, False{}), Val.tree(b, True{})}
+      Gc.Tree.con{Val.tree(a, False{}), Val.tree(b, in)}
     case Fl.Val.nil{} True{}:
       Gc.Tree.nil{}
     case Fl.Val.con{a, +b} False{}:
-      List.tree(b, Val.tree(a, False{}), Val.tree(b, False{}))
+      List.tree(b, Val.tree(a, in), Val.tree(b, in))
     case Fl.Val.tup{+q, +a, +b} _:
-      Cell.tree(Nt.Cell.pair{q}, Fl.Val.is_data(Fl.Val.tup{q, a, b}), Pair.trees(Val.tree(a, False{}), Val.tree(b, False{})))
+      Cell.tree(Nt.Cell.pair{q}, Fl.Val.is_data(v), Pair.trees(Val.tree(a, False{}), Val.tree(b, False{})))
     case Fl.Val.ctor{+k, +vs} _:
-      Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(Fl.Val.ctor{k, vs}), Val.tree(vs, True{}))
+      Ctor.tree(Fl.Val.length(vs), k, Fl.Val.is_data(v), Val.tree(vs, True{}))
     case Fl.Val.fun{+f, +vs} _:
       Held.tree(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Val.tree(vs, True{}))
     case Fl.Val.exp{+f, +vs} _:
@@ -129,11 +129,11 @@ type Place is Data:
 def Val.is_good(v: Fl.Val, p: Place) -> Bool:
   match v p:
     case Fl.Val.con{+a, b} Place.value{}:
-      Fl.Val.is_term(a) && Val.is_good(a, Place.value{}) && Val.is_good(b, Place.value{})
+      Fl.Val.is_term(a) && Val.is_good(a, p) && Val.is_good(b, p)
     case Fl.Val.con{a, b} Place.held{}:
-      Val.is_good(a, Place.value{}) && Val.is_good(b, Place.held{})
+      Val.is_good(a, Place.value{}) && Val.is_good(b, p)
     case Fl.Val.con{+a, b} Place.fields{}:
-      Fl.Val.is_term(a) && Val.is_good(a, Place.value{}) && Val.is_good(b, Place.fields{})
+      Fl.Val.is_term(a) && Val.is_good(a, Place.value{}) && Val.is_good(b, p)
     case Fl.Val.nil{} _:
       True{}
     case _ Place.held{}:

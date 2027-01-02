@@ -61,21 +61,21 @@ def Flo.two(o: F.Flo) -> List<&2, Is>:
 def Flo.code(o: F.Flo) -> List<&2, Is>:
   match o:
     case F.Flo.add{}:
-      Flo.two(F.Flo.add{})
+      Flo.two(o)
     case F.Flo.sub{}:
-      Flo.two(F.Flo.sub{})
+      Flo.two(o)
     case F.Flo.mul{}:
-      Flo.two(F.Flo.mul{})
+      Flo.two(o)
     case F.Flo.div{}:
-      Flo.two(F.Flo.div{})
+      Flo.two(o)
     case F.Flo.sqrt{}:
-      Flo.one(F.Flo.sqrt{})
+      Flo.one(o)
     case F.Flo.floor{}:
-      Flo.one(F.Flo.floor{})
+      Flo.one(o)
     case F.Flo.ceil{}:
-      Flo.one(F.Flo.ceil{})
+      Flo.one(o)
     case F.Flo.trunc{}:
-      Flo.one(F.Flo.trunc{})
+      Flo.one(o)
     case F.Flo.convert{}:
       # it gives no NaN
-      [Is.wrap{}, Is.op{F.Flo.convert{}}, Is.bits{}, Is.wide{}, Is.tee{}]
+      [Is.wrap{}, Is.op{o}, Is.bits{}, Is.wide{}, Is.tee{}]

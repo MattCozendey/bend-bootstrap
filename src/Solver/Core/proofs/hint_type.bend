@@ -54,9 +54,9 @@ def or_not(a: Bool, b: Bool, h: {Bool.or(a, b) == False{} : Bool}) -> Sp.And<{a 
     case False{} False{}:
       Sp.And{{==}, {==}}
     case False{} True{}:
-      K.ft(Sp.And<{False{} == False{} : Bool}, {True{} == False{} : Bool}>, h)
+      K.ft(Sp.And<{a == a : Bool}, {b == a : Bool}>, h)
     case True{} _:
-      K.ft(Sp.And<{True{} == False{} : Bool}, {b == False{} : Bool}>, h)
+      K.ft(Sp.And<{a == False{} : Bool}, {b == False{} : Bool}>, h)
 
 def and_l(-A: Data, -B: Data, x: Sp.And<A, B>) -> A:
   match x:
@@ -73,7 +73,7 @@ def drop_or(a: Bool, -b: Bool, h: {a == False{} : Bool}) -> {Bool.or(a, b) == b 
     case False{}:
       {==}
     case True{}:
-      K.ft({True{} == b : Bool}, h)
+      K.ft({a == b : Bool}, h)
 
 # a name that the book does not have adds nothing to a part
 def keep_more(ds: Fi.Defs(), +c: Fi.Names(), +n: Fi.Name(), +hn: Not(Sl.Defs.names(ds), n)) -> {D.Defs.keep(ds, More(c, n)) == D.Defs.keep(ds, c) : Fi.Defs()}:
@@ -121,10 +121,10 @@ def heads_behind(a: Fi.Defs(), b: Fi.Defs(), +d: Bk.Def, h: Hd.Heads(a, b)) -> H
     case Nil{} Nil{} _:
       behind_one(d)
     case Nil{} Con{_, _} h:
-      Empty.absurd(Hd.Heads(Behind(Nil{}, d), Behind(b, d)), h)
+      Empty.absurd(Hd.Heads(Behind(a, d), Behind(b, d)), h)
     case Con{_, _} Nil{} h:
-      Empty.absurd(Hd.Heads(Behind(a, d), Behind(Nil{}, d)), h)
-    case Con{Bk.Def{+k, +Q, +v, +o}, +r} Con{Bk.Def{+k2, +Q2, +v2, +o2}, +r2} Tuple{ek, Tuple{et, Tuple{x, h}}}:
+      Empty.absurd(Hd.Heads(Behind(a, d), Behind(b, d)), h)
+    case Con{Bk.Def{_, +Q, _, _}, +r} Con{Bk.Def{_, +Q2, _, _}, +r2} Tuple{ek, Tuple{et, Tuple{x, h}}}:
       Tuple{ek, Tuple{et, Tuple{x, heads_behind(r, r2, d, h)}}}
 
 def heads_length(a: Fi.Defs(), b: Fi.Defs(), h: Hd.Heads(a, b)) -> {Len(a) == Len(b) : Nat}:
@@ -175,11 +175,11 @@ def put_said_if(b: Bool, a: Bool, +d: Bk.Def, -S: Fi.Defs(), -n: Fi.Name(), +x: 
   match b a d:
     case False{} _ _:
       h
-    case True{} True{} Bk.Def{+j, +Q, +v, +o}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), True{}, ea) : Said(S, n, Ev.Book.get.if(_, Bk.Def{j, Q, v, o}, Ev.Book.get(x, k)))
+    case True{} True{} Bk.Def{+j, +Q, _, _}:
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, ea) : Said(S, n, Ev.Book.get.if(_, d, Ev.Book.get(x, k)))
       f
-    case True{} False{} Bk.Def{+j, +Q, +v, +o}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, ea) : Said(S, n, Ev.Book.get.if(_, Bk.Def{j, Q, v, o}, Ev.Book.get(x, k)))
+    case True{} False{} Bk.Def{+j, +Q, _, _}:
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), a, ea) : Said(S, n, Ev.Book.get.if(_, d, Ev.Book.get(x, k)))
       h
 
 def put_said(new: Fi.News(), -S: Fi.Defs(), +n: Fi.Name(), +j: Fi.Name(), +x: Fi.Defs(), +k: Fi.Name(), ty: Sp.Goals.Typed(S, n, new), h: Said(S, n, Ev.Book.get(x, k))) -> Said(S, n, Ev.Book.get(Sh.News.put(new, j, x), k)):

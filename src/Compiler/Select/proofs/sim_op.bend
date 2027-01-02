@@ -57,9 +57,9 @@ def both(a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val -> May
     case Some{+u} Some{+w}:
       (u, (w, ({==}, ({==}, e))))
     case Some{+u} None{}:
-      K.none.some(Fl.Val, Both(Some{u}, None{}, f, v), v, e)
+      K.none.some(Fl.Val, Both(a, b, f, v), v, e)
     case None{} +b0:
-      K.none.some(Fl.Val, Both(None{}, b0, f, v), v, e)
+      K.none.some(Fl.Val, Both(a, b0, f, v), v, e)
 
 def term.of(-m: Maybe<&2, Fl.Val>, +u: Fl.Val, e: {m == Some{u} : Maybe<&2, Fl.Val>}, h: Ss.T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, m, Fl.Val.nil{})))) -> Ss.T(Fl.Val.is_term(u)):
   %e : Ss.T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))
@@ -131,7 +131,7 @@ def mapped(m: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val, +v: Fl.Val, e: {Maybe.map
     case Some{+vs}:
       (vs, ({==}, some.eq(f(vs), v, e)))
     case None{}:
-      K.none.some(Fl.Val, Mapped(None{}, f, v), v, e)
+      K.none.some(Fl.Val, Mapped(m, f, v), v, e)
 
 # Functions and thunks
 # --------------------
@@ -144,7 +144,7 @@ def after.up(+a: Nat, +r: Gc.Regs, +m: List<&2, Nt.Wd>, +g: Hp.Eng, +new: List<&
 def after.same(+a: Nat, h: Ss.Here) -> Ss.Here.after(a, h, h):
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      after.up(a, r, m, g, new, old, Sh.after.refl(Ss.Here{m, r, g, new, old}))
+      after.up(a, r, m, g, new, old, Sh.after.refl(h))
 
 # the first word of a cell of m words
 def fun.shape(+m: Nat, +f: Nt.Fn, +ws: List<&2, Nt.Wd>, -x: Nat, e: {x == m : Nat}, len: {m == 1n+List.length(&2, Nt.Wd, ws) : Nat}, low: Gc.Le(2n, m), high: Gc.Le(x, Nt.Cell.limit())) -> Hp.Cell.shape(Nt.Cell.fun{}, Con{Nt.Wd.hdr{m, f}, ws}):
@@ -189,8 +189,8 @@ def fun.go(as: List<&2, Fl.Atom>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.fun{f, vs}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match as:
     case Nil{}:
-      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, ev) : Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.fun{f, _}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, Nil{}), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)))
-      St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.fun{f, Fl.Val.nil{}}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, Nil{}), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), Nt.Wds.snoc(ls, Nt.Wd.fun{f}), Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.fun{f}}, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.fun{f}, Se.exp.imm(h, Nt.Wd.fun{f}, ls)),
+      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, ev) : Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.fun{f, _}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)))
+      St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.fun{f, Fl.Val.nil{}}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, as), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), Nt.Wds.snoc(ls, Nt.Wd.fun{f}), Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.fun{f}}, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.fun{f}, Se.exp.imm(h, Nt.Wd.fun{f}, ls)),
         Sa.bind.point(x, n, d, 1n, room, env, k, m, ls, h, e, fs, at, Fl.Val.fun{f, Fl.Val.nil{}}, h, Sa.at.live(x, Nat.add(1n, room), env, k, m, ls, h, e, fs, at), after.same(1n, h), Nt.Wd.fun{f}, Sp.leaf.here(h, Nt.Wd.fun{f}, {==}), {==}, ih))
     case Con{+a, +rest}:
       fun.pair(x, fine, n, f, a, rest, d, room, env, k, m, ls, h, e, fs, at, vs, ev, H.hold.con(a, rest, 1n, fits), ih)
@@ -233,8 +233,8 @@ def exp.go(as: List<&2, Fl.Atom>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f
   Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.exp{f, vs}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match as:
     case Nil{}:
-      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, ev) : Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.exp{f, _}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, Nil{}), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)))
-      St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.exp{f, Fl.Val.nil{}}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, Nil{}), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), Nt.Wds.snoc(ls, Nt.Wd.exp{f}), Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.exp{f}}, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.exp{f}, Se.exp.imm(h, Nt.Wd.exp{f}, ls)),
+      %K.some.inj(Fl.Val, Fl.Val.nil{}, vs, ev) : Ss.Ends(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.exp{f, _}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)))
+      St.ends.same(x, Sn.Code.steps(x), 1n, n, Fl.Step.next{Fl.State{d, Fl.Val.snoc(e, Fl.Val.exp{f, Fl.Val.nil{}}), fs}}, Nt.Ins.run(n, Sl.Hold.cell(Sl.Atom.exps(env, as), Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m))), ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), Nt.Wds.snoc(ls, Nt.Wd.exp{f}), Ss.Here.state(h), Ss.Fix.fs(x)), Sr.run.let(n, Nt.Exp.imm{Nt.Wd.exp{f}}, Sn.Gen.code(Sl.Code.gen(d, Sl.Env.snoc(env, Nt.Exp.loc{m}), k, 1n+m)), ls, Ss.Here.state(h), Ss.Fix.fs(x), Nt.Wd.exp{f}, Se.exp.imm(h, Nt.Wd.exp{f}, ls)),
         Sa.bind.point(x, n, d, 1n, room, env, k, m, ls, h, e, fs, at, Fl.Val.exp{f, Fl.Val.nil{}}, h, Sa.at.live(x, Nat.add(1n, room), env, k, m, ls, h, e, fs, at), after.same(1n, h), Nt.Wd.exp{f}, Sp.leaf.here(h, Nt.Wd.exp{f}, {==}), {==}, ih))
     case Con{+a, +rest}:
       exp.pair(x, fine, n, f, a, rest, d, room, env, k, m, ls, h, e, fs, at, vs, ev, H.hold.con(a, rest, 1n, fits), ih)
@@ -330,7 +330,7 @@ def sim.push(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +f: Nt.Fn, +as: List<&2
 def op.two(h: Ss.Here, +o: Nt.Op, +e: Nt.Exp, +e2: Nt.Exp, +ls: List<&2, Nt.Wd>, +w: Nt.Wd, +y: Nt.Wd, +r: Maybe<&2, Nt.Wd>, g1: {Nt.State.exp(Ss.Here.state(h), e, ls) == Some{w} : Maybe<&2, Nt.Wd>}, g2: {Nt.State.exp(Ss.Here.state(h), e2, ls) == Some{y} : Maybe<&2, Nt.Wd>},
   t: {Nt.Op.run(o, w, y) == r : Maybe<&2, Nt.Wd>}) -> {Nt.State.exp(Ss.Here.state(h), Nt.Exp.op{o, e, e2}, ls) == r : Maybe<&2, Nt.Wd>}:
   match h:
-    case Ss.Here{+m, +r0, +g0, +new, +old}:
+    case Ss.Here{+m, +r0, +g0, _, _}:
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r0, g0), e, ls), Some{w}, g1) : {Nt.Exp.op.run(o, _, Nt.State.exp(Hp.State.of(m, r0, g0), e2, ls)) == r : Maybe<&2, Nt.Wd>}
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(Hp.State.of(m, r0, g0), e2, ls), Some{y}, g2) : {Nt.Exp.op.run(o, Some{w}, _) == r : Maybe<&2, Nt.Wd>}
       t

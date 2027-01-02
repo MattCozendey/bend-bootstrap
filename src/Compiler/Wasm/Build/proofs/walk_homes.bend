@@ -49,17 +49,17 @@ def side.eq(s: Nt.Side, t: Nt.Side, h: Boo.True(Nt.Side.is_eq(s, t))) -> {s == t
     case Nt.Side.tree{} Nt.Side.tree{}:
       {==}
     case Nt.Side.call{} Nt.Side.value{}:
-      K.ff({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.call{} Nt.Side.tree{}:
-      K.ff({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.call{}:
-      K.ff({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.tree{}:
-      K.ff({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.call{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.value{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
 
 def side.refl(s: Nt.Side) -> Boo.True(Nt.Side.is_eq(s, s)):
   match s:
@@ -74,15 +74,15 @@ def home.eq(g: Nt.Home, h: Nt.Home, +e: Boo.True(Nt.Home.is_eq(g, h))) -> {g == 
   match g h:
     case Nt.Home.def{+s, +k} Nt.Home.def{+t, +j}:
       +d = {K.and.l(Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)), True{}, e) : Boo.True(Bool.and(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j)))}
-      %side.eq(s, t, K.and.l(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Home.def{s, k} == Nt.Home.def{_, j} : Nt.Home}
-      %Np.name.eq(k, j, K.and.r(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {Nt.Home.def{s, k} == Nt.Home.def{s, _} : Nt.Home}
+      %side.eq(s, t, K.and.l(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {g == Nt.Home.def{_, j} : Nt.Home}
+      %Np.name.eq(k, j, K.and.r(Nt.Side.is_eq(s, t), Sd.Name.is_eq(k, j), d)) : {g == Nt.Home.def{s, _} : Nt.Home}
       {==}
     case Nt.Home.rt{} Nt.Home.rt{}:
       {==}
-    case Nt.Home.def{+s, +k} Nt.Home.rt{}:
-      K.ff({Nt.Home.def{s, k} == Nt.Home.rt{} : Nt.Home}, e)
-    case Nt.Home.rt{} Nt.Home.def{+s, +k}:
-      K.ff({Nt.Home.rt{} == Nt.Home.def{s, k} : Nt.Home}, e)
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      K.ff({g == h : Nt.Home}, e)
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      K.ff({g == h : Nt.Home}, e)
 
 def home.refl(h: Nt.Home) -> Boo.True(Nt.Home.is_eq(h, h)):
   match h:
@@ -106,7 +106,7 @@ def Item.home(i: Item) -> Nt.Home:
 def Items.homes(qs: List<&2, Item>) -> List<&2, Nt.Home>:
   match qs:
     case Nil{}:
-      Nil{}
+      qs
     case Con{i, rest}:
       Con{Item.home(i), Items.homes(rest)}
 
@@ -147,23 +147,23 @@ def same.trie(hit: Bool, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +v: Bui
 def set.get(s: Nt.Side, t: Nt.Side, +k: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, +v: Bui.Seen, hs: Lk.Homes<Bui.Seen>) ->
   {Lk.Homes.get(Bui.Seen, Nt.Home.def{t, j}, Lk.Homes.set(Bui.Seen, Nt.Home.def{s, k}, Some{v}, hs)) == Items.find.if(Nt.Home.is_eq(Nt.Home.def{s, k}, Nt.Home.def{t, j}), v, u => Lk.Homes.get(Bui.Seen, Nt.Home.def{t, j}, hs)) : Maybe<&2, Bui.Seen>}:
   match s t hs:
-    case Nt.Side.call{} Nt.Side.call{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.call{} Nt.Side.call{} Lk.Homes{+a, _, _}:
       same.trie(Sd.Name.is_eq(k, j), k, j, v, a, {==})
-    case Nt.Side.value{} Nt.Side.value{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.value{} Nt.Side.value{} Lk.Homes{_, +b, _}:
       same.trie(Sd.Name.is_eq(k, j), k, j, v, b, {==})
-    case Nt.Side.tree{} Nt.Side.tree{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.tree{} Nt.Side.tree{} Lk.Homes{_, _, +c}:
       same.trie(Sd.Name.is_eq(k, j), k, j, v, c, {==})
-    case Nt.Side.call{} Nt.Side.value{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.call{} Nt.Side.value{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Side.call{} Nt.Side.tree{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.call{} Nt.Side.tree{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Side.value{} Nt.Side.call{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.value{} Nt.Side.call{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Side.value{} Nt.Side.tree{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.value{} Nt.Side.tree{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Side.tree{} Nt.Side.call{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.tree{} Nt.Side.call{} Lk.Homes{_, _, _}:
       {==}
-    case Nt.Side.tree{} Nt.Side.value{} Lk.Homes{+a, +b, +c}:
+    case Nt.Side.tree{} Nt.Side.value{} Lk.Homes{_, _, _}:
       {==}
 
 def none.get(t: Nt.Side, -j: List<&2, Word(8n)>) -> {Lk.Homes.get(Bui.Seen, Nt.Home.def{t, j}, Lk.Homes.none(Bui.Seen)) == None{} : Maybe<&2, Bui.Seen>}:

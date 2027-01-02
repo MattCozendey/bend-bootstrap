@@ -58,7 +58,7 @@ def gone_not(-ks: R.Names(), -gone: Lf.Gone(), -n: R.Name(), h: Lf.In(gone, n), 
 def why_step(b: Bool, +n: R.Name(), +cs: R.Names(), eb: {Y.Marks.has(n, V.Marks.of(cs)) == b : Bool}, go: {Th.Names.has(cs, n) == True{} : Bool} -> Empty) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Empty.absurd({True{} == False{} : Bool}, go((%Ck.marks(cs, n) : {_ == True{} : Bool}; eb)))
+      Empty.absurd({b == False{} : Bool}, go((%Ck.marks(cs, n) : {_ == b : Bool}; eb)))
     case False{}:
       {==}
 
@@ -124,7 +124,7 @@ def left_step(b: Bool, m: Bool, +ds: Defs(), +ks: R.Names(), +gone: Lf.Gone(), +
     case True{} False{} Sp.And{_, xs}:
       go(tail_rests(ds, ks, k, T, v, o, a, hr), xs)
     case False{} True{} _:
-      K.ff({Sl.Defs.within(Con{Bk.Def{k, T, v, o}, r}, E.Names.out(ks, gone)) == True{} : Bool}, (%eb : {_ == True{} : Bool}; Le.out_kept(ks, gone, k, Le.out_in(ks, gone, k, em))))
+      K.ff({Sl.Defs.within(Con{Bk.Def{k, T, v, o}, r}, E.Names.out(ks, gone)) == m : Bool}, (%eb : {_ == m : Bool}; Le.out_kept(ks, gone, k, Le.out_in(ks, gone, k, em))))
     case False{} False{} x:
       go(hr, x)
 
@@ -168,7 +168,7 @@ def put_part(js: R.Names(), +ds: Defs(), -rest: List<&2, V.Part>, g: Sp.Piece<js
   match js:
     case Nil{}:
       r
-    case Con{+k, +more}:
+    case Con{_, _}:
       Sp.And{Sp.And{{==}, g}, r}
 
 def Job.p(j: V.Job) -> V.Part:
@@ -190,7 +190,7 @@ def fails_step(sure: Bool, +i: D.Instance, +w: List<&2, Bk.Term>, +x: Sh.Shelf, 
       %Equal.sym(Defs(), Sh.Defs.part(ds, V.Marks.of(ks)), D.Defs.keep(ds, ks), Ck.part_keep(ds, ks)) : Sp.Every(V.Part, E.Parts.put(E.Names.out(ks, Lf.Out(_, V.Whys.marks(why))), E.Fails.parts(rest, ds, parts)), p => Sp.Part.In(ds, p))
       put_part(Left(ds, ks, why), ds, E.Fails.parts(rest, ds, parts),
         left_piece(ds, ks, Sp.Part.ks(old), why, (%Equal.sym(R.Names(), ks, Pt.C(x, asked), ek) : Cr.Rests(ds, _, D.Defs.keep(ds, _)); Pt.closed(x, ds, sf, asked)), xs,
-          Cr.job_heard(asked, V.Part{ks, s}, old, step, ch, fit, ds, x, V.Heard{why, True{}}, (%Equal.sym(V.Part, V.Part{ks, s}, Pt.P(x, asked), ep) : {V.Part.book(_, x) == D.Defs.keep(ds, Sp.Part.ks(_)) : Defs()}; Pt.book_is(x, ds, sf, asked)), mo, Cr.heard_true(i, w, x, V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, why, True{}, {==}, h))), r)
+          Cr.job_heard(asked, V.Part{ks, s}, old, step, ch, fit, ds, x, V.Heard{why, sure}, (%Equal.sym(V.Part, V.Part{ks, s}, Pt.P(x, asked), ep) : {V.Part.book(_, x) == D.Defs.keep(ds, Sp.Part.ks(_)) : Defs()}; Pt.book_is(x, ds, sf, asked)), mo, Cr.heard_true(i, w, x, V.Job{asked, V.Part{ks, s}, old, step, ch, fit}, why, sure, {==}, h))), r)
     case False{}:
       r
 

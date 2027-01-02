@@ -51,51 +51,51 @@ def con(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: I(ds, n), +m: Nat, +a:
 def adc(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: I(ds, n), m: Nat, a: Word(m), b: Word(m), +f: Bool, +c: Bool) -> E.Cl<ds, n, adc.as(m, a, b, f, c), Sp.T.word(m, Word.adc(m, a, b, f, c))>:
   match i m a b f:
     case G.I2.mk{+j, +l, +hb, _, _} 0n WNil{} WNil{} +f0:
-      E.cl(ds, n, adc.as(0n, WNil{}, WNil{}, f0, c), Sp.T.word(0n, WNil{}), G.tm(Pm.Prim.word_adc{}, [n, j, l]), Wd.w(0n, WNil{}), hb, {==}, {==}, {==})
+      E.cl(ds, n, adc.as(0n, a, a, f0, c), Sp.T.word(0n, a), G.tm(Pm.Prim.word_adc{}, [n, j, l]), Wd.w(0n, a), hb, {==}, {==}, {==})
     case G.I2.mk{+j, +l, +hb, +gf, _} 1n++p WCon{False{}, +s} WCon{+y, +t} False{}:
-      +u = B.sum(False{}, y, c)
-      +k = B.carry(False{}, y, c)
-      +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(False{}), E.X.arg{Bk.Quan.Q2{}, Wd.bit(y), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
-      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, False{}, k)}) : Bk.Term}
-      E.cl(ds, n, adc.as(1n+p, WCon{False{}, s}, WCon{y, t}, False{}, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
-        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(False{}), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
+      +u = B.sum(f, y, c)
+      +k = B.carry(f, y, c)
+      +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(f), E.X.arg{Bk.Quan.Q2{}, Wd.bit(y), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
+      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
+      E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
+        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(f), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
         ((({==}, P.nat(p)), (({==}, P.word(p, s)), (({==}, P.word(p, t)), (({==}, {==}), (({==}, {==}), (({==},
             ((({==}, {==}), (({==}, P.bool(y)), (({==}, P.bool(c)), Unit{}))),
-              B.full_add(ds, j, G.i4(ds, j, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}, gf, {==}), False{}, y, c))), Unit{})))))),
-          con(ds, n, i, p, s, t, False{}, u, k, adc(ds, n, i, p, s, t, False{}, k))), {==})
+              B.full_add(ds, j, G.i4(ds, j, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}, gf, {==}), f, y, c))), Unit{})))))),
+          con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
     case G.I2.mk{+j, +l, +hb, +gf, +gn} 1n++p WCon{False{}, +s} WCon{+y, +t} True{}:
       +u = B.sum(False{}, Bool.not(y), c)
       +k = B.carry(False{}, Bool.not(y), c)
       +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(False{}), E.X.arg{Bk.Quan.Q2{}, E.f1(l, Wd.bit(y), Sp.T.bool(Bool.not(y))), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
-      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, True{}, k)}) : Bk.Term}
-      E.cl(ds, n, adc.as(1n+p, WCon{False{}, s}, WCon{y, t}, True{}, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
-        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(True{}), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
+      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
+      E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
+        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(f), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
         ((({==}, P.nat(p)), (({==}, P.word(p, s)), (({==}, P.word(p, t)), (({==}, {==}), (({==}, {==}), (({==},
             ((({==}, {==}), (({==}, E.ok1(ds, l, Wd.bit(y), Sp.T.bool(Bool.not(y)), P.bool(y), B.not(ds, l, G.i0(ds, l, Pm.Prim.bool_not{}, gn, {==}), y))), (({==}, P.bool(c)), Unit{}))),
               B.full_add(ds, j, G.i4(ds, j, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}, gf, {==}), False{}, Bool.not(y), c))), Unit{})))))),
-          con(ds, n, i, p, s, t, True{}, u, k, adc(ds, n, i, p, s, t, True{}, k))), {==})
+          con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
     case G.I2.mk{+j, +l, +hb, +gf, _} 1n++p WCon{True{}, +s} WCon{+y, +t} False{}:
       +u = B.sum(True{}, y, c)
       +k = B.carry(True{}, y, c)
       +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(True{}), E.X.arg{Bk.Quan.Q2{}, Wd.bit(y), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
-      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, False{}, k)}) : Bk.Term}
-      E.cl(ds, n, adc.as(1n+p, WCon{True{}, s}, WCon{y, t}, False{}, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
-        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(False{}), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
+      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
+      E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
+        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(f), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
         ((({==}, P.nat(p)), (({==}, P.word(p, s)), (({==}, P.word(p, t)), (({==}, {==}), (({==}, {==}), (({==},
             ((({==}, {==}), (({==}, P.bool(y)), (({==}, P.bool(c)), Unit{}))),
               B.full_add(ds, j, G.i4(ds, j, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}, gf, {==}), True{}, y, c))), Unit{})))))),
-          con(ds, n, i, p, s, t, False{}, u, k, adc(ds, n, i, p, s, t, False{}, k))), {==})
+          con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
     case G.I2.mk{+j, +l, +hb, +gf, +gn} 1n++p WCon{True{}, +s} WCon{+y, +t} True{}:
-      +u = B.sum(True{}, Bool.not(y), c)
-      +k = B.carry(True{}, Bool.not(y), c)
-      +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(True{}), E.X.arg{Bk.Quan.Q2{}, E.f1(l, Wd.bit(y), Sp.T.bool(Bool.not(y))), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
-      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, True{}, k)}) : Bk.Term}
-      E.cl(ds, n, adc.as(1n+p, WCon{True{}, s}, WCon{y, t}, True{}, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
-        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(True{}), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
+      +u = B.sum(f, Bool.not(y), c)
+      +k = B.carry(f, Bool.not(y), c)
+      +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(f), E.X.arg{Bk.Quan.Q2{}, E.f1(l, Wd.bit(y), Sp.T.bool(Bool.not(y))), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
+      +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
+      E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
+        E.X.ann{six(n, Wd.n1(p), Wd.w(p, s), Wd.w(p, t), Wd.bit(f), E.X.v{con.tag()}, fa, r), word.type(1n+p)}, hb, {==},
         ((({==}, P.nat(p)), (({==}, P.word(p, s)), (({==}, P.word(p, t)), (({==}, {==}), (({==}, {==}), (({==},
             ((({==}, {==}), (({==}, E.ok1(ds, l, Wd.bit(y), Sp.T.bool(Bool.not(y)), P.bool(y), B.not(ds, l, G.i0(ds, l, Pm.Prim.bool_not{}, gn, {==}), y))), (({==}, P.bool(c)), Unit{}))),
-              B.full_add(ds, j, G.i4(ds, j, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}, gf, {==}), True{}, Bool.not(y), c))), Unit{})))))),
-          con(ds, n, i, p, s, t, True{}, u, k, adc(ds, n, i, p, s, t, True{}, k))), {==})
+              B.full_add(ds, j, G.i4(ds, j, Pm.Prim.bool_full_add{}, Pm.Prim.bool_xor{}, Pm.Prim.bool_and{}, Pm.Prim.bool_not{}, Pm.Prim.bool_or{}, gf, {==}), f, Bool.not(y), c))), Unit{})))))),
+          con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
 
 def add(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I1<ds, n, Pm.Prim.word_add{}, Pm.Prim.word_adc{}>, +m: Nat, +a: Word(m), +b: Word(m)) -> E.Cl<ds, n, Wd.w2(m, a, b), Sp.T.word(m, Word.add(m, a, b))>:
   match i:
@@ -126,12 +126,12 @@ def mul_go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Pri
   E.Cl<ds, n, go.as(w, m, a, b, c), Sp.T.word(w, Word.mul.go(w, m, a, b, c))>:
   match i m a:
     case G.I2.mk{+j, +l, +hb, _, _} 0n WNil{}:
-      E.cl(ds, n, go.as(w, 0n, WNil{}, b, c), Sp.T.word(w, c), G.tm(Pm.Prim.word_mul_go{}, [n, j, l]), Wd.w(w, c), hb, {==}, P.word(w, c), {==})
+      E.cl(ds, n, go.as(w, 0n, a, b, c), Sp.T.word(w, c), G.tm(Pm.Prim.word_mul_go{}, [n, j, l]), Wd.w(w, c), hb, {==}, P.word(w, c), {==})
     case G.I2.mk{+j, +l, +hb, +gs, _} 1n++p WCon{False{}, +s}:
       +b2 = Word.shl(w, b)
       +sh = E.f2(j, Wd.n1(w), Wd.w(w, b), Sp.T.word(w, b2))
       +r = {Sp.T.word(w, Word.mul.go(w, p, s, b2, c)) : Bk.Term}
-      E.cl(ds, n, go.as(w, 1n+p, WCon{False{}, s}, b, c), r, G.tm(Pm.Prim.word_mul_go{}, [n, j, l]), five(n, Wd.n1(w), Wd.n1(p), Wd.w(p, s), sh, Wd.w(w, c), r), hb, {==},
+      E.cl(ds, n, go.as(w, 1n+p, a, b, c), r, G.tm(Pm.Prim.word_mul_go{}, [n, j, l]), five(n, Wd.n1(w), Wd.n1(p), Wd.w(p, s), sh, Wd.w(w, c), r), hb, {==},
         ((({==}, P.nat(w)), (({==}, P.nat(p)), (({==}, P.word(p, s)),
             (({==}, E.ok2(ds, j, Wd.n1(w), Wd.w(w, b), Sp.T.word(w, b2), P.nat(w), P.word(w, b), Wd.shl(ds, j, G.i1(ds, j, Pm.Prim.word_shl{}, Pm.Prim.word_shl_put{}, gs, {==}), w, b))),
               (({==}, P.word(w, c)), Unit{}))))),
@@ -142,7 +142,7 @@ def mul_go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Pri
       +sh = E.f2(j, Wd.n1(w), Wd.w(w, b), Sp.T.word(w, b2))
       +ad = E.f3(l, Wd.n1(w), Wd.w(w, c), Wd.w(w, b), Sp.T.word(w, c2))
       +r = {Sp.T.word(w, Word.mul.go(w, p, s, b2, c2)) : Bk.Term}
-      E.cl(ds, n, go.as(w, 1n+p, WCon{True{}, s}, b, c), r, G.tm(Pm.Prim.word_mul_go{}, [n, j, l]), five(n, Wd.n1(w), Wd.n1(p), Wd.w(p, s), sh, ad, r), hb, {==},
+      E.cl(ds, n, go.as(w, 1n+p, a, b, c), r, G.tm(Pm.Prim.word_mul_go{}, [n, j, l]), five(n, Wd.n1(w), Wd.n1(p), Wd.w(p, s), sh, ad, r), hb, {==},
         ((({==}, P.nat(w)), (({==}, P.nat(p)), (({==}, P.word(p, s)),
             (({==}, E.ok2(ds, j, Wd.n1(w), Wd.w(w, b), Sp.T.word(w, b2), P.nat(w), P.word(w, b), Wd.shl(ds, j, G.i1(ds, j, Pm.Prim.word_shl{}, Pm.Prim.word_shl_put{}, gs, {==}), w, b))),
               (({==}, E.ok3(ds, l, Wd.n1(w), Wd.w(w, c), Wd.w(w, b), Sp.T.word(w, c2), P.nat(w), P.word(w, c), P.word(w, b), add(ds, l, G.i1(ds, l, Pm.Prim.word_add{}, Pm.Prim.word_adc{}, ga, {==}), w, c, b))), Unit{}))))),

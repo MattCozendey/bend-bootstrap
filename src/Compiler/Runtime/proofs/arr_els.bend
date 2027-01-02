@@ -26,7 +26,7 @@ def len.set(es: List<&2, A.Row()>, j: Nat, +e: A.Row()) -> {A.Els.len(A.Els.set(
 def get.same(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), -x: A.Row(), h: {A.Els.get(es, j) == Some{x} : Maybe<&2, A.Row()>}) -> {A.Els.get(A.Els.set(es, j, e), j) == Some{e} : Maybe<&2, A.Row()>}:
   match es j:
     case Nil{} +j0:
-      K.none.some(A.Row(), {A.Els.get(Nil{}, j0) == Some{e} : Maybe<&2, A.Row()>}, x, h)
+      K.none.some(A.Row(), {A.Els.get(es, j0) == Some{e} : Maybe<&2, A.Row()>}, x, h)
     case Con{_, _} 0n:
       {==}
     case Con{_, rest} 1n+p:
@@ -58,7 +58,7 @@ def set.back(es: List<&2, A.Row()>, j: Nat, +e: A.Row(), +x: A.Row(), h: {A.Els.
 def get.some(es: List<&2, A.Row()>, j: Nat, h: Sp.Le(1n+j, A.Els.len(es))) -> Hp.Ex(A.Row(), x => {A.Els.get(es, j) == Some{x} : Maybe<&2, A.Row()>}):
   match es j:
     case Nil{} +j0:
-      K.ff(Hp.Ex(A.Row(), x => {A.Els.get(Nil{}, j0) == Some{x} : Maybe<&2, A.Row()>}), h)
+      K.ff(Hp.Ex(A.Row(), x => {A.Els.get(es, j0) == Some{x} : Maybe<&2, A.Row()>}), h)
     case Con{+x, _} 0n:
       (x, {==})
     case Con{_, rest} 1n+p:

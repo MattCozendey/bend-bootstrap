@@ -115,7 +115,7 @@ def cut.zero(gs: D.Rho()) -> {Nil{} == cut(gs, 0n) : D.Rho()}:
 def cut.next(gs: D.Rho(), p: Nat, h: R.True(Nat.is_lt(p, D.Rho.length(gs)))) -> {D.Rho.snoc(cut(gs, p), D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}:
   match gs p:
     case Nil{} +q:
-      Tk.lt.zero({D.Rho.snoc(cut(Nil{}, q), D.Rho.at(Nil{}, q)) == cut(Nil{}, 1n+q) : D.Rho()}, q, h)
+      Tk.lt.zero({D.Rho.snoc(cut(gs, q), D.Rho.at(gs, q)) == cut(gs, 1n+q) : D.Rho()}, q, h)
     case Con{_, Nil{}} 0n:
       {==}
     case Con{_, Con{_, _}} 0n:
@@ -176,16 +176,16 @@ def rest(gs: D.Rho()) -> D.Rho():
     case Con{_, t}:
       t
     case Nil{}:
-      Nil{}
+      gs
 
 # the name i stands for the first one of the values from i on
 def past.at(gs: D.Rho(), i: Nat, -v: Maybe<&2, Cd.Val>, -q: D.Rho(), +e: {past(gs, i) == Con{v, q} : D.Rho()}) -> R.P2({D.Rho.at(gs, i) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == q : D.Rho()}):
   match gs i:
     case Nil{} +j:
-      K.ff(R.P2({D.Rho.at(Nil{}, j) == v : Maybe<&2, Cd.Val>}, {past(Nil{}, 1n+j) == q : D.Rho()}), Equal.cong(D.Rho(), Bool, z => is_con(z), Nil{}, Con{v, q}, e))
+      K.ff(R.P2({D.Rho.at(gs, j) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+j) == q : D.Rho()}), Equal.cong(D.Rho(), Bool, z => is_con(z), gs, Con{v, q}, e))
     case Con{+w, +t} 0n:
-      (Equal.cong(D.Rho(), Maybe<&2, Cd.Val>, z => head(z), Con{w, t}, Con{v, q}, e),
-        Equal.trans(D.Rho(), past(t, 0n), t, q, past.zero(t), Equal.cong(D.Rho(), D.Rho(), z => rest(z), Con{w, t}, Con{v, q}, e)))
+      (Equal.cong(D.Rho(), Maybe<&2, Cd.Val>, z => head(z), gs, Con{v, q}, e),
+        Equal.trans(D.Rho(), past(t, 0n), t, q, past.zero(t), Equal.cong(D.Rho(), D.Rho(), z => rest(z), gs, Con{v, q}, e)))
     case Con{_, +t} 1n+(+j):
       past.at(t, j, v, q, e)
 
@@ -196,7 +196,7 @@ def list.den(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs), +kd: List<&2, C
     case Nil{} Cd.Val.nil{}:
       {==}
     case Con{+d, +ds2} Cd.Val.con{+v, +ys}:
-      Ki.p2.use({D.Rho.at(gs, i) == Some{v} : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == D.Rho.of(ys) : D.Rho()}, R.Is(D.Sym.den(kd, gs, Dr.Args.zip(Con{d, ds2}, Dr.Sym.nams(1n+F.len(ds2), i))), Ta.zip(Con{d, ds2}, Cd.Val.con{v, ys})),
+      Ki.p2.use({D.Rho.at(gs, i) == Some{v} : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == D.Rho.of(ys) : D.Rho()}, R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(1n+F.len(ds2), i))), Ta.zip(ds, vs)),
         past.at(gs, i, Some{v}, D.Rho.of(ys), e),
         a => b => Sy.con.mk(Some{Cd.Val.lab{Cd.Name.quan(d)}}, D.Sym.den(kd, gs, Dr.Sym.con{Dr.Sym.nam{i}, Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))}), Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Ta.zip(ds2, ys)}, {==},
           Sy.con.mk(D.Rho.at(gs, i), D.Sym.den(kd, gs, Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))), v, Ta.zip(ds2, ys), a, list.den(ds2, ys, s, kd, gs, 1n+i, b))))

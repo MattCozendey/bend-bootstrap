@@ -67,8 +67,8 @@ def C.bind.go(-A: Data, -B: Data, r: Out<A>, f: A -> C(B)) -> Out<B>:
   match r:
     case Got{w, a}:
       f(a)(w)
-    case Exc{w, x}:
-      Exc{w, x}
+    case Exc{_, _}:
+      r
 
 def C.bind(-A: Data, -B: Data, m: C(A), f: A -> C(B)) -> C(B):
   w => C.bind.go(A, B, m(w), f)
@@ -82,8 +82,8 @@ def C.if(-A: Data, c: Bool, yes: Unit -> C(A), no: Unit -> C(A)) -> C(A):
 
 def C.catch.go(-A: Data, r: Out<A>, f: Exn -> C(A)) -> Out<A>:
   match r:
-    case Got{w, a}:
-      Got{w, a}
+    case Got{_, _}:
+      r
     case Exc{w, x}:
       f(x)(w)
 
@@ -430,14 +430,14 @@ def Never.def(depth: Nat, +seen: List<&2, U32>, +k: U32, +xs: T.Term, +rem: Nat,
   match d:
     case T.Dat{_, _, _, _, _, _}:
       Never.yes{}
-    case T.Def{+m, x, ks, X, v, u, f, b, at, mod}:
+    case T.Def{+m, _, _, X, _, _, _, _, _, _}:
       +total = Nat.add(T.Term.len(xs), rem)
       Bool.pick(Unit -> Never.Step, Nat.is_lt(total, m),
         _ => Never.yes{},
         _ => Bool.pick(Unit -> Never.Step, Nat.is_eq(total, m),
           _ => Bool.pick(Unit -> Never.Step, Seen.has(seen, k),
             _ => Never.yes{},
-            _ => Never.body(depth, seen, k, m, xs, rem, W.View.body(w, T.Def{m, x, ks, X, v, u, f, b, at, mod})))(Unit{}),
+            _ => Never.body(depth, seen, k, m, xs, rem, W.View.body(w, d)))(Unit{}),
           _ => Never.no{})(Unit{}))(Unit{})
 
 def Never.tld(depth: Nat, seen: List<&2, U32>, +k: U32, xs: T.Term, rem: Nat, t: Maybe<&2, T.Tld>, +w: W.View) -> Never.Step:

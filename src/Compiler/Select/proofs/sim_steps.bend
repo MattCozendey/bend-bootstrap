@@ -88,14 +88,14 @@ def shift.more(+x: Ss.Fix, +a: Nat, +p: Nat, +r: Nt.Res, few: Gc.Le(a, 2n), h: S
 # the code runs after a <= 2 steps
 def ends.shift(+x: Ss.Fix, +a: Nat, +p: Nat, +t: Fl.Step, +r: Nt.Res, +few: Gc.Le(a, 2n), h: Ss.Ends(x, Sn.Code.steps(x), 1n, p, t, r)) -> Ss.Ends(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, Nat.add(a, p), t, r):
   match h:
-    case Inl{e}:
-      Inl{e}
-    case Inr{Inl{e}}:
-      Inr{Inl{e}}
+    case Inl{_}:
+      h
+    case Inr{Inl{_}}:
+      h
     case Inr{Inr{Inl{e}}}:
       Inr{Inr{Inl{shift.more(x, a, p, r, few, e)}}}
-    case Inr{Inr{Inr{Inl{e}}}}:
-      Inr{Inr{Inr{Inl{e}}}}
+    case Inr{Inr{Inr{Inl{_}}}}:
+      h
     case Inr{Inr{Inr{Inr{e}}}}:
       Inr{Inr{Inr{Inr{shift.call(x, a, p, t, r, few, e)}}}}
 

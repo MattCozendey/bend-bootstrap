@@ -82,19 +82,19 @@ def snoc.words(ws: Cd.Val, +v: Cd.Val) -> Ki.Le(Sp.Val.words(Cd.Val.snoc(ws, v),
       %Equal.sym(Nat, Sp.Entry.words(a, n, r), entry(Ta.is_nil(a), n, r), entry.eq(a, n, r)) : Ki.Le(entry(Ta.is_nil(a), n, r2), 1n+Nat.add(k, _))
       entry.step(Ta.is_nil(a), n, r, r2, k, snoc.words(b, v))
     case Cd.Val.nil{}:
-      last.words(v, Sp.Val.words(Cd.Val.nil{}, True{}))
+      last.words(v, Sp.Val.words(ws, True{}))
     case Cd.Val.lab{+k}:
       last.words(v, Sp.Val.words(Cd.Val.lab{k}, True{}))
     case Cd.Val.rfl{}:
-      last.words(v, Sp.Val.words(Cd.Val.rfl{}, True{}))
+      last.words(v, Sp.Val.words(ws, True{}))
     case Cd.Val.opq{}:
-      last.words(v, Sp.Val.words(Cd.Val.opq{}, True{}))
+      last.words(v, Sp.Val.words(ws, True{}))
     case Cd.Val.tup{+q, +a, +b}:
-      last.words(v, Sp.Val.words(Cd.Val.tup{q, a, b}, True{}))
+      last.words(v, Sp.Val.words(ws, True{}))
     case Cd.Val.fun{+d, +f, +vs}:
-      last.words(v, Sp.Val.words(Cd.Val.fun{d, f, vs}, True{}))
+      last.words(v, Sp.Val.words(ws, True{}))
     case Cd.Val.exp{+f, +vs}:
-      last.words(v, Sp.Val.words(Cd.Val.exp{f, vs}, True{}))
+      last.words(v, Sp.Val.words(ws, True{}))
     case Cd.Val.pap{+k, +d, +vs}:
       last.words(v, Sp.Val.words(Cd.Val.pap{k, d, vs}, True{}))
 

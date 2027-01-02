@@ -116,7 +116,7 @@ type GotIs<-c: St.Ctx, -w: Mg.Rows, -m: St.M, -r: Ch.Got, -R: Bk.Term> is Data:
 
 def got_weak.b(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, {R1 == R : Bk.Term}>, -r: S.St & U32, p: St.Ran<c, w1, m1, r, X => Sl.Tight(X), X => MF.Run<St.Ctx.ds(c), R1, X>>) -> GotIs<c, w, m, Ch.Got.of(r), R>:
   match p:
-    case St.Ran{w2, +m2, +t, +T, e, ok, +l2, pt, ol, tt, so}:
+    case St.Ran{w2, +m2, +t, +T, e, ok, +l2, pt, _, tt, so}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : GotIs<c, w, m, Ch.Got.of(_), R>
       GotIs{w2, m2, t, Nil{}, T, {==}, ok, Sl.later_trans(w, m, w1, m1, w2, m2, la, l2), valued_tight(c, w2, t, T, pt, tt),
         B.may_two(m2, {R1 == R : Bk.Term}, MF.Run<St.Ctx.ds(c), R1, T>, MF.Run<St.Ctx.ds(c), R, T>, a => r => (%a : MF.Run<St.Ctx.ds(c), _, T>; r), Sl.may_later(w1, m1, w2, m2, {R1 == R : Bk.Term}, l2, q), so)}
@@ -126,7 +126,7 @@ def weak_next(s: S.St, -t: U32) -> {E.Weak.of(s, t) == Ch.Weak.next((s, t)) : S.
 
 def got_weak(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +hc: Su.Checks(c), ba: Sl.Base<c>, -R: Bk.Term, -r: S.St & U32, p: St.Ran<c, w, m, r, X => Sl.Tight(X), X => {X == R : Bk.Term}>) -> GotIs<c, w, m, Ch.Got.of(Ch.Weak.next(r)), R>:
   match p:
-    case St.Ran{w2, +m2, +t, +T, e, +ok, la, pt, ol, tt, so}:
+    case St.Ran{w2, +m2, +t, +T, e, +ok, la, pt, _, tt, so}:
       %Equal.sym(S.St & U32, r, (St.st(m2), t), e) : GotIs<c, w, m, Ch.Got.of(Ch.Weak.next(_)), R>
       %weak_next(St.st(m2), t) : GotIs<c, w, m, Ch.Got.of(_), R>
       got_weak.b(c, w, m, w2, m2, la, R, T, so, E.Weak.of(St.st(m2), t), El.weak(c, w2, m2, ok, hc, ba, t, T, pt, tt))
@@ -221,7 +221,7 @@ def fun_if(
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
       fun_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 17n, kind_is(t, 17, eb), {==}))
     case False{} _:
-      FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
+      FunGot.no{w, m, S.RFL(), Nil{}, Ch.Cod.at{b, S.RFL(), Nil{}}, Bk.Term.Rfl{}, {==}, ok, Sl.later_refl(w, m), valued_tight(c, w, S.RFL(), Bk.Term.Rfl{}, Sl.is_rfl(c, w), {==})}
 
 def fun_next(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -r: Ch.Fun, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, MF.Run<St.Ctx.ds(c), R, R1>>,
@@ -277,7 +277,7 @@ def sig_if(
     case True{} B.Valued{+T, +es, pt, pe, cv, eT}:
       sig_row(c, w, m, ok, t, e, R, T, es, pe, cv, eT, row2(c, w, m, ok, t, T, pt, 18n, kind_is(t, 18, eb), {==}))
     case False{} _:
-      SigGot.no{w, m, False{}, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
+      SigGot.no{w, m, b, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 
 def sig_next(
   -c: St.Ctx, -w: Mg.Rows, -m: St.M, -w1: Mg.Rows, -m1: St.M, +la: St.Later<w, m, w1, m1>, -r: Ch.Sig, -R: Bk.Term, -R1: Bk.Term, q: St.May<m1, MF.Run<St.Ctx.ds(c), R, R1>>,

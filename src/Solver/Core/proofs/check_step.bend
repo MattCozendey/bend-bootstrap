@@ -211,13 +211,13 @@ def not_not(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}
     case True{}:
       {==}
     case False{}:
-      K.ft({False{} == True{} : Bool}, h)
+      K.ft({b == True{} : Bool}, h)
 
 # a step that goes on has room for one binder more
 def not_deep(b: Bool, +cx: Ch.Cx, h: {Bool.or(b, Ch.Cx.is_deep(cx)) == False{} : Bool}) -> {U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}:
   match b:
     case True{}:
-      K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == True{} : Bool}, h)
+      K.ft({U32.is_lt(Ch.Cx.l(cx), S.LEVELS()) == b : Bool}, h)
     case False{}:
       not_not(U32.is_lt(Ch.Cx.l(cx), S.LEVELS()), h)
 

@@ -189,7 +189,7 @@ def reg.size(+hi: U32, +lo: U32, +m: Bs()) -> {Nat.is_le(F.len(It.Gl.bytes([C.As
 def regs.size(as: List<&2, U32>) -> {Nat.is_le(F.len(It.Gls.bytes(Mp.Regs(as), Nil{})), 14n+Nat.mul(List.length(&2, U32, as), 14n)) == True{} : Bool}:
   match as:
     case Nil{}:
-      reg.size(Em.Hi(Em.Kind.nil(), 0), 0, Nil{})
+      reg.size(Em.Hi(Em.Kind.nil(), 0), 0, as)
     case Con{+a, +rest}:
       +m = It.Gls.bytes(Mp.Regs(rest), Nil{})
       le.app(F.len(It.Gl.bytes(Mp.Reg(a), m)), 14n, F.len(m), 14n+Nat.mul(List.length(&2, U32, rest), 14n), reg.size(0, U32.shln(a, 3n), m), regs.size(rest))

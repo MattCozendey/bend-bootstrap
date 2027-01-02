@@ -41,7 +41,7 @@ def without.out.if(b: Bool, +j: List<&2, Word(8n)>, +ks: Names(), +k: List<&2, W
     case True{}:
       o
     case False{}:
-      %Equal.sym(Bool, Sd.Name.is_eq(j, k), False{}, e) : {Bool.or(_, Eg.Names.has(ks, k)) == False{} : Bool}
+      %Equal.sym(Bool, Sd.Name.is_eq(j, k), b, e) : {Bool.or(_, Eg.Names.has(ks, k)) == b : Bool}
       o
 
 def without.out(ks: Names(), +k: List<&2, Word(8n)>) -> St.Out(Eg.Names.without(ks, k), k):
@@ -170,10 +170,10 @@ def mine.new(b: Bool, c: Bool, +old: Eg.Picked, +new: Eg.Picked, +k: List<&2, Wo
     case True{} _:
       others.sub(Eg.Picked.names(new), old, i, e)
     case False{} True{}:
-      Equal.trans(Bool, Eg.Names.has(Eg.Picked.names(new), i), Eg.Picked.has(new, i), True{}, Equal.sym(Bool, Eg.Picked.has(new, i), Eg.Names.has(Eg.Picked.names(new), i), St.picked.has(new, i, gn)), f)
+      Equal.trans(Bool, Eg.Names.has(Eg.Picked.names(new), i), Eg.Picked.has(new, i), c, Equal.sym(Bool, Eg.Picked.has(new, i), Eg.Names.has(Eg.Picked.names(new), i), St.picked.has(new, i, gn)), f)
     case False{} False{}:
       +g = {h : Yes(Us.Reg(Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k))}
-      K.ft(St.In(Eg.Picked.names(new), i), Equal.trans(Bool, True{}, Us.Reg(Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k), False{}, Equal.sym(Bool, Us.Reg(Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k), True{}, g),
+      K.ft(St.In(Eg.Picked.names(new), i), Equal.trans(Bool, True{}, Us.Reg(Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k), b, Equal.sym(Bool, Us.Reg(Eg.Users.drop(Eg.Picked.others(Eg.Picked.names(old), new), k, us), i, k), True{}, g),
         drop.mine(Eg.Picked.others(Eg.Picked.names(old), new), k, us, i, St.others.in(Eg.Picked.names(old), new, i, f, r(drop.inv(Eg.Picked.others(Eg.Picked.names(old), new), k, us, i, k, g))))))
 
 # FACT: k is a user of the new names alone
@@ -342,7 +342,7 @@ def swap3(n: Bool, a: Bool, b: Bool, c: Bool, h: Yes(Bool.or(n, Bool.or(a, Bool.
     case False{} False{} True{} _:
       {==}
     case False{} False{} False{} True{}:
-      K.ft({False{} == True{} : Bool}, z)
+      K.ft({n == c : Bool}, z)
     case False{} False{} False{} False{}:
       h
 
@@ -420,7 +420,7 @@ def none.used(e: Maybe<&2, Eg.Entry>, c: {Eg.Entry.out(e, Nt.Side.call{}) == Non
   match e:
     case None{}:
       {==}
-    case Some{Eg.Entry{+ks, None{}, None{}, None{}}}:
+    case Some{Eg.Entry{_, None{}, None{}, None{}}}:
       {==}
     case Some{Eg.Entry{+ks, Some{+o}, _, _}}:
       Kt.none.some(Bui.Out, {ks == Nil{} : Names()}, o, Equal.sym(Maybe<&2, Bui.Out>, Some{o}, None{}, c))

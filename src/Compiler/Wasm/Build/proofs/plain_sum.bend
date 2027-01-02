@@ -95,18 +95,18 @@ def into.sum(~V: Lk.Func -> Nat, xs: L.Ss(), ys: L.Ss(), +f: Lk.Func, h: C.Into(
   match xs ys:
     case Nil{} _:
       Empty.absurd({Nat.is_le(Ss(~V, ys), Nat.add(V(f), 0n)) == True{} : Bool}, h)
-    case Con{+x, +xr} Nil{}:
-      Empty.absurd({Nat.is_le(0n, Nat.add(V(f), Ss(~V, Con{x, xr}))) == True{} : Bool}, h)
+    case Con{_, _} Nil{}:
+      Empty.absurd({Nat.is_le(0n, Nat.add(V(f), Ss(~V, xs))) == True{} : Bool}, h)
     case Con{+x, +xr} Con{+y, +yr}:
       match h:
         case Inl{v}:
           (e, i) = v
-          %e : {Nat.is_le(Ss(~V, Con{_, yr}), Nat.add(V(f), Ss(~V, Con{x, xr}))) == True{} : Bool}
+          %e : {Nat.is_le(Ss(~V, Con{_, yr}), Nat.add(V(f), Ss(~V, xs))) == True{} : Bool}
           slot.next(~V, x, f, xr, yr, into.sum(~V, xr, yr, f, i))
         case Inr{v}:
           (e, r) = v
           (g, q) = r
-          %Equal.sym(Lk.Slot, x, Lk.Slot.free{}, e) : {Nat.is_le(Ss(~V, Con{y, yr}), Nat.add(V(f), Ss(~V, Con{_, xr}))) == True{} : Bool}
+          %Equal.sym(Lk.Slot, x, Lk.Slot.free{}, e) : {Nat.is_le(Ss(~V, ys), Nat.add(V(f), Ss(~V, Con{_, xr}))) == True{} : Bool}
           %Equal.sym(Lk.Slot, y, Lk.Slot.fn{f}, g) : {Nat.is_le(Ss(~V, Con{_, yr}), Nat.add(V(f), Ss(~V, Con{Lk.Slot.free{}, xr}))) == True{} : Bool}
           %q : {Nat.is_le(Ss(~V, Con{Lk.Slot.fn{f}, _}), Nat.add(V(f), Ss(~V, Con{Lk.Slot.free{}, xr}))) == True{} : Bool}
           K.le.refl(Nat.add(V(f), Ss(~V, xr)))
@@ -146,9 +146,9 @@ def lay.if(~V: Lk.Func -> Nat, +f: Lk.Func, +rest: Fns(), +w: Nat, +fs: Fns(), +
 def lay(~V: Lk.Func -> Nat, gs: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns()) -> {Nat.is_le(Page.sum(~V, Lk.Page.lay(gs, w, fs, cs, os)), Nat.add(Ss(~V, Lk.Cells.slots(w, cs, Nil{})), Nat.add(Fs(~V, os), Fs(~V, gs)))) == True{} : Bool}:
   match gs:
     case Nil{}:
-      Li.le([Ss(~V, Lk.Cells.slots(w, cs, Nil{})), Fs(~V, os)], Nil{}, Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.C{0n}}}, {==})
+      Li.le([Ss(~V, Lk.Cells.slots(w, cs, gs)), Fs(~V, os)], gs, Li.P{Li.V{0n}, Li.V{1n}}, Li.P{Li.V{0n}, Li.P{Li.V{1n}, Li.C{0n}}}, {==})
     case Con{+f, +rest}:
-      lay.if(~V, f, rest, w, fs, cs, os, Lk.Page.lay(Con{f, rest}, w, fs, cs, os), C.step(f, rest, w, fs, cs, os), t => ps => lay(~V, rest, w, fs, t, ps))
+      lay.if(~V, f, rest, w, fs, cs, os, Lk.Page.lay(gs, w, fs, cs, os), C.step(f, rest, w, fs, cs, os), t => ps => lay(~V, rest, w, fs, t, ps))
 
 def free.sum(~V: Lk.Func -> Nat, n: Nat, +r: L.Ss()) -> {Nat.is_le(Ss(~V, Lk.Cells.slots(n, Lk.Cells.free{}, r)), Ss(~V, r)) == True{} : Bool}:
   match n:
@@ -262,7 +262,7 @@ def rem.if(~V: Lk.Func -> Nat, b: Bool, -g: G.Reg(), +x: Lk.Func, +y: Lk.Func, +
   {Nat.is_le(Nat.add(V(x), Fs(~V, Mn.Rem.if(b, y, rest, u => more))), Nat.add(V(y), Fs(~V, rest))) == True{} : Bool}:
   match b:
     case True{}:
-      %now.same(g, x, y, hx, hy, E.is.eq(Lk.Func.cmp(x, y), eb)) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == True{} : Bool}
+      %now.same(g, x, y, hx, hy, E.is.eq(Lk.Func.cmp(x, y), eb)) : {Nat.is_le(Nat.add(V(x), Fs(~V, rest)), Nat.add(V(_), Fs(~V, rest))) == b : Bool}
       K.le.refl(Nat.add(V(x), Fs(~V, rest)))
     case False{}:
       Li.le([V(x), Fs(~V, more), Fs(~V, rest), V(y)], [Li.F{Li.P{Li.V{0n}, Li.V{1n}}, Li.V{2n}}], Li.P{Li.V{0n}, Li.P{Li.V{3n}, Li.V{1n}}}, Li.P{Li.V{3n}, Li.V{2n}}, (ih(e), {==}))
@@ -284,7 +284,7 @@ def perm(~V: Lk.Func -> Nat, xs: Fns(), +ys: Fns(), -g: G.Reg(), h: Mn.Same(xs, 
     case Con{+x, +rest}:
       (hx, hr) = h
       (+ax, ar) = a
-      +e = {Equal.trans(Nat, Mn.Of(ys, x), Mn.Of(Con{x, rest}, x), 1n+Mn.Of(rest, x), Equal.sym(Nat, Mn.Of(Con{x, rest}, x), Mn.Of(ys, x), hx), Mn.self.of(x, rest)) : {Mn.Of(ys, x) == 1n+Mn.Of(rest, x) : Nat}}
+      +e = {Equal.trans(Nat, Mn.Of(ys, x), Mn.Of(xs, x), 1n+Mn.Of(rest, x), Equal.sym(Nat, Mn.Of(xs, x), Mn.Of(ys, x), hx), Mn.self.of(x, rest)) : {Mn.Of(ys, x) == 1n+Mn.Of(rest, x) : Nat}}
       +zs = Mn.Rem(ys, x)
       Li.le([Fs(~V, rest), Fs(~V, zs), V(x), Fs(~V, ys)], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{2n}, Li.V{1n}}, Li.V{3n}}], Li.P{Li.V{2n}, Li.V{0n}}, Li.V{3n}, (perm(~V, rest, zs, g, Mn.less.all(rest, x, rest, ys, Mn.Of(rest, x), e, hr), ar, nows.rem(g, ys, x, b)), (rem(~V, ys, g, x, Mn.Of(rest, x), e, ax, b), {==})))
 

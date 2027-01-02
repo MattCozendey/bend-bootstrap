@@ -43,8 +43,8 @@ def Host.step(h: Host, i: List<&2, Word(8n)>) -> Back:
   match h i:
     case Host.read{r} Con{b, bs}:
       Host.text(U32.is_eq(Sd.Byte.to_u32(b), 75), r, bs)
-    case Host.read{r} Nil{}:
-      Back{Nil{}, Host.read{r}}
+    case Host.read{_} Nil{}:
+      Back{i, h}
     case Host.core{c} i:
       Host.reply(C.Core.run(i, c))
 

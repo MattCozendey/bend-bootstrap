@@ -346,7 +346,7 @@ def nrm_tup(u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: {QN.nrm(u) ==
       +eq = {Equal.cong(Bk.Term, Bk.Quan, tup_q, Bk.Term.Tup{r, QN.nrm(u1), QN.nrm(u2)}, Bk.Term.Tup{q, a, b}, h) : {r == q : Bk.Quan}}
       +e1 = {Equal.cong(Bk.Term, Bk.Term, tup_a, Bk.Term.Tup{r, QN.nrm(u1), QN.nrm(u2)}, Bk.Term.Tup{q, a, b}, h) : {QN.nrm(u1) == a : Bk.Term}}
       +e2 = {Equal.cong(Bk.Term, Bk.Term, tup_b, Bk.Term.Tup{r, QN.nrm(u1), QN.nrm(u2)}, Bk.Term.Tup{q, a, b}, h) : {QN.nrm(u2) == b : Bk.Term}}
-      NrmTup{u1, u2, (%eq : {Bk.Term.Tup{r, u1, u2} == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}), e1, e2}
+      NrmTup{u1, u2, (%eq : {u == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}), e1, e2}
     case Bk.Term.Var{_}:
       K.ff(NrmTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, QN.nrm(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Ref{_}:
@@ -387,7 +387,7 @@ def nrm_tup(u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: {QN.nrm(u) ==
 def nrm_lab(u: Bk.Term, +k: List<&2, Word(8n)>, h: {QN.nrm(u) == Bk.Term.Lab{k} : Bk.Term}) -> {u == Bk.Term.Lab{k} : Bk.Term}:
   match u:
     case Bk.Term.Lab{+j}:
-      %Equal.cong(Bk.Term, List<&2, Word(8n)>, lab_k, Bk.Term.Lab{j}, Bk.Term.Lab{k}, h) : {Bk.Term.Lab{j} == Bk.Term.Lab{_} : Bk.Term}
+      %Equal.cong(Bk.Term, List<&2, Word(8n)>, lab_k, u, Bk.Term.Lab{k}, h) : {u == Bk.Term.Lab{_} : Bk.Term}
       {==}
     case Bk.Term.Var{_}:
       K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))

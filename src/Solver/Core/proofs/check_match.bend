@@ -49,8 +49,8 @@ def ready_later(
   p: Ready<c, w, m, cx, cs, xs, T0, q, D, k, Q>
 ) -> Ready<c, w2, m2, cx, cs, xs, T0, q, D, k, Q>:
   match p:
-    case Ready.no{e}:
-      Ready.no{e}
+    case Ready.no{_}:
+      p
     case Ready.yes{+P0, hq, pk, h}:
       Ready.yes{P0, hq, B.cod_later(c, w, m, w2, m2, la, k, P0, pk), Lm.headed_later(c, w, m, w2, m2, la, cx, cs, xs, T0, Bk.Term.All{Mg.Quan.of(q), D, P0}, Q, h)}
 
@@ -179,7 +179,7 @@ def efq_if(
       +et = NO.eq.of(t, S.EMPTY(), K.and.l(U32.is_eq(t, S.EMPTY()), Ch.Quan.is_live(q), eb))
       efq_yes(c, ba, w, m, ok, cx, cs, xs, Q, q, K.and.r(U32.is_eq(t, S.EMPTY()), Ch.Quan.is_live(q), eb), k, D,
         B.may_map(m, MF.Run<St.Ctx.ds(c), D, R0>, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{Nil{}}>,
-          r => (%efq_enum(c, w, m, ok, t, R0, et, Wt.enum_of(c, w, t, e, R0, (%Equal.sym(U32, t, S.EMPTY(), et) : {S.Ref.is(_, 20) == True{} : Bool}; {==}), pt)) : MF.Run<St.Ctx.ds(c), D, _>; r), rd), u)
+          r => (%efq_enum(c, w, m, ok, t, R0, et, Wt.enum_of(c, w, t, e, R0, (%Equal.sym(U32, t, S.EMPTY(), et) : {S.Ref.is(_, 20) == b0 : Bool}; {==}), pt)) : MF.Run<St.Ctx.ds(c), D, _>; r), rd), u)
 
 def efq_got(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -322,8 +322,8 @@ def mat_if(
       J.no(c, w, m, ok, Q)
     case True{}:
       mat_live(c, hc, ba, w, m, ok, cx, cs, xs, Q, j, hj, h, b, H, M, ph, pm, q, K.and.r(v, Ch.Quan.is_live(q), eb), k, D, t, hx, ks, pt,
-        B.may_two(m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, a => h => Su.Both{a, h}, rd,
-          P.if_get(St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>, (%K.and.l(v, Ch.Quan.is_live(q), eb) : St.If<_, St.May<m, {Th.Names.has(ks, Nm(c, j)) == True{} : Bool}>>; x))), u)
+        B.may_two(m, MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == b0 : Bool}, Su.Both<MF.Run<St.Ctx.ds(c), D, Bk.Term.Enu{ks}>, {Th.Names.has(ks, Nm(c, j)) == b0 : Bool}>, a => h => Su.Both{a, h}, rd,
+          P.if_get(St.May<m, {Th.Names.has(ks, Nm(c, j)) == b0 : Bool}>, (%K.and.l(v, Ch.Quan.is_live(q), eb) : St.If<_, St.May<m, {Th.Names.has(ks, Nm(c, j)) == b0 : Bool}>>; x))), u)
 
 def mat_has(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,

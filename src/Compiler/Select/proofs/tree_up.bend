@@ -94,7 +94,7 @@ def Plug.maybe(+ps: List<&2, Step>, v: Maybe<&2, Fl.Val>) -> Maybe<&2, Fl.Val>:
     case Some{x}:
       Some{Plug(ps, x)}
     case None{}:
-      None{}
+      v
 
 def path.value(ps: List<&2, Step>) -> Ss.T(Sh.Is.value(Path.tree(ps))):
   match ps:
@@ -217,17 +217,17 @@ def up.word(b: Bool, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +d: Bool, +o: F
   +y: Nt.Wd, +ey: Tk.Exp.is(h, Up.other(), [w, p], y), +hy: Ss.Here.holds(h, Re.Tree.of(o), y), ih: Before(x, rest, q)) -> Goal(x, Con{Step{b, d, o}, rest}, h, u, Tk.Run(x, 1n+q, Up.code(), [w, p], h)):
   match b:
     case True{}:
-      Tk.one(r => Goal(x, Con{Step{True{}, d, o}, rest}, h, u, r), x, 1n+q, True{}, Nt.Test.exact{Sl.Name.tuple(), 2n}, Rt.L(1n), Up.cell([Rt.L(0n), Up.other()]), Up.two(), [w, p], h, p, Tk.loc(h, 1n, [w, p], p, {==}),
-        (%Equal.sym(Nt.Wd, p, Nt.Wd.ptr{Step.cell(True{}), d, j, uj}, ep) : Tk.Says(Nt.Test.exact{Sl.Name.tuple(), 2n}, _, True{}); {==}),
+      Tk.one(r => Goal(x, Con{Step{b, d, o}, rest}, h, u, r), x, 1n+q, b, Nt.Test.exact{Sl.Name.tuple(), 2n}, Rt.L(1n), Up.cell([Rt.L(0n), Up.other()]), Up.two(), [w, p], h, p, Tk.loc(h, 1n, [w, p], p, {==}),
+        (%Equal.sym(Nt.Wd, p, Nt.Wd.ptr{Step.cell(b), d, j, uj}, ep) : Tk.Says(Nt.Test.exact{Sl.Name.tuple(), 2n}, _, b); {==}),
         node.goes(x, fine, Path.room(rest), 1n+q, Rt.L(0n), Up.other(), Up.next(), [w, p], h, live, Sh.room.less(h, 2n, Path.room(rest), room), u, o, fu, fo, w, y, holds, hy, Tk.loc(h, 0n, [w, p], w, {==}), ey, Re.Tree.of(Plug(rest, W.Node(u, o))),
-          next(x, fine, q, True{}, d, o, rest, h, room, W.Node(u, o), node.fine(u, o, fu, fo), w, p, path, ih)))
+          next(x, fine, q, b, d, o, rest, h, room, W.Node(u, o), node.fine(u, o, fu, fo), w, p, path, ih)))
     case False{}:
-      Tk.one(r => Goal(x, Con{Step{False{}, d, o}, rest}, h, u, r), x, 1n+q, False{}, Nt.Test.exact{Sl.Name.tuple(), 2n}, Rt.L(1n), Up.cell([Rt.L(0n), Up.other()]), Up.two(), [w, p], h, p, Tk.loc(h, 1n, [w, p], p, {==}),
-        (%Equal.sym(Nt.Wd, p, Nt.Wd.ptr{Step.cell(False{}), d, j, uj}, ep) : Tk.Says(Nt.Test.exact{Sl.Name.tuple(), 2n}, _, False{}); {==}),
-        Tk.one(r => Goal(x, Con{Step{False{}, d, o}, rest}, h, u, r), x, 1n+q, True{}, Nt.Test.exact{Sl.Name.leaf(), 2n}, Rt.L(1n), Up.cell([Up.other(), Rt.L(0n)]), Nt.Ins.ret{Rt.L(0n)}, [w, p], h, p, Tk.loc(h, 1n, [w, p], p, {==}),
-          (%Equal.sym(Nt.Wd, p, Nt.Wd.ptr{Step.cell(False{}), d, j, uj}, ep) : Tk.Says(Nt.Test.exact{Sl.Name.leaf(), 2n}, _, True{}); {==}),
+      Tk.one(r => Goal(x, Con{Step{b, d, o}, rest}, h, u, r), x, 1n+q, b, Nt.Test.exact{Sl.Name.tuple(), 2n}, Rt.L(1n), Up.cell([Rt.L(0n), Up.other()]), Up.two(), [w, p], h, p, Tk.loc(h, 1n, [w, p], p, {==}),
+        (%Equal.sym(Nt.Wd, p, Nt.Wd.ptr{Step.cell(b), d, j, uj}, ep) : Tk.Says(Nt.Test.exact{Sl.Name.tuple(), 2n}, _, b); {==}),
+        Tk.one(r => Goal(x, Con{Step{b, d, o}, rest}, h, u, r), x, 1n+q, True{}, Nt.Test.exact{Sl.Name.leaf(), 2n}, Rt.L(1n), Up.cell([Up.other(), Rt.L(0n)]), Nt.Ins.ret{Rt.L(0n)}, [w, p], h, p, Tk.loc(h, 1n, [w, p], p, {==}),
+          (%Equal.sym(Nt.Wd, p, Nt.Wd.ptr{Step.cell(b), d, j, uj}, ep) : Tk.Says(Nt.Test.exact{Sl.Name.leaf(), 2n}, _, True{}); {==}),
           node.goes(x, fine, Path.room(rest), 1n+q, Up.other(), Rt.L(0n), Up.next(), [w, p], h, live, Sh.room.less(h, 2n, Path.room(rest), room), o, u, fo, fu, y, w, hy, holds, ey, Tk.loc(h, 0n, [w, p], w, {==}), Re.Tree.of(Plug(rest, W.Node(o, u))),
-            next(x, fine, q, False{}, d, o, rest, h, room, W.Node(o, u), node.fine(o, u, fo, fu), w, p, path, ih))))
+            next(x, fine, q, b, d, o, rest, h, room, W.Node(o, u), node.fine(o, u, fo, fu), w, p, path, ih))))
 
 def up.con(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +q: Nat, +b: Bool, +d: Bool, +o: Fl.Val, +fo: Tk.Fine(o), +rest: List<&2, Step>, +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 2n+Path.room(rest)), +u: Fl.Val, +fu: Tk.Fine(u), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(u), w), +p: Nt.Wd, +path: Ss.Here.holds(h, Path.tree(Con{Step{b, d, o}, rest}), p),
   i: Hp.Ex(Nat, j => Hp.Ex(Bool, uj => {p == Nt.Wd.ptr{Step.cell(b), d, j, uj} : Nt.Wd})), g: Tk.Part(h, Up.other(), [w, p], o), ih: Before(x, rest, q)) -> Goal(x, Con{Step{b, d, o}, rest}, h, u, Tk.Run(x, 1n+q, Up.code(), [w, p], h)):
@@ -242,12 +242,12 @@ def up(ps: List<&2, Step>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), q: Nat, steps: Gc.
   Goal(x, ps, h, u, Ss.Helper.run(x, q, Rt.Rt.tree.up(), [w, p], h)):
   match ps q steps f:
     case Nil{} +q0 _ _:
-      Tk.fun(r => Goal(x, Nil{}, h, u, r), x, q0, Rt.Rt.tree.up(), 2n, Up.code(), [w, p], h, Tk.up.found(x), {==}, up.nil(x, q0, h, live, u, w, holds, p, nil.is(h, p, path)))
-    case Con{Step{+b, +d, +o}, +rest} 0n s _:
-      K.ff(Goal(x, Con{Step{b, d, o}, rest}, h, u, Ss.Helper.run(x, 0n, Rt.Rt.tree.up(), [w, p], h)), s)
+      Tk.fun(r => Goal(x, ps, h, u, r), x, q0, Rt.Rt.tree.up(), 2n, Up.code(), [w, p], h, Tk.up.found(x), {==}, up.nil(x, q0, h, live, u, w, holds, p, nil.is(h, p, path)))
+    case Con{Step{_, _, _}, _} 0n s _:
+      K.ff(Goal(x, ps, h, u, Ss.Helper.run(x, 0n, Rt.Rt.tree.up(), [w, p], h)), s)
     case Con{Step{+b, +d, +o}, +rest} 1n+(+q1) +s Tuple{+fo, +more}:
       +zs = {Re.Pair.trees(Re.Tree.of(o), Path.tree(rest)) : Gc.Tree}
-      Tk.fun(r => Goal(x, Con{Step{b, d, o}, rest}, h, u, r), x, 1n+q1, Rt.Rt.tree.up(), 2n, Up.code(), [w, p], h, Tk.up.found(x), {==},
+      Tk.fun(r => Goal(x, ps, h, u, r), x, 1n+q1, Rt.Rt.tree.up(), 2n, Up.code(), [w, p], h, Tk.up.found(x), {==},
         up.con(x, fine, q1, b, d, o, fo, rest, h, live, room, u, fu, w, holds, p, path, Sh.pointer(h, Step.cell(b), step.solid(b), d, zs, p, path),
           Sh.load(x, fine, h, live, Step.cell(b), step.solid(b), d, zs, p, path, 0n, Re.Tree.of(o), {==}, Sp.tree.value(o), Rt.L(1n), [w, p], Tk.loc(h, 1n, [w, p], p, {==})),
           h2 => live2 => room2 => u2 => fu2 => w2 => holds2 => p2 => path2 => up(rest, x, fine, q1, s, more, h2, live2, room2, u2, fu2, w2, holds2, p2, path2)))

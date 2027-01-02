@@ -127,7 +127,7 @@ def cmp.fin.bit(c: Cmp, x: Bool, y: Bool, h: {Cmp.is_eq(Word.cmp.fin(x, y, c)) =
         case False{} False{}:
           {==}
         case True{} False{}:
-          ff({True{} == False{} : Bool}, h)
+          ff({x == y : Bool}, h)
         case False{} True{}:
           h
     case GT{}:
@@ -144,8 +144,8 @@ def word.eq(n: Nat, a: Word(n), b: Word(n), +h: {Cmp.is_eq(Word.cmp(n, a, b)) ==
       match a b:
         case WCon{+x, +at} WCon{+y, +bt}:
           +c = Word.cmp(p, at, bt)
-          %cmp.fin.bit(c, x, y, h) : {WCon{x, at} == WCon{_, bt} : Word(1n+p)}
-          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {WCon{x, at} == WCon{x, _} : Word(1n+p)}
+          %cmp.fin.bit(c, x, y, h) : {a == WCon{_, bt} : Word(1n+p)}
+          %word.eq(p, at, bt, cmp.fin.eq(x, y, c, h)) : {a == WCon{x, _} : Word(1n+p)}
           {==}
 
 # names that compare equal are equal
@@ -153,15 +153,15 @@ def name.eq(a: List<&2, Word(8n)>, b: List<&2, Word(8n)>, +h: {Sd.Name.is_eq(a, 
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{y, ys}:
-      ff({Nil{} == Con{y, ys} : List<&2, Word(8n)>}, h)
-    case Con{x, xs} Nil{}:
-      ff({Con{x, xs} == Nil{} : List<&2, Word(8n)>}, h)
+    case Nil{} Con{_, _}:
+      ff({a == b : List<&2, Word(8n)>}, h)
+    case Con{_, _} Nil{}:
+      ff({a == b : List<&2, Word(8n)>}, h)
     case Con{+x, +xs} Con{+y, +ys}:
       +e1 = word.eq(8n, x, y, and.l(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
       +e2 = name.eq(xs, ys, and.r(Sd.Byte.is_eq(x, y), Sd.Name.is_eq(xs, ys), h))
-      %e1 : {Con{x, xs} == Con{_, ys} : List<&2, Word(8n)>}
-      %e2 : {Con{x, xs} == Con{x, _} : List<&2, Word(8n)>}
+      %e1 : {a == Con{_, ys} : List<&2, Word(8n)>}
+      %e2 : {a == Con{x, _} : List<&2, Word(8n)>}
       {==}
 
 # a word compares equal to itself
@@ -174,10 +174,10 @@ def word.refl(n: Nat, a: Word(n)) -> {Word.cmp(n, a, a) == EQ{} : Cmp}:
         case WCon{x, +t}:
           match x:
             case True{}:
-              %word.refl(p, t) : {Word.cmp.fin(True{}, True{}, Word.cmp(p, t, t)) == Word.cmp.fin(True{}, True{}, _) : Cmp}
+              %word.refl(p, t) : {Word.cmp.fin(x, x, Word.cmp(p, t, t)) == Word.cmp.fin(x, x, _) : Cmp}
               {==}
             case False{}:
-              %word.refl(p, t) : {Word.cmp.fin(False{}, False{}, Word.cmp(p, t, t)) == Word.cmp.fin(False{}, False{}, _) : Cmp}
+              %word.refl(p, t) : {Word.cmp.fin(x, x, Word.cmp(p, t, t)) == Word.cmp.fin(x, x, _) : Cmp}
               {==}
 
 # a name compares equal to itself
@@ -205,7 +205,7 @@ def run.add(n: Nat, +m: Nat, +ds: List<&2, Bk.Def>, r: Maybe<Bk.Term>) ->
     case 0n _:
       {==}
     case 1n+p None{}:
-      Equal.sym(Maybe<Bk.Term>, El.Eval.run(m, ds, None{}), None{}, run.none(m, ds))
+      Equal.sym(Maybe<Bk.Term>, El.Eval.run(m, ds, r), r, run.none(m, ds))
     case 1n+p Some{t}:
       run.add(p, m, ds, El.Eval.step(ds, t))
 

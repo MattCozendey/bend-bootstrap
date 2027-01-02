@@ -109,10 +109,10 @@ def Named.sym(m: Dr.Named) -> Dr.Sym:
 def new.lit(m: Maybe<&2, Fl.Val>, t: Dr.Tab, +p: Nt.Prim, +s1: Dr.Sym, +s2: Dr.Sym, +z: Nt.Number, f: Do.Folded(m, z)) ->
   Do.Lit(Dr.Tab.look(Do.Named.tab(Dr.Prim.named.of(m, t, p, s1, s2)), Named.sym(Dr.Prim.named.of(m, t, p, s1, s2))), z):
   match m t:
-    case Some{+v} _:
+    case Some{_} _:
       f
     case None{} Dr.Tab{+es, +j, +n}:
-      +e = {Dr.Ent{None{}, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, None{}} : Dr.Ent}
+      +e = {Dr.Ent{m, Dr.Node.prim{p, s1, s2}, Dr.Sort.num{Nt.Prim.num(p)}, m} : Dr.Ent}
       %Equal.sym(Dr.Ent, Dr.Tab.at(Dr.Tab{Dr.Ix.set(es, j, e), 1n+j, n}, j), e, Tk2.at.new(es, j, n, e)) : Do.Lit(Dr.Look.of(j, _), z)
       Unit{}
 
@@ -233,14 +233,14 @@ def two.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n
       (+n2, _) = m1
       Re.ret.ok(Dr.Form.named(Fc.Form.two{p, n}, t, s1, s2), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(n, c)), two.ok(p, n, l, v, w, c, e, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, s2, n1, n2), gs, sb, gv)
     case Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, Nil{})), x, env), ns)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, ss)), x, env), ns)
     case Con{+s1, Nil{}}:
       (_, m1) = ns
       Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, [s1])), x, env), m1)
-    case Con{+s1, Con{+s2, Con{+s3, +ss3}}}:
+    case Con{_, Con{_, Con{_, _}}}:
       (_, m1) = ns
       (_, m2) = m1
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, Con{s1, Con{s2, Con{s3, ss3}}})), x, env), m2)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.two{p, n}, t, ss)), x, env), m2)
 
 def one.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n, 32n)), +v: Word(n), +c: Word(32n), +e: {Nt.Prim.run(p, Up(n, v), Up(n, v)) == Some{Nt.Number.u32{U32{c}}} : Maybe<&2, Nt.Number>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(n, c)), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, ss)), x, env):
   match ss:
@@ -248,10 +248,10 @@ def one.right(ss: List<&2, Dr.Sym>, +p: Nt.Prim, +n: Nat, +l: R.True(Nat.is_le(n
       (+n1, _) = ns
       Re.ret.ok(Dr.Form.named(Fc.Form.one{p, n}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(n, c)), one.ok(p, n, l, v, c, e, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv)
     case Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, Nil{})), x, env), ns)
-    case Con{+s1, Con{+s2, +ss2}}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, ss)), x, env), ns)
+    case Con{_, Con{_, _}}:
       (_, m1) = ns
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, Con{s1, Con{s2, ss2}})), x, env), m1)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.one{p, n}, t, ss)), x, env), m1)
 
 def size.right(ss: List<&2, Dr.Sym>, +n: Nat, +m: Nat, +l: R.True(Nat.is_le(m, 32n)), +v: Word(n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, D.K.num(Low(m, Sd.Word.resize(n, 32n, v))), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, ss)), x, env):
   match ss:
@@ -259,10 +259,10 @@ def size.right(ss: List<&2, Dr.Sym>, +n: Nat, +m: Nat, +l: R.True(Nat.is_le(m, 3
       (+n1, _) = ns
       Re.ret.ok(Dr.Form.named(Fc.Form.size{n, m}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, D.K.num(Low(m, Sd.Word.resize(n, 32n, v))), size.ok(n, m, l, v, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv)
     case Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, Nil{})), x, env), ns)
-    case Con{+s1, Con{+s2, +ss2}}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, ss)), x, env), ns)
+    case Con{_, Con{_, _}}:
       (_, m1) = ns
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, Con{s1, Con{s2, ss2}})), x, env), m1)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.size{n, m}, t, ss)), x, env), m1)
 
 def by.right(ss: List<&2, Dr.Sym>, +a: Nat, +n: Nat, +V: Cd.Val, +e: {Nu.Does.val(Fc.Does.divmod{}, Nt.Number.nat{a}, Nt.Number.nat{n}) == Some{V} : Maybe<&2, Cd.Val>}, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.nat{a}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, V, gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, ss)), x, env):
   match ss:
@@ -270,10 +270,10 @@ def by.right(ss: List<&2, Dr.Sym>, +a: Nat, +n: Nat, +V: Cd.Val, +e: {Nu.Does.va
       (+n1, _) = ns
       Re.ret.ok(Dr.Form.named(Fc.Form.by{n}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, V, Do.divmod.ok(t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, Dr.Sym.imm{Fl.Val.nat{n}}, Nt.Number.nat{a}, Nt.Number.nat{n}, n1, ({==}, {==}), V, e, Re.big.gave(x, n0, V, gs, gv)), gs, sb, gv)
     case Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, Nil{})), x, env), ns)
-    case Con{+s1, Con{+s2, +ss2}}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, ss)), x, env), ns)
+    case Con{_, Con{_, _}}:
       (_, m1) = ns
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, Con{s1, Con{s2, ss2}})), x, env), m1)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.by{n}, t, ss)), x, env), m1)
 
 def split.right(ss: List<&2, Dr.Sym>, +b: U32, +v: Word(32n), +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), ns: Nums(t, ss, x, r, [Nt.Number.word{32n, v}]), +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +gv: He.Gave(x, n0, Split(Sd.Word.resize(32n, 32n, v), b), gs)) -> A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, ss)), x, env):
   match ss:
@@ -281,10 +281,10 @@ def split.right(ss: List<&2, Dr.Sym>, +b: U32, +v: Word(32n), +run: Dr.Run, +fs:
       (+n1, _) = ns
       Re.ret.ok(Dr.Form.named(Fc.Form.split{b}, t, s1, s1), run, fs, t, o, x, env, r, n0, h, Split(Sd.Word.resize(32n, 32n, v), b), split.ok(b, v, t, x, env, r, St.tab.of(run, fs, t, o, x, env, r, n0, h), s1, n1), gs, sb, gv)
     case Nil{}:
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, Nil{})), x, env), ns)
-    case Con{+s1, Con{+s2, +ss2}}:
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, ss)), x, env), ns)
+    case Con{_, Con{_, _}}:
       (_, m1) = ns
-      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, Con{s1, Con{s2, ss2}})), x, env), m1)
+      Empty.absurd(A.Maybe.right(Dr.Named.act(Dr.St{run, fs, t, o}, Dr.Form.args(Fc.Form.split{b}, t, ss)), x, env), m1)
 
 # The call in K
 # -------------
@@ -293,7 +293,7 @@ def split.right(ss: List<&2, Dr.Sym>, +b: U32, +v: Word(32n), +run: Dr.Run, +fs:
 def Fill(+kd: List<&2, Cd.Def>, ps: List<&2, Fc.Par>, ws: Cd.Val) -> Maybe<&2, Cd.Val>:
   match ps ws:
     case Nil{} Cd.Val.nil{}:
-      Some{Cd.Val.nil{}}
+      Some{ws}
     case Con{Fc.Par.fix{v}, ps2} ws0:
       Cd.Atom.vals.con(D.Imm.den(kd, v), Fill(kd, ps2, ws0))
     case Con{Fc.Par.num{_}, ps2} Cd.Val.con{u, ws2}:
@@ -406,7 +406,7 @@ def s.nat_divmod_go(+m: Nat, ss: List<&2, Dr.Sym>, zs: List<&2, Nt.Number>, +run
 def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      K.ff({True{} == False{} : Bool}, h)
+      K.ff({b == False{} : Bool}, h)
     case False{}:
       {==}
 
@@ -434,9 +434,9 @@ def when.ok(c: Bool, +sh: Fc.Shape, -run: Dr.Run, -fs: List<&2, Dr.Fr>, -t: Dr.T
 def adc.table(b: Bool, +n: Nat, +m: Nat, +u: U32, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +hp: Ps.Is(Bd.Defs.of(D.Env.book(R.Cx.env(x))), k, Pm.Prim.word_adc{})) -> Claim(Fc.Shape.of(Pm.Prim.word_adc{}, n, m, b, u), run, fs, t, o, x, env, r, n0, k, gs):
   match b:
     case True{}:
-      when.ok(Nat.is_le(n, 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(True{})}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(True{})}], Fc.Form.two{Nt.Prim.u32_sub{}, n}}, run, fs, t, o, x, env, r, n0, k, gs, l => ss => zs => kz => ns => at => s.word_adc_sub(n, l, ss, zs, run, fs, t, o, x, env, r, n0, h, k, gs, sb, hp, kz, ns, at))
+      when.ok(Nat.is_le(n, 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(b)}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(b)}], Fc.Form.two{Nt.Prim.u32_sub{}, n}}, run, fs, t, o, x, env, r, n0, k, gs, l => ss => zs => kz => ns => at => s.word_adc_sub(n, l, ss, zs, run, fs, t, o, x, env, r, n0, h, k, gs, sb, hp, kz, ns, at))
     case False{}:
-      when.ok(Nat.is_le(n, 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(False{})}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(False{})}], Fc.Form.two{Nt.Prim.u32_add{}, n}}, run, fs, t, o, x, env, r, n0, k, gs, l => ss => zs => kz => ns => at => s.word_adc_add(n, l, ss, zs, run, fs, t, o, x, env, r, n0, h, k, gs, sb, hp, kz, ns, at))
+      when.ok(Nat.is_le(n, 32n), Fc.Shape{[Fc.Par.nat(n), Fc.Par.word(n), Fc.Par.word(n), Fc.Par.fix{Fl.Val.bool(b)}, Fc.Par.fix{Fl.Val.nullary(Pm.Name.adc())}, Fc.Par.fix{Fl.Val.bool(b)}], Fc.Form.two{Nt.Prim.u32_add{}, n}}, run, fs, t, o, x, env, r, n0, k, gs, l => ss => zs => kz => ns => at => s.word_adc_add(n, l, ss, zs, run, fs, t, o, x, env, r, n0, h, k, gs, sb, hp, kz, ns, at))
 
 # LEMMA: each shape of a primitive keeps its promise
 def table(p: Pm.Prim, +n: Nat, +m: Nat, +b: Bool, +u: U32, +run: Dr.Run, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n0: Nat, +h: R.StOk(Dr.St{run, fs, t, o}, x, env, r, n0), +k: List<&2, Word(8n)>, +gs: List<&2, Cd.Frame>, +sb: St.Below(fs, x, r, gs), +hp: Ps.Is(Bd.Defs.of(D.Env.book(R.Cx.env(x))), k, p)) -> Claim(Fc.Shape.of(p, n, m, b, u), run, fs, t, o, x, env, r, n0, k, gs):
@@ -674,201 +674,201 @@ def flo.no(m: Maybe<&2, F32.Flo>) -> {form.yes(Fc.Arith.flo(m)) == False{} : Boo
 def form.is(p: Pm.Prim, +p0: Pm.Prim, e: {Fc.Arith.of(p) == Some{Fc.Arith.form{p0}} : Maybe<&2, Fc.Arith>}) -> {p == p0 : Pm.Prim}:
   match p:
     case Pm.Prim.flt{+f}:
-      K.ff({Pm.Prim.flt{f} == p0 : Pm.Prim}, Equal.trans(Bool, False{}, form.yes(Fc.Arith.flo(Fc.Flt.flo(f))), True{}, Equal.sym(Bool, form.yes(Fc.Arith.flo(Fc.Flt.flo(f))), False{}, flo.no(Fc.Flt.flo(f))), Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.flt{f}), Some{Fc.Arith.form{p0}}, e)))
+      K.ff({p == p0 : Pm.Prim}, Equal.trans(Bool, False{}, form.yes(Fc.Arith.flo(Fc.Flt.flo(f))), True{}, Equal.sym(Bool, form.yes(Fc.Arith.flo(Fc.Flt.flo(f))), False{}, flo.no(Fc.Flt.flo(f))), Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e)))
     case Pm.Prim.nat_add{}:
-      K.ff({Pm.Prim.nat_add{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_add{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_sub{}:
-      K.ff({Pm.Prim.nat_sub{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_sub{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_mul{}:
-      K.ff({Pm.Prim.nat_mul{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_mul{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_double{}:
-      K.ff({Pm.Prim.nat_double{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_double{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_cmp{}:
-      K.ff({Pm.Prim.nat_cmp{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_cmp{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_is_eq{}:
-      K.ff({Pm.Prim.nat_is_eq{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_is_eq{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_is_ne{}:
-      K.ff({Pm.Prim.nat_is_ne{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_is_ne{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_is_lt{}:
-      K.ff({Pm.Prim.nat_is_lt{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_is_lt{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_is_le{}:
-      K.ff({Pm.Prim.nat_is_le{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_is_le{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_is_gt{}:
-      K.ff({Pm.Prim.nat_is_gt{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_is_gt{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_is_ge{}:
-      K.ff({Pm.Prim.nat_is_ge{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_is_ge{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_min{}:
-      K.ff({Pm.Prim.nat_min{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_min{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_max{}:
-      K.ff({Pm.Prim.nat_max{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_max{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_cmp{}:
-      K.ff({Pm.Prim.word_cmp{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_cmp{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_to_nat{}:
-      K.ff({Pm.Prim.word_to_nat{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_to_nat{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_add{}:
-      K.ff({Pm.Prim.u32_add{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_add{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_sub{}:
-      K.ff({Pm.Prim.u32_sub{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_sub{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_mul{}:
-      K.ff({Pm.Prim.u32_mul{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_mul{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_and{}:
-      K.ff({Pm.Prim.u32_and{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_and{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_or{}:
-      K.ff({Pm.Prim.u32_or{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_or{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_xor{}:
-      K.ff({Pm.Prim.u32_xor{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_xor{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_not{}:
-      K.ff({Pm.Prim.u32_not{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_not{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_inc{}:
-      K.ff({Pm.Prim.u32_inc{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_inc{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_shl{}:
-      K.ff({Pm.Prim.u32_shl{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_shl{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_shr{}:
-      K.ff({Pm.Prim.u32_shr{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_shr{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_shln{}:
-      K.ff({Pm.Prim.u32_shln{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_shln{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_shrn{}:
-      K.ff({Pm.Prim.u32_shrn{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_shrn{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_cmp{}:
-      K.ff({Pm.Prim.u32_cmp{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_cmp{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_eq{}:
-      K.ff({Pm.Prim.u32_is_eq{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_eq{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_ne{}:
-      K.ff({Pm.Prim.u32_is_ne{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_ne{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_lt{}:
-      K.ff({Pm.Prim.u32_is_lt{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_lt{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_le{}:
-      K.ff({Pm.Prim.u32_is_le{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_le{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_gt{}:
-      K.ff({Pm.Prim.u32_is_gt{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_gt{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_ge{}:
-      K.ff({Pm.Prim.u32_is_ge{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_ge{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_is_zero{}:
-      K.ff({Pm.Prim.u32_is_zero{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_is_zero{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_min{}:
-      K.ff({Pm.Prim.u32_min{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_min{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_max{}:
-      K.ff({Pm.Prim.u32_max{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_max{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_to_nat{}:
-      K.ff({Pm.Prim.u32_to_nat{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_to_nat{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_popcount{}:
-      K.ff({Pm.Prim.u32_popcount{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_popcount{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_ctz{}:
-      K.ff({Pm.Prim.u32_ctz{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_ctz{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_log2{}:
-      K.ff({Pm.Prim.u32_log2{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_log2{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_from_nat{}:
-      K.ff({Pm.Prim.u32_from_nat{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_from_nat{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.byte_is_eq{}:
-      K.ff({Pm.Prim.byte_is_eq{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.byte_is_eq{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.byte_from_u32{}:
-      K.ff({Pm.Prim.byte_from_u32{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.byte_from_u32{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.byte_to_u32{}:
-      K.ff({Pm.Prim.byte_to_u32{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.byte_to_u32{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_not{}:
-      K.ff({Pm.Prim.bool_not{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_not{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_and{}:
-      K.ff({Pm.Prim.bool_and{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_and{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_or{}:
-      K.ff({Pm.Prim.bool_or{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_or{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_xor{}:
-      K.ff({Pm.Prim.bool_xor{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_xor{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_cmp{}:
-      K.ff({Pm.Prim.bool_cmp{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_cmp{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_full_add{}:
-      K.ff({Pm.Prim.bool_full_add{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_full_add{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_pick{}:
-      K.ff({Pm.Prim.bool_pick{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_pick{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.cmp_is_eq{}:
-      K.ff({Pm.Prim.cmp_is_eq{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.cmp_is_eq{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.cmp_is_lt{}:
-      K.ff({Pm.Prim.cmp_is_lt{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.cmp_is_lt{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.cmp_is_le{}:
-      K.ff({Pm.Prim.cmp_is_le{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.cmp_is_le{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.cmp_is_gt{}:
-      K.ff({Pm.Prim.cmp_is_gt{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.cmp_is_gt{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.cmp_is_ge{}:
-      K.ff({Pm.Prim.cmp_is_ge{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.cmp_is_ge{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_zero{}:
-      K.ff({Pm.Prim.word_zero{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_zero{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_not{}:
-      form.inj(Pm.Prim.word_not{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_and{}:
-      form.inj(Pm.Prim.word_and{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_or{}:
-      form.inj(Pm.Prim.word_or{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_xor{}:
-      form.inj(Pm.Prim.word_xor{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_shl_put{}:
-      K.ff({Pm.Prim.word_shl_put{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_shl_put{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_shl{}:
-      form.inj(Pm.Prim.word_shl{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_shr_pad{}:
-      K.ff({Pm.Prim.word_shr_pad{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_shr_pad{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_shr{}:
-      form.inj(Pm.Prim.word_shr{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_cmp_fin{}:
-      K.ff({Pm.Prim.word_cmp_fin{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_cmp_fin{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_inc{}:
-      form.inj(Pm.Prim.word_inc{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_adc{}:
-      form.inj(Pm.Prim.word_adc{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_add{}:
-      form.inj(Pm.Prim.word_add{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_sub{}:
-      form.inj(Pm.Prim.word_sub{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_mul_go{}:
-      form.inj(Pm.Prim.word_mul_go{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_mul{}:
-      form.inj(Pm.Prim.word_mul{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_low{}:
-      form.inj(Pm.Prim.word_low{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.word_pad{}:
-      form.inj(Pm.Prim.word_pad{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.u32_lit0{}:
-      K.ff({Pm.Prim.u32_lit0{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit0{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_lit1{}:
-      K.ff({Pm.Prim.u32_lit1{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit1{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_lit_5{}:
-      K.ff({Pm.Prim.u32_lit_5{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_5{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_lit_3{}:
-      K.ff({Pm.Prim.u32_lit_3{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_3{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_lit_f{}:
-      K.ff({Pm.Prim.u32_lit_f{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_f{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_lit_01{}:
-      K.ff({Pm.Prim.u32_lit_01{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_lit_01{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.bool_to_u32{}:
-      K.ff({Pm.Prim.bool_to_u32{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.bool_to_u32{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_log2_go{}:
-      K.ff({Pm.Prim.u32_log2_go{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_log2_go{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_shl_out_con{}:
-      K.ff({Pm.Prim.word_shl_out_con{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_shl_out_con{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.word_shl_out{}:
-      K.ff({Pm.Prim.word_shl_out{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.word_shl_out{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_divmod_go_fin{}:
-      K.ff({Pm.Prim.u32_divmod_go_fin{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_divmod_go_fin{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_divmod_go_shl{}:
-      K.ff({Pm.Prim.u32_divmod_go_shl{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_divmod_go_shl{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_divmod_go_rec{}:
-      K.ff({Pm.Prim.u32_divmod_go_rec{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_divmod_go_rec{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_divmod_go{}:
-      form.inj(Pm.Prim.u32_divmod_go{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.u32_div_fin{}:
-      K.ff({Pm.Prim.u32_div_fin{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_div_fin{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_div_if{}:
-      K.ff({Pm.Prim.u32_div_if{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_div_if{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_div{}:
-      K.ff({Pm.Prim.u32_div{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_div{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_mod_fin{}:
-      K.ff({Pm.Prim.u32_mod_fin{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_mod_fin{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_mod_if{}:
-      K.ff({Pm.Prim.u32_mod_if{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_mod_if{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.u32_mod{}:
-      K.ff({Pm.Prim.u32_mod{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.u32_mod{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
     case Pm.Prim.nat_divmod_go{}:
-      form.inj(Pm.Prim.nat_divmod_go{}, p0, e)
+      form.inj(p, p0, e)
     case Pm.Prim.nat_divmod{}:
-      K.ff({Pm.Prim.nat_divmod{} == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(Pm.Prim.nat_divmod{}), Some{Fc.Arith.form{p0}}, e))
+      K.ff({p == p0 : Pm.Prim}, Equal.cong(Maybe<&2, Fc.Arith>, Bool, a => form.yes(a), Fc.Arith.of(p), Some{Fc.Arith.form{p0}}, e))
 
 # Finding the numbers
 # -------------------
@@ -887,7 +887,7 @@ def pars.con(m: Maybe<&2, List<&2, Dr.Sym>>, +s: Dr.Sym, +ys: List<&2, Dr.Sym>, 
     case Some{+y2}:
       (y2, ({==}, Equal.sym(List<&2, Dr.Sym>, Con{s, y2}, ys, Ki.some.inj(List<&2, Dr.Sym>, Con{s, y2}, ys, e))))
     case None{}:
-      Ki.none.some(List<&2, Dr.Sym>, Sigma<&2, &2, List<&2, Dr.Sym>, y2 => R.P2({None{} == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>})>, ys, e)
+      Ki.none.some(List<&2, Dr.Sym>, Sigma<&2, &2, List<&2, Dr.Sym>, y2 => R.P2({m == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>})>, ys, e)
 
 def entry.more(+n: Nat, +i: Nat, +j: Nat, h: Ki.Le(i, j)) -> Ki.Le(1n+Nat.add(n, i), 1n+Nat.add(n, j)):
   L.le([n, i, j], [L.F{L.V{1n}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, (h, {==}))
@@ -933,22 +933,22 @@ def seen.num(+t: Nt.Num, +ps: List<&2, Fc.Par>, +s: Dr.Sym, +ys: List<&2, Dr.Sym
 def seen(ps: List<&2, Fc.Par>, ss: List<&2, Dr.Sym>, +ys: List<&2, Dr.Sym>, +x: R.Cx, +r: D.Rho(), +vs: Cd.Val, e: {Dr.Pars.fit(ps, ss) == Some{ys} : Maybe<&2, List<&2, Dr.Sym>>}, d: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), vs)) -> Seen(ps, ys, x, r, vs):
   match ps ss:
     case Nil{} Nil{}:
-      %Ki.some.inj(List<&2, Dr.Sym>, Nil{}, ys, e) : Seen(Nil{}, _, x, r, vs)
-      Sy.is.use(Cd.Val.nil{}, z => Seen(Nil{}, Nil{}, x, r, z), vs, d, (Cd.Val.nil{}, ({==}, ({==}, Ki.le.refl(Wo.all(Cd.Val.nil{}))))))
+      %Ki.some.inj(List<&2, Dr.Sym>, ps, ys, e) : Seen(ps, _, x, r, vs)
+      Sy.is.use(Cd.Val.nil{}, z => Seen(ps, ps, x, r, z), vs, d, (Cd.Val.nil{}, ({==}, ({==}, Ki.le.refl(Wo.all(Cd.Val.nil{}))))))
     case Con{Fc.Par.fix{+v}, +ps2} Con{+s, +ss2}:
       +q = {pars.then(Dr.Sym.is_eq(s, Dr.Sym.imm{v}), s, v, Dr.Pars.fit(ps2, ss2), ys, {==}, e) : R.P2({s == Dr.Sym.imm{v} : Dr.Sym}, {Dr.Pars.fit(ps2, ss2) == Some{ys} : Maybe<&2, List<&2, Dr.Sym>>})}
-      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, ss2), z => Seen(Con{Fc.Par.fix{v}, ps2}, ys, x, r, z), vs, d,
+      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, ss2), z => Seen(ps, ys, x, r, z), vs, d,
         u => us => du => dus => seen.fix(ps2, ys, x, r, v, u, us, (%Ki.fst({s == Dr.Sym.imm{v} : Dr.Sym}, {Dr.Pars.fit(ps2, ss2) == Some{ys} : Maybe<&2, List<&2, Dr.Sym>>}, q) : R.Is(D.Sym.den(R.Cx.defs(x), r, _), u); du),
           seen(ps2, ss2, ys, x, r, us, Ki.snd({s == Dr.Sym.imm{v} : Dr.Sym}, {Dr.Pars.fit(ps2, ss2) == Some{ys} : Maybe<&2, List<&2, Dr.Sym>>}, q), dus)))
     case Con{Fc.Par.num{+t}, +ps2} Con{+s, +ss2}:
-      Ki.sig.use(List<&2, Dr.Sym>, y2 => R.P2({Dr.Pars.fit(ps2, ss2) == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>}), Seen(Con{Fc.Par.num{t}, ps2}, ys, x, r, vs), pars.con(Dr.Pars.fit(ps2, ss2), s, ys, e),
-        +y2 => q => Ki.p2.use({Dr.Pars.fit(ps2, ss2) == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>}, Seen(Con{Fc.Par.num{t}, ps2}, ys, x, r, vs), q,
-          q1 => q2 => (%Equal.sym(List<&2, Dr.Sym>, ys, Con{s, y2}, q2) : Seen(Con{Fc.Par.num{t}, ps2}, _, x, r, vs);
-            Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, ss2), z => Seen(Con{Fc.Par.num{t}, ps2}, Con{s, y2}, x, r, z), vs, d,
+      Ki.sig.use(List<&2, Dr.Sym>, y2 => R.P2({Dr.Pars.fit(ps2, ss2) == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>}), Seen(ps, ys, x, r, vs), pars.con(Dr.Pars.fit(ps2, ss2), s, ys, e),
+        +y2 => q => Ki.p2.use({Dr.Pars.fit(ps2, ss2) == Some{y2} : Maybe<&2, List<&2, Dr.Sym>>}, {ys == Con{s, y2} : List<&2, Dr.Sym>}, Seen(ps, ys, x, r, vs), q,
+          q1 => q2 => (%Equal.sym(List<&2, Dr.Sym>, ys, Con{s, y2}, q2) : Seen(ps, _, x, r, vs);
+            Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, ss2), z => Seen(ps, Con{s, y2}, x, r, z), vs, d,
               u => us => du => dus => seen.num(t, ps2, s, y2, x, r, u, us, du, seen(ps2, ss2, y2, x, r, us, q1, dus))))))
     case Nil{} Con{_, _}:
-      Ki.none.some(List<&2, Dr.Sym>, Seen(Nil{}, ys, x, r, vs), ys, e)
+      Ki.none.some(List<&2, Dr.Sym>, Seen(ps, ys, x, r, vs), ys, e)
     case Con{Fc.Par.fix{+v}, +ps2} Nil{}:
-      Ki.none.some(List<&2, Dr.Sym>, Seen(Con{Fc.Par.fix{v}, ps2}, ys, x, r, vs), ys, e)
+      Ki.none.some(List<&2, Dr.Sym>, Seen(ps, ys, x, r, vs), ys, e)
     case Con{Fc.Par.num{+t}, +ps2} Nil{}:
-      Ki.none.some(List<&2, Dr.Sym>, Seen(Con{Fc.Par.num{t}, ps2}, ys, x, r, vs), ys, e)
+      Ki.none.some(List<&2, Dr.Sym>, Seen(ps, ys, x, r, vs), ys, e)

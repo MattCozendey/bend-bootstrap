@@ -32,10 +32,10 @@ def safe_step(p: Bool, b: Bool, +ks: R.Names(), +k: R.Name(), +T: Bk.Term, +v: B
     case True{} True{}:
       +h2 = h
       +l = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(a, ks), h2)
-      Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb) : Lf.Safe.if(_, T, v, ks); Sp.And{K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)}),
+      Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), p, eb) : Lf.Safe.if(_, T, v, ks); Sp.And{K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)}),
         go(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(a, ks), h2))}
     case True{} False{}:
-      Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb) : Lf.Safe.if(_, T, v, ks); Unit{}), go(h)}
+      Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), b, eb) : Lf.Safe.if(_, T, v, ks); Unit{}), go(h)}
     case False{} True{}:
       go(K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(a, ks), h))
     case False{} False{}:
@@ -66,7 +66,7 @@ def put_new(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: {Th.Names.h
     case Nil{}:
       K.ff({V.Parts.has(rest, k) == True{} : Bool}, h)
     case Con{+j, +more}:
-      %Equal.sym(Bool, V.Part.has(V.Part.of(Con{j, more}), k), True{}, in_part(Con{j, more}, k, h)) : {Bool.or(_, V.Parts.has(rest, k)) == True{} : Bool}
+      %Equal.sym(Bool, V.Part.has(V.Part.of(js), k), True{}, in_part(js, k, h)) : {Bool.or(_, V.Parts.has(rest, k)) == True{} : Bool}
       {==}
 
 def put_old(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: {V.Parts.has(rest, k) == True{} : Bool}) -> {V.Parts.has(E.Parts.put(js, rest), k) == True{} : Bool}:
@@ -74,5 +74,5 @@ def put_old(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: {V.Parts.ha
     case Nil{}:
       h
     case Con{+j, +more}:
-      %Equal.sym(Bool, V.Parts.has(rest, k), True{}, h) : {Bool.or(V.Part.has(V.Part.of(Con{j, more}), k), _) == True{} : Bool}
-      K.or.t(V.Part.has(V.Part.of(Con{j, more}), k))
+      %Equal.sym(Bool, V.Parts.has(rest, k), True{}, h) : {Bool.or(V.Part.has(V.Part.of(js), k), _) == True{} : Bool}
+      K.or.t(V.Part.has(V.Part.of(js), k))

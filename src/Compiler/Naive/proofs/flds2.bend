@@ -77,75 +77,75 @@ def nofld(h: Bk.Term, +sg: Nm.Trie<Nv.Sig>, +tree: Bool, +ds: List<&2, Bk.Def>, 
     case Bk.Term.Mat{+k, +h1, +m}:
       nofld.mat(m, sg, tree, ds, k, h1, e, t, q, x, ys, n, hq, hx, ef, en)
     case Bk.Term.Var{+z0}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Var{z0}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Ref{+z0}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Ref{z0}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Ann{+z0, +z1}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Ann{z0, z1}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Let{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Let{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Typ{+z0}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Typ{z0}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Min{+z0, +z1}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Min{z0, z1}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.All{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.All{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Lam{+z0, +z1}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Lam{z0, z1}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.App{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.App{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Sig{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Tup{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Enu{+z0}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Enu{z0}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Lab{+z0}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Lab{z0}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Efq{}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Efq{}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Eql{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Rfl{}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Rfl{}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Rwt{z0, z1, z2}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Var{+z0}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Var{z0}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Ref{+z0}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Ref{z0}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Ann{+z0, +z1}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Ann{z0, z1}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Let{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Let{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Typ{+z0}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Typ{z0}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Min{+z0, +z1}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Min{z0, z1}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.All{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.All{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.App{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.App{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Sig{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Sig{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Tup{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Tup{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Prj{+z0}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Prj{z0}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Enu{+z0}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Enu{z0}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Lab{+z0}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Lab{z0}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Mat{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Mat{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Efq{}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Efq{}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Eql{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Eql{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Rfl{}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Rfl{}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
     case Bk.Term.Prj{Bk.Term.Rwt{+z0, +z1, +z2}}:
-      Pd.mn.no(Fl.NF(tree, ds, Bk.Term.Prj{Bk.Term.Rwt{z0, z1, z2}}, e, q, Gh.tm(x), ys), n, en)
+      Pd.mn.no(Fl.NF(tree, ds, h, e, q, Gh.tm(x), ys), n, en)
 
 # The fields of a value
 # ---------------------
@@ -158,10 +158,10 @@ type FV<-sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, -tree: Bool, -t: Bool, -n: 
 def fv.lab(ok: Bool, +j: List<&2, Word(8n)>, -sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, -tree: Bool, -t: Bool, +e: {Sd.Name.is_eq(j, Cd.Name.unit()) == ok : Bool}) -> FV<sg, ds, tree, t, 0n, Gh.G.lab{j}>:
   match ok:
     case True{}:
-      FV.ok{Nil{}, {==}, (%Equal.sym(Bool, Sd.Name.is_eq(j, Cd.Name.unit()), True{}, e) : {Cd.Val.fields.end(_) == Some{Cd.Val.nil{}} : Maybe<&2, Cd.Val>}; {==}),
+      FV.ok{Nil{}, {==}, (%Equal.sym(Bool, Sd.Name.is_eq(j, Cd.Name.unit()), ok, e) : {Cd.Val.fields.end(_) == Some{Cd.Val.nil{}} : Maybe<&2, Cd.Val>}; {==}),
         Equal.cong(List<&2, Word(8n)>, Bk.Term, k => Bk.Term.Lab{k}, Cd.Name.unit(), j, Equal.sym(List<&2, Word(8n)>, j, Cd.Name.unit(), Rn.name.eq(j, Cd.Name.unit(), e))), {==}}
     case False{}:
-      FV.no{(%Equal.sym(Bool, Sd.Name.is_eq(j, Cd.Name.unit()), False{}, e) : {Cd.Val.fields.end(_) == None{} : Maybe<&2, Cd.Val>}; {==})}
+      FV.no{(%Equal.sym(Bool, Sd.Name.is_eq(j, Cd.Name.unit()), ok, e) : {Cd.Val.fields.end(_) == None{} : Maybe<&2, Cd.Val>}; {==})}
 
 def con.none(d: Bool, -a: Cd.Val) -> {Cd.Val.fields.con(d, a, None{}) == None{} : Maybe<&2, Cd.Val>}:
   match d:
@@ -174,15 +174,15 @@ def fv.tup(d: Bool, +sg: Nm.Trie<Nv.Sig>, -ds: List<&2, Bk.Def>, +tree: Bool, +t
   FV<sg, ds, tree, t, 1n+p, Gh.G.tup{r, a, c}>:
   match d v:
     case True{} _:
-      FV.no{(%Equal.sym(Bool, Cd.Quan.is_dead(r), True{}, ed) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(p, Gh.val(sg, c))) == None{} : Maybe<&2, Cd.Val>}; {==})}
+      FV.no{(%Equal.sym(Bool, Cd.Quan.is_dead(r), d, ed) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(p, Gh.val(sg, c))) == None{} : Maybe<&2, Cd.Val>}; {==})}
     case False{} FV.no{+e}:
       FV.no{(%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(p, Gh.val(sg, c)), None{}, e) : {Cd.Val.fields.con(Cd.Quan.is_dead(r), Gh.val(sg, a), _) == None{} : Maybe<&2, Cd.Val>}; con.none(Cd.Quan.is_dead(r), Gh.val(sg, a)))}
     case False{} FV.ok{+fs, el, +ev, +et, hf}:
       +w = N3.fds(Pd.fvs(sg, fs), Cd.Val.nil{})
       FV.ok{Con{Pd.FI{r, a}, fs}, Equal.cong(Nat, Nat, n => 1n+n, Pd.flen(fs), p, el),
-        (%Equal.sym(Bool, Cd.Quan.is_dead(r), False{}, ed) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c))) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>};
-          (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c)), Some{w}, ev) : {Cd.Val.fields.con(False{}, Gh.val(sg, a), _) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>}; {==}
-            : {Cd.Val.fields.con(False{}, Gh.val(sg, a), Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c))) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>})),
+        (%Equal.sym(Bool, Cd.Quan.is_dead(r), d, ed) : {Cd.Val.fields.con(_, Gh.val(sg, a), Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c))) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>};
+          (%Equal.sym(Maybe<&2, Cd.Val>, Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c)), Some{w}, ev) : {Cd.Val.fields.con(d, Gh.val(sg, a), _) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>}; {==}
+            : {Cd.Val.fields.con(d, Gh.val(sg, a), Cd.Val.fields(Pd.flen(fs), Gh.val(sg, c))) == Some{Cd.Val.con{Gh.val(sg, a), w}} : Maybe<&2, Cd.Val>})),
         Equal.cong(Bk.Term, Bk.Term, u => Bk.Term.Tup{r, Gh.tm(a), u}, Pd.bt(fs), Gh.tm(c), et),
         (ed, Kt.iok.q1(tree, t, El.Quan.fld(r, Bk.Quan.Q1{}), a, ds, Kj.fld.live(r, Bk.Quan.Q1{}, {==}, ed), hi), hf)}
 

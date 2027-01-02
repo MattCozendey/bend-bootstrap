@@ -54,7 +54,7 @@ def syms.at(e: List<&2, Dr.Sym>, i: Nat, +kd: List<&2, Cd.Def>, +r: D.Rho(), +xs
   R.Is(D.Sym.den(kd, r, Dr.Syms.at(e, i)), v):
   match e i:
     case Nil{} +j:
-      is.use(Cd.Val.nil{}, z => @g: R.Is(Cd.Val.at(z, j), v) -> R.Is(D.Sym.den(kd, r, Dr.Syms.at(Nil{}, j)), v), xs, he, g => no.use(R.Is(D.Sym.den(kd, r, Dr.Syms.at(Nil{}, j)), v), v, g))(h)
+      is.use(Cd.Val.nil{}, z => @g: R.Is(Cd.Val.at(z, j), v) -> R.Is(D.Sym.den(kd, r, Dr.Syms.at(e, j)), v), xs, he, g => no.use(R.Is(D.Sym.den(kd, r, Dr.Syms.at(e, j)), v), v, g))(h)
     case Con{+s, +rest} 0n:
       con.use(D.Sym.den(kd, r, s), D.Syms.den(kd, r, rest), z => @g: R.Is(Cd.Val.at(z, 0n), v) -> R.Is(D.Sym.den(kd, r, s), v), xs, he,
         y => ys => a => b => g => is.one(D.Sym.den(kd, r, s), y, v, a, g))(h)
@@ -86,7 +86,7 @@ def atom.syms(as: List<&2, Cd.Atom>, +e: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>
     case Nil{}:
       h
     case Con{+a, +rest}:
-      con.use(Cd.Atom.val(kd, xs, a), Cd.Atom.vals(kd, xs, rest), z => R.Is(D.Syms.den(kd, r, Dr.Atom.syms(e, Con{a, rest})), z), vs, h,
+      con.use(Cd.Atom.val(kd, xs, a), Cd.Atom.vals(kd, xs, rest), z => R.Is(D.Syms.den(kd, r, Dr.Atom.syms(e, as)), z), vs, h,
         y => ys => p => q => con.mk(D.Sym.den(kd, r, Dr.Atom.sym(e, a)), D.Syms.den(kd, r, Dr.Atom.syms(e, rest)), y, ys, atom.sym(a, e, kd, r, xs, y, he, p), atom.syms(rest, e, kd, r, xs, ys, he, q)))
 
 # More symbols
@@ -98,7 +98,7 @@ def syms.snoc(e: List<&2, Dr.Sym>, +s: Dr.Sym, +kd: List<&2, Cd.Def>, +r: D.Rho(
     case Nil{}:
       is.use(Cd.Val.nil{}, z => R.Is(D.Syms.den(kd, r, [s]), Cd.Val.snoc(z, v)), xs, he, con.mk(D.Sym.den(kd, r, s), Some{Cd.Val.nil{}}, v, Cd.Val.nil{}, h, {==}))
     case Con{+y, +rest}:
-      con.use(D.Sym.den(kd, r, y), D.Syms.den(kd, r, rest), z => R.Is(D.Syms.den(kd, r, Dr.Syms.snoc(Con{y, rest}, s)), Cd.Val.snoc(z, v)), xs, he,
+      con.use(D.Sym.den(kd, r, y), D.Syms.den(kd, r, rest), z => R.Is(D.Syms.den(kd, r, Dr.Syms.snoc(e, s)), Cd.Val.snoc(z, v)), xs, he,
         u => us => a => b => con.mk(D.Sym.den(kd, r, y), D.Syms.den(kd, r, Dr.Syms.snoc(rest, s)), u, Cd.Val.snoc(us, v), a, syms.snoc(rest, s, kd, r, us, v, b, h)))
 
 def syms.append(e: List<&2, Dr.Sym>, +ss: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def>, +r: D.Rho(), +xs: Cd.Val, +ys: Cd.Val, he: R.Is(D.Syms.den(kd, r, e), xs), +h: R.Is(D.Syms.den(kd, r, ss), ys)) ->
@@ -107,7 +107,7 @@ def syms.append(e: List<&2, Dr.Sym>, +ss: List<&2, Dr.Sym>, +kd: List<&2, Cd.Def
     case Nil{}:
       is.use(Cd.Val.nil{}, z => R.Is(D.Syms.den(kd, r, ss), Cd.Val.append(z, ys)), xs, he, h)
     case Con{+y, +rest}:
-      con.use(D.Sym.den(kd, r, y), D.Syms.den(kd, r, rest), z => R.Is(D.Syms.den(kd, r, Dr.Syms.append(Con{y, rest}, ss)), Cd.Val.append(z, ys)), xs, he,
+      con.use(D.Sym.den(kd, r, y), D.Syms.den(kd, r, rest), z => R.Is(D.Syms.den(kd, r, Dr.Syms.append(e, ss)), Cd.Val.append(z, ys)), xs, he,
         u => us => a => b => con.mk(D.Sym.den(kd, r, y), D.Syms.den(kd, r, Dr.Syms.append(rest, ss)), u, Cd.Val.append(us, ys), a, syms.append(rest, ss, kd, r, us, ys, b, h)))
 
 # a list of so many values

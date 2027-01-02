@@ -61,7 +61,7 @@ def Sh.wd(t: Sh, b: Nat) -> Nt.Wd:
 def Sh.word(t: Sh, b: Nat, o: Bool) -> Nt.Wd:
   match o:
     case True{}:
-      Nt.Wd.with_u(Sh.wd(t, b), True{})
+      Nt.Wd.with_u(Sh.wd(t, b), o)
     case False{}:
       Sh.wd(t, b)
 
@@ -83,7 +83,7 @@ def Els.get(es: List<&2, Row()>, j: Nat) -> Maybe<&2, Row()>:
 def Els.set(es: List<&2, Row()>, j: Nat, e: Row()) -> List<&2, Row()>:
   match es j:
     case Nil{} _:
-      Nil{}
+      es
     case Con{_, rest} 0n:
       Con{e, rest}
     case Con{x, rest} 1n+p:
@@ -265,7 +265,7 @@ def Blk.in(x: Blk, +ws: List<&2, Nt.Wd>, +b: Nat) -> Data:
 def Blk.fine(x: Blk, +b: Nat) -> Data:
   match x:
     case Blk{+t, +k, +es, +us}:
-      Sp.And(Blk.fits(Blk{t, k, es, us}), Sp.And(Els.fine(Sh.r(t), es), Olds.fine(Sh.r(t), us)))
+      Sp.And(Blk.fits(x), Sp.And(Els.fine(Sh.r(t), es), Olds.fine(Sh.r(t), us)))
     case Gap{_}:
       Unit
     case Log{+n, +vs}:
@@ -433,16 +433,16 @@ def Olds.fresh(+q: Nat, us: List<&2, Old>, +p: Nat) -> Data:
 def Olds.after(+es: List<&2, Row()>, +us: List<&2, Old>, vs: List<&2, Old>, +fs: List<&2, Row()>, +p: Nat) -> Data:
   match vs:
     case Nil{}:
-      Sp.And({es == fs : List<&2, Row()>}, {us == Nil{} : List<&2, Old>})
+      Sp.And({es == fs : List<&2, Row()>}, {us == vs : List<&2, Old>})
     case Con{+v, +rest}:
-      Sp.Alt(Sp.And({es == fs : List<&2, Row()>}, {us == Con{v, rest} : List<&2, Old>}), Sp.And(Olds.fresh(Old.adr(v), rest, p), Olds.after(es, us, rest, Els.undo(fs, v), p)))
+      Sp.Alt(Sp.And({es == fs : List<&2, Row()>}, {us == vs : List<&2, Old>}), Sp.And(Olds.fresh(Old.adr(v), rest, p), Olds.after(es, us, rest, Els.undo(fs, v), p)))
 
 def Ents.after(+vs: List<&2, Ent>, us: List<&2, Ent>) -> Data:
   match us:
     case Nil{}:
-      {vs == Nil{} : List<&2, Ent>}
+      {vs == us : List<&2, Ent>}
     case Con{+u, +rest}:
-      Sp.Alt({vs == Con{u, rest} : List<&2, Ent>}, Ents.after(vs, rest))
+      Sp.Alt({vs == us : List<&2, Ent>}, Ents.after(vs, rest))
 
 # the block y, at b, is x with some more versions
 def Blk.after(x: Blk, y: Blk, +b: Nat) -> Data:
@@ -540,7 +540,7 @@ def Rep(+ds: List<&2, Blk>, x: Sp.Tree, y: Sp.Tree) -> Data:
       {v == w : Nt.Wd}
     case Sp.Tree.cell{t, d, xs} Sp.Tree.cell{u, e, ys}:
       Sp.And({t == u : Nt.Cell}, Sp.And({d == e : Bool}, Rep(ds, xs, ys)))
-    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, +uw1723}}:
-      Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs})
+    case Sp.Tree.cell{+t, +d, +xs} Sp.Tree.leaf{Nt.Wd.arr{+a, +s, +k, _}}:
+      Arr(ds, a, s, k, x)
     case _ _:
       Empty

@@ -74,21 +74,21 @@ def byte_cut(b: Bool) -> {Bool.not(Nat.is_eq(Word.to_nat(8n, byte(b)), 0n)) == B
 def Mask(M: Mg.Names, +ks: Ks()) -> Mg.Name:
   match M:
     case Nil{}:
-      Nil{}
+      M
     case Con{k, rest}:
       Con{byte(Th.Names.has(ks, k)), Mask(rest, ks)}
 
 def Cuts(N: Mg.Names, +ks: Ks()) -> Mg.Names:
   match N:
     case Nil{}:
-      Nil{}
+      N
     case Con{_, +rest}:
       Con{Con{byte(True{}), Mask(rest, ks)}, rest}
 
 def mask_at(M: Mg.Names, +ks: Ks(), i: Nat, h: {Nat.is_lt(i, List.length(&2, Mg.Name, M)) == True{} : Bool}) -> {Mg.Cut.at(Mask(M, ks), i) == Bool.not(Th.Names.has(ks, Mg.Names.go(M, i))) : Bool}:
   match M i:
     case Nil{} i:
-      K.lt.zero({Mg.Cut.at(Mask(Nil{}, ks), i) == Bool.not(Th.Names.has(ks, Mg.Names.go(Nil{}, i))) : Bool}, i, h)
+      K.lt.zero({Mg.Cut.at(Mask(M, ks), i) == Bool.not(Th.Names.has(ks, Mg.Names.go(M, i))) : Bool}, i, h)
     case Con{+k, _} 0n:
       byte_cut(Th.Names.has(ks, k))
     case Con{_, rest} 1n++j:
@@ -100,7 +100,7 @@ type Split<-N: Mg.Names> is Data:
 
 def split(-N: Mg.Names, no: St.NamesOk<N>) -> Split<N>:
   match no:
-    case St.NamesOk{k0, more, eq, df, so}:
+    case St.NamesOk{k0, more, eq, _, _}:
       Split{k0, List.append(&2, Mg.Name, Kt.Kt.names(), more), eq}
 
 # a number that is not 0 has one before it
@@ -405,8 +405,8 @@ def leaf_is_cut(k: Nat, -N: Mg.Names, n: Split<N>, +ks: Ks(), +t: U32, +ok: {Mg.
 
 def labs_cut(-N: Mg.Names, +n: Split<N>, +ks: Ks(), -w: Mg.Rows, -t: U32, -ls: List<&2, Mg.Name>, p: Mg.Labs<N, w, t, ls>) -> Mg.Labs<Cuts(N, ks), w, t, ls>:
   match p:
-    case Mg.Labs.none{ex, eq}:
-      Mg.Labs.none{ex, eq}
+    case Mg.Labs.none{_, _}:
+      p
     case Mg.Labs.more{m, +a, +b, c, +js, in, km, +na, ne, p, eq}:
       Mg.Labs.more{m, a, b, c, js, in, km, has_cut(N, n, ks, a, na), ne, labs_cut(N, n, ks, w, Mg.Idx(b), js, p),
         (%Equal.sym(Mg.Name, Mg.Names.get(Cuts(N, ks), a), Mg.Names.get(N, a), get_cut(N, n, ks, a, na)) : {ls == Con{_, js} : List<&2, Mg.Name>}; eq)}
@@ -432,7 +432,7 @@ def leaf_cut(-N: Mg.Names, +no: St.NamesOk<N>, +n: Split<N>, +ks: Ks(), -w: Mg.R
 
 def is_cut_go(-N: Mg.Names, +no: St.NamesOk<N>, +n: Split<N>, +ks: Ks(), -w: Mg.Rows, -t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, lt: Live<t>, +h: W(T, ks)) -> Mg.Is<Cuts(N, ks), w, t, T>:
   match p lt:
-    case Mg.Is.leaf{f, ok, eq, cu} Live{+u, +e}:
+    case Mg.Is.leaf{f, ok, eq, _} Live{+u, +e}:
       %e : Mg.Is<Cuts(N, ks), w, _, T>
       leaf_cut(N, no, n, ks, w, u, T, (%Equal.sym(U32, u, t, e) : {Mg.Form(Mg.Knd(_)) == 0n : Nat}; f), (%Equal.sym(U32, u, t, e) : {Mg.Leaf.ok(N, Mg.Knd(_), _) == True{} : Bool}; ok), (%Equal.sym(U32, u, t, e) : {T == Mg.Leaf(N, Mg.Knd(_), S.Ref.at(_)) : Bk.Term}; eq), h)
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, px, +eq} Live{+u, +e}:

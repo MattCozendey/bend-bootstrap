@@ -90,7 +90,7 @@ def leaf(ds: List<&2, Nv.Pend>, me: Me(), -c: Cd.Code, -sg: Sigs(), h: G.Calm(c,
     case Nil{} Some{_}:
       h
     case Con{+d, +rest} _:
-      leaf.of(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{d, rest}), c, sg, h)
+      leaf.of(Nv.Pend.args.ops(ds, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ds), c, sg, h)
 
 def value(-s: List<&2, Bool>, -c: Cd.Code, -sg: Sigs(), +h: G.Calm(c, sg)) -> Out.calm(Nv.Out.value(s, c), sg):
   (h, (h, ({==}, {==})))
@@ -109,9 +109,9 @@ def out.leaf(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out, -sg: Sigs(), h: Out.cal
     case Nil{} None{}:
       h
     case Nil{} Some{+k}:
-      leaf.with(Nil{}, Some{k}, o, sg, h)
+      leaf.with(ds, me, o, sg, h)
     case Con{+d, +rest} +me0:
-      leaf.with(Con{d, rest}, me0, o, sg, h)
+      leaf.with(ds, me0, o, sg, h)
 
 # Functions
 # ---------
@@ -197,13 +197,13 @@ def mat.code(+me: Me(), o: Nv.Mode, -k: List<&2, Word(8n)>, +ds: List<&2, Nv.Pen
   G.Calm(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), sg):
   match o:
     case Nv.Mode.one{}:
-      ({==}, (trim(me, sh, sm, Nv.Atom.e(), 7n, Nv.Mat.hit(Nv.Mode.one{}, ds), Cd.Atom.loc{6n}, ch, sg, h), trim(me, sm, sh, Nv.Atom.e(), 7n, Nv.Mat.miss(Nv.Mode.one{}, ds), Nv.Atom.p(), cm, sg, m)))
+      ({==}, (trim(me, sh, sm, Nv.Atom.e(), 7n, Nv.Mat.hit(o, ds), Cd.Atom.loc{6n}, ch, sg, h), trim(me, sm, sh, Nv.Atom.e(), 7n, Nv.Mat.miss(o, ds), Nv.Atom.p(), cm, sg, m)))
     case Nv.Mode.two{}:
-      (trim(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(Nv.Mode.two{}, ds), Cd.Atom.loc{8n}, ch, sg, h), trim(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(Nv.Mode.two{}, ds), Cd.Atom.loc{10n}, cm, sg, m))
+      (trim(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(o, ds), Cd.Atom.loc{8n}, ch, sg, h), trim(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(o, ds), Cd.Atom.loc{10n}, cm, sg, m))
     case Nv.Mode.case{+n}:
-      (case.code(me, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Nv.Mat.hit(Nv.Mode.case{n}, ds), ch, sg, h), trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(Nv.Mode.case{n}, ds), Nv.Atom.p(), cm, sg, m))
+      (case.code(me, Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, Nv.Mat.hit(o, ds), ch, sg, h), trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o, ds), Nv.Atom.p(), cm, sg, m))
     case Nv.Mode.unit{}:
-      enter(Nv.Mat.hit(Nv.Mode.unit{}, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, sg, h)
+      enter(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, sg, h)
     case Nv.Mode.none{}:
       {==}
 
@@ -271,7 +271,7 @@ def spine.run(ds: List<&2, Bool>, -k: List<&2, Word(8n)>, +d: Bool, -a: Cd.Code,
     case Nil{}:
       ({==}, (({==}, f), g))
     case Con{+e, +rest}:
-      ({==}, (spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}, sg, {==}, f), h))
+      ({==}, (spine.call(Con{d, ds}, Nv.Atom.e(), 1n, k, Nil{}, sg, {==}, f), h))
 
 def spine.out(+ds: List<&2, Bool>, -k: List<&2, Word(8n)>, -r: Nat, +d: Bool, -s: List<&2, Bool>, -a: Cd.Code, -x: Cd.Code, -sg: Sigs(), +f: G.Fun(k, sg), +h: G.Calm(a, sg), g: G.Calm(x, sg)) ->
   Out.calm(Nv.Spine.out(ds, k, r, d, s, a, x), sg):
@@ -329,9 +329,9 @@ def var.out(-i: Nat, t: Maybe<&2, Bool>, -sg: Sigs()) -> Out.calm(Nv.Var.out(i, 
 def ref.out(+any: Bool, +k: List<&2, Word(8n)>, g: Maybe<&2, Nv.Sig>, +sg: Nm.Trie<Nv.Sig>, +e: {Nm.Trie.get(Nv.Sig, k, sg) == g : Maybe<&2, Nv.Sig>}) -> Out.calm(Nv.Ref.out(k, g), G.Sigs{any, sg}):
   match g:
     case Some{Nv.Sig.fun{+n}}:
-      ({==}, ({==}, ({==}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.fun{n}}, e) : G.Ok(Bool.or(any, Pl.Sig.is_fun(_))); G.or.r(any, True{}, {==}))))
+      ({==}, ({==}, ({==}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), g, e) : G.Ok(Bool.or(any, Pl.Sig.is_fun(_))); G.or.r(any, True{}, {==}))))
     case Some{Nv.Sig.run{}}:
-      run(Nil{}, Cd.Code.jump{k}, G.Sigs{any, sg}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Some{Nv.Sig.run{}}, e) : G.Ok(Bool.or(any, Pl.Sig.is_run(_))); G.or.r(any, True{}, {==}))
+      run(Nil{}, Cd.Code.jump{k}, G.Sigs{any, sg}, %Equal.sym(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), g, e) : G.Ok(Bool.or(any, Pl.Sig.is_run(_))); G.or.r(any, True{}, {==}))
     case None{}:
       run(Nil{}, Cd.Code.stuck{}, G.Sigs{any, sg}, {==})
 
@@ -366,11 +366,11 @@ def let.out(q: Bk.Quan, v: Nv.Out, f: Nv.Out, -sg: Sigs(), h: Out.calm(v, sg), g
     case Bk.Quan.Q1{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (i, _) = h
       (j, _) = g
-      let.live(Bk.Quan.Q1{}, sf, cf, sv, cv, sg, j, i)
+      let.live(q, sf, cf, sv, cv, sg, j, i)
     case Bk.Quan.Q2{} Nv.Out{+sv, +cv, _, _, _} Nv.Out{+sf, +cf, _, _, _}:
       (i, _) = h
       (j, _) = g
-      let.live(Bk.Quan.Q2{}, sf, cf, sv, cv, sg, j, i)
+      let.live(q, sf, cf, sv, cv, sg, j, i)
 
 def tup.of(v: Maybe<&2, Cd.Val>, +q: Bk.Quan, +sa: List<&2, Bool>, -ca: Cd.Code, -ra: Cd.Code, +sb: List<&2, Bool>, -cb: Cd.Code, -rb: Cd.Code, -sg: Sigs(), h: G.Calm(ca, sg), +i: G.Calm(ra, sg), j: G.Calm(cb, sg), l: G.Calm(rb, sg)) ->
   Out.calm(Nv.Tup.out.of(v, q, sa, ca, ra, sb, cb, rb), sg):

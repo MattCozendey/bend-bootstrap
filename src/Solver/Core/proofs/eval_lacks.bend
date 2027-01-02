@@ -172,7 +172,7 @@ def dep_way(t: U32) -> {E.Lacks.dep(S.Ref.kind(t)) == Mg.Dep(Mg.Knd(t)) : Nat}:
 def Imp(b: Bool, -P: Bool) -> Data:
   match b:
     case True{}:
-      {P == True{} : Bool}
+      {P == b : Bool}
     case False{}:
       {P == P : Bool}
 
@@ -215,7 +215,7 @@ def seq_imp(b: Bool, b1: Bool, P: Bool, -y: Bool, h1: Imp(b1, P), h: Imp(b, Bool
     case True{} True{}:
       K.and.i(P, y, h1, h)
     case True{} False{}:
-      K.ff({Bool.and(P, y) == True{} : Bool}, h)
+      K.ff({Bool.and(P, y) == b : Bool}, h)
     case False{} _:
       {==}
 
@@ -229,20 +229,20 @@ def and3(o: Bool, x: Bool, -y: Bool, h: {Bool.and(Bool.and(o, x), y) == True{} :
     case True{} True{}:
       h
     case True{} False{}:
-      K.ff({Bool.and(True{}, Bool.and(False{}, y)) == True{} : Bool}, h)
+      K.ff({Bool.and(o, Bool.and(x, y)) == o : Bool}, h)
     case False{} _:
-      K.ff({Bool.and(False{}, Bool.and(x, y)) == True{} : Bool}, h)
+      K.ff({Bool.and(o, Bool.and(x, y)) == True{} : Bool}, h)
 
 def and4(o: Bool, x: Bool, y: Bool, -z: Bool, h: {Bool.and(Bool.and(Bool.and(o, x), y), z) == True{} : Bool}) -> {Bool.and(o, Bool.and(x, Bool.and(y, z))) == True{} : Bool}:
   match o x y:
     case True{} True{} True{}:
       h
     case True{} True{} False{}:
-      K.ff({Bool.and(True{}, Bool.and(True{}, Bool.and(False{}, z))) == True{} : Bool}, h)
+      K.ff({Bool.and(o, Bool.and(o, Bool.and(y, z))) == o : Bool}, h)
     case True{} False{} _:
-      K.ff({Bool.and(True{}, Bool.and(False{}, Bool.and(y, z))) == True{} : Bool}, h)
+      K.ff({Bool.and(o, Bool.and(x, Bool.and(y, z))) == o : Bool}, h)
     case False{} _ _:
-      K.ff({Bool.and(False{}, Bool.and(x, Bool.and(y, z))) == True{} : Bool}, h)
+      K.ff({Bool.and(o, Bool.and(x, Bool.and(y, z))) == True{} : Bool}, h)
 
 def le0(i: Nat) -> {Nat.is_le(0n, i) == True{} : Bool}:
   match i:
@@ -293,9 +293,9 @@ def other_gone(n: Nat, +m: St.M, -P: Bool, +o: Bool, +i: Nat) -> Gone<m, P, E.La
 def seq_on(b1: Bool, -c: St.Ctx, -w: Mg.Rows, +m: St.M, p: Nat, rec: Rec(c, w, m, p), +P: Bool, h1: Imp(b1, P), +b: U32, +Y: Bk.Term, +pb: St.Is(c, w, b, Y), +j: Nat) -> Gone<m, Bool.and(P, Mg.Term.lacks(Y, j)), E.Lacks.go(p, E.Lacks.next(E.Lacked{St.st(m), b1}, b, j), j)>:
   match b1:
     case True{}:
-      seq_end(m, P, True{}, h1, Mg.Term.lacks(Y, j), E.Lacks.go(p, E.Lacks.look(St.st(m), b, j, True{}), j), rec(b, Y, pb, j, True{}))
+      seq_end(m, P, b1, h1, Mg.Term.lacks(Y, j), E.Lacks.go(p, E.Lacks.look(St.st(m), b, j, b1), j), rec(b, Y, pb, j, b1))
     case False{}:
-      other_gone(p, m, Bool.and(P, Mg.Term.lacks(Y, j)), False{}, j)
+      other_gone(p, m, Bool.and(P, Mg.Term.lacks(Y, j)), b1, j)
 
 # the part b after the parts that gave r
 def seq(-c: St.Ctx, -w: Mg.Rows, +m: St.M, p: Nat, rec: Rec(c, w, m, p), +P: Bool, -r: E.Lacked, g: Gone<m, P, r>, +b: U32, +Y: Bk.Term, +pb: St.Is(c, w, b, Y), +j: Nat) -> Gone<m, Bool.and(P, Mg.Term.lacks(Y, j)), E.Lacks.go(p, E.Lacks.next(r, b, j), j)>:

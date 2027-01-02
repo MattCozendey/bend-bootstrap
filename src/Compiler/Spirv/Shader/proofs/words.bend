@@ -81,7 +81,7 @@ def len(ins: List<&2, Sh.Ins>, +ws: Words()) -> {List.length(&2, U32, Sh.Ins.wor
 def Next(ws: Words()) -> Maybe<&2, Raws()>:
   match ws:
     case Nil{}:
-      Some{Nil{}}
+      Some{ws}
     case Con{+w, rest}:
       Bool.pick(Maybe<&2, Raws()>, U32.is_eq(De.U32.shr16(w), 0), None{}, De.Raws.go(rest, U32.to_nat(U32.sub(De.U32.shr16(w), 1)), U32.and(w, 65535), Nil{}))
 
@@ -119,7 +119,7 @@ def added(o: Maybe<&2, Sx.Opc>, +xs: Words(), +rs: Raws(), h: {Maybe.is_some(&2,
   {De.Raw.con(o, K.rev(U32, xs, Nil{}), Some{rs}) == Some{Raw.add(o, xs, rs)} : Maybe<&2, Raws()>}:
   match o:
     case None{}:
-      K.ff({None{} == Some{rs} : Maybe<&2, Raws()>}, h)
+      K.ff({o == Some{rs} : Maybe<&2, Raws()>}, h)
     case Some{+x}:
       Equal.cong(Words(), Maybe<&2, Raws()>, ys => Some{Con{De.Raw{x, ys}, rs}}, K.rev(U32, K.rev(U32, xs, Nil{}), Nil{}), xs,
         Equal.trans(Words(), K.rev(U32, K.rev(U32, xs, Nil{}), Nil{}), K.app(U32, xs, Nil{}), xs, K.rev.rev(U32, xs, Nil{}, Nil{}), K.app.nil(U32, xs)))
@@ -127,7 +127,7 @@ def added(o: Maybe<&2, Sx.Opc>, +xs: Words(), +rs: Raws(), h: {Maybe.is_some(&2,
 def not.true(b: Bool, h: {Bool.not(b) == True{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.sym(Bool, False{}, True{}, h)
+      Equal.sym(Bool, False{}, b, h)
     case False{}:
       {==}
 

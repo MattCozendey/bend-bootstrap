@@ -201,7 +201,7 @@ def Term.tag(t: T.Term) -> X.Bytes:
 def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
   match a:
     case True{}:
-      True{}
+      a
     case False{}:
       b(Unit{})
 
@@ -294,7 +294,7 @@ def Ups.grew(us: List<&2, Up>, +c: Up) -> Bool:
       False{}
     case Con{Up{r, x, z}, us} Up{+s, +y, +w}:
       Bool.or_else(X.Bool.and_then(Bool.and(U32.is_eq(r, s), U32.is_le(z, w)), u => Embeds.go(H.Fuel, Ej.pair{x, y})),
-        u => Ups.grew(us, Up{s, y, w}))
+        u => Ups.grew(us, c))
 
 def Fin.get(m: S.Em, k: U32) -> Maybe<&2, Bool>:
   match m:

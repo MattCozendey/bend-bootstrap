@@ -78,7 +78,7 @@ def tpl.to(t: Dr.Tpl, -f: Nt.Fn, -c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo
 def drive.of(s: Maybe<&2, Dr.St>, +cx: Dr.Ctx, +t: Dr.Tpl, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, f: W.World.fits(Dr.World.plain(w, None{}), t, lo)) -> J.Driven.good(Dr.Tpl.drive.of(s, cx, t, w, h), cx, t, lo, Dr.World.plain(w, None{})):
   match s:
     case Some{+s0}:
-      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(Some{s0}, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : J.Driven.good(_, cx, t, lo, Dr.World.plain(w, None{}))
+      %Equal.sym(Dr.Driven, Dr.Tpl.drive.of(s, cx, t, w, h), Dr.Drive.run(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h), Fr.drive.of(s0, cx, t, w, h)) : J.Driven.good(_, cx, t, lo, Dr.World.plain(w, None{}))
       J.run.go(Dr.Drive.depth(Dr.World.left(w)), cx, t, Dr.World.next(cx, s0, Dr.World.plain(w, None{})), h, lo, Dr.World.plain(w, None{}),
         U.next.of(Dr.World.plain(w, None{}), cx, s0, t, lo, Dr.World.plain(w, None{}), f, G.grows.refl(Dr.World.plain(w, None{}))))
     case None{}:
@@ -111,8 +111,8 @@ def all.to(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, +bs0: List<&2, Fl.Bloc
       (made.to(b, u, t, cx, lo, w, d, a), all.to(bs2, td2, bs0, cx, lo, w, d, r, h))
     case Nil{} Con{_, _}:
       Empty.absurd(Blocks.to(bs0, cx, W.World.todos(w)), m)
-    case Con{+b, +bs2} Nil{}:
-      Empty.absurd(Blocks.to(List.append(&2, Fl.Block, Con{b, bs2}, bs0), cx, W.World.todos(w)), m)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Blocks.to(List.append(&2, Fl.Block, bs, bs0), cx, W.World.todos(w)), m)
 
 # Names
 # -----
@@ -160,8 +160,8 @@ def made.down(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, +bs0: List<&2, Fl.B
       (made.at(b, v, t, o, d, ns, lo, w, a), made.down(bs2, td2, bs0, o, d, ns, lo, w, v, r, K.and.r(Nat.is_eq(n, 1n+v), W.Todos.go_down(td2, v, lo), g), h))
     case Nil{} Con{_, _}:
       Empty.absurd(L.Down(bs0, o, n), m)
-    case Con{+b, +bs2} Nil{}:
-      Empty.absurd(L.Down(List.append(&2, Fl.Block, Con{b, bs2}, bs0), o, n), m)
+    case Con{_, _} Nil{}:
+      Empty.absurd(L.Down(List.append(&2, Fl.Block, bs, bs0), o, n), m)
 
 # The block of a template
 # -----------------------
@@ -193,7 +193,7 @@ def there.if(hit: Bool, +b: Fl.Block, +rest: List<&2, Fl.Block>, +v: Nat, +t1: D
       %K.some.inj(Dr.Tpl, t1, t, e) : Tpl.there(Con{b, rest}, o, v, _)
       there.one(b, v, t1, rest, o, d, ns, lo, w, m)
     case False{}:
-      there.next(b, rest, o, u, t, Equal.trans(Bool, Fl.Block.is_at(b, Nt.Home.fn(o, u)), Nt.Fn.is_eq(Nt.Home.fn(o, v), Nt.Home.fn(o, u)), False{}, P.at.name(b, Nt.Home.fn(o, v), Nt.Home.fn(o, u), made.at(b, v, t1, o, d, ns, lo, w, m)), L.home.other(o, v, u, q)), k(e))
+      there.next(b, rest, o, u, t, Equal.trans(Bool, Fl.Block.is_at(b, Nt.Home.fn(o, u)), Nt.Fn.is_eq(Nt.Home.fn(o, v), Nt.Home.fn(o, u)), hit, P.at.name(b, Nt.Home.fn(o, v), Nt.Home.fn(o, u), made.at(b, v, t1, o, d, ns, lo, w, m)), L.home.other(o, v, u, q)), k(e))
 
 def there.go(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, +bs0: List<&2, Fl.Block>, +o: Nt.Home, -d: Cd.Def, -ns: Dr.Infos, -lo: Nat, -w: Dr.World, +u: Nat, +t: Dr.Tpl, m: W.Blocks.made(bs, td, Dr.Ctx{o, d, ns}, lo, w), e: {W.Todos.find(td, u) == Some{t} : Maybe<&2, Dr.Tpl>}) ->
   Tpl.there(List.append(&2, Fl.Block, bs, bs0), o, u, t):
@@ -203,10 +203,10 @@ def there.go(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, +bs0: List<&2, Fl.Bl
     case Con{+b, +bs2} Con{Dr.Todo{+v, +t1}, +td2}:
       (a, r) = m
       there.if(Nat.is_eq(v, u), b, List.append(&2, Fl.Block, bs2, bs0), v, t1, td2, o, d, ns, lo, w, u, t, {==}, a, e, z => there.go(bs2, td2, bs0, o, d, ns, lo, w, u, t, r, z))
-    case Nil{} Con{+x, +td2}:
+    case Nil{} Con{_, _}:
       Empty.absurd(Tpl.there(bs0, o, u, t), m)
-    case Con{+b, +bs2} Nil{}:
-      Empty.absurd(Tpl.there(List.append(&2, Fl.Block, Con{b, bs2}, bs0), o, u, t), m)
+    case Con{_, _} Nil{}:
+      Empty.absurd(Tpl.there(List.append(&2, Fl.Block, bs, bs0), o, u, t), m)
 
 # Where the jumps go
 # ------------------
@@ -224,11 +224,11 @@ def tpl.takes(t: Dr.Tpl, -f: Nt.Fn, -c: Fl.Code, +as: List<&2, Fl.Atom>, h: R.Tr
   match t:
     case Dr.Tpl{Fl.Way.run{}, _, +t2, _}:
       eq.sym(List.length(&2, Fl.Atom, as), Dr.Tab.vals(t2), h)
-    case Dr.Tpl{Fl.Way.fun{_}, _, +t2, _}:
+    case Dr.Tpl{Fl.Way.fun{_}, _, _, _}:
       K.ff(R.True(False{}), h)
-    case Dr.Tpl{Fl.Way.exp{}, _, +t2, _}:
+    case Dr.Tpl{Fl.Way.exp{}, _, _, _}:
       K.ff(R.True(False{}), h)
-    case Dr.Tpl{Fl.Way.frame{}, _, +t2, _}:
+    case Dr.Tpl{Fl.Way.frame{}, _, _, _}:
       K.ff(R.True(False{}), h)
 
 def there.takes(-bs: List<&2, Fl.Block>, -o: Nt.Home, -u: Nat, +t: Dr.Tpl, +as: List<&2, Fl.Atom>, h: R.True(Dr.Tpl.takes(t, as)), g: Tpl.there(bs, o, u, t)) -> R.True(Fs.Block.takes(Fl.Block.find(bs, Nt.Home.fn(o, u)), List.length(&2, Fl.Atom, as))):
@@ -256,7 +256,7 @@ def own.lands(-f: Nt.Fn, +as: List<&2, Fl.Atom>, +bs: List<&2, Fl.Block>, +td: L
 
 def info.takes(i: Maybe<&2, Fc.Info>, +as: List<&2, Fl.Atom>, h: R.True(Dr.Info.takes(i, as))) -> R.True(Pl.Info.takes(i, List.length(&2, Fl.Atom, as))):
   match i:
-    case Some{Fc.Info{+ds, _, _, _, +il}}:
+    case Some{Fc.Info{+ds, _, _, _, _}}:
       eq.sym(List.length(&2, Fl.Atom, as), List.length(&2, Bool, ds), h)
     case None{}:
       h
@@ -374,7 +374,7 @@ def news.vals(r: Nat, t: Dr.Tab, +so: Dr.Sort, +up: Maybe<&2, Nat>) -> {Dr.Tab.v
     case 0n _:
       {==}
     case 1n+(+p) Dr.Tab{+es, +m, +n}:
-      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.news(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up)), Nat.add(p, 1n+n), 1n+Nat.add(p, n), news.vals(p, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, so, up), so, up), Kt.add_succ(p, n))
+      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.news(p, Dr.Tab.new(t, Dr.Node.any{}, so, up), so, up)), Nat.add(p, 1n+n), 1n+Nat.add(p, n), news.vals(p, Dr.Tab.new(t, Dr.Node.any{}, so, up), so, up), Kt.add_succ(p, n))
 
 def does.to(c: Fc.Does, +n: Nat, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>) -> J.Code.to(Dr.Does.code(c, n), cx, td):
   match c:
@@ -452,8 +452,8 @@ def kinds.vals(ks: Dr.Kinds(), t: Dr.Tab) -> {Dr.Tab.vals(Dr.Tab.kinds(ks, t)) =
     case Nil{} _:
       {==}
     case Con{+k, +rest} Dr.Tab{+es, +m, +n}:
-      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.kinds(rest, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, Dr.Kind.sort(k), None{}))), Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), 1n+n), 1n+Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), n),
-        kinds.vals(rest, Dr.Tab.new(Dr.Tab{es, m, n}, Dr.Node.any{}, Dr.Kind.sort(k), None{})), Kt.add_succ(List.length(&2, Maybe<&2, Nt.Num>, rest), n))
+      Equal.trans(Nat, Dr.Tab.vals(Dr.Tab.kinds(rest, Dr.Tab.new(t, Dr.Node.any{}, Dr.Kind.sort(k), None{}))), Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), 1n+n), 1n+Nat.add(List.length(&2, Maybe<&2, Nt.Num>, rest), n),
+        kinds.vals(rest, Dr.Tab.new(t, Dr.Node.any{}, Dr.Kind.sort(k), None{})), Kt.add_succ(List.length(&2, Maybe<&2, Nt.Num>, rest), n))
 
 def kinds.to(ks: Dr.Kinds(), +i: Nat, +no: Fl.Code, -c: Fl.Code, -cx: Dr.Ctx, -td: List<&2, Dr.Todo>, +a: J.Code.to(no, cx, td), b: J.Code.to(c, cx, td)) -> J.Code.to(Dr.Kinds.code(ks, i, no, c), cx, td):
   match ks:
@@ -625,7 +625,7 @@ def rounds.good(n: Nat, r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, +o: Nt.
     case 1n+(+p) Dr.Blocks{Some{+bs0}, +w0, +h0}:
       match a:
         case (f, (h, j)):
-          opt.good(Dr.Rounds.run(1n+p, Dr.Ctx{o, d, Dr.Infos{A.Known.infos(ow, js, ds), lp}}, lo, Dr.Blocks{Some{bs0}, w0, h0}), flat, o, d, ow, lp, js, ds, i, lo, t0, w0, bs0, O.rounds.all(1n+p, Dr.Ctx{o, d, Dr.Infos{A.Known.infos(ow, js, ds), lp}}, lo, bs0, w0, h0, t0, f), h, j, k)
+          opt.good(Dr.Rounds.run(1n+p, Dr.Ctx{o, d, Dr.Infos{A.Known.infos(ow, js, ds), lp}}, lo, r), flat, o, d, ow, lp, js, ds, i, lo, t0, w0, bs0, O.rounds.all(1n+p, Dr.Ctx{o, d, Dr.Infos{A.Known.infos(ow, js, ds), lp}}, lo, bs0, w0, h0, t0, f), h, j, k)
 
 # Sizes
 # -----
@@ -696,8 +696,8 @@ def made.none(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, +o: Nt.Home, -d: Cd
         made.none(bs2, td2, o, d, ns, lo, w, v, u, r, K.and.r(Nat.is_eq(n, 1n+v), W.Todos.go_down(td2, v, lo), g), l))
     case Nil{} Con{_, _}:
       {==}
-    case Con{+b, +bs2} Nil{}:
-      Empty.absurd({Fl.Block.find(Con{b, bs2}, Nt.Home.fn(o, u)) == None{} : Maybe<&2, Fl.Block>}, m)
+    case Con{_, _} Nil{}:
+      Empty.absurd({Fl.Block.find(bs, Nt.Home.fn(o, u)) == None{} : Maybe<&2, Fl.Block>}, m)
 
 # the block f of the object cs takes n values from a jump
 def Takes(-cs: List<&2, Fl.Block>, -f: Nt.Fn, -n: Nat) -> Data:
@@ -742,8 +742,8 @@ def rounds.entry(m: Nat, r: Dr.Blocks, -flat: Unit -> List<&2, Fl.Block>, +o: Nt
       k
     case 1n+(+p) Dr.Blocks{Some{+bs0}, +w0, +h0}:
       match a:
-        case (f, (h, j)):
-          opt.entry(Dr.Rounds.run(1n+p, Dr.Ctx{o, d, ns}, 1n, Dr.Blocks{Some{bs0}, w0, h0}), flat, o, d, ns, t0, w0, bs0, O.rounds.all(1n+p, Dr.Ctx{o, d, ns}, 1n, bs0, w0, h0, t0, f), h, n, e, k)
+        case (f, (h, _)):
+          opt.entry(Dr.Rounds.run(1n+p, Dr.Ctx{o, d, ns}, 1n, r), flat, o, d, ns, t0, w0, bs0, O.rounds.all(1n+p, Dr.Ctx{o, d, ns}, 1n, bs0, w0, h0, t0, f), h, n, e, k)
 
 # The calls of a def
 # ------------------
@@ -799,7 +799,7 @@ def calls.entry(+or: Dr.Oracle, +z: Nat, +i: Fc.Info, +d: Cd.Def, ns: Dr.Infos, 
   Takes(Bp.Opt.blocks(Dr.Blocks.opt(Dr.Def.calls(d, i, Dr.Ctx{Dr.Def.home(d), d, ns}, or, z), flat)), Nt.Home.fn(Dr.Def.home(d), 0n), List.length(&2, Bool, Dr.Info.ds(i))):
   match ns:
     case Dr.Infos{+t, +l}:
-      +ks = Dr.Loop.find(d, i, Dr.Ctx{Dr.Def.home(d), d, Dr.Infos{t, l}})
+      +ks = Dr.Loop.find(d, i, Dr.Ctx{Dr.Def.home(d), d, ns})
       entry.if(Dr.Loop.fits(ks, Dr.Info.ds(i)), ks, or, z, i, d, t, l, flat, {==}, k)
 
 def call.good(n: Nat, +i: Fc.Info, +d: Cd.Def, +js: List<&2, List<&2, Word(8n)>>, +ds: List<&2, Bk.Def>, +l: Dr.Loop, +e: {D.Info.of(ds, Cd.Def.name(d)) == Some{i} : Maybe<&2, Fc.Info>}, k: Object.good(Fa.Def.call(Dr.Infos.defs(Call.infos(d, i, js, ds, l)), Dr.Info.ds(i), d), Dr.Def.home(d), ds)) ->
@@ -836,7 +836,7 @@ def own.takes(-cx: Dr.Ctx, -k: List<&2, Word(8n)>, i: Fc.Info, +as: List<&2, Fl.
   R.True(Dr.Info.takes(Dr.Ctx.info(cx, k), as)):
   match i:
     case Fc.Info{+ds, +a, +b, +c, +il}:
-      %Equal.sym(Maybe<&2, Fc.Info>, Dr.Ctx.info(cx, k), Some{Fc.Info{ds, a, b, c, il}}, e) : R.True(Dr.Info.takes(_, as))
+      %Equal.sym(Maybe<&2, Fc.Info>, Dr.Ctx.info(cx, k), Some{i}, e) : R.True(Dr.Info.takes(_, as))
       %Equal.trans(Nat, List.length(&2, Fl.Atom, as), lo, List.length(&2, Bool, ds), h, Equal.sym(Nat, List.length(&2, Bool, ds), lo, g)) : R.True(Nat.is_eq(List.length(&2, Fl.Atom, as), _))
       Nu.nat.same(List.length(&2, Fl.Atom, as))
 

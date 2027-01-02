@@ -58,8 +58,8 @@ def bytes_build_is(o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.
   {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build(n, p) : List<&2, Word(8n)>}:
   match o:
     case Bd.Own{}:
-      Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(Bd.Own{}), n, ds), Bui.Bytes.build.of(Bd.Own{}, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)), Bui.Bytes.build(n, p),
-        build_of_read(Bd.Own{}, n, p, ds, read, few), Wb.form.build(n, p))
+      Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(o), n, ds), Bui.Bytes.build.of(o, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)), Bui.Bytes.build(n, p),
+        build_of_read(o, n, p, ds, read, few), Wb.form.build(n, p))
 
 def bytes_module_right(+n: Nat, +p: List<&2, Word(8n)>) -> Sp.Module.Right(Bui.Bytes.build(n, p), p):
   (+f => +i => +rs => +eng => +tr => h => L.no_wrong_trace(n, f, p, i, rs, eng, tr, h),

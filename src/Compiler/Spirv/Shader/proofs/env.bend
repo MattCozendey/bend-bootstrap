@@ -48,7 +48,7 @@ def const.ks(ks: List<&2, U32>, +id: U32, +x: U32, +f: F.Fix, +vals: F.Vals(), h
 
 def const.id(ids: Sh.Ids, x: U32) -> {Sh.Ks.id(F.Ids.ks(ids), x, 18) == Sh.Ids.const(ids, x) : U32}:
   match ids:
-    case Sh.Ids{ks, v}:
+    case Sh.Ids{_, _}:
       {==}
 
 def Const.ok(+f: F.Fix, x: U32) -> Bool:
@@ -161,7 +161,7 @@ def pick.is(-A: Data, +b: Bool, +x: A, +y: A, h: {Bool.pick(Maybe<&2, A>, b, Som
     case True{}:
       ({==}, T.some.inj(A, x, y, h))
     case False{}:
-      T.none.some(K.P2(Yes(False{}), {x == y : A}), A, y, h)
+      T.none.some(K.P2(Yes(b), {x == y : A}), A, y, h)
 
 def there(+a: U32, +bs: Mm.Buffers, +b: U32, +i: U32, +d: Mm.Buffer, e: {Mm.Buffers.at(bs, b) == Some{d} : Maybe<&2, Mm.Buffer>}, o: Yes(Al.Buffer.own(a, d)),
   +h: Yes(Me.Has(Mm.Buffer.settle(d), i))) -> There(a, bs, b, i, d):

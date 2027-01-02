@@ -37,8 +37,8 @@ def of(x: U32, h: Fits(x)) -> Sigma<&2, &2, Word(24n), a => {x == Of(a) : U32}>:
       +b = Sd.Word.high(24n, 8n, w)
       +e = {Equal.sym(Word(32n), W.cat(24n, 8n, a, b), w, W.cat.eta(24n, 8n, w)) : {w == W.cat(24n, 8n, a, b) : Word(32n)}}
       (a, (%Tg.above(24n, 7n, a, b, (%e : {Cmp.is_lt(Word.cmp(32n, _, W.cat(24n, 8n, Word.zero(24n), L.one(8n)))) == True{} : Bool}; h : {Cmp.is_lt(Word.cmp(32n, W.cat(24n, 8n, a, b), W.cat(24n, 8n, Word.zero(24n), L.one(8n)))) == True{} : Bool})) :
-          {U32{w} == U32{W.cat(24n, 8n, a, _)} : U32};
-        Equal.cong(Word(32n), U32, v => U32{v}, w, W.cat(24n, 8n, a, b), e) : {U32{w} == Of(a) : U32}))
+          {x == U32{W.cat(24n, 8n, a, _)} : U32};
+        Equal.cong(Word(32n), U32, v => U32{v}, w, W.cat(24n, 8n, a, b), e) : {x == Of(a) : U32}))
 
 def bits(+a: Word(24n)) -> {U32.or(16777216, Of(a)) == High(a) : U32}:
   Equal.cong(Word(32n), U32, x => U32{x}, Word.or(32n, W.cat(24n, 8n, Word.zero(24n), Top()), W.cat(24n, 8n, a, Word.zero(8n))), W.cat(24n, 8n, a, Top()),
@@ -64,7 +64,7 @@ def arr.few(+a: Word(24n)) -> Tg.Few(High(a)):
 def ge.le(a: Cmp, h: {Cmp.is_ge(a) == True{} : Bool}) -> {Cmp.is_lt(a) == False{} : Bool}:
   match a:
     case LT{}:
-      K.ff({Cmp.is_lt(LT{}) == False{} : Bool}, h)
+      K.ff({Cmp.is_lt(a) == False{} : Bool}, h)
     case EQ{}:
       {==}
     case GT{}:
@@ -109,7 +109,7 @@ def Has(k: U32) -> Bool:
 
 def shr(a: Word(24n), b: Word(8n)) -> {U32.shrn(U32{W.cat(24n, 8n, a, b)}, 24n) == U32{W.cat(8n, 24n, b, Word.zero(24n))} : U32}:
   match a b:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WNil{}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WNil{}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}:
       {==}
 
 def has(+s: Nat, +k: Nat, h: {Nt.Flat.fits(s, k) == True{} : Bool}) -> {Has(Em.Flat.kind(s, k)) == True{} : Bool}:
@@ -128,7 +128,7 @@ def has.no.of(c: Bool, +a: Word(24n), +b: Word(8n), +h: {U32.is_lt(U32{W.cat(24n
     case True{}:
       +g = {Equal.trans(Word(8n), b, Sd.Word.low(8n, 24n, W.cat(8n, 24n, b, Word.zero(24n))), Top(), Equal.sym(Word(8n), Sd.Word.low(8n, 24n, W.cat(8n, 24n, b, Word.zero(24n))), b, W.low.cat(8n, 24n, b, Word.zero(24n))),
         Equal.cong(U32, Word(8n), x => bits.low(x), U32{W.cat(8n, 24n, b, Word.zero(24n))}, 1, Q.eq.of(U32{W.cat(8n, 24n, b, Word.zero(24n))}, 1, e))) : {b == Top() : Word(8n)}}
-      Equal.trans(Bool, True{}, U32.is_lt(High(a), 16777216), False{}, (%g : {True{} == U32.is_lt(U32{W.cat(24n, 8n, a, _)}, 16777216) : Bool}; Equal.sym(Bool, U32.is_lt(U32{W.cat(24n, 8n, a, b)}, 16777216), True{}, h)), arr.high(a))
+      Equal.trans(Bool, c, U32.is_lt(High(a), 16777216), False{}, (%g : {c == U32.is_lt(U32{W.cat(24n, 8n, a, _)}, 16777216) : Bool}; Equal.sym(Bool, U32.is_lt(U32{W.cat(24n, 8n, a, b)}, 16777216), c, h)), arr.high(a))
 
 # a kind below that of every array is not one
 def has.no(x: U32, h: {U32.is_lt(x, 16777216) == True{} : Bool}) -> {Has(x) == False{} : Bool}:

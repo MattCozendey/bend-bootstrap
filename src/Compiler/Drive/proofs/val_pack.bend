@@ -62,10 +62,10 @@ def unbit.of(t: Bool, f: Bool, +h: List<&2, Word(8n)>, +c: Bool, i: @e: R.True(t
   e: {Pg.Program.unbit.if(t, f) == Some{c} : Maybe<&2, Bool>}) -> {h == Nt.Name.bool(c) : List<&2, Word(8n)>}:
   match t f:
     case True{} _:
-      %K.some.inj(Bool, True{}, c, e) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}
+      %K.some.inj(Bool, t, c, e) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}
       i({==})
     case False{} True{}:
-      %K.some.inj(Bool, False{}, c, e) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}
+      %K.some.inj(Bool, t, c, e) : {h == Nt.Name.bool(_) : List<&2, Word(8n)>}
       j({==})
     case False{} False{}:
       K.none.some(Bool, {h == Nt.Name.bool(c) : List<&2, Word(8n)>}, c, e)
@@ -183,7 +183,7 @@ def u32.has(n: Nat, w: Word(n), +k: List<&2, Word(8n)>, e: {k == Nt.Name.u32() :
 def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) -> Has(Fl.Val.pack.of(s, k, vs), k, vs):
   match s vs:
     case Nt.Special.zero{} Fl.Val.nil{}:
-      %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.zero(), e) : Has(Fl.Val.nat{0n}, _, Fl.Val.nil{})
+      %Equal.sym(List<&2, Word(8n)>, k, Nt.Name.zero(), e) : Has(Fl.Val.nat{0n}, _, vs)
       {==}
     case Nt.Special.zero{} Fl.Val.lab{_}:
       {==}
@@ -284,7 +284,7 @@ def pack.has(s: Nt.Special, vs: Fl.Val, +k: List<&2, Word(8n)>, e: Named(s, k)) 
     case Nt.Special.succ{} Fl.Val.nil{}:
       {==}
     case Nt.Special.wnil{} Fl.Val.nil{}:
-      %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), e) : Has(Fl.Val.word{0n, WNil{}}, _, Fl.Val.nil{})
+      %Equal.sym(List<&2, Word(8n)>, k, Pg.Program.name.wnil(), e) : Has(Fl.Val.word{0n, WNil{}}, _, vs)
       {==}
     case Nt.Special.wnil{} Fl.Val.lab{_}:
       {==}

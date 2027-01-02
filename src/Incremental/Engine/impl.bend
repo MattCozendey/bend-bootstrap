@@ -34,7 +34,7 @@ import ../../Compiler/Wasm/Build/impl.bend as Bui
 def Bool.same(a: Bool, b: Bool) -> Bool:
   match a b:
     case True{} True{}:
-      True{}
+      a
     case False{} False{}:
       True{}
     case _ _:
@@ -124,7 +124,7 @@ def Picked.others.if(has: Bool, k: List<&2, Word(8n)>, js: List<&2, List<&2, Wor
 def Picked.others(js: List<&2, List<&2, Word(8n)>>, +s: Picked) -> List<&2, List<&2, Word(8n)>>:
   match js:
     case Nil{}:
-      Nil{}
+      js
     case Con{+k, rest}:
       Picked.others.if(Picked.has(s, k), k, Picked.others(rest, s))
 
@@ -157,8 +157,8 @@ def Users.list(ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, List<&2, List<&2, 
   match ks:
     case Nil{}:
       None{}
-    case Con{k, rest}:
-      Some{Con{k, rest}}
+    case Con{_, _}:
+      Some{ks}
 
 def Users.set(+j: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n)>>, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Nm.Trie<List<&2, List<&2, Word(8n)>>>:
   Nm.Trie.set(List<&2, List<&2, Word(8n)>>, j, Users.list(ks), us)
@@ -181,7 +181,7 @@ def Names.without.if(same: Bool, j: List<&2, Word(8n)>, ks: List<&2, List<&2, Wo
 def Names.without(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+j, rest}:
       Names.without.if(Sd.Name.is_eq(j, k), j, Names.without(rest, k))
 
@@ -360,7 +360,7 @@ def Entry.out(e: Maybe<&2, Entry>, s: Nt.Side) -> Maybe<&2, Bui.Out>:
     case Some{Entry{_, _, _, t}} Nt.Side.tree{}:
       t
     case None{} _:
-      None{}
+      e
 
 # the entry of a def that uses the names ks and has no object
 def Entry.empty(ks: List<&2, List<&2, Word(8n)>>) -> Entry:
@@ -380,8 +380,8 @@ def Entry.bare(ks: List<&2, List<&2, Word(8n)>>) -> Maybe<&2, Entry>:
   match ks:
     case Nil{}:
       None{}
-    case Con{k, rest}:
-      Some{Entry.empty(Con{k, rest})}
+    case Con{_, _}:
+      Some{Entry.empty(ks)}
 
 def Picked.of(ks: List<&2, List<&2, Word(8n)>>) -> Picked:
   Picked.adds(ks, Picked.empty())
@@ -476,7 +476,7 @@ def Iface.of(d: Maybe<&2, Bk.Def>, fd: Bool, sg: Nm.Trie<Nv.Sig>, ds: Nm.Trie<Bk
     case Some{d0}:
       Some{Bd.Def.iface(fd, sg, ds, d0)}
     case None{}:
-      None{}
+      d
 
 # same: whether our solver's answer is what it was, since the body of a small def depends on it
 def Ifaces.step(+k: List<&2, Word(8n)>, +i: Maybe<&2, Bd.Iface>, +d: Maybe<&2, Bk.Def>, +e: Maybe<&2, Bk.Def>, +ss: Picked, same: Bool, +r: Ifaces) -> Ifaces:
@@ -631,10 +631,10 @@ def Need.ask(k: U32, x: Sh.Shelf, js: List<&2, List<&2, Word(8n)>>, need: Fx.Nee
 # done with the answer a, and when it is no, what comes next
 def Ask.then(a: Ask, done: List<&2, Ask>, next: List<&2, Ask> -> List<&2, Ask>) -> List<&2, Ask>:
   match a:
-    case Ask{js, ds, True{}}:
-      Con{Ask{js, ds, True{}}, done}
-    case Ask{js, ds, False{}}:
-      next(Con{Ask{js, ds, False{}}, done})
+    case Ask{_, _, True{}}:
+      Con{a, done}
+    case Ask{js, _, False{}}:
+      next(Con{a, done})
 
 # done with the answers for the small books ws of the group js, the last one first
 def Widths.ask(ws: List<&2, Fx.Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Fx.Links, +xs: List<&2, Ask>, done: List<&2, Ask>) -> List<&2, Ask>:
@@ -667,7 +667,7 @@ def Names.first(js: List<&2, List<&2, Word(8n)>>) -> List<&2, Word(8n)>:
     case Con{k, _}:
       k
     case Nil{}:
-      Nil{}
+      js
 
 # whether the solver found all that it was asked, and what to keep
 type Told is Data:
@@ -678,7 +678,7 @@ def Told.then(ok: Bool, +t: Nm.Trie<List<&2, Ask>>, next: Nm.Trie<List<&2, Ask>>
     case True{}:
       next(t)
     case False{}:
-      Told{False{}, t}
+      Told{ok, t}
 
 def Groups.ask(gs: List<&2, Fx.Group>, +k: U32, +x: Sh.Shelf, +ls: Fx.Links, +t: Nm.Trie<List<&2, Ask>>) -> Told:
   match gs:
@@ -821,7 +821,7 @@ def Names.hit.if(hit: Bool, k: List<&2, Word(8n)>, ks: List<&2, List<&2, Word(8n
 def Names.hit(ks: List<&2, List<&2, Word(8n)>>, +cs: Picked, +es: Nm.Trie<Entry>) -> List<&2, List<&2, Word(8n)>>:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+k, rest}:
       Names.hit.if(Entry.hit(Nm.Trie.get(Entry, k, es), cs), k, Names.hit(rest, cs, es))
 
@@ -912,7 +912,7 @@ def Types.edit(es: List<&2, Inc.DefDelta>, +ts: Nm.Trie<Bk.Def>) -> Nm.Trie<Bk.D
 def Edits.names(es: List<&2, Inc.DefDelta>) -> List<&2, List<&2, Word(8n)>>:
   match es:
     case Nil{}:
-      Nil{}
+      es
     case Con{Inc.DefDelta.upsert{d}, rest}:
       Con{Bd.Def.name(d), Edits.names(rest)}
     case Con{Inc.DefDelta.remove{k}, rest}:
@@ -923,7 +923,7 @@ def Sig.of(d: Maybe<&2, Bk.Def>) -> Maybe<&2, Nv.Sig>:
     case Some{d0}:
       Bd.Def.sig(d0)
     case None{}:
-      None{}
+      d
 
 # sg, with the signatures of the names js in ds
 def Sigs.redo(js: List<&2, List<&2, Word(8n)>>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> Nm.Trie<Nv.Sig>:
@@ -1039,14 +1039,14 @@ def Engine.keep(+o: Bui.Out, s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) ->
 def Engine.make(o: Maybe<&2, Bui.Out>, s: Nt.Side, k: List<&2, Word(8n)>, st: Engine) -> Bui.Got<Engine>:
   match o:
     case Some{+o0}:
-      Bui.Got{Some{o0}, Engine.keep(o0, s, k, st)}
+      Bui.Got{o, Engine.keep(o0, s, k, st)}
     case None{}:
-      Bui.Got{None{}, st}
+      Bui.Got{o, st}
 
 def Engine.look(o: Maybe<&2, Bui.Out>, +s: Nt.Side, +k: List<&2, Word(8n)>, +st: Engine) -> Bui.Got<Engine>:
   match o:
-    case Some{o0}:
-      Bui.Got{Some{o0}, st}
+    case Some{_}:
+      Bui.Got{o, st}
     case None{}:
       Engine.make(Bui.Known.made(Nm.Trie.get(Bk.Def, k, Engine.defs(st)), Engine.known(st), s), s, k, st)
 
@@ -1177,12 +1177,12 @@ def Doubt.add(new: Bool, +h: Nt.Home, m: Maybe<&2, Bui.Seen>, ls: List<&2, Nt.Ho
 # d with the homes below the first 2^n of its links, or fewer when none is left
 def Doubt.go(n: Nat, +hs: Lk.Homes<Bui.Seen>, d: Doubt) -> Doubt:
   match n d:
-    case _ Doubt{Nil{}, qs, ds}:
-      Doubt{Nil{}, qs, ds}
+    case _ Doubt{Nil{}, _, _}:
+      d
     case 0n Doubt{Con{+h, ls}, +qs, ds}:
       Doubt.add(Bool.not(Bui.Homes.has(Unit, h, qs)), h, Lk.Homes.get(Bui.Seen, h, hs), ls, qs, ds, hs)
-    case 1n++p Doubt{Con{h, ls}, qs, ds}:
-      Doubt.go(p, hs, Doubt.go(p, hs, Doubt{Con{h, ls}, qs, ds}))
+    case 1n++p Doubt{Con{_, _}, _, _}:
+      Doubt.go(p, hs, Doubt.go(p, hs, d))
 
 def Seen.names(m: Maybe<&2, Bui.Seen>, h: Nt.Home) -> Bool:
   match m:
@@ -1243,24 +1243,24 @@ def Hold.if(doubt: Bool, +h: Nt.Home, p: Maybe<&2, Nt.Home>, js: List<&2, Bd.Wan
 # doubt that it names
 def Hold.go(n: Nat, r: Hold) -> Hold:
   match n r:
-    case _ Hold{Nil{}, hs, k, qs, ts}:
-      Hold{Nil{}, hs, k, qs, ts}
+    case _ Hold{Nil{}, _, _, _, _}:
+      r
     case 0n Hold{Con{Bd.Want{+h, p}, js}, hs, k, +qs, ts}:
       Hold.if(Bui.Homes.has(Unit, h, qs), h, p, js, hs, k, qs, ts)
-    case 1n++q Hold{Con{w, js}, hs, k, qs, ts}:
-      Hold.go(q, Hold.go(q, Hold{Con{w, js}, hs, k, qs, ts}))
+    case 1n++q Hold{Con{_, _}, _, _, _, _}:
+      Hold.go(q, Hold.go(q, r))
 
 def Hold.found(p: Maybe<&2, Nt.Home>, h: Nt.Home, r: Hold) -> Hold:
   match p r:
-    case Some{q} Hold{_, hs, k, qs, ts}:
-      Hold.go(32n, Hold{[Bd.Want{h, Some{q}}], hs, k, qs, ts})
+    case Some{_} Hold{_, hs, k, qs, ts}:
+      Hold.go(32n, Hold{[Bd.Want{h, p}], hs, k, qs, ts})
     case None{} r0:
       r0
 
 def Hold.home(doubt: Bool, +h: Nt.Home, r: Hold, us: Nm.Trie<List<&2, List<&2, Word(8n)>>>) -> Hold:
   match doubt r:
-    case True{} Hold{js, +hs, k, +qs, ts}:
-      Hold.found(Names.holder(Home.users(h, us), h, hs, qs), h, Hold{js, hs, k, qs, ts})
+    case True{} Hold{_, +hs, _, +qs, _}:
+      Hold.found(Names.holder(Home.users(h, us), h, hs, qs), h, r)
     case False{} r0:
       r0
 
@@ -1288,7 +1288,7 @@ def Homes.gone.if(gone: Bool, +h: Nt.Home, hs: Lk.Homes<Bui.Seen>, ts: List<&2, 
 def Homes.gone(ds: List<&2, Nt.Home>, +qs: Lk.Homes<Unit>, hs: Lk.Homes<Bui.Seen>, k: Nat, ts: List<&2, Nt.Home>, st: Engine) -> Bui.Walk<Engine>:
   match ds:
     case Nil{}:
-      Bui.Walk{Nil{}, hs, k, ts, st}
+      Bui.Walk{ds, hs, k, ts, st}
     case Con{+h, rest}:
       Homes.gone.if(Bui.Homes.has(Unit, h, qs), h, hs, ts, u => ns => Homes.gone(rest, qs, u, k, ns, st))
 
@@ -1451,8 +1451,8 @@ def Home.is_missed(free: Bool, ks: List<&2, List<&2, Word(8n)>>, +h: Nt.Home, hs
 # whether the home h, which is there now as m says, may be so
 def Seen.is_fine(m: Maybe<&2, Bui.Seen>, +h: Nt.Home, +hs: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +st: Engine) -> Bool:
   match m:
-    case Some{Bui.Seen{+o, k, p}}:
-      Bool.and(Seen.is_held(Some{Bui.Seen{o, k, p}}, h, hs, ss), Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, Engine.defs(st)))
+    case Some{Bui.Seen{+o, _, _}}:
+      Bool.and(Seen.is_held(m, h, hs, ss), Homes.are_there(Ob.Obj.homes(o, Nil{}), hs, Engine.defs(st)))
     case None{}:
       Bool.not(Home.is_missed(Home.is_free(h, Engine.defs(st)), Home.users(h, Engine.users(st)), h, hs, ss))
 
@@ -1683,15 +1683,15 @@ def Engine.linked(st: Engine, pl: Bool) -> Engine:
 # all that the host needs for the program of the step s, which starts from nothing
 def Step.whole(+s: Lk.Step) -> List<&2, Lk.Patch>:
   match s:
-    case Lk.Step{o, l, +es, ps, cs}:
-      Lk.Step.patches(Lk.Step{o, l, es, ps, cs}, Edits.homes(es, Nil{}))
+    case Lk.Step{_, _, +es, _, _}:
+      Lk.Step.patches(s, Edits.homes(es, Nil{}))
 
 # s: the program without the optimizer, or one that runs out of memory at once when this
 # is still too large. The engine keeps nothing of it
 def Compiled.plain(fits: Bool, s: Lk.Step, +st: Engine) -> Compiled:
   match fits:
     case True{}:
-      Compiled{Step.whole(s), Engine.linked(Engine.with(st, Last.none()), True{}), True{}}
+      Compiled{Step.whole(s), Engine.linked(Engine.with(st, Last.none()), fits), fits}
     case False{}:
       Compiled{Step.whole(Bui.Status.step(Engine.runtime(st), Nt.Status.memory())), Engine.linked(Engine.with(st, Last.none()), True{}), True{}}
 

@@ -83,10 +83,10 @@ def flag(d: Bool, -xs: N.Keys(), q: S.Quans(xs)) -> F.Atom.only(Nv.Atom.flag(d),
   match d:
     case False{}:
       match q:
-        case Tuple{fst, snd}:
+        case Tuple{_, snd}:
           snd
     case True{}:
-      F.and.fst(Nv.Atom.flag(True{}), xs, N.In(xs, Cd.Name.quan(False{})), q)
+      F.and.fst(Nv.Atom.flag(d), xs, N.In(xs, Cd.Name.quan(False{})), q)
 
 def opened(+a: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), -m: Nat, h: F.Atom.only(a, xs), g: Fit(c, xs, m)) -> Fit(Cd.Code.open{a, c}, xs, m):
   (x, y) = g
@@ -168,7 +168,7 @@ def trim.go(a: Mask(), b: Mask(), r: Nat, +e: Cd.Atom, +n: Nat, +ops: List<&2, N
     case Con{False{}, +a2} Con{False{}, +b2} 1n+(+r2):
       trim.go(a2, b2, 1n+r2, e, n, ops, as, xs, he, g, ha)
     case Con{False{}, +a2} Nil{} 1n+(+r2):
-      trim.go(a2, Nil{}, 1n+r2, e, n, ops, as, xs, he, g, ha)
+      trim.go(a2, b, 1n+r2, e, n, ops, as, xs, he, g, ha)
 
 def bind(has: Bool, -x: Cd.Atom, -e: Cd.Atom, -n: Nat, -ops: List<&2, Nv.Op>, -xs: N.Keys(), hx: F.Atom.only(x, xs), he: F.Atom.only(e, xs), g: Ops.only(ops, xs)) -> Gives(Nv.Ops.bind(has, x, e, n, ops), xs):
   match has:
@@ -241,7 +241,7 @@ def leaf(ds: Pends(), me: Me(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Quans
     case Nil{} Some{_}:
       g
     case Con{+d, +rest} _:
-      leaf.of(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(Con{d, rest}), c, xs, m, q, args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{}, xs, q, Unit{}, Unit{}), g)
+      leaf.of(Nv.Pend.args.ops(ds, Nv.Atom.p(), 3n, Nil{}), Nv.Pend.is_raw(ds), c, xs, m, q, args.ops(ds, Nv.Atom.p(), 3n, Nil{}, xs, q, Unit{}, Unit{}), g)
 
 # Functions
 # ---------
@@ -264,11 +264,11 @@ def expect(dead: Bool, +a: Cd.Atom, +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Q
   match dead:
     case True{}:
       (x, y) = g
-      (and.i(a, xs, K.P2(N.In(xs, Cd.Name.quan(True{})), K.P2(F.Code.only(c, xs), Unit)), ha, (K.p2.fst(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(False{})), q), (x, Unit{}))),
-        (%Equal.sym(Nat, Nat.add(F.Code.funs(c), 0n), F.Code.funs(c), K.add.zero(F.Code.funs(c))) : {Nat.is_le(_, m) == True{} : Bool}; y : {Nat.is_le(Nat.add(F.Code.funs(c), 0n), m) == True{} : Bool}))
+      (and.i(a, xs, K.P2(N.In(xs, Cd.Name.quan(dead)), K.P2(F.Code.only(c, xs), Unit)), ha, (K.p2.fst(N.In(xs, Cd.Name.quan(dead)), N.In(xs, Cd.Name.quan(False{})), q), (x, Unit{}))),
+        (%Equal.sym(Nat, Nat.add(F.Code.funs(c), 0n), F.Code.funs(c), K.add.zero(F.Code.funs(c))) : {Nat.is_le(_, m) == dead : Bool}; y : {Nat.is_le(Nat.add(F.Code.funs(c), 0n), m) == dead : Bool}))
     case False{}:
       (x, y) = g
-      (and.i(a, xs, K.P2(N.In(xs, Cd.Name.quan(True{})), K.P2(Unit, F.Code.only(c, xs))), ha, (K.p2.fst(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(False{})), q), (Unit{}, x))), y)
+      (and.i(a, xs, K.P2(N.In(xs, Cd.Name.quan(True{})), K.P2(Unit, F.Code.only(c, xs))), ha, (K.p2.fst(N.In(xs, Cd.Name.quan(True{})), N.In(xs, Cd.Name.quan(dead)), q), (Unit{}, x))), y)
 
 def lam.code(+me: Me(), +b: Bk.Quan, ds: Pends(), +s: Mask(), +c: Cd.Code, -xs: N.Keys(), +m: Nat, +q: S.Quans(xs), g: Fit(c, xs, m)) -> Fit(Nv.Lam.code(me, b, ds, s, c), xs, m):
   match ds:
@@ -334,13 +334,13 @@ def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch:
   Fit(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm), xs, Nat.add(m1, m2)):
   match o:
     case Nv.Mode.one{}:
-      +o1 = {Nv.Mode.one{} : Nv.Mode}
+      +o1 = {o : Nv.Mode}
       +c = Nv.Code.trim(me, sh, sm, Nv.Atom.e(), 7n, Nv.Mat.hit(o1, ds), Cd.Atom.loc{6n}, ch)
       +d = Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 7n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm)
       expect(False{}, Cd.Atom.loc{3n}, Cd.Code.open{Cd.Atom.loc{4n}, Cd.Code.mat{Cd.Atom.loc{5n}, k, c, d}}, xs, Nat.add(m1, m2), q, Unit{}, mat.fit(5n, k, c, d, xs, m1, m2, hk,
         trim(me, sh, sm, Nv.Atom.e(), 7n, Nv.Mat.hit(o1, ds), Cd.Atom.loc{6n}, ch, xs, m1, q, Unit{}, Unit{}, h), trim(me, sm, sh, Nv.Atom.e(), 7n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm, xs, m2, q, Unit{}, Unit{}, g)))
     case Nv.Mode.two{}:
-      +o1 = {Nv.Mode.two{} : Nv.Mode}
+      +o1 = {o : Nv.Mode}
       +c = Nv.Code.trim(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(o1, ds), Cd.Atom.loc{8n}, ch)
       +d = Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(o1, ds), Cd.Atom.loc{10n}, cm)
       +e = {Cd.Code.con{Nv.Atom.flag(False{}), Cd.Atom.loc{9n}, d} : Cd.Code}
@@ -348,15 +348,15 @@ def mat.code(+me: Me(), o: Nv.Mode, +k: N.Key(), +ds: Pends(), +sh: Mask(), +ch:
       flagged(False{}, 7n, Cd.Code.mat{Cd.Atom.loc{5n}, k, c, f}, xs, Nat.add(m1, m2), q, mat.fit(5n, k, c, f, xs, m1, m2, hk, trim(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(o1, ds), Cd.Atom.loc{8n}, ch, xs, m1, q, Unit{}, Unit{}, h),
         flagged(False{}, 9n, d, xs, m2, q, trim(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(o1, ds), Cd.Atom.loc{10n}, cm, xs, m2, q, Unit{}, Unit{}, g))))
     case Nv.Mode.case{+n}:
-      +o1 = {Nv.Mode.case{n} : Nv.Mode}
+      +o1 = {o : Nv.Mode}
       +os = Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{})
       +c = Nv.Mat.case.code(me, os, sh, sm, Nv.Mat.hit(o1, ds), ch)
       +d = Nv.Code.trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm)
       case.fit(3n, k, n, c, d, xs, m1, m2, hk, hf, case.code(me, os, sh, sm, Nv.Mat.hit(o1, ds), ch, xs, m1, q, rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, xs, atoms.from(n, 5n, Nil{}, xs, Unit{}), Unit{}, Unit{}), h),
         trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o1, ds), Nv.Atom.p(), cm, xs, m2, q, Unit{}, Unit{}, g))
     case Nv.Mode.unit{}:
-      +c = Nv.Code.enter(Nv.Mat.hit(Nv.Mode.unit{}, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch)
-      fit.le(c, xs, m1, Nat.add(m1, m2), enter(Nv.Mat.hit(Nv.Mode.unit{}, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, xs, m1, Unit{}, Unit{}, h), K.le.add(m1, m2))
+      +c = Nv.Code.enter(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch)
+      fit.le(c, xs, m1, Nat.add(m1, m2), enter(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, xs, m1, Unit{}, Unit{}, h), K.le.add(m1, m2))
     case Nv.Mode.none{}:
       (Unit{}, K.le.of_zero(Nat.add(m1, m2)))
 

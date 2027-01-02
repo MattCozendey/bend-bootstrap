@@ -47,34 +47,34 @@ def labs(u: Fl.Val, +E: D.Env, +y: Cd.Val, +d: R.Is(D.Val.den(E, u), y)) -> Labs
     case Fl.Val.lab{+j}:
       (True{}, (j, ({==}, Equal.sym(Cd.Val, Cd.Val.lab{j}, y, Tk.some.inj(Cd.Val, Cd.Val.lab{j}, y, d)))))
     case Fl.Val.rfl{}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.rfl{}), Fo.kind(Fl.Val.rfl{}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.opq{}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.opq{}), Fo.kind(Fl.Val.opq{}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.tup{+q, +a, +b}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.tup{q, a, b}), Fo.kind(Fl.Val.tup{q, a, b}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.ctor{+k, +ws}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.ctor{k, ws}), Fo.kind(Fl.Val.ctor{k, ws}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.nat{+n}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.nat{n}), Fo.kind(Fl.Val.nat{n}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.u32{+w}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.u32{w}), Fo.kind(Fl.Val.u32{w}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.word{+n, +w}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.word{n, w}), Fo.kind(Fl.Val.word{n, w}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.odd{+k}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.odd{k}), Fo.kind(Fl.Val.odd{k}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.fun{+f, +ws}:
       (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.fun{f, ws}), Fo.kind(Fl.Val.fun{f, ws}, E, y, d))))
     case Fl.Val.exp{+f, +ws}:
       (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.exp{f, ws}), Fo.kind(Fl.Val.exp{f, ws}, E, y, d))))
     case Fl.Val.nil{}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.nil{}), Fo.kind(Fl.Val.nil{}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
     case Fl.Val.con{+a, +b}:
-      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(Fl.Val.con{a, b}), Fo.kind(Fl.Val.con{a, b}, E, y, d))))
+      (False{}, ({==}, Equal.cong(Fo.Form, Bool, f => is_lab(f), Fo.form(y), Fo.flow.form(u), Fo.kind(u, E, y, d))))
 
 def flow.none(u: Fl.Val, -k: List<&2, Word(8n)>, -hc: Fl.Code, -mc: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, h: {is_lab(Fo.flow.form(u)) == False{} : Bool}) -> {Fl.Step.mat(u, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step}:
   match u:
-    case Fl.Val.lab{+j}:
-      Tk.ft({Fl.Step.mat(Fl.Val.lab{j}, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step}, h)
+    case Fl.Val.lab{_}:
+      Tk.ft({Fl.Step.mat(u, k, hc, mc, env, fs) == Fl.Step.stuck{} : Fl.Step}, h)
     case Fl.Val.rfl{}:
       {==}
     case Fl.Val.opq{}:
@@ -102,8 +102,8 @@ def flow.none(u: Fl.Val, -k: List<&2, Word(8n)>, -hc: Fl.Code, -mc: Fl.Code, -en
 
 def k.none(y: Cd.Val, -k: List<&2, Word(8n)>, -h1: Cd.Code, -m1: Cd.Code, -xs: Cd.Val, -kf: List<&2, Cd.Frame>, h: {is_lab(Fo.form(y)) == False{} : Bool}) -> {Cd.Step.mat(y, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}:
   match y:
-    case Cd.Val.lab{+j}:
-      Tk.ft({Cd.Step.mat(Cd.Val.lab{j}, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}, h)
+    case Cd.Val.lab{_}:
+      Tk.ft({Cd.Step.mat(y, k, h1, m1, xs, kf) == Cd.Step.stuck{} : Cd.Step}, h)
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -213,7 +213,7 @@ def mat.at(at: Fl.Atom, -F: Type, facts: F, +a: Cd.Atom, +k: List<&2, Word(8n)>,
   km: @facts: F -> @lo: Way(at, k, False{}) -> @here: C.Here(m1, ls, n, g, x, n0, env, fs) -> N.Runs(p, x, n0, q, Fl.State{mc, env, fs})) -> N.Runs(p, x, n0, q, Fl.State{C.Mat.code(at, k, z => hc, z => mc), env, fs}):
   match at:
     case Fl.Atom.loc{+t}:
-      mat.loc(F, facts, a, k, h1, m1, hc, mc, t, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, st, Op.term.val(Fl.Atom.loc{t}, R.Cx.env(x), env, y, i1, t1), f => kh(f)(Unit{}), f => km(f)(Unit{}))
+      mat.loc(F, facts, a, k, h1, m1, hc, mc, t, p, x, ls, n, g, n0, q, env, fs, m, xs, kf, l, e, i, s, b0, y, st, Op.term.val(at, R.Cx.env(x), env, y, i1, t1), f => kh(f)(Unit{}), f => km(f)(Unit{}))
     case Fl.Atom.imm{Fl.Val.lab{+j}}:
       imm.lab(Sd.Name.is_eq(j, k), F, facts, h1, m1, hc, mc, p, x, ls, n, g, n0, q, env, fs, Sd.Name.is_eq(j, k), {==},
         next.of(Sd.Name.is_eq(j, k), j, k, h1, m1, ls, n, g, x, n0, env, fs, m, Cd.State{Cd.Code.mat{a, k, h1, m1}, xs, kf}, xs, kf, l, e, i, s, b0, {==}, (%Equal.sym(Cd.Val, Cd.Val.lab{j}, y, Tk.some.inj(Cd.Val, Cd.Val.lab{j}, y, Te.imm.den(R.Cx.env(x), Fl.Val.lab{j}, y, env, i1))) : {Cd.State.step(R.Cx.defs(x), Cd.State{Cd.Code.mat{a, k, h1, m1}, xs, kf}) == Cd.Step.mat(_, k, h1, m1, xs, kf) : Cd.Step}; st)), kh, km)

@@ -25,13 +25,13 @@ def Flag(b: Bool) -> U32:
 def and.both(+p: Nat, x: Bool, y: Bool, +s: Word(p), +t: Word(p), e: {Word.and(p, s, t) == Word.and(p, t, s) : Word(p)}) -> {WCon{Bool.and(x, y), Word.and(p, s, t)} == WCon{Bool.and(y, x), Word.and(p, t, s)} : Word(1n+p)}:
   match x y:
     case True{} True{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{True{}, z}, Word.and(p, s, t), Word.and(p, t, s), e)
+      Equal.cong(Word(p), Word(1n+p), z => WCon{x, z}, Word.and(p, s, t), Word.and(p, t, s), e)
     case True{} False{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, s, t), Word.and(p, t, s), e)
+      Equal.cong(Word(p), Word(1n+p), z => WCon{y, z}, Word.and(p, s, t), Word.and(p, t, s), e)
     case False{} True{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, s, t), Word.and(p, t, s), e)
+      Equal.cong(Word(p), Word(1n+p), z => WCon{x, z}, Word.and(p, s, t), Word.and(p, t, s), e)
     case False{} False{}:
-      Equal.cong(Word(p), Word(1n+p), z => WCon{False{}, z}, Word.and(p, s, t), Word.and(p, t, s), e)
+      Equal.cong(Word(p), Word(1n+p), z => WCon{x, z}, Word.and(p, s, t), Word.and(p, t, s), e)
 
 def and.comm(n: Nat, a: Word(n), b: Word(n)) -> {Word.and(n, a, b) == Word.and(n, b, a) : Word(n)}:
   match n a b:
@@ -113,7 +113,7 @@ def cell.flag(d: Bool, m: Nat, u: Bool, h: {Nat.is_lt(m, 16n) == True{} : Bool})
     case True{} 15n True{}:
       {==}
     case True{} 16n++m0 +u0:
-      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(True{}, 16n+m0)), 16) == Flag(True{}) : U32}, m0, h)
+      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(d, 16n+m0)), 16) == Flag(d) : U32}, m0, h)
     case False{} 0n False{}:
       {==}
     case False{} 0n True{}:
@@ -179,12 +179,12 @@ def cell.flag(d: Bool, m: Nat, u: Bool, h: {Nat.is_lt(m, 16n) == True{} : Bool})
     case False{} 15n True{}:
       {==}
     case False{} 16n++m0 +u0:
-      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(False{}, 16n+m0)), 16) == Flag(False{}) : U32}, m0, h)
+      K.lt.zero({U32.and(Tg.Owned(u0, Em.Wd.ptr.flags(d, 16n+m0)), 16) == Flag(d) : U32}, m0, h)
 
 # a high part of three bits has no flag
 def high.none(x: U32) -> {U32.and(16, U32.shrn(x, 29n)) == 0 : U32}:
   match x:
-    case U32{WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WCon{+b25, WCon{+b26, WCon{+b27, WCon{+b28, WCon{+b29, WCon{+b30, WCon{+b31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case U32{WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 def tagged(+w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), +ri: Re.Whole(n, w, hi, lo), +t: {Lk.Wd.is_tagged(w) == True{} : Bool}, +b: Bool, e: {U32.and(Lk.Wd.flags(w), 16) == Flag(b) : U32}) -> {U32.and(16, hi) == Flag(b) : U32}:
@@ -210,47 +210,47 @@ def word.flag(w: Nt.Wd, +n: Nu.Nums, +hi: U32, +lo: U32, +md: Nu.Made(n), ri: Re
     case Nt.Wd.lab{+k}:
       tagged(Nt.Wd.lab{k}, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.rfl{}:
-      tagged(Nt.Wd.rfl{}, n, hi, lo, md, ri, {==}, True{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.opq{}:
-      tagged(Nt.Wd.opq{}, n, hi, lo, md, ri, {==}, False{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, False{}, {==})
     case Nt.Wd.nil{}:
-      tagged(Nt.Wd.nil{}, n, hi, lo, md, ri, {==}, False{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, False{}, {==})
     case Nt.Wd.nat{+c}:
-      tagged(Nt.Wd.nat{c}, n, hi, lo, md, ri, {==}, True{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.word{+c, +x0}:
-      tagged(Nt.Wd.word{c, x0}, n, hi, lo, md, ri, {==}, True{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.u32{+x0}:
-      tagged(Nt.Wd.u32{x0}, n, hi, lo, md, ri, {==}, True{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.fun{+f}:
-      tagged(Nt.Wd.fun{f}, n, hi, lo, md, ri, {==}, False{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, False{}, {==})
     case Nt.Wd.exp{+f}:
-      tagged(Nt.Wd.exp{f}, n, hi, lo, md, ri, {==}, False{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, False{}, {==})
     case Nt.Wd.none{}:
-      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.none{})) : U32}, f)
+      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}, f)
     case Nt.Wd.hdr{+c, +f}:
-      tagged(Nt.Wd.hdr{c, f}, n, hi, lo, md, ri, {==}, False{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, False{}, {==})
     case Nt.Wd.fwd{+a}:
-      tagged(Nt.Wd.fwd{a}, n, hi, lo, md, ri, {==}, False{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, False{}, {==})
     case Nt.Wd.adr{+a}:
       (_, k) = ri
       (eh, _) = k
       %Equal.sym(U32, hi, U32.shrn(U32.from_nat(a), 29n), eh) : {U32.and(16, _) == 0 : U32}
       high.none(U32.from_nat(a))
-    case Nt.Wd.num{+c}:
+    case Nt.Wd.num{_}:
       (_, k) = ri
       (eh, _) = k
       %Equal.sym(U32, hi, 0, eh) : {U32.and(16, _) == 0 : U32}
       {==}
-    case Nt.Wd.slot{+a, +c}:
-      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.slot{a, c})) : U32}, f)
-    case Nt.Wd.raw{+bs}:
-      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.raw{bs})) : U32}, f)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(Nt.Wd.flat{ws, pg})) : U32}, f)
+    case Nt.Wd.slot{_, _}:
+      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}, f)
+    case Nt.Wd.raw{_}:
+      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}, f)
+    case Nt.Wd.flat{_, _}:
+      K.ff({U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}, f)
     case Nt.Wd.arr{+ax, +sx, +kx, False{}}:
-      tagged(Nt.Wd.arr{ax, sx, kx, False{}}, n, hi, lo, md, ri, {==}, True{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, True{}, {==})
     case Nt.Wd.arr{+ax, +sx, +kx, True{}}:
-      tagged(Nt.Wd.arr{ax, sx, kx, True{}}, n, hi, lo, md, ri, {==}, True{}, {==})
+      tagged(w, n, hi, lo, md, ri, {==}, True{}, {==})
 
 # the flag so far, b, and that of the word w
 def flag.and(b: Bool, +w: Nt.Wd, +hi: U32, e: {U32.and(16, hi) == Flag(Nt.Wd.is_data(w)) : U32}) -> {U32.and(Flag(b), hi) == Flag(Bool.and(b, Nt.Wd.is_data(w))) : U32}:

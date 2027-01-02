@@ -33,9 +33,9 @@ def pick_same(-ks: Names(), -g: V.Glance, -new: Unit -> V.Glance, e: {V.Names.sa
 def or_kept(clear: Bool, +ks: Names(), +hs: List<&2, Sl.Hint>, -new: Unit -> V.Glance) -> {V.Glance.or(Some{V.Glance.if(clear, ks, u => hs)}, ks, new) == V.Glance.if(clear, ks, u => hs) : V.Glance}:
   match clear:
     case True{}:
-      pick_same(ks, V.Glance{ks, True{}, Nil{}}, new, same_refl(ks))
+      pick_same(ks, V.Glance{ks, clear, Nil{}}, new, same_refl(ks))
     case False{}:
-      pick_same(ks, V.Glance{ks, False{}, hs}, new, same_refl(ks))
+      pick_same(ks, V.Glance{ks, clear, hs}, new, same_refl(ks))
 
 def or_new(m: Maybe<&2, V.Glance>, +ks: Names(), -new: Unit -> V.Glance, h: {V.Glance.is_for(m, ks) == False{} : Bool}) -> {V.Glance.or(m, ks, new) == new(Unit{}) : V.Glance}:
   match m:
@@ -65,7 +65,7 @@ def put_same(told: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
     case False{} t:
       {==}
     case True{} V.Tried{+w, +x, +ps, +os, +fs, +runs, +gs}:
-      +t0 : V.Tried = V.Tried{w, x, ps, os, fs, runs, gs}
+      +t0 : V.Tried = t
       +t2 : V.Tried = V.Tried{w, x, ps, os, fs, runs, Nm.Trie.set(V.Glance, V.Names.key(ks), Some{V.Glance.of(t0, Sl.Instance.open(i), names, bad, ks)}, gs)}
       Equal.cong(V.Glance, V.Say, z => V.Say.if(V.Known.all(ks, ps, os), room, w, u => V.Goals.say(z, i, names, whole, w, more, turns, room, ks)),
         V.Glance.get(t2, Sl.Instance.open(i), names, bad, ks), V.Glance.get(t0, Sl.Instance.open(i), names, bad, ks), look_same(t0, gs, Sl.Instance.open(i), names, bad, ks, t2, {==}, h))
@@ -77,7 +77,7 @@ def new_same(seen: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
     case True{}:
       {==}
     case False{}:
-      %Equal.sym(V.Tried, V.Tried.glance.new(False{}, t, Sl.Instance.open(i), names, bad, None{}, ks), V.Tried.glance.put(Ln.Told(t, Sl.Instance.open(i), ks), u => V.Glance.of(t, Sl.Instance.open(i), names, bad, ks), t, ks), Ln.new_part(t, Sl.Instance.open(i), names, bad, ks)) :
+      %Equal.sym(V.Tried, V.Tried.glance.new(seen, t, Sl.Instance.open(i), names, bad, None{}, ks), V.Tried.glance.put(Ln.Told(t, Sl.Instance.open(i), ks), u => V.Glance.of(t, Sl.Instance.open(i), names, bad, ks), t, ks), Ln.new_part(t, Sl.Instance.open(i), names, bad, ks)) :
         {V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, _, more, turns, room) == V.Ask.say(V.Ask.goals{ks}, i, names, bad, whole, t, more, turns, room) : V.Say}
       put_same(V.Fails.told(V.Tried.fails(t), ks, V.Names.part(ks, V.Tried.x(t)), Sl.Instance.open(i)), t, i, names, bad, whole, more, turns, room, ks,
         R.or_r(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks), e))
@@ -86,9 +86,9 @@ def new_same(seen: Bool, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +ba
 def ask_same(a: V.Ask, +t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +bad: List<&2, Sl.Hint>, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool) ->
   {V.Ask.say(a, i, names, bad, whole, V.Ask.glance(a, t, Sl.Instance.open(i), names, bad, None{}), more, turns, room) == V.Ask.say(a, i, names, bad, whole, t, more, turns, room) : V.Say}:
   match a:
-    case V.Ask.bad{m}:
+    case V.Ask.bad{_}:
       {==}
-    case V.Ask.open{at, tag}:
+    case V.Ask.open{_, _}:
       {==}
     case V.Ask.goals{+ks}:
       new_same(Bool.or(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Glance.is_for(Nm.Trie.get(V.Glance, V.Names.key(ks), V.Tried.glances(t)), ks)), t, i, names, bad, whole, more, turns, room, ks, {==})
@@ -120,5 +120,5 @@ def one_same(any: Bool, m: Nat, +q: S.Question, +t: V.Tried, +i: S.Instance, +na
 # the page of one question looks at it only
 def seen_same(c: V.Compiled, +m: Nat, +q: S.Question, +room: Bool) -> {V.Say.of(V.Compiled.glance(c, m, [q]), q, room) == V.Say.of(c, q, room) : V.Say}:
   match c:
-    case V.Compiled{+i, +names, +bad, +whole, +over, +t, +more, +turns}:
+    case V.Compiled{+i, +names, +bad, +whole, _, +t, +more, +turns}:
       one_same(V.Fails.any(V.Tried.fails(t)), m, q, t, i, names, bad, whole, more, turns, room)

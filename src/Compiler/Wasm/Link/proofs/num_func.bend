@@ -125,19 +125,19 @@ def side.eq(s: Nt.Side, t: Nt.Side, h: {Nt.Side.is_eq(s, t) == True{} : Bool}) -
     case Nt.Side.call{} Nt.Side.call{}:
       {==}
     case Nt.Side.call{} Nt.Side.value{}:
-      K.ff({Nt.Side.call{} == Nt.Side.value{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.call{} Nt.Side.tree{}:
-      K.ff({Nt.Side.call{} == Nt.Side.tree{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.call{}:
-      K.ff({Nt.Side.value{} == Nt.Side.call{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.value{} Nt.Side.value{}:
       {==}
     case Nt.Side.value{} Nt.Side.tree{}:
-      K.ff({Nt.Side.value{} == Nt.Side.tree{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.call{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.call{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.value{}:
-      K.ff({Nt.Side.tree{} == Nt.Side.value{} : Nt.Side}, h)
+      K.ff({s == t : Nt.Side}, h)
     case Nt.Side.tree{} Nt.Side.tree{}:
       {==}
 
@@ -154,13 +154,13 @@ def home.eq(h: Nt.Home, i: Nt.Home, +e: {Lk.Home.same(h, i) == True{} : Bool}) -
   match h i:
     case Nt.Home.rt{} Nt.Home.rt{}:
       {==}
-    case Nt.Home.rt{} Nt.Home.def{t, k}:
-      K.ff({Nt.Home.rt{} == Nt.Home.def{t, k} : Nt.Home}, e)
-    case Nt.Home.def{s, j} Nt.Home.rt{}:
-      K.ff({Nt.Home.def{s, j} == Nt.Home.rt{} : Nt.Home}, e)
+    case Nt.Home.rt{} Nt.Home.def{_, _}:
+      K.ff({h == i : Nt.Home}, e)
+    case Nt.Home.def{_, _} Nt.Home.rt{}:
+      K.ff({h == i : Nt.Home}, e)
     case Nt.Home.def{+s, +j} Nt.Home.def{+t, +k}:
-      %side.eq(s, t, first(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{_, k} : Nt.Home}
-      %Np.same.eq(j, k, second(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {Nt.Home.def{s, j} == Nt.Home.def{s, _} : Nt.Home}
+      %side.eq(s, t, first(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {h == Nt.Home.def{_, k} : Nt.Home}
+      %Np.same.eq(j, k, second(Nt.Side.is_eq(s, t), Nm.Name.same(j, k), e)) : {h == Nt.Home.def{s, _} : Nt.Home}
       {==}
 
 def home.refl(h: Nt.Home) -> {Lk.Home.same(h, h) == True{} : Bool}:
@@ -180,7 +180,7 @@ def eq.cmp(f: Lk.Func, g: Lk.Func, +e: {Lk.Func.same(f, g) == True{} : Bool}) ->
       %U321.u32.eq(x, y, first(U32.is_eq(x, y), Lk.Same.if(Nat.is_eq(u, v), k => Lk.Home.same(h, i)), e)) : {Ord.Cmp.or(U32.cmp(x, _), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, v))) == EQ{} : Cmp}
       %K.eq.nat(u, v, first(Nat.is_eq(u, v), Lk.Home.same(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, i), l => Nat.cmp(u, _))) == EQ{} : Cmp}
       %home.eq(h, i, second(Nat.is_eq(u, v), Lk.Home.same(h, i), e1)) : {Ord.Cmp.or(U32.cmp(x, x), k => Ord.Cmp.or(Lk.Home.cmp(h, _), l => Nat.cmp(u, u))) == EQ{} : Cmp}
-      refl(Lk.Func{x, h, u, a, ds, m, w, b})
+      refl(f)
 
 def eq.refl(f: Lk.Func) -> {Lk.Func.same(f, f) == True{} : Bool}:
   match f:
@@ -199,8 +199,8 @@ def Fn(+h: Nt.Home, +u: Nat, +b: Ob.Body) -> Lk.Func:
 # whether f is a function of a home
 def Own(f: Lk.Func) -> Data:
   match f:
-    case Lk.Func{x, +h, +u, a, ds, m, w, +b}:
-      {Lk.Func{x, h, u, a, ds, m, w, b} == Fn(h, u, b) : Lk.Func}
+    case Lk.Func{_, +h, +u, _, _, _, _, +b}:
+      {f == Fn(h, u, b) : Lk.Func}
 
 def own(+h: Nt.Home, +u: Nat, +b: Ob.Body) -> Own(Fn(h, u, b)):
   {==}

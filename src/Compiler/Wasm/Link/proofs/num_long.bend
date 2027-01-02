@@ -54,9 +54,9 @@ def hi.if(b: Bool, c: Cmp, +t: Word(5n), +lo: Word(26n), ec: {Word.cmp(5n, t, Wo
     case _ LT{}:
       K.ft({WCon{b, t} == Word.zero(6n) : Word(6n)}, (%ec : {Cmp.is_lt(_) == False{} : Bool}; Ln.not.zero(5n, t)))
     case False{} EQ{}:
-      W.con.eq(5n, False{}, t, Word.zero(5n), W.eq.word(5n, t, Word.zero(5n), ec))
+      W.con.eq(5n, b, t, Word.zero(5n), W.eq.word(5n, t, Word.zero(5n), ec))
     case True{} EQ{}:
-      K.ft({WCon{True{}, t} == Word.zero(6n) : Word(6n)}, (%h : {_ == False{} : Bool}; Ln.not.zero(26n, lo)))
+      K.ft({WCon{b, t} == Word.zero(6n) : Word(6n)}, (%h : {_ == False{} : Bool}; Ln.not.zero(26n, lo)))
     case _ GT{}:
       K.ff({WCon{b, t} == Word.zero(6n) : Word(6n)}, h)
 
@@ -97,7 +97,7 @@ def few(+n: Nat, +h: {Few(n) == True{} : Bool}) -> {Lk.Long.of(n) == U(n) : U32}
 def not.if(b: Bool, +n: Nat, +hb: {Nt.Nat.fits(n) == True{} : Bool}, +h: {Few(n) == False{} : Bool}, e: {U32.is_lt(U(n), 67108864) == b : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, Few(n), False{}, Equal.sym(Bool, Few(n), True{}, (%U321.to.from(n, L.fits(n, hb)) : {Few(_) == True{} : Bool}; lt.few(U(n), e))), h)
+      Equal.trans(Bool, b, Few(n), False{}, Equal.sym(Bool, Few(n), b, (%U321.to.from(n, L.fits(n, hb)) : {Few(_) == b : Bool}; lt.few(U(n), e))), h)
     case False{}:
       {==}
 
@@ -148,7 +148,7 @@ def one.big(+x: Word(26n)) -> {U32.is_lt(Two(x, One()), 67108864) == False{} : B
 def not.few(b: Bool, -c: Bool, f: {b == True{} : Bool} -> {c == True{} : Bool}, h: {c == False{} : Bool}) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      Equal.trans(Bool, True{}, c, False{}, Equal.sym(Bool, c, True{}, f({==})), h)
+      Equal.trans(Bool, b, c, False{}, Equal.sym(Bool, c, b, f({==})), h)
     case False{}:
       {==}
 

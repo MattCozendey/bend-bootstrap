@@ -35,7 +35,7 @@ def Term.free(j: Nat) -> Bk.Term:
 def Next(m: Maybe<Nat>) -> Maybe<Nat>:
   match m:
     case None{}:
-      None{}
+      m
     case Some{i}:
       Some{1n+i}
 
@@ -114,18 +114,18 @@ def Term.bound(t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat) -> Bk.Term:
       Bk.Term.Tup{p0, Term.bound(p1, lo, n, d), Term.bound(p2, lo, n, d)}
     case Bk.Term.Prj{p0}:
       Bk.Term.Prj{Term.bound(p0, lo, n, d)}
-    case Bk.Term.Enu{p0}:
-      Bk.Term.Enu{p0}
-    case Bk.Term.Lab{p0}:
-      Bk.Term.Lab{p0}
+    case Bk.Term.Enu{_}:
+      t
+    case Bk.Term.Lab{_}:
+      t
     case Bk.Term.Mat{p0, p1, p2}:
       Bk.Term.Mat{p0, Term.bound(p1, lo, n, d), Term.bound(p2, lo, n, d)}
     case Bk.Term.Efq{}:
-      Bk.Term.Efq{}
+      t
     case Bk.Term.Eql{p0, p1, p2}:
       Bk.Term.Eql{Term.bound(p0, lo, n, d), Term.bound(p1, lo, n, d), Term.bound(p2, lo, n, d)}
     case Bk.Term.Rfl{}:
-      Bk.Term.Rfl{}
+      t
     case Bk.Term.Rwt{p0, p1, p2}:
       Bk.Term.Rwt{Term.bound(p0, lo, n, d), Term.bound(p1, lo, n, 2n+d), Term.bound(p2, lo, n, d)}
 
@@ -290,9 +290,9 @@ def bound_shift(+t: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +b: Nat, +c: Nat) -> {T
       MS.Cg.Tup(p0, Term.bound(Ev.Term.shift(p1, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p1, lo, n, Nat.add(b, c)), k, b), Term.bound(Ev.Term.shift(p2, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p2, lo, n, Nat.add(b, c)), k, b), bound_shift(p1, lo, n, k, b, c), bound_shift(p2, lo, n, k, b, c))
     case Bk.Term.Prj{+p0}:
       MS.Cg.Prj(Term.bound(Ev.Term.shift(p0, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p0, lo, n, Nat.add(b, c)), k, b), bound_shift(p0, lo, n, k, b, c))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       MS.Cg.Mat(p0, Term.bound(Ev.Term.shift(p1, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p1, lo, n, Nat.add(b, c)), k, b), Term.bound(Ev.Term.shift(p2, k, b), lo, n, Nat.add(Nat.add(b, c), k)), Ev.Term.shift(Term.bound(p2, lo, n, Nat.add(b, c)), k, b), bound_shift(p1, lo, n, k, b, c), bound_shift(p2, lo, n, k, b, c))
@@ -366,9 +366,9 @@ def bound_inst.at(+t: Bk.Term, +v: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +c: Nat)
       MS.Cg.Tup(p0, Term.bound(Ev.Term.subst(p1, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p1, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), Term.bound(Ev.Term.subst(p2, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p2, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), bound_inst.at(p1, v, lo, n, k, c), bound_inst.at(p2, v, lo, n, k, c))
     case Bk.Term.Prj{+p0}:
       MS.Cg.Prj(Term.bound(Ev.Term.subst(p0, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p0, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), bound_inst.at(p0, v, lo, n, k, c))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       MS.Cg.Mat(p0, Term.bound(Ev.Term.subst(p1, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p1, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), Term.bound(Ev.Term.subst(p2, Con{v, Nil{}}, k), lo, n, Nat.add(k, c)), Ev.Term.subst(Term.bound(p2, lo, n, 1n+Nat.add(k, c)), Con{Term.bound(v, lo, n, c), Nil{}}, k), bound_inst.at(p1, v, lo, n, k, c), bound_inst.at(p2, v, lo, n, k, c))
@@ -419,9 +419,9 @@ def bound_none(+t: Bk.Term, +lo: Nat, +d: Nat) -> {t == Term.bound(t, lo, 0n, d)
       MS.Cg.Tup(p0, p1, Term.bound(p1, lo, 0n, d), p2, Term.bound(p2, lo, 0n, d), bound_none(p1, lo, d), bound_none(p2, lo, d))
     case Bk.Term.Prj{+p0}:
       MS.Cg.Prj(p0, Term.bound(p0, lo, 0n, d), bound_none(p0, lo, d))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       MS.Cg.Mat(p0, p1, Term.bound(p1, lo, 0n, d), p2, Term.bound(p2, lo, 0n, d), bound_none(p1, lo, d), bound_none(p2, lo, d))
@@ -465,9 +465,9 @@ def bound_same(+t: Bk.Term, +lo: Nat, +n: Nat, +d: Nat, +hc: {Th.Term.is_closed(
       MS.Cg.Tup(p0, p1, Term.bound(p1, lo, n, d), p2, Term.bound(p2, lo, n, d), bound_same(p1, lo, n, d, K.and.l(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), hc), K.and.l(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo), hb)), bound_same(p2, lo, n, d, K.and.r(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), hc), K.and.r(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo), hb)))
     case Bk.Term.Prj{+p0}:
       MS.Cg.Prj(p0, Term.bound(p0, lo, n, d), bound_same(p0, lo, n, d, hc, hb))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       MS.Cg.Mat(p0, p1, Term.bound(p1, lo, n, d), p2, Term.bound(p2, lo, n, d), bound_same(p1, lo, n, d, K.and.l(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), hc), K.and.l(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo), hb)), bound_same(p2, lo, n, d, K.and.r(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), hc), K.and.r(Mg.Term.below(p1, lo), Mg.Term.below(p2, lo), hb)))
@@ -541,9 +541,9 @@ def bound_open.at(+t: Bk.Term, +lo: Nat, +n: Nat, +k: Nat, +h: {Mg.Term.below(t,
       MS.Cg.Tup(p0, Term.bound(Ev.Term.subst(p1, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p1, lo, n, 1n+k), Term.bound(Ev.Term.subst(p2, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p2, lo, n, 1n+k), bound_open.at(p1, lo, n, k, K.and.l(Mg.Term.below(p1, Nat.add(lo, n)), Mg.Term.below(p2, Nat.add(lo, n)), h)), bound_open.at(p2, lo, n, k, K.and.r(Mg.Term.below(p1, Nat.add(lo, n)), Mg.Term.below(p2, Nat.add(lo, n)), h)))
     case Bk.Term.Prj{+p0}:
       MS.Cg.Prj(Term.bound(Ev.Term.subst(p0, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p0, lo, n, 1n+k), bound_open.at(p0, lo, n, k, h))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       MS.Cg.Mat(p0, Term.bound(Ev.Term.subst(p1, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p1, lo, n, 1n+k), Term.bound(Ev.Term.subst(p2, Con{Term.free(Nat.add(lo, n)), Nil{}}, k), lo, 1n+n, k), Term.bound(p2, lo, n, 1n+k), bound_open.at(p1, lo, n, k, K.and.l(Mg.Term.below(p1, Nat.add(lo, n)), Mg.Term.below(p2, Nat.add(lo, n)), h)), bound_open.at(p2, lo, n, k, K.and.r(Mg.Term.below(p1, Nat.add(lo, n)), Mg.Term.below(p2, Nat.add(lo, n)), h)))
@@ -586,35 +586,35 @@ def below_up.name(k: Mg.Name, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{
 # a level more is no harm
 def below_up(+t: Bk.Term, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{} : Bool}, +h: {Mg.Term.below(t, l) == True{} : Bool}) -> {Mg.Term.below(t, l2) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+p0}:
+    case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+p0}:
       below_up.name(p0, l, l2, le, h)
     case Bk.Term.Ann{+p0, +p1}:
       K.and.i(Mg.Term.below(p0, l2), Mg.Term.below(p1, l2), below_up(p0, l, l2, le, K.and.l(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)), below_up(p1, l, l2, le, K.and.r(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)))
-    case Bk.Term.Let{+p0, +p1, +p2}:
+    case Bk.Term.Let{_, +p1, +p2}:
       K.and.i(Mg.Term.below(p1, l2), Mg.Term.below(p2, l2), below_up(p1, l, l2, le, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_up(p2, l, l2, le, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
     case Bk.Term.Typ{+p0}:
       below_up(p0, l, l2, le, h)
     case Bk.Term.Min{+p0, +p1}:
       K.and.i(Mg.Term.below(p0, l2), Mg.Term.below(p1, l2), below_up(p0, l, l2, le, K.and.l(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)), below_up(p1, l, l2, le, K.and.r(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)))
-    case Bk.Term.All{+p0, +p1, +p2}:
+    case Bk.Term.All{_, +p1, +p2}:
       K.and.i(Mg.Term.below(p1, l2), Mg.Term.below(p2, l2), below_up(p1, l, l2, le, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_up(p2, l, l2, le, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
-    case Bk.Term.Lam{+p0, +p1}:
+    case Bk.Term.Lam{_, +p1}:
       below_up(p1, l, l2, le, h)
-    case Bk.Term.App{+p0, +p1, +p2}:
+    case Bk.Term.App{_, +p1, +p2}:
       K.and.i(Mg.Term.below(p1, l2), Mg.Term.below(p2, l2), below_up(p1, l, l2, le, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_up(p2, l, l2, le, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
+    case Bk.Term.Sig{_, +p1, +p2}:
       K.and.i(Mg.Term.below(p1, l2), Mg.Term.below(p2, l2), below_up(p1, l, l2, le, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_up(p2, l, l2, le, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
+    case Bk.Term.Tup{_, +p1, +p2}:
       K.and.i(Mg.Term.below(p1, l2), Mg.Term.below(p2, l2), below_up(p1, l, l2, le, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_up(p2, l, l2, le, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
     case Bk.Term.Prj{+p0}:
       below_up(p0, l, l2, le, h)
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
+    case Bk.Term.Mat{_, +p1, +p2}:
       K.and.i(Mg.Term.below(p1, l2), Mg.Term.below(p2, l2), below_up(p1, l, l2, le, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_up(p2, l, l2, le, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
     case Bk.Term.Efq{}:
       {==}
@@ -627,35 +627,35 @@ def below_up(+t: Bk.Term, +l: Nat, +l2: Nat, +le: {Nat.is_le(l, l2) == True{} : 
 
 def below_shift(+t: Bk.Term, +l: Nat, +d: Nat, +c: Nat, +h: {Mg.Term.below(t, l) == True{} : Bool}) -> {Mg.Term.below(Ev.Term.shift(t, d, c), l) == True{} : Bool}:
   match t:
-    case Bk.Term.Var{+p0}:
+    case Bk.Term.Var{_}:
       {==}
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       h
     case Bk.Term.Ann{+p0, +p1}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p0, d, c), l), Mg.Term.below(Ev.Term.shift(p1, d, c), l), below_shift(p0, l, d, c, K.and.l(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)), below_shift(p1, l, d, c, K.and.r(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)))
-    case Bk.Term.Let{+p0, +p1, +p2}:
+    case Bk.Term.Let{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p1, d, c), l), Mg.Term.below(Ev.Term.shift(p2, d, 1n+c), l), below_shift(p1, l, d, c, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_shift(p2, l, d, 1n+c, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
     case Bk.Term.Typ{+p0}:
       below_shift(p0, l, d, c, h)
     case Bk.Term.Min{+p0, +p1}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p0, d, c), l), Mg.Term.below(Ev.Term.shift(p1, d, c), l), below_shift(p0, l, d, c, K.and.l(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)), below_shift(p1, l, d, c, K.and.r(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h)))
-    case Bk.Term.All{+p0, +p1, +p2}:
+    case Bk.Term.All{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p1, d, c), l), Mg.Term.below(Ev.Term.shift(p2, d, 1n+c), l), below_shift(p1, l, d, c, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_shift(p2, l, d, 1n+c, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
-    case Bk.Term.Lam{+p0, +p1}:
+    case Bk.Term.Lam{_, +p1}:
       below_shift(p1, l, d, 1n+c, h)
-    case Bk.Term.App{+p0, +p1, +p2}:
+    case Bk.Term.App{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p1, d, c), l), Mg.Term.below(Ev.Term.shift(p2, d, c), l), below_shift(p1, l, d, c, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_shift(p2, l, d, c, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
+    case Bk.Term.Sig{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p1, d, c), l), Mg.Term.below(Ev.Term.shift(p2, d, 1n+c), l), below_shift(p1, l, d, c, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_shift(p2, l, d, 1n+c, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
+    case Bk.Term.Tup{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p1, d, c), l), Mg.Term.below(Ev.Term.shift(p2, d, c), l), below_shift(p1, l, d, c, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_shift(p2, l, d, c, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
     case Bk.Term.Prj{+p0}:
       below_shift(p0, l, d, c, h)
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
+    case Bk.Term.Mat{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.shift(p1, d, c), l), Mg.Term.below(Ev.Term.shift(p2, d, c), l), below_shift(p1, l, d, c, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)), below_shift(p2, l, d, c, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h)))
     case Bk.Term.Efq{}:
       {==}
@@ -701,33 +701,33 @@ def below_subst(+t: Bk.Term, +e: List<&2, Bk.Term>, +l: Nat, +d: Nat, +h: {Mg.Te
   match t:
     case Bk.Term.Var{+p0}:
       below_lift(e, l, he, d, p0)
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       h
     case Bk.Term.Ann{+p0, +p1}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Mg.Term.below(Ev.Term.subst(p1, e, d), l), below_subst(p0, e, l, d, K.and.l(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h), he), below_subst(p1, e, l, d, K.and.r(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h), he))
-    case Bk.Term.Let{+p0, +p1, +p2}:
+    case Bk.Term.Let{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), below_subst(p1, e, l, d, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he), below_subst(p2, e, l, 1n+d, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he))
     case Bk.Term.Typ{+p0}:
       below_subst(p0, e, l, d, h, he)
     case Bk.Term.Min{+p0, +p1}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p0, e, d), l), Mg.Term.below(Ev.Term.subst(p1, e, d), l), below_subst(p0, e, l, d, K.and.l(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h), he), below_subst(p1, e, l, d, K.and.r(Mg.Term.below(p0, l), Mg.Term.below(p1, l), h), he))
-    case Bk.Term.All{+p0, +p1, +p2}:
+    case Bk.Term.All{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), below_subst(p1, e, l, d, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he), below_subst(p2, e, l, 1n+d, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he))
-    case Bk.Term.Lam{+p0, +p1}:
+    case Bk.Term.Lam{_, +p1}:
       below_subst(p1, e, l, 1n+d, h, he)
-    case Bk.Term.App{+p0, +p1, +p2}:
+    case Bk.Term.App{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), below_subst(p1, e, l, d, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he), below_subst(p2, e, l, d, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
+    case Bk.Term.Sig{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, 1n+d), l), below_subst(p1, e, l, d, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he), below_subst(p2, e, l, 1n+d, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
+    case Bk.Term.Tup{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), below_subst(p1, e, l, d, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he), below_subst(p2, e, l, d, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he))
     case Bk.Term.Prj{+p0}:
       below_subst(p0, e, l, d, h, he)
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
+    case Bk.Term.Mat{_, +p1, +p2}:
       K.and.i(Mg.Term.below(Ev.Term.subst(p1, e, d), l), Mg.Term.below(Ev.Term.subst(p2, e, d), l), below_subst(p1, e, l, d, K.and.l(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he), below_subst(p2, e, l, d, K.and.r(Mg.Term.below(p1, l), Mg.Term.below(p2, l), h), he))
     case Bk.Term.Efq{}:
       {==}
@@ -785,33 +785,33 @@ def loose_closed(+t: Bk.Term, +d: Nat, +h: {Nat.is_le(Mg.Term.loose(t), d) == Tr
   match t:
     case Bk.Term.Var{+p0}:
       K.le.lt(p0, d, h)
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)), loose_closed(p1, d, most_r(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)))
-    case Bk.Term.Let{+p0, +p1, +p2}:
+    case Bk.Term.Let{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, 1n+d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h)), loose_closed(p2, 1n+d, under(1n, Mg.Term.loose(p2), d, most_r(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h))))
     case Bk.Term.Typ{+p0}:
       loose_closed(p0, d, h)
     case Bk.Term.Min{+p0, +p1}:
       K.and.i(Th.Term.is_closed(p0, d), Th.Term.is_closed(p1, d), loose_closed(p0, d, most_l(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)), loose_closed(p1, d, most_r(Mg.Term.loose(p0), Mg.Term.loose(p1), d, h)))
-    case Bk.Term.All{+p0, +p1, +p2}:
+    case Bk.Term.All{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, 1n+d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h)), loose_closed(p2, 1n+d, under(1n, Mg.Term.loose(p2), d, most_r(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h))))
-    case Bk.Term.Lam{+p0, +p1}:
+    case Bk.Term.Lam{_, +p1}:
       loose_closed(p1, 1n+d, under(1n, Mg.Term.loose(p1), d, h))
-    case Bk.Term.App{+p0, +p1, +p2}:
+    case Bk.Term.App{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)), loose_closed(p2, d, most_r(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
+    case Bk.Term.Sig{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, 1n+d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h)), loose_closed(p2, 1n+d, under(1n, Mg.Term.loose(p2), d, most_r(Mg.Term.loose(p1), Nat.sub(Mg.Term.loose(p2), 1n), d, h))))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
+    case Bk.Term.Tup{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)), loose_closed(p2, d, most_r(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)))
     case Bk.Term.Prj{+p0}:
       loose_closed(p0, d, h)
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
+    case Bk.Term.Mat{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, d), Th.Term.is_closed(p2, d), loose_closed(p1, d, most_l(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)), loose_closed(p2, d, most_r(Mg.Term.loose(p1), Mg.Term.loose(p2), d, h)))
     case Bk.Term.Efq{}:
       {==}
@@ -870,7 +870,7 @@ def two_inst(+t: Bk.Term, +ka: Mg.Name, +kb: Mg.Name, +k: Nat) -> {Ev.Term.subst
   match t:
     case Bk.Term.Var{+p0}:
       two_inst.var(p0, k, ka, kb, MS.Tri.of(p0, k))
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       MS.Cg.Ann(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k), two_inst(p1, ka, kb, k))
@@ -892,9 +892,9 @@ def two_inst(+t: Bk.Term, +ka: Mg.Name, +kb: Mg.Name, +k: Nat) -> {Ev.Term.subst
       MS.Cg.Tup(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, k))
     case Bk.Term.Prj{+p0}:
       MS.Cg.Prj(Ev.Term.subst(p0, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p0, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p0, ka, kb, k))
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
     case Bk.Term.Mat{+p0, +p1, +p2}:
       MS.Cg.Mat(p0, Ev.Term.subst(p1, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p1, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), Ev.Term.subst(p2, Con{Bk.Term.Ref{ka}, Con{Bk.Term.Ref{kb}, Nil{}}}, k), Ev.Term.subst(Ev.Term.subst(p2, Con{Bk.Term.Ref{kb}, Nil{}}, 1n+k), Con{Bk.Term.Ref{ka}, Nil{}}, k), two_inst(p1, ka, kb, k), two_inst(p2, ka, kb, k))
@@ -925,33 +925,33 @@ def closed_add(+t: Bk.Term, +a: Nat, +d: Nat, +h: {Th.Term.is_closed(t, a) == Tr
   match t:
     case Bk.Term.Var{+p0}:
       Equal.sym(Bool, True{}, Nat.is_lt(p0, Nat.add(a, d)), S.lt_add(p0, a, d, is_t_of(Nat.is_lt(p0, a), h)))
-    case Bk.Term.Ref{+p0}:
+    case Bk.Term.Ref{_}:
       {==}
     case Bk.Term.Ann{+p0, +p1}:
       K.and.i(Th.Term.is_closed(p0, Nat.add(a, d)), Th.Term.is_closed(p1, Nat.add(a, d)), closed_add(p0, a, d, K.and.l(Th.Term.is_closed(p0, a), Th.Term.is_closed(p1, a), h)), closed_add(p1, a, d, K.and.r(Th.Term.is_closed(p0, a), Th.Term.is_closed(p1, a), h)))
-    case Bk.Term.Let{+p0, +p1, +p2}:
+    case Bk.Term.Let{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, Nat.add(a, d)), Th.Term.is_closed(p2, Nat.add(1n+a, d)), closed_add(p1, a, d, K.and.l(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, 1n+a), h)), closed_add(p2, 1n+a, d, K.and.r(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, 1n+a), h)))
     case Bk.Term.Typ{+p0}:
       closed_add(p0, a, d, h)
     case Bk.Term.Min{+p0, +p1}:
       K.and.i(Th.Term.is_closed(p0, Nat.add(a, d)), Th.Term.is_closed(p1, Nat.add(a, d)), closed_add(p0, a, d, K.and.l(Th.Term.is_closed(p0, a), Th.Term.is_closed(p1, a), h)), closed_add(p1, a, d, K.and.r(Th.Term.is_closed(p0, a), Th.Term.is_closed(p1, a), h)))
-    case Bk.Term.All{+p0, +p1, +p2}:
+    case Bk.Term.All{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, Nat.add(a, d)), Th.Term.is_closed(p2, Nat.add(1n+a, d)), closed_add(p1, a, d, K.and.l(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, 1n+a), h)), closed_add(p2, 1n+a, d, K.and.r(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, 1n+a), h)))
-    case Bk.Term.Lam{+p0, +p1}:
+    case Bk.Term.Lam{_, +p1}:
       closed_add(p1, 1n+a, d, h)
-    case Bk.Term.App{+p0, +p1, +p2}:
+    case Bk.Term.App{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, Nat.add(a, d)), Th.Term.is_closed(p2, Nat.add(a, d)), closed_add(p1, a, d, K.and.l(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, a), h)), closed_add(p2, a, d, K.and.r(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, a), h)))
-    case Bk.Term.Sig{+p0, +p1, +p2}:
+    case Bk.Term.Sig{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, Nat.add(a, d)), Th.Term.is_closed(p2, Nat.add(1n+a, d)), closed_add(p1, a, d, K.and.l(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, 1n+a), h)), closed_add(p2, 1n+a, d, K.and.r(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, 1n+a), h)))
-    case Bk.Term.Tup{+p0, +p1, +p2}:
+    case Bk.Term.Tup{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, Nat.add(a, d)), Th.Term.is_closed(p2, Nat.add(a, d)), closed_add(p1, a, d, K.and.l(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, a), h)), closed_add(p2, a, d, K.and.r(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, a), h)))
     case Bk.Term.Prj{+p0}:
       closed_add(p0, a, d, h)
-    case Bk.Term.Enu{+p0}:
+    case Bk.Term.Enu{_}:
       {==}
-    case Bk.Term.Lab{+p0}:
+    case Bk.Term.Lab{_}:
       {==}
-    case Bk.Term.Mat{+p0, +p1, +p2}:
+    case Bk.Term.Mat{_, +p1, +p2}:
       K.and.i(Th.Term.is_closed(p1, Nat.add(a, d)), Th.Term.is_closed(p2, Nat.add(a, d)), closed_add(p1, a, d, K.and.l(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, a), h)), closed_add(p2, a, d, K.and.r(Th.Term.is_closed(p1, a), Th.Term.is_closed(p2, a), h)))
     case Bk.Term.Efq{}:
       {==}
@@ -984,7 +984,7 @@ def Solids.v(-k: Mg.Name, -v: Bk.Term, s: Solids<k, v>) -> {Mg.Term.below(v, 0n)
 def solid_get.if(b: Bool, -ds: List<&2, Bk.Def>, +k: Mg.Name, +n: Mg.Name, -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: Maybe<Bk.Def>, eb: {Sd.Name.is_eq(n, k) == b : Bool}, hn: {Mg.Name.below(n, 0n) == True{} : Bool}, hv: {Mg.Term.below(v, 0n) == True{} : Bool}, -n0: Mg.Name, -T0: Bk.Term, -u: Bk.Term, -o0: Bool, +e: {Ev.Book.get.if(b, Bk.Def{n, T, v, o}, r) == Some{Bk.Def{n0, T0, u, o0}} : Maybe<Bk.Def>}, f: @e2: {r == Some{Bk.Def{n0, T0, u, o0}} : Maybe<Bk.Def>} -> Solids<k, u>) -> Solids<k, u>:
   match b:
     case True{}:
-      Solids{(%Pk.name.eq(n, k, eb) : {Mg.Name.below(_, 0n) == True{} : Bool}; hn), (%Equal.cong(Maybe<Bk.Def>, Bk.Term, x => MP.Got.body(x), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{n0, T0, u, o0}}, e) : {Mg.Term.below(_, 0n) == True{} : Bool}; hv)}
+      Solids{(%Pk.name.eq(n, k, eb) : {Mg.Name.below(_, 0n) == b : Bool}; hn), (%Equal.cong(Maybe<Bk.Def>, Bk.Term, x => MP.Got.body(x), Some{Bk.Def{n, T, v, o}}, Some{Bk.Def{n0, T0, u, o0}}, e) : {Mg.Term.below(_, 0n) == b : Bool}; hv)}
     case False{}:
       f(e)
 
@@ -1178,7 +1178,7 @@ def below_qmin(+a: Bk.Term, +b: Bk.Term, +l: Nat, ha: {Mg.Term.below(a, l) == Tr
 # a step puts in no variable of a new level
 def par_below(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, u>, +so: Solid(ds), +l: Nat, +hh: {Mg.Term.below(t, l) == True{} : Bool}) -> {Mg.Term.below(u, l) == True{} : Bool}:
   match p:
-    case Th.Par.var{+i, +et, +eu}:
+    case Th.Par.var{+i, _, +eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Var{i}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       {==}
     case Th.Par.ref{+k, +et, +eu}:
@@ -1204,7 +1204,7 @@ def par_below(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
       +h1 = below_is(t, Bk.Term.All{q, A, B}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.All{q, A2, B2}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       K.and.i(Mg.Term.below(A2, l), Mg.Term.below(B2, l), par_below(ds, A, A2, pA, so, l, K.and.l(Mg.Term.below(A, l), Mg.Term.below(B, l), h1)), par_below(ds, B, B2, pB, so, l, K.and.r(Mg.Term.below(A, l), Mg.Term.below(B, l), h1)))
-    case Th.Par.lam{+q, +p, +f, +f2, pf, +ep, +et, +eu}:
+    case Th.Par.lam{+q, +p, +f, +f2, pf, _, +et, +eu}:
       +h1 = below_is(t, Bk.Term.Lam{q, f}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.Lam{p, f2}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       par_below(ds, f, f2, pf, so, l, h1)
@@ -1224,31 +1224,31 @@ def par_below(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
       +h1 = below_is(t, Bk.Term.Prj{h}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.Prj{h2}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       par_below(ds, h, h2, ph, so, l, h1)
-    case Th.Par.enu{+ks, +et, +eu}:
+    case Th.Par.enu{+ks, _, +eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Enu{ks}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       {==}
-    case Th.Par.lab{+k, +et, +eu}:
+    case Th.Par.lab{+k, _, +eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Lab{k}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       {==}
     case Th.Par.mat{+k, +h, +h2, +m, +m2, ph, pm, +et, +eu}:
       +h1 = below_is(t, Bk.Term.Mat{k, h, m}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.Mat{k, h2, m2}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       K.and.i(Mg.Term.below(h2, l), Mg.Term.below(m2, l), par_below(ds, h, h2, ph, so, l, K.and.l(Mg.Term.below(h, l), Mg.Term.below(m, l), h1)), par_below(ds, m, m2, pm, so, l, K.and.r(Mg.Term.below(h, l), Mg.Term.below(m, l), h1)))
-    case Th.Par.efq{+et, +eu}:
+    case Th.Par.efq{_, +eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Efq{}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       {==}
     case Th.Par.eql{+a, +a2, +b, +b2, +T, +T2, pa, pb, pT, +et, +eu}:
       +h1 = below_is(t, Bk.Term.Eql{a, b, T}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.Eql{a2, b2, T2}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       K.and.i(Mg.Term.below(a2, l), Bool.and(Mg.Term.below(b2, l), Mg.Term.below(T2, l)), par_below(ds, a, a2, pa, so, l, K.and.l(Mg.Term.below(a, l), Bool.and(Mg.Term.below(b, l), Mg.Term.below(T, l)), h1)), K.and.i(Mg.Term.below(b2, l), Mg.Term.below(T2, l), par_below(ds, b, b2, pb, so, l, K.and.l(Mg.Term.below(b, l), Mg.Term.below(T, l), K.and.r(Mg.Term.below(a, l), Bool.and(Mg.Term.below(b, l), Mg.Term.below(T, l)), h1))), par_below(ds, T, T2, pT, so, l, K.and.r(Mg.Term.below(b, l), Mg.Term.below(T, l), K.and.r(Mg.Term.below(a, l), Bool.and(Mg.Term.below(b, l), Mg.Term.below(T, l)), h1)))))
-    case Th.Par.rfl{+et, +eu}:
+    case Th.Par.rfl{_, +eu}:
       %Equal.sym(Bk.Term, u, Bk.Term.Rfl{}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       {==}
     case Th.Par.rwt{+e, +e2, +P, +P2, +f, +f2, pe, pP, pf, +et, +eu}:
       +h1 = below_is(t, Bk.Term.Rwt{e, P, f}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.Rwt{e2, P2, f2}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       K.and.i(Mg.Term.below(e2, l), Bool.and(Mg.Term.below(P2, l), Mg.Term.below(f2, l)), par_below(ds, e, e2, pe, so, l, K.and.l(Mg.Term.below(e, l), Bool.and(Mg.Term.below(P, l), Mg.Term.below(f, l)), h1)), K.and.i(Mg.Term.below(P2, l), Mg.Term.below(f2, l), par_below(ds, P, P2, pP, so, l, K.and.l(Mg.Term.below(P, l), Mg.Term.below(f, l), K.and.r(Mg.Term.below(e, l), Bool.and(Mg.Term.below(P, l), Mg.Term.below(f, l)), h1))), par_below(ds, f, f2, pf, so, l, K.and.r(Mg.Term.below(P, l), Mg.Term.below(f, l), K.and.r(Mg.Term.below(e, l), Bool.and(Mg.Term.below(P, l), Mg.Term.below(f, l)), h1)))))
-    case Th.Par.delta{+k, +n0, +T, +o, +eg, +ec, +et}:
+    case Th.Par.delta{+k, +n0, +T, +o, +eg, _, _}:
       below_body(u, MP.Got.of(u, Ev.Book.get(ds, k), n0, T, o, eg), l, solid_body(ds, k, n0, T, u, o, so, eg))
     case Th.Par.unann{+x, +T, px, +et}:
       +h1 = below_is(t, Bk.Term.Ann{x, T}, l, et, hh)
@@ -1268,7 +1268,7 @@ def par_below(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: Th.Par<ds, t, 
     case Th.Par.hit{+q, +k, +h, +m, ph, +et}:
       +h1 = below_is(t, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}}, l, et, hh)
       par_below(ds, h, u, ph, so, l, K.and.l(Mg.Term.below(h, l), Mg.Term.below(m, l), K.and.l(Bool.and(Mg.Term.below(h, l), Mg.Term.below(m, l)), True{}, h1)))
-    case Th.Par.miss{+q, +j, +k, +h, +m, +m2, pm, +ne, +et, +eu}:
+    case Th.Par.miss{+q, +j, +k, +h, +m, +m2, pm, _, +et, +eu}:
       +h1 = below_is(t, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, l, et, hh)
       %Equal.sym(Bk.Term, u, Bk.Term.App{q, m2, Bk.Term.Lab{j}}, eu) : {Mg.Term.below(_, l) == True{} : Bool}
       K.and.i(Mg.Term.below(m2, l), True{}, par_below(ds, m, m2, pm, so, l, K.and.r(Mg.Term.below(h, l), Mg.Term.below(m, l), K.and.l(Bool.and(Mg.Term.below(h, l), Mg.Term.below(m, l)), True{}, h1))), {==})

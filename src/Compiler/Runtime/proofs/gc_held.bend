@@ -12,7 +12,7 @@ import ./gc_keep.bend as Kp
 # the word w does not point to a word between lo and hi
 def Still(+lo: Nat, +hi: Nat, w: Nt.Wd) -> Data:
   match w:
-    case Nt.Wd.ptr{_, _, +a, +uw1731}:
+    case Nt.Wd.ptr{_, _, +a, _}:
       Sp.Alt(Sp.Le(1n+a, lo), Sp.Le(hi, a))
     case _:
       Unit
@@ -38,11 +38,11 @@ def Plain(+lo: Nat, +hi: Nat, +w: Nt.Wd) -> Data:
 
 def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
   match w:
-    case Nt.Wd.ctor{+x}:
+    case Nt.Wd.ctor{_}:
       ({==}, {==})
-    case Nt.Wd.odd{+x}:
+    case Nt.Wd.odd{_}:
       ({==}, {==})
-    case Nt.Wd.lab{+x}:
+    case Nt.Wd.lab{_}:
       ({==}, {==})
     case Nt.Wd.rfl{}:
       ({==}, {==})
@@ -50,44 +50,44 @@ def plain.quiet(w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Quiet(w):
       ({==}, {==})
     case Nt.Wd.nil{}:
       ({==}, {==})
-    case Nt.Wd.nat{+x}:
+    case Nt.Wd.nat{_}:
       ({==}, {==})
-    case Nt.Wd.word{+x, +z}:
+    case Nt.Wd.word{_, _}:
       ({==}, {==})
-    case Nt.Wd.u32{+x}:
+    case Nt.Wd.u32{_}:
       ({==}, {==})
-    case Nt.Wd.fun{+x}:
+    case Nt.Wd.fun{_}:
       ({==}, {==})
-    case Nt.Wd.exp{+x}:
+    case Nt.Wd.exp{_}:
       ({==}, {==})
-    case Nt.Wd.hdr{+x, +z}:
+    case Nt.Wd.hdr{_, _}:
       ({==}, {==})
-    case Nt.Wd.ptr{+x, +z, +u, +uw1732}:
-      K.ff(Quiet(Nt.Wd.ptr{x, z, u, uw1732}), h)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff(Quiet(w), h)
     case Nt.Wd.none{}:
-      K.ff(Quiet(Nt.Wd.none{}), h)
-    case Nt.Wd.fwd{+x}:
-      K.ff(Quiet(Nt.Wd.fwd{x}), h)
-    case Nt.Wd.adr{+x}:
-      K.ff(Quiet(Nt.Wd.adr{x}), h)
-    case Nt.Wd.num{+x}:
-      K.ff(Quiet(Nt.Wd.num{x}), h)
-    case Nt.Wd.slot{+x, +z}:
-      K.ff(Quiet(Nt.Wd.slot{x, z}), h)
-    case Nt.Wd.raw{+x}:
-      K.ff(Quiet(Nt.Wd.raw{x}), h)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Quiet(Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1733}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.fwd{_}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.adr{_}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.num{_}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.slot{_, _}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.raw{_}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.flat{_, _}:
+      K.ff(Quiet(w), h)
+    case Nt.Wd.arr{_, _, _, _}:
       ({==}, {==})
 
 def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : Bool}) -> Plain(lo, hi, w):
   match w:
-    case Nt.Wd.ctor{+x}:
+    case Nt.Wd.ctor{_}:
       ({==}, Unit{})
-    case Nt.Wd.odd{+x}:
+    case Nt.Wd.odd{_}:
       ({==}, Unit{})
-    case Nt.Wd.lab{+x}:
+    case Nt.Wd.lab{_}:
       ({==}, Unit{})
     case Nt.Wd.rfl{}:
       ({==}, Unit{})
@@ -95,35 +95,35 @@ def plain.still(+lo: Nat, +hi: Nat, w: Nt.Wd, h: {Sp.Wd.is_plain(w) == True{} : 
       ({==}, Unit{})
     case Nt.Wd.nil{}:
       ({==}, Unit{})
-    case Nt.Wd.nat{+x}:
+    case Nt.Wd.nat{_}:
       ({==}, Unit{})
-    case Nt.Wd.word{+x, +z}:
+    case Nt.Wd.word{_, _}:
       ({==}, Unit{})
-    case Nt.Wd.u32{+x}:
+    case Nt.Wd.u32{_}:
       ({==}, Unit{})
-    case Nt.Wd.fun{+x}:
+    case Nt.Wd.fun{_}:
       ({==}, Unit{})
-    case Nt.Wd.exp{+x}:
+    case Nt.Wd.exp{_}:
       ({==}, Unit{})
-    case Nt.Wd.hdr{+x, +z}:
+    case Nt.Wd.hdr{_, _}:
       ({==}, Unit{})
-    case Nt.Wd.ptr{+x, +z, +u, +uw1734}:
-      K.ff(Plain(lo, hi, Nt.Wd.ptr{x, z, u, uw1734}), h)
+    case Nt.Wd.ptr{_, _, _, _}:
+      K.ff(Plain(lo, hi, w), h)
     case Nt.Wd.none{}:
-      K.ff(Plain(lo, hi, Nt.Wd.none{}), h)
-    case Nt.Wd.fwd{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.fwd{x}), h)
-    case Nt.Wd.adr{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.adr{x}), h)
-    case Nt.Wd.num{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.num{x}), h)
-    case Nt.Wd.slot{+x, +z}:
-      K.ff(Plain(lo, hi, Nt.Wd.slot{x, z}), h)
-    case Nt.Wd.raw{+x}:
-      K.ff(Plain(lo, hi, Nt.Wd.raw{x}), h)
-    case Nt.Wd.flat{+ws, +pg}:
-      K.ff(Plain(lo, hi, Nt.Wd.flat{ws, pg}), h)
-    case Nt.Wd.arr{+ax, +sx, +kx, +uw1735}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.fwd{_}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.adr{_}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.num{_}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.slot{_, _}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.raw{_}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.flat{_, _}:
+      K.ff(Plain(lo, hi, w), h)
+    case Nt.Wd.arr{_, _, _, _}:
       ({==}, Unit{})
 
 def ptr.quiet(-t: Nt.Cell, -d: Bool, -w: Nt.Wd, h: Sigma<Nat, a => Sigma<Bool, o => {w == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}>>) -> Quiet(w):

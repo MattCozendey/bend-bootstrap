@@ -24,8 +24,8 @@ import ./step_apply.bend as Al
 
 def no.first(u: Cd.Val, -k: Kd.Form, -v: Cd.Val, -kf: List<&2, Cd.Frame>, h: Kd.Of(u, k), e: {Al.is_lab(k) == False{} : Bool}) -> {Cd.Step.min(u, v, kf) == Cd.Step.stuck{} : Cd.Step}:
   match u:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{j}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {Al.is_lab(_) == False{} : Bool}; e))
+    case Cd.Val.lab{_}:
+      K.ft({Cd.Step.min(u, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {Al.is_lab(_) == False{} : Bool}; e))
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -45,8 +45,8 @@ def no.first(u: Cd.Val, -k: Kd.Form, -v: Cd.Val, -kf: List<&2, Cd.Frame>, h: Kd.
 
 def no.second(v: Cd.Val, -k: Kd.Form, -i: List<&2, Word(8n)>, -kf: List<&2, Cd.Frame>, h: Kd.Of(v, k), e: {Al.is_lab(k) == False{} : Bool}) -> {Cd.Step.min(Cd.Val.lab{i}, v, kf) == Cd.Step.stuck{} : Cd.Step}:
   match v:
-    case Cd.Val.lab{+j}:
-      K.ft({Cd.Step.min(Cd.Val.lab{i}, Cd.Val.lab{j}, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {Al.is_lab(_) == False{} : Bool}; e))
+    case Cd.Val.lab{_}:
+      K.ft({Cd.Step.min(Cd.Val.lab{i}, v, kf) == Cd.Step.stuck{} : Cd.Step}, (%Equal.sym(Kd.Form, Kd.Form.lab{}, k, h) : {Al.is_lab(_) == False{} : Bool}; e))
     case Cd.Val.rfl{}:
       {==}
     case Cd.Val.opq{}:
@@ -122,50 +122,50 @@ def min.right(a: Fl.Val, c: Fl.Val, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.en
     case Fl.Val.lab{+i} Fl.Val.lab{+j}:
       labs.right(i, j, p, x, has, fs, u, v, kf, n, q, hf, K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da), K.some.inj(Cd.Val, Cd.Val.lab{j}, v, dc), b, g)
     case Fl.Val.lab{+i} Fl.Val.rfl{}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.rfl{}), i, kf, Kd.kind(Fl.Val.rfl{}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.opq{}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.opq{}), i, kf, Kd.kind(Fl.Val.opq{}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.tup{+r, +c1, +c2}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.tup{r, c1, c2}), i, kf, Kd.kind(Fl.Val.tup{r, c1, c2}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.ctor{+j, +us}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.ctor{j, us}), i, kf, Kd.kind(Fl.Val.ctor{j, us}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.nat{+i0}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.nat{i0}), i, kf, Kd.kind(Fl.Val.nat{i0}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.u32{+z}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.u32{z}), i, kf, Kd.kind(Fl.Val.u32{z}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.word{+i0, +w}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.word{i0, w}), i, kf, Kd.kind(Fl.Val.word{i0, w}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.odd{+j}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.odd{j}), i, kf, Kd.kind(Fl.Val.odd{j}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.fun{+j, +us}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.fun{j, us}), i, kf, Kd.kind(Fl.Val.fun{j, us}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.exp{+j, +us}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.exp{j, us}), i, kf, Kd.kind(Fl.Val.exp{j, us}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.nil{}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.nil{}), i, kf, Kd.kind(Fl.Val.nil{}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.lab{+i} Fl.Val.con{+c1, +c2}:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(Fl.Val.con{c1, c2}), i, kf, Kd.kind(Fl.Val.con{c1, c2}, R.Cx.env(x), v, dc), {==})))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, (%K.some.inj(Cd.Val, Cd.Val.lab{i}, u, da) : {Cd.Step.min(_, v, kf) == Cd.Step.stuck{} : Cd.Step}; no.second(v, Kd.flow.form(c), i, kf, Kd.kind(c, R.Cx.env(x), v, dc), {==})))
     case Fl.Val.rfl{} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.rfl{}), v, kf, Kd.kind(Fl.Val.rfl{}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.opq{} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.opq{}), v, kf, Kd.kind(Fl.Val.opq{}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.tup{+r, +c1, +c2} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.tup{r, c1, c2}), v, kf, Kd.kind(Fl.Val.tup{r, c1, c2}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.ctor{+j, +us} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.ctor{j, us}), v, kf, Kd.kind(Fl.Val.ctor{j, us}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.nat{+i0} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.nat{i0}), v, kf, Kd.kind(Fl.Val.nat{i0}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.u32{+z} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.u32{z}), v, kf, Kd.kind(Fl.Val.u32{z}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.word{+i0, +w} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.word{i0, w}), v, kf, Kd.kind(Fl.Val.word{i0, w}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.odd{+j} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.odd{j}), v, kf, Kd.kind(Fl.Val.odd{j}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.fun{+j, +us} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.fun{j, us}), v, kf, Kd.kind(Fl.Val.fun{j, us}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.exp{+j, +us} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.exp{j, us}), v, kf, Kd.kind(Fl.Val.exp{j, us}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.nil{} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.nil{}), v, kf, Kd.kind(Fl.Val.nil{}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))
     case Fl.Val.con{+c1, +c2} _:
-      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(Fl.Val.con{c1, c2}), v, kf, Kd.kind(Fl.Val.con{c1, c2}, R.Cx.env(x), u, da), {==}))
+      Ap.app.stuck(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf)), g, no.first(u, Kd.flow.form(a), v, kf, Kd.kind(a, R.Cx.env(x), u, da), {==}))

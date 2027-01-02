@@ -223,13 +223,13 @@ def hi_with(-T: Data, +xs: Ar.Tree<T>, +ys: Ar.Tree<T>, +H: U32, sx: {P.Size(T, 
 
 def weaks_near(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Ar.Tree<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32) -> St.WeakOk<N, ds, w, g, m, P.At(S.Weak, a, E.Weak.slot(t))>:
   match p:
-    case St.Weaks{+xs, +ys, e, sx, sy, near, far}:
+    case St.Weaks{+xs, +ys, e, sx, _, near, _}:
       %Equal.sym(Ar.Tree<S.Weak>, a, Ar.Node{xs, ys}, e) : St.WeakOk<N, ds, w, g, m, P.At(S.Weak, _, E.Weak.slot(t))>
       lo_at(S.Weak, h => St.WeakOk<N, ds, w, g, m, h>, xs, ys, 1048576, sx, E.Weak.slot(t), weak_near(t), near)
 
 def weaks_far(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +a: Ar.Tree<S.Weak>, p: St.Weaks<N, ds, w, g, m, a>, +t: U32) -> St.FactW<N, ds, w, P.At(S.Weak, a, E.Weak.far(t))>:
   match p:
-    case St.Weaks{+xs, +ys, e, sx, sy, near, far}:
+    case St.Weaks{+xs, +ys, e, sx, _, _, far}:
       %Equal.sym(Ar.Tree<S.Weak>, a, Ar.Node{xs, ys}, e) : St.FactW<N, ds, w, P.At(S.Weak, _, E.Weak.far(t))>
       hi_at(S.Weak, h => St.FactW<N, ds, w, h>, xs, ys, 1048576, sx, E.Weak.far(t), weak_far(t), far)
 
@@ -264,24 +264,24 @@ def facts_world(-ds: List<&2, Bk.Def>, -x: St.World, -x2: St.World, eo: {St.Worl
   match f:
     case St.Facts.off{e}:
       St.Facts.off{(%Equal.sym(Bool, St.World.open(x2), St.World.open(x), eo) : {Bool.or(_, U32.is_zero(St.World.era(x2))) == True{} : Bool}; %Equal.sym(U32, St.World.era(x2), St.World.era(x), ee) : {Bool.or(St.World.open(x), U32.is_zero(_)) == True{} : Bool}; e)}
-    case St.Facts.on{e}:
-      St.Facts.on{e}
+    case St.Facts.on{_}:
+      f
 
 def sames_near(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +x: St.World, p: St.Sames<N, ds, w, g, m, x>, +a: U32, +b: U32) -> St.SameOk<N, ds, w, g, m, P.At(S.Same, St.World.same(x), Cv.Same.slot(a, b))>:
   match p:
-    case St.Sames{+xs, +ys, e, sx, sy, near, far, fo}:
+    case St.Sames{+xs, +ys, e, sx, _, near, _, _}:
       %Equal.sym(Ar.Tree<S.Same>, St.World.same(x), Ar.Node{xs, ys}, e) : St.SameOk<N, ds, w, g, m, P.At(S.Same, _, Cv.Same.slot(a, b))>
       lo_at(S.Same, h => St.SameOk<N, ds, w, g, m, h>, xs, ys, 524288, sx, Cv.Same.slot(a, b), same_near(S.Hash.of(9, a, b, 0)), near)
 
 def sames_far(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, +x: St.World, p: St.Sames<N, ds, w, g, m, x>, +k: U32, +a: U32, +b: U32) -> St.FactS<N, ds, w, P.At(S.Same, St.World.same(x), E.Fact.slot(k, a, b))>:
   match p:
-    case St.Sames{+xs, +ys, e, sx, sy, near, far, fo}:
+    case St.Sames{+xs, +ys, e, sx, _, _, far, _}:
       %Equal.sym(Ar.Tree<S.Same>, St.World.same(x), Ar.Node{xs, ys}, e) : St.FactS<N, ds, w, P.At(S.Same, _, E.Fact.slot(k, a, b))>
       hi_at(S.Same, h => St.FactS<N, ds, w, h>, xs, ys, 524288, sx, E.Fact.slot(k, a, b), same_far(S.Hash.of(U32.add(9, k), a, b, 0)), far)
 
 def sames_fo(-N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -g: U32, -m: St.M, -x: St.World, p: St.Sames<N, ds, w, g, m, x>) -> St.Facts<ds, x>:
   match p:
-    case St.Sames{xs, ys, e, sx, sy, near, far, fo}:
+    case St.Sames{_, _, _, _, _, _, _, fo}:
       fo
 
 # the entry v of this check for a and b, in the world x2
@@ -359,7 +359,7 @@ def mul_zero(a: U32) -> {U32.mul(a, 0) == 0 : U32}:
 
 def mul_zero_l(b: U32) -> {U32.mul(0, b) == 0 : U32}:
   match b:
-    case U32{y}:
+    case U32{_}:
       {==}
 
 # a product that is not 0 has no factor 0

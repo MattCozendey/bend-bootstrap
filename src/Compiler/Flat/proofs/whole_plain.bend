@@ -198,8 +198,8 @@ def jumps(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d
       +n = Nv.Term.arity(v)
       +g = Nv.Sig.of(takes, n)
       +c = Nv.Def.code.of(g, sg, k, v)
-      +e = Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([Bk.Def{k, T, v, x}])), Some{g}, own, Np.get.same(Nv.Sig, k, Some{g}, Nm.Trie.empty{}))
-      +bs = Blocks(fd, s, sg, ns, Bk.Def{k, T, v, x})
+      +e = Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, sg), Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of([d])), Some{g}, own, Np.get.same(Nv.Sig, k, Some{g}, Nm.Trie.empty{}))
+      +bs = Blocks(fd, s, sg, ns, d)
       Pj.blocks.known(bs, bs, sg, ns,
         Si.side.good(s, Def.with(fd, c), Fc.Def.args(takes, v), G.Sigs{False{}, sg}, ns,
           def.calm.with(fd, c, G.Sigs{False{}, sg}, Cm.def.of(False{}, g, sg, k, v)),
@@ -431,8 +431,8 @@ def cost.open.cut.twin(near: Bool, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom, +c1: C
   match near:
     case True{}:
       %Equal.sym(Bool, C.Code.is_front(Cd.Code.whole(d5)), C.Code.is_front(d5), front.whole(d5)) :
-        {Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && _), C.Code.cost(Cd.Code.whole(d5), True{})) == Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5)), C.Code.cost(d5, True{})) : Nat}
-      Equal.cong(Nat, Nat, z => Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5)), z), C.Code.cost(Cd.Code.whole(d5), True{}), C.Code.cost(d5, True{}), ht)
+        {Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && _), C.Code.cost(Cd.Code.whole(d5), near)) == Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5)), C.Code.cost(d5, near)) : Nat}
+      Equal.cong(Nat, Nat, z => Nat.add(C.Twin.cost(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d5)), z), C.Code.cost(Cd.Code.whole(d5), near), C.Code.cost(d5, near), ht)
     case False{}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d5), True{}), C.Code.cost(d5, True{}), ht)
 
@@ -453,49 +453,49 @@ def cost.open.cut(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom
     case Cd.Code.cut{Con{_, Con{_, Con{_, Con{_, _}}}}, +d}:
       Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(d), False{}), C.Code.cost(d, False{}), ih(d, False{}, le.drop(Code.depth(d), p, hd)))
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.ret{x}), False{}), C.Code.cost(Cd.Code.ret{x}, False{}), ih(Cd.Code.ret{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.lit{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.lit{x}), False{}), C.Code.cost(Cd.Code.lit{x}, False{}), ih(Cd.Code.lit{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.eval{x}), False{}), C.Code.cost(Cd.Code.eval{x}, False{}), ih(Cd.Code.eval{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.app{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.app{x0, x1, x2}, False{}), ih(Cd.Code.app{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.apply{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.apply{x0, x1, x2}, False{}), ih(Cd.Code.apply{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.min{x0, x1}), False{}), C.Code.cost(Cd.Code.min{x0, x1}, False{}), ih(Cd.Code.min{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.call{x0, x1}), False{}), C.Code.cost(Cd.Code.call{x0, x1}, False{}), ih(Cd.Code.call{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.jump{x0}), False{}), C.Code.cost(Cd.Code.jump{x0}, False{}), ih(Cd.Code.jump{x0}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.push{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.push{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.push{x0, x1, x2}, False{}), ih(Cd.Code.push{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.clo{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.clo{x0, x1, x2, x3}, False{}), ih(Cd.Code.clo{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.exp{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.exp{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.exp{x0, x1, x2}, False{}), ih(Cd.Code.exp{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.tup{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.tup{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.tup{x0, x1, x2, x3}, False{}), ih(Cd.Code.tup{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.con{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.con{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.con{x0, x1, x2}, False{}), ih(Cd.Code.con{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.pap{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.pap{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.pap{x0, x1, x2, x3}, False{}), ih(Cd.Code.pap{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.open{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.open{x0, x1}), False{}), C.Code.cost(Cd.Code.open{x0, x1}, False{}), ih(Cd.Code.open{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.split{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.split{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.split{x0, x1, x2}, False{}), ih(Cd.Code.split{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.unpair{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.unpair{x0, x1}), False{}), C.Code.cost(Cd.Code.unpair{x0, x1}, False{}), ih(Cd.Code.unpair{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.data{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.data{x0, x1}), False{}), C.Code.cost(Cd.Code.data{x0, x1}, False{}), ih(Cd.Code.data{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.rfl{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.rfl{x0, x1}), False{}), C.Code.cost(Cd.Code.rfl{x0, x1}, False{}), ih(Cd.Code.rfl{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.mat{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.mat{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.mat{x0, x1, x2, x3}, False{}), ih(Cd.Code.mat{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.case{+x0, +x1, +x2, +x3, +x4}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.case{x0, x1, x2, x3, x4}), False{}), C.Code.cost(Cd.Code.case{x0, x1, x2, x3, x4}, False{}), ih(Cd.Code.case{x0, x1, x2, x3, x4}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.more{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.more{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.more{x0, x1, x2}, False{}), ih(Cd.Code.more{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.stuck{}:
       {==}
 
@@ -508,49 +508,49 @@ def cost.open.c3(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom,
     case Cd.Code.con{+a5, +c5, +d}:
       cost.open.cut(near, d, a1, qd, a3, c1, c2, c3, c4, a5, c5, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.ret{x}), False{}), C.Code.cost(Cd.Code.ret{x}, False{}), ih(Cd.Code.ret{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.lit{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.lit{x}), False{}), C.Code.cost(Cd.Code.lit{x}, False{}), ih(Cd.Code.lit{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.eval{x}), False{}), C.Code.cost(Cd.Code.eval{x}, False{}), ih(Cd.Code.eval{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.app{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.app{x0, x1, x2}, False{}), ih(Cd.Code.app{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.apply{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.apply{x0, x1, x2}, False{}), ih(Cd.Code.apply{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.min{x0, x1}), False{}), C.Code.cost(Cd.Code.min{x0, x1}, False{}), ih(Cd.Code.min{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.call{x0, x1}), False{}), C.Code.cost(Cd.Code.call{x0, x1}, False{}), ih(Cd.Code.call{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.jump{x0}), False{}), C.Code.cost(Cd.Code.jump{x0}, False{}), ih(Cd.Code.jump{x0}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.push{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.push{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.push{x0, x1, x2}, False{}), ih(Cd.Code.push{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.clo{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.clo{x0, x1, x2, x3}, False{}), ih(Cd.Code.clo{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.exp{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.exp{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.exp{x0, x1, x2}, False{}), ih(Cd.Code.exp{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.tup{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.tup{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.tup{x0, x1, x2, x3}, False{}), ih(Cd.Code.tup{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.pap{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.pap{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.pap{x0, x1, x2, x3}, False{}), ih(Cd.Code.pap{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.open{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.open{x0, x1}), False{}), C.Code.cost(Cd.Code.open{x0, x1}, False{}), ih(Cd.Code.open{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.split{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.split{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.split{x0, x1, x2}, False{}), ih(Cd.Code.split{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.unpair{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.unpair{x0, x1}), False{}), C.Code.cost(Cd.Code.unpair{x0, x1}, False{}), ih(Cd.Code.unpair{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.data{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.data{x0, x1}), False{}), C.Code.cost(Cd.Code.data{x0, x1}, False{}), ih(Cd.Code.data{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.rfl{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.rfl{x0, x1}), False{}), C.Code.cost(Cd.Code.rfl{x0, x1}, False{}), ih(Cd.Code.rfl{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.cut{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.cut{x0, x1}), False{}), C.Code.cost(Cd.Code.cut{x0, x1}, False{}), ih(Cd.Code.cut{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.mat{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.mat{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.mat{x0, x1, x2, x3}, False{}), ih(Cd.Code.mat{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.case{+x0, +x1, +x2, +x3, +x4}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.case{x0, x1, x2, x3, x4}), False{}), C.Code.cost(Cd.Code.case{x0, x1, x2, x3, x4}, False{}), ih(Cd.Code.case{x0, x1, x2, x3, x4}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.more{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.more{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.more{x0, x1, x2}, False{}), ih(Cd.Code.more{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.stuck{}:
       {==}
 
@@ -563,49 +563,49 @@ def cost.open.c2(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom,
     case Cd.Code.con{+c3, +c4, +d}:
       cost.open.c3(near, d, a1, qd, a3, c1, c2, c3, c4, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.ret{x}), False{}), C.Code.cost(Cd.Code.ret{x}, False{}), ih(Cd.Code.ret{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.lit{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.lit{x}), False{}), C.Code.cost(Cd.Code.lit{x}, False{}), ih(Cd.Code.lit{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.eval{x}), False{}), C.Code.cost(Cd.Code.eval{x}, False{}), ih(Cd.Code.eval{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.app{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.app{x0, x1, x2}, False{}), ih(Cd.Code.app{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.apply{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.apply{x0, x1, x2}, False{}), ih(Cd.Code.apply{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.min{x0, x1}), False{}), C.Code.cost(Cd.Code.min{x0, x1}, False{}), ih(Cd.Code.min{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.call{x0, x1}), False{}), C.Code.cost(Cd.Code.call{x0, x1}, False{}), ih(Cd.Code.call{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.jump{x0}), False{}), C.Code.cost(Cd.Code.jump{x0}, False{}), ih(Cd.Code.jump{x0}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.push{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.push{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.push{x0, x1, x2}, False{}), ih(Cd.Code.push{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.clo{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.clo{x0, x1, x2, x3}, False{}), ih(Cd.Code.clo{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.exp{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.exp{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.exp{x0, x1, x2}, False{}), ih(Cd.Code.exp{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.tup{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.tup{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.tup{x0, x1, x2, x3}, False{}), ih(Cd.Code.tup{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.pap{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.pap{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.pap{x0, x1, x2, x3}, False{}), ih(Cd.Code.pap{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.open{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.open{x0, x1}), False{}), C.Code.cost(Cd.Code.open{x0, x1}, False{}), ih(Cd.Code.open{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.split{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.split{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.split{x0, x1, x2}, False{}), ih(Cd.Code.split{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.unpair{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.unpair{x0, x1}), False{}), C.Code.cost(Cd.Code.unpair{x0, x1}, False{}), ih(Cd.Code.unpair{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.data{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.data{x0, x1}), False{}), C.Code.cost(Cd.Code.data{x0, x1}, False{}), ih(Cd.Code.data{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.rfl{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.rfl{x0, x1}), False{}), C.Code.cost(Cd.Code.rfl{x0, x1}, False{}), ih(Cd.Code.rfl{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.cut{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.cut{x0, x1}), False{}), C.Code.cost(Cd.Code.cut{x0, x1}, False{}), ih(Cd.Code.cut{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.mat{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.mat{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.mat{x0, x1, x2, x3}, False{}), ih(Cd.Code.mat{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.case{+x0, +x1, +x2, +x3, +x4}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.case{x0, x1, x2, x3, x4}), False{}), C.Code.cost(Cd.Code.case{x0, x1, x2, x3, x4}, False{}), ih(Cd.Code.case{x0, x1, x2, x3, x4}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.more{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(Cd.Code.more{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.more{x0, x1, x2}, False{}), ih(Cd.Code.more{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, 2n+z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.stuck{}:
       {==}
 
@@ -618,49 +618,49 @@ def cost.open.c1(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +qd: Bool, +a3: Cd.Atom,
     case Cd.Code.con{+c1, +c2, +d}:
       cost.open.c2(near, d, a1, qd, a3, c1, c2, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.ret{x}), False{}), C.Code.cost(Cd.Code.ret{x}, False{}), ih(Cd.Code.ret{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.lit{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.lit{x}), False{}), C.Code.cost(Cd.Code.lit{x}, False{}), ih(Cd.Code.lit{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.eval{+x}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.eval{x}), False{}), C.Code.cost(Cd.Code.eval{x}, False{}), ih(Cd.Code.eval{x}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.app{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.app{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.app{x0, x1, x2}, False{}), ih(Cd.Code.app{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.apply{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.apply{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.apply{x0, x1, x2}, False{}), ih(Cd.Code.apply{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.min{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.min{x0, x1}), False{}), C.Code.cost(Cd.Code.min{x0, x1}, False{}), ih(Cd.Code.min{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.call{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.call{x0, x1}), False{}), C.Code.cost(Cd.Code.call{x0, x1}, False{}), ih(Cd.Code.call{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.jump{+x0}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.jump{x0}), False{}), C.Code.cost(Cd.Code.jump{x0}, False{}), ih(Cd.Code.jump{x0}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.push{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.push{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.push{x0, x1, x2}, False{}), ih(Cd.Code.push{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.clo{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.clo{x0, x1, x2, x3}, False{}), ih(Cd.Code.clo{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.exp{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.exp{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.exp{x0, x1, x2}, False{}), ih(Cd.Code.exp{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.tup{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.tup{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.tup{x0, x1, x2, x3}, False{}), ih(Cd.Code.tup{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.pap{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.pap{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.pap{x0, x1, x2, x3}, False{}), ih(Cd.Code.pap{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.open{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.open{x0, x1}), False{}), C.Code.cost(Cd.Code.open{x0, x1}, False{}), ih(Cd.Code.open{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.split{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.split{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.split{x0, x1, x2}, False{}), ih(Cd.Code.split{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.unpair{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.unpair{x0, x1}), False{}), C.Code.cost(Cd.Code.unpair{x0, x1}, False{}), ih(Cd.Code.unpair{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.data{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.data{x0, x1}), False{}), C.Code.cost(Cd.Code.data{x0, x1}, False{}), ih(Cd.Code.data{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.rfl{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.rfl{x0, x1}), False{}), C.Code.cost(Cd.Code.rfl{x0, x1}, False{}), ih(Cd.Code.rfl{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.cut{+x0, +x1}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.cut{x0, x1}), False{}), C.Code.cost(Cd.Code.cut{x0, x1}, False{}), ih(Cd.Code.cut{x0, x1}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.mat{+x0, +x1, +x2, +x3}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.mat{x0, x1, x2, x3}), False{}), C.Code.cost(Cd.Code.mat{x0, x1, x2, x3}, False{}), ih(Cd.Code.mat{x0, x1, x2, x3}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.case{+x0, +x1, +x2, +x3, +x4}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.case{x0, x1, x2, x3, x4}), False{}), C.Code.cost(Cd.Code.case{x0, x1, x2, x3, x4}, False{}), ih(Cd.Code.case{x0, x1, x2, x3, x4}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.more{+x0, +x1, +x2}:
-      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(Cd.Code.more{x0, x1, x2}), False{}), C.Code.cost(Cd.Code.more{x0, x1, x2}, False{}), ih(Cd.Code.more{x0, x1, x2}, False{}, hd))
+      Equal.cong(Nat, Nat, z => Nat.add(32n, z), C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), ih(c, False{}, hd))
     case Cd.Code.stuck{}:
       {==}
 
@@ -672,49 +672,49 @@ def cost.open.true(+near: Bool, c: Cd.Code, +a1: Cd.Atom, +p: Nat,
     case Cd.Code.split{+qd, +a3, +d}:
       cost.open.c1(near, d, a1, qd, a3, p, le.drop(Code.depth(d), p, hd), ih)
     case Cd.Code.ret{+x}:
-      ih(Cd.Code.ret{x}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.lit{+x}:
-      ih(Cd.Code.lit{x}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.eval{+x}:
-      ih(Cd.Code.eval{x}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.app{+x0, +x1, +x2}:
-      ih(Cd.Code.app{x0, x1, x2}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.apply{+x0, +x1, +x2}:
-      ih(Cd.Code.apply{x0, x1, x2}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.min{+x0, +x1}:
-      ih(Cd.Code.min{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.call{+x0, +x1}:
-      ih(Cd.Code.call{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.jump{+x0}:
-      ih(Cd.Code.jump{x0}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.push{+x0, +x1, +x2}:
-      ih(Cd.Code.push{x0, x1, x2}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.clo{+x0, +x1, +x2, +x3}:
-      ih(Cd.Code.clo{x0, x1, x2, x3}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.exp{+x0, +x1, +x2}:
-      ih(Cd.Code.exp{x0, x1, x2}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.tup{+x0, +x1, +x2, +x3}:
-      ih(Cd.Code.tup{x0, x1, x2, x3}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.con{+x0, +x1, +x2}:
-      ih(Cd.Code.con{x0, x1, x2}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.pap{+x0, +x1, +x2, +x3}:
-      ih(Cd.Code.pap{x0, x1, x2, x3}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.open{+x0, +x1}:
-      ih(Cd.Code.open{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.unpair{+x0, +x1}:
-      ih(Cd.Code.unpair{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.data{+x0, +x1}:
-      ih(Cd.Code.data{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.rfl{+x0, +x1}:
-      ih(Cd.Code.rfl{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.cut{+x0, +x1}:
-      ih(Cd.Code.cut{x0, x1}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.mat{+x0, +x1, +x2, +x3}:
-      ih(Cd.Code.mat{x0, x1, x2, x3}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.case{+x0, +x1, +x2, +x3, +x4}:
-      ih(Cd.Code.case{x0, x1, x2, x3, x4}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.more{+x0, +x1, +x2}:
-      ih(Cd.Code.more{x0, x1, x2}, False{}, hd)
+      ih(c, False{}, hd)
     case Cd.Code.stuck{}:
       {==}
 
@@ -740,35 +740,35 @@ def cost.whole.go(fuel: Nat, c: Cd.Code, +near: Bool, hd: {Nat.is_le(Code.depth(
     case 0n Cd.Code.stuck{}:
       {==}
     case 0n Cd.Code.open{+a1, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.open{a1, d}), near) == C.Code.cost(Cd.Code.open{a1, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.push{+f, +as, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.push{f, as, d}), near) == C.Code.cost(Cd.Code.push{f, as, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.clo{+q, +f, +as, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.clo{q, f, as, d}), near) == C.Code.cost(Cd.Code.clo{q, f, as, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.exp{+f, +as, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.exp{f, as, d}), near) == C.Code.cost(Cd.Code.exp{f, as, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.tup{+q, +a, +b, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.tup{q, a, b, d}), near) == C.Code.cost(Cd.Code.tup{q, a, b, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.con{+a, +b, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.con{a, b, d}), near) == C.Code.cost(Cd.Code.con{a, b, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.pap{+k, +n, +a, +d}:
       bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.pap{k, n, a, d}), near) == C.Code.cost(Cd.Code.pap{k, n, a, d}, near) : Nat}, hd)
     case 0n Cd.Code.split{+q, +a, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.split{q, a, d}), near) == C.Code.cost(Cd.Code.split{q, a, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.unpair{+a, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.unpair{a, d}), near) == C.Code.cost(Cd.Code.unpair{a, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.data{+a, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.data{a, d}), near) == C.Code.cost(Cd.Code.data{a, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.rfl{+a, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.rfl{a, d}), near) == C.Code.cost(Cd.Code.rfl{a, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.cut{+as, +d}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.cut{as, d}), near) == C.Code.cost(Cd.Code.cut{as, d}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.mat{+a, +k, +h, +m}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.mat{a, k, h, m}), near) == C.Code.cost(Cd.Code.mat{a, k, h, m}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.more{+a, +h, +m}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.more{a, h, m}), near) == C.Code.cost(Cd.Code.more{a, h, m}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 0n Cd.Code.case{+a, +k, +r, +h, +m}:
-      bool.ff({C.Code.cost(Cd.Code.whole(Cd.Code.case{a, k, r, h, m}), near) == C.Code.cost(Cd.Code.case{a, k, r, h, m}, near) : Nat}, hd)
+      bool.ff({C.Code.cost(Cd.Code.whole(c), near) == C.Code.cost(c, near) : Nat}, hd)
     case 1n+(+p) Cd.Code.open{+a1, +d}:
       cost.open.true(near, d, a1, p, hd, +x => +n => hx => cost.whole.go(p, x, n, hx))
     case 1n+_ Cd.Code.lit{+v}:
@@ -906,10 +906,10 @@ def asks.with(fd: Bool, d: Cd.Def, +most: Nat, h: Pr.Def.asks(d, most)) -> Pr.De
       h
     case True{} Cd.Def.fun{_, _, +c}:
       (a, b) = h
-      ((%Equal.sym(Nat, C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), cost.whole(c, False{})) : {Nat.is_le(_, most) == True{} : Bool}; a), under.whole(c, most, b))
+      ((%Equal.sym(Nat, C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), cost.whole(c, False{})) : {Nat.is_le(_, most) == fd : Bool}; a), under.whole(c, most, b))
     case True{} Cd.Def.run{_, +c}:
       (a, b) = h
-      ((%Equal.sym(Nat, C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), cost.whole(c, False{})) : {Nat.is_le(_, most) == True{} : Bool}; a), under.whole(c, most, b))
+      ((%Equal.sym(Nat, C.Code.cost(Cd.Code.whole(c), False{}), C.Code.cost(c, False{}), cost.whole(c, False{})) : {Nat.is_le(_, most) == fd : Bool}; a), under.whole(c, most, b))
 
 def plain.low(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, d: Bk.Def, +most: Nat, +hm: {Nat.is_le(Nat.add(128n, C.Term.words(Pl.Def.term(d))), most) == True{} : Bool}) ->
   A.Lows(Blocks(fd, s, sg, ns, d), most):

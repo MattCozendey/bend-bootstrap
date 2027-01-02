@@ -226,27 +226,27 @@ def arm(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: 
     case Fl.Val.odd{+j}:
       pick(Sd.Name.is_eq(j, k), p, ls, n, ks, e, g, F, i, o, o2, d, d2, iho, ihd)
     case Fl.Val.lab{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.lab{a1}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.rfl{}:
-      arm.of(Fl.Val.view(Fl.Val.rfl{}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.opq{}:
-      arm.of(Fl.Val.view(Fl.Val.opq{}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.tup{+a1, +a2, +a3}:
-      arm.of(Fl.Val.view(Fl.Val.tup{a1, a2, a3}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.ctor{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.ctor{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.nat{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.nat{a1}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.u32{+a1}:
-      arm.of(Fl.Val.view(Fl.Val.u32{a1}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.word{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.word{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.fun{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.fun{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.exp{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.exp{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.nil{}:
-      arm.of(Fl.Val.view(Fl.Val.nil{}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
     case Fl.Val.con{+a1, +a2}:
-      arm.of(Fl.Val.view(Fl.Val.con{a1, a2}), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
+      arm.of(Fl.Val.view(v), p, ls, n, ks, e, g, F, i, k, r, c, c2, o, o2, d, d2, ihc, iho, ihd)
 

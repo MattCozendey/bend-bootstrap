@@ -309,11 +309,11 @@ def steps.two(u: Ps.At, +p: Nat, +q: Nat, h: Sp.Le(2n+p, Steps(u, 1n+q))) -> Sp.
 def scan.nil(+v: Lk.Env, +z: In.Zone, +most: Nat, +s: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +j: Nat, +zs: Sp.Tree, es: List<&2, Bool>, +u: Ps.At, fv: Lk.Env.fine(v), +inv: In.Inv(z, In.Phase{h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, es, zs}), few: Sp.Le(top, most), +room: Room(z, v)) -> Ends(v, z, most, Run(v, z, u, s, m, top)):
   match es:
     case Nil{}:
-      +n = ends.at(z, h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, Nil{}, zs, inv)
-      (h, (m, (top, (ns, (j, (zs, (run.end(v, z, u, s, m, top, fv, K.le.trans(Ps.At.at(u), top, Lk.Env.end(v), L.eq.le(Ps.At.at(u), top, n), Lk.within(z, h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, Nil{}, zs, Lk.Env.end(v), inv, room)), L.le.rev(top, Ps.At.at(u), n)),
-        ((%n : In.Inv(z, In.Phase{h, m, top, ns, _, j, Sp.Tree.nil{}, Nil{}, zs}); inv), few))))))))
+      +n = ends.at(z, h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, es, zs, inv)
+      (h, (m, (top, (ns, (j, (zs, (run.end(v, z, u, s, m, top, fv, K.le.trans(Ps.At.at(u), top, Lk.Env.end(v), L.eq.le(Ps.At.at(u), top, n), Lk.within(z, h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, es, zs, Lk.Env.end(v), inv, room)), L.le.rev(top, Ps.At.at(u), n)),
+        ((%n : In.Inv(z, In.Phase{h, m, top, ns, _, j, Sp.Tree.nil{}, es, zs}); inv), few))))))))
     case Con{+e, +rest}:
-      Empty.absurd(Ends(v, z, most, Run(v, z, u, s, m, top)), Lk.soon.of(z, h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, Con{e, rest}, zs, inv))
+      Empty.absurd(Ends(v, z, most, Run(v, z, u, s, m, top)), Lk.soon.of(z, h, m, top, ns, Ps.At.at(u), j, Sp.Tree.nil{}, es, zs, inv))
 
 # c: how many words there are at most. Each one is a step of the proof, and each pointer and each
 # second word a step of the run
@@ -327,31 +327,31 @@ def scan.any(c: Nat, tr: Sp.Tree, +es: List<&2, Bool>, u: Ps.At, q: Nat, +v: Lk.
     case 2n+(+p) Sp.Tree.nil{} +u0 +q0:
       scan.nil(v, z, most, q0, h, m, top, ns, j, zs, es, u0, fv, inv, few, K.p2.fst(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, Ps.At.at(u0))), fuel))
     case 2n+(+p) Sp.Tree.con{+x, +rest} Ps.At.first{+a} 1n+(+s):
-      +tq = {Sp.Tree.con{x, rest} : Sp.Tree}
+      +tq = {tr : Sp.Tree}
       +room = K.p2.fst(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, a)), fuel)
       +lt = Lk.under(z, h, m, top, ns, a, j, tq, es, zs, 0n, inv, K.le.of_zero(Sp.Tree.count(rest)))
-      +enough = L.le([In.Zone.hi(z), In.Zone.ens(z), p, s, a], [L.F{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{4n}}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{3n}}, L.V{4n}}, (K.p2.snd(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, a)), fuel), (steps.two(Ps.At.first{a}, p, s, cq), {==})))
-      step(v, z, most, s, Ps.At.first{a}, h, m, top, ns, j, tq, es, zs, fv, fine, inv, few, room, enough, lt,
+      +enough = L.le([In.Zone.hi(z), In.Zone.ens(z), p, s, a], [L.F{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{4n}}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{3n}}, L.V{4n}}, (K.p2.snd(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, a)), fuel), (steps.two(u, p, s, cq), {==})))
+      step(v, z, most, s, u, h, m, top, ns, j, tq, es, zs, fv, fine, inv, few, room, enough, lt,
         Lk.look(v, z, most, s, h, m, top, ns, a, j, tq, es, zs, 0n, fv, fine, inv, few, K.le.of_zero(Sp.Tree.count(rest)), room,
           deep.of(z, s, top, K.le.trans(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+s, a), Nat.add(2n+s, top), enough, L.le.sum(2n+s, 2n+s, a, top, K.le.refl(2n+s), K.le.trans(a, 1n+a, top, K.le.succ(a, a, K.le.refl(a)), lt))), Lk.within(z, h, m, top, ns, a, j, tq, es, zs, In.Zone.ens(z), inv, K.le.refl(In.Zone.ens(z))))),
-        inv2 => few2 => scan.any(1n+p, rest, So.Flags.tail(es), Ps.At.second{a, Nt.Mem.get(m, a)}, 1n+s, v, z, most, h, m, top, ns, 1n+j, zs, fv, fine, inv2, few2, fuel.next(z, 1n+p, a, Lk.Env.end(v), fuel), steps.two(Ps.At.first{a}, p, s, cq)),
-        +h2 => +m2 => +top2 => +ns2 => +q2 => +es2 => +zs2 => inv2 => few2 => call(v, z, most, s, 1n+a, m2, top2, scan.any(1n+p, q2, es2, Ps.At.first{1n+a}, s, v, z, most, h2, m2, top2, ns2, 1n+j, zs2, fv, fine, inv2, few2, fuel.next(z, 1n+p, a, Lk.Env.end(v), fuel), steps.two(Ps.At.first{a}, p, s, cq))))
+        inv2 => few2 => scan.any(1n+p, rest, So.Flags.tail(es), Ps.At.second{a, Nt.Mem.get(m, a)}, 1n+s, v, z, most, h, m, top, ns, 1n+j, zs, fv, fine, inv2, few2, fuel.next(z, 1n+p, a, Lk.Env.end(v), fuel), steps.two(u, p, s, cq)),
+        +h2 => +m2 => +top2 => +ns2 => +q2 => +es2 => +zs2 => inv2 => few2 => call(v, z, most, s, 1n+a, m2, top2, scan.any(1n+p, q2, es2, Ps.At.first{1n+a}, s, v, z, most, h2, m2, top2, ns2, 1n+j, zs2, fv, fine, inv2, few2, fuel.next(z, 1n+p, a, Lk.Env.end(v), fuel), steps.two(u, p, s, cq))))
     case 2n+(+p) Sp.Tree.con{+x, +rest} Ps.At.second{+a, +w} 1n+(+s):
-      +tq = {Sp.Tree.con{x, rest} : Sp.Tree}
+      +tq = {tr : Sp.Tree}
       +room = K.p2.fst(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, 1n+a)), fuel)
       +lt = Lk.under(z, h, m, top, ns, 1n+a, j, tq, es, zs, 0n, inv, K.le.of_zero(Sp.Tree.count(rest)))
-      +enough = L.le([In.Zone.hi(z), In.Zone.ens(z), p, s, 1n+a], [L.F{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{4n}}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{3n}}, L.V{4n}}, (K.p2.snd(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, 1n+a)), fuel), (steps.two(Ps.At.second{a, w}, p, s, cq), {==})))
-      step(v, z, most, s, Ps.At.second{a, w}, h, m, top, ns, j, tq, es, zs, fv, fine, inv, few, room, enough, lt,
+      +enough = L.le([In.Zone.hi(z), In.Zone.ens(z), p, s, 1n+a], [L.F{L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{2n}}, L.V{4n}}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{2n}, L.V{3n}}, L.V{4n}}, (K.p2.snd(Sp.Le(In.Zone.ens(z), Lk.Env.end(v)), Sp.Le(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+p, 1n+a)), fuel), (steps.two(u, p, s, cq), {==})))
+      step(v, z, most, s, u, h, m, top, ns, j, tq, es, zs, fv, fine, inv, few, room, enough, lt,
         Lk.look(v, z, most, s, h, m, top, ns, 1n+a, j, tq, es, zs, 0n, fv, fine, inv, few, K.le.of_zero(Sp.Tree.count(rest)), room,
           deep.of(z, s, top, K.le.trans(2n+Nat.add(In.Zone.hi(z), In.Zone.ens(z)), Nat.add(2n+s, 1n+a), Nat.add(2n+s, top), enough, L.le.sum(2n+s, 2n+s, 1n+a, top, K.le.refl(2n+s), K.le.trans(1n+a, 1n+1n+a, top, K.le.succ(1n+a, 1n+a, K.le.refl(1n+a)), lt))), Lk.within(z, h, m, top, ns, 1n+a, j, tq, es, zs, In.Zone.ens(z), inv, K.le.refl(In.Zone.ens(z))))),
-        inv2 => few2 => call(v, z, most, s, 2n+a, m, top, scan.any(1n+p, rest, So.Flags.tail(es), Ps.At.first{2n+a}, s, v, z, most, h, m, top, ns, 1n+j, zs, fv, fine, inv2, few2, fuel.next(z, 1n+p, 1n+a, Lk.Env.end(v), fuel), steps.two(Ps.At.second{a, w}, p, s, cq))),
-        +h2 => +m2 => +top2 => +ns2 => +q2 => +es2 => +zs2 => inv2 => few2 => call(v, z, most, s, 1n+1n+a, m2, top2, scan.any(1n+p, q2, es2, Ps.At.first{1n+1n+a}, s, v, z, most, h2, m2, top2, ns2, 1n+j, zs2, fv, fine, inv2, few2, fuel.next(z, 1n+p, 1n+a, Lk.Env.end(v), fuel), steps.two(Ps.At.second{a, w}, p, s, cq))))
+        inv2 => few2 => call(v, z, most, s, 2n+a, m, top, scan.any(1n+p, rest, So.Flags.tail(es), Ps.At.first{2n+a}, s, v, z, most, h, m, top, ns, 1n+j, zs, fv, fine, inv2, few2, fuel.next(z, 1n+p, 1n+a, Lk.Env.end(v), fuel), steps.two(u, p, s, cq))),
+        +h2 => +m2 => +top2 => +ns2 => +q2 => +es2 => +zs2 => inv2 => few2 => call(v, z, most, s, 1n+1n+a, m2, top2, scan.any(1n+p, q2, es2, Ps.At.first{1n+1n+a}, s, v, z, most, h2, m2, top2, ns2, 1n+j, zs2, fv, fine, inv2, few2, fuel.next(z, 1n+p, 1n+a, Lk.Env.end(v), fuel), steps.two(u, p, s, cq))))
     case 2n+(+p) Sp.Tree.con{_, _} +u0 0n:
       steps.no(Ends(v, z, most, Run(v, z, u0, 0n, m, top)), u0, p, cq)
     case 2n+_ Sp.Tree.leaf{+x} +u0 +q0:
-      Empty.absurd(Ends(v, z, most, Run(v, z, u0, q0, m, top)), Lk.list.of(z, h, m, top, ns, Ps.At.at(u0), j, Sp.Tree.leaf{x}, es, zs, inv))
+      Empty.absurd(Ends(v, z, most, Run(v, z, u0, q0, m, top)), Lk.list.of(z, h, m, top, ns, Ps.At.at(u0), j, tr, es, zs, inv))
     case 2n+_ Sp.Tree.cell{+t, +d, +ks} +u0 +q0:
-      Empty.absurd(Ends(v, z, most, Run(v, z, u0, q0, m, top)), Lk.list.of(z, h, m, top, ns, Ps.At.at(u0), j, Sp.Tree.cell{t, d, ks}, es, zs, inv))
+      Empty.absurd(Ends(v, z, most, Run(v, z, u0, q0, m, top)), Lk.list.of(z, h, m, top, ns, Ps.At.at(u0), j, tr, es, zs, inv))
 
 # FACT
 def scan.run(k: Nat, +v: Lk.Env, +z: In.Zone, +most: Nat, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, +q: Sp.Tree, +es: List<&2, Bool>, +zs: Sp.Tree, +fv: Lk.Env.fine(v), +fine: In.Zone.fine(z),

@@ -37,7 +37,7 @@ def if.ok(ok: Bool, -act: Unit -> Dr.Act, -x: R.Cx, +env: Fl.Val, f: @e: R.True(
 
 def names.of(t: Dr.Tab, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), h: R.TabOk(t, x, env, r)) -> {Dr.Tab.names(t) == D.Rho.length(r) : Nat}:
   match t:
-    case Dr.Tab{+es, +m, +n}:
+    case Dr.Tab{_, _, _}:
       match h:
         case (_, (e, _)):
           e
@@ -208,10 +208,10 @@ def imm.val(+p: Fl.Val, -u: Fl.Atom, -env: Fl.Val, -v: Fl.Val, l: {Dr.Look.atom(
 def picks.of(c: Bool, +o: Nt.Rel, +a: Dr.Sym, +b: Dr.Sym, s: Dr.Sym, t: Dr.Sym, +u: Fl.Atom, +w: Fl.Atom, -env: Fl.Val, +v: Fl.Val, -tb: Dr.Tab, ls: {Dr.Look.atom(Dr.Tab.look(tb, s)) == Dr.Got.ok{[u]} : Dr.Got}, lt: {Dr.Look.atom(Dr.Tab.look(tb, t)) == Dr.Got.ok{[w]} : Dr.Got},
   e: {Fl.Atom.val(env, Fl.Pick.atom(c, u, w)) == Some{v} : Maybe<&2, Fl.Val>}) -> O.Picks(Dr.Node.pick{o, a, b, s, t}, v):
   match c s t:
-    case True{} Dr.Sym.imm{+p} Dr.Sym.imm{+q}:
-      (True{}, imm.val(p, u, env, v, ls, e))
-    case False{} Dr.Sym.imm{+p} Dr.Sym.imm{+q}:
-      (False{}, imm.val(q, w, env, v, lt, e))
+    case True{} Dr.Sym.imm{+p} Dr.Sym.imm{_}:
+      (c, imm.val(p, u, env, v, ls, e))
+    case False{} Dr.Sym.imm{_} Dr.Sym.imm{+q}:
+      (c, imm.val(q, w, env, v, lt, e))
     case _ Dr.Sym.nam{_} _:
       Unit{}
     case _ Dr.Sym.con{_, _} _:

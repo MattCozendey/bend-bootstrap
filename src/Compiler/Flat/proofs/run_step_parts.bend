@@ -296,7 +296,7 @@ def split.at(at: Fl.Atom, +q0: Bool, +a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: 
   w: In(C.Apart.code(at, z => Fa.Code.with(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), c => Fa.Split.code(q0, at, n, c))), p, E)) -> Part(d, p, E, h, ns, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u, g):
   match at:
     case Fl.Atom.loc{+j}:
-      (F.split.fit(q0, a, d, D.Env.defs(E), ls, n, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), c => Fa.Split.code(q0, Fl.Atom.loc{j}, n, c), p, E, w, r => split.in(Fa.Code.needs_pair(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), n, 8n), q0, Fl.Atom.loc{j}, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), p, E, r))))
+      (F.split.fit(q0, a, d, D.Env.defs(E), ls, n, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), c => Fa.Split.code(q0, at, n, c), p, E, w, r => split.in(Fa.Code.needs_pair(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), n, 8n), q0, at, C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u), p, E, r))))
     case Fl.Atom.imm{_}:
       Empty.absurd(Part(d, p, E, h, ns, Ps.Lvs.append(ls, Ps.Lvs.terms(2n, n)), 2n+n, u, g), lo)
 
@@ -309,7 +309,7 @@ def unpair.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h:
   w: In(C.Apart.code(at, z => Fa.Code.with(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), c => Fl.Code.unpair{at, c})), p, E)) -> Part(d, p, E, h, ns, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u, g):
   match at:
     case Fl.Atom.loc{+j}:
-      (F.unpair.fit(a, d, D.Env.defs(E), ls, n, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), c => Fl.Code.unpair{Fl.Atom.loc{j}, c}, p, E, w, r => Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), S.Env.names(E), S.Prog.parts(p)), r))))
+      (F.unpair.fit(a, d, D.Env.defs(E), ls, n, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), c => Fl.Code.unpair{at, c}, p, E, w, r => Tk.and.r(H.Atom.in(at, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u), S.Env.names(E), S.Prog.parts(p)), r))))
     case Fl.Atom.imm{_}:
       Empty.absurd(Part(d, p, E, h, ns, Ps.Lvs.append(ls, Ps.Lvs.terms(3n, n)), 3n+n, u, g), lo)
 
@@ -326,7 +326,7 @@ def data.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: N
   w: In(C.Test.code(at, v => Fl.Val.is_data(v), z => C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), c => Fl.Code.data{at, c}), p, E)) -> Part(d, p, E, h, ns, ls, n, u, g):
   match at:
     case Fl.Atom.loc{+j}:
-      (F.data.loc(a, d, D.Env.defs(E), ls, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), c => Fl.Code.data{Fl.Atom.loc{j}, c}, p, E, w, r => Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), r))))
+      (F.data.loc(a, d, D.Env.defs(E), ls, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), c => Fl.Code.data{at, c}, p, E, w, r => Tk.and.r(H.Atom.in(at, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), r))))
     case Fl.Atom.imm{+v}:
       data.imm(v, a, d, p, E, h, ns, ls, n, u, g, e, lo, k, o, w)
 
@@ -372,7 +372,7 @@ def rfl.at(at: Fl.Atom, +a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt
   w: In(C.Test.code(at, v => Fa.Val.is_rfl(v), z => C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), c => Fl.Code.rfl{at, c}), p, E)) -> Part(d, p, E, h, ns, ls, n, u, g):
   match at:
     case Fl.Atom.loc{+j}:
-      (F.rfl.loc(a, d, D.Env.defs(E), ls, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), c => Fl.Code.rfl{Fl.Atom.loc{j}, c}, p, E, w, r => Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), r))))
+      (F.rfl.loc(a, d, D.Env.defs(E), ls, j, g, e, k), (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), c => Fl.Code.rfl{at, c}, p, E, w, r => Tk.and.r(H.Atom.in(at, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), r))))
     case Fl.Atom.imm{+v}:
       rfl.imm(v, a, d, p, E, h, ns, ls, n, u, g, e, lo, k, o, w)
 
@@ -387,11 +387,11 @@ def open.at(l: Ps.Lv, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.
     case Ps.Lv.con{_, _, _}:
       (k, (o, w))
     case Ps.Lv.list{Fl.Atom.loc{+j}, +r}:
-      (k, (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, F.Open.levels(Ps.Lv.list{Fl.Atom.loc{j}, r}, n)), 2n+n, u), c => Fl.Code.open{Fl.Atom.loc{j}, c}, p, E, w, r2 => Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, F.Open.levels(Ps.Lv.list{Fl.Atom.loc{j}, r}, n)), 2n+n, u), S.Env.names(E), S.Prog.parts(p)), r2))))
-    case Ps.Lv.list{Fl.Atom.imm{+v}, +r}:
-      Empty.absurd(Part(d, p, E, h, ns, Ps.Lvs.append(ls, F.Open.levels(Ps.Lv.list{Fl.Atom.imm{v}, r}, n)), Ff.Open.count(Ps.Lv.list{Fl.Atom.imm{v}, r}, n), u, g), lo)
-    case Ps.Lv.term{+b}:
-      Empty.absurd(Part(d, p, E, h, ns, Ps.Lvs.append(ls, F.Open.levels(Ps.Lv.term{b}, n)), Ff.Open.count(Ps.Lv.term{b}, n), u, g), lo)
+      (k, (o, with.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, F.Open.levels(l, n)), 2n+n, u), c => Fl.Code.open{Fl.Atom.loc{j}, c}, p, E, w, r2 => Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(d, Fa.Place{h, ns}, Ps.Lvs.append(ls, F.Open.levels(l, n)), 2n+n, u), S.Env.names(E), S.Prog.parts(p)), r2))))
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
+      Empty.absurd(Part(d, p, E, h, ns, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n), u, g), lo)
+    case Ps.Lv.term{_}:
+      Empty.absurd(Part(d, p, E, h, ns, Ps.Lvs.append(ls, F.Open.levels(l, n)), Ff.Open.count(l, n), u, g), lo)
 
 def open.part(+a: Cd.Atom, +d: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Ls.Opens(Ps.Atom.lv(ls, a)), x: Part(Cd.Code.open{a, d}, p, E, h, ns, ls, n, u, g)) -> Part(d, p, E, h, ns, Ps.Lvs.append(ls, F.Open.levels(Ps.Atom.lv(ls, a), n)), Ff.Open.count(Ps.Atom.lv(ls, a), n), u, g):
   match x:
@@ -421,7 +421,7 @@ def mat.first.at(at: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code,
   match at:
     case Fl.Atom.loc{+j}:
       (fst(F.Fit(h1, D.Env.defs(E), ls, g), F.Fit(m1, D.Env.defs(E), ls, g), F.mat.loc(a, k, h1, m1, D.Env.defs(E), ls, j, g, e, f)), (fst(Pl.Owns(Ps.Code.sites(h1, ls, n), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, n), h, Nat.add(C.Sites.count(h1, ls, n), u), E), Pl.owns.app(Ps.Code.sites(h1, ls, n), Ps.Code.sites(m1, ls, n), h, u, E, o)),
-        or.first(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), c => d => Fl.Code.mat{Fl.Atom.loc{j}, k, c, d}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
+        or.first(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(at, C.Sites.count(h1, ls, n), u)), c => d => Fl.Code.mat{at, k, c, d}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(at, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(at, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(at, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
     case Fl.Atom.imm{Fl.Val.lab{+q}}:
       mat.first.lab(q, a, k, h1, m1, p, E, h, ns, ls, n, u, g, e, lo, f, o, w)
     case Fl.Atom.imm{Fl.Val.rfl{}}:
@@ -462,7 +462,7 @@ def mat.second.at(at: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code
   match at:
     case Fl.Atom.loc{+j}:
       (snd(F.Fit(h1, D.Env.defs(E), ls, g), F.Fit(m1, D.Env.defs(E), ls, g), F.mat.loc(a, k, h1, m1, D.Env.defs(E), ls, j, g, e, f)), (snd(Pl.Owns(Ps.Code.sites(h1, ls, n), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, n), h, Nat.add(C.Sites.count(h1, ls, n), u), E), Pl.owns.app(Ps.Code.sites(h1, ls, n), Ps.Code.sites(m1, ls, n), h, u, E, o)),
-        or.second(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), c => d => Fl.Code.mat{Fl.Atom.loc{j}, k, c, d}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(Fl.Atom.loc{j}, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
+        or.second(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(at, C.Sites.count(h1, ls, n), u)), c => d => Fl.Code.mat{at, k, c, d}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(at, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(at, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, ls, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.Mat.next(at, C.Sites.count(h1, ls, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
     case Fl.Atom.imm{Fl.Val.lab{+q}}:
       mat.second.lab(q, a, k, h1, m1, p, E, h, ns, ls, n, u, g, e, lo, f, o, w)
     case Fl.Atom.imm{Fl.Val.rfl{}}:
@@ -498,14 +498,14 @@ def mat.second(+a: Cd.Atom, +k: List<&2, Word(8n)>, +h1: Cd.Code, +m1: Cd.Code, 
 def more.first.at(l: Ps.Lv, +h1: Cd.Code, +m1: Cd.Code, +hs: List<&2, Ps.Lv>, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Ls.Way(l, True{}), f: F.More.of(l, F.Fit(h1, D.Env.defs(E), hs, g), F.Fit(m1, D.Env.defs(E), ls, g)), o: Pr.Has(Ps.Sites.specs(Ps.More.sites(l, z => Ps.Code.sites(h1, hs, n), z => Ps.Code.sites(m1, ls, n)), h, u), E),
   w: In(C.More.code(l, z => C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), z => C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u))), p, E)) -> Part(h1, p, E, h, ns, hs, n, u, g):
   match l:
-    case Ps.Lv.con{+i0, +la, +lb}:
+    case Ps.Lv.con{_, _, _}:
       (f, (o, w))
-    case Ps.Lv.list{Fl.Atom.imm{+v}, +r0}:
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
       Empty.absurd(Part(h1, p, E, h, ns, hs, n, u, g), lo)
     case Ps.Lv.list{Fl.Atom.loc{+j}, +r0}:
       (fst(F.Fit(h1, D.Env.defs(E), hs, g), F.Fit(m1, D.Env.defs(E), ls, g), f), (fst(Pl.Owns(Ps.Code.sites(h1, hs, n), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, n), h, Nat.add(C.Sites.count(h1, hs, n), u), E), Pl.owns.app(Ps.Code.sites(h1, hs, n), Ps.Code.sites(m1, ls, n), h, u, E, o)),
-        or.first(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.list{Fl.Atom.loc{j}, r0}, C.Sites.count(h1, hs, n), u)), c => d => Fl.Code.more{Fl.Atom.loc{j}, c, d}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.list{Fl.Atom.loc{j}, r0}, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.list{Fl.Atom.loc{j}, r0}, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
-    case Ps.Lv.term{+b0}:
+        or.first(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u)), c => d => Fl.Code.more{Fl.Atom.loc{j}, c, d}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
+    case Ps.Lv.term{_}:
       Empty.absurd(Part(h1, p, E, h, ns, hs, n, u, g), lo)
 
 def more.first(+a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Ls.Way(Ps.Atom.lv(ls, a), True{}), x: Part(Cd.Code.more{a, h1, m1}, p, E, h, ns, ls, n, u, g)) -> Part(h1, p, E, h, ns, Ps.Atom.fill(ls, a), n, u, g):
@@ -516,15 +516,15 @@ def more.first(+a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +p: Fs.Prog, +E: D.Env, 
 def more.second.at(l: Ps.Lv, +h1: Cd.Code, +m1: Cd.Code, +hs: List<&2, Ps.Lv>, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Ls.Way(l, False{}), f: F.More.of(l, F.Fit(h1, D.Env.defs(E), hs, g), F.Fit(m1, D.Env.defs(E), ls, g)), o: Pr.Has(Ps.Sites.specs(Ps.More.sites(l, z => Ps.Code.sites(h1, hs, n), z => Ps.Code.sites(m1, ls, n)), h, u), E),
   w: In(C.More.code(l, z => C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), z => C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u))), p, E)) -> Part(m1, p, E, h, ns, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u), g):
   match l:
-    case Ps.Lv.con{+i0, +la, +lb}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, C.More.next(Ps.Lv.con{i0, la, lb}, C.Sites.count(h1, hs, n), u), g), lo)
-    case Ps.Lv.list{Fl.Atom.imm{+v}, +r0}:
+    case Ps.Lv.con{_, _, _}:
+      Empty.absurd(Part(m1, p, E, h, ns, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u), g), lo)
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
       (f, (o, w))
     case Ps.Lv.list{Fl.Atom.loc{+j}, +r0}:
       (snd(F.Fit(h1, D.Env.defs(E), hs, g), F.Fit(m1, D.Env.defs(E), ls, g), f), (snd(Pl.Owns(Ps.Code.sites(h1, hs, n), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, n), h, Nat.add(C.Sites.count(h1, hs, n), u), E), Pl.owns.app(Ps.Code.sites(h1, hs, n), Ps.Code.sites(m1, ls, n), h, u, E, o)),
-        or.second(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.list{Fl.Atom.loc{j}, r0}, C.Sites.count(h1, hs, n), u)), c => d => Fl.Code.more{Fl.Atom.loc{j}, c, d}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.list{Fl.Atom.loc{j}, r0}, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(Ps.Lv.list{Fl.Atom.loc{j}, r0}, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
-    case Ps.Lv.term{+b0}:
-      Empty.absurd(Part(m1, p, E, h, ns, ls, n, C.More.next(Ps.Lv.term{b0}, C.Sites.count(h1, hs, n), u), g), lo)
+        or.second(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u)), c => d => Fl.Code.more{Fl.Atom.loc{j}, c, d}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p)), Tk.and.r(H.Atom.in(Fl.Atom.loc{j}, S.Env.names(E), S.Prog.parts(p)), Bool.and(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, hs, n, u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u)), S.Env.names(E), S.Prog.parts(p))), r)))))
+    case Ps.Lv.term{_}:
+      Empty.absurd(Part(m1, p, E, h, ns, ls, n, C.More.next(l, C.Sites.count(h1, hs, n), u), g), lo)
 
 def more.second(+a: Cd.Atom, +h1: Cd.Code, +m1: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, lo: Ls.Way(Ps.Atom.lv(ls, a), False{}), x: Part(Cd.Code.more{a, h1, m1}, p, E, h, ns, ls, n, u, g)) -> Part(m1, p, E, h, ns, ls, n, C.More.next(Ps.Atom.lv(ls, a), C.Sites.count(h1, Ps.Atom.fill(ls, a), n), u), g):
   match x:
@@ -539,7 +539,7 @@ def case.first.at(at: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +r0: Nat, +h
   match at:
     case Fl.Atom.loc{+j}:
       (fst(F.Fit(h1, D.Env.defs(E), Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), g), F.Fit(m1, D.Env.defs(E), ls, g), F.case.fit(a, k, r0, h1, m1, D.Env.defs(E), ls, 1n+n, j, g, e, f)), (fst(Pl.Owns(Ps.Code.sites(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, 1n+n), h, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u), E), Pl.owns.app(Ps.Code.sites(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), Ps.Code.sites(m1, ls, 1n+n), h, u, E, o)),
-        or.first(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), c => d => Fl.Code.norm{Fl.Atom.loc{j}, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, c, Fl.Code.stuck{}, d}}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), S.Env.names(E), S.Prog.parts(p)), arm.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), j, n, k, r0, p, E, r)))))
+        or.first(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), c => d => Fl.Code.norm{at, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, c, Fl.Code.stuck{}, d}}, p, E, w, r => Tk.and.l(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), S.Env.names(E), S.Prog.parts(p)), arm.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), j, n, k, r0, p, E, r)))))
     case Fl.Atom.imm{_}:
       Empty.absurd(Part(h1, p, E, h, ns, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u, g), lo)
 
@@ -553,7 +553,7 @@ def case.second.at(at: Fl.Atom, +a: Cd.Atom, +k: List<&2, Word(8n)>, +r0: Nat, +
   match at:
     case Fl.Atom.loc{+j}:
       (snd(F.Fit(h1, D.Env.defs(E), Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), g), F.Fit(m1, D.Env.defs(E), ls, g), F.case.fit(a, k, r0, h1, m1, D.Env.defs(E), ls, 1n+n, j, g, e, f)), (snd(Pl.Owns(Ps.Code.sites(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), h, u, E), Pl.Owns(Ps.Code.sites(m1, ls, 1n+n), h, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u), E), Pl.owns.app(Ps.Code.sites(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), Ps.Code.sites(m1, ls, 1n+n), h, u, E, o)),
-        or.second(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), c => d => Fl.Code.norm{Fl.Atom.loc{j}, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, c, Fl.Code.stuck{}, d}}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), S.Env.names(E), S.Prog.parts(p)), arm.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), j, n, k, r0, p, E, r)))))
+        or.second(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), c => d => Fl.Code.norm{at, Fl.Code.arm{Fl.Atom.loc{n}, k, r0, c, Fl.Code.stuck{}, d}}, p, E, w, r => Tk.and.r(H.Code.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), S.Env.names(E), S.Prog.parts(p)), H.Code.in(C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), S.Env.names(E), S.Prog.parts(p)), arm.in(C.Code.plain(h1, Fa.Place{h, ns}, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n), u), C.Code.plain(m1, Fa.Place{h, ns}, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u)), j, n, k, r0, p, E, r)))))
     case Fl.Atom.imm{_}:
       Empty.absurd(Part(m1, p, E, h, ns, ls, 1n+n, Nat.add(C.Sites.count(h1, Ps.Lvs.append(ls, Ps.Lvs.terms(r0, 1n+n)), Nat.add(r0, 1n+n)), u), g), lo)
 
@@ -575,7 +575,7 @@ def held.of(m: Maybe<&2, List<&2, K.Sh>>, -Q: List<&2, K.Sh> -> Data, h: K.With(
     case Some{+vs}:
       (vs, {==})
     case None{}:
-      Empty.absurd(Sigma<&2, &2, List<&2, K.Sh>, vs => {None{} == Some{vs} : Maybe<&2, List<&2, K.Sh>>}>, h)
+      Empty.absurd(Sigma<&2, &2, List<&2, K.Sh>, vs => {m == Some{vs} : Maybe<&2, List<&2, K.Sh>>}>, h)
 
 def push.of(+f: Cd.Code, +as: List<&2, Cd.Atom>, +c2: Cd.Code, +p: Fs.Prog, +E: D.Env, +h: Nt.Home, +ns: Nm.Trie<Fc.Info>, +ls: List<&2, Ps.Lv>, +n: Nat, +u: Nat, +g: Bool, +v: Nat, a: Sigma<&2, &2, List<&2, K.Sh>, vs => {K.Atoms.held(as, D.Env.defs(E), Re.Lvs.shs(ls)) == Some{vs} : Maybe<&2, List<&2, K.Sh>>}>,
   k: K.P3({Ps.Code.gives(f) == g : Bool}, F.Fit(f, D.Env.defs(E), Ps.Lvs.append(Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), [Ps.Lv.first(Ps.Code.gives(c2))]), g), F.Fit(c2, D.Env.defs(E), ls, Ps.Code.gives(c2))), o: Pr.Has(Ps.Sites.specs(Con{Ps.Site{Fl.Way.frame{}, f, Ps.Held.levels(Ps.Atoms.lvs(ls, as), 1n), Ps.Code.gives(c2), Ps.Code.gives(f)}, Ps.Code.sites(c2, ls, n)}, h, v), E),

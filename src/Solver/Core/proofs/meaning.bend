@@ -36,7 +36,7 @@ def Free.name(x: U32) -> Name:
 def Names.go(N: Names, i: Nat) -> Name:
   match N i:
     case Nil{} _:
-      Nil{}
+      N
     case Con{k, _} 0n:
       k
     case Con{_, rest} 1n+j:
@@ -524,8 +524,8 @@ def In.up(-w: Rows, -w2: Rows, x: Ext<w, w2>, -e: Ent, i: In<w, e>) -> In<w2, e>
 
 def Labs.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -i: U32, -ks: List<&2, Name>, p: Labs<N, w, i, ks>) -> Labs<N, w2, i, ks>:
   match p:
-    case Labs.none{ex, eq}:
-      Labs.none{ex, eq}
+    case Labs.none{_, _}:
+      p
     case Labs.more{+m, +a, +b, +c, +js, in, km, na, ne, p, eq}:
       Labs.more{m, a, b, c, js, In.up(w, w2, x, Ent{i, m, a, b, c}, in), km, na, ne, Labs.up(N, w, w2, x, Idx(b), js, p), eq}
 
@@ -536,8 +536,8 @@ def Rowed.up(-w: Rows, -w2: Rows, x: Ext<w, w2>, -t: U32, -m: U32, -a: U32, -b: 
 
 def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> Is<N, w2, t, T>:
   match p:
-    case Is.leaf{f, ok, eq, cu}:
-      Is.leaf{f, ok, eq, cu}
+    case Is.leaf{_, _, _, _}:
+      p
     case Is.a{+m, +a, +b, +c, +X, f, r, px, eq}:
       Is.a{m, a, b, c, X, f, Rowed.up(w, w2, x, t, m, a, b, c, T, r), Is.up(N, w, w2, x, a, X, px), eq}
     case Is.b{+m, +a, +b, +c, +X, f, r, px, ok, eq}:
@@ -647,8 +647,8 @@ def Rowed.in(-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term,
 
 def Unmeant.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, u: Unmeant<N, w, t>) -> Unmeant<N, w2, t>:
   match u:
-    case Unmeant.leaf{f, k3, hk, cu}:
-      Unmeant.leaf{f, k3, hk, cu}
+    case Unmeant.leaf{_, _, _, _}:
+      u
     case Unmeant.a{m, a, b, c, f, i, u}:
       Unmeant.a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
     case Unmeant.b{m, a, b, c, f, i, u}:

@@ -54,7 +54,7 @@ def tab.fits(t: Dr.Tab, +hole: Bool, -kd: List<&2, Cd.Def>, +us: Fl.Val, -ys: Cd
 
 def tab.eval(t: Dr.Tab, -hole: Bool, -kd: List<&2, Cd.Def>, -us: Fl.Val, -ys: Cd.Val, -p: D.Rho(), h: P.TabIs(t, hole, kd, us, ys, p)) -> {p == D.Tab.eval(kd, t, P.Stand(hole, ys)) : D.Rho()}:
   match t:
-    case Dr.Tab{es, m, n}:
+    case Dr.Tab{_, _, _}:
       ((e, _), _) = h
       e
 
@@ -85,7 +85,7 @@ def fun.made(a: Dr.AbsSyms, +d: Bool, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D
       (+us, (+ys, ((e, (c, l)), (+p, (_, (k, (_, g))))))) = h
       (us, (ys, (e, fun.den(d, Dr.Body.fun{f, vs}, t, False{}, R.Cx.defs(x), us, ys, p, Cd.Val.fun{d, f, xs}, c, {==}, k, S.map.mk(D.Syms.den(R.Cx.defs(x), p, vs), z => Cd.Val.fun{d, f, z}, xs, g),
         cell.of(D.Held.size(ys), W.cost(xs), W.own(Cd.Val.fun{d, f, xs}), l, W.le.refl(Sp.Cell.words(W.cost(xs))))))))
-    case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{i}, True{}}}:
+    case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{_}, True{}}}:
       (_, (_, (_, g))) = h
       g
     case Dr.AbsSyms{_, Dr.Abs{_, _, _, None{}, False{}}}:
@@ -116,7 +116,7 @@ def pap.made(a: Dr.AbsSyms, +k: List<&2, Word(8n)>, +d: Bool, +x: R.Cx, -env: Fl
       (us, (ys, (e, fun.den(d, Dr.Body.pap{k, d, v}, t, False{}, R.Cx.defs(x), us, ys, p, Cd.Val.pap{k, d, xs}, c, bool.same(d), j,
         S.map.mk(D.Sym.den(R.Cx.defs(x), p, v), z => Cd.Val.pap{k, d, z}, xs, K.fst(R.Is(D.Sym.den(R.Cx.defs(x), p, v), xs), R.Is(Some{Cd.Val.nil{}}, Cd.Val.nil{}), S.cons.at(D.Sym.den(R.Cx.defs(x), p, v), Some{Cd.Val.nil{}}, xs, Cd.Val.nil{}, g))),
         cell.of(D.Held.size(ys), W.one(xs), W.own(Cd.Val.pap{k, d, xs}), l, W.pap.cell(k, d, xs))))))
-    case Dr.AbsSyms{Con{_, Nil{}}, Dr.Abs{_, _, _, Some{i}, True{}}}:
+    case Dr.AbsSyms{Con{_, Nil{}}, Dr.Abs{_, _, _, Some{_}, True{}}}:
       (_, (_, (_, g))) = h
       g
     case Dr.AbsSyms{Con{_, Nil{}}, Dr.Abs{_, _, _, None{}, False{}}}:
@@ -142,7 +142,7 @@ def exp.made(a: Dr.AbsSyms, +f: Cd.Code, +x: R.Cx, -env: Fl.Val, -r: D.Rho(), -q
       (+us, (+ys, ((e, (c, l)), (+p, (_, (k, (_, g))))))) = h
       (us, (ys, (e, exp.den(Dr.Body.go{f, vs, Nil{}, List.length(&2, Fl.Atom, as)}, t, False{}, R.Cx.defs(x), us, ys, p, Cd.Val.exp{f, xs}, c, k, S.map.mk(D.Syms.den(R.Cx.defs(x), p, vs), z => Cd.Val.exp{f, z}, xs, g),
         cell.of(D.Held.size(ys), W.cost(xs), W.own(Cd.Val.exp{f, xs}), l, W.le.refl(Sp.Cell.words(W.cost(xs))))))))
-    case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{i}, True{}}}:
+    case Dr.AbsSyms{_, Dr.Abs{_, _, _, Some{_}, True{}}}:
       (_, (_, (_, g))) = h
       g
     case Dr.AbsSyms{_, Dr.Abs{_, _, _, None{}, False{}}}:

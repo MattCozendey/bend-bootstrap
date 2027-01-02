@@ -157,9 +157,9 @@ def block.way(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps
 
 def block.got(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +tight: Gc.Regs.room(r, 0n), +n: Nat, +o: Ss.Go, +f: Nt.Fn, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +w: Fl.Way, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), +gf: Ss.T(Re.Frames.are_good(fs)), +suits: Ss.T(Ss.Way.suits(w, vs)), +holds: Ah.Holds.all(Re.Block.trees(w, f, vs, fs), m, new, old, ws), +c: Fl.Code, +fits: Ss.T(Fl.Way.fits(w, Fl.Val.length(vs)) && Fl.Code.fits(c, U32.to_nat(Fs.Room.most()))), +find: Fo.In(Fs.Prog.blocks(Fs.Prog{st, ps}), Fl.Block{f, w, Fl.Val.length(vs), c}), got: Fo.Got(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fun.find(F.Prog.funs(y, st, ps), f), Fl.Block{f, w, Fl.Val.length(vs), c}), asks: Gc.Lim.asks(q, Re.Block.trees(w, f, vs, fs), Fl.Code.room(c))) -> Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Fl.Step.next{Fl.State{c, vs, fs}}, Ss.Go.run(n, o, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))):
   match got:
-    case Tuple{+u, Tuple{+e, Inl{eu}}}:
+    case Tuple{_, Tuple{+e, Inl{eu}}}:
       block.plain(y, q, max, st, ps, fine, m, r, g, new, old, live, flats, tight, n, o, f, names, w, vs, fs, ws, good, gf, suits, holds, c, fits, (%eu : {Nt.Fun.find(F.Prog.funs(y, st, ps), f) == Some{_} : Maybe<&2, Nt.Fun>}; e), asks)
-    case Tuple{+u, Tuple{+e, Inr{Tuple{+t, Tuple{+blks, Tuple{+eb, eu}}}}}}:
+    case Tuple{_, Tuple{+e, Inr{Tuple{+t, Tuple{+blks, Tuple{+eb, eu}}}}}}:
       block.way(y, q, max, st, ps, fine, m, r, g, new, old, live, flats, tight, n, o, f, names, w, vs, fs, ws, good, gf, suits, holds, c, fits, t, blks, find, eb, (%eu : {Nt.Fun.find(F.Prog.funs(y, st, ps), f) == Some{_} : Maybe<&2, Nt.Fun>}; e), start.way(t, f, w, Fl.Val.length(vs), c, eb), asks)
 
 def block.named(+y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>, +fine: Ss.Fix.fine(Ss.Fix{y, q, max, st, ps}), +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +flats: Ah.Flats(m, max), +tight: Gc.Regs.room(r, 0n), +n: Nat, +o: Ss.Go, +f: Nt.Fn, +names: {Ss.Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}, +w: Fl.Way, +vs: Fl.Val, +fs: List<&2, Fl.Frame>, +ws: List<&2, Nt.Wd>, +good: Ss.T(Re.Val.is_good(vs, Re.Place.held{})), +gf: Ss.T(Re.Frames.are_good(fs)), +suits: Ss.T(Ss.Way.suits(w, vs)), +holds: Ah.Holds.all(Re.Block.trees(w, f, vs, fs), m, new, old, ws), +c: Fl.Code, fits: Ss.T(Fl.Block.fits(Fl.Block{f, w, Fl.Val.length(vs), c}, Fs.Room.most())), +eb: {Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f) == Some{Fl.Block{f, w, Fl.Val.length(vs), c}} : Maybe<&2, Fl.Block>}, asks: Ss.Call.asks(Ss.Fix{y, q, max, st, ps}, Ss.Call.block{f, w, vs, fs})) -> Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Fl.Step.next{Fl.State{c, vs, fs}}, Ss.Go.run(n, o, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))):
@@ -183,9 +183,9 @@ def words.not(d: Bool, d2: Bool, no: {Nt.Bool.is_eq(d, d2) == False{} : Bool}) -
     case False{} True{}:
       {==}
     case True{} True{}:
-      K.ft({True{} == False{} : Bool}, no)
+      K.ft({d == False{} : Bool}, no)
     case False{} False{}:
-      K.ft({True{} == False{} : Bool}, no)
+      K.ft({True{} == d : Bool}, no)
 
 # a call by a word, with a wrong number of words, traps
 def trap.of(m0: Nat, +n: Nat, +w0: Nt.Wd, +f: Nt.Fn, +f0: Nt.Fn, +n0: Nat, +c0: Nt.Ins, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +fn: {Nt.Wd.fn(w0) == Some{f} : Maybe<&2, Nt.Fn>}, +found: {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(m0, f0, n0, c0)} : Maybe<&2, Nt.Fun>},
@@ -213,7 +213,7 @@ def Way.is_run(w: Fl.Way) -> Bool:
 def other.found(+bs: List<&2, Fl.Block>, +fs: List<&2, Nt.Fun>, +f: Nt.Fn, +f0: Nt.Fn, +d2: Bool, +n1: Nat, +c: Fl.Code, got: Fo.Got(bs, Nt.Fun.find(fs, f), Fl.Block{f0, Fl.Way.fun{d2}, n1, c})) ->
   {Nt.Fun.find(fs, f) == Some{Sl.Fun.of(Fl.Code.room(c), f0, Sl.Fun.words(d2), Sn.Gen.code(E.Way.gen(Fl.Way.fun{d2}, n1, c)))} : Maybe<&2, Nt.Fun>}:
   match got:
-    case Tuple{+u, Tuple{e, Inl{eu}}}:
+    case Tuple{_, Tuple{e, Inl{eu}}}:
       found.fun.of(f, f0, Fl.Way.fun{d2}, n1, c, fs, (%eu : {Nt.Fun.find(fs, f) == Some{_} : Maybe<&2, Nt.Fun>}; e))
     case Tuple{_, Tuple{_, Inr{Tuple{+t, Tuple{_, Tuple{eb, _}}}}}}:
       K.ff({Nt.Fun.find(fs, f) == Some{Sl.Fun.of(Fl.Code.room(c), f0, Sl.Fun.words(d2), Sn.Gen.code(E.Way.gen(Fl.Way.fun{d2}, n1, c)))} : Maybe<&2, Nt.Fun>}, Equal.cong(Fl.Way, Bool, Way.is_run, Fl.Way.fun{d2}, Fl.Way.run{}, start.way(t, f0, Fl.Way.fun{d2}, n1, c, eb)))
@@ -225,8 +225,8 @@ def block.other(o: Ss.Go, +y: Rt.Layout, +q: Gc.Lim, +max: Nat, +st: List<&2, Fl
   +holds: Ah.Holds.all(Re.Block.trees(Fl.Way.fun{d}, f, vs, fs), m, new, old, ws), suits: Ss.T(Ss.Go.suits(o, Ss.Call.block{f, Fl.Way.fun{d}, vs, fs})), +f0: Nt.Fn, +n1: Nat, +c: Fl.Code, +eb: {Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f) == Some{Fl.Block{f0, Fl.Way.fun{d2}, n1, c}} : Maybe<&2, Fl.Block>}, +no: {Nt.Bool.is_eq(d, d2) == False{} : Bool}, step: {Ss.Call.step(Fs.Prog.blocks(Fs.Prog{st, ps}), Ss.Call.block{f, Fl.Way.fun{d}, vs, fs}) == Fl.Step.stuck{} : Fl.Step}) ->
   Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(Fs.Prog.blocks(Fs.Prog{st, ps}), Ss.Call.block{f, Fl.Way.fun{d}, vs, fs}), Ss.Go.run(n, o, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))):
   match o:
-    case Ss.Go.jump{+f1}:
-      K.ff(Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(Fs.Prog.blocks(Fs.Prog{st, ps}), Ss.Call.block{f, Fl.Way.fun{d}, vs, fs}), Ss.Go.run(n, Ss.Go.jump{f1}, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))), suits)
+    case Ss.Go.jump{_}:
+      K.ff(Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(Fs.Prog.blocks(Fs.Prog{st, ps}), Ss.Call.block{f, Fl.Way.fun{d}, vs, fs}), Ss.Go.run(n, o, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps))), suits)
     case Ss.Go.goto{+w0}:
       Inr{Inl{((0n, step), Inr{go.goto(n, w0, ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps), trap.of(Fl.Code.room(c), n, w0, f, f0, Sl.Fun.words(d2), Sn.Gen.code(E.Way.gen(Fl.Way.fun{d2}, n1, c)), ws, Hp.State.of(m, r, g), F.Prog.funs(y, st, ps), names,
         other.found(Fs.Prog.blocks(Fs.Prog{st, ps}), F.Prog.funs(y, st, ps), f, f0, d2, n1, c, Fo.found(y, st, ps, fine.named(y, q, max, st, ps, fine), f, Fl.Block{f0, Fl.Way.fun{d2}, n1, c}, eb)),
@@ -254,11 +254,11 @@ def block.all(x: Ss.Fix, h: Ss.Here, +fine: Ss.Fix.fine(x), +f: Nt.Fn, +w: Fl.Wa
   Ss.Ends(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, n, Ss.Call.step(Ss.Fix.bs(x), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(h), Ss.Fix.fs(x))):
   match x h:
     case Ss.Fix{+y, +q, +max, +st, +ps} Ss.Here{+m, +r, +g, +new, +old}:
-      %Equal.sym(List<&2, Nt.Fun>, Ss.Fix.fs(Ss.Fix{y, q, max, st, ps}), F.Prog.funs(y, st, ps), funs.eq(y, q, max, st, ps)) : Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(Ss.Fix.max(Ss.Fix{y, q, max, st, ps}))), 3n, n, Ss.Call.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), _))
-      %{{==} : {max == Ss.Fix.max(Ss.Fix{y, q, max, st, ps}) : Nat}} : Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(_)), 3n, n, Ss.Call.step(Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), F.Prog.funs(y, st, ps)))
-      %{{==} : {Fs.Prog.blocks(Fs.Prog{st, ps}) == Ss.Fix.bs(Ss.Fix{y, q, max, st, ps}) : List<&2, Fl.Block>}} : Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(_, Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(Ss.Here{m, r, g, new, old}), F.Prog.funs(y, st, ps)))
-      %{{==} : {Hp.State.of(m, r, g) == Ss.Here.state(Ss.Here{m, r, g, new, old}) : Nt.State}} : Ss.Ends(Ss.Fix{y, q, max, st, ps}, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(Fs.Prog.blocks(Fs.Prog{st, ps}), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, _, F.Prog.funs(y, st, ps)))
-      block.by(y, q, max, st, ps, fine, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, Sh.tight.live(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, live)), Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, Sh.tight.live(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, live)), Sh.tight.room(Ss.Fix{y, q, max, st, ps}, Ss.Here{m, r, g, new, old}, live), n, o, f, names, w, vs, fs, ws, K.and.r(Ss.Way.suits(w, vs), Re.Val.is_good(vs, Re.Place.held{}), K.and.l(Ss.Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good)), K.and.r(Ss.Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good), K.and.l(Ss.Way.suits(w, vs), Re.Val.is_good(vs, Re.Place.held{}), K.and.l(Ss.Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good)), holds, suits, asks,
+      %Equal.sym(List<&2, Nt.Fun>, Ss.Fix.fs(x), F.Prog.funs(y, st, ps), funs.eq(y, q, max, st, ps)) : Ss.Ends(x, Nat.add(3n, Gc.Steps(Ss.Fix.max(x))), 3n, n, Ss.Call.step(Ss.Fix.bs(x), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(h), _))
+      %{{==} : {max == Ss.Fix.max(x) : Nat}} : Ss.Ends(x, Nat.add(3n, Gc.Steps(_)), 3n, n, Ss.Call.step(Ss.Fix.bs(x), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(h), F.Prog.funs(y, st, ps)))
+      %{{==} : {Fs.Prog.blocks(Fs.Prog{st, ps}) == Ss.Fix.bs(x) : List<&2, Fl.Block>}} : Ss.Ends(x, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(_, Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, Ss.Here.state(h), F.Prog.funs(y, st, ps)))
+      %{{==} : {Hp.State.of(m, r, g) == Ss.Here.state(h) : Nt.State}} : Ss.Ends(x, Nat.add(3n, Gc.Steps(max)), 3n, n, Ss.Call.step(Fs.Prog.blocks(Fs.Prog{st, ps}), Ss.Call.block{f, w, vs, fs}), Ss.Go.run(n, o, ws, _, F.Prog.funs(y, st, ps)))
+      block.by(y, q, max, st, ps, fine, m, r, g, new, old, Sh.live.out(y, q, max, st, ps, m, r, g, new, old, Sh.tight.live(x, h, live)), Sh.live.flats(y, q, max, st, ps, m, r, g, new, old, Sh.tight.live(x, h, live)), Sh.tight.room(x, h, live), n, o, f, names, w, vs, fs, ws, K.and.r(Ss.Way.suits(w, vs), Re.Val.is_good(vs, Re.Place.held{}), K.and.l(Ss.Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good)), K.and.r(Ss.Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good), K.and.l(Ss.Way.suits(w, vs), Re.Val.is_good(vs, Re.Place.held{}), K.and.l(Ss.Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}), Re.Frames.are_good(fs), good)), holds, suits, asks,
         Fd.view(w, Fl.Block.find(Fs.Prog.blocks(Fs.Prog{st, ps}), f), vs, fs))
 
 def Ss.block(x, fine, f, w, vs, fs, good, h, live, ws, holds, asks, o, names, suits, n):

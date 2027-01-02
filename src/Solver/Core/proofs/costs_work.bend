@@ -141,7 +141,7 @@ def want_pays(i: S.Instance, +over: Nm.Trie<Bool>, +w: List<&2, Bk.Term>, +x: Sh
   Pays<V.Work.want([V.Want{ks, 0n}], i, over, w, x, ps, os, fs, rs, g), Go.Tr(w, x, ps, os, fs, rs, g), i, ks>:
   match i:
     case S.Instance{+book, +open}:
-      +ii = {S.Instance{book, open} : S.Instance}
+      +ii = {i : S.Instance}
       +ws = {[V.Want{ks, 0n}] : List<&2, V.Want>}
       +c = V.Names.part(ks, x)
       +new = New(ii, x, ps, os, ks)

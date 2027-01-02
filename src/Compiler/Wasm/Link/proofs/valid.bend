@@ -77,7 +77,7 @@ def put.type(+f: Nt.Fn, +m: Nat, +c: Nt.Ins) -> {Body.t(Em.Fun.put(Nt.Fun{f, m, 
 def get.type(ss: Ss(), i: Nat, +n: Nu.Nums, +s: Sl.Slot, e: {Sl.At(ss, i) == Some{s} : Maybe<&2, Sl.Slot>}) -> {List.get(&2, U32, F.Fns.types(Sl.Slots.fns(ss, n)), i) == Some{Body.t(Sl.Slot.body(s))} : Maybe<&2, U32>}:
   match ss i:
     case Nil{} +j:
-      K.none.some(Sl.Slot, {List.get(&2, U32, Nil{}, j) == Some{Body.t(Sl.Slot.body(s))} : Maybe<&2, U32>}, s, e)
+      K.none.some(Sl.Slot, {List.get(&2, U32, ss, j) == Some{Body.t(Sl.Slot.body(s))} : Maybe<&2, U32>}, s, e)
     case Con{+t, _} 0n:
       %K.some.inj(Sl.Slot, t, s, e) : {Some{F.Fn.type(Lo.Low.fn(Sl.Slot.body(t), n))} == Some{Body.t(Sl.Slot.body(_))} : Maybe<&2, U32>}
       Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, F.Fn.type(Lo.Low.fn(Sl.Slot.body(t), n)), Body.t(Sl.Slot.body(t)), low.type(Sl.Slot.body(t), n))
@@ -98,7 +98,7 @@ def at.lt(ss: Ss(), i: Nat, +s: Sl.Slot, e: {Sl.At(ss, i) == Some{s} : Maybe<&2,
 
 def small.bits(w: Word(27n)) -> {Fx.small(U32{Sd.Word.pad(27n, 5n, w)}) == True{} : Bool}:
   match w:
-    case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WCon{+a6, WCon{+a7, WCon{+a8, WCon{+a9, WCon{+a10, WCon{+a11, WCon{+a12, WCon{+a13, WCon{+a14, WCon{+a15, WCon{+a16, WCon{+a17, WCon{+a18, WCon{+a19, WCon{+a20, WCon{+a21, WCon{+a22, WCon{+a23, WCon{+a24, WCon{+a25, WCon{+a26, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
+    case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
 
 # a number below 2^27

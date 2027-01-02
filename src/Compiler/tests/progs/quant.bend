@@ -13,7 +13,7 @@ def one() -> Word(8n):
 def go(xs: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{+x, rest}:
       Con{keep(5n, x, one()), go(rest)}
 

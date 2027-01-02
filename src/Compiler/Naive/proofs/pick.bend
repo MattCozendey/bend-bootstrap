@@ -53,9 +53,9 @@ def or_comm(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nv.Mask.or(a, b) == Nv.Mas
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{y, ys}:
+    case Nil{} Con{_, _}:
       {==}
-    case Con{x, xs} Nil{}:
+    case Con{_, _} Nil{}:
       {==}
     case Con{True{}, +xs} Con{True{}, +ys}:
       Equal.cong(List<&2, Bool>, List<&2, Bool>, z => Con{True{}, z}, Nv.Mask.or(xs, ys), Nv.Mask.or(ys, xs), or_comm(xs, ys))
@@ -99,11 +99,11 @@ def pick.or(a: List<&2, Bool>, b: List<&2, Bool>, +vs: Cd.Val, h: {Nv.Mask.gone(
   match a b:
     case Nil{} Nil{}:
       {==}
-    case Nil{} Con{y, ys}:
-      nat.sz({pick(Con{y, ys}, vs) == Cd.Val.nil{} : Cd.Val}, 0n, h)
-    case Con{x, xs} Nil{}:
+    case Nil{} Con{_, _}:
+      nat.sz({pick(b, vs) == Cd.Val.nil{} : Cd.Val}, 0n, h)
+    case Con{_, _} Nil{}:
       {==}
-    case Con{True{}, +xs} Con{+y, +ys}:
+    case Con{True{}, +xs} Con{_, +ys}:
       Equal.cong(Cd.Val, Cd.Val, z => Cd.Val.con{hdv(vs), z}, pick(Nv.Mask.or(xs, ys), tlv(vs)), pick(xs, tlv(vs)), pick.or(xs, ys, tlv(vs), h))
     case Con{False{}, +xs} Con{True{}, +ys}:
       nat.sz({Cd.Val.con{hdv(vs), pick(Nv.Mask.or(xs, ys), tlv(vs))} == pick(xs, tlv(vs)) : Cd.Val}, Nv.Mask.gone(xs, ys), h)
@@ -127,12 +127,12 @@ def tg(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.Def>, +vs:
     case Nil{} b0 1n+r2:
       O.tr.rebuild(xs, kd, X0, X, W, Cd.Atom.nil{}, Cd.Val.nil{}, n, ops, he, hn, {==}, hw)
     case Con{+x, +a2} Nil{} 1n+r2:
-      nat.zs(O.Tr(kd, X0, X, Nv.Ops.trim.go(Con{x, a2}, Nil{}, 1n+r2, e, n, ops, xs), O.rb(W, pick(Con{x, a2}, vs))), r2, hg)
-    case Con{True{}, +a2} Con{+y, +b2} 1n+r2:
+      nat.zs(O.Tr(kd, X0, X, Nv.Ops.trim.go(a, b, 1n+r2, e, n, ops, xs), O.rb(W, pick(a, vs))), r2, hg)
+    case Con{True{}, +a2} Con{_, +b2} 1n+r2:
       +t = pick(Nv.Mask.or(a2, b2), tlv(vs))
       +X1 = Cd.Val.snoc(X, hdv(vs))
       +n1 = V.len.snoc2(X, hdv(vs), n, hn)
-      O.tr.ext2(kd, X0, X, hdv(vs), t, Nv.Ops.trim.go(a2, b2, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), O.rb(W, pick(Con{True{}, a2}, vs)),
+      O.tr.ext2(kd, X0, X, hdv(vs), t, Nv.Ops.trim.go(a2, b2, 1n+r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}), O.rb(W, pick(a, vs)),
         tg(a2, b2, 1n+r2, kd, tlv(vs), Con{hdv(vs), W}, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, Con{Cd.Atom.loc{n}, xs}, X0, Cd.Val.snoc(X1, t),
           hg, (X, he, hdv(vs), t, hb, {==}), V.len.snoc2(X1, t, 1n+n, n1), V.at.new2(X1, t, 1n+n, n1),
           (V.atom.old(kd, X1, Cd.Atom.loc{n}, t, hdv(vs), V.at.new2(X, hdv(vs), n, hn)),
@@ -141,7 +141,7 @@ def tg(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.Def>, +vs:
       +t = pick(Nv.Mask.or(a2, b2), tlv(vs))
       +X1 = Cd.Val.snoc(X, hdv(vs))
       +n1 = V.len.snoc2(X, hdv(vs), n, hn)
-      O.tr.ext2(kd, X0, X, hdv(vs), t, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), O.rb(W, pick(Con{False{}, a2}, vs)),
+      O.tr.ext2(kd, X0, X, hdv(vs), t, Nv.Ops.trim.go(a2, b2, r2, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs), O.rb(W, pick(a, vs)),
         tg(a2, b2, r2, kd, tlv(vs), W, Cd.Atom.loc{1n+n}, 2n+n, Con{Nv.Op.open{e}, ops}, xs, X0, Cd.Val.snoc(X1, t),
           Equal.cong(Nat, Nat, nat.pred, 1n+Nv.Mask.gone(a2, b2), 1n+r2, hg),
           (X, he, hdv(vs), t, hb, {==}), V.len.snoc2(X1, t, 1n+n, n1), V.at.new2(X1, t, 1n+n, n1),
@@ -245,7 +245,7 @@ def enter.tr(+me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, o: Nv.Ops, +ds: Lis
   h: O.Tr(kd, X, X, o, v), hp: PV(ds, me, Z, kd, X, p, r)) ->
   K.KR(kd, Cd.Step.next{Cd.State{Nv.Ops.enter(me, o, ds, p, c), X, fs}}, Cd.Step.next{Cd.State{c, env2(ds, me, Z, v, r), fs}}):
   match o:
-    case Nv.Ops{+ops, +a, +n}:
+    case Nv.Ops{+ops, +a, _}:
       (+Y, he, hx, ha, hn) = h
       K.kr.trans(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, Nv.Code.enter(ds, me, a, p, c)), X, fs}}, Cd.Step.next{Cd.State{Nv.Code.enter(ds, me, a, p, c), Y, fs}},
         Cd.Step.next{Cd.State{c, env2(ds, me, Z, v, r), fs}},

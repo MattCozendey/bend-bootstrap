@@ -52,11 +52,11 @@ def look(+x: Sh.Shelf, b: Bool, m: Re.Found(), +ds: Defs(), +ks: Names(), +n: Na
       next(js, eb, em)
     case False{} None{}:
       same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{},
-        (%Equal.sym(Bool, Th.Names.has(Re.Ks(ds), k), False{}, Re.spec_none(ds, k, em)) : {Bool.or(Th.Names.has(Re.Join(more, out), k), Bool.not(_)) == True{} : Bool}; O.or_right(Th.Names.has(Re.Join(more, out), k), True{}, {==})), {==}))
+        (%Equal.sym(Bool, Th.Names.has(Re.Ks(ds), k), b, Re.spec_none(ds, k, em)) : {Bool.or(Th.Names.has(Re.Join(more, out), k), Bool.not(_)) == True{} : Bool}; O.or_right(Th.Names.has(Re.Join(more, out), k), True{}, {==})), {==}))
     case True{} Some{_}:
-      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{}, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
+      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), b, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
     case True{} None{}:
-      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), True{}, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
+      same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), b, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
 
 def first_cover(+k: Name(), +z: Names(), +ds: Defs(), g: Re.Cov([k], z, ds)) -> Re.Cov(Con{k, z}, z, ds):
   K.and.i(R.Cover.one(k, z, Re.Ks(ds)), R.Cover(z, z, Re.Ks(ds)), K.and.l(R.Cover.one(k, z, Re.Ks(ds)), True{}, g), Pa.cover_sub(z, z, Re.Ks(ds), O.in_self(z)))
@@ -74,8 +74,8 @@ def go_reached(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, n: Nat, todo:
       Reached{out, {==}, or, Pa.closed_less(ds, ks, out, c, cv)}
     case 1n+_ Nil{}:
       Reached{out, {==}, or, Pa.closed_less(ds, ks, out, c, cv)}
-    case 0n Con{k, more}:
-      K.ff(Reached<ds, ks, Go(x, 0n, Con{k, more}, out, ds)>, le)
+    case 0n Con{_, _}:
+      K.ff(Reached<ds, ks, Go(x, 0n, todo, out, ds)>, le)
     case 1n++m Con{+k, +more}:
       +r = R.Of(ds, ks)
       +refs = Re.Ix.refs(Sh.Shelf.x(x))

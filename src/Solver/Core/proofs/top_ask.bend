@@ -141,7 +141,7 @@ def dull_one(-bs: List<&2, Word(8n)>, -t: C.Tell, -i: U32, h: AnyOne<False{}, Tr
 
 def idle_one(-bs: List<&2, Word(8n)>, +bad: Bool, -t: C.Tell, -i: U32, h: AnyOne<True{}, bad, t>, +n: {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}) -> Asked<bs, t, i>:
   match h:
-    case AnyOne{+b, c, e, k, q}:
+    case AnyOne{+b, c, e, k, _}:
       Asked{b, c, e, Asking.idle{bad, k, n}, ByteOk.none{n}}
 
 def good_byte(-bs: List<&2, Word(8n)>, +x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
@@ -154,7 +154,7 @@ def good_byte(-bs: List<&2, Word(8n)>, +x: St.Ctx, +b: U32, -i: U32, er: Ds(bs, 
 
 def fits_of(-x: St.Ctx, -c: C.Core, k: Co.Checking<x, c>) -> {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}:
   match k:
-    case Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, fx, o, ok, eo, sd, fu, ec, nb, er}:
+    case Co.Checking{_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, nb, _}:
       nb
 
 def good_one(-bs: List<&2, Word(8n)>, +x: St.Ctx, -t: C.Tell, -i: U32, +er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool},
@@ -198,11 +198,11 @@ def bytes_at(-bs: List<&2, Word(8n)>, l: List<&2, Word(8n)>, j: Nat, +i: U32, +p
   match l j:
     case Nil{} j:
       K.none.some(Word(8n), ByteOk<bs, b, U32.add(i, U.U(Nat.add(j, p)))>, b, h)
-    case Con{+x, t} 0n:
+    case Con{+x, _} 0n:
       Ar.Both{o, _} = q
       %K.some.inj(Word(8n), x, b, h) : ByteOk<bs, _, U32.add(i, U.U(p))>
       o
-    case Con{x, t} 1n++j:
+    case Con{_, t} 1n++j:
       Ar.Both{_, q} = q
       %K.add.succ(j, p) : ByteOk<bs, b, U32.add(i, U.U(_))>
       bytes_at(bs, t, j, i, 1n+p, b, h, q)
@@ -221,7 +221,7 @@ def shape(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>) -> Shape<c>:
       any_shape(False{}, True{}, c, k)
     case Asking.idle{bad, k, _}:
       any_shape(True{}, bad, c, k)
-    case Asking.good{+x, _, Co.Checking{w, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
+    case Asking.good{_, _, Co.Checking{_, m, us, order, n, count, bad, room, known, steps, most, reads, e, _, _, _, _, _, _, _, _, _}}:
       Shape{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, True{}, steps, most, reads, e}
 
 def end_core(-l: List<&2, Word(8n)>, -c: C.Core, h: Shape<c>) -> {La.Reply.core(C.Reply.stats(l, c)) == c : C.Core}:
@@ -265,9 +265,9 @@ def M.era(one: Bool, m: St.M) -> St.M:
 def era_core(one: Bool, m: St.M, -n: R.Names, -st: List<&2, U32>, -order: Array<U32>, -count: U32, -bad: Bool, -us: Array<U32>, -room: U32, -known: Kn.Known, -whole: Bool, -steps: U32, -most: U32, -reads: U32) ->
   {C.Core.era(one, C.Core{R.Reader{St.st(m), n, st, order, count, bad}, us, room, known, whole, steps, most, reads}) == C.Core{R.Reader{St.st(M.era(one, m)), n, st, order, count, bad}, us, room, known, whole, steps, most, reads} : C.Core}:
   match one m:
-    case True{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+    case True{} St.M{_, _, _, _, _, _, _, _, St.World{_, _, _, _, _, _, _, _, _, _, _, _}}:
       {==}
-    case False{} St.M{rows, heads, mask, weak, n2, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}:
+    case False{} St.M{_, _, _, _, _, _, _, _, St.World{_, _, _, _, _, _, _, _, _, _, _, _}}:
       {==}
 
 def any_era(-whole: Bool, -bad: Bool, +one: Bool, -c: C.Core, k: Any<whole, bad, c>) -> Any<whole, bad, C.Core.era(one, c)>:

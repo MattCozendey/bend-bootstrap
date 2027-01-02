@@ -328,8 +328,8 @@ def Mask.named(m: U32) -> Bool:
 
 def St.left(s: St) -> St & U32:
   match s:
-    case St{rows, +left, o}:
-      (St{rows, left, o}, left)
+    case St{_, +left, _}:
+      (s, left)
 
 # one step less. True when none is left
 def St.tick(s: St) -> St & Bool:
@@ -437,8 +437,8 @@ def Finder.grown(r: Array<Row> & Array<Head>, weak: Array<Weak>, n: U32, g: U32,
 
 def World.mark(w: World) -> World & U32:
   match w:
-    case World{book, book_mask, defs, same, seen, log, logged, turn, +mark, wtop, wera, open}:
-      (World{book, book_mask, defs, same, seen, log, logged, turn, mark, wtop, wera, open}, mark)
+    case World{_, _, _, _, _, _, _, _, +mark, _, _, _}:
+      (w, mark)
 
 # the stamp of a def is even: with the large finder it is the odd one after it. The weak heads and the
 # comparisons that were kept are forgotten then, once for a def
@@ -520,8 +520,8 @@ def Mk.near(
 # the next row of the arena, or 0 when it is full
 def World.top(w: World) -> World & U32:
   match w:
-    case World{book, bm, defs, same, seen, log, logged, turn, +mark, +top, era, open}:
-      (World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, Bool.pick(U32, U32.is_lt(top, mark), top, 0))
+    case World{_, _, _, _, _, _, _, _, +mark, +top, _, _}:
+      (w, Bool.pick(U32, U32.is_lt(top, mark), top, 0))
 
 def World.put.at(
   r: Array<Head> & Head, bm: U32, defs: Array<Def>, same: Array<Same>, seen: Array<U32>, log: Array<U32>, logged: U32, turn: U32,

@@ -58,8 +58,8 @@ def drop_if(b: Bool, -d: Bk.Def, -d2: Bk.Def, -x: Fi.Defs(), -y: Fi.Defs(), ed: 
 
 def drop_put_if(b: Bool, d: Bk.Def, +x: Fi.Defs(), +y: Fi.Defs(), +js: Fi.Names(), h: Has(js, Sh.Def.name(d)), e: {Sl.Defs.drop(x, js) == Sl.Defs.drop(y, js) : Fi.Defs()}) -> {Sl.Defs.drop(Sh.News.put.if(b, d, x), js) == Sl.Defs.drop(y, js) : Fi.Defs()}:
   match b d:
-    case True{} Bk.Def{+k, +Q, +v, +o}:
-      %Equal.sym(Bool, Th.Names.has(js, k), True{}, h) : {Sl.Defs.drop.if(_, Bk.Def{k, Q, v, o}, Sl.Defs.drop(x, js)) == Sl.Defs.drop(y, js) : Fi.Defs()}
+    case True{} Bk.Def{+k, +Q, _, _}:
+      %Equal.sym(Bool, Th.Names.has(js, k), b, h) : {Sl.Defs.drop.if(_, d, Sl.Defs.drop(x, js)) == Sl.Defs.drop(y, js) : Fi.Defs()}
       e
     case False{} _:
       e
@@ -81,7 +81,7 @@ def drop_with(ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +js: Fi.Names()
       {==}
     case Con{Bk.Def{+k, +Q, +v, +o}, +rest}:
       +d = {Bk.Def{k, Q, Sh.Choice.get(cs, k, v), o} : Bk.Def}
-      Equal.trans(Fi.Defs(), Sl.Defs.drop(Sh.News.put(new, k, Con{d, Sh.Defs.with(rest, cs, new)}), js), Sl.Defs.drop(Con{d, Sh.Defs.with(rest, cs, new)}, js), Sl.Defs.drop(Con{Bk.Def{k, Q, v, o}, rest}, js),
+      Equal.trans(Fi.Defs(), Sl.Defs.drop(Sh.News.put(new, k, Con{d, Sh.Defs.with(rest, cs, new)}), js), Sl.Defs.drop(Con{d, Sh.Defs.with(rest, cs, new)}, js), Sl.Defs.drop(ds, js),
         drop_put(new, k, Con{d, Sh.Defs.with(rest, cs, new)}, js, hn),
         drop_if(Th.Names.has(js, k), d, Bk.Def{k, Q, v, o}, Sl.Defs.drop(Sh.Defs.with(rest, cs, new), js), Sl.Defs.drop(rest, js),
           e => Equal.cong(Bk.Term, Bk.Def, x => Bk.Def{k, Q, x, o}, Sh.Choice.get(cs, k, v), v, Sf.choice_no(cs, k, v, out_less(Sh.Choices.names(cs), js, k, Th.Names.has(Sh.Choices.names(cs), k), {==}, hc, e))),
@@ -196,7 +196,7 @@ def place_if(b: Bool, +d: Bk.Def, +i: Fi.Name(), +more: Fi.News(), -own: Fi.Name
 def place(new: Fi.News(), +own: Fi.Names(), +k: Fi.Name(), +hp: Pl.In(Sh.News.places(new), own), h: Has(Sh.News.names(new), k)) -> Place<new, own, k>:
   match new:
     case Nil{}:
-      K.ff(Place<Nil{}, own, k>, h)
+      K.ff(Place<new, own, k>, h)
     case Con{Sh.New{+d, +i}, +more}:
       place_if(Sd.Name.is_eq(Sh.Def.name(d), k), d, i, more, own, k, {==}, K.and.l(Th.Names.has(own, i), Th.Names.within(Sh.News.places(more), own), hp), h, x => place(more, own, k, K.and.r(Th.Names.has(own, i), Th.Names.within(Sh.News.places(more), own), hp), x))
 
@@ -219,14 +219,14 @@ def put_name(new: Fi.News(), +j: Fi.Name(), +k: Fi.Name(), +x: Fi.Defs(), h: {St
 def there_if(b: Bool, +new: Fi.News(), +n: Fi.Name(), +j: Fi.Name(), +k: Fi.Name(), +d: Bk.Def, +x: Fi.Defs(), eb: {Sd.Name.is_eq(n, j) == b : Bool}, hk: {Stands(new, j, k) == True{} : Bool}, go: {b == False{} : Bool} -> Has(Sl.Defs.names(Con{d, x}), k)) -> Has(Sl.Defs.names(Sh.News.put(new, n, Con{d, x})), k):
   match b:
     case True{}:
-      put_name(new, n, k, Con{d, x}, (%Equal.sym(Fi.Name(), n, j, Np.name.eq(n, j, eb)) : {Stands(new, _, k) == True{} : Bool}; hk))
+      put_name(new, n, k, Con{d, x}, (%Equal.sym(Fi.Name(), n, j, Np.name.eq(n, j, eb)) : {Stands(new, _, k) == b : Bool}; hk))
     case False{}:
       Fi.put_more(new, n, Con{d, x}, k, go({==}))
 
 def there(ds: Fi.Defs(), +cs: Fi.Choices(), +new: Fi.News(), +j: Fi.Name(), +k: Fi.Name(), +hj: Has(Sl.Defs.names(ds), j), +hk: {Stands(new, j, k) == True{} : Bool}) -> Has(Sl.Defs.names(Sh.Defs.with(ds, cs, new)), k):
   match ds:
     case Nil{}:
-      K.ff(Has(Nil{}, k), hj)
+      K.ff(Has(ds, k), hj)
     case Con{Bk.Def{+n, +Q, +v, +o}, +rest}:
       +x = Sh.Defs.with(rest, cs, new)
       there_if(Sd.Name.is_eq(n, j), new, n, j, k, Bk.Def{n, Q, Sh.Choice.get(cs, n, v), o}, x, {==}, hk,

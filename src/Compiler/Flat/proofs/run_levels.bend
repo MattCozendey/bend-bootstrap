@@ -67,7 +67,7 @@ def ge.lt(j: Nat, w: Nat, +v: Nat, h: {Nat.is_lt(j, w) == False{} : Bool}) -> {N
     case +i 0n:
       %Equal.sym(Nat, Nat.sub(i, 0n), i, sub.zero(i)) : {Nat.is_lt(i, v) == Nat.is_lt(_, v) : Bool}
       {==}
-    case 0n 1n+(+x):
+    case 0n 1n+(_):
       B.ft({True{} == Nat.is_lt(0n, v) : Bool}, h)
     case 1n+i 1n+x:
       ge.lt(i, x, v, h)
@@ -77,7 +77,7 @@ def ge.sub(j: Nat, w: Nat, +v: Nat, h: {Nat.is_lt(j, w) == False{} : Bool}) -> {
     case +i 0n:
       %Equal.sym(Nat, Nat.sub(i, 0n), i, sub.zero(i)) : {Nat.sub(i, v) == Nat.sub(_, v) : Nat}
       {==}
-    case 0n 1n+(+x):
+    case 0n 1n+(_):
       B.ft({0n == Nat.sub(0n, v) : Nat}, h)
     case 1n+i 1n+x:
       ge.sub(i, x, v, h)
@@ -92,7 +92,7 @@ def joined.at(-A: Data, b: Bool, +w: Nat, +v: Nat, +t: Lv.Tree<A>, +u: Lv.Tree<A
     Lv.Near.if(A, b, y => Lv.Tree.at(A, t, j, z), y => Lv.Trees.at(A, Lv.Trees.con{v, u, rest}, Nat.sub(j, w), z)) : A}:
   match b:
     case True{}:
-      %Equal.sym(Bool, Nat.is_lt(j, Nat.add(w, v)), True{}, lt.add(j, w, v, e)) :
+      %Equal.sym(Bool, Nat.is_lt(j, Nat.add(w, v)), b, lt.add(j, w, v, e)) :
         {Lv.Near.if(A, _, y => Lv.Tree.at(A, t, j, z), y => Lv.Trees.at(A, rest, Nat.sub(j, Nat.add(w, v)), z)) == Lv.Tree.at(A, t, j, z) : A}
       {==}
     case False{}:
@@ -120,9 +120,9 @@ def push.if(-A: Data, b: Bool, +x: A, +w: Nat, +t: Lv.Tree<A>, +v: Nat, +u: Lv.T
 def push.old(-A: Data, ts: Lv.Trees<A>, +x: A, +j: Nat, +z: A) -> {Lv.Trees.at(A, Lv.Trees.push(A, ts, x), 1n+j, z) == Lv.Trees.at(A, ts, j, z) : A}:
   match ts:
     case Lv.Trees.nil{}:
-      one.at(A, x, Lv.Trees.nil{}, j, z)
+      one.at(A, x, ts, j, z)
     case Lv.Trees.con{+w, +t, Lv.Trees.nil{}}:
-      one.at(A, x, Lv.Trees.con{w, t, Lv.Trees.nil{}}, j, z)
+      one.at(A, x, ts, j, z)
     case Lv.Trees.con{+w, +t, Lv.Trees.con{+v, +u, +rest}}:
       push.if(A, Nat.is_eq(w, v), x, w, t, v, u, rest, j, z)
 

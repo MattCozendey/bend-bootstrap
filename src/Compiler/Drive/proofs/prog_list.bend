@@ -75,8 +75,8 @@ def down.none(bs: List<&2, Fl.Block>, +h: Nt.Home, m: Nat, +u: Nat, d: Down(bs, 
         down.none(rest, h, v, u, c, Ki.le.trans(v, 1n+v, u, Ki.le.up(v, v, Ki.le.refl(v)), l)))
     case Nil{} 1n+_:
       Empty.absurd({None{} == None{} : Maybe<&2, Fl.Block>}, d)
-    case Con{+b, +rest} 0n:
-      Empty.absurd({Fl.Block.find(Con{b, rest}, Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}, d)
+    case Con{_, _} 0n:
+      Empty.absurd({Fl.Block.find(bs, Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}, d)
 
 # Turned lists
 # ------------
@@ -95,10 +95,10 @@ def rev.names(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Nt.Home, m: Na
     case Con{+b, +rest} 1n+(+v):
       (a, c) = d
       rev.names(rest, Con{b, r}, h, v, c, K.and.i(Fl.Block.is_at(b, Nt.Home.fn(h, v)), Fs.Blocks.are_of(r, h, 1n+v), a, g))
-    case Nil{} 1n+(+v):
-      Empty.absurd(R.True(Fs.Blocks.are_of(Fa.Blocks.rev(Nil{}, r), h, 0n)), d)
-    case Con{+b, +rest} 0n:
-      Empty.absurd(R.True(Fs.Blocks.are_of(Fa.Blocks.rev(Con{b, rest}, r), h, 0n)), d)
+    case Nil{} 1n+(_):
+      Empty.absurd(R.True(Fs.Blocks.are_of(Fa.Blocks.rev(bs, r), h, 0n)), d)
+    case Con{+b, _} 0n:
+      Empty.absurd(R.True(Fs.Blocks.are_of(Fa.Blocks.rev(bs, r), h, 0n)), d)
 
 # the block b has the name fn(h, v), and perhaps (hit) the name f
 def swap(hit: Bool, +b: Fl.Block, +rest: List<&2, Fl.Block>, -r: Maybe<&2, Fl.Block>, +h: Nt.Home, +v: Nat, +f: Nt.Fn, e: {Fl.Block.is_at(b, f) == hit : Bool}, a: R.True(Fl.Block.is_at(b, Nt.Home.fn(h, v))), c: Down(rest, h, v)) ->
@@ -125,10 +125,10 @@ def rev.find(bs: List<&2, Fl.Block>, +r: List<&2, Fl.Block>, +h: Nt.Home, m: Nat
       {==}
     case Con{+b, +rest} 1n+(+v):
       find.con(b, rest, r, h, v, f, d, c => rev.find(rest, Con{b, r}, h, v, f, c))
-    case Nil{} 1n+(+v):
+    case Nil{} 1n+(_):
       Empty.absurd({Fl.Block.find(r, f) == Fl.Block.find(r, f) : Maybe<&2, Fl.Block>}, d)
-    case Con{+b, +rest} 0n:
-      Empty.absurd({Fl.Block.find(Fa.Blocks.rev(Con{b, rest}, r), f) == P.Find.or(Fl.Block.find(Con{b, rest}, f), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}, d)
+    case Con{_, _} 0n:
+      Empty.absurd({Fl.Block.find(Fa.Blocks.rev(bs, r), f) == P.Find.or(Fl.Block.find(bs, f), Fl.Block.find(r, f)) : Maybe<&2, Fl.Block>}, d)
 
 def rev.same(+bs: List<&2, Fl.Block>, +h: Nt.Home, +m: Nat, +f: Nt.Fn, d: Down(bs, h, m)) -> {Fl.Block.find(Fa.Blocks.rev(bs, Nil{}), f) == Fl.Block.find(bs, f) : Maybe<&2, Fl.Block>}:
   Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(Fa.Blocks.rev(bs, Nil{}), f), P.Find.or(Fl.Block.find(bs, f), None{}), Fl.Block.find(bs, f), rev.find(bs, Nil{}, h, m, f, d), P.or.none(Fl.Block.find(bs, f)))

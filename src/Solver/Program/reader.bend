@@ -155,7 +155,7 @@ def Reader.next(r: Reader, +x: Word(8n)) -> Reader:
     case Reader{t, n, st, outer, Cp.Mode.ref{bs}}:
       Reader{t, n, st, outer, Cp.Mode.ref{List.append(&2, Word(8n), bs, [x])}}
     case Reader.lost{}:
-      Reader.lost{}
+      r
 
 def Reader.go(xs: List<&2, Word(8n)>, r: Reader) -> Reader:
   match xs:

@@ -21,8 +21,8 @@ def Blocks() -> Data:
 
 def With(b: Sx.Block, t: Blocks()) -> Blocks():
   match b:
-    case Sx.Block{+l, ps, code, g, e}:
-      Tr.Tree.set(Sx.Block, t, l, Sx.Block{l, ps, code, g, e})
+    case Sx.Block{+l, _, _, _, _}:
+      Tr.Tree.set(Sx.Block, t, l, b)
 
 def Free(m: Maybe<&2, Sx.Block>) -> Bool:
   match m:
@@ -45,7 +45,7 @@ def apart.if(b: Bool, +k: U32, +l: U32, +t: Blocks(), +x: Sx.Block, e: {U32.is_e
     case False{}:
       {==}
     case True{}:
-      T.clash({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Free(Tr.Tree.get(Sx.Block, t, l)), False{}, Equal.sym(Bool, Free(Tr.Tree.get(Sx.Block, t, l)), True{}, g),
+      T.clash({b == False{} : Bool}, Equal.trans(Bool, b, Free(Tr.Tree.get(Sx.Block, t, l)), False{}, Equal.sym(Bool, Free(Tr.Tree.get(Sx.Block, t, l)), b, g),
         (%U.u32.eq(k, l, e) : {Free(Tr.Tree.get(Sx.Block, t, _)) == False{} : Bool};
           Equal.cong(Maybe<&2, Sx.Block>, Bool, z => Free(z), Tr.Tree.get(Sx.Block, t, k), Some{x}, h))))
 
@@ -70,7 +70,7 @@ def Code.blocks(c: Ln.Code) -> Blocks():
 def code.block(c: Ln.Code, +l: U32, +b: Sx.Block, -all: Blocks(), e: {Code.blocks(c) == all : Blocks()}, h: {Tr.Tree.get(Sx.Block, all, l) == Some{b} : Maybe<&2, Sx.Block>}) ->
   {Ln.Code.block(c, l) == Some{b} : Maybe<&2, Sx.Block>}:
   match c:
-    case Ln.Code{x, base, funs, blocks}:
+    case Ln.Code{_, _, _, blocks}:
       %Equal.sym(Blocks(), blocks, all, e) : {Tr.Tree.get(Sx.Block, _, l) == Some{b} : Maybe<&2, Sx.Block>}
       h
 

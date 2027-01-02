@@ -49,42 +49,42 @@ def next.le(+n: Nat) -> W.Le(1n+n, 1n+Nat.add(n, 0n)):
 def long.words(+n: Nat, x: Cd.Val, h: R.True(D.Val.is_long(1n+n, x))) -> W.Le(1n+W.own(x), W.one(x)):
   match x:
     case Cd.Val.con{+a, +b}:
-      next.le(W.own(Cd.Val.con{a, b}))
-    case Cd.Val.lab{+k}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.lab{k}), W.one(Cd.Val.lab{k})), h)
+      next.le(W.own(x))
+    case Cd.Val.lab{_}:
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
     case Cd.Val.rfl{}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.rfl{}), W.one(Cd.Val.rfl{})), h)
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
     case Cd.Val.opq{}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.opq{}), W.one(Cd.Val.opq{})), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.tup{q, a, b}), W.one(Cd.Val.tup{q, a, b})), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.fun{d, f, vs}), W.one(Cd.Val.fun{d, f, vs})), h)
-    case Cd.Val.exp{+f, +vs}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.exp{f, vs}), W.one(Cd.Val.exp{f, vs})), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.pap{k, d, vs}), W.one(Cd.Val.pap{k, d, vs})), h)
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
+    case Cd.Val.tup{_, _, _}:
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
+    case Cd.Val.fun{_, _, _}:
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
+    case Cd.Val.exp{_, _}:
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
+    case Cd.Val.pap{_, _, _}:
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
     case Cd.Val.nil{}:
-      Tk.ff(W.Le(1n+W.own(Cd.Val.nil{}), W.one(Cd.Val.nil{})), h)
+      Tk.ff(W.Le(1n+W.own(x), W.one(x)), h)
 
 # a level that Kd lets a block capture is one of these
 def one.of(l: Ps.Lv, -E: D.Env, -env: Fl.Val, +x: Cd.Val, +s: K.Sh, e: {K.Sh.held(Some{Re.Lv.sh(l)}) == Some{s} : Maybe<&2, K.Sh>}, i: Re.Lv.is(l, E, env, x)) -> One(Ps.Lv.at(l), Ps.Lv.size(l), E, env, x):
   match l:
-    case Ps.Lv.term{Fl.Atom.loc{+j}}:
+    case Ps.Lv.term{Fl.Atom.loc{_}}:
       (a, +t) = i
       (a, (t, W.le.eq(1n+W.own(x), W.one(x), Equal.sym(Nat, W.one(x), 1n+W.own(x), W.one.term(x, t)))))
-    case Ps.Lv.term{Fl.Atom.imm{+v}}:
+    case Ps.Lv.term{Fl.Atom.imm{_}}:
       ((a, _), _) = i
       a
     case Ps.Lv.list{Fl.Atom.loc{+j}, 0n}:
       Ki.none.some(K.Sh, One(Fl.Atom.loc{j}, 0n, E, env, x), s, e)
-    case Ps.Lv.list{Fl.Atom.loc{+j}, 1n+(+m)}:
+    case Ps.Lv.list{Fl.Atom.loc{_}, 1n+(+m)}:
       (a, +t) = i
       (a, (t, long.words(m, x, t)))
-    case Ps.Lv.list{Fl.Atom.imm{+v}, +n}:
+    case Ps.Lv.list{Fl.Atom.imm{_}, _}:
       ((a, _), _) = i
       a
-    case Ps.Lv.con{+j, +a, +b}:
+    case Ps.Lv.con{_, _, +b}:
       (p, (+t, _)) = i
       (p, (t, long.words(Ps.Lv.size(b), x, t)))
 
@@ -106,43 +106,43 @@ def all.use(X: Cd.Val, -l: Ps.Lv, -rest: List<&2, Ps.Lv>, -E: D.Env, -env: Fl.Va
   match X h:
     case Cd.Val.con{+x, +ys} Tuple{a, b}:
       f(x)(ys)(a)(b)
-    case Cd.Val.lab{+k} +h0:
-      Empty.absurd(G(Cd.Val.lab{k}), h0)
+    case Cd.Val.lab{_} +h0:
+      Empty.absurd(G(X), h0)
     case Cd.Val.rfl{} +h0:
-      Empty.absurd(G(Cd.Val.rfl{}), h0)
+      Empty.absurd(G(X), h0)
     case Cd.Val.opq{} +h0:
-      Empty.absurd(G(Cd.Val.opq{}), h0)
-    case Cd.Val.tup{+q, +a, +b} +h0:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h0)
-    case Cd.Val.fun{+d, +f, +vs} +h0:
-      Empty.absurd(G(Cd.Val.fun{d, f, vs}), h0)
-    case Cd.Val.exp{+f, +vs} +h0:
-      Empty.absurd(G(Cd.Val.exp{f, vs}), h0)
-    case Cd.Val.pap{+k, +d, +vs} +h0:
-      Empty.absurd(G(Cd.Val.pap{k, d, vs}), h0)
+      Empty.absurd(G(X), h0)
+    case Cd.Val.tup{_, _, _} +h0:
+      Empty.absurd(G(X), h0)
+    case Cd.Val.fun{_, _, _} +h0:
+      Empty.absurd(G(X), h0)
+    case Cd.Val.exp{_, _} +h0:
+      Empty.absurd(G(X), h0)
+    case Cd.Val.pap{_, _, _} +h0:
+      Empty.absurd(G(X), h0)
     case Cd.Val.nil{} +h0:
-      Empty.absurd(G(Cd.Val.nil{}), h0)
+      Empty.absurd(G(X), h0)
 
 def all.nil(X: Cd.Val, -E: D.Env, -env: Fl.Val, -G: Cd.Val -> Type, h: All(Nil{}, E, env, X), f: G(Cd.Val.nil{})) -> G(X):
   match X:
     case Cd.Val.nil{}:
       f
-    case Cd.Val.lab{+k}:
-      Empty.absurd(G(Cd.Val.lab{k}), h)
+    case Cd.Val.lab{_}:
+      Empty.absurd(G(X), h)
     case Cd.Val.rfl{}:
-      Empty.absurd(G(Cd.Val.rfl{}), h)
+      Empty.absurd(G(X), h)
     case Cd.Val.opq{}:
-      Empty.absurd(G(Cd.Val.opq{}), h)
-    case Cd.Val.tup{+q, +a, +b}:
-      Empty.absurd(G(Cd.Val.tup{q, a, b}), h)
-    case Cd.Val.fun{+d, +f, +vs}:
-      Empty.absurd(G(Cd.Val.fun{d, f, vs}), h)
-    case Cd.Val.exp{+f, +vs}:
-      Empty.absurd(G(Cd.Val.exp{f, vs}), h)
-    case Cd.Val.pap{+k, +d, +vs}:
-      Empty.absurd(G(Cd.Val.pap{k, d, vs}), h)
-    case Cd.Val.con{+x, +ys}:
-      Empty.absurd(G(Cd.Val.con{x, ys}), h)
+      Empty.absurd(G(X), h)
+    case Cd.Val.tup{_, _, _}:
+      Empty.absurd(G(X), h)
+    case Cd.Val.fun{_, _, _}:
+      Empty.absurd(G(X), h)
+    case Cd.Val.exp{_, _}:
+      Empty.absurd(G(X), h)
+    case Cd.Val.pap{_, _, _}:
+      Empty.absurd(G(X), h)
+    case Cd.Val.con{_, _}:
+      Empty.absurd(G(X), h)
 
 def held.use(m: Maybe<&2, K.Sh>, -G: Type, -s: K.Sh, p: {K.Sh.held(m) == Some{s} : Maybe<&2, K.Sh>}, f: @+t: K.Sh -> @+e: {m == Some{t} : Maybe<&2, K.Sh>} -> @+p: {K.Sh.held(Some{t}) == Some{s} : Maybe<&2, K.Sh>} -> G) -> G:
   match m:
@@ -167,8 +167,8 @@ def alls.of(as: List<&2, Cd.Atom>, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env,
     case Nil{}:
       (Cd.Val.nil{}, ({==}, Unit{}))
     case Con{+a, +rest}:
-      Se.shs.use(K.Sh.held(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))), K.Atoms.held(rest, D.Env.defs(E), Re.Lvs.shs(ls)), z => Alls(Ps.Atoms.lvs(ls, Con{a, rest}), Cd.Atom.vals(D.Env.defs(E), xs, Con{a, rest}), E, env), vs, e,
-        s => zs => p => q => held.use(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), Alls(Ps.Atoms.lvs(ls, Con{a, rest}), Cd.Atom.vals(D.Env.defs(E), xs, Con{a, rest}), E, env), s, p,
+      Se.shs.use(K.Sh.held(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))), K.Atoms.held(rest, D.Env.defs(E), Re.Lvs.shs(ls)), z => Alls(Ps.Atoms.lvs(ls, as), Cd.Atom.vals(D.Env.defs(E), xs, as), E, env), vs, e,
+        s => zs => p => q => held.use(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), Alls(Ps.Atoms.lvs(ls, as), Cd.Atom.vals(D.Env.defs(E), xs, as), E, env), s, p,
           t => e2 => p2 => all.con(Ps.Atom.lv(ls, a), Ps.Atoms.lvs(ls, rest), Cd.Atom.val(D.Env.defs(E), xs, a), Cd.Atom.vals(D.Env.defs(E), xs, rest), E, env, t, s, p2, Se.atom.known(a, ls, xs, E, env, t, h, e2), alls.of(rest, ls, xs, E, env, zs, h, q))))
 
 # The captured values
@@ -216,9 +216,9 @@ def vals.con(a: Fl.Atom, -n: Nat, -as: List<&2, Fl.Atom>, +E: D.Env, +env: Fl.Va
 def vals.take(ms: List<&2, Ps.Lv>, +E: D.Env, +env: Fl.Val, +X: Cd.Val, h: All(ms, E, env, X)) -> Vals(C.Held.atoms(ms), E, env, Take(ms, X)):
   match ms:
     case Nil{}:
-      all.nil(X, E, env, z => Vals(Nil{}, E, env, Take(Nil{}, z)), h, (Fl.Val.nil{}, ({==}, {==})))
+      all.nil(X, E, env, z => Vals(ms, E, env, Take(ms, z)), h, (Fl.Val.nil{}, ({==}, {==})))
     case Con{+l, +rest}:
-      all.use(X, l, rest, E, env, z => Vals(C.Held.atoms(Con{l, rest}), E, env, Take(Con{l, rest}, z)), h,
+      all.use(X, l, rest, E, env, z => Vals(C.Held.atoms(ms), E, env, Take(ms, z)), h,
         x => ys => a => b => vals.con(Ps.Lv.at(l), Ps.Lv.size(l), C.Held.atoms(rest), E, env, x, Take(rest, ys), a, vals.take(rest, E, env, ys, b)))
 
 def fit.con(a: Fl.Atom, +n: Nat, +ns: List<&2, Nat>, -E: D.Env, -env: Fl.Val, +x: Cd.Val, +ys: Cd.Val, o: One(a, n, E, env, x), h: R.True(D.Vals.fit.of(ns, ys))) -> R.True(D.Vals.fit.of(Ps.Held.sizes.con(a, n, ns), Take.con(a, x, ys))):
@@ -233,9 +233,9 @@ def fit.con(a: Fl.Atom, +n: Nat, +ns: List<&2, Nat>, -E: D.Env, -env: Fl.Val, +x
 def fit.take(ms: List<&2, Ps.Lv>, +E: D.Env, +env: Fl.Val, +X: Cd.Val, h: All(ms, E, env, X)) -> R.True(D.Vals.fit.of(Ps.Held.sizes(ms), Take(ms, X))):
   match ms:
     case Nil{}:
-      all.nil(X, E, env, z => R.True(D.Vals.fit.of(Ps.Held.sizes(Nil{}), Take(Nil{}, z))), h, {==})
+      all.nil(X, E, env, z => R.True(D.Vals.fit.of(Ps.Held.sizes(ms), Take(ms, z))), h, {==})
     case Con{+l, +rest}:
-      all.use(X, l, rest, E, env, z => R.True(D.Vals.fit.of(Ps.Held.sizes(Con{l, rest}), Take(Con{l, rest}, z))), h,
+      all.use(X, l, rest, E, env, z => R.True(D.Vals.fit.of(Ps.Held.sizes(ms), Take(ms, z))), h,
         x => ys => a => b => fit.con(Ps.Lv.at(l), Ps.Lv.size(l), Ps.Held.sizes(rest), E, env, x, Take(rest, ys), a, fit.take(rest, E, env, ys, b)))
 
 def cost.of(+x: Cd.Val, +ys: Cd.Val) -> {Nat.add(W.one(x), W.cost(ys)) == W.cost(Cd.Val.con{x, ys}) : Nat}:
@@ -253,9 +253,9 @@ def size.con(a: Fl.Atom, -n: Nat, -E: D.Env, -env: Fl.Val, +x: Cd.Val, +zs: Cd.V
 def size.take(ms: List<&2, Ps.Lv>, +E: D.Env, +env: Fl.Val, +X: Cd.Val, h: All(ms, E, env, X)) -> W.Le(D.Held.size(Take(ms, X)), W.cost(X)):
   match ms:
     case Nil{}:
-      all.nil(X, E, env, z => W.Le(D.Held.size(Take(Nil{}, z)), W.cost(z)), h, {==})
+      all.nil(X, E, env, z => W.Le(D.Held.size(Take(ms, z)), W.cost(z)), h, {==})
     case Con{+l, +rest}:
-      all.use(X, l, rest, E, env, z => W.Le(D.Held.size(Take(Con{l, rest}, z)), W.cost(z)), h,
+      all.use(X, l, rest, E, env, z => W.Le(D.Held.size(Take(ms, z)), W.cost(z)), h,
         x => ys => a => b => size.con(Ps.Lv.at(l), Ps.Lv.size(l), E, env, x, Take(rest, ys), ys, a, size.take(rest, E, env, ys, b)))
 
 def count.con(a: Fl.Atom, -n: Nat, -ns: List<&2, Nat>, -x: Cd.Val, -ys: Cd.Val, h: {D.Rho.length(D.Rho.of(ys)) == List.length(&2, Nat, ns) : Nat}) -> {D.Rho.length(D.Rho.of(Take.con(a, x, ys))) == List.length(&2, Nat, Ps.Held.sizes.con(a, n, ns)) : Nat}:
@@ -269,9 +269,9 @@ def count.con(a: Fl.Atom, -n: Nat, -ns: List<&2, Nat>, -x: Cd.Val, -ys: Cd.Val, 
 def count.take(ms: List<&2, Ps.Lv>, +E: D.Env, +env: Fl.Val, +X: Cd.Val, h: All(ms, E, env, X)) -> {D.Rho.length(D.Rho.of(Take(ms, X))) == Ps.Held.count(ms) : Nat}:
   match ms:
     case Nil{}:
-      all.nil(X, E, env, z => {D.Rho.length(D.Rho.of(Take(Nil{}, z))) == Ps.Held.count(Nil{}) : Nat}, h, {==})
+      all.nil(X, E, env, z => {D.Rho.length(D.Rho.of(Take(ms, z))) == Ps.Held.count(ms) : Nat}, h, {==})
     case Con{+l, +rest}:
-      all.use(X, l, rest, E, env, z => {D.Rho.length(D.Rho.of(Take(Con{l, rest}, z))) == Ps.Held.count(Con{l, rest}) : Nat}, h,
+      all.use(X, l, rest, E, env, z => {D.Rho.length(D.Rho.of(Take(ms, z))) == Ps.Held.count(ms) : Nat}, h,
         x => ys => a => b => count.con(Ps.Lv.at(l), Ps.Lv.size(l), Ps.Held.sizes(rest), x, Take(rest, ys), count.take(rest, E, env, ys, b)))
 
 # The names of the site's block
@@ -298,8 +298,8 @@ def sizes.levels(ms: List<&2, Ps.Lv>, +i: Nat) -> {Ps.Held.sizes(Ps.Held.levels(
     case Con{+l, +rest}:
       +a = Ps.Lv.at(l)
       +l2 = Sh.Moved(a, l, i)
-      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(Con{l, rest}, i), Con{l2, Ps.Held.levels(rest, Sh.next(a, i))}, Sh.levels.con(a, l, rest, i)) : {Ps.Held.sizes(_) == Ps.Held.sizes(Con{l, rest}) : List<&2, Nat>}
-      %Equal.sym(List<&2, Nat>, Ps.Held.sizes(Ps.Held.levels(rest, Sh.next(a, i))), Ps.Held.sizes(rest), sizes.levels(rest, Sh.next(a, i))) : {Ps.Held.sizes.con(Ps.Lv.at(l2), Ps.Lv.size(l2), _) == Ps.Held.sizes(Con{l, rest}) : List<&2, Nat>}
+      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(ms, i), Con{l2, Ps.Held.levels(rest, Sh.next(a, i))}, Sh.levels.con(a, l, rest, i)) : {Ps.Held.sizes(_) == Ps.Held.sizes(ms) : List<&2, Nat>}
+      %Equal.sym(List<&2, Nat>, Ps.Held.sizes(Ps.Held.levels(rest, Sh.next(a, i))), Ps.Held.sizes(rest), sizes.levels(rest, Sh.next(a, i))) : {Ps.Held.sizes.con(Ps.Lv.at(l2), Ps.Lv.size(l2), _) == Ps.Held.sizes(ms) : List<&2, Nat>}
       moved.sizes(l, i, Ps.Held.sizes(rest))
 
 def Syms(-ls: List<&2, Ps.Lv>, -kd: List<&2, Cd.Def>, -r: D.Rho(), -X: Cd.Val) -> Data:
@@ -329,11 +329,11 @@ def syms.con(l: Ps.Lv, -rest: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, -env: Fl.Val,
 def syms.take(ms: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +r: D.Rho(), +X: Cd.Val, h: All(ms, E, env, X), +e: {Go.past(r, i) == D.Rho.of(Take(ms, X)) : D.Rho()}) -> Syms(Ps.Held.levels(ms, i), D.Env.defs(E), r, X):
   match ms:
     case Nil{}:
-      all.nil(X, E, env, z => Syms(Nil{}, D.Env.defs(E), r, z), h, {==})
+      all.nil(X, E, env, z => Syms(ms, D.Env.defs(E), r, z), h, {==})
     case Con{+l, +rest}:
       +a = Ps.Lv.at(l)
-      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(Con{l, rest}, i), Con{Sh.Moved(a, l, i), Ps.Held.levels(rest, Sh.next(a, i))}, Sh.levels.con(a, l, rest, i)) : Syms(_, D.Env.defs(E), r, X)
-      all.use(X, l, rest, E, env, z => (@e: {Go.past(r, i) == D.Rho.of(Take(Con{l, rest}, z)) : D.Rho()} -> Syms(Con{Sh.Moved(a, l, i), Ps.Held.levels(rest, Sh.next(a, i))}, D.Env.defs(E), r, z)), h,
+      %Equal.sym(List<&2, Ps.Lv>, Ps.Held.levels(ms, i), Con{Sh.Moved(a, l, i), Ps.Held.levels(rest, Sh.next(a, i))}, Sh.levels.con(a, l, rest, i)) : Syms(_, D.Env.defs(E), r, X)
+      all.use(X, l, rest, E, env, z => (@e: {Go.past(r, i) == D.Rho.of(Take(ms, z)) : D.Rho()} -> Syms(Con{Sh.Moved(a, l, i), Ps.Held.levels(rest, Sh.next(a, i))}, D.Env.defs(E), r, z)), h,
         x => ys => o => b => +e => syms.con(l, rest, i, E, env, r, x, ys, Take(rest, ys), o, e, j => e2 => syms.take(rest, j, E, env, r, ys, b, e2)))(e)
 
 # What a site stands for

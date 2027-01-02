@@ -22,7 +22,6 @@ import ../../../Theory/proofs/run_type_gen.bend as RG
 import ../../../Theory/proofs/run_type.bend as RT
 import ../../../Theory/proofs/run_rewrite.bend as RW
 import ../../../Theory/proofs/swap_main.bend as SM
-import ../../../Theory/proofs/swap_test.bend as ST
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/bytes.bend as By
 import ../../Prims/proofs/kit.bend as Np
@@ -57,85 +56,85 @@ type TupOf<-x: Bk.Term, -q: Bk.Quan, -y: Bk.Term, -z: Bk.Term> is Data:
 def lab_of(x: Bk.Term, -k: List<&2, Word(8n)>, e: {B.Term.whole(By.nf(x)) == Bk.Term.Lab{k} : Bk.Term}) -> {x == Bk.Term.Lab{k} : Bk.Term}:
   match x:
     case Bk.Term.Var{+z0}:
-      K.ff({Bk.Term.Var{z0} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Var{z0})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Ref{+z0}:
-      K.ff({Bk.Term.Ref{z0} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Ref{z0})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Ann{+z0, +z1}:
-      K.ff({Bk.Term.Ann{z0, z1} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Ann{z0, z1})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Let{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Let{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Typ{+z0}:
-      K.ff({Bk.Term.Typ{z0} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Typ{z0})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Min{+z0, +z1}:
-      K.ff({Bk.Term.Min{z0, z1} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Min{z0, z1})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff({Bk.Term.All{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.All{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Lam{+z0, +z1}:
-      K.ff({Bk.Term.Lam{z0, z1} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Lam{z0, z1})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff({Bk.Term.App{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.App{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Sig{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Sig{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Tup{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Tup{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Prj{+z0}:
-      K.ff({Bk.Term.Prj{z0} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Prj{z0})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Enu{+z0}:
-      K.ff({Bk.Term.Enu{z0} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Enu{z0})), Bk.Term.Lab{k}, e))
-    case Bk.Term.Lab{+z0}:
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
+    case Bk.Term.Lab{_}:
       e
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Mat{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Mat{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Efq{}:
-      K.ff({Bk.Term.Efq{} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Efq{})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Eql{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Eql{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Rfl{}:
-      K.ff({Bk.Term.Rfl{} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Rfl{})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff({Bk.Term.Rwt{z0, z1, z2} == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(Bk.Term.Rwt{z0, z1, z2})), Bk.Term.Lab{k}, e))
+      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
 
 # x, whose whole of nf is a pair, is a pair, of parts whose wholes of nf are those of the pair
 def tup_of(x: Bk.Term, -q: Bk.Quan, -y: Bk.Term, -z: Bk.Term, +e: {B.Term.whole(By.nf(x)) == Bk.Term.Tup{q, y, z} : Bk.Term}) -> TupOf<x, q, y, z>:
   match x:
     case Bk.Term.Var{+z0}:
-      K.ff(TupOf<Bk.Term.Var{z0}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Var{z0})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Ref{+z0}:
-      K.ff(TupOf<Bk.Term.Ref{z0}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Ref{z0})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Ann{+z0, +z1}:
-      K.ff(TupOf<Bk.Term.Ann{z0, z1}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Ann{z0, z1})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Let{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.Let{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Let{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Typ{+z0}:
-      K.ff(TupOf<Bk.Term.Typ{z0}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Typ{z0})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Min{+z0, +z1}:
-      K.ff(TupOf<Bk.Term.Min{z0, z1}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Min{z0, z1})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.All{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.All{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.All{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Lam{+z0, +z1}:
-      K.ff(TupOf<Bk.Term.Lam{z0, z1}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Lam{z0, z1})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.App{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.App{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.App{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.Sig{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Sig{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Tup{+z0, +z1, +z2}:
-      TupOf{z0, z1, z2, {==}, Equal.cong(Bk.Term, Bk.Quan, s => RW.Tup.q(s), B.Term.whole(By.nf(Bk.Term.Tup{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e), Equal.cong(Bk.Term, Bk.Term, s => RW.Tup.a(s), B.Term.whole(By.nf(Bk.Term.Tup{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e), Equal.cong(Bk.Term, Bk.Term, s => RW.Tup.b(s), B.Term.whole(By.nf(Bk.Term.Tup{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e)}
+      TupOf{z0, z1, z2, {==}, Equal.cong(Bk.Term, Bk.Quan, s => RW.Tup.q(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e), Equal.cong(Bk.Term, Bk.Term, s => RW.Tup.a(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e), Equal.cong(Bk.Term, Bk.Term, s => RW.Tup.b(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e)}
     case Bk.Term.Prj{+z0}:
-      K.ff(TupOf<Bk.Term.Prj{z0}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Prj{z0})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Enu{+z0}:
-      K.ff(TupOf<Bk.Term.Enu{z0}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Enu{z0})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Lab{+z0}:
-      K.ff(TupOf<Bk.Term.Lab{z0}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Lab{z0})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Mat{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.Mat{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Mat{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Efq{}:
-      K.ff(TupOf<Bk.Term.Efq{}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Efq{})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.Eql{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Eql{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Rfl{}:
-      K.ff(TupOf<Bk.Term.Rfl{}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Rfl{})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
     case Bk.Term.Rwt{+z0, +z1, +z2}:
-      K.ff(TupOf<Bk.Term.Rwt{z0, z1, z2}, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(Bk.Term.Rwt{z0, z1, z2})), Bk.Term.Tup{q, y, z}, e))
+      K.ff(TupOf<x, q, y, z>, Equal.cong(Bk.Term, Bool, s => is_tup(s), B.Term.whole(By.nf(x)), Bk.Term.Tup{q, y, z}, e))
 
 # What the readers read
 # ---------------------
@@ -162,9 +161,9 @@ def ub.con(+k: List<&2, Word(8n)>, +w: Bk.Term, +rest: Bk.Term, +u: List<&2, Wor
       UB.con{k, w, rest, u, y, r, {==}, K.and.l(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(u, Pg.Program.name.unit()), eok),
         Equal.sym(List<&2, Word(8n)>, Con{y, r}, x, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, List<&2, Word(8n)>, m => get_or(List<&2, Word(8n)>, m, Nil{}), Some{Con{y, r}}, Some{x}, h)), ew, er}
     case True{} Some{_} None{}:
-      K.ff(UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
+      K.ff(UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), mr, Some{x}, h))
     case True{} None{} _:
-      K.ff(UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
+      K.ff(UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), mw, Some{x}, h))
     case False{} _ _:
       K.ff(UB<Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Tup{Bk.Quan.Q1{}, rest, Bk.Term.Lab{u}}}}, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
 
@@ -183,33 +182,33 @@ def uws.con(+p: Nat, +k: List<&2, Word(8n)>, +bt: List<&2, Word(8n)>, +u1: List<
     case True{} Some{_} Some{+y}:
       UWS{k, bt, u1, w, u2, {==}, K.and.l(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(u1, Pg.Program.name.unit()), K.and.l(Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(u1, Pg.Program.name.unit())), Sd.Name.is_eq(u2, Pg.Program.name.unit()), eok)), y, ew}
     case True{} Some{_} None{}:
-      K.ff(UWS<p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}}>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
+      K.ff(UWS<p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}}>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), mw, Some{x}, h))
     case True{} None{} _:
-      K.ff(UWS<p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}}>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
+      K.ff(UWS<p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}}>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), mb, Some{x}, h))
     case False{} _ _:
       K.ff(UWS<p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bt}, Bk.Term.Lab{u1}}, Bk.Term.Tup{Bk.Quan.Q1{}, w, Bk.Term.Lab{u2}}}}>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
 
 def ub(s: Bk.Term, -x: List<&2, Word(8n)>, h: {Pg.Program.unbytes(s) == Some{x} : Maybe<&2, List<&2, Word(8n)>>}) -> UB<s, x>:
   match s:
-    case Bk.Term.Var{+s_0}:
+    case Bk.Term.Var{_}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Ref{+s_0}:
+    case Bk.Term.Ref{_}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Ann{+s_0, +s_1}:
+    case Bk.Term.Ann{_, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Let{+s_0, +s_1, +s_2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Typ{+s_0}:
+    case Bk.Term.Typ{_}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Min{+s_0, +s_1}:
+    case Bk.Term.Min{_, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.All{+s_0, +s_1, +s_2}:
+    case Bk.Term.All{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Lam{+s_0, +s_1}:
+    case Bk.Term.Lam{_, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.App{+s_0, +s_1, +s_2}:
+    case Bk.Term.App{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Sig{+s_0, +s_1, +s_2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
     case Bk.Term.Tup{+q, +a, +b}:
       match q:
@@ -217,53 +216,53 @@ def ub(s: Bk.Term, -x: List<&2, Word(8n)>, h: {Pg.Program.unbytes(s) == Some{x} 
           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
         case Bk.Quan.Q1{}:
           match a:
-            case Bk.Term.Var{+a_0}:
+            case Bk.Term.Var{_}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Ref{+a_0}:
+            case Bk.Term.Ref{_}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Ann{+a_0, +a_1}:
+            case Bk.Term.Ann{_, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Let{+a_0, +a_1, +a_2}:
+            case Bk.Term.Let{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Typ{+a_0}:
+            case Bk.Term.Typ{_}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Min{+a_0, +a_1}:
+            case Bk.Term.Min{_, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.All{+a_0, +a_1, +a_2}:
+            case Bk.Term.All{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Lam{+a_0, +a_1}:
+            case Bk.Term.Lam{_, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.App{+a_0, +a_1, +a_2}:
+            case Bk.Term.App{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Sig{+a_0, +a_1, +a_2}:
+            case Bk.Term.Sig{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Tup{+a_0, +a_1, +a_2}:
+            case Bk.Term.Tup{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Prj{+a_0}:
+            case Bk.Term.Prj{_}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Enu{+a_0}:
+            case Bk.Term.Enu{_}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
             case Bk.Term.Lab{+k}:
               match b:
-                case Bk.Term.Var{+b_0}:
+                case Bk.Term.Var{_}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Ref{+b_0}:
+                case Bk.Term.Ref{_}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Ann{+b_0, +b_1}:
+                case Bk.Term.Ann{_, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Let{+b_0, +b_1, +b_2}:
+                case Bk.Term.Let{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Typ{+b_0}:
+                case Bk.Term.Typ{_}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Min{+b_0, +b_1}:
+                case Bk.Term.Min{_, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.All{+b_0, +b_1, +b_2}:
+                case Bk.Term.All{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Lam{+b_0, +b_1}:
+                case Bk.Term.Lam{_, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.App{+b_0, +b_1, +b_2}:
+                case Bk.Term.App{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Sig{+b_0, +b_1, +b_2}:
+                case Bk.Term.Sig{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                 case Bk.Term.Tup{+q2, +w, +c}:
                   match q2:
@@ -271,25 +270,25 @@ def ub(s: Bk.Term, -x: List<&2, Word(8n)>, h: {Pg.Program.unbytes(s) == Some{x} 
                       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                     case Bk.Quan.Q1{}:
                       match c:
-                        case Bk.Term.Var{+c_0}:
+                        case Bk.Term.Var{_}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Ref{+c_0}:
+                        case Bk.Term.Ref{_}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Ann{+c_0, +c_1}:
+                        case Bk.Term.Ann{_, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Let{+c_0, +c_1, +c_2}:
+                        case Bk.Term.Let{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Typ{+c_0}:
+                        case Bk.Term.Typ{_}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Min{+c_0, +c_1}:
+                        case Bk.Term.Min{_, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.All{+c_0, +c_1, +c_2}:
+                        case Bk.Term.All{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Lam{+c_0, +c_1}:
+                        case Bk.Term.Lam{_, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.App{+c_0, +c_1, +c_2}:
+                        case Bk.Term.App{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Sig{+c_0, +c_1, +c_2}:
+                        case Bk.Term.Sig{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                         case Bk.Term.Tup{+q3, +rest, +d}:
                           match q3:
@@ -297,130 +296,130 @@ def ub(s: Bk.Term, -x: List<&2, Word(8n)>, h: {Pg.Program.unbytes(s) == Some{x} 
                               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                             case Bk.Quan.Q1{}:
                               match d:
-                                case Bk.Term.Var{+d_0}:
+                                case Bk.Term.Var{_}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Ref{+d_0}:
+                                case Bk.Term.Ref{_}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Ann{+d_0, +d_1}:
+                                case Bk.Term.Ann{_, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Let{+d_0, +d_1, +d_2}:
+                                case Bk.Term.Let{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Typ{+d_0}:
+                                case Bk.Term.Typ{_}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Min{+d_0, +d_1}:
+                                case Bk.Term.Min{_, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.All{+d_0, +d_1, +d_2}:
+                                case Bk.Term.All{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Lam{+d_0, +d_1}:
+                                case Bk.Term.Lam{_, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.App{+d_0, +d_1, +d_2}:
+                                case Bk.Term.App{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Sig{+d_0, +d_1, +d_2}:
+                                case Bk.Term.Sig{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Tup{+d_0, +d_1, +d_2}:
+                                case Bk.Term.Tup{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Prj{+d_0}:
+                                case Bk.Term.Prj{_}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Enu{+d_0}:
+                                case Bk.Term.Enu{_}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                                 case Bk.Term.Lab{+u}:
                                   ub.con(k, w, rest, u, x, Bool.and(Sd.Name.is_eq(k, Pg.Program.name.con()), Sd.Name.is_eq(u, Pg.Program.name.unit())), Pg.Program.unword(8n, w), Pg.Program.unbytes(rest), {==}, {==}, {==}, h)
-                                case Bk.Term.Mat{+d_0, +d_1, +d_2}:
+                                case Bk.Term.Mat{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                                 case Bk.Term.Efq{}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Eql{+d_0, +d_1, +d_2}:
+                                case Bk.Term.Eql{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                                 case Bk.Term.Rfl{}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                                case Bk.Term.Rwt{+d_0, +d_1, +d_2}:
+                                case Bk.Term.Rwt{_, _, _}:
                                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                             case Bk.Quan.Q2{}:
                               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Prj{+c_0}:
+                        case Bk.Term.Prj{_}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Enu{+c_0}:
+                        case Bk.Term.Enu{_}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Lab{+c_0}:
+                        case Bk.Term.Lab{_}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Mat{+c_0, +c_1, +c_2}:
+                        case Bk.Term.Mat{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                         case Bk.Term.Efq{}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Eql{+c_0, +c_1, +c_2}:
+                        case Bk.Term.Eql{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                         case Bk.Term.Rfl{}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                        case Bk.Term.Rwt{+c_0, +c_1, +c_2}:
+                        case Bk.Term.Rwt{_, _, _}:
                           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                     case Bk.Quan.Q2{}:
                       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Prj{+b_0}:
+                case Bk.Term.Prj{_}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Enu{+b_0}:
+                case Bk.Term.Enu{_}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                 case Bk.Term.Lab{+u}:
                   UB.nil{k, u, {==}}
-                case Bk.Term.Mat{+b_0, +b_1, +b_2}:
+                case Bk.Term.Mat{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                 case Bk.Term.Efq{}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Eql{+b_0, +b_1, +b_2}:
+                case Bk.Term.Eql{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
                 case Bk.Term.Rfl{}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-                case Bk.Term.Rwt{+b_0, +b_1, +b_2}:
+                case Bk.Term.Rwt{_, _, _}:
                   K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Mat{+a_0, +a_1, +a_2}:
+            case Bk.Term.Mat{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
             case Bk.Term.Efq{}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Eql{+a_0, +a_1, +a_2}:
+            case Bk.Term.Eql{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
             case Bk.Term.Rfl{}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-            case Bk.Term.Rwt{+a_0, +a_1, +a_2}:
+            case Bk.Term.Rwt{_, _, _}:
               K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
         case Bk.Quan.Q2{}:
           K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Prj{+s_0}:
+    case Bk.Term.Prj{_}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Enu{+s_0}:
+    case Bk.Term.Enu{_}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Lab{+s_0}:
+    case Bk.Term.Lab{_}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Mat{+s_0, +s_1, +s_2}:
+    case Bk.Term.Mat{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
     case Bk.Term.Efq{}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Eql{+s_0, +s_1, +s_2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
     case Bk.Term.Rfl{}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
-    case Bk.Term.Rwt{+s_0, +s_1, +s_2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff(UB<s, x>, Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, m => K.Maybe.is(List<&2, Word(8n)>, m), None{}, Some{x}, h))
 
 def uw0(s: Bk.Term, -x: Word(0n), h: {Pg.Program.unword(0n, s) == Some{x} : Maybe<&2, Word(0n)>}) -> UW0<s>:
   match s:
-    case Bk.Term.Var{+s_0}:
+    case Bk.Term.Var{_}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Ref{+s_0}:
+    case Bk.Term.Ref{_}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Ann{+s_0, +s_1}:
+    case Bk.Term.Ann{_, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Let{+s_0, +s_1, +s_2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Typ{+s_0}:
+    case Bk.Term.Typ{_}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Min{+s_0, +s_1}:
+    case Bk.Term.Min{_, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.All{+s_0, +s_1, +s_2}:
+    case Bk.Term.All{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Lam{+s_0, +s_1}:
+    case Bk.Term.Lam{_, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.App{+s_0, +s_1, +s_2}:
+    case Bk.Term.App{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Sig{+s_0, +s_1, +s_2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
     case Bk.Term.Tup{+q, +a, +b}:
       match q:
@@ -428,122 +427,122 @@ def uw0(s: Bk.Term, -x: Word(0n), h: {Pg.Program.unword(0n, s) == Some{x} : Mayb
           K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
         case Bk.Quan.Q1{}:
           match a:
-            case Bk.Term.Var{+a_0}:
+            case Bk.Term.Var{_}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Ref{+a_0}:
+            case Bk.Term.Ref{_}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Ann{+a_0, +a_1}:
+            case Bk.Term.Ann{_, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Let{+a_0, +a_1, +a_2}:
+            case Bk.Term.Let{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Typ{+a_0}:
+            case Bk.Term.Typ{_}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Min{+a_0, +a_1}:
+            case Bk.Term.Min{_, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.All{+a_0, +a_1, +a_2}:
+            case Bk.Term.All{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Lam{+a_0, +a_1}:
+            case Bk.Term.Lam{_, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.App{+a_0, +a_1, +a_2}:
+            case Bk.Term.App{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Sig{+a_0, +a_1, +a_2}:
+            case Bk.Term.Sig{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Tup{+a_0, +a_1, +a_2}:
+            case Bk.Term.Tup{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Prj{+a_0}:
+            case Bk.Term.Prj{_}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Enu{+a_0}:
+            case Bk.Term.Enu{_}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
             case Bk.Term.Lab{+k}:
               match b:
-                case Bk.Term.Var{+b_0}:
+                case Bk.Term.Var{_}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Ref{+b_0}:
+                case Bk.Term.Ref{_}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Ann{+b_0, +b_1}:
+                case Bk.Term.Ann{_, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Let{+b_0, +b_1, +b_2}:
+                case Bk.Term.Let{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Typ{+b_0}:
+                case Bk.Term.Typ{_}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Min{+b_0, +b_1}:
+                case Bk.Term.Min{_, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.All{+b_0, +b_1, +b_2}:
+                case Bk.Term.All{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Lam{+b_0, +b_1}:
+                case Bk.Term.Lam{_, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.App{+b_0, +b_1, +b_2}:
+                case Bk.Term.App{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Sig{+b_0, +b_1, +b_2}:
+                case Bk.Term.Sig{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Tup{+b_0, +b_1, +b_2}:
+                case Bk.Term.Tup{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Prj{+b_0}:
+                case Bk.Term.Prj{_}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Enu{+b_0}:
+                case Bk.Term.Enu{_}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
                 case Bk.Term.Lab{+u}:
                   UW0{k, u, {==}}
-                case Bk.Term.Mat{+b_0, +b_1, +b_2}:
+                case Bk.Term.Mat{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
                 case Bk.Term.Efq{}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Eql{+b_0, +b_1, +b_2}:
+                case Bk.Term.Eql{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
                 case Bk.Term.Rfl{}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-                case Bk.Term.Rwt{+b_0, +b_1, +b_2}:
+                case Bk.Term.Rwt{_, _, _}:
                   K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Mat{+a_0, +a_1, +a_2}:
+            case Bk.Term.Mat{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
             case Bk.Term.Efq{}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Eql{+a_0, +a_1, +a_2}:
+            case Bk.Term.Eql{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
             case Bk.Term.Rfl{}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-            case Bk.Term.Rwt{+a_0, +a_1, +a_2}:
+            case Bk.Term.Rwt{_, _, _}:
               K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
         case Bk.Quan.Q2{}:
           K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Prj{+s_0}:
+    case Bk.Term.Prj{_}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Enu{+s_0}:
+    case Bk.Term.Enu{_}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Lab{+s_0}:
+    case Bk.Term.Lab{_}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Mat{+s_0, +s_1, +s_2}:
+    case Bk.Term.Mat{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
     case Bk.Term.Efq{}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Eql{+s_0, +s_1, +s_2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
     case Bk.Term.Rfl{}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
-    case Bk.Term.Rwt{+s_0, +s_1, +s_2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff(UW0<s>, Equal.cong(Maybe<&2, Word(0n)>, Bool, m => K.Maybe.is(Word(0n), m), None{}, Some{x}, h))
 
 def uws(+p: Nat, s: Bk.Term, -x: Word(1n+p), h: {Pg.Program.unword(1n+p, s) == Some{x} : Maybe<&2, Word(1n+p)>}) -> UWS<p, s>:
   match s:
-    case Bk.Term.Var{+s_0}:
+    case Bk.Term.Var{_}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Ref{+s_0}:
+    case Bk.Term.Ref{_}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Ann{+s_0, +s_1}:
+    case Bk.Term.Ann{_, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Let{+s_0, +s_1, +s_2}:
+    case Bk.Term.Let{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Typ{+s_0}:
+    case Bk.Term.Typ{_}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Min{+s_0, +s_1}:
+    case Bk.Term.Min{_, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.All{+s_0, +s_1, +s_2}:
+    case Bk.Term.All{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Lam{+s_0, +s_1}:
+    case Bk.Term.Lam{_, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.App{+s_0, +s_1, +s_2}:
+    case Bk.Term.App{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Sig{+s_0, +s_1, +s_2}:
+    case Bk.Term.Sig{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
     case Bk.Term.Tup{+q, +a, +b}:
       match q:
@@ -551,53 +550,53 @@ def uws(+p: Nat, s: Bk.Term, -x: Word(1n+p), h: {Pg.Program.unword(1n+p, s) == S
           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
         case Bk.Quan.Q1{}:
           match a:
-            case Bk.Term.Var{+a_0}:
+            case Bk.Term.Var{_}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Ref{+a_0}:
+            case Bk.Term.Ref{_}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Ann{+a_0, +a_1}:
+            case Bk.Term.Ann{_, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Let{+a_0, +a_1, +a_2}:
+            case Bk.Term.Let{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Typ{+a_0}:
+            case Bk.Term.Typ{_}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Min{+a_0, +a_1}:
+            case Bk.Term.Min{_, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.All{+a_0, +a_1, +a_2}:
+            case Bk.Term.All{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Lam{+a_0, +a_1}:
+            case Bk.Term.Lam{_, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.App{+a_0, +a_1, +a_2}:
+            case Bk.Term.App{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Sig{+a_0, +a_1, +a_2}:
+            case Bk.Term.Sig{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Tup{+a_0, +a_1, +a_2}:
+            case Bk.Term.Tup{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Prj{+a_0}:
+            case Bk.Term.Prj{_}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Enu{+a_0}:
+            case Bk.Term.Enu{_}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
             case Bk.Term.Lab{+k}:
               match b:
-                case Bk.Term.Var{+b_0}:
+                case Bk.Term.Var{_}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Ref{+b_0}:
+                case Bk.Term.Ref{_}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Ann{+b_0, +b_1}:
+                case Bk.Term.Ann{_, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Let{+b_0, +b_1, +b_2}:
+                case Bk.Term.Let{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Typ{+b_0}:
+                case Bk.Term.Typ{_}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Min{+b_0, +b_1}:
+                case Bk.Term.Min{_, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.All{+b_0, +b_1, +b_2}:
+                case Bk.Term.All{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Lam{+b_0, +b_1}:
+                case Bk.Term.Lam{_, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.App{+b_0, +b_1, +b_2}:
+                case Bk.Term.App{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Sig{+b_0, +b_1, +b_2}:
+                case Bk.Term.Sig{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                 case Bk.Term.Tup{+q2, +f, +g}:
                   match q2:
@@ -605,25 +604,25 @@ def uws(+p: Nat, s: Bk.Term, -x: Word(1n+p), h: {Pg.Program.unword(1n+p, s) == S
                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                     case Bk.Quan.Q1{}:
                       match f:
-                        case Bk.Term.Var{+f_0}:
+                        case Bk.Term.Var{_}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Ref{+f_0}:
+                        case Bk.Term.Ref{_}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Ann{+f_0, +f_1}:
+                        case Bk.Term.Ann{_, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Let{+f_0, +f_1, +f_2}:
+                        case Bk.Term.Let{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Typ{+f_0}:
+                        case Bk.Term.Typ{_}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Min{+f_0, +f_1}:
+                        case Bk.Term.Min{_, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.All{+f_0, +f_1, +f_2}:
+                        case Bk.Term.All{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Lam{+f_0, +f_1}:
+                        case Bk.Term.Lam{_, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.App{+f_0, +f_1, +f_2}:
+                        case Bk.Term.App{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Sig{+f_0, +f_1, +f_2}:
+                        case Bk.Term.Sig{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                         case Bk.Term.Tup{+q4, +e1, +e2}:
                           match q4:
@@ -631,81 +630,81 @@ def uws(+p: Nat, s: Bk.Term, -x: Word(1n+p), h: {Pg.Program.unword(1n+p, s) == S
                               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                             case Bk.Quan.Q1{}:
                               match e1:
-                                case Bk.Term.Var{+e1_0}:
+                                case Bk.Term.Var{_}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Ref{+e1_0}:
+                                case Bk.Term.Ref{_}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Ann{+e1_0, +e1_1}:
+                                case Bk.Term.Ann{_, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Let{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.Let{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Typ{+e1_0}:
+                                case Bk.Term.Typ{_}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Min{+e1_0, +e1_1}:
+                                case Bk.Term.Min{_, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.All{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.All{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Lam{+e1_0, +e1_1}:
+                                case Bk.Term.Lam{_, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.App{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.App{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Sig{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.Sig{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Tup{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.Tup{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Prj{+e1_0}:
+                                case Bk.Term.Prj{_}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Enu{+e1_0}:
+                                case Bk.Term.Enu{_}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                 case Bk.Term.Lab{+bt}:
                                   match e2:
-                                    case Bk.Term.Var{+e2_0}:
+                                    case Bk.Term.Var{_}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Ref{+e2_0}:
+                                    case Bk.Term.Ref{_}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Ann{+e2_0, +e2_1}:
+                                    case Bk.Term.Ann{_, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Let{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.Let{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Typ{+e2_0}:
+                                    case Bk.Term.Typ{_}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Min{+e2_0, +e2_1}:
+                                    case Bk.Term.Min{_, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.All{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.All{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Lam{+e2_0, +e2_1}:
+                                    case Bk.Term.Lam{_, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.App{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.App{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Sig{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.Sig{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Tup{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.Tup{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Prj{+e2_0}:
+                                    case Bk.Term.Prj{_}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Enu{+e2_0}:
+                                    case Bk.Term.Enu{_}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                     case Bk.Term.Lab{+u1}:
                                       match g:
-                                        case Bk.Term.Var{+g_0}:
+                                        case Bk.Term.Var{_}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Ref{+g_0}:
+                                        case Bk.Term.Ref{_}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Ann{+g_0, +g_1}:
+                                        case Bk.Term.Ann{_, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Let{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.Let{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Typ{+g_0}:
+                                        case Bk.Term.Typ{_}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Min{+g_0, +g_1}:
+                                        case Bk.Term.Min{_, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.All{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.All{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Lam{+g_0, +g_1}:
+                                        case Bk.Term.Lam{_, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.App{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.App{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Sig{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.Sig{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                         case Bk.Term.Tup{+q5, +w, +f2}:
                                           match q5:
@@ -713,145 +712,145 @@ def uws(+p: Nat, s: Bk.Term, -x: Word(1n+p), h: {Pg.Program.unword(1n+p, s) == S
                                               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                             case Bk.Quan.Q1{}:
                                               match f2:
-                                                case Bk.Term.Var{+f2_0}:
+                                                case Bk.Term.Var{_}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Ref{+f2_0}:
+                                                case Bk.Term.Ref{_}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Ann{+f2_0, +f2_1}:
+                                                case Bk.Term.Ann{_, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Let{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.Let{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Typ{+f2_0}:
+                                                case Bk.Term.Typ{_}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Min{+f2_0, +f2_1}:
+                                                case Bk.Term.Min{_, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.All{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.All{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Lam{+f2_0, +f2_1}:
+                                                case Bk.Term.Lam{_, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.App{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.App{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Sig{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.Sig{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Tup{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.Tup{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Prj{+f2_0}:
+                                                case Bk.Term.Prj{_}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Enu{+f2_0}:
+                                                case Bk.Term.Enu{_}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                                 case Bk.Term.Lab{+u2}:
                                                   uws.con(p, k, bt, u1, w, u2, x, Bool.and(Bool.and(Sd.Name.is_eq(k, Pg.Program.name.wcon()), Sd.Name.is_eq(u1, Pg.Program.name.unit())), Sd.Name.is_eq(u2, Pg.Program.name.unit())), Pg.Program.unbit(bt), Pg.Program.unword(p, w), {==}, {==}, {==}, h)
-                                                case Bk.Term.Mat{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.Mat{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                                 case Bk.Term.Efq{}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Eql{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.Eql{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                                 case Bk.Term.Rfl{}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                                case Bk.Term.Rwt{+f2_0, +f2_1, +f2_2}:
+                                                case Bk.Term.Rwt{_, _, _}:
                                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                             case Bk.Quan.Q2{}:
                                               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Prj{+g_0}:
+                                        case Bk.Term.Prj{_}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Enu{+g_0}:
+                                        case Bk.Term.Enu{_}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Lab{+g_0}:
+                                        case Bk.Term.Lab{_}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Mat{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.Mat{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                         case Bk.Term.Efq{}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Eql{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.Eql{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                         case Bk.Term.Rfl{}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                        case Bk.Term.Rwt{+g_0, +g_1, +g_2}:
+                                        case Bk.Term.Rwt{_, _, _}:
                                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Mat{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.Mat{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                     case Bk.Term.Efq{}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Eql{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.Eql{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                     case Bk.Term.Rfl{}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                    case Bk.Term.Rwt{+e2_0, +e2_1, +e2_2}:
+                                    case Bk.Term.Rwt{_, _, _}:
                                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Mat{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.Mat{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                 case Bk.Term.Efq{}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Eql{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.Eql{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                                 case Bk.Term.Rfl{}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                                case Bk.Term.Rwt{+e1_0, +e1_1, +e1_2}:
+                                case Bk.Term.Rwt{_, _, _}:
                                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                             case Bk.Quan.Q2{}:
                               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Prj{+f_0}:
+                        case Bk.Term.Prj{_}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Enu{+f_0}:
+                        case Bk.Term.Enu{_}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Lab{+f_0}:
+                        case Bk.Term.Lab{_}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Mat{+f_0, +f_1, +f_2}:
+                        case Bk.Term.Mat{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                         case Bk.Term.Efq{}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Eql{+f_0, +f_1, +f_2}:
+                        case Bk.Term.Eql{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                         case Bk.Term.Rfl{}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                        case Bk.Term.Rwt{+f_0, +f_1, +f_2}:
+                        case Bk.Term.Rwt{_, _, _}:
                           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                     case Bk.Quan.Q2{}:
                       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Prj{+b_0}:
+                case Bk.Term.Prj{_}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Enu{+b_0}:
+                case Bk.Term.Enu{_}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Lab{+b_0}:
+                case Bk.Term.Lab{_}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Mat{+b_0, +b_1, +b_2}:
+                case Bk.Term.Mat{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                 case Bk.Term.Efq{}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Eql{+b_0, +b_1, +b_2}:
+                case Bk.Term.Eql{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
                 case Bk.Term.Rfl{}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-                case Bk.Term.Rwt{+b_0, +b_1, +b_2}:
+                case Bk.Term.Rwt{_, _, _}:
                   K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Mat{+a_0, +a_1, +a_2}:
+            case Bk.Term.Mat{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
             case Bk.Term.Efq{}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Eql{+a_0, +a_1, +a_2}:
+            case Bk.Term.Eql{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
             case Bk.Term.Rfl{}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-            case Bk.Term.Rwt{+a_0, +a_1, +a_2}:
+            case Bk.Term.Rwt{_, _, _}:
               K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
         case Bk.Quan.Q2{}:
           K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Prj{+s_0}:
+    case Bk.Term.Prj{_}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Enu{+s_0}:
+    case Bk.Term.Enu{_}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Lab{+s_0}:
+    case Bk.Term.Lab{_}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Mat{+s_0, +s_1, +s_2}:
+    case Bk.Term.Mat{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
     case Bk.Term.Efq{}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Eql{+s_0, +s_1, +s_2}:
+    case Bk.Term.Eql{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
     case Bk.Term.Rfl{}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
-    case Bk.Term.Rwt{+s_0, +s_1, +s_2}:
+    case Bk.Term.Rwt{_, _, _}:
       K.ff(UWS<p, s>, Equal.cong(Maybe<&2, Word(1n+p)>, Bool, m => K.Maybe.is(Word(1n+p), m), None{}, Some{x}, h))
 
 # Pairs at a pair type of Q1
@@ -1093,7 +1092,7 @@ def list_is_con(-A: Data, xs: List<&2, A>) -> Bool:
 def list_tail(-A: Data, xs: List<&2, A>) -> List<&2, A>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{_, rest}:
       rest
 
@@ -1133,7 +1132,7 @@ def bytes.of_con(+x0: Word(8n), +o0: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, 
 def bytes_fix(o: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, +live: {Cl.Book.is_live(ds) == True{} : Bool}, +bk: List<&2, Bk.Def>, +sub: SM.Sub(bk, ds), +u: Bk.Term, +D: Bk.Term, pu: TD.TypedD<ds, Nil{}, u, D>, +hD: {Sw.Bytes.is_type(bk, D) == True{} : Bool}, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> Fix(u):
   match o:
     case Nil{}:
-      bytes.of_nil(ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), Nil{}, h))
+      bytes.of_nil(ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), o, h))
     case Con{+x0, +o0}:
-      bytes.of_con(x0, o0, ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), Con{x0, o0}, h), u0 => D0 => pu0 => hD0 => h0 => bytes_fix(o0, ds, live, bk, sub, u0, D0, pu0, hD0, h0))
+      bytes.of_con(x0, o0, ds, live, bk, sub, u, D, pu, hD, ub(B.Term.whole(By.nf(u)), o, h), u0 => D0 => pu0 => hD0 => h0 => bytes_fix(o0, ds, live, bk, sub, u0, D0, pu0, hD0, h0))
 

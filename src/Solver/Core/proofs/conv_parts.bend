@@ -127,17 +127,17 @@ def may_r(-m: St.M, +a: Bool, -b: Bool, h: St.May<m, {Bool.and(a, b) == True{} :
 
 def mays_map(-m: St.M, -A: Type, -B: Type, i: Ca.Mays<m, A>, f: A -> B) -> Ca.Mays<m, B>:
   match i:
-    case Ca.Mays.dead{e}:
-      Ca.Mays.dead{e}
+    case Ca.Mays.dead{_}:
+      i
     case Ca.Mays.yes{x}:
       Ca.Mays.yes{f(x)}
 
 def mays_zip(-m: St.M, -A: Type, -B: Type, -D: Type, i: Ca.Mays<m, A>, j: Ca.Mays<m, B>, f: A -> B -> D) -> Ca.Mays<m, D>:
   match i j:
-    case Ca.Mays.dead{e} _:
-      Ca.Mays.dead{e}
-    case Ca.Mays.yes{x} Ca.Mays.dead{e}:
-      Ca.Mays.dead{e}
+    case Ca.Mays.dead{_} _:
+      i
+    case Ca.Mays.yes{_} Ca.Mays.dead{_}:
+      j
     case Ca.Mays.yes{x} Ca.Mays.yes{y}:
       Ca.Mays.yes{f(x, y)}
 
@@ -206,10 +206,10 @@ def min_if(+a: U32, +b: U32, y: Bool, +e: {U32.is_lt(a, b) == y : Bool}) -> {U32
   match y:
     case True{}:
       %Equal.sym(U32, U32.min(a, b), a, Ord.min.lt(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
-      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, True{}, e))))
+      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(a), nmin_lt(U32.to_nat(a), U32.to_nat(b), K.lt.weak(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, y, e))))
     case False{}:
       %Equal.sym(U32, U32.min(a, b), b, Ord.min.no(a, b, e)) : {U32.to_nat(_) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}
-      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, False{}, e))))
+      Equal.sym(Nat, Nat.min(U32.to_nat(a), U32.to_nat(b)), U32.to_nat(b), nmin_no(U32.to_nat(a), U32.to_nat(b), K.lt.not(U32.to_nat(a), U32.to_nat(b), lt_nat(a, b, y, e))))
 
 def min_to(+a: U32, +b: U32) -> {U32.to_nat(U32.min(a, b)) == Nat.min(U32.to_nat(a), U32.to_nat(b)) : Nat}:
   min_if(a, b, U32.is_lt(a, b), {==})

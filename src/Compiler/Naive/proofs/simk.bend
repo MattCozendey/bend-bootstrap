@@ -59,12 +59,12 @@ def aw.le(T: Bool, +t: Bool, +q: Bk.Quan, +x: Gh.G, +rest: List<&2, Pd.AI>, +F: 
     case True{}:
       (0n, {==})
     case False{}:
-      wx.wn(Con{Pd.AI{False{}, q, x}, rest}, F)
+      wx.wn(Con{Pd.AI{T, q, x}, rest}, F)
 
 def pg.low(-ds: List<&2, Bk.Def>, -t: Bk.Term, -w: Nat, -u: Bk.Term, -x: Nat, +e: Nat, +y: Nat, hx: {x == Nat.add(e, y) : Nat}, p: Cx.Pg<ds, t, w, u, x>) -> Cx.Pg<ds, t, w, u, y>:
   match p:
-    case Cx.Pg.steps{j, e1}:
-      Cx.Pg.steps{j, e1}
+    case Cx.Pg.steps{_, _}:
+      p
     case Cx.Pg.same{e1, +d, g}:
       Cx.Pg.same{e1, Nat.add(d, e), Equal.trans(Nat, w, 1n+Nat.add(d, x), 1n+Nat.add(Nat.add(d, e), y), g,
         Equal.cong(Nat, Nat, n => 1n+n, Nat.add(d, x), Nat.add(Nat.add(d, e), y), Equal.trans(Nat, Nat.add(d, x), Nat.add(d, Nat.add(e, y)), Nat.add(Nat.add(d, e), y), Equal.cong(Nat, Nat, n => Nat.add(d, n), x, Nat.add(e, y), hx),
@@ -98,18 +98,18 @@ def raw.or(t: Bool, r: Bool, T: Bool, h: {Bool.or(Bool.not(Bool.or(t, r)), T) ==
     case False{} False{} False{}:
       ({==}, {==})
     case True{} True{} False{}:
-      K.ff(K.P2({False{} == True{} : Bool}, {False{} == True{} : Bool}), h)
+      K.ff(K.P2({T == t : Bool}, {T == t : Bool}), h)
     case True{} False{} False{}:
-      K.ff(K.P2({False{} == True{} : Bool}, {True{} == True{} : Bool}), h)
+      K.ff(K.P2({r == t : Bool}, {t == t : Bool}), h)
     case False{} True{} False{}:
-      K.ff(K.P2({True{} == True{} : Bool}, {False{} == True{} : Bool}), h)
+      K.ff(K.P2({r == r : Bool}, {t == r : Bool}), h)
 
 def raw.one(tree: Bool, t: Bool, T: Bool, -c: Bool, h: {Bool.or(tree && t, c) == True{} : Bool}, i: {Bool.or(Bool.not(t), T) == True{} : Bool}) -> {Bool.or(T, c) == True{} : Bool}:
   match tree t T:
     case _ _ True{}:
       {==}
     case True{} True{} False{}:
-      K.ff({c == True{} : Bool}, i)
+      K.ff({c == tree : Bool}, i)
     case True{} False{} False{}:
       h
     case False{} _ False{}:
@@ -164,7 +164,7 @@ def to.leaf(xs: List<&2, Pd.AI>, +ds: List<&2, Bk.Def>, +kf: List<&2, Cd.Frame>,
     case Nil{}:
       S.Res.go{S.Cf.ev{u, es, fs}, nf, (hs, hf), w, Bd.bl(w, ds, s, S.Cf.ev{u, es, fs}, kf, b), k, r}
     case Con{Pd.AI{+t, +q, +x}, +rest}:
-      +ys = {Con{Pd.AI{t, q, x}, rest} : List<&2, Pd.AI>}
+      +ys = {xs : List<&2, Pd.AI>}
       +T = {Nv.Pend.is_raw(Pd.sdx(ys)) : Bool}
       to.app(ds, kf, s, fs, nf, hf, u, es, hs, t, q, x, rest, T, aok.of(ys, tree, T, ds, hx, not.or(T)), w, b, k, aw.le(T, t, q, x, rest, S.fw(fs)), r)
 
@@ -202,7 +202,7 @@ def call.if(b: Bool, -u: Bk.Term, e: {b == True{} : Bool}) -> {El.Eval.call.if(b
     case True{}:
       {==}
     case False{}:
-      K.ff({El.Eval.call.if(False{}, Some{Some{u}}) == Some{u} : Maybe<Bk.Term>}, e)
+      K.ff({El.Eval.call.if(b, Some{Some{u}}) == Some{u} : Maybe<Bk.Term>}, e)
 
 def call.walk(+A: Gh.G, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, -w: W.WR, hb: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, hn: {S2.rwp(v, A) == w : W.WR}) -> {El.Eval.callWalk(ds, Gh.rt(Gh.xa(A), k)) == W.ev(w) : Maybe<Maybe<Bk.Term>>}:
   Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, Gh.rt(Gh.xa(A), k)), W.ev(S2.rwp(v, A)), W.ev(w), G2.rt.walk(Gh.xa(A), k, v, ds, hb), Equal.cong(W.WR, Maybe<Maybe<Bk.Term>>, z => W.ev(z), S2.rwp(v, A), w, hn))
@@ -303,7 +303,7 @@ def kw.t(-s0: Cd.Step, -t0: Bk.Term, -w0: Nat, +ds: List<&2, Bk.Def>, +kf: List<
         rv.from(S.als(s), S.al(fs), ds, S.tms(s), Cx.plugs(S.cx(fs), Gh.rt(Gh.xa(A), k)), S.mw(s), Cx.plugs(S.cx(fs), El.Term.spine(Pd.agx(xs), El.Term.subst(u, Gh.te(es), 0n))), Wt.uw(u, Wt.gws(es), Pd.wX(xs, S.fw(fs))), S.al(fs), ea, et,
           S3.rv.lift(ds, fs, hf, Gh.rt(Gh.xa(A), k), S.mw(s), El.Term.spine(Pd.agx(xs), El.Term.subst(u, Gh.te(es), 0n)), Wt.uw(u, Wt.gws(es), Pd.wX(xs, S.fw(fs))),
             Cx.Pg.steps{0n, call.leaf(A, ds, k, v, hd1(ds, k, v, hd), hr, hv, u, Gh.te(es), Pd.agx(xs), e)})))
-    case Kt.KW.wait{+u, +es, +ht, hs, k1, +e}:
+    case Kt.KW.wait{+u, +es, +ht, _, k1, +e}:
       +g = {Gh.G.par{k, v, A, u, Gh.te(es)} : Gh.G}
       +W = K.rw(Gh.val(Nv.Sigs.of(ds), g), S.kfs(Nv.Sigs.of(ds), fs, kf))
       S.Res.go{S.Cf.ret{Gh.G.par{k, v, A, u, Gh.te(es)}, fs}, nf, ({==}, (hd, ht, e, hr), hf), Nat.max(W, w), Bd.bl(Nat.max(W, w), ds, s, S.Cf.ret{g, fs}, kf, Pk.hw.max(W, w, S.Bo(S.tms(s), kf), (%et : Pk.Hw(W, S.Bo(_, kf)); Bd.ret(fs, ds, kf, Gh.val(Nv.Sigs.of(ds), g), Gh.tm(g), hf, Wd.val(g, ds, Nv.Sigs.of(ds), (hd, ht, e, hr))) : Pk.Hw(W, S.Bo(S.tms(s), kf))), b0)),

@@ -77,10 +77,10 @@ def rel(bs: List<&2, Fl.Block>, fs: List<&2, Nt.Fun>, +h: Nt.Home, +all: List<&2
     case Con{+b, +r} Con{+g, +s} Tuple{+m, c}:
       %Equal.sym(Bool, Nt.Fun.is_at(g, f), Fl.Block.is_at(b, f), made.at(h, all, b, g, f, m)) : Rel(h, all, Fl.Block.find.if(Fl.Block.is_at(b, f), b, _ => Fl.Block.find(r, f)), Nt.Fun.find.if(_, g, _ => Nt.Fun.find(s, f)))
       rel.if(Fl.Block.is_at(b, f), h, all, b, g, Fl.Block.find(r, f), Nt.Fun.find(s, f), m, rel(r, s, h, all, f, c))
-    case Nil{} Con{+g, +s} e0:
-      Empty.absurd(Rel(h, all, Fl.Block.find(Nil{}, f), Nt.Fun.find(Con{g, s}, f)), e0)
-    case Con{+b, +r} Nil{} e0:
-      Empty.absurd(Rel(h, all, Fl.Block.find(Con{b, r}, f), Nt.Fun.find(Nil{}, f)), e0)
+    case Nil{} Con{_, _} e0:
+      Empty.absurd(Rel(h, all, Fl.Block.find(bs, f), Nt.Fun.find(fs, f)), e0)
+    case Con{_, _} Nil{} e0:
+      Empty.absurd(Rel(h, all, Fl.Block.find(bs, f), Nt.Fun.find(fs, f)), e0)
 
 # Names
 # -----
@@ -150,8 +150,8 @@ def apart.at(z: Bool, +b: Fl.Block, +h: Nt.Home, +u: Nat, +e: {Fl.Block.is_at(b,
       +q = F.at.name(b, Nt.Home.fn(h, u), e)
       +n1 = {(%q : F.T(Bool.not(Nt.Home.is_eq(h, Fn.home(_)))); no) : F.T(Bool.not(Nt.Home.is_eq(h, Fn.home(Nt.Home.fn(h, u)))))}
       +n2 = {(%home.fn(h, u) : F.T(Bool.not(Nt.Home.is_eq(h, _))); n1) : F.T(Bool.not(Nt.Home.is_eq(h, h)))}
-      +n3 = {(%Sam.home.refl(h) : F.T(Bool.not(_)); n2) : F.T(Bool.not(True{}))}
-      K.ff({True{} == False{} : Bool}, n3)
+      +n3 = {(%Sam.home.refl(h) : F.T(Bool.not(_)); n2) : F.T(Bool.not(z))}
+      K.ff({z == False{} : Bool}, n3)
 
 def find.none(bs: List<&2, Fl.Block>, +h: Nt.Home, +u: Nat, +a: F.T(Apart(bs, h))) -> {Fl.Block.find(bs, Nt.Home.fn(h, u)) == None{} : Maybe<&2, Fl.Block>}:
   match bs:
@@ -171,7 +171,7 @@ def num.no(z: Bool, +h: Nt.Home, +u: Nat, +w: Nat, e: {Nt.Fn.is_eq(Nt.Home.fn(h,
       +q = Equal.cong(Nt.Fn, Nat, f => Fn.num(f), Nt.Home.fn(h, u), Nt.Home.fn(h, w), F.fn.eq(Nt.Home.fn(h, u), Nt.Home.fn(h, w), e))
       +q2 = Equal.trans(Nat, u, Fn.num(Nt.Home.fn(h, u)), w, Equal.sym(Nat, Fn.num(Nt.Home.fn(h, u)), u, num.fn(h, u)), Equal.trans(Nat, Fn.num(Nt.Home.fn(h, u)), Fn.num(Nt.Home.fn(h, w)), w, q, num.fn(h, w)))
       +n1 = {(%q2 : {Nat.is_eq(_, w) == False{} : Bool}; lt) : {Nat.is_eq(w, w) == False{} : Bool}}
-      Equal.trans(Bool, True{}, Nat.is_eq(w, w), False{}, Equal.sym(Bool, Nat.is_eq(w, w), True{}, K.eq.refl(w)), n1)
+      Equal.trans(Bool, z, Nat.is_eq(w, w), False{}, Equal.sym(Bool, Nat.is_eq(w, w), z, K.eq.refl(w)), n1)
 
 # The block at a place
 # --------------------
@@ -194,10 +194,10 @@ def Placed(+bs: List<&2, Fl.Block>, +f: Nt.Fn, +x: Fl.Block) -> Data:
 def placed(bs: List<&2, Fl.Block>, +h: Nt.Home, +v: Nat, u: Nat, +x: Fl.Block, +n: F.T(Fs.Blocks.are_of(bs, h, v)), e: Ws.At(bs, u, x)) -> Placed(bs, Nt.Home.fn(h, Nat.add(u, v)), x):
   match bs u:
     case Nil{} +u0:
-      K.none.some(Fl.Block, Placed(Nil{}, Nt.Home.fn(h, Nat.add(u0, v)), x), x, e)
+      K.none.some(Fl.Block, Placed(bs, Nt.Home.fn(h, Nat.add(u0, v)), x), x, e)
     case Con{+b, +rest} 0n:
       +at = K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, v)), Fs.Blocks.are_of(rest, h, 1n+v), n)
-      %K.some.inj(Fl.Block, b, x, e) : Placed(Con{b, rest}, Nt.Home.fn(h, v), _)
+      %K.some.inj(Fl.Block, b, x, e) : Placed(bs, Nt.Home.fn(h, v), _)
       (F.at.name(b, Nt.Home.fn(h, v), at), (%Equal.sym(Bool, Fl.Block.is_at(b, Nt.Home.fn(h, v)), True{}, at) : {Fl.Block.find.if(_, b, _ => Fl.Block.find(rest, Nt.Home.fn(h, v))) == Some{b} : Maybe<&2, Fl.Block>}; {==}))
     case Con{+b, +rest} 1n+(+w):
       +at = K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, v)), Fs.Blocks.are_of(rest, h, 1n+v), n)
@@ -239,10 +239,10 @@ def blks(+h: Nt.Home, +fn: Nt.Fn, +u: Nat, +v: Nat, +pre: List<&2, Fl.Block>, +b
 def home.of(b: Fl.Block, +rest: List<&2, Fl.Block>, h: Nt.Home, +u: Nat, +n: F.T(Fl.Block.is_at(b, Nt.Home.fn(h, u)))) -> {Sl.Blocks.home(Con{b, rest}) == h : Nt.Home}:
   match b h:
     case Fl.Block{+g, +w, +m, +c} Nt.Home.def{+s, +k}:
-      %Equal.sym(Nt.Fn, g, Nt.Fn.def{s, k, u}, F.fn.eq(g, Nt.Fn.def{s, k, u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == Nt.Home.def{s, k} : Nt.Home}
+      %Equal.sym(Nt.Fn, g, Nt.Fn.def{s, k, u}, F.fn.eq(g, Nt.Fn.def{s, k, u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == h : Nt.Home}
       {==}
     case Fl.Block{+g, +w, +m, +c} Nt.Home.rt{}:
-      %Equal.sym(Nt.Fn, g, Nt.Fn.rt{u}, F.fn.eq(g, Nt.Fn.rt{u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == Nt.Home.rt{} : Nt.Home}
+      %Equal.sym(Nt.Fn, g, Nt.Fn.rt{u}, F.fn.eq(g, Nt.Fn.rt{u}, n)) : {Sl.Blocks.home(Con{Fl.Block{_, w, m, c}, rest}) == h : Nt.Home}
       {==}
 
 # The functions of the parts
@@ -251,8 +251,8 @@ def home.of(b: Fl.Block, +rest: List<&2, Fl.Block>, h: Nt.Home, +u: Nat, +n: F.T
 def got.made(+h: Nt.Home, +pre: List<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +post: List<&2, Fl.Block>, +a: F.T(Apart(pre, h)), +n: F.T(Fs.Blocks.are_of(bs, h, 0n)), +x: Fl.Block, +g: Nt.Fun, m: Ws.Made(h, bs, x, g)) ->
   Fun.of(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, post)), x, g):
   match m:
-    case Inl{e}:
-      Inl{e}
+    case Inl{_}:
+      m
     case Inr{Tuple{Tuple{+fn, Tuple{+u, Tuple{+v, Tuple{hs, eb}}}}, eg}}:
       Inr{(Ws.New{h, fn, u, v}, (blks(h, fn, u, v, pre, bs, post, a, n, hs), (eb, eg)))}
 
@@ -260,7 +260,7 @@ def got.rel(n: Maybe<&2, Nt.Fun>, +h: Nt.Home, +pre: List<&2, Fl.Block>, +bs: Li
   Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, post)), n, x):
   match n:
     case None{}:
-      Empty.absurd(Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, post)), None{}, x), r)
+      Empty.absurd(Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, post)), n, x), r)
     case Some{+g}:
       (g, ({==}, got.made(h, pre, bs, post, a, na, x, g, r)))
 
@@ -272,17 +272,17 @@ def part.got(bs: List<&2, Fl.Block>, +h: Nt.Home, +pre: List<&2, Fl.Block>, +pos
   Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, post)), Nt.Fun.find(Sl.Blocks.sel(bs), f), x):
   match bs:
     case Nil{}:
-      K.none.some(Fl.Block, Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, Nil{}, post)), Nt.Fun.find(Sl.Blocks.sel(Nil{}), f), x), x, e)
+      K.none.some(Fl.Block, Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, post)), Nt.Fun.find(Sl.Blocks.sel(bs), f), x), x, e)
     case Con{+b, +rest}:
       +eh = home.of(b, rest, h, 0n, K.and.l(Fl.Block.is_at(b, Nt.Home.fn(h, 0n)), Fs.Blocks.are_of(rest, h, 1n), n))
-      got.rel(Nt.Fun.find(Sl.Blocks.sel(Con{b, rest}), f), h, pre, Con{b, rest}, post, a, n, x, (%e : Rel(h, Con{b, rest}, _, Nt.Fun.find(Sl.Blocks.sel(Con{b, rest}), f)); rel.home(Con{b, rest}, h, f, eh)))
+      got.rel(Nt.Fun.find(Sl.Blocks.sel(bs), f), h, pre, bs, post, a, n, x, (%e : Rel(h, bs, _, Nt.Fun.find(Sl.Blocks.sel(bs), f)); rel.home(bs, h, f, eh)))
 
 def rel.none(n: Maybe<&2, Nt.Fun>, -h: Nt.Home, -bs: List<&2, Fl.Block>, r: Rel(h, bs, None{}, n)) -> {n == None{} : Maybe<&2, Nt.Fun>}:
   match n:
     case None{}:
       {==}
-    case Some{+g}:
-      Empty.absurd({Some{g} == None{} : Maybe<&2, Nt.Fun>}, r)
+    case Some{_}:
+      Empty.absurd({n == None{} : Maybe<&2, Nt.Fun>}, r)
 
 def part.none(+bs: List<&2, Fl.Block>, +f: Nt.Fn, e: {Fl.Block.find(bs, f) == None{} : Maybe<&2, Fl.Block>}) -> {Nt.Fun.find(Sl.Blocks.sel(bs), f) == None{} : Maybe<&2, Nt.Fun>}:
   +h = Sl.Blocks.home(bs)
@@ -344,9 +344,9 @@ def parts.or(m: Maybe<&2, Fl.Block>, +bs: List<&2, Fl.Block>, +h: Nt.Home, +pre:
   match m:
     case Some{+b}:
       got.or(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest))), Nt.Fun.find(Sl.Blocks.sel(bs), f), Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(rest)), f), x,
-        part.got(bs, h, pre, Fs.Parts.blocks(rest), a, n, f, x, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(bs, f), Some{b}, Some{x}, e, g)))
+        part.got(bs, h, pre, Fs.Parts.blocks(rest), a, n, f, x, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(bs, f), m, Some{x}, e, g)))
     case None{}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Sl.Blocks.sel(bs), f), None{}, part.none(bs, f, e)) :
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Sl.Blocks.sel(bs), f), m, part.none(bs, f, e)) :
         Got(List.append(&2, Fl.Block, pre, List.append(&2, Fl.Block, bs, Fs.Parts.blocks(rest))), Maybe.or(&2, Nt.Fun, _, Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(rest)), f)), x)
       %K.app.assoc(Fl.Block, pre, bs, Fs.Parts.blocks(rest)) : Got(_, Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(rest)), f), x)
       next(g)
@@ -362,7 +362,7 @@ def parts.got(ps: List<&2, Fs.Part>, +pre: List<&2, Fl.Block>, +f: Nt.Fn, +x: Fl
   Got(List.append(&2, Fl.Block, pre, Fs.Parts.blocks(ps)), Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(ps)), f), x):
   match ps fr:
     case Nil{} _:
-      K.none.some(Fl.Block, Got(List.append(&2, Fl.Block, pre, Nil{}), None{}, x), x, g)
+      K.none.some(Fl.Block, Got(List.append(&2, Fl.Block, pre, ps), None{}, x), x, g)
     case Con{Fs.Part{+h, +bs}, +rest} Tuple{+a, +c}:
       parts.go(h, bs, rest, pre, f, x, a, named.no(h, bs, rest, n), named.of(h, bs, rest, n), named.rest(h, bs, rest, n), g, +no => +nb => +nr => e => parts.got(rest, List.append(&2, Fl.Block, pre, bs), f, x, free.app(rest, pre, bs, h, nb, no, c), nr, e))
 
@@ -418,7 +418,7 @@ def plain(bs: List<&2, Fl.Block>, +f: Nt.Fn) -> Plain(Fl.Block.find(bs, f), Nt.F
 def st.rel(n: Maybe<&2, Nt.Fun>, +all: List<&2, Fl.Block>, +x: Fl.Block, r: Plain(Some{x}, n)) -> Got(all, n, x):
   match n:
     case None{}:
-      Empty.absurd(Got(all, None{}, x), r)
+      Empty.absurd(Got(all, n, x), r)
     case Some{+g}:
       (g, ({==}, Inl{r}))
 
@@ -439,7 +439,7 @@ def rt.apart(h: Nt.Home, no: F.T(t0(h))) -> F.T(Apart(F.Prog.rt(), h)):
     case Nt.Home.def{_, _}:
       {==}
     case Nt.Home.rt{}:
-      K.ff(F.T(Apart(F.Prog.rt(), Nt.Home.rt{})), no)
+      K.ff(F.T(Apart(F.Prog.rt(), h)), no)
 
 def pre.free(ps: List<&2, Fs.Part>, +st: List<&2, Fl.Block>, +a: F.T(Fs.Blocks.are_of(st, Nt.Home.rt{}, Fs.Prog.start())), +n: F.T(Fs.Parts.are_named(ps))) -> Free(Pre(st), ps):
   match ps:
@@ -455,9 +455,9 @@ def own.or(m: Maybe<&2, Fl.Block>, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Par
   match m:
     case Some{+b}:
       got.or(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fun.find(Sl.Blocks.sel(st), f), Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(ps)), f), x,
-        st.got(st, Fs.Prog.blocks(Fs.Prog{st, ps}), f, x, a, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(st, f), Some{b}, Some{x}, e, g)))
+        st.got(st, Fs.Prog.blocks(Fs.Prog{st, ps}), f, x, a, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(st, f), m, Some{x}, e, g)))
     case None{}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Sl.Blocks.sel(st), f), None{}, part.none(st, f, e)) : Got(Fs.Prog.blocks(Fs.Prog{st, ps}), Maybe.or(&2, Nt.Fun, _, Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(ps)), f)), x)
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(Sl.Blocks.sel(st), f), m, part.none(st, f, e)) : Got(Fs.Prog.blocks(Fs.Prog{st, ps}), Maybe.or(&2, Nt.Fun, _, Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(ps)), f)), x)
       %pre.eq(st, ps) : Got(_, Nt.Fun.find(Nt.Parts.funs(Raw.Parts.sel(ps)), f), x)
       parts.got(ps, Pre(st), f, x, pre.free(ps, st, a, n), n, g)
 
@@ -473,9 +473,9 @@ def found.if(m: Maybe<&2, Fl.Block>, +r: List<&2, Nt.Fun>, +allr: F.All.in(F.Pro
   match m:
     case Some{+b}:
       got.or(Fs.Prog.blocks(Fs.Prog{st, ps}), Nt.Fun.find(r, f), Nt.Fun.find(Own.funs(st, ps), f), x,
-        (Sl.Block.fun(x), (F.in.find(F.Prog.rt(), r, f, x, allr, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(F.Prog.rt(), f), Some{b}, Some{x}, e, g)), Inl{{==}})))
+        (Sl.Block.fun(x), (F.in.find(F.Prog.rt(), r, f, x, allr, Equal.trans(Maybe<&2, Fl.Block>, Fl.Block.find(F.Prog.rt(), f), m, Some{x}, e, g)), Inl{{==}})))
     case None{}:
-      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(r, f), None{}, no(f, F.own.found(st, ps, (a, n), f, x, g))) :
+      %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(r, f), m, no(f, F.own.found(st, ps, (a, n), f, x, g))) :
         Got(Fs.Prog.blocks(Fs.Prog{st, ps}), Maybe.or(&2, Nt.Fun, _, Nt.Fun.find(Own.funs(st, ps), f)), x)
       own.got(st, ps, a, n, f, x, g)
 
@@ -508,12 +508,12 @@ def fast.takes(b: Fl.Block, +m: Nat, h: F.T(Fs.Block.takes(Some{b}, m))) -> F.T(
   match b:
     case Fl.Block{+f, Fl.Way.run{}, +n, +c}:
       F.gen.takes(Sl.Gen.or(Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 1n+n), Sl.Code.gen(c, Sl.Env.of(Sl.Exp.locs(n, 0n, Nil{})), Nt.Exp.loc{n}, 2n+n), i => j => Sl.New.fast(i, j)), f, 1n+n, 1n+m, h)
-    case Fl.Block{+f, Fl.Way.fun{+d}, +n, +c}:
-      K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(Fl.Block{f, Fl.Way.fun{d}, n, c})}, 1n+m))), h)
-    case Fl.Block{+f, Fl.Way.exp{}, +n, +c}:
-      K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(Fl.Block{f, Fl.Way.exp{}, n, c})}, 1n+m))), h)
-    case Fl.Block{+f, Fl.Way.frame{}, +n, +c}:
-      K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(Fl.Block{f, Fl.Way.frame{}, n, c})}, 1n+m))), h)
+    case Fl.Block{_, Fl.Way.fun{_}, _, _}:
+      K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(b)}, 1n+m))), h)
+    case Fl.Block{_, Fl.Way.exp{}, _, _}:
+      K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(b)}, 1n+m))), h)
+    case Fl.Block{_, Fl.Way.frame{}, _, _}:
+      K.ff(F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Some{Sl.Fun.fast(b)}, 1n+m))), h)
 
 def got.takes(+all: List<&2, Fl.Block>, +r: Maybe<&2, Nt.Fun>, +x: Fl.Block, +m: Nat, g: Got(all, r, x), h: F.T(Fs.Block.takes(Some{x}, m))) -> F.T(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(r, 1n+m))):
   match g:

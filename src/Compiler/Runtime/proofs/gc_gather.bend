@@ -21,7 +21,6 @@ import ./gc_look.bend as Lk
 import ./gc_done.bend as Dn
 import ./gc_all.bend as Al
 import ./gc_slide.bend as Sl
-import ./gc_low.bend as Lw
 import ./gc_ensure.bend as En
 import ./gc_need.bend as Nd
 import ./gc_reach.bend as Re
@@ -88,8 +87,8 @@ def rooted.later(+y: Rt.Layout, lq: Sp.Lim, +used: Nat, +r: Nat, +full: Nat, +en
   match lq h:
     case Sp.Lim.none{} _:
       Unit{}
-    case Sp.Lim.most{_, _} Inl{a}:
-      Inl{a}
+    case Sp.Lim.most{_, _} Inl{_}:
+      h
     case Sp.Lim.most{_, _} Inr{b}:
       Inr{both.later(used, r, Rt.Layout.old(y), end, end2, b, up)}
 
@@ -278,14 +277,14 @@ def fresh.old(dn: Bool, +y: Rt.Layout) -> Mj.Fresh(dn, y, Rt.Layout.old(y)):
 def whole.limit(dn: Bool, +y: Rt.Layout, +v: Nat, +b: Nat, +c: Nat, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +top: Nat, +n: Nat, +r: Nat, +xs: Sp.Tree, al: Whole(dn, y, v, b, c), +lt: Sp.Le(1n+top, v)) -> Rm.Dense(dn, y, m, cs, top, n, r, xs):
   match dn al:
     case True{} Tuple{e, _}:
-      K.ff(Rm.Dense(True{}, y, m, cs, top, n, r, xs), (%e : Sp.Le(1n+top, _); lt))
+      K.ff(Rm.Dense(dn, y, m, cs, top, n, r, xs), (%e : Sp.Le(1n+top, _); lt))
     case False{} _:
       Unit{}
 
 def whole.far(dn: Bool, +y: Rt.Layout, +v: Nat, +b: Nat, +c: Nat, +m: List<&2, Nt.Wd>, +cs: List<&2, Sp.Spot>, +top: Nat, +n: Nat, +r: Nat, +xs: Sp.Tree, al: Whole(dn, y, v, b, c), +lt: Sp.Le(1n+top, c), +ot: Sp.Le(Rt.Layout.old(y), top)) -> Rm.Dense(dn, y, m, cs, top, n, r, xs):
   match dn al:
     case True{} Tuple{_, Tuple{_, e}}:
-      K.ff(Rm.Dense(True{}, y, m, cs, top, n, r, xs), L.le([top], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (K.le.trans(1n+top, Rt.Layout.old(y), top, (%e : Sp.Le(1n+top, _); lt), ot), {==})))
+      K.ff(Rm.Dense(dn, y, m, cs, top, n, r, xs), L.le([top], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{0n}}], L.C{1n}, L.C{0n}, (K.le.trans(1n+top, Rt.Layout.old(y), top, (%e : Sp.Le(1n+top, _); lt), ot), {==})))
     case False{} _:
       Unit{}
 
@@ -303,7 +302,7 @@ def check.there(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs:
       check.young(2n+q, y, lq, fl, dn, g, h, xs, a, fs, r, Sp.Tree.count(xs), m, v, b, c, top, full, end, end1, next, exp, run, far, gr,
         Mj.major.run(q, y, lq, fl, dn, fs, xs, a, (fine, (linked, (few, (asks, ask)))), r, m, b, Nt.Wd.adr{c}, top, full, end1, next, h, cs, pg1, ok1, En.cap.of(h, end1, ok1, pg1), enough, (ages, sz), te, hx, wf, whole.fresh(dn, y, v, b, c, al), rn, b1,
           later.there(y, lq, b, a, top, end1, late.ready(y, a, top, end1, le, K.le.trans(Rt.Layout.old(y), b, top, lb, bt))), roomy.young(y, lq, h, Sp.Tree.count(xs), a, b, top, end1, pg1, ok1, {==}, le, few, lb, bt)))
-    case Tuple{fine, Tuple{linked, Tuple{few, Tuple{asks, ask}}}} Tuple{ages, sz} Inr{+lt}:
+    case Tuple{fine, Tuple{linked, Tuple{_, Tuple{asks, ask}}}} Tuple{ages, _} Inr{+lt}:
       check.room(2n+q, y, lq, fl, dn, g, h, xs, a, fs, r, Sp.Tree.count(xs), m, v, b, c, top, full, end, end1, next, exp, run, lt, gr,
         Rm.room.run(1n+q, y, fine, lq, fl, dn, fs, Fu.room(y, fs, linked), Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), r, a, ask, m, Rest.after(b, c, top, full, end1, next), h, cs, xs, hx, wf, whole.far(dn, y, v, b, c, m, cs, top, Sp.Tree.count(xs), r, xs, al, lt, Wr.aged.le(cs, Rt.Layout.old(y), top, b, ages)),
           (pg1, (En.cap.of(h, end1, ok1, pg1), (ok1, (({==}, ({==}, ages)), (te, (rn, (b1, asks.late(y, lq, a, top, full, end1, late.ready(y, a, top, end1, le, Wr.aged.le(cs, Rt.Layout.old(y), top, b, ages)))))))))),
@@ -364,7 +363,7 @@ def after(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: List<
     case Tuple{fine, Tuple{linked, rest}} Inl{le}:
       after.late(2n+q, y, lq, fl, dn, g, xs, a, fs, r, Sp.Tree.count(xs), m, v, b, c, hp, top, full, end, next, le,
         check.go(q, y, lq, fl, dn, fs, xs, a, (fine, (linked, rest)), r, m, v, b, c, top, full, end, next, g, cs, pg, ok, cap, enough, ag, te, hx, wf, al, rn, bd, used, rt, fu, ft))
-    case Tuple{fine, Tuple{linked, Tuple{few, Tuple{asks, ask}}}} Inr{+lt}:
+    case Tuple{fine, Tuple{linked, Tuple{_, Tuple{asks, ask}}}} Inr{+lt}:
       after.room(2n+q, y, lq, fl, dn, g, xs, a, fs, r, Sp.Tree.count(xs), m, v, b, c, hp, top, full, end, next, lt, Rm.room.run(1n+q, y, fine, lq, fl, dn, fs, Fu.room(y, fs, linked), Fu.ensure(y, fs, linked), Mj.fine.grow(y, fine), r, a, ask, m,
         Rest.after(b, c, top, full, end, next), g, cs, xs, hx, wf, whole.limit(dn, y, v, b, c, m, cs, top, Sp.Tree.count(xs), r, xs, al, lt), (pg, (cap, (ok, (({==}, ({==}, aged.ages(y, cs, Sp.Tree.count(xs), top, b, ag))), (te, (rn, (bd, asks.room(y, lq, xs, a, top, full, end, asks, K.le.trans(1n+top, v, full, lt, vf))))))))),
         Mj.fine.spare(y, fine), K.le.succ(2n+Hp.Eng.max(g), q, Mj.steps.max(g, q, enough)), M.le.or(a, Nat.sub(Rt.Layout.nursery(y), Rt.Layout.spare(y)))))
@@ -395,9 +394,6 @@ def after.of(+q: Nat, +y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +fs: Li
 # the words that it is called with: the roots, their number, the words of room, the limit
 def Gather.words(+r: Nat, +n: Nat, +a: Nat, +v: Nat) -> List<&2, Nt.Wd>:
   [Nt.Wd.adr{r}, Nt.Wd.num{n}, Nt.Wd.num{a}, Nt.Wd.adr{v}]
-
-def Gather(+k: Nat, +r: Nat, +n: Nat, +a: Nat, +v: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +fs: List<&2, Nt.Fun>) -> Nt.Res:
-  Sp.Fn.run(k, Nt.Fn.rt{Rt.Rt.gather()}, Gather.words(r, n, a, v), Hp.State.of(m, rg, g), fs)
 
 # Rt.gather with the roots at r, past the old space
 def Gathered(+y: Rt.Layout, +lq: Sp.Lim, +fl: Nt.Wd, +dn: Bool, +k: Nat, +r: Nat, +n: Nat, +a: Nat, +v: Nat, +m: List<&2, Nt.Wd>, +rg: Sp.Regs, +g: Hp.Eng, +xs: Sp.Tree, +fs: List<&2, Nt.Fun>) -> Data:

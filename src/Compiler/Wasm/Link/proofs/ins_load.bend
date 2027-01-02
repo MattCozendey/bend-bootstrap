@@ -80,14 +80,14 @@ def load.local(+j: U32, +k0: U32, +g: Nt.Wd, +rest: Sa.Wds(), +x: Sx.Wasm.Value,
 def load.of(hp: Em.Hp, gs: Sa.Wds(), gl: Pc.Values(), +fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +st: Pc.Els(), +ys: Pc.Is(), a: Sa.Locs(ws, ls, n), +s: Li.Shape(hp, ws, ls, t), +gb: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, pages, max, oks}), r: Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n)) -> Loaded(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, st, ys):
   match hp gs gl:
     case Em.Hp.global{} +gs0 +gl0:
-      (ls, (h, (l, (live(fx, n, gl0, mem, m, gs0, pages, max, oks, Em.Hp.global{}, ws, ls, t, gb, a, Ir.regs.any(gs0, gl0, Nil{}, ls, n, r), s), R.here(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, st, base, ls, t, h, l, Ms.St(o, gl0, pages, mem, oks)), Mo.Cost(ys, n, z))))))
+      (ls, (h, (l, (live(fx, n, gl0, mem, m, gs0, pages, max, oks, hp, ws, ls, t, gb, a, Ir.regs.any(gs0, gl0, Nil{}, ls, n, r), s), R.here(fx, Mo.Pos(S.Env{bs, 1n, callers, cs}, n, ys, st, base, ls, t, h, l, Ms.St(o, gl0, pages, mem, oks)), Mo.Cost(ys, n, z))))))
     case Em.Hp.local{+j, +k0} Con{+g, +rest} Con{+x, +us}:
       (r1, r2) = r
       load.local(j, k0, g, rest, x, us, fx, o, n, z, bs, callers, cs, base, ls, t, mem, h, l, ws, m, pages, max, oks, st, ys, a, s, gb, r1, r2)
-    case Em.Hp.local{+j, +k0} Nil{} +gl0:
-      K.ff(Loaded(fx, o, n, z, bs, callers, cs, base, ls, t, gl0, mem, h, l, ws, m, Nil{}, pages, max, oks, Em.Hp.local{j, k0}, st, ys), r)
-    case Em.Hp.local{+j, +k0} Con{+g, +rest} Nil{}:
-      K.ff(Loaded(fx, o, n, z, bs, callers, cs, base, ls, t, Nil{}, mem, h, l, ws, m, Con{g, rest}, pages, max, oks, Em.Hp.local{j, k0}, st, ys), r)
+    case Em.Hp.local{_, _} Nil{} +gl0:
+      K.ff(Loaded(fx, o, n, z, bs, callers, cs, base, ls, t, gl0, mem, h, l, ws, m, gs, pages, max, oks, hp, st, ys), r)
+    case Em.Hp.local{_, _} Con{_, _} Nil{}:
+      K.ff(Loaded(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, st, ys), r)
 
 # the code Em.Hp.load after a call
 def load(+fx: Ex.Wasm.Fixed, +o: Ms.Out, +n: Nu.Nums, +z: Nat, +bs: En.Labels(), +callers: Do.Frames(), +cs: Do.Asks(), +base: Pc.Values(), +ls: Pc.Values(), +t: U32, +gl: Pc.Values(), +mem: Ms.Two, +h: U32, +l: U32, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +max: Nat, +oks: List<&2, Bool>, +hp: Em.Hp, +st: Pc.Els(), +ys: Pc.Is(), a: Sa.Locs(ws, ls, n), +s: Li.Shape(hp, ws, ls, t), +gb: Do.Glob(fx, n, gl, mem, Nt.State{m, gs, pages, max, oks})) -> Loaded(fx, o, n, z, bs, callers, cs, base, ls, t, gl, mem, h, l, ws, m, gs, pages, max, oks, hp, st, ys):

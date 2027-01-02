@@ -61,7 +61,7 @@ type Turn is Data:
 def Turn.page(s: Turn) -> Contract.Solved<Turn, Turn>:
   match s:
     case Turn{+i, +batch, +at}:
-      Contract.Solved{Turn{i, batch, at}, Turn{i, batch, 1n+at}, 0, False{}}
+      Contract.Solved{s, Turn{i, batch, 1n+at}, 0, False{}}
 
 def Turn.end(s: Turn) -> D.Instance & List<&2, D.Question>:
   match s:
@@ -102,8 +102,8 @@ def lazy_pages(n: Nat, t: Turn, -fuel: U32, -l: Contract.Limits, p: Sl.Pages.Say
   match n t p:
     case 0n _ e:
       e
-    case 1n+m Turn{i, b, at} Inl{g}:
-      lazy_page(Turn{i, b, at}, g)
+    case 1n+m Turn{_, _, _} Inl{g}:
+      lazy_page(t, g)
     case 1n+m Turn{i, b, at} Inr{r}:
       lazy_pages(m, Turn{i, b, 1n+at}, fuel, l, r)
 
@@ -119,7 +119,7 @@ def lazy_none(
       _ => Sl.Comes.refused(Lazy(), rows, D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{})>>>>>
 ) -> Empty:
   match p:
-    case Tuple{js, Tuple{_, Tuple{n, Tuple{_, Tuple{f, _}}}}}:
+    case Tuple{_, Tuple{_, Tuple{_, Tuple{_, Tuple{f, _}}}}}:
       lazy_pages(3n, Turn{D.Instance{Nil{}, Nil{}}, [Ask()], 0n}, 4294967295, Contract.Limits{1, 1, 1, 1}, f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==}))
 
 # it breaks Law.Checks with the empty book

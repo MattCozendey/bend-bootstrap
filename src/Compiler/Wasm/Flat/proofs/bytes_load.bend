@@ -107,28 +107,28 @@ def tested.size(m: Nat, nw: Nat, w: Pi.Reg, +r: Nat, +o: Nat, +t: U32, +f: Nt.Fn
       Pi.over(Nat.add(Room(v, r), Nat.add(x8, Nat.add(x1, Nat.mul(2n, k)))), In.Z(Em.Ins.put(i, U32.from_nat(k), Pi.Here(t, v, 0n))))
     case 1n+(+q) 1n Pi.Reg.global{}:
       (h8, h1) = asks
-      sum1.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 1n, i), U32.from_nat(1n), Pi.Here(t, Pi.Reg.global{}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(1n), Pi.Here(t, Pi.Reg.global{}, 0n))), Fu.test1.g(r, o, 1n, t, q, f, i, x8, x1, cx, h8, h1))
+      sum1.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 1n, i), U32.from_nat(1n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(1n), Pi.Here(t, w, 0n))), Fu.test1.g(r, o, 1n, t, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 1n Pi.Reg.local{+h}:
       (h8, h1) = asks
-      sum1.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 1n, i), U32.from_nat(1n), Pi.Here(t, Pi.Reg.local{h}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(1n), Pi.Here(t, Pi.Reg.local{h}, 0n))), Fu.test1.l(r, o, 1n, t, h, q, f, i, x8, x1, cx, h8, h1))
+      sum1.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 1n, i), U32.from_nat(1n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(1n), Pi.Here(t, w, 0n))), Fu.test1.l(r, o, 1n, t, h, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 2n Pi.Reg.global{}:
       (h8, h1) = asks
-      sum2.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 2n, i), U32.from_nat(2n), Pi.Here(t, Pi.Reg.global{}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(2n), Pi.Here(t, Pi.Reg.global{}, 0n))), Fu.test2.g(r, o, 2n, t, q, f, i, x8, x1, cx, h8, h1))
+      sum2.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 2n, i), U32.from_nat(2n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(2n), Pi.Here(t, w, 0n))), Fu.test2.g(r, o, 2n, t, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 2n Pi.Reg.local{+h}:
       (h8, h1) = asks
-      sum2.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 2n, i), U32.from_nat(2n), Pi.Here(t, Pi.Reg.local{h}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(2n), Pi.Here(t, Pi.Reg.local{h}, 0n))), Fu.test2.l(r, o, 2n, t, h, q, f, i, x8, x1, cx, h8, h1))
+      sum2.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 2n, i), U32.from_nat(2n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(2n), Pi.Here(t, w, 0n))), Fu.test2.l(r, o, 2n, t, h, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 3n Pi.Reg.global{}:
       (h8, h1) = asks
-      sum3.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 3n, i), U32.from_nat(3n), Pi.Here(t, Pi.Reg.global{}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(3n), Pi.Here(t, Pi.Reg.global{}, 0n))), Fu.test3.g(r, o, 3n, t, q, f, i, x8, x1, cx, h8, h1))
+      sum3.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 3n, i), U32.from_nat(3n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(3n), Pi.Here(t, w, 0n))), Fu.test3.g(r, o, 3n, t, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 3n Pi.Reg.local{+h}:
       (h8, h1) = asks
-      sum3.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 3n, i), U32.from_nat(3n), Pi.Here(t, Pi.Reg.local{h}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(3n), Pi.Here(t, Pi.Reg.local{h}, 0n))), Fu.test3.l(r, o, 3n, t, h, q, f, i, x8, x1, cx, h8, h1))
+      sum3.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 3n, i), U32.from_nat(3n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(3n), Pi.Here(t, w, 0n))), Fu.test3.l(r, o, 3n, t, h, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 4n Pi.Reg.global{}:
       (h8, h1) = asks
-      sum4.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 4n, i), U32.from_nat(4n), Pi.Here(t, Pi.Reg.global{}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(4n), Pi.Here(t, Pi.Reg.global{}, 0n))), Fu.test4.g(r, o, 4n, t, q, f, i, x8, x1, cx, h8, h1))
+      sum4.g(r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 4n, i), U32.from_nat(4n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(4n), Pi.Here(t, w, 0n))), Fu.test4.g(r, o, 4n, t, q, f, i, x8, x1, cx, h8, h1))
     case 1n+(+q) 4n Pi.Reg.local{+h}:
       (h8, h1) = asks
-      sum4.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 4n, i), U32.from_nat(4n), Pi.Here(t, Pi.Reg.local{h}, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(4n), Pi.Here(t, Pi.Reg.local{h}, 0n))), Fu.test4.l(r, o, 4n, t, h, q, f, i, x8, x1, cx, h8, h1))
+      sum4.l(h, r, x8, x1, In.Z(Em.Ins.put(Fu.Tested(1n+q, f, 4n, i), U32.from_nat(4n), Pi.Here(t, w, 0n))), In.Z(Em.Ins.put(i, U32.from_nat(4n), Pi.Here(t, w, 0n))), Fu.test4.l(r, o, 4n, t, h, q, f, i, x8, x1, cx, h8, h1))
     case 1n+_ 0n _:
       match four:
     case 1n+_ 5n+_ _:
@@ -282,14 +282,14 @@ def many(c: Bool, +b: Nat, +t: Nat, +x: Nat, +full: Ok(N.fits(b, 1n+x)), e: {Nat
     case True{}:
       e
     case False{}:
-      K.ft({Nat.is_le(x, t) == True{} : Bool}, Equal.trans(Bool, True{}, N.fits(b, 1n+t), False{}, Equal.sym(Bool, N.fits(b, 1n+t), True{}, N.fits.le(b, 1n+t, 1n+x, K.le.succ(1n+t, x, not.le(x, t, e)), full)), no))
+      K.ft({Nat.is_le(x, t) == True{} : Bool}, Equal.trans(Bool, True{}, N.fits(b, 1n+t), c, Equal.sym(Bool, N.fits(b, 1n+t), True{}, N.fits.le(b, 1n+t, 1n+x, K.le.succ(1n+t, x, not.le(x, t, e)), full)), no))
 
 def more.locals(c: Bool, +t: Nat, e: {Nat.is_le(127n, t) == c : Bool}, no: {N.fits(7n, 1n+t) == False{} : Bool}) -> {Nat.is_le(127n, t) == True{} : Bool}:
   match c:
     case True{}:
       e
     case False{}:
-      K.ft({Nat.is_le(127n, t) == True{} : Bool}, Equal.trans(Bool, True{}, N.fits(7n, 1n+t), False{}, Equal.sym(Bool, N.fits(7n, 1n+t), True{}, N.fits.le(7n, 1n+t, 127n, not.le(127n, t, e), {==})), no))
+      K.ft({Nat.is_le(127n, t) == True{} : Bool}, Equal.trans(Bool, True{}, N.fits(7n, 1n+t), c, Equal.sym(Bool, N.fits(7n, 1n+t), True{}, N.fits.le(7n, 1n+t, 127n, not.le(127n, t, e), {==})), no))
 
 def gain.mid(nw: Nat, +t: Nat, four: Four(nw), h: {Nat.is_le(127n, t) == True{} : Bool}) -> {Nat.is_le(123n, Fi.Gain(Fi.Cls.mid{}, nw, t)) == True{} : Bool}:
   match nw:
@@ -422,7 +422,7 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a1 = Nat.add(42n, Nat.add(w2, x))
       +a2 = Nat.sub(Nat.add(47n, Nat.add(w2, m)), 123n)
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
-      +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
+      +cells = Lc.Cells(Fu.Tested(k, f, nw, i), c7)
       +l = K.le.trans(a2, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Lc.max.l(a2, a3), Lc.max.r(a1, Nat.max(a2, a3)))
       L.le([n, a2, b, Nat.max(a1, Nat.max(a2, a3))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{2n}}, (back.le(n, Fi.Gain(Fi.Cls.mid{}, nw, t), 123n, w2, m, b, 47n, 47n, mid.of(f, nw, i, k, s, Nat.add(m, b), four, cells, t, u, e14, tested.seen(k, f, nw, i, N.fits.pred(32n, t, N.fits.more(14n, 18n, 1n+t, e14))), h2(U32.from_nat(t), Home(cells, U32.from_nat(t)))), gain.mid(nw, t, four, more.locals(Nat.is_le(127n, t), t, {==}, e7)), {==}), (l, {==})))
     case False{} False{}:
@@ -433,9 +433,9 @@ def fun.pick(c7: Bool, c14: Bool, +f: Nt.Fn, +nw: Nat, +i: Nt.Ins, +k: Nat, +s: 
       +a1 = Nat.add(42n, Nat.add(w2, x))
       +a2 = Nat.sub(Nat.add(47n, Nat.add(w2, m)), 123n)
       +a3 = Nat.sub(Nat.add(61n, Nat.add(w2, y)), 5000n)
-      +cells = Lc.Cells(Fu.Tested(k, f, nw, i), False{})
+      +cells = Lc.Cells(Fu.Tested(k, f, nw, i), c7)
       +l = K.le.trans(a3, Nat.max(a2, a3), Nat.max(a1, Nat.max(a2, a3)), Lc.max.r(a2, a3), Lc.max.r(a1, Nat.max(a2, a3)))
-      L.le([n, a3, b, Nat.max(a1, Nat.max(a2, a3))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{2n}}, (back.le(n, Fi.Gain(Fi.Cls.large{}, nw, t), 5000n, w2, y, b, 60n, 61n, large.of(Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, False{}}), f, nw, i, k, s, Nat.add(y, b), four, h3), gain.large(nw, t, four, many(Nat.is_le(1671n, t), 14n, t, 1671n, {==}, {==}, e14)), {==}), (l, {==})))
+      L.le([n, a3, b, Nat.max(a1, Nat.max(a2, a3))], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{1n}, L.V{3n}}], L.V{0n}, L.P{L.V{3n}, L.V{2n}}, (back.le(n, Fi.Gain(Fi.Cls.large{}, nw, t), 5000n, w2, y, b, 60n, 61n, large.of(Em.Ins.seen(Fu.Tested(k, f, nw, i), U32.from_nat(nw), Em.Seen{0, c7}), f, nw, i, k, s, Nat.add(y, b), four, h3), gain.large(nw, t, four, many(Nat.is_le(1671n, t), 14n, t, 1671n, {==}, {==}, e14)), {==}), (l, {==})))
 
 # FACT: the function f of nw words with the code of g, and s more bytes, is at most its cost and b
 # more, when the code is so in each class

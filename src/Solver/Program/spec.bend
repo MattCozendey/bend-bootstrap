@@ -48,7 +48,7 @@ def Open.Then(s: Sl.Solver(), ds: Maybe<List<&2, Bk.Def>>, ks: P.Names(), fuel: 
     case Some{ds}:
       Compiled.Then(s, Contract.Solver.get_compiled_instance_and_remaining_fuel_from_instance_and_fuel(D.domain(), s, D.Instance{ds, ks}, fuel), Q)
     case None{}:
-      So<Q(State.bytes{Nil{}}, None{})>
+      So<Q(State.bytes{Nil{}}, ds)>
 
 def Ended.Edit(-s: Sl.Solver(), edit: Edit(s), r: Compiled(s) & List<&2, D.Question>, change: Sl.Change, -Q: State<s> -> Maybe<&2, P.Reply> -> Type) -> Type:
   (c, _) = r

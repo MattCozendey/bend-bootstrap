@@ -320,10 +320,10 @@ def loop(rs: List<&2, Word(8n)>, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: L
   Loop(y, q, max, fl, z, a, fs, rs, xs, w, h):
   match rs h:
     case Nil{} Ss.Here{+m, +r, +g, +new, +old}:
-      last.all(y, fs, linked, q, max, fl, z, a, xs, w, m, r, g, new, old, ready.as(y, q, max, fl, z, By.Back(Nil{}, xs), xs, a, By.len(Nil{}), 0n, xs, w, Ss.Here{m, r, g, new, old}, {==}, {==}, ready))
+      last.all(y, fs, linked, q, max, fl, z, a, xs, w, m, r, g, new, old, ready.as(y, q, max, fl, z, By.Back(rs, xs), xs, a, By.len(rs), 0n, xs, w, h, {==}, {==}, ready))
     case Con{+x, +rest} Ss.Here{+m, +r, +g, +new, +old}:
       +k = By.len(rest)
       +h2 = Sh.Here.made(y, m, r, g, new, old, Byte.wds(x, w))
-      +rd = {ready.as(y, q, max, fl, z, By.Back(Con{x, rest}, xs), By.Back(Con{x, rest}, xs), a, By.len(Con{x, rest}), 1n+k, xs, w, Ss.Here{m, r, g, new, old}, {==}, {==}, ready) : Ready(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, 1n+k, xs, w, Ss.Here{m, r, g, new, old})}
+      +rd = {ready.as(y, q, max, fl, z, By.Back(rs, xs), By.Back(rs, xs), a, By.len(rs), 1n+k, xs, w, h, {==}, {==}, ready) : Ready(y, q, max, fl, z, By.Back(rs, xs), a, 1n+k, xs, w, h)}
       loop.con(y, fine, fs, linked, q, max, fl, z, a, x, rest, xs, w, m, r, g, new, old, rd, loop(rest, y, fine, fs, linked, q, max, fl, z, a, Con{x, xs}, Byte.word(x, w, r), h2,
-        ready.back(y, q, max, fl, z, a, k, x, rest, xs, Con{x, xs}, Byte.word(x, w, r), h2, round.of(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, k, x, xs, w, m, r, g, new, old, rd, Ah.low.hp(y, fine, q, max, r, g, new, old, ready.live(y, q, max, fl, z, By.Back(Con{x, rest}, xs), a, 1n+k, xs, w, m, r, g, new, old, rd)), byte.made(y, fine, q, max, fl, z, By.Back(Con{x, rest}, xs), a, k, x, xs, w, m, r, g, new, old, rd)))))
+        ready.back(y, q, max, fl, z, a, k, x, rest, xs, Con{x, xs}, Byte.word(x, w, r), h2, round.of(y, q, max, fl, z, By.Back(rs, xs), a, k, x, xs, w, m, r, g, new, old, rd, Ah.low.hp(y, fine, q, max, r, g, new, old, ready.live(y, q, max, fl, z, By.Back(rs, xs), a, 1n+k, xs, w, m, r, g, new, old, rd)), byte.made(y, fine, q, max, fl, z, By.Back(rs, xs), a, k, x, xs, w, m, r, g, new, old, rd)))))

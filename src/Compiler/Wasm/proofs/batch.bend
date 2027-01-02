@@ -103,21 +103,21 @@ def out.unsupported(s: Wa.Wasm.SessionOutcome, h: {Ru.Out(s) == Wa.Wasm.Outcome.
     case Wa.Wasm.SessionOutcome.unsupported{}:
       {==}
     case Wa.Wasm.SessionOutcome.halt{+a, +b}:
-      other({Wa.Wasm.SessionOutcome.halt{a, b} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.result{b}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.result{b}, {==}, h)
     case Wa.Wasm.SessionOutcome.yield{+a}:
-      other({Wa.Wasm.SessionOutcome.yield{a} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.trap{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.trap{}, {==}, h)
     case Wa.Wasm.SessionOutcome.out_of_memory{}:
-      other({Wa.Wasm.SessionOutcome.out_of_memory{} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.out_of_memory{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.out_of_memory{}, {==}, h)
     case Wa.Wasm.SessionOutcome.out_of_stack{}:
-      other({Wa.Wasm.SessionOutcome.out_of_stack{} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.out_of_stack{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.out_of_stack{}, {==}, h)
     case Wa.Wasm.SessionOutcome.refused{}:
-      other({Wa.Wasm.SessionOutcome.refused{} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.refused{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.refused{}, {==}, h)
     case Wa.Wasm.SessionOutcome.no_result{}:
-      other({Wa.Wasm.SessionOutcome.no_result{} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.no_result{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.no_result{}, {==}, h)
     case Wa.Wasm.SessionOutcome.trap{}:
-      other({Wa.Wasm.SessionOutcome.trap{} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.trap{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.trap{}, {==}, h)
     case Wa.Wasm.SessionOutcome.not_done{}:
-      other({Wa.Wasm.SessionOutcome.not_done{} == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.not_done{}, {==}, h)
+      other({s == Wa.Wasm.SessionOutcome.unsupported{} : Wa.Wasm.SessionOutcome}, Wa.Wasm.Outcome.not_done{}, {==}, h)
 
 def inside(+w: Bytes(), all: Mo.Inside(w), +f: Nat, +i: Bytes(), +eng: Wa.Wasm.Engine) -> {Wa.Wasm.run(f, w, i, eng) != Wa.Wasm.Outcome.unsupported{} : Wa.Wasm.Outcome}:
   h => all(f, i, Nil{}, eng, out.unsupported(Wa.Wasm.run_session(f, w, i, Nil{}, eng),

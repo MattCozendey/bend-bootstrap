@@ -15,7 +15,7 @@ def If(-A: Data, v: Maybe<&2, A>, w: Nt.Wd) -> Maybe<&2, Nt.Wd>:
     case Some{_}:
       Some{w}
     case None{}:
-      None{}
+      v
 
 # a word that is a t is the word of that t
 def as.wd(t: Nt.Arg, w: Nt.Wd) -> {Maybe.map(&2, Nt.Arg.Of(t), Nt.Wd, v => Nt.Arg.wd(t, v, w), Nt.Wd.as(t, w)) == If(Nt.Arg.Of(t), Nt.Wd.as(t, w), w) : Maybe<&2, Nt.Wd>}:

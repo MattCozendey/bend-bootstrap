@@ -293,7 +293,7 @@ def Def.head(d: Bk.Def) -> Bk.Def:
 def Defs.heads(ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{d, rest}:
       Con{Def.head(d), Defs.heads(rest)}
 
@@ -530,7 +530,7 @@ def Def.headed(is_head: Bool, plain: Bool, +k: List<&2, Word(8n)>, T: Bk.Term, v
 def Defs.headed(ds: List<&2, Bk.Def>, +hs: List<&2, List<&2, Word(8n)>>, +plain: Bool) -> List<&2, Bk.Def>:
   match ds:
     case Nil{}:
-      Nil{}
+      ds
     case Con{Bk.Def{+k, T, v, o}, rest}:
       Con{Def.headed(Th.Names.has(hs, k), plain, k, T, v, o), Defs.headed(rest, hs, plain)}
 

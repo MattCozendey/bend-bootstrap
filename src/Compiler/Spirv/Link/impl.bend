@@ -185,7 +185,7 @@ def Words.link(ws: List<&2, Cd.Word32>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>, r:
 def Bodies.link(bs: List<&2, Cd.Body>, +ps: Nm.Trie<U32>, +ls: Nm.Trie<U32>) -> List<&2, U32>:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{Cd.Body{_, _, _, ws}, rest}:
       Words.link(ws, ps, ls, Bodies.link(rest, ps, ls))
 

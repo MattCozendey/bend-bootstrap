@@ -127,13 +127,13 @@ def toks.only(ps: List<&2, Em.Instr>, +ts: List<&2, Tk.Tok>, +xs: N.Keys(), h: O
       toks.only(rest, ts, xs, h, g)
     case Con{Em.Instr.mask{+m}, +rest}:
       mask.only(m, Tk.toks(rest, ts), xs, toks.only(rest, ts, xs, h, g))
-    case Con{Em.Instr.ctor{+k, _, _}, +rest}:
+    case Con{Em.Instr.ctor{_, _, _}, +rest}:
       (i, j) = h
       (i, toks.only(rest, ts, xs, j, g))
-    case Con{Em.Instr.kind{+k}, +rest}:
+    case Con{Em.Instr.kind{_}, +rest}:
       (i, j) = h
       (i, toks.only(rest, ts, xs, j, g))
-    case Con{Em.Instr.lab{+k}, +rest}:
+    case Con{Em.Instr.lab{_}, +rest}:
       (i, j) = h
       (i, toks.only(rest, ts, xs, j, g))
     case Con{Em.Instr.ref{_, _, _, _}, +rest}:
@@ -244,7 +244,7 @@ def add.fit(b: Em.Body, +o: Ob.Obj, +xs: N.Keys(), h: Bodies.only([b], xs), g: F
   match b:
     case Em.Body{+t, +ls, +ps}:
       (i, _) = h
-      +f = {Em.Body{t, ls, ps} : Em.Body}
+      +f = {b : Em.Body}
       +s = Oj.Start(Oj.Obj.tabs(o))
       +ts = Tk.toks(ps, Tk.B(11, Nil{}))
       same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o),

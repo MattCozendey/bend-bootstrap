@@ -40,7 +40,7 @@ def lt_fin(-b: Bool, x: Cmp, h: {Cmp.is_lt(x) == True{} : Bool}) -> {Cmp.is_lt(W
     case LT{}:
       {==}
     case EQ{}:
-      Kt.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, EQ{})) == True{} : Bool}, h)
+      Kt.ff({Cmp.is_lt(Word.cmp.fin(b, False{}, x)) == True{} : Bool}, h)
     case GT{}:
       h
 
@@ -131,7 +131,7 @@ type Common<-a: Nat, -b: Nat, -k: U32> is Data:
 
 def pick_min(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), a, b) : U32}:
   match a b:
-    case U32{+x} U32{+y}:
+    case U32{_} U32{_}:
       {==}
 
 def common_go(c: Bool, +a: Nat, +b: Nat, ha: {N.fits(32n, 1n+a) == True{} : Bool}, hb: {N.fits(32n, 1n+b) == True{} : Bool}, +e: {Nat.is_lt(1n+a, 1n+b) == c : Bool}) -> Common<1n+a, 1n+b, Bool.pick(U32, c, U.U(1n+a), U.U(1n+b))>:

@@ -100,10 +100,10 @@ def lost(k: Nat, +n: Nat) -> {Nat.is_eq(Q.times2(k, Q.halved(k, n)), n) == Bool.
 def or.bit(b: Bool, +m: Nat) -> {U32.or(Gr.U(m), Me.Bit(b)) == Gr.U(Dg.Jam(b, m)) : U32}:
   match b:
     case True{}:
-      %Equal.sym(Word(32n), N.from(32n, m), WCon{Q.odd(m), N.from(31n, Q.half(m))}, Q.from.half(m, 31n)) : {U32.or(U32{_}, 1) == Gr.U(Q.bit(True{}, Q.half(m))) : U32}
-      %Equal.sym(Word(32n), N.from(32n, Q.bit(True{}, Q.half(m))), WCon{True{}, N.from(31n, Q.half(m))}, Q.from.bit(True{}, Q.half(m), 31n)) : {U32.or(U32{WCon{Q.odd(m), N.from(31n, Q.half(m))}}, 1) == U32{_} : U32}
-      Equal.cong(Word(32n), U32, w => U32{w}, WCon{Bool.or(Q.odd(m), True{}), Word.or(31n, N.from(31n, Q.half(m)), Word.zero(31n))}, WCon{True{}, N.from(31n, Q.half(m))},
-        W.con2.eq(31n, Bool.or(Q.odd(m), True{}), True{}, Word.or(31n, N.from(31n, Q.half(m)), Word.zero(31n)), N.from(31n, Q.half(m)), K.or.t(Q.odd(m)), W.or.zero(31n, N.from(31n, Q.half(m)))))
+      %Equal.sym(Word(32n), N.from(32n, m), WCon{Q.odd(m), N.from(31n, Q.half(m))}, Q.from.half(m, 31n)) : {U32.or(U32{_}, 1) == Gr.U(Q.bit(b, Q.half(m))) : U32}
+      %Equal.sym(Word(32n), N.from(32n, Q.bit(b, Q.half(m))), WCon{b, N.from(31n, Q.half(m))}, Q.from.bit(b, Q.half(m), 31n)) : {U32.or(U32{WCon{Q.odd(m), N.from(31n, Q.half(m))}}, 1) == U32{_} : U32}
+      Equal.cong(Word(32n), U32, w => U32{w}, WCon{Bool.or(Q.odd(m), b), Word.or(31n, N.from(31n, Q.half(m)), Word.zero(31n))}, WCon{b, N.from(31n, Q.half(m))},
+        W.con2.eq(31n, Bool.or(Q.odd(m), b), b, Word.or(31n, N.from(31n, Q.half(m)), Word.zero(31n)), N.from(31n, Q.half(m)), K.or.t(Q.odd(m)), W.or.zero(31n, N.from(31n, Q.half(m)))))
     case False{}:
       H.u32.or.zero(Gr.U(m))
 

@@ -51,7 +51,7 @@ def Path.parts(k: X.Bytes) -> Segs:
 def Path.join(ks: Segs) -> X.Bytes:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{k, Nil{}}:
       k
     case Con{k, r}:
@@ -90,15 +90,15 @@ def Segs.is_ok(ks: Segs, +up: Bool) -> Bool:
     case Nil{}:
       False{}
     case Con{+k, +r}:
-      Bool.or(Bool.and(Bool.and(up, Seg.is_up(k)), Segs.is_ok(r, True{})), Segs.all_plain(Con{k, r}))
+      Bool.or(Bool.and(Bool.and(up, Seg.is_up(k)), Segs.is_ok(r, True{})), Segs.all_plain(ks))
 
 # the parts of a path that an import writes: a first "." is dropped
 def Segs.start(ks: Segs) -> Segs:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{+k, +r}:
-      Bool.pick(Segs, Seg.is_here(k), r, Con{k, r})
+      Bool.pick(Segs, Seg.is_here(k), r, ks)
 
 # whether ks is a path that an import can name
 def Segs.is_path(ks: Segs) -> Bool:
@@ -107,8 +107,8 @@ def Segs.is_path(ks: Segs) -> Bool:
       False{}
     case Con{Nil{}, r}:
       Segs.is_ok(r, False{})
-    case Con{k, r}:
-      Segs.is_ok(Con{k, r}, True{})
+    case Con{_, _}:
+      Segs.is_ok(ks, True{})
 
 def Segs.climb(up: Bool, k: X.Bytes, +dir: Segs) -> Segs:
   match up:
@@ -127,8 +127,8 @@ def Segs.from(ks: Segs, dir: Segs) -> Segs:
 
 def Segs.resolve(ks: Segs, dir: Segs) -> Segs:
   match ks:
-    case Con{Nil{}, r}:
-      Con{Nil{}, r}
+    case Con{Nil{}, _}:
+      ks
     case ks:
       Segs.from(ks, dir)
 
@@ -150,7 +150,7 @@ def Segs.if(c: Bool, yes: Unit -> Segs, no: Unit -> Segs) -> Segs:
 def Segs.relative(dir: Segs, ks: Segs) -> Segs:
   match dir ks:
     case Con{+d, +r} Con{+k, +s}:
-      Segs.if(Sd.Name.is_eq(d, k), u => Segs.relative(r, s), u => Segs.ups(Con{d, r}, Con{k, s}))
+      Segs.if(Sd.Name.is_eq(d, k), u => Segs.relative(r, s), u => Segs.ups(dir, ks))
     case dir ks:
       Segs.ups(dir, ks)
 
@@ -235,7 +235,7 @@ def Line.parts(k: X.Bytes) -> Segs:
 def Words.clean(ks: Segs) -> Segs:
   match ks:
     case Nil{}:
-      Nil{}
+      ks
     case Con{Nil{}, r}:
       Words.clean(r)
     case Con{Con{+b, k}, r}:
@@ -259,7 +259,7 @@ def Line.of(ws: Segs) -> Line:
 def Bytes.line(bs: X.Bytes) -> X.Bytes:
   match bs:
     case Nil{}:
-      Nil{}
+      bs
     case Con{+b, r}:
       X.Bytes.name.if(Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 10)), u => Con{b, Bytes.line(r)})
 
@@ -313,7 +313,7 @@ def Head.read(n: Nat, j: HeadJob, +c: X.Cur, +old: X.Cur, +end: U32) -> Head:
 def Items.at(xs: List<&2, I.Item>, +d: U32) -> List<&2, I.Item>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{I.Item{at, ds}, r}:
       Con{I.Item{U32.add(at, d), ds}, Items.at(r, d)}
 
@@ -340,7 +340,7 @@ def Fix.with(ims: List<&2, Item>, +at: U32, m: Maybe<&2, List<&2, I.Item>>) -> M
     case Some{xs}:
       Some{Fix{ims, Items.at(xs, at)}}
     case None{}:
-      None{}
+      m
 
 def Head.fix.to(h: Head, +end: U32) -> Maybe<&2, Fix>:
   match h:
@@ -399,8 +399,8 @@ type Files is Data:
 
 def Fix.if(m: Maybe<&2, Fix>, +path: X.Bytes, t: Nm.Trie<Fix>) -> Nm.Trie<Fix>:
   match m:
-    case Some{x}:
-      Nm.Trie.set(Fix, path, Some{x}, t)
+    case Some{_}:
+      Nm.Trie.set(Fix, path, m, t)
     case None{}:
       t
 
@@ -453,7 +453,7 @@ type Ix is Data:
 def Ix.push(ix: Ix, s: Step) -> Ix:
   match ix:
     case Ix.none{}:
-      Ix.none{}
+      ix
     case Ix.collect{fs, fixes}:
       Ix.collect{Con{s, fs}, fixes}
 
@@ -471,8 +471,8 @@ def Res.then(r: Res, f: Load -> Res) -> Res:
   match r:
     case Res.ok{l}:
       f(l)
-    case Res.bad{path, at, why}:
-      Res.bad{path, at, why}
+    case Res.bad{_, _, _}:
+      r
 
 def Load.world(l: Load) -> S.World:
   match l:
@@ -848,7 +848,7 @@ def Ix.of(f: Files) -> Ix:
 def Steps.scans(ss: List<&2, Step>) -> List<&2, R.Scan>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Step.file{s}, r}:
       Con{s, Steps.scans(r)}
     case Con{_, r}:
@@ -867,8 +867,8 @@ def Load.only(m: Maybe<&2, List<&2, U32>>, +path: X.Bytes, +ns: X.Bytes, +al: Li
 # state before each start of the host files that has no end yet
 def Load.replay(ss: List<&2, Step>, x: Res, outer: List<&2, Load>, +k: Nm.Trie<List<&2, U32>>, +all: Nm.Trie<X.Pack>) -> Res:
   match ss x outer:
-    case _ Res.bad{path, at, why} _:
-      Res.bad{path, at, why}
+    case _ Res.bad{_, _, _} _:
+      x
     case Nil{} x _:
       x
     case Con{Step.file{R.Scan{+path, +ns, +al, _, _}}, r} Res.ok{+l} o:
@@ -959,7 +959,7 @@ def Items.pick(c: Bool, xs: List<&2, I.Item>, ys: List<&2, I.Item>) -> List<&2, 
 def Steps.with(ss: List<&2, Step>, +path: X.Bytes, +xs: List<&2, I.Item>) -> List<&2, Step>:
   match ss:
     case Nil{}:
-      Nil{}
+      ss
     case Con{Step.file{R.Scan{+p, ns, al, ys, end}}, r}:
       Con{Step.file{R.Scan{p, ns, al, Items.pick(Sd.Name.is_eq(p, path), xs, ys), end}}, Steps.with(r, path, xs)}
     case Con{s, r}:
@@ -1028,7 +1028,7 @@ def Ask.with(m: Maybe<&2, List<&2, Step>>, me: Maybe<&2, R.Memo>, +f: Files, +ro
     case Some{+ss}:
       Ask.at(f, ss, R.Reach.with(Memo.or(me, ss), Files.all(f), roots))
     case None{}:
-      Asked{Kept{f, None{}, None{}}, Load.reach.of(Load.first(f, Ix.of(f)), f, roots)}
+      Asked{Kept{f, m, m}, Load.reach.of(Load.first(f, Ix.of(f)), f, roots)}
 
 # the declarations of the files of k that the names roots need, as Load.bundle.reach gives them
 def Front.ask(k: Kept, +roots: List<&2, X.Bytes>) -> Asked:

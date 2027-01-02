@@ -164,7 +164,7 @@ def def.call(d: Cd.Def, +E: D.Env, +k: List<&2, Word(8n)>, -xs: Cd.Val, -kf: Lis
   {Cd.Step.call(Cd.Def.find(D.Env.defs(E), k), xs, kf) == Cd.Step.next{Cd.State{Dr.Def.code(d), Sy.one(xs), kf}} : Cd.Step}:
   match d:
     case Cd.Def.fun{+j, +e2, +c}:
-      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(D.Env.defs(E), k), Some{Cd.Def.fun{j, e2, c}}, hd) : {Cd.Step.call(_, xs, kf) == Cd.Step.next{Cd.State{c, Sy.one(xs), kf}} : Cd.Step}
+      %Equal.sym(Maybe<&2, Cd.Def>, Cd.Def.find(D.Env.defs(E), k), Some{d}, hd) : {Cd.Step.call(_, xs, kf) == Cd.Step.next{Cd.State{c, Sy.one(xs), kf}} : Cd.Step}
       {==}
     case Cd.Def.run{+j, +c}:
       K.ft({Cd.Step.call(Cd.Def.find(D.Env.defs(E), k), xs, kf) == Cd.Step.next{Cd.State{c, Sy.one(xs), kf}} : Cd.Step}, Equal.cong(List<&2, Bool>, Bool, z => is_nil(z), Nil{}, Con{e, r},
@@ -204,10 +204,10 @@ def one.if(b: Bool, +t: Nt.Num, +z: Fc.Does, +v: Fl.Val, +y: Cd.Val, +c: Cd.Code
   match b:
     case True{}:
       num.use(t, v, y, R.Cx.env(x), v1 => y1 => @+pos: {D.Tpl.pos(Dr.Def.entry([False{}], c), R.Cx.env(x), Fl.Val.con{v1, Fl.Val.nil{}}, kf) == Some{R.Cx.at(x, n)} : Maybe<&2, Cd.Step>} -> @+g: {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), Ta.zip([False{}], Cd.Val.con{y1, Cd.Val.nil{}}), kf) == Cd.Step.next{Cd.State{c, Sy.one(Ta.zip([False{}], Cd.Val.con{y1, Cd.Val.nil{}})), kf}} : Cd.Step} -> N.Runs(p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}], c)), Fl.State{Dr.Does.code(z, 1n), Fl.Val.con{v1, Fl.Val.nil{}}, fs}), dv, q,
-        a => o => pos => g => yes.runs(z, [t], [a], 1n, k, p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}], c)), Fl.Val.con{Fl.Number.val(a), Fl.Val.nil{}}, fs, kf, a, a, ok([a], K.and.i(Nt.Num.is_eq(Nt.Num.of(a), t), True{}, o, {==})), {==},
-          call.at([False{}], c, k, x, n, Fl.Val.con{Fl.Number.val(a), Fl.Val.nil{}}, Cd.Val.con{D.K.num(a), Cd.Val.nil{}}, kf, pos, Sy.con.mk(D.Val.den(R.Cx.env(x), Fl.Number.val(a)), D.Val.den(R.Cx.env(x), Fl.Val.nil{}), D.K.num(a), Cd.Val.nil{}, V.val.number(R.Cx.env(x), a), {==}), Unit{}, K.and.i(Ks.Val.is_term(D.K.num(a)), True{}, Md.num.term(R.Cx.env(x), a), {==}), g), ({==}, {==}), w => ({==}, {==}), w => {==}, w => u => {==}, w => u => {==}, w => u => t => {==}, be))(pos, g)
+        a => o => pos => g => yes.runs(z, [t], [a], 1n, k, p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}], c)), Fl.Val.con{Fl.Number.val(a), Fl.Val.nil{}}, fs, kf, a, a, ok([a], K.and.i(Nt.Num.is_eq(Nt.Num.of(a), t), b, o, {==})), {==},
+          call.at([False{}], c, k, x, n, Fl.Val.con{Fl.Number.val(a), Fl.Val.nil{}}, Cd.Val.con{D.K.num(a), Cd.Val.nil{}}, kf, pos, Sy.con.mk(D.Val.den(R.Cx.env(x), Fl.Number.val(a)), D.Val.den(R.Cx.env(x), Fl.Val.nil{}), D.K.num(a), Cd.Val.nil{}, V.val.number(R.Cx.env(x), a), {==}), Unit{}, K.and.i(Ks.Val.is_term(D.K.num(a)), b, Md.num.term(R.Cx.env(x), a), {==}), g), ({==}, {==}), w => ({==}, {==}), w => {==}, w => u => {==}, w => u => {==}, w => u => t => {==}, be))(pos, g)
     case False{}:
-      own.runs([False{}], c, k, p, x, n, Fl.Val.con{v, Fl.Val.nil{}}, fs, kf, own, be, pl, [Fl.Atom.loc{0n}], {==})
+      own.runs([b], c, k, p, x, n, Fl.Val.con{v, Fl.Val.nil{}}, fs, kf, own, be, pl, [Fl.Atom.loc{0n}], {==})
 
 def one.right(+t: Nt.Num, +z: Fc.Does, +c: Cd.Code, +k: List<&2, Word(8n)>, +p: Fs.Prog, +x: R.Cx, +n: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +env: Fl.Val, o: Open([False{}], c, x, n, env, fs, kf), g: @+xs: Cd.Val -> {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, kf) == Cd.Step.next{Cd.State{c, Sy.one(xs), kf}} : Cd.Step},
   own: W.Own(R.Cx.env(x), f1(k), Dr.Def.entry([False{}], c)), ok: @+xs: List<&2, Nt.Number> -> @hx: {Nu.Kinds([t], xs) == True{} : Bool} -> Ar.Ok(D.Env.book(R.Cx.env(x)), k, kf, Fc.Arith{[t], z}, xs)) -> N.Runs(p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}], c)), Fl.State{Dr.Guards.code([t], 0n, Fl.Code.jump{f1(k), Dr.Levels.of(Dr.Tpl.count(Dr.Def.entry([False{}], c)), 0n)}, Dr.Does.code(z, Dr.Tpl.count(Dr.Def.entry([False{}], c)))), env, fs}):
@@ -241,10 +241,10 @@ def two.first(b: Bool, +t: Nt.Num, +u: Nt.Num, +z: Fc.Does, +v: Fl.Val, +w: Fl.V
   own: W.Own(R.Cx.env(x), f1(k), Dr.Def.entry([False{}, False{}], c)), +be: N.Below(R.Cx.env(x), False{}, fs, kf), pl: N.Place(D.Fit.terms{}, Dr.Def.entry([False{}, False{}], c), x, n, Fl.Val.con{v, Fl.Val.con{w, Fl.Val.nil{}}}, kf), ok: @+xs: List<&2, Nt.Number> -> @hx: {Nu.Kinds([t, u], xs) == True{} : Bool} -> Ar.Ok(D.Env.book(R.Cx.env(x)), k, kf, Fc.Arith{[t, u], z}, xs)) -> N.Runs(p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}, False{}], c)), Fl.State{pick(b, Fl.Code.num{u, Fl.Atom.loc{1n}, Dr.Does.code(z, 2n), Fl.Code.jump{f1(k), [Fl.Atom.loc{0n}, Fl.Atom.loc{1n}]}}, Fl.Code.jump{f1(k), [Fl.Atom.loc{0n}, Fl.Atom.loc{1n}]}), Fl.Val.con{v, Fl.Val.con{w, Fl.Val.nil{}}}, fs}):
   match b:
     case True{}:
-      num.runs(u, 1n, Dr.Does.code(z, 2n), Fl.Code.jump{f1(k), [Fl.Atom.loc{0n}, Fl.Atom.loc{1n}]}, p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}, False{}], c)), Fl.Val.con{v, Fl.Val.con{w, Fl.Val.nil{}}}, fs, w, {==}, Equal.trans(Bool, Fl.Val.is_term(w), Ks.Val.is_term(s), True{}, V.val.term(R.Cx.env(x), w, s, dw), ts),
+      num.runs(u, 1n, Dr.Does.code(z, 2n), Fl.Code.jump{f1(k), [Fl.Atom.loc{0n}, Fl.Atom.loc{1n}]}, p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}, False{}], c)), Fl.Val.con{v, Fl.Val.con{w, Fl.Val.nil{}}}, fs, w, {==}, Equal.trans(Bool, Fl.Val.is_term(w), Ks.Val.is_term(s), b, V.val.term(R.Cx.env(x), w, s, dw), ts),
         two.last(Fl.Val.is_num(u, w), t, u, z, v, w, y, s, c, k, p, x, n, fs, kf, q1, {==}, dv, dw, pos, g, own, be, pl, ok))
     case False{}:
-      own.runs([False{}, False{}], c, k, p, x, n, Fl.Val.con{v, Fl.Val.con{w, Fl.Val.nil{}}}, fs, kf, own, be, pl, [Fl.Atom.loc{0n}, Fl.Atom.loc{1n}], {==})
+      own.runs([b, b], c, k, p, x, n, Fl.Val.con{v, Fl.Val.con{w, Fl.Val.nil{}}}, fs, kf, own, be, pl, [Fl.Atom.loc{0n}, Fl.Atom.loc{1n}], {==})
 
 def two.right(+t: Nt.Num, +u: Nt.Num, +z: Fc.Does, +c: Cd.Code, +k: List<&2, Word(8n)>, +p: Fs.Prog, +x: R.Cx, +n: Nat, +fs: List<&2, Fl.Frame>, +kf: List<&2, Cd.Frame>, +env: Fl.Val, o: Open([False{}, False{}], c, x, n, env, fs, kf), g: @+xs: Cd.Val -> {Cd.Step.call(Cd.Def.find(R.Cx.defs(x), k), xs, kf) == Cd.Step.next{Cd.State{c, Sy.one(xs), kf}} : Cd.Step},
   own: W.Own(R.Cx.env(x), f1(k), Dr.Def.entry([False{}, False{}], c)), ok: @+xs: List<&2, Nt.Number> -> @hx: {Nu.Kinds([t, u], xs) == True{} : Bool} -> Ar.Ok(D.Env.book(R.Cx.env(x)), k, kf, Fc.Arith{[t, u], z}, xs)) -> N.Runs(p, x, n, N.Rank.of(f0(k), Dr.Def.entry([False{}, False{}], c)), Fl.State{Dr.Guards.code([t, u], 0n, Fl.Code.jump{f1(k), Dr.Levels.of(Dr.Tpl.count(Dr.Def.entry([False{}, False{}], c)), 0n)}, Dr.Does.code(z, Dr.Tpl.count(Dr.Def.entry([False{}, False{}], c)))), env, fs}):

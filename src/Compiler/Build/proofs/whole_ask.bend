@@ -91,9 +91,9 @@ def unbytes_fix.con(+b0: Word(8n), +o0: List<&2, Word(8n)>, -s: Bk.Term, x: Wh.U
 def unbytes_fix(o: List<&2, Word(8n)>, +s: Bk.Term, h: {Pg.Program.unbytes(s) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> {B.Term.whole(s) == s : Bk.Term}:
   match o:
     case Nil{}:
-      unbytes_fix.nil(s, Wh.ub(s, Nil{}, h))
+      unbytes_fix.nil(s, Wh.ub(s, o, h))
     case Con{+b0, +o0}:
-      unbytes_fix.con(b0, o0, s, Wh.ub(s, Con{b0, o0}, h), rest => hr => unbytes_fix(o0, rest, hr))
+      unbytes_fix.con(b0, o0, s, Wh.ub(s, o, h), rest => hr => unbytes_fix(o0, rest, hr))
 
 def bytes_whole(+v: Cd.Val, +o: List<&2, Word(8n)>, +h: {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->
   {Sp.Val.bytes(W.Val.all(v)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
@@ -109,9 +109,9 @@ def bytes_none.of(m: Maybe<&2, List<&2, Word(8n)>>, +v: Cd.Val,
       ev
     case Some{+o}:
       K.ft({Sp.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>},
-        Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, x => K.Maybe.is(List<&2, Word(8n)>, x), Some{o}, None{},
-          Equal.trans(Maybe<&2, List<&2, Word(8n)>>, Some{o}, Sp.Val.bytes(W.Val.all(v)), None{},
-            Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(v)), Some{o}, bytes_whole(v, o, ev)), ew)))
+        Equal.cong(Maybe<&2, List<&2, Word(8n)>>, Bool, x => K.Maybe.is(List<&2, Word(8n)>, x), m, None{},
+          Equal.trans(Maybe<&2, List<&2, Word(8n)>>, m, Sp.Val.bytes(W.Val.all(v)), None{},
+            Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(v)), m, bytes_whole(v, o, ev)), ew)))
 
 def bytes_none(+v: Cd.Val, ew: {Sp.Val.bytes(W.Val.all(v)) == None{} : Maybe<&2, List<&2, Word(8n)>>}) -> {Sp.Val.bytes(v) == None{} : Maybe<&2, List<&2, Word(8n)>>}:
   bytes_none.of(Sp.Val.bytes(v), v, {==}, ew)
@@ -128,7 +128,7 @@ def nf_tup(u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: {By.nf(u) == B
       +eq = {Equal.cong(Bk.Term, Bk.Quan, Wt.tup_q, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h) : {r == q : Bk.Quan}}
       +e1 = {Equal.cong(Bk.Term, Bk.Term, Wt.tup_a, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h) : {By.nf(u1) == a : Bk.Term}}
       +e2 = {Equal.cong(Bk.Term, Bk.Term, Wt.tup_b, Bk.Term.Tup{r, By.nf(u1), By.nf(u2)}, Bk.Term.Tup{q, a, b}, h) : {By.nf(u2) == b : Bk.Term}}
-      NfTup{u1, u2, (%eq : {Bk.Term.Tup{r, u1, u2} == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}), e1, e2}
+      NfTup{u1, u2, (%eq : {u == Bk.Term.Tup{_, u1, u2} : Bk.Term}; {==}), e1, e2}
     case Bk.Term.Var{_}:
       K.ff(NfTup<u, q, a, b>, Equal.cong(Bk.Term, Bool, Wh.is_tup, By.nf(u), Bk.Term.Tup{q, a, b}, h))
     case Bk.Term.Ref{_}:
@@ -169,7 +169,7 @@ def nf_tup(u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, +h: {By.nf(u) == B
 def nf_lab(u: Bk.Term, +k: List<&2, Word(8n)>, h: {By.nf(u) == Bk.Term.Lab{k} : Bk.Term}) -> {u == Bk.Term.Lab{k} : Bk.Term}:
   match u:
     case Bk.Term.Lab{+j}:
-      %Equal.cong(Bk.Term, List<&2, Word(8n)>, Wt.lab_k, Bk.Term.Lab{j}, Bk.Term.Lab{k}, h) : {Bk.Term.Lab{j} == Bk.Term.Lab{_} : Bk.Term}
+      %Equal.cong(Bk.Term, List<&2, Word(8n)>, Wt.lab_k, u, Bk.Term.Lab{k}, h) : {u == Bk.Term.Lab{_} : Bk.Term}
       {==}
     case Bk.Term.Var{_}:
       K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, By.nf(u), Bk.Term.Lab{k}, h))
@@ -258,14 +258,14 @@ def ask_req_bytes(m: Maybe<&2, List<&2, Word(8n)>>, +rv: Cd.Val, +kv: Cd.Val, +r
   {Nu.Ask.if(True{}, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Turn.whole(Nu.Ask.if(True{}, Sp.Val.bytes(rv), kv)) : Nu.Turn}:
   match m:
     case None{}:
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(rv)), None{}, em) : {Nu.Ask.if(True{}, _, W.Val.all(kv)) == Turn.whole(Nu.Ask.if(True{}, Sp.Val.bytes(rv), kv)) : Nu.Turn}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(rv), None{}, bytes_none(rv, em)) : {Nu.Turn.none{} == Turn.whole(Nu.Ask.if(True{}, _, kv)) : Nu.Turn}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(rv)), m, em) : {Nu.Ask.if(True{}, _, W.Val.all(kv)) == Turn.whole(Nu.Ask.if(True{}, Sp.Val.bytes(rv), kv)) : Nu.Turn}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(rv), m, bytes_none(rv, em)) : {Nu.Turn.none{} == Turn.whole(Nu.Ask.if(True{}, _, kv)) : Nu.Turn}
       {==}
     case Some{+o}:
-      +eo_w = {(%Equal.trans(Bk.Term, Sp.Term.of(W.Val.all(rv)), B.Term.whole(Sp.Term.of(rv)), B.Term.whole(By.nf(ru)), B.of.all(rv), Equal.cong(Bk.Term, Bk.Term, B.Term.whole, Sp.Term.of(rv), By.nf(ru), Equal.sym(Bk.Term, By.nf(ru), Sp.Term.of(rv), er))) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; em) : {Pg.Program.unbytes(B.Term.whole(By.nf(ru))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}}
-      +eo_v = {(%er : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; hr(o, eo_w)) : {Sp.Val.bytes(rv) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(rv)), Some{o}, em) : {Nu.Ask.if(True{}, _, W.Val.all(kv)) == Turn.whole(Nu.Ask.if(True{}, Sp.Val.bytes(rv), kv)) : Nu.Turn}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(rv), Some{o}, eo_v) : {Nu.Turn.ask{o, W.Val.all(kv)} == Turn.whole(Nu.Ask.if(True{}, _, kv)) : Nu.Turn}
+      +eo_w = {(%Equal.trans(Bk.Term, Sp.Term.of(W.Val.all(rv)), B.Term.whole(Sp.Term.of(rv)), B.Term.whole(By.nf(ru)), B.of.all(rv), Equal.cong(Bk.Term, Bk.Term, B.Term.whole, Sp.Term.of(rv), By.nf(ru), Equal.sym(Bk.Term, By.nf(ru), Sp.Term.of(rv), er))) : {Pg.Program.unbytes(_) == m : Maybe<&2, List<&2, Word(8n)>>}; em) : {Pg.Program.unbytes(B.Term.whole(By.nf(ru))) == m : Maybe<&2, List<&2, Word(8n)>>}}
+      +eo_v = {(%er : {Pg.Program.unbytes(_) == m : Maybe<&2, List<&2, Word(8n)>>}; hr(o, eo_w)) : {Sp.Val.bytes(rv) == m : Maybe<&2, List<&2, Word(8n)>>}}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(rv)), m, em) : {Nu.Ask.if(True{}, _, W.Val.all(kv)) == Turn.whole(Nu.Ask.if(True{}, Sp.Val.bytes(rv), kv)) : Nu.Turn}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(rv), m, eo_v) : {Nu.Turn.ask{o, W.Val.all(kv)} == Turn.whole(Nu.Ask.if(True{}, _, kv)) : Nu.Turn}
       {==}
 
 def ask_from_q1(-es: List<&2, Bk.Def>, -C: Bk.Term, +q1: Bk.Quan, +q2: Bk.Quan, +q3: Bk.Quan,
@@ -338,28 +338,28 @@ def ask_do.ok(b: Bool, +es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +li
         case _ _ Bk.Quan.Q0{}:
           {==}
         case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Turn.whole(Nu.Ask.if(_, Sp.Val.bytes(rv), kv)) : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Turn.whole(Nu.Ask.if(_, Sp.Val.bytes(rv), kv)) : Nu.Turn}
           {==}
         case Bk.Quan.Q1{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
         case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
         case Bk.Quan.Q1{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
         case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q1{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
         case Bk.Quan.Q2{} Bk.Quan.Q1{} Bk.Quan.Q2{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
         case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q1{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
         case Bk.Quan.Q2{} Bk.Quan.Q2{} Bk.Quan.Q2{}:
-          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), False{}, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
+          %Equal.sym(Bool, Bool.and(Sd.Name.is_eq(j, Sn.Session.name.do()), Sd.Name.is_eq(un, Pg.Program.name.unit())), b, eb) : {Nu.Ask.if(_, Sp.Val.bytes(W.Val.all(rv)), W.Val.all(kv)) == Nu.Turn.none{} : Nu.Turn}
           {==}
 
 def q1_none(q1: Bk.Quan, -a: Cd.Val, -b: Cd.Val,
@@ -580,14 +580,14 @@ def turn_same(mbw: Maybe<&2, List<&2, Word(8n)>>, +es: List<&2, Bk.Def>, +typed:
   {Nu.Val.turn(W.Val.all(v)) == Turn.whole(Nu.Val.turn(v)) : Nu.Turn}:
   match mbw:
     case Some{+o}:
-      +h2 = {(%Equal.trans(Bk.Term, Sp.Term.of(W.Val.all(v)), B.Term.whole(Sp.Term.of(v)), B.Term.whole(By.nf(u2)), B.of.all(v), Equal.cong(Bk.Term, Bk.Term, B.Term.whole, Sp.Term.of(v), By.nf(u2), nt)) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; ew) : {Pg.Program.unbytes(B.Term.whole(By.nf(u2))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}}
-      +ebv = {(%Equal.sym(Bk.Term, Sp.Term.of(v), By.nf(u2), nt) : {Pg.Program.unbytes(_) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}; halt_same(es, typed, live, st, mn, i, u2, o, pu2, h2)) : {Sp.Val.bytes(v) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(v)), Some{o}, ew) : {Nu.Val.turn.of(_, W.Val.all(v)) == Turn.whole(Nu.Val.turn(v)) : Nu.Turn}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(v), Some{o}, ebv) : {Nu.Turn.halt{o} == Turn.whole(Nu.Val.turn.of(_, v)) : Nu.Turn}
+      +h2 = {(%Equal.trans(Bk.Term, Sp.Term.of(W.Val.all(v)), B.Term.whole(Sp.Term.of(v)), B.Term.whole(By.nf(u2)), B.of.all(v), Equal.cong(Bk.Term, Bk.Term, B.Term.whole, Sp.Term.of(v), By.nf(u2), nt)) : {Pg.Program.unbytes(_) == mbw : Maybe<&2, List<&2, Word(8n)>>}; ew) : {Pg.Program.unbytes(B.Term.whole(By.nf(u2))) == mbw : Maybe<&2, List<&2, Word(8n)>>}}
+      +ebv = {(%Equal.sym(Bk.Term, Sp.Term.of(v), By.nf(u2), nt) : {Pg.Program.unbytes(_) == mbw : Maybe<&2, List<&2, Word(8n)>>}; halt_same(es, typed, live, st, mn, i, u2, o, pu2, h2)) : {Sp.Val.bytes(v) == mbw : Maybe<&2, List<&2, Word(8n)>>}}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(v)), mbw, ew) : {Nu.Val.turn.of(_, W.Val.all(v)) == Turn.whole(Nu.Val.turn(v)) : Nu.Turn}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(v), mbw, ebv) : {Nu.Turn.halt{o} == Turn.whole(Nu.Val.turn.of(_, v)) : Nu.Turn}
       {==}
     case None{}:
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(v)), None{}, ew) : {Nu.Val.turn.of(_, W.Val.all(v)) == Turn.whole(Nu.Val.turn(v)) : Nu.Turn}
-      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(v), None{}, bytes_none(v, ew)) : {Nu.Val.ask(W.Val.all(v)) == Turn.whole(Nu.Val.turn.of(_, v)) : Nu.Turn}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(W.Val.all(v)), mbw, ew) : {Nu.Val.turn.of(_, W.Val.all(v)) == Turn.whole(Nu.Val.turn(v)) : Nu.Turn}
+      %Equal.sym(Maybe<&2, List<&2, Word(8n)>>, Sp.Val.bytes(v), mbw, bytes_none(v, ew)) : {Nu.Val.ask(W.Val.all(v)) == Turn.whole(Nu.Val.turn.of(_, v)) : Nu.Turn}
       ask_same(v, es, typed, live, mn, i, u2, pu2, nt)
 
 def ask.typed(+es: List<&2, Bk.Def>, +typed: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>,

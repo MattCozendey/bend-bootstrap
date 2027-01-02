@@ -26,7 +26,7 @@ def A.term(a: A) -> Bk.Term:
 def terms(as: List<&2, A>) -> List<&2, Bk.Term>:
   match as:
     case Nil{}:
-      Nil{}
+      as
     case Con{a, rest}:
       Con{A.term(a), terms(rest)}
 
@@ -43,7 +43,7 @@ def A.of(q: Bk.Quan, x: Bk.Term) -> A:
 def flat(xs: List<&2, El.Arg>) -> List<&2, A>:
   match xs:
     case Nil{}:
-      Nil{}
+      xs
     case Con{El.Arg{q, x}, rest}:
       Con{A.of(q, x), flat(rest)}
 
@@ -100,7 +100,7 @@ def app(node: Bool, live: Bool, a: Maybe<&2, Bk.Term>, r: @+x: Bk.Term -> Maybe<
     case True{} True{} Some{x}:
       r(x)
     case True{} True{} None{}:
-      None{}
+      a
     case True{} False{} _:
       None{}
     case False{} _ _:
@@ -113,9 +113,9 @@ def walk(+t: Bk.Term, +e: List<&2, A>, +xs: List<&2, A>) -> Maybe<Maybe<Bk.Term>
     case Bk.Term.Prj{h} Con{A.l{Bk.Term.Tup{Bk.Quan.Q1{}, a, b}}, rest}:
       walk(h, e, Con{A.l{a}, Con{A.l{b}, rest}})
     case Bk.Term.Mat{k, h, m} Con{A.l{Bk.Term.Lab{j}}, rest}:
-      El.Eval.walk.pick(Sd.Name.is_eq(j, k), walk(h, e, rest), walk(m, e, Con{A.l{Bk.Term.Lab{j}}, rest}))
+      El.Eval.walk.pick(Sd.Name.is_eq(j, k), walk(h, e, rest), walk(m, e, xs))
     case Bk.Term.App{q, f, Bk.Term.Var{v}} ys:
-      app(El.Term.takes(El.Term.head(f)), El.Quan.live(q), at(e, v), x => walk(f, e, Con{A.l{x}, ys}), leaf(False{}, ys, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, terms(e), 0n)))
+      app(El.Term.takes(El.Term.head(f)), El.Quan.live(q), at(e, v), x => walk(f, e, Con{A.l{x}, ys}), leaf(False{}, ys, El.Term.subst(t, terms(e), 0n)))
     case u ys:
       leaf(El.Term.takes(u), ys, El.Term.subst(u, terms(e), 0n))
 
@@ -125,17 +125,17 @@ def walk(+t: Bk.Term, +e: List<&2, A>, +xs: List<&2, A>) -> Maybe<Maybe<Bk.Term>
 def at.ok(e: List<&2, A>, i: Nat, +x: Bk.Term, +he: Oks(e), +h: {at(e, i) == Some{x} : Maybe<&2, Bk.Term>}) -> K.P2({El.Env.sub(terms(e), i) == x : Bk.Term}, C.Pl(x)):
   match e i:
     case Nil{} +j:
-      K.ns2(Bk.Term, x, K.P2({El.Env.sub(terms(Nil{}), j) == x : Bk.Term}, C.Pl(x)), h)
-    case Con{A.d{+y}, +rest} 0n:
+      K.ns2(Bk.Term, x, K.P2({El.Env.sub(terms(e), j) == x : Bk.Term}, C.Pl(x)), h)
+    case Con{A.d{+y}, _} 0n:
       K.ns2(Bk.Term, x, K.P2({y == x : Bk.Term}, C.Pl(x)), h)
-    case Con{A.l{+y}, +rest} 0n:
+    case Con{A.l{+y}, _} 0n:
       (hy, _) = he
       %K.inj2(Bk.Term, y, x, h) : K.P2({y == _ : Bk.Term}, C.Pl(_))
       ({==}, hy)
-    case Con{A.d{+y}, +rest} 1n++p:
+    case Con{A.d{_}, +rest} 1n++p:
       (_, hr) = he
       at.ok(rest, p, x, hr, h)
-    case Con{A.l{+y}, +rest} 1n++p:
+    case Con{A.l{_}, +rest} 1n++p:
       (_, hr) = he
       at.ok(rest, p, x, hr, h)
 
@@ -144,7 +144,7 @@ def leaf.ok(ys: List<&2, El.Arg>, -u: Bk.Term, -r: Maybe<Bk.Term>, h: {leaf(Fals
     case Nil{}:
       h
     case Con{El.Arg{+q, +x}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {Some{Some{El.Term.spine(Con{El.Arg{q, x}, rest}, u)}} == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Maybe<Bk.Term>, r, {Some{Some{El.Term.spine(ys, u)}} == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
 
 # a node of the tree that is applied to a variable
 def app.at(+ys: List<&2, El.Arg>, +e: List<&2, A>, +q: Bk.Quan, +f: Bk.Term, +v: Nat, -r: Maybe<Bk.Term>, +he: Oks(e), hl: C.Live(q), m: Maybe<&2, Bk.Term>, +hm: {at(e, v) == m : Maybe<&2, Bk.Term>},
@@ -190,18 +190,18 @@ def mat.ok(b: Bool, -w1: Maybe<Maybe<Bk.Term>>, -w2: Maybe<Maybe<Bk.Term>>, -u1:
 def walk.ok(t: Bk.Term, +e: List<&2, A>, +ys: List<&2, El.Arg>, -r: Maybe<Bk.Term>, +he: Oks(e), +hy: Oks(flat(ys)), +h: {walk(t, e, flat(ys)) == Some{r} : Maybe<Maybe<Bk.Term>>}) ->
   {El.Eval.walk(t, terms(e), ys) == Some{r} : Maybe<Maybe<Bk.Term>>}:
   match t ys:
-    case Bk.Term.Lam{Bk.Quan.Q0{}, +f} Nil{}:
+    case Bk.Term.Lam{Bk.Quan.Q0{}, _} Nil{}:
       h
     case Bk.Term.Lam{Bk.Quan.Q0{}, +f} Con{El.Arg{Bk.Quan.Q0{}, +x}, +rest}:
       (hx, hr) = hy
       walk.ok(f, Con{A.d{x}, e}, rest, r, (hx, he), hr, h)
-    case Bk.Term.Lam{Bk.Quan.Q0{}, +f} Con{El.Arg{Bk.Quan.Q1{}, +x}, +rest}:
+    case Bk.Term.Lam{Bk.Quan.Q0{}, _} Con{El.Arg{Bk.Quan.Q1{}, _}, _}:
       h
-    case Bk.Term.Lam{Bk.Quan.Q0{}, +f} Con{El.Arg{Bk.Quan.Q2{}, +x}, +rest}:
+    case Bk.Term.Lam{Bk.Quan.Q0{}, _} Con{El.Arg{Bk.Quan.Q2{}, _}, _}:
       h
-    case Bk.Term.Lam{Bk.Quan.Q1{}, +f} Nil{}:
+    case Bk.Term.Lam{Bk.Quan.Q1{}, _} Nil{}:
       h
-    case Bk.Term.Lam{Bk.Quan.Q1{}, +f} Con{El.Arg{Bk.Quan.Q0{}, +x}, +rest}:
+    case Bk.Term.Lam{Bk.Quan.Q1{}, _} Con{El.Arg{Bk.Quan.Q0{}, _}, _}:
       h
     case Bk.Term.Lam{Bk.Quan.Q1{}, +f} Con{El.Arg{Bk.Quan.Q1{}, +x}, +rest}:
       (hx, hr) = hy
@@ -209,9 +209,9 @@ def walk.ok(t: Bk.Term, +e: List<&2, A>, +ys: List<&2, El.Arg>, -r: Maybe<Bk.Ter
     case Bk.Term.Lam{Bk.Quan.Q1{}, +f} Con{El.Arg{Bk.Quan.Q2{}, +x}, +rest}:
       (hx, hr) = hy
       walk.ok(f, Con{A.l{x}, e}, rest, r, (hx, he), hr, h)
-    case Bk.Term.Lam{Bk.Quan.Q2{}, +f} Nil{}:
+    case Bk.Term.Lam{Bk.Quan.Q2{}, _} Nil{}:
       h
-    case Bk.Term.Lam{Bk.Quan.Q2{}, +f} Con{El.Arg{Bk.Quan.Q0{}, +x}, +rest}:
+    case Bk.Term.Lam{Bk.Quan.Q2{}, _} Con{El.Arg{Bk.Quan.Q0{}, _}, _}:
       h
     case Bk.Term.Lam{Bk.Quan.Q2{}, +f} Con{El.Arg{Bk.Quan.Q1{}, +x}, +rest}:
       (hx, hr) = hy
@@ -221,185 +221,185 @@ def walk.ok(t: Bk.Term, +e: List<&2, A>, +ys: List<&2, El.Arg>, -r: Maybe<Bk.Ter
       (hx, hr) = hy
       %Equal.sym(Bool, El.Term.is_data(x), True{}, C.pl.data(x, hx)) : {El.Eval.walk.if(_, El.Eval.walk(f, Con{x, terms(e)}, rest)) == Some{r} : Maybe<Maybe<Bk.Term>>}
       walk.ok(f, Con{A.l{x}, e}, rest, r, (hx, he), hr, h)
-    case Bk.Term.Prj{+f} Nil{}:
+    case Bk.Term.Prj{_} Nil{}:
       h
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q0{}, +x}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(Bk.Term.Prj{f}, terms(e), Con{El.Arg{Bk.Quan.Q0{}, x}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Var{+x0}}, +rest}:
+      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(t, terms(e), Con{El.Arg{Bk.Quan.Q0{}, x}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Var{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ref{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ref{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ann{+x0, +x1}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ann{_, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Let{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Let{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Typ{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Typ{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Min{+x0, +x1}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Min{_, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.All{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.All{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lam{+x0, +x1}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lam{_, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.App{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.App{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Sig{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Sig{_, _, _}}, _}:
       h
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(Bk.Term.Prj{f}, terms(e), Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(t, terms(e), ys) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}}, +rest}:
       (hx, hr) = hy
       +hx2 = {hx : C.Pl(Bk.Term.Tup{Bk.Quan.Q1{}, a, b})}
       walk.ok(f, e, Con{El.Arg{Bk.Quan.Q1{}, a}, Con{El.Arg{Bk.Quan.Q1{}, b}, rest}}, r, he, (K.and.l(C.plain(a), C.plain(b), hx2), (K.and.r(C.plain(a), C.plain(b), hx2), hr)), h)
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(Bk.Term.Prj{f}, terms(e), Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Prj{+x0}}, +rest}:
+      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(t, terms(e), ys) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Prj{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Enu{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Enu{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lab{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lab{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Mat{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Mat{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Efq{}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Efq{}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Eql{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Eql{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rfl{}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rfl{}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rwt{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rwt{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Var{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Var{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ref{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ref{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ann{+x0, +x1}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ann{_, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Let{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Let{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Typ{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Typ{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Min{+x0, +x1}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Min{_, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.All{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.All{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lam{+x0, +x1}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lam{_, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.App{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.App{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Sig{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Sig{_, _, _}}, _}:
       h
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{Bk.Quan.Q0{}, +a, +b}}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(Bk.Term.Prj{f}, terms(e), Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{Bk.Quan.Q0{}, a, b}}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(t, terms(e), ys) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}}, +rest}:
       (hx, hr) = hy
       +hx2 = {hx : C.Pl(Bk.Term.Tup{Bk.Quan.Q1{}, a, b})}
       walk.ok(f, e, Con{El.Arg{Bk.Quan.Q2{}, a}, Con{El.Arg{Bk.Quan.Q2{}, b}, rest}}, r, he, (K.and.l(C.plain(a), C.plain(b), hx2), (K.and.r(C.plain(a), C.plain(b), hx2), hr)), h)
     case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{Bk.Quan.Q2{}, +a, +b}}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(Bk.Term.Prj{f}, terms(e), Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{Bk.Quan.Q2{}, a, b}}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Prj{+x0}}, +rest}:
+      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(t, terms(e), ys) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Prj{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Enu{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Enu{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lab{+x0}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lab{_}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Mat{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Mat{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Efq{}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Efq{}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Eql{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Eql{_, _, _}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rfl{}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rfl{}}, _}:
       h
-    case Bk.Term.Prj{+f} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rwt{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Prj{_} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rwt{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Nil{}:
+    case Bk.Term.Mat{_, _, _} Nil{}:
       h
     case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q0{}, +x}, +rest}:
-      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(Bk.Term.Mat{k, f, g}, terms(e), Con{El.Arg{Bk.Quan.Q0{}, x}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Var{+x0}}, +rest}:
+      K.ns(Maybe<Bk.Term>, r, {El.Eval.walk(t, terms(e), Con{El.Arg{Bk.Quan.Q0{}, x}, rest}) == Some{r} : Maybe<Maybe<Bk.Term>>}, h)
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Var{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ref{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ref{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ann{+x0, +x1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Ann{_, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Let{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Let{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Typ{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Typ{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Min{+x0, +x1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Min{_, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.All{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.All{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lam{+x0, +x1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lam{_, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.App{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.App{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Sig{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Sig{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Tup{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Prj{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Prj{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Enu{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Enu{_}}, _}:
       h
     case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lab{+x0}}, +rest}:
       (hx, +hr) = hy
-      mat.ok(Sd.Name.is_eq(x0, k), walk(f, e, flat(rest)), walk(g, e, Con{A.l{Bk.Term.Lab{x0}}, flat(rest)}), El.Eval.walk(f, terms(e), rest), El.Eval.walk(g, terms(e), Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lab{x0}}, rest}), r, h,
-        h1 => walk.ok(f, e, rest, r, he, hr, h1), h2 => walk.ok(g, e, Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Lab{x0}}, rest}, r, he, (hx, hr), h2))
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Mat{+x0, +x1, +x2}}, +rest}:
+      mat.ok(Sd.Name.is_eq(x0, k), walk(f, e, flat(rest)), walk(g, e, Con{A.l{Bk.Term.Lab{x0}}, flat(rest)}), El.Eval.walk(f, terms(e), rest), El.Eval.walk(g, terms(e), ys), r, h,
+        h1 => walk.ok(f, e, rest, r, he, hr, h1), h2 => walk.ok(g, e, ys, r, he, (hx, hr), h2))
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Mat{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Efq{}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Efq{}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Eql{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Eql{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rfl{}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rfl{}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rwt{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q1{}, Bk.Term.Rwt{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Var{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Var{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ref{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ref{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ann{+x0, +x1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Ann{_, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Let{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Let{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Typ{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Typ{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Min{+x0, +x1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Min{_, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.All{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.All{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lam{+x0, +x1}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lam{_, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.App{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.App{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Sig{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Sig{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Tup{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Prj{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Prj{_}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Enu{+x0}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Enu{_}}, _}:
       h
     case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lab{+x0}}, +rest}:
       (hx, +hr) = hy
-      mat.ok(Sd.Name.is_eq(x0, k), walk(f, e, flat(rest)), walk(g, e, Con{A.l{Bk.Term.Lab{x0}}, flat(rest)}), El.Eval.walk(f, terms(e), rest), El.Eval.walk(g, terms(e), Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lab{x0}}, rest}), r, h,
-        h1 => walk.ok(f, e, rest, r, he, hr, h1), h2 => walk.ok(g, e, Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Lab{x0}}, rest}, r, he, (hx, hr), h2))
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Mat{+x0, +x1, +x2}}, +rest}:
+      mat.ok(Sd.Name.is_eq(x0, k), walk(f, e, flat(rest)), walk(g, e, Con{A.l{Bk.Term.Lab{x0}}, flat(rest)}), El.Eval.walk(f, terms(e), rest), El.Eval.walk(g, terms(e), ys), r, h,
+        h1 => walk.ok(f, e, rest, r, he, hr, h1), h2 => walk.ok(g, e, ys, r, he, (hx, hr), h2))
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Mat{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Efq{}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Efq{}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Eql{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Eql{_, _, _}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rfl{}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rfl{}}, _}:
       h
-    case Bk.Term.Mat{+k, +f, +g} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rwt{+x0, +x1, +x2}}, +rest}:
+    case Bk.Term.Mat{_, _, _} Con{El.Arg{Bk.Quan.Q2{}, Bk.Term.Rwt{_, _, _}}, _}:
       h
     case Bk.Term.Efq{} Nil{}:
       h
-    case Bk.Term.Efq{} Con{El.Arg{+q, +x}, +rest}:
+    case Bk.Term.Efq{} Con{El.Arg{_, _}, _}:
       h
     case Bk.Term.App{Bk.Quan.Q0{}, +f, Bk.Term.Var{+v}} +zs:
       app.ok(El.Term.takes(El.Term.head(f)), zs, e, Bk.Quan.Q0{}, f, v, r, he, h, x => px => hl => h1 => K.ff({El.Eval.walk(f, terms(e), Con{El.Arg{Bk.Quan.Q0{}, x}, zs}) == Some{r} : Maybe<Maybe<Bk.Term>>}, hl))
@@ -408,66 +408,66 @@ def walk.ok(t: Bk.Term, +e: List<&2, A>, +ys: List<&2, El.Arg>, -r: Maybe<Bk.Ter
     case Bk.Term.App{Bk.Quan.Q2{}, +f, Bk.Term.Var{+v}} +zs:
       app.ok(El.Term.takes(El.Term.head(f)), zs, e, Bk.Quan.Q2{}, f, v, r, he, h, x => px => hl => h1 => walk.ok(f, e, Con{El.Arg{Bk.Quan.Q2{}, x}, zs}, r, he, (px, hy), h1))
     case Bk.Term.App{+q, +f, Bk.Term.Ref{+x0}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Ref{x0}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Ann{+x0, +x1}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Ann{x0, x1}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Let{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Let{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Typ{+x0}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Typ{x0}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Min{+x0, +x1}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Min{x0, x1}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.All{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.All{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Lam{+x0, +x1}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Lam{x0, x1}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.App{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.App{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Sig{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Sig{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Tup{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Tup{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Prj{+x0}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Prj{x0}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Enu{+x0}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Enu{x0}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Lab{+x0}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Lab{x0}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Mat{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Mat{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Efq{}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Efq{}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Eql{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Eql{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Rfl{}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Rfl{}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.App{+q, +f, Bk.Term.Rwt{+x0, +x1, +x2}} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.App{q, f, Bk.Term.Rwt{x0, x1, x2}}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Var{+x0} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Var{x0}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Ref{+x0} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Ref{x0}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Ann{+x0, +x1} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Ann{x0, x1}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Let{+x0, +x1, +x2} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Let{x0, x1, x2}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Typ{+x0} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Typ{x0}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Min{+x0, +x1} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Min{x0, x1}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.All{+x0, +x1, +x2} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.All{x0, x1, x2}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Sig{+x0, +x1, +x2} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Sig{x0, x1, x2}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Tup{+x0, +x1, +x2} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Tup{x0, x1, x2}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Enu{+x0} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Enu{x0}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Lab{+x0} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Lab{x0}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Eql{+x0, +x1, +x2} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Eql{x0, x1, x2}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Rfl{} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Rfl{}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)
     case Bk.Term.Rwt{+x0, +x1, +x2} +zs:
-      leaf.ok(zs, El.Term.subst(Bk.Term.Rwt{x0, x1, x2}, terms(e), 0n), r, h)
+      leaf.ok(zs, El.Term.subst(t, terms(e), 0n), r, h)

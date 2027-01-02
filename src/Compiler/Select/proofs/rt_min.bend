@@ -88,7 +88,7 @@ def with.run(qs: List<&2, Bk.Quan>, +n: Nat, +p: Bk.Quan, +b: Fl.Val, +v: Nt.Wd,
     case Con{+q, +rest} Tuple{t, more}:
       +hit = Sv.Is.lab(b, El.Quan.name(q))
       +yes = Rt.Ret(Nt.Wd.lab{El.Quan.name(El.Quan.min(p, q))})
-      Equal.trans(Nt.Res, Nt.Ins.run(n, Rt.Min.with(p, Con{q, rest}), [v, w], Ss.Here.state(h), fs), Nt.Ins.run(n, Sr.Pick(hit, yes, Rt.Min.with(p, rest)), [v, w], Ss.Here.state(h), fs), Nt.Res.ret{Meet.word(Some{p}, Find(b, Con{q, rest})), Ss.Here.state(h)},
+      Equal.trans(Nt.Res, Nt.Ins.run(n, Rt.Min.with(p, qs), [v, w], Ss.Here.state(h), fs), Nt.Ins.run(n, Sr.Pick(hit, yes, Rt.Min.with(p, rest)), [v, w], Ss.Here.state(h), fs), Nt.Res.ret{Meet.word(Some{p}, Find(b, qs)), Ss.Here.state(h)},
         Sr.run.if(n, hit, Nt.Test.lab{El.Quan.name(q)}, Rt.L(1n), Sl.Exp.any(), yes, Rt.Min.with(p, rest), [v, w], Ss.Here.state(h), fs, Rk.test.one(h, Nt.Test.lab{El.Quan.name(q)}, Rt.L(1n), [v, w], w, hit, Rk.exp.loc(h, 1n, [v, w], w, {==}), t)),
         with.if(hit, n, p, q, rest, Find(b, rest), [v, w], h, fs, with.run(rest, n, p, b, v, w, h, fs, more)))
 
@@ -108,7 +108,7 @@ def of.run(ps: List<&2, Bk.Quan>, +n: Nat, +a: Fl.Val, +b: Fl.Val, +v: Nt.Wd, +w
       ret.imm(n, Nt.Wd.none{}, [v, w], h, fs)
     case Con{+p, +rest} Tuple{t, more}:
       +hit = Sv.Is.lab(a, El.Quan.name(p))
-      Equal.trans(Nt.Res, Nt.Ins.run(n, Rt.Min.of(Con{p, rest}), [v, w], Ss.Here.state(h), fs), Nt.Ins.run(n, Sr.Pick(hit, Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest)), [v, w], Ss.Here.state(h), fs), Nt.Res.ret{Meet.word(Find(a, Con{p, rest}), Find(b, Rt.Quans())), Ss.Here.state(h)},
+      Equal.trans(Nt.Res, Nt.Ins.run(n, Rt.Min.of(ps), [v, w], Ss.Here.state(h), fs), Nt.Ins.run(n, Sr.Pick(hit, Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest)), [v, w], Ss.Here.state(h), fs), Nt.Res.ret{Meet.word(Find(a, ps), Find(b, Rt.Quans())), Ss.Here.state(h)},
         Sr.run.if(n, hit, Nt.Test.lab{El.Quan.name(p)}, Rt.L(0n), Sl.Exp.any(), Rt.Min.with(p, Rt.Quans()), Rt.Min.of(rest), [v, w], Ss.Here.state(h), fs, Rk.test.one(h, Nt.Test.lab{El.Quan.name(p)}, Rt.L(0n), [v, w], v, hit, Rk.exp.loc(h, 0n, [v, w], v, {==}), t)),
         of.if(hit, n, p, rest, Find(a, rest), Find(b, Rt.Quans()), [v, w], h, fs, with.run(Rt.Quans(), n, p, b, v, w, h, fs, tb), of.run(rest, n, a, b, v, w, h, fs, more, tb)))
 

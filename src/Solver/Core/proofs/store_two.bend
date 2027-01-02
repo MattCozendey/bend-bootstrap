@@ -616,7 +616,7 @@ def older_zero(-c: St.Ctx, kn: Mk.Knows<St.Ctx.checks(c)>) -> St.Older(c, 0):
 def new_no(q: Bool, -r: Bool, h: {Bool.not(q) == True{} : Bool}, g: {Bool.or(q, r) == True{} : Bool}) -> {r == True{} : Bool}:
   match q:
     case True{}:
-      Ar.no({r == True{} : Bool}, h)
+      Ar.no({r == q : Bool}, h)
     case False{}:
       g
 
@@ -654,9 +654,9 @@ def built(
   nl: {U32.to_nat(l) == Mg.Term.loose(X) : Nat}, bl: Old(U32.or(a, U32.or(b, c3)), X), mi: B.MaskIs<B.Mask.of(q, l, ku), q, l, ku>, w1: Rw.Raw<c, w, m, r, B.Mask.of(q, l, ku), ku, l, a, b, c3>
 ) -> Built<c, w, m, r, q, k, a, b, c3, X>:
   match mi w1:
-    case _ Rw.Raw{w2, m2, t, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}:
+    case _ Rw.Raw{w2, m2, _, e, ok, la, ol, Rw.Gave.dead{+et, el}, _}:
       Built.dead{w2, m2, (%et : {r == (St.st(m2), _) : S.St & U32}; e), ok, la, (%et : St.Older(c, _); ol), el}
-    case B.MaskIs{ek, +em, eq, en} Rw.Raw{w2, m2, +t, e, ok, la, ol, Rw.Gave.yes{nz, in, +km, lm, nw}, _}:
+    case B.MaskIs{ek, +em, eq, en} Rw.Raw{w2, m2, +t, e, ok, la, ol, Rw.Gave.yes{_, in, +km, lm, nw}, _}:
       Built.yes{w2, m2, t, e, ok, la, ol,
         Row{B.Mask.of(q, l, ku), (%Equal.sym(U32, S.Ref.kind(t), ku, km) : {U32.to_nat(_) == k : Nat}; eku), eq, en,
           Mg.Rowed{in, Equal.trans(U32, U32.shrn(B.Mask.of(q, l, ku), 27n), ku, S.Ref.kind(t), ek, Equal.sym(U32, S.Ref.kind(t), ku, km)),
@@ -677,7 +677,7 @@ def build(
 
 def up(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -w2: Mg.Rows, -m2: St.M, a: St.Later<w, m, w2, m2>, -t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> St.Is(c, w2, t, T):
   match a:
-    case St.Later{x, dd, em, eo, ed}:
+    case St.Later{x, _, _, _, _}:
       Mg.Is.up(St.Ctx.N(c), w, w2, x, t, T, p)
 
 def not7(-k: Nat, -j: Nat, f: {Mg.Form(k) == j : Nat}, e: {Nat.is_eq(j, 7n) == False{} : Bool}) -> {Nat.is_eq(Mg.Form(k), 7n) == False{} : Bool}:
@@ -790,7 +790,7 @@ type Names<-N: Mg.Names> is Data:
 
 def names(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> Names<St.Ctx.N(c)>:
   match ok:
-    case St.Ok{St.NamesOk{k0, more, eq, df, so}, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, ml, wk}:
+    case St.Ok{St.NamesOk{k0, more, eq, _, _}, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
       Names{Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, Equal.sym(Mg.Names, St.Ctx.N(c), Con{k0, List.append(&2, Mg.Name, KT.Kt.names(), more)}, eq)}
 
 # a term of these names

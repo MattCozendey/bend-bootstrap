@@ -153,11 +153,11 @@ def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.In
   {Pl.Weight.is_few(Sides(ns, nt, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v)), n) == True{} : Bool}:
   match takes a:
     case True{} Some{1n+(+m)}:
-      fun(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
+      fun(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(takes, v), n, M.args(takes, v), hn)
     case True{} Some{0n}:
-      fun(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
+      fun(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v), n, M.args(takes, v), hn)
     case True{} None{}:
-      fun(1n, sg, ns, nt, k, v, Fc.Def.args(True{}, v), n, M.args(True{}, v), hn)
+      fun(1n, sg, ns, nt, k, v, Fc.Def.args(takes, v), n, M.args(takes, v), hn)
     case False{} _:
       run(sg, ns, nt, k, v, n, hn)
 
@@ -174,7 +174,7 @@ def funs.few(+a: C.Bks(), +b: C.Bks(), +c: C.Bks(), +n: Nat, +ea: Pe.Same(a), +e
 def prs.few(sg, ns, d):
   match d:
     case Bk.Def{+k, +T1, +v, +o}:
-      +d0 = {Bk.Def{k, T1, v, o} : Bk.Def}
+      +d0 = {d : Bk.Def}
       funs.few(Pl.Plain.blocks(Nt.Side.call{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.value{}, sg, ns, d0), Pl.Plain.blocks(Nt.Side.tree{}, sg, ns, d0), Pl.Def.nodes(d0),
         Pe.plain(Nt.Side.call{}, sg, ns, d0), Pe.plain(Nt.Side.value{}, sg, ns, d0), Pe.plain(Nt.Side.tree{}, sg, ns, d0),
         any(Nv.Term.is_fun(v), Nv.Term.arity(v), sg, ns, ns, k, v, Pl.Def.nodes(d0), M.nodes(k, T1, v, o)))

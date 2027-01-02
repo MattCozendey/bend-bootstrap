@@ -117,7 +117,7 @@ def sub_head(-A: Data, -all: List<&2, A>, -x: A, -rest: List<&2, A>, s: Sub<A, a
     case Sub.here{e}:
       %e : Sl.Lists(A, _, x)
       Inl{{==}}
-    case Sub.skip{y, more, e, s}:
+    case Sub.skip{_, more, e, s}:
       %e : Sl.Lists(A, _, x)
       Inr{sub_head(A, more, x, rest, s)}
 

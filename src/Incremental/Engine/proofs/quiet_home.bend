@@ -89,8 +89,8 @@ def le.zero(n: Nat, +m: Nat, e: Yes(Nat.is_le(n, m)), z: {m == 0n : Nat}) -> {n 
 def len.nil(bs: List<&2, Ob.Body>, +v: Nat, +b: Ob.Body, -G: Data, e: {List.get(&2, Ob.Body, bs, v) == Some{b} : Maybe<&2, Ob.Body>}, z: {List.length(&2, Ob.Body, bs) == 0n : Nat}) -> G:
   match bs:
     case Nil{}:
-      K.none.some(Ob.Body, G, b, Equal.trans(Maybe<&2, Ob.Body>, None{}, List.get(&2, Ob.Body, Nil{}, v), Some{b}, Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, Nil{}, v), None{}, E.get.none(Ob.Body, Nil{}, v, K.le.of_zero(v))), e))
-    case Con{+c, +rest}:
+      K.none.some(Ob.Body, G, b, Equal.trans(Maybe<&2, Ob.Body>, None{}, List.get(&2, Ob.Body, bs, v), Some{b}, Equal.sym(Maybe<&2, Ob.Body>, List.get(&2, Ob.Body, bs, v), None{}, E.get.none(Ob.Body, bs, v, K.le.of_zero(v))), e))
+    case Con{_, +rest}:
       K.zero.succ(G, List.length(&2, Ob.Body, rest), Equal.sym(Nat, 1n+List.length(&2, Ob.Body, rest), 0n, z))
 
 # a program without functions has no home with one
@@ -103,7 +103,7 @@ def among.in(hs: Q.Homes(), +h: Nt.Home, e: Yes(Ag.Among(hs, h))) -> Yes(En.Home
     case Nil{}:
       e
     case Con{+i, +rest}:
-      Q.or.case(Cmp.is_eq(Lk.Home.cmp(h, i)), Ag.Among(rest, h), Yes(En.Homes.are_in(Con{i, rest}, h)), e,
+      Q.or.case(Cmp.is_eq(Lk.Home.cmp(h, i)), Ag.Among(rest, h), Yes(En.Homes.are_in(hs, h)), e,
         a => St.or.l(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), a)) : Yes(En.Home.is_eq(_, h)); Q.self.is(h))),
         b => St.or.r(En.Home.is_eq(i, h), En.Homes.are_in(rest, h), among.in(rest, h, b)))
 

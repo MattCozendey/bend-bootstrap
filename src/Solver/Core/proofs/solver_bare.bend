@@ -54,7 +54,7 @@ def want(ws: List<&2, V.Want>, +i: S.Instance, +over: Nm.Trie<Bool>, -world: Lis
     case Nil{}:
       {==}
     case Con{V.Want{+ks, +step}, +rest}:
-      +all : List<&2, V.Want> = Con{V.Want{ks, step}, rest}
+      +all : List<&2, V.Want> = ws
       +n = Nat.max(step, V.Wants.step(rest))
       taken(V.Runs.best(runs, n, V.Job.pick(V.Job.of(V.Wants.names(all), n, i, x, parts, ones), u => V.Wants.plain(all, over), ks, n, i, x, parts, ones), Sl.Instance.open(i)), world, x, parts, ones, fails, g, k)
 
@@ -77,7 +77,7 @@ def of_bare(t: V.Tried, +i: S.Instance, +names: Nm.Trie<Bool>, +over: Nm.Trie<Bo
 
 def shown(-xs: List<&2, V.Shown>, t: V.Tried, u: V.Tried, e: {bare(t) == bare(u) : V.Tried}) -> {bare(V.Tried.shown(xs, t)) == bare(V.Tried.shown(xs, u)) : V.Tried}:
   match t u:
-    case V.Tried{w, x, p, o, f, r, g} V.Tried{w2, x2, p2, o2, f2, r2, g2}:
+    case V.Tried{w, x, p, o, f, r, _} V.Tried{w2, x2, p2, o2, f2, r2, _}:
       Equal.cong(V.Tried, V.Tried, y => bare(V.Tried.shown(xs, y)), V.Tried{w, x, p, o, f, r, Nm.Trie.empty{}}, V.Tried{w2, x2, p2, o2, f2, r2, Nm.Trie.empty{}}, e)
 
 def heard(h: V.Heard, -j: V.Job, -world: List<&2, Bk.Term>, -x: Sh.Shelf, -parts: List<&2, V.Part>, -ones: Nm.Trie<O.One>, -fails: List<&2, V.Failed>, -runs: Runs(), -g: Nm.Trie<V.Glance>, -k: Nm.Trie<V.Glance>) ->
@@ -107,7 +107,7 @@ def few(b: Bool, +ks: Names(), +j: V.Job, +world: List<&2, Bk.Term>, +x: Sh.Shel
   match b:
     case True{}:
       +ds = Q.Shelf.names(x, ks)
-      +o = V.Ones.part(ds, True{}, x, V.Ones.part(ds, False{}, x, ones))
+      +o = V.Ones.part(ds, b, x, V.Ones.part(ds, False{}, x, ones))
       +j2 = V.Job.again(j, V.Tried{world, x, parts, o, fails, runs, k})
       %Equal.sym(V.Job, V.Job.again(j, V.Tried{world, x, parts, o, fails, runs, g}), j2, again(j, world, x, parts, o, fails, runs, g, k)) :
         {bare(V.Tried.ask(_, V.Tried{world, x, parts, o, fails, runs, g})) == bare(V.Tried.ask(j2, V.Tried{world, x, parts, o, fails, runs, k})) : V.Tried}
@@ -119,7 +119,7 @@ def run_bare(j: V.Job, t: V.Tried) -> {bare(V.Tried.run(j, t)) == bare(V.Tried.r
   match j t:
     case V.Job{+asked, +p, +old, +step, +choices, +fit} V.Tried{+world, +x, +parts, +ones, +fails, +runs, +glances}:
       +ks = V.Names.out(V.Part.ks(p), V.Part.s(old))
-      few(V.Names.few(ks, step, V.Part.ks(p)), ks, V.Job{asked, p, old, step, choices, fit}, world, x, parts, ones, fails, runs, glances, Nm.Trie.empty{})
+      few(V.Names.few(ks, step, V.Part.ks(p)), ks, j, world, x, parts, ones, fails, runs, glances, Nm.Trie.empty{})
 
 # The work
 # --------
@@ -218,7 +218,7 @@ def ran_same(stays: Bool, +j: V.Job, +t: V.Tried, +u: V.Tried, st: V.Stay, +m: N
     case True{} V.Stay.kept{c, +at}:
       held_same(V.Names.held(V.Job.asked(j), at), j, t, u, c, at, m, i, names, over, qs, again, e, ih)
     case True{} V.Stay.none{}:
-      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Work.of(V.Tried.run(j, u), i, names, over, qs, again), V.Stay.none{}, of_same(V.Tried.run(j, t), V.Tried.run(j, u), i, names, over, qs, again, via(z => V.Tried.run(j, z), t, u, e, run_bare(j, t), run_bare(j, u))))
+      ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Work.of(V.Tried.run(j, u), i, names, over, qs, again), st, of_same(V.Tried.run(j, t), V.Tried.run(j, u), i, names, over, qs, again, via(z => V.Tried.run(j, z), t, u, e, run_bare(j, t), run_bare(j, u))))
     case False{} st:
       ih(V.Work.of(V.Tried.run(j, t), i, names, over, qs, again), V.Work.of(V.Tried.run(j, u), i, names, over, qs, again), st, of_same(V.Tried.run(j, t), V.Tried.run(j, u), i, names, over, qs, again, via(z => V.Tried.run(j, z), t, u, e, run_bare(j, t), run_bare(j, u))))
 

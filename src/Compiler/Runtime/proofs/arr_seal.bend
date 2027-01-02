@@ -83,9 +83,9 @@ def size.exp(+er: Maybe<&2, Nt.Wd>, +en: Maybe<&2, Nt.Wd>, +r: Nat, +n: Nat, +hr
 def move.exp(t: A.Sh, +b0: Nat, +o: Bool, +b: Nat, h: {Nt.Nat.fits8(b) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.move{}, A.Sh.word(t, b0, o), Nt.Wd.adr{b}) == Some{A.Sh.word(t, b, o)} : Maybe<&2, Nt.Wd>}:
   match t o:
     case A.Sh{+k, +r, +d} True{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, True{}}, Nt.Nat.fits8(b), h)
+      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, o}, Nt.Nat.fits8(b), h)
     case A.Sh{+k, +r, +d} False{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}, Nt.Nat.fits8(b), h)
+      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, o}, Nt.Nat.fits8(b), h)
 
 def sh.size(t: A.Sh, +b: Nat, +o: Bool, h: {Nt.Nat.fits(A.Sh.r(t)) == True{} : Bool}) -> {Nt.Op.run(Nt.Op.size{}, Nt.Wd.none{}, A.Sh.word(t, b, o)) == Some{Nt.Wd.num{A.Sh.r(t)}} : Maybe<&2, Nt.Wd>}:
   match t o:
@@ -100,7 +100,7 @@ def share.exp(t: A.Sh, +b: Nat, +o: Bool, +y: Nt.Wd, h: {Nt.Nat.fits8(b) == True
     case A.Sh{+k, +r, +d} True{}:
       O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}, Nt.Nat.fits8(b), h)
     case A.Sh{+k, +r, +d} False{}:
-      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, False{}}, Nt.Nat.fits8(b), h)
+      O.fit.yes(Nt.Wd.ptr{Nt.Cell.ctor{k, r}, d, b, o}, Nt.Nat.fits8(b), h)
 
 def Seal.f1(+f: Nt.Wd, +b: Nat) -> Nt.Wd:
   Ao.Wrote(f, b, Nt.Wd.num{2n+b})
@@ -122,8 +122,8 @@ def seal.goes(s: Nt.State, u: Nt.State, +q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +
   take: {Ak.Take.run(q, b, Size(t, Nt.Flat.size(k)), Seal.s3(s, f, t, Nt.Flat.size(k), b), fs) == Nt.Res.ret{Nt.Wd.num{0n}, u} : Nt.Res}) -> {Seal.run(1n+q, b, Nt.Flat.size(k), t, b0, o, s, fs) == Nt.Res.ret{Nt.Wd.arr{2n+b, 0n, k, True{}}, u} : Nt.Res}:
   match s u:
     case Nt.State{+m, +gs, +pages, +max, +oks} Nt.State{+m1, +gs1, +pages1, +max1, +oks1}:
-      +s0 = {Nt.State{m, gs, pages, max, oks} : Nt.State}
-      +u0 = {Nt.State{m1, gs1, pages1, max1, oks1} : Nt.State}
+      +s0 = {s : Nt.State}
+      +u0 = {u : Nt.State}
       +n = Nt.Flat.size(k)
       +r = A.Sh.r(t)
       +end = A.Flat.end(f)

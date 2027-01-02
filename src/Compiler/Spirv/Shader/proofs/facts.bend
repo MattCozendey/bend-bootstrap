@@ -165,7 +165,7 @@ def New(+r: U32, n0: U32, ks: List<&2, U32>) -> Bool:
 def not.of(b: Bool, h: Yes(Bool.not(b))) -> {b == False{} : Bool}:
   match b:
     case True{}:
-      T.clash({True{} == False{} : Bool}, Equal.sym(Bool, False{}, True{}, h))
+      T.clash({b == False{} : Bool}, Equal.sym(Bool, False{}, b, h))
     case False{}:
       {==}
 
@@ -174,7 +174,7 @@ def apart.of(b: Bool, +x: U32, +r: U32, +n0: U32, e: {U32.is_eq(x, r) == b : Boo
     case False{}:
       {==}
     case True{}:
-      T.clash({True{} == False{} : Bool}, Equal.trans(Bool, True{}, U32.is_lt(x, n0), False{}, Equal.sym(Bool, U32.is_lt(x, n0), True{}, h),
+      T.clash({b == False{} : Bool}, Equal.trans(Bool, b, U32.is_lt(x, n0), False{}, Equal.sym(Bool, U32.is_lt(x, n0), b, h),
         (%Equal.sym(U32, x, r, U.u32.eq(x, r, e)) : {U32.is_lt(_, n0) == False{} : Bool}; g)))
 
 def apart(+x: U32, +r: U32, +n0: U32, h: Yes(U32.is_lt(x, n0)), g: {U32.is_lt(r, n0) == False{} : Bool}) -> {U32.is_eq(x, r) == False{} : Bool}:
@@ -230,9 +230,9 @@ def temps.keep(ks: List<&2, U32>, xs: List<&2, Sx.Val>, +f: Fix, +vals: Vals(), 
       (keep(f, vals, r, v, k, x, a, not.of(U32.is_eq(k, r), Al.and.l(Bool.not(U32.is_eq(k, r)), Fresh(r, rest), g))),
         temps.keep(rest, more, f, vals, r, v, b, Al.and.r(Bool.not(U32.is_eq(k, r)), Fresh(r, rest), g)))
     case Nil{} Con{_, _} e:
-      Empty.absurd(Temps(Nil{}, Con{Sx.Val.undef{}, Nil{}}, f, Tr.Tree.set(Sx.Val, vals, r, v)), e)
+      Empty.absurd(Temps(ks, Con{Sx.Val.undef{}, ks}, f, Tr.Tree.set(Sx.Val, vals, r, v)), e)
     case Con{_, _} Nil{} e:
-      Empty.absurd(Temps(Con{0, Nil{}}, Nil{}, f, Tr.Tree.set(Sx.Val, vals, r, v)), e)
+      Empty.absurd(Temps(Con{0, xs}, xs, f, Tr.Tree.set(Sx.Val, vals, r, v)), e)
 
 def has.new(+f: Fix, +vals: Vals(), +r: U32, +v: Sx.Val) -> Has(f, Tr.Tree.set(Sx.Val, vals, r, v), r, v):
   %Equal.sym(Maybe<&2, Sx.Val>, Tr.Tree.get(Sx.Val, Tr.Tree.set(Sx.Val, vals, r, v), r), Some{v}, T.set(Sx.Val, r, v, vals)) :

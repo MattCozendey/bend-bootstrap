@@ -38,7 +38,7 @@ def get_if(b: Bool, -d: Bk.Def, -r: Ds(), -n: Nat, -x: Maybe<&2, Bk.Def>, e: {Li
 def get_rank(ds: Ds(), i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks) == True{} : Bool}) -> {List.get(&2, Bk.Def, D.Defs.keep(ds, ks), Pb.rank(ds, i, ks)) == List.get(&2, Bk.Def, ds, i) : Maybe<&2, Bk.Def>}:
   match ds i:
     case Nil{} +i:
-      K.ff({List.get(&2, Bk.Def, D.Defs.keep(Nil{}, ks), Pb.rank(Nil{}, i, ks)) == List.get(&2, Bk.Def, Nil{}, i) : Maybe<&2, Bk.Def>}, ek)
+      K.ff({List.get(&2, Bk.Def, D.Defs.keep(ds, ks), Pb.rank(ds, i, ks)) == List.get(&2, Bk.Def, ds, i) : Maybe<&2, Bk.Def>}, ek)
     case Con{Bk.Def{+n, +T, +v, +o}, +rest} 0n:
       %Equal.sym(Bool, Th.Names.has(ks, n), True{}, ek) : {List.get(&2, Bk.Def, D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), 0n) == Some{Bk.Def{n, T, v, o}} : Maybe<&2, Bk.Def>}
       {==}
@@ -49,7 +49,7 @@ def get_rank(ds: Ds(), i: Nat, +ks: List<&2, Pb.Name()>, +ek: {Pb.kept(ds, i, ks
 def kept_has(ds: Ds(), i: Nat, +ks: List<&2, Pb.Name()>, ek: {Pb.kept(ds, i, ks) == True{} : Bool}) -> {Th.Names.has(ks, He.Name.at(List.get(&2, Bk.Def, ds, i))) == True{} : Bool}:
   match ds i:
     case Nil{} +i:
-      K.ff({Th.Names.has(ks, He.Name.at(List.get(&2, Bk.Def, Nil{}, i))) == True{} : Bool}, ek)
+      K.ff({Th.Names.has(ks, He.Name.at(List.get(&2, Bk.Def, ds, i))) == True{} : Bool}, ek)
     case Con{Bk.Def{_, _, _, _}, _} 0n:
       ek
     case Con{_, rest} 1n+p:
@@ -76,7 +76,7 @@ def cmp_eq(n: Nat, i: Nat, e: {Nat.cmp(n, i) == EQ{} : Cmp}) -> {n == i : Nat}:
 def class_at(m: Maybe<&2, Nat>, +i: Nat, e: {Pb.class(m, i) == EQ{} : Cmp}) -> {m == Some{i} : Maybe<&2, Nat>}:
   match m:
     case None{}:
-      K.ff({None{} == Some{i} : Maybe<&2, Nat>}, Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), GT{}, EQ{}, e))
+      K.ff({m == Some{i} : Maybe<&2, Nat>}, Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), GT{}, EQ{}, e))
     case Some{+n}:
       Equal.cong(Nat, Maybe<&2, Nat>, x => Some{x}, n, i, cmp_eq(n, i, e))
 
@@ -109,45 +109,8 @@ def small_good(+S: Ds(), +j: Nat, f: L.Found<S, j>, +ds: Ds(), +i: Nat, s: Sm.Sm
     case Sm.Small{+ks, +hd, +ek, +ej}:
       La.good_of(ds, i, part_fact(ds, i, ks, ek, (%ej : I.Good<D.Defs.keep(ds, ks), _>; He.fact(S, D.Defs.keep(ds, ks), hd, j, La.found_fact(S, j, f)))))
 
-def Law.Small() -> Sm.Law.Small():
-  +S => +j => f => +ds => +i => s => small_good(S, j, f, ds, i, s)
-
 # A book
 # ------
-
-def stands_good(+ds: Ds(), +i: Nat, s: Sm.Stands<ds, i>) -> L.Good<ds, i>:
-  match s:
-    case Sm.Stands{+S, +j, f, s}:
-      small_good(S, j, f, ds, i, s)
-
-def defs_good(n: Nat, +ds: Ds(), ss: Sm.StandsAll(ds, n), rest: D.Defs.Good(ds, n, La.drop(n, ds))) -> D.Defs.Good(ds, 0n, ds):
-  match n:
-    case 0n:
-      rest
-    case 1n++p:
-      (s, ss) = ss
-      defs_good(p, ds, ss, La.defs_next(ds, p, stands_good(ds, p, s), rest))
-
-def stands_go(z: Bool, -ds: Ds(), +p: Nat, +i: Nat, e: {Nat.is_eq(i, p) == z : Bool}, h: {Nat.is_lt(i, 1n+p) == True{} : Bool}, s: Sm.Stands<ds, p>, k: @h: {Nat.is_lt(i, p) == True{} : Bool} -> Sm.Stands<ds, i>) -> Sm.Stands<ds, i>:
-  match z:
-    case True{}:
-      %Equal.sym(Nat, i, p, K.eq.nat(i, p, e)) : Sm.Stands<ds, _>
-      s
-    case False{}:
-      k(La.lt_next(i, p, h, e))
-
-def stands_at(n: Nat, -ds: Ds(), ss: Sm.StandsAll(ds, n), +i: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}) -> Sm.Stands<ds, i>:
-  match n:
-    case 0n:
-      K.lt.zero(Sm.Stands<ds, i>, i, h)
-    case 1n++p:
-      (s, ss) = ss
-      stands_go(Nat.is_eq(i, p), ds, p, i, {==}, h, s, h => stands_at(p, ds, ss, i, h))
-
-def Law.Stands() -> Sm.Law.Stands():
-  +ds => +ss => (
-    defs_good(List.length(&2, Bk.Def, ds), ds, ss, (%Equal.sym(Ds(), La.drop(List.length(&2, Bk.Def, ds), ds), Nil{}, La.drop_all(ds)) : D.Defs.Good(ds, List.length(&2, Bk.Def, ds), _); Unit{})),
-    +i => +d => +h => La.first_of(ds, i, d, h, stands_good(ds, i, stands_at(List.length(&2, Bk.Def, ds), ds, ss, i, La.get_lt(Bk.Def, ds, i, d, h)))))
 
 # By its name
 # -----------
@@ -183,7 +146,7 @@ def has_at(b: Bool, -ks: List<&2, Pb.Name()>, +n: Pb.Name(), +k: Pb.Name(), +m: 
   later: @e: {Maybe.is(m) == True{} : Bool} -> {Th.Names.has(ks, k) == True{} : Bool}, e: {Bool.or(b, Maybe.is(m)) == True{} : Bool}) -> {Th.Names.has(ks, k) == True{} : Bool}:
   match b:
     case True{}:
-      %Nr.name.eq(n, k, eb) : {Th.Names.has(ks, _) == True{} : Bool}
+      %Nr.name.eq(n, k, eb) : {Th.Names.has(ks, _) == b : Bool}
       hn
     case False{}:
       later(e)
@@ -194,7 +157,7 @@ def has_if(h: Bool, -ks: List<&2, Pb.Name()>, +n: Pb.Name(), +k: Pb.Name(), -T: 
   match h:
     case True{}:
       has_at(Sd.Name.is_eq(n, k), ks, n, k, Lv.Book.index(r, k), {==}, hn, later,
-        Equal.trans(Bool, Bool.or(Sd.Name.is_eq(n, k), Maybe.is(Lv.Book.index(r, k))), Maybe.is(Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(r, k))), True{},
+        Equal.trans(Bool, Bool.or(Sd.Name.is_eq(n, k), Maybe.is(Lv.Book.index(r, k))), Maybe.is(Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(r, k))), h,
           Equal.sym(Bool, Maybe.is(Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(r, k))), Bool.or(Sd.Name.is_eq(n, k), Maybe.is(Lv.Book.index(r, k))), is_if(Sd.Name.is_eq(n, k), Lv.Book.index(r, k))), e))
     case False{}:
       later(e)
@@ -236,19 +199,19 @@ def place_if(a: Bool, b: Bool, +n: Pb.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool
   e: {Lv.Book.index(D.Defs.keep.if(a, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)), k) == Some{j} : Maybe<&2, Nat>}) -> Place<Con{Bk.Def{n, T, v, o}, rest}, ks, k, j>:
   match a b:
     case True{} True{}:
-      Place{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(rest, k)) == Some{0n} : Maybe<&2, Nat>}; {==}), ea,
+      Place{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), a, eb) : {Lv.Book.index.if(_, Lv.Book.index(rest, k)) == Some{0n} : Maybe<&2, Nat>}; {==}), ea,
         Equal.sym(Nat, 0n, j, Equal.cong(Maybe<&2, Nat>, Nat, m => Maybe.or0(m), Some{0n}, Some{j}, (%eb : {Lv.Book.index.if(_, Lv.Book.index(D.Defs.keep(rest, ks), k)) == Some{j} : Maybe<&2, Nat>}; e)))}
     case True{} False{}:
       place_more(n, T, v, o, rest, ks, k, j, ea, eb, later, one_more(Lv.Book.index(D.Defs.keep(rest, ks), k), j, (%eb : {Lv.Book.index.if(_, Lv.Book.index(D.Defs.keep(rest, ks), k)) == Some{j} : Maybe<&2, Nat>}; e)))
     case False{} True{}:
-      K.ff(Place<Con{Bk.Def{n, T, v, o}, rest}, ks, k, j>, Equal.trans(Bool, False{}, Sd.Name.is_eq(n, k), True{}, Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Pb.name_ne(ks, n, k, ea, hk)), eb))
+      K.ff(Place<Con{Bk.Def{n, T, v, o}, rest}, ks, k, j>, Equal.trans(Bool, a, Sd.Name.is_eq(n, k), b, Equal.sym(Bool, Sd.Name.is_eq(n, k), a, Pb.name_ne(ks, n, k, ea, hk)), eb))
     case False{} False{}:
-      place_next(n, T, v, o, rest, ks, k, j, j, False{}, ea, eb, {==}, later(j, e))
+      place_next(n, T, v, o, rest, ks, k, j, j, a, ea, eb, {==}, later(j, e))
 
 def place(ds: Ds(), +ks: List<&2, Pb.Name()>, +k: Pb.Name(), +hk: {Th.Names.has(ks, k) == True{} : Bool}, +j: Nat, e: {Lv.Book.index(D.Defs.keep(ds, ks), k) == Some{j} : Maybe<&2, Nat>}) -> Place<ds, ks, k, j>:
   match ds:
     case Nil{}:
-      K.ff(Place<Nil{}, ks, k, j>, Equal.cong(Maybe<&2, Nat>, Bool, m => Maybe.is(m), None{}, Some{j}, e))
+      K.ff(Place<ds, ks, k, j>, Equal.cong(Maybe<&2, Nat>, Bool, m => Maybe.is(m), None{}, Some{j}, e))
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
       place_if(Th.Names.has(ks, n), Sd.Name.is_eq(n, k), n, T, v, o, rest, ks, k, j, {==}, {==}, hk, j2 => e => place(rest, ks, k, hk, j2, e), e)
 
@@ -268,9 +231,9 @@ def heads_index(S: Ds(), X: Ds(), +k: Pb.Name(), h: Hd.Heads(S, X)) -> {Lv.Book.
       (_, h) = h
       heads_index_if(S, X, a, b, k, ek, heads_index(S, X, k, h))
     case Nil{} Con{_, _} h:
-      Empty.absurd({Lv.Book.index(Nil{}, k) == Lv.Book.index(X, k) : Maybe<&2, Nat>}, h)
+      Empty.absurd({Lv.Book.index(S, k) == Lv.Book.index(X, k) : Maybe<&2, Nat>}, h)
     case Con{_, _} Nil{} h:
-      Empty.absurd({Lv.Book.index(S, k) == Lv.Book.index(Nil{}, k) : Maybe<&2, Nat>}, h)
+      Empty.absurd({Lv.Book.index(S, k) == Lv.Book.index(X, k) : Maybe<&2, Nat>}, h)
 
 def kept_at(+S: Ds(), +j: Nat, +ds: Ds(), +ks: List<&2, Pb.Name()>, +k: Pb.Name(), f: L.Found<S, j>, hd: Hd.Heads(S, D.Defs.keep(ds, ks)), p: Place<ds, ks, k, j>) ->
   Sigma<&2, &1, Nat, i => Sigma<&2, &1, {Lv.Book.index(ds, k) == Some{i} : Maybe<&2, Nat>}, _ => L.Good<ds, i>>>:
