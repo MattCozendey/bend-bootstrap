@@ -124,7 +124,7 @@ jobs:
   # where it comes from. bin/front.wasm is made twice: from its own book, and from `bend -o`'s, so that its old bytes have no part
   verdict:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -202,7 +202,7 @@ jobs:
         run: bun src/Front/tests/run.ts
 
       # `bend -o` also refuses a wrong written type that the kernel does not need, which our parser leaves out of the book of a
-      # verdict. Its book has to give the same bin/seed.wasm. This takes 10 minutes or more, so a pull request leaves it to the merge
+      # verdict. Its book has to give the same bin/seed.wasm. This takes 95 minutes or more, so a pull request leaves it to the merge
       - name: The verdict, and bin/seed.wasm, with bend -o
         if: github.event_name == 'push'
         env:
@@ -211,7 +211,18 @@ jobs:
           FRESH: "1"
         run: |
           git show "$BASE:bin/seed.wasm" > bin/seed.wasm
-          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/bend" || KERNEL=1 FIRST=1 bun tools/selfhost.ts "$RUNNER_TEMP/bend"
+          # when the memory runs out, the system stops a process of this step, and not the runner: with swap, the runner stands still
+          sudo swapoff -a
+          echo 1000 > /proc/self/oom_score_adj
+          THREADS=2 bun tools/selfhost.ts "$RUNNER_TEMP/bend" || {
+            # tools/verdict.ts writes bend2.log when `bend -o` starts, and the other file when it has made the book. The kernel can not
+            # judge without a book, and another `bend -o` would end the same way
+            if [ -f "$RUNNER_TEMP/bend/bend2.log" ] && [ ! -f "$RUNNER_TEMP/bend/main.bendtt.sha256" ]; then
+              echo "::error::bend -o made no book of src/main.bend: its error is above, and 137 means that the memory ran out"
+              exit 1
+            fi
+            KERNEL=1 FIRST=1 bun tools/selfhost.ts "$RUNNER_TEMP/bend"
+          }
           cmp bin/seed.wasm "$RUNNER_TEMP/seed.wasm"
 
   # what a user does: tools/compile.ts makes a module, and tools/run.ts runs it (src/Front/tests/io.ts); and what the modules cost,
