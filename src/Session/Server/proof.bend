@@ -104,10 +104,6 @@ def good.any(+before: A.List.of(), +after: A.List.of(), +t: Nat, +s: Op.Seed, +f
 def good.words(+rs: A.List.of(), +n: Nat, +rt: Ob.Obj, +before: A.List.of(),
   h: {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, Op.book(Nil{}))) : Sp.Bytes()}) ->
   {Sp.Client.module(rs) == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}:
-  %module.is(rs) : {_ == Bui.Book.build(rt, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  %seed.runtime(n, rt) : {B.Module(rs, Nil{}) == Bui.Book.build(_, n, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  %seed.fuel(n, rt) : {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), _, Sp.Requests.book(before, Nil{})) : Sp.Bytes()}
-  %no.book() : {B.Module(rs, Nil{}) == Bui.Book.build(Op.Seed.runtime(Op.Seed{n, rt}), Op.Seed.fuel(Op.Seed{n, rt}), Sp.Requests.book(before, _)) : Sp.Bytes()}
   h
 
 # FACT: rs are the replies of a new server to these requests

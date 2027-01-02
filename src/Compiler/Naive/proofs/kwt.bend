@@ -206,31 +206,31 @@ def uw.nd(u: Bk.Term, +ws: List<&2, Nat>, +a: Nat, h: {El.Term.takes(u) == True{
     case Bk.Term.Var{_}:
       K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
     case Bk.Term.Ref{_}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Let{_, _, _}:
       K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
     case Bk.Term.Typ{_}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Min{_, _}:
       K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
     case Bk.Term.All{_, _, _}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.App{_, _, _}:
       K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
     case Bk.Term.Sig{_, _, _}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
       K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
     case Bk.Term.Enu{_}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Lab{_}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
       K.ff({Wt.uw(u, ws, a) == 1n+a : Nat}, h)
 

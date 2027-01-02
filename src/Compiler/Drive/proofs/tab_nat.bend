@@ -190,11 +190,11 @@ def one.term(v: Cd.Val, h: R.True(Ks.Val.is_term(v))) -> {one(v) == 1n+own(v) : 
     case Cd.Val.con{+a, +b}:
       Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.lab{+k}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
+      {==}
     case Cd.Val.rfl{}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
+      {==}
     case Cd.Val.opq{}:
-      Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
+      {==}
     case Cd.Val.tup{+q, +a, +b}:
       Equal.cong(Nat, Nat, i => 1n+i, Nat.add(own(v), 0n), own(v), add.zero(own(v)))
     case Cd.Val.fun{+d, +f, +vs}:
@@ -371,11 +371,11 @@ def pap.cell(+k: List<&2, Word(8n)>, +d: Bool, xs: Cd.Val) -> Le(Sp.Cell.words(o
     case Cd.Val.con{+a, +b}:
       le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.lab{+k}:
-      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
+      {==}
     case Cd.Val.rfl{}:
-      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
+      {==}
     case Cd.Val.opq{}:
-      le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
+      {==}
     case Cd.Val.tup{+q, +a, +b}:
       le.eq(2n+Nat.add(own(xs), 0n), 2n+own(xs), Equal.cong(Nat, Nat, i => 2n+i, Nat.add(own(xs), 0n), own(xs), add.zero(own(xs))))
     case Cd.Val.fun{+d, +f, +vs}:

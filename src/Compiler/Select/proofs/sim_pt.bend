@@ -223,27 +223,27 @@ def flat.good(v: Fl.Val, flat: Ss.T(Fl.Val.is_flat(v))) -> Ss.T(Re.Val.is_good(v
     case Fl.Val.ctor{_, Fl.Val.con{_, _}}:
       K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
     case Fl.Val.ctor{_, Fl.Val.lab{_}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.rfl{}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.opq{}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.tup{_, _, _}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.ctor{_, _}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.nat{_}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.u32{_}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.word{_, _}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.odd{_}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.fun{_, _}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.ctor{_, Fl.Val.exp{_, _}}:
-      K.ff(Ss.T(Re.Val.is_good(v, Re.Place.value{})), flat)
+      flat
     case Fl.Val.nat{_}:
       flat
     case Fl.Val.u32{_}:

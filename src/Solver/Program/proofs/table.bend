@@ -57,7 +57,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.none{} 0n 3n:
       {==}
     case J.Table.none{} 0n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.none{} 1n 0n:
       {==}
     case J.Table.none{} 1n 1n:
@@ -67,7 +67,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.none{} 1n 3n:
       {==}
     case J.Table.none{} 1n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.none{} 2n 0n:
       {==}
     case J.Table.none{} 2n 1n:
@@ -77,7 +77,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.none{} 2n 3n:
       {==}
     case J.Table.none{} 2n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.none{} 3n 0n:
       {==}
     case J.Table.none{} 3n 1n:
@@ -99,7 +99,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.leaf{_} 0n 3n:
       {==}
     case J.Table.leaf{_} 0n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.leaf{_} 1n 0n:
       {==}
     case J.Table.leaf{_} 1n 1n:
@@ -109,7 +109,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.leaf{_} 1n 3n:
       {==}
     case J.Table.leaf{_} 1n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.leaf{_} 2n 0n:
       {==}
     case J.Table.leaf{_} 2n 1n:
@@ -119,7 +119,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.leaf{_} 2n 3n:
       {==}
     case J.Table.leaf{_} 2n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.leaf{_} 3n 0n:
       {==}
     case J.Table.leaf{_} 3n 1n:
@@ -141,7 +141,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.node{_, _, _, _} 0n 3n:
       {==}
     case J.Table.node{_, _, _, _} 0n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(0n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.node{_, _, _, _} 1n 0n:
       {==}
     case J.Table.node{_, _, _, _} 1n 1n:
@@ -151,7 +151,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.node{_, _, _, _} 1n 3n:
       {==}
     case J.Table.node{_, _, _, _} 1n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(1n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.node{_, _, _, _} 2n 0n:
       {==}
     case J.Table.node{_, _, _, _} 2n 1n:
@@ -161,7 +161,7 @@ def pick_other(t: J.Table, w: Nat, v: Nat, -x: J.Table, lw: {Nat.is_lt(w, 4n) ==
     case J.Table.node{_, _, _, _} 2n 3n:
       {==}
     case J.Table.node{_, _, _, _} 2n 4n+v:
-      K.lt.zero({J.Table.pick(4n+v, J.Table.with(2n, x, t)) == J.Table.pick(4n+v, t) : J.Table}, v, lv)
+      {==}
     case J.Table.node{_, _, _, _} 3n 0n:
       {==}
     case J.Table.node{_, _, _, _} 3n 1n:

@@ -318,17 +318,9 @@ def pair.parts(l: Lk.Pages, h: Lk.Pages, +e: Nat, +a: U32, +y: Lk.Layout, +r: Ps
       {==}
     case Lk.Pages.none{} Lk.Pages.node{_, _, _}:
       {==}
-    case Lk.Pages.page{_, _} Lk.Pages.none{}:
+    case Lk.Pages.page{_, _} h:
       {==}
-    case Lk.Pages.page{_, _} Lk.Pages.page{_, _}:
-      {==}
-    case Lk.Pages.page{_, _} Lk.Pages.node{_, _, _}:
-      {==}
-    case Lk.Pages.node{_, _, _} Lk.Pages.none{}:
-      {==}
-    case Lk.Pages.node{_, _, _} Lk.Pages.page{_, _}:
-      {==}
-    case Lk.Pages.node{_, _, _} Lk.Pages.node{_, _, _}:
+    case Lk.Pages.node{_, _, _} h:
       {==}
 
 # the parts of a tree whose first page is a

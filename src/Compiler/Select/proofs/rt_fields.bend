@@ -55,7 +55,7 @@ def snoc.good(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fi
     case Fl.Val.con{+a, +b}:
       K.and.i(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(Fl.Val.snoc(b, u), Re.Place.fields{}), K.and.i(Fl.Val.is_term(a), Re.Val.is_good(a, Re.Place.value{}), Rk.field.term(a, b, good), Rk.field.good(a, b, good)), snoc.good(b, u, Rk.field.rest(a, b, good), one))
     case Fl.Val.lab{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
+      one
     case Fl.Val.rfl{}:
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
     case Fl.Val.opq{}:
@@ -65,13 +65,13 @@ def snoc.good(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fi
     case Fl.Val.ctor{_, _}:
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
     case Fl.Val.nat{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
+      one
     case Fl.Val.u32{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
+      one
     case Fl.Val.word{_, _}:
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
     case Fl.Val.odd{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
+      one
     case Fl.Val.fun{_, _}:
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.snoc(vs, u), Re.Place.fields{})), good)
     case Fl.Val.exp{_, _}:
@@ -84,27 +84,27 @@ def snoc.length(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.
     case Fl.Val.con{+a, +b}:
       Equal.cong(Nat, Nat, n => 1n+n, Fl.Val.length(Fl.Val.snoc(b, u)), 1n+Fl.Val.length(b), snoc.length(b, u, Rk.field.rest(a, b, good)))
     case Fl.Val.lab{_}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.opq{}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.nat{_}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.u32{_}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
     case Fl.Val.odd{_}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.length(Fl.Val.snoc(vs, u)) == 1n+Fl.Val.length(vs) : Nat}, good)
+      {==}
 
 def and.true(b: Bool) -> {Bool.and(b, True{}) == b : Bool}:
   match b:
@@ -153,33 +153,7 @@ def snoc.data(vs: Fl.Val, +u: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fi
       K.ff({Fl.Val.is_data.go(Fl.Val.snoc(vs, u), True{}) == Bool.and(Fl.Val.is_data.go(vs, True{}), Fl.Val.is_data(u)) : Bool}, good)
 
 def append.snoc(vs: Fl.Val, +u: Fl.Val, +more: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}:
-  match vs:
-    case Fl.Val.nil{}:
-      {==}
-    case Fl.Val.con{+a, +b}:
-      Equal.cong(Fl.Val, Fl.Val, l => Fl.Val.con{a, l}, Fl.Val.append(b, Fl.Val.con{u, more}), Fl.Val.append(Fl.Val.snoc(b, u), more), append.snoc(b, u, more, Rk.field.rest(a, b, good)))
-    case Fl.Val.lab{_}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.rfl{}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.opq{}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.tup{_, _, _}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.ctor{_, _}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.nat{_}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.u32{_}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.word{_, _}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.odd{_}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.fun{_, _}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
-    case Fl.Val.exp{_, _}:
-      K.ff({Fl.Val.append(vs, Fl.Val.con{u, more}) == Fl.Val.append(Fl.Val.snoc(vs, u), more) : Fl.Val}, good)
+  Equal.sym(Fl.Val, Fl.Val.append(Fl.Val.snoc(vs, u), more), Fl.Val.append(vs, Fl.Val.con{u, more}), Op.append.snoc(vs, u, more))
 
 def append.nil(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Fl.Val.append(vs, Fl.Val.nil{}) == vs : Fl.Val}:
   match vs:
@@ -248,23 +222,23 @@ def tree.count(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -
     case Fl.Val.con{+a, +b}:
       Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), tree.count(b, Rk.field.rest(a, b, good)))
     case Fl.Val.lab{_}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.opq{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.tup{_, _, _}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.ctor{_, _}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
     case Fl.Val.nat{_}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.u32{_}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
     case Fl.Val.odd{_}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+      {==}
     case Fl.Val.fun{_, _}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
     case Fl.Val.exp{_, _}:

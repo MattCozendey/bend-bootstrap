@@ -245,11 +245,7 @@ def hit.way(same: Bool, full: Bool, -vs: Fl.Val, -o: Fl.Code, -h: Fl.Code, -m: F
     case True{} False{}:
       %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), full, e) : {Fl.Step.arm.hit(_, vs, h, o, env, fs) == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
       {==}
-    case False{} True{}:
-      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), full, e) : {Fl.Step.next{Fl.State{m, env, fs}} == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
-      {==}
-    case False{} False{}:
-      %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), same, e) : {Fl.Step.next{Fl.State{m, env, fs}} == Way.then(R.Way.hit(same, _, env, vs), o, h, m, env, fs) : Fl.Step}
+    case False{} full:
       {==}
 
 def view.way(v: Maybe<&2, Fl.View>, k: List<&2, Word(8n)>, +n: Nat, -o: Fl.Code, -h: Fl.Code, -m: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>) ->
@@ -273,13 +269,13 @@ def arm.way(v: Maybe<&2, Fl.Val>, k: List<&2, Word(8n)>, +n: Nat, -o: Fl.Code, -
     case Some{Fl.Val.odd{j}}:
       odd.way(Sd.Name.is_eq(j, k), o, h, m, env, fs)
     case Some{Fl.Val.lab{j}}:
-      view.way(Fl.Val.view(Fl.Val.lab{j}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.rfl{}}:
-      view.way(Fl.Val.view(Fl.Val.rfl{}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.opq{}}:
-      view.way(Fl.Val.view(Fl.Val.opq{}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.tup{q, a, b}}:
-      view.way(Fl.Val.view(Fl.Val.tup{q, a, b}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.ctor{j, vs}}:
       view.way(Fl.Val.view(Fl.Val.ctor{j, vs}), k, n, o, h, m, env, fs)
     case Some{Fl.Val.nat{i}}:
@@ -289,13 +285,13 @@ def arm.way(v: Maybe<&2, Fl.Val>, k: List<&2, Word(8n)>, +n: Nat, -o: Fl.Code, -
     case Some{Fl.Val.word{i, w}}:
       view.way(Fl.Val.view(Fl.Val.word{i, w}), k, n, o, h, m, env, fs)
     case Some{Fl.Val.fun{f, vs}}:
-      view.way(Fl.Val.view(Fl.Val.fun{f, vs}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.exp{f, vs}}:
-      view.way(Fl.Val.view(Fl.Val.exp{f, vs}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.nil{}}:
-      view.way(Fl.Val.view(Fl.Val.nil{}), k, n, o, h, m, env, fs)
+      {==}
     case Some{Fl.Val.con{a, b}}:
-      view.way(Fl.Val.view(Fl.Val.con{a, b}), k, n, o, h, m, env, fs)
+      {==}
     case None{}:
       {==}
 

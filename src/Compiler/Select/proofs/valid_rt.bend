@@ -209,9 +209,7 @@ def Fun.nums(d: Nt.Fun) -> List<&2, Nat>:
       X.Ins.nums(c)
 
 def lax.con(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>) -> {Fun.lax(Nt.Fun{f, n, c}, fs) == (Nat.is_lt(n, Nt.Fun.limit()) && X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) : Bool}:
-  +b = Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
-  %K.lt.cmp(n, Nt.Fun.limit()) : {Fun.lax(Nt.Fun{f, n, c}, fs) == (_ && X.Ins.lax(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) : Bool}
-  K.unfold.eq(Fun.lax(Nt.Fun{f, n, c}, fs), b, e => %e : K.Unfold(Bool.not(False{}), _); K.unfold.refl(Bool.not(False{}), b))
+  {==}
 
 def fun.strict(d: Nt.Fun, +fs: List<&2, Nt.Fun>, +h: V.T(Fun.lax(d, fs)), g: X.Nums.fit(Fun.nums(d))) -> V.T(U.Fun.is_valid(d, fs)):
   match d:

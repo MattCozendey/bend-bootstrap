@@ -165,8 +165,7 @@ def under(+a: U32, +r: U32, +k: U32, +u: U32, +n: Nat, +c: Nat, f8: {Nm.Times.fi
   Si.le.trans(x, Nat.mul(32n, U32.to_nat(u)), c, (%Equal.sym(Nat, Nat.mul(32n, U32.to_nat(u)), U32.to_nat(Times32(u)), times32(u, f8, f4)) : L.Le(x, _); h : L.Le(x, Nat.mul(32n, U32.to_nat(u)))), le)
 
 def counted() -> L.Le(Nat.mul(32n, U32.to_nat(393856)), 16777216n):
-  all(U32.to_nat(131328), U32.to_nat(131328), U32.to_nat(131200), 16777216n, 12574720n, 8372224n, 4173824n, U32.to_nat(393856), first(), second(), third(), {==}, {==}, {==},
-    sum.one(131328, 262528, 393856, Nat.add(U32.to_nat(131328), U32.to_nat(131200)), sum.one(131328, 131200, 262528, U32.to_nat(131200), {==}, {==}, {==}), {==}, {==}))
+  {==}
 
 # what every run needs is in what every program gets. 262144: the room that the optimizer
 # allows for a block (Build/program.bend: prog.room); 1051000: Select/proofs/spec.bend, Need.words

@@ -56,8 +56,7 @@ def con.homes(+o: Lk.Linked, +l: Lk.Linked, +es: List<&2, Lk.Edit>, +ps: List<&2
   {==}
 
 def on.homes(+o: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +deep: Nat, +us: Tn.Users(), +os: Q.Homes()) -> {Hs(o, Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep)), es, T.Ps(o, rt, es, deep), us, os) == En.Step.homes(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep), us, os) : Q.Homes()}:
-  %T.on.is(o, rt, es, deep) : {Hs(o, Lk.Step.linked(_), es, T.Ps(o, rt, es, deep), us, os) == En.Step.homes(_, us, os) : Q.Homes()}
-  con.homes(o, Lk.Linked.numbered(Lk.Linked.with(Lk.Linked.edited(o, rt, es), Lk.Linked.pages(o), T.Cs(o, rt, es, deep), deep), T.Ps(o, rt, es, deep)), es, T.Ps(o, rt, es, deep), T.Cs(o, rt, es, deep), us, os)
+  {==}
 
 def hs.is(+t: Tn.Turn, +ts: Tn.Turns()) -> {En.Step.homes(Lk.Linked.step(Tn.Turns.linked(ts), Tn.Turn.runtime(t), Tn.Turn.edits(t)), Tn.Turn.users(t), Tn.Turn.odd(t)) == T.Hs(t, ts) : Q.Homes()}:
   {==}

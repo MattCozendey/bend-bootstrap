@@ -78,10 +78,7 @@ def drop.is(+f: Dr.Fr, +rest: List<&2, Dr.Fr>, +k: Nat) -> {List.drop(&2, Dr.Fr,
 
 def step.is(+m: Nat, +f: Cd.Code, +vs: List<&2, Dr.Sym>, +mk: Dr.Mark, +rest: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool) ->
   {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, Con{Dr.Fr{f, vs, mk}, List.take(&2, Dr.Fr, rest, More(vs, rest))}, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))) : Dr.Pushes}:
-  %take.is(Dr.Fr{f, vs, mk}, rest, More(vs, rest)) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, _, sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, rest, More(vs, rest)))) : Dr.Pushes}
-  %drop.is(Dr.Fr{f, vs, mk}, rest, More(vs, rest)) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, 1n+More(vs, rest)), sl), u => Dr.Frs.pushes(m, t, sl, _)) : Dr.Pushes}
-  %count.is(f, vs, mk, rest) : {Dr.Frs.pushes(1n+m, t, sl, Con{Dr.Fr{f, vs, mk}, rest}) == Dr.Made.push(Dr.Frs.tpl(t, Fl.Way.frame{}, List.take(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _), sl), u => Dr.Frs.pushes(m, t, sl, List.drop(&2, Dr.Fr, Con{Dr.Fr{f, vs, mk}, rest}, _))) : Dr.Pushes}
-  Fu.push.is(m, t, sl, Dr.Fr{f, vs, mk}, rest)
+  {==}
 
 def pushes(n: Nat, fs: List<&2, Dr.Fr>, +t: Dr.Tab, +sl: Bool, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tk: R.TabOk(t, x, env, r), +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, e: L.FramesAre(D.Frs.den(R.Cx.defs(x), r, fs, gs), hs)) ->
   T.Pushes.make(Dr.Frs.pushes(n, t, sl, fs), x, env, r, gs, hs):

@@ -10,6 +10,7 @@ import ./proposal.bend as P
 import ./search_kit.bend as K
 import ./search_goal.bend as G
 import ./search_run.bend as Sr
+import ./search_cut.bend as Ct
 import ./search_way.bend as Wy
 import ./search_law.bend as Lw
 import ./search_make.bend as M
@@ -165,12 +166,57 @@ def Hole.new(r: K.Q & U32, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +
         Search.checked(Sr.Search.new(B.Q.begin(q, U32.sub(steps, U32.min(steps, LOOK()))), k, place, ty), uses, place),
         x, room, top, k)
 
-def Hole.def(r: C.Found, m: Array<U32>, uses: Array<U32>, x: O.Names, room: U32, top: U32, +k: U32, steps: U32) -> Tell:
-  match r:
-    case C.Found{s, S.Def{+i, +ty, _, _}}:
+# The name of the def that has an old proof of the hole k: k and .old. When it comes before the hole and has its type, the
+# search makes that proof shorter, or gives none (search_cut.bend). Where the old proof calls itself, it calls k
+def Name.old(k: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
+  List.append(&2, Word(8n), k, [Sd.Byte.from_u32(46), Sd.Byte.from_u32(111), Sd.Byte.from_u32(108), Sd.Byte.from_u32(100)])
+
+# whether the def old has an old proof of the hole
+def Short.is(old: S.Def, hole: S.Def) -> Bool:
+  match old hole:
+    case S.Def{+j, ty2, +v, _} S.Def{i, ty, _, _}:
+      Bool.and(Bool.and(U32.is_lt(j, i), U32.is_lt(0, j)), Bool.and(U32.is_eq(ty, ty2), U32.is_lt(0, v)))
+
+# a proof gets at least these steps: with fewer, only its first parts would be looked at
+def SHORT() -> U32:
+  4000000
+
+# the shorter proof v, when the core takes it, or 0
+def Short.got(x: Tried, +v: U32, t: U32) -> Got:
+  match x:
+    case Tried{q, uses, +no}:
+      +ok = Bool.and(U32.is_zero(no), U32.is_lt(0, v))
+      K.On(Got, K.Q.left(q), q => left =>
+      Got{q, uses, Bool.pick(U32, ok, 1, 2), v, U32.min(no, 1), no, left, Sr.Rest{Sr.Go.fail{}, Nil{}, 0, t}})
+
+def Short.tried(r: K.Q & U32, uses: Array<U32>, place: U32, +t: U32) -> Got:
+  (q, +v) = r
+  Short.got(
+    Bool.pick(K.Q -> Array<U32> -> Tried, U32.is_zero(v),
+      q => uses => Tried{q, uses, 0},
+      q => uses => Tried.of(K.Q.check(K.Q.forget(q), v, t), uses, place, v))(q, uses), v, t)
+
+# there is nothing to go on with: a next search for a shorter proof begins again
+def Short.tell(x: Tell) -> Tell:
+  match x:
+    case Tell{B.Kept{q, uses, x, room, top, fits, _}, v, says, bad, why, d, left}:
+      Tell{B.Kept{q, uses, x, room, top, fits, B.At.none{}}, v, says, bad, why, d, left}
+
+def Hole.def.if(short: Bool, s: S.St, m: Array<U32>, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +k: U32, +i: U32, +ty: U32, +steps: U32, last: U32, old: U32) -> Tell:
+  match short:
+    case True{}:
+      Short.tell(Tell.got(
+        Short.tried(Ct.Shorter(B.Q.begin(K.Q{R.Def.store(s, k, S.Def{i, ty, 0, 0}), m}, U32.max(steps, SHORT())), last, ty, old), uses, i, ty),
+        x, room, top, k))
+    case False{}:
       Hole.new(
         Wy.Is.kind(Bool.pick(Nat, U32.is_zero(i), 0n, 64n), B.Q.begin(K.Q{R.Def.store(s, k, S.Def{i, ty, 0, 0}), m}, LOOK()), ty, 0),
         uses, x, room, top, k, i, ty, steps)
+
+def Hole.def(r: C.Found, old: S.Def, m: Array<U32>, uses: Array<U32>, x: O.Names, room: U32, top: U32, +k: U32, steps: U32) -> Tell:
+  match r old:
+    case C.Found{s, S.Def{+i, +ty, +w, +f}} S.Def{+j, +ty2, +v, +g}:
+      Hole.def.if(Short.is(S.Def{j, ty2, v, g}, S.Def{i, ty, w, f}), s, m, uses, x, room, top, k, i, ty, steps, U32.sub(j, 1), v)
 
 # the search goes on where it stopped. What the store kept when the steps ended is forgotten
 def Hole.on(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, k: U32, rest: Sr.Rest) -> Tell:
@@ -178,31 +224,37 @@ def Hole.on(r: K.Q & U32, uses: Array<U32>, x: O.Names, room: U32, top: U32, k: 
   K.On(Tell, K.Q.get(K.Q.forget(K.Q.fuel(q, steps)), K.Reg.place()), q => +place =>
     Tell.got(Search.checked(Sr.Rest.with(rest, q), uses, place), x, room, top, k))
 
-def Hole.pick(same: Bool, rest: Sr.Rest, q: K.Q, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +k: U32, steps: U32) -> Tell:
+def Hole.pick(same: Bool, rest: Sr.Rest, old: S.Def, q: K.Q, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +k: U32, steps: U32) -> Tell:
   match same q:
     case True{} q:
       Hole.on(Room.steps(q, steps, room), uses, x, room, top, k, rest)
     case False{} K.Q{s, m}:
-      Hole.def(C.Def.of(s, k), m, uses, x, room, top, k, steps)
+      Hole.def(C.Def.of(s, k), old, m, uses, x, room, top, k, steps)
 
-def Hole.at(at: B.At, q: K.Q, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +k: U32, steps: U32) -> Tell:
+def Hole.at(at: B.At, old: S.Def, q: K.Q, uses: Array<U32>, x: O.Names, +room: U32, top: U32, +k: U32, steps: U32) -> Tell:
   match at q:
     case B.At.on{j, rest} q:
-      Hole.pick(U32.is_eq(j, k), rest, q, uses, x, room, top, k, steps)
+      Hole.pick(U32.is_eq(j, k), rest, old, q, uses, x, room, top, k, steps)
     case B.At.none{} K.Q{s, m}:
-      Hole.def(C.Def.of(s, k), m, uses, x, room, top, k, steps)
+      Hole.def(C.Def.of(s, k), old, m, uses, x, room, top, k, steps)
+
+def Hole.named(r: O.Names & U32, f: C.Found, at: B.At, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, steps: U32) -> Tell:
+  match r f:
+    case (x, k) C.Found{s, old}:
+      Hole.at(at, old, K.Q{s, m}, uses, x, room, top, k, steps)
 
 # at most so many steps for a body of the hole
-def Hole.named(r: O.Names & U32, at: B.At, q: K.Q, uses: Array<U32>, room: U32, top: U32, steps: U32) -> Tell:
-  (x, k) = r
-  Hole.at(at, q, uses, x, room, top, k, steps)
+def Hole.old(r: O.Names & U32, k: List<&2, Word(8n)>, at: B.At, q: K.Q, uses: Array<U32>, room: U32, top: U32, steps: U32) -> Tell:
+  match r q:
+    case (x, j) K.Q{s, m}:
+      Hole.named(O.Names.number(x, k), C.Def.of(s, j), at, m, uses, room, top, steps)
 
-def Hole(kept: B.Kept, k: List<&2, Word(8n)>, steps: U32) -> Tell:
+def Hole(kept: B.Kept, +k: List<&2, Word(8n)>, steps: U32) -> Tell:
   match kept:
     case B.Kept{q, uses, x, room, top, False{}, _}:
       Tell.none(q, uses, x, room, top, False{}, 4)
     case B.Kept{q, uses, x, room, top, True{}, at}:
-      Hole.named(O.Names.number(x, k), at, q, uses, room, top, steps)
+      Hole.old(O.Names.number(x, Name.old(k)), k, at, q, uses, room, top, steps)
 
 # One program
 # -----------
@@ -360,11 +412,36 @@ def Parted.number(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U3
     case (x, n) K.Q{s, m} B.At.none{}:
       Parted.put(Law.look(C.Def.of(s, n), m, ns), uses, x, room, top, k, laws, progs)
 
+# a hole that has an old proof is one to make shorter, whatever its type ends in. Each part of it that is no statement stays
+def Parted.old.if(short: Bool, r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match short:
+    case True{}:
+      (x, _) = r
+      Parted{B.Kept{q, uses, x, room, top, True{}, B.At.none{}}, Con{k, laws}, progs}
+    case False{}:
+      Parted.number(r, q, uses, room, top, at, ns, k, laws, progs)
+
+def Parted.old.at(r: C.Found, old: S.Def, x: O.Names, n: U32, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r:
+    case C.Found{s, hole}:
+      Parted.old.if(Short.is(old, hole), (x, n), K.Q{s, m}, uses, room, top, at, ns, k, laws, progs)
+
+def Parted.old.of(r: O.Names & U32, f: C.Found, m: Array<U32>, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r f:
+    case (x, +n) C.Found{s, old}:
+      Parted.old.at(C.Def.of(s, n), old, x, n, m, uses, room, top, at, ns, k, laws, progs)
+
+# r: the number of the old proof of k
+def Parted.old(r: O.Names & U32, q: K.Q, uses: Array<U32>, room: U32, top: U32, at: B.At, ns: List<&2, U32>, +k: List<&2, Word(8n)>, laws: List<&2, List<&2, Word(8n)>>, progs: List<&2, List<&2, Word(8n)>>) -> Parted:
+  match r q:
+    case (x, j) K.Q{s, m}:
+      Parted.old.of(O.Names.number(x, k), C.Def.of(s, j), m, uses, room, top, at, ns, k, laws, progs)
+
 # ks: the last hole first, so that both lists have the order of the question. ns: the numbers of all holes
 def Parted.of(ks: List<&2, List<&2, Word(8n)>>, x: Parted, +ns: List<&2, U32>) -> Parted:
   match ks x:
     case Con{+k, rest} Parted{B.Kept{q, uses, x, room, top, True{}, at}, laws, progs}:
-      Parted.of(rest, Parted.number(O.Names.number(x, k), q, uses, room, top, at, ns, k, laws, progs), ns)
+      Parted.of(rest, Parted.old(O.Names.number(x, Name.old(k)), q, uses, room, top, at, ns, k, laws, progs), ns)
     case _ x:
       x
 

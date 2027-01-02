@@ -44,24 +44,12 @@ def count(vs: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(vs, p)), l: Ss.T(List
       K.ff({1n+Gc.Tree.count(Re.Val.tree(b, True{})) == 1n+Fl.Val.length(b) : Nat}, l)
     case Fl.Val.nil{} _:
       {==}
-    case Fl.Val.lab{_} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.lab{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.lab{_} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
-    case Fl.Val.rfl{} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.rfl{} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.rfl{} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
-    case Fl.Val.opq{} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.opq{} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.opq{} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.lab{_} p:
+      {==}
+    case Fl.Val.rfl{} p:
+      {==}
+    case Fl.Val.opq{} p:
+      {==}
     case Fl.Val.tup{_, _, _} Re.Place.held{}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.tup{_, _, _} Re.Place.fields{}:
@@ -74,30 +62,18 @@ def count(vs: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(vs, p)), l: Ss.T(List
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.ctor{_, _} Re.Place.value{}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
-    case Fl.Val.nat{_} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.nat{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.nat{_} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
-    case Fl.Val.u32{_} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.u32{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.u32{_} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.nat{_} p:
+      {==}
+    case Fl.Val.u32{_} p:
+      {==}
     case Fl.Val.word{_, _} Re.Place.held{}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.word{_, _} Re.Place.fields{}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.word{_, _} Re.Place.value{}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
-    case Fl.Val.odd{_} Re.Place.held{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.odd{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
-    case Fl.Val.odd{_} Re.Place.value{}:
-      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, l)
+    case Fl.Val.odd{_} p:
+      {==}
     case Fl.Val.fun{_, _} Re.Place.held{}:
       K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, h)
     case Fl.Val.fun{_, _} Re.Place.fields{}:
@@ -141,23 +117,23 @@ def none(vs: Fl.Val, h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Boo
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.lab{_}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+      {==}
     case Fl.Val.opq{}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+      {==}
     case Fl.Val.tup{_, _, _}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+      h
     case Fl.Val.ctor{_, _}:
       K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
     case Fl.Val.nat{_}:
       K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
     case Fl.Val.u32{_}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
     case Fl.Val.odd{_}:
-      K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
+      {==}
     case Fl.Val.fun{_, _}:
       K.ff(Ss.T(Bool.or(Nat.is_lt(0n, Fl.Val.length(vs)), Nat.is_eq(Fs.Val.words(vs, True{}), 0n))), h)
     case Fl.Val.exp{_, _}:
@@ -195,24 +171,12 @@ def list.words(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, +n: Nat, +r: Nat, e: {Gc.Tre
 # LAW: the tree of a good value has the words that Flow counts
 def words(v: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(v, p))) -> {Gc.Tree.words(Re.Val.tree(v, List.is(p))) == Fs.Val.words(v, List.is(p)) : Nat}:
   match v p:
-    case Fl.Val.lab{_} Re.Place.value{}:
+    case Fl.Val.lab{_} p:
       {==}
-    case Fl.Val.lab{_} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.lab{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.rfl{} Re.Place.value{}:
+    case Fl.Val.rfl{} p:
       {==}
-    case Fl.Val.rfl{} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.rfl{} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.opq{} Re.Place.value{}:
+    case Fl.Val.opq{} p:
       {==}
-    case Fl.Val.opq{} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.opq{} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.tup{_, +a1, +b1} Re.Place.value{}:
       Equal.cong(Nat, Nat, m => 2n+m, Gc.Tree.words(Re.Pair.trees(Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}))), Nat.add(Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{})), pair.eq(Re.Val.tree(a1, False{}), Re.Val.tree(b1, False{}), Fs.Val.words(a1, False{}), Fs.Val.words(b1, False{}), words(a1, p, K.and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1), Re.Val.is_good(a1, p), K.and.l(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, p), Re.Val.is_good(b1, p), h))), words(b1, p, K.and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, p), Re.Val.is_good(b1, p), h))))
     case Fl.Val.tup{_, _, _} Re.Place.held{}:
@@ -231,24 +195,16 @@ def words(v: Fl.Val, p: Re.Place, +h: Ss.T(Re.Val.is_good(v, p))) -> {Gc.Tree.wo
       K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.nat{_} Re.Place.fields{}:
       K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.u32{_} Re.Place.value{}:
+    case Fl.Val.u32{_} p:
       {==}
-    case Fl.Val.u32{_} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.u32{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.word{_, _} Re.Place.value{}:
       {==}
     case Fl.Val.word{_, _} Re.Place.held{}:
       K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.word{_, _} Re.Place.fields{}:
       K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.odd{_} Re.Place.value{}:
+    case Fl.Val.odd{_} p:
       {==}
-    case Fl.Val.odd{_} Re.Place.held{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
-    case Fl.Val.odd{_} Re.Place.fields{}:
-      K.ff({Gc.Tree.words(Re.Val.tree(v, True{})) == Fs.Val.words(v, True{}) : Nat}, h)
     case Fl.Val.fun{+f1, +vs1} Re.Place.value{}:
       fun.words(Fl.Val.length(vs1), f1, Re.Val.tree(vs1, True{}), Fs.Val.words(vs1, True{}), count(vs1, Re.Place.held{}, h, {==}), words(vs1, Re.Place.held{}, h))
     case Fl.Val.fun{_, _} Re.Place.held{}:
@@ -369,11 +325,11 @@ def append(vs: Fl.Val, +z: Gc.Tree, +h: Ss.T(Re.Val.is_good(vs, Re.Place.held{})
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.lab{_}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+      {==}
     case Fl.Val.opq{}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+      {==}
     case Fl.Val.tup{_, _, _}:
       K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
     case Fl.Val.ctor{_, _}:
@@ -381,11 +337,11 @@ def append(vs: Fl.Val, +z: Gc.Tree, +h: Ss.T(Re.Val.is_good(vs, Re.Place.held{})
     case Fl.Val.nat{_}:
       K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
     case Fl.Val.u32{_}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
     case Fl.Val.odd{_}:
-      K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
+      {==}
     case Fl.Val.fun{_, _}:
       K.ff({Gc.Tree.words(Re.Trees.append(Re.Val.tree(vs, True{}), z)) == Nat.add(Fs.Val.words(vs, True{}), Gc.Tree.words(z)) : Nat}, h)
     case Fl.Val.exp{_, _}:

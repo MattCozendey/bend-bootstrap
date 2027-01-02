@@ -201,29 +201,29 @@ def node.data(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} 
     case Bk.Term.Var{_}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Ref{_}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Let{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Typ{_}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lam{_, _}:
       {==}
     case Bk.Term.App{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Prj{_}:
       {==}
     case Bk.Term.Enu{_}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lab{_}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Mat{_, _, _}:
@@ -231,81 +231,81 @@ def node.data(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} 
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rfl{}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Rwt{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
 
 def node.tup(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {isT(El.Term.subst(t, e, 0n)) == False{} : Bool}:
   match t:
     case Bk.Term.Var{_}:
       K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Ref{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Let{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Typ{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lam{_, _}:
       {==}
     case Bk.Term.App{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
       K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Prj{_}:
       {==}
     case Bk.Term.Enu{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lab{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
 
 def node.lab(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {isL(El.Term.subst(t, e, 0n)) == False{} : Bool}:
   match t:
     case Bk.Term.Var{_}:
       K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Ref{_}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Ann{_, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Let{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Typ{_}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lam{_, _}:
       {==}
     case Bk.Term.App{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Prj{_}:
       {==}
     case Bk.Term.Enu{_}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lab{_}:
       K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Mat{_, _, _}:
@@ -313,11 +313,11 @@ def node.lab(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} :
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
 
 def node.vl(t: Bk.Term, -ds: List<&2, Bk.Def>, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> E.Vl(ds, El.Term.subst(t, e, 0n)):
   match t:
@@ -326,39 +326,39 @@ def node.vl(t: Bk.Term, -ds: List<&2, Bk.Def>, -e: List<&2, Bk.Term>, h: {El.Ter
     case Bk.Term.Ref{_}:
       K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
     case Bk.Term.Ann{_, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      h
     case Bk.Term.Let{_, _, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      h
     case Bk.Term.Typ{_}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Min{_, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      h
     case Bk.Term.All{_, _, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Lam{_, _}:
       {==}
     case Bk.Term.App{_, _, _}:
       K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
     case Bk.Term.Sig{_, _, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
       K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
     case Bk.Term.Prj{_}:
       {==}
     case Bk.Term.Enu{_}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Lab{_}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Mat{_, _, _}:
       {==}
     case Bk.Term.Efq{}:
       {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
-      K.ff(E.Vl(ds, El.Term.subst(t, e, 0n)), h)
+      h
 
 def node.waits(t: Bk.Term, -e: List<&2, Bk.Term>, h: {El.Term.takes(t) == True{} : Bool}) -> {W.WP(t, e, Nil{}) == W.WR.waits{t, e} : W.WR}:
   match t:
@@ -412,31 +412,31 @@ def runs.data(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool
     case Bk.Term.Let{_, _, _}:
       {==}
     case Bk.Term.Typ{_}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Min{_, _}:
       {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lam{_, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.App{_, _, _}:
       {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Prj{_}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Enu{_}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lab{_}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Mat{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Efq{}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rfl{}:
       K.ff({El.Term.is_data(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Rwt{_, _, _}:
@@ -453,33 +453,33 @@ def runs.tup(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}
     case Bk.Term.Let{_, _, _}:
       {==}
     case Bk.Term.Typ{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Min{_, _}:
       {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lam{_, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.App{_, _, _}:
       {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
       K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Prj{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Enu{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lab{_}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Mat{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Efq{}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({isT(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
@@ -494,33 +494,33 @@ def runs.lab(t: Bk.Term, -e: List<&2, Bk.Term>, h: {Gh.runs(t) == True{} : Bool}
     case Bk.Term.Let{_, _, _}:
       {==}
     case Bk.Term.Typ{_}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Min{_, _}:
       {==}
     case Bk.Term.All{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lam{_, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.App{_, _, _}:
       {==}
     case Bk.Term.Sig{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Tup{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Prj{_}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Enu{_}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Lab{_}:
       K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
     case Bk.Term.Mat{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Efq{}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Eql{_, _, _}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rfl{}:
-      K.ff({isL(El.Term.subst(t, e, 0n)) == False{} : Bool}, h)
+      {==}
     case Bk.Term.Rwt{_, _, _}:
       {==}
 

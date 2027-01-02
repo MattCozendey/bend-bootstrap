@@ -418,11 +418,11 @@ def nrm_lab(u: Bk.Term, +k: List<&2, Word(8n)>, h: {QN.nrm(u) == Bk.Term.Lab{k} 
     case Bk.Term.Mat{_, _, _}:
       K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Efq{}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      h
     case Bk.Term.Eql{_, _, _}:
       K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
     case Bk.Term.Rfl{}:
-      K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
+      h
     case Bk.Term.Rwt{_, _, _}:
       K.ff({u == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, Wh.is_lab, QN.nrm(u), Bk.Term.Lab{k}, h))
 

@@ -82,27 +82,27 @@ def chain.term(vs: Fl.Val) -> Ss.T(Fl.Val.is_term(Fl.Val.chain(vs))):
 def chain.good(vs: Fl.Val, +h: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})):
   match vs:
     case Fl.Val.lab{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.opq{}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.tup{_, _, _}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.ctor{_, _}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.nat{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.u32{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
     case Fl.Val.odd{_}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.fun{_, _}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.exp{_, _}:
-      K.ff(Ss.T(Re.Val.is_good(Fl.Val.chain(vs), Re.Place.value{})), h)
+      {==}
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.con{+a1, +b1}:
@@ -178,11 +178,11 @@ def view.two(t: Maybe<&2, Fl.View>, h: Ss.T(Fields.good(t))) -> Ss.T(Two.good(Fl
 def two.good(v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(Two.good(Fl.Val.two(v))):
   match v:
     case Fl.Val.lab{+k1}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.rfl{}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.opq{}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.tup{_, +a1, +b1}:
       and.i(Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1), Re.Val.is_good(a1, Re.Place.value{}), and.l(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), h)),
         and.r(Fl.Val.is_term(a1) && Fl.Val.is_term(b1) && Re.Val.is_good(a1, Re.Place.value{}), Re.Val.is_good(b1, Re.Place.value{}), h))
@@ -195,15 +195,15 @@ def two.good(v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))) -> Ss.T(T
     case Fl.Val.word{+n1, +w1}:
       view.two(Fl.Val.view(v), view.good(v, h))
     case Fl.Val.odd{+k1}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.fun{+f1, +vs1}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.exp{+f1, +vs1}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.nil{}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
     case Fl.Val.con{+a1, +b1}:
-      view.two(Fl.Val.view(v), view.good(v, h))
+      {==}
 
 # A pair as a constructor
 # -----------------------
@@ -264,13 +264,13 @@ def fields.good(n: Nat, v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
         and.r(Fl.Val.is_term(a) && Fl.Val.is_term(b), Re.Val.is_good(a, Re.Place.value{}), and.l(Fl.Val.is_term(a) && Fl.Val.is_term(b) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.value{}), h))),
         fields.good(p, b, and.r(Fl.Val.is_term(a) && Fl.Val.is_term(b) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.value{}), h)))
     case 0n Fl.Val.rfl{}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.rfl{}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
     case 0n Fl.Val.opq{}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.opq{}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
     case 0n Fl.Val.ctor{+k1, +vs1}:
       fields.view(Fl.Val.view(v), 0n, view.good(v, h))
     case 1n+(+p) Fl.Val.ctor{+k1, +vs1}:
@@ -288,25 +288,25 @@ def fields.good(n: Nat, v: Fl.Val, +h: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
     case 1n+(+p) Fl.Val.word{+n1, +w1}:
       fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
     case 0n Fl.Val.odd{+k1}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.odd{+k1}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
     case 0n Fl.Val.fun{+f1, +vs1}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.fun{+f1, +vs1}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
     case 0n Fl.Val.exp{+f1, +vs1}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.exp{+f1, +vs1}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
     case 0n Fl.Val.nil{}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.nil{}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
     case 0n Fl.Val.con{+a1, +b1}:
-      fields.view(Fl.Val.view(v), 0n, view.good(v, h))
+      {==}
     case 1n+(+p) Fl.Val.con{+a1, +b1}:
-      fields.view(Fl.Val.view(v), 1n+p, view.good(v, h))
+      {==}
 
 def of.good(t: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +h: Ss.T(List.good(t, 15n))) -> Ss.T(Re.Val.is_good(Fl.Norm.of(k, t), Re.Place.value{})):
   match t:

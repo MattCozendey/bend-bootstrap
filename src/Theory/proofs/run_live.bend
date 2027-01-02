@@ -299,23 +299,23 @@ def tree.alive(+t: Bk.Term, +g: Lv.Guard, +ps: List<&2, Maybe<&2, Lv.Piece>>, +d
     case Bk.Term.Let{+z0, +z1, +z2}:
       live.alive.at(t, g, ds, G, a, e, h)
     case Bk.Term.Typ{+z0}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Min{+z0, +z1}:
       live.alive.at(t, g, ds, G, a, e, h)
     case Bk.Term.All{+z0, +z1, +z2}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Sig{+z0, +z1, +z2}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Tup{+z0, +z1, +z2}:
       live.alive.at(t, g, ds, G, a, e, h)
     case Bk.Term.Enu{+z0}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Lab{+z0}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Eql{+z0, +z1, +z2}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Rfl{}:
-      live.alive.at(t, g, ds, G, a, e, h)
+      {==}
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       live.alive.at(t, g, ds, G, a, e, h)
 

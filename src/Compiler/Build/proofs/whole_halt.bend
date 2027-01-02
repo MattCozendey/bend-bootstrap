@@ -86,11 +86,11 @@ def lab_of(x: Bk.Term, -k: List<&2, Word(8n)>, e: {B.Term.whole(By.nf(x)) == Bk.
     case Bk.Term.Mat{+z0, +z1, +z2}:
       K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Efq{}:
-      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
+      e
     case Bk.Term.Eql{+z0, +z1, +z2}:
       K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
     case Bk.Term.Rfl{}:
-      K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
+      e
     case Bk.Term.Rwt{+z0, +z1, +z2}:
       K.ff({x == Bk.Term.Lab{k} : Bk.Term}, Equal.cong(Bk.Term, Bool, s => is_lab(s), B.Term.whole(By.nf(x)), Bk.Term.Lab{k}, e))
 

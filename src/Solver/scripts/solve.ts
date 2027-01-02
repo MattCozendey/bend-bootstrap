@@ -7,6 +7,8 @@
 // after it has read what came before:
 //
 //   hole:NAME,...     the solver is to find the bodies of these defs. What the book has for them says nothing
+//   short:NAME,...    the solver is to find shorter bodies than the book has for these defs. What it does not find stays as it is:
+//                     the def is unknown then
 //   put:FILE          the defs of this .bendtt file take the places of the ones with their names, or come at the end
 //   goal:FILE         the same, and they are holes
 //   before:NAME:FILE  the same as put, but a new def comes before the def NAME
@@ -36,7 +38,7 @@ import { getFileHash, getInputsHash, REPO, run, runModule, SEED } from "../../Sh
 import { type Effort, getAnswers, getReaches, MOST_FUEL, sendBook, type Turn } from "./ask.ts";
 import { getBook, getDefs } from "./bytes.ts";
 import { getCompact } from "./compact.ts";
-import { type Change, type Def, getChanged, getEdit, getRefs, getRefusal, type Hint, type Instance, isRefusal, type Name, type Reaches, readBook, readRefs, type Row, type Term } from "./protocol.ts";
+import { type Change, type Def, getChanged, getEdit, getRefs, getRefusal, getShorten, type Hint, type Instance, isRefusal, type Name, type Reaches, readBook, readRefs, type Row, type Term } from "./protocol.ts";
 import { getHintText, getTermText } from "./show.ts";
 
 // types
@@ -51,7 +53,7 @@ type Sorted = { readonly found: readonly Answer[]; readonly refused: readonly An
 
 // constants
 
-const USAGE = "usage: bun src/Solver/scripts/solve.ts BOOK.bendtt [hole:NAME,... | put:FILE | goal:FILE | before:NAME:FILE | drop:NAME,... | ask[:NAME,...]]...";
+const USAGE = "usage: bun src/Solver/scripts/solve.ts BOOK.bendtt [hole:NAME,... | short:NAME,... | put:FILE | goal:FILE | before:NAME:FILE | drop:NAME,... | ask[:NAME,...]]...";
 const FOLDER = join(REPO, ".cache/solver");
 const [FUEL, PASSES] = [20_000, 16];
 // how many programs stay
@@ -187,6 +189,7 @@ const getChanges = ({ defs }: Instance<Kept>, verb: string, rest: string): reado
   const take = (name: Name): Def => getDef(defs.find((def) => def.name === name) ?? fail(`the book has no def ${name}`));
   const read = (file: string): readonly Def[] => readBook(getBook(getDefs(readFileSync(file))));
   if (verb === "hole") return getNames(rest).map((name) => ({ kind: "put", def: take(name), isHole: true }));
+  if (verb === "short") return getNames(rest).flatMap((name) => getShorten(take(name)));
   if (verb === "drop") return getNames(rest).map((name) => ({ kind: "drop", name: take(name).name }));
   if (verb === "put" || verb === "goal") return read(rest).map((def) => ({ kind: "put", def, isHole: verb === "goal" }));
   const at = rest.indexOf(":");

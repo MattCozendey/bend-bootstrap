@@ -388,13 +388,11 @@ def vals(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, t: Bk.Term, +as_args: 
       %Equal.sym(Bool, El.Term.is_former(Pm.Term.ren(r, t)), El.Term.is_former(t), T.is_former(r, t)) : {El.Eval.vals.other(as_args, _) == El.Eval.vals.other(as_args, El.Term.is_former(t)) : Bool}
       {==}
     case Bk.Term.Efq{}:
-      %Equal.sym(Bool, El.Term.is_former(Pm.Term.ren(r, t)), El.Term.is_former(t), T.is_former(r, t)) : {El.Eval.vals.other(as_args, _) == El.Eval.vals.other(as_args, El.Term.is_former(t)) : Bool}
       {==}
     case Bk.Term.Eql{+a, +b, +T}:
       %Equal.sym(Bool, El.Term.is_former(Pm.Term.ren(r, t)), El.Term.is_former(t), T.is_former(r, t)) : {El.Eval.vals.other(as_args, _) == El.Eval.vals.other(as_args, El.Term.is_former(t)) : Bool}
       {==}
     case Bk.Term.Rfl{}:
-      %Equal.sym(Bool, El.Term.is_former(Pm.Term.ren(r, t)), El.Term.is_former(t), T.is_former(r, t)) : {El.Eval.vals.other(as_args, _) == El.Eval.vals.other(as_args, El.Term.is_former(t)) : Bool}
       {==}
     case Bk.Term.Rwt{+w, +P, +f}:
       %Equal.sym(Bool, El.Term.is_former(Pm.Term.ren(r, t)), El.Term.is_former(t), T.is_former(r, t)) : {El.Eval.vals.other(as_args, _) == El.Eval.vals.other(as_args, El.Term.is_former(t)) : Bool}
@@ -459,7 +457,7 @@ def redex(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Te
     case Bk.Term.Sig{+q1, +A1, +B1}:
       call(r, ok, ds, Bk.Term.App{q, f, x})
     case Bk.Term.Tup{+q1, +a1, +b1}:
-      call(r, ok, ds, Bk.Term.App{q, f, x})
+      {==}
     case Bk.Term.Prj{+h1}:
       match x:
         case Bk.Term.Var{+i2}:
@@ -493,11 +491,11 @@ def redex(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Te
         case Bk.Term.Mat{+k2, +h2, +m2}:
           call(r, ok, ds, Bk.Term.App{q, f, x})
         case Bk.Term.Efq{}:
-          call(r, ok, ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Eql{+a2, +b2, +T2}:
           call(r, ok, ds, Bk.Term.App{q, f, x})
         case Bk.Term.Rfl{}:
-          call(r, ok, ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Rwt{+w2, +P2, +f2}:
           call(r, ok, ds, Bk.Term.App{q, f, x})
     case Bk.Term.Enu{+ks1}:
@@ -539,19 +537,19 @@ def redex(+r: Pm.Ren, +ok: N.Ok(r), +ds: List<&2, Bk.Def>, +q: Bk.Quan, f: Bk.Te
         case Bk.Term.Mat{+k2, +h2, +m2}:
           call(r, ok, ds, Bk.Term.App{q, f, x})
         case Bk.Term.Efq{}:
-          call(r, ok, ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Eql{+a2, +b2, +T2}:
           call(r, ok, ds, Bk.Term.App{q, f, x})
         case Bk.Term.Rfl{}:
-          call(r, ok, ds, Bk.Term.App{q, f, x})
+          {==}
         case Bk.Term.Rwt{+w2, +P2, +f2}:
           call(r, ok, ds, Bk.Term.App{q, f, x})
     case Bk.Term.Efq{}:
-      call(r, ok, ds, Bk.Term.App{q, f, x})
+      {==}
     case Bk.Term.Eql{+a1, +b1, +T1}:
       call(r, ok, ds, Bk.Term.App{q, f, x})
     case Bk.Term.Rfl{}:
-      call(r, ok, ds, Bk.Term.App{q, f, x})
+      {==}
     case Bk.Term.Rwt{+w1, +P1, +f1}:
       call(r, ok, ds, Bk.Term.App{q, f, x})
 

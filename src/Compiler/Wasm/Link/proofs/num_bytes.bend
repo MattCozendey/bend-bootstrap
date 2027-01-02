@@ -139,8 +139,7 @@ def four.app(+a: Bs(), +b: Bs(), +c: Bs(), +d: Bs(), +x: Bs(), +y: Bs(), +s: Bs(
 def table.is(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +r: Bs()) ->
   {Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
     By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r)))))))) == Md.Module.table(n, alloc, run, z, r) : List<&2, Word(8n)>}:
-  K.heads.eq(Word(8n), Md.Section(4, By.Puts([1, 112, 0], By.Uleb.nat(n, Nil{})), Md.Section(5, By.Puts([2, 0], By.Uleb.nat(Rt.Start.pages(), By.Puts([0, 1], Nil{}))), Md.Section(6, Md.Globals.content(Md.Regs.start(Rt.Layout.main())), Md.Section(7, Md.Exports.content(alloc, run),
-    By.Put(9, By.Uleb.nat(Nat.add(5n, Nat.add(Ob.Uleb.size(n), z)), By.Puts([1, 0, 65, 0, 11], By.Uleb.nat(n, r)))))))), Md.Module.table(n, alloc, run, z, r), {==})
+  {==}
 
 def tables.is(+n: Nat, +alloc: Nat, +run: Nat, +r: Bs()) ->
   {Md.Module.table(n, alloc, run, Md.Bytes.size(Md.Counts(n, Nil{})), List.append(&2, Word(8n), Md.Counts(n, Nil{}), r)) == Md.Module.tables(n, alloc, run, r) : List<&2, Word(8n)>}:
@@ -148,7 +147,7 @@ def tables.is(+n: Nat, +alloc: Nat, +run: Nat, +r: Bs()) ->
 
 def bytes.is(+top: Nat, +n: Nat, +ts: Bs(), +alloc: Nat, +run: Nat, +size: Nat, +code: Bs()) ->
   {Md.Module.start(top, n, Md.Bytes.size(ts), List.append(&2, Word(8n), ts, Md.Module.tables(n, alloc, run, Md.Module.code(n, size, code)))) == Md.Module.bytes(top, n, ts, alloc, run, size, code) : List<&2, Word(8n)>}:
-  K.heads.eq(Word(8n), Md.Module.start(top, n, Md.Bytes.size(ts), List.append(&2, Word(8n), ts, Md.Module.tables(n, alloc, run, Md.Module.code(n, size, code)))), Md.Module.bytes(top, n, ts, alloc, run, size, code), {==})
+  {==}
 
 # FACT: the sections up to the entries of the table, then s
 def table.app(+n: Nat, +alloc: Nat, +run: Nat, +z: Nat, +s: Bs()) -> {Then(Md.Module.table(n, alloc, run, z, Nil{}), s) == Md.Module.table(n, alloc, run, z, s) : Bs()}:

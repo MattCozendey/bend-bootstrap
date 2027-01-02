@@ -260,23 +260,23 @@ def ends.is(s: Fl.Step, t: Fl.Step, e: J.Ends(s, t)) -> {Rf.is_next(s) == Rf.is_
     case Fl.Step.done{_} Fl.Step.done{_}:
       {==}
     case Fl.Step.done{_} Fl.Step.stuck{}:
-      Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
+      {==}
     case Fl.Step.done{_} Fl.Step.wrong{}:
-      Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
+      {==}
     case Fl.Step.stuck{} Fl.Step.next{_}:
       Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
     case Fl.Step.stuck{} Fl.Step.done{_}:
-      Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
+      {==}
     case Fl.Step.stuck{} Fl.Step.stuck{}:
       {==}
     case Fl.Step.stuck{} Fl.Step.wrong{}:
-      Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
+      {==}
     case Fl.Step.wrong{} Fl.Step.next{_}:
       Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
     case Fl.Step.wrong{} Fl.Step.done{_}:
-      Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
+      {==}
     case Fl.Step.wrong{} Fl.Step.stuck{}:
-      Empty.absurd({Rf.is_next(s) == Rf.is_next(t) : Bool}, e)
+      {==}
     case Fl.Step.wrong{} Fl.Step.wrong{}:
       {==}
 

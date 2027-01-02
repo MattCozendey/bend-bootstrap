@@ -636,19 +636,19 @@ def split.two(+a1: Cd.Atom, -q: Bool, +a3: Cd.Atom, -x1: Cd.Atom, -y1: Cd.Atom, 
     case Cd.Code.con{+a5, _, Cd.Code.cut{Con{_, Con{+a9, Con{_, Nil{}}}}, +d2}}:
       twin.le(C.Atom.is_loc(a1, 1n) && C.Atom.is_loc(a3, 3n) && C.Atom.is_loc(a5, 5n) && C.Atom.is_loc(a9, 9n) && C.Code.is_front(d2), C.Code.cost(d2, True{}))
     case Cd.Code.ret{+za}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.lit{+zv}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.eval{+za}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.app{+zd, +zf, +zx}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.apply{+zt, +zf, +zp}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.call{+zk, +zas}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.jump{+zk}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.push{+zf, +zas, +zc}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.tup{+zq, +za, +zb, +zc}:
@@ -674,27 +674,27 @@ def split.two(+a1: Cd.Atom, -q: Bool, +a3: Cd.Atom, -x1: Cd.Atom, -y1: Cd.Atom, 
     case Cd.Code.rfl{+za, +zc}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.min{+za, +zb}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.cut{+zas, +zc}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.more{+za, +zh, +zm}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.stuck{}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.ret{+za}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.lit{+zv}}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.eval{+za}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.app{+zd, +zf, +zx}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.apply{+zt, +zf, +zp}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.call{+zk, +zas}}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.jump{+zk}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.push{+zf, +zas, +zc}}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.tup{+zq, +za, +zb, +zc}}:
@@ -722,11 +722,11 @@ def split.two(+a1: Cd.Atom, -q: Bool, +a3: Cd.Atom, -x1: Cd.Atom, -y1: Cd.Atom, 
     case Cd.Code.con{+w1, +w2, Cd.Code.rfl{+za, +zc}}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.min{+za, +zb}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.more{+za, +zh, +zm}}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.stuck{}}:
-      K.le.refl(36n+C.Code.cost(d, False{}))
+      {==}
     case Cd.Code.con{+w1, +w2, Cd.Code.cut{Nil{}, +zc}}:
       K.le.refl(36n+C.Code.cost(d, False{}))
     case Cd.Code.con{+w1, +w2, Cd.Code.cut{Con{+z1, Nil{}}, +zc}}:

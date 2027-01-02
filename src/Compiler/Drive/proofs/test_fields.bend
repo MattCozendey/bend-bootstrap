@@ -134,19 +134,19 @@ def Each.clean(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> R.True(Ks.Val.is_cl
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
     case Cd.Val.rfl{}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
     case Cd.Val.opq{}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
     case Cd.Val.tup{_, _, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
     case Cd.Val.fun{_, _, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
     case Cd.Val.exp{_, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
     case Cd.Val.pap{_, _, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      {==}
 
 def Each.data(ys: Cd.Val, +so: Dr.Sort, h: Each(ys, so)) -> Datas(so, D.K.row(ys)):
   match ys:

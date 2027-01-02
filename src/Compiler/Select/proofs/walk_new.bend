@@ -62,8 +62,7 @@ def New.word(+w1: Nt.Wd, +w2: Nt.Wd) -> Maybe<&2, Nt.Wd>:
 def new.exp(h: Ss.Here, +w0: Nt.Wd, +w1: Nt.Wd, +w2: Nt.Wd, +wk: Nt.Wd) -> {Nt.State.exp(Ss.Here.state(h), New.test(), [w0, w1, w2, wk]) == New.word(w1, w2) : Maybe<&2, Nt.Wd>}:
   match h:
     case Ss.Here{+m, +r, +g, +new, +old}:
-      +st = Ss.Here.state(h)
-      Equal.cong(Maybe<&2, Nt.Wd>, Maybe<&2, Nt.Wd>, y => Wx.When(Wx.T1(Nt.Test.num{Nt.Num.nat{}}, w1), Wx.When(Wx.T2(Nt.Rel.lt{}, w1, Some{Nt.Wd.nat{24n}}), y)), Nt.State.exp(st, Sl.Exp.kept(Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}), [w0, w1, w2, wk]), Wx.Keep(w2, Rfl1()), Wx.kept.exp(h, Nt.Exp.loc{2n}, Nt.Exp.imm{Nt.Wd.rfl{}}, [w0, w1, w2, wk], w2, {==}))
+      {==}
 
 # the size is a Nat that is small, and the value can be an element
 def Newly(+n: Fl.Val, +v: Fl.Val, +w1: Nt.Wd, +w2: Nt.Wd) -> Data:

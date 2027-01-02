@@ -281,9 +281,7 @@ def most.word(+n: Nat, e: {H.bits(65536) == N.from(32n, n) : Word(32n)}) -> {655
 
 # the most pages of a memory
 def most() -> {U32.to_nat(65536) == Q.times2(16n, 1n) : Nat}:
-  Equal.trans(Nat, U32.to_nat(65536), U32.to_nat(U32{N.from(32n, Q.times2(16n, 1n))}), Q.times2(16n, 1n),
-    Equal.cong(U32, Nat, u => U32.to_nat(u), 65536, U32{N.from(32n, Q.times2(16n, 1n))}, most.word(Q.times2(16n, 1n), shifted(1n, H.bits(65536), {==}))),
-    Dou.u32.number(Q.times2(16n, 1n), shifted.fits(1n, {==})))
+  {==}
 
 # the index of a word of a memory has 29 bits
 def index.fits(+j: Nat, +p: Nat, +h: Has(p, j), +l: Few(p)) -> {N.fits(29n, j) == True{} : Bool}:

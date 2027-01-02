@@ -69,7 +69,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.tup{_, _, _} Fl.Op.exp{_, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.tup{_, _, _} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.tup{_, _, _} Fl.Op.pick{_, _, _, _, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.tup{_, _, _} Fl.Op.whole{_}:
@@ -85,7 +85,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.con{_, _} Fl.Op.exp{_, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.con{_, _} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.con{_, _} Fl.Op.pick{_, _, _, _, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.con{_, _} Fl.Op.whole{_}:
@@ -101,7 +101,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.ctor{_, _} Fl.Op.exp{_, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.ctor{_, _} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.ctor{_, _} Fl.Op.pick{_, _, _, _, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.ctor{_, _} Fl.Op.whole{_}:
@@ -117,7 +117,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.fun{_, _} Fl.Op.exp{_, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.fun{_, _} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.fun{_, _} Fl.Op.pick{_, _, _, _, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.fun{_, _} Fl.Op.whole{_}:
@@ -133,7 +133,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.exp{+f, +l} Fl.Op.exp{+f1, +l1}:
       fn.atoms(ls, f, l, f1, l1, s, k, t, h)
     case Fl.Op.exp{_, _} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.exp{_, _} Fl.Op.pick{_, _, _, _, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.exp{_, _} Fl.Op.whole{_}:
@@ -165,7 +165,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.pick{_, _, _, _, _} Fl.Op.exp{_, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.pick{_, _, _, _, _} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.pick{+r, +a, +b, +x, +y} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
       atom.two(ls, x, y, x1, y1, s, k, K.and.r(Rc.Atom.is(ls, b, b1), Rc.Atom.is(ls, x, x1) && Rc.Atom.is(ls, y, y1), K.and.r(Rc.Atom.is(ls, a, a1), Rc.Atom.is(ls, b, b1) && (Rc.Atom.is(ls, x, x1) && Rc.Atom.is(ls, y, y1)), K.and.r(Rc.Rel.same(r, r1), Rc.Atom.is(ls, a, a1) && (Rc.Atom.is(ls, b, b1) && (Rc.Atom.is(ls, x, x1) && Rc.Atom.is(ls, y, y1))), t))), h)
     case Fl.Op.pick{_, _, _, _, _} Fl.Op.whole{_}:
@@ -181,7 +181,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +s: Nt.Side, +k: Fun.Name(), +t: Q.
     case Fl.Op.whole{_} Fl.Op.exp{_, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.whole{_} Fl.Op.prim{_, _, _}:
-      K.ff(Boo.True(S.Op.has(p, s, k)), t)
+      t
     case Fl.Op.whole{_} Fl.Op.pick{_, _, _, _, _}:
       K.ff(Boo.True(S.Op.has(p, s, k)), t)
     case Fl.Op.whole{+x} Fl.Op.whole{+x1}:

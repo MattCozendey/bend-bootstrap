@@ -66,7 +66,7 @@ def text.is(+ss: List<&2, Nu.Slot>, +l: Lk.Linked) -> {Text(ss, l) == By.Uleb.na
 
 def module.is(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked) -> {Nu.Slots.module(ss, rt, ps, l) ==
   Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))) : List<&2, Word(8n)>}:
-  Kt.heads.eq(Word(8n), Nu.Slots.module(ss, rt, ps, l), Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))), {==})
+  {==}
 
 def slots.bytes(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +h: Cd.All.sized(ss)) -> {Nu.Slots.module(ss, rt, ps, l) == M.Header(Sc.Secs.bytes(Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.code(ss, rt, ps, l, Nil{}), Text(ss, l)), Nil{})) : List<&2, Word(8n)>}:
   %Equal.sym(List<&2, Word(8n)>, Nu.Slots.module(ss, rt, ps, l), Md.Module.bytes(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), Nu.Slots.size(ss), Nu.Slots.code(ss, rt, ps, l, Md.Names.section(By.Uleb.nat(Nu.Slots.count(ss), Nu.Slots.named(ss, l))))), module.is(ss, rt, ps, l)) :
@@ -93,14 +93,10 @@ def mid.codes(+s1: List<&2, Word(8n)>, +s3: List<&2, Word(8n)>, +n: Nat, +a: Nat
 
 # the section of the names, and that of the codes
 def secs.names(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +c: List<&2, Word(8n)>, +ns: List<&2, Word(8n)>) -> {Rd.Find(Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), c, ns), 0n) == Some{F.Sized(M.Name.names(), Mp.Names(ns))} : Maybe<&2, List<&2, Word(8n)>>}:
-  +n = List.length(&2, Nu.Slot, ss)
-  +a = Nat.sub(Lk.Obj.count(rt), 4n)
-  mid.names(Md.Types.content(U32.to_nat(Nu.Slots.top(ss, 0))), Sc.List.of(n, Nu.Slots.types(ss)), n, a, 1n+a, Sc.List.of(n, c), F.Sized(M.Name.names(), Mp.Names(ns)))
+  {==}
 
 def secs.codes(+ss: List<&2, Nu.Slot>, +rt: Ob.Obj, +c: List<&2, Word(8n)>, +ns: List<&2, Word(8n)>) -> {Rd.Find(Se.Secs(U32.to_nat(Nu.Slots.top(ss, 0)), List.length(&2, Nu.Slot, ss), Nu.Slots.types(ss), Nat.sub(Lk.Obj.count(rt), 4n), 1n+Nat.sub(Lk.Obj.count(rt), 4n), c, ns), 10n) == Some{Sc.List.of(List.length(&2, Nu.Slot, ss), c)} : Maybe<&2, List<&2, Word(8n)>>}:
-  +n = List.length(&2, Nu.Slot, ss)
-  +a = Nat.sub(Lk.Obj.count(rt), 4n)
-  mid.codes(Md.Types.content(U32.to_nat(Nu.Slots.top(ss, 0))), Sc.List.of(n, Nu.Slots.types(ss)), n, a, 1n+a, Sc.List.of(n, c), F.Sized(M.Name.names(), Mp.Names(ns)))
+  {==}
 
 # the names, read back
 def text.read(+ss: List<&2, Nu.Slot>, +l: Lk.Linked, +n: {Nw.fits(32n, List.length(&2, Nu.Slot, ss)) == True{} : Bool}, +g: {Nw.fits(32n, F.len(Text(ss, l))) == True{} : Bool}) ->

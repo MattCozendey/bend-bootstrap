@@ -108,13 +108,13 @@ def second.some(m: Maybe<&2, Nt.Number>, -z: Maybe<&2, Nt.Number>, h: Ss.T(Maybe
 def number.word(v: Fl.Val, +a: Sv.Ad, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(v)))) -> {Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}:
   match v:
     case Fl.Val.lab{_}:
-      K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
+      {==}
     case Fl.Val.opq{}:
-      K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
+      {==}
     case Fl.Val.tup{_, _, _}:
-      K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
+      {==}
     case Fl.Val.ctor{_, _}:
       K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
     case Fl.Val.nat{_}:
@@ -124,13 +124,13 @@ def number.word(v: Fl.Val, +a: Sv.Ad, h: Ss.T(Maybe.is_some(&2, Nt.Number, Fl.Va
     case Fl.Val.word{_, _}:
       {==}
     case Fl.Val.odd{_}:
-      K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
+      {==}
     case Fl.Val.fun{_, _}:
       K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
     case Fl.Val.exp{_, _}:
       K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
     case Fl.Val.nil{}:
-      K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
+      {==}
     case Fl.Val.con{_, _}:
       K.ff({Nt.Wd.number(Sv.Val.word(v, a)) == Fl.Val.number(v) : Maybe<&2, Nt.Number>}, h)
 
@@ -151,13 +151,13 @@ def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Sv.Ad, +c: Sv.Ad, +b: Bool, 
   {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}:
   match v:
     case Fl.Val.lab{+k1}:
-      K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
+      e
     case Fl.Val.rfl{}:
-      K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
+      e
     case Fl.Val.opq{}:
-      K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
+      e
     case Fl.Val.tup{+q1, +a1, +b1}:
-      K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
+      e
     case Fl.Val.ctor{+k1, +vs1}:
       K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
     case Fl.Val.nat{+n1}:
@@ -167,13 +167,13 @@ def test.rel(v: Fl.Val, +r: Nt.Rel, +w: Fl.Val, +a: Sv.Ad, +c: Sv.Ad, +b: Bool, 
     case Fl.Val.word{+n1, +w1}:
       rel.maybe(r, Nt.Number.word{n1, w1}, Fl.Number.or(Fl.Val.number(w)), Nt.Wd.number(Sv.Val.word(w, c)), b, second.word(Nt.Rel.is_two(r), w, c, second), e)
     case Fl.Val.odd{+k1}:
-      K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
+      e
     case Fl.Val.fun{+f1, +vs1}:
       K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
     case Fl.Val.exp{+f1, +vs1}:
       K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
     case Fl.Val.nil{}:
-      K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
+      e
     case Fl.Val.con{+a1, +b1}:
       K.none.some(Bool, {Nt.Test.run(Nt.Test.rel{r}, Sv.Val.word(v, a), Sv.Val.word(w, c)) == Some{b} : Maybe<&2, Bool>}, b, e)
 

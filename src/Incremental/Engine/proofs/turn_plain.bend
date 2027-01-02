@@ -112,8 +112,7 @@ def edits.of(-ns: List<&2, Bd.Want>, +hs: Lk.Homes<Bui.Seen>, -k: Nat, +ts: List
 def step.of(w: Bui.Walk<Bd.Book>, +rt: Ob.Obj) -> {Bui.Walk.step(w, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, La.Walk.edits(Bd.Book, w)) : Lk.Step}:
   match w:
     case Bui.Walk{+ns, +hs, +k, +ts, +st}:
-      %edits.of(ns, hs, k, ts, st) : {Bui.Walk.step(w, rt) == Lk.Linked.step(Lk.Linked.empty(), rt, _) : Lk.Step}
-      step.eq(Bui.Walk.step(w, rt), Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(ts, hs, Nil{})), ({==}, ({==}, ({==}, ({==}, {==})))))
+      {==}
 
 # the runtime rt with its start
 def Rt(rt: Ob.Obj, kn: Bd.Known) -> Ob.Obj:

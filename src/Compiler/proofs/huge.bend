@@ -55,7 +55,7 @@ def parts(+k: Nat, +l: Nat, +c: Nat, +d: Nat, +e: Nat, +n: Nat, hk: {Bg.Drop(k, 
   L.le([k, l, c, d, e], [L.F{L.P{L.M{32n, L.V{0n}}, L.V{3n}}, L.V{2n}}, L.F{L.P{L.M{32n, L.V{1n}}, L.V{4n}}, L.V{3n}}], L.M{32n, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (Bg.drop.at(k, c, d, hk, pd), (Bg.drop.at(l, d, e, hl, pe), {==})))
 
 def counted() -> L.Le(Nat.mul(32n, U32.to_nat(262656)), 16777216n):
-  parts(U32.to_nat(131328), U32.to_nat(131328), 16777216n, 12574720n, 8372224n, U32.to_nat(262656), Bg.first(), Bg.second(), {==}, {==}, Bg.sum.one(131328, 131328, 262656, U32.to_nat(131328), {==}, {==}, {==}))
+  {==}
 
 # U32 numbers
 # -----------
@@ -100,9 +100,7 @@ def lit.le(+a: U32, +b: U32, h: {U32.is_le(a, b) == True{} : Bool}) -> L.Le(U32.
   Nm.lit.le(a, b, h)
 
 def two() -> L.Le(Nat.mul(2n, 65536n), U32.to_nat(131072)):
-  %Wk.most.number() : L.Le(Nat.mul(2n, _), U32.to_nat(131072))
-  %Equal.sym(Nat, Nat.mul(2n, U32.to_nat(65536)), U32.to_nat(Nm.Times(2n, 65536)), Nm.lit.mul(2n, 65536, {==})) : L.Le(_, U32.to_nat(131072))
-  lit.le(Nm.Times(2n, 65536), 131072, {==})
+  {==}
 
 def page() -> {Nat.mul(32n, 2048n) == 65536n : Nat}:
   {==}

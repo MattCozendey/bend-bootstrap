@@ -642,81 +642,81 @@ def word0(q: Bk.Quan, a: Bk.Term, b: Bk.Term, -x: Word(0n), e: {q == Bk.Quan.Q1{
     case Bk.Quan.Q1{}:
       match a:
         case Bk.Term.Var{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Tup{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Prj{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Lab{+k}:
           match b:
             case Bk.Term.Var{_}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Ref{_}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Ann{_, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Let{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Typ{_}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Min{_, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.All{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Lam{_, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.App{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Sig{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Tup{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Prj{_}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Enu{_}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Lab{_}:
               h
             case Bk.Term.Mat{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Efq{}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Eql{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Rfl{}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
             case Bk.Term.Rwt{_, _, _}:
-              none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+              h
         case Bk.Term.Mat{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
     case Bk.Quan.Q2{}:
       Pk.ff({Pg.Program.unword(0n, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(0n)>}, Equal.cong(Bk.Quan, Bool, r => qone(r), q, Bk.Quan.Q1{}, e))
 
@@ -727,43 +727,43 @@ def wordS.e(+es: List<&2, Bk.Def>, +p: Nat, +k: List<&2, Word(8n)>, +bv: List<&2
     case Bk.Quan.Q1{}:
       match dz:
         case Bk.Term.Var{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Tup{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Prj{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lab{+u2}:
           wlift(p, Sd.Name.is_eq(k, Pg.Program.name.wcon()) && Sd.Name.is_eq(u1, Pg.Program.name.unit()) && Sd.Name.is_eq(u2, Pg.Program.name.unit()), Pg.Program.unbit(bv), Pg.Program.unword(p, B.Term.whole(By.nf(y))), Pg.Program.unword(p, By.nf(y)), x, h, x2 => h2 => ih(y, py, x2, h2))
         case Bk.Term.Mat{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q3, Bk.Term.Lab{k}, Bk.Term.Tup{q3, Bk.Term.Tup{q3, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
     case Bk.Quan.Q2{}:
       Pk.ff({Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, Equal.cong(Bk.Quan, Bool, r => qone(r), q3, Bk.Quan.Q1{}, e3))
 
@@ -774,119 +774,119 @@ def wordS.d(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, +k: List<&2, Word(8n
     case Bk.Quan.Q1{}:
       match ca:
         case Bk.Term.Var{ca_i}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{ca_i}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ref{ca_k}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ref{ca_k}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ann{ca_x, ca_T}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Ann{ca_x, ca_T}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Let{ca_q, ca_v, ca_f}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Let{ca_q, ca_v, ca_f}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Typ{ca_q}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Typ{ca_q}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Min{ca_a, ca_b}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Min{ca_a, ca_b}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.All{ca_q, ca_A, ca_B}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.All{ca_q, ca_A, ca_B}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lam{ca_q, ca_f}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lam{ca_q, ca_f}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.App{ca_q, ca_f, ca_x}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{ca_q, ca_f, ca_x}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Sig{ca_q, ca_A, ca_B}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Sig{ca_q, ca_A, ca_B}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Tup{ca_q, ca_a, ca_b}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{ca_q, ca_a, ca_b}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Prj{ca_h}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Prj{ca_h}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Enu{ca_ks}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Enu{ca_ks}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lab{+bv}:
           match cb:
             case Bk.Term.Var{cb_i}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Var{cb_i}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Ref{cb_k}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Ref{cb_k}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Ann{cb_x, cb_T}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Ann{cb_x, cb_T}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Let{cb_q, cb_v, cb_f}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Let{cb_q, cb_v, cb_f}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Typ{cb_q}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Typ{cb_q}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Min{cb_a, cb_b}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Min{cb_a, cb_b}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.All{cb_q, cb_A, cb_B}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.All{cb_q, cb_A, cb_B}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Lam{cb_q, cb_f}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lam{cb_q, cb_f}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.App{cb_q, cb_f, cb_x}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.App{cb_q, cb_f, cb_x}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Sig{cb_q, cb_A, cb_B}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Sig{cb_q, cb_A, cb_B}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Tup{cb_q, cb_a, cb_b}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Tup{cb_q, cb_a, cb_b}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Prj{cb_h}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Prj{cb_h}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Enu{cb_ks}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Enu{cb_ks}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Lab{+u1}:
               match d:
                 case Bk.Term.Var{d_i}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Var{d_i}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Ref{d_k}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Ref{d_k}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Ann{d_x, d_T}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Ann{d_x, d_T}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Let{d_q, d_v, d_f}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Let{d_q, d_v, d_f}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Typ{d_q}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Typ{d_q}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Min{d_a, d_b}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Min{d_a, d_b}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.All{d_q, d_A, d_B}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.All{d_q, d_A, d_B}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Lam{d_q, d_f}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Lam{d_q, d_f}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.App{d_q, d_f, d_x}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.App{d_q, d_f, d_x}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Sig{d_q, d_A, d_B}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Sig{d_q, d_A, d_B}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Tup{+q3, +y, +dz}:
               wordS.e(es, p, k, bv, u1, q3, Fld.e(es, q3, y, F.Type.word(F.Term.of_nat(p)), wc(es, fa, p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, y, Bk.Quan.Q1{}, q3, dz, (%ek : TD.TypedD<es, Nil{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}}, F.Type.word(F.Term.of_nat(1n+p))>; pw))), y, Fld.p(es, q3, y, F.Type.word(F.Term.of_nat(p)), wc(es, fa, p, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, y, Bk.Quan.Q1{}, q3, dz, (%ek : TD.TypedD<es, Nil{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Tup{q3, y, dz}}}, F.Type.word(F.Term.of_nat(1n+p))>; pw))), dz, x, h, ih)
                 case Bk.Term.Prj{d_h}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Prj{d_h}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Enu{d_ks}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Enu{d_ks}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Lab{d_k}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Lab{d_k}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Mat{d_k, d_h, d_m}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Mat{d_k, d_h, d_m}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Efq{}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Efq{}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Eql{d_a, d_b, d_T}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Eql{d_a, d_b, d_T}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Rfl{}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Rfl{}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
                 case Bk.Term.Rwt{d_e, d_P, d_f}:
-                  none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Lab{u1}}, Bk.Term.Rwt{d_e, d_P, d_f}}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+                  h
             case Bk.Term.Mat{cb_k, cb_h, cb_m}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Mat{cb_k, cb_h, cb_m}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Efq{}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Efq{}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Eql{cb_a, cb_b, cb_T}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Eql{cb_a, cb_b, cb_T}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Rfl{}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Rfl{}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
             case Bk.Term.Rwt{cb_e, cb_P, cb_f}:
-              none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{bv}, Bk.Term.Rwt{cb_e, cb_P, cb_f}}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+              h
         case Bk.Term.Mat{ca_k, ca_h, ca_m}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Mat{ca_k, ca_h, ca_m}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Efq{}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Eql{ca_a, ca_b, ca_T}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Eql{ca_a, ca_b, ca_T}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rfl{}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rwt{ca_e, ca_P, ca_f}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Rwt{ca_e, ca_P, ca_f}, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
     case Bk.Quan.Q2{}:
       Pk.ff({Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q2{}, ca, cb}, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, Equal.cong(Bk.Quan, Bool, r => qone(r), Bk.Quan.Q2{}, Bk.Quan.Q1{}, e4))
 
@@ -897,43 +897,43 @@ def wordS.c(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, +k: List<&2, Word(8n
     case Bk.Quan.Q1{}:
       match c:
         case Bk.Term.Var{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Tup{+q4, +ca, +cb}:
           wordS.d(es, fa, p, k, ek, q4, ca, cb, q1_of(es, Bk.Term.Ref{F.Name.bool()}, q4, ca, cb, bsig(es, fa), pc), d, pw, x, h, ih)
         case Bk.Term.Prj{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lab{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Mat{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q2, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
     case Bk.Quan.Q2{}:
       Pk.ff({Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, Bk.Term.Tup{q2, c, d}})) == Some{x} : Maybe<&2, Word(1n+p)>}, Equal.cong(Bk.Quan, Bool, r => qone(r), q2, Bk.Quan.Q1{}, e2))
 
@@ -942,83 +942,83 @@ def wordS.k(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, +k: List<&2, Word(8n
     case False{}:
       match b:
         case Bk.Term.Var{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Tup{b_q, b_a, b_b}:
           no_wcon({Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, p, k, Cd.Quan.whole(b_q), B.Term.whole(By.nf(b_a)), B.Term.whole(By.nf(b_b)), x, eb, h)
         case Bk.Term.Prj{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lab{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Mat{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
     case True{}:
       match b:
         case Bk.Term.Var{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Tup{+q2, +c, +d}:
           wordS.c(es, fa, p, k, Pk.name.eq(k, Pg.Program.name.wcon(), eb), q2, Fld.e(es, q2, c, Bk.Term.Ref{F.Name.bool()}, wb(es, fa, p, c, q2, d, (%Pk.name.eq(k, Pg.Program.name.wcon(), eb) : TD.TypedD<es, Nil{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, b}, F.Type.word(F.Term.of_nat(1n+p))>; pw))), c, Fld.p(es, q2, c, Bk.Term.Ref{F.Name.bool()}, wb(es, fa, p, c, q2, d, (%Pk.name.eq(k, Pg.Program.name.wcon(), eb) : TD.TypedD<es, Nil{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{_}, b}, F.Type.word(F.Term.of_nat(1n+p))>; pw))), d, pw, x, h, ih)
         case Bk.Term.Prj{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lab{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Mat{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{k}, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
 
 def wordS(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, q: Bk.Quan, a: Bk.Term, b: Bk.Term, +pw: TD.TypedD<es, Nil{}, Bk.Term.Tup{q, a, b}, F.Type.word(F.Term.of_nat(1n+p))>, -x: Word(1n+p), e: {q == Bk.Quan.Q1{} : Bk.Quan}, h: {Pg.Program.unword(1n+p, B.Term.whole(By.nf(Bk.Term.Tup{q, a, b}))) == Some{x} : Maybe<&2, Word(1n+p)>}, ih: @y: Bk.Term -> @py: TD.TypedD<es, Nil{}, y, F.Type.word(F.Term.of_nat(p))> -> @-x2: Word(p) -> {Pg.Program.unword(p, B.Term.whole(By.nf(y))) == Some{x2} : Maybe<&2, Word(p)>} -> {Pg.Program.unword(p, By.nf(y)) == Some{x2} : Maybe<&2, Word(p)>}) -> {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}:
   match q:
@@ -1027,43 +1027,43 @@ def wordS(+es: List<&2, Bk.Def>, +fa: Facts<es>, +p: Nat, q: Bk.Quan, a: Bk.Term
     case Bk.Quan.Q1{}:
       match a:
         case Bk.Term.Var{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Tup{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Prj{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Lab{+k}:
           wordS.k(es, fa, p, k, Sd.Name.is_eq(k, Pg.Program.name.wcon()), {==}, b, pw, x, h, ih)
         case Bk.Term.Mat{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(1n+p), {Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, x, h)
+          h
     case Bk.Quan.Q2{}:
       Pk.ff({Pg.Program.unword(1n+p, By.nf(Bk.Term.Tup{q, a, b})) == Some{x} : Maybe<&2, Word(1n+p)>}, Equal.cong(Bk.Quan, Bool, r => qone(r), q, Bk.Quan.Q1{}, e))
 
@@ -1073,83 +1073,83 @@ def word(+es: List<&2, Bk.Def>, +fa: Facts<es>, p: Nat, w: Bk.Term, +pw: TD.Type
     case 0n:
       match w:
         case Bk.Term.Var{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Tup{+wq, +wa, +wb0}:
           word0(wq, wa, wb0, x, q1_of(es, F.Type.word(F.Term.of_nat(0n)), wq, wa, wb0, wsig(es, fa, 0n), pw), h)
         case Bk.Term.Prj{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Lab{_}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Mat{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(0n), {Pg.Program.unword(0n, By.nf(w)) == Some{x} : Maybe<&2, Word(0n)>}, x, h)
+          h
     case 1n+(+p0):
       match w:
         case Bk.Term.Var{_}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Ref{_}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Ann{_, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Let{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Typ{_}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Min{_, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.All{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Lam{_, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.App{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Sig{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Tup{+wq, +wa, +wb0}:
           wordS(es, fa, p0, wq, wa, wb0, pw, x, q1_of(es, F.Type.word(F.Term.of_nat(1n+p0)), wq, wa, wb0, wsig(es, fa, 1n+p0), pw), h, y => py => x2 => h2 => word(es, fa, p0, y, py, x2, h2))
         case Bk.Term.Prj{_}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Enu{_}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Lab{_}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Mat{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Efq{}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Eql{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Rfl{}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
         case Bk.Term.Rwt{_, _, _}:
-          none(Word(1n+p0), {Pg.Program.unword(1n+p0, By.nf(w)) == Some{x} : Maybe<&2, Word(1n+p0)>}, x, h)
+          h
 
 # Lists of bytes
 # --------------
@@ -1363,25 +1363,25 @@ def go.k(+es: List<&2, Bk.Def>, +fa: Facts<es>, q: Bk.Quan, +k: List<&2, Word(8n
 def go(+es: List<&2, Bk.Def>, +fa: Facts<es>, u: Bk.Term, +pu: TD.TypedD<es, Nil{}, u, F.Type.bytes()>, -o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) -> {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}:
   match u:
     case Bk.Term.Var{_}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Ref{_}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Ann{_, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Let{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Typ{_}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Min{_, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.All{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Lam{_, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.App{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Sig{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Tup{+q, +a, +b}:
       match a:
         case Bk.Term.Var{_}:
@@ -1537,21 +1537,21 @@ def go(+es: List<&2, Bk.Def>, +fa: Facts<es>, u: Bk.Term, +pu: TD.TypedD<es, Nil
         case Bk.Term.Rwt{_, _, _}:
           go.abs_a({Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, q, a, b, o, q1_of(es, F.Type.bytes(), q, a, b, lsig(es, fa), pu), h, {==})
     case Bk.Term.Prj{_}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Enu{_}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Lab{_}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Mat{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Efq{}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Eql{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Rfl{}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
     case Bk.Term.Rwt{_, _, _}:
-      none(List<&2, Word(8n)>, {Pg.Program.unbytes(By.nf(u)) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}, o, h)
+      h
 
 def bytes.q1(+es: List<&2, Bk.Def>, +book: Cl.Defs.Typed(es, es), +live: {Cl.Book.is_live(es) == True{} : Bool}, +st: B.Starts<es>, +u: Bk.Term,
   +pu: TD.TypedD<es, Nil{}, u, F.Type.bytes()>, +o: List<&2, Word(8n)>, h: {Pg.Program.unbytes(B.Term.whole(By.nf(u))) == Some{o} : Maybe<&2, List<&2, Word(8n)>>}) ->

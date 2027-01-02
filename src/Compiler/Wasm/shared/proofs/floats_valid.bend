@@ -48,23 +48,23 @@ def Flo.from(o: F32.Flo, os: Operands()) -> Operands():
 
 def op(o: F32.Flo, n: V.Cn, -lb: Lb(), -k: Nat, -os: Operands(), -r: V.Code()) -> Is(Con{Bl.Flo.instr(o), r}, n, lb, k, Flo.from(o, os), r, Con{Float(), os}):
   match o n:
-    case F32.Flo.add{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.add{} n:
       {==}
-    case F32.Flo.sub{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.sub{} n:
       {==}
-    case F32.Flo.mul{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.mul{} n:
       {==}
-    case F32.Flo.div{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.div{} n:
       {==}
-    case F32.Flo.sqrt{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.sqrt{} n:
       {==}
-    case F32.Flo.floor{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.floor{} n:
       {==}
-    case F32.Flo.ceil{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.ceil{} n:
       {==}
-    case F32.Flo.trunc{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.trunc{} n:
       {==}
-    case F32.Flo.convert{} V.Cn{_, _, _, _, _, _, _}:
+    case F32.Flo.convert{} n:
       {==}
 
 # one of these takes the word, or the float, on the stack

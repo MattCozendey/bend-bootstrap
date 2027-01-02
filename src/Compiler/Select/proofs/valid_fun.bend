@@ -428,9 +428,7 @@ def Fun.is_valid(d: Nt.Fun, +fs: List<&2, Nt.Fun>) -> Bool:
       Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
 
 def valid.con(+f: Nt.Fn, +n: Nat, +c: Nt.Ins, +fs: List<&2, Nt.Fun>) -> {(Nat.is_lt(n, Nt.Fun.limit()) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) == Fun.is_valid(Nt.Fun{f, n, c}, fs) : Bool}:
-  +b = Cmp.is_lt(Nat.cmp(n, Nt.Fun.limit())) && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))
-  %K.lt.cmp(n, Nt.Fun.limit()) : {(_ && Nt.Ins.is_valid(c, n, fs, V.Depths(), Nt.Fn.depth(f, V.Depths()))) == Fun.is_valid(Nt.Fun{f, n, c}, fs) : Bool}
-  Equal.sym(Bool, Fun.is_valid(Nt.Fun{f, n, c}, fs), b, K.unfold.eq(Fun.is_valid(Nt.Fun{f, n, c}, fs), b, e => %e : K.Unfold(Bool.not(False{}), _); K.unfold.refl(Bool.not(False{}), b)))
+  {==}
 
 def truth(-b: Bool, h: {b == True{} : Bool}) -> V.T(b):
   h

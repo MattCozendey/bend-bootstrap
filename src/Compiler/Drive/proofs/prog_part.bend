@@ -224,9 +224,9 @@ def flat.tree.with(fd: Bool, b: Bool, +n: Maybe<&2, Nat>, +v: Bk.Term, +sg: Nm.T
       flat.first(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of([Fl.Atom.loc{0n}]), 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n,
         [Fa.Block.pap(k, fd), Fa.Block.pap(k, b), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}])
     case True{} False{}:
-      K.ff(O.Takes(Fa.Def.tree(ns, Cd.Def.whole(Nv.Def.code.of(Nv.Sig.of(b, n), sg, k, v))), Nt.Fn.tree(k), 1n), h)
+      h
     case False{} False{}:
-      K.ff(O.Takes(Fa.Def.tree(ns, Nv.Def.code.of(Nv.Sig.of(fd, n), sg, k, v)), Nt.Fn.tree(k), 1n), h)
+      h
 
 # the object for the calls of the def k takes the arguments that its calls give
 def call.takes(+n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, +g: Body.at(ds, k, v)) -> O.Takes(Bp.Def.blocks(Bd.Known.of(n, ds), Nt.Side.call{}, Cf.core(k, v)), Nt.Fn.call(k), List.length(&2, Bool, Pl.Def.args(Cf.core(k, v)))):

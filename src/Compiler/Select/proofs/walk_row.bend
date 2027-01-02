@@ -260,29 +260,29 @@ def rep.value(+ds: List<&2, A.Blk>, x: Gc.Tree, w: Nt.Wd, whole: Ss.T(Nd.Is.whol
     case Gc.Tree.cell{_, _, _} Nt.Wd.arr{_, _, _, _} _ _:
       {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.ptr{_, _, _, _} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.ctor{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.odd{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.lab{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.rfl{} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.opq{} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.nil{} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.nat{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.word{_, _} _ e0:
       Empty.absurd(Ash.Value(w), e0)
     case Gc.Tree.cell{_, _, _} Nt.Wd.u32{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.fun{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.exp{_} _ e0:
-      Empty.absurd(Ash.Value(w), e0)
+      {==}
     case Gc.Tree.cell{_, _, _} Nt.Wd.none{} _ e0:
       Empty.absurd(Ash.Value(w), e0)
     case Gc.Tree.cell{_, _, _} Nt.Wd.hdr{_, _} _ e0:

@@ -110,16 +110,12 @@ def list.seven(x: By.Know, z: Pc.Size, h: Pc.Is.list(x, z)) -> {Nat.is_le(By.Pri
       {==}
     case By.Know.list{_, _} Pc.Size.large{}:
       {==}
-    case By.Know.nil{} Pc.Size.small{}:
-      {==}
-    case By.Know.nil{} Pc.Size.mid{}:
-      {==}
-    case By.Know.nil{} Pc.Size.large{}:
+    case By.Know.nil{} z:
       {==}
     case By.Know.lab{} +z0:
-      K.ff({Nat.is_le(By.Price(x, Pc.Size.r(z0)), 8n) == True{} : Bool}, h)
+      {==}
     case By.Know.imm{} +z0:
-      K.ff({Nat.is_le(By.Price(x, Pc.Size.r(z0)), 8n) == True{} : Bool}, h)
+      {==}
 
 # a bound for each size is a sum with the bytes r of an index
 def by.r(z: Pc.Size, +a: Nat, +b: Nat) -> {Nat.add(a, Nat.mul(b, Pc.Size.r(z))) == Pc.Size.pick(z, Nat.add(a, Nat.mul(b, 1n)), Nat.add(a, Nat.mul(b, 2n)), Nat.add(a, Nat.mul(b, 5n))) : Nat}:

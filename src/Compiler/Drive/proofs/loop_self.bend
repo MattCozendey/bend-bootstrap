@@ -155,27 +155,27 @@ def on.length(ks: Dr.Kinds(), us: Fl.Val, h: On(ks, us)) -> {List.length(&2, May
       (_, b) = h
       Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Maybe<&2, Nt.Num>, rest), Fl.Val.length(vs), on.length(rest, vs, b))
     case Nil{} Fl.Val.lab{_}:
-      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.rfl{}:
-      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.opq{}:
-      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.tup{a, b, c}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.tup{a, b, c}) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.ctor{a, b}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.ctor{a, b}) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.nat{_}:
-      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.u32{_}:
-      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.word{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.word{a, b}) : Nat}, h)
     case Nil{} Fl.Val.odd{_}:
-      Empty.absurd({0n == Fl.Val.length(us) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.fun{a, b}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.fun{a, b}) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.exp{a, b}:
-      Empty.absurd({0n == Fl.Val.length(Fl.Val.exp{a, b}) : Nat}, h)
+      {==}
     case Nil{} Fl.Val.con{a, b}:
       Empty.absurd({0n == Fl.Val.length(Fl.Val.con{a, b}) : Nat}, h)
     case Con{_, rest} Fl.Val.lab{_}:

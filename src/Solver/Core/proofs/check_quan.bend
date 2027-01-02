@@ -110,7 +110,7 @@ def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a
     case True{} False{} False{} True{}:
       {==}
     case True{} False{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(a1, a1))) == a0 : Bool}, h)
+      h
     case False{} True{} True{} True{}:
       {==}
     case False{} True{} True{} False{}:
@@ -118,13 +118,13 @@ def lives.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool, h: {Bool.and(U32.is_lt(V2(a
     case False{} True{} False{} True{}:
       {==}
     case False{} True{} False{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(a0, a0))) == a1 : Bool}, h)
+      h
     case False{} False{} True{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(b0, b0))) == b0 : Bool}, h)
+      h
     case False{} False{} True{} False{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(b0, a0))) == b0 : Bool}, h)
+      h
     case False{} False{} False{} True{}:
-      K.ff({Ev.Quan.lives_as(Mg.Quan.of(V2(a0, a0)), Mg.Quan.of(V2(a0, b1))) == b1 : Bool}, h)
+      h
     case False{} False{} False{} False{}:
       {==}
 
@@ -141,13 +141,7 @@ def lives(+p: U32, +q: U32, hp: B.IsQuan(p), hq: B.IsQuan(q), h: {Bool.and(U32.i
 # the first field of a pair at p, used at q
 def fld_is.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool) -> B.IsQuan(S.Quan.fld(V2(a0, a1), V2(b0, b1))):
   match a0 a1 b0 b1:
-    case True{} True{} True{} True{}:
-      {==}
-    case True{} True{} True{} False{}:
-      {==}
-    case True{} True{} False{} True{}:
-      {==}
-    case True{} True{} False{} False{}:
+    case True{} True{} b0 b1:
       {==}
     case True{} False{} True{} True{}:
       {==}
@@ -157,21 +151,9 @@ def fld_is.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool) -> B.IsQuan(S.Quan.fld(V2(
       {==}
     case True{} False{} False{} False{}:
       {==}
-    case False{} True{} True{} True{}:
+    case False{} True{} b0 b1:
       {==}
-    case False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{}:
+    case False{} False{} b0 b1:
       {==}
 
 def fld_is.go(+p: U32, +q: U32, s: Two<p>, t: Two<q>) -> B.IsQuan(S.Quan.fld(p, q)):
@@ -186,37 +168,13 @@ def fld_is(+p: U32, +q: U32, hp: B.IsQuan(p), hq: B.IsQuan(q)) -> B.IsQuan(S.Qua
 
 def fld_same.at(a0: Bool, a1: Bool, b0: Bool, b1: Bool) -> {Mg.Quan.of(S.Quan.fld(V2(a0, a1), V2(b0, b1))) == Ev.Quan.fld(Mg.Quan.of(V2(a0, a1)), Mg.Quan.of(V2(b0, b1))) : Bk.Quan}:
   match a0 a1 b0 b1:
-    case True{} True{} True{} True{}:
+    case True{} True{} b0 b1:
       {==}
-    case True{} True{} True{} False{}:
+    case True{} False{} b0 b1:
       {==}
-    case True{} True{} False{} True{}:
+    case False{} True{} b0 b1:
       {==}
-    case True{} True{} False{} False{}:
-      {==}
-    case True{} False{} True{} True{}:
-      {==}
-    case True{} False{} True{} False{}:
-      {==}
-    case True{} False{} False{} True{}:
-      {==}
-    case True{} False{} False{} False{}:
-      {==}
-    case False{} True{} True{} True{}:
-      {==}
-    case False{} True{} True{} False{}:
-      {==}
-    case False{} True{} False{} True{}:
-      {==}
-    case False{} True{} False{} False{}:
-      {==}
-    case False{} False{} True{} True{}:
-      {==}
-    case False{} False{} True{} False{}:
-      {==}
-    case False{} False{} False{} True{}:
-      {==}
-    case False{} False{} False{} False{}:
+    case False{} False{} b0 b1:
       {==}
 
 def fld_same.go(+p: U32, +q: U32, s: Two<p>, t: Two<q>) -> {Mg.Quan.of(S.Quan.fld(p, q)) == Ev.Quan.fld(Mg.Quan.of(p), Mg.Quan.of(q)) : Bk.Quan}:

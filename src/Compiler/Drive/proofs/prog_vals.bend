@@ -217,11 +217,11 @@ def two.in(+v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk
     case Fl.Val.tup{_, _, _}:
       h
     case Fl.Val.lab{_}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.rfl{}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.opq{}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.ctor{_, _}:
       two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.nat{_}:
@@ -231,15 +231,15 @@ def two.in(+v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: Ok(v, bk
     case Fl.Val.word{_, _}:
       two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
     case Fl.Val.odd{_}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.fun{_, _}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.exp{_, _}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.nil{}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
     case Fl.Val.con{_, _}:
-      two.of(Fl.Val.view(v), bk, ps, view.in(v, bk, ps, h))
+      {==}
 
 # the pair that v is stored as
 def pair.in(v: Fl.Val, -bk: Nm.Trie<Bk.Def>, -ps: List<&2, Fs.Part>, h: Ok(v, bk, ps)) -> R.True(Two.in(Fl.Val.pair(v), bk, ps)):
@@ -308,11 +308,7 @@ def fields.in(n: Nat, +v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, 
       end.in(Sd.Name.is_eq(k, Pg.Program.name.unit()), bk, ps)
     case 1n+_ Fl.Val.lab{+k}:
       end.in(Sd.Name.is_eq(k, Pg.Program.name.unit()), bk, ps)
-    case 0n Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
-      {==}
-    case 0n Fl.Val.tup{Bk.Quan.Q1{}, _, _}:
-      {==}
-    case 0n Fl.Val.tup{Bk.Quan.Q2{}, _, _}:
+    case 0n Fl.Val.tup{_, _, _}:
       {==}
     case 1n+_ Fl.Val.tup{Bk.Quan.Q0{}, _, _}:
       {==}
@@ -321,9 +317,9 @@ def fields.in(n: Nat, +v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, 
     case 1n+p Fl.Val.tup{Bk.Quan.Q2{}, +a, +b}:
       map.con(Fl.Val.fields(p, b), a, bk, ps, K.and.l(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h), fields.in(p, b, bk, ps, K.and.r(H.Val.in(a, bk, ps), H.Val.in(b, bk, ps), h)))
     case 0n Fl.Val.rfl{}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 0n Fl.Val.opq{}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 0n Fl.Val.ctor{_, _}:
       fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.nat{_}:
@@ -333,19 +329,19 @@ def fields.in(n: Nat, +v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, 
     case 0n Fl.Val.word{_, _}:
       fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
     case 0n Fl.Val.odd{_}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 0n Fl.Val.fun{_, _}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 0n Fl.Val.exp{_, _}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 0n Fl.Val.nil{}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 0n Fl.Val.con{_, _}:
-      fields.view(Fl.Val.view(v), 0n, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.rfl{}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.opq{}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.ctor{_, _}:
       fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.nat{_}:
@@ -355,15 +351,15 @@ def fields.in(n: Nat, +v: Fl.Val, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, 
     case 1n+(+p) Fl.Val.word{_, _}:
       fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
     case 1n+(+p) Fl.Val.odd{_}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.fun{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.exp{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.nil{}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
     case 1n+(+p) Fl.Val.con{_, _}:
-      fields.view(Fl.Val.view(v), 1n+p, bk, ps, view.in(v, bk, ps, h))
+      {==}
 
 def norm.of(m: Maybe<&2, Fl.Val>, +k: List<&2, Word(8n)>, +bk: Nm.Trie<Bk.Def>, +ps: List<&2, Fs.Part>, h: R.True(May.in(m, bk, ps))) -> Ok(Fl.Norm.of(k, m), bk, ps):
   match m:

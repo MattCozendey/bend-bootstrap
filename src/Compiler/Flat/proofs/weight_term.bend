@@ -817,79 +817,43 @@ def mode.ok(takes: Bool, +raw_ok: Bool, x: Bk.Term, +tn: List<&2, Bool>) -> Mode
   match takes x:
     case True{} Bk.Term.Var{+i}:
       mode.var(raw_ok, i, List.get(&2, Bool, tn, i))
-    case False{} Bk.Term.Var{_}:
+    case False{} x:
       {==}
     case True{} Bk.Term.Ref{_}:
       {==}
-    case False{} Bk.Term.Ref{_}:
-      {==}
     case True{} Bk.Term.Ann{_, _}:
-      {==}
-    case False{} Bk.Term.Ann{_, _}:
       {==}
     case True{} Bk.Term.Let{_, _, _}:
       {==}
-    case False{} Bk.Term.Let{_, _, _}:
-      {==}
     case True{} Bk.Term.Typ{_}:
-      {==}
-    case False{} Bk.Term.Typ{_}:
       {==}
     case True{} Bk.Term.Min{_, _}:
       {==}
-    case False{} Bk.Term.Min{_, _}:
-      {==}
     case True{} Bk.Term.All{_, _, _}:
-      {==}
-    case False{} Bk.Term.All{_, _, _}:
       {==}
     case True{} Bk.Term.Lam{_, _}:
       {==}
-    case False{} Bk.Term.Lam{_, _}:
-      {==}
     case True{} Bk.Term.App{_, _, _}:
-      {==}
-    case False{} Bk.Term.App{_, _, _}:
       {==}
     case True{} Bk.Term.Sig{_, _, _}:
       {==}
-    case False{} Bk.Term.Sig{_, _, _}:
-      {==}
     case True{} Bk.Term.Tup{_, _, _}:
-      {==}
-    case False{} Bk.Term.Tup{_, _, _}:
       {==}
     case True{} Bk.Term.Prj{_}:
       {==}
-    case False{} Bk.Term.Prj{_}:
-      {==}
     case True{} Bk.Term.Enu{_}:
-      {==}
-    case False{} Bk.Term.Enu{_}:
       {==}
     case True{} Bk.Term.Lab{_}:
       {==}
-    case False{} Bk.Term.Lab{_}:
-      {==}
     case True{} Bk.Term.Mat{_, _, _}:
-      {==}
-    case False{} Bk.Term.Mat{_, _, _}:
       {==}
     case True{} Bk.Term.Efq{}:
       {==}
-    case False{} Bk.Term.Efq{}:
-      {==}
     case True{} Bk.Term.Eql{_, _, _}:
-      {==}
-    case False{} Bk.Term.Eql{_, _, _}:
       {==}
     case True{} Bk.Term.Rfl{}:
       {==}
-    case False{} Bk.Term.Rfl{}:
-      {==}
     case True{} Bk.Term.Rwt{_, _, _}:
-      {==}
-    case False{} Bk.Term.Rwt{_, _, _}:
       {==}
 
 # on the path, a term that runs its parts first takes no argument

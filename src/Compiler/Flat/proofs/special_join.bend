@@ -171,23 +171,23 @@ def cells.le(a: Fl.Val, +h: R.True(is_list(a))) -> T.Le(Fs.Val.words(a, False{})
     case Fl.Val.nil{}:
       {==}
     case Fl.Val.lab{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      {==}
     case Fl.Val.rfl{}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      {==}
     case Fl.Val.opq{}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      {==}
     case Fl.Val.tup{_, _, _}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      h
     case Fl.Val.ctor{_, _}:
       K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
     case Fl.Val.nat{_}:
       K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
     case Fl.Val.u32{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      {==}
     case Fl.Val.word{_, _}:
       K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
     case Fl.Val.odd{_}:
-      K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
+      {==}
     case Fl.Val.fun{_, _}:
       K.ff(T.Le(Fs.Val.words(a, False{}), cells(a)), h)
     case Fl.Val.exp{_, _}:

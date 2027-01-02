@@ -19,6 +19,7 @@ import ./tab_nat.bend as W
 import ./tab_syms.bend as S
 import ./tab_known.bend as Kn
 import ./tab_start.bend as St
+import ./call_words.bend as Cw
 
 # One value more
 # --------------
@@ -163,25 +164,7 @@ def two.in(+a: Nat, +b: Nat) -> {2n+Nat.add(a, b) == Nat.add(a, 2n+b) : Nat}:
   Equal.sym(Nat, Nat.add(a, 2n+b), 2n+Nat.add(a, b), Equal.trans(Nat, Nat.add(a, 2n+b), 1n+Nat.add(a, 1n+b), 2n+Nat.add(a, b), W.add.succ(a, 1n+b), Equal.cong(Nat, Nat, i => 1n+i, Nat.add(a, 1n+b), 1n+Nat.add(a, b), W.add.succ(a, b))))
 
 def args.con(+a: Cd.Val, b: Cd.Val) -> {args(Cd.Val.con{a, b}) == 2n+Nat.add(W.own(a), args(b)) : Nat}:
-  match b:
-    case Cd.Val.nil{}:
-      Equal.cong(Nat, Nat, i => 2n+i, W.own(a), Nat.add(W.own(a), 0n), Equal.sym(Nat, Nat.add(W.own(a), 0n), W.own(a), W.add.zero(W.own(a))))
-    case Cd.Val.con{+x, +y}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.lab{+k}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.rfl{}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.opq{}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.tup{+q, +x, +y}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.fun{+d, +f, +vs}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.exp{+f, +vs}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
-    case Cd.Val.pap{+k, +d, +vs}:
-      Equal.cong(Nat, Nat, i => 2n+i, 2n+Nat.add(W.own(a), W.own(b)), Nat.add(W.own(a), 2n+W.own(b)), two.in(W.own(a), W.own(b)))
+  Equal.cong(Nat, Nat, i => 2n+i, Cw.one(Cd.Val.con{a, b}), Nat.add(Cw.one(a), Cw.in(b)), Cw.one.con(a, b))
 
 # the list xs of arguments, and then v: not much more words than the def on xs and v have
 

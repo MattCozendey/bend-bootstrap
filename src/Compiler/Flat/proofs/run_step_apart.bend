@@ -236,11 +236,11 @@ def stored(u: Fl.Val) -> Stored(u, Fl.Val.two(u)):
     case Fl.Val.tup{_, _, _}:
       (True{}, {==})
     case Fl.Val.lab{+k}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.rfl{}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.opq{}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.ctor{+k, +vs}:
       stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.nat{+n}:
@@ -250,15 +250,15 @@ def stored(u: Fl.Val) -> Stored(u, Fl.Val.two(u)):
     case Fl.Val.word{+n, +w}:
       stored.view(Fl.Val.view(u), u, {==})
     case Fl.Val.odd{+k}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.fun{+f, +vs}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.exp{+f, +vs}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.nil{}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
     case Fl.Val.con{+a, +b}:
-      stored.view(Fl.Val.view(u), u, {==})
+      {==}
 
 # the two components are values of terms
 def comps(+E: D.Env, +u: Fl.Val, +q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, d: R.Is(D.Val.den(E, u), Cd.Val.tup{q, y, z})) -> R.P2(Bi.IsTerm(y), Bi.IsTerm(z)):

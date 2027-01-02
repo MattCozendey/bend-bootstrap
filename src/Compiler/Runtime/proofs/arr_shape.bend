@@ -122,27 +122,27 @@ def scalar.ptr(w: Nt.Wd, h: {A.Wd.is_scalar(w) == True{} : Bool}) -> Ptr.no(w):
     case Nt.Wd.u32{_}:
       {==}
     case Nt.Wd.arr{+a, +s, +k, +uw1720}:
-      arr.no(Ptr.no(w), Nt.Nat.fits8(a), h)
+      {==}
     case Nt.Wd.ptr{_, True{}, _, _}:
       K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.ptr{_, False{}, _, _}:
       K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.odd{_}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.opq{}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.nil{}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.fun{_}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.exp{_}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.none{}:
       K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.hdr{_, _}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.fwd{_}:
-      K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
+      {==}
     case Nt.Wd.adr{_}:
       K.ft(Ptr.no(w), Equal.sym(Bool, False{}, True{}, h))
     case Nt.Wd.num{_}:
