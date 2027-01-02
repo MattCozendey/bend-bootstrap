@@ -124,7 +124,7 @@ jobs:
   # where it comes from. bin/front.wasm is made twice: from its own book, and from `bend -o`'s, so that its old bytes have no part
   verdict:
     runs-on: ubuntu-24.04
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
         with:
@@ -202,7 +202,7 @@ jobs:
         run: bun src/Front/tests/run.ts
 
       # `bend -o` also refuses a wrong written type that the kernel does not need, which our parser leaves out of the book of a
-      # verdict. Its book has to give the same bin/seed.wasm. This takes 10 minutes or more, so a pull request leaves it to the merge
+      # verdict. Its book has to give the same bin/seed.wasm. This takes 95 minutes or more, so a pull request leaves it to the merge
       - name: The verdict, and bin/seed.wasm, with bend -o
         if: github.event_name == 'push'
         env:
