@@ -67,459 +67,47 @@ def Add(+x: U32, +y: U32) -> U32:
 # Run of Float.add
 # ----------------
 
-def code.eq(-P: R.End() -> Data, +c1: Sh.Code, +c2: Sh.Code, +vs: List<&2, U32>, +m: Mm.Buffers,
-  e: {c1 == c2 : Sh.Code}, h: P(R.Run(c1, 0, 0, vs, m))) -> P(R.Run(c2, 0, 0, vs, m)):
-  %e : P(R.Run(_, 0, 0, vs, m))
-  h
+def Tail() -> Sh.Code:
+  Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
+    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)), Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round())))
 
-def set.xl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, x, xh, yl, yh, rl, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.XL(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.XL(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+def Finite() -> Sh.Code:
+  Ma.Let(Ma.XHi(), Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31), Ma.Digits(Ma.XL(), Ma.FE(), Ma.Digits(Ma.YL(), Ma.YHi(), Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6), Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()), Tail())))))
 
-def set.xh(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, x, yl, yh, rl, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.XHi(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.XHi(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
+def Other() -> Sh.Code:
+  Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))), Ma.Float.nan(), Ma.Float.inf(), Ma.End()}
 
-def set.yl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, x, yh, rl, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.YL(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.YL(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.yh(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, x, rl, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.YHi(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.YHi(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.rl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, x, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.RL(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.RL(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.u(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, x, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.U(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.U(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.w(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, x, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.W(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.W(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.fs(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, x, fe, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.FS(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.FS(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.fe(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, x, fm), m))) ->
-  P(R.Run(Ma.Let(Ma.FE(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.FE(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def set.fm(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +e: Sh.Exp, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +x: U32, h: R.Is(e, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x),
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, x), m))) ->
-  P(R.Run(Ma.Let(Ma.FM(), e, c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  R.set(P, Ma.FM(), e, c, 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, x, h, next)
-
-def run.digits.xl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  next: P(R.Run(c, 0, 0, St.V(o, Vi.DigV(xl), xh, yl, yh, rl, u, w, fs, Vi.DigE(xl), fm), m))) ->
-  P(R.Run(Ma.Digits(Ma.XL(), Ma.FE(), c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  code.eq(P,
-    Ma.Let(Ma.FE(), Ma.And(Ma.Shr(Ma.X(), 23), Ma.K(255)),
-      Ma.Let(Ma.XL(), Ma.Join(Ma.And(Ma.X(), Ma.K(8388607)), Ma.Shl(Ma.Ne(Ma.V(Ma.FE()), Ma.K(0)), 23)),
-        Ma.Let(Ma.FE(), Ma.Or1(Ma.V(Ma.FE())), c))),
-    Ma.Digits(Ma.XL(), Ma.FE(), c), St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, {==},
-  set.fe(P, o, m, Ma.And(Ma.Shr(Ma.X(), 23), Ma.K(255)),
-    Ma.Let(Ma.XL(), Ma.Join(Ma.And(Ma.X(), Ma.K(8388607)), Ma.Shl(Ma.Ne(Ma.V(Ma.FE()), Ma.K(0)), 23)),
-      Ma.Let(Ma.FE(), Ma.Or1(Ma.V(Ma.FE())), c)),
-    xl, xh, yl, yh, rl, u, w, fs, fe, fm, Vi.Field(xl), {==},
-  set.xl(P, o, m, Ma.Join(Ma.And(Ma.X(), Ma.K(8388607)), Ma.Shl(Ma.Ne(Ma.V(Ma.FE()), Ma.K(0)), 23)),
-    Ma.Let(Ma.FE(), Ma.Or1(Ma.V(Ma.FE())), c),
-    xl, xh, yl, yh, rl, u, w, fs, Vi.Field(xl), fm, Vi.DigV(xl), {==},
-  set.fe(P, o, m, Ma.Or1(Ma.V(Ma.FE())), c,
-    Vi.DigV(xl), xh, yl, yh, rl, u, w, fs, Vi.Field(xl), fm, Vi.DigE(xl), {==},
-  next))))
-
-def run.digits.yl(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  next: P(R.Run(c, 0, 0, St.V(o, xl, xh, Vi.DigV(yl), Vi.DigE(yl), rl, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Digits(Ma.YL(), Ma.YHi(), c), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  code.eq(P,
-    Ma.Let(Ma.YHi(), Ma.And(Ma.Shr(Ma.Y(), 23), Ma.K(255)),
-      Ma.Let(Ma.YL(), Ma.Join(Ma.And(Ma.Y(), Ma.K(8388607)), Ma.Shl(Ma.Ne(Ma.V(Ma.YHi()), Ma.K(0)), 23)),
-        Ma.Let(Ma.YHi(), Ma.Or1(Ma.V(Ma.YHi())), c))),
-    Ma.Digits(Ma.YL(), Ma.YHi(), c), St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, {==},
-  set.yh(P, o, m, Ma.And(Ma.Shr(Ma.Y(), 23), Ma.K(255)),
-    Ma.Let(Ma.YL(), Ma.Join(Ma.And(Ma.Y(), Ma.K(8388607)), Ma.Shl(Ma.Ne(Ma.V(Ma.YHi()), Ma.K(0)), 23)),
-      Ma.Let(Ma.YHi(), Ma.Or1(Ma.V(Ma.YHi())), c)),
-    xl, xh, yl, yh, rl, u, w, fs, fe, fm, Vi.Field(yl), {==},
-  set.yl(P, o, m, Ma.Join(Ma.And(Ma.Y(), Ma.K(8388607)), Ma.Shl(Ma.Ne(Ma.V(Ma.YHi()), Ma.K(0)), 23)),
-    Ma.Let(Ma.YHi(), Ma.Or1(Ma.V(Ma.YHi())), c),
-    xl, xh, yl, Vi.Field(yl), rl, u, w, fs, fe, fm, Vi.DigV(yl), {==},
-  set.yh(P, o, m, Ma.Or1(Ma.V(Ma.YHi())), c,
-    xl, xh, Vi.DigV(yl), Vi.Field(yl), rl, u, w, fs, fe, fm, Vi.DigE(yl), {==},
-  next))))
-
-def run.nan(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  next: P(R.Run(Ma.End(), 0, 0, St.V(o, xl, xh, yl, yh, 2143289344, u, w, fs, fe, fm), m))) ->
-  P(R.Run(Ma.Float.nan(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  code.eq(P, Ma.Let(Ma.RL(), Ma.K(2143289344), Ma.End()), Ma.Float.nan(),
-    St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, {==},
-    set.rl(P, o, m, Ma.K(2143289344), Ma.End(), xl, xh, yl, yh, rl, u, w, fs, fe, fm, 2143289344, {==}, next))
-
-def run.inf(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  next: P(R.Run(Ma.Float.round(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, 1000, 1), m))) ->
-  P(R.Run(Ma.Float.inf(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  code.eq(P, Ma.Let(Ma.FE(), Ma.K(1000), Ma.Let(Ma.FM(), Ma.K(1), Ma.Float.round())), Ma.Float.inf(),
-    St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, {==},
-    set.fe(P, o, m, Ma.K(1000), Ma.Let(Ma.FM(), Ma.K(1), Ma.Float.round()), xl, xh, yl, yh, rl, u, w, fs, fe, fm, 1000, {==},
-      set.fm(P, o, m, Ma.K(1), Ma.Float.round(), xl, xh, yl, yh, rl, u, w, fs, 1000, fm, 1, {==}, next)))
-
-def add.fin.of.eq(+fs0: U32, +diff: U32, +ax: U32, +ae: U32, +bx: U32, +be: U32,
-  +by: U32, +fm2: U32, +fe2: U32, +fs2: U32,
-  hby: {Ro.Lose(O.Left(bx, 6n), U32.sub(ae, be)) == by : U32},
-  hfm: {Me.Pick(diff, U32.sub(O.Left(ax, 6n), by), U32.add(O.Left(ax, 6n), by)) == fm2 : U32},
-  hfe: {U32.add(ae, 2) == fe2 : U32},
-  hfs: {Me.Pick(U32.or(fm2, Me.Bit(U32.is_eq(diff, 0))), fs0, 0) == fs2 : U32}) ->
-  {Ro.Round(fs2, fe2, fm2) == Add.fin.of(fs0, diff, ax, ae, bx, be) : U32}:
-  %hfs : {Ro.Round(_, fe2, fm2) == Add.fin.of(fs0, diff, ax, ae, bx, be) : U32}
-  %hfe : {Ro.Round(Me.Pick(U32.or(fm2, Me.Bit(U32.is_eq(diff, 0))), fs0, 0), _, fm2) == Add.fin.of(fs0, diff, ax, ae, bx, be) : U32}
-  %hfm : {Ro.Round(Me.Pick(U32.or(_, Me.Bit(U32.is_eq(diff, 0))), fs0, 0), U32.add(ae, 2), _) == Add.fin.of(fs0, diff, ax, ae, bx, be) : U32}
-  %hby : {Ro.Round(Me.Pick(U32.or(Me.Pick(diff, U32.sub(O.Left(ax, 6n), _), U32.add(O.Left(ax, 6n), _)), Me.Bit(U32.is_eq(diff, 0))), fs0, 0), U32.add(ae, 2), Me.Pick(diff, U32.sub(O.Left(ax, 6n), _), U32.add(O.Left(ax, 6n), _))) == Add.fin.of(fs0, diff, ax, ae, bx, be) : U32}
-  {==}
-
-def add.fin.eq(+a: U32, +b: U32, +fs0: U32, +diff: U32,
-  hfs0: {Vi.Sig(a) == fs0 : U32}, hdiff: {O.Right(U32.xor(a, b), 31n) == diff : U32}) ->
-  {Add.fin.of(fs0, diff, Vi.DigV(a), Vi.DigE(a), Vi.DigV(b), Vi.DigE(b)) == Add.fin(a, b) : U32}:
-  %hfs0 : {Add.fin.of(_, diff, Vi.DigV(a), Vi.DigE(a), Vi.DigV(b), Vi.DigE(b)) == Add.fin(a, b) : U32}
-  %hdiff : {Add.fin.of(Vi.Sig(a), _, Vi.DigV(a), Vi.DigE(a), Vi.DigV(b), Vi.DigE(b)) == Add.fin(a, b) : U32}
-  {==}
-
-def add.big.eq(+a: U32, +b: U32, +fs0: U32, +bc: U32,
-  hfs0: {Vi.Sig(a) == fs0 : U32},
-  hbc: {U32.or(Me.Bit(U32.is_lt(2139095040, Vi.Abs(a))), U32.and(Me.Bit(U32.is_eq(Vi.Abs(b), 2139095040)), Me.Bit(U32.is_ne(a, b)))) == bc : U32}) ->
-  {Bool.pick(U32, U32.is_ne(bc, 0), 2143289344, Ro.Round(fs0, 1000, 1)) == Add.big(a, b) : U32}:
-  %hfs0 : {Bool.pick(U32, U32.is_ne(bc, 0), 2143289344, Ro.Round(_, 1000, 1)) == Add.big(a, b) : U32}
-  %hbc : {Bool.pick(U32, U32.is_ne(_, 0), 2143289344, Ro.Round(Vi.Sig(a), 1000, 1)) == Add.big(a, b) : U32}
-  {==}
-
-def run.ord.fin.round(+o: St.Frame, +m: Mm.Buffers,
-  +ax: U32, +diff: U32, +by: U32, +be: U32, +rl: U32, +u2: U32, +w2: U32, +fs2: U32, +fe2: U32, +fm2: U32,
-  +r: U32, +he: {Ro.Round(fs2, fe2, fm2) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(Ma.Float.round(), 0, 0, St.V(o, ax, diff, by, be, rl, u2, w2, fs2, fe2, fm2), m), Ma.End(), 0, 0)):
-  St.after(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m, r,
-    R.Run(Ma.Float.round(), 0, 0, St.V(o, ax, diff, by, be, rl, u2, w2, fs2, fe2, fm2), m),
-    Rr.round(o, m, ax, diff, by, be, rl, u2, w2, fs2, fe2, fm2, r, he),
-    +xl3 => +xh3 => +yl3 => +yh3 => +u3 => +w3 => +fs3 => +fe3 => +fm3 =>
-      St.ends(o, m, xl3, xh3, yl3, yh3, r, u3, w3, fs3, fe3, fm3, r, {==}))
-
-def run.ord.fin.fs(+o: St.Frame, +m: Mm.Buffers,
-  +ax: U32, +diff: U32, +bx: U32, +by: U32, +be: U32, +rl: U32, +u2: U32, +w2: U32, +fs0: U32, +ae: U32, +fm2: U32, +fe2: U32, +r: U32,
-  hby: {Ro.Lose(O.Left(bx, 6n), U32.sub(ae, be)) == by : U32},
-  hfm: {Me.Pick(diff, U32.sub(O.Left(ax, 6n), by), U32.add(O.Left(ax, 6n), by)) == fm2 : U32},
-  hfe: {U32.add(ae, 2) == fe2 : U32},
-  +e: {Add.fin.of(fs0, diff, ax, ae, bx, be) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()),
-    0, 0, St.V(o, ax, diff, by, be, rl, u2, w2, fs0, fe2, fm2), m), Ma.End(), 0, 0)):
-  set.fs(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)),
-    Ma.Float.round(),
-    ax, diff, by, be, rl, u2, w2, fs0, fe2, fm2,
-    Me.Pick(U32.or(fm2, Me.Bit(U32.is_eq(diff, 0))), fs0, 0), {==},
-    run.ord.fin.round(o, m, ax, diff, by, be, rl, u2, w2,
-      Me.Pick(U32.or(fm2, Me.Bit(U32.is_eq(diff, 0))), fs0, 0), fe2, fm2, r,
-      Equal.trans(U32, Ro.Round(Me.Pick(U32.or(fm2, Me.Bit(U32.is_eq(diff, 0))), fs0, 0), fe2, fm2), Add.fin.of(fs0, diff, ax, ae, bx, be), r,
-        add.fin.of.eq(fs0, diff, ax, ae, bx, be, by, fm2, fe2, Me.Pick(U32.or(fm2, Me.Bit(U32.is_eq(diff, 0))), fs0, 0), hby, hfm, hfe, {==}), e)))
-
-def run.ord.fin.fe(+o: St.Frame, +m: Mm.Buffers,
-  +ax: U32, +diff: U32, +bx: U32, +by: U32, +be: U32, +rl: U32, +u2: U32, +w2: U32, +fs0: U32, +ae: U32, +fm2: U32, +r: U32,
-  hby: {Ro.Lose(O.Left(bx, 6n), U32.sub(ae, be)) == by : U32},
-  hfm: {Me.Pick(diff, U32.sub(O.Left(ax, 6n), by), U32.add(O.Left(ax, 6n), by)) == fm2 : U32},
-  +e: {Add.fin.of(fs0, diff, ax, ae, bx, be) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round())),
-    0, 0, St.V(o, ax, diff, by, be, rl, u2, w2, fs0, ae, fm2), m), Ma.End(), 0, 0)):
-  set.fe(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()),
-    ax, diff, by, be, rl, u2, w2, fs0, ae, fm2,
-    U32.add(ae, 2), {==},
-    run.ord.fin.fs(o, m, ax, diff, bx, by, be, rl, u2, w2, fs0, ae, fm2, U32.add(ae, 2), r, hby, hfm, {==}, e))
-
-def run.ord.fin.fm(+o: St.Frame, +m: Mm.Buffers,
-  +ax: U32, +diff: U32, +bx: U32, +by: U32, +be: U32, +rl: U32, +u2: U32, +w2: U32, +fs0: U32, +ae: U32, +fm: U32, +r: U32,
-  hby: {Ro.Lose(O.Left(bx, 6n), U32.sub(ae, be)) == by : U32},
-  +e: {Add.fin.of(fs0, diff, ax, ae, bx, be) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()))),
-    0, 0, St.V(o, ax, diff, by, be, rl, u2, w2, fs0, ae, fm), m), Ma.End(), 0, 0)):
-  set.fm(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round())),
-    ax, diff, by, be, rl, u2, w2, fs0, ae, fm,
-    Me.Pick(diff, U32.sub(O.Left(ax, 6n), by), U32.add(O.Left(ax, 6n), by)), {==},
-    run.ord.fin.fe(o, m, ax, diff, bx, by, be, rl, u2, w2, fs0, ae,
-      Me.Pick(diff, U32.sub(O.Left(ax, 6n), by), U32.add(O.Left(ax, 6n), by)), r, hby, {==}, e))
-
-def run.ord.fin.lose(+o: St.Frame, +m: Mm.Buffers,
-  +ax: U32, +diff: U32, +bx: U32, +be: U32, +rl: U32, +u: U32, +w: U32, +fs0: U32, +ae: U32, +fm: U32, +r: U32,
-  +e: {Add.fin.of(fs0, diff, ax, ae, bx, be) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(
-    Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()))))),
-    0, 0, St.V(o, ax, diff, bx, be, rl, u, w, fs0, ae, fm), m), Ma.End(), 0, 0)):
-  set.yl(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round())))),
-    ax, diff, bx, be, rl, u, w, fs0, ae, fm, O.Left(bx, 6n), {==},
-  Rr.lose.yl(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()))),
-    ax, diff, O.Left(bx, 6n), be, rl, u, w, fs0, ae, fm,
-    Ma.Sub(Ma.V(Ma.FE()), Ma.YH()), U32.sub(ae, be), {==}, +u2 => +w2 =>
-    run.ord.fin.fm(o, m, ax, diff, bx, Ro.Lose(O.Left(bx, 6n), U32.sub(ae, be)), be, rl, u2, w2, fs0, ae, fm, r, {==}, e)))
-
-def run.ord.fin.of(+o: St.Frame, +m: Mm.Buffers,
-  +a: U32, +xh: U32, +b: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs0: U32, +fe: U32, +fm: U32, +diff: U32, +r: U32,
-  +hfs0: {Vi.Sig(a) == fs0 : U32}, +hdiff: {O.Right(U32.xor(a, b), 31n) == diff : U32},
-  +e: {Add.fin(a, b) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(
-    Ma.Let(Ma.XHi(), Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31),
-    Ma.Digits(Ma.XL(), Ma.FE(),
-    Ma.Digits(Ma.YL(), Ma.YHi(),
-    Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round())))))))),
-    0, 0, St.V(o, a, xh, b, yh, rl, u, w, fs0, fe, fm), m), Ma.End(), 0, 0)):
-  set.xh(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31),
-    Ma.Digits(Ma.XL(), Ma.FE(),
-    Ma.Digits(Ma.YL(), Ma.YHi(),
-    Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()))))))),
-    a, xh, b, yh, rl, u, w, fs0, fe, fm, diff, R.some(O.Right(U32.xor(a, b), 31n), diff, hdiff),
-  run.digits.xl(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Digits(Ma.YL(), Ma.YHi(),
-    Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round())))))),
-    a, diff, b, yh, rl, u, w, fs0, fe, fm,
-  run.digits.yl(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)), o, m,
-    Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)), Ma.Float.round()))))),
-    Vi.DigV(a), diff, b, yh, rl, u, w, fs0, Vi.DigE(a), fm,
-  run.ord.fin.lose(o, m, Vi.DigV(a), diff, Vi.DigV(b), Vi.DigE(b), rl, u, w, fs0, Vi.DigE(a), fm, r,
-    Equal.trans(U32, Add.fin.of(fs0, diff, Vi.DigV(a), Vi.DigE(a), Vi.DigV(b), Vi.DigE(b)), Add.fin(a, b), r,
-      add.fin.eq(a, b, fs0, diff, hfs0, hdiff), e)))))
-
-def run.ord.big.of(+o: St.Frame, +m: Mm.Buffers,
-  +a: U32, +xh: U32, +b: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs0: U32, +fe: U32, +fm: U32, +bc: U32, +r: U32,
-  +hfs0: {Vi.Sig(a) == fs0 : U32},
-  +hbc: {U32.or(Me.Bit(U32.is_lt(2139095040, Vi.Abs(a))), U32.and(Me.Bit(U32.is_eq(Vi.Abs(b), 2139095040)), Me.Bit(U32.is_ne(a, b)))) == bc : U32},
-  +e: {Add.big(a, b) == r : U32}) ->
-  St.Ends(o, m, r, R.Then(R.Run(
-    Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))),
-      Ma.Float.nan(), Ma.Float.inf(), Ma.End()},
-    0, 0, St.V(o, a, xh, b, yh, rl, u, w, fs0, fe, fm), m), Ma.End(), 0, 0)):
-  St.if.word(e1 => St.Ends(o, m, r, R.Then(e1, Ma.End(), 0, 0)),
-    Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))),
-    Ma.Float.nan(), Ma.Float.inf(), Ma.End(),
-    St.V(o, a, xh, b, yh, rl, u, w, fs0, fe, fm), m, bc,
-    R.some(U32.or(Me.Bit(U32.is_lt(2139095040, Vi.Abs(a))), U32.and(Me.Bit(U32.is_eq(Vi.Abs(b), 2139095040)), Me.Bit(U32.is_ne(a, b)))), bc, hbc),
-    +y1 =>
-      run.nan(e2 => St.Ends(o, m, r, R.Then(R.Then(e2, Ma.End(), 0, 0), Ma.End(), 0, 0)), o, m,
-        a, xh, b, yh, rl, u, w, fs0, fe, fm,
-        St.ends(o, m, a, xh, b, yh, 2143289344, u, w, fs0, fe, fm, r,
-          St.pick.yes(U32.is_ne(bc, 0), 2143289344, Ro.Round(fs0, 1000, 1), r, y1,
-            Equal.trans(U32, Bool.pick(U32, U32.is_ne(bc, 0), 2143289344, Ro.Round(fs0, 1000, 1)), Add.big(a, b), r,
-              add.big.eq(a, b, fs0, bc, hfs0, hbc), e)))),
-    +y1 =>
-      run.inf(e2 => St.Ends(o, m, r, R.Then(R.Then(e2, Ma.End(), 0, 0), Ma.End(), 0, 0)), o, m,
-        a, xh, b, yh, rl, u, w, fs0, fe, fm,
-        St.after(e2 => St.Ends(o, m, r, R.Then(R.Then(e2, Ma.End(), 0, 0), Ma.End(), 0, 0)), o, m, r,
-          R.Run(Ma.Float.round(), 0, 0, St.V(o, a, xh, b, yh, rl, u, w, fs0, 1000, 1), m),
-          Rr.round(o, m, a, xh, b, yh, rl, u, w, fs0, 1000, 1, r,
-            St.pick.no(U32.is_ne(bc, 0), 2143289344, Ro.Round(fs0, 1000, 1), r, y1,
-              Equal.trans(U32, Bool.pick(U32, U32.is_ne(bc, 0), 2143289344, Ro.Round(fs0, 1000, 1)), Add.big(a, b), r,
-                add.big.eq(a, b, fs0, bc, hfs0, hbc), e))),
-          +xl3 => +xh3 => +yl3 => +yh3 => +u3 => +w3 => +fs3 => +fe3 => +fm3 =>
-            St.ends(o, m, xl3, xh3, yl3, yh3, r, u3, w3, fs3, fe3, fm3, r, {==}))))
-
+# when a has the greater magnitude
 def run.ord(+o: St.Frame, +m: Mm.Buffers, +a: U32, +xh: U32, +b: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fe: U32, +fm: U32, +r: U32, +e: {Add.ord(a, b) == r : U32}) ->
-  St.Ends(o, m, r, R.Run(
-    Sh.Code.if{Ma.Lt(Ma.Abs(Ma.X()), Ma.Inf()),
-      Ma.Let(Ma.XHi(), Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31),
-      Ma.Digits(Ma.XL(), Ma.FE(),
-      Ma.Digits(Ma.YL(), Ma.YHi(),
-      Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-      Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-      Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-      Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-      Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)),
-      Ma.Float.round())))))))),
-      Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))),
-        Ma.Float.nan(), Ma.Float.inf(), Ma.End()},
-      Ma.End()},
-    0, 0, St.V(o, a, xh, b, yh, rl, u, w, Vi.Sig(a), fe, fm), m)):
-  St.if.bit(e0 => St.Ends(o, m, r, e0), Ma.Lt(Ma.Abs(Ma.X()), Ma.Inf()),
-    Ma.Let(Ma.XHi(), Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31),
-    Ma.Digits(Ma.XL(), Ma.FE(),
-    Ma.Digits(Ma.YL(), Ma.YHi(),
-    Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-    Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-    Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-    Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-    Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)),
-    Ma.Float.round())))))))),
-    Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))),
-      Ma.Float.nan(), Ma.Float.inf(), Ma.End()},
-    Ma.End(), St.V(o, a, xh, b, yh, rl, u, w, Vi.Sig(a), fe, fm), m, U32.is_lt(Vi.Abs(a), 2139095040), {==},
-    +y0 =>
-      run.ord.fin.of(o, m, a, xh, b, yh, rl, u, w, Vi.Sig(a), fe, fm, O.Right(U32.xor(a, b), 31n), r, {==}, {==},
-        St.pick.yes(U32.is_lt(Vi.Abs(a), 2139095040), Add.fin(a, b), Add.big(a, b), r, y0, e)),
-    +y0 =>
-      run.ord.big.of(o, m, a, xh, b, yh, rl, u, w, Vi.Sig(a), fe, fm,
-        U32.or(Me.Bit(U32.is_lt(2139095040, Vi.Abs(a))), U32.and(Me.Bit(U32.is_eq(Vi.Abs(b), 2139095040)), Me.Bit(U32.is_ne(a, b)))), r,
-        {==}, {==},
-        St.pick.no(U32.is_lt(Vi.Abs(a), 2139095040), Add.fin(a, b), Add.big(a, b), r, y0, e)))
-
-def add.ord.eq(+xl: U32, +yl: U32, +sw: U32, +a: U32, +b: U32,
-  hsw: {Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n))) == sw : U32},
-  ha: {Me.Pick(sw, yl, xl) == a : U32},
-  hb: {Me.Pick(sw, xl, yl) == b : U32}) ->
-  {Add.ord(a, b) == Add(xl, yl) : U32}:
-  %ha : {Add.ord(_, b) == Add(xl, yl) : U32}
-  %hb : {Add.ord(Me.Pick(sw, yl, xl), _) == Add(xl, yl) : U32}
-  %hsw : {Add.ord(Me.Pick(_, yl, xl), Me.Pick(_, xl, yl)) == Add(xl, yl) : U32}
-  {==}
-
-def run.add.steps(-P: R.End() -> Data, +o: St.Frame, +m: Mm.Buffers, +c: Sh.Code,
-  +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +sw: U32, +a: U32, +b: U32,
-  hsw: {Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n))) == sw : U32},
-  ha: {Me.Pick(sw, yl, xl) == a : U32},
-  hb: {Me.Pick(sw, xl, yl) == b : U32},
-  next: P(R.Run(c, 0, 0, St.V(o, a, xh, b, yh, rl, sw, xl, Vi.Sig(a), fe, fm), m))) ->
-  P(R.Run(
-    Ma.Let(Ma.U(), Ma.Lt(Ma.Shl(Ma.X(), 1), Ma.Shl(Ma.Y(), 1)),
-    Ma.Let(Ma.W(), Ma.X(),
-    Ma.Let(Ma.XL(), Ma.Pick(Ma.V(Ma.U()), Ma.Y(), Ma.X()),
-    Ma.Let(Ma.YL(), Ma.Pick(Ma.V(Ma.U()), Ma.V(Ma.W()), Ma.Y()),
-    Ma.Let(Ma.FS(), Ma.And(Ma.X(), Ma.Sign()), c))))),
-    0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  set.u(P, o, m, Ma.Lt(Ma.Shl(Ma.X(), 1), Ma.Shl(Ma.Y(), 1)),
-    Ma.Let(Ma.W(), Ma.X(), Ma.Let(Ma.XL(), Ma.Pick(Ma.V(Ma.U()), Ma.Y(), Ma.X()), Ma.Let(Ma.YL(), Ma.Pick(Ma.V(Ma.U()), Ma.V(Ma.W()), Ma.Y()), Ma.Let(Ma.FS(), Ma.And(Ma.X(), Ma.Sign()), c)))),
-    xl, xh, yl, yh, rl, u, w, fs, fe, fm, sw, R.some(Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n))), sw, hsw),
-  set.w(P, o, m, Ma.X(),
-    Ma.Let(Ma.XL(), Ma.Pick(Ma.V(Ma.U()), Ma.Y(), Ma.X()), Ma.Let(Ma.YL(), Ma.Pick(Ma.V(Ma.U()), Ma.V(Ma.W()), Ma.Y()), Ma.Let(Ma.FS(), Ma.And(Ma.X(), Ma.Sign()), c))),
-    xl, xh, yl, yh, rl, sw, w, fs, fe, fm, xl, {==},
-  set.xl(P, o, m, Ma.Pick(Ma.V(Ma.U()), Ma.Y(), Ma.X()),
-    Ma.Let(Ma.YL(), Ma.Pick(Ma.V(Ma.U()), Ma.V(Ma.W()), Ma.Y()), Ma.Let(Ma.FS(), Ma.And(Ma.X(), Ma.Sign()), c)),
-    xl, xh, yl, yh, rl, sw, xl, fs, fe, fm, a, R.some(Me.Pick(sw, yl, xl), a, ha),
-  set.yl(P, o, m, Ma.Pick(Ma.V(Ma.U()), Ma.V(Ma.W()), Ma.Y()),
-    Ma.Let(Ma.FS(), Ma.And(Ma.X(), Ma.Sign()), c),
-    a, xh, yl, yh, rl, sw, xl, fs, fe, fm, b, R.some(Me.Pick(sw, xl, yl), b, hb),
-  set.fs(P, o, m, Ma.And(Ma.X(), Ma.Sign()), c,
-    a, xh, b, yh, rl, sw, xl, fs, fe, fm, Vi.Sig(a), {==},
-  next)))))
-
-def run.add.of(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +sw: U32, +a: U32, +b: U32, +r: U32,
-  +hsw: {Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n))) == sw : U32},
-  +ha: {Me.Pick(sw, yl, xl) == a : U32},
-  +hb: {Me.Pick(sw, xl, yl) == b : U32},
-  +e: {Add(xl, yl) == r : U32}) ->
-  St.Ends(o, m, r, R.Run(Ma.Float.add(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  code.eq(e0 => St.Ends(o, m, r, e0),
-    Ma.Let(Ma.U(), Ma.Lt(Ma.Shl(Ma.X(), 1), Ma.Shl(Ma.Y(), 1)),
-    Ma.Let(Ma.W(), Ma.X(),
-    Ma.Let(Ma.XL(), Ma.Pick(Ma.V(Ma.U()), Ma.Y(), Ma.X()),
-    Ma.Let(Ma.YL(), Ma.Pick(Ma.V(Ma.U()), Ma.V(Ma.W()), Ma.Y()),
-    Ma.Let(Ma.FS(), Ma.And(Ma.X(), Ma.Sign()),
-      Sh.Code.if{Ma.Lt(Ma.Abs(Ma.X()), Ma.Inf()),
-        Ma.Let(Ma.XHi(), Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31),
-        Ma.Digits(Ma.XL(), Ma.FE(),
-        Ma.Digits(Ma.YL(), Ma.YHi(),
-        Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-        Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-        Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-        Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-        Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)),
-        Ma.Float.round())))))))),
-        Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))),
-          Ma.Float.nan(), Ma.Float.inf(), Ma.End()},
-        Ma.End()}))))),
-    Ma.Float.add(), St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m, {==},
-    run.add.steps(e0 => St.Ends(o, m, r, e0), o, m,
-      Sh.Code.if{Ma.Lt(Ma.Abs(Ma.X()), Ma.Inf()),
-        Ma.Let(Ma.XHi(), Ma.Shr(Ma.Xor(Ma.X(), Ma.Y()), 31),
-        Ma.Digits(Ma.XL(), Ma.FE(),
-        Ma.Digits(Ma.YL(), Ma.YHi(),
-        Ma.Let(Ma.YL(), Ma.Shl(Ma.Y(), 6),
-        Ma.Lose(Ma.YL(), Ma.Sub(Ma.V(Ma.FE()), Ma.YH()),
-        Ma.Let(Ma.FM(), Ma.Pick(Ma.XH(), Ma.Sub(Ma.Shl(Ma.X(), 6), Ma.Y()), Ma.Add(Ma.Shl(Ma.X(), 6), Ma.Y())),
-        Ma.Let(Ma.FE(), Ma.Add(Ma.V(Ma.FE()), Ma.K(2)),
-        Ma.Let(Ma.FS(), Ma.Pick(Ma.Join(Ma.V(Ma.FM()), Ma.Eq(Ma.XH(), Ma.K(0))), Ma.V(Ma.FS()), Ma.K(0)),
-        Ma.Float.round())))))))),
-        Sh.Code.if{Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))),
-          Ma.Float.nan(), Ma.Float.inf(), Ma.End()},
-        Ma.End()},
-      xl, xh, yl, yh, rl, u, w, fs, fe, fm, sw, a, b, hsw, ha, hb,
-      run.ord(o, m, a, xh, b, yh, rl, sw, xl, fe, fm, r,
-        Equal.trans(U32, Add.ord(a, b), Add(xl, yl), r, add.ord.eq(xl, yl, sw, a, b, hsw, ha, hb), e))))
-
-def run.add.sw(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +sw: U32, +r: U32, hsw: {Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n))) == sw : U32}, +e: {Add(xl, yl) == r : U32}) ->
-  St.Ends(o, m, r, R.Run(Ma.Float.add(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  run.add.of(o, m, xl, xh, yl, yh, rl, u, w, fs, fe, fm, sw, Me.Pick(sw, yl, xl), Me.Pick(sw, xl, yl), r, hsw, {==}, {==}, e)
+  St.Ends(o, m, r, R.Run(Sh.Code.if{Ma.Lt(Ma.Abs(Ma.X()), Ma.Inf()), Finite(), Other(), Ma.End()}, 0, 0, St.V(o, a, xh, b, yh, rl, u, w, Vi.Sig(a), fe, fm), m)):
+  +vs = St.V(o, a, xh, b, yh, rl, u, w, Vi.Sig(a), fe, fm)
+  +odd = U32.or(Me.Bit(U32.is_lt(2139095040, Vi.Abs(a))), U32.and(Me.Bit(U32.is_eq(Vi.Abs(b), 2139095040)), Me.Bit(U32.is_ne(a, b))))
+  +inf = Ro.Round(Vi.Sig(a), 1000, 1)
+  +diff = O.Right(U32.xor(a, b), 31n)
+  +ax = Vi.DigV(a)
+  +ae = Vi.DigE(a)
+  +be = Vi.DigE(b)
+  +y6 = O.Left(Vi.DigV(b), 6n)
+  +k = Ro.Few(U32.sub(ae, be))
+  +by = Ro.Lose.by(y6, Wo.Bits(k))
+  +f = Me.Pick(diff, U32.sub(O.Left(ax, 6n), by), U32.add(O.Left(ax, 6n), by))
+  St.if.bit(z => St.Ends(o, m, r, z), Ma.Lt(Ma.Abs(Ma.X()), Ma.Inf()), Finite(), Other(), Ma.End(), vs, m, U32.is_lt(Vi.Abs(a), 2139095040), {==},
+    +y => St.after.end(o, m, r, R.Run(Finite(), 0, 0, vs, m),
+      Rr.lose(z => St.Ends(o, m, r, z), Ma.YL(), Tail(), St.V(o, ax, diff, y6, be, rl, k, w, Vi.Sig(a), ae, fm), m, y6, k, {==}, {==}, {==}, {==}, {==},
+      Rr.round(o, m, ax, diff, by, be, rl, k, O.Right(y6, Wo.Bits(k)), Me.Pick(U32.or(f, Me.Bit(U32.is_eq(diff, 0))), Vi.Sig(a), 0), U32.add(ae, 2), f, r,
+        St.pick.yes(U32.is_lt(Vi.Abs(a), 2139095040), Add.fin(a, b), Add.big(a, b), r, y, e)))),
+    +y =>
+      +e1 = St.pick.no(U32.is_lt(Vi.Abs(a), 2139095040), Add.fin(a, b), Add.big(a, b), r, y, e)
+      St.after.end(o, m, r, R.Run(Other(), 0, 0, vs, m),
+      St.if.word(z => St.Ends(o, m, r, z), Ma.Join(Ma.Lt(Ma.Inf(), Ma.Abs(Ma.X())), Ma.And(Ma.Eq(Ma.Abs(Ma.Y()), Ma.Inf()), Ma.Ne(Ma.X(), Ma.Y()))), Ma.Float.nan(), Ma.Float.inf(), Ma.End(), vs, m, odd, {==},
+        +y1 => St.ends(o, m, a, xh, b, yh, 2143289344, u, w, Vi.Sig(a), fe, fm, r, St.pick.yes(U32.is_ne(odd, 0), 2143289344, inf, r, y1, e1)),
+        +y1 => St.after.end(o, m, r, R.Run(Ma.Float.inf(), 0, 0, vs, m),
+          Rr.round(o, m, a, xh, b, yh, rl, u, w, Vi.Sig(a), 1000, 1, r, St.pick.no(U32.is_ne(odd, 0), 2143289344, inf, r, y1, e1))))))
 
 def run.add(+o: St.Frame, +m: Mm.Buffers, +xl: U32, +xh: U32, +yl: U32, +yh: U32, +rl: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32, +r: U32, +e: {Add(xl, yl) == r : U32}) ->
   St.Ends(o, m, r, R.Run(Ma.Float.add(), 0, 0, St.V(o, xl, xh, yl, yh, rl, u, w, fs, fe, fm), m)):
-  run.add.sw(o, m, xl, xh, yl, yh, rl, u, w, fs, fe, fm, Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n))), r, {==}, e)
+  +sw = Me.Bit(U32.is_lt(O.Left(xl, 1n), O.Left(yl, 1n)))
+  run.ord(o, m, Me.Pick(sw, yl, xl), xh, Me.Pick(sw, xl, yl), yh, rl, sw, xl, fe, fm, r, e)
 
 # Bitwise and word helpers
 # ------------------------
@@ -2540,28 +2128,11 @@ def pure.add(+x: U32, +y: U32) -> {Add(x, y) == U32{F32.Float32.add(Me.Word.of(x
 # Laws
 # ----
 
-def body.xor.is(+o: St.Frame, +m: Mm.Buffers, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
-  +c: U32, hc: {St.Frame.code(o) == c : U32}) ->
-  R.Is(Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
-    U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n))):
-  R.bin(Sh.Bin.xor{}, Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
-    y1, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n), U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n)), {==},
-    R.bin(Sh.Bin.shl{}, Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), Ma.K(31), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
-      Me.Bit(U32.is_eq(c, 72)), 31, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n),
-      R.bin(Sh.Bin.eq{}, Ma.V(Ma.Code()), Ma.K(72), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m,
-        c, 72, Me.Bit(U32.is_eq(c, 72)), (%hc : R.Is(Ma.V(Ma.Code()), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m, _); {==}), {==}, {==}),
-      {==}, {==}),
-    {==})
-
 def run.body(+o: St.Frame, +m: Mm.Buffers, +x1: U32, +x2: U32, +y1: U32, +y2: U32, +u: U32, +w: U32, +fs: U32, +fe: U32, +fm: U32,
   +c: U32, +hc: {St.Frame.code(o) == c : U32}, +r: U32, +e: {Add(x1, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n))) == r : U32}) ->
   St.Ends(o, m, r, R.Run(Ma.Let(Ma.YL(), Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add()), 0, 0, St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m)):
-  set.yl(e0 => St.Ends(o, m, r, e0), o, m,
-    Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add(),
-    x1, x2, y1, y2, x1, u, w, fs, fe, fm,
-    U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n)),
-    body.xor.is(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, c, hc),
-    run.add(o, m, x1, x2, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(c, 72)), 31n)), y2, x1, u, w, fs, fe, fm, r, e))
+  run.add(o, m, x1, x2, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(St.Frame.code(o), 72)), 31n)), y2, x1, u, w, fs, fe, fm, r,
+    (%Equal.sym(U32, St.Frame.code(o), c, hc) : {Add(x1, U32.xor(y1, O.Left(Me.Bit(U32.is_eq(_, 72)), 31n))) == r : U32}; e))
 
 def shl.zero() -> {O.Left(Me.Bit(U32.is_eq(71, 72)), 31n) == 0 : U32}:
   {==}
@@ -2576,10 +2147,7 @@ def add.eq(+x1: U32, +y1: U32) ->
 # LAW: add gives Float32.add
 def add() -> Lw.Law(F32.Flo.add{}):
   Fls.turn(F32.Flo.add{}, +o => +m => +x1 => +x2 => +y1 => +y2 => +u => +w => +fs => +fe => +fm => hc =>
-    code.eq(e0 => St.Ends(o, m, Lw.Bits(F32.Flo.add{}, x1, y1), e0),
-      Ma.Let(Ma.YL(), Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add()),
-      Fls.Body(F32.Flo.add{}), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m, {==},
-      run.body(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, 71, hc, Lw.Bits(F32.Flo.add{}, x1, y1), add.eq(x1, y1))))
+    run.body(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, 71, hc, Lw.Bits(F32.Flo.add{}, x1, y1), add.eq(x1, y1)))
 
 def sub.bits.eq(+x1: U32, +y1: U32) ->
   {U32{F32.Float32.add(Me.Word.of(x1), Me.Word.of(U32.xor(y1, 2147483648)))} == Lw.Bits(F32.Flo.sub{}, x1, y1) : U32}:
@@ -2599,7 +2167,4 @@ def sub.eq(+x1: U32, +y1: U32) ->
 # LAW: sub gives Float32.sub
 def sub() -> Lw.Law(F32.Flo.sub{}):
   Fls.turn(F32.Flo.sub{}, +o => +m => +x1 => +x2 => +y1 => +y2 => +u => +w => +fs => +fe => +fm => hc =>
-    code.eq(e0 => St.Ends(o, m, Lw.Bits(F32.Flo.sub{}, x1, y1), e0),
-      Ma.Let(Ma.YL(), Ma.Xor(Ma.Y(), Ma.Shl(Ma.Eq(Ma.V(Ma.Code()), Ma.K(72)), 31)), Ma.Float.add()),
-      Fls.Body(F32.Flo.sub{}), St.V(o, x1, x2, y1, y2, x1, u, w, fs, fe, fm), m, {==},
-      run.body(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, 72, hc, Lw.Bits(F32.Flo.sub{}, x1, y1), sub.eq(x1, y1))))
+    run.body(o, m, x1, x2, y1, y2, u, w, fs, fe, fm, 72, hc, Lw.Bits(F32.Flo.sub{}, x1, y1), sub.eq(x1, y1)))

@@ -2,6 +2,7 @@
 # ================================
 
 import Base
+import ../../../Book/Same/impl.bend as Smi
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
@@ -99,7 +100,7 @@ def calls.row(r0: Pm.Row, -p: Pm.Prim, +ns: List<&2, List<&2, Word(8n)>>, b: Bk.
   h: Sp.Same(1n+m, px, t, u, Pm.Ren.names(r, tl(ns)))) -> Sp.Same(1n+m, px, t, u, So.calls(Pm.Fit.back(r, Pm.Row.fit(r0, p, ns, b)))):
   match r0:
     case Pm.Row{+us, +v}:
-      calls.if(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns, m, px, t, u, r, h)
+      calls.if(Smi.Term.same(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns, m, px, t, u, r, h)
 
 def tl.ren(+r: Pm.Ren, ns: List<&2, List<&2, Word(8n)>>) -> {tl(Pm.Ren.names(r, ns)) == Pm.Ren.names(r, tl(ns)) : List<&2, List<&2, Word(8n)>>}:
   match ns:

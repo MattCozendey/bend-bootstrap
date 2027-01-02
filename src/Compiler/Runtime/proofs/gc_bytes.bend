@@ -7,6 +7,7 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
+import ./gc_num.bend as Nm
 import ../../../Shared/proofs/lin.bend as L
 import ./gc_does.bend as D
 import ./gc_ops.bend as O
@@ -121,7 +122,7 @@ def alloc.mono(+a: Nat, +b: Nat, +h: Sp.Le(a, b)) -> Sp.Le(Sp.Alloc.words(a), Sp
 
 def alloc.ask(+y: Rt.Layout, fine: Sp.Layout.fine(y), +b: Nat, +le: Sp.Le(b, Rt.Layout.input(y))) -> Sp.Le(Sp.Alloc.words(b), U32.to_nat(Sp.Ask.most())):
   (_, (_, (_, (_, (_, (_, (h, _))))))) = fine
-  K.le.trans(Sp.Alloc.words(b), Sp.Alloc.words(Rt.Layout.input(y)), U32.to_nat(Sp.Ask.most()), alloc.mono(b, Rt.Layout.input(y), le), h)
+  Nm.le.trans(Sp.Alloc.words(b), Sp.Alloc.words(Rt.Layout.input(y)), U32.to_nat(Sp.Ask.most()), alloc.mono(b, Rt.Layout.input(y), le), h)
 
 # the sums of the code: the words of the bytes, twice the bytes, and both. They are
 # stated for any number ask: with the large one Bend would count

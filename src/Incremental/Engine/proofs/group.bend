@@ -6,6 +6,7 @@
 # that say whether it is a primitive (prims.sub).
 
 import Base
+import ../../../Book/Same/impl.bend as Smi
 import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
@@ -279,7 +280,7 @@ def fit.if(ok: Bool, +p: Pm.Prim, +us: List<&2, Pm.Prim>, ns: Names(), +ks: Name
 def row.fit(r: Pm.Row, +p: Pm.Prim, +ns: Names(), +b: Bk.Term, +ks: Names(), s: St.Sub(ns, ks)) -> Fits(Pm.Row.fit(r, p, ns, b), ks):
   match r:
     case Pm.Row{+us, +v}:
-      fit.if(Pm.Term.is_eq(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns, ks, s)
+      fit.if(Smi.Term.same(b, Pm.Pat.term(v, ns, Pg.Program.name.unit())), p, us, ns, ks, s)
 
 # Through a swap
 # --------------
