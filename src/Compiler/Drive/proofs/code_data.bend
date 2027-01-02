@@ -22,6 +22,8 @@ import ./tab_names.bend as Tn
 import ./val_imm.bend as Vi
 import ./val_den.bend as Vd
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as K
 
 # Lists
 # -----
@@ -34,19 +36,14 @@ def all_data(xs: Cd.Val) -> Bool:
     case _:
       True{}
 
-def and.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.and(Bool.and(a, b), c) == Bool.and(a, Bool.and(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def append.data(xs: Cd.Val, +ys: Cd.Val) -> {all_data(Cd.Val.append(xs, ys)) == Bool.and(all_data(xs), all_data(ys)) : Bool}:
   match xs:
     case Cd.Val.con{+a, +b}:
-      Equal.trans(Bool, Bool.and(Cd.Val.is_data(a), all_data(Cd.Val.append(b, ys))), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)),
-        Equal.cong(Bool, Bool, z => Bool.and(Cd.Val.is_data(a), z), all_data(Cd.Val.append(b, ys)), Bool.and(all_data(b), all_data(ys)), append.data(b, ys)),
-        Equal.sym(Bool, Bool.and(Bool.and(Cd.Val.is_data(a), all_data(b)), all_data(ys)), Bool.and(Cd.Val.is_data(a), Bool.and(all_data(b), all_data(ys))), and.assoc(Cd.Val.is_data(a), all_data(b), all_data(ys))))
+      +t1 = Cd.Val.is_data(a)
+      -t2 = Bool.and(t1, all_data(Cd.Val.append(b, ys)))
+      %Equal.sym(Bool, Bool.and(Bool.and(t1, all_data(b)), all_data(ys)), Bool.and(t1, Bool.and(all_data(b), all_data(ys))), K.assoc(t1, all_data(b), all_data(ys))) : {t2 == _ : Bool}
+      %append.data(b, ys) : {t2 == Bool.and(t1, _) : Bool}
+      {==}
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -64,15 +61,8 @@ def append.data(xs: Cd.Val, +ys: Cd.Val) -> {all_data(Cd.Val.append(xs, ys)) == 
     case Cd.Val.nil{}:
       {==}
 
-def and.true(b: Bool) -> {Bool.and(b, True{}) == b : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 def one.data(+v: Cd.Val) -> {all_data(Sy.one(v)) == Cd.Val.is_data(v) : Bool}:
-  and.true(Cd.Val.is_data(v))
+  K.and.t(Cd.Val.is_data(v))
 
 # the pairs of the values xs
 def row.data(xs: Cd.Val) -> {Cd.Val.is_data(D.K.row(xs)) == all_data(xs) : Bool}:
@@ -112,39 +102,24 @@ def fields.data(n: Nat, t: Cd.Val, +xs: Cd.Val, h: R.Is(Cd.Val.fields(n, t), xs)
       By.bool(Cd.Val.is_unit(t), ok => @h2: R.Is(Cd.Val.fields.end(ok), xs) -> {Cd.Val.is_data(Cd.Val.lab{k}) == all_data(xs) : Bool}, h2 => Sy.is.use(Cd.Val.nil{}, z => {True{} == all_data(z) : Bool}, xs, h2, {==}), h2 => Sy.no.use({True{} == all_data(xs) : Bool}, xs, h2))(h)
     case 1n+(+p) Cd.Val.tup{+q, +a, +b}:
       con.data(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b), Cd.Val.is_data(b), xs, h, ys => e => fields.data(p, b, ys, e))
-    case 0n Cd.Val.rfl{}:
+    case _ Cd.Val.rfl{}:
       Sy.no.use({True{} == all_data(xs) : Bool}, xs, h)
-    case 0n Cd.Val.opq{}:
+    case _ Cd.Val.opq{}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
     case 0n Cd.Val.tup{+q, +a, +b}:
       Sy.no.use({Cd.Val.is_data(t) == all_data(xs) : Bool}, xs, h)
-    case 0n Cd.Val.fun{_, _, _}:
+    case _ Cd.Val.fun{_, _, _}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 0n Cd.Val.exp{_, _}:
+    case _ Cd.Val.exp{_, _}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 0n Cd.Val.pap{_, _, _}:
+    case _ Cd.Val.pap{_, _, _}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 0n Cd.Val.nil{}:
+    case _ Cd.Val.nil{}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 0n Cd.Val.con{_, _}:
+    case _ Cd.Val.con{_, _}:
       Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
     case 1n+_ Cd.Val.lab{_}:
       Sy.no.use({True{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.rfl{}:
-      Sy.no.use({True{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.opq{}:
-      Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.fun{_, _, _}:
-      Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.exp{_, _}:
-      Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.pap{_, _, _}:
-      Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.nil{}:
-      Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-    case 1n+_ Cd.Val.con{_, _}:
-      Sy.no.use({False{} == all_data(xs) : Bool}, xs, h)
-
 # What the optimizer sees
 # -----------------------
 
@@ -152,11 +127,11 @@ def fields.data(n: Nat, t: Cd.Val, +xs: Cd.Val, h: R.Is(Cd.Val.fields(n, t), xs)
 def Dig.is(d: Dr.Dig, -kd: List<&2, Cd.Def>, -r: D.Rho(), -b: Bool) -> Data:
   match d:
     case Dr.Dig.more{ss}:
-      Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Syms.den(kd, r, ss), ys), {b == all_data(ys) : Bool})>
+      Sigma<&2, &2, Cd.Val, ys => K.P2(R.Is(D.Syms.den(kd, r, ss), ys), {b == all_data(ys) : Bool})>
     case Dr.Dig.no{}:
-      {b == False{} : Bool}
+      K.No(b)
     case Dr.Dig.ask{i}:
-      Sigma<&2, &2, Cd.Val, w => R.P2(R.Is(D.Rho.at(r, i), w), {b == Cd.Val.is_data(w) : Bool})>
+      Sigma<&2, &2, Cd.Val, w => K.P2(R.Is(D.Rho.at(r, i), w), {b == Cd.Val.is_data(w) : Bool})>
 
 def row.use(m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Row.den(m), x), f: @+ys: Cd.Val -> @+a: R.Is(m, ys) -> G(D.K.row(ys))) -> G(x):
   match m:
@@ -166,13 +141,13 @@ def row.use(m: Maybe<&2, Cd.Val>, -G: Cd.Val -> Type, -x: Cd.Val, h: R.Is(D.Row.
       Sy.no.use(G(x), x, h)
 
 # a value whose sort says that it is Data
-def sort.data(-kd: List<&2, Cd.Def>, -r: D.Rho(), -v: Cd.Val, h: R.True(Cd.Val.is_data(v))) -> Dig.is(Dr.Dig.more{Nil{}}, kd, r, Cd.Val.is_data(v)):
+def sort.data(-kd: List<&2, Cd.Def>, -r: D.Rho(), -v: Cd.Val, h: K.Yes(Cd.Val.is_data(v))) -> Dig.is(Dr.Dig.more{Nil{}}, kd, r, Cd.Val.is_data(v)):
   (Cd.Val.nil{}, ({==}, h))
 
 def sort.num(-t: Nt.Num, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: Fl.Val, -kd: List<&2, Cd.Def>, -r: D.Rho(), -v: Cd.Val, h: R.Sorted(Dr.Sort.num{t}, at, x, i, env, v)) -> Dig.is(Dr.Dig.more{Nil{}}, kd, r, Cd.Val.is_data(v)):
   (+z, p) = h
   (e, _) = p
-  sort.data(kd, r, v, (%Equal.sym(Cd.Val, v, D.K.num(z), e) : R.True(Cd.Val.is_data(_)); V.num.data(z)))
+  sort.data(kd, r, v, (%Equal.sym(Cd.Val, v, D.K.num(z), e) : K.Yes(Cd.Val.is_data(_)); V.num.data(z)))
 
 # a value of which only its node is known
 def node.dig(nd: Dr.Node, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val, k: R.Is(D.Rho.at(r, i), v), h: R.Known(nd, R.Cx.env(x), env, r, v)) ->
@@ -180,26 +155,26 @@ def node.dig(nd: Dr.Node, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.V
   match nd:
     case Dr.Node.tup{+q, +a, +b}:
       Vk.pair.use(q, D.Sym.den(R.Cx.defs(x), r, a), D.Sym.den(R.Cx.defs(x), r, b), z => Dig.is(Dr.Dig.pair(Cd.Quan.is_dead(q), a, b), R.Cx.defs(x), r, Cd.Val.is_data(z)), v, h,
-        y => z => p => q2 => t => By.bool(Cd.Quan.is_dead(q), dead => Dig.is(Dr.Dig.pair(dead, a, b), R.Cx.defs(x), r, Bool.and(Bool.or(dead, Cd.Val.is_data(y)), Cd.Val.is_data(z))), (Sy.one(z), (Sy.syms.one(b, R.Cx.defs(x), r, z, q2), Equal.sym(Bool, all_data(Sy.one(z)), Cd.Val.is_data(z), one.data(z)))), (Sy.two(y, z), (Sy.syms.two(a, b, R.Cx.defs(x), r, y, z, p, q2), Equal.cong(Bool, Bool, u => Bool.and(Cd.Val.is_data(y), u), Cd.Val.is_data(z), all_data(Sy.one(z)), Equal.sym(Bool, all_data(Sy.one(z)), Cd.Val.is_data(z), one.data(z)))))))
+        y => z => p => q2 => t => (-t1 = Cd.Val.is_data(z); By.bool(Cd.Quan.is_dead(q), dead => Dig.is(Dr.Dig.pair(dead, a, b), R.Cx.defs(x), r, Bool.and(Bool.or(dead, Cd.Val.is_data(y)), t1)), (Sy.one(z), (Sy.syms.one(b, R.Cx.defs(x), r, z, q2), Equal.sym(Bool, all_data(Sy.one(z)), t1, one.data(z)))), (Sy.two(y, z), (Sy.syms.two(a, b, R.Cx.defs(x), r, y, z, p, q2), Equal.cong(Bool, Bool, u => Bool.and(Cd.Val.is_data(y), u), t1, all_data(Sy.one(z)), Equal.sym(Bool, all_data(Sy.one(z)), t1, one.data(z))))))))
     case Dr.Node.row{Con{+a, +as}}:
       row.use(D.Syms.den(R.Cx.defs(x), r, Con{a, as}), z => Dig.is(Dr.Dig.more{Con{a, as}}, R.Cx.defs(x), r, Cd.Val.is_data(z)), v, h, ys => p => (ys, (p, row.data(ys))))
     case Dr.Node.row{Nil{}}:
       Sy.no.use(Dig.is(Dr.Dig.more{Nil{}}, R.Cx.defs(x), r, Cd.Val.is_data(v)), v, h)
     case Dr.Node.ctor{+k, +as}:
-      Vk.ctor.use(k, D.Syms.den(R.Cx.defs(x), r, as), z => Dig.is(Dr.Dig.more{as}, R.Cx.defs(x), r, Cd.Val.is_data(z)), v, h, ys => p => t => (ys, (p, row.data(ys))))
+      Vk.ctor.use(k, R.den.defs(x, r, as), z => Dig.is(Dr.Dig.more{as}, R.Cx.defs(x), r, Cd.Val.is_data(z)), v, h, ys => p => t => (ys, (p, row.data(ys))))
     case Dr.Node.tail{_, _, Con{_, +as}}:
       (_, q) = h
-      (+xs, +q2) = q
+      (+xs, q2) = q
       (p, f) = q2
       (xs, (p, fields.data(1n+List.length(&2, Dr.Sym, as), v, xs, f)))
     case Dr.Node.tail{_, _, Nil{}}:
       Empty.absurd(Dig.is(Dr.Dig.more{Nil{}}, R.Cx.defs(x), r, Cd.Val.is_data(v)), h)
     case Dr.Node.fun{+d, +f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.fun{d, f, z}, z => {Cd.Val.is_data(z) == False{} : Bool}, v, h, ys => p => {==})
+      Vk.map.use(R.den.defs(x, r, vs), z => Cd.Val.fun{d, f, z}, z => K.No(Cd.Val.is_data(z)), v, h, ys => p => {==})
     case Dr.Node.pap{+j, +d, +p}:
-      Vk.map.use(D.Sym.den(R.Cx.defs(x), r, p), z => Cd.Val.pap{j, d, z}, z => {Cd.Val.is_data(z) == False{} : Bool}, v, h, ys => p => {==})
+      Vk.map.use(D.Sym.den(R.Cx.defs(x), r, p), z => Cd.Val.pap{j, d, z}, z => K.No(Cd.Val.is_data(z)), v, h, ys => p => {==})
     case Dr.Node.exp{+f, +vs}:
-      Vk.map.use(D.Syms.den(R.Cx.defs(x), r, vs), z => Cd.Val.exp{f, z}, z => {Cd.Val.is_data(z) == False{} : Bool}, v, h, ys => p => {==})
+      Vk.map.use(R.den.defs(x, r, vs), z => Cd.Val.exp{f, z}, z => K.No(Cd.Val.is_data(z)), v, h, ys => p => {==})
     case Dr.Node.any{}:
       (v, (k, {==}))
     case Dr.Node.norm{_}:
@@ -421,23 +396,21 @@ def ent.dig(e: Dr.Ent, +i: Nat, +x: R.Cx, -env: Fl.Val, +r: D.Rho(), +v: Cd.Val,
 def Dat.is(d: Dr.Dat, -r: D.Rho(), -b: Bool) -> Data:
   match d:
     case Dr.Dat.yes{}:
-      {b == True{} : Bool}
+      K.Yes(b)
     case Dr.Dat.no{}:
-      {b == False{} : Bool}
+      K.No(b)
     # a value that must be Data when they all are
     case Dr.Dat.ask{i}:
-      Sigma<&2, &2, Cd.Val, w => R.P2(R.Is(D.Rho.at(r, i), w), {Bool.and(b, Bool.not(Cd.Val.is_data(w))) == False{} : Bool})>
+      Sigma<&2, &2, Cd.Val, w => K.P2(R.Is(D.Rho.at(r, i), w), K.No(Bool.and(b, Bool.not(Cd.Val.is_data(w)))))>
     case Dr.Dat.far{}:
       Unit
 
-def dat.all(n: Nat, ss: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +xs: Cd.Val, h: R.Is(D.Syms.den(R.Cx.defs(x), r, ss), xs)) -> Dat.is(Dr.Tab.data(n, t, ss), r, all_data(xs)):
+def dat.all(n: Nat, ss: List<&2, Dr.Sym>, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +xs: Cd.Val, h: R.is.defs2(x, r, ss, xs)) -> Dat.is(Dr.Tab.data(n, t, ss), r, all_data(xs)):
   match n ss:
-    case 0n Nil{}:
-      Sy.is.use(Cd.Val.nil{}, z => {all_data(z) == True{} : Bool}, xs, h, {==})
-    case 1n+_ Nil{}:
-      Sy.is.use(Cd.Val.nil{}, z => {all_data(z) == True{} : Bool}, xs, h, {==})
+    case _ Nil{}:
+      Sy.is.use(Cd.Val.nil{}, z => K.Yes(all_data(z)), xs, h, {==})
     case 0n Con{_, _}:
       Unit{}
     case 1n+(+p) Con{+s, +rest}:
-      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), D.Syms.den(R.Cx.defs(x), r, rest), z => Dat.is(Dr.Tab.data(1n+p, t, ss), r, all_data(z)), xs, h,
-        +y => +ys => a => b => {\{Dr.Dig.more: +ss2 => \{Tuple: +ys2 => \{Tuple: p2 => e3 => (%Equal.sym(Bool, Cd.Val.is_data(y), all_data(ys2), e3) : Dat.is(Dr.Tab.data(p, t, Dr.Syms.append(ss2, rest)), r, Bool.and(_, all_data(ys))); (%append.data(ys2, ys) : Dat.is(Dr.Tab.data(p, t, Dr.Syms.append(ss2, rest)), r, _); dat.all(p, Dr.Syms.append(ss2, rest), t, x, env, r, tb, Cd.Val.append(ys2, ys), Sy.syms.append(ss2, rest, R.Cx.defs(x), r, ys2, ys, p2, b)))); \{}}; \{}}; \{Dr.Dig.no: h3 => (%Equal.sym(Bool, Cd.Val.is_data(y), False{}, h3) : {Bool.and(_, all_data(ys)) == False{} : Bool}; {==}); \{Dr.Dig.ask: _ => \{Tuple: +w => \{Tuple: p2 => e3 => (w, (p2, (%e3 : {Bool.and(Bool.and(Cd.Val.is_data(y), all_data(ys)), Bool.not(_)) == False{} : Bool}; By.bool(Cd.Val.is_data(y), a2 => {Bool.and(Bool.and(a2, all_data(ys)), Bool.not(a2)) == False{} : Bool}, By.bool(all_data(ys), b2 => {Bool.and(b2, False{}) == False{} : Bool}, {==}, {==}), {==})))); \{}}; \{}}; \{}}}} : @d2: Dr.Dig -> @h3: Dig.is(d2, R.Cx.defs(x), r, Cd.Val.is_data(y)) -> Dat.is(Dr.Dig.then(d2, more => Dr.Tab.data(p, t, Dr.Syms.append(more, rest))), r, Bool.and(Cd.Val.is_data(y), all_data(ys)))}(Dr.Look.dig(Dr.Tab.look(t, s)), {\{Dr.Look.imm: +u => h2 => By.bool(Fl.Val.is_data(u), d => @e2: {d == Cd.Val.is_data(y) : Bool} -> Dig.is(Dr.Dig.if(d), R.Cx.defs(x), r, Cd.Val.is_data(y)), e2 => (Cd.Val.nil{}, ({==}, Equal.sym(Bool, True{}, Cd.Val.is_data(y), e2))), e2 => Equal.sym(Bool, False{}, Cd.Val.is_data(y), e2))(V.val.data(R.Cx.env(x), u, y, V.val.imm(R.Cx.env(x), u, y, h2))); \{Dr.Look.nam: +i => +e => \{Tuple: _ => \{Tuple: k => m => ent.dig(e, i, x, env, r, y, k, m); \{}}; \{}}; \{Dr.Look.con: _ => _ => \{Tuple: +y2 => \{Tuple: +z2 => \{Tuple: e => _ => (%Equal.sym(Cd.Val, y, Cd.Val.con{y2, z2}, e) : {Cd.Val.is_data(_) == False{} : Bool}; {==}); \{}}; \{}}; \{}}; \{}}}} : @l2: Dr.Look -> @h2: T.Look.is(l2, s, x, env, r, y) -> Dig.is(Dr.Look.dig(l2), R.Cx.defs(x), r, Cd.Val.is_data(y))}(Dr.Tab.look(t, s), T.look.ok(t, x, env, r, tb, s, y, a))))
+      Sy.con.use(D.Sym.den(R.Cx.defs(x), r, s), R.den.defs(x, r, rest), z => Dat.is(Dr.Tab.data(1n+p, t, ss), r, all_data(z)), xs, h,
+        +y => +ys => a => b => (+t1 = Cd.Val.is_data(y); {\{Dr.Dig.more: +ss2 => (+t2 = Dr.Syms.append(ss2, rest); \{Tuple: +ys2 => \{Tuple: p2 => e3 => (%Equal.sym(Bool, t1, all_data(ys2), e3) : Dat.is(Dr.Tab.data(p, t, t2), r, Bool.and(_, all_data(ys))); (%append.data(ys2, ys) : Dat.is(Dr.Tab.data(p, t, t2), r, _); dat.all(p, t2, t, x, env, r, tb, Cd.Val.append(ys2, ys), Sy.syms.append(ss2, rest, R.Cx.defs(x), r, ys2, ys, p2, b)))); \{}}; \{}}); \{Dr.Dig.no: h3 => (%Equal.sym(Bool, t1, False{}, h3) : K.No(Bool.and(_, all_data(ys))); {==}); \{Dr.Dig.ask: _ => \{Tuple: w => \{Tuple: p2 => e3 => (w, (p2, (%e3 : K.No(Bool.and(Bool.and(t1, all_data(ys)), Bool.not(_))); By.bool(t1, a2 => K.No(Bool.and(Bool.and(a2, all_data(ys)), Bool.not(a2))), By.bool(all_data(ys), b2 => K.No(Bool.and(b2, False{})), {==}, {==}), {==})))); \{}}; \{}}; \{}}}} : @d2: Dr.Dig -> @h3: Dig.is(d2, R.Cx.defs(x), r, t1) -> Dat.is(Dr.Dig.then(d2, more => Dr.Tab.data(p, t, Dr.Syms.append(more, rest))), r, Bool.and(t1, all_data(ys)))}(Dr.Look.dig(Dr.Tab.look(t, s)), {\{Dr.Look.imm: +u => h2 => By.bool(Fl.Val.is_data(u), d => @e2: {d == t1 : Bool} -> Dig.is(Dr.Dig.if(d), R.Cx.defs(x), r, t1), e2 => (Cd.Val.nil{}, ({==}, Equal.sym(Bool, True{}, t1, e2))), e2 => Equal.sym(Bool, False{}, t1, e2))(V.val.data(R.Cx.env(x), u, y, V.val.imm(R.Cx.env(x), u, y, h2))); \{Dr.Look.nam: i => e => \{Tuple: _ => \{Tuple: k => m => ent.dig(e, i, x, env, r, y, k, m); \{}}; \{}}; \{Dr.Look.con: _ => _ => \{Tuple: y2 => \{Tuple: z2 => \{Tuple: e => _ => (%Equal.sym(Cd.Val, y, Cd.Val.con{y2, z2}, e) : K.No(Cd.Val.is_data(_)); {==}); \{}}; \{}}; \{}}; \{}}}} : @l2: Dr.Look -> @h2: T.Look.is(l2, s, x, env, r, y) -> Dig.is(Dr.Look.dig(l2), R.Cx.defs(x), r, t1)}(Dr.Tab.look(t, s), T.look.ok(t, x, env, r, tb, s, y, a)))))

@@ -5,6 +5,7 @@ import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as C
 import ../laws.bend as L
+import ./terms.bend as Te
 
 # The core after one more command
 # ===============================
@@ -39,22 +40,22 @@ def Ask(+i: Nat) -> List<&2, Word(8n)>:
 
 # the core after the commands cs, which stays a name here: a check must not run it
 def Is.after(-c: C.Core, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
-  {c == L.Core.after(cs, C.Core.first()) : C.Core}
+  {c == Te.after.first(cs) : C.Core}
 
 def after_next(+cs: List<&2, List<&2, Word(8n)>>, -x: List<&2, Word(8n)>, -c: C.Core, ec: Is.after(c, cs)) ->
   Is.after(L.Reply.core(C.Core.run(x, c)), List.append(&2, List<&2, Word(8n)>, cs, [x])):
-  Equal.trans(C.Core, L.Reply.core(C.Core.run(x, c)), L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))),
-    L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
-    Equal.cong(C.Core, C.Core, d => L.Reply.core(C.Core.run(x, d)), c, L.Core.after(cs, C.Core.first()), ec),
-    Equal.sym(C.Core, L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
-      L.Reply.core(C.Core.run(x, L.Core.after(cs, C.Core.first()))), after_snoc(cs, x, C.Core.first())))
+  %Equal.sym(C.Core, L.Core.after(List.append(&2, List<&2, Word(8n)>, cs, [x]), C.Core.first()),
+      L.Reply.core(C.Core.run(x, Te.after.first(cs))), after_snoc(cs, x, C.Core.first())) : {L.Reply.core(C.Core.run(x, c)) == _ : C.Core}
+  %ec : {L.Reply.core(C.Core.run(x, c)) == L.Reply.core(C.Core.run(x, _)) : C.Core}
+  {==}
 
 # A byte
 # ------
 
-def one_some(b: Maybe<&2, Word(8n)>, h: {Sd.Byte.is_eq(L.Byte.or(b), Sd.Byte.from_u32(49)) == True{} : Bool}) -> {b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
+def one_some(b: Maybe<&2, Word(8n)>, h: K.Yes(Sd.Byte.is_eq(L.Byte.or(b), Sd.Byte.from_u32(49)))) -> {b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}:
   match b:
     case None{}:
       K.ff({b == Some{Sd.Byte.from_u32(49)} : Maybe<&2, Word(8n)>}, h)
     case Some{x}:
-      Equal.cong(Word(8n), Maybe<&2, Word(8n)>, y => Some{y}, x, Sd.Byte.from_u32(49), Np.word.eq(8n, x, Sd.Byte.from_u32(49), h))
+      %Np.word.eq(8n, x, Sd.Byte.from_u32(49), h) : {Some{x} == Some{_} : Maybe<&2, Word(8n)>}
+      {==}

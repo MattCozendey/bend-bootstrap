@@ -20,6 +20,10 @@ def Bs() -> Data:
 type Nums is Data:
   Nums{ps: Nm.Trie<U32>, ls: Nm.Trie<U32>}
 
+def Nums.trie(ps: Nm.Trie<U32>, ls: Lk.Labels) -> Nums:
+  Nums{ps, Lk.Labels.trie(ls)}
+
+
 def Number(n: Nums, w: Cd.Word32) -> U32:
   match n:
     case Nums{ps, ls}:
@@ -47,7 +51,7 @@ def Hi(n: Nums, r: Cd.Ref) -> U32:
 def Label.at(n: Nums, +k: Bs(), +x: U32) -> Data:
   match n:
     case Nums{_, ls}:
-      K.P2({Nm.Trie.get(U32, k, ls) == Some{x} : Maybe<&2, U32>}, K.P2({U32.is_lt(63, x) == True{} : Bool}, {U32.is_lt(x, 16777216) == True{} : Bool}))
+      K.P2({Nm.Trie.get(U32, k, ls) == Some{x} : Maybe<&2, U32>}, K.P2(K.Yes(U32.is_lt(63, x)), K.Yes(U32.is_lt(x, 16777216))))
 
 def Label(+n: Nums, +k: Bs()) -> Data:
   Sigma<&2, &2, U32, x => Label.at(n, k, x)>
@@ -65,7 +69,7 @@ def Place(+n: Nums, +f: Nt.Fn) -> Data:
 def Held(+n: Nums, t: Nt.Cell) -> Data:
   match t:
     case Nt.Cell.ctor{+k, +m}:
-      K.P2(Label(n, k), K.P2({Nat.is_lt(0n, m) == True{} : Bool}, {Nat.is_lt(m, 16n) == True{} : Bool}))
+      K.P2(Label(n, k), K.P2(K.Yes(Nat.is_lt(0n, m)), K.Yes(Nat.is_lt(m, 16n))))
     case _:
       Unit
 
@@ -84,7 +88,7 @@ def Sound(+n: Nums, w: Nt.Wd) -> Data:
     case Nt.Wd.exp{+f}:
       Place(n, f)
     case Nt.Wd.hdr{+m, +f}:
-      K.P2({N.fits(18n, m) == True{} : Bool}, Place(n, f))
+      K.P2(K.Yes(N.fits(18n, m)), Place(n, f))
     # bytes of the host are not a word that a code makes, and neither is the memory of arrays
     case Nt.Wd.raw{_}:
       Empty
@@ -118,13 +122,17 @@ def Starts(xs: Bs(), ys: Bs()) -> Data:
     case Con{_, _} Nil{}:
       Empty
 
+def Starts.Four(bs: Bs(), lo: U32, hi: U32) -> Data:
+  Starts(bs, Four(lo, Four(hi, Nil{})))
+
+
 def Whole(+n: Nums, +w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
   K.P2(Ok(n, w), K.P2({lo == Lo(n, Cd.Wd.ref(w)) : U32}, {hi == Hi(n, Cd.Wd.ref(w)) : U32}))
 
 def Is(+n: Nums, w: Nt.Wd, +lo: U32, +hi: U32) -> Data:
   match w:
     case Nt.Wd.raw{bs}:
-      Starts(bs, Four(lo, Four(hi, Nil{})))
+      Starts.Four(bs, lo, hi)
     case Nt.Wd.flat{_, _}:
       Unit
     case +w0:

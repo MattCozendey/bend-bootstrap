@@ -19,11 +19,12 @@ import ../../Select/impl.bend as Sl
 import ../impl.bend as Fa
 import ./bytes.bend as By
 import ./weight_place.bend as Pc
+import ../../Spirv/Build/proofs/terms.bend as Te
 
 # the blocks of a function besides its main one: two for a call with too few arguments, and
 # the frame that goes on with its case tree
 def Fixed.blocks(+k: List<&2, Word(8n)>) -> List<&2, Fl.Block>:
-  [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}]
+  [Fa.Block.pap(k, False{}), Fa.Block.pap(k, True{}), Te.Block.def(k)]
 
 # Lists of variables
 # ------------------
@@ -61,21 +62,21 @@ law trim:
   for +late: Bool
   for +most: Nat
   for size: {List.length(&2, By.Know, env) == n : Nat}
-  for old: Pc.Ok(Atom.is_old(e, n))
-  for olds: Pc.Ok(Olds(ds, me, p, n))
+  for old: K.Yes(Atom.is_old(e, n))
+  for olds: K.Yes(Olds(ds, me, p, n))
   for list: Pc.Is.env(Nv.Mask.or(a, b), By.Atom.know(e, env), z)
-  for go: @+x: By.Know -> @+l: Bool -> Pc.Is.env(a, x, z) -> Pc.Ok(Bool.or(Bool.not(l), late)) -> Pc.Le(Pc.Cost(c, z, Pc.Env.of(ds, me, x, By.Atom.know(p, env), By.Atom.know(Cd.Atom.loc{2n}, env)), k, l), most)
+  for go: @+x: By.Know -> @+l: Bool -> Pc.Is.env(a, x, z) -> K.Yes(Bool.or(Bool.not(l), late)) -> Pc.Le(Pc.Cost(c, z, Pc.Env.of(ds, me, x, By.Atom.know(p, env), By.Atom.know(Cd.Atom.loc{2n}, env)), k, l), most)
   Pc.Le(Pc.Cost(Nv.Code.trim(me, a, b, e, n, ds, p, c), z, env, k, late), Nat.add(Pc.Cut(z, a, b), most))
 
 # y is the environment list that a frame has captured: a word of its cell, or empty
 def Is.held(s: List<&2, Bool>, y: By.Know) -> Data:
   match s y:
     case _ By.Know.nil{}:
-      Pc.Ok(True{})
+      K.Yes(True{})
     case Con{_, _} By.Know.at{w}:
       {w == 6n : Nat}
     case _ _:
-      Pc.Ok(False{})
+      K.Yes(False{})
 
 # a frame of the code f, which gets the value that it waited for
 def Frame.cost(+f: Cd.Code, y: By.Know) -> Nat:
@@ -122,8 +123,8 @@ law lam:
   for +b: Nv.Out
   for +w: Nat
   for +m: Nat
-  for pends: Pc.Ok(Bool.or(Pc.Pends.ok(ds), Pc.Field.ok(m, ds)))
-  for tree: Pc.Ok(Path.ok(path, me))
+  for pends: K.Yes(Bool.or(Pc.Pends.ok(ds), Pc.Field.ok(m, ds)))
+  for tree: K.Yes(Path.ok(path, me))
   for least: Pc.Le(192n, w)
   for body: Pc.Claims(Nv.Lam.rest(Nv.Pend.some(ds)), me, path, n, Pc.Out.needs(b), Pc.Out.of(False{}, b), w)
   Pc.Claim(ds, me, path, 1n+n, Pc.Out.needs(Nv.Lam.out(me, ds, q, b)), Pc.Out.of(raw, Nv.Lam.out(me, ds, q, b)), Nat.add(512n, w), z)
@@ -153,9 +154,9 @@ law prj:
   for +b: Nv.Out
   for +w: Nat
   for +f: Nat
-  for pends: Pc.Ok(Bool.or(Pc.Pends.ok(ds), Pc.Fields.ok(1n+f, ds)))
-  for tree: Pc.Ok(Path.ok(path, me))
-  for pays: Pc.Ok(Prj.pays(path, on, n, m))
+  for pends: K.Yes(Bool.or(Pc.Pends.ok(ds), Pc.Fields.ok(1n+f, ds)))
+  for tree: K.Yes(Path.ok(path, me))
+  for pays: K.Yes(Prj.pays(path, on, n, m))
   for least: Pc.Le(192n, w)
   for body: Pc.Claims(Nv.Prj.rest(Nv.Pend.some(ds)), me, on, n, Pc.Out.needs(b), Pc.Out.of(False{}, b), w)
   Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Prj.out(me, ds, b)), Pc.Out.of(raw, Nv.Prj.out(me, ds, b)), Nat.add(256n, w), z)
@@ -167,8 +168,8 @@ law efq:
   for +me: Pc.Me()
   for +path: Bool
   for +raw: Bool
-  for pends: Pc.Ok(Pc.Pends.ok(ds))
-  for tree: Pc.Ok(Path.ok(path, me))
+  for pends: K.Yes(Pc.Pends.ok(ds))
+  for tree: K.Yes(Path.ok(path, me))
   Pc.Claim(ds, me, path, 0n, Pc.Out.needs(Nv.Fun.out(ds, me, False{}, Nil{}, Cd.Code.stuck{})), Pc.Out.of(raw, Nv.Fun.out(ds, me, False{}, Nil{}, Cd.Code.stuck{})), 192n, z)
 
 # the same for a match, whose case h takes i arguments and whose default takes j
@@ -203,9 +204,9 @@ law mat:
   for +d: Nv.Out
   for +v: Nat
   for +w: Nat
-  for pends: Pc.Ok(Pc.Pends.ok(ds))
-  for tree: Pc.Ok(Path.ok(path, me))
-  for pays: Pc.Ok(Mat.pays(path, oh, i, od, j, m))
+  for pends: K.Yes(Pc.Pends.ok(ds))
+  for tree: K.Yes(Path.ok(path, me))
+  for pays: K.Yes(Mat.pays(path, oh, i, od, j, m))
   for least: K.P2(Pc.Le(192n, v), Pc.Le(192n, w))
   for hit: Pc.Claims(Nv.Mat.hit(Nv.Mat.mode(Nv.Pend.some(ds), fs), Nv.Pend.some(ds)), me, oh, i, Pc.Out.needs(h), Pc.Out.of(False{}, h), v)
   for miss: Pc.Claims(Nv.Mat.miss(Nv.Mat.mode(Nv.Pend.some(ds), fs), Nv.Pend.some(ds)), me, od, j, Pc.Out.needs(d), Pc.Out.of(False{}, d), w)
@@ -226,9 +227,9 @@ law unit:
   for +h: Nv.Out
   for +d: Nv.Out
   for +w: Nat
-  for pends: Pc.Ok(Pc.Fields.ok(0n, ds))
-  for tree: Pc.Ok(Path.ok(path, me))
-  for pays: Pc.Ok(Mat.pays(path, on, i, False{}, 0n, m))
+  for pends: K.Yes(Pc.Fields.ok(0n, ds))
+  for tree: K.Yes(Path.ok(path, me))
+  for pays: K.Yes(Mat.pays(path, on, i, False{}, 0n, m))
   for hit: Pc.Claims(Nv.Mat.hit(Nv.Mode.unit{}, ds), me, on, i, Pc.Out.needs(h), Pc.Out.of(False{}, h), w)
   Pc.Claim(ds, me, path, m, Pc.Out.needs(Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Pc.Out.of(raw, Nv.Mat.out(me, ds, Nv.Mode.unit{}, k, h, d)), Nat.add(576n, w), z)
 
@@ -258,9 +259,9 @@ law arg:
   for +f: Nv.Out
   for +x: Nv.Out
   for +w: Nat
-  for pends: Pc.Ok(Pc.Pends.ok(ds))
-  for tree: Pc.Ok(Path.ok(path, me))
-  for var: Pc.Ok(Var.is(v, i))
+  for pends: K.Yes(Pc.Pends.ok(ds))
+  for tree: K.Yes(Path.ok(path, me))
+  for var: K.Yes(Var.is(v, i))
   for fun: Pc.Claims(Nv.Call.args(Nv.Call.arg{v, t}, ds), me, path, n, Pc.Out.needs(f), Pc.Out.of(False{}, f), w)
   Pc.Claim(ds, me, path, n, Pc.Out.needs(Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, f, x)), Pc.Out.of(raw, Nv.App.out(me, Nv.Call.arg{v, t}, dead, ds, f, x)), Nat.add(Nat.add(1024n, Nat.mul(256n, i)), w), z)
 
@@ -311,7 +312,7 @@ law lift:
   for +raw: Bool
   for +o: Nv.Out
   for +w: Nat
-  for pends: Pc.Ok(Pc.Pends.ok(ds))
+  for pends: K.Yes(Pc.Pends.ok(ds))
   for own: Pc.Low(raw, Pc.Out.needs(o), Pc.Out.of(raw, o), w, z)
   for low: Pc.Low(False{}, Pc.Out.needs(o), Pc.Out.of(False{}, o), w, z)
   Pc.Claim(ds, me, False{}, 0n, Pc.Out.needs(Nv.Out.leaf(ds, me, o)), Pc.Out.of(raw, Nv.Out.leaf(ds, me, o)), w, z)
@@ -324,7 +325,7 @@ law none:
   for +s: List<&2, Bool>
   for +c: Cd.Code
   for +w: Nat
-  for tree: Pc.Ok(Nv.Me.tree(me))
+  for tree: K.Yes(Nv.Me.tree(me))
   for own: Pc.Claim(ds, me, False{}, 0n, s, c, w, z)
   Pc.Claim(ds, me, True{}, 0n, s, c, w, z)
 
@@ -355,7 +356,7 @@ law const:
   for +z: Pc.Size
   for +a: Cd.Atom
   for +raw: Bool
-  for no: Pc.Ok(Atom.is_old(a, 0n))
+  for no: K.Yes(Atom.is_old(a, 0n))
   Pc.Low(raw, Pc.Out.needs(Nv.Out.value(Nil{}, Cd.Code.ret{a})), Pc.Out.of(raw, Nv.Out.value(Nil{}, Cd.Code.ret{a})), 192n, z)
 
 # LAW: a term with its type

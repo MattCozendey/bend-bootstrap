@@ -14,11 +14,11 @@ import ./rel.bend as R
 import ./run.bend as N
 import ./run_spec.bend as W
 import ./run_kit.bend as Kt
-import ./code_kit.bend as Ki
 import ./world_grows.bend as G
 import ./world_run.bend as Ru
 import ./drive_ops.bend as Op
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
 
 # from the values env and the frames fs on, the code c, written on the way to the world w,
 # does what K does in a block of the rank q that started where x does
@@ -37,7 +37,7 @@ def early(r: Dr.Driven, -t: Dr.Tpl, -lo: Nat, +w0: Dr.World, +cx: Dr.Ctx, +x: R.
   k: @+o: W.Todos.own(W.World.todos(w0), cx, R.Cx.env(x)) -> Does(r, cx, x, q, p, env, fs)) -> Does(r, cx, x, q, p, env, fs):
   match r:
     case Dr.Driven{Some{_}, +w, _}:
-      own => calls => k(G.own.less(w0, w, cx, R.Cx.env(x), Ki.snd(W.World.fits(w, t, lo), W.World.grows(w0, w), g), own))(own)(calls)
+      own => calls => k(G.own.less(w0, w, cx, R.Cx.env(x), K1.p2.snd(W.World.fits(w, t, lo), W.World.grows(w0, w), g), own))(own)(calls)
     case Dr.Driven{None{}, _, _}:
       Unit{}
 
@@ -77,17 +77,15 @@ def If(b: Bool, A: Type, B: Type) -> Type:
       B
 
 # u: the value of a. The code no comes when it is no number of the kind t
-def guard.does(yes: Bool, r: Dr.Driven, +t: Nt.Num, +a: Fl.Atom, +no: Fl.Code, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +u: Fl.Val, +e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, +k: R.True(Fl.Val.is_term(u)),
+def guard.does(yes: Bool, r: Dr.Driven, +t: Nt.Num, +a: Fl.Atom, +no: Fl.Code, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +u: Fl.Val, +e: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, +k: K1.Yes(Fl.Val.is_term(u)),
   +y: {Fl.Val.is_num(t, u) == yes : Bool}, h: If(yes, Does(r, cx, x, q, p, env, fs), N.Runs(p, x, R.Cx.start(x), q, Fl.State{no, env, fs}))) -> Does(Dr.Driven.guard(t, a, no, r), cx, x, q, p, env, fs):
   match yes r:
     case True{} Dr.Driven{Some{+c}, _, _}:
       own => calls => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.num{t, a, c, no}, env, fs}, Fl.State{c, env, fs},
-        Equal.trans(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.num{t, a, c, no}, env, fs}), Fl.Step.pick(Fl.Val.is_num(t, u), c, no, env, fs), Fl.Step.pick(yes, c, no, env, fs),
-          Op.num.then(t, a, c, no, env, fs, Fs.Prog.blocks(p), u, e, k), Equal.cong(Bool, Fl.Step, b => Fl.Step.pick(b, c, no, env, fs), Fl.Val.is_num(t, u), yes, y)), Kt.ever.zero(x), h(own)(calls))
+        (%y : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.num{t, a, c, no}, env, fs}) == Fl.Step.pick(_, c, no, env, fs) : Fl.Step}; Op.num.then(t, a, c, no, env, fs, Fs.Prog.blocks(p), u, e, k)), Kt.ever.zero(x), h(own)(calls))
     case False{} Dr.Driven{Some{+c}, _, _}:
       own => calls => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Fl.Code.num{t, a, c, no}, env, fs}, Fl.State{no, env, fs},
-        Equal.trans(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.num{t, a, c, no}, env, fs}), Fl.Step.pick(Fl.Val.is_num(t, u), c, no, env, fs), Fl.Step.pick(yes, c, no, env, fs),
-          Op.num.then(t, a, c, no, env, fs, Fs.Prog.blocks(p), u, e, k), Equal.cong(Bool, Fl.Step, b => Fl.Step.pick(b, c, no, env, fs), Fl.Val.is_num(t, u), yes, y)), Kt.ever.zero(x), h)
+        (%y : {Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.num{t, a, c, no}, env, fs}) == Fl.Step.pick(_, c, no, env, fs) : Fl.Step}; Op.num.then(t, a, c, no, env, fs, Fs.Prog.blocks(p), u, e, k)), Kt.ever.zero(x), h)
     case _ Dr.Driven{None{}, _, _}:
       Unit{}
 
@@ -115,7 +113,7 @@ def fork.of(w: R.Way, r2: Dr.Driven, +f: Dr.Fork, +o: Fl.Code, +c: Fl.Code, +w1:
   match w r2:
     case R.Way.yes{+env2} Dr.Driven{Some{+d}, +w2, _}:
       own => calls => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, Fl.State{c, env2, fs}, Op.fork.then(f, o, c, d, env, fs, Fs.Prog.blocks(p), w, e),
-        (%Op.fork.words(f, o, c, d, env, fs) : R.Ever(x, _); Kt.ever.zero(x)), i(G.own.less(w1, w2, cx, R.Cx.env(x), Ki.snd(W.World.fits(w2, t, lo), W.World.grows(w1, w2), g), own))(calls))
+        (%Op.fork.words(f, o, c, d, env, fs) : R.Ever(x, _); Kt.ever.zero(x)), i(G.own.less(w1, w2, cx, R.Cx.env(x), K1.p2.snd(W.World.fits(w2, t, lo), W.World.grows(w1, w2), g), own))(calls))
     case R.Way.no{} Dr.Driven{Some{+d}, _, _}:
       own => calls => Kt.step(p, x, R.Cx.start(x), q, Fl.State{Dr.Fork.code(f, o, c, d), env, fs}, Fl.State{d, env, fs}, Op.fork.then(f, o, c, d, env, fs, Fs.Prog.blocks(p), w, e),
         (%Op.fork.words(f, o, c, d, env, fs) : R.Ever(x, _); Kt.ever.zero(x)), i(own)(calls))

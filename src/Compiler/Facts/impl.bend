@@ -731,13 +731,6 @@ def Names.are_open(ks: List<&2, List<&2, Word(8n)>>, labels: Nm.Trie<Bool>) -> B
     case Con{_, _}:
       Y.Names.meet(ks, labels)
 
-def Or.else(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      a
-    case False{}:
-      b(Unit{})
-
 def Width.is_open(w: Width, is_type: Bool, open: Nm.Trie<Bool>, labels: Nm.Trie<Bool>, own: List<&2, List<&2, Word(8n)>>, k: List<&2, Word(8n)>) -> Bool:
   match w is_type:
     case Width.all{} _:
@@ -745,7 +738,7 @@ def Width.is_open(w: Width, is_type: Bool, open: Nm.Trie<Bool>, labels: Nm.Trie<
     case Width.wide{} True{}:
       True{}
     case Width.few{} True{}:
-      Or.else(Names.are_open(own, labels), u => Y.Marks.has(k, open))
+      Sd.Bool.or_else(Names.are_open(own, labels), u => Y.Marks.has(k, open))
     case _ False{}:
       Y.Marks.has(k, open)
 
@@ -901,20 +894,13 @@ def Need.sealed(sealed: Bool, need: Need, ls: Links) -> Need:
 def Need.group(+js: List<&2, List<&2, Word(8n)>>, +ls: Links, w: Width) -> Need:
   Need.sealed(Names.are_sealed(js, ls), Need.of(js, ls, w), ls)
 
-def And.then(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      a
-
 # whether the defs ds begin with those of the names js
 def Defs.begin(js: List<&2, List<&2, Word(8n)>>, ds: List<&2, Bk.Def>) -> Bool:
   match js ds:
     case Nil{} _:
       True{}
     case Con{k, rest} Con{Bk.Def{j, _, _, _}, more}:
-      And.then(Nm.Name.same(j, k), u => Defs.begin(rest, more))
+      Sd.Bool.then(Nm.Name.same(j, k), u => Defs.begin(rest, more))
     case Con{_, _} Nil{}:
       False{}
 
@@ -939,7 +925,7 @@ def Asked.is_found(k: U32, at: Maybe<&2, Nat>, +ds: List<&2, Bk.Def>, n: Nat) ->
     case Some{at}:
       +c = List.length(&2, Bk.Def, ds)
       # the question has its numbers as U32
-      And.then(Nat.is_eq(U32.to_nat(U32.from_nat(c)), c), u => Defs.try(k, Defs.log(ds), ds, at, n))
+      Sd.Bool.then(Nat.is_eq(U32.to_nat(U32.from_nat(c)), c), u => Defs.try(k, Defs.log(ds), ds, at, n))
     case None{}:
       False{}
 
@@ -985,7 +971,7 @@ def Widths.are_found(ws: List<&2, Width>, +k: U32, +x: Sh.Shelf, +js: List<&2, L
     case Nil{}:
       False{}
     case Con{w, rest}:
-      Or.else(Need.is_found(k, x, js, Need.group(js, ls, w)), u => Widths.are_found(rest, k, x, js, ls))
+      Sd.Bool.or_else(Need.is_found(k, x, js, Need.group(js, ls, w)), u => Widths.are_found(rest, k, x, js, ls))
 
 def Group.is_found(+k: U32, +x: Sh.Shelf, +js: List<&2, List<&2, Word(8n)>>, +ls: Links) -> Bool:
   Widths.are_found(Widths.for(js), k, x, js, ls)
@@ -1058,7 +1044,7 @@ def Groups.are_found(+k: U32, gs: List<&2, Group>, +x: Sh.Shelf, +ls: Links) -> 
     case Nil{}:
       True{}
     case Con{Group{_, js}, rest}:
-      And.then(Group.is_found(k, x, js, ls), u => Groups.are_found(k, rest, x, ls))
+      Sd.Bool.then(Group.is_found(k, x, js, ls), u => Groups.are_found(k, rest, x, ls))
 
 # whether no name is there twice, and none is in s
 def Defs.are_new(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
@@ -1066,7 +1052,7 @@ def Defs.are_new(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
     case Nil{}:
       True{}
     case Con{Bk.Def{+k, _, _, _}, rest}:
-      And.then(Bool.not(Y.Marks.has(k, s)), u => Defs.are_new(rest, Y.Marks.put(k, s)))
+      Sd.Bool.then(Bool.not(Y.Marks.has(k, s)), u => Defs.are_new(rest, Y.Marks.put(k, s)))
 
 # the shelf of ds without its index, which only the solver reads
 def Defs.shelf(+ds: List<&2, Bk.Def>) -> Sh.Shelf:
@@ -1075,7 +1061,7 @@ def Defs.shelf(+ds: List<&2, Bk.Def>) -> Sh.Shelf:
 
 # whether the solver finds each def of the book ds. ls: the links of its defs
 def Defs.are_found(k: U32, +ds: List<&2, Bk.Def>, ls: Links) -> Bool:
-  And.then(Defs.are_new(ds, Nm.Trie.empty{}), u => Groups.are_found(k, Groups.of(ds), Defs.shelf(ds), ls))
+  Sd.Bool.then(Defs.are_new(ds, Nm.Trie.empty{}), u => Groups.are_found(k, Groups.of(ds), Defs.shelf(ds), ls))
 
 # Facts
 # -----
@@ -1301,7 +1287,7 @@ def Book.is_whole(+ds: List<&2, Bk.Def>) -> Bool:
   Question.whole(Links.question(Trie.links(Defs.of(ds))))
 
 def Question.both(k: U32, +q: Maybe<&2, Question>) -> Bool:
-  And.then(Question.whole(q), u => Question.is_found(k, q))
+  Sd.Bool.then(Question.whole(q), u => Question.is_found(k, q))
 
 # Book.is_found and Book.is_whole from one Defs.of, Trie.links, and Links.question
 def Book.is_found_whole(k: Nat, ds: List<&2, Bk.Def>) -> Bool:

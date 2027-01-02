@@ -32,7 +32,8 @@ def sfit.zero(k: Nat) -> {Dc.Wasm.word.sfit(k, False{}, 0n, WNil{}) == Some{Word
     case 0n:
       {==}
     case 1n++p:
-      Equal.cong(Maybe<&2, Word(1n+p)>, Maybe<&2, Word(2n+p)>, m => Dc.Wasm.word.con(1n+p, False{}, m), Dc.Wasm.word.sfit(p, False{}, 0n, WNil{}), Some{Word.zero(1n+p)}, sfit.zero(p))
+      %sfit.zero(p) : {Dc.Wasm.word.con(1n+p, False{}, Dc.Wasm.word.sfit(p, False{}, 0n, WNil{})) == Dc.Wasm.word.con(1n+p, False{}, _) : Maybe<&2, Word(2n+p)>}
+      {==}
 
 def read.last(+p: Nat, +a: Word(6n), +r: List<&2, Word(8n)>) ->
   {Dc.Wasm.decode.sleb(8n+p, Con{L.last(six(a, False{})), r}) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, False{}), Word.zero(1n+p)), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
@@ -54,24 +55,24 @@ def read.more(-p: Nat, +a: Word(7n), +c: Word(1n+p), +s: List<&2, Word(8n)>, +r:
       {==}
 
 # the low half of a number, 7 bits further
-def next(+a: Word(7n), +b: Word(25n), h: Word(32n)) -> {Lb.Leb.next(U32{h}, L.cut(a, b)) == U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))} : U32}:
+def next(+a: Word(7n), +b: Word(25n), h: Word(32n)) -> {Lb.Leb.next(U32{h}, L.cut(a, b)) == U32{W.cat.low(b, h)} : U32}:
   match a b h:
     case WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}} WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WCon{+b8, WCon{+b9, WCon{+b10, WCon{+b11, WCon{+b12, WCon{+b13, WCon{+b14, WCon{+b15, WCon{+b16, WCon{+b17, WCon{+b18, WCon{+b19, WCon{+b20, WCon{+b21, WCon{+b22, WCon{+b23, WCon{+b24, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}} WCon{+h0, WCon{+h1, WCon{+h2, WCon{+h3, WCon{+h4, WCon{+h5, WCon{+h6, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
       %W.or.zero(25n, b) : {Lb.Leb.next(U32{h}, L.cut(a, b)) == U32{W.cat(25n, 7n, _, WCon{h0, WCon{h1, WCon{h2, WCon{h3, WCon{h4, WCon{h5, WCon{h6, WNil{}}}}}}}})} : U32}
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, W.cat(25n, 7n, b, Word.zero(7n)), W.cat(25n, 7n, Word.zero(25n), WCon{h0, WCon{h1, WCon{h2, WCon{h3, WCon{h4, WCon{h5, WCon{h6, WNil{}}}}}}}})),
-        W.cat(25n, 7n, Word.or(25n, b, Word.zero(25n)), WCon{h0, WCon{h1, WCon{h2, WCon{h3, WCon{h4, WCon{h5, WCon{h6, WNil{}}}}}}}}), W.or.cat(25n, 7n, b, Word.zero(25n), Word.zero(7n), WCon{h0, WCon{h1, WCon{h2, WCon{h3, WCon{h4, WCon{h5, WCon{h6, WNil{}}}}}}}}))
+      %W.or.cat(25n, 7n, b, Word.zero(25n), Word.zero(7n), WCon{h0, WCon{h1, WCon{h2, WCon{h3, WCon{h4, WCon{h5, WCon{h6, WNil{}}}}}}}}) : {U32{Word.or(32n, W.cat(25n, 7n, b, Word.zero(7n)), W.cat(25n, 7n, Word.zero(25n), WCon{h0, WCon{h1, WCon{h2, WCon{h3, WCon{h4, WCon{h5, WCon{h6, WNil{}}}}}}}}))} == U32{_} : U32}
+      {==}
 
 # a number of one group has no other bits
 def is_last(h: U32, l: U32) -> Bool:
   U32.is_zero(h) && U32.is_lt(l, 64)
 
-def lt64(a: Word(6n), +q: Bool, +b: Word(25n), h: {U32.is_lt(L.cut(six(a, q), b), 64) == True{} : Bool}) -> {WCon{q, b} == Word.zero(26n) : Word(26n)}:
+def lt64(a: Word(6n), +q: Bool, +b: Word(25n), h: K.Yes(U32.is_lt(L.cut(six(a, q), b), 64))) -> {WCon{q, b} == Word.zero(26n) : Word(26n)}:
   match a:
     case WCon{+a0, WCon{+a1, WCon{+a2, WCon{+a3, WCon{+a4, WCon{+a5, WNil{}}}}}}}:
       L.lt.one(25n, WCon{q, b}, L.seq.lt.ge(Word.cmp(26n, WCon{q, b}, L.one(26n)), Word.cmp(6n, a, Word.zero(6n)),
         U321.ge.zero(6n, a),
-        (%W.cmp.cat(6n, 26n, a, Word.zero(6n), WCon{q, b}, L.one(26n)) : {Cmp.is_lt(_) == True{} : Bool};
-          h : {Cmp.is_lt(W.seq(Word.cmp(26n, WCon{q, b}, L.one(26n)), Word.cmp(6n, a, Word.zero(6n)))) == True{} : Bool})))
+        (%W.cmp.cat(6n, 26n, a, Word.zero(6n), WCon{q, b}, L.one(26n)) : K.Yes(Cmp.is_lt(_));
+          h : K.Yes(Cmp.is_lt(W.seq(Word.cmp(26n, WCon{q, b}, L.one(26n)), Word.cmp(6n, a, Word.zero(6n))))))))
 
 def head(-p: Nat, w: Word(1n+p)) -> Bool:
   match w:
@@ -115,14 +116,18 @@ def go.of(+p: Nat, +k: Nat, +h: U32, +l: U32, +v: Word(64n), +c: Word(1n+p), +r:
 
 # one group of the number v; the groups after it are those of v1
 def group(+p: Nat, +k: Nat, +a: Word(6n), +q: Bool, +b: Word(25n), +h: Word(32n), +c: Word(1n+p), +v: Word(64n), +v1: Word(64n), +r: List<&2, Word(8n)>,
-  eh: {U32{h} == H.hi(v) : U32}, el: {L.cut(six(a, q), b) == H.lo(v) : U32}, eh1: {H.hi(v1) == U32.shrn(U32{h}, 7n) : U32}, el1: {H.lo(v1) == U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))} : U32},
+  eh: {U32{h} == H.hi(v) : U32}, el: {L.cut(six(a, q), b) == H.lo(v) : U32}, eh1: {H.hi(v1) == U32.shrn(U32{h}, 7n) : U32}, el1: {H.lo(v1) == U32{W.cat.low(b, h)} : U32},
   hz: {b == Word.zero(25n) : Word(25n)} -> {h == Word.zero(32n) : Word(32n)} -> {c == Word.zero(1n+p) : Word(1n+p)},
   ih: {Dc.Wasm.decode.sleb(1n+p, go(k, v1, r)) == L.Got(Word(1n+p), c, r) : Maybe<&2, Dc.Wasm.Decoded<Word(1n+p)>>}) ->
   {Dc.Wasm.decode.sleb(8n+p, go(1n+k, v, r)) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}:
-  %eh : {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+k, _, H.lo(v), r)) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-  %el : {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+k, U32{h}, _, r)) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-  %L.signed.if(k, is_last(U32{h}, L.cut(six(a, q), b)), U32{h}, L.cut(six(a, q), b), r) : {Dc.Wasm.decode.sleb(8n+p, _) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
-  Sz.bool.of(is_last(U32{h}, L.cut(six(a, q), b)), z => {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.if(~Word(8n), ~By.Put, z, U32.and(L.cut(six(a, q), b), 127), r, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), Lb.Leb.next(U32{h}, L.cut(six(a, q), b)), s))) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}, +e => (+lt = lt64(a, q, b, K.and.r(U32.is_zero(U32{h}), U32.is_lt(L.cut(six(a, q), b), 64), e)); +eq = Equal.cong(Word(26n), Bool, w => head(25n, w), WCon{q, b}, Word.zero(26n), lt); +eb = Equal.cong(Word(26n), Word(25n), w => tail(25n, w), WCon{q, b}, Word.zero(26n), lt); %Equal.sym(List<&2, Word(8n)>, U321.Put(U32.and(L.cut(six(a, q), b), 127), r), Con{L.last(six(a, q)), r}, L.put.last(six(a, q), b, r)) : {Dc.Wasm.decode.sleb(8n+p, _) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(Word(1n+p), c, Word.zero(1n+p), hz(eb, W.eq.word(32n, h, Word.zero(32n), W.is_eq.cmp(Word.cmp(32n, h, Word.zero(32n)), K.and.l(U32.is_zero(U32{h}), U32.is_lt(L.cut(six(a, q), b), 64), e))))) : {Dc.Wasm.decode.sleb(8n+p, Con{L.last(six(a, q)), r}) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), _), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(Bool, q, False{}, eq) : {Dc.Wasm.decode.sleb(8n+p, Con{L.last(six(a, _)), r}) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, _), Word.zero(1n+p)), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; read.last(p, a, r)), +e => (%Equal.sym(U32, Lb.Leb.next(U32{h}, L.cut(six(a, q), b)), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, next(six(a, q), b, h)) : {Dc.Wasm.decode.sleb(8n+p, U321.Put(U32.or(U32.and(L.cut(six(a, q), b), 127), 128), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), _, r))) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(List<&2, Word(8n)>, U321.Put(U32.or(U32.and(L.cut(six(a, q), b), 127), 128), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)), Con{L.more(six(a, q)), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r)}, L.put.more(six(a, q), b, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r))) : {Dc.Wasm.decode.sleb(8n+p, _) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; read.more(p, six(a, q), c, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, r), r, go.of(p, k, U32.shrn(U32{h}, 7n), U32{W.cat(25n, 7n, b, Sd.Word.low(7n, 25n, h))}, v1, c, r, eh1, el1, ih))))
+  +t3 = W.cat.low(b, h)
+  +t2 = L.cut(six(a, q), b)
+  -t4 = U32.and(t2, 127)
+  -t1 = L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), c), r)
+  %eh : {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+k, _, H.lo(v), r)) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
+  %el : {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.signed.go(~Word(8n), ~By.Put, 1n+k, U32{h}, _, r)) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
+  %L.signed.if(k, is_last(U32{h}, t2), U32{h}, t2, r) : {Dc.Wasm.decode.sleb(8n+p, _) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}
+  Sz.bool.of(is_last(U32{h}, t2), z => {Dc.Wasm.decode.sleb(8n+p, Lb.Leb.if(~Word(8n), ~By.Put, z, t4, r, s => Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), Lb.Leb.next(U32{h}, t2), s))) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}, +e => (+lt = lt64(a, q, b, K.and.r(U32.is_zero(U32{h}), U32.is_lt(t2, 64), e)); +eq = Equal.cong(Word(26n), Bool, w => head(25n, w), WCon{q, b}, Word.zero(26n), lt); +eb = Equal.cong(Word(26n), Word(25n), w => tail(25n, w), WCon{q, b}, Word.zero(26n), lt); %Equal.sym(List<&2, Word(8n)>, Sd.Byte.put(t4, r), Con{L.last(six(a, q)), r}, L.put.last(six(a, q), b, r)) : {Dc.Wasm.decode.sleb(8n+p, _) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(Word(1n+p), c, Word.zero(1n+p), hz(eb, W.eq.word(32n, h, Word.zero(32n), W.is_eq.cmp(Word.cmp(32n, h, Word.zero(32n)), K.and.l(U32.is_zero(U32{h}), U32.is_lt(t2, 64), e))))) : {Dc.Wasm.decode.sleb(8n+p, Con{L.last(six(a, q)), r}) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, q), _), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(Bool, q, False{}, eq) : {Dc.Wasm.decode.sleb(8n+p, Con{L.last(six(a, _)), r}) == L.Got(Word(8n+p), W.cat(7n, 1n+p, six(a, _), Word.zero(1n+p)), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; read.last(p, a, r)), e => (%Equal.sym(U32, Lb.Leb.next(U32{h}, t2), U32{t3}, next(six(a, q), b, h)) : {Dc.Wasm.decode.sleb(8n+p, Sd.Byte.put(U32.or(t4, 128), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), _, r))) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; %Equal.sym(List<&2, Word(8n)>, Sd.Byte.put(U32.or(t4, 128), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{t3}, r)), Con{L.more(six(a, q)), Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{t3}, r)}, L.put.more(six(a, q), b, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{t3}, r))) : {Dc.Wasm.decode.sleb(8n+p, _) == t1 : Maybe<&2, Dc.Wasm.Decoded<Word(8n+p)>>}; read.more(p, six(a, q), c, Lb.Leb.signed.go(~Word(8n), ~By.Put, k, U32.shrn(U32{h}, 7n), U32{t3}, r), r, go.of(p, k, U32.shrn(U32{h}, 7n), U32{t3}, v1, c, r, eh1, el1, ih))))
 
 def g8(+w: Word(7n), +r: List<&2, Word(8n)>) ->
   {Dc.Wasm.decode.sleb(8n, go(2n, fill(7n, 57n, w), r)) == L.Got(Word(8n), W.cat(7n, 1n, w, neg0()), r) : Maybe<&2, Dc.Wasm.Decoded<Word(8n)>>}:
@@ -188,7 +193,7 @@ def g0(+w: Word(63n), +r: List<&2, Word(8n)>) ->
         u => v => tailed(56n, 1n, WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WCon{a32, WCon{a33, WCon{a34, WCon{a35, WCon{a36, WCon{a37, WCon{a38, WCon{a39, WCon{a40, WCon{a41, WCon{a42, WCon{a43, WCon{a44, WCon{a45, WCon{a46, WCon{a47, WCon{a48, WCon{a49, WCon{a50, WCon{a51, WCon{a52, WCon{a53, WCon{a54, WCon{a55, WCon{a56, WCon{a57, WCon{a58, WCon{a59, WCon{a60, WCon{a61, WCon{a62, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, both(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}, WCon{a32, WCon{a33, WCon{a34, WCon{a35, WCon{a36, WCon{a37, WCon{a38, WCon{a39, WCon{a40, WCon{a41, WCon{a42, WCon{a43, WCon{a44, WCon{a45, WCon{a46, WCon{a47, WCon{a48, WCon{a49, WCon{a50, WCon{a51, WCon{a52, WCon{a53, WCon{a54, WCon{a55, WCon{a56, WCon{a57, WCon{a58, WCon{a59, WCon{a60, WCon{a61, WCon{a62, WCon{False{}, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, u, v)), g1(WCon{a7, WCon{a8, WCon{a9, WCon{a10, WCon{a11, WCon{a12, WCon{a13, WCon{a14, WCon{a15, WCon{a16, WCon{a17, WCon{a18, WCon{a19, WCon{a20, WCon{a21, WCon{a22, WCon{a23, WCon{a24, WCon{a25, WCon{a26, WCon{a27, WCon{a28, WCon{a29, WCon{a30, WCon{a31, WCon{a32, WCon{a33, WCon{a34, WCon{a35, WCon{a36, WCon{a37, WCon{a38, WCon{a39, WCon{a40, WCon{a41, WCon{a42, WCon{a43, WCon{a44, WCon{a45, WCon{a46, WCon{a47, WCon{a48, WCon{a49, WCon{a50, WCon{a51, WCon{a52, WCon{a53, WCon{a54, WCon{a55, WCon{a56, WCon{a57, WCon{a58, WCon{a59, WCon{a60, WCon{a61, WCon{a62, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, r))
 
 # a number that is not negative
-def sleb(hi: U32, lo: U32, +r: List<&2, Word(8n)>, e: {H.sign(hi) == False{} : Bool}) ->
+def sleb(hi: U32, lo: U32, +r: List<&2, Word(8n)>, e: K.No(H.sign(hi))) ->
   {Dc.Wasm.decode.sleb(64n, L.Sleb(hi, lo, r)) == L.Got(Word(64n), H.W64(hi, lo), r) : Maybe<&2, Dc.Wasm.Decoded<Word(64n)>>}:
   match hi lo:
     case U32{WCon{+h0, WCon{+h1, WCon{+h2, WCon{+h3, WCon{+h4, WCon{+h5, WCon{+h6, WCon{+h7, WCon{+h8, WCon{+h9, WCon{+h10, WCon{+h11, WCon{+h12, WCon{+h13, WCon{+h14, WCon{+h15, WCon{+h16, WCon{+h17, WCon{+h18, WCon{+h19, WCon{+h20, WCon{+h21, WCon{+h22, WCon{+h23, WCon{+h24, WCon{+h25, WCon{+h26, WCon{+h27, WCon{+h28, WCon{+h29, WCon{+h30, WCon{h31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} U32{WCon{+l0, WCon{+l1, WCon{+l2, WCon{+l3, WCon{+l4, WCon{+l5, WCon{+l6, WCon{+l7, WCon{+l8, WCon{+l9, WCon{+l10, WCon{+l11, WCon{+l12, WCon{+l13, WCon{+l14, WCon{+l15, WCon{+l16, WCon{+l17, WCon{+l18, WCon{+l19, WCon{+l20, WCon{+l21, WCon{+l22, WCon{+l23, WCon{+l24, WCon{+l25, WCon{+l26, WCon{+l27, WCon{+l28, WCon{+l29, WCon{+l30, WCon{+l31, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:

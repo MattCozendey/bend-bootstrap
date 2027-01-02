@@ -167,11 +167,11 @@ def Item.key(g: Bool, k: U32, cols: T.Term, any: Bool, cs: X.Bytes) -> S.C(U32):
     case False{} False{}:
       S.C.pure(U32, k)
     case False{} True{}:
-      S.C.key(K.tag(4, K.num(k, cs)))
+      S.C.key(Sd.Byte.put(4, Sd.Byte.put4(k, cs)))
     case True{} False{}:
-      S.C.key(K.tag(5, K.num(k, Cols.key(cols, Nil{}))))
+      S.C.key(Sd.Byte.put(5, Sd.Byte.put4(k, Cols.key(cols, Nil{}))))
     case True{} True{}:
-      S.C.key(K.tag(5, K.num(k, cs)))
+      S.C.key(Sd.Byte.put(5, Sd.Byte.put4(k, cs)))
 
 def Cols.tag(cols: T.Term) -> X.Bytes:
   match cols:
@@ -267,7 +267,7 @@ def Arg.ask(+x: T.Term, v: T.Term, +A: T.Term, +k: U32) -> S.C(Unit):
     S.C.if(Unit, U32.is_eq(a, b), u => S.C.pure(Unit, Unit{}), u => do S.C<Unit>:
       A : T.Term <- S.C.lower(A, 0)
       +A : T.Term = A
-      +key : U32 <- S.C.key(K.tag(8, K.Term.key(x, K.Term.key(A, Nil{}))))
+      +key : U32 <- S.C.key(Sd.Byte.put(8, K.Term.key(x, K.Term.key(A, Nil{}))))
       m : S.Em <- Em.get
       Em.set(Em.asked(m, key, S.Item{key, k, False{}, T.At{x, A}})))
 
@@ -658,7 +658,7 @@ def Spots.names(ss: List<&2, Spot>) -> List<&2, U32>:
 
 def U32s.add(ks: List<&2, U32>, +k: U32) -> List<&2, U32>:
   +js = ks
-  Bool.pick(List<&2, U32>, C.U32s.has(js, k), js, List.append(&2, U32, js, [k]))
+  Bool.pick(List<&2, U32>, Sd.U32s.has(js, k), js, List.append(&2, U32, js, [k]))
 
 def U32s.adds(ks: List<&2, U32>, js: List<&2, U32>) -> List<&2, U32>:
   match ks:

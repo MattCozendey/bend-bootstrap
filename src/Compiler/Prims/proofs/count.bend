@@ -6,7 +6,6 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../impl.bend as Pm
 import ../spec.bend as Sp
-import ./kit.bend as K
 import ./ctx.bend as C
 import ./walk.bend as W
 import ./expr.bend as E
@@ -16,6 +15,8 @@ import ./nat.bend as Nt
 import ./u32.bend as U
 import ./divide.bend as Dv
 import ./ids.bend as I
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # One of the defs that a primitive calls
 # --------------------------------------
@@ -32,7 +33,7 @@ def has(ps: List<&2, Pm.Prim>, i: Nat) -> Bool:
 def us(p: Pm.Prim) -> List<&2, Pm.Prim>:
   G.us(p)
 
-def pick(ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>, i: Nat, -ds: List<&2, Bk.Def>, h: G.Goods(ds, ps, ns), +e: {has(ps, i) == True{} : Bool}) -> G.Good<ds, I.nth(ps, i), Pm.Names.at(ns, i)>:
+def pick(ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>, i: Nat, -ds: List<&2, Bk.Def>, h: G.Goods(ds, ps, ns), +e: K1.Yes(has(ps, i))) -> G.Good<ds, I.nth(ps, i), Pm.Names.at(ns, i)>:
   match ps ns i:
     case Con{_, _} Con{_, _} 0n:
       (g, _) = h
@@ -41,7 +42,7 @@ def pick(ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Word(8n)>>, i: Nat, -ds: L
       (_, r) = h
       pick(ps2, ns2, j, ds, r, e)
     case Nil{} +ms +j:
-      K.ff(G.Good<ds, I.nth(ps, j), Pm.Names.at(ms, j)>, e)
+      K1.ff(G.Good<ds, I.nth(ps, j), Pm.Names.at(ms, j)>, e)
     case Con{+p, +ps2} Nil{} +j:
       Empty.absurd(G.Good<ds, I.nth(ps, j), Pm.Names.at(ns, j)>, h)
 
@@ -73,12 +74,19 @@ def to_u32(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.
 def popcount(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_popcount{}, n>, +m: U32) -> E.Cl<ds, n, U.u1(m), Sp.T.nat(U32.popcount(m))>:
   match g:
     case G.Good.mk{+ns, +hb, +hg}:
+      +t1 = us(Pm.Prim.u32_popcount{})
       +k1 = Pm.Names.at(ns, 0n)
       +k2 = Pm.Names.at(ns, 1n)
+      +t3 = G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(t1, ns, 1n, ds, hg, {==}), {==})
       +k3 = Pm.Names.at(ns, 2n)
+      +t7: Bk.Term = Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k3}, Bk.Term.Var{0n}}
+      +t2 = G.i1(ds, k3, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(t1, ns, 2n, ds, hg, {==}), {==})
       +k4 = Pm.Names.at(ns, 3n)
       +k5 = Pm.Names.at(ns, 4n)
+      +t4 = G.i1(ds, k5, Pm.Prim.u32_add{}, Pm.Prim.word_add{}, pick(t1, ns, 4n, ds, hg, {==}), {==})
       +k6 = Pm.Names.at(ns, 5n)
+      +t6: E.X = E.X.arg{Bk.Quan.Q1{}, E.X.f{k6, E.X.nil{}, Sp.T.u32(858993459)}, E.X.nil{}}
+      +t5 = lit_3(ds, k6, G.i0(ds, k6, Pm.Prim.u32_lit_3{}, pick(t1, ns, 5n, ds, hg, {==}), {==}))
       +k7 = Pm.Names.at(ns, 6n)
       +k8 = Pm.Names.at(ns, 7n)
       +k9 = Pm.Names.at(ns, 8n)
@@ -88,19 +96,19 @@ def popcount(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Pri
       +v2 = U32.and(v1, 1431655765)
       +x2 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, x1, E.X.arg{Bk.Quan.Q1{}, E.X.f{k4, E.X.nil{}, Sp.T.u32(1431655765)}, E.X.nil{}}}, Sp.T.u32(v2)} : E.X}
       +v3 = U32.sub(m, v2)
-      +x3 = {E.X.f{k1, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(m)}, E.X.arg{Bk.Quan.Q1{}, x2, E.X.nil{}}}, Sp.T.u32(v3)} : E.X}
+      +x3 = {E.X.f{k1, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(m)}, E.arg.Q1(x2)}, Sp.T.u32(v3)} : E.X}
       +v4 = U32.and(v3, 858993459)
-      +x4 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(v3)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{k6, E.X.nil{}, Sp.T.u32(858993459)}, E.X.nil{}}}, Sp.T.u32(v4)} : E.X}
+      +x4 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(v3)}, t6}, Sp.T.u32(v4)} : E.X}
       +v5 = U32.shrn(v3, 2n)
       +x5 = {E.X.f{k3, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(v3)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(2n)}, E.X.nil{}}}, Sp.T.u32(v5)} : E.X}
       +v6 = U32.and(v5, 858993459)
-      +x6 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, x5, E.X.arg{Bk.Quan.Q1{}, E.X.f{k6, E.X.nil{}, Sp.T.u32(858993459)}, E.X.nil{}}}, Sp.T.u32(v6)} : E.X}
+      +x6 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, x5, t6}, Sp.T.u32(v6)} : E.X}
       +v7 = U32.add(v4, v6)
-      +x7 = {E.X.f{k5, E.X.arg{Bk.Quan.Q1{}, x4, E.X.arg{Bk.Quan.Q1{}, x6, E.X.nil{}}}, Sp.T.u32(v7)} : E.X}
+      +x7 = {E.X.f{k5, E.X.arg{Bk.Quan.Q1{}, x4, E.arg.Q1(x6)}, Sp.T.u32(v7)} : E.X}
       +v8 = U32.shrn(v7, 4n)
       +x8 = {E.X.f{k3, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(v7)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(4n)}, E.X.nil{}}}, Sp.T.u32(v8)} : E.X}
       +v9 = U32.add(v7, v8)
-      +x9 = {E.X.f{k5, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(v7)}, E.X.arg{Bk.Quan.Q1{}, x8, E.X.nil{}}}, Sp.T.u32(v9)} : E.X}
+      +x9 = {E.X.f{k5, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(v7)}, E.arg.Q1(x8)}, Sp.T.u32(v9)} : E.X}
       +v10 = U32.and(v9, 252645135)
       +x10 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, x9, E.X.arg{Bk.Quan.Q1{}, E.X.f{k7, E.X.nil{}, Sp.T.u32(252645135)}, E.X.nil{}}}, Sp.T.u32(v10)} : E.X}
       +v11 = U32.mul(v10, 16843009)
@@ -108,17 +116,18 @@ def popcount(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Pri
       +v12 = U32.shrn(v11, 24n)
       +x12 = {E.X.f{k3, E.X.arg{Bk.Quan.Q1{}, x11, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(24n)}, E.X.nil{}}}, Sp.T.u32(v12)} : E.X}
       +v13 = U32.to_nat(v12)
-      +x13 = {E.X.f{k8, E.X.arg{Bk.Quan.Q1{}, x12, E.X.nil{}}, Sp.T.nat(v13)} : E.X}
+      +x13 = {E.X.f{k8, E.arg.Q1(x12), Sp.T.nat(v13)} : E.X}
       +td = {Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k8}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k3}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k9}, Bk.Term.Var{0n}}, Bk.Term.Ref{k10}}}, Sp.T.nat(24n)}} : Bk.Term}
-      +tc = {Bk.Term.Let{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k2}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k5}, Bk.Term.Var{0n}}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k3}, Bk.Term.Var{0n}}, Sp.T.nat(4n)}}}, Bk.Term.Ref{k7}}, td} : Bk.Term}
-      +tb = {Bk.Term.Let{Bk.Quan.Q2{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k5}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k2}, Bk.Term.Var{0n}}, Bk.Term.Ref{k6}}}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k2}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k3}, Bk.Term.Var{0n}}, Sp.T.nat(2n)}}, Bk.Term.Ref{k6}}}, tc} : Bk.Term}
+      +tc = {Bk.Term.Let{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k2}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k5}, Bk.Term.Var{0n}}, Bk.Term.App{Bk.Quan.Q1{}, t7, Sp.T.nat(4n)}}}, Bk.Term.Ref{k7}}, td} : Bk.Term}
+      +tb = {Bk.Term.Let{Bk.Quan.Q2{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k5}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k2}, Bk.Term.Var{0n}}, Bk.Term.Ref{k6}}}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{k2}, Bk.Term.App{Bk.Quan.Q1{}, t7, Sp.T.nat(2n)}}, Bk.Term.Ref{k6}}}, tc} : Bk.Term}
       E.cl(ds, n, U.u1(m), Sp.T.nat(U32.popcount(m)), G.tm(Pm.Prim.u32_popcount{}, Con{n, ns}), E.X.let{Bk.Quan.Q2{}, x3, tb, E.X.let{Bk.Quan.Q2{}, x7, tc, E.X.let{Bk.Quan.Q1{}, x10, td, x13}}}, hb, {==},
-        (({==}, ((({==}, P.u32(m)), (({==}, ((({==}, ((({==}, P.u32(m)), (({==}, P.nat(1n)), Unit{})), U.shrn(ds, k3, G.i1(ds, k3, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_popcount{}), ns, 2n, ds, hg, {==}), {==}), m, 1n))), (({==}, (Unit{}, {\{G.I0.mk: hb2 => E.cl(ds, k4, [], Sp.T.u32(1431655765), G.tm(Pm.Prim.u32_lit_5{}, [k4]), U.u(1431655765), hb2, {==}, P.u32(1431655765), {==}); \{}} : @i2: G.I0<ds, k4, Pm.Prim.u32_lit_5{}> -> E.Cl<ds, k4, [], Sp.T.u32(1431655765)>}(G.i0(ds, k4, Pm.Prim.u32_lit_5{}, pick(us(Pm.Prim.u32_popcount{}), ns, 3n, ds, hg, {==}), {==})))), Unit{})), U.and(ds, k2, G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(us(Pm.Prim.u32_popcount{}), ns, 1n, ds, hg, {==}), {==}), v1, 1431655765))), Unit{})), U.sub(ds, k1, G.i1(ds, k1, Pm.Prim.u32_sub{}, Pm.Prim.word_sub{}, pick(us(Pm.Prim.u32_popcount{}), ns, 0n, ds, hg, {==}), {==}), m, v2))), ({==}, (({==}, ((({==}, ((({==}, P.u32(v3)), (({==}, (Unit{}, lit_3(ds, k6, G.i0(ds, k6, Pm.Prim.u32_lit_3{}, pick(us(Pm.Prim.u32_popcount{}), ns, 5n, ds, hg, {==}), {==})))), Unit{})), U.and(ds, k2, G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(us(Pm.Prim.u32_popcount{}), ns, 1n, ds, hg, {==}), {==}), v3, 858993459))), (({==}, ((({==}, ((({==}, P.u32(v3)), (({==}, P.nat(2n)), Unit{})), U.shrn(ds, k3, G.i1(ds, k3, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_popcount{}), ns, 2n, ds, hg, {==}), {==}), v3, 2n))), (({==}, (Unit{}, lit_3(ds, k6, G.i0(ds, k6, Pm.Prim.u32_lit_3{}, pick(us(Pm.Prim.u32_popcount{}), ns, 5n, ds, hg, {==}), {==})))), Unit{})), U.and(ds, k2, G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(us(Pm.Prim.u32_popcount{}), ns, 1n, ds, hg, {==}), {==}), v5, 858993459))), Unit{})), U.add(ds, k5, G.i1(ds, k5, Pm.Prim.u32_add{}, Pm.Prim.word_add{}, pick(us(Pm.Prim.u32_popcount{}), ns, 4n, ds, hg, {==}), {==}), v4, v6))), ({==}, (({==}, ((({==}, ((({==}, P.u32(v7)), (({==}, ((({==}, P.u32(v7)), (({==}, P.nat(4n)), Unit{})), U.shrn(ds, k3, G.i1(ds, k3, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_popcount{}), ns, 2n, ds, hg, {==}), {==}), v7, 4n))), Unit{})), U.add(ds, k5, G.i1(ds, k5, Pm.Prim.u32_add{}, Pm.Prim.word_add{}, pick(us(Pm.Prim.u32_popcount{}), ns, 4n, ds, hg, {==}), {==}), v7, v8))), (({==}, (Unit{}, {\{G.I0.mk: hb3 => E.cl(ds, k7, [], Sp.T.u32(252645135), G.tm(Pm.Prim.u32_lit_f{}, [k7]), U.u(252645135), hb3, {==}, P.u32(252645135), {==}); \{}} : @i3: G.I0<ds, k7, Pm.Prim.u32_lit_f{}> -> E.Cl<ds, k7, [], Sp.T.u32(252645135)>}(G.i0(ds, k7, Pm.Prim.u32_lit_f{}, pick(us(Pm.Prim.u32_popcount{}), ns, 6n, ds, hg, {==}), {==})))), Unit{})), U.and(ds, k2, G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(us(Pm.Prim.u32_popcount{}), ns, 1n, ds, hg, {==}), {==}), v9, 252645135))), ({==}, ((({==}, ((({==}, ((({==}, P.u32(v10)), (({==}, (Unit{}, {\{G.I0.mk: hb4 => E.cl(ds, k10, [], Sp.T.u32(16843009), G.tm(Pm.Prim.u32_lit_01{}, [k10]), U.u(16843009), hb4, {==}, P.u32(16843009), {==}); \{}} : @i4: G.I0<ds, k10, Pm.Prim.u32_lit_01{}> -> E.Cl<ds, k10, [], Sp.T.u32(16843009)>}(G.i0(ds, k10, Pm.Prim.u32_lit_01{}, pick(us(Pm.Prim.u32_popcount{}), ns, 9n, ds, hg, {==}), {==})))), Unit{})), U.mul(ds, k9, G.i1(ds, k9, Pm.Prim.u32_mul{}, Pm.Prim.word_mul{}, pick(us(Pm.Prim.u32_popcount{}), ns, 8n, ds, hg, {==}), {==}), v10, 16843009))), (({==}, P.nat(24n)), Unit{})), U.shrn(ds, k3, G.i1(ds, k3, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_popcount{}), ns, 2n, ds, hg, {==}), {==}), v11, 24n))), Unit{}), U.to_nat(ds, k8, G.i1(ds, k8, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(us(Pm.Prim.u32_popcount{}), ns, 7n, ds, hg, {==}), {==}), v12)))))))), {==})
+        (({==}, ((({==}, P.u32(m)), (({==}, ((({==}, ((({==}, P.u32(m)), (({==}, P.nat(1n)), Unit{})), U.shrn(ds, k3, t2, m, 1n))), (({==}, (Unit{}, {\{G.I0.mk: hb2 => E.cl(ds, k4, [], Sp.T.u32(1431655765), G.tm(Pm.Prim.u32_lit_5{}, [k4]), U.u(1431655765), hb2, {==}, P.u32(1431655765), {==}); \{}} : @i2: G.I0<ds, k4, Pm.Prim.u32_lit_5{}> -> E.Cl<ds, k4, [], Sp.T.u32(1431655765)>}(G.i0(ds, k4, Pm.Prim.u32_lit_5{}, pick(t1, ns, 3n, ds, hg, {==}), {==})))), Unit{})), U.and(ds, k2, t3, v1, 1431655765))), Unit{})), U.sub(ds, k1, G.i1(ds, k1, Pm.Prim.u32_sub{}, Pm.Prim.word_sub{}, pick(t1, ns, 0n, ds, hg, {==}), {==}), m, v2))), ({==}, (({==}, ((({==}, ((({==}, P.u32(v3)), (({==}, (Unit{}, t5)), Unit{})), U.and(ds, k2, t3, v3, 858993459))), (({==}, ((({==}, ((({==}, P.u32(v3)), (({==}, P.nat(2n)), Unit{})), U.shrn(ds, k3, t2, v3, 2n))), (({==}, (Unit{}, t5)), Unit{})), U.and(ds, k2, t3, v5, 858993459))), Unit{})), U.add(ds, k5, t4, v4, v6))), ({==}, (({==}, ((({==}, ((({==}, P.u32(v7)), (({==}, ((({==}, P.u32(v7)), (({==}, P.nat(4n)), Unit{})), U.shrn(ds, k3, t2, v7, 4n))), Unit{})), U.add(ds, k5, t4, v7, v8))), (({==}, (Unit{}, {\{G.I0.mk: hb3 => E.cl(ds, k7, [], Sp.T.u32(252645135), G.tm(Pm.Prim.u32_lit_f{}, [k7]), U.u(252645135), hb3, {==}, P.u32(252645135), {==}); \{}} : @i3: G.I0<ds, k7, Pm.Prim.u32_lit_f{}> -> E.Cl<ds, k7, [], Sp.T.u32(252645135)>}(G.i0(ds, k7, Pm.Prim.u32_lit_f{}, pick(t1, ns, 6n, ds, hg, {==}), {==})))), Unit{})), U.and(ds, k2, t3, v9, 252645135))), ({==}, ((({==}, ((({==}, ((({==}, P.u32(v10)), (({==}, (Unit{}, {\{G.I0.mk: hb4 => E.cl(ds, k10, [], Sp.T.u32(16843009), G.tm(Pm.Prim.u32_lit_01{}, [k10]), U.u(16843009), hb4, {==}, P.u32(16843009), {==}); \{}} : @i4: G.I0<ds, k10, Pm.Prim.u32_lit_01{}> -> E.Cl<ds, k10, [], Sp.T.u32(16843009)>}(G.i0(ds, k10, Pm.Prim.u32_lit_01{}, pick(t1, ns, 9n, ds, hg, {==}), {==})))), Unit{})), U.mul(ds, k9, G.i1(ds, k9, Pm.Prim.u32_mul{}, Pm.Prim.word_mul{}, pick(t1, ns, 8n, ds, hg, {==}), {==}), v10, 16843009))), (({==}, P.nat(24n)), Unit{})), U.shrn(ds, k3, t2, v11, 24n))), Unit{}), U.to_nat(ds, k8, G.i1(ds, k8, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(t1, ns, 7n, ds, hg, {==}), {==}), v12)))))))), {==})
 
 # U32.ctz
 def ctz(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_ctz{}, n>, +m: U32) -> E.Cl<ds, n, U.u1(m), Sp.T.nat(U32.ctz(m))>:
   match g:
     case G.Good.mk{+ns, +hb, +hg}:
+      +t1 = us(Pm.Prim.u32_ctz{})
       +k1 = Pm.Names.at(ns, 0n)
       +k2 = Pm.Names.at(ns, 1n)
       +k3 = Pm.Names.at(ns, 2n)
@@ -129,10 +138,10 @@ def ctz(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32
       +v2 = U32.sub(m, 1)
       +x2 = {E.X.f{k4, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(m)}, E.X.arg{Bk.Quan.Q1{}, E.X.f{k5, E.X.nil{}, Sp.T.u32(1)}, E.X.nil{}}}, Sp.T.u32(v2)} : E.X}
       +v3 = U32.and(v1, v2)
-      +x3 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, x1, E.X.arg{Bk.Quan.Q1{}, x2, E.X.nil{}}}, Sp.T.u32(v3)} : E.X}
+      +x3 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, x1, E.arg.Q1(x2)}, Sp.T.u32(v3)} : E.X}
       +v4 = U32.popcount(v3)
-      +x4 = {E.X.f{k1, E.X.arg{Bk.Quan.Q1{}, x3, E.X.nil{}}, Sp.T.nat(v4)} : E.X}
-      E.cl(ds, n, U.u1(m), Sp.T.nat(U32.ctz(m)), G.tm(Pm.Prim.u32_ctz{}, Con{n, ns}), x4, hb, {==}, ((({==}, ((({==}, ((({==}, P.u32(m)), Unit{}), U.not(ds, k3, G.i1(ds, k3, Pm.Prim.u32_not{}, Pm.Prim.word_not{}, pick(us(Pm.Prim.u32_ctz{}), ns, 2n, ds, hg, {==}), {==}), m))), (({==}, ((({==}, P.u32(m)), (({==}, (Unit{}, lit1(ds, k5, G.i0(ds, k5, Pm.Prim.u32_lit1{}, pick(us(Pm.Prim.u32_ctz{}), ns, 4n, ds, hg, {==}), {==})))), Unit{})), U.sub(ds, k4, G.i1(ds, k4, Pm.Prim.u32_sub{}, Pm.Prim.word_sub{}, pick(us(Pm.Prim.u32_ctz{}), ns, 3n, ds, hg, {==}), {==}), m, 1))), Unit{})), U.and(ds, k2, G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(us(Pm.Prim.u32_ctz{}), ns, 1n, ds, hg, {==}), {==}), v1, v2))), Unit{}), popcount(ds, k1, pick(us(Pm.Prim.u32_ctz{}), ns, 0n, ds, hg, {==}), v3)), {==})
+      +x4 = {E.X.f{k1, E.arg.Q1(x3), Sp.T.nat(v4)} : E.X}
+      E.cl(ds, n, U.u1(m), Sp.T.nat(U32.ctz(m)), G.tm(Pm.Prim.u32_ctz{}, Con{n, ns}), x4, hb, {==}, ((({==}, ((({==}, ((({==}, P.u32(m)), Unit{}), U.not(ds, k3, G.i1(ds, k3, Pm.Prim.u32_not{}, Pm.Prim.word_not{}, pick(t1, ns, 2n, ds, hg, {==}), {==}), m))), (({==}, ((({==}, P.u32(m)), (({==}, (Unit{}, lit1(ds, k5, G.i0(ds, k5, Pm.Prim.u32_lit1{}, pick(t1, ns, 4n, ds, hg, {==}), {==})))), Unit{})), U.sub(ds, k4, G.i1(ds, k4, Pm.Prim.u32_sub{}, Pm.Prim.word_sub{}, pick(t1, ns, 3n, ds, hg, {==}), {==}), m, 1))), Unit{})), U.and(ds, k2, G.i1(ds, k2, Pm.Prim.u32_and{}, Pm.Prim.word_and{}, pick(t1, ns, 1n, ds, hg, {==}), {==}), v1, v2))), Unit{}), popcount(ds, k1, pick(t1, ns, 0n, ds, hg, {==}), v3)), {==})
 
 # U32.log2.go
 # -----------
@@ -150,13 +159,6 @@ def clean(+t: Bk.Term, +e: List<&2, Bk.Term>, +m: Nat, +d: Nat, +h: C.Pl(t)) -> 
   %Equal.sym(Bk.Term, El.Term.shift(t, m, 0n), t, Dv.shift.plain(t, m, 0n, h)) : {t == El.Term.subst(_, e, d) : Bk.Term}
   Equal.sym(Bk.Term, El.Term.subst(t, e, d), t, Dv.subst.plain(t, e, d, h))
 
-def tm.snd(+n: List<&2, Word(8n)>, +k7: List<&2, Word(8n)>, +k9: List<&2, Word(8n)>, +p: Bk.Term, +x: Bk.Term, +b: Bk.Term, +t: Bk.Term, +hp: C.Pl(p), +hx: C.Pl(x), +hb: C.Pl(b)) ->
-  {El.Term.inst(tm.next(n, k7, k9, p, x, b, Bk.Term.Var{0n}), t) == tm.next(n, k7, k9, p, x, b, t) : Bk.Term}:
-  %Equal.sym(Bk.Term, El.Term.subst(p, [t], 0n), p, Dv.subst.plain(p, [t], 0n, hp)) : {tm.next(n, k7, k9, _, El.Term.subst(x, [t], 0n), El.Term.subst(b, [t], 0n), t) == tm.next(n, k7, k9, p, x, b, t) : Bk.Term}
-  %Equal.sym(Bk.Term, El.Term.subst(x, [t], 0n), x, Dv.subst.plain(x, [t], 0n, hx)) : {tm.next(n, k7, k9, p, _, El.Term.subst(b, [t], 0n), t) == tm.next(n, k7, k9, p, x, b, t) : Bk.Term}
-  %Equal.sym(Bk.Term, El.Term.subst(b, [t], 0n), b, Dv.subst.plain(b, [t], 0n, hb)) : {tm.next(n, k7, k9, p, x, _, t) == tm.next(n, k7, k9, p, x, b, t) : Bk.Term}
-  {==}
-
 def l3(m: Nat, x: U32, b: Nat) -> List<&2, W.A>:
   [W.A.l{Sp.T.nat(m)}, W.A.l{Sp.T.u32(x)}, W.A.l{Sp.T.nat(b)}]
 
@@ -165,38 +167,48 @@ def log2_go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim
     case G.Good.mk{+ns, +hb, _} 0n:
       E.cl(ds, n, l3(0n, x, b), Sp.T.nat(b), G.tm(Pm.Prim.u32_log2_go{}, Con{n, ns}), E.X.v{Sp.T.nat(b)}, hb, {==}, P.nat(b), {==})
     case G.Good.mk{+ns, +hb, +hg} 1n++p:
+      +t7: Bk.Term = Bk.Term.Var{0n}
+      +t2 = us(Pm.Prim.u32_log2_go{})
       +k1 = Pm.Names.at(ns, 0n)
+      +t5 = G.i1(ds, k1, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(t2, ns, 0n, ds, hg, {==}), {==})
       +k2 = Pm.Names.at(ns, 1n)
       +k3 = Pm.Names.at(ns, 2n)
       +k4 = Pm.Names.at(ns, 3n)
       +k5 = Pm.Names.at(ns, 4n)
       +k6 = Pm.Names.at(ns, 5n)
       +k7 = Pm.Names.at(ns, 6n)
+      +t6 = G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(t2, ns, 6n, ds, hg, {==}), {==})
       +k8 = Pm.Names.at(ns, 7n)
       +k9 = Pm.Names.at(ns, 8n)
+      +t9 = tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), t7)
       +v1 = U32.shln(1, p)
       +x1 = {E.X.f{k2, E.X.arg{Bk.Quan.Q1{}, E.X.f{k3, E.X.nil{}, Sp.T.u32(1)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(p)}, E.X.nil{}}}, Sp.T.u32(v1)} : E.X}
       +v2 = U32.to_nat(v1)
-      +x2 = {E.X.f{k1, E.X.arg{Bk.Quan.Q1{}, x1, E.X.nil{}}, Sp.T.nat(v2)} : E.X}
+      -t8 = El.Term.subst(El.Term.shift(Sp.T.u32(x), 2n, 0n), [Sp.T.nat(v2)], 1n)
+      -t4 = El.Term.subst(Te.shift.nat(b), [Sp.T.nat(v2)], 1n)
+      -t3 = tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2))
+      -t1: Bk.Term = Bk.Term.Let{Bk.Quan.Q2{}, t3, t9}
+      +x2 = {E.X.f{k1, E.arg.Q1(x1), Sp.T.nat(v2)} : E.X}
       +v3 = U32.shrn(x, v2)
       +x3 = {E.X.f{k7, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(x)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(v2)}, E.X.nil{}}}, Sp.T.u32(v3)} : E.X}
       +v4 = U32.is_ne(v3, 0)
       +x4 = {E.X.f{k6, E.X.arg{Bk.Quan.Q1{}, x3, E.X.arg{Bk.Quan.Q1{}, E.X.f{k8, E.X.nil{}, Sp.T.u32(0)}, E.X.nil{}}}, Sp.T.bool(v4)} : E.X}
       +v5 = Bool.to_u32(v4)
-      +x5 = {E.X.f{k5, E.X.arg{Bk.Quan.Q1{}, x4, E.X.nil{}}, Sp.T.u32(v5)} : E.X}
+      +x5 = {E.X.f{k5, E.arg.Q1(x4), Sp.T.u32(v5)} : E.X}
       +v6 = U32.to_nat(v5)
-      +x6 = {E.X.f{k1, E.X.arg{Bk.Quan.Q1{}, x5, E.X.nil{}}, Sp.T.nat(v6)} : E.X}
+      +x6 = {E.X.f{k1, E.arg.Q1(x5), Sp.T.nat(v6)} : E.X}
       +v7 = Nat.mul(v2, v6)
+      +t10: E.X = E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(v7)}, E.X.nil{}}
       +x7 = {E.X.f{k4, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(v2)}, E.X.arg{Bk.Quan.Q2{}, x6, E.X.nil{}}}, Sp.T.nat(v7)} : E.X}
       +v8 = U32.shrn(x, v7)
-      +x8 = {E.X.f{k7, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(x)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(v7)}, E.X.nil{}}}, Sp.T.u32(v8)} : E.X}
+      +x8 = {E.X.f{k7, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.u32(x)}, t10}, Sp.T.u32(v8)} : E.X}
       +v9 = Nat.add(b, v7)
-      +x9 = {E.X.f{k9, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(b)}, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(v7)}, E.X.nil{}}}, Sp.T.nat(v9)} : E.X}
-      +g1 = {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, El.Term.shift(Sp.T.u32(x), 1n, 0n), Bk.Term.Var{0n}), tm.next(n, k7, k9, El.Term.shift(Sp.T.nat(p), 2n, 0n), El.Term.shift(Sp.T.u32(x), 2n, 0n), El.Term.shift(Sp.T.nat(b), 2n, 0n), Bk.Term.Var{0n})} : Bk.Term}
-      +g2 = {tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Bk.Term.Var{0n}) : Bk.Term}
-      E.cl(ds, n, l3(1n+p, x, b), Sp.T.nat(U32.log2.go(p, v8, v9)), G.tm(Pm.Prim.u32_log2_go{}, Con{n, ns}), E.X.let{Bk.Quan.Q2{}, x2, g1, E.X.let{Bk.Quan.Q2{}, x7, g2, E.X.f{n, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(p)}, E.X.arg{Bk.Quan.Q2{}, x8, E.X.arg{Bk.Quan.Q1{}, x9, E.X.nil{}}}}, Sp.T.nat(U32.log2.go(p, v8, v9))}}}, hb, {==},
-        (({==}, ((({==}, ((({==}, (Unit{}, lit1(ds, k3, G.i0(ds, k3, Pm.Prim.u32_lit1{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 2n, ds, hg, {==}), {==})))), (({==}, P.nat(p)), Unit{})), U.shln(ds, k2, G.i1(ds, k2, Pm.Prim.u32_shln{}, Pm.Prim.u32_shl{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 1n, ds, hg, {==}), {==}), 1, p))), Unit{}), U.to_nat(ds, k1, G.i1(ds, k1, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 0n, ds, hg, {==}), {==}), v1))), ((%clean(Sp.T.u32(x), [Sp.T.nat(v2)], 1n, 0n, P.u32(x)) : {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, _, Sp.T.nat(v2)), tm.next(n, k7, k9, El.Term.subst(El.Term.shift(Sp.T.nat(p), 2n, 0n), [Sp.T.nat(v2)], 1n), El.Term.subst(El.Term.shift(Sp.T.u32(x), 2n, 0n), [Sp.T.nat(v2)], 1n), El.Term.subst(El.Term.shift(Sp.T.nat(b), 2n, 0n), [Sp.T.nat(v2)], 1n), Bk.Term.Var{0n})} == Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Bk.Term.Var{0n})} : Bk.Term}; %clean(Sp.T.nat(p), [Sp.T.nat(v2)], 2n, 1n, P.nat(p)) : {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, _, El.Term.subst(El.Term.shift(Sp.T.u32(x), 2n, 0n), [Sp.T.nat(v2)], 1n), El.Term.subst(El.Term.shift(Sp.T.nat(b), 2n, 0n), [Sp.T.nat(v2)], 1n), Bk.Term.Var{0n})} == Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Bk.Term.Var{0n})} : Bk.Term}; %clean(Sp.T.u32(x), [Sp.T.nat(v2)], 2n, 1n, P.u32(x)) : {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, Sp.T.nat(p), _, El.Term.subst(El.Term.shift(Sp.T.nat(b), 2n, 0n), [Sp.T.nat(v2)], 1n), Bk.Term.Var{0n})} == Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Bk.Term.Var{0n})} : Bk.Term}; %clean(Sp.T.nat(b), [Sp.T.nat(v2)], 2n, 1n, P.nat(b)) : {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), _, Bk.Term.Var{0n})} == Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Sp.T.u32(x), Sp.T.nat(v2)), tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Bk.Term.Var{0n})} : Bk.Term}; {==}),
-          (({==}, ((({==}, P.nat(v2)), (({==}, ((({==}, ((({==}, ((({==}, ((({==}, P.u32(x)), (({==}, P.nat(v2)), Unit{})), U.shrn(ds, k7, G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 6n, ds, hg, {==}), {==}), x, v2))), (({==}, (Unit{}, U.lit0(ds, k8, G.i0(ds, k8, Pm.Prim.u32_lit0{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 7n, ds, hg, {==}), {==})))), Unit{})), U.is_ne(ds, k6, G.i3(ds, k6, Pm.Prim.u32_is_ne{}, Pm.Prim.bool_not{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 5n, ds, hg, {==}), {==}), v3, 0))), Unit{}), to_u32(ds, k5, pick(us(Pm.Prim.u32_log2_go{}), ns, 4n, ds, hg, {==}), v4))), Unit{}), U.to_nat(ds, k1, G.i1(ds, k1, Pm.Prim.u32_to_nat{}, Pm.Prim.word_to_nat{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 0n, ds, hg, {==}), {==}), v5))), Unit{})), Nt.mul(ds, k4, G.i1(ds, k4, Pm.Prim.nat_mul{}, Pm.Prim.nat_add{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 3n, ds, hg, {==}), {==}), v2, v6))), (tm.snd(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Sp.T.nat(v7), P.nat(p), P.u32(x), P.nat(b)), ((({==}, P.nat(p)), (({==}, ((({==}, P.u32(x)), (({==}, P.nat(v7)), Unit{})), U.shrn(ds, k7, G.i1(ds, k7, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 6n, ds, hg, {==}), {==}), x, v7))), (({==}, ((({==}, P.nat(b)), (({==}, P.nat(v7)), Unit{})), Nt.add(ds, k9, G.i0(ds, k9, Pm.Prim.nat_add{}, pick(us(Pm.Prim.u32_log2_go{}), ns, 8n, ds, hg, {==}), {==}), b, v7))), Unit{}))), log2_go(ds, n, g, p, v8, v9)))))), {==})
+      +x9 = {E.X.f{k9, E.X.arg{Bk.Quan.Q1{}, E.X.v{Sp.T.nat(b)}, t10}, Sp.T.nat(v9)} : E.X}
+      +g1 = {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, Te.shift.u32(x), t7), tm.next(n, k7, k9, Te.shift.nat(p), El.Term.shift(Sp.T.u32(x), 2n, 0n), Te.shift.nat(b), t7)} : Bk.Term}
+      +g2 = {t9 : Bk.Term}
+      E.cl(ds, n, l3(1n+p, x, b), Sp.T.nat(U32.log2.go(p, v8, v9)), G.tm(Pm.Prim.u32_log2_go{}, Con{n, ns}), E.X.let{Bk.Quan.Q2{}, x2, g1, E.X.let{Bk.Quan.Q2{}, x7, g2, E.X.f{n, E.X.arg{Bk.Quan.Q2{}, E.X.v{Sp.T.nat(p)}, E.X.arg{Bk.Quan.Q2{}, x8, E.arg.Q1(x9)}}, Sp.T.nat(U32.log2.go(p, v8, v9))}}}, hb, {==},
+        (({==}, ((({==}, ((({==}, (Unit{}, lit1(ds, k3, G.i0(ds, k3, Pm.Prim.u32_lit1{}, pick(t2, ns, 2n, ds, hg, {==}), {==})))), (({==}, P.nat(p)), Unit{})), U.shln(ds, k2, G.i1(ds, k2, Pm.Prim.u32_shln{}, Pm.Prim.u32_shl{}, pick(t2, ns, 1n, ds, hg, {==}), {==}), 1, p))), Unit{}), U.to_nat(ds, k1, t5, v1))), ((%clean(Sp.T.u32(x), [Sp.T.nat(v2)], 1n, 0n, P.u32(x)) : {Bk.Term.Let{Bk.Quan.Q2{}, tm.bit(k1, k4, k5, k6, k7, k8, _, Sp.T.nat(v2)), tm.next(n, k7, k9, El.Term.subst(Te.shift.nat(p), [Sp.T.nat(v2)], 1n), t8, t4, t7)} == t1 : Bk.Term}; %clean(Sp.T.nat(p), [Sp.T.nat(v2)], 2n, 1n, P.nat(p)) : {Bk.Term.Let{Bk.Quan.Q2{}, t3, tm.next(n, k7, k9, _, t8, t4, t7)} == t1 : Bk.Term}; %clean(Sp.T.u32(x), [Sp.T.nat(v2)], 2n, 1n, P.u32(x)) : {Bk.Term.Let{Bk.Quan.Q2{}, t3, tm.next(n, k7, k9, Sp.T.nat(p), _, t4, t7)} == t1 : Bk.Term}; %clean(Sp.T.nat(b), [Sp.T.nat(v2)], 2n, 1n, P.nat(b)) : {Bk.Term.Let{Bk.Quan.Q2{}, t3, tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), _, t7)} == t1 : Bk.Term}; {==}),
+          (({==}, ((({==}, P.nat(v2)), (({==}, ((({==}, ((({==}, ((({==}, ((({==}, P.u32(x)), (({==}, P.nat(v2)), Unit{})), U.shrn(ds, k7, t6, x, v2))), (({==}, (Unit{}, U.lit0(ds, k8, G.i0(ds, k8, Pm.Prim.u32_lit0{}, pick(t2, ns, 7n, ds, hg, {==}), {==})))), Unit{})), U.is_ne(ds, k6, G.i3(ds, k6, Pm.Prim.u32_is_ne{}, Pm.Prim.bool_not{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}, pick(t2, ns, 5n, ds, hg, {==}), {==}), v3, 0))), Unit{}), to_u32(ds, k5, pick(t2, ns, 4n, ds, hg, {==}), v4))), Unit{}), U.to_nat(ds, k1, t5, v5))), Unit{})), Nt.mul(ds, k4, G.i1(ds, k4, Pm.Prim.nat_mul{}, Pm.Prim.nat_add{}, pick(t2, ns, 3n, ds, hg, {==}), {==}), v2, v6))), ((-t2 = El.Term.subst(Sp.T.nat(b), [Sp.T.nat(v7)], 0n); -t1 = tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), Sp.T.nat(b), Sp.T.nat(v7)); %Equal.sym(Bk.Term, El.Term.subst(Sp.T.nat(p), [Sp.T.nat(v7)], 0n), Sp.T.nat(p), Dv.subst.plain(Sp.T.nat(p), [Sp.T.nat(v7)], 0n, P.nat(p))) : {tm.next(n, k7, k9, _, El.Term.subst(Sp.T.u32(x), [Sp.T.nat(v7)], 0n), t2, Sp.T.nat(v7)) == t1 : Bk.Term}; %Equal.sym(Bk.Term, El.Term.subst(Sp.T.u32(x), [Sp.T.nat(v7)], 0n), Sp.T.u32(x), Dv.subst.plain(Sp.T.u32(x), [Sp.T.nat(v7)], 0n, P.u32(x))) : {tm.next(n, k7, k9, Sp.T.nat(p), _, t2, Sp.T.nat(v7)) == t1 : Bk.Term}; %Equal.sym(Bk.Term, t2, Sp.T.nat(b), Dv.subst.plain(Sp.T.nat(b), [Sp.T.nat(v7)], 0n, P.nat(b))) : {tm.next(n, k7, k9, Sp.T.nat(p), Sp.T.u32(x), _, Sp.T.nat(v7)) == t1 : Bk.Term}; {==}), ((({==}, P.nat(p)), (({==}, ((({==}, P.u32(x)), (({==}, P.nat(v7)), Unit{})), U.shrn(ds, k7, t6, x, v7))), (({==}, ((({==}, P.nat(b)), (({==}, P.nat(v7)), Unit{})), Nt.add(ds, k9, G.i0(ds, k9, Pm.Prim.nat_add{}, pick(t2, ns, 8n, ds, hg, {==}), {==}), b, v7))), Unit{}))), log2_go(ds, n, g, p, v8, v9)))))), {==})
 
 # U32.log2
 def log2(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, g: G.Good<ds, Pm.Prim.u32_log2{}, n>, +m: U32) -> E.Cl<ds, n, U.u1(m), Sp.T.nat(U32.log2(m))>:

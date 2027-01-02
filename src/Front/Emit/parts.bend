@@ -3,12 +3,12 @@ import ../Term/impl.bend as T
 import ../Term/lit.bend as L
 import ../Text/impl.bend as X
 import ../Eval/heap.bend as H
-import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as C
 import ./kernel.bend as Kr
 import ./scope.bend as Sc
 import ./items.bend as I
+import ../../Shared/shared.bend as Sd
 
 # Parts of the emission
 # =====================
@@ -388,8 +388,8 @@ def Ride.tags(ls: List<&2, U32>, +tags: List<&2, U32>, acc: List<&2, U32>) -> Li
     case Nil{}:
       acc
     case Con{+l, r}:
-      Ride.tags(r, tags, I.U32s.adds(Bool.pick(List<&2, U32>, C.U32s.has(tags, l), [l, U32.add(l, 1)],
-        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), C.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
+      Ride.tags(r, tags, I.U32s.adds(Bool.pick(List<&2, U32>, Sd.U32s.has(tags, l), [l, U32.add(l, 1)],
+        Bool.pick(List<&2, U32>, Bool.and(Bool.not(U32.is_zero(l)), Sd.U32s.has(tags, U32.sub(l, 1))), [U32.sub(l, 1), l], [l])), acc))
 
 # the levels that o names
 def Levels.of(t: T.Tab<U32>, +at: U32, +by: U32) -> List<&2, U32>:
@@ -403,13 +403,6 @@ def Levels.of(t: T.Tab<U32>, +at: U32, +by: U32) -> List<&2, U32>:
 def Ker.levels(o: Kr.Ker) -> List<&2, U32>:
   Levels.of(Kr.Ker.uses(o), 0, 1)
 
-def Levels.any_in(ls: List<&2, U32>, +ks: List<&2, U32>) -> Bool:
-  match ls:
-    case Nil{}:
-      False{}
-    case Con{l, r}:
-      Bool.or(C.U32s.has(ks, l), Levels.any_in(r, ks))
-
 def Levels.any_used(ls: List<&2, U32>, +us: T.Tab<U32>) -> Bool:
   match ls:
     case Nil{}:
@@ -422,7 +415,7 @@ def Levels.without(ls: List<&2, U32>, +ks: List<&2, U32>) -> List<&2, U32>:
     case Nil{}:
       ls
     case Con{+l, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, C.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
+      List.append(&2, U32, Bool.pick(List<&2, U32>, Sd.U32s.has(ks, l), Nil{}, [l]), Levels.without(r, ks))
 
 def Known.levels(m: Maybe<&2, Sc.Known>) -> List<&2, U32>:
   match m:
@@ -465,7 +458,7 @@ def Ride.vars(n: Nat, +vs: List<&2, U32>, +s: Sc.Scope) -> List<&2, U32>:
       Nil{}
     case 1n++p:
       +i = U32.from_nat(p)
-      List.append(&2, U32, Ride.vars(p, vs, s), Bool.pick(List<&2, U32>, Levels.any_in(Known.levels(Sc.Scope.known(s, i)), vs), [i], Nil{}))
+      List.append(&2, U32, Ride.vars(p, vs, s), Bool.pick(List<&2, U32>, Sd.U32s.any_in(Known.levels(Sc.Scope.known(s, i)), vs), [i], Nil{}))
 
 def Ride.typed(A: Maybe<&2, T.Term>, js: List<&2, U32>, d: U32) -> S.C(Bool):
   match A js:
@@ -645,7 +638,7 @@ def Bounds.hit(bs: List<&2, Bound>, +ls: List<&2, U32>) -> List<&2, U32>:
     case Nil{}:
       bs
     case Con{Bound{_, l, v, j}, r}:
-      List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), C.U32s.has(ls, l)), [j], Nil{}), Bounds.hit(r, ls))
+      List.append(&2, U32, Bool.pick(List<&2, U32>, Bool.and(Bool.not(Ker.is_call(v)), Sd.U32s.has(ls, l)), [j], Nil{}), Bounds.hit(r, ls))
     case Con{_, r}:
       Bounds.hit(r, ls)
 
@@ -999,7 +992,7 @@ def Exn.again(x: S.Exn, f: Unit -> S.C(Res)) -> S.C(Res):
 
 # the key of the word v of the type k. No name of a source starts with a byte that small
 def Word.key(k: U32, v: U32) -> X.Bytes:
-  K.tag(6, K.num(k, K.num(v, Nil{})))
+  Sd.Byte.put(6, Sd.Byte.put4(k, Sd.Byte.put4(v, Nil{})))
 
 def Cons.names(cs: List<&2, T.Con>) -> S.C(List<&2, U32>):
   match cs:

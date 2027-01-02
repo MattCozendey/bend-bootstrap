@@ -79,8 +79,8 @@ def bare.in(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, fine: A.Blk.fine(x, b), in:
       +r = A.Sh.r(t)
       +hi = {Nat.add(A.Block.size(r, n), b) : Nat}
       +o = {(Inl{K.le.refl(1n+b)}, Unit{}) : Am.Out(ps, 1n+b, hi)}
-      ((fi, (fe, Unit{})), (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{n}, K.le.refl(1n+b), L.le([Nat.mul(n, r), b], [], L.P{L.C{2n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), o, j),
-        (Am.is.out(ps, ws, 1n+b, hi, 2n+b, A.Sh.wd(t, b), L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{3n}, L.V{1n}}, L.P{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}, {==}), o, s),
+      ((fi, (fe, Unit{})), (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{n}, K.le.refl(1n+b), L.le([Nat.mul(n, r), b], [], L.P{L.C{2n}, L.V{1n}}, L.p.P5(), {==}), o, j),
+        (Am.is.out(ps, ws, 1n+b, hi, 2n+b, A.Sh.wd(t, b), L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), L.le([Nat.mul(n, r), b], [], L.P{L.C{3n}, L.V{1n}}, L.p.P5(), {==}), o, s),
           Am.els.out(r, es, ps, ws, 1n+b, hi, 3n+b, L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), Am.els.end(r, A.Els.len(es), n, b, {\{Tuple: _ => \{Tuple: _ => e => e; \{}}; \{}} : @h2: Sp.And(A.Sh.fine(t), Sp.And(Sp.Le(k, Nt.Flat.depth()), {A.Els.len(es) == Nt.Flat.size(k) : Nat})) -> {A.Els.len(es) == Nt.Flat.size(k) : Nat}}(fi)), o, fe, l)))))
     case A.Gap{+n} _ Tuple{_, j}:
       +w = {Nt.Wd.num{0n} : Nt.Wd}
@@ -91,23 +91,24 @@ def bare.in(x: A.Blk, +b: Nat, +ws: List<&2, Nt.Wd>, fine: A.Blk.fine(x, b), in:
       +hi = A.Ents.end(vs, b)
       +lo = Am.ents.low(vs, b)
       +o = {(Inl{K.le.refl(1n+b)}, Unit{}) : Am.Out(ps, 1n+b, hi)}
-      (fine0, (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{3n+n}, K.le.refl(1n+b), L.le([b, hi], [L.F{L.P{L.C{3n}, L.V{0n}}, L.V{1n}}], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (lo, {==})), o, j),
+      (fine0, (Am.sets.same(ws, b, w), (Am.is.out(ps, ws, 1n+b, hi, 1n+b, Nt.Wd.num{3n+n}, K.le.refl(1n+b), L.le([b, hi], [L.f.P3()], L.P{L.C{2n}, L.V{0n}}, L.V{1n}, (lo, {==})), o, j),
         (Am.is.out(ps, ws, 1n+b, hi, 2n+b, Nt.Wd.num{hi}, L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.V{0n}}, {==}), lo, o, s), Am.ents.out(vs, ps, ws, 1n+b, hi, b, L.le([b], [], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{3n}, L.V{0n}}, {==}), K.le.refl(hi), o, l)))))
 
 def Exp.first(+p: Nat, +b: Nat) -> Maybe<&2, Nt.Wd>:
   Nt.Exp.if.run(Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{p}, Nt.Wd.num{2n}), Some{Nt.Wd.num{p}}, Nt.Exp.op.run(Nt.Op.span{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{b}, Nt.Wd.num{2n}), Some{Nt.Wd.adr{0n}}))
 
-def first.exp(x: A.Blk, +b: Nat, +fb: {Nt.Nat.fits(2n+b) == True{} : Bool}, top: Agp.Tops(x, b)) -> {Exp.first(Head(x, b), b) == Some{Nt.Wd.num{Head(Bare(x), b)}} : Maybe<&2, Nt.Wd>}:
+def first.exp(x: A.Blk, +b: Nat, +fb: K.Yes(Nt.Nat.fits(2n+b)), top: Agp.Tops(x, b)) -> {Exp.first(Head(x, b), b) == Some{Nt.Wd.num{Head(Bare(x), b)}} : Maybe<&2, Nt.Wd>}:
   match x top:
     case A.Gap{_} _:
       {==}
     case A.Log{_, _} _:
       {==}
     case A.Blk{_, _, _, +us} le:
+      -t1 = Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{b}, Nt.Wd.num{2n})
       +p = A.Olds.top(us, 2n+b)
       %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.lt{}, Nt.Wd.num{p}, Nt.Wd.num{2n}), Some{False{}}, O.less.no(p, 2n, le)) :
-        {Nt.Exp.if.run(_, Some{Nt.Wd.num{p}}, Nt.Exp.op.run(Nt.Op.span{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{b}, Nt.Wd.num{2n}), Some{Nt.Wd.adr{0n}})) == Some{Nt.Wd.num{2n+b}} : Maybe<&2, Nt.Wd>}
-      Ao.op.at(Nt.Op.span{}, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{b}, Nt.Wd.num{2n}), Some{Nt.Wd.adr{0n}}, Nt.Wd.adr{2n+b}, Nt.Wd.adr{0n}, Some{Nt.Wd.num{2n+b}}, Ao.plus(b, 2n, 2n+b, {==}, fb), {==}, Ao.num.adr(2n+b, fb))
+        {Nt.Exp.if.run(_, Some{Nt.Wd.num{p}}, Nt.Exp.op.run(Nt.Op.span{}, t1, Some{Nt.Wd.adr{0n}})) == Some{Nt.Wd.num{2n+b}} : Maybe<&2, Nt.Wd>}
+      Ao.op.at(Nt.Op.span{}, t1, Some{Nt.Wd.adr{0n}}, Nt.Wd.adr{2n+b}, Nt.Wd.adr{0n}, Some{Nt.Wd.num{2n+b}}, Ao.plus(b, 2n, 2n+b, {==}, fb), {==}, Ao.num.adr(2n+b, fb))
 
 # Directories
 # -----------
@@ -124,16 +125,12 @@ def bares.linked(xs: List<&2, A.Blk>, +ds: List<&2, A.Blk>, h: Bares(xs)) -> A.D
     case Nil{} _:
       Unit{}
     case Con{+x, +rest} Tuple{e, more}:
-      ({\{A.Blk: +t => +k => +es => +us => e2 => (%Equal.cong(A.Blk, List<&2, A.Old>, y => olds.of(y), A.Blk{t, k, es, Nil{}}, A.Blk{t, k, es, us}, e2) : A.Olds.linked(t, _, A.Dir.end(rest), ds); Unit{}); \{A.Gap: _ => e2 => Unit{}; \{A.Log: _ => _ => e2 => Unit{}; \{}}}} : @x2: A.Blk -> @e2: {Bare(x2) == x2 : A.Blk} -> A.Blk.linked(x2, A.Dir.end(rest), ds)}(x, e), bares.linked(rest, ds, more))
+      ({\{A.Blk: t => k => es => us => e2 => (%e2 : A.Olds.linked(t, olds.of(_), A.Dir.end(rest), ds); Unit{}); \{A.Gap: _ => e2 => Unit{}; \{A.Log: _ => _ => e2 => Unit{}; \{}}}} : @x2: A.Blk -> @e2: {Bare(x2) == x2 : A.Blk} -> A.Blk.linked(x2, A.Dir.end(rest), ds)}(x, e), bares.linked(rest, ds, more))
 
 def bares.vers(xs: List<&2, A.Blk>, h: Bares(xs)) -> {A.Dir.vers(xs) == 0n : Nat}:
   match xs h:
     case Nil{} _:
       {==}
     case Con{+x, +rest} Tuple{e, more}:
-      %Equal.sym(Nat, A.Blk.vers(x), 0n, {\{A.Blk: +t => +k => +es => +us => e2 => (%Equal.cong(A.Blk, List<&2, A.Old>, y => olds.of(y), A.Blk{t, k, es, Nil{}}, A.Blk{t, k, es, us}, e2) : {A.Olds.len(_) == 0n : Nat}; {==}); \{A.Gap: _ => e2 => {==}; \{A.Log: _ => _ => e2 => {==}; \{}}}} : @x2: A.Blk -> @e2: {Bare(x2) == x2 : A.Blk} -> {A.Blk.vers(x2) == 0n : Nat}}(x, e)) : {Nat.add(_, A.Dir.vers(rest)) == 0n : Nat}
+      %Equal.sym(Nat, A.Blk.vers(x), 0n, {\{A.Blk: t => k => es => us => e2 => (%e2 : {A.Olds.len(olds.of(_)) == 0n : Nat}; {==}); \{A.Gap: _ => e2 => {==}; \{A.Log: _ => _ => e2 => {==}; \{}}}} : @x2: A.Blk -> @e2: {Bare(x2) == x2 : A.Blk} -> {A.Blk.vers(x2) == 0n : Nat}}(x, e)) : {Nat.add(_, A.Dir.vers(rest)) == 0n : Nat}
       bares.vers(rest, more)
-
-# the log of such a directory is right when no chunk is in use
-def bares.log(+ds: List<&2, A.Blk>, +ws: List<&2, Nt.Wd>, i: A.Is(ws, 5n, Nt.Wd.num{0n}), +h: Bares(ds)) -> A.Log.is(ds, ws):
-  (Inl{i}, (bares.linked(ds, ds, h), (%Equal.sym(Nat, A.Dir.vers(ds), 0n, bares.vers(ds, h)) : Sp.Le(_, A.Dir.ents(ds)); K.le.of_zero(A.Dir.ents(ds)))))

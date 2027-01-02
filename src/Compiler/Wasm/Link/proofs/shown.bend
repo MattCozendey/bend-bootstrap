@@ -19,9 +19,16 @@ import ./table.bend as Tb
 import ./nums.bend as Nu
 import ./rel.bend as Re
 import ./special.bend as Sp
-import ./fn_laws.bend as Zl0
-import ./module_laws.bend as Zl1
+import ../../../../Solver/Core/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
+
+def many(c: Bool, +i: Nat, +j: Nat, -b: Bool, e: {Nt.Test.count.if(c, i, j) == Some{b} : Maybe<&2, Bool>}) -> {Nat.is_eq(i, j) == b : Bool}:
+  match c:
+    case True{}:
+      K.some.inj(Bool, Nat.is_eq(i, j), b, e)
+    case False{}:
+      K.none.some(Bool, {Nat.is_eq(i, j) == b : Bool}, b, e)
 type Way is Data:
   # the constructor k: with a cell of c fields; with no fields; an odd one
   Way.cell{k: List<&2, Word(8n)>, c: Nat}
@@ -186,7 +193,7 @@ def Way.exact(w: Way, +j: List<&2, Word(8n)>, +i: Nat) -> Maybe<&2, Bool>:
 def Way.Ok(w: Way) -> Data:
   match w:
     case Way.cell{_, +c}:
-      K.P2({Nat.is_lt(0n, c) == True{} : Bool}, {Nat.is_lt(c, 16n) == True{} : Bool})
+      K.P2(K.Yes(Nat.is_lt(0n, c)), K.Yes(Nat.is_lt(c, 16n)))
     case _:
       Unit
 
@@ -271,7 +278,7 @@ def ran(ok: Bool, -m: Maybe<&2, Bool>, -b: Bool, e: {Nt.Test.run.if(ok, m) == So
 def Never(w: Way, +j: List<&2, Word(8n)>) -> Data:
   match w:
     case Way.own{s}:
-      {Nt.Label.is(name(s), j) == False{} : Bool}
+      K.No(Nt.Label.is(name(s), j))
     case _:
       Unit
 
@@ -279,11 +286,11 @@ def Never(w: Way, +j: List<&2, Word(8n)>) -> Data:
 def Same(w: Way, +j: List<&2, Word(8n)>, +i: Nat, +f: Bool) -> Type:
   match w:
     case Way.own{+s}:
-      {Nt.Label.is(name(s), j) == True{} : Bool} -> {Nat.is_eq(i, Em.Special.count(s)) == f : Bool}
+      K.Yes(Nt.Label.is(name(s), j)) -> {Nat.is_eq(i, Em.Special.count(s)) == f : Bool}
     case _:
       Unit
 
-def never.of(s: Nt.Special, +j: List<&2, Word(8n)>, o: Sp.Other(j)) -> {Nt.Label.is(name(s), j) == False{} : Bool}:
+def never.of(s: Nt.Special, +j: List<&2, Word(8n)>, o: Sp.Other(j)) -> K.No(Nt.Label.is(name(s), j)):
   match s:
     case Nt.Special.zero{}:
       Sp.not.zero(j, o)
@@ -311,7 +318,7 @@ def never(w: Way, +j: List<&2, Word(8n)>, o: Sp.Other(j)) -> Never(w, j):
     case Way.no{_, _, _}:
       Unit{}
 
-def label.eq(m: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, h: {Nt.Label.is(m, j) == True{} : Bool}) -> {m == Some{j} : Maybe<&2, List<&2, Word(8n)>>}:
+def label.eq(m: Maybe<&2, List<&2, Word(8n)>>, +j: List<&2, Word(8n)>, h: K.Yes(Nt.Label.is(m, j))) -> {m == Some{j} : Maybe<&2, List<&2, Word(8n)>>}:
   match m:
     case Some{+k}:
       %Np.name.eq(k, j, h) : {Some{k} == Some{_} : Maybe<&2, List<&2, Word(8n)>>}
@@ -340,12 +347,14 @@ def count.of(s: Nt.Special, +j: List<&2, Word(8n)>, e: {name(s) == Some{j} : May
     case Nt.Special.none{}:
       K.none.some(List<&2, Word(8n)>, {Em.Special.count(Nt.Special.of(j)) == 0n : Nat}, j, e)
 
-def same(w: Way, +s: Nt.Special, +j: List<&2, Word(8n)>, +i: Nat, +f: Bool, +e: {name(s) == Some{j} : Maybe<&2, List<&2, Word(8n)>>}, +h: {Nat.is_eq(Em.Special.count(s), i) == f : Bool}) -> Same(w, j, i, f):
+def same(w: Way, +s: Nt.Special, +j: List<&2, Word(8n)>, +i: Nat, +f: Bool, +e: {name(s) == Some{j} : Maybe<&2, List<&2, Word(8n)>>}, +h: {Te2.is_eq.of2(s, i) == f : Bool}) -> Same(w, j, i, f):
   match w:
     case Way.own{+t}:
       g =>
-        %Equal.trans(Nat, Em.Special.count(s), Em.Special.count(Nt.Special.of(j)), Em.Special.count(t), Equal.sym(Nat, Em.Special.count(Nt.Special.of(j)), Em.Special.count(s), count.of(s, j, e)), count.of(t, j, label.eq(name(t), j, g))) : {Nat.is_eq(i, _) == f : Bool}
-        Equal.trans(Bool, Nat.is_eq(i, Em.Special.count(s)), Nat.is_eq(Em.Special.count(s), i), f, Q.neq.sym(i, Em.Special.count(s)), h)
+        %count.of(t, j, label.eq(name(t), j, g)) : {Nat.is_eq(i, _) == f : Bool}
+        %Equal.sym(Nat, Em.Special.count(Nt.Special.of(j)), Em.Special.count(s), count.of(s, j, e)) : {Nat.is_eq(i, _) == f : Bool}
+        %h : {Nat.is_eq(i, Em.Special.count(s)) == _ : Bool}
+        Q.neq.sym(i, Em.Special.count(s))
     case Way.cell{_, _}:
       Unit{}
     case Way.bare{_}:
@@ -358,14 +367,14 @@ def same(w: Way, +s: Nt.Special, +j: List<&2, Word(8n)>, +i: Nat, +f: Bool, +e: 
 # How many fields
 # ---------------
 
-def zero.ne(c: Nat, h: {Nat.is_lt(0n, c) == True{} : Bool}) -> {False{} == Nat.is_eq(0n, c) : Bool}:
+def zero.ne(c: Nat, h: K.Yes(Nat.is_lt(0n, c))) -> {False{} == Nat.is_eq(0n, c) : Bool}:
   match c:
     case 0n:
       K.ff({False{} == Nat.is_eq(0n, 0n) : Bool}, h)
     case 1n+_:
       {==}
 
-def big.ne(i: Nat, c: Nat, m: Nat, h: {Nat.is_lt(i, m) == False{} : Bool}, g: {Nat.is_lt(c, m) == True{} : Bool}) -> {False{} == Nat.is_eq(i, c) : Bool}:
+def big.ne(i: Nat, c: Nat, m: Nat, h: K.No(Nat.is_lt(i, m)), g: K.Yes(Nat.is_lt(c, m))) -> {False{} == Nat.is_eq(i, c) : Bool}:
   match i c m:
     case 0n 0n 0n:
       K.ff({False{} == Nat.is_eq(0n, 0n) : Bool}, g)
@@ -386,9 +395,9 @@ def few.cell(i: Nat, -k: List<&2, Word(8n)>, +c: Nat, o: Way.Ok(Way.cell{k, c}))
       (h0, _) = o
       zero.ne(c, h0)
     case 1n+(+q):
-      (_, +h) = o
-      By.bool.of(Nat.is_lt(q, 15n), v => {Bool.and(Nat.is_eq(c, 1n+q), v) == Nat.is_eq(1n+q, c) : Bool}, _ => Equal.trans(Bool, Bool.and(Nat.is_eq(c, 1n+q), True{}), Nat.is_eq(c, 1n+q), Nat.is_eq(1n+q, c), K.and.t(Nat.is_eq(c, 1n+q)), Q.neq.sym(c, 1n+q)),
-        g => Equal.trans(Bool, Bool.and(Nat.is_eq(c, 1n+q), False{}), False{}, Nat.is_eq(1n+q, c), K.and.f(Nat.is_eq(c, 1n+q)), big.ne(1n+q, c, 16n, g, h)))
+      (_, h) = o
+      By.bool.of(Nat.is_lt(q, 15n), v => {Bool.and(Nat.is_eq(c, 1n+q), v) == Nat.is_eq(1n+q, c) : Bool}, _ => (%Q.neq.sym(c, 1n+q) : {Bool.and(Nat.is_eq(c, 1n+q), True{}) == _ : Bool}; K.and.t(Nat.is_eq(c, 1n+q))),
+        g => (%big.ne(1n+q, c, 16n, g, h) : {Bool.and(Nat.is_eq(c, 1n+q), False{}) == _ : Bool}; K.and.f(Nat.is_eq(c, 1n+q))))
 
 def few.bare(i: Nat, -k: List<&2, Word(8n)>) -> {Way.few(Way.bare{k}, i) == Nat.is_eq(i, 0n) : Bool}:
   match i:
@@ -397,26 +406,19 @@ def few.bare(i: Nat, -k: List<&2, Word(8n)>) -> {Way.few(Way.bare{k}, i) == Nat.
     case 1n+_:
       {==}
 
-def few.odd(i: Nat, -k: List<&2, Word(8n)>) -> {Way.few(Way.odd{k}, i) == False{} : Bool}:
+def few.odd(i: Nat, -k: List<&2, Word(8n)>) -> K.No(Way.few(Way.odd{k}, i)):
   match i:
     case 0n:
       {==}
     case 1n+_:
       {==}
 
-def hit(c: Bool, -i: Nat, -j: Nat, -b: Bool, e: {Nt.Test.count.if(c, i, j) == Some{b} : Maybe<&2, Bool>}) -> {c == True{} : Bool}:
+def hit(c: Bool, -i: Nat, -j: Nat, -b: Bool, e: {Nt.Test.count.if(c, i, j) == Some{b} : Maybe<&2, Bool>}) -> K.Yes(c):
   match c:
     case True{}:
       {==}
     case False{}:
-      K.none.some(Bool, {False{} == True{} : Bool}, b, e)
-
-def many(c: Bool, +i: Nat, +j: Nat, -b: Bool, e: {Nt.Test.count.if(c, i, j) == Some{b} : Maybe<&2, Bool>}) -> {Nat.is_eq(i, j) == b : Bool}:
-  match c:
-    case True{}:
-      K.some.inj(Bool, Nat.is_eq(i, j), b, e)
-    case False{}:
-      K.none.some(Bool, {Nat.is_eq(i, j) == b : Bool}, b, e)
+      K.none.some(Bool, K.Yes(False{}), b, e)
 
 # The tests
 # ---------
@@ -433,7 +435,7 @@ def ctor.any(w: Way, +j: List<&2, Word(8n)>, +b: Bool, v: Never(w, j), e: {Some{
       %v : {_ == b : Bool}
       K.some.inj(Bool, Nt.Label.is(name(s), j), b, e)
     case Way.no{_, _, _}:
-      K.some.inj(Bool, False{}, b, e)
+      K.inj.of2(b, e)
 
 def ctor.own(w: Way, +j: List<&2, Word(8n)>, +b: Bool, e: {Some{Nt.Label.is(Way.label(w), j)} == Some{b} : Maybe<&2, Bool>}) -> {Bool.or(Way.is(w, j), Way.lab(w, j)) == b : Bool}:
   match w:
@@ -444,20 +446,24 @@ def ctor.own(w: Way, +j: List<&2, Word(8n)>, +b: Bool, e: {Some{Nt.Label.is(Way.
     case Way.odd{k}:
       K.some.inj(Bool, Sd.Name.is_eq(k, j), b, e)
     case Way.own{+s}:
-      Equal.trans(Bool, Bool.or(Nt.Label.is(name(s), j), False{}), Nt.Label.is(name(s), j), b, K.or.f(Nt.Label.is(name(s), j)), K.some.inj(Bool, Nt.Label.is(name(s), j), b, e))
+      %K.some.inj(Bool, Nt.Label.is(name(s), j), b, e) : {Bool.or(Nt.Label.is(name(s), j), False{}) == _ : Bool}
+      K.or.f(Nt.Label.is(name(s), j))
     case Way.no{_, _, _}:
-      K.some.inj(Bool, False{}, b, e)
+      K.inj.of2(b, e)
 
 def count.any(w: Way, +j: List<&2, Word(8n)>, +i: Nat, +b: Bool, o: Way.Ok(w), v: Never(w, j), e: {Way.count(w, j, i) == Some{b} : Maybe<&2, Bool>}) -> {Way.few(w, i) == b : Bool}:
   match w:
     case Way.cell{+k, +c}:
-      Equal.trans(Bool, Way.few(Way.cell{k, c}, i), Nat.is_eq(i, c), b, few.cell(i, k, c, o), many(Sd.Name.is_eq(k, j), i, c, b, e))
+      %many(Sd.Name.is_eq(k, j), i, c, b, e) : {Way.few(Way.cell{k, c}, i) == _ : Bool}
+      few.cell(i, k, c, o)
 
     case Way.bare{+k}:
-      Equal.trans(Bool, Way.few(Way.bare{k}, i), Nat.is_eq(i, 0n), b, few.bare(i, k), many(Sd.Name.is_eq(k, j), i, 0n, b, e))
+      %many(Sd.Name.is_eq(k, j), i, 0n, b, e) : {Way.few(Way.bare{k}, i) == _ : Bool}
+      few.bare(i, k)
 
     case Way.odd{+k}:
-      Equal.trans(Bool, Way.few(Way.odd{k}, i), False{}, b, few.odd(i, k), K.some.inj(Bool, False{}, b, e))
+      %K.inj.of2(b, e) : {Way.few(Way.odd{k}, i) == _ : Bool}
+      few.odd(i, k)
     case Way.own{+s}:
       K.ff({Way.few(Way.own{s}, i) == b : Bool}, (%hit(Nt.Label.is(name(s), j), i, Em.Special.count(s), b, e) : {False{} == _ : Bool}; Equal.sym(Bool, Nt.Label.is(name(s), j), False{}, v)))
     case Way.no{p, d, c}:
@@ -488,17 +494,20 @@ def or.few.yes(f: Bool, -q: Bool) -> {or.few(f, True{}, q) == f : Bool}:
 def count.own(w: Way, +j: List<&2, Word(8n)>, +i: Nat, +b: Bool, +f: Bool, o: Way.Ok(w), v: Same(w, j, i, f), +e: {Way.count(w, j, i) == Some{b} : Maybe<&2, Bool>}) -> {or.few(f, Way.packed(w), Way.few(w, i)) == b : Bool}:
   match w:
     case Way.cell{+k, +c}:
-      Equal.trans(Bool, or.few(f, False{}, Way.few(Way.cell{k, c}, i)), Way.few(Way.cell{k, c}, i), b, or.few.no(f, Way.few(Way.cell{k, c}, i)), count.any(Way.cell{k, c}, j, i, b, o, Unit{}, e))
+      %count.any(Way.cell{k, c}, j, i, b, o, Unit{}, e) : {or.few(f, False{}, Way.few(Way.cell{k, c}, i)) == _ : Bool}
+      or.few.no(f, Way.few(Way.cell{k, c}, i))
     case Way.bare{+k}:
-      Equal.trans(Bool, or.few(f, False{}, Way.few(Way.bare{k}, i)), Way.few(Way.bare{k}, i), b, or.few.no(f, Way.few(Way.bare{k}, i)), count.any(Way.bare{k}, j, i, b, Unit{}, Unit{}, e))
+      %count.any(Way.bare{k}, j, i, b, Unit{}, Unit{}, e) : {or.few(f, False{}, Way.few(Way.bare{k}, i)) == _ : Bool}
+      or.few.no(f, Way.few(Way.bare{k}, i))
     case Way.odd{+k}:
-      Equal.trans(Bool, or.few(f, False{}, Way.few(Way.odd{k}, i)), Way.few(Way.odd{k}, i), b, or.few.no(f, Way.few(Way.odd{k}, i)), count.any(Way.odd{k}, j, i, b, Unit{}, Unit{}, e))
+      %count.any(Way.odd{k}, j, i, b, Unit{}, Unit{}, e) : {or.few(f, False{}, Way.few(Way.odd{k}, i)) == _ : Bool}
+      or.few.no(f, Way.few(Way.odd{k}, i))
     case Way.own{+s}:
       Equal.trans(Bool, or.few(f, True{}, Way.few(Way.own{s}, i)), f, b, or.few.yes(f, Way.few(Way.own{s}, i)), (%v(hit(Nt.Label.is(name(s), j), i, Em.Special.count(s), b, e)) : {_ == b : Bool}; many(Nt.Label.is(name(s), j), i, Em.Special.count(s), b, e)))
     case Way.no{p, d, c}:
       K.none.some(Bool, {or.few(f, p, Way.few(Way.no{p, d, c}, i)) == b : Bool}, b, e)
 
-def no.field(l: Bool, +t: Bool, v: {l == True{} : Bool} -> {t == False{} : Bool}) -> {False{} == Bool.and(l, t) : Bool}:
+def no.field(l: Bool, +t: Bool, v: K.Yes(l) -> K.No(t)) -> {False{} == Bool.and(l, t) : Bool}:
   match l:
     case True{}:
       Equal.sym(Bool, t, False{}, v({==}))
@@ -515,11 +524,13 @@ def exact.any(w: Way, +j: List<&2, Word(8n)>, +i: Nat, +b: Bool, o: Way.Ok(w), v
       K.some.inj(Bool, Bool.and(Sd.Name.is_eq(k, j), Nat.is_eq(i, 0n)), b, e)
     case Way.odd{+k}:
       %Equal.sym(Bool, Way.few(Way.odd{k}, i), False{}, few.odd(i, k)) : {Bool.and(Sd.Name.is_eq(k, j), _) == b : Bool}
-      Equal.trans(Bool, Bool.and(Sd.Name.is_eq(k, j), False{}), False{}, b, K.and.f(Sd.Name.is_eq(k, j)), K.some.inj(Bool, False{}, b, e))
+      %K.inj.of2(b, e) : {Bool.and(Sd.Name.is_eq(k, j), False{}) == _ : Bool}
+      K.and.f(Sd.Name.is_eq(k, j))
     case Way.own{+s}:
-      Equal.trans(Bool, False{}, Bool.and(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s))), b, no.field(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s)), v), K.some.inj(Bool, Bool.and(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s))), b, e))
+      %K.some.inj(Bool, Bool.and(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s))), b, e) : {False{} == _ : Bool}
+      no.field(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s)), v)
     case Way.no{_, _, _}:
-      K.some.inj(Bool, False{}, b, e)
+      K.inj.of2(b, e)
 
 def and.again(a: Bool, -b: Bool) -> {Bool.and(a, b) == Bool.and(a, Bool.and(a, b)) : Bool}:
   match a:
@@ -528,7 +539,7 @@ def and.again(a: Bool, -b: Bool) -> {Bool.and(a, b) == Bool.and(a, Bool.and(a, b
     case False{}:
       {==}
 
-def is.field(l: Bool, +t: Bool, v: {l == True{} : Bool} -> {t == True{} : Bool}) -> {Bool.and(l, t) == Bool.and(Bool.or(l, False{}), True{}) : Bool}:
+def is.field(l: Bool, +t: Bool, v: K.Yes(l) -> K.Yes(t)) -> {Bool.and(l, t) == Te.and.of3(l) : Bool}:
   match l:
     case True{}:
       v({==})
@@ -550,4 +561,4 @@ def exact.own(w: Way, +j: List<&2, Word(8n)>, +i: Nat, +b: Bool, o: Way.Ok(w), v
       %is.field(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s)), v) : {_ == b : Bool}
       K.some.inj(Bool, Bool.and(Nt.Label.is(name(s), j), Nat.is_eq(i, Em.Special.count(s))), b, e)
     case Way.no{_, _, _}:
-      K.some.inj(Bool, False{}, b, e)
+      K.inj.of2(b, e)

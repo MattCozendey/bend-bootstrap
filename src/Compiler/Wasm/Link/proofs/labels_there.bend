@@ -13,17 +13,18 @@ import ../numbers.bend as Nb
 import ../spec.bend as Ls
 import ./num_order.bend as O
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/word.bend as W
 
 def Parts() -> Data:
   List<&2, Nb.Part>
 
 # the home h is among qs
 def Among(-qs: Parts(), +h: Nt.Home) -> Data:
-  {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == True{} : Bool}
+  K.Yes(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)))
 
 # no home of ps is among qs, or twice in ps
 def New(ps: List<&2, Nt.Part>, qs: Parts()) -> Data:
-  {Nb.Parts.are_new(Ls.Parts.objs(ps), qs) == True{} : Bool}
+  K.Yes(Nb.Parts.are_new(Ls.Parts.objs(ps), qs))
 
 # qs has for each home of ps the object of its functions
 def Each(ps: List<&2, Nt.Part>, +qs: Parts()) -> Data:
@@ -35,15 +36,6 @@ def Each(ps: List<&2, Nt.Part>, +qs: Parts()) -> Data:
 
 # Homes that are new
 # ------------------
-
-def is.eq(c: Cmp, h: {Cmp.is_eq(c) == True{} : Bool}) -> {c == EQ{} : Cmp}:
-  match c:
-    case LT{}:
-      K.ff({c == EQ{} : Cmp}, h)
-    case EQ{}:
-      {==}
-    case GT{}:
-      K.ff({c == EQ{} : Cmp}, h)
 
 def new.rest(+h: Nt.Home, +fs: List<&2, Nt.Fun>, +rest: List<&2, Nt.Part>, +qs: Parts(), n: New(Con{Nt.Part{h, fs}, rest}, qs)) -> New(rest, Con{Nb.Part{h, Ob.Obj.of(fs)}, qs}):
   K.and.r(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{h, Ob.Obj.of(fs)}, qs}), n)
@@ -60,7 +52,7 @@ def each.more(ps: List<&2, Nt.Part>, +all: Parts(), +h: Nt.Home, +o: Ob.Obj, +qs
       (e1, e2) = e
       +p = Ob.Obj.of(fs)
       +b = Nb.Home.is_eq(i, h)
-      ((%Equal.sym(Bool, b, False{}, By.bool(b, b3 => @e3: {Nb.Home.is_eq(i, h) == b3 : Bool} -> {b3 == False{} : Bool}, e3 => Equal.trans(Bool, True{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), True{}, a), (%O.home.eq(i, h, is.eq(Lk.Home.cmp(i, h), e3)) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; K.not.t(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i)), K.and.l(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i))), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{i, Ob.Obj.of(fs)}, qs}), n)))), e3 => {==})({==})) : {Nb.Parts.find.if(_, o, u => Nb.Parts.find(all, i)) == Some{p} : Maybe<&2, Ob.Obj>}; e1),
+      ((%Equal.sym(Bool, b, False{}, By.bool(b, b3 => @e3: {Nb.Home.is_eq(i, h) == b3 : Bool} -> K.No(b3), e3 => (%a : {_ == False{} : Bool}; (%O.eq.cmp(i, h, e3) : K.No(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _))); K.not.t(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i)), K.and.l(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i))), Nb.Parts.are_new(Ls.Parts.objs(rest), Con{Nb.Part{i, Ob.Obj.of(fs)}, qs}), n)))), e3 => {==})({==})) : {Nb.Parts.find.if(_, o, u => Nb.Parts.find(all, i)) == Some{p} : Maybe<&2, Ob.Obj>}; e1),
         each.more(rest, all, h, o, Con{Nb.Part{i, p}, qs}, By.bool(Nb.Home.is_eq(h, i), b2 => {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(b2, p, u2 => Nb.Parts.find(qs, h))) == True{} : Bool}, {==}, a), new.rest(i, fs, rest, qs, n), e2))
 
 def each(ps: List<&2, Nt.Part>, +qs: Parts(), +n: New(ps, qs)) -> Each(ps, Ls.Parts.objs(ps)):
@@ -73,12 +65,3 @@ def each(ps: List<&2, Nt.Part>, +qs: Parts(), +n: New(ps, qs)) -> Each(ps, Ls.Pa
       +rs = {Con{Nb.Part{h, o}, qs} : Parts()}
       +m = {new.rest(h, fs, rest, qs, n) : New(rest, rs)}
       ((%Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Nb.Parts.find.if(Cmp.is_eq(_), o, u2 => Nb.Parts.find(os, h)) == Some{o} : Maybe<&2, Ob.Obj>}; {==}), each.more(rest, os, h, o, rs, (%Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(Cmp.is_eq(_), o, u => Nb.Parts.find(qs, h))) == True{} : Bool}; {==}), m, each(rest, rs, m)))
-
-# FACT: the homes ps of a program with the runtime rt
-def there(+ps: List<&2, Nt.Part>, +rt: Ob.Obj, +new: {Nb.Parts.are_new(Ls.Parts.objs(ps), [Nb.Part{Nt.Home.rt{}, rt}]) == True{} : Bool}) -> Each(ps, Con{Nb.Part{Nt.Home.rt{}, rt}, Ls.Parts.objs(ps)}):
-  +qs = {[Nb.Part{Nt.Home.rt{}, rt}] : Parts()}
-  each.more(ps, Ls.Parts.objs(ps), Nt.Home.rt{}, rt, qs, {==}, new, each(ps, qs, new))
-
-# FACT: the runtime
-def first(-rt: Ob.Obj, -qs: Parts()) -> {Nb.Parts.find(Con{Nb.Part{Nt.Home.rt{}, rt}, qs}, Nt.Home.rt{}) == Some{rt} : Maybe<&2, Ob.Obj>}:
-  {==}

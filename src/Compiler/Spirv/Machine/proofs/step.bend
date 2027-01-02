@@ -45,10 +45,14 @@ def turn(+n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32,
   (k1, j3) = j2
   (k2, k3) = j3
   (g0, g1) = j1
-  F.fetch(e0 => T.Is(e0, z), Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 8), Ma.PA(), Ma.XL(), Ma.XHi(), Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), Ma.Let(Ma.RL(), Ma.X(), Ma.Let(Ma.RH(), Ma.XH(), Ma.Let(Ma.Code(), Ma.And(Ma.V(Ma.Code()), Ma.K(255)), Sh.Code.switch{Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(T.Last())}))))), 0, 0, m, run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, c, a, b, d1, e1, h0, h1, h2, h3, R.some(O.Right(c, 12n), e1, k1),
-    O.x(e0 => T.Is(e0, z), p, Ma.Operand(Ma.Shr(Ma.V(Ma.Code()), 10), Ma.PB(), Ma.YL(), Ma.YHi(), Ma.Let(Ma.RL(), Ma.X(), Ma.Let(Ma.RH(), Ma.XH(), Ma.Let(Ma.Code(), Ma.And(Ma.V(Ma.Code()), Ma.K(255)), Sh.Code.switch{Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(T.Last())})))), 0, 0, m, run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, xl, xh, yl, yh, rl, rh, 0, fp, ok, u, w, fs, fe, fm, x1, x2, k2, g0, +u3 => +w3 =>
-      O.y(e0 => T.Is(e0, z), q, Ma.Let(Ma.RL(), Ma.X(), Ma.Let(Ma.RH(), Ma.XH(), Ma.Let(Ma.Code(), Ma.And(Ma.V(Ma.Code()), Ma.K(255)), Sh.Code.switch{Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(T.Last())}))), 0, 0, m, run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, x1, x2, yl, yh, rl, rh, 0, fp, ok, u3, w3, fs, fe, fm, y1, y2, k3, g1, +u4 => +w4 =>
-        R.set(e0 => T.Is(e0, z), Ma.Code(), Ma.And(Ma.V(Ma.Code()), Ma.K(255)), Sh.Code.switch{Ma.And(Ma.V(Ma.Code()), Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(T.Last())}, 0, 0, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, x1, x2, y1, y2, x1, x2, 0, fp, ok, u4, w4, fs, fe, fm], m, n, R.some(U32.and(c, 255), n, k0),
+  +t4 = Ma.V(Ma.Code())
+  +t2: Sh.Code = Sh.Code.switch{Ma.And(t4, Ma.K(127)), Ma.Ops.cases(Ma.Ops.all()), Ma.Tested(T.Last())}
+  +t1 = Ma.Let(Ma.RL(), Ma.X(), Ma.Let(Ma.RH(), Ma.XH(), Ma.Let(Ma.Code(), Ma.And(t4, Ma.K(255)), t2)))
+  +t3 = Ma.Operand(Ma.Shr(t4, 10), Ma.PB(), Ma.YL(), Ma.YHi(), t1)
+  F.fetch(e0 => T.Is(e0, z), Ma.Operand(Ma.Shr(t4, 8), Ma.PA(), Ma.XL(), Ma.XHi(), t3), 0, 0, m, run, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm, c, a, b, d1, e1, h0, h1, h2, h3, K.some.eq(U32, O.Right(c, 12n), e1, k1),
+    O.x(e0 => T.Is(e0, z), p, t3, 0, 0, m, run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, xl, xh, yl, yh, rl, rh, 0, fp, ok, u, w, fs, fe, fm, x1, x2, k2, g0, u3 => +w3 =>
+      O.y(e0 => T.Is(e0, z), q, t1, 0, 0, m, run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, x1, x2, yl, yh, rl, rh, 0, fp, ok, u3, w3, fs, fe, fm, y1, y2, k3, g1, +u4 => +w4 =>
+        R.set(e0 => T.Is(e0, z), Ma.Code(), Ma.And(t4, Ma.K(255)), t2, 0, 0, [run, left, pc, U32.add(pc, 4), fp, alt, sp, two, acc, c, e1, a, b, d1, x1, x2, y1, y2, x1, x2, 0, fp, ok, u4, w4, fs, fe, fm], m, n, K.some.eq(U32, U32.and(c, 255), n, k0),
           go(a)(b)(u4)(w4)))))
 
 # What an operation does
@@ -62,7 +66,11 @@ def Does(+n: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32,
 
 # the number n is of an operation that is no test and not on floats
 def Plain(-n: U32) -> Data:
-  K.P2({U32.is_lt(U32.and(n, 127), 6) == False{} : Bool}, {U32.is_lt(U32.and(n, 127), 71) == True{} : Bool})
+  K.P2(K.No(U32.is_lt(U32.and(n, 127), 6)), K.Yes(U32.is_lt(U32.and(n, 127), 71)))
 
 def Place(to: U32, d: U32) -> U32:
   O.Left(U32.add(to, d), 1n)
+
+def Place.of2(alt: Nat, i: Nat) -> U32:
+  Place(U32.from_nat(alt), U32.from_nat(i))
+

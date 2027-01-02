@@ -65,10 +65,11 @@ def new.same(ds: Tr.Defs(), es: Tr.Defs(), +s: Nm.Trie<Bool>, r: La.Defs.Reseale
     case Con{_, _} Nil{} r:
       Empty.absurd({F.Defs.are_new(ds, s) == F.Defs.are_new(es, s) : Bool}, r)
     case Con{Bk.Def{+k, _, _, _}, +rest} Con{Bk.Def{_, _, _, _}, +more} Tuple{ek, Tuple{_, Tuple{_, Tuple{_, r}}}}:
-      %ek : {F.And.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, Y.Marks.put(k, s))) == F.And.then(Bool.not(Y.Marks.has(_, s)), u => F.Defs.are_new(more, Y.Marks.put(_, s))) : Bool}
-      By.bool(Bool.not(Y.Marks.has(k, s)), a => {F.And.then(a, u2 => F.Defs.are_new(rest, Y.Marks.put(k, s))) == F.And.then(a, u2 => F.Defs.are_new(more, Y.Marks.put(k, s))) : Bool}, new.same(rest, more, Y.Marks.put(k, s), r), {==})
+      +t1 = Y.Marks.put(k, s)
+      %ek : {Sd.Bool.then(Bool.not(Y.Marks.has(k, s)), u => F.Defs.are_new(rest, t1)) == Sd.Bool.then(Bool.not(Y.Marks.has(_, s)), u => F.Defs.are_new(more, Y.Marks.put(_, s))) : Bool}
+      By.bool(Bool.not(Y.Marks.has(k, s)), a => {Sd.Bool.then(a, u2 => F.Defs.are_new(rest, t1)) == Sd.Bool.then(a, u2 => F.Defs.are_new(more, t1)) : Bool}, new.same(rest, more, t1, r), {==})
 
-def merge(rd: Tr.Defs(), re: Tr.Defs(), +ds: Tr.Defs(), +es: Tr.Defs(), +p: Nat, +nd: {F.Defs.are_new(ds, Nm.Trie.empty{}) == True{} : Bool}, +ne: {F.Defs.are_new(es, Nm.Trie.empty{}) == True{} : Bool}, r: La.Defs.Resealed(rd, re),
+def merge(rd: Tr.Defs(), re: Tr.Defs(), +ds: Tr.Defs(), +es: Tr.Defs(), +p: Nat, +nd: K.Yes(F.Defs.are_new(ds, Nm.Trie.empty{})), +ne: K.Yes(F.Defs.are_new(es, Nm.Trie.empty{})), r: La.Defs.Resealed(rd, re),
   +ed: {Lp.drop(p, ds) == rd : Tr.Defs()}, +ee: {Lp.drop(p, es) == re : Tr.Defs()}, a: All(Sl.Defs.names(rd), F.Links.on(ds, Nm.Trie.empty{}), es), b: S.Opaques.Good(es, p, re)) -> D.Defs.Good(es, p, Lp.drop(p, es)):
   match rd re r:
     case Nil{} Nil{} _:
@@ -81,16 +82,19 @@ def merge(rd: Tr.Defs(), re: Tr.Defs(), +ds: Tr.Defs(), +es: Tr.Defs(), +p: Nat,
     case Con{Bk.Def{+k, +T, +v, +o}, +rest} Con{Bk.Def{+j, +U, +w, +q}, +more} Tuple{+ek, Tuple{_, Tuple{+eo, Tuple{_, r}}}}:
       (h, a) = a
       (g, b) = b
+      -t2 = List.get(&2, Bk.Def, es, p)
+      +t1: Bk.Def = Bk.Def{j, U, w, q}
       +zd = Gr.get.drop(p, ds, Bk.Def{k, T, v, o}, rest, ed)
-      +ze = Gr.get.drop(p, es, Bk.Def{j, U, w, q}, more, ee)
+      +ze = Gr.get.drop(p, es, t1, more, ee)
       +gd = K.p2.fst({List.get(&2, Bk.Def, ds, p) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, ds) == rest : Tr.Defs()}, zd)
-      +ge = K.p2.fst({List.get(&2, Bk.Def, es, p) == Some{Bk.Def{j, U, w, q}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, es) == more : Tr.Defs()}, ze)
+      +ge = K.p2.fst({t2 == Some{t1} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, es) == more : Tr.Defs()}, ze)
       +b0 = F.Link.is_sealed(F.Links.get(k, F.Links.on(ds, Nm.Trie.empty{})))
       Lp.defs_next(es, p,
-        {\{True: _ => eb2 => at2 => h2 => g2 => La.Good{Bk.Def{j, U, w, True{}}, at2, g2, Gr.distinct(es, ne)(p, Bk.Def{j, U, w, q}, ge)}; \{False: \{False: eb2 => at2 => h2 => g2 => Gr.held.at(es, p, j, Gr.distinct(es, ne)(p, Bk.Def{j, U, w, q}, ge), h2); \{True: eb2 => at2 => h2 => g2 => K.ft(La.Good<es, p>, eb2); \{}}}; \{}}} : @o2: Bool -> @b2: Bool -> @eb2: {b2 == o2 : Bool} -> @at2: {List.get(&2, Bk.Def, es, p) == Some{Bk.Def{j, U, w, o2}} : Maybe<&2, Bk.Def>} -> @h2: Held.if(b2, es, j) -> @g2: S.Opaque.Good(o2, es, p, Bk.Def{j, U, w, o2}) -> La.Good<es, p>}(q, b0, (%eo : {b0 == _ : Bool}; Fs.link_new(ds, nd, p, k, T, v, o, gd)), ge, (%ek : Held.if(b0, es, _); h), g),
+        {\{True: _ => eb2 => at2 => h2 => g2 => La.Good{Bk.Def{j, U, w, True{}}, at2, g2, Gr.distinct(es, ne)(p, t1, ge)}; \{False: \{False: eb2 => at2 => h2 => g2 => Gr.held.at(es, p, j, Gr.distinct(es, ne)(p, t1, ge), h2); \{True: eb2 => at2 => h2 => g2 => K.ft(La.Good<es, p>, eb2); \{}}}; \{}}} : @o2: Bool -> @b2: Bool -> @eb2: {b2 == o2 : Bool} -> @at2: {t2 == Some{Bk.Def{j, U, w, o2}} : Maybe<&2, Bk.Def>} -> @h2: Held.if(b2, es, j) -> @g2: S.Opaque.Good(o2, es, p, Bk.Def{j, U, w, o2}) -> La.Good<es, p>}(q, b0, (%eo : {b0 == _ : Bool}; Fs.link_new(ds, nd, p, k, T, v, o, gd)), ge, (%ek : Held.if(b0, es, _); h), g),
         merge(rest, more, ds, es, 1n+p, nd, ne, r, K.p2.snd({List.get(&2, Bk.Def, ds, p) == Some{Bk.Def{k, T, v, o}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, ds) == rest : Tr.Defs()}, zd),
-          K.p2.snd({List.get(&2, Bk.Def, es, p) == Some{Bk.Def{j, U, w, q}} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, es) == more : Tr.Defs()}, ze), a, b))
+          K.p2.snd({t2 == Some{t1} : Maybe<&2, Bk.Def>}, {Lp.drop(1n+p, es) == more : Tr.Defs()}, ze), a, b))
 
 # FACT: when the solver leaves nothing of ds, the book es with other good bodies for the opaque defs of ds is good
 def book.good(+ds: Tr.Defs(), +es: Tr.Defs(), +r: La.Defs.Resealed(ds, es), e: {A.Book.left(ds) == Nil{} : A.Names()}, o: S.Opaques.Good(es, 0n, es)) -> D.Defs.Good(es, 0n, es):
-  By.bool.of(F.Defs.are_new(ds, Nm.Trie.empty{}), b => @e2: {A.Book.if(b, u => A.Parts.left(A.Defs.names(ds), F.Defs.shelf(ds), F.Links.on(ds, Nm.Trie.empty{}))) == Nil{} : A.Names()} -> D.Defs.Good(es, 0n, es), +n => e2 => (+ls = F.Links.on(ds, Nm.Trie.empty{}); merge(ds, es, ds, es, 0n, n, (%new.same(ds, es, Nm.Trie.empty{}, r) : {_ == True{} : Bool}; n), r, {==}, {==}, (%As.names(ds) : All(_, ls, es); (+x = F.Defs.shelf(ds); +no = A.Names.part(A.Defs.names(ds), False{}, ls); {\{Tuple: a => _ => part.good(A.Defs.names(ds), ls, es, a); \{}} : @p2: Sigma<Gr.All(A.Names.part(A.Defs.names(ds), False{}, ls), es), _2 => Unit> -> All(A.Defs.names(ds), ls, es)}(As.if.good(A.Part.left(False{}, A.Defs.names(ds), x, ls, A.Need.whole(A.Defs.names(ds))), A.Part.left(True{}, A.Defs.names(ds), x, ls, A.Need.whole(A.Defs.names(ds))), Gr.All(no, es), Unit, e2, y => As.go.good(6n, A.Try{0n, 0, A.Need.whole(A.Defs.names(ds))}, False{}, no, ds, es, ls, As.Mode.seals{{==}, r, n, {==}}, y), y => Unit{})))), o)), +n => e2 => K.ff(D.Defs.Good(es, 0n, es), Equal.cong(A.Names(), Bool, l => As.is_nil(l), [X.Bytes.of("two defs of one name")], Nil{}, e2)))(e)
+  +t1 = A.Defs.names(ds)
+  By.bool.of(F.Defs.are_new(ds, Nm.Trie.empty{}), b => @e2: {A.Book.if(b, u => A.Parts.left(t1, F.Defs.shelf(ds), F.Links.on(ds, Nm.Trie.empty{}))) == Nil{} : A.Names()} -> D.Defs.Good(es, 0n, es), +n => e2 => (+ls = F.Links.on(ds, Nm.Trie.empty{}); merge(ds, es, ds, es, 0n, n, (%new.same(ds, es, Nm.Trie.empty{}, r) : K.Yes(_); n), r, {==}, {==}, (%As.names(ds) : All(_, ls, es); (+x = F.Defs.shelf(ds); +no = A.Names.part(t1, False{}, ls); {\{Tuple: a => _ => part.good(t1, ls, es, a); \{}} : @p2: Sigma<Gr.All(A.Names.part(t1, False{}, ls), es), _2 => Unit> -> All(t1, ls, es)}(As.if.good(A.Part.left(False{}, t1, x, ls, A.Need.whole(t1)), A.Part.left(True{}, t1, x, ls, A.Need.whole(t1)), Gr.All(no, es), Unit, e2, y => As.go.good(6n, A.Try{0n, 0, A.Need.whole(t1)}, False{}, no, ds, es, ls, As.Mode.seals{{==}, r, n, {==}}, y), y => Unit{})))), o)), n => e2 => K.ff(D.Defs.Good(es, 0n, es), (%e2 : {As.is_nil([X.Bytes.of("two defs of one name")]) == As.is_nil(_) : Bool}; {==})))(e)

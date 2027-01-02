@@ -7,16 +7,14 @@ import ../../../../Spirv/shared/lane.bend as Ln
 import ../../../../Spirv/shared/proofs/order.bend as Od
 import ../../Shader/proofs/tree.bend as Tt
 import ../../Shader/proofs/shader.bend as S
-import ../../Shader/proofs/meaning.bend as Me
 import ../impl.bend as Ma
 import ./checks.bend as Ck
 import ./start.bend as St
+import ../../../../Shared/f32.bend as Zf32
 
 # The two questions of a lane for its number
 # ==========================================
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # Lanes by computation
 # --------------------
@@ -48,7 +46,7 @@ def Same(j: Nat, +c: Ln.Code, +l: Ln.Lane) -> Type:
     case 0n:
       Unit
     case 1n+p:
-      Od.And(@+bs: Mm.Buffers -> {Ln.Lane.step(l, c, bs) == Some{Ln.Stepped{Some{Next(c, l)}, bs}} : Maybe<&2, Ln.Stepped>}, Same(p, c, Next(c, l)))
+      Pair(@+bs: Mm.Buffers -> {Ln.Lane.step(l, c, bs) == Some{Ln.Stepped{Some{Next(c, l)}, bs}} : Maybe<&2, Ln.Stepped>}, Same(p, c, Next(c, l)))
 
 def quiet.step(+k: Nat, +c: Ln.Code, +l: Ln.Lane, +m: Ln.Lane, h: @+bs: Mm.Buffers -> {Ln.Lane.step(l, c, bs) == Some{Ln.Stepped{Some{m}, bs}} : Maybe<&2, Ln.Stepped>}, q: Od.Quiet(k, c, m)) ->
   Od.Quiet(1n+k, c, l):
@@ -61,17 +59,11 @@ def skip(j: Nat, +k: Nat, +c: Ln.Code, +l: Ln.Lane, h: Same(j, c, l), q: Od.Quie
     case 1n++p Tuple{a, b}:
       quiet.step(Nat.add(p, k), c, l, Next(c, l), a, skip(p, k, c, Next(c, l), b, q))
 
-# the same with all that is computed as an equation
-def skip.to(+j: Nat, +k: Nat, +t: Nat, +c: Ln.Code, +l: Ln.Lane, +m: Ln.Lane, d: {Nat.add(j, k) == t : Nat}, e: {Steps(j, c, l) == m : Ln.Lane}, h: Same(j, c, l), q: Od.Quiet(k, c, m)) ->
-  Od.Quiet(t, c, l):
-  %d : Od.Quiet(_, c, l)
-  skip(j, k, c, l, h, (%Equal.sym(Ln.Lane, Steps(j, c, l), m, e) : Od.Quiet(k, c, _); q))
-
 # The lane of the number n
 # ------------------------
 
 def Head() -> Tt.Tail:
-  Tt.Tail.start(Ma.Vars.count(), Ck.Ids(), S.Shader.first(Ck.A(Ma.Machine.shader()), Ck.Ids(), Ck.Label()))
+  Ck.start.count()
 
 # before its first step
 def Begin(+n: U32, more: List<&2, Sx.Val>, turns: Nat) -> Ln.Lane:
@@ -79,7 +71,7 @@ def Begin(+n: U32, more: List<&2, Sx.Val>, turns: Nat) -> Ln.Lane:
 
 # whether the number is not 0
 def Other(n: U32) -> Bool:
-  I.Int.is_ne(32n, Me.Word.of(n), Word.zero(32n))
+  I.Int.is_ne(32n, Zf32.Float32.bits(n), Word.zero(32n))
 
 # Step and quiet helpers for last
 # -------------------------------

@@ -14,6 +14,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../../Drive/impl.bend as Dr
 import ../../Drive/proofs/den.bend as D
+import ../../../Shared/proofs/kit.bend as K1
 
 # Levels
 # ------
@@ -26,6 +27,10 @@ type Lv is Data:
   Lv.list{a: Fl.Atom, n: Nat}
   # a list that the block made at its level i, from the head a and the tail b
   Lv.con{i: Nat, a: Lv, b: Lv}
+
+def ret.loc(ls: List<&2, Lv>) -> Cd.Code:
+  Cd.Code.ret{Cd.Atom.loc{List.length(&2, Lv, ls)}}
+
 
 # where the block has it
 def Lv.at(l: Lv) -> Fl.Atom:
@@ -71,6 +76,22 @@ def Lvs.terms(n: Nat, +i: Nat) -> List<&2, Lv>:
     case 1n+p:
       Con{Lv.term{Fl.Atom.loc{i}}, Lvs.terms(p, 1n+i)}
 
+def append.terms4(ls: List<&2, Lv>, n: Nat) -> List<&2, Lv>:
+  Lvs.append(ls, Lvs.terms(3n, n))
+
+
+def append.terms3(ls: List<&2, Lv>, n: Nat) -> List<&2, Lv>:
+  Lvs.append(ls, Lvs.terms(2n, n))
+
+
+def append.terms2(ls: List<&2, Lv>, n: Nat) -> List<&2, Lv>:
+  Lvs.append(ls, Lvs.terms(1n, n))
+
+
+def append.terms(ls: List<&2, Lv>, r0: Nat, n: Nat) -> List<&2, Lv>:
+  Lvs.append(ls, Lvs.terms(r0, 1n+n))
+
+
 # the same level, of which a test said that it is a list with a value
 def Lv.fill(l: Lv) -> Lv:
   match l:
@@ -112,6 +133,10 @@ def Atom.lv(ls: List<&2, Lv>, a: Cd.Atom) -> Lv:
     case Cd.Atom.bad{}:
       Lv.term{Fl.Atom.imm{Fl.Val.exp{Fl.Rt.stuck(), Fl.Val.nil{}}}}
 
+def append.con(+ls: List<&2, Lv>, n: Nat, a1: Cd.Atom, a2: Cd.Atom) -> List<&2, Lv>:
+  Lvs.append(ls, [Lv.con{n, Atom.lv(ls, a1), Atom.lv(ls, a2)}])
+
+
 def Atoms.lvs(+ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
   match as:
     case Nil{}:
@@ -149,6 +174,14 @@ def Held.levels(ls: List<&2, Lv>, i: Nat) -> List<&2, Lv>:
     case Con{+l, rest}:
       Held.con(Lv.at(l), l, i, j => Held.levels(rest, j))
 
+def levels.lvs2(ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
+  Held.levels(Atoms.lvs(ls, as), 0n)
+
+
+def levels.lvs(ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
+  Held.levels(Atoms.lvs(ls, as), 1n)
+
+
 def Held.sizes.con(a: Fl.Atom, n: Nat, ns: List<&2, Nat>) -> List<&2, Nat>:
   match a:
     case Fl.Atom.imm{_}:
@@ -163,6 +196,10 @@ def Held.sizes(ls: List<&2, Lv>) -> List<&2, Nat>:
       ls
     case Con{+l, rest}:
       Held.sizes.con(Lv.at(l), Lv.size(l), Held.sizes(rest))
+
+def of.sizes(l: Bool, xs: List<&2, Lv>) -> D.Fit:
+  D.Fit.of{l, Held.sizes(xs)}
+
 
 def Held.count(ls: List<&2, Lv>) -> Nat:
   List.length(&2, Nat, Held.sizes(ls))
@@ -195,6 +232,10 @@ def Code.gives(c: Cd.Code) -> Bool:
     case _:
       False{}
 
+def gives.whole(c: Cd.Code) -> Bool:
+  Code.gives(Cd.Code.whole(c))
+
+
 # the value that a block waited for, a list (l) or a term
 def Lv.first(l: Bool) -> Lv:
   match l:
@@ -203,12 +244,13 @@ def Lv.first(l: Bool) -> Lv:
     case False{}:
       Lv.term{Fl.Atom.loc{0n}}
 
-def Nat.less(n: Nat) -> Nat:
-  match n:
-    case 0n:
-      0n
-    case 1n+p:
-      p
+def append.lvs(ls: List<&2, Lv>, as: List<&2, Cd.Atom>) -> List<&2, Lv>:
+  Lvs.append(levels.lvs(ls, as), [Lv.first(False{})])
+
+
+def append.first(xs: List<&2, Lv>) -> List<&2, Lv>:
+  Lvs.append(xs, [Lv.first(False{})])
+
 
 # go on with the head and the tail of the list l, after n values
 def Open.sites(l: Lv, +n: Nat, body: List<&2, Lv> -> Nat -> List<&2, Site>) -> List<&2, Site>:
@@ -216,7 +258,7 @@ def Open.sites(l: Lv, +n: Nat, body: List<&2, Lv> -> Nat -> List<&2, Site>) -> L
     case Lv.con{_, a, b}:
       body([a, b], n)
     case l0:
-      body([Lv.term{Fl.Atom.loc{n}}, Lv.list{Fl.Atom.loc{1n+n}, Nat.less(Lv.size(l0))}], 2n+n)
+      body([Lv.term{Fl.Atom.loc{n}}, Lv.list{Fl.Atom.loc{1n+n}, K1.pred(Lv.size(l0))}], 2n+n)
 
 # A test of a constant is decided: a test that fails has no code after it
 
@@ -272,36 +314,36 @@ def More.sites(l: Lv, h: Unit -> List<&2, Site>, m: Unit -> List<&2, Site>) -> L
 def Code.sites(c: Cd.Code, +ls: List<&2, Lv>, +n: Nat) -> List<&2, Site>:
   match c:
     case Cd.Code.push{+f, as, +c2}:
-      +xs = Held.levels(Atoms.lvs(ls, as), 1n)
+      +xs = levels.lvs(ls, as)
       +l = Code.gives(c2)
       List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(l)]), 1n+Held.count(xs)), Con{Site{Fl.Way.frame{}, f, xs, l, Code.gives(f)}, Code.sites(c2, ls, n)})
     # only Code.ret comes after a function or a thunk
     case Cd.Code.clo{d, +f, as, _}:
-      +xs = Held.levels(Atoms.lvs(ls, as), 1n)
-      List.append(&2, Site, Code.sites(f, Lvs.append(xs, [Lv.first(False{})]), 1n+Held.count(xs)), [Site{Fl.Way.fun{d}, f, xs, False{}, False{}}])
+      +xs = levels.lvs(ls, as)
+      List.append(&2, Site, Code.sites(f, append.first(xs), 1n+Held.count(xs)), [Site{Fl.Way.fun{d}, f, xs, False{}, False{}}])
     case Cd.Code.exp{+f, as, _}:
-      +xs = Held.levels(Atoms.lvs(ls, as), 0n)
+      +xs = levels.lvs2(ls, as)
       List.append(&2, Site, Code.sites(f, xs, Held.count(xs)), [Site{Fl.Way.exp{}, f, xs, False{}, False{}}])
     case Cd.Code.tup{_, _, _, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.terms(1n, n)), 1n+n)
+      Code.sites(d, append.terms2(ls, n), 1n+n)
     case Cd.Code.con{a, b, d}:
-      Code.sites(d, Lvs.append(ls, [Lv.con{n, Atom.lv(ls, a), Atom.lv(ls, b)}]), 1n+n)
+      Code.sites(d, append.con(ls, n, a, b), 1n+n)
     case Cd.Code.pap{_, _, _, d}:
-      Code.sites(d, Lvs.append(ls, Lvs.terms(1n, n)), 1n+n)
+      Code.sites(d, append.terms2(ls, n), 1n+n)
     case Cd.Code.more{+a, h, m}:
       More.sites(Atom.lv(ls, a), u => Code.sites(h, Atom.fill(ls, a), n), u => Code.sites(m, ls, n))
     case Cd.Code.open{a, d}:
       Open.sites(Atom.lv(ls, a), n, es => n2 => Code.sites(d, Lvs.append(ls, es), n2))
     case Cd.Code.split{_, a, d}:
-      Apart.sites(Lv.at(Atom.lv(ls, a)), u => Code.sites(d, Lvs.append(ls, Lvs.terms(2n, n)), 2n+n))
+      Apart.sites(Lv.at(Atom.lv(ls, a)), u => Code.sites(d, append.terms3(ls, n), 2n+n))
     case Cd.Code.unpair{a, d}:
-      Apart.sites(Lv.at(Atom.lv(ls, a)), u => Code.sites(d, Lvs.append(ls, Lvs.terms(3n, n)), 3n+n))
+      Apart.sites(Lv.at(Atom.lv(ls, a)), u => Code.sites(d, append.terms4(ls, n), 3n+n))
     case Cd.Code.data{a, d}:
       Test.sites(Lv.at(Atom.lv(ls, a)), v => Fl.Val.is_data(v), u => Code.sites(d, ls, n))
     case Cd.Code.mat{a, k, h, m}:
       Mat.sites(Lv.at(Atom.lv(ls, a)), k, u => Code.sites(h, ls, n), u => Code.sites(m, ls, n))
     case Cd.Code.case{a, _, +r, h, m}:
-      Apart.sites(Lv.at(Atom.lv(ls, a)), u => List.append(&2, Site, Code.sites(h, Lvs.append(ls, Lvs.terms(r, 1n+n)), Nat.add(r, 1n+n)), Code.sites(m, ls, 1n+n)))
+      Apart.sites(Lv.at(Atom.lv(ls, a)), u => List.append(&2, Site, Code.sites(h, append.terms(ls, r, n), Nat.add(r, 1n+n)), Code.sites(m, ls, 1n+n)))
     case Cd.Code.rfl{a, d}:
       Test.sites(Lv.at(Atom.lv(ls, a)), v => Val.is_rfl(v), u => Code.sites(d, ls, n))
     case Cd.Code.cut{as, d}:

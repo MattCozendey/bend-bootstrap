@@ -1,22 +1,9 @@
 import Base
+import ../../../Shared/proofs/kit.bend as Ki
 
 # The laws of Base's arrays
 # =========================
 #
-# What a get gives and what a set changes, by the way down that an index takes.
-
-def is_true(b: Bool) -> Type:
-  match b:
-    case True{}:
-      Unit
-    case False{}:
-      Empty
-
-def no(-G: Type, e: {False{} == True{} : Bool}) -> G:
-  Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_true(_); Unit{} : Empty))
-
-# An array is used once, also in a proof. So the proofs speak of a tree that is Data, and of the array
-# that it stands for.
 type Tree<-T: Data> is Data:
   Leaf{value: T}
   Node{xs: Tree<T>, ys: Tree<T>}
@@ -120,10 +107,10 @@ def Apart(-T: Data, a: Tree<T>, n: U32, +i: U32, +j: U32, y: Bool, z: Bool) -> B
       True{}
 
 # each other element stays
-def look_put_other(-T: Data, a: Tree<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bool, z: Bool, e: {Apart(T, a, n, i, j, y, z) == True{} : Bool}) -> {Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}:
+def look_put_other(-T: Data, a: Tree<T>, +n: U32, +i: U32, +j: U32, -v: T, y: Bool, z: Bool, e: Ki.Yes(Apart(T, a, n, i, j, y, z))) -> {Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}:
   match a y z:
     case Leaf{_} _ _:
-      no({Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}, e)
+      Ki.ff({Look(T, Put(T, a, n, i, v, y), n, j, z) == Look(T, a, n, j, z) : T}, e)
     case Node{xs, _} True{} True{}:
       +h = U32.shr(n)
       +q = U32.shr(h)
@@ -157,10 +144,7 @@ type All<-T: Data, -P: T -> Data, -a: Tree<T>> is Data:
 
 def look_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i: U32, z: Bool) -> P(Look(T, a, n, i, z)):
   match p z:
-    case All.leaf{x, px, e} True{}:
-      %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, z))
-      px
-    case All.leaf{x, px, e} False{}:
+    case All.leaf{x, px, e} _:
       %Equal.sym(Tree<T>, a, Leaf{x}, e) : P(Look(T, _, n, i, z))
       px
     case All.node{xs, ys, l, _, e} True{}:
@@ -175,10 +159,7 @@ def look_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i:
 
 def put_all(-T: Data, -P: T -> Data, -a: Tree<T>, p: All<T, P, a>, +n: U32, +i: U32, +v: T, z: Bool, pv: P(v)) -> All<T, P, Put(T, a, n, i, v, z)>:
   match p z:
-    case All.leaf{x, _, e} True{}:
-      %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, z)>
-      All.leaf{v, pv, {==}}
-    case All.leaf{x, _, e} False{}:
+    case All.leaf{x, _, e} _:
       %Equal.sym(Tree<T>, a, Leaf{x}, e) : All<T, P, Put(T, _, n, i, v, z)>
       All.leaf{v, pv, {==}}
     case All.node{+xs, +ys, l, r, e} True{}:

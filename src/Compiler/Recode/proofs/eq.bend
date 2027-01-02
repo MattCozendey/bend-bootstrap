@@ -10,11 +10,10 @@ import ../../Names/proof.bend as Np
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Rc
-import ../../../Shared/proofs/u32.bend as U321
 import ../../Native/proofs/same.bend as Sam
+import ../../../Shared/proofs/numop.bend as Q
+import ../../../Shared/shared.bend as Sd
 
-def T(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # Values
 # ------
@@ -151,32 +150,35 @@ def back(v: Fl.Val) -> Got(Rc.Val.token(v), v):
     case Fl.Val.con{_, _}:
       Unit{}
 
-def token.eq(a: Rc.Token, b: Rc.Token, h: T(Rc.Token.same(Some{a}, Some{b}))) -> {a == b : Rc.Token}:
+def token.eq(a: Rc.Token, b: Rc.Token, h: K.Yes(Rc.Token.same(Some{a}, Some{b}))) -> {a == b : Rc.Token}:
   match a b:
     case Rc.Token{+t, +k, +n, +x, +f} Rc.Token{+u, +j, +m, +y, +g}:
-      +h1 = {h : T(Nat.is_eq(t, u) && (Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))))}
-      +r1 = {K.and.r(Nat.is_eq(t, u), Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1) : T(Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))))}
-      +r2 = {K.and.r(Nm.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1) : T(Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)))}
-      +r3 = {K.and.r(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2) : T(U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))}
-      %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), Nm.Name.same(k, j) && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g))), h1)) : {a == Rc.Token{_, j, m, y, g} : Rc.Token}
-      %Np.same.eq(k, j, K.and.l(Nm.Name.same(k, j), Nat.is_eq(n, m) && (U32.is_eq(x, y) && Nt.Fn.is_eq(f, g)), r1)) : {a == Rc.Token{t, _, m, y, g} : Rc.Token}
-      %K.eq.nat(n, m, K.and.l(Nat.is_eq(n, m), U32.is_eq(x, y) && Nt.Fn.is_eq(f, g), r2)) : {a == Rc.Token{t, k, _, y, g} : Rc.Token}
-      %U321.u32.eq(x, y, K.and.l(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {a == Rc.Token{t, k, n, _, g} : Rc.Token}
-      %Sam.fn.eq(f, g, K.and.r(U32.is_eq(x, y), Nt.Fn.is_eq(f, g), r3)) : {a == Rc.Token{t, k, n, x, _} : Rc.Token}
+      +t2 = Nm.Name.same(k, j)
+      -t1 = Nt.Fn.is_eq(f, g)
+      +h1 = {h : K.Yes(Nat.is_eq(t, u) && (t2 && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1))))}
+      +r1 = {K.and.r(Nat.is_eq(t, u), t2 && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1)), h1) : K.Yes(t2 && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1)))}
+      +r2 = {K.and.r(t2, Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1), r1) : K.Yes(Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1))}
+      +r3 = {K.and.r(Nat.is_eq(n, m), U32.is_eq(x, y) && t1, r2) : K.Yes(U32.is_eq(x, y) && t1)}
+      %K.eq.nat(t, u, K.and.l(Nat.is_eq(t, u), t2 && (Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1)), h1)) : {a == Rc.Token{_, j, m, y, g} : Rc.Token}
+      %Np.same.eq(k, j, K.and.l(t2, Nat.is_eq(n, m) && (U32.is_eq(x, y) && t1), r1)) : {a == Rc.Token{t, _, m, y, g} : Rc.Token}
+      %K.eq.nat(n, m, K.and.l(Nat.is_eq(n, m), U32.is_eq(x, y) && t1, r2)) : {a == Rc.Token{t, k, _, y, g} : Rc.Token}
+      %Q.eq.of(x, y, K.and.l(U32.is_eq(x, y), t1, r3)) : {a == Rc.Token{t, k, n, _, g} : Rc.Token}
+      %Sam.fn.eq(f, g, K.and.r(U32.is_eq(x, y), t1, r3)) : {a == Rc.Token{t, k, n, x, _} : Rc.Token}
       {==}
 
-def val.go(a: Maybe<&2, Rc.Token>, b: Maybe<&2, Rc.Token>, +v: Fl.Val, +w: Fl.Val, p: Got(a, v), q: Got(b, w), h: T(Rc.Token.same(a, b))) -> {v == w : Fl.Val}:
+def val.go(a: Maybe<&2, Rc.Token>, b: Maybe<&2, Rc.Token>, +v: Fl.Val, +w: Fl.Val, p: Got(a, v), q: Got(b, w), h: K.Yes(Rc.Token.same(a, b))) -> {v == w : Fl.Val}:
   match a b:
     case Some{+t} Some{+u}:
       %p : {_ == w : Fl.Val}
       %q : {Token.val(t) == _ : Fl.Val}
-      Equal.cong(Rc.Token, Fl.Val, z => Token.val(z), t, u, token.eq(t, u, h))
+      %token.eq(t, u, h) : {Token.val(t) == Token.val(_) : Fl.Val}
+      {==}
     case None{} _:
       K.ff({v == w : Fl.Val}, h)
     case Some{Rc.Token{_, _, _, _, _}} None{}:
       K.ff({v == w : Fl.Val}, h)
 
-def val.eq(+v: Fl.Val, +w: Fl.Val, h: T(Rc.Val.same(v, w))) -> {v == w : Fl.Val}:
+def val.eq(+v: Fl.Val, +w: Fl.Val, h: K.Yes(Rc.Val.same(v, w))) -> {v == w : Fl.Val}:
   val.go(Rc.Val.token(v), Rc.Val.token(w), v, w, back(v), back(w), h)
 
 # Operations
@@ -338,14 +340,16 @@ def prim.of(p: Nt.Prim) -> {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == p : Nt.Pr
     case Nt.Prim.f32{+o}:
       Equal.cong(F32.Flo, Nt.Prim, z => Nt.Prim.f32{z}, Flo.of(Rc.Flo.tag(o)), o, {\{F32.Flo.add: {==}; \{F32.Flo.sub: {==}; \{F32.Flo.mul: {==}; \{F32.Flo.div: {==}; \{F32.Flo.sqrt: {==}; \{F32.Flo.floor: {==}; \{F32.Flo.ceil: {==}; \{F32.Flo.trunc: {==}; \{F32.Flo.convert: {==}; \{}}}}}}}}}} : @o2: F32.Flo -> {Flo.of(Rc.Flo.tag(o2)) == o2 : F32.Flo}}(o))
 
-def prim.eq(+p: Nt.Prim, +q: Nt.Prim, +h: T(Rc.Prim.same(p, q))) -> {p == q : Nt.Prim}:
+def prim.eq(+p: Nt.Prim, +q: Nt.Prim, +h: K.Yes(Rc.Prim.same(p, q))) -> {p == q : Nt.Prim}:
+  -t2 = Nat.is_eq(Rc.Prim.arg(p), Rc.Prim.arg(q))
+  -t1 = Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p))
   %prim.of(p) : {_ == q : Nt.Prim}
-  %prim.of(q) : {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == _ : Nt.Prim}
-  %K.eq.nat(Rc.Prim.tag(p), Rc.Prim.tag(q), K.and.l(Nat.is_eq(Rc.Prim.tag(p), Rc.Prim.tag(q)), Nat.is_eq(Rc.Prim.arg(p), Rc.Prim.arg(q)), h)) : {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == Prim.of(_, Rc.Prim.arg(q)) : Nt.Prim}
-  %K.eq.nat(Rc.Prim.arg(p), Rc.Prim.arg(q), K.and.r(Nat.is_eq(Rc.Prim.tag(p), Rc.Prim.tag(q)), Nat.is_eq(Rc.Prim.arg(p), Rc.Prim.arg(q)), h)) : {Prim.of(Rc.Prim.tag(p), Rc.Prim.arg(p)) == Prim.of(Rc.Prim.tag(p), _) : Nt.Prim}
+  %prim.of(q) : {t1 == _ : Nt.Prim}
+  %K.eq.nat(Rc.Prim.tag(p), Rc.Prim.tag(q), K.and.l(Nat.is_eq(Rc.Prim.tag(p), Rc.Prim.tag(q)), t2, h)) : {t1 == Prim.of(_, Rc.Prim.arg(q)) : Nt.Prim}
+  %K.eq.nat(Rc.Prim.arg(p), Rc.Prim.arg(q), K.and.r(Nat.is_eq(Rc.Prim.tag(p), Rc.Prim.tag(q)), t2, h)) : {t1 == Prim.of(Rc.Prim.tag(p), _) : Nt.Prim}
   {==}
 
-def rel.eq(a: Nt.Rel, b: Nt.Rel, h: T(Rc.Rel.same(a, b))) -> {a == b : Nt.Rel}:
+def rel.eq(a: Nt.Rel, b: Nt.Rel, h: K.Yes(Rc.Rel.same(a, b))) -> {a == b : Nt.Rel}:
   match a b:
     case Nt.Rel.eq{} Nt.Rel.eq{}:
       {==}
@@ -366,7 +370,7 @@ def rel.eq(a: Nt.Rel, b: Nt.Rel, h: T(Rc.Rel.same(a, b))) -> {a == b : Nt.Rel}:
     case Nt.Rel.bit{} Nt.Rel.bit{}:
       {==}
 
-def bool.eq(a: Bool, b: Bool, h: T(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}:
+def bool.eq(a: Bool, b: Bool, h: K.Yes(Sd.Bool.is_eq(a, b))) -> {a == b : Bool}:
   match a b:
     case True{} True{}:
       {==}
@@ -377,7 +381,7 @@ def bool.eq(a: Bool, b: Bool, h: T(Nt.Bool.is_eq(a, b))) -> {a == b : Bool}:
     case False{} False{}:
       {==}
 
-def quan.eq(a: Bk.Quan, b: Bk.Quan, h: T(Nt.Quan.is_eq(a, b))) -> {a == b : Bk.Quan}:
+def quan.eq(a: Bk.Quan, b: Bk.Quan, h: K.Yes(Nt.Quan.is_eq(a, b))) -> {a == b : Bk.Quan}:
   match a:
     case Bk.Quan.Q0{}:
       match b:
@@ -404,7 +408,7 @@ def quan.eq(a: Bk.Quan, b: Bk.Quan, h: T(Nt.Quan.is_eq(a, b))) -> {a == b : Bk.Q
         case Bk.Quan.Q2{}:
           {==}
 
-def num.eq(a: Nt.Num, b: Nt.Num, h: T(Nt.Num.is_eq(a, b))) -> {a == b : Nt.Num}:
+def num.eq(a: Nt.Num, b: Nt.Num, h: K.Yes(Nt.Num.is_eq(a, b))) -> {a == b : Nt.Num}:
   match a b:
     case Nt.Num.nat{} Nt.Num.nat{}:
       {==}

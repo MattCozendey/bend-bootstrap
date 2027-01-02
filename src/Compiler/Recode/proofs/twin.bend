@@ -29,7 +29,7 @@ def Mid(p: Twin) -> Bs():
 
 # Same.code takes d in place of the code c of a block with n values
 def Good(+c: Fl.Code, +d: Fl.Code, +n: Nat) -> Data:
-  {Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}) == True{} : Bool}
+  K.Yes(Rc.Same.code(c, Rc.Mode.same{}, d, Rc.Levels.from(n, 0n), n, Nil{}))
 
 def Becomes(b: Fl.Block, +b2: Fl.Block) -> Data:
   match b:

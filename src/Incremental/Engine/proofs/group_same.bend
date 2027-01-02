@@ -9,20 +9,15 @@ import ../../../Book/impl.bend as Bk
 import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Compiler/Naive/impl.bend as Nv
-import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
 import ../../../Book/Same/impl.bend as Sm
 import ./sets.bend as St
 import ./diff.bend as Df
 import ./picks.bend as Pk
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
-def and.yes(a: Bool, -b: Bool, h: {a == True{} : Bool}, g: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      g
-    case False{}:
-      h
 
 def then.yes(a: Bool, -b: Unit -> Bool, h: {a == True{} : Bool}, g: {b(Unit{}) == True{} : Bool}) -> {Sm.Bool.then(a, b) == True{} : Bool}:
   match a:
@@ -30,13 +25,6 @@ def then.yes(a: Bool, -b: Unit -> Bool, h: {a == True{} : Bool}, g: {b(Unit{}) =
       g
     case False{}:
       h
-
-def nat.refl(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      nat.refl(p)
 
 def quan.refl(q: Bk.Quan) -> {Sm.Quan.same(q, q) == True{} : Bool}:
   match q:
@@ -53,6 +41,13 @@ def names.refl(ks: List<&2, List<&2, Word(8n)>>) -> {Sm.Names.same(ks, ks) == Tr
       {==}
     case Con{+k, +rest}:
       then.yes(Sd.Name.is_eq(k, k), _ => Sm.Names.same(rest, rest), Np.name.refl(k), names.refl(rest))
+
+def nat.refl(n: Nat) -> {Nat.is_eq(n, n) == True{} : Bool}:
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      nat.refl(p)
 
 def term.refl(t: Bk.Term) -> {Sm.Term.same(t, t) == True{} : Bool}:
   match t:
@@ -100,7 +95,7 @@ def term.refl(t: Bk.Term) -> {Sm.Term.same(t, t) == True{} : Bool}:
 
 # k is in neither of the sets
 def Free(r: Eg.Diff, +k: List<&2, Word(8n)>) -> Data:
-  K.P2(St.Out(Df.Ds(r), k), St.Out(Df.Ss(r), k))
+  K1.P2(St.Out(Df.Ds(r), k), St.Out(Df.Ss(r), k))
 
 # FACT: a def that is the same in both maps is not found to differ, nor is its signature
 def of.free(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +fg: Nm.Trie<Nv.Sig>, +ds: Nm.Trie<Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +r: Eg.Diff, +k: List<&2, Word(8n)>, +u: {Nm.Trie.get(Bk.Def, k, ds) == Nm.Trie.get(Bk.Def, k, es) : Maybe<&2, Bk.Def>}, +h: Free(r, k)) -> Free(Eg.Diff.of(js, es, fg, ds, sg, r), k):
@@ -108,4 +103,5 @@ def of.free(js: List<&2, List<&2, Word(8n)>>, +es: Nm.Trie<Bk.Def>, +fg: Nm.Trie
     case Nil{}:
       h
     case Con{+j, +rest}:
-      of.free(rest, es, fg, ds, sg, Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, j, es), Nm.Trie.get(Bk.Def, j, ds)), j, Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg), r), k, u, By.bool.of(Sd.Name.is_eq(j, k), b => Free(Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, j, es), Nm.Trie.get(Bk.Def, j, ds)), j, Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg), r), k), +e => (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : Free(Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, _, es), Nm.Trie.get(Bk.Def, _, ds)), _, Nm.Trie.get(Nv.Sig, _, fg), Nm.Trie.get(Nv.Sig, _, sg), r), k); %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), Nm.Trie.get(Bk.Def, k, es), u) : Free(Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, k, es), _), k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k); %Equal.sym(Bool, Eg.Def.same(Nm.Trie.get(Bk.Def, k, es), Nm.Trie.get(Bk.Def, k, es)), True{}, {\{Some: \{Bk.Def: +k2 => +t => +v => +o => and.yes(Bool.and(Bool.and(Sd.Name.is_eq(k2, k2), Sm.Term.same(v, v)), Sm.Term.same(t, t)), Eg.Bool.same(o, o), and.yes(Bool.and(Sd.Name.is_eq(k2, k2), Sm.Term.same(v, v)), Sm.Term.same(t, t), and.yes(Sd.Name.is_eq(k2, k2), Sm.Term.same(v, v), Np.name.refl(k2), term.refl(v)), term.refl(t)), By.bool(o, b2 => {Eg.Bool.same(b2, b2) == True{} : Bool}, {==}, {==})); \{}}; \{None: {==}; \{}}} : @d2: Maybe<&2, Bk.Def> -> {Eg.Def.same(d2, d2) == True{} : Bool}}(Nm.Trie.get(Bk.Def, k, es))) : Free(Eg.Diff.def(_, k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k); h), +e => {\{True: \{Eg.Diff: _ => _ => h2 => h2; \{}}; \{False: \{Eg.Diff: +ks => +ss => \{Tuple: x => y => {\{True: \{Eg.Diff: _ => _ => f2 => f2; \{}}; \{False: \{Eg.Diff: _ => +ss2 => \{Tuple: x2 => y2 => Tuple{x2, Pk.add.other(j, ss2, k, e, y2)}; \{}}; \{}}; \{}}} : @b22: Bool -> @r2: Eg.Diff -> @f2: Free(r2, k) -> Free(Eg.Diff.sig(b22, j, r2), k)}(Eg.Sig.same(Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg)), Eg.Diff{Eg.Picked.add(j, ks), ss}, Tuple{Pk.add.other(j, ks, k, e, x), y}); \{}}; \{}}; \{}}} : @b3: Bool -> @r3: Eg.Diff -> @h2: Free(r3, k) -> Free(Eg.Diff.def(b3, j, Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg), r3), k)}(Eg.Def.same(Nm.Trie.get(Bk.Def, j, es), Nm.Trie.get(Bk.Def, j, ds)), r, h)))
+      +t1 = Nm.Trie.get(Bk.Def, k, es)
+      of.free(rest, es, fg, ds, sg, Te.def.same(j, es, ds, fg, sg, r), k, u, By.bool.of(Sd.Name.is_eq(j, k), b => Free(Te.def.same(j, es, ds, fg, sg, r), k), +e => (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, e)) : Free(Eg.Diff.def(Eg.Def.same(Nm.Trie.get(Bk.Def, _, es), Nm.Trie.get(Bk.Def, _, ds)), _, Nm.Trie.get(Nv.Sig, _, fg), Nm.Trie.get(Nv.Sig, _, sg), r), k); %Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, ds), t1, u) : Free(Eg.Diff.def(Eg.Def.same(t1, _), k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k); %Equal.sym(Bool, Eg.Def.same(t1, t1), True{}, {\{Some: \{Bk.Def: +k2 => +t => +v => +o => (-t2 = Bool.and(Sd.Name.is_eq(k2, k2), Sm.Term.same(v, v)); K1.and.i(Bool.and(t2, Sm.Term.same(t, t)), Sd.Bool.is_eq(o, o), K1.and.i(t2, Sm.Term.same(t, t), K1.and.i(Sd.Name.is_eq(k2, k2), Sm.Term.same(v, v), Np.name.refl(k2), term.refl(v)), term.refl(t)), By.bool(o, b2 => K1.Yes(Sd.Bool.is_eq(b2, b2)), {==}, {==}))); \{}}; \{None: {==}; \{}}} : @d2: Maybe<&2, Bk.Def> -> K1.Yes(Eg.Def.same(d2, d2))}(t1)) : Free(Eg.Diff.def(_, k, Nm.Trie.get(Nv.Sig, k, fg), Nm.Trie.get(Nv.Sig, k, sg), r), k); h), +e => {\{True: \{Eg.Diff: _ => _ => h2 => h2; \{}}; \{False: \{Eg.Diff: +ks => ss => \{Tuple: x => y => {\{True: \{Eg.Diff: _ => _ => f2 => f2; \{}}; \{False: \{Eg.Diff: _ => ss2 => \{Tuple: x2 => y2 => Tuple{x2, Pk.add.other(j, ss2, k, e, y2)}; \{}}; \{}}; \{}}} : @b22: Bool -> @r2: Eg.Diff -> @f2: Free(r2, k) -> Free(Eg.Diff.sig(b22, j, r2), k)}(Eg.Sig.same(Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg)), Eg.Diff{Eg.Picked.add(j, ks), ss}, Tuple{Pk.add.other(j, ks, k, e, x), y}); \{}}; \{}}; \{}}} : @b3: Bool -> @r3: Eg.Diff -> @h2: Free(r3, k) -> Free(Eg.Diff.def(b3, j, Nm.Trie.get(Nv.Sig, j, fg), Nm.Trie.get(Nv.Sig, j, sg), r3), k)}(Te.same.get(j, es, ds), r, h)))

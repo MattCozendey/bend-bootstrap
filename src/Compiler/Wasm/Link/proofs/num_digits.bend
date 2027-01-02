@@ -95,14 +95,17 @@ def up.is(ds: List<&2, Dig>) -> {Lk.Digits.next(Us(ds)) == Us(Up(ds)) : List<&2,
     case Con{Dig.d8{}, _}:
       {==}
     case Con{Dig.d9{}, +rest}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.next(Us(rest)), Us(Up(rest)), up.is(rest))
+      %up.is(rest) : {Con{48, Lk.Digits.next(Us(rest))} == Con{48, _} : List<&2, U32>}
+      {==}
 
 def count.is(n: Nat) -> {Nb.Digits.of(n) == Us(Count(n)) : List<&2, U32>}:
   match n:
     case 0n:
       {==}
     case 1n++p:
-      Equal.trans(List<&2, U32>, Lk.Digits.next(Nb.Digits.of(p)), Lk.Digits.next(Us(Count(p))), Us(Up(Count(p))), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Nb.Digits.of(p), Us(Count(p)), count.is(p)), up.is(Count(p)))
+      %up.is(Count(p)) : {Lk.Digits.next(Nb.Digits.of(p)) == _ : List<&2, U32>}
+      %count.is(p) : {Lk.Digits.next(Nb.Digits.of(p)) == Lk.Digits.next(_) : List<&2, U32>}
+      {==}
 
 # Doubling
 # --------
@@ -157,9 +160,11 @@ def next.twice(ds: List<&2, Dig>, b: Bool) -> {Lk.Digits.twice(Lk.Digits.next(Us
     case Con{Dig.d3{}, _} True{}:
       {==}
     case Con{Dig.d4{}, +rest} False{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), twice.next(rest))
+      %twice.next(rest) : {Con{48, Lk.Digits.twice(Us(rest), True{})} == Con{48, _} : List<&2, U32>}
+      {==}
     case Con{Dig.d4{}, +rest} True{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Us(rest), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest))
+      %twice.next(rest) : {Con{49, Lk.Digits.twice(Us(rest), b)} == Con{49, _} : List<&2, U32>}
+      {==}
     case Con{Dig.d5{}, _} False{}:
       {==}
     case Con{Dig.d5{}, _} True{}:
@@ -177,9 +182,15 @@ def next.twice(ds: List<&2, Dig>, b: Bool) -> {Lk.Digits.twice(Lk.Digits.next(Us
     case Con{Dig.d8{}, _} True{}:
       {==}
     case Con{Dig.d9{}, +rest} False{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{48, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), b), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), b))), Lk.Digits.next(Lk.Digits.twice(Us(rest), True{})), next.twice(rest, b), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), Lk.Digits.twice(Us(rest), True{}), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), twice.next(rest)))))
+      -t1 = Lk.Digits.twice(Lk.Digits.next(Us(rest)), b)
+      %Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), True{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), twice.next(rest)) : {Con{48, t1} == Con{48, Lk.Digits.next(_)} : List<&2, U32>}
+      %next.twice(rest, b) : {Con{48, t1} == Con{48, _} : List<&2, U32>}
+      {==}
     case Con{Dig.d9{}, +rest} True{}:
-      Equal.cong(List<&2, U32>, List<&2, U32>, l => Con{49, l}, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), Equal.trans(List<&2, U32>, Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{}), Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(Us(rest), False{}))), Lk.Digits.next(Lk.Digits.twice(Us(rest), b)), next.twice(rest, False{}), Equal.cong(List<&2, U32>, List<&2, U32>, l => Lk.Digits.next(l), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), Lk.Digits.twice(Us(rest), b), Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest)))))
+      -t2 = Lk.Digits.twice(Lk.Digits.next(Us(rest)), False{})
+      %Equal.sym(List<&2, U32>, Lk.Digits.twice(Us(rest), b), Lk.Digits.next(Lk.Digits.twice(Us(rest), False{})), twice.next(rest)) : {Con{49, t2} == Con{49, Lk.Digits.next(_)} : List<&2, U32>}
+      %next.twice(rest, False{}) : {Con{49, t2} == Con{49, _} : List<&2, U32>}
+      {==}
 
 # LEMMA: the digits of 2 * n, and of 2 * n + 1
 def double(n: Nat, +b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(n), b) == Nb.Digits.of(Q.bit(b, n)) : List<&2, U32>}:
@@ -187,8 +198,9 @@ def double(n: Nat, +b: Bool) -> {Lk.Digits.twice(Nb.Digits.of(n), b) == Nb.Digit
     case 0n:
       By.bool(b, b2 => {Lk.Digits.twice(Nb.Digits.of(0n), b2) == Nb.Digits.of(Q.bit(b2, 0n)) : List<&2, U32>}, {==}, {==})
     case 1n++p:
-      %Equal.sym(Nat, Q.bit(b, 1n+p), 2n+Q.bit(b, p), Q.bit.more(b, p)) : {Lk.Digits.twice(Lk.Digits.next(Nb.Digits.of(p)), b) == Nb.Digits.of(_) : List<&2, U32>}
-      %double(p, b) : {Lk.Digits.twice(Lk.Digits.next(Nb.Digits.of(p)), b) == Lk.Digits.next(Lk.Digits.next(_)) : List<&2, U32>}
+      -t1 = Lk.Digits.twice(Lk.Digits.next(Nb.Digits.of(p)), b)
+      %Equal.sym(Nat, Q.bit(b, 1n+p), 2n+Q.bit(b, p), Q.bit.more(b, p)) : {t1 == Nb.Digits.of(_) : List<&2, U32>}
+      %double(p, b) : {t1 == Lk.Digits.next(Lk.Digits.next(_)) : List<&2, U32>}
       %Equal.sym(List<&2, U32>, Nb.Digits.of(p), Us(Count(p)), count.is(p)) : {Lk.Digits.twice(Lk.Digits.next(_), b) == Lk.Digits.next(Lk.Digits.next(Lk.Digits.twice(_, b))) : List<&2, U32>}
       next.twice(Count(p), b)
 
@@ -205,7 +217,7 @@ def low.of(b: Bool, +t: Word(31n)) -> {Bool.not(Nm.Bit.is_zero(U32{WCon{b, t}}))
       {==}
 
 # a number of k bits
-def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, n) == True{} : Bool}) -> {Lk.Bits.digits(k, U32.from_nat(n)) == Nb.Digits.of(n) : List<&2, U32>}:
+def bits(k: Nat, +n: Nat, +h: K.Yes(N.fits(k, n)), +g: K.Yes(N.fits(32n, n))) -> {Lk.Bits.digits(k, U32.from_nat(n)) == Nb.Digits.of(n) : List<&2, U32>}:
   match k:
     case 0n:
       %K.eq.nat(0n, n, h) : {[48] == Nb.Digits.of(_) : List<&2, U32>}
@@ -216,10 +228,5 @@ def bits(k: Nat, +n: Nat, +h: {N.fits(k, n) == True{} : Bool}, +g: {N.fits(32n, 
       %Equal.sym(U32, U32.shr(x), U32.from_nat(m), U321.shr.half(n, g)) : {Lk.Digits.twice(Lk.Bits.digits(p, _), Bool.not(Nm.Bit.is_zero(x))) == Nb.Digits.of(n) : List<&2, U32>}
       %Equal.sym(Bool, Bool.not(Nm.Bit.is_zero(x)), Q.odd(n), (%Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {Bool.not(Nm.Bit.is_zero(_)) == Q.odd(n) : Bool}; %Equal.sym(Word(32n), N.from(32n, n), WCon{Q.odd(n), N.from(31n, Q.half(n))}, Q.from.half(n, 31n)) : {Bool.not(Nm.Bit.is_zero(U32{_})) == Q.odd(n) : Bool}; low.of(Q.odd(n), N.from(31n, Q.half(n))))) : {Lk.Digits.twice(Lk.Bits.digits(p, U32.from_nat(m)), _) == Nb.Digits.of(n) : List<&2, U32>}
       %Equal.sym(List<&2, U32>, Lk.Bits.digits(p, U32.from_nat(m)), Nb.Digits.of(m), bits(p, m, Q.fits.half(n, p, h), Q.half.fits(n, 31n, g))) : {Lk.Digits.twice(_, Q.odd(n)) == Nb.Digits.of(n) : List<&2, U32>}
-      Equal.trans(List<&2, U32>, Lk.Digits.twice(Nb.Digits.of(m), Q.odd(n)), Nb.Digits.of(Q.bit(Q.odd(n), m)), Nb.Digits.of(n), double(m, Q.odd(n)), Equal.cong(Nat, List<&2, U32>, i => Nb.Digits.of(i), Q.bit(Q.odd(n), m), n, Q.halves(n)))
-
-# LAW: the digits by doubling are the digits by counting
-def digits(+x: U32) -> {Lk.Bits.digits(32n, x) == Nb.Digits.of(U32.to_nat(x)) : List<&2, U32>}:
-  +n = U32.to_nat(x)
-  +f = Dou.fits.u32(x)
-  Equal.trans(List<&2, U32>, Lk.Bits.digits(32n, x), Lk.Bits.digits(32n, U32.from_nat(n)), Nb.Digits.of(n), Equal.cong(U32, List<&2, U32>, y => Lk.Bits.digits(32n, y), x, U32.from_nat(n), Equal.sym(U32, U32.from_nat(n), x, {\{U32: +w => Equal.trans(U32, U32.from_nat(N.to(32n, w)), U32{N.from(32n, N.to(32n, w))}, U32{w}, N.u32.from(N.to(32n, w)), Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, N.to(32n, w)), w, Q.inc.to(32n, w))); \{}} : @x2: U32 -> {U32.from_nat(U32.to_nat(x2)) == x2 : U32}}(x))), bits(32n, n, f, f))
+      %Q.halves(n) : {Lk.Digits.twice(Nb.Digits.of(m), Q.odd(n)) == Nb.Digits.of(_) : List<&2, U32>}
+      double(m, Q.odd(n))

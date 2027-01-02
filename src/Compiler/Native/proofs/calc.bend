@@ -28,13 +28,19 @@ def bind.at(-A: Data, -B: Data, m: Maybe<&2, A>, -f: A -> Maybe<&2, B>, +b: B, -
     case None{}:
       K.none.some(B, P, b, h)
 
+# P holds for a word x that has the kind t, when it does for each word of that kind for which f gives w
+def first(+t: Nt.Arg, +x: Nt.Wd, -f: Nt.Arg.Of(t) -> Maybe<&2, Nt.Wd>, +w: Nt.Wd, -P: Nt.Wd -> Type, h: {Maybe.bind(&2, Nt.Arg.Of(t), Nt.Wd, Nt.Wd.as(t, x), f) == Some{w} : Maybe<&2, Nt.Wd>},
+  k: @+a: Nt.Arg.Of(t) -> @+e: {f(a) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Arg.wd(t, a, x))) -> P(x):
+  bind.at(Nt.Arg.Of(t), Nt.Wd, Nt.Wd.as(t, x), f, w, P(x), h, +a => ea => e => (%as.is(t, x, a, ea) : P(_); k(a)(e)))
+
 # FACT: P holds for the words x and y for which o gives w, when it does for its operands
 def calc(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, -P: Nt.Wd -> Nt.Wd -> Type, h: {Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>},
   k: @+a: Nt.Arg.Of(Nt.Op.first(o)) -> @+b: Nt.Arg.Of(Nt.Op.second(o)) -> @+e: {Nt.Op.value(o, a, b) == Some{w} : Maybe<&2, Nt.Wd>} -> P(Nt.Arg.wd(Nt.Op.first(o), a, x), Nt.Arg.wd(Nt.Op.second(o), b, y))) -> P(x, y):
-  bind.at(Nt.Arg.Of(Nt.Op.first(o)), Nt.Wd, Nt.Wd.as(Nt.Op.first(o), x), a => Maybe.bind(&2, Nt.Arg.Of(Nt.Op.second(o)), Nt.Wd, Nt.Wd.as(Nt.Op.second(o), y), b => Nt.Op.value(o, a, b)), w, P(x, y), h, +a => +ea => +ha =>
-    bind.at(Nt.Arg.Of(Nt.Op.second(o)), Nt.Wd, Nt.Wd.as(Nt.Op.second(o), y), b => Nt.Op.value(o, a, b), w, P(x, y), ha, +b => +eb => +e =>
+  +t1 = Nt.Op.second(o)
+  bind.at(Nt.Arg.Of(Nt.Op.first(o)), Nt.Wd, Nt.Wd.as(Nt.Op.first(o), x), a => Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Wd, Nt.Wd.as(t1, y), b => Nt.Op.value(o, a, b)), w, P(x, y), h, +a => ea => +ha =>
+    bind.at(Nt.Arg.Of(t1), Nt.Wd, Nt.Wd.as(t1, y), b => Nt.Op.value(o, a, b), w, P(x, y), ha, +b => eb => +e =>
       %as.is(Nt.Op.first(o), x, a, ea) : P(_, y)
-      %as.is(Nt.Op.second(o), y, b, eb) : P(Nt.Arg.wd(Nt.Op.first(o), a, x), _)
+      %as.is(t1, y, b, eb) : P(Nt.Arg.wd(Nt.Op.first(o), a, x), _)
       k(a)(b)(e)))
 
 # Numbers
@@ -43,15 +49,13 @@ def calc(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, -P: Nt.Wd -> Nt.Wd -> Type,
 # the same of the numbers that p takes
 def prim(+p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, +z: Nt.Number, -P: Type, h: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>},
   k: @+a: Nt.Arg.Of(Nt.Prim.first(p)) -> @+b: Nt.Arg.Of(Nt.Prim.second(p)) -> @+ea: {Nt.Number.as(Nt.Prim.first(p), x) == Some{a} : Maybe<&2, Nt.Arg.Of(Nt.Prim.first(p))>} -> @+eb: {Nt.Number.as(Nt.Prim.second(p), y) == Some{b} : Maybe<&2, Nt.Arg.Of(Nt.Prim.second(p))>} -> @+e: {Nt.Prim.value(p, a, b) == Some{z} : Maybe<&2, Nt.Number>} -> P) -> P:
-  bind.at(Nt.Arg.Of(Nt.Prim.first(p)), Nt.Number, Nt.Number.as(Nt.Prim.first(p), x), a => Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.second(p)), Nt.Number, Nt.Number.as(Nt.Prim.second(p), y), b => Nt.Prim.value(p, a, b)), z, P, h, +a => +ea => +ha =>
-    bind.at(Nt.Arg.Of(Nt.Prim.second(p)), Nt.Number, Nt.Number.as(Nt.Prim.second(p), y), b => Nt.Prim.value(p, a, b), z, P, ha, +b => +eb => +e => k(a)(b)(ea)(eb)(e)))
+  +t1 = Nt.Prim.second(p)
+  bind.at(Nt.Arg.Of(Nt.Prim.first(p)), Nt.Number, Nt.Number.as(Nt.Prim.first(p), x), a => Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Number, Nt.Number.as(t1, y), b => Nt.Prim.value(p, a, b)), z, P, h, +a => ea => +ha =>
+    bind.at(Nt.Arg.Of(t1), Nt.Number, Nt.Number.as(t1, y), b => Nt.Prim.value(p, a, b), z, P, ha, b => eb => e => k(a)(b)(ea)(eb)(e)))
 
 def run(+p: Nt.Prim, +x: Nt.Number, +y: Nt.Number, -P: Maybe<&2, Nt.Number> -> Type, n: P(None{}), k: @+a: Nt.Arg.Of(Nt.Prim.first(p)) -> @+b: Nt.Arg.Of(Nt.Prim.second(p)) -> P(Nt.Prim.value(p, a, b))) -> P(Nt.Prim.run(p, x, y)):
-  {\{Some: +a2 => By.maybe(Nt.Arg.Of(Nt.Prim.second(p)), Nt.Number.as(Nt.Prim.second(p), y), m2 => P(Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.second(p)), Nt.Number, m2, b3 => Nt.Prim.value(p, a2, b3))), n, +b2 => k(a2)(b2)); \{None: n; \{}}} : @m3: Maybe<&2, Nt.Arg.Of(Nt.Prim.first(p))> -> P(Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.first(p)), Nt.Number, m3, a3 => Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.second(p)), Nt.Number, Nt.Number.as(Nt.Prim.second(p), y), b4 => Nt.Prim.value(p, a3, b4))))}(Nt.Number.as(Nt.Prim.first(p), x))
-
-# an operation on floats, from the bits of its numbers
-def flo(+o: F32.Flo, +x: Nt.Number, -y: Nt.Number) -> {Nt.Prim.run(Nt.Prim.f32{o}, x, y) == Nt.Flo.number(F32.Flo.is_two(o), o, Nt.Number.float(x), Nt.Number.float(y)) : Maybe<&2, Nt.Number>}:
-  By.bool(F32.Flo.is_two(o), two => {Maybe.bind(&2, Nt.Arg.Of(Bool.pick(Nt.Arg, two, Nt.Arg.number{}, Nt.Arg.none{})), Nt.Number, Nt.Number.as(Bool.pick(Nt.Arg, two, Nt.Arg.number{}, Nt.Arg.none{}), y), b => Nt.Flo.value(two, o, x, b)) == Nt.Flo.number(two, o, Nt.Number.float(x), Nt.Number.float(y)) : Maybe<&2, Nt.Number>}, {==}, By.maybe(Word(32n), Nt.Number.float(x), x2 => {Nt.Flo.number(False{}, o, x2, None{}) == Nt.Flo.number(False{}, o, x2, Nt.Number.float(y)) : Maybe<&2, Nt.Number>}, {==}, _ => {==}))
+  +t1 = Nt.Prim.second(p)
+  {\{Some: +a2 => By.maybe(Nt.Arg.Of(t1), Nt.Number.as(t1, y), m2 => P(Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Number, m2, b3 => Nt.Prim.value(p, a2, b3))), n, b2 => k(a2)(b2)); \{None: n; \{}}} : @m3: Maybe<&2, Nt.Arg.Of(Nt.Prim.first(p))> -> P(Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.first(p)), Nt.Number, m3, a3 => Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Number, Nt.Number.as(t1, y), b4 => Nt.Prim.value(p, a3, b4))))}(Nt.Number.as(Nt.Prim.first(p), x))
 
 def as.number(+t: Nt.Arg, +w: Nt.Wd, +x: Nt.Number, h: {Nt.Wd.number(w) == Some{x} : Maybe<&2, Nt.Number>}) -> {Nt.Wd.as(t, w) == Nt.Number.as(t, x) : Maybe<&2, Nt.Arg.Of(t)>}:
   %as.is(Nt.Arg.number{}, w, x, h) : {Nt.Wd.as(t, _) == Nt.Number.as(t, x) : Maybe<&2, Nt.Arg.Of(t)>}
@@ -67,18 +71,16 @@ def Second(two: Bool, +y: Nt.Number, +z: Maybe<&2, Nt.Number>) -> Data:
 
 # c is a, when a is b and b is c
 def to(-A: Data, +a: Maybe<&2, A>, +b: Maybe<&2, A>, +c: Maybe<&2, A>, e: {a == b : Maybe<&2, A>}, f: {b == c : Maybe<&2, A>}) -> {c == a : Maybe<&2, A>}:
-  Equal.sym(Maybe<&2, A>, a, c, Equal.trans(Maybe<&2, A>, a, b, c, e, f))
+  Equal.sym(Maybe<&2, A>, a, c, (%f : {a == _ : Maybe<&2, A>}; e))
 
 # FACT: an operation on words gives the word of what it gives on their numbers
 def prim.calc(+p: Nt.Prim, +w: Nt.Wd, +v: Nt.Wd, +x: Nt.Number, +y: Nt.Number, +z: Nt.Number, hx: {Nt.Wd.number(w) == Some{x} : Maybe<&2, Nt.Number>}, hy: Second(Nt.Prim.is_two(p), y, Nt.Wd.number(v)), h: {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}) ->
   {Nt.Op.calc(Nt.Op.prim{p}, w, v) == Some{Nt.Number.wd(z)} : Maybe<&2, Nt.Wd>}:
-  prim(p, x, y, z, {Nt.Op.calc(Nt.Op.prim{p}, w, v) == Some{Nt.Number.wd(z)} : Maybe<&2, Nt.Wd>}, h, +a => +b => +ea => +eb => +e =>
-    %to(Nt.Arg.Of(Nt.Prim.first(p)), Nt.Wd.as(Nt.Prim.first(p), w), Nt.Number.as(Nt.Prim.first(p), x), Some{a}, as.number(Nt.Prim.first(p), w, x, hx), ea) : {Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.first(p)), Nt.Wd, _, c => Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.second(p)), Nt.Wd, Nt.Wd.as(Nt.Prim.second(p), v), d => Nt.Op.value(Nt.Op.prim{p}, c, d))) == Some{Nt.Number.wd(z)} : Maybe<&2, Nt.Wd>}
-    %to(Nt.Arg.Of(Nt.Prim.second(p)), Nt.Wd.as(Nt.Prim.second(p), v), Nt.Number.as(Nt.Prim.second(p), y), Some{b}, {\{Nt.Arg.none: _ => {==}; \{Nt.Arg.any: h0 => as.number(Nt.Arg.any{}, v, y, h0); \{Nt.Arg.nat: h0 => as.number(Nt.Arg.nat{}, v, y, h0); \{Nt.Arg.u32: h0 => as.number(Nt.Arg.u32{}, v, y, h0); \{Nt.Arg.word: h0 => as.number(Nt.Arg.word{}, v, y, h0); \{Nt.Arg.number: h0 => as.number(Nt.Arg.number{}, v, y, h0); \{Nt.Arg.adr: h0 => as.number(Nt.Arg.adr{}, v, y, h0); \{Nt.Arg.num: h0 => as.number(Nt.Arg.num{}, v, y, h0); \{Nt.Arg.lab: h0 => as.number(Nt.Arg.lab{}, v, y, h0); \{Nt.Arg.ptr: h0 => as.number(Nt.Arg.ptr{}, v, y, h0); \{Nt.Arg.arr: h0 => as.number(Nt.Arg.arr{}, v, y, h0); \{}}}}}}}}}}}} : @t2: Nt.Arg -> @h2: Second(Nt.Arg.is_word(t2), y, Nt.Wd.number(v)) -> {Nt.Wd.as(t2, v) == Nt.Number.as(t2, y) : Maybe<&2, Nt.Arg.Of(t2)>}}(Nt.Prim.second(p), hy), eb) : {Maybe.bind(&2, Nt.Arg.Of(Nt.Prim.second(p)), Nt.Wd, _, d => Nt.Op.value(Nt.Op.prim{p}, a, d)) == Some{Nt.Number.wd(z)} : Maybe<&2, Nt.Wd>}
-    %Equal.sym(Maybe<&2, Nt.Number>, Nt.Prim.value(p, a, b), Some{z}, e) : {Nt.Number.some(_) == Some{Nt.Number.wd(z)} : Maybe<&2, Nt.Wd>}
+  -t4 = Nt.Number.wd(z)
+  +t3 = Nt.Prim.first(p)
+  +t1 = Nt.Prim.second(p)
+  prim(p, x, y, z, {Nt.Op.calc(Nt.Op.prim{p}, w, v) == Some{t4} : Maybe<&2, Nt.Wd>}, h, +a => +b => ea => eb => +e =>
+    %to(Nt.Arg.Of(t3), Nt.Wd.as(t3, w), Nt.Number.as(t3, x), Some{a}, as.number(t3, w, x, hx), ea) : {Maybe.bind(&2, Nt.Arg.Of(t3), Nt.Wd, _, c => Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Wd, Nt.Wd.as(t1, v), d => Nt.Op.value(Nt.Op.prim{p}, c, d))) == Some{t4} : Maybe<&2, Nt.Wd>}
+    %to(Nt.Arg.Of(t1), Nt.Wd.as(t1, v), Nt.Number.as(t1, y), Some{b}, {\{Nt.Arg.none: _ => {==}; \{Nt.Arg.any: h0 => as.number(Nt.Arg.any{}, v, y, h0); \{Nt.Arg.nat: h0 => as.number(Nt.Arg.nat{}, v, y, h0); \{Nt.Arg.u32: h0 => as.number(Nt.Arg.u32{}, v, y, h0); \{Nt.Arg.word: h0 => as.number(Nt.Arg.word{}, v, y, h0); \{Nt.Arg.number: h0 => as.number(Nt.Arg.number{}, v, y, h0); \{Nt.Arg.adr: h0 => as.number(Nt.Arg.adr{}, v, y, h0); \{Nt.Arg.num: h0 => as.number(Nt.Arg.num{}, v, y, h0); \{Nt.Arg.lab: h0 => as.number(Nt.Arg.lab{}, v, y, h0); \{Nt.Arg.ptr: h0 => as.number(Nt.Arg.ptr{}, v, y, h0); \{Nt.Arg.arr: h0 => as.number(Nt.Arg.arr{}, v, y, h0); \{}}}}}}}}}}}} : @t2: Nt.Arg -> @h2: Second(Nt.Arg.is_word(t2), y, Nt.Wd.number(v)) -> {Nt.Wd.as(t2, v) == Nt.Number.as(t2, y) : Maybe<&2, Nt.Arg.Of(t2)>}}(t1, hy), eb) : {Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Wd, _, d => Nt.Op.value(Nt.Op.prim{p}, a, d)) == Some{t4} : Maybe<&2, Nt.Wd>}
+    %Equal.sym(Maybe<&2, Nt.Number>, Nt.Prim.value(p, a, b), Some{z}, e) : {Nt.Number.some(_) == Some{t4} : Maybe<&2, Nt.Wd>}
     {==})
-
-# FACT: an operation with one operand does not read a second one
-def alone(+o: Nt.Op, +x: Nt.Wd, -y1: Nt.Wd, -y2: Nt.Wd, h: {Nt.Op.is_two(o) == False{} : Bool}) -> {Nt.Op.run(o, x, y1) == Nt.Op.run(o, x, y2) : Maybe<&2, Nt.Wd>}:
-  %{\{Nt.Arg.none: _ => {==}; \{Nt.Arg.any: h0 => K.ft({Nt.Wd.as(Nt.Arg.any{}, y1) == Nt.Wd.as(Nt.Arg.any{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.any{})>}, h0); \{Nt.Arg.nat: h0 => K.ft({Nt.Wd.as(Nt.Arg.nat{}, y1) == Nt.Wd.as(Nt.Arg.nat{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.nat{})>}, h0); \{Nt.Arg.u32: h0 => K.ft({Nt.Wd.as(Nt.Arg.u32{}, y1) == Nt.Wd.as(Nt.Arg.u32{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.u32{})>}, h0); \{Nt.Arg.word: h0 => K.ft({Nt.Wd.as(Nt.Arg.word{}, y1) == Nt.Wd.as(Nt.Arg.word{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.word{})>}, h0); \{Nt.Arg.number: h0 => K.ft({Nt.Wd.as(Nt.Arg.number{}, y1) == Nt.Wd.as(Nt.Arg.number{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.number{})>}, h0); \{Nt.Arg.adr: h0 => K.ft({Nt.Wd.as(Nt.Arg.adr{}, y1) == Nt.Wd.as(Nt.Arg.adr{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.adr{})>}, h0); \{Nt.Arg.num: h0 => K.ft({Nt.Wd.as(Nt.Arg.num{}, y1) == Nt.Wd.as(Nt.Arg.num{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.num{})>}, h0); \{Nt.Arg.lab: h0 => K.ft({Nt.Wd.as(Nt.Arg.lab{}, y1) == Nt.Wd.as(Nt.Arg.lab{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.lab{})>}, h0); \{Nt.Arg.ptr: h0 => K.ft({Nt.Wd.as(Nt.Arg.ptr{}, y1) == Nt.Wd.as(Nt.Arg.ptr{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.ptr{})>}, h0); \{Nt.Arg.arr: h0 => K.ft({Nt.Wd.as(Nt.Arg.arr{}, y1) == Nt.Wd.as(Nt.Arg.arr{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.arr{})>}, h0); \{}}}}}}}}}}}} : @t2: Nt.Arg -> @h2: {Nt.Arg.is_word(t2) == False{} : Bool} -> {Nt.Wd.as(t2, y1) == Nt.Wd.as(t2, y2) : Maybe<&2, Nt.Arg.Of(t2)>}}(Nt.Op.second(o), h) : {Nt.Op.run(o, x, y1) == Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.bind(&2, Nt.Arg.Of(Nt.Op.first(o)), Nt.Wd, Nt.Wd.as(Nt.Op.first(o), x), a => Maybe.bind(&2, Nt.Arg.Of(Nt.Op.second(o)), Nt.Wd, _, b => Nt.Op.value(o, a, b))), w => Nt.Wd.fit(w)) : Maybe<&2, Nt.Wd>}
-  {==}

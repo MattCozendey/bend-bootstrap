@@ -28,16 +28,18 @@ import ./sim_words.bend as Wo
 import ./sim_makes.bend as Mk
 import ./sim_take.bend as Tk
 import ./turn_spec.bend as Ts
+import ./rt_kit.bend as Srt_kit
 
 # The input
 # ---------
 
-def bytes.good(i: List<&2, Word(8n)>) -> Ss.T(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{})):
+def bytes.good(i: List<&2, Word(8n)>) -> K.Yes(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{})):
   match i:
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      K.and.i(Fl.Val.is_term(Fs.Bytes.val(rest)) && Re.Val.is_good(Fs.Bytes.val(rest), Re.Place.value{}), True{}, K.and.i(Fl.Val.is_term(Fs.Bytes.val(rest)), Re.Val.is_good(Fs.Bytes.val(rest), Re.Place.value{}), {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @i2: List<&2, Word(8n)> -> Ss.T(Fl.Val.is_term(Fs.Bytes.val(i2)))}(rest), bytes.good(rest)), {==})
+      -t1 = Re.Val.is_good(Fs.Bytes.val(rest), Re.Place.value{})
+      K.and.i(Fl.Val.is_term(Fs.Bytes.val(rest)) && t1, True{}, K.and.i(Fl.Val.is_term(Fs.Bytes.val(rest)), t1, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @i2: List<&2, Word(8n)> -> K.Yes(Fl.Val.is_term(Fs.Bytes.val(i2)))}(rest), bytes.good(rest)), {==})
 
 # What waits for it
 # -----------------
@@ -55,7 +57,7 @@ def Next.is_good(f: Maybe<&2, Fl.Val>) -> Bool:
     case None{}:
       True{}
     case Some{+k}:
-      Fl.Val.is_term(k) && Re.Val.is_good(k, Re.Place.value{})
+      Fl.Val.is_term(k) && Re.is_good.value(k)
 
 def Here.next(h: Ss.Here) -> Nt.Wd:
   match h:
@@ -69,8 +71,9 @@ def reg.next(h: Ss.Here, +ls: List<&2, Nt.Wd>) -> {Nt.State.exp(Ss.Here.state(h)
 
 # the run r of n steps does what Flow's first step does: both are stuck, or it is a call
 def Opens(+x: Ss.Fix, +f: Maybe<&2, Fl.Val>, +i: List<&2, Word(8n)>, +n: Nat, +r: Nt.Res) -> Data:
-  Gc.Alt(Gc.And({Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i)) == Fl.Step.stuck{} : Fl.Step}, Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})),
-    Hp.Ex(Ss.Call, c => Gc.And({Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i)) == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step}, Gc.And(Gc.Le(Rd.Call.words(c), 2n+Fs.State.words(Fs.Turn.start(f, i))), Mk.Makes(x, n, c, r)))))
+  -t1 = Fl.State.step(Ss.Fix.bs(x), Fs.Turn.start(f, i))
+  Gc.Alt(Gc.And({t1 == Fl.Step.stuck{} : Fl.Step}, Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.none(), s} : Nt.Res})),
+    Hp.Ex(Ss.Call, c => Gc.And({t1 == Ss.Call.step(Ss.Fix.bs(x), c) : Fl.Step}, Gc.And(Gc.Le(Rd.Call.words(c), 2n+Fs.State.words(Fs.Turn.start(f, i))), Mk.Makes(x, n, c, r)))))
 
 def opens.same(-x: Ss.Fix, -f: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, -n: Nat, -r: Nt.Res, -q: Nt.Res, e: {r == q : Nt.Res}, h: Opens(x, f, i, n, q)) -> Opens(x, f, i, n, r):
   %Equal.sym(Nt.Res, r, q, e) : Opens(x, f, i, n, _)
@@ -79,7 +82,7 @@ def opens.same(-x: Ss.Fix, -f: Maybe<&2, Fl.Val>, -i: List<&2, Word(8n)>, -n: Na
 # A later turn
 # ------------
 
-def called(k: Fl.Val, +x: Ss.Fix, +n: Nat, +i: List<&2, Word(8n)>, +term: Ss.T(Fl.Val.is_term(k)), +good: Ss.T(Re.Val.is_good(k, Re.Place.value{})), +r: Nt.Res, +s: Nt.State, a: Mk.Applied(k, x, n, False{}, Fs.Bytes.val(i), Nil{}, r, s)) -> Opens(x, Some{k}, i, n, r):
+def called(k: Fl.Val, +x: Ss.Fix, +n: Nat, +i: List<&2, Word(8n)>, +term: K.Yes(Fl.Val.is_term(k)), +good: K.Yes(Re.is_good.value(k)), +r: Nt.Res, +s: Nt.State, a: Mk.Applied(k, x, n, False{}, Fs.Bytes.val(i), Nil{}, r, s)) -> Opens(x, Some{k}, i, n, r):
   match k:
     case Fl.Val.lab{_}:
       Inl{({==}, (s, a))}
@@ -100,7 +103,7 @@ def called(k: Fl.Val, +x: Ss.Fix, +n: Nat, +i: List<&2, Word(8n)>, +term: Ss.T(F
     case Fl.Val.odd{_}:
       K.ff(Opens(x, Some{k}, i, n, r), term)
     case Fl.Val.fun{+f1, +vs1}:
-      Inr{(Ss.Call.block{f1, Fl.Way.fun{False{}}, Fl.Val.con{Fs.Bytes.val(i), vs1}, Nil{}}, ({==}, (Wo.fun(False{}, f1, vs1, Fs.Bytes.val(i), Nil{}, K.and.i(Re.Val.is_good(Fl.Val.con{Fs.Bytes.val(i), vs1}, Re.Place.held{}), True{}, K.and.i(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{}), Re.Val.is_good(vs1, Re.Place.held{}), bytes.good(i), good), {==})), a)))}
+      Inr{(Ss.Call.block{f1, Fl.Way.fun{False{}}, Fl.Val.con{Fs.Bytes.val(i), vs1}, Nil{}}, ({==}, (Wo.fun(False{}, f1, vs1, Fs.Bytes.val(i), Nil{}, K.and.i(Re.Val.is_good(Fl.Val.con{Fs.Bytes.val(i), vs1}, Re.Place.held{}), True{}, K.and.i(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{}), Re.is_good.held(vs1), bytes.good(i), good), {==})), a)))}
     case Fl.Val.exp{_, _}:
       Inl{({==}, (s, a))}
     case Fl.Val.nil{}:
@@ -108,14 +111,17 @@ def called(k: Fl.Val, +x: Ss.Fix, +n: Nat, +i: List<&2, Word(8n)>, +term: Ss.T(F
     case Fl.Val.con{_, _}:
       K.ff(Opens(x, Some{k}, i, n, r), term)
 
-def none(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +i: List<&2, Word(8n)>, +h: Ss.Here, +live: Ss.Here.tight(x, h), +hn: Ss.Here.holds(h, Gc.Tree.leaf{Nt.Wd.nil{}}, Here.next(h)), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(Fs.Bytes.val(i)), w), +hk: Ss.Here.holds(h, Re.Frames.tree(Nil{}), Ts.Turn.frame())) -> Opens(x, None{}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x))):
-  opens.same(x, None{}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Ts.Turn.first(), [w], Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, True{}, Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Ts.Turn.first(), Ts.Turn.next(), [w], h, Ss.Fix.fs(x), Nt.Wd.nil{}, (%Sv.leaf.word(h, Nt.Wd.nil{}, Here.next(h), hn) : {Nt.State.exp(Ss.Here.state(h), Rt.Reg(Nt.Reg.next()), [w]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [w])), {==}),
-    (+good = {K.and.i(Re.Val.is_good(Fl.Val.con{Fs.Bytes.val(i), Fl.Val.nil{}}, Re.Place.held{}), True{}, K.and.i(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{}), True{}, bytes.good(i), {==}), {==}) : Ss.T(Ss.Call.is_good(Ss.Call.block{Nt.Fn.rt{Fs.Prog.start()}, Fl.Way.run{}, Fl.Val.con{Fs.Bytes.val(i), Fl.Val.nil{}}, Nil{}}))}; Inr{(Ss.Call.block{Nt.Fn.rt{Fs.Prog.start()}, Fl.Way.run{}, Fl.Val.con{Fs.Bytes.val(i), Fl.Val.nil{}}, Nil{}}, ({==}, (Wo.run(Nt.Fn.rt{Fs.Prog.start()}, Fl.Val.con{Fs.Bytes.val(i), Fl.Val.nil{}}, Nil{}, good), Mk.jump(n, x, Ss.Call.block{Nt.Fn.rt{Fs.Prog.start()}, Fl.Way.run{}, Fl.Val.con{Fs.Bytes.val(i), Fl.Val.nil{}}, Nil{}}, [Rt.L(0n), Rt.W(Ts.Turn.frame())], [w], h, [w, Ts.Turn.frame()], Sc.exps.con(h, Rt.L(0n), [Rt.W(Ts.Turn.frame())], [w], w, [Ts.Turn.frame()], Se.exp.loc(h, 0n, [w], w, {==}), Sc.exps.one(h, Rt.W(Ts.Turn.frame()), [w], Ts.Turn.frame(), Se.exp.imm(h, Ts.Turn.frame(), [w]))), {==}, live, So.all.two(h, Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{}), w, Ts.Turn.frame(), holds, hk), good))))}))
-
 # LAW: the code of Rt.turn does what Flow's first step does
-def opens(f: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +i: List<&2, Word(8n)>, +h: Ss.Here, +live: Ss.Here.tight(x, h), +good: Ss.T(Next.is_good(f)), +hn: Ss.Here.holds(h, Next.tree(f), Here.next(h)), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(Fs.Bytes.val(i)), w), +hk: Ss.Here.holds(h, Re.Frames.tree(Nil{}), Ts.Turn.frame())) -> Opens(x, f, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x))):
+def opens(f: Maybe<&2, Fl.Val>, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +n: Nat, +i: List<&2, Word(8n)>, +h: Ss.Here, +live: Ss.Here.tight(x, h), +good: K.Yes(Next.is_good(f)), +hn: Ss.Here.holds(h, Next.tree(f), Here.next(h)), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(Fs.Bytes.val(i)), w), +hk: Ss.Here.holds(h, Re.Frames.tree(Nil{}), Ts.Turn.frame())) -> Opens(x, f, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x))):
   match f:
     case None{}:
-      none(x, fine, n, i, h, live, hn, w, holds, hk)
+      +t3: Fl.Val = Fl.Val.con{Fs.Bytes.val(i), Fl.Val.nil{}}
+      +t2 = Ts.Turn.frame()
+      +t1: Ss.Call = Ss.Call.block{Nt.Fn.rt{Fs.Prog.start()}, Fl.Way.run{}, t3, Nil{}}
+      opens.same(x, None{}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w], Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Ts.Turn.first(), [w], Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, True{}, Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Ts.Turn.first(), Ts.Turn.next(), [w], h, Ss.Fix.fs(x), Nt.Wd.nil{}, (%Sv.leaf.word(h, Nt.Wd.nil{}, Here.next(h), hn) : {Nt.State.exp(Ss.Here.state(h), Rt.Reg(Nt.Reg.next()), [w]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [w])), {==}), (+good = {K.and.i(Re.Val.is_good(t3, Re.Place.held{}), True{}, K.and.i(Re.Val.is_good(Fs.Bytes.val(i), Re.Place.value{}), True{}, bytes.good(i), {==}), {==}) : K.Yes(Ss.Call.is_good(t1))}; Inr{(t1, ({==}, (Wo.run(Nt.Fn.rt{Fs.Prog.start()}, t3, Nil{}, good), Mk.jump(n, x, t1, [Rt.L(0n), Rt.W(t2)], [w], h, [w, t2], Srt_kit.exps.con(h, Rt.L(0n), [Rt.W(t2)], [w], w, [t2], Srt_kit.exp.loc(h, 0n, [w], w, {==}), Sc.exps.one(h, Rt.W(t2), [w], t2, Se.exp.imm(h, t2, [w]))), {==}, live, Srt_kit.all.two(h, Re.Tree.of(Fs.Bytes.val(i)), Re.Frames.tree(Nil{}), w, t2, holds, hk), good))))}))
     case Some{+k}:
-      Tk.word(h, Fs.Bytes.val(i), w2 => Opens(x, Some{k}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w2], Ss.Here.state(h), Ss.Fix.fs(x))), w, holds, +l => +hl => {\{Tuple: +j => +en => opens.same(x, Some{k}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [Sv.Val.word(Fs.Bytes.val(i), l)], Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, Ts.Turn.next(), [Sv.Val.word(Fs.Bytes.val(i), l)], Ss.Here.state(h), Ss.Fix.fs(x)), St.run.one(n, False{}, Nt.Test.nil{}, Rt.Reg(Nt.Reg.next()), Ts.Turn.first(), Ts.Turn.next(), [Sv.Val.word(Fs.Bytes.val(i), l)], h, Ss.Fix.fs(x), Sv.Val.word(k, j), (%en : {Nt.State.exp(Ss.Here.state(h), Rt.Reg(Nt.Reg.next()), [Sv.Val.word(Fs.Bytes.val(i), l)]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [Sv.Val.word(Fs.Bytes.val(i), l)])), Sv.test.nil(k, j, Nt.Wd.none{}, K.and.l(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good))), called(k, x, n, i, K.and.l(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good), K.and.r(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good), Nt.Ins.run(n, Ts.Turn.next(), [Sv.Val.word(Fs.Bytes.val(i), l)], Ss.Here.state(h), Ss.Fix.fs(x)), Ss.Here.state(h), Mk.app(k, x, fine, n, False{}, Nil{}, Rt.Reg(Nt.Reg.next()), Rt.L(0n), Rt.W(Ts.Turn.frame()), [Sv.Val.word(Fs.Bytes.val(i), l)], h, live, j, l, Fs.Bytes.val(i), (%en : {Nt.State.exp(Ss.Here.state(h), Rt.Reg(Nt.Reg.next()), [Sv.Val.word(Fs.Bytes.val(i), l)]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [Sv.Val.word(Fs.Bytes.val(i), l)])), (%en : Ss.Here.holds(h, Re.Tree.of(k), _); hn), K.and.r(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good), Se.exp.loc(h, 0n, [Sv.Val.word(Fs.Bytes.val(i), l)], Sv.Val.word(Fs.Bytes.val(i), l), {==}), hl, bytes.good(i), {==}, Ts.Turn.frame(), Se.exp.imm(h, Ts.Turn.frame(), [Sv.Val.word(Fs.Bytes.val(i), l)]), hk, K.and.l(Fl.Val.is_term(k), Re.Val.is_good(k, Re.Place.value{}), good)))); \{}} : @e2: Hp.Ex(Sv.Ad, j2 => {Here.next(h) == Sv.Val.word(k, j2) : Nt.Wd}) -> Opens(x, Some{k}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [Sv.Val.word(Fs.Bytes.val(i), l)], Ss.Here.state(h), Ss.Fix.fs(x)))}(Sv.tree.word(Re.Tree.of(k), h, Here.next(h), Sp.tree.value(k), hn)))
+      +t10 = K.and.r(Fl.Val.is_term(k), Re.is_good.value(k), good)
+      +t7 = Rt.Reg(Nt.Reg.next())
+      +t6 = Ss.Here.state(h)
+      +t5 = K.and.l(Fl.Val.is_term(k), Re.is_good.value(k), good)
+      Tk.word(h, Fs.Bytes.val(i), w2 => Opens(x, Some{k}, i, n, Nt.Ins.run(n, Ts.Turn.code(), [w2], t6, Ss.Fix.fs(x))), w, holds, +l => hl => (+t4 = Sv.Val.word(Fs.Bytes.val(i), l); +t9 = Nt.Ins.run(n, Ts.Turn.next(), [t4], t6, Ss.Fix.fs(x)); -t8 = Nt.Ins.run(n, Ts.Turn.code(), [t4], t6, Ss.Fix.fs(x)); {\{Tuple: +j => en_c => (+en = {en_c : {Here.next(h) == Sv.Tree.word(Re.Val.tree(k, False{}), j) : Nt.Wd}}; opens.same(x, Some{k}, i, n, t8, t9, St.run.one(n, False{}, Nt.Test.nil{}, t7, Ts.Turn.first(), Ts.Turn.next(), [t4], h, Ss.Fix.fs(x), Sv.Val.word(k, j), (%en : {Nt.State.exp(t6, t7, [t4]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [t4])), Sv.test.nil(k, j, Nt.Wd.none{}, t5)), called(k, x, n, i, t5, t10, t9, t6, Mk.app(k, x, fine, n, False{}, Nil{}, t7, Rt.L(0n), Rt.W(Ts.Turn.frame()), [t4], h, live, j, l, Fs.Bytes.val(i), (%en : {Nt.State.exp(t6, t7, [t4]) == Some{_} : Maybe<&2, Nt.Wd>}; reg.next(h, [t4])), (%en : Ss.Here.holds(h, Re.Tree.of(k), _); hn), t10, Srt_kit.exp.loc(h, 0n, [t4], t4, {==}), hl, bytes.good(i), {==}, Ts.Turn.frame(), Se.exp.imm(h, Ts.Turn.frame(), [t4]), hk, t5)))); \{}} : @e2: Hp.Ex(Sv.Ad, j2 => {Here.next(h) == Sv.Val.word(k, j2) : Nt.Wd}) -> Opens(x, Some{k}, i, n, t8)}(Sv.tree.word(Re.Tree.of(k), h, Here.next(h), Sp.tree.value(k), hn))))

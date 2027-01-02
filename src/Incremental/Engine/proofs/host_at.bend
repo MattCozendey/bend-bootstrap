@@ -11,6 +11,7 @@ import ../../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../../Shared/proofs/kit.bend as K
 import ../spec.bend as Sp
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/lin.bend as L
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -50,18 +51,11 @@ def at.patches(qs: Patches(), +ps: Pieces(), +k: U32, +i: U32) -> {Sp.Host.at(Sp
       {==}
     case Con{+q, +rest}:
       +ms = Lk.Patch.pieces(q)
-      Equal.trans(Bs(), Sp.Host.at(Sp.Host.patches(rest, Sp.Host.pieces(ms, ps)), k, i), New(rest, k, i, Sp.Host.at(Sp.Host.pieces(ms, ps), k, i)), New(rest, k, i, Put(ms, k, i, Sp.Host.at(ps, k, i))),
-        at.patches(rest, Sp.Host.pieces(ms, ps), k, i), Equal.cong(Bs(), Bs(), d => New(rest, k, i, d), Sp.Host.at(Sp.Host.pieces(ms, ps), k, i), Put(ms, k, i, Sp.Host.at(ps, k, i)), at.pieces(ms, ps, k, i)))
-
-def When(b: Bool, p: Data) -> Data:
-  match b:
-    case True{}:
-      p
-    case False{}:
-      Unit
+      %at.pieces(ms, ps, k, i) : {Sp.Host.at(Sp.Host.patches(rest, Sp.Host.pieces(ms, ps)), k, i) == New(rest, k, i, _) : Bs()}
+      at.patches(rest, Sp.Host.pieces(ms, ps), k, i)
 
 # a piece with the bytes bs, when b; all such pieces give w
-def one(b: Bool, -k: U32, -i: U32, +bs: Bs(), +d: Bs(), +w: Bs(), h: When(b, {bs == w : Bs()})) -> {Sp.Host.at.if(b, Lk.Piece{k, i, bs}, u => d) == Bool.pick(Bs(), b, w, d) : Bs()}:
+def one(b: Bool, -k: U32, -i: U32, +bs: Bs(), +d: Bs(), +w: Bs(), h: L.When(b, {bs == w : Bs()})) -> {Sp.Host.at.if(b, Lk.Piece{k, i, bs}, u => d) == Bool.pick(Bs(), b, w, d) : Bs()}:
   match b:
     case True{}:
       h
@@ -119,7 +113,7 @@ def Sends(qs: Patches(), +j: U32) -> Bool:
 def Patch.only(p: Lk.Patch, +q: Lk.Part, +n: Lk.Naming) -> Data:
   match p:
     case Lk.Patch.part{Lk.Part{+i, x, ss}, m}:
-      When(U32.is_eq(Index(q), i), K.P2({Lk.Part{i, x, ss} == q : Lk.Part}, {m == n : Lk.Naming}))
+      L.When(U32.is_eq(Index(q), i), K.P2({Lk.Part{i, x, ss} == q : Lk.Part}, {m == n : Lk.Naming}))
     case _:
       Unit
 
@@ -130,7 +124,7 @@ def Only(qs: Patches(), +q: Lk.Part, +n: Lk.Naming) -> Data:
     case Con{p, rest}:
       K.P2(Patch.only(p, q, n), Only(rest, q, n))
 
-def when.bytes(b: Bool, +r: Row, +p: Lk.Part, +m: Lk.Naming, +q: Lk.Part, +n: Lk.Naming, h: When(b, K.P2({p == q : Lk.Part}, {m == n : Lk.Naming}))) -> When(b, {Row.bytes(r, p, m) == Row.bytes(r, q, n) : Bs()}):
+def when.bytes(b: Bool, +r: Row, +p: Lk.Part, +m: Lk.Naming, +q: Lk.Part, +n: Lk.Naming, h: L.When(b, K.P2({p == q : Lk.Part}, {m == n : Lk.Naming}))) -> L.When(b, {Row.bytes(r, p, m) == Row.bytes(r, q, n) : Bs()}):
   match b:
     case True{}:
       (e, f) = h
@@ -205,14 +199,15 @@ def part.same(qs: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, o: Only(qs, q,
       part.same(rest, r, q, n, b)
 
 # FACT: a part that is sent is there
-def part.sent(qs: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, +d: Bs(), o: Only(qs, q, n), h: {Sends(qs, Index(q)) == True{} : Bool}) -> {New(qs, Row.kind(r), Index(q), d) == Row.bytes(r, q, n) : Bs()}:
+def part.sent(qs: Patches(), +r: Row, +q: Lk.Part, +n: Lk.Naming, +d: Bs(), o: Only(qs, q, n), h: K.Yes(Sends(qs, Index(q)))) -> {New(qs, Row.kind(r), Index(q), d) == Row.bytes(r, q, n) : Bs()}:
   match qs:
     case Nil{}:
       K.ff({d == Row.bytes(r, q, n) : Bs()}, h)
     case Con{+p, +rest}:
       (a, +b) = o
-      %Equal.sym(Bs(), Put(Lk.Patch.pieces(p), Row.kind(r), Index(q), d), Bool.pick(Bs(), Patch.sends(p, Index(q)), Row.bytes(r, q, n), d), put.part(p, r, q, n, d, a)) : {New(rest, Row.kind(r), Index(q), _) == Row.bytes(r, q, n) : Bs()}
-      By.bool(Patch.sends(p, Index(q)), b2 => @h2: {Bool.or(b2, Sends(rest, Index(q))) == True{} : Bool} -> {New(rest, Row.kind(r), Index(q), Bool.pick(Bs(), b2, Row.bytes(r, q, n), d)) == Row.bytes(r, q, n) : Bs()}, h2 => part.same(rest, r, q, n, b), h2 => part.sent(rest, r, q, n, d, b, h2))(h)
+      -t1 = Row.bytes(r, q, n)
+      %Equal.sym(Bs(), Put(Lk.Patch.pieces(p), Row.kind(r), Index(q), d), Bool.pick(Bs(), Patch.sends(p, Index(q)), t1, d), put.part(p, r, q, n, d, a)) : {New(rest, Row.kind(r), Index(q), _) == t1 : Bs()}
+      By.bool(Patch.sends(p, Index(q)), b2 => @h2: K.Yes(Bool.or(b2, Sends(rest, Index(q)))) -> {New(rest, Row.kind(r), Index(q), Bool.pick(Bs(), b2, t1, d)) == t1 : Bs()}, h2 => part.same(rest, r, q, n, b), h2 => part.sent(rest, r, q, n, d, b, h2))(h)
 
 # Functions
 # ---------
@@ -236,7 +231,7 @@ def Makes(qs: Patches(), +x: U32) -> Bool:
 def Patch.gives(p: Lk.Patch, +x: U32, +w: Bs()) -> Data:
   match p:
     case Lk.Patch.fn{i, b, t}:
-      When(U32.is_eq(x, i), {Ob.Body.bytes(b, t, Nil{}) == w : Bs()})
+      L.When(U32.is_eq(x, i), {Ob.Body.bytes(b, t, Nil{}) == w : Bs()})
     case _:
       Unit
 
@@ -276,14 +271,14 @@ def fn.same(qs: Patches(), +x: U32, +w: Bs(), o: Gives(qs, x, w)) -> {New(qs, 70
       fn.same(rest, x, w, b)
 
 # FACT: a function that is sent is there
-def fn.sent(qs: Patches(), +x: U32, +w: Bs(), +d: Bs(), o: Gives(qs, x, w), h: {Makes(qs, x) == True{} : Bool}) -> {New(qs, 70, x, d) == w : Bs()}:
+def fn.sent(qs: Patches(), +x: U32, +w: Bs(), +d: Bs(), o: Gives(qs, x, w), h: K.Yes(Makes(qs, x))) -> {New(qs, 70, x, d) == w : Bs()}:
   match qs:
     case Nil{}:
       K.ff({d == w : Bs()}, h)
     case Con{+p, +rest}:
       (a, +b) = o
       %Equal.sym(Bs(), Put(Lk.Patch.pieces(p), 70, x, d), Bool.pick(Bs(), Patch.makes(p, x), w, d), put.fn(p, x, w, d, a)) : {New(rest, 70, x, _) == w : Bs()}
-      By.bool(Patch.makes(p, x), b2 => @h2: {Bool.or(b2, Makes(rest, x)) == True{} : Bool} -> {New(rest, 70, x, Bool.pick(Bs(), b2, w, d)) == w : Bs()}, h2 => fn.same(rest, x, w, b), h2 => fn.sent(rest, x, w, d, b, h2))(h)
+      By.bool(Patch.makes(p, x), b2 => @h2: K.Yes(Bool.or(b2, Makes(rest, x))) -> {New(rest, 70, x, Bool.pick(Bs(), b2, w, d)) == w : Bs()}, h2 => fn.same(rest, x, w, b), h2 => fn.sent(rest, x, w, d, b, h2))(h)
 
 # Heads
 # -----
@@ -303,7 +298,7 @@ def Low(qs: Patches()) -> Data:
     case Nil{}:
       Unit
     case Con{p, rest}:
-      K.P2({Patch.is_low(p) == True{} : Bool}, Low(rest))
+      K.P2(K.Yes(Patch.is_low(p)), Low(rest))
 
 type Head is Data:
   Head.start{}
@@ -322,7 +317,7 @@ def Head.kind(h: Head) -> U32:
     case Head.names{}:
       72
 
-def low.put(p: Lk.Patch, h: Head, +d: Bs(), l: {Patch.is_low(p) == True{} : Bool}) -> {Put(Lk.Patch.pieces(p), Head.kind(h), 0, d) == d : Bs()}:
+def low.put(p: Lk.Patch, h: Head, +d: Bs(), l: K.Yes(Patch.is_low(p))) -> {Put(Lk.Patch.pieces(p), Head.kind(h), 0, d) == d : Bs()}:
   match p h:
     case Lk.Patch.part{Lk.Part{_, _, _}, _} Head.start{}:
       {==}
@@ -369,7 +364,7 @@ def Count.kind(fns: Bool) -> U32:
     case False{}:
       80
 
-def low.count(p: Lk.Patch, fns: Bool, +ps: Pieces(), l: {Patch.is_low(p) == True{} : Bool}) -> {Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(fns)) == Sp.Host.count(ps, Count.kind(fns)) : U32}:
+def low.count(p: Lk.Patch, fns: Bool, +ps: Pieces(), l: K.Yes(Patch.is_low(p))) -> {Sp.Host.count(Sp.Host.pieces(Lk.Patch.pieces(p), ps), Count.kind(fns)) == Sp.Host.count(ps, Count.kind(fns)) : U32}:
   match p fns:
     case Lk.Patch.part{Lk.Part{_, _, _}, _} True{}:
       {==}

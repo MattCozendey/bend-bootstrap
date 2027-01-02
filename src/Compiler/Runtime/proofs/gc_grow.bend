@@ -19,6 +19,7 @@ import ./gc_major.bend as Mj
 import ./gc_steps.bend as St
 import ./gc_collect.bend as Cl
 import ./gc_tidy.bend as Ti
+import ./terms.bend as Te
 
 # The invariant with a larger memory
 # ----------------------------------
@@ -43,7 +44,7 @@ def live.engine(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, 
   ((_, (_, (_, (le, most)))), _) = live
   En.engine.of(g, (le, Ft.upto.le(Hp.Eng.max(g), Sp.Pages.most(), most)))
 
-def live.pages(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, lq, max, r, g, new, old)) -> {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}:
+def live.pages(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, live: Hp.Live(y, lq, max, r, g, new, old)) -> {Sp.Regs.end(r) == Hp.mul.words(g) : Nat}:
   ((_, (_, (pg, _))), _) = live
   pg
 
@@ -56,39 +57,40 @@ def live.max(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +r: Sp.Regs, +g: Hp.Eng, +ne
   e
 
 def roomy.of(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +max: Nat, +e: Nat, grants: Sp.Lim.grants(y, lq, Hp.Eng.max(g), Hp.Eng.oks(g)), em: {Hp.Eng.max(g) == max : Nat},
-  room: Sp.Alt({Hp.Lim.is_none(lq) == True{} : Bool}, Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(max, Nt.Page.words())))) -> Re.Roomy(y, lq, g, e):
+  room: Sp.Alt(K.Yes(Hp.Lim.is_none(lq)), Sp.Le(Nat.add(Te.mul.words(y), e), Nat.mul(max, Nt.Page.words())))) -> Re.Roomy(y, lq, g, e):
   match lq grants em room:
     case Sp.Lim.none{} _ _ _:
       Unit{}
     case Sp.Lim.most{_, _} _ _ Inl{no}:
       K.ff(Re.Roomy(y, lq, g, e), no)
     case Sp.Lim.most{_, _} Tuple{nil, _} em0 Inr{le}:
-      Inr{(nil, (%Equal.sym(Nat, Hp.Eng.max(g), max, em0) : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(_, Nt.Page.words())); le : Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(Hp.Eng.max(g), Nt.Page.words()))))}
+      Inr{(nil, (%Equal.sym(Nat, Hp.Eng.max(g), max, em0) : Sp.Le(Nat.add(Te.mul.words(y), e), Nat.mul(_, Nt.Page.words())); le : Sp.Le(Nat.add(Te.mul.words(y), e), Hp.mul.words2(g))))}
 
 # only a run whose memory is not known can end for want of it
-def reached(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat, +ok: Bool, pg: {end == Nat.mul(Hp.Eng.pages(h), Nt.Page.words()) : Nat}, gr: En.Grown(g, h), room: Re.Roomy(y, lq, g, e),
-  a: En.Reached(y, e, end, ok, g, h)) -> Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool})):
+def reached(+y: Rt.Layout, lq: Sp.Lim, +g: Hp.Eng, +h: Hp.Eng, +e: Nat, +end: Nat, +ok: Bool, pg: {end == Hp.mul.words(h) : Nat}, gr: En.Grown(g, h), room: Re.Roomy(y, lq, g, e),
+  a: En.Reached(y, e, end, ok, g, h)) -> Sp.Alt(Sp.And(K.Yes(ok), Sp.Le(e, end)), Sp.And(K.No(ok), K.Yes(Hp.Lim.is_none(lq)))):
   match lq room a:
     case _ _ Inl{_}:
       a
     case Sp.Lim.none{} _ Inr{Tuple{b, _}}:
       Inr{(b, {==})}
     case Sp.Lim.most{_, _} Inl{there} Inr{Tuple{_, Tuple{lt, _}}}:
-      Se.no.both(Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {False{} == True{} : Bool})), end, e, lt, K.le.trans(e, Nat.mul(Hp.Eng.pages(g), Nt.Page.words()), end, there, Re.grown.end(g, h, end, pg, gr)))
+      Se.no.both(Sp.Alt(Sp.And(K.Yes(ok), Sp.Le(e, end)), Sp.And(K.No(ok), K.Yes(False{}))), end, e, lt, K.le.trans(e, Hp.mul.words(g), end, there, Re.grown.end(g, h, end, pg, gr)))
     case Sp.Lim.most{_, _} Inr{Tuple{nil, rm}} Inr{Tuple{_, Tuple{lt, why}}}:
-      Re.stop.no(Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {False{} == True{} : Bool})), y, g, h, e, end, pg, lt, nil, rm, why)
+      Re.stop.no(Sp.Alt(Sp.And(K.Yes(ok), Sp.Le(e, end)), Sp.And(K.No(ok), K.Yes(False{}))), y, g, h, e, end, pg, lt, nil, rm, why)
 
 def grows.of(+y: Rt.Layout, +lq: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, lq, max, r, g, new, old), +e: Nat, +fs: List<&2, Nt.Fun>, +room: Re.Roomy(y, lq, g, e),
   s: En.Ensured(y, 2n+max, e, m, r, g, fs)) ->
-  &h: Hp.Eng -> &ok: Bool -> &end: Nat -> Sp.And(Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old), Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Hp.Lim.is_none(lq) == True{} : Bool}))) &
+  &h: Hp.Eng -> &ok: Bool -> &end: Nat -> Sp.And(Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old), Sp.Alt(Sp.And(K.Yes(ok), Sp.Le(e, end)), Sp.And(K.No(ok), K.Yes(Hp.Lim.is_none(lq))))) &
     (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs),
-      Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)})):
+      Hp.ret.num(ok, m, r, end, h))):
   (+h, (+end, (+ok, (+run, (+pg, (+gr, (+up, alt))))))) = s
-  (h, (ok, (end, (({\{Tuple: \{Tuple: _ => \{Tuple: fit => \{Tuple: _ => \{Tuple: le => most => \{Tuple: \{Tuple: gs => bs => em => (({==}, (fit.ended(y, r, new, old, end, up, fit), (Equal.trans(Nat, Sp.Regs.end(Hp.Regs.ended(r, end)), end, Nat.mul(Hp.Eng.pages(h), Nt.Page.words()), En.ended.end(r, end), pg), {\{Tuple: e2 => \{Tuple: _ => \{Tuple: le2 => _ => (le2, (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), e2) : Sp.Upto(_, Sp.Pages.most()); most : Sp.Upto(Hp.Eng.max(h), Sp.Pages.most()))); \{}}; \{}}; \{}} : @gr2: En.Grown(g, h) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Upto(Hp.Eng.max(h), Sp.Pages.most()))}(gr)))), ((Cl.grants.later(y, lq, g, h, gr, gs), bounds.ended(y, lq, r, end, up, bs)), Equal.trans(Nat, Hp.Eng.max(h), Hp.Eng.max(g), max, Re.max.later(g, h, gr), em))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @+live2: Hp.Live(y, lq, max, r, g, new, old) -> Hp.Live(y, lq, max, Hp.Regs.ended(r, end), h, new, old)}(live), reached(y, lq, g, h, e, end, ok, pg, gr, room, alt)),
-    +p => {\{Inl: +w1675 => Inl{w1675}; \{Inr: \{Tuple: x => lt => Inr{(x, K.lt.le.lt(1n+p, 2n+max, 1n+Sp.Steps(max), lt, L.le([max, Nat.mul(max, Nt.Page.words()), Nat.double(Nat.mul(max, Nt.Page.words())), Nat.double(Nat.double(Nat.mul(max, Nt.Page.words())))], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.C{64n}, L.V{3n}}}, (Rm.le.times(max, Nt.Page.words(), {==}), (Ti.double.le(Nat.mul(max, Nt.Page.words())), (Ti.double.le(Nat.double(Nat.mul(max, Nt.Page.words()))), {==}))))))}; \{}}; \{}}} : @h2: St.Later(1n+p, 2n+max, En.Ensure(1n+p, e, m, r, g, fs), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)}) -> Sp.Runs(p, max, En.Ensure(1n+p, e, m, r, g, fs), Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h)})}(St.later(1n+p, 2n+max, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs, Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, Hp.Regs.ended(r, end), h), run))))))
+  +t1 = Hp.Regs.ended(r, end)
+  (h, (ok, (end, (({\{Tuple: \{Tuple: _ => \{Tuple: fit => \{Tuple: _ => \{Tuple: le => most => \{Tuple: \{Tuple: gs => bs => em => (({==}, (fit.ended(y, r, new, old, end, up, fit), (Equal.trans(Nat, Sp.Regs.end(t1), end, Hp.mul.words(h), En.ended.end(r, end), pg), {\{Tuple: e2 => \{Tuple: _ => \{Tuple: le2 => _ => (le2, (%Equal.sym(Nat, Hp.Eng.max(h), Hp.Eng.max(g), e2) : Sp.Upto(_, Sp.Pages.most()); most : Sp.Upto(Hp.Eng.max(h), Sp.Pages.most()))); \{}}; \{}}; \{}} : @gr2: En.Grown(g, h) -> Sp.And(Sp.Le(Hp.Eng.pages(h), Hp.Eng.max(h)), Sp.Upto(Hp.Eng.max(h), Sp.Pages.most()))}(gr)))), ((Cl.grants.later(y, lq, g, h, gr, gs), bounds.ended(y, lq, r, end, up, bs)), (%em : {Hp.Eng.max(h) == _ : Nat}; Re.max.later(g, h, gr)))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @+live2: Hp.Live(y, lq, max, r, g, new, old) -> Hp.Live(y, lq, max, t1, h, new, old)}(live), reached(y, lq, g, h, e, end, ok, pg, gr, room, alt)),
+    +p => {\{Inl: w1675 => Inl{w1675}; \{Inr: \{Tuple: x => lt => Inr{(x, K.lt.le.lt(1n+p, 2n+max, 1n+Sp.Steps(max), lt, L.le([max, Nat.mul(max, Nt.Page.words()), Nat.double(Nat.mul(max, Nt.Page.words())), Nat.double(Nat.double(Nat.mul(max, Nt.Page.words())))], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.P{L.C{64n}, L.V{3n}}}, (Rm.le.times(max, Nt.Page.words(), {==}), (Ti.double.le(Nat.mul(max, Nt.Page.words())), (Ti.double.le(Nat.double(Nat.mul(max, Nt.Page.words()))), {==}))))))}; \{}}; \{}}} : @h2: St.Later(1n+p, 2n+max, En.Ensure(1n+p, e, m, r, g, fs), Hp.ret.num(ok, m, r, end, h)) -> Sp.Runs(p, max, En.Ensure(1n+p, e, m, r, g, fs), Hp.ret.num(ok, m, r, end, h))}(St.later(1n+p, 2n+max, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], Hp.State.of(m, r, g), fs, Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), Hp.State.of(m, t1, h), run))))))
 
-def ensured(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, g: Hp.Eng, +max: Nat, +em: {Hp.Eng.max(g) == max : Nat}, +ok: En.Engine(g),
-  +pg: {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}) -> En.Ensured(y, 2n+max, e, m, r, g, fs):
+def ensured(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.in.of(y, fs), +e: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, g: Hp.Eng, +max: Nat, +em: {Hp.Eng.max(g) == max : Nat}, +ok: En.Engine(g),
+  +pg: {Sp.Regs.end(r) == Hp.mul.words(g) : Nat}) -> En.Ensured(y, 2n+max, e, m, r, g, fs):
   match g em ok:
     case Hp.Eng{+pages, +top, +oks} +em0 Tuple{le, most}:
       %em0 : En.Ensured(y, 2n+_, e, m, r, g, fs)

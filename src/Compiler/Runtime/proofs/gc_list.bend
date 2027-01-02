@@ -23,7 +23,8 @@ def Tree.app(xs: Sp.Tree, ys: Sp.Tree) -> Sp.Tree:
 def count.app(xs: Sp.Tree, +ys: Sp.Tree) -> {Sp.Tree.count(Tree.app(xs, ys)) == Nat.add(Sp.Tree.count(xs), Sp.Tree.count(ys)) : Nat}:
   match xs:
     case Sp.Tree.con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, Sp.Tree.count(Tree.app(rest, ys)), Nat.add(Sp.Tree.count(rest), Sp.Tree.count(ys)), count.app(rest, ys))
+      %count.app(rest, ys) : {1n+Sp.Tree.count(Tree.app(rest, ys)) == 1n+_ : Nat}
+      {==}
     case Sp.Tree.nil{}:
       {==}
     case Sp.Tree.leaf{_}:
@@ -36,7 +37,7 @@ def holds.app(xs: Sp.Tree, +ys: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.
   Sp.Holds.list(Tree.app(xs, ys), m, new, old, a):
   match xs h:
     case Sp.Tree.con{_, +rest} Tuple{w, t}:
-      (w, holds.app(rest, ys, m, new, old, 1n+a, b, Equal.trans(Nat, Nat.add(Sp.Tree.count(rest), 1n+a), 1n+Nat.add(Sp.Tree.count(rest), a), b, K.add.succ(Sp.Tree.count(rest), a), e), t, g))
+      (w, holds.app(rest, ys, m, new, old, 1n+a, b, (%e : {Nat.add(Sp.Tree.count(rest), 1n+a) == _ : Nat}; K.add.succ(Sp.Tree.count(rest), a)), t, g))
     case Sp.Tree.nil{} _:
       %Equal.sym(Nat, a, b, e) : Sp.Holds.list(ys, m, new, old, _)
       g
@@ -50,7 +51,8 @@ def len.words(k: Nat, +m: List<&2, Nt.Wd>, +a: Nat) -> {List.length(&2, Nt.Wd, H
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Wd, Hp.Mem.words(p, m, 1n+a)), p, len.words(p, m, 1n+a))
+      %len.words(p, m, 1n+a) : {1n+List.length(&2, Nt.Wd, Hp.Mem.words(p, m, 1n+a)) == 1n+_ : Nat}
+      {==}
 
 # words that were copied to a place
 def words.put(+k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +n: List<&2, Nt.Wd>, +b: Nat) -> {Hp.Mem.words(k, Nt.Mem.put(Hp.Mem.words(k, m, a), n, b), b) == Hp.Mem.words(k, m, a) : List<&2, Nt.Wd>}:
@@ -60,6 +62,6 @@ def words.put(+k: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +n: List<&2, Nt.Wd>, +b: Na
 
 # a list whose words are now at b in n
 def list.put(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +n: List<&2, Nt.Wd>, +new2: List<&2, Sp.Spot>, +old2: List<&2, Sp.Spot>, +b: Nat, keeps: Hp.Keeps(m, new, old, n, new2, old2),
-  same: {Hp.Mem.words(Sp.Tree.count(xs), n, b) == Hp.Mem.words(Sp.Tree.count(xs), m, a) : List<&2, Nt.Wd>}, h: Sp.Holds.list(xs, m, new, old, a)) -> Sp.Holds.list(xs, n, new2, old2, b):
-  Hp.holds.words(xs, n, new2, old2, b, (%Equal.sym(List<&2, Nt.Wd>, Hp.Mem.words(Sp.Tree.count(xs), n, b), Hp.Mem.words(Sp.Tree.count(xs), m, a), same) : Sp.Holds.all(xs, n, new2, old2, _);
-    Hp.keep.all(xs, m, new, old, n, new2, old2, keeps, Hp.Mem.words(Sp.Tree.count(xs), m, a), Hp.words.hold(xs, m, new, old, a, h)) : Sp.Holds.all(xs, n, new2, old2, Hp.Mem.words(Sp.Tree.count(xs), n, b))))
+  same: {Hp.words.count(xs, n, b) == Hp.words.count(xs, m, a) : List<&2, Nt.Wd>}, h: Sp.Holds.list(xs, m, new, old, a)) -> Sp.Holds.list(xs, n, new2, old2, b):
+  Hp.holds.words(xs, n, new2, old2, b, (%Equal.sym(List<&2, Nt.Wd>, Hp.words.count(xs, n, b), Hp.words.count(xs, m, a), same) : Sp.Holds.all(xs, n, new2, old2, _);
+    Hp.keep.all(xs, m, new, old, n, new2, old2, keeps, Hp.words.count(xs, m, a), Hp.words.hold(xs, m, new, old, a, h)) : Sp.Holds.all(xs, n, new2, old2, Hp.words.count(xs, n, b))))

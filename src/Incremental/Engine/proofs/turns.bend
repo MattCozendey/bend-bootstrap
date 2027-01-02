@@ -16,6 +16,7 @@ import ../../../Compiler/Wasm/Link/proofs/num_edit.bend as E
 import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as En
 import ../spec.bend as Sp
+import ../../../Shared/shared.bend as Sd
 
 def Users() -> Data:
   Nm.Trie<List<&2, List<&2, Word(8n)>>>
@@ -57,6 +58,14 @@ def Turns.linked(ts: Turns()) -> Lk.Linked:
     case Con{+t, rest}:
       Lk.Step.linked(Lk.Linked.step(Turns.linked(rest), Turn.runtime(t), Turn.edits(t)))
 
+def edited.linked(ts: Turns(), +t: Turn) -> Lk.Linked:
+  Lk.Linked.edited(Turns.linked(ts), Turn.runtime(t), Turn.edits(t))
+
+
+def step.linked(ts: Turns(), +t: Turn) -> Lk.Step:
+  Lk.Linked.step(Turns.linked(ts), Turn.runtime(t), Turn.edits(t))
+
+
 # its homes with their objects, in their order
 def Turns.homes(ts: Turns()) -> G.Reg():
   match ts:
@@ -67,7 +76,7 @@ def Turns.homes(ts: Turns()) -> G.Reg():
 
 # the turn t after the turns ts
 def Turn.step(+t: Turn, ts: Turns()) -> Lk.Step:
-  Lk.Linked.step(Turns.linked(ts), Turn.runtime(t), Turn.edits(t))
+  step.linked(ts, t)
 
 # what the host gets
 def Turn.patches(+t: Turn, ts: Turns()) -> List<&2, Lk.Patch>:
@@ -91,7 +100,7 @@ def Uses(hs: List<&2, Nt.Home>, +k: List<&2, Word(8n)>, +us: Users()) -> Data:
     case Nil{}:
       Unit
     case Con{i, rest}:
-      K.P2({En.Names.has(En.Home.users(i, us), k) == True{} : Bool}, Uses(rest, k, us))
+      K.P2(K.Yes(Sd.Names.has(En.Home.users(i, us), k)), Uses(rest, k, us))
 
 # each home is among the users of the homes that its object names
 def Used(g: G.Reg(), +us: Users()) -> Data:
@@ -107,7 +116,7 @@ def Odd(g: G.Reg(), +os: List<&2, Nt.Home>) -> Data:
     case Nil{}:
       Unit
     case Con{Nb.Part{+h, o}, rest}:
-      K.P2({Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)) == True{} : Bool}, Odd(rest, os))
+      K.P2(K.Yes(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h))), Odd(rest, os))
 
 # what the choice of the homes that go out rests on. The first turn sends all of them
 def Chosen(+t: Turn, +ts: Turns()) -> Data:
@@ -124,4 +133,4 @@ def Right(ts: Turns()) -> Data:
     case Nil{}:
       Unit
     case Con{+t, +rest}:
-      K.P2(E.Fair(Turn.edits(t), Turns.homes(rest)), K.P2({Lk.Linked.fits(Turns.linked(ts)) == True{} : Bool}, K.P2(Chosen(t, rest), Right(rest))))
+      K.P2(E.Fair(Turn.edits(t), Turns.homes(rest)), K.P2(K.Yes(Lk.Linked.fits(Turns.linked(ts))), K.P2(Chosen(t, rest), Right(rest))))

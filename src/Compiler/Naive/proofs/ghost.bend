@@ -11,12 +11,13 @@ import ../../../Eval/impl.bend as El
 import ../../Names/impl.bend as Nm
 import ../../Code/impl.bend as Cd
 import ../impl.bend as Nv
-import ./kit.bend as K
 import ./pick.bend as P
 import ./nodes.bend as N
 import ./nodes4.bend as L
 import ./walk.bend as W
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 type G is Data:
   G.lab{k: List<&2, Word(8n)>}
@@ -111,6 +112,10 @@ def tm(g: G) -> Bk.Term:
 def te(g: G) -> List<&2, Bk.Term>:
   TR.e(tr(g))
 
+def subst.te(f: Bk.Term, es: G) -> Bk.Term:
+  El.Term.subst(f, te(es), 0n)
+
+
 def xa(g: G) -> List<&2, El.Arg>:
   TR.x(tr(g))
 
@@ -148,7 +153,7 @@ def val(+sg: Nm.Trie<Nv.Sig>, g: G) -> Cd.Val:
     case G.tup{q, a, b}:
       Cd.Val.tup{q, val(sg, a), val(sg, b)}
     case G.bad{_}:
-      Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}
+      Te.exp.stuck()
     case G.ref{+k, +v}:
       Cd.Val.pap{k, Nv.Term.is_dead_fun(v), Cd.Val.nil{}}
     case G.fun{+u, +es}:
@@ -177,10 +182,10 @@ def Imp(b: Bool, A: Data) -> Data:
     case True{}:
       A
     case False{}:
-      {True{} == True{} : Bool}
+      K1.Yes(True{})
 
 def Tt() -> Data:
-  {True{} == True{} : Bool}
+  K1.Yes(True{})
 
 # g is a value of Eval; a list, which stands for Efq{}, is one too
 def full(g: G) -> Bool:
@@ -193,6 +198,10 @@ def full(g: G) -> Bool:
       False{}
     case _:
       True{}
+
+def or.full(q: Bk.Quan, g: G) -> Bool:
+  Bool.or(Cd.Quan.is_dead(q), full(g))
+
 
 # a type
 def is_ty(t: Bk.Term) -> Bool:
@@ -252,22 +261,21 @@ type Md is Data:
 def wfm(g: G, m: Md, -ds: List<&2, Bk.Def>) -> Data:
   match g m:
     case G.opq{t} Md.val{}:
-      {is_ty(t) == True{} : Bool}
+      K1.Yes(is_ty(t))
     case G.tup{_, a, b} Md.val{}:
-      K.P2(wfm(a, m, ds), wfm(b, m, ds))
+      K1.P2(wfm(a, m, ds), wfm(b, m, ds))
     case G.ref{+k, +v} Md.val{}:
-      K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool})
+      K1.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, K1.Yes(Nv.Term.is_fun(v)))
     case G.fun{u, es} Md.val{}:
-      K.P2({El.Term.takes(u) == True{} : Bool}, wfm(es, Md.env{}, ds))
+      K1.P2(K1.Yes(El.Term.takes(u)), wfm(es, Md.env{}, ds))
     case G.par{+k, +v, +xs, +u, +e} Md.val{}:
-      K.P2(K.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, {Nv.Term.is_fun(v) == True{} : Bool}), K.P2({El.Term.takes(u) == True{} : Bool},
-        K.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wfm(xs, Md.args{}, ds))))
+      K1.P2(K1.P2({bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, K1.Yes(Nv.Term.is_fun(v))), K1.P2(K1.Yes(El.Term.takes(u)), K1.P2({W.WP(v, Nil{}, rapp(xa(xs), Nil{})) == W.WR.waits{u, e} : W.WR}, wfm(xs, Md.args{}, ds))))
     case G.thk{u, es} Md.val{}:
-      K.P2({runs(u) == True{} : Bool}, wfm(es, Md.env{}, ds))
+      K1.P2(K1.Yes(runs(u)), wfm(es, Md.env{}, ds))
     case G.con{t, +a, b} Md.env{}:
-      K.P2({Bool.or(t, full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, m, ds)))
+      K1.P2(K1.Yes(Bool.or(t, full(a))), K1.P2(wfm(a, Md.val{}, ds), wfm(b, m, ds)))
     case G.arg{q, +a, b} Md.args{}:
-      K.P2({Bool.or(Cd.Quan.is_dead(q), full(a)) == True{} : Bool}, K.P2(wfm(a, Md.val{}, ds), wfm(b, m, ds)))
+      K1.P2(K1.Yes(or.full(q, a)), K1.P2(wfm(a, Md.val{}, ds), wfm(b, m, ds)))
     case G.nil{} Md.val{}:
       Empty
     case G.con{_, _, _} Md.val{}:
@@ -330,7 +338,7 @@ def ng.tm(es: G, i: Nat) -> {tm(ng(es, i)) == El.Env.sub(te(es), i) : Bk.Term}:
     case G.arg{_, _, _}:
       {==}
 
-def nthv.nil(i: Nat) -> {Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}} == P.nthv(i, Cd.Val.nil{}) : Cd.Val}:
+def nthv.nil(i: Nat) -> {Te.exp.stuck() == P.nthv(i, Cd.Val.nil{}) : Cd.Val}:
   match i:
     case 0n:
       {==}
@@ -456,39 +464,39 @@ def mb.no(-X: Type, -b: Bool, e: {None{} == Some{b} : Maybe<&2, Bool>}) -> X:
   Empty.absurd(X, (%Equal.sym(Maybe<&2, Bool>, None{}, Some{b}, e) : mb.is(_); Unit{} : Empty))
 
 # a variable that is not tainted holds a value of Eval
-def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds), e: {List.get(&2, Bool, tns(es), i) == Some{False{}} : Maybe<&2, Bool>}) -> {full(ng(es, i)) == True{} : Bool}:
+def ng.full(es: G, i: Nat, -ds: List<&2, Bk.Def>, h: we(es, ds), e: {List.get(&2, Bool, tns(es), i) == Some{False{}} : Maybe<&2, Bool>}) -> K1.Yes(full(ng(es, i))):
   match es:
     case G.con{+t, +a, +b}:
       match i:
         case 0n:
           (hf, _, _) = h
-          (%Equal.cong(Maybe<&2, Bool>, Bool, m => By.maybe(Bool, m, m2 => Bool, True{}, b2 => b2), Some{t}, Some{False{}}, e) : {Bool.or(_, full(a)) == True{} : Bool};
-            hf : {Bool.or(False{}, full(a)) == True{} : Bool})
+          (%e : K1.Yes(Bool.or(By.maybe(Bool, _, m2 => Bool, True{}, b2 => b2), full(a)));
+            hf : K1.Yes(Bool.or(False{}, full(a))))
         case 1n+p:
           (_, _, hb) = h
           ng.full(b, p, ds, hb, e)
     case G.lab{+k}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.rfl{}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.opq{+t}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.tup{+q, +a, +b}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.bad{+i}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.ref{+k, +v}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.fun{+u, +es}:
-      mb.no({full(ng(G.fun{u, es}, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(G.fun{u, es}, i))), False{}, e)
     case G.par{+k, +v, +xs, +u, +e2}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.thk{+u, +es}:
-      mb.no({full(ng(G.thk{u, es}, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(G.thk{u, es}, i))), False{}, e)
     case G.nil{}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
     case G.arg{+q, +a, +b}:
-      mb.no({full(ng(es, i)) == True{} : Bool}, False{}, e)
+      mb.no(K1.Yes(full(ng(es, i))), False{}, e)
 
 # a variable with no binder
 def ng.none(es: G, i: Nat, e: {List.get(&2, Bool, tns(es), i) == None{} : Maybe<&2, Bool>}) -> Sigma<&2, &2, Nat, j => {ng(es, i) == G.bad{j} : G}>:

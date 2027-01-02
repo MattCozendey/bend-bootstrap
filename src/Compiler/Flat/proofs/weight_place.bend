@@ -15,10 +15,8 @@ import ../../Naive/impl.bend as Nv
 import ./bytes.bend as By
 
 def Le(a: Nat, b: Nat) -> Data:
-  {Nat.is_le(a, b) == True{} : Bool}
+  K.Yes(Nat.is_le(a, b))
 
-def Ok(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
@@ -28,6 +26,10 @@ def Mask() -> Data:
 
 def Len(s: List<&2, Bool>) -> Nat:
   List.length(&2, Bool, s)
+
+def min.Len(x1: List<&2, Bool>, x2: List<&2, Bool>) -> Nat:
+  Nat.min(Len(x1), Len(x2))
+
 
 # Sizes of functions
 # ------------------
@@ -68,6 +70,10 @@ def Charge(s: List<&2, Bool>) -> Nat:
     case Con{_, rest}:
       Nat.mul(Len(rest), 256n)
 
+def add.of3() -> Nat:
+  Nat.add(320n, Charge(Nil{}))
+
+
 # what it costs at most to cut the list of the variables of a and b down to those of a, when
 # the shorter of both masks goes up to its m-th variable
 def Cut.of(+z: Size, m: Nat) -> Nat:
@@ -88,13 +94,13 @@ def Cut(z: Size, a: List<&2, Bool>, b: List<&2, Bool>) -> Nat:
 def Is.list(x: By.Know, +z: Size) -> Data:
   match x:
     case By.Know.at{w}:
-      {Nat.is_le(w, 7n) == True{} : Bool}
+      K.Yes(Nat.is_le(w, 7n))
     case By.Know.list{a, b}:
-      K.P2({Nat.is_le(By.Price(a, Size.r(z)), Size.pick(z, 8n, 8n, 10n)) == True{} : Bool}, Is.list(b, z))
+      K.P2(K.Yes(Nat.is_le(By.Price(a, Size.r(z)), Size.pick(z, 8n, 8n, 10n))), Is.list(b, z))
     case By.Know.nil{}:
-      Ok(True{})
+      K.Yes(True{})
     case _:
-      Ok(False{})
+      K.Yes(False{})
 
 # e is the environment list of a term that needs the variables s: empty when it needs none
 def Is.env(s: List<&2, Bool>, e: By.Know, z: Size) -> Data:
@@ -154,7 +160,7 @@ def Env.of(ds: List<&2, Nv.Pend>, me: Me(), e: By.Know, p: By.Know, a: By.Know) 
 def State(k: Nat, late: Bool, z: Size) -> Data:
   match late:
     case False{}:
-      {Nat.is_le(k, 6n) == True{} : Bool}
+      K.Yes(Nat.is_le(k, 6n))
     case True{}:
       {Nat.is_le(k, 1n+Size.r(z)) == late : Bool}
 
@@ -166,7 +172,11 @@ def A.most(path: Bool) -> Nat:
     case False{}:
       8n
 
-def a.le(path: Bool, +a: By.Know, +z: Size, h: {Nat.is_le(By.Price(a, Size.r(z)), A.most(path)) == True{} : Bool}) -> {Nat.is_le(By.Price(a, Size.r(z)), 8n) == True{} : Bool}:
+def p2.P2(-a: By.Know, -z: Size, -path: Bool, -k: Nat, -late: Bool) -> Data:
+  K.P2(K.P2(K.Yes(Nat.is_le(By.Price(a, Size.r(z)), A.most(path))), K.Yes(Nat.is_le(k, 6n))), K.No(late))
+
+
+def a.le(path: Bool, +a: By.Know, +z: Size, h: K.Yes(Nat.is_le(By.Price(a, Size.r(z)), A.most(path)))) -> K.Yes(Nat.is_le(By.Price(a, Size.r(z)), 8n)):
   match path:
     case True{}:
       K.le.trans(By.Price(a, Size.r(z)), 2n, 8n, h, {==})
@@ -174,7 +184,7 @@ def a.le(path: Bool, +a: By.Know, +z: Size, h: {Nat.is_le(By.Price(a, Size.r(z))
       h
 
 # the same for a part that is on the path only when its term is
-def a.to(path: Bool, on: Bool, +a: By.Know, +z: Size, h: {Nat.is_le(By.Price(a, Size.r(z)), A.most(path)) == True{} : Bool}, ok: Ok(Bool.or(Bool.not(on), path))) -> {Nat.is_le(By.Price(a, Size.r(z)), A.most(on)) == True{} : Bool}:
+def a.to(path: Bool, on: Bool, +a: By.Know, +z: Size, h: K.Yes(Nat.is_le(By.Price(a, Size.r(z)), A.most(path))), ok: K.Yes.of2(on, path)) -> K.Yes(Nat.is_le(By.Price(a, Size.r(z)), A.most(on))):
   match path on:
     case True{} True{}:
       h
@@ -190,14 +200,14 @@ def Place(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, e: By.
     case Nil{} None{}:
       K.P2(Is.env(s, e, z), State(k, late, z))
     case _ _:
-      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Size.r(z)), A.most(path)) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool}))
+      K.P2(K.P2(Is.env(s, e, z), Is.list(p, z)), p2.P2(a, z, path, k, late))
 
 # a place on the path is one off it too
 def place.off(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, +s: List<&2, Bool>, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, +late: Bool, +z: Size, h: Place(ds, me, path, s, e, p, a, k, late, z)) -> Place(ds, me, False{}, s, e, p, a, k, late, z):
   match ds me:
     case Nil{} None{}:
       h
-    case Nil{} Some{_}:
+    case _ Some{_}:
       (x, y) = h
       (u, l) = y
       (ha, hk) = u
@@ -207,12 +217,6 @@ def place.off(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, +s: List<&2, Bool>, +
       (u, l) = y
       (ha, hk) = u
       (x, ((a.le(path, a, z, ha), hk), l))
-    case Con{_, _} Some{_}:
-      (x, y) = h
-      (u, l) = y
-      (ha, hk) = u
-      (x, ((a.le(path, a, z, ha), hk), l))
-
 # Claims
 # ------
 
@@ -247,6 +251,10 @@ def Pot(ds: List<&2, Nv.Pend>, me: Me(), path: Bool, s: List<&2, Bool>, +z: Size
     case Con{_, _} _ True{}:
       Size.pick(z, 422n, 422n, 320n)
 
+def Pot.of2(b: List<&2, Bool>, z: Size) -> Nat:
+  Pot(Nil{}, None{}, False{}, b, z)
+
+
 # a term that takes n fields pays for each one: the test that finds them pays them out
 def Fields.all(+n: Nat, z: Size) -> Nat:
   Size.pick(z, Nat.mul(80n, n), Nat.mul(80n, n), Nat.mul(112n, n))
@@ -269,15 +277,23 @@ def Path.pay(path: Bool, n: Nat, z: Size) -> Nat:
     case True{}:
       Nat.mul(Size.pick(z, 278n, 273n, 12n), n)
 
+def add.of2(path: Bool, n: Nat, z: Size) -> Nat:
+  Nat.add(Path.pay(path, n, z), 0n)
+
+
 # the code c of a term with the variables s, and with w bytes for its nodes, costs no more than
 # it may, wherever it stands with the arguments ds
 def Claim(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Size) -> Type:
   @+e: By.Know -> @+p: By.Know -> @+a: By.Know -> @+k: Nat -> @+late: Bool -> Place(ds, me, path, s, e, p, a, k, late, z) ->
-    {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds, z)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z))) == True{} : Bool}
+    K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Path.pay(path, n, z), Fields.pay(ds, z)), Nat.add(Cost(c, z, Env.of(ds, me, e, p, a), k, late), Charge(s)))), Nat.add(w, Pot(ds, me, path, s, z))))
 
 # the same in a function of any size
 def Claims(+ds: List<&2, Nv.Pend>, +me: Me(), +path: Bool, +n: Nat, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat) -> Type:
   Sigma<&1, &1, Claim(ds, me, path, n, s, c, w, Size.small{}), _ => Sigma<&1, &1, Claim(ds, me, path, n, s, c, w, Size.mid{}), _ => Claim(ds, me, path, n, s, c, w, Size.large{})>>
+
+def Claims.of2(b: List<&2, Bool>, c: Cd.Code, v: Nat) -> Type:
+  Claims(Nil{}, None{}, False{}, 0n, b, c, v)
+
 
 # a term that takes no argument apart has a cheap code: the arguments that wait for it cost more
 # than it. Its raw code (raw) may cost as much as any
@@ -290,7 +306,7 @@ def Low.pot(raw: Bool, s: List<&2, Bool>, +z: Size) -> Nat:
 
 def Low(+raw: Bool, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Size) -> Type:
   @+e: By.Know -> @+k: Nat -> @+late: Bool -> Is.env(s, e, z) -> State(k, late, z) ->
-    {Nat.is_le(Nat.add(320n, Nat.add(Cost(c, z, [e], k, late), Charge(s))), Nat.add(w, Low.pot(raw, s, z))) == True{} : Bool}
+    K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Cost(c, z, [e], k, late), Charge(s))), Nat.add(w, Low.pot(raw, s, z))))
 
 # the code of the arguments of a call keeps 150 for each: the call itself takes them out of
 # their list
@@ -314,11 +330,11 @@ def Spine.free(p: Nv.Spine, s: List<&2, Bool>) -> Data:
     case Nv.Spine.of{_, Nil{}, _}:
       {s == Nil{} : List<&2, Bool>}
     case _:
-      Ok(True{})
+      K.Yes(True{})
 
 def Listed(+p: Nv.Spine, +s: List<&2, Bool>, +a: Cd.Code, +w: Nat, +z: Size) -> Type:
-  Ok(Spine.is_call(p)) -> @+e: By.Know -> @+k: Nat -> @+late: Bool -> Is.env(s, e, z) -> State(k, late, z) ->
-    K.P2(Spine.free(p, s), {Nat.is_le(Nat.add(Nat.mul(150n, Spine.args(p)), Nat.add(Cost(a, z, [e], k, late), Charge(s))), w) == True{} : Bool})
+  K.Yes(Spine.is_call(p)) -> @+e: By.Know -> @+k: Nat -> @+late: Bool -> Is.env(s, e, z) -> State(k, late, z) ->
+    K.P2(Spine.free(p, s), K.Yes(Nat.is_le(Nat.add(Nat.mul(150n, Spine.args(p)), Nat.add(Cost(a, z, [e], k, late), Charge(s))), w)))
 
 # Results
 # -------

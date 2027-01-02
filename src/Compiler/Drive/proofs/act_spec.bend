@@ -14,6 +14,8 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./tab_spec.bend as T
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # The run of K
 # ------------
@@ -22,14 +24,14 @@ import ./tab_spec.bend as T
 def Takes(s: Cd.Step, -kd: List<&2, Cd.Def>) -> Data:
   match s:
     case Cd.Step.next{t}:
-      R.True(Ks.State.is_fine(kd, t))
+      K1.Yes(Ks.State.is_fine(kd, t))
     case _:
       Unit
 
 # what is known of the run of K after n steps: it is not wrong, now and one step later,
 # and its instruction is fine
 def Sane(-x: R.Cx, -n: Nat) -> Data:
-  R.P3(R.Fine(x, n), R.Fine(x, 1n+n), Takes(R.Cx.at(x, n), R.Cx.defs(x)))
+  K1.P3(R.Fine(x, n), R.Fine(x, 1n+n), Takes(R.Cx.at(x, n), R.Cx.defs(x)))
 
 # Names for values
 # ----------------
@@ -38,7 +40,7 @@ def Sane(-x: R.Cx, -n: Nat) -> Data:
 def Makes(m: Dr.Named, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
   match m:
     case Dr.Named{s, t}:
-      Sigma<&2, &2, D.Rho(), p => R.P3(R.Grown(r, p), R.TabOk(t, x, env, p), R.Is(D.Sym.den(R.Cx.defs(x), p, s), v))>
+      Sigma<&2, &2, D.Rho(), p => K1.P3(R.Grown(r, p), R.TabOk(t, x, env, p), R.is.defs(x, p, s, v))>
 
 law pair.named:
   for +t: Dr.Tab
@@ -53,8 +55,8 @@ law pair.named:
   for +v: Cd.Val
   for ha: R.Is(D.Sym.den(R.Cx.defs(x), r, a), u)
   for hb: R.Is(D.Sym.den(R.Cx.defs(x), r, b), v)
-  for ta: R.True(Ks.Val.is_term(u))
-  for tb: R.True(Ks.Val.is_term(v))
+  for ta: K1.Yes(Ks.Val.is_term(u))
+  for tb: K1.Yes(Ks.Val.is_term(v))
   Makes(Dr.Pair.named(q, t, a, b), x, env, r, Cd.Val.tup{q, u, v})
 
 law lit.named:
@@ -64,7 +66,7 @@ law lit.named:
   for +r: D.Rho()
   for h: R.TabOk(t, x, env, r)
   for +v: Cd.Val
-  for c: R.True(Ks.Val.is_const(v))
+  for c: K1.Yes(Ks.Val.is_const(v))
   Makes(Dr.Lit.named(v, t), x, env, r, v)
 
 # the parts of the pair v: the name of the quantity, and the components
@@ -72,13 +74,11 @@ def Parts.is(p: Dr.Parts, -s: Dr.Sym, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -v: C
   match p:
     case Dr.Parts.ok{l, a, b, t}:
       Sigma<&2, &2, D.Rho(), p2 => Sigma<&2, &2, Bk.Quan, q => Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z =>
-        R.P3(R.Grown(r, p2), R.TabOk(t, x, env, p2),
-          R.P4({v == Cd.Val.tup{q, y, z} : Cd.Val}, R.Is(D.Sym.den(R.Cx.defs(x), p2, l), Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}),
-            R.Is(D.Sym.den(R.Cx.defs(x), p2, a), y), R.Is(D.Sym.den(R.Cx.defs(x), p2, b), z)))>>>>
+        K1.P3(R.Grown(r, p2), R.TabOk(t, x, env, p2), K1.P4({v == Cd.Val.tup{q, y, z} : Cd.Val}, R.Is(D.Sym.den(R.Cx.defs(x), p2, l), Te.lab.quan(q)), R.is.defs(x, p2, a, y), R.is.defs(x, p2, b, z)))>>>>
     case Dr.Parts.no{}:
-      {R.K.is_pair(v) == False{} : Bool}
+      K1.No(R.K.is_pair(v))
     case Dr.Parts.ask{i, e}:
-      R.P3({s == Dr.Sym.nam{i} : Dr.Sym}, R.Is(D.Rho.at(r, i), v), R.EntOk(e, x, i, env, r, v))
+      K1.P3({s == Dr.Sym.nam{i} : Dr.Sym}, R.Is(D.Rho.at(r, i), v), R.EntOk(e, x, i, env, r, v))
 
 law parts.ok:
   for +t: Dr.Tab
@@ -182,14 +182,14 @@ def Code.is_call(c: Cd.Code) -> Bool:
 
 # what the optimizer does in the state s with the code c and the environment e
 def Code.right(+c: Cd.Code, +e: List<&2, Dr.Sym>, fs: List<&2, Dr.Fr>, t: Dr.Tab, o: Dr.Mode, cx: Dr.Ctx, -x: R.Cx, +env: Fl.Val) -> Data:
-  R.Act.is(Dr.St.code(c, cx, Dr.St{Dr.Run.code{c, e}, fs, t, o}, e), x, env)
+  R.Act.is(Dr.St.code(c, cx, Te.st.code(c, e, fs, t, o), e), x, env)
 
 law code.calls:
   for +x: R.Cx
   for +cx: Dr.Ctx
   for hc: R.Ctx.fits(cx, R.Cx.env(x))
   for +c: Cd.Code
-  for ic: R.True(Code.is_call(c))
+  for ic: K1.Yes(Code.is_call(c))
   for +e: List<&2, Dr.Sym>
   for +fs: List<&2, Dr.Fr>
   for +t: Dr.Tab
@@ -217,7 +217,7 @@ law code.tests:
   for +cx: Dr.Ctx
   for hc: R.Ctx.fits(cx, R.Cx.env(x))
   for +c: Cd.Code
-  for ic: R.True(Code.is_test(c))
+  for ic: K1.Yes(Code.is_test(c))
   for +e: List<&2, Dr.Sym>
   for +fs: List<&2, Dr.Fr>
   for +t: Dr.Tab

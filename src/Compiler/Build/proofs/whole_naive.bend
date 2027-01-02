@@ -15,7 +15,7 @@ import ../../Naive/proofs/bytes.bend as By
 import ../../Naive/proofs/ghost.bend as Gh
 
 def ends.term(+ds: List<&2, Bk.Def>, -v: Cd.Val, -u: Bk.Term, +h: Tn.Of(ds, v, u)) -> {Sp.Term.of(v) == By.nf(u) : Bk.Term}:
-  (+g, _, +hw, +ev, +et) = h
+  (+g, _, +hw, +ev, et) = h
   %ev : {Sp.Term.of(_) == By.nf(u) : Bk.Term}
   %et : {Sp.Term.of(Gh.val(Nv.Sigs.of(ds), g)) == By.nf(_) : Bk.Term}
   By.of.val(g, Nv.Sigs.of(ds), ds, hw)

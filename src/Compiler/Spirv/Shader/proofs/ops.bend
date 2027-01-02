@@ -8,6 +8,7 @@ import ./meaning.bend as Me
 import ./steps.bend as Sp
 import ./spot.bend as Pl
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/kit.bend as K
 
 # The operations of SPIR-V are those of a shader
 # ==============================================
@@ -86,7 +87,7 @@ def bin(o: Sh.Bin, x: U32, y: U32, -t: Sx.Ty, -exact: Bool) ->
       {==}
 
 # a test gives 1 or 0
-def test(o: Sh.Bin, -x: U32, -y: U32, h: {Sh.Bin.is_test(o) == True{} : Bool}) -> {Me.Bin.eval(o, x, y) == Some{Me.Bit(Test(o, x, y))} : Maybe<&2, U32>}:
+def test(o: Sh.Bin, -x: U32, -y: U32, h: K.Yes(Sh.Bin.is_test(o))) -> {Me.Bin.eval(o, x, y) == Some{Me.Bit(Test(o, x, y))} : Maybe<&2, U32>}:
   match o:
     case Sh.Bin.eq{}:
       {==}
@@ -129,10 +130,6 @@ def ones(x: U32, -k: Sx.Ty, -exact: Bool) -> {Vl.Val.apply(Sx.Opc.BitCount{}, [S
   match x:
     case U32{_}:
       {==}
-
-def extract(-v: Sx.Val, -more: List<&2, Sx.Val>, -t: Sx.Ty, -exact: Bool) ->
-  {Vl.Val.apply(Sx.Opc.CompositeExtract{}, [Sx.Val.parts{Con{v, more}}], [0], t, exact) == Some{v} : Maybe<&2, Sx.Val>}:
-  {==}
 
 # whether a word is not 0
 def not_zero(x: U32, -t: Sx.Ty, -exact: Bool) ->

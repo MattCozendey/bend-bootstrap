@@ -21,6 +21,7 @@ import ./length.bend as Le
 import ./round.bend as Ro
 import ./put.bend as Pu
 import ../../../../../Shared/proofs/split.bend as By
+import ../terms.bend as Te
 
 # The rounding of the machine gives the nearest float
 # ===================================================
@@ -32,7 +33,7 @@ def high(+n: Nat) -> {U32.is_ge(Gr.U(n), 2147483648) == Q.odd(Q.halved(31n, n)) 
   %Uu.sign.ge(Gr.U(n)) : {_ == Q.odd(Q.halved(31n, n)) : Bool}
   Ne.msb(31n, n)
 
-def odd.none(n: Nat, h: L.Le(n, 1n), e: {Q.odd(n) == False{} : Bool}) -> Ne.Fits(0n, n):
+def odd.none(n: Nat, h: L.Le(n, 1n), e: K.No(Q.odd(n))) -> Ne.Fits(0n, n):
   match n:
     case 0n:
       {==}
@@ -41,8 +42,8 @@ def odd.none(n: Nat, h: L.Le(n, 1n), e: {Q.odd(n) == False{} : Bool}) -> Ne.Fits
     case 2n+m:
       K.ff(Ne.Fits(0n, 2n+m), h)
 
-def high.fits(+n: Nat, h: Nu.Fits(n), e: {U32.is_ge(Gr.U(n), 2147483648) == False{} : Bool}) -> Ne.Fits(31n, n):
-  Dg.fits.halved(31n, 0n, n, odd.none(Q.halved(31n, n), Pu.fits.one(Q.halved(31n, n), Dg.halved.fits(31n, 1n, n, h)), (%high(n) : {_ == False{} : Bool}; e : {Q.odd(Q.halved(31n, n)) == False{} : Bool})))
+def high.fits(+n: Nat, h: Nu.Fits(n), e: K.No(U32.is_ge(Gr.U(n), 2147483648))) -> Ne.Fits(31n, n):
+  Dg.fits.halved(31n, 0n, n, odd.none(Q.halved(31n, n), Pu.fits.one(Q.halved(31n, n), Dg.halved.fits(31n, 1n, n, h)), (%high(n) : K.No(_); e : K.No(Q.odd(Q.halved(31n, n))))))
 
 def zero.of(+n: Nat, +h: Nu.Fits(n), +z: {0 == Gr.U(n) : U32}) -> Dg.Eq(0n, n):
   %Nu.to(n, h) : Dg.Eq(0n, _)
@@ -61,7 +62,8 @@ def lose.fits(+k: Nat, +j: Nat, +n: Nat, h: Ne.Fits(1n+Nat.add(j, k), n)) -> Ne.
 def lose.swap(+a: Nat, +b: Nat, +n: Nat) -> Dg.Eq(Dg.Lose(a, Dg.Lose(b, n)), Dg.Lose(b, Dg.Lose(a, n))):
   %Dg.lose.add(b, a, n) : Dg.Eq(_, Dg.Lose(b, Dg.Lose(a, n)))
   %Dg.lose.add(a, b, n) : Dg.Eq(Dg.Lose(Nat.add(b, a), n), _)
-  Equal.cong(Nat, Nat, x => Dg.Lose(x, n), Nat.add(b, a), Nat.add(a, b), K.add.comm(b, a))
+  %K.add.comm(b, a) : {Dg.Lose(Nat.add(b, a), n) == Dg.Lose(_, n) : Nat}
+  {==}
 
 # past the digits, it is one
 def lose.most(+a: Nat, +f: Nat, +h: Dg.Top(31n, f), +l: L.Le(25n, a)) -> Dg.Eq(Dg.Lose(6n, Dg.Lose(a, f)), 1n):
@@ -71,30 +73,33 @@ def lose.most(+a: Nat, +f: Nat, +h: Dg.Top(31n, f), +l: L.Le(25n, a)) -> Dg.Eq(D
 
 # the last d digits are lost
 def less(+s: Bool, +f: Nat, +u: U32, +d: Nat, +h: Dg.Top(31n, f), +fd: Ne.Fits(31n, d), +l: L.Le(1n, d), +z: {0 == U32.add(u, Gr.U(d)) : U32}) ->
-  {Ro.Last(Ro.Sign(s), u, Gr.U(f)) == U32{Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f)))} : U32}:
-  %Equal.sym(Bool, U32.is_ge(u, 2147483648), True{}, (%Equal.sym(U32, u, Gr.U(U32.to_nat(u)), Nu.of(u)) : {U32.is_ge(_, 2147483648) == True{} : Bool}; By.bool.of(U32.is_ge(Gr.U(U32.to_nat(u)), 2147483648), c2 => {c2 == True{} : Bool}, +e2 => {==}, +e2 => (+s2 = {(%Equal.sym(Nat, 0n, Nat.add(U32.to_nat(u), d), zero.of(Nat.add(U32.to_nat(u), d), Su.fits.sum(U32.to_nat(u), d, 31n, high.fits(U32.to_nat(u), Nu.to.fits(u), e2), fd), (%Equal.sym(U32, Gr.U(Nat.add(U32.to_nat(u), d)), U32.add(Gr.U(U32.to_nat(u)), Gr.U(d)), Gr.nat(U32.to_nat(u), d)) : {0 == _ : U32}; %Nu.of(u) : {0 == U32.add(_, Gr.U(d)) : U32}; z : {0 == Gr.U(Nat.add(U32.to_nat(u), d)) : U32}))) : L.Le(d, _); Dv.le.right(U32.to_nat(u), d)) : L.Le(d, 0n)}; Pu.le.not(1n, 0n, {False{} == True{} : Bool}, {==}, K.le.trans(1n, d, 0n, l, s2)))))) :
-    {Bool.pick(U32, _, U32.or(Ro.Put(0, Ro.Lose(Gr.U(f), U32.sub(0, u))), Ro.Sign(s)), U32.or(Ro.Put(u, Gr.U(f)), Ro.Sign(s))) == U32{Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f)))} : U32}
+  {Ro.Last(Ro.Sign(s), u, Gr.U(f)) == U32{Fi.Done(s, 0n, Dg.Lose(Te.pick.of3(d), Dg.Lose(6n, f)))} : U32}:
+  +t3 = Ne.lose.fits(Ro.Least(d, 31n), 31n, f, Dg.fits.of(31n, f, h))
+  -t2 = Gr.U(Dg.Lose(Ro.Least(d, 31n), f))
+  -t1 = Fi.Done(s, 0n, Dg.Lose(Te.pick.of3(d), Dg.Lose(6n, f)))
+  %Equal.sym(Bool, U32.is_ge(u, 2147483648), True{}, (%Equal.sym(U32, u, Gr.U(U32.to_nat(u)), Dv.U32.nat(u)) : K.Yes(U32.is_ge(_, 2147483648)); By.bool.of(U32.is_ge(Gr.U(U32.to_nat(u)), 2147483648), c2 => K.Yes(c2), +e2 => {==}, e2 => (+s2 = {(%Equal.sym(Nat, 0n, Nat.add(U32.to_nat(u), d), zero.of(Nat.add(U32.to_nat(u), d), Su.fits.sum(U32.to_nat(u), d, 31n, high.fits(U32.to_nat(u), D.fits.u32(u), e2), fd), (%Equal.sym(U32, Gr.U(Nat.add(U32.to_nat(u), d)), U32.add(Gr.U(U32.to_nat(u)), Gr.U(d)), Gr.nat(U32.to_nat(u), d)) : {0 == _ : U32}; %Dv.U32.nat(u) : {0 == U32.add(_, Gr.U(d)) : U32}; z : {0 == Gr.U(Nat.add(U32.to_nat(u), d)) : U32}))) : L.Le(d, _); L.le.up(U32.to_nat(u), d)) : L.Le(d, 0n)}; Pu.le.not(1n, 0n, K.Yes(False{}), {==}, K.le.trans(1n, d, 0n, l, s2)))))) :
+    {Bool.pick(U32, _, U32.or(Ro.Put(0, Ro.Lose(Gr.U(f), U32.sub(0, u))), Ro.Sign(s)), U32.or(Ro.Put(u, Gr.U(f)), Ro.Sign(s))) == U32{t1} : U32}
   %Equal.sym(U32, 0, U32.add(u, Gr.U(d)), z) :
-    {U32.or(Ro.Put(0, Ro.Lose(Gr.U(f), U32.sub(_, u))), Ro.Sign(s)) == U32{Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f)))} : U32}
+    {U32.or(Ro.Put(0, Ro.Lose(Gr.U(f), U32.sub(_, u))), Ro.Sign(s)) == U32{t1} : U32}
   %(Gr.eq([d], [u], Gr.G.n{L.V{0n}}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.V{0n}}}, Gr.G.v{0n}}, {==})) :
-    {U32.or(Ro.Put(0, Ro.Lose(Gr.U(f), _)), Ro.Sign(s)) == U32{Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f)))} : U32}
-  %Equal.sym(U32, Ro.Lose(Gr.U(f), Gr.U(d)), Gr.U(Dg.Lose(Ro.Least(d, 31n), f)), Ro.lose(f, d, Dg.fits.of(31n, f, h), Nu.small(31n, d, {==}, fd))) :
-    {U32.or(Ro.Put(0, _), Ro.Sign(s)) == U32{Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f)))} : U32}
-  %By.bool.of(Nat.is_lt(d, 26n), c => Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f))), +e => (%{(%Equal.sym(Bool, Nat.is_lt(d, 31n), True{}, K.lt.le.lt(d, 26n, 31n, e, {==})) : Dg.Eq(d, Bool.pick(Nat, _, d, 31n)); {==}) : Dg.Eq(d, Ro.Least(d, 31n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, True{}, d, 26n), Dg.Lose(6n, f))); %{{==} : Dg.Eq(d, Bool.pick(Nat, True{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f))); lose.swap(6n, d, f)), +e => (%{{==} : Dg.Eq(26n, Bool.pick(Nat, False{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f))); (%Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), 1n, lose.most(Ro.Least(d, 31n), f, h, By.bool(Nat.is_lt(d, 31n), c3 => L.Le(25n, Bool.pick(Nat, c3, d, 31n)), L.le([d], [L.F{L.C{26n}, L.V{0n}}], L.C{25n}, L.V{0n}, (K.lt.not(d, 26n, e), {==})), {==}))) : Dg.Eq(_, Dg.Lose(26n, Dg.Lose(6n, f))); %lose.swap(6n, 26n, f) : Dg.Eq(1n, _); Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(26n, f)), 1n, lose.most(26n, f, h, {==}))))) : {U32.or(Ro.Put(0, Gr.U(Dg.Lose(Ro.Least(d, 31n), f))), Ro.Sign(s)) == U32{Fi.Done(s, 0n, _)} : U32}
-  %Equal.sym(U32, Ro.Sum(0, Gr.U(Dg.Lose(Ro.Least(d, 31n), f))), Gr.U(Nat.add(Q.times2(23n, 0n), Fi.Keep(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f))))), Ro.sum(0n, Dg.Lose(Ro.Least(d, 31n), f), Ne.lose.fits(Ro.Least(d, 31n), 31n, f, Dg.fits.of(31n, f, h)))) :
+    {U32.or(Ro.Put(0, Ro.Lose(Gr.U(f), _)), Ro.Sign(s)) == U32{t1} : U32}
+  %Equal.sym(U32, Ro.Lose(Gr.U(f), Gr.U(d)), t2, Ro.lose(f, d, Dg.fits.of(31n, f, h), Nu.small(31n, d, {==}, fd))) :
+    {U32.or(Ro.Put(0, _), Ro.Sign(s)) == U32{t1} : U32}
+  %By.bool.of(Nat.is_lt(d, 26n), c => Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(Bool.pick(Nat, c, d, 26n), Dg.Lose(6n, f))), +e => (%{(%Equal.sym(Bool, Nat.is_lt(d, 31n), True{}, K.lt.le.lt(d, 26n, 31n, e, {==})) : Dg.Eq(d, Bool.pick(Nat, _, d, 31n)); {==}) : Dg.Eq(d, Ro.Least(d, 31n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(_, f)), Dg.Lose(Bool.pick(Nat, True{}, d, 26n), Dg.Lose(6n, f))); %{{==} : Dg.Eq(d, Bool.pick(Nat, True{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(d, f)), Dg.Lose(_, Dg.Lose(6n, f))); lose.swap(6n, d, f)), e => (%{{==} : Dg.Eq(26n, Bool.pick(Nat, False{}, d, 26n))} : Dg.Eq(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), Dg.Lose(_, Dg.Lose(6n, f))); (%Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), 1n, lose.most(Ro.Least(d, 31n), f, h, By.bool(Nat.is_lt(d, 31n), c3 => L.Le(25n, Bool.pick(Nat, c3, d, 31n)), L.le([d], [L.F{L.C{26n}, L.V{0n}}], L.C{25n}, L.V{0n}, (K.lt.not(d, 26n, e), {==})), {==}))) : Dg.Eq(_, Dg.Lose(26n, Dg.Lose(6n, f))); %lose.swap(6n, 26n, f) : Dg.Eq(1n, _); Equal.sym(Nat, Dg.Lose(6n, Dg.Lose(26n, f)), 1n, lose.most(26n, f, h, {==}))))) : {U32.or(Ro.Put(0, t2), Ro.Sign(s)) == U32{Fi.Done(s, 0n, _)} : U32}
+  %Equal.sym(U32, Ro.Sum(0, t2), Gr.U(Nat.add(Q.times2(23n, 0n), Fi.Keep(Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f))))), Ro.sum(0n, Dg.Lose(Ro.Least(d, 31n), f), t3)) :
     {U32.or(_, Ro.Sign(s)) == U32{Fi.Done(s, 0n, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)))} : U32}
-  Pu.low(s, 0n, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), lose.fits(6n, 25n, Dg.Lose(Ro.Least(d, 31n), f), Ne.lose.fits(Ro.Least(d, 31n), 31n, f, Dg.fits.of(31n, f, h))), {==})
+  Pu.low(s, 0n, Dg.Lose(6n, Dg.Lose(Ro.Least(d, 31n), f)), lose.fits(6n, 25n, Dg.Lose(Ro.Least(d, 31n), f), t3), {==})
 
 # The rounding
 # ------------
 
 def is.c(+c: Nat, h: {c == U32.to_nat(65410) : Nat}) -> {65410 == Gr.U(c) : U32}:
   %Equal.sym(Nat, c, U32.to_nat(65410), h) : {65410 == Gr.U(_) : U32}
-  Nu.of(65410)
+  Dv.U32.nat(65410)
 
 def c.fits(+c: Nat, h: {c == U32.to_nat(65410) : Nat}) -> Ne.Fits(31n, c):
   %Equal.sym(Nat, c, U32.to_nat(65410), h) : Ne.Fits(31n, _)
-  high.fits(U32.to_nat(65410), Nu.to.fits(65410), (%Nu.of(65410) : {U32.is_ge(_, 2147483648) == False{} : Bool}; {==} : {U32.is_ge(Gr.U(U32.to_nat(65410)), 2147483648) == False{} : Bool}))
+  high.fits(U32.to_nat(65410), D.fits.u32(65410), (%Dv.U32.nat(65410) : K.No(U32.is_ge(_, 2147483648)); {==} : K.No(U32.is_ge(Gr.U(U32.to_nat(65410)), 2147483648))))
 
 def sum.is(+a: Nat, +b: Nat, +c: Nat, h: {Nat.add(a, b) == c : Nat}) -> {Nat.add(b, a) == c : Nat}:
   %h : {Nat.add(b, a) == _ : Nat}
@@ -102,35 +107,48 @@ def sum.is(+a: Nat, +b: Nat, +c: Nat, h: {Nat.add(a, b) == c : Nat}) -> {Nat.add
 
 def last.less(+s: Bool, +f: Nat, +x: Nat, +d: Nat, +c: Nat, +h: Dg.Top(31n, f), +fc: Ne.Fits(31n, c), +hc: {65410 == Gr.U(c) : U32}, +ht: Ne.Fits(26n, Dg.Lose(6n, f)), +e: {Nat.add(d, x) == c : Nat}, +l: L.Le(1n, d)) ->
   {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(x), 65410), Gr.U(f)) == U32{Fi.Final(s, Dg.Lose(6n, f), Gr.U(x), U32.max(Gr.U(x), 65410))} : U32}:
-  %Equal.sym(Fi.Bits(), Fi.Final(s, Dg.Lose(6n, f), Gr.U(x), U32.max(Gr.U(x), 65410)), Fi.Done(s, 0n, Dg.Lose(Bool.pick(Nat, Nat.is_lt(d, 26n), d, 26n), Dg.Lose(6n, f))), Fi.less(s, Dg.Lose(6n, f), x, d, c, ht, hc, Nu.small(31n, c, {==}, fc), e, l)) :
+  %Equal.sym(Fi.Bits(), Fi.Final(s, Dg.Lose(6n, f), Gr.U(x), U32.max(Gr.U(x), 65410)), Fi.Done(s, 0n, Dg.Lose(Te.pick.of3(d), Dg.Lose(6n, f))), Fi.less(s, Dg.Lose(6n, f), x, d, c, ht, hc, Nu.small(31n, c, {==}, fc), e, l)) :
     {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(x), 65410), Gr.U(f)) == U32{_} : U32}
   less(s, f, U32.sub(Gr.U(x), 65410), d, h, N.fits.le(31n, d, c, L.le([d, c, x], [L.F{L.P{L.V{0n}, L.V{2n}}, L.V{1n}}], L.V{0n}, L.V{1n}, (L.eq.le(L.Ev(L.P{L.V{0n}, L.V{2n}}, [d, c, x]), L.Ev(L.V{1n}, [d, c, x]), e), {==})), fc), l,
     (%Equal.sym(U32, 65410, Gr.U(c), hc) : {0 == U32.add(U32.sub(Gr.U(x), _), Gr.U(d)) : U32}; %e : {0 == U32.add(U32.sub(Gr.U(x), Gr.U(_)), Gr.U(d)) : U32}; Gr.eq([x, d], [], Gr.G.k{0}, Gr.G.a{Gr.G.s{Gr.G.n{L.V{0n}}, Gr.G.n{L.P{L.V{1n}, L.V{0n}}}}, Gr.G.n{L.V{1n}}}, {==}) : {0 == U32.add(U32.sub(Gr.U(x), 65410), Gr.U(d)) : U32}))
 
-def not.zero(+k: Nat, m: Nat, +h: Dg.Top(k, m), +f: Nu.Fits(m)) -> {U32.is_eq(Gr.U(m), 0) == False{} : Bool}:
+def not.zero(+k: Nat, m: Nat, +h: Dg.Top(k, m), +f: Nu.Fits(m)) -> K.No(U32.is_eq(Gr.U(m), 0)):
   Ne.zero.not(32n, k, m, h, f)
 
 def round.of(+s: Bool, +q: U32, +m: Nat, +k: Nat, +j: Nat, +x: Nat, +c: Nat, +h: Dg.Top(k, m), +i: Dg.Eq(Nat.add(j, k), 31n), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32}, +ec: {c == U32.to_nat(65410) : Nat}) ->
   {Ro.Round(Ro.Sign(s), U32.sub(q, 65378), Gr.U(m)) == U32{Ne.Near(s, k, m, q)} : U32}:
-  +fm = {N.fits.le(32n, m, Q.times2(j, m), Ei.up(j, m), (%(L.eq([j, k], [L.F{L.P{L.V{0n}, L.V{1n}}, L.C{31n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.C{32n}, (i, {==}))) : Ne.Fits(_, Q.times2(j, m)); D.fits.times2(j, 1n+k, m, Dg.fits.of(k, m, h)) : Nu.Fits(Q.times2(j, m)))) : Nu.Fits(m)}
+  -t13 = U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25)
+  +t12: L.E = L.P{L.V{1n}, L.V{0n}}
+  -t11 = Ne.Near(s, k, m, q)
+  +t10: Gr.G = Gr.G.s{Gr.G.v{0n}, Gr.G.k{65378}}
+  -t9 = U32.sub(q, 65378)
+  +t8: Gr.G = Gr.G.n{L.V{0n}}
+  -t7 = Gr.U(Nat.sub(x, c))
+  -t6 = Fi.Done(s, Nat.sub(x, c), Dg.Lose(6n, Q.times2(j, m)))
+  -t5 = U32.sub(Gr.U(x), 65410)
+  +t4: L.E = L.P{L.V{0n}, L.V{1n}}
+  -t3 = Gr.U(Nat.add(Nat.sub(x, c), c))
+  -t2 = Gr.U(Q.times2(j, m))
+  -t1 = U32.sub(U32.sub(t9, Gr.U(j)), 1)
+  +fm = {N.fits.le(32n, m, Q.times2(j, m), Ei.up(j, m), (%(L.eq([j, k], [L.F{t4, L.C{31n}}], L.p.P(), L.C{32n}, (i, {==}))) : Ne.Fits(_, Q.times2(j, m)); D.fits.times2(j, 1n+k, m, Dg.fits.of(k, m, h)) : Nu.Fits(Q.times2(j, m)))) : Nu.Fits(m)}
   +ht = {(%i : Dg.Top(_, Q.times2(j, m)); %K.add.comm(k, j) : Dg.Top(_, Q.times2(j, m)); Dg.top.times2(k, j, m, h)) : Dg.Top(31n, Q.times2(j, m))}
   %Equal.sym(Bool, U32.is_eq(Gr.U(m), 0), False{}, not.zero(k, m, h, fm)) :
-    {Bool.pick(U32, Bool.not(_), Ro.Last(Ro.Sign(s), U32.sub(U32.sub(U32.sub(q, 65378), Ro.Shift(Gr.U(m))), 1), O.Left(Gr.U(m), Wo.Bits(Ro.Shift(Gr.U(m))))), U32.or(0, Ro.Sign(s))) == U32{Ne.Near(s, k, m, q)} : U32}
-  %Equal.sym(U32, Ro.Shift(Gr.U(m)), Gr.U(j), (%Equal.sym(U32, Le.Len(Gr.U(m)), Gr.U(1n+k), Le.len(k, m, h, L.le([k, j], [L.F{L.P{L.V{1n}, L.V{0n}}, L.C{31n}}], L.P{L.C{1n}, L.V{0n}}, L.C{32n}, (L.eq.le(L.Ev(L.P{L.V{1n}, L.V{0n}}, [k, j]), L.Ev(L.C{31n}, [k, j]), i), {==})))) : {U32.sub(32, _) == Gr.U(j) : U32}; %(Gr.eq([j, k], [], Gr.G.s{Gr.G.n{L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}}, Gr.G.n{L.P{L.C{1n}, L.V{1n}}}}, Gr.G.n{L.V{0n}}, {==})) : {U32.sub(32, Gr.U(1n+k)) == _ : U32}; %Equal.sym(Nat, Nat.add(j, k), 31n, i) : {U32.sub(32, Gr.U(1n+k)) == U32.sub(Gr.U(1n+_), Gr.U(1n+k)) : U32}; {==})) :
-    {Ro.Last(Ro.Sign(s), U32.sub(U32.sub(U32.sub(q, 65378), _), 1), O.Left(Gr.U(m), Wo.Bits(_))) == U32{Ne.Near(s, k, m, q)} : U32}
-  %Equal.sym(Nat, Wo.Bits(Gr.U(j)), j, Ro.amount(j, K.le.lt(j, 32n, L.le([j, k], [L.F{L.P{L.V{0n}, L.V{1n}}, L.C{31n}}], L.P{L.C{1n}, L.V{0n}}, L.C{32n}, (L.eq.le(L.Ev(L.P{L.V{0n}, L.V{1n}}, [j, k]), L.Ev(L.C{31n}, [j, k]), i), {==}))))) :
-    {Ro.Last(Ro.Sign(s), U32.sub(U32.sub(U32.sub(q, 65378), Gr.U(j)), 1), O.Left(Gr.U(m), _)) == U32{Ne.Near(s, k, m, q)} : U32}
-  %Equal.sym(U32, O.Left(Gr.U(m), j), Gr.U(Q.times2(j, m)), Nu.left(j, m)) :
-    {Ro.Last(Ro.Sign(s), U32.sub(U32.sub(U32.sub(q, 65378), Gr.U(j)), 1), _) == U32{Ne.Near(s, k, m, q)} : U32}
-  %Dg.lose.move(6n, j, k, 25n, m, L.eq([k, j], [L.F{L.C{31n}, L.P{L.V{1n}, L.V{0n}}}], L.P{L.C{6n}, L.C{25n}}, L.P{L.V{0n}, L.V{1n}}, (L.flip(L.P{L.V{1n}, L.V{0n}}, L.C{31n}, [k, j], i), {==}))) :
-    {Ro.Last(Ro.Sign(s), U32.sub(U32.sub(U32.sub(q, 65378), Gr.U(j)), 1), Gr.U(Q.times2(j, m))) == U32{Fl.Float.round.final(23n, 8n, s, N.from(26n, _), U32.sub(U32.add(q, Gr.U(k)), 25))} : U32}
-  %Equal.sym(U32, U32.sub(U32.sub(U32.sub(q, 65378), Gr.U(j)), 1), U32.sub(Gr.U(x), 65410),
-      (%(Gr.eq([j, k], [q], Gr.G.s{Gr.G.a{Gr.G.s{Gr.G.s{Gr.G.v{0n}, Gr.G.k{65378}}, Gr.G.n{L.P{L.V{0n}, L.V{1n}}}}, Gr.G.n{L.V{1n}}}, Gr.G.k{1}}, Gr.G.s{Gr.G.s{Gr.G.s{Gr.G.v{0n}, Gr.G.k{65378}}, Gr.G.n{L.V{0n}}}, Gr.G.k{1}}, {==})) : {_ == U32.sub(Gr.U(x), 65410) : U32};
-       %Equal.sym(Nat, Nat.add(j, k), 31n, i) : {U32.sub(U32.add(U32.sub(U32.sub(q, 65378), Gr.U(_)), Gr.U(k)), 1) == U32.sub(Gr.U(x), 65410) : U32};
-       %e : {U32.sub(U32.add(U32.sub(U32.sub(q, 65378), 31), Gr.U(k)), 1) == U32.sub(_, 65410) : U32};
-       Gr.eq([k], [q], Gr.G.s{Gr.G.a{Gr.G.s{Gr.G.s{Gr.G.v{0n}, Gr.G.k{65378}}, Gr.G.k{31}}, Gr.G.n{L.V{0n}}}, Gr.G.k{1}}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.V{0n}}}, Gr.G.k{65410}}, {==}) : {U32.sub(U32.sub(U32.sub(q, 65378), Gr.U(j)), 1) == U32.sub(Gr.U(x), 65410) : U32})) :
-    {Ro.Last(Ro.Sign(s), _, Gr.U(Q.times2(j, m))) == U32{Fl.Float.round.final(23n, 8n, s, N.from(26n, Dg.Lose(6n, Q.times2(j, m))), U32.sub(U32.add(q, Gr.U(k)), 25))} : U32}
-  (+t = {Dg.Lose(6n, Q.times2(j, m)) : Nat}; +ht2 = {lose.fits(6n, 25n, Q.times2(j, m), Dg.fits.of(31n, Q.times2(j, m), ht)) : Ne.Fits(26n, Dg.Lose(6n, Q.times2(j, m)))}; %Equal.sym(Fi.Bits(), Fl.Float.round.final(23n, 8n, s, N.from(26n, t), U32.sub(U32.add(q, Gr.U(k)), 25)), Fi.Final(s, t, Gr.U(x), U32.max(Gr.U(x), 65410)), Fi.final.x(s, t, x, U32.sub(U32.add(q, Gr.U(k)), 25), (%e : {U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25) == _ : U32}; Gr.eq([k], [q], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.V{0n}}}, Gr.G.k{25}}, Gr.G.k{25}}, Gr.G.a{Gr.G.v{0n}, Gr.G.n{L.V{0n}}}, {==}) : {U32.add(U32.sub(U32.add(q, Gr.U(k)), 25), 25) == Gr.U(x) : U32}))) : {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(x), 65410), Gr.U(Q.times2(j, m))) == U32{_} : U32}; By.bool(Nat.is_lt(x, c), o2 => @+z2: {Nat.is_lt(x, c) == o2 : Bool} -> {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(x), 65410), Gr.U(Q.times2(j, m))) == U32{Fi.Final(s, Dg.Lose(6n, Q.times2(j, m)), Gr.U(x), U32.max(Gr.U(x), 65410))} : U32}, +z2 => (+l = {K.lt.le(x, c, z2) : L.Le(1n+x, c)}; +e2 = {sum.is(x, Nat.sub(c, x), c, K.le.sub(x, c, K.lt.weak(x, c, z2))) : {Nat.add(Nat.sub(c, x), x) == c : Nat}}; last.less(s, Q.times2(j, m), x, Nat.sub(c, x), c, ht, c.fits(c, ec), is.c(c, ec), ht2, e2, L.le([Nat.sub(c, x), x, c], [L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}, L.F{L.V{2n}, L.P{L.V{0n}, L.V{1n}}}], L.C{1n}, L.V{0n}, (l, (L.eq.le(L.Ev(L.V{2n}, [Nat.sub(c, x), x, c]), L.Ev(L.P{L.V{0n}, L.V{1n}}, [Nat.sub(c, x), x, c]), L.flip(L.P{L.V{0n}, L.V{1n}}, L.V{2n}, [Nat.sub(c, x), x, c], e2)), {==}))))), +z2 => (+e2 = {sum.is(c, Nat.sub(x, c), x, K.le.sub(c, x, K.lt.not(x, c, z2))) : {Nat.add(Nat.sub(x, c), c) == x : Nat}}; (+fs = {(%Equal.sym(Nat, Nat.add(Nat.sub(x, c), c), x, e2) : Ne.Fits(31n, _); fx) : Ne.Fits(31n, Nat.add(Nat.sub(x, c), c))}; %e2 : {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(_), 65410), Gr.U(Q.times2(j, m))) == U32{Fi.Final(s, Dg.Lose(6n, Q.times2(j, m)), Gr.U(_), U32.max(Gr.U(_), 65410))} : U32}; %Equal.sym(Fi.Bits(), Fi.Final(s, Dg.Lose(6n, Q.times2(j, m)), Gr.U(Nat.add(Nat.sub(x, c), c)), U32.max(Gr.U(Nat.add(Nat.sub(x, c), c)), 65410)), Fi.Done(s, Nat.sub(x, c), Dg.Lose(6n, Q.times2(j, m))), Fi.normal(s, Dg.Lose(6n, Q.times2(j, m)), Nat.sub(x, c), c, ht2, is.c(c, ec), Nu.small(31n, Nat.add(Nat.sub(x, c), c), {==}, fs))) : {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(Nat.add(Nat.sub(x, c), c)), 65410), Gr.U(Q.times2(j, m))) == U32{_} : U32}; %Equal.sym(U32, U32.sub(Gr.U(Nat.add(Nat.sub(x, c), c)), 65410), Gr.U(Nat.sub(x, c)), (%Equal.sym(U32, 65410, Gr.U(c), is.c(c, ec)) : {U32.sub(Gr.U(Nat.add(Nat.sub(x, c), c)), _) == Gr.U(Nat.sub(x, c)) : U32}; Gr.eq([Nat.sub(x, c), c], [], Gr.G.s{Gr.G.n{L.P{L.V{0n}, L.V{1n}}}, Gr.G.n{L.V{1n}}}, Gr.G.n{L.V{0n}}, {==}) : {U32.sub(Gr.U(Nat.add(Nat.sub(x, c), c)), 65410) == Gr.U(Nat.sub(x, c)) : U32})) : {Ro.Last(Ro.Sign(s), _, Gr.U(Q.times2(j, m))) == U32{Fi.Done(s, Nat.sub(x, c), Dg.Lose(6n, Q.times2(j, m)))} : U32}; (%Equal.sym(Bool, U32.is_ge(Gr.U(Nat.sub(x, c)), 2147483648), False{}, (%Equal.sym(Bool, U32.is_ge(Gr.U(Nat.sub(x, c)), 2147483648), Q.odd(Q.halved(31n, Nat.sub(x, c))), high(Nat.sub(x, c))) : {_ == False{} : Bool}; %Equal.sym(Nat, Q.halved(31n, Nat.sub(x, c)), 0n, Dg.fits.none(Q.halved(31n, Nat.sub(x, c)), Dg.halved.fits(31n, 0n, Nat.sub(x, c), N.fits.add(31n, Nat.sub(x, c), c, fs)))) : {Q.odd(_) == False{} : Bool}; {==})) : {Bool.pick(U32, _, U32.or(Ro.Put(0, Ro.Lose(Gr.U(Q.times2(j, m)), U32.sub(0, Gr.U(Nat.sub(x, c))))), Ro.Sign(s)), U32.or(Ro.Put(Gr.U(Nat.sub(x, c)), Gr.U(Q.times2(j, m))), Ro.Sign(s))) == U32{Fi.Done(s, Nat.sub(x, c), Dg.Lose(6n, Q.times2(j, m)))} : U32}; Pu.put(s, Nat.sub(x, c), Q.times2(j, m), ht, N.fits.add(31n, Nat.sub(x, c), c, fs))))))({==}))
+    {Bool.pick(U32, Bool.not(_), Ro.Last(Ro.Sign(s), U32.sub(U32.sub(t9, Ro.Shift(Gr.U(m))), 1), O.Left(Gr.U(m), Wo.Bits(Ro.Shift(Gr.U(m))))), U32.or(0, Ro.Sign(s))) == U32{t11} : U32}
+  %Equal.sym(U32, Ro.Shift(Gr.U(m)), Gr.U(j), (%Equal.sym(U32, Le.Len(Gr.U(m)), Gr.U(1n+k), Le.len(k, m, h, L.le([k, j], [L.F{t12, L.C{31n}}], L.P{L.C{1n}, L.V{0n}}, L.C{32n}, (L.eq.le(L.Ev(t12, [k, j]), L.Ev(L.C{31n}, [k, j]), i), {==})))) : {U32.sub(32, _) == Gr.U(j) : U32}; %(Gr.eq([j, k], [], Gr.G.s{Gr.G.n{L.p.C()}, Gr.G.n{L.P{L.C{1n}, L.V{1n}}}}, t8, {==})) : {U32.sub(32, Gr.U(1n+k)) == _ : U32}; %Equal.sym(Nat, Nat.add(j, k), 31n, i) : {U32.sub(32, Gr.U(1n+k)) == U32.sub(Gr.U(1n+_), Gr.U(1n+k)) : U32}; {==})) :
+    {Ro.Last(Ro.Sign(s), U32.sub(U32.sub(t9, _), 1), O.Left(Gr.U(m), Wo.Bits(_))) == U32{t11} : U32}
+  %Equal.sym(Nat, Wo.Bits(Gr.U(j)), j, Ro.amount(j, K.le.lt(j, 32n, L.le([j, k], [L.F{t4, L.C{31n}}], L.P{L.C{1n}, L.V{0n}}, L.C{32n}, (L.eq.le(L.Ev(t4, [j, k]), L.Ev(L.C{31n}, [j, k]), i), {==}))))) :
+    {Ro.Last(Ro.Sign(s), t1, O.Left(Gr.U(m), _)) == U32{t11} : U32}
+  %Equal.sym(U32, O.Left(Gr.U(m), j), t2, Nu.left(j, m)) :
+    {Ro.Last(Ro.Sign(s), t1, _) == U32{t11} : U32}
+  %Dg.lose.move(6n, j, k, 25n, m, L.eq([k, j], [L.F{L.C{31n}, t12}], L.P{L.C{6n}, L.C{25n}}, t4, (L.flip(t12, L.C{31n}, [k, j], i), {==}))) :
+    {Ro.Last(Ro.Sign(s), t1, t2) == U32{Fl.Float.round.final(23n, 8n, s, N.from(26n, _), U32.sub(U32.add(q, Gr.U(k)), 25))} : U32}
+  %Equal.sym(U32, t1, t5,
+      (%(Gr.eq([j, k], [q], Gr.G.s{Gr.G.a{Gr.G.s{t10, Gr.G.n{t4}}, Gr.G.n{L.V{1n}}}, Gr.G.k{1}}, Gr.G.s{Gr.G.s{t10, t8}, Gr.G.k{1}}, {==})) : {_ == t5 : U32};
+       %Equal.sym(Nat, Nat.add(j, k), 31n, i) : {U32.sub(U32.add(U32.sub(t9, Gr.U(_)), Gr.U(k)), 1) == t5 : U32};
+       %e : {U32.sub(U32.add(U32.sub(t9, 31), Gr.U(k)), 1) == U32.sub(_, 65410) : U32};
+       Gr.eq([k], [q], Gr.G.s{Gr.G.a{Gr.G.s{t10, Gr.G.k{31}}, t8}, Gr.G.k{1}}, Gr.G.s{Gr.G.a{Gr.G.v{0n}, t8}, Gr.G.k{65410}}, {==}) : {t1 == t5 : U32})) :
+    {Ro.Last(Ro.Sign(s), _, t2) == U32{Fl.Float.round.final(23n, 8n, s, N.from(26n, Dg.Lose(6n, Q.times2(j, m))), U32.sub(U32.add(q, Gr.U(k)), 25))} : U32}
+  (+t = {Dg.Lose(6n, Q.times2(j, m)) : Nat}; +ht2 = {lose.fits(6n, 25n, Q.times2(j, m), Dg.fits.of(31n, Q.times2(j, m), ht)) : Ne.Fits(26n, Dg.Lose(6n, Q.times2(j, m)))}; %Equal.sym(Fi.Bits(), Fl.Float.round.final(23n, 8n, s, N.from(26n, t), U32.sub(U32.add(q, Gr.U(k)), 25)), Fi.Final(s, t, Gr.U(x), U32.max(Gr.U(x), 65410)), Fi.final.x(s, t, x, U32.sub(U32.add(q, Gr.U(k)), 25), (%e : {t13 == _ : U32}; Gr.eq([k], [q], Gr.G.a{Gr.G.s{Gr.G.a{Gr.G.v{0n}, t8}, Gr.G.k{25}}, Gr.G.k{25}}, Gr.G.a{Gr.G.v{0n}, t8}, {==}) : {t13 == Gr.U(x) : U32}))) : {Ro.Last(Ro.Sign(s), t5, t2) == U32{_} : U32}; By.bool(Nat.is_lt(x, c), o2 => @+z2: {Nat.is_lt(x, c) == o2 : Bool} -> {Ro.Last(Ro.Sign(s), t5, t2) == U32{Fi.Final(s, Dg.Lose(6n, Q.times2(j, m)), Gr.U(x), U32.max(Gr.U(x), 65410))} : U32}, +z2 => (+l = {K.lt.le(x, c, z2) : L.Le(1n+x, c)}; +e2 = {sum.is(x, Nat.sub(c, x), c, K.le.sub(x, c, K.lt.weak(x, c, z2))) : {Nat.add(Nat.sub(c, x), x) == c : Nat}}; last.less(s, Q.times2(j, m), x, Nat.sub(c, x), c, ht, c.fits(c, ec), is.c(c, ec), ht2, e2, L.le([Nat.sub(c, x), x, c], [L.f.P6(), L.F{L.V{2n}, t4}], L.C{1n}, L.V{0n}, (l, (L.eq.le(L.Ev(L.V{2n}, [Nat.sub(c, x), x, c]), L.Ev(t4, [Nat.sub(c, x), x, c]), L.flip(t4, L.V{2n}, [Nat.sub(c, x), x, c], e2)), {==}))))), z2 => (+e2 = {sum.is(c, Nat.sub(x, c), x, K.le.sub(c, x, K.lt.not(x, c, z2))) : {Nat.add(Nat.sub(x, c), c) == x : Nat}}; (+fs = {(%Equal.sym(Nat, Nat.add(Nat.sub(x, c), c), x, e2) : Ne.Fits(31n, _); fx) : Ne.Fits(31n, Nat.add(Nat.sub(x, c), c))}; %e2 : {Ro.Last(Ro.Sign(s), U32.sub(Gr.U(_), 65410), t2) == U32{Fi.Final(s, Dg.Lose(6n, Q.times2(j, m)), Gr.U(_), U32.max(Gr.U(_), 65410))} : U32}; %Equal.sym(Fi.Bits(), Fi.Final(s, Dg.Lose(6n, Q.times2(j, m)), t3, U32.max(t3, 65410)), t6, Fi.normal(s, Dg.Lose(6n, Q.times2(j, m)), Nat.sub(x, c), c, ht2, is.c(c, ec), Nu.small(31n, Nat.add(Nat.sub(x, c), c), {==}, fs))) : {Ro.Last(Ro.Sign(s), U32.sub(t3, 65410), t2) == U32{_} : U32}; %Equal.sym(U32, U32.sub(t3, 65410), t7, (%Equal.sym(U32, 65410, Gr.U(c), is.c(c, ec)) : {U32.sub(t3, _) == t7 : U32}; Gr.eq([Nat.sub(x, c), c], [], Gr.G.s{Gr.G.n{t4}, Gr.G.n{L.V{1n}}}, t8, {==}) : {U32.sub(t3, 65410) == t7 : U32})) : {Ro.Last(Ro.Sign(s), _, t2) == U32{t6} : U32}; (%Equal.sym(Bool, U32.is_ge(t7, 2147483648), False{}, (%Equal.sym(Bool, U32.is_ge(t7, 2147483648), Q.odd(Q.halved(31n, Nat.sub(x, c))), high(Nat.sub(x, c))) : K.No(_); %Equal.sym(Nat, Q.halved(31n, Nat.sub(x, c)), 0n, Dg.fits.none(Q.halved(31n, Nat.sub(x, c)), Dg.halved.fits(31n, 0n, Nat.sub(x, c), N.fits.add(31n, Nat.sub(x, c), c, fs)))) : K.No(Q.odd(_)); {==})) : {Bool.pick(U32, _, U32.or(Ro.Put(0, Ro.Lose(t2, U32.sub(0, t7))), Ro.Sign(s)), U32.or(Ro.Put(t7, t2), Ro.Sign(s))) == U32{t6} : U32}; Pu.put(s, Nat.sub(x, c), Q.times2(j, m), ht, N.fits.add(31n, Nat.sub(x, c), c, fs))))))({==}))
 
 # FACT: the machine rounds the number m of 1 + k digits as Float.round does
 def round(+s: Bool, +q: U32, +m: Nat, +k: Nat, +x: Nat, +h: Dg.Top(k, m), +l: L.Le(k, 31n), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32}) ->

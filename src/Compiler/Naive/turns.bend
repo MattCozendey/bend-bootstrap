@@ -113,18 +113,11 @@ def Start.words(k: Maybe<&2, Cd.Val>, i: List<&2, Word(8n)>) -> Nat:
     case Some{f}:
       Nat.add(Sp.Val.words(f, False{}), Sp.Val.words(Sp.Val.of(Pg.Program.bytes(i)), False{}))
 
-def Words.or(w: Maybe<&2, Nat>) -> Nat:
-  match w:
-    case Some{n}:
-      n
-    case None{}:
-      0n
-
 # the most words that the first n steps from s on hold at the end of a block
 def Run.words(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step) -> Nat:
   match n s:
     case 1n+m Cd.Step.next{+t}:
-      Nat.max(Words.or(Sp.State.words(kd, t)), Run.words(m, kd, Cd.State.step(kd, t)))
+      Nat.max(Sd.Maybe.nat(Sp.State.words(kd, t)), Run.words(m, kd, Cd.State.step(kd, t)))
     case _ _:
       0n
 

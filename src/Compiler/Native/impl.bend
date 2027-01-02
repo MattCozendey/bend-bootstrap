@@ -616,15 +616,6 @@ def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
     case _ _:
       False{}
 
-def Bool.is_eq(a: Bool, b: Bool) -> Bool:
-  match a b:
-    case True{} True{}:
-      a
-    case False{} False{}:
-      True{}
-    case _ _:
-      False{}
-
 def Wd.bit(w: Wd) -> Maybe<&2, Bool>:
   match w:
     case Wd.ctor{k}:

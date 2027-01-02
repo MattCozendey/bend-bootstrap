@@ -25,12 +25,17 @@ import ./arr_made.bend as Ad2
 import ./arr_ver.bend as Av
 import ./arr_set.bend as As2
 import ./arr_node.bend as Aq
+import ../../../Shared/proofs/double.bend as Dou
+import ../../../Shared/proofs/nat.bend as Znat
+import ./arr_tree.bend as Sarr_tr
+import ./arr_cell.bend as Sarr_ce
+import ../../Spirv/Link/proofs/terms.bend as Te
 
 # Multiples
 # ---------
 
 # a multiple of 2^(1+k) is one of 2^k
-def at.low(k: Nat, +s: Nat, +h: {Nt.Flat.is_at(1n+k, s) == True{} : Bool}) -> {Nt.Flat.is_at(k, s) == True{} : Bool}:
+def at.low(k: Nat, +s: Nat, +h: K.Yes(Nt.Flat.is_at(1n+k, s))) -> K.Yes(Nt.Flat.is_at(k, s)):
   match k:
     case 0n:
       {==}
@@ -40,7 +45,7 @@ def at.low(k: Nat, +s: Nat, +h: {Nt.Flat.is_at(1n+k, s) == True{} : Bool}) -> {N
       K.and.i(e, Nt.Flat.is_at(j, t), K.and.l(e, Nt.Flat.is_at(1n+j, t), h), at.low(j, t, K.and.r(e, Nt.Flat.is_at(1n+j, t), h)))
 
 # and the next multiple of 2^k is one too
-def at.high(k: Nat, +s: Nat, +h: {Nt.Flat.is_at(1n+k, s) == True{} : Bool}) -> {Nt.Flat.is_at(k, Nat.add(Nt.Flat.size(k), s)) == True{} : Bool}:
+def at.high(k: Nat, +s: Nat, +h: K.Yes(Nt.Flat.is_at(1n+k, s))) -> K.Yes(Nt.Flat.is_at(k, Nat.add(Nt.Flat.size(k), s))):
   match k:
     case 0n:
       {==}
@@ -48,50 +53,43 @@ def at.high(k: Nat, +s: Nat, +h: {Nt.Flat.is_at(1n+k, s) == True{} : Bool}) -> {
       +e = Nat.is_eq(Nat.double(Nt.Nat.half(s)), s)
       +t = Nt.Nat.half(s)
       +n = Nt.Flat.size(j)
-      %K.eq.nat(Nat.double(t), s, K.and.l(e, Nt.Flat.is_at(1n+j, t), h)) : {Nt.Flat.is_at(1n+j, Nat.add(Nat.double(n), _)) == True{} : Bool}
-      %Equal.sym(Nat, Nat.add(Nat.double(n), Nat.double(t)), Nat.double(Nat.add(n, t)), Gn.add.double(n, t)) : {Nt.Flat.is_at(1n+j, _) == True{} : Bool}
-      %Equal.sym(Nat, Nt.Nat.half(Nat.double(Nat.add(n, t))), Nat.add(n, t), An.half.double(Nat.add(n, t))) : {Bool.and(Nat.is_eq(Nat.double(_), Nat.double(Nat.add(n, t))), Nt.Flat.is_at(j, _)) == True{} : Bool}
+      %K.eq.nat(Nat.double(t), s, K.and.l(e, Nt.Flat.is_at(1n+j, t), h)) : K.Yes(Nt.Flat.is_at(1n+j, Nat.add(Nat.double(n), _)))
+      %Equal.sym(Nat, Te.add.of4(n, t), Nat.double(Nat.add(n, t)), Equal.sym(Nat, Nat.double(Nat.add(n, t)), Te.add.of4(n, t), Dou.double.add(n, t))) : K.Yes(Nt.Flat.is_at(1n+j, _))
+      %Equal.sym(Nat, Nt.Nat.half(Nat.double(Nat.add(n, t))), Nat.add(n, t), An.half.double(Nat.add(n, t))) : K.Yes(Bool.and(Nat.is_eq(Nat.double(_), Nat.double(Nat.add(n, t))), Nt.Flat.is_at(j, _)))
       K.and.i(Nat.is_eq(Nat.double(Nat.add(n, t)), Nat.double(Nat.add(n, t))), Nt.Flat.is_at(j, Nat.add(n, t)), K.eq.refl(Nat.double(Nat.add(n, t))), at.high(j, t, K.and.r(e, Nt.Flat.is_at(1n+j, t), h)))
 
 # A word for the array
 # --------------------
 
-def size.pos(k: Nat) -> Sp.Le(1n, Nt.Flat.size(k)):
-  match k:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      +n = Nt.Flat.size(p)
-      %Equal.sym(Nat, Nat.double(n), Nat.add(n, n), Gn.double.add(n)) : Sp.Le(1n, _)
-      +h = size.pos(p)
-      L.le([n], [L.F{L.C{1n}, L.V{0n}}], L.C{1n}, L.P{L.V{0n}, L.V{0n}}, (h, {==}))
-
 # n is below the literal y
-def lt.lit(+n: Nat, +y: U32, +h: Sp.Le(1n+n, U32.to_nat(y))) -> Sp.And({U32.is_lt(U32.from_nat(n), y) == True{} : Bool}, {Nt.Nat.fits(n) == True{} : Bool}):
-  +fits = {Ft.fits.le(n, y, K.le.trans(n, 1n+n, U32.to_nat(y), L.le.up(1n, n), h)) : {Nt.Nat.fits(n) == True{} : Bool}}
-  ((%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), y), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(y)), Gn.lit.cmp(U32.from_nat(n), y)) : {Cmp.is_lt(_) == True{} : Bool}; (%Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, K.eq.nat(U32.to_nat(U32.from_nat(n)), n, fits)) : {Nat.is_lt(_, U32.to_nat(y)) == True{} : Bool}; K.le.lt(n, U32.to_nat(y), h))), fits)
+def lt.lit(+n: Nat, +y: U32, +h: Sp.Le(1n+n, U32.to_nat(y))) -> Sp.And(K.Yes(U32.is_lt(U32.from_nat(n), y)), K.Yes(Nt.Nat.fits(n))):
+  +fits = {Ft.fits.le(n, y, K.le.trans(n, 1n+n, U32.to_nat(y), L.le.up(1n, n), h)) : K.Yes(Nt.Nat.fits(n))}
+  ((%Equal.sym(Cmp, U32.cmp(U32.from_nat(n), y), Nat.cmp(U32.to_nat(U32.from_nat(n)), U32.to_nat(y)), Znat.cmp.to(U32.from_nat(n), y)) : K.Yes(Cmp.is_lt(_)); (%Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, K.eq.nat(U32.to_nat(U32.from_nat(n)), n, fits)) : K.Yes(Nat.is_lt(_, U32.to_nat(y))); K.le.lt(n, U32.to_nat(y), h))), fits)
 
-def twice.lit(+x: U32, +y: U32, +t: {Gn.Twice.fits(1n, x) == True{} : Bool}, +e: {Gn.Twice(1n, x) == y : U32}) -> {U32.to_nat(y) == Nat.double(U32.to_nat(x)) : Nat}:
-  %e : {U32.to_nat(_) == Nat.double(U32.to_nat(x)) : Nat}
-  Gn.lit.twice(1n, x, t)
+def code.at(+k: Nat, +s: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), U32.to_nat(8388608))) -> Sp.And(K.Yes(Te.is_lt.of3(s, k)), K.Yes(Nt.Nat.fits(Nt.Flat.code(s, k)))):
+  -t2 = Nat.add(U32.to_nat(8388608), U32.to_nat(8388608))
+  -t1 = Nat.double(U32.to_nat(8388608))
+  lt.lit(Nt.Flat.code(s, k), 16777216, (%Equal.sym(Nat, U32.to_nat(16777216), t1, (%{{==} : {Gn.Twice(1n, 8388608) == 16777216 : U32}} : {U32.to_nat(_) == t1 : Nat}; Gn.lit.twice(1n, 8388608, {==}))) : Sp.Le(1n+Nt.Flat.code(s, k), _); (+n = Nt.Flat.size(k); %Equal.sym(Nat, t1, t2, No.twice(U32.to_nat(8388608))) : Sp.Le(1n+Nat.add(n, Nat.double(s)), _); %Equal.sym(Nat, Nat.double(s), Nat.add(s, s), No.twice(s)) : Sp.Le(1n+Nat.add(n, _), t2); +g = Sarr_tr.size.some(k); L.le([n, s, U32.to_nat(8388608)], [L.f.P2(), L.f.P2(), L.F{L.C{1n}, L.V{0n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.V{2n}, L.V{2n}}, (h, (h, (g, {==})))))))
 
-def code.at(+k: Nat, +s: Nat, +h: Sp.Le(Nat.add(Nt.Flat.size(k), s), U32.to_nat(8388608))) -> Sp.And({U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216) == True{} : Bool}, {Nt.Nat.fits(Nt.Flat.code(s, k)) == True{} : Bool}):
-  lt.lit(Nt.Flat.code(s, k), 16777216, (%Equal.sym(Nat, U32.to_nat(16777216), Nat.double(U32.to_nat(8388608)), twice.lit(8388608, 16777216, {==}, {==})) : Sp.Le(1n+Nt.Flat.code(s, k), _); (+n = Nt.Flat.size(k); %Equal.sym(Nat, Nat.double(U32.to_nat(8388608)), Nat.add(U32.to_nat(8388608), U32.to_nat(8388608)), Gn.double.add(U32.to_nat(8388608))) : Sp.Le(1n+Nat.add(n, Nat.double(s)), _); %Equal.sym(Nat, Nat.double(s), Nat.add(s, s), Gn.double.add(s)) : Sp.Le(1n+Nat.add(n, _), Nat.add(U32.to_nat(8388608), U32.to_nat(8388608))); +g = size.pos(k); L.le([n, s, U32.to_nat(8388608)], [L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{1n}}}}, L.P{L.V{2n}, L.V{2n}}, (h, (h, (g, {==})))))))
-
-def fits.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +s: Nat, +k: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: Sp.Le(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea)), +at: {Nt.Flat.is_at(k, s) == True{} : Bool}) ->
-  {Nt.Flat.fits(s, k) == True{} : Bool}:
-  {\{Tuple: c1 => c2 => K.and.i(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216), Nt.Nat.fits(Nt.Flat.code(s, k)), K.and.i(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, s), U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216), K.and.i(Nat.is_le(k, Nt.Flat.depth()), Nt.Flat.is_at(k, s), Aq.deep.sees(f, ds, max, a, t, ea, k, s, flat, le, sees), at), c1), c2); \{}} : @h2: Sp.And({U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216) == True{} : Bool}, {Nt.Nat.fits(Nt.Flat.code(s, k)) == True{} : Bool}) -> {(Nat.is_le(k, Nt.Flat.depth()) && Nt.Flat.is_at(k, s) && U32.is_lt(U32.from_nat(Nt.Flat.code(s, k)), 16777216) && Nt.Nat.fits(Nt.Flat.code(s, k))) == True{} : Bool}}(code.at(k, s, (%Equal.sym(Nat, U32.to_nat(8388608), Nt.Flat.size(Nt.Flat.depth()), Aq.most.of(Nt.Flat.depth(), 8388608, {==}, {==})) : Sp.Le(Nat.add(Nt.Flat.size(k), s), _); K.le.trans(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth()), le, {\{Tuple: +b => \{Tuple: +x => \{Tuple: has => \{Tuple: _ => at0 => (+at3 = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}; {\{A.Blk: _ => +j => +es => +us => +at2 => \{Tuple: \{Tuple: \{Tuple: \{Tuple: _ => \{Tuple: deep => len => _ => _ => _ => (%Equal.sym(Nat, A.Els.len(ea), Nt.Flat.size(j), Equal.trans(Nat, A.Els.len(ea), A.Els.len(es), Nt.Flat.size(j), Ae.vers.len(us, es, 2n+b, a, ea, at2), len)) : Sp.Le(_, Nt.Flat.size(Nt.Flat.depth())); Ad2.size.mono(j, Nt.Flat.depth(), deep)); \{}}; \{}}; \{}}; \{}}; \{}}; \{A.Gap: _ => +at2 => _ => K.none.some(List<&2, A.Row()>, Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())), ea, at2); \{A.Log: _ => _ => +at2 => _ => K.none.some(List<&2, A.Row()>, Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth())), ea, at2); \{}}}} : @x2: A.Blk -> @+at2: {A.Blk.at(x2, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>} -> @g2: Al.Block.is(x2, b, Nt.Flat.ws(f), A.Dir.end(ds)) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth()))}(x, at3, Al.dir.block(ds, Nt.Flat.ws(f), b, x, Av.flat.dir(f, ds, max, flat), has))); \{}}; \{}}; \{}}; \{}} : @sees2: A.Dir.sees(ds, a, t, ea) -> Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth()))}(sees)))))
+def fits.of(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +s: Nat, +k: Nat, +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea), +le: A.le.size(k, s, ea), +at: K.Yes(Nt.Flat.is_at(k, s))) ->
+  K.Yes(Nt.Flat.fits(s, k)):
+  -t5 = Te.is_lt.of3(s, k)
+  -t4 = Nt.Flat.is_at(k, s)
+  -t3 = Nt.Nat.fits(Nt.Flat.code(s, k))
+  -t2 = Nat.is_le(k, Nt.Flat.depth())
+  -t1 = Sp.Le(A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth()))
+  {\{Tuple: c1 => c2 => K.and.i(t2 && t4 && t5, t3, K.and.i(t2 && t4, t5, K.and.i(t2, t4, Aq.deep.sees(f, ds, max, a, t, ea, k, s, flat, le, sees), at), c1), c2); \{}} : @h2: Sp.And(K.Yes(t5), K.Yes(t3)) -> K.Yes((t2 && t4 && t5 && t3))}(code.at(k, s, (%Equal.sym(Nat, U32.to_nat(8388608), Nt.Flat.size(Nt.Flat.depth()), Aq.most.of(Nt.Flat.depth(), 8388608, {==}, {==})) : Sp.Le(Nat.add(Nt.Flat.size(k), s), _); K.le.trans(Nat.add(Nt.Flat.size(k), s), A.Els.len(ea), Nt.Flat.size(Nt.Flat.depth()), le, {\{Tuple: +b => \{Tuple: +x => \{Tuple: has => \{Tuple: _ => at0 => (+at3 = {at0 : {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}}; {\{A.Blk: _ => +j => es => us => at2 => \{Tuple: \{Tuple: \{Tuple: \{Tuple: _ => \{Tuple: deep => len => _ => _ => _ => (%Equal.sym(Nat, A.Els.len(ea), Nt.Flat.size(j), (%len : {A.Els.len(ea) == _ : Nat}; Ae.vers.len(us, es, 2n+b, a, ea, at2))) : Sp.Le(_, Nt.Flat.size(Nt.Flat.depth())); Ad2.size.mono(j, Nt.Flat.depth(), deep)); \{}}; \{}}; \{}}; \{}}; \{}}; \{A.Gap: _ => at2 => _ => K.none.some(List<&2, A.Row()>, t1, ea, at2); \{A.Log: _ => _ => at2 => _ => K.none.some(List<&2, A.Row()>, t1, ea, at2); \{}}}} : @x2: A.Blk -> @+at2: {A.Blk.at(x2, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>} -> @g2: Al.Block.is(x2, b, Nt.Flat.ws(f), A.Dir.end(ds)) -> t1}(x, at3, Al.dir.block(ds, Nt.Flat.ws(f), b, x, Sarr_ce.flat.in(f, ds, max, flat), has))); \{}}; \{}}; \{}}; \{}} : @sees2: A.Dir.sees(ds, a, t, ea) -> t1}(sees)))))
 
 # the address of an array that is there is in the memory
 def in.sees(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +t: A.Sh, +ea: List<&2, A.Row()>, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +flat: A.Flat.is(f, ds, max), +sees: A.Dir.sees(ds, a, t, ea)) -> Ao.In(f, a):
   (+b, (+x, (+has, (+sh, +at)))) = sees
   +ws = Nt.Flat.ws(f)
   +m = {Ag.flat.reads(ds, f, max, c, flat) : Ag.Reads(ds, f)}
-  +in = {Av.flat.dir(f, ds, max, flat) : A.Dir.in(ds, Nt.Flat.ws(f))}
+  +in = {Sarr_ce.flat.in(f, ds, max, flat) : A.Dir.in(ds, Nt.Flat.ws(f))}
   Al.held.in(ds, f, a, 1n, 1n+a, Ag.reads.memory(ds, f, m), K.p2.snd(A.Is(Nt.Flat.ws(f), a, A.Sh.wd(t, b)), Al.Held(ds, a, 1n), Ag.blk.word(x, ds, ws, in, a, t, b, ea, Ag.reads.linked(ds, f, b, x, m, has), has, Al.dir.block(ds, ws, b, x, in, has), sh, at)), K.le.refl(1n+a))
 
 # LAW: a word can be an array that is there
-def fit(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +hm: Sp.Le(max, U32.to_nat(Sp.Pages.most())), +flat: A.Flat.is(f, ds, max), h: A.Arr(ds, a, s, k, z)) ->
+def fit(+f: Nt.Wd, +ds: List<&2, A.Blk>, +max: Nat, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tree, +hm: Sp.le.most(max), +flat: A.Flat.is(f, ds, max), h: A.Arr(ds, a, s, k, z)) ->
   {Nt.Wd.fit(Nt.Wd.arr{a, s, k, False{}}) == Some{Nt.Wd.arr{a, s, k, False{}}} : Maybe<&2, Nt.Wd>}:
   (+t, (+ea, (+sees, (+le, (+at, _))))) = h
   O.fit.yes(Nt.Wd.arr{a, s, k, False{}}, Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), K.and.i(Nt.Nat.fits8(a), Nt.Flat.fits(s, k),
@@ -126,10 +124,10 @@ def half(first: Bool, +ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +z: Sp.Tr
   match first:
     case True{}:
       (+t, (+ea, (+sees, (+le, (+at, e))))) = h
-      (t, (ea, (sees, ((+c = Nt.Flat.size(k); +g = {(%Gn.double.add(c) : Sp.Le(Nat.add(_, s), A.Els.len(ea)); le) : Sp.Le(Nat.add(Nat.add(c, c), s), A.Els.len(ea))}; L.le([c, s, A.Els.len(ea)], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (g, {==}))), (at.low(k, s, at), Equal.cong(Sp.Tree, Sp.Tree, y => Tree.part(y, 0n), z, A.Els.tree(t, 1n+k, s, ea), e))))))
+      (t, (ea, (sees, ((+c = Nt.Flat.size(k); +g = {(%No.twice(c) : Sp.Le(Nat.add(_, s), A.Els.len(ea)); le) : Sp.Le(Nat.add(Nat.add(c, c), s), A.Els.len(ea))}; L.le([c, s, A.Els.len(ea)], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.V{1n}}, L.V{2n}, (g, {==}))), (at.low(k, s, at), (%e : {Tree.part(z, 0n) == Tree.part(_, 0n) : Sp.Tree}; {==}))))))
     case False{}:
       (+t2, (+ea2, (+sees2, (+le2, (+at2, e2))))) = h
-      (t2, (ea2, (sees2, ((+c2 = Nt.Flat.size(k); +g2 = {(%Gn.double.add(c2) : Sp.Le(Nat.add(_, s), A.Els.len(ea2)); le2) : Sp.Le(Nat.add(Nat.add(c2, c2), s), A.Els.len(ea2))}; L.le([c2, s, A.Els.len(ea2)], [L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (g2, {==}))), (at.high(k, s, at2), Equal.cong(Sp.Tree, Sp.Tree, y2 => Tree.part(y2, 1n), z, A.Els.tree(t2, 1n+k, s, ea2), e2))))))
+      (t2, (ea2, (sees2, ((+c2 = Nt.Flat.size(k); +g2 = {(%No.twice(c2) : Sp.Le(Nat.add(_, s), A.Els.len(ea2)); le2) : Sp.Le(Nat.add(Nat.add(c2, c2), s), A.Els.len(ea2))}; L.le([c2, s, A.Els.len(ea2)], [L.F{L.p.P6(), L.V{2n}}], L.P{L.V{0n}, L.P{L.V{0n}, L.V{1n}}}, L.V{2n}, (g2, {==}))), (at.high(k, s, at2), (%e2 : {Tree.part(z, 1n) == Tree.part(_, 1n) : Sp.Tree}; {==}))))))
 
 # LAW: an operation that takes half of an array gives a word for it
 def Half.op(first: Bool) -> Nt.Op:

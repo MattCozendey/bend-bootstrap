@@ -31,7 +31,7 @@ def NM.room(n: Da.NM) -> U32:
       x
 
 type Full<-r: R.Named> is Data:
-  Full{n: Da.NM, k: U32, e: {r == R.Named{Da.na(n), k} : R.Named}, d: {U32.is_zero(NM.room(n)) == True{} : Bool}}
+  Full{n: Da.NM, k: U32, e: {r == R.Named{Da.na(n), k} : R.Named}, d: K.Yes(U32.is_zero(NM.room(n)))}
 
 type Named<-r: R.Named> is Data:
   Named{n: Da.NM, k: U32, e: {r == R.Named{Da.na(n), k} : R.Named}}
@@ -41,15 +41,15 @@ def named_of(r: R.Named) -> Named<r>:
     case R.Named{n, k}:
       {\{Da.NaOf: x => e => (%Equal.sym(R.Names, n, Da.na(x), e) : Named<R.Named{_, k}>; Named{x, k, {==}}); \{}} : @o2: Da.NaOf<n> -> Named<R.Named{n, k}>}(Da.na_of(n))
 
-def full_of(-r: R.Named, p: Named<r>, h: {NoRoomN(r) == True{} : Bool}) -> Full<r>:
+def full_of(-r: R.Named, p: Named<r>, h: K.Yes(NoRoomN(r))) -> Full<r>:
   match p:
     case Named{+n, k, +e}:
       Full{n, k, e,
-        (%{\{Da.NM: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: Da.NM -> {NoRoom(Da.na(n2)) == U32.is_zero(NM.room(n2)) : Bool}}(n) : {_ == True{} : Bool};
-         %e : {NoRoomN(_) == True{} : Bool}; h)}
+        (%{\{Da.NM: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: Da.NM -> {NoRoom(Da.na(n2)) == U32.is_zero(NM.room(n2)) : Bool}}(n) : K.Yes(_);
+         %e : K.Yes(NoRoomN(_)); h)}
 
-def number(way: Nat, dense: Array<U32>, k: U32, x: U32, rows: Array<R.Letter>, heads: Array<U32>, mask: U32, count: U32, room: U32, +used: U32, most: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
-  {NoRoomN(R.Name.number(way, dense, k, x, rows, heads, mask, count, room, used, most)) == True{} : Bool}:
+def number(way: Nat, dense: Array<U32>, k: U32, x: U32, rows: Array<R.Letter>, heads: Array<U32>, mask: U32, count: U32, room: U32, +used: U32, most: U32, d: K.Yes(U32.is_zero(room))) ->
+  K.Yes(NoRoomN(R.Name.number(way, dense, k, x, rows, heads, mask, count, room, used, most))):
   match way:
     case 0n:
       d
@@ -58,13 +58,13 @@ def number(way: Nat, dense: Array<U32>, k: U32, x: U32, rows: Array<R.Letter>, h
     case 2n+_:
       {==}
 
-def dense(n: Da.NM, +k: U32, d: {U32.is_zero(NM.room(n)) == True{} : Bool}) -> {NoRoomN(R.Name.dense(Da.na(n), k)) == True{} : Bool}:
+def dense(n: Da.NM, +k: U32, d: K.Yes(U32.is_zero(NM.room(n)))) -> K.Yes(NoRoomN(R.Name.dense(Da.na(n), k))):
   match n:
     case Da.NM{rows, heads, mask, count, room, dense, +used, +most}:
-      {\{Tuple: dense2 => +x => number(Bool.pick(Nat, U32.is_zero(x), Bool.pick(Nat, U32.is_lt(used, most), 1n, 2n), 0n), dense2, k, x, Ar.arr(R.Letter, rows), Ar.arr(U32, heads), mask, count, room, used, most, d); \{}} : @r2: Array<U32> & U32 -> {NoRoomN(R.Name.numbered(r2, k, Ar.arr(R.Letter, rows), Ar.arr(U32, heads), mask, count, room, used, most)) == True{} : Bool}}(Array.get(U32, Ar.arr(U32, dense), k))
+      {\{Tuple: dense2 => +x => number(Bool.pick(Nat, U32.is_zero(x), Bool.pick(Nat, U32.is_lt(used, most), 1n, 2n), 0n), dense2, k, x, Ar.arr(R.Letter, rows), Ar.arr(U32, heads), mask, count, room, used, most, d); \{}} : @r2: Array<U32> & U32 -> K.Yes(NoRoomN(R.Name.numbered(r2, k, Ar.arr(R.Letter, rows), Ar.arr(U32, heads), mask, count, room, used, most)))}(Array.get(U32, Ar.arr(U32, dense), k))
 
-def put(way: Nat, i: U32, rows: Array<R.Letter>, heads: Array<U32>, mask: U32, +count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, h: U32, first: U32, b: U32, prev: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
-  {NoRoomN(R.Name.put(way, i, rows, heads, mask, count, room, dense, used, most, h, first, b, prev)) == True{} : Bool}:
+def put(way: Nat, i: U32, rows: Array<R.Letter>, heads: Array<U32>, mask: U32, +count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, h: U32, first: U32, b: U32, prev: U32, d: K.Yes(U32.is_zero(room))) ->
+  K.Yes(NoRoomN(R.Name.put(way, i, rows, heads, mask, count, room, dense, used, most, h, first, b, prev))):
   match way:
     case 0n:
       d
@@ -73,23 +73,38 @@ def put(way: Nat, i: U32, rows: Array<R.Letter>, heads: Array<U32>, mask: U32, +
     case 2n+_:
       {==}
 
-def first(r: Array<U32> & U32, rows: Array<R.Letter>, mask: U32, +count: U32, +room: U32, dense: Array<U32>, used: U32, most: U32, h: U32, +b: U32, +prev: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
-  {NoRoomN(R.Name.first(r, rows, mask, count, room, dense, used, most, h, b, prev)) == True{} : Bool}:
+def first(r: Array<U32> & U32, rows: Array<R.Letter>, mask: U32, +count: U32, +room: U32, dense: Array<U32>, used: U32, most: U32, h: U32, +b: U32, +prev: U32, d: K.Yes(U32.is_zero(room))) ->
+  K.Yes(NoRoomN(R.Name.first(r, rows, mask, count, room, dense, used, most, h, b, prev))):
   (heads, +fi) = r
-  {\{R.Seek: rows2 => +i => _ => put(Bool.pick(Nat, U32.is_zero(i), Bool.pick(Nat, U32.is_lt(count, room), 1n, 2n), 0n), i, rows2, heads, mask, count, room, dense, used, most, h, fi, b, prev, d); \{}} : @w2: R.Seek -> {NoRoomN(R.Name.found(w2, heads, mask, count, room, dense, used, most, h, fi, b, prev)) == True{} : Bool}}(R.Seek.go(S.Steps.of(fi), R.Seek{rows, fi, U32.is_zero(fi)}, b, prev))
+  {\{R.Seek: rows2 => +i => _ => put(Bool.pick(Nat, U32.is_zero(i), Bool.pick(Nat, U32.is_lt(count, room), 1n, 2n), 0n), i, rows2, heads, mask, count, room, dense, used, most, h, fi, b, prev, d); \{}} : @w2: R.Seek -> K.Yes(NoRoomN(R.Name.found(w2, heads, mask, count, room, dense, used, most, h, fi, b, prev)))}(R.Seek.go(S.Steps.of(fi), R.Seek{rows, fi, U32.is_zero(fi)}, b, prev))
 
-def byte(n: Da.NM, +b: U32, +prev: U32, +d: {U32.is_zero(NM.room(n)) == True{} : Bool}) -> {NoRoomN(R.Name.byte(Da.na(n), b, prev)) == True{} : Bool}:
+def guessed(hit: Bool, rows: Array<R.Letter>, heads: Array<U32>, +mask: U32, count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, +b: U32, +prev: U32, i: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
+  {NoRoomN(R.Name.guessed(hit, rows, heads, mask, count, room, dense, used, most, b, prev, i)) == True{} : Bool}:
+  match hit:
+    case True{}:
+      d
+    case False{}:
+      +h = U32.and(R.Letter.hash(b, prev), mask)
+      first(Array.get(U32, heads, h), rows, mask, count, room, dense, used, most, h, b, prev, d)
+
+def guess(r: Array<R.Letter> & R.Letter, heads: Array<U32>, mask: U32, +count: U32, room: U32, dense: Array<U32>, used: U32, most: U32, +b: U32, +prev: U32, +i: U32, d: {U32.is_zero(room) == True{} : Bool}) ->
+  {NoRoomN(R.Name.guess(r, heads, mask, count, room, dense, used, most, b, prev, i)) == True{} : Bool}:
+  match r:
+    case (rows, R.Letter{b2, prev2, _}):
+      guessed(Bool.and(U32.is_lt(i, count), U32.is_zero(U32.or(U32.xor(b, b2), U32.xor(prev, prev2)))), rows, heads, mask, count, room, dense, used, most, b, prev, i, d)
+
+def byte(n: Da.NM, +b: U32, +prev: U32, d: {U32.is_zero(NM.room(n)) == True{} : Bool}) -> {NoRoomN(R.Name.byte(Da.na(n), b, prev)) == True{} : Bool}:
   match n:
-    case Da.NM{rows, +heads, +mask, +count, +room, dense, +used, +most}:
+    case Da.NM{rows, heads, mask, count, room, dense, used, most}:
       +i = U32.inc(prev)
-      {\{Tuple: +rows2 => \{R.Letter: b2 => prev2 => _ => By.bool(Bool.and(U32.is_lt(i, count), U32.is_zero(U32.or(U32.xor(b, b2), U32.xor(prev, prev2)))), hit => {NoRoomN(R.Name.guessed(hit, rows2, Ar.arr(U32, heads), mask, count, room, Ar.arr(U32, dense), used, most, b, prev, i)) == True{} : Bool}, d, (+h = U32.and(R.Letter.hash(b, prev), mask); first(Array.get(U32, Ar.arr(U32, heads), h), rows2, mask, count, room, Ar.arr(U32, dense), used, most, h, b, prev, d))); \{}}; \{}} : @r2: Array<R.Letter> & R.Letter -> {NoRoomN(R.Name.guess(r2, Ar.arr(U32, heads), mask, count, room, Ar.arr(U32, dense), used, most, b, prev, i)) == True{} : Bool}}(Array.get(R.Letter, Ar.arr(R.Letter, rows), i))
+      guess(Array.get(R.Letter, Ar.arr(R.Letter, rows), i), Ar.arr(U32, heads), mask, count, room, Ar.arr(U32, dense), used, most, b, prev, i, d)
 
 # Readers
 # -------
 
 type Out<-m: St.M, -n: Da.NM> is Data:
-  Out.steps{e: {U32.is_zero(St.M.left(m)) == True{} : Bool}}
-  Out.room{e: {U32.is_zero(NM.room(n)) == True{} : Bool}}
+  Out.steps{e: K.Yes(U32.is_zero(St.M.left(m)))}
+  Out.room{e: K.Yes(U32.is_zero(NM.room(n)))}
 
 type Over<-r: R.Reader> is Data:
   Over.bad{m: St.M, n: Da.NM, st: List<&2, U32>, order: Ar.Tree<U32>, count: U32, e: {r == R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, True{}} : R.Reader}}
@@ -102,7 +117,7 @@ def no(+m: St.M, +n: Da.NM, +order: Ar.Tree<U32>, +count: U32) -> Over<R.Reader.
   Over.bad{m, n, Nil{}, order, count, {==}}
 
 # r: the store and the number that a term gives. g: with no step it has none
-def made(-m: St.M, +n: Da.NM, o: Out<m, n>, -r: S.St & U32, p: Da.PairOf<r>, g: {U32.is_zero(St.M.left(m)) == True{} : Bool} -> De.Gone<r>, +order: Ar.Tree<U32>, +count: U32, +st: List<&2, U32>) ->
+def made(-m: St.M, +n: Da.NM, o: Out<m, n>, -r: S.St & U32, p: Da.PairOf<r>, g: St.Yes.left(m) -> De.Gone<r>, +order: Ar.Tree<U32>, +count: U32, +st: List<&2, U32>) ->
   Over<R.Reader.made(r, Da.na(n), Ar.arr(U32, order), count, st)>:
   match o:
     case Out.steps{e}:
@@ -116,7 +131,7 @@ def made(-m: St.M, +n: Da.NM, o: Out<m, n>, -r: S.St & U32, p: Da.PairOf<r>, g: 
 type NamedOut<-m: St.M, -r: R.Named> is Data:
   NamedOut{n: Da.NM, k: U32, e: {r == R.Named{Da.na(n), k} : R.Named}, o: Out<m, n>}
 
-def named(-m: St.M, -n: Da.NM, o: Out<m, n>, -r: R.Named, p: Named<r>, g: {U32.is_zero(NM.room(n)) == True{} : Bool} -> {NoRoomN(r) == True{} : Bool}) -> NamedOut<m, r>:
+def named(-m: St.M, -n: Da.NM, o: Out<m, n>, -r: R.Named, p: Named<r>, g: K.Yes(U32.is_zero(NM.room(n))) -> K.Yes(NoRoomN(r))) -> NamedOut<m, r>:
   match o:
     case Out.steps{e}:
       match p:
@@ -149,8 +164,9 @@ def with_label(+m: St.M, -r: R.Named, h: NamedOut<m, r>, +order: Ar.Tree<U32>, +
 def with_mat(+m: St.M, -r: R.Named, h: NamedOut<m, r>, +order: Ar.Tree<U32>, +count: U32, +st: List<&2, U32>, +a: U32, +b: U32) -> Over<R.Reader.with_name(1n, r, St.st(m), Ar.arr(U32, order), count, st, a, b)>:
   match h:
     case NamedOut{+n, +x, e, o}:
+      -t1 = S.Loose.pair(St.st(m), a, b, 0)
       %Equal.sym(R.Named, r, R.Named{Da.na(n), x}, e) : Over<R.Reader.with_name(1n, _, St.st(m), Ar.arr(U32, order), count, st, a, b)>
-      made(m, n, o, S.Mk.mat(St.st(m), x, a, b), Da.pair_of(S.Mk.mat(St.st(m), x, a, b)), d => De.mat(m, d, x, a, b), order, count, st)
+      made(m, n, o, S.Mk.mat(St.st(m), x, a, b), Da.pair_of(S.Mk.mat(St.st(m), x, a, b)), d => {\{De.Same: +x2 => e => (%Equal.sym(S.St & U32, t1, (St.st(m), x2), e) : De.Gone<S.Mk.mat.at(_, x, a, b)>; De.mk_gone(m, d, 11, 0, x, a, b, x2)); \{}} : @h2: De.Same<m, t1> -> De.Gone<S.Mk.mat.at(t1, x, a, b)>}(De.pair(m, a, b, 0)), order, count, st)
 
 # m with the def x at the number k
 def With.def(m: St.M, +k: U32, x: S.Def) -> St.M:
@@ -168,11 +184,13 @@ def store_eq(m: St.M, +k: U32, +x: S.Def) -> {R.Def.store(St.st(m), k, x) == St.
 def reader_def(closed: Bool, +m: St.M, -r: R.Named, h: NamedOut<m, r>, +order: Ar.Tree<U32>, +count: U32, +st: List<&2, U32>, +o: U32, +v: U32, +ty: U32) -> Over<R.Reader.def(r, closed, St.st(m), Ar.arr(U32, order), count, st, o, v, ty)>:
   match closed h:
     case True{} NamedOut{+n, +k, e, u}:
+      -t2 = Array.set(U32, Ar.arr(U32, order), count, k)
       +x : S.Def = S.Def{U32.sub(R.DEFS(), count), ty, v, o}
+      +t1 = With.def(m, k, x)
       %Equal.sym(R.Named, r, R.Named{Da.na(n), k}, e) : Over<R.Reader.def(_, True{}, St.st(m), Ar.arr(U32, order), count, st, o, v, ty)>
-      %Equal.sym(S.St, R.Def.store(St.st(m), k, x), St.st(With.def(m, k, x)), store_eq(m, k, x)) : Over<R.Reader.push(_, Da.na(n), Array.set(U32, Ar.arr(U32, order), count, k), U32.inc(count), st, 0)>
-      %Equal.sym(Array<U32>, Array.set(U32, Ar.arr(U32, order), count, k), Ar.arr(U32, P.With(U32, order, count, k)), P.set_is(U32, order, count, k)) : Over<R.Reader.push(St.st(With.def(m, k, x)), Da.na(n), _, U32.inc(count), st, 0)>
-      pushed(With.def(m, k, x), n, {\{Out.steps: e2 => Out.steps{(%Equal.sym(U32, St.M.left(With.def(m, k, x)), St.M.left(m), {\{St.M: _ => _ => _ => _ => _ => _ => _ => _ => \{St.World: _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @m2: St.M -> {St.M.left(With.def(m2, k, x)) == St.M.left(m2) : U32}}(m)) : {U32.is_zero(_) == True{} : Bool}; e2)}; \{Out.room: +w3262 => Out.room{w3262}; \{}}} : @o2: Out<m, n> -> Out<With.def(m, k, x), n>}(u), P.With(U32, order, count, k), U32.inc(count), st, 0)
+      %Equal.sym(S.St, R.Def.store(St.st(m), k, x), St.st(t1), store_eq(m, k, x)) : Over<R.Reader.push(_, Da.na(n), t2, U32.inc(count), st, 0)>
+      %Equal.sym(Array<U32>, t2, Ar.arr(U32, P.With(U32, order, count, k)), P.set_is(U32, order, count, k)) : Over<R.Reader.push(St.st(t1), Da.na(n), _, U32.inc(count), st, 0)>
+      pushed(t1, n, {\{Out.steps: e2 => Out.steps{(%Equal.sym(U32, St.M.left(t1), St.M.left(m), {\{St.M: _ => _ => _ => _ => _ => _ => _ => _ => \{St.World: _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}} : @m2: St.M -> {St.M.left(With.def(m2, k, x)) == St.M.left(m2) : U32}}(m)) : K.Yes(U32.is_zero(_)); e2)}; \{Out.room: w3262 => Out.room{w3262}; \{}}} : @o2: Out<m, n> -> Out<t1, n>}(u), P.With(U32, order, count, k), U32.inc(count), st, 0)
     case False{} NamedOut{+n, +k, e, _}:
       %Equal.sym(R.Named, r, R.Named{Da.na(n), k}, e) : Over<R.Reader.def(_, closed, St.st(m), Ar.arr(U32, order), count, st, o, v, ty)>
       no(m, n, order, count)

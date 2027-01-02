@@ -12,6 +12,7 @@ import ./edit_refs.bend as R
 import ./solver_check.bend as Ck
 import ./solver_named.bend as Bo
 import ../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 # What a question within some names asks
 # ======================================
@@ -29,7 +30,7 @@ def Names(asked: Asked()) -> R.Names():
     case Con{S.Asked{S.Position{k, _}, _}, rest}:
       Con{k, Names(rest)}
 
-def asks(asked: Asked(), +ks: R.Names(), +q: S.Question, +h: {Sl.Asked.within(asked, ks) == True{} : Bool}) -> {V.Asked.ask(asked, q) == V.Ask.goals{Names(asked)} : V.Ask}:
+def asks(asked: Asked(), +ks: R.Names(), +q: S.Question, +h: K.Yes(Sl.Asked.within(asked, ks))) -> {V.Asked.ask(asked, q) == V.Ask.goals{Names(asked)} : V.Ask}:
   match asked:
     case Nil{}:
       {==}
@@ -48,22 +49,22 @@ def asks(asked: Asked(), +ks: R.Names(), +q: S.Question, +h: {Sl.Asked.within(as
     case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Break{}}, +rest}:
       K.ff({V.Asked.ask(asked, q) == V.Ask.goals{Con{k, Names(rest)}} : V.Ask}, h)
 
-def asked_in(asked: Asked(), +ks: R.Names(), +h: {Sl.Asked.within(asked, ks) == True{} : Bool}) -> {Th.Names.within(Names(asked), ks) == True{} : Bool}:
+def asked_in(asked: Asked(), +ks: R.Names(), +h: K.Yes(Sl.Asked.within(asked, ks))) -> K.Yes(Th.Names.within(Names(asked), ks)):
   match asked:
     case Nil{}:
       {==}
     case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Obey{}}, +rest}:
       K.and.i(Th.Names.has(ks, k), Th.Names.within(Names(rest), ks), K.and.l(Th.Names.has(ks, k), Sl.Asked.within(rest, ks), h), asked_in(rest, ks, K.and.r(Th.Names.has(ks, k), Sl.Asked.within(rest, ks), h)))
     case Con{S.Asked{S.Position{+k, S.Claim.Proven{}}, Contract.Break{}}, +rest}:
-      K.ff({Th.Names.within(Con{k, Names(rest)}, ks) == True{} : Bool}, h)
+      K.ff(K.Yes(Th.Names.within(Con{k, Names(rest)}, ks)), h)
     case Con{S.Asked{S.Position{_, S.Claim.Proven{}}, Contract.Ignore{}}, +rest}:
       asked_in(rest, ks, h)
     case Con{S.Asked{S.Position{_, S.Claim.True{}}, Contract.Ignore{}}, +rest}:
       asked_in(rest, ks, h)
     case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Obey{}}, +rest}:
-      K.ff({Th.Names.within(Con{k, Names(rest)}, ks) == True{} : Bool}, h)
+      K.ff(K.Yes(Th.Names.within(Con{k, Names(rest)}, ks)), h)
     case Con{S.Asked{S.Position{+k, S.Claim.True{}}, Contract.Break{}}, +rest}:
-      K.ff({Th.Names.within(Con{k, Names(rest)}, ks) == True{} : Bool}, h)
+      K.ff(K.Yes(Th.Names.within(Con{k, Names(rest)}, ks)), h)
 
 # The names that the book has
 # ---------------------------
@@ -71,20 +72,20 @@ def asked_in(asked: Asked(), +ks: R.Names(), +h: {Sl.Asked.within(asked, ks) == 
 def None_(m: Maybe<&2, V.Misnamed>) -> Data:
   {m == None{} : Maybe<&2, V.Misnamed>}
 
-def none_bad(asked: Asked(), +ns: R.Names(), +h: {Th.Names.within(Sl.Asked.names(asked), ns) == True{} : Bool}) -> None_(V.Asked.bad(asked, V.Names.of(ns))):
+def none_bad(asked: Asked(), +ns: R.Names(), +h: K.Yes(Te.within.names4(asked, ns))) -> None_(V.Asked.bad(asked, V.Names.of(ns))):
   match asked:
     case Nil{}:
       {==}
     case Con{S.Asked{S.Position{+k, _}, _}, +rest}:
-      By.maybe(Bool, Nm.Trie.get(Bool, k, V.Names.of(ns)), m => @h2: {Ck.is_marked(m) == True{} : Bool} -> None_(V.Name.missing(m, k, V.Asked.bad(rest, V.Names.of(ns)))), h2 => K.ff(None_(Some{V.Misnamed{False{}, k}}), h2), _ => h2 => none_bad(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))((%Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ns)), Th.Names.has(ns, k), Bo.named(ns, k)) : {_ == True{} : Bool}; K.and.l(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
+      By.maybe(Bool, Nm.Trie.get(Bool, k, V.Names.of(ns)), m => @h2: K.Yes(Ck.is_marked(m)) -> None_(V.Name.missing(m, k, V.Asked.bad(rest, V.Names.of(ns)))), h2 => K.ff(None_(Some{V.Misnamed{False{}, k}}), h2), _ => h2 => none_bad(rest, ns, K.and.r(Th.Names.has(ns, k), Te.within.names4(rest, ns), h)))((%Equal.sym(Bool, Y.Marks.has(k, V.Names.of(ns)), Th.Names.has(ns, k), Bo.named(ns, k)) : K.Yes(_); K.and.l(Th.Names.has(ns, k), Te.within.names4(rest, ns), h)))
 
-def bad_named(asked: Asked(), +ns: R.Names(), h: None_(V.Asked.bad(asked, V.Names.of(ns)))) -> {Th.Names.within(Sl.Asked.names(asked), ns) == True{} : Bool}:
+def bad_named(asked: Asked(), +ns: R.Names(), h: None_(V.Asked.bad(asked, V.Names.of(ns)))) -> K.Yes(Te.within.names4(asked, ns)):
   match asked:
     case Nil{}:
       {==}
     case Con{S.Asked{S.Position{+k, _}, _}, +rest}:
-      %Bo.named(ns, k) : {Bool.and(_, Th.Names.within(Sl.Asked.names(rest), ns)) == True{} : Bool}
-      By.maybe(Bool, Nm.Trie.get(Bool, k, V.Names.of(ns)), m => @h2: None_(V.Name.missing(m, k, V.Asked.bad(rest, V.Names.of(ns)))) -> {Bool.and(Ck.is_marked(m), Th.Names.within(Sl.Asked.names(rest), ns)) == True{} : Bool}, h2 => K.ft({False{} == True{} : Bool}, Equal.cong(Maybe<&2, V.Misnamed>, Bool, x => Maybe.is_some(&2, V.Misnamed, x), Some{V.Misnamed{False{}, k}}, None{}, h2)), _ => h2 => bad_named(rest, ns, h2))(h)
+      %Bo.named(ns, k) : K.Yes(Bool.and(_, Te.within.names4(rest, ns)))
+      By.maybe(Bool, Nm.Trie.get(Bool, k, V.Names.of(ns)), m => @h2: None_(V.Name.missing(m, k, V.Asked.bad(rest, V.Names.of(ns)))) -> K.Yes(Bool.and(Ck.is_marked(m), Te.within.names4(rest, ns))), h2 => K.ft(K.Yes(False{}), (%h2 : {Maybe.is_some(&2, V.Misnamed, Some{V.Misnamed{False{}, k}}) == Maybe.is_some(&2, V.Misnamed, _) : Bool}; {==})), _ => h2 => bad_named(rest, ns, h2))(h)
 
 # The question
 # ------------
@@ -95,36 +96,36 @@ def Question.names(q: S.Question) -> R.Names():
       Names(asked)
 
 # names that hold all names in it hold those that it asks for
-def listed_step(+k: R.Name(), +js: R.Names(), +ns: R.Names(), +more: Bool, h: {Bool.and(Th.Names.has(ns, k), more) == True{} : Bool}, ih: {Th.Names.within(js, ns) == True{} : Bool}) -> {Th.Names.within(Con{k, js}, ns) == True{} : Bool}:
+def listed_step(+k: R.Name(), +js: R.Names(), +ns: R.Names(), +more: Bool, h: K.Yes(Bool.and(Th.Names.has(ns, k), more)), ih: K.Yes(Th.Names.within(js, ns))) -> K.Yes(Th.Names.within(Con{k, js}, ns)):
   K.and.i(Th.Names.has(ns, k), Th.Names.within(js, ns), K.and.l(Th.Names.has(ns, k), more, h), ih)
 
-def listed_names(asked: Asked(), +ns: R.Names(), +h: {Th.Names.within(Sl.Asked.names(asked), ns) == True{} : Bool}) -> {Th.Names.within(Names(asked), ns) == True{} : Bool}:
+def listed_names(asked: Asked(), +ns: R.Names(), +h: K.Yes(Te.within.names4(asked, ns))) -> K.Yes(Th.Names.within(Names(asked), ns)):
   match asked:
     case Nil{}:
       {==}
     case Con{S.Asked{S.Position{+k, _}, Contract.Ignore{}}, +rest}:
-      listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h))
+      listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Te.within.names4(rest, ns), h))
     case Con{S.Asked{S.Position{+k, _}, Contract.Obey{}}, +rest}:
-      listed_step(k, Names(rest), ns, Th.Names.within(Sl.Asked.names(rest), ns), h, listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
+      listed_step(k, Names(rest), ns, Te.within.names4(rest, ns), h, listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Te.within.names4(rest, ns), h)))
     case Con{S.Asked{S.Position{+k, _}, Contract.Break{}}, +rest}:
-      listed_step(k, Names(rest), ns, Th.Names.within(Sl.Asked.names(rest), ns), h, listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Th.Names.within(Sl.Asked.names(rest), ns), h)))
+      listed_step(k, Names(rest), ns, Te.within.names4(rest, ns), h, listed_names(rest, ns, K.and.r(Th.Names.has(ns, k), Te.within.names4(rest, ns), h)))
 
-def listed_in(q: S.Question, +ns: R.Names(), h: {Th.Names.within(Sl.Question.names(q), ns) == True{} : Bool}) -> {Th.Names.within(Question.names(q), ns) == True{} : Bool}:
+def listed_in(q: S.Question, +ns: R.Names(), h: K.Yes(Th.Names.within(Sl.Question.names(q), ns))) -> K.Yes(Th.Names.within(Question.names(q), ns)):
   match q:
     case S.Question{+asked, _}:
       listed_names(asked, ns, h)
 
-def question_in(q: S.Question, +ks: R.Names(), h: {Sl.Question.within(q, ks) == True{} : Bool}) -> {Th.Names.within(Question.names(q), ks) == True{} : Bool}:
+def question_in(q: S.Question, +ks: R.Names(), h: K.Yes(Sl.Question.within(q, ks))) -> K.Yes(Th.Names.within(Question.names(q), ks)):
   match q:
     case S.Question{+asked, Contract.Ignore{}}:
       asked_in(asked, ks, h)
     case S.Question{+asked, Contract.Obey{}}:
-      K.ff({Th.Names.within(Names(asked), ks) == True{} : Bool}, h)
+      K.ff(K.Yes(Th.Names.within(Names(asked), ks)), h)
     case S.Question{+asked, Contract.Break{}}:
-      K.ff({Th.Names.within(Names(asked), ks) == True{} : Bool}, h)
+      K.ff(K.Yes(Th.Names.within(Names(asked), ks)), h)
 
 # when the book has all names in it, it asks that these are proven, and nothing else
-def question_asks(q: S.Question, +ks: R.Names(), +ns: R.Names(), h: {Sl.Question.within(q, ks) == True{} : Bool}, hb: {Th.Names.within(Sl.Question.names(q), ns) == True{} : Bool}) -> {V.Question.ask(q, V.Names.of(ns)) == V.Ask.goals{Question.names(q)} : V.Ask}:
+def question_asks(q: S.Question, +ks: R.Names(), +ns: R.Names(), h: K.Yes(Sl.Question.within(q, ks)), hb: K.Yes(Th.Names.within(Sl.Question.names(q), ns))) -> {V.Question.ask(q, V.Names.of(ns)) == V.Ask.goals{Question.names(q)} : V.Ask}:
   match q:
     case S.Question{+asked, Contract.Ignore{}}:
       %Equal.sym(Maybe<&2, V.Misnamed>, V.Asked.bad(asked, V.Names.of(ns)), None{}, none_bad(asked, ns, hb)) : {V.Ask.rest(_, asked, Contract.Ignore{}) == V.Ask.goals{Names(asked)} : V.Ask}

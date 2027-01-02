@@ -25,6 +25,7 @@ import ./walk_val.bend as W
 import ./walk_wrong.bend as Wr
 import ./walk_flow.bend as Wf
 import ./join_walk.bend as Wk
+import ./terms.bend as Te
 
 def St(+c: Fl.Code, +e: Fl.Val, +F: Y.Frs()) -> Fl.State:
   Fl.State{c, e, F}
@@ -53,7 +54,7 @@ def like(+p: Fs.Prog, +u: Fl.State, +u2: Fl.State, +t: Fl.Step, +s: {Fl.State.st
       Inl{like.wrong(m, p, u, u2, s, h)}
     case Inr{Tuple{+i, Tuple{+j, Tuple{r, l}}}}:
       Inr{(i, (j, ((%s : Rn.R(p, Fl.State.run(i, Js.Raw(p), _), Fl.State.run(1n+j, Js.Mid(p), t)); r),
-        (%s : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : E.T(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
+        (%s : K.Yes(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(Fs.State.words(u2), Fs.Run.words(i, Js.Raw(p), _)))); %w : K.Yes(Nat.is_le(Fs.Run.words(1n+j, Js.Mid(p), t), Nat.max(_, Fs.Run.words(i, Js.Raw(p), Fl.State.step(Js.Raw(p), u))))); l))))}
 
 # the old side runs first
 def runs(k: Nat, +p: Fs.Prog, s: Fl.Step, +t: Fl.Step, h: Rn.Seg(p, Fl.State.run(k, Js.Raw(p), s), t)) -> Rn.Seg(p, s, t):
@@ -77,8 +78,8 @@ def One(+y: Fl.Val, +x: Fl.Val) -> Fl.Val:
 
 # the pair of y and x has no cell in the new code
 def pair.inv(+G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F: Y.Frs(), +a1: Fl.Atom, +a2: Fl.Atom, +y: Fl.Val, +x: Fl.Val, +q1: {Fl.Atom.val(g2, a1) == Some{y} : E.Mv()}, +q2: {Fl.Atom.val(g2, a2) == Some{x} : E.Mv()},
-  +t1: E.T(Fl.Val.is_term(y)), +t2: E.T(Fl.Val.is_term(x)), l: {Fl.Val.length(g2) == m2 : Nat}, kn: Y.Knowns(k2, g2), hs: Y.Helds(ws, g2, G, F)) -> La.Inv(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, G):
-  (l, ((({==}, (Fl.Val.con{y, Fl.Val.con{x, Fl.Val.nil{}}}, ((%Equal.sym(E.Mv(), Fl.Atom.val(g2, a1), Some{y}, q1) : {Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g2, a2), Some{Fl.Val.nil{}})) == Some{Fl.Val.con{y, Fl.Val.con{x, Fl.Val.nil{}}}} : E.Mv()}; %Equal.sym(E.Mv(), Fl.Atom.val(g2, a2), Some{x}, q2) : {Fl.Atom.vals.con(Some{y}, Fl.Atom.vals.con(_, Some{Fl.Val.nil{}})) == Some{Fl.Val.con{y, Fl.Val.con{x, Fl.Val.nil{}}}} : E.Mv()}; {==}),
+  +t1: K.Yes(Fl.Val.is_term(y)), +t2: K.Yes(Fl.Val.is_term(x)), l: {Fl.Val.length(g2) == m2 : Nat}, kn: Y.Knowns(k2, g2), hs: Y.Helds(ws, g2, G, F)) -> La.Inv(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, G):
+  (l, ((({==}, (Te.con.con(y, x), ((%Equal.sym(E.Mv(), Fl.Atom.val(g2, a1), Some{y}, q1) : {Fl.Atom.vals.con(_, Fl.Atom.vals.con(Fl.Atom.val(g2, a2), Some{Fl.Val.nil{}})) == Some{Te.con.con(y, x)} : E.Mv()}; %Equal.sym(E.Mv(), Fl.Atom.val(g2, a2), Some{x}, q2) : {Fl.Atom.vals.con(Some{y}, Fl.Atom.vals.con(_, Some{Fl.Val.nil{}})) == Some{Te.con.con(y, x)} : E.Mv()}; {==}),
       ({==}, K.and.i(Fl.Atom.is_term(g2, a1), Fl.Atom.is_term(g2, a2) && True{}, E.term.put(g2, a1, y, q1, t1), K.and.i(Fl.Atom.is_term(g2, a2), True{}, E.term.put(g2, a2, x, q2, t2), {==})))))), Unit{}), (kn, hs)))
 
 def after(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +m2: Nat, +k2: La.Ks(), +ws: La.Hs(), +g2: Fl.Val, +F: Y.Frs(), +a1: Fl.Atom, +a2: Fl.Atom, +y: Fl.Val, +x: Fl.Val, +s: Fl.Step, c: Wk.Comes(Js.Raw(p), s, W.Both(y, x), F), +j: La.Inv(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, G), ih: Ba.Ih(p, z, Fl.Code.ret{Sl.Loc(0n)}, h, all, G)) ->
@@ -87,9 +88,11 @@ def after(+p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +m2: Na
     case Inl{_}:
       c
     case Inr{Tuple{+k, Tuple{+e2, Tuple{+a, Tuple{+r, +q}}}}}:
+      +t2 = St(Fl.Code.ret{a}, e2, F)
+      +t1 = St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F)
       +t = Ba.At(Sl.Code.join(z, Fl.Code.ret{Sl.Loc(0n)}, m2, [Sl.Sym.pair(a1, a2)], k2, ws, h, all), g2, G)
       runs(k, p, s, t, (%Equal.sym(Fl.Step, Fl.State.run(k, Js.Raw(p), s), Fl.Step.next{Fl.State{Fl.Code.ret{a}, e2, F}}, r) : Rn.Seg(p, _, t);
-        like(p, St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), St(Fl.Code.ret{a}, e2, F), t, (%Rn.fine.step(Js.Raw(p), St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F), {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @F3: Y.Frs() -> E.T(Fl.Ret.is_fine(One(y, x), Sl.Loc(0n), F3))}(F)) : {_ == Fl.State.step(Js.Raw(p), St(Fl.Code.ret{a}, e2, F)) : Fl.Step}; %Rn.fine.step(Js.Raw(p), St(Fl.Code.ret{a}, e2, F), {\{Nil: E.term.put(e2, a, W.Both(y, x), q, {==}); \{Con: _ => _ => {==}; \{}}} : @F2: Y.Frs() -> E.T(Fl.Ret.is_fine(e2, a, F2))}(F)) : {Fl.Step.ret(Js.Raw(p), W.Both(y, x), F) == _ : Fl.Step}; %Equal.sym(E.Mv(), Fl.Atom.val(e2, a), Some{W.Both(y, x)}, q) : {Fl.Step.ret(Js.Raw(p), W.Both(y, x), F) == Fl.Step.with(_, v => Fl.Step.ret(Js.Raw(p), v, F)) : Fl.Step}; {==}), (%Equal.sym(E.Mv(), Fl.Atom.val(e2, a), Some{W.Both(y, x)}, q) : {Fs.State.words(St(Fl.Code.ret{Sl.Loc(0n)}, One(y, x), F)) == Nat.add(Fs.Maybe.words(_, False{}), Fs.Frames.words(F)) : Nat}; {==}), ih(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, j))))
+        like(p, t1, t2, t, (%Rn.fine.step(Js.Raw(p), t1, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @F3: Y.Frs() -> K.Yes(Fl.Ret.is_fine(One(y, x), Sl.Loc(0n), F3))}(F)) : {_ == Fl.State.step(Js.Raw(p), t2) : Fl.Step}; %Rn.fine.step(Js.Raw(p), t2, {\{Nil: E.term.put(e2, a, W.Both(y, x), q, {==}); \{Con: _ => _ => {==}; \{}}} : @F2: Y.Frs() -> K.Yes(Fl.Ret.is_fine(e2, a, F2))}(F)) : {Fl.Step.ret(Js.Raw(p), W.Both(y, x), F) == _ : Fl.Step}; %Equal.sym(E.Mv(), Fl.Atom.val(e2, a), Some{W.Both(y, x)}, q) : {Fl.Step.ret(Js.Raw(p), W.Both(y, x), F) == Fl.Step.with(_, v => Fl.Step.ret(Js.Raw(p), v, F)) : Fl.Step}; {==}), (%Equal.sym(E.Mv(), Fl.Atom.val(e2, a), Some{W.Both(y, x)}, q) : {Fs.State.words(t1) == Nat.add(Fs.Maybe.words(_, False{}), Fs.Frames.words(F)) : Nat}; {==}), ih(m2, [Sl.Sym.pair(a1, a2)], k2, ws, One(y, x), g2, F, j))))
 
 # The arguments
 # -------------
@@ -108,22 +111,20 @@ def vals.con(-Gl: Type, +e: Fl.Val, +a: Fl.Atom, +r: Y.Atms(), +vs: Fl.Val, q: {
   k: @+v: Fl.Val -> @+w: Fl.Val -> @+q0: {Fl.Atom.val(e, a) == Some{v} : E.Mv()} -> @+q1: {Fl.Atom.vals(e, r) == Some{w} : E.Mv()} -> @+q2: {Fl.Val.con{v, w} == vs : Fl.Val} -> Gl) -> Gl:
   con.go(Gl, e, a, r, Fl.Atom.val(e, a), Fl.Atom.vals(e, r), {==}, {==}, vs, q, k)
 
-def vals.nil(+e: Fl.Val, +vs: Fl.Val, q: {Fl.Atom.vals(e, Nil{}) == Some{vs} : E.Mv()}) -> {Fl.Val.nil{} == vs : Fl.Val}:
-  K.some.inj(Fl.Val, Fl.Val.nil{}, vs, q)
-
 def Jump(+f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs()) -> Fl.State:
   Fl.State{Fl.Code.jump{f, l}, e, F}
 
 # a jump that has no values goes wrong
 def has(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +t: Fl.Step, k: @+vs: Fl.Val -> @+q0: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()} -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t)) -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t):
-  {\{Some: +vs2 => +q2 => k(vs2, q2); \{None: +q2 => Inl{(1n, (%Equal.sym(E.Mv(), Fl.Atom.vals(e, l), None{}, q2) : {Fl.Step.with(_, vs2 => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs2, F)) == Fl.Step.wrong{} : Fl.Step}; {==}))}; \{}}} : @m2: E.Mv() -> @+q2: {Fl.Atom.vals(e, l) == m2 : E.Mv()} -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t)}(Fl.Atom.vals(e, l), {==})
+  {\{Some: vs2 => q2 => k(vs2, q2); \{None: q2 => Inl{(1n, (%Equal.sym(E.Mv(), Fl.Atom.vals(e, l), None{}, q2) : {Fl.Step.with(_, vs2 => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs2, F)) == Fl.Step.wrong{} : Fl.Step}; {==}))}; \{}}} : @m2: E.Mv() -> @+q2: {Fl.Atom.vals(e, l) == m2 : E.Mv()} -> Rn.Seg(p, Fl.Step.next{Jump(f, l, e, F)}, t)}(Fl.Atom.vals(e, l), {==})
 
 # the first step of a jump
-def jumps(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +vs: Fl.Val, +n: Nat, +c: Fl.Code, +q: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()}, +fd: {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{f, Fl.Way.run{}, n, c}} : Maybe<&2, Fl.Block>}, +len: {Nat.is_eq(n, Fl.Val.length(vs)) == True{} : Bool}) ->
+def jumps(+p: Fs.Prog, +f: Nt.Fn, +l: Y.Atms(), +e: Fl.Val, +F: Y.Frs(), +vs: Fl.Val, +n: Nat, +c: Fl.Code, +q: {Fl.Atom.vals(e, l) == Some{vs} : E.Mv()}, +fd: {Fl.Block.find(Js.Raw(p), f) == Some{Fl.Block{f, Fl.Way.run{}, n, c}} : Maybe<&2, Fl.Block>}, +len: K.Yes(Te.is_eq.of2(n, vs))) ->
   {Fl.State.step(Js.Raw(p), Jump(f, l, e, F)) == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}:
-  %Equal.sym(E.Mv(), Fl.Atom.vals(e, l), Some{vs}, q) : {Fl.Step.with(_, vs0 => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs0, F)) == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}
-  %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Js.Raw(p), f), Some{Fl.Block{f, Fl.Way.run{}, n, c}}, fd) : {Fl.Step.enter(_, Fl.Way.run{}, vs, F) == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}
-  %Equal.sym(Bool, Nat.is_eq(n, Fl.Val.length(vs)), True{}, len) : {Fl.Step.start(_, c, vs, F) == Fl.Step.next{Fl.State{c, vs, F}} : Fl.Step}
+  -t1: Fl.Step = Fl.Step.next{Fl.State{c, vs, F}}
+  %Equal.sym(E.Mv(), Fl.Atom.vals(e, l), Some{vs}, q) : {Fl.Step.with(_, vs0 => Fl.Step.enter(Fl.Block.find(Js.Raw(p), f), Fl.Way.run{}, vs0, F)) == t1 : Fl.Step}
+  %Equal.sym(Maybe<&2, Fl.Block>, Fl.Block.find(Js.Raw(p), f), Some{Fl.Block{f, Fl.Way.run{}, n, c}}, fd) : {Fl.Step.enter(_, Fl.Way.run{}, vs, F) == t1 : Fl.Step}
+  %Equal.sym(Bool, Te.is_eq.of2(n, vs), True{}, len) : {Fl.Step.start(_, c, vs, F) == t1 : Fl.Step}
   {==}
 
 def jump.seg(+p: Fs.Prog, +u: Fl.State, +s: Fl.Step, +t: Fl.Step, j: {Fl.State.step(Js.Raw(p), u) == s : Fl.Step}, k: Rn.Seg(p, s, t)) -> Rn.Seg(p, Fl.Step.next{u}, t):

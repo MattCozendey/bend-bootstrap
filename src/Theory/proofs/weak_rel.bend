@@ -1,6 +1,5 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Solver/spec.bend as D
 import ../../Shared/proofs/kit.bend as K
 
 # A term, and the term in which the names outside a part are unfolded
@@ -23,6 +22,5 @@ def Defs() -> Data:
 
 def and3(+a: Bool, +b: Bool, +c: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}, hc: {c == True{} : Bool}) -> {Bool.and(Bool.and(a, b), c) == True{} : Bool}:
   K.and.i(Bool.and(a, b), c, K.and.i(a, b, ha, hb), hc)
-
 # Shifts and substitutions
 # ------------------------

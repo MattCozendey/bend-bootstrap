@@ -18,7 +18,7 @@ def Bits() -> Data:
 def Is.number(w: Word(32n)) -> Bool:
   U32.is_lt(U32.and(U32{w}, 2147483647), 2139095041)
 
-def nan.word(s: Bool, f: Word(22n)) -> {Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f))) == False{} : Bool}:
+def nan.word(s: Bool, f: Word(22n)) -> K.No(Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Word.push(22n, True{}, f)))):
   match s f:
     case True{} WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WCon{_, WNil{}}}}}}}}}}}}}}}}}}}}}}}:
       {==}
@@ -28,7 +28,7 @@ def nan.word(s: Bool, f: Word(22n)) -> {Is.number(Ex.Wasm.nan(23n, 8n, s, Sd.Wor
 def Chosen(-o: Fl.Float.Out<32n>, -bits: Bits()) -> Data:
   Sigma<&2, &2, Word(32n), w => Sigma<&2, &2, Bits(), b => K.P2({Ex.Wasm.out(22n, 8n, o, bits) == (w, b) : Word(32n) & Bits()}, {F32.Float32.canon(w) == F32.Float32.out(o) : Word(32n)})>>
 
-def canon.nan(+w: Word(32n), h: {Is.number(w) == False{} : Bool}) -> {F32.Float32.canon(w) == F32.Float32.nan() : Word(32n)}:
+def canon.nan(+w: Word(32n), h: K.No(Is.number(w))) -> {F32.Float32.canon(w) == F32.Float32.nan() : Word(32n)}:
   %Equal.sym(Bool, Is.number(w), False{}, h) : {F32.Float32.canon.if(w, _) == F32.Float32.nan() : Word(32n)}
   {==}
 

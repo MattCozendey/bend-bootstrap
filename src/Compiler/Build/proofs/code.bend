@@ -11,6 +11,9 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../impl.bend as Bd
 import ./kit.bend as K
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Flat/proofs/terms.bend as Te
+import ../../Naive/proofs/terms.bend as Te2
 
 # the names after those of t
 def names.rest(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, -V: Data, -sf: Nm.Trie<V>, -sh: Nm.Trie<V>, h: K.Same(V, Bd.Term.names(t, ks), sf, sh)) -> K.Same(V, ks, sf, sh):
@@ -18,7 +21,7 @@ def names.rest(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, -V: Data, -sf: Nm.
     case Bk.Term.Var{_}:
       h
     case Bk.Term.Ref{k}:
-      K.p2.snd({Nm.Trie.get(V, k, sf) == Nm.Trie.get(V, k, sh) : Maybe<&2, V>}, K.Same(V, ks, sf, sh), h)
+      K1.p2.snd({Nm.Trie.get(V, k, sf) == Nm.Trie.get(V, k, sh) : Maybe<&2, V>}, K.Same(V, ks, sf, sh), h)
     case Bk.Term.Ann{+x, _}:
       names.rest(x, ks, V, sf, sh, h)
     case Bk.Term.Let{_, +v, +b}:
@@ -61,47 +64,47 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
     case Bk.Term.Var{_}:
       {==}
     case Bk.Term.Ref{+k}:
-      Equal.cong(Maybe<&2, Nv.Sig>, Nv.Out, x0 => Nv.Out.leaf(ds, me, Nv.Ref.out(k, x0)), Nm.Trie.get(Nv.Sig, k, sf), Nm.Trie.get(Nv.Sig, k, sh),
-        K.p2.fst({Nm.Trie.get(Nv.Sig, k, sf) == Nm.Trie.get(Nv.Sig, k, sh) : Maybe<&2, Nv.Sig>}, K.Same(Nv.Sig, ks, sf, sh), eq))
+      %K1.p2.fst({Nm.Trie.get(Nv.Sig, k, sf) == Nm.Trie.get(Nv.Sig, k, sh) : Maybe<&2, Nv.Sig>}, K.Same(Nv.Sig, ks, sf, sh), eq) : {Nv.Out.leaf(ds, me, Nv.Ref.out(k, Nm.Trie.get(Nv.Sig, k, sf))) == Nv.Out.leaf(ds, me, Nv.Ref.out(k, _)) : Nv.Out}
+      {==}
     case Bk.Term.Ann{+x, _}:
-      Equal.cong(Nv.Out, Nv.Out, x0 => Nv.Out.leaf(ds, me, Nv.Ann.out(x0)), Nv.Term.out(sf, x, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, x, tn, None{}, None{}, Nil{}),
-        out.same(x, ks, sf, sh, eq, tn, None{}, None{}, Nil{}))
+      %out.same(x, ks, sf, sh, eq, tn, None{}, None{}, Nil{}) : {Nv.Out.leaf(ds, me, Nv.Ann.out(Te.out.of2(sf, x, tn))) == Nv.Out.leaf(ds, me, Nv.Ann.out(_)) : Nv.Out}
+      {==}
     case Bk.Term.Let{+q, +v, +f}:
       K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Let.out(q, x0, y0)),
-        Nv.Term.out(sf, v, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, v, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}), Nv.Term.out(sh, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}),
+        Te.out.of2(sf, v, tn), Te.out.of2(sh, v, tn), Nv.Term.out(sf, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}), Nv.Term.out(sh, f, Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}),
         out.same(v, Bd.Term.names(f, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(f, ks, sf, sh, names.rest(v, Bd.Term.names(f, ks), Nv.Sig, sf, sh, eq), Con{Cd.Quan.is_dead(q), tn}, None{}, None{}, Nil{}))
     case Bk.Term.Typ{_}:
       {==}
     case Bk.Term.Min{+a, +b}:
       K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Min.out(x0, y0)),
-        Nv.Term.out(sf, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, b, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, b, tn, None{}, None{}, Nil{}),
+        Te.out.of2(sf, a, tn), Te.out.of2(sh, a, tn), Te.out.of2(sf, b, tn), Te.out.of2(sh, b, tn),
         out.same(a, Bd.Term.names(b, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(b, ks, sf, sh, names.rest(a, Bd.Term.names(b, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
     case Bk.Term.All{_, _, _}:
       {==}
     case Bk.Term.Lam{+q, +b}:
       +ds1 = Nv.Pend.some(ds)
-      Equal.cong(Nv.Out, Nv.Out, x0 => Nv.Lam.out(me, ds, q, x0), Nv.Term.out(sf, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, me, None{}, Nv.Lam.rest(ds1)), Nv.Term.out(sh, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, me, None{}, Nv.Lam.rest(ds1)),
-        out.same(b, ks, sf, sh, eq, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, me, None{}, Nv.Lam.rest(ds1)))
+      %out.same(b, ks, sf, sh, eq, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, me, None{}, Nv.Lam.rest(ds1)) : {Nv.Lam.out(me, ds, q, Nv.Term.out(sf, b, Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn}, me, None{}, Nv.Lam.rest(ds1))) == Nv.Lam.out(me, ds, q, _) : Nv.Out}
+      {==}
     case Bk.Term.App{+q, +f, +x}:
       +tk = Nv.Head.takes(hd, f)
       +dead = Cd.Quan.is_dead(q)
       +o = Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), dead), x, tn)
       K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.App.out(me, o, dead, ds, x0, y0),
-        Nv.Term.out(sf, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sh, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)), Nv.Term.out(sf, x, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, x, tn, None{}, None{}, Nil{}),
+        Te.out.in_tree(sf, f, tn, o, me, tk, ds), Te.out.in_tree(sh, f, tn, o, me, tk, ds), Te.out.of2(sf, x, tn), Te.out.of2(sh, x, tn),
         out.same(f, Bd.Term.names(x, ks), sf, sh, eq, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds)),
         out.same(x, ks, sf, sh, names.rest(f, Bd.Term.names(x, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
     case Bk.Term.Sig{_, _, _}:
       {==}
     case Bk.Term.Tup{+q, +a, +b}:
       K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Tup.out(q, x0, y0)),
-        Nv.Term.out(sf, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, a, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, b, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, b, tn, None{}, None{}, Nil{}),
+        Te.out.of2(sf, a, tn), Te.out.of2(sh, a, tn), Te.out.of2(sf, b, tn), Te.out.of2(sh, b, tn),
         out.same(a, Bd.Term.names(b, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(b, ks, sf, sh, names.rest(a, Bd.Term.names(b, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
     case Bk.Term.Prj{+h}:
-      Equal.cong(Nv.Out, Nv.Out, x0 => Nv.Prj.out(me, ds, x0), Nv.Term.out(sf, h, tn, me, None{}, Nv.Prj.rest(Nv.Pend.some(ds))), Nv.Term.out(sh, h, tn, me, None{}, Nv.Prj.rest(Nv.Pend.some(ds))),
-        out.same(h, ks, sf, sh, eq, tn, me, None{}, Nv.Prj.rest(Nv.Pend.some(ds))))
+      %out.same(h, ks, sf, sh, eq, tn, me, None{}, Nv.Prj.rest(Nv.Pend.some(ds))) : {Nv.Prj.out(me, ds, Nv.Term.out(sf, h, tn, me, None{}, Nv.Prj.rest(Nv.Pend.some(ds)))) == Nv.Prj.out(me, ds, _) : Nv.Out}
+      {==}
     case Bk.Term.Enu{_}:
       {==}
     case Bk.Term.Lab{_}:
@@ -121,7 +124,7 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
       {==}
     case Bk.Term.Rwt{+e, _, +f}:
       K.cong2(Nv.Out, Nv.Out, Nv.Out, x0 => y0 => Nv.Out.leaf(ds, me, Nv.Rwt.out(x0, y0)),
-        Nv.Term.out(sf, e, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, e, tn, None{}, None{}, Nil{}), Nv.Term.out(sf, f, tn, None{}, None{}, Nil{}), Nv.Term.out(sh, f, tn, None{}, None{}, Nil{}),
+        Te.out.of2(sf, e, tn), Te.out.of2(sh, e, tn), Te.out.of2(sf, f, tn), Te.out.of2(sh, f, tn),
         out.same(e, Bd.Term.names(f, ks), sf, sh, eq, tn, None{}, None{}, Nil{}),
         out.same(f, ks, sf, sh, names.rest(e, Bd.Term.names(f, ks), Nv.Sig, sf, sh, eq), tn, None{}, None{}, Nil{}))
 
@@ -129,17 +132,13 @@ def out.same(t: Bk.Term, +ks: List<&2, List<&2, Word(8n)>>, +sf: Nm.Trie<Nv.Sig>
 def code.same(d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Nv.Def.code(sf, d) == Nv.Def.code(sh, d) : Cd.Def}:
   match d:
     case Bk.Def{+k, _, +v, _}:
-      {\{Nv.Sig.fun: _ => Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Nv.Out.code(x0)}}, Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])); \{Nv.Sig.run: Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(x0)}}, Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, Nil{}), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, Nil{}), out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, Nil{})); \{}}} : @s2: Nv.Sig -> {Nv.Def.code.of(s2, sf, k, v) == Nv.Def.code.of(s2, sh, k, v) : Cd.Def}}(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v)))
+      {\{Nv.Sig.fun: _ => Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.fun{k, Nv.Term.is_dead_fun(v), Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], Nv.Out.code(x0)}}, Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])); \{Nv.Sig.run: Equal.cong(Nv.Out, Cd.Def, x0 => Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Nv.Out.code(x0)}}, Nv.Term.out(sf, v, Nil{}, Some{k}, None{}, Nil{}), Nv.Term.out(sh, v, Nil{}, Some{k}, None{}, Nil{}), out.same(v, Nil{}, sf, sh, h, Nil{}, Some{k}, None{}, Nil{})); \{}}} : @s2: Nv.Sig -> {Nv.Def.code.of(s2, sf, k, v) == Nv.Def.code.of(s2, sh, k, v) : Cd.Def}}(Te2.of.is_fun(v))
 
 # so does the code that Build compiles for d, whatever our solver found (fd)
 def whole.same(+fd: Bool, d: Bk.Def, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: K.Same(Nv.Sig, Bd.Def.names(d), sf, sh)) -> {Bd.Def.code(fd, sf, d) == Bd.Def.code(fd, sh, d) : Cd.Def}:
   match fd:
     case True{}:
-      Equal.cong(Cd.Def, Cd.Def, x0 => Cd.Def.whole(x0), Nv.Def.code(sf, d), Nv.Def.code(sh, d), code.same(d, sf, sh, h))
+      %code.same(d, sf, sh, h) : {Cd.Def.whole(Nv.Def.code(sf, d)) == Cd.Def.whole(_) : Cd.Def}
+      {==}
     case False{}:
       code.same(d, sf, sh, h)
-
-# the code that starts a program depends only on the signature of its def
-def start.same(+k: List<&2, Word(8n)>, +sf: Nm.Trie<Nv.Sig>, +sh: Nm.Trie<Nv.Sig>, h: {Nm.Trie.get(Nv.Sig, k, sf) == Nm.Trie.get(Nv.Sig, k, sh) : Maybe<&2, Nv.Sig>}) -> {Nv.Book.start(sf, k) == Nv.Book.start(sh, k) : Cd.Code}:
-  Equal.cong(Maybe<&2, Nv.Sig>, Cd.Code, x0 => Cd.Code.push{Cd.Code.app{False{}, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [Cd.Atom.loc{0n}], Cd.Code.cut{[Cd.Atom.nil{}], Nv.Out.code(Nv.Ref.out(k, x0))}},
-    Nm.Trie.get(Nv.Sig, k, sf), Nm.Trie.get(Nv.Sig, k, sh), h)

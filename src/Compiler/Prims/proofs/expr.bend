@@ -15,6 +15,8 @@ import ./walk.bend as W
 import ./call.bend as L
 import ./plain.bend as P
 import ../spec.bend as Sp
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # The leaf of a call
 # ------------------
@@ -25,6 +27,10 @@ def next(m: Maybe<Maybe<Bk.Term>>, r: Maybe<Bk.Term>) -> Maybe<Bk.Term>:
       r
     case _:
       None{}
+
+
+def pair(a: Bk.Term, b: Bk.Term) -> Bk.Term:
+  Bk.Term.Tup{Bk.Quan.Q1{}, a, b}
 
 # Leaves
 # ------
@@ -58,8 +64,11 @@ type X is Data:
   X.arg{q: Bk.Quan, x: X, rest: X}
   X.dead{t: Bk.Term, rest: X}
 
-def pair(a: Bk.Term, b: Bk.Term) -> Bk.Term:
-  Bk.Term.Tup{Bk.Quan.Q1{}, a, b}
+def b(b: Bool) -> X:
+  X.l{Lf.b{b}}
+
+def k(k: List<&2, Word(8n)>) -> X:
+  X.l{Lf.k{k}}
 
 # Short forms
 # -----------
@@ -70,11 +79,8 @@ def n(n: Nat) -> X:
 def w(+n: Nat, w: Word(n)) -> X:
   X.l{Lf.w{n, w}}
 
-def b(b: Bool) -> X:
-  X.l{Lf.b{b}}
-
-def k(k: List<&2, Word(8n)>) -> X:
-  X.l{Lf.k{k}}
+def arg.Q1(x: X) -> X:
+  X.arg{Bk.Quan.Q1{}, x, X.nil{}}
 
 def u(x: U32) -> X:
   X.l{Lf.u{x}}
@@ -147,7 +153,7 @@ def Lf.pl(l: Lf) -> C.Pl(Lf.tm(l)):
       {==}
 
 def unit() -> Bk.Term:
-  Bk.Term.Lab{Pg.Program.name.unit()}
+  Te.Lab.unit()
 
 # the leaf; f with the arguments, for a list of them
 def X.tm(x: X, f: Bk.Term) -> Bk.Term:
@@ -212,7 +218,7 @@ def X.vals(x: X) -> List<&2, W.A>:
 
 # t evaluates to the plain term v
 def Ev(-ds: List<&2, Bk.Def>, -t: Bk.Term, -v: Bk.Term) -> Data:
-  K.P2(K.Rn(ds, t, v), C.Pl(v))
+  K1.P2(K.Rn(ds, t, v), C.Pl(v))
 
 # what x says is right. m: x is one term, not a list of arguments
 def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
@@ -224,21 +230,21 @@ def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
     case X.c1{_, a} True{}:
       X.ok(ds, a, m)
     case X.c2{_, a, b} True{}:
-      K.P2(X.ok(ds, a, m), X.ok(ds, b, m))
+      K1.P2(X.ok(ds, a, m), X.ok(ds, b, m))
     case X.tup{a, b} True{}:
-      K.P2(X.ok(ds, a, m), X.ok(ds, b, m))
+      K1.P2(X.ok(ds, a, m), X.ok(ds, b, m))
     case X.run{t, r} True{}:
       Ev(ds, t, r)
     case X.f{k, +as, r} True{}:
-      K.P2(X.ok(ds, as, False{}), Cl<ds, k, X.vals(as), r>)
+      K1.P2(X.ok(ds, as, False{}), Cl<ds, k, X.vals(as), r>)
     case X.ann{x0, _} True{}:
       X.ok(ds, x0, m)
     case X.let{q, +x0, g, +y} True{}:
-      K.P2(K.P2(C.Live(q), X.ok(ds, x0, m)), K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, X.ok(ds, y, m)))
+      K1.P2(K1.P2(C.Live(q), X.ok(ds, x0, m)), K1.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, X.ok(ds, y, m)))
     case X.nil{} False{}:
       Unit
     case X.arg{q, x0, rest} False{}:
-      K.P2(K.P2(C.Live(q), X.ok(ds, x0, True{})), X.ok(ds, rest, m))
+      K1.P2(K1.P2(C.Live(q), X.ok(ds, x0, True{})), X.ok(ds, rest, m))
     case X.dead{_, rest} False{}:
       X.ok(ds, rest, m)
     case _ _:
@@ -248,7 +254,7 @@ def X.ok(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
 def Evs(-ds: List<&2, Bk.Def>, as: X) -> Data:
   match as:
     case X.arg{q, +x0, rest}:
-      K.P2(K.P2(C.Live(q), Ev(ds, X.tm(x0, Bk.Term.Efq{}), X.res(x0))), Evs(ds, rest))
+      K1.P2(K1.P2(C.Live(q), Ev(ds, X.tm(x0, Bk.Term.Efq{}), X.res(x0))), Evs(ds, rest))
     case X.dead{_, rest}:
       Evs(ds, rest)
     case X.nil{}:
@@ -263,7 +269,8 @@ def Evs(-ds: List<&2, Bk.Def>, as: X) -> Data:
 def tm.run(as: X, +ds: List<&2, Bk.Def>, +t: Bk.Term, +v: Bk.Term, h: K.Rn(ds, t, v)) -> K.Rn(ds, X.tm(as, t), X.tm(as, v)):
   match as:
     case X.arg{+q, +x0, rest}:
-      tm.run(rest, ds, Bk.Term.App{q, t, X.tm(x0, Bk.Term.Efq{})}, Bk.Term.App{q, v, X.tm(x0, Bk.Term.Efq{})}, C.plug.run(C.Cx.fun{q, X.tm(x0, Bk.Term.Efq{})}, ds, t, v, Unit{}, h))
+      +t1 = X.tm(x0, Bk.Term.Efq{})
+      tm.run(rest, ds, Bk.Term.App{q, t, t1}, Bk.Term.App{q, v, t1}, C.plug.run(C.Cx.fun{q, t1}, ds, t, v, Unit{}, h))
     case X.dead{+u, rest}:
       tm.run(rest, ds, Bk.Term.App{Bk.Quan.Q0{}, t, u}, Bk.Term.App{Bk.Quan.Q0{}, v, u}, C.plug.run(C.Cx.fun{Bk.Quan.Q0{}, u}, ds, t, v, Unit{}, h))
     case X.nil{}:
@@ -292,7 +299,8 @@ def flat.snoc(ys: List<&2, El.Arg>, +q: Bk.Quan, +x: Bk.Term) -> {W.flat(L.app(y
     case Nil{}:
       {==}
     case Con{El.Arg{+p, +y}, +rest}:
-      Equal.cong(List<&2, W.A>, List<&2, W.A>, z => Con{W.A.of(p, y), z}, W.flat(L.app(rest, [El.Arg{q, x}])), snoc(W.flat(rest), W.A.of(q, x)), flat.snoc(rest, q, x))
+      %flat.snoc(rest, q, x) : {Con{W.A.of(p, y), W.flat(L.app(rest, [El.Arg{q, x}]))} == Con{W.A.of(p, y), _} : List<&2, W.A>}
+      {==}
 
 def oks.snoc(xs: List<&2, W.A>, +a: W.A, h: W.Oks(xs), ha: W.A.ok(a)) -> W.Oks(snoc(xs, a)):
   match xs:
@@ -305,35 +313,39 @@ def oks.snoc(xs: List<&2, W.A>, +a: W.A, h: W.Oks(xs), ha: W.A.ok(a)) -> W.Oks(s
 # the case tree of f waits, or it gets to a leaf
 def cw(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, -f: Bk.Term, +ys: List<&2, El.Arg>, -r: Maybe<Bk.Term>, s: L.Sp<ds, k, f, ys>, hb: L.Body(ds, k, b), +ho: W.Oks(W.flat(ys)),
   +hw: {W.walk(b, Nil{}, W.flat(ys)) == Some{r} : Maybe<Maybe<Bk.Term>>}) -> {El.Eval.callWalk(ds, f) == Some{r} : Maybe<Maybe<Bk.Term>>}:
-  Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, f), El.Eval.walk(b, Nil{}, ys), Some{r}, L.sp.walk(ds, k, b, f, ys, s, hb), W.walk.ok(b, Nil{}, ys, r, Unit{}, ho, hw))
+  %W.walk.ok(b, Nil{}, ys, r, Unit{}, ho, hw) : {El.Eval.callWalk(ds, f) == _ : Maybe<Maybe<Bk.Term>>}
+  L.sp.walk(ds, k, b, f, ys, s, hb)
 
 # f, a def with some arguments, goes on with the arguments as, and gets to u
 def args.run(as: X, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, +hb: L.Body(ds, k, b), +f: Bk.Term, +ys: List<&2, El.Arg>, +u: Bk.Term, +s: L.Sp<ds, k, f, ys>, +ho: W.Oks(W.flat(ys)), +hs: Evs(ds, as),
   +hw: {walks(X.vals(as), b, W.flat(ys)) == Some{u} : Maybe<Bk.Term>}) -> K.Rn(ds, X.tm(as, f), u):
   match as:
     case X.arg{+q, +x, +rest}:
-      ((+hq, +ex), +hr) = hs
+      ((+hq, +ex), hr) = hs
       (+rx, +px) = ex
       +v = X.res(x)
+      -t1 = snoc(W.flat(ys), W.A.l{v})
       +y = {El.Arg{q, v} : El.Arg}
-      +wt = next.l(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, snoc(W.flat(ys), W.A.l{v})), u, hw)
+      -t2 = W.flat(L.app(ys, [y]))
+      +wt = next.l(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, t1), u, hw)
       +vf = L.sp.val(ds, k, f, ys, s, cw(ds, k, b, f, ys, None{}, s, hb, ho, wt))
-      +ea = Equal.trans(List<&2, W.A>, W.flat(L.app(ys, [y])), snoc(W.flat(ys), W.A.of(q, v)), snoc(W.flat(ys), W.A.l{v}), flat.snoc(ys, q, v), Equal.cong(W.A, List<&2, W.A>, z => snoc(W.flat(ys), z), W.A.of(q, v), W.A.l{v}, {\{Bk.Quan.Q0: h3 => K.ff({W.A.of(Bk.Quan.Q0{}, v) == W.A.l{v} : W.A}, h3); \{Bk.Quan.Q1: h3 => {==}; \{Bk.Quan.Q2: h3 => {==}; \{}}}} : @q2: Bk.Quan -> @h3: C.Live(q2) -> {W.A.of(q2, v) == W.A.l{v} : W.A}}(q, hq)))
+      +ea = Equal.trans(List<&2, W.A>, t2, snoc(W.flat(ys), W.A.of(q, v)), t1, flat.snoc(ys, q, v), Equal.cong(W.A, List<&2, W.A>, z => snoc(W.flat(ys), z), W.A.of(q, v), W.A.l{v}, {\{Bk.Quan.Q0: h3 => K1.ff({W.A.of(Bk.Quan.Q0{}, v) == W.A.l{v} : W.A}, h3); \{Bk.Quan.Q1: h3 => {==}; \{Bk.Quan.Q2: h3 => {==}; \{}}}} : @q2: Bk.Quan -> @h3: C.Live(q2) -> {W.A.of(q2, v) == W.A.l{v} : W.A}}(q, hq)))
       K.rn.trans(ds, X.tm(rest, Bk.Term.App{q, f, X.tm(x, Bk.Term.Efq{})}), X.tm(rest, Bk.Term.App{q, f, v}), u,
         tm.run(rest, ds, Bk.Term.App{q, f, X.tm(x, Bk.Term.Efq{})}, Bk.Term.App{q, f, v}, C.plug.run(C.Cx.arg{q, f}, ds, X.tm(x, Bk.Term.Efq{}), v, (hq, vf), rx)),
         args.run(rest, ds, k, b, hb, Bk.Term.App{q, f, v}, L.app(ys, [y]), u, L.sp.next(ds, k, f, ys, s, vf, q, v, L.rx.live(q, ds, v, hq, C.pl.vl(v, ds, px))),
-          (%Equal.sym(List<&2, W.A>, W.flat(L.app(ys, [y])), snoc(W.flat(ys), W.A.l{v}), ea) : W.Oks(_); oks.snoc(W.flat(ys), W.A.l{v}, ho, px)), hr,
-          (%Equal.sym(List<&2, W.A>, W.flat(L.app(ys, [y])), snoc(W.flat(ys), W.A.l{v}), ea) : {walks(X.vals(rest), b, _) == Some{u} : Maybe<Bk.Term>};
-           next.r(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, snoc(W.flat(ys), W.A.l{v})), u, hw))))
+          (%Equal.sym(List<&2, W.A>, t2, t1, ea) : W.Oks(_); oks.snoc(W.flat(ys), W.A.l{v}, ho, px)), hr,
+          (%Equal.sym(List<&2, W.A>, t2, t1, ea) : {walks(X.vals(rest), b, _) == Some{u} : Maybe<Bk.Term>};
+           next.r(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, t1), u, hw))))
     case X.dead{+t, +rest}:
+      -t3 = snoc(W.flat(ys), W.A.d{t})
       +y = {El.Arg{Bk.Quan.Q0{}, t} : El.Arg}
-      +wt = next.l(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, snoc(W.flat(ys), W.A.d{t})), u, hw)
+      +wt = next.l(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, t3), u, hw)
       +vf = L.sp.val(ds, k, f, ys, s, cw(ds, k, b, f, ys, None{}, s, hb, ho, wt))
       +ea = flat.snoc(ys, Bk.Quan.Q0{}, t)
       args.run(rest, ds, k, b, hb, Bk.Term.App{Bk.Quan.Q0{}, f, t}, L.app(ys, [y]), u, L.sp.next(ds, k, f, ys, s, vf, Bk.Quan.Q0{}, t, Unit{}),
-        (%Equal.sym(List<&2, W.A>, W.flat(L.app(ys, [y])), snoc(W.flat(ys), W.A.d{t}), ea) : W.Oks(_); oks.snoc(W.flat(ys), W.A.d{t}, ho, Unit{})), hs,
-        (%Equal.sym(List<&2, W.A>, W.flat(L.app(ys, [y])), snoc(W.flat(ys), W.A.d{t}), ea) : {walks(X.vals(rest), b, _) == Some{u} : Maybe<Bk.Term>};
-         next.r(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, snoc(W.flat(ys), W.A.d{t})), u, hw)))
+        (%Equal.sym(List<&2, W.A>, W.flat(L.app(ys, [y])), t3, ea) : W.Oks(_); oks.snoc(W.flat(ys), W.A.d{t}, ho, Unit{})), hs,
+        (%Equal.sym(List<&2, W.A>, W.flat(L.app(ys, [y])), t3, ea) : {walks(X.vals(rest), b, _) == Some{u} : Maybe<Bk.Term>};
+         next.r(W.walk(b, Nil{}, W.flat(ys)), walks(X.vals(rest), b, t3), u, hw)))
     case X.nil{}:
       K.rn.step(ds, f, u, u, L.sp.step(ds, k, f, ys, u, s, cw(ds, k, b, f, ys, Some{u}, s, hb, ho, {\{Some: \{Some: +x2 => h2 => (%K.inj(Bk.Term, x2, u, h2) : {Some{Some{x2}} == Some{Some{_}} : Maybe<Maybe<Bk.Term>>}; {==}); \{None: h2 => K.ns(Bk.Term, u, {Some{None{}} == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, h2); \{}}}; \{None: h2 => K.ns(Bk.Term, u, {None{} == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, h2); \{}}} : @m2: Maybe<Maybe<Bk.Term>> -> @h2: {last(m2) == Some{u} : Maybe<Bk.Term>} -> {m2 == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}}(W.walk(b, Nil{}, W.flat(ys)), hw))), K.rn.refl(ds, u))
     case X.l{_}:
@@ -373,25 +385,27 @@ def Sem(-ds: List<&2, Bk.Def>, x: X, m: Bool) -> Data:
       Evs(ds, x)
 
 def c1.ev(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a: Bk.Term, +v: Bk.Term, h: Ev(ds, a, v)) -> Ev(ds, pair(Bk.Term.Lab{k}, pair(a, unit())), pair(Bk.Term.Lab{k}, pair(v, unit()))):
-  (r, +p) = h
+  (r, p) = h
   (C.plug.run(C.Cx.snd{Bk.Term.Lab{k}}, ds, pair(a, unit()), pair(v, unit()), ({==}, {==}), C.plug.run(C.Cx.fst{unit()}, ds, a, v, Unit{}, r)),
-    K.and.i(C.plain(v), True{}, p, {==}))
+    K1.and.i(C.plain(v), True{}, p, {==}))
 
 def c2.ev(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a: Bk.Term, +b: Bk.Term, +v: Bk.Term, +w: Bk.Term, h: Ev(ds, a, v), g: Ev(ds, b, w)) ->
   Ev(ds, pair(Bk.Term.Lab{k}, pair(a, pair(b, unit()))), pair(Bk.Term.Lab{k}, pair(v, pair(w, unit())))):
   (r, +p) = h
-  (s, +q) = g
-  (C.plug.run(C.Cx.snd{Bk.Term.Lab{k}}, ds, pair(a, pair(b, unit())), pair(v, pair(w, unit())), ({==}, {==}),
-      K.rn.trans(ds, pair(a, pair(b, unit())), pair(v, pair(b, unit())), pair(v, pair(w, unit())),
-        C.plug.run(C.Cx.fst{pair(b, unit())}, ds, a, v, Unit{}, r),
-        C.plug.run(C.Cx.snd{v}, ds, pair(b, unit()), pair(w, unit()), C.pl.vl(v, ds, p), C.plug.run(C.Cx.fst{unit()}, ds, b, w, Unit{}, s)))),
-    K.and.i(C.plain(v), C.plain(pair(w, unit())), p, K.and.i(C.plain(w), True{}, q, {==})))
+  (s, q) = g
+  +t2 = pair(w, unit())
+  +t1 = pair(b, unit())
+  (C.plug.run(C.Cx.snd{Bk.Term.Lab{k}}, ds, pair(a, t1), pair(v, t2), ({==}, {==}),
+      K.rn.trans(ds, pair(a, t1), pair(v, t1), pair(v, t2),
+        C.plug.run(C.Cx.fst{t1}, ds, a, v, Unit{}, r),
+        C.plug.run(C.Cx.snd{v}, ds, t1, t2, C.pl.vl(v, ds, p), C.plug.run(C.Cx.fst{unit()}, ds, b, w, Unit{}, s)))),
+    K1.and.i(C.plain(v), C.plain(t2), p, K1.and.i(C.plain(w), True{}, q, {==})))
 
 def tup.ev(+ds: List<&2, Bk.Def>, +a: Bk.Term, +b: Bk.Term, +v: Bk.Term, +w: Bk.Term, h: Ev(ds, a, v), g: Ev(ds, b, w)) -> Ev(ds, pair(a, b), pair(v, w)):
   (r, +p) = h
-  (s, +q) = g
+  (s, q) = g
   (K.rn.trans(ds, pair(a, b), pair(v, b), pair(v, w), C.plug.run(C.Cx.fst{b}, ds, a, v, Unit{}, r), C.plug.run(C.Cx.snd{v}, ds, b, w, C.pl.vl(v, ds, p), s)),
-    K.and.i(C.plain(v), C.plain(w), p, q))
+    K1.and.i(C.plain(v), C.plain(w), p, q))
 
 def ann.ev(+ds: List<&2, Bk.Def>, -x: Bk.Term, -T: Bk.Term, -v: Bk.Term, h: Ev(ds, x, v)) -> Ev(ds, Bk.Term.Ann{x, T}, v):
   (r, p) = h
@@ -420,7 +434,7 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
       ann.ev(ds, X.tm(x0, Bk.Term.Efq{}), T, X.res(x0), ev(x0, m, ds, h))
     case X.let{+q, +x0, +g, +y} True{}:
       ((+hq, hx), (he, hy)) = h
-      {\{Tuple: r2 => +p => \{Tuple: s => pw => (K.rn.trans(ds, Bk.Term.Let{q, X.tm(x0, Bk.Term.Efq{}), g}, Bk.Term.Let{q, X.res(x0), g}, X.res(y), C.plug.run(C.Cx.let{q, g}, ds, X.tm(x0, Bk.Term.Efq{}), X.res(x0), hq, r2), K.rn.step(ds, Bk.Term.Let{q, X.res(x0), g}, El.Term.inst(g, X.res(x0)), X.res(y), C.let.step(ds, q, X.res(x0), g, hq, p), (%Equal.sym(Bk.Term, El.Term.inst(g, X.res(x0)), X.tm(y, Bk.Term.Efq{}), he) : K.Rn(ds, _, X.res(y)); s))), pw); \{}}; \{}} : @h2: Ev(ds, X.tm(x0, Bk.Term.Efq{}), X.res(x0)) -> @i2: Ev(ds, X.tm(y, Bk.Term.Efq{}), X.res(y)) -> Ev(ds, Bk.Term.Let{q, X.tm(x0, Bk.Term.Efq{}), g}, X.res(y))}(ev(x0, m, ds, hx), ev(y, m, ds, hy))
+      {\{Tuple: r2 => p => \{Tuple: s => pw => (K.rn.trans(ds, Bk.Term.Let{q, X.tm(x0, Bk.Term.Efq{}), g}, Bk.Term.Let{q, X.res(x0), g}, X.res(y), C.plug.run(C.Cx.let{q, g}, ds, X.tm(x0, Bk.Term.Efq{}), X.res(x0), hq, r2), K.rn.step(ds, Bk.Term.Let{q, X.res(x0), g}, El.Term.inst(g, X.res(x0)), X.res(y), C.let.step(ds, q, X.res(x0), g, hq, p), (%Equal.sym(Bk.Term, El.Term.inst(g, X.res(x0)), X.tm(y, Bk.Term.Efq{}), he) : K.Rn(ds, _, X.res(y)); s))), pw); \{}}; \{}} : @h2: Ev(ds, X.tm(x0, Bk.Term.Efq{}), X.res(x0)) -> @i2: Ev(ds, X.tm(y, Bk.Term.Efq{}), X.res(y)) -> Ev(ds, Bk.Term.Let{q, X.tm(x0, Bk.Term.Efq{}), g}, X.res(y))}(ev(x0, m, ds, hx), ev(y, m, ds, hy))
     case X.nil{} False{}:
       Unit{}
     case X.arg{_, +x0, +rest} False{}:
@@ -456,8 +470,9 @@ def ev(x: X, m: Bool, +ds: List<&2, Bk.Def>, h: X.ok(ds, x, m)) -> Sem(ds, x, m)
 # the call of a def whose leaf is x
 def cl(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, -xs: List<&2, W.A>, +r: Bk.Term, +b: Bk.Term, +x: X, hb: L.Body(ds, k, b), hw: {walks(xs, b, Nil{}) == Some{X.tm(x, Bk.Term.Efq{})} : Maybe<Bk.Term>},
   h: X.ok(ds, x, True{}), +hr: {X.res(x) == r : Bk.Term}) -> Cl<ds, k, xs, r>:
-  K.both(K.Rn(ds, X.tm(x, Bk.Term.Efq{}), X.res(x)), C.Pl(X.res(x)), Cl<ds, k, xs, r>, ev(x, True{}, ds, h), hu => hp =>
-    Cl.mk{b, X.tm(x, Bk.Term.Efq{}), hb, hw, K.rn.eq(ds, X.tm(x, Bk.Term.Efq{}), X.res(x), r, hr, hu), (%hr : C.Pl(_); hp)})
+  +t1 = X.tm(x, Bk.Term.Efq{})
+  K1.both(K.Rn(ds, t1, X.res(x)), C.Pl(X.res(x)), Cl<ds, k, xs, r>, ev(x, True{}, ds, h), hu => hp =>
+    Cl.mk{b, t1, hb, hw, (%hr : K.Rn(ds, t1, _); hu), (%hr : C.Pl(_); hp)})
 
 # What is left to show of x: its calls. Then k
 # --------------------------------------------
@@ -474,7 +489,7 @@ def Need(-ds: List<&2, Bk.Def>, x: X, m: Bool, k: Data) -> Data:
     case X.l{_} True{}:
       k
     case X.v{t} True{}:
-      K.P2(C.Pl(t), k)
+      K1.P2(C.Pl(t), k)
     case X.c1{_, a} True{}:
       Need(ds, a, m, k)
     case X.c2{_, a, b} True{}:
@@ -482,13 +497,13 @@ def Need(-ds: List<&2, Bk.Def>, x: X, m: Bool, k: Data) -> Data:
     case X.tup{a, b} True{}:
       Need(ds, a, m, Need(ds, b, m, k))
     case X.run{t, r} True{}:
-      K.P2(Ev(ds, t, r), k)
+      K1.P2(Ev(ds, t, r), k)
     case X.f{n, +as, r} True{}:
-      Need(ds, as, False{}, K.P2(Cl<ds, n, X.vals(as), r>, k))
+      Need(ds, as, False{}, K1.P2(Cl<ds, n, X.vals(as), r>, k))
     case X.ann{x0, _} True{}:
       Need(ds, x0, m, k)
     case X.let{q, +x0, g, +y} True{}:
-      Lv(q, Need(ds, x0, m, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k))))
+      Lv(q, Need(ds, x0, m, K1.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k))))
     case X.nil{} False{}:
       k
     case X.arg{q, x0, rest} False{}:
@@ -524,13 +539,14 @@ def met(x: X, m: Bool, -ds: List<&2, Bk.Def>, -k: Data, -R: Data, h: Need(ds, x,
       (p, r) = h
       f(p, r)
     case X.f{+n, +as, +r0} True{}:
-      met(as, False{}, ds, K.P2(Cl<ds, n, X.vals(as), r0>, k), R, h, ha => h1 => K.both(Cl<ds, n, X.vals(as), r0>, k, R, h1, c => r => f((ha, c), r)))
+      met(as, False{}, ds, K1.P2(Cl<ds, n, X.vals(as), r0>, k), R, h, ha => h1 => K1.both(Cl<ds, n, X.vals(as), r0>, k, R, h1, c => r => f((ha, c), r)))
     case X.ann{x0, _} True{}:
       met(x0, m, ds, k, R, h, f)
     case X.let{+q, +x0, +g, +y} True{}:
-      lv(q, Need(ds, x0, m, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k))), R, h, hq => h0 =>
-        met(x0, m, ds, K.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k)), R, h0, hx => h1 =>
-          K.both({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k), R, h1, he => h2 => met(y, m, ds, k, R, h2, hy => r => f(((hq, hx), (he, hy)), r)))))
+      -t1 = K1.P2({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k))
+      lv(q, Need(ds, x0, m, t1), R, h, hq => h0 =>
+        met(x0, m, ds, t1, R, h0, hx => h1 =>
+          K1.both({El.Term.inst(g, X.res(x0)) == X.tm(y, Bk.Term.Efq{}) : Bk.Term}, Need(ds, y, m, k), R, h1, he => h2 => met(y, m, ds, k, R, h2, hy => r => f(((hq, hx), (he, hy)), r)))))
     case X.nil{} False{}:
       f(Unit{}, h)
     case X.arg{+q, +x0, +rest} False{}:
@@ -576,13 +592,13 @@ def a2(x: X, rest: X) -> X:
 
 # the call of k with arguments at the quantity Q1
 def f1(k: List<&2, Word(8n)>, x: X, r: Bk.Term) -> X:
-  X.f{k, X.arg{Bk.Quan.Q1{}, x, X.nil{}}, r}
+  X.f{k, arg.Q1(x), r}
 
 def f2(k: List<&2, Word(8n)>, x: X, y: X, r: Bk.Term) -> X:
-  X.f{k, X.arg{Bk.Quan.Q1{}, x, X.arg{Bk.Quan.Q1{}, y, X.nil{}}}, r}
+  X.f{k, X.arg{Bk.Quan.Q1{}, x, arg.Q1(y)}, r}
 
 def f3(k: List<&2, Word(8n)>, x: X, y: X, z: X, r: Bk.Term) -> X:
-  X.f{k, X.arg{Bk.Quan.Q1{}, x, X.arg{Bk.Quan.Q1{}, y, X.arg{Bk.Quan.Q1{}, z, X.nil{}}}}, r}
+  X.f{k, X.arg{Bk.Quan.Q1{}, x, X.arg{Bk.Quan.Q1{}, y, arg.Q1(z)}}, r}
 
 def ok1(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -x: X, -r: Bk.Term, hx: X.ok(ds, x, True{}), c: Cl<ds, k, [W.A.l{X.res(x)}], r>) -> X.ok(ds, f1(k, x, r), True{}):
   ((({==}, hx), Unit{}), c)

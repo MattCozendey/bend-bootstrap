@@ -13,11 +13,21 @@ import ./weight_nums.bend as Nu
 import ./weight_place.bend as Pc
 import ./weight_low.bend as Lo
 import ./weight_spec.bend as Ws
+import ./words.bend as Swords
 
 # Constants
 # ---------
 
-def ret.le(z: Pc.Size, late: Bool, +k: Nat, +p: Nat, hk: Pc.State(k, late, z), hp: {Nat.is_le(p, 8n) == True{} : Bool}) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(8n, Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), Nat.add(Nat.mul(2n, k), p))), 0n)), Nat.add(192n, Pc.Low.pot(False{}, Nil{}, z))) == True{} : Bool}:
+def p.n448() -> L.E:
+  L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}
+
+def p.C() -> L.E:
+  L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}
+
+def p.P() -> L.E:
+  L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}
+
+def ret.le(z: Pc.Size, late: Bool, +k: Nat, +p: Nat, hk: Pc.State(k, late, z), hp: K.Yes(Nat.is_le(p, 8n))) -> K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(8n, Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), Nat.add(Nat.mul(2n, k), p))), 0n)), Nat.add(192n, Pc.Low.pot(False{}, Nil{}, z)))):
   match z late:
     case Pc.Size.small{} False{}:
       L.le([k, p], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{1n}}}}, L.C{0n}}}, L.C{Nu.n352()}, (hk, (hp, {==})))
@@ -33,8 +43,8 @@ def ret.le(z: Pc.Size, late: Bool, +k: Nat, +p: Nat, hk: Pc.State(k, late, z), h
       L.le([k, p], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{0n}}, L.V{1n}}}}, L.C{0n}}}, L.C{Nu.n368()}, (hk, (hp, {==})))
 
 # a constant that is given back
-def const.low(+z: Pc.Size, +a: Cd.Atom, +no: Pc.Ok(Ws.Atom.is_old(a, 0n))) -> Pc.Low(False{}, Nil{}, Cd.Code.ret{a}, 192n, z):
-  +e => +k => +late => he => hk => ret.le(z, late, k, By.Atom.price(a, [e], Pc.Size.r(z)), hk, {\{Cd.Atom.loc: \{Zero: no2 => Empty.absurd({Nat.is_le(By.Atom.price(Cd.Atom.loc{0n}, [e], Pc.Size.r(z)), 8n) == True{} : Bool}, {(%no2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Succ: ip => no2 => {==}; \{}}}; \{Cd.Atom.lab: _ => no2 => {==}; \{Cd.Atom.rfl: no2 => {==}; \{Cd.Atom.opq: no2 => {==}; \{Cd.Atom.nil: no2 => {==}; \{Cd.Atom.glo: _ => no2 => {==}; \{Cd.Atom.bad: no2 => {==}; \{}}}}}}}} : @a2: Cd.Atom -> @no2: Pc.Ok(Ws.Atom.is_old(a2, 0n)) -> {Nat.is_le(By.Atom.price(a2, [e], Pc.Size.r(z)), 8n) == True{} : Bool}}(a, no))
+def const.low(+z: Pc.Size, +a: Cd.Atom, +no: K.Yes(Ws.Atom.is_old(a, 0n))) -> Pc.Low(False{}, Nil{}, Cd.Code.ret{a}, 192n, z):
+  +e => k => late => he => hk => ret.le(z, late, k, By.Atom.price(a, [e], Pc.Size.r(z)), hk, {\{Cd.Atom.loc: \{Zero: no2 => Empty.absurd(K.Yes(Nat.is_le(By.Atom.price(Cd.Atom.loc{0n}, [e], Pc.Size.r(z)), 8n)), {(%no2 : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty}); \{Succ: ip => no2 => {==}; \{}}}; \{Cd.Atom.lab: _ => no2 => {==}; \{Cd.Atom.rfl: no2 => {==}; \{Cd.Atom.opq: no2 => {==}; \{Cd.Atom.nil: no2 => {==}; \{Cd.Atom.glo: _ => no2 => {==}; \{Cd.Atom.bad: no2 => {==}; \{}}}}}}}} : @a2: Cd.Atom -> @no2: K.Yes(Ws.Atom.is_old(a2, 0n)) -> K.Yes(Nat.is_le(By.Atom.price(a2, [e], Pc.Size.r(z)), 8n))}(a, no))
 
 def Ws.const(z, a, raw, no):
   match raw:
@@ -44,12 +54,14 @@ def Ws.const(z, a, raw, no):
       Lo.low.up(Nil{}, Cd.Code.ret{a}, 192n, z, const.low(z, a, no))
 
 def jump.low(+k: List<&2, Word(8n)>, +z: Pc.Size) -> Pc.Low(False{}, Nil{}, Cd.Code.jump{k}, 448n, z):
-  +e => +n => +late => he => hk => {\{Pc.Size.small: \{False: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{8n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk2, {==})); \{}}}; \{Pc.Size.mid: \{False: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{3n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{10n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk2, {==})); \{}}}; \{Pc.Size.large: \{False: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{15n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk2, {==})); \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> @hk2: Pc.State(n, late2, z2) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(5n, Nat.add(By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2)), n)), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z2))) == True{} : Bool}}(z, late, hk)
+  +t2: L.Hy = L.F{L.V{0n}, L.C{6n}}
+  +t1: L.E = L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{0n}, L.V{0n}}}, L.C{0n}}}
+  e => +n => late => he => hk => {\{Pc.Size.small: \{False: hk2 => L.le([n], [t2], t1, L.C{Nu.n608()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{8n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n608()}, (hk2, {==})); \{}}}; \{Pc.Size.mid: \{False: hk2 => L.le([n], [t2], t1, L.C{Nu.n612()}, (hk2, {==})); \{True: hk2 => L.le([n], [L.F{L.V{0n}, L.C{3n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{10n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n612()}, (hk2, {==})); \{}}}; \{Pc.Size.large: \{False: hk2 => L.le([n], [t2], t1, L.C{Nu.n624()}, (hk2, {==})); \{True: hk2 => L.le([n], [t2], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{5n}, L.P{L.C{15n}, L.V{0n}}}, L.C{0n}}}, L.C{Nu.n624()}, (hk2, {==})); \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> @hk2: Pc.State(n, late2, z2) -> K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(5n, Nat.add(By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2)), n)), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z2))))}(z, late, hk)
 
 def stuck.low(+z: Pc.Size) -> Pc.Low(False{}, Nil{}, Cd.Code.stuck{}, 448n, z):
-  +e => +n => +late => he => hk => {\{Pc.Size.small: \{False: {==}; \{True: {==}; \{}}}; \{Pc.Size.mid: \{False: {==}; \{True: {==}; \{}}}; \{Pc.Size.large: \{False: {==}; \{True: {==}; \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(2n, By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2))), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z2))) == True{} : Bool}}(z, late)
+  e => n => late => he => hk => {\{Pc.Size.small: \{False: {==}; \{True: {==}; \{}}}; \{Pc.Size.mid: \{False: {==}; \{True: {==}; \{}}}; \{Pc.Size.large: \{False: {==}; \{True: {==}; \{}}}; \{}}}} : @z2: Pc.Size -> @late2: Bool -> K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(2n, By.Late(late2, Pc.Size.r(z2), Pc.Size.o(z2))), 0n)), Nat.add(448n, Pc.Low.pot(False{}, Nil{}, z2))))}(z, late)
 
-def glo.low(raw: Bool, +z: Pc.Size, +a: Cd.Atom, +no: Pc.Ok(Ws.Atom.is_old(a, 0n))) -> Pc.Low(raw, Nil{}, Cd.Code.ret{a}, 448n, z):
+def glo.low(raw: Bool, +z: Pc.Size, +a: Cd.Atom, +no: K.Yes(Ws.Atom.is_old(a, 0n))) -> Pc.Low(raw, Nil{}, Cd.Code.ret{a}, 448n, z):
   match raw:
     case False{}:
       Lo.low.more(raw, Nil{}, Cd.Code.ret{a}, 192n, 448n, z, const.low(z, a, no), {==})
@@ -67,18 +79,14 @@ def Ws.ref(z, k, g, raw):
     case None{} +raw0:
       Lo.runs(raw0, z, Nil{}, Cd.Code.stuck{}, 448n, (stuck.low(Pc.Size.small{}), (stuck.low(Pc.Size.mid{}), stuck.low(Pc.Size.large{}))))
 
-def nil.le(z: Pc.Size, late: Bool, +k: Nat, hk: Pc.State(k, late, z)) -> {Nat.is_le(Nat.add(0n, Nat.add(Nat.add(8n, Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), Nat.add(Nat.mul(2n, k), 8n))), 0n)), 448n) == True{} : Bool}:
+def nil.le(z: Pc.Size, late: Bool, +k: Nat, hk: Pc.State(k, late, z)) -> K.Yes(Nat.is_le(Nat.add(0n, Nat.add(Nat.add(8n, Nat.add(By.Late(late, Pc.Size.r(z), Pc.Size.o(z)), Nat.add(Nat.mul(2n, k), 8n))), 0n)), 448n)):
   match z late:
-    case Pc.Size.small{} False{}:
+    case _ False{}:
       L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}, L.C{0n}}}, L.C{Nu.n448()}, (hk, {==}))
     case Pc.Size.small{} True{}:
       L.le([k], [L.W{2n, L.V{0n}, L.C{2n}}], L.P{L.C{0n}, L.P{L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}, L.C{0n}}}, L.C{Nu.n448()}, (hk, {==}))
-    case Pc.Size.mid{} False{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}, L.C{0n}}}, L.C{Nu.n448()}, (hk, {==}))
     case Pc.Size.mid{} True{}:
       L.le([k], [L.W{2n, L.V{0n}, L.C{3n}}], L.P{L.C{0n}, L.P{L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}, L.C{0n}}}, L.C{Nu.n448()}, (hk, {==}))
-    case Pc.Size.large{} False{}:
-      L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}, L.C{0n}}}, L.C{Nu.n448()}, (hk, {==}))
     case Pc.Size.large{} True{}:
       L.le([k], [L.W{2n, L.V{0n}, L.C{6n}}], L.P{L.C{0n}, L.P{L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{0n}}, L.C{8n}}}}, L.C{0n}}}, L.C{Nu.n448()}, (hk, {==}))
 
@@ -87,27 +95,20 @@ def Ws.ref_list(z, k, g):
     case Some{Nv.Sig.fun{_}}:
       ok => +e => +n => +late => he => hk => ({==}, nil.le(z, late, n, hk))
     case Some{Nv.Sig.run{}}:
-      no => K.ff(@+e: By.Know -> @+n: Nat -> @+late: Bool -> Pc.Is.env(Nil{}, e, z) -> Pc.State(n, late, z) -> K.P2(Pc.Ok(True{}), {Nat.is_le(Nat.add(0n, Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e], n, late), 0n)), 448n) == True{} : Bool}), no)
+      no => K.ff(@+e: By.Know -> @+n: Nat -> @+late: Bool -> Pc.Is.env(Nil{}, e, z) -> Pc.State(n, late, z) -> K.P2(K.Yes(True{}), K.Yes(Nat.is_le(Nat.add(0n, Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e], n, late), 0n)), 448n))), no)
     case None{}:
-      no => K.ff(@+e: By.Know -> @+n: Nat -> @+late: Bool -> Pc.Is.env(Nil{}, e, z) -> Pc.State(n, late, z) -> K.P2(Pc.Ok(True{}), {Nat.is_le(Nat.add(0n, Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e], n, late), 0n)), 448n) == True{} : Bool}), no)
+      no => K.ff(@+e: By.Know -> @+n: Nat -> @+late: Bool -> Pc.Is.env(Nil{}, e, z) -> Pc.State(n, late, z) -> K.P2(K.Yes(True{}), K.Yes(Nat.is_le(Nat.add(0n, Nat.add(Pc.Cost(Cd.Code.stuck{}, z, [e], n, late), 0n)), 448n))), no)
 
 # Variables
 # ---------
 
-def one.len(i: Nat) -> {Pc.Len(Nv.Mask.one(i)) == 1n+i : Nat}:
+def one.charge(i: Nat) -> K.Yes(Nat.is_le(Pc.Charge(Nv.Mask.one(i)), Nat.mul(256n, i))):
   match i:
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, n => 1n+n, Pc.Len(Nv.Mask.one(p)), 1n+p, one.len(p))
-
-def one.charge(i: Nat) -> {Nat.is_le(Pc.Charge(Nv.Mask.one(i)), Nat.mul(256n, i)) == True{} : Bool}:
-  match i:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      %Equal.sym(Nat, Pc.Len(Nv.Mask.one(p)), 1n+p, one.len(p)) : {Nat.is_le(Nat.mul(_, 256n), Nat.mul(256n, 1n+p)) == True{} : Bool}
-      %L.mul.flip(256n, 1n+p) : {Nat.is_le(_, Nat.mul(256n, 1n+p)) == True{} : Bool}
+      %Equal.sym(Nat, Pc.Len(Nv.Mask.one(p)), 1n+p, Swords.one.len(p)) : K.Yes(Nat.is_le(Nat.mul(_, 256n), Nat.mul(256n, 1n+p)))
+      %L.mul.flip(256n, 1n+p) : K.Yes(Nat.is_le(_, Nat.mul(256n, 1n+p)))
       K.le.refl(Nat.mul(256n, 1n+p))
 
 # the code of a variable: it opens the list, and gives its head back or runs it
@@ -118,103 +119,103 @@ def Code(run: Bool) -> Cd.Code:
     case True{}:
       Cd.Code.open{Cd.Atom.loc{0n}, Cd.Code.eval{Cd.Atom.loc{1n}}}
 
-def var.le(e: By.Know, run: Bool, z: Pc.Size, late: Bool, +k: Nat, +c: Nat, +j: Nat, hc: {Nat.is_le(c, j) == True{} : Bool}, he: Pc.Is.list(e, z), hk: Pc.State(k, late, z)) -> {Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Code(run), z, [e], k, late), c)), Nat.add(Nat.add(448n, j), Pc.Low.pot(False{}, [True{}], z))) == True{} : Bool}:
+def var.le(e: By.Know, run: Bool, z: Pc.Size, late: Bool, +k: Nat, +c: Nat, +j: Nat, hc: K.Yes(Nat.is_le(c, j)), he: Pc.Is.list(e, z), hk: Pc.State(k, late, z)) -> K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Code(run), z, [e], k, late), c)), Nat.add(Nat.add(448n, j), Pc.Low.pot(False{}, [True{}], z)))):
   match e run z late:
     case By.Know.at{+x} False{} Pc.Size.small{} False{}:
-      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} False{} Pc.Size.small{} False{}:
-      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, {==})))
     case By.Know.list{+a, _} False{} Pc.Size.small{} False{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 1n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 1n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, p.C(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} False{} Pc.Size.small{} True{}:
-      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} False{} Pc.Size.small{} True{}:
-      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{2n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, {==})))
     case By.Know.list{+a, _} False{} Pc.Size.small{} True{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 1n)], [L.W{2n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 1n)], [L.W{2n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, p.C(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} False{} Pc.Size.mid{} False{}:
-      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} False{} Pc.Size.mid{} False{}:
-      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, {==})))
     case By.Know.list{+a, _} False{} Pc.Size.mid{} False{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 2n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 2n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} False{} Pc.Size.mid{} True{}:
-      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} False{} Pc.Size.mid{} True{}:
-      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{3n}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, {==})))
     case By.Know.list{+a, _} False{} Pc.Size.mid{} True{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 2n)], [L.W{2n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 2n)], [L.W{2n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} False{} Pc.Size.large{} False{}:
-      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} False{} Pc.Size.large{} False{}:
-      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, {==})))
     case By.Know.list{+a, _} False{} Pc.Size.large{} False{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 5n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 5n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, p.P(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} False{} Pc.Size.large{} True{}:
-      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} False{} Pc.Size.large{} True{}:
-      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{0n}}, L.C{6n}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, {==})))
     case By.Know.list{+a, _} False{} Pc.Size.large{} True{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 5n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 5n)], [L.W{2n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.F{L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{8n}, L.P{L.C{15n}, L.P{L.M{2n, L.V{0n}}, L.V{3n}}}}, L.V{1n}}}, p.P(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} True{} Pc.Size.small{} False{}:
-      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} True{} Pc.Size.small{} False{}:
-      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, {==})))
     case By.Know.list{+a, _} True{} Pc.Size.small{} False{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 1n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 1n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, p.C(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} True{} Pc.Size.small{} True{}:
-      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} True{} Pc.Size.small{} True{}:
-      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{16n}, L.P{L.C{8n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{16n}}}}}}}, L.V{1n}}}, p.C(), (hk, (hc, {==})))
     case By.Know.list{+a, _} True{} Pc.Size.small{} True{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 1n)], [L.W{4n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{Nu.n24()}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{25n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 1n)], [L.W{4n, L.V{0n}, L.C{2n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{Nu.n24()}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, p.C(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} True{} Pc.Size.mid{} False{}:
-      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} True{} Pc.Size.mid{} False{}:
-      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, {==})))
     case By.Know.list{+a, _} True{} Pc.Size.mid{} False{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 2n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 2n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} True{} Pc.Size.mid{} True{}:
-      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} True{} Pc.Size.mid{} True{}:
-      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{20n}, L.P{L.C{10n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n24()}}}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, {==})))
     case By.Know.list{+a, _} True{} Pc.Size.mid{} True{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 2n)], [L.W{4n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{Nu.n30()}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{76n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 2n)], [L.W{4n, L.V{0n}, L.C{3n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{8n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{Nu.n30()}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, p.n448(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} True{} Pc.Size.large{} False{}:
-      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} True{} Pc.Size.large{} False{}:
-      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{0n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, {==})))
     case By.Know.list{+a, _} True{} Pc.Size.large{} False{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 5n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 5n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, p.P(), (hk, (hc, (h1, {==}))))
     case By.Know.at{+x} True{} Pc.Size.large{} True{}:
-      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (he, {==}))))
+      L.le([k, c, j, x], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{2n, L.V{3n}, L.C{7n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.M{2n, L.V{3n}}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, (he, {==}))))
     case By.Know.nil{} True{} Pc.Size.large{} True{}:
-      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, {==})))
+      L.le([k, c, j], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n32()}, L.P{L.C{15n}, L.P{L.C{16n}, L.P{L.C{Nu.n50()}, L.P{L.C{0n}, L.P{L.M{4n, L.V{0n}}, L.C{Nu.n48()}}}}}}}, L.V{1n}}}, p.P(), (hk, (hc, {==})))
     case By.Know.list{+a, _} True{} Pc.Size.large{} True{}:
       (h1, _) = he
-      L.le([k, c, j, By.Price(a, 5n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{Nu.n45()}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, L.P{L.P{L.C{Nu.n448()}, L.V{2n}}, L.C{190n}}, (hk, (hc, (h1, {==}))))
+      L.le([k, c, j, By.Price(a, 5n)], [L.W{4n, L.V{0n}, L.C{6n}}, L.F{L.V{1n}, L.V{2n}}, L.W{8n, L.V{3n}, L.C{10n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n50()}, L.P{L.C{Nu.n45()}, L.P{L.M{4n, L.V{0n}}, L.M{8n, L.V{3n}}}}}, L.V{1n}}}, p.P(), (hk, (hc, (h1, {==}))))
     case By.Know.lab{} +r +z0 +l:
-      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Code(r), z0, [e], k, l), c)), Nat.add(Nat.add(448n, j), Pc.Low.pot(False{}, [True{}], z0))) == True{} : Bool}, he)
+      K.ff(K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Code(r), z0, [e], k, l), c)), Nat.add(Nat.add(448n, j), Pc.Low.pot(False{}, [True{}], z0)))), he)
     case By.Know.imm{} +r +z0 +l:
-      K.ff({Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Code(r), z0, [e], k, l), c)), Nat.add(Nat.add(448n, j), Pc.Low.pot(False{}, [True{}], z0))) == True{} : Bool}, he)
+      K.ff(K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Pc.Cost(Code(r), z0, [e], k, l), c)), Nat.add(Nat.add(448n, j), Pc.Low.pot(False{}, [True{}], z0)))), he)
 
 def var.low(i: Nat, +run: Bool, +z: Pc.Size) -> Pc.Low(False{}, Nv.Mask.one(i), Code(run), Nat.add(448n, Nat.mul(256n, i)), z):
   match i:
     case 0n:
       +e => +k => +late => he => hk => var.le(e, run, z, late, k, Pc.Charge(Nv.Mask.one(0n)), 0n, one.charge(0n), he, hk)
     case 1n+(+p):
-      +e => +k => +late => he => hk => var.le(e, run, z, late, k, Pc.Charge(Nv.Mask.one(1n+p)), Nat.mul(256n, 1n+p), one.charge(1n+p), he, hk)
+      e => k => late => he => hk => var.le(e, run, z, late, k, Pc.Charge(Nv.Mask.one(1n+p)), Nat.mul(256n, 1n+p), one.charge(1n+p), he, hk)
 
 def Ws.var(z, i, t, raw):
   match t raw:

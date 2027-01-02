@@ -7,6 +7,8 @@ import ../../Compiler/Prims/proofs/kit.bend as Np
 import ../live.bend as Lv
 import ./run_live_alive.bend as Al
 import ../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
+import ../../Compiler/Naive/proofs/terms.bend as Te2
 
 # The steps of Eval as derivations
 # ================================
@@ -26,7 +28,7 @@ type Walk<-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term
     q: Bk.Quan,
     x: Bk.Term,
     rest: List<&2, Ev.Arg>,
-    hb: {Ev.Quan.binds(p, q, x) == True{} : Bool},
+    hb: K.Yes(Ev.Quan.binds(p, q, x)),
     w: Walk<f, Con{x, e}, rest, u>,
     et: {t == Bk.Term.Lam{p, f} : Bk.Term},
     ex: {xs == Con{Ev.Arg{q, x}, rest} : List<&2, Ev.Arg>}
@@ -38,7 +40,7 @@ type Walk<-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term
     a: Bk.Term,
     b: Bk.Term,
     rest: List<&2, Ev.Arg>,
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hq: K.Yes(Ev.Quan.live(q)),
     w: Walk<h, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u>,
     et: {t == Bk.Term.Prj{h} : Bk.Term},
     ex: {xs == Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest} : List<&2, Ev.Arg>}
@@ -49,7 +51,7 @@ type Walk<-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term
     m: Bk.Term,
     q: Bk.Quan,
     rest: List<&2, Ev.Arg>,
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hq: K.Yes(Ev.Quan.live(q)),
     w: Walk<h, e, rest, u>,
     et: {t == Bk.Term.Mat{k, h, m} : Bk.Term},
     ex: {xs == Con{Ev.Arg{q, Bk.Term.Lab{k}}, rest} : List<&2, Ev.Arg>}
@@ -61,8 +63,8 @@ type Walk<-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term
     q: Bk.Quan,
     j: List<&2, Word(8n)>,
     rest: List<&2, Ev.Arg>,
-    hj: {Sd.Name.is_eq(j, k) == False{} : Bool},
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hj: K.No(Sd.Name.is_eq(j, k)),
+    hq: K.Yes(Ev.Quan.live(q)),
     w: Walk<m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u>,
     et: {t == Bk.Term.Mat{k, h, m} : Bk.Term},
     ex: {xs == Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest} : List<&2, Ev.Arg>}
@@ -71,12 +73,12 @@ type Walk<-t: Bk.Term, -e: List<&2, Bk.Term>, -xs: List<&2, Ev.Arg>, -u: Bk.Term
     q: Bk.Quan,
     f: Bk.Term,
     v: Nat,
-    hn: {Ev.Term.takes(Ev.Term.head(f)) == True{} : Bool},
+    hn: K.Yes(Ev.Term.takes(Ev.Term.head(f))),
     w: Walk<f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, xs}, u>,
     et: {t == Bk.Term.App{q, f, Bk.Term.Var{v}} : Bk.Term}
   }
   Walk.done{
-    hn: {Lv.Term.node(t) == False{} : Bool},
+    hn: K.No(Lv.Term.node(t)),
     eu: {u == Ev.Term.spine(xs, Ev.Term.subst(t, e, 0n)) : Bk.Term}
   }
 
@@ -105,18 +107,18 @@ def leaf_inj(-a: Bk.Term, -b: Bk.Term, h: {Some{Some{a}} == Some{Some{b}} : Mayb
   %h : {leaf_of(_, a) == a : Bk.Term}
   {==}
 
-def walk_rel.if(b: Bool, -r: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {Ev.Eval.walk.if(b, r) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}) -> {b == True{} : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}:
+def walk_rel.if(b: Bool, -r: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {Ev.Eval.walk.if(b, r) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}) -> K.Yes(b) & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}:
   match b:
     case True{}:
       ({==}, h)
     case False{}:
-      no_walk({b == True{} : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
+      no_walk(K.Yes(b) & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
 
 # a walk that Eval.walk takes to a leaf is a derivation
 def walk_rel(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +u: Bk.Term, h: {Ev.Eval.walk(t, e, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}) -> Walk<t, e, xs, u>:
   match t xs:
     case Bk.Term.Lam{+p, +f} Con{Ev.Arg{+q, +x}, +rest}:
-      {\{Tuple: hb => w2 => Walk.lam{p, f, q, x, rest, hb, walk_rel(f, Con{x, e}, rest, u, w2), {==}, {==}}; \{}} : @g2: {Ev.Quan.binds(p, q, x) == True{} : Bool} & {Ev.Eval.walk(f, Con{x, e}, rest) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Lam{p, f}, e, Con{Ev.Arg{q, x}, rest}, u>}(walk_rel.if(Ev.Quan.binds(p, q, x), Ev.Eval.walk(f, Con{x, e}, rest), u, h))
+      {\{Tuple: hb => w2 => Walk.lam{p, f, q, x, rest, hb, walk_rel(f, Con{x, e}, rest, u, w2), {==}, {==}}; \{}} : @g2: K.Yes(Ev.Quan.binds(p, q, x)) & {Ev.Eval.walk(f, Con{x, e}, rest) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Lam{p, f}, e, Con{Ev.Arg{q, x}, rest}, u>}(walk_rel.if(Ev.Quan.binds(p, q, x), Ev.Eval.walk(f, Con{x, e}, rest), u, h))
     case Bk.Term.Lam{+p, +f} Nil{}:
       waits(Walk<t, e, xs, u>, u, h)
     case Bk.Term.Efq{} Nil{}:
@@ -128,11 +130,15 @@ def walk_rel(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +u: Bk.T
     case Bk.Term.Mat{+k, +f, +m} Nil{}:
       waits(Walk<t, e, xs, u>, u, h)
     case Bk.Term.Prj{+f} Con{Ev.Arg{+q, Bk.Term.Tup{+r, +a, +b}}, +rest}:
-      {\{Tuple: hq => w3 => Walk.prj{f, q, r, a, b, rest, hq, walk_rel(f, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w3), {==}, {==}}; \{}} : @g3: {Ev.Quan.live(q) == True{} : Bool} & {Ev.Eval.walk(f, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Prj{f}, e, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, u>}(walk_rel.if(Ev.Quan.live(q), Ev.Eval.walk(f, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}), u, h))
+      -t1 = Ev.Eval.walk(f, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}})
+      {\{Tuple: hq => w3 => Walk.prj{f, q, r, a, b, rest, hq, walk_rel(f, e, Con{Ev.Arg{Ev.Quan.fld(r, q), a}, Con{Ev.Arg{q, b}, rest}}, u, w3), {==}, {==}}; \{}} : @g3: K.Yes(Ev.Quan.live(q)) & {t1 == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Prj{f}, e, Con{Ev.Arg{q, Bk.Term.Tup{r, a, b}}, rest}, u>}(walk_rel.if(Ev.Quan.live(q), t1, u, h))
     case Bk.Term.Mat{+k, +f, +m} Con{Ev.Arg{+q, Bk.Term.Lab{+j}}, +rest}:
-      {\{Tuple: +hq2 => w4 => By.bool.of(Sd.Name.is_eq(j, k), b3 => @w22: {Ev.Eval.walk.pick(b3, Ev.Eval.walk(f, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Mat{k, f, m}, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u>, eb2 => w22 => (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, eb2)) : Walk<Bk.Term.Mat{k, f, m}, e, Con{Ev.Arg{q, Bk.Term.Lab{_}}, rest}, u>; Walk.hit{k, f, m, q, rest, hq2, walk_rel(f, e, rest, u, w22), {==}, {==}}), eb2 => w22 => Walk.miss{k, f, m, q, j, rest, eb2, hq2, walk_rel(m, e, xs, u, w22), {==}, {==}})(w4); \{}} : @g4: {Ev.Quan.live(q) == True{} : Bool} & {Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(f, e, rest), Ev.Eval.walk(m, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Mat{k, f, m}, e, Con{Ev.Arg{q, Bk.Term.Lab{j}}, rest}, u>}(walk_rel.if(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), Ev.Eval.walk(f, e, rest), Ev.Eval.walk(m, e, xs)), u, h))
+      -t3 = Ev.Eval.walk(f, e, rest)
+      -t2: Ev.Arg = Ev.Arg{q, Bk.Term.Lab{j}}
+      {\{Tuple: +hq2 => w4 => By.bool.of(Sd.Name.is_eq(j, k), b3 => @w22: {Ev.Eval.walk.pick(b3, t3, Ev.Eval.walk(m, e, Con{t2, rest})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Mat{k, f, m}, e, Con{t2, rest}, u>, eb2 => w22 => (%Equal.sym(List<&2, Word(8n)>, j, k, Np.name.eq(j, k, eb2)) : Walk<Bk.Term.Mat{k, f, m}, e, Con{Ev.Arg{q, Bk.Term.Lab{_}}, rest}, u>; Walk.hit{k, f, m, q, rest, hq2, walk_rel(f, e, rest, u, w22), {==}, {==}}), eb2 => w22 => Walk.miss{k, f, m, q, j, rest, eb2, hq2, walk_rel(m, e, xs, u, w22), {==}, {==}})(w4); \{}} : @g4: K.Yes(Ev.Quan.live(q)) & {Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), t3, Ev.Eval.walk(m, e, Con{t2, rest})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.Mat{k, f, m}, e, Con{t2, rest}, u>}(walk_rel.if(Ev.Quan.live(q), Ev.Eval.walk.pick(Sd.Name.is_eq(j, k), t3, Ev.Eval.walk(m, e, xs)), u, h))
     case Bk.Term.App{+q, +f, Bk.Term.Var{+v}} +ys:
-      By.bool.of(Ev.Term.takes(Ev.Term.head(f)), b2 => @w: {Ev.Eval.walk.app(b2, Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}), Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n))) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Bk.Term.App{q, f, Bk.Term.Var{v}}, e, ys, u>, eb => w => Walk.app{q, f, v, eb, walk_rel(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}, u, w), {==}}, eb => w => Walk.done{eb, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(Bk.Term.App{q, f, Bk.Term.Var{v}}, e, 0n)), u, w)})(h)
+      -t4 = Ev.Term.spine(ys, Ev.Term.subst(Te2.App.Var(q, f, v), e, 0n))
+      By.bool.of(Te2.takes.head(f), b2 => @w: {Ev.Eval.walk.app(b2, Ev.Eval.walk(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}), t4) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Walk<Te2.App.Var(q, f, v), e, ys, u>, eb => w => Walk.app{q, f, v, eb, walk_rel(f, e, Con{Ev.Arg{q, Ev.Env.sub(e, v)}, ys}, u, w), {==}}, eb => w => Walk.done{eb, leaf_inj(t4, u, w)})(h)
     case Bk.Term.Prj{+f} Con{Ev.Arg{+q, Bk.Term.Var{+z0}}, +rest}:
       no_walk(Walk<t, e, xs, u>, u, h)
     case Bk.Term.Prj{+f} Con{Ev.Arg{+q, Bk.Term.Ref{+z0}}, +rest}:
@@ -206,69 +212,69 @@ def walk_rel(+t: Bk.Term, +e: List<&2, Bk.Term>, +xs: List<&2, Ev.Arg>, +u: Bk.T
     case Bk.Term.Mat{+k, +f, +m} Con{Ev.Arg{+q, Bk.Term.Rwt{+z0, +z1, +z2}}, +rest}:
       no_walk(Walk<t, e, xs, u>, u, h)
     case Bk.Term.App{+q, +f, Bk.Term.Ref{+z0}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Ann{+z0, +z1}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Let{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Typ{+z0}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Min{+z0, +z1}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.All{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Lam{+z0, +z1}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.App{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Sig{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Tup{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Prj{+z0}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Enu{+z0}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Lab{+z0}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Mat{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Efq{}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Eql{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Rfl{}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.App{+q, +f, Bk.Term.Rwt{+z0, +z1, +z2}} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Var{+z0} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Ref{+z0} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Ann{+z0, +z1} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Let{+z0, +z1, +z2} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Typ{+z0} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Min{+z0, +z1} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.All{+z0, +z1, +z2} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Sig{+z0, +z1, +z2} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Tup{+z0, +z1, +z2} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Enu{+z0} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Lab{+z0} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Eql{+z0, +z1, +z2} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Rfl{} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
     case Bk.Term.Rwt{+z0, +z1, +z2} +ys:
-      Walk.done{{==}, leaf_inj(Ev.Term.spine(ys, Ev.Term.subst(t, e, 0n)), u, h)}
+      Walk.done{{==}, leaf_inj(Te.spine.subst(ys, t, e), u, h)}
 
 # Steps
 # -----
@@ -295,8 +301,8 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     f: Bk.Term,
     x: Bk.Term,
     y: Bk.Term,
-    vf: {Ev.Eval.vals(ds, f, False{}) == True{} : Bool},
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    vf: K.Yes(Ev.Eval.vals(ds, f, False{})),
+    hq: K.Yes(Ev.Quan.live(q)),
     s: Step<ds, x, y>,
     et: {t == Bk.Term.App{q, f, x} : Bk.Term},
     eu: {u == Bk.Term.App{q, f, y} : Bk.Term}
@@ -306,8 +312,8 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     f: Bk.Term,
     q: Bk.Quan,
     x: Bk.Term,
-    vx: {Al.Quan.when(q, Ev.Eval.vals(ds, x, False{})) == True{} : Bool},
-    hb: {Ev.Quan.binds(p, q, x) == True{} : Bool},
+    vx: K.Yes(Al.Quan.when(q, Ev.Eval.vals(ds, x, False{}))),
+    hb: K.Yes(Ev.Quan.binds(p, q, x)),
     et: {t == Bk.Term.App{q, Bk.Term.Lam{p, f}, x} : Bk.Term},
     eu: {u == Ev.Term.inst(f, x) : Bk.Term}
   }
@@ -317,8 +323,8 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     r: Bk.Quan,
     a: Bk.Term,
     b: Bk.Term,
-    vx: {Ev.Eval.vals(ds, Bk.Term.Tup{r, a, b}, False{}) == True{} : Bool},
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    vx: K.Yes(Ev.Eval.vals(ds, Bk.Term.Tup{r, a, b}, False{})),
+    hq: K.Yes(Ev.Quan.live(q)),
     et: {t == Bk.Term.App{q, Bk.Term.Prj{h}, Bk.Term.Tup{r, a, b}} : Bk.Term},
     eu: {u == Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(r, q), h, a}, b} : Bk.Term}
   }
@@ -327,7 +333,7 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     h: Bk.Term,
     m: Bk.Term,
     q: Bk.Quan,
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hq: K.Yes(Ev.Quan.live(q)),
     et: {t == Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}} : Bk.Term},
     eu: {u == h : Bk.Term}
   }
@@ -337,8 +343,8 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     m: Bk.Term,
     q: Bk.Quan,
     j: List<&2, Word(8n)>,
-    hj: {Sd.Name.is_eq(j, k) == False{} : Bool},
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hj: K.No(Sd.Name.is_eq(j, k)),
+    hq: K.Yes(Ev.Quan.live(q)),
     et: {t == Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}} : Bk.Term},
     eu: {u == Bk.Term.App{q, m, Bk.Term.Lab{j}} : Bk.Term}
   }
@@ -350,7 +356,7 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     o: Bool,
     hh: {Ev.Term.head(t) == Bk.Term.Ref{k} : Bk.Term},
     hd: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>},
-    va: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool},
+    va: K.Yes(Ev.Eval.vals(ds, t, True{})),
     w: Walk<v, Nil{}, Ev.Term.args(t, Nil{}), u>
   }
   Step.let_v{
@@ -358,7 +364,7 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     v: Bk.Term,
     w: Bk.Term,
     f: Bk.Term,
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hq: K.Yes(Ev.Quan.live(q)),
     s: Step<ds, v, w>,
     et: {t == Bk.Term.Let{q, v, f} : Bk.Term},
     eu: {u == Bk.Term.Let{q, w, f} : Bk.Term}
@@ -367,8 +373,8 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     q: Bk.Quan,
     v: Bk.Term,
     f: Bk.Term,
-    vv: {Al.Quan.when(q, Ev.Eval.vals(ds, v, False{})) == True{} : Bool},
-    hf: {Ev.Quan.fits(q, v) == True{} : Bool},
+    vv: K.Yes(Al.Quan.when(q, Ev.Eval.vals(ds, v, False{}))),
+    hf: K.Yes(Ev.Quan.fits(q, v)),
     et: {t == Bk.Term.Let{q, v, f} : Bk.Term},
     eu: {u == Ev.Term.inst(f, v) : Bk.Term}
   }
@@ -377,7 +383,7 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     a: Bk.Term,
     c: Bk.Term,
     b: Bk.Term,
-    hq: {Ev.Quan.live(q) == True{} : Bool},
+    hq: K.Yes(Ev.Quan.live(q)),
     s: Step<ds, a, c>,
     et: {t == Bk.Term.Tup{q, a, b} : Bk.Term},
     eu: {u == Bk.Term.Tup{q, c, b} : Bk.Term}
@@ -387,7 +393,7 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     a: Bk.Term,
     b: Bk.Term,
     c: Bk.Term,
-    va: {Al.Quan.when(q, Ev.Eval.vals(ds, a, False{})) == True{} : Bool},
+    va: K.Yes(Al.Quan.when(q, Ev.Eval.vals(ds, a, False{}))),
     s: Step<ds, b, c>,
     et: {t == Bk.Term.Tup{q, a, b} : Bk.Term},
     eu: {u == Bk.Term.Tup{q, a, c} : Bk.Term}
@@ -419,7 +425,7 @@ type Step<-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term> is Data:
     a: Bk.Term,
     b: Bk.Term,
     c: Bk.Term,
-    va: {Ev.Eval.vals(ds, a, False{}) == True{} : Bool},
+    va: K.Yes(Ev.Eval.vals(ds, a, False{})),
     s: Step<ds, b, c>,
     et: {t == Bk.Term.Min{a, b} : Bk.Term},
     eu: {u == Bk.Term.Min{a, c} : Bk.Term}
@@ -449,14 +455,14 @@ def step_inj(-a: Bk.Term, -b: Bk.Term, h: {Some{a} == Some{b} : Maybe<Bk.Term>})
   %h : {{\{Some: u => u; \{None: a; \{}}} : @m2: Maybe<Bk.Term> -> Bk.Term}(_) == a : Bk.Term}
   {==}
 
-def redex_if(b: Bool, -a: Bk.Term, -u: Bk.Term, h: {Ev.Eval.redex.if(b, a) == Some{u} : Maybe<Bk.Term>}) -> {b == True{} : Bool} & {u == a : Bk.Term}:
+def redex_if(b: Bool, -a: Bk.Term, -u: Bk.Term, h: {Ev.Eval.redex.if(b, a) == Some{u} : Maybe<Bk.Term>}) -> K.Yes(b) & {u == a : Bk.Term}:
   match b:
     case True{}:
       ({==}, step_inj(a, u, h))
     case False{}:
-      no_step({b == True{} : Bool} & {u == a : Bk.Term}, u, h)
+      no_step(K.Yes(b) & {u == a : Bk.Term}, u, h)
 
-def call_if(ok: Bool, r: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {Ev.Eval.call.if(ok, r) == Some{u} : Maybe<Bk.Term>}) -> {ok == True{} : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}:
+def call_if(ok: Bool, r: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {Ev.Eval.call.if(ok, r) == Some{u} : Maybe<Bk.Term>}) -> K.Yes(ok) & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}:
   match ok r:
     case True{} Some{Some{+a}}:
       ({==}, (%step_inj(a, u, h) : {Some{Some{_}} == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}; {==}))
@@ -465,13 +471,13 @@ def call_if(ok: Bool, r: Maybe<Maybe<Bk.Term>>, -u: Bk.Term, h: {Ev.Eval.call.if
     case True{} None{}:
       no_step({ok == ok : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
     case False{} Some{Some{+a}}:
-      no_step({ok == True{} : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
+      no_step(K.Yes(ok) & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
     case False{} Some{None{}}:
-      no_step({ok == True{} : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
+      no_step(K.Yes(ok) & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
     case False{} None{}:
-      no_step({ok == True{} : Bool} & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
+      no_step(K.Yes(ok) & {r == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}, u, h)
 
-def step_rel.def(m: Maybe<Bk.Def>, -ds: List<&2, Bk.Def>, -t: Bk.Term, +xs: List<&2, Ev.Arg>, +u: Bk.Term, +k: List<&2, Word(8n)>, em: {Ev.Book.get(ds, k) == m : Maybe<Bk.Def>}, et: {Ev.Term.head(t) == Bk.Term.Ref{k} : Bk.Term}, ex: {xs == Ev.Term.args(t, Nil{}) : List<&2, Ev.Arg>}, va: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool}, h: {Ev.Eval.callWalk.def(m, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}) -> Step<ds, t, u>:
+def step_rel.def(m: Maybe<Bk.Def>, -ds: List<&2, Bk.Def>, -t: Bk.Term, +xs: List<&2, Ev.Arg>, +u: Bk.Term, +k: List<&2, Word(8n)>, em: {Ev.Book.get(ds, k) == m : Maybe<Bk.Def>}, et: {Ev.Term.head(t) == Bk.Term.Ref{k} : Bk.Term}, ex: {xs == Ev.Term.args(t, Nil{}) : List<&2, Ev.Arg>}, va: K.Yes(Ev.Eval.vals(ds, t, True{})), h: {Ev.Eval.callWalk.def(m, xs) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>}) -> Step<ds, t, u>:
   match m:
     case Some{Bk.Def{+n, +T, +v, +o}}:
       Step.call{k, n, T, v, o, et, em, va, (%ex : Walk<v, Nil{}, _, u>; walk_rel(v, Nil{}, xs, u, h))}
@@ -479,39 +485,39 @@ def step_rel.def(m: Maybe<Bk.Def>, -ds: List<&2, Bk.Def>, -t: Bk.Term, +xs: List
       no_walk(Step<ds, t, u>, u, h)
 
 def step_rel.call(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, h: {Ev.Eval.call(ds, t) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, t, u>:
-  {\{Tuple: va => w => {\{Bk.Term.Ref: +k => et2 => h2 => step_rel.def(Ev.Book.get(ds, k), ds, t, Ev.Term.args(t, Nil{}), u, k, {==}, et2, {==}, va, h2); \{Bk.Term.Var: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Ann: _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Let: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Typ: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Min: _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.All: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Lam: _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.App: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Sig: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Tup: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Prj: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Enu: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Lab: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Mat: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Efq: et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Eql: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Rfl: et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Rwt: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{}}}}}}}}}}}}}}}}}}}} : @+hd2: Bk.Term -> @et2: {Ev.Term.head(t) == hd2 : Bk.Term} -> @h2: {Ev.Eval.callWalk.head(ds, hd2, Ev.Term.args(t, Nil{})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Step<ds, t, u>}(Ev.Term.head(t), {==}, w); \{}} : @g2: {Ev.Eval.vals(ds, t, True{}) == True{} : Bool} & {Ev.Eval.callWalk(ds, t) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Step<ds, t, u>}(call_if(Ev.Eval.vals(ds, t, True{}), Ev.Eval.callWalk(ds, t), u, h))
+  {\{Tuple: va => w => {\{Bk.Term.Ref: +k => et2 => h2 => step_rel.def(Ev.Book.get(ds, k), ds, t, Ev.Term.args(t, Nil{}), u, k, {==}, et2, {==}, va, h2); \{Bk.Term.Var: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Ann: _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Let: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Typ: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Min: _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.All: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Lam: _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.App: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Sig: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Tup: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Prj: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Enu: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Lab: _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Mat: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Efq: et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Eql: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Rfl: et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{Bk.Term.Rwt: _ => _ => _ => et2 => h2 => no_walk(Step<ds, t, u>, u, h2); \{}}}}}}}}}}}}}}}}}}}} : @+hd2: Bk.Term -> @et2: {Ev.Term.head(t) == hd2 : Bk.Term} -> @h2: {Ev.Eval.callWalk.head(ds, hd2, Ev.Term.args(t, Nil{})) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Step<ds, t, u>}(Ev.Term.head(t), {==}, w); \{}} : @g2: K.Yes(Ev.Eval.vals(ds, t, True{})) & {Ev.Eval.callWalk(ds, t) == Some{Some{u}} : Maybe<Maybe<Bk.Term>>} -> Step<ds, t, u>}(call_if(Ev.Eval.vals(ds, t, True{}), Ev.Eval.callWalk(ds, t), u, h))
 
-def when.on(q: Bk.Quan, -b: Bool, hq: {Ev.Quan.live(q) == True{} : Bool}, h: {Al.Quan.when(q, b) == True{} : Bool}) -> {b == True{} : Bool}:
+def when.on(q: Bk.Quan, -b: Bool, hq: K.Yes(Ev.Quan.live(q)), h: K.Yes(Al.Quan.when(q, b))) -> K.Yes(b):
   match q:
     case Bk.Quan.Q0{}:
-      K.ff({b == True{} : Bool}, hq)
+      K.ff(K.Yes(b), hq)
     case Bk.Quan.Q1{}:
       h
     case Bk.Quan.Q2{}:
       h
 
-def when.in(q: Bk.Quan, -b: Bool, h: {b == True{} : Bool}) -> {Al.Quan.when(q, b) == True{} : Bool}:
-  match q:
-    case Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q1{}:
-      h
-    case Bk.Quan.Q2{}:
-      h
-
-def when.dead(q: Bk.Quan, -b: Bool, h: {Ev.Quan.live(q) == False{} : Bool}) -> {Al.Quan.when(q, b) == True{} : Bool}:
+def when.in(q: Bk.Quan, -b: Bool, h: K.Yes(b)) -> K.Yes(Al.Quan.when(q, b)):
   match q:
     case Bk.Quan.Q0{}:
       {==}
     case Bk.Quan.Q1{}:
-      K.ft({b == True{} : Bool}, h)
+      h
     case Bk.Quan.Q2{}:
-      K.ft({b == True{} : Bool}, h)
+      h
 
-def step_rel.redex(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +u: Bk.Term, vx: {Al.Quan.when(q, Ev.Eval.vals(ds, x, False{})) == True{} : Bool}, h: {Ev.Eval.redex(ds, q, f, x) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, Bk.Term.App{q, f, x}, u>:
+def when.dead(q: Bk.Quan, -b: Bool, h: K.No(Ev.Quan.live(q))) -> K.Yes(Al.Quan.when(q, b)):
+  match q:
+    case Bk.Quan.Q0{}:
+      {==}
+    case Bk.Quan.Q1{}:
+      K.ft(K.Yes(b), h)
+    case Bk.Quan.Q2{}:
+      K.ft(K.Yes(b), h)
+
+def step_rel.redex(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term, +u: Bk.Term, vx: K.Yes(Al.Quan.when(q, Ev.Eval.vals(ds, x, False{}))), h: {Ev.Eval.redex(ds, q, f, x) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, Bk.Term.App{q, f, x}, u>:
   match f x:
     case Bk.Term.Lam{+p, +b} +y:
-      {\{Tuple: hb => eu => Step.beta{p, b, q, y, vx, hb, {==}, eu}; \{}} : @g2: {Ev.Quan.binds(p, q, y) == True{} : Bool} & {u == Ev.Term.inst(b, y) : Bk.Term} -> Step<ds, Bk.Term.App{q, Bk.Term.Lam{p, b}, y}, u>}(redex_if(Ev.Quan.binds(p, q, y), Ev.Term.inst(b, y), u, h))
+      {\{Tuple: hb => eu => Step.beta{p, b, q, y, vx, hb, {==}, eu}; \{}} : @g2: K.Yes(Ev.Quan.binds(p, q, y)) & {u == Ev.Term.inst(b, y) : Bk.Term} -> Step<ds, Bk.Term.App{q, Bk.Term.Lam{p, b}, y}, u>}(redex_if(Ev.Quan.binds(p, q, y), Ev.Term.inst(b, y), u, h))
     case Bk.Term.Prj{+z0} Bk.Term.Var{+y0}:
       step_rel.call(ds, Bk.Term.App{q, f, x}, u, h)
     case Bk.Term.Prj{+z0} Bk.Term.Ref{+y0}:
@@ -533,7 +539,7 @@ def step_rel.redex(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
     case Bk.Term.Prj{+z0} Bk.Term.Sig{+y0, +y1, +y2}:
       step_rel.call(ds, Bk.Term.App{q, f, x}, u, h)
     case Bk.Term.Prj{+z0} Bk.Term.Tup{+y0, +y1, +y2}:
-      {\{Tuple: +hq => eu2 => Step.split{z0, q, y0, y1, y2, when.on(q, Ev.Eval.vals(ds, Bk.Term.Tup{y0, y1, y2}, False{}), hq, vx), hq, {==}, eu2}; \{}} : @g3: {Ev.Quan.live(q) == True{} : Bool} & {u == Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(y0, q), z0, y1}, y2} : Bk.Term} -> Step<ds, Bk.Term.App{q, Bk.Term.Prj{z0}, Bk.Term.Tup{y0, y1, y2}}, u>}(redex_if(Ev.Quan.live(q), Bk.Term.App{q, Bk.Term.App{Ev.Quan.fld(y0, q), z0, y1}, y2}, u, h))
+      {\{Tuple: +hq => eu2 => Step.split{z0, q, y0, y1, y2, when.on(q, Ev.Eval.vals(ds, Bk.Term.Tup{y0, y1, y2}, False{}), hq, vx), hq, {==}, eu2}; \{}} : @g3: K.Yes(Ev.Quan.live(q)) & {u == Te.App.App(q, y0, z0, y1, y2) : Bk.Term} -> Step<ds, Te.App.Prj(q, z0, y0, y1, y2), u>}(redex_if(Ev.Quan.live(q), Te.App.App(q, y0, z0, y1, y2), u, h))
     case Bk.Term.Prj{+z0} Bk.Term.Prj{+y0}:
       step_rel.call(ds, Bk.Term.App{q, f, x}, u, h)
     case Bk.Term.Prj{+z0} Bk.Term.Enu{+y0}:
@@ -577,7 +583,7 @@ def step_rel.redex(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
     case Bk.Term.Mat{+z0, +z1, +z2} Bk.Term.Enu{+y0}:
       step_rel.call(ds, Bk.Term.App{q, f, x}, u, h)
     case Bk.Term.Mat{+z0, +z1, +z2} Bk.Term.Lab{+y0}:
-      {\{Tuple: +hq2 => eu3 => By.bool.of(Sd.Name.is_eq(y0, z0), b2 => @eu22: {u == Ev.Eval.redex.pick(b2, z1, Bk.Term.App{q, z2, Bk.Term.Lab{y0}}) : Bk.Term} -> Step<ds, Bk.Term.App{q, Bk.Term.Mat{z0, z1, z2}, Bk.Term.Lab{y0}}, u>, eb => eu22 => (%Equal.sym(List<&2, Word(8n)>, y0, z0, Np.name.eq(y0, z0, eb)) : Step<ds, Bk.Term.App{q, Bk.Term.Mat{z0, z1, z2}, Bk.Term.Lab{_}}, u>; Step.hit{z0, z1, z2, q, hq2, {==}, eu22}), eb => eu22 => Step.miss{z0, z1, z2, q, y0, eb, hq2, {==}, eu22})(eu3); \{}} : @g4: {Ev.Quan.live(q) == True{} : Bool} & {u == Ev.Eval.redex.pick(Sd.Name.is_eq(y0, z0), z1, Bk.Term.App{q, z2, Bk.Term.Lab{y0}}) : Bk.Term} -> Step<ds, Bk.Term.App{q, Bk.Term.Mat{z0, z1, z2}, Bk.Term.Lab{y0}}, u>}(redex_if(Ev.Quan.live(q), Ev.Eval.redex.pick(Sd.Name.is_eq(y0, z0), z1, Bk.Term.App{q, z2, x}), u, h))
+      {\{Tuple: +hq2 => eu3 => By.bool.of(Sd.Name.is_eq(y0, z0), b2 => @eu22: {u == Ev.Eval.redex.pick(b2, z1, Te.App.Lab(q, z2, y0)) : Bk.Term} -> Step<ds, Te.App.Mat(q, z0, z1, z2, y0), u>, eb => eu22 => (%Equal.sym(List<&2, Word(8n)>, y0, z0, Np.name.eq(y0, z0, eb)) : Step<ds, Bk.Term.App{q, Bk.Term.Mat{z0, z1, z2}, Bk.Term.Lab{_}}, u>; Step.hit{z0, z1, z2, q, hq2, {==}, eu22}), eb => eu22 => Step.miss{z0, z1, z2, q, y0, eb, hq2, {==}, eu22})(eu3); \{}} : @g4: K.Yes(Ev.Quan.live(q)) & {u == Ev.Eval.redex.pick(Sd.Name.is_eq(y0, z0), z1, Te.App.Lab(q, z2, y0)) : Bk.Term} -> Step<ds, Te.App.Mat(q, z0, z1, z2, y0), u>}(redex_if(Ev.Quan.live(q), Ev.Eval.redex.pick(Sd.Name.is_eq(y0, z0), z1, Bk.Term.App{q, z2, x}), u, h))
     case Bk.Term.Mat{+z0, +z1, +z2} Bk.Term.Mat{+y0, +y1, +y2}:
       step_rel.call(ds, Bk.Term.App{q, f, x}, u, h)
     case Bk.Term.Mat{+z0, +z1, +z2} Bk.Term.Efq{}:
@@ -621,14 +627,14 @@ def step_rel.redex(+ds: List<&2, Bk.Def>, +q: Bk.Quan, +f: Bk.Term, +x: Bk.Term,
     case Bk.Term.Rwt{+z0, +z1, +z2} +y:
       step_rel.call(ds, Bk.Term.App{q, f, y}, u, h)
 
-def step_rel.unlet(b: Bool, -ds: List<&2, Bk.Def>, -u: Bk.Term, +q: Bk.Quan, +v: Bk.Term, +f: Bk.Term, vv: {Al.Quan.when(q, Ev.Eval.vals(ds, v, False{})) == True{} : Bool}, eb: {Ev.Quan.fits(q, v) == b : Bool}, h: {Ev.Eval.step.unlet(b, f, v) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, Bk.Term.Let{q, v, f}, u>:
+def step_rel.unlet(b: Bool, -ds: List<&2, Bk.Def>, -u: Bk.Term, +q: Bk.Quan, +v: Bk.Term, +f: Bk.Term, vv: K.Yes(Al.Quan.when(q, Ev.Eval.vals(ds, v, False{}))), eb: {Ev.Quan.fits(q, v) == b : Bool}, h: {Ev.Eval.step.unlet(b, f, v) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, Bk.Term.Let{q, v, f}, u>:
   match b:
     case True{}:
       Step.unlet{q, v, f, vv, eb, {==}, step_inj(Ev.Term.inst(f, v), u, h)}
     case False{}:
       no_step(Step<ds, Bk.Term.Let{q, v, f}, u>, u, h)
 
-def step_rel.tup_b(m: Maybe<Bk.Term>, -ds: List<&2, Bk.Def>, -u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, va: {Al.Quan.when(q, Ev.Eval.vals(ds, a, False{})) == True{} : Bool}, em: {Ev.Eval.step(ds, b) == m : Maybe<Bk.Term>}, h: {Ev.Eval.step.tup_b(q, a, m) == Some{u} : Maybe<Bk.Term>}, rb: @y: Bk.Term -> @z: {Ev.Eval.step(ds, b) == Some{y} : Maybe<Bk.Term>} -> Step<ds, b, y>) -> Step<ds, Bk.Term.Tup{q, a, b}, u>:
+def step_rel.tup_b(m: Maybe<Bk.Term>, -ds: List<&2, Bk.Def>, -u: Bk.Term, +q: Bk.Quan, +a: Bk.Term, +b: Bk.Term, va: K.Yes(Al.Quan.when(q, Ev.Eval.vals(ds, a, False{}))), em: {Ev.Eval.step(ds, b) == m : Maybe<Bk.Term>}, h: {Ev.Eval.step.tup_b(q, a, m) == Some{u} : Maybe<Bk.Term>}, rb: @y: Bk.Term -> @z: {Ev.Eval.step(ds, b) == Some{y} : Maybe<Bk.Term>} -> Step<ds, b, y>) -> Step<ds, Bk.Term.Tup{q, a, b}, u>:
   match m:
     case Some{+c}:
       Step.tup_b{q, a, b, c, va, rb(c, em), {==}, step_inj(Bk.Term.Tup{q, a, c}, u, h)}
@@ -685,7 +691,7 @@ def step_rel.rwt(m: Maybe<Bk.Term>, ve: Bool, -ds: List<&2, Bk.Def>, -u: Bk.Term
 def step_rel.meet_of(m: Maybe<Bk.Quan>, n: Maybe<Bk.Quan>, -ds: List<&2, Bk.Def>, -u: Bk.Term, +i: List<&2, Word(8n)>, +j: List<&2, Word(8n)>, em: {Ev.Quan.read(i) == m : Maybe<Bk.Quan>}, en: {Ev.Quan.read(j) == n : Maybe<Bk.Quan>}, h: {Ev.Eval.meet.of(m, n) == Some{u} : Maybe<Bk.Term>}) -> Step<ds, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, u>:
   match m n:
     case Some{+p} Some{+q}:
-      Step.meet{i, j, p, q, em, en, {==}, step_inj(Bk.Term.Lab{Ev.Quan.name(Ev.Quan.min(p, q))}, u, h)}
+      Step.meet{i, j, p, q, em, en, {==}, step_inj(Te.Lab.name(p, q), u, h)}
     case Some{_} None{}:
       no_step(Step<ds, Bk.Term.Min{Bk.Term.Lab{i}, Bk.Term.Lab{j}}, u>, u, h)
     case None{} _:
@@ -776,11 +782,16 @@ def step_rel(+ds: List<&2, Bk.Def>, +t: Bk.Term, +u: Bk.Term, h: {Ev.Eval.step(d
     case Bk.Term.Ref{+k}:
       step_rel.call(ds, t, u, h)
     case Bk.Term.App{+q, +f, +x}:
-      {\{Some: +g => _ => em3 => ev3 => h4 => Step.app_f{q, f, g, x, step_rel(ds, f, g, em3), {==}, step_inj(Bk.Term.App{q, g, x}, u, h4)}; \{None: \{False: em3 => ev3 => h4 => no_step(Step<ds, Bk.Term.App{q, f, x}, u>, u, h4); \{True: em3 => ev3 => h4 => By.bool.of(Ev.Quan.live(q), b2 => @h2: {Ev.Eval.step.app(q, f, x, None{}, True{}, b2, Ev.Eval.step(ds, x), Ev.Eval.vals(ds, x, False{}), Ev.Eval.redex(ds, q, f, x)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.App{q, f, x}, u>, eb => h2 => {\{Some: +y2 => _ => em2 => ev2 => h3 => Step.app_x{q, f, x, y2, ev3, eb, step_rel(ds, x, y2, em2), {==}, step_inj(Bk.Term.App{q, f, y2}, u, h3)}; \{None: \{True: em2 => ev2 => h3 => step_rel.redex(ds, q, f, x, u, when.in(q, Ev.Eval.vals(ds, x, False{}), ev2), h3); \{False: em2 => ev2 => h3 => no_step(Step<ds, Bk.Term.App{q, f, x}, u>, u, h3); \{}}}; \{}}} : @m2: Maybe<Bk.Term> -> @vx2: Bool -> @em2: {Ev.Eval.step(ds, x) == m2 : Maybe<Bk.Term>} -> @ev2: {Ev.Eval.vals(ds, x, False{}) == vx2 : Bool} -> @h3: {Ev.Eval.step.app(q, f, x, None{}, True{}, True{}, m2, vx2, Ev.Eval.redex(ds, q, f, x)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.App{q, f, x}, u>}(Ev.Eval.step(ds, x), Ev.Eval.vals(ds, x, False{}), {==}, {==}, h2), eb => h2 => step_rel.redex(ds, q, f, x, u, when.dead(q, Ev.Eval.vals(ds, x, False{}), eb), h2))(h4); \{}}}; \{}}} : @m3: Maybe<Bk.Term> -> @vf2: Bool -> @em3: {Ev.Eval.step(ds, f) == m3 : Maybe<Bk.Term>} -> @ev3: {Ev.Eval.vals(ds, f, False{}) == vf2 : Bool} -> @h4: {Ev.Eval.step.app(q, f, x, m3, vf2, Ev.Quan.live(q), Ev.Eval.step(ds, x), Ev.Eval.vals(ds, x, False{}), Ev.Eval.redex(ds, q, f, x)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.App{q, f, x}, u>}(Ev.Eval.step(ds, f), Ev.Eval.vals(ds, f, False{}), {==}, {==}, h)
+      -t3 = Ev.Eval.redex(ds, q, f, x)
+      -t2: Bk.Term = Bk.Term.App{q, f, x}
+      +t1 = Ev.Eval.vals(ds, x, False{})
+      {\{Some: +g => _ => em3 => ev3 => h4 => Step.app_f{q, f, g, x, step_rel(ds, f, g, em3), {==}, step_inj(Bk.Term.App{q, g, x}, u, h4)}; \{None: \{False: em3 => ev3 => h4 => no_step(Step<ds, t2, u>, u, h4); \{True: em3 => ev3 => h4 => By.bool.of(Ev.Quan.live(q), b2 => @h2: {Ev.Eval.step.app(q, f, x, None{}, True{}, b2, Ev.Eval.step(ds, x), t1, t3) == Some{u} : Maybe<Bk.Term>} -> Step<ds, t2, u>, eb => h2 => {\{Some: +y2 => _ => em2 => ev2 => h3 => Step.app_x{q, f, x, y2, ev3, eb, step_rel(ds, x, y2, em2), {==}, step_inj(Bk.Term.App{q, f, y2}, u, h3)}; \{None: \{True: em2 => ev2 => h3 => step_rel.redex(ds, q, f, x, u, when.in(q, t1, ev2), h3); \{False: em2 => ev2 => h3 => no_step(Step<ds, t2, u>, u, h3); \{}}}; \{}}} : @m2: Maybe<Bk.Term> -> @vx2: Bool -> @em2: {Ev.Eval.step(ds, x) == m2 : Maybe<Bk.Term>} -> @ev2: {t1 == vx2 : Bool} -> @h3: {Ev.Eval.step.app(q, f, x, None{}, True{}, True{}, m2, vx2, t3) == Some{u} : Maybe<Bk.Term>} -> Step<ds, t2, u>}(Ev.Eval.step(ds, x), t1, {==}, {==}, h2), eb => h2 => step_rel.redex(ds, q, f, x, u, when.dead(q, t1, eb), h2))(h4); \{}}}; \{}}} : @m3: Maybe<Bk.Term> -> @vf2: Bool -> @em3: {Ev.Eval.step(ds, f) == m3 : Maybe<Bk.Term>} -> @ev3: {Ev.Eval.vals(ds, f, False{}) == vf2 : Bool} -> @h4: {Ev.Eval.step.app(q, f, x, m3, vf2, Ev.Quan.live(q), Ev.Eval.step(ds, x), t1, t3) == Some{u} : Maybe<Bk.Term>} -> Step<ds, t2, u>}(Ev.Eval.step(ds, f), Ev.Eval.vals(ds, f, False{}), {==}, {==}, h)
     case Bk.Term.Let{+q, +v, +f}:
-      {\{False: _ => _ => eb2 => em4 => ev4 => h5 => step_rel.unlet(Ev.Quan.fits(q, v), ds, u, q, v, f, when.dead(q, Ev.Eval.vals(ds, v, False{}), eb2), {==}, h5); \{True: \{Some: +w => _ => eb2 => em4 => ev4 => h5 => Step.let_v{q, v, w, f, eb2, step_rel(ds, v, w, em4), {==}, step_inj(Bk.Term.Let{q, w, f}, u, h5)}; \{None: \{True: eb2 => em4 => ev4 => h5 => step_rel.unlet(Ev.Quan.fits(q, v), ds, u, q, v, f, when.in(q, Ev.Eval.vals(ds, v, False{}), ev4), {==}, h5); \{False: eb2 => em4 => ev4 => h5 => no_step(Step<ds, Bk.Term.Let{q, v, f}, u>, u, h5); \{}}}; \{}}}; \{}}} : @b3: Bool -> @m4: Maybe<Bk.Term> -> @vv2: Bool -> @eb2: {Ev.Quan.live(q) == b3 : Bool} -> @em4: {Ev.Eval.step(ds, v) == m4 : Maybe<Bk.Term>} -> @ev4: {Ev.Eval.vals(ds, v, False{}) == vv2 : Bool} -> @h5: {Ev.Eval.step.let(q, v, f, b3, m4, vv2, Ev.Quan.fits(q, v)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.Let{q, v, f}, u>}(Ev.Quan.live(q), Ev.Eval.step(ds, v), Ev.Eval.vals(ds, v, False{}), {==}, {==}, {==}, h)
+      +t4 = Ev.Eval.vals(ds, v, False{})
+      {\{False: _ => _ => eb2 => em4 => ev4 => h5 => step_rel.unlet(Ev.Quan.fits(q, v), ds, u, q, v, f, when.dead(q, t4, eb2), {==}, h5); \{True: \{Some: +w => _ => eb2 => em4 => ev4 => h5 => Step.let_v{q, v, w, f, eb2, step_rel(ds, v, w, em4), {==}, step_inj(Bk.Term.Let{q, w, f}, u, h5)}; \{None: \{True: eb2 => em4 => ev4 => h5 => step_rel.unlet(Ev.Quan.fits(q, v), ds, u, q, v, f, when.in(q, t4, ev4), {==}, h5); \{False: eb2 => em4 => ev4 => h5 => no_step(Step<ds, Bk.Term.Let{q, v, f}, u>, u, h5); \{}}}; \{}}}; \{}}} : @b3: Bool -> @m4: Maybe<Bk.Term> -> @vv2: Bool -> @eb2: {Ev.Quan.live(q) == b3 : Bool} -> @em4: {Ev.Eval.step(ds, v) == m4 : Maybe<Bk.Term>} -> @ev4: {t4 == vv2 : Bool} -> @h5: {Ev.Eval.step.let(q, v, f, b3, m4, vv2, Ev.Quan.fits(q, v)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.Let{q, v, f}, u>}(Ev.Quan.live(q), Ev.Eval.step(ds, v), t4, {==}, {==}, {==}, h)
     case Bk.Term.Tup{+q, +a, +b}:
-      {\{False: _ => _ => eb3 => em5 => ev5 => h6 => step_rel.tup_b(Ev.Eval.step(ds, b), ds, u, q, a, b, when.dead(q, Ev.Eval.vals(ds, a, False{}), eb3), {==}, h6, y => z => step_rel(ds, b, y, z)); \{True: \{Some: +c => _ => eb3 => em5 => ev5 => h6 => Step.tup_a{q, a, c, b, eb3, step_rel(ds, a, c, em5), {==}, step_inj(Bk.Term.Tup{q, c, b}, u, h6)}; \{None: \{True: eb3 => em5 => ev5 => h6 => step_rel.tup_b(Ev.Eval.step(ds, b), ds, u, q, a, b, when.in(q, Ev.Eval.vals(ds, a, False{}), ev5), {==}, h6, y => z => step_rel(ds, b, y, z)); \{False: eb3 => em5 => ev5 => h6 => no_step(Step<ds, Bk.Term.Tup{q, a, b}, u>, u, h6); \{}}}; \{}}}; \{}}} : @l2: Bool -> @m5: Maybe<Bk.Term> -> @va2: Bool -> @eb3: {Ev.Quan.live(q) == l2 : Bool} -> @em5: {Ev.Eval.step(ds, a) == m5 : Maybe<Bk.Term>} -> @ev5: {Ev.Eval.vals(ds, a, False{}) == va2 : Bool} -> @h6: {Ev.Eval.step.tup(q, a, b, l2, m5, va2, Ev.Eval.step(ds, b)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.Tup{q, a, b}, u>}(Ev.Quan.live(q), Ev.Eval.step(ds, a), Ev.Eval.vals(ds, a, False{}), {==}, {==}, {==}, h)
+      +t5 = Ev.Eval.vals(ds, a, False{})
+      {\{False: _ => _ => eb3 => em5 => ev5 => h6 => step_rel.tup_b(Ev.Eval.step(ds, b), ds, u, q, a, b, when.dead(q, t5, eb3), {==}, h6, y => z => step_rel(ds, b, y, z)); \{True: \{Some: +c => _ => eb3 => em5 => ev5 => h6 => Step.tup_a{q, a, c, b, eb3, step_rel(ds, a, c, em5), {==}, step_inj(Bk.Term.Tup{q, c, b}, u, h6)}; \{None: \{True: eb3 => em5 => ev5 => h6 => step_rel.tup_b(Ev.Eval.step(ds, b), ds, u, q, a, b, when.in(q, t5, ev5), {==}, h6, y => z => step_rel(ds, b, y, z)); \{False: eb3 => em5 => ev5 => h6 => no_step(Step<ds, Bk.Term.Tup{q, a, b}, u>, u, h6); \{}}}; \{}}}; \{}}} : @l2: Bool -> @m5: Maybe<Bk.Term> -> @va2: Bool -> @eb3: {Ev.Quan.live(q) == l2 : Bool} -> @em5: {Ev.Eval.step(ds, a) == m5 : Maybe<Bk.Term>} -> @ev5: {t5 == va2 : Bool} -> @h6: {Ev.Eval.step.tup(q, a, b, l2, m5, va2, Ev.Eval.step(ds, b)) == Some{u} : Maybe<Bk.Term>} -> Step<ds, Bk.Term.Tup{q, a, b}, u>}(Ev.Quan.live(q), Ev.Eval.step(ds, a), t5, {==}, {==}, {==}, h)
     case Bk.Term.Rwt{+e, +P, +f}:
       step_rel.rwt(Ev.Eval.step(ds, e), Ev.Eval.vals(ds, e, False{}), ds, u, e, P, f, {==}, h, y => z => step_rel(ds, e, y, z))
     case Bk.Term.Min{+a, +b}:

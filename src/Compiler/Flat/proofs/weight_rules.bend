@@ -14,8 +14,11 @@ import ./bytes.bend as By
 import ./weight_place.bend as Pc
 
 # x takes no more bytes than an entry of a list
+def p.C() -> L.E:
+  L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}
+
 def Head(x: By.Know, +z: Pc.Size) -> Data:
-  {Nat.is_le(By.Price(x, Pc.Size.r(z)), Pc.Size.pick(z, 8n, 8n, 10n)) == True{} : Bool}
+  K.Yes(Nat.is_le(By.Price(x, Pc.Size.r(z)), Pc.Size.pick(z, 8n, 8n, 10n)))
 
 def P(x: By.Know, +z: Pc.Size) -> Nat:
   By.Price(x, Pc.Size.r(z))
@@ -94,23 +97,23 @@ def open.known(z: Pc.Size, p: Pay, +c: Nat, +m: Nat, +a: Nat, +b: Nat, ha: L.Le(
 def open.new(z: Pc.Size, p: Pay, +g: Nat, +c: Nat, +m: Nat, +w: Nat, hw: L.Le(w, 8n), h: L.Le(Nat.add(g, c), Nat.add(Pay.of(p, 1n+Pc.Size.r(z), 1n+Pc.Size.r(z)), m))) -> L.Le(Nat.add(g, Nat.add(Nat.add(12n, Nat.mul(4n, Pc.Size.r(z))), Nat.add(0n, Nat.add(Nat.mul(2n, w), c)))), Nat.add(Pay.list(p, w, Pc.Size.r(z)), m)):
   match z p:
     case Pc.Size.small{} both{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{2n, L.C{2n}}, L.M{2n, L.C{2n}}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{1n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{1n}}}, L.V{2n}}, (h, (hw, {==})))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{2n, L.C{2n}}, L.M{2n, L.C{2n}}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{1n}}}, p.C()}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{1n}}}, L.V{2n}}, (h, (hw, {==})))
     case Pc.Size.small{} head{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.M{2n, L.C{2n}}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{1n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.C{1n}}}, L.M{2n, L.V{3n}}}, L.V{2n}}, (h, {==}))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.M{2n, L.C{2n}}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{1n}}}, p.C()}}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.C{1n}}}, L.M{2n, L.V{3n}}}, L.V{2n}}, (h, {==}))
     case Pc.Size.small{} three{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{3n, L.C{2n}}, L.C{2n}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{1n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{1n}}}, L.V{2n}}, (h, (hw, {==})))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{3n, L.C{2n}}, L.C{2n}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{1n}}}, p.C()}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{1n}}}, L.V{2n}}, (h, (hw, {==})))
     case Pc.Size.mid{} both{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{2n, L.C{3n}}, L.M{2n, L.C{3n}}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{2n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{2n}}}, L.V{2n}}, (h, (hw, {==})))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{2n, L.C{3n}}, L.M{2n, L.C{3n}}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{2n}}}, p.C()}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{2n}}}, L.V{2n}}, (h, (hw, {==})))
     case Pc.Size.mid{} head{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.M{2n, L.C{3n}}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{2n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.C{2n}}}, L.M{2n, L.V{3n}}}, L.V{2n}}, (h, {==}))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.M{2n, L.C{3n}}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{2n}}}, p.C()}}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.C{2n}}}, L.M{2n, L.V{3n}}}, L.V{2n}}, (h, {==}))
     case Pc.Size.mid{} three{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{3n, L.C{3n}}, L.C{3n}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{2n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{2n}}}, L.V{2n}}, (h, (hw, {==})))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{3n, L.C{3n}}, L.C{3n}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{2n}}}, p.C()}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{2n}}}, L.V{2n}}, (h, (hw, {==})))
     case Pc.Size.large{} both{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{2n, L.C{6n}}, L.M{2n, L.C{6n}}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{5n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{5n}}}, L.V{2n}}, (h, (hw, {==})))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{2n, L.C{6n}}, L.M{2n, L.C{6n}}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{5n}}}, p.C()}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{5n}}}, L.V{2n}}, (h, (hw, {==})))
     case Pc.Size.large{} head{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.M{2n, L.C{6n}}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{5n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.C{5n}}}, L.M{2n, L.V{3n}}}, L.V{2n}}, (h, {==}))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.M{2n, L.C{6n}}, L.V{2n}}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{5n}}}, p.C()}}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.C{5n}}}, L.M{2n, L.V{3n}}}, L.V{2n}}, (h, {==}))
     case Pc.Size.large{} three{}:
-      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{3n, L.C{6n}}, L.C{6n}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{5n}}}, L.P{L.C{0n}, L.P{L.M{2n, L.V{3n}}, L.V{1n}}}}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{5n}}}, L.V{2n}}, (h, (hw, {==})))
+      L.le([g, c, m, w], [L.F{L.P{L.V{0n}, L.V{1n}}, L.P{L.P{L.M{3n, L.C{6n}}, L.C{6n}}, L.V{2n}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.P{L.V{0n}, L.P{L.P{L.C{12n}, L.M{4n, L.C{5n}}}, p.C()}}, L.P{L.P{L.C{32n}, L.M{8n, L.C{5n}}}, L.V{2n}}, (h, (hw, {==})))
 
 def new.head(z: Pc.Size) -> Head(By.Know.loc(Pc.Size.r(z)), z):
   match z:
@@ -133,7 +136,7 @@ def new.list(z: Pc.Size) -> Pc.Is.list(By.Know.loc(Pc.Size.r(z)), z):
 # a list taken apart, and then the code d
 def open(+z: Pc.Size, +i: Nat, +d: Cd.Code, +env: List<&2, By.Know>, +k: Nat, +g: Nat, +m: Nat, +p: Pay, +hx: Pc.Is.list(By.Atom.know(Cd.Atom.loc{i}, env), z), h: Rest(z, d, env, k, g, m, p)) ->
   L.Le(Nat.add(g, Pc.Cost(Cd.Code.open{Cd.Atom.loc{i}, d}, z, env, k, False{})), Nat.add(Pay.list(p, P(By.Atom.know(Cd.Atom.loc{i}, env), z), Pc.Size.r(z)), m)):
-  {\{By.Know.list: +a => +b => \{Tuple: +ha => +hb => open.known(z, p, Nat.add(g, Pc.Cost(d, z, By.Env.with(env, [a, b]), k, False{})), m, P(a, z), P(b, z), ha, eight(b, z, hb), h(a, b, ha, hb)); \{}}; \{By.Know.at: +w => +hx2 => (+v = By.Know.loc(Pc.Size.r(z)); open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, w, eight(By.Know.at{w}, z, hx2), h(v, v, new.head(z), new.list(z)))); \{By.Know.nil: +hx2 => (+v = By.Know.loc(Pc.Size.r(z)); open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, 8n, {==}, h(v, v, new.head(z), new.list(z)))); \{By.Know.lab: +hx2 => K.ff(L.Le(Nat.add(g, By.Open.cost(By.Know.lab{}, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(By.Know.lab{}, z), Pc.Size.r(z)), m)), hx2); \{By.Know.imm: +hx2 => K.ff(L.Le(Nat.add(g, By.Open.cost(By.Know.imm{}, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(By.Know.imm{}, z), Pc.Size.r(z)), m)), hx2); \{}}}}}} : @x2: By.Know -> @+hx2: Pc.Is.list(x2, z) -> L.Le(Nat.add(g, By.Open.cost(x2, Pc.Size.r(z), Pc.Size.o(z), False{}, a2 => b2 => l2 => Pc.Cost(d, z, By.Env.with(env, [a2, b2]), k, l2))), Nat.add(Pay.list(p, P(x2, z), Pc.Size.r(z)), m))}(By.Atom.know(Cd.Atom.loc{i}, env), hx)
+  {\{By.Know.list: +a => +b => \{Tuple: +ha => +hb => open.known(z, p, Nat.add(g, Pc.Cost(d, z, By.Env.with(env, [a, b]), k, False{})), m, P(a, z), P(b, z), ha, eight(b, z, hb), h(a, b, ha, hb)); \{}}; \{By.Know.at: +w => hx2 => (+v = By.Know.loc(Pc.Size.r(z)); open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, w, eight(By.Know.at{w}, z, hx2), h(v, v, new.head(z), new.list(z)))); \{By.Know.nil: hx2 => (+v = By.Know.loc(Pc.Size.r(z)); open.new(z, p, g, Pc.Cost(d, z, By.Env.with(env, [v, v]), k, False{}), m, 8n, {==}, h(v, v, new.head(z), new.list(z)))); \{By.Know.lab: hx2 => K.ff(L.Le(Nat.add(g, By.Open.cost(By.Know.lab{}, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(By.Know.lab{}, z), Pc.Size.r(z)), m)), hx2); \{By.Know.imm: hx2 => K.ff(L.Le(Nat.add(g, By.Open.cost(By.Know.imm{}, Pc.Size.r(z), Pc.Size.o(z), False{}, a => b => l => Pc.Cost(d, z, By.Env.with(env, [a, b]), k, l))), Nat.add(Pay.list(p, P(By.Know.imm{}, z), Pc.Size.r(z)), m)), hx2); \{}}}}}} : @x2: By.Know -> @+hx2: Pc.Is.list(x2, z) -> L.Le(Nat.add(g, By.Open.cost(x2, Pc.Size.r(z), Pc.Size.o(z), False{}, a2 => b2 => l2 => Pc.Cost(d, z, By.Env.with(env, [a2, b2]), k, l2))), Nat.add(Pay.list(p, P(x2, z), Pc.Size.r(z)), m))}(By.Atom.know(Cd.Atom.loc{i}, env), hx)
 
 def max.sum(a: Nat, b: Nat) -> L.Le(Nat.max(a, b), Nat.add(a, b)):
   match a b:

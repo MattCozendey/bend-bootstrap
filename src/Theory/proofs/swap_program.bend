@@ -21,13 +21,11 @@ import ./run_live.bend as RL
 # --------
 
 # main at any live quantity runs as main at 1
-def start_nrm(+q: Bk.Quan, +i: List<&2, Word(8n)>, h: {Ev.Quan.live(q) == True{} : Bool}) -> {QN.nrm(Sw.Main.at(q, i)) == QN.nrm(Pg.Program.start(i)) : Bk.Term}:
-  QN.apps(q, Bk.Term.Ref{Pg.Program.name.main()}, Pg.Program.bytes(i), h)
 
-def start_live(q: Bk.Quan, +i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, h: {Ev.Quan.live(q) == True{} : Bool}, l: {Cl.Term.is_live(ds, Pg.Program.start(i)) == True{} : Bool}) -> {Cl.Term.is_live(ds, Sw.Main.at(q, i)) == True{} : Bool}:
+def start_live(q: Bk.Quan, +i: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, h: K.Yes(Ev.Quan.live(q)), l: K.Yes(Cl.Term.is_live(ds, Pg.Program.start(i)))) -> K.Yes(Cl.Term.is_live(ds, Sw.Main.at(q, i))):
   match q:
     case Bk.Quan.Q0{}:
-      K.ff({Cl.Term.is_live(ds, Sw.Main.at(q, i)) == True{} : Bool}, h)
+      K.ff(K.Yes(Cl.Term.is_live(ds, Sw.Main.at(q, i))), h)
     case Bk.Quan.Q1{}:
       l
     case Bk.Quan.Q2{}:

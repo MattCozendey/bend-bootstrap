@@ -23,6 +23,11 @@ import ../../Build/impl.bend as Bd
 import ../../Build/proofs/whole.bend as Bw
 import ../impl.bend as Dr
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/divide.bend as Dv
+import ./terms.bend as Te
+import ../../Select/proofs/terms.bend as Te2
+import ../../Naive/proofs/terms.bend as Te3
+import ../../../Shared/proofs/kit.bend as Ki
 
 # Constructors of K
 # -----------------
@@ -33,7 +38,7 @@ def K.row(xs: Cd.Val) -> Cd.Val:
     case Cd.Val.con{a, b}:
       Cd.Val.tup{Bk.Quan.Q1{}, a, K.row(b)}
     case _:
-      Cd.Val.lab{Pg.Program.name.unit()}
+      Te.lab.unit()
 
 # the constructor k with the fields xs
 def K.ctor(k: List<&2, Word(8n)>, xs: Cd.Val) -> Cd.Val:
@@ -73,6 +78,10 @@ def K.num(x: Nt.Number) -> Cd.Val:
     case Nt.Number.word{n, w}:
       K.word(n, w)
 
+def con.num(i: Nt.Number, j: Nt.Number) -> Cd.Val:
+  Cd.Val.con{K.num(i), Cd.Val.con{K.num(j), Cd.Val.nil{}}}
+
+
 # Names
 # -----
 
@@ -109,7 +118,7 @@ def Rho.length(r: Rho()) -> Nat:
 def Thunk.den(u: Nat) -> Maybe<&2, Cd.Val>:
   match u:
     case 7n:
-      Some{Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}}}
+      Some{Te3.exp.stuck()}
     case _:
       None{}
 
@@ -308,6 +317,10 @@ def Ix.list(+es: Dr.Ix, m: Nat) -> List<&2, Dr.Ent>:
     case 1n+(+p):
       Con{Maybe.default(&2, Dr.Ent, Dr.Ix.get(es, p), Dr.Ent.none()), Ix.list(es, p)}
 
+def length.of2(es: Dr.Ix, m: Nat) -> Nat:
+  List.length(&2, Dr.Ent, Ix.list(es, m))
+
+
 # the entry e of the name p is right for n values; k: whether the names before it are, for
 # the values that it leaves
 def Ent.right(e: Maybe<&2, Dr.Ent>, +es: Dr.Ix, +p: Nat, +n: Nat, k: Nat -> Bool) -> Bool:
@@ -328,12 +341,20 @@ def Ents.are_right(+es: Dr.Ix, m: Nat, +n: Nat) -> Bool:
     case 1n+(+p):
       Ent.right(Dr.Ix.get(es, p), es, p, n, j => Ents.are_right(es, p, j))
 
+def Yes.are_right(-es: Dr.Ix, -m: Nat, -n: Nat) -> Data:
+  Ki.Yes(Ents.are_right(es, m, n))
+
+
 # the table t is right for a block that gets the values env; hole: the block does
 # not know the first one
 def Tab.fits(hole: Bool, t: Dr.Tab, +env: Fl.Val) -> Bool:
   match t:
     case Dr.Tab{+es, +m, +n}:
-      Bool.and(Bool.or(Bool.not(hole), Ents.hole(Ix.list(es, m))), Bool.and(Ents.are_right(es, m, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), Ents.fit(Ix.list(es, m), env))))
+      Bool.and(Bool.or(Bool.not(hole), Ents.hole(Ix.list(es, m))), Bool.and(Ents.are_right(es, m, n), Bool.and(Te2.is_eq.of2(n, env), Ents.fit(Ix.list(es, m), env))))
+
+def fits.con(t2: Dr.Tab, vs: Fl.Val) -> Bool:
+  Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})
+
 
 def Tab.eval(kd: List<&2, Cd.Def>, t: Dr.Tab, gs: Rho()) -> Rho():
   match t:
@@ -347,6 +368,10 @@ def Rho.of(v: Cd.Val) -> Rho():
       Con{Some{a}, Rho.of(b)}
     case _:
       Nil{}
+
+def eval.list(kd: List<&2, Cd.Def>, es: Dr.Ix, m: Nat, ys: Cd.Val) -> Rho():
+  Ents.eval(kd, Ix.list(es, m), Rho.of(ys))
+
 
 # Blocks
 # ------
@@ -386,7 +411,11 @@ def Info.made(d: Maybe<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> Maybe<&2, Fc.Info>
 
 # what is known of the def k of the book ds
 def Info.of(+ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
-  Info.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), ds)
+  Info.made(Te.get.of(k, ds), ds)
+
+def args.of(bk: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> List<&2, Bool>:
+  Fc.Info.args(Info.of(bk, k))
+
 
 def Spec.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -567,14 +596,6 @@ def Vals.fit(l: Fit, ys: Cd.Val) -> Bool:
     case Fit.of{_, ns}:
       Vals.fit.of(ns, ys)
 
-# what a value is that a frame gives or waits for: a list with a value (w), or a term
-def Fit.sort(w: Bool) -> Nat:
-  match w:
-    case True{}:
-      1n
-    case False{}:
-      0n
-
 # the frame waits for a list
 def Fit.waits(l: Fit) -> Bool:
   match l:
@@ -592,7 +613,7 @@ def Fit.start(l: Fit, w: Fl.Way) -> Fit:
     case Fit.of{_, ns} Fl.Way.fun{_}:
       Fit.of{False{}, Con{0n, ns}}
     case Fit.of{w0, ns} Fl.Way.frame{}:
-      Fit.of{False{}, Con{Fit.sort(w0), ns}}
+      Fit.of{False{}, Con{Dv.one(w0), ns}}
     case Fit.of{_, _} _:
       l
 
@@ -616,7 +637,7 @@ def Exp.den.body(b: Dr.Body, +kd: List<&2, Cd.Def>, r: Rho()) -> Maybe<&2, Cd.Va
 def Body.takes(b: Dr.Body, d: Bool) -> Bool:
   match b:
     case Dr.Body.pap{_, e, _}:
-      Nt.Bool.is_eq(e, d)
+      Sd.Bool.is_eq(e, d)
     case _:
       True{}
 
@@ -625,7 +646,7 @@ def Body.takes(b: Dr.Body, d: Bool) -> Bool:
 def Fun.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, l: Fit, vs: Fl.Val, xs: Maybe<&2, Cd.Val>) -> Maybe<&2, Cd.Val>:
   match t xs:
     case Some{Dr.Tpl{Fl.Way.fun{+d}, +b, +t2, _}} Some{+ys}:
-      Maybe.when(Bool.and(Vals.fit(l, ys), Bool.and(Body.takes(b, d), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs}))), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
+      Maybe.when(Bool.and(Vals.fit(l, ys), Bool.and(Body.takes(b, d), fits.con(t2, vs))), u => Holds.den(Fun.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), d), ys))
     case _ _:
       None{}
 
@@ -703,7 +724,7 @@ def Holds.frames(fs: Maybe<&2, List<&2, Cd.Frame>>, ys: Cd.Val, kf: List<&2, Cd.
 def Frame.den(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, l: Fit, vs: Fl.Val, xs: Maybe<&2, Cd.Val>, kf: Maybe<&2, List<&2, Cd.Frame>>) -> Maybe<&2, List<&2, Cd.Frame>>:
   match t xs kf:
     case Some{Dr.Tpl{Fl.Way.frame{}, b, +t2, _}} Some{+ys} Some{+gs}:
-      Frame.when(Bool.and(Vals.fit(l, ys), Tab.fits(True{}, t2, Fl.Val.con{Fl.Val.nil{}, vs})), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
+      Frame.when(Bool.and(Vals.fit(l, ys), fits.con(t2, vs)), u => Holds.frames(Frame.den.body(b, kd, Tab.eval(kd, t2, Con{None{}, Rho.of(ys)}), gs), ys, gs))
     case _ _ _:
       None{}
 
@@ -744,7 +765,7 @@ def Frames.then(fs: Maybe<&2, List<&2, Cd.Frame>>, f: List<&2, Cd.Frame> -> Mayb
 def Run.pos(r: Dr.Run, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match r:
     case Dr.Run.code{c, e}:
-      Step.map(Syms.den(kd, p, e), xs => Cd.Step.next{Cd.State{c, xs, kf}})
+      Step.map(Syms.den(kd, p, e), xs => Te.next.State(c, xs, kf))
     case Dr.Run.val{x}:
       Step.map(Sym.den(kd, p, x), v => Cd.Step.ret(v, kf))
     case Dr.Run.app{d, f, x}:
@@ -756,16 +777,16 @@ def Run.pos(r: Dr.Run, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>
 def St.pos(s: Dr.St, +kd: List<&2, Cd.Def>, +p: Rho(), kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match s:
     case Dr.St{r, fs, _, _}:
-      Frames.then(Frs.den(kd, p, fs, kf), +gs => Run.pos(r, kd, p, gs))
+      Frames.then(Frs.den(kd, p, fs, kf), gs => Run.pos(r, kd, p, gs))
 
 # a block of the body b, whose names stand for p: the first name is the value that
 # the block gets. It gives the value to a frame: no block starts where K has ended
 def Body.pos(b: Dr.Body, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Frame>) -> Maybe<&2, Cd.Step>:
   match b:
     case Dr.Body.fun{f, vs}:
-      Step.map2(Syms.den(kd, p, vs), Rho.at(p, 0n), xs => x => Cd.Step.next{Cd.State{f, Cd.Val.snoc(xs, x), kf}})
+      Step.map2(Syms.den(kd, p, vs), Rho.at(p, 0n), xs => x => Te.next.snoc(f, xs, x, kf))
     case Dr.Body.pap{+k, d, l}:
-      Step.map2(Sym.den(kd, p, l), Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Cd.Val.con{Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{x, Cd.Val.nil{}}}), kf))
+      Step.map2(Sym.den(kd, p, l), Rho.at(p, 0n), xs => x => Cd.Step.call(Cd.Def.find(kd, k), Cd.Val.append(xs, Te.con.lab(d, x)), kf))
     case Dr.Body.args{+k, l}:
       Step.map(Sym.den(kd, p, l), xs => Cd.Step.call(Cd.Def.find(kd, k), xs, kf))
     case Dr.Body.frs{Con{f, fs}}:
@@ -773,7 +794,7 @@ def Body.pos(b: Dr.Body, +kd: List<&2, Cd.Def>, +p: Rho(), +kf: List<&2, Cd.Fram
     case Dr.Body.frs{Nil{}}:
       None{}
     case Dr.Body.go{c, e, fs, _}:
-      Frames.then(Frs.den(kd, p, fs, kf), gs => Step.map(Syms.den(kd, p, e), xs => Cd.Step.next{Cd.State{c, xs, gs}}))
+      Frames.then(Frs.den(kd, p, fs, kf), gs => Step.map(Syms.den(kd, p, e), xs => Te.next.State(c, xs, gs)))
 
 def Step.when(ok: Bool, v: Unit -> Maybe<&2, Cd.Step>) -> Maybe<&2, Cd.Step>:
   match ok:
@@ -824,7 +845,7 @@ def Body.words(b: Dr.Body, w: Fl.Way, t: Dr.Tab, +kd: List<&2, Cd.Def>, +p: Rho(
     case Dr.Body.fun{_, vs}:
       Nat.add(Maybe.words(Syms.den(kd, p, Dr.Syms.snoc(vs, Dr.Sym.nam{0n})), True{}), Sp.Frames.words(kf))
     case Dr.Body.pap{_, d, l}:
-      Nat.add(Maybe.words(Syms.den(kd, p, [Dr.Args.snoc(l, d, Dr.Sym.nam{0n})]), True{}), Sp.Frames.words(kf))
+      Nat.add(Maybe.words(Syms.den(kd, p, [Te.snoc.nam(l, d)]), True{}), Sp.Frames.words(kf))
     case Dr.Body.args{_, l}:
       Nat.add(Maybe.words(Syms.den(kd, p, [l]), True{}), Sp.Frames.words(kf))
     case Dr.Body.frs{fs}:

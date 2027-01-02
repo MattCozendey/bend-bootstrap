@@ -61,7 +61,7 @@ def Is.instr(i: Fo.Is, t: U32) -> Sx.Wasm.Instr:
     case Fo.Is.get{}:
       Sx.Wasm.Instr.local_get{t}
     case Fo.Is.num{hi, lo}:
-      Sx.Wasm.Instr.const{Sx.Wasm.Value.i64{H.W64(hi, lo)}}
+      H.const.i64(hi, lo)
     case Fo.Is.and{}:
       Sx.Wasm.Instr.binop{Sx.Wasm.Numtype.i64{}, Sx.Wasm.Binop.and{}}
     case Fo.Is.less{}:

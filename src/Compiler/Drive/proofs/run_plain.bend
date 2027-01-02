@@ -22,6 +22,8 @@ import ./run.bend as N
 import ./run_find.bend as F
 import ./run_lists.bend as Li
 import ../../Flow/spec.bend as Fs
+import ../../../Shared/proofs/kit.bend as K
+import ../../Flat/proofs/terms.bend as Te
 
 # Names
 # -----
@@ -49,9 +51,7 @@ def side.up(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def) -
       sites.up(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{s, k}, 1n)
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
-    case Nt.Side.value{} Cd.Def.run{_, _}:
-      Unit{}
-    case Nt.Side.value{} Cd.Def.fun{_, _, _}:
+    case Nt.Side.value{} _:
       Unit{}
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       Unit{}
@@ -77,14 +77,14 @@ def gives.of(t: Dr.Tpl, -b: Unit -> Bool, -g: Bool, e: {b(Unit{}) == g : Bool}, 
 
 # what the laws on the plain blocks ask of one entry
 def One(-E: D.Env, -f: Nt.Fn, -t: Dr.Tpl, -l: D.Fit, -g: Bool) -> Data:
-  R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == l : D.Fit}, {N.Fn.gives(E, f) == g : Bool})
+  K.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == l : D.Fit}, {N.Fn.gives(E, f) == g : Bool})
 
 # v: the template that a def with arguments has for this number is the same, if any
 def one.tree(+ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, -l: D.Fit, -g: Bool, h: F.At(ts, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g), f: Li.Flag(R.Tpl.way(t), g),
-  v: {D.Tpl.or(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), z => Some{t}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> One(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g):
+  v: {D.Tpl.or(D.Tree.tpl(D.args.of(ds, k), k, u), z => Some{t}) == Some{t} : Maybe<&2, Dr.Tpl>}) -> One(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.tree{}, k, u}, t, l, g):
   (a, (b, c)) = h
   +j = {Nt.Fn.def{Nt.Side.tree{}, k, u} : Nt.Fn}
-  +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {D.Tpl.or(D.Tree.tpl(Fc.Info.args(D.Info.of(ds, k)), k, u), z => _) == Some{t} : Maybe<&2, Dr.Tpl>}; v) : {D.Spec.at(D.Env{ds, ts}, j) == Some{t} : Maybe<&2, Dr.Tpl>}}
+  +a2 = {(%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j), Some{t}, a) : {D.Tpl.or(D.Tree.tpl(D.args.of(ds, k), k, u), z => _) == Some{t} : Maybe<&2, Dr.Tpl>}; v) : {D.Spec.at(D.Env{ds, ts}, j) == Some{t} : Maybe<&2, Dr.Tpl>}}
   (a2, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.at(D.Env{ds, ts}, j), Some{t}, a2) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j), g, c, f))))
 
 # but for the first three entries
@@ -95,7 +95,7 @@ def rest3(ss: List<&2, D.Spec>) -> List<&2, D.Spec>:
     case _:
       Nil{}
 
-def has.call(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.def{Nt.Side.call{}, k}, m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
+def has.call(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Te.def.call(k), m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
   match ss:
     case Nil{}:
       Unit{}
@@ -103,11 +103,12 @@ def has.call(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>,
       (a1, a2) = a
       (+e, n2) = n
       (f1, f2) = f
-      ((%Equal.sym(Nt.Fn, j, Nt.Fn.def{Nt.Side.call{}, k, m}, e) : One(D.Env{ds, ts}, _, t, l, g);
-        {\{Tuple: +a3 => \{Tuple: b => c => (+j2 = {Nt.Fn.def{Nt.Side.call{}, k, m} : Nt.Fn}; (a3, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j2), Some{t}, a3) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j2)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j2), g, c, f1))))); \{}}; \{}} : @h2: F.At(ts, Nt.Fn.def{Nt.Side.call{}, k, m}, t, l, g) -> One(D.Env{ds, ts}, Nt.Fn.def{Nt.Side.call{}, k, m}, t, l, g)}((%e : F.At(ts, _, t, l, g); a1))), has.call(rest, ds, ts, k, 1n+m, a2, n2, f2))
+      +t1: Nt.Fn = Nt.Fn.def{Nt.Side.call{}, k, m}
+      ((%Equal.sym(Nt.Fn, j, t1, e) : One(D.Env{ds, ts}, _, t, l, g);
+        {\{Tuple: +a3 => \{Tuple: b => c => (+j2 = {t1 : Nt.Fn}; (a3, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j2), Some{t}, a3) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j2)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j2), g, c, f1))))); \{}}; \{}} : @h2: F.At(ts, t1, t, l, g) -> One(D.Env{ds, ts}, t1, t, l, g)}((%e : F.At(ts, _, t, l, g); a1))), has.call(rest, ds, ts, k, 1n+m, a2, n2, f2))
 
 # the blocks of the code of a def, from the number 3 on
-def has.tree(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.def{Nt.Side.tree{}, k}, 3n+m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
+def has.tree(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +k: List<&2, Word(8n)>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Te.def.tree2(k), 3n+m), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
   match ss:
     case Nil{}:
       Unit{}
@@ -116,7 +117,7 @@ def has.tree(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>,
       (+e, n2) = n
       (f1, f2) = f
       ((%Equal.sym(Nt.Fn, j, Nt.Fn.def{Nt.Side.tree{}, k, 3n+m}, e) : One(D.Env{ds, ts}, _, t, l, g);
-        one.tree(ds, ts, k, 3n+m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @ds2: List<&2, Bool> -> {D.Tpl.or(D.Tree.tpl(ds2, k, 3n+m), z => Some{t}) == Some{t} : Maybe<&2, Dr.Tpl>}}(Fc.Info.args(D.Info.of(ds, k))))), has.tree(rest, ds, ts, k, 1n+m, a2, n2, f2))
+        one.tree(ds, ts, k, 3n+m, t, l, g, (%e : F.At(ts, _, t, l, g); a1), f1, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @ds2: List<&2, Bool> -> {D.Tpl.or(D.Tree.tpl(ds2, k, 3n+m), z => Some{t}) == Some{t} : Maybe<&2, Dr.Tpl>}}(D.args.of(ds, k)))), has.tree(rest, ds, ts, k, 1n+m, a2, n2, f2))
 
 # the blocks that start a program
 def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, +m: Nat, a: Li.All(ss, ts), n: Li.Up(ss, Nt.Home.rt{}, Nat.add(Fs.Prog.start(), m)), f: Li.Flags(ss)) -> Pr.Has(ss, D.Env{ds, ts}):
@@ -127,8 +128,9 @@ def has.start(ss: List<&2, D.Spec>, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>
       (a1, a2) = a
       (+e, n2) = n
       (f1, f2) = f
-      ((%Equal.sym(Nt.Fn, j, Nt.Fn.rt{Nat.add(Fs.Prog.start(), m)}, e) : One(D.Env{ds, ts}, _, t, l, g);
-        {\{Tuple: +a3 => \{Tuple: b => c => (+j2 = {Nt.Fn.rt{Nat.add(Fs.Prog.start(), m)} : Nt.Fn}; (a3, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j2), Some{t}, a3) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j2)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j2), g, c, f1))))); \{}}; \{}} : @h2: F.At(ts, Nt.Fn.rt{Nat.add(Fs.Prog.start(), m)}, t, l, g) -> One(D.Env{ds, ts}, Nt.Fn.rt{Nat.add(Fs.Prog.start(), m)}, t, l, g)}((%e : F.At(ts, _, t, l, g); a1))), has.start(rest, ds, ts, 1n+m, a2, n2, f2))
+      +t1: Nt.Fn = Nt.Fn.rt{Nat.add(Fs.Prog.start(), m)}
+      ((%Equal.sym(Nt.Fn, j, t1, e) : One(D.Env{ds, ts}, _, t, l, g);
+        {\{Tuple: +a3 => \{Tuple: b => c => (+j2 = {t1 : Nt.Fn}; (a3, (b, (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(ts, j2), Some{t}, a3) : {N.Tpl.gives(_, z => N.Specs.gives(ts, j2)) == g : Bool}; gives.of(t, z => N.Specs.gives(ts, j2), g, c, f1))))); \{}}; \{}} : @h2: F.At(ts, t1, t, l, g) -> One(D.Env{ds, ts}, t1, t, l, g)}((%e : F.At(ts, _, t, l, g); a1))), has.start(rest, ds, ts, 1n+m, a2, n2, f2))
 
 # each entry of the list of a side is what the program says
 def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, +ds: List<&2, Bk.Def>, +ts: List<&2, D.Spec>, a: Li.All(Ps.Side.specs(s, ns, as, d), ts)) -> Pr.Has(Ps.Side.specs(s, ns, as, d), D.Env{ds, ts}):
@@ -137,15 +139,13 @@ def side.has(s: Nt.Side, +ns: Nm.Trie<Fc.Info>, +as: List<&2, Bool>, d: Cd.Def, 
       has.call(Ps.Side.specs(s, ns, as, d), ds, ts, k, 1n, a, side.up(s, ns, as, d), Pf.side.flags(s, ns, as, d))
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
-    case Nt.Side.value{} Cd.Def.run{_, _}:
-      Unit{}
-    case Nt.Side.value{} Cd.Def.fun{_, _, _}:
+    case Nt.Side.value{} _:
       Unit{}
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       Unit{}
     case Nt.Side.tree{} Cd.Def.fun{+k, +x, +c}:
       (a0, (a1, (a2, r))) = a
-      +xs = Fc.Info.args(D.Info.of(ds, k))
+      +xs = D.args.of(ds, k)
       +w = Ps.Way.tpl(Fl.Way.run{}, c, [Ps.Lv.args()])
       +rest = {Con{Ps.Site.spec(Ps.Site{Fl.Way.frame{}, c, Nil{}, True{}, False{}}, Nt.Fn.def{s, k, 3n}), Ps.Sites.specs(Ps.Code.sites(c, [Ps.Lv.args()], 1n), Nt.Home.def{s, k}, 4n)} : List<&2, D.Spec>}
       (one.tree(ds, ts, k, 0n, w, D.Fit.of{False{}, Ps.Held.sizes([Ps.Lv.args()])}, False{}, a0, Unit{}, {\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @ds2: List<&2, Bool> -> {D.Tpl.or(D.Tree.tpl(ds2, k, 0n), z => Some{w}) == Some{w} : Maybe<&2, Dr.Tpl>}}(xs)),

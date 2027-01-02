@@ -1,43 +1,21 @@
 import Base
 import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Theory/impl.bend as Th
-import ../../../Theory/live.bend as Lv
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
-import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ../check.bend as Ch
-import ../live.bend as L
 import ../read.bend as R
-import ../known.bend as Kn
 import ../impl.bend as C
 import ./array.bend as Ar
-import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
-import ./store.bend as Sl
-import ./subst.bend as Su
-import ./check.bend as Cl
-import ./live.bend as Ll
 import ./top_nums.bend as T
-import ./top_places.bend as Tp
-import ../../../Theory/proofs/free.bend as Fr
 import ./store_keep.bend as Sk
 
 import ./impl.bend as I
 import ../laws.bend as La
-import ../../spec.bend as D
 
 import ./top_core.bend as Co
 import ./top_data.bend as Da
-import ./top_over.bend as Ov
 
 import ./top_ask.bend as As
-import ./top_dead.bend as De
 
 import ./top_shut.bend as Sh
 import ./top_bytes.bend as By
@@ -46,9 +24,24 @@ import ./read.bend as Re
 import ./read_on.bend as Ro
 import ./top_reads.bend as Rs
 import ./rows_facts.bend as Rf
-import ./seal_told.bend as Tl
 import ./sealed_twice.bend as Sw
 import ../../../Shared/proofs/split.bend as Sz
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as K
+import ../../../Shared/proofs/nat.bend as Nat2
+import ./read_start.bend as Rea
+import ../known.bend as Kno
+import ./read_first.bend as Rea2
+import ./read_token.bend as Rea3
+import ./top_over.bend as Top
+import ./read_begin.bend as Rea4
+import ./read_new.bend as Rea5
+import ./read_names.bend as Rea6
+import ./known_terms.bend as Kno2
+import ../../../Shared/proofs/sums.bend as Sum
+import ./places.bend as Pla
+import ./read_seek.bend as Rea7
+import ./read_step.bend as Rea8
 
 # Laws
 # ====
@@ -69,7 +62,7 @@ def freeze(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> As.Asking<b
         case Re.Read.lost{o, l}:
           By.lost_freeze(bs, c, o, l)
         case Re.Read.on{h2}:
-          Re.freeze(bs, c, h2)
+          Ro.freeze(bs, c, h2)
     case CoreOk.ask{h}:
       Sh.ask_freeze(bs, c, h)
 
@@ -94,14 +87,6 @@ def core_of(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>) -> Da.CoOf<c>
 
 # A new era of facts
 # ------------------
-
-def dead_same(b: Bool) -> {Bool.or(Bool.not(b), b) == True{} : Bool}:
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      {==}
-
 # the facts of all defs do not hang on the era: the book of the store is sealed, or the check opens opaque defs
 def fo_era(+x: St.Ctx, o: Bool, -v: St.World, eo: {St.World.open(v) == o : Bool}) -> St.Facts<St.Ctx.ds(Co.After(x, o)), v>:
   match x o:
@@ -110,21 +95,18 @@ def fo_era(+x: St.Ctx, o: Bool, -v: St.World, eo: {St.World.open(v) == o : Bool}
     case St.Ctx{_, N, +ds, _, _} False{}:
       St.Facts.on{Sw.sealed_twice(ds)}
 
-def mk_same(-m: St.M, -m2: St.M, -k: Bool, em: {St.M.mask(m) == St.M.mask(m2) : U32}, h: {Bool.or(Bool.not(U32.is_eq(St.M.mask(m), S.Mask.small())), k) == True{} : Bool}) -> {Bool.or(Bool.not(U32.is_eq(St.M.mask(m2), S.Mask.small())), k) == True{} : Bool}:
-  %em : {Bool.or(Bool.not(U32.is_eq(_, S.Mask.small())), k) == True{} : Bool}
-  h
-
-def ok_era1(+x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: {St.Ctx.checks(Co.After(x, o)) == True{} : Bool}, eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
+def ok_era1(+x: St.Ctx, +o: Bool, -w: Mg.Rows, +m: St.M, ok: St.Ok<Co.After(x, o), w, m>, hc: K.Yes(St.Ctx.checks(Co.After(x, o))), eo: {St.World.open(St.M.w(m)) == o : Bool}) ->
   St.Ok<Co.After(x, o), w, As.M.era(True{}, m)>:
   match m:
     case St.M{+rows, +heads, +mask, +weak, +n, +g, +new, +left, St.World{+book, +bm, +defs, +same, +seen, +log, +logged, +turn, +mark, +top, +era, +open}}:
       match ok:
         case St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, ws, nw, gb, mk, St.Based.check{e, fr2, et, tm, b0, ob, dn2, fd2, fn2, ln2, de2}, St.WorldOk{hb, dn, fd, fn, ln, de, sa, so}}:
-          St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, Sk.weaks_up(St.Ctx.N(Co.After(x, o)), St.Ctx.ds(Co.After(x, o)), w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, dead_same(U32.is_zero(left)), weak, ws),
-            nw, I.stamp_same(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, 4294967290, {==}, {==}, gb), mk_same(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.Ctx.checks(Co.After(x, o)), {==}, mk), St.Based.check{e, fr2, et, tm, b0, ob, dn2, fd2, fn2, ln2, de2},
-            St.WorldOk{hb, dn, fd, fn, ln, de, Rf.sames_fo(St.Ctx.N(Co.After(x, o)), St.Ctx.ds(Co.After(x, o)), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, {==}, fo_era(x, o, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, eo), Sk.sames_up(St.Ctx.N(Co.After(x, o)), St.Ctx.ds(Co.After(x, o)), w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, dead_same(U32.is_zero(left)), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, sa)), so}}
+          -t1 = Co.After(x, o)
+          St.Ok{no, x0, d, hd, fr, rk, en, ro, hs, Sk.weaks_up(St.Ctx.N(t1), St.Ctx.ds(t1), w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, Bo.not.or(U32.is_zero(left)), weak, ws),
+            nw, I.stamp_same(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, 4294967290, {==}, {==}, gb), (%{{==} : {St.M.mask(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}) == St.M.mask(St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}) : U32}} : K.Yes(Bool.or(Bool.not(U32.is_eq(_, S.Mask.small())), St.Ctx.checks(t1))); mk), St.Based.check{e, fr2, et, tm, b0, ob, dn2, fd2, fn2, ln2, de2},
+            St.WorldOk{hb, dn, fd, fn, ln, de, Rf.sames_fo(St.Ctx.N(t1), St.Ctx.ds(t1), w, g, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, {==}, fo_era(x, o, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}, eo), Sk.sames_up(St.Ctx.N(t1), St.Ctx.ds(t1), w, w, Mg.Ext.same{{==}}, g, g, Sk.Stamp.same{{==}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}}, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}, Bo.not.or(U32.is_zero(left)), St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, era, open}, sa)), so}}
         case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
-          I.tt_ff(St.Ok<Co.After(x, o), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}>, St.Ctx.checks(Co.After(x, o)), hc, e)
+          K.no.both(St.Ok<Co.After(x, o), w, St.M{rows, heads, mask, weak, n, g, new, left, St.World{book, bm, defs, same, seen, log, logged, turn, mark, top, U32.inc(era), open}}>, St.Ctx.checks(Co.After(x, o)), hc, e)
 
 def era_open(one: Bool, m: St.M, -o: Bool, eo: {St.World.open(St.M.w(m)) == o : Bool}) -> {St.World.open(St.M.w(As.M.era(one, m))) == o : Bool}:
   match one m:
@@ -147,7 +129,7 @@ def ask_era(-bs: List<&2, Word(8n)>, +one: Bool, -c: C.Core, k: As.Asking<bs, c>
     case As.Asking.idle{bad, k, e}:
       As.Asking.idle{bad, As.any_era(True{}, bad, one, c, k), e}
     case As.Asking.good{+x, er, k}:
-      As.Asking.good{x, er, {\{Co.Checking: +w => +m => +us => +order => +n => +count => +bad2 => +room => +known => +steps => +most => +reads => e2 => +fx => +o => +ok => +eo => sd => fu => ec => nb => er2 => (%Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, e2) : Co.Checking<x, C.Core.era(one, _)>; %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}), C.Core{R.Reader{St.st(As.M.era(one, m)), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, As.era_core(one, m, Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2, Ar.arr(U32, us), room, known, True{}, steps, most, reads)) : Co.Checking<x, _>; Co.Checking{w, As.M.era(one, m), us, order, n, count, bad2, room, known, steps, most, reads, {==}, fx, o, Sz.bool(one, one2 => St.Ok<Co.After(x, o), w, As.M.era(one2, m)>, ok_era1(x, o, w, m, ok, Co.after_checks(x, o, Co.fixed_hc(x, fx)), eo), ok), era_open(one, m, o, eo), era_defs(one, x, m, sd), fu, ec, nb, er2}); \{}} : @k2: Co.Checking<x, c> -> Co.Checking<x, C.Core.era(one, c)>}(k)}
+      As.Asking.good{x, er, {\{Co.Checking: +w => +m => +us => +order => +n => +count => +bad2 => +room => +known => +steps => +most => +reads => e2 => +fx => +o => +ok => +eo => sd => fu => ec => nb => er2 => (-t1: C.Core = C.Core{R.Reader{St.st(m), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}; (%Equal.sym(C.Core, c, t1, e2) : Co.Checking<x, C.Core.era(one, _)>; %Equal.sym(C.Core, C.Core.era(one, t1), C.Core{R.Reader{St.st(As.M.era(one, m)), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2}, Ar.arr(U32, us), room, known, True{}, steps, most, reads}, As.era_core(one, m, Da.na(n), Nil{}, Ar.arr(U32, order), count, bad2, Ar.arr(U32, us), room, known, True{}, steps, most, reads)) : Co.Checking<x, _>; Co.Checking{w, As.M.era(one, m), us, order, n, count, bad2, room, known, steps, most, reads, {==}, fx, o, Sz.bool(one, one2 => St.Ok<Co.After(x, o), w, As.M.era(one2, m)>, ok_era1(x, o, w, m, ok, Co.after_checks(x, o, Co.fixed_hc(x, fx)), eo), ok), era_open(one, m, o, eo), era_defs(one, x, m, sd), fu, ec, nb, er2})); \{}} : @k2: Co.Checking<x, c> -> Co.Checking<x, C.Core.era(one, c)>}(k)}
 
 # a question gives an answer for each def, and the core that takes the next command
 def asked(-bs: List<&2, Word(8n)>, -c: C.Core, h: CoreOk<bs, c>, +from: U32, +n: U32) -> As.Answers<bs, C.Core.check(U32.to_nat(n), from, C.Reply{Nil{}, C.Core.era(U32.is_eq(n, 1), C.Core.freeze(c))}), from>:

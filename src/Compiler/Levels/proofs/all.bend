@@ -9,14 +9,14 @@ import ../../../Shared/proofs/split.bend as By
 def Tree.all(-A: Data, -P: A -> Data, t: Lv.Tree<A>) -> Data:
   match t:
     case Lv.Tree.tip{}:
-      {True{} == True{} : Bool}
+      K.Yes(True{})
     case Lv.Tree.node{_, x, a, b}:
       K.P2(P(x), K.P2(Tree.all(A, P, a), Tree.all(A, P, b)))
 
 def Trees.all(-A: Data, -P: A -> Data, ts: Lv.Trees<A>) -> Data:
   match ts:
     case Lv.Trees.nil{}:
-      {True{} == True{} : Bool}
+      K.Yes(True{})
     case Lv.Trees.con{_, t, rest}:
       K.P2(Tree.all(A, P, t), Trees.all(A, P, rest))
 
@@ -36,7 +36,8 @@ def push(-A: Data, -P: A -> Data, l: Lv.Levels<A>, +x: A, +h: P(x), a: Levels.al
           ((h, ({==}, {==})), a)
         case Lv.Trees.con{+w, +t, Lv.Trees.con{+v, +u, +rest}}:
           (+i, b) = a
-          (+j, +k) = b
+          (+j, k_c) = b
+          +k = {k_c : Trees.all(A, P, rest)}
           By.bool(Nat.is_eq(w, v), same => Trees.all(A, P, Lv.Trees.push.if(A, same, x, w, t, v, u, rest)), ((h, (i, j)), k), ((h, ({==}, {==})), (i, (j, k))))
 
 def near.if(-A: Data, -P: A -> Data, near: Bool, -f: Unit -> A, -g: Unit -> A, a: P(f(Unit{})), b: P(g(Unit{}))) -> P(Lv.Near.if(A, near, f, g)):
@@ -70,4 +71,4 @@ def trees.at(-A: Data, -P: A -> Data, ts: Lv.Trees<A>, +i: Nat, +z: A, +hz: P(z)
 def at(-A: Data, -P: A -> Data, l: Lv.Levels<A>, +i: Nat, +z: A, +hz: P(z), a: Levels.all(A, P, l)) -> P(Lv.Levels.at(A, l, i, z)):
   match l:
     case Lv.Levels{+n, +ts}:
-      By.nat(Nat.sub(n, i), i2 => P(Lv.Levels.at.of(A, ts, i2, z)), hz, +j => trees.at(A, P, ts, j, z, hz, a))
+      By.nat(Nat.sub(n, i), i2 => P(Lv.Levels.at.of(A, ts, i2, z)), hz, j => trees.at(A, P, ts, j, z, hz, a))

@@ -62,9 +62,10 @@ def is_eq(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.
   E.Cl<ds, n, [W.A.l{Sp.T.byte(a)}, W.A.l{Sp.T.byte(b)}], Sp.T.bool(Sd.Byte.is_eq(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gw}:
+      +t1 = Sp.T.bool(Sd.Byte.is_eq(a, b))
       +c = E.f3(k, Wd.n1(8n), Wd.w(8n, a), Wd.w(8n, b), Sp.T.cmp(Word.cmp(8n, a, b)))
-      E.cl(ds, n, [W.A.l{Sp.T.byte(a)}, W.A.l{Sp.T.byte(b)}], Sp.T.bool(Sd.Byte.is_eq(a, b)), G.tm(Pm.Prim.byte_is_eq{}, [n, j, k]), E.f1(j, c, Sp.T.bool(Sd.Byte.is_eq(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(Sd.Byte.is_eq(a, b)),
+      E.cl(ds, n, [W.A.l{Sp.T.byte(a)}, W.A.l{Sp.T.byte(b)}], t1, G.tm(Pm.Prim.byte_is_eq{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok3(ds, k, Wd.n1(8n), Wd.w(8n, a), Wd.w(8n, b), Sp.T.cmp(Word.cmp(8n, a, b)), P.nat(8n), P.word(8n, a), P.word(8n, b),
             Wd.cmp(ds, k, G.i1(ds, k, Pm.Prim.word_cmp{}, Pm.Prim.word_cmp_fin{}, gw, {==}), 8n, a, b)),
           B.is_eq(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_eq{}, gc, {==}), Word.cmp(8n, a, b))), {==})

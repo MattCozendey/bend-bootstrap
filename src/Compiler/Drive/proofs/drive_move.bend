@@ -15,6 +15,7 @@ import ./den.bend as D
 import ./rel.bend as R
 import ./run.bend as N
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
 
 # Words
 # -----
@@ -51,7 +52,9 @@ def end.move(e: Fl.State, -E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat
     case Fl.State{Fl.Code.ret{_}, _, +fs}:
       match h:
         case Tuple{+v, Tuple{a, Tuple{+b, d}}}:
-          (v, (a, (b, By.bool(b, b2 => @h2: R.Data.if(b2, N.Rets(R.Cx{E, s0, w0, nb, kf, pl}, n, v, fs), N.Pops(fs, R.Cx{E, s0, w0, nb, kf, pl}, n, q, v)) -> R.Data.if(b2, N.Rets(R.Cx{E, s0, w0, nb2, kf2, pl2}, n, v, fs), N.Pops(fs, R.Cx{E, s0, w0, nb2, kf2, pl2}, n, q, v)), h2 => {\{Tuple: +u2 => \{Tuple: +gs2 => \{Tuple: +g2 => \{Tuple: a2 => \{Tuple: b3 => \{Tuple: d2 => e2 => (u2, (gs2, (g2, (a2, (b3, (d2, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.ret(u2, gs2), 4n, R.Hands(u2, gs2), e2))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h3: N.Rets(R.Cx{E, s0, w0, nb, kf, pl}, n, v, fs) -> N.Rets(R.Cx{E, s0, w0, nb2, kf2, pl2}, n, v, fs)}(h2), h2 => {\{Con: \{Fl.Frame: +g3 => +vs2 => +rest => h4 => enters.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, g3, Fl.Way.frame{}, n, q, Fl.Val.con{v, vs2}, rest, h4); \{}}; \{Nil: h4 => h4; \{}}} : @fs2: List<&2, Fl.Frame> -> @h4: N.Pops(fs2, R.Cx{E, s0, w0, nb, kf, pl}, n, q, v) -> N.Pops(fs2, R.Cx{E, s0, w0, nb2, kf2, pl2}, n, q, v)}(fs, h2))(d))))
+          -t2: R.Cx = R.Cx{E, s0, w0, nb, kf, pl}
+          -t1: R.Cx = R.Cx{E, s0, w0, nb2, kf2, pl2}
+          (v, (a, (b, By.bool(b, b2 => @h2: K1.Data.if(b2, N.Rets(t2, n, v, fs), N.Pops(fs, t2, n, q, v)) -> K1.Data.if(b2, N.Rets(t1, n, v, fs), N.Pops(fs, t1, n, q, v)), h2 => {\{Tuple: +u2 => \{Tuple: +gs2 => \{Tuple: g2 => \{Tuple: a2 => \{Tuple: b3 => \{Tuple: d2 => e2 => (u2, (gs2, (g2, (a2, (b3, (d2, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.ret(u2, gs2), 4n, R.Hands(u2, gs2), e2))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h3: N.Rets(t2, n, v, fs) -> N.Rets(t1, n, v, fs)}(h2), h2 => {\{Con: \{Fl.Frame: g3 => vs2 => rest => h4 => enters.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, g3, Fl.Way.frame{}, n, q, Fl.Val.con{v, vs2}, rest, h4); \{}}; \{Nil: h4 => h4; \{}}} : @fs2: List<&2, Fl.Frame> -> @h4: N.Pops(fs2, t2, n, q, v) -> N.Pops(fs2, t1, n, q, v)}(fs, h2))(d))))
     case Fl.State{Fl.Code.eval{_}, _, _}:
       match h:
         case Tuple{+u, Tuple{+gs, Tuple{a, Tuple{b, d}}}}:
@@ -59,15 +62,15 @@ def end.move(e: Fl.State, -E: D.Env, -s0: Cd.Step, -w0: Nat, -nb: Nat, -nb2: Nat
     case Fl.State{Fl.Code.app{+z, _, _}, _, _}:
       match h:
         case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, d}}}}}}:
-          (u, (v, (gs, (a, (b, (c, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.app(D.Env.defs(E), z, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d)))))))
+          (u, (v, (gs, (a, (b, (c, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.app(D.Env.defs(E), z, u, v, gs), 0n, R.add.Hands(u, v, gs), d)))))))
     case Fl.State{Fl.Code.apply{+z, _, _}, _, _}:
       match h:
         case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, Tuple{c2, d}}}}}}}:
-          (u, (v, (gs, (a, (b, (c, (c2, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.apply(D.Env.defs(E), z, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d))))))))
+          (u, (v, (gs, (a, (b, (c, (c2, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.apply(D.Env.defs(E), z, u, v, gs), 0n, R.add.Hands(u, v, gs), d))))))))
     case Fl.State{Fl.Code.min{_, _}, _, _}:
       match h:
         case Tuple{+u, Tuple{+v, Tuple{+gs, Tuple{a, Tuple{b, Tuple{c, d}}}}}}:
-          (u, (v, (gs, (a, (b, (c, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, gs)), d)))))))
+          (u, (v, (gs, (a, (b, (c, gets.move(E, s0, w0, nb, nb2, kf, kf2, pl, pl2, n, Cd.Step.min(u, v, gs), 0n, R.add.Hands(u, v, gs), d)))))))
     case Fl.State{Fl.Code.jump{+g, _}, _, +fs}:
       match h:
         case Tuple{+vs, Tuple{a, b}}:

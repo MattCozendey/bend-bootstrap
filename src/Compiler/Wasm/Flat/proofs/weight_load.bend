@@ -17,8 +17,9 @@ import ../../Link/proofs/out.bend as Ou
 import ../../Build/proofs/status_code.bend as Sc
 import ./plain.bend as Pla
 import ./weight_spec.bend as prw
-import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/arith.bend as A1
+import ../../../../Shared/proofs/numop.bend as Q
 
 def Fun.load(f: Nt.Fun) -> Nat:
   7n+Sc.Fun.size(Em.Fun.put(f))
@@ -42,13 +43,16 @@ def funs.load(bs: List<&2, Fl.Block>, +o: Ob.Obj) -> {Pla.Obj.load(Ob.Obj.funs(S
       {==}
     case Con{+b, +rest}:
       +f = Em.Fun.put(Sl.Block.fun(b))
+      +t2 = Ob.Obj.add(f, o)
       +x = Fun.load(Sl.Block.fun(b))
-      Equal.trans(Nat, Pla.Obj.load(Ob.Obj.funs(Sl.Blocks.each(rest), Ob.Obj.add(f, o))), Nat.add(Sum(rest), Pla.Obj.load(Ob.Obj.add(f, o))), Nat.add(Nat.add(x, Sum(rest)), Pla.Obj.load(o)), funs.load(rest, Ob.Obj.add(f, o)),
-        (%Equal.sym(Nat, Pla.Obj.load(Ob.Obj.add(f, o)), Nat.add(x, Pla.Obj.load(o)), add.load(f, o)) : {Nat.add(Sum(rest), _) == Nat.add(Nat.add(x, Sum(rest)), Pla.Obj.load(o)) : Nat}; Sc.swap(x, Sum(rest), Pla.Obj.load(o))))
+      -t1 = Nat.add(Nat.add(x, Sum(rest)), Pla.Obj.load(o))
+      Equal.trans(Nat, Pla.Obj.load(Ob.Obj.funs(Sl.Blocks.each(rest), t2)), Nat.add(Sum(rest), Pla.Obj.load(t2)), t1, funs.load(rest, t2),
+        (%Equal.sym(Nat, Pla.Obj.load(t2), Nat.add(x, Pla.Obj.load(o)), add.load(f, o)) : {Nat.add(Sum(rest), _) == t1 : Nat}; Equal.sym(Nat, t1, Nat.add(Sum(rest), Nat.add(x, Pla.Obj.load(o))), A1.add.turn(x, Sum(rest), Pla.Obj.load(o)))))
 
 # FACT: the load is the sum
 def load(+bs: List<&2, Fl.Block>) -> {prw.Blocks.load(bs) == Sum(bs) : Nat}:
-  Equal.trans(Nat, prw.Blocks.load(bs), Nat.add(Sum(bs), 0n), Sum(bs), funs.load(bs, Ob.Obj.empty()), Kt.add.zero(Sum(bs)))
+  %Kt.add.zero(Sum(bs)) : {prw.Blocks.load(bs) == _ : Nat}
+  funs.load(bs, Ob.Obj.empty())
 
 # The size of a code, quickly
 # ---------------------------
@@ -110,7 +114,7 @@ def Quick(xs: List<&2, Em.Instr>) -> Nat:
     case Con{Em.Instr.i32{_}, rest}:
       2n+Quick(rest)
     case Con{Em.Instr.lab{_}, rest}:
-      5n+Nat.add(Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), Quick(rest))
+      5n+Nat.add(Sc.size.Hi(), Quick(rest))
     case Con{Em.Instr.when{a}, rest}:
       2n+Nat.add(Quick(a), 1n+Quick(rest))
     case Con{Em.Instr.loop{a}, rest}:
@@ -142,7 +146,7 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
       {==}
     case Con{Em.Instr.i64{+hi, +lo}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {1n+Nat.add(Room(hi, lo), _) == Sc.Code.size(xs) : Nat}
-      %Equal.sym(Nat, Room(hi, lo), Sc.Sleb.room(10n, hi, lo), By.bool.of(U32.is_eq(hi, 256), a2 => {Room.if(a2, U32.is_eq(lo, 0), hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, h => By.bool.of(U32.is_eq(lo, 0), b2 => {Room.if(True{}, b2, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, g => (%Equal.sym(U32, hi, 256, U321.u32.eq(hi, 256, h)) : {6n == Sc.Sleb.room(10n, _, lo) : Nat}; %Equal.sym(U32, lo, 0, U321.u32.eq(lo, 0, g)) : {6n == Sc.Sleb.room(10n, 256, _) : Nat}; {==}), g => {==}), h => By.bool.of(U32.is_eq(lo, 0), b2 => {Room.if(False{}, b2, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, g => {==}, g => {==}))) : {1n+Nat.add(_, Sc.Code.size(rest)) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Room(hi, lo), Sc.Sleb.room(10n, hi, lo), By.bool.of(U32.is_eq(hi, 256), a2 => {Room.if(a2, U32.is_eq(lo, 0), hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, h => By.bool.of(U32.is_eq(lo, 0), b2 => {Room.if(True{}, b2, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, g => (%Equal.sym(U32, hi, 256, Q.eq.of(hi, 256, h)) : {6n == Sc.Sleb.room(10n, _, lo) : Nat}; %Equal.sym(U32, lo, 0, Q.eq.of(lo, 0, g)) : {6n == Sc.Sleb.room(10n, 256, _) : Nat}; {==}), g => {==}), h => By.bool.of(U32.is_eq(lo, 0), b2 => {Room.if(False{}, b2, hi, lo) == Sc.Sleb.room(10n, hi, lo) : Nat}, g => {==}, g => {==}))) : {1n+Nat.add(_, Sc.Code.size(rest)) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.load{+a}, +rest}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+Nat.add(Lk.Uleb.room(a), _) == Sc.Code.size(xs) : Nat}
@@ -195,7 +199,7 @@ def quick(xs: List<&2, Em.Instr>) -> {Quick(xs) == Sc.Code.size(xs) : Nat}:
       %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {2n+_ == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.lab{_}, +rest}:
-      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+Nat.add(Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), _) == Sc.Code.size(xs) : Nat}
+      %Equal.sym(Nat, Quick(rest), Sc.Code.size(rest), quick(rest)) : {5n+Nat.add(Sc.size.Hi(), _) == Sc.Code.size(xs) : Nat}
       {==}
     case Con{Em.Instr.when{+a}, +rest}:
       %Equal.sym(Nat, Quick(a), Sc.Code.size(a), quick(a)) : {2n+Nat.add(_, 1n+Quick(rest)) == Sc.Code.size(xs) : Nat}
@@ -238,8 +242,8 @@ def body.quick(b: Em.Body) -> {Body.quick(b) == Sc.Fun.size(b) : Nat}:
       {==}
 
 # FACT: a load by the quick size is at most n, so the load is
-def by.quick(+f: Nt.Fun, +n: Nat, h: {Nat.is_le(7n+Body.quick(Em.Fun.put(f)), n) == True{} : Bool}) -> {Nat.is_le(Fun.load(f), n) == True{} : Bool}:
-  %body.quick(Em.Fun.put(f)) : {Nat.is_le(7n+_, n) == True{} : Bool}
+def by.quick(+f: Nt.Fun, +n: Nat, h: Kt.Yes(Nat.is_le(7n+Body.quick(Em.Fun.put(f)), n))) -> Kt.Yes(Nat.is_le(Fun.load(f), n)):
+  %body.quick(Em.Fun.put(f)) : Kt.Yes(Nat.is_le(7n+_, n))
   h
 
 def Sum.quick(bs: List<&2, Fl.Block>) -> Nat:
@@ -254,6 +258,8 @@ def sum.quick(bs: List<&2, Fl.Block>) -> {Sum.quick(bs) == Sum(bs) : Nat}:
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      %body.quick(Em.Fun.put(Sl.Block.fun(b))) : {Nat.add(7n+Body.quick(Em.Fun.put(Sl.Block.fun(b))), Sum.quick(rest)) == Nat.add(7n+_, Sum(rest)) : Nat}
-      %sum.quick(rest) : {Nat.add(7n+Body.quick(Em.Fun.put(Sl.Block.fun(b))), Sum.quick(rest)) == Nat.add(7n+Body.quick(Em.Fun.put(Sl.Block.fun(b))), _) : Nat}
+      +t1 = Em.Fun.put(Sl.Block.fun(b))
+      -t2 = Nat.add(7n+Body.quick(t1), Sum.quick(rest))
+      %body.quick(t1) : {t2 == Nat.add(7n+_, Sum(rest)) : Nat}
+      %sum.quick(rest) : {t2 == Nat.add(7n+Body.quick(t1), _) : Nat}
       {==}

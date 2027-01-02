@@ -19,31 +19,26 @@ import ../../../Compiler/Wasm/Build/proofs/status.bend as Ts
 import ../../../Compiler/Wasm/Build/proofs/walk_sound.bend as Ws
 import ../../../Compiler/Wasm/proofs/build.bend as Cb
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Shared/proofs/kit.bend as K
 
 def Fits(+rt: Ob.Obj, +s: Nt.Wd) -> Data:
-  {Lk.Linked.fits(Bui.Status.linked(rt, s)) == True{} : Bool}
+  K.Yes(Lk.Linked.fits(Bui.Status.linked(rt, s)))
 
 # the runtime rs is small, and what starts the program is little
-def few.fits(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: {Ts.Few(Oj.Funs.put(rs)) == True{} : Bool}, g: {Ts.Little(Ts.Status.rest(s)) == True{} : Bool}) -> Fits(Ob.Obj.of(rs), s):
-  %Equal.sym(Lk.Linked, Bui.Status.linked(Ob.Obj.of(rs), s), Nb.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{}), Ts.status.linked(Ob.Obj.of(rs), s)) : {Lk.Linked.fits(_) == True{} : Bool}
-  %Ts.status.own(Ob.Obj.of(rs), s) : {Lk.Linked.fits(Nb.Parts.linked(_, Nil{})) == True{} : Bool}
-  %Ws.with.made(rs, Ts.Status.start(s)) : {Lk.Linked.fits(Nb.Parts.linked(_, Nil{})) == True{} : Bool}
+def few.fits(+rs: List<&2, Nt.Fun>, +s: Nt.Wd, h: K.Yes(Ts.Few(Oj.Funs.put(rs))), g: K.Yes(Ts.Little(Ts.Status.rest(s)))) -> Fits(Ob.Obj.of(rs), s):
+  %Equal.sym(Lk.Linked, Bui.Status.linked(Ob.Obj.of(rs), s), Nb.Parts.linked(Bui.Status.runtime(Ob.Obj.of(rs), s), Nil{}), Ts.status.linked(Ob.Obj.of(rs), s)) : K.Yes(Lk.Linked.fits(_))
+  %Ts.status.own(Ob.Obj.of(rs), s) : K.Yes(Lk.Linked.fits(Nb.Parts.linked(_, Nil{})))
+  %Ws.with.made(rs, Ts.Status.start(s)) : K.Yes(Lk.Linked.fits(Nb.Parts.linked(_, Nil{})))
   Ts.both.fit(Oj.Funs.put(rs), Ts.Status.rest(s), h, g)
 
 def word.is() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
-  {==}
-
-def runtime.fits() -> Fits(Ob.Obj.of(Rt.Runtime.funs()), Nt.Status.memory()):
-  %word.is() : Fits(Ob.Obj.of(Rt.Runtime.funs()), _)
-  few.fits(Rt.Runtime.funs(), Ss.Status.word(False{}), Ts.runtime.few(), Ts.rest.little(False{}))
-
-def own.runtime(+o: Bd.Own) -> {Ob.Obj.of(Bd.Own.funs(o)) == Bui.Own.runtime(o) : Ob.Obj}:
   {==}
 
 # FACT: the program that only says that the memory is full fits into a module
 def room(o: Bd.Own) -> Fits(Bui.Own.runtime(o), Nt.Status.memory()):
   match o:
     case Bd.Own{}:
-      %own.runtime(o) : Fits(_, Nt.Status.memory())
+      %{{==} : {Ob.Obj.of(Bd.Own.funs(o)) == Bui.Own.runtime(o) : Ob.Obj}} : Fits(_, Nt.Status.memory())
       %Cb.own.is() : Fits(Ob.Obj.of(_), Nt.Status.memory())
-      runtime.fits()
+      %word.is() : Fits(Ob.Obj.of(Rt.Runtime.funs()), _)
+      few.fits(Rt.Runtime.funs(), Ss.Status.word(False{}), Ts.runtime.few(), Ts.rest.little(False{}))

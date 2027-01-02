@@ -60,19 +60,20 @@ def mark_of(r: C.Mark) -> MarkOf<r>:
 
 # when the book is not whole, no byte is a 1
 type AnyOne<-whole: Bool, -bad: Bool, -t: C.Tell> is Data:
-  AnyOne{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, k: Any<whole, bad, c>, q: {Bool.or(whole, Bool.not(I.Is1(b))) == True{} : Bool}}
+  AnyOne{b: U32, -c: C.Core, e: {t == C.Tell{b, c} : C.Tell}, k: Any<whole, bad, c>, q: K.Yes(Bool.or(whole, Bool.not(I.Is1(b))))}
 
 def any_one(+whole: Bool, +bad: Bool, -c: C.Core, k: Any<whole, bad, c>, +i: U32) -> AnyOne<whole, bad, C.Core.one(c, i)>:
   match k:
     case Any{+m, +n, st, +order, +count, +us, +room, +known, +steps, +most, +reads, e}:
+      -t1 = Ar.arr(U32, order)
       +j = U32.sub(U32.sub(count, 1), i)
       +mk = St.World.mark(St.M.w(m))
       +all = C.Core.limit(room, mk)
-      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, e) : AnyOne<whole, bad, C.Core.one(_, i)>
-      %Equal.sym(S.St & U32, C.St.mark(St.st(m)), (St.st(m), mk), Co.mark_eq(m)) : AnyOne<whole, bad, C.Core.one.mark(_, Da.na(n), Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads, j)>
-      %Equal.sym(Array<U32> & U32, Array.get(U32, Ar.arr(U32, order), j), (Ar.arr(U32, order), P.At(U32, order, j)), P.get_is(U32, order, j)) :
+      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, t1, count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, e) : AnyOne<whole, bad, C.Core.one(_, i)>
+      %Equal.sym(S.St & U32, C.St.mark(St.st(m)), (St.st(m), mk), Co.mark_eq(m)) : AnyOne<whole, bad, C.Core.one.mark(_, Da.na(n), t1, count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads, j)>
+      %Equal.sym(Array<U32> & U32, Array.get(U32, t1, j), (t1, P.At(U32, order, j)), P.get_is(U32, order, j)) :
         AnyOne<whole, bad, C.Core.one.at(_, St.st(m), Da.na(n), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads, j, mk)>
-      {\{MarkOf: +m3 => +us2 => +b => e2 => (%Equal.sym(C.Mark, C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), U32.sub(R.DEFS(), j), all), C.Mark{St.st(m3), Ar.arr(U32, us2), b}, e2) : AnyOne<whole, bad, C.Core.marked(_, Da.na(n), Ar.arr(U32, order), count, bad, room, known, whole, steps, most, reads, all)>; %Equal.sym(C.Used, C.St.used(St.st(m3)), C.Used{St.st(m3), St.M.n(m3), St.M.left(m3), Co.World.logged(St.M.w(m3))}, Co.used_eq(m3)) : AnyOne<whole, bad, C.Core.tell(_, b, Da.na(n), Ar.arr(U32, order), count, bad, Ar.arr(U32, us2), room, known, whole, steps, most, reads, all)>; +s2 = U32.add(steps, U32.sub(all, St.M.left(m3))); +m2 = U32.max(most, St.M.n(m3)); +r2 = U32.add(reads, Co.World.logged(St.M.w(m3))); AnyOne{Bool.pick(U32, Bool.or(U32.is_zero(St.M.left(m3)), Bool.not(whole)), 63, b), C.Core{R.Reader{St.st(m3), Da.na(n), Nil{}, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us2), room, known, whole, s2, m2, r2}, {==}, Any{m3, n, Nil{}, order, count, us2, room, known, s2, m2, r2, {==}}, {\{True: _ => {==}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @whole2: Bool -> @z2: Bool -> {Bool.or(whole2, Bool.not(I.Is1(Bool.pick(U32, Bool.or(z2, Bool.not(whole2)), 63, b)))) == True{} : Bool}}(whole, U32.is_zero(St.M.left(m3)))}); \{}} : @h2: MarkOf<C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), U32.sub(R.DEFS(), j), all)> -> AnyOne<whole, bad, C.Core.marked(C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), U32.sub(R.DEFS(), j), all), Da.na(n), Ar.arr(U32, order), count, bad, room, known, whole, steps, most, reads, all)>}(mark_of(C.Def.check(C.Def.of(St.st(m), P.At(U32, order, j)), Ar.arr(U32, us), U32.sub(R.DEFS(), j), all)))
+      {\{MarkOf: +m3 => +us2 => +b => e2 => (%Equal.sym(C.Mark, St.check.of(m, order, j, us, all), C.Mark{St.st(m3), Ar.arr(U32, us2), b}, e2) : AnyOne<whole, bad, C.Core.marked(_, Da.na(n), t1, count, bad, room, known, whole, steps, most, reads, all)>; %Equal.sym(C.Used, C.St.used(St.st(m3)), C.Used{St.st(m3), St.M.n(m3), St.M.left(m3), Co.World.logged(St.M.w(m3))}, Co.used_eq(m3)) : AnyOne<whole, bad, C.Core.tell(_, b, Da.na(n), t1, count, bad, Ar.arr(U32, us2), room, known, whole, steps, most, reads, all)>; +s2 = U32.add(steps, U32.sub(all, St.M.left(m3))); +m2 = U32.max(most, St.M.n(m3)); +r2 = U32.add(reads, Co.World.logged(St.M.w(m3))); AnyOne{Bool.pick(U32, Bool.or(U32.is_zero(St.M.left(m3)), Bool.not(whole)), 63, b), C.Core{R.Reader{St.st(m3), Da.na(n), Nil{}, t1, count, bad}, Ar.arr(U32, us2), room, known, whole, s2, m2, r2}, {==}, Any{m3, n, Nil{}, order, count, us2, room, known, s2, m2, r2, {==}}, {\{True: _ => {==}; \{False: \{True: {==}; \{False: {==}; \{}}}; \{}}} : @whole2: Bool -> @z2: Bool -> K.Yes(Bool.or(whole2, Bool.not(I.Is1(Bool.pick(U32, Bool.or(z2, Bool.not(whole2)), 63, b)))))}(whole, U32.is_zero(St.M.left(m3)))}); \{}} : @h2: MarkOf<St.check.of(m, order, j, us, all)> -> AnyOne<whole, bad, C.Core.marked(St.check.of(m, order, j, us, all), Da.na(n), t1, count, bad, room, known, whole, steps, most, reads, all)>}(mark_of(St.check.of(m, order, j, us, all)))
 
 # The answers
 # -----------
@@ -82,9 +83,9 @@ def Ds(-bs: List<&2, Word(8n)>, -x: St.Ctx) -> Data:
 
 # the byte b for the def at the index i, in the book of the bytes bs
 type ByteOk<-bs: List<&2, Word(8n)>, -b: Word(8n), -i: U32> is Data:
-  ByteOk.no{e: {U32.is_eq(Sd.Byte.to_u32(b), 49) == False{} : Bool}}
+  ByteOk.no{e: K.No(U32.is_eq(Sd.Byte.to_u32(b), 49))}
   ByteOk.none{e: {Bk.Book.read(bs) == None{} : Maybe<List<&2, Bk.Def>>}}
-  ByteOk.yes{x: St.Ctx, er: Ds(bs, x), nb: {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}, t: Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
+  ByteOk.yes{x: St.Ctx, er: Ds(bs, x), nb: K.Yes(N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x)))), t: Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>}
 
 # the bytes l are for the defs from the index i + p on
 def Bytes(-bs: List<&2, Word(8n)>, l: List<&2, Word(8n)>, +i: U32, +p: Nat) -> Data:
@@ -108,9 +109,10 @@ def ask_one(-bs: List<&2, Word(8n)>, -c: C.Core, k: Asking<bs, c>, +i: U32) -> A
     case Asking.dull{k}:
       {\{AnyOne: +b => c2 => e2 => k2 => q => Asked{b, c2, e2, Asking.dull{k2}, ByteOk.no{K.not.t(I.Is1(b), q)}}; \{}} : @h2: AnyOne<False{}, True{}, C.Core.one(c, i)> -> Asked<bs, C.Core.one(c, i), i>}(any_one(False{}, True{}, c, k, i))
     case Asking.idle{+bad, k, +e}:
-      {\{AnyOne: +b2 => c3 => e3 => k3 => _ => Asked{b2, c3, e3, Asking.idle{bad, k3, e}, ByteOk.none{e}}; \{}} : @h3: AnyOne<True{}, bad, C.Core.one(c, i)> -> Asked<bs, C.Core.one(c, i), i>}(any_one(True{}, bad, c, k, i))
+      {\{AnyOne: b2 => c3 => e3 => k3 => _ => Asked{b2, c3, e3, Asking.idle{bad, k3, e}, ByteOk.none{e}}; \{}} : @h3: AnyOne<True{}, bad, C.Core.one(c, i)> -> Asked<bs, C.Core.one(c, i), i>}(any_one(True{}, bad, c, k, i))
     case Asking.good{+x, +er, +k}:
-      {\{Co.One: +b3 => c4 => e4 => k5 => q3 => Asked{b3, c4, e4, Asking.good{x, er, k5}, {\{St.If.no: e22 => ByteOk.no{e22}; \{St.If.yes: t2 => ByteOk.yes{x, er, {\{Co.Checking: _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => nb => _ => nb; \{}} : @k4: Co.Checking<x, c> -> {N.fits(32n, List.length(&2, Bk.Def, St.Ctx.ds(x))) == True{} : Bool}}(k), t2}; \{}}} : @q2: St.If<I.Is1(b3), Co.Ran<x, Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)>> -> ByteOk<bs, Sd.Byte.from_u32(b3), i>}(q3)}; \{}} : @h4: Co.One<x, C.Core.one(c, i), Co.Self(U.U(List.length(&2, Bk.Def, St.Ctx.ds(x))), i)> -> Asked<bs, C.Core.one(c, i), i>}(Co.one(x, c, k, i))
+      -t1 = List.length(&2, Bk.Def, St.Ctx.ds(x))
+      {\{Co.One: +b3 => c4 => e4 => k5 => q3 => Asked{b3, c4, e4, Asking.good{x, er, k5}, {\{St.If.no: e22 => ByteOk.no{e22}; \{St.If.yes: t2 => ByteOk.yes{x, er, {\{Co.Checking: _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => _ => nb => _ => nb; \{}} : @k4: Co.Checking<x, c> -> K.Yes(N.fits(32n, t1))}(k), t2}; \{}}} : @q2: St.If<I.Is1(b3), Co.Ran<x, Co.Self(U.U(t1), i)>> -> ByteOk<bs, Sd.Byte.from_u32(b3), i>}(q3)}; \{}} : @h4: Co.One<x, C.Core.one(c, i), Co.Self(U.U(t1), i)> -> Asked<bs, C.Core.one(c, i), i>}(Co.one(x, c, k, i))
 
 type Answers<-bs: List<&2, Word(8n)>, -r: C.Reply, -i: U32> is Data:
   Answers{l: List<&2, Word(8n)>, -c: C.Core, e: {r == C.Reply{l, c} : C.Reply}, k: Asking<bs, c>, q: Bytes(bs, l, i, 0n)}
@@ -120,7 +122,8 @@ def ask_all(n: Nat, -bs: List<&2, Word(8n)>, +i: U32, +l: List<&2, Word(8n)>, -c
     case 0n:
       Answers{l, c, {==}, k, q}
     case 1n++p:
-      {\{Asked: +b2 => c3 => e => k3 => o => (%Equal.sym(C.Tell, C.Core.one(c, U32.add(i, U.U(p))), C.Tell{b2, c3}, e) : Answers<bs, C.Core.check(p, i, C.Reply.put(_, l)), i>; ask_all(p, bs, i, Con{Sd.Byte.from_u32(b2), l}, c3, k3, Ar.Both{o, q})); \{}} : @a2: Asked<bs, C.Core.one(c, U32.add(i, U.U(p))), U32.add(i, U.U(p))> -> Answers<bs, C.Core.check(p, i, C.Reply.put(C.Core.one(c, U32.add(i, U.U(p))), l)), i>}(ask_one(bs, c, k, U32.add(i, U.U(p))))
+      -t1 = C.Core.one(c, U32.add(i, U.U(p)))
+      {\{Asked: +b2 => c3 => e => k3 => o => (%Equal.sym(C.Tell, t1, C.Tell{b2, c3}, e) : Answers<bs, C.Core.check(p, i, C.Reply.put(_, l)), i>; ask_all(p, bs, i, Con{Sd.Byte.from_u32(b2), l}, c3, k3, Ar.Both{o, q})); \{}} : @a2: Asked<bs, t1, U32.add(i, U.U(p))> -> Answers<bs, C.Core.check(p, i, C.Reply.put(t1, l)), i>}(ask_one(bs, c, k, U32.add(i, U.U(p))))
 
 # The byte of a def
 # -----------------
@@ -198,7 +201,8 @@ def era_core(one: Bool, m: St.M, -n: R.Names, -st: List<&2, U32>, -order: Array<
 def any_era(-whole: Bool, -bad: Bool, +one: Bool, -c: C.Core, k: Any<whole, bad, c>) -> Any<whole, bad, C.Core.era(one, c)>:
   match k:
     case Any{+m, +n, +st, +order, +count, +us, +room, +known, +steps, +most, +reads, e}:
-      %Equal.sym(C.Core, c, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, e) : Any<whole, bad, C.Core.era(one, _)>
-      %Equal.sym(C.Core, C.Core.era(one, C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}), C.Core{R.Reader{St.st(M.era(one, m)), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, era_core(one, m, Da.na(n), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads)) : Any<whole, bad, _>
+      -t1: C.Core = C.Core{R.Reader{St.st(m), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}
+      %Equal.sym(C.Core, c, t1, e) : Any<whole, bad, C.Core.era(one, _)>
+      %Equal.sym(C.Core, C.Core.era(one, t1), C.Core{R.Reader{St.st(M.era(one, m)), Da.na(n), st, Ar.arr(U32, order), count, bad}, Ar.arr(U32, us), room, known, whole, steps, most, reads}, era_core(one, m, Da.na(n), st, Ar.arr(U32, order), count, bad, Ar.arr(U32, us), room, known, whole, steps, most, reads)) : Any<whole, bad, _>
       Any{M.era(one, m), n, st, order, count, us, room, known, steps, most, reads, {==}}
 

@@ -6,6 +6,7 @@ import ../../Shared/shared.bend as Sd
 import ../../Shared/proofs/kit.bend as K
 import ./weak_rel.bend as W
 import ../../Shared/proofs/split.bend as By
+import ../../Solver/Core/proofs/terms.bend as Te
 
 # What U says of w, from t; and the def of a kept name
 # ====================================================
@@ -23,9 +24,9 @@ def In(m: Maybe<Bk.Def>, +ks: W.Names()) -> Bool:
     case Some{Bk.Def{_, T, v, _}}:
       Sl.Term.within(T, ks) && Sl.Term.within(v, ks)
 
-def in_get(ms: W.Defs(), +ks: W.Names(), +k: W.Name(), +h: {Sl.Defs.within(ms, ks) == True{} : Bool}) -> {In(Ev.Book.get(ms, k), ks) == True{} : Bool}:
+def in_get(ms: W.Defs(), +ks: W.Names(), +k: W.Name(), +h: K.Yes(Sl.Defs.within(ms, ks))) -> K.Yes(In(Ev.Book.get(ms, k), ks)):
   match ms:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      By.bool(Sd.Name.is_eq(n, k), b => {In(Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)), ks) == True{} : Bool}, K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), h), in_get(rest, ks, k, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(rest, ks), h)))
+      By.bool(Sd.Name.is_eq(n, k), b => K.Yes(In(Ev.Book.get.if(b, Bk.Def{n, T, v, o}, Ev.Book.get(rest, k)), ks)), K.and.l(Te.and.within(T, ks, v), Sl.Defs.within(rest, ks), h), in_get(rest, ks, k, K.and.r(Te.and.within(T, ks, v), Sl.Defs.within(rest, ks), h)))

@@ -12,14 +12,14 @@ import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nb
 import ../../Link/proofs/num_order.bend as O
 import ../../Link/proofs/num_sorted.bend as S
-import ../../Link/proofs/num_edit.bend as E
 import ../../Link/proofs/num_labels.bend as La
 import ./status_code.bend as Sc
 import ../../../../Shared/proofs/order.bend as Ord
 import ../../../../Shared/proofs/split.bend as By
-
-def Len(ks: La.Names()) -> Nat:
-  List.length(&2, La.Name(), ks)
+import ../../../../Shared/shared.bend as Sd
+import ../../../../Shared/proofs/word.bend as W
+import ../../../../Shared/proofs/bools.bend as Bo
+import ./walk_same.bend as Swalk_s
 
 # each of xs is one of ys
 def Within(xs: La.Names(), +ys: La.Names()) -> Data:
@@ -27,7 +27,7 @@ def Within(xs: La.Names(), +ys: La.Names()) -> Data:
     case Nil{}:
       Unit
     case Con{k, rest}:
-      K.P2({La.Mem(ys, k) == True{} : Bool}, Within(rest, ys))
+      K.P2(K.Yes(La.Mem(ys, k)), Within(rest, ys))
 
 # Different names
 # ---------------
@@ -47,26 +47,19 @@ def Less(ys: La.Names(), +k: La.Name()) -> La.Names():
     case Con{+y, +rest}:
       Less.if(Cmp.is_eq(Lk.Name.cmp(k, y)), y, rest, u => Less(rest, k))
 
-def or.map(a: Bool, -b: Bool, -c: Bool, h: {Bool.or(a, b) == True{} : Bool}, f: {b == True{} : Bool} -> {c == True{} : Bool}) -> {Bool.or(a, c) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      f(h)
-
-def less.len(ys: La.Names(), +k: La.Name(), h: {La.Mem(ys, k) == True{} : Bool}) -> {Nat.is_le(1n+Len(Less(ys, k)), Len(ys)) == True{} : Bool}:
+def less.len(ys: La.Names(), +k: La.Name(), h: K.Yes(La.Mem(ys, k))) -> K.Yes(Nat.is_le(1n+Sd.Names.len(Less(ys, k)), Sd.Names.len(ys))):
   match ys:
     case Nil{}:
-      K.ff({Nat.is_le(1n, 0n) == True{} : Bool}, h)
+      K.ff(K.Yes(Nat.is_le(1n, 0n)), h)
     case Con{+y, +rest}:
-      By.bool(Cmp.is_eq(Lk.Name.cmp(k, y)), b => @h2: {Bool.or(b, La.Mem(rest, k)) == True{} : Bool} -> {Nat.is_le(1n+Len(Less.if(b, y, rest, u => Less(rest, k))), 1n+Len(rest)) == True{} : Bool}, h2 => K.le.refl(1n+Len(rest)), h2 => less.len(rest, k, h2))(h)
+      By.bool(Cmp.is_eq(Lk.Name.cmp(k, y)), b => @h2: K.Yes(Bool.or(b, La.Mem(rest, k))) -> {Nat.is_le(1n+Sd.Names.len(Less.if(b, y, rest, u => Less(rest, k))), 1n+Sd.Names.len(rest)) == True{} : Bool}, h2 => K.le.refl(1n+Sd.Names.len(rest)), h2 => less.len(rest, k, h2))(h)
 
-def less.here(ys: La.Names(), +k: La.Name(), +j: La.Name(), +n: {Cmp.is_eq(Lk.Name.cmp(j, k)) == False{} : Bool}, +h: {La.Mem(ys, j) == True{} : Bool}) -> {La.Mem(Less(ys, k), j) == True{} : Bool}:
+def less.here(ys: La.Names(), +k: La.Name(), +j: La.Name(), +n: K.No(Cmp.is_eq(Lk.Name.cmp(j, k))), +h: K.Yes(La.Mem(ys, j))) -> K.Yes(La.Mem(Less(ys, k), j)):
   match ys:
     case Nil{}:
       h
     case Con{+y, +rest}:
-      By.bool.of(Cmp.is_eq(Lk.Name.cmp(k, y)), b => {La.Mem(Less.if(b, y, rest, u => Less(rest, k)), j) == True{} : Bool}, eb => (%n : {Bool.or(_, La.Mem(rest, j)) == True{} : Bool}; (%Equal.sym(Cmp, Lk.Name.cmp(j, k), Lk.Name.cmp(j, y), La.name.same(k, y, j, E.is.eq(Lk.Name.cmp(k, y), eb))) : {Bool.or(Cmp.is_eq(_), La.Mem(rest, j)) == True{} : Bool}; h)), eb => or.map(Cmp.is_eq(Lk.Name.cmp(j, y)), La.Mem(rest, j), La.Mem(Less(rest, k), j), h, q => less.here(rest, k, j, n, q)))
+      By.bool.of(Cmp.is_eq(Lk.Name.cmp(k, y)), b => {La.Mem(Less.if(b, y, rest, u => Less(rest, k)), j) == True{} : Bool}, eb => (%n : K.Yes(Bool.or(_, La.Mem(rest, j))); (%Equal.sym(Cmp, Lk.Name.cmp(j, k), Lk.Name.cmp(j, y), La.name.same(k, y, j, W.is_eq.cmp(Lk.Name.cmp(k, y), eb))) : K.Yes(Bool.or(Cmp.is_eq(_), La.Mem(rest, j))); h)), eb => K.or_map(Cmp.is_eq(Lk.Name.cmp(j, y)), La.Mem(rest, j), La.Mem(Less(rest, k), j), h, q => less.here(rest, k, j, n, q)))
 
 def less.all(xs: La.Names(), +ys: La.Names(), +k: La.Name(), l: S.All(La.Name(), xs, j => {Lk.Name.cmp(k, j) == LT{} : Cmp}), h: Within(xs, ys)) -> Within(xs, Less(ys, k)):
   match xs:
@@ -75,39 +68,34 @@ def less.all(xs: La.Names(), +ys: La.Names(), +k: La.Name(), l: S.All(La.Name(),
     case Con{+j, +rest}:
       (lj, lr) = l
       (hj, hr) = h
-      (less.here(ys, k, j, (%Equal.sym(Cmp, Lk.Name.cmp(j, k), Ord.flip(Lk.Name.cmp(k, j)), La.name.flip(k, j)) : {Cmp.is_eq(_) == False{} : Bool}; %Equal.sym(Cmp, Lk.Name.cmp(k, j), LT{}, lj) : {Cmp.is_eq(Ord.flip(_)) == False{} : Bool}; {==}), hj), less.all(rest, ys, k, lr, hr))
+      (less.here(ys, k, j, (%Equal.sym(Cmp, Lk.Name.cmp(j, k), Ord.flip(Lk.Name.cmp(k, j)), O.name.flip(k, j)) : K.No(Cmp.is_eq(_)); %Equal.sym(Cmp, Lk.Name.cmp(k, j), LT{}, lj) : K.No(Cmp.is_eq(Ord.flip(_))); {==}), hj), less.all(rest, ys, k, lr, hr))
 
 # names in their order are at most as many as the names that they are among
-def pigeon(xs: La.Names(), +ys: La.Names(), o: La.Ord(xs), h: Within(xs, ys)) -> {Nat.is_le(Len(xs), Len(ys)) == True{} : Bool}:
+def pigeon(xs: La.Names(), +ys: La.Names(), o: La.Ord(xs), h: Within(xs, ys)) -> K.Yes(Nat.is_le(Sd.Names.len(xs), Sd.Names.len(ys))):
   match xs:
     case Nil{}:
-      K.le.of_zero(Len(ys))
+      K.le.of_zero(Sd.Names.len(ys))
     case Con{+k, +rest}:
       (lo, +or) = o
       (hk, hr) = h
-      L.le([Len(rest), Len(Less(ys, k)), Len(ys)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.V{2n}}], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (pigeon(rest, Less(ys, k), or, less.all(rest, ys, k, S.lows(~La.Name(), ~Lk.Name.cmp, ~La.name.trans, rest, k, lo, or), hr)), (less.len(ys, k, hk), {==})))
+      L.le([Sd.Names.len(rest), Sd.Names.len(Less(ys, k)), Sd.Names.len(ys)], [L.F{L.V{0n}, L.V{1n}}, L.f.P6()], L.P{L.C{1n}, L.V{0n}}, L.V{2n}, (pigeon(rest, Less(ys, k), or, less.all(rest, ys, k, S.lows(~La.Name(), ~Lk.Name.cmp, ~O.name.trans, rest, k, lo, or), hr)), (less.len(ys, k, hk), {==})))
 
-def count.here(os: La.Ops(), +k: La.Name(), +n: Nat, e: {La.Count(os, k) == 1n+n : Nat}) -> {La.Mem(La.Of(os), k) == True{} : Bool}:
+def count.here(os: La.Ops(), +k: La.Name(), +n: Nat, e: {La.Count(os, k) == 1n+n : Nat}) -> K.Yes(La.Mem(La.Of(os), k)):
   match os:
     case Nil{}:
-      K.ft({False{} == True{} : Bool}, Equal.cong(Nat, Bool, m2 => Nat.is_eq(m2, 0n), 0n, 1n+n, e))
+      K.ft(K.Yes(False{}), Equal.cong(Nat, Bool, m2 => Nat.is_eq(m2, 0n), 0n, 1n+n, e))
     case Con{+o, +rest}:
       +m = La.Count(rest, k)
-      By.cmp(Lk.Name.cmp(k, La.Op.name(o)), c => @e2: {La.Pick(c, La.After(o, m), m) == 1n+n : Nat} -> {Bool.or(Cmp.is_eq(c), La.Mem(La.Of(rest), k)) == True{} : Bool}, e2 => count.here(rest, k, n, e2), e2 => {==}, e2 => count.here(rest, k, n, e2))(e)
+      By.cmp(Lk.Name.cmp(k, La.Op.name(o)), c => @e2: {La.Pick(c, La.After(o, m), m) == 1n+n : Nat} -> K.Yes(Bool.or(Cmp.is_eq(c), La.Mem(La.Of(rest), k))), e2 => count.here(rest, k, n, e2), e2 => {==}, e2 => count.here(rest, k, n, e2))(e)
 
 # one finds each name of the uses us
-def look(zs: La.Uses(), +us: La.Uses(), +k: La.Name(), h: {La.Mem(Lk.Uses.names(zs), k) == True{} : Bool}, a: S.All(Lk.Use, zs, x => S.Has(~Lk.Use, ~Lk.Use.cmp, us, x))) -> {Maybe.is_some(&2, Lk.Use, La.Look(us, k)) == True{} : Bool}:
+def look(zs: La.Uses(), +us: La.Uses(), +k: La.Name(), h: K.Yes(La.Mem(Lk.Uses.names(zs), k)), a: S.All(Lk.Use, zs, x => S.Has(~Lk.Use, ~Lk.Use.cmp, us, x))) -> K.Yes(Maybe.is_some(&2, Lk.Use, La.Look(us, k))):
   match zs:
     case Nil{}:
-      K.ff({Maybe.is_some(&2, Lk.Use, La.Look(us, k)) == True{} : Bool}, h)
+      K.ff(K.Yes(Maybe.is_some(&2, Lk.Use, La.Look(us, k))), h)
     case Con{Lk.Use{+j, +n}, +rest}:
       (a1, ar) = a
-      By.bool.of(Cmp.is_eq(Lk.Name.cmp(k, j)), b => @h2: {Bool.or(b, La.Mem(Lk.Uses.names(rest), k)) == True{} : Bool} -> {Maybe.is_some(&2, Lk.Use, La.Look(us, k)) == True{} : Bool}, eb => h2 => (%Equal.sym(La.Name(), k, j, O.name.eq(k, j, E.is.eq(Lk.Name.cmp(k, j), eb))) : {Maybe.is_some(&2, Lk.Use, La.Look(us, _)) == True{} : Bool}; %La.look.any(us, j, n) : {Maybe.is_some(&2, Lk.Use, _) == True{} : Bool}; %Equal.sym(Maybe<&2, Lk.Use>, Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{j, n}), Some{Lk.Use{j, n}}, a1) : {Maybe.is_some(&2, Lk.Use, _) == True{} : Bool}; {==}), eb => h2 => look(rest, us, k, h2, ar))(h)
-
-def or.right(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, b, True{}, h) :
-    {Bool.or(a, _) == True{} : Bool}
-  K.or.t(a)
+      By.bool.of(Cmp.is_eq(Lk.Name.cmp(k, j)), b => @h2: K.Yes(Bool.or(b, La.Mem(Lk.Uses.names(rest), k))) -> K.Yes(Maybe.is_some(&2, Lk.Use, La.Look(us, k))), eb => h2 => (%Equal.sym(La.Name(), k, j, Swalk_s.name.eq(k, j, W.is_eq.cmp(Lk.Name.cmp(k, j), eb))) : K.Yes(Maybe.is_some(&2, Lk.Use, La.Look(us, _))); %La.look.any(us, j, n) : K.Yes(Maybe.is_some(&2, Lk.Use, _)); %Equal.sym(Maybe<&2, Lk.Use>, Lk.Sorted.find(~Lk.Use, ~Lk.Use.cmp, us, Lk.Use{j, n}), Some{Lk.Use{j, n}}, a1) : K.Yes(Maybe.is_some(&2, Lk.Use, _)); {==}), eb => h2 => look(rest, us, k, h2, ar))(h)
 
 def others.here(js: La.Names(), +os: La.Ops(), h: S.All(La.Name(), js, k => S.Has(~La.Name(), ~Lk.Name.cmp, Lk.Labels.others(La.Run(os)), k))) -> Within(js, La.Of(os)):
   match js:
@@ -115,15 +103,15 @@ def others.here(js: La.Names(), +os: La.Ops(), h: S.All(La.Name(), js, k => S.Ha
       Unit{}
     case Con{+k, +rest}:
       (hk, hr) = h
-      ((+us = Lk.Labels.at(La.Run(os), La.Cell(k)); By.nat.of(La.Count(os, k), n => @h2: {Maybe.is_some(&2, Lk.Use, La.Seen(k, n)) == True{} : Bool} -> {La.Mem(La.Of(os), k) == True{} : Bool}, e2 => h2 => K.ff({La.Mem(La.Of(os), k) == True{} : Bool}, h2), +p => e2 => h2 => count.here(os, k, p, e2))((%La.at.find(os, k) : {Maybe.is_some(&2, Lk.Use, _) == True{} : Bool}; look(us, us, k, {\{Nil: h3 => h3; \{Con: \{Lk.Use: +j => _ => +rest2 => h3 => or.right(Cmp.is_eq(Lk.Name.cmp(k, j)), La.Mem(Lk.Uses.names(rest2), k), h3); \{}}; \{}}} : @us2: La.Uses() -> @h3: {La.Mem(Lk.Uses.rest(us2), k) == True{} : Bool} -> {La.Mem(Lk.Uses.names(us2), k) == True{} : Bool}}(us, By.bool(La.Late(La.Run(os), k), b => @e: {La.Also(b, k, None{}) == Some{k} : Maybe<&2, La.Name()>} -> {b == True{} : Bool}, e => {==}, e => Empty.absurd({False{} == True{} : Bool}, {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, La.Name()> -> Type}(_); Unit{}) : Empty}))((%La.others.find(os, k) : {_ == Some{k} : Maybe<&2, La.Name()>}; hk))), S.self.all(~Lk.Use, ~Lk.Use.cmp, ~La.use.flip, ~La.use.trans, ~La.use.refl, us, La.at.is(os, La.Cell(k))))))), others.here(rest, os, hr))
+      ((+us = La.at.Run(os, k); By.nat.of(La.Count(os, k), n => @h2: K.Yes(Maybe.is_some(&2, Lk.Use, La.Seen(k, n))) -> K.Yes(La.Mem(La.Of(os), k)), e2 => h2 => K.ff(K.Yes(La.Mem(La.Of(os), k)), h2), p => e2 => h2 => count.here(os, k, p, e2))((%La.at.find(os, k) : K.Yes(Maybe.is_some(&2, Lk.Use, _)); look(us, us, k, {\{Nil: h3 => h3; \{Con: \{Lk.Use: j => _ => rest2 => h3 => Bo.or.r(Cmp.is_eq(Lk.Name.cmp(k, j)), La.Mem(Lk.Uses.names(rest2), k), h3); \{}}; \{}}} : @us2: La.Uses() -> @h3: K.Yes(La.Mem(Lk.Uses.rest(us2), k)) -> K.Yes(La.Mem(Lk.Uses.names(us2), k))}(us, By.bool(La.Late(La.Run(os), k), b => @e: {La.Also(b, k, None{}) == Some{k} : Maybe<&2, La.Name()>} -> K.Yes(b), e => {==}, e => Empty.absurd(K.Yes(False{}), {(%e : {\{None: Unit; \{Some: f0 => Empty; \{}}} : Maybe<&2, La.Name()> -> Type}(_); Unit{}) : Empty}))((%La.others.find(os, k) : {_ == Some{k} : Maybe<&2, La.Name()>}; hk))), S.self.all(~Lk.Use, ~Lk.Use.cmp, ~La.use.flip, ~La.use.trans, ~La.use.refl, us, La.at.is(os, La.Cell(k))))))), others.here(rest, os, hr))
 
-def of.len(os: La.Ops()) -> {Len(La.Of(os)) == List.length(&2, La.Op, os) : Nat}:
+def of.len(os: La.Ops()) -> {Sd.Names.len(La.Of(os)) == List.length(&2, La.Op, os) : Nat}:
   match os:
     case Nil{}:
       {==}
     case Con{head, tail}:
       %of.len(tail) :
-        {Len(La.Of(head <> tail)) == 1n+_ : Nat}
+        {Sd.Names.len(La.Of(head <> tail)) == 1n+_ : Nat}
       {==}
 
 # The objects of a program
@@ -135,4 +123,4 @@ def Labs(ps: List<&2, Nb.Part>) -> Nat:
     case Nil{}:
       0n
     case Con{Nb.Part{_, o}, rest}:
-      Nat.add(Sc.Trie.count(Ob.Place, Lk.Obj.labels(o)), Labs(rest))
+      Nat.add(Sc.count.labels(o), Labs(rest))

@@ -3,16 +3,15 @@ import ../../../../Shared/shared.bend as Sd
 import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Spirv/shared/shared/syntax.bend as Sx
 import ../../../../Spirv/shared/shared/tree.bend as Tr
-import ../../../../Spirv/shared/shared/proofs/tree.bend as T
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../../Spirv/shared/lane.bend as Ln
 import ./tree.bend as Tt
-import ./meaning.bend as Me
 import ./lane.bend as L
 import ./steps.bend as Sp
 import ./facts.bend as F
 import ./exp.bend as X
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/f32.bend as Zf32
 
 # From one block to the next
 # ==========================
@@ -35,7 +34,7 @@ def goes.le(a: Nat, b: Nat, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +bs: Mm.Bu
     case 0n _:
       Empty.absurd(L.Goes(b, c, t, l, bs), h)
     case 1n+p 0n:
-      T.clash(Empty, Equal.sym(Bool, False{}, True{}, le))
+      K.ft(Empty, Equal.sym(Bool, False{}, True{}, le))
     case 1n++p 1n++q:
       after.le(Ln.Lane.step(l, c, bs), m => ds => L.Goes(p, c, t, m, ds), m => ds => L.Goes(q, c, t, m, ds), t, h, m => ds => x => goes.le(p, q, c, t, m, ds, le, x))
 
@@ -77,7 +76,7 @@ def jump(+f: F.Fix, +l: U32, t: Tt.Tail, +vs: List<&2, U32>, +m: Mm.Buffers, +r:
         next(vt)(l)(vals)(bs)(left)(env)(le)
 
 def goto(+f: F.Fix, +to: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat, next: Jump(f, to, vs, m, r)) -> Then(f, Tt.Tail.goto(to), vs, m, 1n+r):
-  vt => b => vals => bs => left => env => le => By.nat(left, left2 => @+le2: L.Le(1n+r, left2) -> X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, left2, bs), +le2 => T.clash(X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le2)), +p => +le2 => next(vt)(b)(Sx.Term.branch{to})(vals)(bs)(p)(env)(le2))(le)
+  vt => b => vals => bs => left => env => le => By.nat(left, left2 => @+le2: L.Le(1n+r, left2) -> X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, left2, bs), +le2 => K.ft(X.Go(X.Here{f, b, Sx.Term.branch{to}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le2)), p => le2 => next(vt)(b)(Sx.Term.branch{to})(vals)(bs)(p)(env)(le2))(le)
 
 def env.drop(-w: X.Here, -ks: List<&2, U32>, -xs: List<&2, Sx.Val>, -vals: F.Vals(), -bs: Mm.Buffers, -i: U32, -x: Sx.Val, h: X.Env(w, Con{i, ks}, Con{x, xs}, vals, bs)) ->
   X.Env(w, ks, xs, vals, bs):
@@ -91,27 +90,29 @@ def cond.go(left: Nat, +f: F.Fix, +x: U32, +yes: U32, +no: U32, +q: Bool, +vs: L
   X.Go(X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}, 1n+r, vals, Nil{}, left, bs):
   match left:
     case 0n:
-      T.clash(X.Go(X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
+      K.ft(X.Go(X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
     case 1n++p:
-      +w = X.At(X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}, vals, Nil{}, p)
+      +t1: X.Here = X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}
+      +w = X.At(t1, vals, Nil{}, p)
       %Equal.sym(Maybe<&2, Sx.Val>, F.Val(f, vals, x), Some{Sx.Val.bool{q}}, X.top(f, x, Nil{}, Sx.Val.bool{q}, Nil{}, vals,
-        X.env.regs(X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}, [x], [Sx.Val.bool{q}], vals, bs, env))) :
+        X.env.regs(t1, [x], [Sx.Val.bool{q}], vals, bs, env))) :
         L.After(Maybe.bind(&2, Bool, Ln.Stepped, Maybe.bind(&2, Sx.Val, Bool, _, v => Ln.Val.bool(v)),
           y => Ln.Stepped.on(Ln.Lane.goto(w, F.Fix.c(f), Bool.pick(U32, y, yes, no)), bs)), l => ds => L.Goes(r, F.Fix.c(f), F.Fix.t(f), l, ds), F.Fix.t(f))
-      next(vt)(b)(Sx.Term.cond{x, yes, no})(vals)(bs)(p)(env.drop(X.Here{f, b, Sx.Term.cond{x, yes, no}, vs, vt, m}, Nil{}, Nil{}, vals, bs, x, Sx.Val.bool{q}, env))(le)
+      next(vt)(b)(Sx.Term.cond{x, yes, no})(vals)(bs)(p)(env.drop(t1, Nil{}, Nil{}, vals, bs, x, Sx.Val.bool{q}, env))(le)
 
 # a jump by the word x
 def switch.go(left: Nat, +f: F.Fix, +x: U32, +d: U32, +cs: List<&2, Sx.Case>, +k: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +r: Nat, +vt: F.Vals(), +b: U32, +vals: F.Vals(), +bs: Mm.Buffers,
   +env: X.Env(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, [x], [Sp.Lit(k)], vals, bs), +le: L.Le(1n+r, left),
-  next: Jump(f, Ln.Case.find(cs, Sd.Word.pad(32n, 32n, Me.Word.of(k)), d), vs, m, r)) ->
+  next: Jump(f, Ln.Case.find(cs, Sd.Word.pad(32n, 32n, Zf32.Float32.bits(k)), d), vs, m, r)) ->
   X.Go(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, 1n+r, vals, Nil{}, left, bs):
   match left:
     case 0n:
-      T.clash(X.Go(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
+      K.ft(X.Go(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, 1n+r, vals, Nil{}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
     case 1n++p:
-      +w = X.At(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, vals, Nil{}, p)
+      +t1: X.Here = X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}
+      +w = X.At(t1, vals, Nil{}, p)
       %Equal.sym(Maybe<&2, Sx.Val>, F.Val(f, vals, x), Some{Sp.Lit(k)}, X.top(f, x, Nil{}, Sp.Lit(k), Nil{}, vals,
-        X.env.regs(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, [x], [Sp.Lit(k)], vals, bs, env))) :
+        X.env.regs(t1, [x], [Sp.Lit(k)], vals, bs, env))) :
         L.After(Maybe.bind(&2, U32, Ln.Stepped, Maybe.bind(&2, Sx.Val, U32, _, v => Ln.Val.choose(v, cs, d)),
           y => Ln.Stepped.on(Ln.Lane.goto(w, F.Fix.c(f), y), bs)), l => ds => L.Goes(r, F.Fix.c(f), F.Fix.t(f), l, ds), F.Fix.t(f))
-      next(vt)(b)(Sx.Term.switch{x, d, cs})(vals)(bs)(p)(env.drop(X.Here{f, b, Sx.Term.switch{x, d, cs}, vs, vt, m}, Nil{}, Nil{}, vals, bs, x, Sp.Lit(k), env))(le)
+      next(vt)(b)(Sx.Term.switch{x, d, cs})(vals)(bs)(p)(env.drop(t1, Nil{}, Nil{}, vals, bs, x, Sp.Lit(k), env))(le)

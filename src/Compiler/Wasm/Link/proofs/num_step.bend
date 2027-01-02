@@ -22,6 +22,7 @@ import ./num_form.bend as Fo
 import ./num_made.bend as Mk
 import ../../../../Shared/proofs/order.bend as Ord
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/word.bend as W
 
 # A tree without pages
 # --------------------
@@ -57,11 +58,11 @@ def empty.paged(+deep: Nat) -> St.Paged(deep, Nil{}, Lk.Linked.empty()):
 # Layouts
 # -------
 
-def layout.eq(y: Lk.Layout, z: Lk.Layout, h: {Lk.Layout.is_eq(y, z) == True{} : Bool}) -> {y == z : Lk.Layout}:
+def layout.eq(y: Lk.Layout, z: Lk.Layout, h: K.Yes(Lk.Layout.is_eq(y, z))) -> {y == z : Lk.Layout}:
   match y z:
     case Lk.Layout{+r, +v} Lk.Layout{+s, +w}:
-      +g = {h : {Bool.and(U32.is_eq(r, s), Nat.is_eq(v, w)) == True{} : Bool}}
-      %Ord.u32.eq(r, s, E.is.eq(U32.cmp(r, s), K.and.l(U32.is_eq(r, s), Nat.is_eq(v, w), g))) : {y == Lk.Layout{_, w} : Lk.Layout}
+      +g = {h : K.Yes(Bool.and(U32.is_eq(r, s), Nat.is_eq(v, w)))}
+      %Ord.u32.eq(r, s, W.is_eq.cmp(U32.cmp(r, s), K.and.l(U32.is_eq(r, s), Nat.is_eq(v, w), g))) : {y == Lk.Layout{_, w} : Lk.Layout}
       %K.eq.nat(v, w, K.and.r(U32.is_eq(r, s), Nat.is_eq(v, w), g)) : {y == Lk.Layout{r, _} : Lk.Layout}
       {==}
 
@@ -72,13 +73,13 @@ def Wide(n: Nat) -> U32:
 # Pages for all functions
 # -----------------------
 
-def room.of(n: Nat, +m: Nat, +e: {m == n : Nat}, h: {N.fits(27n, m) == True{} : Bool}) -> {Bool.or(Nat.is_eq(n, 0n), U32.is_lt(0, Wide(m))) == True{} : Bool}:
+def room.of(n: Nat, +m: Nat, +e: {m == n : Nat}, h: K.Yes(N.fits(27n, m))) -> K.Yes(Bool.or(Nat.is_eq(n, 0n), U32.is_lt(0, Wide(m)))):
   match n:
     case 0n:
       {==}
     case 1n++k:
-      %Equal.sym(Nat, m, 1n+k, e) : {U32.is_lt(0, Wide(_)) == True{} : Bool}
-      Fo.form.some(k, (%e : {N.fits(27n, _) == True{} : Bool}; h))
+      %Equal.sym(Nat, m, 1n+k, e) : K.Yes(U32.is_lt(0, Wide(_)))
+      Fo.form.some(k, (%e : K.Yes(N.fits(27n, _)); h))
 
 # The step
 # --------
@@ -95,12 +96,13 @@ def layout.of(+rt: Ob.Obj, +n: Nat) -> Lk.Layout:
   Lk.Layout{U32.from_nat(Lk.Runtime.end(rt)), Lk.Form.places(Lk.Form.of(U32.from_nat(n)))}
 
 # the pages of before, for the layout of after
-def turned(+deep: Nat, +g: G.Reg(), +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Pages, h: {Bool.or(Nat.is_eq(n, 0n), Lk.Layout.is_eq(y, z)) == True{} : Bool}, +r: Pa.Right(deep, g, Wide(n), y, t)) -> Pa.Right(deep, g, Wide(n), z, t):
-  (By.bool.of(Nat.is_eq(n, 0n), b => @h2: {Bool.or(b, Lk.Layout.is_eq(y, z)) == True{} : Bool} -> R.Good(deep, U32.to_nat(Wide(n)), 0n, z, deep, t), eb => h2 => (+e = K.eq.nat(n, 0n, eb); %Equal.sym(Nat, n, 0n, e) : R.Good(deep, U32.to_nat(Wide(_)), 0n, z, deep, t); good.none(deep, 0n, y, z, deep, t, (%e : R.Good(deep, U32.to_nat(Wide(_)), 0n, y, deep, t); Pa.right.good(deep, g, Wide(n), y, t, r)))), eb => h2 => (%layout.eq(y, z, h2) : R.Good(deep, U32.to_nat(Wide(n)), 0n, _, deep, t); Pa.right.good(deep, g, Wide(n), y, t, r)))(h), (Pa.right.sound(deep, g, Wide(n), y, t, r), Pa.right.whole(deep, g, Wide(n), y, t, r)))
+def turned(+deep: Nat, +g: G.Reg(), +n: Nat, +y: Lk.Layout, +z: Lk.Layout, +t: Lk.Pages, h: K.Yes(Bool.or(Nat.is_eq(n, 0n), Lk.Layout.is_eq(y, z))), +r: Pa.Right(deep, g, Wide(n), y, t)) -> Pa.Right(deep, g, Wide(n), z, t):
+  +t1 = Pa.right.good(deep, g, Wide(n), y, t, r)
+  (By.bool.of(Nat.is_eq(n, 0n), b => @h2: K.Yes(Bool.or(b, Lk.Layout.is_eq(y, z))) -> R.Good(deep, U32.to_nat(Wide(n)), 0n, z, deep, t), eb => h2 => (+e = K.eq.nat(n, 0n, eb); %Equal.sym(Nat, n, 0n, e) : R.Good(deep, U32.to_nat(Wide(_)), 0n, z, deep, t); good.none(deep, 0n, y, z, deep, t, (%e : R.Good(deep, U32.to_nat(Wide(_)), 0n, y, deep, t); t1))), eb => h2 => (%layout.eq(y, z, h2) : R.Good(deep, U32.to_nat(Wide(n)), 0n, _, deep, t); t1))(h), (Pa.right.sound(deep, g, Wide(n), y, t, r), Pa.right.whole(deep, g, Wide(n), y, t, r)))
 
 # FACT: after a step the pages are those of the homes after the edits
-def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), st: {Mk.Starts(o, rt, es) == True{} : Bool}, +p: St.Paged(deep, g, o),
-  +few: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))) == True{} : Bool}) -> St.Paged(deep, G.Reg.edits(es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
+def step.paged(o: Lk.Linked, +deep: Nat, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, +g: G.Reg(), +dp: Hs.Deep(deep), +gi: G.Is(g), +fr: E.Fair(es, g), st: K.Yes(Mk.Starts(o, rt, es)), +p: St.Paged(deep, g, o),
+  +few: K.Yes(N.fits(27n, Lk.Linked.count(Lk.Linked.edited(o, rt, es))))) -> St.Paged(deep, G.Reg.edits(es, g), Lk.Step.linked(Lk.Step.on(o, Lk.Linked.edited(o, rt, es), es, deep))):
   match o:
     case Lk.Linked{+old, +ms, +ls, +n, +t}:
       +l = {o : Lk.Linked}

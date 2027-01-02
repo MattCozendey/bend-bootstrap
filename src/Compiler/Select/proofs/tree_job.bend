@@ -21,6 +21,8 @@ import ./tree_num.bend as Tn
 import ./tree_kit.bend as Tk
 import ./tree_run.bend as Tu
 import ./tree_up.bend as Tup
+import ../../../Shared/proofs/kit.bend as K
+import ./sim_row.bend as Ssim_ro
 
 # What the function gets
 # ----------------------
@@ -107,7 +109,7 @@ def Big(+x: Ss.Fix, +e: Nat, +q: Nat) -> Data:
 
 def Ok(+x: Ss.Fix, +j: Job) -> Data:
   Gc.And(Ss.Here.live(x, J.h(j)), Gc.And(Ss.Here.holds(J.h(j), Re.Tree.of(J.v(j)), J.w(j)), Gc.And(Ss.Here.holds(J.h(j), Re.Tree.of(J.y(j)), J.u(j)), Gc.And(Ss.Here.holds(J.h(j), Tup.Path.tree(J.ps(j)), J.p(j)),
-    Gc.And(Tk.Fine(J.v(j)), Gc.And(Tk.Fine(J.y(j)), Gc.And(Tup.Path.fine(J.ps(j)), Gc.And({N.fits(J.e(j), J.n(j)) == True{} : Bool}, Gc.And(W.Fits(J.n(j)), Gc.And(W.Fits(J.i(j)),
+    Gc.And(Tk.Fine(J.v(j)), Gc.And(Tk.Fine(J.y(j)), Gc.And(Tup.Path.fine(J.ps(j)), Gc.And(K.Yes(N.fits(J.e(j), J.n(j))), Gc.And(W.Fits(J.n(j)), Gc.And(W.Fits(J.i(j)),
       Gc.And(Steps(J.e(j), Tup.Path.len(J.ps(j)), J.q(j)), Gc.And(Big(x, J.e(j), J.q(j)), Ss.Here.room(J.h(j), J.room(j))))))))))))))
 
 def ok.live(+x: Ss.Fix, +j: Job, ok: Ok(x, j)) -> Ss.Here.live(x, J.h(j)):
@@ -138,7 +140,7 @@ def ok.fp(+x: Ss.Fix, +j: Job, ok: Ok(x, j)) -> Tup.Path.fine(J.ps(j)):
   (_, (_, (_, (_, (_, (_, (a, _))))))) = ok
   a
 
-def ok.fe(+x: Ss.Fix, +j: Job, ok: Ok(x, j)) -> {N.fits(J.e(j), J.n(j)) == True{} : Bool}:
+def ok.fe(+x: Ss.Fix, +j: Job, ok: Ok(x, j)) -> K.Yes(N.fits(J.e(j), J.n(j))):
   (_, (_, (_, (_, (_, (_, (_, (a, _)))))))) = ok
   a
 
@@ -189,18 +191,13 @@ def room.le(h: Ss.Here, +a: Nat, +b: Nat, +le: Gc.Le(a, b), room: Ss.Here.room(h
         case Gc.Regs{+hp, +lim, _, _, _, _, _, _}:
           L.le([a, b, hp, lim], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.V{3n}, (le, (room, {==})))
 
-def after.le(+a: Nat, +b: Nat, h: Ss.Here, k: Ss.Here, +le: Gc.Le(a, b), one: Ss.Here.after(a, h, k)) -> Ss.Here.after(b, h, k):
-  match h k one:
-    case Ss.Here{_, +r, _, _, _} Ss.Here{_, _, _, _, _} Tuple{keeps, Tuple{e, Tuple{+c, Tuple{s, +l}}}}:
-      (keeps, (e, (c, (s, L.le([a, b, Gc.Regs.hp(r), c], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}], L.V{3n}, L.P{L.V{1n}, L.V{2n}}, (le, (l, {==})))))))
-
 # what is found after a words more
 def finds.after(+x: Ss.Fix, +a: Nat, +b: Nat, +c: Nat, +h: Ss.Here, +k: Ss.Here, o: Maybe<&2, Fl.Val>, +r: Nt.Res, +one: Ss.Here.after(a, h, k), +le: Gc.Le(Nat.add(a, b), c), g: Ts.Finds(x, b, k, o, r)) -> Ts.Finds(x, c, h, o, r):
   match o g:
     case Some{_} Tuple{tg, Tuple{+w, Tuple{+m, Tuple{e, Tuple{live, Tuple{two, holds}}}}}}:
-      (tg, (w, (m, (e, (live, (after.le(Nat.add(a, b), c, h, m, le, Rk.after.join(a, b, h, k, m, one, two)), holds))))))
+      (tg, (w, (m, (e, (live, (Ssim_ro.after.up(c, h, m, Nat.add(a, b), le, Rk.after.join(a, b, h, k, m, one, two)), holds))))))
     case None{} Tuple{+m, Tuple{e, Tuple{live, two}}}:
-      (m, (e, (live, after.le(Nat.add(a, b), c, h, m, le, Rk.after.join(a, b, h, k, m, one, two)))))
+      (m, (e, (live, Ssim_ro.after.up(c, h, m, Nat.add(a, b), le, Rk.after.join(a, b, h, k, m, one, two)))))
 
 # The function
 # ------------

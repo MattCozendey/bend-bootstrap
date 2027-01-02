@@ -76,9 +76,10 @@ def from_nat(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.P
       E.cl(ds, n, [W.A.l{Sp.T.nat(0n)}], Sp.T.u32(0), G.tm(Pm.Prim.u32_from_nat{}, [n, j, k]), E.X.f{j, E.X.nil{}, Sp.T.u32(0)}, hb, {==},
         (Unit{}, lit0(ds, j, G.i0(ds, j, Pm.Prim.u32_lit0{}, gz, {==}))), {==})
     case G.I2.mk{+j, +k, +hb, _, +gi} 1n++p:
+      +t1 = Sp.T.u32(U32.inc(U32.from_nat(p)))
       +r = E.f1(n, Wd.n1(p), Sp.T.u32(U32.from_nat(p)))
-      E.cl(ds, n, [W.A.l{Sp.T.nat(1n+p)}], Sp.T.u32(U32.inc(U32.from_nat(p))), G.tm(Pm.Prim.u32_from_nat{}, [n, j, k]), E.f1(k, r, Sp.T.u32(U32.inc(U32.from_nat(p)))), hb, {==},
-        E.ok1(ds, k, r, Sp.T.u32(U32.inc(U32.from_nat(p))), E.ok1(ds, n, Wd.n1(p), Sp.T.u32(U32.from_nat(p)), P.nat(p), from_nat(ds, n, i, p)),
+      E.cl(ds, n, [W.A.l{Sp.T.nat(1n+p)}], t1, G.tm(Pm.Prim.u32_from_nat{}, [n, j, k]), E.f1(k, r, t1), hb, {==},
+        E.ok1(ds, k, r, t1, E.ok1(ds, n, Wd.n1(p), Sp.T.u32(U32.from_nat(p)), P.nat(p), from_nat(ds, n, i, p)),
           inc(ds, k, G.i1(ds, k, Pm.Prim.u32_inc{}, Pm.Prim.word_inc{}, gi, {==}), U32.from_nat(p))), {==})
 
 # Two numbers
@@ -142,9 +143,10 @@ def shln(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.
     case G.I1.mk{+j, +hb, _} 0n:
       E.cl(ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(0n)}], Sp.T.u32(a), G.tm(Pm.Prim.u32_shln{}, [n, j]), u(a), hb, {==}, P.u32(a), {==})
     case G.I1.mk{+j, +hb, +g} 1n++p:
+      +t1 = Sp.T.u32(U32.shl(U32.shln(a, p)))
       +r = E.f2(n, u(a), Wd.n1(p), Sp.T.u32(U32.shln(a, p)))
-      E.cl(ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(1n+p)}], Sp.T.u32(U32.shl(U32.shln(a, p))), G.tm(Pm.Prim.u32_shln{}, [n, j]), E.f1(j, r, Sp.T.u32(U32.shl(U32.shln(a, p)))), hb, {==},
-        E.ok1(ds, j, r, Sp.T.u32(U32.shl(U32.shln(a, p))), E.ok2(ds, n, u(a), Wd.n1(p), Sp.T.u32(U32.shln(a, p)), P.u32(a), P.nat(p), shln(ds, n, i, a, p)),
+      E.cl(ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(1n+p)}], t1, G.tm(Pm.Prim.u32_shln{}, [n, j]), E.f1(j, r, t1), hb, {==},
+        E.ok1(ds, j, r, t1, E.ok2(ds, n, u(a), Wd.n1(p), Sp.T.u32(U32.shln(a, p)), P.u32(a), P.nat(p), shln(ds, n, i, a, p)),
           shl(ds, j, G.i1(ds, j, Pm.Prim.u32_shl{}, Pm.Prim.word_shl{}, g, {==}), U32.shln(a, p))), {==})
 
 def shrn(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.u32_shrn{}, Pm.Prim.u32_shr{}>, +a: U32, m: Nat) -> E.Cl<ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(m)}], Sp.T.u32(U32.shrn(a, m))>:
@@ -152,9 +154,10 @@ def shrn(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.
     case G.I1.mk{+j, +hb, _} 0n:
       E.cl(ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(0n)}], Sp.T.u32(a), G.tm(Pm.Prim.u32_shrn{}, [n, j]), u(a), hb, {==}, P.u32(a), {==})
     case G.I1.mk{+j, +hb, +g} 1n++p:
+      +t1 = Sp.T.u32(U32.shr(U32.shrn(a, p)))
       +r = E.f2(n, u(a), Wd.n1(p), Sp.T.u32(U32.shrn(a, p)))
-      E.cl(ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(1n+p)}], Sp.T.u32(U32.shr(U32.shrn(a, p))), G.tm(Pm.Prim.u32_shrn{}, [n, j]), E.f1(j, r, Sp.T.u32(U32.shr(U32.shrn(a, p)))), hb, {==},
-        E.ok1(ds, j, r, Sp.T.u32(U32.shr(U32.shrn(a, p))), E.ok2(ds, n, u(a), Wd.n1(p), Sp.T.u32(U32.shrn(a, p)), P.u32(a), P.nat(p), shrn(ds, n, i, a, p)),
+      E.cl(ds, n, [W.A.l{Sp.T.u32(a)}, W.A.l{Sp.T.nat(1n+p)}], t1, G.tm(Pm.Prim.u32_shrn{}, [n, j]), E.f1(j, r, t1), hb, {==},
+        E.ok1(ds, j, r, t1, E.ok2(ds, n, u(a), Wd.n1(p), Sp.T.u32(U32.shrn(a, p)), P.u32(a), P.nat(p), shrn(ds, n, i, a, p)),
           shr(ds, j, G.i1(ds, j, Pm.Prim.u32_shr{}, Pm.Prim.word_shr{}, g, {==}), U32.shrn(a, p))), {==})
 
 # Comparisons
@@ -163,55 +166,61 @@ def shrn(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I1<ds, n, Pm.Prim.
 def is_eq(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_is_eq{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}>, +a: U32, +b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.bool(U32.is_eq(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(U32.is_eq(a, b))
       +c = E.f2(k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)))
-      E.cl(ds, n, u2(a, b), Sp.T.bool(U32.is_eq(a, b)), G.tm(Pm.Prim.u32_is_eq{}, [n, j, k]), E.f1(j, c, Sp.T.bool(U32.is_eq(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(U32.is_eq(a, b)),
+      E.cl(ds, n, u2(a, b), t1, G.tm(Pm.Prim.u32_is_eq{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)), P.u32(a), P.u32(b), cmp(ds, k, G.i1(ds, k, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}, gn, {==}), a, b)),
           B.is_eq(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_eq{}, gc, {==}), U32.cmp(a, b))), {==})
 
 def is_lt(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_is_lt{}, Pm.Prim.cmp_is_lt{}, Pm.Prim.u32_cmp{}>, +a: U32, +b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.bool(U32.is_lt(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(U32.is_lt(a, b))
       +c = E.f2(k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)))
-      E.cl(ds, n, u2(a, b), Sp.T.bool(U32.is_lt(a, b)), G.tm(Pm.Prim.u32_is_lt{}, [n, j, k]), E.f1(j, c, Sp.T.bool(U32.is_lt(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(U32.is_lt(a, b)),
+      E.cl(ds, n, u2(a, b), t1, G.tm(Pm.Prim.u32_is_lt{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)), P.u32(a), P.u32(b), cmp(ds, k, G.i1(ds, k, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}, gn, {==}), a, b)),
           B.is_lt(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_lt{}, gc, {==}), U32.cmp(a, b))), {==})
 
 def is_le(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_is_le{}, Pm.Prim.cmp_is_le{}, Pm.Prim.u32_cmp{}>, +a: U32, +b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.bool(U32.is_le(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(U32.is_le(a, b))
       +c = E.f2(k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)))
-      E.cl(ds, n, u2(a, b), Sp.T.bool(U32.is_le(a, b)), G.tm(Pm.Prim.u32_is_le{}, [n, j, k]), E.f1(j, c, Sp.T.bool(U32.is_le(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(U32.is_le(a, b)),
+      E.cl(ds, n, u2(a, b), t1, G.tm(Pm.Prim.u32_is_le{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)), P.u32(a), P.u32(b), cmp(ds, k, G.i1(ds, k, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}, gn, {==}), a, b)),
           B.is_le(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_le{}, gc, {==}), U32.cmp(a, b))), {==})
 
 def is_gt(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_is_gt{}, Pm.Prim.cmp_is_gt{}, Pm.Prim.u32_cmp{}>, +a: U32, +b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.bool(U32.is_gt(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(U32.is_gt(a, b))
       +c = E.f2(k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)))
-      E.cl(ds, n, u2(a, b), Sp.T.bool(U32.is_gt(a, b)), G.tm(Pm.Prim.u32_is_gt{}, [n, j, k]), E.f1(j, c, Sp.T.bool(U32.is_gt(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(U32.is_gt(a, b)),
+      E.cl(ds, n, u2(a, b), t1, G.tm(Pm.Prim.u32_is_gt{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)), P.u32(a), P.u32(b), cmp(ds, k, G.i1(ds, k, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}, gn, {==}), a, b)),
           B.is_gt(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_gt{}, gc, {==}), U32.cmp(a, b))), {==})
 
 def is_ge(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_is_ge{}, Pm.Prim.cmp_is_ge{}, Pm.Prim.u32_cmp{}>, +a: U32, +b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.bool(U32.is_ge(a, b))>:
   match i:
     case G.I2.mk{+j, +k, hb, gc, gn}:
+      +t1 = Sp.T.bool(U32.is_ge(a, b))
       +c = E.f2(k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)))
-      E.cl(ds, n, u2(a, b), Sp.T.bool(U32.is_ge(a, b)), G.tm(Pm.Prim.u32_is_ge{}, [n, j, k]), E.f1(j, c, Sp.T.bool(U32.is_ge(a, b))), hb, {==},
-        E.ok1(ds, j, c, Sp.T.bool(U32.is_ge(a, b)),
+      E.cl(ds, n, u2(a, b), t1, G.tm(Pm.Prim.u32_is_ge{}, [n, j, k]), E.f1(j, c, t1), hb, {==},
+        E.ok1(ds, j, c, t1,
           E.ok2(ds, k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)), P.u32(a), P.u32(b), cmp(ds, k, G.i1(ds, k, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}, gn, {==}), a, b)),
           B.is_ge(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_ge{}, gc, {==}), U32.cmp(a, b))), {==})
 
 def is_ne(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I3<ds, n, Pm.Prim.u32_is_ne{}, Pm.Prim.bool_not{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}>, +a: U32, +b: U32) -> E.Cl<ds, n, u2(a, b), Sp.T.bool(U32.is_ne(a, b))>:
   match i:
     case G.I3.mk{+l, +j, +k, hb, gb, gc, gn}:
+      +t1 = Sp.T.bool(U32.is_ne(a, b))
       +c = E.f2(k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)))
       +e = E.f1(j, c, Sp.T.bool(Cmp.is_eq(U32.cmp(a, b))))
-      E.cl(ds, n, u2(a, b), Sp.T.bool(U32.is_ne(a, b)), G.tm(Pm.Prim.u32_is_ne{}, [n, l, j, k]), E.f1(l, e, Sp.T.bool(U32.is_ne(a, b))), hb, {==},
-        E.ok1(ds, l, e, Sp.T.bool(U32.is_ne(a, b)),
+      E.cl(ds, n, u2(a, b), t1, G.tm(Pm.Prim.u32_is_ne{}, [n, l, j, k]), E.f1(l, e, t1), hb, {==},
+        E.ok1(ds, l, e, t1,
           E.ok1(ds, j, c, Sp.T.bool(Cmp.is_eq(U32.cmp(a, b))),
             E.ok2(ds, k, u(a), u(b), Sp.T.cmp(U32.cmp(a, b)), P.u32(a), P.u32(b), cmp(ds, k, G.i1(ds, k, Pm.Prim.u32_cmp{}, Pm.Prim.word_cmp{}, gn, {==}), a, b)),
             B.is_eq(ds, j, G.i0(ds, j, Pm.Prim.cmp_is_eq{}, gc, {==}), U32.cmp(a, b))),
@@ -220,9 +229,10 @@ def is_ne(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I3<ds, n, Pm.Prim.
 def is_zero(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, i: G.I2<ds, n, Pm.Prim.u32_is_zero{}, Pm.Prim.u32_is_eq{}, Pm.Prim.u32_lit0{}>, +a: U32) -> E.Cl<ds, n, u1(a), Sp.T.bool(U32.is_zero(a))>:
   match i:
     case G.I2.mk{+j, +k, hb, ge, gz}:
+      +t1 = Sp.T.bool(U32.is_zero(a))
       +z = {E.X.f{k, E.X.nil{}, Sp.T.u32(0)} : E.X}
-      E.cl(ds, n, u1(a), Sp.T.bool(U32.is_zero(a)), G.tm(Pm.Prim.u32_is_zero{}, [n, j, k]), E.f2(j, u(a), z, Sp.T.bool(U32.is_zero(a))), hb, {==},
-        E.ok2(ds, j, u(a), z, Sp.T.bool(U32.is_zero(a)), P.u32(a), (Unit{}, lit0(ds, k, G.i0(ds, k, Pm.Prim.u32_lit0{}, gz, {==}))),
+      E.cl(ds, n, u1(a), t1, G.tm(Pm.Prim.u32_is_zero{}, [n, j, k]), E.f2(j, u(a), z, t1), hb, {==},
+        E.ok2(ds, j, u(a), z, t1, P.u32(a), (Unit{}, lit0(ds, k, G.i0(ds, k, Pm.Prim.u32_lit0{}, gz, {==}))),
           is_eq(ds, j, G.i2(ds, j, Pm.Prim.u32_is_eq{}, Pm.Prim.cmp_is_eq{}, Pm.Prim.u32_cmp{}, ge, {==}), a, 0)), {==})
 
 # The less and the greater one

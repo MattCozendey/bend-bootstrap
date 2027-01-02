@@ -26,7 +26,8 @@ def len_sealed(ds: Defs()) -> {List.length(&2, Bk.Def, ds) == List.length(&2, Bk
     case Nil{}:
       {==}
     case Con{Bk.Def{_, T, _, _}, rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Bk.Def, rest), List.length(&2, Bk.Def, Se.Sealed(rest)), len_sealed(rest))
+      %len_sealed(rest) : {1n+List.length(&2, Bk.Def, rest) == 1n+_ : Nat}
+      {==}
 
 # the def of ds in the other book
 def Def.sealed(d: Bk.Def) -> Bk.Def:
@@ -43,18 +44,16 @@ def Got(m: Maybe<&2, Bk.Def>) -> Maybe<&2, Bk.Def>:
 
 def get_all(ds: Defs(), j: Nat) -> {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Got(List.get(&2, Bk.Def, ds, j)) : Maybe<&2, Bk.Def>}:
   match ds j:
-    case Nil{} 0n:
+    case _ 0n:
       {==}
     case Nil{} 1n+p:
-      {==}
-    case Con{Bk.Def{_, T, _, _}, _} 0n:
       {==}
     case Con{Bk.Def{_, T, _, _}, rest} 1n+p:
       get_all(rest, p)
 
 def get_sealed(+ds: Defs(), +j: Nat, +d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}) -> {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Some{Def.sealed(d)} : Maybe<&2, Bk.Def>}:
-  Equal.trans(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, Se.Sealed(ds), j), Got(List.get(&2, Bk.Def, ds, j)), Some{Def.sealed(d)}, get_all(ds, j),
-    Equal.cong(Maybe<&2, Bk.Def>, Maybe<&2, Bk.Def>, m => Got(m), List.get(&2, Bk.Def, ds, j), Some{d}, h))
+  %h : {List.get(&2, Bk.Def, Se.Sealed(ds), j) == Got(_) : Maybe<&2, Bk.Def>}
+  get_all(ds, j)
 
 # By its name
 # -----------
@@ -83,30 +82,34 @@ def bget_all(ds: Defs(), +k: Mg.Name) -> {Ev.Book.get(Se.Sealed(ds), k) == GotB(
       bget_if(Sd.Name.is_eq(n, k), Bk.Def{n, T, v, False{}}, Ev.Book.get(rest, k), Ev.Book.get(Se.Sealed(rest), k), bget_all(rest, k))
 
 def bget_sealed(+ds: Defs(), +k: Mg.Name, +d: Bk.Def, h: {Ev.Book.get(ds, k) == Some{d} : Maybe<Bk.Def>}) -> {Ev.Book.get(Se.Sealed(ds), k) == Some{Def.sealed(d)} : Maybe<Bk.Def>}:
-  Equal.trans(Maybe<Bk.Def>, Ev.Book.get(Se.Sealed(ds), k), GotB(Ev.Book.get(ds, k)), Some{Def.sealed(d)}, bget_all(ds, k),
-    Equal.cong(Maybe<Bk.Def>, Maybe<Bk.Def>, m => GotB(m), Ev.Book.get(ds, k), Some{d}, h))
+  %h : {Ev.Book.get(Se.Sealed(ds), k) == GotB(_) : Maybe<Bk.Def>}
+  bget_all(ds, k)
 
 def index_sealed(ds: Defs(), +k: Mg.Name) -> {Lv.Book.index(ds, k) == Lv.Book.index(Se.Sealed(ds), k) : Maybe<&2, Nat>}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, T, _, True{}}, +rest}:
-      Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, m => Lv.Book.index.if(Sd.Name.is_eq(n, k), m), Lv.Book.index(rest, k), Lv.Book.index(Se.Sealed(rest), k), index_sealed(rest, k))
+      %index_sealed(rest, k) : {Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k)) == Lv.Book.index.if(Sd.Name.is_eq(n, k), _) : Maybe<&2, Nat>}
+      {==}
     case Con{Bk.Def{+n, T, _, False{}}, +rest}:
-      Equal.cong(Maybe<&2, Nat>, Maybe<&2, Nat>, m => Lv.Book.index.if(Sd.Name.is_eq(n, k), m), Lv.Book.index(rest, k), Lv.Book.index(Se.Sealed(rest), k), index_sealed(rest, k))
+      %index_sealed(rest, k) : {Lv.Book.index.if(Sd.Name.is_eq(n, k), Lv.Book.index(rest, k)) == Lv.Book.index.if(Sd.Name.is_eq(n, k), _) : Maybe<&2, Nat>}
+      {==}
 
-def solid_sealed(ds: Defs(), +h: {Fr.Book.solid(ds) == True{} : Bool}) -> {Fr.Book.solid(Se.Sealed(ds)) == True{} : Bool}:
+def solid_sealed(ds: Defs(), +h: K.Yes(Fr.Book.solid(ds))) -> K.Yes(Fr.Book.solid(Se.Sealed(ds))):
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, True{}}, +rest}:
-      +h1 = K.and.l(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h)
-      K.and.i(Mg.Name.below(k, 0n), Bool.and(Mg.Name.below(k, 0n), Fr.Book.solid(Se.Sealed(rest))), h1, K.and.i(Mg.Name.below(k, 0n), Fr.Book.solid(Se.Sealed(rest)), h1,
-        solid_sealed(rest, K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), K.and.r(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h)))))
+      +t1 = Mg.Name.below(k, 0n)
+      +h1 = K.and.l(t1, Fr.and.solid(v, rest), h)
+      K.and.i(t1, Bool.and(t1, Fr.Book.solid(Se.Sealed(rest))), h1, K.and.i(t1, Fr.Book.solid(Se.Sealed(rest)), h1,
+        solid_sealed(rest, K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), K.and.r(t1, Fr.and.solid(v, rest), h)))))
     case Con{Bk.Def{+k, +T, +v, False{}}, +rest}:
-      +h2 = K.and.r(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h)
-      K.and.i(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(Se.Sealed(rest))), K.and.l(Mg.Name.below(k, 0n), Bool.and(Mg.Term.below(v, 0n), Fr.Book.solid(rest)), h),
-        K.and.i(Mg.Term.below(v, 0n), Fr.Book.solid(Se.Sealed(rest)), K.and.l(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2), solid_sealed(rest, K.and.r(Mg.Term.below(v, 0n), Fr.Book.solid(rest), h2))))
+      +t2 = Mg.Term.below(v, 0n)
+      +h2 = K.and.r(Mg.Name.below(k, 0n), Fr.and.solid(v, rest), h)
+      K.and.i(Mg.Name.below(k, 0n), Bool.and(t2, Fr.Book.solid(Se.Sealed(rest))), K.and.l(Mg.Name.below(k, 0n), Fr.and.solid(v, rest), h),
+        K.and.i(t2, Fr.Book.solid(Se.Sealed(rest)), K.and.l(t2, Fr.Book.solid(rest), h2), solid_sealed(rest, K.and.r(t2, Fr.Book.solid(rest), h2))))
 
 # Each book with other bodies for the opaque defs is that of the heads with some bodies in their places
 def heads(ds: Defs(), es: Defs(), h: La.Defs.Resealed(ds, es)) -> Hd.Heads(Se.Sealed(ds), es):

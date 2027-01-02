@@ -1,58 +1,30 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Theory/proofs/typed_data.bend as TD
-import ../../../Theory/proofs/meta_fits.bend as MF
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
-import ./array.bend as Ar
 import ./places.bend as P
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store_bits.bend as B
-import ./store_keep.bend as Kp
-import ./store_rows.bend as R
 import ./store_chain.bend as Ch
 
-import ./store_fill.bend as Fi
-
-import ./store_grow.bend as Gr
-
-import ./store_mk.bend as Mk
-
-import ./store_raw.bend as Rw
 import ../../../Shared/proofs/u32.bend as U321
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/table.bend as Tb
+import ./store_rows.bend as Sto
+import ../../../Shared/proofs/double.bend as Do
+import ../../../Shared/proofs/nat.bend as Na
+import ../../../Shared/proofs/arith.bend as A
+import ../../../Shared/proofs/logic.bend as Lo
 
 # How many indexes a term needs, by its number
 # ============================================
 
 # Numbers
 # -------
-
-def nat_no(-G: Type, -n: Nat, e: {1n+n == 0n : Nat}) -> G:
-  Ar.no(G, Equal.cong(Nat, Bool, z => Nat.is_eq(z, 0n), 1n+n, 0n, e))
-
-def eq_nat(x: U32, y: U32) -> {U32.is_eq(x, y) == Nat.is_eq(U32.to_nat(x), U32.to_nat(y)) : Bool}:
-  match x y:
-    case U32{+a} U32{+b}:
-      Equal.cong(Cmp, Bool, z => Cmp.is_eq(z), Word.cmp(32n, a, b), Nat.cmp(N.to(32n, a), N.to(32n, b)), Q.cmp.to(32n, a, b))
-
-def lt_nat(x: U32, y: U32) -> {U32.is_lt(x, y) == Nat.is_lt(U32.to_nat(x), U32.to_nat(y)) : Bool}:
-  match x y:
-    case U32{+a} U32{+b}:
-      Equal.cong(Cmp, Bool, z => Cmp.is_lt(z), Word.cmp(32n, a, b), Nat.cmp(N.to(32n, a), N.to(32n, b)), Q.cmp.to(32n, a, b))
-
-# a number of 24 bits has the next one
-def inc_nat(+x: U32, h: {U32.is_lt(x, 4294967295) == True{} : Bool}) -> {U32.to_nat(U32.inc(x)) == 1n+U32.to_nat(x) : Nat}:
-  +q = U32.to_nat(x)
-  +f = Equal.trans(Bool, N.fits(32n, 1n+q), U32.is_lt(U.U(q), 4294967295), True{}, Equal.sym(Bool, U32.is_lt(U.U(q), 4294967295), N.fits(32n, 1n+q), Q.below.top(q, Gr.nat_ok(x))),
-    (%Equal.sym(U32, U.U(q), x, Gr.back(x)) : {U32.is_lt(_, 4294967295) == True{} : Bool}; h))
-  %Gr.back(x) : {U32.to_nat(U32.inc(_)) == 1n+q : Nat}
-  U321.to.from(1n+q, f)
-
 def min_go(b: Bool, x: U32, e: {U32.is_lt(x, 3) == b : Bool}) -> {U32.min(x, 3) == Bool.pick(U32, b, x, 3) : U32}:
   match x:
     case U32{_}:
@@ -64,107 +36,57 @@ def min_go(b: Bool, x: U32, e: {U32.is_lt(x, 3) == b : Bool}) -> {U32.min(x, 3) 
 
 # P holds, unless b
 type Far<-b: Bool, -P: Data> is Data:
-  Far.near{e: {b == True{} : Bool}}
+  Far.near{e: K.Yes(b)}
   Far.yes{p: P}
 
-def far_is(-b: Bool, -P: Data, f: Far<b, P>, h: {b == False{} : Bool}) -> P:
+def far_is(-b: Bool, -P: Data, f: Far<b, P>, h: K.No(b)) -> P:
   match f:
     case Far.near{e}:
-      Ar.no(P, Equal.trans(Bool, False{}, b, True{}, Equal.sym(Bool, b, False{}, h), e))
+      K.ff(P, (%h : {_ == True{} : Bool}; e))
     case Far.yes{p}:
       p
 
 # l: what the number t or its row says. n: how many indexes the term needs
 type Weight<-m: St.M, -t: U32, -n: Nat> is Data:
   Weight{
-    l: U32, el: {S.Ref.loose(t) == U32.min(l, 3) : U32}, nl: {U32.to_nat(l) == n : Nat}, fl: {B.Fits(24n, l) == True{} : Bool},
+    l: U32, el: {S.Ref.loose(t) == U32.min(l, 3) : U32}, nl: {U32.to_nat(l) == n : Nat}, fl: K.Yes(B.Fits(24n, l)),
     far: Far<U32.is_lt(l, 3), {S.Loose.go(Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n), St.st(m), t) == (St.st(m), l) : S.St & U32}>}
 
 type Loosed<-m: St.M, -r: S.St & U32, -n: Nat> is Data:
-  Loosed{l: U32, e: {r == (St.st(m), l) : S.St & U32}, nl: {U32.to_nat(l) == n : Nat}, fl: {B.Fits(24n, l) == True{} : Bool}}
+  Loosed{l: U32, e: {r == (St.st(m), l) : S.St & U32}, nl: {U32.to_nat(l) == n : Nat}, fl: K.Yes(B.Fits(24n, l))}
 
 def loosed(+m: St.M, +t: U32, -n: Nat, w: Weight<m, t, n>) -> Loosed<m, S.Loose.of(St.st(m), t), n>:
   match w:
     case Weight{+l, +el, +nl, +fl, far}:
-      By.bool.of(U32.is_lt(l, 3), b => Loosed<m, S.Loose.of(St.st(m), t), n>, +eb => (+e2 = Equal.trans(U32, S.Ref.loose(t), U32.min(l, 3), l, el, min_go(True{}, l, eb)); Loosed{l, (%Equal.sym(U32, S.Ref.loose(t), l, e2) : {S.Loose.go(Bool.pick(Nat, U32.is_lt(_, 3), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), l) : S.St & U32}; %Equal.sym(Bool, U32.is_lt(l, 3), True{}, eb) : {S.Loose.go(Bool.pick(Nat, _, 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), l) : S.St & U32}; %Equal.sym(U32, S.Ref.loose(t), l, e2) : {(St.st(m), _) == (St.st(m), l) : S.St & U32}; {==}), nl, fl}), +eb => Loosed{l, (%Equal.sym(U32, S.Ref.loose(t), 3, Equal.trans(U32, S.Ref.loose(t), U32.min(l, 3), 3, el, min_go(False{}, l, eb))) : {S.Loose.go(Bool.pick(Nat, U32.is_lt(_, 3), 0n, Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)), St.st(m), t) == (St.st(m), l) : S.St & U32}; far_is(U32.is_lt(l, 3), {S.Loose.go(Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n), St.st(m), t) == (St.st(m), l) : S.St & U32}, far, eb)), nl, fl})
+      -t2 = S.Ref.loose(t)
+      -t1 = Bool.pick(Nat, S.Ref.is(t, S.K.VAR()), 1n, 2n)
+      By.bool.of(U32.is_lt(l, 3), b => Loosed<m, S.Loose.of(St.st(m), t), n>, +eb => (+e2 = Equal.trans(U32, t2, U32.min(l, 3), l, el, min_go(True{}, l, eb)); Loosed{l, (%Equal.sym(U32, t2, l, e2) : {S.Loose.go(Bool.pick(Nat, U32.is_lt(_, 3), 0n, t1), St.st(m), t) == (St.st(m), l) : S.St & U32}; %Equal.sym(Bool, U32.is_lt(l, 3), True{}, eb) : {S.Loose.go(Bool.pick(Nat, _, 0n, t1), St.st(m), t) == (St.st(m), l) : S.St & U32}; %Equal.sym(U32, t2, l, e2) : {(St.st(m), _) == (St.st(m), l) : S.St & U32}; {==}), nl, fl}), +eb => Loosed{l, (%Equal.sym(U32, t2, 3, (%min_go(False{}, l, eb) : {t2 == _ : U32}; el)) : {S.Loose.go(Bool.pick(Nat, U32.is_lt(_, 3), 0n, t1), St.st(m), t) == (St.st(m), l) : S.St & U32}; far_is(U32.is_lt(l, 3), {S.Loose.go(t1, St.st(m), t) == (St.st(m), l) : S.St & U32}, far, eb)), nl, fl})
 
-def closed_zero(+t: U32, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {S.Ref.loose(t) == 0 : U32}:
-  U.zero.eq(S.Ref.loose(t), Equal.trans(Bool, U32.is_zero(S.Ref.loose(t)), S.Ref.is_closed(t), True{}, Equal.sym(Bool, S.Ref.is_closed(t), U32.is_zero(S.Ref.loose(t)), B.closed_loose(t)), h))
+def closed_zero(+t: U32, h: K.Yes(S.Ref.is_closed(t))) -> {S.Ref.loose(t) == 0 : U32}:
+  Q.eq.of(S.Ref.loose(t), 0, (%B.closed_loose(t) : {_ == True{} : Bool}; h))
 
 # no index bits: no index
-def weight_zero(-m: St.M, +t: U32, -n: Nat, w: Weight<m, t, n>, h: {S.Ref.is_closed(t) == True{} : Bool}) -> {n == 0n : Nat}:
+def weight_zero(-m: St.M, +t: U32, -n: Nat, w: Weight<m, t, n>, h: K.Yes(S.Ref.is_closed(t))) -> {n == 0n : Nat}:
   match w:
     case Weight{+l, el, nl, _, _}:
-      Equal.trans(Nat, n, U32.to_nat(l), 0n, Equal.sym(Nat, U32.to_nat(l), n, nl),
-        Equal.cong(U32, Nat, z => U32.to_nat(z), l, 0,
-          By.bool(U32.is_lt(l, 3), b => @h2: {Bool.pick(U32, b, l, 3) == 0 : U32} -> {l == 0 : U32}, h2 => h2, h2 => Ar.no({l == 0 : U32}, Equal.cong(U32, Bool, z2 => U32.is_zero(z2), 3, 0, h2)))(Equal.trans(U32, Bool.pick(U32, U32.is_lt(l, 3), l, 3), U32.min(l, 3), 0, Equal.sym(U32, U32.min(l, 3), Bool.pick(U32, U32.is_lt(l, 3), l, 3), min_go(U32.is_lt(l, 3), l, {==})), Equal.trans(U32, U32.min(l, 3), S.Ref.loose(t), 0, Equal.sym(U32, S.Ref.loose(t), U32.min(l, 3), el), closed_zero(t, h))))))
+      %nl : {_ == 0n : Nat}
+      %By.bool(U32.is_lt(l, 3), b => @h2: {Bool.pick(U32, b, l, 3) == 0 : U32} -> {l == 0 : U32}, h2 => h2, h2 => K.ff({l == 0 : U32}, Equal.cong(U32, Bool, z2 => U32.is_zero(z2), 3, 0, h2)))(Equal.trans(U32, Bool.pick(U32, U32.is_lt(l, 3), l, 3), U32.min(l, 3), 0, Equal.sym(U32, U32.min(l, 3), Bool.pick(U32, U32.is_lt(l, 3), l, 3), min_go(U32.is_lt(l, 3), l, {==})), (%el : {_ == 0 : U32}; closed_zero(t, h)))) : {U32.to_nat(l) == U32.to_nat(_) : Nat}
+      {==}
 
-def tight(-m: St.M, +t: U32, h: {S.Ref.is_closed(t) == True{} : Bool}) -> Weight<m, t, 0n>:
+def tight(-m: St.M, +t: U32, h: K.Yes(S.Ref.is_closed(t))) -> Weight<m, t, 0n>:
   Weight{0, closed_zero(t, h), {==}, {==}, Far.near{{==}}}
-
-def knd_is(+t: U32, -k: Nat, +j: U32, e: {Mg.Knd(t) == k : Nat}, -b: Bool, h: {Nat.is_eq(k, U32.to_nat(j)) == b : Bool}) -> {S.Ref.is(t, j) == b : Bool}:
-  %h : {S.Ref.is(t, j) == _ : Bool}
-  %e : {S.Ref.is(t, j) == Nat.is_eq(_, U32.to_nat(j)) : Bool}
-  eq_nat(S.Ref.kind(t), j)
 
 def weight_eq(-m: St.M, -t: U32, -T: Bk.Term, -T2: Bk.Term, e: {T == T2 : Bk.Term}, w: Weight<m, t, Mg.Term.loose(T2)>) -> Weight<m, t, Mg.Term.loose(T)>:
   %Equal.sym(Bk.Term, T, T2, e) : Weight<m, t, Mg.Term.loose(_)>
   w
 
-def weight_leaf(k: Nat, -m: St.M, -N: Mg.Names, +t: U32, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 0n : Nat}, +ok: {Mg.Leaf.ok(N, k, t) == True{} : Bool}) -> Weight<m, t, Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t)))>:
-  match k:
-    case 0n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 0n, S.Ref.at(t)))>, 6n, f)
-    case 1n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 1n, S.Ref.at(t)))>, 2n, f)
-    case 2n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 2n, S.Ref.at(t)))>, 2n, f)
-    case 3n:
-      tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))
-    case 4n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 4n, S.Ref.at(t)))>, 1n, f)
-    case 5n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 5n, S.Ref.at(t)))>, 2n, f)
-    case 6n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 6n, S.Ref.at(t)))>, 2n, f)
-    case 7n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 7n, S.Ref.at(t)))>, 4n, f)
-    case 8n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 8n, S.Ref.at(t)))>, 2n, f)
-    case 9n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 9n, S.Ref.at(t)))>, 0n, f)
-    case 10n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 10n, S.Ref.at(t)))>, 0n, f)
-    case 11n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 11n, S.Ref.at(t)))>, 3n, f)
-    case 12n:
-      tight(m, t, Mk.and_r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))
-    case 13n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 13n, S.Ref.at(t)))>, 2n, f)
-    case 14n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 14n, S.Ref.at(t)))>, 1n, f)
-    case 15n:
-      tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t)), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(S.Ref.is_closed(t), Mg.Names.has(N, S.Ref.at(t))), ok)))
-    case 16n:
-      tight(m, t, Mk.and_l(S.Ref.is_closed(t), Mg.Ref.is_new(t), ok))
-    case 17n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 17n, S.Ref.at(t)))>, 2n, f)
-    case 18n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 18n, S.Ref.at(t)))>, 2n, f)
-    case 19n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 19n, S.Ref.at(t)))>, 0n, f)
-    case 20n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 20n, S.Ref.at(t)))>, 5n, f)
-    case 21n:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 21n, S.Ref.at(t)))>, 4n, f)
-    case 22n:
-      tight(m, t, Mk.and_r(Bool.not(Mg.Ref.is_new(t)), S.Ref.is_closed(t), ok))
-    case 23n:
-      +x = S.Ref.at(t)
-      +en = inc_nat(x, Q.lt.trans(x, S.LEVELS(), 4294967295, Mk.and_r(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok)), {==}))
-      Weight{U32.inc(x), Q.eq.of(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3), Mk.and_l(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok))), en, B.fits_nat(24n, U32.inc(x), (%Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), en) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool}; Fi.le_lt(1n+U32.to_nat(x), U32.to_nat(S.LEVELS()), P.Pow(24n), K.lt.le(U32.to_nat(x), U32.to_nat(S.LEVELS()), Q.lt.nat(x, S.LEVELS(), Mk.and_r(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS()), Mk.and_r(Bool.not(Mg.Ref.is_new(t)), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), U32.is_lt(S.Ref.at(t), S.LEVELS())), ok)))), B.nat_fits(24n, S.LEVELS(), {==})))), Far.yes{(%Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), True{}, knd_is(t, 23n, S.K.VAR(), ek, True{}, {==})) : {S.Loose.go(Bool.pick(Nat, _, 1n, 2n), St.st(m), t) == (St.st(m), U32.inc(x)) : S.St & U32}; {==})}}
-    case 24n+j:
-      nat_no(Weight<m, t, Mg.Term.loose(Mg.Leaf(N, 24n+j, S.Ref.at(t)))>, 6n, f)
+def weight_leaf(k: Nat, -m: St.M, -N: Mg.Names, +t: U32, ek: {Mg.Knd(t) == k : Nat}, f: {Mg.Form(k) == 0n : Nat}, +ok: K.Yes(Mg.Leaf.ok(N, k, t))) -> Weight<m, t, Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t)))>:
+  -t7 = S.Ref.is(t, S.K.VAR())
+  -t6 = U32.is_lt(S.Ref.at(t), S.LEVELS())
+  +t5 = Mg.Ref.is_new(t)
+  -t4 = Mg.Names.has(N, S.Ref.at(t))
+  +t3 = S.Ref.is_closed(t)
+  Tb.of(~Mg.Form, 0n, k => @ek: {Mg.Knd(t) == k : Nat} -> @+ok: K.Yes(Mg.Leaf.ok(N, k, t)) -> Weight<m, t, Mg.Term.loose(Mg.Leaf(N, k, S.Ref.at(t)))>, k, f, m => {==}, ((ek => ok => tight(m, t, K.and.l(t3, t4, K.and.r(Bool.not(t5), Bool.and(t3, t4), ok)))), (ek => ok => tight(m, t, K.and.r(Bool.not(t5), t3, ok))), (ek => ok => tight(m, t, K.and.l(t3, t4, K.and.r(Bool.not(t5), Bool.and(t3, t4), ok)))), (ek => ok => tight(m, t, K.and.l(t3, t5, ok))), (ek => ok => tight(m, t, K.and.r(Bool.not(t5), t3, ok))), (ek => +ok => (+t1 = K.and.r(Bool.not(t5), Bool.and(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), t6), ok); +t2 = K.and.r(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), t6, t1); (+x = S.Ref.at(t); +en = Na.inc.to(x, 4294967295, Q.lt.trans(x, S.LEVELS(), 4294967295, t2, {==})); Weight{U32.inc(x), Q.eq.of(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3), K.and.l(U32.is_eq(S.Ref.loose(t), U32.min(U32.inc(S.Ref.at(t)), 3)), t6, t1)), en, B.fits_nat(24n, U32.inc(x), (%Equal.sym(Nat, U32.to_nat(U32.inc(x)), 1n+U32.to_nat(x), en) : K.Yes(Nat.is_lt(_, P.Pow(24n))); K.le_lt(1n+U32.to_nat(x), U32.to_nat(S.LEVELS()), P.Pow(24n), K.lt.le(U32.to_nat(x), U32.to_nat(S.LEVELS()), Q.lt.nat(x, S.LEVELS(), t2)), B.nat_fits(24n, S.LEVELS(), {==})))), Far.yes{(%Equal.sym(Bool, t7, True{}, (%{{==} : {Nat.is_eq(23n, U32.to_nat(S.K.VAR())) == True{} : Bool}} : {t7 == _ : Bool}; %ek : {t7 == Nat.is_eq(_, U32.to_nat(S.K.VAR())) : Bool}; Na.eq.to(S.Ref.kind(t), S.K.VAR()))) : {S.Loose.go(Bool.pick(Nat, _, 1n, 2n), St.st(m), t) == (St.st(m), U32.inc(x)) : S.St & U32}; {==})}}))), Unit{}))(ek)(ok)
 
 def weight_row(
   -c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, +j: Nat, f: {Mg.Form(Mg.Knd(t)) == 1n+j : Nat}, +mm: U32, +a: U32, +b: U32, +cc: U32, -T: Bk.Term, +r: Mg.Rowed<w, t, mm, a, b, cc, T>
@@ -172,8 +94,8 @@ def weight_row(
   match r:
     case Mg.Rowed{+in, +km, +lm, +cl, +nf}:
       Weight{S.Mask.loose(mm), lm, cl, B.mloose_fits(mm),
-        Far.yes{(%Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), False{}, By.bool.of(S.Ref.is(t, S.K.VAR()), b2 => {b2 == False{} : Bool}, h => nat_no({True{} == False{} : Bool}, j, Equal.sym(Nat, 0n, 1n+j, (%Q.eq.of(S.Ref.kind(t), S.K.VAR(), h) : {Mg.Form(U32.to_nat(_)) == 1n+j : Nat}; f))), h => {==})) : {S.Loose.go(Bool.pick(Nat, _, 1n, 2n), St.st(m), t) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
-              %Equal.sym(S.View, S.Row.view(St.st(m), t), S.View{St.st(m), mm, a, b, cc}, St.view_is(c, w, m, ok, t, mm, a, b, cc, T, r)) : {S.Loose.row(_) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
+        Far.yes{(%Equal.sym(Bool, S.Ref.is(t, S.K.VAR()), False{}, By.bool.of(S.Ref.is(t, S.K.VAR()), b2 => K.No(b2), h => K.succ.zero(K.No(True{}), j, Equal.sym(Nat, 0n, 1n+j, (%Q.eq.of(S.Ref.kind(t), S.K.VAR(), h) : {Mg.Form(U32.to_nat(_)) == 1n+j : Nat}; f))), h => {==})) : {S.Loose.go(Bool.pick(Nat, _, 1n, 2n), St.st(m), t) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
+              %Equal.sym(S.View, S.Row.view(St.st(m), t), St.View.st(m, mm, a, b, cc), St.view_is(c, w, m, ok, t, mm, a, b, cc, T, r)) : {S.Loose.row(_) == (St.st(m), S.Mask.loose(mm)) : S.St & U32};
               {==})}}
 
 def weigh(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -T: Bk.Term, p: St.Is(c, w, t, T)) -> Weight<m, t, Mg.Term.loose(T)>:
@@ -196,106 +118,73 @@ def weigh(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -T: B
 # Of two parts
 # ------------
 
-def and_or_bit(a: Bool, b: Bool, c: Bool) -> {Bool.and(Bool.or(a, b), c) == Bool.or(Bool.and(a, c), Bool.and(b, c)) : Bool}:
-  match a b c:
-    case True{} _ True{}:
-      {==}
-    case True{} True{} False{}:
-      {==}
-    case True{} False{} False{}:
-      {==}
-    case False{} _ _:
-      {==}
-
-def and_or_w(w: Nat, x: Word(w), y: Word(w), z: Word(w)) -> {Word.and(w, Word.or(w, x, y), z) == Word.or(w, Word.and(w, x, z), Word.and(w, y, z)) : Word(w)}:
-  match w x y z:
-    case 0n WNil{} WNil{} WNil{}:
-      {==}
-    case 1n++p WCon{+a, +t} WCon{+b, +u} WCon{+c, +v}:
-      %Equal.sym(Bool, Bool.and(Bool.or(a, b), c), Bool.or(Bool.and(a, c), Bool.and(b, c)), and_or_bit(a, b, c)) : {WCon{_, Word.and(p, Word.or(p, t, u), v)} == WCon{Bool.or(Bool.and(a, c), Bool.and(b, c)), Word.or(p, Word.and(p, t, v), Word.and(p, u, v))} : Word(1n+p)}
-      Equal.cong(Word(p), Word(1n+p), q => WCon{Bool.or(Bool.and(a, c), Bool.and(b, c)), q}, Word.and(p, Word.or(p, t, u), v), Word.or(p, Word.and(p, t, v), Word.and(p, u, v)), and_or_w(p, t, u, v))
-
-def and_or(x: U32, y: U32, z: U32) -> {U32.and(U32.or(x, y), z) == U32.or(U32.and(x, z), U32.and(y, z)) : U32}:
-  match x y z:
-    case U32{+a} U32{+b} U32{+c}:
-      Equal.cong(Word(32n), U32, q => U32{q}, Word.and(32n, Word.or(32n, a, b), c), Word.or(32n, Word.and(32n, a, c), Word.and(32n, b, c)), and_or_w(32n, a, b, c))
-
-def fits_zero(+x: U32, h: {B.Fits(0n, x) == True{} : Bool}) -> {U32.is_zero(x) == True{} : Bool}:
-  %Equal.sym(Bool, U32.is_zero(x), Nat.is_eq(U32.to_nat(x), 0n), eq_nat(x, 0)) : {_ == True{} : Bool}
-  %Equal.sym(Nat, U32.to_nat(x), 0n, K.lt.one(U32.to_nat(x), B.nat_fits(0n, x, h))) : {Nat.is_eq(_, 0n) == True{} : Bool}
+def fits_zero(+x: U32, h: K.Yes(B.Fits(0n, x))) -> K.Yes(U32.is_zero(x)):
+  %Equal.sym(Bool, U32.is_zero(x), Nat.is_eq(U32.to_nat(x), 0n), Na.eq.to(x, 0)) : K.Yes(_)
+  %Equal.sym(Nat, U32.to_nat(x), 0n, K.lt.one(U32.to_nat(x), B.nat_fits(0n, x, h))) : K.Yes(Nat.is_eq(_, 0n))
   {==}
 
-def gt_le(a: Nat, b: Nat, h: {Nat.is_gt(a, b) == True{} : Bool}) -> {Nat.is_le(b, a) == True{} : Bool}:
+def gt_le(a: Nat, b: Nat, h: K.Yes(Nat.is_gt(a, b))) -> K.Yes(Nat.is_le(b, a)):
   match a b:
     case 0n 0n:
-      Ar.no({Nat.is_le(0n, 0n) == True{} : Bool}, h)
+      K.ff(K.Yes(Nat.is_le(0n, 0n)), h)
     case 0n 1n++b:
-      Ar.no({Nat.is_le(1n+b, 0n) == True{} : Bool}, h)
+      K.ff(K.Yes(Nat.is_le(1n+b, 0n)), h)
     case 1n++a 0n:
       {==}
     case 1n+a 1n+b:
       gt_le(a, b, h)
 
-def gt_sub(a: Nat, b: Nat, h: {Nat.is_gt(a, b) == False{} : Bool}) -> {Nat.sub(a, b) == 0n : Nat}:
+def gt_sub(a: Nat, b: Nat, h: K.No(Nat.is_gt(a, b))) -> {Nat.sub(a, b) == 0n : Nat}:
   match a b:
     case 0n _:
       {==}
     case 1n++a 0n:
-      Ar.no({Nat.sub(1n+a, 0n) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, h))
+      K.ff({Nat.sub(1n+a, 0n) == 0n : Nat}, Equal.sym(Bool, True{}, False{}, h))
     case 1n+a 1n+b:
       gt_sub(a, b, h)
 
-def sub_le(a: Nat, b: Nat) -> {Nat.is_le(Nat.sub(a, b), a) == True{} : Bool}:
-  match a b:
-    case 0n _:
-      {==}
-    case 1n++a 0n:
-      K.le.refl(a)
-    case 1n++a 1n++b:
-      K.le.succ(Nat.sub(a, b), a, sub_le(a, b))
+def less(+x: U32, +d: Nat, +fd: K.Yes(N.fits(32n, d))) -> {U32.to_nat(S.U32.less(x, U.U(d))) == Nat.sub(U32.to_nat(x), d) : Nat}:
+  -t1 = Nat.sub(U32.to_nat(x), d)
+  %Equal.sym(Bool, U32.is_gt(x, U.U(d)), Nat.is_gt(U32.to_nat(x), d), (%U321.to.from(d, fd) : {U32.is_gt(x, U.U(d)) == Nat.is_gt(U32.to_nat(x), _) : Bool}; {\{U32: +a => \{U32: +b2 => (%Q.cmp.to(32n, a, b2) : {Cmp.is_gt(Word.cmp(32n, a, b2)) == Cmp.is_gt(_) : Bool}; {==}); \{}}; \{}} : @x2: U32 -> @y2: U32 -> {U32.is_gt(x2, y2) == Nat.is_gt(U32.to_nat(x2), U32.to_nat(y2)) : Bool}}(x, U.U(d)))) : {U32.to_nat(Bool.pick(U32, _, U32.sub(x, U.U(d)), 0)) == t1 : Nat}
+  By.bool.of(Nat.is_gt(U32.to_nat(x), d), b => {U32.to_nat(Bool.pick(U32, b, U32.sub(x, U.U(d)), 0)) == t1 : Nat}, h => (+n = U32.to_nat(x); %U321.back(x) : {U32.to_nat(U32.sub(_, U.U(d))) == Nat.sub(n, d) : Nat}; %Equal.sym(U32, U32.sub(U.U(n), U.U(d)), U.U(Nat.sub(n, d)), U.sub(n, d, gt_le(n, d, h))) : {U32.to_nat(_) == Nat.sub(n, d) : Nat}; U321.to.from(Nat.sub(n, d), N.fits.le(32n, Nat.sub(n, d), n, A.sub.le(n, d), Do.fits.u32(x)))), h => Equal.sym(Nat, t1, 0n, gt_sub(U32.to_nat(x), d, h)))
 
-def less(+x: U32, +d: Nat, +fd: {N.fits(32n, d) == True{} : Bool}) -> {U32.to_nat(S.U32.less(x, U.U(d))) == Nat.sub(U32.to_nat(x), d) : Nat}:
-  %Equal.sym(Bool, U32.is_gt(x, U.U(d)), Nat.is_gt(U32.to_nat(x), d), (%U321.to.from(d, fd) : {U32.is_gt(x, U.U(d)) == Nat.is_gt(U32.to_nat(x), _) : Bool}; {\{U32: +a => \{U32: +b2 => Equal.cong(Cmp, Bool, z => Cmp.is_gt(z), Word.cmp(32n, a, b2), Nat.cmp(N.to(32n, a), N.to(32n, b2)), Q.cmp.to(32n, a, b2)); \{}}; \{}} : @x2: U32 -> @y2: U32 -> {U32.is_gt(x2, y2) == Nat.is_gt(U32.to_nat(x2), U32.to_nat(y2)) : Bool}}(x, U.U(d)))) : {U32.to_nat(Bool.pick(U32, _, U32.sub(x, U.U(d)), 0)) == Nat.sub(U32.to_nat(x), d) : Nat}
-  By.bool.of(Nat.is_gt(U32.to_nat(x), d), b => {U32.to_nat(Bool.pick(U32, b, U32.sub(x, U.U(d)), 0)) == Nat.sub(U32.to_nat(x), d) : Nat}, h => (+n = U32.to_nat(x); %Gr.back(x) : {U32.to_nat(U32.sub(_, U.U(d))) == Nat.sub(n, d) : Nat}; %Equal.sym(U32, U32.sub(U.U(n), U.U(d)), U.U(Nat.sub(n, d)), U.sub(n, d, gt_le(n, d, h))) : {U32.to_nat(_) == Nat.sub(n, d) : Nat}; U321.to.from(Nat.sub(n, d), N.fits.le(32n, Nat.sub(n, d), n, sub_le(n, d), Gr.nat_ok(x)))), h => Equal.sym(Nat, Nat.sub(U32.to_nat(x), d), 0n, gt_sub(U32.to_nat(x), d, h)))
-
-def most_if(b: Bool, a: Nat, c: Nat, h: {Nat.is_lt(a, c) == b : Bool}) -> {Bool.pick(Nat, b, c, a) == Mg.Most(a, c) : Nat}:
+def most_if(b: Bool, a: Nat, c: Nat, h: {Nat.is_lt(a, c) == b : Bool}) -> {Bool.pick(Nat, b, c, a) == Nat.max(a, c) : Nat}:
   match b a c:
     case True{} 0n _:
       {==}
-    case False{} 0n 0n:
+    case False{} _ 0n:
       {==}
     case False{} 0n 1n++c:
-      Ar.no({0n == 1n+c : Nat}, Equal.sym(Bool, True{}, b, h))
+      K.ff({0n == 1n+c : Nat}, Equal.sym(Bool, True{}, b, h))
     case True{} 1n++a 0n:
-      Ar.no({0n == 1n+a : Nat}, h)
-    case False{} 1n+a 0n:
-      {==}
+      K.ff({0n == 1n+a : Nat}, h)
     case True{} 1n++a 1n++c:
-      Equal.cong(Nat, Nat, z => 1n+z, c, Mg.Most(a, c), most_if(b, a, c, h))
+      %most_if(b, a, c, h) : {1n+c == 1n+_ : Nat}
+      {==}
     case False{} 1n++a 1n++c:
-      Equal.cong(Nat, Nat, z => 1n+z, a, Mg.Most(a, c), most_if(b, a, c, h))
-
-def max_pick(x: U32, y: U32) -> {U32.max(x, y) == Bool.pick(U32, U32.is_lt(x, y), y, x) : U32}:
-  match x y:
-    case U32{_} U32{_}:
+      %most_if(b, a, c, h) : {1n+a == 1n+_ : Nat}
       {==}
 
-def max(+x: U32, +y: U32) -> {U32.to_nat(U32.max(x, y)) == Mg.Most(U32.to_nat(x), U32.to_nat(y)) : Nat}:
-  %Equal.sym(U32, U32.max(x, y), Bool.pick(U32, U32.is_lt(x, y), y, x), max_pick(x, y)) : {U32.to_nat(_) == Mg.Most(U32.to_nat(x), U32.to_nat(y)) : Nat}
-  %Equal.sym(Nat, U32.to_nat(Bool.pick(U32, U32.is_lt(x, y), y, x)), Bool.pick(Nat, U32.is_lt(x, y), U32.to_nat(y), U32.to_nat(x)), By.bool(U32.is_lt(x, y), b => {U32.to_nat(Bool.pick(U32, b, y, x)) == Bool.pick(Nat, b, U32.to_nat(y), U32.to_nat(x)) : Nat}, {==}, {==})) : {_ == Mg.Most(U32.to_nat(x), U32.to_nat(y)) : Nat}
-  most_if(U32.is_lt(x, y), U32.to_nat(x), U32.to_nat(y), Equal.sym(Bool, U32.is_lt(x, y), Nat.is_lt(U32.to_nat(x), U32.to_nat(y)), lt_nat(x, y)))
+def max(+x: U32, +y: U32) -> {U32.to_nat(U32.max(x, y)) == Nat.max(U32.to_nat(x), U32.to_nat(y)) : Nat}:
+  %Equal.sym(U32, U32.max(x, y), Bool.pick(U32, U32.is_lt(x, y), y, x), U321.max.is(x, y)) : {U32.to_nat(_) == Nat.max(U32.to_nat(x), U32.to_nat(y)) : Nat}
+  %Equal.sym(Nat, U32.to_nat(Bool.pick(U32, U32.is_lt(x, y), y, x)), Bool.pick(Nat, U32.is_lt(x, y), U32.to_nat(y), U32.to_nat(x)), By.bool(U32.is_lt(x, y), b => {U32.to_nat(Bool.pick(U32, b, y, x)) == Bool.pick(Nat, b, U32.to_nat(y), U32.to_nat(x)) : Nat}, {==}, {==})) : {_ == Nat.max(U32.to_nat(x), U32.to_nat(y)) : Nat}
+  most_if(U32.is_lt(x, y), U32.to_nat(x), U32.to_nat(y), Equal.sym(Bool, U32.is_lt(x, y), Nat.is_lt(U32.to_nat(x), U32.to_nat(y)), Na.lt.to(x, y)))
 
-def max_24(+x: U32, +y: U32, fx: {B.Fits(24n, x) == True{} : Bool}, fy: {B.Fits(24n, y) == True{} : Bool}) -> {B.Fits(24n, U32.max(x, y)) == True{} : Bool}:
-  %Equal.sym(U32, U32.max(x, y), Bool.pick(U32, U32.is_lt(x, y), y, x), max_pick(x, y)) : {B.Fits(24n, _) == True{} : Bool}
-  By.bool(U32.is_lt(x, y), b => {B.Fits(24n, Bool.pick(U32, b, y, x)) == True{} : Bool}, fy, fx)
+def max_24(+x: U32, +y: U32, fx: K.Yes(B.Fits(24n, x)), fy: K.Yes(B.Fits(24n, y))) -> K.Yes(B.Fits(24n, U32.max(x, y))):
+  %Equal.sym(U32, U32.max(x, y), Bool.pick(U32, U32.is_lt(x, y), y, x), U321.max.is(x, y)) : K.Yes(B.Fits(24n, _))
+  By.bool(U32.is_lt(x, y), b => K.Yes(B.Fits(24n, Bool.pick(U32, b, y, x))), fy, fx)
 
-def less_24(+x: U32, +d: Nat, +fd: {N.fits(32n, d) == True{} : Bool}, fx: {B.Fits(24n, x) == True{} : Bool}) -> {B.Fits(24n, S.U32.less(x, U.U(d))) == True{} : Bool}:
+def less_24(+x: U32, +d: Nat, +fd: K.Yes(N.fits(32n, d)), fx: K.Yes(B.Fits(24n, x))) -> K.Yes(B.Fits(24n, S.U32.less(x, U.U(d)))):
   B.fits_nat(24n, S.U32.less(x, U.U(d)),
-    (%Equal.sym(Nat, U32.to_nat(S.U32.less(x, U.U(d))), Nat.sub(U32.to_nat(x), d), less(x, d, fd)) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool};
-     Fi.le_lt(Nat.sub(U32.to_nat(x), d), U32.to_nat(x), P.Pow(24n), sub_le(U32.to_nat(x), d), B.nat_fits(24n, x, fx))))
+    (%Equal.sym(Nat, U32.to_nat(S.U32.less(x, U.U(d))), Nat.sub(U32.to_nat(x), d), less(x, d, fd)) : K.Yes(Nat.is_lt(_, P.Pow(24n)));
+     K.le_lt(Nat.sub(U32.to_nat(x), d), U32.to_nat(x), P.Pow(24n), A.sub.le(U32.to_nat(x), d), B.nat_fits(24n, x, fx))))
 
 # of a, and of b under d binders
 def pair(
-  +m: St.M, +a: U32, +b: U32, +d: Nat, +fd: {N.fits(32n, d) == True{} : Bool}, -x: Nat, -y: Nat, +wa: Weight<m, a, x>, +wb: Weight<m, b, y>
-) -> Loosed<m, S.Loose.pair(St.st(m), a, b, U.U(d)), Mg.Most(x, Nat.sub(y, d))>:
-  By.bool.of(S.Ref.is_closed(U32.or(a, b)), z => Loosed<m, S.Loose.pair.if(z, St.st(m), a, b, U.U(d)), Mg.Most(x, Nat.sub(y, d))>, +ez => (+q = {(+x2 = U32.and(a, 1610612736); +y2 = U32.and(b, 1610612736); +q2 = Ch.or_zero(x2, y2, Ch.zero_fits(U32.or(x2, y2), (%and_or(a, b, 1610612736) : {U32.is_zero(_) == True{} : Bool}; ez))); (fits_zero(x2, K.p2.fst({B.Fits(0n, x2) == True{} : Bool}, {B.Fits(0n, y2) == True{} : Bool}, q2)), fits_zero(y2, K.p2.snd({B.Fits(0n, x2) == True{} : Bool}, {B.Fits(0n, y2) == True{} : Bool}, q2)))) : K.P2({S.Ref.is_closed(a) == True{} : Bool}, {S.Ref.is_closed(b) == True{} : Bool})}; Loosed{0, {==}, (%Equal.sym(Nat, x, 0n, weight_zero(m, a, x, wa, K.p2.fst({S.Ref.is_closed(a) == True{} : Bool}, {S.Ref.is_closed(b) == True{} : Bool}, q))) : {0n == Mg.Most(_, Nat.sub(y, d)) : Nat}; %Equal.sym(Nat, y, 0n, weight_zero(m, b, y, wb, K.p2.snd({S.Ref.is_closed(a) == True{} : Bool}, {S.Ref.is_closed(b) == True{} : Bool}, q))) : {0n == Nat.sub(_, d) : Nat}; Equal.sym(Nat, Nat.sub(0n, d), 0n, By.nat(d, d2 => {Nat.sub(0n, d2) == 0n : Nat}, {==}, _ => {==}))), {==}}), +ez => {\{Loosed: +l => e => +nl => fl => \{Loosed: +l2 => e2 => +nl2 => +fl2 => (%Equal.sym(S.St & U32, S.Loose.of(St.st(m), a), (St.st(m), l), e) : Loosed<m, S.Loose.pair.a(b, U.U(d), _), Mg.Most(x, Nat.sub(y, d))>; %Equal.sym(S.St & U32, S.Loose.of(St.st(m), b), (St.st(m), l2), e2) : Loosed<m, S.Loose.pair.b(l, U.U(d), _), Mg.Most(x, Nat.sub(y, d))>; Loosed{U32.max(l, S.U32.less(l2, U.U(d))), {==}, (%nl : {U32.to_nat(U32.max(l, S.U32.less(l2, U.U(d)))) == Mg.Most(_, Nat.sub(y, d)) : Nat}; %nl2 : {U32.to_nat(U32.max(l, S.U32.less(l2, U.U(d)))) == Mg.Most(U32.to_nat(l), Nat.sub(_, d)) : Nat}; %less(l2, d, fd) : {U32.to_nat(U32.max(l, S.U32.less(l2, U.U(d)))) == Mg.Most(U32.to_nat(l), _) : Nat}; max(l, S.U32.less(l2, U.U(d)))), max_24(l, S.U32.less(l2, U.U(d)), fl, less_24(l2, d, fd, fl2))}); \{}}; \{}} : @la2: Loosed<m, S.Loose.of(St.st(m), a), x> -> @lb2: Loosed<m, S.Loose.of(St.st(m), b), y> -> Loosed<m, S.Loose.pair.a(b, U.U(d), S.Loose.of(St.st(m), a)), Mg.Most(x, Nat.sub(y, d))>}(loosed(m, a, x, wa), loosed(m, b, y, wb)))
+  +m: St.M, +a: U32, +b: U32, +d: Nat, +fd: K.Yes(N.fits(32n, d)), -x: Nat, -y: Nat, +wa: Weight<m, a, x>, +wb: Weight<m, b, y>
+) -> Loosed<m, S.Loose.pair(St.st(m), a, b, U.U(d)), Nat.max(x, Nat.sub(y, d))>:
+  -t6 = S.Loose.of(St.st(m), a)
+  -t5 = K.Yes(S.Ref.is_closed(b))
+  -t4 = K.Yes(S.Ref.is_closed(a))
+  -t2 = Nat.max(x, Nat.sub(y, d))
+  By.bool.of(S.Ref.is_closed(U32.or(a, b)), z => Loosed<m, S.Loose.pair.if(z, St.st(m), a, b, U.U(d)), t2>, +ez => (+q = {(+x2 = U32.and(a, 1610612736); +y2 = U32.and(b, 1610612736); +q2 = Ch.or_zero(x2, y2, Ch.zero_fits(U32.or(x2, y2), (%Lo.u32.and.or(a, b, 1610612736) : K.Yes(U32.is_zero(_)); ez))); (fits_zero(x2, K.p2.fst(K.Yes(B.Fits(0n, x2)), K.Yes(B.Fits(0n, y2)), q2)), fits_zero(y2, K.p2.snd(K.Yes(B.Fits(0n, x2)), K.Yes(B.Fits(0n, y2)), q2)))) : K.P2(t4, t5)}; Loosed{0, {==}, (%Equal.sym(Nat, x, 0n, weight_zero(m, a, x, wa, K.p2.fst(t4, t5, q))) : {0n == Nat.max(_, Nat.sub(y, d)) : Nat}; %Equal.sym(Nat, y, 0n, weight_zero(m, b, y, wb, K.p2.snd(t4, t5, q))) : {0n == Nat.sub(_, d) : Nat}; Equal.sym(Nat, Nat.sub(0n, d), 0n, By.nat(d, d2 => {Nat.sub(0n, d2) == 0n : Nat}, {==}, _ => {==}))), {==}}), ez => {\{Loosed: +l => e => nl => fl => \{Loosed: +l2 => e2 => nl2 => fl2 => (+t1 = S.U32.less(l2, U.U(d)); -t3 = U32.to_nat(U32.max(l, t1)); (%Equal.sym(S.St & U32, t6, (St.st(m), l), e) : Loosed<m, S.Loose.pair.a(b, U.U(d), _), t2>; %Equal.sym(S.St & U32, S.Loose.of(St.st(m), b), (St.st(m), l2), e2) : Loosed<m, S.Loose.pair.b(l, U.U(d), _), t2>; Loosed{U32.max(l, t1), {==}, (%nl : {t3 == Nat.max(_, Nat.sub(y, d)) : Nat}; %nl2 : {t3 == Nat.max(U32.to_nat(l), Nat.sub(_, d)) : Nat}; %less(l2, d, fd) : {t3 == Nat.max(U32.to_nat(l), _) : Nat}; max(l, t1)), max_24(l, t1, fl, less_24(l2, d, fd, fl2))})); \{}}; \{}} : @la2: Loosed<m, t6, x> -> @lb2: Loosed<m, S.Loose.of(St.st(m), b), y> -> Loosed<m, S.Loose.pair.a(b, U.U(d), t6), t2>}(loosed(m, a, x, wa), loosed(m, b, y, wb)))

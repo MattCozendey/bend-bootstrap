@@ -11,7 +11,6 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ../../Code/proofs/whole.bend as W
 import ../../Code/proofs/book.bend as Bo
-import ../../Naive/proofs/kit.bend as Nk
 import ../../../Shared/shared.bend as Sd
 import ../../Names/impl.bend as Nm
 import ../../Facts/impl.bend as Fx
@@ -19,14 +18,11 @@ import ../../Facts/proofs/both.bend as Fb
 import ../../../Shared/proofs/kit.bend as Wk
 import ../impl.bend as Bd
 import ../../../Shared/proofs/split.bend as By
+import ../../Naive/proofs/terms.bend as Te
 
 # what our solver finds of the book ds: Bd.Known.found(Bd.Known.of(n, ds)), for each n
 def Book.found(+ds: List<&2, Bk.Def>) -> Bool:
   Fx.Book.is_found_whole(Bd.Known.work(Bd.Defs.of(ds)), ds)
-
-def found.whole(+ds: List<&2, Bk.Def>, fd: {Book.found(ds) == True{} : Bool}) -> {Fx.Book.is_whole(ds) == True{} : Bool}:
-  +k = Bd.Known.work(Bd.Defs.of(ds))
-  Wk.and.r(Fx.Book.is_found(k, ds), Fx.Book.is_whole(ds), (%Fb.book.found_whole.eq(k, ds) : {_ == True{} : Bool}; fd))
 
 # the code of each of the defs ds, as Build compiles it (Bd.Def.code)
 def Defs.code(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>) -> List<&2, Cd.Def>:
@@ -36,9 +32,17 @@ def Defs.code(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>) -> List<&2,
     case Con{d, rest}:
       Con{Bd.Def.code(fd, sg, d), Defs.code(rest, fd, sg)}
 
+def code.of(+ds: List<&2, Bk.Def>, fd: Bool) -> List<&2, Cd.Def>:
+  Defs.code(ds, fd, Nv.Sigs.of(ds))
+
+
 # the program that Build compiles of the book ds: the program of K (Drive)
 def Book.made(+ds: List<&2, Bk.Def>) -> List<&2, Cd.Def>:
   Defs.code(ds, Book.found(ds), Nv.Sigs.of(ds))
+
+def find.made2(ds: List<&2, Bk.Def>, k: List<&2, Word(8n)>) -> Maybe<&2, Cd.Def>:
+  Cd.Def.find(Book.made(ds), k)
+
 
 # Finding a def
 # -------------
@@ -76,27 +80,25 @@ def name.with(+fd: Bool, +c: Cd.Def) -> {Cd.Def.name(Def.with(fd, c)) == Cd.Def.
         case Cd.Def.run{_, _}:
           {==}
 
-# the def that Build compiles has the name of the naive one
-def name.code(+fd: Bool, +sg: Nm.Trie<Nv.Sig>, +d: Bk.Def) -> {Cd.Def.name(Bd.Def.code(fd, sg, d)) == Cd.Def.name(Nv.Def.code(sg, d)) : List<&2, Word(8n)>}:
-  Equal.trans(List<&2, Word(8n)>, Cd.Def.name(Bd.Def.code(fd, sg, d)), Cd.Def.name(Def.with(fd, Nv.Def.code(sg, d))), Cd.Def.name(Nv.Def.code(sg, d)),
-    Equal.cong(Cd.Def, List<&2, Word(8n)>, z => Cd.Def.name(z), Bd.Def.code(fd, sg, d), Def.with(fd, Nv.Def.code(sg, d)), code.with(fd, sg, d)), name.with(fd, Nv.Def.code(sg, d)))
-
 def find.with(ds: List<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>) ->
   {Cd.Def.find(Defs.code(ds, fd, sg), k) == Maybe.with(fd, Cd.Def.find(Nv.Book.code.go(ds, sg), k)) : Maybe<&2, Cd.Def>}:
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
+      -t2 = Cd.Def.find(Defs.code(rest, fd, sg), k)
       +c = Nv.Def.code(sg, d)
-      %Equal.sym(Cd.Def, Bd.Def.code(fd, sg, d), Def.with(fd, c), code.with(fd, sg, d)) :
-        {Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(_), k), _, u => Cd.Def.find(Defs.code(rest, fd, sg), k)) == Maybe.with(fd, Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(c), k), c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k))) : Maybe<&2, Cd.Def>}
-      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(Def.with(fd, c)), Cd.Def.name(c), name.with(fd, c)) :
-        {Cd.Def.find.if(Sd.Name.is_eq(_, k), Def.with(fd, c), u => Cd.Def.find(Defs.code(rest, fd, sg), k)) == Maybe.with(fd, Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(c), k), c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k))) : Maybe<&2, Cd.Def>}
-      By.bool(Sd.Name.is_eq(Cd.Def.name(c), k), b => {Cd.Def.find.if(b, Def.with(fd, c), u => Cd.Def.find(Defs.code(rest, fd, sg), k)) == Maybe.with(fd, Cd.Def.find.if(b, c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k))) : Maybe<&2, Cd.Def>}, {==}, find.with(rest, fd, sg, k))
+      -t3 = Def.with(fd, c)
+      -t1 = Maybe.with(fd, Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(c), k), c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k)))
+      %Equal.sym(Cd.Def, Bd.Def.code(fd, sg, d), t3, code.with(fd, sg, d)) :
+        {Cd.Def.find.if(Sd.Name.is_eq(Cd.Def.name(_), k), _, u => t2) == t1 : Maybe<&2, Cd.Def>}
+      %Equal.sym(List<&2, Word(8n)>, Cd.Def.name(t3), Cd.Def.name(c), name.with(fd, c)) :
+        {Cd.Def.find.if(Sd.Name.is_eq(_, k), t3, u => t2) == t1 : Maybe<&2, Cd.Def>}
+      By.bool(Sd.Name.is_eq(Cd.Def.name(c), k), b => {Cd.Def.find.if(b, t3, u => t2) == Maybe.with(fd, Cd.Def.find.if(b, c, u => Cd.Def.find(Nv.Book.code.go(rest, sg), k))) : Maybe<&2, Cd.Def>}, {==}, find.with(rest, fd, sg, k))
 
 # the def k of the program of the book ds is that of its naive code, whole when our solver found ds
 def find.made(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>) ->
-  {Cd.Def.find(Book.made(ds), k) == Maybe.with(Book.found(ds), Cd.Def.find(Nv.Book.code(ds), k)) : Maybe<&2, Cd.Def>}:
+  {Cd.Def.find(Book.made(ds), k) == Maybe.with(Book.found(ds), Te.find.code(ds, k)) : Maybe<&2, Cd.Def>}:
   find.with(ds, Book.found(ds), Nv.Sigs.of(ds), k)
 
 def Def.is_fun(c: Cd.Def) -> Bool:
@@ -119,8 +121,7 @@ def with.fun(+fd: Bool, +c: Cd.Def, +j: List<&2, Word(8n)>, +d: Bool, +f: Cd.Cod
           +ed = {Equal.cong(Cd.Def, Bool, z => {\{Cd.Def.fun: _ => x => _ => x; \{Cd.Def.run: _ => _ => False{}; \{}}} : @c2: Cd.Def -> Bool}(z), Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}, Cd.Def.fun{j, d, f}, h) : {d0 == d : Bool}}
           (f0, (%ej : {c == Cd.Def.fun{_, d, f0} : Cd.Def}; (%ed : {c == Cd.Def.fun{j0, _, f0} : Cd.Def}; {==})))
         case Cd.Def.run{+j0, +f0}:
-          Nk.ff(Sigma<&2, &2, Cd.Code, f1 => {c == Cd.Def.fun{j, d, f1} : Cd.Def}>,
-            Equal.cong(Cd.Def, Bool, z => Def.is_fun(z), Cd.Def.run{j0, Cd.Code.whole(f0)}, Cd.Def.fun{j, d, f}, h))
+          Wk.ff(Sigma<&2, &2, Cd.Code, f1 => {c == Cd.Def.fun{j, d, f1} : Cd.Def}>, (%h : {Def.is_fun(Cd.Def.run{j0, Cd.Code.whole(f0)}) == Def.is_fun(_) : Bool}; {==}))
 
 def with.run(+fd: Bool, +c: Cd.Def, +j: List<&2, Word(8n)>, +f: Cd.Code, h: {Def.with(fd, c) == Cd.Def.run{j, f} : Cd.Def}) ->
   Sigma<&2, &2, Cd.Code, f0 => {c == Cd.Def.run{j, f0} : Cd.Def}>:
@@ -133,8 +134,7 @@ def with.run(+fd: Bool, +c: Cd.Def, +j: List<&2, Word(8n)>, +f: Cd.Code, h: {Def
           +ej = {Equal.cong(Cd.Def, List<&2, Word(8n)>, z => Cd.Def.name(z), Cd.Def.run{j0, Cd.Code.whole(f0)}, Cd.Def.run{j, f}, h) : {j0 == j : List<&2, Word(8n)>}}
           (f0, (%ej : {c == Cd.Def.run{_, f0} : Cd.Def}; {==}))
         case Cd.Def.fun{+j0, +d0, +f0}:
-          Nk.ft(Sigma<&2, &2, Cd.Code, f1 => {c == Cd.Def.run{j, f1} : Cd.Def}>,
-            Equal.cong(Cd.Def, Bool, z => Def.is_fun(z), Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}, Cd.Def.run{j, f}, h))
+          Wk.ft(Sigma<&2, &2, Cd.Code, f1 => {c == Cd.Def.run{j, f1} : Cd.Def}>, (%h : {Def.is_fun(Cd.Def.fun{j0, d0, Cd.Code.whole(f0)}) == Def.is_fun(_) : Bool}; {==}))
 
 def Maybe.get(m: Maybe<&2, Cd.Def>, d: Cd.Def) -> Cd.Def:
   match m:
@@ -152,13 +152,12 @@ def Maybe.is(m: Maybe<&2, Cd.Def>) -> Bool:
 
 # what Maybe.with finds comes from a def that the naive code finds
 def with.some(+fd: Bool, m: Maybe<&2, Cd.Def>, +y: Cd.Def, +h: {Maybe.with(fd, m) == Some{y} : Maybe<&2, Cd.Def>}) ->
-  Sigma<&2, &2, Cd.Def, x => Nk.P2({m == Some{x} : Maybe<&2, Cd.Def>}, {Def.with(fd, x) == y : Cd.Def})>:
+  Sigma<&2, &2, Cd.Def, x => Wk.P2({m == Some{x} : Maybe<&2, Cd.Def>}, {Def.with(fd, x) == y : Cd.Def})>:
   match m:
     case Some{+x}:
-      (x, ({==}, Equal.cong(Maybe<&2, Cd.Def>, Cd.Def, z => Maybe.get(z, y), Some{Def.with(fd, x)}, Some{y}, h)))
+      (x, ({==}, (%h : {Maybe.get(Some{Def.with(fd, x)}, y) == Maybe.get(_, y) : Cd.Def}; {==})))
     case None{}:
-      Nk.ff(Sigma<&2, &2, Cd.Def, x => Nk.P2({m == Some{x} : Maybe<&2, Cd.Def>}, {Def.with(fd, x) == y : Cd.Def})>,
-        Equal.cong(Maybe<&2, Cd.Def>, Bool, z => Maybe.is(z), m, Some{y}, h))
+      Wk.ff(Sigma<&2, &2, Cd.Def, x => Wk.P2({m == Some{x} : Maybe<&2, Cd.Def>}, {Def.with(fd, x) == y : Cd.Def})>, (%h : {Maybe.is(m) == Maybe.is(_) : Bool}; {==}))
 
 # the program of a book that our solver did not find is its naive code
 def code.plain(ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>) -> {Defs.code(ds, False{}, sg) == Nv.Book.code.go(ds, sg) : List<&2, Cd.Def>}:

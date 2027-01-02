@@ -32,8 +32,7 @@ def also(fs: F.Fns(), +deep: Nat, +g: G.Reg(), +c: U32, +w: Lk.Pages, +p: Nat, h
 def way.funcs(+ws: List<&2, Bool>, +deep: Nat, +w: Lk.Pages, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}, +dp: Hs.Deep(deep)) -> {Lk.Pages.funcs(Pa.Down(ws, w)) == R.Fs(deep, w, Pa.Place(ws, 0n, 0n)) : F.Fns()}:
   %e : {Lk.Pages.funcs(Pa.Down(ws, w)) == R.Fs(_, w, Pa.Place(ws, 0n, 0n)) : F.Fns()}
   Equal.sym(F.Fns(), R.Fs(Pa.Whole.depth(ws, 0n), w, Pa.Place(ws, 0n, 0n)), Lk.Pages.funcs(Pa.Down(ws, w)),
-    Equal.cong(Lk.Pages, F.Fns(), t => Lk.Pages.funcs(t), R.Leaf(Pa.Whole.depth(ws, 0n), w, Pa.Place(ws, 0n, 0n)), Pa.Down(ws, w),
-      Pa.way.leaf(ws, 0n, w, 0n, (%Equal.sym(Nat, Pa.Whole.depth(ws, 0n), deep, e) : {Nat.is_le(_, 32n) == True{} : Bool}; M.few(deep, dp)), {==})))
+    (%Pa.way.leaf(ws, 0n, w, 0n, (%Equal.sym(Nat, Pa.Whole.depth(ws, 0n), deep, e) : {Nat.is_le(_, 32n) == True{} : Bool}; M.few(deep, dp)), {==}) : {Lk.Pages.funcs(R.Leaf(Pa.Whole.depth(ws, 0n), w, Pa.Place(ws, 0n, 0n))) == Lk.Pages.funcs(_) : F.Fns()}; {==}))
 
 def way.lt(+ws: List<&2, Bool>, +deep: Nat, +e: {Pa.Whole.depth(ws, 0n) == deep : Nat}) -> {Nat.is_lt(Pa.Place(ws, 0n, 0n), R.Two(deep)) == True{} : Bool}:
   %e : {Nat.is_lt(Pa.Place(ws, 0n, 0n), R.Two(_)) == True{} : Bool}
@@ -43,18 +42,27 @@ def tree.same(d: Nat, +ws: List<&2, Bool>, +n: Nat, +a: Nat, +deep: Nat, +g: G.R
   +gw: R.Good(d, n, a, y, deep, Pa.Down(ws, w)), +gv: R.Good(d, n, a, y, deep, Pa.Down(ws, v))) -> {Pa.Down(ws, w) == Pa.Down(ws, v) : Lk.Pages}:
   match d:
     case 0n:
-      +ew = {gw : {Pa.Down(ws, w) == Lk.Pages.leaf(n, Lk.Pages.funcs(Pa.Down(ws, w)), U32.from_nat(a), y, deep) : Lk.Pages}}
-      +ev = {gv : {Pa.Down(ws, v) == Lk.Pages.leaf(n, Lk.Pages.funcs(Pa.Down(ws, v)), U32.from_nat(a), y, deep) : Lk.Pages}}
+      -t4 = Pa.Down(ws, w)
+      +t3 = way.lt(ws, deep, e)
+      -t1 = Lk.Pages.funcs(Pa.Down(ws, v))
+      -t5 = Lk.Pages.leaf(n, t1, U32.from_nat(a), y, deep)
+      +ew = {gw : {t4 == Lk.Pages.leaf(n, Lk.Pages.funcs(t4), U32.from_nat(a), y, deep) : Lk.Pages}}
+      +ev = {gv : {Pa.Down(ws, v) == t5 : Lk.Pages}}
       +p = Pa.Place(ws, 0n, 0n)
-      +fe = Equal.trans(F.Fns(), Lk.Pages.funcs(Pa.Down(ws, w)), R.Fs(deep, w, p), Lk.Pages.funcs(Pa.Down(ws, v)), way.funcs(ws, deep, w, e, dp),
-              Equal.trans(F.Fns(), R.Fs(deep, w, p), R.Fs(deep, v, p), Lk.Pages.funcs(Pa.Down(ws, v)), S.ext(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.trans, R.Fs(deep, w, p), R.Fs(deep, v, p), Pa.page.sorted(deep, g, c, y, w, p, dp, way.lt(ws, deep, e), r), Pa.page.sorted(deep, g, c, y, v, p, dp, way.lt(ws, deep, e), q), also(R.Fs(deep, w, p), deep, g, c, v, p, Pa.at.its(deep, g, c, p, R.Fs(deep, w, p), Pa.sound.at(deep, deep, g, c, 0n, w, p, M.few(deep, dp), way.lt(ws, deep, e), Pa.right.sound(deep, g, c, y, w, r))), Pa.right.whole(deep, g, c, y, v, q)), also(R.Fs(deep, v, p), deep, g, c, w, p, Pa.at.its(deep, g, c, p, R.Fs(deep, v, p), Pa.sound.at(deep, deep, g, c, 0n, v, p, M.few(deep, dp), way.lt(ws, deep, e), Pa.right.sound(deep, g, c, y, v, q))), Pa.right.whole(deep, g, c, y, w, r))),
-                Equal.sym(F.Fns(), Lk.Pages.funcs(Pa.Down(ws, v)), R.Fs(deep, v, p), way.funcs(ws, deep, v, e, dp))))
-      Equal.trans(Lk.Pages, Pa.Down(ws, w), Lk.Pages.leaf(n, Lk.Pages.funcs(Pa.Down(ws, w)), U32.from_nat(a), y, deep), Pa.Down(ws, v), ew,
-        Equal.trans(Lk.Pages, Lk.Pages.leaf(n, Lk.Pages.funcs(Pa.Down(ws, w)), U32.from_nat(a), y, deep), Lk.Pages.leaf(n, Lk.Pages.funcs(Pa.Down(ws, v)), U32.from_nat(a), y, deep), Pa.Down(ws, v),
-          Equal.cong(F.Fns(), Lk.Pages, fs => Lk.Pages.leaf(n, fs, U32.from_nat(a), y, deep), Lk.Pages.funcs(Pa.Down(ws, w)), Lk.Pages.funcs(Pa.Down(ws, v)), fe),
-          Equal.sym(Lk.Pages, Pa.Down(ws, v), Lk.Pages.leaf(n, Lk.Pages.funcs(Pa.Down(ws, v)), U32.from_nat(a), y, deep), ev)))
+      +t6 = R.Fs(deep, v, p)
+      +t2 = R.Fs(deep, w, p)
+      +fe = Equal.trans(F.Fns(), Lk.Pages.funcs(t4), t2, t1, way.funcs(ws, deep, w, e, dp),
+              (%Equal.sym(F.Fns(), t1, t6, way.funcs(ws, deep, v, e, dp)) : {t2 == _ : F.Fns()}; S.ext(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.trans, t2, t6, Pa.page.sorted(deep, g, c, y, w, p, dp, t3, r), Pa.page.sorted(deep, g, c, y, v, p, dp, t3, q), also(t2, deep, g, c, v, p, Pa.at.its(deep, g, c, p, t2, Pa.sound.at(deep, deep, g, c, 0n, w, p, M.few(deep, dp), t3, Pa.right.sound(deep, g, c, y, w, r))), Pa.right.whole(deep, g, c, y, v, q)), also(t6, deep, g, c, w, p, Pa.at.its(deep, g, c, p, t6, Pa.sound.at(deep, deep, g, c, 0n, v, p, M.few(deep, dp), t3, Pa.right.sound(deep, g, c, y, v, q))), Pa.right.whole(deep, g, c, y, w, r)))))
+      %Equal.sym(Lk.Pages, Pa.Down(ws, v), t5, ev) : {t4 == _ : Lk.Pages}
+      %fe : {t4 == Lk.Pages.leaf(n, _, U32.from_nat(a), y, deep) : Lk.Pages}
+      ew
     case 1n++f:
-      Equal.trans(Lk.Pages, Pa.Down(ws, w), Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, w)), Lk.Pages.hi(Pa.Down(ws, w))), Pa.Down(ws, v), V.node.is(f, n, a, y, deep, Pa.Down(ws, w), gw), Equal.trans(Lk.Pages, Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, w)), Lk.Pages.hi(Pa.Down(ws, w))), Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, v)), Lk.Pages.hi(Pa.Down(ws, v))), Pa.Down(ws, v), (%tree.same(f, Con{True{}, ws}, n, a, deep, g, c, y, w, v, e, dp, r, q, V.node.lo(f, n, a, y, deep, Pa.Down(ws, w), gw), V.node.lo(f, n, a, y, deep, Pa.Down(ws, v), gv)) : {Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, w)), Lk.Pages.hi(Pa.Down(ws, w))) == Lk.Pages.pair(_, Lk.Pages.hi(Pa.Down(ws, v))) : Lk.Pages}; %tree.same(f, Con{False{}, ws}, Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), deep, g, c, y, w, v, e, dp, r, q, V.node.hi(f, n, a, y, deep, Pa.Down(ws, w), gw), V.node.hi(f, n, a, y, deep, Pa.Down(ws, v), gv)) : {Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, w)), Lk.Pages.hi(Pa.Down(ws, w))) == Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, w)), _) : Lk.Pages}; {==}), Equal.sym(Lk.Pages, Pa.Down(ws, v), Lk.Pages.pair(Lk.Pages.lo(Pa.Down(ws, v)), Lk.Pages.hi(Pa.Down(ws, v))), V.node.is(f, n, a, y, deep, Pa.Down(ws, v), gv))))
+      +t9 = Pa.Down(ws, w)
+      +t8 = Pa.Down(ws, v)
+      -t10 = Lk.Pages.pair(Lk.Pages.lo(t8), Lk.Pages.hi(t8))
+      -t7 = Lk.Pages.pair(Lk.Pages.lo(t9), Lk.Pages.hi(t9))
+      %Equal.trans(Lk.Pages, t7, t10, t8, (%tree.same(f, Con{True{}, ws}, n, a, deep, g, c, y, w, v, e, dp, r, q, V.node.lo(f, n, a, y, deep, t9, gw), V.node.lo(f, n, a, y, deep, t8, gv)) : {t7 == Lk.Pages.pair(_, Lk.Pages.hi(t8)) : Lk.Pages}; %tree.same(f, Con{False{}, ws}, Nat.sub(n, Lk.Pages.half(f)), Nat.add(a, R.Two(f)), deep, g, c, y, w, v, e, dp, r, q, V.node.hi(f, n, a, y, deep, t9, gw), V.node.hi(f, n, a, y, deep, t8, gv)) : {t7 == Lk.Pages.pair(Lk.Pages.lo(t9), _) : Lk.Pages}; {==}), Equal.sym(Lk.Pages, t8, t10, V.node.is(f, n, a, y, deep, t8, gv))) : {t9 == _ : Lk.Pages}
+      V.node.is(f, n, a, y, deep, t9, gw)
 
 # FACT: a program has one tree of pages
 def right.same(+deep: Nat, +g: G.Reg(), +c: U32, +y: Lk.Layout, +w: Lk.Pages, +v: Lk.Pages, +dp: Hs.Deep(deep), +r: Pa.Right(deep, g, c, y, w), +q: Pa.Right(deep, g, c, y, v)) -> {w == v : Lk.Pages}:

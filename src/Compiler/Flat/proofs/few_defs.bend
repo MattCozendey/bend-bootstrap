@@ -19,11 +19,14 @@ import ./few_select.bend as S
 import ./few_flat.bend as F
 import ./few_code.bend as C
 import ../../../Shared/proofs/split.bend as By
+import ../../Drive/proofs/terms.bend as Te
+import ../../Spirv/Build/proofs/terms.bend as Te2
+import ./terms.bend as Te3
 
 # Lists of blocks
 # ---------------
 
-def app.only(bs: C.Bks(), -ds: C.Bks(), -xs: N.Keys(), h: S.Blocks.only(bs, xs), g: S.Blocks.only(ds, xs)) -> S.Blocks.only(List.append(&2, Fl.Block, bs, ds), xs):
+def app.only(bs: C.Bks(), -ds: C.Bks(), -xs: N.Keys(), h: S.Blocks.only(bs, xs), g: S.Blocks.only(ds, xs)) -> S.Blocks.only(Te.append.of2(bs, ds), xs):
   match bs:
     case Nil{}:
       g
@@ -31,7 +34,7 @@ def app.only(bs: C.Bks(), -ds: C.Bks(), -xs: N.Keys(), h: S.Blocks.only(bs, xs),
       (i, j) = h
       (i, app.only(rest, ds, xs, j, g))
 
-def app.len(bs: C.Bks(), +ds: C.Bks()) -> {C.Len(List.append(&2, Fl.Block, bs, ds)) == Nat.add(C.Len(bs), C.Len(ds)) : Nat}:
+def app.len(bs: C.Bks(), +ds: C.Bks()) -> {C.Len(Te.append.of2(bs, ds)) == Nat.add(C.Len(bs), C.Len(ds)) : Nat}:
   match bs:
     case Nil{}:
       {==}
@@ -53,7 +56,8 @@ def rev.len(bs: C.Bks(), +r: C.Bks()) -> {C.Len(Fa.Blocks.rev(bs, r)) == Nat.add
     case Nil{}:
       {==}
     case Con{+b, +rest}:
-      Equal.trans(Nat, C.Len(Fa.Blocks.rev(rest, Con{b, r})), Nat.add(C.Len(rest), 1n+C.Len(r)), 1n+Nat.add(C.Len(rest), C.Len(r)), rev.len(rest, Con{b, r}), K.add.succ(C.Len(rest), C.Len(r)))
+      %K.add.succ(C.Len(rest), C.Len(r)) : {C.Len(Fa.Blocks.rev(rest, Con{b, r})) == _ : Nat}
+      rev.len(rest, Con{b, r})
 
 # the first block of a code, those of then, and those of the code
 def blocks(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: C.Bks(), -xs: N.Keys(), +m: Nat, +j: Nat, h: C.Flat.only(r, xs, m), g: C.Few(then, xs, j)) -> C.Few(Fa.Flat.blocks(r, f, n, then), xs, 1n+Nat.add(j, m)):
@@ -62,7 +66,8 @@ def blocks(r: Fa.Flat, +f: Nt.Fn, +n: Nat, +then: C.Bks(), -xs: N.Keys(), +m: Na
       (hc, i) = h
       (ib, il) = i
       (gt, gl) = g
-      ((hc, app.only(then, Fa.Blocks.rev(bs, Nil{}), xs, gt, rev.only(bs, Nil{}, xs, ib, Unit{}))), (%Equal.sym(Nat, C.Len(List.append(&2, Fl.Block, then, Fa.Blocks.rev(bs, Nil{}))), Nat.add(C.Len(then), C.Len(Fa.Blocks.rev(bs, Nil{}))), app.len(then, Fa.Blocks.rev(bs, Nil{}))) : {Nat.is_le(_, Nat.add(j, m)) == True{} : Bool}; %Equal.sym(Nat, C.Len(Fa.Blocks.rev(bs, Nil{})), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}; %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : {Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m)) == True{} : Bool}; L.le.sum(C.Len(then), j, C.Len(bs), m, gl, il)))
+      +t1 = Fa.Blocks.rev(bs, Nil{})
+      ((hc, app.only(then, t1, xs, gt, rev.only(bs, Nil{}, xs, ib, Unit{}))), (%Equal.sym(Nat, C.Len(Te2.append.of3(then, bs)), Nat.add(C.Len(then), C.Len(t1)), app.len(then, t1)) : K.Yes(Nat.is_le(_, Nat.add(j, m))); %Equal.sym(Nat, C.Len(t1), Nat.add(C.Len(bs), 0n), rev.len(bs, Nil{})) : K.Yes(Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m))); %Equal.sym(Nat, Nat.add(C.Len(bs), 0n), C.Len(bs), K.add.zero(C.Len(bs))) : K.Yes(Nat.is_le(Nat.add(C.Len(then), _), Nat.add(j, m))); L.le.sum(C.Len(then), j, C.Len(bs), m, gl, il)))
 
 # Arguments
 # ---------
@@ -104,7 +109,7 @@ def levels(n: Nat, +i: Nat, -xs: N.Keys()) -> S.Atoms.only(Fa.Atoms.levels(n, i)
     case 1n+np:
       Tuple{Unit{}, levels(np, 1n+i, xs)}
 
-def atoms.app(as: List<&2, Fl.Atom>, -bs: List<&2, Fl.Atom>, -xs: N.Keys(), h: S.Atoms.only(as, xs), g: S.Atoms.only(bs, xs)) -> S.Atoms.only(List.append(&2, Fl.Atom, as, bs), xs):
+def atoms.app(as: List<&2, Fl.Atom>, -bs: List<&2, Fl.Atom>, -xs: N.Keys(), h: S.Atoms.only(as, xs), g: S.Atoms.only(bs, xs)) -> S.Atoms.only(Te.append.of4(as, bs), xs):
   match as:
     case Nil{}:
       g
@@ -125,10 +130,11 @@ def zip(ds: List<&2, Bool>, as: List<&2, Fl.Atom>, -xs: N.Keys(), h: Quans(ds, x
         case Nil{}:
           Unit{}
         case Con{head1, tail1}:
-          {\{Tuple: g1 => g2 => {\{Tuple: h1 => h2 => Tuple{h1, Tuple{g1, zip(tail, tail1, xs, h2, g2)}}} : Quans(head <> tail, xs) -> S.Atoms.only(Fa.Args.zip(head <> tail, head1 <> tail1), xs)}(h)} : S.Atoms.only(head1 <> tail1, xs) -> S.Atoms.only(Fa.Args.zip(head <> tail, head1 <> tail1), xs)}(g)
+          -t1 = S.Atoms.only(Fa.Args.zip(head <> tail, head1 <> tail1), xs)
+          {\{Tuple: g1 => g2 => {\{Tuple: h1 => h2 => Tuple{h1, Tuple{g1, zip(tail, tail1, xs, h2, g2)}}} : Quans(head <> tail, xs) -> t1}(h)} : S.Atoms.only(head1 <> tail1, xs) -> t1}(g)
 
 def args.code(+k: N.Key(), +ds: List<&2, Bool>, +as: List<&2, Fl.Atom>, +n: Nat, -xs: N.Keys(), h: Quans(ds, xs), g: S.Atoms.only(as, xs)) -> S.Code.only(Fa.Args.code(k, ds, as, n), xs):
-  F.list(Fa.Args.zip(ds, as), n, p => m => Fl.Code.jump{Nt.Fn.tree(k), [p]}, xs, zip(ds, as, xs, h, g), +p => +m => y => (Unit{}, (y, Unit{})))
+  F.list(Fa.Args.zip(ds, as), n, p => m => Te3.jump.tree(k, p), xs, zip(ds, as, xs, h, g), p => m => y => (Unit{}, (y, Unit{})))
 
 def value.only(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>, -xs: N.Keys(), +h: Quans(all, xs)) -> S.Blocks.only(Fa.Vals.blocks(ds, k, i, all), xs):
   match ds:
@@ -142,7 +148,8 @@ def value.len(ds: List<&2, Bool>, +k: N.Key(), +i: Nat, +all: List<&2, Bool>) ->
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, C.Len(Fa.Vals.blocks(rest, k, 1n+i, all)), List.length(&2, Bool, rest), value.len(rest, k, 1n+i, all))
+      %value.len(rest, k, 1n+i, all) : {1n+C.Len(Fa.Vals.blocks(rest, k, 1n+i, all)) == 1n+_ : Nat}
+      {==}
 
 # The code of a function
 # ----------------------
@@ -151,19 +158,20 @@ def pap(+k: N.Key(), +d: Bool, -xs: N.Keys(), h: N.In(xs, Cd.Name.quan(d))) -> S
   Tuple{Tuple{Unit{}, Tuple{Tuple{Unit{}, Unit{}}, Tuple{Tuple{h, Unit{}}, Tuple{Unit{}, Tuple{Unit{}, Tuple{Unit{}, Tuple{Unit{}, Unit{}}}}}}}}, Unit{}}
 
 def tree(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +d: Bool, +c: Cd.Code, -xs: N.Keys(), +q: S.Quans(xs), +h: F.Code.only(c, xs)) -> C.Few(Fa.Def.tree(ns, Cd.Def.fun{k, d, c}), xs, Nat.add(4n, F.Code.funs(c))):
+  +t1 = Fa.Block.pap(k, True{})
   +m = F.Code.funs(c)
   +e = {[Fl.Atom.loc{0n}] : List<&2, Fl.Atom>}
-  +last = {[Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}] : C.Bks()}
-  blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.tree{}, k}, ns}, Fa.Env.of(e), 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, Con{Fa.Block.pap(k, False{}), Con{Fa.Block.pap(k, True{}), last}}, xs, m, 3n,
-    C.flat(c, Nt.Home.def{Nt.Side.tree{}, k}, ns, Fa.Env.of(e), 1n, Nil{}, 4n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.eq.le(Nat.add(m, 0n), m, K.add.zero(m))),
-    (app.only([Fa.Block.pap(k, False{})], Con{Fa.Block.pap(k, True{}), last}, xs, pap(k, False{}, xs, quan(False{}, xs, q)), app.only([Fa.Block.pap(k, True{})], last, xs, pap(k, True{}, xs, quan(True{}, xs, q)), ((Unit{}, (Unit{}, Unit{})), Unit{}))), {==}))
+  +last = {[Te2.Block.def(k)] : C.Bks()}
+  blocks(Fa.Code.flat(c, Fa.Place{Te3.def.tree2(k), ns}, Fa.Env.of(e), 1n, Nil{}, 4n), Nt.Fn.tree(k), 1n, Con{Fa.Block.pap(k, False{}), Con{t1, last}}, xs, m, 3n,
+    C.flat(c, Te3.def.tree2(k), ns, Fa.Env.of(e), 1n, Nil{}, 4n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.le.zero(m)),
+    (app.only([Fa.Block.pap(k, False{})], Con{t1, last}, xs, pap(k, False{}, xs, quan(False{}, xs, q)), app.only([t1], last, xs, pap(k, True{}, xs, quan(True{}, xs, q)), ((Unit{}, (Unit{}, Unit{})), Unit{}))), {==}))
 
 # the code of a def that is no function
 def run(+ns: Nm.Trie<Fc.Info>, +k: N.Key(), +c: Cd.Code, -xs: N.Keys(), +h: F.Code.only(c, xs)) -> C.Few(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, c}), xs, 1n+F.Code.funs(c)):
   +m = F.Code.funs(c)
   +e = {[Fl.Atom.imm{Fl.Val.nil{}}] : List<&2, Fl.Atom>}
-  blocks(Fa.Code.flat(c, Fa.Place{Nt.Home.def{Nt.Side.call{}, k}, ns}, Fa.Env.of(e), 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{}, xs, m, 0n,
-    C.flat(c, Nt.Home.def{Nt.Side.call{}, k}, ns, Fa.Env.of(e), 0n, Nil{}, 1n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.eq.le(Nat.add(m, 0n), m, K.add.zero(m))), (Unit{}, {==}))
+  blocks(Fa.Code.flat(c, Fa.Place{Te3.def.call(k), ns}, Fa.Env.of(e), 0n, Nil{}, 1n), Nt.Fn.call(k), 0n, Nil{}, xs, m, 0n,
+    C.flat(c, Te3.def.call(k), ns, Fa.Env.of(e), 0n, Nil{}, 1n, xs, 0n, m, h, F.env.of(e, xs, (Unit{}, Unit{})), (Unit{}, {==}), L.le.zero(m)), (Unit{}, {==}))
 
 # the calls of a function
 def call(+ns: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +k: N.Key(), +d: Bool, +c: Cd.Code, -xs: N.Keys(), h: Quans(ds, xs)) -> C.Few(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, c}), xs, 1n):

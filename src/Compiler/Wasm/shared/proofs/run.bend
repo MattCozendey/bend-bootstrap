@@ -120,7 +120,7 @@ def steps.add(j: Nat, -k: Nat, -fx: Ex.Wasm.Fixed, -c: Cfg) -> {Cfg.steps(Nat.ad
 # bound for the whole run does not need the number of steps that it takes.
 
 def Goes(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -a: Nat, -b: Nat) -> Data:
-  Sigma<&2, &2, Nat, k => K.P2({Cfg.steps(k, fx, c) == d : Cfg}, {Nat.is_le(Nat.add(k, b), a) == True{} : Bool})>
+  Sigma<&2, &2, Nat, k => K.P2({Cfg.steps(k, fx, c) == d : Cfg}, K.Yes.of6(k, b, a))>
 
 def here(-fx: Ex.Wasm.Fixed, -c: Cfg, +a: Nat) -> Goes(fx, c, c, a, a):
   (0n, ({==}, K.le.refl(a)))
@@ -134,7 +134,7 @@ def trans(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, +a: Nat, +b: Nat, +r: N
   (p3, p4) = p2
   (+k, q2) = q
   (q3, q4) = q2
-  (Nat.add(j, k), (Equal.trans(Cfg, Cfg.steps(Nat.add(j, k), fx, c), Cfg.steps(k, fx, Cfg.steps(j, fx, c)), e, steps.add(j, k, fx, c), (%Equal.sym(Cfg, Cfg.steps(j, fx, c), d, p3) : {Cfg.steps(k, fx, _) == e : Cfg}; q3 : {Cfg.steps(k, fx, Cfg.steps(j, fx, c)) == e : Cfg})), (%Equal.sym(Nat, Nat.add(Nat.add(j, k), r), Nat.add(j, Nat.add(k, r)), K.add.assoc(j, k, r)) : {Nat.is_le(_, a) == True{} : Bool}; K.le.trans(Nat.add(j, Nat.add(k, r)), Nat.add(j, b), a, K.le.mono(j, Nat.add(k, r), b, q4), p4))))
+  (Nat.add(j, k), (Equal.trans(Cfg, Cfg.steps(Nat.add(j, k), fx, c), Cfg.steps(k, fx, Cfg.steps(j, fx, c)), e, steps.add(j, k, fx, c), (%Equal.sym(Cfg, Cfg.steps(j, fx, c), d, p3) : {Cfg.steps(k, fx, _) == e : Cfg}; q3 : {Cfg.steps(k, fx, Cfg.steps(j, fx, c)) == e : Cfg})), (%Equal.sym(Nat, Nat.add(Nat.add(j, k), r), Nat.add(j, Nat.add(k, r)), K.add.assoc(j, k, r)) : K.Yes(Nat.is_le(_, a)); K.le.trans(Nat.add(j, Nat.add(k, r)), Nat.add(j, b), a, K.le.mono(j, Nat.add(k, r), b, q4), p4))))
 
 # a step, then some
 def then(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, -a: Nat, -b: Nat, p: {Cfg.step(fx, c) == d : Cfg}, q: Goes(fx, d, e, a, b)) -> Goes(fx, c, e, 1n+a, b):
@@ -145,9 +145,9 @@ def then(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, -a: Nat, -b: Nat, p: {Cf
 def more(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, +a: Nat, +b: Nat, +j: Nat, p: Goes(fx, c, d, a, b)) -> Goes(fx, c, d, Nat.add(j, a), Nat.add(j, b)):
   (+k, p2) = p
   (p3, p4) = p2
-  (k, (p3, (%K.add.swap(k, j, b) : {Nat.is_le(_, Nat.add(j, a)) == True{} : Bool}; K.le.mono(j, Nat.add(k, b), a, p4))))
+  (k, (p3, (%K.add.swap(k, j, b) : K.Yes(Nat.is_le(_, Nat.add(j, a))); K.le.mono(j, Nat.add(k, b), a, p4))))
 
-def wide(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, +a: Nat, +b: Nat, +a2: Nat, +b2: Nat, p: Goes(fx, c, d, a, b), ha: {Nat.is_le(a, a2) == True{} : Bool}, hb: {Nat.is_le(b2, b) == True{} : Bool}) -> Goes(fx, c, d, a2, b2):
+def wide(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, +a: Nat, +b: Nat, +a2: Nat, +b2: Nat, p: Goes(fx, c, d, a, b), ha: K.Yes(Nat.is_le(a, a2)), hb: K.Yes(Nat.is_le(b2, b))) -> Goes(fx, c, d, a2, b2):
   (+k, p2) = p
   (p3, p4) = p2
   (k, (p3, K.le.trans(Nat.add(k, b2), Nat.add(k, b), a2, K.le.mono(k, b2, b, hb), K.le.trans(Nat.add(k, b), a, a2, p4, ha))))
@@ -163,36 +163,36 @@ def block(-fx: Ex.Wasm.Fixed, -c: Cfg, -d: Cfg, -e: Cfg, +a: Nat, +r: Nat, p: Go
 
 # the run from c takes more than n steps
 def Long(n: Nat, -fx: Ex.Wasm.Fixed, -c: Cfg) -> Data:
-  {Cfg.is_on(Cfg.steps(n, fx, c)) == True{} : Bool}
+  K.Yes(Cfg.is_on(Cfg.steps(n, fx, c)))
 
 # a run that gets to a long one is as long
 def long(+n: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, -d: Cfg, -a: Nat, -b: Nat, p: Goes(fx, c, d, a, b), h: Long(n, fx, d)) -> Long(n, fx, c):
   (+j, p2) = p
   (e, _) = p2
-  {\{Cfg.on: _ => _ => _ => h2 => {==}; \{Cfg.off: +e2 => +s => +cs => h2 => (%off.steps(Nat.sub(Nat.add(j, n), n), fx, e2, s, cs) : {Cfg.is_on(_) == True{} : Bool}; h2); \{}}} : @c2: Cfg -> @h2: {Cfg.is_on(Cfg.steps(Nat.sub(Nat.add(j, n), n), fx, c2)) == True{} : Bool} -> {Cfg.is_on(c2) == True{} : Bool}}(Cfg.steps(n, fx, c), (%steps.add(n, Nat.sub(Nat.add(j, n), n), fx, c) : {Cfg.is_on(_) == True{} : Bool}; (%{(%K.add.comm(n, j) : {_ == Nat.add(n, Nat.sub(_, n)) : Nat}; %Equal.sym(Nat, Nat.sub(Nat.add(n, j), n), j, K.sub.add(n, j)) : {Nat.add(n, j) == Nat.add(n, _) : Nat}; {==}) : {Nat.add(j, n) == Nat.add(n, Nat.sub(Nat.add(j, n), n)) : Nat}} : {Cfg.is_on(Cfg.steps(_, fx, c)) == True{} : Bool}; %Equal.sym(Cfg, Cfg.steps(Nat.add(j, n), fx, c), Cfg.steps(n, fx, Cfg.steps(j, fx, c)), steps.add(j, n, fx, c)) : {Cfg.is_on(_) == True{} : Bool}; %Equal.sym(Cfg, Cfg.steps(j, fx, c), d, e) : {Cfg.is_on(Cfg.steps(n, fx, _)) == True{} : Bool}; h : {Cfg.is_on(Cfg.steps(Nat.add(n, Nat.sub(Nat.add(j, n), n)), fx, c)) == True{} : Bool}) : {Cfg.is_on(Cfg.steps(Nat.sub(Nat.add(j, n), n), fx, Cfg.steps(n, fx, c))) == True{} : Bool}))
+  {\{Cfg.on: _ => _ => _ => h2 => {==}; \{Cfg.off: e2 => s => cs => h2 => (%off.steps(Nat.sub(Nat.add(j, n), n), fx, e2, s, cs) : K.Yes(Cfg.is_on(_)); h2); \{}}} : @c2: Cfg -> @h2: K.Yes(Cfg.is_on(Cfg.steps(Nat.sub(Nat.add(j, n), n), fx, c2))) -> K.Yes(Cfg.is_on(c2))}(Cfg.steps(n, fx, c), (%steps.add(n, Nat.sub(Nat.add(j, n), n), fx, c) : K.Yes(Cfg.is_on(_)); (%{(%K.add.comm(n, j) : {_ == Nat.add(n, Nat.sub(_, n)) : Nat}; %Equal.sym(Nat, Nat.sub(Nat.add(n, j), n), j, K.sub.add(n, j)) : {Nat.add(n, j) == Nat.add(n, _) : Nat}; {==}) : {Nat.add(j, n) == Nat.add(n, Nat.sub(Nat.add(j, n), n)) : Nat}} : K.Yes(Cfg.is_on(Cfg.steps(_, fx, c))); %Equal.sym(Cfg, Cfg.steps(Nat.add(j, n), fx, c), Cfg.steps(n, fx, Cfg.steps(j, fx, c)), steps.add(j, n, fx, c)) : K.Yes(Cfg.is_on(_)); %Equal.sym(Cfg, Cfg.steps(j, fx, c), d, e) : K.Yes(Cfg.is_on(Cfg.steps(n, fx, _))); h : K.Yes(Cfg.is_on(Cfg.steps(Nat.add(n, Nat.sub(Nat.add(j, n), n)), fx, c)))) : K.Yes(Cfg.is_on(Cfg.steps(Nat.sub(Nat.add(j, n), n), fx, Cfg.steps(n, fx, c))))))
 
 # The step that ends a run
 # ------------------------
 
 # the run from c ends in 1 + j steps, and this is at most a
 def Ends(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, -a: Nat) -> Data:
-  Sigma<&2, &2, Nat, j => K.P2(K.P2(Long(j, fx, c), {Nat.is_le(1n+j, a) == True{} : Bool}), {Cfg.steps(1n+j, fx, c) == Cfg.off{e, s, cs} : Cfg})>
+  Sigma<&2, &2, Nat, j => K.P2(K.P2(Long(j, fx, c), K.Yes(Nat.is_le(1n+j, a))), {Cfg.steps(1n+j, fx, c) == Cfg.off{e, s, cs} : Cfg})>
 
-def ends.go(k: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hc: {Cfg.is_on(c) == True{} : Bool}, +h: {Cfg.steps(k, fx, c) == Cfg.off{e, s, cs} : Cfg}) -> Ends(fx, c, e, s, cs, k):
+def ends.go(k: Nat, +fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hc: K.Yes(Cfg.is_on(c)), +h: {Cfg.steps(k, fx, c) == Cfg.off{e, s, cs} : Cfg}) -> Ends(fx, c, e, s, cs, k):
   match k:
     case 0n:
-      K.ff(Ends(fx, c, e, s, cs, 0n), Equal.trans(Bool, False{}, Cfg.is_on(c), True{}, Equal.sym(Bool, Cfg.is_on(c), False{}, Equal.cong(Cfg, Bool, d => Cfg.is_on(d), c, Cfg.off{e, s, cs}, h)), hc))
+      K.ff(Ends(fx, c, e, s, cs, 0n), (%h : {Cfg.is_on(_) == True{} : Bool}; hc))
     case 1n++p:
-      By.bool.of(Cfg.is_on(Cfg.step(fx, c)), b => Ends(fx, c, e, s, cs, 1n+p), +hb => {\{Tuple: j => p2 => (1n+j, p2); \{}} : @h2: Ends(fx, Cfg.step(fx, c), e, s, cs, p) -> Ends(fx, c, e, s, cs, 1n+p)}(ends.go(p, fx, Cfg.step(fx, c), e, s, cs, hb, h)), +hb => (0n, ((hc, K.le.of_zero(p)), {\{Cfg.on: +w893 => +w894 => +w895 => hb2 => h3 => K.ft({Cfg.on{w893, w894, w895} == Cfg.off{e, s, cs} : Cfg}, hb2); \{Cfg.off: +e1 => +s1 => +cs1 => hb2 => h3 => (%off.steps(p, fx, e1, s1, cs1) : {_ == Cfg.off{e, s, cs} : Cfg}; h3); \{}}} : @c2: Cfg -> @hb2: {Cfg.is_on(c2) == False{} : Bool} -> @h3: {Cfg.steps(p, fx, c2) == Cfg.off{e, s, cs} : Cfg} -> {c2 == Cfg.off{e, s, cs} : Cfg}}(Cfg.step(fx, c), hb, h))))
+      By.bool.of(Cfg.is_on(Cfg.step(fx, c)), b => Ends(fx, c, e, s, cs, 1n+p), +hb => {\{Tuple: j => p2 => (1n+j, p2); \{}} : @h2: Ends(fx, Cfg.step(fx, c), e, s, cs, p) -> Ends(fx, c, e, s, cs, 1n+p)}(ends.go(p, fx, Cfg.step(fx, c), e, s, cs, hb, h)), hb => (0n, ((hc, K.le.of_zero(p)), {\{Cfg.on: w893 => w894 => w895 => hb2 => h3 => K.ft({Cfg.on{w893, w894, w895} == Cfg.off{e, s, cs} : Cfg}, hb2); \{Cfg.off: e1 => s1 => cs1 => hb2 => h3 => (%off.steps(p, fx, e1, s1, cs1) : {_ == Cfg.off{e, s, cs} : Cfg}; h3); \{}}} : @c2: Cfg -> @hb2: K.No(Cfg.is_on(c2)) -> @h3: {Cfg.steps(p, fx, c2) == Cfg.off{e, s, cs} : Cfg} -> {c2 == Cfg.off{e, s, cs} : Cfg}}(Cfg.step(fx, c), hb, h))))
 
-def ends.wide(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, +k: Nat, +a: Nat, h: Ends(fx, c, e, s, cs, k), g: {Nat.is_le(k, a) == True{} : Bool}) -> Ends(fx, c, e, s, cs, a):
+def ends.wide(-fx: Ex.Wasm.Fixed, -c: Cfg, -e: End, -s: Ex.Wasm.Store, -cs: List<&2, Nat>, +k: Nat, +a: Nat, h: Ends(fx, c, e, s, cs, k), g: K.Yes(Nat.is_le(k, a))) -> Ends(fx, c, e, s, cs, a):
   (+j, p) = h
   (q, r) = p
   (u, v) = q
   (j, ((u, K.le.trans(1n+j, k, a, v, g)), r))
 
 # a run that gets to an end has a step that ends it
-def ends(+fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +a: Nat, +b: Nat, +hc: {Cfg.is_on(c) == True{} : Bool}, p: Goes(fx, c, Cfg.off{e, s, cs}, a, b)) -> Ends(fx, c, e, s, cs, a):
+def ends(+fx: Ex.Wasm.Fixed, +c: Cfg, +e: End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +a: Nat, +b: Nat, +hc: K.Yes(Cfg.is_on(c)), p: Goes(fx, c, Cfg.off{e, s, cs}, a, b)) -> Ends(fx, c, e, s, cs, a):
   (+k, h) = p
   (h1, h2) = h
   ends.wide(fx, c, e, s, cs, k, a, ends.go(k, fx, c, e, s, cs, hc, h1), K.le.trans(k, Nat.add(k, b), a, K.le.add(k, b), h2))

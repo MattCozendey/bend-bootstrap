@@ -1,6 +1,7 @@
 import Base
 import ../Term/impl.bend as T
 import ./state.bend as S
+import ../../Shared/shared.bend as Sd
 
 # Datatypes and telescopes
 # ========================
@@ -10,13 +11,6 @@ import ./state.bend as S
 
 # Datatypes
 # ---------
-
-def U32s.has(ks: List<&2, U32>, +k: U32) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, r}:
-      Bool.or(U32.is_eq(j, k), U32s.has(r, k))
 
 # a datatype at a type: how many parameters it has, and the constructors that are left
 type Data_ is Data:
@@ -35,7 +29,7 @@ def Cons.gone(hit: Bool, +r: List<&2, U32>, k: U32) -> Bool:
     case True{}:
       hit
     case False{}:
-      U32s.has(r, k)
+      Sd.U32s.has(r, k)
 
 # cs without the constructors of r. rest: those of r that cs did not meet yet. A match mostly takes its cases in the order
 # of the constructors, so the next one of rest is most often the one at hand, and another looks in all of r

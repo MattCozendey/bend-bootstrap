@@ -36,10 +36,11 @@ def num.back(t: Sx.Wasm.Numtype) -> {num.of(Bl.Num.code(t)) == t : Sx.Wasm.Numty
     case Sx.Wasm.Numtype.f64{}:
       {==}
 
-def num.eq(+a: Sx.Wasm.Numtype, +b: Sx.Wasm.Numtype, h: {Nat.is_eq(Bl.Num.code(a), Bl.Num.code(b)) == True{} : Bool}) -> {a == b : Sx.Wasm.Numtype}:
+def num.eq(+a: Sx.Wasm.Numtype, +b: Sx.Wasm.Numtype, h: K.Yes(Nat.is_eq(Bl.Num.code(a), Bl.Num.code(b)))) -> {a == b : Sx.Wasm.Numtype}:
   %num.back(a) : {_ == b : Sx.Wasm.Numtype}
   %num.back(b) : {num.of(Bl.Num.code(a)) == _ : Sx.Wasm.Numtype}
-  Equal.cong(Nat, Sx.Wasm.Numtype, n => num.of(n), Bl.Num.code(a), Bl.Num.code(b), K.eq.nat(Bl.Num.code(a), Bl.Num.code(b), h))
+  %K.eq.nat(Bl.Num.code(a), Bl.Num.code(b), h) : {num.of(Bl.Num.code(a)) == num.of(_) : Sx.Wasm.Numtype}
+  {==}
 
 # the instruction of a piece
 def back(p: Bl.Piece) -> Sx.Wasm.Instr:
@@ -271,40 +272,36 @@ def back.of(x: Sx.Wasm.Instr) -> Back(Bl.Piece.of(x), x):
     case Sx.Wasm.Instr.throw_ref{}:
       Unit{}
 
-def piece.eq(p: Bl.Piece, q: Bl.Piece, h: {Bl.Piece.is_eq(p, q) == True{} : Bool}) -> {p == q : Bl.Piece}:
+def piece.eq(p: Bl.Piece, q: Bl.Piece, h: K.Yes(Bl.Piece.is_eq(p, q))) -> {p == q : Bl.Piece}:
   match p q:
     case Bl.Piece{+k, +t, +u, +x, +w} Bl.Piece{+k2, +t2, +u2, +x2, +w2}:
+      -t1: Bl.Piece = Bl.Piece{k, t, u, x, w}
       +a5 = Cmp.is_eq(Word.cmp(64n, w, w2))
       +a4 = Bool.and(U32.is_eq(x, x2), a5)
       +a3 = Bool.and(Nat.is_eq(Bl.Num.code(u), Bl.Num.code(u2)), a4)
       +a2 = Bool.and(Nat.is_eq(Bl.Num.code(t), Bl.Num.code(t2)), a3)
-      +h1 = {h : {Bool.and(Nat.is_eq(k, k2), a2) == True{} : Bool}}
+      +h1 = {h : K.Yes(Bool.and(Nat.is_eq(k, k2), a2))}
       +h2 = K.and.r(Nat.is_eq(k, k2), a2, h1)
       +h3 = K.and.r(Nat.is_eq(Bl.Num.code(t), Bl.Num.code(t2)), a3, h2)
       +h4 = K.and.r(Nat.is_eq(Bl.Num.code(u), Bl.Num.code(u2)), a4, h3)
-      %K.eq.nat(k, k2, K.and.l(Nat.is_eq(k, k2), a2, h1)) : {Bl.Piece{k, t, u, x, w} == Bl.Piece{_, t2, u2, x2, w2} : Bl.Piece}
-      %num.eq(t, t2, K.and.l(Nat.is_eq(Bl.Num.code(t), Bl.Num.code(t2)), a3, h2)) : {Bl.Piece{k, t, u, x, w} == Bl.Piece{k, _, u2, x2, w2} : Bl.Piece}
-      %num.eq(u, u2, K.and.l(Nat.is_eq(Bl.Num.code(u), Bl.Num.code(u2)), a4, h3)) : {Bl.Piece{k, t, u, x, w} == Bl.Piece{k, t, _, x2, w2} : Bl.Piece}
-      %Q.eq.of(x, x2, K.and.l(U32.is_eq(x, x2), a5, h4)) : {Bl.Piece{k, t, u, x, w} == Bl.Piece{k, t, u, _, w2} : Bl.Piece}
-      %W.eq.word(64n, w, w2, W.is_eq.cmp(Word.cmp(64n, w, w2), K.and.r(U32.is_eq(x, x2), a5, h4))) : {Bl.Piece{k, t, u, x, w} == Bl.Piece{k, t, u, x, _} : Bl.Piece}
+      %K.eq.nat(k, k2, K.and.l(Nat.is_eq(k, k2), a2, h1)) : {t1 == Bl.Piece{_, t2, u2, x2, w2} : Bl.Piece}
+      %num.eq(t, t2, K.and.l(Nat.is_eq(Bl.Num.code(t), Bl.Num.code(t2)), a3, h2)) : {t1 == Bl.Piece{k, _, u2, x2, w2} : Bl.Piece}
+      %num.eq(u, u2, K.and.l(Nat.is_eq(Bl.Num.code(u), Bl.Num.code(u2)), a4, h3)) : {t1 == Bl.Piece{k, t, _, x2, w2} : Bl.Piece}
+      %Q.eq.of(x, x2, K.and.l(U32.is_eq(x, x2), a5, h4)) : {t1 == Bl.Piece{k, t, u, _, w2} : Bl.Piece}
+      %W.eq.word(64n, w, w2, W.is_eq.cmp(Word.cmp(64n, w, w2), K.and.r(U32.is_eq(x, x2), a5, h4))) : {t1 == Bl.Piece{k, t, u, x, _} : Bl.Piece}
       {==}
 
-def same.eq(p: Maybe<&2, Bl.Piece>, q: Maybe<&2, Bl.Piece>, +x: Sx.Wasm.Instr, +y: Sx.Wasm.Instr, h: {Bl.Piece.same(p, q) == True{} : Bool}, a: Back(p, x), b: Back(q, y)) -> {x == y : Sx.Wasm.Instr}:
+def same.eq(p: Maybe<&2, Bl.Piece>, q: Maybe<&2, Bl.Piece>, +x: Sx.Wasm.Instr, +y: Sx.Wasm.Instr, h: K.Yes(Bl.Piece.same(p, q)), a: Back(p, x), b: Back(q, y)) -> {x == y : Sx.Wasm.Instr}:
   match p q:
     case Some{+r} Some{+s}:
       %a : {_ == y : Sx.Wasm.Instr}
       %b : {back(r) == _ : Sx.Wasm.Instr}
-      Equal.cong(Bl.Piece, Sx.Wasm.Instr, v => back(v), r, s, piece.eq(r, s, h))
-    case Some{_} None{}:
+      %piece.eq(r, s, h) : {back(r) == back(_) : Sx.Wasm.Instr}
+      {==}
+    case _ None{}:
       K.ff({x == y : Sx.Wasm.Instr}, h)
     case None{} Some{_}:
       K.ff({x == y : Sx.Wasm.Instr}, h)
-    case None{} None{}:
-      K.ff({x == y : Sx.Wasm.Instr}, h)
-
-# x is y, when the numbers say so
-def is.at(+x: Sx.Wasm.Instr, +y: Sx.Wasm.Instr, h: {Bl.Piece.same(Bl.Piece.of(x), Bl.Piece.of(y)) == True{} : Bool}) -> {x == y : Sx.Wasm.Instr}:
-  same.eq(Bl.Piece.of(x), Bl.Piece.of(y), x, y, h, back.of(x), back.of(y))
 
 def after(js: List<&2, Fo.Is>, +t: U32, k: Code(), +r: Code(), h: {Bl.After(js, t, k) == Some{r} : Maybe<&2, Code()>}) -> {k == Bl.Is.code(js, t, r) : Code()}:
   match js k:
@@ -313,4 +310,5 @@ def after(js: List<&2, Fo.Is>, +t: U32, k: Code(), +r: Code(), h: {Bl.After(js, 
     case Con{_, _} Nil{}:
       K.none.some(Code(), {k == Bl.Is.code(js, t, r) : Code()}, r, h)
     case Con{+i, +j2} Con{+x, +k2}:
-      By.bool.of(Bl.Is.at(i, t, x), b => @h2: {Bl.After.if(b, Bl.After(j2, t, k2)) == Some{r} : Maybe<&2, Code()>} -> {Con{x, k2} == Con{Bl.Is.instr(i, t), Bl.Is.code(j2, t, r)} : Code()}, eb => h2 => (%Equal.sym(Sx.Wasm.Instr, x, Bl.Is.instr(i, t), is.at(x, Bl.Is.instr(i, t), eb)) : {Con{_, k2} == Con{Bl.Is.instr(i, t), Bl.Is.code(j2, t, r)} : Code()}; Equal.cong(Code(), Code(), q => Con{Bl.Is.instr(i, t), q}, k2, Bl.Is.code(j2, t, r), after(j2, t, k2, r, h2))), eb => h2 => K.none.some(Code(), {Con{x, k2} == Con{Bl.Is.instr(i, t), Bl.Is.code(j2, t, r)} : Code()}, r, h2))(h)
+      +t1 = Bl.Is.instr(i, t)
+      By.bool.of(Bl.Is.at(i, t, x), b => @h2: {Bl.After.if(b, Bl.After(j2, t, k2)) == Some{r} : Maybe<&2, Code()>} -> {Con{x, k2} == Con{t1, Bl.Is.code(j2, t, r)} : Code()}, eb => h2 => (%Equal.sym(Sx.Wasm.Instr, x, t1, same.eq(Bl.Piece.of(x), Bl.Piece.of(t1), x, t1, eb, back.of(x), back.of(t1))) : {Con{_, k2} == Con{t1, Bl.Is.code(j2, t, r)} : Code()}; (%after(j2, t, k2, r, h2) : {Con{t1, k2} == Con{t1, _} : Code()}; {==})), eb => h2 => K.none.some(Code(), {Con{x, k2} == Con{t1, Bl.Is.code(j2, t, r)} : Code()}, r, h2))(h)

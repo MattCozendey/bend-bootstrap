@@ -1271,21 +1271,13 @@ def Maybe.if(c: Bool, a: Unit -> Maybe<&2, Prim>, b: Unit -> Maybe<&2, Prim>) ->
     case False{}:
       b(Unit{})
 
-# a && b, where b is only looked at when a is True
-def Bool.all(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      b(Unit{})
-    case False{}:
-      a
-
 # whether the name k has the letters cs
 def Name.has(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
   match k cs:
     case Nil{} Nil{}:
       True{}
     case Con{b, k2} Con{c, cs2}:
-      Bool.all(U32.is_eq(Sd.Byte.to_u32(b), c), u => Name.has(k2, cs2))
+      Sd.Bool.then(U32.is_eq(Sd.Byte.to_u32(b), c), u => Name.has(k2, cs2))
     case _ _:
       False{}
 
@@ -1893,13 +1885,6 @@ def Term.ren(+r: Ren, t: Bk.Term) -> Bk.Term:
     case Bk.Term.Rwt{e, P, f}:
       Bk.Term.Rwt{Term.ren(r, e), Term.ren(r, P), Term.ren(r, f)}
 
-def Names.has(ns: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> Bool:
-  match ns:
-    case Nil{}:
-      False{}
-    case Con{n, rest}:
-      Bool.or(Sd.Name.is_eq(n, k), Names.has(rest, k))
-
 # the labels that the terms of numbers and quantities are made of
 def Ren.kept() -> List<&2, List<&2, Word(8n)>>:
   [Name.of([81, 48]), Name.of([81, 49]), Name.of([81, 50]), Pg.Program.name.unit(), Pg.Program.name.true(), Pg.Program.name.false(),
@@ -1907,7 +1892,7 @@ def Ren.kept() -> List<&2, List<&2, Word(8n)>>:
 
 # z is none of the names as and bs
 def Ren.fresh(+z: List<&2, Word(8n)>, as: List<&2, List<&2, Word(8n)>>, bs: List<&2, List<&2, Word(8n)>>) -> Bool:
-  Bool.not(Bool.or(Names.has(as, z), Names.has(bs, z)))
+  Bool.not(Bool.or(Sd.Names.has(as, z), Sd.Names.has(bs, z)))
 
 # a and b are as long, and no name of them comes twice or is one of Ren.kept
 def Ren.ok.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) -> Bool:
@@ -1915,7 +1900,7 @@ def Ren.ok.go(a: List<&2, List<&2, Word(8n)>>, b: List<&2, List<&2, Word(8n)>>) 
     case Nil{} Nil{}:
       True{}
     case Con{+x, +as} Con{+y, +bs}:
-      Bool.all(Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Ren.fresh(x, as, bs), Bool.and(Ren.fresh(y, as, bs), Bool.and(Bool.not(Names.has(Ren.kept(), x)), Bool.not(Names.has(Ren.kept(), y)))))), u => Ren.ok.go(as, bs))
+      Sd.Bool.then(Bool.and(Bool.not(Sd.Name.is_eq(x, y)), Bool.and(Ren.fresh(x, as, bs), Bool.and(Ren.fresh(y, as, bs), Bool.and(Bool.not(Sd.Names.has(Ren.kept(), x)), Bool.not(Sd.Names.has(Ren.kept(), y)))))), u => Ren.ok.go(as, bs))
     case _ _:
       False{}
 
@@ -1950,7 +1935,7 @@ def Name.starts(k: List<&2, Word(8n)>, cs: List<&2, U32>) -> Bool:
     case _ Nil{}:
       True{}
     case Con{b, k2} Con{c, cs2}:
-      Bool.all(U32.is_eq(Sd.Byte.to_u32(b), c), u => Name.starts(k2, cs2))
+      Sd.Bool.then(U32.is_eq(Sd.Byte.to_u32(b), c), u => Name.starts(k2, cs2))
     case Nil{} _:
       False{}
 
@@ -2071,7 +2056,7 @@ def Def.fit(+px: List<&2, Word(8n)>, d: Maybe<&2, Bk.Def>, +k: List<&2, Word(8n)
 def Fit.is(f: Maybe<&2, Fit>, p: Prim, go: List<&2, Prim> -> List<&2, List<&2, Word(8n)>> -> Bool) -> Bool:
   match f:
     case Some{Fit{q, us, cs}}:
-      Bool.all(Nat.is_eq(Prim.id(q), Prim.id(p)), u => go(us, cs))
+      Sd.Bool.then(Nat.is_eq(Prim.id(q), Prim.id(p)), u => go(us, cs))
     case None{}:
       False{}
 
@@ -2082,7 +2067,7 @@ def Prims.are(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, us: List<&2,
     case _ Nil{} Nil{}:
       True{}
     case 1n++m Con{p, us2} Con{+c, cs2}:
-      Bool.all(Fit.is(Def.fit(px, Nm.Trie.get(Bk.Def, c, t), c), p, vs => ds => Prims.are(px, m, t, vs, ds)), u => Prims.are(px, 1n+m, t, us2, cs2))
+      Sd.Bool.then(Fit.is(Def.fit(px, Nm.Trie.get(Bk.Def, c, t), c), p, vs => ds => Prims.are(px, m, t, vs, ds)), u => Prims.are(px, 1n+m, t, us2, cs2))
     case _ _ _:
       False{}
 

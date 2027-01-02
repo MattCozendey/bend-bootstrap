@@ -24,6 +24,9 @@ import ../../Drive/proofs/prog_homes.bend as H
 import ../impl.bend as Fa
 import ./plain.bend as Pl
 import ./specs.bend as Ps
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Spirv/Build/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
 # What a program says
 # -------------------
@@ -34,23 +37,23 @@ def Has(ss: List<&2, D.Spec>, -E: D.Env) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{+f, t, l, g}, rest}:
-      R.P2(R.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == l : D.Fit}, {N.Fn.gives(E, f) == g : Bool}), Has(rest, E))
+      K1.P2(K1.P3({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == l : D.Fit}, {N.Fn.gives(E, f) == g : Bool}), Has(rest, E))
 
 # the frame of tree(k,1) and tree(k,2): it gets the list of the arguments, and gives it to
 # the code of k
 def Joined.block(+k: List<&2, Word(8n)>) -> Fl.Block:
-  Fl.Block{Nt.Fn.def{Nt.Side.tree{}, k, 3n}, Fl.Way.frame{}, 1n, Fl.Code.jump{Nt.Fn.tree(k), [Fl.Atom.loc{0n}]}}
+  Te.Block.def(k)
 
 # p has it. K has no state where this frame starts, so a block that pushes it goes on
 # through it
 def Joined.in(-p: Fs.Prog, -k: List<&2, Word(8n)>) -> Data:
-  {Fl.Block.find(Fs.Prog.blocks(p), Nt.Fn.def{Nt.Side.tree{}, k, 3n}) == Some{Joined.block(k)} : Maybe<&2, Fl.Block>}
+  {Fl.Block.find(Fs.Prog.blocks(p), Te2.def.tree(k)) == Some{Joined.block(k)} : Maybe<&2, Fl.Block>}
 
 # E has the blocks for the code of each function whose tree the program p has, and p has
 # them too
 def Trees(-p: Fs.Prog, -E: D.Env) -> Type:
   @+k: List<&2, Word(8n)> -> @+dead: Bool -> @+c: Cd.Code -> @e: {Cd.Def.find(D.Env.defs(E), k) == Some{Cd.Def.fun{k, dead, c}} : Maybe<&2, Cd.Def>} ->
-    @h: R.True(Fs.Parts.has(S.Prog.parts(p), Nt.Home.def{Nt.Side.tree{}, k})) -> R.P2(Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E), Joined.in(p, k))
+    @h: S.Yes.has(p, k) -> K1.P2(Has(Ps.Side.specs(Nt.Side.tree{}, Nm.Trie.empty{}, Nil{}, Cd.Def.fun{k, dead, c}), E), Joined.in(p, k))
 
 # what ns says of a def is true
 def Infos.are_true(-ns: Nm.Trie<Fc.Info>, -E: D.Env) -> Type:
@@ -60,7 +63,7 @@ def Infos.are_true(-ns: Nm.Trie<Fc.Info>, -E: D.Env) -> Type:
 def Block.in(b: Fl.Block, -E: D.Env, -p: Fs.Prog) -> Data:
   match b:
     case Fl.Block{_, _, _, c}:
-      R.True(H.Code.in(c, S.Env.names(E), S.Prog.parts(p)))
+      K1.Yes(H.Code.in(c, S.Env.names(E), S.Prog.parts(p)))
 
 # Laws
 # ----
@@ -68,11 +71,11 @@ def Block.in(b: Fl.Block, -E: D.Env, -p: Fs.Prog) -> Data:
 # b is the block f, it has a template in E, and it does what K does
 def Done(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -b: Fl.Block) -> Type:
   Sigma<&1, &1, Dr.Tpl, t => Sigma<&1, &1, Fl.Code, c =>
-    Sigma<&1, &1, R.P2({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
+    Sigma<&1, &1, K1.P2({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
 
 # what E says of the first block for the calls of the def k, which is d
 def Entry(-E: D.Env, -k: List<&2, Word(8n)>, -d: Bk.Def) -> Data:
-  R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(S.Def.code(D.Env.book(E), d), E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit})
+  K1.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(S.Def.code(D.Env.book(E), d), E, k)} : Maybe<&2, Dr.Tpl>}, K1.No(N.Fn.gives(E, Nt.Fn.call(k))), {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit})
 
 # LAW: each plain block of the side s of a def is right. as: the arguments that its calls
 # give at once

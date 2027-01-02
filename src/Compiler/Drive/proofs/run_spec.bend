@@ -26,6 +26,9 @@ import ./rel.bend as R
 import ./tab_spec.bend as T
 import ./act_spec.bend as A
 import ./run.bend as N
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
+import ../../Flat/proofs/terms.bend as Te2
 
 # LAW: K is never wrong in a turn of a session, and takes each value for what it is
 law run.sane:
@@ -42,24 +45,61 @@ law run.sane:
 def Def.code(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Cd.Def:
   Bd.Def.code(Bw.Book.found(ds), Nv.Sigs.of(ds), d)
 
+def name.code(ds: List<&2, Bk.Def>, d: Bk.Def) -> List<&2, Word(8n)>:
+  Cd.Def.name(Def.code(ds, d))
+
+def def.call(ds: List<&2, Bk.Def>, d: Bk.Def) -> Nt.Home:
+  Nt.Home.def{Nt.Side.call{}, name.code(ds, d)}
+
+def def.value(ds: List<&2, Bk.Def>, d: Bk.Def) -> Nt.Home:
+  Nt.Home.def{Nt.Side.value{}, name.code(ds, d)}
+
+
+def size.code(ds: List<&2, Bk.Def>, d: Bk.Def) -> Nat:
+  Fc.Def.size(Def.code(ds, d))
+
+
+def of.size(p: Nat, ds: List<&2, Bk.Def>, d: Bk.Def) -> Dr.Oracle:
+  Dr.Oracle.of(1n+p, Fc.Def.size(Def.code(ds, d)))
+
+
 def Defs.ifaces(+ds: List<&2, Bk.Def>) -> Nm.Trie<Bd.Iface>:
   Bd.Defs.ifaces(ds, Bw.Book.found(ds), Nv.Sigs.of(ds), Bd.Defs.of(ds))
 
 def Def.info(+ds: List<&2, Bk.Def>, d: Bk.Def) -> Fc.Info:
   Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d), Defs.ifaces(ds)))
 
+def length.info(ds: List<&2, Bk.Def>, d: Bk.Def) -> Nat:
+  List.length(&2, Bool, Dr.Info.ds(Def.info(ds, d)))
+
+
 def Def.ctx(+ds: List<&2, Bk.Def>, s: Nt.Side, +d: Bk.Def) -> Dr.Ctx:
   Dr.Ctx{Nt.Home.def{s, Cd.Def.name(Def.code(ds, d))}, Def.code(ds, d),
     Dr.Info.own(Bd.Scope.infos(Bd.Scope.of(Bd.Def.names(d), Defs.ifaces(ds))), Def.info(ds, d), Def.code(ds, d))}
 
+def ctx.call(ds: List<&2, Bk.Def>, d: Bk.Def) -> Dr.Ctx:
+  Def.ctx(ds, Nt.Side.call{}, d)
+
+def calls.code(+ds: List<&2, Bk.Def>, +d: Bk.Def, p: Nat) -> Dr.Blocks:
+  Dr.Def.calls(Def.code(ds, d), Def.info(ds, d), ctx.call(ds, d), of.size(p, ds, d), Dr.Acts.of(size.code(ds, d)))
+
+
+def ctx.value(ds: List<&2, Bk.Def>, d: Bk.Def) -> Dr.Ctx:
+  Def.ctx(ds, Nt.Side.value{}, d)
+
+
+def values.code(+ds: List<&2, Bk.Def>, +d: Bk.Def, p: Nat) -> Dr.Blocks:
+  Dr.Def.values(Def.code(ds, d), Def.info(ds, d), Def.ctx(ds, Nt.Side.value{}, d), Dr.Oracle.of(1n+p, Fc.Def.size(Def.code(ds, d))), Dr.Acts.of(Fc.Def.size(Def.code(ds, d))))
+
+
 # d is the def k of the book ds
 def Def.at(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -d: Bk.Def) -> Data:
-  {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Some{d} : Maybe<&2, Bk.Def>}
+  {Te.get.of(k, ds) == Some{d} : Maybe<&2, Bk.Def>}
 
 # cx is what Build gives the optimizer for a def of the book of E, or the same for a loop
 def Ctx.made(-cx: Dr.Ctx, +E: D.Env) -> Data:
   Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Bk.Def, d => Sigma<&2, &2, Nt.Side, s => Sigma<&2, &2, Dr.Loop, l =>
-    R.P2(Def.at(D.Env.book(E), k, d), {cx == Dr.Ctx.with(Def.ctx(D.Env.book(E), s, d), l) : Dr.Ctx})>>>>
+    K1.P2(Def.at(D.Env.book(E), k, d), {cx == Dr.Ctx.with(Def.ctx(D.Env.book(E), s, d), l) : Dr.Ctx})>>>>
 
 # LAW: what Build gives is true
 law ctx.made:
@@ -74,8 +114,7 @@ law ctx.made:
 # the block f is one of the optimizer's, and has the template t: it gets values of terms,
 # and gives one
 def Own(-E: D.Env, -f: Nt.Fn, -t: Dr.Tpl) -> Data:
-  R.P4({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == D.Fit.terms{} : D.Fit}, {N.Fn.waits(E, f) == False{} : Bool},
-    {N.Fn.gives(E, f) == False{} : Bool})
+  K1.P4({D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>}, {D.Fn.gets(E, f) == D.Fit.terms{} : D.Fit}, K1.No(N.Fn.waits(E, f)), K1.No(N.Fn.gives(E, f)))
 
 # E has the blocks td, which the optimizer made with cx
 def Todos.own(td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -E: D.Env) -> Data:
@@ -83,13 +122,13 @@ def Todos.own(td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -E: D.Env) -> Data:
     case Nil{}:
       Unit
     case Con{Dr.Todo{u, t}, rest}:
-      R.P2(Own(E, Dr.Ctx.fn(cx, u), t), Todos.own(rest, cx, E))
+      K1.P2(Own(E, Dr.Ctx.fn(cx, u), t), Todos.own(rest, cx, E))
 
 # E has the block where the calls of each def go, the optimizer's or the plain one. It gets
 # values of terms
 def Entries(-E: D.Env) -> Type:
   @+k: List<&2, Word(8n)> -> @+d: Cd.Def -> @e: {Cd.Def.find(D.Env.defs(E), k) == Some{d} : Maybe<&2, Cd.Def>} ->
-    R.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(d, E, k)} : Maybe<&2, Dr.Tpl>}, {N.Fn.gives(E, Nt.Fn.call(k)) == False{} : Bool}, {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit})
+    K1.P3({D.Spec.at(E, Nt.Fn.call(k)) == Some{R.Call.tpl(d, E, k)} : Maybe<&2, Dr.Tpl>}, K1.No(N.Fn.gives(E, Nt.Fn.call(k))), {D.Fn.gets(E, Nt.Fn.call(k)) == D.Fit.terms{} : D.Fit})
 
 def Todos.find.if(hit: Bool, t: Dr.Tpl, rest: Unit -> Maybe<&2, Dr.Tpl>) -> Maybe<&2, Dr.Tpl>:
   match hit:
@@ -126,16 +165,16 @@ def Memo.fit(ms: List<&2, Dr.Memo>, -td: List<&2, Dr.Todo>) -> Data:
     case Nil{}:
       Unit
     case Con{m, rest}:
-      R.P2(Memo.fits(m, td), Memo.fit(rest, td))
+      K1.P2(Memo.fits(m, td), Memo.fit(rest, td))
 
 def Memos.fit(ms: Dr.Memos, -td: List<&2, Dr.Todo>) -> Data:
   match ms:
     case Dr.Memos.none{}:
       Unit
     case Dr.Memos.node{_, ms0, lo, hi}:
-      R.P3(Memo.fit(ms0, td), Memos.fit(lo, td), Memos.fit(hi, td))
+      K1.P3(Memo.fit(ms0, td), Memos.fit(lo, td), Memos.fit(hi, td))
     case Dr.Memos.more{_, eq, lo, hi}:
-      R.P3(Memos.fit(eq, td), Memos.fit(lo, td), Memos.fit(hi, td))
+      K1.P3(Memos.fit(eq, td), Memos.fit(lo, td), Memos.fit(hi, td))
 
 def Plain.fits(pl: Maybe<&2, Nat>, -td: List<&2, Dr.Todo>, -t: Dr.Tpl) -> Data:
   match pl:
@@ -149,12 +188,20 @@ def World.todos(w: Dr.World) -> List<&2, Dr.Todo>:
     case Dr.World{_, _, td, _, _}:
       td
 
+def find.todos(w: Dr.World, u: Nat) -> Maybe<&2, Dr.Tpl>:
+  Todos.find(World.todos(w), u)
+
+
+def Yes.go_down(-w: Dr.World, -lo: Nat) -> Data:
+  K1.Yes(Todos.go_down(World.todos(w), Dr.World.count(w), lo))
+
+
 # what w says of the blocks is true: their numbers, from lo on, the templates that have
 # one, and the plain version of the block of the template t
 def World.fits(w: Dr.World, -t: Dr.Tpl, -lo: Nat) -> Data:
   match w:
     case Dr.World{u, ms, td, _, pl}:
-      R.P3(R.True(Todos.go_down(td, u, lo)), Memos.fit(ms, td), Plain.fits(pl, td, t))
+      K1.P3(K1.Yes(Todos.go_down(td, u, lo)), Memos.fit(ms, td), Plain.fits(pl, td, t))
 
 # w2 has the blocks of w, and perhaps more
 def World.grows(-w: Dr.World, -w2: Dr.World) -> Data:
@@ -164,7 +211,7 @@ def World.grows(-w: Dr.World, -w2: Dr.World) -> Data:
 law tpl.same:
   for +a: Dr.Tpl
   for +b: Dr.Tpl
-  for h: R.True(Dr.Tpl.is_eq(a, b))
+  for h: K1.Yes(Dr.Tpl.is_eq(a, b))
   {a == b : Dr.Tpl}
 
 # LAW: the number that a template gets is that of its block
@@ -177,7 +224,7 @@ law place.fits:
   for +u: Nat
   for +w2: Dr.World
   for e: {Dr.World.place(w, h) == Dr.Placed{u, w2} : Dr.Placed}
-  R.P3(World.fits(w2, t, lo), World.grows(w, w2), {Todos.find(World.todos(w2), u) == Some{h} : Maybe<&2, Dr.Tpl>})
+  K1.P3(World.fits(w2, t, lo), World.grows(w, w2), {Todos.find(World.todos(w2), u) == Some{h} : Maybe<&2, Dr.Tpl>})
 
 # Shared states
 # -------------
@@ -192,7 +239,7 @@ law recall.fits:
   for +a: Dr.Act
   for +w2: Dr.World
   for e: {Dr.World.recall(s, w) == Dr.Acted{a, w2} : Dr.Acted}
-  R.P2(World.fits(w2, t, lo), {World.todos(w2) == World.todos(w) : List<&2, Dr.Todo>})
+  K1.P2(World.fits(w2, t, lo), {World.todos(w2) == World.todos(w) : List<&2, Dr.Todo>})
 
 # LAW: what a second path does with a shared state is right
 law recall.ok:
@@ -226,7 +273,7 @@ law run.fits:
   for +w2: Dr.World
   for +h2: Dr.Chooser
   for e: Driven.is(Dr.Drive.run(n, cx, t, Dr.Acted{a, w}, h), c, w2, h2)
-  R.P2(World.fits(w2, t, lo), World.grows(w, w2))
+  K1.P2(World.fits(w2, t, lo), World.grows(w, w2))
 
 # Rounds
 # ------
@@ -238,8 +285,7 @@ law run.fits:
 # world w. lo: how many blocks came first
 def Block.made(-b: Fl.Block, -u: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
   Sigma<&2, &2, Fl.Code, c => Sigma<&2, &2, Dr.World, w1 => Sigma<&2, &2, Dr.Chooser, h1 => Sigma<&2, &2, Dr.World, w2 => Sigma<&2, &2, Dr.Chooser, h2 =>
-    R.P4({b == Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c) : Fl.Block}, World.fits(Dr.World.plain(w1, None{}), t, lo), Driven.is(Dr.Tpl.drive(t, cx, w1, h1), c, w2, h2),
-      World.grows(w2, w))>>>>>
+    K1.P4({b == Dr.Tpl.block(t, Dr.Ctx.fn(cx, u), c) : Fl.Block}, World.fits(Dr.World.plain(w1, None{}), t, lo), Driven.is(Dr.Tpl.drive(t, cx, w1, h1), c, w2, h2), World.grows(w2, w))>>>>>
 
 # the blocks bs are those of the templates td
 def Blocks.made(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo: Nat, -w: Dr.World) -> Data:
@@ -247,7 +293,7 @@ def Blocks.made(bs: List<&2, Fl.Block>, td: List<&2, Dr.Todo>, -cx: Dr.Ctx, -lo:
     case Nil{} Nil{}:
       Unit
     case Con{b, bs2} Con{Dr.Todo{u, t}, td2}:
-      R.P2(Block.made(b, u, t, cx, lo, w), Blocks.made(bs2, td2, cx, lo, w))
+      K1.P2(Block.made(b, u, t, cx, lo, w), Blocks.made(bs2, td2, cx, lo, w))
     case _ _:
       Empty
 
@@ -266,7 +312,7 @@ law rounds.made:
   for +h: Dr.Chooser
   for e: {Dr.Rounds.run(n, cx, lo, Dr.Blocks{Some{bs0}, w0, h0}) == Dr.Blocks{Some{bs}, w, h} : Dr.Blocks}
   exs new: List<&2, Fl.Block>
-  R.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(new, World.todos(w), cx, lo, w))
+  K1.P3({bs == List.append(&2, Fl.Block, new, bs0) : List<&2, Fl.Block>}, World.grows(w0, w), Blocks.made(new, World.todos(w), cx, lo, w))
 
 # lo: how many blocks came first. The block 0 of the calls of a def is one of them: it
 # starts only where K has the arguments in one list too (N.Called)
@@ -287,7 +333,7 @@ law run.ok:
   for +w: Dr.World
   for +h: Dr.Chooser
   for +lo: Nat
-  for after: R.True(Ctx.after(cx, lo))
+  for after: K1.Yes(Ctx.after(cx, lo))
   for f: World.fits(w, t, lo)
   for +c: Fl.Code
   for +w2: Dr.World
@@ -302,7 +348,7 @@ law run.ok:
   for +env0: Fl.Val
   for +fs: List<&2, Fl.Frame>
   for start: R.Starts(t, x, env0, fs)
-  for takes: R.True(N.Stack.takes(R.Cx.env(x), fs, False{}))
+  for takes: K1.Yes(N.Stack.takes(R.Cx.env(x), fs, False{}))
   for +env: Fl.Val
   for more: T.Longer(env0, env)
   for right: R.Act.is(a, x, env)
@@ -320,7 +366,7 @@ law tpl.ok:
   for +w: Dr.World
   for +h: Dr.Chooser
   for +lo: Nat
-  for after: R.True(Ctx.after(cx, lo))
+  for after: K1.Yes(Ctx.after(cx, lo))
   for f: World.fits(Dr.World.plain(w, None{}), t, lo)
   for +c: Fl.Code
   for +w2: Dr.World
@@ -342,7 +388,7 @@ def Block.at(-bs: List<&2, Fl.Block>, -u: Nat, -b: Fl.Block) -> Data:
 # b is the block f of the program p, and does what K does
 def Block.done(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -b: Fl.Block) -> Type:
   Sigma<&1, &1, Dr.Tpl, t => Sigma<&1, &1, Fl.Code, c =>
-    Sigma<&1, &1, R.P2(Own(E, f, t), {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
+    Sigma<&1, &1, K1.P2(Own(E, f, t), {b == Dr.Tpl.block(t, f, c) : Fl.Block}), _ => N.Block.right(p, E, f, t, c)>>>
 
 # the first block of the calls of the def d
 def Call.entry(+ds: List<&2, Bk.Def>, +d: Bk.Def) -> Dr.Tpl:
@@ -419,9 +465,13 @@ def Prog.parts(p: Fs.Prog) -> List<&2, Fs.Part>:
     case Fs.Prog{_, ps}:
       ps
 
+def Yes.has(-p: Fs.Prog, -k: List<&2, Word(8n)>) -> Data:
+  K1.Yes(Fs.Parts.has(Prog.parts(p), Te2.def.tree2(k)))
+
+
 # the program p has each home that s names and that has a def in bk
 def Within(-s: Fl.State, -bk: Nm.Trie<Bk.Def>, -p: Fs.Prog) -> Data:
-  R.True(Bp.Homes.within(State.homes(s), bk, Prog.parts(p)))
+  K1.Yes(Bp.Homes.within(State.homes(s), bk, Prog.parts(p)))
 
 def Step.within(s: Fl.Step, -bk: Nm.Trie<Bk.Def>, -p: Fs.Prog) -> Data:
   match s:
@@ -434,7 +484,7 @@ def Step.within(s: Fl.Step, -bk: Nm.Trie<Bk.Def>, -p: Fs.Prog) -> Data:
 law step.within:
   for +p: Fs.Prog
   for +bk: Nm.Trie<Bk.Def>
-  for closed: R.True(Bp.Prog.is_closed(p, bk))
+  for closed: K1.Yes(Bp.Prog.is_closed(p, bk))
   for +s: Fl.State
   for h: Within(s, bk, p)
   Step.within(Fl.State.step(Fs.Prog.blocks(p), s), bk, p)
@@ -445,30 +495,29 @@ def Env.names(E: D.Env) -> Nm.Trie<Bk.Def>:
 
 # the program has the block of each template of E, when it has its home
 def Has(-p: Fs.Prog, -E: D.Env) -> Type:
-  @+f: Nt.Fn -> @+t: Dr.Tpl -> @h: R.True(Bp.Homes.within([Bp.Fn.home(f)], Env.names(E), Prog.parts(p))) -> @e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>} ->
+  @+f: Nt.Fn -> @+t: Dr.Tpl -> @h: K1.Yes(Bp.Homes.within([Bp.Fn.home(f)], Env.names(E), Prog.parts(p))) -> @e: {D.Spec.at(E, f) == Some{t} : Maybe<&2, Dr.Tpl>} ->
     Sigma<&2, &2, Fl.Code, c => {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}>
 
 # s is the start of a block of the rank q, and K is there after m steps
 def Starts.at(-s: Fl.State, -p: Fs.Prog, -x: R.Cx, -m: Nat, -q: Nat) -> Data:
   Sigma<&2, &2, Nt.Fn, f => Sigma<&2, &2, Dr.Tpl, t => Sigma<&2, &2, Fl.Code, c => Sigma<&2, &2, Fl.Val, env => Sigma<&2, &2, List<&2, Fl.Frame>, fs => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P4({s == Fl.State{c, env, fs} : Fl.State}, {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>},
-      {q == N.Rank.of(f, t) : Nat}, N.Begins(f, t, x, m, env, fs, kf))>>>>>>
+    K1.P4({s == Fl.State{c, env, fs} : Fl.State}, {Fl.Block.find(Fs.Prog.blocks(p), f) == Some{Dr.Tpl.block(t, f, c)} : Maybe<&2, Fl.Block>}, {q == N.Rank.of(f, t) : Nat}, N.Begins(f, t, x, m, env, fs, kf))>>>>>>
 
 # s runs an unevaluated value, as Fl.Step.eval and Fl.Step.apply make it, and so does K
 # after m steps
 def Evals.at(-s: Fl.State, -x: R.Cx, -m: Nat) -> Data:
   Sigma<&2, &2, Fl.Val, v => Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Fl.Frame>, fs => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P5({s == Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{v, Fl.Val.nil{}}, fs} : Fl.State}, R.Is(D.Val.den(R.Cx.env(x), v), u), R.True(Ks.Val.is_term(u)),
-      N.Below(R.Cx.env(x), False{}, fs, kf), {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{u, Cd.Val.nil{}}, kf}} : Cd.Step})>>>>
+    R.P5({s == Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{v, Fl.Val.nil{}}, fs} : Fl.State}, R.is.den(x, v, u), K1.Yes(Ks.Val.is_term(u)),
+      N.Below.env(x, fs, kf), {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{u, Cd.Val.nil{}}, kf}} : Cd.Step})>>>>
 
 # the step s of the program is right, and later than a block of the rank q that started
 # where K is after n steps
 def Step.right(s: Fl.Step, -p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
   match s:
     case Fl.Step.next{t}:
-      Sigma<&2, &2, Nat, m => Sigma<&2, &2, Nat, r => R.P2(R.True(N.Later(n, m, q, r)), N.Alt(Starts.at(t, p, x, m, r), Evals.at(t, x, m)))>>
+      Sigma<&2, &2, Nat, m => Sigma<&2, &2, Nat, r => K1.P2(K1.Yes(N.Later(n, m, q, r)), K1.Alt(Starts.at(t, p, x, m, r), Evals.at(t, x, m)))>>
     case Fl.Step.done{v}:
-      Sigma<&2, &2, Nat, m => Sigma<&2, &2, Cd.Val, u => R.P3(R.Is(D.Val.den(R.Cx.env(x), v), u), R.True(Ks.Val.is_term(u)), {R.Cx.at(x, m) == Cd.Step.done{u} : Cd.Step})>>
+      Sigma<&2, &2, Nat, m => Sigma<&2, &2, Cd.Val, u => K1.P3(R.is.den(x, v, u), K1.Yes(Ks.Val.is_term(u)), {R.Cx.at(x, m) == Cd.Step.done{u} : Cd.Step})>>
     case Fl.Step.stuck{}:
       R.Stuck(x)
     case Fl.Step.wrong{}:
@@ -513,14 +562,13 @@ law eval.step:
 # 8 words more than K did
 def Reaches(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State) -> Data:
   Sigma<&2, &2, Nat, j => Sigma<&2, &2, Fl.Step, r =>
-    R.P3({Fl.State.run(1n+j, Fs.Prog.blocks(p), Fl.Step.next{s}) == r : Fl.Step}, R.Ever(x, Fs.Run.words(1n+j, Fs.Prog.blocks(p), Fl.Step.next{s})),
-      Step.right(r, p, x, n, q))>>
+    K1.P3({Fl.State.run(1n+j, Fs.Prog.blocks(p), Fl.Step.next{s}) == r : Fl.Step}, R.Ever(x, Fs.Run.words(1n+j, Fs.Prog.blocks(p), Fl.Step.next{s})), Step.right(r, p, x, n, q))>>
 
 # LAW: from the start of a block that is right, the program goes on to the next one
 law block.next:
   for +p: Fs.Prog
   for +x: R.Cx
-  for closed: R.True(Bp.Prog.is_closed(p, Env.names(R.Cx.env(x))))
+  for closed: K1.Yes(Bp.Prog.is_closed(p, Env.names(R.Cx.env(x))))
   for has: Has(p, R.Cx.env(x))
   for +real: N.Real(x)
   for +f: Nt.Fn

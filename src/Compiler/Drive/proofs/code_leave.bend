@@ -23,30 +23,35 @@ import ./code_ret.bend as Re
 # the laws of other packages that the proofs use are filled in these files
 import ./tab_go.bend as Tg
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # Jumps
 # -----
 
 # the end e on the frames gs, when the block goes on in the one of h
 def Goes(-e: Dr.End, -h: Dr.Tpl, -as: List<&2, Fl.Atom>, -first: Bool, -x: R.Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Type:
-  @q: Sigma<&2, &2, Fl.Val, vs => R.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, R.Enters(h, x, T.First.of(first, vs), gs))> -> R.End.is(e, x, env, gs)
+  @q: Sigma<&2, &2, Fl.Val, vs => K1.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, R.Enters(h, x, T.First.of(first, vs), gs))> -> R.End.is(e, x, env, gs)
 
 # the same from what K held: ev, the environment that the code at hand started with
-def jump.ev(ev: Maybe<&2, List<&2, Dr.Sym>>, +fu: Nat, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n),
-  +w: R.Went(Dr.Mode.goes(o), x, n), +xs: Cd.Val, +hs: List<&2, Cd.Frame>, +b: St.Below(fs, x, r, hs), +k: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, xs, hs}} : Cd.Step}, m: R.Kept(ev, fs, x, r, n), +fs2: List<&2, Dr.Fr>, +gs: List<&2, Cd.Frame>,
+def jump.ev(ev: Maybe<&2, List<&2, Dr.Sym>>, +fu: Nat, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Te.st.code(c, e, fs, t, o), x, env, r, n),
+  +w: R.Went(Dr.Mode.goes(o), x, n), +xs: Cd.Val, +hs: List<&2, Cd.Frame>, +b: St.Below(fs, x, r, hs), +k: {R.Cx.at(x, n) == Te.next.State(c, xs, hs) : Cd.Step}, m: R.Kept(ev, fs, x, r, n), +fs2: List<&2, Dr.Fr>, +gs: List<&2, Cd.Frame>,
   +a: St.Below(fs2, x, r, gs), +g: Dr.Tpl, +as: List<&2, Fl.Atom>, +first: Bool, +en: Dr.End,
-  j: @+e0: List<&2, Dr.Sym> -> @+ys: Cd.Val -> @+d: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys) -> T.Made.jumps(T.Made.kept(Dr.Made.ok{g, as}, t, e0), first, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs)),
+  j: @+e0: List<&2, Dr.Sym> -> @+ys: Cd.Val -> @+d: R.is.defs2(x, r, e0, ys) -> T.Made.jumps(T.Made.kept(Dr.Made.ok{g, as}, t, e0), first, x, env, r, gs, Te.next.State(c, xs, hs), R.Gives(ys, hs)),
   z: Goes(en, g, as, first, x, env, gs)) ->
-  A.Maybe.right(Dr.Act.if(Dr.St.keeps.of(ev, t, Dr.Tpl.env(g, as)), u => Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), fs2), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, en)), x, env):
+  A.Maybe.right(Dr.Act.if(Dr.St.keeps.of(ev, t, Dr.Tpl.env(g, as)), u => Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Te.st.code(c, e, fs, t, o)), fs2), Dr.Mode.goes(o), Te.st.code(c, e, fs, t, o), en)), x, env):
   match ev:
     case Some{+e0}:
       (+ys, q) = m
       (+hs2, q2) = q
       (+d, q3) = q2
       (b2, l) = q3
-      %Equal.sym(Bool, Dr.St.keeps.of(ev, t, Dr.Tpl.env(g, as)), Dr.Atoms.within(Dr.Tpl.env(g, as), Dr.Env.atoms(t, e0)), Fu.keeps.is(e0, t, Dr.Tpl.env(g, as))) :
-        A.Maybe.right(Dr.Act.if(_, u => Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), fs2), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, en)), x, env)
-      By.bool(Dr.Atoms.within(Dr.Tpl.env(g, as), Dr.Env.atoms(t, e0)), ok => @j2: T.Made.jumps(T.Kept.if(ok, Dr.Made.ok{g, as}), first, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs)) -> A.Maybe.right(Dr.Act.if(ok, u2 => Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), fs2), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, en)), x, env), j2 => Ta.push.ok(fu, Dr.Run.code{c, e}, fs, t, o, Dr.Mode.goes(o), fs2, en, x, env, r, n, h, gs, a, q4 => z(Ta.enters.of(g, as, first, x, env, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs), j2, n, Re.went.now(Dr.Mode.goes(o), x, n, w, q4), k, (%Ki.some.one(List<&2, Cd.Frame>, D.Frs.den(R.Cx.defs(x), r, fs, R.Cx.frames(x)), hs2, hs, b2, b) : R.Held(x, n, 4n, R.Gives(ys, _)); l)))), j2 => Unit{})((%Fu.kept.is(g, as, t, e0) : T.Made.jumps(_, first, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs)); j(e0, ys, d)))
+      +t3 = Te.next.State(c, xs, hs)
+      +t2 = Dr.Atoms.within(Dr.Tpl.env(g, as), Dr.Env.atoms(t, e0))
+      -t1 = Dr.St.end(Dr.Frs.pushes(fu, t, Dr.St.is_slow(Te.st.code(c, e, fs, t, o)), fs2), Dr.Mode.goes(o), Te.st.code(c, e, fs, t, o), en)
+      %Equal.sym(Bool, Dr.St.keeps.of(ev, t, Dr.Tpl.env(g, as)), t2, {==}) :
+        A.Maybe.right(Dr.Act.if(_, u => t1), x, env)
+      By.bool(t2, ok => @j2: T.Made.jumps(T.Kept.if(ok, Dr.Made.ok{g, as}), first, x, env, r, gs, t3, R.Gives(ys, hs)) -> A.Maybe.right(Dr.Act.if(ok, u2 => t1), x, env), j2 => Ta.push.ok(fu, Dr.Run.code{c, e}, fs, t, o, Dr.Mode.goes(o), fs2, en, x, env, r, n, h, gs, a, q4 => z(Ta.enters.of(g, as, first, x, env, gs, t3, R.Gives(ys, hs), j2, n, Re.went.now(Dr.Mode.goes(o), x, n, w, q4), k, (%K1.some.one(List<&2, Cd.Frame>, R.den.frames(x, r, fs), hs2, hs, b2, b) : R.Held(x, n, 4n, R.Gives(ys, _)); l)))), j2 => Unit{})((%Fu.kept.is(g, as, t, e0) : T.Made.jumps(_, first, x, env, r, gs, t3, R.Gives(ys, hs)); j(e0, ys, d)))
     case None{}:
       Unit{}
 
@@ -54,7 +59,7 @@ def jump.ev(ev: Maybe<&2, List<&2, Dr.Sym>>, +fu: Nat, +c: Cd.Code, +e: List<&2,
 # ---------
 
 # the environment that K held, if the state knows it; else the empty one will do
-def held.use(ev: Maybe<&2, List<&2, Dr.Sym>>, -fs: List<&2, Dr.Fr>, -x: R.Cx, -r: D.Rho(), -n: Nat, m: R.Kept(ev, fs, x, r, n)) -> Sigma<&2, &2, List<&2, Dr.Sym>, e0 => Sigma<&2, &2, Cd.Val, ys => R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)>>:
+def held.use(ev: Maybe<&2, List<&2, Dr.Sym>>, -fs: List<&2, Dr.Fr>, -x: R.Cx, -r: D.Rho(), -n: Nat, m: R.Kept(ev, fs, x, r, n)) -> Sigma<&2, &2, List<&2, Dr.Sym>, e0 => Sigma<&2, &2, Cd.Val, ys => R.is.defs2(x, r, e0, ys)>>:
   match ev:
     case Some{+e0}:
       (+ys, q) = m
@@ -66,19 +71,19 @@ def held.use(ev: Maybe<&2, List<&2, Dr.Sym>>, -fs: List<&2, Dr.Fr>, -x: R.Cx, -r
 
 # m, with the place of K that a jump to it gets to
 def Leads(-m: Dr.Made, -first: Bool, -t: Dr.Tab, -x: R.Cx, -env: Fl.Val, -r: D.Rho(), -gs: List<&2, Cd.Frame>, -p: Cd.Step, -hs: List<&2, Cd.Frame>) -> Type:
-  @+e0: List<&2, Dr.Sym> -> @+ys: Cd.Val -> @+d: R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys) -> T.Made.jumps(T.Made.kept(m, t, e0), first, x, env, r, gs, p, R.Gives(ys, hs))
+  @+e0: List<&2, Dr.Sym> -> @+ys: Cd.Val -> @+d: R.is.defs2(x, r, e0, ys) -> T.Made.jumps(T.Made.kept(m, t, e0), first, x, env, r, gs, p, R.Gives(ys, hs))
 
 # a template that misses the name i: it is a name of the state
 def miss.of(+i: Nat, +g: Dr.Tpl, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), -first: Bool, -gs: List<&2, Cd.Frame>, -p: Cd.Step, -hs: List<&2, Cd.Frame>,
-  h: Sigma<&2, &2, List<&2, Dr.Sym>, e0 => Sigma<&2, &2, Cd.Val, ys => R.Is(D.Syms.den(R.Cx.defs(x), r, e0), ys)>>, j: Leads(Dr.Made.miss{i, g}, first, t, x, env, r, gs, p, hs)) -> R.Named(r, i):
+  h: Sigma<&2, &2, List<&2, Dr.Sym>, e0 => Sigma<&2, &2, Cd.Val, ys => R.is.defs2(x, r, e0, ys)>>, j: Leads(Dr.Made.miss{i, g}, first, t, x, env, r, gs, p, hs)) -> R.Named(r, i):
   (+e0, q) = h
   (+ys, d) = q
   j(e0, ys, d)
 
 # the template of the code c with the environment e on the frames fs
-def tpl.leads(+w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +xs: Cd.Val, +b: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs),
+def tpl.leads(+w: Fl.Way, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool, +t: Dr.Tab, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +tb: R.TabOk(t, x, env, r), +xs: Cd.Val, +b: R.Is(R.den.defs(x, r, e), xs),
   +gs: List<&2, Cd.Frame>, +hs: List<&2, Cd.Frame>, +a: {D.Frs.den(R.Cx.defs(x), r, fs, gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}) ->
-  Leads(Dr.Go.tpl(t, w, T.Way.abs(w), c, e, fs, sl), T.Way.is_first(w), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs):
+  Leads(Dr.Go.tpl(t, w, T.Way.abs(w), c, e, fs, sl), T.Way.is_first(w), t, x, env, r, gs, Te.next.State(c, xs, hs), hs):
   e0 => ys => d => T.go.ok(t, x, env, r, tb, w, c, e, xs, b, sl, fs, gs, hs, a, e0, ys, d)
 
 # The way of a template
@@ -94,39 +99,6 @@ def Made.way(m: Dr.Made, -w: Fl.Way) -> Data:
 
 # Dr.St.tpl of a state gives a template of the way that it is asked for
 def tpl.way(+t: Dr.Tab, +w: Fl.Way, +b: Dr.Abs, +c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +sl: Bool) -> Made.way(Dr.Go.tpl(t, w, b, c, e, fs, sl), w):
-  %Equal.sym(Dr.Made, Dr.Go.tpl(t, w, b, c, e, fs, sl), Dr.Go.made.env(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e, b), t, w, c, fs, sl), Fu.go.is(t, w, b, c, e, fs, sl)) : Made.way(_, w)
-  {\{Dr.AbsSyms: ss => b2 => {\{Dr.AbsFrs: fs2 => \{Dr.Abs: _ => _ => _ => \{None: \{True: {==}; \{False: Unit{}; \{}}}; \{Some: _ => \{True: Unit{}; \{False: Unit{}; \{}}}; \{}}}; \{}}; \{}} : @r2: Dr.AbsFrs -> Made.way(Dr.Go.made(r2, w, c, ss, Dr.Abs.count(b2), sl), w)}(Dr.Abs.frs(t, fs, Dr.Mark.some{}, b2)); \{}} : @r3: Dr.AbsSyms -> Made.way(Dr.Go.made.env(r3, t, w, c, fs, sl), w)}(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e, b))
-
-def box.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r),
-  +w: R.Went(Dr.Mode.goes(o), x, n), +xs: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +hs: List<&2, Cd.Frame>, +b: St.Below(fs, x, r, hs), +k: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, xs, hs}} : Cd.Step},
-  +l: R.Kept(Dr.Mode.start(o), fs, x, r, n), +i: Nat) ->
-  A.Maybe.right(Dr.St.box.made(Dr.Go.tpl(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o)), Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), x, env):
-  Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, List.drop(&2, Dr.Fr, fs, i), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-    {D.Frs.den(R.Cx.defs(x), r, List.take(&2, Dr.Fr, fs, i), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}),
-    A.Maybe.right(Dr.St.box.made(Dr.Go.tpl(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o)), Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), x, env),
-    Ta.frs.part(fs, i, R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
-    +gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, List.drop(&2, Dr.Fr, fs, i), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-      {D.Frs.den(R.Cx.defs(x), r, List.take(&2, Dr.Fr, fs, i), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>},
-      A.Maybe.right(Dr.St.box.made(Dr.Go.tpl(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o)), Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), x, env), q,
-      a => a2 => {\{Dr.Made.ok: +g => +as => y2 => j2 => jump.ev(Dr.Mode.start(o), Dr.Abs.fuel(), c, e, fs, t, o, x, env, r, n, h, w, xs, hs, b, k, l, List.drop(&2, Dr.Fr, fs, i), gs, a, g, as, True{}, Dr.End.box{g, as}, e0 => ys => d2 => j2(e0, ys, d2), q3 => {\{Tuple: vs => \{Tuple: e2 => k2 => (vs, (e2, (y2, k2))); \{}}; \{}} : @q2: Sigma<&2, &2, Fl.Val, vs2 => R.P2({Fl.Atom.vals(env, as) == Some{vs2} : Maybe<&2, Fl.Val>}, R.Enters(g, x, T.First.of(True{}, vs2), gs))> -> R.End.is(Dr.End.box{g, as}, x, env, gs)}(q3)); \{Dr.Made.miss: +i0 => +g => y2 => j2 => Ac.task.act(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n, h, i0, miss.of(i0, g, t, x, env, r, True{}, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs, held.use(Dr.Mode.start(o), fs, x, r, n, l), j2)); \{Dr.Made.no: y2 => j2 => Unit{}; \{}}}} : @m2: Dr.Made -> @y2: Made.way(m2, Fl.Way.frame{}) -> @j2: Leads(m2, True{}, t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs) -> A.Maybe.right(Dr.St.box.made(m2, Dr.St{Dr.Run.code{c, e}, fs, t, o}, i), x, env)}(Dr.Go.tpl(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o)), tpl.way(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o)), (%{{==} : {T.Way.is_first(Fl.Way.frame{}) == True{} : Bool}} : Leads(Dr.Go.tpl(t, Fl.Way.frame{}, T.Way.abs(Fl.Way.frame{}), c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o)), _, t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs); tpl.leads(Fl.Way.frame{}, c, e, List.take(&2, Dr.Fr, fs, i), Dr.Mode.is_slow(o), t, x, env, r, tb, xs, d, gs, hs, a2)))))
-
-# By a jump
-# ---------
-
-def goto.ok(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +tb: R.TabOk(t, x, env, r),
-  +w: R.Went(Dr.Mode.goes(o), x, n), +xs: Cd.Val, +d: R.Is(D.Syms.den(R.Cx.defs(x), r, e), xs), +hs: List<&2, Cd.Frame>, +b: St.Below(fs, x, r, hs), +k: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, xs, hs}} : Cd.Step},
-  +l: R.Kept(Dr.Mode.start(o), fs, x, r, n), +g: Dr.Tpl, +as: List<&2, Fl.Atom>,
-  +m: {Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)) == Dr.Made.ok{g, as} : Dr.Made}) ->
-  A.Maybe.right(Dr.Act.if(Dr.St.keeps.of(Dr.Mode.start(o), t, Dr.Tpl.env(g, as)),
-    u => Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), Dr.Frs.older(fs)), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.End.goto{g, as})), x, env):
-  Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-    {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}),
-    A.Maybe.right(Dr.Act.if(Dr.St.keeps.of(Dr.Mode.start(o), t, Dr.Tpl.env(g, as)),
-      u => Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), Dr.Frs.older(fs)), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.End.goto{g, as})), x, env),
-    Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Dr.Frs.room()), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
-    gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-      {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>},
-      A.Maybe.right(Dr.Act.if(Dr.St.keeps.of(Dr.Mode.start(o), t, Dr.Tpl.env(g, as)),
-        u => Dr.St.end(Dr.Frs.pushes(Dr.Abs.fuel(), t, Dr.St.is_slow(Dr.St{Dr.Run.code{c, e}, fs, t, o}), Dr.Frs.older(fs)), Dr.Mode.goes(o), Dr.St{Dr.Run.code{c, e}, fs, t, o}, Dr.End.goto{g, as})), x, env), q,
-      a => a2 => jump.ev(Dr.Mode.start(o), Dr.Abs.fuel(), c, e, fs, t, o, x, env, r, n, h, w, xs, hs, b, k, l, Dr.Frs.older(fs), gs, a, g, as, T.Way.is_first(Fl.Way.run{}), Dr.End.goto{g, as},
-        e0 => ys => j0 => (%m : T.Made.jumps(T.Made.kept(_, t, e0), T.Way.is_first(Fl.Way.run{}), x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, R.Gives(ys, hs)); (tpl.leads(Fl.Way.run{}, c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o), t, x, env, r, tb, xs, d, gs, hs, a2) : Leads(Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)), T.Way.is_first(Fl.Way.run{}), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs))(e0, ys, j0)), q => q)))
+  +t1 = Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, e, b)
+  %Equal.sym(Dr.Made, Dr.Go.tpl(t, w, b, c, e, fs, sl), Dr.Go.made.env(t1, t, w, c, fs, sl), Fu.go.is(t, w, b, c, e, fs, sl)) : Made.way(_, w)
+  {\{Dr.AbsSyms: ss => b2 => {\{Dr.AbsFrs: fs2 => \{Dr.Abs: _ => _ => _ => \{None: \{True: {==}; \{False: Unit{}; \{}}}; \{Some: _ => \{True: Unit{}; \{False: Unit{}; \{}}}; \{}}}; \{}}; \{}} : @r2: Dr.AbsFrs -> Made.way(Dr.Go.made(r2, w, c, ss, Dr.Abs.count(b2), sl), w)}(Dr.Abs.frs(t, fs, Dr.Mark.some{}, b2)); \{}} : @r3: Dr.AbsSyms -> Made.way(Dr.Go.made.env(r3, t, w, c, fs, sl), w)}(t1)

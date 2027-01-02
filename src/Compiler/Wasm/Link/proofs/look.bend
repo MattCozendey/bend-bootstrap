@@ -16,6 +16,8 @@ import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./tag.bend as Tg
 import ./rel.bend as Re
+import ./flat.bend as Fla
+import ../../../../Shared/proofs/u32.bend as U3
 
 # Kinds and flags
 # ---------------
@@ -70,6 +72,54 @@ def Wd.kind(+n: Nu.Nums, w: Nt.Wd) -> U32:
     case _:
       33554431
 
+def is_eq.of11(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 8)
+
+
+def is_eq.of10(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 7)
+
+
+def is_eq.of9(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 6)
+
+
+def is_eq.of8(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 9)
+
+
+def is_eq.of7(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 5)
+
+
+def is_eq.of6(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 11)
+
+
+def is_eq.of5(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 10)
+
+
+def is_eq.of4(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 16)
+
+
+def is_eq.of3(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 13)
+
+
+def is_eq.of2(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  U32.is_eq(Wd.kind(n, x), 17)
+
+
+def is_eq.word(n: Nu.Nums, x: Nt.Wd, j: Nat) -> Bool:
+  U32.is_eq(Wd.kind(n, x), Em.Kind.word(j))
+
+
+def not.of2(n: Nu.Nums, x: Nt.Wd) -> Bool:
+  Bool.not(U32.is_lt(Wd.kind(n, x), 16))
+
+
 # how many words the flags of a pointer say
 def Cell.count(t: Nt.Cell) -> Nat:
   match t:
@@ -104,6 +154,22 @@ def Wd.flags(w: Nt.Wd) -> U32:
       Tg.Owned(u, 16)
     case _:
       0
+
+def hi.kind(n: Nu.Nums, +x: Nt.Wd) -> U32:
+  Em.Hi(Wd.kind(n, x), Wd.flags(x))
+
+
+def Bit.flags3(w: Nt.Wd) -> Bool:
+  U3.Bit(U32.shrn(Wd.flags(w), 5n))
+
+
+def Bit.flags2(w: Nt.Wd) -> Bool:
+  U3.Bit(U32.shrn(Wd.flags(w), 6n))
+
+
+def Bit.flags(w: Nt.Wd) -> Bool:
+  U3.Bit(U32.shrn(Wd.flags(w), 4n))
+
 
 # the words that have a kind
 def Wd.is_tagged(w: Nt.Wd) -> Bool:
@@ -164,7 +230,7 @@ def ref.hi(f: Nt.Fn, +hi: U32, +n: Nu.Nums) -> {Re.As.hi(Lo.Low.code(Em.Ref.put(
       {==}
 
 # the high half of a word that has a kind
-def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}:
+def hi(w: Nt.Wd, +n: Nu.Nums, h: K.Yes(Wd.is_tagged(w))) -> {Re.Hi(n, w) == hi.kind(n, w) : U32}:
   match w:
     case Nt.Wd.ptr{+t, +d, +a, +u}:
       cell.hi(t, d, a, u, n)
@@ -197,15 +263,15 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
     case Nt.Wd.fwd{_}:
       {==}
     case Nt.Wd.adr{_}:
-      K.ff({Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}, h)
+      K.ff({Re.Hi(n, w) == hi.kind(n, w) : U32}, h)
     case Nt.Wd.num{_}:
-      K.ff({Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}, h)
+      K.ff({Re.Hi(n, w) == hi.kind(n, w) : U32}, h)
     case Nt.Wd.slot{_, _}:
-      K.ff({Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}, h)
+      K.ff({Re.Hi(n, w) == hi.kind(n, w) : U32}, h)
     case Nt.Wd.raw{_}:
-      K.ff({Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}, h)
+      K.ff({Re.Hi(n, w) == hi.kind(n, w) : U32}, h)
     case Nt.Wd.flat{_, _}:
-      K.ff({Re.Hi(n, w) == Em.Hi(Wd.kind(n, w), Wd.flags(w)) : U32}, h)
+      K.ff({Re.Hi(n, w) == hi.kind(n, w) : U32}, h)
     case Nt.Wd.arr{_, _, _, False{}}:
       {==}
     case Nt.Wd.arr{_, _, _, True{}}:
@@ -214,7 +280,7 @@ def hi(w: Nt.Wd, +n: Nu.Nums, h: {Wd.is_tagged(w) == True{} : Bool}) -> {Re.Hi(n
 # Kinds are small
 # ---------------
 
-def word.few(m: Nat, h: {Nat.is_le(m, 32n) == True{} : Bool}) -> Tg.Few(Em.Kind.word(m)):
+def word.few(m: Nat, h: K.Yes(Nat.is_le(m, 32n))) -> Tg.Few(Em.Kind.word(m)):
   match m:
     case 0n:
       {==}
@@ -326,7 +392,7 @@ def cell.seven(t: Nt.Cell, +d: Bool, +u: Bool, +n: Nu.Nums, h: Re.Held(n, t)) ->
     case Nt.Cell.frame{}:
       Tg.owned.seven(u, d, 0n, {==})
 
-def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0}) == Some{v} : Maybe<&2, Nt.Wd>}) -> {Nat.is_le(m, 32n) == True{} : Bool}:
+def word.fits(+m: Nat, -w0: Word(m), -v: Nt.Wd, h: {Nt.Wd.fit(Nt.Wd.word{m, w0}) == Some{v} : Maybe<&2, Nt.Wd>}) -> K.Yes(Nat.is_le(m, 32n)):
   Re.fit.if(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, v, h)
 
 def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(n, w)):
@@ -347,7 +413,7 @@ def few(w: Nt.Wd, +n: Nu.Nums, m: Nu.Made(n), o: Re.Ok(n, w)) -> Tg.Few(Wd.kind(
       %Equal.sym(Word(32n), Sd.Word.pad(18n, 14n, N.from(18n, j)), W.cat(18n, 14n, N.from(18n, j), Word.zero(14n)), W.pad.cat(18n, 14n, N.from(18n, j))) : Tg.Few(U32.or(15, U32.shln(U32{_}, 6n)))
       hdr.bits(N.from(18n, j))
     case Nt.Wd.arr{+a, +s, +k, +uw843}:
-      Re.arr.few(n, a, s, k, uw843, o)
+      Fla.few(s, k, Re.arr.fits(n, a, s, k, uw843, o))
     case Nt.Wd.lab{_}:
       {==}
     case Nt.Wd.rfl{}:

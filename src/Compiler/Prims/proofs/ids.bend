@@ -3,6 +3,7 @@
 
 import Base
 import ../impl.bend as Pm
+import ./terms.bend as Te
 
 # the primitives, as Prim.id counts them
 def all() -> List<&2, Pm.Prim>:
@@ -26,21 +27,21 @@ def all() -> List<&2, Pm.Prim>:
     Pm.Prim.flt{Pm.Flt.lit_2139095041{}}, Pm.Prim.flt{Pm.Flt.f32_canon{}}, Pm.Prim.flt{Pm.Flt.f32_out{}}, Pm.Prim.flt{Pm.Flt.sd_cat{}}, Pm.Prim.flt{Pm.Flt.pack_of{}},
     Pm.Prim.flt{Pm.Flt.sd_high{}}, Pm.Prim.flt{Pm.Flt.sd_split{}}, Pm.Prim.flt{Pm.Flt.pack{}}, Pm.Prim.flt{Pm.Flt.inf{}}, Pm.Prim.flt{Pm.Flt.zero{}},
     Pm.Prim.flt{Pm.Flt.round_if{}}, Pm.Prim.flt{Pm.Flt.sd_is_zero{}}, Pm.Prim.flt{Pm.Flt.lit_2{}}, Pm.Prim.flt{Pm.Flt.lit_65536{}}, Pm.Prim.flt{Pm.Flt.offset{}},
-    Pm.Prim.flt{Pm.Flt.bias{}}, Pm.Prim.flt{Pm.Flt.emin{}}, Pm.Prim.flt{Pm.Flt.sd_resize{}}, Pm.Prim.flt{Pm.Flt.dir_is_up{}}, Pm.Prim.flt{Pm.Flt.round_field{}},
+    Pm.Prim.flt{Pm.Flt.bias{}}, Pm.Prim.flt{Pm.Flt.emin{}}, Pm.Prim.flt{Pm.Flt.sd_resize{}}, Te.flt.dir_is_up(), Pm.Prim.flt{Pm.Flt.round_field{}},
     Pm.Prim.flt{Pm.Flt.inf_field{}}, Pm.Prim.flt{Pm.Flt.round_bits{}}, Pm.Prim.flt{Pm.Flt.round_up{}}, Pm.Prim.flt{Pm.Flt.jam{}}, Pm.Prim.flt{Pm.Flt.shr_jam_step{}},
-    Pm.Prim.flt{Pm.Flt.shr_jam{}}, Pm.Prim.flt{Pm.Flt.lit_3{}}, Pm.Prim.flt{Pm.Flt.round_final{}}, Pm.Prim.flt{Pm.Flt.round_wide{}}, Pm.Prim.flt{Pm.Flt.normalize_if{}},
+    Pm.Prim.flt{Pm.Flt.shr_jam{}}, Pm.Prim.flt{Pm.Flt.lit_3{}}, Te.flt.round_final(), Pm.Prim.flt{Pm.Flt.round_wide{}}, Pm.Prim.flt{Pm.Flt.normalize_if{}},
     Pm.Prim.flt{Pm.Flt.sd_msb_go{}}, Pm.Prim.flt{Pm.Flt.sd_msb{}}, Pm.Prim.flt{Pm.Flt.normalize{}}, Pm.Prim.flt{Pm.Flt.round{}}, Pm.Prim.flt{Pm.Flt.class_round{}},
     Pm.Prim.flt{Pm.Flt.real_resize{}}, Pm.Prim.flt{Pm.Flt.sum_diff{}}, Pm.Prim.flt{Pm.Flt.sum_signed{}}, Pm.Prim.flt{Pm.Flt.sum_align{}}, Pm.Prim.flt{Pm.Flt.sum_of{}},
-    Pm.Prim.flt{Pm.Flt.sum{}}, Pm.Prim.flt{Pm.Flt.add_class{}}, Pm.Prim.flt{Pm.Flt.sd_push{}}, Pm.Prim.flt{Pm.Flt.sd_top{}}, Pm.Prim.flt{Pm.Flt.classify_of{}},
+    Pm.Prim.flt{Pm.Flt.sum{}}, Te.flt.add_class(), Pm.Prim.flt{Pm.Flt.sd_push{}}, Pm.Prim.flt{Pm.Flt.sd_top{}}, Te.flt.classify_of(),
     Pm.Prim.flt{Pm.Flt.sd_is_ones{}}, Pm.Prim.flt{Pm.Flt.classify_mag{}}, Pm.Prim.flt{Pm.Flt.classify_sign{}}, Pm.Prim.flt{Pm.Flt.unpack_sign{}}, Pm.Prim.flt{Pm.Flt.unpack_of{}},
     Pm.Prim.flt{Pm.Flt.unpack{}}, Pm.Prim.flt{Pm.Flt.classify{}}, Pm.Prim.flt{Pm.Flt.add{}}, Pm.Prim.flt{Pm.Flt.f32_add{}}, Pm.Prim.flt{Pm.Flt.with_sign{}},
     Pm.Prim.flt{Pm.Flt.width{}}, Pm.Prim.flt{Pm.Flt.neg{}}, Pm.Prim.flt{Pm.Flt.sub{}}, Pm.Prim.flt{Pm.Flt.f32_sub{}}, Pm.Prim.flt{Pm.Flt.real_mul{}},
     Pm.Prim.flt{Pm.Flt.mul_of{}}, Pm.Prim.flt{Pm.Flt.class_sign{}}, Pm.Prim.flt{Pm.Flt.mul_class{}}, Pm.Prim.flt{Pm.Flt.mul{}}, Pm.Prim.flt{Pm.Flt.f32_mul{}},
     Pm.Prim.flt{Pm.Flt.real_div_of{}}, Pm.Prim.flt{Pm.Flt.sd_divmod_fin{}}, Pm.Prim.flt{Pm.Flt.sd_divmod_shl{}}, Pm.Prim.flt{Pm.Flt.sd_divmod_rec{}}, Pm.Prim.flt{Pm.Flt.sd_divmod{}},
-    Pm.Prim.flt{Pm.Flt.real_div{}}, Pm.Prim.flt{Pm.Flt.div_of{}}, Pm.Prim.flt{Pm.Flt.div_class{}}, Pm.Prim.flt{Pm.Flt.div{}}, Pm.Prim.flt{Pm.Flt.f32_div{}},
+    Te.flt.real_div(), Pm.Prim.flt{Pm.Flt.div_of{}}, Pm.Prim.flt{Pm.Flt.div_class{}}, Pm.Prim.flt{Pm.Flt.div{}}, Pm.Prim.flt{Pm.Flt.f32_div{}},
     Pm.Prim.flt{Pm.Flt.real_sqrt_of{}}, Pm.Prim.flt{Pm.Flt.isqrt_step{}}, Pm.Prim.flt{Pm.Flt.isqrt{}}, Pm.Prim.flt{Pm.Flt.real_sqrt{}}, Pm.Prim.flt{Pm.Flt.sqrt_num{}},
     Pm.Prim.flt{Pm.Flt.sqrt_class{}}, Pm.Prim.flt{Pm.Flt.sqrt{}}, Pm.Prim.flt{Pm.Flt.f32_sqrt{}}, Pm.Prim.flt{Pm.Flt.lsb{}}, Pm.Prim.flt{Pm.Flt.real_integral_of{}},
-    Pm.Prim.flt{Pm.Flt.real_integral{}}, Pm.Prim.flt{Pm.Flt.integral_class{}}, Pm.Prim.flt{Pm.Flt.integral{}}, Pm.Prim.flt{Pm.Flt.f32_floor{}}, Pm.Prim.flt{Pm.Flt.f32_ceil{}},
+    Te.flt.real_integral(), Pm.Prim.flt{Pm.Flt.integral_class{}}, Pm.Prim.flt{Pm.Flt.integral{}}, Pm.Prim.flt{Pm.Flt.f32_floor{}}, Pm.Prim.flt{Pm.Flt.f32_ceil{}},
     Pm.Prim.flt{Pm.Flt.f32_trunc{}}, Pm.Prim.flt{Pm.Flt.convert_u{}}, Pm.Prim.flt{Pm.Flt.f32_convert{}}]
 
 def nth(ps: List<&2, Pm.Prim>, n: Nat) -> Pm.Prim:

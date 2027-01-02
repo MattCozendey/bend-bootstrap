@@ -10,6 +10,8 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Native/impl.bend as Nt
 import ./gc_spec.bend as Sp
 import ./gc_heap.bend as Hp
+import ./terms.bend as Te
+import ../../Wasm/Link/proofs/terms.bend as Te2
 
 # r with 1 + q steps
 def Does(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res) -> Data:
@@ -56,7 +58,7 @@ def Does(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, N
       Hp.Ex(Nt.Wd, w => Sp.And({Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)) == Some{w} : Maybe<&2, Nt.Wd>}, Does(d, q, Nt.Wds.snoc(ls, w), s, fs, r)))
     case Nt.Ins.flat_set{+a, +e, +d}:
       Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>},
-        Sp.And({Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s) == Some{t} : Maybe<&2, Nt.State>}, Does(d, q, ls, t, fs, r)))))
+        Sp.And({Te.of.set(s, a, ls, w) == Some{t} : Maybe<&2, Nt.State>}, Does(d, q, ls, t, fs, r)))))
     case Nt.Ins.flat_grow{+e, +d}:
       Hp.Ex(Nat, k => Hp.Ex(Nt.Wd, w => Hp.Ex(Nt.State, t => Sp.And({Nt.State.exp(s, e, ls) == Some{Nt.Wd.num{k}} : Maybe<&2, Nt.Wd>},
         Sp.And({Nt.State.flat.grow(s, k) == Nt.Made{w, t} : Nt.Made}, Does(d, q, Nt.Wds.snoc(ls, w), t, fs, r))))))
@@ -117,7 +119,7 @@ def code.then(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -v: Nt.Wd, -t: Nt.Stat
       %Equal.sym(Nt.Res, g(c), Nt.Res.ret{v, t}, e) : {Nt.Res.then(_, f) == r : Nt.Res}
       h
     case None{}:
-      K.ft({Nt.Res.wrong{} == r : Nt.Res}, Equal.cong(Nt.Res, Bool, x => is_wrong(x), Nt.Res.wrong{}, Nt.Res.ret{v, t}, e))
+      K.ft({Nt.Res.wrong{} == r : Nt.Res}, (%e : {is_wrong(Nt.Res.wrong{}) == is_wrong(_) : Bool}; {==}))
 
 def code.need(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -v: Nt.Wd, -t: Nt.State, -b: Bool, -f: Nt.Wd -> Nt.State -> Nt.Res, -r: Nt.Res, e: {Nt.Res.code(m, g) == Nt.Res.ret{v, t} : Nt.Res},
   n: {Nt.Test.run(Nt.Test.none{}, v, v) == Some{b} : Maybe<&2, Bool>}, h: {Nt.Res.need.if(Some{b}, v, t, f) == r : Nt.Res}) -> {Nt.Res.code(m, c => Nt.Res.need(g(c), f)) == r : Nt.Res}:
@@ -127,7 +129,7 @@ def code.need(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -v: Nt.Wd, -t: Nt.Stat
       %Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.none{}, v, v), Some{b}, n) : {Nt.Res.need.if(_, v, t, f) == r : Nt.Res}
       h
     case None{}:
-      K.ft({Nt.Res.wrong{} == r : Nt.Res}, Equal.cong(Nt.Res, Bool, x => is_wrong(x), Nt.Res.wrong{}, Nt.Res.ret{v, t}, e))
+      K.ft({Nt.Res.wrong{} == r : Nt.Res}, (%e : {is_wrong(Nt.Res.wrong{}) == is_wrong(_) : Bool}; {==}))
 
 # The run
 # -------
@@ -135,14 +137,14 @@ def code.need(m: Maybe<&2, Nt.Ins>, -g: Nt.Ins -> Nt.Res, -v: Nt.Wd, -t: Nt.Stat
 def does.ok(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, h: Does(c, q, ls, s, fs, r)) -> {Nt.Ins.run(1n+q, c, ls, s, fs) == r : Nt.Res}:
   match c h:
     case Nt.Ins.let{+e, +d} Tuple{+w, Tuple{g, k}}:
-      word.to(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs), r, g, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k))
+      word.to(Nt.State.exp(s, e, ls), w, w => Te.run.snoc(q, d, ls, w, s, fs), r, g, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k))
     case Nt.Ins.if{+o, +x, +y, +a, +b} Inl{Tuple{g, k}}:
       if.to(Nt.State.test(s, o, x, y, ls), True{}, u => Nt.Ins.run(1n+q, a, ls, s, fs), u => Nt.Ins.run(1n+q, b, ls, s, fs), r, g, does.ok(a, q, ls, s, fs, r, k))
     case Nt.Ins.if{+o, +x, +y, +a, +b} Inr{Tuple{g, k}}:
       if.to(Nt.State.test(s, o, x, y, ls), False{}, u => Nt.Ins.run(1n+q, a, ls, s, fs), u => Nt.Ins.run(1n+q, b, ls, s, fs), r, g, does.ok(b, q, ls, s, fs, r, k))
     case Nt.Ins.cell{+t, +es, +d} Tuple{+ws, Tuple{+w, Tuple{+u, Tuple{g1, Tuple{g2, k}}}}}:
-      words.to(Nt.State.exps(s, es, ls), ws, ws => Nt.Res.made(Nt.State.cell(s, t, ws), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)), r, g1,
-        made.to(Nt.State.cell(s, t, ws), w, u, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), u, fs, r, k)))
+      words.to(Nt.State.exps(s, es, ls), ws, ws => Nt.Res.made(Nt.State.cell(s, t, ws), w => s2 => Te.run.snoc(q, d, ls, w, s2, fs)), r, g1,
+        made.to(Nt.State.cell(s, t, ws), w, u, w => s2 => Te.run.snoc(q, d, ls, w, s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), u, fs, r, k)))
     case Nt.Ins.store{+a, +i, +e, +d} Tuple{+b, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, Tuple{g3, k}}}}}}:
       adr.to(Nt.Wd.plus(Nt.State.exp(s, a, ls), i), b, b => Nt.Res.word(Nt.State.exp(s, e, ls), w => Nt.Res.state(Nt.State.store(s, b, w), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs))), r, g1,
         word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.state(Nt.State.store(s, b, w), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), r, g2,
@@ -154,42 +156,42 @@ def does.ok(c: Nt.Ins, +q: Nat, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2
       %Equal.sym(Maybe<&2, Nt.Wd>, Nt.State.exp(s, e, ls), Some{Nt.Wd.word{8n, b}}, g2) : {Nt.Res.byte(_, b => Nt.Res.state(Nt.State.put(s, p, b), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs))) == r : Nt.Res}
       state.to(Nt.State.put(s, p, b), t, s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), r, g3, does.ok(d, q, ls, t, fs, r, k))
     case Nt.Ins.grow{+e, +d} Tuple{+n, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}}:
-      num.to(Nt.State.exp(s, e, ls), n, n => Nt.Res.made(Nt.State.grow(s, n), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)), r, g1,
-        made.to(Nt.State.grow(s, n), w, t, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
+      num.to(Nt.State.exp(s, e, ls), n, n => Nt.Res.made(Nt.State.grow(s, n), w => s2 => Te.run.snoc(q, d, ls, w, s2, fs)), r, g1,
+        made.to(Nt.State.grow(s, n), w, t, w => s2 => Te.run.snoc(q, d, ls, w, s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
     case Nt.Ins.call{+u, +es, +d} Tuple{+ws, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}}:
-      words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.then(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs))), r, g1,
-        code.then(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(q, b, ws, s, fs), w, t, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
+      words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Te.code.find(fs, u, ws), b => Nt.Res.then(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Te.run.snoc(q, d, ls, w, s2, fs))), r, g1,
+        code.then(Te.code.find(fs, u, ws), b => Nt.Ins.run(q, b, ws, s, fs), w, t, w => s2 => Te.run.snoc(q, d, ls, w, s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d} Inl{Tuple{+w, Tuple{g1, Tuple{g2, k}}}}:
-      fix.to(Nt.State.test(s, o, x, y, ls), True{}, Nt.State.exp(s, a, ls), w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs),
-        v => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)))), r, g1,
-        word.to(Nt.State.exp(s, a, ls), w, w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k)))
+      fix.to(Nt.State.test(s, o, x, y, ls), True{}, Nt.State.exp(s, a, ls), w => Te.run.snoc(q, d, ls, w, s, fs),
+        v => Nt.Res.words(Nt.State.exps(s, es, ls), ws => Te.code.need(fs, u, ws, q, s, d, ls)), r, g1,
+        word.to(Nt.State.exp(s, a, ls), w, w => Te.run.snoc(q, d, ls, w, s, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k)))
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d} Inr{Tuple{+ws, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, Tuple{g3, Inl{Tuple{g4, k}}}}}}}}}:
-      fix.to(Nt.State.test(s, o, x, y, ls), False{}, Nt.State.exp(s, a, ls), w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs),
-        v => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)))), r, g1,
-        words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs))), r, g2,
-          code.need(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(q, b, ws, s, fs), w, t, True{}, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g3, g4, k)))
+      fix.to(Nt.State.test(s, o, x, y, ls), False{}, Nt.State.exp(s, a, ls), w => Te.run.snoc(q, d, ls, w, s, fs),
+        v => Nt.Res.words(Nt.State.exps(s, es, ls), ws => Te.code.need(fs, u, ws, q, s, d, ls)), r, g1,
+        words.to(Nt.State.exps(s, es, ls), ws, +ws => Te.code.need(fs, u, ws, q, s, d, ls), r, g2,
+          code.need(Te.code.find(fs, u, ws), b => Nt.Ins.run(q, b, ws, s, fs), w, t, True{}, w => s2 => Te.run.snoc(q, d, ls, w, s2, fs), r, g3, g4, k)))
     case Nt.Ins.fix{+o, +x, +y, +a, +u, +es, +d} Inr{Tuple{+ws, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, Tuple{g3, Inr{Tuple{g4, k}}}}}}}}}:
-      fix.to(Nt.State.test(s, o, x, y, ls), False{}, Nt.State.exp(s, a, ls), w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs),
-        v => Nt.Res.words(Nt.State.exps(s, es, ls), +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)))), r, g1,
-        words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Res.need(Nt.Ins.run(q, b, ws, s, fs), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs))), r, g2,
-          code.need(Nt.Fun.code(Nt.Fun.find(fs, Nt.Fn.rt{u}), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(q, b, ws, s, fs), w, t, False{}, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g3, g4, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k))))
+      fix.to(Nt.State.test(s, o, x, y, ls), False{}, Nt.State.exp(s, a, ls), w => Te.run.snoc(q, d, ls, w, s, fs),
+        v => Nt.Res.words(Nt.State.exps(s, es, ls), ws => Te.code.need(fs, u, ws, q, s, d, ls)), r, g1,
+        words.to(Nt.State.exps(s, es, ls), ws, +ws => Te.code.need(fs, u, ws, q, s, d, ls), r, g2,
+          code.need(Te.code.find(fs, u, ws), b => Nt.Ins.run(q, b, ws, s, fs), w, t, False{}, w => s2 => Te.run.snoc(q, d, ls, w, s2, fs), r, g3, g4, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k))))
     case Nt.Ins.jump{+f, +es} Tuple{+ws, Tuple{g, k}}:
-      words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Nt.Fun.code(Nt.Fun.find(fs, f), List.length(&2, Nt.Wd, ws)), b => Nt.Ins.run(q, b, ws, s, fs)), r, g, k)
+      words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.code(Te2.code.find(fs, f, ws), b => Nt.Ins.run(q, b, ws, s, fs)), r, g, k)
     case Nt.Ins.goto{+i, +es} Tuple{+ws, Tuple{+x, Tuple{g1, Tuple{g2, k}}}}:
-      words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.word(Nt.State.exp(s, i, ls), x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(q, b, ws, s, fs))), r, g1,
-        word.to(Nt.State.exp(s, i, ls), x, x => Nt.Res.goto(Nt.Fun.named(fs, Nt.Wd.fn(x)), List.length(&2, Nt.Wd, ws), b => Nt.Ins.run(q, b, ws, s, fs)), r, g2, k))
+      words.to(Nt.State.exps(s, es, ls), ws, +ws => Nt.Res.word(Nt.State.exp(s, i, ls), x => Te.goto.named(fs, x, ws, q, s)), r, g1,
+        word.to(Nt.State.exp(s, i, ls), x, x => Te.goto.named(fs, x, ws, q, s), r, g2, k))
     case Nt.Ins.ret{+e} Tuple{+w, Tuple{g, k}}:
       word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.ret{w, s}, r, g, k)
     case Nt.Ins.trap{} +h0:
       h0
     case Nt.Ins.flat_get{+e, +d} Tuple{+w, Tuple{g, k}}:
-      word.to(Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)), w, w => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s, fs), r, g, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k))
+      word.to(Nt.Flat.get(Nt.State.flat(s), Nt.State.exp(s, e, ls)), w, w => Te.run.snoc(q, d, ls, w, s, fs), r, g, does.ok(d, q, Nt.Wds.snoc(ls, w), s, fs, r, k))
     case Nt.Ins.flat_set{+a, +e, +d} Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}:
-      word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.state(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), r, g1,
-        state.to(Nt.State.flat.of(Nt.Flat.set(Nt.State.flat(s), Nt.State.exp(s, a, ls), w), s), t, s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), r, g2, does.ok(d, q, ls, t, fs, r, k)))
+      word.to(Nt.State.exp(s, e, ls), w, w => Nt.Res.state(Te.of.set(s, a, ls, w), s2 => Nt.Ins.run(1n+q, d, ls, s2, fs)), r, g1,
+        state.to(Te.of.set(s, a, ls, w), t, s2 => Nt.Ins.run(1n+q, d, ls, s2, fs), r, g2, does.ok(d, q, ls, t, fs, r, k)))
     case Nt.Ins.flat_grow{+e, +d} Tuple{+n, Tuple{+w, Tuple{+t, Tuple{g1, Tuple{g2, k}}}}}:
-      num.to(Nt.State.exp(s, e, ls), n, n => Nt.Res.made(Nt.State.flat.grow(s, n), w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs)), r, g1,
-        made.to(Nt.State.flat.grow(s, n), w, t, w => s2 => Nt.Ins.run(1n+q, d, Nt.Wds.snoc(ls, w), s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
+      num.to(Nt.State.exp(s, e, ls), n, n => Nt.Res.made(Nt.State.flat.grow(s, n), w => s2 => Te.run.snoc(q, d, ls, w, s2, fs)), r, g1,
+        made.to(Nt.State.flat.grow(s, n), w, t, w => s2 => Te.run.snoc(q, d, ls, w, s2, fs), r, g2, does.ok(d, q, Nt.Wds.snoc(ls, w), t, fs, r, k)))
 
 # the code of a function
 def Fun.body(d: Nt.Fun) -> Nt.Ins:
@@ -209,7 +211,7 @@ def Fun.takes(d: Nt.Fun) -> Nat:
 
 # a function of the program is run by its code
 def fun.run(d: Nt.Fun, +q: Nat, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +r: Nt.Res, find: {Nt.Fun.find(fs, Fun.name(d)) == Some{d} : Maybe<&2, Nt.Fun>},
-  len: {Nat.is_eq(Fun.takes(d), List.length(&2, Nt.Wd, ws)) == True{} : Bool}, h: Does(Fun.body(d), q, ws, s, fs, r)) -> {Sp.Fn.run(1n+q, Fun.name(d), ws, s, fs) == r : Nt.Res}:
+  len: K.Yes(Nat.is_eq(Fun.takes(d), List.length(&2, Nt.Wd, ws))), h: Does(Fun.body(d), q, ws, s, fs, r)) -> {Sp.Fn.run(1n+q, Fun.name(d), ws, s, fs) == r : Nt.Res}:
   match d:
     case Nt.Fun{+f, +n, +c}:
       %Equal.sym(Maybe<&2, Nt.Fun>, Nt.Fun.find(fs, f), Some{Nt.Fun{f, n, c}}, find) : {Nt.Res.code(Nt.Fun.code(_, List.length(&2, Nt.Wd, ws)), c => Nt.Ins.run(1n+q, c, ws, s, fs)) == r : Nt.Res}

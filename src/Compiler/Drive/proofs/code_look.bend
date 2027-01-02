@@ -21,11 +21,12 @@ import ./test_ent.bend as En
 import ./val_imm.bend as Vi
 import ./val_den.bend as Vd
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
 
 # Places
 # ------
 
-def clean.term(v: Cd.Val, h: R.True(Ks.Val.is_clean(v))) -> R.True(Ks.Val.is_term(v)):
+def clean.term(v: Cd.Val, h: K1.Yes(Ks.Val.is_clean(v))) -> K1.Yes(Ks.Val.is_term(v)):
   match v:
     case Cd.Val.nil{}:
       h
@@ -48,54 +49,34 @@ def clean.term(v: Cd.Val, h: R.True(Ks.Val.is_clean(v))) -> R.True(Ks.Val.is_ter
 
 # the value v of K is at the atom a, as u
 def At(-a: Fl.Atom, -E: D.Env, -env: Fl.Val, -v: Cd.Val, -u: Fl.Val) -> Data:
-  R.P2({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))
+  K1.P2({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, V.Is(E, u, v))
 
 # the value of a name whose entry e has the place a
 def place.use(+e: Dr.Ent, +a: Fl.Atom, +x: R.Cx, -i: Nat, +env: Fl.Val, -r: D.Rho(), +v: Cd.Val, -G: Type, +h: R.EntOk(e, x, i, env, r, v), q: {Ac.Ent.at(e) == Some{a} : Maybe<&2, Fl.Atom>},
-  f: @+u: Fl.Val -> @+p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>} -> @+d: V.Is(R.Cx.env(x), u, v) -> @+t: R.True(Fl.Val.is_term(u)) -> G) -> G:
+  f: @+u: Fl.Val -> @+p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>} -> @+d: V.Is(R.Cx.env(x), u, v) -> @+t: K1.Yes(Fl.Val.is_term(u)) -> G) -> G:
   Ki.sig.use(Fl.Val, u => At(a, R.Cx.env(x), env, v, u), G,
-    {\{Fl.Atom.loc: +j => h4 => By.maybe(Fl.Val, Fl.Val.at(env, j), m => @h2: R.Is(D.Vals.den(m, R.Cx.env(x)), v) -> Sigma<&2, &2, Fl.Val, u2 => R.P2({m == Some{u2} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u2, v))>, h2 => Sy.no.use(Sigma<&2, &2, Fl.Val, u2 => R.P2({None{} == Some{u2} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u2, v))>, v, h2), +u2 => h2 => (u2, ({==}, h2)))(h4); \{Fl.Atom.imm: +u3 => h4 => (u3, ({==}, By.bool(R.Node.is_closure(Dr.Ent.node(e)), clo => @h3: R.Imm.is(clo, R.Cx.env(x), u3, v) -> V.Is(R.Cx.env(x), u3, v), h3 => h3, h3 => V.val.imm(R.Cx.env(x), u3, v, h3))(h4))); \{}}} : @a2: Fl.Atom -> @h4: R.Built(Some{a2}, Dr.Ent.node(e), R.Cx.env(x), env, v) -> Sigma<&2, &2, Fl.Val, u4 => At(a2, R.Cx.env(x), env, v, u4)>}(a, (%q : R.Built(_, Dr.Ent.node(e), R.Cx.env(x), env, v); En.ent.built(e, x, i, env, r, v, h) : R.Built(Some{a}, Dr.Ent.node(e), R.Cx.env(x), env, v))),
-    u => w => Ki.p2.use({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u, v), G, w,
-      p => d => f(u, p, d, Equal.trans(Bool, Fl.Val.is_term(u), Ks.Val.is_term(v), True{}, V.val.term(R.Cx.env(x), u, v, d), clean.term(v, En.ent.clean(e, x, i, env, r, v, h))))))
+    {\{Fl.Atom.loc: j => h4 => By.maybe(Fl.Val, Fl.Val.at(env, j), m => @h2: R.Is(D.Vals.den(m, R.Cx.env(x)), v) -> Sigma<&2, &2, Fl.Val, u2 => K1.P2({m == Some{u2} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u2, v))>, h2 => Sy.no.use(Sigma<&2, &2, Fl.Val, u2 => K1.P2({None{} == Some{u2} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u2, v))>, v, h2), u2 => h2 => (u2, ({==}, h2)))(h4); \{Fl.Atom.imm: +u3 => h4 => (u3, ({==}, By.bool(R.Node.is_closure(Dr.Ent.node(e)), clo => @h3: R.Imm.is(clo, R.Cx.env(x), u3, v) -> V.Is(R.Cx.env(x), u3, v), h3 => h3, h3 => V.val.imm(R.Cx.env(x), u3, v, h3))(h4))); \{}}} : @a2: Fl.Atom -> @h4: R.Built(Some{a2}, Dr.Ent.node(e), R.Cx.env(x), env, v) -> Sigma<&2, &2, Fl.Val, u4 => At(a2, R.Cx.env(x), env, v, u4)>}(a, (%q : R.Built(_, Dr.Ent.node(e), R.Cx.env(x), env, v); En.ent.built(e, x, i, env, r, v, h) : R.Built(Some{a}, Dr.Ent.node(e), R.Cx.env(x), env, v))),
+    u => w => K1.both({Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, V.Is(R.Cx.env(x), u, v), G, w, p => d => f(u, p, d, (%clean.term(v, En.ent.clean(e, x, i, env, r, v, h)) : {Fl.Val.is_term(u) == _ : Bool}; V.val.term(R.Cx.env(x), u, v, d)))))
 
 # Instructions of Flow
 # --------------------
 
-def atom.fine(-env: Fl.Val, -a: Fl.Atom, -u: Fl.Val, p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) -> {Fl.Atom.is_term(env, a) == True{} : Bool}:
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) : {Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})) == True{} : Bool}
+def atom.fine(-env: Fl.Val, -a: Fl.Atom, -u: Fl.Val, p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: K1.Yes(Fl.Val.is_term(u))) -> K1.Yes(Fl.Atom.is_term(env, a)):
+  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) : K1.Yes(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))
   t
 
-def ran.data(+a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) ->
-  {R.Ran.step(Fl.Step.if(Fl.Val.is_data(u), Fl.State{Fl.Code.stuck{}, env, Nil{}})) == R.Bind.ran(Dr.Bind.data{a}, env) : R.Ran}:
-  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {R.Ran.step(Fl.Step.if(Fl.Val.is_data(u), Fl.State{Fl.Code.stuck{}, env, Nil{}})) == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.data{a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) :
-    {R.Ran.step(Fl.Step.if(Fl.Val.is_data(u), Fl.State{Fl.Code.stuck{}, env, Nil{}})) == R.Ran.step(Fl.Step.with(_, v => Fl.Step.if(Fl.Val.is_data(v), Fl.State{Fl.Code.stuck{}, env, Nil{}}))) : R.Ran}
-  {==}
-
-def ran.rfl(+a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) ->
-  {R.Ran.step(Fl.Step.rfl(u, Fl.State{Fl.Code.stuck{}, env, Nil{}})) == R.Bind.ran(Dr.Bind.rfl{a}, env) : R.Ran}:
-  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {R.Ran.step(Fl.Step.rfl(u, Fl.State{Fl.Code.stuck{}, env, Nil{}})) == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.rfl{a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) :
-    {R.Ran.step(Fl.Step.rfl(u, Fl.State{Fl.Code.stuck{}, env, Nil{}})) == R.Ran.step(Fl.Step.with(_, v => Fl.Step.rfl(v, Fl.State{Fl.Code.stuck{}, env, Nil{}}))) : R.Ran}
-  {==}
-
-def ran.split(+d: Bool, +a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) ->
+def ran.split(+d: Bool, +a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: K1.Yes(Fl.Val.is_term(u))) ->
   {R.Ran.step(Fl.Step.split(d, Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{})) == R.Bind.ran(Dr.Bind.split{d, a}, env) : R.Ran}:
-  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {R.Ran.step(Fl.Step.split(d, Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{})) == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.split{d, a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
+  -t1 = R.Ran.step(Fl.Step.split(d, Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{}))
+  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {t1 == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.split{d, a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) :
-    {R.Ran.step(Fl.Step.split(d, Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{})) == R.Ran.step(Fl.Step.with(_, v => Fl.Step.split(d, Fl.Val.two(v), Fl.Code.stuck{}, env, Nil{}))) : R.Ran}
+    {t1 == R.Ran.step(Fl.Step.with(_, v => Fl.Step.split(d, Fl.Val.two(v), Fl.Code.stuck{}, env, Nil{}))) : R.Ran}
   {==}
 
-def ran.unpair(+a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) ->
-  {R.Ran.step(Fl.Step.unpair(Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{})) == R.Bind.ran(Dr.Bind.unpair{a}, env) : R.Ran}:
-  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {R.Ran.step(Fl.Step.unpair(Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{})) == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.unpair{a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) :
-    {R.Ran.step(Fl.Step.unpair(Fl.Val.two(u), Fl.Code.stuck{}, env, Nil{})) == R.Ran.step(Fl.Step.with(_, v => Fl.Step.unpair(Fl.Val.two(v), Fl.Code.stuck{}, env, Nil{}))) : R.Ran}
-  {==}
-
-def ran.norm(+a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: R.True(Fl.Val.is_term(u))) ->
+def ran.norm(+a: Fl.Atom, +env: Fl.Val, +u: Fl.Val, +p: {Fl.Atom.val(env, a) == Some{u} : Maybe<&2, Fl.Val>}, t: K1.Yes(Fl.Val.is_term(u))) ->
   {R.Ran.step(Fl.Step.bind(Fl.Val.norm(u), Fl.Code.stuck{}, env, Nil{})) == R.Bind.ran(Dr.Bind.norm{a}, env) : R.Ran}:
-  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {R.Ran.step(Fl.Step.bind(Fl.Val.norm(u), Fl.Code.stuck{}, env, Nil{})) == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.norm{a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
+  -t1 = R.Ran.step(Fl.Step.bind(Fl.Val.norm(u), Fl.Code.stuck{}, env, Nil{}))
+  %Equal.sym(Bool, Fl.Atom.is_term(env, a), True{}, atom.fine(env, a, u, p, t)) : {t1 == R.Ran.step(Fl.State.step.if(_, Nil{}, Fl.State{Fl.Code.norm{a, Fl.Code.stuck{}}, env, Nil{}})) : R.Ran}
   %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{u}, p) :
-    {R.Ran.step(Fl.Step.bind(Fl.Val.norm(u), Fl.Code.stuck{}, env, Nil{})) == R.Ran.step(Fl.Step.with(_, v => Fl.Step.bind(Fl.Val.norm(v), Fl.Code.stuck{}, env, Nil{}))) : R.Ran}
+    {t1 == R.Ran.step(Fl.Step.with(_, v => Fl.Step.bind(Fl.Val.norm(v), Fl.Code.stuck{}, env, Nil{}))) : R.Ran}
   {==}

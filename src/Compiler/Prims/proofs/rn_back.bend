@@ -10,10 +10,11 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as El
 import ../impl.bend as Pm
 import ../spec.bend as Sp
-import ./kit.bend as K
 import ./rn_name.bend as N
 import ./rn_term.bend as T
 import ./rn_eval.bend as E
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/kit.bend as K1
 
 # Terms that a swap keeps
 # -----------------------
@@ -22,14 +23,14 @@ import ./rn_eval.bend as E
 def kept(t: Bk.Term) -> Bool:
   match t:
     case Bk.Term.Lab{k}:
-      Pm.Names.has(Pm.Ren.kept(), k)
+      Sd.Names.has(Pm.Ren.kept(), k)
     case Bk.Term.Tup{Bk.Quan.Q1{}, a, b}:
       kept(a) && kept(b)
     case _:
       False{}
 
 def Kp(-t: Bk.Term) -> Data:
-  {kept(t) == True{} : Bool}
+  K1.Yes(kept(t))
 
 def Args.kept(xs: List<&2, El.Arg>) -> Bool:
   match xs:
@@ -45,56 +46,56 @@ def kept.ren(+r: Pm.Ren, +h: N.Ok(r), t: Bk.Term, +hk: Kp(t)) -> {Pm.Term.ren(r,
       %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, k), k, N.kept(r, h, k, hk)) : {Bk.Term.Lab{_} == t : Bk.Term}
       {==}
     case Bk.Term.Tup{Bk.Quan.Q1{}, +a, +b}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, a), a, kept.ren(r, h, a, K.and.l(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, Pm.Term.ren(r, b)} == t : Bk.Term}
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, b), b, kept.ren(r, h, b, K.and.r(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, a), a, kept.ren(r, h, a, K1.and.l(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, _, Pm.Term.ren(r, b)} == t : Bk.Term}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, b), b, kept.ren(r, h, b, K1.and.r(kept(a), kept(b), hk))) : {Bk.Term.Tup{Bk.Quan.Q1{}, a, _} == t : Bk.Term}
       {==}
     case Bk.Term.Tup{Bk.Quan.Q0{}, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Tup{Bk.Quan.Q2{}, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Var{_}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Ref{_}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Ann{_, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Let{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Typ{_}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Min{_, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.All{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Lam{_, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.App{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Sig{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Prj{_}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Enu{_}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Mat{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Efq{}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Eql{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Rfl{}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
     case Bk.Term.Rwt{_, _, _}:
-      K.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
+      K1.ff({Pm.Term.ren(r, t) == t : Bk.Term}, hk)
 
 # FACT
-def args.ren(+r: Pm.Ren, +h: N.Ok(r), xs: List<&2, El.Arg>, +hk: {Args.kept(xs) == True{} : Bool}) -> {T.Args.ren(r, xs) == xs : List<&2, El.Arg>}:
+def args.ren(+r: Pm.Ren, +h: N.Ok(r), xs: List<&2, El.Arg>, +hk: K1.Yes(Args.kept(xs))) -> {T.Args.ren(r, xs) == xs : List<&2, El.Arg>}:
   match xs:
     case Nil{}:
       {==}
     case Con{El.Arg{+q, +x}, +rest}:
-      %Equal.sym(Bk.Term, Pm.Term.ren(r, x), x, kept.ren(r, h, x, K.and.l(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, _}, T.Args.ren(r, rest)} == xs : List<&2, El.Arg>}
-      %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, rest), rest, args.ren(r, h, rest, K.and.r(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, x}, _} == xs : List<&2, El.Arg>}
+      %Equal.sym(Bk.Term, Pm.Term.ren(r, x), x, kept.ren(r, h, x, K1.and.l(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, _}, T.Args.ren(r, rest)} == xs : List<&2, El.Arg>}
+      %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, rest), rest, args.ren(r, h, rest, K1.and.r(kept(x), Args.kept(rest), hk))) : {Con{El.Arg{q, x}, _} == xs : List<&2, El.Arg>}
       {==}
 
 # The terms of numbers
@@ -114,7 +115,7 @@ def nat(n: Nat) -> Kp(Sp.T.nat(n)):
     case 0n:
       {==}
     case 1n++p:
-      K.and.i(kept(Sp.T.nat(p)), True{}, nat(p), {==})
+      K1.and.i(kept(Sp.T.nat(p)), True{}, nat(p), {==})
 
 # FACT
 def word(n: Nat, w: Word(n)) -> Kp(Sp.T.word(n, w)):
@@ -126,7 +127,7 @@ def word(n: Nat, w: Word(n)) -> Kp(Sp.T.word(n, w)):
     case 1n+(+p):
       match w:
         case WCon{+b, +t}:
-          K.and.i(kept(Sp.T.bool(b)), Bool.and(kept(Sp.T.word(p, t)), True{}), bool(b), K.and.i(kept(Sp.T.word(p, t)), True{}, word(p, t), {==}))
+          K1.and.i(kept(Sp.T.bool(b)), Bool.and(kept(Sp.T.word(p, t)), True{}), bool(b), K1.and.i(kept(Sp.T.word(p, t)), True{}, word(p, t), {==}))
 
 # FACT
 def cmp(c: Cmp) -> Kp(Sp.T.cmp(c)):
@@ -142,11 +143,11 @@ def cmp(c: Cmp) -> Kp(Sp.T.cmp(c)):
 def u32(x: U32) -> Kp(Sp.T.u32(x)):
   match x:
     case U32{+w}:
-      K.and.i(kept(Sp.T.word(32n, w)), True{}, word(32n, w), {==})
+      K1.and.i(kept(Sp.T.word(32n, w)), True{}, word(32n, w), {==})
 
 # FACT
 def both(+a: Bk.Term, +b: Bk.Term, ha: Kp(a), hb: Kp(b)) -> Kp(Sp.T.both(a, b)):
-  K.and.i(kept(a), Bool.and(kept(b), True{}), ha, K.and.i(kept(b), True{}, hb, {==}))
+  K1.and.i(kept(a), Bool.and(kept(b), True{}), ha, K1.and.i(kept(b), True{}, hb, {==}))
 
 # FACT
 def adc() -> Kp(Sp.T.adc()):
@@ -155,13 +156,17 @@ def adc() -> Kp(Sp.T.adc()):
 # FACT: what the def Ren.name(r, k) gives in the book that Prims reads, the def k
 # gives in ds
 def back(+r: Pm.Ren, +h: N.Ok(r), +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +xs: List<&2, El.Arg>, +v: Bk.Term,
-  hx: {Args.kept(xs) == True{} : Bool}, hv: Kp(v), g: Sp.Gives(T.Defs.ren(r, ds), Pm.Ren.name(r, k), xs, v)) -> Sp.Gives(ds, k, xs, v):
+  hx: K1.Yes(Args.kept(xs)), hv: Kp(v), g: Sp.Gives(T.Defs.ren(r, ds), Pm.Ren.name(r, k), xs, v)) -> Sp.Gives(ds, k, xs, v):
   (+m, e) = g
+  +t4 = T.Defs.ren(r, ds)
+  +t3 = Pm.Ren.name(r, k)
+  -t2 = El.Term.spine(xs, Bk.Term.Ref{k})
+  +t1 = El.Term.spine(xs, Bk.Term.Ref{t3})
   (m,
-    (%T.defs.inv(r, h, ds) : {El.Eval.run(m, _, Some{El.Term.spine(xs, Bk.Term.Ref{k})}) == Some{v} : Maybe<Bk.Term>};
-      %{(%Equal.sym(Bk.Term, Pm.Term.ren(r, El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})), El.Term.spine(T.Args.ren(r, xs), Pm.Term.ren(r, Bk.Term.Ref{Pm.Ren.name(r, k)})), T.spine(r, xs, Bk.Term.Ref{Pm.Ren.name(r, k)})) : {Some{_} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}; %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, xs), xs, args.ren(r, h, xs, hx)) : {Some{El.Term.spine(_, Bk.Term.Ref{Pm.Ren.name(r, Pm.Ren.name(r, k))})} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}; %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, Pm.Ren.name(r, k)), k, N.inv(r, h, k)) : {Some{El.Term.spine(xs, Bk.Term.Ref{_})} == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}; {==}) : {T.Mt.ren(r, Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}) == Some{El.Term.spine(xs, Bk.Term.Ref{k})} : Maybe<Bk.Term>}} : {El.Eval.run(m, T.Defs.ren(r, T.Defs.ren(r, ds)), _) == Some{v} : Maybe<Bk.Term>};
-      Equal.trans(Maybe<Bk.Term>, El.Eval.run(m, T.Defs.ren(r, T.Defs.ren(r, ds)), T.Mt.ren(r, Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})})), T.Mt.ren(r, El.Eval.run(m, T.Defs.ren(r, ds), Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})})), Some{v},
-        E.run(m, r, h, T.Defs.ren(r, ds), Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}),
-        (%Equal.sym(Maybe<Bk.Term>, El.Eval.run(m, T.Defs.ren(r, ds), Some{El.Term.spine(xs, Bk.Term.Ref{Pm.Ren.name(r, k)})}), Some{v}, e) : {T.Mt.ren(r, _) == Some{v} : Maybe<Bk.Term>};
+    (%T.defs.inv(r, h, ds) : {El.Eval.run(m, _, Some{t2}) == Some{v} : Maybe<Bk.Term>};
+      %{(%Equal.sym(Bk.Term, Pm.Term.ren(r, t1), El.Term.spine(T.Args.ren(r, xs), Pm.Term.ren(r, Bk.Term.Ref{t3})), T.spine(r, xs, Bk.Term.Ref{t3})) : {Some{_} == Some{t2} : Maybe<Bk.Term>}; %Equal.sym(List<&2, El.Arg>, T.Args.ren(r, xs), xs, args.ren(r, h, xs, hx)) : {Some{El.Term.spine(_, Bk.Term.Ref{Pm.Ren.name(r, t3)})} == Some{t2} : Maybe<Bk.Term>}; %Equal.sym(List<&2, Word(8n)>, Pm.Ren.name(r, t3), k, N.inv(r, h, k)) : {Some{El.Term.spine(xs, Bk.Term.Ref{_})} == Some{t2} : Maybe<Bk.Term>}; {==}) : {T.Mt.ren(r, Some{t1}) == Some{t2} : Maybe<Bk.Term>}} : {El.Eval.run(m, T.Defs.ren(r, t4), _) == Some{v} : Maybe<Bk.Term>};
+      Equal.trans(Maybe<Bk.Term>, El.Eval.run(m, T.Defs.ren(r, t4), T.Mt.ren(r, Some{t1})), T.Mt.ren(r, El.Eval.run(m, t4, Some{t1})), Some{v},
+        E.run(m, r, h, t4, Some{t1}),
+        (%Equal.sym(Maybe<Bk.Term>, El.Eval.run(m, t4, Some{t1}), Some{v}, e) : {T.Mt.ren(r, _) == Some{v} : Maybe<Bk.Term>};
           %Equal.sym(Bk.Term, Pm.Term.ren(r, v), v, kept.ren(r, h, v, hv)) : {Some{_} == Some{v} : Maybe<Bk.Term>};
           {==}))))

@@ -30,6 +30,7 @@ import ./parts.bend as P
 import ./sized.bend as Sz
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
 import ../../../Shared/proofs/split.bend as By
+import ../../../Compiler/Drive/proofs/terms.bend as Te
 
 # Objects
 # -------
@@ -50,7 +51,7 @@ def reached.sized(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2
       (_, x) = b
       (_, y) = x
       (_, r) = y
-      ({\{Nt.Home.def: +s => +k => e3 => {\{Some: \{Bui.Out: +ob => _ => _ => z2 => e2 => (%K.some.inj(Ob.Obj, ob, o, e2) : Sz.Obj.sized(_); z2); \{}}; \{None: z2 => e2 => K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e2); \{}}} : @m2: Maybe<&2, Bui.Out> -> @z2: Out.sized(m2) -> @e2: {La.Got.obj(Bd.Book, Bui.Got{m2, Op.Fresh.book(f, ds)}) == Some{o} : G.Obj()} -> Sz.Obj.sized(o)}(Bui.Known.made(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds), s), {\{Some: +d0 => \{Bd.Known: +n => +sg => +ifs => +fd => (+r2 = Bd.Scope.of(Bd.Def.names(d0), ifs); {\{Dr.Opt: +bs => _ => Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(bs)), Wl.of.sized(Sl.Home.funs(bs))); \{}} : @o2: Dr.Opt -> Out.sized(Some{Bui.Out.of(o2, Bd.Scope.names(r2))})}(Bd.Def.opt(s, n, fd, sg, r2, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), ifs)), d0))); \{}}; \{None: \{Bd.Known: _ => _ => _ => _ => Unit{}; \{}}; \{}}} : @d2: Maybe<&2, Bk.Def> -> @kn2: Bd.Known -> Out.sized(Bui.Known.made(d2, kn2, s))}(Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Op.Fresh(f, ds)), e3); \{Nt.Home.rt: e3 => K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e3); \{}}} : @h2: Nt.Home -> @e3: {La.Object(f, ds, h2) == Some{o} : G.Obj()} -> Sz.Obj.sized(o)}(i, a), reached.sized(rest, g, t, ss, f, ds, r))
+      ({\{Nt.Home.def: +s => +k => e3 => {\{Some: \{Bui.Out: ob => _ => _ => z2 => e2 => (%K.some.inj(Ob.Obj, ob, o, e2) : Sz.Obj.sized(_); z2); \{}}; \{None: z2 => e2 => K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e2); \{}}} : @m2: Maybe<&2, Bui.Out> -> @z2: Out.sized(m2) -> @e2: {La.Got.obj(Bd.Book, Bui.Got{m2, Op.Fresh.book(f, ds)}) == Some{o} : G.Obj()} -> Sz.Obj.sized(o)}(Bui.Known.made(Te.get.of(k, ds), Op.Fresh(f, ds), s), {\{Some: +d0 => \{Bd.Known: n => sg => +ifs => fd => (+r2 = Bd.Scope.of(Bd.Def.names(d0), ifs); {\{Dr.Opt: +bs => _ => Wl.bodies.sized(Ob.Obj.of(Sl.Home.funs(bs)), Wl.of.sized(Sl.Home.funs(bs))); \{}} : @o2: Dr.Opt -> Out.sized(Some{Bui.Out.of(o2, Bd.Scope.names(r2))})}(Bd.Def.opt(s, n, fd, sg, r2, Bd.Iface.info(Nm.Trie.get(Bd.Iface, Bd.Def.name(d0), ifs)), d0))); \{}}; \{None: \{Bd.Known: _ => _ => _ => _ => Unit{}; \{}}; \{}}} : @d2: Maybe<&2, Bk.Def> -> @kn2: Bd.Known -> Out.sized(Bui.Known.made(d2, kn2, s))}(Te.get.of(k, ds), Op.Fresh(f, ds)), e3); \{Nt.Home.rt: e3 => K.none.some(Ob.Obj, Sz.Obj.sized(o), o, e3); \{}}} : @h2: Nt.Home -> @e3: {La.Object(f, ds, h2) == Some{o} : G.Obj()} -> Sz.Obj.sized(o)}(i, a), reached.sized(rest, g, t, ss, f, ds, r))
 
 def program.sized(+g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>, h: La.Program(g, t, ss, f, ds)) -> Sz.Reg.sized(g):
   (_, x) = h

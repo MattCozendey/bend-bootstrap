@@ -57,7 +57,7 @@ def run.whole(n: Nat, +kd: List<&2, Cd.Def>, s: Cd.Step, +p: Kc.Dfs(kd, kd), +w:
     case 0n _:
       {==}
     case 1n+m Cd.Step.next{+t}:
-      %Equal.sym(Cd.Step, Cd.State.step(W.Defs.whole(kd), W.State.whole(t)), W.Step.whole(Cd.State.step(kd, t)), W.step.whole(kd, t, Fi.ws.fine(kd, t, w))) : {Cd.State.run(m, W.Defs.whole(kd), _) == W.Step.whole(Cd.State.run(m, kd, Cd.State.step(kd, t))) : Cd.Step}
+      %Equal.sym(Cd.Step, Cd.State.step(W.Defs.whole(kd), W.State.whole(t)), W.whole.step(kd, t), W.step.whole(kd, t, Fi.ws.fine(kd, t, w))) : {Cd.State.run(m, W.Defs.whole(kd), _) == W.Step.whole(Cd.State.run(m, kd, Cd.State.step(kd, t))) : Cd.Step}
       run.whole(m, kd, Cd.State.step(kd, t), p, Rc.step.wp(kd, t, p, w))
     case 1n+_ Cd.Step.done{_}:
       {==}
@@ -113,8 +113,9 @@ def lwords.all(b: Cd.Val, +n: Nat, +r: Nat) -> {Sp.List.words(W.Val.all(b), n, r
 def vwords.all(v: Cd.Val, +env: Bool) -> {Sp.Val.words(W.Val.all(v), env) == Sp.Val.words(v, env) : Nat}:
   match v env:
     case Cd.Val.tup{_, +a, +b} _:
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), False{}), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {2n+Nat.add(_, Sp.Val.words(W.Val.all(b), False{})) == 2n+Nat.add(Sp.Val.words(a, False{}), Sp.Val.words(b, False{})) : Nat}
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), False{}), Sp.Val.words(b, False{}), vwords.all(b, False{})) : {2n+Nat.add(Sp.Val.words(a, False{}), _) == 2n+Nat.add(Sp.Val.words(a, False{}), Sp.Val.words(b, False{})) : Nat}
+      -t1 = Nat.add(Sp.Val.words(a, False{}), Sp.Val.words(b, False{}))
+      %Equal.sym(Nat, W.words.all(a), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {2n+Nat.add(_, W.words.all(b)) == 2n+t1 : Nat}
+      %Equal.sym(Nat, W.words.all(b), Sp.Val.words(b, False{}), vwords.all(b, False{})) : {2n+Nat.add(Sp.Val.words(a, False{}), _) == 2n+t1 : Nat}
       {==}
     case Cd.Val.fun{_, _, +vs} _:
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(vs), True{}), Sp.Val.words(vs, True{}), vwords.all(vs, True{})) : {Sp.Cell.words(_) == Sp.Cell.words(Sp.Val.words(vs, True{})) : Nat}
@@ -123,10 +124,10 @@ def vwords.all(v: Cd.Val, +env: Bool) -> {Sp.Val.words(W.Val.all(v), env) == Sp.
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(vs), True{}), Sp.Val.words(vs, True{}), vwords.all(vs, True{})) : {Sp.Cell.words(_) == Sp.Cell.words(Sp.Val.words(vs, True{})) : Nat}
       {==}
     case Cd.Val.pap{_, _, +vs} _:
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(vs), False{}), Sp.Val.words(vs, False{}), vwords.all(vs, False{})) : {Sp.List.words(W.Val.all(vs), 0n, _) == Sp.List.words(vs, 0n, Sp.Val.words(vs, False{})) : Nat}
+      %Equal.sym(Nat, W.words.all(vs), Sp.Val.words(vs, False{}), vwords.all(vs, False{})) : {Sp.List.words(W.Val.all(vs), 0n, _) == Sp.List.words(vs, 0n, Sp.Val.words(vs, False{})) : Nat}
       lwords.all(vs, 0n, Sp.Val.words(vs, False{}))
     case Cd.Val.con{+a, +b} True{}:
-      %Equal.sym(Nat, Sp.Val.words(W.Val.all(a), False{}), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {Sp.Entry.words(W.Val.all(a), _, Sp.Val.words(W.Val.all(b), env)) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
+      %Equal.sym(Nat, W.words.all(a), Sp.Val.words(a, False{}), vwords.all(a, False{})) : {Sp.Entry.words(W.Val.all(a), _, Sp.Val.words(W.Val.all(b), env)) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
       %Equal.sym(Nat, Sp.Val.words(W.Val.all(b), env), Sp.Val.words(b, env), vwords.all(b, env)) : {Sp.Entry.words(W.Val.all(a), Sp.Val.words(a, False{}), _) == Sp.Entry.words(a, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}
       {\{Cd.Val.nil: {==}; \{Cd.Val.lab: _ => {==}; \{Cd.Val.rfl: {==}; \{Cd.Val.opq: {==}; \{Cd.Val.tup: _ => _ => _ => {==}; \{Cd.Val.fun: _ => _ => _ => {==}; \{Cd.Val.exp: _ => _ => {==}; \{Cd.Val.pap: _ => _ => _ => {==}; \{Cd.Val.con: _ => _ => {==}; \{}}}}}}}}}} : @a2: Cd.Val -> {Sp.Entry.words(W.Val.all(a2), Sp.Val.words(a, False{}), Sp.Val.words(b, env)) == Sp.Entry.words(a2, Sp.Val.words(a, False{}), Sp.Val.words(b, env)) : Nat}}(a)
     case Cd.Val.con{+a, +b} False{}:

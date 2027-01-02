@@ -20,6 +20,7 @@ import ../../Select/proofs/join_sym.bend as Y
 import ../../Select/proofs/join_got.bend as G
 import ./run.bend as Rn
 import ../../../Shared/proofs/split.bend as By
+import ../../Select/proofs/terms.bend as Te
 
 def Mb() -> Data:
   Maybe<&2, Fl.Block>
@@ -32,7 +33,7 @@ def enter.of(a: Mb(), b: Mb(), +p: Js.Twin, +w: Fl.Way, +vs: Fl.Val, +F: Y.Frs()
     case None{} None{}:
       Inl{{==}}
     case Some{+x} Some{+y}:
-      {\{Fl.Block: +w1 => +w2 => +n => +c => \{Inl: q => (%q : Rn.R(p, Fl.Step.enter(Some{Fl.Block{w1, w2, n, c}}, w, vs, F), Fl.Step.enter(Some{_}, w, vs, F)); Inl{{==}}); \{Inr: \{Tuple: +d => \{Tuple: i => q => (%q : Rn.R(p, Fl.Step.enter(Some{Fl.Block{w1, w2, n, c}}, w, vs, F), Fl.Step.enter(Some{_}, w, vs, F)); {\{True: \{True: e2 => Inr{(c, (d, (vs, (F, ((%K.eq.nat(n, Fl.Val.length(vs), e2) : Js.Good(c, d, _); i), ({==}, {==}))))))}; \{False: e2 => Inl{{==}}; \{}}}; \{False: +z3 => e2 => Inl{{==}}; \{}}} : @z4: Bool -> @z22: Bool -> @e2: {Nat.is_eq(n, Fl.Val.length(vs)) == z22 : Bool} -> Rn.R(p, Fl.Step.start(z4 && z22, c, vs, F), Fl.Step.start(z4 && z22, d, vs, F))}(Fl.Way.is_eq(w2, w), Nat.is_eq(n, Fl.Val.length(vs)), {==})); \{}}; \{}}; \{}}}; \{}} : @b2: Fl.Block -> @h2: Js.Becomes(b2, y) -> Rn.R(p, Fl.Step.enter(Some{b2}, w, vs, F), Fl.Step.enter(Some{y}, w, vs, F))}(x, h)
+      {\{Fl.Block: +w1 => +w2 => +n => +c => (-t1 = Fl.Step.enter(Some{Fl.Block{w1, w2, n, c}}, w, vs, F); \{Inl: q => (%q : Rn.R(p, t1, Fl.Step.enter(Some{_}, w, vs, F)); Inl{{==}}); \{Inr: \{Tuple: +d => \{Tuple: i => q => (%q : Rn.R(p, t1, Fl.Step.enter(Some{_}, w, vs, F)); {\{True: \{True: e2 => Inr{(c, (d, (vs, (F, ((%K.eq.nat(n, Fl.Val.length(vs), e2) : Js.Good(c, d, _); i), ({==}, {==}))))))}; \{False: e2 => Inl{{==}}; \{}}}; \{False: z3 => e2 => Inl{{==}}; \{}}} : @z4: Bool -> @z22: Bool -> @e2: {Te.is_eq.of2(n, vs) == z22 : Bool} -> Rn.R(p, Fl.Step.start(z4 && z22, c, vs, F), Fl.Step.start(z4 && z22, d, vs, F))}(Fl.Way.is_eq(w2, w), Te.is_eq.of2(n, vs), {==})); \{}}; \{}}; \{}}}); \{}} : @b2: Fl.Block -> @h2: Js.Becomes(b2, y) -> Rn.R(p, Fl.Step.enter(Some{b2}, w, vs, F), Fl.Step.enter(Some{y}, w, vs, F))}(x, h)
     case Some{_} None{}:
       Empty.absurd(Rn.R(p, Fl.Step.enter(a, w, vs, F), Fl.Step.enter(b, w, vs, F)), h)
     case None{} Some{_}:
@@ -46,7 +47,7 @@ def app.of(a: Mb(), b: Mb(), +p: Js.Twin, +d: Bool, +vs: Fl.Val, +F: Y.Frs(), h:
     case None{} None{}:
       Inl{{==}}
     case Some{+x} Some{+y}:
-      {\{Fl.Block: +g => +w2 => +n => +c => \{Inl: q => (%q : Rn.R(p, Fl.Step.app.enter(Some{Fl.Block{g, w2, n, c}}, d, vs, F), Fl.Step.app.enter(Some{_}, d, vs, F)); Inl{{==}}); \{Inr: \{Tuple: +c2 => \{Tuple: i => q => (%q : Rn.R(p, Fl.Step.app.enter(Some{Fl.Block{g, w2, n, c}}, d, vs, F), Fl.Step.app.enter(Some{_}, d, vs, F)); {\{Fl.Way.fun: +d2 => By.bool(Nt.Bool.is_eq(d, d2), z => Rn.R(p, Fl.Step.app.if(z, Nat.is_eq(n, Fl.Val.length(vs)), c, vs, F), Fl.Step.app.if(z, Nat.is_eq(n, Fl.Val.length(vs)), c2, vs, F)), By.bool.of(Nat.is_eq(n, Fl.Val.length(vs)), z2 => Rn.R(p, Fl.Step.app.if(True{}, z2, c, vs, F), Fl.Step.app.if(True{}, z2, c2, vs, F)), e => Inr{(c, (c2, (vs, (F, ((%K.eq.nat(n, Fl.Val.length(vs), e) : Js.Good(c, c2, _); i), ({==}, {==}))))))}, e => Inl{{==}}), By.bool.of(Nat.is_eq(n, Fl.Val.length(vs)), z2 => Rn.R(p, Fl.Step.app.if(False{}, z2, c, vs, F), Fl.Step.app.if(False{}, z2, c2, vs, F)), e => Inl{{==}}, e => Inl{{==}})); \{Fl.Way.run: Inl{{==}}; \{Fl.Way.exp: Inl{{==}}; \{Fl.Way.frame: Inl{{==}}; \{}}}}} : @w3: Fl.Way -> Rn.R(p, Fl.Step.app.enter(Some{Fl.Block{g, w3, n, c}}, d, vs, F), Fl.Step.app.enter(Some{Fl.Block{g, w3, n, c2}}, d, vs, F))}(w2)); \{}}; \{}}; \{}}}; \{}} : @b2: Fl.Block -> @h2: Js.Becomes(b2, y) -> Rn.R(p, Fl.Step.app.enter(Some{b2}, d, vs, F), Fl.Step.app.enter(Some{y}, d, vs, F))}(x, h)
+      {\{Fl.Block: +g => +w2 => +n => +c => (+t2 = Te.is_eq.of2(n, vs); (-t1 = Fl.Step.app.enter(Some{Fl.Block{g, w2, n, c}}, d, vs, F); \{Inl: q => (%q : Rn.R(p, t1, Fl.Step.app.enter(Some{_}, d, vs, F)); Inl{{==}}); \{Inr: \{Tuple: +c2 => \{Tuple: i => q => (%q : Rn.R(p, t1, Fl.Step.app.enter(Some{_}, d, vs, F)); {\{Fl.Way.fun: d2 => By.bool(Sd.Bool.is_eq(d, d2), z => Rn.R(p, Fl.Step.app.if(z, t2, c, vs, F), Fl.Step.app.if(z, t2, c2, vs, F)), By.bool.of(t2, z2 => Rn.R(p, Fl.Step.app.if(True{}, z2, c, vs, F), Fl.Step.app.if(True{}, z2, c2, vs, F)), e => Inr{(c, (c2, (vs, (F, ((%K.eq.nat(n, Fl.Val.length(vs), e) : Js.Good(c, c2, _); i), ({==}, {==}))))))}, e => Inl{{==}}), By.bool.of(t2, z2 => Rn.R(p, Fl.Step.app.if(False{}, z2, c, vs, F), Fl.Step.app.if(False{}, z2, c2, vs, F)), e => Inl{{==}}, e => Inl{{==}})); \{Fl.Way.run: Inl{{==}}; \{Fl.Way.exp: Inl{{==}}; \{Fl.Way.frame: Inl{{==}}; \{}}}}} : @w3: Fl.Way -> Rn.R(p, Fl.Step.app.enter(Some{Fl.Block{g, w3, n, c}}, d, vs, F), Fl.Step.app.enter(Some{Fl.Block{g, w3, n, c2}}, d, vs, F))}(w2)); \{}}; \{}}; \{}}})); \{}} : @b2: Fl.Block -> @h2: Js.Becomes(b2, y) -> Rn.R(p, Fl.Step.app.enter(Some{b2}, d, vs, F), Fl.Step.app.enter(Some{y}, d, vs, F))}(x, h)
     case Some{_} None{}:
       Empty.absurd(Rn.R(p, Fl.Step.app.enter(a, d, vs, F), Fl.Step.app.enter(b, d, vs, F)), h)
     case None{} Some{_}:
@@ -129,15 +130,13 @@ def app(f: Fl.Val, +p: Js.Twin, +ok: Ok(p), +d: Bool, +x: Fl.Val, +F: Y.Frs()) -
     case Fl.Val.con{_, _}:
       Inl{{==}}
 
-def eval(+p: Js.Twin, +ok: Ok(p), +v: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.eval(Js.Raw(p), v, F), Fl.Step.eval(Js.Mid(p), v, F)):
-  eval.if(Fl.Val.is_data(v), v, p, ok, F)
-
 def apply(xs: Fl.Val, +p: Js.Twin, +ok: Ok(p), +t: Bool, +f: Fl.Val, +F: Y.Frs()) -> Rn.R(p, Fl.Step.apply(Js.Raw(p), t, f, xs, F), Fl.Step.apply(Js.Mid(p), t, f, xs, F)):
   match xs:
     case Fl.Val.nil{}:
       ret(F, p, ok, f)
     case Fl.Val.con{Fl.Val.lab{+q}, Fl.Val.con{+x, +rest}}:
-      {\{True: +t0 => app(f, p, ok, True{}, x, Fl.Step.apply.rest(t, rest, F)); \{False: \{False: app(f, p, ok, False{}, x, Fl.Step.apply.rest(t, rest, F)); \{True: Inl{{==}}; \{}}}; \{}}} : @z2: Bool -> @t2: Bool -> Rn.R(p, Fl.Step.apply.if(z2, t2, Js.Raw(p), f, x, Fl.Step.apply.rest(t, rest, F)), Fl.Step.apply.if(z2, t2, Js.Mid(p), f, x, Fl.Step.apply.rest(t, rest, F)))}(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t)
+      +t1 = Fl.Step.apply.rest(t, rest, F)
+      {\{True: t0 => app(f, p, ok, True{}, x, t1); \{False: \{False: app(f, p, ok, False{}, x, t1); \{True: Inl{{==}}; \{}}}; \{}}} : @z2: Bool -> @t2: Bool -> Rn.R(p, Fl.Step.apply.if(z2, t2, Js.Raw(p), f, x, t1), Fl.Step.apply.if(z2, t2, Js.Mid(p), f, x, t1))}(Te.is_eq.quan(q), t)
     case Fl.Val.con{Fl.Val.rfl{}, _}:
       Inl{{==}}
     case Fl.Val.con{Fl.Val.opq{}, _}:
@@ -212,7 +211,7 @@ def apply(xs: Fl.Val, +p: Js.Twin, +ok: Ok(p), +t: Bool, +f: Fl.Val, +F: Y.Frs()
 def min(a: Fl.Val, b: Fl.Val, +p: Js.Twin, +ok: Ok(p), +F: Y.Frs()) -> Rn.R(p, Fl.Step.min(a, b, Js.Raw(p), F), Fl.Step.min(a, b, Js.Mid(p), F)):
   match a b:
     case Fl.Val.lab{+i} Fl.Val.lab{+j}:
-      {\{Some: \{Bk.Term.Lab: +k => ret(F, p, ok, Fl.Val.lab{k}); \{Bk.Term.Var: _ => Inl{{==}}; \{Bk.Term.Ref: _ => Inl{{==}}; \{Bk.Term.Ann: _ => _ => Inl{{==}}; \{Bk.Term.Let: _ => _ => _ => Inl{{==}}; \{Bk.Term.Typ: _ => Inl{{==}}; \{Bk.Term.Min: _ => _ => Inl{{==}}; \{Bk.Term.All: _ => _ => _ => Inl{{==}}; \{Bk.Term.Lam: _ => _ => Inl{{==}}; \{Bk.Term.App: _ => _ => _ => Inl{{==}}; \{Bk.Term.Sig: _ => _ => _ => Inl{{==}}; \{Bk.Term.Tup: _ => _ => _ => Inl{{==}}; \{Bk.Term.Prj: _ => Inl{{==}}; \{Bk.Term.Enu: _ => Inl{{==}}; \{Bk.Term.Mat: _ => _ => _ => Inl{{==}}; \{Bk.Term.Efq: Inl{{==}}; \{Bk.Term.Eql: _ => _ => _ => Inl{{==}}; \{Bk.Term.Rfl: Inl{{==}}; \{Bk.Term.Rwt: _ => _ => _ => Inl{{==}}; \{}}}}}}}}}}}}}}}}}}}}; \{None: Inl{{==}}; \{}}} : @m2: Maybe<Bk.Term> -> Rn.R(p, Fl.Step.min.of(m2, Js.Raw(p), F), Fl.Step.min.of(m2, Js.Mid(p), F))}(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}))
+      {\{Some: \{Bk.Term.Lab: k => ret(F, p, ok, Fl.Val.lab{k}); \{Bk.Term.Var: _ => Inl{{==}}; \{Bk.Term.Ref: _ => Inl{{==}}; \{Bk.Term.Ann: _ => _ => Inl{{==}}; \{Bk.Term.Let: _ => _ => _ => Inl{{==}}; \{Bk.Term.Typ: _ => Inl{{==}}; \{Bk.Term.Min: _ => _ => Inl{{==}}; \{Bk.Term.All: _ => _ => _ => Inl{{==}}; \{Bk.Term.Lam: _ => _ => Inl{{==}}; \{Bk.Term.App: _ => _ => _ => Inl{{==}}; \{Bk.Term.Sig: _ => _ => _ => Inl{{==}}; \{Bk.Term.Tup: _ => _ => _ => Inl{{==}}; \{Bk.Term.Prj: _ => Inl{{==}}; \{Bk.Term.Enu: _ => Inl{{==}}; \{Bk.Term.Mat: _ => _ => _ => Inl{{==}}; \{Bk.Term.Efq: Inl{{==}}; \{Bk.Term.Eql: _ => _ => _ => Inl{{==}}; \{Bk.Term.Rfl: Inl{{==}}; \{Bk.Term.Rwt: _ => _ => _ => Inl{{==}}; \{}}}}}}}}}}}}}}}}}}}}; \{None: Inl{{==}}; \{}}} : @m2: Maybe<Bk.Term> -> Rn.R(p, Fl.Step.min.of(m2, Js.Raw(p), F), Fl.Step.min.of(m2, Js.Mid(p), F))}(El.Eval.meet(Bk.Term.Lab{i}, Bk.Term.Lab{j}))
     case Fl.Val.rfl{} _:
       Inl{{==}}
     case Fl.Val.opq{} _:

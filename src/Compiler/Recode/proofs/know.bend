@@ -20,6 +20,7 @@ import ../impl.bend as Rc
 import ./eq.bend as Q
 import ../../Native/proofs/same.bend as Sam
 import ../../../Shared/proofs/split.bend as By
+import ../../Select/proofs/terms.bend as Te
 
 # Atoms
 # -----
@@ -42,7 +43,7 @@ def both.of(+a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +x: Fl.Val, h: Bot
 def both.back(+a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +x: Fl.Val, h: Both(e, a, g, b), p: {Fl.Atom.val(g, b) == Some{x} : E.Mv()}) -> {Fl.Atom.val(e, a) == Some{x} : E.Mv()}:
   match h:
     case Tuple{+v, Tuple{q, r}}:
-      %K.some.inj(Fl.Val, v, x, Equal.trans(E.Mv(), Some{v}, Fl.Atom.val(g, b), Some{x}, Equal.sym(E.Mv(), Fl.Atom.val(g, b), Some{v}, r), p)) : {Fl.Atom.val(e, a) == Some{_} : E.Mv()}
+      %K.some.inj(Fl.Val, v, x, (%r : {_ == Some{x} : E.Mv()}; p)) : {Fl.Atom.val(e, a) == Some{_} : E.Mv()}
       q
 
 # Levels
@@ -72,40 +73,37 @@ def levs.join(ls: Rc.Levels(), +ms: Rc.Levels(), +i: Nat, +e: Fl.Val, +g: Fl.Val
       (p, q) = h
       (By.maybe(Nat, l, l2 => @h2: Lev(l2, e, i, g) -> Lev(l2, e2, i, g2), h2 => Unit{}, +j => h2 => {\{Tuple: +v => \{Tuple: p2 => q2 => (v, (E.ext.val(e, e2, Fl.Atom.loc{i}, v, x, p2), E.ext.val(g, g2, Fl.Atom.loc{j}, v, y, q2))); \{}}; \{}} : @h3: Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{j}) -> Both(e2, Fl.Atom.loc{i}, g2, Fl.Atom.loc{j})}(h2))(p), levs.join(rest, ms, 1n+i, e, g, e2, g2, x, y, q, k))
 
-def no.zero(-G: Type, +n: Nat, h: {1n+n == 0n : Nat}) -> G:
-  K.ft(G, Equal.cong(Nat, Bool, m => By.nat(m, n2 => Bool, False{}, _ => True{}), 1n+n, 0n, h))
-
 def Cut(+v: Fl.Val, +n: Nat) -> Data:
-  Hp.Ex(Fl.Val, +x => Hp.Ex(Fl.Val, +y => K.P2({v == Fl.Val.con{x, y} : Fl.Val}, {n == Fl.Val.length(y) : Nat})))
+  Hp.Ex(Fl.Val, x => Hp.Ex(Fl.Val, +y => K.P2({v == Fl.Val.con{x, y} : Fl.Val}, {n == Fl.Val.length(y) : Nat})))
 
 def cut(v: Fl.Val, +n: Nat, h: {1n+n == Fl.Val.length(v) : Nat}) -> Cut(v, n):
   match v:
     case Fl.Val.con{+x, +y}:
       (x, (y, ({==}, Equal.cong(Nat, Nat, m => By.nat(m, n2 => Nat, 0n, p => p), 1n+n, 1n+Fl.Val.length(y), h))))
     case Fl.Val.lab{+a0}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.rfl{}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.opq{}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.tup{+a0, +a1, +a2}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.ctor{+a0, +a1}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.nat{+a0}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.u32{+a0}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.word{+a0, +a1}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.odd{+a0}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.fun{+a0, +a1}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.exp{+a0, +a1}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
     case Fl.Val.nil{}:
-      no.zero(Cut(v, n), n, h)
+      K.succ.zero(Cut(v, n), n, h)
 
 # r levels more in both codes
 def levs.from(r: Nat, +vs: Fl.Val, +e: Fl.Val, +g: Fl.Val, +m: Nat, +l: {Fl.Val.length(g) == m : Nat}, +h: {r == Fl.Val.length(vs) : Nat}) -> Levs(Rc.Levels.from(r, m), Fl.Val.append(e, vs), Fl.Val.length(e), Fl.Val.append(g, vs)):
@@ -113,13 +111,14 @@ def levs.from(r: Nat, +vs: Fl.Val, +e: Fl.Val, +g: Fl.Val, +m: Nat, +l: {Fl.Val.
     case 0n:
       Equal.trans(Nat, Fl.Val.length(Fl.Val.append(e, vs)), Nat.add(Fl.Val.length(e), Fl.Val.length(vs)), Fl.Val.length(e), E.len.app(e, vs), (%h : {Nat.add(Fl.Val.length(e), _) == Fl.Val.length(e) : Nat}; K.add.zero(Fl.Val.length(e))))
     case 1n+(+n):
-      {\{Tuple: +x2 => \{Tuple: +y2 => \{Tuple: p => +q => (%Equal.sym(Fl.Val, vs, Fl.Val.con{x2, y2}, p) : Levs(Rc.Levels.from(1n+n, m), Fl.Val.append(e, _), Fl.Val.length(e), Fl.Val.append(g, _)); ((x2, (E.at.app(e, x2, y2), (%l : {Fl.Val.at(Fl.Val.append(g, Fl.Val.con{x2, y2}), _) == Some{x2} : E.Mv()}; E.at.app(g, x2, y2)))), (%E.app.snoc(e, x2, y2) : Levs(Rc.Levels.from(n, 1n+m), _, 1n+Fl.Val.length(e), Fl.Val.append(g, Fl.Val.con{x2, y2})); %E.app.snoc(g, x2, y2) : Levs(Rc.Levels.from(n, 1n+m), Fl.Val.append(Fl.Val.snoc(e, x2), y2), 1n+Fl.Val.length(e), _); %E.len.snoc(e, x2) : Levs(Rc.Levels.from(n, 1n+m), Fl.Val.append(Fl.Val.snoc(e, x2), y2), _, Fl.Val.append(Fl.Val.snoc(g, x2), y2)); levs.from(n, y2, Fl.Val.snoc(e, x2), Fl.Val.snoc(g, x2), 1n+m, G.len.level(g, x2, m, l), q)))); \{}}; \{}}; \{}} : @c2: Cut(vs, n) -> Levs(Rc.Levels.from(1n+n, m), Fl.Val.append(e, vs), Fl.Val.length(e), Fl.Val.append(g, vs))}(cut(vs, n, h))
+      -t1 = Rc.Levels.from(n, 1n+m)
+      {\{Tuple: +x2 => \{Tuple: +y2 => \{Tuple: p => q => (%Equal.sym(Fl.Val, vs, Fl.Val.con{x2, y2}, p) : Levs(Rc.Levels.from(1n+n, m), Fl.Val.append(e, _), Fl.Val.length(e), Fl.Val.append(g, _)); ((x2, (E.at.app(e, x2, y2), (%l : {Fl.Val.at(Fl.Val.append(g, Fl.Val.con{x2, y2}), _) == Some{x2} : E.Mv()}; E.at.app(g, x2, y2)))), (%E.app.snoc(e, x2, y2) : Levs(t1, _, 1n+Fl.Val.length(e), Fl.Val.append(g, Fl.Val.con{x2, y2})); %E.app.snoc(g, x2, y2) : Levs(t1, Fl.Val.append(Fl.Val.snoc(e, x2), y2), 1n+Fl.Val.length(e), _); %E.len.snoc(e, x2) : Levs(t1, Fl.Val.append(Fl.Val.snoc(e, x2), y2), _, Fl.Val.append(Fl.Val.snoc(g, x2), y2)); levs.from(n, y2, Fl.Val.snoc(e, x2), Fl.Val.snoc(g, x2), 1n+m, G.len.level(g, x2, m, l), q)))); \{}}; \{}}; \{}} : @c2: Cut(vs, n) -> Levs(Rc.Levels.from(1n+n, m), Fl.Val.append(e, vs), Fl.Val.length(e), Fl.Val.append(g, vs))}(cut(vs, n, h))
 
-def level.at(ls: Rc.Levels(), k: Nat, +j: Nat, +e: Fl.Val, +i: Nat, +g: Fl.Val, h: Levs(ls, e, i, g), t: Q.T(Rc.Level.at(ls, k, j))) -> Both(e, Fl.Atom.loc{Nat.add(k, i)}, g, Fl.Atom.loc{j}):
+def level.at(ls: Rc.Levels(), k: Nat, +j: Nat, +e: Fl.Val, +i: Nat, +g: Fl.Val, h: Levs(ls, e, i, g), t: K.Yes(Rc.Level.at(ls, k, j))) -> Both(e, Fl.Atom.loc{Nat.add(k, i)}, g, Fl.Atom.loc{j}):
   match ls k:
     case Con{+l, _} 0n:
       (p, _) = h
-      By.maybe(Nat, l, l2 => @h2: Lev(l2, e, i, g) -> @t2: Q.T(Rc.Level.is(l2, j)) -> Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{j}), h2 => t2 => K.ff(Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{j}), t2), +k2 => h2 => t2 => (%K.eq.nat(k2, j, t2) : Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{_}); h2))(p)(t)
+      By.maybe(Nat, l, l2 => @h2: Lev(l2, e, i, g) -> @t2: K.Yes(Rc.Level.is(l2, j)) -> Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{j}), h2 => t2 => K.ff(Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{j}), t2), k2 => h2 => t2 => (%K.eq.nat(k2, j, t2) : Both(e, Fl.Atom.loc{i}, g, Fl.Atom.loc{_}); h2))(p)(t)
     case Con{_, +rest} 1n+(+p):
       (_, q) = h
       %K.add.succ(p, i) : Both(e, Fl.Atom.loc{_}, g, Fl.Atom.loc{j})
@@ -127,7 +126,7 @@ def level.at(ls: Rc.Levels(), k: Nat, +j: Nat, +e: Fl.Val, +i: Nat, +g: Fl.Val, 
     case Nil{} +k0:
       K.ff(Both(e, Fl.Atom.loc{Nat.add(k0, i)}, g, Fl.Atom.loc{j}), t)
 
-def atom(+ls: Rc.Levels(), a: Fl.Atom, b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, h: Levs(ls, e, 0n, g), t: Q.T(Rc.Atom.is(ls, a, b))) -> Both(e, a, g, b):
+def atom(+ls: Rc.Levels(), a: Fl.Atom, b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, h: Levs(ls, e, 0n, g), t: K.Yes(Rc.Atom.is(ls, a, b))) -> Both(e, a, g, b):
   match a b:
     case Fl.Atom.loc{+i} Fl.Atom.loc{+j}:
       %K.add.zero(i) : Both(e, Fl.Atom.loc{_}, g, b)
@@ -139,7 +138,7 @@ def atom(+ls: Rc.Levels(), a: Fl.Atom, b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, h: Le
     case Fl.Atom.imm{_} Fl.Atom.loc{_}:
       K.ff(Both(e, a, g, b), t)
 
-def atom.kept(+ls: Rc.Levels(), a: Fl.Atom, b: Fl.Atom, t: Q.T(Rc.Atom.is(ls, a, b))) -> E.Kept(a, b):
+def atom.kept(+ls: Rc.Levels(), a: Fl.Atom, b: Fl.Atom, t: K.Yes(Rc.Atom.is(ls, a, b))) -> E.Kept(a, b):
   match a b:
     case Fl.Atom.loc{_} +b0:
       {==}
@@ -152,10 +151,10 @@ def atom.kept(+ls: Rc.Levels(), a: Fl.Atom, b: Fl.Atom, t: Q.T(Rc.Atom.is(ls, a,
 def Held(+e: Fl.Val, +a: Fl.Atom, +g: Fl.Val, +b: Fl.Atom) -> Data:
   K.P2(E.Hold(Fl.Atom.val(e, a), g, b), E.Kept(a, b))
 
-def held(+ls: Rc.Levels(), +a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: Q.T(Rc.Atom.is(ls, a, b))) -> Held(e, a, g, b):
+def held(+ls: Rc.Levels(), +a: Fl.Atom, +b: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: K.Yes(Rc.Atom.is(ls, a, b))) -> Held(e, a, g, b):
   (both.hold(a, b, e, g, atom(ls, a, b, e, g, h, t)), atom.kept(ls, a, b, t))
 
-def atoms(+ls: Rc.Levels(), as: Y.Atms(), bs: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: Q.T(Rc.Atoms.are(ls, as, bs))) -> E.Vals(as, e, bs, g):
+def atoms(+ls: Rc.Levels(), as: Y.Atms(), bs: Y.Atms(), +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: K.Yes(Rc.Atoms.are(ls, as, bs))) -> E.Vals(as, e, bs, g):
   match as bs:
     case Nil{} Nil{}:
       Unit{}
@@ -166,14 +165,14 @@ def atoms(+ls: Rc.Levels(), as: Y.Atms(), bs: Y.Atms(), +e: Fl.Val, +g: Fl.Val, 
     case Con{_, _} Nil{}:
       K.ff(E.Vals(as, e, bs, g), t)
 
-def two(+ls: Rc.Levels(), +a: Fl.Atom, +a1: Fl.Atom, +b: Fl.Atom, +b1: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: Q.T(Rc.Atom.is(ls, a, b) && Rc.Atom.is(ls, a1, b1))) -> E.Vals([a, a1], e, [b, b1], g):
+def two(+ls: Rc.Levels(), +a: Fl.Atom, +a1: Fl.Atom, +b: Fl.Atom, +b1: Fl.Atom, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: K.Yes(Rc.Atom.is(ls, a, b) && Rc.Atom.is(ls, a1, b1))) -> E.Vals([a, a1], e, [b, b1], g):
   (held(ls, a, b, e, g, h, K.and.l(Rc.Atom.is(ls, a, b), Rc.Atom.is(ls, a1, b1), t)), (held(ls, a1, b1, e, g, h, K.and.r(Rc.Atom.is(ls, a, b), Rc.Atom.is(ls, a1, b1), t)), Unit{}))
 
 # the same operation, on atoms with the same values
 def Ops(+o: Fl.Op, +p: Fl.Op, +e: Fl.Val, +g: Fl.Val) -> Data:
   Hp.Ex(Y.Atms(), +bs => K.P2(E.Vals(Sl.Op.atoms(o), e, bs, g), {Sl.Op.on(o, bs) == p : Fl.Op}))
 
-def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: Q.T(Rc.Op.is(ls, o, p))) -> Ops(o, p, e, g):
+def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls, e, 0n, g), +t: K.Yes(Rc.Op.is(ls, o, p))) -> Ops(o, p, e, g):
   match o p:
     case Fl.Op.tup{+q0, +a0, +b0} Fl.Op.tup{+q1, +a1, +b1}:
       ([a1, b1], (two(ls, a0, b0, a1, b1, e, g, h, K.and.r(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t)), Equal.cong(Bk.Quan, Fl.Op, z => Fl.Op.tup{z, a1, b1}, q0, q1, Q.quan.eq(q0, q1, K.and.l(Nt.Quan.is_eq(q0, q1), Rc.Atom.is(ls, a0, a1) && Rc.Atom.is(ls, b0, b1), t)))))
@@ -208,7 +207,7 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls
     case Fl.Op.ctor{_, _} Fl.Op.con{_, _}:
       K.ff(Ops(o, p, e, g), t)
     case Fl.Op.ctor{+k0, +l0} Fl.Op.ctor{+k1, +l1}:
-      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t)), Equal.cong(List<&2, Word(8n)>, Fl.Op, z => Fl.Op.ctor{z, l1}, k0, k1, Np.same.eq(k0, k1, K.and.l(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t)))))
+      (l1, (atoms(ls, l0, l1, e, g, h, K.and.r(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t)), (%Np.same.eq(k0, k1, K.and.l(Nm.Name.same(k0, k1), Rc.Atoms.are(ls, l0, l1), t)) : {Fl.Op.ctor{k0, l1} == Fl.Op.ctor{_, l1} : Fl.Op}; {==})))
     case Fl.Op.ctor{_, _} Fl.Op.fun{_, _}:
       K.ff(Ops(o, p, e, g), t)
     case Fl.Op.ctor{_, _} Fl.Op.exp{_, _}:
@@ -272,9 +271,13 @@ def op(+ls: Rc.Levels(), o: Fl.Op, p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +h: Levs(ls
     case Fl.Op.pick{_, _, _, _, _} Fl.Op.prim{_, _, _}:
       K.ff(Ops(o, p, e, g), t)
     case Fl.Op.pick{+r0, +a0, +b0, +x0, +y0} Fl.Op.pick{+r1, +a1, +b1, +x1, +y1}:
-      +t1 = {K.and.r(Rc.Rel.same(r0, r1), (Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))), t) : Q.T((Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))))}
-      +t2 = {K.and.r(Rc.Atom.is(ls, a0, a1), (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))), t1) : Q.T((Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))))}
-      ([a1, b1, x1, y1], ((held(ls, a0, a1, e, g, h, K.and.l(Rc.Atom.is(ls, a0, a1), (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1))), t1)), (held(ls, b0, b1, e, g, h, K.and.l(Rc.Atom.is(ls, b0, b1), (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)), t2)), two(ls, x0, y0, x1, y1, e, g, h, K.and.r(Rc.Atom.is(ls, b0, b1), (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)), t2)))), Equal.cong(Nt.Rel, Fl.Op, z => Fl.Op.pick{z, a1, b1, x1, y1}, r0, r1, Q.rel.eq(r0, r1, K.and.l(Rc.Rel.same(r0, r1), (Rc.Atom.is(ls, a0, a1) && (Rc.Atom.is(ls, b0, b1) && (Rc.Atom.is(ls, x0, x1) && Rc.Atom.is(ls, y0, y1)))), t)))))
+      +t6 = Rc.Atom.is(ls, a0, a1)
+      -t5 = Rc.Atom.is(ls, y0, y1)
+      -t4 = Rc.Atom.is(ls, x0, x1)
+      +t3 = Rc.Atom.is(ls, b0, b1)
+      +t1 = {K.and.r(Rc.Rel.same(r0, r1), (t6 && (t3 && (t4 && t5))), t) : K.Yes((t6 && (t3 && (t4 && t5))))}
+      +t2 = {K.and.r(t6, (t3 && (t4 && t5)), t1) : K.Yes((t3 && (t4 && t5)))}
+      ([a1, b1, x1, y1], ((held(ls, a0, a1, e, g, h, K.and.l(t6, (t3 && (t4 && t5)), t1)), (held(ls, b0, b1, e, g, h, K.and.l(t3, (t4 && t5), t2)), two(ls, x0, y0, x1, y1, e, g, h, K.and.r(t3, (t4 && t5), t2)))), Equal.cong(Nt.Rel, Fl.Op, z => Fl.Op.pick{z, a1, b1, x1, y1}, r0, r1, Q.rel.eq(r0, r1, K.and.l(Rc.Rel.same(r0, r1), (t6 && (t3 && (t4 && t5))), t)))))
     case Fl.Op.tup{_, _, _} Fl.Op.whole{_}:
       K.ff(Ops(o, p, e, g), t)
     case Fl.Op.whole{_} Fl.Op.tup{_, _, _}:
@@ -313,10 +316,10 @@ def ops.run(+o: Fl.Op, +p: Fl.Op, +e: Fl.Val, +g: Fl.Val, +x: Fl.Val, h: Ops(o, 
       %q : {Fl.Op.run(_, g) == Some{x} : E.Mv()}
       Y.op.hold(o, e, bs, g, x, v, r)
 
-def ops.fine(+o: Fl.Op, +p: Fl.Op, +e: Fl.Val, +g: Fl.Val, h: Ops(o, p, e, g), t: E.T(Fl.Op.is_fine(o, e))) -> E.T(Fl.Op.is_fine(p, g)):
+def ops.fine(+o: Fl.Op, +p: Fl.Op, +e: Fl.Val, +g: Fl.Val, h: Ops(o, p, e, g), t: K.Yes(Fl.Op.is_fine(o, e))) -> K.Yes(Fl.Op.is_fine(p, g)):
   match h:
     case Tuple{+bs, Tuple{v, q}}:
-      %q : E.T(Fl.Op.is_fine(_, g))
+      %q : K.Yes(Fl.Op.is_fine(_, g))
       Y.op.fine(o, e, bs, g, v, t)
 
 # What the new code has done
@@ -372,7 +375,7 @@ def find(ks: Rc.Seens(), +ls: Rc.Levels(), +o: Fl.Op, +e: Fl.Val, +g: Fl.Val, +x
     case Con{Rc.Seen{+p, +j}, +rest}:
       match h:
         case Tuple{Tuple{+v, Tuple{a, b}}, s}:
-          By.bool(Rc.Op.is(ls, o, p), b2 => @h2: (@t: Q.T(b2) -> {Fl.Val.at(g, j) == Some{x} : E.Mv()}) -> Has(Rc.Seen.if(b2, j, u => Rc.Seens.find(rest, ls, o)), x, g), h2 => h2({==}), h2 => find(rest, ls, o, e, g, x, i, r, s))(t => Equal.trans(E.Mv(), Fl.Val.at(g, j), Some{v}, Some{x}, b, Equal.trans(E.Mv(), Some{v}, Fl.Op.run(p, g), Some{x}, Equal.sym(E.Mv(), Fl.Op.run(p, g), Some{v}, a), ops.run(o, p, e, g, x, op(ls, o, p, e, g, i, t), r))))
+          By.bool(Rc.Op.is(ls, o, p), b2 => @h2: (@t: K.Yes(b2) -> {Fl.Val.at(g, j) == Some{x} : E.Mv()}) -> Has(Rc.Seen.if(b2, j, u => Rc.Seens.find(rest, ls, o)), x, g), h2 => h2({==}), h2 => find(rest, ls, o, e, g, x, i, r, s))(t => (%ops.run(o, p, e, g, x, op(ls, o, p, e, g, i, t), r) : {Fl.Val.at(g, j) == _ : E.Mv()}; %Equal.sym(E.Mv(), Fl.Op.run(p, g), Some{v}, a) : {Fl.Val.at(g, j) == _ : E.Mv()}; b))
 
 # The two codes
 # -------------
@@ -397,14 +400,15 @@ def inv.ks(-ls: Rc.Levels(), -m: Nat, -ks: Rc.Seens(), -e: Fl.Val, -g: Fl.Val, i
 
 # r values more in both
 def inv.app(+r: Nat, +vs: Fl.Val, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +i: Inv(ls, m, ks, e, g), +h: {r == Fl.Val.length(vs) : Nat}) -> Inv(Rc.Levels.more(ls, r, m), Nat.add(r, m), ks, Fl.Val.append(e, vs), Fl.Val.append(g, vs)):
+  -t1 = Nat.add(Fl.Val.length(g), Fl.Val.length(vs))
   +l = {inv.len(ls, m, ks, e, g, i) : {Fl.Val.length(g) == m : Nat}}
-  (Equal.trans(Nat, Fl.Val.length(Fl.Val.append(g, vs)), Nat.add(Fl.Val.length(g), Fl.Val.length(vs)), Nat.add(r, m), E.len.app(g, vs),
-      (%l : {Nat.add(Fl.Val.length(g), Fl.Val.length(vs)) == Nat.add(r, _) : Nat}; %h : {Nat.add(Fl.Val.length(g), _) == Nat.add(r, Fl.Val.length(g)) : Nat}; K.add.comm(Fl.Val.length(g), r))),
+  (Equal.trans(Nat, Fl.Val.length(Fl.Val.append(g, vs)), t1, Nat.add(r, m), E.len.app(g, vs),
+      (%l : {t1 == Nat.add(r, _) : Nat}; %h : {Nat.add(Fl.Val.length(g), _) == Nat.add(r, Fl.Val.length(g)) : Nat}; K.add.comm(Fl.Val.length(g), r))),
     (levs.join(ls, Rc.Levels.from(r, m), 0n, e, g, Fl.Val.append(e, vs), Fl.Val.append(g, vs), E.ext.app(e, vs), E.ext.app(g, vs), inv.ls(ls, m, ks, e, g, i), levs.from(r, vs, e, g, m, l, h)),
       sees.ext(ks, g, Fl.Val.append(g, vs), E.ext.app(g, vs), inv.ks(ls, m, ks, e, g, i))))
 
 def Snoc2(+g: Fl.Val, +x: Fl.Val, +y: Fl.Val) -> Fl.Val:
-  Fl.Val.snoc(Fl.Val.snoc(g, x), y)
+  Te.snoc.snoc(g, x, y)
 
 def Snoc3(+g: Fl.Val, +x: Fl.Val, +y: Fl.Val, +w: Fl.Val) -> Fl.Val:
   Fl.Val.snoc(Snoc2(g, x, y), w)
@@ -418,11 +422,6 @@ def inv.two(+x: Fl.Val, +y: Fl.Val, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), 
   %Ba.app.two(e, x, y) : Inv(Rc.Levels.more(ls, 2n, m), 2n+m, ks, _, Snoc2(g, x, y))
   %Ba.app.two(g, x, y) : Inv(Rc.Levels.more(ls, 2n, m), 2n+m, ks, Fl.Val.append(e, Fl.Val.con{x, Ba.One(y)}), _)
   inv.app(2n, Fl.Val.con{x, Ba.One(y)}, ls, m, ks, e, g, i, {==})
-
-def inv.three(+x: Fl.Val, +y: Fl.Val, +w: Fl.Val, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +i: Inv(ls, m, ks, e, g)) -> Inv(Rc.Levels.more(ls, 3n, m), 3n+m, ks, Snoc3(e, x, y, w), Snoc3(g, x, y, w)):
-  %Ba.app.three(e, x, y, w) : Inv(Rc.Levels.more(ls, 3n, m), 3n+m, ks, _, Snoc3(g, x, y, w))
-  %Ba.app.three(g, x, y, w) : Inv(Rc.Levels.more(ls, 3n, m), 3n+m, ks, Fl.Val.append(e, Fl.Val.con{x, Fl.Val.con{y, Ba.One(w)}}), _)
-  inv.app(3n, Fl.Val.con{x, Fl.Val.con{y, Ba.One(w)}}, ls, m, ks, e, g, i, {==})
 
 # a value of the old code that the new one has at l, or not at all
 def inv.old(+l: Maybe<&2, Nat>, +x: Fl.Val, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +i: Inv(ls, m, ks, e, g), h: Has(l, x, g)) -> Inv(Rc.Levels.add(ls, l), m, ks, Fl.Val.snoc(e, x), g):

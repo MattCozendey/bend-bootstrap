@@ -19,6 +19,7 @@ import ./pend.bend as Pd
 import ./kwt.bend as Kt
 import ./kwj.bend as Kj
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as Ki
 
 # the code of a Mat that takes its argument in the mode o
 def MO(+sg: Nm.Trie<Nv.Sig>, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +es: Gh.G, +me: Maybe<&2, List<&2, Word(8n)>>, +ds: List<&2, Nv.Pend>, +o: Nv.Mode) -> Nv.Out:
@@ -37,7 +38,7 @@ def mv.one(-Z: Cd.Val, -kd: List<&2, Cd.Def>, -t2: Cd.Step, -o: Nv.Out, -vs: Cd.
   K.kr.of1(kd, So(Z, o, vs, N.ar(b, x, r), kf), t2, g)
 
 # its second component is the next argument
-def st.b(-Z: Cd.Val, -kd: List<&2, Cd.Def>, -s: Cd.Step, -c: Cd.Code, -E: Cd.Val, -kf: List<&2, Cd.Frame>, -b: Cd.Val, -l: Cd.Val, -d: Bool, hq: {d == False{} : Bool}, g: K.KR(kd, s, N.St(c, N.en2(Z, E, N.ar(False{}, b, l)), kf))) ->
+def st.b(-Z: Cd.Val, -kd: List<&2, Cd.Def>, -s: Cd.Step, -c: Cd.Code, -E: Cd.Val, -kf: List<&2, Cd.Frame>, -b: Cd.Val, -l: Cd.Val, -d: Bool, hq: Ki.No(d), g: K.KR(kd, s, N.St(c, N.en2(Z, E, N.ar(False{}, b, l)), kf))) ->
   K.KR(kd, s, N.St(c, N.en2(Z, E, N.ar(d, b, l)), kf)):
   %Equal.sym(Bool, d, False{}, hq) : K.KR(kd, s, N.St(c, N.en2(Z, E, N.ar(_, b, l)), kf))
   g
@@ -72,13 +73,13 @@ def mv.o(-Z: Cd.Val, -kd: List<&2, Cd.Def>, -t2: Cd.Step, +sg: Nm.Trie<Nv.Sig>, 
   K.kr.of1(kd, So(Z, MO(sg, k, h, m, es, me, ds, o2), vs, p, kf), t2, g)
 
 def k.mat.tw(dr: Bool, +ds: List<&2, Bk.Def>, +sg: Nm.Trie<Nv.Sig>, +kd: List<&2, Cd.Def>, +me: Maybe<&2, List<&2, Word(8n)>>, +Z: Cd.Val, +Y: List<&2, Pd.FI>, +kf: List<&2, Cd.Frame>, +F: Nat, +w: Nat, +es: Gh.G, +k: List<&2, Word(8n)>, +h: Bk.Term, +m: Bk.Term, +t: Bool, +q: Bk.Quan, +r: Bk.Quan, +a: Gh.G, +b: Gh.G, +xs: List<&2, Pd.AI>, v: G2.LV<sg, a>,
-  +eo: {Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)) == Nv.Mode.two{} : Nv.Mode}, +hs: Gh.we(es, ds), +hq: {Cd.Quan.is_dead(q) == False{} : Bool}, +hd: {Cd.Quan.is_dead(r) == dr : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds),
+  +eo: {Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)) == Nv.Mode.two{} : Nv.Mode}, +hs: Gh.we(es, ds), +hq: Ki.No(Cd.Quan.is_dead(q)), +hd: {Cd.Quan.is_dead(r) == dr : Bool}, +hx: Pd.IOk(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds),
   +hr: Pd.XOk(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y), Nv.Me.tree(me), ds), +hl: Kt.HL(Y, me, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}), fh: Kt.IH(h, ds, sg, kd, me, Z, kf, F), fm: Kt.IH(m, ds, sg, kd, me, Z, kf, F)) -> Kt.KWof(ds, sg, kd, me, Z, Y, kf, F, Bk.Term.Mat{k, h, m}, es, Pd.Pn.two{t, q, r, a, b, xs}, w):
   match dr v:
     case True{} _:
-      Kt.KW.none{{\{Bk.Quan.Q0: hd2 => (+rest3 = Pd.sdx(xs); +oh3 = Pd.OU(sg, h, es, me, Con{Nv.Pend.arg{t}, rest3}); +om3 = Pd.OU(sg, m, es, me, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest3}}); mv.o(Z, kd, Cd.Step.stuck{}, sg, k, h, m, es, me, Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)), Nv.Mode.two{}, Gh.val(sg, es), Pd.pl(sg, Pd.Pn.two{t, q, Bk.Quan.Q0{}, a, b, xs}, Y), kf, eo, M.mat.two.stuck(me, Z, t, rest3, k, oh3, om3, kd, Gh.val(sg, a), Gh.val(sg, b), Pd.plx(sg, Pd.cat(xs, Y)), Gh.val(sg, es), kf))); \{Bk.Quan.Q1: hd2 => K.ff(K.KR(kd, Pd.stP(sg, Bk.Term.Mat{k, h, m}, es, me, Z, Y, Pd.Pn.two{t, q, Bk.Quan.Q1{}, a, b, xs}, kf), Cd.Step.stuck{}), hd2); \{Bk.Quan.Q2: hd2 => K.ff(K.KR(kd, Pd.stP(sg, Bk.Term.Mat{k, h, m}, es, me, Z, Y, Pd.Pn.two{t, q, Bk.Quan.Q2{}, a, b, xs}, kf), Cd.Step.stuck{}), hd2); \{}}}} : @r2: Bk.Quan -> @hd2: {Cd.Quan.is_dead(r2) == True{} : Bool} -> K.KR(kd, Pd.stP(sg, Bk.Term.Mat{k, h, m}, es, me, Z, Y, Pd.Pn.two{t, q, r2, a, b, xs}, kf), Cd.Step.stuck{})}(r, hd),
+      Kt.KW.none{{\{Bk.Quan.Q0: hd2 => (+rest3 = Pd.sdx(xs); +oh3 = Pd.OU(sg, h, es, me, Con{Nv.Pend.arg{t}, rest3}); +om3 = Pd.OU(sg, m, es, me, Con{Nv.Pend.arg{t}, Con{Nv.Pend.arg{t}, rest3}}); mv.o(Z, kd, Cd.Step.stuck{}, sg, k, h, m, es, me, Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.mode(Con{Nv.Pend.two{t}, Pd.sdx(xs)}, Nv.Mat.fields(h)), Nv.Mode.two{}, Gh.val(sg, es), Pd.pl(sg, Pd.Pn.two{t, q, Bk.Quan.Q0{}, a, b, xs}, Y), kf, eo, M.mat.two.stuck(me, Z, t, rest3, k, oh3, om3, kd, Gh.val(sg, a), Gh.val(sg, b), Pd.plx(sg, Pd.cat(xs, Y)), Gh.val(sg, es), kf))); \{Bk.Quan.Q1: hd2 => Ki.ff(K.KR(kd, Pd.stP(sg, Bk.Term.Mat{k, h, m}, es, me, Z, Y, Pd.Pn.two{t, q, Bk.Quan.Q1{}, a, b, xs}, kf), Cd.Step.stuck{}), hd2); \{Bk.Quan.Q2: hd2 => Ki.ff(K.KR(kd, Pd.stP(sg, Bk.Term.Mat{k, h, m}, es, me, Z, Y, Pd.Pn.two{t, q, Bk.Quan.Q2{}, a, b, xs}, kf), Cd.Step.stuck{}), hd2); \{}}}} : @r2: Bk.Quan -> @hd2: Ki.Yes(Cd.Quan.is_dead(r2)) -> K.KR(kd, Pd.stP(sg, Bk.Term.Mat{k, h, m}, es, me, Z, Y, Pd.Pn.two{t, q, r2, a, b, xs}, kf), Cd.Step.stuck{})}(r, hd),
         Ev.mat.no(Nv.Me.tree(me), ds, k, h, m, Gh.te(es), El.Quan.fld(r, q), Gh.tm(a), Pd.agx(Pd.cat(Con{Pd.AI{t, q, b}, xs}, Y)),
-          Kj.and.dead(El.Quan.fld(r, q), G2.isL(Gh.tm(a)), Equal.trans(Bool, Cd.Quan.is_dead(El.Quan.fld(r, q)), Cd.Quan.is_dead(r), dr, Equal.sym(Bool, Cd.Quan.is_dead(r), Cd.Quan.is_dead(El.Quan.fld(r, q)), Pd.dead.fld(r, q, hq)), hd)), Kt.vx.of(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds, hx))}
+          Kj.and.dead(El.Quan.fld(r, q), G2.isL(Gh.tm(a)), (%Pd.dead.fld(r, q, hq) : {_ == dr : Bool}; hd)), Kt.vx.of(Nv.Me.tree(me), t, El.Quan.fld(r, q), a, ds, hx))}
     case False{} G2.LV.no{+ht, hv}:
       +rest = Pd.sdx(xs)
       +oh = Pd.OU(sg, h, es, me, Con{Nv.Pend.arg{t}, rest})

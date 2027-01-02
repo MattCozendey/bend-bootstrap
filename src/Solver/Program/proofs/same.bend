@@ -4,6 +4,9 @@ import ../../../Book/Same/impl.bend as Sm
 import ../../../Book/Same/proof.bend as Ps
 import ../../Core/solver_laws.bend as Sl
 import ../same.bend as Same
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/kit.bend as K
 
 # What the comparison takes for the same is the same
 # ==================================================

@@ -19,6 +19,8 @@ import ./arr_ops.bend as Ao
 import ./arr_push.bend as Au
 import ./arr_state.bend as As
 import ../../../Shared/proofs/split.bend as By
+import ../../Spirv/Link/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
 # Writes in the memory of arrays
 # ------------------------------
@@ -69,30 +71,33 @@ def move.apart(+i: Nat, +x: Nat, +n: Nat, +e: Nat, +r: Nat, +le: Sp.Le(1n+Nat.ad
     case Inl{+f}:
       Inr{L.le([i, x, n, e, r], [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{4n}}, L.F{L.P{L.V{4n}, L.V{3n}}, L.V{1n}}], L.P{L.V{2n}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}}, L.P{L.V{0n}, L.V{1n}}, (le, (f, {==})))}
     case Inr{+f}:
-      Inl{L.le([i, x, r, e], [L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}, (f, {==}))}
+      Inl{L.le([i, x, r, e], [L.f.P10()], L.p.C(), L.P{L.C{1n}, L.P{L.V{0n}, L.V{3n}}}, (f, {==}))}
 
 # LAW: the loop puts the fields w, which are at e from i on, at x
 def move.run(k: Nat, w: List<&2, Nt.Wd>, +e: Nat, +x: Nat, +i: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Move.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
-  +sum: {Nat.add(List.length(&2, Nt.Wd, w), i) == r : Nat}, +far: Sp.Alt(Sp.Le(Nat.add(r, e), x), Sp.Le(Nat.add(r, x), e)), +top: Sp.Le(Nat.add(r, e), A.Flat.end(f)), +hi: Sp.Le(Nat.add(r, x), A.Flat.end(f)), +in: A.Row.in(w, Nt.Flat.ws(f), Nat.add(i, e)), +steps: Sp.Le(1n+List.length(&2, Nt.Wd, w), k)) -> Did(s, f, Au.Row.puts(w, Nat.add(i, x)), Move.run(k, e, x, i, r, s, fs)):
+  +sum: {Te.add.of2(w, i) == r : Nat}, +far: Sp.Alt(Sp.Le(Nat.add(r, e), x), Sp.Le(Nat.add(r, x), e)), +top: Sp.Le(Nat.add(r, e), A.Flat.end(f)), +hi: Sp.Le(Nat.add(r, x), A.Flat.end(f)), +in: A.Row.in(w, Nt.Flat.ws(f), Nat.add(i, e)), +steps: Sp.Le(1n+List.length(&2, Nt.Wd, w), k)) -> Did(s, f, Au.Row.puts(w, Nat.add(i, x)), Move.run(k, e, x, i, r, s, fs)):
   match k w in:
     case 0n +w0 _:
       K.ff(Did(s, f, Au.Row.puts(w0, Nat.add(i, x)), Move.run(0n, e, x, i, r, s, fs)), steps)
     case 1n+(+q) Nil{} _:
       %sum : Did(s, f, w, Move.run(1n+q, e, x, i, _, s, fs))
-      did.none(s, f, Move.run(1n+q, e, x, i, i, s, fs), hf, {\{Nt.State: +m => +gs => +pages => +max => +oks => D.fun.run(Rt.Fun.array.move(), q, [Nt.Wd.adr{e}, Nt.Wd.adr{x}, Nt.Wd.num{i}, Nt.Wd.num{i}], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.num{0n}, Nt.State{m, gs, pages, max, oks}}, found, {==}, Inl{(O.some(Bool, Nat.is_eq(i, i), True{}, K.eq.refl(i)), (Nt.Wd.num{0n}, ({==}, {==})))}); \{}} : @s2: Nt.State -> {Move.run(1n+q, e, x, i, i, s2, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s2} : Nt.Res}}(s))
+      did.none(s, f, Move.run(1n+q, e, x, i, i, s, fs), hf, {\{Nt.State: +m => +gs => +pages => +max => +oks => D.fun.run(Rt.Fun.array.move(), q, [Nt.Wd.adr{e}, Nt.Wd.adr{x}, Nt.Wd.num{i}, Nt.Wd.num{i}], Nt.State{m, gs, pages, max, oks}, fs, Nt.Res.ret{Nt.Wd.num{0n}, Nt.State{m, gs, pages, max, oks}}, found, {==}, Inl{(K.eq.refl2(i), (Nt.Wd.num{0n}, ({==}, {==})))}); \{}} : @s2: Nt.State -> {Move.run(1n+q, e, x, i, i, s2, fs) == Nt.Res.ret{Nt.Wd.num{0n}, s2} : Nt.Res}}(s))
     case 1n+(+q) Con{+v, +rest} Tuple{+has, +more}:
+      -t3 = Nt.Wds.cons(Te2.run.add(i), Some{[Nt.Wd.num{r}]})
       +n = List.length(&2, Nt.Wd, rest)
       +end = A.Flat.end(f)
       +y = Nat.add(i, x)
       +g = Ao.Wrote(f, y, v)
       +le = {L.eq.le(1n+Nat.add(n, i), r, sum) : Sp.Le(1n+Nat.add(n, i), r)}
       +ir = {L.le([i, r, n], [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})) : Sp.Le(1n+i, r)}
+      +t2 = L.le([i, x, r, end], [L.f.P8(), L.f.P10()], L.p.C(), L.V{3n}, (ir, (hi, {==})))
+      +t1 = L.le([i, e, r, end], [L.f.P8(), L.f.P10()], L.p.C(), L.V{3n}, (ir, (top, {==})))
       +ps = {[Am.Put{y, v}] : List<&2, Am.Put>}
       did.step(s, f, y, v, Au.Row.puts(rest, 1n+y), Move.run(q, e, x, 1n+i, r, Ao.With(s, g), fs), Move.run(1n+q, e, x, i, r, s, fs),
-        move.run(q, rest, e, x, 1n+i, r, Ao.With(s, g), g, fs, found, Ao.flat.with(s, g), (%wrote.end(f, y, v) : Ft.Cap(Sp.Pages.most(), _); c), Equal.trans(Nat, Nat.add(n, 1n+i), 1n+Nat.add(n, i), r, K.add.succ(n, i), sum), far, (%wrote.end(f, y, v) : Sp.Le(Nat.add(r, e), _); top), (%wrote.end(f, y, v) : Sp.Le(Nat.add(r, x), _); hi),
+        move.run(q, rest, e, x, 1n+i, r, Ao.With(s, g), g, fs, found, Ao.flat.with(s, g), (%wrote.end(f, y, v) : Ft.Cap(Sp.Pages.most(), _); c), (%sum : {Nat.add(n, 1n+i) == _ : Nat}; K.add.succ(n, i)), far, (%wrote.end(f, y, v) : Sp.Le(Nat.add(r, e), _); top), (%wrote.end(f, y, v) : Sp.Le(Nat.add(r, x), _); hi),
           Am.row.out(rest, ps, Nt.Flat.ws(f), 1n+Nat.add(i, e), Nat.add(n, 1n+Nat.add(i, e)), 1n+Nat.add(i, e), K.le.refl(1n+Nat.add(i, e)), K.le.refl(Nat.add(n, 1n+Nat.add(i, e))),
             (move.apart(i, x, n, e, r, le, ir, far), Unit{}), more), steps),
-        +z => h => {\{Nt.State: +m2 => +gs2 => +pages2 => +max2 => +oks2 => +hf2 => h2 => (+s1 = {Nt.State{m2, gs2, pages2, max2, oks2} : Nt.State}; +end2 = A.Flat.end(f); +ae = {Ao.plus(e, i, Nat.add(i, e), {==}, Ft.below(Nat.add(i, e), end2, c, K.le.trans(Nat.add(i, e), 1n+Nat.add(i, e), end2, L.le.up(1n, Nat.add(i, e)), L.le([i, e, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (top, {==})))))) : {Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{e}, Nt.Wd.num{i}) == Some{Nt.Wd.adr{Nat.add(i, e)}} : Maybe<&2, Nt.Wd>}}; +ax = {Ao.plus(x, i, Nat.add(i, x), {==}, Ft.below(Nat.add(i, x), end2, c, K.le.trans(Nat.add(i, x), 1n+Nat.add(i, x), end2, L.le.up(1n, Nat.add(i, x)), L.le([i, x, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (hi, {==})))))) : {Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{i}) == Some{Nt.Wd.adr{Nat.add(i, x)}} : Maybe<&2, Nt.Wd>}}; D.fun.run(Rt.Fun.array.move(), q, [Nt.Wd.adr{e}, Nt.Wd.adr{x}, Nt.Wd.num{i}, Nt.Wd.num{r}], s1, fs, z, found, {==}, Inr{(O.some(Bool, Nat.is_eq(i, r), False{}, M.ne.lt(i, r, ir)), (v, (Ao.fetch(s1, f, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{e}, Nt.Wd.num{i}), Nat.add(i, e), v, hf2, ae, L.le([i, e, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (top, {==}))), has), (v, (Ao.With(s1, Ao.Wrote(f, Nat.add(i, x), v)), ({==}, (Ao.store(s1, f, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{i}), Nat.add(i, x), v, hf2, ax, L.le([i, x, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (hi, {==})))), ([Nt.Wd.adr{e}, Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], (Ao.cons(Some{Nt.Wd.adr{e}}, Nt.Wd.adr{e}, Nt.Wds.cons(Some{Nt.Wd.adr{x}}, Nt.Wds.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Some{[Nt.Wd.num{r}]})), [Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==}, Ao.cons(Some{Nt.Wd.adr{x}}, Nt.Wd.adr{x}, Nt.Wds.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Some{[Nt.Wd.num{r}]}), [Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==}, Ao.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Nt.Wd.num{1n+i}, Some{[Nt.Wd.num{r}]}, [Nt.Wd.num{r}], Ao.add(i, 1n, 1n+i, {==}, Ft.below(1n+i, end2, c, L.le([i, x, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (ir, (hi, {==}))))), {==}))), h2)))))))))})); \{}} : @s3: Nt.State -> @+hf2: {Nt.State.flat(s3) == f : Nt.Wd} -> @h2: {Move.run(q, e, x, 1n+i, r, Ao.With(s3, Ao.Wrote(f, Nat.add(i, x), v)), fs) == z : Nt.Res} -> {Move.run(1n+q, e, x, i, r, s3, fs) == z : Nt.Res}}(s, hf, h))
+        +z => h => {\{Nt.State: m2 => gs2 => pages2 => max2 => oks2 => +hf2 => h2 => (+s1 = {Nt.State{m2, gs2, pages2, max2, oks2} : Nt.State}; +end2 = A.Flat.end(f); +ae = {Ao.plus(e, i, Nat.add(i, e), {==}, Ft.below(Nat.add(i, e), end2, c, K.le.trans(Nat.add(i, e), 1n+Nat.add(i, e), end2, L.le.up(1n, Nat.add(i, e)), t1))) : {Te2.run.adr(e, i) == Some{Nt.Wd.adr{Nat.add(i, e)}} : Maybe<&2, Nt.Wd>}}; +ax = {Ao.plus(x, i, Nat.add(i, x), {==}, Ft.below(Nat.add(i, x), end2, c, K.le.trans(Nat.add(i, x), 1n+Nat.add(i, x), end2, L.le.up(1n, Nat.add(i, x)), t2))) : {Te2.run.adr(x, i) == Some{Nt.Wd.adr{Nat.add(i, x)}} : Maybe<&2, Nt.Wd>}}; D.fun.run(Rt.Fun.array.move(), q, [Nt.Wd.adr{e}, Nt.Wd.adr{x}, Nt.Wd.num{i}, Nt.Wd.num{r}], s1, fs, z, found, {==}, Inr{(K.some.eq(Bool, Nat.is_eq(i, r), False{}, M.ne.lt(i, r, ir)), (v, (Ao.fetch(s1, f, Te2.run.adr(e, i), Nat.add(i, e), v, hf2, ae, t1, has), (v, (Ao.With(s1, Ao.Wrote(f, Nat.add(i, x), v)), ({==}, (Ao.store(s1, f, Te2.run.adr(x, i), Nat.add(i, x), v, hf2, ax, t2), ([Nt.Wd.adr{e}, Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], (Ao.cons(Some{Nt.Wd.adr{e}}, Nt.Wd.adr{e}, Nt.Wds.cons(Some{Nt.Wd.adr{x}}, t3), [Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==}, Ao.cons(Some{Nt.Wd.adr{x}}, Nt.Wd.adr{x}, t3, [Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==}, Ao.cons(Te2.run.add(i), Nt.Wd.num{1n+i}, Some{[Nt.Wd.num{r}]}, [Nt.Wd.num{r}], Ao.add(i, 1n, 1n+i, {==}, Ft.below(1n+i, end2, c, L.le([i, x, r, end], [L.f.P8(), L.f.P10()], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (ir, (hi, {==}))))), {==}))), h2)))))))))})); \{}} : @s3: Nt.State -> @+hf2: {Nt.State.flat(s3) == f : Nt.Wd} -> @h2: {Move.run(q, e, x, 1n+i, r, Ao.With(s3, Ao.Wrote(f, Nat.add(i, x), v)), fs) == z : Nt.Res} -> {Move.run(1n+q, e, x, i, r, s3, fs) == z : Nt.Res}}(s, hf, h))
 
 # The fields of a value
 # ---------------------
@@ -108,25 +113,27 @@ def Cells(+s: Nt.State, w: List<&2, Nt.Wd>, +a: Nat) -> Data:
     case Nil{}:
       Unit
     case Con{+v, rest}:
-      Sp.And(Sp.And({Nt.Nat.fits(a) == True{} : Bool}, {State.at(s, a) == Some{v} : Maybe<&2, Nt.Wd>}), Cells(s, rest, 1n+a))
+      Sp.And(Sp.And(K.Yes(Nt.Nat.fits(a)), {State.at(s, a) == Some{v} : Maybe<&2, Nt.Wd>}), Cells(s, rest, 1n+a))
 
 # the word v has the fields w: a scalar has one, which it is
 def Val(+s: Nt.State, +v: Nt.Wd, +w: List<&2, Nt.Wd>) -> Data:
   Sp.Alt(Sp.And({Nt.Test.run(Nt.Test.ptr{}, v, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}, {w == [v] : List<&2, Nt.Wd>}),
-    Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({v == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Sp.And(Sp.And(Sp.Le(2n, a), {Nt.Nat.fits(a) == True{} : Bool}), Cells(s, w, a))))))))
+    Hp.Ex(Nt.Cell, t => Hp.Ex(Bool, d => Hp.Ex(Nat, a => Hp.Ex(Bool, o => Sp.And({v == Nt.Wd.ptr{t, d, a, o} : Nt.Wd}, Sp.And(Sp.And(Sp.Le(2n, a), K.Yes(Nt.Nat.fits(a))), Cells(s, w, a))))))))
 
 def at.moves(s: Nt.State, t: Nt.State, +a: Nat, +lo: Sp.Le(2n, a), h: As.Moves(s, t)) -> {State.at(t, a) == State.at(s, a) : Maybe<&2, Nt.Wd>}:
   match s t h:
     case Nt.State{+m, _, +pages, _, _} Nt.State{+n, _, +pages2, _, _} Tuple{o, Tuple{_, Tuple{e, _}}}:
-      %Equal.sym(Nat, pages2, pages, e) : {Nt.Mem.load.if(Nt.Mem.has(a, _), n, a) == Nt.Mem.load.if(Nt.Mem.has(a, pages), m, a) : Maybe<&2, Nt.Wd>}
-      {\{Inl: e2 => (%Equal.sym(List<&2, Nt.Wd>, n, m, e2) : {Nt.Mem.load.if(Nt.Mem.has(a, pages), _, a) == Nt.Mem.load.if(Nt.Mem.has(a, pages), m, a) : Maybe<&2, Nt.Wd>}; {==}); \{Inr: \{Tuple: +f => e2 => (%Equal.sym(List<&2, Nt.Wd>, n, Nt.Wds.set(m, Nt.Flat.at(), f), e2) : {Nt.Mem.load.if(Nt.Mem.has(a, pages), _, a) == Nt.Mem.load.if(Nt.Mem.has(a, pages), m, a) : Maybe<&2, Nt.Wd>}; By.bool(Nt.Mem.has(a, pages), b => {Nt.Mem.load.if(b, Nt.Wds.set(m, Nt.Flat.at(), f), a) == Nt.Mem.load.if(b, m, a) : Maybe<&2, Nt.Wd>}, Equal.cong(Nt.Wd, Maybe<&2, Nt.Wd>, x => Some{x}, Nt.Mem.get(Nt.Wds.set(m, Nt.Flat.at(), f), a), Nt.Mem.get(m, a), M.get.other(m, Nt.Flat.at(), a, f, M.ne.lt(1n, a, lo))), {==})); \{}}; \{}}} : @h2: As.Only(m, n) -> {Nt.Mem.load.if(Nt.Mem.has(a, pages), n, a) == Nt.Mem.load.if(Nt.Mem.has(a, pages), m, a) : Maybe<&2, Nt.Wd>}}(o)
+      +t1 = Nt.Mem.has(a, pages)
+      -t2 = Nt.Mem.load.if(t1, m, a)
+      %Equal.sym(Nat, pages2, pages, e) : {Nt.Mem.load.if(Nt.Mem.has(a, _), n, a) == t2 : Maybe<&2, Nt.Wd>}
+      {\{Inl: e2 => (%Equal.sym(List<&2, Nt.Wd>, n, m, e2) : {Nt.Mem.load.if(t1, _, a) == t2 : Maybe<&2, Nt.Wd>}; {==}); \{Inr: \{Tuple: +f => e2 => (-t3 = Nt.Wds.set(m, Nt.Flat.at(), f); (%Equal.sym(List<&2, Nt.Wd>, n, t3, e2) : {Nt.Mem.load.if(t1, _, a) == t2 : Maybe<&2, Nt.Wd>}; By.bool(t1, b => {Nt.Mem.load.if(b, t3, a) == Nt.Mem.load.if(b, m, a) : Maybe<&2, Nt.Wd>}, (%M.get.other(m, Nt.Flat.at(), a, f, M.ne.lt(1n, a, lo)) : {Some{Nt.Mem.get(t3, a)} == Some{_} : Maybe<&2, Nt.Wd>}; {==}), {==}))); \{}}; \{}}} : @h2: As.Only(m, n) -> {Nt.Mem.load.if(t1, n, a) == t2 : Maybe<&2, Nt.Wd>}}(o)
 
 def cells.moves(+s: Nt.State, +t: Nt.State, w: List<&2, Nt.Wd>, +a: Nat, +lo: Sp.Le(2n, a), +mv: As.Moves(s, t), h: Cells(s, w, a)) -> Cells(t, w, a):
   match w h:
     case Nil{} _:
       Unit{}
     case Con{+v, +rest} Tuple{Tuple{f, e}, more}:
-      ((f, Equal.trans(Maybe<&2, Nt.Wd>, State.at(t, a), State.at(s, a), Some{v}, at.moves(s, t, a, lo, mv), e)), cells.moves(s, t, rest, 1n+a, L.le([a], [L.F{L.C{2n}, L.V{0n}}], L.C{2n}, L.P{L.C{1n}, L.V{0n}}, (lo, {==})), mv, more))
+      ((f, (%e : {State.at(t, a) == _ : Maybe<&2, Nt.Wd>}; at.moves(s, t, a, lo, mv))), cells.moves(s, t, rest, 1n+a, L.le([a], [L.F{L.C{2n}, L.V{0n}}], L.C{2n}, L.P{L.C{1n}, L.V{0n}}, (lo, {==})), mv, more))
 
 # LAW: the fields of a value stay when the memory of arrays changes
 def val.moves(+s: Nt.State, +t: Nt.State, +v: Nt.Wd, +w: List<&2, Nt.Wd>, +mv: As.Moves(s, t), h: Val(s, v, w)) -> Val(t, v, w):
@@ -152,25 +159,26 @@ def set.end(s: Nt.State, +q: Nat, +v: Nt.Wd, +x: Nat, +r: Nat, +fs: List<&2, Nt.
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
       D.fun.run(Rt.Fun.array.put(), q, [v, Nt.Wd.adr{x}, Nt.Wd.num{r}, Nt.Wd.num{r}], s, fs, Nt.Res.ret{Nt.Wd.num{0n}, s}, found, {==},
-        Inl{(O.some(Bool, Nat.is_eq(r, r), True{}, K.eq.refl(r)), (Nt.Wd.num{0n}, ({==}, {==})))})
+        Inl{(K.eq.refl2(r), (Nt.Wd.num{0n}, ({==}, {==})))})
 
 def set.goes(s: Nt.State, +q: Nat, +v: Nt.Wd, +x: Nat, +i: Nat, +r: Nat, +y: Nt.Wd, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +u: Nt.Res, +found: Set.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
-  +b: Ao.In(f, Nat.add(i, x)), +j: Sp.Le(1n+i, A.Flat.end(f)), +ne: {Nat.is_eq(i, r) == False{} : Bool}, +field: Field(s, v, x, i, r, y), h: {Set.run(q, v, x, 1n+i, r, Ao.With(s, Ao.Wrote(f, Nat.add(i, x), y)), fs) == u : Nt.Res}) ->
+  +b: Ao.In(f, Nat.add(i, x)), +j: Sp.Le(1n+i, A.Flat.end(f)), +ne: K.No(Nat.is_eq(i, r)), +field: Field(s, v, x, i, r, y), h: {Set.run(q, v, x, 1n+i, r, Ao.With(s, Ao.Wrote(f, Nat.add(i, x), y)), fs) == u : Nt.Res}) ->
   {Set.run(1n+q, v, x, i, r, s, fs) == u : Nt.Res}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
+      -t1 = Nt.Wds.cons(Te2.run.add(i), Some{[Nt.Wd.num{r}]})
       +s1 = {s : Nt.State}
       +end = A.Flat.end(f)
-      +ax = {Ao.plus(x, i, Nat.add(i, x), {==}, Ft.below(Nat.add(i, x), end, c, K.le.trans(Nat.add(i, x), 1n+Nat.add(i, x), end, L.le.up(1n, Nat.add(i, x)), b))) : {Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{i}) == Some{Nt.Wd.adr{Nat.add(i, x)}} : Maybe<&2, Nt.Wd>}}
+      +ax = {Ao.plus(x, i, Nat.add(i, x), {==}, Ft.below(Nat.add(i, x), end, c, K.le.trans(Nat.add(i, x), 1n+Nat.add(i, x), end, L.le.up(1n, Nat.add(i, x)), b))) : {Te2.run.adr(x, i) == Some{Nt.Wd.adr{Nat.add(i, x)}} : Maybe<&2, Nt.Wd>}}
       D.fun.run(Rt.Fun.array.put(), q, [v, Nt.Wd.adr{x}, Nt.Wd.num{i}, Nt.Wd.num{r}], s1, fs, u, found, {==},
-        Inr{(O.some(Bool, Nat.is_eq(i, r), False{}, ne), (y, (Ao.With(s1, Ao.Wrote(f, Nat.add(i, x), y)), (field, (Ao.store(s1, f, Nt.Op.run(Nt.Op.plus{}, Nt.Wd.adr{x}, Nt.Wd.num{i}), Nat.add(i, x), y, hf, ax, b),
-            ([v, Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], (Ao.cons(Some{v}, v, Nt.Wds.cons(Some{Nt.Wd.adr{x}}, Nt.Wds.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Some{[Nt.Wd.num{r}]})), [Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==},
-                Ao.cons(Some{Nt.Wd.adr{x}}, Nt.Wd.adr{x}, Nt.Wds.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Some{[Nt.Wd.num{r}]}), [Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==},
-                  Ao.cons(Nt.Op.run(Nt.Op.add{}, Nt.Wd.num{i}, Nt.Wd.num{1n}), Nt.Wd.num{1n+i}, Some{[Nt.Wd.num{r}]}, [Nt.Wd.num{r}], Ao.add(i, 1n, 1n+i, {==}, Ft.below(1n+i, end, c, j)), {==}))), h)))))))})
+        Inr{(K.some.eq(Bool, Nat.is_eq(i, r), False{}, ne), (y, (Ao.With(s1, Ao.Wrote(f, Nat.add(i, x), y)), (field, (Ao.store(s1, f, Te2.run.adr(x, i), Nat.add(i, x), y, hf, ax, b),
+            ([v, Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], (Ao.cons(Some{v}, v, Nt.Wds.cons(Some{Nt.Wd.adr{x}}, t1), [Nt.Wd.adr{x}, Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==},
+                Ao.cons(Some{Nt.Wd.adr{x}}, Nt.Wd.adr{x}, t1, [Nt.Wd.num{1n+i}, Nt.Wd.num{r}], {==},
+                  Ao.cons(Te2.run.add(i), Nt.Wd.num{1n+i}, Some{[Nt.Wd.num{r}]}, [Nt.Wd.num{r}], Ao.add(i, 1n, 1n+i, {==}, Ft.below(1n+i, end, c, j)), {==}))), h)))))))})
 
 # the loop over a cell
 def set.cell(k: Nat, w: List<&2, Nt.Wd>, +t: Nt.Cell, +d: Bool, +ou: Bool, +a: Nat, +x: Nat, +i: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Set.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
-  +lo: Sp.Le(2n, a), +fa: {Nt.Nat.fits(a) == True{} : Bool}, +sum: {Nat.add(List.length(&2, Nt.Wd, w), i) == r : Nat}, +hi: Sp.Le(Nat.add(r, x), A.Flat.end(f)), +in: Cells(s, w, Nat.add(i, a)), +steps: Sp.Le(1n+List.length(&2, Nt.Wd, w), k)) ->
+  +lo: Sp.Le(2n, a), +fa: K.Yes(Nt.Nat.fits(a)), +sum: {Te.add.of2(w, i) == r : Nat}, +hi: Sp.Le(Nat.add(r, x), A.Flat.end(f)), +in: Cells(s, w, Nat.add(i, a)), +steps: Sp.Le(1n+List.length(&2, Nt.Wd, w), k)) ->
   Did(s, f, Au.Row.puts(w, Nat.add(i, x)), Set.run(k, Nt.Wd.ptr{t, d, a, ou}, x, i, r, s, fs)):
   match k w in:
     case 0n +w0 _:
@@ -179,6 +187,7 @@ def set.cell(k: Nat, w: List<&2, Nt.Wd>, +t: Nt.Cell, +d: Bool, +ou: Bool, +a: N
       %sum : Did(s, f, w, Set.run(1n+q, Nt.Wd.ptr{t, d, a, ou}, x, i, _, s, fs))
       did.none(s, f, Set.run(1n+q, Nt.Wd.ptr{t, d, a, ou}, x, i, i, s, fs), hf, set.end(s, q, Nt.Wd.ptr{t, d, a, ou}, x, i, fs, found))
     case 1n+(+q) Con{+y, +rest} Tuple{Tuple{+fi, +has}, +more}:
+      -t1 = Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, a, ou}, Nt.Wd.none{})
       +n = List.length(&2, Nt.Wd, rest)
       +end = A.Flat.end(f)
       +z = Nat.add(i, x)
@@ -187,11 +196,11 @@ def set.cell(k: Nat, w: List<&2, Nt.Wd>, +t: Nt.Cell, +d: Bool, +ou: Bool, +a: N
       +le = {L.eq.le(1n+Nat.add(n, i), r, sum) : Sp.Le(1n+Nat.add(n, i), r)}
       +ir = {L.le([i, r, n], [L.F{L.P{L.C{1n}, L.P{L.V{2n}, L.V{0n}}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})) : Sp.Le(1n+i, r)}
       did.step(s, f, z, y, Au.Row.puts(rest, 1n+z), Set.run(q, v, x, 1n+i, r, Ao.With(s, g), fs), Set.run(1n+q, v, x, i, r, s, fs),
-        set.cell(q, rest, t, d, ou, a, x, 1n+i, r, Ao.With(s, g), g, fs, found, Ao.flat.with(s, g), (%wrote.end(f, z, y) : Ft.Cap(Sp.Pages.most(), _); c), lo, fa, Equal.trans(Nat, Nat.add(n, 1n+i), 1n+Nat.add(n, i), r, K.add.succ(n, i), sum), (%wrote.end(f, z, y) : Sp.Le(Nat.add(r, x), _); hi),
-          cells.moves(s, Ao.With(s, g), rest, 1n+Nat.add(i, a), L.le([a, i], [L.F{L.C{2n}, L.V{0n}}], L.C{2n}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{0n}}}, (lo, {==})), As.moves.with(s, g), more), steps),
-        +o => h => set.goes(s, q, v, x, i, r, y, f, fs, o, found, hf, c,
-          L.le([i, x, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}, (ir, (hi, {==}))),
-          L.le([i, x, r, end], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{2n}}, L.F{L.P{L.V{2n}, L.V{1n}}, L.V{3n}}], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (ir, (hi, {==}))), M.ne.lt(i, r, ir), {\{Nt.State: +m => _ => +pages => _ => _ => h2 => (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, a, ou}, Nt.Wd.none{}), Some{Nt.Wd.num{i}}), Some{Nt.Wd.adr{Nat.add(i, a)}}, Ao.op.at(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, Nt.Wd.ptr{t, d, a, ou}, Nt.Wd.none{}), Some{Nt.Wd.num{i}}, Nt.Wd.adr{a}, Nt.Wd.num{i}, Some{Nt.Wd.adr{Nat.add(i, a)}}, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), {==}, Ao.plus(a, i, Nat.add(i, a), {==}, fi))) : {Nt.Exp.load.run(m, pages, _, 0n) == Some{y} : Maybe<&2, Nt.Wd>}; h2); \{}} : @s2: Nt.State -> @h2: {State.at(s2, Nat.add(i, a)) == Some{y} : Maybe<&2, Nt.Wd>} -> Field(s2, Nt.Wd.ptr{t, d, a, ou}, x, i, r, y)}(s, has), h))
+        set.cell(q, rest, t, d, ou, a, x, 1n+i, r, Ao.With(s, g), g, fs, found, Ao.flat.with(s, g), (%wrote.end(f, z, y) : Ft.Cap(Sp.Pages.most(), _); c), lo, fa, (%sum : {Nat.add(n, 1n+i) == _ : Nat}; K.add.succ(n, i)), (%wrote.end(f, z, y) : Sp.Le(Nat.add(r, x), _); hi),
+          cells.moves(s, Ao.With(s, g), rest, 1n+Nat.add(i, a), L.le([a, i], [L.F{L.C{2n}, L.V{0n}}], L.C{2n}, L.p.C6(), (lo, {==})), As.moves.with(s, g), more), steps),
+        o => h => set.goes(s, q, v, x, i, r, y, f, fs, o, found, hf, c,
+          L.le([i, x, r, end], [L.f.P8(), L.f.P10()], L.p.C(), L.V{3n}, (ir, (hi, {==}))),
+          L.le([i, x, r, end], [L.f.P8(), L.f.P10()], L.P{L.C{1n}, L.V{0n}}, L.V{3n}, (ir, (hi, {==}))), M.ne.lt(i, r, ir), {\{Nt.State: m => _ => pages => _ => _ => h2 => (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.plus{}, t1, Some{Nt.Wd.num{i}}), Some{Nt.Wd.adr{Nat.add(i, a)}}, Ao.op.at(Nt.Op.plus{}, t1, Some{Nt.Wd.num{i}}, Nt.Wd.adr{a}, Nt.Wd.num{i}, Some{Nt.Wd.adr{Nat.add(i, a)}}, O.fit.yes(Nt.Wd.adr{a}, Nt.Nat.fits(a), fa), {==}, Ao.plus(a, i, Nat.add(i, a), {==}, fi))) : {Nt.Exp.load.run(m, pages, _, 0n) == Some{y} : Maybe<&2, Nt.Wd>}; h2); \{}} : @s2: Nt.State -> @h2: {State.at(s2, Nat.add(i, a)) == Some{y} : Maybe<&2, Nt.Wd>} -> Field(s2, Nt.Wd.ptr{t, d, a, ou}, x, i, r, y)}(s, has), h))
 
 def set.one.go(k: Nat, +v: Nt.Wd, +x: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Set.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)), +hi: Sp.Le(1n+x, A.Flat.end(f)), +steps: Sp.Le(2n, k),
   h: {Nt.Test.run(Nt.Test.ptr{}, v, Nt.Wd.none{}) == Some{False{}} : Maybe<&2, Bool>}) -> Did(s, f, Au.Row.puts([v], x), Set.run(k, v, x, 0n, 1n, s, fs)):
@@ -202,7 +211,8 @@ def set.one.go(k: Nat, +v: Nt.Wd, +x: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2
       K.ff(Did(s, f, Au.Row.puts([v], x), Set.run(1n, v, x, 0n, 1n, s, fs)), steps)
     case 2n+(+q):
       +g = Ao.Wrote(f, x, v)
-      did.step(s, f, x, v, Nil{}, Set.run(1n+q, v, x, 1n, 1n, Ao.With(s, g), fs), Set.run(2n+q, v, x, 0n, 1n, s, fs), did.none(Ao.With(s, g), g, Set.run(1n+q, v, x, 1n, 1n, Ao.With(s, g), fs), Ao.flat.with(s, g), set.end(Ao.With(s, g), q, v, x, 1n, fs, found)), +o => e => set.goes(s, 1n+q, v, x, 0n, 1n, v, f, fs, o, found, hf, c, hi, L.le([x, A.Flat.end(f)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.C{1n}, L.V{1n}, (hi, {==})), {==}, {\{Nt.State: +m => _ => +pages => _ => _ => (%Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.ptr{}, v, Nt.Wd.none{}), Some{False{}}, h) : {Nt.Exp.if.run(_, Nt.Exp.load.run(m, pages, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, v, Nt.Wd.none{}), Some{Nt.Wd.num{0n}}), 0n), Some{v}) == Some{v} : Maybe<&2, Nt.Wd>}; {==}); \{}} : @s2: Nt.State -> Field(s2, v, x, 0n, 1n, v)}(s), e))
+      +t1 = Set.run(1n+q, v, x, 1n, 1n, Ao.With(s, g), fs)
+      did.step(s, f, x, v, Nil{}, t1, Set.run(2n+q, v, x, 0n, 1n, s, fs), did.none(Ao.With(s, g), g, t1, Ao.flat.with(s, g), set.end(Ao.With(s, g), q, v, x, 1n, fs, found)), o => e => set.goes(s, 1n+q, v, x, 0n, 1n, v, f, fs, o, found, hf, c, hi, L.le([x, A.Flat.end(f)], [L.f.P()], L.C{1n}, L.V{1n}, (hi, {==})), {==}, {\{Nt.State: m => _ => pages => _ => _ => (%Equal.sym(Maybe<&2, Bool>, Nt.Test.run(Nt.Test.ptr{}, v, Nt.Wd.none{}), Some{False{}}, h) : {Nt.Exp.if.run(_, Nt.Exp.load.run(m, pages, Nt.Exp.op.run(Nt.Op.plus{}, Nt.Op.run(Nt.Op.adr{}, v, Nt.Wd.none{}), Some{Nt.Wd.num{0n}}), 0n), Some{v}) == Some{v} : Maybe<&2, Nt.Wd>}; {==}); \{}} : @s2: Nt.State -> Field(s2, v, x, 0n, 1n, v)}(s), e))
 
 # LAW: the loop puts the fields of v at x
 def set.run(k: Nat, +v: Nt.Wd, +w: List<&2, Nt.Wd>, +x: Nat, +r: Nat, +s: Nt.State, +f: Nt.Wd, +fs: List<&2, Nt.Fun>, +found: Set.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
@@ -211,7 +221,7 @@ def set.run(k: Nat, +v: Nt.Wd, +w: List<&2, Nt.Wd>, +x: Nat, +r: Nat, +s: Nt.Sta
     case Inr{Tuple{+t, Tuple{+d, Tuple{+a, Tuple{+ou, Tuple{+e, Tuple{Tuple{+lo, +fa}, +cs}}}}}}}:
       %Equal.sym(Nt.Wd, v, Nt.Wd.ptr{t, d, a, ou}, e) : Did(s, f, Au.Row.puts(w, x), Set.run(k, _, x, 0n, r, s, fs))
       +n = List.length(&2, Nt.Wd, w)
-      set.cell(k, w, t, d, ou, a, x, 0n, r, s, f, fs, found, hf, c, lo, fa, Equal.trans(Nat, Nat.add(n, 0n), n, r, K.add.zero(n), len), hi, cs, (%Equal.sym(Nat, n, r, len) : Sp.Le(1n+_, k); steps))
+      set.cell(k, w, t, d, ou, a, x, 0n, r, s, f, fs, found, hf, c, lo, fa, (%len : {Nat.add(n, 0n) == _ : Nat}; K.add.zero(n)), hi, cs, (%Equal.sym(Nat, n, r, len) : Sp.Le(1n+_, k); steps))
     case Inl{Tuple{+np, +e}}:
       +l = {(%e : {List.length(&2, Nt.Wd, _) == r : Nat}; len) : {1n == r : Nat}}
       %Equal.sym(List<&2, Nt.Wd>, w, [v], e) : Did(s, f, Au.Row.puts(_, x), Set.run(k, v, x, 0n, r, s, fs))

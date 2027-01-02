@@ -1,8 +1,11 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
 import ../store.bend as S
-import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
+import ./array.bend as Ar
+import ../../../Shared/proofs/logic.bend as Lo
+import ../../../Compiler/Build/proofs/terms.bend as Te
+import ../../../Eval/impl.bend as Im
 
 # The meaning of a number
 # =======================
@@ -51,23 +54,9 @@ def Names.get(N: Names, x: U32) -> Name:
 def Idx(t: U32) -> U32:
   U32.and(t, 2164260863)
 
-def word_and_assoc(n: Nat, a: Word(n), b: Word(n), c: Word(n)) -> {Word.and(n, Word.and(n, a, b), c) == Word.and(n, a, Word.and(n, b, c)) : Word(n)}:
-  match n a b c:
-    case 0n WNil{} WNil{} WNil{}:
-      {==}
-    case 1n++p WCon{+x, +at} WCon{+y, +bt} WCon{+z, +ct}:
-      %Equal.sym(Bool, Bool.and(Bool.and(x, y), z), Bool.and(x, Bool.and(y, z)), By.bool(x, x2 => {Bool.and(Bool.and(x2, y), z) == Bool.and(x2, Bool.and(y, z)) : Bool}, {==}, {==})) : {WCon{_, Word.and(p, Word.and(p, at, bt), ct)} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
-      %Equal.sym(Word(p), Word.and(p, Word.and(p, at, bt), ct), Word.and(p, at, Word.and(p, bt, ct)), word_and_assoc(p, at, bt, ct)) : {WCon{Bool.and(x, Bool.and(y, z)), _} == WCon{Bool.and(x, Bool.and(y, z)), Word.and(p, at, Word.and(p, bt, ct))} : Word(1n+p)}
-      {==}
-
-def u_and_assoc(a: U32, b: U32, c: U32) -> {U32.and(U32.and(a, b), c) == U32.and(a, U32.and(b, c)) : U32}:
-  match a b c:
-    case U32{+x} U32{+y} U32{+z}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.and(32n, Word.and(32n, x, y), z), Word.and(32n, x, Word.and(32n, y, z)), word_and_assoc(32n, x, y, z))
-
 # the place of a row is its place without bit 31
 def at_idx(+t: U32) -> {S.Ref.at(Idx(t)) == S.Ref.at(t) : U32}:
-  u_and_assoc(t, 2164260863, 16777215)
+  Lo.u32.and.assoc(t, 2164260863, 16777215)
 
 # the row at the place i, with bit 31 for a row of a check
 type Ent is Data:
@@ -98,13 +87,25 @@ def Quan.up(n: Nat) -> Bk.Quan:
     case _:
       Bk.Quan.Q2{}
 
+def live.up(a: U32) -> Bool:
+  Im.Quan.live(Quan.up(U32.to_nat(a)))
+
+
 # the quantity of a row
 def Quan.of(m: U32) -> Bk.Quan:
   Quan.up(U32.to_nat(S.Quan.of(m)))
 
+def Tup.of(q: U32, A: Bk.Term, B: Bk.Term) -> Bk.Term:
+  Bk.Term.Tup{Quan.of(q), A, B}
+
+
+def App.of(mm: U32, X: Bk.Term, Y: Bk.Term) -> Bk.Term:
+  Bk.Term.App{Quan.of(mm), X, Y}
+
+
 # (.Succ, (T, ()))
 def Suc(s: Name, u: Name, T: Bk.Term) -> Bk.Term:
-  Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, Bk.Term.Tup{Bk.Quan.Q1{}, T, Bk.Term.Lab{u}}}
+  Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{s}, Te.Tup.Q12(T, u)}
 
 def Sucs(n: Nat, +s: Name, +u: Name, T: Bk.Term) -> Bk.Term:
   match n:
@@ -281,15 +282,6 @@ def Term.below(T: Bk.Term, +l: Nat) -> Bool:
     case Bk.Term.Rwt{e, P, f}:
       Bool.and(Term.below(e, l), Bool.and(Term.below(P, l), Term.below(f, l)))
 
-def Most(a: Nat, b: Nat) -> Nat:
-  match a b:
-    case 0n b:
-      b
-    case 1n+a 0n:
-      1n+a
-    case 1n+a 1n+b:
-      1n+Most(a, b)
-
 # how many of the indexes around it T needs
 def Term.loose(T: Bk.Term) -> Nat:
   match T:
@@ -298,23 +290,23 @@ def Term.loose(T: Bk.Term) -> Nat:
     case Bk.Term.Ref{_}:
       0n
     case Bk.Term.Ann{x, A}:
-      Most(Term.loose(x), Term.loose(A))
+      Nat.max(Term.loose(x), Term.loose(A))
     case Bk.Term.Let{_, v, f}:
-      Most(Term.loose(v), Nat.sub(Term.loose(f), 1n))
+      Nat.max(Term.loose(v), Nat.sub(Term.loose(f), 1n))
     case Bk.Term.Typ{q}:
       Term.loose(q)
     case Bk.Term.Min{a, b}:
-      Most(Term.loose(a), Term.loose(b))
+      Nat.max(Term.loose(a), Term.loose(b))
     case Bk.Term.All{_, A, B}:
-      Most(Term.loose(A), Nat.sub(Term.loose(B), 1n))
+      Nat.max(Term.loose(A), Nat.sub(Term.loose(B), 1n))
     case Bk.Term.Lam{_, f}:
       Nat.sub(Term.loose(f), 1n)
     case Bk.Term.App{_, f, x}:
-      Most(Term.loose(f), Term.loose(x))
+      Nat.max(Term.loose(f), Term.loose(x))
     case Bk.Term.Sig{_, A, B}:
-      Most(Term.loose(A), Nat.sub(Term.loose(B), 1n))
+      Nat.max(Term.loose(A), Nat.sub(Term.loose(B), 1n))
     case Bk.Term.Tup{_, a, b}:
-      Most(Term.loose(a), Term.loose(b))
+      Nat.max(Term.loose(a), Term.loose(b))
     case Bk.Term.Prj{h}:
       Term.loose(h)
     case Bk.Term.Enu{_}:
@@ -322,15 +314,19 @@ def Term.loose(T: Bk.Term) -> Nat:
     case Bk.Term.Lab{_}:
       0n
     case Bk.Term.Mat{_, h, m}:
-      Most(Term.loose(h), Term.loose(m))
+      Nat.max(Term.loose(h), Term.loose(m))
     case Bk.Term.Efq{}:
       0n
     case Bk.Term.Eql{a, b, A}:
-      Most(Most(Term.loose(a), Term.loose(b)), Term.loose(A))
+      Nat.max(Nat.max(Term.loose(a), Term.loose(b)), Term.loose(A))
     case Bk.Term.Rfl{}:
       0n
     case Bk.Term.Rwt{e, P, f}:
-      Most(Most(Term.loose(e), Nat.sub(Term.loose(P), 2n)), Term.loose(f))
+      Nat.max(Nat.max(Term.loose(e), Nat.sub(Term.loose(P), 2n)), Term.loose(f))
+
+def is_le.of2(t: Bk.Term, p: Nat) -> Bool:
+  Nat.is_le(Term.loose(t), p)
+
 
 # the index i is not in T
 def Term.lacks(T: Bk.Term, +i: Nat) -> Bool:
@@ -414,6 +410,14 @@ def Names.cut(N: Names, x: U32) -> Bool:
 def Ref.is_new(t: U32) -> Bool:
   Bool.not(U32.is_zero(U32.and(t, 2147483648)))
 
+def or.is_new(x: U32, y: U32) -> Bool:
+  Bool.or(Ref.is_new(x), Ref.is_new(y))
+
+
+def is_new.of2(a: U32, b: U32, c3: U32) -> Bool:
+  Ref.is_new(U32.or(a, U32.or(b, c3)))
+
+
 # a leaf has the bits that its kind asks for: how many indexes it needs, bit 31 for a free variable alone,
 # and the number of a name is one
 def Leaf.ok(N: Names, k: Nat, +t: U32) -> Bool:
@@ -468,8 +472,8 @@ def Row.ab.ok(k: Nat, m: U32, +a: U32, Y: Bk.Term) -> Bool:
 type Labs<-N: Names, -w: Rows, -x: U32, -ks: List<&2, Name>> is Data:
   Labs.none{ex: {S.Ref.at(x) == 0 : U32}, eq: {ks == Nil{} : List<&2, Name>}}
   Labs.more{
-    m: U32, a: U32, b: U32, c: U32, js: List<&2, Name>, in: In<w, Ent{x, m, a, b, c}>, km: {U32.shrn(m, 27n) == 24 : U32}, na: {Names.has(N, a) == True{} : Bool},
-    ne: {U32.is_zero(S.Ref.at(x)) == False{} : Bool}, p: Labs<N, w, Idx(b), js>, eq: {ks == Con{Names.get(N, a), js} : List<&2, Name>}}
+    m: U32, a: U32, b: U32, c: U32, js: List<&2, Name>, in: In<w, Ent{x, m, a, b, c}>, km: {U32.shrn(m, 27n) == 24 : U32}, na: K.Yes(Names.has(N, a)),
+    ne: K.No(U32.is_zero(S.Ref.at(x))), p: Labs<N, w, Idx(b), js>, eq: {ks == Con{Names.get(N, a), js} : List<&2, Name>}}
 
 # w has the row m, a, b, c of t, whose mask says how many indexes T needs. With no bit 31, no free
 # variable is in T
@@ -479,7 +483,7 @@ type Rowed<-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term> i
     km: {U32.shrn(m, 27n) == S.Ref.kind(t) : U32},
     lm: {S.Ref.loose(t) == U32.min(S.Mask.loose(m), 3) : U32},
     cl: {U32.to_nat(S.Mask.loose(m)) == Term.loose(T) : Nat},
-    nf: {Bool.or(Ref.is_new(t), Term.below(T, 0n)) == True{} : Bool}
+    nf: K.Yes(Bool.or(Ref.is_new(t), Term.below(T, 0n)))
   }
 
 def Knd(t: U32) -> Nat:
@@ -487,23 +491,23 @@ def Knd(t: U32) -> Nat:
 
 # t stands for T
 type Is<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
-  Is.leaf{f: {Form(Knd(t)) == 0n : Nat}, ok: {Leaf.ok(N, Knd(t), t) == True{} : Bool}, eq: {T == Leaf(N, Knd(t), S.Ref.at(t)) : Bk.Term}, cu: {Leaf.cut(N, Knd(t), t) == False{} : Bool}}
+  Is.leaf{f: {Form(Knd(t)) == 0n : Nat}, ok: K.Yes(Leaf.ok(N, Knd(t), t)), eq: {T == Leaf(N, Knd(t), S.Ref.at(t)) : Bk.Term}, cu: K.No(Leaf.cut(N, Knd(t), t))}
   Is.a{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term,
     f: {Form(Knd(t)) == 1n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, eq: {T == Made1(N, Knd(t), m, a, X) : Bk.Term}}
   Is.b{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term,
-    f: {Form(Knd(t)) == 2n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, ok: {Row.b.ok(Knd(t), a, X) == True{} : Bool}, eq: {T == Made1(N, Knd(t), m, a, X) : Bk.Term}}
+    f: {Form(Knd(t)) == 2n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, ok: K.Yes(Row.b.ok(Knd(t), a, X)), eq: {T == Made1(N, Knd(t), m, a, X) : Bk.Term}}
   Is.ab{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term,
-    f: {Form(Knd(t)) == 3n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: {Row.ab.ok(Knd(t), m, a, Y) == True{} : Bool}, eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
+    f: {Form(Knd(t)) == 3n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: K.Yes(Row.ab.ok(Knd(t), m, a, Y)), eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
   Is.bc{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term,
-    f: {Form(Knd(t)) == 4n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, py: Is<N, w, c, Y>, ok: {Names.has(N, a) == True{} : Bool}, eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
+    f: {Form(Knd(t)) == 4n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, py: Is<N, w, c, Y>, ok: K.Yes(Names.has(N, a)), eq: {T == Made2(N, Knd(t), m, a, X, Y) : Bk.Term}}
   Is.abc{
     m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, Z: Bk.Term,
     f: {Form(Knd(t)) == 5n : Nat}, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, pz: Is<N, w, c, Z>, eq: {T == Made3(Knd(t), X, Y, Z) : Bk.Term}}
-  Is.labs{ks: List<&2, Name>, f: {Form(Knd(t)) == 6n : Nat}, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
+  Is.labs{ks: List<&2, Name>, f: {Form(Knd(t)) == 6n : Nat}, ok: K.Yes(S.Ref.is_closed(t)), p: Labs<N, w, Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
 
 # More rows
 # ---------
@@ -549,25 +553,25 @@ def Is.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, -T: Bk.Term, 
 # ----------------
 
 type View0<-N: Names, -t: U32, -k: Nat, -T: Bk.Term> is Data:
-  View0{ok: {Leaf.ok(N, k, t) == True{} : Bool}, eq: {T == Leaf(N, k, S.Ref.at(t)) : Bk.Term}, cu: {Leaf.cut(N, k, t) == False{} : Bool}}
+  View0{ok: K.Yes(Leaf.ok(N, k, t)), eq: {T == Leaf(N, k, S.Ref.at(t)) : Bk.Term}, cu: K.No(Leaf.cut(N, k, t))}
 
 type View1<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View1{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, eq: {T == Made1(N, k, m, a, X) : Bk.Term}}
 
 type View1b<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
-  View1b{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, ok: {Row.b.ok(k, a, X) == True{} : Bool}, eq: {T == Made1(N, k, m, a, X) : Bk.Term}}
+  View1b{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, ok: K.Yes(Row.b.ok(k, a, X)), eq: {T == Made1(N, k, m, a, X) : Bk.Term}}
 
 type View2<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
-  View2{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: {Row.ab.ok(k, m, a, Y) == True{} : Bool}, eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
+  View2{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, ok: K.Yes(Row.ab.ok(k, m, a, Y)), eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
 
 type View2b<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
-  View2b{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, py: Is<N, w, c, Y>, ok: {Names.has(N, a) == True{} : Bool}, eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
+  View2b{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, b, X>, py: Is<N, w, c, Y>, ok: K.Yes(Names.has(N, a)), eq: {T == Made2(N, k, m, a, X, Y) : Bk.Term}}
 
 type View3<-N: Names, -w: Rows, -t: U32, -k: Nat, -T: Bk.Term> is Data:
   View3{m: U32, a: U32, b: U32, c: U32, X: Bk.Term, Y: Bk.Term, Z: Bk.Term, r: Rowed<w, t, m, a, b, c, T>, px: Is<N, w, a, X>, py: Is<N, w, b, Y>, pz: Is<N, w, c, Z>, eq: {T == Made3(k, X, Y, Z) : Bk.Term}}
 
 type ViewL<-N: Names, -w: Rows, -t: U32, -T: Bk.Term> is Data:
-  ViewL{ks: List<&2, Name>, ok: {S.Ref.is_closed(t) == True{} : Bool}, p: Labs<N, w, Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
+  ViewL{ks: List<&2, Name>, ok: K.Yes(S.Ref.is_closed(t)), p: Labs<N, w, Idx(t), ks>, eq: {T == Bk.Term.Enu{ks} : Bk.Term}}
 
 # what a term of the form f and the kind k is
 def Viewed(-N: Names, -w: Rows, -t: U32, f: Nat, -k: Nat, -T: Bk.Term) -> Data:
@@ -621,18 +625,45 @@ def Is.view(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>, -k: Na
 # No meaning
 # ----------
 
+# the parts of a row of the form f
+def Parts(f: Nat, +a: U32, +b: U32, +c: U32) -> List<&2, U32>:
+  match f:
+    case 1n:
+      [a]
+    case 2n:
+      [b]
+    case 3n:
+      [a, b]
+    case 4n:
+      [b, c]
+    case 5n:
+      [a, b, c]
+    case _:
+      []
+
+def Each(-P: U32 -> Data, xs: List<&2, U32>) -> Data:
+  match xs:
+    case Nil{}:
+      Unit
+    case Con{x, rest}:
+      Ar.Both<P(x), Each(P, rest)>
+
+def Each.at(-P: U32 -> Data, xs: List<&2, U32>, n: Nat, +x: U32, h: Each(P, xs), e: {List.get(&2, U32, xs, n) == Some{x} : Maybe<&2, U32>}) -> P(x):
+  match xs n h:
+    case Nil{} _ _:
+      K.none.some(U32, P(x), x, e)
+    case Con{+y, _} 0n Ar.Both{p, _}:
+      %K.some.inj(U32, y, x, e) : P(_)
+      p
+    case Con{_, rest} 1n+j Ar.Both{_, h}:
+      Each.at(P, rest, j, x, h, e)
+
 # t has no meaning in N: under it is a leaf of a cut name (part_cut.bend)
 type Unmeant<-N: Names, -w: Rows, -t: U32> is Data:
-  Unmeant.leaf{f: {Form(Knd(t)) == 0n : Nat}, k3: {Knd(t) == 3n : Nat}, hk: {Names.has(N, S.Ref.at(t)) == True{} : Bool}, cu: {Names.cut(N, S.Ref.at(t)) == True{} : Bool}}
-  Unmeant.a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 1n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
-  Unmeant.b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 2n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
-  Unmeant.ab_a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 3n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
-  Unmeant.ab_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 3n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
-  Unmeant.bc_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 4n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
-  Unmeant.bc_c{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 4n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, c>}
-  Unmeant.abc_a{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, a>}
-  Unmeant.abc_b{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, b>}
-  Unmeant.abc_c{m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == 5n : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, u: Unmeant<N, w, c>}
+  Unmeant.leaf{f: {Form(Knd(t)) == 0n : Nat}, k3: {Knd(t) == 3n : Nat}, hk: K.Yes(Names.has(N, S.Ref.at(t))), cu: K.Yes(Names.cut(N, S.Ref.at(t)))}
+  Unmeant.part{
+    m: U32, a: U32, b: U32, c: U32, i: In<w, Ent{Idx(t), m, a, b, c}>,
+    n: Nat, x: U32, e: {List.get(&2, U32, Parts(Form(Knd(t)), a, b, c), n) == Some{x} : Maybe<&2, U32>}, u: Unmeant<N, w, x>}
 
 def Rowed.in(-w: Rows, -t: U32, -m: U32, -a: U32, -b: U32, -c: U32, -T: Bk.Term, r: Rowed<w, t, m, a, b, c, T>) -> In<w, Ent{Idx(t), m, a, b, c}>:
   match r:
@@ -643,21 +674,42 @@ def Unmeant.up(-N: Names, -w: Rows, -w2: Rows, +x: Ext<w, w2>, -t: U32, u: Unmea
   match u:
     case Unmeant.leaf{_, _, _, _}:
       u
-    case Unmeant.a{m, a, b, c, f, i, u}:
-      Unmeant.a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
-    case Unmeant.b{m, a, b, c, f, i, u}:
-      Unmeant.b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
-    case Unmeant.ab_a{m, a, b, c, f, i, u}:
-      Unmeant.ab_a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
-    case Unmeant.ab_b{m, a, b, c, f, i, u}:
-      Unmeant.ab_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
-    case Unmeant.bc_b{m, a, b, c, f, i, u}:
-      Unmeant.bc_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
-    case Unmeant.bc_c{m, a, b, c, f, i, u}:
-      Unmeant.bc_c{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, c, u)}
-    case Unmeant.abc_a{m, a, b, c, f, i, u}:
-      Unmeant.abc_a{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, a, u)}
-    case Unmeant.abc_b{m, a, b, c, f, i, u}:
-      Unmeant.abc_b{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, b, u)}
-    case Unmeant.abc_c{m, a, b, c, f, i, u}:
-      Unmeant.abc_c{m, a, b, c, f, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), Unmeant.up(N, w, w2, x, c, u)}
+    case Unmeant.part{m, a, b, c, i, n, y, e, u}:
+      Unmeant.part{m, a, b, c, In.up(w, w2, x, Ent{Idx(t), m, a, b, c}, i), n, y, e, Unmeant.up(N, w, w2, x, y, u)}
+
+# x has a meaning
+type Meant<-N: Names, -w: Rows, -x: U32> is Data:
+  Meant{X: Bk.Term, p: Is<N, w, x, X>}
+
+# the parts of a term with a meaning have one
+type Parted<-N: Names, -w: Rows, -t: U32> is Data:
+  Parted.leaf{f: {Form(Knd(t)) == 0n : Nat}}
+  Parted.labs{f: {Form(Knd(t)) == 6n : Nat}}
+  Parted.row{j: Nat, m: U32, a: U32, b: U32, c: U32, f: {Form(Knd(t)) == j : Nat}, i: In<w, Ent{Idx(t), m, a, b, c}>, h: Each(x => Meant<N, w, x>, Parts(j, a, b, c))}
+
+def Is.parts(-N: Names, -w: Rows, -t: U32, -T: Bk.Term, p: Is<N, w, t, T>) -> Parted<N, w, t>:
+  match p:
+    case Is.leaf{f, _, _, _}:
+      Parted.leaf{f}
+    case Is.a{+m, +a, +b, +c, X, f, r, px, eq}:
+      Parted.row{1n, m, a, b, c, f, Rowed.in(w, t, m, a, b, c, T, r), Ar.Both{Meant{X, px}, Unit{}}}
+    case Is.b{+m, +a, +b, +c, X, f, r, px, ok, eq}:
+      Parted.row{2n, m, a, b, c, f, Rowed.in(w, t, m, a, b, c, T, r), Ar.Both{Meant{X, px}, Unit{}}}
+    case Is.ab{+m, +a, +b, +c, X, Y, f, r, px, py, ok, eq}:
+      Parted.row{3n, m, a, b, c, f, Rowed.in(w, t, m, a, b, c, T, r), Ar.Both{Meant{X, px}, Ar.Both{Meant{Y, py}, Unit{}}}}
+    case Is.bc{+m, +a, +b, +c, X, Y, f, r, px, py, ok, eq}:
+      Parted.row{4n, m, a, b, c, f, Rowed.in(w, t, m, a, b, c, T, r), Ar.Both{Meant{X, px}, Ar.Both{Meant{Y, py}, Unit{}}}}
+    case Is.abc{+m, +a, +b, +c, X, Y, Z, f, r, px, py, pz, eq}:
+      Parted.row{5n, m, a, b, c, f, Rowed.in(w, t, m, a, b, c, T, r), Ar.Both{Meant{X, px}, Ar.Both{Meant{Y, py}, Ar.Both{Meant{Z, pz}, Unit{}}}}}
+    case Is.labs{_, f, _, _, _}:
+      Parted.labs{f}
+
+# a walk of a term that is not there may use its number
+type Live<-t: U32> is Data:
+  Live{u: U32, e: {u == t : U32}}
+
+def live(-t: U32, lt: Live<t>, -P: U32 -> Type, f: @+u: U32 -> P(u)) -> P(t):
+  match lt:
+    case Live{+u, +e}:
+      %e : P(_)
+      f(u)

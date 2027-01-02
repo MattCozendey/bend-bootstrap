@@ -37,7 +37,7 @@ def Holds(cs: Asks()) -> Bool:
 
 # when it does with the answers cs, it does with ds, which are left of them
 def Keeps(+cs: Asks(), +ds: Asks()) -> Data:
-  Either<&2, &2, {Holds(cs) == False{} : Bool}, {Holds(ds) == True{} : Bool}>
+  Either<&2, &2, K.No(Holds(cs)), K.Yes(Holds(ds))>
 
 def keeps.same(+cs: Asks()) -> Keeps(cs, cs):
   By.bool.of(Holds(cs), b => Keeps(cs, cs), e => Inr{e}, e => Inl{e})
@@ -49,29 +49,29 @@ def keeps.then(+cs: Asks(), +ds: Asks(), +es: Asks(), p: Keeps(cs, ds), q: Keeps
     case Inr{_} Inr{_}:
       q
     case Inr{+a} Inl{+b}:
-      K.ft(Keeps(cs, es), Equal.trans(Bool, True{}, Holds(ds), False{}, Equal.sym(Bool, Holds(ds), True{}, a), b))
+      K.ft(Keeps(cs, es), (%a : {_ == False{} : Bool}; b))
 
 # an engine that does not hold them later did not hold them before
-def keeps.not(+cs: Asks(), +ds: Asks(), p: Keeps(cs, ds), +h: {Holds(ds) == False{} : Bool}) -> {Holds(cs) == False{} : Bool}:
+def keeps.not(+cs: Asks(), +ds: Asks(), p: Keeps(cs, ds), +h: K.No(Holds(ds))) -> K.No(Holds(cs)):
   match p:
     case Inl{a}:
       a
     case Inr{+b}:
-      K.ft({Holds(cs) == False{} : Bool}, Equal.trans(Bool, True{}, Holds(ds), False{}, Equal.sym(Bool, Holds(ds), True{}, b), h))
+      K.ft(K.No(Holds(cs)), (%b : {_ == False{} : Bool}; h))
 
 # The state between functions
 # ---------------------------
 
 # the program has 8 registers, and max is the most pages that the engine may give
 def Fixed(-fx: Ex.Wasm.Fixed, -gs: Sa.Wds(), -max: Nat) -> Data:
-  K.P2({max == Gw.Limit(Ex.Wasm.Fixed.pages(fx)) : Nat}, {Sa.Len(gs) == 8n : Nat})
+  K.P2({max == Gw.Limit.pages(fx) : Nat}, {Sa.Len(gs) == 8n : Nat})
 
 # the registers are the globals, and the words of the memory are there
 def Glob(-fx: Ex.Wasm.Fixed, +n: Nu.Nums, +gl: Pc.Values(), +mem: Ms.Two, s: Nt.State) -> Data:
   match s:
     case Nt.State{+m, +gs, +pages, +max, _}:
       K.P2(Sa.Regs(Em.Hp.global{}, gs, gl, Nil{}, n), K.P2(Sa.Mems(m, 0n, Ms.Two.b(mem), n), K.P2(Sa.Within(m, pages, max, mem, n),
-        K.P2({Nat.is_le(pages, max) == True{} : Bool}, Fixed(fx, gs, max)))))
+        K.P2(K.Yes(Nat.is_le(pages, max)), Fixed(fx, gs, max)))))
 
 # the store of the module, with the globals gl and the memory mem
 def Store(o: Ms.Out, gl: Pc.Values(), mem: Ms.Two, s: Nt.State) -> Ex.Wasm.Store:
@@ -84,7 +84,7 @@ def Store(o: Ms.Out, gl: Pc.Values(), mem: Ms.Two, s: Nt.State) -> Ex.Wasm.Store
 
 # the engine refuses a call
 def Refuse(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, +cs: Asks()) -> Data:
-  K.P2({Holds(cs) == False{} : Bool}, Sigma<&2, &2, Ex.Wasm.Store, s => Sigma<&2, &2, Asks(), ds => R.Goes(fx, c, R.Cfg.off{R.End.refused{}, s, ds}, a, 0n)>>)
+  K.P2(K.No(Holds(cs)), Sigma<&2, &2, Ex.Wasm.Store, s => Sigma<&2, &2, Asks(), ds => R.Goes(fx, c, R.Cfg.off{R.End.refused{}, s, ds}, a, 0n)>>)
 
 def Trap(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat) -> Data:
   Sigma<&2, &2, Ex.Wasm.Store, s => Sigma<&2, &2, Asks(), ds => R.Goes(fx, c, R.Cfg.off{R.End.trap{}, s, ds}, a, 0n)>>
@@ -176,7 +176,7 @@ def before(r: Nt.Res, -k: Nat, -fx: Ex.Wasm.Fixed, -c: R.Cfg, -a: Nat, -o: Ms.Ou
         case Inl{x}:
           Inl{refuse.before(fx, c, a, cs, ds, p, x)}
         case Inr{x}:
-          Inr{{\{Tuple: +v => \{Tuple: +gl => \{Tuple: +mem => \{Tuple: +es => \{Tuple: x2 => \{Tuple: y => \{Tuple: q => z => (v, (gl, (mem, (es, (x2, (y, (keeps.then(cs, ds, es, p, q), z))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h7: Gives(fx, c, a, o, n, callers, ds, w, s) -> Gives(fx, c, a, o, n, callers, cs, w, s)}(x)}
+          Inr{{\{Tuple: v => \{Tuple: gl => \{Tuple: mem => \{Tuple: +es => \{Tuple: x2 => \{Tuple: y => \{Tuple: q => z => (v, (gl, (mem, (es, (x2, (y, (keeps.then(cs, ds, es, p, q), z))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h7: Gives(fx, c, a, o, n, callers, ds, w, s) -> Gives(fx, c, a, o, n, callers, cs, w, s)}(x)}
     case Nt.Res.trap{}:
       match h:
         case Inl{x}:

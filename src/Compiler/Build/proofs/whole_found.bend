@@ -65,10 +65,6 @@ def nf.nrm(t: Bk.Term) -> {By.nf(QN.nrm(t)) == By.nf(t) : Bk.Term}:
     case Bk.Term.Rwt{_, _, _}:
       {==}
 
-def nf.same(+u2: Bk.Term, +u: Bk.Term, en: {QN.nrm(u2) == QN.nrm(u) : Bk.Term}) -> {By.nf(u2) == By.nf(u) : Bk.Term}:
-  Equal.trans(Bk.Term, By.nf(u2), By.nf(QN.nrm(u2)), By.nf(u), Equal.sym(Bk.Term, By.nf(QN.nrm(u2)), By.nf(u2), nf.nrm(u2)),
-    Equal.trans(Bk.Term, By.nf(QN.nrm(u2)), By.nf(QN.nrm(u)), By.nf(u), Equal.cong(Bk.Term, Bk.Term, By.nf, QN.nrm(u2), QN.nrm(u), en), nf.nrm(u)))
-
 # the end of a run of a term that runs as one that ends at u, but for the quantities of applications
 type AtEnd<-r: Maybe<Bk.Term>, -u: Bk.Term> is Data:
   AtEnd{u2: Bk.Term, e: {r == Some{u2} : Maybe<Bk.Term>}, en: {QN.nrm(u2) == QN.nrm(u) : Bk.Term}}
@@ -90,17 +86,9 @@ def Mb.or(m: Maybe<Bk.Term>, d: Bk.Term) -> Bk.Term:
 def at.end(r: Maybe<Bk.Term>, -u: Bk.Term, h: {QN.nM(Some{u}) == QN.nM(r) : Maybe<Bk.Term>}) -> AtEnd<r, u>:
   match r:
     case None{}:
-      K.ft(AtEnd<r, u>, Equal.cong(Maybe<Bk.Term>, Bool, Mb.is, Some{QN.nrm(u)}, r, h))
+      K.ft(AtEnd<r, u>, (%h : {Mb.is(Some{QN.nrm(u)}) == Mb.is(_) : Bool}; {==}))
     case Some{+u2}:
-      AtEnd{u2, {==}, Equal.sym(Bk.Term, QN.nrm(u), QN.nrm(u2), Equal.cong(Maybe<Bk.Term>, Bk.Term, x => Mb.or(x, u2), Some{QN.nrm(u)}, Some{QN.nrm(u2)}, h))}
-
-# where Eval ends Pg.Program.start(i) at u in es, it ends Sw.Main.at(q, i) for a live q
-def main.end(+es: List<&2, Bk.Def>, +q: Bk.Quan, +i: List<&2, Word(8n)>, +m1: Nat, -u: Bk.Term, lq: {Ev.Quan.live(q) == True{} : Bool}, e: {Ev.Eval.steps(m1, es, Pg.Program.start(i)) == Some{u} : Maybe<Bk.Term>}) ->
-  AtEnd<Ev.Eval.steps(m1, es, Sw.Main.at(q, i)), u>:
-  at.end(Ev.Eval.steps(m1, es, Sw.Main.at(q, i)), u,
-    Equal.trans(Maybe<Bk.Term>, QN.nM(Some{u}), QN.nM(Ev.Eval.steps(m1, es, Pg.Program.start(i))), QN.nM(Ev.Eval.steps(m1, es, Sw.Main.at(q, i))),
-      Equal.cong(Maybe<Bk.Term>, Maybe<Bk.Term>, QN.nM, Some{u}, Ev.Eval.steps(m1, es, Pg.Program.start(i)), Equal.sym(Maybe<Bk.Term>, Ev.Eval.steps(m1, es, Pg.Program.start(i)), Some{u}, e)),
-      QN.steps_same(m1, es, Pg.Program.start(i), Sw.Main.at(q, i), Equal.sym(Bk.Term, QN.nrm(Sw.Main.at(q, i)), QN.nrm(Pg.Program.start(i)), SP.start_nrm(q, i, lq)))))
+      AtEnd{u2, {==}, Equal.sym(Bk.Term, QN.nrm(u), QN.nrm(u2), (%h : {Mb.or(Some{QN.nrm(u)}, u2) == Mb.or(_, u2) : Bk.Term}; {==}))}
 
 # The kinds of main
 # -----------------

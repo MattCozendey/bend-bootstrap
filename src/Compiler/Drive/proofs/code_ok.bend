@@ -6,7 +6,6 @@
 
 import Base
 import ../../Code/impl.bend as Cd
-import ../../Naive/proofs/kit.bend as K
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
 import ./den.bend as D
@@ -31,6 +30,9 @@ import ./test_code.bend as Tt
 import ./call_code.bend as Ca
 import ./name_act.bend as Na
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/shared.bend as Sd
+import ./drive_recall.bend as Sdrive_
 # the laws of other packages that the proofs use are filled in these files
 
 # Codes
@@ -173,19 +175,6 @@ def leave.build.ok(e: Dr.Ent, a: Dr.Act, -x: R.Cx, +env: Fl.Val, h: R.Act.is(a, 
           leave.step.ok(a, x, env, h)
 
 # a template of the state with the code c misses the name i: it is a name of the state
-def miss.code(+c: Cd.Code, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, h: R.StOk(Dr.St{Dr.Run.code{c, e}, fs, t, o}, x, env, r, n), +i: Nat, +g: Dr.Tpl,
-  +m: {Dr.Go.tpl(t, Fl.Way.run{}, T.Way.abs(Fl.Way.run{}), c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o)) == Dr.Made.miss{i, g} : Dr.Made}) -> R.Named(r, i):
-  St.ok.use(Dr.Run.code{c, e}, fs, t, o, x, env, r, n, R.Named(r, i), h,
-    tb => at => _ => l => _ => _ => St.here.use(c, e, fs, t, o, x, r, n, R.Named(r, i), at,
-      xs => hs => b => d => k => Ki.sig.use(List<&2, Cd.Frame>, gs => R.P2({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-        {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}), R.Named(r, i),
-        Ta.frs.part(fs, Dr.Frs.count(fs, True{}, Dr.Frs.room()), R.Cx.defs(x), r, R.Cx.frames(x), hs, b),
-        gs => q => Ki.p2.use({D.Frs.den(R.Cx.defs(x), r, Dr.Frs.older(fs), R.Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-          {D.Frs.den(R.Cx.defs(x), r, Dr.Frs.top(fs), gs) == Some{hs} : Maybe<&2, List<&2, Cd.Frame>>}, R.Named(r, i), q,
-          _ => a2 => Le.miss.of(i, g, t, x, env, r, T.Way.is_first(Fl.Way.run{}), gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs, Le.held.use(Dr.Mode.start(o), fs, x, r, n, l),
-            (%m : Le.Leads(_, T.Way.is_first(Fl.Way.run{}), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs);
-              Le.tpl.leads(Fl.Way.run{}, c, e, Dr.Frs.top(fs), Dr.Mode.is_slow(o), t, x, env, r, tb, xs, d, gs, hs, a2)
-              : Le.Leads(Dr.Made.miss{i, g}, T.Way.is_first(Fl.Way.run{}), t, x, env, r, gs, Cd.Step.next{Cd.State{c, xs, hs}}, hs)))))))
 
 def is_no(m: Dr.Made) -> Bool:
   match m:
@@ -195,7 +184,7 @@ def is_no(m: Dr.Made) -> Bool:
       False{}
 
 def no.miss(-G: Type, -i: Nat, -g: Dr.Tpl, h: {Dr.Made.no{} == Dr.Made.miss{i, g} : Dr.Made}) -> G:
-  K.ft(G, Equal.cong(Dr.Made, Bool, m => is_no(m), Dr.Made.no{}, Dr.Made.miss{i, g}, h))
+  K1.ft(G, (%h : {is_no(Dr.Made.no{}) == is_no(_) : Bool}; {==}))
 
 # small: the block can still bind values
 def act.if(small: Bool, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.Cx.env(x)), +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Dr.St{u, fs, t, o}, x, env, r, n),
@@ -204,9 +193,10 @@ def act.if(small: Bool, +u: Dr.Run, +x: R.Cx, +cx: Dr.Ctx, hc: R.Ctx.fits(cx, R.
     case True{}:
       do.ok(o, u, x, cx, hc, fs, t, env, r, n, h, hn, hm, hk)
     case False{}:
-      {\{Dr.Made.ok: +g => +as => e3 => By.maybe(Dr.Act, Dr.St.leave(Dr.St{u, fs, t, o}, g, as), a => @h2: A.Maybe.right(a, x, env) -> R.Act.is(Dr.Leave.or(a, z => Dr.St.do(cx, Dr.St{u, fs, t, o})), x, env), h2 => do.ok(o, u, x, cx, hc, fs, t, env, r, n, h, hn, hm, hk), a0 => h2 => leave.step.ok(a0, x, env, h2))(A.leave.ok(x, Dr.St{u, fs, t, o}, env, r, n, h, g, as, e3)); \{Dr.Made.miss: +i => +g => e3 => leave.build.ok(Dr.Tab.at(t, i), Dr.St.build(Dr.Tab.at(t, i), cx, Dr.St.task(Dr.St{u, fs, t, o}, i), i), x, env, A.build.ok(x, cx, hc, u, fs, t, o, i, env, r, n, T.st.task(Dr.St{u, fs, t, o}, x, env, r, n, h, i, {\{Dr.Run.code: +c => +e2 => h3 => m2 => miss.code(c, e2, fs, t, o, x, env, r, n, h3, i, g, (%Fu.top.is(c, e2, fs, t, o) : {_ == Dr.Made.miss{i, g} : Dr.Made}; m2)); \{Dr.Run.val: _ => h3 => m2 => no.miss(R.Named(r, i), i, g, m2); \{Dr.Run.app: _ => _ => _ => h3 => m2 => no.miss(R.Named(r, i), i, g, m2); \{Dr.Run.args: _ => _ => h3 => m2 => no.miss(R.Named(r, i), i, g, m2); \{}}}}} : @u2: Dr.Run -> @h3: R.StOk(Dr.St{u2, fs, t, o}, x, env, r, n) -> @m2: {Dr.St.made(Dr.St.topped(Dr.St{u2, fs, t, o})) == Dr.Made.miss{i, g} : Dr.Made} -> R.Named(r, i)}(u, h, e3)))); \{Dr.Made.no: e3 => Unit{}; \{}}}} : @m3: Dr.Made -> @e3: {Dr.St.made(Dr.St.topped(Dr.St{u, fs, t, o})) == m3 : Dr.Made} -> R.Act.is(Dr.St.leave.made(m3, cx, Dr.St{u, fs, t, o}), x, env)}(Dr.St.made(Dr.St.topped(Dr.St{u, fs, t, o})), {==})
+      +t1: Dr.St = Dr.St{u, fs, t, o}
+      {\{Dr.Made.ok: +g => +as => e3 => By.maybe(Dr.Act, Dr.St.leave(t1, g, as), a => @h2: A.Maybe.right(a, x, env) -> R.Act.is(Dr.Leave.or(a, z => Dr.St.do(cx, t1)), x, env), h2 => do.ok(o, u, x, cx, hc, fs, t, env, r, n, h, hn, hm, hk), a0 => h2 => leave.step.ok(a0, x, env, h2))(A.leave.ok(x, t1, env, r, n, h, g, as, e3)); \{Dr.Made.miss: +i => +g => e3 => leave.build.ok(Dr.Tab.at(t, i), Dr.St.build(Dr.Tab.at(t, i), cx, Dr.St.task(t1, i), i), x, env, A.build.ok(x, cx, hc, u, fs, t, o, i, env, r, n, T.st.task(t1, x, env, r, n, h, i, {\{Dr.Run.code: +c => +e2 => h3 => m2 => Sdrive_.code.miss(c, e2, fs, t, o, x, env, r, n, h3, i, g, (%Fu.top.is(c, e2, fs, t, o) : {_ == Dr.Made.miss{i, g} : Dr.Made}; m2)); \{Dr.Run.val: _ => h3 => m2 => no.miss(R.Named(r, i), i, g, m2); \{Dr.Run.app: _ => _ => _ => h3 => m2 => no.miss(R.Named(r, i), i, g, m2); \{Dr.Run.args: _ => _ => h3 => m2 => no.miss(R.Named(r, i), i, g, m2); \{}}}}} : @u2: Dr.Run -> @h3: R.StOk(Dr.St{u2, fs, t, o}, x, env, r, n) -> @m2: {Dr.St.made(Dr.St.topped(Dr.St{u2, fs, t, o})) == Dr.Made.miss{i, g} : Dr.Made} -> R.Named(r, i)}(u, h, e3)))); \{Dr.Made.no: e3 => Unit{}; \{}}}} : @m3: Dr.Made -> @e3: {Dr.St.made(Dr.St.topped(t1)) == m3 : Dr.Made} -> R.Act.is(Dr.St.leave.made(m3, cx, t1), x, env)}(Dr.St.made(Dr.St.topped(t1)), {==})
 
 def A.act.ok(x, cx, hc, s, env, r, n, h, hn, hm, hk):
   match s:
     case Dr.St{+u, +fs, +t, +o}:
-      act.if(Dr.Bool.any(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), z => Bool.not(Dr.St.can_leave(s))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)
+      act.if(Sd.Bool.or_else(Nat.is_lt(Dr.Tab.vals(t), Dr.Block.limit()), z => Bool.not(Dr.St.can_leave(s))), u, x, cx, hc, fs, t, o, env, r, n, h, hn, hm, hk)

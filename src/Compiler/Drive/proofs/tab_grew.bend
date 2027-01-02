@@ -11,11 +11,11 @@ import ../impl.bend as Dr
 import ./tab_view.bend as Tv
 import ./tab_ix.bend as Ti
 import ../../../Shared/proofs/kit.bend as Wk
-import ./rel.bend as R
-import ./tab_kit.bend as K
 import ./tab_nat.bend as W
 import ./tab_fuel.bend as Fu
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/numop.bend as Q
+import ./terms.bend as Te
 
 def atoms(b: Dr.Abs) -> List<&2, Fl.Atom>:
   match b:
@@ -33,62 +33,57 @@ def Names(t: Dr.Tab, lo: Nat, hi: Nat) -> List<&2, Dr.Sym>:
 
 # c has what b has, and perhaps more; hi is at most how many values b gets
 def Grew(-b: Dr.Abs, -c: Dr.Abs, -lo: Nat, -hi: Nat) -> Data:
-  R.P3(Sigma<&2, &2, List<&2, Fl.Atom>, bs => {atoms(c) == List.append(&2, Fl.Atom, bs, atoms(b)) : List<&2, Fl.Atom>}>, W.Le(vals(b), vals(c)),
-    {Names(Dr.Abs.tab(c), lo, hi) == Names(Dr.Abs.tab(b), lo, hi) : List<&2, Dr.Sym>})
+  Wk.P3(Sigma<&2, &2, List<&2, Fl.Atom>, bs => {atoms(c) == List.append(&2, Fl.Atom, bs, atoms(b)) : List<&2, Fl.Atom>}>, W.Le(vals(b), vals(c)), {Names(Dr.Abs.tab(c), lo, hi) == Names(Dr.Abs.tab(b), lo, hi) : List<&2, Dr.Sym>})
 
 def grew.refl(+b: Dr.Abs, -lo: Nat, -hi: Nat) -> Grew(b, b, lo, hi):
-  ((Nil{}, {==}), (W.le.refl(vals(b)), {==}))
+  ((Nil{}, {==}), (Wk.le.refl(vals(b)), {==}))
 
-def append.assoc(xs: List<&2, Fl.Atom>, +ys: List<&2, Fl.Atom>, +zs: List<&2, Fl.Atom>) -> {List.append(&2, Fl.Atom, List.append(&2, Fl.Atom, xs, ys), zs) == List.append(&2, Fl.Atom, xs, List.append(&2, Fl.Atom, ys, zs)) : List<&2, Fl.Atom>}:
+def append.assoc(xs: List<&2, Fl.Atom>, +ys: List<&2, Fl.Atom>, +zs: List<&2, Fl.Atom>) -> {List.append(&2, Fl.Atom, Te.append.of4(xs, ys), zs) == List.append(&2, Fl.Atom, xs, Te.append.of4(ys, zs)) : List<&2, Fl.Atom>}:
   match xs:
     case Nil{}:
       {==}
     case Con{+a, +rest}:
-      Equal.cong(List<&2, Fl.Atom>, List<&2, Fl.Atom>, i => Con{a, i}, List.append(&2, Fl.Atom, List.append(&2, Fl.Atom, rest, ys), zs), List.append(&2, Fl.Atom, rest, List.append(&2, Fl.Atom, ys, zs)), append.assoc(rest, ys, zs))
+      %append.assoc(rest, ys, zs) : {Con{a, List.append(&2, Fl.Atom, Te.append.of4(rest, ys), zs)} == Con{a, _} : List<&2, Fl.Atom>}
+      {==}
 
 def grew.trans(+b: Dr.Abs, +c: Dr.Abs, +d: Dr.Abs, -lo: Nat, -hi: Nat, h: Grew(b, c, lo, hi), g: Grew(c, d, lo, hi)) -> Grew(b, d, lo, hi):
   ((+xs, e), (l, n)) = h
   ((+ys, f), (m, o)) = g
-  ((List.append(&2, Fl.Atom, ys, xs), Equal.trans(List<&2, Fl.Atom>, atoms(d), List.append(&2, Fl.Atom, ys, atoms(c)), List.append(&2, Fl.Atom, List.append(&2, Fl.Atom, ys, xs), atoms(b)), f,
-      (%Equal.sym(List<&2, Fl.Atom>, atoms(c), List.append(&2, Fl.Atom, xs, atoms(b)), e) : {List.append(&2, Fl.Atom, ys, _) == List.append(&2, Fl.Atom, List.append(&2, Fl.Atom, ys, xs), atoms(b)) : List<&2, Fl.Atom>};
-        Equal.sym(List<&2, Fl.Atom>, List.append(&2, Fl.Atom, List.append(&2, Fl.Atom, ys, xs), atoms(b)), List.append(&2, Fl.Atom, ys, List.append(&2, Fl.Atom, xs, atoms(b))), append.assoc(ys, xs, atoms(b)))))),
-    (W.le.trans(vals(b), vals(c), vals(d), l, m), Equal.trans(List<&2, Dr.Sym>, Names(Dr.Abs.tab(d), lo, hi), Names(Dr.Abs.tab(c), lo, hi), Names(Dr.Abs.tab(b), lo, hi), o, n)))
+  -t1 = List.append(&2, Fl.Atom, Te.append.of4(ys, xs), atoms(b))
+  ((Te.append.of4(ys, xs), Equal.trans(List<&2, Fl.Atom>, atoms(d), List.append(&2, Fl.Atom, ys, atoms(c)), t1, f,
+      (%Equal.sym(List<&2, Fl.Atom>, atoms(c), List.append(&2, Fl.Atom, xs, atoms(b)), e) : {List.append(&2, Fl.Atom, ys, _) == t1 : List<&2, Fl.Atom>};
+        Equal.sym(List<&2, Fl.Atom>, t1, List.append(&2, Fl.Atom, ys, List.append(&2, Fl.Atom, xs, atoms(b))), append.assoc(ys, xs, atoms(b)))))),
+    (Wk.le.trans(vals(b), vals(c), vals(d), l, m), (%n : {Names(Dr.Abs.tab(d), lo, hi) == _ : List<&2, Dr.Sym>}; o)))
 
 # One more name
 # -------------
 
-def lt.no(n: Nat, hi: Nat, h: W.Le(hi, n)) -> {Nat.is_lt(n, hi) == False{} : Bool}:
-  match n hi:
-    case 0n 0n:
-      {==}
-    case 0n 1n+i:
-      K.ff({Nat.is_lt(0n, 1n+i) == False{} : Bool}, h)
-    case 1n+_ 0n:
-      {==}
-    case 1n+m 1n+i:
-      lt.no(m, i, h)
-
 def names.add(t: Dr.Tab, -nd: Dr.Node, -so: Dr.Sort, -up: Maybe<&2, Nat>, -lo: Nat, -hi: Nat) -> {Names(Dr.Tab.add(t, Dr.Ent{None{}, nd, so, up}), lo, hi) == Names(t, lo, hi) : List<&2, Dr.Sym>}:
   match t:
     case Dr.Tab{+es, +m, _}:
-      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, Dr.Ent{None{}, nd, so, up}), m), Some{Dr.Ent{None{}, nd, so, up}}, Ti.set.at(es, m, Dr.Ent{None{}, nd, so, up})) :
-        {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{None{}, nd, so, up}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
-      Tv.first.agree(Dr.Ix.set(es, m, Dr.Ent{None{}, nd, so, up}), es, m, lo, hi, Tv.agree.set(es, m, Dr.Ent{None{}, nd, so, up}, m, Wk.le.refl(m)))
+      -t1: Dr.Ent = Dr.Ent{None{}, nd, so, up}
+      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, t1), m), Some{t1}, Ti.set.at(es, m, t1)) :
+        {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, Dr.Ents.first.go(m, Dr.Ix.set(es, m, t1), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
+      Tv.first.agree(Dr.Ix.set(es, m, t1), es, m, lo, hi, Tv.agree.set(es, m, t1, m, Wk.le.refl(m)))
 
 # a name for the next value
 def names.new(t: Dr.Tab, -so: Dr.Sort, +lo: Nat, +hi: Nat, h: W.Le(hi, Dr.Tab.vals(t))) -> {Names(Dr.Tab.new(t, Dr.Node.any{}, so, None{}), lo, hi) == Names(t, lo, hi) : List<&2, Dr.Sym>}:
   match t:
     case Dr.Tab{+es, +m, +n}:
-      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), m), Some{Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}}, Ti.set.at(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}})) :
-        {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
-      %Equal.sym(Bool, Nat.is_lt(n, hi), False{}, lt.no(n, hi, h)) : {Dr.First.if(Bool.and(Nat.is_le(lo, n), _), m, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
-      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, n), False{}), False{}, By.bool(Nat.is_le(lo, n), a => {Bool.and(a, False{}) == False{} : Bool}, {==}, {==})) : {Dr.First.if(_, m, Dr.Ents.first.go(m, Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), lo, hi)) == Dr.Ents.first.go(m, es, lo, hi) : List<&2, Dr.Sym>}
-      Tv.first.agree(Dr.Ix.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}), es, m, lo, hi, Tv.agree.set(es, m, Dr.Ent{Some{Fl.Atom.loc{n}}, Dr.Node.any{}, so, None{}}, m, Wk.le.refl(m)))
+      -t4 = Te.Ent.loc(n, so)
+      -t3 = Dr.Ents.first.go(m, es, lo, hi)
+      -t1 = Dr.Ix.set(es, m, t4)
+      -t2 = Dr.Ents.first.go(m, t1, lo, hi)
+      %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(t1, m), Some{t4}, Ti.set.at(es, m, t4)) :
+        {Dr.First.con(Dr.Ent.place.of(_), m, lo, hi, t2) == t3 : List<&2, Dr.Sym>}
+      %Equal.sym(Bool, Nat.is_lt(n, hi), False{}, Wk.nlt(n, hi, h)) : {Dr.First.if(Bool.and(Nat.is_le(lo, n), _), m, t2) == t3 : List<&2, Dr.Sym>}
+      %Equal.sym(Bool, Bool.and(Nat.is_le(lo, n), False{}), False{}, By.bool(Nat.is_le(lo, n), a => Wk.No(Bool.and(a, False{})), {==}, {==})) : {Dr.First.if(_, m, t2) == t3 : List<&2, Dr.Sym>}
+      Tv.first.agree(t1, es, m, lo, hi, Tv.agree.set(es, m, t4, m, Wk.le.refl(m)))
 
 def vals.new(t: Dr.Tab, -so: Dr.Sort) -> W.Le(Dr.Tab.vals(t), Dr.Tab.vals(Dr.Tab.new(t, Dr.Node.any{}, so, None{}))):
   match t:
     case Dr.Tab{_, _, +n}:
-      W.le.s(n, n, W.le.refl(n))
+      Wk.succ.refl2(n)
 
 # a visit that is done
 def Visits(v: Dr.Visit, -b: Dr.Abs, -lo: Nat, -hi: Nat) -> Data:
@@ -108,7 +103,7 @@ def miss.grew(b: Dr.Abs, -i: Nat, -so: Dr.Sort, +lo: Nat, +hi: Nat, h: W.Le(hi, 
 def fail.grew(b: Dr.Abs, -lo: Nat, -hi: Nat) -> Visits(Dr.Abs.fail(b), b, lo, hi):
   match b:
     case Dr.Abs{_, _, +t, _, _}:
-      ((Nil{}, {==}), (W.le.refl(Dr.Tab.vals(t)), {==}))
+      ((Nil{}, {==}), (Wk.le.refl(Dr.Tab.vals(t)), {==}))
 
 def data.grew(bd: Bool, +b: Dr.Abs, -i: Nat, -nd: Dr.Node, -so: Dr.Sort, +lo: Nat, +hi: Nat, h: W.Le(hi, vals(b))) -> Visits(Dr.Abs.data(bd, b, i, nd, so), b, lo, hi):
   match bd:
@@ -132,7 +127,7 @@ def Frs(a: Dr.AbsFrs, -b: Dr.Abs, -lo: Nat, -hi: Nat) -> Data:
 
 def le.grew(+b: Dr.Abs, +c: Dr.Abs, -lo: Nat, +hi: Nat, h: W.Le(hi, vals(b)), g: Grew(b, c, lo, hi)) -> W.Le(hi, vals(c)):
   (_, (l, _)) = g
-  W.le.trans(hi, vals(b), vals(c), h, l)
+  Wk.le.trans(hi, vals(b), vals(c), h, l)
 
 def syms.con(a: Dr.AbsSyms, -s: Dr.Sym, +b: Dr.Abs, +c: Dr.Abs, -lo: Nat, -hi: Nat, h: Grew(b, c, lo, hi), g: Syms(a, c, lo, hi)) -> Syms(Dr.AbsSyms.con(s, a), b, lo, hi):
   match a:
@@ -166,20 +161,18 @@ def then.grew(v: Dr.Visit, +b: Dr.Abs, kids: List<&2, Dr.Sym> -> Dr.Abs -> Dr.Ab
     case Dr.Visit.con{+x, +y}:
       con.grew(kids([x, y], b), next, b, lo, hi, h, g([x, y]), f)
     case Dr.Visit.node{+i, +nd, +so}:
-      {\{Dr.AbsSyms: +ss => \{Dr.Abs: +sn => +as => +t => +ms => +ok => g2 => (+c2 = {Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.with(nd, ss), Dr.Node.sort(Dr.Node.with(nd, ss), so, t), None{}}), ms, ok} : Dr.Abs}; +k2 = {grew.trans(b, Dr.Abs{sn, as, t, ms, ok}, c2, lo, hi, g2, ((Nil{}, {==}), ({\{Dr.Tab: _ => _ => n => W.le.refl(n); \{}} : @t2: Dr.Tab -> W.Le(Dr.Tab.vals(t2), Dr.Tab.vals(Dr.Tab.add(t2, Dr.Ent{None{}, Dr.Node.with(nd, ss), Dr.Node.sort(Dr.Node.with(nd, ss), so, t), None{}})))}(t), names.add(t, Dr.Node.with(nd, ss), Dr.Node.sort(Dr.Node.with(nd, ss), so, t), None{}, lo, hi)))) : Grew(b, Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.add(t, Dr.Ent{None{}, Dr.Node.with(nd, ss), Dr.Node.sort(Dr.Node.with(nd, ss), so, t), None{}}), ms, ok}, lo, hi)}; syms.con(next(c2), Dr.Tab.next(t), b, c2, lo, hi, k2, f(c2, le.grew(b, c2, lo, hi, h, k2)))); \{}}; \{}} : @a2: Dr.AbsSyms -> @g2: Syms(a2, b, lo, hi) -> Syms(Dr.Visit.node.end(a2, i, nd, so, next), b, lo, hi)}(kids(Dr.Node.kids(nd), b), g(Dr.Node.kids(nd)))
+      {\{Dr.AbsSyms: +ss => (+t4 = Dr.Node.with(nd, ss); \{Dr.Abs: +sn => +as => +t => +ms => +ok => g2 => (+t1: Dr.Ent = Dr.Ent{None{}, t4, Dr.Node.sort(t4, so, t), None{}}; +t3: Dr.Abs = Dr.Abs{Con{Dr.Seen{i, Dr.Tab.next(t)}, sn}, as, Dr.Tab.add(t, t1), ms, ok}; (+c2 = {t3 : Dr.Abs}; +k2 = {grew.trans(b, Dr.Abs{sn, as, t, ms, ok}, c2, lo, hi, g2, ((Nil{}, {==}), ({\{Dr.Tab: _ => _ => n => Wk.le.refl(n); \{}} : @t2: Dr.Tab -> W.Le(Dr.Tab.vals(t2), Dr.Tab.vals(Dr.Tab.add(t2, t1)))}(t), names.add(t, t4, Dr.Node.sort(t4, so, t), None{}, lo, hi)))) : Grew(b, t3, lo, hi)}; syms.con(next(c2), Dr.Tab.next(t), b, c2, lo, hi, k2, f(c2, le.grew(b, c2, lo, hi, h, k2))))); \{}}); \{}} : @a2: Dr.AbsSyms -> @g2: Syms(a2, b, lo, hi) -> Syms(Dr.Visit.node.end(a2, i, nd, so, next), b, lo, hi)}(kids(Dr.Node.kids(nd), b), g(Dr.Node.kids(nd)))
 
 def syms.grew(n: Nat, +t: Dr.Tab, +bd: Bool, ss: List<&2, Dr.Sym>, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Syms(Dr.Abs.syms(n, t, bd, ss, b), b, lo, hi):
   match n ss:
-    case 0n Nil{}:
-      grew.refl(b, lo, hi)
-    case 1n+_ Nil{}:
+    case _ Nil{}:
       grew.refl(b, lo, hi)
     case 0n Con{_, _}:
       match b:
         case Dr.Abs{_, _, +t3, _, _}:
-          ((Nil{}, {==}), (W.le.refl(Dr.Tab.vals(t3)), {==}))
+          ((Nil{}, {==}), (Wk.le.refl(Dr.Tab.vals(t3)), {==}))
     case 1n+(+m) Con{+s, +rest}:
-      then.grew(Dr.Abs.visit(s, t, bd, b), b, ks => c => Dr.Abs.syms(m, t, bd, ks, c), c => Dr.Abs.syms(m, t, bd, rest, c), lo, hi, h, {\{Dr.Sym.imm: _ => grew.refl(b, lo, hi); \{Dr.Sym.con: _ => _ => Unit{}; \{Dr.Sym.nam: +i => By.maybe(Dr.Sym, Dr.Abs.seen(b, i), hit => Visits(Dr.Abs.nam(hit, t, bd, b, i), b, lo, hi), By.bool(Dr.Abs.has_room(b), room => Visits(Dr.Abs.new(room, t, bd, b, i), b, lo, hi), {\{Dr.Ent: \{Some: \{Fl.Atom.imm: _ => \{Dr.Node.fun: _ => _ => _ => _ => _ => +b2 => h2 => Unit{}; \{Dr.Node.pap: _ => _ => _ => _ => _ => +b2 => h2 => Unit{}; \{Dr.Node.exp: _ => _ => _ => _ => +b2 => h2 => Unit{}; \{Dr.Node.tup: _ => _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.row: _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.ctor: _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.part: _ => _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.tail: _ => _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.prim: _ => _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.pick: _ => _ => _ => _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.any: _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.norm: _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.view: _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.two: _ => _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.rest: _ => _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.open: _ => _ => _ => +b2 => h2 => grew.refl(b2, lo, hi); \{}}}}}}}}}}}}}}}}}; \{Fl.Atom.loc: +j => _ => so => _ => \{Dr.Abs: _ => _ => +t2 => _ => _ => h2 => (([Fl.Atom.loc{j}], {==}), (vals.new(t2, so), names.new(t2, so, lo, hi, h2))); \{}}; \{}}}; \{None: \{Dr.Node.fun: _ => _ => _ => _ => _ => +b2 => h2 => Unit{}; \{Dr.Node.pap: _ => _ => _ => _ => _ => +b2 => h2 => Unit{}; \{Dr.Node.exp: _ => _ => _ => _ => +b2 => h2 => Unit{}; \{Dr.Node.tup: q => x => y => so => _ => +b2 => h2 => data.grew(bd, b2, i, Dr.Node.tup{q, x, y}, so, lo, hi, h2); \{Dr.Node.row: as => so => _ => +b2 => h2 => data.grew(bd, b2, i, Dr.Node.row{as}, so, lo, hi, h2); \{Dr.Node.ctor: k => as => so => _ => +b2 => h2 => data.grew(bd, b2, i, Dr.Node.ctor{k, as}, so, lo, hi, h2); \{Dr.Node.part: _ => _ => _ => so => _ => +b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.tail: _ => _ => _ => so => _ => +b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.prim: _ => _ => _ => so => _ => +b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.pick: _ => _ => _ => _ => _ => so => _ => +b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.any: _ => _ => +b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.norm: _ => _ => _ => +b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.view: _ => _ => _ => _ => +b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.two: _ => _ => _ => _ => _ => +b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.rest: _ => _ => _ => _ => +b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.open: _ => _ => _ => +b2 => h2 => fail.grew(b2, lo, hi); \{}}}}}}}}}}}}}}}}}; \{}}}; \{}} : @e2: Dr.Ent -> @+b2: Dr.Abs -> @h2: W.Le(hi, vals(b2)) -> Visits(Dr.Abs.ent(e2, bd, b2, i), b2, lo, hi)}(Dr.Tab.at(t, i), b, h), fail.grew(b, lo, hi)), _ => grew.refl(b, lo, hi)); \{}}}} : @s2: Dr.Sym -> Visits(Dr.Abs.visit(s2, t, bd, b), b, lo, hi)}(s),
+      then.grew(Dr.Abs.visit(s, t, bd, b), b, ks => c => Dr.Abs.syms(m, t, bd, ks, c), c => Dr.Abs.syms(m, t, bd, rest, c), lo, hi, h, {\{Dr.Sym.imm: _ => grew.refl(b, lo, hi); \{Dr.Sym.con: _ => _ => Unit{}; \{Dr.Sym.nam: +i => By.maybe(Dr.Sym, Dr.Abs.seen(b, i), hit => Visits(Dr.Abs.nam(hit, t, bd, b, i), b, lo, hi), By.bool(Dr.Abs.has_room(b), room => Visits(Dr.Abs.new(room, t, bd, b, i), b, lo, hi), {\{Dr.Ent: \{Some: \{Fl.Atom.imm: _ => \{Dr.Node.fun: _ => _ => _ => _ => _ => b2 => h2 => Unit{}; \{Dr.Node.pap: _ => _ => _ => _ => _ => b2 => h2 => Unit{}; \{Dr.Node.exp: _ => _ => _ => _ => b2 => h2 => Unit{}; \{Dr.Node.tup: _ => _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.row: _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.ctor: _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.part: _ => _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.tail: _ => _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.prim: _ => _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.pick: _ => _ => _ => _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.any: _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.norm: _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.view: _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.two: _ => _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.rest: _ => _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{Dr.Node.open: _ => _ => _ => b2 => h2 => grew.refl(b2, lo, hi); \{}}}}}}}}}}}}}}}}}; \{Fl.Atom.loc: j => _ => so => _ => \{Dr.Abs: _ => _ => +t2 => _ => _ => h2 => (([Fl.Atom.loc{j}], {==}), (vals.new(t2, so), names.new(t2, so, lo, hi, h2))); \{}}; \{}}}; \{None: \{Dr.Node.fun: _ => _ => _ => _ => _ => b2 => h2 => Unit{}; \{Dr.Node.pap: _ => _ => _ => _ => _ => b2 => h2 => Unit{}; \{Dr.Node.exp: _ => _ => _ => _ => b2 => h2 => Unit{}; \{Dr.Node.tup: q => x => y => so => _ => b2 => h2 => data.grew(bd, b2, i, Dr.Node.tup{q, x, y}, so, lo, hi, h2); \{Dr.Node.row: as => so => _ => b2 => h2 => data.grew(bd, b2, i, Dr.Node.row{as}, so, lo, hi, h2); \{Dr.Node.ctor: k => as => so => _ => b2 => h2 => data.grew(bd, b2, i, Dr.Node.ctor{k, as}, so, lo, hi, h2); \{Dr.Node.part: _ => _ => _ => so => _ => b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.tail: _ => _ => _ => so => _ => b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.prim: _ => _ => _ => so => _ => b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.pick: _ => _ => _ => _ => _ => so => _ => b2 => h2 => miss.grew(b2, i, so, lo, hi, h2); \{Dr.Node.any: _ => _ => b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.norm: _ => _ => _ => b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.view: _ => _ => _ => _ => b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.two: _ => _ => _ => _ => _ => b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.rest: _ => _ => _ => _ => b2 => h2 => fail.grew(b2, lo, hi); \{Dr.Node.open: _ => _ => _ => b2 => h2 => fail.grew(b2, lo, hi); \{}}}}}}}}}}}}}}}}}; \{}}}; \{}} : @e2: Dr.Ent -> @+b2: Dr.Abs -> @h2: W.Le(hi, vals(b2)) -> Visits(Dr.Abs.ent(e2, bd, b2, i), b2, lo, hi)}(Dr.Tab.at(t, i), b, h), fail.grew(b, lo, hi)), _ => grew.refl(b, lo, hi)); \{}}}} : @s2: Dr.Sym -> Visits(Dr.Abs.visit(s2, t, bd, b), b, lo, hi)}(s),
         ks => syms.grew(m, t, bd, ks, b, lo, hi, h), c => l => syms.grew(m, t, bd, rest, c, lo, hi, l))
 
 def frs.grew(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +lo: Nat, +hi: Nat, +h: W.Le(hi, vals(b))) -> Frs(Dr.Abs.frs(t, fs, mk, b), b, lo, hi):
@@ -187,5 +180,6 @@ def frs.grew(fs: List<&2, Dr.Fr>, +t: Dr.Tab, +mk: Dr.Mark, +b: Dr.Abs, +lo: Nat
     case Nil{}:
       grew.refl(b, lo, hi)
     case Con{Dr.Fr{+f, +vs, +mk0}, +rest}:
-      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, fs, mk, b), Dr.AbsFrs.then(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
-      {\{Dr.AbsSyms: vs2 => +c2 => +g3 => {\{Dr.AbsFrs: _ => +d => g2 => grew.trans(b, c2, d, lo, hi, g3, g2); \{}} : @a2: Dr.AbsFrs -> @g2: Frs(a2, c2, lo, hi) -> Frs(Dr.AbsFrs.con(Dr.Fr{f, vs2, mk}, a2), b, lo, hi)}(Dr.Abs.frs(t, rest, Dr.Mark.some{}, c2), frs.grew(rest, t, Dr.Mark.some{}, c2, lo, hi, le.grew(b, c2, lo, hi, h, g3))); \{}} : @a3: Dr.AbsSyms -> @+g3: Syms(a3, b, lo, hi) -> Frs(Dr.AbsFrs.then(a3, f, mk, c => Dr.Abs.frs(t, rest, Dr.Mark.some{}, c)), b, lo, hi)}(Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b), syms.grew(Dr.Abs.fuel(), t, False{}, vs, b, lo, hi, h))
+      +t1 = Dr.Abs.syms(Dr.Abs.fuel(), t, False{}, vs, b)
+      %Equal.sym(Dr.AbsFrs, Dr.Abs.frs(t, fs, mk, b), Dr.AbsFrs.then(t1, f, mk, b2 => Dr.Abs.frs(t, rest, Dr.Mark.some{}, b2)), Fu.frs.is(t, f, vs, mk0, rest, mk, b)) : Frs(_, b, lo, hi)
+      {\{Dr.AbsSyms: vs2 => +c2 => +g3 => {\{Dr.AbsFrs: _ => d => g2 => grew.trans(b, c2, d, lo, hi, g3, g2); \{}} : @a2: Dr.AbsFrs -> @g2: Frs(a2, c2, lo, hi) -> Frs(Dr.AbsFrs.con(Dr.Fr{f, vs2, mk}, a2), b, lo, hi)}(Dr.Abs.frs(t, rest, Dr.Mark.some{}, c2), frs.grew(rest, t, Dr.Mark.some{}, c2, lo, hi, le.grew(b, c2, lo, hi, h, g3))); \{}} : @a3: Dr.AbsSyms -> @+g3: Syms(a3, b, lo, hi) -> Frs(Dr.AbsFrs.then(a3, f, mk, c => Dr.Abs.frs(t, rest, Dr.Mark.some{}, c)), b, lo, hi)}(t1, syms.grew(Dr.Abs.fuel(), t, False{}, vs, b, lo, hi, h))

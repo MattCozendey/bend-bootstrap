@@ -19,8 +19,11 @@ import ./good.bend as G
 import ./plain.bend as P
 import ./divide.bend as Dv
 import ./fl_enc.bend as En
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # a plain term t below d binders, after v is put in for the variable d
+
 def down(+t: Bk.Term, +v: Bk.Term, +d: Nat, +h: C.Pl(t)) -> {El.Term.subst(El.Term.shift(t, 1n+d, 0n), [v], d) == El.Term.shift(t, d, 0n) : Bk.Term}:
   %Equal.sym(Bk.Term, El.Term.shift(t, 1n+d, 0n), t, Dv.shift.plain(t, 1n+d, 0n, h)) : {El.Term.subst(_, [v], d) == El.Term.shift(t, d, 0n) : Bk.Term}
   %Equal.sym(Bk.Term, El.Term.shift(t, d, 0n), t, Dv.shift.plain(t, d, 0n, h)) : {El.Term.subst(t, [v], d) == _ : Bk.Term}
@@ -28,11 +31,6 @@ def down(+t: Bk.Term, +v: Bk.Term, +d: Nat, +h: C.Pl(t)) -> {El.Term.subst(El.Te
 
 def down0(+t: Bk.Term, +v: Bk.Term, +h: C.Pl(t)) -> {El.Term.subst(El.Term.shift(t, 1n, 0n), [v], 0n) == t : Bk.Term}:
   Equal.sym(Bk.Term, t, El.Term.subst(Dv.up(t), [v], 0n), Dv.back(t, v, h))
-
-# a let that does not run
-def dead(+ds: List<&2, Bk.Def>, +v: Bk.Term, +f: Bk.Term, +y: E.X, e: {El.Term.inst(f, v) == E.X.tm(y, Bk.Term.Efq{}) : Bk.Term}, h: E.X.ok(ds, y, True{})) -> E.Ev(ds, Bk.Term.Let{Bk.Quan.Q0{}, v, f}, E.X.res(y)):
-  K.both(K.Rn(ds, E.X.tm(y, Bk.Term.Efq{}), E.X.res(y)), C.Pl(E.X.res(y)), E.Ev(ds, Bk.Term.Let{Bk.Quan.Q0{}, v, f}, E.X.res(y)), E.ev(y, True{}, ds, h), r => p =>
-    (K.rn.step(ds, Bk.Term.Let{Bk.Quan.Q0{}, v, f}, E.X.tm(y, Bk.Term.Efq{}), E.X.res(y), Equal.cong(Bk.Term, Maybe<Bk.Term>, t => Some{t}, El.Term.inst(f, v), E.X.tm(y, Bk.Term.Efq{}), e), r), p))
 
 # The arguments of such a call
 # ----------------------------
@@ -63,11 +61,11 @@ def go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, +hb: L.Body(d
   +y2 = L.app(y1, [arg(z)])
   +f1 = on(f0, x)
   +f2 = on(f1, z)
-  +v0 = L.sp.val(ds, k, f0, y0, s0, Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, f0), El.Eval.walk(b, Nil{}, y0), Some{None{}}, L.sp.walk(ds, k, b, f0, y0, s0, hb), w0))
+  +v0 = L.sp.val(ds, k, f0, y0, s0, (%w0 : {El.Eval.callWalk(ds, f0) == _ : Maybe<Maybe<Bk.Term>>}; L.sp.walk(ds, k, b, f0, y0, s0, hb)))
   +s1 = L.sp.next(ds, k, f0, y0, s0, v0, Bk.Quan.Q1{}, x, vx)
-  +v1 = L.sp.val(ds, k, f1, y1, s1, Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, f1), El.Eval.walk(b, Nil{}, y1), Some{None{}}, L.sp.walk(ds, k, b, f1, y1, s1, hb), w1))
+  +v1 = L.sp.val(ds, k, f1, y1, s1, (%w1 : {El.Eval.callWalk(ds, f1) == _ : Maybe<Maybe<Bk.Term>>}; L.sp.walk(ds, k, b, f1, y1, s1, hb)))
   +s2 = L.sp.next(ds, k, f1, y1, s1, v1, Bk.Quan.Q1{}, z, vz)
-  +v2 = L.sp.val(ds, k, f2, y2, s2, Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, f2), El.Eval.walk(b, Nil{}, y2), Some{None{}}, L.sp.walk(ds, k, b, f2, y2, s2, hb), w2))
+  +v2 = L.sp.val(ds, k, f2, y2, s2, (%w2 : {El.Eval.callWalk(ds, f2) == _ : Maybe<Maybe<Bk.Term>>}; L.sp.walk(ds, k, b, f2, y2, s2, hb)))
   +s3 = L.sp.next(ds, k, f2, y2, s2, v2, Bk.Quan.Q1{}, fn(g), ({==}, {==}))
   +y3 = L.app(y2, [arg(fn(g))])
   K.rn.trans(ds, on(on(on(f0, X), Z), fn(g)), on(on(f1, Z), fn(g)), r,
@@ -75,7 +73,7 @@ def go(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +b: Bk.Term, +hb: L.Body(d
     K.rn.trans(ds, on(on(f1, Z), fn(g)), on(f2, fn(g)), r,
       C.plug.run(C.Cx.fun{Bk.Quan.Q1{}, fn(g)}, ds, on(f1, Z), f2, Unit{}, C.plug.run(C.Cx.arg{Bk.Quan.Q1{}, f1}, ds, Z, z, ({==}, v1), rz)),
       K.rn.step(ds, on(f2, fn(g)), u, r,
-        L.sp.step(ds, k, on(f2, fn(g)), y3, u, s3, Equal.trans(Maybe<Maybe<Bk.Term>>, El.Eval.callWalk(ds, on(f2, fn(g))), El.Eval.walk(b, Nil{}, y3), Some{Some{u}}, L.sp.walk(ds, k, b, on(f2, fn(g)), y3, s3, hb), w3)), hu)))
+        L.sp.step(ds, k, on(f2, fn(g)), y3, u, s3, (%w3 : {El.Eval.callWalk(ds, on(f2, fn(g))) == _ : Maybe<Maybe<Bk.Term>>}; L.sp.walk(ds, k, b, on(f2, fn(g)), y3, s3, hb))), hu)))
 
 # Unit{}, as a term
 def nothing() -> Bk.Term:
@@ -83,7 +81,7 @@ def nothing() -> Bk.Term:
 
 # the function g of Unit goes on with y
 def beta(+ds: List<&2, Bk.Def>, +g: Bk.Term, +y: E.X, e: {El.Term.inst(g, nothing()) == E.X.tm(y, Bk.Term.Efq{}) : Bk.Term}, h: K.Rn(ds, E.X.tm(y, Bk.Term.Efq{}), E.X.res(y))) -> K.Rn(ds, on(fn(g), nothing()), E.X.res(y)):
-  K.rn.step(ds, on(fn(g), nothing()), E.X.tm(y, Bk.Term.Efq{}), E.X.res(y), Equal.cong(Bk.Term, Maybe<Bk.Term>, t => Some{t}, El.Term.inst(g, nothing()), E.X.tm(y, Bk.Term.Efq{}), e), h)
+  K.rn.step(ds, on(fn(g), nothing()), E.X.tm(y, Bk.Term.Efq{}), E.X.res(y), (%e : {Some{El.Term.inst(g, nothing())} == Some{_} : Maybe<Bk.Term>}; {==}), h)
 
 # an X that is right evaluates to its result, which is r
 def to(+ds: List<&2, Bk.Def>, +x: E.X, -r: Bk.Term, h: E.X.ok(ds, x, True{}), e: {E.X.res(x) == r : Bk.Term}) -> E.Ev(ds, E.X.tm(x, Bk.Term.Efq{}), r):
@@ -100,7 +98,7 @@ def is_plain(-ds: List<&2, Bk.Def>, -t: Bk.Term, -r: Bk.Term, h: E.Ev(ds, t, r))
 
 # Float.round.if
 def round_if.tm(k: List<&2, Word(8n)>, tm0: Bk.Term, te: Bk.Term, cx: E.X, zx: E.X, g: Bk.Term) -> Bk.Term:
-  on(on(on(Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, tm0}, te}, E.X.tm(cx, Bk.Term.Efq{})), E.X.tm(zx, Bk.Term.Efq{})), fn(g))
+  on(on(on(Bk.Term.App{Bk.Quan.Q0{}, Te.App.Q0(k, tm0), te}, E.X.tm(cx, Bk.Term.Efq{})), E.X.tm(zx, Bk.Term.Efq{})), fn(g))
 
 def round_if(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, d: G.Good<ds, Pm.Prim.flt{Pm.Flt.round_if{}}, k>, +tm0: Bk.Term, +te: Bk.Term, +cx: E.X, +zx: E.X, +g: Bk.Term, +yx: E.X, +m: Nat, +e: Nat, c: Bool, +z: Word(Fl.Float.width(m, e)), +y: Word(Fl.Float.width(m, e)),
   +xc: E.X.ok(ds, cx, True{}), +xz: E.X.ok(ds, zx, True{}), +i: {El.Term.inst(g, nothing()) == E.X.tm(yx, Bk.Term.Efq{}) : Bk.Term}, +xy: E.X.ok(ds, yx, True{}),
@@ -120,7 +118,7 @@ def round_if(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, d: G.Good<ds, Pm.Pri
 
 # Float.normalize.if
 def normalize_if.tm(k: List<&2, Word(8n)>, tn: Bk.Term, cx: E.X, zx: E.X, g: Bk.Term) -> Bk.Term:
-  on(on(on(Bk.Term.App{Bk.Quan.Q0{}, Bk.Term.Ref{k}, tn}, E.X.tm(cx, Bk.Term.Efq{})), E.X.tm(zx, Bk.Term.Efq{})), fn(g))
+  on(on(on(Te.App.Q0(k, tn), E.X.tm(cx, Bk.Term.Efq{})), E.X.tm(zx, Bk.Term.Efq{})), fn(g))
 
 def normalize_if(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, d: G.Good<ds, Pm.Prim.flt{Pm.Flt.normalize_if{}}, k>, +tn: Bk.Term, +cx: E.X, +zx: E.X, +g: Bk.Term, +yx: E.X, +n: Nat, c: Bool, +z: Fl.Float.Real<n>, +y: Fl.Float.Real<n>,
   +xc: E.X.ok(ds, cx, True{}), +xz: E.X.ok(ds, zx, True{}), +i: {El.Term.inst(g, nothing()) == E.X.tm(yx, Bk.Term.Efq{}) : Bk.Term}, +xy: E.X.ok(ds, yx, True{}),

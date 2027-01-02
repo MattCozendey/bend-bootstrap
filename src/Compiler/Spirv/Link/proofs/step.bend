@@ -21,6 +21,7 @@ import ./rel.bend as Re
 import ./state.bend as St
 import ./frames.bend as Fr
 import ../../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 # One-step L8 execution engine and end-to-end `move`
 # ==================================================
@@ -38,7 +39,7 @@ def WokeCalm(-c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32
 
 def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Reads(m5, 0, 1, 0), r4: Ov.Reads(m5, 3, 4, two)) ->
   Aw.Calm(Md.Ready(m5, t), two):
-  +m6 = Sv.Spirv.with_control(m5, 0, 0)
+  +m6 = Te.with_control.of2(m5)
   +w1 = Lo.wrote(m5, 0, 0, g5, {==})
   +g6 = Lo.big.move(m5, m6, g5, W.size(m5, 0, 0, 0, m6, 0, w1))
   +m7 = Md.Ready(m5, t)
@@ -55,7 +56,7 @@ def calm.ready(+m5: Mm.Buffers, +t: Nat, +two: U32, +g5: Lo.Big(m5), one5: Ov.Re
 # LAW: waking up from a Calm At state gives a Calm Up state in at most 1 step
 def wake.calm(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32,
   +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +most: U32,
-  k: Aw.Calm(m, two), nz: Ov.Yes(U32.is_ne(fp, 0)), h: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
+  k: Aw.Calm(m, two), nz: K.Yes(U32.is_ne(fp, 0)), h: Aw.At(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs)) ->
   WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most):
   (+g, k1) = k
   (+st, k2) = k1
@@ -65,7 +66,10 @@ def wake.calm(+c: Md.Cfg, +m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U3
   (+b, h3) = h2
   (+ts, h4) = h3
   (l, h5) = h4
-  By.bool(up, up2 => @l2: Lv.Live(c, T.Kept{Bool.pick(U32, up2, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, Md.Rest{ts, gs, xs, qs}) -> @h6: Bool.pick(Data, up2, L.Le(1n+U32.to_nat(left), b), Unit) -> WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most), l2 => h6 => (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, ((g, (st, (one, r4))), (l2, h6)))))))))), l2 => h6 => {\{Tuple: +a => i => \{Tuple: +n => j => {\{Tuple: +m5 => \{Tuple: e => \{Tuple: k3 => +l22 => (+t = Sv.Spirv.turn(ts); +g5 = Lo.big.move(m, m5, g, Lo.size(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 0, l22)); +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l22, {==}, one); +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(Ov.Keeps(pc, fp, alt, sp, acc), m, m5, 3, 4, l22, {==}), r4); (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts), ({==}, (Lo.join(Ov.Keeps(pc, fp, alt, sp, acc), Ov.Given(t), m, m5, Md.Ready(m5, t), l22, Ov.ready(m5, t, g5)), (calm.ready(m5, t, two, g5, one5, r4_5), (Aw.kept.move(Md.Step(c, most), Md.Next(m5, Md.Rest{ts, gs, xs, qs}), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e, Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k3)), Na.bits.le(t)))))))))))); \{}}; \{}}; \{}} : @h52: Ac.Served(c, m, pc, fp, alt, sp, acc, Md.Rest{ts, gs, xs, qs}, most, 0, a, n) -> WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most)}(Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, Md.Rest{ts, gs, xs, qs}, most, 0, a, n, g, l2, st, i, j)); \{}}; \{}} : @h32: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)> -> @h42: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)> -> WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most)}(Aw.word(m, 3, g, {==}), Aw.word(m, 4, g, {==})))(l)(h5)
+  +t3: Md.Rest = Md.Rest{ts, gs, xs, qs}
+  +t2 = Ov.Keeps(pc, fp, alt, sp, acc)
+  -t1 = WokeCalm(c, m, pc, fp, alt, sp, two, acc, gs, xs, qs, most)
+  By.bool(up, up2 => @l2: Lv.Live(c, T.Kept{Bool.pick(U32, up2, 1, 0), left, pc, fp, alt, sp, two, acc, m}, b, t3) -> @h6: Bool.pick(Data, up2, L.Le(1n+U32.to_nat(left), b), Unit) -> t1, l2 => h6 => (0n, (m, (Nil{}, (left, (b, (ts, ({==}, ({==}, ((g, (st, (one, r4))), (l2, h6)))))))))), l2 => h6 => {\{Tuple: +a => i => \{Tuple: +n => j => {\{Tuple: +m5 => \{Tuple: e => \{Tuple: k3 => +l22 => (+t = Sv.Spirv.turn(ts); +g5 = Lo.big.move(m, m5, g, Lo.size(t2, m, m5, 0, l22)); +one5 = Ov.low(m, m5, pc, fp, alt, sp, acc, 1, 0, l22, {==}, one); +r4_5 = Equal.trans(Maybe<&2, U32>, Me.Read(m5, 3, 4), Me.Read(m, 3, 4), Some{two}, Lo.other(t2, m, m5, 3, 4, l22, {==}), r4); (1n, (Md.Ready(m5, t), (List.append(&2, Lo.Low, t2, Ov.Given(t)), (U32.from_nat(t), (1n+t, (Sv.Spirv.rest(Nat, ts), ({==}, (Lo.join(t2, Ov.Given(t), m, m5, Md.Ready(m5, t), l22, Ov.ready(m5, t, g5)), (calm.ready(m5, t, two, g5, one5, r4_5), (Aw.kept.move(Md.Step(c, most), Md.Next(m5, t3), Ov.Again(m5, t, pc, fp, alt, sp, two, acc), 1n+t, Ov.Later(ts, gs, xs, qs), e, Ov.next(m5, ts, gs, xs, qs, pc, fp, alt, sp, two, acc, g5, nz, one5, r4_5, k3)), Na.bits.le(t)))))))))))); \{}}; \{}}; \{}} : @h52: Ac.Served(c, m, pc, fp, alt, sp, acc, t3, most, 0, a, n) -> t1}(Ac.over(c, m, left, pc, fp, alt, sp, two, acc, b, t3, most, 0, a, n, g, l2, st, i, j)); \{}}; \{}} : @h32: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 3, x)> -> @h42: Sigma<&2, &2, U32, x => Ov.Reads(m, 0, 4, x)> -> t1}(Aw.word(m, 3, g, {==}), Aw.word(m, 4, g, {==})))(l)(h5)
 
 # Machine state invariant (Inv)
 # -----------------------------
@@ -74,15 +78,15 @@ def Inv(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +
   K.P2(Aw.Calm(m, two),
     K.P2(Fr.Room(m, top),
       K.P2(St.Is(n, s, m),
-        K.P2(St.Words(vs, n, m, 0, Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank)),
+        K.P2(St.Words(vs, n, m, 0, Fr.fp.of2(cs, top, bank)),
           Fr.Calls(cs, n, top, m)))))
 
 # LAW: Lows (plus Calm on m2) preserves Inv
 def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +ws: List<&2, Lo.Low>, +m: Mm.Buffers, +m2: Mm.Buffers, +l: Lo.Lows(ws, m, m2),
-  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
+  +hgs: St.le.regs(s),
   +hvs: Li.Le(List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
+  +hsp: Fr.le.of2(cs),
   calm2: Aw.Calm(m2, two), hi: Inv(n, top, two, s, vs, cs, bank, m)) ->
   Inv(n, top, two, s, vs, cs, bank, m2):
   (_, h1) = hi
@@ -91,12 +95,12 @@ def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
   (hloc, hcalls) = h3
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
-  +hgs_f = N.fits.le(31n, Nat.add(List.length(&2, Nt.Wd, St.State.regs(s)), 8n), 16n,
-    Li.le([List.length(&2, Nt.Wd, St.State.regs(s))], [Li.F{Li.V{0n}, Li.C{8n}}], Li.P{Li.V{0n}, Li.C{8n}}, Li.C{16n}, (hgs, {==})), {==})
+  +hgs_f = N.fits.le(31n, Nat.add(St.length.of2(s), 8n), 16n,
+    Li.le([St.length.of2(s)], [Li.F{Li.V{0n}, Li.C{8n}}], Li.P{Li.V{0n}, Li.C{8n}}, Li.C{16n}, (hgs, {==})), {==})
   +h6f = Li.le([fp], [Li.F{Li.C{64n}, Li.V{0n}}], Li.C{6n}, Li.V{0n}, (Fr.fp.ge64(sp, top, bank), {==}))
-  +hend = Li.le([List.length(&2, Nt.Wd, vs), top, fp, Nat.mul(1n+sp, Nat.double(top)), Nat.mul(16n, Nat.double(top))], [Li.F{Li.V{0n}, Li.V{1n}}, Li.F{Li.P{Li.V{2n}, Li.V{1n}}, Li.P{Li.C{64n}, Li.V{3n}}}, Li.F{Li.V{3n}, Li.V{4n}}], Li.P{Li.V{0n}, Li.V{2n}}, Li.P{Li.C{64n}, Li.V{4n}}, (hvs, (Fr.fp.end(sp, top, bank), (Fr.mul.le.l(1n+sp, 16n, Nat.double(top), hsp), {==}))))
-  +hf = N.fits.le(31n, Nat.add(List.length(&2, Nt.Wd, vs), fp), Fr.Frame.end(top), hend, Fr.room.fits.end(m, top, hr))
-  +hsp16 = Li.le([sp], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{16n}}], Li.V{0n}, Li.C{16n}, (hsp, {==}))
+  +hend = Li.le([List.length(&2, Nt.Wd, vs), top, fp, Te.mul.of3(sp, top), Nat.mul(16n, Nat.double(top))], [Li.F{Li.V{0n}, Li.V{1n}}, Li.f.P5(), Li.F{Li.V{3n}, Li.V{4n}}], Li.P{Li.V{0n}, Li.V{2n}}, Li.P{Li.C{64n}, Li.V{4n}}, (hvs, (Fr.fp.end(sp, top, bank), (Li.mul.of2(sp, top, hsp), {==}))))
+  +hf = Fr.le.end(vs, fp, top, hend, m, hr)
+  +hsp16 = Li.le([sp], [Li.f.V()], Li.V{0n}, Li.C{16n}, (hsp, {==}))
   (calm2,
    (Fr.room.low(ws, m, m2, top, l, hr),
     (St.is.low(ws, n, s, m, m2, l, hgs_f, his),
@@ -106,10 +110,10 @@ def inv.low(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd
 # LAW: writing a new local at d = len(vs) updates Inv with Nt.Wds.snoc(vs, w)
 def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, Nt.Wd>, +cs: List<&2, Fr.Saved>, +bank: Bool,
   +w: Nt.Wd, +rl: U32, +rh: U32, +m: Mm.Buffers, +m2: Mm.Buffers,
-  +hgs: Li.Le(List.length(&2, Nt.Wd, St.State.regs(s)), 8n),
+  +hgs: St.le.regs(s),
   +hvs: Li.Le(1n+List.length(&2, Nt.Wd, vs), top),
-  +hsp: Li.Le(1n+List.length(&2, Fr.Saved, cs), 16n),
-  +p: W.Put(m, 0, St.At(Nat.add(List.length(&2, Nt.Wd, vs), Fr.Fp(List.length(&2, Fr.Saved, cs), top, bank))), rl, rh, m2),
+  +hsp: Fr.le.of2(cs),
+  +p: W.Put(m, 0, St.At(Fr.add.of2(vs, cs, top, bank)), rl, rh, m2),
   rw: Re.Is(n, w, rl, rh), hi: Inv(n, top, two, s, vs, cs, bank, m)) ->
   Inv(n, top, two, s, Nt.Wds.snoc(vs, w), cs, bank, m2):
   (calm, h1) = hi
@@ -118,15 +122,15 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
   (hloc, hcalls) = h3
   +sp = List.length(&2, Fr.Saved, cs)
   +fp = Fr.Fp(sp, top, bank)
-  +k = Nat.add(List.length(&2, Nt.Wd, vs), fp)
+  +k = Te.add.of2(vs, fp)
   +hlt_end = {(%K.add.comm(fp, List.length(&2, Nt.Wd, vs)) : Li.Le(1n+_, Fr.Frame.end(top)); Fr.local.lt.end(sp, top, bank, List.length(&2, Nt.Wd, vs), hsp, hvs)) : Li.Le(1n+k, Fr.Frame.end(top))}
   +hk = Fr.room.fits(m, top, k, hr, hlt_end)
   +hge64 = Li.le([List.length(&2, Nt.Wd, vs), fp], [Li.F{Li.C{64n}, Li.V{1n}}], Li.C{64n}, Li.P{Li.V{0n}, Li.V{1n}}, (Fr.fp.ge64(sp, top, bank), {==}))
   +hge6 = Li.le([k], [Li.F{Li.C{64n}, Li.V{0n}}], Li.C{6n}, Li.V{0n}, (hge64, {==}))
   +hge20 = Li.le([k], [Li.F{Li.C{64n}, Li.V{0n}}], Li.C{20n}, Li.V{0n}, (hge64, {==}))
-  +hgs_k = Li.le([List.length(&2, Nt.Wd, St.State.regs(s)), k], [Li.F{Li.V{0n}, Li.C{8n}}, Li.F{Li.C{64n}, Li.V{1n}}], Li.P{Li.V{0n}, Li.C{8n}}, Li.V{1n}, (hgs, (hge64, {==})))
+  +hgs_k = Li.le([St.length.of2(s), k], [Li.F{Li.V{0n}, Li.C{8n}}, Li.F{Li.C{64n}, Li.V{1n}}], Li.P{Li.V{0n}, Li.C{8n}}, Li.V{1n}, (hgs, (hge64, {==})))
   +hge_base = Li.le([Fr.Base(sp, top), fp, List.length(&2, Nt.Wd, vs)], [Li.F{Li.V{0n}, Li.V{1n}}], Li.V{0n}, Li.P{Li.V{2n}, Li.V{1n}}, (Fr.fp.ge.base(sp, top, bank), {==}))
-  +hsp16 = Li.le([sp], [Li.F{Li.P{Li.C{1n}, Li.V{0n}}, Li.C{16n}}], Li.V{0n}, Li.C{16n}, (hsp, {==}))
+  +hsp16 = Li.le([sp], [Li.f.V()], Li.V{0n}, Li.C{16n}, (hsp, {==}))
   (St.calm.put.ctl(m, k, rl, rh, m2, two, p, hk, hge6, calm),
    (Fr.room.put(m, 0, St.At(k), rl, rh, m2, top, p, hr),
     (St.is.put.ctl(m, k, rl, rh, m2, n, s, p, hk, hge20, hgs_k, his),
@@ -136,16 +140,16 @@ def inv.put.snoc(+n: Re.Nums, +top: Nat, +two: U32, +s: Nt.State, +vs: List<&2, 
 # Universal single-turn step for any value-producing op appending to `vs`
 # -----------------------------------------------------------------------
 
-def steps.succ(k: Nat, +c: Md.Cfg, +most: U32) -> {Md.Steps(1n+k, c, most) == Md.Step(Md.Steps(k, c, most), most) : Md.Cfg}:
+def steps.succ(k: Nat, +c: Md.Cfg, +most: U32) -> {Md.Steps(1n+k, c, most) == Md.Step.Steps(k, c, most) : Md.Cfg}:
   match k:
     case 0n:
       {==}
     case 1n+p:
       steps.succ(p, Md.Step(c, most), most)
 
-def place.comm(+fp: Nat, +d: Nat) -> {S.Place(U32.from_nat(fp), U32.from_nat(d)) == St.At(Nat.add(d, fp)) : U32}:
-  %K.add.comm(fp, d) : {S.Place(U32.from_nat(fp), U32.from_nat(d)) == St.At(_) : U32}
-  Equal.sym(U32, St.At(Nat.add(fp, d)), S.Place(U32.from_nat(fp), U32.from_nat(d)), St.at.place(fp, d))
+def place.comm(+fp: Nat, +d: Nat) -> {S.Place.of2(fp, d) == St.At(Nat.add(d, fp)) : U32}:
+  %K.add.comm(fp, d) : {S.Place.of2(fp, d) == St.At(_) : U32}
+  Equal.sym(U32, St.At(Nat.add(fp, d)), S.Place.of2(fp, d), St.at.place(fp, d))
 
 # L8 Step 4: end-to-end `move` from a local
 # -----------------------------------------

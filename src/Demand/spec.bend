@@ -17,6 +17,7 @@ import ../Solver/Core/search_book.bend as B
 import ../Solver/Core/propose.bend as Pr
 import ./graph.bend as G
 import ./impl.bend as Dm
+import ../Shared/shared.bend as Sd
 
 # On-demand supercompiler server: behavioral contract
 # ===================================================
@@ -29,15 +30,8 @@ import ./impl.bend as Dm
 # Independent path validity predicate
 # -----------------------------------
 
-def Spec.has_u32(xs: List<&2, U32>, +x: U32) -> Bool:
-  match xs:
-    case Nil{}:
-      False{}
-    case Con{y, r}:
-      Bool.or(U32.is_eq(y, x), Spec.has_u32(r, x))
-
 def Spec.has_edge(adj: G.Adj(), u: U32, v: U32) -> Bool:
-  Spec.has_u32(Maybe.default(&2, List<&2, U32>, T.Tab.get(List<&2, U32>, adj, u), Nil{}), v)
+  Sd.U32s.has(Maybe.default(&2, List<&2, U32>, T.Tab.get(List<&2, U32>, adj, u), Nil{}), v)
 
 # every step from u through rest is an edge in adj, ending at goal
 def Walk.Valid(rest: List<&2, U32>, +adj: G.Adj(), +u: U32, +goal: U32) -> Bool:

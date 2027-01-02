@@ -32,30 +32,37 @@ import ../../../Flat/proofs/few_sums.bend as M
 import ./plain.bend as Pla
 import ./few_select.bend as Few
 import ./spec.bend as prs
+import ../../../../Shared/shared.bend as Sd
+import ../../Link/impl.bend as Imp
+import ./few_names.bend as Few2
+import ../../Link/proofs/object.bend as Obj
 
 # Objects
 # -------
 
 # at most f functions and l labels
 def Light(+w: Pl.Weight, +f: Nat, +l: Nat) -> Data:
-  K.P2({Nat.is_le(O.Weight.funs(w), f) == True{} : Bool}, {Nat.is_le(O.Weight.labs(w), l) == True{} : Bool})
+  K.P2(K.Yes(Nat.is_le(O.Weight.funs(w), f)), K.Yes(Nat.is_le(O.Weight.labs(w), l)))
 
 def Of(+bs: C.Bks()) -> Pl.Weight:
   Pla.Obj.weight(Ob.Obj.of(Sl.Blocks.each(bs)))
 
-def obj(+bs: C.Bks(), +xs: N.Keys(), +m: Nat, h: C.Few(bs, xs, m)) -> Light(Of(bs), m, M.Len(xs)):
+def obj(+bs: C.Bks(), +xs: N.Keys(), +m: Nat, h: C.Few(bs, xs, m)) -> Light(Of(bs), m, Sd.Names.len(xs)):
   (i, j) = h
   +fs = Sl.Blocks.each(bs)
-  ((%Equal.sym(Nat, O.Weight.funs(Of(bs)), C.Len(bs), Equal.trans(Nat, O.Weight.funs(Of(bs)), List.length(&2, Nt.Fun, fs), C.Len(bs), O.funs(fs), S.funs.count(bs))) : {Nat.is_le(_, m) == True{} : Bool}; j : {Nat.is_le(O.Weight.funs(Of(bs)), m) == True{} : Bool}), O.labs(fs, xs, Few.funs(bs, xs, i)))
+  ((%Equal.sym(Nat, O.Weight.funs(Of(bs)), C.Len(bs), (%S.funs.count(bs) : {O.Weight.funs(Of(bs)) == _ : Nat}; O.funs(fs))) : K.Yes(Nat.is_le(_, m)); j : K.Yes(Nat.is_le(O.Weight.funs(Of(bs)), m))), (+o = Ob.Obj.of(fs); +t1 = Imp.Obj.labels(o); %Equal.sym(Nat, O.Weight.labs(Pla.Obj.weight(o)), Pla.Table.size(t1), O.labs.table(o)) : K.Yes(Nat.is_le(_, List.length(&2, N.Key(), xs))); K.le.trans(Pla.Table.size(t1), Few2.hits(xs, t1), List.length(&2, N.Key(), xs), (%Equal.sym(Ob.Obj, Ob.Obj.of(fs), Obj.adds(Obj.Funs.put(fs), Ob.Obj.empty()), Obj.funs(fs, Ob.Obj.empty())) : Few2.Fit(Imp.Obj.labels(_), xs); O.adds.fit(Obj.Funs.put(fs), Ob.Obj.empty(), xs, Few.funs(bs, xs, i), K.le.of_zero(Few2.hits(xs, Nm.Trie.empty{})))), Few2.hits.most(xs, t1))))
 
 def sum(a: Pl.Weight, b: Pl.Weight, c: Pl.Weight, +n: Nat, +f1: Nat, +f2: Nat, +f3: Nat, +l1: Nat, +l2: Nat, +l3: Nat, x: Light(a, f1, l1), y: Light(b, f2, l2), z: Light(c, f3, l3),
-  g: {Nat.is_le(Nat.mul(2n, Nat.add(f1, Nat.add(f2, f3))), n) == True{} : Bool}, h: {Nat.is_le(Nat.mul(4n, Nat.add(l1, Nat.add(l2, l3))), n) == True{} : Bool}) -> {Pl.Weight.is_few(Pl.Weight.add(a, Pl.Weight.add(b, c)), n) == True{} : Bool}:
+  g: K.Yes(Nat.is_le(Nat.mul(2n, Nat.add(f1, Nat.add(f2, f3))), n)), h: K.Yes(Nat.is_le(Nat.mul(4n, Nat.add(l1, Nat.add(l2, l3))), n))) -> K.Yes(Pl.Weight.is_few(Pl.Weight.add(a, Pl.Weight.add(b, c)), n)):
   match a b c:
     case Pl.Weight{+p1, _, +q1} Pl.Weight{+p2, _, +q2} Pl.Weight{+p3, _, +q3}:
       (+x1, +x2) = x
       (+y1, +y2) = y
       (+z1, +z2) = z
-      K.and.i(Nat.is_le(Nat.mul(2n, Nat.add(p1, Nat.add(p2, p3))), n), Nat.is_le(Nat.mul(4n, Nat.add(q1, Nat.add(q2, q3))), n), L.le([p1, p2, p3, f1, f2, f3, n], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.C{0n}}}, L.V{6n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.C{0n}}}, L.V{6n}, (x1, (x1, (y1, (y1, (z1, (z1, (g, {==})))))))), L.le([q1, q2, q3, l1, l2, l3, n], [L.F{L.V{0n}, L.V{3n}}, L.F{L.V{0n}, L.V{3n}}, L.F{L.V{0n}, L.V{3n}}, L.F{L.V{0n}, L.V{3n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{1n}, L.V{4n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.V{2n}, L.V{5n}}, L.F{L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.P{L.P{L.V{3n}, L.P{L.V{4n}, L.V{5n}}}, L.C{0n}}}}}, L.V{6n}}], L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.C{0n}}}}}, L.V{6n}, (x2, (x2, (x2, (x2, (y2, (y2, (y2, (y2, (z2, (z2, (z2, (z2, (h, {==})))))))))))))))
+      +t3: L.Hy = L.F{L.V{2n}, L.V{5n}}
+      +t2: L.Hy = L.F{L.V{1n}, L.V{4n}}
+      +t1: L.Hy = L.F{L.V{0n}, L.V{3n}}
+      K.and.i(Nat.is_le(Nat.mul(2n, Nat.add(p1, Nat.add(p2, p3))), n), Nat.is_le(Nat.mul(4n, Nat.add(q1, Nat.add(q2, q3))), n), L.le([p1, p2, p3, f1, f2, f3, n], [t1, t1, t2, t2, t3, t3, L.F{L.P{L.p.V2(), L.P{L.p.V2(), L.C{0n}}}, L.V{6n}}], L.P{L.p.V(), L.P{L.p.V(), L.C{0n}}}, L.V{6n}, (x1, (x1, (y1, (y1, (z1, (z1, (g, {==})))))))), L.le([q1, q2, q3, l1, l2, l3, n], [t1, t1, t1, t1, t2, t2, t2, t2, t3, t3, t3, t3, L.F{L.P{L.p.V2(), L.P{L.p.V2(), L.P{L.p.V2(), L.P{L.p.V2(), L.C{0n}}}}}, L.V{6n}}], L.P{L.p.V(), L.P{L.p.V(), L.P{L.p.V(), L.P{L.p.V(), L.C{0n}}}}}, L.V{6n}, (x2, (x2, (x2, (x2, (y2, (y2, (y2, (y2, (z2, (z2, (z2, (z2, (h, {==})))))))))))))))
 
 # Bodies
 # ------
@@ -80,17 +87,21 @@ def body(+sg: Nm.Trie<Nv.Sig>, +k: N.Key(), +v: Bk.Term, +ds: List<&2, Nv.Pend>)
 # ----
 
 # f: the functions of the code; c: its Cap; m: the Lams and Mats; s: the size of the body
-def fun.funs(+a: Nat, +f: Nat, +c: Nat, +m: Nat, +s: Nat, +n: Nat, +ha: {Nat.is_le(a, 1n+m) == True{} : Bool}, hf: {Nat.is_le(1n+Nat.add(f, f), 2n+c) == True{} : Bool}, hc: {Nat.is_le(Nat.add(c, Nat.add(m, m)), s) == True{} : Bool}, hn: {Nat.is_le(21n+s, n) == True{} : Bool}) -> {Nat.is_le(Nat.mul(2n, Nat.add(1n, Nat.add(a, 4n+f))), n) == True{} : Bool}:
-  L.le([a, f, c, m, s, n], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{3n}}}, L.F{L.V{0n}, L.P{L.C{1n}, L.V{3n}}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.C{2n}, L.V{2n}}}, L.F{L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}, L.F{L.P{L.C{21n}, L.V{4n}}, L.V{5n}}], L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}}, L.C{0n}}}, L.V{5n}, (ha, (ha, (hf, (hc, (hn, {==}))))))
+def fun.funs(+a: Nat, +f: Nat, +c: Nat, +m: Nat, +s: Nat, +n: Nat, +ha: K.Yes(Nat.is_le(a, 1n+m)), hf: K.Yes(Nat.is_le(1n+Nat.add(f, f), 2n+c)), hc: K.Yes(Nat.is_le(Nat.add(c, Nat.add(m, m)), s)), hn: K.Yes(Nat.is_le(21n+s, n))) -> K.Yes(Nat.is_le(Nat.mul(2n, Nat.add(1n, Nat.add(a, 4n+f))), n)):
+  +t1: L.E = L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{4n}, L.V{1n}}}}
+  L.le([a, f, c, m, s, n], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{3n}}}, L.F{L.V{0n}, L.P{L.C{1n}, L.V{3n}}}, L.F{L.P{L.C{1n}, L.P{L.V{1n}, L.V{1n}}}, L.P{L.C{2n}, L.V{2n}}}, L.F{L.P{L.V{2n}, L.P{L.V{3n}, L.V{3n}}}, L.V{4n}}, L.F{L.P{L.C{21n}, L.V{4n}}, L.V{5n}}], L.P{t1, L.P{t1, L.C{0n}}}, L.V{5n}, (ha, (ha, (hf, (hc, (hn, {==}))))))
 
-def fun.labs(+l: Nat, +s: Nat, +n: Nat, h: {Nat.is_le(3n+M.Four(l), Nat.add(s, 0n)) == True{} : Bool}, hn: {Nat.is_le(21n+s, n) == True{} : Bool}) -> {Nat.is_le(Nat.mul(4n, Nat.add(2n, Nat.add(2n, 2n+l))), n) == True{} : Bool}:
-  L.le([l, s, n], [L.F{L.P{L.C{3n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.P{L.C{21n}, L.V{1n}}, L.V{2n}}], L.P{L.P{L.C{2n}, L.P{L.C{2n}, L.P{L.C{2n}, L.V{0n}}}}, L.P{L.P{L.C{2n}, L.P{L.C{2n}, L.P{L.C{2n}, L.V{0n}}}}, L.P{L.P{L.C{2n}, L.P{L.C{2n}, L.P{L.C{2n}, L.V{0n}}}}, L.P{L.P{L.C{2n}, L.P{L.C{2n}, L.P{L.C{2n}, L.V{0n}}}}, L.C{0n}}}}}, L.V{2n}, (h, (hn, {==})))
+def fun.labs(+l: Nat, +s: Nat, +n: Nat, h: K.Yes(Nat.is_le(3n+M.Four(l), Nat.add(s, 0n))), hn: K.Yes(Nat.is_le(21n+s, n))) -> K.Yes(Nat.is_le(Nat.mul(4n, Nat.add(2n, Nat.add(2n, 2n+l))), n)):
+  +t1: L.E = L.P{L.C{2n}, L.P{L.C{2n}, L.P{L.C{2n}, L.V{0n}}}}
+  L.le([l, s, n], [L.F{L.P{L.C{3n}, L.p.P7()}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.P{L.C{21n}, L.V{1n}}, L.V{2n}}], L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.C{0n}}}}}, L.V{2n}, (h, (hn, {==})))
 
-def run.funs(+f: Nat, +c: Nat, +m: Nat, +s: Nat, +n: Nat, hf: {Nat.is_le(1n+Nat.add(f, f), c) == True{} : Bool}, hc: {Nat.is_le(Nat.add(c, Nat.add(m, m)), s) == True{} : Bool}, hn: {Nat.is_le(21n+s, n) == True{} : Bool}) -> {Nat.is_le(Nat.mul(2n, Nat.add(1n+f, Nat.add(0n, 0n))), n) == True{} : Bool}:
-  L.le([f, c, m, s, n], [L.F{L.P{L.C{1n}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}, L.F{L.P{L.V{1n}, L.P{L.V{2n}, L.V{2n}}}, L.V{3n}}, L.F{L.P{L.C{21n}, L.V{3n}}, L.V{4n}}], L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}, L.C{0n}}}, L.V{4n}, (hf, (hc, (hn, {==}))))
+def run.funs(+f: Nat, +c: Nat, +m: Nat, +s: Nat, +n: Nat, hf: K.Yes(Nat.is_le(1n+Nat.add(f, f), c)), hc: K.Yes(Nat.is_le(Nat.add(c, Nat.add(m, m)), s)), hn: K.Yes(Nat.is_le(21n+s, n))) -> K.Yes(Nat.is_le(Nat.mul(2n, Nat.add(1n+f, Nat.add(0n, 0n))), n)):
+  +t1: L.E = L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}
+  L.le([f, c, m, s, n], [L.F{L.p.C7(), L.V{1n}}, L.F{L.P{L.V{1n}, L.P{L.V{2n}, L.V{2n}}}, L.V{3n}}, L.F{L.P{L.C{21n}, L.V{3n}}, L.V{4n}}], L.P{t1, L.P{t1, L.C{0n}}}, L.V{4n}, (hf, (hc, (hn, {==}))))
 
-def run.labs(+l: Nat, +s: Nat, +n: Nat, h: {Nat.is_le(3n+M.Four(l), Nat.add(s, 0n)) == True{} : Bool}, hn: {Nat.is_le(21n+s, n) == True{} : Bool}) -> {Nat.is_le(Nat.mul(4n, Nat.add(2n+l, Nat.add(0n, 0n))), n) == True{} : Bool}:
-  L.le([l, s, n], [L.F{L.P{L.C{3n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.P{L.C{21n}, L.V{1n}}, L.V{2n}}], L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}, L.C{0n}}}}}, L.V{2n}, (h, (hn, {==})))
+def run.labs(+l: Nat, +s: Nat, +n: Nat, h: K.Yes(Nat.is_le(3n+M.Four(l), Nat.add(s, 0n))), hn: K.Yes(Nat.is_le(21n+s, n))) -> K.Yes(Nat.is_le(Nat.mul(4n, Nat.add(2n+l, Nat.add(0n, 0n))), n)):
+  +t1: L.E = L.P{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{0n}, L.C{0n}}}
+  L.le([l, s, n], [L.F{L.P{L.C{3n}, L.p.P7()}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.P{L.C{21n}, L.V{1n}}, L.V{2n}}], L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.C{0n}}}}}, L.V{2n}, (h, (hn, {==})))
 
 # Defs
 # ----
@@ -102,27 +113,28 @@ def Sides(+ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +c:
 def value(+ds: List<&2, Bool>, +k: N.Key(), -d: Bool, -c: Cd.Code) -> C.Few(Fa.Def.value(ds, Cd.Def.fun{k, d, c}), Quans(), List.length(&2, Bool, ds)):
   (D.value.only(ds, k, 0n, ds, Quans(), D.quans(ds, Quans(), ({==}, {==}))), L.eq.le(C.Len(Fa.Vals.blocks(ds, k, 0n, ds)), List.length(&2, Bool, ds), D.value.len(ds, k, 0n, ds)))
 
-def fun(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +ds: List<&2, Bool>, +n: Nat, ha: {Nat.is_le(List.length(&2, Bool, ds), 1n+M.Arms(v)) == True{} : Bool}, +hn: {Nat.is_le(21n+M.Size(v), n) == True{} : Bool}) ->
-  {Pl.Weight.is_few(Sides(ns, nt, ds, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), n) == True{} : Bool}:
+def fun(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +ds: List<&2, Bool>, +n: Nat, ha: K.Yes(Nat.is_le(List.length(&2, Bool, ds), 1n+M.Arms(v))), +hn: K.Yes(Nat.is_le(21n+M.Size(v), n))) ->
+  K.Yes(Pl.Weight.is_few(Sides(ns, nt, ds, Nv.Def.code.of(Nv.Sig.fun{g}, sg, k, v)), n)):
   +d = Nv.Term.is_dead_fun(v)
   +c = Body(sg, k, v, [Nv.Pend.arg{False{}}])
   +w = {Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.loc{0n}, Cd.Atom.loc{0n}], c} : Cd.Code}
+  +t1: Cd.Def = Cd.Def.fun{k, d, w}
   +f = F.Code.funs(c)
   +a = List.length(&2, Bool, ds)
-  +l = M.Len(M.Term.names(v, Nil{}))
+  +l = Sd.Names.len(M.Term.names(v, Nil{}))
   +b = body(sg, k, v, [Nv.Pend.arg{False{}}])
-  sum(Of(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, w})), Of(Fa.Def.value(ds, Cd.Def.fun{k, d, w})), Of(Fa.Def.tree(nt, Cd.Def.fun{k, d, w})), n, 1n, a, 4n+f, 2n, 2n, 2n+l,
-    obj(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, w}), Quans(), 1n, D.call(ns, ds, k, d, w, Quans(), D.quans(ds, Quans(), ({==}, {==})))), obj(Fa.Def.value(ds, Cd.Def.fun{k, d, w}), Quans(), a, value(ds, k, d, w)),
-    obj(Fa.Def.tree(nt, Cd.Def.fun{k, d, w}), Names(v), 4n+f, D.tree(nt, k, d, w, Names(v), names.quans(v), K.p2.fst(F.Code.only(c, Names(v)), {Nat.is_le(1n+Nat.add(f, f), 2n+T.Cap(v)) == True{} : Bool}, b))),
+  sum(Of(Fa.Def.call(ns, ds, t1)), Of(Fa.Def.value(ds, t1)), Of(Fa.Def.tree(nt, t1)), n, 1n, a, 4n+f, 2n, 2n, 2n+l,
+    obj(Fa.Def.call(ns, ds, t1), Quans(), 1n, D.call(ns, ds, k, d, w, Quans(), D.quans(ds, Quans(), ({==}, {==})))), obj(Fa.Def.value(ds, t1), Quans(), a, value(ds, k, d, w)),
+    obj(Fa.Def.tree(nt, t1), Names(v), 4n+f, D.tree(nt, k, d, w, Names(v), names.quans(v), K.p2.fst(F.Code.only(c, Names(v)), K.Yes(Nat.is_le(1n+Nat.add(f, f), 2n+T.Cap(v))), b))),
     fun.funs(a, f, T.Cap(v), M.Arms(v), M.Size(v), n, ha, R.good.le(c, Names(v), 2n+T.Cap(v), b), M.cap(v), hn), fun.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
 
 def run.only(+sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term) -> C.Few(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], Body(sg, k, v, Nil{})}}), Names(v), 1n+F.Code.funs(Body(sg, k, v, Nil{}))):
   +c = Body(sg, k, v, Nil{})
   +f = F.Code.funs(c)
-  D.run(ns, k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], c}, Names(v), K.p2.fst(F.Code.only(c, Names(v)), {Nat.is_le(1n+Nat.add(f, f), T.Cap(v)) == True{} : Bool}, body(sg, k, v, Nil{})))
+  D.run(ns, k, Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], c}, Names(v), K.p2.fst(F.Code.only(c, Names(v)), K.Yes(Nat.is_le(1n+Nat.add(f, f), T.Cap(v))), body(sg, k, v, Nil{})))
 
-def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: {Nat.is_le(21n+M.Size(v), n) == True{} : Bool}) ->
-  {Pl.Weight.is_few(Sides(ns, nt, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v)), n) == True{} : Bool}:
+def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term, +n: Nat, +hn: K.Yes(Nat.is_le(21n+M.Size(v), n))) ->
+  K.Yes(Pl.Weight.is_few(Sides(ns, nt, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v)), n)):
   match takes a:
     case True{} Some{1n+(+m)}:
       fun(Nat.min(1n+m, Nv.Sig.limit()), sg, ns, nt, k, v, Fc.Def.args(takes, v), n, M.args(takes, v), hn)
@@ -133,19 +145,20 @@ def any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.In
     case False{} _:
       +c = Body(sg, k, v, Nil{})
       +w = {Cd.Code.cut{[Cd.Atom.nil{}, Cd.Atom.nil{}, Cd.Atom.nil{}], c} : Cd.Code}
+      +t1 = Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w})
       +f = F.Code.funs(c)
-      +l = M.Len(M.Term.names(v, Nil{}))
+      +l = Sd.Names.len(M.Term.names(v, Nil{}))
       +b = body(sg, k, v, Nil{})
-      sum(Of(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w})), Of(Nil{}), Of(Nil{}), n, 1n+f, 0n, 0n, 2n+l, 0n, 0n, obj(Fa.Def.call(ns, Nil{}, Cd.Def.run{k, w}), Names(v), 1n+f, run.only(sg, ns, k, v)), ({==}, {==}), ({==}, {==}), run.funs(f, T.Cap(v), M.Arms(v), M.Size(v), n, R.good.le(c, Names(v), T.Cap(v), b), M.cap(v), hn), run.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
+      sum(Of(t1), Of(Nil{}), Of(Nil{}), n, 1n+f, 0n, 0n, 2n+l, 0n, 0n, obj(t1, Names(v), 1n+f, run.only(sg, ns, k, v)), ({==}, {==}), ({==}, {==}), run.funs(f, T.Cap(v), M.Arms(v), M.Size(v), n, R.good.le(c, Names(v), T.Cap(v), b), M.cap(v), hn), run.labs(l, M.Size(v), n, M.room(v, Nil{}), hn))
 
 def W(+fs: List<&2, Nt.Fun>) -> Pl.Weight:
   Pla.Obj.weight(Ob.Obj.of(fs))
 
-def funs.few(+a: C.Bks(), +b: C.Bks(), +c: C.Bks(), +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), Of(c))), n) == True{} : Bool}) ->
-  {Pl.Weight.is_few(Pl.Weight.add(W(Sl.Home.funs(a)), Pl.Weight.add(W(Sl.Home.funs(b)), W(Sl.Home.funs(c)))), n) == True{} : Bool}:
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : {Pl.Weight.is_few(Pl.Weight.add(W(_), Pl.Weight.add(W(Sl.Home.funs(b)), W(Sl.Home.funs(c)))), n) == True{} : Bool}
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(W(_), W(Sl.Home.funs(c)))), n) == True{} : Bool}
-  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : {Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), W(_))), n) == True{} : Bool}
+def funs.few(+a: C.Bks(), +b: C.Bks(), +c: C.Bks(), +n: Nat, +ea: Pe.Same(a), +eb: Pe.Same(b), +ec: Pe.Same(c), h: K.Yes(Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), Of(c))), n))) ->
+  K.Yes(Pl.Weight.is_few(Pl.Weight.add(W(Sl.Home.funs(a)), Pl.Weight.add(W(Sl.Home.funs(b)), W(Sl.Home.funs(c)))), n)):
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(a), Sl.Blocks.each(a), ea) : K.Yes(Pl.Weight.is_few(Pl.Weight.add(W(_), Pl.Weight.add(W(Sl.Home.funs(b)), W(Sl.Home.funs(c)))), n))
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(b), Sl.Blocks.each(b), eb) : K.Yes(Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(W(_), W(Sl.Home.funs(c)))), n))
+  %Equal.sym(List<&2, Nt.Fun>, Sl.Home.funs(c), Sl.Blocks.each(c), ec) : K.Yes(Pl.Weight.is_few(Pl.Weight.add(Of(a), Pl.Weight.add(Of(b), W(_))), n))
   h
 
 def prs.few(sg, ns, d):

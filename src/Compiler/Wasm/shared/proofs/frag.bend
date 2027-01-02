@@ -30,11 +30,17 @@ import ./blind.bend as Bl
 import ./floats.bend as Fs
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/numop.bend as Q
+import ../../../../Shared/proofs/lin.bend as L
+import ../../Link/proofs/terms.bend as Te
 
 # Values
 # ------
 
 # a word of 64 bits; a number of 32 bits; a test
+def op.of2(o: Sx.Wasm.Binop, a: Bool, b: Bool) -> Maybe<&2, U32>:
+  Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b))
+
 type El is Data:
   El.w{hi: U32, lo: U32}
   El.u{x: U32}
@@ -78,21 +84,19 @@ def Shr.hi(+k: Nat, +h: U32, +l: U32) -> U32:
 def Shr.lo(+k: Nat, +h: U32, +l: U32) -> U32:
   Bool.pick(U32, Nat.is_lt(k, 32n), H.lo(Sd.Word.shr_by(64n, k, H.W64(h, l))), U32.shrn(h, Nat.sub(k, 32n)))
 
-def rest.of(+k: Nat, h: {Nat.is_lt(k, 32n) == False{} : Bool}) -> {Nat.add(32n, Nat.sub(k, 32n)) == k : Nat}:
+def rest.of(+k: Nat, h: K.No(Nat.is_lt(k, 32n))) -> {Nat.add(32n, Nat.sub(k, 32n)) == k : Nat}:
   K.le.sub(32n, k, K.lt.not(k, 32n, h))
 
 def shl(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shl_by(64n, k, H.W64(h, l)) == H.W64(Shl.hi(k, h, l), Shl.lo(k, l)) : Word(64n)}:
-  By.bool.of(Nat.is_lt(k, 32n), c => {Sd.Word.shl_by(64n, k, H.W64(h, l)) == H.W64(Bool.pick(U32, c, H.hi(Sd.Word.shl_by(64n, k, H.W64(h, l))), U32.shln(l, Nat.sub(k, 32n))), Bool.pick(U32, c, U32.shln(l, k), 0)) : Word(64n)}, +e => (+w = Sd.Word.shl_by(64n, k, H.W64(h, l)); %H.lo.of(h, l) : {w == H.W64(H.hi(w), U32.shln(_, k)) : Word(64n)}; %Am.shl.low(k, H.W64(h, l)) : {w == H.W64(H.hi(w), _) : Word(64n)}; Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))), +e => (+j = Nat.sub(k, 32n); %rest.of(k, e) : {Sd.Word.shl_by(64n, _, H.W64(h, l)) == H.W64(U32.shln(l, j), 0) : Word(64n)}; Sh.shl(j, h, l)))
+  +t1 = Sd.Word.shl_by(64n, k, H.W64(h, l))
+  By.bool.of(Nat.is_lt(k, 32n), c => {t1 == H.W64(Bool.pick(U32, c, H.hi(t1), U32.shln(l, Nat.sub(k, 32n))), Bool.pick(U32, c, U32.shln(l, k), 0)) : Word(64n)}, +e => (+w = t1; %H.lo.of(h, l) : {w == H.W64(H.hi(w), U32.shln(_, k)) : Word(64n)}; %Am.shl.low(k, H.W64(h, l)) : {w == H.W64(H.hi(w), _) : Word(64n)}; Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))), e => (+j = Nat.sub(k, 32n); %rest.of(k, e) : {Sd.Word.shl_by(64n, _, H.W64(h, l)) == H.W64(U32.shln(l, j), 0) : Word(64n)}; Sh.shl(j, h, l)))
 
 def shr(+k: Nat, +h: U32, +l: U32) -> {Sd.Word.shr_by(64n, k, H.W64(h, l)) == H.W64(Shr.hi(k, h, l), Shr.lo(k, h, l)) : Word(64n)}:
-  By.bool.of(Nat.is_lt(k, 32n), c => {Sd.Word.shr_by(64n, k, H.W64(h, l)) == H.W64(Bool.pick(U32, c, H.hi(Sd.Word.shr_by(64n, k, H.W64(h, l))), 0), Bool.pick(U32, c, H.lo(Sd.Word.shr_by(64n, k, H.W64(h, l))), U32.shrn(h, Nat.sub(k, 32n)))) : Word(64n)}, +e => (+w = Sd.Word.shr_by(64n, k, H.W64(h, l)); Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))), +e => (+j = Nat.sub(k, 32n); %rest.of(k, e) : {Sd.Word.shr_by(64n, _, H.W64(h, l)) == H.W64(0, U32.shrn(h, j)) : Word(64n)}; Sh.shr(j, h, l)))
-
-def shl.lo(+k: Nat, +l: U32) -> {Shl.lo(k, l) == U32.shln(l, k) : U32}:
-  By.bool.of(Nat.is_lt(k, 32n), c => {Bool.pick(U32, c, U32.shln(l, k), 0) == U32.shln(l, k) : U32}, +e => {==}, +e => (%rest.of(k, e) : {0 == U32.shln(l, _) : U32}; Equal.sym(U32, U32.shln(l, Nat.add(32n, Nat.sub(k, 32n))), 0, Am.shln.big(l, Nat.sub(k, 32n)))))
+  +t1 = Sd.Word.shr_by(64n, k, H.W64(h, l))
+  By.bool.of(Nat.is_lt(k, 32n), c => {t1 == H.W64(Bool.pick(U32, c, H.hi(t1), 0), Bool.pick(U32, c, H.lo(t1), U32.shrn(h, Nat.sub(k, 32n)))) : Word(64n)}, +e => (+w = t1; Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w))), e => (+j = Nat.sub(k, 32n); %rest.of(k, e) : {Sd.Word.shr_by(64n, _, H.W64(h, l)) == H.W64(0, U32.shrn(h, j)) : Word(64n)}; Sh.shr(j, h, l)))
 
 def shr.lo(+k: Nat, +l: U32) -> K.P2({Shr.hi(k, 0, l) == 0 : U32}, {Shr.lo(k, 0, l) == U32.shrn(l, k) : U32}):
-  H.inj(Shr.hi(k, 0, l), Shr.lo(k, 0, l), 0, U32.shrn(l, k), Equal.trans(Word(64n), H.W64(Shr.hi(k, 0, l), Shr.lo(k, 0, l)), Sd.Word.shr_by(64n, k, H.W64(0, l)), H.W64(0, U32.shrn(l, k)),
-    Equal.sym(Word(64n), Sd.Word.shr_by(64n, k, H.W64(0, l)), H.W64(Shr.hi(k, 0, l), Shr.lo(k, 0, l)), shr(k, 0, l)), Sh.shr.lo(k, l)))
+  H.inj(Shr.hi(k, 0, l), Shr.lo(k, 0, l), 0, U32.shrn(l, k), (%shr(k, 0, l) : {_ == H.W64(0, U32.shrn(l, k)) : Word(64n)}; Sh.shr.lo(k, l)))
 
 # Operations
 # ----------
@@ -102,12 +106,14 @@ def shr.lo(+k: Nat, +l: U32) -> K.P2({Shr.hi(k, 0, l) == 0 : U32}, {Shr.lo(k, 0,
 def Amount(h: U32, l: U32) -> Nat:
   N.to(6n, Am.Six(64n, H.W64(h, l)))
 
-def amount.is(+h: U32, +l: U32) -> {Amount(h, l) == In.Int.mod_width(64n, H.W64(h, l)) : Nat}:
-  Equal.sym(Nat, In.Int.mod_width(64n, H.W64(h, l)), Amount(h, l), Am.six.go(64n, H.W64(h, l)))
-
 # by a number k < 64 in the low half
-def amount(+h: U32, +k: Nat, +g: {Nat.is_lt(k, 64n) == True{} : Bool}, +f: {N.fits(32n, k) == True{} : Bool}) -> {Amount(h, U32.from_nat(k)) == k : Nat}:
-  Equal.trans(Nat, Amount(h, U32.from_nat(k)), In.Int.mod_width(64n, H.W64(h, U32.from_nat(k))), k, amount.is(h, U32.from_nat(k)), Am.amount(h, k, g, f))
+def amount(+h: U32, +k: Nat, +g: K.Yes(Nat.is_lt(k, 64n)), +f: K.Yes(N.fits(32n, k))) -> {Amount(h, U32.from_nat(k)) == k : Nat}:
+  +t4 = N.fits.eq(64n, k, N.fits.more(32n, 32n, k, f))
+  +t3 = N.from(64n, k)
+  +t2 = H.W64(h, U32.from_nat(k))
+  +t1 = H.W64(0, U32.from_nat(k))
+  %Am.six.go(64n, Sd.Word.cat(32n, 32n, H.bits(U32.from_nat(k)), H.bits(h))) : {_ == k : Nat}
+  Equal.trans(Nat, In.Int.mod_width(64n, t2), In.Int.mod_width(64n, t1), k, (%Equal.sym(Nat, In.Int.mod_width(64n, t2), N.to(6n, Am.Six(64n, t2)), Am.six.go(64n, t2)) : {_ == In.Int.mod_width(64n, t1) : Nat}; %Equal.sym(Nat, In.Int.mod_width(64n, t1), N.to(6n, Am.Six(64n, t1)), Am.six.go(64n, t1)) : {N.to(6n, Am.Six(64n, t2)) == _ : Nat}; (%Am.six.low(h, U32.from_nat(k)) : {N.to(6n, Am.Six(64n, t2)) == N.to(6n, _) : Nat}; {==})), (%Equal.sym(Word(64n), t1, t3, Q.wide(k, f)) : {In.Int.mod_width(64n, _) == k : Nat}; (%t4 : {In.Int.mod_width(64n, t3) == _ : Nat}; Q.amount.go(64n, t3, 64n, (%Equal.sym(Nat, N.to(64n, t3), k, t4) : K.Yes(Nat.is_lt(_, 64n)); g : K.Yes(Nat.is_lt(N.to(64n, t3), 64n))))) : {In.Int.mod_width(64n, t1) == k : Nat}))
 
 # a division by 0 traps
 def Div.exec(zero: Bool, x: El) -> Maybe<&2, El>:
@@ -146,7 +152,7 @@ def Bin.exec(o: Sx.Wasm.Binop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Maybe<
 def Rel.exec(o: Sx.Wasm.Relop, +h1: U32, +l1: U32, +h2: U32, +l2: U32) -> Bool:
   match o:
     case Sx.Wasm.Relop.eq{}:
-      Bool.and(U32.is_eq(h1, h2), U32.is_eq(l1, l2))
+      Te.and.of2(h1, h2, l1, l2)
     case Sx.Wasm.Relop.lt{False{}}:
       U321.Lt(h1, l1, h2, l2)
     case Sx.Wasm.Relop.ge{False{}}:
@@ -242,7 +248,8 @@ def El.word(x: El) -> Word(64n):
       Word.zero(64n)
 
 def some.eq(-a: Word(64n), -b: Word(64n), h: {a == b : Word(64n)}) -> {Some{a} == Some{b} : Maybe<&2, Word(64n)>}:
-  Equal.cong(Word(64n), Maybe<&2, Word(64n)>, w => Some{w}, a, b, h)
+  %h : {Some{a} == Some{_} : Maybe<&2, Word(64n)>}
+  {==}
 
 def bin32.of(o: Sx.Wasm.Binop, +x: U32, +y: U32, +z: El, h: {Bin32.exec(o, x, y) == Some{z} : Maybe<&2, El>}) ->
   Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, x, y) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>:
@@ -266,7 +273,7 @@ def bin32.of(o: Sx.Wasm.Binop, +x: U32, +y: U32, +z: El, h: {Bin32.exec(o, x, y)
       K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, x, y) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.and{}:
       %K.some.inj(El, Bool.pick(El, U32.is_eq(y, 1), El.t{U321.Bit(x)}, El.u{U32.and(x, y)}), z, h) : Sigma<&2, &2, U32, u => K.P2({Some{U32.and(x, y)} == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(_) : Sx.Wasm.Value})>
-      (U32.and(x, y), ({==}, By.bool.of(U32.is_eq(y, 1), c => {S.I(U32.and(x, y)) == El.val(Bool.pick(El, c, El.t{U321.Bit(x)}, El.u{U32.and(x, y)})) : Sx.Wasm.Value}, h2 => (%Equal.sym(U32, y, 1, U321.u32.eq(y, 1, h2)) : {S.I(U32.and(x, _)) == S.T(U321.Bit(x)) : Sx.Wasm.Value}; Equal.cong(U32, Sx.Wasm.Value, u2 => S.I(u2), U32.and(x, 1), Bool.to_u32(U321.Bit(x)), U321.and.one(x))), h2 => {==})))
+      (U32.and(x, y), ({==}, By.bool.of(U32.is_eq(y, 1), c => {S.I(U32.and(x, y)) == El.val(Bool.pick(El, c, El.t{U321.Bit(x)}, El.u{U32.and(x, y)})) : Sx.Wasm.Value}, h2 => (%Equal.sym(U32, y, 1, Q.eq.of(y, 1, h2)) : {S.I(U32.and(x, _)) == S.T(U321.Bit(x)) : Sx.Wasm.Value}; (%U321.and.one(x) : {S.I(U32.and(x, 1)) == S.I(_) : Sx.Wasm.Value}; {==})), h2 => {==})))
     case Sx.Wasm.Binop.or{}:
       %K.some.inj(El, El.u{U32.or(x, y)}, z, h) : Sigma<&2, &2, U32, u => K.P2({Some{U32.or(x, y)} == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(_) : Sx.Wasm.Value})>
       (U32.or(x, y), ({==}, {==}))
@@ -294,52 +301,56 @@ def bin32.of(o: Sx.Wasm.Binop, +x: U32, +y: U32, +z: El, h: {Bin32.exec(o, x, y)
       K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, x, y) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
 
 def tests.of(o: Sx.Wasm.Binop, +a: Bool, +b: Bool, +z: El, h: {Tests.exec(o, a, b) == Some{z} : Maybe<&2, El>}) ->
-  Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>:
+  Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>:
   match o:
     case Sx.Wasm.Binop.add{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.sub{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.mul{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.div{True{}}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.div{False{}}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.rem{True{}}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.rem{False{}}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.and{}:
       %K.some.inj(El, El.t{Bool.and(a, b)}, z, h) : Sigma<&2, &2, U32, u => K.P2({Some{U32.and(Bool.to_u32(a), Bool.to_u32(b))} == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(_) : Sx.Wasm.Value})>
-      (U32.and(Bool.to_u32(a), Bool.to_u32(b)), ({==}, Equal.cong(U32, Sx.Wasm.Value, u => S.I(u), U32.and(Bool.to_u32(a), Bool.to_u32(b)), Bool.to_u32(Bool.and(a, b)), S.both(a, b))))
+      (U32.and(Bool.to_u32(a), Bool.to_u32(b)), ({==}, (%S.both(a, b) : {S.I(U32.and(Bool.to_u32(a), Bool.to_u32(b))) == S.I(_) : Sx.Wasm.Value}; {==})))
     case Sx.Wasm.Binop.or{}:
       %K.some.inj(El, El.t{Bool.or(a, b)}, z, h) : Sigma<&2, &2, U32, u => K.P2({Some{U32.or(Bool.to_u32(a), Bool.to_u32(b))} == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(_) : Sx.Wasm.Value})>
-      (U32.or(Bool.to_u32(a), Bool.to_u32(b)), ({==}, Equal.cong(U32, Sx.Wasm.Value, u => S.I(u), U32.or(Bool.to_u32(a), Bool.to_u32(b)), Bool.to_u32(Bool.or(a, b)), S.either(a, b))))
+      (U32.or(Bool.to_u32(a), Bool.to_u32(b)), ({==}, (%S.either(a, b) : {S.I(U32.or(Bool.to_u32(a), Bool.to_u32(b))) == S.I(_) : Sx.Wasm.Value}; {==})))
     case Sx.Wasm.Binop.xor{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.shl{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.shr{True{}}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.shr{False{}}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.rotl{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.rotr{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.fdiv{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.min{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.max{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
     case Sx.Wasm.Binop.copysign{}:
-      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(o, Bool.to_u32(a), Bool.to_u32(b)) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
+      K.none.some(El, Sigma<&2, &2, U32, u => K.P2({op.of2(o, a, b) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>, z, h)
 
 # one operation: the model gets from the stack st to st2
 def Step(-fx: Ex.Wasm.Fixed, +e: S.Env, o: C.Op, +k: V.Code(), st: Els(), +base: Values(), +ls: Values(), +s: Ex.Wasm.Store, st2: Els()) -> Data:
   {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(o), k}, Vals(st, base), ls, s)) == S.At(e, k, Vals(st2, base), ls, s) : R.Cfg}
+
+def some.Els(-fx: Ex.Wasm.Fixed, -e: S.Env, -o: C.Op, -k: V.Code(), -st: Els(), -base: Values(), -ls: Values(), -s: Ex.Wasm.Store, -st2: Els(), h: {None{} == Some{st2} : Maybe<&2, Els()>}) ->  Step(fx, e, o, k, st, base, ls, s, st2):
+  K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+
 
 def bin32.got(-p: Sx.Wasm.Binop, -x: U32, -y: U32, -z: El, q: Sigma<&2, &2, U32, u => K.P2({Ex.Wasm.op(p, x, y) == Some{u} : Maybe<&2, U32>}, {S.I(u) == El.val(z) : Sx.Wasm.Value})>,
   -fx: Ex.Wasm.Fixed, +e: S.Env, -k: V.Code(), -st: Values(), -ls: Values(), +s: Ex.Wasm.Store) ->
@@ -395,119 +406,131 @@ def op.run(o: C.Op, st: Els(), -fx: Ex.Wasm.Fixed, +e: S.Env, -k: V.Code(), -bas
       %K.some.inj(Els(), Con{El.w{Bool.pick(U32, H.sign(x), 4294967295, 0), x}, r}, st2, h) : Step(fx, e, o, k, Con{El.u{x}, r}, base, ls, s, _)
       S.extend_s(fx, e, x, k, Vals(r, base), ls, s)
     case C.Op.bin{+p} Con{El.w{+h2, +l2}, Con{El.w{+h1, +l1}, +r}}:
-      By.maybe.of(El, Bin.exec(p, h1, l1, h2, l2), m => @h3: {Pushed(m, r) == Some{st2} : Maybe<&2, Els()>} -> Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, st2), +q => h3 => K.none.some(Els(), Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, st2), st2, h3), +x4 => +q => h3 => (%K.some.inj(Els(), Con{x4, r}, st2, h3) : Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, _); {\{Tuple: q1 => q22 => (%q22 : {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(C.Op.bin{p}), k}, Con{S.V(H.W64(h2, l2)), Con{S.V(H.W64(h1, l1)), Vals(r, base)}}, ls, s)) == S.At(e, k, Con{_, Vals(r, base)}, ls, s) : R.Cfg}; S.bin(fx, e, p, H.W64(h1, l1), H.W64(h2, l2), El.word(x4), k, Vals(r, base), ls, s, q1)); \{}} : @q4: K.P2({Ex.Wasm.ibinop(64n, p, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}) -> Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, Con{x4, r})}({\{Sx.Wasm.Binop.add: h6 => (%K.some.inj(El, El.w{H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2)}, x4, h6) : K.P2({Some{Word.add(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.add(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2)), H.add(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.sub: h6 => (%K.some.inj(El, El.w{H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2)}, x4, h6) : K.P2({Some{Word.sub(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.sub(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2)), H.sub(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.mul: h6 => (%K.some.inj(El, El.w{H.hi(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))), H.lo(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))}, x4, h6) : K.P2({Some{Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(H.hi(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))), H.lo(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))), Equal.sym(Word(64n), H.W64(H.hi(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))), H.lo(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))), Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)), H.eta(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))))), {==})); \{Sx.Wasm.Binop.div: \{True: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{False: h6 => By.bool(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), z3 => @e3: {Sd.Word.is_zero(64n, H.W64(h2, l2)) == z3 : Bool} -> @h32: {Div.exec(z3, El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))}) == Some{x4} : Maybe<&2, El>} -> K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), e3 => h32 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h32), e3 => h32 => (+w = H.Quot(h1, l1, h2, l2); %K.some.inj(El, El.w{H.hi(w), H.lo(w)}, x4, h32) : K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); ((%Equal.sym(Bool, Sd.Word.is_zero(64n, H.W64(h2, l2)), False{}, e3) : {In.Int.div_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{H.W64(H.hi(w), H.lo(w))} : Maybe<&2, Word(64n)>}; some.eq(w, H.W64(H.hi(w), H.lo(w)), Equal.sym(Word(64n), H.W64(H.hi(w), H.lo(w)), w, H.eta(w)))), {==})))(H.is_zero(h2, l2))(h6); \{}}}; \{Sx.Wasm.Binop.rem: \{True: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{False: h6 => By.bool(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), z22 => @e2: {Sd.Word.is_zero(64n, H.W64(h2, l2)) == z22 : Bool} -> @h42: {Div.exec(z22, El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))}) == Some{x4} : Maybe<&2, El>} -> K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), e2 => h42 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h42), e2 => h42 => (+w2 = H.Rest(h1, l1, h2, l2); %K.some.inj(El, El.w{H.hi(w2), H.lo(w2)}, x4, h42) : K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); ((%Equal.sym(Bool, Sd.Word.is_zero(64n, H.W64(h2, l2)), False{}, e2) : {In.Int.rem_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{H.W64(H.hi(w2), H.lo(w2))} : Maybe<&2, Word(64n)>}; some.eq(w2, H.W64(H.hi(w2), H.lo(w2)), Equal.sym(Word(64n), H.W64(H.hi(w2), H.lo(w2)), w2, H.eta(w2)))), {==})))(H.is_zero(h2, l2))(h6); \{}}}; \{Sx.Wasm.Binop.and: h6 => (%K.some.inj(El, El.w{U32.and(h1, h2), U32.and(l1, l2)}, x4, h6) : K.P2({Some{Word.and(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.and(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.and(h1, h2), U32.and(l1, l2)), H.and(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.or: h6 => (%K.some.inj(El, El.w{U32.or(h1, h2), U32.or(l1, l2)}, x4, h6) : K.P2({Some{Word.or(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.or(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.or(h1, h2), U32.or(l1, l2)), H.or(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.xor: h6 => (%K.some.inj(El, El.w{U32.xor(h1, h2), U32.xor(l1, l2)}, x4, h6) : K.P2({Some{Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.xor(h1, h2), U32.xor(l1, l2)), H.xor(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.shl: h6 => (%amount.is(h2, l2) : K.P2({Some{Sd.Word.shl_by(64n, _, H.W64(h1, l1))} == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}); %K.some.inj(El, El.w{Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1)}, x4, h6) : K.P2({Some{Sd.Word.shl_by(64n, Amount(h2, l2), H.W64(h1, l1))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Sd.Word.shl_by(64n, Amount(h2, l2), H.W64(h1, l1)), H.W64(Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1)), shl(Amount(h2, l2), h1, l1)), {==})); \{Sx.Wasm.Binop.shr: \{True: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.shr{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{False: h6 => (%amount.is(h2, l2) : K.P2({Some{Sd.Word.shr_by(64n, _, H.W64(h1, l1))} == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}); %K.some.inj(El, El.w{Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1)}, x4, h6) : K.P2({Some{Sd.Word.shr_by(64n, Amount(h2, l2), H.W64(h1, l1))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Sd.Word.shr_by(64n, Amount(h2, l2), H.W64(h1, l1)), H.W64(Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1)), shr(Amount(h2, l2), h1, l1)), {==})); \{}}}; \{Sx.Wasm.Binop.rotl: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rotl{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.rotr: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rotr{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.fdiv: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.fdiv{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.min: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.min{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.max: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.max{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.copysign: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.copysign{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{}}}}}}}}}}}}}}}}} : @o2: Sx.Wasm.Binop -> @h6: {Bin.exec(o2, h1, l1, h2, l2) == Some{x4} : Maybe<&2, El>} -> K.P2({Ex.Wasm.ibinop(64n, o2, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {S.V(El.word(x4)) == El.val(x4) : Sx.Wasm.Value})}(p, q))))(h)
+      -t14 = H.lo(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))
+      -t13 = H.hi(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)))
+      -t12 = Sd.Word.shr_by(64n, Amount(h2, l2), H.W64(h1, l1))
+      -t11 = Sd.Word.shl_by(64n, Amount(h2, l2), H.W64(h1, l1))
+      -t9 = Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{False{}}, H.W64(h1, l1), H.W64(h2, l2))
+      -t8 = Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{False{}}, H.W64(h1, l1), H.W64(h2, l2))
+      -t7 = Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, st2)
+      -t6 = Sd.Word.is_zero(64n, H.W64(h2, l2))
+      -t5 = H.W64(t13, t14)
+      +t2 = Sd.Word.cat(32n, 32n, H.bits(l2), H.bits(h2))
+      By.maybe.of(El, Bin.exec(p, h1, l1, h2, l2), m => @h3: {Pushed(m, r) == Some{st2} : Maybe<&2, Els()>} -> t7, +q => h3 => K.none.some(Els(), t7, st2, h3), +x4 => q => h3 => (-t1 = S.V(El.word(x4)); -t4 = K.P2({t8 == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}); -t3 = K.P2({t9 == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}); (%K.some.inj(Els(), Con{x4, r}, st2, h3) : Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, _); {\{Tuple: q1 => q22 => (%q22 : {R.Cfg.step(fx, S.At(e, Con{C.Op.instr(C.Op.bin{p}), k}, Con{S.V(H.W64(h2, l2)), Con{S.V(H.W64(h1, l1)), Vals(r, base)}}, ls, s)) == S.At(e, k, Con{_, Vals(r, base)}, ls, s) : R.Cfg}; S.bin(fx, e, p, H.W64(h1, l1), H.W64(h2, l2), El.word(x4), k, Vals(r, base), ls, s, q1)); \{}} : @q4: K.P2({Ex.Wasm.ibinop(64n, p, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}) -> Step(fx, e, C.Op.bin{p}, k, Con{El.w{h2, l2}, Con{El.w{h1, l1}, r}}, base, ls, s, Con{x4, r})}({\{Sx.Wasm.Binop.add: h6 => (%K.some.inj(El, El.w{H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2)}, x4, h6) : K.P2({Some{Word.add(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.add(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(H.plus(h1, h2, H.carry(l1, l2)), U32.add(l1, l2)), H.add(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.sub: h6 => (%K.some.inj(El, El.w{H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2)}, x4, h6) : K.P2({Some{Word.sub(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.sub(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(H.minus(h1, h2, U32.is_ge(l1, l2)), U32.sub(l1, l2)), H.sub(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.mul: h6 => (%K.some.inj(El, El.w{t13, t14}, x4, h6) : K.P2({Some{Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)), t5, Equal.sym(Word(64n), t5, Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2)), H.eta(Word.mul(64n, H.W64(h1, l1), H.W64(h2, l2))))), {==})); \{Sx.Wasm.Binop.div: \{True: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.div{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{False: h6 => By.bool(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), z3 => @e3: {t6 == z3 : Bool} -> @h32: {Div.exec(z3, El.w{H.hi(H.Quot(h1, l1, h2, l2)), H.lo(H.Quot(h1, l1, h2, l2))}) == Some{x4} : Maybe<&2, El>} -> t3, e3 => h32 => K.none.some(El, t3, x4, h32), e3 => h32 => (+w = H.Quot(h1, l1, h2, l2); -t15 = H.W64(H.hi(w), H.lo(w)); %K.some.inj(El, El.w{H.hi(w), H.lo(w)}, x4, h32) : K.P2({t9 == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); ((%Equal.sym(Bool, t6, False{}, e3) : {In.Int.div_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{t15} : Maybe<&2, Word(64n)>}; some.eq(w, t15, Equal.sym(Word(64n), t15, w, H.eta(w)))), {==})))(H.is_zero(h2, l2))(h6); \{}}}; \{Sx.Wasm.Binop.rem: \{True: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rem{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{False: h6 => By.bool(Bool.and(U32.is_zero(h2), U32.is_zero(l2)), z22 => @e2: {t6 == z22 : Bool} -> @h42: {Div.exec(z22, El.w{H.hi(H.Rest(h1, l1, h2, l2)), H.lo(H.Rest(h1, l1, h2, l2))}) == Some{x4} : Maybe<&2, El>} -> t4, e2 => h42 => K.none.some(El, t4, x4, h42), e2 => h42 => (+w2 = H.Rest(h1, l1, h2, l2); -t10 = H.W64(H.hi(w2), H.lo(w2)); %K.some.inj(El, El.w{H.hi(w2), H.lo(w2)}, x4, h42) : K.P2({t8 == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); ((%Equal.sym(Bool, t6, False{}, e2) : {In.Int.rem_u.if(64n, _, H.W64(h1, l1), H.W64(h2, l2)) == Some{t10} : Maybe<&2, Word(64n)>}; some.eq(w2, t10, Equal.sym(Word(64n), t10, w2, H.eta(w2)))), {==})))(H.is_zero(h2, l2))(h6); \{}}}; \{Sx.Wasm.Binop.and: h6 => (%K.some.inj(El, El.w{U32.and(h1, h2), U32.and(l1, l2)}, x4, h6) : K.P2({Some{Word.and(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.and(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.and(h1, h2), U32.and(l1, l2)), H.and(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.or: h6 => (%K.some.inj(El, El.w{U32.or(h1, h2), U32.or(l1, l2)}, x4, h6) : K.P2({Some{Word.or(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.or(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.or(h1, h2), U32.or(l1, l2)), H.or(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.xor: h6 => (%K.some.inj(El, El.w{U32.xor(h1, h2), U32.xor(l1, l2)}, x4, h6) : K.P2({Some{Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2))} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(Word.xor(64n, H.W64(h1, l1), H.W64(h2, l2)), H.W64(U32.xor(h1, h2), U32.xor(l1, l2)), H.xor(h1, l1, h2, l2)), {==})); \{Sx.Wasm.Binop.shl: h6 => (%Equal.sym(Nat, In.Int.mod_width.go(64n, 64n, t2), Word.to_nat(6n, Am.Six(64n, t2)), Am.six.go(64n, t2)) : K.P2({Some{Sd.Word.shl_by(64n, _, H.W64(h1, l1))} == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}); %K.some.inj(El, El.w{Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1)}, x4, h6) : K.P2({Some{t11} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(t11, H.W64(Shl.hi(Amount(h2, l2), h1, l1), Shl.lo(Amount(h2, l2), l1)), shl(Amount(h2, l2), h1, l1)), {==})); \{Sx.Wasm.Binop.shr: \{True: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.shr{True{}}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{False: h6 => (%Equal.sym(Nat, In.Int.mod_width.go(64n, 64n, t2), Word.to_nat(6n, Am.Six(64n, t2)), Am.six.go(64n, t2)) : K.P2({Some{Sd.Word.shr_by(64n, _, H.W64(h1, l1))} == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}); %K.some.inj(El, El.w{Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1)}, x4, h6) : K.P2({Some{t12} == Some{El.word(_)} : Maybe<&2, Word(64n)>}, {S.V(El.word(_)) == El.val(_) : Sx.Wasm.Value}); (some.eq(t12, H.W64(Shr.hi(Amount(h2, l2), h1, l1), Shr.lo(Amount(h2, l2), h1, l1)), shr(Amount(h2, l2), h1, l1)), {==})); \{}}}; \{Sx.Wasm.Binop.rotl: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rotl{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.rotr: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.rotr{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.fdiv: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.fdiv{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.min: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.min{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.max: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.max{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{Sx.Wasm.Binop.copysign: h6 => K.none.some(El, K.P2({Ex.Wasm.ibinop(64n, Sx.Wasm.Binop.copysign{}, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value}), x4, h6); \{}}}}}}}}}}}}}}}}} : @o2: Sx.Wasm.Binop -> @h6: {Bin.exec(o2, h1, l1, h2, l2) == Some{x4} : Maybe<&2, El>} -> K.P2({Ex.Wasm.ibinop(64n, o2, H.W64(h1, l1), H.W64(h2, l2)) == Some{El.word(x4)} : Maybe<&2, Word(64n)>}, {t1 == El.val(x4) : Sx.Wasm.Value})}(p, q)))))(h)
     case C.Op.bin32{+p} Con{El.u{+y}, Con{El.u{+x}, +r}}:
-      By.maybe.of(El, Bin32.exec(p, x, y), m2 => @h4: {Pushed(m2, r) == Some{st2} : Maybe<&2, Els()>} -> Step(fx, e, C.Op.bin32{p}, k, Con{El.u{y}, Con{El.u{x}, r}}, base, ls, s, st2), +q2 => h4 => K.none.some(Els(), Step(fx, e, C.Op.bin32{p}, k, Con{El.u{y}, Con{El.u{x}, r}}, base, ls, s, st2), st2, h4), +z => +q2 => h4 => (%K.some.inj(Els(), Con{z, r}, st2, h4) : Step(fx, e, C.Op.bin32{p}, k, Con{El.u{y}, Con{El.u{x}, r}}, base, ls, s, _); bin32.got(p, x, y, z, bin32.of(p, x, y, z, q2), fx, e, k, Vals(r, base), ls, s)))(h)
+      -t16 = Step(fx, e, C.Op.bin32{p}, k, Con{El.u{y}, Con{El.u{x}, r}}, base, ls, s, st2)
+      By.maybe.of(El, Bin32.exec(p, x, y), m2 => @h4: {Pushed(m2, r) == Some{st2} : Maybe<&2, Els()>} -> t16, +q2 => h4 => K.none.some(Els(), t16, st2, h4), +z => q2 => h4 => (%K.some.inj(Els(), Con{z, r}, st2, h4) : Step(fx, e, C.Op.bin32{p}, k, Con{El.u{y}, Con{El.u{x}, r}}, base, ls, s, _); bin32.got(p, x, y, z, bin32.of(p, x, y, z, q2), fx, e, k, Vals(r, base), ls, s)))(h)
     case C.Op.bin32{+p} Con{El.t{+b}, Con{El.t{+a}, +r}}:
-      By.maybe.of(El, Tests.exec(p, a, b), m3 => @h5: {Pushed(m3, r) == Some{st2} : Maybe<&2, Els()>} -> Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b}, Con{El.t{a}, r}}, base, ls, s, st2), +q3 => h5 => K.none.some(Els(), Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b}, Con{El.t{a}, r}}, base, ls, s, st2), st2, h5), +z2 => +q3 => h5 => (%K.some.inj(Els(), Con{z2, r}, st2, h5) : Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b}, Con{El.t{a}, r}}, base, ls, s, _); bin32.got(p, Bool.to_u32(a), Bool.to_u32(b), z2, tests.of(p, a, b, z2, q3), fx, e, k, Vals(r, base), ls, s)))(h)
+      -t17 = Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b}, Con{El.t{a}, r}}, base, ls, s, st2)
+      By.maybe.of(El, Tests.exec(p, a, b), m3 => @h5: {Pushed(m3, r) == Some{st2} : Maybe<&2, Els()>} -> t17, +q3 => h5 => K.none.some(Els(), t17, st2, h5), +z2 => q3 => h5 => (%K.some.inj(Els(), Con{z2, r}, st2, h5) : Step(fx, e, C.Op.bin32{p}, k, Con{El.t{b}, Con{El.t{a}, r}}, base, ls, s, _); bin32.got(p, Bool.to_u32(a), Bool.to_u32(b), z2, tests.of(p, a, b, z2, q3), fx, e, k, Vals(r, base), ls, s)))(h)
     case C.Op.drop{} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.w{+h1, +l1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.u{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.t{+b1}, Nil{}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.t{+b1}, Con{El.w{+h2, +l2}, Nil{}}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.t{+b1}, Con{El.w{+h2, +l2}, Con{El.u{+x3}, +r}}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.t{+b1}, Con{El.w{+h2, +l2}, Con{El.t{+b3}, +r}}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.t{+b1}, Con{El.u{+x2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.select{} Con{El.t{+b1}, Con{El.t{+b2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.eqz{} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.eqz{} Con{El.u{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.eqz{} Con{El.t{+b1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel{+p} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel{+p} Con{El.w{+h1, +l1}, Nil{}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel{+p} Con{El.w{+h1, +l1}, Con{El.u{+x2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel{+p} Con{El.w{+h1, +l1}, Con{El.t{+b2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel{+p} Con{El.u{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel{+p} Con{El.t{+b1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.eqz32{} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.eqz32{} Con{El.w{+h1, +l1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel32{+p} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel32{+p} Con{El.w{+h1, +l1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel32{+p} Con{El.u{+x1}, Nil{}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel32{+p} Con{El.u{+x1}, Con{El.w{+h2, +l2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel32{+p} Con{El.u{+x1}, Con{El.t{+b2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.rel32{+p} Con{El.t{+b1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.wrap{} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.wrap{} Con{El.u{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.wrap{} Con{El.t{+b1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.extend{False{}} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.extend{False{}} Con{El.w{+h1, +l1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.extend{True{}} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.extend{True{}} Con{El.w{+h1, +l1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.extend{True{}} Con{El.t{+b1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin{+p} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin{+p} Con{El.w{+h1, +l1}, Nil{}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin{+p} Con{El.w{+h1, +l1}, Con{El.u{+x2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin{+p} Con{El.w{+h1, +l1}, Con{El.t{+b2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin{+p} Con{El.u{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin{+p} Con{El.t{+b1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.w{+h1, +l1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.u{+x1}, Nil{}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.u{+x1}, Con{El.w{+h2, +l2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.u{+x1}, Con{El.t{+b2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.t{+b1}, Nil{}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.t{+b1}, Con{El.w{+h2, +l2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.bin32{+p} Con{El.t{+b1}, Con{El.u{+x2}, +r}}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.un{+p} Nil{}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.un{+p} Con{El.u{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.un{+p} Con{El.t{+x1}, +r}:
-      K.none.some(Els(), Step(fx, e, o, k, st, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, st, base, ls, s, st2, h)
     case C.Op.unreachable{} +r:
-      K.none.some(Els(), Step(fx, e, o, k, r, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, r, base, ls, s, st2, h)
     case C.Op.return{} +r:
-      K.none.some(Els(), Step(fx, e, o, k, r, base, ls, s, st2), st2, h)
+      some.Els(fx, e, o, k, r, base, ls, s, st2, h)
 
 # Fragments
 # ---------
@@ -523,6 +546,42 @@ type Fr is Data:
   Fr.if{a: List<&2, Fr>, b: List<&2, Fr>}
   # an operation on floats, with the local t
   Fr.flo{o: F32.Flo}
+
+def as.bin32() -> Fr:
+  Fr.as{C.As.op{C.Op.bin32{Sx.Wasm.Binop.and{}}}}
+
+
+def as.lt() -> Fr:
+  Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.lt{False{}}}}}
+
+
+def as.wrap() -> Fr:
+  Fr.as{C.As.op{C.Op.wrap{}}}
+
+
+def as.sub() -> Fr:
+  Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.sub{}}}}
+
+
+def as.rel() -> Fr:
+  Fr.as{C.As.op{C.Op.rel{Sx.Wasm.Relop.eq{}}}}
+
+
+def as.add() -> Fr:
+  Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.add{}}}}
+
+
+def as.and() -> Fr:
+  Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.and{}}}}
+
+
+def as.bin() -> Fr:
+  Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.or{}}}}
+
+
+def as.op() -> Fr:
+  Fr.as{C.As.op{C.Op.bin{Sx.Wasm.Binop.shr{False{}}}}}
+
 
 # the code fs with the local t, then ws
 def Fr.put(+t: U32, fs: List<&2, Fr>, ws: List<&2, C.As>) -> List<&2, C.As>:
@@ -637,6 +696,10 @@ def Fr.exec(fs: List<&2, Fr>, +st: Els(), +hi: U32, +lo: U32) -> Maybe<&2, Mc>:
 def put(+ls: Values(), +t: U32, v: Sx.Wasm.Value) -> Values():
   Lc.put(ls, t, v)
 
+def at.code(e: S.Env, ws: List<&2, C.As>, +o: F32.Flo, +a: Word(32n), r: Els(), base: Values(), ls: Values(), +t: U32, hi: U32, lo: U32, s: Ex.Wasm.Store) -> R.Cfg:
+  S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s)
+
+
 def InLocals(t: U32, ls: Values()) -> Data:
   Lc.InLocals(t, ls)
 
@@ -651,34 +714,39 @@ def Done(m: Mc, e: S.Env, xs: List<&2, C.As>, base: Values(), +ls: Values(), +t:
       Pos(e, xs, st, base, ls, t, hi, lo, s)
 
 def Env.block(e: S.Env, k: V.Code(), st: Values()) -> S.Env:
-  S.Env.in(e, 1n, k, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))
+  S.Env.in(e, 1n, k, Te.sub.of2(st))
 
 # it gets from the code xs to ws, with the cost of xs and ws
 def Gets(-fx: Ex.Wasm.Fixed, -e: S.Env, -xs: List<&2, C.As>, -st: Els(), -base: Values(), -ls: Values(), -t: U32, -hi: U32, -lo: U32, -s: Ex.Wasm.Store, -m: Mc, -ws: List<&2, C.As>, -z: Nat) -> Data:
   R.Goes(fx, Pos(e, xs, st, base, ls, t, hi, lo, s), Done(m, e, ws, base, ls, t, s), Co.Cost(xs, z), Co.Cost(ws, z))
+
+def some.Gets(-fx: Ex.Wasm.Fixed, -e: S.Env, -t: U32, -fs: List<&2, Fr>, -ws: List<&2, C.As>, -st: Els(), -base: Values(), -ls: Values(), -hi: U32, -lo: U32, -s: Ex.Wasm.Store, -m2: Mc, -z: Nat, eq: {None{} == Some{m2} : Maybe<&2, (Mc)>}) ->  Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z):
+  K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+
 
 # a branch xs of an if, that gets to the end of its block with the stack and the local m1;
 # then the rest. j: the cost of the other branch
 def branch(+xs: List<&2, C.As>, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +st: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat, +j: Nat, +st1: Els(), +h1: U32, +l1: U32,
   p: Gets(fx, Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), xs, st, base, ls, t, hi, lo, s, Mc{st1, h1, l1}, Nil{}, z), q: Gets(fx, e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s, m2, ws, z)) ->
   R.Goes(fx, Pos(Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st, base)), xs, st, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Nat.add(Co.Cost(xs, z), Nat.add(j, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z)):
+  -t1 = Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s)
   +k = C.As.code(Fr.put(t, rest, ws), Nil{})
   +d = Env.block(e, k, Vals(st, base))
   +w = Co.Cost(Fr.put(t, rest, ws), z)
   +r = Nat.add(j, w)
-  R.trans(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), Nat.add(Co.Cost(xs, z), r), r, Co.Cost(ws, z),
-    R.block(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Co.Cost(xs, z), r, p,
+  R.trans(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), t1, Done(m2, e, ws, base, ls, t, s), Nat.add(Co.Cost(xs, z), r), r, Co.Cost(ws, z),
+    R.block(fx, Pos(d, xs, st, base, ls, t, hi, lo, s), Pos(d, Nil{}, st1, base, ls, t, h1, l1, s), t1, Co.Cost(xs, z), r, p,
       S.end(fx, e, 1n, Nat.sub(List.length(&2, Sx.Wasm.Value, Vals(st, base)), 0n), k, Vals(st1, base), put(ls, t, S.V(H.W64(h1, l1))), s)),
-    R.wide(fx, Pos(e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s), Done(m2, e, ws, base, ls, t, s), w, Co.Cost(ws, z), r, Co.Cost(ws, z), q, Co.add.r(j, w), K.le.refl(Co.Cost(ws, z))))
+    R.wide(fx, t1, Done(m2, e, ws, base, ls, t, s), w, Co.Cost(ws, z), r, Co.Cost(ws, z), q, L.le.up(j, w), K.le.refl(Co.Cost(ws, z))))
 
 # Operations on floats
 # --------------------
 
-def flo.wide(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +j: Nat, +z: Nat, h: {Nat.is_le(j, 18n) == True{} : Bool}, p: R.Goes(fx, c, d, Nat.add(j, z), z)) -> R.Goes(fx, c, d, Nat.add(18n, z), z):
-  R.wide(fx, c, d, Nat.add(j, z), z, Nat.add(18n, z), z, p, (%K.add.comm(z, j) : {Nat.is_le(_, Nat.add(18n, z)) == True{} : Bool}; %K.add.comm(z, 18n) : {Nat.is_le(Nat.add(z, j), _) == True{} : Bool}; K.le.mono(z, j, 18n, h) : {Nat.is_le(Nat.add(j, z), Nat.add(18n, z)) == True{} : Bool}), K.le.refl(z))
+def flo.wide(-fx: Ex.Wasm.Fixed, -c: R.Cfg, -d: R.Cfg, +j: Nat, +z: Nat, h: K.Yes(Nat.is_le(j, 18n)), p: R.Goes(fx, c, d, Nat.add(j, z), z)) -> R.Goes(fx, c, d, Nat.add(18n, z), z):
+  R.wide(fx, c, d, Nat.add(j, z), z, Nat.add(18n, z), z, p, (%K.add.comm(z, j) : K.Yes(Nat.is_le(_, Nat.add(18n, z))); %K.add.comm(z, 18n) : K.Yes(Nat.is_le(Nat.add(z, j), _)); K.le.mono(z, j, 18n, h) : K.Yes(Nat.is_le(Nat.add(j, z), Nat.add(18n, z)))), K.le.refl(z))
 
-def flo.two(o: F32.Flo, +h1: U32, +a: Word(32n), +h2: U32, +b: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == True{} : Bool}) ->
-  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z):
+def flo.two(o: F32.Flo, +h1: U32, +a: Word(32n), +h2: U32, +b: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: K.Yes(F32.Flo.is_two(o))) ->
+  R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z):
   match o:
     case F32.Flo.add{}:
       Fs.two(fx, e, t, o, F32.Flo.run(o, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
@@ -689,65 +757,71 @@ def flo.two(o: F32.Flo, +h1: U32, +a: Word(32n), +h2: U32, +b: Word(32n), +fx: E
     case F32.Flo.div{}:
       Fs.two(fx, e, t, o, F32.Flo.run(o, a, b), h1, a, h2, b, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.in.put(ls, t, S.V(H.W64(hi, lo)), ht))
     case F32.Flo.sqrt{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
     case F32.Flo.floor{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
     case F32.Flo.ceil{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
     case F32.Flo.trunc{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
     case F32.Flo.convert{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h2, U32{b})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, b))), s), Nat.add(18n, z), z), h)
 
-def flo.one(o: F32.Flo, +h1: U32, +a: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: {F32.Flo.is_two(o) == False{} : Bool}) ->
-  R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z):
+def flo.one(o: F32.Flo, +h1: U32, +a: Word(32n), +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +r: Els(), +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +z: Nat, +ht: InLocals(t, ls), h: K.No(F32.Flo.is_two(o))) ->
+  R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), Nat.add(18n, z), z):
   match o:
     case F32.Flo.add{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
     case F32.Flo.sub{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
     case F32.Flo.mul{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
     case F32.Flo.div{}:
-      K.ff(R.Goes(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
+      K.ff(R.Goes(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), Nat.add(18n, z), z), Equal.sym(Bool, True{}, False{}, h))
     case F32.Flo.sqrt{}:
-      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+      +t1 = S.V(H.W64(hi, lo))
+      flo.wide(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, t1), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), t1, h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, t1), s, z, {==}, Lc.at.put(ls, t, t1, ht)))
     case F32.Flo.floor{}:
-      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+      +t2 = S.V(H.W64(hi, lo))
+      flo.wide(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, t2), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), t2, h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, t2), s, z, {==}, Lc.at.put(ls, t, t2, ht)))
     case F32.Flo.ceil{}:
-      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+      +t3 = S.V(H.W64(hi, lo))
+      flo.wide(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, t3), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), t3, h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, t3), s, z, {==}, Lc.at.put(ls, t, t3, ht)))
     case F32.Flo.trunc{}:
-      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), S.V(H.W64(hi, lo)), h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}, Lc.at.put(ls, t, S.V(H.W64(hi, lo)), ht)))
+      +t4 = S.V(H.W64(hi, lo))
+      flo.wide(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, t4), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), 14n, z, {==}, Fs.one(fx, e, t, o, F32.Flo.run(o, a, a), t4, h1, a, C.As.code(ws, Nil{}), Vals(r, base), Vals(r, base), put(ls, t, t4), s, z, {==}, Lc.at.put(ls, t, t4, ht)))
     case F32.Flo.convert{}:
-      flo.wide(fx, S.At(e, Bl.Is.code(Fo.Flo.code(o), t, C.As.code(ws, Nil{})), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), S.At(e, C.As.code(ws, Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, Lc.put(put(ls, t, S.V(H.W64(hi, lo))), t, Fs.W(F32.Flo.run(o, a, a))), s), 5n, z, {==}, Fs.number(fx, e, t, F32.Flo.run(o, a, a), h1, a, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}))
+      flo.wide(fx, S.At(e, C.code.code(o, t, ws), Con{S.V(H.W64(h1, U32{a})), Vals(r, base)}, put(ls, t, S.V(H.W64(hi, lo))), s), at.code(e, ws, o, a, r, base, ls, t, hi, lo, s), 5n, z, {==}, Fs.number(fx, e, t, F32.Flo.run(o, a, a), h1, a, C.As.code(ws, Nil{}), Vals(r, base), put(ls, t, S.V(H.W64(hi, lo))), s, z, {==}))
 
 def flo.run(two: Bool, st: Els(), +o: F32.Flo, +rest: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, C.As>, +base: Values(), +ls: Values(), +hi: U32, +lo: U32, +s: Ex.Wasm.Store, +m2: Mc, +z: Nat, +ht: InLocals(t, ls),
   h: {F32.Flo.is_two(o) == two : Bool}, eq: {Then.mc(Flo.exec(two, o, st), st1 => h1 => l1 => Fr.exec(rest, st1, h1, l1)) == Some{m2} : Maybe<&2, Mc>},
   ih: @st1: Els() -> @h1: U32 -> @l1: U32 -> @d: {Fr.exec(rest, st1, h1, l1) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Fr.put(t, rest, ws), st1, base, ls, t, h1, l1, s, m2, ws, z)) -> Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z):
   match two st:
     case True{} Con{El.w{+h2, U32{+b}}, Con{El.w{+h1, U32{+a}}, +r}}:
-      R.trans(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, b)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, b)}, s), Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
-        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(F32.Flo.run(o, a, b))) : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(F32.Flo.run(o, a, b)), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z));
-         flo.two(o, h1, a, h2, b, fx, e, t, Fr.put(t, rest, ws), r, base, ls, hi, lo, s, Co.Cost(Fr.put(t, rest, ws), z), ht, h)
-         : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, b)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, b)}, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z))),
-        ih(Con{El.w{0, U32{F32.Flo.run(o, a, b)}}, r}, 0, U32{F32.Flo.run(o, a, b)}, eq))
+      +t2 = F32.Flo.run(o, a, b)
+      +t1 = Fr.put(t, rest, ws)
+      -t4 = Pos(e, t1, Con{El.w{0, U32{t2}}, r}, base, ls, t, 0, U32{t2}, s)
+      -t3 = Pos(e, Con{C.As.flo{o, t}, t1}, st, base, ls, t, hi, lo, s)
+      R.trans(fx, t3, t4, Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(t1, z)), Co.Cost(t1, z), Co.Cost(ws, z),
+        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(t2)) : R.Goes(fx, t3, S.At(e, C.As.code(t1, Nil{}), Con{Fs.W(t2), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(t1, z)), Co.Cost(t1, z));
+         flo.two(o, h1, a, h2, b, fx, e, t, t1, r, base, ls, hi, lo, s, Co.Cost(t1, z), ht, h)
+         : R.Goes(fx, t3, t4, Nat.add(18n, Co.Cost(t1, z)), Co.Cost(t1, z))),
+        ih(Con{El.w{0, U32{t2}}, r}, 0, U32{t2}, eq))
     case False{} Con{El.w{+h1, U32{+a}}, +r}:
-      R.trans(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, a)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, a)}, s), Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
-        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(F32.Flo.run(o, a, a))) : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), S.At(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Con{Fs.W(F32.Flo.run(o, a, a)), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z));
-         flo.one(o, h1, a, fx, e, t, Fr.put(t, rest, ws), r, base, ls, hi, lo, s, Co.Cost(Fr.put(t, rest, ws), z), ht, h)
-         : R.Goes(fx, Pos(e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.w{0, U32{F32.Flo.run(o, a, a)}}, r}, base, ls, t, 0, U32{F32.Flo.run(o, a, a)}, s), Nat.add(18n, Co.Cost(Fr.put(t, rest, ws), z)), Co.Cost(Fr.put(t, rest, ws), z))),
-        ih(Con{El.w{0, U32{F32.Flo.run(o, a, a)}}, r}, 0, U32{F32.Flo.run(o, a, a)}, eq))
-    case True{} Nil{}:
+      +t6 = F32.Flo.run(o, a, a)
+      +t5 = Fr.put(t, rest, ws)
+      -t8 = Pos(e, t5, Con{El.w{0, U32{t6}}, r}, base, ls, t, 0, U32{t6}, s)
+      -t7 = Pos(e, Con{C.As.flo{o, t}, t5}, st, base, ls, t, hi, lo, s)
+      R.trans(fx, t7, t8, Done(m2, e, ws, base, ls, t, s), Nat.add(18n, Co.Cost(t5, z)), Co.Cost(t5, z), Co.Cost(ws, z),
+        (%Lc.put.put(ls, t, S.V(H.W64(hi, lo)), Fs.W(t6)) : R.Goes(fx, t7, S.At(e, C.As.code(t5, Nil{}), Con{Fs.W(t6), Vals(r, base)}, _, s), Nat.add(18n, Co.Cost(t5, z)), Co.Cost(t5, z));
+         flo.one(o, h1, a, fx, e, t, t5, r, base, ls, hi, lo, s, Co.Cost(t5, z), ht, h)
+         : R.Goes(fx, t7, t8, Nat.add(18n, Co.Cost(t5, z)), Co.Cost(t5, z))),
+        ih(Con{El.w{0, U32{t6}}, r}, 0, U32{t6}, eq))
+    case _ Nil{}:
       K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
-    case False{} Nil{}:
+    case _ Con{El.u{+x}, +r}:
       K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
-    case True{} Con{El.u{+x}, +r}:
-      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
-    case False{} Con{El.u{+x}, +r}:
-      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
-    case True{} Con{El.t{+x}, +r}:
-      K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
-    case False{} Con{El.t{+x}, +r}:
+    case _ Con{El.t{+x}, +r}:
       K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case True{} Con{El.w{+h2, +y}, Nil{}}:
       K.none.some(Mc, Gets(fx, e, Con{C.As.flo{o, t}, Fr.put(t, rest, ws)}, st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
@@ -764,7 +838,7 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
       %K.some.inj(Mc, Mc{st0, hi, lo}, m2, eq) : Gets(fx, e, ws, st0, base, ls, t, hi, lo, s, _, ws, z)
       R.here(fx, Pos(e, ws, st0, base, ls, t, hi, lo, s), Co.Cost(ws, z))
     case Con{Fr.as{C.As.op{+o}}, +rest} +st0:
-      By.maybe.of(Els(), Op.exec(o, st0), m3 => @eq2: {Then.st(m3, st12 => Fr.exec(rest, st12, hi, lo)) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s, m2, ws, z), +q2 => eq2 => K.none.some(Mc, Gets(fx, e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq2), +st12 => +q2 => eq2 => R.then(fx, Pos(e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st12, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z), op.run(o, st0, fx, e, C.As.code(Fr.put(t, rest, ws), Nil{}), base, put(ls, t, S.V(H.W64(hi, lo))), s, st12, q2), run(rest, fx, e, t, ws, st12, base, ls, hi, lo, s, m2, z, ht, eq2)))(eq)
+      By.maybe.of(Els(), Op.exec(o, st0), m3 => @eq2: {Then.st(m3, st12 => Fr.exec(rest, st12, hi, lo)) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s, m2, ws, z), +q2 => eq2 => K.none.some(Mc, Gets(fx, e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq2), +st12 => q2 => eq2 => R.then(fx, Pos(e, Con{C.As.op{o}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), st12, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z), op.run(o, st0, fx, e, C.As.code(Fr.put(t, rest, ws), Nil{}), base, put(ls, t, S.V(H.W64(hi, lo))), s, st12, q2), run(rest, fx, e, t, ws, st12, base, ls, hi, lo, s, m2, z, ht, eq2)))(eq)
     case Con{Fr.as{C.As.i32{+x}}, +rest} +st0:
       R.then(fx, Pos(e, Con{C.As.i32{x}, Fr.put(t, rest, ws)}, st0, base, ls, t, hi, lo, s), Pos(e, Fr.put(t, rest, ws), Con{El.u{x}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Co.Cost(Fr.put(t, rest, ws), z), Co.Cost(ws, z),
         S.const(fx, e, S.I(x), C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s),
@@ -809,66 +883,66 @@ def run(fs: List<&2, Fr>, +fx: Ex.Wasm.Fixed, +e: S.Env, +t: U32, +ws: List<&2, 
         run(rest, fx, e, t, ws, st0, base, ls, h, l, s, m2, z, ht, eq))
     case Con{Fr.if{+a, +b}, +rest} Con{El.t{+c}, +st0}:
       +d = Env.block(e, C.As.code(Fr.put(t, rest, ws), Nil{}), Vals(st0, base))
-      {\{None: +c0 => +q3 => eq3 => K.none.some(Mc, Gets(fx, e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c0}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq3); \{Some: \{Mc: +st13 => +h1 => +l1 => \{True: +q3 => eq3 => (+k = C.As.code(Fr.put(t, rest, ws), Nil{}); +ca = Co.Cost(Fr.put(t, a, Nil{}), z); +cb = Co.Cost(Fr.put(t, b, Nil{}), z); R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{True{}}, st0}, base, ls, t, hi, lo, s), Pos(Env.block(e, k, Vals(st0, base)), Fr.put(t, a, Nil{}), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Nat.add(ca, Nat.add(cb, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z), S.if(fx, e, True{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s), branch(Fr.put(t, a, Nil{}), rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, cb, st13, h1, l1, run(a, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, Mc{st13, h1, l1}, z, ht, q3), run(rest, fx, e, t, ws, st13, base, ls, h1, l1, s, m2, z, ht, eq3)))); \{False: +q3 => eq3 => (+k = C.As.code(Fr.put(t, rest, ws), Nil{}); +ca = Co.Cost(Fr.put(t, a, Nil{}), z); +cb = Co.Cost(Fr.put(t, b, Nil{}), z); %K.add.swap(ca, cb, Co.Cost(Fr.put(t, rest, ws), z)) : R.Goes(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), 1n+_, Co.Cost(ws, z)); R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st0}, base, ls, t, hi, lo, s), Pos(Env.block(e, k, Vals(st0, base)), Fr.put(t, b, Nil{}), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Nat.add(cb, Nat.add(ca, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z), S.if(fx, e, False{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s), branch(Fr.put(t, b, Nil{}), rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, ca, st13, h1, l1, run(b, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, Mc{st13, h1, l1}, z, ht, q3), run(rest, fx, e, t, ws, st13, base, ls, h1, l1, s, m2, z, ht, eq3)))); \{}}}; \{}}; \{}}} : @m4: Maybe<&2, Mc> -> @c2: Bool -> @+q3: {Bool.pick(Maybe<&2, Mc>, c2, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)) == m4 : Maybe<&2, Mc>} -> @eq3: {Then.mc(m4, st14 => h2 => l2 => Fr.exec(rest, st14, h2, l2)) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c2}, st0}, base, ls, t, hi, lo, s, m2, ws, z)}(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), c, {==}, eq)
+      {\{None: c0 => q3 => eq3 => K.none.some(Mc, Gets(fx, e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c0}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq3); \{Some: \{Mc: +st13 => +h1 => +l1 => \{True: q3 => eq3 => (+k = C.As.code(Fr.put(t, rest, ws), Nil{}); +ca = Co.Cost(Fr.put(t, a, Nil{}), z); +cb = Co.Cost(Fr.put(t, b, Nil{}), z); R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{True{}}, st0}, base, ls, t, hi, lo, s), Pos(Env.block(e, k, Vals(st0, base)), Fr.put(t, a, Nil{}), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Nat.add(ca, Nat.add(cb, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z), S.if(fx, e, True{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s), branch(Fr.put(t, a, Nil{}), rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, cb, st13, h1, l1, run(a, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, Mc{st13, h1, l1}, z, ht, q3), run(rest, fx, e, t, ws, st13, base, ls, h1, l1, s, m2, z, ht, eq3)))); \{False: q3 => eq3 => (+k = C.As.code(Fr.put(t, rest, ws), Nil{}); +ca = Co.Cost(Fr.put(t, a, Nil{}), z); +cb = Co.Cost(Fr.put(t, b, Nil{}), z); %K.add.swap(ca, cb, Co.Cost(Fr.put(t, rest, ws), z)) : R.Goes(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st0}, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), 1n+_, Co.Cost(ws, z)); R.then(fx, Pos(e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{False{}}, st0}, base, ls, t, hi, lo, s), Pos(Env.block(e, k, Vals(st0, base)), Fr.put(t, b, Nil{}), st0, base, ls, t, hi, lo, s), Done(m2, e, ws, base, ls, t, s), Nat.add(cb, Nat.add(ca, Co.Cost(Fr.put(t, rest, ws), z))), Co.Cost(ws, z), S.if(fx, e, False{}, C.As.code(Fr.put(t, a, Nil{}), Nil{}), C.As.code(Fr.put(t, b, Nil{}), Nil{}), k, Vals(st0, base), put(ls, t, S.V(H.W64(hi, lo))), s), branch(Fr.put(t, b, Nil{}), rest, fx, e, t, ws, st0, base, ls, hi, lo, s, m2, z, ca, st13, h1, l1, run(b, fx, d, t, Nil{}, st0, base, ls, hi, lo, s, Mc{st13, h1, l1}, z, ht, q3), run(rest, fx, e, t, ws, st13, base, ls, h1, l1, s, m2, z, ht, eq3)))); \{}}}; \{}}; \{}}} : @m4: Maybe<&2, Mc> -> @c2: Bool -> @+q3: {Bool.pick(Maybe<&2, Mc>, c2, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)) == m4 : Maybe<&2, Mc>} -> @eq3: {Then.mc(m4, st14 => h2 => l2 => Fr.exec(rest, st14, h2, l2)) == Some{m2} : Maybe<&2, Mc>} -> Gets(fx, e, Con{C.As.if{Fr.put(t, a, Nil{}), Fr.put(t, b, Nil{})}, Fr.put(t, rest, ws)}, Con{El.t{c2}, st0}, base, ls, t, hi, lo, s, m2, ws, z)}(Bool.pick(Maybe<&2, Mc>, c, Fr.exec(a, st0, hi, lo), Fr.exec(b, st0, hi, lo)), c, {==}, eq)
     case Con{Fr.tee{}, +rest} Nil{}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.tee{}, +rest} Con{El.u{+x}, +st0}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.tee{}, +rest} Con{El.t{+b}, +st0}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.set{}, +rest} Nil{}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.set{}, +rest} Con{El.u{+x}, +st0}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.set{}, +rest} Con{El.t{+b}, +st0}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.if{+a, +b}, +rest} Nil{}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.if{+a, +b}, +rest} Con{El.u{+x}, +st0}:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.if{+a, +b}, +rest} Con{El.w{+h, +l}, +st0}:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), Con{El.w{h, l}, st0}, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.get{+i}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.set{+i}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.tee{+i}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.reg{+i}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.reg_set{+i}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.load{+o}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.store{+o}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.load8{}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.store8{}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.grow{}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.far_load{}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.far_store{}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.far_grow{}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.call{+f}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.tail{+y, +f}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.goto{+y}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.if{+a, +b}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.when{+a}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.loop{+a}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.as{C.As.br{+d}}, +rest} +st0:
       K.none.some(Mc, Gets(fx, e, Fr.put(t, Con{Fr.as{C.As.br{d}}, rest}, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
     case Con{Fr.as{C.As.flo{+o, +i}}, +rest} +st0:
-      K.none.some(Mc, Gets(fx, e, Fr.put(t, fs, ws), st0, base, ls, t, hi, lo, s, m2, ws, z), m2, eq)
+      some.Gets(fx, e, t, fs, ws, st0, base, ls, hi, lo, s, m2, z, eq)
     case Con{Fr.flo{+o}, +rest} +st0:
       flo.run(F32.Flo.is_two(o), st0, o, rest, fx, e, t, ws, base, ls, hi, lo, s, m2, z, ht, {==}, eq, st1 => h => l => d => run(rest, fx, e, t, ws, st1, base, ls, h, l, s, m2, z, ht, d))

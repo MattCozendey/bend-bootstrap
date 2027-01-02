@@ -5,6 +5,7 @@ import ../Eval/key.bend as K
 import ./state.bend as S
 import ./data.bend as C
 import ./items.bend as I
+import ../../Shared/shared.bend as Sd
 
 # The first instances
 # ===================
@@ -143,7 +144,7 @@ def Firsts.calls(n: Nat, depth: Nat, cs: List<&2, Call>, +bk: T.Book, +f: Firsts
     case 1n++p 1n++d Con{Call{+k, xs}, r}:
       do S.C<Firsts>:
         +ys : T.Term = H.Term.lower(~False{}, H.Fuel, H.Heap.first, T.Nul{}, xs, 0)
-        +key : U32 <- S.C.key(K.tag(9, K.num(k, K.Term.key(ys, Nil{}))))
+        +key : U32 <- S.C.key(Sd.Byte.put(9, Sd.Byte.put4(k, K.Term.key(ys, Nil{}))))
         g : Firsts <- S.C.if(Firsts, Firsts.has(f, key), u => S.C.pure(Firsts, f),
           u => Firsts.calls(p, d, Calls.of(Body.at(T.Book.tld(bk, k), ys), bk), bk, Firsts.add(f, k, ys, key)))
         Firsts.calls(p, 1n+d, r, bk, g)

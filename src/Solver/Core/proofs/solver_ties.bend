@@ -26,10 +26,6 @@ def Implied.none(v: Contract.ImpliedVerdict) -> Type:
     case _:
       Unit
 
-# the vacuous solver, which meets the contract, breaks Law.Answers
-def silence_is_no_answer(l: Sl.Law.Answers(Silent())) -> Empty:
-  {\{Inl: \{Inl: a2 => Vac.no_answer(D.domain(), 0n, a2); \{Inr: e2 => e2; \{}}}; \{Inr: \{Tuple: e3 => _ => (%e3 : Implied.none(_); Unit{}); \{}}; \{}}} : @p2: Either<Either<Contract.Answered(D.domain(), Silent(), Unit{}, 0n), Empty>, Sl.Silence.True(D.Instance{Nil{}, Nil{}}, Ask(), Contract.ImpliedVerdict.Nothing{})> -> Empty}(l(D.Instance{Nil{}, Nil{}}, Unit{}, Unit{}, [Ask()], Contract.ImpliedVerdict.Nothing{}, 0, Contract.Limits{1, 1, 1, 1}, {==}, 0n, Ask(), {==}))
-
 # laziness
 # --------
 #
@@ -78,7 +74,3 @@ def lazy_pages(n: Nat, t: Turn, -fuel: U32, -l: Contract.Limits, p: Sl.Pages.Say
 
 def Empty.part(js: List<&2, List<&2, Word(8n)>>, h: Sl.Holds(D.Instance{Nil{}, Nil{}}, Ask(), js)) -> {Th.Names.within(Nil{}, js) == True{} : Bool}:
   {==}
-
-# it breaks Law.Checks with the empty book
-def laziness_is_no_check(-rows: Turn -> List<&2, Sl.Row>, l: Sl.Law.Checks(Lazy(), rows)) -> Empty:
-  {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: f => _ => lazy_pages(3n, Turn{D.Instance{Nil{}, Nil{}}, [Ask()], 0n}, 4294967295, Contract.Limits{1, 1, 1, 1}, f(Unit{}, Contract.Limits{1, 1, 1, 1}, {==})); \{}}; \{}}; \{}}; \{}}; \{}} : @p2: Sigma<List<&2, List<&2, Word(8n)>>, js => Sigma<Sl.Holds.more(D.Instance{Nil{}, Nil{}}, Nil{}, js), _2 => Sigma<Sl.Sizes, n => Sigma< Sl.Sizes.Fit(n, Nil{}, Nil{}), _2 => Sigma< Sl.Comes.found(Lazy(), D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{}), _2 => Sl.Comes.refused(Lazy(), rows, D.Instance{Nil{}, Nil{}}, Ask(), 4294967295, n, Nil{}, Nil{})>>>>> -> Empty}(l(D.Instance{Nil{}, Nil{}}, D.Instance{Nil{}, Nil{}}, {==}, Ask(), Nil{}, Tuple{{==}, Tuple{Tuple{{==}, {==}}, Tuple{Empty.part, {==}}}}, 4294967295, Inr{{==}}))

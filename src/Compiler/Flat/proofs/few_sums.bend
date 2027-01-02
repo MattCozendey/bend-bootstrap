@@ -20,6 +20,8 @@ import ./few_emit.bend as E
 import ./few_select.bend as S
 import ./few_terms.bend as T
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/shared.bend as Sd
+import ./weight_term.bend as Sweight
 
 def Size(t: Bk.Term) -> Nat:
   Pg.Form.size.term(t)
@@ -30,7 +32,7 @@ def Double(+n: Nat) -> Nat:
 def Four(+n: Nat) -> Nat:
   Nat.add(Nat.add(n, n), Nat.add(n, n))
 
-def size.least(t: Bk.Term) -> {Nat.is_le(3n, Size(t)) == True{} : Bool}:
+def size.least(t: Bk.Term) -> K.Yes(Nat.is_le(3n, Size(t))):
   match t:
     case Bk.Term.Var{_}:
       {==}
@@ -183,97 +185,96 @@ def only(t: Bk.Term, +r: N.Keys(), +xs: N.Keys(), h: N.Sub(Term.names(t, r), xs)
       then(T.Label(k, xs), K.P2(T.Term.only(x, xs), T.Term.only(y, xs)), N.Sub(r1, xs), N.Sub(r, xs), {\{Nil: \{Tuple: a2 => b2 => ((a2, (Unit{}, Unit{})), b2); \{}}; \{Con: +b2 => +rest => \{Tuple: a2 => \{Tuple: t2 => \{Tuple: f2 => \{Tuple: l => \{Tuple: n => s2 => ((a2, (field.any(Nt.Special.of(Con{b2, rest}), xs, t2, f2), seen.any(Sl.Tree.named(Con{b2, rest}), xs, l, n))), s2); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}} : @k2: N.Key() -> @h6: N.Sub(Mat.names(k2, r1), xs) -> K.P2(T.Label(k2, xs), N.Sub(r1, xs))}(k, h),
         s => then(T.Term.only(x, xs), T.Term.only(y, xs), N.Sub(r2, xs), N.Sub(r, xs), only(x, r2, xs, s), z => only(y, r, xs, z)))
 
-def Len(xs: N.Keys()) -> Nat:
-  List.length(&2, N.Key(), xs)
-
 # r then has 4 * Len(r) more nodes than the names of t need
 def Room(+t: Bk.Term, +r: N.Keys()) -> Data:
-  {Nat.is_le(3n+Four(Len(Term.names(t, r))), Nat.add(Size(t), Four(Len(r)))) == True{} : Bool}
+  K.Yes(Nat.is_le(3n+Four(Sd.Names.len(Term.names(t, r))), Nat.add(Size(t), Four(Sd.Names.len(r)))))
 
-def room.one(+n: Nat, +l: Nat, h: {Nat.is_le(3n, n) == True{} : Bool}) -> {Nat.is_le(3n+l, Nat.add(n, l)) == True{} : Bool}:
+def room.one(+n: Nat, +l: Nat, h: K.Yes(Nat.is_le(3n, n))) -> K.Yes(Nat.is_le(3n+l, Nat.add(n, l))):
   L.le([n, l], [L.F{L.C{3n}, L.V{0n}}], L.P{L.C{3n}, L.V{1n}}, L.P{L.V{0n}, L.V{1n}}, (h, {==}))
 
 # a node with one part, and with two
-def room.up(+j: Nat, +l: Nat, +n: Nat, +s: Nat, h: {Nat.is_le(l, Nat.add(n, s)) == True{} : Bool}) -> {Nat.is_le(l, Nat.add(Nat.add(j, n), s)) == True{} : Bool}:
-  L.le([j, l, n, s], [L.F{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}], L.V{1n}, L.P{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, (h, {==}))
+def room.up(+j: Nat, +l: Nat, +n: Nat, +s: Nat, h: K.Yes.of5(l, n, s)) -> K.Yes(Nat.is_le(l, Nat.add(Nat.add(j, n), s))):
+  L.le([j, l, n, s], [L.f.V6()], L.V{1n}, L.P{L.P{L.V{0n}, L.V{2n}}, L.V{3n}}, (h, {==}))
 
-def room.two(+j: Nat, +l: Nat, +a: Nat, +m: Nat, +b: Nat, +s: Nat, h: {Nat.is_le(3n+l, Nat.add(a, m)) == True{} : Bool}, g: {Nat.is_le(3n+m, Nat.add(b, s)) == True{} : Bool}) -> {Nat.is_le(3n+l, Nat.add(Nat.add(j, Nat.add(a, b)), s)) == True{} : Bool}:
+def room.two(+j: Nat, +l: Nat, +a: Nat, +m: Nat, +b: Nat, +s: Nat, h: K.Yes(Nat.is_le(3n+l, Nat.add(a, m))), g: K.Yes(Nat.is_le(3n+m, Nat.add(b, s)))) -> K.Yes(Nat.is_le(3n+l, Nat.add(Nat.add(j, Nat.add(a, b)), s))):
   L.le([j, l, a, m, b, s], [L.F{L.P{L.C{3n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{4n}, L.V{5n}}}], L.P{L.C{3n}, L.V{1n}}, L.P{L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}}, (h, (g, {==})))
 
-def mat.room(k: N.Key(), +r: N.Keys(), +a: Nat, +b: Nat, +s: Nat, h: {Nat.is_le(6n+Four(Len(r)), Nat.add(Nat.add(a, b), s)) == True{} : Bool}) -> {Nat.is_le(3n+Four(Len(Mat.names(k, r))), Nat.add(6n+Nat.add(Pg.Form.size.name(k), Nat.add(a, b)), s)) == True{} : Bool}:
+def mat.room(k: N.Key(), +r: N.Keys(), +a: Nat, +b: Nat, +s: Nat, h: K.Yes(Nat.is_le(6n+Four(Sd.Names.len(r)), Nat.add(Nat.add(a, b), s)))) -> K.Yes(Nat.is_le(3n+Four(Sd.Names.len(Mat.names(k, r))), Nat.add(6n+Nat.add(Pg.Form.size.name(k), Nat.add(a, b)), s))):
   match k:
     case Nil{}:
-      +l = Len(r)
-      L.le([l, a, b, s], [L.F{L.P{L.C{6n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}], L.P{L.C{3n}, L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}}, L.P{L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, (h, {==}))
+      +l = Sd.Names.len(r)
+      L.le([l, a, b, s], [L.F{L.P{L.C{6n}, L.p.P7()}, L.p.P15()}], L.P{L.C{3n}, L.P{L.p.P12(), L.p.P12()}}, L.P{L.P{L.C{6n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, (h, {==}))
     case Con{_, +rest}:
-      +l = Len(r)
+      +t2: L.E = L.P{L.C{5n}, L.V{0n}}
+      +t1: L.E = L.P{L.C{1n}, L.V{0n}}
+      +l = Sd.Names.len(r)
       +w = Nat.add(List.length(&2, Word(8n), rest), Nat.mul(71n, 1n+List.length(&2, Word(8n), rest)))
-      L.le([l, a, b, s, w], [L.F{L.P{L.C{6n}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}}, L.F{L.C{8n}, L.V{4n}}], L.P{L.C{3n}, L.P{L.P{L.P{L.C{5n}, L.V{0n}}, L.P{L.C{5n}, L.V{0n}}}, L.P{L.P{L.C{5n}, L.V{0n}}, L.P{L.C{5n}, L.V{0n}}}}}, L.P{L.P{L.C{6n}, L.P{L.P{L.C{4n}, L.V{4n}}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, (h, (L.le([List.length(&2, Word(8n), rest), Nat.mul(63n, 1n+List.length(&2, Word(8n), rest))], [], L.C{8n}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}}}}}}}}, {==}), {==})))
+      L.le([l, a, b, s, w], [L.F{L.P{L.C{6n}, L.p.P7()}, L.p.P15()}, L.F{L.C{8n}, L.V{4n}}], L.P{L.C{3n}, L.P{L.P{t2, t2}, L.P{t2, t2}}}, L.P{L.P{L.C{6n}, L.P{L.P{L.C{4n}, L.V{4n}}, L.P{L.V{1n}, L.V{2n}}}}, L.V{3n}}, (h, (L.le([List.length(&2, Word(8n), rest), Nat.mul(63n, 1n+List.length(&2, Word(8n), rest))], [], L.C{8n}, L.P{L.V{0n}, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.p.P2()}}}}}}}}, {==}), {==})))
 
 # FACT: a term has four nodes for each of its names
 def room(t: Bk.Term, +r: N.Keys()) -> Room(t, r):
   match t:
     case Bk.Term.Var{+i}:
-      room.one(Size(t), Four(Len(r)), size.least(t))
+      room.one(Size(t), Four(Sd.Names.len(r)), size.least(t))
     case Bk.Term.Ref{+k}:
-      room.one(Size(t), Four(Len(r)), size.least(t))
+      room.one(Size(t), Four(Sd.Names.len(r)), size.least(t))
     case Bk.Term.Efq{}:
-      room.one(Size(t), Four(Len(r)), size.least(t))
+      room.one(Size(t), Four(Sd.Names.len(r)), size.least(t))
     case Bk.Term.Rfl{}:
-      room.one(Size(t), Four(Len(r)), size.least(t))
+      room.one(Size(t), Four(Sd.Names.len(r)), size.least(t))
     case Bk.Term.Typ{+q}:
-      room.one(Size(t), Four(Len(r)), size.least(t))
+      room.one(Size(t), Four(Sd.Names.len(r)), size.least(t))
     case Bk.Term.Enu{+ks}:
-      room.one(Size(t), Four(Len(r)), size.least(t))
+      room.one(Size(t), Four(Sd.Names.len(r)), size.least(t))
     case Bk.Term.All{+a, +b, +c}:
-      room.one(Size(Bk.Term.All{a, b, c}), Four(Len(r)), size.least(Bk.Term.All{a, b, c}))
+      room.one(Size(Bk.Term.All{a, b, c}), Four(Sd.Names.len(r)), size.least(Bk.Term.All{a, b, c}))
     case Bk.Term.Sig{+a, +b, +c}:
-      room.one(Size(Bk.Term.Sig{a, b, c}), Four(Len(r)), size.least(Bk.Term.Sig{a, b, c}))
+      room.one(Size(Bk.Term.Sig{a, b, c}), Four(Sd.Names.len(r)), size.least(Bk.Term.Sig{a, b, c}))
     case Bk.Term.Eql{+a, +b, +c}:
-      room.one(Size(Bk.Term.Eql{a, b, c}), Four(Len(r)), size.least(Bk.Term.Eql{a, b, c}))
+      room.one(Size(Bk.Term.Eql{a, b, c}), Four(Sd.Names.len(r)), size.least(Bk.Term.Eql{a, b, c}))
     case Bk.Term.Lab{+k}:
-      +l = Len(r)
+      +l = Sd.Names.len(r)
       +w = Nat.mul(72n, List.length(&2, Word(8n), k))
-      L.le([l, w], [], L.P{L.C{3n}, L.P{L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{0n}}}}}, L.P{L.P{L.C{4n}, L.P{L.C{3n}, L.V{1n}}}, L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}}, {==})
+      L.le([l, w], [], L.P{L.C{3n}, L.P{L.p.P12(), L.p.P12()}}, L.P{L.P{L.C{4n}, L.P{L.C{3n}, L.V{1n}}}, L.p.P7()}, {==})
     case Bk.Term.Ann{+x, +U}:
       +a = Size(x)
       +b = Size(U)
-      +l = Four(Len(Term.names(x, r)))
-      +s = Four(Len(r))
-      L.le([a, b, l, s], [L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.C{3n}, L.V{2n}}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}, (room(x, r), {==}))
+      +l = Four(Sd.Names.len(Term.names(x, r)))
+      +s = Four(Sd.Names.len(r))
+      L.le([a, b, l, s], [L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.C{3n}, L.V{2n}}, L.P{L.p.C9(), L.V{3n}}, (room(x, r), {==}))
     case Bk.Term.Lam{_, +x}:
-      room.up(8n, 3n+Four(Len(Term.names(x, r))), Size(x), Four(Len(r)), room(x, r))
+      room.up(8n, 3n+Four(Sd.Names.len(Term.names(x, r))), Size(x), Four(Sd.Names.len(r)), room(x, r))
     case Bk.Term.Prj{+x}:
-      room.up(4n, 3n+Four(Len(Term.names(x, r))), Size(x), Four(Len(r)), room(x, r))
+      room.up(4n, 3n+Four(Sd.Names.len(Term.names(x, r))), Size(x), Four(Sd.Names.len(r)), room(x, r))
     case Bk.Term.Let{_, +v, +f}:
       +m = Term.names(f, r)
-      room.two(9n, Four(Len(Term.names(v, m))), Size(v), Four(Len(m)), Size(f), Four(Len(r)), room(v, m), room(f, r))
+      room.two(9n, Four(Sd.Names.len(Term.names(v, m))), Size(v), Four(Sd.Names.len(m)), Size(f), Four(Sd.Names.len(r)), room(v, m), room(f, r))
     case Bk.Term.Min{+a, +b}:
       +m = Term.names(b, r)
-      room.two(5n, Four(Len(Term.names(a, m))), Size(a), Four(Len(m)), Size(b), Four(Len(r)), room(a, m), room(b, r))
+      room.two(5n, Four(Sd.Names.len(Term.names(a, m))), Size(a), Four(Sd.Names.len(m)), Size(b), Four(Sd.Names.len(r)), room(a, m), room(b, r))
     case Bk.Term.App{_, +f, +x}:
       +m = Term.names(x, r)
-      room.two(9n, Four(Len(Term.names(f, m))), Size(f), Four(Len(m)), Size(x), Four(Len(r)), room(f, m), room(x, r))
+      room.two(9n, Four(Sd.Names.len(Term.names(f, m))), Size(f), Four(Sd.Names.len(m)), Size(x), Four(Sd.Names.len(r)), room(f, m), room(x, r))
     case Bk.Term.Tup{_, +a, +b}:
       +m = Term.names(b, r)
-      room.two(9n, Four(Len(Term.names(a, m))), Size(a), Four(Len(m)), Size(b), Four(Len(r)), room(a, m), room(b, r))
+      room.two(9n, Four(Sd.Names.len(Term.names(a, m))), Size(a), Four(Sd.Names.len(m)), Size(b), Four(Sd.Names.len(r)), room(a, m), room(b, r))
     case Bk.Term.Rwt{+x, +U, +y}:
       +m1 = Term.names(y, r)
       +a = Size(x)
       +b = Size(U)
       +c = Size(y)
-      +l = Four(Len(Term.names(x, m1)))
-      +m = Four(Len(m1))
-      +s = Four(Len(r))
-      L.le([a, b, c, l, m, s], [L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{3n}, L.V{4n}}, L.P{L.V{2n}, L.V{5n}}}], L.P{L.C{3n}, L.V{3n}}, L.P{L.P{L.C{6n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{5n}}, (room(x, m1), (room(y, r), {==})))
+      +l = Four(Sd.Names.len(Term.names(x, m1)))
+      +m = Four(Sd.Names.len(m1))
+      +s = Four(Sd.Names.len(r))
+      L.le([a, b, c, l, m, s], [L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{3n}, L.V{4n}}, L.P{L.V{2n}, L.V{5n}}}], L.P{L.C{3n}, L.V{3n}}, L.P{L.P{L.C{6n}, L.p.V()}, L.V{5n}}, (room(x, m1), (room(y, r), {==})))
     case Bk.Term.Mat{+k, +x, +y}:
       +m1 = Term.names(y, r)
       +m2 = Term.names(x, m1)
       +a = Size(x)
       +b = Size(y)
-      +l = Four(Len(m2))
-      +m = Four(Len(m1))
-      +s = Four(Len(r))
+      +l = Four(Sd.Names.len(m2))
+      +m = Four(Sd.Names.len(m1))
+      +s = Four(Sd.Names.len(r))
       mat.room(k, m2, a, b, s, L.le([a, b, l, m, s], [L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}, L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{1n}, L.V{4n}}}], L.P{L.C{6n}, L.V{2n}}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{4n}}, (room(x, m1), (room(y, r), {==}))))
 
 # Functions
@@ -304,7 +305,7 @@ def Arms(t: Bk.Term) -> Nat:
       0n
 
 # FACT: a term has a node for each unit of its Cap, and two for each Lam and each Mat
-def cap(t: Bk.Term) -> {Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t)) == True{} : Bool}:
+def cap(t: Bk.Term) -> K.Yes(Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t))):
   match t:
     case Bk.Term.Var{_}:
       {==}
@@ -339,7 +340,7 @@ def cap(t: Bk.Term) -> {Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t)) =
       +kb = Arms(f)
       +na = Size(v)
       +nb = Size(f)
-      L.le([ca, cb, ka, kb, na, nb], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{9n}, L.P{L.V{4n}, L.V{5n}}}, (cap(v), (cap(f), {==})))
+      L.le([ca, cb, ka, kb, na, nb], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.p.C14(), L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{9n}, L.P{L.V{4n}, L.V{5n}}}, (cap(v), (cap(f), {==})))
     case Bk.Term.Min{+a, +b}:
       +ca = T.Cap(a)
       +cb = T.Cap(b)
@@ -347,7 +348,7 @@ def cap(t: Bk.Term) -> {Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t)) =
       +kb = Arms(b)
       +na = Size(a)
       +nb = Size(b)
-      L.le([ca, cb, ka, kb, na, nb], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{5n}, L.P{L.V{4n}, L.V{5n}}}, (cap(a), (cap(b), {==})))
+      L.le([ca, cb, ka, kb, na, nb], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.p.C9(), L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{5n}, L.P{L.V{4n}, L.V{5n}}}, (cap(a), (cap(b), {==})))
     case Bk.Term.Lam{_, +x}:
       +ca = T.Cap(x)
       +ka = Arms(x)
@@ -368,7 +369,7 @@ def cap(t: Bk.Term) -> {Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t)) =
       +kb = Arms(b)
       +na = Size(a)
       +nb = Size(b)
-      L.le([ca, cb, ka, kb, na, nb], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{9n}, L.P{L.V{4n}, L.V{5n}}}, (cap(a), (cap(b), {==})))
+      L.le([ca, cb, ka, kb, na, nb], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.p.C14(), L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{9n}, L.P{L.V{4n}, L.V{5n}}}, (cap(a), (cap(b), {==})))
     case Bk.Term.Prj{+x}:
       +ca = T.Cap(x)
       +ka = Arms(x)
@@ -382,7 +383,7 @@ def cap(t: Bk.Term) -> {Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t)) =
       +na = Size(x)
       +nb = Size(y)
       +w = Nat.mul(72n, List.length(&2, Word(8n), k))
-      L.le([ca, cb, ka, kb, na, nb, w], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}, L.P{L.C{1n}, L.P{L.V{2n}, L.V{3n}}}}}, L.P{L.C{6n}, L.P{L.P{L.C{3n}, L.V{6n}}, L.P{L.V{4n}, L.V{5n}}}}, (cap(x), (cap(y), {==})))
+      L.le([ca, cb, ka, kb, na, nb, w], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.p.C9(), L.P{L.p.C10(), L.p.C10()}}, L.P{L.C{6n}, L.P{L.P{L.C{3n}, L.V{6n}}, L.P{L.V{4n}, L.V{5n}}}}, (cap(x), (cap(y), {==})))
     case Bk.Term.Rwt{+x, +U, +y}:
       +ca = T.Cap(x)
       +cb = T.Cap(y)
@@ -391,7 +392,7 @@ def cap(t: Bk.Term) -> {Nat.is_le(Nat.add(T.Cap(t), Double(Arms(t))), Size(t)) =
       +na = Size(x)
       +nb = Size(y)
       +u = Size(U)
-      L.le([ca, cb, ka, kb, na, nb, u], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.P{L.C{3n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{6n}, L.P{L.V{4n}, L.P{L.V{6n}, L.V{5n}}}}, (cap(x), (cap(y), {==})))
+      L.le([ca, cb, ka, kb, na, nb, u], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{2n}}}, L.V{4n}}, L.F{L.P{L.V{1n}, L.P{L.V{3n}, L.V{3n}}}, L.V{5n}}], L.P{L.p.C14(), L.P{L.P{L.V{2n}, L.V{3n}}, L.P{L.V{2n}, L.V{3n}}}}, L.P{L.C{6n}, L.P{L.V{4n}, L.P{L.V{6n}, L.V{5n}}}}, (cap(x), (cap(y), {==})))
 
 def Some.len(r: Maybe<&2, List<&2, Bool>>) -> Nat:
   match r:
@@ -400,35 +401,24 @@ def Some.len(r: Maybe<&2, List<&2, Bool>>) -> Nat:
     case None{}:
       0n
 
-def min.len(a: List<&2, Bool>, b: List<&2, Bool>) -> {Nat.is_le(List.length(&2, Bool, Fc.Flags.min(a, b)), List.length(&2, Bool, a)) == True{} : Bool}:
-  match a b:
-    case Con{_, +xs} Con{_, +ys}:
-      min.len(xs, ys)
-    case Con{_, +xs} Nil{}:
-      K.le.of_zero(1n+List.length(&2, Bool, xs))
-    case Nil{} _:
-      {==}
-
-def mat.len(r: Maybe<&2, List<&2, Bool>>, s: Maybe<&2, List<&2, Bool>>, +n: Nat, +m: Nat, h: {Nat.is_le(Some.len(r), 1n+n) == True{} : Bool}, g: {Nat.is_le(Some.len(s), 1n+m) == True{} : Bool}) -> {Nat.is_le(Some.len(Fc.Flags.mat(r, s)), 2n+Nat.add(n, m)) == True{} : Bool}:
+def mat.len(r: Maybe<&2, List<&2, Bool>>, s: Maybe<&2, List<&2, Bool>>, +n: Nat, +m: Nat, h: K.Yes(Nat.is_le(Some.len(r), 1n+n)), g: K.Yes(Nat.is_le(Some.len(s), 1n+m))) -> K.Yes(Nat.is_le(Some.len(Fc.Flags.mat(r, s)), 2n+Nat.add(n, m))):
   match r s:
     case Some{+xs} Some{Con{_, +ys}}:
       +a = List.length(&2, Bool, Fc.Flags.min(xs, ys))
       +b = List.length(&2, Bool, xs)
-      L.le([a, b, n, m], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{2n}, L.V{3n}}}, (min.len(xs, ys), (h, {==})))
-    case Some{_} Some{Nil{}}:
+      L.le([a, b, n, m], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{1n}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{2n}, L.V{3n}}}, (Sweight.flags.min(xs, ys), (h, {==})))
+    case _ Some{Nil{}}:
       K.le.of_zero(1n+Nat.add(n, m))
     case Some{+xs} None{}:
       +b = List.length(&2, Bool, xs)
-      L.le([b, n, m], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{2n}}}, (h, {==}))
+      L.le([b, n, m], [L.f.V7()], L.P{L.C{1n}, L.V{0n}}, L.p.C4(), (h, {==}))
     case None{} Some{Con{_, +ys}}:
       +b = List.length(&2, Bool, ys)
-      L.le([b, n, m], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{2n}, L.P{L.V{1n}, L.V{2n}}}, (g, {==}))
-    case None{} Some{Nil{}}:
-      K.le.of_zero(1n+Nat.add(n, m))
+      L.le([b, n, m], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.p.C4(), (g, {==}))
     case None{} None{}:
       K.le.of_zero(2n+Nat.add(n, m))
 
-def flags(t: Bk.Term) -> {Nat.is_le(Some.len(Fc.Term.flags(t)), 1n+Arms(t)) == True{} : Bool}:
+def flags(t: Bk.Term) -> K.Yes(Nat.is_le(Some.len(Fc.Term.flags(t)), 1n+Arms(t))):
   match t:
     case Bk.Term.Var{_}:
       K.le.of_zero(1n+0n)
@@ -461,13 +451,13 @@ def flags(t: Bk.Term) -> {Nat.is_le(Some.len(Fc.Term.flags(t)), 1n+Arms(t)) == T
     case Bk.Term.Eql{_, _, _}:
       K.le.of_zero(1n+0n)
     case Bk.Term.Lam{+q, +b}:
-      By.maybe(List<&2, Bool>, Fc.Term.flags(b), r => @h: {Nat.is_le(Some.len(r), 1n+Arms(b)) == True{} : Bool} -> {Nat.is_le(Some.len(Fc.Flags.lam(Cd.Quan.is_dead(q), r)), 2n+Arms(b)) == True{} : Bool}, h => {==}, _ => h => h)(flags(b))
+      By.maybe(List<&2, Bool>, Fc.Term.flags(b), r => @h: K.Yes(Nat.is_le(Some.len(r), 1n+Arms(b))) -> K.Yes(Nat.is_le(Some.len(Fc.Flags.lam(Cd.Quan.is_dead(q), r)), 2n+Arms(b))), h => {==}, _ => h => h)(flags(b))
     case Bk.Term.Prj{+b}:
-      {\{Some: \{Con: _ => \{Con: _ => +ds => h2 => (+l = List.length(&2, Bool, ds); L.le([l, Arms(b)], [L.F{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}, (h2, {==}))); \{Nil: h2 => K.le.of_zero(Arms(b)); \{}}}; \{Nil: h2 => K.le.of_zero(Arms(b)); \{}}}; \{None: h2 => K.le.of_zero(1n+Arms(b)); \{}}} : @r2: Maybe<&2, List<&2, Bool>> -> @h2: {Nat.is_le(Some.len(r2), 1n+Arms(b)) == True{} : Bool} -> {Nat.is_le(Some.len(Fc.Flags.prj(r2)), 1n+Arms(b)) == True{} : Bool}}(Fc.Term.flags(b), flags(b))
+      {\{Some: \{Con: _ => \{Con: _ => ds => h2 => (+l = List.length(&2, Bool, ds); L.le([l, Arms(b)], [L.F{L.P{L.C{2n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}, (h2, {==}))); \{Nil: h2 => K.le.of_zero(Arms(b)); \{}}}; \{Nil: h2 => K.le.of_zero(Arms(b)); \{}}}; \{None: h2 => K.le.of_zero(1n+Arms(b)); \{}}} : @r2: Maybe<&2, List<&2, Bool>> -> @h2: K.Yes(Nat.is_le(Some.len(r2), 1n+Arms(b))) -> K.Yes(Nat.is_le(Some.len(Fc.Flags.prj(r2)), 1n+Arms(b)))}(Fc.Term.flags(b), flags(b))
     case Bk.Term.Mat{_, +x, +y}:
       mat.len(Fc.Term.flags(x), Fc.Term.flags(y), Arms(x), Arms(y), flags(x), flags(y))
     case Bk.Term.App{_, +f, Bk.Term.Var{_}}:
-      {\{Some: \{Con: _ => +ds2 => h3 => (+b2 = List.length(&2, Bool, ds2); L.le([b2, Arms(f), 0n], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}], L.V{0n}, L.P{L.C{1n}, L.P{L.V{1n}, L.V{2n}}}, (h3, {==}))); \{Nil: h3 => K.le.of_zero(1n+Nat.add(Arms(f), 0n)); \{}}}; \{None: h3 => K.le.of_zero(1n+Nat.add(Arms(f), 0n)); \{}}} : @r3: Maybe<&2, List<&2, Bool>> -> @h3: {Nat.is_le(Some.len(r3), 1n+Arms(f)) == True{} : Bool} -> {Nat.is_le(Some.len(Fc.Flags.app(r3)), 1n+Nat.add(Arms(f), 0n)) == True{} : Bool}}(Fc.Term.flags(f), flags(f))
+      {\{Some: \{Con: _ => ds2 => h3 => (+b2 = List.length(&2, Bool, ds2); L.le([b2, Arms(f), 0n], [L.F{L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{1n}}}], L.V{0n}, L.p.C11(), (h3, {==}))); \{Nil: h3 => K.le.of_zero(1n+Nat.add(Arms(f), 0n)); \{}}}; \{None: h3 => K.le.of_zero(1n+Nat.add(Arms(f), 0n)); \{}}} : @r3: Maybe<&2, List<&2, Bool>> -> @h3: K.Yes(Nat.is_le(Some.len(r3), 1n+Arms(f))) -> K.Yes(Nat.is_le(Some.len(Fc.Flags.app(r3)), 1n+Nat.add(Arms(f), 0n)))}(Fc.Term.flags(f), flags(f))
     case Bk.Term.App{_, +f, Bk.Term.Ref{+a}}:
       K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Ref{a}}))
     case Bk.Term.App{_, +f, Bk.Term.Ann{+a, +b}}:
@@ -505,28 +495,26 @@ def flags(t: Bk.Term) -> {Nat.is_le(Some.len(Fc.Term.flags(t)), 1n+Arms(t)) == T
     case Bk.Term.App{_, +f, Bk.Term.Rwt{+a, +b, +c}}:
       K.le.of_zero(1n+Arms(Bk.Term.App{Bk.Quan.Q1{}, f, Bk.Term.Rwt{a, b, c}}))
 
-def take.len(n: Nat, ds: List<&2, Bool>) -> {Nat.is_le(List.length(&2, Bool, Fc.Flags.take(n, ds)), List.length(&2, Bool, ds)) == True{} : Bool}:
+def take.len(n: Nat, ds: List<&2, Bool>) -> K.Yes(Nat.is_le(List.length(&2, Bool, Fc.Flags.take(n, ds)), List.length(&2, Bool, ds))):
   match n ds:
-    case 0n Nil{}:
+    case _ Nil{}:
       {==}
     case 0n Con{_, +rest}:
       K.le.of_zero(1n+List.length(&2, Bool, rest))
-    case 1n+_ Nil{}:
-      {==}
     case 1n+(+p) Con{_, +rest}:
       take.len(p, rest)
 
 # FACT: a def takes an argument for each Lam and each Mat at most, and one more
-def args(takes: Bool, +v: Bk.Term) -> {Nat.is_le(List.length(&2, Bool, Fc.Def.args(takes, v)), 1n+Arms(v)) == True{} : Bool}:
+def args(takes: Bool, +v: Bk.Term) -> K.Yes(Nat.is_le(List.length(&2, Bool, Fc.Def.args(takes, v)), 1n+Arms(v))):
   match takes:
     case True{}:
-      {\{Some: \{Con: _ => +ds => h2 => (+b = List.length(&2, Bool, ds); +a = List.length(&2, Bool, Fc.Flags.take(18n, ds)); L.le([a, b, Arms(v)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}, (take.len(18n, ds), (h2, {==})))); \{Nil: h2 => K.le.of_zero(Arms(v)); \{}}}; \{None: h2 => K.le.of_zero(Arms(v)); \{}}} : @r2: Maybe<&2, List<&2, Bool>> -> @h2: {Nat.is_le(Some.len(r2), 1n+Arms(v)) == True{} : Bool} -> {Nat.is_le(List.length(&2, Bool, Fc.Flags.first(Nv.Term.is_dead_fun(v), r2)), 1n+Arms(v)) == True{} : Bool}}(Fc.Term.flags(v), flags(v))
+      {\{Some: \{Con: _ => +ds => h2 => (+b = List.length(&2, Bool, ds); +a = List.length(&2, Bool, Fc.Flags.take(18n, ds)); L.le([a, b, Arms(v)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{1n}, L.V{1n}}, L.P{L.C{1n}, L.V{2n}}}], L.P{L.C{1n}, L.V{0n}}, L.P{L.C{1n}, L.V{2n}}, (take.len(18n, ds), (h2, {==})))); \{Nil: h2 => K.le.of_zero(Arms(v)); \{}}}; \{None: h2 => K.le.of_zero(Arms(v)); \{}}} : @r2: Maybe<&2, List<&2, Bool>> -> @h2: K.Yes(Nat.is_le(Some.len(r2), 1n+Arms(v))) -> K.Yes(Nat.is_le(List.length(&2, Bool, Fc.Flags.first(Nv.Term.is_dead_fun(v), r2)), 1n+Arms(v)))}(Fc.Term.flags(v), flags(v))
     case False{}:
       K.le.of_zero(1n+Arms(v))
 
 # FACT: a def has 21 nodes more than its value
-def nodes(+k: N.Key(), +U: Bk.Term, +v: Bk.Term, -o: Bool) -> {Nat.is_le(21n+Size(v), Pl.Def.nodes(Bk.Def{k, U, v, o})) == True{} : Bool}:
+def nodes(+k: N.Key(), +U: Bk.Term, +v: Bk.Term, -o: Bool) -> K.Yes(Nat.is_le(21n+Size(v), Pl.Def.nodes(Bk.Def{k, U, v, o}))):
   +m = Nat.mul(72n, List.length(&2, Word(8n), k))
   +u = Size(U)
   +s = Size(v)
-  L.le([m, u, s], [L.F{L.C{3n}, L.V{1n}}], L.P{L.C{21n}, L.V{2n}}, L.P{L.C{15n}, L.P{L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.C{3n}}}, (size.least(U), {==}))
+  L.le([m, u, s], [L.F{L.C{3n}, L.V{1n}}], L.P{L.C{21n}, L.V{2n}}, L.P{L.C{15n}, L.P{L.p.V(), L.C{3n}}}, (size.least(U), {==}))

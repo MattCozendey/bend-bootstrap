@@ -37,19 +37,16 @@ def Others(n: Nat, fs: List<&2, Nt.Fun>, +k: Nt.Fn) -> Bool:
     case _ _:
       True{}
 
-def nth.found(n: Nat, fs: List<&2, Nt.Fun>, +k: Nt.Fn, +d: Nt.Fun, h: {Others(n, fs, k) == True{} : Bool}, at: {Nth(n, fs) == Some{d} : Maybe<&2, Nt.Fun>}, +name: {Nt.Fun.is_at(d, k) == True{} : Bool}) -> {Nt.Fun.find(fs, k) == Some{d} : Maybe<&2, Nt.Fun>}:
+def nth.found(n: Nat, fs: List<&2, Nt.Fun>, +k: Nt.Fn, +d: Nt.Fun, h: K.Yes(Others(n, fs, k)), at: {Nth(n, fs) == Some{d} : Maybe<&2, Nt.Fun>}, +name: K.Yes(Nt.Fun.is_at(d, k))) -> {Nt.Fun.find(fs, k) == Some{d} : Maybe<&2, Nt.Fun>}:
   match n fs:
     case 0n Con{+c, +rest}:
       %Equal.sym(Nt.Fun, c, d, K.some.inj(Nt.Fun, c, d, at)) : {Nt.Fun.find.if(Nt.Fun.is_at(_, k), _, u => Nt.Fun.find(rest, k)) == Some{d} : Maybe<&2, Nt.Fun>}
       %Equal.sym(Bool, Nt.Fun.is_at(d, k), True{}, name) : {Nt.Fun.find.if(_, d, u => Nt.Fun.find(rest, k)) == Some{d} : Maybe<&2, Nt.Fun>}
       {==}
     case 1n+(+p) Con{+c, +rest}:
-      By.bool(Nt.Fun.is_at(c, k), b => @h2: {(Bool.not(b) && Others(p, rest, k)) == True{} : Bool} -> {Nt.Fun.find.if(b, c, u2 => Nt.Fun.find(rest, k)) == Some{d} : Maybe<&2, Nt.Fun>}, h2 => K.ff({Some{c} == Some{d} : Maybe<&2, Nt.Fun>}, h2), h2 => nth.found(p, rest, k, d, h2, at, name))(h)
-    case 0n Nil{}:
+      By.bool(Nt.Fun.is_at(c, k), b => @h2: K.Yes((Bool.not(b) && Others(p, rest, k))) -> {Nt.Fun.find.if(b, c, u2 => Nt.Fun.find(rest, k)) == Some{d} : Maybe<&2, Nt.Fun>}, h2 => K.ff({Some{c} == Some{d} : Maybe<&2, Nt.Fun>}, h2), h2 => nth.found(p, rest, k, d, h2, at, name))(h)
+    case _ Nil{}:
       at
-    case 1n+p Nil{}:
-      at
-
 def get.at(+y: Rt.Layout, +st: List<&2, Fl.Block>, +ps: List<&2, Fs.Part>) -> {Nt.Fun.find(F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.get()}) == Some{Rt.Fun.array.get()} : Maybe<&2, Nt.Fun>}:
   nth.found(73n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.get()}, Rt.Fun.array.get(), {==}, {==}, {==})
 
@@ -113,7 +110,8 @@ def get.found(x: Ss.Fix) -> Ace.Get.found(Ss.Fix.fs(x)):
 def set.found(x: Ss.Fix) -> As2.Set.found(Ss.Fix.fs(x)):
   match x:
     case Ss.Fix{+y, _, _, +st, +ps}:
-      (nth.found(75n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Sl.Rt.array.set()}, Rt.Fun.array.set(), {==}, {==}, {==}), ((shape.at(y, st, ps), fine.at(y, st, ps)), ((nth.found(77n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.copy()}, Rt.Fun.array.copy(), {==}, {==}, {==}), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), (put.at(y, st, ps), (seal.at(y, st, ps), take.at(y, st, ps)))))), (nth.found(100n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.log()}, Rt.Fun.array.log(), {==}, {==}, {==}), (nth.found(102n, F.Prog.funs(y, st, ps), Nt.Fn.rt{Rt.Rt.array.chunk()}, Rt.Fun.array.chunk(), {==}, {==}, {==}), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), take.at(y, st, ps)))))))
+      +t1 = F.Prog.funs(y, st, ps)
+      (nth.found(75n, t1, Nt.Fn.rt{Sl.Rt.array.set()}, Rt.Fun.array.set(), {==}, {==}, {==}), ((shape.at(y, st, ps), fine.at(y, st, ps)), ((nth.found(77n, t1, Nt.Fn.rt{Rt.Rt.array.copy()}, Rt.Fun.array.copy(), {==}, {==}, {==}), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), ((all.at(y, st, ps), ((find.at(y, st, ps), old.at(y, st, ps)), move.at(y, st, ps))), (put.at(y, st, ps), (seal.at(y, st, ps), take.at(y, st, ps)))))), (nth.found(100n, t1, Nt.Fn.rt{Rt.Rt.array.log()}, Rt.Fun.array.log(), {==}, {==}, {==}), (nth.found(102n, t1, Nt.Fn.rt{Rt.Rt.array.chunk()}, Rt.Fun.array.chunk(), {==}, {==}, {==}), ((room.at(y, st, ps), (gap.at(y, st, ps), (next.at(y, st, ps), high.at(y, st, ps)))), take.at(y, st, ps)))))))
 
 def new.found(x: Ss.Fix) -> Aw.New.found(Ss.Fix.fs(x)):
   match x:

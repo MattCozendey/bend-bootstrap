@@ -10,14 +10,14 @@ import ../../../Book/impl.bend as Bk
 import ../../Names/impl.bend as Nm
 import ../impl.bend as Pm
 import ../spec.bend as Sp
-import ./kit.bend as K
-import ./same.bend as S
 import ./call.bend as L
 import ./good.bend as G
 import ./ids.bend as I
 import ./fit.bend as F
 import ./sound.bend as So
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/proofs/bools.bend as Bo
 
 def le(a: Nat, b: Nat) -> Bool:
   match a b:
@@ -28,14 +28,14 @@ def le(a: Nat, b: Nat) -> Bool:
     case 1n+x 1n+y:
       le(x, y)
 
-def le.trans(a: Nat, b: Nat, c: Nat, +h: {le(a, b) == True{} : Bool}, +g: {le(b, c) == True{} : Bool}) -> {le(a, c) == True{} : Bool}:
+def le.trans(a: Nat, b: Nat, c: Nat, +h: K1.Yes(le(a, b)), +g: K1.Yes(le(b, c))) -> K1.Yes(le(a, c)):
   match a b c:
     case 0n +b0 +c0:
       {==}
     case 1n++x 0n +c0:
-      K.ff({le(1n+x, c0) == True{} : Bool}, h)
+      K1.ff(K1.Yes(le(1n+x, c0)), h)
     case 1n++x 1n++y 0n:
-      K.ff({False{} == True{} : Bool}, g)
+      K1.ff(K1.Yes(False{}), g)
     case 1n++x 1n++y 1n++z:
       le.trans(x, y, z, h, g)
 
@@ -47,23 +47,23 @@ def ranks(ps: List<&2, Pm.Prim>, +n: Nat) -> Bool:
     case Con{_, _} 0n:
       False{}
     case Con{p, rest} 1n++m:
-      Pm.Bool.all(le(I.depth(p), m), u => ranks(rest, 1n+m))
+      Sd.Bool.then(le(I.depth(p), m), u => ranks(rest, 1n+m))
 
-def ranks.up(ps: List<&2, Pm.Prim>, +a: Nat, +b: Nat, +h: {ranks(ps, a) == True{} : Bool}, +g: {le(a, b) == True{} : Bool}) -> {ranks(ps, b) == True{} : Bool}:
+def ranks.up(ps: List<&2, Pm.Prim>, +a: Nat, +b: Nat, +h: K1.Yes(ranks(ps, a)), +g: K1.Yes(le(a, b))) -> K1.Yes(ranks(ps, b)):
   match ps a b:
     case Nil{} +a0 +b0:
       {==}
     case Con{_, _} 0n +b0:
-      K.ff({ranks(ps, b0) == True{} : Bool}, h)
+      K1.ff(K1.Yes(ranks(ps, b0)), h)
     case Con{_, _} 1n++x 0n:
-      K.ff({False{} == True{} : Bool}, g)
+      K1.ff(K1.Yes(False{}), g)
     case Con{+p, +rest} 1n++x 1n++y:
-      +h1 = S.all.l(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
-      +h2 = S.all.r(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
-      %Equal.sym(Bool, le(I.depth(p), y), True{}, le.trans(I.depth(p), x, y, h1, g)) : {Pm.Bool.all(_, u => ranks(rest, 1n+y)) == True{} : Bool}
+      +h1 = Bo.then.l(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
+      +h2 = Bo.then.r(le(I.depth(p), x), u => ranks(rest, 1n+x), h)
+      %Equal.sym(Bool, le(I.depth(p), y), True{}, le.trans(I.depth(p), x, y, h1, g)) : {Sd.Bool.then(_, u => ranks(rest, 1n+y)) == True{} : Bool}
       ranks.up(rest, 1n+x, 1n+y, h2, g)
 
-def us.flt(f: Pm.Flt) -> {ranks(G.us(Pm.Prim.flt{f}), I.flt.depth(f)) == True{} : Bool}:
+def us.flt(f: Pm.Flt) -> K1.Yes(ranks(G.us(Pm.Prim.flt{f}), I.flt.depth(f))):
   match f:
     case Pm.Flt.f32_bits{}:
       {==}
@@ -262,7 +262,7 @@ def us.flt(f: Pm.Flt) -> {ranks(G.us(Pm.Prim.flt{f}), I.flt.depth(f)) == True{} 
     case Pm.Flt.f32_convert{}:
       {==}
 
-def top.flt(f: Pm.Flt) -> {le(I.flt.depth(f), Pm.Prims.depth()) == True{} : Bool}:
+def top.flt(f: Pm.Flt) -> K1.Yes(le(I.flt.depth(f), Pm.Prims.depth())):
   match f:
     case Pm.Flt.f32_bits{}:
       {==}
@@ -461,7 +461,7 @@ def top.flt(f: Pm.Flt) -> {le(I.flt.depth(f), Pm.Prims.depth()) == True{} : Bool
     case Pm.Flt.f32_convert{}:
       {==}
 
-def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}:
+def depth.top(p: Pm.Prim) -> K1.Yes(le(I.depth(p), Pm.Prims.depth())):
   match p:
     case Pm.Prim.nat_add{}:
       {==}
@@ -660,8 +660,8 @@ def depth.top(p: Pm.Prim) -> {le(I.depth(p), Pm.Prims.depth()) == True{} : Bool}
     case Pm.Prim.flt{f}:
       top.flt(f)
 
-def us.ranks(+p: Pm.Prim, +n: Nat, h: {le(I.depth(p), n) == True{} : Bool}) -> {ranks(G.us(p), n) == True{} : Bool}:
-  ranks.up(G.us(p), I.depth(p), n, {\{Pm.Prim.nat_add: {==}; \{Pm.Prim.nat_sub: {==}; \{Pm.Prim.nat_mul: {==}; \{Pm.Prim.nat_double: {==}; \{Pm.Prim.nat_cmp: {==}; \{Pm.Prim.nat_is_eq: {==}; \{Pm.Prim.nat_is_ne: {==}; \{Pm.Prim.nat_is_lt: {==}; \{Pm.Prim.nat_is_le: {==}; \{Pm.Prim.nat_is_gt: {==}; \{Pm.Prim.nat_is_ge: {==}; \{Pm.Prim.nat_min: {==}; \{Pm.Prim.nat_max: {==}; \{Pm.Prim.word_cmp: {==}; \{Pm.Prim.word_to_nat: {==}; \{Pm.Prim.u32_add: {==}; \{Pm.Prim.u32_sub: {==}; \{Pm.Prim.u32_mul: {==}; \{Pm.Prim.u32_and: {==}; \{Pm.Prim.u32_or: {==}; \{Pm.Prim.u32_xor: {==}; \{Pm.Prim.u32_not: {==}; \{Pm.Prim.u32_inc: {==}; \{Pm.Prim.u32_shl: {==}; \{Pm.Prim.u32_shr: {==}; \{Pm.Prim.u32_shln: {==}; \{Pm.Prim.u32_shrn: {==}; \{Pm.Prim.u32_cmp: {==}; \{Pm.Prim.u32_is_eq: {==}; \{Pm.Prim.u32_is_ne: {==}; \{Pm.Prim.u32_is_lt: {==}; \{Pm.Prim.u32_is_le: {==}; \{Pm.Prim.u32_is_gt: {==}; \{Pm.Prim.u32_is_ge: {==}; \{Pm.Prim.u32_is_zero: {==}; \{Pm.Prim.u32_min: {==}; \{Pm.Prim.u32_max: {==}; \{Pm.Prim.u32_to_nat: {==}; \{Pm.Prim.u32_from_nat: {==}; \{Pm.Prim.byte_is_eq: {==}; \{Pm.Prim.byte_from_u32: {==}; \{Pm.Prim.byte_to_u32: {==}; \{Pm.Prim.bool_not: {==}; \{Pm.Prim.bool_and: {==}; \{Pm.Prim.bool_or: {==}; \{Pm.Prim.bool_xor: {==}; \{Pm.Prim.bool_cmp: {==}; \{Pm.Prim.bool_full_add: {==}; \{Pm.Prim.bool_pick: {==}; \{Pm.Prim.cmp_is_eq: {==}; \{Pm.Prim.cmp_is_lt: {==}; \{Pm.Prim.cmp_is_le: {==}; \{Pm.Prim.cmp_is_gt: {==}; \{Pm.Prim.cmp_is_ge: {==}; \{Pm.Prim.word_zero: {==}; \{Pm.Prim.word_not: {==}; \{Pm.Prim.word_and: {==}; \{Pm.Prim.word_or: {==}; \{Pm.Prim.word_xor: {==}; \{Pm.Prim.word_shl_put: {==}; \{Pm.Prim.word_shl: {==}; \{Pm.Prim.word_shr_pad: {==}; \{Pm.Prim.word_shr: {==}; \{Pm.Prim.word_cmp_fin: {==}; \{Pm.Prim.word_inc: {==}; \{Pm.Prim.word_adc: {==}; \{Pm.Prim.word_add: {==}; \{Pm.Prim.word_sub: {==}; \{Pm.Prim.word_mul_go: {==}; \{Pm.Prim.word_mul: {==}; \{Pm.Prim.word_low: {==}; \{Pm.Prim.word_pad: {==}; \{Pm.Prim.u32_lit0: {==}; \{Pm.Prim.word_shl_out_con: {==}; \{Pm.Prim.word_shl_out: {==}; \{Pm.Prim.u32_divmod_go_fin: {==}; \{Pm.Prim.u32_divmod_go_shl: {==}; \{Pm.Prim.u32_divmod_go_rec: {==}; \{Pm.Prim.u32_divmod_go: {==}; \{Pm.Prim.u32_div_fin: {==}; \{Pm.Prim.u32_div_if: {==}; \{Pm.Prim.u32_div: {==}; \{Pm.Prim.u32_mod_fin: {==}; \{Pm.Prim.u32_mod_if: {==}; \{Pm.Prim.u32_mod: {==}; \{Pm.Prim.nat_divmod_go: {==}; \{Pm.Prim.nat_divmod: {==}; \{Pm.Prim.u32_lit1: {==}; \{Pm.Prim.u32_lit_5: {==}; \{Pm.Prim.u32_lit_3: {==}; \{Pm.Prim.u32_lit_f: {==}; \{Pm.Prim.u32_lit_01: {==}; \{Pm.Prim.bool_to_u32: {==}; \{Pm.Prim.u32_log2_go: {==}; \{Pm.Prim.u32_popcount: {==}; \{Pm.Prim.u32_ctz: {==}; \{Pm.Prim.u32_log2: {==}; \{Pm.Prim.flt: f => us.flt(f); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @p2: Pm.Prim -> {ranks(G.us(p2), I.depth(p2)) == True{} : Bool}}(p), h)
+def us.ranks(+p: Pm.Prim, +n: Nat, h: K1.Yes(le(I.depth(p), n))) -> K1.Yes(ranks(G.us(p), n)):
+  ranks.up(G.us(p), I.depth(p), n, {\{Pm.Prim.nat_add: {==}; \{Pm.Prim.nat_sub: {==}; \{Pm.Prim.nat_mul: {==}; \{Pm.Prim.nat_double: {==}; \{Pm.Prim.nat_cmp: {==}; \{Pm.Prim.nat_is_eq: {==}; \{Pm.Prim.nat_is_ne: {==}; \{Pm.Prim.nat_is_lt: {==}; \{Pm.Prim.nat_is_le: {==}; \{Pm.Prim.nat_is_gt: {==}; \{Pm.Prim.nat_is_ge: {==}; \{Pm.Prim.nat_min: {==}; \{Pm.Prim.nat_max: {==}; \{Pm.Prim.word_cmp: {==}; \{Pm.Prim.word_to_nat: {==}; \{Pm.Prim.u32_add: {==}; \{Pm.Prim.u32_sub: {==}; \{Pm.Prim.u32_mul: {==}; \{Pm.Prim.u32_and: {==}; \{Pm.Prim.u32_or: {==}; \{Pm.Prim.u32_xor: {==}; \{Pm.Prim.u32_not: {==}; \{Pm.Prim.u32_inc: {==}; \{Pm.Prim.u32_shl: {==}; \{Pm.Prim.u32_shr: {==}; \{Pm.Prim.u32_shln: {==}; \{Pm.Prim.u32_shrn: {==}; \{Pm.Prim.u32_cmp: {==}; \{Pm.Prim.u32_is_eq: {==}; \{Pm.Prim.u32_is_ne: {==}; \{Pm.Prim.u32_is_lt: {==}; \{Pm.Prim.u32_is_le: {==}; \{Pm.Prim.u32_is_gt: {==}; \{Pm.Prim.u32_is_ge: {==}; \{Pm.Prim.u32_is_zero: {==}; \{Pm.Prim.u32_min: {==}; \{Pm.Prim.u32_max: {==}; \{Pm.Prim.u32_to_nat: {==}; \{Pm.Prim.u32_from_nat: {==}; \{Pm.Prim.byte_is_eq: {==}; \{Pm.Prim.byte_from_u32: {==}; \{Pm.Prim.byte_to_u32: {==}; \{Pm.Prim.bool_not: {==}; \{Pm.Prim.bool_and: {==}; \{Pm.Prim.bool_or: {==}; \{Pm.Prim.bool_xor: {==}; \{Pm.Prim.bool_cmp: {==}; \{Pm.Prim.bool_full_add: {==}; \{Pm.Prim.bool_pick: {==}; \{Pm.Prim.cmp_is_eq: {==}; \{Pm.Prim.cmp_is_lt: {==}; \{Pm.Prim.cmp_is_le: {==}; \{Pm.Prim.cmp_is_gt: {==}; \{Pm.Prim.cmp_is_ge: {==}; \{Pm.Prim.word_zero: {==}; \{Pm.Prim.word_not: {==}; \{Pm.Prim.word_and: {==}; \{Pm.Prim.word_or: {==}; \{Pm.Prim.word_xor: {==}; \{Pm.Prim.word_shl_put: {==}; \{Pm.Prim.word_shl: {==}; \{Pm.Prim.word_shr_pad: {==}; \{Pm.Prim.word_shr: {==}; \{Pm.Prim.word_cmp_fin: {==}; \{Pm.Prim.word_inc: {==}; \{Pm.Prim.word_adc: {==}; \{Pm.Prim.word_add: {==}; \{Pm.Prim.word_sub: {==}; \{Pm.Prim.word_mul_go: {==}; \{Pm.Prim.word_mul: {==}; \{Pm.Prim.word_low: {==}; \{Pm.Prim.word_pad: {==}; \{Pm.Prim.u32_lit0: {==}; \{Pm.Prim.word_shl_out_con: {==}; \{Pm.Prim.word_shl_out: {==}; \{Pm.Prim.u32_divmod_go_fin: {==}; \{Pm.Prim.u32_divmod_go_shl: {==}; \{Pm.Prim.u32_divmod_go_rec: {==}; \{Pm.Prim.u32_divmod_go: {==}; \{Pm.Prim.u32_div_fin: {==}; \{Pm.Prim.u32_div_if: {==}; \{Pm.Prim.u32_div: {==}; \{Pm.Prim.u32_mod_fin: {==}; \{Pm.Prim.u32_mod_if: {==}; \{Pm.Prim.u32_mod: {==}; \{Pm.Prim.nat_divmod_go: {==}; \{Pm.Prim.nat_divmod: {==}; \{Pm.Prim.u32_lit1: {==}; \{Pm.Prim.u32_lit_5: {==}; \{Pm.Prim.u32_lit_3: {==}; \{Pm.Prim.u32_lit_f: {==}; \{Pm.Prim.u32_lit_01: {==}; \{Pm.Prim.bool_to_u32: {==}; \{Pm.Prim.u32_log2_go: {==}; \{Pm.Prim.u32_popcount: {==}; \{Pm.Prim.u32_ctz: {==}; \{Pm.Prim.u32_log2: {==}; \{Pm.Prim.flt: f => us.flt(f); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @p2: Pm.Prim -> K1.Yes(ranks(G.us(p2), I.depth(p2)))}(p), h)
 
 # the answer whether f is p is the same with ga and with gb, when they say the
 # same of the defs that f calls. R: what is known of the names of these defs
@@ -672,19 +672,19 @@ def is.same(f: Maybe<&2, Pm.Fit>, +p: Pm.Prim, -ga: List<&2, Pm.Prim> -> List<&2
     case None{}:
       {==}
     case Some{Pm.Fit{+q, +us, +es}}:
-      By.bool.of(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), b => {Pm.Bool.all(b, u => ga(us, es)) == Pm.Bool.all(b, u => gb(us, es)) : Bool}, hb => ih(us, es, hr, (%I.id.inj(q, p, S.nat.eq(Pm.Prim.id(q), Pm.Prim.id(p), hb)) : {us == G.us(_) : List<&2, Pm.Prim>}; hf)), hb => {==})
+      By.bool.of(Nat.is_eq(Pm.Prim.id(q), Pm.Prim.id(p)), b => {Sd.Bool.then(b, u => ga(us, es)) == Sd.Bool.then(b, u => gb(us, es)) : Bool}, hb => ih(us, es, hr, (%I.id.inj(q, p, K1.eq.nat(Pm.Prim.id(q), Pm.Prim.id(p), hb)) : {us == G.us(_) : List<&2, Pm.Prim>}; hf)), hb => {==})
 
-def all.same(-a: Bool, -b: Bool, -c: Bool, -d: Bool, h: {a == b : Bool}, g: {c == d : Bool}) -> {Pm.Bool.all(a, u => c) == Pm.Bool.all(b, u => d) : Bool}:
-  %h : {Pm.Bool.all(a, u => c) == Pm.Bool.all(_, u => d) : Bool}
-  %g : {Pm.Bool.all(a, u => c) == Pm.Bool.all(a, u => _) : Bool}
+def all.same(-a: Bool, -b: Bool, -c: Bool, -d: Bool, h: {a == b : Bool}, g: {c == d : Bool}) -> {Sd.Bool.then(a, u => c) == Sd.Bool.then(b, u => d) : Bool}:
+  %h : {Sd.Bool.then(a, u => c) == Sd.Bool.then(_, u => d) : Bool}
+  %g : {Sd.Bool.then(a, u => c) == Sd.Bool.then(a, u => _) : Bool}
   {==}
 
-def ranks.of(-us: List<&2, Pm.Prim>, -p: Pm.Prim, -n: Nat, h: {ranks(G.us(p), n) == True{} : Bool}, e: {us == G.us(p) : List<&2, Pm.Prim>}) -> {ranks(us, n) == True{} : Bool}:
-  %Equal.sym(List<&2, Pm.Prim>, us, G.us(p), e) : {ranks(_, n) == True{} : Bool}
+def ranks.of(-us: List<&2, Pm.Prim>, -p: Pm.Prim, -n: Nat, h: K1.Yes(ranks(G.us(p), n)), e: {us == G.us(p) : List<&2, Pm.Prim>}) -> K1.Yes(ranks(us, n)):
+  %Equal.sym(List<&2, Pm.Prim>, us, G.us(p), e) : K1.Yes(ranks(_, n))
   h
 
 # two depths that are enough give the same answer
-def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<&2, Pm.Prim>, cs: List<&2, List<&2, Word(8n)>>, +hn: {ranks(ps, n) == True{} : Bool}, +hm: {ranks(ps, m) == True{} : Bool}) ->
+def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<&2, Pm.Prim>, cs: List<&2, List<&2, Word(8n)>>, +hn: K1.Yes(ranks(ps, n)), +hm: K1.Yes(ranks(ps, m))) ->
   {Pm.Prims.are(px, n, t, ps, cs) == Pm.Prims.are(px, m, t, ps, cs) : Bool}:
   match n m ps cs:
     case 0n 0n +ps0 +cs0:
@@ -694,13 +694,13 @@ def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<
     case 0n 1n++y Nil{} Con{_, _}:
       {==}
     case 0n 1n++y Con{_, _} +cs0:
-      K.ff({Pm.Prims.are(px, 0n, t, ps, cs0) == Pm.Prims.are(px, 1n+y, t, ps, cs0) : Bool}, hn)
+      K1.ff({Pm.Prims.are(px, 0n, t, ps, cs0) == Pm.Prims.are(px, 1n+y, t, ps, cs0) : Bool}, hn)
     case 1n++x 0n Nil{} Nil{}:
       {==}
     case 1n++x 0n Nil{} Con{_, _}:
       {==}
     case 1n++x 0n Con{_, _} +cs0:
-      K.ff({Pm.Prims.are(px, 1n+x, t, ps, cs0) == Pm.Prims.are(px, 0n, t, ps, cs0) : Bool}, hm)
+      K1.ff({Pm.Prims.are(px, 1n+x, t, ps, cs0) == Pm.Prims.are(px, 0n, t, ps, cs0) : Bool}, hm)
     case 1n++x 1n++y Nil{} Nil{}:
       {==}
     case 1n++x 1n++y Nil{} Con{_, _}:
@@ -710,9 +710,9 @@ def fuel(+px: List<&2, Word(8n)>, n: Nat, m: Nat, +t: Nm.Trie<Bk.Def>, ps: List<
     case 1n++x 1n++y Con{+p, +ps2} Con{+c, +cs2}:
       +dx = le(I.depth(p), x)
       +dy = le(I.depth(p), y)
-      +rx = us.ranks(p, x, S.all.l(dx, u => ranks(ps2, 1n+x), hn))
-      +ry = us.ranks(p, y, S.all.l(dy, u => ranks(ps2, 1n+y), hm))
+      +rx = us.ranks(p, x, Bo.then.l(dx, u => ranks(ps2, 1n+x), hn))
+      +ry = us.ranks(p, y, Bo.then.l(dy, u => ranks(ps2, 1n+y), hm))
       all.same(Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, x, t, vs, es)), Pm.Fit.is(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, y, t, vs, es)), Pm.Prims.are(px, 1n+x, t, ps2, cs2), Pm.Prims.are(px, 1n+y, t, ps2, cs2),
         is.same(So.fit(px, t, c), p, vs => es => Pm.Prims.are(px, x, t, vs, es), vs => es => Pm.Prims.are(px, y, t, vs, es), c, L.bod(Sp.Defs.first(Nm.Trie.get(Bk.Def, c, t))), es => Unit, F.fit.us(px, Nm.Trie.get(Bk.Def, c, t), c), Unit{},
           vs => es => r => e => fuel(px, x, y, t, vs, es, ranks.of(vs, p, x, rx, e), ranks.of(vs, p, y, ry, e))),
-        fuel(px, 1n+x, 1n+y, t, ps2, cs2, S.all.r(dx, u => ranks(ps2, 1n+x), hn), S.all.r(dy, u => ranks(ps2, 1n+y), hm)))
+        fuel(px, 1n+x, 1n+y, t, ps2, cs2, Bo.then.r(dx, u => ranks(ps2, 1n+x), hn), Bo.then.r(dy, u => ranks(ps2, 1n+y), hm)))

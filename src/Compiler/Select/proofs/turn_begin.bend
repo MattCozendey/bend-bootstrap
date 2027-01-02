@@ -26,6 +26,8 @@ import ./turn_spec.bend as Ts
 import ./turn_free.bend as Fr
 import ./turn_bytes.bend as By
 import ./turn_input.bend as Ti
+import ../../../Shared/shared.bend as Sd
+import ./terms.bend as Te
 
 # The bottom frame
 # ----------------
@@ -60,13 +62,14 @@ def bottom.flat(m: List<&2, Nt.Wd>) -> {Nt.Mem.get(Bottom.put(m), Nt.Flat.at()) 
 
 # the word i of it
 def bottom.word(+m: List<&2, Nt.Wd>, -i: Nat) -> {Nt.Mem.get(Hp.Mem.words(2n, Bottom.put(m), Rt.Bottom.frame()), i) == Nt.Mem.get(Bottom.words(), i) : Nt.Wd}:
-  Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => Nt.Mem.get(ws, i), Hp.Mem.words(2n, Bottom.put(m), Rt.Bottom.frame()), Bottom.words(), Hp.put.words(Bottom.words(), m, Rt.Bottom.frame()))
+  %Hp.put.words(Bottom.words(), m, Rt.Bottom.frame()) : {Nt.Mem.get(Hp.Mem.words(2n, Bottom.put(m), Rt.Bottom.frame()), i) == Nt.Mem.get(_, i) : Nt.Wd}
+  {==}
 
 # The code of Rt.run
 # ------------------
 
 def Run.call() -> Nt.Ins:
-  Rt.Go(Rt.Rt.input(), [Rt.L(0n), Rt.L(1n), Rt.W(Nt.Wd.ctor{Pg.Program.name.nil()})])
+  Rt.Go(Rt.Rt.input(), [Rt.L(0n), Rt.L(1n), Rt.W(Te.ctor.nil())])
 
 def Run.next() -> Nt.Ins:
   Nt.Ins.store{Rt.A(Rt.Bottom.frame()), 1n, Rt.W(Nt.Wd.none{}), Run.call()}
@@ -93,7 +96,7 @@ def run.store(p: Nat, +i: Nat, +w: Nt.Wd, +c: Nt.Ins, +ls: List<&2, Nt.Wd>, +m: 
 def Run.locals(+a: Nat, +n: Nat) -> List<&2, Nt.Wd>:
   [Nt.Wd.adr{a}, Nt.Wd.num{n}]
 
-def start.goes(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
+def start.goes(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.in.of(y, fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
   {Ts.Turn.run(p, a, n, Hp.State.of(m, r, g), fs) == Nt.Ins.run(p, Run.call(), Run.locals(a, n), Hp.State.of(Bottom.put(m), r, g), fs) : Nt.Res}:
   +ls = Run.locals(a, n)
   +hdr = {Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}} : Nt.Wd}
@@ -104,48 +107,51 @@ def start.goes(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, N
   +s1 = Hp.State.of(m1, r, g)
   +s2 = Hp.State.of(Bottom.put(m), r, g)
   +e = Nt.Ins.run(p, Run.call(), ls, s2, fs)
-  Equal.trans(Nt.Res, Ts.Turn.run(p, a, n, s, fs), Nt.Ins.run(p, Run.code(), ls, s, fs), e, Rk.fn.run(p, Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code(), ls, s, fs, Fu.find(Rt.Runtime.funs.of(y), 24n, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code()}, fs, linked, {==}), {==}),
-    Equal.trans(Nt.Res, Nt.Ins.run(p, Run.code(), ls, s, fs), Nt.Ins.run(p, Run.next(), ls, s1, fs), e, run.store(p, 0n, hdr, Run.next(), ls, m, r, g, fs, s1, Hp.store(y, q, max, m, r, g, new, old, live, 2n, hdr, K.le.lt(2n, end, K.le.trans(3n, 4n, end, {==}, four)), {==})),
-      run.store(p, 1n, Nt.Wd.none{}, Run.call(), ls, m1, r, g, fs, s2, Hp.store(y, q, max, m1, r, g, new, old, live, 3n, Nt.Wd.none{}, K.le.lt(3n, end, four), {==}))))
+  %run.store(p, 1n, Nt.Wd.none{}, Run.call(), ls, m1, r, g, fs, s2, Hp.store(y, q, max, m1, r, g, new, old, live, 3n, Nt.Wd.none{}, K.le.lt(3n, end, four), {==})) : {Ts.Turn.run(p, a, n, s, fs) == _ : Nt.Res}
+  %run.store(p, 0n, hdr, Run.next(), ls, m, r, g, fs, s1, Hp.store(y, q, max, m, r, g, new, old, live, 2n, hdr, K.le.lt(2n, end, K.le.trans(3n, 4n, end, {==}, four)), {==})) : {Ts.Turn.run(p, a, n, s, fs) == _ : Nt.Res}
+  Sr.fn.run(p, Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code(), ls, s, fs, Fu.find(Rt.Runtime.funs.of(y), 24n, Nt.Fun{Nt.Fn.rt{Rt.Rt.run()}, 2n, Run.code()}, fs, linked, {==}), {==})
 
-def start.step(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
-  {Ts.Turn.run(1n+p, a, n, Hp.State.of(m, r, g), fs) == Ti.Input.run(p, a, n, Nt.Wd.ctor{Pg.Program.name.nil()}, Hp.State.of(Bottom.put(m), r, g), fs) : Nt.Res}:
+def start.step(+p: Nat, +y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.in.of(y, fs), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +a: Nat, +n: Nat) ->
+  {Ts.Turn.run(1n+p, a, n, Hp.State.of(m, r, g), fs) == Ti.Input.run(p, a, n, Te.ctor.nil(), Hp.State.of(Bottom.put(m), r, g), fs) : Nt.Res}:
   +ls = Run.locals(a, n)
-  +nil = {Nt.Wd.ctor{Pg.Program.name.nil()} : Nt.Wd}
+  +nil = {Te.ctor.nil() : Nt.Wd}
   +s2 = Hp.State.of(Bottom.put(m), r, g)
-  Equal.trans(Nt.Res, Ts.Turn.run(1n+p, a, n, Hp.State.of(m, r, g), fs), Nt.Ins.run(1n+p, Run.call(), ls, s2, fs), Ti.Input.run(p, a, n, nil, s2, fs), start.goes(1n+p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
-    Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.input()}, [Rt.L(0n), Rt.L(1n), Rt.W(nil)], ls, s2, fs, [Nt.Wd.adr{a}, Nt.Wd.num{n}, nil], {==}))
+  %Sr.run.jump(p, Nt.Fn.rt{Rt.Rt.input()}, [Rt.L(0n), Rt.L(1n), Rt.W(nil)], ls, s2, fs, [Nt.Wd.adr{a}, Nt.Wd.num{n}, nil], {==}) : {Ts.Turn.run(1n+p, a, n, Hp.State.of(m, r, g), fs) == _ : Nt.Res}
+  start.goes(1n+p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n)
 
 # The law
 # -------
 
 # the heap that Rt.input gets, for the bytes i, of which n are left: all
 def start.ready(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +q: Gc.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Gc.Regs, +g: Hp.Eng, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +fl: Nt.Wd, +fe: {Nt.Mem.get(m, Nt.Flat.at()) == fl : Nt.Wd}, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +live: Hp.Live(y, q, max, r, g, new, old),
-  hz: Ah.Holds(z, m, new, old, Gc.Regs.next(r)), words: By.words(i, m, a), room: Gc.Regs.room(r, Nat.add(By.len(i), By.len(i))), low: Gc.Le(Nat.add(Nt.Byte.words(By.len(i)), a), Gc.Regs.hp(r)), four: Gc.Le(Nat.add(2n, Rt.Bottom.frame()), a), free: Ss.T(Ts.Tree.is_free(z))) ->
-  Ti.Ready(y, q, max, fl, z, i, a, By.len(i), Nil{}, Nt.Wd.ctor{Pg.Program.name.nil()}, Ss.Here{Bottom.put(m), r, g, new, old}):
-  +wb = Nt.Byte.words(By.len(i))
+  hz: Ah.Holds(z, m, new, old, Gc.Regs.next(r)), words: By.words(i, m, a), room: Gc.Regs.room(r, Nat.add(Sd.Name.len(i), Sd.Name.len(i))), low: Gc.Le(Nat.add(Nt.Byte.words(Sd.Name.len(i)), a), Gc.Regs.hp(r)), four: Gc.Le(Nat.add(2n, Rt.Bottom.frame()), a), free: K.Yes(Ts.Tree.is_free(z))) ->
+  Ti.Ready(y, q, max, fl, z, i, a, Sd.Name.len(i), Nil{}, Te.ctor.nil(), Ss.Here{Bottom.put(m), r, g, new, old}):
+  -t3 = Gc.Le(4n, Rt.Layout.old(y))
+  -t1 = Gc.Le(4n, Rt.Layout.start(y))
+  +wb = Nt.Byte.words(Sd.Name.len(i))
   +m2 = Bottom.put(m)
-  +ls = {(+start = Rt.Layout.start(y); +spare = Rt.Layout.spare(y); +low2 = K.p2.fst(Gc.Le(4n, start), Gc.And(Gc.Le(1n, spare), Gc.Le(spare, Rt.Layout.nursery(y))), Wr.nums(y, fine)); (low2, K.le.trans(4n, start, Rt.Layout.old(y), low2, K.le.add(start, Rt.Layout.nursery(y))))) : Gc.And(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)))}
-  +stay = {\{Tuple: n => o => (Wr.same.put(new, m, Bottom.words(), Rt.Bottom.frame(), n), Wr.same.put(old, m, Bottom.words(), Rt.Bottom.frame(), o)); \{}} : @past2: Past(new, old) -> Fr.Stay(new, old, m, Bottom.put(m))}(past.of(y, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), K.p2.fst(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)), ls), K.p2.snd(Gc.Le(4n, Rt.Layout.start(y)), Gc.Le(4n, Rt.Layout.old(y)), ls)))
-  ((live, Equal.trans(Nt.Wd, Nt.Mem.get(m2, Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, bottom.flat(m), fe)), (Fr.stays(z, new, old, m, m2, stay, bottom.flat(m), free, Gc.Regs.next(r), hz), ((+m22 = Bottom.put(m); +hdr = {Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}} : Nt.Wd}; +e0 = {bottom.word(m, 0n) : {Nt.Mem.get(m22, 2n) == hdr : Nt.Wd}}; +e1 = {bottom.word(m, 1n) : {Nt.Mem.get(m22, 3n) == Nt.Wd.none{} : Nt.Wd}}; Inl{Hk.cell.out(Nt.Cell.frame{}, False{}, Re.Pair.trees(Gc.Tree.leaf{hdr}, Gc.Tree.leaf{Nt.Wd.none{}}), m22, new, old, Rt.Bottom.frame(), False{}, ((%Equal.sym(Nt.Wd, Nt.Mem.get(m22, 2n), hdr, e0) : {Nt.Op.size.of(Nt.Cell.frame{}, _) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Op.size.of(Nt.Cell.frame{}, Nt.Mem.get(m22, 2n)) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}), ({==}, Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m22, 2n), hdr, e0), ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m22, 3n), Nt.Wd.none{}, e1), ({==}, Unit{})))))))}})))}), (Inl{({==}, {==})}, ({==},
+  +ls = {(+start = Rt.Layout.start(y); +spare = Rt.Layout.spare(y); +low2 = K.p2.fst(Gc.Le(4n, start), Gc.And(Gc.Le(1n, spare), Gc.Le(spare, Rt.Layout.nursery(y))), Wr.nums(y, fine)); (low2, K.le.trans(4n, start, Rt.Layout.old(y), low2, K.le.add(start, Rt.Layout.nursery(y))))) : Gc.And(t1, t3)}
+  +stay = {\{Tuple: n => o => (Wr.same.put(new, m, Bottom.words(), Rt.Bottom.frame(), n), Wr.same.put(old, m, Bottom.words(), Rt.Bottom.frame(), o)); \{}} : @past2: Past(new, old) -> Fr.Stay(new, old, m, Bottom.put(m))}(past.of(y, r, new, old, Wr.live.fit(y, q, max, r, g, new, old, live), K.p2.fst(t1, t3, ls), K.p2.snd(t1, t3, ls)))
+  ((live, (%fe : {Nt.Mem.get(m2, Nt.Flat.at()) == _ : Nt.Wd}; bottom.flat(m))), (Fr.stays(z, new, old, m, m2, stay, bottom.flat(m), free, Gc.Regs.next(r), hz), ((+m22 = Bottom.put(m); -t2 = Nt.Mem.get(m22, 2n); +hdr = {Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}} : Nt.Wd}; +e0 = {bottom.word(m, 0n) : {t2 == hdr : Nt.Wd}}; +e1 = {bottom.word(m, 1n) : {Nt.Mem.get(m22, 3n) == Nt.Wd.none{} : Nt.Wd}}; Inl{Hk.cell.out(Nt.Cell.frame{}, False{}, Re.Pair.trees(Gc.Tree.leaf{hdr}, Gc.Tree.leaf{Nt.Wd.none{}}), m22, new, old, Rt.Bottom.frame(), False{}, ((%Equal.sym(Nt.Wd, t2, hdr, e0) : {Nt.Op.size.of(Nt.Cell.frame{}, _) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}; {==} : {Nt.Op.size.of(Nt.Cell.frame{}, t2) == Some{Nt.Wd.num{2n}} : Maybe<&2, Nt.Wd>}), ({==}, Inr{Inr{({==}, ({==}, ({==}, (Equal.sym(Nt.Wd, t2, hdr, e0), ({==}, (Equal.sym(Nt.Wd, Nt.Mem.get(m22, 3n), Nt.Wd.none{}, e1), ({==}, Unit{})))))))}})))}), (Inl{({==}, {==})}, ({==},
     (Equal.trans(List<&2, Nt.Wd>, Hp.Mem.words(wb, m2, a), Hp.Mem.words(wb, m, a), Nt.Bytes.words(i), M.put.high(Bottom.words(), wb, m, Rt.Bottom.frame(), a, four), words), (room, low)))))))
 
 # Rt.input takes the bytes i from the last to the first
-def loop.all(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: Ti.Ready(y, q, max, fl, z, i, a, By.len(i), Nil{}, w, h)) ->
-  Ti.Goes(y, q, max, fl, z, i, fs, 1n+By.len(i), p => Ti.Input.run(p, a, By.len(i), w, Ss.Here.state(h), fs)):
-  +rs = By.Back(i, Nil{})
-  +e = By.back.twice(i)
-  +l = Equal.trans(Nat, By.len(rs), Nat.add(By.len(i), 0n), By.len(i), By.back.len(i, Nil{}), K.add.zero(By.len(i)))
-  +r0 = {(%Equal.sym(Nat, By.len(rs), By.len(i), l) : Ti.Ready(y, q, max, fl, z, i, a, _, Nil{}, w, h); ready) : Ti.Ready(y, q, max, fl, z, i, a, By.len(rs), Nil{}, w, h)}
-  +r1 = {(%Equal.sym(List<&2, Word(8n)>, By.Back(rs, Nil{}), i, e) : Ti.Ready(y, q, max, fl, z, _, a, By.len(rs), Nil{}, w, h); r0) : Ti.Ready(y, q, max, fl, z, By.Back(rs, Nil{}), a, By.len(rs), Nil{}, w, h)}
+def loop.all(+y: Rt.Layout, +fine: Gc.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Gc.in.of(y, fs), +q: Gc.Lim, +max: Nat, +fl: Nt.Wd, +z: Gc.Tree, +i: List<&2, Word(8n)>, +a: Nat, +w: Nt.Wd, +h: Ss.Here, ready: Ti.Ready(y, q, max, fl, z, i, a, Sd.Name.len(i), Nil{}, w, h)) ->
+  Ti.Goes(y, q, max, fl, z, i, fs, 1n+Sd.Name.len(i), p => Ti.Input.run(p, a, Sd.Name.len(i), w, Ss.Here.state(h), fs)):
+  -t1 = Sd.Name.rev(Sd.Name.rev(i, Nil{}), Nil{})
+  +rs = Sd.Name.rev(i, Nil{})
+  +e = {(%K.app.nil(Word(8n), i) : {t1 == _ : List<&2, Word(8n)>}; By.back.back(i, Nil{}, Nil{})) : {t1 == i : List<&2, Word(8n)>}}
+  +l = Equal.trans(Nat, Sd.Name.len(rs), Nat.add(Sd.Name.len(i), 0n), Sd.Name.len(i), By.back.len(i, Nil{}), K.add.zero(Sd.Name.len(i)))
+  +r0 = {(%Equal.sym(Nat, Sd.Name.len(rs), Sd.Name.len(i), l) : Ti.Ready(y, q, max, fl, z, i, a, _, Nil{}, w, h); ready) : Ti.Ready(y, q, max, fl, z, i, a, Sd.Name.len(rs), Nil{}, w, h)}
+  +r1 = {(%Equal.sym(List<&2, Word(8n)>, Sd.Name.rev(rs, Nil{}), i, e) : Ti.Ready(y, q, max, fl, z, _, a, Sd.Name.len(rs), Nil{}, w, h); r0) : Ti.Ready(y, q, max, fl, z, Sd.Name.rev(rs, Nil{}), a, Sd.Name.len(rs), Nil{}, w, h)}
   %l : Ti.Goes(y, q, max, fl, z, i, fs, 1n+_, p => Ti.Input.run(p, a, _, w, Ss.Here.state(h), fs))
-  %e : Ti.Goes(y, q, max, fl, z, _, fs, 1n+By.len(rs), p => Ti.Input.run(p, a, By.len(rs), w, Ss.Here.state(h), fs))
+  %e : Ti.Goes(y, q, max, fl, z, _, fs, 1n+Sd.Name.len(rs), p => Ti.Input.run(p, a, Sd.Name.len(rs), w, Ss.Here.state(h), fs))
   Ti.loop(rs, y, fine, fs, linked, q, max, fl, z, a, Nil{}, w, h, r1)
 
 def Ts.begins(y, fine, fs, linked, q, max, m, r, g, new, old, z, i, a, ws, fl, fe, input, free):
   (+live, (hz, (_, (words, (room, (low, (_, four))))))) = input
-  +n = By.len(i)
+  +n = Sd.Name.len(i)
   +nil = {Nt.Wd.ctor{Pg.Program.name.nil()} : Nt.Wd}
   Ti.goes.step(y, q, max, fl, z, i, fs, 1n+n, p => Ts.Turn.run(p, a, n, Hp.State.of(m, r, g), fs), p => Ti.Input.run(p, a, n, nil, Hp.State.of(Bottom.put(m), r, g), fs), +p => start.step(p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
-    +p => start.step(p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n), start.goes(0n, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
+    p => start.step(p, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n), start.goes(0n, y, fine, fs, linked, q, max, m, r, g, new, old, live, a, n),
     loop.all(y, fine, fs, linked, q, max, fl, z, i, a, nil, Ss.Here{Bottom.put(m), r, g, new, old}, start.ready(y, fine, q, max, m, r, g, new, old, fl, fe, z, i, a, live, hz, words, room, low, four, free)))

@@ -14,17 +14,17 @@ import ../../Object/impl.bend as Ob
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../spec.bend as Sp
-import ../../../Build/proofs/kit.bend as K
 import ./walk_codes.bend as Cd
 import ../../../../Shared/proofs/u32.bend as U321
 import ../../../../Shared/proofs/split.bend as By
+import ../../../Spirv/Link/proofs/terms.bend as Te
 
 def Fs() -> Data:
   Maybe<&2, List<&2, Sp.Function>>
 
 # two numbers of a module differ in 32 bits too
-def later.ne(+m: Nat, +n: Nat, lt: {Nat.is_lt(m, n) == True{} : Bool}, +fn: {Nw.fits(32n, n) == True{} : Bool}, +fm: {Nw.fits(32n, m) == True{} : Bool}) -> {U32.is_eq(U32.from_nat(n), U32.from_nat(m)) == False{} : Bool}:
-  By.bool.of(U32.is_eq(U32.from_nat(n), U32.from_nat(m)), b => {b == False{} : Bool}, e => (+s = {Q.eq.of(U32.from_nat(n), U32.from_nat(m), e) : {U32.from_nat(n) == U32.from_nat(m) : U32}}; +q = {Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, fn)), (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), s) : {U32.to_nat(_) == m : Nat}; U321.to.from(m, fm))) : {n == m : Nat}}; K.ft({True{} == False{} : Bool}, Equal.trans(Bool, True{}, Nat.is_eq(m, n), False{}, Equal.sym(Bool, Nat.is_eq(m, n), True{}, (%Equal.sym(Nat, n, m, q) : {Nat.is_eq(m, _) == True{} : Bool}; Kt.eq.refl(m))), Kt.lt.ne(m, n, lt)))), e => {==})
+def later.ne(+m: Nat, +n: Nat, lt: Kt.Yes(Nat.is_lt(m, n)), +fn: Kt.Yes(Nw.fits(32n, n)), +fm: Kt.Yes(Nw.fits(32n, m))) -> Kt.No(Te.is_eq.of2(n, m)):
+  By.bool.of(Te.is_eq.of2(n, m), b => Kt.No(b), e => (+s = {Q.eq.of(U32.from_nat(n), U32.from_nat(m), e) : {U32.from_nat(n) == U32.from_nat(m) : U32}}; +q = {Equal.trans(Nat, n, U32.to_nat(U32.from_nat(n)), m, Equal.sym(Nat, U32.to_nat(U32.from_nat(n)), n, U321.to.from(n, fn)), (%Equal.sym(U32, U32.from_nat(n), U32.from_nat(m), s) : {U32.to_nat(_) == m : Nat}; U321.to.from(m, fm))) : {n == m : Nat}}; Kt.ft(Kt.No(True{}), (%Kt.lt.ne(m, n, lt) : {True{} == _ : Bool}; Equal.sym(Bool, Nat.is_eq(m, n), True{}, (%Equal.sym(Nat, n, m, q) : Kt.Yes(Nat.is_eq(m, _)); Kt.eq.refl(m)))))), e => {==})
 
 # Names of later numbers
 # ----------------------
@@ -35,7 +35,7 @@ def Later(ns: List<&2, Sp.Named>, -i: U32) -> Data:
     case Nil{}:
       Unit
     case Con{Sp.Named{j, _}, _}:
-      {U32.is_eq(j, i) == False{} : Bool}
+      Kt.No(U32.is_eq(j, i))
 
 # ns has a name for each function of ss, from the number i on, which leads to its home
 def Right(ss: List<&2, Nu.Slot>, ns: List<&2, Sp.Named>, +i: U32) -> Data:
@@ -44,16 +44,16 @@ def Right(ss: List<&2, Nu.Slot>, ns: List<&2, Sp.Named>, +i: U32) -> Data:
       {ns == ss : List<&2, Sp.Named>}
     case Con{Nu.Slot.fn{h, _, _}, rest}:
       Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, List<&2, Sp.Named>, ms =>
-        K.P2({ns == Con{Sp.Named{i, k}, ms} : List<&2, Sp.Named>}, K.P2({Sp.Name.home(k) == h : Nt.Home}, Right(rest, ms, U32.inc(i))))>>
+        Kt.P2({ns == Con{Sp.Named{i, k}, ms} : List<&2, Sp.Named>}, Kt.P2({Sp.Name.home(k) == h : Nt.Home}, Right(rest, ms, U32.inc(i))))>>
     case Con{Nu.Slot.empty{}, rest}:
       Right(rest, ns, U32.inc(i))
 
-def fits.next(+m: Nat, +n: Nat, h: {Nw.fits(32n, Nat.add(m, 1n+n)) == True{} : Bool}) -> {Nw.fits(32n, Nat.add(1n+m, n)) == True{} : Bool}:
-  %Kt.add.succ(m, n) : {Nw.fits(32n, _) == True{} : Bool}
+def fits.next(+m: Nat, +n: Nat, h: Kt.Yes(Nw.fits(32n, Nat.add(m, 1n+n)))) -> Kt.Yes(Nw.fits(32n, Nat.add(1n+m, n))):
+  %Kt.add.succ(m, n) : Kt.Yes(Nw.fits(32n, _))
   h
 
 # m: a number before the number n of the first function of ss
-def later.of(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +n: Nat, +m: Nat, +lt: {Nat.is_lt(m, n) == True{} : Bool}, +fm: {Nw.fits(32n, m) == True{} : Bool}, +h: {Nw.fits(32n, Nat.add(n, List.length(&2, Nu.Slot, ss))) == True{} : Bool},
+def later.of(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +n: Nat, +m: Nat, +lt: Kt.Yes(Nat.is_lt(m, n)), +fm: Kt.Yes(Nw.fits(32n, m)), +h: Kt.Yes(Nw.fits(32n, Nat.add(n, List.length(&2, Nu.Slot, ss)))),
   r: Right(ss, ns, U32.from_nat(n))) -> Later(ns, U32.from_nat(m)):
   match ss:
     case Nil{}:
@@ -79,7 +79,7 @@ def zip.skip(ns: List<&2, Sp.Named>, +c: Cd.Bs(), +cs: List<&2, Cd.Bs()>, +i: U3
 # ---------
 
 # FACT: the codes and the names of the functions ss, from the number m on, are these functions
-def zip.ok(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +m: Nat, +h: {Nw.fits(32n, Nat.add(m, List.length(&2, Nu.Slot, ss))) == True{} : Bool}, +r: Right(ss, ns, U32.from_nat(m))) ->
+def zip.ok(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +rt: Ob.Obj, +ps: List<&2, Nu.Part>, +l: Lk.Linked, +m: Nat, +h: Kt.Yes(Nw.fits(32n, Nat.add(m, List.length(&2, Nu.Slot, ss)))), +r: Right(ss, ns, U32.from_nat(m))) ->
   {Sp.Functions.zip(Cd.Codes(ss, rt, ps, l), ns, U32.from_nat(m)) == Some{Sp.Slots.functions(ss, rt, ps, l)} : Fs()}:
   match ss:
     case Nil{}:
@@ -97,8 +97,9 @@ def zip.ok(ss: List<&2, Nu.Slot>, +ns: List<&2, Sp.Named>, +rt: Ob.Obj, +ps: Lis
       %Equal.sym(Nt.Home, Sp.Name.home(k), g, eh) : {Sp.Functions.con(_, c, Sp.Functions.zip(cs, ms, U32.inc(i))) == Some{Con{Sp.Function{g, c}, fs}} : Fs()}
       Equal.cong(Fs(), Fs(), x => Sp.Functions.con(g, c, x), Sp.Functions.zip(cs, ms, U32.inc(i)), Some{fs}, zip.ok(rest, ms, rt, ps, l, 1n+m, fits.next(m, List.length(&2, Nu.Slot, rest), h), r2))
     case Con{Nu.Slot.empty{}, +rest}:
+      +t1 = fits.next(m, List.length(&2, Nu.Slot, rest), h)
       +i = U32.from_nat(m)
       +c = Sp.Body.code(Ob.Body.filler(), Nu.Slot.rows(Nu.Slot.empty{}, rt, ps, l))
       zip.skip(ns, c, Cd.Codes(rest, rt, ps, l), i, Sp.Slots.functions(rest, rt, ps, l),
-        later.of(rest, ns, 1n+m, m, Kt.le.lt(m, 1n+m, Kt.le.refl(1n+m)), Nw.fits.add(32n, m, 1n+List.length(&2, Nu.Slot, rest), h), fits.next(m, List.length(&2, Nu.Slot, rest), h), r),
-        zip.ok(rest, ns, rt, ps, l, 1n+m, fits.next(m, List.length(&2, Nu.Slot, rest), h), r))
+        later.of(rest, ns, 1n+m, m, Kt.lt.refl(m), Nw.fits.add(32n, m, 1n+List.length(&2, Nu.Slot, rest), h), t1, r),
+        zip.ok(rest, ns, rt, ps, l, 1n+m, t1, r))

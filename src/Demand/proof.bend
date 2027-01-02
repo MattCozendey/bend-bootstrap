@@ -30,6 +30,10 @@ import ./graph.bend as G
 import ./impl.bend as Dm
 import ./spec.bend as Sp
 import ../Shared/proofs/split.bend as By
+import ../Shared/proofs/kit.bend as K
+import ../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
+import ../Solver/Core/proofs/terms.bend as Te2
 
 # Proofs of src/Demand/spec.bend
 # ==============================
@@ -37,47 +41,8 @@ import ../Shared/proofs/split.bend as By
 # Basic Bool / Maybe helpers
 # --------------------------
 
-def bool_and_l(+a: Bool, +b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {a == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def is_true(b: Bool) -> Data:
-  match b:
-    case True{}:
-      Unit
-    case False{}:
-      Empty
-
-def bool_and_r(+a: Bool, +b: Bool, h: {Bool.and(a, b) == True{} : Bool}) -> {b == True{} : Bool}:
-  match a:
-    case True{}:
-      h
-    case False{}:
-      Empty.absurd({b == True{} : Bool}, (%Equal.sym(Bool, a, True{}, h) : is_true(_); Unit{} : Empty))
-
-def bool_and_mk(+a: Bool, +b: Bool, ha: {a == True{} : Bool}, hb: {b == True{} : Bool}) -> {Bool.and(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, ha) : {Bool.and(_, b) == True{} : Bool}
-  hb
-
-def bool_or_l(+a: Bool, +b: Bool, ha: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, ha) : {Bool.or(_, b) == True{} : Bool}
-  {==}
-
-def is_some_t(-A: Data, m: Maybe<&2, A>) -> Data:
-  match m:
-    case None{}:
-      Empty
-    case Some{_}:
-      Unit
-
-def none_eq_some(-A: Data, -P: Type, -x: A, h: {None{} == Some{x} : Maybe<&2, A>}) -> P:
-  Empty.absurd(P, (%Equal.sym(Maybe<&2, A>, None{}, Some{x}, h) : is_some_t(A, _); Unit{} : Empty))
-
-def some_inj(-A: Data, +x: A, +y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
-  Equal.cong(Maybe<&2, A>, A, m => Maybe.default(&2, A, m, x), Some{x}, Some{y}, h)
+def and.same(+old_ds: List<&2, Bk.Def>, new_ds: List<&2, Bk.Def>) -> Bool:
+  Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)))
 
 # Proof of why_path_is_valid
 # --------------------------
@@ -104,43 +69,40 @@ def All.Has(vs: List<&2, U32>, +xs: List<&2, U32>) -> Bool:
     case Nil{}:
       True{}
     case Con{v, r}:
-      Bool.and(Sp.Spec.has_u32(xs, v), All.Has(r, xs))
+      Bool.and(Sd.U32s.has(xs, v), All.Has(r, xs))
 
-def all_has_cons(vs: List<&2, U32>, +x: U32, +xs: List<&2, U32>, +h: {All.Has(vs, xs) == True{} : Bool}) -> {All.Has(vs, Con{x, xs}) == True{} : Bool}:
+def all_has_cons(vs: List<&2, U32>, +x: U32, +xs: List<&2, U32>, +h: K.Yes(All.Has(vs, xs))) -> K.Yes(All.Has(vs, Con{x, xs})):
   match vs:
     case Nil{}:
       {==}
     case Con{+v, +r}:
-      +hv = bool_and_l(Sp.Spec.has_u32(xs, v), All.Has(r, xs), h)
-      +hr = bool_and_r(Sp.Spec.has_u32(xs, v), All.Has(r, xs), h)
-      bool_and_mk(Sp.Spec.has_u32(Con{x, xs}, v), All.Has(r, Con{x, xs}),
-        By.bool(U32.is_eq(x, v), a => {Bool.or(a, Sp.Spec.has_u32(xs, v)) == True{} : Bool}, {==}, hv),
-        all_has_cons(r, x, xs, hr))
+      +hv = K.and.l(Sd.U32s.has(xs, v), All.Has(r, xs), h)
+      +hr = K.and.r(Sd.U32s.has(xs, v), All.Has(r, xs), h)
+      K.and.i(Sd.U32s.has(Con{x, xs}, v), All.Has(r, Con{x, xs}), By.bool(U32.is_eq(x, v), a => K.Yes(Bool.or(a, Sd.U32s.has(xs, v))), {==}, hv), all_has_cons(r, x, xs, hr))
 
-def all_has_refl(xs: List<&2, U32>) -> {All.Has(xs, xs) == True{} : Bool}:
+def all_has_refl(xs: List<&2, U32>) -> K.Yes(All.Has(xs, xs)):
   match xs:
     case Nil{}:
       {==}
     case Con{+x, +r}:
-      bool_and_mk(Sp.Spec.has_u32(xs, x), All.Has(r, xs),
-        bool_or_l(U32.is_eq(x, x), Sp.Spec.has_u32(r, x), No.eq.same(x)),
-        all_has_cons(r, x, r, all_has_refl(r)))
+      K.and.i(Sd.U32s.has(xs, x), All.Has(r, xs), Bo.or.l(U32.is_eq(x, x), Sd.U32s.has(r, x), No.eq.same(x)), all_has_cons(r, x, r, all_has_refl(r)))
 
 def all_rev_go(
   xs: List<&2, List<&2, U32>>,
   +acc: List<&2, List<&2, U32>>,
   +adj: G.Adj(),
   +start: U32,
-  +hxs: {All.Rev(xs, adj, start) == True{} : Bool},
-  hacc: {All.Rev(acc, adj, start) == True{} : Bool}
-) -> {All.Rev(List.reverse.go(&2, List<&2, U32>, xs, acc), adj, start) == True{} : Bool}:
+  +hxs: K.Yes(All.Rev(xs, adj, start)),
+  hacc: K.Yes(All.Rev(acc, adj, start))
+) -> K.Yes(All.Rev(List.reverse.go(&2, List<&2, U32>, xs, acc), adj, start)):
   match xs:
     case Nil{}:
       hacc
     case Con{+p, +r}:
-      +hp = bool_and_l(Rev.Valid(p, adj, start), All.Rev(r, adj, start), hxs)
-      +hr = bool_and_r(Rev.Valid(p, adj, start), All.Rev(r, adj, start), hxs)
-      all_rev_go(r, Con{p, acc}, adj, start, hr, bool_and_mk(Rev.Valid(p, adj, start), All.Rev(acc, adj, start), hp, hacc))
+      +t1 = Rev.Valid(p, adj, start)
+      +hp = K.and.l(t1, All.Rev(r, adj, start), hxs)
+      +hr = K.and.r(t1, All.Rev(r, adj, start), hxs)
+      all_rev_go(r, Con{p, acc}, adj, start, hr, K.and.i(t1, All.Rev(acc, adj, start), hp, hacc))
 
 def rev_go_valid(
   rest: List<&2, U32>,
@@ -149,16 +111,17 @@ def rev_go_valid(
   +adj: G.Adj(),
   +start: U32,
   +goal: U32,
-  +hr: {Rev.Valid(Con{u, rest}, adj, start) == True{} : Bool},
-  hw: {Sp.Walk.Valid(acc, adj, u, goal) == True{} : Bool}
-) -> {Sp.Path.Valid(adj, start, goal, List.reverse.go(&2, U32, rest, Con{u, acc})) == True{} : Bool}:
+  +hr: K.Yes(Rev.Valid(Con{u, rest}, adj, start)),
+  hw: K.Yes(Sp.Walk.Valid(acc, adj, u, goal))
+) -> K.Yes(Sp.Path.Valid(adj, start, goal, List.reverse.go(&2, U32, rest, Con{u, acc}))):
   match rest:
     case Nil{}:
-      bool_and_mk(U32.is_eq(u, start), Sp.Walk.Valid(acc, adj, u, goal), hr, hw)
+      K.and.i(U32.is_eq(u, start), Sp.Walk.Valid(acc, adj, u, goal), hr, hw)
     case Con{+w, +more}:
-      +he = bool_and_l(Sp.Spec.has_edge(adj, w, u), Rev.Valid(rest, adj, start), hr)
-      +hm = bool_and_r(Sp.Spec.has_edge(adj, w, u), Rev.Valid(rest, adj, start), hr)
-      +hw1 = bool_and_mk(Sp.Spec.has_edge(adj, w, u), Sp.Walk.Valid(acc, adj, u, goal), he, hw)
+      +t1 = Sp.Spec.has_edge(adj, w, u)
+      +he = K.and.l(t1, Rev.Valid(rest, adj, start), hr)
+      +hm = K.and.r(t1, Rev.Valid(rest, adj, start), hr)
+      +hw1 = K.and.i(t1, Sp.Walk.Valid(acc, adj, u, goal), he, hw)
       rev_go_valid(more, w, Con{u, acc}, adj, start, goal, hm, hw1)
 
 def Enq.back(e: G.Enq) -> List<&2, List<&2, U32>>:
@@ -173,18 +136,19 @@ def enq_all_valid(
   e: G.Enq,
   +adj: G.Adj(),
   +start: U32,
-  +hvs: {All.Has(vs, G.Adj.get(adj, u)) == True{} : Bool},
-  +hp: {Rev.Valid(Con{u, rest}, adj, start) == True{} : Bool},
-  +hb: {All.Rev(Enq.back(e), adj, start) == True{} : Bool}
-) -> {All.Rev(Enq.back(G.Enq.all(vs, Con{u, rest}, e)), adj, start) == True{} : Bool}:
+  +hvs: K.Yes(All.Has(vs, G.Adj.get(adj, u))),
+  +hp: K.Yes(Rev.Valid(Con{u, rest}, adj, start)),
+  +hb: K.Yes(All.Rev(Enq.back(e), adj, start))
+) -> K.Yes(All.Rev(Enq.back(G.Enq.all(vs, Con{u, rest}, e)), adj, start)):
   match vs e:
     case Nil{} _:
       hb
     case Con{+v, +more} G.Enq{+seen, +back}:
-      +hv = bool_and_l(Sp.Spec.has_u32(G.Adj.get(adj, u), v), All.Has(more, G.Adj.get(adj, u)), hvs)
-      +hm = bool_and_r(Sp.Spec.has_u32(G.Adj.get(adj, u), v), All.Has(more, G.Adj.get(adj, u)), hvs)
+      +t1 = G.Adj.get(adj, u)
+      +hv = K.and.l(Sd.U32s.has(t1, v), All.Has(more, t1), hvs)
+      +hm = K.and.r(Sd.U32s.has(t1, v), All.Has(more, t1), hvs)
       enq_all_valid(more, u, rest, G.Enq.step(G.Tab.has(seen, v), v, Con{u, rest}, seen, back), adj, start, hm, hp,
-        By.bool(G.Tab.has(seen, v), met => {All.Rev(Enq.back(G.Enq.step(met, v, Con{u, rest}, seen, back)), adj, start) == True{} : Bool}, hb, (+hp1 = bool_and_mk(Sp.Spec.has_edge(adj, u, v), Rev.Valid(Con{u, rest}, adj, start), hv, hp); bool_and_mk(Rev.Valid(Con{v, Con{u, rest}}, adj, start), All.Rev(back, adj, start), hp1, hb))))
+        By.bool(G.Tab.has(seen, v), met => K.Yes(All.Rev(Enq.back(G.Enq.step(met, v, Con{u, rest}, seen, back)), adj, start)), hb, (+hp1 = K.and.i(Sp.Spec.has_edge(adj, u, v), Rev.Valid(Con{u, rest}, adj, start), hv, hp); K.and.i(Rev.Valid(Con{v, Con{u, rest}}, adj, start), All.Rev(back, adj, start), hp1, hb))))
 
 def bfs_of_enq(
   e: G.Enq,
@@ -194,14 +158,14 @@ def bfs_of_enq(
   +goal: U32,
   +more: List<&2, List<&2, U32>>,
   +path: List<&2, U32>,
-  hm: {All.Rev(more, adj, start) == True{} : Bool},
-  hb: {All.Rev(Enq.back(e), adj, start) == True{} : Bool},
+  hm: K.Yes(All.Rev(more, adj, start)),
+  hb: K.Yes(All.Rev(Enq.back(e), adj, start)),
   ih: @s: T.Tab<Bool> -> @f: List<&2, List<&2, U32>> -> @b: List<&2, List<&2, U32>> ->
-    {All.Rev(f, adj, start) == True{} : Bool} -> {All.Rev(b, adj, start) == True{} : Bool} ->
+    K.Yes(All.Rev(f, adj, start)) -> K.Yes(All.Rev(b, adj, start)) ->
     {G.Path.bfs.go(p, adj, goal, s, f, b) == Some{path} : Maybe<&2, List<&2, U32>>} ->
-    {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool},
+    K.Yes(Sp.Path.Valid(adj, start, goal, path)),
   hres: {G.Path.bfs.step(G.BfsStep.of_enq(e, more), s => f => b => G.Path.bfs.go(p, adj, goal, s, f, b)) == Some{path} : Maybe<&2, List<&2, U32>>}
-) -> {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}:
+) -> K.Yes(Sp.Path.Valid(adj, start, goal, path)):
   match e:
     case G.Enq{s1, b1}:
       ih(s1, more, b1, hm, hb, hres)
@@ -215,25 +179,25 @@ def bfs_valid(
   front: List<&2, List<&2, U32>>,
   back: List<&2, List<&2, U32>>,
   +path: List<&2, U32>,
-  +hf: {All.Rev(front, adj, start) == True{} : Bool},
-  +hb: {All.Rev(back, adj, start) == True{} : Bool},
+  +hf: K.Yes(All.Rev(front, adj, start)),
+  +hb: K.Yes(All.Rev(back, adj, start)),
   hres: {G.Path.bfs.go(fuel, adj, goal, seen, front, back) == Some{path} : Maybe<&2, List<&2, U32>>}
-) -> {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}:
+) -> K.Yes(Sp.Path.Valid(adj, start, goal, path)):
   match fuel front back:
     case 0n _ _:
-      none_eq_some(List<&2, U32>, {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}, path, hres)
+      K.none.some(List<&2, U32>, K.Yes(Sp.Path.Valid(adj, start, goal, path)), path, hres)
     case 1n++_ Nil{} Nil{}:
-      none_eq_some(List<&2, U32>, {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}, path, hres)
+      K.none.some(List<&2, U32>, K.Yes(Sp.Path.Valid(adj, start, goal, path)), path, hres)
     case 1n++p Nil{} Con{+b, +bs}:
       bfs_valid(p, adj, start, goal, seen, List.reverse(&2, List<&2, U32>, Con{b, bs}), Nil{}, path,
         all_rev_go(Con{b, bs}, Nil{}, adj, start, hb, {==}), {==}, hres)
     case 1n++p Con{Nil{}, +more} +bk:
-      +hm = bool_and_r(False{}, All.Rev(more, adj, start), hf)
+      +hm = K.and.r(False{}, All.Rev(more, adj, start), hf)
       bfs_valid(p, adj, start, goal, seen, more, bk, path, hm, hb, hres)
     case 1n++p Con{Con{+u, +rest}, +more} +bk:
-      +hp = bool_and_l(Rev.Valid(Con{u, rest}, adj, start), All.Rev(more, adj, start), hf)
-      +hm = bool_and_r(Rev.Valid(Con{u, rest}, adj, start), All.Rev(more, adj, start), hf)
-      By.bool(U32.is_eq(u, goal), hit => @+ehit: {hit == U32.is_eq(u, goal) : Bool} -> @hres2: {G.Path.bfs.step(G.BfsStep.if(hit, adj, u, rest, seen, more, bk), s => f => b => G.Path.bfs.go(p, adj, goal, s, f, b)) == Some{path} : Maybe<&2, List<&2, U32>>} -> {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}, +ehit => hres2 => (+ep = some_inj(List<&2, U32>, List.reverse(&2, U32, Con{u, rest}), path, hres2); %ep : {Sp.Path.Valid(adj, start, goal, _) == True{} : Bool}; rev_go_valid(rest, u, Nil{}, adj, start, goal, hp, Equal.sym(Bool, True{}, U32.is_eq(u, goal), ehit))), +ehit => hres2 => (+seen1 = T.Tab.put(Bool, seen, u, True{}); +e1 = G.Enq.all(G.Adj.get(adj, u), Con{u, rest}, G.Enq{seen1, bk}); +hb1 = enq_all_valid(G.Adj.get(adj, u), u, rest, G.Enq{seen1, bk}, adj, start, all_has_refl(G.Adj.get(adj, u)), hp, hb); bfs_of_enq(e1, p, adj, start, goal, more, path, hm, hb1, s => f => b => h1 => h2 => hr => bfs_valid(p, adj, start, goal, s, f, b, path, h1, h2, hr), hres2)))({==})(hres)
+      +hp = K.and.l(Rev.Valid(Con{u, rest}, adj, start), All.Rev(more, adj, start), hf)
+      +hm = K.and.r(Rev.Valid(Con{u, rest}, adj, start), All.Rev(more, adj, start), hf)
+      By.bool(U32.is_eq(u, goal), hit => @+ehit: {hit == U32.is_eq(u, goal) : Bool} -> @hres2: {G.Path.bfs.step(G.BfsStep.if(hit, adj, u, rest, seen, more, bk), s => f => b => G.Path.bfs.go(p, adj, goal, s, f, b)) == Some{path} : Maybe<&2, List<&2, U32>>} -> K.Yes(Sp.Path.Valid(adj, start, goal, path)), +ehit => hres2 => (+ep = K.some.inj(List<&2, U32>, List.reverse(&2, U32, Con{u, rest}), path, hres2); %ep : K.Yes(Sp.Path.Valid(adj, start, goal, _)); rev_go_valid(rest, u, Nil{}, adj, start, goal, hp, Equal.sym(Bool, True{}, U32.is_eq(u, goal), ehit))), ehit => hres2 => (+seen1 = T.Tab.put(Bool, seen, u, True{}); +e1 = G.Enq.all(G.Adj.get(adj, u), Con{u, rest}, G.Enq{seen1, bk}); +hb1 = enq_all_valid(G.Adj.get(adj, u), u, rest, G.Enq{seen1, bk}, adj, start, all_has_refl(G.Adj.get(adj, u)), hp, hb); bfs_of_enq(e1, p, adj, start, goal, more, path, hm, hb1, s => f => b => h1 => h2 => hr => bfs_valid(p, adj, start, goal, s, f, b, path, h1, h2, hr), hres2)))({==})(hres)
 
 def bfs_start_valid(
   n: Nat,
@@ -242,8 +206,8 @@ def bfs_start_valid(
   +goal: U32,
   +path: List<&2, U32>,
   h: {G.Path.bfs(n, adj, start, goal) == Some{path} : Maybe<&2, List<&2, U32>>}
-) -> {Sp.Path.Valid(adj, start, goal, path) == True{} : Bool}:
-  +h0 = bool_and_mk(U32.is_eq(start, start), True{}, No.eq.same(start), {==})
+) -> K.Yes(Sp.Path.Valid(adj, start, goal, path)):
+  +h0 = K.and.i(U32.is_eq(start, start), True{}, No.eq.same(start), {==})
   bfs_valid(n, adj, start, goal, T.Tip{}, [[start]], Nil{}, path, h0, {==}, h)
 
 def Sp.why_path_is_valid(adj, start, goal, path, h):
@@ -255,9 +219,8 @@ def Sp.why_path_is_valid(adj, start, goal, path, h):
 def Sp.cost_reports_recorded_steps(costs, k, given, left, h):
   +v = U32.add(Dm.Cost.get(costs, k), U32.sub(given, left))
   %Equal.sym(Bool, U32.is_ge(given, left), True{}, h) : {Dm.Cost.get(Nm.Trie.set(U32, k, Some{U32.add(Dm.Cost.get(costs, k), Bool.pick(U32, _, U32.sub(given, left), 0))}, costs), k) == v : U32}
-  Equal.cong(Maybe<&2, U32>, U32, m => Maybe.default(&2, U32, m, 0),
-    Nm.Trie.get(U32, k, Nm.Trie.set(U32, k, Some{v}, costs)), Some{v},
-    Np.get.same(U32, k, Some{v}, costs))
+  %Np.get.same(U32, k, Some{v}, costs) : {Maybe.default(&2, U32, Nm.Trie.get(U32, k, Nm.Trie.set(U32, k, Some{v}, costs)), 0) == Maybe.default(&2, U32, _, 0) : U32}
+  {==}
 
 # Proof of edit_advances_revision
 # -------------------------------
@@ -275,104 +238,84 @@ def Sp.check_soundness(i, batch, implied, s, h, fuel, limits):
 
 def Sp.check_hints_sound(i, batch, implied, s, h, fuel, limits):
   Hi.law_hints(~B.Kept, ~Pr.Propose.make, ~Pr.Propose.edit, ~Pr.Propose, ~Pr.Propose.steps)(i, batch, implied, s, h, fuel, limits)
-
 # Proof of kept_check_equals_fresh_after_edits
 # --------------------------------------------
 
-def false_eq_true(-P: Type, h: {False{} == True{} : Bool}) -> P:
-  Empty.absurd(P, (%Equal.sym(Bool, False{}, True{}, h) : is_true(_); Unit{} : Empty))
 
-def def_same_eq(+d1: Bk.Def, +d2: Bk.Def, +h: {En.Def.same(Some{d1}, Some{d2}) == True{} : Bool}) -> {d1 == d2 : Bk.Def}:
-  some_inj(Bk.Def, d1, d2, Ism.defs.eq(Some{d1}, Some{d2}, h))
-
-def list_empty_nil(-A: Data, xs: List<&2, A>, h: {List.is_empty(&2, A, xs) == True{} : Bool}) -> {xs == Nil{} : List<&2, A>}:
+def list_empty_nil(-A: Data, xs: List<&2, A>, h: K.Yes(List.is_empty(&2, A, xs))) -> {xs == Nil{} : List<&2, A>}:
   match xs:
     case Nil{}:
       {==}
     case Con{_, _}:
-      false_eq_true({xs == Nil{} : List<&2, A>}, h)
-
-def is_zero_nat(n: Nat) -> Data:
-  match n:
-    case 0n:
-      Unit
-    case 1n+_:
-      Empty
-
-def succ_eq_zero(-P: Type, -n: Nat, h: {1n+n == 0n : Nat}) -> P:
-  Empty.absurd(P, (%Equal.sym(Nat, 1n+n, 0n, h) : is_zero_nat(_); Unit{} : Empty))
-
-def append_snoc(-A: Data, xs: List<&2, A>, +y: A, +zs: List<&2, A>) -> {List.append(&2, A, xs, Con{y, zs}) == List.append(&2, A, List.append(&2, A, xs, [y]), zs) : List<&2, A>}:
-  match xs:
-    case Nil{}:
-      {==}
-    case Con{+x, rest}:
-      Equal.cong(List<&2, A>, List<&2, A>, r => Con{x, r}, List.append(&2, A, rest, Con{y, zs}), List.append(&2, A, List.append(&2, A, rest, [y]), zs), append_snoc(A, rest, y, zs))
+      K.ff({xs == Nil{} : List<&2, A>}, h)
 
 def count_append(a: List<&2, Bk.Def>, +b: List<&2, Bk.Def>, +k: X.Bytes) -> {Sl.Defs.count(List.append(&2, Bk.Def, a, b), k) == Nat.add(Sl.Defs.count(a, k), Sl.Defs.count(b, k)) : Nat}:
   match a:
     case Nil{}:
       {==}
     case Con{+d, +r}:
-      %Equal.sym(Nat, Sl.Defs.count(List.append(&2, Bk.Def, r, b), k), Nat.add(Sl.Defs.count(r, k), Sl.Defs.count(b, k)), count_append(r, b, k)) :
-        {Sl.Defs.count.if(Sd.Name.is_eq(Sl.Def.name(d), k), _) == Nat.add(Sl.Defs.count.if(Sd.Name.is_eq(Sl.Def.name(d), k), Sl.Defs.count(r, k)), Sl.Defs.count(b, k)) : Nat}
-      By.bool(Sd.Name.is_eq(Sl.Def.name(d), k), b2 => {Sl.Defs.count.if(b2, Nat.add(Sl.Defs.count(r, k), Sl.Defs.count(b, k))) == Nat.add(Sl.Defs.count.if(b2, Sl.Defs.count(r, k)), Sl.Defs.count(b, k)) : Nat}, {==}, {==})
+      -t2 = Nat.add(Sl.Defs.count(r, k), Sl.Defs.count(b, k))
+      +t1 = Sd.Name.is_eq(Sl.Def.name(d), k)
+      %Equal.sym(Nat, Sl.Defs.count(List.append(&2, Bk.Def, r, b), k), t2, count_append(r, b, k)) :
+        {Sl.Defs.count.if(t1, _) == Nat.add(Sl.Defs.count.if(t1, Sl.Defs.count(r, k)), Sl.Defs.count(b, k)) : Nat}
+      By.bool(t1, b2 => {Sl.Defs.count.if(b2, t2) == Nat.add(Te2.if.count(b2, r, k), Sl.Defs.count(b, k)) : Nat}, {==}, {==})
 
-def unique_step_hit(hit: Bool, more: Unit -> Bool, h: {Dm.Defs.unique_step(hit, more) == True{} : Bool}) -> {hit == False{} : Bool}:
+def unique_step_hit(hit: Bool, more: Unit -> Bool, h: K.Yes(Dm.Defs.unique_step(hit, more))) -> K.No(hit):
   match hit:
     case True{}:
-      false_eq_true({hit == False{} : Bool}, h)
+      K.ff(K.No(hit), h)
     case False{}:
       {==}
 
-def unique_step_more(hit: Bool, more: Unit -> Bool, h: {Dm.Defs.unique_step(hit, more) == True{} : Bool}) -> {more(Unit{}) == True{} : Bool}:
+def unique_step_more(hit: Bool, more: Unit -> Bool, h: K.Yes(Dm.Defs.unique_step(hit, more))) -> K.Yes(more(Unit{})):
   match hit:
     case True{}:
-      false_eq_true({more(Unit{}) == hit : Bool}, h)
+      K.ff({more(Unit{}) == hit : Bool}, h)
     case False{}:
       h
 
-def maybe_is_some_false(m: Maybe<&2, Unit>, h: {Maybe.is_some(&2, Unit, m) == False{} : Bool}) -> {m == None{} : Maybe<&2, Unit>}:
+def maybe_is_some_false(m: Maybe<&2, Unit>, h: K.No(Maybe.is_some(&2, Unit, m))) -> {m == None{} : Maybe<&2, Unit>}:
   match m:
     case None{}:
       {==}
     case Some{_}:
-      false_eq_true({m == None{} : Maybe<&2, Unit>}, Equal.sym(Bool, True{}, False{}, h))
+      K.ff({m == None{} : Maybe<&2, Unit>}, Equal.sym(Bool, True{}, False{}, h))
 
 def unique_seen_zero(
   ds: List<&2, Bk.Def>,
   +seen: Nm.Trie<Unit>,
   +k: X.Bytes,
-  +h_u: {Dm.Defs.unique_from(ds, seen) == True{} : Bool},
+  +h_u: K.Yes(Dm.Defs.unique_from(ds, seen)),
   +h_in: {Nm.Trie.get(Unit, k, seen) == Some{Unit{}} : Maybe<&2, Unit>}
 ) -> {Sl.Defs.count(ds, k) == 0n : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+j, _, _, _}, +rest}:
-      By.bool.of(Sd.Name.is_eq(j, k), eq => {Sl.Defs.count.if(eq, Sl.Defs.count(rest, k)) == 0n : Nat}, eb => (+ejk = Np.name.eq(j, k, eb); +hnone = maybe_is_some_false(Nm.Trie.get(Unit, j, seen), unique_step_hit(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, j, seen)), u => Dm.Defs.unique_from(rest, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)), h_u)); +hcon : {None{} == Some{Unit{}} : Maybe<&2, Unit>} = Equal.trans(Maybe<&2, Unit>, None{}, Nm.Trie.get(Unit, j, seen), Some{Unit{}}, Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, seen), None{}, hnone), (%Equal.sym(X.Bytes, j, k, ejk) : {Nm.Trie.get(Unit, _, seen) == Some{Unit{}} : Maybe<&2, Unit>}; h_in)); none_eq_some(Unit, {1n+Sl.Defs.count(rest, k) == 0n : Nat}, Unit{}, hcon)), eb => (+hrest = unique_step_more(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, j, seen)), u => Dm.Defs.unique_from(rest, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)), h_u); +hseen1 : {Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)) == Some{Unit{}} : Maybe<&2, Unit>} = Equal.trans(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)), Nm.Trie.get(Unit, k, seen), Some{Unit{}}, Np.get.other(Unit, k, j, Some{Unit{}}, seen, Np.name.sym(j, k, eb)), h_in); unique_seen_zero(rest, Nm.Trie.set(Unit, j, Some{Unit{}}, seen), k, hrest, hseen1)))
+      +t1 = Te.set.of2(j, seen)
+      By.bool.of(Sd.Name.is_eq(j, k), eq => {Te2.if.count(eq, rest, k) == 0n : Nat}, eb => (+ejk = Np.name.eq(j, k, eb); +hnone = maybe_is_some_false(Nm.Trie.get(Unit, j, seen), unique_step_hit(Te.is_some.of2(j, seen), u => Dm.Defs.unique_from(rest, t1), h_u)); +hcon : {None{} == Some{Unit{}} : Maybe<&2, Unit>} = Equal.trans(Maybe<&2, Unit>, None{}, Nm.Trie.get(Unit, j, seen), Some{Unit{}}, Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, seen), None{}, hnone), (%Equal.sym(X.Bytes, j, k, ejk) : {Nm.Trie.get(Unit, _, seen) == Some{Unit{}} : Maybe<&2, Unit>}; h_in)); K.none.some(Unit, {1n+Sl.Defs.count(rest, k) == 0n : Nat}, Unit{}, hcon)), eb => (+hrest = unique_step_more(Te.is_some.of2(j, seen), u => Dm.Defs.unique_from(rest, t1), h_u); +hseen1 : {Nm.Trie.get(Unit, k, t1) == Some{Unit{}} : Maybe<&2, Unit>} = Equal.trans(Maybe<&2, Unit>, Nm.Trie.get(Unit, k, t1), Nm.Trie.get(Unit, k, seen), Some{Unit{}}, Np.get.other(Unit, k, j, Some{Unit{}}, seen, Np.name.sym(j, k, eb)), h_in); unique_seen_zero(rest, t1, k, hrest, hseen1)))
 
 def all_in_trie(pre: List<&2, Bk.Def>, +seen: Nm.Trie<Unit>) -> Bool:
   match pre:
     case Nil{}:
       True{}
     case Con{Bk.Def{j, _, _, _}, rest}:
-      Bool.and(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, j, seen)), all_in_trie(rest, seen))
+      Bool.and(Te.is_some.of2(j, seen), all_in_trie(rest, seen))
 
 def all_in_trie_count_zero(
   pre: List<&2, Bk.Def>,
   +seen: Nm.Trie<Unit>,
   +k: X.Bytes,
-  +hall: {all_in_trie(pre, seen) == True{} : Bool},
+  +hall: K.Yes(all_in_trie(pre, seen)),
   +hnone: {Nm.Trie.get(Unit, k, seen) == None{} : Maybe<&2, Unit>}
 ) -> {Sl.Defs.count(pre, k) == 0n : Nat}:
   match pre:
     case Nil{}:
       {==}
     case Con{Bk.Def{+j, _, _, _}, +rest}:
-      +hsome = bool_and_l(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, j, seen)), all_in_trie(rest, seen), hall)
-      +hrest = bool_and_r(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, j, seen)), all_in_trie(rest, seen), hall)
-      By.bool.of(Sd.Name.is_eq(j, k), eq => {Sl.Defs.count.if(eq, Sl.Defs.count(rest, k)) == 0n : Nat}, +eb => (+ejk = Np.name.eq(j, k, eb); +hnone_j : {Nm.Trie.get(Unit, j, seen) == None{} : Maybe<&2, Unit>} = (%Equal.sym(X.Bytes, j, k, ejk) : {Nm.Trie.get(Unit, _, seen) == None{} : Maybe<&2, Unit>}; hnone); +hcon : {False{} == True{} : Bool} = (%hnone_j : {Maybe.is_some(&2, Unit, _) == True{} : Bool}; hsome); false_eq_true({1n+Sl.Defs.count(rest, k) == 0n : Nat}, hcon)), +eb => all_in_trie_count_zero(rest, seen, k, hrest, hnone))
+      +hsome = K.and.l(Te.is_some.of2(j, seen), all_in_trie(rest, seen), hall)
+      +hrest = K.and.r(Te.is_some.of2(j, seen), all_in_trie(rest, seen), hall)
+      By.bool.of(Sd.Name.is_eq(j, k), eq => {Te2.if.count(eq, rest, k) == 0n : Nat}, +eb => (+ejk = Np.name.eq(j, k, eb); +hnone_j : {Nm.Trie.get(Unit, j, seen) == None{} : Maybe<&2, Unit>} = (%Equal.sym(X.Bytes, j, k, ejk) : {Nm.Trie.get(Unit, _, seen) == None{} : Maybe<&2, Unit>}; hnone); +hcon : K.Yes(False{}) = (%hnone_j : K.Yes(Maybe.is_some(&2, Unit, _)); hsome); K.ff({1n+Sl.Defs.count(rest, k) == 0n : Nat}, hcon)), eb => all_in_trie_count_zero(rest, seen, k, hrest, hnone))
 
 def all_in_trie_snoc(
   pre: List<&2, Bk.Def>,
@@ -381,20 +324,22 @@ def all_in_trie_snoc(
   +T: Bk.Term,
   +v: Bk.Term,
   +o: Bool,
-  +hall: {all_in_trie(pre, seen) == True{} : Bool}
-) -> {all_in_trie(List.append(&2, Bk.Def, pre, [Bk.Def{j, T, v, o}]), Nm.Trie.set(Unit, j, Some{Unit{}}, seen)) == True{} : Bool}:
+  +hall: K.Yes(all_in_trie(pre, seen))
+) -> K.Yes(all_in_trie(List.append(&2, Bk.Def, pre, [Bk.Def{j, T, v, o}]), Te.set.of2(j, seen))):
   match pre:
     case Nil{}:
-      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, seen)) :
-        {Bool.and(Maybe.is_some(&2, Unit, _), True{}) == True{} : Bool}
+      %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Te.set.of2(j, seen)), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, seen)) :
+        K.Yes(Bool.and(Maybe.is_some(&2, Unit, _), True{}))
       {==}
     case Con{Bk.Def{+x, _, _, _}, +rest}:
-      +hsome = bool_and_l(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, x, seen)), all_in_trie(rest, seen), hall)
-      +hrest = bool_and_r(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, x, seen)), all_in_trie(rest, seen), hall)
-      +h1 = By.bool.of(Sd.Name.is_eq(x, j), eq => {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, x, Nm.Trie.set(Unit, j, Some{Unit{}}, seen))) == True{} : Bool}, +eb => (+exj = Np.name.eq(x, j, eb); %Equal.sym(X.Bytes, x, j, exj) : {Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, Nm.Trie.set(Unit, j, Some{Unit{}}, seen))) == True{} : Bool}; %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, seen)) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}; {==}), +eb => (%Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, x, Nm.Trie.set(Unit, j, Some{Unit{}}, seen)), Nm.Trie.get(Unit, x, seen), Np.get.other(Unit, x, j, Some{Unit{}}, seen, eb)) : {Maybe.is_some(&2, Unit, _) == True{} : Bool}; hsome))
+      -t1 = Te.set.of2(j, seen)
+      -t2 = Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, x, t1))
+      +hsome = K.and.l(Te.is_some.of2(x, seen), all_in_trie(rest, seen), hall)
+      +hrest = K.and.r(Te.is_some.of2(x, seen), all_in_trie(rest, seen), hall)
+      +h1 = By.bool.of(Sd.Name.is_eq(x, j), eq => K.Yes(t2), +eb => (+exj = Np.name.eq(x, j, eb); %Equal.sym(X.Bytes, x, j, exj) : K.Yes(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, _, t1))); %Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, j, t1), Some{Unit{}}, Np.get.same(Unit, j, Some{Unit{}}, seen)) : K.Yes(Maybe.is_some(&2, Unit, _)); {==}), eb => (%Equal.sym(Maybe<&2, Unit>, Nm.Trie.get(Unit, x, t1), Nm.Trie.get(Unit, x, seen), Np.get.other(Unit, x, j, Some{Unit{}}, seen, eb)) : K.Yes(Maybe.is_some(&2, Unit, _)); hsome))
       +h2 = all_in_trie_snoc(rest, seen, j, T, v, o, hrest)
-      %Equal.sym(Bool, Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, x, Nm.Trie.set(Unit, j, Some{Unit{}}, seen))), True{}, h1) :
-        {Bool.and(_, all_in_trie(List.append(&2, Bk.Def, rest, [Bk.Def{j, T, v, o}]), Nm.Trie.set(Unit, j, Some{Unit{}}, seen))) == True{} : Bool}
+      %Equal.sym(Bool, t2, True{}, h1) :
+        K.Yes(Bool.and(_, all_in_trie(List.append(&2, Bk.Def, rest, [Bk.Def{j, T, v, o}]), t1)))
       h2
 
 def swap_at(
@@ -404,34 +349,16 @@ def swap_at(
   +r1: List<&2, Bk.Def>,
   hpre: {Sl.Defs.count(pre, Sl.Def.name(d2)) == 0n : Nat},
   ename: {Sl.Def.name(d1) == Sl.Def.name(d2) : X.Bytes}
-) -> {Sl.Defs.swap(List.append(&2, Bk.Def, pre, Con{d1, r1}), d2) == List.append(&2, Bk.Def, pre, Con{d2, r1}) : List<&2, Bk.Def>}:
+) -> {Sl.Defs.swap(Te.append.of2(pre, d1, r1), d2) == Te.append.of2(pre, d2, r1) : List<&2, Bk.Def>}:
   match pre:
     case Nil{}:
-      %Equal.sym(X.Bytes, Sl.Def.name(d1), Sl.Def.name(d2), ename) : {Sl.Defs.put.if(Sd.Name.is_eq(_, Sl.Def.name(d2)), d2, d1, u => Sl.Defs.swap(r1, d2), r1) == Con{d2, r1} : List<&2, Bk.Def>}
-      %Equal.sym(Bool, Sd.Name.is_eq(Sl.Def.name(d2), Sl.Def.name(d2)), True{}, Np.name.refl(Sl.Def.name(d2))) : {Sl.Defs.put.if(_, d2, d1, u => Sl.Defs.swap(r1, d2), r1) == Con{d2, r1} : List<&2, Bk.Def>}
+      +t1 = Sl.Def.name(d2)
+      %Equal.sym(X.Bytes, Sl.Def.name(d1), t1, ename) : {Sl.Defs.put.if(Sd.Name.is_eq(_, t1), d2, d1, u => Sl.Defs.swap(r1, d2), r1) == Con{d2, r1} : List<&2, Bk.Def>}
+      %Equal.sym(Bool, Sd.Name.is_eq(t1, t1), True{}, Np.name.refl(t1)) : {Sl.Defs.put.if(_, d2, d1, u => Sl.Defs.swap(r1, d2), r1) == Con{d2, r1} : List<&2, Bk.Def>}
       {==}
     case Con{+x, +xs}:
-      By.bool.of(Sd.Name.is_eq(Sl.Def.name(x), Sl.Def.name(d2)), eq => @hcnt: {Sl.Defs.count.if(eq, Sl.Defs.count(xs, Sl.Def.name(d2))) == 0n : Nat} -> {Sl.Defs.put.if(eq, d2, x, u2 => Sl.Defs.swap(List.append(&2, Bk.Def, xs, Con{d1, r1}), d2), List.append(&2, Bk.Def, xs, Con{d1, r1})) == Con{x, List.append(&2, Bk.Def, xs, Con{d2, r1})} : List<&2, Bk.Def>}, eb => hcnt => succ_eq_zero({Con{d2, List.append(&2, Bk.Def, xs, Con{d1, r1})} == Con{x, List.append(&2, Bk.Def, xs, Con{d2, r1})} : List<&2, Bk.Def>}, Sl.Defs.count(xs, Sl.Def.name(d2)), hcnt), eb => hcnt => Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, t => Con{x, t}, Sl.Defs.swap(List.append(&2, Bk.Def, xs, Con{d1, r1}), d2), List.append(&2, Bk.Def, xs, Con{d2, r1}), swap_at(xs, d1, d2, r1, hcnt, ename)))(hpre)
-
-def put_at(
-  +pre: List<&2, Bk.Def>,
-  +d1: Bk.Def,
-  +d2: Bk.Def,
-  +r1: List<&2, Bk.Def>,
-  +hpre: {Sl.Defs.count(pre, Sl.Def.name(d2)) == 0n : Nat},
-  hr1: {Sl.Defs.count(r1, Sl.Def.name(d2)) == 0n : Nat},
-  +ename: {Sl.Def.name(d1) == Sl.Def.name(d2) : X.Bytes}
-) -> {Sl.Defs.put(List.append(&2, Bk.Def, pre, Con{d1, r1}), d2) == List.append(&2, Bk.Def, pre, Con{d2, r1}) : List<&2, Bk.Def>}:
-  +k = Sl.Def.name(d2)
-  +hcnt : {Sl.Defs.count(List.append(&2, Bk.Def, pre, Con{d1, r1}), k) == 1n : Nat} =
-    (%Equal.sym(Nat, Sl.Defs.count(List.append(&2, Bk.Def, pre, Con{d1, r1}), k), Nat.add(Sl.Defs.count(pre, k), Sl.Defs.count(Con{d1, r1}, k)), count_append(pre, Con{d1, r1}, k)) : {_ == 1n : Nat}
-     %Equal.sym(Nat, Sl.Defs.count(pre, k), 0n, hpre) : {Nat.add(_, Sl.Defs.count(Con{d1, r1}, k)) == 1n : Nat}
-     %Equal.sym(X.Bytes, Sl.Def.name(d1), k, ename) : {Sl.Defs.count.if(Sd.Name.is_eq(_, k), Sl.Defs.count(r1, k)) == 1n : Nat}
-     %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Sl.Defs.count.if(_, Sl.Defs.count(r1, k)) == 1n : Nat}
-     Equal.cong(Nat, Nat, n => 1n+n, Sl.Defs.count(r1, k), 0n, hr1))
-  %Equal.sym(Nat, Sl.Defs.count(List.append(&2, Bk.Def, pre, Con{d1, r1}), k), 1n, hcnt) :
-    {Sl.Defs.put.at(Nat.is_gt(_, 1n), List.append(&2, Bk.Def, pre, Con{d1, r1}), d2) == List.append(&2, Bk.Def, pre, Con{d2, r1}) : List<&2, Bk.Def>}
-  swap_at(pre, d1, d2, r1, hpre, ename)
+      -t2 = Te.append.of2(xs, d1, r1)
+      By.bool.of(Sd.Name.is_eq(Sl.Def.name(x), Sl.Def.name(d2)), eq => @hcnt: {Sl.Defs.count.if(eq, Sl.Defs.count(xs, Sl.Def.name(d2))) == 0n : Nat} -> {Sl.Defs.put.if(eq, d2, x, u2 => Sl.Defs.swap(t2, d2), t2) == Con{x, Te.append.of2(xs, d2, r1)} : List<&2, Bk.Def>}, eb => hcnt => K.succ.zero({Con{d2, t2} == Con{x, Te.append.of2(xs, d2, r1)} : List<&2, Bk.Def>}, Sl.Defs.count(xs, Sl.Def.name(d2)), hcnt), eb => hcnt => (%swap_at(xs, d1, d2, r1, hcnt, ename) : {Con{x, Sl.Defs.swap(t2, d2)} == Con{x, _} : List<&2, Bk.Def>}; {==}))(hpre)
 
 def apply_changes_inst(cs: List<&2, Sl.Change>, i: D.Instance) -> D.Instance:
   match cs:
@@ -474,41 +401,43 @@ def diff_ordered_go(
   new_ds: List<&2, Bk.Def>,
   +pre: List<&2, Bk.Def>,
   +seen: Nm.Trie<Unit>,
-  +hps: {all_in_trie(pre, seen) == True{} : Bool},
-  +hu: {Dm.Defs.unique_from(old_ds, seen) == True{} : Bool},
-  +hseq: {Dm.NameSeq.same(old_ds, new_ds) == True{} : Bool}
+  +hps: K.Yes(all_in_trie(pre, seen)),
+  +hu: K.Yes(Dm.Defs.unique_from(old_ds, seen)),
+  +hseq: K.Yes(Dm.NameSeq.same(old_ds, new_ds))
 ) -> {apply_changes_inst(Dm.Solver.diff_ordered(old_ds, new_ds), D.Instance{List.append(&2, Bk.Def, pre, old_ds), Nil{}}) ==
       D.Instance{List.append(&2, Bk.Def, pre, new_ds), Nil{}} : D.Instance}:
   match old_ds new_ds:
     case Nil{} Nil{}:
       {==}
     case Nil{} Con{_, _}:
-      false_eq_true({D.Instance{List.append(&2, Bk.Def, pre, Nil{}), Nil{}} == D.Instance{List.append(&2, Bk.Def, pre, new_ds), Nil{}} : D.Instance}, hseq)
+      K.ff({D.Instance{List.append(&2, Bk.Def, pre, Nil{}), Nil{}} == D.Instance{List.append(&2, Bk.Def, pre, new_ds), Nil{}} : D.Instance}, hseq)
     case Con{_, _} Nil{}:
-      false_eq_true({D.Instance{List.append(&2, Bk.Def, pre, old_ds), Nil{}} == D.Instance{List.append(&2, Bk.Def, pre, Nil{}), Nil{}} : D.Instance}, hseq)
+      K.ff({D.Instance{List.append(&2, Bk.Def, pre, old_ds), Nil{}} == D.Instance{List.append(&2, Bk.Def, pre, Nil{}), Nil{}} : D.Instance}, hseq)
     case Con{Bk.Def{+k1, +t1, +v1, +o1}, +r1} Con{Bk.Def{+k2, +t2, +v2, +o2}, +r2}:
+      +t9 = Te.set.of2(k1, seen)
+      -t3 = Dm.Solver.diff_ordered(r1, r2)
       +d1 : Bk.Def = Bk.Def{k1, t1, v1, o1}
+      -t6 = Te.append.of2(pre, d1, r1)
       +d2 : Bk.Def = Bk.Def{k2, t2, v2, o2}
-      +ek12 = Np.name.eq(k1, k2, bool_and_l(Sd.Name.is_eq(k1, k2), Dm.NameSeq.same(r1, r2), hseq))
-      +hseq_r = bool_and_r(Sd.Name.is_eq(k1, k2), Dm.NameSeq.same(r1, r2), hseq)
-      +hnone1 = maybe_is_some_false(Nm.Trie.get(Unit, k1, seen), unique_step_hit(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k1, seen)), u => Dm.Defs.unique_from(r1, Nm.Trie.set(Unit, k1, Some{Unit{}}, seen)), hu))
-      +hu_r = unique_step_more(Maybe.is_some(&2, Unit, Nm.Trie.get(Unit, k1, seen)), u => Dm.Defs.unique_from(r1, Nm.Trie.set(Unit, k1, Some{Unit{}}, seen)), hu)
+      -t11 = Te.append.of2(pre, d2, r2)
+      -t10 = List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r2)
+      -t8 = Te.append.of2(pre, d2, r1)
+      -t5: D.Instance = D.Instance{t11, Nil{}}
+      -t4 = List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1)
+      -t12 = apply_changes_inst(t3, D.Instance{t4, Nil{}})
+      +ek12 = Np.name.eq(k1, k2, K.and.l(Sd.Name.is_eq(k1, k2), Dm.NameSeq.same(r1, r2), hseq))
+      +hseq_r = K.and.r(Sd.Name.is_eq(k1, k2), Dm.NameSeq.same(r1, r2), hseq)
+      +hnone1 = maybe_is_some_false(Nm.Trie.get(Unit, k1, seen), unique_step_hit(Te.is_some.of2(k1, seen), u => Dm.Defs.unique_from(r1, t9), hu))
+      +hu_r = unique_step_more(Te.is_some.of2(k1, seen), u => Dm.Defs.unique_from(r1, t9), hu)
       +hpre1 = all_in_trie_count_zero(pre, seen, k1, hps, hnone1)
       +hpre2 : {Sl.Defs.count(pre, k2) == 0n : Nat} = (%ek12 : {Sl.Defs.count(pre, _) == 0n : Nat}; hpre1)
-      +hr1_1 = unique_seen_zero(r1, Nm.Trie.set(Unit, k1, Some{Unit{}}, seen), k1, hu_r, Np.get.same(Unit, k1, Some{Unit{}}, seen))
+      +hr1_1 = unique_seen_zero(r1, t9, k1, hu_r, Np.get.same(Unit, k1, Some{Unit{}}, seen))
       +hr1_2 : {Sl.Defs.count(r1, k2) == 0n : Nat} = (%ek12 : {Sl.Defs.count(r1, _) == 0n : Nat}; hr1_1)
-      +hps1 : {all_in_trie(List.append(&2, Bk.Def, pre, [d2]), Nm.Trie.set(Unit, k1, Some{Unit{}}, seen)) == True{} : Bool} =
-        (%Equal.sym(X.Bytes, k1, k2, ek12) : {all_in_trie(List.append(&2, Bk.Def, pre, [Bk.Def{k2, t2, v2, o2}]), Nm.Trie.set(Unit, _, Some{Unit{}}, seen)) == True{} : Bool};
+      +hps1 : K.Yes(all_in_trie(List.append(&2, Bk.Def, pre, [d2]), t9)) =
+        (%Equal.sym(X.Bytes, k1, k2, ek12) : K.Yes(all_in_trie(List.append(&2, Bk.Def, pre, [Bk.Def{k2, t2, v2, o2}]), Nm.Trie.set(Unit, _, Some{Unit{}}, seen)));
          all_in_trie_snoc(pre, seen, k2, t2, v2, o2, hps))
-      By.bool.of(En.Def.same(Some{d1}, Some{d2}), same => {apply_changes_inst(Bool.pick(List<&2, Sl.Change>, same, Dm.Solver.diff_ordered(r1, r2), Con{Sl.Change.put{d2, False{}}, Dm.Solver.diff_ordered(r1, r2)}), D.Instance{List.append(&2, Bk.Def, pre, Con{d1, r1}), Nil{}}) == D.Instance{List.append(&2, Bk.Def, pre, Con{d2, r2}), Nil{}} : D.Instance}, es => (+ed = def_same_eq(d1, d2, es); %Equal.sym(Bk.Def, d1, d2, ed) : {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{List.append(&2, Bk.Def, pre, Con{_, r1}), Nil{}}) == D.Instance{List.append(&2, Bk.Def, pre, Con{d2, r2}), Nil{}} : D.Instance}; %Equal.sym(List<&2, Bk.Def>, List.append(&2, Bk.Def, pre, Con{d2, r1}), List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1), append_snoc(Bk.Def, pre, d2, r1)) : {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{_, Nil{}}) == D.Instance{List.append(&2, Bk.Def, pre, Con{d2, r2}), Nil{}} : D.Instance}; %Equal.sym(List<&2, Bk.Def>, List.append(&2, Bk.Def, pre, Con{d2, r2}), List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r2), append_snoc(Bk.Def, pre, d2, r2)) : {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1), Nil{}}) == D.Instance{_, Nil{}} : D.Instance}; diff_ordered_go(r1, r2, List.append(&2, Bk.Def, pre, [d2]), Nm.Trie.set(Unit, k1, Some{Unit{}}, seen), hps1, hu_r, hseq_r)), es => (%Equal.sym(List<&2, Bk.Def>, Sl.Defs.put(List.append(&2, Bk.Def, pre, Con{d1, r1}), d2), List.append(&2, Bk.Def, pre, Con{d2, r1}), put_at(pre, d1, d2, r1, hpre2, hr1_2, ek12)) : {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{_, Nil{}}) == D.Instance{List.append(&2, Bk.Def, pre, Con{d2, r2}), Nil{}} : D.Instance}; %Equal.sym(List<&2, Bk.Def>, List.append(&2, Bk.Def, pre, Con{d2, r1}), List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1), append_snoc(Bk.Def, pre, d2, r1)) : {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{_, Nil{}}) == D.Instance{List.append(&2, Bk.Def, pre, Con{d2, r2}), Nil{}} : D.Instance}; %Equal.sym(List<&2, Bk.Def>, List.append(&2, Bk.Def, pre, Con{d2, r2}), List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r2), append_snoc(Bk.Def, pre, d2, r2)) : {apply_changes_inst(Dm.Solver.diff_ordered(r1, r2), D.Instance{List.append(&2, Bk.Def, List.append(&2, Bk.Def, pre, [d2]), r1), Nil{}}) == D.Instance{_, Nil{}} : D.Instance}; diff_ordered_go(r1, r2, List.append(&2, Bk.Def, pre, [d2]), Nm.Trie.set(Unit, k1, Some{Unit{}}, seen), hps1, hu_r, hseq_r)))
-
-def diff_ordered_exact(
-  +old_ds: List<&2, Bk.Def>,
-  +new_ds: List<&2, Bk.Def>,
-  hu: {Dm.Defs.unique(old_ds) == True{} : Bool},
-  hseq: {Dm.NameSeq.same(old_ds, new_ds) == True{} : Bool}
-) -> {apply_changes_inst(Dm.Solver.diff_ordered(old_ds, new_ds), D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, Nil{}} : D.Instance}:
-  diff_ordered_go(old_ds, new_ds, Nil{}, Nm.Trie.empty{}, {==}, hu, hseq)
+      +t7 = diff_ordered_go(r1, r2, List.append(&2, Bk.Def, pre, [d2]), t9, hps1, hu_r, hseq_r)
+      By.bool.of(En.Def.same(Some{d1}, Some{d2}), same => {apply_changes_inst(Bool.pick(List<&2, Sl.Change>, same, t3, Con{Sl.Change.put{d2, False{}}, t3}), D.Instance{t6, Nil{}}) == t5 : D.Instance}, es => (+ed = K.some.inj(Bk.Def, d1, d2, Ism.defs.eq(Some{d1}, Some{d2}, es)); %Equal.sym(Bk.Def, d1, d2, ed) : {apply_changes_inst(t3, D.Instance{List.append(&2, Bk.Def, pre, Con{_, r1}), Nil{}}) == t5 : D.Instance}; %Equal.sym(List<&2, Bk.Def>, t8, t4, K.app.snoc(Bk.Def, pre, d2, r1)) : {apply_changes_inst(t3, D.Instance{_, Nil{}}) == t5 : D.Instance}; %Equal.sym(List<&2, Bk.Def>, t11, t10, K.app.snoc(Bk.Def, pre, d2, r2)) : {t12 == D.Instance{_, Nil{}} : D.Instance}; t7), es => (%Equal.sym(List<&2, Bk.Def>, Sl.Defs.put(t6, d2), t8, (+k = Sl.Def.name(d2); +hcnt : {Sl.Defs.count(t6, k) == 1n : Nat} = (%Equal.sym(Nat, Sl.Defs.count(t6, k), Nat.add(Sl.Defs.count(pre, k), Sl.Defs.count(Con{d1, r1}, k)), count_append(pre, Con{d1, r1}, k)) : {_ == 1n : Nat}; %Equal.sym(Nat, Sl.Defs.count(pre, k), 0n, hpre2) : {Nat.add(_, Sl.Defs.count(Con{d1, r1}, k)) == 1n : Nat}; %Equal.sym(X.Bytes, Sl.Def.name(d1), k, ek12) : {Sl.Defs.count.if(Sd.Name.is_eq(_, k), Sl.Defs.count(r1, k)) == 1n : Nat}; %Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k)) : {Sl.Defs.count.if(_, Sl.Defs.count(r1, k)) == 1n : Nat}; Equal.cong(Nat, Nat, n => 1n+n, Sl.Defs.count(r1, k), 0n, hr1_2)); %Equal.sym(Nat, Sl.Defs.count(t6, k), 1n, hcnt) : {Sl.Defs.put.at(Nat.is_gt(_, 1n), t6, d2) == t8 : List<&2, Bk.Def>}; swap_at(pre, d1, d2, r1, hpre2, ek12))) : {apply_changes_inst(t3, D.Instance{_, Nil{}}) == t5 : D.Instance}; %Equal.sym(List<&2, Bk.Def>, t8, t4, K.app.snoc(Bk.Def, pre, d2, r1)) : {apply_changes_inst(t3, D.Instance{_, Nil{}}) == t5 : D.Instance}; %Equal.sym(List<&2, Bk.Def>, t11, t10, K.app.snoc(Bk.Def, pre, d2, r2)) : {t12 == D.Instance{_, Nil{}} : D.Instance}; t7))
 
 def SkOpt.Ok(sk_opt: Maybe<&1, F.Kept<B.Kept>>, ds: List<&2, Bk.Def>, open: List<&2, X.Bytes>) -> Type:
   match sk_opt:
@@ -531,7 +460,7 @@ def with_sync_go(
   +fuel: U32,
   +changes: List<&2, Sl.Change>,
   hsk: SkOpt.Ok(sk_opt, old_ds, old_open),
-  es_def: {same_seq == Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))))) : Bool},
+  es_def: {same_seq == Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), and.same(old_ds, new_ds))) : Bool},
   ec_def: {changes == Bool.pick(List<&2, Sl.Change>, same_seq, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{}) : List<&2, Sl.Change>},
   e_can: {can_edit == Bool.and(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n)) : Bool},
   -P: F.Kept<B.Kept> -> Type,
@@ -539,27 +468,34 @@ def with_sync_go(
 ) -> P(Dm.Solver.sync(can_edit, changes, sk_opt, new_ds, new_open, fuel)):
   match can_edit sk_opt hsk:
     case True{} Some{sk} r:
-      +hs = bool_and_l(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n), Equal.sym(Bool, True{}, Bool.and(same_seq, Nat.is_le(List.length(&2, Sl.Change, changes), 64n)), e_can))
-      +h1 = Equal.trans(Bool, Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))))), same_seq, True{},
-        Equal.sym(Bool, same_seq, Bool.and(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))))), es_def), hs)
-      +eo_old = list_empty_nil(X.Bytes, old_open, bool_and_l(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)))), h1))
-      +h2 = bool_and_r(List.is_empty(&2, X.Bytes, old_open), Bool.and(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)))), h1)
-      +eo_new = list_empty_nil(X.Bytes, new_open, bool_and_l(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))), h2))
-      +h3 = bool_and_r(List.is_empty(&2, X.Bytes, new_open), Bool.and(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds))), h2)
-      +h4 = bool_and_r(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds)), h3)
-      +hu = bool_and_l(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds), h4)
-      +hseq = bool_and_r(Dm.Defs.unique(old_ds), Dm.NameSeq.same(old_ds, new_ds), h4)
-      +ec : {changes == Dm.Solver.diff_ordered(old_ds, new_ds) : List<&2, Sl.Change>} =
-        Equal.trans(List<&2, Sl.Change>, changes, Bool.pick(List<&2, Sl.Change>, same_seq, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{}), Dm.Solver.diff_ordered(old_ds, new_ds),
+      -t7 = and.same(old_ds, new_ds)
+      -t6 = Nat.is_le(List.length(&2, Sl.Change, changes), 64n)
+      -t4 = Dm.NameSeq.same(old_ds, new_ds)
+      +t3: D.Instance = D.Instance{old_ds, Nil{}}
+      -t2 = Dm.Solver.diff_ordered(old_ds, new_ds)
+      -t1 = Bool.and(List.is_empty(&2, X.Bytes, new_open), t7)
+      -t5 = Bool.and(List.is_empty(&2, X.Bytes, old_open), t1)
+      +hs = K.and.l(same_seq, t6, Equal.sym(Bool, True{}, Bool.and(same_seq, t6), e_can))
+      +h1 = Equal.trans(Bool, t5, same_seq, True{},
+        Equal.sym(Bool, same_seq, t5, es_def), hs)
+      +eo_old = list_empty_nil(X.Bytes, old_open, K.and.l(List.is_empty(&2, X.Bytes, old_open), t1, h1))
+      +h2 = K.and.r(List.is_empty(&2, X.Bytes, old_open), t1, h1)
+      +eo_new = list_empty_nil(X.Bytes, new_open, K.and.l(List.is_empty(&2, X.Bytes, new_open), t7, h2))
+      +h3 = K.and.r(List.is_empty(&2, X.Bytes, new_open), t7, h2)
+      +h4 = K.and.r(Bool.not(List.is_empty(&2, Bk.Def, old_ds)), Bool.and(Dm.Defs.unique(old_ds), t4), h3)
+      +hu = K.and.l(Dm.Defs.unique(old_ds), t4, h4)
+      +hseq = K.and.r(Dm.Defs.unique(old_ds), t4, h4)
+      +ec : {changes == t2 : List<&2, Sl.Change>} =
+        Equal.trans(List<&2, Sl.Change>, changes, Bool.pick(List<&2, Sl.Change>, same_seq, t2, Nil{}), t2,
           ec_def,
-          (%Equal.sym(Bool, same_seq, True{}, hs) : {Bool.pick(List<&2, Sl.Change>, _, Dm.Solver.diff_ordered(old_ds, new_ds), Nil{}) == Dm.Solver.diff_ordered(old_ds, new_ds) : List<&2, Sl.Change>}; {==}))
-      +ei : {apply_changes_inst(changes, D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, new_open} : D.Instance} =
-        (%Equal.sym(List<&2, X.Bytes>, new_open, Nil{}, eo_new) : {apply_changes_inst(changes, D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, _} : D.Instance}
-         %Equal.sym(List<&2, Sl.Change>, changes, Dm.Solver.diff_ordered(old_ds, new_ds), ec) : {apply_changes_inst(_, D.Instance{old_ds, Nil{}}) == D.Instance{new_ds, Nil{}} : D.Instance}
-         diff_ordered_exact(old_ds, new_ds, hu, hseq))
-      r0 : Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, Nil{}}) =
+          (%Equal.sym(Bool, same_seq, True{}, hs) : {Bool.pick(List<&2, Sl.Change>, _, t2, Nil{}) == t2 : List<&2, Sl.Change>}; {==}))
+      +ei : {apply_changes_inst(changes, t3) == D.Instance{new_ds, new_open} : D.Instance} =
+        (%Equal.sym(List<&2, X.Bytes>, new_open, Nil{}, eo_new) : {apply_changes_inst(changes, t3) == D.Instance{new_ds, _} : D.Instance}
+         %Equal.sym(List<&2, Sl.Change>, changes, t2, ec) : {apply_changes_inst(_, t3) == D.Instance{new_ds, Nil{}} : D.Instance}
+         diff_ordered_go(old_ds, new_ds, Nil{}, Nm.Trie.empty{}, {==}, hu, hseq))
+      r0 : Ssp.Kept.Represents(B.Kept, sk, t3) =
         (%eo_old : Ssp.Kept.Represents(B.Kept, sk, D.Instance{old_ds, _}); r)
-      with_apply_changes(changes, sk, D.Instance{old_ds, Nil{}}, r0, P,
+      with_apply_changes(changes, sk, t3, r0, P,
         sk1 => r1 => k(sk1, (%ei : Ssp.Kept.Represents(B.Kept, sk1, _); r1)))
     case True{} None{} _:
       k(Dm.Check.compile_kept(Dm.Check.compile(D.Instance{new_ds, new_open}, fuel)), compile_kept_rep(D.Instance{new_ds, new_open}, fuel))
@@ -593,16 +529,13 @@ def compiled_i_eq(c: V.Compiled, +i: D.Instance, r: Ssp.Represents(c, i)) -> {V.
 def instance_same_refl(i: D.Instance) -> Sp.Instance.Same(i, i):
   match i:
     case D.Instance{_, _}:
-      Tuple{+k => {==}, +k => {==}}
-
-def instance_same_of_eq(-a: D.Instance, +b: D.Instance, e: {a == b : D.Instance}) -> Sp.Instance.Same(a, b):
-  %Equal.sym(D.Instance, a, b, e) : Sp.Instance.Same(_, b)
-  instance_same_refl(b)
+      Tuple{k => {==}, k => {==}}
 
 def matches_fresh_of_rep(sk: F.Kept<B.Kept>, +ds: List<&2, Bk.Def>, +fuel: U32, r: Ssp.Kept.Represents(B.Kept, sk, D.Instance{ds, Nil{}})) -> Sp.Solver.MatchesFresh(sk, ds, fuel):
   match sk r:
     case F.Kept{+c, _, _} Tuple{+rc, _}:
-      Tuple{r, instance_same_of_eq(V.Compiled.i(c), D.Instance{ds, Nil{}}, compiled_i_eq(c, D.Instance{ds, Nil{}}, rc))}
+      +t1: D.Instance = D.Instance{ds, Nil{}}
+      Tuple{r, (%Equal.sym(D.Instance, V.Compiled.i(c), t1, compiled_i_eq(c, t1, rc)) : Sp.Instance.Same(_, t1); instance_same_refl(t1))}
 
 def ask_at_f(+f: L.Files, +ss: List<&2, L.Step>, x: R.Reached) -> {L.Kept.f(L.Asked.k(L.Ask.at(f, ss, x))) == f : L.Files}:
   match x:
@@ -730,7 +663,7 @@ def emit_matches_fresh(
 def emitted_same_refl(em: Dm.Emitted) -> Sp.Emitted.Same(em, em):
   match em:
     case Dm.Emitted.ok{_}:
-      +k => {==}
+      k => {==}
     case Dm.Emitted.err{_}:
       Unit{}
 
@@ -742,12 +675,6 @@ def true_error_of(em: Dm.Emitted, +r: L.Res, +module: Bool, +check_laws: Bool, +
     case Dm.Emitted.err{_}:
       (r, (Lp.res_reordered_refl(r), e))
 
-def emits_same_of_eq(+a: L.Res, +b: L.Res, e: {a == b : L.Res}) -> Sp.Load.EmitsSame(a, b):
-  %e : Sp.Load.EmitsSame(a, _)
-  +module => +check_laws => +stub =>
-    (emitted_same_refl(Dm.Load.emit(a, module, check_laws, stub)),
-      true_error_of(Dm.Load.emit(a, module, check_laws, stub), a, module, check_laws, stub, {==}))
-
 def finish_matches_fresh(
   st: Dm.KeptState,
   +fresh_files: L.Files,
@@ -757,12 +684,14 @@ def finish_matches_fresh(
 ) -> Sp.AfterEdits.MatchesFresh(st, fresh_files, final_roots, fuel):
   match st hst:
     case Dm.KeptState{+k_end, +ds_end, +open_end, sk_end} Tuple{gk, Tuple{ef, hsk}}:
-      +er0 = Pair.fst({L.Asked.r(L.Front.ask(k_end, final_roots)) == L.Fresh(L.Kept.f(k_end), final_roots) : L.Res}, Fs.Kept.Good(L.Asked.k(L.Front.ask(k_end, final_roots))), Lp.kept_asks_exactly(k_end, final_roots, gk))
-      +er = Equal.trans(L.Res, L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(L.Kept.f(k_end), final_roots), L.Fresh(fresh_files, final_roots),
-        er0, Equal.cong(L.Files, L.Res, x => L.Fresh(x, final_roots), L.Kept.f(k_end), fresh_files, ef))
-      Tuple{Lp.res_equiv_of_eq(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots), er), Tuple{
-        emits_same_of_eq(L.Asked.r(L.Front.ask(k_end, final_roots)), L.Fresh(fresh_files, final_roots), er),
-        emit_matches_fresh(Dm.Load.emit(L.Asked.r(L.Front.ask(k_end, final_roots)), False{}, True{}, None{}), ds_end, open_end, sk_end, fuel, hsk)}}
+      -t2 = L.Fresh(L.Kept.f(k_end), final_roots)
+      +t1 = L.Asked.r(L.Front.ask(k_end, final_roots))
+      +er0 = Pair.fst({t1 == t2 : L.Res}, Fs.Kept.Good(L.Asked.k(L.Front.ask(k_end, final_roots))), Lp.kept_asks_exactly(k_end, final_roots, gk))
+      +er = Equal.trans(L.Res, t1, t2, L.Fresh(fresh_files, final_roots),
+        er0, (%ef : {t2 == L.Fresh(_, final_roots) : L.Res}; {==}))
+      Tuple{Lp.res_equiv_of_eq(t1, L.Fresh(fresh_files, final_roots), er), Tuple{
+        (%er : Sp.Load.EmitsSame(t1, _); +module => +check_laws => +stub => (+t3 = Dm.Load.emit(t1, module, check_laws, stub); (emitted_same_refl(t3), true_error_of(t3, t1, module, check_laws, stub, {==})))),
+        emit_matches_fresh(Dm.Load.emit(t1, False{}, True{}, None{}), ds_end, open_end, sk_end, fuel, hsk)}}
 
 def Sp.kept_check_equals_fresh_after_edits(bundle, es, final_roots, fuel):
   +k0 = Dm.Kept.no_host(L.Kept.first(bundle))

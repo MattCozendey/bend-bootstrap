@@ -16,9 +16,7 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ./val_spec.bend as V
-import ./tab_kit.bend as K
 import ./tab_names.bend as Tn
-import ./code_kit.bend as Ki
 import ./code_run.bend as Rn
 import ./run.bend as N
 import ./run_kit.bend as Rk
@@ -36,35 +34,41 @@ import ./step_eval.bend as Ev
 import ./step_apply.bend as Al
 import ./step_min.bend as Mi
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/proofs/arith.bend as A1
+import ./tab_kit.bend as K
 
 # States
 # ------
 
 # the state s does the step r
-def step.mk(-bs: List<&2, Fl.Block>, -s: Fl.State, -r: Fl.Step, -p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, f: {Fl.State.is_fine(s) == True{} : Bool}, e: {Fl.State.step.of(bs, s) == r : Fl.Step}, h: S.Step.right(r, p, x, n, q)) -> S.Step.right(Fl.State.step(bs, s), p, x, n, q):
+def in.names(a: Fl.Atom, x: R.Cx, p: Fs.Prog) -> Bool:
+  H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))
+
+def step.mk(-bs: List<&2, Fl.Block>, -s: Fl.State, -r: Fl.Step, -p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, f: K1.Yes(Fl.State.is_fine(s)), e: {Fl.State.step.of(bs, s) == r : Fl.Step}, h: S.Step.right(r, p, x, n, q)) -> S.Step.right(Fl.State.step(bs, s), p, x, n, q):
   %Equal.sym(Bool, Fl.State.is_fine(s), True{}, f) : S.Step.right(Fl.State.step.if(_, bs, s), p, x, n, q)
   %Equal.sym(Fl.Step, Fl.State.step.of(bs, s), r, e) : S.Step.right(_, p, x, n, q)
   h
 
 # the names in the code c, the values env and the frames fs
 def Names(-c: Fl.Code, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -x: R.Cx, -p: Fs.Prog) -> Data:
-  R.P3(R.True(H.Code.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), Pv.Ok(env, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
+  K1.P3(K1.Yes(H.Code.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), Pv.Ok(env, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), Pw.FsIn(fs, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
 
-def names.and(+a: Bool, +b: Bool, +c: Bool, +h: R.True(Bool.and(a, Bool.and(b, c)))) -> R.P3(R.True(a), R.True(b), R.True(c)):
-  +g = {K.and.r(a, Bool.and(b, c), h) : R.True(Bool.and(b, c))}
-  (K.and.l(a, Bool.and(b, c), h), (K.and.l(b, c, g), K.and.r(b, c, g)))
+def names.and(+a: Bool, +b: Bool, +c: Bool, +h: K1.Yes(Bool.and(a, Bool.and(b, c)))) -> K1.P3(K1.Yes(a), K1.Yes(b), K1.Yes(c)):
+  +g = {K1.and.r(a, Bool.and(b, c), h) : K1.Yes(Bool.and(b, c))}
+  (K1.and.l(a, Bool.and(b, c), h), (K1.and.l(b, c, g), K1.and.r(b, c, g)))
 
 def names.of(+c: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +x: R.Cx, +p: Fs.Prog, h: S.Within(Fl.State{c, env, fs}, S.Env.names(R.Cx.env(x)), p)) -> Names(c, env, fs, x, p):
   +bk = S.Env.names(R.Cx.env(x))
   +ps = S.Prog.parts(p)
-  names.and(H.Code.in(c, bk, ps), H.Val.in(env, bk, ps), H.Frames.in(fs, bk, ps), (%H.state.in(Fl.State{c, env, fs}, bk, ps) : R.True(_); h))
+  names.and(H.Code.in(c, bk, ps), H.Val.in(env, bk, ps), H.Frames.in(fs, bk, ps), (%H.state.in(Fl.State{c, env, fs}, bk, ps) : K1.Yes(_); h))
 
 # Values at atoms
 # ---------------
 
 # the value v at the atom a is u in K
 def Holds(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -v: Fl.Val, -u: Cd.Val) -> Data:
-  R.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, R.Is(D.Val.den(R.Cx.env(x), v), u))
+  K1.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, R.is.den(x, v, u))
 
 def At(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -u: Cd.Val) -> Data:
   Sigma<&2, &2, Fl.Val, v => Holds(x, env, a, v, u)>
@@ -72,18 +76,19 @@ def At(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -u: Cd.Val) -> Data:
 def at.of(+x: R.Cx, +env: Fl.Val, +a: Fl.Atom, +u: Cd.Val, d: R.Atom.is(R.Cx.env(x), env, a, u)) -> At(x, env, a, u):
   Tn.vals.at(Fl.Atom.val(env, a), R.Cx.env(x), u, d)
 
-def at.fine(+x: R.Cx, +env: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +u: Cd.Val, h: Holds(x, env, a, v, u), t: R.True(Ks.Val.is_term(u))) -> {Fl.Atom.is_term(env, a) == True{} : Bool}:
+def at.fine(+x: R.Cx, +env: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +u: Cd.Val, h: Holds(x, env, a, v, u), t: K1.Yes(Ks.Val.is_term(u))) -> K1.Yes(Fl.Atom.is_term(env, a)):
   (e, d) = h
-  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{v}, e) : {Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})) == True{} : Bool}
-  Equal.trans(Bool, Fl.Val.is_term(v), Ks.Val.is_term(u), True{}, V.val.term(R.Cx.env(x), v, u, d), t)
+  %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{v}, e) : K1.Yes(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))
+  %t : {Fl.Val.is_term(v) == _ : Bool}
+  V.val.term(R.Cx.env(x), v, u, d)
 
-def at.names(+x: R.Cx, +p: Fs.Prog, +env: Fl.Val, +a: Fl.Atom, -v: Fl.Val, -u: Cd.Val, h: Holds(x, env, a, v, u), he: Pv.Ok(env, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha: R.True(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))) ->
+def at.names(+x: R.Cx, +p: Fs.Prog, +env: Fl.Val, +a: Fl.Atom, -v: Fl.Val, -u: Cd.Val, h: Holds(x, env, a, v, u), he: Pv.Ok(env, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha: K1.Yes(in.names(a, x, p))) ->
   Pv.Ok(v, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)):
   (e, _) = h
-  %e : R.True(Pv.May.in(_, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
+  %e : K1.Yes(Pv.May.in(_, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)))
   Pv.atom.in(env, a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p), he, ha)
 
-def at.den(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -v: Fl.Val, -u: Cd.Val, h: Holds(x, env, a, v, u)) -> R.Is(D.Val.den(R.Cx.env(x), v), u):
+def at.den(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -v: Fl.Val, -u: Cd.Val, h: Holds(x, env, a, v, u)) -> R.is.den(x, v, u):
   (_, d) = h
   d
 
@@ -101,11 +106,12 @@ def with.two(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -b: Fl.Atom, -v: Fl.Val, -w: F
   {==}
 
 # the block f starts right
-def enters.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +f: Nt.Fn, +w: Fl.Way, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, hf: R.True(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), h: N.Enters(f, w, x, n, q, env, fs)) ->
+def enters.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +f: Nt.Fn, +w: Fl.Way, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, hf: K1.Yes(H.Fn.in(f, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))), h: N.Enters(f, w, x, n, q, env, fs)) ->
   S.Step.right(Fl.Step.enter(Fl.Block.find(Fs.Prog.blocks(p), f), w, env, fs), p, x, n, q):
   (+t, (+m, (+kf, (way, (l, b0))))) = h
-  +b = {b0 : N.Begins(f, t, x, m, env, fs, kf)}
-  En.enter.right(p, x, f, t, w, env, fs, kf, n, m, q, En.found(p, R.Cx.env(x), has, f, t, hf, {\{Tuple: e => _ => e; \{}} : @b2: N.Begins(f, t, x, m, env, fs, kf) -> {D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}}(b)), way, {\{Tuple: _ => \{Tuple: _ => \{Tuple: \{Tuple: at => \{Tuple: _ => \{Tuple: +ys => \{Tuple: d => _ => _ => K.snd(R.True(D.Vals.fit(D.Fit.start(D.Fn.gets(R.Cx.env(x), f), R.Tpl.way(t)), ys)), {Fl.Val.length(env) == Dr.Tpl.count(t) : Nat}, Pl.fits(t, D.Fn.gets(R.Cx.env(x), f), R.Cx.env(x), env, kf, ys, R.Cx.at(x, m), d, at)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @b3: N.Begins(f, t, x, m, env, fs, kf) -> {Fl.Val.length(env) == Dr.Tpl.count(t) : Nat}}(b), l, b)
+  -t1 = N.Begins(f, t, x, m, env, fs, kf)
+  +b = {b0 : t1}
+  En.enter.right(p, x, f, t, w, env, fs, kf, n, m, q, En.found(p, R.Cx.env(x), has, f, t, hf, {\{Tuple: e => _ => e; \{}} : @b2: t1 -> {D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}}(b)), way, {\{Tuple: _ => \{Tuple: _ => \{Tuple: \{Tuple: at => \{Tuple: _ => \{Tuple: +ys => \{Tuple: d => _ => _ => K1.p2.snd(K1.Yes(D.Vals.fit(D.Fit.start(D.Fn.gets(R.Cx.env(x), f), R.Tpl.way(t)), ys)), {Fl.Val.length(env) == Dr.Tpl.count(t) : Nat}, Pl.fits(t, D.Fn.gets(R.Cx.env(x), f), R.Cx.env(x), env, kf, ys, R.Cx.at(x, m), d, at)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @b3: t1 -> {Fl.Val.length(env) == Dr.Tpl.count(t) : Nat}}(b), l, b)
 
 def ret.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.ret{a}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.ret{a}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs}), p, x, n, q):
   (_, (_, hf)) = h
@@ -114,25 +120,93 @@ def ret.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a:
     case True{}:
       (+u, (+kf, (+i, (+d, (+j, (+l, g2)))))) = g
       +bs = Fs.Prog.blocks(p)
-      step.mk(bs, Fl.State{Fl.Code.ret{a}, env, fs}, Fl.Step.ret(bs, v, fs), p, x, n, q, {\{Nil: \{Tuple: _ => t => at.fine(x, env, a, v, u, (ea, d), Re.last.term(i, u, j, t)); \{}}; \{Con: _ => _ => b2 => {==}; \{}}} : @fs2: List<&2, Fl.Frame> -> @b2: N.Below(R.Cx.env(x), i, fs2, kf) -> {Fl.Ret.is_fine(env, a, fs2) == True{} : Bool}}(fs, l), with.one(x, env, a, v, u, w => Fl.Step.ret(bs, w, fs), (ea, d)),
+      step.mk(bs, Fl.State{Fl.Code.ret{a}, env, fs}, Fl.Step.ret(bs, v, fs), p, x, n, q, {\{Nil: \{Tuple: _ => t => at.fine(x, env, a, v, u, (ea, d), Re.last.term(i, u, j, t)); \{}}; \{Con: _ => _ => b2 => {==}; \{}}} : @fs2: List<&2, Fl.Frame> -> @b2: N.Below(R.Cx.env(x), i, fs2, kf) -> K1.Yes(Fl.Ret.is_fine(env, a, fs2))}(fs, l), with.one(x, env, a, v, u, w => Fl.Step.ret(bs, w, fs), (ea, d)),
         Re.ret.right(p, x, has, v, fs, u, kf, n, q, hf, d, i, j, l, g2))
     case False{}:
-      {\{Con: \{Fl.Frame: +f => +vs => +rest => hf2 => e2 => h2 => (+bk = S.Env.names(R.Cx.env(x)); +ps = S.Prog.parts(p); step.mk(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, Con{Fl.Frame{f, vs}, rest}}, Fl.Step.ret(Fs.Prog.blocks(p), v, Con{Fl.Frame{f, vs}, rest}), p, x, n, q, {==}, e2, enters.right(p, x, has, f, Fl.Way.frame{}, Fl.Val.con{v, vs}, rest, n, q, K.and.l(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K.and.l(Bool.and(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps)), H.Frames.in(rest, bk, ps), hf2)), h2))); \{}}; \{Nil: hf2 => e2 => h2 => Empty.absurd(S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, Nil{}}), p, x, n, q), h2); \{}}} : @fs3: List<&2, Fl.Frame> -> @hf2: Pw.FsIn(fs3, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)) -> @e2: {Fl.State.step.of(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs3}) == Fl.Step.ret(Fs.Prog.blocks(p), v, fs3) : Fl.Step} -> @h2: N.Pops(fs3, x, n, q, v) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.ret{a}, env, fs3}), p, x, n, q)}(fs, hf, (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{v}, ea) : {Fl.Step.with(_, w => Fl.Step.ret(Fs.Prog.blocks(p), w, fs)) == Fl.Step.ret(Fs.Prog.blocks(p), v, fs) : Fl.Step}; {==}), g)
+      -t1 = Fs.Prog.blocks(p)
+      {\{Con: \{Fl.Frame: +f => +vs => +rest => hf2 => e2 => h2 => (+bk = S.Env.names(R.Cx.env(x)); +ps = S.Prog.parts(p); step.mk(t1, Fl.State{Fl.Code.ret{a}, env, Con{Fl.Frame{f, vs}, rest}}, Fl.Step.ret(t1, v, Con{Fl.Frame{f, vs}, rest}), p, x, n, q, {==}, e2, enters.right(p, x, has, f, Fl.Way.frame{}, Fl.Val.con{v, vs}, rest, n, q, K1.and.l(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps), K1.and.l(Bool.and(H.Fn.in(f, bk, ps), H.Val.in(vs, bk, ps)), H.Frames.in(rest, bk, ps), hf2)), h2))); \{}}; \{Nil: hf2 => e2 => h2 => Empty.absurd(S.Step.right(Fl.State.step(t1, Fl.State{Fl.Code.ret{a}, env, Nil{}}), p, x, n, q), h2); \{}}} : @fs3: List<&2, Fl.Frame> -> @hf2: Pw.FsIn(fs3, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)) -> @e2: {Fl.State.step.of(t1, Fl.State{Fl.Code.ret{a}, env, fs3}) == Fl.Step.ret(t1, v, fs3) : Fl.Step} -> @h2: N.Pops(fs3, x, n, q, v) -> S.Step.right(Fl.State.step(t1, Fl.State{Fl.Code.ret{a}, env, fs3}), p, x, n, q)}(fs, hf, (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(env, a), Some{v}, ea) : {Fl.Step.with(_, w => Fl.Step.ret(t1, w, fs)) == Fl.Step.ret(t1, v, fs) : Fl.Step}; {==}), g)
 
 # an unevaluated value
-def eval.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.eval{a}, env, fs, x, p), +tu: R.True(Ks.Val.is_term(u)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
+def eval.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.eval{a}, env, fs, x, p), +tu: K1.Yes(Ks.Val.is_term(u)), b: N.Below.env(x, fs, kf),
   g: N.Gets(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf)), l: At(x, env, a, u)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.eval{a}, env, fs}), p, x, n, q):
   (ha, (he, hf)) = h
   (+v, e0) = l
   +e = {e0 : Holds(x, env, a, v, u)}
   +bs = Fs.Prog.blocks(p)
   step.mk(bs, Fl.State{Fl.Code.eval{a}, env, fs}, Fl.Step.eval(bs, v, fs), p, x, n, q, at.fine(x, env, a, v, u, e, tu), with.one(x, env, a, v, u, w => Fl.Step.eval(bs, w, fs), e),
-    Ev.eval.right(p, x, has, v, fs, u, kf, n, q, at.names(x, p, env, a, v, u, e, he, ha), hf, at.den(x, env, a, v, u, e), tu, b, g))
+    Ev.eval.if(Fl.Val.is_data(v), v, p, x, has, fs, u, kf, n, q, at.names(x, p, env, a, v, u, e, he, ha), hf, at.den(x, env, a, v, u, e), tu, b, g, {==}))
 
-def stuck.end(-p: Fs.Prog, -x: R.Cx, +s: Fl.State, -n: Nat, -q: Nat, e: {Fl.State.step.of(Nil{}, s) == Fl.State.step.of(Fs.Prog.blocks(p), s) : Fl.Step}, r: R.P2({Fl.State.step(Nil{}, s) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x))) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), s), p, x, n, q):
+def stuck.end(-p: Fs.Prog, -x: R.Cx, +s: Fl.State, -n: Nat, -q: Nat, e: {Fl.State.step.of(Nil{}, s) == Fl.State.step.of(Fs.Prog.blocks(p), s) : Fl.Step}, r: K1.P2({Fl.State.step(Nil{}, s) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x))) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), s), p, x, n, q):
   (h, k) = r
-  %Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.stuck{}, By.bool(Fl.State.is_fine(s), fine => @h2: {Fl.State.step.if(fine, Nil{}, s) == Fl.Step.stuck{} : Fl.Step} -> {Fl.State.step.if(fine, Fs.Prog.blocks(p), s) == Fl.Step.stuck{} : Fl.Step}, h2 => Equal.trans(Fl.Step, Fl.State.step.of(Fs.Prog.blocks(p), s), Fl.State.step.of(Nil{}, s), Fl.Step.stuck{}, Equal.sym(Fl.Step, Fl.State.step.of(Nil{}, s), Fl.State.step.of(Fs.Prog.blocks(p), s), e), h2), h2 => h2)(h)) : S.Step.right(_, p, x, n, q)
+  %Equal.sym(Fl.Step, Fl.State.step(Fs.Prog.blocks(p), s), Fl.Step.stuck{}, By.bool(Fl.State.is_fine(s), fine => @h2: {Fl.State.step.if(fine, Nil{}, s) == Fl.Step.stuck{} : Fl.Step} -> {Fl.State.step.if(fine, Fs.Prog.blocks(p), s) == Fl.Step.stuck{} : Fl.Step}, h2 => (%e : {_ == Fl.Step.stuck{} : Fl.Step}; h2), h2 => h2)(h)) : S.Step.right(_, p, x, n, q)
   k
+
+# another block
+def jump.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +g: Nt.Fn, +as: List<&2, Fl.Atom>, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.jump{g, as}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.jump{g, as}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.jump{g, as}, env, fs}), p, x, n, q):
+  (hg, _) = h
+  (+vs, (e, k)) = r
+  +bs = Fs.Prog.blocks(p)
+  step.mk(bs, Fl.State{Fl.Code.jump{g, as}, env, fs}, Fl.Step.enter(Fl.Block.find(bs, g), Fl.Way.run{}, vs, fs), p, x, n, q, {==},
+    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(env, as), Some{vs}, e) : {Fl.Step.with(_, ws => Fl.Step.enter(Fl.Block.find(bs, g), Fl.Way.run{}, ws, fs)) == Fl.Step.enter(Fl.Block.find(bs, g), Fl.Way.run{}, vs, fs) : Fl.Step}; {==}),
+    enters.right(p, x, has, g, Fl.Way.run{}, vs, fs, n, q, K.and.l(H.Fn.in(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atoms.in(as, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), hg), k))
+
+def min.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.min{a, c}, env, fs, x, p), +tu: R.True(Ks.Val.is_term(u)), tv: R.True(Ks.Val.is_term(v)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
+  g: N.Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), l: At(x, env, a, u), m: At(x, env, c, v)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.min{a, c}, env, fs}), p, x, n, q):
+  (h0, (+he, hf)) = h
+  (+f, l0) = l
+  (+y, m0) = m
+  +ha = {h0 : R.True(Bool.and(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))))}
+  +e = {l0 : Holds(x, env, a, f, u)}
+  +i = {m0 : Holds(x, env, c, y, v)}
+  +bs = Fs.Prog.blocks(p)
+  +ia = K.and.l(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha)
+  +ic = K.and.r(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha)
+  step.mk(bs, Fl.State{Fl.Code.min{a, c}, env, fs}, Fl.Step.min(f, y, bs, fs), p, x, n, q, K.and.i(Fl.Atom.is_term(env, a), Fl.Atom.is_term(env, c), at.fine(x, env, a, f, u, e, tu), at.fine(x, env, c, y, v, i, tv)), with.two(x, env, a, c, f, y, u, v, z => w => Fl.Step.min(z, w, bs, fs), e, i),
+    Mi.min.right(f, y, p, x, has, fs, u, v, kf, n, q, hf, at.den(x, env, a, f, u, e), at.den(x, env, c, y, v, i), b, g))
+
+def min.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.min{a, c}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.min{a, c}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.min{a, c}, env, fs}), p, x, n, q):
+  (+u, (+v, (+kf, ((du, tu), ((dv, tv), (b, g)))))) = r
+  min.goes(p, x, has, env, a, c, fs, u, v, kf, n, q, h, tu, tv, b, g, at.of(x, env, a, u, du), at.of(x, env, c, v, dv))
+
+def apply.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N.Real(x), +t: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.apply{t, a, c}, env, fs, x, p), +tu: R.True(Ks.Val.is_term(u)), ts: R.True(Ks.Val.are_terms(v)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
+  g: N.Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), l: At(x, env, a, u), m: At(x, env, c, v)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.apply{t, a, c}, env, fs}), p, x, n, q):
+  (h0, (+he, hf)) = h
+  (+f, l0) = l
+  (+y, m0) = m
+  +ha = {h0 : R.True(Bool.and(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))))}
+  +e = {l0 : Holds(x, env, a, f, u)}
+  +i = {m0 : Holds(x, env, c, y, v)}
+  +bs = Fs.Prog.blocks(p)
+  +ia = K.and.l(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha)
+  +ic = K.and.r(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha)
+  step.mk(bs, Fl.State{Fl.Code.apply{t, a, c}, env, fs}, Fl.Step.apply(bs, t, f, y, fs), p, x, n, q, at.fine(x, env, a, f, u, e, tu), with.two(x, env, a, c, f, y, u, v, z => w => Fl.Step.apply(bs, t, z, w, fs), e, i),
+    Al.apply.right(p, x, has, real, t, f, y, fs, u, v, kf, n, q, at.names(x, p, env, a, f, u, e, he, ia), hf, at.den(x, env, a, f, u, e), at.den(x, env, c, y, v, i), tu, ts, b, g))
+
+def apply.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N.Real(x), +t: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.apply{t, a, c}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.apply{t, a, c}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.apply{t, a, c}, env, fs}), p, x, n, q):
+  (+u, (+v, (+kf, ((du, tu), (dv, (ts, (b, g))))))) = r
+  apply.goes(p, x, has, real, t, env, a, c, fs, u, v, kf, n, q, h, tu, ts, b, g, at.of(x, env, a, u, du), at.of(x, env, c, v, dv))
+
+def app.goes(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +d: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +u: Cd.Val, +v: Cd.Val, +kf: List<&2, Cd.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.app{d, a, c}, env, fs, x, p), +tu: R.True(Ks.Val.is_term(u)), tv: R.True(Ks.Val.is_term(v)), b: N.Below(R.Cx.env(x), False{}, fs, kf),
+  g: N.Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))), l: At(x, env, a, u), m: At(x, env, c, v)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.app{d, a, c}, env, fs}), p, x, n, q):
+  (h0, (+he, hf)) = h
+  (+f, l0) = l
+  (+y, m0) = m
+  +ha = {h0 : R.True(Bool.and(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))))}
+  +e = {l0 : Holds(x, env, a, f, u)}
+  +i = {m0 : Holds(x, env, c, y, v)}
+  +bs = Fs.Prog.blocks(p)
+  +ia = K.and.l(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha)
+  +ic = K.and.r(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(c, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha)
+  step.mk(bs, Fl.State{Fl.Code.app{d, a, c}, env, fs}, Fl.Step.app(bs, d, f, y, fs), p, x, n, q, at.fine(x, env, a, f, u, e, tu), with.two(x, env, a, c, f, y, u, v, z => w => Fl.Step.app(bs, d, z, w, fs), e, i),
+    Ap.app.right(p, x, has, f, y, d, fs, u, v, kf, n, q, at.names(x, p, env, a, f, u, e, he, ia), at.den(x, env, a, f, u, e), at.den(x, env, c, y, v, i), tv, b, g))
+
+def app.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +d: Bool, +env: Fl.Val, +a: Fl.Atom, +c: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.app{d, a, c}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.app{d, a, c}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.app{d, a, c}, env, fs}), p, x, n, q):
+  (+u, (+v, (+kf, ((du, tu), ((dv, tv), (b, g)))))) = r
+  app.goes(p, x, has, d, env, a, c, fs, u, v, kf, n, q, h, tu, tv, b, g, at.of(x, env, a, u, du), at.of(x, env, c, v, dv))
+
+def eval.end(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), +env: Fl.Val, +a: Fl.Atom, +fs: List<&2, Fl.Frame>, +n: Nat, -q: Nat, h: Names(Fl.Code.eval{a}, env, fs, x, p), r: N.End.right(Fl.State{Fl.Code.eval{a}, env, fs}, x, n, q)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.eval{a}, env, fs}), p, x, n, q):
+  (+u, (+kf, ((d, tu), (b, g)))) = r
+  eval.goes(p, x, has, env, a, fs, u, kf, n, q, h, tu, b, g, at.of(x, env, a, u, d))
 
 # The laws
 # --------
@@ -144,19 +218,15 @@ def ends(e: Fl.State, +p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), real: N
         case Fl.Code.ret{+a}:
           ret.end(p, x, has, env, a, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.eval{+a}:
-          (+u, (+kf, ((d2, tu), (b2, g2)))) = r
-          eval.goes(p, x, has, env, a, fs, u, kf, n, q, names.of(c, env, fs, x, p, h), tu, b2, g2, at.of(x, env, a, u, d2))
+          eval.end(p, x, has, env, a, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.app{+d, +a, +b}:
-          (+u2, (+v2, (+kf2, ((du, tu2), ((dv, tv), (b3, g3)))))) = r
-          {\{Tuple: h0 => \{Tuple: +he => hf => \{Tuple: +f2 => l0 => \{Tuple: +y => m0 => (+ha = {h0 : R.True(Bool.and(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))))}; +e2 = {l0 : Holds(x, env, a, f2, u2)}; +i2 = {m0 : Holds(x, env, b, y, v2)}; +bs = Fs.Prog.blocks(p); +ia = K.and.l(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha); +ic = K.and.r(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha); step.mk(bs, Fl.State{Fl.Code.app{d, a, b}, env, fs}, Fl.Step.app(bs, d, f2, y, fs), p, x, n, q, at.fine(x, env, a, f2, u2, e2, tu2), with.two(x, env, a, b, f2, y, u2, v2, z => w => Fl.Step.app(bs, d, z, w, fs), e2, i2), Ap.app.right(p, x, has, f2, y, d, fs, u2, v2, kf2, n, q, at.names(x, p, env, a, f2, u2, e2, he, ia), at.den(x, env, a, f2, u2, e2), at.den(x, env, b, y, v2, i2), tv, b3, g3))); \{}}; \{}}; \{}}; \{}} : @h2: Names(Fl.Code.app{d, a, b}, env, fs, x, p) -> @l2: At(x, env, a, u2) -> @m2: At(x, env, b, v2) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.app{d, a, b}, env, fs}), p, x, n, q)}(names.of(c, env, fs, x, p, h), at.of(x, env, a, u2, du), at.of(x, env, b, v2, dv))
+          app.end(p, x, has, d, env, a, b, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.apply{+t, +a, +b}:
-          (+u3, (+v3, (+kf3, ((du2, +tu3), (dv2, (ts, (b4, g4))))))) = r
-          {\{Tuple: h02 => \{Tuple: +he2 => hf2 => \{Tuple: +f3 => l02 => \{Tuple: +y2 => m02 => (+ha2 = {h02 : R.True(Bool.and(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))))}; +e3 = {l02 : Holds(x, env, a, f3, u3)}; +i3 = {m02 : Holds(x, env, b, y2, v3)}; +bs2 = Fs.Prog.blocks(p); +ia2 = K.and.l(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha2); +ic2 = K.and.r(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha2); step.mk(bs2, Fl.State{Fl.Code.apply{t, a, b}, env, fs}, Fl.Step.apply(bs2, t, f3, y2, fs), p, x, n, q, at.fine(x, env, a, f3, u3, e3, tu3), with.two(x, env, a, b, f3, y2, u3, v3, z2 => w2 => Fl.Step.apply(bs2, t, z2, w2, fs), e3, i3), Al.apply.right(p, x, has, real, t, f3, y2, fs, u3, v3, kf3, n, q, at.names(x, p, env, a, f3, u3, e3, he2, ia2), hf2, at.den(x, env, a, f3, u3, e3), at.den(x, env, b, y2, v3, i3), tu3, ts, b4, g4))); \{}}; \{}}; \{}}; \{}} : @h22: Names(Fl.Code.apply{t, a, b}, env, fs, x, p) -> @l22: At(x, env, a, u3) -> @m22: At(x, env, b, v3) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.apply{t, a, b}, env, fs}), p, x, n, q)}(names.of(c, env, fs, x, p, h), at.of(x, env, a, u3, du2), at.of(x, env, b, v3, dv2))
+          apply.end(p, x, has, real, t, env, a, b, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.min{+a, +b}:
-          (+u4, (+v4, (+kf4, ((du3, tu4), ((dv3, tv2), (b5, g5)))))) = r
-          {\{Tuple: h03 => \{Tuple: +he3 => hf3 => \{Tuple: +f4 => l03 => \{Tuple: +y3 => m03 => (+ha3 = {h03 : R.True(Bool.and(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p))))}; +e4 = {l03 : Holds(x, env, a, f4, u4)}; +i4 = {m03 : Holds(x, env, b, y3, v4)}; +bs3 = Fs.Prog.blocks(p); +ia3 = K.and.l(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha3); +ic3 = K.and.r(H.Atom.in(a, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atom.in(b, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), ha3); step.mk(bs3, Fl.State{Fl.Code.min{a, b}, env, fs}, Fl.Step.min(f4, y3, bs3, fs), p, x, n, q, K.and.i(Fl.Atom.is_term(env, a), Fl.Atom.is_term(env, b), at.fine(x, env, a, f4, u4, e4, tu4), at.fine(x, env, b, y3, v4, i4, tv2)), with.two(x, env, a, b, f4, y3, u4, v4, z3 => w3 => Fl.Step.min(z3, w3, bs3, fs), e4, i4), Mi.min.right(f4, y3, p, x, has, fs, u4, v4, kf4, n, q, hf3, at.den(x, env, a, f4, u4, e4), at.den(x, env, b, y3, v4, i4), b5, g5))); \{}}; \{}}; \{}}; \{}} : @h23: Names(Fl.Code.min{a, b}, env, fs, x, p) -> @l23: At(x, env, a, u4) -> @m23: At(x, env, b, v4) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.min{a, b}, env, fs}), p, x, n, q)}(names.of(c, env, fs, x, p, h), at.of(x, env, a, u4, du3), at.of(x, env, b, v4, dv3))
+          min.end(p, x, has, env, a, b, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.jump{+g, +as}:
-          {\{Tuple: hg => _ => \{Tuple: +vs => \{Tuple: e5 => k2 => (+bs4 = Fs.Prog.blocks(p); step.mk(bs4, Fl.State{Fl.Code.jump{g, as}, env, fs}, Fl.Step.enter(Fl.Block.find(bs4, g), Fl.Way.run{}, vs, fs), p, x, n, q, {==}, (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.vals(env, as), Some{vs}, e5) : {Fl.Step.with(_, ws => Fl.Step.enter(Fl.Block.find(bs4, g), Fl.Way.run{}, ws, fs)) == Fl.Step.enter(Fl.Block.find(bs4, g), Fl.Way.run{}, vs, fs) : Fl.Step}; {==}), enters.right(p, x, has, g, Fl.Way.run{}, vs, fs, n, q, K.and.l(H.Fn.in(g, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), H.Atoms.in(as, S.Env.names(R.Cx.env(x)), S.Prog.parts(p)), hg), k2))); \{}}; \{}}; \{}} : @h3: Names(Fl.Code.jump{g, as}, env, fs, x, p) -> @r2: N.End.right(Fl.State{Fl.Code.jump{g, as}, env, fs}, x, n, q) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), Fl.State{Fl.Code.jump{g, as}, env, fs}), p, x, n, q)}(names.of(c, env, fs, x, p, h), r)
+          jump.end(p, x, has, g, as, env, fs, n, q, names.of(c, env, fs, x, p, h), r)
         case Fl.Code.op{+o, +d}:
           stuck.end(p, x, e, n, q, {==}, r)
         case Fl.Code.push{+f, +as, +d}:
@@ -208,11 +278,13 @@ def runs.held(+x: R.Cx, +m: Nat, +u: Cd.Val, +kf: List<&2, Cd.Frame>, at: {R.Cx.
   Rn.held.now(x, m, runs(u, kf), at, R.Hands(u, kf), {==})
 
 def evals.right(+p: Fs.Prog, +x: R.Cx, has: S.Has(p, R.Cx.env(x)), -s: Fl.State, h: S.Within(s, S.Env.names(R.Cx.env(x)), p), +m: Nat, r: S.Evals.at(s, x, m)) -> S.Step.right(Fl.State.step(Fs.Prog.blocks(p), s), p, x, m, 0n):
-  (+v, (+u, (+fs, (+kf, (e0, (d, (tu, (b, +at)))))))) = r
-  +e = {e0 : {s == Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{v, Fl.Val.nil{}}, fs} : Fl.State}}
-  %Equal.sym(Fl.State, s, Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{v, Fl.Val.nil{}}, fs}, e) : S.Step.right(Fl.State.step(Fs.Prog.blocks(p), _), p, x, m, 0n)
+  (+v, (+u, (+fs, (+kf, (e0, (d, (tu, (b, at_c)))))))) = r
+  -t1: Fl.State = Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{v, Fl.Val.nil{}}, fs}
+  +at = {at_c : {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.eval{Cd.Atom.loc{0n}}, Cd.Val.con{u, Cd.Val.nil{}}, kf}} : Cd.Step}}
+  +e = {e0 : {s == t1 : Fl.State}}
+  %Equal.sym(Fl.State, s, t1, e) : S.Step.right(Fl.State.step(Fs.Prog.blocks(p), _), p, x, m, 0n)
   +env = {Fl.Val.con{v, Fl.Val.nil{}} : Fl.Val}
-  eval.goes(p, x, has, env, Fl.Atom.loc{0n}, fs, u, kf, m, 0n, names.of(Fl.Code.eval{Fl.Atom.loc{0n}}, env, fs, x, p, (%e : S.Within(_, S.Env.names(R.Cx.env(x)), p); h)), tu, b, (1n+m, (Ki.lt.next(m), (Rn.at.next(x, m, runs(u, kf), at), runs.held(x, m, u, kf, at)))), (v, ({==}, d)))
+  eval.goes(p, x, has, env, Fl.Atom.loc{0n}, fs, u, kf, m, 0n, names.of(Fl.Code.eval{Fl.Atom.loc{0n}}, env, fs, x, p, (%e : S.Within(_, S.Env.names(R.Cx.env(x)), p); h)), tu, b, (1n+m, (A1.lt.next(m), (Rn.at.next(x, m, runs(u, kf), at), runs.held(x, m, u, kf, at)))), (v, ({==}, d)))
 
 def S.eval.step(p, x, has, real, s, h, m, r):
   evals.right(p, x, has, s, h, m, r)

@@ -44,12 +44,12 @@ def last(+k: U32, +i: U32, +m: Mm.Buffers, +run: U32, +left: U32, +pc: U32, +nex
 
 # m with l and h in the words i and i + 1 of the buffer b
 def Puts(+m: Mm.Buffers, +b: U32, +i: U32, l: U32, +h: U32) -> Maybe<&2, Mm.Buffers>:
-  Maybe.bind(&2, Mm.Buffers, Mm.Buffers, Me.Write(m, b, i, l), +c => Me.Write(c, b, U32.add(i, 1), h))
+  Maybe.bind(&2, Mm.Buffers, Mm.Buffers, Me.Write(m, b, i, l), c => Me.Write(c, b, U32.add(i, 1), h))
 
 # two words that go to the places i and i + 1 of the buffer b, and then d
 def puts(-P: R.End() -> Data, +b: U32, +at1: Sh.Exp, +e1: Sh.Exp, +at2: Sh.Exp, +e2: Sh.Exp, +d: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +j: U32, +l: U32, +h: U32, +m2: Mm.Buffers,
   g1: R.Is(at1, vs, m, j), g2: R.Is(e1, vs, m, l), g3: @+c: Mm.Buffers -> R.Is(at2, vs, c, U32.add(j, 1)), g4: @+c: Mm.Buffers -> R.Is(e2, vs, c, h), w: {Puts(m, b, j, l, h) == Some{m2} : Maybe<&2, Mm.Buffers>},
   go: P(R.Run(d, k, i, vs, m2))) -> P(R.Run(Sh.Code.put{b, at1, e1, Sh.Code.put{b, at2, e2, d}}, k, i, vs, m)):
-  R.back(U32, q => P(Maybe.bind(&2, U32, Me.St, q, +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e1, 0, vs, m), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(m, b, j, x), cs => R.Run(Sh.Code.put{b, at2, e2, d}, k, i, vs, cs))))), Me.Exp.eval(at1, 0, vs, m), j, g1,
+  R.back(U32, q => P(Maybe.bind(&2, U32, Me.St, q, j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e1, 0, vs, m), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(m, b, j, x), cs => R.Run(Sh.Code.put{b, at2, e2, d}, k, i, vs, cs))))), Me.Exp.eval(at1, 0, vs, m), j, g1,
     R.back(U32, q => P(Maybe.bind(&2, U32, Me.St, q, x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(m, b, j, x), cs => R.Run(Sh.Code.put{b, at2, e2, d}, k, i, vs, cs)))), Me.Exp.eval(e1, 0, vs, m), l, g2,
-      By.maybe(Mm.Buffers, Me.Write(m, b, j, l), w2 => @p: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, w2, +c2 => Me.Write(c2, b, U32.add(j, 1), h)) == Some{m2} : Maybe<&2, Mm.Buffers>} -> P(Maybe.bind(&2, Mm.Buffers, Me.St, w2, cs2 => R.Run(Sh.Code.put{b, at2, e2, d}, k, i, vs, cs2))), p => K.none.some(Mm.Buffers, P(None{}), m2, p), +c2 => p => R.put(P, b, at2, e2, d, k, i, vs, c2, U32.add(j, 1), h, m2, g3(c2), g4(c2), p, go))(w)))
+      By.maybe(Mm.Buffers, Me.Write(m, b, j, l), w2 => @p: {Maybe.bind(&2, Mm.Buffers, Mm.Buffers, w2, c2 => Me.Write(c2, b, U32.add(j, 1), h)) == Some{m2} : Maybe<&2, Mm.Buffers>} -> P(Maybe.bind(&2, Mm.Buffers, Me.St, w2, cs2 => R.Run(Sh.Code.put{b, at2, e2, d}, k, i, vs, cs2))), p => K.none.some(Mm.Buffers, P(None{}), m2, p), +c2 => p => R.put(P, b, at2, e2, d, k, i, vs, c2, U32.add(j, 1), h, m2, g3(c2), g4(c2), p, go))(w)))

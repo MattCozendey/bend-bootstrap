@@ -15,8 +15,9 @@ import ../../../Native/impl.bend as Nt
 import ../../Link/impl.bend as Lk
 import ../../Link/numbers.bend as Nu
 import ../spec.bend as Sp
-import ../../../Build/proofs/kit.bend as K
 import ../../../../Shared/proofs/split.bend as Sz
+import ../../../Drive/proofs/terms.bend as Te
+import ../../../Flat/proofs/terms.bend as Te2
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -65,7 +66,7 @@ def Tens(ds: List<&2, U32>) -> Data:
     case Nil{}:
       Unit
     case Con{d, rest}:
-      K.P2(Sigma<&2, &2, Ten, t => {Ten.digit(t) == d : U32}>, Tens(rest))
+      Kt.P2(Sigma<&2, &2, Ten, t => {Ten.digit(t) == d : U32}>, Tens(rest))
 
 def tens.next(ds: List<&2, U32>, h: Tens(ds)) -> Tens(Lk.Digits.next(ds)):
   match ds:
@@ -116,15 +117,17 @@ def digits.home(ds: List<&2, U32>, +r: Bs(), h: Tens(ds)) -> {Sp.Name.home.back(
       {==}
     case Con{_, +rest}:
       ((+t, e), b) = h
-      %e : {Sp.Name.home.back(By.Put(_, Digits.bytes(rest, r))) == Sp.Name.home.back(r) : Nt.Home}
-      %Equal.sym(Nt.Home, Sp.Name.home.back(By.Put(Ten.digit(t), Digits.bytes(rest, r))), Sp.Name.home.back(Digits.bytes(rest, r)), {\{T0: {==}; \{T1: {==}; \{T2: {==}; \{T3: {==}; \{T4: {==}; \{T5: {==}; \{T6: {==}; \{T7: {==}; \{T8: {==}; \{T9: {==}; \{}}}}}}}}}}} : @t2: Ten -> {Sp.Name.home.back(By.Put(Ten.digit(t2), Digits.bytes(rest, r))) == Sp.Name.home.back(Digits.bytes(rest, r)) : Nt.Home}}(t)) : {_ == Sp.Name.home.back(r) : Nt.Home}
+      -t1 = Digits.bytes(rest, r)
+      %e : {Sp.Name.home.back(By.Put(_, t1)) == Sp.Name.home.back(r) : Nt.Home}
+      %Equal.sym(Nt.Home, Sp.Name.home.back(By.Put(Ten.digit(t), t1)), Sp.Name.home.back(t1), {\{T0: {==}; \{T1: {==}; \{T2: {==}; \{T3: {==}; \{T4: {==}; \{T5: {==}; \{T6: {==}; \{T7: {==}; \{T8: {==}; \{T9: {==}; \{}}}}}}}}}}} : @t2: Ten -> {Sp.Name.home.back(By.Put(Ten.digit(t2), t1)) == Sp.Name.home.back(t1) : Nt.Home}}(t)) : {_ == Sp.Name.home.back(r) : Nt.Home}
       digits.home(rest, r, b)
 
 # Names
 # -----
 
 def twice(+k: Bs()) -> {back(back(k, Nil{}), Nil{}) == k : Bs()}:
-  Equal.trans(Bs(), back(back(k, Nil{}), Nil{}), Pt.app(k, Nil{}), k, Kt.rev.rev(Word(8n), k, Nil{}, Nil{}), Kt.app.nil(Word(8n), k))
+  %Kt.app.nil(Word(8n), k) : {back(back(k, Nil{}), Nil{}) == _ : Bs()}
+  Kt.rev.rev(Word(8n), k, Nil{}, Nil{})
 
 # the name of the function u of h
 def Label(h: Nt.Home, u: Nat) -> Bs():
@@ -134,13 +137,15 @@ def Label(h: Nt.Home, u: Nat) -> Bs():
 def label.home(h: Nt.Home, +u: Nat) -> {Sp.Name.home(Label(h, u)) == h : Nt.Home}:
   match h:
     case Nt.Home.def{+s, +k}:
+      -t2 = back(back(k, Nil{}), Nil{})
       +ds = Nu.Digits.of(u)
       +sg = Lk.Side.sign(s)
+      +t1 = By.Put(sg, Lk.Digits.put(ds, Nil{}))
       +m = back(k, Nil{})
-      %Equal.sym(Bs(), back(Pt.app(k, By.Put(sg, Lk.Digits.put(ds, Nil{}))), Nil{}), back(By.Put(sg, Lk.Digits.put(ds, Nil{})), m), back.app(k, By.Put(sg, Lk.Digits.put(ds, Nil{})), Nil{})) : {Sp.Name.home.back(_) == h : Nt.Home}
+      %Equal.sym(Bs(), back(Pt.app(k, t1), Nil{}), back(t1, m), back.app(k, t1, Nil{})) : {Sp.Name.home.back(_) == h : Nt.Home}
       %Equal.sym(Bs(), back(Lk.Digits.put(ds, Nil{}), By.Put(sg, m)), Digits.bytes(ds, By.Put(sg, m)), digits.back(ds, Nil{}, By.Put(sg, m))) : {Sp.Name.home.back(_) == h : Nt.Home}
       %Equal.sym(Nt.Home, Sp.Name.home.back(Digits.bytes(ds, By.Put(sg, m))), Sp.Name.home.back(By.Put(sg, m)), digits.home(ds, By.Put(sg, m), tens.of(u))) : {_ == h : Nt.Home}
-      {\{Nt.Side.call: Equal.cong(Bs(), Nt.Home, j => Nt.Home.def{Nt.Side.call{}, j}, back(back(k, Nil{}), Nil{}), k, twice(k)); \{Nt.Side.value: Equal.cong(Bs(), Nt.Home, j => Nt.Home.def{Nt.Side.value{}, j}, back(back(k, Nil{}), Nil{}), k, twice(k)); \{Nt.Side.tree: Equal.cong(Bs(), Nt.Home, j => Nt.Home.def{Nt.Side.tree{}, j}, back(back(k, Nil{}), Nil{}), k, twice(k)); \{}}}} : @s2: Nt.Side -> {Sp.Name.home.back(By.Put(Lk.Side.sign(s2), back(k, Nil{}))) == Nt.Home.def{s2, k} : Nt.Home}}(s)
+      {\{Nt.Side.call: Equal.cong(Bs(), Nt.Home, j => Te2.def.call(j), t2, k, twice(k)); \{Nt.Side.value: Equal.cong(Bs(), Nt.Home, j => Te.def.value(j), t2, k, twice(k)); \{Nt.Side.tree: Equal.cong(Bs(), Nt.Home, j => Te2.def.tree2(j), t2, k, twice(k)); \{}}}} : @s2: Nt.Side -> {Sp.Name.home.back(By.Put(Lk.Side.sign(s2), back(k, Nil{}))) == Nt.Home.def{s2, k} : Nt.Home}}(s)
     case Nt.Home.rt{}:
       +ds = Nu.Digits.of(u)
       +m = By.Puts([40, 116, 114], Nil{})
@@ -182,9 +187,11 @@ def digits.number(ds: List<&2, U32>, +r: Bs(), +n: Nat, h: Tens(ds)) -> {Sp.Name
       {==}
     case Con{_, +rest}:
       ((+t, e), b) = h
-      %e : {Sp.Name.number(Lk.Digits.put(rest, By.Put(_, r)), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(_), 48n), Nat.mul(Value(rest, n), 10n))) : Maybe<&2, Nat>}
-      Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(rest, By.Put(Ten.digit(t), r)), n), Sp.Name.number(By.Put(Ten.digit(t), r), Value(rest, n)), Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), 48n), Nat.mul(Value(rest, n), 10n))),
-        digits.number(rest, By.Put(Ten.digit(t), r), n, b), {\{T0: {==}; \{T1: {==}; \{T2: {==}; \{T3: {==}; \{T4: {==}; \{T5: {==}; \{T6: {==}; \{T7: {==}; \{T8: {==}; \{T9: {==}; \{}}}}}}}}}}} : @t2: Ten -> {Sp.Name.number(By.Put(Ten.digit(t2), r), Value(rest, n)) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t2)), 48n), Nat.mul(Value(rest, n), 10n))) : Maybe<&2, Nat>}}(t))
+      +t3 = By.Put(Ten.digit(t), r)
+      -t1 = Nat.mul(Value(rest, n), 10n)
+      %e : {Sp.Name.number(Lk.Digits.put(rest, By.Put(_, r)), n) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(_), 48n), t1)) : Maybe<&2, Nat>}
+      Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(rest, t3), n), Sp.Name.number(t3, Value(rest, n)), Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t)), 48n), t1)),
+        digits.number(rest, t3, n, b), {\{T0: {==}; \{T1: {==}; \{T2: {==}; \{T3: {==}; \{T4: {==}; \{T5: {==}; \{T6: {==}; \{T7: {==}; \{T8: {==}; \{T9: {==}; \{}}}}}}}}}}} : @t2: Ten -> {Sp.Name.number(By.Put(Ten.digit(t2), r), Value(rest, n)) == Sp.Name.number(r, Nat.add(Nat.sub(U32.to_nat(Ten.digit(t2)), 48n), t1)) : Maybe<&2, Nat>}}(t))
 
 def value.next(ds: List<&2, U32>, h: Tens(ds)) -> {Value(Lk.Digits.next(ds), 0n) == 1n+Value(ds, 0n) : Nat}:
   match ds:
@@ -200,12 +207,13 @@ def value.of(n: Nat) -> {Value(Nu.Digits.of(n), 0n) == n : Nat}:
     case 0n:
       {==}
     case 1n++p:
-      Equal.trans(Nat, Value(Lk.Digits.next(Nu.Digits.of(p)), 0n), 1n+Value(Nu.Digits.of(p), 0n), 1n+p, value.next(Nu.Digits.of(p), tens.of(p)), Equal.cong(Nat, Nat, x => 1n+x, Value(Nu.Digits.of(p), 0n), p, value.of(p)))
+      %value.of(p) : {Value(Lk.Digits.next(Nu.Digits.of(p)), 0n) == 1n+_ : Nat}
+      value.next(Nu.Digits.of(p), tens.of(p))
 
 # FACT: the digits of n, read back, are n
 def short.number(+n: Nat) -> {Sp.Name.number(Lk.Digits.put(Nu.Digits.of(n), Nil{}), 0n) == Some{n} : Maybe<&2, Nat>}:
-  Equal.trans(Maybe<&2, Nat>, Sp.Name.number(Lk.Digits.put(Nu.Digits.of(n), Nil{}), 0n), Some{Value(Nu.Digits.of(n), 0n)}, Some{n}, digits.number(Nu.Digits.of(n), Nil{}, 0n, tens.of(n)),
-    Equal.cong(Nat, Maybe<&2, Nat>, x => Some{x}, Value(Nu.Digits.of(n), 0n), n, value.of(n)))
+  %value.of(n) : {Sp.Name.number(Lk.Digits.put(Nu.Digits.of(n), Nil{}), 0n) == Some{_} : Maybe<&2, Nat>}
+  digits.number(Nu.Digits.of(n), Nil{}, 0n, tens.of(n))
 
 # The bytes of a name
 # -------------------
@@ -217,14 +225,17 @@ def digits.app(ds: List<&2, U32>, +s: Bs(), +r: Bs()) -> {Lk.Digits.put(ds, Pt.a
     case Con{+d, +rest}:
       digits.app(rest, By.Put(d, s), r)
 
-def digits.len(ds: List<&2, U32>, +r: Bs()) -> {F.len(Lk.Digits.put(ds, r)) == Nat.add(List.length(&2, U32, ds), F.len(r)) : Nat}:
+def digits.len(ds: List<&2, U32>, +r: Bs()) -> {Sd.Name.len(Lk.Digits.put(ds, r)) == Nat.add(List.length(&2, U32, ds), Sd.Name.len(r)) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      Equal.trans(Nat, F.len(Lk.Digits.put(rest, By.Put(d, r))), Nat.add(List.length(&2, U32, rest), 1n+F.len(r)), 1n+Nat.add(List.length(&2, U32, rest), F.len(r)), digits.len(rest, By.Put(d, r)), Kt.add.succ(List.length(&2, U32, rest), F.len(r)))
+      %Kt.add.succ(List.length(&2, U32, rest), Sd.Name.len(r)) : {Sd.Name.len(Lk.Digits.put(rest, By.Put(d, r))) == _ : Nat}
+      digits.len(rest, By.Put(d, r))
 
 # FACT: a name comes after its size
 def name.sized(+h: Nt.Home, +ds: List<&2, U32>, +r: Bs()) -> {Nu.Name.bytes(h, ds, r) == F.Sized(Lk.Home.name(h, ds, Nil{}), r) : Bs()}:
-  %{\{Nt.Home.def: +s2 => +k2 => (+n = List.length(&2, U32, ds); +m = F.len(k2); +d2 = By.Put(Lk.Side.sign(s2), Lk.Digits.put(ds, Nil{})); %Equal.sym(Nat, F.len(Pt.app(k2, d2)), Nat.add(m, F.len(d2)), F.len.app(k2, d2)) : {Nat.add(n, 1n+m) == _ : Nat}; %Equal.sym(Nat, F.len(Lk.Digits.put(ds, Nil{})), Nat.add(n, 0n), digits.len(ds, Nil{})) : {Nat.add(n, 1n+m) == Nat.add(m, 1n+_) : Nat}; %Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n)) : {Nat.add(n, 1n+m) == Nat.add(m, 1n+_) : Nat}; %Equal.sym(Nat, Nat.add(n, 1n+m), 1n+Nat.add(n, m), Kt.add.succ(n, m)) : {_ == Nat.add(m, 1n+n) : Nat}; %Equal.sym(Nat, Nat.add(m, 1n+n), 1n+Nat.add(m, n), Kt.add.succ(m, n)) : {1n+Nat.add(n, m) == _ : Nat}; Equal.cong(Nat, Nat, x3 => 1n+x3, Nat.add(n, m), Nat.add(m, n), Kt.add.comm(n, m))); \{Nt.Home.rt: (+n = List.length(&2, U32, ds); %Equal.sym(Nat, F.len(Lk.Digits.put(ds, By.Put(41, Nil{}))), Nat.add(n, 1n), digits.len(ds, By.Put(41, Nil{}))) : {Nat.add(n, 4n) == 3n+_ : Nat}; %Equal.sym(Nat, Nat.add(n, 4n), Nat.add(4n, n), Kt.add.comm(n, 4n)) : {_ == 3n+Nat.add(n, 1n) : Nat}; %Equal.sym(Nat, Nat.add(n, 1n), Nat.add(1n, n), Kt.add.comm(n, 1n)) : {4n+n == 3n+_ : Nat}; {==}); \{}}} : @h3: Nt.Home -> {Nat.add(List.length(&2, U32, ds), Lk.Home.length(h3)) == F.len(Lk.Home.name(h3, ds, Nil{})) : Nat}}(h) : {Nu.Name.bytes(h, ds, r) == L.Uleb(U32.from_nat(_), Pt.app(Lk.Home.name(h, ds, Nil{}), r)) : Bs()}
-  Equal.cong(Bs(), Bs(), x => L.Uleb(U32.from_nat(Nat.add(List.length(&2, U32, ds), Lk.Home.length(h))), x), Lk.Home.name(h, ds, r), Pt.app(Lk.Home.name(h, ds, Nil{}), r), {\{Nt.Home.def: +s => +k => (+sg = Lk.Side.sign(s); +d = Lk.Digits.put(ds, Nil{}); %Equal.sym(Bs(), Lk.Digits.put(ds, r), Pt.app(d, r), digits.app(ds, Nil{}, r)) : {Pt.app(k, By.Put(sg, _)) == Pt.app(Pt.app(k, By.Put(sg, d)), r) : Bs()}; Equal.sym(Bs(), Pt.app(Pt.app(k, By.Put(sg, d)), r), Pt.app(k, By.Put(sg, Pt.app(d, r))), Kt.app.assoc(Word(8n), k, By.Put(sg, d), r))); \{Nt.Home.rt: Equal.cong(Bs(), Bs(), x2 => By.Puts([114, 116, 40], x2), Lk.Digits.put(ds, By.Put(41, r)), Pt.app(Lk.Digits.put(ds, By.Put(41, Nil{})), r), digits.app(ds, By.Put(41, Nil{}), r)); \{}}} : @h2: Nt.Home -> {Lk.Home.name(h2, ds, r) == Pt.app(Lk.Home.name(h2, ds, Nil{}), r) : Bs()}}(h))
+  +t2 = Lk.Digits.put(ds, Nil{})
+  +t1 = By.Put(41, Nil{})
+  %{\{Nt.Home.def: s2 => +k2 => (+n = List.length(&2, U32, ds); +m = Sd.Name.len(k2); -t3 = Nat.add(n, 1n+m); +d2 = By.Put(Lk.Side.sign(s2), t2); %Equal.sym(Nat, Sd.Name.len(Pt.app(k2, d2)), Nat.add(m, Sd.Name.len(d2)), F.len.app(k2, d2)) : {t3 == _ : Nat}; %Equal.sym(Nat, Sd.Name.len(t2), Nat.add(n, 0n), digits.len(ds, Nil{})) : {t3 == Nat.add(m, 1n+_) : Nat}; %Equal.sym(Nat, Nat.add(n, 0n), n, Kt.add.zero(n)) : {t3 == Nat.add(m, 1n+_) : Nat}; %Equal.sym(Nat, t3, 1n+Nat.add(n, m), Kt.add.succ(n, m)) : {_ == Nat.add(m, 1n+n) : Nat}; %Equal.sym(Nat, Nat.add(m, 1n+n), 1n+Nat.add(m, n), Kt.add.succ(m, n)) : {1n+Nat.add(n, m) == _ : Nat}; (%Kt.add.comm(n, m) : {1n+Nat.add(n, m) == 1n+_ : Nat}; {==})); \{Nt.Home.rt: (+n = List.length(&2, U32, ds); %Equal.sym(Nat, Sd.Name.len(Lk.Digits.put(ds, t1)), Nat.add(n, 1n), digits.len(ds, t1)) : {Nat.add(n, 4n) == 3n+_ : Nat}; %Equal.sym(Nat, Nat.add(n, 4n), Nat.add(4n, n), Kt.add.comm(n, 4n)) : {_ == 3n+Nat.add(n, 1n) : Nat}; %Equal.sym(Nat, Nat.add(n, 1n), Nat.add(1n, n), Kt.add.comm(n, 1n)) : {4n+n == 3n+_ : Nat}; {==}); \{}}} : @h3: Nt.Home -> {Nat.add(List.length(&2, U32, ds), Lk.Home.length(h3)) == Sd.Name.len(Lk.Home.name(h3, ds, Nil{})) : Nat}}(h) : {Nu.Name.bytes(h, ds, r) == L.Uleb(U32.from_nat(_), Pt.app(Lk.Home.name(h, ds, Nil{}), r)) : Bs()}
+  Equal.cong(Bs(), Bs(), x => L.Uleb(U32.from_nat(Nat.add(List.length(&2, U32, ds), Lk.Home.length(h))), x), Lk.Home.name(h, ds, r), Pt.app(Lk.Home.name(h, ds, Nil{}), r), {\{Nt.Home.def: s => +k => (+sg = Lk.Side.sign(s); +d = t2; %Equal.sym(Bs(), Lk.Digits.put(ds, r), Pt.app(d, r), digits.app(ds, Nil{}, r)) : {Pt.app(k, By.Put(sg, _)) == Pt.app(Pt.app(k, By.Put(sg, d)), r) : Bs()}; Equal.sym(Bs(), Pt.app(Pt.app(k, By.Put(sg, d)), r), Pt.app(k, By.Put(sg, Pt.app(d, r))), Kt.app.assoc(Word(8n), k, By.Put(sg, d), r))); \{Nt.Home.rt: Equal.cong(Bs(), Bs(), x2 => By.Puts([114, 116, 40], x2), Lk.Digits.put(ds, By.Put(41, r)), Pt.app(Lk.Digits.put(ds, t1), r), digits.app(ds, t1, r)); \{}}} : @h2: Nt.Home -> {Lk.Home.name(h2, ds, r) == Pt.app(Lk.Home.name(h2, ds, Nil{}), r) : Bs()}}(h))

@@ -26,6 +26,7 @@ import ./arr_ops.bend as Ao
 import ./arr_look.bend as Al
 import ./arr_get.bend as Ag
 import ./arr_push.bend as Au
+import ../../../Shared/proofs/numop.bend as Q
 
 # The results
 # -----------
@@ -33,11 +34,11 @@ import ./arr_push.bend as Au
 # the run r gives a new array of 2^k elements, which stands for z
 def Gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
   Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, t} : Nt.Res},
-    Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(A.Dir.after(ds, xs), A.Arr(xs, a, 0n, k, z))))))))
+    Sp.And(As.Moves(s, t), Sp.And(A.is.flat(t, xs, max), Sp.And(A.Dir.after(ds, xs), A.Arr(xs, a, 0n, k, z))))))))
 
 # there is no array
 def Gives.none(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res) -> Data:
-  Hp.Ex(Nt.State, t => Sp.And({r == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Sp.And(As.Moves(s, t), A.Flat.is(Nt.State.flat(t), ds, max))))
+  Hp.Ex(Nt.State, t => Sp.And({r == Nt.Res.ret{Nt.Wd.none{}, t} : Nt.Res}, Sp.And(As.Moves(s, t), A.is.flat(t, ds, max))))
 
 def Tries(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
   Sp.Alt(Gives.none(ds, max, s, r), Gives(ds, max, s, r, k, z))
@@ -56,7 +57,7 @@ def Whole(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree) -> Data:
 # as Gives, for an array that has a block of its own
 def Born(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
   Hp.Ex(Nat, a => Hp.Ex(Nt.State, t => Hp.Ex(List<&2, A.Blk>, xs => Sp.And({r == Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, t} : Nt.Res},
-    Sp.And(As.Moves(s, t), Sp.And(A.Flat.is(Nt.State.flat(t), xs, max), Sp.And(Ad.Stay(ds, xs), Whole(xs, a, k, z))))))))
+    Sp.And(As.Moves(s, t), Sp.And(A.is.flat(t, xs, max), Sp.And(Ad.Stay(ds, xs), Whole(xs, a, k, z))))))))
 
 def Bears(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree) -> Data:
   Sp.Alt(Gives.none(ds, max, s, r), Born(ds, max, s, r, k, z))
@@ -65,7 +66,7 @@ def whole.arr(+xs: List<&2, A.Blk>, +a: Nat, +k: Nat, +z: Sp.Tree, h: Whole(xs, 
   (+b, (+t, (+es, (ea, (has, ((_, (_, (+len, _))), ez)))))) = h
   +n = Nt.Flat.size(k)
   %Equal.sym(Nat, a, 2n+b, ea) : A.Arr(xs, _, 0n, k, z)
-  (t, (es, ((+p = {2n+b : Nat}; (b, (Ase.New(t, k, es), (has, ({==}, (%Equal.sym(Bool, Nat.is_eq(p, p), True{}, K.eq.refl(p)) : {A.Pick(_, es, None{}) == Some{es} : Maybe<&2, List<&2, A.Row()>>}; {==})))))), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.eq.le(Nat.add(n, 0n), n, K.add.zero(n))), (An.at.zero(k), ez)))))
+  (t, (es, ((+p = {2n+b : Nat}; (b, (Ase.New(t, k, es), (has, ({==}, (%Equal.sym(Bool, Nat.is_eq(p, p), True{}, K.eq.refl(p)) : {A.Pick(_, es, None{}) == Some{es} : Maybe<&2, List<&2, A.Row()>>}; {==})))))), ((%Equal.sym(Nat, A.Els.len(es), n, len) : Sp.Le(Nat.add(n, 0n), _); L.le.zero(n)), (An.at.zero(k), ez)))))
 
 def born.gives(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: Nat, +z: Sp.Tree, h: Born(ds, max, s, r, k, z)) -> Gives(ds, max, s, r, k, z):
   (+a, (+t, (+xs, (e, (mv, (is0, (st, w))))))) = h
@@ -77,11 +78,6 @@ def bears.tries(+ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +r: Nt.Res, +k: N
       h
     case Inr{g}:
       Inr{born.gives(ds, max, s, r, k, z, g)}
-
-def seal.born(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
-  +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Ase.Size(t, Nt.Flat.size(k)), b), +fresh: Ase.Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}) ->
-  Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z):
-  {\{Tuple: +u => \{Tuple: e => \{Tuple: mv => \{Tuple: +xs => \{Tuple: is0 => \{Tuple: has => af => (2n+b, (u, (xs, (e, (mv, (is0, (af, (b, (t, (es, ({==}, (has, (fresh, ez))))))))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: Ase.Done(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, Ase.New(t, k, es)) -> Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z)}(Ase.seal.is(q, t, b0, o, k, es, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi))
 
 # Elements
 # --------
@@ -105,8 +101,9 @@ def cut.fine(+r: Nat, n: Nat, +s: Nat, +es: List<&2, A.Row()>, +f: A.Els.fine(r,
     case 0n:
       Unit{}
     case 1n+(+q):
+      -t1 = A.Els.get(es, s)
       +len = A.Els.len(es)
-      ({\{Tuple: +w => e0 => (+e = {e0 : {A.Els.get(es, s) == Some{w} : Maybe<&2, A.Row()>}}; %Equal.sym(Maybe<&2, A.Row()>, A.Els.get(es, s), Some{w}, e) : A.Row.is(r, A.Row.or(_)); Ae.fine.get(r, es, s, w, f, e)); \{}} : @x2: Hp.Ex(A.Row(), w2 => {A.Els.get(es, s) == Some{w2} : Maybe<&2, A.Row()>}) -> A.Row.is(r, A.Row.or(A.Els.get(es, s)))}(Ae.get.some(es, s, L.le([s, len, q], [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})))), cut.fine(r, q, 1n+s, es, f, L.le([q, s, len], [L.F{L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.V{2n}}], L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}, L.V{2n}, (le, {==}))))
+      ({\{Tuple: +w => e0 => (+e = {e0 : {t1 == Some{w} : Maybe<&2, A.Row()>}}; %Equal.sym(Maybe<&2, A.Row()>, t1, Some{w}, e) : A.Row.is(r, A.Row.or(_)); Ae.fine.get(r, es, s, w, f, e)); \{}} : @x2: Hp.Ex(A.Row(), w2 => {t1 == Some{w2} : Maybe<&2, A.Row()>}) -> A.Row.is(r, A.Row.or(t1))}(Ae.get.some(es, s, L.le([s, len, q], [L.F{L.P{L.P{L.C{1n}, L.V{2n}}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.V{0n}}, L.V{1n}, (le, {==})))), cut.fine(r, q, 1n+s, es, f, L.le([q, s, len], [L.F{L.p.P2(), L.V{2n}}], L.p.P(), L.V{2n}, (le, {==}))))
 
 # Numbers
 # -------
@@ -121,19 +118,14 @@ def size.mono(k: Nat, j: Nat, h: Sp.Le(k, j)) -> Sp.Le(Nt.Flat.size(k), Nt.Flat.
       Ft.le.double(Nt.Flat.size(p), Nt.Flat.size(q), size.mono(p, q, h))
 
 # n rows of at most c words
-def rows.le(n: Nat, +r: Nat, +c: Nat, +h: Sp.Le(r, c)) -> Sp.Le(Nat.mul(n, r), Nat.mul(n, c)):
-  match n:
-    case 0n:
-      {==}
-    case 1n+(+p):
-      L.le([r, c, Nat.mul(p, r), Nat.mul(p, c)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{3n}}, (h, (rows.le(p, r, c, h), {==})))
 
-def four.times(n: Nat) -> {Nat.mul(n, 16n) == Gn.Nat.twice(4n, n) : Nat}:
+def four.times(n: Nat) -> {Nat.mul(n, 16n) == Q.times2(4n, n) : Nat}:
   match n:
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.cong(Nat, Nat, x => Nat.add(16n, x), Nat.mul(p, 16n), Gn.Nat.twice(4n, p), four.times(p))
+      %four.times(p) : {Nat.add(16n, Nat.mul(p, 16n)) == Nat.add(16n, _) : Nat}
+      {==}
 
 # a shape has some fields, and not many
 def sh.most(+t: A.Sh, h: A.Sh.fine(t)) -> Sp.And(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n)):
@@ -144,6 +136,11 @@ def sh.most(+t: A.Sh, h: A.Sh.fine(t)) -> Sp.And(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.S
     case Inr{Tuple{_, x}}:
       x
 
-def ask(+t: A.Sh, +k: Nat, +sh: A.Sh.fine(t), +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), U32.to_nat(Sp.Ask.most())):
+def ask(+t: A.Sh, +k: Nat, +sh: A.Sh.fine(t), +deep: Sp.Le(k, Nt.Flat.depth())) -> Sp.Le(A.size.r(t, k), U32.to_nat(Sp.Ask.most())):
   +x = U32.to_nat(8388609)
-  K.le.trans(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), Gn.Nat.twice(5n, x), U32.to_nat(Sp.Ask.most()), (+y = Gn.Nat.twice(4n, x); %Equal.sym(Nat, Nat.double(y), Nat.add(y, y), At.double.add(y)) : Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), _); %four.times(x) : Sp.Le(A.Block.size(A.Sh.r(t), Nt.Flat.size(k)), Nat.add(_, _)); +b2 = {rows.le(Nt.Flat.size(k), A.Sh.r(t), 16n, K.le.trans(A.Sh.r(t), 8n, 16n, K.p2.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), {==})) : Sp.Le(Nat.mul(Nt.Flat.size(k), A.Sh.r(t)), Nat.mul(Nt.Flat.size(k), 16n))}; +d = {Am.mul.le(1n+Nt.Flat.size(k), x, 16n, (%{{==} : {U32.add(1, 8388608) == 8388609 : U32}} : Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(_)); %Gn.lit.add(1, 8388608, {==}) : Sp.Le(1n+Nt.Flat.size(k), _); %Equal.sym(Nat, U32.to_nat(8388608), Nt.Flat.size(23n), (%{{==} : {An.Pow(23n) == 8388608 : U32}} : {U32.to_nat(_) == Nt.Flat.size(23n) : Nat}; An.pow.nat(23n, {==}))) : Sp.Le(Nt.Flat.size(k), _); size.mono(k, 23n, deep))) : Sp.Le(Nat.mul(1n+Nt.Flat.size(k), 16n), Nat.mul(x, 16n))}; L.le([Nat.mul(Nt.Flat.size(k), A.Sh.r(t)), Nat.mul(Nt.Flat.size(k), 16n), Nat.mul(x, 16n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{2n}}, (b2, (d, {==})))), (%Gn.lit.twice(5n, 8388609, {==}) : Sp.Le(_, U32.to_nat(Sp.Ask.most())); Gn.lit.le(Gn.Twice(5n, 8388609), Sp.Ask.most(), {==})))
+  K.le.trans(A.size.r(t, k), Q.times2(5n, x), U32.to_nat(Sp.Ask.most()), (+y = Q.times2(4n, x); %Equal.sym(Nat, Nat.double(y), Nat.add(y, y), Q.twice(y)) : Sp.Le(A.size.r(t, k), _); %four.times(x) : Sp.Le(A.size.r(t, k), Nat.add(_, _)); +b2 = {L.le.times(Nt.Flat.size(k), A.Sh.r(t), 16n, K.le.trans(A.Sh.r(t), 8n, 16n, K.p2.snd(Sp.Le(1n, A.Sh.r(t)), Sp.Le(A.Sh.r(t), 8n), sh.most(t, sh)), {==})) : Sp.Le(A.mul.r(k, t), Nat.mul(Nt.Flat.size(k), 16n))}; +d = {L.le.mul(1n+Nt.Flat.size(k), x, 16n, (%{{==} : {U32.add(1, 8388608) == 8388609 : U32}} : Sp.Le(1n+Nt.Flat.size(k), U32.to_nat(_)); %Gn.lit.add(1, 8388608, {==}) : Sp.Le(1n+Nt.Flat.size(k), _); %Equal.sym(Nat, U32.to_nat(8388608), Nt.Flat.size(23n), (%{{==} : {An.Pow(23n) == 8388608 : U32}} : {U32.to_nat(_) == Nt.Flat.size(23n) : Nat}; An.pow.nat(23n, {==}))) : Sp.Le(Nt.Flat.size(k), _); size.mono(k, 23n, deep))) : Sp.Le(Nat.mul(1n+Nt.Flat.size(k), 16n), Nat.mul(x, 16n))}; L.le([A.mul.r(k, t), Nat.mul(Nt.Flat.size(k), 16n), Nat.mul(x, 16n)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.P{L.C{16n}, L.V{1n}}, L.V{2n}}], L.P{L.C{3n}, L.V{0n}}, L.P{L.V{2n}, L.V{2n}}, (b2, (d, {==})))), (%Gn.lit.twice(5n, 8388609, {==}) : Sp.Le(_, U32.to_nat(Sp.Ask.most())); Gn.lit.le(Gn.Twice(5n, 8388609), Sp.Ask.most(), {==})))
+
+def seal.born(+q: Nat, +t: A.Sh, +b0: Nat, +o: Bool, +k: Nat, +es: List<&2, A.Row()>, +z: Sp.Tree, +ds: List<&2, A.Blk>, +max: Nat, +s: Nt.State, +f: Nt.Wd, +b: Nat, +fs: List<&2, Nt.Fun>, +found: Ase.Seal.found(fs), +hf: {Nt.State.flat(s) == f : Nt.Wd}, +c: Ft.Cap(Sp.Pages.most(), A.Flat.end(f)),
+  +flat: A.Flat.is(f, ds, max), +place: Af.Place(ds, Nt.Flat.ws(f), Ase.Size(t, Nt.Flat.size(k)), b), +fresh: Ase.Fresh(t, k, es), els: A.Els.in(A.Sh.r(t), es, Nt.Flat.ws(f), 3n+b), +hi: Sp.Le(Nat.add(Ase.Size(t, Nt.Flat.size(k)), b), A.Flat.end(f)), ez: {z == A.Els.tree(t, k, 0n, es) : Sp.Tree}) ->
+  Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z):
+  {\{Tuple: +u => \{Tuple: e => \{Tuple: mv => \{Tuple: +xs => \{Tuple: is0 => \{Tuple: has => af => (2n+b, (u, (xs, (e, (mv, (is0, (af, (b, (t, (es, ({==}, (has, (fresh, ez))))))))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @h2: Ase.Done(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, b, Ase.New(t, k, es)) -> Born(ds, max, s, Ase.Seal.run(2n+q, b, Nt.Flat.size(k), t, b0, o, s, fs), k, z)}(Ase.seal.is(q, t, b0, o, k, es, ds, max, s, f, b, fs, found, hf, c, flat, place, fresh, els, hi))

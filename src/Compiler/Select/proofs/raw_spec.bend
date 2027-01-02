@@ -12,6 +12,7 @@ import ../impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ./spec.bend as Ss
 import ../../Runtime/program.bend as Rup
+import ../../../Shared/proofs/kit.bend as K
 
 # Programs
 # --------
@@ -22,6 +23,10 @@ def Parts.sel(ps: List<&2, Fs.Part>) -> List<&2, Nt.Part>:
       ps
     case Con{Fs.Part{h, bs}, rest}:
       Con{Nt.Part{h, Sl.Blocks.sel(bs)}, Parts.sel(rest)}
+
+def funs.sel(ps: List<&2, Fs.Part>) -> List<&2, Nt.Fun>:
+  Nt.Parts.funs(Parts.sel(ps))
+
 
 def Prog.sel(p: Fs.Prog) -> Rup.Source:
   match p:
@@ -34,7 +39,7 @@ def Prog.sel(p: Fs.Prog) -> Rup.Source:
 # LAW, no wrong end: what the run in the low language says, the run in Flow says too
 law a_run_says_what_flow_says:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for safe: Fs.Safe(p, i, rs)
@@ -42,7 +47,7 @@ law a_run_says_what_flow_says:
   for +max: Nat
   for few: Ss.Pages.fit(max)
   for +oks: List<&2, Bool>
-  for said: {Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(Prog.sel(p)), i, rs, max, oks)) == True{} : Bool}
+  for said: K.Yes(Ss.End.is_said(Nt.Program.run(n, Rup.Source.program(Prog.sel(p)), i, rs, max, oks)))
   exs m: Nat
   {Fs.Flow.run(m, p, i, rs) == Ss.End.said(Nt.Program.run(n, Rup.Source.program(Prog.sel(p)), i, rs, max, oks)) : Nt.End}
 
@@ -50,11 +55,11 @@ law a_run_says_what_flow_says:
 # after one number of steps n for all engines, or it ends for want of memory
 law flow_says_what_a_run_says:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +m: Nat
-  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for said: K.Yes(Ss.End.is_said(Fs.Flow.run(m, p, i, rs)))
   exs n: Nat
   for +max: Nat
   for few: Ss.Pages.fit(max)
@@ -67,21 +72,21 @@ law flow_says_what_a_run_says:
 # each grow and has the memory for the most words that Flow's run holds
 law a_run_has_enough_memory:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for +m: Nat
-  for said: {Ss.End.is_said(Fs.Flow.run(m, p, i, rs)) == True{} : Bool}
+  for said: K.Yes(Ss.End.is_said(Fs.Flow.run(m, p, i, rs)))
   for +max: Nat
   for few: Ss.Pages.fit(max)
-  for big: {Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())) == True{} : Bool}
+  for big: K.Yes(Nat.is_le(Ss.Need.words(Fs.Flow.words(m, p, i, rs), Fs.Prog.room(p, i, rs), U32.to_nat(1051000)), Nat.mul(max, Nt.Page.words())))
   for +n: Nat
   {Nt.Program.run(n, Rup.Source.program(Prog.sel(p)), i, rs, max, Nil{}) != Nt.End.memory{} : Nt.End}
 
 # LAW: the run in the low language never does what no code of the compiler does
 law a_run_is_never_wrong:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   for +i: List<&2, Word(8n)>
   for +rs: List<&2, List<&2, Word(8n)>>
   for safe: Fs.Safe(p, i, rs)
@@ -95,6 +100,6 @@ law a_run_is_never_wrong:
 # function of the runtime may be in
 law a_program_is_valid:
   for +p: Fs.Prog
-  for ok: {Fs.Prog.is_ok(p) == True{} : Bool}
+  for ok: K.Yes(Fs.Prog.is_ok(p))
   exs ds: List<&2, Nat>
-  {Nt.Program.is_valid(Rup.Source.program(Prog.sel(p)), ds) == True{} : Bool}
+  K.Yes(Nt.Program.is_valid(Rup.Source.program(Prog.sel(p)), ds))

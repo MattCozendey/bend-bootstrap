@@ -26,6 +26,8 @@ import ./rn_name.bend as Rn
 import ./rn_back.bend as Rb
 # the fill of the law at_same
 import ./change.bend as Ch
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/f32.bend as Zf32
 
 # From the def to its calls
 # -------------------------
@@ -33,21 +35,16 @@ import ./change.bend as Ch
 def arg(q: Bk.Quan, t: Bk.Term, rest: E.X) -> E.X:
   E.X.arg{q, E.X.v{t}, rest}
 
-def fst(-A: Data, -B: Data, p: K.P2(A, B)) -> A:
-  K.both(A, B, A, p, a => b => a)
-
 def give1(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +q: Bk.Quan, +h: Sp.Live(q), +a: Bk.Term, +r: Bk.Term, pa: C.Pl(a), c: E.Cl<ds, k, [W.A.l{a}], r>) -> Sp.Gives(ds, k, [El.Arg{q, a}], r):
-  fst(K.Rn(ds, El.Term.spine([El.Arg{q, a}], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(q, a, E.X.nil{}), r, ((h, (K.rn.refl(ds, a), pa)), Unit{}), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([El.Arg{q, a}], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(q, a, E.X.nil{}), r, ((h, (K.rn.refl(ds, a), pa)), Unit{}), c))
 
 def give2(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +q1: Bk.Quan, +h1: Sp.Live(q1), +q2: Bk.Quan, +h2: Sp.Live(q2), +a: Bk.Term, +b: Bk.Term, +r: Bk.Term, pa: C.Pl(a), pb: C.Pl(b),
   c: E.Cl<ds, k, [W.A.l{a}, W.A.l{b}], r>) -> Sp.Gives(ds, k, [El.Arg{q1, a}, El.Arg{q2, b}], r):
-  fst(K.Rn(ds, El.Term.spine([El.Arg{q1, a}, El.Arg{q2, b}], Bk.Term.Ref{k}), r), C.Pl(r),
-    E.f.run(ds, k, arg(q1, a, arg(q2, b, E.X.nil{})), r, ((h1, (K.rn.refl(ds, a), pa)), ((h2, (K.rn.refl(ds, b), pb)), Unit{})), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([El.Arg{q1, a}, El.Arg{q2, b}], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(q1, a, arg(q2, b, E.X.nil{})), r, ((h1, (K.rn.refl(ds, a), pa)), ((h2, (K.rn.refl(ds, b), pb)), Unit{})), c))
 
 def give3(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +q1: Bk.Quan, +h1: Sp.Live(q1), +q2: Bk.Quan, +h2: Sp.Live(q2), +q3: Bk.Quan, +h3: Sp.Live(q3), +a: Bk.Term, +b: Bk.Term, +d: Bk.Term, +r: Bk.Term, pa: C.Pl(a), pb: C.Pl(b), pd: C.Pl(d),
   c: E.Cl<ds, k, [W.A.l{a}, W.A.l{b}, W.A.l{d}], r>) -> Sp.Gives(ds, k, [El.Arg{q1, a}, El.Arg{q2, b}, El.Arg{q3, d}], r):
-  fst(K.Rn(ds, El.Term.spine([El.Arg{q1, a}, El.Arg{q2, b}, El.Arg{q3, d}], Bk.Term.Ref{k}), r), C.Pl(r),
-    E.f.run(ds, k, arg(q1, a, arg(q2, b, arg(q3, d, E.X.nil{}))), r, ((h1, (K.rn.refl(ds, a), pa)), ((h2, (K.rn.refl(ds, b), pb)), ((h3, (K.rn.refl(ds, d), pd)), Unit{}))), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([El.Arg{q1, a}, El.Arg{q2, b}, El.Arg{q3, d}], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(q1, a, arg(q2, b, arg(q3, d, E.X.nil{}))), r, ((h1, (K.rn.refl(ds, a), pa)), ((h2, (K.rn.refl(ds, b), pb)), ((h3, (K.rn.refl(ds, d), pd)), Unit{}))), c))
 
 # From the book that Prims reads
 # ------------------------------
@@ -56,27 +53,27 @@ def give3(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +q1: Bk.Quan, +h1: Sp.L
 # (So.at.both), and so in the book (Rb.back).
 
 def view(+ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, h: Sp.Holds(t, ds), +k: List<&2, Word(8n)>, +p: Pm.Prim, hp: Sp.Is(t, k, p), +xs: List<&2, El.Arg>, +r: Bk.Term,
-  hx: {Rb.Args.kept(xs) == True{} : Bool}, hr: Rb.Kp(r), c: @+v: List<&2, Bk.Def> -> @+n: List<&2, Word(8n)> -> G.Good<v, p, n> -> Sp.Gives(v, n, xs, r)) -> Sp.Gives(ds, k, xs, r):
-  K.both(Rn.Ok(So.R(k)), G.Good<So.V(k, ds), p, So.Vk(k)>, Sp.Gives(ds, k, xs, r), So.at.both(t, ds, h, k, p, hp), +ok => g =>
+  hx: K1.Yes(Rb.Args.kept(xs)), hr: Rb.Kp(r), c: @+v: List<&2, Bk.Def> -> @+n: List<&2, Word(8n)> -> G.Good<v, p, n> -> Sp.Gives(v, n, xs, r)) -> Sp.Gives(ds, k, xs, r):
+  K1.both(Rn.Ok(So.R(k)), G.Good<So.V(k, ds), p, So.Vk(k)>, Sp.Gives(ds, k, xs, r), So.at.both(t, ds, h, k, p, hp), ok => g =>
     Rb.back(So.R(k), ok, ds, k, xs, r, hx, hr, c(So.V(k, ds), So.Vk(k), g)))
 
-def kx1(-q0: Bk.Quan, +a0: Bk.Term, k0: Rb.Kp(a0)) -> {Rb.Args.kept([El.Arg{q0, a0}]) == True{} : Bool}:
-  K.and.i(Rb.kept(a0), Rb.Args.kept([]), k0, {==})
+def kx1(-q0: Bk.Quan, +a0: Bk.Term, k0: Rb.Kp(a0)) -> K1.Yes(Rb.Args.kept([El.Arg{q0, a0}])):
+  K1.and.i(Rb.kept(a0), Rb.Args.kept([]), k0, {==})
 
-def kx2(-q0: Bk.Quan, -q1: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1)) -> {Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}]) == True{} : Bool}:
-  K.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}]), k0, K.and.i(Rb.kept(a1), Rb.Args.kept([]), k1, {==}))
+def kx2(-q0: Bk.Quan, -q1: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1)) -> K1.Yes(Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}])):
+  K1.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}]), k0, K1.and.i(Rb.kept(a1), Rb.Args.kept([]), k1, {==}))
 
-def kx3(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2)) -> {Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}]) == True{} : Bool}:
-  K.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}]), k0, K.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}]), k1, K.and.i(Rb.kept(a2), Rb.Args.kept([]), k2, {==})))
+def kx3(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2)) -> K1.Yes(Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}])):
+  K1.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}]), k0, K1.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}]), k1, K1.and.i(Rb.kept(a2), Rb.Args.kept([]), k2, {==})))
 
-def kx4(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2), k3: Rb.Kp(a3)) -> {Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}]) == True{} : Bool}:
-  K.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}]), k0, K.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}, El.Arg{q3, a3}]), k1, K.and.i(Rb.kept(a2), Rb.Args.kept([El.Arg{q3, a3}]), k2, K.and.i(Rb.kept(a3), Rb.Args.kept([]), k3, {==}))))
+def kx4(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2), k3: Rb.Kp(a3)) -> K1.Yes(Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}])):
+  K1.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}]), k0, K1.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}, El.Arg{q3, a3}]), k1, K1.and.i(Rb.kept(a2), Rb.Args.kept([El.Arg{q3, a3}]), k2, K1.and.i(Rb.kept(a3), Rb.Args.kept([]), k3, {==}))))
 
-def kx5(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, -q4: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2), k3: Rb.Kp(a3), k4: Rb.Kp(a4)) -> {Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}]) == True{} : Bool}:
-  K.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}]), k0, K.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}]), k1, K.and.i(Rb.kept(a2), Rb.Args.kept([El.Arg{q3, a3}, El.Arg{q4, a4}]), k2, K.and.i(Rb.kept(a3), Rb.Args.kept([El.Arg{q4, a4}]), k3, K.and.i(Rb.kept(a4), Rb.Args.kept([]), k4, {==})))))
+def kx5(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, -q4: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2), k3: Rb.Kp(a3), k4: Rb.Kp(a4)) -> K1.Yes(Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}])):
+  K1.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}]), k0, K1.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}]), k1, K1.and.i(Rb.kept(a2), Rb.Args.kept([El.Arg{q3, a3}, El.Arg{q4, a4}]), k2, K1.and.i(Rb.kept(a3), Rb.Args.kept([El.Arg{q4, a4}]), k3, K1.and.i(Rb.kept(a4), Rb.Args.kept([]), k4, {==})))))
 
-def kx6(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, -q4: Bk.Quan, -q5: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +a5: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2), k3: Rb.Kp(a3), k4: Rb.Kp(a4), k5: Rb.Kp(a5)) -> {Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]) == True{} : Bool}:
-  K.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]), k0, K.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]), k1, K.and.i(Rb.kept(a2), Rb.Args.kept([El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]), k2, K.and.i(Rb.kept(a3), Rb.Args.kept([El.Arg{q4, a4}, El.Arg{q5, a5}]), k3, K.and.i(Rb.kept(a4), Rb.Args.kept([El.Arg{q5, a5}]), k4, K.and.i(Rb.kept(a5), Rb.Args.kept([]), k5, {==}))))))
+def kx6(-q0: Bk.Quan, -q1: Bk.Quan, -q2: Bk.Quan, -q3: Bk.Quan, -q4: Bk.Quan, -q5: Bk.Quan, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +a5: Bk.Term, k0: Rb.Kp(a0), k1: Rb.Kp(a1), k2: Rb.Kp(a2), k3: Rb.Kp(a3), k4: Rb.Kp(a4), k5: Rb.Kp(a5)) -> K1.Yes(Rb.Args.kept([El.Arg{q0, a0}, El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}])):
+  K1.and.i(Rb.kept(a0), Rb.Args.kept([El.Arg{q1, a1}, El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]), k0, K1.and.i(Rb.kept(a1), Rb.Args.kept([El.Arg{q2, a2}, El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]), k1, K1.and.i(Rb.kept(a2), Rb.Args.kept([El.Arg{q3, a3}, El.Arg{q4, a4}, El.Arg{q5, a5}]), k2, K1.and.i(Rb.kept(a3), Rb.Args.kept([El.Arg{q4, a4}, El.Arg{q5, a5}]), k3, K1.and.i(Rb.kept(a4), Rb.Args.kept([El.Arg{q5, a5}]), k4, K1.and.i(Rb.kept(a5), Rb.Args.kept([]), k5, {==}))))))
 
 # Nat
 # ---
@@ -193,19 +190,19 @@ def Sp.word_shr(ds, t, h, k, hp, q1, h1, q2, h2, n, w):
 
 def on3(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2),
   c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2)], r):
-  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, E.X.nil{}))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), Unit{}))), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, E.X.nil{}))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), Unit{}))), c))
 
 def on4(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2), p3: C.Pl(a3),
   c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}, W.A.l{a3}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3)], r):
-  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, E.X.nil{})))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), Unit{})))), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, E.X.nil{})))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), Unit{})))), c))
 
 def on5(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2), p3: C.Pl(a3), p4: C.Pl(a4),
   c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}, W.A.l{a3}, W.A.l{a4}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4)], r):
-  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, arg(Bk.Quan.Q1{}, a4, E.X.nil{}))))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), (({==}, (K.rn.refl(ds, a4), p4)), Unit{}))))), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, arg(Bk.Quan.Q1{}, a4, E.X.nil{}))))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), (({==}, (K.rn.refl(ds, a4), p4)), Unit{}))))), c))
 
 def on6(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +a0: Bk.Term, +a1: Bk.Term, +a2: Bk.Term, +a3: Bk.Term, +a4: Bk.Term, +a5: Bk.Term, +r: Bk.Term, p0: C.Pl(a0), p1: C.Pl(a1), p2: C.Pl(a2), p3: C.Pl(a3), p4: C.Pl(a4), p5: C.Pl(a5),
   c: E.Cl<ds, k, [W.A.l{a0}, W.A.l{a1}, W.A.l{a2}, W.A.l{a3}, W.A.l{a4}, W.A.l{a5}], r>) -> Sp.Gives(ds, k, [Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4), Sp.On(a5)], r):
-  fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4), Sp.On(a5)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, arg(Bk.Quan.Q1{}, a4, arg(Bk.Quan.Q1{}, a5, E.X.nil{})))))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), (({==}, (K.rn.refl(ds, a4), p4)), (({==}, (K.rn.refl(ds, a5), p5)), Unit{})))))), c))
+  K1.p2.fst(K.Rn(ds, El.Term.spine([Sp.On(a0), Sp.On(a1), Sp.On(a2), Sp.On(a3), Sp.On(a4), Sp.On(a5)], Bk.Term.Ref{k}), r), C.Pl(r), E.f.run(ds, k, arg(Bk.Quan.Q1{}, a0, arg(Bk.Quan.Q1{}, a1, arg(Bk.Quan.Q1{}, a2, arg(Bk.Quan.Q1{}, a3, arg(Bk.Quan.Q1{}, a4, arg(Bk.Quan.Q1{}, a5, E.X.nil{})))))), r, (({==}, (K.rn.refl(ds, a0), p0)), (({==}, (K.rn.refl(ds, a1), p1)), (({==}, (K.rn.refl(ds, a2), p2)), (({==}, (K.rn.refl(ds, a3), p3)), (({==}, (K.rn.refl(ds, a4), p4)), (({==}, (K.rn.refl(ds, a5), p5)), Unit{})))))), c))
 
 def Sp.word_adc(ds, t, h, k, hp, n, v, w, f, c):
   view(ds, t, h, k, Pm.Prim.word_adc{}, hp, [Sp.On(Sp.T.nat(n)), Sp.On(Sp.T.word(n, v)), Sp.On(Sp.T.word(n, w)), Sp.On(Sp.T.bool(f)), Sp.On(Sp.T.adc()), Sp.On(Sp.T.bool(c))], Sp.T.word(n, Word.adc(n, v, w, f, c)), kx6(Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Sp.T.nat(n), Sp.T.word(n, v), Sp.T.word(n, w), Sp.T.bool(f), Sp.T.adc(), Sp.T.bool(c), Rb.nat(n), Rb.word(n, v), Rb.word(n, w), Rb.bool(f), Rb.adc(), Rb.bool(c)), Rb.word(n, Word.adc(n, v, w, f, c)), vds => vk => vg =>
@@ -228,8 +225,8 @@ def Sp.nat_divmod_go(ds, t, h, k, hp, a, b):
     on4(vds, vk, Sp.T.nat(a), Sp.T.nat(b), Sp.T.nat(0n), Sp.T.nat(0n), Sp.T.both(Sp.T.nat(Nat.div(a, 1n+b)), Sp.T.nat(Nat.mod(a, 1n+b))), P.nat(a), P.nat(b), P.nat(0n), P.nat(0n), Dv.nat_go2(vds, vk, G.i0(vds, vk, Pm.Prim.nat_divmod_go{}, vg, {==}), a, b)))
 
 def Sp.u32_divmod_go(ds, t, h, k, hp, v, b, h0):
-  view(ds, t, h, k, Pm.Prim.u32_divmod_go{}, hp, [Sp.On(Sp.T.nat(32n)), Sp.On(Sp.T.word(32n, v)), Sp.On(Sp.T.u32(b))], Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), kx3(Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Rb.nat(32n), Rb.word(32n, v), Rb.u32(b)), Rb.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b)), Rb.word(32n, Sp.Bits(U32.div(U32{v}, b))), Rb.u32(U32.mod(U32{v}, b))), vds => vk => vg =>
-    on3(vds, vk, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Sp.T.both(Sp.T.word(32n, Sp.Bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), P.nat(32n), P.word(32n, v), P.u32(b), Dv.go2(vds, vk, G.i2(vds, vk, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}, vg, {==}), v, b, h0)))
+  view(ds, t, h, k, Pm.Prim.u32_divmod_go{}, hp, [Sp.On(Sp.T.nat(32n)), Sp.On(Sp.T.word(32n, v)), Sp.On(Sp.T.u32(b))], Sp.T.both(Sp.T.word(32n, Zf32.Float32.bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), kx3(Bk.Quan.Q1{}, Bk.Quan.Q1{}, Bk.Quan.Q1{}, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Rb.nat(32n), Rb.word(32n, v), Rb.u32(b)), Rb.both(Sp.T.word(32n, Zf32.Float32.bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b)), Rb.word(32n, Zf32.Float32.bits(U32.div(U32{v}, b))), Rb.u32(U32.mod(U32{v}, b))), vds => vk => vg =>
+    on3(vds, vk, Sp.T.nat(32n), Sp.T.word(32n, v), Sp.T.u32(b), Sp.T.both(Sp.T.word(32n, Zf32.Float32.bits(U32.div(U32{v}, b))), Sp.T.u32(U32.mod(U32{v}, b))), P.nat(32n), P.word(32n, v), P.u32(b), Dv.go2(vds, vk, G.i2(vds, vk, Pm.Prim.u32_divmod_go{}, Pm.Prim.u32_lit0{}, Pm.Prim.u32_divmod_go_rec{}, vg, {==}), v, b, h0)))
 
 # U32
 # ---

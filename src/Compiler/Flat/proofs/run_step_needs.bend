@@ -12,8 +12,9 @@ import ../../Drive/proofs/rel.bend as R
 import ../../Drive/proofs/run.bend as N
 import ../../Drive/proofs/run_kit.bend as Kt
 import ../../Drive/proofs/tab_kit.bend as Tk
-import ../../Drive/proofs/run_steps.bend as Rs
 import ../impl.bend as Fa
+import ../../../Shared/proofs/kit.bend as K
+import ../../Select/proofs/terms.bend as Te
 
 # Runs that go on
 # ---------------
@@ -33,7 +34,7 @@ def with.use(v: Maybe<&2, Fl.Val>, -h: Fl.Val -> Fl.Step, +bs: List<&2, Fl.Block
       Kt.no.next(G, j, bs, Fl.Step.wrong{}, {==}, e, r)
 
 def open.use(v: Fl.Val, +c: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +bs: List<&2, Fl.Block>, +j: Nat, +e: Fl.State, -G: Type, r: {Fl.State.run(j, bs, Fl.Step.open(v, c, env, fs)) == Fl.Step.next{e} : Fl.Step},
-  f: @+a: Fl.Val -> @+b: Fl.Val -> @+r: {Fl.State.run(j, bs, Fl.Step.next{Fl.State{c, Fl.Val.snoc(Fl.Val.snoc(env, a), b), fs}}) == Fl.Step.next{e} : Fl.Step} -> G) -> G:
+  f: @+a: Fl.Val -> @+b: Fl.Val -> @+r: {Fl.State.run(j, bs, Fl.Step.next{Fl.State{c, Te.snoc.snoc(env, a, b), fs}}) == Fl.Step.next{e} : Fl.Step} -> G) -> G:
   match v:
     case Fl.Val.con{+a, +b}:
       f(a)(b)(r)
@@ -65,13 +66,13 @@ def open.use(v: Fl.Val, +c: Fl.Code, +env: Fl.Val, +fs: List<&2, Fl.Frame>, +bs:
 # Labels
 # ------
 
-def loc.val(a: Fl.Atom, +i: Nat, +env: Fl.Val, -k: List<&2, Word(8n)>, h: R.True(Fa.Atom.is_loc(a, i)), e: {Fl.Val.at(env, i) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}) -> {Fl.Atom.val(env, a) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}:
+def loc.val(a: Fl.Atom, +i: Nat, +env: Fl.Val, -k: List<&2, Word(8n)>, h: K.Yes(Fa.Atom.is_loc(a, i)), e: {Fl.Val.at(env, i) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}) -> {Fl.Atom.val(env, a) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}:
   match a:
     case Fl.Atom.loc{+j}:
-      %Equal.sym(Nat, j, i, Rs.nat.eq(j, i, h)) : {Fl.Val.at(env, _) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}
+      %Equal.sym(Nat, j, i, K.eq.nat(j, i, h)) : {Fl.Val.at(env, _) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}
       e
     case Fl.Atom.imm{+v}:
-      Tk.ff({Some{v} == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}, h)
+      K.ff({Some{v} == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}, h)
 
 # the state s is the end of the run
 def end.stuck(+s: Fl.State, +e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat, r: {Fl.Step.next{s} == Fl.Step.next{e} : Fl.Step}, g: N.End.right(e, x, n, q), f: @h: N.End.right(s, x, n, q) -> R.Stuck(x)) -> R.Stuck(x):
@@ -89,67 +90,67 @@ def ask.stuck(j: Nat, +v: Maybe<&2, Fl.Val>, -h: Fl.Val -> Fl.Step, +ok: Bool, +
           (%a : {Fl.State.run(i, bs, Fl.Step.with(_, h)) == Fl.Step.next{e} : Fl.Step}; (%sf : {Fl.State.run(i, bs, _) == Fl.Step.next{e} : Fl.Step}; r2) : {Fl.State.run(i, bs, Fl.Step.with(Some{Fl.Val.lab{k}}, h)) == Fl.Step.next{e} : Fl.Step}))))
 
 # LEMMA: the code d wants a pair at the level i, where the block has a label
-def needs.stuck(d: Fl.Code, j: Nat, m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, +k: List<&2, Word(8n)>, +e: Fl.State, +a: {Fl.Val.at(env, i) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}, +w: R.True(Fa.Code.needs_pair(d, i, m)),
-  +r: {Fl.State.run(j, bs, Fl.Step.next{Fl.State{d, env, fs}}) == Fl.Step.next{e} : Fl.Step}, +g: N.End.right(e, x, n, q)) -> R.Stuck(x):
+def needs.stuck(d: Fl.Code, j: Nat, m: Nat, +i: Nat, +bs: List<&2, Fl.Block>, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, +k: List<&2, Word(8n)>, +e: Fl.State, +a: {Fl.Val.at(env, i) == Some{Fl.Val.lab{k}} : Maybe<&2, Fl.Val>}, +w: K.Yes(Fa.Code.needs_pair(d, i, m)),
+  +r: {Fl.State.run(j, bs, Te.next.State2(d, env, fs)) == Fl.Step.next{e} : Fl.Step}, +g: N.End.right(e, x, n, q)) -> R.Stuck(x):
   match d j m:
     case Fl.Code.op{+o, +c} 0n _:
-      end.stuck(Fl.State{d, env, fs}, e, x, n, q, r, g, h => Tk.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
+      end.stuck(Fl.State{d, env, fs}, e, x, n, q, r, g, h => K.p2.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
     case Fl.Code.op{+o, +c} 1n+(+j2) 1n+(+m2):
       fine.use(Fl.Op.is_fine(o, env), bs, Fl.State{d, env, fs}, j2, e, R.Stuck(x), r, r2 =>
-        with.use(Fl.Op.run(o, env), v => Fl.Step.next{Fl.State{c, Fl.Val.snoc(env, v), fs}}, bs, j2, e, R.Stuck(x), r2, v => r3 =>
+        with.use(Fl.Op.run(o, env), v => Te.next.State(c, env, v, fs), bs, j2, e, R.Stuck(x), r2, v => r3 =>
           needs.stuck(c, j2, m2, i, bs, Fl.Val.snoc(env, v), fs, x, n, q, k, e, Tk.at.grow(env, Fl.Val.snoc(env, v), i, Fl.Val.lab{k}, Tk.snoc.more(env, v), a), w, r3, g)))
     case Fl.Code.op{_, _} 1n+_ 0n:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.open{+b, +c} 0n _:
-      end.stuck(Fl.State{d, env, fs}, e, x, n, q, r, g, h => Tk.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
+      end.stuck(Fl.State{d, env, fs}, e, x, n, q, r, g, h => K.p2.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
     case Fl.Code.open{+b, +c} 1n+(+j2) 1n+(+m2):
       with.use(Fl.Atom.val(env, b), v => Fl.Step.open(v, c, env, fs), bs, j2, e, R.Stuck(x), r, v => r2 =>
         open.use(v, c, env, fs, bs, j2, e, R.Stuck(x), r2, y => z => r3 =>
-          needs.stuck(c, j2, m2, i, bs, Fl.Val.snoc(Fl.Val.snoc(env, y), z), fs, x, n, q, k, e,
-            Tk.at.grow(Fl.Val.snoc(env, y), Fl.Val.snoc(Fl.Val.snoc(env, y), z), i, Fl.Val.lab{k}, Tk.snoc.more(Fl.Val.snoc(env, y), z), Tk.at.grow(env, Fl.Val.snoc(env, y), i, Fl.Val.lab{k}, Tk.snoc.more(env, y), a)), w, r3, g)))
+          needs.stuck(c, j2, m2, i, bs, Te.snoc.snoc(env, y, z), fs, x, n, q, k, e,
+            Tk.at.grow(Fl.Val.snoc(env, y), Te.snoc.snoc(env, y, z), i, Fl.Val.lab{k}, Tk.snoc.more(Fl.Val.snoc(env, y), z), Tk.at.grow(env, Fl.Val.snoc(env, y), i, Fl.Val.lab{k}, Tk.snoc.more(env, y), a)), w, r3, g)))
     case Fl.Code.open{_, _} 1n+_ 0n:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.split{+z, +b, +c} +j0 _:
-      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.split(z, Fl.Val.two(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{Fl.Code.split{z, b, c}, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => Tk.snd({Fl.State.step(Nil{}, Fl.State{Fl.Code.split{z, b, c}, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
+      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.split(z, Fl.Val.two(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{Fl.Code.split{z, b, c}, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => K.p2.snd({Fl.State.step(Nil{}, Fl.State{Fl.Code.split{z, b, c}, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
     case Fl.Code.pair{+z, +b, +c} +j0 _:
-      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.split(z, Fl.Val.pair(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{Fl.Code.pair{z, b, c}, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => Tk.snd({Fl.State.step(Nil{}, Fl.State{Fl.Code.pair{z, b, c}, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
+      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.split(z, Fl.Val.pair(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{Fl.Code.pair{z, b, c}, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => K.p2.snd({Fl.State.step(Nil{}, Fl.State{Fl.Code.pair{z, b, c}, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
     case Fl.Code.unpair{+b, +c} +j0 _:
-      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.unpair(Fl.Val.two(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{d, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => Tk.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
+      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.unpair(Fl.Val.two(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{d, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => K.p2.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
     case Fl.Code.norm{+b, +c} +j0 _:
-      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.bind(Fl.Val.norm(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{d, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => Tk.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
+      ask.stuck(j0, Fl.Atom.val(env, b), v => Fl.Step.bind(Fl.Val.norm(v), c, env, fs), Fl.Atom.is_term(env, b), Fl.State{d, env, fs}, e, bs, k, x, n, q, loc.val(b, i, env, k, w, a), {==}, {==}, {==}, r, g, h => K.p2.snd({Fl.State.step(Nil{}, Fl.State{d, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x), h))
     case Fl.Code.push{_, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.data{_, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.rfl{_, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.mat{_, _, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.arm{_, _, _, _, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.more{_, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.num{_, _, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.test{_, _, _, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.len{_, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.at{_, _, _, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.put{_, _, _, _, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.ret{_} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.eval{_} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.app{_, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.apply{_, _, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.jump{_, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.min{_, _} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)
     case Fl.Code.stuck{} _ _:
-      Tk.ff(R.Stuck(x), w)
+      K.ff(R.Stuck(x), w)

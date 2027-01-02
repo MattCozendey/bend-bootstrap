@@ -14,6 +14,8 @@ import ../../../Compiler/Wasm/Link/impl.bend as Lk
 import ../../../Compiler/Wasm/Link/proofs/num_rows.bend as Ro
 import ../../../Compiler/Wasm/shared/bytes.bend as By
 import ./one_facts.bend as Fa
+import ../../../Shared/shared.bend as Sd
+import ./terms.bend as Te
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -21,13 +23,9 @@ def Bs() -> Data:
 # Rows
 # ----
 
-def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u) == Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Ob.Fns.none{}), u) : U32}:
+def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, Te.side.members(s, l)), Ob.Fns.none{}), u) == Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(t, Te.side.members(s, m)), Ob.Fns.none{}), u) : U32}:
   match t p:
-    case Nm.Trie.empty{} Ob.Place.here{}:
-      {==}
-    case Nm.Trie.empty{} Ob.Place.lo{_}:
-      {==}
-    case Nm.Trie.empty{} Ob.Place.hi{_}:
+    case Nm.Trie.empty{} _:
       {==}
     case Nm.Trie.node{+h, +k, _, _, _} Ob.Place.here{}:
       Fa.twins.num(l, m, q, s, h, k, u)
@@ -38,16 +36,14 @@ def fns.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +s: Nt.Side, +u: Nat, +l: Lk.Link
 
 def kind.row(t: Nm.Trie<Ob.Place>, p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(l)), 0) == Ob.Row.at(U32, p, Lk.Table.kinds(t, Lk.Linked.labels(m)), 0) : U32}:
   match t p:
-    case Nm.Trie.empty{} Ob.Place.here{}:
-      {==}
-    case Nm.Trie.empty{} Ob.Place.lo{_}:
-      {==}
-    case Nm.Trie.empty{} Ob.Place.hi{_}:
+    case Nm.Trie.empty{} _:
       {==}
     case Nm.Trie.node{+h, +k, _, _, _} Ob.Place.here{}:
       +c = Lk.Label.cell(h)
-      %Fa.twins.at(l, m, q, c) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(_, k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(m)), k, 0)) : U32}
-      %Fa.twins.others(l, m, q) : {Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(Lk.Labels.others(Lk.Linked.labels(l)), k, 0)) == Lk.Label.index.if(Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k), U32.or(4194304, c), u => Lk.Label.index(_, k, 0)) : U32}
+      -t2 = Lk.Uses.is_first(Lk.Labels.at(Lk.Linked.labels(l), c), k)
+      -t1 = Sd.U32.or_else(t2, U32.or(4194304, c), u => Lk.Label.index(Te.others.labels(l), k, 0))
+      %Fa.twins.at(l, m, q, c) : {t1 == Sd.U32.or_else(Lk.Uses.is_first(_, k), U32.or(4194304, c), u => Lk.Label.index(Te.others.labels(m), k, 0)) : U32}
+      %Fa.twins.others(l, m, q) : {t1 == Sd.U32.or_else(t2, U32.or(4194304, c), u => Lk.Label.index(_, k, 0)) : U32}
       {==}
     case Nm.Trie.node{_, _, _, +lo, _} Ob.Place.lo{+p1}:
       kind.row(lo, p1, l, m, q)
@@ -64,7 +60,7 @@ def Table(s: Nt.Side, o: Ob.Obj) -> Nm.Trie<Ob.Place>:
     case Nt.Side.tree{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, t}}:
       t
 
-def rows.fn(s: Nt.Side, o: Ob.Obj, l: Lk.Linked, +p: Ob.Place, +u: Nat) -> {Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)) == Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u) : U32}:
+def rows.fn(s: Nt.Side, o: Ob.Obj, l: Lk.Linked, +p: Ob.Place, +u: Nat) -> {Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)) == Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Te.side.members(s, l)), Ob.Fns.none{}), u) : U32}:
   match s o l:
     case Nt.Side.call{} Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}} Lk.Linked{_, Lk.Homes{_, _, _}, _, _, _}:
       {==}
@@ -80,12 +76,15 @@ def rows.kind(o: Ob.Obj, l: Lk.Linked, +p: Ob.Place) -> {Ob.Rows.kind(p, Lk.Link
 
 # FACT: the numbers for an object are the same
 def fn.is(+o: Ob.Obj, +s: Nt.Side, +p: Ob.Place, +u: Nat, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)) == Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)) : U32}:
-  Equal.trans(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), rows.fn(s, o, l, p, u),
-    Equal.trans(U32, Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))), Ob.Fns.none{}), u), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Ob.Fns.none{}), u), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fns.row(Table(s, o), p, s, u, l, m, q), Equal.sym(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Lk.Homes.side(Lk.Member, s, Lk.Linked.members(m))), Ob.Fns.none{}), u), rows.fn(s, o, m, p, u))))
+  -t1 = Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l))
+  %Equal.sym(U32, Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), Ob.Fns.at(Ob.Row.at(Ob.Fns, p, Lk.Table.fns(Table(s, o), Te.side.members(s, m)), Ob.Fns.none{}), u), rows.fn(s, o, m, p, u)) : {t1 == _ : U32}
+  %fns.row(Table(s, o), p, s, u, l, m, q) : {t1 == _ : U32}
+  rows.fn(s, o, l, p, u)
 
 def kind.is(+o: Ob.Obj, +p: Ob.Place, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == Ob.Rows.kind(p, Lk.Linked.rows(o, m)) : U32}:
-  Equal.trans(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), rows.kind(o, l, p),
-    Equal.trans(U32, Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(l)), 0), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.row(Lk.Obj.labels(o), p, l, m, q), Equal.sym(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, m)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), rows.kind(o, m, p))))
+  %Equal.sym(U32, Ob.Rows.kind(p, Lk.Linked.rows(o, m)), Ob.Row.at(U32, p, Lk.Table.kinds(Lk.Obj.labels(o), Lk.Linked.labels(m)), 0), rows.kind(o, m, p)) : {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == _ : U32}
+  %kind.row(Lk.Obj.labels(o), p, l, m, q) : {Ob.Rows.kind(p, Lk.Linked.rows(o, l)) == _ : U32}
+  rows.kind(o, l, p)
 
 # Code
 # ----
@@ -109,20 +108,25 @@ def parts.is(ps: List<&2, Ob.Part>, +o: Ob.Obj, +l: Lk.Linked, +m: Lk.Linked, +q
     case Con{Ob.Part.eight{+a, +b, +c, +d, +e, +f, +g, +h}, +rest}:
       parts.is(rest, o, l, m, q, Ob.Four(h, Ob.Four(g, Ob.Four(f, Ob.Four(e, Ob.Four(d, Ob.Four(c, Ob.Four(b, Ob.Four(a, r)))))))))
     case Con{Ob.Part.fn{+s, +p, +u}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))
+      +t1 = Ob.Leb4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)
+      %fn.is(o, s, p, u, l, m, q) : {Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), t1) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(_, r)) : Bs()}
+      parts.is(rest, o, l, m, q, t1)
     case Con{Ob.Part.kind{+p}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(n, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
+      +t2 = Ob.Leb4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)
+      %kind.is(o, p, l, m, q) : {Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), t2) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Leb4(_, r)) : Bs()}
+      parts.is(rest, o, l, m, q, t2)
     case Con{Ob.Part.fn_low{+s, +p, +u}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(n, r)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, m)), fn.is(o, s, p, u, l, m, q)))
+      +t3 = Ob.Low4(Ob.Rows.fn(s, p, u, Lk.Linked.rows(o, l)), r)
+      %fn.is(o, s, p, u, l, m, q) : {Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), t3) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(_, r)) : Bs()}
+      parts.is(rest, o, l, m, q, t3)
     case Con{Ob.Part.kind_low{+p}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), r)), parts.is(rest, o, l, m, q, Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(n, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
+      +t4 = Ob.Low4(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), r)
+      %kind.is(o, p, l, m, q) : {Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), t4) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Low4(_, r)) : Bs()}
+      parts.is(rest, o, l, m, q, t4)
     case Con{Ob.Part.ctor{+p, +f, +lo}, +rest}:
-      Equal.trans(Bs(), Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)), Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, m)), f), lo, r)), parts.is(rest, o, l, m, q, Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)),
-        Equal.cong(U32, Bs(), n => Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(n, f), lo, r)), Ob.Rows.kind(p, Lk.Linked.rows(o, l)), Ob.Rows.kind(p, Lk.Linked.rows(o, m)), kind.is(o, p, l, m, q)))
+      +t5 = Ob.Ctor.bytes(Em.Hi(Ob.Rows.kind(p, Lk.Linked.rows(o, l)), f), lo, r)
+      %kind.is(o, p, l, m, q) : {Ob.Parts.bytes(rest, Lk.Linked.rows(o, l), t5) == Ob.Parts.bytes(rest, Lk.Linked.rows(o, m), Ob.Ctor.bytes(Em.Hi(_, f), lo, r)) : Bs()}
+      parts.is(rest, o, l, m, q, t5)
 
 # the object of the home h; a: its hash
 def Its(h: Nt.Home, +a: U32, +l: Lk.Linked) -> Ob.Obj:
@@ -132,43 +136,50 @@ def Its(h: Nt.Home, +a: U32, +l: Lk.Linked) -> Ob.Obj:
     case Nt.Home.rt{}:
       Lk.Linked.runtime(l)
 
-def its.rows(h: Nt.Home, +a: U32, +l: Lk.Linked) -> {Lk.Homes.row(h, a, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)) == Lk.Linked.rows(Its(h, a, l), l) : Ob.Rows}:
+def its.rows(h: Nt.Home, +a: U32, +l: Lk.Linked) -> {Lk.Homes.row(h, a, Te.rows.members(l), Te.rows.runtime(l)) == Lk.Linked.rows(Its(h, a, l), l) : Ob.Rows}:
   match h:
     case Nt.Home.rt{}:
       {==}
     case Nt.Home.def{+s, +k}:
-      +t = Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l))
+      +t = Te.side.members(s, l)
       +rt = Lk.Linked.runtime(l)
       +o = Lk.Member.obj(Fa.Find(l, s, a, k))
-      %Equal.sym(Nm.Trie<Ob.Rows>, Lk.Homes.side(Ob.Rows, s, Lk.Homes.rows(Lk.Linked.members(l), l)), Lk.Trie.rows(t, l), Ro.side(s, Lk.Linked.members(l), l)) :
-        {Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, _, a, a, k), Lk.Linked.rows(rt, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, o, rt), l) : Ob.Rows}
+      -t1 = Lk.Linked.rows(Maybe.default(&2, Ob.Obj, o, rt), l)
+      %Equal.sym(Nm.Trie<Ob.Rows>, Lk.Homes.side(Ob.Rows, s, Te.rows.members(l)), Lk.Trie.rows(t, l), Ro.side(s, Lk.Linked.members(l), l)) :
+        {Maybe.default(&2, Ob.Rows, Nm.Trie.find(Ob.Rows, _, a, a, k), Lk.Linked.rows(rt, l)) == t1 : Ob.Rows}
       %Equal.sym(Maybe<&2, Ob.Rows>, Nm.Trie.find(Ob.Rows, Lk.Trie.rows(t, l), a, a, k), Ro.Found(o, l), Ro.trie(t, l, a, a, k)) :
-        {Maybe.default(&2, Ob.Rows, _, Lk.Linked.rows(rt, l)) == Lk.Linked.rows(Maybe.default(&2, Ob.Obj, o, rt), l) : Ob.Rows}
+        {Maybe.default(&2, Ob.Rows, _, Lk.Linked.rows(rt, l)) == t1 : Ob.Rows}
       Ro.found.or(o, l, rt)
 
 # FACT: the code of the slots ss
-def code.is(ss: List<&2, Lk.Slot>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +er: {Lk.Linked.runtime(l) == Lk.Linked.runtime(m) : Ob.Obj}, +r: Bs()) -> {Lk.Slots.code(ss, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r) == Lk.Slots.code(ss, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m), r) : Bs()}:
+def code.is(ss: List<&2, Lk.Slot>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +er: {Lk.Linked.runtime(l) == Lk.Linked.runtime(m) : Ob.Obj}, +r: Bs()) -> {Lk.Slots.code(ss, Te.rows.members(l), Te.rows.runtime(l), r) == Lk.Slots.code(ss, Te.rows.members(m), Te.rows.runtime(m), r) : Bs()}:
   match ss:
     case Nil{}:
       {==}
     case Con{Lk.Slot.free{}, +rest}:
-      Equal.cong(Bs(), Bs(), x => Ob.Body.bytes(Ob.Body.filler(), Lk.Rows.none(), x), Lk.Slots.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r), Lk.Slots.code(rest, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m), r), code.is(rest, l, m, q, er, r))
+      %code.is(rest, l, m, q, er, r) : {Ob.Body.bytes(Ob.Body.filler(), Lk.Rows.none(), Lk.Slots.code(rest, Te.rows.members(l), Te.rows.runtime(l), r)) == Ob.Body.bytes(Ob.Body.filler(), Lk.Rows.none(), _) : Bs()}
+      {==}
     case Con{Lk.Slot.fn{Lk.Func{_, +h, _, +a, _, _, _, +b}}, +rest}:
-      %code.is(rest, l, m, q, er, r) : {Ob.Body.bytes(b, Lk.Homes.row(h, a, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)), Lk.Slots.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r)) == Ob.Body.bytes(b, Lk.Homes.row(h, a, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m)), _) : Bs()}
-      +x = Lk.Slots.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r)
-      %Equal.sym(Ob.Rows, Lk.Homes.row(h, a, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l)), Lk.Linked.rows(Its(h, a, l), l), its.rows(h, a, l)) : {Ob.Body.bytes(b, _, x) == Ob.Body.bytes(b, Lk.Homes.row(h, a, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m)), x) : Bs()}
-      %Equal.sym(Ob.Rows, Lk.Homes.row(h, a, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m)), Lk.Linked.rows(Its(h, a, m), m), its.rows(h, a, m)) : {Ob.Body.bytes(b, Lk.Linked.rows(Its(h, a, l), l), x) == Ob.Body.bytes(b, _, x) : Bs()}
-      %{\{Nt.Home.rt: er; \{Nt.Home.def: +s => +k => (%er : {Maybe.default(&2, Ob.Obj, Lk.Member.obj(Fa.Find(l, s, a, k)), Lk.Linked.runtime(l)) == Maybe.default(&2, Ob.Obj, Lk.Member.obj(Fa.Find(m, s, a, k)), _) : Ob.Obj}; %Fa.twins.obj(l, m, q, s, a, k) : {Maybe.default(&2, Ob.Obj, Lk.Member.obj(Fa.Find(l, s, a, k)), Lk.Linked.runtime(l)) == Maybe.default(&2, Ob.Obj, _, Lk.Linked.runtime(l)) : Ob.Obj}; {==}); \{}}} : @h2: Nt.Home -> {Its(h2, a, l) == Its(h2, a, m) : Ob.Obj}}(h) : {Ob.Body.bytes(b, Lk.Linked.rows(Its(h, a, l), l), x) == Ob.Body.bytes(b, Lk.Linked.rows(_, m), x) : Bs()}
-      {\{Ob.Body: _ => +size => +ps => Equal.cong(Bs(), Bs(), x2 => By.Uleb.nat(size, x2), Ob.Parts.bytes(ps, Lk.Linked.rows(Its(h, a, l), l), x), Ob.Parts.bytes(ps, Lk.Linked.rows(Its(h, a, l), m), x), parts.is(ps, Its(h, a, l), l, m, q, x)); \{}} : @b2: Ob.Body -> {Ob.Body.bytes(b2, Lk.Linked.rows(Its(h, a, l), l), x) == Ob.Body.bytes(b2, Lk.Linked.rows(Its(h, a, l), m), x) : Bs()}}(b)
+      -t5 = Lk.Homes.row(h, a, Te.rows.members(l), Te.rows.runtime(l))
+      +t4 = Lk.Slots.code(rest, Te.rows.members(l), Te.rows.runtime(l), r)
+      -t2 = Lk.Homes.row(h, a, Te.rows.members(m), Te.rows.runtime(m))
+      -t1 = Lk.Linked.rows(Its(h, a, l), l)
+      %code.is(rest, l, m, q, er, r) : {Ob.Body.bytes(b, t5, t4) == Ob.Body.bytes(b, t2, _) : Bs()}
+      +x = t4
+      %Equal.sym(Ob.Rows, t5, t1, its.rows(h, a, l)) : {Ob.Body.bytes(b, _, x) == Ob.Body.bytes(b, t2, x) : Bs()}
+      %Equal.sym(Ob.Rows, t2, Lk.Linked.rows(Its(h, a, m), m), its.rows(h, a, m)) : {Ob.Body.bytes(b, t1, x) == Ob.Body.bytes(b, _, x) : Bs()}
+      %{\{Nt.Home.rt: er; \{Nt.Home.def: +s => +k => (-t3 = Maybe.default(&2, Ob.Obj, Lk.Member.obj(Fa.Find(l, s, a, k)), Lk.Linked.runtime(l)); (%er : {t3 == Maybe.default(&2, Ob.Obj, Lk.Member.obj(Fa.Find(m, s, a, k)), _) : Ob.Obj}; %Fa.twins.obj(l, m, q, s, a, k) : {t3 == Maybe.default(&2, Ob.Obj, _, Lk.Linked.runtime(l)) : Ob.Obj}; {==})); \{}}} : @h2: Nt.Home -> {Its(h2, a, l) == Its(h2, a, m) : Ob.Obj}}(h) : {Ob.Body.bytes(b, t1, x) == Ob.Body.bytes(b, Lk.Linked.rows(_, m), x) : Bs()}
+      {\{Ob.Body: _ => size => +ps => (%parts.is(ps, Its(h, a, l), l, m, q, x) : {By.Uleb.nat(size, Ob.Parts.bytes(ps, t1, x)) == By.Uleb.nat(size, _) : Bs()}; {==}); \{}} : @b2: Ob.Body -> {Ob.Body.bytes(b2, t1, x) == Ob.Body.bytes(b2, Lk.Linked.rows(Its(h, a, l), m), x) : Bs()}}(b)
 
 # FACT: the code of the parts ps
-def codes.is(ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +er: {Lk.Linked.runtime(l) == Lk.Linked.runtime(m) : Ob.Obj}, +r: Bs()) -> {Lk.Parts.code(ps, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r) == Lk.Parts.code(ps, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m), r) : Bs()}:
+def codes.is(ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +er: {Lk.Linked.runtime(l) == Lk.Linked.runtime(m) : Ob.Obj}, +r: Bs()) -> {Lk.Parts.code(ps, Te.rows.members(l), Te.rows.runtime(l), r) == Lk.Parts.code(ps, Te.rows.members(m), Te.rows.runtime(m), r) : Bs()}:
   match ps:
     case Nil{}:
       {==}
     case Con{Lk.Part{_, _, +ss}, +rest}:
-      %codes.is(rest, l, m, q, er, r) : {Lk.Slots.code(ss, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), Lk.Parts.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r)) == Lk.Slots.code(ss, Lk.Homes.rows(Lk.Linked.members(m), m), Lk.Linked.rows(Lk.Linked.runtime(m), m), _) : Bs()}
-      code.is(ss, l, m, q, er, Lk.Parts.code(rest, Lk.Homes.rows(Lk.Linked.members(l), l), Lk.Linked.rows(Lk.Linked.runtime(l), l), r))
+      +t1 = Lk.Parts.code(rest, Te.rows.members(l), Te.rows.runtime(l), r)
+      %codes.is(rest, l, m, q, er, r) : {Lk.Slots.code(ss, Te.rows.members(l), Te.rows.runtime(l), t1) == Lk.Slots.code(ss, Te.rows.members(m), Te.rows.runtime(m), _) : Bs()}
+      code.is(ss, l, m, q, er, t1)
 
 def digits.is(h: Nt.Home, u: Nat, +a: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Short.digits(h, u, a, Lk.Linked.members(l)) == Lk.Short.digits(h, u, a, Lk.Linked.members(m)) : Maybe<&2, List<&2, U32>>}:
   match h u:
@@ -177,7 +188,7 @@ def digits.is(h: Nt.Home, u: Nat, +a: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.
     case Nt.Home.def{_, _} 0n:
       {==}
     case Nt.Home.def{+s, +k} 1n+_:
-      %Fa.twins.num(l, m, q, s, a, k, 0n) : {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Lk.Homes.side(Lk.Member, s, Lk.Linked.members(l)), a, a, k)), 0n))} == Some{Lk.Bits.digits(32n, _)} : Maybe<&2, List<&2, U32>>}
+      %Fa.twins.num(l, m, q, s, a, k, 0n) : {Some{Lk.Bits.digits(32n, Ob.Fns.at(Lk.Member.fns(Nm.Trie.find(Lk.Member, Te.side.members(s, l), a, a, k)), 0n))} == Some{Lk.Bits.digits(32n, _)} : Maybe<&2, List<&2, U32>>}
       {==}
 
 def short.is(ss: List<&2, Lk.Slot>, +i: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m), +r: Bs()) -> {Lk.Slots.short(ss, i, Lk.Linked.members(l), r) == Lk.Slots.short(ss, i, Lk.Linked.members(m), r) : Bs()}:
@@ -187,8 +198,10 @@ def short.is(ss: List<&2, Lk.Slot>, +i: U32, +l: Lk.Linked, +m: Lk.Linked, +q: F
     case Con{Lk.Slot.free{}, +rest}:
       short.is(rest, U32.inc(i), l, m, q, r)
     case Con{Lk.Slot.fn{Lk.Func{_, +h, +u, +a, +ds, +n, _, _}}, +rest}:
-      %short.is(rest, U32.inc(i), l, m, q, r) : {By.Uleb(i, Lk.Short.name(Lk.Short.digits(h, u, a, Lk.Linked.members(l)), h, ds, n, Lk.Slots.short(rest, U32.inc(i), Lk.Linked.members(l), r))) == By.Uleb(i, Lk.Short.name(Lk.Short.digits(h, u, a, Lk.Linked.members(m)), h, ds, n, _)) : Bs()}
-      %digits.is(h, u, a, l, m, q) : {By.Uleb(i, Lk.Short.name(Lk.Short.digits(h, u, a, Lk.Linked.members(l)), h, ds, n, Lk.Slots.short(rest, U32.inc(i), Lk.Linked.members(l), r))) == By.Uleb(i, Lk.Short.name(_, h, ds, n, Lk.Slots.short(rest, U32.inc(i), Lk.Linked.members(l), r))) : Bs()}
+      -t2 = Lk.Slots.short(rest, U32.inc(i), Lk.Linked.members(l), r)
+      -t1 = By.Uleb(i, Lk.Short.name(Lk.Short.digits(h, u, a, Lk.Linked.members(l)), h, ds, n, t2))
+      %short.is(rest, U32.inc(i), l, m, q, r) : {t1 == By.Uleb(i, Lk.Short.name(Lk.Short.digits(h, u, a, Lk.Linked.members(m)), h, ds, n, _)) : Bs()}
+      %digits.is(h, u, a, l, m, q) : {t1 == By.Uleb(i, Lk.Short.name(_, h, ds, n, t2)) : Bs()}
       {==}
 
 def size.is(ss: List<&2, Lk.Slot>, +i: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Slots.short.size(ss, i, Lk.Linked.members(l)) == Lk.Slots.short.size(ss, i, Lk.Linked.members(m)) : Nat}:
@@ -198,8 +211,9 @@ def size.is(ss: List<&2, Lk.Slot>, +i: U32, +l: Lk.Linked, +m: Lk.Linked, +q: Fa
     case Con{Lk.Slot.free{}, +rest}:
       size.is(rest, U32.inc(i), l, m, q)
     case Con{Lk.Slot.fn{Lk.Func{_, +h, +u, +a, _, +n, _, _}}, +rest}:
-      %size.is(rest, U32.inc(i), l, m, q) : {Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, Lk.Linked.members(l)), n)), Lk.Slots.short.size(rest, U32.inc(i), Lk.Linked.members(l))) == Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, Lk.Linked.members(m)), n)), _) : Nat}
-      %digits.is(h, u, a, l, m, q) : {Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, Lk.Linked.members(l)), n)), Lk.Slots.short.size(rest, U32.inc(i), Lk.Linked.members(l))) == Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(_, n)), Lk.Slots.short.size(rest, U32.inc(i), Lk.Linked.members(l))) : Nat}
+      -t1 = Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, Lk.Linked.members(l)), n)), Lk.Slots.short.size(rest, U32.inc(i), Lk.Linked.members(l)))
+      %size.is(rest, U32.inc(i), l, m, q) : {t1 == Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(Lk.Short.digits(h, u, a, Lk.Linked.members(m)), n)), _) : Nat}
+      %digits.is(h, u, a, l, m, q) : {t1 == Nat.add(Nat.add(Lk.Uleb.room(i), Lk.Short.size(_, n)), Lk.Slots.short.size(rest, U32.inc(i), Lk.Linked.members(l))) : Nat}
       {==}
 
 # FACT: the short names of the parts ps
@@ -208,16 +222,18 @@ def names.is(ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l
     case Nil{}:
       {==}
     case Con{Lk.Part{_, +i, +ss}, +rest}:
-      %names.is(rest, l, m, q, r) : {Lk.Slots.short(ss, i, Lk.Linked.members(l), Lk.Parts.names(rest, Lk.Naming.short{Lk.Linked.members(l)}, r)) == Lk.Slots.short(ss, i, Lk.Linked.members(m), _) : Bs()}
-      short.is(ss, i, l, m, q, Lk.Parts.names(rest, Lk.Naming.short{Lk.Linked.members(l)}, r))
+      +t1 = Lk.Parts.names(rest, Lk.Naming.short{Lk.Linked.members(l)}, r)
+      %names.is(rest, l, m, q, r) : {Lk.Slots.short(ss, i, Lk.Linked.members(l), t1) == Lk.Slots.short(ss, i, Lk.Linked.members(m), _) : Bs()}
+      short.is(ss, i, l, m, q, t1)
 
 def sizes.is(ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Parts.short.size(ps, Lk.Linked.members(l)) == Lk.Parts.short.size(ps, Lk.Linked.members(m)) : Nat}:
   match ps:
     case Nil{}:
       {==}
     case Con{Lk.Part{_, +i, +ss}, +rest}:
-      %sizes.is(rest, l, m, q) : {Nat.add(Lk.Slots.short.size(ss, i, Lk.Linked.members(l)), Lk.Parts.short.size(rest, Lk.Linked.members(l))) == Nat.add(Lk.Slots.short.size(ss, i, Lk.Linked.members(m)), _) : Nat}
-      Equal.cong(Nat, Nat, x => Nat.add(x, Lk.Parts.short.size(rest, Lk.Linked.members(l))), Lk.Slots.short.size(ss, i, Lk.Linked.members(l)), Lk.Slots.short.size(ss, i, Lk.Linked.members(m)), size.is(ss, i, l, m, q))
+      -t1 = Lk.Linked.members(l)
+      %sizes.is(rest, l, m, q) : {Nat.add(Lk.Slots.short.size(ss, i, t1), Lk.Parts.short.size(rest, t1)) == Nat.add(Lk.Slots.short.size(ss, i, Lk.Linked.members(m)), _) : Nat}
+      Equal.cong(Nat, Nat, x => Nat.add(x, Lk.Parts.short.size(rest, t1)), Lk.Slots.short.size(ss, i, t1), Lk.Slots.short.size(ss, i, Lk.Linked.members(m)), size.is(ss, i, l, m, q))
 
 # FACT: the names of the parts ps, full or short
 def naming.is(full: Bool, +ps: List<&2, Lk.Part>, +l: Lk.Linked, +m: Lk.Linked, +q: Fa.Twins(l, m)) -> {Lk.Parts.names(ps, Lk.Naming.if(full, Lk.Linked.members(l)), Nil{}) == Lk.Parts.names(ps, Lk.Naming.if(full, Lk.Linked.members(m)), Nil{}) : Bs()}:

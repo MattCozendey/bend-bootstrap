@@ -20,13 +20,15 @@ import ../../Drive/proofs/code_sym.bend as Cy
 import ../../Drive/proofs/tab_start.bend as St
 import ../../Drive/proofs/tab_right.bend as Tr
 import ../../Drive/proofs/call_goes.bend as Go
-import ../../Drive/proofs/run_steps.bend as Rs
 import ./specs.bend as Ps
 import ./run_kind.bend as K
 import ./run_env.bend as Re
 import ./run_shapes.bend as Sh
 import ./run_step_env.bend as Se
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Drive/proofs/terms.bend as Te
+import ../../Select/proofs/terms.bend as Te2
 
 # One value
 # ---------
@@ -39,10 +41,10 @@ def den.at(ys: Cd.Val, env: Fl.Val, j: Nat, +E: D.Env, +v: Cd.Val, d: R.Is(D.Val
         case Fl.Val.con{+a, +b}:
           match j:
             case 0n:
-              %B.some.inj(Cd.Val, y, v, h) : R.Is(D.Val.den(E, a), _)
-              B.fst(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), Sy.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d))
+              %K1.some.inj(Cd.Val, y, v, h) : R.Is(D.Val.den(E, a), _)
+              K1.p2.fst(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), Sy.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d))
             case 1n+i:
-              den.at(zs, b, i, E, v, B.snd(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), Sy.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d)), h)
+              den.at(zs, b, i, E, v, K1.p2.snd(R.Is(D.Val.den(E, a), y), R.Is(D.Val.den(E, b), zs), Sy.cons.at(D.Val.den(E, a), D.Val.den(E, b), y, zs, d)), h)
         case Fl.Val.nil{}:
           Sy.nil.con(R.Is(D.Vals.den(Fl.Val.at(env, j), E), v), y, zs, d)
         case Fl.Val.odd{_}:
@@ -98,7 +100,7 @@ def drop(i: Nat, v: Cd.Val) -> Cd.Val:
 
 # the first value after them
 def First(-ys: Cd.Val, -i: Nat, -y: Cd.Val, -z: Cd.Val) -> Data:
-  R.P2(R.Is(D.Rho.at(D.Rho.of(ys), i), y), {drop(1n+i, ys) == z : Cd.Val})
+  K1.P2(R.Is(D.Rho.at(D.Rho.of(ys), i), y), {drop(1n+i, ys) == z : Cd.Val})
 
 def is_con(v: Cd.Val) -> Bool:
   match v:
@@ -108,13 +110,13 @@ def is_con(v: Cd.Val) -> Bool:
       False{}
 
 def no.con(-G: Type, -v: Cd.Val, -y: Cd.Val, -z: Cd.Val, h: {False{} == is_con(v) : Bool}, e: {v == Cd.Val.con{y, z} : Cd.Val}) -> G:
-  B.ff(G, Equal.trans(Bool, False{}, is_con(v), True{}, h, Equal.cong(Cd.Val, Bool, w => is_con(w), v, Cd.Val.con{y, z}, e)))
+  K1.ff(G, (%e : {False{} == is_con(_) : Bool}; h))
 
 def drop.first(i: Nat, ys: Cd.Val, +y: Cd.Val, +z: Cd.Val, e: {drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}) -> First(ys, i, y, z):
   match i ys:
     case 0n Cd.Val.con{+a, +b}:
-      +p = {Sy.cons.at(Some{a}, Some{b}, y, z, Equal.cong(Cd.Val, Maybe<&2, Cd.Val>, v => Some{v}, ys, Cd.Val.con{y, z}, e)) : R.P2(R.Is(Some{a}, y), R.Is(Some{b}, z))}
-      (B.fst(R.Is(Some{a}, y), R.Is(Some{b}, z), p), B.some.inj(Cd.Val, b, z, B.snd(R.Is(Some{a}, y), R.Is(Some{b}, z), p)))
+      +p = {Sy.cons.at(Some{a}, Some{b}, y, z, (%e : {Some{ys} == Some{_} : Maybe<&2, Cd.Val>}; {==})) : K1.P2(R.Is(Some{a}, y), R.Is(Some{b}, z))}
+      (K1.p2.fst(R.Is(Some{a}, y), R.Is(Some{b}, z), p), K1.some.inj(Cd.Val, b, z, K1.p2.snd(R.Is(Some{a}, y), R.Is(Some{b}, z), p)))
     case 1n+(+p) Cd.Val.con{_, b}:
       drop.first(p, b, y, z, e)
     case 0n Cd.Val.nil{}:
@@ -154,135 +156,133 @@ def drop.first(i: Nat, ys: Cd.Val, +y: Cd.Val, +z: Cd.Val, e: {drop(i, ys) == Cd
 # -------------------
 
 # a list of values that fits n and ns has a first one
-def fit.first(v: Cd.Val, +n: Nat, +ns: List<&2, Nat>, +h: R.True(D.Vals.fit.of(Con{n, ns}, v))) -> Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>:
+def fit.first(v: Cd.Val, +n: Nat, +ns: List<&2, Nat>, +h: K1.Yes(D.Vals.fit.of(Con{n, ns}, v))) -> Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>:
   match v:
     case Cd.Val.con{+a, +b}:
-      (a, (b, ({==}, (B.and.l(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h), B.and.r(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h)))))
+      (a, (b, ({==}, (K1.and.l(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h), K1.and.r(D.Val.fits(n, a), D.Vals.fit.of(ns, b), h)))))
     case Cd.Val.nil{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.lab{+k}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.rfl{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.opq{}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.tup{+q, +a, +b}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.fun{+d, +f, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.exp{+f, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
     case Cd.Val.pap{+k, +d, +vs}:
-      B.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({v == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>, h)
+      K1.ff(Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({v == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>, h)
 
 # the value j is the first one after i values
 def loc.step(+n: Nat, +ns: List<&2, Nat>, +i: Nat, +j: Nat, +ys: Cd.Val, +x: Cd.Val, ej: {j == i : Nat}, a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
-  h: Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(ns, z)))>>) -> R.P2(R.True(D.Val.fits(n, x)), R.True(D.Vals.fit.of(ns, drop(1n+i, ys)))):
+  h: Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(ns, z)))>>) -> K1.P2(K1.Yes(D.Val.fits(n, x)), K1.Yes(D.Vals.fit.of(ns, drop(1n+i, ys)))):
   (+y, (+z, (e, (f, g)))) = h
+  -t1 = R.Is(D.Rho.at(D.Rho.of(ys), i), y)
   +p = {drop.first(i, ys, y, z, e) : First(ys, i, y, z)}
-  +q = {B.fst(R.Is(D.Rho.at(D.Rho.of(ys), i), y), {drop(1n+i, ys) == z : Cd.Val}, p) : R.Is(D.Rho.at(D.Rho.of(ys), i), y)}
-  +s = {B.some.inj(Cd.Val, y, x, Equal.trans(Maybe<&2, Cd.Val>, Some{y}, D.Rho.at(D.Rho.of(ys), i), Some{x}, Equal.sym(Maybe<&2, Cd.Val>, D.Rho.at(D.Rho.of(ys), i), Some{y}, q), (%ej : R.Is(D.Rho.at(D.Rho.of(ys), _), x); a))) : {y == x : Cd.Val}}
-  ((%s : R.True(D.Val.fits(n, _)); f), (%Equal.sym(Cd.Val, drop(1n+i, ys), z, B.snd(R.Is(D.Rho.at(D.Rho.of(ys), i), y), {drop(1n+i, ys) == z : Cd.Val}, p)) : R.True(D.Vals.fit.of(ns, _)); g))
+  +q = {K1.p2.fst(t1, {drop(1n+i, ys) == z : Cd.Val}, p) : t1}
+  +s = {K1.some.inj(Cd.Val, y, x, (%q : {_ == Some{x} : Maybe<&2, Cd.Val>}; (%ej : R.Is(D.Rho.at(D.Rho.of(ys), _), x); a))) : {y == x : Cd.Val}}
+  ((%s : K1.Yes(D.Val.fits(n, _)); f), (%Equal.sym(Cd.Val, drop(1n+i, ys), z, K1.p2.snd(t1, {drop(1n+i, ys) == z : Cd.Val}, p)) : K1.Yes(D.Vals.fit.of(ns, _)); g))
 
 # LEMMA: the values from i on stand for the levels xs, which the block captured
-def caught.are(xs: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, -X: Cd.Val, +d: R.Is(D.Val.den(E, env), ys), t: R.True(D.Vals.fit.of(Ps.Held.sizes(xs), drop(i, ys))), hc: Sh.Caught(xs, i),
+def caught.are(xs: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, -X: Cd.Val, +d: R.Is(D.Val.den(E, env), ys), t: K1.Yes(D.Vals.fit.of(Ps.Held.sizes(xs), drop(i, ys))), hc: Sh.Caught(xs, i),
   e: R.Is(D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(xs)), X)) -> Re.Lvs.are(xs, E, env, X):
   match xs:
     case Nil{}:
-      %B.some.inj(Cd.Val, Cd.Val.nil{}, X, e) : Re.Lvs.are(xs, E, env, _)
+      %K1.some.inj(Cd.Val, Cd.Val.nil{}, X, e) : Re.Lvs.are(xs, E, env, _)
       Unit{}
     case Con{Ps.Lv.term{Fl.Atom.loc{+j}}, +rest}:
       (+ej, +k) = hc
+      +t1 = Ps.Held.sizes(rest)
       +kd = D.Env.defs(E)
       +r = D.Rho.of(ys)
-      +f = {fit.first(drop(i, ys), 0n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(0n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
+      +f = {fit.first(drop(i, ys), 0n, t1, t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(0n, y)), K1.Yes(D.Vals.fit.of(t1, z)))>>}
       Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        x => Y => a => b => {\{Tuple: f2 => g2 => ((den.at(ys, env, j, E, x, d, a), f2), caught.are(rest, 1n+i, E, env, ys, Y, d, g2, k, b)); \{}} : @h2: R.P2(R.True(D.Val.fits(0n, x)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys)))) -> Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Cd.Val.con{x, Y})}(loc.step(0n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f)))
+        x => Y => a => b => {\{Tuple: f2 => g2 => ((den.at(ys, env, j, E, x, d, a), f2), caught.are(rest, 1n+i, E, env, ys, Y, d, g2, k, b)); \{}} : @h2: K1.P2(K1.Yes(D.Val.fits(0n, x)), K1.Yes(D.Vals.fit.of(t1, drop(1n+i, ys)))) -> Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Cd.Val.con{x, Y})}(loc.step(0n, t1, i, j, ys, x, ej, a, f)))
     case Con{Ps.Lv.term{Fl.Atom.imm{+v}}, +rest}:
       ((hp, ht), +k) = hc
       Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        +x => Y => a => b => (((a, hp), (%V.val.term(E, v, x, V.val.imm(E, v, x, a)) : R.True(_); ht)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
+        +x => Y => a => b => (((a, hp), (%V.val.term(E, v, x, V.val.imm(E, v, x, a)) : K1.Yes(_); ht)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
     case Con{Ps.Lv.list{Fl.Atom.loc{+j}, +n}, +rest}:
       (+ej, (hn, +k)) = hc
+      +t2 = Ps.Held.sizes(rest)
       +kd = D.Env.defs(E)
       +r = D.Rho.of(ys)
-      +f = {fit.first(drop(i, ys), n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
+      +f = {fit.first(drop(i, ys), n, t2, t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(t2, z)))>>}
       Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        +x => Y => a => b => {\{Tuple: f3 => g3 => ((den.at(ys, env, j, E, x, d, a), By.nat(n, n2 => @h22: R.True(Nat.is_lt(0n, n2)) -> @f22: R.True(D.Val.fits(n2, x)) -> R.True(D.Val.is_long(n2, x)), h22 => f22 => B.ff(R.True(D.Val.is_long(0n, x)), h22), _ => h22 => f22 => f22)(hn)(f3)), caught.are(rest, 1n+i, E, env, ys, Y, d, g3, k, b)); \{}} : @h3: R.P2(R.True(D.Val.fits(n, x)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys)))) -> Re.Lvs.are(Con{Ps.Lv.list{Fl.Atom.loc{j}, n}, rest}, E, env, Cd.Val.con{x, Y})}(loc.step(n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f)))
+        +x => Y => a => b => {\{Tuple: f3 => g3 => ((den.at(ys, env, j, E, x, d, a), By.nat(n, n2 => @h22: K1.Yes(Nat.is_lt(0n, n2)) -> @f22: K1.Yes(D.Val.fits(n2, x)) -> K1.Yes(D.Val.is_long(n2, x)), h22 => f22 => K1.ff(K1.Yes(D.Val.is_long(0n, x)), h22), _ => h22 => f22 => f22)(hn)(f3)), caught.are(rest, 1n+i, E, env, ys, Y, d, g3, k, b)); \{}} : @h3: K1.P2(K1.Yes(D.Val.fits(n, x)), K1.Yes(D.Vals.fit.of(t2, drop(1n+i, ys)))) -> Re.Lvs.are(Con{Ps.Lv.list{Fl.Atom.loc{j}, n}, rest}, E, env, Cd.Val.con{x, Y})}(loc.step(n, t2, i, j, ys, x, ej, a, f)))
     case Con{Ps.Lv.list{Fl.Atom.imm{+v}, +n}, +rest}:
       (+ev, (+en, +k)) = hc
       Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        +x => Y => a => b => (((a, (%Equal.sym(Fl.Val, v, Fl.Val.nil{}, ev) : R.True(Re.Imm.is_plain(_)); {==})), (%Equal.sym(Nat, n, 0n, en) : R.True(D.Val.is_long(_, x)); %B.some.inj(Cd.Val, Cd.Val.nil{}, x, (%ev : R.Is(D.Imm.den(D.Env.defs(E), _), x); a)) : R.True(D.Val.is_long(0n, _)); {==})), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
+        +x => Y => a => b => (((a, (%Equal.sym(Fl.Val, v, Fl.Val.nil{}, ev) : K1.Yes(Re.Imm.is_plain(_)); {==})), (%Equal.sym(Nat, n, 0n, en) : K1.Yes(D.Val.is_long(_, x)); %K1.some.inj(Cd.Val, Cd.Val.nil{}, x, (%ev : R.Is(D.Imm.den(D.Env.defs(E), _), x); a)) : K1.Yes(D.Val.is_long(0n, _)); {==})), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
     case Con{Ps.Lv.con{+j, +a, +b}, +rest}:
       Empty.absurd(Re.Lvs.are(Con{Ps.Lv.con{j, a, b}, rest}, E, env, X), hc)
 
 # one more value at the end
-def snoc.are(xs: List<&2, Ps.Lv>, +l: Ps.Lv, +E: D.Env, +env: Fl.Val, +X: Cd.Val, +y: Cd.Val, h: Re.Lvs.are(xs, E, env, X), g: Re.Lv.is(l, E, env, y)) -> Re.Lvs.are(Ps.Lvs.append(xs, [l]), E, env, Cd.Val.snoc(X, y)):
-  match xs:
-    case Nil{}:
-      Se.nil.use(X, E, env, Z => Re.Lvs.are([l], E, env, Cd.Val.snoc(Z, y)), h, (g, Unit{}))
-    case Con{+x, +rest}:
-      Se.con.use(X, x, rest, E, env, Z => Re.Lvs.are(Con{x, Ps.Lvs.append(rest, [l])}, E, env, Cd.Val.snoc(Z, y)), h, u => Y => a => b => (a, snoc.are(rest, l, E, env, Y, y, b, g)))
 
 # Places
 # ------
 
-def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Step>, -s: Cd.Step, -G: Type, e: {D.Step.when(ok, v) == Some{s} : Maybe<&2, Cd.Step>}, f: @+a: R.True(ok) -> @+b: {v(Unit{}) == Some{s} : Maybe<&2, Cd.Step>} -> G) -> G:
+def when.use(ok: Bool, -v: Unit -> Maybe<&2, Cd.Step>, -s: Cd.Step, -G: Type, e: {D.Step.when(ok, v) == Some{s} : Maybe<&2, Cd.Step>}, f: @+a: K1.Yes(ok) -> @+b: {v(Unit{}) == Some{s} : Maybe<&2, Cd.Step>} -> G) -> G:
   match ok:
     case True{}:
       f({==})(e)
     case False{}:
-      B.none.some(Cd.Step, G, s, e)
+      K1.none.some(Cd.Step, G, s, e)
 
 # what is known where the block starts: its values fit l, it has m of them, and K is at the
 # place that the body b says
 def Began(-l: D.Fit, -b: Dr.Body, -m: Nat, -E: D.Env, -env: Fl.Val, -kf: List<&2, Cd.Frame>, -s: Cd.Step, -ys: Cd.Val) -> Data:
-  R.P4(R.Is(D.Val.den(E, env), ys), R.True(D.Vals.fit(l, ys)), {Fl.Val.length(env) == m : Nat}, {D.Body.pos(b, D.Env.defs(E), D.Rho.of(ys), kf) == Some{s} : Maybe<&2, Cd.Step>})
+  K1.P4(R.Is(D.Val.den(E, env), ys), K1.Yes(D.Vals.fit(l, ys)), {Fl.Val.length(env) == m : Nat}, {D.Body.pos(b, D.Env.defs(E), D.Rho.of(ys), kf) == Some{s} : Maybe<&2, Cd.Step>})
 
-def began.end(+ys: Cd.Val, -l: D.Fit, +b: Dr.Body, +m: Nat, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, -s: Cd.Step, +q: {D.Val.den(E, env) == Some{ys} : Maybe<&2, Cd.Val>}, t: R.True(D.Vals.fit(l, ys)), +n: {m == Fl.Val.length(env) : Nat},
+def began.end(+ys: Cd.Val, -l: D.Fit, +b: Dr.Body, +m: Nat, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, -s: Cd.Step, +q: {D.Val.den(E, env) == Some{ys} : Maybe<&2, Cd.Val>}, t: K1.Yes(D.Vals.fit(l, ys)), +n: {m == Fl.Val.length(env) : Nat},
   p: {D.Body.pos(b, D.Env.defs(E), D.Ents.eval(D.Env.defs(E), D.Ix.list(Go.seq(m), m), D.Rho.of(ys)), kf) == Some{s} : Maybe<&2, Cd.Step>}) -> Sigma<&2, &2, Cd.Val, ys => Began(l, b, m, E, env, kf, s, ys)>:
   +kd = D.Env.defs(E)
   +r = D.Rho.of(ys)
-  +o = {Go.seq.all(m, kd, r, Equal.trans(Nat, D.Rho.length(r), Fl.Val.length(env), m, Equal.sym(Nat, Fl.Val.length(env), D.Rho.length(r), St.den.length(env, E, ys, q)), Equal.sym(Nat, m, Fl.Val.length(env), n))) : {D.Ents.eval(kd, D.Ix.list(Go.seq(m), m), r) == r : D.Rho()}}
+  +o = {Go.seq.all(m, kd, r, (%St.den.length(env, E, ys, q) : {_ == m : Nat}; Equal.sym(Nat, m, Fl.Val.length(env), n))) : {D.Ents.eval(kd, D.Ix.list(Go.seq(m), m), r) == r : D.Rho()}}
   (ys, (q, (t, (Equal.sym(Nat, m, Fl.Val.length(env), n), (%o : {D.Body.pos(b, kd, _, kf) == Some{s} : Maybe<&2, Cd.Step>}; p)))))
 
 # LEMMA: the place of a block that has m values
 def began.at(+l: D.Fit, +b: Dr.Body, +m: Nat, +E: D.Env, +env: Fl.Val, +kf: List<&2, Cd.Frame>, +s: Cd.Step, e: {D.Tpl.pos.of(D.Val.den(E, env), l, b, Dr.Tab.args(m), D.Env.defs(E), env, kf) == Some{s} : Maybe<&2, Cd.Step>}) ->
   Sigma<&2, &2, Cd.Val, ys => Began(l, b, m, E, env, kf, s, ys)>:
-  By.maybe.of(Cd.Val, D.Val.den(E, env), den => @e2: {D.Tpl.pos.of(den, l, b, Dr.Tab{Go.seq(m), m, m}, D.Env.defs(E), env, kf) == Some{s} : Maybe<&2, Cd.Step>} -> Sigma<&2, &2, Cd.Val, ys2 => Began(l, b, m, E, env, kf, s, ys2)>, +q => e2 => B.none.some(Cd.Step, Sigma<&2, &2, Cd.Val, ys2 => Began(l, b, m, E, env, kf, s, ys2)>, s, e2), +ys2 => +q => e2 => (+t = {Dr.Tab{Go.seq(m), m, m} : Dr.Tab}; +kd = D.Env.defs(E); when.use(Bool.and(D.Vals.fit(l, ys2), D.Tab.fits(False{}, t, env)), u => D.Body.pos(b, kd, D.Tab.eval(kd, t, D.Rho.of(ys2)), kf), s, Sigma<&2, &2, Cd.Val, ys2 => Began(l, b, m, E, env, kf, s, ys2)>, e2, a => p => began.end(ys2, l, b, m, E, env, kf, s, q, B.and.l(D.Vals.fit(l, ys2), D.Tab.fits(False{}, t, env), a), Rs.nat.eq(m, Fl.Val.length(env), B.and.l(Nat.is_eq(m, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(m), m), env), B.and.r(D.Ents.are_right(Go.seq(m), m, m), Bool.and(Nat.is_eq(m, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(Go.seq(m), m), env)), B.and.r(D.Vals.fit(l, ys2), D.Tab.fits(False{}, t, env), a)))), p))))((%Go.args.tab(m) : {D.Tpl.pos.of(D.Val.den(E, env), l, b, _, D.Env.defs(E), env, kf) == Some{s} : Maybe<&2, Cd.Step>}; e))
+  -t2 = D.Ents.fit(D.Ix.list(Go.seq(m), m), env)
+  By.maybe.of(Cd.Val, D.Val.den(E, env), den => @e2: {D.Tpl.pos.of(den, l, b, Dr.Tab{Go.seq(m), m, m}, D.Env.defs(E), env, kf) == Some{s} : Maybe<&2, Cd.Step>} -> Sigma<&2, &2, Cd.Val, ys2 => Began(l, b, m, E, env, kf, s, ys2)>, +q => e2 => K1.none.some(Cd.Step, Sigma<&2, &2, Cd.Val, ys2 => Began(l, b, m, E, env, kf, s, ys2)>, s, e2), +ys2 => q => e2 => (+t = {Dr.Tab{Go.seq(m), m, m} : Dr.Tab}; +t1 = D.Tab.fits(False{}, t, env); +kd = D.Env.defs(E); when.use(Bool.and(D.Vals.fit(l, ys2), t1), u => D.Body.pos(b, kd, D.Tab.eval(kd, t, D.Rho.of(ys2)), kf), s, Sigma<&2, &2, Cd.Val, ys2 => Began(l, b, m, E, env, kf, s, ys2)>, e2, a => p => began.end(ys2, l, b, m, E, env, kf, s, q, K1.and.l(D.Vals.fit(l, ys2), t1, a), K1.eq.nat(m, Fl.Val.length(env), K1.and.l(Te2.is_eq.of2(m, env), t2, K1.and.r(D.Ents.are_right(Go.seq(m), m, m), Bool.and(Te2.is_eq.of2(m, env), t2), K1.and.r(D.Vals.fit(l, ys2), t1, a)))), p))))((%Go.args.tab(m) : {D.Tpl.pos.of(D.Val.den(E, env), l, b, _, D.Env.defs(E), env, kf) == Some{s} : Maybe<&2, Cd.Step>}; e))
 
 # where K is, with the values of a frame or of a function, X, and the one that comes last, y
 def Pushed(-f: Cd.Code, -vs: List<&2, Dr.Sym>, -kd: List<&2, Cd.Def>, -p: D.Rho(), -kf: List<&2, Cd.Frame>, -s: Cd.Step) -> Data:
-  Sigma<&2, &2, Cd.Val, X => Sigma<&2, &2, Cd.Val, y => R.P3(R.Is(D.Syms.den(kd, p, vs), X), R.Is(D.Rho.at(p, 0n), y), {Cd.Step.next{Cd.State{f, Cd.Val.snoc(X, y), kf}} == s : Cd.Step})>>
+  Sigma<&2, &2, Cd.Val, X => Sigma<&2, &2, Cd.Val, y => K1.P3(R.Is(D.Syms.den(kd, p, vs), X), R.Is(D.Rho.at(p, 0n), y), {Te.next.snoc(f, X, y, kf) == s : Cd.Step})>>
 
 def step.inj(-a: Cd.Step, -b: Cd.Step, e: {Some{a} == Some{b} : Maybe<&2, Cd.Step>}) -> {a == b : Cd.Step}:
-  B.some.inj(Cd.Step, a, b, e)
+  K1.some.inj(Cd.Step, a, b, e)
 
 def frame.pos(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, +f: Cd.Code, -vs: List<&2, Dr.Sym>, -kd: List<&2, Cd.Def>, -p: D.Rho(), +kf: List<&2, Cd.Frame>, +s: Cd.Step, em: {D.Syms.den(kd, p, vs) == m : Maybe<&2, Cd.Val>}, en: {D.Rho.at(p, 0n) == n : Maybe<&2, Cd.Val>},
   e: {D.Frames.then(D.Frame.cons(f, m, Some{kf}), gs => D.Step.map(n, x => Cd.Step.ret(x, gs))) == Some{s} : Maybe<&2, Cd.Step>}) -> Pushed(f, vs, kd, p, kf, s):
   match m n:
     case Some{+X} Some{+y}:
-      (X, (y, (em, (en, step.inj(Cd.Step.next{Cd.State{f, Cd.Val.snoc(X, y), kf}}, s, e)))))
+      (X, (y, (em, (en, step.inj(Te.next.snoc(f, X, y, kf), s, e)))))
     case Some{_} None{}:
-      B.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
+      K1.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
     case None{} _:
-      B.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
+      K1.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
 
 def fun.pos(m: Maybe<&2, Cd.Val>, n: Maybe<&2, Cd.Val>, +f: Cd.Code, -vs: List<&2, Dr.Sym>, -kd: List<&2, Cd.Def>, -p: D.Rho(), +kf: List<&2, Cd.Frame>, +s: Cd.Step, em: {D.Syms.den(kd, p, vs) == m : Maybe<&2, Cd.Val>}, en: {D.Rho.at(p, 0n) == n : Maybe<&2, Cd.Val>},
-  e: {D.Step.map2(m, n, xs => x => Cd.Step.next{Cd.State{f, Cd.Val.snoc(xs, x), kf}}) == Some{s} : Maybe<&2, Cd.Step>}) -> Pushed(f, vs, kd, p, kf, s):
+  e: {D.Step.map2(m, n, xs => x => Te.next.snoc(f, xs, x, kf)) == Some{s} : Maybe<&2, Cd.Step>}) -> Pushed(f, vs, kd, p, kf, s):
   match m n:
     case Some{+X} Some{+y}:
-      (X, (y, (em, (en, step.inj(Cd.Step.next{Cd.State{f, Cd.Val.snoc(X, y), kf}}, s, e)))))
+      (X, (y, (em, (en, step.inj(Te.next.snoc(f, X, y, kf), s, e)))))
     case Some{_} None{}:
-      B.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
+      K1.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
     case None{} _:
-      B.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
+      K1.none.some(Cd.Step, Pushed(f, vs, kd, p, kf, s), s, e)
 
 # where K is, with the values X of another block
 def go.pos(m: Maybe<&2, Cd.Val>, +c: Cd.Code, -vs: List<&2, Dr.Sym>, -kd: List<&2, Cd.Def>, -p: D.Rho(), +kf: List<&2, Cd.Frame>, +s: Cd.Step, em: {D.Syms.den(kd, p, vs) == m : Maybe<&2, Cd.Val>},
-  e: {D.Step.map(m, xs => Cd.Step.next{Cd.State{c, xs, kf}}) == Some{s} : Maybe<&2, Cd.Step>}) -> Sigma<&2, &2, Cd.Val, X => R.P2(R.Is(D.Syms.den(kd, p, vs), X), {Cd.Step.next{Cd.State{c, X, kf}} == s : Cd.Step})>:
+  e: {D.Step.map(m, xs => Te.next.State(c, xs, kf)) == Some{s} : Maybe<&2, Cd.Step>}) -> Sigma<&2, &2, Cd.Val, X => K1.P2(R.Is(D.Syms.den(kd, p, vs), X), {Te.next.State(c, X, kf) == s : Cd.Step})>:
   match m:
     case Some{+X}:
-      (X, (em, step.inj(Cd.Step.next{Cd.State{c, X, kf}}, s, e)))
+      (X, (em, step.inj(Te.next.State(c, X, kf), s, e)))
     case None{}:
-      B.none.some(Cd.Step, Sigma<&2, &2, Cd.Val, X => R.P2(R.Is(D.Syms.den(kd, p, vs), X), {Cd.Step.next{Cd.State{c, X, kf}} == s : Cd.Step})>, s, e)
+      K1.none.some(Cd.Step, Sigma<&2, &2, Cd.Val, X => K1.P2(R.Is(D.Syms.den(kd, p, vs), X), {Te.next.State(c, X, kf) == s : Cd.Step})>, s, e)

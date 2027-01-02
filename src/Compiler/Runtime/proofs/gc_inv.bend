@@ -201,7 +201,7 @@ def parts.at(q: Sp.Tree, c: Nat, -xs: Sp.Tree, le: Sp.Le(1n+c, Sp.Tree.count(q))
 
 # no word waits when the scan is at the end
 def none(-G: Type, +i: Nat, +top: Nat, +n: {i == top : Nat}, +lt: Sp.Le(1n+i, top)) -> G:
-  K.ff(G, L.le([i, top], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}, L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (lt, (L.le.rev(top, i, n), {==}))))
+  K.ff(G, L.le([i, top], [L.f.P(), L.F{L.V{1n}, L.V{0n}}], L.C{1n}, L.C{0n}, (lt, (L.le.rev(top, i, n), {==}))))
 
 # the scan goes on after the word at i
 def skip(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: List<&2, Sp.Spot>, +i: Nat, +j: Nat, q: Sp.Tree, es: List<&2, Bool>, +zs: Sp.Tree, +inv: Inv(z, Phase{h, m, top, ns, i, j, q, es, zs}), +lt: Sp.Le(1n+i, top),
@@ -231,18 +231,20 @@ def early(z: Zone, +h: List<&2, Nt.Wd>, +m: List<&2, Nt.Wd>, +top: Nat, +ns: Lis
   +lt: Sp.Le(1n+Nat.add(c, i), top), +w: So.Early(Zone.lo(z), Zone.hi(z), m, Nt.Mem.get(h, Nat.add(c, i)), v)) -> Inv(z, Phase{h, Nt.Wds.set(m, Nat.add(c, i), v), top, ns, i, j, q, So.Flags.set(es, c), zs}):
   match z fine inv:
     case Zone{+lo, +hi, +at, +base, +ens, +new, +old, _, +fl} Tuple{four, Tuple{fn, Tuple{fo, _}}} Tuple{cells, Tuple{keeps, Tuple{mv, Tuple{same, Tuple{fit, Tuple{left, Tuple{e, Tuple{n, rest}}}}}}}}:
+      -t1 = Sp.And(Sp.Le(hi, i), Sp.Le(at, i))
       +b = Nat.add(c, i)
+      +t2 = Nt.Mem.put([v], m, b)
       +m2 = Nt.Wds.set(m, b, v)
       +ord = order(lo, hi, at, i, j, new, old, four, fn, fo, e)
       +ib = L.le.up(c, i)
-      +o1 = K.le.trans(4n, i, b, K.p2.fst(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord), ib)
-      +o2 = K.le.trans(hi, i, b, K.p2.fst(Sp.Le(hi, i), Sp.Le(at, i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)), ib)
-      +o3 = K.le.trans(at, i, b, K.p2.snd(Sp.Le(hi, i), Sp.Le(at, i), K.p2.snd(Sp.Le(4n, i), Sp.And(Sp.Le(hi, i), Sp.Le(at, i)), ord)), ib)
-      +bt = K.le.trans(b, 1n+b, top, K.le.succ(b, b, K.le.refl(b)), lt)
+      +o1 = K.le.trans(4n, i, b, K.p2.fst(Sp.Le(4n, i), t1, ord), ib)
+      +o2 = K.le.trans(hi, i, b, K.p2.fst(Sp.Le(hi, i), Sp.Le(at, i), K.p2.snd(Sp.Le(4n, i), t1, ord)), ib)
+      +o3 = K.le.trans(at, i, b, K.p2.snd(Sp.Le(hi, i), Sp.Le(at, i), K.p2.snd(Sp.Le(4n, i), t1, ord)), ib)
+      +bt = K.trans.succ(b, top, lt)
       +to = {(%Equal.sym(Nat, Nat.add(j, at), i, e) : Sp.Le(_, b); ib) : Sp.Le(Nat.add(j, at), b)}
       +mv2 = W.moves.words(j, lo, hi, m2, h, at, m, at, h, at, m2, at, {==}, M.words.low(j, m, b, v, at, to), Mk.moves.put(j, lo, hi, m, h, at, m, at, [v], b, o2, mv))
       (Mk.cells.put(new, lo, hi, m, h, ns, [v], b, Nil{}, base, top, ns, fn, o2, K.le.trans(hi, b, top, o2, bt), fit, Kp.more.refl(ns), cells),
-        ({\{Tuple: keeps2 => f => (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, Nt.Mem.put([v], m, b), Nil{}, old, keeps2, keeps.past(lo, hi, at, m, old, [v], b, fo, o1, o3)), Equal.trans(Nt.Wd, Nt.Mem.get(Nt.Mem.put([v], m, b), Nt.Flat.at()), Nt.Mem.get(m, Nt.Flat.at()), fl, M.get.low([v], m, b, Nt.Flat.at(), K.le.trans(2n, 4n, b, {==}, o1)), f)); \{}} : @k2: Kept(h, old, m, fl) -> Kept(h, old, Nt.Mem.put([v], m, b), fl)}(keeps),
+        ({\{Tuple: keeps2 => f => (Hp.keeps.trans(h, Nil{}, old, m, Nil{}, old, t2, Nil{}, old, keeps2, keeps.past(lo, hi, at, m, old, [v], b, fo, o1, o3)), (%f : {Nt.Mem.get(t2, Nt.Flat.at()) == _ : Nt.Wd}; M.get.low([v], m, b, Nt.Flat.at(), K.le.trans(2n, 4n, b, {==}, o1)))); \{}} : @k2: Kept(h, old, m, fl) -> Kept(h, old, t2, fl)}(keeps),
           (mv2,
             (So.soon.early(q, es, c, lo, hi, m2, h, m, i, v, So.early.put(lo, hi, m, Nt.Mem.get(h, b), v, [v], b, o2, w), So.soon.put(q, es, lo, hi, m, h, m, i, [v], b, o2, same)),
               (fit, ((%Equal.sym(Nat, Mk.Left(new, m2), Mk.Left(new, m), Mk.left.put(new, lo, hi, m, [v], b, fn, o2)) : Sp.Le(Nat.add(_, top), ens); left : Sp.Le(Nat.add(Mk.Left(new, m2), top), ens)),

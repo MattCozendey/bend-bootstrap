@@ -4,6 +4,8 @@ import ../../../../Spirv/shared/memory.bend as Mm
 import ../../../../Spirv/shared/value.bend as Vl
 import ../../../../Shared/num/int.bend as I
 import ../impl.bend as Sh
+import ../../../../Shared/f32.bend as Zf32
+import ../../Machine/proofs/terms.bend as Te
 
 # What a shader means
 # ===================
@@ -45,13 +47,8 @@ def Read.of(+b: Mm.Buffer, +i: U32) -> Maybe<&2, U32>:
 def Read(bs: Mm.Buffers, b: U32, +i: U32) -> Maybe<&2, U32>:
   Maybe.bind(&2, Mm.Buffer, U32, Mm.Buffers.at(bs, b), c => Read.of(c, i))
 
-def Word.of(x: U32) -> Word(32n):
-  match x:
-    case U32{w}:
-      w
-
 def Write.of(+bs: Mm.Buffers, b: U32, +i: U32, +x: U32, +c: Mm.Buffer) -> Maybe<&2, Mm.Buffers>:
-  Bool.pick(Maybe<&2, Mm.Buffers>, Has(c, i), Some{Mm.Buffers.with(bs, b, Mm.Buffer.with_word(c, i, Word.of(x)))}, None{})
+  Bool.pick(Maybe<&2, Mm.Buffers>, Has(c, i), Some{Mm.Buffers.with(bs, b, Te.with_word.bits(c, i, x))}, None{})
 
 def Write(+bs: Mm.Buffers, +b: U32, +i: U32, +x: U32) -> Maybe<&2, Mm.Buffers>:
   Maybe.bind(&2, Mm.Buffer, Mm.Buffers, Mm.Buffers.at(bs, b), c => Write.of(bs, b, i, x, c))
@@ -61,6 +58,14 @@ def Write(+bs: Mm.Buffers, +b: U32, +i: U32, +x: U32) -> Maybe<&2, Mm.Buffers>:
 
 def Bit(b: Bool) -> U32:
   Bool.pick(U32, b, 1, 0)
+
+def is_eq.of2(x2: U32, y2: U32, x1: U32, y1: U32) -> Bool:
+  U32.is_eq(U32.sub(U32.sub(x2, y2), Bit(U32.is_lt(x1, y1))), 0)
+
+
+def Bit.of2(ax: U32) -> U32:
+  Bit(U32.is_eq(ax, 2139095040))
+
 
 def Of(w: Maybe<&2, Word(32n)>) -> Maybe<&2, U32>:
   Maybe.map(&2, Word(32n), U32, x => U32{x}, w)
@@ -74,9 +79,9 @@ def Bin.eval(o: Sh.Bin, x: U32, y: U32) -> Maybe<&2, U32>:
     case Sh.Bin.mul{}:
       Some{U32.mul(x, y)}
     case Sh.Bin.div{}:
-      Of(I.Int.div_u(32n, Word.of(x), Word.of(y)))
+      Of(I.Int.div_u(32n, Zf32.Float32.bits(x), Zf32.Float32.bits(y)))
     case Sh.Bin.mod{}:
-      Of(I.Int.rem_u(32n, Word.of(x), Word.of(y)))
+      Of(I.Int.rem_u(32n, Zf32.Float32.bits(x), Zf32.Float32.bits(y)))
     case Sh.Bin.and{}:
       Some{U32.and(x, y)}
     case Sh.Bin.or{}:
@@ -84,9 +89,9 @@ def Bin.eval(o: Sh.Bin, x: U32, y: U32) -> Maybe<&2, U32>:
     case Sh.Bin.xor{}:
       Some{U32.xor(x, y)}
     case Sh.Bin.shl{}:
-      Of(Vl.Int.shift(32n, Sx.Opc.ShiftLeftLogical{}, Word.of(x), U32.to_nat(y)))
+      Of(Vl.Int.shift(32n, Sx.Opc.ShiftLeftLogical{}, Zf32.Float32.bits(x), U32.to_nat(y)))
     case Sh.Bin.shr{}:
-      Of(Vl.Int.shift(32n, Sx.Opc.ShiftRightLogical{}, Word.of(x), U32.to_nat(y)))
+      Of(Vl.Int.shift(32n, Sx.Opc.ShiftRightLogical{}, Zf32.Float32.bits(x), U32.to_nat(y)))
     case Sh.Bin.eq{}:
       Some{Bit(U32.is_eq(x, y))}
     case Sh.Bin.ne{}:
@@ -97,7 +102,7 @@ def Bin.eval(o: Sh.Bin, x: U32, y: U32) -> Maybe<&2, U32>:
       Some{Bit(U32.is_ge(x, y))}
 
 def Ones(x: U32) -> U32:
-  U32{I.Int.popcnt(32n, Word.of(x))}
+  U32{I.Int.popcnt(32n, Zf32.Float32.bits(x))}
 
 def Pick(c: U32, x: U32, y: U32) -> U32:
   Bool.pick(U32, U32.is_ne(c, 0), x, y)
@@ -112,12 +117,12 @@ def Exp.eval(e: Sh.Exp, +n: U32, +vs: List<&2, U32>, +bs: Mm.Buffers) -> Maybe<&
     case Sh.Exp.at{+b, i}:
       Maybe.bind(&2, U32, U32, Exp.eval(i, n, vs, bs), j => Read(bs, b, j))
     case Sh.Exp.op{+o, x, +y}:
-      Maybe.bind(&2, U32, U32, Exp.eval(x, n, vs, bs), +a => Maybe.bind(&2, U32, U32, Exp.eval(y, n, vs, bs), b => Bin.eval(o, a, b)))
+      Maybe.bind(&2, U32, U32, Exp.eval(x, n, vs, bs), a => Maybe.bind(&2, U32, U32, Exp.eval(y, n, vs, bs), b => Bin.eval(o, a, b)))
     case Sh.Exp.ones{x}:
       Maybe.bind(&2, U32, U32, Exp.eval(x, n, vs, bs), a => Some{Ones(a)})
     case Sh.Exp.pick{c, +x, +y}:
-      Maybe.bind(&2, U32, U32, Exp.eval(c, n, vs, bs), +a => Maybe.bind(&2, U32, U32, Exp.eval(x, n, vs, bs),
-        +b => Maybe.bind(&2, U32, U32, Exp.eval(y, n, vs, bs), d => Some{Pick(a, b, d)})))
+      Maybe.bind(&2, U32, U32, Exp.eval(c, n, vs, bs), a => Maybe.bind(&2, U32, U32, Exp.eval(x, n, vs, bs),
+        b => Maybe.bind(&2, U32, U32, Exp.eval(y, n, vs, bs), d => Some{Pick(a, b, d)})))
     case Sh.Exp.lane{}:
       Some{n}
 
@@ -139,7 +144,7 @@ def Code.run(c: Sh.Code, +n: U32, +k: U32, +i: U32, +vs: List<&2, U32>, +bs: Mm.
     case Sh.Code.set{+v, e, +d}:
       Maybe.bind(&2, U32, St, Exp.eval(e, n, vs, bs), x => Code.run(d, n, k, i, With(U32, vs, v, 0, x), bs))
     case Sh.Code.put{+b, at, +e, +d}:
-      Maybe.bind(&2, U32, St, Exp.eval(at, n, vs, bs), +j => Maybe.bind(&2, U32, St, Exp.eval(e, n, vs, bs),
+      Maybe.bind(&2, U32, St, Exp.eval(at, n, vs, bs), j => Maybe.bind(&2, U32, St, Exp.eval(e, n, vs, bs),
         x => Maybe.bind(&2, Mm.Buffers, St, Write(bs, b, j, x), cs => Code.run(d, n, k, i, vs, cs))))
     case Sh.Code.if{t, +a, +b, +d}:
       Maybe.bind(&2, U32, St, Exp.eval(t, n, vs, bs), x => St.then(

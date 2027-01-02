@@ -17,12 +17,17 @@ import ../../Build/proofs/status_code.bend as Sc
 import ../../Build/proofs/status_most.bend as Sm
 import ../../../Flat/proofs/bytes.bend as By
 import ../../../../Shared/proofs/split.bend as Sz
+import ../../../Spirv/Link/proofs/terms.bend as Te
 
 def Is() -> Data:
   List<&2, Em.Instr>
 
 def Z(xs: Is()) -> Nat:
   Sc.Code.size(xs)
+
+def absurd.Z(-e: Nt.Exp, -at: Em.At, -x: List<&2, Em.Instr>, -n: Nat, h: Empty) -> K.Yes(Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x)))):
+  Empty.absurd(K.Yes(Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x)))), h)
+
 
 # Where a code is
 # ---------------
@@ -43,12 +48,16 @@ def Reg.hp(w: Reg, p: Nat) -> Em.Hp:
 def Here(t: U32, w: Reg, p: Nat) -> Em.At:
   Em.At{t, Reg.hp(w, p)}
 
+def put.Here(i: Nt.Ins, l: Nat, t: U32, w: Reg) -> List<&2, Em.Instr>:
+  Em.Ins.put(i, U32.from_nat(1n+l), Here(t, w, 0n))
+
+
 def Reg.ok(w: Reg, r: Nat) -> Data:
   match w:
     case Reg.global{}:
       Unit
     case Reg.local{h}:
-      {Nat.is_le(Lk.Uleb.room(h), r) == True{} : Bool}
+      K.Yes(Nat.is_le(Lk.Uleb.room(h), r))
 
 # late: there may be new cells, and before a call the code pays By.Late for their p bytes
 def Some(late: Bool, p: Nat) -> Data:
@@ -60,8 +69,9 @@ def Some(late: Bool, p: Nat) -> Data:
 
 # o bytes are enough for p, as a constant and as an offset, and for the offsets of the next words
 def Pend(+o: Nat, +p: Nat) -> Data:
-  K.P2({Nat.is_le(2n, o) == True{} : Bool}, K.P2({Nat.is_le(Sc.Sleb.room(10n, 0, U32.from_nat(p)), o) == True{} : Bool},
-    K.P2({Nat.is_le(Lk.Uleb.room(U32.from_nat(p)), o) == True{} : Bool}, K.P2({Nat.is_le(Lk.Uleb.room(U32.add(U32.from_nat(p), 8)), o) == True{} : Bool}, {Nat.is_le(Lk.Uleb.room(U32.add(U32.add(U32.from_nat(p), 8), 8)), o) == True{} : Bool}))))
+  -t1 = U32.from_nat(p)
+  K.P2(K.Yes(Nat.is_le(2n, o)), K.P2(K.Yes(Nat.is_le(Sc.Sleb.room(10n, 0, t1), o)),
+    K.P2(K.Yes(Nat.is_le(Lk.Uleb.room(t1), o)), K.P2(K.Yes(Nat.is_le(Lk.Uleb.room(U32.add(t1, 8)), o)), K.Yes(Nat.is_le(Lk.Uleb.room(U32.add(U32.add(t1, 8), 8)), o))))))
 
 # Words that are cheap to push
 # ----------------------------
@@ -74,7 +84,7 @@ def Idx(j: Nat) -> Nat:
 def Tree.cheap(x: Nt.Exp, +n: Nat) -> Data:
   match x:
     case Nt.Exp.loc{j}:
-      {Nat.is_le(100n+Nat.mul(3n, Idx(j)), n) == True{} : Bool}
+      K.Yes(Nat.is_le(100n+Nat.mul(3n, Idx(j)), n))
     case _:
       Empty
 
@@ -82,11 +92,11 @@ def Tree.cheap(x: Nt.Exp, +n: Nat) -> Data:
 def Cheap(e: Nt.Exp, +n: Nat) -> Data:
   match e:
     case Nt.Exp.loc{j}:
-      {Nat.is_le(1n+Idx(j), n) == True{} : Bool}
+      K.Yes(Nat.is_le(1n+Idx(j), n))
     case Nt.Exp.load{Nt.Exp.loc{j}, i}:
-      K.P2({Nat.is_lt(i, 16n) == True{} : Bool}, {Nat.is_le(5n+Idx(j), n) == True{} : Bool})
+      K.P2(K.Yes(Nat.is_lt(i, 16n)), K.Yes(Nat.is_le(5n+Idx(j), n)))
     case Nt.Exp.imm{v}:
-      {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}
+      K.Yes(Nat.is_le(Z(Em.Wd.put(v, Nil{})), n))
     case Nt.Exp.if{_, +x, _, _, _}:
       K.P2({e == Sl.Exp.tree(x) : Nt.Exp}, Tree.cheap(x, n))
     case _:
@@ -96,33 +106,33 @@ def Cheap(e: Nt.Exp, +n: Nat) -> Data:
 # ----
 
 # a code of a bytes before x
-def lead(+a: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, x), Nat.add(Nat.add(b, c), z)) == True{} : Bool}:
+def lead(+a: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: K.Yes(Nat.is_le(a, b)), g: K.Yes.of5(x, c, z)) -> K.Yes(Nat.is_le(Nat.add(a, x), Nat.add(Nat.add(b, c), z))):
   L.le([a, b, x, c, z], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}, (h, (g, {==})))
 
 # n bytes are enough for a before nothing: so they are before x
-def tail(+a: Nat, +n: Nat, +x: Nat, h: {Nat.is_le(Nat.add(a, 0n), n) == True{} : Bool}) -> {Nat.is_le(Nat.add(a, x), Nat.add(n, x)) == True{} : Bool}:
+def tail(+a: Nat, +n: Nat, +x: Nat, h: K.Yes(Nat.is_le(Nat.add(a, 0n), n))) -> K.Yes(Nat.is_le(Nat.add(a, x), Nat.add(n, x))):
   L.le([a, n, x], [L.F{L.P{L.V{0n}, L.C{0n}}, L.V{1n}}], L.P{L.V{0n}, L.V{2n}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
 
 # Words
 # -----
 
-def ref.put(+hi: U32, f: Nt.Fn, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Ref.put(hi, f, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Ref.put(hi, f, x)), Nat.add(n, Z(x))) == True{} : Bool}:
+def ref.put(+hi: U32, f: Nt.Fn, +x: Is(), +n: Nat, h: K.Yes(Nat.is_le(Z(Em.Ref.put(hi, f, Nil{})), n))) -> K.Yes(Nat.is_le(Z(Em.Ref.put(hi, f, x)), Nat.add(n, Z(x)))):
   match f:
     case Nt.Fn.def{_, _, _}:
       tail(5n+Sc.High.size(hi), n, Z(x), h)
     case Nt.Fn.rt{+u}:
       tail(1n+Sc.Sleb.room(10n, hi, U32.from_nat(u)), n, Z(x), h)
 
-def const.put(+hi: U32, +lo: U32, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.I64(hi, lo, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.I64(hi, lo, x)), Nat.add(n, Z(x))) == True{} : Bool}:
+def const.put(+hi: U32, +lo: U32, +x: Is(), +n: Nat, h: K.Yes(Nat.is_le(Z(Em.I64(hi, lo, Nil{})), n))) -> K.Yes(Nat.is_le(Z(Em.I64(hi, lo, x)), Nat.add(n, Z(x)))):
   tail(1n+Sc.Sleb.room(10n, hi, lo), n, Z(x), h)
 
 # a word that is a constant. Bend finds the first instruction of the word, and then the same text
-def wd.const(-u: Is(), -v: Is(), +hi: U32, +lo: U32, +x: Is(), +n: Nat, eu: {Em.I64(hi, lo, Nil{}) == u : List<&2, Em.Instr>}, ev: {Em.I64(hi, lo, x) == v : List<&2, Em.Instr>}, h: {Nat.is_le(Z(u), n) == True{} : Bool}) -> {Nat.is_le(Z(v), Nat.add(n, Z(x))) == True{} : Bool}:
-  %ev : {Nat.is_le(Z(_), Nat.add(n, Z(x))) == True{} : Bool}
-  const.put(hi, lo, x, n, (%Equal.sym(List<&2, Em.Instr>, Em.I64(hi, lo, Nil{}), u, eu) : {Nat.is_le(Z(_), n) == True{} : Bool}; h))
+def wd.const(-u: Is(), -v: Is(), +hi: U32, +lo: U32, +x: Is(), +n: Nat, eu: {Em.I64(hi, lo, Nil{}) == u : List<&2, Em.Instr>}, ev: {Em.I64(hi, lo, x) == v : List<&2, Em.Instr>}, h: K.Yes(Nat.is_le(Z(u), n))) -> K.Yes(Nat.is_le(Z(v), Nat.add(n, Z(x)))):
+  %ev : K.Yes(Nat.is_le(Z(_), Nat.add(n, Z(x))))
+  const.put(hi, lo, x, n, (%Equal.sym(List<&2, Em.Instr>, Em.I64(hi, lo, Nil{}), u, eu) : K.Yes(Nat.is_le(Z(_), n)); h))
 
 # a word that has n bytes before nothing
-def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}) -> {Nat.is_le(Z(Em.Wd.put(v, x)), Nat.add(n, Z(x))) == True{} : Bool}:
+def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: K.Yes(Nat.is_le(Z(Em.Wd.put(v, Nil{})), n))) -> K.Yes(Nat.is_le(Z(Em.Wd.put(v, x)), Nat.add(n, Z(x)))):
   match v:
     case Nt.Wd.ptr{+c, +d, +a, +uw15}:
       match c:
@@ -167,19 +177,26 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
     case Nt.Wd.odd{_}:
       tail(11n, n, Z(x), h)
     case Nt.Wd.lab{_}:
-      tail(5n+Sc.High.size(Em.Hi(Em.Kind.lab(), Em.Flag.data())), n, Z(x), h)
+      tail(5n+Sc.size.Hi(), n, Z(x), h)
     case Nt.Wd.rfl{}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.rfl(), Em.Flag.data()), 0, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.rfl(), Em.Flag.data()), 0, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.rfl(), Em.Flag.data()), 0, x), Em.Wd.put(v, x), {==}), h)
+      +t1 = Em.Hi(Em.Kind.rfl(), Em.Flag.data())
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t1, 0, x, n, K.heads.eq(Em.Instr, Em.I64(t1, 0, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t1, 0, x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.opq{}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.opq(), 0), 0, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.opq(), 0), 0, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.opq(), 0), 0, x), Em.Wd.put(v, x), {==}), h)
+      +t2 = Em.Hi(Em.Kind.opq(), 0)
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t2, 0, x, n, K.heads.eq(Em.Instr, Em.I64(t2, 0, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t2, 0, x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.nil{}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.nil(), 0), 0, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.nil(), 0), 0, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.nil(), 0), 0, x), Em.Wd.put(v, x), {==}), h)
+      +t3 = Em.Hi(Em.Kind.nil(), 0)
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t3, 0, x, n, K.heads.eq(Em.Instr, Em.I64(t3, 0, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t3, 0, x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.nat{+m}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(m), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(m), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.nat(), Em.Flag.data()), U32.from_nat(m), x), Em.Wd.put(v, x), {==}), h)
+      +t4 = Em.Hi(Em.Kind.nat(), Em.Flag.data())
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t4, U32.from_nat(m), x, n, K.heads.eq(Em.Instr, Em.I64(t4, U32.from_nat(m), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t4, U32.from_nat(m), x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.word{+m, +y}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, 32n, y)}, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, 32n, y)}, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.word(m), Em.Flag.data()), U32{Sd.Word.resize(m, 32n, y)}, x), Em.Wd.put(v, x), {==}), h)
+      +t6 = Sd.Word.resize(m, 32n, y)
+      +t5 = Em.Hi(Em.Kind.word(m), Em.Flag.data())
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t5, U32{t6}, x, n, K.heads.eq(Em.Instr, Em.I64(t5, U32{t6}, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t5, U32{t6}, x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.u32{+y}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{y}, x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{y}, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.u32(), Em.Flag.data()), U32{y}, x), Em.Wd.put(v, x), {==}), h)
+      +t7 = Em.Hi(Em.Kind.u32(), Em.Flag.data())
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t7, U32{y}, x, n, K.heads.eq(Em.Instr, Em.I64(t7, U32{y}, Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t7, U32{y}, x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.fun{+f}:
       ref.put(Em.Hi(Em.Kind.fun(), 0), f, x, n, h)
     case Nt.Wd.exp{+f}:
@@ -189,9 +206,10 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
     case Nt.Wd.hdr{+m, +f}:
       ref.put(Em.Hi(Em.Kind.hdr(m), 0), f, x, n, h)
     case Nt.Wd.fwd{+a}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Kind.fwd(), 0), Em.Eight(a), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.fwd(), 0), Em.Eight(a), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Kind.fwd(), 0), Em.Eight(a), x), Em.Wd.put(v, x), {==}), h)
+      +t8 = Em.Hi(Em.Kind.fwd(), 0)
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t8, Em.Eight(a), x, n, K.heads.eq(Em.Instr, Em.I64(t8, Em.Eight(a), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t8, Em.Eight(a), x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.adr{+a}:
-      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), x, n, K.heads.eq(Em.Instr, Em.I64(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(U32.shrn(U32.from_nat(a), 29n), U32.shln(U32.from_nat(a), 3n), x), Em.Wd.put(v, x), {==}), h)
+      wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Te.shrn.of2(a), U32.shln(U32.from_nat(a), 3n), x, n, K.heads.eq(Em.Instr, Em.I64(Te.shrn.of2(a), U32.shln(U32.from_nat(a), 3n), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Te.shrn.of2(a), U32.shln(U32.from_nat(a), 3n), x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.num{+m}:
       wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), 0, U32.from_nat(m), x, n, K.heads.eq(Em.Instr, Em.I64(0, U32.from_nat(m), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(0, U32.from_nat(m), x), Em.Wd.put(v, x), {==}), h)
     case Nt.Wd.slot{+a, +m}:
@@ -203,19 +221,14 @@ def wd.put(v: Nt.Wd, +x: Is(), +n: Nat, h: {Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)
     case Nt.Wd.arr{+ax, +sx, +kx, uw16}:
       match uw16:
         case False{}:
-          wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data()), Em.Eight(ax), x), Em.Wd.put(v, x), {==}), h)
+          +t9 = Em.Hi(Em.Flat.kind(sx, kx), Em.Flag.data())
+          wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t9, Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(t9, Em.Eight(ax), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t9, Em.Eight(ax), x), Em.Wd.put(v, x), {==}), h)
         case True{}:
-          wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data())), Em.Eight(ax), x), Em.Wd.put(v, x), {==}), h)
-
-def no.less(-G: Type, j: Nat, h: {Nat.is_lt(j, 0n) == True{} : Bool}) -> G:
-  match j:
-    case 0n:
-      K.ff(G, h)
-    case 1n+_:
-      K.ff(G, h)
+          +t10 = Em.Hi(Em.Flat.kind(sx, kx), U32.or(64, Em.Flag.data()))
+          wd.const(Em.Wd.put(v, Nil{}), Em.Wd.put(v, x), t10, Em.Eight(ax), x, n, K.heads.eq(Em.Instr, Em.I64(t10, Em.Eight(ax), Nil{}), Em.Wd.put(v, Nil{}), {==}), K.heads.eq(Em.Instr, Em.I64(t10, Em.Eight(ax), x), Em.Wd.put(v, x), {==}), h)
 
 # the offset of one of the first 16 words of a cell
-def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.room(Em.Eight(i)), 1n) == True{} : Bool}:
+def near(i: Nat, h: K.Yes(Nat.is_lt(i, 16n))) -> K.Yes(Nat.is_le(Lk.Uleb.room(Em.Eight(i)), 1n)):
   match i:
     case 0n:
       {==}
@@ -250,17 +263,14 @@ def near(i: Nat, h: {Nat.is_lt(i, 16n) == True{} : Bool}) -> {Nat.is_le(Lk.Uleb.
     case 15n:
       {==}
     case 16n++j:
-      no.less({Nat.is_le(Lk.Uleb.room(Em.Eight(16n+j)), 1n) == True{} : Bool}, j, h)
+      K.lt.zero(K.Yes(Nat.is_le(Lk.Uleb.room(Em.Eight(16n+j)), 1n)), j, h)
 
-def none(-G: Type, h: Empty) -> G:
-  match h:
-
-def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> {Nat.is_le(Z(Em.Exp.put(Sl.Exp.tree(x), at, c)), Nat.add(n, Z(c))) == True{} : Bool}:
+def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> K.Yes(Nat.is_le(Z(Em.Exp.put(Sl.Exp.tree(x), at, c)), Nat.add(n, Z(c)))):
   match x at:
     case Nt.Exp.loc{+j} Em.At{+t, _}:
       +i = Idx(j)
       +u = Lk.Uleb.room(t)
-      L.le([i, u, Z(c), n], [L.W{4n, L.V{1n}, L.C{5n}}, L.F{L.P{L.C{100n}, L.M{3n, L.V{0n}}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{6n}, L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{5n}, L.P{L.C{0n}, L.P{L.C{0n}, L.P{L.C{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, L.P{L.C{1n}, L.P{L.C{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, L.P{L.C{1n}, L.P{L.C{2n}, L.P{L.C{11n}, L.P{L.C{1n}, L.P{L.C{11n}, L.C{1n}}}}}}}}}}}}}}}}}}}}}, L.P{L.C{1n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.C{0n}}}, L.P{L.C{1n}, L.V{2n}}}}}}}}}, L.P{L.V{3n}, L.V{2n}}, (Sm.room.le(5n, t), (h, {==})))
+      L.le([i, u, Z(c), n], [L.W{4n, L.V{1n}, L.C{5n}}, L.F{L.P{L.C{100n}, L.M{3n, L.V{0n}}}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{6n}, L.P{L.C{2n}, L.P{L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{1n}, L.P{L.V{1n}, L.P{L.C{5n}, L.P{L.C{0n}, L.P{L.C{0n}, L.P{L.C{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 0)}, L.P{L.C{1n}, L.P{L.C{1n+Sc.Sleb.room(10n, Em.Hi(Em.Kind.u32(), Em.Flag.data()), 1)}, L.P{L.C{1n}, L.P{L.C{2n}, L.P{L.C{11n}, L.P{L.C{1n}, L.P{L.C{11n}, L.C{1n}}}}}}}}}}}}}}}}}}}}}, L.P{L.C{1n}, L.P{L.p.C5(), L.P{L.C{1n}, L.V{2n}}}}}}}}}, L.P{L.V{3n}, L.V{2n}}, (Sm.room.le(5n, t), (h, {==})))
     case Nt.Exp.imm{_} _:
       match h:
     case Nt.Exp.reg{_} _:
@@ -277,65 +287,62 @@ def tree.put(x: Nt.Exp, +n: Nat, at: Em.At, +c: Is(), h: Tree.cheap(x, n)) -> {N
       match h:
 
 # a cheap word
-def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> {Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}:
+def exp.put(e: Nt.Exp, +n: Nat, +at: Em.At, +x: Is(), h: Cheap(e, n)) -> K.Yes(Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x)))):
   match e:
     case Nt.Exp.loc{+j}:
-      L.le([Idx(j), n, Z(x)], [L.F{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.V{1n}, L.V{2n}}, (h, {==}))
+      L.le([Idx(j), n, Z(x)], [L.f.P()], L.p.C12(), L.P{L.V{1n}, L.V{2n}}, (h, {==}))
     case Nt.Exp.imm{+v}:
       wd.put(v, x, n, h)
     case Nt.Exp.load{Nt.Exp.loc{+j}, +i}:
       (k, g) = h
       L.le([Idx(j), Lk.Uleb.room(Em.Eight(i)), n, Z(x)], [L.F{L.V{1n}, L.C{1n}}, L.F{L.P{L.C{5n}, L.V{0n}}, L.V{2n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{3n}, L.P{L.V{1n}, L.V{3n}}}}}, L.P{L.V{2n}, L.V{3n}}, (near(i, k), (g, {==})))
     case Nt.Exp.load{Nt.Exp.imm{+v}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.load{Nt.Exp.reg{+v}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.load{Nt.Exp.load{+y, +j}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.load{Nt.Exp.field{+k, +y, +j}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.field{k, y, j}, i}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      Empty.absurd(K.Yes(Nat.is_le(Z(Em.Exp.put(Nt.Exp.load{Nt.Exp.field{k, y, j}, i}, at, x)), Nat.add(n, Z(x)))), h)
     case Nt.Exp.load{Nt.Exp.byte{+y, +z}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.load{Nt.Exp.op{+o, +y, +z}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.load{Nt.Exp.if{+o, +y, +z, +a, +b}, +i}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.reg{+v}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.field{+k, +y, +j}:
-      none({Nat.is_le(Z(Em.Exp.put(Nt.Exp.field{k, y, j}, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      Empty.absurd(K.Yes(Nat.is_le(Z(Em.Exp.put(Nt.Exp.field{k, y, j}, at, x)), Nat.add(n, Z(x)))), h)
     case Nt.Exp.byte{+y, +z}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.op{+o, +y, +z}:
-      none({Nat.is_le(Z(Em.Exp.put(e, at, x)), Nat.add(n, Z(x))) == True{} : Bool}, h)
+      absurd.Z(e, at, x, n, h)
     case Nt.Exp.if{+o, +y, +z, +a, +b}:
       (+e2, g) = h
-      %Equal.sym(Nt.Exp, e, Sl.Exp.tree(y), e2) : {Nat.is_le(Z(Em.Exp.put(_, at, x)), Nat.add(n, Z(x))) == True{} : Bool}
+      %Equal.sym(Nt.Exp, e, Sl.Exp.tree(y), e2) : K.Yes(Nat.is_le(Z(Em.Exp.put(_, at, x)), Nat.add(n, Z(x))))
       tree.put(y, n, at, x, g)
 
-def over(+a: Nat, +x: Nat) -> {Nat.is_le(x, Nat.add(a, x)) == True{} : Bool}:
-  L.le([a, x], Nil{}, L.V{1n}, L.P{L.V{0n}, L.V{1n}}, {==})
-
-def save.put(w: Reg, +r: Nat, +o: Nat, late: Bool, +p: Nat, +x: Is(), reg: Reg.ok(w, r), some: Some(late, p), pend: Pend(o, p)) -> {Nat.is_le(Z(Em.Hp.save(Reg.hp(w, p), x)), Nat.add(By.Late(late, r, o), Z(x))) == True{} : Bool}:
+def save.put(w: Reg, +r: Nat, +o: Nat, late: Bool, +p: Nat, +x: Is(), reg: Reg.ok(w, r), some: Some(late, p), pend: Pend(o, p)) -> K.Yes(Nat.is_le(Z(Em.Hp.save(Reg.hp(w, p), x)), Nat.add(By.Late(late, r, o), Z(x)))):
   match w late:
     case Reg.global{} +c:
-      over(By.Late(c, r, o), Z(x))
+      L.le.up(By.Late(c, r, o), Z(x))
     case Reg.local{_} False{}:
-      %Equal.sym(Nat, p, 0n, some) : {Nat.is_le(Z(Em.Hp.save(Reg.hp(w, _), x)), Z(x)) == True{} : Bool}
+      %Equal.sym(Nat, p, 0n, some) : K.Yes(Nat.is_le(Z(Em.Hp.save(Reg.hp(w, _), x)), Z(x)))
       K.le.refl(Z(x))
     case Reg.local{+h} True{}:
       (_, q) = pend
       (g, _) = q
-      Sz.bool(U32.is_zero(U32.from_nat(p)), b => {Nat.is_le(Z(Em.Hp.save.if(b, h, U32.from_nat(p), x)), Nat.add(5n+Nat.add(r, o), Z(x))) == True{} : Bool}, over(5n+Nat.add(r, o), Z(x)), L.le([Lk.Uleb.room(h), r, Sc.Sleb.room(10n, 0, U32.from_nat(p)), o, Z(x)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{3n}, L.V{4n}}}}}}, L.P{L.P{L.C{5n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, (reg, (g, {==}))))
+      Sz.bool(U32.is_zero(U32.from_nat(p)), b => K.Yes(Nat.is_le(Z(Em.Hp.save.if(b, h, U32.from_nat(p), x)), Nat.add(5n+Nat.add(r, o), Z(x)))), L.le.up(5n+Nat.add(r, o), Z(x)), L.le([Lk.Uleb.room(h), r, Sc.Sleb.room(10n, 0, U32.from_nat(p)), o, Z(x)], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{3n}, L.V{4n}}}}}}, L.P{L.P{L.C{5n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, (reg, (g, {==}))))
 
-def back.put(w: Reg, +r: Nat, -p: Nat, +x: Is(), reg: Reg.ok(w, r)) -> {Nat.is_le(Z(Em.Hp.load(Reg.hp(w, p), x)), Nat.add(3n+r, Z(x))) == True{} : Bool}:
+def back.put(w: Reg, +r: Nat, -p: Nat, +x: Is(), reg: Reg.ok(w, r)) -> K.Yes(Nat.is_le(Z(Em.Hp.load(Reg.hp(w, p), x)), Nat.add(3n+r, Z(x)))):
   match w:
     case Reg.global{}:
-      over(3n+r, Z(x))
+      L.le.up(3n+r, Z(x))
     case Reg.local{+h}:
       L.le([Lk.Uleb.room(h), r, Z(x)], [L.F{L.V{0n}, L.V{1n}}], L.P{L.C{3n}, L.P{L.V{0n}, L.V{2n}}}, L.P{L.P{L.C{3n}, L.V{1n}}, L.V{2n}}, (reg, {==}))
 
-def fill.put(w: Reg, +x: Is()) -> {Nat.is_le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(x)) == True{} : Bool}:
+def fill.put(w: Reg, +x: Is()) -> K.Yes(Nat.is_le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(x))):
   match w:
     case Reg.global{}:
       K.le.refl(Z(x))
@@ -344,13 +351,6 @@ def fill.put(w: Reg, +x: Is()) -> {Nat.is_le(Z(Em.Hp.fill(Reg.hp(w, 0n), x)), Z(
 
 # All pieces
 # ----------
-
-def front(+q: Nat, +b: Nat, +x: Nat, +c: Nat, +z: Nat, h: {Nat.is_le(q, Nat.add(b, x)) == True{} : Bool}, g: {Nat.is_le(x, Nat.add(c, z)) == True{} : Bool}) -> {Nat.is_le(q, Nat.add(Nat.add(b, c), z)) == True{} : Bool}:
-  L.le([q, b, x, c, z], [L.F{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}, (h, (g, {==})))
-
-def same.le(+a: Nat, -b: Nat, e: {a == b : Nat}) -> {Nat.is_le(a, b) == True{} : Bool}:
-  %e : {Nat.is_le(a, _) == True{} : Bool}
-  K.le.refl(a)
 
 # Pieces
 # ------
@@ -502,27 +502,31 @@ def Cost.all(ps: List<&2, Pc>) -> L.E:
     case Con{Pc.fill{}, rest}:
       L.P{L.C{0n}, Cost.all(rest)}
 
+def ev.all(ps: List<&2, Pc>, late: Bool, +r: Nat, +o: Nat, vs: List<&2, Nat>) -> Nat:
+  L.Ev(Cost.all(ps), Con{By.Late(late, r, o), Con{r, Con{o, vs}}})
+
+
 # what the pieces say of their numbers. env: the numbers; r: the bytes of the index of a local
 def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
   match ps:
     case Nil{}:
       Unit
     case Con{Pc.num{hi, lo, n}, rest}:
-      K.P2({Nat.is_le(Sc.Sleb.room(10n, hi, lo), n) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Sc.Sleb.room(10n, hi, lo), n)), All.ok(rest, r, o, env))
     case Con{Pc.word{v, n}, rest}:
-      K.P2({Nat.is_le(Z(Em.Wd.put(v, Nil{})), n) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Z(Em.Wd.put(v, Nil{})), n)), All.ok(rest, r, o, env))
     case Con{Pc.get{i}, rest}:
-      K.P2({Nat.is_le(Lk.Uleb.room(i), r) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Lk.Uleb.room(i), r)), All.ok(rest, r, o, env))
     case Con{Pc.tee{i}, rest}:
-      K.P2({Nat.is_le(Lk.Uleb.room(i), r) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Lk.Uleb.room(i), r)), All.ok(rest, r, o, env))
     case Con{Pc.bind{k, v}, rest}:
       K.P2({Lk.Uleb.room(U32.from_nat(k)) == L.Nth(v, env) : Nat}, All.ok(rest, r, o, env))
     case Con{Pc.load{a, n}, rest}:
-      K.P2({Nat.is_le(Lk.Uleb.room(a), n) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Lk.Uleb.room(a), n)), All.ok(rest, r, o, env))
     case Con{Pc.store{a}, rest}:
-      K.P2({Nat.is_le(Lk.Uleb.room(a), o) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Lk.Uleb.room(a), o)), All.ok(rest, r, o, env))
     case Con{Pc.jump{f, n}, rest}:
-      K.P2({Nat.is_le(Sc.Fn.size(f), n) == True{} : Bool}, All.ok(rest, r, o, env))
+      K.P2(K.Yes(Nat.is_le(Sc.Fn.size(f), n)), All.ok(rest, r, o, env))
     case Con{Pc.if{a, b}, rest}:
       K.P2(All.ok(a, r, o, env), K.P2(All.ok(b, r, o, env), All.ok(rest, r, o, env)))
     case Con{Pc.when{a}, rest}:
@@ -530,107 +534,94 @@ def All.ok(ps: List<&2, Pc>, +r: Nat, +o: Nat, +env: List<&2, Nat>) -> Data:
     case Con{Pc.exp{e, v}, rest}:
       K.P2(Cheap(e, L.Nth(v, env)), All.ok(rest, r, o, env))
     case Con{Pc.code{xs, v}, _}:
-      {Nat.is_le(Z(xs), L.Nth(v, env)) == True{} : Bool}
+      K.Yes(Nat.is_le(Z(xs), L.Nth(v, env)))
     case Con{_, rest}:
       All.ok(rest, r, o, env)
 
 # FACT: the code of the pieces has at most the bytes that they cost
 def all(ps: List<&2, Pc>, +r: Nat, +o: Nat, +late: Bool, +t: U32, +w: Reg, +p: Nat, +vs: List<&2, Nat>, +reg: Reg.ok(w, r), +some: Some(late, p), +pend: Pend(o, p), +x: Is(), ok: All.ok(ps, r, o, Con{By.Late(late, r, o), Con{r, Con{o, vs}}})) ->
-  {Nat.is_le(Z(Put.all(ps, t, w, p, x)), Nat.add(L.Ev(Cost.all(ps), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x))) == True{} : Bool}:
+  K.Yes(Nat.is_le(Z(Put.all(ps, t, w, p, x)), Nat.add(ev.all(ps, late, r, o, vs), Z(x)))):
   match ps:
     case Nil{}:
       K.le.refl(Z(x))
     case Con{Pc.op{_}, +rest}:
-      lead(1n, 1n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n, 1n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.i32{_}, +rest}:
-      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.i64{+hi, +lo}, +rest}:
-      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+Sc.Sleb.room(10n, hi, lo), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Sc.Sleb.room(10n, hi, lo)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+Sc.Sleb.room(10n, hi, lo), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), K.le.refl(1n+Sc.Sleb.room(10n, hi, lo)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.num{+hi, +lo, +n}, +rest}:
       (g, ok2) = ok
-      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Sc.Sleb.room(10n, hi, lo), 1n+n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.mask{+m}, +rest}:
-      lead(1n+Sc.Mask.size(m), 1n+Sc.Mask.size(m), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Sc.Mask.size(m)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n+Sc.Mask.size(m), 1n+Sc.Mask.size(m), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), K.le.refl(1n+Sc.Mask.size(m)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.ctor{_, _, _}, +rest}:
-      lead(11n, 11n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(11n, 11n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.kind{_}, +rest}:
-      lead(5n, 5n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(5n, 5n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.word{+v, +n}, +rest}:
       (g, ok2) = ok
-      front(Z(Em.Wd.put(v, Put.all(rest, t, w, p, x))), n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), wd.put(v, Put.all(rest, t, w, p, x), n, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      +t1 = Put.all(rest, t, w, p, x)
+      K.step.le(Z(Em.Wd.put(v, t1)), n, Z(t1), ev.all(rest, late, r, o, vs), Z(x), wd.put(v, t1, n, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.get{+i}, +rest}:
       (g, ok2) = ok
-      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.tee{+i}, +rest}:
       (g, ok2) = ok
-      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Lk.Uleb.room(i), 1n+r, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.bind{+k, +v}, +rest}:
       (g, ok2) = ok
-      lead(1n+Lk.Uleb.room(U32.from_nat(k)), 1n+L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), same.le(Lk.Uleb.room(U32.from_nat(k)), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Lk.Uleb.room(U32.from_nat(k)), 1n+L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), L.eq.le(Lk.Uleb.room(U32.from_nat(k)), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.reg{_}, +rest}:
-      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.reg_set{_}, +rest}:
-      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(2n, 2n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), {==}, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.load{+a, +n}, +rest}:
       (g, ok2) = ok
-      lead(2n+Lk.Uleb.room(a), 2n+n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(2n+Lk.Uleb.room(a), 2n+n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.store{+a}, +rest}:
       (g, ok2) = ok
-      lead(2n+Lk.Uleb.room(a), 2n+o, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(2n+Lk.Uleb.room(a), 2n+o, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.call{+u}, +rest}:
-      lead(1n+Lk.Uleb.room(u), 1n+Lk.Uleb.room(u), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), K.le.refl(1n+Lk.Uleb.room(u)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      lead(1n+Lk.Uleb.room(u), 1n+Lk.Uleb.room(u), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), K.le.refl(1n+Lk.Uleb.room(u)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.jump{+f, +n}, +rest}:
       (g, ok2) = ok
-      lead(1n+Sc.Fn.size(f), 1n+n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      lead(1n+Sc.Fn.size(f), 1n+n, Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x), g, all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.goto{+y}, +rest}:
-      L.le([Lk.Uleb.room(y), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x)], [L.F{L.V{1n}, L.P{L.V{2n}, L.V{3n}}}], L.P{L.C{1n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.V{3n}}, (all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok), {==}))
+      L.le([Lk.Uleb.room(y), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x)], [L.f.V6()], L.P{L.C{1n}, L.p.P()}, L.P{L.P{L.P{L.C{2n}, L.V{0n}}, L.V{2n}}, L.V{3n}}, (all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok), {==}))
     case Con{Pc.if{+a, +b}, +rest}:
       (g, ok2) = ok
       (i, ok3) = ok2
-      L.le([Z(Put.all(a, t, w, p, Nil{})), L.Ev(Cost.all(a), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(b, t, w, p, Nil{})), L.Ev(Cost.all(b), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x)], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.C{0n}}}, L.F{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{4n}}}}}}, L.P{L.P{L.P{L.C{4n}, L.P{L.V{1n}, L.V{3n}}}, L.V{5n}}, L.V{6n}}, (all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), (all(b, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, i), (all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok3), {==}))))
+      L.le([Z(Put.all(a, t, w, p, Nil{})), ev.all(a, late, r, o, vs), Z(Put.all(b, t, w, p, Nil{})), ev.all(b, late, r, o, vs), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x)], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.C{0n}}}, L.F{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.P{L.V{2n}, L.P{L.C{1n}, L.V{4n}}}}}}, L.P{L.P{L.P{L.C{4n}, L.P{L.V{1n}, L.V{3n}}}, L.V{5n}}, L.V{6n}}, (all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), (all(b, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, i), (all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok3), {==}))))
     case Con{Pc.when{+a}, +rest}:
       (g, ok2) = ok
-      L.le([Z(Put.all(a, t, w, p, Nil{})), L.Ev(Cost.all(a), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x)], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{2n}}}}, L.P{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{3n}}, L.V{4n}}, (all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), (all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2), {==})))
+      L.le([Z(Put.all(a, t, w, p, Nil{})), ev.all(a, late, r, o, vs), Z(Put.all(rest, t, w, p, x)), ev.all(rest, late, r, o, vs), Z(x)], [L.F{L.V{0n}, L.P{L.V{1n}, L.C{0n}}}, L.F{L.V{2n}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.C{2n}, L.P{L.V{0n}, L.P{L.C{1n}, L.V{2n}}}}, L.P{L.P{L.P{L.C{3n}, L.V{1n}}, L.V{3n}}, L.V{4n}}, (all(a, r, o, late, t, w, p, vs, reg, some, pend, Nil{}, g), (all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2), {==})))
     case Con{Pc.exp{+e, +v}, +rest}:
       (g, ok2) = ok
-      front(Z(Em.Exp.put(e, Here(t, w, p), Put.all(rest, t, w, p, x))), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), exp.put(e, L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Here(t, w, p), Put.all(rest, t, w, p, x), g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
+      +t2 = Put.all(rest, t, w, p, x)
+      K.step.le(Z(Em.Exp.put(e, Here(t, w, p), t2)), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(t2), ev.all(rest, late, r, o, vs), Z(x), exp.put(e, L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Here(t, w, p), t2, g), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok2))
     case Con{Pc.code{+xs, +v}, +rest}:
-      L.le([Z(xs), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.P{L.P{L.V{1n}, L.V{2n}}, L.V{3n}}, (ok, {==}))
+      L.le([Z(xs), L.Nth(v, Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), ev.all(rest, late, r, o, vs), Z(x)], [L.F{L.V{0n}, L.V{1n}}], L.V{0n}, L.p.P15(), (ok, {==}))
     case Con{Pc.save{}, +rest}:
-      front(Z(Em.Hp.save(Reg.hp(w, p), Put.all(rest, t, w, p, x))), By.Late(late, r, o), Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), save.put(w, r, o, late, p, Put.all(rest, t, w, p, x), reg, some, pend), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      +t3 = Put.all(rest, t, w, p, x)
+      K.step.le(Z(Em.Hp.save(Reg.hp(w, p), t3)), By.Late(late, r, o), Z(t3), ev.all(rest, late, r, o, vs), Z(x), save.put(w, r, o, late, p, t3, reg, some, pend), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.back{}, +rest}:
-      front(Z(Em.Hp.load(Reg.hp(w, p), Put.all(rest, t, w, p, x))), 3n+r, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), back.put(w, r, p, Put.all(rest, t, w, p, x), reg), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      +t4 = Put.all(rest, t, w, p, x)
+      K.step.le(Z(Em.Hp.load(Reg.hp(w, p), t4)), 3n+r, Z(t4), ev.all(rest, late, r, o, vs), Z(x), back.put(w, r, p, t4, reg), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
     case Con{Pc.fill{}, +rest}:
-      front(Z(Em.Hp.fill(Reg.hp(w, 0n), Put.all(rest, t, w, p, x))), 0n, Z(Put.all(rest, t, w, p, x)), L.Ev(Cost.all(rest), Con{By.Late(late, r, o), Con{r, Con{o, vs}}}), Z(x), fill.put(w, Put.all(rest, t, w, p, x)), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
+      +t5 = Put.all(rest, t, w, p, x)
+      K.step.le(Z(Em.Hp.fill(Reg.hp(w, 0n), t5)), 0n, Z(t5), ev.all(rest, late, r, o, vs), Z(x), fill.put(w, t5), all(rest, r, o, late, t, w, p, vs, reg, some, pend, x, ok))
 
 # The bytes of the constants that are long: each is counted here only
 
-def big.label() -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.label(), 0), 0), 7n) == True{} : Bool}:
+def big.label() -> K.Yes(Nat.is_le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.label(), 0), 0), 7n)):
   {==}
 
-def big.nat() -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.nat(), 0), 0), 7n) == True{} : Bool}:
+def big.bool() -> K.Yes(Nat.is_le(Sc.Sleb.room(10n, Em.Hi(33, 0), 0), 7n)):
   {==}
 
-def big.nat.data() -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(Em.Kind.nat(), Em.Flag.data()), 1), 7n) == True{} : Bool}:
+def big.low() -> K.Yes(Nat.is_le(Sc.Sleb.room(10n, 0, 4294967295), 5n)):
   {==}
 
-def big.bool() -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(33, 0), 0), 7n) == True{} : Bool}:
-  {==}
-
-def big.one() -> {Nat.is_le(Sc.Sleb.room(10n, Em.Hi(1, 0), 0), 6n) == True{} : Bool}:
-  {==}
-
-def big.low() -> {Nat.is_le(Sc.Sleb.room(10n, 0, 4294967295), 5n) == True{} : Bool}:
-  {==}
-
-def wd.nil() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.nil{}, Nil{})), 8n) == True{} : Bool}:
-  {==}
-
-def wd.rfl() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.rfl{}, Nil{})), 7n) == True{} : Bool}:
-  {==}
-
-def wd.zero() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.nat{0n}, Nil{})), 8n) == True{} : Bool}:
-  {==}
-
-def wd.wnil() -> {Nat.is_le(Z(Em.Wd.put(Nt.Wd.word{0n, WNil{}}, Nil{})), 8n) == True{} : Bool}:
+def wd.nil() -> K.Yes(Nat.is_le(Z(Em.Wd.put(Nt.Wd.nil{}, Nil{})), 8n)):
   {==}

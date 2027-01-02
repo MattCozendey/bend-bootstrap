@@ -9,6 +9,7 @@ import ./ops.bend as O
 import ./codes.bend as C
 import ./outs.bend as Ou
 import ./nodes.bend as N
+import ../../../Shared/proofs/kit.bend as K1
 
 # The fields of a constructor
 # ---------------------------
@@ -19,7 +20,7 @@ def Run(n: Nat, -X: List<&2, K.Sort>, +i: Nat) -> Data:
     case 0n:
       Unit
     case 1n+p:
-      K.P2({K.Sorts.at(X, i) == Some{K.Sort.term{}} : Maybe<&2, K.Sort>}, Run(p, X, 1n+i))
+      K1.P2({K.Sorts.at(X, i) == Some{K.Sort.term{}} : Maybe<&2, K.Sort>}, Run(p, X, 1n+i))
 
 def run.con(n: Nat, -X: List<&2, K.Sort>, -a: K.Sort, +i: Nat, h: Run(n, X, i)) -> Run(n, Con{a, X}, 1n+i):
   match n:
@@ -41,7 +42,8 @@ def len.terms(n: Nat) -> {O.len(K.Sorts.terms(n)) == n : Nat}:
     case 0n:
       {==}
     case 1n++p:
-      Equal.cong(Nat, Nat, m => 1n+m, O.len(K.Sorts.terms(p)), p, len.terms(p))
+      %len.terms(p) : {1n+O.len(K.Sorts.terms(p)) == 1n+_ : Nat}
+      {==}
 
 def from.terms(n: Nat, +i: Nat, +xs: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, h: Run(n, X, i), g: K.Terms(xs, kd, X)) -> K.Terms(Nv.Atoms.from(n, i, xs), kd, X):
   match n:
@@ -74,4 +76,5 @@ def mat.k(+me: Maybe<&2, List<&2, Word(8n)>>, +ps: List<&2, Nv.Pend>, +o: Nv.Mod
     case Nv.Out{+sh, +ch, _, _, _} Nv.Out{+sm, +cm, _, _, _}:
       (kh, _, _) = wh
       (km, _, _) = wm
-      Ou.fun.k(ps, me, False{}, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, Nv.Pend.some(ps), sh, ch, sm, cm), kd, {\{Nv.Mode.one: kh2 => km2 => (+hs2 = Nv.Mat.hit(Nv.Mode.one{}, Nv.Pend.some(ps)); +ms = Nv.Mat.miss(Nv.Mode.one{}, Nv.Pend.some(ps)); ({==}, {==}, Unit{}, {==}, {==}, C.trim.kd(hs2, me, sh, sm, Nv.Atom.e(), 7n, Cd.Atom.loc{6n}, ch, kd, N.X7(), K.Sort.term{}, {==}, {==}, C.pv.of(hs2, me, kd, N.X7(), Cd.Atom.loc{6n}, {==}, {==}), kh2), C.trim.kd(ms, me, sm, sh, Nv.Atom.e(), 7n, Nv.Atom.p(), cm, kd, N.X7(), K.Sort.term{}, {==}, {==}, C.pv.of(ms, me, kd, N.X7(), Nv.Atom.p(), {==}, {==}), km2))); \{Nv.Mode.two: kh2 => km2 => (+hs3 = Nv.Mat.hit(Nv.Mode.two{}, Nv.Pend.some(ps)); +ms2 = Nv.Mat.miss(Nv.Mode.two{}, Nv.Pend.some(ps)); ({==}, {==}, {==}, {==}, {==}, {==}, {==}, C.trim.kd(hs3, me, sh, sm, Nv.Atom.e(), 9n, Cd.Atom.loc{8n}, ch, kd, N.X9(), K.Sort.term{}, {==}, {==}, C.pv.of(hs3, me, kd, N.X9(), Cd.Atom.loc{8n}, {==}, {==}), kh2), {==}, {==}, {==}, {==}, C.trim.kd(ms2, me, sm, sh, Nv.Atom.e(), 11n, Cd.Atom.loc{10n}, cm, kd, N.X11(), K.Sort.term{}, {==}, {==}, C.pv.of(ms2, me, kd, N.X11(), Cd.Atom.loc{10n}, {==}, {==}), km2))); \{Nv.Mode.case: +n => kh2 => km2 => (+hs4 = Nv.Mat.hit(Nv.Mode.case{n}, Nv.Pend.some(ps)); +ms3 = Nv.Mat.miss(Nv.Mode.case{n}, Nv.Pend.some(ps)); +xs = Nv.Atoms.from(n, 5n, Nil{}); ({==}, {==}, case.code(me, Nv.Ops.rebuild(xs, Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, hs4, ch, kd, Xn(n), O.tr.rebuild(xs, kd, Xn(n), Xn(n), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, {==}, Equal.cong(Nat, Nat, m2 => 5n+m2, O.len(K.Sorts.terms(n)), n, len.terms(n)), {==}, from.terms(n, 5n, Nil{}, kd, Xn(n), (+X = K.Sorts.terms(n); +T = {K.Sort.term{} : K.Sort}; +L = {K.Sort.list{} : K.Sort}; run.con(n, Con{L, Con{L, Con{T, Con{L, X}}}}, L, 4n, run.con(n, Con{L, Con{T, Con{L, X}}}, L, 3n, run.con(n, Con{T, Con{L, X}}, L, 2n, run.con(n, Con{L, X}, T, 1n, run.con(n, X, L, 0n, run.terms(n))))))), Unit{})), {==}, {==}, kh2), C.trim.kd(ms3, me, sm, sh, Nv.Atom.e(), 5n, Nv.Atom.p(), cm, kd, N.X5(), K.Sort.term{}, {==}, {==}, C.pv.of(ms3, me, kd, N.X5(), Nv.Atom.p(), {==}, {==}), km2))); \{Nv.Mode.unit: kh2 => km2 => (+hs = Nv.Mat.hit(Nv.Mode.unit{}, Nv.Pend.some(ps)); C.enter.kd(hs, me, Nv.Atom.e(), Nv.Atom.p(), ch, kd, C.E3(), K.Sort.term{}, {==}, C.pv.of(hs, me, kd, C.E3(), Nv.Atom.p(), {==}, {==}), kh2)); \{Nv.Mode.none: kh2 => km2 => Unit{}; \{}}}}}} : @o2: Nv.Mode -> @kh2: K.Kd(ch, kd, C.Env(Nv.Mat.hit(o2, Nv.Pend.some(ps)), me), K.Sort.term{}) -> @km2: K.Kd(cm, kd, C.Env(Nv.Mat.miss(o2, Nv.Pend.some(ps)), me), K.Sort.term{}) -> K.Kd(Nv.Mat.code(me, o2, k, Nv.Pend.some(ps), sh, ch, sm, cm), kd, C.E3(), K.Sort.term{})}(o, kh, km))
+      +t1 = Nv.Pend.some(ps)
+      Ou.fun.k(ps, me, False{}, Nv.Mat.needs(o, sh, sm), Nv.Mat.code(me, o, k, t1, sh, ch, sm, cm), kd, {\{Nv.Mode.one: kh2 => km2 => (+hs2 = Nv.Mat.hit(Nv.Mode.one{}, t1); +ms = Nv.Mat.miss(Nv.Mode.one{}, t1); ({==}, {==}, Unit{}, {==}, {==}, C.trim.kd(hs2, me, sh, sm, Nv.Atom.e(), 7n, Cd.Atom.loc{6n}, ch, kd, N.X7(), K.Sort.term{}, {==}, {==}, C.pv.of(hs2, me, kd, N.X7(), Cd.Atom.loc{6n}, {==}, {==}), kh2), C.trim.kd(ms, me, sm, sh, Nv.Atom.e(), 7n, Nv.Atom.p(), cm, kd, N.X7(), K.Sort.term{}, {==}, {==}, C.pv.of(ms, me, kd, N.X7(), Nv.Atom.p(), {==}, {==}), km2))); \{Nv.Mode.two: kh2 => km2 => (+hs3 = Nv.Mat.hit(Nv.Mode.two{}, t1); +ms2 = Nv.Mat.miss(Nv.Mode.two{}, t1); ({==}, {==}, {==}, {==}, {==}, {==}, {==}, C.trim.kd(hs3, me, sh, sm, Nv.Atom.e(), 9n, Cd.Atom.loc{8n}, ch, kd, N.X9(), K.Sort.term{}, {==}, {==}, C.pv.of(hs3, me, kd, N.X9(), Cd.Atom.loc{8n}, {==}, {==}), kh2), {==}, {==}, {==}, {==}, C.trim.kd(ms2, me, sm, sh, Nv.Atom.e(), 11n, Cd.Atom.loc{10n}, cm, kd, N.X11(), K.Sort.term{}, {==}, {==}, C.pv.of(ms2, me, kd, N.X11(), Cd.Atom.loc{10n}, {==}, {==}), km2))); \{Nv.Mode.case: +n => kh2 => km2 => (+hs4 = Nv.Mat.hit(Nv.Mode.case{n}, t1); +ms3 = Nv.Mat.miss(Nv.Mode.case{n}, t1); +xs = Nv.Atoms.from(n, 5n, Nil{}); ({==}, {==}, case.code(me, Nv.Ops.rebuild(xs, Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}), sh, sm, hs4, ch, kd, Xn(n), O.tr.rebuild(xs, kd, Xn(n), Xn(n), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{}, {==}, (%len.terms(n) : {5n+O.len(K.Sorts.terms(n)) == 5n+_ : Nat}; {==}), {==}, from.terms(n, 5n, Nil{}, kd, Xn(n), (+X = K.Sorts.terms(n); +T = {K.Sort.term{} : K.Sort}; +L = {K.Sort.list{} : K.Sort}; run.con(n, Con{L, Con{L, Con{T, Con{L, X}}}}, L, 4n, run.con(n, Con{L, Con{T, Con{L, X}}}, L, 3n, run.con(n, Con{T, Con{L, X}}, L, 2n, run.con(n, Con{L, X}, T, 1n, run.con(n, X, L, 0n, run.terms(n))))))), Unit{})), {==}, {==}, kh2), C.trim.kd(ms3, me, sm, sh, Nv.Atom.e(), 5n, Nv.Atom.p(), cm, kd, N.X5(), K.Sort.term{}, {==}, {==}, C.pv.of(ms3, me, kd, N.X5(), Nv.Atom.p(), {==}, {==}), km2))); \{Nv.Mode.unit: kh2 => km2 => (+hs = Nv.Mat.hit(Nv.Mode.unit{}, t1); C.enter.kd(hs, me, Nv.Atom.e(), Nv.Atom.p(), ch, kd, C.E3(), K.Sort.term{}, {==}, C.pv.of(hs, me, kd, C.E3(), Nv.Atom.p(), {==}, {==}), kh2)); \{Nv.Mode.none: kh2 => km2 => Unit{}; \{}}}}}} : @o2: Nv.Mode -> @kh2: K.Kd(ch, kd, C.Env(Nv.Mat.hit(o2, t1), me), K.Sort.term{}) -> @km2: K.Kd(cm, kd, C.Env(Nv.Mat.miss(o2, t1), me), K.Sort.term{}) -> K.Kd(Nv.Mat.code(me, o2, k, t1, sh, ch, sm, cm), kd, C.E3(), K.Sort.term{})}(o, kh, km))

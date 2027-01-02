@@ -55,20 +55,12 @@ import ./store_fill.bend as Fi
 import ./read_tokmore.bend as Tm
 import ./read_tokdef.bend as Td
 import ./top_bytes.bend as By
+import ./read_new.bend as Sread_n
 
 # Tokens that take nothing from the stack
 # =======================================
 
 # the letter 0 ends each name
-
-def at_root(l: Se.Lts, -rows: Ar.Tree<R.Letter>, ok: Se.LtsOk(l, rows), h: {Nat.is_eq(Se.Len(l), 0n) == False{} : Bool}) -> Rn.At<l, 0, Nil{}>:
-  match l ok:
-    case Nil{} _:
-      K.ff(Rn.At<l, 0, l>, Equal.sym(Bool, True{}, False{}, h))
-    case Con{+e, +t} Se.LtOk.zero{ee, _, _, _}:
-      Rn.At{0, 0, 0, Se.In.here{t, (%ee : {l == Con{_, t} : Se.Lts}; {==})}}
-    case Con{+e, +t} Se.LtOk.next{_, _, _, _, _, _, _, ti, _, _, _, _, _, _, _, _, r}:
-      {\{Rn.At: b => p => n => in => Rn.At{b, p, n, Se.In.there{e, t, in, {==}}}; \{}} : @a2: Rn.At<t, 0, Nil{}> -> Rn.At<Con{e, t}, 0, Nil{}>}(at_root(t, rows, r, ti))
 
 # the defs begin
 def defs_not(+N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n: Da.NM, +l: Se.Lts, +order: Ar.Tree<U32>, +count: U32, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, en: Rt.Env<N, ds, w, m, n, l, count, d, dn, kp>, +z: U32, -X: Maybe<List<&2, Bk.Item>>, -st: List<&2, U32>, x: U32, r: List<&2, U32>, e: {st == Con{x, r} : List<&2, U32>}) ->
@@ -93,7 +85,7 @@ def step(t: Nat, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n:
     case 4n:
       Tm.t_succ(N, ds, w, m, n, l, order, count, d, dn, kp, en, Sd.Byte.to_u32(bt), its, st, sk)
     case 5n:
-      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.name{Nil{}}, its, 0, st, Ss.Top{0, st, {==}, {\{Rn.Tb: rows => _ => _ => _ => +v => el => _ => _ => _ => _ => _ => _ => ok => _ => _ => _ => _ => _ => _ => l1 => _ => _ => (%el : Rn.At<_, 0, Nil{}>; at_root(v, rows, ok, l1)); \{}} : @t2: Rn.Tb<n, l, N, dn> -> Rn.At<l, 0, Nil{}>}(Tn.tb_of(N, ds, w, m, n, l, count, d, dn, kp, en)), sk})
+      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.name{Nil{}}, its, 0, st, Ss.Top{0, st, {==}, {\{Rn.Tb: rows => _ => _ => _ => v => el => _ => _ => _ => _ => _ => _ => ok => _ => _ => _ => _ => _ => _ => l1 => _ => _ => (%el : Rn.At<_, 0, Nil{}>; Sread_n.nil_at(v, rows, ok, l1)); \{}} : @t2: Rn.Tb<n, l, N, dn> -> Rn.At<l, 0, Nil{}>}(Tn.tb_of(N, ds, w, m, n, l, count, d, dn, kp, en)), sk})
     case 6n:
       Tm.t_byte(N, ds, w, m, n, l, order, count, d, dn, kp, en, bt, its, st, sk)
     case 7n:
@@ -160,7 +152,7 @@ def step(t: Nat, +N: Mg.Names, +ds: List<&2, Bk.Def>, -w: Mg.Rows, +m: St.M, +n:
     case 28n:
       Tm.t_mat(N, ds, w, m, n, l, order, count, d, dn, kp, en, its, st, sk)
     case 29n:
-      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Efq{}}, its, S.EFQ(), st, Ss.Top{S.EFQ(), st, {==}, Ss.Tm{Sl.is_efq(Rr.Cx(N, ds, d), w), {==}}, sk})
+      Rt.tk_push(N, ds, w, m, n, l, order, count, d, dn, kp, en, Bk.Item.term{Bk.Term.Efq{}}, its, S.EFQ(), st, Ss.Top{S.EFQ(), st, {==}, Ss.Tm{Mg.Is.leaf{{==}, {==}, {==}, {==}}, {==}}, sk})
     case 30n:
       Rt.t_eql(N, ds, w, m, n, l, order, count, d, dn, kp, en, its, st, sk)
     case 31n:
@@ -189,7 +181,7 @@ def one(-X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, +d: Nat, +dn: Nat, +kp: Mayb
 # Many tokens
 # ===========
 
-def bytes(bs: List<&2, Word(8n)>, -X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, t: Rt.Tk<X, r, d, dn, kp>, ev: {By.is_even(bs) == True{} : Bool}) -> Rt.Tk<By.Items(bs, X), R.Reader.bytes(bs, r), d, dn, kp>:
+def bytes(bs: List<&2, Word(8n)>, -X: Maybe<List<&2, Bk.Item>>, -r: R.Reader, +d: Nat, +dn: Nat, +kp: Maybe<&2, Kn.Known>, t: Rt.Tk<X, r, d, dn, kp>, ev: K.Yes(By.is_even(bs))) -> Rt.Tk<By.Items(bs, X), R.Reader.bytes(bs, r), d, dn, kp>:
   match bs:
     case Nil{}:
       t

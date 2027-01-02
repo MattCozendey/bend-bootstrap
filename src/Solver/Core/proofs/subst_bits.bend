@@ -1,56 +1,39 @@
 import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/num.bend as N
-import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/sums.bend as U
 import ../store.bend as S
 import ./meaning.bend as Mg
-import ./store_parts.bend as Pr
-import ./subst_terms.bend as Tm
-import ../../../Shared/proofs/double.bend as Dou
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/logic.bend as Lo
+import ../../../Shared/proofs/u32.bend as U3
+import ./terms.bend as Te
 
 # The bits of a number and of a row
 # =================================
 
 def keep_quan(m: U32) -> {S.Mask.keep(S.Quan.of(m)) == S.Quan.of(m) : U32}:
-  Pr.and_and(m, 3, 67108867)
-
-def quan_quan(m: U32) -> {S.Quan.of(S.Quan.of(m)) == S.Quan.of(m) : U32}:
-  Pr.quan_quan(m)
-
+  Lo.u32.and.assoc(m, 3, 67108867)
 def keep_keep(m: U32) -> {S.Mask.keep(S.Mask.keep(m)) == S.Mask.keep(m) : U32}:
-  Pr.and_and(m, 67108867, 67108867)
+  Lo.u32.and.assoc(m, 67108867, 67108867)
 
 def quan_keep(m: U32) -> {S.Quan.of(S.Mask.keep(m)) == S.Quan.of(m) : U32}:
-  Pr.and_and(m, 67108867, 3)
+  Lo.u32.and.assoc(m, 67108867, 3)
 
 def named_keep(+m: U32) -> {S.Mask.named(S.Mask.keep(m)) == S.Mask.named(m) : Bool}:
-  Equal.cong(U32, Bool, x => Bool.not(U32.is_zero(x)), U32.and(S.Mask.keep(m), 67108864), U32.and(m, 67108864), Pr.and_and(m, 67108867, 67108864))
+  %Lo.u32.and.assoc(m, 67108867, 67108864) : {Bool.not(U32.is_zero(U32.and(S.Mask.keep(m), 67108864))) == Bool.not(U32.is_zero(_)) : Bool}
+  {==}
 
 # Numbers
 # -------
-
-def u_of(x: U32) -> {U.U(U32.to_nat(x)) == x : U32}:
-  match x:
-    case U32{+w}:
-      Equal.trans(U32, U.U(Word.to_nat(32n, w)), U32{N.from(32n, Word.to_nat(32n, w))}, x, N.u32.from(Word.to_nat(32n, w)),
-        Equal.cong(Word(32n), U32, v => U32{v}, N.from(32n, Word.to_nat(32n, w)), w, Q.inc.to(32n, w)))
-
-def nat_u(+n: Nat, h: {N.fits(32n, n) == True{} : Bool}) -> {U32.to_nat(U.U(n)) == n : Nat}:
-  %Equal.sym(U32, U.U(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.to_nat(_) == n : Nat}
-  Dou.u32.number(n, h)
-
-# a kind as a number
-def kind_u(+t: U32) -> {S.Ref.kind(t) == U.U(Mg.Knd(t)) : U32}:
-  Equal.sym(U32, U.U(Mg.Knd(t)), S.Ref.kind(t), u_of(S.Ref.kind(t)))
-
 def is_kind(+t: U32, -k: Nat, -j: U32, e: {Mg.Knd(t) == k : Nat}) -> {S.Ref.is(t, j) == U32.is_eq(U.U(k), j) : Bool}:
   %e : {S.Ref.is(t, j) == U32.is_eq(U.U(_), j) : Bool}
-  Equal.cong(U32, Bool, x => U32.is_eq(x, j), S.Ref.kind(t), U.U(Mg.Knd(t)), kind_u(t))
+  %Equal.sym(U32, U32.from_nat(U32.to_nat(Te.and.of2(t))), Te.and.of2(t), U3.back(Te.and.of2(t))) : {U32.is_eq(S.Ref.kind(t), j) == U32.is_eq(_, j) : Bool}
+  {==}
 
-def zero_u(+n: Nat, h: {N.fits(32n, 1n+n) == True{} : Bool}) -> {U32.is_zero(U.U(1n+n)) == False{} : Bool}:
-  Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), U32.cmp(U.U(1n+n), U.U(0n)), GT{}, U.cmp(1n+n, 0n, h, {==}))
+def zero_u(+n: Nat, h: K.Yes(N.fits(32n, 1n+n))) -> K.No(U32.is_zero(U.U(1n+n))):
+  %U.cmp(1n+n, 0n, h, {==}) : {Cmp.is_eq(U32.cmp(U.U(1n+n), U.U(0n))) == Cmp.is_eq(_) : Bool}
+  {==}
 
 # The highest bit
 # ---------------
@@ -88,9 +71,10 @@ def top_lt(n: Nat, a: Word(1n+n)) -> {Cmp.is_lt(Word.cmp(1n+n, a, Top(n))) == Cm
       match a:
         case WCon{+b, +t}:
           +z = Word.cmp(1n+p, Word.and(1n+p, t, Top(p)), Word.zero(1n+p))
+          -t1 = Cmp.is_eq(Word.cmp.fin(Bool.and(b, False{}), False{}, z))
           +l = Word.cmp(1n+p, t, Top(p))
-          %Equal.sym(Bool, Cmp.is_lt(Word.cmp.fin(b, False{}, l)), Cmp.is_lt(l), {\{LT: _ => {==}; \{GT: _ => {==}; \{EQ: \{True: {==}; \{False: {==}; \{}}}; \{}}}} : @c2: Cmp -> @b2: Bool -> {Cmp.is_lt(Word.cmp.fin(b2, False{}, c2)) == Cmp.is_lt(c2) : Bool}}(l, b)) : {_ == Cmp.is_eq(Word.cmp.fin(Bool.and(b, False{}), False{}, z)) : Bool}
-          %Equal.sym(Bool, Cmp.is_eq(Word.cmp.fin(Bool.and(b, False{}), False{}, z)), Cmp.is_eq(z), top_zero.fin(z, b)) : {Cmp.is_lt(l) == _ : Bool}
+          %Equal.sym(Bool, Cmp.is_lt(Word.cmp.fin(b, False{}, l)), Cmp.is_lt(l), {\{LT: _ => {==}; \{GT: _ => {==}; \{EQ: \{True: {==}; \{False: {==}; \{}}}; \{}}}} : @c2: Cmp -> @b2: Bool -> {Cmp.is_lt(Word.cmp.fin(b2, False{}, c2)) == Cmp.is_lt(c2) : Bool}}(l, b)) : {_ == t1 : Bool}
+          %Equal.sym(Bool, t1, Cmp.is_eq(z), top_zero.fin(z, b)) : {Cmp.is_lt(l) == _ : Bool}
           top_lt(p, t)
 
 # below 2^31 or with bit 31
@@ -131,7 +115,8 @@ def free_low(n: Nat, a: Word(Nat.add(n, 8n)), h: {High(n, a) == WCon{False{}, WC
         case WCon{+b, +t}:
           +r = Word.or(Nat.add(p, 8n), Word.or(Nat.add(p, 8n), Pad(p, False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}}), Word.and(Nat.add(p, 8n), t, Pad(p, True{}, Word.zero(8n)))), Pad(p, False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}}))
           %Equal.sym(Bool, Bool.or(Bool.or(False{}, Bool.and(b, True{})), False{}), b, By.bool(b, b2 => {Bool.or(Bool.or(False{}, Bool.and(b2, True{})), False{}) == b2 : Bool}, {==}, {==})) : {WCon{_, r} == a : Word(1n+Nat.add(p, 8n))}
-          Equal.cong(Word(Nat.add(p, 8n)), Word(1n+Nat.add(p, 8n)), v => WCon{b, v}, r, t, free_low(p, t, h))
+          %free_low(p, t, h) : {WCon{b, r} == WCon{b, _} : Word(1n+Nat.add(p, 8n))}
+          {==}
 
 # the bit i
 def Bit(n: Nat, w: Word(n), i: Nat) -> Bool:
@@ -153,7 +138,8 @@ def UBit(x: U32, i: Nat) -> Bool:
       Bit(32n, w, i)
 
 def bit_is(-x: U32, -y: U32, i: Nat, e: {x == y : U32}) -> {UBit(x, i) == UBit(y, i) : Bool}:
-  Equal.cong(U32, Bool, u => UBit(u, i), x, y, e)
+  %e : {UBit(x, i) == UBit(_, i) : Bool}
+  {==}
 
 def and_true(b: Bool, c: Bool, h: {Bool.and(b, True{}) == c : Bool}) -> {b == c : Bool}:
   match b:
@@ -179,7 +165,7 @@ def ULast(x: U32) -> Bool:
     case U32{w}:
       Last(31n, w)
 
-def last_is(n: Nat, a: Word(1n+n), h: {Cmp.is_eq(Word.cmp(1n+n, Word.and(1n+n, a, Top(n)), Word.zero(1n+n))) == False{} : Bool}) -> {Last(n, a) == True{} : Bool}:
+def last_is(n: Nat, a: Word(1n+n), h: K.No(Cmp.is_eq(Word.cmp(1n+n, Word.and(1n+n, a, Top(n)), Word.zero(1n+n))))) -> K.Yes(Last(n, a)):
   match n:
     case 0n:
       match a:
@@ -193,10 +179,10 @@ def last_is(n: Nat, a: Word(1n+n), h: {Cmp.is_eq(Word.cmp(1n+n, Word.and(1n+n, a
       match a:
         case WCon{+b, +t}:
           +z = Word.cmp(1n+p, Word.and(1n+p, t, Top(p)), Word.zero(1n+p))
-          last_is(p, t, (%top_zero.fin(z, b) : {_ == False{} : Bool}; h))
+          last_is(p, t, (%top_zero.fin(z, b) : K.No(_); h))
 
-def free_bits(t: U32, +hk: {S.Ref.kind(t) == 16 : U32}, +hc: {U32.and(t, 1610612736) == 0 : U32}, +hn: {Mg.Ref.is_new(t) == True{} : Bool}) -> {S.Ref.free(S.Ref.at(t)) == t : U32}:
+def free_bits(t: U32, +hk: {S.Ref.kind(t) == 16 : U32}, +hc: {U32.and(t, 1610612736) == 0 : U32}, +hn: K.Yes(Mg.Ref.is_new(t))) -> {S.Ref.free(S.Ref.at(t)) == t : U32}:
   match t:
     case U32{WCon{+l0, WCon{+l1, WCon{+l2, WCon{+l3, WCon{+l4, WCon{+l5, WCon{+l6, WCon{+l7, WCon{+l8, WCon{+l9, WCon{+l10, WCon{+l11, WCon{+l12, WCon{+l13, WCon{+l14, WCon{+l15, WCon{+l16, WCon{+l17, WCon{+l18, WCon{+l19, WCon{+l20, WCon{+l21, WCon{+l22, WCon{+l23, WCon{+b0, WCon{+b1, WCon{+b2, WCon{+b3, WCon{+b4, WCon{+b5, WCon{+b6, WCon{+b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}:
-      Equal.cong(Word(32n), U32, w => U32{w}, Word.or(32n, Word.or(32n, Pad(24n, False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}}), Word.and(32n, WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, Pad(24n, True{}, Word.zero(8n)))), Pad(24n, False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}})), WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}},
-        free_low(24n, WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, (%Equal.sym(Bool, b0, False{}, and_true(b0, False{}, bit_is(S.Ref.kind(t), 16, 0n, hk))) : {WCon{_, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b1, False{}, and_true(b1, False{}, bit_is(S.Ref.kind(t), 16, 1n, hk))) : {WCon{False{}, WCon{_, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b2, False{}, and_true(b2, False{}, bit_is(S.Ref.kind(t), 16, 2n, hk))) : {WCon{False{}, WCon{False{}, WCon{_, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b3, False{}, and_true(b3, False{}, bit_is(S.Ref.kind(t), 16, 3n, hk))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b4, True{}, and_true(b4, True{}, bit_is(S.Ref.kind(t), 16, 4n, hk))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b5, False{}, and_true(b5, False{}, bit_is(U32.and(t, 1610612736), 0, 29n, hc))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{_, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b6, False{}, and_true(b6, False{}, bit_is(U32.and(t, 1610612736), 0, 30n, hc))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{_, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b7, True{}, last_is(31n, WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, K.not.t(U32.is_zero(U32.and(t, 2147483648)), hn))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{_, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; {==})))
+      %free_low(24n, WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, (%Equal.sym(Bool, b0, False{}, and_true(b0, False{}, bit_is(S.Ref.kind(t), 16, 0n, hk))) : {WCon{_, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b1, False{}, and_true(b1, False{}, bit_is(S.Ref.kind(t), 16, 1n, hk))) : {WCon{False{}, WCon{_, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b2, False{}, and_true(b2, False{}, bit_is(S.Ref.kind(t), 16, 2n, hk))) : {WCon{False{}, WCon{False{}, WCon{_, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b3, False{}, and_true(b3, False{}, bit_is(S.Ref.kind(t), 16, 3n, hk))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b4, True{}, and_true(b4, True{}, bit_is(S.Ref.kind(t), 16, 4n, hk))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{_, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b5, False{}, and_true(b5, False{}, bit_is(U32.and(t, 1610612736), 0, 29n, hc))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{_, WCon{b6, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b6, False{}, and_true(b6, False{}, bit_is(U32.and(t, 1610612736), 0, 30n, hc))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{_, WCon{b7, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; %Equal.sym(Bool, b7, True{}, last_is(31n, WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, K.not.t(U32.is_zero(U32.and(t, 2147483648)), hn))) : {WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{_, WNil{}}}}}}}}} == WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}} : Word(8n)}; {==})) : {U32{Word.or(32n, Word.or(32n, Pad(24n, False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WCon{False{}, WCon{False{}, WCon{False{}, WNil{}}}}}}}}}), Word.and(32n, WCon{l0, WCon{l1, WCon{l2, WCon{l3, WCon{l4, WCon{l5, WCon{l6, WCon{l7, WCon{l8, WCon{l9, WCon{l10, WCon{l11, WCon{l12, WCon{l13, WCon{l14, WCon{l15, WCon{l16, WCon{l17, WCon{l18, WCon{l19, WCon{l20, WCon{l21, WCon{l22, WCon{l23, WCon{b0, WCon{b1, WCon{b2, WCon{b3, WCon{b4, WCon{b5, WCon{b6, WCon{b7, WNil{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}, Pad(24n, True{}, Word.zero(8n)))), Pad(24n, False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{False{}, WCon{True{}, WNil{}}}}}}}}}))} == U32{_} : U32}
+      {==}

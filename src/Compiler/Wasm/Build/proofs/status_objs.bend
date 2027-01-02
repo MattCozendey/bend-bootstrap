@@ -14,6 +14,7 @@ import ../../Link/proofs/out.bend as Ou
 import ../../Link/proofs/object.bend as Oj
 import ../../../Build/proofs/kit.bend as K
 import ./status_code.bend as Sc
+import ../../../../Shared/proofs/arith.bend as A
 
 # Functions
 # ---------
@@ -67,12 +68,12 @@ def add.count(b: Em.Body, o: Ob.Obj) -> {List.length(&2, Ob.Body, Oj.Obj.bs(Ob.O
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       {\{Ob.Out: _ => _ => _ => _ => _ => {==}; \{}} : @o2: Ob.Out -> {List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.with(o2, t, n, z, bs))) == 1n+List.length(&2, Ob.Body, bs) : Nat}}(Sc.Fun.out(b, tb))
 
-def add.labs(b: Em.Body, o: Ob.Obj) -> {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(b, o))), Nat.add(Sc.Fun.labs(b), Sc.Tabs.labs(Oj.Obj.tabs(o)))) == True{} : Bool}:
+def add.labs(b: Em.Body, o: Ob.Obj) -> Kt.Yes(Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(b, o))), Nat.add(Sc.Fun.labs(b), Sc.Tabs.labs(Oj.Obj.tabs(o))))):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+n, +z, +bs, +tb}:
       %Equal.sym(Ob.Tables, Oj.Obj.tabs(Ob.Obj.with(Sc.Fun.out(b, tb), t, n, z, bs)), Ou.tabs(Sc.Fun.out(b, tb)), Oj.with.tabs(Sc.Fun.out(b, tb), t, n, z, bs)) :
-        {Nat.is_le(Sc.Tabs.labs(_), Nat.add(Sc.Code.labs(xs), Sc.Tabs.labs(tb))) == True{} : Bool}
-      Sc.fun.labs(b, tb)
+        Kt.Yes(Nat.is_le(Sc.Tabs.labs(_), Nat.add(Sc.Code.labs(xs), Sc.Tabs.labs(tb))))
+      Kt.p2.snd({Ou.size(Sc.Fun.out(b, tb)) == Nat.add(Sc.Fun.size(b), 0n) : Nat}, Kt.Yes(Nat.is_le(Sc.Labs(Sc.Fun.out(b, tb)), Nat.add(Sc.Fun.labs(b), Sc.Tabs.labs(tb)))), Sc.fun.more(b, tb))
 
 # All functions
 # -------------
@@ -83,9 +84,12 @@ def adds.room(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {Bodies.room(Oj.Obj.bs(Oj.ad
     case Nil{}:
       {==}
     case Con{+f, +rest}:
-      Equal.trans(Nat, Bodies.room(Oj.Obj.bs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(Funs.room(rest), Bodies.room(Oj.Obj.bs(Ob.Obj.add(f, o)))), Nat.add(Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest)), Bodies.room(Oj.Obj.bs(o))), adds.room(rest, Ob.Obj.add(f, o)),
-        (%Equal.sym(Nat, Bodies.room(Oj.Obj.bs(Ob.Obj.add(f, o))), Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Bodies.room(Oj.Obj.bs(o))), add.room(f, o)) :
-          {Nat.add(Funs.room(rest), _) == Nat.add(Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest)), Bodies.room(Oj.Obj.bs(o))) : Nat}; Sc.swap(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest), Bodies.room(Oj.Obj.bs(o)))))
+      +t3 = Ob.Obj.add(f, o)
+      -t2 = Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Bodies.room(Oj.Obj.bs(o)))
+      -t1 = Nat.add(Nat.add(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest)), Bodies.room(Oj.Obj.bs(o)))
+      Equal.trans(Nat, Bodies.room(Oj.Obj.bs(Oj.adds(rest, t3))), Nat.add(Funs.room(rest), Bodies.room(Oj.Obj.bs(t3))), t1, adds.room(rest, t3),
+        (%Equal.sym(Nat, Bodies.room(Oj.Obj.bs(t3)), t2, add.room(f, o)) :
+          {Nat.add(Funs.room(rest), _) == t1 : Nat}; Equal.sym(Nat, t1, Nat.add(Funs.room(rest), t2), A.add.turn(Lk.Sized.room(Sc.Fun.size(f)), Funs.room(rest), Bodies.room(Oj.Obj.bs(o))))))
 
 # FACT: and how many functions there are
 def adds.count(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {List.length(&2, Ob.Body, Oj.Obj.bs(Oj.adds(fs, o))) == Nat.add(List.length(&2, Em.Body, fs), List.length(&2, Ob.Body, Oj.Obj.bs(o))) : Nat}:
@@ -93,27 +97,29 @@ def adds.count(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {List.length(&2, Ob.Body, O
     case Nil{}:
       {==}
     case Con{+f, +rest}:
+      -t1 = List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.add(f, o)))
       +n = List.length(&2, Em.Body, rest)
       +m = List.length(&2, Ob.Body, Oj.Obj.bs(o))
-      Equal.trans(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(n, List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.add(f, o)))), 1n+Nat.add(n, m), adds.count(rest, Ob.Obj.add(f, o)),
-        (%Equal.sym(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Ob.Obj.add(f, o))), 1n+m, add.count(f, o)) : {Nat.add(n, _) == 1n+Nat.add(n, m) : Nat}; Kt.add.succ(n, m)))
+      Equal.trans(Nat, List.length(&2, Ob.Body, Oj.Obj.bs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(n, t1), 1n+Nat.add(n, m), adds.count(rest, Ob.Obj.add(f, o)),
+        (%Equal.sym(Nat, t1, 1n+m, add.count(f, o)) : {Nat.add(n, _) == 1n+Nat.add(n, m) : Nat}; Kt.add.succ(n, m)))
 
-def add.low(b: Em.Body, o: Ob.Obj, +n: U32, +rest: List<&2, Em.Body>, +h: {Funs.low(Con{b, rest}, n) == True{} : Bool}, g: {Bodies.low(Oj.Obj.bs(o), n) == True{} : Bool}) -> {Bodies.low(Oj.Obj.bs(Ob.Obj.add(b, o)), n) == True{} : Bool}:
+def add.low(b: Em.Body, o: Ob.Obj, +n: U32, +rest: List<&2, Em.Body>, +h: Kt.Yes(Funs.low(Con{b, rest}, n)), g: Kt.Yes(Bodies.low(Oj.Obj.bs(o), n))) -> Kt.Yes(Bodies.low(Oj.Obj.bs(Ob.Obj.add(b, o)), n)):
   match b o:
     case Em.Body{+t, +ls, +xs} Ob.Obj{+k, +z, +bs, +tb}:
-      %Equal.sym(Bool, Bodies.low(Oj.Obj.bs(Ob.Obj.with(Sc.Fun.out(b, tb), t, k, z, bs)), n), Bool.and(U32.is_lt(t, n), Bodies.low(bs, n)), {\{Ob.Out: _ => _ => _ => _ => _ => {==}; \{}} : @o2: Ob.Out -> {Bodies.low(Oj.Obj.bs(Ob.Obj.with(o2, t, k, z, bs)), n) == Bool.and(U32.is_lt(t, n), Bodies.low(bs, n)) : Bool}}(Sc.Fun.out(b, tb))) : {_ == True{} : Bool}
+      -t1 = Bool.and(U32.is_lt(t, n), Bodies.low(bs, n))
+      %Equal.sym(Bool, Bodies.low(Oj.Obj.bs(Ob.Obj.with(Sc.Fun.out(b, tb), t, k, z, bs)), n), t1, {\{Ob.Out: _ => _ => _ => _ => _ => {==}; \{}} : @o2: Ob.Out -> {Bodies.low(Oj.Obj.bs(Ob.Obj.with(o2, t, k, z, bs)), n) == t1 : Bool}}(Sc.Fun.out(b, tb))) : Kt.Yes(_)
       Kt.and.i(U32.is_lt(t, n), Bodies.low(bs, n), Kt.and.l(U32.is_lt(t, n), Funs.low(rest, n), h), g)
 
 # FACT: the types stay below n
-def adds.low(fs: List<&2, Em.Body>, +o: Ob.Obj, +n: U32, +h: {Funs.low(fs, n) == True{} : Bool}, g: {Bodies.low(Oj.Obj.bs(o), n) == True{} : Bool}) -> {Bodies.low(Oj.Obj.bs(Oj.adds(fs, o)), n) == True{} : Bool}:
+def adds.low(fs: List<&2, Em.Body>, +o: Ob.Obj, +n: U32, +h: Kt.Yes(Funs.low(fs, n)), g: Kt.Yes(Bodies.low(Oj.Obj.bs(o), n))) -> Kt.Yes(Bodies.low(Oj.Obj.bs(Oj.adds(fs, o)), n)):
   match fs:
     case Nil{}:
       g
     case Con{+f, +rest}:
-      adds.low(rest, Ob.Obj.add(f, o), n, {\{Em.Body: +t => _ => _ => h2 => Kt.and.r(U32.is_lt(t, n), Funs.low(rest, n), h2); \{}} : @b2: Em.Body -> @h2: {Funs.low(Con{b2, rest}, n) == True{} : Bool} -> {Funs.low(rest, n) == True{} : Bool}}(f, h), add.low(f, o, n, rest, h, g))
+      adds.low(rest, Ob.Obj.add(f, o), n, {\{Em.Body: t => _ => _ => h2 => Kt.and.r(U32.is_lt(t, n), Funs.low(rest, n), h2); \{}} : @b2: Em.Body -> @h2: Kt.Yes(Funs.low(Con{b2, rest}, n)) -> Kt.Yes(Funs.low(rest, n))}(f, h), add.low(f, o, n, rest, h, g))
 
 # FACT: at most how many labels are in the table
-def adds.labs(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(Oj.adds(fs, o))), Nat.add(Funs.labs(fs), Sc.Tabs.labs(Oj.Obj.tabs(o)))) == True{} : Bool}:
+def adds.labs(fs: List<&2, Em.Body>, +o: Ob.Obj) -> Kt.Yes(Nat.is_le(Sc.Tabs.labs(Oj.Obj.tabs(Oj.adds(fs, o))), Nat.add(Funs.labs(fs), Sc.Tabs.labs(Oj.Obj.tabs(o))))):
   match fs:
     case Nil{}:
       Kt.le.refl(Sc.Tabs.labs(Oj.Obj.tabs(o)))
@@ -123,4 +129,4 @@ def adds.labs(fs: List<&2, Em.Body>, +o: Ob.Obj) -> {Nat.is_le(Sc.Tabs.labs(Oj.O
       +a = Sc.Tabs.labs(Oj.Obj.tabs(o))
       +b = Sc.Tabs.labs(Oj.Obj.tabs(Ob.Obj.add(f, o)))
       Kt.le.trans(Sc.Tabs.labs(Oj.Obj.tabs(Oj.adds(rest, Ob.Obj.add(f, o)))), Nat.add(m, b), Nat.add(Nat.add(n, m), a), adds.labs(rest, Ob.Obj.add(f, o)),
-        (%Sc.swap(n, m, a) : {Nat.is_le(Nat.add(m, b), _) == True{} : Bool}; Kt.le.mono(m, b, Nat.add(n, a), add.labs(f, o))))
+        (%Equal.sym(Nat, Nat.add(Nat.add(n, m), a), Nat.add(m, Nat.add(n, a)), A.add.turn(n, m, a)) : Kt.Yes(Nat.is_le(Nat.add(m, b), _)); Kt.le.mono(m, b, Nat.add(n, a), add.labs(f, o))))

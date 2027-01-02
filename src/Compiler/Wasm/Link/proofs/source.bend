@@ -16,6 +16,7 @@ import ./fine.bend as Fi
 import ./subset.bend as Su
 import ./world_of.bend as Wo
 import ../../../Runtime/program.bend as Rup
+import ../../../Spirv/Link/proofs/terms.bend as Te
 
 def Bs() -> Data:
   List<&2, Word(8n)>
@@ -31,7 +32,7 @@ def Funs(c: Rup.Source) -> List<&2, Nt.Fun>:
 def Of(-c: Rup.Source, -w: Bs()) -> Data:
   Sigma<&2, &2, Sl.Linked, l => K.P2(Sl.Good(l, Funs(c)), K.P2(Wo.Labs(Funs(c), Wo.Nums(l)), {w == M.Mod.bytes(Sl.Linked.mod(l)) : Bs()}))>
 
-def valid(c: Rup.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}) -> Fi.Valid(Funs(c), ds):
+def valid(c: Rup.Source, +ds: List<&2, Nat>, h: K.Yes(Te.is_valid.program(c, ds))) -> Fi.Valid(Funs(c), ds):
   match c:
     case Rup.Source{+rs, +ss, +ps}:
       +qs = {Con{Nt.Part{Nt.Home.rt{}, List.append(&2, Nt.Fun, rs, ss)}, ps} : List<&2, Nt.Part>}
@@ -40,12 +41,12 @@ def valid(c: Rup.Source, +ds: List<&2, Nat>, h: {Nt.Program.is_valid(Rup.Source.
       +b2 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)
       +b3 = Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n)
       +b4 = Nt.Fun.all_valid(fs, fs, ds)
-      +h1 = {h : {(b1 && b2 && b3 && b4) == True{} : Bool}}
+      +h1 = {h : K.Yes((b1 && b2 && b3 && b4))}
       +h2 = K.and.l(b1 && b2 && b3, b4, h1)
       +h3 = K.and.l(b1 && b2, b3, h2)
       (K.and.r(b1 && b2 && b3, b4, h1), (K.and.r(b1, b2, h3), K.and.r(b1 && b2, b3, h2)))
 
 # a_session_is_in_the_subset
-def session(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: {Nt.Program.is_valid(Rup.Source.program(c), ds) == True{} : Bool}, l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
+def session(+c: Rup.Source, +ds: List<&2, Nat>, +w: Bs(), h: K.Yes(Te.is_valid.program(c, ds)), l: Of(c, w), +f: Nat, +i: Bs(), +as: List<&2, Bs()>, +e: Wm.Wasm.Engine) ->
   {Wm.Wasm.run_session(f, w, i, as, e) != Wm.Wasm.SessionOutcome.unsupported{} : Wm.Wasm.SessionOutcome}:
   Su.inside(Wm.Wasm.run_session(f, w, i, as, e), {\{Tuple: +m => \{Tuple: g => \{Tuple: _ => e0 => (%Equal.sym(Bs(), w, M.Mod.bytes(Sl.Linked.mod(m)), e0) : Su.Inside(Wm.Wasm.run_session(f, _, i, as, e)); Su.linked(m, Funs(c), ds, g, valid(c, ds, h), f, i, as, e)); \{}}; \{}}; \{}} : @l2: Of(c, w) -> Su.Inside(Wm.Wasm.run_session(f, w, i, as, e))}(l))

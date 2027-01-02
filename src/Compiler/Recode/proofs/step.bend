@@ -5,7 +5,6 @@ import Base
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
-import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Select/proofs/join_env.bend as E
 import ../../Select/proofs/join_sym.bend as Y
@@ -14,6 +13,12 @@ import ./twin.bend as Js
 import ./know.bend as Kn
 import ./run.bend as Rn
 import ../../../Shared/proofs/split.bend as By
+import ../../Select/proofs/join_base.bend as Joi
+import ../../Select/proofs/terms.bend as Te
+import ../../Drive/proofs/terms.bend as Te2
+
+def wrong.wrong(-p: Js.Twin) -> Rn.Seg(p, Fl.Step.wrong{}, ( Fl.Step.wrong{})):
+  Rn.seg.wrong(p, Fl.Step.wrong{})
 
 def At(+c: Fl.Code, +e: Fl.Val, +F: Y.Frs()) -> Fl.Step:
   Fl.Step.next{Fl.State{c, e, F}}
@@ -34,29 +39,29 @@ def open(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e:
     case Fl.Val.con{+x, +y}:
       ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i))
     case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.nil{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def if(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.if(b, Fl.State{c, e, F}), Fl.Step.if(b, Fl.State{c2, g, F})):
   match b:
@@ -68,14 +73,15 @@ def if(b: Bool, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.
 def split(t: Maybe<&2, Fl.Two>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +q0: Bool, +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 2n, n), 2n+n, ks)) -> Rn.Seg(p, Fl.Step.split(q0, t, c, e, F), Fl.Step.split(q0, t, c2, g, F)):
   match t:
     case Some{Fl.Two{+q, +x, +y}}:
-      By.bool(Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q)), b => Rn.Seg(p, Fl.Step.if(b, Fl.State{c, Kn.Snoc2(e, x, y), F}), Fl.Step.if(b, Fl.State{c2, Kn.Snoc2(g, x, y), F})), ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i)), Rn.seg.stuck(p))
+      By.bool(Te2.is_eq.is_dead(q0, q), b => Rn.Seg(p, Fl.Step.if(b, Fl.State{c, Kn.Snoc2(e, x, y), F}), Fl.Step.if(b, Fl.State{c2, Kn.Snoc2(g, x, y), F})), ihc(Kn.Snoc2(e, x, y), Kn.Snoc2(g, x, y), F, Kn.inv.two(x, y, ls, n, ks, e, g, i)), Rn.seg.stuck(p))
     case None{}:
       Rn.seg.stuck(p)
 
 def unpair(t: Maybe<&2, Fl.Two>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 3n, n), 3n+n, ks)) -> Rn.Seg(p, Fl.Step.unpair(t, c, e, F), Fl.Step.unpair(t, c2, g, F)):
   match t:
     case Some{Fl.Two{+q, +x, +y}}:
-      ihc(Kn.Snoc3(e, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, x, y), Kn.Snoc3(g, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, x, y), F, Kn.inv.three(Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, x, y, ls, n, ks, e, g, i))
+      +t1 = Te.lab.quan(q)
+      ihc(Kn.Snoc3(e, t1, x, y), Kn.Snoc3(g, t1, x, y), F, (%Joi.app.three(e, t1, x, y) : Kn.Inv(Rc.Levels.more(ls, 3n, n), 3n+n, ks, _, Kn.Snoc3(g, t1, x, y)); %Joi.app.three(g, t1, x, y) : Kn.Inv(Rc.Levels.more(ls, 3n, n), 3n+n, ks, Fl.Val.append(e, Fl.Val.con{t1, Fl.Val.con{x, Joi.One(y)}}), _); Kn.inv.app(3n, Fl.Val.con{t1, Fl.Val.con{x, Joi.One(y)}}, ls, n, ks, e, g, i, {==})))
     case None{}:
       Rn.seg.stuck(p)
 
@@ -151,27 +157,27 @@ def more(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e:
     case Fl.Val.nil{}:
       ihd(e, g, F, i)
     case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def found(v: Maybe<&2, Fl.Val>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, 1n, n), 1n+n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.found(v, c, d, e, F), Fl.Step.found(v, c2, d2, g, F)):
   match v:
@@ -185,21 +191,21 @@ def array(v: Maybe<&2, Maybe<&2, Fl.Val>>, +p: Js.Twin, +ls: Rc.Levels(), +n: Na
     case Some{+x}:
       found(x, p, ls, n, ks, e, g, F, i, c, c2, d, d2, ihc, ihd)
     case None{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def test(v: Maybe<&2, Bool>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +c: Fl.Code, +c2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.test(v, c, d, e, F), Fl.Step.test(v, c2, d2, g, F)):
   match v:
     case Some{+b}:
       pick(b, p, ls, n, ks, e, g, F, i, c, c2, d, d2, ihc, ihd)
     case None{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def arm.of(v: Maybe<&2, Fl.View>, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +c2: Fl.Code, +o: Fl.Code, +o2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, r, n), Nat.add(r, n), ks), iho: Go(p, o, o2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.arm.of(v, k, r, c, o, d, e, F), Fl.Step.arm.of(v, k, r, c2, o2, d2, g, F)):
   match v:
     case Some{Fl.View{+j, +vs}}:
-      By.bool(Sd.Name.is_eq(j, k), b => Rn.Seg(p, Fl.Step.arm.if(b, r, vs, c, o, d, e, F), Fl.Step.arm.if(b, r, vs, c2, o2, d2, g, F)), By.bool.of(Nat.is_eq(r, Fl.Val.length(vs)), b2 => Rn.Seg(p, Fl.Step.arm.hit(b2, vs, c, o, e, F), Fl.Step.arm.hit(b2, vs, c2, o2, g, F)), q => ihc(Fl.Val.append(e, vs), Fl.Val.append(g, vs), F, Kn.inv.app(r, vs, ls, n, ks, e, g, i, K.eq.nat(r, Fl.Val.length(vs), q))), q => iho(e, g, F, i)), ihd(e, g, F, i))
+      By.bool(Sd.Name.is_eq(j, k), b => Rn.Seg(p, Fl.Step.arm.if(b, r, vs, c, o, d, e, F), Fl.Step.arm.if(b, r, vs, c2, o2, d2, g, F)), By.bool.of(Te.is_eq.of2(r, vs), b2 => Rn.Seg(p, Fl.Step.arm.hit(b2, vs, c, o, e, F), Fl.Step.arm.hit(b2, vs, c2, o2, g, F)), q => ihc(Fl.Val.append(e, vs), Fl.Val.append(g, vs), F, Kn.inv.app(r, vs, ls, n, ks, e, g, i, K.eq.nat(r, Fl.Val.length(vs), q))), q => iho(e, g, F, i)), ihd(e, g, F, i))
     case None{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def arm(v: Fl.Val, +p: Js.Twin, +ls: Rc.Levels(), +n: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: Kn.Inv(ls, n, ks, e, g), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +c2: Fl.Code, +o: Fl.Code, +o2: Fl.Code, +d: Fl.Code, +d2: Fl.Code, ihc: Go(p, c, c2, Rc.Levels.more(ls, r, n), Nat.add(r, n), ks), iho: Go(p, o, o2, ls, n, ks), ihd: Go(p, d, d2, ls, n, ks)) -> Rn.Seg(p, Fl.Step.arm(v, k, r, c, o, d, e, F), Fl.Step.arm(v, k, r, c2, o2, d2, g, F)):
   match v:

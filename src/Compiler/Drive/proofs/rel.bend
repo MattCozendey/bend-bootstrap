@@ -22,34 +22,19 @@ import ../../Flow/spec.bend as Fs
 import ../../Face/impl.bend as Fc
 import ../impl.bend as Dr
 import ./den.bend as D
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Select/proofs/terms.bend as Te
+import ./terms.bend as Te2
 
 # Pairs
 # -----
 
-def P2(-A: Data, -B: Data) -> Data:
-  Sigma<&2, &2, A, _ => B>
-
-def P3(-A: Data, -B: Data, -C: Data) -> Data:
-  P2(A, P2(B, C))
-
-def P4(-A: Data, -B: Data, -C: Data, -E: Data) -> Data:
-  P2(A, P3(B, C, E))
-
 def P5(-A: Data, -B: Data, -C: Data, -E: Data, -F: Data) -> Data:
-  P2(A, P4(B, C, E, F))
+  K1.P2(A, K1.P4(B, C, E, F))
 
 def P6(-A: Data, -B: Data, -C: Data, -E: Data, -F: Data, -G: Data) -> Data:
-  P2(A, P5(B, C, E, F, G))
+  K1.P2(A, P5(B, C, E, F, G))
 
-def True(-b: Bool) -> Data:
-  {b == True{} : Bool}
-
-def Data.if(b: Bool, A: Data, B: Data) -> Data:
-  match b:
-    case True{}:
-      A
-    case False{}:
-      B
 
 # the value v is x
 def Is(-v: Maybe<&2, Cd.Val>, -x: Cd.Val) -> Data:
@@ -70,6 +55,14 @@ def Cx.env(x: Cx) -> D.Env:
     case Cx{E, _, _, _, _, _}:
       E
 
+def of.book(x: Cx, k: List<&2, Word(8n)>) -> Maybe<&2, Fc.Info>:
+  D.Info.of(D.Env.book(Cx.env(x)), k)
+
+
+def is.den(-x: Cx, -env: Fl.Val, -ys: Cd.Val) -> Data:
+  Is(D.Val.den(Cx.env(x), env), ys)
+
+
 def Cx.words(x: Cx) -> Nat:
   match x:
     case Cx{_, _, w0, _, _, _}:
@@ -78,6 +71,41 @@ def Cx.words(x: Cx) -> Nat:
 # the program of K
 def Cx.defs(x: Cx) -> List<&2, Cd.Def>:
   D.Env.defs(Cx.env(x))
+
+def call.find(x: Cx, k: List<&2, Word(8n)>, xs: Cd.Val, gs: List<&2, Cd.Frame>) -> Cd.Step:
+  Cd.Step.call(Cd.Def.find(Cx.defs(x), k), xs, gs)
+
+
+def step.defs(x: Cx, s: Cd.State) -> Cd.Step:
+  Cd.State.step(Cx.defs(x), s)
+
+
+def is.num(-x: Cx, -r: D.Rho(), -s: Dr.Sym, -a: Nt.Number) -> Data:
+  Is(D.Sym.den(Cx.defs(x), r, s), D.K.num(a))
+
+
+def app.defs(x: Cx, d: Bool, u: Cd.Val, v: Cd.Val, kf: List<&2, Cd.Frame>) -> Cd.Step:
+  Cd.Step.app(Cx.defs(x), d, u, v, kf)
+
+
+def eval.defs(x: Cx, ix: Dr.Ix, m: Nat, ys: Cd.Val) -> D.Rho():
+  D.Ents.eval(Cx.defs(x), D.Ix.list(ix, m), D.Rho.of(ys))
+
+
+def is.defs(-x: Cx, -p: D.Rho(), -s: Dr.Sym, -u: Cd.Val) -> Data:
+  Is(D.Sym.den(Cx.defs(x), p, s), u)
+
+
+def val.defs(x: Cx, xs: Cd.Val, a1: Cd.Atom) -> Maybe<&2, Cd.Val>:
+  Cd.Atom.val(Cx.defs(x), xs, a1)
+
+
+def den.defs(x: Cx, r: D.Rho(), ss: List<&2, Dr.Sym>) -> Maybe<&2, Cd.Val>:
+  D.Syms.den(Cx.defs(x), r, ss)
+
+def is.defs2(-x: Cx, -r: D.Rho(), -ss: List<&2, Dr.Sym>, -xs: Cd.Val) -> Data:
+  Is(den.defs(x, r, ss), xs)
+
 
 def Cx.start(x: Cx) -> Nat:
   match x:
@@ -88,6 +116,10 @@ def Cx.frames(x: Cx) -> List<&2, Cd.Frame>:
   match x:
     case Cx{_, _, _, _, kf, _}:
       kf
+
+def den.frames(+x: Cx, p: D.Rho(), fs: List<&2, Dr.Fr>) -> Maybe<&2, List<&2, Cd.Frame>>:
+  D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x))
+
 
 def Cx.plain(x: Cx) -> Bool:
   match x:
@@ -100,6 +132,9 @@ def Cx.at(x: Cx, n: Nat) -> Cd.Step:
     case Cx{E, s0, _, _, _, _}:
       Cd.State.run(n, D.Env.defs(E), s0)
 
+def True(-b: Bool) -> Data:
+  {b == True{} : Bool}
+
 def Step.is_wrong(s: Cd.Step) -> Bool:
   match s:
     case Cd.Step.wrong{}:
@@ -109,7 +144,7 @@ def Step.is_wrong(s: Cd.Step) -> Bool:
 
 # the run does not go wrong after n steps
 def Fine(-x: Cx, -n: Nat) -> Data:
-  {Step.is_wrong(Cx.at(x, n)) == False{} : Bool}
+  K1.No(Step.is_wrong(Cx.at(x, n)))
 
 # after how many steps the run is at the place p
 def At(-x: Cx, -n: Nat, -p: Maybe<&2, Cd.Step>) -> Data:
@@ -129,11 +164,11 @@ def Held.at(first: Bool, -x: Cx, -n: Nat, -u: Nat) -> Data:
       {u == Cx.words(x) : Nat}
     case False{}:
       Sigma<&2, &2, Nat, m => Sigma<&2, &2, Cd.State, t =>
-        P3(True(Nat.is_lt(m, n)), {Cx.at(x, m) == Cd.Step.next{t} : Cd.Step}, {Sp.State.words(Cx.defs(x), t) == Some{u} : Maybe<&2, Nat>})>>
+        K1.P3(K1.Yes(Nat.is_lt(m, n)), {Cx.at(x, m) == Cd.Step.next{t} : Cd.Step}, {Sp.State.words(Cx.defs(x), t) == Some{u} : Maybe<&2, Nat>})>>
 
 # w words are at most c more than K held before its n-th step
 def Held(-x: Cx, -n: Nat, -c: Nat, -w: Nat) -> Data:
-  Sigma<&2, &2, Bool, first => Sigma<&2, &2, Nat, u => P2(Held.at(first, x, n, u), True(Nat.is_le(w, Nat.add(c, u))))>>
+  Sigma<&2, &2, Bool, first => Sigma<&2, &2, Nat, u => K1.P2(Held.at(first, x, n, u), K1.Yes.of5(w, c, u))>>
 
 # the same at any time
 def Ever(-x: Cx, -w: Nat) -> Data:
@@ -152,6 +187,10 @@ def Node.is_closure(nd: Dr.Node) -> Bool:
       True{}
     case _:
       False{}
+
+def no.is_closure(-e: Dr.Ent) -> Data:
+  K1.No(Node.is_closure(Dr.Ent.node(e)))
+
 
 # the constant u is the value v; clo: it is a function or a thunk that the block
 # made, which captures nothing
@@ -229,16 +268,16 @@ def K.count(n: Nat, t: Cd.Val) -> Maybe<&2, Nat>:
 # v is the constructor k with the fields xs, whatever the quantities of its live
 # pairs are
 def View(-v: Cd.Val, -k: List<&2, Word(8n)>, -n: Nat, -xs: Cd.Val) -> Data:
-  Sigma<&2, &2, Cd.Val, t => P2({K.view(v) == Some{Ctor{k, t}} : Maybe<&2, Ctor>}, Is(Cd.Val.fields(n, t), xs))>
+  Sigma<&2, &2, Cd.Val, t => K1.P2({K.view(v) == Some{Ctor{k, t}} : Maybe<&2, Ctor>}, Is(Cd.Val.fields(n, t), xs))>
 
 # y is what Flow's norm gives for the value v
 def Norm(y: Fl.Val, -E: D.Env, -v: Cd.Val) -> Data:
   match y:
     case Fl.Val.odd{j}:
-      Sigma<&2, &2, Cd.Val, t => P2({K.view(v) == Some{Ctor{j, t}} : Maybe<&2, Ctor>}, {K.count(15n, t) == None{} : Maybe<&2, Nat>})>
+      Sigma<&2, &2, Cd.Val, t => K1.P2({K.view(v) == Some{Ctor{j, t}} : Maybe<&2, Ctor>}, {K.count(15n, t) == None{} : Maybe<&2, Nat>})>
     case y0:
       Sigma<&2, &2, List<&2, Word(8n)>, k => Sigma<&2, &2, Fl.Val, vs => Sigma<&2, &2, Cd.Val, xs =>
-        P3({Fl.Val.view(y0) == Some{Fl.View{k, vs}} : Maybe<&2, Fl.View>}, Is(D.Val.den(E, vs), xs), View(v, k, Fl.Val.length(vs), xs))>>>
+        K1.P3({Fl.Val.view(y0) == Some{Fl.View{k, vs}} : Maybe<&2, Fl.View>}, Is(D.Val.den(E, vs), xs), View(v, k, Fl.Val.length(vs), xs))>>>
 
 def K.is_pair(v: Cd.Val) -> Bool:
   match v:
@@ -296,34 +335,30 @@ def Known(nd: Dr.Node, -E: D.Env, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data
     case Dr.Node.norm{Fl.Atom.imm{_}}:
       Empty
     case Dr.Node.norm{a}:
-      Sigma<&2, &2, Fl.Val, y => P2({Fl.Atom.val(env, a) == Some{y} : Maybe<&2, Fl.Val>}, Norm(y, E, v))>
+      Sigma<&2, &2, Fl.Val, y => K1.P2({Fl.Atom.val(env, a) == Some{y} : Maybe<&2, Fl.Val>}, Norm(y, E, v))>
     case Dr.Node.view{k, as}:
-      Sigma<&2, &2, Cd.Val, xs => P2(Is(D.Syms.den(D.Env.defs(E), r, as), xs), View(v, k, List.length(&2, Dr.Sym, as), xs))>
+      Sigma<&2, &2, Cd.Val, xs => K1.P2(Is(D.Syms.den(D.Env.defs(E), r, as), xs), View(v, k, List.length(&2, Dr.Sym, as), xs))>
     case Dr.Node.two{l, a, b}:
       Sigma<&2, &2, Bk.Quan, q => Sigma<&2, &2, Cd.Val, x => Sigma<&2, &2, Cd.Val, y =>
-        P4({v == Cd.Val.tup{q, x, y} : Cd.Val}, Is(D.Sym.den(D.Env.defs(E), r, l), Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}),
-          Is(D.Sym.den(D.Env.defs(E), r, a), x), Is(D.Sym.den(D.Env.defs(E), r, b), y))>>>
+        K1.P4({v == Cd.Val.tup{q, x, y} : Cd.Val}, Is(D.Sym.den(D.Env.defs(E), r, l), Te2.lab.quan(q)), Is(D.Sym.den(D.Env.defs(E), r, a), x), Is(D.Sym.den(D.Env.defs(E), r, b), y))>>>
     case Dr.Node.part{s, fst, j}:
       Sigma<&2, &2, Bk.Quan, q => Sigma<&2, &2, Cd.Val, x => Sigma<&2, &2, Cd.Val, y =>
-        P4(Is(D.Sym.den(D.Env.defs(E), r, s), Cd.Val.tup{q, x, y}), {Cd.Quan.is_dead(q) == False{} : Bool}, {v == K.part(fst, x, y) : Cd.Val},
-          Other(j, r, K.part(Bool.not(fst), x, y)))>>>
+        K1.P4(Is(D.Sym.den(D.Env.defs(E), r, s), Cd.Val.tup{q, x, y}), K1.No(Cd.Quan.is_dead(q)), {v == K.part(fst, x, y) : Cd.Val}, Other(j, r, K.part(Bool.not(fst), x, y)))>>>
     case Dr.Node.rest{s, i}:
       Is(K.rest(i, D.Sym.den(D.Env.defs(E), r, s)), v)
     case Dr.Node.tail{_, _, Nil{}}:
       Empty
     case Dr.Node.tail{s, i, as}:
-      P2(Is(K.rest(i, D.Sym.den(D.Env.defs(E), r, s)), v),
-        Sigma<&2, &2, Cd.Val, xs => P2(Is(D.Syms.den(D.Env.defs(E), r, as), xs), Is(Cd.Val.fields(List.length(&2, Dr.Sym, as), v), xs))>)
+      K1.P2(Is(K.rest(i, D.Sym.den(D.Env.defs(E), r, s)), v), Sigma<&2, &2, Cd.Val, xs => K1.P2(Is(D.Syms.den(D.Env.defs(E), r, as), xs), Is(Cd.Val.fields(List.length(&2, Dr.Sym, as), v), xs))>)
     case Dr.Node.open{_}:
       Empty
     case Dr.Node.prim{p, a, b}:
       Sigma<&2, &2, Nt.Number, x => Sigma<&2, &2, Nt.Number, y => Sigma<&2, &2, Nt.Number, z =>
-        P4(Is(D.Sym.den(D.Env.defs(E), r, a), D.K.num(x)), Is(D.Sym.den(D.Env.defs(E), r, b), D.K.num(y)),
-          {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}, {v == D.K.num(z) : Cd.Val})>>>
+        K1.P4(Is(D.Sym.den(D.Env.defs(E), r, a), D.K.num(x)), Is(D.Sym.den(D.Env.defs(E), r, b), D.K.num(y)), {Nt.Prim.run(p, x, y) == Some{z} : Maybe<&2, Nt.Number>}, {v == D.K.num(z) : Cd.Val})>>>
     case Dr.Node.pick{o, a, b, s, t}:
       Sigma<&2, &2, Nt.Number, x => Sigma<&2, &2, Nt.Number, y => Sigma<&2, &2, Bool, c =>
         P6(Is(D.Sym.den(D.Env.defs(E), r, a), D.K.num(x)), Is(D.Sym.den(D.Env.defs(E), r, b), D.K.num(y)),
-          {Nt.Rel.run(o, x, y) == Some{c} : Maybe<&2, Bool>}, Is(D.Sym.den(D.Env.defs(E), r, K.pick(c, s, t)), v), True(K.is_ctor(v)),
+          {Nt.Rel.run(o, x, y) == Some{c} : Maybe<&2, Bool>}, Is(D.Sym.den(D.Env.defs(E), r, K.pick(c, s, t)), v), K1.Yes(K.is_ctor(v)),
           Sigma<&2, &2, Cd.Val, w => Is(D.Sym.den(D.Env.defs(E), r, K.pick(Bool.not(c), s, t)), w)>)>>>
     case nd0:
       Is(D.Node.den(D.Env.defs(E), r, nd0), v)
@@ -341,7 +376,7 @@ def Stored(at: Maybe<&2, Fl.Atom>, -env: Fl.Val, -x: Nt.Number) -> Data:
 def Few(z: Nt.Number, -x: Cx, -i: Nat) -> Data:
   match z:
     case Nt.Number.nat{n}:
-      Sigma<&2, &2, Nat, w => P2(Ever(x, w), True(Nat.is_le(Nat.double(n), Nat.add(w, Nat.double(i)))))>
+      Sigma<&2, &2, Nat, w => K1.P2(Ever(x, w), K1.Yes(Nat.is_le(Nat.double(n), Nat.add(w, Nat.double(i)))))>
     case _:
       Unit
 
@@ -349,9 +384,9 @@ def Few(z: Nt.Number, -x: Cx, -i: Nat) -> Data:
 def Sorted(so: Dr.Sort, at: Maybe<&2, Fl.Atom>, -x: Cx, -i: Nat, -env: Fl.Val, -v: Cd.Val) -> Data:
   match so:
     case Dr.Sort.data{}:
-      True(Cd.Val.is_data(v))
+      K1.Yes(Cd.Val.is_data(v))
     case Dr.Sort.num{t}:
-      Sigma<&2, &2, Nt.Number, z => P4({v == D.K.num(z) : Cd.Val}, True(Nt.Num.is_eq(Nt.Num.of(z), t)), Stored(at, env, z), Few(z, x, i))>
+      Sigma<&2, &2, Nt.Number, z => K1.P4({v == D.K.num(z) : Cd.Val}, K1.Yes(Nt.Num.is_eq(Nt.Num.of(z), t)), Stored(at, env, z), Few(z, x, i))>
     case _:
       Unit
 
@@ -386,7 +421,7 @@ def Picked(at: Maybe<&2, Fl.Atom>, nd: Dr.Node, -env: Fl.Val) -> Data:
 def EntOk(e: Dr.Ent, -x: Cx, -i: Nat, -env: Fl.Val, -r: D.Rho(), -v: Cd.Val) -> Data:
   match e:
     case Dr.Ent{at, nd, so, up}:
-      P6(True(Ks.Val.is_clean(v)), Built(at, nd, Cx.env(x), env, v), Known(nd, Cx.env(x), env, r, v), Sorted(so, at, x, i, env, v), Up(up, r), Picked(at, nd, env))
+      P6(K1.Yes(Ks.Val.is_clean(v)), Built(at, nd, Cx.env(x), env, v), Known(nd, Cx.env(x), env, r, v), Sorted(so, at, x, i, env, v), Up(up, r), Picked(at, nd, env))
 
 # the same for a name that may stand for nothing
 def NameOk(v: Maybe<&2, Cd.Val>, e: Dr.Ent, -x: Cx, -i: Nat, -env: Fl.Val, -r: D.Rho()) -> Data:
@@ -402,14 +437,14 @@ def EntsOk(es: List<&2, Dr.Ent>, -x: Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
     case Nil{}:
       Unit
     case Con{e, rest}:
-      P2(NameOk(D.Rho.at(r, List.length(&2, Dr.Ent, rest)), e, x, List.length(&2, Dr.Ent, rest), env, r), EntsOk(rest, x, env, r))
+      K1.P2(NameOk(D.Rho.at(r, List.length(&2, Dr.Ent, rest)), e, x, List.length(&2, Dr.Ent, rest), env, r), EntsOk(rest, x, env, r))
 
 # the table t is right, when the code has bound the values env and the names stand
 # for r
 def TabOk(t: Dr.Tab, -x: Cx, -env: Fl.Val, -r: D.Rho()) -> Data:
   match t:
     case Dr.Tab{es, +m, n}:
-      P4({m == List.length(&2, Dr.Ent, D.Ix.list(es, m)) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, EntsOk(D.Ix.list(es, m), x, env, r))
+      K1.P4({m == D.length.of2(es, m) : Nat}, {m == D.Rho.length(r) : Nat}, {n == Fl.Val.length(env) : Nat}, EntsOk(D.Ix.list(es, m), x, env, r))
 
 # a table of more names keeps what the first ones stand for
 def Grown(-r: D.Rho(), -p: D.Rho()) -> Data:
@@ -422,9 +457,9 @@ def Grown(-r: D.Rho(), -p: D.Rho()) -> Data:
 def Went(go: Bool, -x: Cx, -n: Nat) -> Data:
   match go:
     case True{}:
-      True(Nat.is_lt(Cx.start(x), n))
+      K1.Yes(Nat.is_lt(Cx.start(x), n))
     case False{}:
-      True(Nat.is_le(Cx.start(x), n))
+      K1.Yes(Nat.is_le(Cx.start(x), n))
 
 def Maybe.words(v: Maybe<&2, Cd.Val>) -> Nat:
   match v:
@@ -450,8 +485,7 @@ def Kept(ev: Maybe<&2, List<&2, Dr.Sym>>, -fs: List<&2, Dr.Fr>, -x: Cx, -p: D.Rh
   match ev:
     case Some{e}:
       Sigma<&2, &2, Cd.Val, xs => Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
-        P3(Is(D.Syms.den(Cx.defs(x), p, e), xs), {D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>},
-          Held(x, n, 4n, Nat.add(Sp.Val.words(xs, True{}), Sp.Frames.words(gs))))>>
+        K1.P3(Is(D.Syms.den(Cx.defs(x), p, e), xs), {den.frames(x, p, fs) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, 4n, Nat.add(Sp.Val.words(xs, True{}), Sp.Frames.words(gs))))>>
     case None{}:
       Unit
 
@@ -472,7 +506,7 @@ def Room(r: Dr.Run, -fs: List<&2, Dr.Fr>, ev: Maybe<&2, List<&2, Dr.Sym>>, -x: C
       Kept(ev, fs, x, p, n)
     case r0:
       Sigma<&2, &2, List<&2, Cd.Frame>, gs =>
-        P2({D.Frs.den(Cx.defs(x), p, fs, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, Run.slack(r0), Nat.add(Run.words(r0, Cx.defs(x), p), Sp.Frames.words(gs))))>
+        K1.P2({den.frames(x, p, fs) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, Held(x, n, Run.slack(r0), Nat.add(Run.words(r0, Cx.defs(x), p), Sp.Frames.words(gs))))>
 
 # so does each name of tk
 def Tasks(tk: List<&2, Nat>, -r: D.Rho()) -> Data:
@@ -480,7 +514,7 @@ def Tasks(tk: List<&2, Nat>, -r: D.Rho()) -> Data:
     case Nil{}:
       Unit
     case Con{i, rest}:
-      P2(Named(r, i), Tasks(rest, r))
+      K1.P2(Named(r, i), Tasks(rest, r))
 
 # the state s is right: the code has bound the values env, its names stand for r,
 # and the run of K is there after n steps
@@ -572,7 +606,7 @@ def Way.hit(same: Bool, full: Bool, env: Fl.Val, vs: Fl.Val) -> Way:
 def Way.view(v: Maybe<&2, Fl.View>, k: List<&2, Word(8n)>, n: Nat, env: Fl.Val) -> Way:
   match v:
     case Some{Fl.View{j, +vs}}:
-      Way.hit(Sd.Name.is_eq(j, k), Nat.is_eq(n, Fl.Val.length(vs)), env, vs)
+      Way.hit(Sd.Name.is_eq(j, k), Te.is_eq.of2(n, vs), env, vs)
     case None{}:
       Way.wrong{}
 
@@ -621,7 +655,7 @@ def Way.is(w: Way, -x: Cx, -env: Fl.Val, -h: Dr.St, -m: Dr.St) -> Data:
 def Guard.is(v: Maybe<&2, Fl.Val>, t: Nt.Num, -x: Cx, -env: Fl.Val, -s: Dr.St) -> Data:
   match v:
     case Some{+u}:
-      P2(True(Fl.Val.is_term(u)), Data.if(Fl.Val.is_num(t, u), Right(s, x, env), Unit))
+      K1.P2(K1.Yes(Fl.Val.is_term(u)), K1.Data.if(Fl.Val.is_num(t, u), Right(s, x, env), Unit))
     case None{}:
       Empty
 
@@ -644,7 +678,7 @@ def Shape.view(v: Maybe<&2, Fl.View>, -x: Cx, -env: Fl.Val, -a: Fl.Atom, +k: Lis
 def Shape.is(v: Maybe<&2, Fl.Val>, -x: Cx, -env: Fl.Val, -a: Fl.Atom, +k: List<&2, Word(8n)>, -i: Nat, -y: Nat, -z: Nat, -s: Dr.St, -m: Dr.St) -> Data:
   match v:
     case Some{Fl.Val.odd{j}}:
-      Data.if(Sd.Name.is_eq(j, k), Unit, Right(m, x, env))
+      K1.Data.if(Sd.Name.is_eq(j, k), Unit, Right(m, x, env))
     case Some{v0}:
       Shape.view(Fl.Val.view(v0), x, env, a, k, i, y, z, s, m)
     case None{}:
@@ -674,19 +708,23 @@ def Atom.is(-E: D.Env, -env: Fl.Val, -a: Fl.Atom, -v: Cd.Val) -> Data:
 
 # the value of a term at the atom
 def Atom.term(-E: D.Env, -env: Fl.Val, -a: Fl.Atom, -v: Cd.Val) -> Data:
-  P2(Atom.is(E, env, a, v), True(Ks.Val.is_term(v)))
+  K1.P2(Atom.is(E, env, a, v), K1.Yes(Ks.Val.is_term(v)))
 
 def Atoms.are(-E: D.Env, -env: Fl.Val, -as: List<&2, Fl.Atom>, -vs: Fl.Val, -xs: Cd.Val) -> Data:
-  P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Is(D.Val.den(E, vs), xs))
+  K1.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Is(D.Val.den(E, vs), xs))
 
 # after a step or more since the start of the block, the run is at p, and it held w
 # words but for c
 def Goes(-x: Cx, -p: Cd.Step, -c: Nat, -w: Nat) -> Data:
-  Sigma<&2, &2, Nat, n => P3(True(Nat.is_lt(Cx.start(x), n)), {Cx.at(x, n) == p : Cd.Step}, Held(x, n, c, w))>
+  Sigma<&2, &2, Nat, n => K1.P3(K1.Yes(Nat.is_lt(Cx.start(x), n)), {Cx.at(x, n) == p : Cd.Step}, Held(x, n, c, w))>
 
 # the words of a value, and of the frames
 def Hands(v: Cd.Val, gs: List<&2, Cd.Frame>) -> Nat:
   Nat.add(Sp.Val.words(v, False{}), Sp.Frames.words(gs))
+
+def add.Hands(u: Cd.Val, v: Cd.Val, kf: List<&2, Cd.Frame>) -> Nat:
+  Nat.add(Sp.Val.words(u, False{}), Hands(v, kf))
+
 
 # the template of the block where the calls of the def d go
 def Call.tpl(d: Cd.Def, E: D.Env, k: List<&2, Word(8n)>) -> Dr.Tpl:
@@ -700,12 +738,11 @@ def Gives(xs: Cd.Val, gs: List<&2, Cd.Frame>) -> Nat:
 # on the frames gs; and K held what the block needs, and what it gets, but for one word
 # of the value that a frame's block ignores
 def Place(-t: Dr.Tpl, -x: Cx, -n: Nat, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
-  P3(At(x, n, D.Tpl.pos(t, Cx.env(x), vs, gs)), Held(x, n, 4n, D.Tpl.words(t, Cx.env(x), vs, gs)),
-    Sigma<&2, &2, Cd.Val, ys => P2(Is(D.Val.den(Cx.env(x), vs), ys), Held(x, n, 5n, Gives(ys, gs)))>)
+  K1.P3(At(x, n, D.Tpl.pos(t, Cx.env(x), vs, gs)), Held(x, n, 4n, D.Tpl.words(t, Cx.env(x), vs, gs)), Sigma<&2, &2, Cd.Val, ys => K1.P2(is.den(x, vs, ys), Held(x, n, 5n, Gives(ys, gs)))>)
 
 # the same after a step or more since the start of the block
 def Enters(-t: Dr.Tpl, -x: Cx, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
-  Sigma<&2, &2, Nat, n => P2(True(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs))>
+  Sigma<&2, &2, Nat, n => K1.P2(K1.Yes(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs))>
 
 # the words of the environment and the frames at the place p
 def Step.size(p: Cd.Step) -> Nat:
@@ -717,7 +754,7 @@ def Step.size(p: Cd.Step) -> Nat:
 
 # the same for a call of a def, where K held the list of all arguments too
 def Calls(-t: Dr.Tpl, -x: Cx, -vs: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
-  Sigma<&2, &2, Nat, n => P3(True(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs), Held(x, n, 4n, Step.size(Cx.at(x, n))))>
+  Sigma<&2, &2, Nat, n => K1.P3(K1.Yes(Nat.is_lt(Cx.start(x), n)), Place(t, x, n, vs, gs), Held(x, n, 4n, Step.size(Cx.at(x, n))))>
 
 def Tpl.way(t: Dr.Tpl) -> Fl.Way:
   match t:
@@ -728,22 +765,20 @@ def Tpl.way(t: Dr.Tpl) -> Fl.Way:
 def End.is(e: Dr.End, -x: Cx, -env: Fl.Val, -gs: List<&2, Cd.Frame>) -> Data:
   match e:
     case Dr.End.ret{a}:
-      Sigma<&2, &2, Cd.Val, v => P2(Atom.term(Cx.env(x), env, a, v), Goes(x, Cd.Step.ret(v, gs), 4n, Hands(v, gs)))>
+      Sigma<&2, &2, Cd.Val, v => K1.P2(Atom.term(Cx.env(x), env, a, v), Goes(x, Cd.Step.ret(v, gs), 4n, Hands(v, gs)))>
     case Dr.End.eval{a}:
-      Sigma<&2, &2, Cd.Val, v => P2(Atom.term(Cx.env(x), env, a, v), Goes(x, Cd.Step.eval(v, gs), 0n, Hands(v, gs)))>
+      Sigma<&2, &2, Cd.Val, v => K1.P2(Atom.term(Cx.env(x), env, a, v), Goes(x, Cd.Step.eval(v, gs), 0n, Hands(v, gs)))>
     case Dr.End.app{d, f, a}:
-      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P3(Atom.term(Cx.env(x), env, f, u), Atom.term(Cx.env(x), env, a, v),
-        Goes(x, Cd.Step.app(Cx.defs(x), d, u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))))>>
+      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => K1.P3(Atom.term(Cx.env(x), env, f, u), Atom.term(Cx.env(x), env, a, v), Goes(x, app.defs(x, d, u, v, gs), 0n, add.Hands(u, v, gs)))>>
     case Dr.End.min{a, b}:
-      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => P3(Atom.term(Cx.env(x), env, a, u), Atom.term(Cx.env(x), env, b, v),
-        Goes(x, Cd.Step.min(u, v, gs), 0n, Nat.add(Sp.Val.words(u, False{}), Hands(v, gs))))>>
+      Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => K1.P3(Atom.term(Cx.env(x), env, a, u), Atom.term(Cx.env(x), env, b, v), Goes(x, Cd.Step.min(u, v, gs), 0n, add.Hands(u, v, gs)))>>
     case Dr.End.call{k, as}:
       Sigma<&2, &2, Fl.Val, vs => Sigma<&2, &2, Cd.Def, d =>
-        P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Cd.Def.find(Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, Calls(Call.tpl(d, Cx.env(x), k), x, vs, gs))>>
+        K1.P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Cd.Def.find(Cx.defs(x), k) == Some{d} : Maybe<&2, Cd.Def>}, Calls(Call.tpl(d, Cx.env(x), k), x, vs, gs))>>
     case Dr.End.goto{h, as}:
-      Sigma<&2, &2, Fl.Val, vs => P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, vs, gs))>
+      Sigma<&2, &2, Fl.Val, vs => K1.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(h, x, vs, gs))>
     case Dr.End.box{h, as}:
-      Sigma<&2, &2, Fl.Val, vs => P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Tpl.way(h) == Fl.Way.frame{} : Fl.Way}, Enters(h, x, Fl.Val.con{Fl.Val.rfl{}, vs}, gs))>
+      Sigma<&2, &2, Fl.Val, vs => K1.P3({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, {Tpl.way(h) == Fl.Way.frame{} : Fl.Way}, Enters(h, x, Fl.Val.con{Fl.Val.rfl{}, vs}, gs))>
     case Dr.End.stuck{}:
       Stuck(x)
     case Dr.End.none{}:
@@ -764,7 +799,7 @@ def Clo.den(h: Dr.Tpl, kd: List<&2, Cd.Def>, vs: Fl.Val, xs: Cd.Val) -> Maybe<&2
 def Hold.is(-h: Dr.Tpl, -as: List<&2, Fl.Atom>, -i: Nat, -nd: Dr.Node, -s: Dr.St, -x: Cx, -env: Fl.Val) -> Data:
   Sigma<&2, &2, D.Rho(), r => Sigma<&2, &2, Nat, n => Sigma<&2, &2, Fl.Val, vs => Sigma<&2, &2, Cd.Val, xs => Sigma<&2, &2, Cd.Val, v =>
     P5(StOk(s, x, env, r, n), Atoms.are(Cx.env(x), env, as, vs, xs), Is(Clo.den(h, Cx.defs(x), vs, xs), v), Is(D.Rho.at(r, i), v),
-      P2(True(Node.is_closure(nd)), Is(D.Node.den(Cx.defs(x), r, nd), v)))>>>>>
+      K1.P2(K1.Yes(Node.is_closure(nd)), Is(D.Node.den(Cx.defs(x), r, nd), v)))>>>>>
 
 # the act a is right for the values env
 def Act.is(a: Dr.Act, -x: Cx, +env: Fl.Val) -> Data:
@@ -773,21 +808,21 @@ def Act.is(a: Dr.Act, -x: Cx, +env: Fl.Val) -> Data:
       Right(s, x, env)
     # a number that an operation makes, and that no word holds, was held by K
     case Dr.Act.bind{+b, s}:
-      P2(Ran.is(Bind.ran(b, env), x, s), Ever(x, Fs.State.words(Fl.State{Dr.Bind.code(b, Fl.Code.stuck{}), env, Nil{}})))
+      K1.P2(Ran.is(Bind.ran(b, env), x, s), Ever(x, Fs.State.words(Fl.State{Dr.Bind.code(b, Fl.Code.stuck{}), env, Nil{}})))
     case Dr.Act.hold{h, as, i, nd, s}:
       Hold.is(h, as, i, nd, s, x, env)
     case Dr.Act.fork{f, h, m}:
       Way.is(Fork.way(f, env), x, env, h, m)
     case Dr.Act.guard{t, a0, s}:
-      P2(True(Cx.plain(x)), Guard.is(Fl.Atom.val(env, a0), t, x, env, s))
+      K1.P2(K1.Yes(Cx.plain(x)), Guard.is(Fl.Atom.val(env, a0), t, x, env, s))
     case Dr.Act.shape{a0, k, i, y, z, s, m, g}:
-      P3(True(Cx.plain(x)), Shape.is(Fl.Atom.val(env, a0), x, env, a0, k, i, y, z, s, m), Right(g, x, env))
+      K1.P3(K1.Yes(Cx.plain(x)), Shape.is(Fl.Atom.val(env, a0), x, env, a0, k, i, y, z, s, m), Right(g, x, env))
     case Dr.Act.ask{_, _, yes, no}:
-      P2(Right(yes, x, env), Right(no, x, env))
+      K1.P2(Right(yes, x, env), Right(no, x, env))
     case Dr.Act.memo{s}:
       Right(s, x, env)
     case Dr.Act.end{ps, e}:
-      Sigma<&2, &2, List<&2, Cd.Frame>, gs => P2({Pushes.den(ps, Cx.env(x), env, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, End.is(e, x, env, gs))>
+      Sigma<&2, &2, List<&2, Cd.Frame>, gs => K1.P2({Pushes.den(ps, Cx.env(x), env, Cx.frames(x)) == Some{gs} : Maybe<&2, List<&2, Cd.Frame>>}, End.is(e, x, env, gs))>
     case _:
       Unit
 
@@ -797,7 +832,7 @@ def Act.is(a: Dr.Act, -x: Cx, +env: Fl.Val) -> Data:
 # a block of the template t starts with the values env on the frames fs of Flow, and
 # the run of K is there
 def Starts(-t: Dr.Tpl, -x: Cx, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
-  P2({D.Stack.den(Cx.env(x), fs) == Some{Cx.frames(x)} : Maybe<&2, List<&2, Cd.Frame>>}, Place(t, x, Cx.start(x), env, Cx.frames(x)))
+  K1.P2({D.Stack.den(Cx.env(x), fs) == Some{Cx.frames(x)} : Maybe<&2, List<&2, Cd.Frame>>}, Place(t, x, Cx.start(x), env, Cx.frames(x)))
 
 # What is known of the defs
 # -------------------------
@@ -826,3 +861,8 @@ def Ctx.own(cx: Dr.Ctx, -E: D.Env) -> Data:
 # what the optimizer knows, in the book of E. An act looks at one name
 def Ctx.fits(+cx: Dr.Ctx, -E: D.Env) -> Type:
   Sigma<&1, &1, Ctx.own(cx, E), _ => @+k: List<&2, Word(8n)> -> Name.known(cx, E, k)>
+def P2(-A: Data, -B: Data) -> Data:
+  Sigma<&2, &2, A, _ => B>
+
+def P3(-A: Data, -B: Data, -C: Data) -> Data:
+  P2(A, P2(B, C))

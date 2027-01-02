@@ -23,55 +23,42 @@ import ../../../Shared/proofs/split.bend as By
 # Numbers
 # -------
 
-def pow_fits_go(d: Nat) -> {N.fits(1n+d, P.Pow(d)) == True{} : Bool}:
+def pow_fits_go(d: Nat) -> K.Yes(N.fits(1n+d, P.Pow(d))):
   match d:
     case 0n:
       {==}
     case 1n++p:
       Q.fits.double(P.Pow(p), 1n+p, pow_fits_go(p))
 
-def pow_fits(+d: Nat, +h: {Nat.is_le(d, 24n) == True{} : Bool}) -> {N.fits(32n, P.Pow(d)) == True{} : Bool}:
-  %K.le.sub(1n+d, 32n, K.le.trans(1n+d, 25n, 32n, K.le.both(d, 24n, h), {==})) : {N.fits(_, P.Pow(d)) == True{} : Bool}
+def pow_fits(+d: Nat, +h: K.Yes(Nat.is_le(d, 24n))) -> K.Yes(N.fits(32n, P.Pow(d))):
+  %K.le.sub(1n+d, 32n, K.le.trans(1n+d, 25n, 32n, K.le.both(d, 24n, h), {==})) : K.Yes(N.fits(_, P.Pow(d)))
   N.fits.more(1n+d, Nat.sub(32n, 1n+d), P.Pow(d), pow_fits_go(d))
 
-def double_le(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}) -> {Nat.is_le(Nat.double(a), Nat.double(b)) == True{} : Bool}:
-  match a b:
-    case 0n +b:
-      K.le.of_zero(Nat.double(b))
-    case 1n+a 0n:
-      Ar.no({Nat.is_le(Nat.double(1n+a), 0n) == True{} : Bool}, h)
-    case 1n+a 1n+b:
-      double_le(a, b, h)
-
-def pow_le(d: Nat, e: Nat, h: {Nat.is_le(d, e) == True{} : Bool}) -> {Nat.is_le(P.Pow(d), P.Pow(e)) == True{} : Bool}:
+def pow_le(d: Nat, e: Nat, h: K.Yes(Nat.is_le(d, e))) -> K.Yes(Nat.is_le(P.Pow(d), P.Pow(e))):
   match d e:
     case 0n +e:
       K.lt.le(0n, P.Pow(e), P.pow_pos(e))
     case 1n+d 0n:
-      Ar.no({Nat.is_le(P.Pow(1n+d), 1n) == True{} : Bool}, h)
+      K.ff(K.Yes(Nat.is_le(P.Pow(1n+d), 1n)), h)
     case 1n++d 1n++e:
-      double_le(P.Pow(d), P.Pow(e), pow_le(d, e, h))
+      K.double_le(P.Pow(d), P.Pow(e), pow_le(d, e, h))
 
 # a place of the store has 24 bits
-def place_fits(+d: Nat, +hd: {Nat.is_le(d, 24n) == True{} : Bool}, +p: Nat, +hp: {Nat.is_lt(p, P.Pow(d)) == True{} : Bool}) -> {B.Fits(24n, U.U(p)) == True{} : Bool}:
+def place_fits(+d: Nat, +hd: K.Yes(Nat.is_le(d, 24n)), +p: Nat, +hp: K.Yes(Nat.is_lt(p, P.Pow(d)))) -> K.Yes(B.Fits(24n, U.U(p))):
   B.fits_nat(24n, U.U(p),
-    (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, P.fits_below(p, P.Pow(d), hp, pow_fits(d, hd)))) : {Nat.is_lt(_, P.Pow(24n)) == True{} : Bool};
+    (%Equal.sym(Nat, U32.to_nat(U.U(p)), p, U321.to.from(p, P.fits_below(p, P.Pow(d), hp, pow_fits(d, hd)))) : K.Yes(Nat.is_lt(_, P.Pow(24n)));
      K.lt.le.lt(p, P.Pow(d), P.Pow(24n), hp, pow_le(d, 24n, hd))))
 
-def le_ne_lt(a: Nat, b: Nat, h: {Nat.is_le(a, b) == True{} : Bool}, g: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_lt(a, b) == True{} : Bool}:
+def le_ne_lt(a: Nat, b: Nat, h: K.Yes(Nat.is_le(a, b)), g: K.No(Nat.is_eq(a, b))) -> K.Yes(Nat.is_lt(a, b)):
   match a b:
     case 0n 0n:
-      Ar.no({Nat.is_lt(0n, 0n) == True{} : Bool}, Equal.sym(Bool, True{}, False{}, g))
+      K.ff(K.Yes(Nat.is_lt(0n, 0n)), Equal.sym(Bool, True{}, False{}, g))
     case 0n 1n+_:
       {==}
     case 1n+a 0n:
-      Ar.no({Nat.is_lt(1n+a, 0n) == True{} : Bool}, h)
+      K.ff(K.Yes(Nat.is_lt(1n+a, 0n)), h)
     case 1n+a 1n+b:
       le_ne_lt(a, b, h, g)
-
-def ne_sym(+a: Nat, +b: Nat, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_eq(b, a) == False{} : Bool}:
-  %Q.neq.sym(a, b) : {_ == False{} : Bool}
-  h
 
 # Stamps
 # ------
@@ -79,15 +66,15 @@ def ne_sym(+a: Nat, +b: Nat, h: {Nat.is_eq(a, b) == False{} : Bool}) -> {Nat.is_
 # the stamp stays, or a later one comes
 type Stamp<-g: U32, -g2: U32> is Data:
   Stamp.same{e: {g2 == g : U32}}
-  Stamp.more{h: {St.Lt(g, g2) == True{} : Bool}}
+  Stamp.more{h: K.Yes(St.Lt(g, g2))}
 
-def lt_trans(+a: U32, +b: U32, +c: U32, h: {St.Lt(a, b) == True{} : Bool}, g: {St.Lt(b, c) == True{} : Bool}) -> {St.Lt(a, c) == True{} : Bool}:
+def lt_trans(+a: U32, +b: U32, +c: U32, h: K.Yes(St.Lt(a, b)), g: K.Yes(St.Lt(b, c))) -> K.Yes(St.Lt(a, c)):
   K.lt.le.lt(U32.to_nat(a), U32.to_nat(b), U32.to_nat(c), h, K.lt.weak(U32.to_nat(b), U32.to_nat(c), g))
 
-def old_stamp(+a: U32, +g: U32, +g2: U32, h: {St.Lt(a, g) == True{} : Bool}, s: Stamp<g, g2>) -> {St.Lt(a, g2) == True{} : Bool}:
+def old_stamp(+a: U32, +g: U32, +g2: U32, h: K.Yes(St.Lt(a, g)), s: Stamp<g, g2>) -> K.Yes(St.Lt(a, g2)):
   match s:
     case Stamp.same{e}:
-      %Equal.sym(U32, g2, g, e) : {St.Lt(a, _) == True{} : Bool}
+      %Equal.sym(U32, g2, g, e) : K.Yes(St.Lt(a, _))
       h
     case Stamp.more{h2}:
       lt_trans(a, g, g2, h, h2)
@@ -135,12 +122,12 @@ def heads_up(-k: Bool, -w: Mg.Rows, -w2: Mg.Rows, +x: Mg.Ext<w, w2>, +g: U32, +g
 
 # no step comes back
 def Dead(-m: St.M, -m2: St.M) -> Data:
-  {Bool.or(Bool.not(U32.is_zero(St.M.left(m))), U32.is_zero(St.M.left(m2))) == True{} : Bool}
+  K.Yes(Bool.or(Bool.not(U32.is_zero(St.M.left(m))), U32.is_zero(St.M.left(m2))))
 
 def may_up(+m: St.M, -m2: St.M, dd: Dead(m, m2), -P: Data, p: St.May<m, P>) -> St.May<m2, P>:
   match p:
     case St.May.dead{e}:
-      St.May.dead{By.bool(U32.is_zero(St.M.left(m)), b => @h: {Bool.or(Bool.not(b), U32.is_zero(St.M.left(m2))) == True{} : Bool} -> @e2: {b == True{} : Bool} -> {U32.is_zero(St.M.left(m2)) == True{} : Bool}, h => e2 => h, h => e2 => Ar.no({U32.is_zero(St.M.left(m2)) == True{} : Bool}, e2))(dd)(e)}
+      St.May.dead{By.bool(U32.is_zero(St.M.left(m)), b => @h: K.Yes(Bool.or(Bool.not(b), U32.is_zero(St.M.left(m2)))) -> @e2: K.Yes(b) -> St.Yes.left(m2), h => e2 => h, h => e2 => K.ff(St.Yes.left(m2), e2))(dd)(e)}
     case St.May.yes{_}:
       p
 

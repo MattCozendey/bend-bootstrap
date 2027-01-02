@@ -12,6 +12,7 @@ import ../../Runtime/proofs/arr_kept.bend as Ak
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
 
 def pure.list(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, hx: Ak.Pure(x), hy: Ak.Pure(y)) -> Ak.Pure(Re.List.tree(b, x, y)):
   match b:
@@ -42,7 +43,7 @@ def pure.list(b: Fl.Val, +x: Gc.Tree, +y: Gc.Tree, hx: Ak.Pure(x), hy: Ak.Pure(y
     case Fl.Val.con{_, _}:
       (hx, (hy, Unit{}))
 
-def pure.held(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, +no: {Gc.Wd.is_arr(w) == False{} : Bool}, h: Ak.Pure(xs)) -> Ak.Pure(Re.Held.tree(n, w, t, f, xs)):
+def pure.held(n: Nat, +w: Nt.Wd, +t: Nt.Cell, +f: Nt.Fn, +xs: Gc.Tree, +no: K.No(Gc.Wd.is_arr(w)), h: Ak.Pure(xs)) -> Ak.Pure(Re.Held.tree(n, w, t, f, xs)):
   match n:
     case 0n:
       no
@@ -63,7 +64,7 @@ def value(v: Fl.Val, +in: Bool) -> Ak.Pure(Re.Val.tree(v, in)):
     case Fl.Val.tup{_, +a, +b} +in0:
       (value(a, False{}), (value(b, False{}), Unit{}))
     case Fl.Val.ctor{+k, +vs} +in0:
-      By.nat(Fl.Val.length(vs), n => Ak.Pure(Re.Ctor.tree(n, k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}))), {==}, _ => value(vs, True{}))
+      By.nat(Fl.Val.length(vs), n => Ak.Pure(Re.tree.is_data(n, k, v, vs)), {==}, _ => value(vs, True{}))
     case Fl.Val.fun{+f, +vs} +in0:
       pure.held(Fl.Val.length(vs), Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}), {==}, value(vs, True{}))
     case Fl.Val.exp{+f, +vs} +in0:

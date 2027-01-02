@@ -7,9 +7,9 @@
 
 import Base
 import ../../Book/impl.bend as Bk
-import ../Naive/proofs/kit.bend as K
 import ../../Shared/proofs/lin.bend as L
 import ../../Shared/proofs/split.bend as By
+import ../../Shared/proofs/kit.bend as K1
 
 # Bytes
 # -----
@@ -234,7 +234,7 @@ def token.adds(n: Nat, +st: List<&2, Bk.Item>, +b: Word(8n)) -> Adds(Bk.Book.rea
         case 4n:
           top(s3 => Adds(Bk.Book.read.defs(s3), Stack.bytes(s3)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x122 => s122 => top(s3 => Adds(Bk.Book.read.defs(Con{Bk.Item.def{x122}, s3}), Stack.bytes(Con{Bk.Item.def{x122}, s3})), s122, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x22 => s22 => {==}), _ => _ => Unit{})
         case 5n:
-          top(s5 => Adds(Bk.Book.read.def(s5), Stack.bytes(s5)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x13 => s13 => top(s5 => Adds(Bk.Book.read.def(Con{Bk.Item.bool{x13}, s5}), Stack.bytes(Con{Bk.Item.bool{x13}, s5})), s13, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x23 => s23 => top(s5 => Adds(Bk.Book.read.def(Con{Bk.Item.bool{x13}, Con{Bk.Item.term{x23}, s5}}), Stack.bytes(Con{Bk.Item.bool{x13}, Con{Bk.Item.term{x23}, s5}})), s23, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s32 => top(s5 => Adds(Bk.Book.read.def(Con{Bk.Item.bool{x13}, Con{Bk.Item.term{x23}, Con{Bk.Item.term{x3}, s5}}}), Stack.bytes(Con{Bk.Item.bool{x13}, Con{Bk.Item.term{x23}, Con{Bk.Item.term{x3}, s5}}})), s32, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x4 => s4 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
+          top(s5 => Adds(Bk.Book.read.def(s5), Stack.bytes(s5)), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x13 => s13 => (-t1: Bk.Item = Bk.Item.bool{x13}; top(s5 => Adds(Bk.Book.read.def(Con{t1, s5}), Stack.bytes(Con{t1, s5})), s13, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x23 => s23 => top(s5 => Adds(Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x23}, s5}}), Stack.bytes(Con{t1, Con{Bk.Item.term{x23}, s5}})), s23, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s32 => top(s5 => Adds(Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x23}, Con{Bk.Item.term{x3}, s5}}}), Stack.bytes(Con{t1, Con{Bk.Item.term{x23}, Con{Bk.Item.term{x3}, s5}}})), s32, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x4 => s4 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
         case 6n:
           top(s6 => Adds(Bk.Book.read.var(s6), Stack.bytes(s6)), st, Unit{}, _ => _ => Unit{}, x14 => s14 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
         case 7n:
@@ -253,7 +253,7 @@ def Read.bytes(st: Maybe<List<&2, Bk.Item>>) -> Nat:
       0n
 
 def none.no(-G: Type, -ds: List<&2, Bk.Def>, e: {None{} == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> G:
-  K.ff(G, Equal.cong(Maybe<List<&2, Bk.Def>>, Bool, r => {\{Some: _ => True{}; \{None: False{}; \{}}} : @r2: Maybe<List<&2, Bk.Def>> -> Bool}(r), None{}, Some{ds}, e))
+  K1.ff(G, Equal.cong(Maybe<List<&2, Bk.Def>>, Bool, r => {\{Some: _ => True{}; \{None: False{}; \{}}} : @r2: Maybe<List<&2, Bk.Def>> -> Bool}(r), None{}, Some{ds}, e))
 
 # after a token that is wrong, nothing is read
 def go.none(xs: List<&2, Word(8n)>, -G: Type, -ds: List<&2, Bk.Def>, e: {Bk.Book.read.go(xs, None{}) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> G:
@@ -271,7 +271,7 @@ def next.took(r: Maybe<List<&2, Bk.Item>>, +l: Nat, +w: Nat, -d: Nat, a: Adds(r,
     case None{}:
       no({==})
     case Some{+s}:
-      Equal.trans(Nat, 2n+Nat.add(l, w), Nat.add(l, 2n+w), d, L.eq([l, w], [], L.P{L.C{2n}, L.P{L.V{0n}, L.V{1n}}}, L.P{L.V{0n}, L.P{L.C{2n}, L.V{1n}}}, {==}),
+      Equal.trans(Nat, 2n+Nat.add(l, w), Nat.add(l, 2n+w), d, L.eq([l, w], [], L.p.C2(), L.p.V9(), {==}),
         (%Equal.sym(Nat, 2n+w, Stack.bytes(s), a) : {Nat.add(l, _) == d : Nat}; h))
 
 # the bytes that come, and those that the stack took, are those of the book
@@ -280,7 +280,7 @@ def go.took(xs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>, +ds: List<&2, 
     case Nil{}:
       match st:
         case Some{s4}:
-          top(s3 => @e3: {Bk.Book.read.done(Some{s3}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Stack.bytes(s3) == Defs.bytes(ds, 0n) : Nat}, s4, e3 => none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.quan{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.nat{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.name{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.names{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.bool{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.term{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.def{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), +x => s3 => e3 => {\{Nil: e2 => Equal.cong(Maybe<List<&2, Bk.Def>>, Nat, r => Defs.bytes({\{Some: ds2 => ds2; \{None: Nil{}; \{}}} : @r2: Maybe<List<&2, Bk.Def>> -> List<&2, Bk.Def>}(r), 0n), Some{x}, Some{ds}, e2); \{Con: +i => +s2 => e2 => none.no({Defs.bytes(x, Stack.bytes(Con{i, s2})) == Defs.bytes(ds, 0n) : Nat}, ds, e2); \{}}} : @rest2: List<&2, Bk.Item> -> @e2: {Bk.Book.read.done(Some{Con{Bk.Item.defs{x}, rest2}}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Defs.bytes(x, Stack.bytes(rest2)) == Defs.bytes(ds, 0n) : Nat}}(s3, e3))(e)
+          top(s3 => @e3: {Bk.Book.read.done(Some{s3}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Stack.bytes(s3) == Defs.bytes(ds, 0n) : Nat}, s4, e3 => none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.quan{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.nat{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.name{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.names{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.bool{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.term{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), x => s3 => e3 => none.no({Stack.bytes(Con{Bk.Item.def{x}, s3}) == Defs.bytes(ds, 0n) : Nat}, ds, e3), +x => s3 => e3 => {\{Nil: e2 => Equal.cong(Maybe<List<&2, Bk.Def>>, Nat, r => Defs.bytes({\{Some: ds2 => ds2; \{None: Nil{}; \{}}} : @r2: Maybe<List<&2, Bk.Def>> -> List<&2, Bk.Def>}(r), 0n), Some{x}, Some{ds}, e2); \{Con: i => s2 => e2 => none.no({Defs.bytes(x, Stack.bytes(Con{i, s2})) == Defs.bytes(ds, 0n) : Nat}, ds, e2); \{}}} : @rest2: List<&2, Bk.Item> -> @e2: {Bk.Book.read.done(Some{Con{Bk.Item.defs{x}, rest2}}) == Some{ds} : Maybe<List<&2, Bk.Def>>} -> {Defs.bytes(x, Stack.bytes(rest2)) == Defs.bytes(ds, 0n) : Nat}}(s3, e3))(e)
         case None{}:
           none.no({0n == Defs.bytes(ds, 0n) : Nat}, ds, e)
     case Con{_, Nil{}}:
@@ -296,5 +296,5 @@ def go.took(xs: List<&2, Word(8n)>, st: Maybe<List<&2, Bk.Item>>, +ds: List<&2, 
 
 # the bytes of a book are the ones that the reader took for its defs
 def read.took(+p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>, e: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>}) -> {List.length(&2, Word(8n), p) == Defs.bytes(ds, 0n) : Nat}:
-  %K.add_zero(List.length(&2, Word(8n), p)) : {_ == Defs.bytes(ds, 0n) : Nat}
+  %K1.add.zero(List.length(&2, Word(8n), p)) : {_ == Defs.bytes(ds, 0n) : Nat}
   go.took(p, Some{Nil{}}, ds, e)

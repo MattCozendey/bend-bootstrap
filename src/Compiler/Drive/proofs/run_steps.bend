@@ -11,21 +11,22 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ../impl.bend as Dr
 import ./rel.bend as R
-import ./tab_kit.bend as K
 import ./tab_nat.bend as T
 import ./run.bend as N
 import ./run_kit.bend as Rk
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/proofs/lin.bend as L
 
 # Flow
 # ----
 
-def run.end(j: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: {Rk.is_next(r) == False{} : Bool}) -> {Fl.State.run(j, bs, r) == r : Fl.Step}:
+def run.end(j: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: K1.No(Rk.is_next(r))) -> {Fl.State.run(j, bs, r) == r : Fl.Step}:
   match j r:
     case 0n _:
       {==}
     case 1n+_ Fl.Step.next{_}:
-      K.ft({Fl.State.run(j, bs, r) == r : Fl.Step}, h)
+      K1.ft({Fl.State.run(j, bs, r) == r : Fl.Step}, h)
     case 1n+_ Fl.Step.done{_}:
       {==}
     case 1n+_ Fl.Step.stuck{}:
@@ -47,12 +48,12 @@ def run.add(a: Nat, +b: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step) -> {Fl.State.r
       Equal.sym(Fl.Step, Fl.State.run(b, bs, r), r, run.end(b, bs, r, {==}))
 
 # where the program has ended after n steps, it is after m steps
-def run.stays(n: Nat, m: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: {Rk.is_next(Fl.State.run(n, bs, r)) == False{} : Bool}, l: T.Le(n, m)) -> {Fl.State.run(m, bs, r) == Fl.State.run(n, bs, r) : Fl.Step}:
+def run.stays(n: Nat, m: Nat, +bs: List<&2, Fl.Block>, r: Fl.Step, h: K1.No(Rk.is_next(Fl.State.run(n, bs, r))), l: T.Le(n, m)) -> {Fl.State.run(m, bs, r) == Fl.State.run(n, bs, r) : Fl.Step}:
   match n m r:
     case 0n +m0 +r0:
       run.end(m0, bs, r0, h)
     case 1n+n0 0n +r0:
-      K.ff({Fl.State.run(0n, bs, r0) == Fl.State.run(1n+n0, bs, r0) : Fl.Step}, l)
+      K1.ff({Fl.State.run(0n, bs, r0) == Fl.State.run(1n+n0, bs, r0) : Fl.Step}, l)
     case 1n+n0 1n+m0 Fl.Step.next{+s}:
       run.stays(n0, m0, bs, Fl.State.step(bs, s), h, l)
     case 1n+n0 1n+m0 Fl.Step.done{_}:
@@ -72,12 +73,12 @@ def k.is_next(s: Cd.Step) -> Bool:
     case _:
       False{}
 
-def k.end(j: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: {k.is_next(r) == False{} : Bool}) -> {Cd.State.run(j, kd, r) == r : Cd.Step}:
+def k.end(j: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: K1.No(k.is_next(r))) -> {Cd.State.run(j, kd, r) == r : Cd.Step}:
   match j r:
     case 0n _:
       {==}
     case 1n+_ Cd.Step.next{_}:
-      K.ft({Cd.State.run(j, kd, r) == r : Cd.Step}, h)
+      K1.ft({Cd.State.run(j, kd, r) == r : Cd.Step}, h)
     case 1n+_ Cd.Step.done{_}:
       {==}
     case 1n+_ Cd.Step.stuck{}:
@@ -86,16 +87,16 @@ def k.end(j: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: {k.is_next(r) == False{}
       {==}
 
 # a step that is an end leads to no state
-def k.no(-G: Type, +j: Nat, +kd: List<&2, Cd.Def>, +r: Cd.Step, +h: {k.is_next(r) == False{} : Bool}, -t: Cd.State, e: {Cd.State.run(j, kd, r) == Cd.Step.next{t} : Cd.Step}) -> G:
-  K.ft(G, (%e : {k.is_next(_) == False{} : Bool}; (%Equal.sym(Cd.Step, Cd.State.run(j, kd, r), r, k.end(j, kd, r, h)) : {k.is_next(_) == False{} : Bool}; h)))
+def k.no(-G: Type, +j: Nat, +kd: List<&2, Cd.Def>, +r: Cd.Step, +h: K1.No(k.is_next(r)), -t: Cd.State, e: {Cd.State.run(j, kd, r) == Cd.Step.next{t} : Cd.Step}) -> G:
+  K1.ft(G, (%e : K1.No(k.is_next(_)); (%Equal.sym(Cd.Step, Cd.State.run(j, kd, r), r, k.end(j, kd, r, h)) : K1.No(k.is_next(_)); h)))
 
 # where K has ended after n steps, it is after m steps
-def k.stays(n: Nat, m: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: {k.is_next(Cd.State.run(n, kd, r)) == False{} : Bool}, l: T.Le(n, m)) -> {Cd.State.run(m, kd, r) == Cd.State.run(n, kd, r) : Cd.Step}:
+def k.stays(n: Nat, m: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: K1.No(k.is_next(Cd.State.run(n, kd, r))), l: T.Le(n, m)) -> {Cd.State.run(m, kd, r) == Cd.State.run(n, kd, r) : Cd.Step}:
   match n m r:
     case 0n +m0 +r0:
       k.end(m0, kd, r0, h)
     case 1n+n0 0n +r0:
-      K.ff({Cd.State.run(0n, kd, r0) == Cd.State.run(1n+n0, kd, r0) : Cd.Step}, l)
+      K1.ff({Cd.State.run(0n, kd, r0) == Cd.State.run(1n+n0, kd, r0) : Cd.Step}, l)
     case 1n+n0 1n+m0 Cd.Step.next{+s}:
       k.stays(n0, m0, kd, Cd.State.step(kd, s), h, l)
     case 1n+n0 1n+m0 Cd.Step.done{_}:
@@ -108,101 +109,62 @@ def k.stays(n: Nat, m: Nat, +kd: List<&2, Cd.Def>, r: Cd.Step, h: {k.is_next(Cd.
 # Numbers
 # -------
 
-def nat.eq(n: Nat, m: Nat, h: R.True(Nat.is_eq(n, m))) -> {n == m : Nat}:
-  match n m:
-    case 0n 0n:
-      {==}
-    case 0n 1n+m0:
-      K.ff({0n == 1n+m0 : Nat}, h)
-    case 1n+n0 0n:
-      K.ff({1n+n0 == 0n : Nat}, h)
-    case 1n+n0 1n+m0:
-      Equal.cong(Nat, Nat, z => 1n+z, n0, m0, nat.eq(n0, m0, h))
-
-def add.le.l(n: Nat, +m: Nat) -> T.Le(n, Nat.add(n, m)):
-  match n:
-    case 0n:
-      T.le.zero(m)
-    case 1n+n0:
-      add.le.l(n0, m)
-
-# n is less than m
-def lt.to(n: Nat, m: Nat, h: R.True(Nat.is_lt(n, m))) -> T.Le(1n+n, m):
-  match n m:
-    case 0n 0n:
-      K.ff(T.Le(1n, 0n), h)
-    case 0n 1n+m0:
-      T.le.zero(m0)
-    case 1n+n0 0n:
-      K.ff(T.Le(2n+n0, 0n), h)
-    case 1n+n0 1n+m0:
-      lt.to(n0, m0, h)
-
 # one of two numbers is at most the other
-def le.total(n: Nat, m: Nat) -> N.Alt(T.Le(n, m), T.Le(m, n)):
+def le.total(n: Nat, m: Nat) -> K1.Alt(T.Le(n, m), T.Le(m, n)):
   match n m:
     case 0n +m0:
-      (True{}, T.le.zero(m0))
+      (True{}, K1.le.of_zero(m0))
     case 1n+n0 0n:
       (False{}, {==})
     case 1n+n0 1n+m0:
       le.total(n0, m0)
 
-# K ends in one way
-def k.same(+n: Nat, +m: Nat, +kd: List<&2, Cd.Def>, +r: Cd.Step, h: {k.is_next(Cd.State.run(n, kd, r)) == False{} : Bool}, g: {k.is_next(Cd.State.run(m, kd, r)) == False{} : Bool}) -> {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}:
-  {\{Tuple: b => k => By.bool(b, b2 => @l2: R.Data.if(b2, T.Le(n, m), T.Le(m, n)) -> {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}, l2 => Equal.sym(Cd.Step, Cd.State.run(m, kd, r), Cd.State.run(n, kd, r), k.stays(n, m, kd, r, h, l2)), l2 => k.stays(m, n, kd, r, g, l2))(k); \{}} : @l3: N.Alt(T.Le(n, m), T.Le(m, n)) -> {Cd.State.run(n, kd, r) == Cd.State.run(m, kd, r) : Cd.Step}}(le.total(n, m))
-
 # each rank is less than 8
 def rank.le(+f: Nt.Fn, t: Dr.Tpl) -> T.Le(N.Rank.of(f, t), 8n):
   match t:
     case Dr.Tpl{+w, _, _, +sl}:
-      T.le.s(N.Rank.of(f, t), 7n,
-        T.le.add(N.Way.rank(w), 4n, Nat.add(N.Fn.rank(f), N.Slow.rank(sl)), 3n, {\{Fl.Way.fun: _ => {==}; \{Fl.Way.run: {==}; \{Fl.Way.exp: {==}; \{Fl.Way.frame: {==}; \{}}}}} : @w2: Fl.Way -> T.Le(N.Way.rank(w2), 4n)}(w), T.le.add(N.Fn.rank(f), 2n, N.Slow.rank(sl), 1n, {\{Nt.Fn.def: \{Nt.Side.call: _ => \{Zero: {==}; \{Succ: _ => {==}; \{}}}; \{Nt.Side.value: _ => _ => {==}; \{Nt.Side.tree: _ => _ => {==}; \{}}}}; \{Nt.Fn.rt: _ => {==}; \{}}} : @f2: Nt.Fn -> T.Le(N.Fn.rank(f2), 2n)}(f), By.bool(sl, sl2 => T.Le(N.Slow.rank(sl2), 1n), {==}, {==}))))
+      K1.le.succ(N.Rank.of(f, t), 7n, L.le.sum(N.Way.rank(w), 4n, Nat.add(N.Fn.rank(f), N.Slow.rank(sl)), 3n, {\{Fl.Way.fun: _ => {==}; \{Fl.Way.run: {==}; \{Fl.Way.exp: {==}; \{Fl.Way.frame: {==}; \{}}}}} : @w2: Fl.Way -> T.Le(N.Way.rank(w2), 4n)}(w), L.le.sum(N.Fn.rank(f), 2n, N.Slow.rank(sl), 1n, {\{Nt.Fn.def: \{Nt.Side.call: _ => \{Zero: {==}; \{Succ: _ => {==}; \{}}}; \{Nt.Side.value: _ => _ => {==}; \{Nt.Side.tree: _ => _ => {==}; \{}}}}; \{Nt.Fn.rt: _ => {==}; \{}}} : @f2: Nt.Fn -> T.Le(N.Fn.rank(f2), 2n)}(f), By.bool(sl, sl2 => T.Le(N.Slow.rank(sl2), 1n), {==}, {==}))))
 
 # later than a block of the rank q: further on, or at the same place with a smaller rank
 def On(-n: Nat, -m: Nat, -q: Nat, -r: Nat) -> Data:
-  N.Alt(T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+r, q)))
+  K1.Alt(T.Le(1n+n, m), K1.P2({n == m : Nat}, T.Le(1n+r, q)))
 
-def on.if(a: Bool, +b: Bool, +c: Bool, h: R.True(Bool.or(a, Bool.and(b, c)))) -> N.Alt(R.True(a), R.P2(R.True(b), R.True(c))):
+def on.if(a: Bool, +b: Bool, +c: Bool, h: K1.Yes(Bool.or(a, Bool.and(b, c)))) -> K1.Alt(K1.Yes(a), K1.P2(K1.Yes(b), K1.Yes(c))):
   match a:
     case True{}:
       (a, {==})
     case False{}:
-      +k = {h : R.True(Bool.and(b, c))}
-      (a, (K.and.l(b, c, k), K.and.r(b, c, k)))
+      +k = {h : K1.Yes(Bool.and(b, c))}
+      (a, (K1.and.l(b, c, k), K1.and.r(b, c, k)))
 
-def on.side(b: Bool, +n: Nat, +m: Nat, +q: Nat, +r: Nat, k: R.Data.if(b, R.True(Nat.is_lt(n, m)), R.P2(R.True(Nat.is_eq(n, m)), R.True(Nat.is_lt(r, q))))) -> On(n, m, q, r):
+def on.side(b: Bool, +n: Nat, +m: Nat, +q: Nat, +r: Nat, k: K1.Data.if(b, K1.Yes(Nat.is_lt(n, m)), K1.P2(K1.Yes(Nat.is_eq(n, m)), K1.Yes(Nat.is_lt(r, q))))) -> On(n, m, q, r):
   match b:
     case True{}:
-      (b, lt.to(n, m, k))
+      (b, K1.lt.le(n, m, k))
     case False{}:
       (e, l) = k
-      (b, (nat.eq(n, m, e), lt.to(r, q, l)))
+      (b, (K1.eq.nat(n, m, e), K1.lt.le(r, q, l)))
 
-def on.of(+n: Nat, +m: Nat, +q: Nat, +r: Nat, h: R.True(N.Later(n, m, q, r))) -> On(n, m, q, r):
-  {\{Tuple: b => k => on.side(b, n, m, q, r, k); \{}} : @h2: N.Alt(R.True(Nat.is_lt(n, m)), R.P2(R.True(Nat.is_eq(n, m)), R.True(Nat.is_lt(r, q)))) -> On(n, m, q, r)}(on.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), h))
+def on.of(+n: Nat, +m: Nat, +q: Nat, +r: Nat, h: K1.Yes(N.Later(n, m, q, r))) -> On(n, m, q, r):
+  {\{Tuple: b => k => on.side(b, n, m, q, r, k); \{}} : @h2: K1.Alt(K1.Yes(Nat.is_lt(n, m)), K1.P2(K1.Yes(Nat.is_eq(n, m)), K1.Yes(Nat.is_lt(r, q)))) -> On(n, m, q, r)}(on.if(Nat.is_lt(n, m), Nat.is_eq(n, m), Nat.is_lt(r, q), h))
 
-def on.zero.side(b: Bool, -n: Nat, -m: Nat, +q: Nat, +r: Nat, h: R.Data.if(b, T.Le(1n+n, m), R.P2({n == m : Nat}, T.Le(1n+r, q)))) -> On(n, m, q, 0n):
+def on.zero.side(b: Bool, -n: Nat, -m: Nat, +q: Nat, +r: Nat, h: K1.Data.if(b, T.Le(1n+n, m), K1.P2({n == m : Nat}, T.Le(1n+r, q)))) -> On(n, m, q, 0n):
   match b:
     case True{}:
       (b, h)
     case False{}:
       (e, l) = h
-      (b, (e, T.le.trans(1n, 1n+r, q, T.le.zero(r), l)))
+      (b, (e, K1.le.trans(1n, 1n+r, q, K1.le.of_zero(r), l)))
 
 def on.zero(-n: Nat, -m: Nat, +q: Nat, +r: Nat, h: On(n, m, q, r)) -> On(n, m, q, 0n):
   (b, k) = h
   on.zero.side(b, n, m, q, r, k)
 
-# what is later than a block of the rank 0 is later than one of any rank
-def later.more(+n: Nat, +m: Nat, -q: Nat, +r: Nat, h: R.True(N.Later(n, m, 0n, r))) -> R.True(N.Later(n, m, q, r)):
-  {\{True: _ => h2 => {==}; \{False: \{True: h2 => K.ff(R.True(Nat.is_lt(r, q)), h2); \{False: h2 => K.ff(R.True(False{}), h2); \{}}}; \{}}} : @a2: Bool -> @b2: Bool -> @h2: R.True(Bool.or(a2, Bool.and(b2, False{}))) -> R.True(Bool.or(a2, Bool.and(b2, Nat.is_lt(r, q))))}(Nat.is_lt(n, m), Nat.is_eq(n, m), (%By.nat(r, r2 => {Nat.is_lt(r2, 0n) == False{} : Bool}, {==}, _ => {==}) : R.True(Bool.or(Nat.is_lt(n, m), Bool.and(Nat.is_eq(n, m), _))); h))
-
 def on.le(+n: Nat, +m: Nat, -q: Nat, -r: Nat, h: On(n, m, q, r)) -> T.Le(n, m):
   (b, k) = h
   match b:
     case True{}:
-      T.le.trans(n, 1n+n, m, T.le.s(n, n, T.le.refl(n)), k)
+      K1.trans.succ(n, m, k)
     case False{}:
       (e, _) = k
-      T.le.eq(n, m, e)
+      L.eq.le(n, m, e)

@@ -9,6 +9,35 @@ import ./ops_base.bend as Ob
 import ./ops_prim.bend as Op
 import ./ops_arr.bend as Oa
 import ./ops_tag.bend as Ot
+import ../../../../Shared/proofs/split.bend as Spl
+import ../../../../Shared/proofs/limits.bend as Lim
+import ../../../../Shared/proofs/sums.bend as Sum
+import ../../../../Shared/proofs/half.bend as Hal
+import ../../../../Shared/proofs/num.bend as Num
+import ../../../../Shared/proofs/numop.bend as Num2
+import ../../../../Shared/proofs/eight.bend as Eig
+import ../../../../Shared/proofs/double.bend as Dou
+import ../../Machine/proofs/operand.bend as Ope
+import ../../Shader/proofs/meaning.bend as Mea
+import ../../Machine/impl.bend as Imp
+import ../../Machine/proofs/values.bend as Val
+import ../../../../Shared/proofs/arith.bend as Ari
+import ../../../../Shared/proofs/word.bend as Wor
+import ../../Machine/proofs/results.bend as Res
+import ../../../../Shared/shared.bend as Sha
+import ./turn.bend as Tur
+import ../../shared/word.bend as Wor2
+import ./ops_count.bend as Ops
+import ../../../../Shared/proofs/bits.bend as Bit
+import ../../../../Shared/proofs/u32.bend as U322
+import ../../../../Shared/proofs/logic.bend as Log
+import ../../../../Book/impl.bend as Imp2
+import ../../Machine/proofs/words.bend as Wor3
+import ./tests.bend as Tes
+import ../impl.bend as Imp3
+import ../../../../Shared/proofs/lin.bend as Lin
+import ../../Machine/proofs/run.bend as Run
+import ../../Shader/impl.bend as Imp4
 
 # Pure word-level soundness for Nt.Op.run (all 35 ops) and Cd.Special.field (all 4 cases)
 # =======================================================================================
@@ -83,10 +112,12 @@ def op(+o: Nt.Op, n: Re.Nums, +rx: Cd.Ref, +ry: Cd.Ref, +xl: U32, +xh: U32, +yl:
   Ob.CalcOk(Cd.Op.calc(o, rx, ry), n, rx, ry, xl, xh, yl, yh, r):
   match n:
     case Re.Nums{+ps, +ls}:
-      +p = Ob.run.of(o, x, y, r, erun)
-      +ec = K.p2.fst({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
-      +ef = K.p2.snd({Nt.Op.calc(o, x, y) == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
-      Nc.calc(o, x, y, r, u => v => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>} -> Ob.CalcOk(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), ec, +a => +b => +ev => +ia => +ib => (%ev : Turn(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, _); op.value(o, a, b, ps, ls, rx, ry, xl, xh, yl, yh, x, y, hb, ia, ib)))(irx)(iry)(ef)
+      +t1 = Nt.Op.calc(o, x, y)
+      -t2 = K.P2({t1 == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>})
+      +p = {{\{Tuple: w2 => \{Tuple: ec => +ef => (+ew = Ob.fit.eq(w2, r, ef); ((%ew : {t1 == Some{_} : Maybe<&2, Nt.Wd>}; ec), (%ew : {Nt.Wd.fit(_) == Some{r} : Maybe<&2, Nt.Wd>}; ef))); \{}}; \{}} : @s2: Sigma<&2, &2, Nt.Wd, w3 => K.P2({t1 == Some{w3} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w3) == Some{r} : Maybe<&2, Nt.Wd>})> -> t2}(Spl.maybe(Nt.Wd, t1, m => @e2: {Maybe.bind(&2, Nt.Wd, Nt.Wd, m, w => Nt.Wd.fit(w)) == Some{r} : Maybe<&2, Nt.Wd>} -> Sigma<&2, &2, Nt.Wd, w => K.P2({m == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, e2 => K.none.some(Nt.Wd, Sigma<&2, &2, Nt.Wd, w => K.P2({None{} == Some{w} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>})>, r, e2), w => e2 => (w, ({==}, e2)))(erun)) : t2}
+      +ec = K.p2.fst({t1 == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
+      +ef = K.p2.snd({t1 == Some{r} : Maybe<&2, Nt.Wd>}, {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>}, p)
+      Nc.calc(o, x, y, r, u => v => Re.Is(Re.Nums{ps, ls}, u, xl, xh) -> Re.Is(Re.Nums{ps, ls}, v, yl, yh) -> {Nt.Wd.fit(r) == Some{r} : Maybe<&2, Nt.Wd>} -> Ob.CalcOk(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, r), ec, a => b => ev => ia => ib => (%ev : Turn(Cd.Op.calc(o, rx, ry), Re.Nums{ps, ls}, rx, ry, xl, xh, yl, yh, _); op.value(o, a, b, ps, ls, rx, ry, xl, xh, yl, yh, x, y, hb, ia, ib)))(irx)(iry)(ef)
 
 # Cd.Special.field soundness (all 4 cases: succ, wcon field 0, wcon field 1, u32)
 # -------------------------------------------------------------------------------

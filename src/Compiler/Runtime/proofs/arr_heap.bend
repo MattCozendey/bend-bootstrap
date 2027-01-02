@@ -14,6 +14,7 @@ import ./gc_mem.bend as M
 import ./gc_ops.bend as O
 import ./arr_ops.bend as Ao
 import ./arr_state.bend as As
+import ./terms.bend as Te
 
 # the q words from the address 2 on are the same
 def Low(q: Nat, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
@@ -68,7 +69,7 @@ def Shift(+q: Nat, s: Nt.State, t: Nt.State) -> Data:
 def shift.of(+q: Nat, s: Nt.State, t: Nt.State, h: As.Moves(s, t)) -> Shift(q, s, t):
   match s t h:
     case Nt.State{+m, _, _, _, _} Nt.State{+n, _, _, _, _} Tuple{o, more}:
-      ({\{Inl: +e => (%Equal.sym(List<&2, Nt.Wd>, n, m, e) : Low(q, m, _); low.refl(q, m)); \{Inr: \{Tuple: +f => e => (%Equal.sym(List<&2, Nt.Wd>, n, Nt.Wds.set(m, Nt.Flat.at(), f), e) : Low(q, m, _); low.flat(q, m, f)); \{}}; \{}}} : @h2: As.Only(m, n) -> Low(q, m, n)}(o), more)
+      ({\{Inl: e => (%Equal.sym(List<&2, Nt.Wd>, n, m, e) : Low(q, m, _); low.refl(q, m)); \{Inr: \{Tuple: +f => e => (%Equal.sym(List<&2, Nt.Wd>, n, Nt.Wds.set(m, Nt.Flat.at(), f), e) : Low(q, m, _); low.flat(q, m, f)); \{}}; \{}}} : @h2: As.Only(m, n) -> Low(q, m, n)}(o), more)
 
 def shift.trans(+q: Nat, s: Nt.State, t: Nt.State, u: Nt.State, a: Shift(q, s, t), b: Shift(q, t, u)) -> Shift(q, s, u):
   match s t u a b:
@@ -135,6 +136,10 @@ def State.pages(s: Nt.State) -> Nat:
     case Nt.State{_, _, pages, _, _}:
       pages
 
+def mul.words(s: Nt.State) -> Nat:
+  Nat.mul(State.pages(s), Nt.Page.words())
+
+
 def shift.pages(-q: Nat, s: Nt.State, t: Nt.State, h: Shift(q, s, t)) -> {State.pages(t) == State.pages(s) : Nat}:
   match s t h:
     case Nt.State{_, _, _, _, _} Nt.State{_, _, _, _, _} Tuple{_, Tuple{_, Tuple{e, _}}}:
@@ -146,12 +151,13 @@ def shift.max(-q: Nat, s: Nt.State, t: Nt.State, h: Shift(q, s, t)) -> {Sp.State
       e
 
 # Rt code: the word at x, and a write to it
-def load(+m: List<&2, Nt.Wd>, +pages: Nat, +x: Nat, +v: Nt.Wd, +in: Sp.Le(1n+x, Nat.mul(pages, Nt.Page.words())), hv: {Nt.Mem.get(m, x) == v : Nt.Wd}) -> {Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n) == Some{v} : Maybe<&2, Nt.Wd>}:
-  Equal.trans(Maybe<&2, Nt.Wd>, Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n), Some{Nt.Mem.get(m, x)}, Some{v}, O.load(m, pages, Nat.mul(pages, Nt.Page.words()), x, 0n, {==}, in), O.some(Nt.Wd, Nt.Mem.get(m, x), v, hv))
+def load(+m: List<&2, Nt.Wd>, +pages: Nat, +x: Nat, +v: Nt.Wd, +in: Sp.Le(1n+x, Te.mul.of2(pages)), hv: {Nt.Mem.get(m, x) == v : Nt.Wd}) -> {Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n) == Some{v} : Maybe<&2, Nt.Wd>}:
+  %K.some.eq(Nt.Wd, Nt.Mem.get(m, x), v, hv) : {Nt.Mem.load(m, pages, Nt.Wd.adr{x}, 0n) == _ : Maybe<&2, Nt.Wd>}
+  O.load(m, pages, Te.mul.of2(pages), x, 0n, {==}, in)
 
-def store(s: Nt.State, +x: Nat, +w: Nt.Wd, +in: Sp.Le(1n+x, Nat.mul(State.pages(s), Nt.Page.words())), +two: Sp.Le(2n, x)) -> {Nt.State.store(s, x, w) == Some{Write(s, x, w)} : Maybe<&2, Nt.State>}:
+def store(s: Nt.State, +x: Nat, +w: Nt.Wd, +in: Sp.Le(1n+x, mul.words(s)), +two: Sp.Le(2n, x)) -> {Nt.State.store(s, x, w) == Some{Write(s, x, w)} : Maybe<&2, Nt.State>}:
   match s:
     case Nt.State{+m, +gs, +pages, +max, +oks}:
-      %Equal.sym(Bool, Nt.Mem.has(x, pages), True{}, K.le.lt(x, Nat.mul(pages, Nt.Page.words()), in)) : {Nt.State.store.if(_ && Bool.not(Nat.is_eq(x, Nt.Flat.at())), x, w, m, gs, pages, max, oks) == Some{Nt.State{Nt.Wds.set(m, x, w), gs, pages, max, oks}} : Maybe<&2, Nt.State>}
+      %Equal.sym(Bool, Nt.Mem.has(x, pages), True{}, K.le.lt(x, Te.mul.of2(pages), in)) : {Nt.State.store.if(_ && Bool.not(Nat.is_eq(x, Nt.Flat.at())), x, w, m, gs, pages, max, oks) == Some{Nt.State{Nt.Wds.set(m, x, w), gs, pages, max, oks}} : Maybe<&2, Nt.State>}
       %Equal.sym(Bool, Nat.is_eq(x, Nt.Flat.at()), False{}, O.not.flat(x, two)) : {Nt.State.store.if(Bool.not(_), x, w, m, gs, pages, max, oks) == Some{Nt.State{Nt.Wds.set(m, x, w), gs, pages, max, oks}} : Maybe<&2, Nt.State>}
       {==}

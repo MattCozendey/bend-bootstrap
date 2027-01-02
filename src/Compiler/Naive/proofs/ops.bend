@@ -8,6 +8,8 @@ import ../impl.bend as Nv
 import ../spec.bend as Sp
 import ./kit.bend as K
 import ./vals.bend as V
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Drive/proofs/terms.bend as Te
 
 # Runs of instructions
 # --------------------
@@ -17,15 +19,13 @@ def OpS(op: Nv.Op, -kd: List<&2, Cd.Def>, -X: Cd.Val, -Y: Cd.Val) -> Data:
   match op:
     case Nv.Op.open{a}:
       Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, vs =>
-        K.P2({Cd.Atom.val(kd, X, a) == Some{Cd.Val.con{v, vs}} : Maybe<&2, Cd.Val>}, {Cd.Val.snoc(Cd.Val.snoc(X, v), vs) == Y : Cd.Val})>>
+        K1.P2({Cd.Atom.val(kd, X, a) == Some{Cd.Val.con{v, vs}} : Maybe<&2, Cd.Val>}, {Te.snoc.snoc(X, v, vs) == Y : Cd.Val})>>
     case Nv.Op.con{a, b}:
       Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, w =>
-        K.P2({Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, K.P2({Cd.Atom.val(kd, X, b) == Some{w} : Maybe<&2, Cd.Val>},
-          {Cd.Val.snoc(X, Cd.Val.con{v, w}) == Y : Cd.Val}))>>
+        K1.P2({Cd.Atom.val(kd, X, a) == Some{v} : Maybe<&2, Cd.Val>}, K1.P2({Cd.Atom.val(kd, X, b) == Some{w} : Maybe<&2, Cd.Val>}, {Te.snoc.con(X, v, w) == Y : Cd.Val}))>>
     case Nv.Op.unpair{a}:
       Sigma<&2, &2, Bk.Quan, q => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, Cd.Val, w =>
-        K.P2({Cd.Atom.val(kd, X, a) == Some{Cd.Val.tup{q, v, w}} : Maybe<&2, Cd.Val>},
-          {Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}), v), w) == Y : Cd.Val})>>>
+        K1.P2({Cd.Atom.val(kd, X, a) == Some{Cd.Val.tup{q, v, w}} : Maybe<&2, Cd.Val>}, {Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Te.lab.quan(q)), v), w) == Y : Cd.Val})>>>
 
 # the instructions ops, the last one first, make the environment X from X0
 def Ex(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: Cd.Val, -X: Cd.Val) -> Data:
@@ -33,7 +33,7 @@ def Ex(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: Cd.Val, -X: Cd.Val) -> 
     case Nil{}:
       {X0 == X : Cd.Val}
     case Con{op, rest}:
-      Sigma<&2, &2, Cd.Val, X1 => K.P2(Ex(rest, kd, X0, X1), OpS(op, kd, X1, X))>
+      Sigma<&2, &2, Cd.Val, X1 => K1.P2(Ex(rest, kd, X0, X1), OpS(op, kd, X1, X))>
 
 def ops.one(op: Nv.Op, c: Cd.Code) -> Cd.Code:
   match op:
@@ -45,19 +45,19 @@ def ops.one(op: Nv.Op, c: Cd.Code) -> Cd.Code:
       Cd.Code.unpair{a, c}
 
 def op.run(+kd: List<&2, Cd.Def>, +op: Nv.Op, +X: Cd.Val, -Y: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: OpS(op, kd, X, Y)) ->
-  {K.path(1n, kd, Cd.Step.next{Cd.State{ops.one(op, c), X, fs}}) == K.At{Cd.Step.next{Cd.State{c, Y, fs}}, 0n} : K.At}:
-  K.one(kd, Cd.State{ops.one(op, c), X, fs}, Cd.Step.next{Cd.State{c, Y, fs}}, {\{Nv.Op.open: +a => \{Tuple: +v => \{Tuple: +vs => \{Tuple: e => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.open{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.con{v, vs}}, e) : {Cd.Step.with(_, x => Cd.Step.open(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(X, v), vs), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{Nv.Op.con: +a => +b => \{Tuple: +v => \{Tuple: +w => \{Tuple: e => \{Tuple: i => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.con{a, b, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, e) : {Cd.Step.with2(_, Cd.Atom.val(kd, X, b), x => y => Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{x, y}), fs}}) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{v, w}), fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, b), Some{w}, i) : {Cd.Step.with2(Some{v}, _, x => y => Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{x, y}), fs}}) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(X, Cd.Val.con{v, w}), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{}}; \{Nv.Op.unpair: +a => \{Tuple: +q => \{Tuple: +v => \{Tuple: +w => \{Tuple: e => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.unpair{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.tup{q, v, w}}, e) : {Cd.Step.with(_, x => Cd.Step.unpair(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Cd.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}), v), w), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{}}; \{}}}} : @op2: Nv.Op -> @h2: OpS(op2, kd, X, Y) -> {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{ops.one(op2, c), X, fs}}) == Cd.Step.next{Cd.State{c, Y, fs}} : Cd.Step}}(op, h), {\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op3: Nv.Op -> {Sp.State.words(kd, Cd.State{ops.one(op3, c), X, fs}) == None{} : Maybe<&2, Nat>}}(op))
+  {K.path(1n, kd, Cd.Step.next{Cd.State{ops.one(op, c), X, fs}}) == K.At{Te.next.State(c, Y, fs), 0n} : K.At}:
+  K.one(kd, Cd.State{ops.one(op, c), X, fs}, Te.next.State(c, Y, fs), {\{Nv.Op.open: +a => \{Tuple: +v => \{Tuple: +vs => \{Tuple: e => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.open{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.con{v, vs}}, e) : {Cd.Step.with(_, x => Cd.Step.open(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Te.snoc.snoc(X, v, vs), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{Nv.Op.con: +a => +b => \{Tuple: +v => \{Tuple: +w => \{Tuple: e => \{Tuple: i => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.con{a, b, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{v}, e) : {Cd.Step.with2(_, Cd.Atom.val(kd, X, b), x => y => Cd.Step.next{Cd.State{c, Te.snoc.con(X, x, y), fs}}) == Cd.Step.next{Cd.State{c, Te.snoc.con(X, v, w), fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, b), Some{w}, i) : {Cd.Step.with2(Some{v}, _, x => y => Cd.Step.next{Cd.State{c, Te.snoc.con(X, x, y), fs}}) == Cd.Step.next{Cd.State{c, Te.snoc.con(X, v, w), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{}}; \{Nv.Op.unpair: +a => \{Tuple: +q => \{Tuple: +v => \{Tuple: +w => \{Tuple: e => g => (%g : {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{Cd.Code.unpair{a, c}, X, fs}}) == Cd.Step.next{Cd.State{c, _, fs}} : Cd.Step}; %Equal.sym(Maybe<&2, Cd.Val>, Cd.Atom.val(kd, X, a), Some{Cd.Val.tup{q, v, w}}, e) : {Cd.Step.with(_, x => Cd.Step.unpair(x, c, X, fs)) == Cd.Step.next{Cd.State{c, Cd.Val.snoc(Cd.Val.snoc(Cd.Val.snoc(X, Te.lab.quan(q)), v), w), fs}} : Cd.Step}; {==}); \{}}; \{}}; \{}}; \{}}; \{}}}} : @op2: Nv.Op -> @h2: OpS(op2, kd, X, Y) -> {Cd.State.run(1n, kd, Cd.Step.next{Cd.State{ops.one(op2, c), X, fs}}) == Te.next.State(c, Y, fs) : Cd.Step}}(op, h), {\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op3: Nv.Op -> {Sp.State.words(kd, Cd.State{ops.one(op3, c), X, fs}) == None{} : Maybe<&2, Nat>}}(op))
 
 def ex.run(ops: List<&2, Nv.Op>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, -X: Cd.Val, +c: Cd.Code, +fs: List<&2, Cd.Frame>, h: Ex(ops, kd, X0, X)) ->
-  K.KR(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, c), X0, fs}}, Cd.Step.next{Cd.State{c, X, fs}}):
+  K.KR(kd, Cd.Step.next{Cd.State{Nv.Ops.code(ops, c), X0, fs}}, Te.next.State(c, X, fs)):
   match ops:
     case Nil{}:
       %h : K.KR(kd, Cd.Step.next{Cd.State{c, X0, fs}}, Cd.Step.next{Cd.State{c, _, fs}})
       K.kr.refl(kd, Cd.Step.next{Cd.State{c, X0, fs}})
     case Con{+op, +rest}:
       (+X1, he, ho) = h
-      %{\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op2: Nv.Op -> {Nv.Ops.code(rest, ops.one(op2, c)) == Nv.Ops.code(Con{op2, rest}, c) : Cd.Code}}(op) : K.KR(kd, Cd.Step.next{Cd.State{_, X0, fs}}, Cd.Step.next{Cd.State{c, X, fs}})
-      K.kr.trans(kd, Cd.Step.next{Cd.State{Nv.Ops.code(rest, ops.one(op, c)), X0, fs}}, Cd.Step.next{Cd.State{ops.one(op, c), X1, fs}}, Cd.Step.next{Cd.State{c, X, fs}},
+      %{\{Nv.Op.open: _ => {==}; \{Nv.Op.con: _ => _ => {==}; \{Nv.Op.unpair: _ => {==}; \{}}}} : @op2: Nv.Op -> {Nv.Ops.code(rest, ops.one(op2, c)) == Nv.Ops.code(Con{op2, rest}, c) : Cd.Code}}(op) : K.KR(kd, Cd.Step.next{Cd.State{_, X0, fs}}, Te.next.State(c, X, fs))
+      K.kr.trans(kd, Cd.Step.next{Cd.State{Nv.Ops.code(rest, ops.one(op, c)), X0, fs}}, Cd.Step.next{Cd.State{ops.one(op, c), X1, fs}}, Te.next.State(c, X, fs),
         ex.run(rest, kd, X0, X1, ops.one(op, c), fs, he),
         (1n, op.run(kd, op, X1, X, c, fs, ho)))
 
@@ -82,13 +82,12 @@ def on(o: Nv.Ops) -> Nat:
 # the instructions of o, from X0, end in an environment that has X1 at its
 # start, the value v at the atom of o, and its length
 def Tr(-kd: List<&2, Cd.Def>, -X0: Cd.Val, -X1: Cd.Val, -o: Nv.Ops, -v: Cd.Val) -> Data:
-  Sigma<&2, &2, Cd.Val, X => K.P2(Ex(oo(o), kd, X0, X), K.P2(V.Ext(X1, X),
-    K.P2({Cd.Atom.val(kd, X, oa(o)) == Some{v} : Maybe<&2, Cd.Val>}, {V.len(X) == on(o) : Nat})))>
+  Sigma<&2, &2, Cd.Val, X => K1.P2(Ex(oo(o), kd, X0, X), K1.P2(V.Ext(X1, X), K1.P2({Cd.Atom.val(kd, X, oa(o)) == Some{v} : Maybe<&2, Cd.Val>}, {V.len(X) == on(o) : Nat})))>
 
 def tr.ext2(-kd: List<&2, Cd.Def>, -X0: Cd.Val, -X1: Cd.Val, +v: Cd.Val, +w: Cd.Val, -o: Nv.Ops, -r: Cd.Val,
   h: Tr(kd, X0, Cd.Val.snoc(Cd.Val.snoc(X1, v), w), o, r)) -> Tr(kd, X0, X1, o, r):
   (X, e, x, a, n) = h
-  (X, e, V.ext.con2(X1, v, w, X, x), a, n)
+  (X, e, V.ext.con(X1, v, X, V.ext.con(Cd.Val.snoc(X1, v), w, X, x)), a, n)
 
 def tr.ext1(-kd: List<&2, Cd.Def>, -X0: Cd.Val, -X1: Cd.Val, +v: Cd.Val, -o: Nv.Ops, -r: Cd.Val,
   h: Tr(kd, X0, Cd.Val.snoc(X1, v), o, r)) -> Tr(kd, X0, X1, o, r):
@@ -106,7 +105,7 @@ def Ats(xs: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, -X: Cd.Val, W: List<&2, Cd
     case Nil{}:
       match W:
         case Nil{}:
-          {True{} == True{} : Bool}
+          K1.Yes(True{})
         case Con{_, _}:
           Empty
     case Con{x, rest}:
@@ -114,7 +113,7 @@ def Ats(xs: List<&2, Cd.Atom>, -kd: List<&2, Cd.Def>, -X: Cd.Val, W: List<&2, Cd
         case Nil{}:
           Empty
         case Con{w, ws}:
-          K.P2({Cd.Atom.val(kd, X, x) == Some{w} : Maybe<&2, Cd.Val>}, Ats(rest, kd, X, ws))
+          K1.P2({Cd.Atom.val(kd, X, x) == Some{w} : Maybe<&2, Cd.Val>}, Ats(rest, kd, X, ws))
 
 def ats.old(xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X: Cd.Val, W: List<&2, Cd.Val>, +w: Cd.Val, h: Ats(xs, kd, X, W)) ->
   Ats(xs, kd, Cd.Val.snoc(X, w), W):
@@ -157,7 +156,8 @@ def tr.rebuild(xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X0: Cd.Val, +X: Cd
           Empty.absurd(Tr(kd, X0, X, Nv.Ops.rebuild(xs, b, n, ops), v), hw)
         case Con{+w, +ws}:
           (hx, hr) = hw
-          tr.ext1(kd, X0, X, Cd.Val.con{w, v}, Nv.Ops.rebuild(rest, Cd.Atom.loc{n}, 1n+n, Con{Nv.Op.con{x, b}, ops}), rb(ws, Cd.Val.con{w, v}),
-            tr.rebuild(rest, kd, X0, Cd.Val.snoc(X, Cd.Val.con{w, v}), ws, Cd.Atom.loc{n}, Cd.Val.con{w, v}, 1n+n, Con{Nv.Op.con{x, b}, ops},
+          +t1: Cd.Val = Cd.Val.con{w, v}
+          tr.ext1(kd, X0, X, t1, Nv.Ops.rebuild(rest, Cd.Atom.loc{n}, 1n+n, Con{Nv.Op.con{x, b}, ops}), rb(ws, t1),
+            tr.rebuild(rest, kd, X0, Te.snoc.con(X, w, v), ws, Cd.Atom.loc{n}, t1, 1n+n, Con{Nv.Op.con{x, b}, ops},
               (X, he, w, v, hx, hb, {==}),
-              V.len.snoc2(X, Cd.Val.con{w, v}, n, hn), V.at.new2(X, Cd.Val.con{w, v}, n, hn), ats.old(rest, kd, X, ws, Cd.Val.con{w, v}, hr)))
+              V.len.snoc2(X, t1, n, hn), V.at.new2(X, t1, n, hn), ats.old(rest, kd, X, ws, t1, hr)))

@@ -15,22 +15,23 @@ import ./tab_spec.bend as T
 import ./run.bend as N
 import ./run_spec.bend as W
 import ./run_kit.bend as Kt
-import ./world_grows.bend as G
 import ./world_fits.bend as F
 import ./drive_does.bend as Do
 import ./drive_long.bend as Lo
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../Select/proofs/terms.bend as Te
 
 # The world
 # ---------
 
 # next: what comes after the code of the jump. The world after it has the block u
 def Next(-next: Fl.Code -> Dr.World -> Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Type:
-  @+u: Nat -> @+w: Dr.World -> @+f: W.World.fits(w, t, lo) -> @+e: {W.Todos.find(W.World.todos(w), u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>} -> Do.Does(next(Dr.Plain.code(cx, u, t), w), cx, x, q, p, env, fs)
+  @+u: Nat -> @+w: Dr.World -> @+f: W.World.fits(w, t, lo) -> @+e: {W.find.todos(w, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>} -> Do.Does(next(Dr.Plain.code(cx, u, t), w), cx, x, q, p, env, fs)
 
 # the world has the number u of the plain version from now on
 def plain.put(+u: Nat, +v: Nat, +ms: Dr.Memos, +td: List<&2, Dr.Todo>, +z: Nat, -next: Fl.Code -> Dr.World -> Dr.Driven, -cx: Dr.Ctx, -t: Dr.Tpl, -lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>,
-  a: R.True(W.Todos.go_down(td, v, lo)), b: W.Memos.fit(ms, td), +e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, k: Next(next, cx, t, lo, x, q, p, env, fs)) -> Do.Does(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, x, q, p, env, fs):
+  a: K1.Yes(W.Todos.go_down(td, v, lo)), b: W.Memos.fit(ms, td), +e: {W.Todos.find(td, u) == Some{Dr.Tpl.plain(t)} : Maybe<&2, Dr.Tpl>}, k: Next(next, cx, t, lo, x, q, p, env, fs)) -> Do.Does(next(Dr.Plain.code(cx, u, t), Dr.World{v, ms, td, z, Some{u}}), cx, x, q, p, env, fs):
   k(u)(Dr.World{v, ms, td, z, Some{u}})((a, (b, e)))(e)
 
 def plain.does(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World -> Dr.Driven, +lo: Nat, -x: R.Cx, -q: Nat, -p: Fs.Prog, -env: Fl.Val, -fs: List<&2, Fl.Frame>, f: W.World.fits(w, t, lo), k: Next(next, cx, t, lo, x, q, p, env, fs)) ->
@@ -39,14 +40,14 @@ def plain.does(w: Dr.World, +cx: Dr.Ctx, +t: Dr.Tpl, -next: Fl.Code -> Dr.World 
     case Dr.World{+v, +ms, +td, +z, Some{+u}} Tuple{a, Tuple{b, e}}:
       plain.put(u, v, ms, td, z, next, cx, t, lo, x, q, p, env, fs, a, b, e, k)
     case Dr.World{+v, +ms, +td, +z, None{}} +f0:
-      {\{Dr.Placed: +u2 => \{Dr.World: +v2 => +ms2 => +td2 => +z2 => _ => \{Tuple: \{Tuple: a2 => \{Tuple: b2 => _ => \{Tuple: _ => e2 => plain.put(u2, v2, ms2, td2, z2, next, cx, t, lo, x, q, p, env, fs, a2, b2, e2, k); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @r2: Dr.Placed -> @d2: F.Placed.fits(r2, Dr.Tpl.plain(t), t, lo, w) -> Do.Does(Dr.Plain.new(r2, cx, t, next), cx, x, q, p, env, fs)}(Dr.World.place(w, Dr.Tpl.plain(t)), F.place.go(w, Dr.Tpl.plain(t), t, lo, f0))
+      {\{Dr.Placed: u2 => \{Dr.World: v2 => ms2 => td2 => z2 => _ => \{Tuple: \{Tuple: a2 => \{Tuple: b2 => _ => \{Tuple: _ => e2 => plain.put(u2, v2, ms2, td2, z2, next, cx, t, lo, x, q, p, env, fs, a2, b2, e2, k); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @r2: Dr.Placed -> @d2: F.Placed.fits(r2, Dr.Tpl.plain(t), t, lo, w) -> Do.Does(Dr.Plain.new(r2, cx, t, next), cx, x, q, p, env, fs)}(Dr.World.place(w, Dr.Tpl.plain(t)), F.place.go(w, Dr.Tpl.plain(t), t, lo, f0))
 
 def guard.back(v: Maybe<&2, Fl.Val>, r: Dr.Driven, +t: Nt.Num, +a: Fl.Atom, +no: Fl.Code, -cx: Dr.Ctx, +x: R.Cx, -q: Nat, +p: Fs.Prog, +env: Fl.Val, +fs: List<&2, Fl.Frame>, -s: Dr.St, +e: {Fl.Atom.val(env, a) == v : Maybe<&2, Fl.Val>}, i: R.Guard.is(v, t, x, env, s),
   back: N.Runs(p, x, R.Cx.start(x), q, Fl.State{no, env, fs}), go: @+h: R.Right(s, x, env) -> Do.Does(r, cx, x, q, p, env, fs)) -> Do.Does(Dr.Driven.guard(t, a, no, r), cx, x, q, p, env, fs):
   match v:
     case Some{+u}:
       (+k, j) = i
-      Do.guard.does(Fl.Val.is_num(t, u), r, t, a, no, cx, x, q, p, env, fs, u, e, k, {==}, By.bool(Fl.Val.is_num(t, u), yes => @i2: R.Data.if(yes, R.Right(s, x, env), Unit) -> Do.If(yes, Do.Does(r, cx, x, q, p, env, fs), N.Runs(p, x, R.Cx.start(x), q, Fl.State{no, env, fs})), i2 => go(i2), i2 => back)(j))
+      Do.guard.does(Fl.Val.is_num(t, u), r, t, a, no, cx, x, q, p, env, fs, u, e, k, {==}, By.bool(Fl.Val.is_num(t, u), yes => @i2: K1.Data.if(yes, R.Right(s, x, env), Unit) -> Do.If(yes, Do.Does(r, cx, x, q, p, env, fs), N.Runs(p, x, R.Cx.start(x), q, Fl.State{no, env, fs})), i2 => go(i2), i2 => back)(j))
     case None{}:
       Empty.absurd(Do.Does(Dr.Driven.guard(t, a, no, r), cx, x, q, p, env, fs), i)
 
@@ -77,7 +78,7 @@ def view.paths(v: Maybe<&2, Fl.View>, r: Dr.Driven, next: Dr.World -> Dr.Chooser
   Do.Paths(R.Way.view(v, k, n, env), r, next, o, t, lo, cx, x, q, p, env, fs):
   match v:
     case Some{Fl.View{+b, +vs}}:
-      {\{True: \{True: e2 => i2 => yes(Fl.Val.append(env, vs))(Lo.longer.append(env0, env, vs, l))((%Equal.sym(Nat, n, Fl.Val.length(vs), G.nat.eq(n, Fl.Val.length(vs), e2)) : R.Right(Dr.St.shaped(s, a, k, j, y, z, _), x, Fl.Val.append(env, vs)); i2)); \{False: e2 => i2 => back; \{}}}; \{False: _ => e2 => i2 => no(i2); \{}}} : @same2: Bool -> @full2: Bool -> @e2: {Nat.is_eq(n, Fl.Val.length(vs)) == full2 : Bool} -> @i2: R.Shape.hit(same2, x, env, vs, a, k, j, y, z, s, m) -> Do.Paths(R.Way.hit(same2, full2, env, vs), r, next, o, t, lo, cx, x, q, p, env, fs)}(Sd.Name.is_eq(b, k), Nat.is_eq(n, Fl.Val.length(vs)), {==}, i)
+      {\{True: \{True: e2 => i2 => yes(Fl.Val.append(env, vs))(Lo.longer.append(env0, env, vs, l))((%Equal.sym(Nat, n, Fl.Val.length(vs), K1.eq.nat(n, Fl.Val.length(vs), e2)) : R.Right(Dr.St.shaped(s, a, k, j, y, z, _), x, Fl.Val.append(env, vs)); i2)); \{False: e2 => i2 => back; \{}}}; \{False: _ => e2 => i2 => no(i2); \{}}} : @same2: Bool -> @full2: Bool -> @e2: {Te.is_eq.of2(n, vs) == full2 : Bool} -> @i2: R.Shape.hit(same2, x, env, vs, a, k, j, y, z, s, m) -> Do.Paths(R.Way.hit(same2, full2, env, vs), r, next, o, t, lo, cx, x, q, p, env, fs)}(Sd.Name.is_eq(b, k), Te.is_eq.of2(n, vs), {==}, i)
     case None{}:
       i
 
@@ -89,7 +90,7 @@ def arm.paths(v: Maybe<&2, Fl.Val>, r: Dr.Driven, next: Dr.World -> Dr.Chooser -
   Do.Paths(R.Way.arm(v, k, n, env), r, next, o, t, lo, cx, x, q, p, env, fs):
   match v:
     case Some{Fl.Val.odd{+b}}:
-      By.bool(Sd.Name.is_eq(b, k), same => @i2: R.Data.if(same, Unit, R.Right(m, x, env)) -> Do.Paths(R.Way.hit(same, False{}, env, Fl.Val.nil{}), r, next, o, t, lo, cx, x, q, p, env, fs), i2 => back, i2 => no(i2))(i)
+      By.bool(Sd.Name.is_eq(b, k), same => @i2: K1.Data.if(same, Unit, R.Right(m, x, env)) -> Do.Paths(R.Way.hit(same, False{}, env, Fl.Val.nil{}), r, next, o, t, lo, cx, x, q, p, env, fs), i2 => back, i2 => no(i2))(i)
     case Some{Fl.Val.lab{+b}}:
       view.paths(Fl.Val.view(Fl.Val.lab{b}), r, next, o, t, lo, cx, x, q, p, env0, env, fs, a, k, j, y, z, s, m, n, i, l, back, yes, no)
     case Some{Fl.Val.rfl{}}:

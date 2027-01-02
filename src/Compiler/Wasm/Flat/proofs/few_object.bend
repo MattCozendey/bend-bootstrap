@@ -244,7 +244,7 @@ def adds.fit(es: List<&2, Em.Body>, +o: Ob.Obj, +xs: N.Keys(), h: Bodies.only(es
     case Con{Em.Body{+t, +ls, +ps}, +rest}:
       (i, j) = h
       +b = {Em.Body{t, ls, ps} : Em.Body}
-      adds.fit(rest, Ob.Obj.add(b, o), xs, j, {\{Em.Body: +t2 => +ls2 => +ps2 => \{Tuple: i2 => _ => (+f = {Em.Body{t2, ls2, ps2} : Em.Body}; +s = Oj.Start(Oj.Obj.tabs(o)); +ts = Tk.toks(ps2, Tk.B(11, Nil{})); same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o), toks.fit(Oj.toks.fn(f), s, xs, locals.only(ls2, ts, xs, toks.only(ps2, Tk.B(11, Nil{}), xs, i2, Unit{})), same(Lk.Obj.labels(o), Lo.Ls(s), xs, La.start.labs(o), g)))); \{}}; \{}} : @b2: Em.Body -> @h2: Bodies.only([b2], xs) -> Few.Fit(Lk.Obj.labels(Ob.Obj.add(b2, o)), xs)}(b, (i, Unit{})))
+      adds.fit(rest, Ob.Obj.add(b, o), xs, j, {\{Em.Body: t2 => +ls2 => +ps2 => \{Tuple: i2 => _ => (+f = {Em.Body{t2, ls2, ps2} : Em.Body}; +s = Oj.Start(Oj.Obj.tabs(o)); +ts = Tk.toks(ps2, Tk.B(11, Nil{})); same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o), toks.fit(Oj.toks.fn(f), s, xs, locals.only(ls2, ts, xs, toks.only(ps2, Tk.B(11, Nil{}), xs, i2, Unit{})), same(Lk.Obj.labels(o), Lo.Ls(s), xs, La.start.labs(o), g)))); \{}}; \{}} : @b2: Em.Body -> @h2: Bodies.only([b2], xs) -> Few.Fit(Lk.Obj.labels(Ob.Obj.add(b2, o)), xs)}(b, (i, Unit{})))
 
 # What an object weighs
 # ---------------------
@@ -263,12 +263,6 @@ def labs.table(o: Ob.Obj) -> {Weight.labs(Pla.Obj.weight(o)) == Pla.Table.size(L
   match o:
     case Ob.Obj{_, _, _, Ob.Tables{_, _, _, _}}:
       {==}
-
-# FACT: an object whose codes name only labels of xs has at most as many as xs
-def labs(+fs: List<&2, Nt.Fun>, +xs: N.Keys(), h: Bodies.only(Oj.Funs.put(fs), xs)) -> {Nat.is_le(Weight.labs(Pla.Obj.weight(Ob.Obj.of(fs))), List.length(&2, N.Key(), xs)) == True{} : Bool}:
-  +o = Ob.Obj.of(fs)
-  %Equal.sym(Nat, Weight.labs(Pla.Obj.weight(o)), Pla.Table.size(Lk.Obj.labels(o)), labs.table(o)) : {Nat.is_le(_, List.length(&2, N.Key(), xs)) == True{} : Bool}
-  Few.room(Lk.Obj.labels(o), xs, (%Equal.sym(Ob.Obj, Ob.Obj.of(fs), Oj.adds(Oj.Funs.put(fs), Ob.Obj.empty()), Oj.funs(fs, Ob.Obj.empty())) : Few.Fit(Lk.Obj.labels(_), xs); adds.fit(Oj.Funs.put(fs), Ob.Obj.empty(), xs, h, K.le.of_zero(Few.hits(xs, Nm.Trie.empty{})))))
 
 def Funs(o: Ob.Obj) -> Nat:
   Weight.funs(Pla.Obj.weight(o))
@@ -290,4 +284,5 @@ def funs.go(fs: List<&2, Nt.Fun>, +o: Ob.Obj) -> {Funs(Ob.Obj.funs(fs, o)) == Na
 
 # FACT: it has as many functions as it was made of
 def funs(+fs: List<&2, Nt.Fun>) -> {Funs(Ob.Obj.of(fs)) == List.length(&2, Nt.Fun, fs) : Nat}:
-  Equal.trans(Nat, Funs(Ob.Obj.of(fs)), Nat.add(List.length(&2, Nt.Fun, fs), 0n), List.length(&2, Nt.Fun, fs), funs.go(fs, Ob.Obj.empty()), K.add.zero(List.length(&2, Nt.Fun, fs)))
+  %K.add.zero(List.length(&2, Nt.Fun, fs)) : {Funs(Ob.Obj.of(fs)) == _ : Nat}
+  funs.go(fs, Ob.Obj.empty())

@@ -9,7 +9,6 @@ import Base
 import ../../Code/impl.bend as Cd
 import ../../Code/spec.bend as Ks
 import ../../Naive/spec.bend as Sp
-import ../../Naive/proofs/kit.bend as K
 import ../../../Shared/proofs/lin.bend as L
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Dr
@@ -23,17 +22,21 @@ import ./tab_names.bend as Tn
 import ./tab_first.bend as Tf
 import ./code_kit.bend as Ki
 import ./code_sym.bend as Sy
-import ./val_num.bend as Vn
 import ./val_fields.bend as Vf
 import ./val_norm.bend as Vo
 import ./call_few.bend as F
 import ./call_take.bend as Ta
 import ./call_words.bend as Wo
+import ./terms.bend as Te
+import ../../Select/proofs/terms.bend as Te2
 
 # The table of the arguments
 # --------------------------
 
 # the name of the value p
+
+def absurd.den(-kd: List<&2, Cd.Def>, -gs: D.Rho(), -ds: List<&2, Bool>, -i: Nat, -vs: Cd.Val, s: Empty) -> R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)):
+  Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
 
 def ent(p: Nat) -> Dr.Ent:
   Dr.Ent{Some{Fl.Atom.loc{p}}, Dr.Node.any{}, Dr.Sort.any{}, None{}}
@@ -59,46 +62,44 @@ def seq.list(n: Nat) -> {D.Ix.list(seq(n), n) == ents(n) : List<&2, Dr.Ent>}:
     case 0n:
       {==}
     case 1n+(+p):
-      Equal.trans(List<&2, Dr.Ent>, D.Ix.list(seq(1n+p), 1n+p), Con{ent(p), D.Ix.list(seq(p), p)}, ents(1n+p), Tv.list.push(seq(p), p, ent(p)),
-        Equal.cong(List<&2, Dr.Ent>, List<&2, Dr.Ent>, z => Con{ent(p), z}, D.Ix.list(seq(p), p), ents(p), seq.list(p)))
+      %seq.list(p) : {D.Ix.list(seq(1n+p), 1n+p) == Con{ent(p), _} : List<&2, Dr.Ent>}
+      Tv.list.push(seq(p), p, ent(p))
 
 def news.seq(r: Nat, +m: Nat) -> {Dr.Tab.news(r, Dr.Tab{seq(m), m, m}, Dr.Sort.any{}, None{}) == Dr.Tab{seq(Nat.add(r, m)), Nat.add(r, m), Nat.add(r, m)} : Dr.Tab}:
   match r:
     case 0n:
       {==}
     case 1n+(+p):
-      %K.add_succ(p, m) : {Dr.Tab.news(p, Dr.Tab{seq(1n+m), 1n+m, 1n+m}, Dr.Sort.any{}, None{}) == Dr.Tab{seq(_), _, _} : Dr.Tab}
+      %Wk.add.succ(p, m) : {Dr.Tab.news(p, Dr.Tab{seq(1n+m), 1n+m, 1n+m}, Dr.Sort.any{}, None{}) == Dr.Tab{seq(_), _, _} : Dr.Tab}
       news.seq(p, 1n+m)
 
 def args.tab(+n: Nat) -> {Dr.Tab.args(n) == Dr.Tab{seq(n), n, n} : Dr.Tab}:
-  %K.add_zero(n) : {Dr.Tab.args(n) == Dr.Tab{seq(_), _, _} : Dr.Tab}
+  %Wk.add.zero(n) : {Dr.Tab.args(n) == Dr.Tab{seq(_), _, _} : Dr.Tab}
   news.seq(n, 0n)
 
-def seq.right(n: Nat) -> R.True(D.Ents.are_right(seq(n), n, n)):
+def seq.right(n: Nat) -> Wk.Yes(D.Ents.are_right(seq(n), n, n)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
       %Equal.sym(Maybe<&2, Dr.Ent>, Dr.Ix.get(seq(1n+p), p), Some{ent(p)}, Ix.set.at(seq(p), p, ent(p))) :
-        R.True(D.Ent.right(_, seq(1n+p), p, 1n+p, j => D.Ents.are_right(seq(1n+p), p, j)))
-      K.and.i(Nat.is_eq(1n+p, 1n+p), D.Ents.are_right(seq(1n+p), p, p), Vn.nat.same(1n+p),
-        (%Equal.sym(Bool, D.Ents.are_right(seq(1n+p), p, p), D.Ents.are_right(seq(p), p, p), Tv.right.agree(seq(1n+p), seq(p), p, p, Tv.agree.set(seq(p), p, ent(p), p, Wk.le.refl(p)))) : R.True(_); seq.right(p)))
+        Wk.Yes(D.Ent.right(_, seq(1n+p), p, 1n+p, j => D.Ents.are_right(seq(1n+p), p, j)))
+      Wk.and.i(Nat.is_eq(1n+p, 1n+p), D.Ents.are_right(seq(1n+p), p, p), Wk.eq.refl(1n+p), (%Equal.sym(Bool, D.Ents.are_right(seq(1n+p), p, p), D.Ents.are_right(seq(p), p, p), Tv.right.agree(seq(1n+p), seq(p), p, p, Tv.agree.set(seq(p), p, ent(p), p, Wk.le.refl(p)))) : Wk.Yes(_); seq.right(p)))
 
-def ents.fit(n: Nat, +env: Fl.Val) -> R.True(D.Ents.fit(ents(n), env)):
+def ents.fit(n: Nat, +env: Fl.Val) -> Wk.Yes(D.Ents.fit(ents(n), env)):
   match n:
     case 0n:
       {==}
     case 1n+(+p):
       ents.fit(p, env)
 
-def seq.fit(+n: Nat, +env: Fl.Val) -> R.True(D.Ents.fit(D.Ix.list(seq(n), n), env)):
-  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(seq(n), n), ents(n), seq.list(n)) : R.True(D.Ents.fit(_, env))
+def seq.fit(+n: Nat, +env: Fl.Val) -> Wk.Yes(D.Ents.fit(D.Ix.list(seq(n), n), env)):
+  %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(seq(n), n), ents(n), seq.list(n)) : Wk.Yes(D.Ents.fit(_, env))
   ents.fit(n, env)
 
 # the table is right for n values
-def seq.fits(+n: Nat, +env: Fl.Val, l: {Fl.Val.length(env) == n : Nat}) -> R.True(D.Tab.fits(False{}, Dr.Tab{seq(n), n, n}, env)):
-  K.and.i(D.Ents.are_right(seq(n), n, n), Bool.and(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(seq(n), n), env)), seq.right(n),
-    K.and.i(Nat.is_eq(n, Fl.Val.length(env)), D.Ents.fit(D.Ix.list(seq(n), n), env), (%Equal.sym(Nat, Fl.Val.length(env), n, l) : R.True(Nat.is_eq(n, _)); Vn.nat.same(n)), seq.fit(n, env)))
+def seq.fits(+n: Nat, +env: Fl.Val, l: {Fl.Val.length(env) == n : Nat}) -> Wk.Yes(D.Tab.fits(False{}, Dr.Tab{seq(n), n, n}, env)):
+  Wk.and.i(D.Ents.are_right(seq(n), n, n), Bool.and(Te2.is_eq.of2(n, env), D.Ents.fit(D.Ix.list(seq(n), n), env)), seq.right(n), Wk.and.i(Te2.is_eq.of2(n, env), D.Ents.fit(D.Ix.list(seq(n), n), env), (%Equal.sym(Nat, Fl.Val.length(env), n, l) : Wk.Yes(Nat.is_eq(n, _)); Wk.eq.refl(n)), seq.fit(n, env)))
 
 # What the names stand for
 # ------------------------
@@ -120,7 +121,7 @@ def rest(gs: D.Rho()) -> D.Rho():
     case Nil{}:
       gs
 
-def cut.next(gs: D.Rho(), p: Nat, h: R.True(Nat.is_lt(p, D.Rho.length(gs)))) -> {D.Rho.snoc(cut(gs, p), D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}:
+def cut.next(gs: D.Rho(), p: Nat, h: Wk.Yes(Nat.is_lt(p, D.Rho.length(gs)))) -> {D.Rho.snoc(cut(gs, p), D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}:
   match gs p:
     case Nil{} +q:
       Tk.lt.zero({D.Rho.snoc(cut(gs, q), D.Rho.at(gs, q)) == cut(gs, 1n+q) : D.Rho()}, q, h)
@@ -129,28 +130,31 @@ def cut.next(gs: D.Rho(), p: Nat, h: R.True(Nat.is_lt(p, D.Rho.length(gs)))) -> 
     case Con{_, Con{_, _}} 0n:
       {==}
     case Con{+v, +rest} 1n+(+q):
-      Equal.cong(D.Rho(), D.Rho(), z => Con{v, z}, D.Rho.snoc(cut(rest, q), D.Rho.at(rest, q)), cut(rest, 1n+q), cut.next(rest, q, h))
+      %cut.next(rest, q, h) : {Con{v, D.Rho.snoc(cut(rest, q), D.Rho.at(rest, q))} == Con{v, _} : D.Rho()}
+      {==}
 
 def cut.all(gs: D.Rho()) -> {cut(gs, D.Rho.length(gs)) == gs : D.Rho()}:
   match gs:
     case Nil{}:
       {==}
     case Con{+v, +rest}:
-      Equal.cong(D.Rho(), D.Rho(), z => Con{v, z}, cut(rest, D.Rho.length(rest)), rest, cut.all(rest))
+      %cut.all(rest) : {Con{v, cut(rest, D.Rho.length(rest))} == Con{v, _} : D.Rho()}
+      {==}
 
 def ents.eval(n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), +h: Ki.Le(n, D.Rho.length(gs))) -> {D.Ents.eval(kd, ents(n), gs) == cut(gs, n) : D.Rho()}:
   match n:
     case 0n:
       cut.zero(gs)
     case 1n+(+p):
-      %Equal.sym(D.Rho(), D.Ents.eval(kd, ents(p), gs), cut(gs, p), ents.eval(p, kd, gs, Ki.le.trans(p, 1n+p, D.Rho.length(gs), Ki.le.up(p, p, Ki.le.refl(p)), h))) : {D.Rho.snoc(_, D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}
-      cut.next(gs, p, Ki.lt.of(p, D.Rho.length(gs), h))
+      %Equal.sym(D.Rho(), D.Ents.eval(kd, ents(p), gs), cut(gs, p), ents.eval(p, kd, gs, Wk.le.trans(p, 1n+p, D.Rho.length(gs), Wk.succ.refl2(p), h))) : {D.Rho.snoc(_, D.Rho.at(gs, p)) == cut(gs, 1n+p) : D.Rho()}
+      cut.next(gs, p, Wk.le.lt(p, D.Rho.length(gs), h))
 
 # the names stand for the values that the block gets
 def seq.all(+n: Nat, +kd: List<&2, Cd.Def>, +gs: D.Rho(), l: {D.Rho.length(gs) == n : Nat}) -> {D.Ents.eval(kd, D.Ix.list(seq(n), n), gs) == gs : D.Rho()}:
   %Equal.sym(List<&2, Dr.Ent>, D.Ix.list(seq(n), n), ents(n), seq.list(n)) : {D.Ents.eval(kd, _, gs) == gs : D.Rho()}
   %l : {D.Ents.eval(kd, ents(_), gs) == gs : D.Rho()}
-  Equal.trans(D.Rho(), D.Ents.eval(kd, ents(D.Rho.length(gs)), gs), cut(gs, D.Rho.length(gs)), gs, ents.eval(D.Rho.length(gs), kd, gs, Ki.le.refl(D.Rho.length(gs))), cut.all(gs))
+  %cut.all(gs) : {D.Ents.eval(kd, ents(D.Rho.length(gs)), gs) == _ : D.Rho()}
+  ents.eval(D.Rho.length(gs), kd, gs, Wk.le.refl(D.Rho.length(gs)))
 
 # The list of the arguments
 # -------------------------
@@ -166,13 +170,13 @@ def past.zero(gs: D.Rho()) -> {past(gs, 0n) == gs : D.Rho()}:
       {==}
 
 # the name i stands for the first one of the values from i on
-def past.at(gs: D.Rho(), i: Nat, -v: Maybe<&2, Cd.Val>, -q: D.Rho(), +e: {past(gs, i) == Con{v, q} : D.Rho()}) -> R.P2({D.Rho.at(gs, i) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == q : D.Rho()}):
+def past.at(gs: D.Rho(), i: Nat, -v: Maybe<&2, Cd.Val>, -q: D.Rho(), +e: {past(gs, i) == Con{v, q} : D.Rho()}) -> Wk.P2({D.Rho.at(gs, i) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == q : D.Rho()}):
   match gs i:
     case Nil{} +j:
-      K.ff(R.P2({D.Rho.at(gs, j) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+j) == q : D.Rho()}), Equal.cong(D.Rho(), Bool, z => {\{Con: _ => _ => True{}; \{Nil: False{}; \{}}} : @gs2: D.Rho() -> Bool}(z), gs, Con{v, q}, e))
+      Wk.ff(Wk.P2({D.Rho.at(gs, j) == v : Maybe<&2, Cd.Val>}, {past(gs, 1n+j) == q : D.Rho()}), Equal.cong(D.Rho(), Bool, z => {\{Con: _ => _ => True{}; \{Nil: False{}; \{}}} : @gs2: D.Rho() -> Bool}(z), gs, Con{v, q}, e))
     case Con{+w, +t} 0n:
       (Equal.cong(D.Rho(), Maybe<&2, Cd.Val>, z => {\{Con: v2 => _ => v2; \{Nil: None{}; \{}}} : @gs3: D.Rho() -> Maybe<&2, Cd.Val>}(z), gs, Con{v, q}, e),
-        Equal.trans(D.Rho(), past(t, 0n), t, q, past.zero(t), Equal.cong(D.Rho(), D.Rho(), z => rest(z), gs, Con{v, q}, e)))
+        (%e : {past(t, 0n) == rest(_) : D.Rho()}; past.zero(t)))
     case Con{_, +t} 1n+(+j):
       past.at(t, j, v, q, e)
 
@@ -183,78 +187,50 @@ def list.den(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs), +kd: List<&2, C
     case Nil{} Cd.Val.nil{}:
       {==}
     case Con{+d, +ds2} Cd.Val.con{+v, +ys}:
-      Ki.p2.use({D.Rho.at(gs, i) == Some{v} : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == D.Rho.of(ys) : D.Rho()}, R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(1n+F.len(ds2), i))), Ta.zip(ds, vs)),
-        past.at(gs, i, Some{v}, D.Rho.of(ys), e),
-        a => b => Sy.con.mk(Some{Cd.Val.lab{Cd.Name.quan(d)}}, D.Sym.den(kd, gs, Dr.Sym.con{Dr.Sym.nam{i}, Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))}), Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Ta.zip(ds2, ys)}, {==},
-          Sy.con.mk(D.Rho.at(gs, i), D.Sym.den(kd, gs, Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))), v, Ta.zip(ds2, ys), a, list.den(ds2, ys, s, kd, gs, 1n+i, b))))
-    case Nil{} Cd.Val.tup{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.lab{_}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.rfl{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.opq{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.fun{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.exp{_, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Nil{} Cd.Val.pap{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
+      -t1 = Dr.Args.zip(ds2, Dr.Sym.nams(F.len(ds2), 1n+i))
+      Wk.both({D.Rho.at(gs, i) == Some{v} : Maybe<&2, Cd.Val>}, {past(gs, 1n+i) == D.Rho.of(ys) : D.Rho()}, R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(1n+F.len(ds2), i))), Ta.zip(ds, vs)), past.at(gs, i, Some{v}, D.Rho.of(ys), e), a => b => Sy.con.mk(Some{Cd.Val.lab{Cd.Name.quan(d)}}, D.Sym.den(kd, gs, Dr.Sym.con{Dr.Sym.nam{i}, t1}), Cd.Val.lab{Cd.Name.quan(d)}, Cd.Val.con{v, Ta.zip(ds2, ys)}, {==},
+          Sy.con.mk(D.Rho.at(gs, i), D.Sym.den(kd, gs, t1), v, Ta.zip(ds2, ys), a, list.den(ds2, ys, s, kd, gs, 1n+i, b))))
+    case _ Cd.Val.tup{_, _, _}:
+      absurd.den(kd, gs, ds, i, vs, s)
+    case _ Cd.Val.lab{_}:
+      absurd.den(kd, gs, ds, i, vs, s)
+    case _ Cd.Val.rfl{}:
+      absurd.den(kd, gs, ds, i, vs, s)
+    case _ Cd.Val.opq{}:
+      absurd.den(kd, gs, ds, i, vs, s)
+    case _ Cd.Val.fun{_, _, _}:
+      absurd.den(kd, gs, ds, i, vs, s)
+    case _ Cd.Val.exp{_, _}:
+      absurd.den(kd, gs, ds, i, vs, s)
+    case _ Cd.Val.pap{_, _, _}:
+      absurd.den(kd, gs, ds, i, vs, s)
     case Nil{} Cd.Val.con{_, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.tup{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.lab{_}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.rfl{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.opq{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.fun{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.exp{_, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
-    case Con{_, _} Cd.Val.pap{_, _, _}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
+      absurd.den(kd, gs, ds, i, vs, s)
     case Con{_, _} Cd.Val.nil{}:
-      Empty.absurd(R.Is(D.Sym.den(kd, gs, Dr.Args.zip(ds, Dr.Sym.nams(F.len(ds), i))), Ta.zip(ds, vs)), s)
+      absurd.den(kd, gs, ds, i, vs, s)
 
 def same.length(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> {D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}:
   match ds vs:
     case Nil{} Cd.Val.nil{}:
       {==}
     case Con{_, +ds2} Cd.Val.con{_, +ys}:
-      Equal.cong(Nat, Nat, z => 1n+z, D.Rho.length(D.Rho.of(ys)), F.len(ds2), same.length(ds2, ys, s))
-    case Nil{} Cd.Val.tup{_, _, _}:
+      %same.length(ds2, ys, s) : {1n+D.Rho.length(D.Rho.of(ys)) == 1n+_ : Nat}
+      {==}
+    case _ Cd.Val.tup{_, _, _}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.lab{_}:
+    case _ Cd.Val.lab{_}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.rfl{}:
+    case _ Cd.Val.rfl{}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.opq{}:
+    case _ Cd.Val.opq{}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.fun{_, _, _}:
+    case _ Cd.Val.fun{_, _, _}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.exp{_, _}:
+    case _ Cd.Val.exp{_, _}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.pap{_, _, _}:
+    case _ Cd.Val.pap{_, _, _}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
     case Nil{} Cd.Val.con{_, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.tup{_, _, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.lab{_}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.rfl{}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.opq{}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.fun{_, _, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.exp{_, _}:
-      Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.pap{_, _, _}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
     case Con{_, _} Cd.Val.nil{}:
       Empty.absurd({D.Rho.length(D.Rho.of(vs)) == F.len(ds) : Nat}, s)
@@ -264,43 +240,31 @@ def k.length(ds: List<&2, Bool>, vs: Cd.Val, s: Ta.Same(ds, vs)) -> {Vf.Val.leng
     case Nil{} Cd.Val.nil{}:
       {==}
     case Con{_, +ds2} Cd.Val.con{_, +ys}:
-      Equal.cong(Nat, Nat, z => 1n+z, Vf.Val.length(ys), F.len(ds2), k.length(ds2, ys, s))
-    case Nil{} Cd.Val.tup{_, _, _}:
+      %k.length(ds2, ys, s) : {1n+Vf.Val.length(ys) == 1n+_ : Nat}
+      {==}
+    case _ Cd.Val.tup{_, _, _}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.lab{_}:
+    case _ Cd.Val.lab{_}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.rfl{}:
+    case _ Cd.Val.rfl{}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.opq{}:
+    case _ Cd.Val.opq{}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.fun{_, _, _}:
+    case _ Cd.Val.fun{_, _, _}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.exp{_, _}:
+    case _ Cd.Val.exp{_, _}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Nil{} Cd.Val.pap{_, _, _}:
+    case _ Cd.Val.pap{_, _, _}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
     case Nil{} Cd.Val.con{_, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.tup{_, _, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.lab{_}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.rfl{}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.opq{}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.fun{_, _, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.exp{_, _}:
-      Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
-    case Con{_, _} Cd.Val.pap{_, _, _}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
     case Con{_, _} Cd.Val.nil{}:
       Empty.absurd({Vf.Val.length(vs) == F.len(ds) : Nat}, s)
 
 # a list of values of Flow is as long as the one of K
 def flow.length(+ds: List<&2, Bool>, +us: Fl.Val, +E: D.Env, +vs: Cd.Val, h: R.Is(D.Val.den(E, us), vs), s: Ta.Same(ds, vs)) -> {Fl.Val.length(us) == F.len(ds) : Nat}:
-  Equal.trans(Nat, Fl.Val.length(us), Vf.Val.length(vs), F.len(ds), Equal.sym(Nat, Vf.Val.length(vs), Fl.Val.length(us), Vo.length.same(us, E, vs, h)), k.length(ds, vs, s))
+  %Vo.length.same(us, E, vs, h) : {_ == F.len(ds) : Nat}
+  k.length(ds, vs, s)
 
 # The place
 # ---------
@@ -316,7 +280,7 @@ def table.eval(+ds: List<&2, Bool>, +vs: Cd.Val, s: Ta.Same(ds, vs), +kd: List<&
   seq.all(F.len(ds), kd, D.Rho.of(vs), same.length(ds, vs, s))
 
 # LEMMA: the first block of the def is where K's call goes
-def pos.ok(+ds: List<&2, Bool>, +c: Cd.Code, +E: D.Env, +us: Fl.Val, +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +du: R.Is(D.Val.den(E, us), vs), +s: Ta.Same(ds, vs), w: R.True(Ks.Val.are_terms(vs))) ->
+def pos.ok(+ds: List<&2, Bool>, +c: Cd.Code, +E: D.Env, +us: Fl.Val, +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +du: R.Is(D.Val.den(E, us), vs), +s: Ta.Same(ds, vs), w: Wk.Yes(Ks.Val.are_terms(vs))) ->
   {D.Tpl.pos(Dr.Def.entry(ds, c), E, us, gs) == Some{Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, vs)), gs}}} : Maybe<&2, Cd.Step>}:
   +n = F.len(ds)
   +kd = D.Env.defs(E)
@@ -324,12 +288,12 @@ def pos.ok(+ds: List<&2, Bool>, +c: Cd.Code, +E: D.Env, +us: Fl.Val, +vs: Cd.Val
   %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{vs}, du) : {D.Tpl.pos.of(_, D.Fit.terms{}, body(ds, c), Dr.Tab.args(n), kd, us, gs) == z : Maybe<&2, Cd.Step>}
   %Equal.sym(Dr.Tab, Dr.Tab.args(n), table(ds), args.tab(n)) : {D.Tpl.pos.of(Some{vs}, D.Fit.terms{}, body(ds, c), _, kd, us, gs) == z : Maybe<&2, Cd.Step>}
   %Equal.sym(Bool, Bool.and(D.Vals.fit(D.Fit.terms{}, vs), D.Tab.fits(False{}, table(ds), us)), True{},
-    K.and.i(D.Vals.fit(D.Fit.terms{}, vs), D.Tab.fits(False{}, table(ds), us), w, seq.fits(n, us, flow.length(ds, us, E, vs, du, s)))) :
+    Wk.and.i(D.Vals.fit(D.Fit.terms{}, vs), D.Tab.fits(False{}, table(ds), us), w, seq.fits(n, us, flow.length(ds, us, E, vs, du, s)))) :
       {D.Step.when(_, u => D.Body.pos(body(ds, c), kd, D.Tab.eval(kd, table(ds), D.Rho.of(vs)), gs)) == z : Maybe<&2, Cd.Step>}
   %Equal.sym(D.Rho(), D.Tab.eval(kd, table(ds), D.Rho.of(vs)), D.Rho.of(vs), table.eval(ds, vs, s, kd)) : {D.Body.pos(body(ds, c), kd, _, gs) == z : Maybe<&2, Cd.Step>}
   %Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, D.Rho.of(vs), [Dr.Args.zip(ds, Dr.Sym.nams(n, 0n))]), Some{Sy.one(Ta.zip(ds, vs))},
     Sy.syms.one(Dr.Args.zip(ds, Dr.Sym.nams(n, 0n)), kd, D.Rho.of(vs), Ta.zip(ds, vs), list.den(ds, vs, s, kd, D.Rho.of(vs), 0n, past.zero(D.Rho.of(vs))))) :
-      {D.Step.map(_, xs => Cd.Step.next{Cd.State{c, xs, gs}}) == z : Maybe<&2, Cd.Step>}
+      {D.Step.map(_, xs => Te.next.State(c, xs, gs)) == z : Maybe<&2, Cd.Step>}
   {==}
 
 # the block needs the words of the arguments, each one alone
@@ -339,30 +303,32 @@ def words.ok(+ds: List<&2, Bool>, +c: Cd.Code, +E: D.Env, +us: Fl.Val, +vs: Cd.V
   +kd = D.Env.defs(E)
   +w = Nat.add(Wo.all(vs), Sp.Frames.words(gs))
   +p = D.Ents.eval(kd, D.Ix.list(seq(n), n), D.Rho.of(vs))
+  -t1 = D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n))
+  -t2 = Ki.Le(Nat.add(D.Maybe.words(t1, True{}), Sp.Frames.words(gs)), w)
   %Equal.sym(Maybe<&2, Cd.Val>, D.Val.den(E, us), Some{vs}, du) : Ki.Le(D.Tpl.words.of(_, Fl.Way.run{}, body(ds, c), Dr.Tab.args(n), kd, gs), w)
   %Equal.sym(Dr.Tab, Dr.Tab.args(n), table(ds), args.tab(n)) : Ki.Le(D.Tpl.words.of(Some{vs}, Fl.Way.run{}, body(ds, c), _, kd, gs), w)
-  Ki.sig.use(Cd.Val, zs => R.P2(R.Is(D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n)), zs), Ki.Le(Wo.all(zs), Wo.all(vs))),
-    Ki.Le(Nat.add(D.Maybe.words(D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n)), True{}), Sp.Frames.words(gs)), w),
+  Ki.sig.use(Cd.Val, zs => Wk.P2(R.Is(t1, zs), Ki.Le(Wo.all(zs), Wo.all(vs))),
+    t2,
     Tf.first.zero(seq(n), n, n, n, kd, vs, seq.right(n), Equal.sym(Nat, D.Rho.length(D.Rho.of(vs)), n, same.length(ds, vs, s))),
-    zs => q => Ki.p2.use(R.Is(D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n)), zs), Ki.Le(Wo.all(zs), Wo.all(vs)), Ki.Le(Nat.add(D.Maybe.words(D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n)), True{}), Sp.Frames.words(gs)), w), q,
-      a => b => (%Equal.sym(Maybe<&2, Cd.Val>, D.Syms.den(kd, p, Dr.Ents.first(seq(n), n, 0n, n)), Some{zs}, a) : Ki.Le(Nat.add(D.Maybe.words(_, True{}), Sp.Frames.words(gs)), w);
-        Ki.le.plus(Wo.all(zs), Wo.all(vs), Sp.Frames.words(gs), Sp.Frames.words(gs), b, Ki.le.refl(Sp.Frames.words(gs))))))
+    zs => q => Wk.both(R.Is(t1, zs), Ki.Le(Wo.all(zs), Wo.all(vs)), t2, q, a => b => (%Equal.sym(Maybe<&2, Cd.Val>, t1, Some{zs}, a) : Ki.Le(Nat.add(D.Maybe.words(_, True{}), Sp.Frames.words(gs)), w);
+        L.le.sum(Wo.all(zs), Wo.all(vs), Sp.Frames.words(gs), Sp.Frames.words(gs), b, Wk.le.refl(Sp.Frames.words(gs))))))
 
 # LEMMA: a call that stays, on the arguments vs
-def calls.ok(+ds: List<&2, Bool>, +c: Cd.Code, +x: R.Cx, +n: Nat, +us: Fl.Val, +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +du: R.Is(D.Val.den(R.Cx.env(x), us), vs), +s: Ta.Same(ds, vs), w: R.True(Ks.Val.are_terms(vs)), l: Ki.Lt(R.Cx.start(x), n),
+def calls.ok(+ds: List<&2, Bool>, +c: Cd.Code, +x: R.Cx, +n: Nat, +us: Fl.Val, +vs: Cd.Val, +gs: List<&2, Cd.Frame>, +du: R.is.den(x, us, vs), +s: Ta.Same(ds, vs), w: Wk.Yes(Ks.Val.are_terms(vs)), l: Ki.Lt(R.Cx.start(x), n),
   +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{c, Sy.one(Ta.zip(ds, vs)), gs}} : Cd.Step}, +m: R.Held(x, n, 2n, R.Hands(Ta.zip(ds, vs), gs))) -> R.Calls(Dr.Def.entry(ds, c), x, us, gs):
   +E = R.Cx.env(x)
   +xs = Ta.zip(ds, vs)
+  -t1: Cd.Step = Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}
   +f = Sp.Frames.words(gs)
   +h = R.Hands(xs, gs)
   +need = D.Tpl.words(Dr.Def.entry(ds, c), E, us, gs)
   +fst = {Wo.all.zip(ds, vs, s) : Ki.Le(Wo.all(vs), Wo.one(xs))}
-  (n, (l, ((Equal.trans(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.entry(ds, c), E, us, gs), Some{Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}}, Some{R.Cx.at(x, n)}, pos.ok(ds, c, E, us, vs, gs, du, s, w),
-      Equal.cong(Cd.Step, Maybe<&2, Cd.Step>, z => Some{z}, Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}, R.Cx.at(x, n), Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}, k0))),
+  (n, (l, ((Equal.trans(Maybe<&2, Cd.Step>, D.Tpl.pos(Dr.Def.entry(ds, c), E, us, gs), Some{t1}, Some{R.Cx.at(x, n)}, pos.ok(ds, c, E, us, vs, gs, du, s, w),
+      (%Equal.sym(Cd.Step, R.Cx.at(x, n), t1, k0) : {Some{t1} == Some{_} : Maybe<&2, Cd.Step>}; {==})),
     (Wo.held.by(x, n, 2n, h, 4n, need, m,
         L.le([Wo.all(vs), Wo.one(xs), f, need], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{3n}, L.P{L.V{0n}, L.V{2n}}}], L.P{L.V{3n}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (fst, (words.ok(ds, c, E, us, vs, gs, du, s), {==})))),
       (vs, (du, Wo.held.by(x, n, 2n, h, 5n, R.Gives(vs, gs), m,
         L.le([Wo.all(vs), Wo.one(xs), f], [L.F{L.V{0n}, L.V{1n}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{5n}}, (fst, {==}))))))),
-    (%Equal.sym(Cd.Step, R.Cx.at(x, n), Cd.Step.next{Cd.State{c, Sy.one(xs), gs}}, k0) : R.Held(x, n, 4n, R.Step.size(_));
+    (%Equal.sym(Cd.Step, R.Cx.at(x, n), t1, k0) : R.Held(x, n, 4n, R.Step.size(_));
       Wo.held.by(x, n, 2n, h, 4n, Nat.add(Wo.all(Sy.one(xs)), f), m,
-        L.le([Wo.all(Sy.one(xs)), Wo.one(xs), f], [L.F{L.V{0n}, L.P{L.C{1n}, L.V{1n}}}], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (Wo.all.one(xs), {==})))))))
+        L.le([Wo.all(Sy.one(xs)), Wo.one(xs), f], [L.f.V7()], L.P{L.P{L.V{0n}, L.V{2n}}, L.C{2n}}, L.P{L.P{L.V{1n}, L.V{2n}}, L.C{4n}}, (Wo.all.one(xs), {==})))))))

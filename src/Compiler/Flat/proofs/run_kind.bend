@@ -16,24 +16,12 @@ import ../../Naive/impl.bend as Nv
 import ../../Build/impl.bend as Bd
 import ../../Build/proofs/whole.bend as Bw
 import ./specs.bend as Ps
+import ../../../Shared/proofs/kit.bend as K
 
 # Pairs
 # -----
 
-def P2(-A: Data, -B: Data) -> Data:
-  Sigma<&2, &2, A, {_ => B : @-x: A -> Data}>
 
-def P3(-A: Data, -B: Data, -C: Data) -> Data:
-  P2(A, P2(B, C))
-
-def P4(-A: Data, -B: Data, -C: Data, -E: Data) -> Data:
-  P2(A, P3(B, C, E))
-
-def True(-b: Bool) -> Data:
-  {b == True{} : Bool}
-
-def False(-b: Bool) -> Data:
-  {b == False{} : Bool}
 
 # Shapes
 # ------
@@ -110,6 +98,10 @@ def Shs.append(ss: List<&2, Sh>, ts: List<&2, Sh>) -> List<&2, Sh>:
       ts
     case Con{s, rest}:
       Con{s, Shs.append(rest, ts)}
+
+def append.term(vs: List<&2, Sh>) -> List<&2, Sh>:
+  Shs.append(vs, [Sh.term{}])
+
 
 def Shs.terms(n: Nat) -> List<&2, Sh>:
   match n:
@@ -223,6 +215,10 @@ def Sh.first(l: Bool) -> Sh:
     case False{}:
       Sh.term{}
 
+def append.first(vs: List<&2, Sh>, c2: Cd.Code) -> List<&2, Sh>:
+  Shs.append(vs, [Sh.first(Ps.Code.gives(c2))])
+
+
 # Codes
 # -----
 
@@ -255,20 +251,13 @@ def Apart(s: Maybe<&2, Sh>, A: Data) -> Data:
     case _:
       Empty
 
-def Data.if(b: Bool, A: Data, B: Data) -> Data:
-  match b:
-    case True{}:
-      A
-    case False{}:
-      B
-
 # only one way follows a match on a constant
 def Mat(s: Maybe<&2, Sh>, k: List<&2, Word(8n)>, H: Data, M: Data) -> Data:
   match s:
     case Some{Sh.lab{j}}:
-      Data.if(Sd.Name.is_eq(j, k), H, M)
+      K.Data.if(Sd.Name.is_eq(j, k), H, M)
     case Some{Sh.term{}}:
-      P2(H, M)
+      K.P2(H, M)
     case Some{Sh.bad{}}:
       Unit
     case _:
@@ -282,7 +271,7 @@ def More(s: Maybe<&2, Sh>, H: Data, M: Data) -> Data:
     case Some{Sh.con{_, _}}:
       H
     case Some{Sh.list{_}}:
-      P2(H, M)
+      K.P2(H, M)
     case _:
       Empty
 
@@ -292,7 +281,7 @@ def Open(s: Maybe<&2, Sh>, f: List<&2, Sh> -> Data) -> Data:
     case Some{Sh.con{a, b}}:
       f([a, b])
     case Some{Sh.list{n}}:
-      f([Sh.term{}, Sh.list{Ps.Nat.less(n)}])
+      f([Sh.term{}, Sh.list{K.pred(n)}])
     case Some{Sh.nil{}}:
       f([Sh.term{}, Sh.list{0n}])
     case _:
@@ -302,7 +291,7 @@ def Open(s: Maybe<&2, Sh>, f: List<&2, Sh> -> Data) -> Data:
 def Made(a: Maybe<&2, Sh>, b: Maybe<&2, Sh>, f: Sh -> Data) -> Data:
   match a b:
     case Some{+x} Some{+y}:
-      P3(True(Sh.is_term(a)), True(Sh.is_list(b)), f(Sh.con{x, y}))
+      K.P3(K.Yes(Sh.is_term(a)), K.Yes(Sh.is_list(b)), f(Sh.con{x, y}))
     case _ _:
       Empty
 
@@ -325,36 +314,36 @@ def Last(c: Cd.Code, -n: Nat) -> Data:
 def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
   match c:
     case Cd.Code.ret{a}:
-      True(Sh.gives(Atom.sh(a, kd, ss), g))
+      K.Yes(Sh.gives(Atom.sh(a, kd, ss), g))
     case Cd.Code.lit{v}:
-      P2(False(g), True(Ks.Val.is_const(v)))
+      K.P2(K.No(g), K.Yes(Ks.Val.is_const(v)))
     case Cd.Code.eval{a}:
-      P2(False(g), True(Sh.is_term(Atom.sh(a, kd, ss))))
+      K.P2(K.No(g), K.Yes(Sh.is_term(Atom.sh(a, kd, ss))))
     case Cd.Code.app{_, f, x}:
-      P3(False(g), True(Sh.is_term(Atom.sh(f, kd, ss))), True(Sh.is_term(Atom.sh(x, kd, ss))))
+      K.P3(K.No(g), K.Yes(Sh.is_term(Atom.sh(f, kd, ss))), K.Yes(Sh.is_term(Atom.sh(x, kd, ss))))
     case Cd.Code.apply{_, f, p}:
-      P3(False(g), True(Sh.is_term(Atom.sh(f, kd, ss))), True(Sh.is_list(Atom.sh(p, kd, ss))))
+      K.P3(K.No(g), K.Yes(Sh.is_term(Atom.sh(f, kd, ss))), K.Yes(Sh.is_list(Atom.sh(p, kd, ss))))
     case Cd.Code.call{_, Nil{}}:
       Empty
     case Cd.Code.call{_, Con{a, as}}:
-      P2(False(g), True(Atoms.are_terms(Con{a, as}, kd, ss)))
+      K.P2(K.No(g), K.Yes(Atoms.are_terms(Con{a, as}, kd, ss)))
     case Cd.Code.jump{_}:
-      False(g)
+      K.No(g)
     case Cd.Code.min{a, b}:
-      P3(False(g), True(Sh.is_term(Atom.sh(a, kd, ss))), True(Sh.is_term(Atom.sh(b, kd, ss))))
+      K.P3(K.No(g), K.Yes(Sh.is_term(Atom.sh(a, kd, ss))), K.Yes(Sh.is_term(Atom.sh(b, kd, ss))))
     # the frame waits for what c2 gives
     case Cd.Code.push{+f, as, +c2}:
-      With(Atoms.held(as, kd, ss), vs => P3({Ps.Code.gives(f) == g : Bool}, Kd(c2, kd, ss, Ps.Code.gives(c2)), Kd(f, kd, Shs.append(vs, [Sh.first(Ps.Code.gives(c2))]), g)))
+      With(Atoms.held(as, kd, ss), vs => K.P3({Ps.Code.gives(f) == g : Bool}, Kd(c2, kd, ss, Ps.Code.gives(c2)), Kd(f, kd, append.first(vs, c2), g)))
     case Cd.Code.clo{_, +f, as, c2}:
-      With(Atoms.held(as, kd, ss), vs => P4(False(g), Last(c2, Shs.length(ss)), False(Ps.Code.gives(f)), Kd(f, kd, Shs.append(vs, [Sh.term{}]), False{})))
+      With(Atoms.held(as, kd, ss), vs => K.P4(K.No(g), Last(c2, Shs.length(ss)), K.No(Ps.Code.gives(f)), Kd(f, kd, Shs.append(vs, [Sh.term{}]), False{})))
     case Cd.Code.exp{+f, as, c2}:
-      With(Atoms.held(as, kd, ss), vs => P4(False(g), Last(c2, Shs.length(ss)), False(Ps.Code.gives(f)), Kd(f, kd, vs, False{})))
+      With(Atoms.held(as, kd, ss), vs => K.P4(K.No(g), Last(c2, Shs.length(ss)), K.No(Ps.Code.gives(f)), Kd(f, kd, vs, False{})))
     case Cd.Code.tup{_, a, b, c2}:
-      P3(True(Sh.is_term(Atom.sh(a, kd, ss))), True(Sh.is_term(Atom.sh(b, kd, ss))), Kd(c2, kd, Shs.append(ss, [Sh.term{}]), g))
+      K.P3(K.Yes(Sh.is_term(Atom.sh(a, kd, ss))), K.Yes(Sh.is_term(Atom.sh(b, kd, ss))), Kd(c2, kd, Shs.append(ss, [Sh.term{}]), g))
     case Cd.Code.con{a, b, c2}:
       Made(Atom.sh(a, kd, ss), Atom.sh(b, kd, ss), s => Kd(c2, kd, Shs.append(ss, [s]), g))
     case Cd.Code.pap{k, _, a, c2}:
-      P4(Last(c2, Shs.length(ss)), True(Def.is_fun(Cd.Def.find(kd, k))), True(Sh.is_full(Atom.sh(a, kd, ss))), Kd(c2, kd, Shs.append(ss, [Sh.term{}]), g))
+      K.P4(Last(c2, Shs.length(ss)), K.Yes(Def.is_fun(Cd.Def.find(kd, k))), K.Yes(Sh.is_full(Atom.sh(a, kd, ss))), Kd(c2, kd, Shs.append(ss, [Sh.term{}]), g))
     case Cd.Code.open{a, c2}:
       Open(Atom.sh(a, kd, ss), vs => Kd(c2, kd, Shs.append(ss, vs), g))
     case Cd.Code.split{_, a, c2}:
@@ -367,7 +356,7 @@ def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
       Apart(Atom.sh(a, kd, ss), Kd(c2, kd, ss, g))
     # Flow reads at most 15 fields
     case Cd.Code.case{a, _, +n, h, m}:
-      P2(True(Nat.is_lt(n, 16n)), Apart(Atom.sh(a, kd, ss), P2(Kd(h, kd, Shs.append(ss, Shs.terms(n)), g), Kd(m, kd, ss, g))))
+      K.P2(K.Yes(Nat.is_lt(n, 16n)), Apart(Atom.sh(a, kd, ss), K.P2(Kd(h, kd, Shs.append(ss, Shs.terms(n)), g), Kd(m, kd, ss, g))))
     case Cd.Code.mat{a, k, h, m}:
       Mat(Atom.sh(a, kd, ss), k, Kd(h, kd, ss, g), Kd(m, kd, ss, g))
     case Cd.Code.more{+a, h, m}:
@@ -382,7 +371,7 @@ def Kd(c: Cd.Code, +kd: List<&2, Cd.Def>, +ss: List<&2, Sh>, +g: Bool) -> Data:
 
 # the code c of a def or of a start gets one value of the shape s, and ends with a term
 def Root(-c: Cd.Code, -kd: List<&2, Cd.Def>, -s: Sh) -> Data:
-  P2(False(Ps.Code.gives(c)), Kd(c, kd, [s], False{}))
+  K.P2(K.No(Ps.Code.gives(c)), Kd(c, kd, [s], False{}))
 
 # a function gets the list of its arguments, one at least
 def Df(d: Cd.Def, -kd: List<&2, Cd.Def>) -> Data:

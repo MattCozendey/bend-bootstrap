@@ -14,6 +14,7 @@ import ../../Flow/impl.bend as Fl
 import ../../Flow/spec.bend as Fs
 import ./den.bend as D
 import ./rel.bend as R
+import ../../../Shared/proofs/kit.bend as K1
 
 def Is(-E: D.Env, -v: Fl.Val, -x: Cd.Val) -> Data:
   R.Is(D.Val.den(E, v), x)
@@ -47,15 +48,15 @@ law val.clean:
   for +v: Fl.Val
   for +x: Cd.Val
   for h: Is(E, v, x)
-  for t: R.True(Ks.Val.is_term(x))
-  R.True(Ks.Val.is_clean(x))
+  for t: K1.Yes(Ks.Val.is_term(x))
+  K1.Yes(Ks.Val.is_clean(x))
 
 def Two.is(t: Maybe<&2, Fl.Two>, -E: D.Env, -x: Cd.Val) -> Data:
   match t:
     case Some{Fl.Two{q, a, b}}:
-      Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3(Is(E, a, y), Is(E, b, z), {x == Cd.Val.tup{q, y, z} : Cd.Val})>>
+      Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3(Is(E, a, y), Is(E, b, z), {x == Cd.Val.tup{q, y, z} : Cd.Val})>>
     case None{}:
-      {R.K.is_pair(x) == False{} : Bool}
+      K1.No(R.K.is_pair(x))
 
 law val.two:
   for +E: D.Env
@@ -68,7 +69,7 @@ law val.two:
 def View.is(w: Maybe<&2, Fl.View>, -E: D.Env, -x: Cd.Val) -> Data:
   match w:
     case Some{Fl.View{k, vs}}:
-      Sigma<&2, &2, Cd.Val, xs => R.P3(Is(E, vs, xs), R.True(Ks.Val.are_terms(xs)), {x == D.K.ctor(k, xs) : Cd.Val})>
+      Sigma<&2, &2, Cd.Val, xs => K1.P3(Is(E, vs, xs), K1.Yes(Ks.Val.are_terms(xs)), {x == D.K.ctor(k, xs) : Cd.Val})>
     case None{}:
       Unit
 
@@ -87,7 +88,7 @@ law view.val:
   for +xs: Cd.Val
   for h: {Fl.Val.view(v) == Some{Fl.View{k, vs}} : Maybe<&2, Fl.View>}
   for g: Is(E, vs, xs)
-  for t: R.True(Ks.Val.are_terms(xs))
+  for t: K1.Yes(Ks.Val.are_terms(xs))
   Is(E, v, D.K.ctor(k, xs))
 
 def Norm.is(w: Maybe<&2, Fl.Val>, -E: D.Env, -x: Cd.Val) -> Data:
@@ -110,7 +111,7 @@ law val.pack:
   for +vs: Fl.Val
   for +xs: Cd.Val
   for h: Is(E, vs, xs)
-  for t: R.True(Ks.Val.are_terms(xs))
+  for t: K1.Yes(Ks.Val.are_terms(xs))
   Is(E, Fl.Val.pack(k, vs), D.K.ctor(k, xs))
 
 # Numbers
@@ -136,12 +137,12 @@ law num.one:
 
 law num.data:
   for +z: Nt.Number
-  {Cd.Val.is_data(D.K.num(z)) == True{} : Bool}
+  K1.Yes(Cd.Val.is_data(D.K.num(z)))
 
 # a Nat takes four words of K for each unit, and more
 law num.words:
   for +n: Nat
-  R.True(Nat.is_le(Nat.mul(4n, n), Sp.Val.words(D.K.nat(n), False{})))
+  K1.Yes(Nat.is_le(Nat.mul(4n, n), Sp.Val.words(D.K.nat(n), False{})))
 
 # Fields
 # ------
@@ -153,7 +154,7 @@ law fields.count:
   for +t: Cd.Val
   for +xs: Cd.Val
   for h: R.Is(Cd.Val.fields(n, t), xs)
-  for l: R.True(Nat.is_le(n, m))
+  for l: K1.Yes(Nat.is_le(n, m))
   {R.K.count(m, t) == Some{n} : Maybe<&2, Nat>}
 
 law fields.one:
@@ -172,7 +173,7 @@ law fields.row:
   for +xs: Cd.Val
   for +E: D.Env
   for h: Is(E, vs, xs)
-  for t: R.True(Ks.Val.are_terms(xs))
+  for t: K1.Yes(Ks.Val.are_terms(xs))
   R.Is(Cd.Val.fields(Fl.Val.length(vs), D.K.row(xs)), xs)
 
 # Memory
@@ -185,18 +186,18 @@ law val.words:
   for +v: Fl.Val
   for +x: Cd.Val
   for h: Is(E, v, x)
-  R.True(Nat.is_le(Fs.Val.words(v, False{}), Sp.Val.words(x, False{})))
+  K1.Yes(Nat.is_le(Fs.Val.words(v, False{}), Sp.Val.words(x, False{})))
 
 law vals.words:
   for +E: D.Env
   for +v: Fl.Val
   for +x: Cd.Val
   for h: Is(E, v, x)
-  R.True(Nat.is_le(Fs.Val.words(v, True{}), Sp.Val.words(x, True{})))
+  K1.Yes(Nat.is_le(Fs.Val.words(v, True{}), Sp.Val.words(x, True{})))
 
 law stack.words:
   for +E: D.Env
   for +fs: List<&2, Fl.Frame>
   for +kf: List<&2, Cd.Frame>
   for h: {D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>}
-  R.True(Nat.is_le(Fs.Frames.words(fs), Sp.Frames.words(kf)))
+  K1.Yes(Nat.is_le(Fs.Frames.words(fs), Sp.Frames.words(kf)))

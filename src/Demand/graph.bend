@@ -678,13 +678,6 @@ def Reach.hubs(+m: R.Memo, +texts: Nm.Trie<X.Pack>, +entry: X.Bytes, +top_k: U32
 # Reach.holes (holes / remaining)
 # -------------------------------
 
-def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      a
-    case False{}:
-      b(Unit{})
-
 # scan bytes for ?TODO outside # comments
 def Bytes.has_todo.go(n: Nat, +bs: X.Bytes, +in_com: Bool) -> Bool:
   match n bs in_com:
@@ -696,7 +689,7 @@ def Bytes.has_todo.go(n: Nat, +bs: X.Bytes, +in_com: Bool) -> Bool:
       Bytes.has_todo.go(p, r, Bool.not(U32.is_eq(Sd.Byte.to_u32(b), 10)))
     case 1n+p Con{+b, +r} False{}:
       +c = Sd.Byte.to_u32(b)
-      Bool.or_else(Bool.and(U32.is_eq(c, 63), X.Bytes.starts("TODO", r)), u => Bytes.has_todo.go(p, r, U32.is_eq(c, 35)))
+      Sd.Bool.or_else(Bool.and(U32.is_eq(c, 63), X.Bytes.starts("TODO", r)), u => Bytes.has_todo.go(p, r, U32.is_eq(c, 35)))
 
 def Bytes.has_todo(+bs: X.Bytes) -> Bool:
   Bytes.has_todo.go(1000000n, bs, False{})

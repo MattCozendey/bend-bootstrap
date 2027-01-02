@@ -2,32 +2,17 @@ import Base
 import ../../../solver_contract/spec.bend as Contract
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Book/impl.bend as Bk
-import ../../spec.bend as D
 import ../solver_laws.bend as Sl
 import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../../../Shared/proofs/split.bend as By
+import ./maker.bend as Mk
 
 # A caller reads all that a page says: Law.Reads
 # ==============================================
-
-def add_zero(n: Nat) -> {Nat.add(n, 0n) == n : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      Equal.cong(Nat, Nat, m => 1n+m, Nat.add(p, 0n), p, add_zero(p))
-
-def add_succ(n: Nat, -m: Nat) -> {Nat.add(n, 1n+m) == 1n+Nat.add(n, m) : Nat}:
-  match n:
-    case 0n:
-      {==}
-    case 1n++p:
-      Equal.cong(Nat, Nat, x => 1n+x, Nat.add(p, 1n+m), 1n+Nat.add(p, m), add_succ(p, m))
-
 def nothing(-G: Type, -y: V.Say, h: {None{} == Some{y} : Maybe<&2, V.Say>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, V.Say>, Bool, m => Maybe.is_some(&2, V.Say, m), None{}, Some{y}, h))
+  K.ff(G, (%h : {Maybe.is_some(&2, V.Say, None{}) == Maybe.is_some(&2, V.Say, _) : Bool}; {==}))
 
 # The answer at a position
 # ------------------------
@@ -43,7 +28,7 @@ def spot(from: Nat, -says: List<&2, V.Say>, at: Nat, -y: V.Say, e: {V.Says.at(sa
     case 1n+f 0n:
       nothing(Spot<says, 1n+f, 0n, y>, y, e)
     case 1n+f 1n+a:
-      {\{Spot: +j => ej => get => Spot{j, Equal.cong(Nat, Nat, x => 1n+x, Nat.add(f, j), a, ej), get}; \{}} : @s2: Spot<says, f, a, y> -> Spot<says, 1n+f, 1n+a, y>}(spot(f, says, a, y, e))
+      {\{Spot: +j => ej => get => Spot{j, (%ej : {1n+Nat.add(f, j) == 1n+_ : Nat}; {==}), get}; \{}} : @s2: Spot<says, f, a, y> -> Spot<says, 1n+f, 1n+a, y>}(spot(f, says, a, y, e))
 
 def spot_at(from: Nat, -says: List<&2, V.Say>, -j: Nat, -y: V.Say, get: {List.get(&2, V.Say, says, j) == Some{y} : Maybe<&2, V.Say>}) -> {V.Says.at(says, from, Nat.add(from, j)) == Some{y} : Maybe<&2, V.Say>}:
   match from:
@@ -57,10 +42,10 @@ def listed(says: List<&2, V.Say>, +from: Nat, j: Nat, -y: V.Say, get: {List.get(
     case Nil{} +j:
       nothing(Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, Nat.add(from, j))), y, get)
     case Con{+x, _} 0n:
-      %Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
+      %Equal.sym(Nat, Nat.add(from, 0n), from, K.add.zero(from)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
       Inl{Equal.cong(Maybe<&2, V.Say>, Sl.Row, m => V.Say.row(By.maybe(V.Say, m, m2 => V.Say, x, y2 => y2), from), Some{x}, Some{y}, get)}
     case Con{_, +rest} 1n++p:
-      %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), add_succ(from, p)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
+      %Equal.sym(Nat, Nat.add(from, 1n+p), 1n+Nat.add(from, p), K.add.succ(from, p)) : Sl.Lists(Sl.Row, V.Says.rows(says, from), V.Say.row(y, _))
       Inr{listed(rest, 1n+from, p, y, get)}
 
 # the row r is the one of the answer y at the index j
@@ -72,9 +57,9 @@ def row_of(says: List<&2, V.Say>, +from: Nat, -r: Sl.Row, l: Sl.Lists(Sl.Row, V.
     case Nil{} l:
       Empty.absurd(Row.Of<says, from, r>, l)
     case Con{+x, _} Inl{e}:
-      Row.Of{0n, x, {==}, (%Equal.sym(Nat, Nat.add(from, 0n), from, add_zero(from)) : {V.Say.row(x, _) == r : Sl.Row}; e)}
+      Row.Of{0n, x, {==}, (%Equal.sym(Nat, Nat.add(from, 0n), from, K.add.zero(from)) : {V.Say.row(x, _) == r : Sl.Row}; e)}
     case Con{x, rest} Inr{m}:
-      {\{Row.Of: +j => +y => get => er => Row.Of{1n+j, y, get, (%Equal.sym(Nat, Nat.add(from, 1n+j), 1n+Nat.add(from, j), add_succ(from, j)) : {V.Say.row(y, _) == r : Sl.Row}; er)}; \{}} : @h2: Row.Of<rest, 1n+from, r> -> Row.Of<Con{x, rest}, from, r>}(row_of(rest, 1n+from, r, m))
+      {\{Row.Of: +j => +y => get => er => Row.Of{1n+j, y, get, (%Equal.sym(Nat, Nat.add(from, 1n+j), 1n+Nat.add(from, j), K.add.succ(from, j)) : {V.Say.row(y, _) == r : Sl.Row}; er)}; \{}} : @h2: Row.Of<rest, 1n+from, r> -> Row.Of<Con{x, rest}, from, r>}(row_of(rest, 1n+from, r, m))
 
 # The page
 # --------
@@ -150,15 +135,16 @@ def row_world(p: V.Page, -at: Nat, -w: List<&2, Bk.Term>, h: Sl.Rows.Say(V.Page.
     case V.Page{+from, says} Tuple{+r, Tuple{l, g}}:
       worlds_of(says, from, r, at, w, row_of(says, from, r, l), g)
 
-def worlds(+page: V.Page, +at: Nat, +w: List<&2, Bk.Term>) -> Sl.Same(Sp.Witnesses<page, at, w>, Sl.Rows.Say(V.Page.rows(page), r => Sl.Row.world(r, at, w))):
-  Tuple{g => world_row(page, at, w, g), h => row_world(page, at, w, h)}
-
 def reads(+page: V.Page, +at: Nat) -> Sigma<
     @v: Contract.Verdict -> Sl.Same(Sp.Gives<page, at, v>, Sl.Rows.Say(V.Page.rows(page), r => Sl.Row.gives(r, at, v))),
     _ => @w: List<&2, Bk.Term> -> Sl.Same(Sp.Witnesses<page, at, w>, Sl.Rows.Say(V.Page.rows(page), r => Sl.Row.world(r, at, w)))>:
   Tuple{
     v => Tuple{g => gives_row(page, at, v, g), h => row_gives(page, at, v, h)},
-    w => worlds(page, at, w)}
+    w => Tuple{g => world_row(page, at, w, g), h => row_world(page, at, w, h)}}
 
-def law_reads(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Reads(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
+def law_reads.of(~X: Type, ~ma: Mk.Maker<X>) -> Sl.Law.Reads(Mk.solver(~X, ~ma), V.Page.rows):
   page => at => reads(page, at)
+
+# the solver that is given the four
+def law_reads(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32) -> Sl.Law.Reads(Sp.solver(~X, ~make, ~edit, ~propose, ~steps), V.Page.rows):
+  law_reads.of(~X, ~Mk.Maker{make, edit, propose, steps})

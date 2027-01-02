@@ -26,7 +26,7 @@ def set(-P: End() -> Data, +v: U32, +e: Sh.Exp, +d: Sh.Code, +k: U32, +i: U32, +
 def put(-P: End() -> Data, +b: U32, +at: Sh.Exp, +e: Sh.Exp, +d: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +j: U32, +x: U32, +m2: Mm.Buffers, g: Is(at, vs, m, j), h: Is(e, vs, m, x),
   w: {Me.Write(m, b, j, x) == Some{m2} : Maybe<&2, Mm.Buffers>}, next: P(Run(d, k, i, vs, m2))) -> P(Run(Sh.Code.put{b, at, e, d}, k, i, vs, m)):
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(at, 0, vs, m), Some{j}, g) :
-    P(Maybe.bind(&2, U32, Me.St, _, +j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, 0, vs, m), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(m, b, j, x), cs => Me.Code.run(d, 0, k, i, vs, cs)))))
+    P(Maybe.bind(&2, U32, Me.St, _, j => Maybe.bind(&2, U32, Me.St, Me.Exp.eval(e, 0, vs, m), x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(m, b, j, x), cs => Me.Code.run(d, 0, k, i, vs, cs)))))
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, 0, vs, m), Some{x}, h) :
     P(Maybe.bind(&2, U32, Me.St, _, x => Maybe.bind(&2, Mm.Buffers, Me.St, Me.Write(m, b, j, x), cs => Me.Code.run(d, 0, k, i, vs, cs))))
   %Equal.sym(Maybe<&2, Mm.Buffers>, Me.Write(m, b, j, x), Some{m2}, w) : P(Maybe.bind(&2, Mm.Buffers, Me.St, _, cs => Me.Code.run(d, 0, k, i, vs, cs)))
@@ -63,7 +63,7 @@ def at(+b: U32, +e: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +j: U32, +x: U32
 def bin(+o: Sh.Bin, +e: Sh.Exp, +d: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, +y: U32, +z: U32, g: Is(e, vs, m, x), h: Is(d, vs, m, y), r: {Me.Bin.eval(o, x, y) == Some{z} : Maybe<&2, U32>}) ->
   Is(Sh.Exp.op{o, e, d}, vs, m, z):
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, 0, vs, m), Some{x}, g) :
-    {Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Me.Exp.eval(d, 0, vs, m), b => Me.Bin.eval(o, a, b))) == Some{z} : Maybe<&2, U32>}
+    {Maybe.bind(&2, U32, U32, _, a => Maybe.bind(&2, U32, U32, Me.Exp.eval(d, 0, vs, m), b => Me.Bin.eval(o, a, b))) == Some{z} : Maybe<&2, U32>}
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(d, 0, vs, m), Some{y}, h) : {Maybe.bind(&2, U32, U32, _, b => Me.Bin.eval(o, x, b)) == Some{z} : Maybe<&2, U32>}
   r
 
@@ -72,13 +72,11 @@ def back(-A: Data, -Q: Maybe<&2, A> -> Data, -m: Maybe<&2, A>, -a: A, h: {m == S
   %Equal.sym(Maybe<&2, A>, m, Some{a}, h) : Q(_)
   q
 
-def some(+a: U32, +b: U32, h: {a == b : U32}) -> {Some{a} == Some{b} : Maybe<&2, U32>}:
-  Equal.cong(U32, Maybe<&2, U32>, x => Some{x}, a, b, h)
-
 def pick(+c: Sh.Exp, +e: Sh.Exp, +d: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, +y: U32, +z: U32, f: Is(c, vs, m, x), g: Is(e, vs, m, y), h: Is(d, vs, m, z)) -> Is(Sh.Exp.pick{c, e, d}, vs, m, Me.Pick(x, y, z)):
+  -t1 = Me.Exp.eval(d, 0, vs, m)
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(c, 0, vs, m), Some{x}, f) :
-    {Maybe.bind(&2, U32, U32, _, +a => Maybe.bind(&2, U32, U32, Me.Exp.eval(e, 0, vs, m), +b => Maybe.bind(&2, U32, U32, Me.Exp.eval(d, 0, vs, m), w => Some{Me.Pick(a, b, w)}))) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
+    {Maybe.bind(&2, U32, U32, _, a => Maybe.bind(&2, U32, U32, Me.Exp.eval(e, 0, vs, m), b => Maybe.bind(&2, U32, U32, t1, w => Some{Me.Pick(a, b, w)}))) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
   %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, 0, vs, m), Some{y}, g) :
-    {Maybe.bind(&2, U32, U32, _, +b => Maybe.bind(&2, U32, U32, Me.Exp.eval(d, 0, vs, m), w => Some{Me.Pick(x, b, w)})) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
-  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(d, 0, vs, m), Some{z}, h) : {Maybe.bind(&2, U32, U32, _, w => Some{Me.Pick(x, y, w)}) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
+    {Maybe.bind(&2, U32, U32, _, b => Maybe.bind(&2, U32, U32, t1, w => Some{Me.Pick(x, b, w)})) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
+  %Equal.sym(Maybe<&2, U32>, t1, Some{z}, h) : {Maybe.bind(&2, U32, U32, _, w => Some{Me.Pick(x, y, w)}) == Some{Me.Pick(x, y, z)} : Maybe<&2, U32>}
   {==}

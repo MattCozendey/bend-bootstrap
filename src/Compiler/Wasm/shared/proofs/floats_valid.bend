@@ -28,7 +28,8 @@ def Is(-r: V.Code(), -n: V.Cn, -lb: Lb(), -k: Nat, -os: Operands(), -r2: V.Code(
   {V.go(r, n, True{}, lb, St(os, k)) == V.go(r2, n, True{}, lb, St(os2, k)) : Maybe<&2, Vd.Wasm.Stack>}
 
 def then(-r: V.Code(), -n: V.Cn, -lb: Lb(), -k: Nat, -os: Operands(), -r2: V.Code(), -os2: Operands(), -r3: V.Code(), -os3: Operands(), a: Is(r, n, lb, k, os, r2, os2), b: Is(r2, n, lb, k, os2, r3, os3)) -> Is(r, n, lb, k, os, r3, os3):
-  Equal.trans(Maybe<&2, Vd.Wasm.Stack>, V.go(r, n, True{}, lb, St(os, k)), V.go(r2, n, True{}, lb, St(os2, k)), V.go(r3, n, True{}, lb, St(os3, k)), a, b)
+  %b : {V.go(r, n, True{}, lb, St(os, k)) == _ : Maybe<&2, Vd.Wasm.Stack>}
+  a
 
 # what the instruction of o takes
 def Flo.from(o: F32.Flo, os: Operands()) -> Operands():
@@ -79,19 +80,22 @@ def bits(n: V.Cn, -t: U32, -lb: Lb(), -k: Nat, -os: Operands(), -r: V.Code()) ->
       {==}
 
 def canon(+n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>, +r: V.Code(), +h: V.InLocals(t, k)) -> Is(Bl.Is.code(Fo.Canon(), t, r), n, lb, k, Con{Float(), V.Os(vs)}, r, V.Os(Con{True{}, vs})):
+  +t3 = Bl.Is.instr(Fo.Is.num{0, 2143289344}, t)
+  +t2 = V.Os(Con{True{}, Con{True{}, Con{True{}, vs}}})
   +one = {V.Os(Con{True{}, vs}) : Operands()}
   +two = {V.Os(Con{True{}, Con{True{}, vs}}) : Operands()}
-  +tre = {V.Os(Con{True{}, Con{True{}, Con{True{}, vs}}}) : Operands()}
+  +tre = {t2 : Operands()}
   +r1 = {Con{Bl.Is.instr(Fo.Is.tee{}, t), r} : V.Code()}
-  +r2 = {Bl.Is.code([Fo.Is.num{0, 2147483647}, Fo.Is.and{}, Fo.Is.num{0, 2139095041}, Fo.Is.less{}, Fo.Is.pick{}], t, r1) : V.Code()}
+  +t1 = Bl.Is.code([Fo.Is.num{0, 2147483647}, Fo.Is.and{}, Fo.Is.num{0, 2139095041}, Fo.Is.less{}, Fo.Is.pick{}], t, r1)
+  +r2 = {t1 : V.Code()}
   +r3 = {Con{Bl.Is.instr(Fo.Is.get{}, t), r2} : V.Code()}
-  +r4 = {Con{Bl.Is.instr(Fo.Is.num{0, 2143289344}, t), r3} : V.Code()}
+  +r4 = {Con{t3, r3} : V.Code()}
   +r5 = {Con{Bl.Is.instr(Fo.Is.tee{}, t), r4} : V.Code()}
   then(Bl.Is.code(Fo.Canon(), t, r), n, lb, k, Con{Float(), V.Os(vs)}, r5, one, r, one, bits(n, t, lb, k, V.Os(vs), r5),
     then(r5, n, lb, k, one, r4, one, r, one, V.tee(t, n, True{}, lb, vs, k, r4, h),
-      then(r4, n, lb, k, one, r3, two, r, one, {\{V.Cn: _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: V.Cn -> Is(Con{Bl.Is.instr(Fo.Is.num{0, 2143289344}, t), r3}, n2, lb, k, one, r3, Con{V.O(True{}), one})}(n),
+      then(r4, n, lb, k, one, r3, two, r, one, {\{V.Cn: _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: V.Cn -> Is(Con{t3, r3}, n2, lb, k, one, r3, Con{V.O(True{}), one})}(n),
         then(r3, n, lb, k, two, r2, tre, r, one, V.get(t, n, True{}, lb, Con{True{}, Con{True{}, vs}}, k, r2, h),
-          then(r2, n, lb, k, tre, r1, one, r, one, {\{V.Cn: _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n3: V.Cn -> Is(Bl.Is.code([Fo.Is.num{0, 2147483647}, Fo.Is.and{}, Fo.Is.num{0, 2139095041}, Fo.Is.less{}, Fo.Is.pick{}], t, r1), n3, lb, k, V.Os(Con{True{}, Con{True{}, Con{True{}, vs}}}), r1, V.Os(Con{True{}, vs}))}(n), V.tee(t, n, True{}, lb, vs, k, r, h))))))
+          then(r2, n, lb, k, tre, r1, one, r, one, {\{V.Cn: _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n3: V.Cn -> Is(t1, n3, lb, k, t2, r1, V.Os(Con{True{}, vs}))}(n), V.tee(t, n, True{}, lb, vs, k, r, h))))))
 
 def one(+o: F32.Flo, +n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>, +os: Operands(), +r: V.Code(), +h: V.InLocals(t, k), ho: {Flo.from(o, V.Os(vs)) == Con{Float(), os} : Operands()}) ->
   Is(Bl.Is.code(Fo.Flo.one(o), t, r), n, lb, k, Con{V.O(True{}), os}, r, V.Os(Con{True{}, vs})):
@@ -111,7 +115,7 @@ def two(+o: F32.Flo, +n: V.Cn, +t: U32, +lb: Lb(), +k: Nat, +vs: List<&2, Bool>,
   +r3 = {Con{Bl.Is.instr(Fo.Is.wrap{}, t), Con{Bl.Is.instr(Fo.Is.from{}, t), r2}} : V.Code()}
   then(Bl.Is.code(Fo.Flo.two(o), t, r), n, lb, k, V.Os(Con{True{}, Con{True{}, vs}}), r3, e, r, e, V.set(t, n, True{}, lb, Con{True{}, vs}, k, r3, h),
     then(r3, n, lb, k, e, r2, fs, r, e, low(n, t, lb, k, V.Os(vs), r2),
-      then(r2, n, lb, k, fs, r1, Con{V.O(True{}), fs}, r, e, {\{V.Cn: +ts => +canon => +fs2 => +tl => +ml => +g => +refs => Equal.cong(Maybe<&2, Vd.Wasm.Local>, Maybe<&2, Vd.Wasm.Stack>, l => Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.local_get.of(l, St(fs, k)), s => V.go(r1, V.Cn{ts, canon, fs2, tl, ml, g, refs}, True{}, lb, s)), Vd.Wasm.at(Vd.Wasm.Local, V.Ls(True{}, k), t), Some{V.Local(True{})}, V.rep.at(Vd.Wasm.Local, V.Local(True{}), k, t, h)); \{}} : @+n2: V.Cn -> Is(Con{Bl.Is.instr(Fo.Is.get{}, t), r1}, n2, lb, k, fs, r1, Con{V.O(True{}), fs})}(n), one(o, n, t, lb, k, vs, fs, r, h, ho))))
+      then(r2, n, lb, k, fs, r1, Con{V.O(True{}), fs}, r, e, {\{V.Cn: ts => canon => fs2 => tl => ml => g => refs => Equal.cong(Maybe<&2, Vd.Wasm.Local>, Maybe<&2, Vd.Wasm.Stack>, l => Maybe.bind(&2, Vd.Wasm.Stack, Vd.Wasm.Stack, Vd.Wasm.valid.local_get.of(l, St(fs, k)), s => V.go(r1, V.Cn{ts, canon, fs2, tl, ml, g, refs}, True{}, lb, s)), Vd.Wasm.at(Vd.Wasm.Local, V.Ls(True{}, k), t), Some{V.Local(True{})}, V.rep.at(Vd.Wasm.Local, V.Local(True{}), k, t, h)); \{}} : @+n2: V.Cn -> Is(Con{Bl.Is.instr(Fo.Is.get{}, t), r1}, n2, lb, k, fs, r1, Con{V.O(True{}), fs})}(n), one(o, n, t, lb, k, vs, fs, r, h, ho))))
 
 # the words that the code of o takes
 def Takes(two: Bool, vs: List<&2, Bool>) -> List<&2, Bool>:

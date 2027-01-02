@@ -36,6 +36,7 @@ import ../../../../Shared/proofs/lin.bend as L
 import ./few_names.bend as Few
 import ./few_select.bend as Few1
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/bools.bend as Bo
 
 # Tables
 # ------
@@ -58,14 +59,16 @@ def keys.put(t: Few.Tab(), +b: U32, +h: U32, +k: N.Key(), +v: Maybe<&2, Ob.Place
     case Nm.Trie.empty{}:
       (hk, (Unit{}, Unit{}))
     case Nm.Trie.node{+i, +j, +u, +lo, +hi}:
-      +gj = {K.p2.fst(N.In(xs, j), K.P2(Keys(lo, xs), Keys(hi, xs)), g) : N.In(xs, j)}
-      +r = {K.p2.snd(N.In(xs, j), K.P2(Keys(lo, xs), Keys(hi, xs)), g) : K.P2(Keys(lo, xs), Keys(hi, xs))}
+      -t1 = K.P2(Keys(lo, xs), Keys(hi, xs))
+      +gj = {K.p2.fst(N.In(xs, j), t1, g) : N.In(xs, j)}
+      +r = {K.p2.snd(N.In(xs, j), t1, g) : t1}
       +glo = {K.p2.fst(Keys(lo, xs), Keys(hi, xs), r) : Keys(lo, xs)}
       +ghi = {K.p2.snd(Keys(lo, xs), Keys(hi, xs), r) : Keys(hi, xs)}
       {\{True: _ => (gj, (glo, ghi)); \{False: \{True: (gj, (keys.put(lo, U32.shr(b), h, k, v, xs, hk, glo), ghi)); \{False: (gj, (glo, keys.put(hi, U32.shr(b), h, k, v, xs, hk, ghi))); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> Keys(Nm.Put.if(Ob.Place, has2, zero2, x => Nm.Trie.node{i, j, v, lo, hi}, x => Nm.Trie.node{i, j, u, Nm.Trie.put(Ob.Place, lo, U32.shr(b), h, k, v), hi}, x => Nm.Trie.node{i, j, u, lo, Nm.Trie.put(Ob.Place, hi, U32.shr(b), h, k, v)}), xs)}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b))
 
 def keys.add(+k: N.Key(), +t: Few.Tab(), +xs: N.Keys(), h: N.In(xs, k), +g: Keys(t, xs)) -> Keys(Lo.Added.t(Ob.Table.add(k, t)), xs):
-  By.maybe(Ob.Place, Nm.Trie.find(Ob.Place, t, Nm.Name.hash(k), Nm.Name.hash(k), k), p => Keys(Lo.Added.t(Ob.Table.add.if(p, Nm.Name.hash(k), k, t)), xs), keys.put(t, Nm.Name.hash(k), Nm.Name.hash(k), k, Some{Ob.Table.free(t, Nm.Name.hash(k))}, xs, h, g), _ => g)
+  +t1 = Nm.Name.hash(k)
+  By.maybe(Ob.Place, Nm.Trie.find(Ob.Place, t, t1, t1, k), p => Keys(Lo.Added.t(Ob.Table.add.if(p, t1, k, t)), xs), keys.put(t, t1, t1, k, Some{Ob.Table.free(t, t1)}, xs, h, g), _ => g)
 
 # Codes
 # -----
@@ -112,7 +115,7 @@ def adds.keys(es: List<&2, Em.Body>, +o: Ob.Obj, +xs: N.Keys(), h: Fb.Bodies.onl
     case Con{Em.Body{+t, +ls, +ps}, +rest}:
       (i, j) = h
       +b = {Em.Body{t, ls, ps} : Em.Body}
-      adds.keys(rest, Ob.Obj.add(b, o), xs, j, {\{Em.Body: +t2 => +ls2 => +ps2 => \{Tuple: i2 => _ => (+f = {Em.Body{t2, ls2, ps2} : Em.Body}; +s = Oj.Start(Oj.Obj.tabs(o)); +ts = Tk.toks(ps2, Tk.B(11, Nil{})); keys.same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o), toks.keys(Oj.toks.fn(f), s, xs, Fb.locals.only(ls2, ts, xs, Fb.toks.only(ps2, Tk.B(11, Nil{}), xs, i2, Unit{})), keys.same(Lk.Obj.labels(o), Lo.Ls(s), xs, La.start.labs(o), g)))); \{}}; \{}} : @b2: Em.Body -> @h2: Fb.Bodies.only([b2], xs) -> Keys(Lk.Obj.labels(Ob.Obj.add(b2, o)), xs)}(b, (i, Unit{})))
+      adds.keys(rest, Ob.Obj.add(b, o), xs, j, {\{Em.Body: t2 => +ls2 => +ps2 => \{Tuple: i2 => _ => (+f = {Em.Body{t2, ls2, ps2} : Em.Body}; +s = Oj.Start(Oj.Obj.tabs(o)); +ts = Tk.toks(ps2, Tk.B(11, Nil{})); keys.same(Lo.Ls(Tk.Toks.out(Oj.toks.fn(f), s)), Lk.Obj.labels(Ob.Obj.add(f, o)), xs, La.add.out(f, o), toks.keys(Oj.toks.fn(f), s, xs, Fb.locals.only(ls2, ts, xs, Fb.toks.only(ps2, Tk.B(11, Nil{}), xs, i2, Unit{})), keys.same(Lk.Obj.labels(o), Lo.Ls(s), xs, La.start.labs(o), g)))); \{}}; \{}} : @b2: Em.Body -> @h2: Fb.Bodies.only([b2], xs) -> Keys(Lk.Obj.labels(Ob.Obj.add(b2, o)), xs)}(b, (i, Unit{})))
 
 # FACT: a name of xs is in ys, when each name of xs is
 def in.sub(xs: N.Keys(), +ys: N.Keys(), +k: N.Key(), s: N.Sub(xs, ys), h: N.In(xs, k)) -> N.In(ys, k):
@@ -120,8 +123,8 @@ def in.sub(xs: N.Keys(), +ys: N.Keys(), +k: N.Key(), s: N.Sub(xs, ys), h: N.In(x
     case Nil{}:
       K.ff(N.In(ys, k), h)
     case Con{+x, +rest}:
-      (+a, +b) = s
-      By.bool.of(Sd.Name.is_eq(x, k), b2 => @h2: {Bool.or(b2, N.has(rest, k)) == True{} : Bool} -> N.In(ys, k), e => h2 => (%Np.name.eq(x, k, e) : N.In(ys, _); a), e => h2 => in.sub(rest, ys, k, b, h2))(h)
+      (+a, b) = s
+      By.bool.of(Sd.Name.is_eq(x, k), b2 => @h2: K.Yes(Bool.or(b2, Sd.Names.has(rest, k))) -> N.In(ys, k), e => h2 => (%Np.name.eq(x, k, e) : N.In(ys, _); a), e => h2 => in.sub(rest, ys, k, b, h2))(h)
 
 # FACT: so the names of a table stay in ys
 def keys.sub(t: Few.Tab(), +xs: N.Keys(), +ys: N.Keys(), +s: N.Sub(xs, ys), +g: Keys(t, xs)) -> Keys(t, ys):
@@ -129,8 +132,9 @@ def keys.sub(t: Few.Tab(), +xs: N.Keys(), +ys: N.Keys(), +s: N.Sub(xs, ys), +g: 
     case Nm.Trie.empty{}:
       Unit{}
     case Nm.Trie.node{_, +k, _, +lo, +hi}:
-      +gk = {K.p2.fst(N.In(xs, k), K.P2(Keys(lo, xs), Keys(hi, xs)), g) : N.In(xs, k)}
-      +r = {K.p2.snd(N.In(xs, k), K.P2(Keys(lo, xs), Keys(hi, xs)), g) : K.P2(Keys(lo, xs), Keys(hi, xs))}
+      -t1 = K.P2(Keys(lo, xs), Keys(hi, xs))
+      +gk = {K.p2.fst(N.In(xs, k), t1, g) : N.In(xs, k)}
+      +r = {K.p2.snd(N.In(xs, k), t1, g) : t1}
       (in.sub(xs, ys, k, s, gk), (keys.sub(lo, xs, ys, s, K.p2.fst(Keys(lo, xs), Keys(hi, xs), r)), keys.sub(hi, xs, ys, s, K.p2.snd(Keys(lo, xs), Keys(hi, xs), r))))
 
 # Q0 and Q1 are names of the body
@@ -138,7 +142,7 @@ def quans.sub(+v: Bk.Term) -> N.Sub(Fe.Quans(), Fe.Names(v)):
   +q0 = Cd.Name.quan(True{})
   +q1 = Cd.Name.quan(False{})
   +r = {Con{q1, M.Term.names(v, Nil{})} : N.Keys()}
-  (N.in.first(q0, r), (N.in.more(q0, r, q1, N.in.first(q1, M.Term.names(v, Nil{}))), Unit{}))
+  (N.in.first(q0, r), (Bo.or.r(Sd.Name.is_eq(q0, q1), Sd.Names.has(r, q1), N.in.first(q1, M.Term.names(v, Nil{}))), Unit{}))
 
 # Defs
 # ----
@@ -149,7 +153,8 @@ def Lab(+bs: C.Bks()) -> Few.Tab():
 
 def obj.keys(+bs: C.Bks(), +xs: N.Keys(), +ys: N.Keys(), +m: Nat, h: C.Few(bs, xs, m), s: N.Sub(xs, ys)) -> Keys(Lab(bs), ys):
   (i, _) = h
-  keys.sub(Lab(bs), xs, ys, s, (%Equal.sym(Ob.Obj, Ob.Obj.of(Sl.Blocks.each(bs)), Oj.adds(Oj.Funs.put(Sl.Blocks.each(bs)), Ob.Obj.empty()), Oj.funs(Sl.Blocks.each(bs), Ob.Obj.empty())) : Keys(Lk.Obj.labels(_), xs); adds.keys(Oj.Funs.put(Sl.Blocks.each(bs)), Ob.Obj.empty(), xs, Few1.funs(bs, xs, i), Unit{})))
+  +t1 = Sl.Blocks.each(bs)
+  keys.sub(Lab(bs), xs, ys, s, (%Equal.sym(Ob.Obj, Ob.Obj.of(t1), Oj.adds(Oj.Funs.put(t1), Ob.Obj.empty()), Oj.funs(t1, Ob.Obj.empty())) : Keys(Lk.Obj.labels(_), xs); adds.keys(Oj.Funs.put(t1), Ob.Obj.empty(), xs, Few1.funs(bs, xs, i), Unit{})))
 
 # the names of the labels of the three objects of the def c are in xs
 def Three(+ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +ds: List<&2, Bool>, +c: Cd.Def, +xs: N.Keys()) -> Data:
@@ -163,7 +168,7 @@ def fun.keys(-g: Nat, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<
   +b = Fe.body(sg, k, v, [Nv.Pend.arg{False{}}])
   (obj.keys(Fa.Def.call(ns, ds, Cd.Def.fun{k, d, w}), Fe.Quans(), Fe.Names(v), 1n, D.call(ns, ds, k, d, w, Fe.Quans(), D.quans(ds, Fe.Quans(), ({==}, {==}))), quans.sub(v)),
     (obj.keys(Fa.Def.value(ds, Cd.Def.fun{k, d, w}), Fe.Quans(), Fe.Names(v), List.length(&2, Bool, ds), Fe.value(ds, k, d, w), quans.sub(v)),
-      obj.keys(Fa.Def.tree(nt, Cd.Def.fun{k, d, w}), Fe.Names(v), Fe.Names(v), 4n+f, D.tree(nt, k, d, w, Fe.Names(v), Fe.names.quans(v), K.p2.fst(F.Code.only(c, Fe.Names(v)), {Nat.is_le(1n+Nat.add(f, f), 2n+T.Cap(v)) == True{} : Bool}, b)), N.sub.refl(Fe.Names(v)))))
+      obj.keys(Fa.Def.tree(nt, Cd.Def.fun{k, d, w}), Fe.Names(v), Fe.Names(v), 4n+f, D.tree(nt, k, d, w, Fe.Names(v), Fe.names.quans(v), K.p2.fst(F.Code.only(c, Fe.Names(v)), K.Yes(Nat.is_le(1n+Nat.add(f, f), 2n+T.Cap(v))), b)), N.sub.refl(Fe.Names(v)))))
 
 # FACT: the labels of each object of a def are names of its body, or Q0 and Q1
 def keys.any(takes: Bool, a: Maybe<&2, Nat>, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +nt: Nm.Trie<Fc.Info>, +k: N.Key(), +v: Bk.Term) -> Three(ns, nt, Fc.Def.args(takes, v), Nv.Def.code.of(Nv.Sig.of(takes, a), sg, k, v), Fe.Names(v)):
@@ -243,14 +248,14 @@ def in.app(pre: N.Keys(), +r: N.Keys(), +y: N.Key(), h: N.In(r, y)) -> N.In(Cat(
     case Nil{}:
       h
     case Con{+x, +p}:
-      N.in.more(x, Cat(p, r), y, in.app(p, r, y, h))
+      Bo.or.r(Sd.Name.is_eq(x, y), Sd.Names.has(Cat(p, r), y), in.app(p, r, y, h))
 
 def in.ins(pre: N.Keys(), +r: N.Keys(), +k: N.Key(), +y: N.Key(), h: N.In(Cat(pre, r), y)) -> N.In(Cat(pre, Con{k, r}), y):
   match pre:
     case Nil{}:
-      N.in.more(k, r, y, h)
+      Bo.or.r(Sd.Name.is_eq(k, y), Sd.Names.has(r, y), h)
     case Con{+x, +p}:
-      By.bool(Sd.Name.is_eq(x, y), b => @h2: {Bool.or(b, N.has(Cat(p, r), y)) == True{} : Bool} -> {Bool.or(b, N.has(Cat(p, Con{k, r}), y)) == True{} : Bool}, h2 => {==}, h2 => in.ins(p, r, k, y, h2))(h)
+      By.bool(Sd.Name.is_eq(x, y), b => @h2: K.Yes(Bool.or(b, Sd.Names.has(Cat(p, r), y))) -> K.Yes(Bool.or(b, Sd.Names.has(Cat(p, Con{k, r}), y))), h2 => {==}, h2 => in.ins(p, r, k, y, h2))(h)
 
 def sub.ins(xs: N.Keys(), +pre: N.Keys(), +r: N.Keys(), +k: N.Key(), h: N.Sub(xs, Cat(pre, r))) -> N.Sub(xs, Cat(pre, Con{k, r})):
   match xs:
@@ -320,18 +325,15 @@ def names.sub(t: Bk.Term, +r: N.Keys(), +r2: N.Keys(), h: N.Sub(r, Pre(r2))) -> 
       +n1 = Long.names(y, r2)
       mat.sub(k, M.Term.names(x, m1), Long.names(x, n1), names.sub(x, m1, n1, names.sub(y, r, r2, h)))
 
-# FACT: so the names of a body are in Fixed and its long names
-def body.sub(+v: Bk.Term) -> N.Sub(Fe.Names(v), Pre(Long.names(v, Nil{}))):
-  ({==}, ({==}, names.sub(v, Nil{}, Nil{}, Unit{})))
-
 # Nodes
 # -----
 
-def name.big(+l: Nat) -> {Nat.is_le(19n, Nat.add(l, Nat.mul(71n, 1n+l))) == True{} : Bool}:
-  L.le([l, Nat.mul(52n, 1n+l)], [], L.C{19n}, L.P{L.V{0n}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.P{L.P{L.C{1n}, L.V{0n}}, L.V{1n}}}}}}}}}}}}}}}}}}}}}, {==})
+def name.big(+l: Nat) -> K.Yes(Nat.is_le(19n, Nat.add(l, Nat.mul(71n, 1n+l)))):
+  +t1: L.E = L.P{L.C{1n}, L.V{0n}}
+  L.le([l, Nat.mul(52n, 1n+l)], [], L.C{19n}, L.P{L.V{0n}, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.P{t1, L.p.P2()}}}}}}}}}}}}}}}}}}}, {==})
 
 def Room24(+t: Bk.Term, +r: N.Keys()) -> Data:
-  {Nat.is_le(3n+Cost(Long.names(t, r)), Nat.add(M.Size(t), Cost(r))) == True{} : Bool}
+  K.Yes(Nat.is_le(3n+Cost(Long.names(t, r)), Nat.add(M.Size(t), Cost(r))))
 
 def room24(t: Bk.Term, +r: N.Keys()) -> Room24(t, r):
   match t:
@@ -366,7 +368,7 @@ def room24(t: Bk.Term, +r: N.Keys()) -> Room24(t, r):
       +b = M.Size(U)
       +l = Cost(Long.names(x, r))
       +s = Cost(r)
-      L.le([a, b, l, s], [L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.C{3n}, L.V{2n}}, L.P{L.P{L.C{5n}, L.P{L.V{0n}, L.V{1n}}}, L.V{3n}}, (room24(x, r), {==}))
+      L.le([a, b, l, s], [L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{0n}, L.V{3n}}}], L.P{L.C{3n}, L.V{2n}}, L.P{L.p.C9(), L.V{3n}}, (room24(x, r), {==}))
     case Bk.Term.Lam{_, +x}:
       M.room.up(8n, 3n+Cost(Long.names(x, r)), M.Size(x), Cost(r), room24(x, r))
     case Bk.Term.Prj{+x}:
@@ -391,7 +393,7 @@ def room24(t: Bk.Term, +r: N.Keys()) -> Room24(t, r):
       +l = Cost(Long.names(x, m1))
       +m = Cost(m1)
       +s = Cost(r)
-      L.le([a, b, c, l, m, s], [L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{3n}, L.V{4n}}, L.P{L.V{2n}, L.V{5n}}}], L.P{L.C{3n}, L.V{3n}}, L.P{L.P{L.C{6n}, L.P{L.V{0n}, L.P{L.V{1n}, L.V{2n}}}}, L.V{5n}}, (room24(x, m1), (room24(y, r), {==})))
+      L.le([a, b, c, l, m, s], [L.F{L.P{L.C{3n}, L.V{3n}}, L.P{L.V{0n}, L.V{4n}}}, L.F{L.P{L.C{3n}, L.V{4n}}, L.P{L.V{2n}, L.V{5n}}}], L.P{L.C{3n}, L.V{3n}}, L.P{L.P{L.C{6n}, L.p.V()}, L.V{5n}}, (room24(x, m1), (room24(y, r), {==})))
     case Bk.Term.Mat{+k, +x, +y}:
       +m1 = Long.names(y, r)
-      {\{Nil: L.le([Cost(Long.names(x, m1)), M.Size(x), Cost(m1), M.Size(y), Cost(r)], [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{9n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, (room24(x, m1), (room24(y, r), {==}))); \{Con: _ => +rest2 => (+l3 = List.length(&2, Word(8n), rest2); +w2 = Nat.add(l3, Nat.mul(71n, 1n+l3)); L.le([Cost(Long.names(x, m1)), M.Size(x), Cost(m1), M.Size(y), Cost(r), w2], [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, L.F{L.C{19n}, L.V{5n}}], L.P{L.C{27n}, L.V{0n}}, L.P{L.P{L.C{10n}, L.P{L.V{5n}, L.P{L.V{1n}, L.V{3n}}}}, L.V{4n}}, (room24(x, m1), (room24(y, r), (name.big(l3), {==}))))); \{}}} : @k2: N.Key() -> {Nat.is_le(3n+Cost(Long.mat(k2, Long.names(x, m1))), Nat.add(Nat.add(6n, Nat.add(Pg.Form.size.name(k2), Nat.add(M.Size(x), M.Size(y)))), Cost(r))) == True{} : Bool}}(k)
+      {\{Nil: L.le([Cost(Long.names(x, m1)), M.Size(x), Cost(m1), M.Size(y), Cost(r)], [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}], L.P{L.C{3n}, L.V{0n}}, L.P{L.P{L.C{9n}, L.P{L.V{1n}, L.V{3n}}}, L.V{4n}}, (room24(x, m1), (room24(y, r), {==}))); \{Con: _ => rest2 => (+l3 = List.length(&2, Word(8n), rest2); +w2 = Nat.add(l3, Nat.mul(71n, 1n+l3)); L.le([Cost(Long.names(x, m1)), M.Size(x), Cost(m1), M.Size(y), Cost(r), w2], [L.F{L.P{L.C{3n}, L.V{0n}}, L.P{L.V{1n}, L.V{2n}}}, L.F{L.P{L.C{3n}, L.V{2n}}, L.P{L.V{3n}, L.V{4n}}}, L.F{L.C{19n}, L.V{5n}}], L.P{L.C{27n}, L.V{0n}}, L.P{L.P{L.C{10n}, L.P{L.V{5n}, L.P{L.V{1n}, L.V{3n}}}}, L.V{4n}}, (room24(x, m1), (room24(y, r), (name.big(l3), {==}))))); \{}}} : @k2: N.Key() -> K.Yes(Nat.is_le(3n+Cost(Long.mat(k2, Long.names(x, m1))), Nat.add(Nat.add(6n, Nat.add(Pg.Form.size.name(k2), Nat.add(M.Size(x), M.Size(y)))), Cost(r))))}(k)

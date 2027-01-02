@@ -27,20 +27,29 @@ import ./walk_flow.bend as Wf
 
 # the state s gives v to the frames fs
 def Returns(+x: Ss.Fix, +s: Fl.State, +v: Fl.Val, +fs: List<&2, Fl.Frame>) -> Data:
-  K.P2({Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}, {Ss.Tail.call(s) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>})
+  K.P2({Ss.step.bs(x, s) == Fl.Step.ret(Ss.Fix.bs(x), v, fs) : Fl.Step}, {Ss.Tail.call(s) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>})
 
-def returns(+x: Ss.Fix, +e: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +at: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, term: Ss.T(Fl.Val.is_term(v))) -> Returns(x, Fl.State{Fl.Code.ret{a}, e, fs}, v, fs):
-  +bs = Ss.Fix.bs(x)
-  ((%Equal.sym(Bool, Fl.Ret.is_fine(e, a, fs), True{}, {\{Nil: (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : Ss.T(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}))); term); \{Con: _ => _ => {==}; \{}}} : @fs2: List<&2, Fl.Frame> -> Ss.T(Fl.Ret.is_fine(e, a, fs2))}(fs)) : {Fl.State.step.if(_, bs, Fl.State{Fl.Code.ret{a}, e, fs}) == Fl.Step.ret(bs, v, fs) : Fl.Step};
-    %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Fl.Step.with(_, w => Fl.Step.ret(bs, w, fs)) == Fl.Step.ret(bs, v, fs) : Fl.Step}; {==}),
-    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Maybe.map(&2, Fl.Val, Ss.Call, w => Ss.Give.call(w, fs), _) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>}; {==}))
+# The value goes to the frame
+# ---------------------------
+
+def give.by(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +s: Fl.State, +v: Fl.Val, +ea: Nt.Exp, +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: Ss.Here.tight(x, h), +w: Nt.Wd, +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
+  +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +wk: Nt.Wd, +gk: {Nt.State.exp(Ss.Here.state(h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), r: Returns(x, s, v, fs), +a: Sv.Ad, +e: {w == Sv.Val.word(v, a) : Nt.Wd}) ->
+  Ss.Ends(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Nt.Ins.run(p, Sl.Ins.give(ea, k), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
+  (step, tail) = r
+  Tl.give.end(fs, x, fine, p, s, v, ea, k, ls, h, live, a, (%e : {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%e : Ss.Here.holds(h, Re.Tree.of(v), _); holds), good, gf, Tl.give.term(v, fs, term), wk, gk, hk, step, tail)
 
 def give(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +p: Nat, +s: Fl.State, +v: Fl.Val, +ea: Nt.Exp, +k: Nt.Exp, +ls: List<&2, Nt.Wd>, +h: Ss.Here, +live: Ss.Here.tight(x, h), +w: Nt.Wd, +g: {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{w} : Maybe<&2, Nt.Wd>}, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})),
   +fs: List<&2, Fl.Frame>, +gf: Ss.T(Re.Frames.are_good(fs)), +wk: Nt.Wd, +gk: {Nt.State.exp(Ss.Here.state(h), k, ls) == Some{wk} : Maybe<&2, Nt.Wd>}, +hk: Ss.Here.holds(h, Re.Frames.tree(fs), wk), r: Returns(x, s, v, fs), i: Hp.Ex(Sv.Ad, a => {w == Sv.Val.word(v, a) : Nt.Wd})) ->
   Ss.Ends(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Nt.Ins.run(p, Sl.Ins.give(ea, k), ls, Ss.Here.state(h), Ss.Fix.fs(x))):
   match i:
-    case Tuple{+a, +e}:
-      {\{Tuple: step => tail => Tl.give.end(fs, x, fine, p, s, v, ea, k, ls, h, live, a, (%e : {Nt.State.exp(Ss.Here.state(h), ea, ls) == Some{_} : Maybe<&2, Nt.Wd>}; g), (%e : Ss.Here.holds(h, Re.Tree.of(v), _); holds), good, gf, Tl.give.term(v, fs, term), wk, gk, hk, step, tail); \{}} : @r2: Returns(x, s, v, fs) -> Ss.Ends(x, Sn.Code.steps(x), 1n, p, Fl.Step.next{s}, Nt.Ins.run(p, Sl.Ins.give(ea, k), ls, Ss.Here.state(h), Ss.Fix.fs(x)))}(r)
+    case Tuple{+a, e}:
+      give.by(x, fine, p, s, v, ea, k, ls, h, live, w, g, holds, term, good, fs, gf, wk, gk, hk, r, a, e)
+
+def returns(+x: Ss.Fix, +e: Fl.Val, +a: Fl.Atom, +v: Fl.Val, +fs: List<&2, Fl.Frame>, +at: {Fl.Atom.val(e, a) == Some{v} : Maybe<&2, Fl.Val>}, term: K.Yes(Fl.Val.is_term(v))) -> Returns(x, Fl.State{Fl.Code.ret{a}, e, fs}, v, fs):
+  +bs = Ss.Fix.bs(x)
+  ((%Equal.sym(Bool, Fl.Ret.is_fine(e, a, fs), True{}, {\{Nil: (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : K.Yes(Fl.Val.is_term(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{}))); term); \{Con: _ => _ => {==}; \{}}} : @fs2: List<&2, Fl.Frame> -> K.Yes(Fl.Ret.is_fine(e, a, fs2))}(fs)) : {Fl.State.step.if(_, bs, Fl.State{Fl.Code.ret{a}, e, fs}) == Fl.Step.ret(bs, v, fs) : Fl.Step};
+    %Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Fl.Step.with(_, w => Fl.Step.ret(bs, w, fs)) == Fl.Step.ret(bs, v, fs) : Fl.Step}; {==}),
+    (%Equal.sym(Maybe<&2, Fl.Val>, Fl.Atom.val(e, a), Some{v}, at) : {Maybe.map(&2, Fl.Val, Ss.Call, w => Ss.Give.call(w, fs), _) == Some{Ss.Give.call(v, fs)} : Maybe<&2, Ss.Call>}; {==}))
 
 # The pair of two values
 # ----------------------

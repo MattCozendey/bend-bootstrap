@@ -44,6 +44,7 @@ import ./read_number.bend as Rm
 import ./read_named.bend as Rd
 import ./store_labels.bend as Lb
 import ./store_is.bend as Si
+import ./carry.bend as Car
 
 # The stack of the reader
 # =======================
@@ -72,17 +73,10 @@ def Cap(n: Nat) -> U32:
       U32.min(U32.inc(Cap(p)), S.LEVELS())
 
 type Tm<-N: Mg.Names, -w: Mg.Rows, -x: U32, -T: Bk.Term> is Data:
-  Tm{p: Mg.Is<N, w, x, T>, o: {Mg.Ref.is_new(x) == False{} : Bool}}
+  Tm{p: Mg.Is<N, w, x, T>, o: K.No(Mg.Ref.is_new(x))}
 
 type Ls<-N: Mg.Names, -w: Mg.Rows, -x: U32, -ks: List<&2, Mg.Name>> is Data:
-  Ls{p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: {S.Ref.is_closed(x) == True{} : Bool}, o: {Mg.Ref.is_new(x) == False{} : Bool}}
-
-def Fl(o: Bool) -> U32:
-  match o:
-    case False{}:
-      0
-    case True{}:
-      1
+  Ls{p: Mg.Labs<N, w, Mg.Idx(x), ks>, c: K.Yes(S.Ref.is_closed(x)), o: K.No(Mg.Ref.is_new(x))}
 
 def Sk(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, Bk.Def>, -w: Mg.Rows, -l: Se.Lts) -> Data:
   match its:
@@ -97,11 +91,11 @@ def Sk(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&2, B
     case Con{Bk.Item.names{ks}, its}:
       Top<st, x => Ls<N, w, x, ks>, r => Sk(its, r, N, ds, w, l)>
     case Con{Bk.Item.bool{b}, its}:
-      Top<st, x => {x == Fl(b) : U32}, r => Sk(its, r, N, ds, w, l)>
+      Top<st, x => {x == Bool.to_u32(b) : U32}, r => Sk(its, r, N, ds, w, l)>
     case Con{Bk.Item.term{T}, its}:
       Top<st, x => Tm<N, w, x, T>, r => Sk(its, r, N, ds, w, l)>
     case Con{Bk.Item.def{Bk.Def{k, T, v, o}}, its}:
-      Top<st, x => {x == Fl(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>>
+      Top<st, x => {x == Bool.to_u32(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>>
     case Con{Bk.Item.defs{es}, its}:
       Ar.Both<{st == [0] : List<&2, U32>}, Ar.Both<{es == ds : List<&2, Bk.Def>}, {its == Nil{} : List<&2, Bk.Item>}>>
 
@@ -141,11 +135,11 @@ def sk_rows(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<
     case Con{Bk.Item.names{+ks}, +its}:
       top_map(x => Ls<N, w, x, ks>, x => Ls<N, w2, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => {\{Ls: p2 => c => o2 => Ls{Mg.Labs.up(N, w, w2, e, Mg.Idx(x), ks, p2), c, o2}; \{}} : @p3: Ls<N, w, x, ks> -> Ls<N, w2, x, ks>}(p), r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
     case Con{Bk.Item.bool{+b}, +its}:
-      top_map(x => {x == Fl(b) : U32}, x => {x == Fl(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => p, r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
+      top_map(x => {x == Bool.to_u32(b) : U32}, x => {x == Bool.to_u32(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => p, r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
     case Con{Bk.Item.term{+T}, +its}:
       top_map(x => Tm<N, w, x, T>, x => Tm<N, w2, x, T>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), st, x => p => tm_rows(N, w, w2, e, x, T, p), r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), s)
     case Con{Bk.Item.def{Bk.Def{+k, +T, +v, +o}}, +its}:
-      top_map(x => {x == Fl(o) : U32}, x => {x == Fl(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>, r => Top<r, x => Tm<N, w2, x, v>, r => Top<r, x => Tm<N, w2, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w2, l)>>>, st, x => p => p, r0 => t0 => top_map(x => Tm<N, w, x, v>, x => Tm<N, w2, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>, r => Top<r, x => Tm<N, w2, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w2, l)>>, r0, x => p => tm_rows(N, w, w2, e, x, v, p), r1 => t1 => top_map(x => Tm<N, w, x, T>, x => Tm<N, w2, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w2, l)>, r1, x => p => tm_rows(N, w, w2, e, x, T, p), r2 => t2 => top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), r2, x => p => p, r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), t2), t1), t0), s)
+      top_map(x => {x == Bool.to_u32(o) : U32}, x => {x == Bool.to_u32(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>, r => Top<r, x => Tm<N, w2, x, v>, r => Top<r, x => Tm<N, w2, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w2, l)>>>, st, x => p => p, r0 => t0 => top_map(x => Tm<N, w, x, v>, x => Tm<N, w2, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>, r => Top<r, x => Tm<N, w2, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w2, l)>>, r0, x => p => tm_rows(N, w, w2, e, x, v, p), r1 => t1 => top_map(x => Tm<N, w, x, T>, x => Tm<N, w2, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w2, l)>, r1, x => p => tm_rows(N, w, w2, e, x, T, p), r2 => t2 => top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w2, l), r2, x => p => p, r => t => sk_rows(its, r, N, ds, w, l, w2, e, t), t2), t1), t0), s)
     case Con{Bk.Item.defs{_}, _}:
       s
 
@@ -160,13 +154,14 @@ def sk_named(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List
     case Con{Bk.Item.name{+k}, +its}:
       top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.names{+ks}, +its}:
-      top_map(x => Ls<N, w, x, ks>, x => Ls<Rk.Named(N, k0), w, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => {\{Ls: p2 => c => o2 => Ls{Rk.labs_named(N, no, k0, w, Mg.Idx(x), ks, p2), c, o2}; \{}} : @p3: Ls<N, w, x, ks> -> Ls<Rk.Named(N, k0), w, x, ks>}(p), r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
+      top_map(x => Ls<N, w, x, ks>, x => Ls<Rk.Named(N, k0), w, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => {\{Ls: p2 => c => o2 => Ls{Car.labs(N, Rd.Named(N, k0), Car.Kept.all{}, Rd.carried(N, no, k0), w, Mg.Idx(x), ks, p2), c, o2}; \{}} : @p3: Ls<N, w, x, ks> -> Ls<Rk.Named(N, k0), w, x, ks>}(p), r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.bool{+b}, +its}:
-      top_map(x => {x == Fl(b) : U32}, x => {x == Fl(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
+      top_map(x => {x == Bool.to_u32(b) : U32}, x => {x == Bool.to_u32(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.term{+T}, +its}:
       top_map(x => Tm<N, w, x, T>, x => Tm<Rk.Named(N, k0), w, x, T>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), st, x => p => tm_named(N, no, k0, w, x, T, p), r => t => sk_named(its, r, N, ds, w, l, no, k0, t), s)
     case Con{Bk.Item.def{Bk.Def{+k, +T, +v, +o}}, +its}:
-      top_map(x => {x == Fl(o) : U32}, x => {x == Fl(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>, r => Top<r, x => Tm<Rk.Named(N, k0), w, x, v>, r => Top<r, x => Tm<Rk.Named(N, k0), w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, Rk.Named(N, k0), ds, w, l)>>>, st, x => p => p, r0 => t0 => top_map(x => Tm<N, w, x, v>, x => Tm<Rk.Named(N, k0), w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>, r => Top<r, x => Tm<Rk.Named(N, k0), w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, Rk.Named(N, k0), ds, w, l)>>, r0, x => p => tm_named(N, no, k0, w, x, v, p), r1 => t1 => top_map(x => Tm<N, w, x, T>, x => Tm<Rk.Named(N, k0), w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, Rk.Named(N, k0), ds, w, l)>, r1, x => p => tm_named(N, no, k0, w, x, T, p), r2 => t2 => top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, Rk.Named(N, k0), ds, w, l), r2, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), t2), t1), t0), s)
+      -t3 = Rk.Named(N, k0)
+      top_map(x => {x == Bool.to_u32(o) : U32}, x => {x == Bool.to_u32(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>, r => Top<r, x => Tm<t3, w, x, v>, r => Top<r, x => Tm<t3, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, t3, ds, w, l)>>>, st, x => p => p, r0 => t0 => top_map(x => Tm<N, w, x, v>, x => Tm<t3, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>, r => Top<r, x => Tm<t3, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, t3, ds, w, l)>>, r0, x => p => tm_named(N, no, k0, w, x, v, p), r1 => t1 => top_map(x => Tm<N, w, x, T>, x => Tm<t3, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, t3, ds, w, l)>, r1, x => p => tm_named(N, no, k0, w, x, T, p), r2 => t2 => top_map(x => Rn.At<l, x, k>, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, t3, ds, w, l), r2, x => p => p, r => t => sk_named(its, r, N, ds, w, l, no, k0, t), t2), t1), t0), s)
     case Con{Bk.Item.defs{_}, _}:
       s
 
@@ -183,10 +178,10 @@ def sk_sub(its: List<&2, Bk.Item>, -st: List<&2, U32>, -N: Mg.Names, -ds: List<&
     case Con{Bk.Item.names{+ks}, +its}:
       top_map(x => Ls<N, w, x, ks>, x => Ls<N, w, x, ks>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w, l2), st, x => p => p, r => t => sk_sub(its, r, N, ds, w, l, l2, e, t), s)
     case Con{Bk.Item.bool{+b}, +its}:
-      top_map(x => {x == Fl(b) : U32}, x => {x == Fl(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w, l2), st, x => p => p, r => t => sk_sub(its, r, N, ds, w, l, l2, e, t), s)
+      top_map(x => {x == Bool.to_u32(b) : U32}, x => {x == Bool.to_u32(b) : U32}, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w, l2), st, x => p => p, r => t => sk_sub(its, r, N, ds, w, l, l2, e, t), s)
     case Con{Bk.Item.term{+T}, +its}:
       top_map(x => Tm<N, w, x, T>, x => Tm<N, w, x, T>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w, l2), st, x => p => p, r => t => sk_sub(its, r, N, ds, w, l, l2, e, t), s)
     case Con{Bk.Item.def{Bk.Def{+k, +T, +v, +o}}, +its}:
-      top_map(x => {x == Fl(o) : U32}, x => {x == Fl(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l2)>>>, st, x => p => p, r0 => t0 => top_map(x => Tm<N, w, x, v>, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l2)>>, r0, x => p => p, r1 => t1 => top_map(x => Tm<N, w, x, T>, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>, r => Top<r, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l2)>, r1, x => p => p, r2 => t2 => top_map(x => Rn.At<l, x, k>, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w, l2), r2, x => p => at_sub(l, l2, e, x, k, p), r => t => sk_sub(its, r, N, ds, w, l, l2, e, t), t2), t1), t0), s)
+      top_map(x => {x == Bool.to_u32(o) : U32}, x => {x == Bool.to_u32(o) : U32}, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>>, r => Top<r, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l2)>>>, st, x => p => p, r0 => t0 => top_map(x => Tm<N, w, x, v>, x => Tm<N, w, x, v>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>>, r => Top<r, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l2)>>, r0, x => p => p, r1 => t1 => top_map(x => Tm<N, w, x, T>, x => Tm<N, w, x, T>, r => Top<r, x => Rn.At<l, x, k>, r => Sk(its, r, N, ds, w, l)>, r => Top<r, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l2)>, r1, x => p => p, r2 => t2 => top_map(x => Rn.At<l, x, k>, x => Rn.At<l2, x, k>, r => Sk(its, r, N, ds, w, l), r => Sk(its, r, N, ds, w, l2), r2, x => p => at_sub(l, l2, e, x, k, p), r => t => sk_sub(its, r, N, ds, w, l, l2, e, t), t2), t1), t0), s)
     case Con{Bk.Item.defs{_}, _}:
       s

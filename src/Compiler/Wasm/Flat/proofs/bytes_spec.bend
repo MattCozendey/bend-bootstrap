@@ -10,6 +10,8 @@ import ../../../Face/impl.bend as Fc
 import ../../../Flat/impl.bend as Fa
 import ./bare.bend as Ba
 import ../../../Flat/proofs/bytes.bend as By
+import ../../../../Shared/proofs/divide.bend as Dv
+import ../../../../Shared/proofs/kit.bend as K
 
 # the load of the functions of some blocks: m + 7 for one of m bytes, which has no loop
 def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
@@ -17,15 +19,6 @@ def Blocks.load(bs: List<&2, Fl.Block>) -> Nat:
 
 # The main block of a def
 # -----------------------
-
-# it gets one value, the list of the arguments, when the def is a function (fun); else none.
-# How many, the environment list, and what By.Code.cost knows of it
-def Main.count(fun: Bool) -> Nat:
-  match fun:
-    case True{}:
-      1n
-    case False{}:
-      0n
 
 def Main.atom(fun: Bool) -> Fl.Atom:
   match fun:
@@ -52,4 +45,4 @@ law count:
   for +f: Nt.Fn
   for +u: Nat
   for +then: List<&2, Fl.Block>
-  {Nat.is_le(Blocks.load(Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Main.atom(fun)]), Main.count(fun), Nil{}, u), f, Main.count(fun), then)), Nat.add(By.Main.cost(c, Main.know(fun), 1n+Main.count(fun)), Blocks.load(then))) == True{} : Bool}
+  K.Yes(Nat.is_le(Blocks.load(Fa.Flat.blocks(Fa.Code.flat(c, Fa.Place{h, ns}, Fa.Env.of([Main.atom(fun)]), Dv.one(fun), Nil{}, u), f, Dv.one(fun), then)), Nat.add(By.Main.cost(c, Main.know(fun), 1n+Dv.one(fun)), Blocks.load(then))))

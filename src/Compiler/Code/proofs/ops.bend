@@ -5,7 +5,7 @@ import Base
 import ../impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./kinds.bend as K
-import ./vals.bend as V
+import ../../../Shared/proofs/kit.bend as K1
 
 # Sorts of an environment that grows
 # ----------------------------------
@@ -27,7 +27,7 @@ def at.old(X: List<&2, K.Sort>, i: Nat, +w: K.Sort, -v: K.Sort, h: {K.Sorts.at(X
         case 1n+p:
           at.old(b, p, w, v, h)
     case Nil{}:
-      V.some.no(K.Sort, {K.Sorts.at([w], i) == Some{v} : Maybe<&2, K.Sort>}, v, h)
+      K1.none.some(K.Sort, {K.Sorts.at([w], i) == Some{v} : Maybe<&2, K.Sort>}, v, h)
 
 def at.new(X: List<&2, K.Sort>, +w: K.Sort) -> {K.Sorts.at(K.Sorts.snoc(X, w), len(X)) == Some{w} : Maybe<&2, K.Sort>}:
   match X:
@@ -39,7 +39,8 @@ def at.new(X: List<&2, K.Sort>, +w: K.Sort) -> {K.Sorts.at(K.Sorts.snoc(X, w), l
 def len.snoc(X: List<&2, K.Sort>, +w: K.Sort) -> {len(K.Sorts.snoc(X, w)) == 1n+len(X) : Nat}:
   match X:
     case Con{_, +b}:
-      Equal.cong(Nat, Nat, n => 1n+n, len(K.Sorts.snoc(b, w)), 1n+len(b), len.snoc(b, w))
+      %len.snoc(b, w) : {1n+len(K.Sorts.snoc(b, w)) == 1n+_ : Nat}
+      {==}
     case Nil{}:
       {==}
 
@@ -108,11 +109,11 @@ def ext.con(-X: List<&2, K.Sort>, +w: K.Sort, -Y: List<&2, K.Sort>, x: Ext(K.Sor
 def OpS(op: Nv.Op, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, -Y: List<&2, K.Sort>) -> Data:
   match op:
     case Nv.Op.open{a}:
-      K.P2(K.As(a, kd, X, K.Sort.list{}), {K.Sorts.snoc(K.Sorts.snoc(X, K.Sort.term{}), K.Sort.list{}) == Y : List<&2, K.Sort>})
+      K1.P2(K.As(a, kd, X, K.Sort.list{}), {K.Sorts.snoc(K.snoc.term(X), K.Sort.list{}) == Y : List<&2, K.Sort>})
     case Nv.Op.con{a, b}:
-      K.P3(K.As(a, kd, X, K.Sort.term{}), K.As(b, kd, X, K.Sort.list{}), {K.Sorts.snoc(X, K.Sort.list{}) == Y : List<&2, K.Sort>})
+      K1.P3(K.As(a, kd, X, K.Sort.term{}), K.As(b, kd, X, K.Sort.list{}), {K.Sorts.snoc(X, K.Sort.list{}) == Y : List<&2, K.Sort>})
     case Nv.Op.unpair{a}:
-      K.P2(K.As(a, kd, X, K.Sort.term{}), {K.Sorts.snoc(K.Sorts.snoc(K.Sorts.snoc(X, K.Sort.term{}), K.Sort.term{}), K.Sort.term{}) == Y : List<&2, K.Sort>})
+      K1.P2(K.As(a, kd, X, K.Sort.term{}), {K.Sorts.snoc(K.Sorts.snoc(K.snoc.term(X), K.Sort.term{}), K.Sort.term{}) == Y : List<&2, K.Sort>})
 
 # the instructions ops, the last one first, make the sorts X from X0
 def Ex(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X: List<&2, K.Sort>) -> Data:
@@ -120,7 +121,7 @@ def Ex(ops: List<&2, Nv.Op>, -kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X: L
     case Nil{}:
       {X0 == X : List<&2, K.Sort>}
     case Con{op, rest}:
-      Sigma<&2, &2, List<&2, K.Sort>, X1 => K.P2(Ex(rest, kd, X0, X1), OpS(op, kd, X1, X))>
+      Sigma<&2, &2, List<&2, K.Sort>, X1 => K1.P2(Ex(rest, kd, X0, X1), OpS(op, kd, X1, X))>
 
 def kd.eq(-c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, -Y: List<&2, K.Sort>, -r: K.Sort, e: {X == Y : List<&2, K.Sort>}, h: K.Kd(c, kd, Y, r)) -> K.Kd(c, kd, X, r):
   %Equal.sym(List<&2, K.Sort>, X, Y, e) : K.Kd(c, kd, _, r)
@@ -163,7 +164,7 @@ def on(o: Nv.Ops) -> Nat:
 # the instructions of o, from X0, end in sorts that have X1 at their start, the sort
 # k at the atom of o, and its length
 def Tr(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X1: List<&2, K.Sort>, -o: Nv.Ops, -k: K.Sort) -> Data:
-  Sigma<&2, &2, List<&2, K.Sort>, X => K.P2(Ex(oo(o), kd, X0, X), K.P3(Ext(X1, X), K.As(oa(o), kd, X, k), {len(X) == on(o) : Nat}))>
+  Sigma<&2, &2, List<&2, K.Sort>, X => K1.P2(Ex(oo(o), kd, X0, X), K1.P3(Ext(X1, X), K.As(oa(o), kd, X, k), {len(X) == on(o) : Nat}))>
 
 def tr.ext2(-kd: List<&2, Cd.Def>, -X0: List<&2, K.Sort>, -X1: List<&2, K.Sort>, +v: K.Sort, +w: K.Sort, -o: Nv.Ops, -k: K.Sort,
   h: Tr(kd, X0, K.Sorts.snoc(K.Sorts.snoc(X1, v), w), o, k)) -> Tr(kd, X0, X1, o, k):
@@ -198,19 +199,19 @@ def tr.rebuild(xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X0: List<&2, K.Sor
 # -------------------------
 
 def Xo(X: List<&2, K.Sort>) -> List<&2, K.Sort>:
-  K.Sorts.snoc(K.Sorts.snoc(X, K.Sort.term{}), K.Sort.list{})
+  K.Sorts.snoc(K.snoc.term(X), K.Sort.list{})
 
 def open.n(+X: List<&2, K.Sort>, -n: Nat, h: {len(X) == n : Nat}) -> {len(Xo(X)) == 2n+n : Nat}:
-  len.snoc2(K.Sorts.snoc(X, K.Sort.term{}), K.Sort.list{}, 1n+n, len.snoc2(X, K.Sort.term{}, n, h))
+  len.snoc2(K.snoc.term(X), K.Sort.list{}, 1n+n, len.snoc2(X, K.Sort.term{}, n, h))
 
 def open.head(+kd: List<&2, Cd.Def>, +X: List<&2, K.Sort>, +n: Nat, h: {len(X) == n : Nat}) -> K.As(Cd.Atom.loc{n}, kd, Xo(X), K.Sort.term{}):
-  at.old(K.Sorts.snoc(X, K.Sort.term{}), n, K.Sort.list{}, K.Sort.term{}, at.new2(X, K.Sort.term{}, n, h))
+  at.old(K.snoc.term(X), n, K.Sort.list{}, K.Sort.term{}, at.new2(X, K.Sort.term{}, n, h))
 
 def open.tail(-kd: List<&2, Cd.Def>, +X: List<&2, K.Sort>, -n: Nat, h: {len(X) == n : Nat}) -> K.As(Cd.Atom.loc{1n+n}, kd, Xo(X), K.Sort.list{}):
-  at.new2(K.Sorts.snoc(X, K.Sort.term{}), K.Sort.list{}, 1n+n, len.snoc2(X, K.Sort.term{}, n, h))
+  at.new2(K.snoc.term(X), K.Sort.list{}, 1n+n, len.snoc2(X, K.Sort.term{}, n, h))
 
 def terms.open(+xs: List<&2, Cd.Atom>, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sort>, h: K.Terms(xs, kd, X)) -> K.Terms(xs, kd, Xo(X)):
-  terms.old(xs, kd, K.Sorts.snoc(X, K.Sort.term{}), K.Sort.list{}, terms.old(xs, kd, X, K.Sort.term{}, h))
+  terms.old(xs, kd, K.snoc.term(X), K.Sort.list{}, terms.old(xs, kd, X, K.Sort.term{}, h))
 
 # Parts of a list
 # ---------------

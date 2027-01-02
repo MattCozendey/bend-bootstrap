@@ -16,6 +16,7 @@ import ./know.bend as Kn
 import ./eq.bend as Q
 import ./run.bend as Rn
 import ./step.bend as St
+import ./terms.bend as Te
 
 def Num(+x: U32) -> Fl.Val:
   Fl.Val.u32{x}
@@ -114,10 +115,10 @@ def Writes(v: Maybe<&2, Fl.Atom>) -> Data:
 
 # an element is there
 def There(+q: Vals4, +y: U32) -> Data:
-  Hp.Ex(Fl.Val, +o => {Lookv(q, y) == Some{o} : E.Mv()})
+  Hp.Ex(Fl.Val, o => {Lookv(q, y) == Some{o} : E.Mv()})
 
 def Out(+v: Maybe<&2, Fl.Atom>, +got: Bool, +q: Vals4, +d: Fl.Code, +f: Fl.Code, +zs: Rc.Levels(), +z: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step) -> Data:
-  Gc.Alt(Hp.Ex(U32, +y => Hp.Ex(Fl.Val, +w => K.P2({Index(q) == Num(y) : Fl.Val}, K.P2({Res(v, q, y) == Some{w} : E.Mv()}, K.P2(There(q, y), {t == St.At(d, Fl.Val.snoc(g, w), F) : Fl.Step}))))), Gc.Alt(Hp.Ex(U32, +y2 => Hp.Ex(Fl.Val, +g2 => K.P2({Index(q) == Num(y2) : Fl.Val}, K.P2(Gone(got, v, q, y2), K.P2(Kn.Inv(zs, z, ks, e, g2), {t == St.At(f, g2, F) : Fl.Step}))))), Gc.Alt({E.Val.is_num(Index(q)) == False{} : Bool}, K.P2(Writes(v), K.P2({Fl.Val.is_term(Written(q)) == False{} : Bool}, Hp.Ex(U32, +y3 => K.P2({Index(q) == Num(y3) : Fl.Val}, There(q, y3))))))))
+  Gc.Alt(Hp.Ex(U32, +y => Hp.Ex(Fl.Val, +w => K.P2({Index(q) == Num(y) : Fl.Val}, K.P2({Res(v, q, y) == Some{w} : E.Mv()}, K.P2(There(q, y), {t == St.At(d, Fl.Val.snoc(g, w), F) : Fl.Step}))))), Gc.Alt(Hp.Ex(U32, +y2 => Hp.Ex(Fl.Val, +g2 => K.P2({Index(q) == Num(y2) : Fl.Val}, K.P2(Gone(got, v, q, y2), K.P2(Kn.Inv(zs, z, ks, e, g2), {t == St.At(f, g2, F) : Fl.Step}))))), Gc.Alt(K.No(E.Val.is_num(Index(q))), K.P2(Writes(v), K.P2(K.No(Fl.Val.is_term(Written(q))), Hp.Ex(U32, +y3 => K.P2({Index(q) == Num(y3) : Fl.Val}, There(q, y3))))))))
 
 def Wrapped(w: Rc.Wrap, +d: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +t: Fl.Step) -> Data:
   match w:
@@ -134,7 +135,7 @@ def Rel(t: Rc.Mode, +d: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), +e:
 # the walk from the code c
 def Ih(+p: Js.Twin, +c: Fl.Code) -> Type:
   @+t: Rc.Mode -> @+d: Fl.Code -> @+ls: Rc.Levels() -> @+m: Nat -> @+ks: Rc.Seens() -> @+e: Fl.Val -> @+g: Fl.Val -> @+F: Y.Frs() -> @+s: Fl.Step ->
-    @+h: Q.T(Rc.Same.code(c, t, d, ls, m, ks)) -> @+i: Rel(t, d, ls, m, ks, e, g, F, s) -> Rn.Seg(p, St.At(c, e, F), s)
+    @+h: K.Yes(Rc.Same.code(c, t, d, ls, m, ks)) -> @+i: Rel(t, d, ls, m, ks, e, g, F, s) -> Rn.Seg(p, St.At(c, e, F), s)
 
-def go(-p: Js.Twin, +c: Fl.Code, +c2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), ih: Ih(p, c), +h: Q.T(Rc.Same.code(c, Rc.Mode.same{}, c2, ls, m, ks))) -> St.Go(p, c, c2, ls, m, ks):
-  +e => +g => +F => +i => ih(Rc.Mode.same{}, c2, ls, m, ks, e, g, F, St.At(c2, g, F), h, ({==}, i))
+def go(-p: Js.Twin, +c: Fl.Code, +c2: Fl.Code, +ls: Rc.Levels(), +m: Nat, +ks: Rc.Seens(), ih: Ih(p, c), +h: K.Yes(Te.code.same3(c, c2, ls, m, ks))) -> St.Go(p, c, c2, ls, m, ks):
+  e => +g => +F => i => ih(Rc.Mode.same{}, c2, ls, m, ks, e, g, F, St.At(c2, g, F), h, ({==}, i))

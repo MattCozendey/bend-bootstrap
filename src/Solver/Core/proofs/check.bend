@@ -38,18 +38,13 @@ import ./check_infer.bend as In
 import ./check_next.bend as Nx
 import ./check_go.bend as Go
 import ./check_run.bend as Ru
+import ./subst_join.bend as Ssubst_
 
 # The law of the check
 # ====================
 
 # in no context
 # -------------
-
-def tight(+T0: Bk.Term, h: {St.Closed(T0) == True{} : Bool}) -> Sl.Tight(T0):
-  K.eq.nat(Mg.Term.loose(T0), 0n, K.and.l(Nat.is_eq(Mg.Term.loose(T0), 0n), Mg.Term.below(T0, 0n), h))
-
-def below(+T0: Bk.Term, h: {St.Closed(T0) == True{} : Bool}) -> FT.Below(0n, T0):
-  K.and.r(Nat.is_eq(Mg.Term.loose(T0), 0n), Mg.Term.below(T0, 0n), h)
 
 def answer(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -P0: Data, -g: Ch.Got, p: J.Res<c, w, m, g, Ag.Fine(P0)>) -> St.Said<c, w, m, Ch.Got.ok(g), P0>:
   match p:
@@ -59,9 +54,10 @@ def answer(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -P0: Data, -g: Ch.Got, p: J.Res<c,
 
 def check(
   +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, hc: Su.Checks(c), ba: Sl.Base<c>, +t: U32, +y: U32, +T: Bk.Term, +Y: Bk.Term,
-  pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), +ct: {St.Closed(T) == True{} : Bool}, +cy: {St.Closed(Y) == True{} : Bool}
+  pt: St.Is(c, w, t, T), py: St.Is(c, w, y, Y), +ct: K.Yes(St.Closed(T)), +cy: K.Yes(St.Closed(Y))
 ) -> St.Said<c, w, m, Ch.Check(St.st(m), t, y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>>:
-  answer(c, w, m, TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, Ch.Job.run(S.Steps.of(t), Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}),
-    Ru.run(S.Steps.of(t), c, hc, ba, w, m, Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}, Ag.Fine(TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>),
-      J.JobIs.check{Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y), Nil{}, Nil{}, T, Y, {==}, J.Asks{B.CxOf{{==}, Unit{}, Unit{}, Unit{}}, pt, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, tight(T, ct)) : {Nat.is_le(_, 0n) == True{} : Bool}; {==}), P.closed_ty(c, w, y, Y, py, tight(Y, cy), Sb.subst_nil(Y, 0n)), St.May.yes{J.Soft{Unit{}, (%Sb.subst_nil(T, 0n) : FT.Below(0n, _); below(T, ct)), below(Y, cy)}}},
-        w2 => m2 => t2 => e2 => la => p => B.may_map(m2, J.Holds(c, Nil{}, J.At(T, Nil{}), Y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, h => (%{(%Sb.subst_nil(T, 0n) : {FT.Bd(0n, _, 0n) == T : Bk.Term}; Equal.sym(Bk.Term, T, FT.Bd(0n, T, 0n), Fr.bound_none(T, 0n, 0n))) : {FT.Bd(0n, J.At(T, Nil{}), 0n) == T : Bk.Term}} : TD.TypedD<St.Ctx.ds(c), Nil{}, _, Y>; %Equal.sym(Bk.Term, Y, FT.Bd(0n, Y, 0n), Fr.bound_none(Y, 0n, 0n)) : TD.TypedD<St.Ctx.ds(c), Nil{}, FT.Bd(0n, J.At(T, Nil{}), 0n), _>; h), p)}, ok))
+  -t1: Ch.Job = Ch.Job.check{St.st(m), Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y)}
+  answer(c, w, m, TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, Ch.Job.run(S.Steps.of(t), t1),
+    Ru.run(S.Steps.of(t), c, hc, ba, w, m, t1, Ag.Fine(TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>),
+      J.JobIs.check{Ch.Cx{0, Nil{}, Nil{}}, t, Ch.Ex.of(y), Nil{}, Nil{}, T, Y, {==}, J.Asks{B.CxOf{{==}, Unit{}, Unit{}, Unit{}}, pt, (%Equal.sym(Nat, Mg.Term.loose(T), 0n, In.closed_tight(T, ct)) : K.Yes(Nat.is_le(_, 0n)); {==}), P.closed_ty(c, w, y, Y, py, In.closed_tight(Y, cy), Sb.subst_nil(Y, 0n)), St.May.yes{J.Soft{Unit{}, (%Sb.subst_nil(T, 0n) : FT.Below(0n, _); In.closed_low(T, ct)), In.closed_low(Y, cy)}}},
+        w2 => m2 => t2 => e2 => la => p => Ssubst_.may_one(m2, J.Holds(c, Nil{}, J.At(T, Nil{}), Y), TD.TypedD<St.Ctx.ds(c), Nil{}, T, Y>, h => (%{(%Sb.subst_nil(T, 0n) : {FT.Bd(0n, _, 0n) == T : Bk.Term}; Equal.sym(Bk.Term, T, FT.Bd(0n, T, 0n), Fr.bound_none(T, 0n, 0n))) : {FT.Bd(0n, J.At(T, Nil{}), 0n) == T : Bk.Term}} : TD.TypedD<St.Ctx.ds(c), Nil{}, _, Y>; %Equal.sym(Bk.Term, Y, FT.Bd(0n, Y, 0n), Fr.bound_none(Y, 0n, 0n)) : TD.TypedD<St.Ctx.ds(c), Nil{}, FT.Bd(0n, J.At(T, Nil{}), 0n), _>; h), p)}, ok))

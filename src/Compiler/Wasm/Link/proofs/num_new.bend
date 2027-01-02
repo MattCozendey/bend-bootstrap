@@ -21,18 +21,20 @@ import ./num_made.bend as Mk
 import ./num_step.bend as Sp
 import ./num_first.bend as Fi
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/word.bend as W
+import ./terms.bend as Te
 
 def Parts() -> Data:
   List<&2, Nb.Part>
 
 def New(ps: Parts(), qs: Parts()) -> Data:
-  {Nb.Parts.are_new(ps, qs) == True{} : Bool}
+  K.Yes(Nb.Parts.are_new(ps, qs))
 
 # the home h is among qs
 def Among(-qs: Parts(), +h: Nt.Home) -> Data:
-  {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == True{} : Bool}
+  K.Yes(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)))
 
-def among.more(b: Bool, -o: Ob.Obj, -m: G.Obj(), h: {Maybe.is_some(&2, Ob.Obj, m) == True{} : Bool}) -> {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(b, o, u => m)) == True{} : Bool}:
+def among.more(b: Bool, -o: Ob.Obj, -m: G.Obj(), h: K.Yes(Maybe.is_some(&2, Ob.Obj, m))) -> K.Yes(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(b, o, u => m))):
   match b:
     case True{}:
       {==}
@@ -43,18 +45,18 @@ def among.first(+h: Nt.Home, +o: Ob.Obj, +qs: Parts()) -> Among(Con{Nb.Part{h, o
   %Equal.sym(Cmp, Lk.Home.cmp(h, h), EQ{}, O.home.refl(h)) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find.if(Cmp.is_eq(_), o, u => Nb.Parts.find(qs, h))) == True{} : Bool}
   {==}
 
-def new.head(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Nb.Part{h, o}, rest}, qs)) -> {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)) == False{} : Bool}:
+def new.head(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Nb.Part{h, o}, rest}, qs)) -> K.No(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))):
   K.not.t(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), K.and.l(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(rest, Con{Nb.Part{h, o}, qs}), n))
 
 def new.rest(+h: Nt.Home, +o: Ob.Obj, +rest: Parts(), +qs: Parts(), n: New(Con{Nb.Part{h, o}, rest}, qs)) -> New(rest, Con{Nb.Part{h, o}, qs}):
   K.and.r(Bool.not(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h))), Nb.Parts.are_new(rest, Con{Nb.Part{h, o}, qs}), n)
 
 # a home that is new is not h, which is there already
-def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, a: Among(qs, h), n: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i)) == False{} : Bool}) -> {b == False{} : Bool}:
+def apart(b: Bool, +h: Nt.Home, +i: Nt.Home, +qs: Parts(), eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool}, a: Among(qs, h), n: K.No(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, i)))) -> K.No(b):
   match b:
     case True{}:
-      Equal.trans(Bool, b, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), False{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h)), b, a),
-        (%Equal.sym(Nt.Home, h, i, O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), eb))) : {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _)) == False{} : Bool}; n))
+      %a : {_ == False{} : Bool}
+      (%Equal.sym(Nt.Home, h, i, O.eq.cmp(h, i, eb)) : K.No(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, _))); n)
     case False{}:
       {==}
 
@@ -84,7 +86,7 @@ def fair(ps: Parts(), +qs: Parts(), +a: Among(qs, Nt.Home.rt{}), +n: New(ps, qs)
       Unit{}
     case Con{Nb.Part{+h, +o}, +rest}:
       +m = new.rest(h, o, rest, qs, n)
-      ({\{Nt.Home.def: _ => _ => n2 => {==}; \{Nt.Home.rt: n2 => Equal.trans(Bool, False{}, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, Nt.Home.rt{})), True{}, Equal.sym(Bool, Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, Nt.Home.rt{})), False{}, n2), a); \{}}} : @h2: Nt.Home -> @n2: {Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h2)) == False{} : Bool} -> {E.Def.is(h2) == True{} : Bool}}(h, new.head(h, o, rest, qs, n)), ({==}, (once(rest, Con{Nb.Part{h, o}, qs}, h, among.first(h, o, qs), m),
+      ({\{Nt.Home.def: _ => _ => n2 => {==}; \{Nt.Home.rt: n2 => (%n2 : {_ == True{} : Bool}; a); \{}}} : @h2: Nt.Home -> @n2: K.No(Maybe.is_some(&2, Ob.Obj, Nb.Parts.find(qs, h2))) -> K.Yes(E.Def.is(h2))}(h, new.head(h, o, rest, qs, n)), ({==}, (once(rest, Con{Nb.Part{h, o}, qs}, h, among.first(h, o, qs), m),
         fair(rest, Con{Nb.Part{h, o}, qs}, among.more(Nb.Home.is_eq(Nt.Home.rt{}, h), o, Nb.Parts.find(qs, Nt.Home.rt{}), a), m))))
 
 def after.find(ps: Parts(), +qs: Parts(), +h: Nt.Home, +m: G.Obj(), +n: New(ps, qs)) -> {G.After(Nb.Parts.edits(ps), h, m) == E.First(Ob.Obj, Nb.Parts.find(ps, h), m) : G.Obj()}:
@@ -92,11 +94,11 @@ def after.find(ps: Parts(), +qs: Parts(), +h: Nt.Home, +m: G.Obj(), +n: New(ps, 
     case Nil{}:
       {==}
     case Con{Nb.Part{+i, +o}, +rest}:
+      -t2 = Nb.Parts.find(rest, h)
+      +t1 = S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)
       +k = new.rest(i, o, rest, qs, n)
-      Equal.trans(G.Obj(), G.After(Nb.Parts.edits(rest), h, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)), E.First(Ob.Obj, Nb.Parts.find(rest, h), S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)),
-        E.First(Ob.Obj, Nb.Parts.find.if(Nb.Home.is_eq(h, i), o, u => Nb.Parts.find(rest, h)), m),
-        after.find(rest, Con{Nb.Part{i, o}, qs}, h, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m), k),
-        By.bool(Nb.Home.is_eq(h, i), b => @eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool} -> @e2: ({b == True{} : Bool} -> {Nb.Parts.find(rest, h) == None{} : G.Obj()}) -> {E.First(Ob.Obj, Nb.Parts.find(rest, h), S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)) == E.First(Ob.Obj, Nb.Parts.find.if(b, o, u2 => Nb.Parts.find(rest, h)), m) : G.Obj()}, eb => e2 => (%Equal.sym(G.Obj(), Nb.Parts.find(rest, h), None{}, e2({==})) : {E.First(Ob.Obj, _, S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m)) == Some{o} : G.Obj()}; %Equal.sym(Cmp, Lk.Home.cmp(h, i), EQ{}, E.is.eq(Lk.Home.cmp(h, i), eb)) : {S.At(Ob.Obj, _, Some{o}, m) == Some{o} : G.Obj()}; {==}), eb => e2 => (%Equal.sym(G.Obj(), S.At(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m), m, E.at.no(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m, eb)) : {E.First(Ob.Obj, Nb.Parts.find(rest, h), _) == E.First(Ob.Obj, Nb.Parts.find(rest, h), m) : G.Obj()}; {==}))({==})(e => gone(rest, Con{Nb.Part{i, o}, qs}, h, (%O.home.eq(h, i, E.is.eq(Lk.Home.cmp(h, i), e)) : Among(Con{Nb.Part{_, o}, qs}, h); among.first(h, o, qs)), k)))
+      %By.bool(Nb.Home.is_eq(h, i), b => @eb: {Cmp.is_eq(Lk.Home.cmp(h, i)) == b : Bool} -> @e2: (K.Yes(b) -> {t2 == None{} : G.Obj()}) -> {E.First(Ob.Obj, t2, t1) == E.First(Ob.Obj, Nb.Parts.find.if(b, o, u2 => t2), m) : G.Obj()}, eb => e2 => (%Equal.sym(G.Obj(), t2, None{}, e2({==})) : {E.First(Ob.Obj, _, t1) == Some{o} : G.Obj()}; %Equal.sym(Cmp, Lk.Home.cmp(h, i), EQ{}, W.is_eq.cmp(Lk.Home.cmp(h, i), eb)) : {S.At(Ob.Obj, _, Some{o}, m) == Some{o} : G.Obj()}; {==}), eb => e2 => (%Equal.sym(G.Obj(), t1, m, E.at.no(Ob.Obj, Lk.Home.cmp(h, i), Some{o}, m, eb)) : {E.First(Ob.Obj, t2, _) == E.First(Ob.Obj, t2, m) : G.Obj()}; {==}))({==})(e => gone(rest, Con{Nb.Part{i, o}, qs}, h, (%O.eq.cmp(h, i, e) : Among(Con{Nb.Part{_, o}, qs}, h); among.first(h, o, qs)), k)) : {G.After(Nb.Parts.edits(rest), h, t1) == _ : G.Obj()}
+      after.find(rest, Con{Nb.Part{i, o}, qs}, h, t1, k)
 
 # The program
 # -----------
@@ -106,8 +108,9 @@ def Rt(rt: Ob.Obj) -> Parts():
 
 # FACT: one finds the homes in the program
 def get(+ps: Parts(), +rt: Ob.Obj, +h: Nt.Home, n: New(ps, Rt(rt))) -> {G.Get(St.Homes.of(ps), h) == Nb.Parts.find(ps, h) : G.Obj()}:
-  Equal.trans(G.Obj(), G.Get(St.Homes.of(ps), h), G.After(Nb.Parts.edits(ps), h, None{}), Nb.Parts.find(ps, h), G.edits.get(Nb.Parts.edits(ps), Nil{}, h, Unit{}),
-    Equal.trans(G.Obj(), G.After(Nb.Parts.edits(ps), h, None{}), E.First(Ob.Obj, Nb.Parts.find(ps, h), None{}), Nb.Parts.find(ps, h), after.find(ps, Rt(rt), h, None{}, n), E.or.none(Ob.Obj, Nb.Parts.find(ps, h))))
+  %E.or.none(Ob.Obj, Nb.Parts.find(ps, h)) : {G.Get(St.Homes.of(ps), h) == _ : G.Obj()}
+  %after.find(ps, Rt(rt), h, None{}, n) : {G.Get(St.Homes.of(ps), h) == _ : G.Obj()}
+  G.edits.get(Nb.Parts.edits(ps), Nil{}, h, Unit{})
 
 def homes.is(+ps: Parts()) -> {G.Reg.edits(Nb.Parts.edits(ps), Nil{}) == St.Homes.of(ps) : G.Reg()}:
   {==}
@@ -118,14 +121,14 @@ def step.count(+o: Lk.Linked, m: Lk.Linked, +es: List<&2, Lk.Edit>, +deep: Nat) 
       {==}
 
 # the pages of the program are those of the homes
-def paged.few(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), +fits: {N.fits(27n, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))) == True{} : Bool}) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
-  %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())), Mk.parts(rt, ps)) : St.Paged(Lk.Pages.depth(), St.Homes.of(ps), _)
-  %homes.is(ps) : St.Paged(Lk.Pages.depth(), _, Lk.Step.linked(Lk.Step.on(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth())))
+def paged.few(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), +fits: K.Yes(N.fits(27n, Lk.Linked.count(Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)))))) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
+  %Equal.sym(Lk.Linked, Nb.Parts.linked(rt, ps), Te.linked.on(rt, ps), Mk.parts(rt, ps)) : St.Paged(Lk.Pages.depth(), St.Homes.of(ps), _)
+  %homes.is(ps) : St.Paged(Lk.Pages.depth(), _, Te.linked.on(rt, ps))
   Sp.step.paged(Lk.Linked.empty(), Lk.Pages.depth(), rt, Nb.Parts.edits(ps), Nil{}, Hs.deep(), Unit{}, fair(ps, Rt(rt), {==}, n), {==}, Sp.empty.paged(Lk.Pages.depth()), fits)
 
 # FACT: the pages of the program are those of the homes
-def paged(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), fits: {Lk.Linked.fits(Nb.Parts.linked(rt, ps)) == True{} : Bool}) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
+def paged(+rt: Ob.Obj, +ps: Parts(), +n: New(ps, Rt(rt)), fits: K.Yes(Te.fits.linked(rt, ps))) -> St.Paged(Lk.Pages.depth(), St.Homes.of(ps), Nb.Parts.linked(rt, ps)):
   paged.few(rt, ps, n,
-    (%step.count(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()) : {N.fits(27n, _) == True{} : Bool};
-     %Mk.parts(rt, ps) : {N.fits(27n, Lk.Linked.count(_)) == True{} : Bool};
+    (%step.count(Lk.Linked.empty(), Lk.Linked.edited(Lk.Linked.empty(), rt, Nb.Parts.edits(ps)), Nb.Parts.edits(ps), Lk.Pages.depth()) : K.Yes(N.fits(27n, _));
+     %Mk.parts(rt, ps) : K.Yes(N.fits(27n, Lk.Linked.count(_)));
      Fi.fits.count(Nb.Parts.linked(rt, ps), fits)))

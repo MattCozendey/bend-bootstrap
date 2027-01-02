@@ -5,7 +5,6 @@
 # when each call in it takes at most z steps.
 
 import Base
-import ../../../../Shared/proofs/kit.bend as K
 import ./code.bend as C
 
 def Cost(xs: List<&2, C.As>, +z: Nat) -> Nat:
@@ -32,6 +31,3 @@ def Cost(xs: List<&2, C.As>, +z: Nat) -> Nat:
     case Con{_, rest}:
       1n+Cost(rest, z)
 
-def add.r(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
-  %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
-  K.le.add(b, a)

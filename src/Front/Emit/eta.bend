@@ -7,6 +7,7 @@ import ../Eval/heap.bend as H
 import ../Eval/key.bend as K
 import ./state.bend as S
 import ./scope.bend as Sc
+import ../../Shared/shared.bend as Sd
 
 # Long forms
 # ==========
@@ -156,54 +157,47 @@ def Term.kids(t: T.Term) -> T.Term:
 def Term.tag(t: T.Term) -> X.Bytes:
   match t:
     case T.Var{_}:
-      K.tag(0, Nil{})
+      Sd.Byte.put(0, Nil{})
     case T.Ref{k}:
-      K.tag(1, K.num(k, Nil{}))
+      Sd.Byte.put(1, Sd.Byte.put4(k, Nil{}))
     case T.Adt{k, _, r}:
-      K.tag(2, K.num(k, K.nums(r, Nil{})))
+      Sd.Byte.put(2, Sd.Byte.put4(k, K.nums(r, Nil{})))
     case T.Ctr{k, _}:
-      K.tag(3, K.num(k, Nil{}))
+      Sd.Byte.put(3, Sd.Byte.put4(k, Nil{}))
     case T.Mat{k, _, _}:
-      K.tag(4, K.num(k, Nil{}))
+      Sd.Byte.put(4, Sd.Byte.put4(k, Nil{}))
     case T.Wrd{k, _}:
-      K.tag(5, K.num(k, Nil{}))
+      Sd.Byte.put(5, Sd.Byte.put4(k, Nil{}))
     case T.All{_, _, _, _, _}:
-      K.tag(6, Nil{})
+      Sd.Byte.put(6, Nil{})
     case T.Lam{_, _, _, _}:
-      K.tag(7, Nil{})
+      Sd.Byte.put(7, Nil{})
     case T.Ap{_, _}:
-      K.tag(8, Nil{})
+      Sd.Byte.put(8, Nil{})
     case T.Let{_, _, _}:
-      K.tag(9, Nil{})
+      Sd.Byte.put(9, Nil{})
     case T.Typ{_}:
-      K.tag(10, Nil{})
+      Sd.Byte.put(10, Nil{})
     case T.Qnt{}:
-      K.tag(11, Nil{})
+      Sd.Byte.put(11, Nil{})
     case T.Qan{_}:
-      K.tag(12, Nil{})
+      Sd.Byte.put(12, Nil{})
     case T.Min{_, _}:
-      K.tag(13, Nil{})
+      Sd.Byte.put(13, Nil{})
     case T.Num{_}:
-      K.tag(14, Nil{})
+      Sd.Byte.put(14, Nil{})
     case T.Str{_}:
-      K.tag(15, Nil{})
+      Sd.Byte.put(15, Nil{})
     case T.Efq{}:
-      K.tag(16, Nil{})
+      Sd.Byte.put(16, Nil{})
     case T.Eql{_, _, _}:
-      K.tag(17, Nil{})
+      Sd.Byte.put(17, Nil{})
     case T.Rfl{}:
-      K.tag(18, Nil{})
+      Sd.Byte.put(18, Nil{})
     case T.Rwt{_, _, _}:
-      K.tag(19, Nil{})
+      Sd.Byte.put(19, Nil{})
     case _:
-      K.tag(20, Nil{})
-
-def Bool.or_else(a: Bool, b: Unit -> Bool) -> Bool:
-  match a:
-    case True{}:
-      a
-    case False{}:
-      b(Unit{})
+      Sd.Byte.put(20, Nil{})
 
 type Ej is Data:
   Ej.pair{a: T.Term, b: T.Term}
@@ -223,16 +217,15 @@ def Embeds.go(n: Nat, j: Ej) -> Bool:
     case 1n+_ Ej.nums{Some{m}, Some{n}, _, _}:
       U32.is_le(m, n)
     case 1n++p Ej.nums{_, _, +a, +b}:
-      Bool.or_else(X.Bool.and_then(Nm.Name.same(Term.tag(a), Term.tag(b)), u => Embeds.go(p, Ej.each{Term.kids(a), Term.kids(b)})),
-        u => Embeds.go(p, Ej.some{a, Term.kids(b)}))
+      Sd.Bool.or_else(Sd.Bool.then(Nm.Name.same(Term.tag(a), Term.tag(b)), u => Embeds.go(p, Ej.each{Term.kids(a), Term.kids(b)})), u => Embeds.go(p, Ej.some{a, Term.kids(b)}))
     case 1n++p Ej.each{T.Arg{x, r}, T.Arg{y, s}}:
-      X.Bool.and_then(Embeds.go(p, Ej.pair{x, y}), u => Embeds.go(p, Ej.each{r, s}))
+      Sd.Bool.then(Embeds.go(p, Ej.pair{x, y}), u => Embeds.go(p, Ej.each{r, s}))
     case 1n+_ Ej.each{T.End{}, T.End{}}:
       True{}
     case 1n+_ Ej.each{_, _}:
       False{}
     case 1n++p Ej.some{+a, T.Arg{y, s}}:
-      Bool.or_else(Embeds.go(p, Ej.pair{a, y}), u => Embeds.go(p, Ej.some{a, s}))
+      Sd.Bool.or_else(Embeds.go(p, Ej.pair{a, y}), u => Embeds.go(p, Ej.some{a, s}))
     case 1n+_ Ej.some{_, _}:
       False{}
 
@@ -293,8 +286,7 @@ def Ups.grew(us: List<&2, Up>, +c: Up) -> Bool:
     case Nil{} _:
       False{}
     case Con{Up{r, x, z}, us} Up{+s, +y, +w}:
-      Bool.or_else(X.Bool.and_then(Bool.and(U32.is_eq(r, s), U32.is_le(z, w)), u => Embeds.go(H.Fuel, Ej.pair{x, y})),
-        u => Ups.grew(us, c))
+      Sd.Bool.or_else(Sd.Bool.then(Bool.and(U32.is_eq(r, s), U32.is_le(z, w)), u => Embeds.go(H.Fuel, Ej.pair{x, y})), u => Ups.grew(us, c))
 
 def Fin.get(m: S.Em, k: U32) -> Maybe<&2, Bool>:
   match m:
@@ -358,14 +350,14 @@ def Fin.go(n: Nat, j: Fj, +d: U32) -> S.C(Bool):
         +B : T.Term = T.Term.apps(ys, h)
         w : T.Term <- S.C.lower(B, d)
         +x : T.Term = Term.free(w, d, False{})
-        +k : U32 <- S.C.key(K.tag(3, K.Term.key(x, Nil{})))
+        +k : U32 <- S.C.key(Sd.Byte.put(3, K.Term.key(x, Nil{})))
         old : Maybe<&2, Bool> <- Fin.known(k)
         g : T.Term <- S.C.strip(h)
         Fin.or(old, Fin.go(p, Fj.new{B, us, k, x, g}, d))
     case 1n++p Fj.new{+A, +us, +k, +x, +h}:
       +c = {Up{Head.name(h), x, Term.size(x)} : Up}
       +call = Bool.not(Term.is_all(h))
-      S.C.if(Bool, X.Bool.and_then(call, u => Ups.grew(us, c)), u => Fin.say(k, False{}), u =>
+      S.C.if(Bool, Sd.Bool.then(call, u => Ups.grew(us, c)), u => Fin.say(k, False{}), u =>
         S.C.bind(Maybe<&2, S.Fun>, Bool, S.C.fun(A), f => Fin.go(p, Fj.parts{f, Ups.push(call, c, us), k}, d)))
     case 1n++p Fj.parts{Some{+f}, +us, +k}:
       do S.C<Bool>:

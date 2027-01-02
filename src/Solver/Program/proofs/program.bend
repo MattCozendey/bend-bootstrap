@@ -74,7 +74,7 @@ def joined_open(ds: Maybe<List<&2, Bk.Def>>, -ks: P.Names()) -> Joined.is(P.Sent
 
 def joined_next(z: P.Sent, c: P.Cmd, -ps: List<&2, P.Bytes()>, h: Joined.is(z, ps)) -> Joined.is(P.Sent.next(z, c), Pieces.next(c, ps)):
   match z c h:
-    case P.Sent.bytes{_} P.Cmd.begin{} h:
+    case _ P.Cmd.begin{} h:
       {==}
     case P.Sent.bytes{+bs} P.Cmd.more{+b} h:
       Equal.cong(P.Bytes(), P.Bytes(), x => List.append(&2, Word(8n), x, b), bs, L.Joined(ps), h)
@@ -88,8 +88,6 @@ def joined_next(z: P.Sent, c: P.Cmd, -ps: List<&2, P.Bytes()>, h: Joined.is(z, p
       h
     case P.Sent.bytes{_} P.Cmd.bad{} h:
       h
-    case P.Sent.book{_} P.Cmd.begin{} h:
-      {==}
     case P.Sent.book{_} P.Cmd.more{_} h:
       Unit{}
     case P.Sent.book{_} P.Cmd.open{_, _} h:
@@ -102,8 +100,6 @@ def joined_next(z: P.Sent, c: P.Cmd, -ps: List<&2, P.Bytes()>, h: Joined.is(z, p
       Unit{}
     case P.Sent.book{_} P.Cmd.bad{} h:
       Unit{}
-    case P.Sent.asked{_, _, _} P.Cmd.begin{} h:
-      {==}
     case P.Sent.asked{_, _, _} P.Cmd.more{_} h:
       Unit{}
     case P.Sent.asked{_, _, _} P.Cmd.open{_, _} h:
@@ -127,7 +123,8 @@ def joined(rs: List<&2, P.Cmd>) -> Joined.is(M.Sent.at(rs), Pieces(rs)):
 def bytes_joined(-bs: P.Bytes(), z: P.Sent, -ps: List<&2, P.Bytes()>, h: M.State.Has(solver(), W.State.bytes{bs}, z), j: Joined.is(z, ps)) -> {bs == L.Joined(ps) : P.Bytes()}:
   match z h j:
     case P.Sent.bytes{b} h j:
-      Equal.trans(P.Bytes(), bs, b, L.Joined(ps), h, j)
+      %j : {bs == _ : P.Bytes()}
+      h
     case P.Sent.book{_} h _:
       Empty.absurd({bs == L.Joined(ps) : P.Bytes()}, h)
     case P.Sent.asked{_, _, _} h _:
@@ -145,7 +142,7 @@ def Page.bytes(write: D.Instance -> P.Reply -> P.Bytes(), i: D.Instance, page: M
 
 # Law.Program of spec.bend, for any program and any writer of a page that can be missing
 def Law.Program(s: Sl.Solver(), edit: W.Edit(s), rows: W.Rows(s), whole: D.Instance -> Maybe<&2, P.Reply> -> P.Bytes(), reply: Nat -> List<&2, P.Bytes()> -> P.Bytes() -> P.Bytes()) -> Type:
-  @n: Nat -> @cs: List<&2, P.Bytes()> -> @a: P.Bytes() -> {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool} ->
+  @n: Nat -> @cs: List<&2, P.Bytes()> -> @a: P.Bytes() -> K.Yes(Nat.is_lt(List.length(&2, P.Bytes(), cs), n)) ->
     W.Machine.Says(s, edit, rows, P.Cmds.read(cs), W.State.bytes{Nil{}}, P.Cmd.read(a),
       page => {reply(n, cs, a) == whole(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), page) : P.Bytes()})
 
@@ -226,10 +223,11 @@ def asked_page(~write: D.Instance -> P.Reply -> P.Bytes(), -ps: List<&2, P.Bytes
 # h0, h: the states before and after the command have what was sent
 def next_of(~write: D.Instance -> P.Reply -> P.Bytes(), y: W.State<solver()>, c: P.Cmd, z: P.Sent, +ps: List<&2, P.Bytes()>, j: Joined.is(z, ps), h0: M.State.Has(solver(), y, z), h: Page.has(y, z, c)) -> Told.is(~write, y, c, ps, P.Sent.instance(z)):
   match y c h0 h:
-    case W.State.bytes{_} P.Cmd.more{_} _ _:
+    case _ P.Cmd.more{_} _ _:
       {==}
     case W.State.bytes{+bs} P.Cmd.open{+fuel, +ks} h0 _:
-      %Equal.sym(Maybe<List<&2, Bk.Def>>, R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)), Cp.Unpack.read(bs), (%Equal.sym(P.Bytes(), bs, L.Joined(ps), bytes_joined(bs, z, ps, h0, j)) : {R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps)) == Cp.Unpack.read(_) : Maybe<List<&2, Bk.Def>>}; Rr.law_reader()(ps))) :
+      -t1 = R.Reader.done(L.Fed(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ps))
+      %Equal.sym(Maybe<List<&2, Bk.Def>>, t1, Cp.Unpack.read(bs), (%Equal.sym(P.Bytes(), bs, L.Joined(ps), bytes_joined(bs, z, ps, h0, j)) : {t1 == Cp.Unpack.read(_) : Maybe<List<&2, Bk.Def>>}; Rr.law_reader()(ps))) :
         Quiet(G.Open.of(~R.Reader, ~R.Reader.start(), _, ks, fuel), M.Open.of(~solver(), Cp.Unpack.read(bs), ks, fuel), Nil{})
       open_of(Cp.Unpack.read(bs), ks, fuel)
     case W.State.asked{x} P.Cmd.edit{+change} _ _:
@@ -238,7 +236,7 @@ def next_of(~write: D.Instance -> P.Reply -> P.Bytes(), y: W.State<solver()>, c:
       ask_of(F.Solver.end(~B.Kept, x), batch, implied, ps)
     case W.State.asked{x} P.Cmd.page{+fuel, +limits} h0 h:
       asked_page(~write, ps, x, fuel, limits, z, h0, h)
-    case W.State.bytes{_} P.Cmd.begin{} _ _:
+    case _ P.Cmd.begin{} _ _:
       {==}
     case W.State.bytes{_} P.Cmd.edit{_} _ _:
       {==}
@@ -246,11 +244,7 @@ def next_of(~write: D.Instance -> P.Reply -> P.Bytes(), y: W.State<solver()>, c:
       {==}
     case W.State.bytes{_} P.Cmd.page{_, _} _ _:
       {==}
-    case W.State.bytes{_} P.Cmd.bad{} _ _:
-      {==}
-    case W.State.book{_} P.Cmd.begin{} _ _:
-      {==}
-    case W.State.book{_} P.Cmd.more{_} _ _:
+    case _ P.Cmd.bad{} _ _:
       {==}
     case W.State.book{_} P.Cmd.open{_, _} _ _:
       {==}
@@ -260,17 +254,8 @@ def next_of(~write: D.Instance -> P.Reply -> P.Bytes(), y: W.State<solver()>, c:
       {==}
     case W.State.book{_} P.Cmd.page{_, _} _ _:
       {==}
-    case W.State.book{_} P.Cmd.bad{} _ _:
-      {==}
-    case W.State.asked{_} P.Cmd.begin{} _ _:
-      {==}
-    case W.State.asked{_} P.Cmd.more{_} _ _:
-      {==}
     case W.State.asked{_} P.Cmd.open{_, _} _ _:
       {==}
-    case W.State.asked{_} P.Cmd.bad{} _ _:
-      {==}
-
 # The machine speaks
 # ------------------
 
@@ -311,9 +296,9 @@ def step_made(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), x: W.State<s>
       ask_made(~s, Contract.Solver.get_compiled_instance_and_question_batch_from_session(D.domain(), s, x), batch, implied, Q, h)
     case W.State.asked{x} P.Cmd.page{+fuel, +limits} h:
       page_made(~s, ~rows, M.Work(s, x, fuel, limits), Q, h)
-    case W.State.bytes{_} P.Cmd.begin{} h:
+    case _ P.Cmd.begin{} h:
       W.So{h}
-    case W.State.bytes{_} P.Cmd.more{_} h:
+    case _ P.Cmd.more{_} h:
       W.So{h}
     case W.State.bytes{_} P.Cmd.edit{_} h:
       W.So{h}
@@ -321,11 +306,7 @@ def step_made(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), x: W.State<s>
       W.So{h}
     case W.State.bytes{_} P.Cmd.page{_, _} h:
       W.So{h}
-    case W.State.bytes{_} P.Cmd.bad{} h:
-      W.So{h}
-    case W.State.book{_} P.Cmd.begin{} h:
-      W.So{h}
-    case W.State.book{_} P.Cmd.more{_} h:
+    case _ P.Cmd.bad{} h:
       W.So{h}
     case W.State.book{_} P.Cmd.open{_, _} h:
       W.So{h}
@@ -335,17 +316,8 @@ def step_made(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), x: W.State<s>
       W.So{h}
     case W.State.book{_} P.Cmd.page{_, _} h:
       W.So{h}
-    case W.State.book{_} P.Cmd.bad{} h:
-      W.So{h}
-    case W.State.asked{_} P.Cmd.begin{} h:
-      W.So{h}
-    case W.State.asked{_} P.Cmd.more{_} h:
-      W.So{h}
     case W.State.asked{_} P.Cmd.open{_, _} h:
       W.So{h}
-    case W.State.asked{_} P.Cmd.bad{} h:
-      W.So{h}
-
 # what holds of the page after all commands is what the machine says
 def made(~s: Sl.Solver(), ~edit: W.Edit(s), ~rows: W.Rows(s), cs: List<&2, P.Cmd>, +rs: List<&2, P.Cmd>, +a: P.Cmd, -Q: Maybe<&2, P.Reply> -> Type, h: Q(M.Said(~s, ~rows, M.At(~s, ~edit, M.Back(cs, rs)), a))) -> W.Machine.Says(s, edit, rows, cs, M.At(~s, ~edit, rs), a, Q):
   match cs h:
@@ -371,45 +343,39 @@ def Said.bytes(~write: D.Instance -> P.Reply -> P.Bytes(), rs: List<&2, P.Cmd>, 
   +rs = rs
   Page.bytes(write, P.Sent.instance(M.Sent.at(rs)), Said(At(rs), a))
 
-def nope(-A: Type, h: {False{} == True{} : Bool}) -> A:
-  K.ff(A, h)
-
-def nothing_less(-A: Type, n: Nat, h: {Nat.is_lt(n, 0n) == True{} : Bool}) -> A:
+def said(~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, -x: G.State<R.Reader>, -r: P.Bytes(), h: K.Yes(Nat.is_lt(0n, n))) -> {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, G.Told{x, r})) == r : P.Bytes()}:
   match n h:
     case 0n h:
-      nope(A, h)
-    case 1n+_ h:
-      nope(A, h)
-
-def said(~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, -x: G.State<R.Reader>, -r: P.Bytes(), h: {Nat.is_lt(0n, n) == True{} : Bool}) -> {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, G.Told{x, r})) == r : P.Bytes()}:
-  match n h:
-    case 0n h:
-      nope({L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 0n, G.Told{x, r})) == r : P.Bytes()}, h)
+      K.ff({L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 0n, G.Told{x, r})) == r : P.Bytes()}, h)
     case 1n+_ _:
       {==}
 
 # the session after the commands rs, which can take more than the commands cs
-def live(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, +rs: List<&2, P.Cmd>, -r: P.Bytes(), +a: P.Bytes(), h: {Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n) == True{} : Bool}) ->
+def live(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, +rs: List<&2, P.Cmd>, -r: P.Bytes(), +a: P.Bytes(), h: K.Yes(Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n))) ->
   {L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, G.Told{Of(At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}:
   match cs n h:
     case Nil{} 1n++p h:
-      %Equal.sym(G.Told<R.Reader>, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, Of(At(rs), Pieces(rs)), P.Cmd.read(a)), G.Told{Of(Next(At(rs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), rs})), Said.bytes(~write, rs, P.Cmd.read(a))}, told(~write, rs, P.Cmd.read(a))) :
-        {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, p, _)) == Said.bytes(~write, rs, P.Cmd.read(a)) : P.Bytes()}
-      said(~write, p, Of(Next(At(rs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), rs})), Said.bytes(~write, rs, P.Cmd.read(a)), h)
+      -t2 = Of(Next(At(rs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), rs}))
+      -t1 = Said.bytes(~write, rs, P.Cmd.read(a))
+      %Equal.sym(G.Told<R.Reader>, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, Of(At(rs), Pieces(rs)), P.Cmd.read(a)), G.Told{t2, t1}, told(~write, rs, P.Cmd.read(a))) :
+        {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, p, _)) == t1 : P.Bytes()}
+      said(~write, p, t2, t1, h)
     case Con{+q, +rest} 1n++p h:
       %Equal.sym(G.Told<R.Reader>, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, Of(At(rs), Pieces(rs)), P.Cmd.read(q)), G.Told{Of(Next(At(rs), P.Cmd.read(q)), Pieces(Con{P.Cmd.read(q), rs})), Said.bytes(~write, rs, P.Cmd.read(q))}, told(~write, rs, P.Cmd.read(q))) :
         {L.Live.reply(rest, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, p, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), rs}), P.Cmd.read(a)) : P.Bytes()}
       live(~write, rest, p, Con{P.Cmd.read(q), rs}, Said.bytes(~write, rs, P.Cmd.read(q)), a, h)
     case cs 0n h:
-      nothing_less({L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 0n, G.Told{Of(At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}, 1n+List.length(&2, P.Bytes(), cs), h)
+      K.lt.zero({L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 0n, G.Told{Of(At(rs), Pieces(rs)), r}), a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), rs), P.Cmd.read(a)) : P.Bytes()}, 1n+List.length(&2, P.Bytes(), cs), h)
 
-def session(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, +n: Nat, +a: P.Bytes(), h: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == True{} : Bool}) ->
-  {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == Said.bytes(~write, M.Back(P.Cmds.read(cs), Nil{}), P.Cmd.read(a)) : P.Bytes()}:
+def session(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, +n: Nat, +a: P.Bytes(), h: K.Yes(Nat.is_lt(List.length(&2, P.Bytes(), cs), n))) ->
+  {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == Said.bytes(~write, M.Back.read(cs), P.Cmd.read(a)) : P.Bytes()}:
   match cs h:
     case Nil{} h:
-      %Equal.sym(G.Told<R.Reader>, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, Of(At(cs), Pieces(cs)), P.Cmd.read(a)), G.Told{Of(Next(At(cs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), cs})), Said.bytes(~write, cs, P.Cmd.read(a))}, told(~write, cs, P.Cmd.read(a))) :
-        {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, _)) == Said.bytes(~write, cs, P.Cmd.read(a)) : P.Bytes()}
-      said(~write, n, Of(Next(At(cs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), cs})), Said.bytes(~write, cs, P.Cmd.read(a)), h)
+      -t2 = Of(Next(At(cs), P.Cmd.read(a)), Pieces(Con{P.Cmd.read(a), cs}))
+      -t1 = Said.bytes(~write, cs, P.Cmd.read(a))
+      %Equal.sym(G.Told<R.Reader>, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, Of(At(cs), Pieces(cs)), P.Cmd.read(a)), G.Told{t2, t1}, told(~write, cs, P.Cmd.read(a))) :
+        {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, _)) == t1 : P.Bytes()}
+      said(~write, n, t2, t1, h)
     case Con{+q, +rest} h:
       %Equal.sym(G.Told<R.Reader>, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, Of(At(Nil{}), Pieces(Nil{})), P.Cmd.read(q)), G.Told{Of(Next(At(Nil{}), P.Cmd.read(q)), Pieces(Con{P.Cmd.read(q), Nil{}})), Said.bytes(~write, Nil{}, P.Cmd.read(q))}, told(~write, Nil{}, P.Cmd.read(q))) :
         {L.Live.reply(rest, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, _), a) == Said.bytes(~write, M.Back(P.Cmds.read(rest), Con{P.Cmd.read(q), Nil{}}), P.Cmd.read(a)) : P.Bytes()}
@@ -419,26 +385,23 @@ def session(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>,
 def law_program(~write: D.Instance -> P.Reply -> P.Bytes(), ~whole: D.Instance -> Maybe<&2, P.Reply> -> P.Bytes(),
   ~same: @i: D.Instance -> @page: Maybe<&2, P.Reply> -> {Page.bytes(write, i, page) == whole(i, page) : P.Bytes()}) -> Law.Program(solver(), edit(), rows(), whole, n => cs => a => L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a)):
   +n => +cs => +a => h =>
-    made(~solver(), ~edit(), ~rows(), P.Cmds.read(cs), Nil{}, P.Cmd.read(a), page => {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == whole(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), page) : P.Bytes()},
-      (%M.sent(P.Cmds.read(cs), Nil{}) : {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == whole(P.Sent.instance(_), Said(At(M.Back(P.Cmds.read(cs), Nil{})), P.Cmd.read(a))) : P.Bytes()};
-        Equal.trans(P.Bytes(), L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a), Said.bytes(~write, M.Back(P.Cmds.read(cs), Nil{}), P.Cmd.read(a)), whole(P.Sent.instance(M.Sent.at(M.Back(P.Cmds.read(cs), Nil{}))), Said(At(M.Back(P.Cmds.read(cs), Nil{})), P.Cmd.read(a))),
-          session(~write, cs, n, a, h), same(P.Sent.instance(M.Sent.at(M.Back(P.Cmds.read(cs), Nil{}))), Said(At(M.Back(P.Cmds.read(cs), Nil{})), P.Cmd.read(a))))))
+    (+t2 = Said(At(M.Back.read(cs)), P.Cmd.read(a)); (-t1 = L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a); made(~solver(), ~edit(), ~rows(), P.Cmds.read(cs), Nil{}, P.Cmd.read(a), page => {t1 == whole(P.Sent.instance(P.Sent.after(P.Cmds.read(cs), P.Sent.bytes{Nil{}})), page) : P.Bytes()},
+      (%M.sent(P.Cmds.read(cs), Nil{}) : {t1 == whole(P.Sent.instance(_), t2) : P.Bytes()};
+        (%same(P.Sent.instance(M.Sent.at(M.Back.read(cs))), t2) : {t1 == _ : P.Bytes()}; session(~write, cs, n, a, h))))))
 
 # After the last command
 # ----------------------
 
-def end_said(~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, t: G.Told<R.Reader>, h: {Nat.is_lt(0n, n) == False{} : Bool}) -> {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, t)) == Nil{} : P.Bytes()}:
+def end_said(~write: D.Instance -> P.Reply -> P.Bytes(), n: Nat, t: G.Told<R.Reader>, h: K.No(Nat.is_lt(0n, n))) -> {L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, t)) == Nil{} : P.Bytes()}:
   match n t h:
     case 0n t _:
       {==}
     case 1n++p t h:
-      nope({L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 1n+p, t)) == Nil{} : P.Bytes()}, Equal.sym(Bool, True{}, False{}, h))
+      K.ff({L.Live.said(Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, 1n+p, t)) == Nil{} : P.Bytes()}, Equal.sym(Bool, True{}, False{}, h))
 
-def end_live(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, t: G.Told<R.Reader>, +a: P.Bytes(), h: {Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n) == False{} : Bool}) -> {L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, t), a) == Nil{} : P.Bytes()}:
+def end_live(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>, n: Nat, t: G.Told<R.Reader>, +a: P.Bytes(), h: K.No(Nat.is_lt(1n+List.length(&2, P.Bytes(), cs), n))) -> {L.Live.reply(cs, Mn.Live.turn(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, t), a) == Nil{} : P.Bytes()}:
   match cs n t h:
-    case Nil{} 0n _ _:
-      {==}
-    case Con{_, _} 0n _ _:
+    case _ 0n _ _:
       {==}
     case Nil{} 1n++p G.Told{x, _} h:
       end_said(~write, p, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, x, P.Cmd.read(a)), h)
@@ -446,7 +409,7 @@ def end_live(~write: D.Instance -> P.Reply -> P.Bytes(), cs: List<&2, P.Bytes()>
       end_live(~write, rest, p, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, x, P.Cmd.read(q)), a, h)
 
 # a session of n commands says nothing to the next one
-def late(~write: D.Instance -> P.Reply -> P.Bytes(), +n: Nat, cs: List<&2, P.Bytes()>, +a: P.Bytes(), h: {Nat.is_lt(List.length(&2, P.Bytes(), cs), n) == False{} : Bool}) -> {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == Nil{} : P.Bytes()}:
+def late(~write: D.Instance -> P.Reply -> P.Bytes(), +n: Nat, cs: List<&2, P.Bytes()>, +a: P.Bytes(), h: K.No(Nat.is_lt(List.length(&2, P.Bytes(), cs), n))) -> {L.reply(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, n, cs, a) == Nil{} : P.Bytes()}:
   match cs h:
     case Nil{} h:
       end_said(~write, n, G.State.next(~R.Reader, ~R.Reader.start(), ~R.Reader.take, ~R.Reader.done, ~write, G.State.bytes{R.Reader.start()}, P.Cmd.read(a)), h)

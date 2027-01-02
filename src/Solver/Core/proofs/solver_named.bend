@@ -18,11 +18,12 @@ def name_put(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +x: Bool, 
   match b:
     case True{}:
       %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{x}, s)) == b : Bool}
-      Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{x}, s)), Some{x}, Np.get.same(Bool, j, Some{x}, s))
+      %Np.get.same(Bool, j, Some{x}, s) : {Ck.is_marked(Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{x}, s))) == Ck.is_marked(_) : Bool}
+      {==}
     case False{}:
-      Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{x}, s)), Y.Marks.has(k, s), r,
-        Equal.cong(Maybe<&2, Bool>, Bool, m => Ck.is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{x}, s)), Nm.Trie.get(Bool, k, s),
-          Np.get.other(Bool, k, j, Some{x}, s, Np.name.sym(j, k, e))), ih)
+      %ih : {Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{x}, s)) == _ : Bool}
+      %Np.get.other(Bool, k, j, Some{x}, s, Np.name.sym(j, k, e)) : {Ck.is_marked(Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{x}, s))) == Ck.is_marked(_) : Bool}
+      {==}
 
 def named(ks: List<&2, List<&2, Word(8n)>>, +k: List<&2, Word(8n)>) -> {Y.Marks.has(k, V.Names.of(ks)) == Th.Names.has(ks, k) : Bool}:
   match ks:

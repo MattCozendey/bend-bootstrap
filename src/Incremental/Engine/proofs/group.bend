@@ -17,13 +17,13 @@ import ../../../Program/impl.bend as Pg
 import ../../../Compiler/Face/impl.bend as Fc
 import ../../../Compiler/Build/impl.bend as Bd
 import ../../../Compiler/Build/proofs/scope_run.bend as Srn
-import ../../../Compiler/Build/proofs/kit.bend as K
 import ../impl.bend as Eg
 import ./sets.bend as St
 import ./picks.bend as Pk
 import ../../../Compiler/Prims/proofs/rn_name.bend as Rn
 import ../../../Compiler/Prims/proofs/rn_term.bend as Rt
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
 
 def Names() -> Data:
   List<&2, List<&2, Word(8n)>>
@@ -37,32 +37,32 @@ def Far(ks: Names(), +cs: Names()) -> Data:
     case Nil{}:
       Unit
     case Con{+k, rest}:
-      K.P2(St.Out(cs, k), Far(rest, cs))
+      K1.P2(St.Out(cs, k), Far(rest, cs))
 
 def far.at(ks: Names(), +cs: Names(), +k: List<&2, Word(8n)>, f: Far(ks, cs), i: St.In(ks, k)) -> St.Out(cs, k):
   match ks:
     case Nil{}:
-      K.ff(St.Out(cs, k), i)
+      K1.ff(St.Out(cs, k), i)
     case Con{+j, +rest}:
       (a, r) = f
-      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool} -> St.Out(cs, k), e => i2 => (%Np.name.eq(j, k, e) : St.Out(cs, _); a), e => i2 => far.at(rest, cs, k, r, i2))(i)
+      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: K1.Yes(Bool.or(b, Sd.Names.has(rest, k))) -> St.Out(cs, k), e => i2 => (%Np.name.eq(j, k, e) : St.Out(cs, _); a), e => i2 => far.at(rest, cs, k, r, i2))(i)
 
 def sub.at(js: Names(), +ks: Names(), +k: List<&2, Word(8n)>, s: St.Sub(js, ks), i: St.In(js, k)) -> St.In(ks, k):
   match js:
     case Nil{}:
-      K.ff(St.In(ks, k), i)
+      K1.ff(St.In(ks, k), i)
     case Con{+j, +rest}:
       (a, r) = s
-      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool} -> St.In(ks, k), e => i2 => (%Np.name.eq(j, k, e) : St.In(ks, _); a), e => i2 => sub.at(rest, ks, k, r, i2))(i)
+      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: K1.Yes(Bool.or(b, Sd.Names.has(rest, k))) -> St.In(ks, k), e => i2 => (%Np.name.eq(j, k, e) : St.In(ks, _); a), e => i2 => sub.at(rest, ks, k, r, i2))(i)
 
 # FACT: a set that has no name of the group misses all names xs of the group
-def misses.far(xs: Names(), +cs: Eg.Picked, +ks: Names(), +g: St.Good(cs), s: St.Sub(xs, ks), +f: Far(ks, Eg.Picked.names(cs))) -> {Eg.Picked.misses(xs, cs) == True{} : Bool}:
+def misses.far(xs: Names(), +cs: Eg.Picked, +ks: Names(), +g: St.Good(cs), s: St.Sub(xs, ks), +f: Far(ks, Eg.Picked.names(cs))) -> K1.Yes(Eg.Picked.misses(xs, cs)):
   match xs:
     case Nil{}:
       {==}
     case Con{+x, +rest}:
       (a, r) = s
-      %Equal.sym(Bool, Eg.Picked.has(cs, x), False{}, Equal.trans(Bool, Eg.Picked.has(cs, x), Eg.Names.has(Eg.Picked.names(cs), x), False{}, St.picked.has(cs, x, g), far.at(ks, Eg.Picked.names(cs), x, f, a))) : {Bool.and(Bool.not(_), Eg.Picked.misses(rest, cs)) == True{} : Bool}
+      %Equal.sym(Bool, Eg.Picked.has(cs, x), False{}, (%far.at(ks, Eg.Picked.names(cs), x, f, a) : {Eg.Picked.has(cs, x) == _ : Bool}; St.picked.has(cs, x, g))) : K1.Yes(Bool.and(Bool.not(_), Eg.Picked.misses(rest, cs)))
       misses.far(rest, cs, ks, g, r, f)
 
 # Terms
@@ -76,35 +76,35 @@ def Refs(t: Bk.Term, +ks: Names()) -> Data:
     case Bk.Term.Ann{x, _}:
       Refs(x, ks)
     case Bk.Term.Let{_, v, f}:
-      K.P2(Refs(v, ks), Refs(f, ks))
+      K1.P2(Refs(v, ks), Refs(f, ks))
     case Bk.Term.Min{a, b}:
-      K.P2(Refs(a, ks), Refs(b, ks))
+      K1.P2(Refs(a, ks), Refs(b, ks))
     case Bk.Term.Lam{_, f}:
       Refs(f, ks)
     case Bk.Term.App{_, f, x}:
-      K.P2(Refs(f, ks), Refs(x, ks))
+      K1.P2(Refs(f, ks), Refs(x, ks))
     case Bk.Term.Tup{_, a, b}:
-      K.P2(Refs(a, ks), Refs(b, ks))
+      K1.P2(Refs(a, ks), Refs(b, ks))
     case Bk.Term.Prj{h}:
       Refs(h, ks)
     case Bk.Term.Mat{_, h, m}:
-      K.P2(Refs(h, ks), Refs(m, ks))
+      K1.P2(Refs(h, ks), Refs(m, ks))
     case Bk.Term.Rwt{e, _, f}:
-      K.P2(Refs(e, ks), Refs(f, ks))
+      K1.P2(Refs(e, ks), Refs(f, ks))
     case _:
       Unit
 
-def both(-A: Data, -B: Data, -C: Data, p: K.P2(A, K.P2(B, C))) -> K.P2(K.P2(A, B), C):
+def both(-A: Data, -B: Data, -C: Data, p: K1.P2(A, K1.P2(B, C))) -> K1.P2(K1.P2(A, B), C):
   (a, q) = p
   (b, c) = q
   Tuple{Tuple{a, b}, c}
 
-def then(-A: Data, -B: Data, -C: Data, p: K.P2(A, B), f: B -> C) -> K.P2(A, C):
+def then(-A: Data, -B: Data, -C: Data, p: K1.P2(A, B), f: B -> C) -> K1.P2(A, C):
   (a, b) = p
   Tuple{a, f(b)}
 
 # FACT: when all names in t, and then ms, are in ks
-def refs.of(t: Bk.Term, +ms: Names(), +ks: Names(), s: St.Sub(Bd.Term.names(t, ms), ks)) -> K.P2(Refs(t, ks), St.Sub(ms, ks)):
+def refs.of(t: Bk.Term, +ms: Names(), +ks: Names(), s: St.Sub(Bd.Term.names(t, ms), ks)) -> K1.P2(Refs(t, ks), St.Sub(ms, ks)):
   match t:
     case Bk.Term.Ref{_}:
       s
@@ -115,17 +115,17 @@ def refs.of(t: Bk.Term, +ms: Names(), +ks: Names(), s: St.Sub(Bd.Term.names(t, m
     case Bk.Term.Prj{+a}:
       refs.of(a, ms, ks, s)
     case Bk.Term.Let{_, +a, +b}:
-      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
+      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K1.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
     case Bk.Term.Min{+a, +b}:
-      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
+      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K1.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
     case Bk.Term.Tup{_, +a, +b}:
-      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
+      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K1.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
     case Bk.Term.Mat{_, +a, +b}:
-      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
+      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K1.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
     case Bk.Term.Rwt{+a, _, +b}:
-      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
+      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K1.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
     case Bk.Term.App{_, +a, +b}:
-      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
+      both(Refs(a, ks), Refs(b, ks), St.Sub(ms, ks), then(Refs(a, ks), St.Sub(Bd.Term.names(b, ms), ks), K1.P2(Refs(b, ks), St.Sub(ms, ks)), refs.of(a, Bd.Term.names(b, ms), ks, s), x => refs.of(b, ms, ks, x)))
     case Bk.Term.Var{_}:
       Tuple{Unit{}, s}
     case Bk.Term.Typ{_}:
@@ -233,17 +233,19 @@ def Fits(f: Maybe<&2, Pm.Fit>, +ks: Names()) -> Data:
 # Through a swap
 # --------------
 
-def has.ren(+r: Pm.Ren, +ok: Rn.Ok(r), ks: Names(), +x: List<&2, Word(8n)>) -> {Eg.Names.has(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)) == Eg.Names.has(ks, x) : Bool}:
+def has.ren(+r: Pm.Ren, +ok: Rn.Ok(r), ks: Names(), +x: List<&2, Word(8n)>) -> {Sd.Names.has(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)) == Sd.Names.has(ks, x) : Bool}:
   match ks:
     case Nil{}:
       {==}
     case Con{+j, +rest}:
-      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, x)), Sd.Name.is_eq(j, x), Rn.inj(r, ok, j, x)) : {Bool.or(_, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x))) == Eg.Names.has(ks, x) : Bool}
-      %Equal.sym(Bool, Eg.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x)), Eg.Names.has(rest, x), has.ren(r, ok, rest, x)) : {Bool.or(Sd.Name.is_eq(j, x), _) == Eg.Names.has(ks, x) : Bool}
+      -t1 = Sd.Names.has(Pm.Ren.names(r, rest), Pm.Ren.name(r, x))
+      %Equal.sym(Bool, Sd.Name.is_eq(Pm.Ren.name(r, j), Pm.Ren.name(r, x)), Sd.Name.is_eq(j, x), Rn.inj(r, ok, j, x)) : {Bool.or(_, t1) == Sd.Names.has(ks, x) : Bool}
+      %Equal.sym(Bool, t1, Sd.Names.has(rest, x), has.ren(r, ok, rest, x)) : {Bool.or(Sd.Name.is_eq(j, x), _) == Sd.Names.has(ks, x) : Bool}
       {==}
 
 def in.ren(+r: Pm.Ren, +ok: Rn.Ok(r), +ks: Names(), +x: List<&2, Word(8n)>, h: St.In(ks, x)) -> St.In(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)):
-  Equal.trans(Bool, Eg.Names.has(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)), Eg.Names.has(ks, x), True{}, has.ren(r, ok, ks, x), h)
+  %h : {Sd.Names.has(Pm.Ren.names(r, ks), Pm.Ren.name(r, x)) == _ : Bool}
+  has.ren(r, ok, ks, x)
 
 def sub.ren(+r: Pm.Ren, +ok: Rn.Ok(r), xs: Names(), +ks: Names(), h: St.Sub(xs, ks)) -> St.Sub(Pm.Ren.names(r, xs), Pm.Ren.names(r, ks)):
   match xs:
@@ -259,32 +261,27 @@ def Closed(js: Names(), +ks: Names(), +t: Nm.Trie<Bk.Def>) -> Data:
     case Nil{}:
       Unit
     case Con{+j, rest}:
-      K.P2(St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, j, t)), ks), Closed(rest, ks, t))
+      K1.P2(St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, j, t)), ks), Closed(rest, ks, t))
 
 def closed.at(js: Names(), +ks: Names(), +t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, c: Closed(js, ks, t), i: St.In(js, k)) -> St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, k, t)), ks):
   match js:
     case Nil{}:
-      K.ff(St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, k, t)), ks), i)
+      K1.ff(St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, k, t)), ks), i)
     case Con{+j, +rest}:
       (a, r) = c
-      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool} -> St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, k, t)), ks), e => i2 => (%Np.name.eq(j, k, e) : St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, _, t)), ks); a), e => i2 => closed.at(rest, ks, t, k, r, i2))(i)
+      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: K1.Yes(Bool.or(b, Sd.Names.has(rest, k))) -> St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, k, t)), ks), e => i2 => (%Np.name.eq(j, k, e) : St.Sub(Eg.Def.names(Nm.Trie.get(Bk.Def, _, t)), ks); a), e => i2 => closed.at(rest, ks, t, k, r, i2))(i)
 
 # FACT: what says whether a def of the group is a primitive has names of the group
 def under.sub(+px: List<&2, Word(8n)>, n: Nat, +t: Nm.Trie<Bk.Def>, cs: Names(), +js: Names(), +ks: Names(), +c: Closed(ks, ks, t), s: St.Sub(cs, ks), u: St.Sub(js, ks)) -> St.Sub(Eg.Prims.under(px, n, t, cs, js), ks):
   match n cs:
-    case 0n Nil{}:
+    case _ Nil{}:
       u
     case 0n Con{_, _}:
-      u
-    case 1n++m Nil{}:
       u
     case 1n++m Con{+x, +rest}:
       (+a, r) = s
       +d = Nm.Trie.get(Bk.Def, x, t)
-      Tuple{a, {\{Some: \{Pm.Fit: _ => _ => +cs3 => s3 => under.sub(px, m, t, cs3, Eg.Prims.under(px, 1n+m, t, rest, js), ks, c, s3, under.sub(px, 1n+m, t, rest, js, ks, c, r, u)); \{}}; \{None: s3 => under.sub(px, 1n+m, t, rest, js, ks, c, r, u); \{}}} : @f2: Maybe<&2, Pm.Fit> -> @s3: Fits(f2, ks) -> St.Sub(Eg.Fit.names(f2, Eg.Prims.under(px, 1n+m, t, rest, js), ds3 => xs => Eg.Prims.under(px, m, t, ds3, xs)), ks)}(Pm.Def.fit(px, d, x), {\{Some: \{Bk.Def: _ => _ => +b => _ => r4 => By.maybe(Pm.Prim, Pm.Prim.guess(Pm.Prim.named(Pm.Px.strip(px, x)), b), g => Fits(Pm.Guess.fit(px, g, x, b), ks), Unit{}, +p2 => (+r0 = Pm.Px.ren(px); +v3 = Pm.Term.ren(r0, b); +ns = Pm.Names.join(Pm.Term.names(v3, Nil{}), [Pm.Ren.name(r0, x)]); +sb = prims.term(b, Nil{}, ks, r4, Unit{}); {\{None: hm2 => Unit{}; \{Some: \{Pm.Fit: +q2 => +us2 => +cs2 => hm2 => By.bool.of(Pm.Ren.ok(r0), b2 => Fits(Pm.Fit.when(b2, Pm.Fit{q2, us2, Pm.Ren.names(r0, cs2)}), ks), +e => (%Rn.names.inv(r0, e, ks) : St.Sub(Pm.Ren.names(r0, cs2), _); sub.ren(r0, e, cs2, Pm.Ren.names(r0, ks), hm2(e))), +e => Unit{}); \{}}; \{}}} : @m2: Maybe<&2, Pm.Fit> -> @hm2: (Rn.Ok(r0) -> Fits(m2, Pm.Ren.names(r0, ks))) -> Fits(Pm.Fit.back(r0, m2), ks)}(Pm.Row.fit(Pm.Prim.row(p2), p2, ns, v3), +ok => {\{Pm.Row: +us => +v2 => {\{True: \{Con: _ => _ => \{Tuple: _ => r2 => r2; \{}}; \{Nil: s22 => Unit{}; \{}}}; \{False: \{Nil: s22 => Unit{}; \{Con: _ => _ => s22 => Unit{}; \{}}}; \{}}} : @ok2: Bool -> @ns2: Names() -> @s22: St.Sub(ns2, Pm.Ren.names(r0, ks)) -> Fits(Pm.Fit.if(ok2, p2, us, ns2), Pm.Ren.names(r0, ks))}(Smi.Term.same(v3, Pm.Pat.term(v2, ns, Pg.Program.name.unit())), ns, join.sub(Pm.Term.names(v3, Nil{}), [Pm.Ren.name(r0, x)], Pm.Ren.names(r0, ks), (%Equal.sym(Names(), Pm.Term.names(v3, Nil{}), Pm.Ren.names(r0, Pm.Term.names(b, Nil{})), Rt.names(r0, b, Nil{})) : St.Sub(_, Pm.Ren.names(r0, ks)); sub.ren(r0, ok, Pm.Term.names(b, Nil{}), ks, sb)), Tuple{in.ren(r0, ok, ks, x, a), Unit{}})); \{}} : @r3: Pm.Row -> Fits(Pm.Row.fit(r3, p2, ns, v3), Pm.Ren.names(r0, ks))}(Pm.Prim.row(p2))))); \{}}; \{None: r4 => Unit{}; \{}}} : @d3: Maybe<&2, Bk.Def> -> @r4: refs.def(d3, ks) -> Fits(Pm.Def.fit(px, d3, x), ks)}(d, {\{Some: \{Bk.Def: _ => _ => +v => _ => s2 => K.p2.fst(Refs(v, ks), Unit, refs.of(v, Nil{}, ks, s2)); \{}}; \{None: s2 => Unit{}; \{}}} : @d2: Maybe<&2, Bk.Def> -> @s2: St.Sub(Eg.Def.names(d2), ks) -> refs.def(d2, ks)}(d, closed.at(ks, ks, t, x, c, a))))}
-
-def prims.sub(+t: Nm.Trie<Bk.Def>, +k: List<&2, Word(8n)>, +ks: Names(), +c: Closed(ks, ks, t), i: St.In(ks, k)) -> St.Sub(Eg.Prims.names(t, k), ks):
-  under.sub(Pm.Px.of(k), 1n+Pm.Prims.depth(), t, [k], Nil{}, ks, c, Tuple{i, Unit{}}, Unit{})
+      Tuple{a, {\{Some: \{Pm.Fit: _ => _ => cs3 => s3 => under.sub(px, m, t, cs3, Eg.Prims.under(px, 1n+m, t, rest, js), ks, c, s3, under.sub(px, 1n+m, t, rest, js, ks, c, r, u)); \{}}; \{None: s3 => under.sub(px, 1n+m, t, rest, js, ks, c, r, u); \{}}} : @f2: Maybe<&2, Pm.Fit> -> @s3: Fits(f2, ks) -> St.Sub(Eg.Fit.names(f2, Eg.Prims.under(px, 1n+m, t, rest, js), ds3 => xs => Eg.Prims.under(px, m, t, ds3, xs)), ks)}(Pm.Def.fit(px, d, x), {\{Some: \{Bk.Def: _ => _ => +b => _ => r4 => By.maybe(Pm.Prim, Pm.Prim.guess(Pm.Prim.named(Pm.Px.strip(px, x)), b), g => Fits(Pm.Guess.fit(px, g, x, b), ks), Unit{}, +p2 => (+r0 = Pm.Px.ren(px); +t1 = Pm.Ren.names(r0, ks); +v3 = Pm.Term.ren(r0, b); +t2 = Pm.Term.names(v3, Nil{}); +ns = Pm.Names.join(t2, [Pm.Ren.name(r0, x)]); +sb = prims.term(b, Nil{}, ks, r4, Unit{}); {\{None: hm2 => Unit{}; \{Some: \{Pm.Fit: q2 => us2 => +cs2 => hm2 => By.bool.of(Pm.Ren.ok(r0), b2 => Fits(Pm.Fit.when(b2, Pm.Fit{q2, us2, Pm.Ren.names(r0, cs2)}), ks), +e => (%Rn.names.inv(r0, e, ks) : St.Sub(Pm.Ren.names(r0, cs2), _); sub.ren(r0, e, cs2, t1, hm2(e))), e => Unit{}); \{}}; \{}}} : @m2: Maybe<&2, Pm.Fit> -> @hm2: (Rn.Ok(r0) -> Fits(m2, t1)) -> Fits(Pm.Fit.back(r0, m2), ks)}(Pm.Row.fit(Pm.Prim.row(p2), p2, ns, v3), +ok => {\{Pm.Row: us => v2 => {\{True: \{Con: _ => _ => \{Tuple: _ => r2 => r2; \{}}; \{Nil: s22 => Unit{}; \{}}}; \{False: \{Nil: s22 => Unit{}; \{Con: _ => _ => s22 => Unit{}; \{}}}; \{}}} : @ok2: Bool -> @ns2: Names() -> @s22: St.Sub(ns2, t1) -> Fits(Pm.Fit.if(ok2, p2, us, ns2), t1)}(Smi.Term.same(v3, Pm.Pat.term(v2, ns, Pg.Program.name.unit())), ns, join.sub(t2, [Pm.Ren.name(r0, x)], t1, (%Equal.sym(Names(), t2, Pm.Ren.names(r0, Pm.Term.names(b, Nil{})), Rt.names(r0, b, Nil{})) : St.Sub(_, t1); sub.ren(r0, ok, Pm.Term.names(b, Nil{}), ks, sb)), Tuple{in.ren(r0, ok, ks, x, a), Unit{}})); \{}} : @r3: Pm.Row -> Fits(Pm.Row.fit(r3, p2, ns, v3), t1)}(Pm.Prim.row(p2))))); \{}}; \{None: r4 => Unit{}; \{}}} : @d3: Maybe<&2, Bk.Def> -> @r4: refs.def(d3, ks) -> Fits(Pm.Def.fit(px, d3, x), ks)}(d, {\{Some: \{Bk.Def: _ => _ => +v => _ => s2 => K1.p2.fst(Refs(v, ks), Unit, refs.of(v, Nil{}, ks, s2)); \{}}; \{None: s2 => Unit{}; \{}}} : @d2: Maybe<&2, Bk.Def> -> @s2: St.Sub(Eg.Def.names(d2), ks) -> refs.def(d2, ks)}(d, closed.at(ks, ks, t, x, c, a))))}
 
 # Scopes
 # ------
@@ -302,7 +299,7 @@ def Lists(ls: List<&2, Names()>, +ks: Names()) -> Data:
     case Nil{}:
       Unit
     case Con{l, rest}:
-      K.P2(St.Sub(l, ks), Lists(rest, ks))
+      K1.P2(St.Sub(l, ks), Lists(rest, ks))
 
 def queue.sub(ls: List<&2, Names()>, +js: Names(), +ks: Names(), s: Lists(ls, ks), t: St.Sub(js, ks)) -> St.Sub(Bd.Names.queue(ls, js), ks):
   match ls:
@@ -316,7 +313,7 @@ def queue.sub(ls: List<&2, Names()>, +js: Names(), +ks: Names(), s: Lists(ls, ks
 def Within(r: Bd.Scope, +ks: Names()) -> Data:
   match r:
     case Bd.Scope{_, js, more}:
-      K.P2(St.Sub(js, ks), Lists(more, ks))
+      K1.P2(St.Sub(js, ks), Lists(more, ks))
 
 def Iface.names(i: Maybe<&2, Bd.Iface>) -> Names():
   match i:
@@ -331,21 +328,19 @@ def Known(js: Names(), +ks: Names(), +ifs: Nm.Trie<Bd.Iface>) -> Data:
     case Nil{}:
       Unit
     case Con{+j, rest}:
-      K.P2(St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, j, ifs)), ks), Known(rest, ks, ifs))
+      K1.P2(St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, j, ifs)), ks), Known(rest, ks, ifs))
 
 def known.at(js: Names(), +ks: Names(), +ifs: Nm.Trie<Bd.Iface>, +k: List<&2, Word(8n)>, c: Known(js, ks, ifs), i: St.In(js, k)) -> St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, k, ifs)), ks):
   match js:
     case Nil{}:
-      K.ff(St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, k, ifs)), ks), i)
+      K1.ff(St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, k, ifs)), ks), i)
     case Con{+j, +rest}:
       (a, r) = c
-      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: {Bool.or(b, Eg.Names.has(rest, k)) == True{} : Bool} -> St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, k, ifs)), ks), e => i2 => (%Np.name.eq(j, k, e) : St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, _, ifs)), ks); a), e => i2 => known.at(rest, ks, ifs, k, r, i2))(i)
+      By.bool.of(Sd.Name.is_eq(j, k), b => @i2: K1.Yes(Bool.or(b, Sd.Names.has(rest, k))) -> St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, k, ifs)), ks), e => i2 => (%Np.name.eq(j, k, e) : St.Sub(Iface.names(Nm.Trie.get(Bd.Iface, _, ifs)), ks); a), e => i2 => known.at(rest, ks, ifs, k, r, i2))(i)
 
 def scope.go(n: Nat, js: Names(), +ifs: Nm.Trie<Bd.Iface>, +r: Bd.Scope, +ks: Names(), +c: Known(ks, ks, ifs), s: St.Sub(js, ks), +w: Within(r, ks)) -> Within(Bd.Scope.go(n, js, ifs, r), ks):
   match n js r:
-    case 0n Nil{} +r0:
-      w
-    case 0n Con{_, _} +r0:
+    case 0n _ +r0:
       w
     case 1n++p Con{+k, +rest} +r0:
       (+a, t) = s
@@ -355,11 +350,6 @@ def scope.go(n: Nat, js: Names(), +ifs: Nm.Trie<Bd.Iface>, +r: Bd.Scope, +ks: Na
     case 1n++p Nil{} Bd.Scope{+ns, +js0, Con{+l, +ls}}:
       (x, y) = w
       scope.go(p, Bd.Names.queue(Con{l, ls}, js), ifs, Bd.Scope{ns, js0, js}, ks, c, queue.sub(Con{l, ls}, js, ks, y, Unit{}), Tuple{x, Unit{}})
-
-# FACT: the scope of a def of the group looks at names of the group alone
-def scoped.sub(+js: Names(), +ifs: Nm.Trie<Bd.Iface>, +ks: Names(), +c: Known(ks, ks, ifs), +s: St.Sub(js, ks)) -> St.Sub(Bd.Scope.names(Bd.Scope.of(js, ifs)), ks):
-  %Equal.sym(Bd.Scope, Bd.Scope.of(js, ifs), Srn.Of(js, ifs), Srn.of.is(js, ifs)) : St.Sub(Bd.Scope.names(_), ks)
-  {\{Bd.Scope: _ => _ => _ => \{Tuple: x => _ => x; \{}}; \{}} : @r2: Bd.Scope -> @w2: Within(r2, ks) -> St.Sub(Bd.Scope.names(r2), ks)}(Srn.Of(js, ifs), scope.go(Nat.add(List.length(&2, List<&2, Word(8n)>, js), Bd.Scope.room()), js, ifs, Bd.Scope.empty(), ks, c, s, Tuple{Unit{}, Unit{}}))
 
 def iface.names(d: Maybe<&2, Bk.Def>, +fd: Bool, +sg: Nm.Trie<Nv.Sig>, +t: Nm.Trie<Bk.Def>, +ks: Names(), s: St.Sub(Eg.Def.names(d), ks)) -> St.Sub(Iface.names(Eg.Iface.of(d, fd, sg, t)), ks):
   match d:

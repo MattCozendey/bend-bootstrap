@@ -10,6 +10,8 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ../../Runtime/proofs/gc_spec.bend as Gc
+import ./terms.bend as Te
+import ../../../Shared/proofs/kit.bend as Ki
 
 # Trees
 # -----
@@ -67,9 +69,44 @@ def Val.tree(v: Fl.Val, in: Bool) -> Gc.Tree:
     case v0 _:
       Gc.Tree.leaf{Sl.Wd.of(v0)}
 
+def tree.con(a: Fl.Val, b: Fl.Val) -> Gc.Tree:
+  Val.tree(Fl.Val.con{a, b}, True{})
+
+
+def count.tree(vs: Fl.Val) -> Nat:
+  Gc.Tree.count(Val.tree(vs, True{}))
+
+
+def words.tree(vs1: Fl.Val) -> Nat:
+  Gc.Tree.words(Val.tree(vs1, True{}))
+
+def add.length(+vs1: Fl.Val) -> Nat:
+  Nat.add(Fl.Val.length(vs1), Nat.add(Fl.Val.length(vs1), words.tree(vs1)))
+
+
+def tree.exp(n3: Nat, +f1: Nt.Fn, vs1: Fl.Val) -> Gc.Tree:
+  Held.tree(n3, Nt.Wd.exp{f1}, Nt.Cell.exp{}, f1, Val.tree(vs1, True{}))
+
+
+def tree.fun(n2: Nat, +f1: Nt.Fn, vs1: Fl.Val) -> Gc.Tree:
+  Held.tree(n2, Nt.Wd.fun{f1}, Nt.Cell.fun{}, f1, Val.tree(vs1, True{}))
+
+
+def tree.is_data(n: Nat, k0: List<&2, Word(8n)>, u: Fl.Val, vs0: Fl.Val) -> Gc.Tree:
+  Ctor.tree(n, k0, Fl.Val.is_data(u), Val.tree(vs0, True{}))
+
+
 # the tree of the value v
 def Tree.of(v: Fl.Val) -> Gc.Tree:
   Val.tree(v, False{})
+
+def words.of(vs1: Fl.Val) -> Nat:
+  Gc.Tree.words(Tree.of(Fl.Val.chain(vs1)))
+
+
+def trees.of(a0: Fl.Val, b0: Fl.Val) -> Gc.Tree:
+  Pair.trees(Tree.of(a0), Tree.of(b0))
+
 
 # the frames fs, the first one on top. At the bottom is the one that ends the turn
 def Frames.tree(fs: List<&2, Fl.Frame>) -> Gc.Tree:
@@ -78,6 +115,10 @@ def Frames.tree(fs: List<&2, Fl.Frame>) -> Gc.Tree:
       Cell.tree(Nt.Cell.frame{}, False{}, Pair.trees(Gc.Tree.leaf{Nt.Wd.hdr{2n, Nt.Fn.rt{Sl.Rt.done()}}}, Gc.Tree.leaf{Nt.Wd.none{}}))
     case Con{Fl.Frame{f, +vs}, rest}:
       Cell.tree(Nt.Cell.frame{}, False{}, Gc.Tree.con{Gc.Tree.leaf{Nt.Wd.hdr{2n+Fl.Val.length(vs), f}}, Gc.Tree.con{Frames.tree(rest), Val.tree(vs, True{})}})
+
+def words.tree2(fs: List<&2, Fl.Frame>) -> Nat:
+  Gc.Tree.words(Frames.tree(fs))
+
 
 # Blocks
 # ------
@@ -143,7 +184,7 @@ def Val.is_good(v: Fl.Val, p: Place) -> Bool:
     case Fl.Val.tup{_, +a, +b} _:
       Fl.Val.is_term(a) && Fl.Val.is_term(b) && Val.is_good(a, Place.value{}) && Val.is_good(b, Place.value{})
     case Fl.Val.ctor{_, +vs} _:
-      Nat.is_lt(Fl.Val.length(vs), 16n) && Val.is_good(vs, Place.fields{})
+      Te.is_lt.of2(vs) && Val.is_good(vs, Place.fields{})
     case Fl.Val.nat{n} _:
       Nt.Nat.fits(n)
     case Fl.Val.word{n, _} _:
@@ -154,6 +195,25 @@ def Val.is_good(v: Fl.Val, p: Place) -> Bool:
       Val.is_good(vs, Place.held{})
     case _ _:
       True{}
+
+def is_good.con(c: Fl.Val) -> Bool:
+  Val.is_good(Fl.Val.con{c, Fl.Val.nil{}}, Place.fields{})
+
+
+def is_good.held(vs: Fl.Val) -> Bool:
+  Val.is_good(vs, Place.held{})
+
+
+def is_good.fields(vs1: Fl.Val) -> Bool:
+  Val.is_good(vs1, Place.fields{})
+
+
+def is_good.value(v: Fl.Val) -> Bool:
+  Val.is_good(v, Place.value{})
+
+def Yes.is_term(-a: Fl.Val) -> Data:
+  Ki.Yes(Fl.Val.is_term(a) && is_good.value(a))
+
 
 def Frames.are_good(fs: List<&2, Fl.Frame>) -> Bool:
   match fs:

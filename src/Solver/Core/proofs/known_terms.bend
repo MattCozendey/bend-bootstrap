@@ -3,6 +3,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../../Book/impl.bend as Bk
 import ../../../Shared/proofs/numop.bend as Q
 import ./meaning.bend as Mg
+import ../../../Compiler/Select/proofs/terms.bend as Te
 
 # The bodies with a fast rule
 # ===========================
@@ -16,6 +17,22 @@ def Nm(bs: List<&2, U32>) -> Mg.Name:
     case Con{b, rest}:
       Con{Sd.Byte.from_u32(b), Nm(rest)}
 
+def nm.of3() -> Mg.Name:
+  Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100, 46, 103, 111])
+
+
+def Tup.Var() -> Bk.Term:
+  Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Nm([40, 41])}}
+
+
+def nm.of2() -> Mg.Name:
+  Nm([83, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 51, 97, 95, 87, 111, 114, 100, 46, 102, 114, 111, 109, 95, 95, 110, 97, 116])
+
+
+def Tup.Q1() -> Bk.Term:
+  Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}
+
+
 # Q0, Q1, Q2, (), Succ, Zero, Nat.add, Nat.double, Nat.cmp, Nat.sub, Nat.mul, U32.from__nat, U32.inc, Word.inc,
 # U32.lit0, U32, WCon, WNil, False, True, Word.zero, Shared_2f_shared_3a_Word.from__nat, Tuple, Nat.divmod.go, Nat.divmod
 def Kt.names() -> Mg.Names:
@@ -25,23 +42,31 @@ def Kt.names() -> Mg.Names:
     Nm([78, 97, 116, 46, 115, 117, 98]), Nm([78, 97, 116, 46, 109, 117, 108]),
     Nm([85, 51, 50, 46, 102, 114, 111, 109, 95, 95, 110, 97, 116]), Nm([85, 51, 50, 46, 105, 110, 99]), Nm([87, 111, 114, 100, 46, 105, 110, 99]), Nm([85, 51, 50, 46, 108, 105, 116, 48]), Nm([85, 51, 50]),
     Nm([87, 67, 111, 110]), Nm([87, 78, 105, 108]), Nm([70, 97, 108, 115, 101]), Nm([84, 114, 117, 101]), Nm([87, 111, 114, 100, 46, 122, 101, 114, 111]),
-    Nm([83, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 51, 97, 95, 87, 111, 114, 100, 46, 102, 114, 111, 109, 95, 95, 110, 97, 116]),
-    Nm([84, 117, 112, 108, 101]), Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100, 46, 103, 111]), Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100])]
+    nm.of2(),
+    Nm([84, 117, 112, 108, 101]), nm.of3(), Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100])]
+
+def append.of2(more: List<&2, Mg.Name>) -> List<&2,  Mg.Name>:
+  List.append(&2, Mg.Name, Kt.names(), more)
+
 
 def Kt.add() -> Bk.Term:
   Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([83, 117, 99, 99])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 97, 100, 100])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 def Kt.double() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([83, 117, 99, 99])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([83, 117, 99, 99])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 100, 111, 117, 98, 108, 101])}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
+  +t1 = Nm([83, 117, 99, 99])
+  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Tup.Q1(), Bk.Term.Efq{}}, Bk.Term.Mat{t1, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t1}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t1}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 100, 111, 117, 98, 108, 101])}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 def Kt.cmp() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([69, 81])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([76, 84])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([71, 84])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 99, 109, 112])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
+  +t2 = Nm([83, 117, 99, 99])
+  +t1 = Nm([90, 101, 114, 111])
+  Bk.Term.Prj{Bk.Term.Mat{t1, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{t1, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([69, 81])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}, Bk.Term.Mat{t2, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([76, 84])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{t2, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{t1, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([71, 84])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Efq{}}, Bk.Term.Mat{t2, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 99, 109, 112])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 def Kt.sub() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([83, 117, 99, 99])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 115, 117, 98])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
+  +t1 = Nm([83, 117, 99, 99])
+  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Tup.Q1()}, Bk.Term.Efq{}}, Bk.Term.Mat{t1, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t1}, Tup.Var()}, Bk.Term.Efq{}}, Bk.Term.Mat{t1, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 115, 117, 98])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 def Kt.mul() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 97, 100, 100])}, Bk.Term.Var{0n}}, Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 109, 117, 108])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
+  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q2{}, Tup.Q1()}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 97, 100, 100])}, Bk.Term.Var{0n}}, Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 109, 117, 108])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 # U32.from__nat
 def Kt.nat() -> Bk.Term:
@@ -49,11 +74,13 @@ def Kt.nat() -> Bk.Term:
 
 # U32.inc
 def Kt.inc() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([85, 51, 50]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([85, 51, 50])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Mg.Sucs(32n, Nm([83, 117, 99, 99]), Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}})}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}
+  Bk.Term.Prj{Bk.Term.Mat{Nm([85, 51, 50]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([85, 51, 50])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Mg.Sucs(32n, Nm([83, 117, 99, 99]), Nm([40, 41]), Tup.Q1())}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}
 
 # Word.inc
 def Kt.step() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([87, 78, 105, 108])}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([87, 67, 111, 110]), Bk.Term.Prj{Bk.Term.Prj{Bk.Term.Mat{Nm([70, 97, 108, 115, 101]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([87, 67, 111, 110])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([84, 114, 117, 101])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Nm([40, 41])}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([84, 114, 117, 101]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([87, 67, 111, 110])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([70, 97, 108, 115, 101])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Lab{Nm([40, 41])}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}, Bk.Term.Efq{}}}}}, Bk.Term.Efq{}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
+  +t2 = Nm([87, 67, 111, 110])
+  +t1: Bk.Term = Bk.Term.Lab{Nm([40, 41])}
+  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([87, 78, 105, 108])}, t1}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{t2, Bk.Term.Prj{Bk.Term.Prj{Bk.Term.Mat{Nm([70, 97, 108, 115, 101]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t2}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([84, 114, 117, 101])}, t1}, Tup.Var()}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([84, 114, 117, 101]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t2}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([70, 97, 108, 115, 101])}, t1}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, t1}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}, Bk.Term.Efq{}}}}}, Bk.Term.Efq{}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 # Word.zero
 def Kt.wzero() -> Bk.Term:
@@ -61,21 +88,22 @@ def Kt.wzero() -> Bk.Term:
 
 # Word.from_nat of Shared
 def Kt.wnat() -> Bk.Term:
-  Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 122, 101, 114, 111])}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Bk.Term.Var{1n}}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Ref{Nm([83, 104, 97, 114, 101, 100, 95, 50, 102, 95, 115, 104, 97, 114, 101, 100, 95, 51, 97, 95, 87, 111, 114, 100, 46, 102, 114, 111, 109, 95, 95, 110, 97, 116])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}}
+  Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 122, 101, 114, 111])}, Bk.Term.Var{0n}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([87, 111, 114, 100, 46, 105, 110, 99])}, Bk.Term.Var{1n}}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q2{}, Bk.Term.Ref{nm.of2()}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}}
 
 # Nat.divmod.go
 def Kt.divgo() -> Bk.Term:
-  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([84, 117, 112, 108, 101])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{1n}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Nm([40, 41])}}}}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100, 46, 103, 111])}, Bk.Term.Var{2n}}, Bk.Term.Var{0n}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([83, 117, 99, 99])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{1n}, Bk.Term.Lab{Nm([40, 41])}}}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100, 46, 103, 111])}, Bk.Term.Var{3n}}, Bk.Term.Var{2n}}, Bk.Term.Var{1n}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([83, 117, 99, 99])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Nm([40, 41])}}}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
+  +t1 = Nm([83, 117, 99, 99])
+  Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([84, 117, 112, 108, 101])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{1n}, Tup.Var()}}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{t1, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{nm.of3()}, Bk.Term.Var{2n}}, Bk.Term.Var{0n}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t1}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{1n}, Bk.Term.Lab{Nm([40, 41])}}}}, Tup.Q1()}}}, Bk.Term.Efq{}}, Bk.Term.Mat{t1, Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{nm.of3()}, Bk.Term.Var{3n}}, Bk.Term.Var{2n}}, Bk.Term.Var{1n}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{t1}, Tup.Var()}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}
 
 # Nat.divmod
 def Kt.divmod() -> Bk.Term:
-  Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([84, 117, 112, 108, 101])}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Var{0n}, Bk.Term.Lab{Nm([40, 41])}}}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100, 46, 103, 111])}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([90, 101, 114, 111])}, Bk.Term.Lab{Nm([40, 41])}}}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}}
+  Bk.Term.Lam{Bk.Quan.Q2{}, Bk.Term.Prj{Bk.Term.Mat{Nm([90, 101, 114, 111]), Bk.Term.Mat{Nm([40, 41]), Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{Nm([84, 117, 112, 108, 101])}, Bk.Term.Tup{Bk.Quan.Q1{}, Tup.Q1(), Tup.Var()}}, Bk.Term.Efq{}}, Bk.Term.Mat{Nm([83, 117, 99, 99]), Bk.Term.Prj{Bk.Term.Lam{Bk.Quan.Q1{}, Bk.Term.Mat{Nm([40, 41]), Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.App{Bk.Quan.Q1{}, Bk.Term.Ref{nm.of3()}, Bk.Term.Var{1n}}, Bk.Term.Var{0n}}, Tup.Q1()}, Tup.Q1()}, Bk.Term.Efq{}}}}, Bk.Term.Efq{}}}}}
 
 # The literals of U32
 # -------------------
 
 def Kt.pair(a: Bk.Term, b: Bk.Term) -> Bk.Term:
-  Bk.Term.Tup{Bk.Quan.Q1{}, a, b}
+  Te.Tup.Q12(a, b)
 
 def Kt.end() -> Bk.Term:
   Bk.Term.Lab{Nm([40, 41])}

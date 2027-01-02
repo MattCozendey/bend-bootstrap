@@ -7,13 +7,14 @@ import ../../Naive/impl.bend as Nv
 import ./kinds.bend as K
 import ./ops.bend as O
 import ./codes.bend as C
+import ../../../Shared/proofs/kit.bend as K1
 
 # The code of a term and its raw code give a term, from the sorts X. The code of a
 # spine's arguments gives a list, from an environment list.
 def OutK(o: Nv.Out, +kd: List<&2, Cd.Def>, +X: List<&2, K.Sort>) -> Data:
   match o:
     case Nv.Out{_, c, r, a, _}:
-      K.P3(K.Kd(c, kd, X, K.Sort.term{}), K.Kd(r, kd, X, K.Sort.term{}), K.Kd(a, kd, C.E1(), K.Sort.list{}))
+      K1.P3(K.Kd(c, kd, X, K.Sort.term{}), K.Kd(r, kd, X, K.Sort.term{}), K.Kd(a, kd, C.E1(), K.Sort.list{}))
 
 # Values, and codes that run
 # --------------------------
@@ -23,10 +24,6 @@ def value.k(-s: List<&2, Bool>, -c: Cd.Code, -kd: List<&2, Cd.Def>, -X: List<&2,
 
 def run.k(-s: List<&2, Bool>, -c: Cd.Code, -kd: List<&2, Cd.Def>, +k: K.Kd(c, kd, C.E1(), K.Sort.term{})) -> OutK(Nv.Out.run(s, c), kd, C.E1()):
   (k, (k, {==}), Unit{})
-
-def call.k(-s: List<&2, Bool>, -c: Cd.Code, -a: Cd.Code, -p: Nv.Spine, -kd: List<&2, Cd.Def>, +k: K.Kd(c, kd, C.E1(), K.Sort.term{}), ka: K.Kd(a, kd, C.E1(), K.Sort.list{})) ->
-  OutK(Nv.Out.call(s, c, a, p), kd, C.E1()):
-  (k, (k, {==}), ka)
 
 # Terms that take no argument apart
 # ---------------------------------
@@ -39,7 +36,7 @@ def leaf.of(o: Nv.Ops, +t: Bool, +c: Cd.Code, +kd: List<&2, Cd.Def>, h: O.Tr(kd,
       +c2 = {Cd.Code.cut{[Nv.Atom.e()], c} : Cd.Code}
       +f = {Cd.Code.apply{t, Cd.Atom.loc{1n}, Cd.Atom.loc{0n}} : Cd.Code}
       O.ex.kd(ops, kd, C.E3(), X, Cd.Code.push{f, [p], c2}, K.Sort.term{}, he,
-        C.one.at(p, kd, X, K.Sort.list{}, vs => Sigma<&2, &2, K.Sort, j => K.P2(K.Kd(c2, kd, X, j), K.Kd(f, kd, K.Sorts.snoc(vs, j), K.Sort.term{}))>, ha,
+        C.one.at(p, kd, X, K.Sort.list{}, vs => Sigma<&2, &2, K.Sort, j => K1.P2(K.Kd(c2, kd, X, j), K.Kd(f, kd, K.Sorts.snoc(vs, j), K.Sort.term{}))>, ha,
           (K.Sort.term{},
             C.one.at(Nv.Atom.e(), kd, X, K.Sort.list{}, {vs => K.Kd(c, kd, vs, K.Sort.term{}) : List<&2, K.Sort> -> Data}, O.as.ext(Nv.Atom.e(), kd, C.E3(), X, K.Sort.list{}, hx, {==}), k),
             ({==}, {==}, {==}))))

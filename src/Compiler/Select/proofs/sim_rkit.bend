@@ -29,7 +29,7 @@ def few.steps(+x: Ss.Fix, +n: Nat, e: {n == 0n : Nat}) -> Gc.Lt(n, Sn.Code.steps
 
 # c goes over into the call d
 def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step}, rank: Gc.Lt(Rd.Call.rank(d), Rd.Call.rank(c)),
-  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(17n, Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
+  words: K.Yes(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), Nat.add(17n, Rd.Call.words(c))), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
       Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
@@ -37,8 +37,8 @@ def pass(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +d: Ss.Call, +r: Nt.Res, e: {Ss.Call.
       Inr{Inr{Inr{Inr{Inr{(d, (p, (e, (rank, (words(Rs.call.good(x, d, p, r, is2)), (fuel.one(n, p, np), is2))))))}}}}}
 
 # Flow goes from c to the state s, which calls d
-def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Fl.State.step(Ss.Fix.bs(x), s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
-  words: Ss.T(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
+def next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, +d: Ss.Call, +r: Nt.Res, e1: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, e2: {Ss.step.bs(x, s) == Ss.Call.step(Ss.Fix.bs(x), d) : Fl.Step},
+  words: K.Yes(Ss.Call.is_good(d)) -> Gc.Le(Rd.Call.words(d), 2n+Fs.State.words(s)), mk: Mk.Makes(x, n, d, r)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   match mk:
     case Inl{Tuple{+n0, more}}:
       Inr{Inr{Inl{(more, few.steps(x, n, n0))}}}
@@ -52,10 +52,6 @@ def halt(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +r: Nt.Res, +s: Nt.State, e: {Ss.Call
 # Flow is wrong at once, or after one step
 def wrong(+x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.wrong{} : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   Inl{(0n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.wrong{}, e) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step}; {==}))}
-
-def wrong.next(+x: Ss.Fix, +n: Nat, +c: Ss.Call, +s: Fl.State, -r: Nt.Res, e: {Ss.Call.step(Ss.Fix.bs(x), c) == Fl.Step.next{s} : Fl.Step}, g: {Fl.State.step(Ss.Fix.bs(x), s) == Fl.Step.wrong{} : Fl.Step}) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
-  Inl{(1n, (%Equal.sym(Fl.Step, Ss.Call.step(Ss.Fix.bs(x), c), Fl.Step.next{s}, e) : {Fl.State.run(1n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step};
-    %Equal.sym(Fl.Step, Fl.State.step(Ss.Fix.bs(x), s), Fl.Step.wrong{}, g) : {Fl.State.run(0n, Ss.Fix.bs(x), _) == Fl.Step.wrong{} : Fl.Step}; {==}))}
 
 def same(+x: Ss.Fix, +n: Nat, +c: Ss.Call, -r: Nt.Res, -q: Nt.Res, g: {r == q : Nt.Res}, h: Rd.Round(x, Sn.Code.steps(x), 1n, n, c, q)) -> Rd.Round(x, Sn.Code.steps(x), 1n, n, c, r):
   %Equal.sym(Nt.Res, r, q, g) : Rd.Round(x, Sn.Code.steps(x), 1n, n, c, _)
@@ -73,17 +69,14 @@ def give.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, fs: List<&2, Fl.Frame>) -> {F
 
 # the call that evaluates v does what Flow does for it
 def eval.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>) -> {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(Fl.Val.is_data(v), v, fs)) : Fl.Step}:
-  By.bool.of(Fl.Val.is_data(v), b => {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(b, v, fs)) : Fl.Step}, +e => (%Equal.sym(Bool, Fl.Val.is_data(v), True{}, e) : {Fl.Step.eval.if(_, bs, v, fs) == Ss.Call.step(bs, Ss.Give.call(v, fs)) : Fl.Step}; give.step(bs, v, fs)), +e => {\{Fl.Val.lab: _ => +e2 => {==}; \{Fl.Val.rfl: +e2 => {==}; \{Fl.Val.opq: +e2 => {==}; \{Fl.Val.tup: _ => _ => _ => +e2 => {==}; \{Fl.Val.ctor: _ => _ => +e2 => {==}; \{Fl.Val.nat: _ => +e2 => {==}; \{Fl.Val.u32: _ => +e2 => {==}; \{Fl.Val.word: _ => _ => +e2 => {==}; \{Fl.Val.odd: _ => +e2 => {==}; \{Fl.Val.fun: _ => _ => +e2 => {==}; \{Fl.Val.exp: _ => _ => +e2 => {==}; \{Fl.Val.nil: +e2 => {==}; \{Fl.Val.con: _ => _ => +e2 => {==}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> @+e2: {Fl.Val.is_data(v2) == False{} : Bool} -> {Fl.Step.eval(bs, v2, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v2, fs)) : Fl.Step}}(v, e))
+  By.bool.of(Fl.Val.is_data(v), b => {Fl.Step.eval(bs, v, fs) == Ss.Call.step(bs, Ss.Eval.call(b, v, fs)) : Fl.Step}, +e => (%Equal.sym(Bool, Fl.Val.is_data(v), True{}, e) : {Fl.Step.eval.if(_, bs, v, fs) == Ss.Call.step(bs, Ss.Give.call(v, fs)) : Fl.Step}; give.step(bs, v, fs)), e => {\{Fl.Val.lab: _ => e2 => {==}; \{Fl.Val.rfl: e2 => {==}; \{Fl.Val.opq: e2 => {==}; \{Fl.Val.tup: _ => _ => _ => e2 => {==}; \{Fl.Val.ctor: _ => _ => e2 => {==}; \{Fl.Val.nat: _ => e2 => {==}; \{Fl.Val.u32: _ => e2 => {==}; \{Fl.Val.word: _ => _ => e2 => {==}; \{Fl.Val.odd: _ => e2 => {==}; \{Fl.Val.fun: _ => _ => e2 => {==}; \{Fl.Val.exp: _ => _ => e2 => {==}; \{Fl.Val.nil: e2 => {==}; \{Fl.Val.con: _ => _ => e2 => {==}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> @+e2: K.No(Fl.Val.is_data(v2)) -> {Fl.Step.eval(bs, v2, fs) == Ss.Call.step(bs, Ss.Eval.call(False{}, v2, fs)) : Fl.Step}}(v, e))
 
 # the state that evaluates v, and nothing else
 def Eval.state(v: Fl.Val, fs: List<&2, Fl.Frame>) -> Fl.State:
   Fl.State{Fl.Code.eval{Fl.Atom.loc{0n}}, Fl.Val.con{v, Fl.Val.nil{}}, fs}
 
-def state.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, term: Ss.T(Fl.Val.is_term(v))) -> {Fl.State.step(bs, Eval.state(v, fs)) == Fl.Step.eval(bs, v, fs) : Fl.Step}:
+def state.step(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, term: K.Yes(Fl.Val.is_term(v))) -> {Fl.State.step(bs, Eval.state(v, fs)) == Fl.Step.eval(bs, v, fs) : Fl.Step}:
   Sn.step.fine(bs, Eval.state(v, fs), Fl.Step.eval(bs, v, fs), term, {==})
-
-def state.wrong(+bs: List<&2, Fl.Block>, +v: Fl.Val, +fs: List<&2, Fl.Frame>, no: {Fl.Val.is_term(v) == False{} : Bool}) -> {Fl.State.step(bs, Eval.state(v, fs)) == Fl.Step.wrong{} : Fl.Step}:
-  Sn.step.unfine(bs, Eval.state(v, fs), no)
 
 # Words
 # -----

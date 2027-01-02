@@ -31,7 +31,7 @@ def Row(+n: Nu.Nums, us: Sa.Wds(), xs: Pc.Els()) -> Data:
     case Con{+w, rest} Con{Fg.El.w{+hi, +lo}, xr}:
       K.P2(Re.Is(n, w, hi, lo), Row(n, rest, xr))
     case _ _:
-      {False{} == True{} : Bool}
+      K.Yes(False{})
 
 # their values, in the same order
 def Values(xs: Pc.Els()) -> Pc.Values():
@@ -51,7 +51,8 @@ def row.len(us: Sa.Wds(), xs: Pc.Els(), -n: Nu.Nums, h: Row(n, us, xs)) -> {K.le
       {==}
     case Con{_, +rest} Con{Fg.El.w{_, _}, +xr}:
       (_, b) = h
-      Equal.cong(Nat, Nat, k => 1n+k, K.len(Sx.Wasm.Value, Values(xr)), Sa.Len(rest), row.len(rest, xr, n, b))
+      %row.len(rest, xr, n, b) : {1n+K.len(Sx.Wasm.Value, Values(xr)) == 1n+_ : Nat}
+      {==}
     case Nil{} Con{_, _}:
       K.ff({K.len(Sx.Wasm.Value, Values(xs)) == 0n : Nat}, h)
     case Con{_, _} Nil{}:
@@ -93,19 +94,23 @@ def cons.inv(a: Maybe<&2, Nt.Wd>, b: Maybe<&2, Sa.Wds()>, -us: Sa.Wds(), e: {Nt.
       K.none.some(Sa.Wds(), Sigma<&2, &2, Nt.Wd, w => Sigma<&2, &2, Sa.Wds(), vs => K.P2({a == Some{w} : Maybe<&2, Nt.Wd>}, K.P2({b0 == Some{vs} : Maybe<&2, Sa.Wds()>}, {Con{w, vs} == us : Sa.Wds()}))>>, us, e)
 
 # the code of the expressions es
-def exps(es: List<&2, Nt.Exp>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +g: Wl.Exps.labs(es, Pc.Pl.n(p)), +v: {Nt.Exp.all_valid(es, Sa.Len(ws)) == True{} : Bool},
+def exps(es: List<&2, Nt.Exp>, +p: Pc.Pl, +ps: Pc.Is(), +st: Pc.Els(), +h: U32, +l: U32, +us: Sa.Wds(), +r: Pc.Ready(p), +md: Nu.Made(Pc.Pl.n(p)), +hp: Em.Hp, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +few: A.Few(pages), +s: Sa.Sees(p, hp, ws, m, gs, pages), +g: Wl.Exps.labs(es, Pc.Pl.n(p)), +v: K.Yes(Sa.all_valid.Len(es, ws)),
   +eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> Rows(p, Em.Exp.puts(es, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, ps, us):
   match es:
     case Nil{}:
       %K.some.inj(Sa.Wds(), es, us, eu) : Rows(p, ps, st, h, l, ps, _)
       (es, (Unit{}, Pc.none(p, ps, st, h, l)))
     case Con{+e, +rest}:
-      {\{Tuple: +w2 => \{Tuple: +vs2 => \{Tuple: a => \{Tuple: b => c => (%c : Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, _); {\{Tuple: +hi => \{Tuple: +lo => \{Tuple: ri => \{Tuple: +h22 => \{Tuple: +l22 => to => {\{Tuple: +xr => \{Tuple: row => runs => (Con{Fg.El.w{hi, lo}, xr}, ((ri, row), Pc.then.of(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, st}, h22, l22, ps, K.rev(Fg.El, xr, Con{Fg.El.w{hi, lo}, st}), to, runs))); \{}}; \{}} : @b2: Rows(p, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), Con{Fg.El.w{hi, lo}, st}, h22, l22, ps, vs2) -> Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, Con{w2, vs2})}(exps(rest, p, ps, Con{Fg.El.w{hi, lo}, st}, h22, l22, vs2, r, md, hp, ws, m, gs, pages, few, s, K.p2.snd(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.r(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), b)); \{}}; \{}}; \{}}; \{}}; \{}} : @g5: Sr.Gets(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), st, w2) -> Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, Con{w2, vs2})}(Se.exp(e, p, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps), st, h, l, w2, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Nt.Exp.is_valid(e, Sa.Len(ws)), Nt.Exp.all_valid(rest, Sa.Len(ws)), v), a))); \{}}; \{}}; \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w3 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w3} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w3, vs3} == us : Sa.Wds()}))>> -> Rows(p, Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)), st, h, l, ps, us)}(cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu))
+      +t2 = Em.Exp.puts(rest, Em.At{Pc.Pl.t(p), hp}, ps)
+      +t1 = Em.Exp.put(e, Em.At{Pc.Pl.t(p), hp}, t2)
+      {\{Tuple: +w2 => \{Tuple: +vs2 => \{Tuple: a => \{Tuple: b => c => (%c : Rows(p, t1, st, h, l, ps, _); {\{Tuple: +hi => \{Tuple: +lo => (+t3: Fg.El = Fg.El.w{hi, lo}; \{Tuple: ri => \{Tuple: +h22 => \{Tuple: +l22 => to => {\{Tuple: +xr => \{Tuple: row => runs => (Con{t3, xr}, ((ri, row), Pc.then.of(p, t1, st, h, l, t2, Con{t3, st}, h22, l22, ps, K.rev(Fg.El, xr, Con{t3, st}), to, runs))); \{}}; \{}} : @b2: Rows(p, t2, Con{t3, st}, h22, l22, ps, vs2) -> Rows(p, t1, st, h, l, ps, Con{w2, vs2})}(exps(rest, p, ps, Con{t3, st}, h22, l22, vs2, r, md, hp, ws, m, gs, pages, few, s, K.p2.snd(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.r(Sa.is_valid.Len(e, ws), Sa.all_valid.Len(rest, ws), v), b)); \{}}; \{}}; \{}}); \{}}; \{}} : @g5: Sr.Gets(p, t1, st, h, l, t2, st, w2) -> Rows(p, t1, st, h, l, ps, Con{w2, vs2})}(Se.exp(e, p, t2, st, h, l, w2, r, md, hp, ws, m, gs, pages, few, s, K.p2.fst(La.Labs(e, Pc.Pl.n(p)), Wl.Exps.labs(rest, Pc.Pl.n(p)), g), K.and.l(Sa.is_valid.Len(e, ws), Sa.all_valid.Len(rest, ws), v), a))); \{}}; \{}}; \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w3 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w3} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w3, vs3} == us : Sa.Wds()}))>> -> Rows(p, t1, st, h, l, ps, us)}(cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu))
 
 # as many words as expressions
 def runs.len(es: List<&2, Nt.Exp>, +ws: Sa.Wds(), +m: Sa.Wds(), +gs: Sa.Wds(), +pages: Nat, +us: Sa.Wds(), eu: {Nt.Exp.runs(es, ws, m, gs, pages) == Some{us} : Maybe<&2, Sa.Wds()>}) -> {List.length(&2, Nt.Exp, es) == Sa.Len(us) : Nat}:
   match es:
     case Nil{}:
-      Equal.cong(Sa.Wds(), Nat, x => Sa.Len(x), es, us, K.some.inj(Sa.Wds(), es, us, eu))
+      %K.some.inj(Sa.Wds(), es, us, eu) : {Sa.Len(es) == Sa.Len(_) : Nat}
+      {==}
     case Con{+e, +rest}:
-      {\{Tuple: +w => \{Tuple: +vs2 => \{Tuple: _ => \{Tuple: b => c => (%c : {1n+List.length(&2, Nt.Exp, rest) == Sa.Len(_) : Nat}; Equal.cong(Nat, Nat, k => 1n+k, List.length(&2, Nt.Exp, rest), Sa.Len(vs2), runs.len(rest, ws, m, gs, pages, vs2, b))); \{}}; \{}}; \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w2 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w2} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w2, vs3} == us : Sa.Wds()}))>> -> {1n+List.length(&2, Nt.Exp, rest) == Sa.Len(us) : Nat}}(cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu))
+      -t1 = List.length(&2, Nt.Exp, rest)
+      {\{Tuple: w => \{Tuple: vs2 => \{Tuple: _ => \{Tuple: b => c => (%c : {1n+t1 == Sa.Len(_) : Nat}; (%runs.len(rest, ws, m, gs, pages, vs2, b) : {1n+t1 == 1n+_ : Nat}; {==})); \{}}; \{}}; \{}}; \{}} : @q4: Sigma<&2, &2, Nt.Wd, w2 => Sigma<&2, &2, Sa.Wds(), vs3 => K.P2({Nt.Exp.run(e, ws, m, gs, pages) == Some{w2} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.runs(rest, ws, m, gs, pages) == Some{vs3} : Maybe<&2, Sa.Wds()>}, {Con{w2, vs3} == us : Sa.Wds()}))>> -> {1n+t1 == Sa.Len(us) : Nat}}(cons.inv(Nt.Exp.run(e, ws, m, gs, pages), Nt.Exp.runs(rest, ws, m, gs, pages), us, eu))

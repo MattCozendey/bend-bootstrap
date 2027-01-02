@@ -27,9 +27,6 @@ def put(-A: Data, t: Nm.Trie<A>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, +x: A
     case Nm.Trie.node{+i, +j, v, +lo, +hi} Sp.And{ev, Sp.And{+elo, +ehi}}:
       {\{True: _ => Sp.And{px, Sp.And{elo, ehi}}; \{False: \{True: Sp.And{ev, Sp.And{put(A, lo, U32.shr(b), h, k, x, P, px, elo), ehi}}; \{False: Sp.And{ev, Sp.And{elo, put(A, hi, U32.shr(b), h, k, x, P, px, ehi)}}; \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> Every(A, Nm.Put.if(A, has2, zero2, u => Nm.Trie.node{i, j, Some{x}, lo, hi}, u => Nm.Trie.node{i, j, v, Nm.Trie.put(A, lo, U32.shr(b), h, k, Some{x}), hi}, u => Nm.Trie.node{i, j, v, lo, Nm.Trie.put(A, hi, U32.shr(b), h, k, Some{x})}), P)}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b))
 
-def set(-A: Data, +k: List<&2, Word(8n)>, +x: A, t: Nm.Trie<A>, -P: A -> Data, px: P(x), e: Every(A, t, P)) -> Every(A, Nm.Trie.set(A, k, Some{x}, t), P):
-  put(A, t, Nm.Name.hash(k), Nm.Name.hash(k), k, x, P, px, e)
-
 def find(-A: Data, t: Nm.Trie<A>, +b: U32, +h: U32, +k: List<&2, Word(8n)>, -P: A -> Data, e: Every(A, t, P)) -> Sp.Maybe.Every(A, Nm.Trie.find(A, t, b, h, k), P):
   match t e:
     case Nm.Trie.empty{} _:

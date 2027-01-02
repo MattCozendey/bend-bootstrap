@@ -12,6 +12,7 @@ import ../../Drive/proofs/den.bend as D
 import ../../Drive/proofs/rel.bend as R
 import ./specs.bend as Ps
 import ./run_kind.bend as K
+import ../../../Shared/proofs/kit.bend as K1
 
 # Shapes
 # ------
@@ -54,6 +55,10 @@ def Lvs.shs(ls: List<&2, Ps.Lv>) -> List<&2, K.Sh>:
     case Con{l, rest}:
       Con{Lv.sh(l), Lvs.shs(rest)}
 
+def sh.defs(a1: Cd.Atom, x: R.Cx, ls: List<&2, Ps.Lv>) -> Maybe<&2, K.Sh>:
+  K.Atom.sh(a1, R.Cx.defs(x), Lvs.shs(ls))
+
+
 # Values
 # ------
 
@@ -82,19 +87,19 @@ def At.is(a: Fl.Atom, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
     case Fl.Atom.loc{i}:
       R.Is(D.Vals.den(Fl.Val.at(env, i), E), x)
     case Fl.Atom.imm{v}:
-      R.P2(R.Is(D.Imm.den(D.Env.defs(E), v), x), R.True(Imm.is_plain(v)))
+      K1.P2(R.Is(D.Imm.den(D.Env.defs(E), v), x), K1.Yes(Imm.is_plain(v)))
 
 # so does the level l, and x is what l says of it
 def Lv.is(l: Ps.Lv, -E: D.Env, -env: Fl.Val, -x: Cd.Val) -> Data:
   match l:
     case Ps.Lv.term{a}:
-      R.P2(At.is(a, E, env, x), R.True(Ks.Val.is_term(x)))
+      K1.P2(At.is(a, E, env, x), K1.Yes(Ks.Val.is_term(x)))
     case Ps.Lv.list{a, n}:
-      R.P2(At.is(a, E, env, x), R.True(D.Val.is_long(n, x)))
+      K1.P2(At.is(a, E, env, x), K1.Yes(D.Val.is_long(n, x)))
     # all its values are those of terms, and there are as many as b says
     case Ps.Lv.con{i, a, +b}:
-      R.P3(At.is(Fl.Atom.loc{i}, E, env, x), R.True(D.Val.is_long(1n+Ps.Lv.size(b), x)), Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, ys =>
-        R.P3({x == Cd.Val.con{y, ys} : Cd.Val}, Lv.is(a, E, env, y), Lv.is(b, E, env, ys))>>)
+      K1.P3(At.is(Fl.Atom.loc{i}, E, env, x), K1.Yes(D.Val.is_long(1n+Ps.Lv.size(b), x)), Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, ys =>
+        K1.P3({x == Cd.Val.con{y, ys} : Cd.Val}, Lv.is(a, E, env, y), Lv.is(b, E, env, ys))>>)
 
 # the levels ls stand for the environment xs of K
 def Lvs.are(ls: List<&2, Ps.Lv>, -E: D.Env, -env: Fl.Val, xs: Cd.Val) -> Data:
@@ -102,6 +107,6 @@ def Lvs.are(ls: List<&2, Ps.Lv>, -E: D.Env, -env: Fl.Val, xs: Cd.Val) -> Data:
     case Nil{} Cd.Val.nil{}:
       Unit
     case Con{l, rest} Cd.Val.con{x, ys}:
-      R.P2(Lv.is(l, E, env, x), Lvs.are(rest, E, env, ys))
+      K1.P2(Lv.is(l, E, env, x), Lvs.are(rest, E, env, ys))
     case _ _:
       Empty

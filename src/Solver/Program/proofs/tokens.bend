@@ -52,139 +52,49 @@ def Below(r: Maybe<List<&2, Bk.Item>>, -r2: Maybe<List<&2, Bk.Item>>, -more: Ite
     case None{}:
       Unit
 
-def succ_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.succ(st), Bk.Book.read.succ(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.succ(s), Bk.Book.read.succ(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def byte_below(st: Items(), -b: Word(8n), -more: Items()) -> Below(Bk.Book.read.byte(st, b), Bk.Book.read.byte(K.app(Bk.Item, st, more), b), more):
-  top(s => Below(Bk.Book.read.byte(s, b), Bk.Book.read.byte(K.app(Bk.Item, s, more), b), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def names_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.names(st), Bk.Book.read.names(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.names(s), Bk.Book.read.names(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.names(Con{Bk.Item.name{x1}, s}), Bk.Book.read.names(Con{Bk.Item.name{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def defs_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.defs(st), Bk.Book.read.defs(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.defs(s), Bk.Book.read.defs(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.defs(Con{Bk.Item.def{x1}, s}), Bk.Book.read.defs(Con{Bk.Item.def{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}), _ => _ => Unit{})
-
-def def_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.def(st), Bk.Book.read.def(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.def(s), Bk.Book.read.def(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.def(Con{Bk.Item.bool{x1}, s}), Bk.Book.read.def(Con{Bk.Item.bool{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.def(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.def(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 =>
-        top(s => Below(Bk.Book.read.def(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, Con{Bk.Item.term{x3}, s}}}), Bk.Book.read.def(Con{Bk.Item.bool{x1}, Con{Bk.Item.term{x2}, Con{Bk.Item.term{x3}, K.app(Bk.Item, s, more)}}}), more), s3, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x4 => s4 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def var_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.var(st), Bk.Book.read.var(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.var(s), Bk.Book.read.var(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def ref_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.ref(st), Bk.Book.read.ref(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.ref(s), Bk.Book.read.ref(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def ann_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.ann(st), Bk.Book.read.ann(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.ann(s), Bk.Book.read.ann(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.ann(Con{Bk.Item.term{x1}, s}), Bk.Book.read.ann(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def let_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.let(st), Bk.Book.read.let(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.let(s), Bk.Book.read.let(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.let(Con{Bk.Item.term{x1}, s}), Bk.Book.read.let(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.let(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.let(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def typ_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.typ(st), Bk.Book.read.typ(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.typ(s), Bk.Book.read.typ(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def min_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.min(st), Bk.Book.read.min(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.min(s), Bk.Book.read.min(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.min(Con{Bk.Item.term{x1}, s}), Bk.Book.read.min(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def all_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.all(st), Bk.Book.read.all(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.all(s), Bk.Book.read.all(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.all(Con{Bk.Item.term{x1}, s}), Bk.Book.read.all(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.all(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.all(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def lam_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.lam(st), Bk.Book.read.lam(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.lam(s), Bk.Book.read.lam(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.lam(Con{Bk.Item.term{x1}, s}), Bk.Book.read.lam(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def app_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.app(st), Bk.Book.read.app(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.app(s), Bk.Book.read.app(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.app(Con{Bk.Item.term{x1}, s}), Bk.Book.read.app(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.app(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.app(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def sig_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.sig(st), Bk.Book.read.sig(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.sig(s), Bk.Book.read.sig(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.sig(Con{Bk.Item.term{x1}, s}), Bk.Book.read.sig(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.sig(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.sig(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def tup_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.tup(st), Bk.Book.read.tup(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.tup(s), Bk.Book.read.tup(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.tup(Con{Bk.Item.term{x1}, s}), Bk.Book.read.tup(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.tup(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.tup(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def prj_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.prj(st), Bk.Book.read.prj(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.prj(s), Bk.Book.read.prj(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def enu_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.enu(st), Bk.Book.read.enu(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.enu(s), Bk.Book.read.enu(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def lab_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.lab(st), Bk.Book.read.lab(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.lab(s), Bk.Book.read.lab(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
-
-def mat_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.mat(st), Bk.Book.read.mat(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.mat(s), Bk.Book.read.mat(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.mat(Con{Bk.Item.term{x1}, s}), Bk.Book.read.mat(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.mat(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.mat(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def eql_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.eql(st), Bk.Book.read.eql(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.eql(s), Bk.Book.read.eql(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.eql(Con{Bk.Item.term{x1}, s}), Bk.Book.read.eql(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.eql(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.eql(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
-def rwt_below(st: Items(), -more: Items()) -> Below(Bk.Book.read.rwt(st), Bk.Book.read.rwt(K.app(Bk.Item, st, more)), more):
-  top(s => Below(Bk.Book.read.rwt(s), Bk.Book.read.rwt(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 =>
-    top(s => Below(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, s}), Bk.Book.read.rwt(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 =>
-      top(s => Below(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
-
 def token16_below(n: Nat, +st: Items(), -more: Items()) -> Below(Bk.Book.read.token16(n, st), Bk.Book.read.token16(n, K.app(Bk.Item, st, more)), more):
   match n:
     case 0n:
-      ann_below(st, more)
+      top(s => Below(Bk.Book.read.ann(s), Bk.Book.read.ann(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.ann(Con{Bk.Item.term{x1}, s}), Bk.Book.read.ann(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 1n:
-      let_below(st, more)
+      top(s => Below(Bk.Book.read.let(s), Bk.Book.read.let(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.let(Con{Bk.Item.term{x1}, s}), Bk.Book.read.let(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.let(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.let(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 2n:
-      typ_below(st, more)
+      top(s => Below(Bk.Book.read.typ(s), Bk.Book.read.typ(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
     case 3n:
-      min_below(st, more)
+      top(s => Below(Bk.Book.read.min(s), Bk.Book.read.min(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.min(Con{Bk.Item.term{x1}, s}), Bk.Book.read.min(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 4n:
-      all_below(st, more)
+      top(s => Below(Bk.Book.read.all(s), Bk.Book.read.all(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.all(Con{Bk.Item.term{x1}, s}), Bk.Book.read.all(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.all(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.all(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 5n:
-      lam_below(st, more)
+      top(s => Below(Bk.Book.read.lam(s), Bk.Book.read.lam(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.lam(Con{Bk.Item.term{x1}, s}), Bk.Book.read.lam(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 6n:
-      app_below(st, more)
+      top(s => Below(Bk.Book.read.app(s), Bk.Book.read.app(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.app(Con{Bk.Item.term{x1}, s}), Bk.Book.read.app(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.app(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.app(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 7n:
-      sig_below(st, more)
+      top(s => Below(Bk.Book.read.sig(s), Bk.Book.read.sig(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.sig(Con{Bk.Item.term{x1}, s}), Bk.Book.read.sig(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.sig(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.sig(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
     case 8n+p:
       match p:
         case 0n:
-          tup_below(st, more)
+          top(s => Below(Bk.Book.read.tup(s), Bk.Book.read.tup(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.tup(Con{Bk.Item.term{x1}, s}), Bk.Book.read.tup(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.tup(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.tup(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
         case 1n:
-          prj_below(st, more)
+          top(s => Below(Bk.Book.read.prj(s), Bk.Book.read.prj(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{})
         case 2n:
-          enu_below(st, more)
+          top(s => Below(Bk.Book.read.enu(s), Bk.Book.read.enu(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
         case 3n:
-          lab_below(st, more)
+          top(s => Below(Bk.Book.read.lab(s), Bk.Book.read.lab(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
         case 4n:
-          mat_below(st, more)
+          top(s => Below(Bk.Book.read.mat(s), Bk.Book.read.mat(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.mat(Con{Bk.Item.term{x1}, s}), Bk.Book.read.mat(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.mat(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.mat(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
         case 5n:
           {==}
         case 6n:
-          eql_below(st, more)
+          top(s => Below(Bk.Book.read.eql(s), Bk.Book.read.eql(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.eql(Con{Bk.Item.term{x1}, s}), Bk.Book.read.eql(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.eql(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.eql(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})
         case 7n:
           {==}
         case 8n+p2:
-          By.nat(p2, n2 => Below(Bk.Book.read.token32(n2, st), Bk.Book.read.token32(n2, K.app(Bk.Item, st, more)), more), rwt_below(st, more), _ => Unit{})
+          By.nat(p2, n2 => Below(Bk.Book.read.token32(n2, st), Bk.Book.read.token32(n2, K.app(Bk.Item, st, more)), more), top(s => Below(Bk.Book.read.rwt(s), Bk.Book.read.rwt(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, s}), Bk.Book.read.rwt(Con{Bk.Item.term{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.rwt(Con{Bk.Item.term{x1}, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => {==}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => Unit{})
 
 def token8_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.token8(n, st), Bk.Book.read.token8(n, K.app(Bk.Item, st, more)), more):
   match n:
     case 0n:
-      names_below(st, more)
+      top(s => Below(Bk.Book.read.names(s), Bk.Book.read.names(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.names(Con{Bk.Item.name{x1}, s}), Bk.Book.read.names(Con{Bk.Item.name{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 1n:
       {==}
     case 2n:
@@ -192,13 +102,13 @@ def token8_below(n: Nat, st: Items(), -more: Items()) -> Below(Bk.Book.read.toke
     case 3n:
       {==}
     case 4n:
-      defs_below(st, more)
+      top(s => Below(Bk.Book.read.defs(s), Bk.Book.read.defs(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => top(s => Below(Bk.Book.read.defs(Con{Bk.Item.def{x1}, s}), Bk.Book.read.defs(Con{Bk.Item.def{x1}, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => {==}), _ => _ => Unit{})
     case 5n:
-      def_below(st, more)
+      top(s => Below(Bk.Book.read.def(s), Bk.Book.read.def(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => (-t1: Bk.Item = Bk.Item.bool{x1}; top(s => Below(Bk.Book.read.def(Con{t1, s}), Bk.Book.read.def(Con{t1, K.app(Bk.Item, s, more)}), more), s1, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x2 => s2 => top(s => Below(Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x2}, s}}), Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x2}, K.app(Bk.Item, s, more)}}), more), s2, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x3 => s3 => top(s => Below(Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x2}, Con{Bk.Item.term{x3}, s}}}), Bk.Book.read.def(Con{t1, Con{Bk.Item.term{x2}, Con{Bk.Item.term{x3}, K.app(Bk.Item, s, more)}}}), more), s3, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x4 => s4 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{}), _ => _ => Unit{}, _ => _ => Unit{})), _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 6n:
-      var_below(st, more)
+      top(s => Below(Bk.Book.read.var(s), Bk.Book.read.var(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 7n:
-      ref_below(st, more)
+      top(s => Below(Bk.Book.read.ref(s), Bk.Book.read.ref(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 8n+p:
       token16_below(p, st, more)
 
@@ -213,11 +123,11 @@ def token_below(n: Nat, st: Items(), -b: Word(8n), -more: Items()) -> Below(Bk.B
     case 3n:
       {==}
     case 4n:
-      succ_below(st, more)
+      top(s => Below(Bk.Book.read.succ(s), Bk.Book.read.succ(K.app(Bk.Item, s, more)), more), st, Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 5n:
       {==}
     case 6n:
-      byte_below(st, b, more)
+      top(s => Below(Bk.Book.read.byte(s, b), Bk.Book.read.byte(K.app(Bk.Item, s, more), b), more), st, Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, x1 => s1 => {==}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{}, _ => _ => Unit{})
     case 7n:
       {==}
     case 8n+p:

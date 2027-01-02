@@ -5,8 +5,8 @@ import Base
 import ../../../Book/impl.bend as Bk
 import ../../../Program/impl.bend as Pg
 import ../impl.bend as Pm
-import ./kit.bend as K
 import ./call.bend as L
+import ../../../Shared/proofs/kit.bend as K1
 
 # Rows
 # ----
@@ -41,7 +41,7 @@ def Goods(-ds: List<&2, Bk.Def>, ps: List<&2, Pm.Prim>, ns: List<&2, List<&2, Wo
     case Nil{} Nil{}:
       Unit
     case Con{p, ps2} Con{n, ns2}:
-      K.P2(Good<ds, p, n>, Goods(ds, ps2, ns2))
+      K1.P2(Good<ds, p, n>, Goods(ds, ps2, ns2))
     case _ _:
       Empty
 

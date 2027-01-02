@@ -13,6 +13,7 @@ import ./num_func.bend as F
 import ./num_state.bend as St
 import ./num_tree.bend as R
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/shared.bend as Sd
 
 def Slots() -> Data:
   List<&2, Lk.Slot>
@@ -76,14 +77,12 @@ def puts(n: Nat, +t: Lk.Cells, +c: U32, +f: Lk.Func, +r: Slots()) -> Puts(n, t, 
   match n t:
     case 0n Lk.Cells.free{}:
       Inr{({==}, ({==}, {==}))}
-    case 0n Lk.Cells.fn{_}:
+    case _ Lk.Cells.fn{_}:
       Unit{}
     case 0n Lk.Cells.node{_, _, _}:
       Unit{}
     case 1n++p Lk.Cells.free{}:
       By.maybe(Lk.Cells, Lk.Cells.put(1n+p, t, c, f), m => @h: Puts(1n+p, Lk.Cells.node{False{}, Lk.Cells.free{}, Lk.Cells.free{}}, f, r, m) -> Puts(1n+p, Lk.Cells.free{}, f, r, m), h => Unit{}, _ => h => h)(puts.go(Lk.Bit.is_low(c, p), p, t, t, f, r, Lk.Cells.put(p, t, c, f), Lk.Cells.put(p, t, 0, f), Lk.Cells.put(p, t, c, f), puts(p, t, c, f, Lk.Cells.slots(p, t, r)), puts(p, t, 0, f, r), puts(p, t, c, f, r)))
-    case 1n++p Lk.Cells.fn{_}:
-      Unit{}
     case 1n++p Lk.Cells.node{True{}, _, _}:
       Unit{}
     case 1n++p Lk.Cells.node{False{}, +lo, +hi}:
@@ -98,30 +97,20 @@ def Step(+f: Lk.Func, +rest: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns
   Either<&2, &2, Sigma<&2, &2, Lk.Cells, t => K.P2(Into(f, Lk.Cells.slots(w, cs, Nil{}), Lk.Cells.slots(w, t, Nil{})), {g == Lk.Page.lay(rest, w, fs, t, os) : Lk.Page})>, {g == Lk.Page.lay(rest, w, fs, cs, Con{f, os}) : Lk.Page}>
 
 def step(+f: Lk.Func, +rest: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns()) -> Step(f, rest, w, fs, cs, os, Lk.Page.lay(Con{f, rest}, w, fs, cs, os)):
-  {\{Some: +t => _ => h2 => g2 => Inl{(t, (h2, {==}))}; \{None: \{Some: +t => h2 => g2 => Inl{(t, (g2, {==}))}; \{None: h2 => g2 => Inr{{==}}; \{}}}; \{}}} : @a2: Maybe<&2, Lk.Cells> -> @b2: Maybe<&2, Lk.Cells> -> @h2: Puts(w, cs, f, Nil{}, a2) -> @g2: Puts(w, cs, f, Nil{}, b2) -> Step(f, rest, w, fs, cs, os, Lk.Page.put(Lk.Cells.or(a2, u => b2), cs, os, f, t2 => ps => Lk.Page.lay(rest, w, fs, t2, ps)))}(Lk.Cells.put(w, cs, Lk.Func.x(f), f), Lk.Cells.put(w, cs, 0, f), puts(w, cs, Lk.Func.x(f), f, Nil{}), puts(w, cs, 0, f, Nil{}))
+  {\{Some: t => _ => h2 => g2 => Inl{(t, (h2, {==}))}; \{None: \{Some: t => h2 => g2 => Inl{(t, (g2, {==}))}; \{None: h2 => g2 => Inr{{==}}; \{}}}; \{}}} : @a2: Maybe<&2, Lk.Cells> -> @b2: Maybe<&2, Lk.Cells> -> @h2: Puts(w, cs, f, Nil{}, a2) -> @g2: Puts(w, cs, f, Nil{}, b2) -> Step(f, rest, w, fs, cs, os, Lk.Page.put(Lk.Cells.or(a2, u => b2), cs, os, f, t2 => ps => Lk.Page.lay(rest, w, fs, t2, ps)))}(Lk.Cells.put(w, cs, Lk.Func.x(f), f), Lk.Cells.put(w, cs, 0, f), puts(w, cs, Lk.Func.x(f), f, Nil{}), puts(w, cs, 0, f, Nil{}))
 
 # How often a function is there
 # -----------------------------
 
-def Hit(b: Bool, n: Nat) -> Nat:
-  match b:
-    case True{}:
-      1n+n
-    case False{}:
-      n
-
-def hit.swap(a: Bool, b: Bool, -n: Nat) -> {Hit(a, Hit(b, n)) == Hit(b, Hit(a, n)) : Nat}:
+def hit.swap(a: Bool, b: Bool, -n: Nat) -> {Sd.Nat.inc_if(a, Sd.Nat.inc_if(b, n)) == Sd.Nat.inc_if(b, Sd.Nat.inc_if(a, n)) : Nat}:
   match a b:
     case True{} True{}:
       {==}
-    case True{} False{}:
+    case _ False{}:
       {==}
     case False{} True{}:
       {==}
-    case False{} False{}:
-      {==}
-
-def hit.add(b: Bool, -n: Nat, -m: Nat) -> {Nat.add(Hit(b, n), m) == Hit(b, Nat.add(n, m)) : Nat}:
+def hit.add(b: Bool, -n: Nat, -m: Nat) -> {Nat.add(Sd.Nat.inc_if(b, n), m) == Sd.Nat.inc_if(b, Nat.add(n, m)) : Nat}:
   match b:
     case True{}:
       {==}
@@ -133,34 +122,36 @@ def Slots.times(ss: Slots(), +z: Lk.Func) -> Nat:
     case Nil{}:
       0n
     case Con{s, rest}:
-      Hit(St.Slot.is(s, z), Slots.times(rest, z))
+      Sd.Nat.inc_if(St.Slot.is(s, z), Slots.times(rest, z))
 
 def Fns.times(fs: Fns(), +z: Lk.Func) -> Nat:
   match fs:
     case Nil{}:
       0n
     case Con{f, rest}:
-      Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Fns.times(rest, z))
+      Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), Fns.times(rest, z))
 
-def into.times(xs: Slots(), ys: Slots(), +f: Lk.Func, +z: Lk.Func, h: Into(f, xs, ys)) -> {Slots.times(ys, z) == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xs, z)) : Nat}:
+def into.times(xs: Slots(), ys: Slots(), +f: Lk.Func, +z: Lk.Func, h: Into(f, xs, ys)) -> {Slots.times(ys, z) == Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xs, z)) : Nat}:
   match xs ys:
     case Nil{} _:
-      Empty.absurd({Slots.times(ys, z) == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), 0n) : Nat}, h)
+      Empty.absurd({Slots.times(ys, z) == Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), 0n) : Nat}, h)
     case Con{_, _} Nil{}:
-      Empty.absurd({0n == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xs, z)) : Nat}, h)
+      Empty.absurd({0n == Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xs, z)) : Nat}, h)
     case Con{+x, +xr} Con{+y, +yr}:
       match h:
         case Inl{v}:
           (e, i) = v
-          %e : {Slots.times(Con{_, yr}, z) == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xs, z)) : Nat}
-          Equal.trans(Nat, Hit(St.Slot.is(x, z), Slots.times(yr, z)), Hit(St.Slot.is(x, z), Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xr, z))), Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Hit(St.Slot.is(x, z), Slots.times(xr, z))),
-            Equal.cong(Nat, Nat, n => Hit(St.Slot.is(x, z), n), Slots.times(yr, z), Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xr, z)), into.times(xr, yr, f, z, i)), hit.swap(St.Slot.is(x, z), Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xr, z)))
+          %e : {Slots.times(Con{_, yr}, z) == Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xs, z)) : Nat}
+          %hit.swap(St.Slot.is(x, z), Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(xr, z)) : {Sd.Nat.inc_if(St.Slot.is(x, z), Slots.times(yr, z)) == _ : Nat}
+          %into.times(xr, yr, f, z, i) : {Sd.Nat.inc_if(St.Slot.is(x, z), Slots.times(yr, z)) == Sd.Nat.inc_if(St.Slot.is(x, z), _) : Nat}
+          {==}
         case Inr{v}:
           (e, r) = v
           (g, q) = r
-          %Equal.sym(Lk.Slot, x, Lk.Slot.free{}, e) : {Slots.times(ys, z) == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(Con{_, xr}, z)) : Nat}
-          %Equal.sym(Lk.Slot, y, Lk.Slot.fn{f}, g) : {Slots.times(Con{_, yr}, z) == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(Con{Lk.Slot.free{}, xr}, z)) : Nat}
-          %q : {Slots.times(Con{Lk.Slot.fn{f}, _}, z) == Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(Con{Lk.Slot.free{}, xr}, z)) : Nat}
+          -t1 = Cmp.is_eq(Lk.Func.cmp(z, f))
+          %Equal.sym(Lk.Slot, x, Lk.Slot.free{}, e) : {Slots.times(ys, z) == Sd.Nat.inc_if(t1, Slots.times(Con{_, xr}, z)) : Nat}
+          %Equal.sym(Lk.Slot, y, Lk.Slot.fn{f}, g) : {Slots.times(Con{_, yr}, z) == Sd.Nat.inc_if(t1, Slots.times(Con{Lk.Slot.free{}, xr}, z)) : Nat}
+          %q : {Slots.times(Con{Lk.Slot.fn{f}, _}, z) == Sd.Nat.inc_if(t1, Slots.times(Con{Lk.Slot.free{}, xr}, z)) : Nat}
           {==}
 
 # the functions of a page that is being filled: those in it, those without a place, and
@@ -172,7 +163,7 @@ def Page.times(+p: Lk.Page, +z: Lk.Func) -> Nat:
   Nat.add(Slots.times(Lk.Page.slots(p), z), Fns.times(Lk.Page.over(p), z))
 
 # one that waits gets a place
-def sum.slot(b: Bool, +n: Nat, +o: Nat, +m: Nat) -> {Nat.add(Hit(b, n), Nat.add(o, m)) == Nat.add(n, Nat.add(o, Hit(b, m))) : Nat}:
+def sum.slot(b: Bool, +n: Nat, +o: Nat, +m: Nat) -> {Nat.add(Sd.Nat.inc_if(b, n), Nat.add(o, m)) == Nat.add(n, Nat.add(o, Sd.Nat.inc_if(b, m))) : Nat}:
   match b:
     case True{}:
       %Equal.sym(Nat, Nat.add(o, 1n+m), 1n+Nat.add(o, m), K.add.succ(o, m)) : {1n+Nat.add(n, Nat.add(o, m)) == Nat.add(n, _) : Nat}
@@ -181,7 +172,7 @@ def sum.slot(b: Bool, +n: Nat, +o: Nat, +m: Nat) -> {Nat.add(Hit(b, n), Nat.add(
       {==}
 
 # or it finds none
-def sum.over(b: Bool, +n: Nat, +o: Nat, +m: Nat) -> {Nat.add(n, Nat.add(Hit(b, o), m)) == Nat.add(n, Nat.add(o, Hit(b, m))) : Nat}:
+def sum.over(b: Bool, +n: Nat, +o: Nat, +m: Nat) -> {Nat.add(n, Nat.add(Sd.Nat.inc_if(b, o), m)) == Nat.add(n, Nat.add(o, Sd.Nat.inc_if(b, m))) : Nat}:
   match b:
     case True{}:
       %Equal.sym(Nat, Nat.add(o, 1n+m), 1n+Nat.add(o, m), K.add.succ(o, m)) : {Nat.add(n, 1n+Nat.add(o, m)) == Nat.add(n, _) : Nat}
@@ -194,19 +185,22 @@ def lay.times(+gs: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns(), +z: Lk
     case Nil{}:
       Equal.cong(Nat, Nat, n => Nat.add(Slots.times(Lk.Cells.slots(w, cs, gs), z), n), Fns.times(os, z), Nat.add(Fns.times(os, z), 0n), Equal.sym(Nat, Nat.add(Fns.times(os, z), 0n), Fns.times(os, z), K.add.zero(Fns.times(os, z))))
     case Con{+f, +rest}:
-      {\{Inl: \{Tuple: +t2 => \{Tuple: i => e => (%Equal.sym(Lk.Page, Lk.Page.lay(gs, w, fs, cs, os), Lk.Page.lay(rest, w, fs, t2, os), e) : {Page.times(_, z) == Sum3(Lk.Cells.slots(w, cs, Nil{}), os, Con{f, rest}, z) : Nat}; Equal.trans(Nat, Page.times(Lk.Page.lay(rest, w, fs, t2, os), z), Sum3(Lk.Cells.slots(w, t2, Nil{}), os, rest, z), Sum3(Lk.Cells.slots(w, cs, Nil{}), os, Con{f, rest}, z), lay.times(rest, w, fs, t2, os, z), (%Equal.sym(Nat, Slots.times(Lk.Cells.slots(w, t2, Nil{}), z), Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(Lk.Cells.slots(w, cs, Nil{}), z)), into.times(Lk.Cells.slots(w, cs, Nil{}), Lk.Cells.slots(w, t2, Nil{}), f, z, i)) : {Nat.add(_, Nat.add(Fns.times(os, z), Fns.times(rest, z))) == Sum3(Lk.Cells.slots(w, cs, Nil{}), os, Con{f, rest}, z) : Nat}; sum.slot(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(Lk.Cells.slots(w, cs, Nil{}), z), Fns.times(os, z), Fns.times(rest, z))))); \{}}; \{}}; \{Inr: e => (%Equal.sym(Lk.Page, Lk.Page.lay(gs, w, fs, cs, os), Lk.Page.lay(rest, w, fs, cs, Con{f, os}), e) : {Page.times(_, z) == Sum3(Lk.Cells.slots(w, cs, Nil{}), os, Con{f, rest}, z) : Nat}; Equal.trans(Nat, Page.times(Lk.Page.lay(rest, w, fs, cs, Con{f, os}), z), Sum3(Lk.Cells.slots(w, cs, Nil{}), Con{f, os}, rest, z), Sum3(Lk.Cells.slots(w, cs, Nil{}), os, Con{f, rest}, z), lay.times(rest, w, fs, cs, Con{f, os}, z), sum.over(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(Lk.Cells.slots(w, cs, Nil{}), z), Fns.times(os, z), Fns.times(rest, z)))); \{}}} : @h2: Step(f, rest, w, fs, cs, os, Lk.Page.lay(gs, w, fs, cs, os)) -> {Page.times(Lk.Page.lay(gs, w, fs, cs, os), z) == Sum3(Lk.Cells.slots(w, cs, Nil{}), os, Con{f, rest}, z) : Nat}}(step(f, rest, w, fs, cs, os))
+      -t3 = Lk.Page.lay(gs, w, fs, cs, os)
+      +t1 = Lk.Cells.slots(w, cs, Nil{})
+      {\{Inl: \{Tuple: +t2 => (+t4 = Lk.Cells.slots(w, t2, Nil{}); \{Tuple: i => e => (%Equal.sym(Lk.Page, t3, Lk.Page.lay(rest, w, fs, t2, os), e) : {Page.times(_, z) == Sum3(t1, os, Con{f, rest}, z) : Nat}; Equal.trans(Nat, Page.times(Lk.Page.lay(rest, w, fs, t2, os), z), Sum3(t4, os, rest, z), Sum3(t1, os, Con{f, rest}, z), lay.times(rest, w, fs, t2, os, z), (%Equal.sym(Nat, Slots.times(t4, z), Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(t1, z)), into.times(t1, t4, f, z, i)) : {Nat.add(_, Nat.add(Fns.times(os, z), Fns.times(rest, z))) == Sum3(t1, os, Con{f, rest}, z) : Nat}; sum.slot(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(t1, z), Fns.times(os, z), Fns.times(rest, z))))); \{}}); \{}}; \{Inr: e => (%Equal.sym(Lk.Page, t3, Lk.Page.lay(rest, w, fs, cs, Con{f, os}), e) : {Page.times(_, z) == Sum3(t1, os, Con{f, rest}, z) : Nat}; (%sum.over(Cmp.is_eq(Lk.Func.cmp(z, f)), Slots.times(t1, z), Fns.times(os, z), Fns.times(rest, z)) : {Page.times(Lk.Page.lay(rest, w, fs, cs, Con{f, os}), z) == _ : Nat}; lay.times(rest, w, fs, cs, Con{f, os}, z))); \{}}} : @h2: Step(f, rest, w, fs, cs, os, t3) -> {Page.times(t3, z) == Sum3(t1, os, Con{f, rest}, z) : Nat}}(step(f, rest, w, fs, cs, os))
 
 def free.times(n: Nat, +r: Slots(), +z: Lk.Func) -> {Slots.times(Lk.Cells.slots(n, Lk.Cells.free{}, r), z) == Slots.times(r, z) : Nat}:
   match n:
     case 0n:
       {==}
     case 1n++p:
-      Equal.trans(Nat, Slots.times(Lk.Cells.slots(p, Lk.Cells.free{}, Lk.Cells.slots(p, Lk.Cells.free{}, r)), z), Slots.times(Lk.Cells.slots(p, Lk.Cells.free{}, r), z), Slots.times(r, z), free.times(p, Lk.Cells.slots(p, Lk.Cells.free{}, r), z), free.times(p, r, z))
+      %free.times(p, r, z) : {Slots.times(Lk.Cells.slots(p, Lk.Cells.free{}, Lk.Cells.slots(p, Lk.Cells.free{}, r)), z) == _ : Nat}
+      free.times(p, Lk.Cells.slots(p, Lk.Cells.free{}, r), z)
 
 # FACT: a function is as often in its page, or without a place, as it is in the list
 def page.once(+fs: Fns(), +w: Nat, +z: Lk.Func) -> {Nat.add(Slots.times(Lk.Page.slots(Lk.Page.of(fs, w)), z), Fns.times(Lk.Page.over(Lk.Page.of(fs, w)), z)) == Fns.times(fs, z) : Nat}:
-  Equal.trans(Nat, Page.times(Lk.Page.lay(fs, w, fs, Lk.Cells.free{}, Nil{}), z), Sum3(Lk.Cells.slots(w, Lk.Cells.free{}, Nil{}), Nil{}, fs, z), Fns.times(fs, z), lay.times(fs, w, fs, Lk.Cells.free{}, Nil{}, z),
-    Equal.cong(Nat, Nat, n => Nat.add(n, Fns.times(fs, z)), Slots.times(Lk.Cells.slots(w, Lk.Cells.free{}, Nil{}), z), 0n, free.times(w, Nil{}, z)))
+  %free.times(w, Nil{}, z) : {Page.times(Lk.Page.lay(fs, w, fs, Lk.Cells.free{}, Nil{}), z) == Nat.add(_, Fns.times(fs, z)) : Nat}
+  lay.times(fs, w, fs, Lk.Cells.free{}, Nil{}, z)
 
 # Sorted lists
 # ------------
@@ -217,7 +211,7 @@ def times.lt(fs: Fns(), +z: Lk.Func, h: S.All(Lk.Func, fs, f => {Lk.Func.cmp(z, 
       {==}
     case Con{+f, +rest}:
       (e, r) = h
-      %Equal.sym(Cmp, Lk.Func.cmp(z, f), LT{}, e) : {Hit(Cmp.is_eq(_), Fns.times(rest, z)) == 0n : Nat}
+      %Equal.sym(Cmp, Lk.Func.cmp(z, f), LT{}, e) : {Sd.Nat.inc_if(Cmp.is_eq(_), Fns.times(rest, z)) == 0n : Nat}
       times.lt(rest, z, r)
 
 def One(m: Maybe<&2, Lk.Func>) -> Nat:
@@ -234,17 +228,19 @@ def sorted.times(fs: Fns(), +z: Lk.Func, h: S.Is(~Lk.Func, ~Lk.Func.cmp, fs)) ->
       {==}
     case Con{+f, +rest}:
       (+lo, +ir) = h
-      By.cmp.of(Lk.Func.cmp(z, f), c => {Hit(Cmp.is_eq(c), Fns.times(rest, z)) == One(Lk.Sorted.find.if(Lk.Func, c, f, u => Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, rest, z))) : Nat}, +ec => times.lt(rest, z, S.lows(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, z, S.low.trans(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, f, z, lo, ec), ir)), +ec => Equal.cong(Nat, Nat, n => 1n+n, Fns.times(rest, z), 0n, times.lt(rest, z, S.lows(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, z, S.low.eq(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.same, rest, f, z, lo, ec), ir))), +ec => sorted.times(rest, z, ir))
+      By.cmp.of(Lk.Func.cmp(z, f), c => {Sd.Nat.inc_if(Cmp.is_eq(c), Fns.times(rest, z)) == One(Lk.Sorted.find.if(Lk.Func, c, f, u => Lk.Sorted.find(~Lk.Func, ~Lk.Func.cmp, rest, z))) : Nat}, +ec => times.lt(rest, z, S.lows(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, z, S.low.trans(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, f, z, lo, ec), ir)), +ec => (%times.lt(rest, z, S.lows(~Lk.Func, ~Lk.Func.cmp, ~F.trans, rest, z, S.low.eq(~Lk.Func, ~Lk.Func.cmp, ~F.flip, ~F.same, rest, f, z, lo, ec), ir)) : {1n+Fns.times(rest, z) == 1n+_ : Nat}; {==}), ec => sorted.times(rest, z, ir))
 
 # How many places there are
 # -------------------------
 
 def slots.len.two(+p: Nat, +lo: Lk.Cells, +hi: Lk.Cells, +r: Slots(), a: {List.length(&2, Lk.Slot, Lk.Cells.slots(p, lo, Lk.Cells.slots(p, hi, r))) == Nat.add(R.Two(p), List.length(&2, Lk.Slot, Lk.Cells.slots(p, hi, r))) : Nat},
   b: {List.length(&2, Lk.Slot, Lk.Cells.slots(p, hi, r)) == Nat.add(R.Two(p), List.length(&2, Lk.Slot, r)) : Nat}) -> {List.length(&2, Lk.Slot, Lk.Cells.slots(p, lo, Lk.Cells.slots(p, hi, r))) == Nat.add(R.Two(1n+p), List.length(&2, Lk.Slot, r)) : Nat}:
-  %Equal.sym(Nat, R.Two(1n+p), Nat.add(R.Two(p), R.Two(p)), R.two.step(p)) : {List.length(&2, Lk.Slot, Lk.Cells.slots(p, lo, Lk.Cells.slots(p, hi, r))) == Nat.add(_, List.length(&2, Lk.Slot, r)) : Nat}
-  %Equal.sym(Nat, Nat.add(Nat.add(R.Two(p), R.Two(p)), List.length(&2, Lk.Slot, r)), Nat.add(R.Two(p), Nat.add(R.Two(p), List.length(&2, Lk.Slot, r))), K.add.assoc(R.Two(p), R.Two(p), List.length(&2, Lk.Slot, r))) :
-    {List.length(&2, Lk.Slot, Lk.Cells.slots(p, lo, Lk.Cells.slots(p, hi, r))) == _ : Nat}
-  %b : {List.length(&2, Lk.Slot, Lk.Cells.slots(p, lo, Lk.Cells.slots(p, hi, r))) == Nat.add(R.Two(p), _) : Nat}
+  -t2 = List.length(&2, Lk.Slot, r)
+  -t1 = List.length(&2, Lk.Slot, Lk.Cells.slots(p, lo, Lk.Cells.slots(p, hi, r)))
+  %Equal.sym(Nat, R.Two(1n+p), Nat.add(R.Two(p), R.Two(p)), R.two.step(p)) : {t1 == Nat.add(_, t2) : Nat}
+  %Equal.sym(Nat, Nat.add(Nat.add(R.Two(p), R.Two(p)), t2), Nat.add(R.Two(p), Nat.add(R.Two(p), t2)), K.add.assoc(R.Two(p), R.Two(p), t2)) :
+    {t1 == _ : Nat}
+  %b : {t1 == Nat.add(R.Two(p), _) : Nat}
   a
 
 # FACT: a page of the size n has 2^n places
@@ -266,9 +262,11 @@ def slots.len(n: Nat, t: Lk.Cells, +r: Slots()) -> {List.length(&2, Lk.Slot, Lk.
 def lay.len(+gs: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns()) -> {List.length(&2, Lk.Slot, Lk.Page.slots(Lk.Page.lay(gs, w, fs, cs, os))) == R.Two(w) : Nat}:
   match gs:
     case Nil{}:
-      Equal.trans(Nat, List.length(&2, Lk.Slot, Lk.Cells.slots(w, cs, gs)), Nat.add(R.Two(w), 0n), R.Two(w), slots.len(w, cs, gs), K.add.zero(R.Two(w)))
+      %K.add.zero(R.Two(w)) : {List.length(&2, Lk.Slot, Lk.Cells.slots(w, cs, gs)) == _ : Nat}
+      slots.len(w, cs, gs)
     case Con{+f, +rest}:
-      {\{Inl: \{Tuple: +t2 => \{Tuple: _ => e => (%Equal.sym(Lk.Page, Lk.Page.lay(gs, w, fs, cs, os), Lk.Page.lay(rest, w, fs, t2, os), e) : {List.length(&2, Lk.Slot, Lk.Page.slots(_)) == R.Two(w) : Nat}; lay.len(rest, w, fs, t2, os)); \{}}; \{}}; \{Inr: e => (%Equal.sym(Lk.Page, Lk.Page.lay(gs, w, fs, cs, os), Lk.Page.lay(rest, w, fs, cs, Con{f, os}), e) : {List.length(&2, Lk.Slot, Lk.Page.slots(_)) == R.Two(w) : Nat}; lay.len(rest, w, fs, cs, Con{f, os})); \{}}} : @h2: Step(f, rest, w, fs, cs, os, Lk.Page.lay(gs, w, fs, cs, os)) -> {List.length(&2, Lk.Slot, Lk.Page.slots(Lk.Page.lay(gs, w, fs, cs, os))) == R.Two(w) : Nat}}(step(f, rest, w, fs, cs, os))
+      -t1 = Lk.Page.lay(gs, w, fs, cs, os)
+      {\{Inl: \{Tuple: +t2 => \{Tuple: _ => e => (%Equal.sym(Lk.Page, t1, Lk.Page.lay(rest, w, fs, t2, os), e) : {List.length(&2, Lk.Slot, Lk.Page.slots(_)) == R.Two(w) : Nat}; lay.len(rest, w, fs, t2, os)); \{}}; \{}}; \{Inr: e => (%Equal.sym(Lk.Page, t1, Lk.Page.lay(rest, w, fs, cs, Con{f, os}), e) : {List.length(&2, Lk.Slot, Lk.Page.slots(_)) == R.Two(w) : Nat}; lay.len(rest, w, fs, cs, Con{f, os})); \{}}} : @h2: Step(f, rest, w, fs, cs, os, t1) -> {List.length(&2, Lk.Slot, Lk.Page.slots(t1)) == R.Two(w) : Nat}}(step(f, rest, w, fs, cs, os))
 
 # FACT: a page has as many slots as its form says
 def page.len(+fs: Fns(), +w: Nat) -> {List.length(&2, Lk.Slot, Lk.Page.slots(Lk.Page.of(fs, w))) == R.Two(w) : Nat}:
@@ -341,7 +339,7 @@ def lay.all(gs: Fns(), +w: Nat, +fs: Fns(), +cs: Lk.Cells, +os: Fns(), -p: Lk.Fu
     case Nil{}:
       (b, c)
     case Con{+f, +rest}:
-      (a, +r) = h
+      (a, r) = h
       lay.all.if(f, rest, w, fs, cs, os, Lk.Page.lay(gs, w, fs, cs, os), p, step(f, rest, w, fs, cs, os), a, b, c, t => ps => x => y => lay.all(rest, w, fs, t, ps, p, r, x, y))
 
 # FACT: what holds of all functions holds of those of the page

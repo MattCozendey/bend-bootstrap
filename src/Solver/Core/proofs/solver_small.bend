@@ -27,6 +27,7 @@ import ./solver_out.bend as O
 import ./solver_run.bend as Ru
 import ./solver_whole.bend as Wh
 import ../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 # The 1s of small books
 # =====================
@@ -46,16 +47,14 @@ def Defs() -> Data:
 def Real() -> Data:
   Nm.Trie<Bool>
 
-def Is(b: Bool) -> Data:
-  {b == True{} : Bool}
 
-def no_yes(-G: Type, -b: Bool, n: {b == False{} : Bool}, y: Is(b)) -> G:
-  K.ft(G, Equal.trans(Bool, True{}, b, False{}, Equal.sym(Bool, b, True{}, y), n))
+def no_yes(-G: Type, -b: Bool, n: K.No(b), y: K.Yes(b)) -> G:
+  K.ft(G, (%y : {_ == False{} : Bool}; n))
 
 # How many defs have the name
 # ---------------------------
 
-def keep_step(b: Bool, c: Bool, +d: Bk.Def, -a: Defs(), -r: Defs(), +k: Name(), +ec: {Sd.Name.is_eq(L.Def.name(d), k) == c : Bool}, hc: Is(c) -> Is(b), ih: {Sl.Defs.count(a, k) == Sl.Defs.count(r, k) : Nat}) ->
+def keep_step(b: Bool, c: Bool, +d: Bk.Def, -a: Defs(), -r: Defs(), +k: Name(), +ec: {Sd.Name.is_eq(L.Def.name(d), k) == c : Bool}, hc: K.Yes(c) -> K.Yes(b), ih: {Sl.Defs.count(a, k) == Sl.Defs.count(r, k) : Nat}) ->
   {Sl.Defs.count(D.Defs.keep.if(b, d, a), k) == Sl.Defs.count(Con{d, r}, k) : Nat}:
   match b c:
     case True{} _:
@@ -68,26 +67,29 @@ def keep_step(b: Bool, c: Bool, +d: Bk.Def, -a: Defs(), -r: Defs(), +k: Name(), 
           %Equal.sym(Bool, Sd.Name.is_eq(n, k), b, ec) : {Sl.Defs.count(a, k) == Sl.Defs.count.if(_, Sl.Defs.count(r, k)) : Nat}
           ih
 
-def count_keep(ds: Defs(), +ks: Names(), +k: Name(), +hk: Is(Th.Names.has(ks, k))) -> {Sl.Defs.count(D.Defs.keep(ds, ks), k) == Sl.Defs.count(ds, k) : Nat}:
+def count_keep(ds: Defs(), +ks: Names(), +k: Name(), +hk: K.Yes(Th.Names.has(ks, k))) -> {Sl.Defs.count(D.Defs.keep(ds, ks), k) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      keep_step(Th.Names.has(ks, n), Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, D.Defs.keep(r, ks), r, k, {==}, e => (%Equal.sym(Name(), n, k, Np.name.eq(n, k, e)) : Is(Th.Names.has(ks, _)); hk), count_keep(r, ks, k, hk))
+      keep_step(Th.Names.has(ks, n), Sd.Name.is_eq(n, k), Bk.Def{n, T, v, o}, D.Defs.keep(r, ks), r, k, {==}, e => (%Equal.sym(Name(), n, k, Np.name.eq(n, k, e)) : K.Yes(Th.Names.has(ks, _)); hk), count_keep(r, ks, k, hk))
 
 def count_small(ds: Defs(), +real: Real(), +plain: Bool, +k: Name()) -> {Sl.Defs.count(Q.Defs.small(ds, real, plain), k) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      By.bool(Bool.not(Y.Marks.has(n, real)), b => {Sl.Defs.count(Con{Sl.Def.headed(b, plain, n, T, v, o), Q.Defs.small(r, real, plain)}, k) == Sl.Defs.count(Con{Bk.Def{n, T, v, o}, r}, k) : Nat}, Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(n, k), x), Sl.Defs.count(Q.Defs.small(r, real, plain), k), Sl.Defs.count(r, k), count_small(r, real, plain, k)), Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(n, k), x), Sl.Defs.count(Q.Defs.small(r, real, plain), k), Sl.Defs.count(r, k), count_small(r, real, plain, k)))
+      -t1 = Q.Defs.small(r, real, plain)
+      By.bool(Bool.not(Y.Marks.has(n, real)), b => {Sl.Defs.count(Con{Sl.Def.headed(b, plain, n, T, v, o), t1}, k) == Sl.Defs.count(Con{Bk.Def{n, T, v, o}, r}, k) : Nat}, Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(n, k), x), Sl.Defs.count(t1, k), Sl.Defs.count(r, k), count_small(r, real, plain, k)), Equal.cong(Nat, Nat, x => Sl.Defs.count.if(Sd.Name.is_eq(n, k), x), Sl.Defs.count(t1, k), Sl.Defs.count(r, k), count_small(r, real, plain, k)))
 
 def len_count(ds: Defs(), +k: Name()) -> {List.length(&2, Bk.Def, D.Defs.keep(ds, [k])) == Sl.Defs.count(ds, k) : Nat}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      {\{True: \{True: e3 => Equal.cong(Nat, Nat, x => 1n+x, List.length(&2, Bk.Def, D.Defs.keep(r, [k])), Sl.Defs.count(r, k), len_count(r, k)); \{False: e3 => K.ft({1n+List.length(&2, Bk.Def, D.Defs.keep(r, [k])) == Sl.Defs.count(r, k) : Nat}, e3); \{}}}; \{False: \{False: e3 => len_count(r, k); \{True: e3 => K.ff({List.length(&2, Bk.Def, D.Defs.keep(r, [k])) == 1n+Sl.Defs.count(r, k) : Nat}, e3); \{}}}; \{}}} : @b3: Bool -> @c2: Bool -> @e3: {b3 == c2 : Bool} -> {List.length(&2, Bk.Def, D.Defs.keep.if(b3, Bk.Def{n, T, v, o}, D.Defs.keep(r, [k]))) == Sl.Defs.count.if(c2, Sl.Defs.count(r, k)) : Nat}}(Th.Names.has([k], n), Sd.Name.is_eq(n, k), By.bool(Sd.Name.is_eq(k, n), b2 => @e2: {b2 == Sd.Name.is_eq(n, k) : Bool} -> {Bool.or(b2, False{}) == Sd.Name.is_eq(n, k) : Bool}, e2 => e2, e2 => e2)(By.bool.of(Sd.Name.is_eq(k, n), b => {b == Sd.Name.is_eq(n, k) : Bool}, e => (%Np.name.eq(k, n, e) : {True{} == Sd.Name.is_eq(_, k) : Bool}; Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k))), e => Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, Np.name.sym(k, n, e)))))
+      +t2 = Sd.Name.is_eq(n, k)
+      -t1 = List.length(&2, Bk.Def, D.Defs.keep(r, [k]))
+      {\{True: \{True: e3 => (%len_count(r, k) : {1n+t1 == 1n+_ : Nat}; {==}); \{False: e3 => K.ft({1n+t1 == Sl.Defs.count(r, k) : Nat}, e3); \{}}}; \{False: \{False: e3 => len_count(r, k); \{True: e3 => K.ff({t1 == 1n+Sl.Defs.count(r, k) : Nat}, e3); \{}}}; \{}}} : @b3: Bool -> @c2: Bool -> @e3: {b3 == c2 : Bool} -> {List.length(&2, Bk.Def, D.Defs.keep.if(b3, Bk.Def{n, T, v, o}, D.Defs.keep(r, [k]))) == Te.if.count(c2, r, k) : Nat}}(Th.Names.has([k], n), t2, By.bool(Sd.Name.is_eq(k, n), b2 => @e2: {b2 == t2 : Bool} -> {Bool.or(b2, False{}) == t2 : Bool}, e2 => e2, e2 => e2)(By.bool.of(Sd.Name.is_eq(k, n), b => {b == t2 : Bool}, e => (%Np.name.eq(k, n, e) : {True{} == Sd.Name.is_eq(_, k) : Bool}; Equal.sym(Bool, Sd.Name.is_eq(k, k), True{}, Np.name.refl(k))), e => Equal.sym(Bool, t2, False{}, Np.name.sym(k, n, e)))))
 
 # Where the def is
 # ----------------
@@ -95,41 +97,45 @@ def len_count(ds: Defs(), +k: Name()) -> {List.length(&2, Bk.Def, D.Defs.keep(ds
 type There<-ds: Defs(), -k: Name()> is Data:
   There{j: Nat, at: {Lv.Book.index(ds, k) == Some{j} : Maybe<&2, Nat>}}
 
-def there(ds: Defs(), +k: Name(), h: Is(Nat.is_lt(0n, Sl.Defs.count(ds, k)))) -> There<ds, k>:
+def there(ds: Defs(), +k: Name(), h: K.Yes(Nat.is_lt(0n, Sl.Defs.count(ds, k)))) -> There<ds, k>:
   match ds:
     case Nil{}:
       K.ff(There<ds, k>, h)
     case Con{Bk.Def{+n, +T, +v, +o}, +r}:
-      By.bool.of(Sd.Name.is_eq(n, k), b => @h2: Is(Nat.is_lt(0n, Sl.Defs.count.if(b, Sl.Defs.count(r, k)))) -> There<Con{Bk.Def{n, T, v, o}, r}, k>, +eb => h2 => There{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{0n} : Maybe<&2, Nat>}; {==})}, +eb => h2 => {\{There: +j => at => There{1n+j, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{1n+j} : Maybe<&2, Nat>}; %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, k), Some{j}, at) : {Lv.Book.index.if(False{}, _) == Some{1n+j} : Maybe<&2, Nat>}; {==})}; \{}} : @x2: There<r, k> -> There<Con{Bk.Def{n, T, v, o}, r}, k>}(there(r, k, h2)))(h)
+      By.bool.of(Sd.Name.is_eq(n, k), b => @h2: K.Yes(Nat.is_lt(0n, Te.if.count(b, r, k))) -> There<Con{Bk.Def{n, T, v, o}, r}, k>, +eb => h2 => There{0n, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{0n} : Maybe<&2, Nat>}; {==})}, eb => h2 => {\{There: +j => at => There{1n+j, (%Equal.sym(Bool, Sd.Name.is_eq(n, k), False{}, eb) : {Lv.Book.index.if(_, Lv.Book.index(r, k)) == Some{1n+j} : Maybe<&2, Nat>}; %Equal.sym(Maybe<&2, Nat>, Lv.Book.index(r, k), Some{j}, at) : {Lv.Book.index.if(False{}, _) == Some{1n+j} : Maybe<&2, Nat>}; {==})}; \{}} : @x2: There<r, k> -> There<Con{Bk.Def{n, T, v, o}, r}, k>}(there(r, k, h2)))(h)
 
-def get_lt(ds: Defs(), j: Nat, -d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}) -> Is(Nat.is_lt(j, List.length(&2, Bk.Def, ds))):
+def get_lt(ds: Defs(), j: Nat, -d: Bk.Def, h: {List.get(&2, Bk.Def, ds, j) == Some{d} : Maybe<&2, Bk.Def>}) -> K.Yes(Nat.is_lt(j, List.length(&2, Bk.Def, ds))):
   match ds j:
     case Nil{} j:
-      K.none.some(Bk.Def, Is(Nat.is_lt(j, 0n)), d, h)
+      K.none.some(Bk.Def, K.Yes(Nat.is_lt(j, 0n)), d, h)
     case Con{_, _} 0n:
       {==}
     case Con{_, r} 1n+i:
       get_lt(r, i, d, h)
 
-def whys_marked(why: Rc.Whys(), +k: Name(), h: Is(Ru.Whys.has(why, k))) -> Is(Y.Marks.has(k, V.Whys.marks(why))):
+def whys_marked(why: Rc.Whys(), +k: Name(), h: K.Yes(Ru.Whys.has(why, k))) -> K.Yes(Y.Marks.has(k, V.Whys.marks(why))):
   match why:
     case Nil{}:
-      K.ff(Is(Y.Marks.has(k, Nm.Trie.empty{})), h)
+      K.ff(K.Yes(Y.Marks.has(k, Nm.Trie.empty{})), h)
     case Con{V.Why{_, +n, _}, +rest}:
-      By.bool.of(Sd.Name.is_eq(n, k), b => @h2: Is(Bool.or(b, Ru.Whys.has(rest, k))) -> Is(Y.Marks.has(k, Y.Marks.put(n, V.Whys.marks(rest)))), e => h2 => (%Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(n, V.Whys.marks(rest))), Bool.or(Sd.Name.is_eq(n, k), Y.Marks.has(k, V.Whys.marks(rest))), Lf.put_is(n, V.Whys.marks(rest), k)) : Is(_); %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, e) : Is(Bool.or(_, Y.Marks.has(k, V.Whys.marks(rest)))); {==}), e => h2 => Lf.in_put(n, V.Whys.marks(rest), k, whys_marked(rest, k, h2)))(h)
+      +t1 = V.Whys.marks(rest)
+      By.bool.of(Sd.Name.is_eq(n, k), b => @h2: K.Yes(Bool.or(b, Ru.Whys.has(rest, k))) -> K.Yes(Y.Marks.has(k, Y.Marks.put(n, t1))), e => h2 => (%Equal.sym(Bool, Y.Marks.has(k, Y.Marks.put(n, t1)), Bool.or(Sd.Name.is_eq(n, k), Y.Marks.has(k, t1)), Lf.put_is(n, t1, k)) : K.Yes(_); %Equal.sym(Bool, Sd.Name.is_eq(n, k), True{}, e) : K.Yes(Bool.or(_, Y.Marks.has(k, t1))); {==}), e => h2 => Lf.in_put(n, t1, k, whys_marked(rest, k, h2)))(h)
 
 # what is left out is not in s
-def out_not(js: Names(), +s: Real(), +k: Name(), h: Is(Th.Names.has(V.Names.out(js, s), k))) -> {Y.Marks.has(k, s) == False{} : Bool}:
+def out_not(js: Names(), +s: Real(), +k: Name(), h: K.Yes(Th.Names.has(V.Names.out(js, s), k))) -> K.No(Y.Marks.has(k, s)):
   match js:
     case Nil{}:
-      K.ff({Y.Marks.has(k, s) == False{} : Bool}, h)
+      K.ff(K.No(Y.Marks.has(k, s)), h)
     case Con{+j, +rest}:
-      By.bool.of(Y.Marks.has(j, s), b => @h3: Is(Th.Names.has(V.Names.left.if(b, j, V.Names.out(rest, s)), k)) -> {Y.Marks.has(k, s) == False{} : Bool}, +eb => h3 => out_not(rest, s, k, h3), +eb => h3 => By.bool.of(Sd.Name.is_eq(j, k), b2 => @h2: Is(Bool.or(b2, Th.Names.has(V.Names.out(rest, s), k))) -> {Y.Marks.has(k, s) == False{} : Bool}, eb2 => h2 => (%Np.name.eq(j, k, eb2) : {Y.Marks.has(_, s) == False{} : Bool}; eb), eb2 => h2 => out_not(rest, s, k, h2))(h3))(h)
+      By.bool.of(Y.Marks.has(j, s), b => @h3: K.Yes(Th.Names.has(V.Names.left.if(b, j, V.Names.out(rest, s)), k)) -> K.No(Y.Marks.has(k, s)), +eb => h3 => out_not(rest, s, k, h3), eb => h3 => By.bool.of(Sd.Name.is_eq(j, k), b2 => @h2: K.Yes(Bool.or(b2, Th.Names.has(V.Names.out(rest, s), k))) -> K.No(Y.Marks.has(k, s)), eb2 => h2 => (%Np.name.eq(j, k, eb2) : K.No(Y.Marks.has(_, s)); eb), eb2 => h2 => out_not(rest, s, k, h2))(h3))(h)
 
 def at_name(-S: Defs(), -j: Nat, +k: Name(), -a: Bk.Def, x: Sp.Def.At<S, j, k>, get: {List.get(&2, Bk.Def, S, j) == Some{a} : Maybe<&2, Bk.Def>}) -> {L.Def.name(a) == k : Name()}:
   match x:
     case Sp.Def.At{d, g, nm}:
-      Equal.trans(Name(), L.Def.name(a), L.Def.name(d), k, Equal.cong(Maybe<&2, Bk.Def>, Name(), m => Rc.name_of(m), Some{a}, Some{d}, Equal.trans(Maybe<&2, Bk.Def>, Some{a}, List.get(&2, Bk.Def, S, j), Some{d}, Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, S, j), Some{a}, get), g)), nm)
+      %nm : {L.Def.name(a) == _ : Name()}
+      %g : {Rc.name_of(Some{a}) == Rc.name_of(_) : Name()}
+      %Equal.sym(Maybe<&2, Bk.Def>, List.get(&2, Bk.Def, S, j), Some{a}, get) : {Rc.name_of(Some{a}) == Rc.name_of(_) : Name()}
+      {==}
 
 # The run of the small book of the names js, for the defs asked
 type Try<-x: Sh.Shelf, -ds: Defs(), -asked: Names(), -real: Real(), -js: Names(), -why: Rc.Whys()> is Data:
@@ -138,11 +144,14 @@ type Try<-x: Sh.Shelf, -ds: Defs(), -asked: Names(), -real: Real(), -js: Names()
     ec: Ru.AllJudged(Q.Small.book(js, real, x), V.Marks.of(V.Names.out(js, V.Marks.of(asked))), why, List.length(&2, Bk.Def, Q.Small.book(js, real, x))),
     sealed: Bool, fr: Sf.Fairs<sealed, ds, asked, real>}
 
-def take_if(a: Bool, b: Bool, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ones: Nm.Trie<One.One>, t: Try<x, ds, asked, real, js, why>, hk: Is(Th.Names.has(asked, k)),
+def take_if(a: Bool, b: Bool, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +why: Rc.Whys(), +k: Name(), +ones: Nm.Trie<One.One>, t: Try<x, ds, asked, real, js, why>, hk: K.Yes(Th.Names.has(asked, k)),
   ea: {Y.Marks.has(k, V.Whys.marks(why)) == a : Bool}, eb: {V.Defs.is_one(Q.Shelf.names(x, [k])) == b : Bool}, +ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.One.take(Bool.and(Bool.not(a), b), k, real, x, ones)):
   match a b:
     case False{} True{}:
-      {\{None: _ => ej2 => ok; \{Some: +ks => \{Try: +p => ek => +all => ec => sealed => fr => ej2 => (+c = Equal.trans(Nat, Sl.Defs.count(ds, k), List.length(&2, Bk.Def, D.Defs.keep(ds, [k])), 1n, Equal.sym(Nat, List.length(&2, Bk.Def, D.Defs.keep(ds, [k])), Sl.Defs.count(ds, k), len_count(ds, k)), {\{Nil: h2 => K.ff({0n == 1n : Nat}, h2); \{Con: _ => \{Nil: h2 => {==}; \{Con: _ => b2 => h2 => K.ff({1n+(1n+List.length(&2, Bk.Def, b2)) == 1n : Nat}, h2); \{}}}; \{}}} : @ds2: Defs() -> @h2: Is(V.Defs.is_one(ds2)) -> {List.length(&2, Bk.Def, ds2) == 1n : Nat}}(D.Defs.keep(ds, [k]), (%Sb.taken(x, ds, p, [k]) : Is(V.Defs.is_one(_)); eb))); +hk2 = hk; Op.set_ok(ones, ds, k, Some{One.One.stand(Nm.Trie.get(One.One, k, ones), Q.Small.marks(ks, real))}, Op.stand_ok(Nm.Trie.get(One.One, k, ones), ds, k, Q.Small.marks(ks, real), Ok.get_ok(ones, ds, k, ok), {\{There: +j => +at => (+S = Q.Small.book(js, real, x); +a3 : Sp.Def.At<S, j, k> = Sb.index_at(S, j, k, at); Sb.law_own()(x, ds, p, asked, real, js, ek, k, ks, ej2, j, {\{Ru.Judged.one: f => f; \{Ru.Judged.held: +a2 => get => h => (+o2 = V.Names.out(js, V.Marks.of(asked)); no_yes(L.Found<S, j>, Y.Marks.has(k, V.Marks.of(asked)), out_not(js, V.Marks.of(asked), k, (%Ck.marks(o2, k) : Is(_); (%at_name(S, j, k, a2, a3, get) : Is(Y.Marks.has(_, V.Marks.of(o2))); h))), (%Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(asked)), Th.Names.has(asked, k), Ck.marks(asked, k)) : Is(_); hk2))); \{Ru.Judged.no: +a2 => get => h => no_yes(L.Found<S, j>, Y.Marks.has(k, V.Whys.marks(why)), ea, whys_marked(why, k, (%at_name(S, j, k, a2, a3, get) : Is(Ru.Whys.has(why, _)); h))); \{}}}} : @x2: Ru.Judged<S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), why, j> -> L.Found<S, j>}(Rc.judged_at(List.length(&2, Bk.Def, S), S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), why, ec, j, {\{Sp.Def.At: d => g => _ => get_lt(S, j, d, g); \{}} : @x3: Sp.Def.At<S, j, k> -> Is(Nat.is_lt(j, List.length(&2, Bk.Def, S)))}(a3))), at, c, Sf.fair_of(sealed, ds, asked, real, k, hk2, fr))); \{}} : @t2: There<Q.Small.book(js, real, x), k> -> Sp.Stood<ds, k, Q.Small.marks(ks, real)>}((+ns = D.Defs.keep(ds, js); +S = Q.Small.book(js, real, x); +o = Q.Defs.is_open(ns, real); there(S, k, (%Equal.sym(Defs(), S, Q.Defs.made(ns, real), Sb.book_is(x, ds, p, js, real)) : Is(Nat.is_lt(0n, Sl.Defs.count(_, k))); %Equal.sym(Nat, Sl.Defs.count(Q.Defs.small(ns, real, o), k), 1n, Equal.trans(Nat, Sl.Defs.count(Q.Defs.small(ns, real, o), k), Sl.Defs.count(ns, k), 1n, count_small(ns, real, o, k), Equal.trans(Nat, Sl.Defs.count(ns, k), Sl.Defs.count(ds, k), 1n, count_keep(ds, js, k, O.has_in(asked, js, k, all, hk2)), c))) : Is(Nat.is_lt(0n, _)); {==}))))), ok)); \{}}; \{}}} : @m2: Maybe<&2, Names()> -> @t3: Try<x, ds, asked, real, js, why> -> @ej2: {Q.Small.names([k], real, x) == m2 : Maybe<&2, Names()>} -> Sp.Ones.Ok(ds, V.One.keep(m2, k, real, ones))}(Q.Small.names([k], real, x), t, {==})
+      -t7 = List.length(&2, Bk.Def, D.Defs.keep(ds, [k]))
+      +t6 = Q.Small.book(js, real, x)
+      +t1 = V.Marks.of(asked)
+      {\{None: _ => ej2 => ok; \{Some: +ks => (+t5 = Q.Small.marks(ks, real); \{Try: +p => ek => all => ec => sealed => fr => ej2 => (+c = Equal.trans(Nat, Sl.Defs.count(ds, k), t7, 1n, Equal.sym(Nat, t7, Sl.Defs.count(ds, k), len_count(ds, k)), {\{Nil: h2 => K.ff({0n == 1n : Nat}, h2); \{Con: _ => \{Nil: h2 => {==}; \{Con: _ => b2 => h2 => K.ff({1n+(1n+List.length(&2, Bk.Def, b2)) == 1n : Nat}, h2); \{}}}; \{}}} : @ds2: Defs() -> @h2: K.Yes(V.Defs.is_one(ds2)) -> {List.length(&2, Bk.Def, ds2) == 1n : Nat}}(D.Defs.keep(ds, [k]), (%Sb.taken(x, ds, p, [k]) : K.Yes(V.Defs.is_one(_)); eb))); +hk2 = hk; Op.set_ok(ones, ds, k, Some{One.One.stand(Nm.Trie.get(One.One, k, ones), t5)}, Op.stand_ok(Nm.Trie.get(One.One, k, ones), ds, k, t5, Ok.get_ok(ones, ds, k, ok), {\{There: +j => +at => (+S = t6; +a3 : Sp.Def.At<S, j, k> = Sb.index_at(S, j, k, at); Sb.law_own()(x, ds, p, asked, real, js, ek, k, ks, ej2, j, {\{Ru.Judged.one: f => f; \{Ru.Judged.held: a2 => get => h => (+o2 = V.Names.out(js, t1); no_yes(L.Found<S, j>, Y.Marks.has(k, t1), out_not(js, t1, k, (%Ck.marks(o2, k) : K.Yes(_); (%at_name(S, j, k, a2, a3, get) : K.Yes(Y.Marks.has(_, V.Marks.of(o2))); h))), (%Equal.sym(Bool, Y.Marks.has(k, t1), Th.Names.has(asked, k), Ck.marks(asked, k)) : K.Yes(_); hk2))); \{Ru.Judged.no: a2 => get => h => no_yes(L.Found<S, j>, Y.Marks.has(k, V.Whys.marks(why)), ea, whys_marked(why, k, (%at_name(S, j, k, a2, a3, get) : K.Yes(Ru.Whys.has(why, _)); h))); \{}}}} : @x2: Ru.Judged<S, V.Marks.of(V.Names.out(js, t1)), why, j> -> L.Found<S, j>}(Rc.judged_at(List.length(&2, Bk.Def, S), S, V.Marks.of(V.Names.out(js, t1)), why, ec, j, {\{Sp.Def.At: d => g => _ => get_lt(S, j, d, g); \{}} : @x3: Sp.Def.At<S, j, k> -> K.Yes(Nat.is_lt(j, List.length(&2, Bk.Def, S)))}(a3))), at, c, Sf.fair_of(sealed, ds, asked, real, k, hk2, fr))); \{}} : @t2: There<t6, k> -> Sp.Stood<ds, k, t5>}((+ns = D.Defs.keep(ds, js); +S = t6; +o = Q.Defs.is_open(ns, real); -t4 = Q.Defs.small(ns, real, o); there(S, k, (%Equal.sym(Defs(), S, Q.Defs.made(ns, real), Sb.book_is(x, ds, p, js, real)) : K.Yes(Nat.is_lt(0n, Sl.Defs.count(_, k))); %Equal.sym(Nat, Sl.Defs.count(t4, k), 1n, (%c : {Sl.Defs.count(t4, k) == _ : Nat}; %count_keep(ds, js, k, O.has_in(asked, js, k, all, hk2)) : {Sl.Defs.count(t4, k) == _ : Nat}; count_small(ns, real, o, k))) : K.Yes(Nat.is_lt(0n, _)); {==}))))), ok)); \{}}); \{}}} : @m2: Maybe<&2, Names()> -> @t3: Try<x, ds, asked, real, js, why> -> @ej2: {Q.Small.names([k], real, x) == m2 : Maybe<&2, Names()>} -> Sp.Ones.Ok(ds, V.One.keep(m2, k, real, ones))}(Q.Small.names([k], real, x), t, {==})
     case False{} False{}:
       ok
     case True{} _:
@@ -196,10 +205,11 @@ def each_bs(ds: Defs(), +small: Bool, +all: Defs(), +old: Real(), +skip: Real(),
 def tells_bs(-x: V.Ran, -bs: Bytes(), t: Tells<x, bs>) -> {Ran.bs(x) == bs : Bytes()}:
   match t:
     case Tells{shown, e}:
-      Equal.cong(V.Ran, Bytes(), y => Ran.bs(y), x, V.Ran{bs, shown}, e)
+      %e : {Ran.bs(x) == Ran.bs(_) : Bytes()}
+      {==}
 
 def part_told(+small: Bool, +n: Sl.Sizes, +ds: Defs(), +old: V.Part) -> {Told.h(V.Told.ran(V.Part.ran(small, n, ds, old), ds)) == V.Part.heard(n, ds, old) : V.Heard}:
-  %{\{V.Part: \{Nil: +w2911 => tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, w2911}), V.Part.letters(n, ds, V.Part{Nil{}, w2911}), {\{C.Reply: +bs => c => (+more = V.Bytes.drop(12n, bs); Tells{V.Core.shown(ds, Bool.pick(Real(), small, Nm.Trie.empty{}, V.Skip.of(ds, more, Nm.Trie.empty{})), V.Tells.of(small, ds), 0, c), {==}}); \{}} : @r2: C.Reply -> Tells<V.Ran.all(r2, small, ds), V.Bytes.drop(12n, L.Reply.bytes(r2))>}(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), V.Core.book(n, ds, C.Core.first())))); \{Con: +k => +ks => +s => tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, V.Core.book(n, ds, C.Core.first()))); \{}}}; \{}} : @old2: V.Part -> {Ran.bs(V.Part.ran(small, n, ds, old2)) == V.Part.letters(n, ds, old2) : Bytes()}}(old) : {Told.h(V.Told.ran(V.Part.ran(small, n, ds, old), ds)) == V.Heard.of(ds, _, 0n, Nil{}, True{}) : V.Heard}
+  %{\{V.Part: \{Nil: +w2911 => tells_bs(V.Part.ran(small, n, ds, V.Part{Nil{}, w2911}), V.Part.letters(n, ds, V.Part{Nil{}, w2911}), {\{C.Reply: bs => c => (+more = V.Bytes.drop(12n, bs); Tells{V.Core.shown(ds, Bool.pick(Real(), small, Nm.Trie.empty{}, V.Skip.of(ds, more, Nm.Trie.empty{})), V.Tells.of(small, ds), 0, c), {==}}); \{}} : @r2: C.Reply -> Tells<V.Ran.all(r2, small, ds), V.Bytes.drop(12n, L.Reply.bytes(r2))>}(C.Core.run(L.Command.ask(0, V.Defs.count(ds)), V.Core.book(n, ds, C.Core.first())))); \{Con: +k => +ks => +s => tells_bs(V.Part.ran(small, n, ds, V.Part{Con{k, ks}, s}), V.Part.letters(n, ds, V.Part{Con{k, ks}, s}), each_bs(ds, small, ds, s, s, 0, V.Core.book(n, ds, C.Core.first()))); \{}}}; \{}} : @old2: V.Part -> {Ran.bs(V.Part.ran(small, n, ds, old2)) == V.Part.letters(n, ds, old2) : Bytes()}}(old) : {Told.h(V.Told.ran(V.Part.ran(small, n, ds, old), ds)) == V.Heard.of(ds, _, 0n, Nil{}, True{}) : V.Heard}
   {\{V.Ran: _ => _ => {==}; \{}} : @x2: V.Ran -> {Told.h(V.Told.ran(x2, ds)) == V.Heard.of(ds, Ran.bs(x2), 0n, Nil{}, True{}) : V.Heard}}(V.Part.ran(small, n, ds, old))
 
 def job_told(j: V.Job, +x: Sh.Shelf) -> {Told.h(V.Job.told(j, x)) == V.Job.heard(j, x) : V.Heard}:
@@ -218,7 +228,7 @@ def reads_ok(xs: List<&2, V.Shown>, +ones: Nm.Trie<One.One>, -ds: Defs(), ok: Sp
       reads_ok(rest, ones, ds, ok)
     case Con{V.Shown{True{}, +k, +ks}, rest}:
       +ok = ok
-      reads_ok(rest, One.Ones.read(ones, k, ks), ds, Op.read_ok(ones, ds, k, ks, ok))
+      reads_ok(rest, One.Ones.read(ones, k, ks), ds, Op.set_ok(ones, ds, k, Some{One.One.read(Nm.Trie.get(One.One, k, ones), ks)}, {\{None: x2 => Unit{}; \{Some: \{One.One: _ => _ => \{True: x2 => x2; \{False: x2 => Unit{}; \{}}}; \{One.One.kept: x2 => x2; \{}}}; \{}}} : @o2: Maybe<&2, One.One> -> @x2: Sp.One.Ok(ds, k, o2) -> Sp.One.Ok(ds, k, Some{One.One.read(o2, ks)})}(Nm.Trie.get(One.One, k, ones), Ok.get_ok(ones, ds, k, ok)), ok))
 
 def heard_ok(h: V.Heard, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +real: Real(), +js: Names(), +ones: Nm.Trie<One.One>, p: Sp.Shelf.For<x, ds>, ek: {Q.Small.names(asked, real, x) == Some{js} : Maybe<&2, Names()>}, all: O.In(asked, js), +sealed: Bool, fr: Sf.Fairs<sealed, ds, asked, real>,
   o: Ru.Heard.Ok(Q.Small.book(js, real, x), V.Marks.of(V.Names.out(js, V.Marks.of(asked))), h), ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.heard(h, asked, real, x, ones)):
@@ -249,28 +259,31 @@ def one_ok(m: Maybe<&2, Names()>, +x: Sh.Shelf, +ds: Defs(), +asked: Names(), +r
       +S = Q.Small.book(js, real, x)
       +n = V.Small.sizes(S)
       +o = V.Part.of(V.Names.out(js, V.Marks.of(asked)))
-      told_ok(V.Told.ran(V.Part.ran(True{}, n, S, o), S), x, ds, asked, real, js, ones, p, ek, fact_all(asked, ds, real, js, Sb.names_fact(x, ds, p, asked, real, js, ek)), sealed, fr,
-        (%Equal.sym(V.Heard, Told.h(V.Told.ran(V.Part.ran(True{}, n, S, o), S)), V.Part.heard(n, S, o), part_told(True{}, n, S, o)) : Ru.Heard.Ok(S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), _); Ru.part_heard(n, S, o, Wh.whole_read(n, S))), ok)
+      +t1 = V.Told.ran(V.Part.ran(True{}, n, S, o), S)
+      told_ok(t1, x, ds, asked, real, js, ones, p, ek, fact_all(asked, ds, real, js, Sb.names_fact(x, ds, p, asked, real, js, ek)), sealed, fr,
+        (%Equal.sym(V.Heard, Told.h(t1), V.Part.heard(n, S, o), part_told(True{}, n, S, o)) : Ru.Heard.Ok(S, V.Marks.of(V.Names.out(js, V.Marks.of(asked))), _); Ru.part_heard(n, S, o, Wh.whole_read(n, S))), ok)
 
 def try_ok(n: Nat, ks: Names(), +sealed: Bool, +real: Real(), +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, +fr: Sf.Fairs<sealed, ds, ks, real>, ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.try(n, ks, sealed, real, x, ones)):
   match n ks fr:
     case 1n+m Con{+k, +rest} +fr:
       +ks : Names() = ks
-      +y = V.Small.told(Q.Small.names(ks, real, x), ks, real, x)
+      +t1 = Q.Small.names(ks, real, x)
+      +y = V.Small.told(t1, ks, real, x)
       +miss = V.Told.miss(y, sealed, real, x)
-      try_ok(m, V.Miss.ks(miss), sealed, V.Miss.real(miss), x, ds, V.Ones.told(y, ks, real, x, ones), p, Sf.next_fair(y, sealed, ks, real, x, ds, p, h => Sf.told_shows(Q.Small.names(ks, real, x), ks, real, x, ds, p, h), fr),
-        one_ok(Q.Small.names(ks, real, x), x, ds, ks, real, ones, p, {==}, sealed, fr, ok))
+      try_ok(m, V.Miss.ks(miss), sealed, V.Miss.real(miss), x, ds, V.Ones.told(y, ks, real, x, ones), p, Sf.next_fair(y, sealed, ks, real, x, ds, p, h => Sf.told_shows(t1, ks, real, x, ds, p, h), fr),
+        one_ok(t1, x, ds, ks, real, ones, p, {==}, sealed, fr, ok))
     case 1n+m Nil{} _:
       ok
     case 0n _ _:
       ok
 
-def small_ok(n: Nat, ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, hs: Is(Sf.Kinds(sealed, ds, ks)), ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.small(n, ks, sealed, x, ones)):
+def small_ok(n: Nat, ks: Names(), +sealed: Bool, +x: Sh.Shelf, +ds: Defs(), +ones: Nm.Trie<One.One>, +p: Sp.Shelf.For<x, ds>, hs: K.Yes(Sf.Kinds(sealed, ds, ks)), ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, V.Ones.small(n, ks, sealed, x, ones)):
   match n ks hs:
     case 1n+m Con{+k, +rest} +hs:
       +ks : Names() = ks
-      small_ok(m, V.Names.after(V.GROUP(), ks), sealed, x, ds, V.Ones.group(V.Names.first(V.GROUP(), ks), sealed, x, ones), p, Sf.after_kinds(sealed, V.GROUP(), ks, ds, hs),
-        (+real = V.Real.types(V.Names.unread(V.Names.first(V.GROUP(), ks), ones), x, V.Real.of(V.Names.first(V.GROUP(), ks), x, ones, Nm.Trie.empty{})); try_ok(V.TRIES(), V.Names.first(V.GROUP(), ks), sealed, V.Real.open(sealed, real, x), x, ds, ones, p, Sf.group_fair(sealed, V.Names.first(V.GROUP(), ks), real, x, ds, p, Sf.first_kinds(sealed, V.GROUP(), ks, ds, hs)), ok)))
+      +t1 = V.Names.first(V.GROUP(), ks)
+      small_ok(m, V.Names.after(V.GROUP(), ks), sealed, x, ds, V.Ones.group(t1, sealed, x, ones), p, Sf.after_kinds(sealed, V.GROUP(), ks, ds, hs),
+        (+real = V.Real.types(V.Names.unread(t1, ones), x, V.Real.of(t1, x, ones, Nm.Trie.empty{})); try_ok(V.TRIES(), t1, sealed, V.Real.open(sealed, real, x), x, ds, ones, p, Sf.group_fair(sealed, t1, real, x, ds, p, Sf.first_kinds(sealed, V.GROUP(), ks, ds, hs)), ok)))
     case 1n+m Nil{} _:
       ok
     case 0n _ _:

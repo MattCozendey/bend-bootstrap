@@ -13,6 +13,7 @@ import ./rest.bend as Re
 import ./live.bend as Li
 import ./low.bend as Lo
 import ./over.bend as Ov
+import ../writes.bend as Wri
 
 # Steps of the model
 # ==================
@@ -44,5 +45,6 @@ def After(+left: U32, +two: U32, stop: Bool, pc2: U32, fp2: U32, alt2: U32, sp2:
 def act(-c: Md.Cfg, +left: U32, +two: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m: Mm.Buffers, +stop: Bool, +pc2: U32, +fp2: U32, +alt2: U32, +sp2: U32, +acc2: U32, +m2: Mm.Buffers, +b: Nat, +r: Md.Rest, +most: U32,
   l: Li.Live(c, T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, 1n+b, r), t: S.Turns(two, pc, fp, alt, sp, acc, m, stop, pc2, fp2, alt2, sp2, acc2, m2)) -> Li.Live(Md.Step(c, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r):
   (+o, e) = l
-  %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, e) : Li.Live(Md.Step(_, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r)
-  {\{Li.Other: +next => +code => +pe => +pa => +pb => +pd => +xl => +xh => +yl => +yh => +rl => +rh => +many => +to => +ok => +u => +w => +fs => +fe => +fm => (+z = After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2); turned(R.Run(Ma.Turn(), 0, 0, [1, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m), z, b, r, Li.whole(R.Run(Ma.Turn(), 0, 0, [1, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m), z, t(1)(left)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl)(rh)(many)(to)(ok)(u)(w)(fs)(fe)(fm)))); \{}} : @+o2: Li.Other -> Li.Live(Md.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o2), m, 1n+b, r}, most), After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2), b, r)}(o)
+  +t2 = After(left, two, stop, pc2, fp2, alt2, sp2, acc2, m2)
+  %Equal.sym(Md.Cfg, c, Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o), m, 1n+b, r}, e) : Li.Live(Md.Step(_, most), t2, b, r)
+  {\{Li.Other: +next => +code => +pe => +pa => +pb => +pd => +xl => +xh => +yl => +yh => +rl => +rh => +many => +to => +ok => +u => +w => +fs => +fe => +fm => (+t1 = R.Run(Ma.Turn(), 0, 0, [1, left, pc, next, fp, alt, sp, two, acc, code, pe, pa, pb, pd, xl, xh, yl, yh, rl, rh, many, to, ok, u, w, fs, fe, fm], m); (+z = t2; turned(t1, z, b, r, Li.whole(t1, z, t(1)(left)(next)(code)(pe)(pa)(pb)(pd)(xl)(xh)(yl)(yh)(rl)(rh)(many)(to)(ok)(u)(w)(fs)(fe)(fm))))); \{}} : @+o2: Li.Other -> Li.Live(Md.Step(Md.Cfg.on{Li.Vars(T.Kept{1, left, pc, fp, alt, sp, two, acc, m}, o2), m, 1n+b, r}, most), t2, b, r)}(o)

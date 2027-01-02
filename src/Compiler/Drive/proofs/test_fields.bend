@@ -13,22 +13,27 @@ import ./val_kit.bend as K
 import ./val_fields.bend as F
 import ./val_norm.bend as No
 import ./tab_names.bend as N
+import ../../../Shared/proofs/kit.bend as K1
+import ./terms.bend as Te
 
 # Data
 # ----
 
 # v is Data, when the sort so says so
+def absurd.is_clean(h: Empty) -> K1.Yes(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})):
+  Empty.absurd(K1.Yes(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+
 def Datas(so: Dr.Sort, -v: Cd.Val) -> Data:
   match so:
     case Dr.Sort.data{}:
-      R.True(Cd.Val.is_data(v))
+      K1.Yes(Cd.Val.is_data(v))
     case Dr.Sort.num{_}:
-      R.True(Cd.Val.is_data(v))
+      K1.Yes(Cd.Val.is_data(v))
     case _:
       Unit
 
 # what a proof for Data gives for each sort
-def datas.map(so: Dr.Sort, -v: Cd.Val, -w: Cd.Val, h: Datas(so, v), f: R.True(Cd.Val.is_data(v)) -> R.True(Cd.Val.is_data(w))) -> Datas(so, w):
+def datas.map(so: Dr.Sort, -v: Cd.Val, -w: Cd.Val, h: Datas(so, v), f: K1.Yes(Cd.Val.is_data(v)) -> K1.Yes(Cd.Val.is_data(w))) -> Datas(so, w):
   match so:
     case Dr.Sort.any{}:
       Unit{}
@@ -40,14 +45,14 @@ def datas.map(so: Dr.Sort, -v: Cd.Val, -w: Cd.Val, h: Datas(so, v), f: R.True(Cd
       f(h)
 
 # the live component of a pair that is Data
-def live.data(dead: Bool, a: Bool, -b: Bool, d: {dead == False{} : Bool}, h: R.True(Bool.or(dead, a) && b)) -> R.True(a):
+def live.data(dead: Bool, a: Bool, -b: Bool, d: K1.No(dead), h: K1.Yes(Bool.or(dead, a) && b)) -> K1.Yes(a):
   match dead a:
     case False{} True{}:
       {==}
     case False{} False{}:
-      K.and.l(dead, b, h)
+      K1.and.l(dead, b, h)
     case True{} a0:
-      K.ft(R.True(a0), d)
+      K1.ft(K1.Yes(a0), d)
 
 def part.sorted(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: Fl.Val, -v: Cd.Val, h: Datas(so, v)) -> R.Sorted(Dr.Sort.part(so), at, x, i, env, v):
   match so:
@@ -67,13 +72,13 @@ def part.sorted(so: Dr.Sort, -at: Maybe<&2, Fl.Atom>, -x: R.Cx, -i: Nat, -env: F
 def Each(ys: Cd.Val, -so: Dr.Sort) -> Data:
   match ys:
     case Cd.Val.con{y, z}:
-      R.P3(R.True(Ks.Val.is_clean(y)), Datas(so, y), Each(z, so))
+      K1.P3(K1.Yes(Ks.Val.is_clean(y)), Datas(so, y), Each(z, so))
     case Cd.Val.nil{}:
       Unit
     case _:
       Empty
 
-def Each.first(-y: Cd.Val, -z: Cd.Val, -so: Dr.Sort, h: Each(Cd.Val.con{y, z}, so)) -> R.P2(R.True(Ks.Val.is_clean(y)), Datas(so, y)):
+def Each.first(-y: Cd.Val, -z: Cd.Val, -so: Dr.Sort, h: Each(Cd.Val.con{y, z}, so)) -> K1.P2(K1.Yes(Ks.Val.is_clean(y)), Datas(so, y)):
   (a, (b, _)) = h
   (a, b)
 
@@ -81,56 +86,56 @@ def Each.rest(-y: Cd.Val, -z: Cd.Val, -so: Dr.Sort, h: Each(Cd.Val.con{y, z}, so
   (_, (_, c)) = h
   c
 
-def Each.terms(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> R.True(Ks.Val.are_terms(ys)):
+def Each.terms(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> K1.Yes(Ks.Val.are_terms(ys)):
   match ys:
     case Cd.Val.con{+y, +z}:
       (a, (_, c)) = h
-      K.and.i(Ks.Val.is_term(y), Ks.Val.are_terms(z), N.clean.term(y, a), Each.terms(z, so, c))
+      K1.and.i(Ks.Val.is_term(y), Ks.Val.are_terms(z), N.clean.term(y, a), Each.terms(z, so, c))
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
     case Cd.Val.rfl{}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
     case Cd.Val.opq{}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
     case Cd.Val.tup{_, _, _}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
     case Cd.Val.fun{_, _, _}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
     case Cd.Val.exp{_, _}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
     case Cd.Val.pap{_, _, _}:
-      Empty.absurd(R.True(False{}), h)
+      K1.absurd.of2(h)
 
 # the pairs of these fields
-def Each.clean(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> R.True(Ks.Val.is_clean(D.K.row(ys))):
+def Each.clean(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> K1.Yes(Ks.Val.is_clean(D.K.row(ys))):
   match ys:
     case Cd.Val.con{+y, +z}:
       (a, (_, c)) = h
-      K.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(D.K.row(z)), a, Each.clean(z, so, c))
+      K1.and.i(Ks.Val.is_clean(y), Ks.Val.is_clean(D.K.row(z)), a, Each.clean(z, so, c))
     case Cd.Val.nil{}:
       {==}
     case Cd.Val.lab{_}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
     case Cd.Val.rfl{}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
     case Cd.Val.opq{}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
     case Cd.Val.tup{_, _, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
     case Cd.Val.fun{_, _, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
     case Cd.Val.exp{_, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
     case Cd.Val.pap{_, _, _}:
-      Empty.absurd(R.True(Ks.Val.is_clean(Cd.Val.lab{Cd.Name.unit()})), h)
+      absurd.is_clean(h)
 
 def Each.data(ys: Cd.Val, +so: Dr.Sort, h: Each(ys, so)) -> Datas(so, D.K.row(ys)):
   match ys:
     case Cd.Val.con{+y, +z}:
       (_, (b, c)) = h
-      {\{Dr.Sort.any: h2 => g2 => Unit{}; \{Dr.Sort.free: h2 => g2 => Unit{}; \{Dr.Sort.data: h2 => g2 => K.and.i(Cd.Val.is_data(y), Cd.Val.is_data(D.K.row(z)), h2, g2); \{Dr.Sort.num: _ => h2 => g2 => K.and.i(Cd.Val.is_data(y), Cd.Val.is_data(D.K.row(z)), h2, g2); \{}}}}} : @so2: Dr.Sort -> @h2: Datas(so2, y) -> @g2: Datas(so2, D.K.row(z)) -> Datas(so2, Cd.Val.tup{Bk.Quan.Q1{}, y, D.K.row(z)})}(so, b, Each.data(z, so, c))
+      {\{Dr.Sort.any: h2 => g2 => Unit{}; \{Dr.Sort.free: h2 => g2 => Unit{}; \{Dr.Sort.data: h2 => g2 => K1.and.i(Cd.Val.is_data(y), Cd.Val.is_data(D.K.row(z)), h2, g2); \{Dr.Sort.num: _ => h2 => g2 => K1.and.i(Cd.Val.is_data(y), Cd.Val.is_data(D.K.row(z)), h2, g2); \{}}}}} : @so2: Dr.Sort -> @h2: Datas(so2, y) -> @g2: Datas(so2, D.K.row(z)) -> Datas(so2, Cd.Val.tup{Bk.Quan.Q1{}, y, D.K.row(z)})}(so, b, Each.data(z, so, c))
     case Cd.Val.nil{}:
       match so:
         case Dr.Sort.any{}:
@@ -160,7 +165,8 @@ def Each.length(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> {D.Rho.length(D.Rh
   match ys:
     case Cd.Val.con{_, +z}:
       (_, (_, c)) = h
-      Equal.cong(Nat, Nat, n => 1n+n, D.Rho.length(D.Rho.of(z)), F.Val.length(z), Each.length(z, so, c))
+      %Each.length(z, so, c) : {1n+D.Rho.length(D.Rho.of(z)) == 1n+_ : Nat}
+      {==}
     case Cd.Val.lab{_}:
       {==}
     case Cd.Val.rfl{}:
@@ -179,12 +185,12 @@ def Each.length(ys: Cd.Val, -so: Dr.Sort, h: Each(ys, so)) -> {D.Rho.length(D.Rh
       {==}
 
 # the n fields of the value t, which is clean
-def fields.each(n: Nat, t: Cd.Val, +so: Dr.Sort, -xs: Cd.Val, +c: R.True(Ks.Val.is_clean(t)), +d: Datas(so, t), h: R.Is(Cd.Val.fields(n, t), xs)) -> Each(xs, so):
+def fields.each(n: Nat, t: Cd.Val, +so: Dr.Sort, -xs: Cd.Val, +c: K1.Yes(Ks.Val.is_clean(t)), +d: Datas(so, t), h: R.Is(Cd.Val.fields(n, t), xs)) -> Each(xs, so):
   match n t:
     case 0n t0:
       F.end.use(Cd.Val.is_unit(t0), z => Each(z, so), xs, h, e => Unit{})
     case 1n+(+p) Cd.Val.tup{+q, +a, +b}:
-      F.more.use(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b), z2 => Each(z2, so), xs, h, e2 => ys => g2 => (K.and.l(Ks.Val.is_clean(a), Ks.Val.is_clean(b), c), (datas.map(so, Cd.Val.tup{q, a, b}, a, d, k => live.data(Cd.Quan.is_dead(q), Cd.Val.is_data(a), Cd.Val.is_data(b), e2, k)), fields.each(p, b, so, ys, K.and.r(Ks.Val.is_clean(a), Ks.Val.is_clean(b), c), datas.map(so, Cd.Val.tup{q, a, b}, b, d, k => K.and.r(Bool.or(Cd.Quan.is_dead(q), Cd.Val.is_data(a)), Cd.Val.is_data(b), k)), g2))))
+      F.more.use(Cd.Quan.is_dead(q), a, Cd.Val.fields(p, b), z2 => Each(z2, so), xs, h, e2 => ys => g2 => (K1.and.l(Ks.Val.is_clean(a), Ks.Val.is_clean(b), c), (datas.map(so, Cd.Val.tup{q, a, b}, a, d, k => live.data(Cd.Quan.is_dead(q), Cd.Val.is_data(a), Cd.Val.is_data(b), e2, k)), fields.each(p, b, so, ys, K1.and.r(Ks.Val.is_clean(a), Ks.Val.is_clean(b), c), datas.map(so, Cd.Val.tup{q, a, b}, b, d, k => K1.and.r(Bool.or(Cd.Quan.is_dead(q), Cd.Val.is_data(a)), Cd.Val.is_data(b), k)), g2))))
     case 1n+p Cd.Val.lab{_}:
       K.no.use(Each(xs, so), xs, h)
     case 1n+p Cd.Val.rfl{}:
@@ -219,16 +225,16 @@ def Ctor.rest(m: Maybe<&2, R.Ctor>) -> Cd.Val:
     case None{}:
       Cd.Val.nil{}
 
-def view.not(+q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Type, h: {R.K.view(Cd.Val.tup{q, y, z}) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>}, e: {No.Val.is_lab(y) == False{} : Bool}) -> G:
-  K.none.some(R.Ctor, G, R.Ctor{k, t}, Equal.trans(Maybe<&2, R.Ctor>, None{}, R.K.view(Cd.Val.tup{q, y, z}), Some{R.Ctor{k, t}}, Equal.sym(Maybe<&2, R.Ctor>, R.K.view(Cd.Val.tup{q, y, z}), None{}, No.view.none(q, y, z, e)), h))
+def view.not(+q: Bk.Quan, +y: Cd.Val, +z: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Type, h: {R.K.view(Cd.Val.tup{q, y, z}) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>}, e: K1.No(No.Val.is_lab(y))) -> G:
+  K1.none.some(R.Ctor, G, R.Ctor{k, t}, (%No.view.none(q, y, z, e) : {_ == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>}; h))
 
 def view.use(v: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Cd.Val -> Type, h: {R.K.view(v) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>},
-  f: @+q: Bk.Quan -> @+d: {Cd.Quan.is_dead(q) == False{} : Bool} -> G(Cd.Val.tup{q, Cd.Val.lab{k}, t})) -> G(v):
+  f: @+q: Bk.Quan -> @+d: K1.No(Cd.Quan.is_dead(q)) -> G(Te.tup.lab(q, k, t))) -> G(v):
   match v:
     case Cd.Val.tup{+q, +y, +z}:
       match y:
         case Cd.Val.lab{+j}:
-          {\{Bk.Quan.Q0: h2 => K.none.some(R.Ctor, G(Cd.Val.tup{Bk.Quan.Q0{}, Cd.Val.lab{j}, z}), R.Ctor{k, t}, h2); \{Bk.Quan.Q1: h2 => (%Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h2) : G(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)}); f(Bk.Quan.Q1{}, {==})); \{Bk.Quan.Q2: h2 => (%Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h2) : G(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)}); f(Bk.Quan.Q2{}, {==})); \{}}}} : @q2: Bk.Quan -> @h2: {R.K.view(Cd.Val.tup{q2, Cd.Val.lab{j}, z}) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>} -> G(Cd.Val.tup{q2, Cd.Val.lab{j}, z})}(q, h)
+          {\{Bk.Quan.Q0: h2 => K1.none.some(R.Ctor, G(Cd.Val.tup{Bk.Quan.Q0{}, Cd.Val.lab{j}, z}), R.Ctor{k, t}, h2); \{Bk.Quan.Q1: h2 => (%Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h2) : G(Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)}); f(Bk.Quan.Q1{}, {==})); \{Bk.Quan.Q2: h2 => (%Equal.sym(Maybe<&2, R.Ctor>, Some{R.Ctor{j, z}}, Some{R.Ctor{k, t}}, h2) : G(Cd.Val.tup{Bk.Quan.Q2{}, Cd.Val.lab{Ctor.name(_)}, Ctor.rest(_)}); f(Bk.Quan.Q2{}, {==})); \{}}}} : @q2: Bk.Quan -> @h2: {R.K.view(Te.tup.lab(q2, j, z)) == Some{R.Ctor{k, t}} : Maybe<&2, R.Ctor>} -> G(Te.tup.lab(q2, j, z))}(q, h)
         case Cd.Val.rfl{}:
           view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
         case Cd.Val.opq{}:
@@ -246,31 +252,24 @@ def view.use(v: Cd.Val, -k: List<&2, Word(8n)>, -t: Cd.Val, -G: Cd.Val -> Type, 
         case Cd.Val.con{_, _}:
           view.not(q, y, z, k, t, G(Cd.Val.tup{q, y, z}), h, {==})
     case Cd.Val.lab{_}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.rfl{}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.opq{}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.fun{_, _, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.exp{_, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.pap{_, _, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.nil{}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
     case Cd.Val.con{_, _}:
-      K.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
+      K1.none.some(R.Ctor, G(v), R.Ctor{k, t}, h)
 
 # the fields of a value that is clean, and Data when so says so
-def view.each(+v: Cd.Val, -k: List<&2, Word(8n)>, +n: Nat, -xs: Cd.Val, +so: Dr.Sort, h: R.View(v, k, n, xs), c: R.True(Ks.Val.is_clean(v)), d: Datas(so, v)) -> Each(xs, so):
+def view.each(+v: Cd.Val, -k: List<&2, Word(8n)>, +n: Nat, -xs: Cd.Val, +so: Dr.Sort, h: R.View(v, k, n, xs), c: K1.Yes(Ks.Val.is_clean(v)), d: Datas(so, v)) -> Each(xs, so):
   (+t, (e, g)) = h
-  view.use(v, k, t, w => R.True(Ks.Val.is_clean(w)) -> Datas(so, w) -> Each(xs, so), e,
-    q => l => a => b => fields.each(n, t, so, xs, K.and.r(True{}, Ks.Val.is_clean(t), a), datas.map(so, Cd.Val.tup{q, Cd.Val.lab{k}, t}, t, b, z => K.and.r(Bool.or(Cd.Quan.is_dead(q), True{}), Cd.Val.is_data(t), z)), g))(c, d)
-
-# the constructor that has these fields
-def ctor.clean(-k: List<&2, Word(8n)>, +xs: Cd.Val, -so: Dr.Sort, h: Each(xs, so)) -> R.True(Ks.Val.is_clean(D.K.ctor(k, xs))):
-  K.and.i(True{}, Ks.Val.is_clean(D.K.row(xs)), {==}, Each.clean(xs, so, h))
-
-def ctor.data(-k: List<&2, Word(8n)>, +xs: Cd.Val, +so: Dr.Sort, h: Each(xs, so)) -> Datas(so, D.K.ctor(k, xs)):
-  datas.map(so, D.K.row(xs), D.K.ctor(k, xs), Each.data(xs, so, h), z => K.and.i(True{}, Cd.Val.is_data(D.K.row(xs)), {==}, z))
+  view.use(v, k, t, w => K1.Yes(Ks.Val.is_clean(w)) -> Datas(so, w) -> Each(xs, so), e,
+    q => l => a => b => fields.each(n, t, so, xs, K1.and.r(True{}, Ks.Val.is_clean(t), a), datas.map(so, Te.tup.lab(q, k, t), t, b, z => K1.and.r(Bool.or(Cd.Quan.is_dead(q), True{}), Cd.Val.is_data(t), z)), g))(c, d)

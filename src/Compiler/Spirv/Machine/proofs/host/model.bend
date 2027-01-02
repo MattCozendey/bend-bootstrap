@@ -5,6 +5,7 @@ import ../../../Shader/proofs/meaning.bend as Me
 import ../../../Shader/proofs/shader.bend as S
 import ../../impl.bend as Ma
 import ../checks.bend as Ck
+import ../../../Link/proofs/terms.bend as Te
 
 # The machine under its host, one turn at a time
 # ==============================================
@@ -29,6 +30,14 @@ type Cfg is Data:
   Cfg.end{o: Sv.Spirv.Outcome}
   Cfg.bad{}
 
+def end.of2() -> Cfg:
+  Cfg.end{Te.out_of_memory.of2()}
+
+
+def end.no_result() -> Cfg:
+  Cfg.end{Sv.Spirv.Outcome.no_result{}}
+
+
 # The start of a dispatch
 # -----------------------
 
@@ -41,7 +50,7 @@ def On(s: Maybe<&2, Me.St>, b: Nat, r: Rest) -> Cfg:
 
 # the buffers as the host leaves them for a dispatch of 1 + t turns
 def Ready(m: Mm.Buffers, t: Nat) -> Mm.Buffers:
-  Sv.Spirv.with_control(Sv.Spirv.with_control(m, 0, 0), 2, U32.from_nat(t))
+  Sv.Spirv.with_control(Te.with_control.of2(m), 2, U32.from_nat(t))
 
 def Load(m: Mm.Buffers) -> Maybe<&2, Me.St>:
   Me.Code.run(Ck.A(Ma.Machine.shader()), 0, 0, 0, S.Zeros(28n), m)
@@ -68,7 +77,7 @@ def Input.if(ok: Bool, +m: Mm.Buffers, +a: U32, +n: U32, +x: List<&2, Word(8n)>,
     case True{}:
       Next.if(Sv.Spirv.put(m, a, n, x), Rest{ts, gs, Bool.pick(Bytes(), Sv.Spirv.is_short(x, n), Con{x, xs}, xs), qs})
     case False{}:
-      Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}
+      end.of2()
 
 # the input or the next response, for n bytes at a
 def Input(+m: Mm.Buffers, +a: U32, +n: U32, r: Rest) -> Cfg:
@@ -76,7 +85,7 @@ def Input(+m: Mm.Buffers, +a: U32, +n: U32, r: Rest) -> Cfg:
     case Rest{_, _, Nil{}, qs}:
       Cfg.end{Sv.Spirv.Outcome.yield{List.reverse(&2, List<&2, Word(8n)>, qs)}}
     case Rest{ts, gs, Con{+x, +xs}, qs}:
-      Input.if(Sv.Spirv.input.fits(List.length(&2, Word(8n), x)), m, a, n, x, xs, ts, gs, qs)
+      Input.if(Te.fits.of4(x), m, a, n, x, xs, ts, gs, qs)
 
 def Halt(out: Maybe<&2, List<&2, Word(8n)>>, r: Rest) -> Cfg:
   match out r:
@@ -95,7 +104,7 @@ def Ask(q: Maybe<&2, List<&2, Word(8n)>>, +m: Mm.Buffers, r: Rest) -> Cfg:
 def Pages(m: Mm.Buffers, a: U32, n: U32, r: Rest, most: U32) -> Cfg:
   match r:
     case Rest{ts, +gs, xs, qs}:
-      Next.if(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), Rest{ts, Sv.Spirv.rest(Maybe<&2, Nat>, gs), xs, qs})
+      Next.if(Sv.Spirv.grow(m, a, n, Sv.Spirv.answer(gs), most), Rest{ts, Te.rest.of2(gs), xs, qs})
 
 def Serve(s: U32, +m: Mm.Buffers, +a: U32, +n: U32, r: Rest, most: U32) -> Cfg:
   match s:
@@ -110,9 +119,9 @@ def Serve(s: U32, +m: Mm.Buffers, +a: U32, +n: U32, r: Rest, most: U32) -> Cfg:
     case 4:
       Pages(m, a, n, r, most)
     case 5:
-      Cfg.end{Sv.Spirv.Outcome.out_of_memory{}}
+      end.of2()
     case 6:
-      Cfg.end{Sv.Spirv.Outcome.no_result{}}
+      end.no_result()
     case _:
       Cfg.bad{}
 
@@ -157,6 +166,27 @@ def Steps(k: Nat, c: Cfg, +most: U32) -> Cfg:
       c
     case 1n+p:
       Steps(p, Step(c, most), most)
+
+def Steps.of2(k12: Nat, k3: Nat, c: Cfg, most: U32) -> Cfg:
+  Steps(Nat.add(k12, k3), c, most)
+
+
+def Step.Steps(k1: Nat, c: Cfg, +most: U32) -> Cfg:
+  Step(Steps(k1, c, most), most)
+
+
+def Steps.Steps(k2: Nat, k1: Nat, c: Cfg, +most: U32) -> Cfg:
+  Steps(k2, Steps(k1, c, most), most)
+
+def Steps.of3(k2: Nat, k1: Nat, c: Cfg, most: U32) -> Cfg:
+  Steps.Steps(k2, k1, c, most)
+
+def Steps.Steps2(k4: Nat, k3: Nat, k2: Nat, c1: Cfg, +most: U32) -> Cfg:
+  Steps(k4, Steps.Steps(k3, k2, c1, most), most)
+
+def Steps.Steps22(k1: Nat, k4: Nat, k3: Nat, k2: Nat, c1: Cfg, +most: U32) -> Cfg:
+  Steps(k1, Steps.Steps2(k4, k3, k2, c1, most), most)
+
 
 # the start of a run of the code, for the input i and the responses rs
 def Start(code: List<&2, U32>, turns: List<&2, Nat>, grows: List<&2, Maybe<&2, Nat>>, ins: Bytes()) -> Cfg:

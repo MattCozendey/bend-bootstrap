@@ -325,15 +325,6 @@ def Step.eval(v: Val, fs: List<&2, Frame>) -> Step:
     case v0:
       Step.ret(v0, fs)
 
-def Bool.is_eq(a: Bool, b: Bool) -> Bool:
-  match a b:
-    case True{} True{}:
-      a
-    case False{} False{}:
-      True{}
-    case _ _:
-      False{}
-
 def Step.if(ok: Bool, s: State) -> Step:
   match ok:
     case True{}:
@@ -370,9 +361,9 @@ def Step.app.pap(ok: Bool, +ds: List<&2, Def>, k: List<&2, Word(8n)>, vs: Val, d
 def Step.app(+ds: List<&2, Def>, +d: Bool, f: Val, x: Val, fs: List<&2, Frame>) -> Step:
   match f:
     case Val.fun{d2, g, vs}:
-      Step.if(Bool.is_eq(d, d2), State{g, Val.snoc(vs, x), fs})
+      Step.if(Sd.Bool.is_eq(d, d2), State{g, Val.snoc(vs, x), fs})
     case Val.pap{k, d2, vs}:
-      Step.app.pap(Bool.is_eq(d, d2), ds, k, vs, d, x, fs)
+      Step.app.pap(Sd.Bool.is_eq(d, d2), ds, k, vs, d, x, fs)
     case _:
       Step.stuck{}
 
@@ -423,7 +414,7 @@ def Step.open(v: Val, c: Code, e: Val, fs: List<&2, Frame>) -> Step:
 def Step.split(d: Bool, v: Val, c: Code, e: Val, fs: List<&2, Frame>) -> Step:
   match v:
     case Val.tup{q, a, b}:
-      Step.if(Bool.is_eq(d, Quan.is_dead(q)), State{c, Val.snoc(Val.snoc(e, a), b), fs})
+      Step.if(Sd.Bool.is_eq(d, Quan.is_dead(q)), State{c, Val.snoc(Val.snoc(e, a), b), fs})
     case _:
       Step.stuck{}
 

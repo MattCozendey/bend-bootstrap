@@ -14,7 +14,7 @@ import ./eval_num.bend as Nu
 # Base gives, step by step as it does.
 
 def Gn() -> Mg.Name:
-  K.Nm([78, 97, 116, 46, 100, 105, 118, 109, 111, 100, 46, 103, 111])
+  K.nm.of3()
 
 def Tn() -> Mg.Name:
   K.Nm([84, 117, 112, 108, 101])
@@ -87,19 +87,21 @@ def open(-ds: R.Ds, h: Has(ds), +a: Bk.Term, +b: Bk.Term, +c: Bk.Term, +d: Bk.Te
   in3(ds, Bk.Term.App{Q1(), Bk.Term.Ref{Gn()}, a}, Bk.Term.App{Q1(), Body(), a}, b, c, d, Nu.call(ds, Gn(), K.Kt.divgo(), h, {==}, Q1(), a))
 
 def go_zero(-ds: R.Ds, h: Has(ds), +b: Bk.Term, +c: Bk.Term, +d: Bk.Term) -> R.Run(ds, Go(Nu.Zero(), b, c, d), Res(c, d)):
+  +t5 = Ev.Term.shift(c, 1n, 0n)
+  -t4 = Res(Ev.Term.subst(t5, Con{d, Nil{}}, 0n), d)
   +t1 = A4(Body(), Nu.Zero(), b, c, d)
   +t2 = {Bk.Term.App{Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), Zt(), b}, c}, d} : Bk.Term}
   +L1 = {Lam2(Res(V(1n), V(0n))) : Bk.Term}
   +t3 = {Bk.Term.App{Q1(), Bk.Term.App{Q1(), Ev.Term.inst(L1, b), c}, d} : Bk.Term}
-  +L2 = {Bk.Term.Lam{Q1(), Res(Ev.Term.shift(c, 1n, 0n), V(0n))} : Bk.Term}
+  +L2 = {Bk.Term.Lam{Q1(), Res(t5, V(0n))} : Bk.Term}
   %R.back(c, d) : R.Run(ds, Go(Nu.Zero(), b, c, d), Res(_, d))
-  R.trans(ds, Go(Nu.Zero(), b, c, d), t1, Res(Ev.Term.subst(Ev.Term.shift(c, 1n, 0n), Con{d, Nil{}}, 0n), d), open(ds, h, Nu.Zero(), b, c, d),
-    R.trans(ds, t1, t2, Res(Ev.Term.subst(Ev.Term.shift(c, 1n, 0n), Con{d, Nil{}}, 0n), d), in3(ds, Bk.Term.App{Q1(), Body(), Nu.Zero()}, Zt(), b, c, d, Nu.case_zero(ds, Q1(), Zt(), Nu.Arm(Bk.Quan.Q2{}, Fm()))),
-      R.trans(ds, t2, t3, Res(Ev.Term.subst(Ev.Term.shift(c, 1n, 0n), Con{d, Nil{}}, 0n), d),
+  R.trans(ds, Go(Nu.Zero(), b, c, d), t1, t4, open(ds, h, Nu.Zero(), b, c, d),
+    R.trans(ds, t1, t2, t4, in3(ds, Bk.Term.App{Q1(), Body(), Nu.Zero()}, Zt(), b, c, d, Nu.case_zero(ds, Q1(), Zt(), Nu.Arm(Bk.Quan.Q2{}, Fm()))),
+      R.trans(ds, t2, t3, t4,
         R.app_f(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), Zt(), b}, c}, Bk.Term.App{Q1(), Ev.Term.inst(L1, b), c}, d, R.app_f(ds, Q1(), Bk.Term.App{Q1(), Zt(), b}, Ev.Term.inst(L1, b), c, R.beta(ds, Q1(), Q1(), L1, b))),
-        R.trans(ds, t3, Bk.Term.App{Q1(), L2, d}, Res(Ev.Term.subst(Ev.Term.shift(c, 1n, 0n), Con{d, Nil{}}, 0n), d),
+        R.trans(ds, t3, Bk.Term.App{Q1(), L2, d}, t4,
           R.app_f(ds, Q1(), Bk.Term.App{Q1(), L1, c}, L2, d, R.beta(ds, Q1(), Q1(), Bk.Term.Lam{Q1(), Res(V(1n), V(0n))}, c)),
-          R.beta(ds, Q1(), Q1(), Res(Ev.Term.shift(c, 1n, 0n), V(0n)), d)))))
+          R.beta(ds, Q1(), Q1(), Res(t5, V(0n)), d)))))
 
 def App3(f: Bk.Term, b: Bk.Term, c: Bk.Term, d: Bk.Term) -> Bk.Term:
   Bk.Term.App{Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), f, b}, c}, d}
@@ -116,19 +118,23 @@ def two_beta(-ds: R.Ds, +g: Bk.Term, +c: Bk.Term, +d: Bk.Term) -> R.Run(ds, Bk.T
     R.beta(ds, Q1(), Q1(), Ev.Term.subst(g, Con{c, Nil{}}, 1n), d))
 
 def go_suc_suc(-ds: R.Ds, +h: Has(ds), +x: Bk.Term, +y: Bk.Term, +c: Bk.Term, +d: Bk.Term) -> R.Run(ds, Go(Nu.Suc(x), Nu.Suc(y), c, d), Go(x, y, c, Nu.Suc(d))):
+  +t6 = Ev.Term.inst(Fm(), x)
+  +t5 = Ev.Term.subst(Ev.Term.shift(x, 3n, 0n), Con{y, Nil{}}, 2n)
+  -t4 = Go(Nu.Suc(x), Nu.Suc(y), c, d)
+  -t1 = Ev.Term.subst(Ev.Term.subst(t5, Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n)
   +z = Ev.Term.subst(Zm(), Con{x, Nil{}}, 0n)
   +f = Ev.Term.subst(Gm(), Con{x, Nil{}}, 1n)
-  +g = Go(Ev.Term.subst(Ev.Term.shift(x, 3n, 0n), Con{y, Nil{}}, 2n), Ev.Term.shift(y, 2n, 0n), V(1n), Nu.Suc(V(0n)))
-  +t2 = App3(Ev.Term.inst(Fm(), x), Nu.Suc(y), c, d)
+  +g = Go(t5, Ev.Term.shift(y, 2n, 0n), V(1n), Nu.Suc(V(0n)))
+  +t2 = App3(t6, Nu.Suc(y), c, d)
   +t3 = {Bk.Term.App{Q1(), Bk.Term.App{Q1(), Ev.Term.inst(f, y), c}, d} : Bk.Term}
   +u = Ev.Term.inst(Ev.Term.subst(g, Con{c, Nil{}}, 1n), d)
-  %{(%Sb.unshift(x, y, 2n, 0n) : {Ev.Term.subst(Ev.Term.subst(_, Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n) == x : Bk.Term}; un2(x, c, d)) : {Ev.Term.subst(Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(x, 3n, 0n), Con{y, Nil{}}, 2n), Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n) == x : Bk.Term}} : R.Run(ds, Go(Nu.Suc(x), Nu.Suc(y), c, d), Go(_, y, c, Nu.Suc(d)))
-  %un2(y, c, d) : R.Run(ds, Go(Nu.Suc(x), Nu.Suc(y), c, d), Go(Ev.Term.subst(Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(x, 3n, 0n), Con{y, Nil{}}, 2n), Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n), _, c, Nu.Suc(d)))
-  %R.back(c, d) : R.Run(ds, Go(Nu.Suc(x), Nu.Suc(y), c, d), Go(Ev.Term.subst(Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(x, 3n, 0n), Con{y, Nil{}}, 2n), Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n), Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(y, 2n, 0n), Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n), _, Nu.Suc(d)))
-  R.trans(ds, Go(Nu.Suc(x), Nu.Suc(y), c, d), t2, u, open_suc(ds, h, x, Nu.Suc(y), c, d),
+  %{(%Sb.unshift(x, y, 2n, 0n) : {Ev.Term.subst(Ev.Term.subst(_, Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n) == x : Bk.Term}; un2(x, c, d)) : {t1 == x : Bk.Term}} : R.Run(ds, t4, Go(_, y, c, Nu.Suc(d)))
+  %un2(y, c, d) : R.Run(ds, t4, Go(t1, _, c, Nu.Suc(d)))
+  %R.back(c, d) : R.Run(ds, t4, Go(t1, Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(y, 2n, 0n), Con{c, Nil{}}, 1n), Con{d, Nil{}}, 0n), _, Nu.Suc(d)))
+  R.trans(ds, t4, t2, u, open_suc(ds, h, x, Nu.Suc(y), c, d),
     R.trans(ds, t2, t3, u,
-      R.app_f(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), Ev.Term.inst(Fm(), x), Nu.Suc(y)}, c}, Bk.Term.App{Q1(), Ev.Term.inst(f, y), c}, d,
-        R.app_f(ds, Q1(), Bk.Term.App{Q1(), Ev.Term.inst(Fm(), x), Nu.Suc(y)}, Ev.Term.inst(f, y), c, Nu.case_suc(ds, Q1(), z, Q1(), f, y))),
+      R.app_f(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), t6, Nu.Suc(y)}, c}, Bk.Term.App{Q1(), Ev.Term.inst(f, y), c}, d,
+        R.app_f(ds, Q1(), Bk.Term.App{Q1(), t6, Nu.Suc(y)}, Ev.Term.inst(f, y), c, Nu.case_suc(ds, Q1(), z, Q1(), f, y))),
       two_beta(ds, g, c, d)))
 
 # The whole run
@@ -143,7 +149,9 @@ def go_run(-ds: R.Ds, +h: Has(ds), n: Nat, +m: Nat, +d: Nat, +r: Nat) -> R.Run(d
     case 0n _:
       go_zero(ds, h, Num(m), Num(d), Num(r))
     case 1n++p 0n:
-      R.trans(ds, Go(Num(1n+p), Nu.Zero(), Num(d), Num(r)), Go(Num(p), Num(r), Num(1n+d), Nu.Zero()), Out(1n+p, 0n, d, r), (+z = Ev.Term.subst(Zm(), Con{Num(p), Nil{}}, 0n); +g = Go(Ev.Term.shift(Num(p), 2n, 0n), V(0n), Nu.Suc(V(1n)), Nu.Zero()); +t2 = App3(Ev.Term.inst(Fm(), Num(p)), Nu.Zero(), Num(d), Num(r)); +t3 = {Bk.Term.App{Q1(), Bk.Term.App{Q1(), z, Num(d)}, Num(r)} : Bk.Term}; +u = Ev.Term.inst(Ev.Term.subst(g, Con{Num(d), Nil{}}, 1n), Num(r)); %un2(Num(p), Num(d), Num(r)) : R.Run(ds, Go(Nu.Suc(Num(p)), Nu.Zero(), Num(d), Num(r)), Go(_, Num(r), Nu.Suc(Num(d)), Nu.Zero())); %R.back(Num(d), Num(r)) : R.Run(ds, Go(Nu.Suc(Num(p)), Nu.Zero(), Num(d), Num(r)), Go(Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(Num(p), 2n, 0n), Con{Num(d), Nil{}}, 1n), Con{Num(r), Nil{}}, 0n), Num(r), Nu.Suc(_), Nu.Zero())); R.trans(ds, Go(Nu.Suc(Num(p)), Nu.Zero(), Num(d), Num(r)), t2, u, open_suc(ds, h, Num(p), Nu.Zero(), Num(d), Num(r)), R.trans(ds, t2, t3, u, R.app_f(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), Ev.Term.inst(Fm(), Num(p)), Nu.Zero()}, Num(d)}, Bk.Term.App{Q1(), z, Num(d)}, Num(r), R.app_f(ds, Q1(), Bk.Term.App{Q1(), Ev.Term.inst(Fm(), Num(p)), Nu.Zero()}, z, Num(d), Nu.case_zero(ds, Q1(), z, Nu.Arm(Q1(), Ev.Term.subst(Gm(), Con{Num(p), Nil{}}, 1n))))), two_beta(ds, g, Num(d), Num(r))))), go_run(ds, h, p, r, 1n+d, 0n))
+      +t4 = Ev.Term.inst(Fm(), Num(p))
+      -t1 = Go(Nu.Suc(Num(p)), Nu.Zero(), Num(d), Num(r))
+      R.trans(ds, Go(Num(1n+p), Nu.Zero(), Num(d), Num(r)), Go(Num(p), Num(r), Num(1n+d), Nu.Zero()), Out(1n+p, 0n, d, r), (+z = Ev.Term.subst(Zm(), Con{Num(p), Nil{}}, 0n); +g = Go(Ev.Term.shift(Num(p), 2n, 0n), V(0n), Nu.Suc(V(1n)), Nu.Zero()); +t2 = App3(t4, Nu.Zero(), Num(d), Num(r)); +t3 = {Bk.Term.App{Q1(), Bk.Term.App{Q1(), z, Num(d)}, Num(r)} : Bk.Term}; +u = Ev.Term.inst(Ev.Term.subst(g, Con{Num(d), Nil{}}, 1n), Num(r)); %un2(Num(p), Num(d), Num(r)) : R.Run(ds, t1, Go(_, Num(r), Nu.Suc(Num(d)), Nu.Zero())); %R.back(Num(d), Num(r)) : R.Run(ds, t1, Go(Ev.Term.subst(Ev.Term.subst(Ev.Term.shift(Num(p), 2n, 0n), Con{Num(d), Nil{}}, 1n), Con{Num(r), Nil{}}, 0n), Num(r), Nu.Suc(_), Nu.Zero())); R.trans(ds, t1, t2, u, open_suc(ds, h, Num(p), Nu.Zero(), Num(d), Num(r)), R.trans(ds, t2, t3, u, R.app_f(ds, Q1(), Bk.Term.App{Q1(), Bk.Term.App{Q1(), t4, Nu.Zero()}, Num(d)}, Bk.Term.App{Q1(), z, Num(d)}, Num(r), R.app_f(ds, Q1(), Bk.Term.App{Q1(), t4, Nu.Zero()}, z, Num(d), Nu.case_zero(ds, Q1(), z, Nu.Arm(Q1(), Ev.Term.subst(Gm(), Con{Num(p), Nil{}}, 1n))))), two_beta(ds, g, Num(d), Num(r))))), go_run(ds, h, p, r, 1n+d, 0n))
     case 1n++p 1n++j:
       R.trans(ds, Go(Num(1n+p), Num(1n+j), Num(d), Num(r)), Go(Num(p), Num(j), Num(d), Num(1n+r)), Out(1n+p, 1n+j, d, r), go_suc_suc(ds, h, Num(p), Num(j), Num(d), Num(r)), go_run(ds, h, p, j, d, 1n+r))
 

@@ -4,6 +4,7 @@ import ../../Shared/proofs/kit.bend as K
 import ../../Solver/spec.bend as D
 import ../impl.bend as Th
 import ./part_book.bend as Pb
+import ../../Shared/shared.bend as Sd
 
 # A part in which each def is good
 # ================================
@@ -61,7 +62,8 @@ def drop_next(ds: List<&2, Bk.Def>, i: Nat, -d: Bk.Def, -r: List<&2, Bk.Def>, e:
     case Nil{} 1n+_:
       no_con({ds == r : List<&2, Bk.Def>}, d, r, e)
     case Con{+d1, +rest} 0n:
-      Equal.trans(List<&2, Bk.Def>, drop(rest, 0n), rest, r, drop_zero(rest), Equal.cong(List<&2, Bk.Def>, List<&2, Bk.Def>, x => tail(x), ds, Con{d, r}, e))
+      %e : {drop(rest, 0n) == tail(_) : List<&2, Bk.Def>}
+      drop_zero(rest)
     case Con{_, rest} 1n+j:
       drop_next(rest, j, d, r, e)
 
@@ -72,31 +74,31 @@ def kept_drop(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Pb.Name()>, +n: Pb.Nam
     case Nil{} 1n+_:
       no_con({False{} == Th.Names.has(ks, n) : Bool}, Bk.Def{n, T, v, o}, r, e)
     case Con{Bk.Def{+n1, +T1, +v1, +o1}, +rest} 0n:
-      Equal.cong(List<&2, Bk.Def>, Bool, x => Th.Names.has(ks, head_name(x, n)), ds, Con{Bk.Def{n, T, v, o}, r}, e)
+      %e : {Th.Names.has(ks, head_name(ds, n)) == Th.Names.has(ks, head_name(_, n)) : Bool}
+      {==}
     case Con{Bk.Def{_, _, _, _}, rest} 1n+j:
       kept_drop(rest, j, ks, n, T, v, o, r, e)
 
-def rank_if(b: Bool, -m: Nat, -n: Nat, c: Bool, e: {m == Pb.rank.if(c, n) : Nat}) -> {Pb.rank.if(b, m) == Pb.rank.if(c, Pb.rank.if(b, n)) : Nat}:
+def rank_if(b: Bool, -m: Nat, -n: Nat, c: Bool, e: {m == Sd.Nat.inc_if(c, n) : Nat}) -> {Sd.Nat.inc_if(b, m) == Sd.Nat.inc_if(c, Sd.Nat.inc_if(b, n)) : Nat}:
   match b c:
     case True{} True{}:
-      Equal.cong(Nat, Nat, x => 1n+x, m, 1n+n, e)
+      %e : {1n+m == 1n+_ : Nat}
+      {==}
     case True{} False{}:
-      Equal.cong(Nat, Nat, x => 1n+x, m, n, e)
-    case False{} True{}:
+      %e : {1n+m == 1n+_ : Nat}
+      {==}
+    case False{} _:
       e
-    case False{} False{}:
-      e
-
 def rank_drop(ds: List<&2, Bk.Def>, i: Nat, +ks: List<&2, Pb.Name()>, +n: Pb.Name(), -T: Bk.Term, -v: Bk.Term, -o: Bool, -r: List<&2, Bk.Def>, e: {drop(ds, i) == Con{Bk.Def{n, T, v, o}, r} : List<&2, Bk.Def>})
-  -> {Pb.rank(ds, 1n+i, ks) == Pb.rank.if(Th.Names.has(ks, n), Pb.rank(ds, i, ks)) : Nat}:
+  -> {Pb.rank(ds, 1n+i, ks) == Sd.Nat.inc_if(Th.Names.has(ks, n), Pb.rank(ds, i, ks)) : Nat}:
   match ds i:
     case Nil{} 0n:
-      no_con({0n == Pb.rank.if(Th.Names.has(ks, n), 0n) : Nat}, Bk.Def{n, T, v, o}, r, e)
+      no_con({0n == Sd.Nat.inc_if(Th.Names.has(ks, n), 0n) : Nat}, Bk.Def{n, T, v, o}, r, e)
     case Nil{} 1n+_:
-      no_con({0n == Pb.rank.if(Th.Names.has(ks, n), 0n) : Nat}, Bk.Def{n, T, v, o}, r, e)
+      no_con({0n == Sd.Nat.inc_if(Th.Names.has(ks, n), 0n) : Nat}, Bk.Def{n, T, v, o}, r, e)
     case Con{Bk.Def{+n1, +T1, +v1, +o1}, +rest} 0n:
-      %Equal.sym(Nat, Pb.rank(rest, 0n, ks), 0n, rank_zero(rest, ks)) : {Pb.rank.if(Th.Names.has(ks, n1), _) == Pb.rank.if(Th.Names.has(ks, n), 0n) : Nat}
-      Equal.cong(List<&2, Bk.Def>, Nat, x => Pb.rank.if(Th.Names.has(ks, head_name(x, n)), 0n), ds, Con{Bk.Def{n, T, v, o}, r}, e)
+      %Equal.sym(Nat, Pb.rank(rest, 0n, ks), 0n, rank_zero(rest, ks)) : {Sd.Nat.inc_if(Th.Names.has(ks, n1), _) == Sd.Nat.inc_if(Th.Names.has(ks, n), 0n) : Nat}
+      Equal.cong(List<&2, Bk.Def>, Nat, x => Sd.Nat.inc_if(Th.Names.has(ks, head_name(x, n)), 0n), ds, Con{Bk.Def{n, T, v, o}, r}, e)
     case Con{Bk.Def{+n1, _, _, _}, +rest} 1n++j:
       rank_if(Th.Names.has(ks, n1), Pb.rank(rest, 1n+j, ks), Pb.rank(rest, j, ks), Th.Names.has(ks, n), rank_drop(rest, j, ks, n, T, v, o, r, e))
 

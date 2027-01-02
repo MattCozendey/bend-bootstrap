@@ -1,6 +1,7 @@
 import Base
 import ../tree.bend as Tr
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/kit.bend as K
 
 # Facts about the map from numbers
 # ================================
@@ -61,39 +62,32 @@ def Is(b: Bool) -> Type:
     case False{}:
       Empty
 
-def clash(-G: Type, h: {True{} == False{} : Bool}) -> G:
-  Empty.absurd(G, (%h : Is(_); Unit{}))
-
-def cmp.rest(b: Bool, +c: Cmp, h: {Cmp.is_eq(Word.cmp.fin(b, b, c)) == False{} : Bool}) -> {Cmp.is_eq(c) == False{} : Bool}:
-  %By.bool(b, b2 => {Cmp.is_eq(Word.cmp.fin(b2, b2, c)) == Cmp.is_eq(c) : Bool}, By.cmp(c, c2 => {Cmp.is_eq(Word.cmp.fin(True{}, True{}, c2)) == Cmp.is_eq(c2) : Bool}, {==}, {==}, {==}), By.cmp(c, c2 => {Cmp.is_eq(Word.cmp.fin(False{}, False{}, c2)) == Cmp.is_eq(c2) : Bool}, {==}, {==}, {==})) : {_ == False{} : Bool}
-  h
-
 # what is at j after x went to another place k
-def other.go(-V: Data, d: Nat, j: Word(d), k: Word(d), +x: V, t: Tr.Tree<V>, h: {Cmp.is_eq(Word.cmp(d, j, k)) == False{} : Bool}) ->
+def other.go(-V: Data, d: Nat, j: Word(d), k: Word(d), +x: V, t: Tr.Tree<V>, h: K.No(Cmp.is_eq(Word.cmp(d, j, k)))) ->
   {Tr.Tree.get.go(V, d, j, Tr.Tree.set.go(V, d, k, x, t)) == Tr.Tree.get.go(V, d, j, t) : Maybe<&2, V>}:
   match d j k t:
     case 0n WNil{} WNil{} t:
-      clash({Some{x} == Tr.Tree.get.go(V, 0n, j, t) : Maybe<&2, V>}, h)
+      K.ft({Some{x} == Tr.Tree.get.go(V, 0n, j, t) : Maybe<&2, V>}, h)
     case 1n++p WCon{True{}, +r} WCon{True{}, +s} Tr.Tree.node{_, hi}:
-      other.go(V, p, r, s, x, hi, cmp.rest(True{}, Word.cmp(p, r, s), h))
+      other.go(V, p, r, s, x, hi, K.other.next(True{}, Word.cmp(p, r, s), h))
     case 1n++p WCon{False{}, +r} WCon{False{}, +s} Tr.Tree.node{lo, _}:
-      other.go(V, p, r, s, x, lo, cmp.rest(False{}, Word.cmp(p, r, s), h))
+      other.go(V, p, r, s, x, lo, K.other.next(False{}, Word.cmp(p, r, s), h))
     case 1n++p WCon{True{}, _} WCon{False{}, _} Tr.Tree.node{_, _}:
       {==}
     case 1n++p WCon{False{}, _} WCon{True{}, _} Tr.Tree.node{_, _}:
       {==}
     case 1n++p WCon{True{}, +r} WCon{True{}, +s} Tr.Tree.none{}:
-      Equal.trans(Maybe<&2, V>, Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, t)), Tr.Tree.get.go(V, p, r, t), None{},
-        other.go(V, p, r, s, x, t, cmp.rest(True{}, Word.cmp(p, r, s), h)), none.go(V, p, r))
+      %none.go(V, p, r) : {Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, t)) == _ : Maybe<&2, V>}
+      other.go(V, p, r, s, x, t, K.other.next(True{}, Word.cmp(p, r, s), h))
     case 1n++p WCon{False{}, +r} WCon{False{}, +s} Tr.Tree.none{}:
-      Equal.trans(Maybe<&2, V>, Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, t)), Tr.Tree.get.go(V, p, r, t), None{},
-        other.go(V, p, r, s, x, t, cmp.rest(False{}, Word.cmp(p, r, s), h)), none.go(V, p, r))
+      %none.go(V, p, r) : {Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, t)) == _ : Maybe<&2, V>}
+      other.go(V, p, r, s, x, t, K.other.next(False{}, Word.cmp(p, r, s), h))
     case 1n++p WCon{True{}, +r} WCon{True{}, +s} Tr.Tree.leaf{_}:
-      Equal.trans(Maybe<&2, V>, Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, Tr.Tree.none{})), Tr.Tree.get.go(V, p, r, Tr.Tree.none{}), None{},
-        other.go(V, p, r, s, x, Tr.Tree.none{}, cmp.rest(True{}, Word.cmp(p, r, s), h)), none.go(V, p, r))
+      %none.go(V, p, r) : {Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, Tr.Tree.none{})) == _ : Maybe<&2, V>}
+      other.go(V, p, r, s, x, Tr.Tree.none{}, K.other.next(True{}, Word.cmp(p, r, s), h))
     case 1n++p WCon{False{}, +r} WCon{False{}, +s} Tr.Tree.leaf{_}:
-      Equal.trans(Maybe<&2, V>, Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, Tr.Tree.none{})), Tr.Tree.get.go(V, p, r, Tr.Tree.none{}), None{},
-        other.go(V, p, r, s, x, Tr.Tree.none{}, cmp.rest(False{}, Word.cmp(p, r, s), h)), none.go(V, p, r))
+      %none.go(V, p, r) : {Tr.Tree.get.go(V, p, r, Tr.Tree.set.go(V, p, s, x, Tr.Tree.none{})) == _ : Maybe<&2, V>}
+      other.go(V, p, r, s, x, Tr.Tree.none{}, K.other.next(False{}, Word.cmp(p, r, s), h))
     case 1n++p WCon{True{}, +r} WCon{False{}, _} Tr.Tree.none{}:
       none.go(V, p, r)
     case 1n++p WCon{False{}, +r} WCon{True{}, _} Tr.Tree.none{}:
@@ -103,14 +97,11 @@ def other.go(-V: Data, d: Nat, j: Word(d), k: Word(d), +x: V, t: Tr.Tree<V>, h: 
     case 1n++p WCon{False{}, +r} WCon{True{}, _} Tr.Tree.leaf{_}:
       none.go(V, p, r)
 
-def other(-V: Data, j: U32, k: U32, +x: V, t: Tr.Tree<V>, h: {U32.is_eq(j, k) == False{} : Bool}) ->
+def other(-V: Data, j: U32, k: U32, +x: V, t: Tr.Tree<V>, h: K.No(U32.is_eq(j, k))) ->
   {Tr.Tree.get(V, Tr.Tree.set(V, t, k, x), j) == Tr.Tree.get(V, t, j) : Maybe<&2, V>}:
   match j k:
     case U32{a} U32{b}:
       other.go(V, 32n, a, b, x, t, h)
-
-def some.inj(-V: Data, +x: V, +y: V, h: {Some{x} == Some{y} : Maybe<&2, V>}) -> {x == y : V}:
-  Equal.cong(Maybe<&2, V>, V, m => By.maybe(V, m, m2 => V, x, y2 => y2), Some{x}, Some{y}, h)
 
 def Is.some(-V: Data, m: Maybe<&2, V>) -> Type:
   match m:
@@ -126,7 +117,7 @@ def none.some(-G: Type, -V: Data, -x: V, h: {None{} == Some{x} : Maybe<&2, V>}) 
 def same.go(-V: Data, d: Nat, k: Word(d), +x: V, t: Tr.Tree<V>, h: {Tr.Tree.get.go(V, d, k, t) == Some{x} : Maybe<&2, V>}) -> {Tr.Tree.set.go(V, d, k, x, t) == t : Tr.Tree<V>}:
   match d k t:
     case 0n WNil{} Tr.Tree.leaf{+y}:
-      Equal.cong(V, Tr.Tree<V>, z => Tr.Tree.leaf{z}, x, y, Equal.sym(V, y, x, some.inj(V, y, x, h)))
+      Equal.cong(V, Tr.Tree<V>, z => Tr.Tree.leaf{z}, x, y, Equal.sym(V, y, x, K.some.inj(V, y, x, h)))
     case 0n WNil{} Tr.Tree.none{}:
       none.some({Tr.Tree.leaf{x} == t : Tr.Tree<V>}, V, x, h)
     case 0n WNil{} Tr.Tree.node{+a, +b}:

@@ -45,7 +45,8 @@ def funs.app(ds: List<&2, Nt.Fun>, +es: List<&2, Nt.Fun>, +r: Ss()) -> {Funs(Lis
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      Equal.cong(Ss(), Ss(), x => Con{Sl.Slot.fun{d}, x}, Funs(List.append(&2, Nt.Fun, rest, es), r), Funs(rest, Funs(es, r)), funs.app(rest, es, r))
+      %funs.app(rest, es, r) : {Con{Sl.Slot.fun{d}, Funs(List.append(&2, Nt.Fun, rest, es), r)} == Con{Sl.Slot.fun{d}, _} : Ss()}
+      {==}
 
 def adds.funs(ds: List<&2, Nt.Fun>, +r: Ss(), +o: Ob.Obj) -> {Oj.adds(Codes(Funs(ds, r)), o) == Oj.adds(Codes(r), Ob.Obj.funs(ds, o)) : Ob.Obj}:
   match ds:
@@ -54,19 +55,17 @@ def adds.funs(ds: List<&2, Nt.Fun>, +r: Ss(), +o: Ob.Obj) -> {Oj.adds(Codes(Funs
     case Con{+d, +rest}:
       adds.funs(rest, r, Ob.Obj.add(Em.Fun.put(d), o))
 
-def obj.of(+ds: List<&2, Nt.Fun>) -> {Ob.Obj.of(ds) == Obj(Funs(ds, Nil{})) : Ob.Obj}:
-  Equal.sym(Ob.Obj, Obj(Funs(ds, Nil{})), Ob.Obj.of(ds), adds.funs(ds, Nil{}, Ob.Obj.empty()))
-
 def Exports() -> Ss():
   [Sl.Slot.alloc{}, Sl.Slot.run{}, Sl.Slot.save{}, Sl.Slot.load{}]
 
 # the runtime rs with the functions ss that start the program
 def obj.rt(+rs: List<&2, Nt.Fun>, +ss: List<&2, Nt.Fun>) -> {Lk.Runtime.with(Ob.Obj.of(rs), ss) == Obj(Funs(List.append(&2, Nt.Fun, rs, ss), Exports())) : Ob.Obj}:
+  -t1 = Funs(rs, Funs(ss, Exports()))
   +o = Ob.Obj.empty()
   +p = Ob.Obj.funs(rs, o)
-  %Equal.sym(Ss(), Funs(List.append(&2, Nt.Fun, rs, ss), Exports()), Funs(rs, Funs(ss, Exports())), funs.app(rs, ss, Exports())) : {Lk.Runtime.with(Ob.Obj.of(rs), ss) == Obj(_) : Ob.Obj}
-  Equal.sym(Ob.Obj, Oj.adds(Codes(Funs(rs, Funs(ss, Exports()))), o), Oj.adds(Codes(Exports()), Ob.Obj.funs(ss, p)),
-    Equal.trans(Ob.Obj, Oj.adds(Codes(Funs(rs, Funs(ss, Exports()))), o), Oj.adds(Codes(Funs(ss, Exports())), p), Oj.adds(Codes(Exports()), Ob.Obj.funs(ss, p)), adds.funs(rs, Funs(ss, Exports()), o), adds.funs(ss, Exports(), p)))
+  %Equal.sym(Ss(), Funs(List.append(&2, Nt.Fun, rs, ss), Exports()), t1, funs.app(rs, ss, Exports())) : {Lk.Runtime.with(Ob.Obj.of(rs), ss) == Obj(_) : Ob.Obj}
+  Equal.sym(Ob.Obj, Oj.adds(Codes(t1), o), Oj.adds(Codes(Exports()), Ob.Obj.funs(ss, p)),
+    (%adds.funs(ss, Exports(), p) : {Oj.adds(Codes(t1), o) == _ : Ob.Obj}; adds.funs(rs, Funs(ss, Exports()), o)))
 
 # The functions of an object
 # --------------------------
@@ -97,9 +96,10 @@ def raw(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Oj.Obj.bs(Obj(ts)), K.rev(Em.Body, Cod
 # in their order
 def whole(+ts: Ss(), +n: Nu.Nums) -> Oj.All(Lk.Obj.bodies(Obj(ts)), Codes(ts), n, Oj.Obj.tabs(Obj(ts))):
   +fs = Codes(ts)
+  -t1 = K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{})
   +t = Oj.Obj.tabs(Obj(ts))
   +bs = Oj.Obj.bs(Obj(ts))
-  +e = {Equal.trans(List<&2, Em.Body>, K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}), K.app(Em.Body, fs, Nil{}), fs, K.rev.rev(Em.Body, fs, Nil{}, Nil{}), K.app.nil(Em.Body, fs)) : {K.rev(Em.Body, K.rev(Em.Body, fs, Nil{}), Nil{}) == fs : List<&2, Em.Body>}}
+  +e = {Equal.trans(List<&2, Em.Body>, t1, K.app(Em.Body, fs, Nil{}), fs, K.rev.rev(Em.Body, fs, Nil{}, Nil{}), K.app.nil(Em.Body, fs)) : {t1 == fs : List<&2, Em.Body>}}
   %Equal.sym(List<&2, Ob.Body>, Lk.Obj.bodies(Obj(ts)), Lk.Bodies.rev(bs, Nil{}), {\{Ob.Obj: _ => _ => _ => _ => {==}; \{}} : @o2: Ob.Obj -> {Lk.Obj.bodies(o2) == Lk.Bodies.rev(Oj.Obj.bs(o2), Nil{}) : List<&2, Ob.Body>}}(Obj(ts))) : Oj.All(_, fs, n, t)
   %e : Oj.All(Lk.Bodies.rev(bs, Nil{}), _, n, t)
   all.rev(bs, K.rev(Em.Body, fs, Nil{}), Nil{}, Nil{}, n, t, raw(ts, n), Unit{})

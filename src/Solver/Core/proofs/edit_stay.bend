@@ -13,6 +13,7 @@ import ../edit.bend as E
 import ./solver_check.bend as Ck
 import ./edit_refs.bend as R
 import ./edit_left.bend as Lf
+import ./terms.bend as Te
 
 # What does not go
 # ================
@@ -24,40 +25,43 @@ def Defs() -> Data:
   List<&2, Bk.Def>
 
 def Closed(+f: Defs(), +ks: R.Names()) -> Data:
-  {Sl.Defs.within(D.Defs.keep(f, ks), ks) == True{} : Bool}
+  K.Yes(Te.within.keep(f, ks))
 
 def safe_all(f: Defs(), +ps: R.Names(), +ks: R.Names(), h: Closed(f, ks)) -> Sp.Every(Bk.Def, D.Defs.keep(f, ps), d => Lf.Safe(ks, d)):
   match f:
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, +T, +v, +o}, +r}:
-      {\{True: \{True: eb2 => h3 => (+h2 = h3; +l = K.and.l(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(r, ks), ks), h2); Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), True{}, eb2) : Lf.Safe.if(_, T, v, ks); Sp.And{K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)}), safe_all(r, ps, ks, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(r, ks), ks), h2))}); \{False: eb2 => h3 => Sp.And{(%Equal.sym(Bool, Th.Names.has(ks, k), False{}, eb2) : Lf.Safe.if(_, T, v, ks); Unit{}), safe_all(r, ps, ks, h3)}; \{}}}; \{False: \{True: eb2 => h3 => safe_all(r, ps, ks, K.and.r(Bool.and(Sl.Term.within(T, ks), Sl.Term.within(v, ks)), Sl.Defs.within(D.Defs.keep(r, ks), ks), h3)); \{False: eb2 => h3 => safe_all(r, ps, ks, h3); \{}}}; \{}}} : @p2: Bool -> @b2: Bool -> @eb2: {Th.Names.has(ks, k) == b2 : Bool} -> @h3: {Sl.Defs.within(D.Defs.keep.if(b2, Bk.Def{k, T, v, o}, D.Defs.keep(r, ks)), ks) == True{} : Bool} -> Sp.Every(Bk.Def, D.Defs.keep.if(p2, Bk.Def{k, T, v, o}, D.Defs.keep(r, ps)), d3 => Lf.Safe(ks, d3))}(Th.Names.has(ps, k), Th.Names.has(ks, k), {==}, h)
+      +t2 = Te.and.within(T, ks, v)
+      +t1 = Th.Names.has(ks, k)
+      {\{True: \{True: eb2 => h3 => (+h2 = h3; +l = K.and.l(t2, Te.within.keep(r, ks), h2); Sp.And{(%Equal.sym(Bool, t1, True{}, eb2) : Lf.Safe.if(_, T, v, ks); Sp.And{K.and.l(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l), K.and.r(Sl.Term.within(T, ks), Sl.Term.within(v, ks), l)}), safe_all(r, ps, ks, K.and.r(t2, Te.within.keep(r, ks), h2))}); \{False: eb2 => h3 => Sp.And{(%Equal.sym(Bool, t1, False{}, eb2) : Lf.Safe.if(_, T, v, ks); Unit{}), safe_all(r, ps, ks, h3)}; \{}}}; \{False: \{True: eb2 => h3 => safe_all(r, ps, ks, K.and.r(t2, Te.within.keep(r, ks), h3)); \{False: eb2 => h3 => safe_all(r, ps, ks, h3); \{}}}; \{}}} : @p2: Bool -> @b2: Bool -> @eb2: {t1 == b2 : Bool} -> @h3: K.Yes(Sl.Defs.within(Te.if.Def(b2, k, T, v, o, r, ks), ks)) -> Sp.Every(Bk.Def, Te.if.Def(p2, k, T, v, o, r, ps), d3 => Lf.Safe(ks, d3))}(Th.Names.has(ps, k), t1, {==}, h)
 
-def stays(+f: Defs(), +ps: R.Names(), +g: Lf.Gone(), +ks: R.Names(), +j: R.Name(), hc: Closed(f, ks), a: R.Apart(ks, g), hj: {Th.Names.has(ks, j) == True{} : Bool}, hp: {Th.Names.has(ps, j) == True{} : Bool}) ->
-  {Th.Names.has(E.Names.out(ps, Lf.Out(D.Defs.keep(f, ps), g)), j) == True{} : Bool}:
-  +gone = Lf.Out(D.Defs.keep(f, ps), g)
-  R.out_has(ps, gone, j, hp, R.every_has(ks, j, k => {Y.Marks.has(k, gone) == False{} : Bool}, Lf.out_apart(D.Defs.keep(f, ps), g, ks, a, safe_all(f, ps, ks, hc)), hj))
+def stays(+f: Defs(), +ps: R.Names(), +g: Lf.Gone(), +ks: R.Names(), +j: R.Name(), hc: Closed(f, ks), a: R.Apart(ks, g), hj: K.Yes(Th.Names.has(ks, j)), hp: K.Yes(Th.Names.has(ps, j))) ->
+  K.Yes(Th.Names.has(E.Names.out(ps, Lf.Out(D.Defs.keep(f, ps), g)), j)):
+  +t1 = D.Defs.keep(f, ps)
+  +gone = Lf.Out(t1, g)
+  R.out_has(ps, gone, j, hp, R.every_has(ks, j, k => K.No(Y.Marks.has(k, gone)), {\{Lf.Kept: a2 => _ => a2; \{}} : @k2: Lf.Kept<ks, E.Left.from(t1, g)> -> R.Apart(ks, E.Left.gone(E.Left.from(t1, g)))}(Lf.more_kept(Lf.Len(t1), Lf.Len(t1), Lf.Start(t1, g), ks, Lf.go_kept(t1, Nil{}, g, ks, a, safe_all(f, ps, ks, hc), Unit{}))), hj))
 
 # The lists of parts
 # ------------------
 
-def in_part(js: R.Names(), +k: R.Name(), h: {Th.Names.has(js, k) == True{} : Bool}) -> {V.Part.has(V.Part.of(js), k) == True{} : Bool}:
+def in_part(js: R.Names(), +k: R.Name(), h: K.Yes(Th.Names.has(js, k))) -> K.Yes(V.Part.has(V.Part.of(js), k)):
   +js2 = js
-  %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(js2)), Th.Names.has(js2, k), Ck.marks(js2, k)) : {_ == True{} : Bool}
+  %Equal.sym(Bool, Y.Marks.has(k, V.Marks.of(js2)), Th.Names.has(js2, k), Ck.marks(js2, k)) : K.Yes(_)
   h
 
-def put_new(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: {Th.Names.has(js, k) == True{} : Bool}) -> {V.Parts.has(E.Parts.put(js, rest), k) == True{} : Bool}:
+def put_new(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: K.Yes(Th.Names.has(js, k))) -> K.Yes(V.Parts.has(E.Parts.put(js, rest), k)):
   match js:
     case Nil{}:
-      K.ff({V.Parts.has(rest, k) == True{} : Bool}, h)
+      K.ff(K.Yes(V.Parts.has(rest, k)), h)
     case Con{+j, +more}:
-      %Equal.sym(Bool, V.Part.has(V.Part.of(js), k), True{}, in_part(js, k, h)) : {Bool.or(_, V.Parts.has(rest, k)) == True{} : Bool}
+      %Equal.sym(Bool, V.Part.has(V.Part.of(js), k), True{}, in_part(js, k, h)) : K.Yes(Bool.or(_, V.Parts.has(rest, k)))
       {==}
 
-def put_old(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: {V.Parts.has(rest, k) == True{} : Bool}) -> {V.Parts.has(E.Parts.put(js, rest), k) == True{} : Bool}:
+def put_old(js: R.Names(), +rest: List<&2, V.Part>, +k: R.Name(), h: K.Yes(V.Parts.has(rest, k))) -> K.Yes(V.Parts.has(E.Parts.put(js, rest), k)):
   match js:
     case Nil{}:
       h
     case Con{+j, +more}:
-      %Equal.sym(Bool, V.Parts.has(rest, k), True{}, h) : {Bool.or(V.Part.has(V.Part.of(js), k), _) == True{} : Bool}
+      %Equal.sym(Bool, V.Parts.has(rest, k), True{}, h) : K.Yes(Bool.or(V.Part.has(V.Part.of(js), k), _))
       K.or.t(V.Part.has(V.Part.of(js), k))

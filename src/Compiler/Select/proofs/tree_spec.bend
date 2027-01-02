@@ -12,16 +12,17 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./rel.bend as Re
 import ./sim_spec.bend as Ss
+import ../../../Shared/proofs/kit.bend as K
 
 # r is none, and the heap goes on
 def Lost(+x: Ss.Fix, +a: Nat, +h: Ss.Here, +r: Nt.Res) -> Data:
-  Hp.Ex(Ss.Here, k => Gc.And({r == Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(k)} : Nt.Res}, Gc.And(Ss.Here.live(x, k), Ss.Here.after(a, h, k))))
+  Hp.Ex(Ss.Here, k => Gc.And({r == Ss.ret.none(k) : Nt.Res}, Gc.And(Ss.Here.live(x, k), Ss.Here.after(a, h, k))))
 
 # r gives the value v of a term, or none when there is none, after at most a new words
 def Finds(+x: Ss.Fix, +a: Nat, +h: Ss.Here, v: Maybe<&2, Fl.Val>, +r: Nt.Res) -> Data:
   match v:
     case Some{+v0}:
-      Gc.And(Gc.And(Ss.T(Fl.Val.is_term(v0)), Ss.T(Re.Val.is_good(v0, Re.Place.value{}))), Ss.Gives(x, a, h, Re.Tree.of(v0), r))
+      Gc.And(Gc.And(K.Yes(Fl.Val.is_term(v0)), K.Yes(Re.is_good.value(v0))), Ss.Gives(x, a, h, Re.Tree.of(v0), r))
     case None{}:
       Lost(x, a, h, r)
 
@@ -44,8 +45,8 @@ law size:
   for +h: Ss.Here
   for +live: Ss.Here.live(x, h)
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
   for +n: Nat
@@ -60,8 +61,8 @@ law look:
   for +live: Ss.Here.live(x, h)
   for +room: Ss.Here.room(h, Sl.Row.most())
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +a: U32
   for +b: U32
   for +w: Nt.Wd
@@ -78,13 +79,13 @@ law write:
   for +live: Ss.Here.live(x, h)
   for +room: Ss.Here.room(h, Fl.Put.room())
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +a: U32
   for +b: U32
   for +y: Fl.Val
-  for +termy: Ss.T(Fl.Val.is_term(y))
-  for +goody: Ss.T(Re.Val.is_good(y, Re.Place.value{}))
+  for +termy: K.Yes(Fl.Val.is_term(y))
+  for +goody: K.Yes(Re.Val.is_good(y, Re.Place.value{}))
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
   for +u: Nt.Wd
@@ -101,8 +102,8 @@ law near:
   for +live: Ss.Here.live(x, h)
   for +room: Ss.Here.room(h, Sl.Row.most())
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +b: U32
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
@@ -117,8 +118,8 @@ law near_none:
   for +h: Ss.Here
   for +live: Ss.Here.live(x, h)
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
@@ -134,8 +135,8 @@ law near_put_none:
   for +h: Ss.Here
   for +live: Ss.Here.live(x, h)
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +no: {Fl.Val.size(v) == None{} : Maybe<&2, Fl.Val>}
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
@@ -157,12 +158,12 @@ law near_put:
   for +live: Ss.Here.live(x, h)
   for +room: Ss.Here.room(h, Fl.Put.room())
   for +v: Fl.Val
-  for +term: Ss.T(Fl.Val.is_term(v))
-  for +good: Ss.T(Re.Val.is_good(v, Re.Place.value{}))
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
   for +b: U32
   for +y: Fl.Val
-  for +termy: Ss.T(Fl.Val.is_term(y) || Near.skips(v, b))
-  for +goody: Ss.T(Re.Val.is_good(y, Re.Place.value{}))
+  for +termy: K.Yes(Fl.Val.is_term(y) || Near.skips(v, b))
+  for +goody: K.Yes(Re.Val.is_good(y, Re.Place.value{}))
   for +w: Nt.Wd
   for +holds: Ss.Here.holds(h, Re.Tree.of(v), w)
   for +u: Nt.Wd

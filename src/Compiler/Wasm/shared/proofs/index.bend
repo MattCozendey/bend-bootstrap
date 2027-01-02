@@ -18,7 +18,7 @@ import ../../../../Shared/proofs/u32.bend as U321
 # Execution
 # ---------
 
-def at(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool}) -> {Ex.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
+def at(-A: Data, xs: List<&2, A>, i: Nat, +h: K.Yes(N.fits(32n, i))) -> {Ex.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -30,7 +30,7 @@ def at(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool})
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Ex.Wasm.at(A, rest, _) == List.get(&2, A, rest, p) : Maybe<&2, A>}
       at(A, rest, p, N.fits.pred(32n, p, h))
 
-def put(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{} : Bool}) -> {Ex.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
+def put(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: K.Yes(N.fits(32n, i))) -> {Ex.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -40,12 +40,13 @@ def put(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{} 
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Ex.Wasm.put.if(A, _, x, y, rest, u => Ex.Wasm.put(A, rest, U32.sub(U32.from_nat(1n+p), 1), y)) == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Con{x, Ex.Wasm.put(A, rest, _, y)} == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
-      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, Ex.Wasm.put(A, rest, U32.from_nat(p), y), List.set(&2, A, rest, p, y), put(A, rest, p, y, N.fits.pred(32n, p, h)))
+      %put(A, rest, p, y, N.fits.pred(32n, p, h)) : {Con{x, Ex.Wasm.put(A, rest, U32.from_nat(p), y)} == Con{x, _} : List<&2, A>}
+      {==}
 
 # Validation
 # ----------
 
-def vat(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool}) -> {Vd.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
+def vat(-A: Data, xs: List<&2, A>, i: Nat, +h: K.Yes(N.fits(32n, i))) -> {Vd.Wasm.at(A, xs, U32.from_nat(i)) == List.get(&2, A, xs, i) : Maybe<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -57,7 +58,7 @@ def vat(-A: Data, xs: List<&2, A>, i: Nat, +h: {N.fits(32n, i) == True{} : Bool}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Vd.Wasm.at(A, rest, _) == List.get(&2, A, rest, p) : Maybe<&2, A>}
       vat(A, rest, p, N.fits.pred(32n, p, h))
 
-def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{} : Bool}) -> {Vd.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
+def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: K.Yes(N.fits(32n, i))) -> {Vd.Wasm.put(A, xs, U32.from_nat(i), y) == List.set(&2, A, xs, i, y) : List<&2, A>}:
   match xs i:
     case Nil{} _:
       {==}
@@ -67,12 +68,13 @@ def vput(-A: Data, xs: List<&2, A>, i: Nat, +y: A, +h: {N.fits(32n, i) == True{}
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Vd.Wasm.put.if(A, _, x, y, rest, u => Vd.Wasm.put(A, rest, U32.sub(U32.from_nat(1n+p), 1), y)) == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
       %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Con{x, Vd.Wasm.put(A, rest, _, y)} == Con{x, List.set(&2, A, rest, p, y)} : List<&2, A>}
-      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, Vd.Wasm.put(A, rest, U32.from_nat(p), y), List.set(&2, A, rest, p, y), vput(A, rest, p, y, N.fits.pred(32n, p, h)))
+      %vput(A, rest, p, y, N.fits.pred(32n, p, h)) : {Con{x, Vd.Wasm.put(A, rest, U32.from_nat(p), y)} == Con{x, _} : List<&2, A>}
+      {==}
 
 # Get and set
 # -----------
 
-def get.set(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: {Nat.is_lt(i, List.length(&2, A, xs)) == True{} : Bool}) -> {List.get(&2, A, List.set(&2, A, xs, i, y), i) == Some{y} : Maybe<&2, A>}:
+def get.set(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: K.Yes(Nat.is_lt(i, List.length(&2, A, xs)))) -> {List.get(&2, A, List.set(&2, A, xs, i, y), i) == Some{y} : Maybe<&2, A>}:
   match xs i:
     case Nil{} 0n:
       K.ff({List.get(&2, A, List.set(&2, A, xs, 0n, y), 0n) == Some{y} : Maybe<&2, A>}, h)
@@ -83,7 +85,7 @@ def get.set(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: {Nat.is_lt(i, List.leng
     case Con{_, +rest} 1n+p:
       get.set(A, rest, p, y, h)
 
-def get.other(-A: Data, xs: List<&2, A>, i: Nat, j: Nat, +y: A, h: {Nat.is_eq(i, j) == False{} : Bool}) -> {List.get(&2, A, List.set(&2, A, xs, i, y), j) == List.get(&2, A, xs, j) : Maybe<&2, A>}:
+def get.other(-A: Data, xs: List<&2, A>, i: Nat, j: Nat, +y: A, h: K.No(Nat.is_eq(i, j))) -> {List.get(&2, A, List.set(&2, A, xs, i, y), j) == List.get(&2, A, xs, j) : Maybe<&2, A>}:
   match xs i j:
     case Nil{} _ _:
       {==}
@@ -103,7 +105,8 @@ def set.len(-A: Data, xs: List<&2, A>, i: Nat, +y: A) -> {List.length(&2, A, Lis
     case Con{_, _} 0n:
       {==}
     case Con{_, +rest} 1n++p:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, A, List.set(&2, A, rest, p, y)), List.length(&2, A, rest), set.len(A, rest, p, y))
+      %set.len(A, rest, p, y) : {1n+List.length(&2, A, List.set(&2, A, rest, p, y)) == 1n+_ : Nat}
+      {==}
 
 # an item that is there already
 def set.same(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: {List.get(&2, A, xs, i) == Some{y} : Maybe<&2, A>}) -> {List.set(&2, A, xs, i, y) == xs : List<&2, A>}:
@@ -113,9 +116,10 @@ def set.same(-A: Data, xs: List<&2, A>, i: Nat, +y: A, h: {List.get(&2, A, xs, i
     case Con{+x, +rest} 0n:
       Equal.cong(A, List<&2, A>, z => Con{z, rest}, y, x, Equal.sym(A, x, y, K.some.inj(A, x, y, h)))
     case Con{+x, +rest} 1n++p:
-      Equal.cong(List<&2, A>, List<&2, A>, l => Con{x, l}, List.set(&2, A, rest, p, y), rest, set.same(A, rest, p, y, h))
+      %set.same(A, rest, p, y, h) : {Con{x, List.set(&2, A, rest, p, y)} == Con{x, _} : List<&2, A>}
+      {==}
 
-def get.rep(-A: Data, n: Nat, +x: A, i: Nat, h: {Nat.is_lt(i, n) == True{} : Bool}) -> {List.get(&2, A, List.replicate(A, n, x), i) == Some{x} : Maybe<&2, A>}:
+def get.rep(-A: Data, n: Nat, +x: A, i: Nat, h: K.Yes(Nat.is_lt(i, n))) -> {List.get(&2, A, List.replicate(A, n, x), i) == Some{x} : Maybe<&2, A>}:
   match n i:
     case 0n 0n:
       K.ff({List.get(&2, A, List.replicate(A, 0n, x), 0n) == Some{x} : Maybe<&2, A>}, h)
@@ -138,17 +142,15 @@ def get.past(-A: Data, xs: List<&2, A>, +ys: List<&2, A>, +i: Nat) ->
 # ---------------
 
 # xs has k bytes or more
-def has(xs: List<&2, Word(8n)>, k: Nat, +h: {N.fits(32n, k) == True{} : Bool}, g: {Nat.is_le(k, List.length(&2, Word(8n), xs)) == True{} : Bool}) ->
-  {Dc.Wasm.has(xs, U32.from_nat(k)) == True{} : Bool}:
+def has(xs: List<&2, Word(8n)>, k: Nat, +h: K.Yes(N.fits(32n, k)), g: K.Yes(Nat.is_le(k, List.length(&2, Word(8n), xs)))) ->
+  K.Yes(Dc.Wasm.has(xs, U32.from_nat(k))):
   match xs k:
-    case Nil{} 0n:
+    case _ 0n:
       {==}
     case Nil{} 1n++p:
-      K.ff({Dc.Wasm.has(xs, U32.from_nat(1n+p)) == True{} : Bool}, g)
-    case Con{_, _} 0n:
-      {==}
+      K.ff(K.Yes(Dc.Wasm.has(xs, U32.from_nat(1n+p))), g)
     case Con{_, +rest} 1n++p:
       %Equal.sym(Bool, U32.is_zero(U32.from_nat(1n+p)), False{}, U321.succ.zero(p, h)) :
         {Dc.Wasm.has.if(_, u => Dc.Wasm.has(rest, U32.sub(U32.from_nat(1n+p), 1))) == True{} : Bool}
-      %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : {Dc.Wasm.has(rest, _) == True{} : Bool}
+      %Equal.sym(U32, U32.sub(U32.from_nat(1n+p), 1), U32.from_nat(p), U321.succ.pred(p)) : K.Yes(Dc.Wasm.has(rest, _))
       has(rest, p, N.fits.pred(32n, p, h), g)

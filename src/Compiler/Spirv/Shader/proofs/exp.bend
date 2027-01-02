@@ -16,12 +16,12 @@ import ./ops.bend as O
 import ./facts.bend as F
 import ./env.bend as E
 import ../../../../Shared/proofs/split.bend as By
+import ./spot.bend as Spo
+import ../../../../Shared/proofs/half.bend as Hal
 
 # The instructions of an expression give its value
 # ================================================
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # Where the lane is: b, a block, and end, how it ends; vs, the values of the variables, that are in vt; m, the
 # buffers with no marks
@@ -89,7 +89,7 @@ def ins(-w: Here, -i: Sx.Ins, -rest: List<&2, Sx.Ins>, -vals: F.Vals(), -n: U32,
   g: @+p: Nat -> @+l: L.Le(r, p) -> Go(w, r, Tr.Tree.set(Sx.Val, vals, n, v), rest, p, ds)) -> Go(w, 1n+r, vals, Con{i, rest}, left, bs):
   match left:
     case 0n:
-      T.clash(Go(w, 1n+r, vals, Con{i, rest}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
+      K.ft(Go(w, 1n+r, vals, Con{i, rest}, 0n, bs), Equal.sym(Bool, False{}, True{}, le))
     case 1n++p:
       L.goes.step(r, C(w), F.Fix.t(Here.f(w)), At(w, vals, Con{i, rest}, 1n+p), bs, At(w, Tr.Tree.set(Sx.Val, vals, n, v), rest, p), ds, h(p), g(p)(le))
 
@@ -115,7 +115,7 @@ def args(as: List<&2, U32>, ws: List<&2, Sx.Val>, +w: Here, +vals: F.Vals(), +re
       Empty.absurd({Ln.Lane.values(as, At(w, vals, rest, p), C(w)) == Some{ws} : Maybe<&2, List<&2, Sx.Val>>}, z)
 
 def env.new(+w: Here, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +vals: F.Vals(), +bs: Mm.Buffers, +ds: Mm.Buffers, +n: U32, +v: Sx.Val, h: Env(w, ks, xs, vals, bs),
-  ok: Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), m: E.Mem(F.Fix.a(Here.f(w)), ds, Here.m(w))) -> Env(w, Con{n, ks}, Con{v, xs}, Tr.Tree.set(Sx.Val, vals, n, v), ds):
+  ok: K.Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), m: E.Mem(F.Fix.a(Here.f(w)), ds, Here.m(w))) -> Env(w, Con{n, ks}, Con{v, xs}, Tr.Tree.set(Sx.Val, vals, n, v), ds):
   match h:
     case ((r, s), _):
       ((F.regs.new(Here.f(w), ks, xs, vals, n, v, r, ok), s), m)
@@ -141,7 +141,7 @@ def env.seen(-w: Here, -ks: List<&2, U32>, -xs: List<&2, Sx.Val>, -vals: F.Vals(
       s
 
 def pure(+w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +n: U32, +t: Sx.Ty, +o: Sx.Opc, +as: List<&2, U32>, +ns: List<&2, U32>, +ws: List<&2, Sx.Val>,
-  +v: Sx.Val, +ok: Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), a: @+vals: F.Vals() -> @h: F.Regs(Here.f(w), ks, xs, vals) -> Args(as, ws, Here.f(w), vals),
+  +v: Sx.Val, +ok: K.Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), a: @+vals: F.Vals() -> @h: F.Regs(Here.f(w), ks, xs, vals) -> Args(as, ws, Here.f(w), vals),
   +g: {Vl.Val.apply(o, ws, ns, t, Ln.Code.exact(C(w))) == Some{v} : Maybe<&2, Sx.Val>}, next: Next(w, rest, Con{n, ks}, Con{v, xs}, r)) ->
   Next(w, Con{Sx.Ins.pure{n, t, o, as, ns}, rest}, ks, xs, 1n+r):
   +vals => +bs => left => +env => le => ins(w, Sx.Ins.pure{n, t, o, as, ns}, rest, vals, n, v, bs, bs, r, left, le, p => Sp.pure(n, t, o, as, ns, At(w, vals, rest, p), C(w), bs, ws, v, args(as, ws, w, vals, rest, p, a(vals)(env.regs(w, ks, xs, vals, bs, env))), g), p => l => next(Tr.Tree.set(Sx.Val, vals, n, v))(bs)(p)(env.new(w, ks, xs, vals, bs, bs, n, v, env, ok, env.mem(w, ks, xs, vals, bs, env)))(l))
@@ -151,7 +151,7 @@ def forget(-w: Here, -rest: List<&2, Sx.Ins>, -ks: List<&2, U32>, -xs: List<&2, 
   Next(w, rest, Con{i, Con{j, ks}}, Con{x, Con{y, xs}}, r):
   vals => bs => left => env => le => next(vals)(bs)(left)({\{Tuple: \{Tuple: \{Tuple: g => \{Tuple: a => \{Tuple: _ => t => s => m => (((g, (a, t)), s), m); \{}}; \{}}; \{}}; \{}}; \{}} : @h2: Env(w, Con{i, Con{j, ks}}, Con{x, Con{y, xs}}, vals, bs) -> Env(w, Con{i, ks}, Con{x, xs}, vals, bs)}(env))(le)
 
-def constant(+w: Here, -rest: List<&2, Sx.Ins>, -ks: List<&2, U32>, -xs: List<&2, Sx.Val>, -r: Nat, +x: U32, +ok: Yes(E.Const.ok(Here.f(w), x)),
+def constant(+w: Here, -rest: List<&2, Sx.Ins>, -ks: List<&2, U32>, -xs: List<&2, Sx.Val>, -r: Nat, +x: U32, +ok: K.Yes(E.Const.ok(Here.f(w), x)),
   next: Next(w, rest, Con{Sh.Ids.const(Ids(w), x), ks}, Con{Sp.Lit(x), xs}, r)) -> Next(w, rest, ks, xs, r):
   vals => bs => left => env => le => next(vals)(bs)(left)({\{Tuple: \{Tuple: \{Tuple: g => t => s => m => (((g, (E.const(Here.f(w), vals, x, env.globals(w, ks, xs, vals, bs, env), ok), t)), s), m); \{}}; \{}}; \{}} : @h2: Env(w, ks, xs, vals, bs) -> Env(w, Con{Sh.Ids.const(Ids(w), x), ks}, Con{Sp.Lit(x), xs}, vals, bs)}(env))(le)
 
@@ -159,7 +159,7 @@ def constant(+w: Here, -rest: List<&2, Sx.Ins>, -ks: List<&2, U32>, -xs: List<&2
 # ------------------
 
 def load.go(+w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +n: U32, +t: Sx.Ty, +i: U32, +s: U32, +u: Sx.Ty, +v: Sx.Val,
-  +ok: Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), +vals: F.Vals(), +bs: Mm.Buffers, left: Nat, +env: Env(w, ks, xs, vals, bs), le: L.Le(1n+r, left),
+  +ok: K.Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), +vals: F.Vals(), +bs: Mm.Buffers, left: Nat, +env: Env(w, ks, xs, vals, bs), le: L.Le(1n+r, left),
   +a: F.Has(Here.f(w), vals, i, Sp.Var(s, u)), +g: {Tr.Tree.get(Sx.Val, Here.vt(w), s) == Some{v} : Maybe<&2, Sx.Val>}, next: Next(w, rest, Con{n, ks}, Con{v, xs}, r)) ->
   Go(w, 1n+r, vals, Con{Sx.Ins.load{n, t, i, False{}}, rest}, left, bs):
   ins(w, Sx.Ins.load{n, t, i, False{}}, rest, vals, n, v, bs, bs, r, left, le,
@@ -184,10 +184,10 @@ def top(-f: F.Fix, -i: U32, -ks: List<&2, U32>, -x: Sx.Val, -xs: List<&2, Sx.Val
 
 # the pointer to the word j
 def place(+w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +n: U32, +i: U32, +b: U32, +j: U32, +vals: F.Vals(), +bs: Mm.Buffers, left: Nat,
-  +ok: Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), +okb: Yes(E.Buf.ok(4n, 0, b)), +okz: Yes(E.Const.ok(Here.f(w), 0)), +env: Env(w, ks, xs, vals, bs), le: L.Le(1n+r, left),
-  +a: F.Has(Here.f(w), vals, i, Sp.Lit(j)), +low: Yes(U32.is_lt(j, 1073741824)),
-  next: @+q: Nat -> @+e: Env(w, Con{n, ks}, Con{Sp.Spot(b, j), xs}, Tr.Tree.set(Sx.Val, vals, n, Sp.Spot(b, j)), bs) -> @+l: L.Le(r, q) ->
-    Go(w, r, Tr.Tree.set(Sx.Val, vals, n, Sp.Spot(b, j)), rest, q, bs)) -> Go(w, 1n+r, vals, Con{Tt.Place.ins(b, i, Ids(w), n), rest}, left, bs):
+  +ok: K.Yes(F.New(n, F.Fix.n0(Here.f(w)), ks)), +okb: K.Yes(E.Buf.ok(4n, 0, b)), +okz: K.Yes(E.Const.ok(Here.f(w), 0)), +env: Env(w, ks, xs, vals, bs), le: L.Le(1n+r, left),
+  +a: F.Has(Here.f(w), vals, i, Sp.Lit(j)), +low: K.Yes(U32.is_lt(j, 1073741824)),
+  next: @+q: Nat -> @+e: Env(w, Con{n, ks}, Con{Sp.Spot(b, j), xs}, Sp.set.Spot(vals, n, b, j), bs) -> @+l: L.Le(r, q) ->
+    Go(w, r, Sp.set.Spot(vals, n, b, j), rest, q, bs)) -> Go(w, 1n+r, vals, Con{Tt.Place.ins(b, i, Ids(w), n), rest}, left, bs):
   +g = env.globals(w, ks, xs, vals, bs, env)
   ins(w, Tt.Place.ins(b, i, Ids(w), n), rest, vals, n, Sp.Spot(b, j), bs, bs, r, left, le,
     q => Sp.place(n, Tt.Ty.to_word(), U32.add(14, b), Sh.Ids.const(Ids(w), 0), i, b, j, At(w, vals, rest, q), C(w), bs, E.buf(Here.f(w), vals, b, g, okb), E.const(Here.f(w), vals, 0, g, okz), a, low),
@@ -222,11 +222,11 @@ def one(-f: F.Fix, -vals: F.Vals(), -i: U32, -x: Sx.Val, -ks: List<&2, U32>, -xs
       (a, Unit{})
 
 # whether x is not 0, as a bool
-def test(+w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +n: U32, +i: U32, +x: U32, +ok: Yes(F.New(n, F.Fix.n0(Here.f(w)), Con{i, ks})),
-  +okz: Yes(E.Const.ok(Here.f(w), 0)), next: Next(w, rest, Con{n, ks}, Con{Sx.Val.bool{U32.is_ne(x, 0)}, xs}, r)) ->
+def test(+w: Here, +rest: List<&2, Sx.Ins>, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +n: U32, +i: U32, +x: U32, +ok: K.Yes(F.New(n, F.Fix.n0(Here.f(w)), Con{i, ks})),
+  +okz: K.Yes(E.Const.ok(Here.f(w), 0)), next: Next(w, rest, Con{n, ks}, Con{Sx.Val.bool{U32.is_ne(x, 0)}, xs}, r)) ->
   Next(w, Con{Tt.Test.ins(i, Ids(w), n), rest}, Con{i, ks}, Con{Sp.Lit(x), xs}, 1n+r):
   pure(w, rest, Con{i, ks}, Con{Sp.Lit(x), xs}, r, n, Tt.Ty.bool(), Sx.Opc.INotEqual{}, [i, Sh.Ids.const(Ids(w), 0)], Nil{}, [Sp.Lit(x), Sp.Lit(0)], Sx.Val.bool{U32.is_ne(x, 0)}, ok,
-    vals => g => {\{Tuple: +g2 => \{Tuple: a => _ => (a, (E.const(Here.f(w), vals, 0, g2, okz), Unit{})); \{}}; \{}} : @h2: F.Regs(Here.f(w), Con{i, ks}, Con{Sp.Lit(x), xs}, vals) -> Args([i, Sh.Ids.const(F.Fix.ids(Here.f(w)), 0)], [Sp.Lit(x), Sp.Lit(0)], Here.f(w), vals)}(g), O.not_zero(x, Tt.Ty.bool(), Ln.Code.exact(C(w))),
+    vals => g => {\{Tuple: g2 => \{Tuple: a => _ => (a, (E.const(Here.f(w), vals, 0, g2, okz), Unit{})); \{}}; \{}} : @h2: F.Regs(Here.f(w), Con{i, ks}, Con{Sp.Lit(x), xs}, vals) -> Args([i, Sh.Ids.const(F.Fix.ids(Here.f(w)), 0)], [Sp.Lit(x), Sp.Lit(0)], Here.f(w), vals)}(g), O.not_zero(x, Tt.Ty.bool(), Ln.Code.exact(C(w))),
     forget(w, rest, ks, xs, r, n, i, Sx.Val.bool{U32.is_ne(x, 0)}, Sp.Lit(x), next))
 
 # Expressions
@@ -289,46 +289,52 @@ def Eval(e: Sh.Exp, +w: Here) -> Maybe<&2, U32>:
   Me.Exp.eval(e, F.Fix.lane(Here.f(w)), Here.vs(w), Here.m(w))
 
 # LAW: the instructions of an expression give its value, in as many steps as its cost
-def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +x: U32, +ok: Yes(Exp.ok(e, Here.f(w), n, ks)),
+def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32>, +xs: List<&2, Sx.Val>, +r: Nat, +x: U32, +ok: K.Yes(Exp.ok(e, Here.f(w), n, ks)),
   h: {Eval(e, w) == Some{x} : Maybe<&2, U32>}, next: Next(w, rest, Con{Tt.Exp.id(e, Ids(w), n), ks}, Con{Sp.Lit(x), xs}, r)) -> Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)):
   match e:
     case Sh.Exp.k{+k}:
-      constant(w, rest, ks, xs, r, k, ok, (%Equal.sym(U32, k, x, T.some.inj(U32, k, x, h)) : Next(w, rest, Con{Sh.Ids.const(Ids(w), k), ks}, Con{Sp.Lit(_), xs}, r); next))
+      constant(w, rest, ks, xs, r, k, ok, (%Equal.sym(U32, k, x, K.some.inj(U32, k, x, h)) : Next(w, rest, Con{Sh.Ids.const(Ids(w), k), ks}, Con{Sp.Lit(_), xs}, r); next))
     case Sh.Exp.var{+i}:
-      vals3 => bs => left => env => le => {\{Tuple: +s2 => \{Tuple: a5 => g3 => load.go(w, rest, ks, xs, r, n, Tt.Ty.word(), Sh.Ids.var(Ids(w), i), s2, Tt.Ty.word(), Sp.Lit(x), ok, vals3, bs, left, env, le, a5, g3, next); \{}}; \{}} : @h2: E.Home(Here.f(w), vals3, Here.vt(w), i, x) -> Go(w, 1n+r, vals3, Con{Sx.Ins.load{n, Tt.Ty.word(), Sh.Ids.var(Ids(w), i), False{}}, rest}, left, bs)}(E.var(Here.f(w), vals3, Here.vs(w), Here.vt(w), i, x, env.globals(w, ks, xs, vals3, bs, env), seen.slots(Here.f(w), Here.vs(w), Here.vt(w), env.seen(w, ks, xs, vals3, bs, env)), h))
+      vals3 => bs => left => env => le => {\{Tuple: s2 => \{Tuple: a5 => g3 => load.go(w, rest, ks, xs, r, n, Tt.Ty.word(), Sh.Ids.var(Ids(w), i), s2, Tt.Ty.word(), Sp.Lit(x), ok, vals3, bs, left, env, le, a5, g3, next); \{}}; \{}} : @h2: E.Home(Here.f(w), vals3, Here.vt(w), i, x) -> Go(w, 1n+r, vals3, Con{Sx.Ins.load{n, Tt.Ty.word(), Sh.Ids.var(Ids(w), i), False{}}, rest}, left, bs)}(E.var(Here.f(w), vals3, Here.vs(w), Here.vt(w), i, x, env.globals(w, ks, xs, vals3, bs, env), seen.slots(Here.f(w), Here.vs(w), Here.vt(w), env.seen(w, ks, xs, vals3, bs, env)), h))
     case Sh.Exp.at{+b, +i}:
+      +t6 = F.Fix.a(Here.f(w))
       +f = Here.f(w)
       +j = Tt.Exp.next(i, n)
+      +t4: Sx.Ins = Sx.Ins.load{U32.inc(j), Tt.Ty.word(), j, True{}}
       +a = Tt.Exp.id(i, Ids(w), n)
       +c1 = Exp.ok(i, f, n, ks)
       +c2 = F.New(j, F.Fix.n0(f), Con{a, ks})
       +c3 = F.New(U32.inc(j), F.Fix.n0(f), Con{j, Con{a, ks}})
       +c4 = E.Buf.ok(4n, 0, b)
       +c5 = E.Const.ok(f, 0)
-      +k2 = Al.and.r(c1, c2 && (c3 && (c4 && c5)), ok)
-      +k3 = Al.and.r(c2, c3 && (c4 && c5), k2)
-      +k4 = Al.and.r(c3, c4 && c5, k3)
+      +k2 = K.and.r(c1, c2 && (c3 && (c4 && c5)), ok)
+      +k3 = K.and.r(c2, c3 && (c4 && c5), k2)
+      +k4 = K.and.r(c3, c4 && c5, k3)
       given(U32, U32, Next(w, Tt.Exp.ins(Sh.Exp.at{b, i}, Ids(w), n, rest), ks, xs, Exp.cost(i, 2n+r)), Eval(i, w), v => Me.Read(Here.m(w), b, v), x, h,
-        +v => p => q => exp(i, w, Con{Tt.Place.ins(b, a, Ids(w), j), Con{Sx.Ins.load{U32.inc(j), Tt.Ty.word(), j, True{}}, rest}}, n, ks, xs, 2n+r, v,
-          Al.and.l(c1, c2 && (c3 && (c4 && c5)), ok), p,
-          +vals5 => +bs3 => left3 => +env3 => le3 => {\{Tuple: +d2 => \{Tuple: +t3 => v3 => place(w, Con{Sx.Ins.load{U32.inc(j), Tt.Ty.word(), j, True{}}, rest}, Con{a, ks}, Con{Sp.Lit(v), xs}, 1n+r, j, a, b, v, vals5, bs3, left3, Al.and.l(c2, c3 && (c4 && c5), k2), Al.and.l(c4, c5, k4), Al.and.r(c4, c5, k4), env3, le3, top(Here.f(w), a, ks, Sp.Lit(v), xs, vals5, env.regs(w, Con{a, ks}, Con{Sp.Lit(v), xs}, vals5, bs3, env3)), E.there.low(F.Fix.a(Here.f(w)), bs3, b, v, d2, t3), q4 => +e3 => l => (+a7 = F.Fix.a(Here.f(w)); +ds = Mm.Buffers.with(bs3, b, Al.Buffer.read_by(d2, v, F.Fix.me(Here.f(w)))); +v2 = Sp.Lit(U32{Mm.Buffer.word(d2, v)}); ins(w, Sx.Ins.load{U32.inc(j), Tt.Ty.word(), j, True{}}, rest, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), U32.inc(j), v2, bs3, ds, r, q4, l, q22 => Sp.load.word(U32.inc(j), Tt.Ty.word(), j, b, v, d2, At(w, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), rest, q22), C(w), bs3, a7, F.Fix.n(Here.f(w)), F.Fix.k(Here.f(w)), {==}, top(Here.f(w), j, Con{a, ks}, Sp.Spot(b, v), Con{Sp.Lit(v), xs}, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), env.regs(w, Con{j, Con{a, ks}}, Con{Sp.Spot(b, v), Con{Sp.Lit(v), xs}}, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), bs3, e3)), E.there.at(a7, bs3, b, v, d2, t3), E.there.own(a7, bs3, b, v, d2, t3), E.there.size(a7, bs3, b, v, d2, t3), E.there.low(a7, bs3, b, v, d2, t3)), q22 => l2 => forget(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, U32.inc(j), j, Sx.Val.w32{Mm.Buffer.word(d2, v)}, Sp.Spot(b, v), forget(w, rest, ks, xs, r, U32.inc(j), a, Sx.Val.w32{Mm.Buffer.word(d2, v)}, Sp.Lit(v), (%Equal.sym(U32, U32{Mm.Buffer.word(d2, v)}, x, v3) : Next(w, rest, Con{U32.inc(j), ks}, Con{Sp.Lit(_), xs}, r); next)))(Tr.Tree.set(Sx.Val, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), U32.inc(j), v2))(ds)(q22)(env.new(w, Con{j, Con{a, ks}}, Con{Sp.Spot(b, v), Con{Sp.Lit(v), xs}}, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), bs3, ds, U32.inc(j), v2, e3, Al.and.l(c3, c4 && c5, k3), E.mem.read(a7, F.Fix.n(Here.f(w)), F.Fix.k(Here.f(w)), bs3, Here.m(w), b, v, d2, env.mem(w, Con{j, Con{a, ks}}, Con{Sp.Spot(b, v), Con{Sp.Lit(v), xs}}, Tr.Tree.set(Sx.Val, vals5, j, Sp.Spot(b, v)), bs3, e3), t3)))(l2)))); \{}}; \{}} : @rd2: E.Reads(F.Fix.a(Here.f(w)), bs3, b, v, x) -> Go(w, 2n+r, vals5, Con{Tt.Place.ins(b, a, Ids(w), j), Con{Sx.Ins.load{U32.inc(j), Tt.Ty.word(), j, True{}}, rest}}, left3, bs3)}(E.reads(F.Fix.a(Here.f(w)), bs3, Here.m(w), b, v, x, env.mem(w, Con{a, ks}, Con{Sp.Lit(v), xs}, vals5, bs3, env3), q))))
+        +v => p => q => exp(i, w, Con{Tt.Place.ins(b, a, Ids(w), j), Con{t4, rest}}, n, ks, xs, 2n+r, v,
+          K.and.l(c1, c2 && (c3 && (c4 && c5)), ok), p,
+          +vals5 => +bs3 => left3 => +env3 => le3 => (+t1 = Sp.set.Spot(vals5, j, b, v); {\{Tuple: +d2 => (+t5 = Mm.Buffer.word(d2, v); \{Tuple: +t3 => v3 => place(w, Con{t4, rest}, Con{a, ks}, Con{Sp.Lit(v), xs}, 1n+r, j, a, b, v, vals5, bs3, left3, K.and.l(c2, c3 && (c4 && c5), k2), K.and.l(c4, c5, k4), K.and.r(c4, c5, k4), env3, le3, top(Here.f(w), a, ks, Sp.Lit(v), xs, vals5, env.regs(w, Con{a, ks}, Con{Sp.Lit(v), xs}, vals5, bs3, env3)), E.there.low(t6, bs3, b, v, d2, t3), q4 => +e3 => l => (+a7 = t6; +ds = Mm.Buffers.with(bs3, b, Al.Buffer.read_by(d2, v, F.Fix.me(Here.f(w)))); +v2 = Sp.Lit(U32{t5}); ins(w, t4, rest, t1, U32.inc(j), v2, bs3, ds, r, q4, l, q22 => Sp.load.word(U32.inc(j), Tt.Ty.word(), j, b, v, d2, At(w, t1, rest, q22), C(w), bs3, a7, F.Fix.n(Here.f(w)), F.Fix.k(Here.f(w)), {==}, top(Here.f(w), j, Con{a, ks}, Sp.Spot(b, v), Con{Sp.Lit(v), xs}, t1, env.regs(w, Con{j, Con{a, ks}}, Con{Sp.Spot(b, v), Con{Sp.Lit(v), xs}}, t1, bs3, e3)), E.there.at(a7, bs3, b, v, d2, t3), E.there.own(a7, bs3, b, v, d2, t3), E.there.size(a7, bs3, b, v, d2, t3), E.there.low(a7, bs3, b, v, d2, t3)), q22 => l2 => forget(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, U32.inc(j), j, Sx.Val.w32{t5}, Sp.Spot(b, v), forget(w, rest, ks, xs, r, U32.inc(j), a, Sx.Val.w32{t5}, Sp.Lit(v), (%Equal.sym(U32, U32{t5}, x, v3) : Next(w, rest, Con{U32.inc(j), ks}, Con{Sp.Lit(_), xs}, r); next)))(Tr.Tree.set(Sx.Val, t1, U32.inc(j), v2))(ds)(q22)(env.new(w, Con{j, Con{a, ks}}, Con{Sp.Spot(b, v), Con{Sp.Lit(v), xs}}, t1, bs3, ds, U32.inc(j), v2, e3, K.and.l(c3, c4 && c5, k3), E.mem.read(a7, F.Fix.n(Here.f(w)), F.Fix.k(Here.f(w)), bs3, Here.m(w), b, v, d2, env.mem(w, Con{j, Con{a, ks}}, Con{Sp.Spot(b, v), Con{Sp.Lit(v), xs}}, t1, bs3, e3), t3)))(l2)))); \{}}); \{}} : @rd2: E.Reads(t6, bs3, b, v, x) -> Go(w, 2n+r, vals5, Con{Tt.Place.ins(b, a, Ids(w), j), Con{t4, rest}}, left3, bs3)}(E.reads(t6, bs3, Here.m(w), b, v, x, env.mem(w, Con{a, ks}, Con{Sp.Lit(v), xs}, vals5, bs3, env3), q)))))
     case Sh.Exp.op{+o, +y, +z}:
+      -t10 = Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r))
+      -t9 = Ln.Code.exact(C(w))
+      +t8 = Sh.Bin.is_test(o)
       +f = Here.f(w)
       +j = Tt.Exp.next(y, n)
       +a = Tt.Exp.id(y, Ids(w), n)
       +d = Tt.Exp.id(z, Ids(w), j)
       +u = Tt.Exp.next(z, j)
-      +t = Sh.Bin.is_test(o)
+      +t = t8
+      +t11 = Tt.Bin.ins(t, Tt.Bin.opc(o), a, d, Ids(w), u, rest)
       +c1 = Exp.ok(y, f, n, ks)
       +c2 = Exp.ok(z, f, j, Con{a, ks})
       +c3 = Bin.ok(t, f, u, Con{d, Con{a, ks}})
-      +k2 = Al.and.r(c1, c2 && c3, ok)
-      given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(y, w),
+      +k2 = K.and.r(c1, c2 && c3, ok)
+      given(U32, U32, t10, Eval(y, w),
         +v => Maybe.bind(&2, U32, U32, Eval(z, w), g => Me.Bin.eval(o, v, g)), x, h,
-        v => p => q => given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(z, w), g => Me.Bin.eval(o, v, g), x, q,
-          g => p2 => q2 => exp(y, w, Tt.Exp.ins(z, Ids(w), j, Tt.Bin.ins(t, Tt.Bin.opc(o), a, d, Ids(w), u, rest)), n, ks, xs, Exp.cost(z, Bin.cost(t, r)), v, Al.and.l(c1, c2 && c3, ok), p,
-            exp(z, w, Tt.Bin.ins(t, Tt.Bin.opc(o), a, d, Ids(w), u, rest), j, Con{a, ks}, Con{Sp.Lit(v), xs}, Bin.cost(t, r), g, Al.and.l(c2, c3, k2), p2,
-              By.bool(t, t2 => @+e2: {Sh.Bin.is_test(o) == t2 : Bool} -> @+ok2: Yes(Bin.ok(t2, Here.f(w), u, Con{d, Con{a, ks}})) -> @next2: Next(w, rest, Con{Tt.Bin.id(t2, u), ks}, Con{Sp.Lit(x), xs}, r) -> Next(w, Tt.Bin.ins(t2, Tt.Bin.opc(o), a, d, Ids(w), u, rest), Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, Bin.cost(t2, r)), +e2 => +ok2 => next2 => (+f2 = Here.f(w); +a1 = F.New(u, F.Fix.n0(f2), Con{d, Con{a, ks}}); +a2 = F.New(U32.inc(u), F.Fix.n0(f2), Con{u, Con{d, Con{a, ks}}}); +a3 = E.Const.ok(f2, 1); +a4 = E.Const.ok(f2, 0); +k22 = Al.and.r(a1, a2 && (a3 && a4), ok2); +k32 = Al.and.r(a2, a3 && a4, k22); +b2 = O.Test(o, v, g); pure(w, Con{Tt.Pure(U32.inc(u), Tt.Ty.word(), Sx.Opc.Select{}, [u, Sh.Ids.const(Ids(w), 1), Sh.Ids.const(Ids(w), 0)]), rest}, Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, 1n+r, u, Tt.Ty.bool(), Tt.Bin.opc(o), [a, d], Nil{}, [Sp.Lit(v), Sp.Lit(g)], Sx.Val.bool{b2}, Al.and.l(a1, a2 && (a3 && a4), ok2), vals2 => g2 => two(f2, vals2, a, d, Sp.Lit(v), Sp.Lit(g), ks, xs, g2), Equal.trans(Maybe<&2, Sx.Val>, Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(v), Sp.Lit(g)], Nil{}, Tt.Ty.bool(), Ln.Code.exact(C(w))), O.Gives(Sh.Bin.is_test(o), o, v, g), Some{Sx.Val.bool{b2}}, O.bin(o, v, g, Tt.Ty.bool(), Ln.Code.exact(C(w))), (%Equal.sym(Bool, Sh.Bin.is_test(o), True{}, e2) : {O.Gives(_, o, v, g) == Some{Sx.Val.bool{b2}} : Maybe<&2, Sx.Val>}; {==})), pure(w, rest, Con{u, Con{d, Con{a, ks}}}, Con{Sx.Val.bool{b2}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}}, r, U32.inc(u), Tt.Ty.word(), Sx.Opc.Select{}, [u, Sh.Ids.const(Ids(w), 1), Sh.Ids.const(Ids(w), 0)], Nil{}, [Sx.Val.bool{b2}, Sp.Lit(1), Sp.Lit(0)], Sp.Lit(Me.Bit(b2)), Al.and.l(a2, a3 && a4, k22), +vals2 => g2 => {\{Tuple: +g4 => \{Tuple: a8 => _ => (a8, (E.const(f2, vals2, 1, g4, Al.and.l(a3, a4, k32)), (E.const(f2, vals2, 0, g4, Al.and.r(a3, a4, k32)), Unit{}))); \{}}; \{}} : @h4: F.Regs(f2, Con{u, Con{d, Con{a, ks}}}, Con{Sx.Val.bool{b2}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}}, vals2) -> Args([u, Sh.Ids.const(F.Fix.ids(f2), 1), Sh.Ids.const(F.Fix.ids(f2), 0)], [Sx.Val.bool{b2}, Sp.Lit(1), Sp.Lit(0)], f2, vals2)}(g2), O.select(b2, 1, 0, Tt.Ty.word(), Ln.Code.exact(C(w))), forget(w, rest, Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, r, U32.inc(u), u, Sp.Lit(Me.Bit(b2)), Sx.Val.bool{b2}, forget(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, U32.inc(u), d, Sp.Lit(Me.Bit(b2)), Sp.Lit(g), forget(w, rest, ks, xs, r, U32.inc(u), a, Sp.Lit(Me.Bit(b2)), Sp.Lit(v), (%T.some.inj(U32, x, Me.Bit(b2), Equal.trans(Maybe<&2, U32>, Some{x}, Me.Bin.eval(o, v, g), Some{Me.Bit(b2)}, Equal.sym(Maybe<&2, U32>, Me.Bin.eval(o, v, g), Some{x}, q2), O.test(o, v, g, e2))) : Next(w, rest, Con{U32.inc(u), ks}, Con{Sp.Lit(_), xs}, r); next2))))))), +e2 => +ok2 => next2 => pure(w, rest, Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, r, u, Tt.Ty.word(), Tt.Bin.opc(o), [a, d], Nil{}, [Sp.Lit(v), Sp.Lit(g)], Sp.Lit(x), ok2, vals2 => g2 => two(Here.f(w), vals2, a, d, Sp.Lit(v), Sp.Lit(g), ks, xs, g2), Equal.trans(Maybe<&2, Sx.Val>, Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(v), Sp.Lit(g)], Nil{}, Tt.Ty.word(), Ln.Code.exact(C(w))), O.Gives(Sh.Bin.is_test(o), o, v, g), Some{Sp.Lit(x)}, O.bin(o, v, g, Tt.Ty.word(), Ln.Code.exact(C(w))), (%Equal.sym(Bool, Sh.Bin.is_test(o), False{}, e2) : {O.Gives(_, o, v, g) == Some{Sp.Lit(x)} : Maybe<&2, Sx.Val>}; Equal.cong(Maybe<&2, U32>, Maybe<&2, Sx.Val>, m => O.Lits(m), Me.Bin.eval(o, v, g), Some{x}, q2))), forget(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, u, d, Sp.Lit(x), Sp.Lit(g), forget(w, rest, ks, xs, r, u, a, Sp.Lit(x), Sp.Lit(v), next2))))({==})(Al.and.r(c2, c3, k2))(next)))))
+        v => p => q => given(U32, U32, t10, Eval(z, w), g => Me.Bin.eval(o, v, g), x, q,
+          g => p2 => q2 => exp(y, w, Tt.Exp.ins(z, Ids(w), j, t11), n, ks, xs, Exp.cost(z, Bin.cost(t, r)), v, K.and.l(c1, c2 && c3, ok), p,
+            exp(z, w, t11, j, Con{a, ks}, Con{Sp.Lit(v), xs}, Bin.cost(t, r), g, K.and.l(c2, c3, k2), p2,
+              By.bool(t, t2 => @+e2: {t8 == t2 : Bool} -> @+ok2: K.Yes(Bin.ok(t2, Here.f(w), u, Con{d, Con{a, ks}})) -> @next2: Next(w, rest, Con{Tt.Bin.id(t2, u), ks}, Con{Sp.Lit(x), xs}, r) -> Next(w, Tt.Bin.ins(t2, Tt.Bin.opc(o), a, d, Ids(w), u, rest), Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, Bin.cost(t2, r)), +e2 => +ok2 => next2 => (+f2 = Here.f(w); +a1 = F.New(u, F.Fix.n0(f2), Con{d, Con{a, ks}}); +a2 = F.New(U32.inc(u), F.Fix.n0(f2), Con{u, Con{d, Con{a, ks}}}); +a3 = E.Const.ok(f2, 1); +a4 = E.Const.ok(f2, 0); +k22 = K.and.r(a1, a2 && (a3 && a4), ok2); +k32 = K.and.r(a2, a3 && a4, k22); +b2 = O.Test(o, v, g); +t12 = Sp.Lit(Me.Bit(b2)); +t7: Sx.Val = Sx.Val.bool{b2}; pure(w, Con{Tt.Pure(U32.inc(u), Tt.Ty.word(), Sx.Opc.Select{}, [u, Sh.Ids.const(Ids(w), 1), Sh.Ids.const(Ids(w), 0)]), rest}, Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, 1n+r, u, Tt.Ty.bool(), Tt.Bin.opc(o), [a, d], Nil{}, [Sp.Lit(v), Sp.Lit(g)], t7, K.and.l(a1, a2 && (a3 && a4), ok2), vals2 => g2 => two(f2, vals2, a, d, Sp.Lit(v), Sp.Lit(g), ks, xs, g2), Equal.trans(Maybe<&2, Sx.Val>, Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(v), Sp.Lit(g)], Nil{}, Tt.Ty.bool(), t9), O.Gives(t8, o, v, g), Some{t7}, O.bin(o, v, g, Tt.Ty.bool(), t9), (%Equal.sym(Bool, t8, True{}, e2) : {O.Gives(_, o, v, g) == Some{t7} : Maybe<&2, Sx.Val>}; {==})), pure(w, rest, Con{u, Con{d, Con{a, ks}}}, Con{t7, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}}, r, U32.inc(u), Tt.Ty.word(), Sx.Opc.Select{}, [u, Sh.Ids.const(Ids(w), 1), Sh.Ids.const(Ids(w), 0)], Nil{}, [t7, Sp.Lit(1), Sp.Lit(0)], t12, K.and.l(a2, a3 && a4, k22), +vals2 => g2 => {\{Tuple: +g4 => \{Tuple: a8 => _ => (a8, (E.const(f2, vals2, 1, g4, K.and.l(a3, a4, k32)), (E.const(f2, vals2, 0, g4, K.and.r(a3, a4, k32)), Unit{}))); \{}}; \{}} : @h4: F.Regs(f2, Con{u, Con{d, Con{a, ks}}}, Con{t7, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}}, vals2) -> Args([u, Sh.Ids.const(F.Fix.ids(f2), 1), Sh.Ids.const(F.Fix.ids(f2), 0)], [t7, Sp.Lit(1), Sp.Lit(0)], f2, vals2)}(g2), O.select(b2, 1, 0, Tt.Ty.word(), t9), forget(w, rest, Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, r, U32.inc(u), u, t12, t7, forget(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, U32.inc(u), d, t12, Sp.Lit(g), forget(w, rest, ks, xs, r, U32.inc(u), a, t12, Sp.Lit(v), (%K.some.inj(U32, x, Me.Bit(b2), (%q2 : {_ == Some{Me.Bit(b2)} : Maybe<&2, U32>}; O.test(o, v, g, e2))) : Next(w, rest, Con{U32.inc(u), ks}, Con{Sp.Lit(_), xs}, r); next2))))))), e2 => ok2 => next2 => pure(w, rest, Con{d, Con{a, ks}}, Con{Sp.Lit(g), Con{Sp.Lit(v), xs}}, r, u, Tt.Ty.word(), Tt.Bin.opc(o), [a, d], Nil{}, [Sp.Lit(v), Sp.Lit(g)], Sp.Lit(x), ok2, vals2 => g2 => two(Here.f(w), vals2, a, d, Sp.Lit(v), Sp.Lit(g), ks, xs, g2), Equal.trans(Maybe<&2, Sx.Val>, Vl.Val.apply(Tt.Bin.opc(o), [Sp.Lit(v), Sp.Lit(g)], Nil{}, Tt.Ty.word(), t9), O.Gives(t8, o, v, g), Some{Sp.Lit(x)}, O.bin(o, v, g, Tt.Ty.word(), t9), (%Equal.sym(Bool, t8, False{}, e2) : {O.Gives(_, o, v, g) == Some{Sp.Lit(x)} : Maybe<&2, Sx.Val>}; (%q2 : {O.Lits(Me.Bin.eval(o, v, g)) == O.Lits(_) : Maybe<&2, Sx.Val>}; {==}))), forget(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, u, d, Sp.Lit(x), Sp.Lit(g), forget(w, rest, ks, xs, r, u, a, Sp.Lit(x), Sp.Lit(v), next2))))({==})(K.and.r(c2, c3, k2))(next)))))
     case Sh.Exp.ones{+y}:
       +f = Here.f(w)
       +a = Tt.Exp.id(y, Ids(w), n)
@@ -336,12 +342,13 @@ def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32
       +c1 = Exp.ok(y, f, n, ks)
       +c2 = F.New(j, F.Fix.n0(f), Con{a, ks})
       given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(y, 1n+r)), Eval(y, w), v => Some{Me.Ones(v)}, x, h,
-        v => p => q => exp(y, w, Con{Tt.Pure(j, Tt.Ty.word(), Sx.Opc.BitCount{}, [a]), rest}, n, ks, xs, 1n+r, v, Al.and.l(c1, c2, ok), p,
-          pure(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, j, Tt.Ty.word(), Sx.Opc.BitCount{}, [a], Nil{}, [Sp.Lit(v)], Sp.Lit(Me.Ones(v)), Al.and.r(c1, c2, ok),
+        v => p => q => exp(y, w, Con{Tt.Pure(j, Tt.Ty.word(), Sx.Opc.BitCount{}, [a]), rest}, n, ks, xs, 1n+r, v, K.and.l(c1, c2, ok), p,
+          pure(w, rest, Con{a, ks}, Con{Sp.Lit(v), xs}, r, j, Tt.Ty.word(), Sx.Opc.BitCount{}, [a], Nil{}, [Sp.Lit(v)], Sp.Lit(Me.Ones(v)), K.and.r(c1, c2, ok),
             vals => g => one(f, vals, a, Sp.Lit(v), ks, xs, g), O.ones(v, Tt.Ty.word(), Ln.Code.exact(C(w))),
             forget(w, rest, ks, xs, r, j, a, Sp.Lit(Me.Ones(v)), Sp.Lit(v),
-              (%Equal.sym(U32, Me.Ones(v), x, T.some.inj(U32, Me.Ones(v), x, q)) : Next(w, rest, Con{j, ks}, Con{Sp.Lit(_), xs}, r); next)))))
+              (%Equal.sym(U32, Me.Ones(v), x, K.some.inj(U32, Me.Ones(v), x, q)) : Next(w, rest, Con{j, ks}, Con{Sp.Lit(_), xs}, r); next)))))
     case Sh.Exp.pick{+c, +y, +z}:
+      -t15 = Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r))
       +f = Here.f(w)
       +i = Tt.Exp.id(c, Ids(w), n)
       +t = Tt.Exp.next(c, n)
@@ -349,32 +356,34 @@ def exp(e: Sh.Exp, +w: Here, +rest: List<&2, Sx.Ins>, +n: U32, +ks: List<&2, U32
       +a = Tt.Exp.id(y, Ids(w), U32.inc(t))
       +d = Tt.Exp.id(z, Ids(w), j)
       +u = Tt.Exp.next(z, j)
+      +t14 = Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d])
+      +t16 = Tt.Exp.ins(z, Ids(w), j, Con{t14, rest})
       +c1 = Exp.ok(c, f, n, ks)
       +c2 = F.New(t, F.Fix.n0(f), Con{i, ks})
       +c3 = E.Const.ok(f, 0)
       +c4 = Exp.ok(y, f, U32.inc(t), Con{t, ks})
       +c5 = Exp.ok(z, f, j, Con{a, Con{t, ks}})
       +c6 = F.New(u, F.Fix.n0(f), Con{d, Con{a, Con{t, ks}}})
-      +k2 = Al.and.r(c1, c2 && (c3 && (c4 && (c5 && c6))), ok)
-      +k3 = Al.and.r(c2, c3 && (c4 && (c5 && c6)), k2)
-      +k4 = Al.and.r(c3, c4 && (c5 && c6), k3)
-      +k5 = Al.and.r(c4, c5 && c6, k4)
-      given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(c, w),
-        +v => Maybe.bind(&2, U32, U32, Eval(y, w), +g => Maybe.bind(&2, U32, U32, Eval(z, w), s => Some{Me.Pick(v, g, s)})), x, h,
-        +v => p => q => given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(y, w),
+      +k2 = K.and.r(c1, c2 && (c3 && (c4 && (c5 && c6))), ok)
+      +k3 = K.and.r(c2, c3 && (c4 && (c5 && c6)), k2)
+      +k4 = K.and.r(c3, c4 && (c5 && c6), k3)
+      +k5 = K.and.r(c4, c5 && c6, k4)
+      given(U32, U32, t15, Eval(c, w),
+        +v => Maybe.bind(&2, U32, U32, Eval(y, w), g => Maybe.bind(&2, U32, U32, Eval(z, w), s => Some{Me.Pick(v, g, s)})), x, h,
+        +v => p => q => (+t13: Sx.Val = Sx.Val.bool{U32.is_ne(v, 0)}; given(U32, U32, t15, Eval(y, w),
           +g => Maybe.bind(&2, U32, U32, Eval(z, w), s => Some{Me.Pick(v, g, s)}), x, q,
-          +g => p2 => q2 => given(U32, U32, Next(w, Tt.Exp.ins(e, Ids(w), n, rest), ks, xs, Exp.cost(e, r)), Eval(z, w), s => Some{Me.Pick(v, g, s)}, x, q2,
+          +g => p2 => q2 => given(U32, U32, t15, Eval(z, w), s => Some{Me.Pick(v, g, s)}, x, q2,
             +s => p3 => q3 => exp(c, w, Con{Tt.Test.ins(i, Ids(w), t), Tt.Exp.ins(y, Ids(w), U32.inc(t), Tt.Exp.ins(z, Ids(w), j,
-                Con{Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d]), rest}))}, n, ks, xs, 1n+Exp.cost(y, Exp.cost(z, 1n+r)), v, Al.and.l(c1, c2 && (c3 && (c4 && (c5 && c6))), ok), p,
-              test(w, Tt.Exp.ins(y, Ids(w), U32.inc(t), Tt.Exp.ins(z, Ids(w), j, Con{Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d]), rest})), ks, xs, Exp.cost(y, Exp.cost(z, 1n+r)), t, i, v,
-                Al.and.l(c2, c3 && (c4 && (c5 && c6)), k2), Al.and.l(c3, c4 && (c5 && c6), k3),
-                exp(y, w, Tt.Exp.ins(z, Ids(w), j, Con{Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d]), rest}), U32.inc(t), Con{t, ks}, Con{Sx.Val.bool{U32.is_ne(v, 0)}, xs},
-                  Exp.cost(z, 1n+r), g, Al.and.l(c4, c5 && c6, k4), p2,
-                  exp(z, w, Con{Tt.Pure(u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d]), rest}, j, Con{a, Con{t, ks}}, Con{Sp.Lit(g), Con{Sx.Val.bool{U32.is_ne(v, 0)}, xs}}, 1n+r, s,
-                    Al.and.l(c5, c6, k5), p3,
-                    (+v4 = Sp.Lit(Bool.pick(U32, U32.is_ne(v, 0), g, s)); pure(w, rest, Con{d, Con{a, Con{t, ks}}}, Con{Sp.Lit(s), Con{Sp.Lit(g), Con{Sx.Val.bool{U32.is_ne(v, 0)}, xs}}}, r, u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d], Nil{}, [Sx.Val.bool{U32.is_ne(v, 0)}, Sp.Lit(g), Sp.Lit(s)], v4, Al.and.r(c5, c6, k5), vals6 => g5 => {\{Tuple: _ => \{Tuple: c7 => \{Tuple: b22 => \{Tuple: a9 => _ => (a9, (b22, (c7, Unit{}))); \{}}; \{}}; \{}}; \{}} : @h23: F.Regs(Here.f(w), Con{d, Con{a, Con{t, ks}}}, Con{Sp.Lit(s), Con{Sp.Lit(g), Con{Sx.Val.bool{U32.is_ne(v, 0)}, xs}}}, vals6) -> Args([t, a, d], [Sx.Val.bool{U32.is_ne(v, 0)}, Sp.Lit(g), Sp.Lit(s)], Here.f(w), vals6)}(g5), O.select(U32.is_ne(v, 0), g, s, Tt.Ty.word(), Ln.Code.exact(C(w))), forget(w, rest, Con{a, Con{t, ks}}, Con{Sp.Lit(g), Con{Sx.Val.bool{U32.is_ne(v, 0)}, xs}}, r, u, d, v4, Sp.Lit(s), forget(w, rest, Con{t, ks}, Con{Sx.Val.bool{U32.is_ne(v, 0)}, xs}, r, u, a, v4, Sp.Lit(g), forget(w, rest, ks, xs, r, u, t, v4, Sx.Val.bool{U32.is_ne(v, 0)}, (%Equal.sym(U32, Me.Pick(v, g, s), x, T.some.inj(U32, Me.Pick(v, g, s), x, q3)) : Next(w, rest, Con{u, ks}, Con{Sp.Lit(_), xs}, r); next)))))))))))))
+                Con{t14, rest}))}, n, ks, xs, 1n+Exp.cost(y, Exp.cost(z, 1n+r)), v, K.and.l(c1, c2 && (c3 && (c4 && (c5 && c6))), ok), p,
+              test(w, Tt.Exp.ins(y, Ids(w), U32.inc(t), t16), ks, xs, Exp.cost(y, Exp.cost(z, 1n+r)), t, i, v,
+                K.and.l(c2, c3 && (c4 && (c5 && c6)), k2), K.and.l(c3, c4 && (c5 && c6), k3),
+                exp(y, w, t16, U32.inc(t), Con{t, ks}, Con{t13, xs},
+                  Exp.cost(z, 1n+r), g, K.and.l(c4, c5 && c6, k4), p2,
+                  exp(z, w, Con{t14, rest}, j, Con{a, Con{t, ks}}, Con{Sp.Lit(g), Con{t13, xs}}, 1n+r, s,
+                    K.and.l(c5, c6, k5), p3,
+                    (+v4 = Sp.Lit(Bool.pick(U32, U32.is_ne(v, 0), g, s)); pure(w, rest, Con{d, Con{a, Con{t, ks}}}, Con{Sp.Lit(s), Con{Sp.Lit(g), Con{t13, xs}}}, r, u, Tt.Ty.word(), Sx.Opc.Select{}, [t, a, d], Nil{}, [t13, Sp.Lit(g), Sp.Lit(s)], v4, K.and.r(c5, c6, k5), vals6 => g5 => {\{Tuple: _ => \{Tuple: c7 => \{Tuple: b22 => \{Tuple: a9 => _ => (a9, (b22, (c7, Unit{}))); \{}}; \{}}; \{}}; \{}} : @h23: F.Regs(Here.f(w), Con{d, Con{a, Con{t, ks}}}, Con{Sp.Lit(s), Con{Sp.Lit(g), Con{t13, xs}}}, vals6) -> Args([t, a, d], [t13, Sp.Lit(g), Sp.Lit(s)], Here.f(w), vals6)}(g5), O.select(U32.is_ne(v, 0), g, s, Tt.Ty.word(), Ln.Code.exact(C(w))), forget(w, rest, Con{a, Con{t, ks}}, Con{Sp.Lit(g), Con{t13, xs}}, r, u, d, v4, Sp.Lit(s), forget(w, rest, Con{t, ks}, Con{t13, xs}, r, u, a, v4, Sp.Lit(g), forget(w, rest, ks, xs, r, u, t, v4, t13, (%Equal.sym(U32, Me.Pick(v, g, s), x, K.some.inj(U32, Me.Pick(v, g, s), x, q3)) : Next(w, rest, Con{u, ks}, Con{Sp.Lit(_), xs}, r); next))))))))))))))
     case Sh.Exp.lane{}:
       +f = Here.f(w)
       +c1 = F.New(n, F.Fix.n0(f), ks)
       +c2 = F.New(U32.inc(n), F.Fix.n0(f), Con{n, ks})
-      vals4 => bs2 => left2 => env2 => le2 => load.go(w, Con{Sx.Ins.pure{U32.inc(n), Tt.Ty.word(), Sx.Opc.CompositeExtract{}, [n], [0]}, rest}, ks, xs, 1n+r, n, Tt.Ty.three(), 12, 12, Tt.Ty.three(), Input(w), Al.and.l(c1, c2, ok), vals4, bs2, left2, env2, le2, {\{Tuple: _ => \{Tuple: _ => \{Tuple: a6 => _ => a6; \{}}; \{}}; \{}} : @h3: F.Globals(Here.f(w), vals4) -> F.Has(Here.f(w), vals4, 12, Sp.Var(12, Tt.Ty.three()))}(env.globals(w, ks, xs, vals4, bs2, env2)), {\{Tuple: _ => b3 => b3; \{}} : @h22: Seen(Here.f(w), Here.vs(w), Here.vt(w)) -> {Tr.Tree.get(Sx.Val, Here.vt(w), 12) == Some{Sx.Val.parts{Con{Sp.Lit(F.Fix.lane(Here.f(w))), F.Fix.more(Here.f(w))}}} : Maybe<&2, Sx.Val>}}(env.seen(w, ks, xs, vals4, bs2, env2)), pure(w, rest, Con{n, ks}, Con{Input(w), xs}, r, U32.inc(n), Tt.Ty.word(), Sx.Opc.CompositeExtract{}, [n], [0], [Input(w)], Sp.Lit(F.Fix.lane(f)), Al.and.r(c1, c2, ok), vals => g => one(f, vals, n, Input(w), ks, xs, g), O.extract(Sp.Lit(F.Fix.lane(f)), F.Fix.more(f), Tt.Ty.word(), Ln.Code.exact(C(w))), forget(w, rest, ks, xs, r, U32.inc(n), n, Sp.Lit(F.Fix.lane(f)), Input(w), (%Equal.sym(U32, F.Fix.lane(f), x, T.some.inj(U32, F.Fix.lane(f), x, h)) : Next(w, rest, Con{U32.inc(n), ks}, Con{Sp.Lit(_), xs}, r); next))))
+      vals4 => bs2 => left2 => env2 => le2 => load.go(w, Con{Sx.Ins.pure{U32.inc(n), Tt.Ty.word(), Sx.Opc.CompositeExtract{}, [n], [0]}, rest}, ks, xs, 1n+r, n, Tt.Ty.three(), 12, 12, Tt.Ty.three(), Input(w), K.and.l(c1, c2, ok), vals4, bs2, left2, env2, le2, {\{Tuple: _ => \{Tuple: _ => \{Tuple: a6 => _ => a6; \{}}; \{}}; \{}} : @h3: F.Globals(Here.f(w), vals4) -> F.Has(Here.f(w), vals4, 12, Sp.Var(12, Tt.Ty.three()))}(env.globals(w, ks, xs, vals4, bs2, env2)), {\{Tuple: _ => b3 => b3; \{}} : @h22: Seen(Here.f(w), Here.vs(w), Here.vt(w)) -> {Tr.Tree.get(Sx.Val, Here.vt(w), 12) == Some{Sx.Val.parts{Con{Sp.Lit(F.Fix.lane(Here.f(w))), F.Fix.more(Here.f(w))}}} : Maybe<&2, Sx.Val>}}(env.seen(w, ks, xs, vals4, bs2, env2)), pure(w, rest, Con{n, ks}, Con{Input(w), xs}, r, U32.inc(n), Tt.Ty.word(), Sx.Opc.CompositeExtract{}, [n], [0], [Input(w)], Sp.Lit(F.Fix.lane(f)), K.and.r(c1, c2, ok), vals => g => one(f, vals, n, Input(w), ks, xs, g), {==}, forget(w, rest, ks, xs, r, U32.inc(n), n, Sp.Lit(F.Fix.lane(f)), Input(w), (%Equal.sym(U32, F.Fix.lane(f), x, K.some.inj(U32, F.Fix.lane(f), x, h)) : Next(w, rest, Con{U32.inc(n), ks}, Con{Sp.Lit(_), xs}, r); next))))

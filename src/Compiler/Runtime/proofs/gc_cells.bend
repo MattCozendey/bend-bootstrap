@@ -12,6 +12,8 @@ import ./gc_mem.bend as M
 import ./gc_keep.bend as Kp
 import ./gc_size.bend as Z
 import ./gc_write.bend as Wr
+import ../../../Shared/proofs/split.bend as Spl
+import ./terms.bend as Te
 
 # Bounds
 # ------
@@ -42,27 +44,27 @@ def below(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp
       (b, (K.le.trans(4n, hp, end, b, K.le.trans(hp, Nat.add(Rt.Layout.spare(y), lim), end, x, te)), te))
 
 def ended(+y: Rt.Layout, -q: Sp.Lim, -max: Nat, -r: Sp.Regs, -g: Hp.Eng, -new: List<&2, Sp.Spot>, -old: List<&2, Sp.Spot>, live: Hp.Live(y, q, max, r, g, new, old)) ->
-  {Sp.Regs.end(r) == Nat.mul(Hp.Eng.pages(g), Nt.Page.words()) : Nat}:
+  {Sp.Regs.end(r) == Hp.mul.words(g) : Nat}:
   ((_, (_, (e, _))), _) = live
   e
 
 # a word below the end is in the memory
-def has.end(+a: Nat, -end: Nat, +pages: Nat, e: {end == Nat.mul(pages, Nt.Page.words()) : Nat}, h: Sp.Le(1n+a, end)) -> {Nt.Mem.has(a, pages) == True{} : Bool}:
-  K.le.lt(a, Nat.mul(pages, Nt.Page.words()), (%e : Sp.Le(1n+a, _); h : Sp.Le(1n+a, Nat.mul(pages, Nt.Page.words()))))
+def has.end(+a: Nat, -end: Nat, +pages: Nat, e: {end == Te.mul.of2(pages) : Nat}, h: Sp.Le(1n+a, end)) -> K.Yes(Nt.Mem.has(a, pages)):
+  K.le.lt(a, Te.mul.of2(pages), (%e : Sp.Le(1n+a, _); h : Sp.Le(1n+a, Te.mul.of2(pages))))
 
 # Where words are in no cell
 # --------------------------
 
 # the old space, when new cells go to the nursery
-def old.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +n: Nat, +top: Nat, small: {Hp.Regs.is_small(y, r) == True{} : Bool},
+def old.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, +n: Nat, +top: Nat, small: K.Yes(Hp.Regs.is_small(y, r)),
   e: {Hp.Regs.lim(r) == Rt.Layout.lim(y) : Nat}, +from: Nt.Wd, +to: Nt.Wd, +fo: Sp.Regs.aged(from, to, old, Rt.Layout.old(y), top),
-  room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), {Hp.Regs.is_small(y, r) == False{} : Bool})) -> Hp.Spots.apart(old, a, n):
+  room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), K.No(Hp.Regs.is_small(y, r)))) -> Hp.Spots.apart(old, a, n):
   match room:
     case Inl{g}:
       Wr.old.below(from, to, old, Rt.Layout.old(y), top, fo, a, n,
         (%Wr.lim.eq(y, fine) : Sp.Le(Nat.add(n, a), _); %e : Sp.Le(Nat.add(n, a), Nat.add(Rt.Layout.spare(y), _)); g : Sp.Le(Nat.add(n, a), Rt.Layout.old(y))))
     case Inr{g}:
-      K.ff(Hp.Spots.apart(old, a, n), Equal.trans(Bool, False{}, Hp.Regs.is_small(y, r), True{}, Equal.sym(Bool, Hp.Regs.is_small(y, r), False{}, g), small))
+      K.ff(Hp.Spots.apart(old, a, n), (%g : {_ == True{} : Bool}; small))
 
 def low.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old)) -> Sp.Le(4n, Sp.Regs.hp(r)):
   K.p2.fst(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))), below(y, fine, r, new, old, fit))
@@ -71,8 +73,9 @@ def end.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +r: Sp.Regs, +new: List<&2, 
   Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))):
   K.p2.snd(Sp.Le(4n, Sp.Regs.hp(r)), Sp.And(Sp.Le(4n, Sp.Regs.end(r)), Sp.Le(Hp.Regs.most(y, r), Sp.Regs.end(r))), below(y, fine, r, new, old, fit))
 
+
 def hp.apart(+y: Rt.Layout, +fine: Sp.Layout.fine(y), r: Sp.Regs, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +fit: Sp.Regs.fit(y, r, new, old), +a: Nat, +n: Nat, +past: Sp.Le(Sp.Regs.hp(r), a),
-  +room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), {Hp.Regs.is_small(y, r) == False{} : Bool})) -> Sp.And(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n)):
+  +room: Sp.Alt(Sp.Le(Nat.add(n, a), Hp.Regs.most(y, r)), K.No(Hp.Regs.is_small(y, r)))) -> Sp.And(Hp.Spots.apart(new, a, n), Hp.Spots.apart(old, a, n)):
   match r fit:
     case Sp.Regs{+hp, +lim, +from, +to, +top, +full, +end, +next} Inl{in}:
       (e, (fn, (_, (fo, _)))) = in
@@ -126,7 +129,7 @@ def Hp.up.holds(y, fine, q, max, m, r, g, new, old, live, t, d, xs, holds, size,
 def Hp.store(y, q, max, m, r, g, new, old, live, a, w, le, no):
   %Equal.sym(Bool, Bool.and(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at()))), True{},
     K.and.i(Nt.Mem.has(a, Hp.Eng.pages(g)), Bool.not(Nat.is_eq(a, Nt.Flat.at())), has.end(a, Sp.Regs.end(r), Hp.Eng.pages(g), ended(y, q, max, r, g, new, old, live), K.lt.le(a, Sp.Regs.end(r), le)),
-      (%Equal.sym(Bool, Nat.is_eq(a, Nt.Flat.at()), False{}, no) : {Bool.not(_) == True{} : Bool}; {==} : {Bool.not(Nat.is_eq(a, Nt.Flat.at())) == True{} : Bool}))) :
+      (%Equal.sym(Bool, Nat.is_eq(a, Nt.Flat.at()), False{}, no) : K.Yes(Bool.not(_)); {==} : K.Yes(Bool.not(Nat.is_eq(a, Nt.Flat.at())))))) :
     {Nt.State.store.if(_, a, w, m, Sp.Regs.words(r), Hp.Eng.pages(g), Hp.Eng.max(g), Hp.Eng.oks(g)) == Some{Hp.State.of(Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}
   {==}
 

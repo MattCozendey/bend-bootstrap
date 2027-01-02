@@ -33,18 +33,18 @@ def one(-G: U32 -> U32 -> Data, +hx: U32, +lx: U32, +a: U32, +b: U32, q: K.P2({h
 # What fits
 # ---------
 
-def take(b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: {Nt.Op.fit(b, v) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}):
+def take(b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: {Nt.Op.fit(b, v) == Some{w} : Maybe<&2, Nt.Wd>}) -> K.P2(K.Yes(b), {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}):
   match b:
     case True{}:
       ({==}, e)
     case False{}:
-      K.none.some(Nt.Wd, K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
+      K.none.some(Nt.Wd, K.P2(K.Yes(b), {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}), w, e)
 
-def ok(-b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>})) -> {b == True{} : Bool}:
+def ok(-b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: K.P2(K.Yes(b), {Some{v} == Some{w} : Maybe<&2, Nt.Wd>})) -> K.Yes(b):
   (x, _) = e
   x
 
-def it(-b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: K.P2({b == True{} : Bool}, {Some{v} == Some{w} : Maybe<&2, Nt.Wd>})) -> {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}:
+def it(-b: Bool, -v: Nt.Wd, -w: Nt.Wd, e: K.P2(K.Yes(b), {Some{v} == Some{w} : Maybe<&2, Nt.Wd>})) -> {Some{v} == Some{w} : Maybe<&2, Nt.Wd>}:
   (_, x) = e
   x
 

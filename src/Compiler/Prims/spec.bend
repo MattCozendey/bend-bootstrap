@@ -15,6 +15,7 @@ import ../../Eval/impl.bend as El
 import ../../Program/impl.bend as Pg
 import ../Names/impl.bend as Nm
 import ./impl.bend as Pm
+import ../../Shared/f32.bend as Zf32
 
 # Numbers as terms
 # ----------------
@@ -283,11 +284,6 @@ law nat_divmod_go:
   for +b: Nat
   Gives(ds, k, [On(T.nat(a)), On(T.nat(b)), On(T.nat(0n)), On(T.nat(0n))], T.both(T.nat(Nat.div(a, 1n+b)), T.nat(Nat.mod(a, 1n+b))))
 
-def Bits(u: U32) -> Word(32n):
-  match u:
-    case U32{w}:
-      w
-
 # from 32 bits on, by a number that is not 0
 law u32_divmod_go:
   for +ds: List<&2, Bk.Def>
@@ -298,7 +294,7 @@ law u32_divmod_go:
   for +v: Word(32n)
   for +b: U32
   for h0: {U32.is_zero(b) == False{} : Bool}
-  Gives(ds, k, [On(T.nat(32n)), On(T.word(32n, v)), On(T.u32(b))], T.both(T.word(32n, Bits(U32.div(U32{v}, b))), T.u32(U32.mod(U32{v}, b))))
+  Gives(ds, k, [On(T.nat(32n)), On(T.word(32n, v)), On(T.u32(b))], T.both(T.word(32n, Zf32.Float32.bits(U32.div(U32{v}, b))), T.u32(U32.mod(U32{v}, b))))
 
 # U32
 # ---

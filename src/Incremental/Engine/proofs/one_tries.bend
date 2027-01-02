@@ -56,14 +56,14 @@ def node.self(v: Maybe<&2, Lk.Member>, +k: Name()) -> Node(v, Nm.Name.hash(k), k
     case None{}:
       Unit{}
 
-def has.hash(+i: U32, +j: Name(), +h: U32, +k: Name(), +b: Bool, eb: {U32.is_eq(i, h) == b : Bool}, e: {Nm.Same.if(b, j, k) == True{} : Bool}) -> {i == h : U32}:
+def has.hash(+i: U32, +j: Name(), +h: U32, +k: Name(), +b: Bool, eb: {U32.is_eq(i, h) == b : Bool}, e: K.Yes(Nm.Same.if(b, j, k))) -> {i == h : U32}:
   match b:
     case True{}:
       Q.eq.of(i, h, eb)
     case False{}:
       K.ff({i == h : U32}, e)
 
-def has.name(+i: U32, +j: Name(), +h: U32, +k: Name(), e: {Nm.Node.has(i, j, h, k) == True{} : Bool}) -> {j == k : Name()}:
+def has.name(+i: U32, +j: Name(), +h: U32, +k: Name(), e: K.Yes(Nm.Node.has(i, j, h, k))) -> {j == k : Name()}:
   Np.name.eq(j, k, Np.same.t(U32.is_eq(i, h), j, k, e))
 
 # FACT: a new number, at any hash h: a node that was not there has no member
@@ -100,7 +100,8 @@ def put(t: Tree(), +b: U32, +k: Name(), +v: Maybe<&2, Lk.Member>, w: Right(t)) -
     case Nm.Trie.empty{}:
       (node.self(v, k), (Unit{}, Unit{}))
     case Nm.Trie.node{+i, +j, +m, +lo, +hi}:
-      {\{True: _ => here2 => \{Tuple: _ => r => (here2({==}), r); \{}}; \{False: \{True: here2 => \{Tuple: a => \{Tuple: b2 => c => (a, (put(lo, U32.shr(b), k, v, b2), c)); \{}}; \{}}; \{False: here2 => \{Tuple: a => \{Tuple: b2 => c => (a, (b2, put(hi, U32.shr(b), k, v, c))); \{}}; \{}}; \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @here2: ({has2 == True{} : Bool} -> Node(v, i, j)) -> @w2: K.P2(Node(m, i, j), K.P2(Right(lo), Right(hi))) -> Right(Nm.Put.if(Lk.Member, has2, zero2, x3 => Nm.Trie.node{i, j, v, lo, hi}, x3 => Nm.Trie.node{i, j, m, Nm.Trie.put(Lk.Member, lo, U32.shr(b), Nm.Name.hash(k), k, v), hi}, x3 => Nm.Trie.node{i, j, m, lo, Nm.Trie.put(Lk.Member, hi, U32.shr(b), Nm.Name.hash(k), k, v)}))}(Nm.Node.has(i, j, Nm.Name.hash(k), k), Nm.Bit.is_zero(b), +e => (%Equal.sym(Name(), j, k, has.name(i, j, Nm.Name.hash(k), k, e)) : Node(v, i, _); %Equal.sym(U32, i, Nm.Name.hash(k), has.hash(i, j, Nm.Name.hash(k), k, U32.is_eq(i, Nm.Name.hash(k)), {==}, e)) : Node(v, _, k); node.self(v, k)), w)
+      +t1 = Nm.Name.hash(k)
+      {\{True: _ => here2 => \{Tuple: _ => r => (here2({==}), r); \{}}; \{False: \{True: here2 => \{Tuple: a => \{Tuple: b2 => c => (a, (put(lo, U32.shr(b), k, v, b2), c)); \{}}; \{}}; \{False: here2 => \{Tuple: a => \{Tuple: b2 => c => (a, (b2, put(hi, U32.shr(b), k, v, c))); \{}}; \{}}; \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @here2: (K.Yes(has2) -> Node(v, i, j)) -> @w2: K.P2(Node(m, i, j), K.P2(Right(lo), Right(hi))) -> Right(Nm.Put.if(Lk.Member, has2, zero2, x3 => Nm.Trie.node{i, j, v, lo, hi}, x3 => Nm.Trie.node{i, j, m, Nm.Trie.put(Lk.Member, lo, U32.shr(b), t1, k, v), hi}, x3 => Nm.Trie.node{i, j, m, lo, Nm.Trie.put(Lk.Member, hi, U32.shr(b), t1, k, v)}))}(Nm.Node.has(i, j, t1, k), Nm.Bit.is_zero(b), +e => (%Equal.sym(Name(), j, k, has.name(i, j, t1, k, e)) : Node(v, i, _); %Equal.sym(U32, i, t1, has.hash(i, j, t1, k, U32.is_eq(i, t1), {==}, e)) : Node(v, _, k); node.self(v, k)), w)
 
 def numbers(ps: List<&2, Lk.Put>, +ms: Members(), w: All(ms)) -> All(Lk.Members.numbers(ps, ms)):
   match ps:
@@ -115,7 +116,7 @@ def edits(es: List<&2, Lk.Edit>, +ms: Members(), w: All(ms)) -> All(Lk.Edits.mem
       w
     case Con{Lk.Edit{+h, _, +p}, +rest}:
       +v = Lk.Edit.member(p, Lk.Homes.get(Lk.Member, h, ms))
-      edits(rest, Lk.Homes.set(Lk.Member, h, v, ms), {\{Nt.Home.def: \{Nt.Side.call: +k => \{Lk.Homes: +cs => _ => _ => \{Tuple: a => r => (put(cs, Nm.Name.hash(k), k, v, a), r); \{}}; \{}}; \{Nt.Side.value: +k => \{Lk.Homes: _ => +vs => _ => \{Tuple: a => \{Tuple: b => c => (a, (put(vs, Nm.Name.hash(k), k, v, b), c)); \{}}; \{}}; \{}}; \{Nt.Side.tree: +k => \{Lk.Homes: _ => _ => +ts => \{Tuple: a => \{Tuple: b => c => (a, (b, put(ts, Nm.Name.hash(k), k, v, c))); \{}}; \{}}; \{}}; \{}}}}; \{Nt.Home.rt: \{Lk.Homes: _ => _ => _ => r => r; \{}}; \{}}} : @h2: Nt.Home -> @ms2: Members() -> @w2: All(ms2) -> All(Lk.Homes.set(Lk.Member, h2, v, ms2))}(h, ms, w))
+      edits(rest, Lk.Homes.set(Lk.Member, h, v, ms), {\{Nt.Home.def: \{Nt.Side.call: +k => \{Lk.Homes: cs => _ => _ => \{Tuple: a => r => (put(cs, Nm.Name.hash(k), k, v, a), r); \{}}; \{}}; \{Nt.Side.value: +k => \{Lk.Homes: _ => vs => _ => \{Tuple: a => \{Tuple: b => c => (a, (put(vs, Nm.Name.hash(k), k, v, b), c)); \{}}; \{}}; \{}}; \{Nt.Side.tree: +k => \{Lk.Homes: _ => _ => ts => \{Tuple: a => \{Tuple: b => c => (a, (b, put(ts, Nm.Name.hash(k), k, v, c))); \{}}; \{}}; \{}}; \{}}}}; \{Nt.Home.rt: \{Lk.Homes: _ => _ => _ => r => r; \{}}; \{}}} : @h2: Nt.Home -> @ms2: Members() -> @w2: All(ms2) -> All(Lk.Homes.set(Lk.Member, h2, v, ms2))}(h, ms, w))
 
 # Steps
 # -----
@@ -147,10 +148,11 @@ def anew(+m: Lk.Linked, +deep: Nat) -> All(Lk.Linked.members(Lk.Step.linked(Lk.S
 
 # FACT: after a step
 def step(+l: Lk.Linked, +rt: Ob.Obj, +es: List<&2, Lk.Edit>, w: All(Lk.Linked.members(l))) -> All(Lk.Linked.members(Lk.Step.linked(Lk.Linked.step(l, rt, es)))):
+  +t1 = Lk.Linked.edited(l, rt, es)
   +d = Lk.Pages.depth()
   +s = Mk.Tried(l, rt, es, d)
   %Equal.sym(Lk.Step, Lk.Linked.step(l, rt, es), Lk.Step.again(Lk.Step.keeps(Mk.Tried(l, rt, es, Lk.Pages.depth())), Mk.Tried(l, rt, es, Lk.Pages.depth()), Lk.Pages.depth()), Mk.step.is(l, rt, es)) : All(Lk.Linked.members(Lk.Step.linked(_)))
-  By.bool(Lk.Step.keeps(s), b2 => All(Lk.Linked.members(Lk.Step.linked(Lk.Step.again(b2, s, d)))), By.bool(Mk.Starts(l, rt, es), b => All(Lk.Linked.members(Lk.Step.linked(Lk.Step.if(b, l, Lk.Linked.edited(l, rt, es), es, d)))), on(l, Lk.Linked.edited(l, rt, es), es, d, edited(l, rt, es, w)), anew(Lk.Linked.edited(l, rt, es), d)), anew(Lk.Step.linked(s), d))
+  By.bool(Lk.Step.keeps(s), b2 => All(Lk.Linked.members(Lk.Step.linked(Lk.Step.again(b2, s, d)))), By.bool(Mk.Starts(l, rt, es), b => All(Lk.Linked.members(Lk.Step.linked(Lk.Step.if(b, l, t1, es, d)))), on(l, t1, es, d, edited(l, rt, es, w)), anew(t1, d)), anew(Lk.Step.linked(s), d))
 
 # FACT: after any turns
 def turns(ts: Tn.Turns()) -> All(Lk.Linked.members(Tn.Turns.linked(ts))):
@@ -161,14 +163,15 @@ def turns(ts: Tn.Turns()) -> All(Lk.Linked.members(Tn.Turns.linked(ts))):
       step(Tn.Turns.linked(rest), Tn.Turn.runtime(t), Tn.Turn.edits(t), turns(rest))
 
 # FACT: one finds nothing by a hash that is not that of the name
-def wrong(t: Tree(), +b: U32, +h: U32, +k: Name(), w: Right(t), +ne: {U32.is_eq(h, Nm.Name.hash(k)) == False{} : Bool}) -> {Nm.Trie.find(Lk.Member, t, b, h, k) == None{} : Maybe<&2, Lk.Member>}:
+def wrong(t: Tree(), +b: U32, +h: U32, +k: Name(), w: Right(t), +ne: K.No(U32.is_eq(h, Nm.Name.hash(k)))) -> {Nm.Trie.find(Lk.Member, t, b, h, k) == None{} : Maybe<&2, Lk.Member>}:
   match t:
     case Nm.Trie.empty{}:
       {==}
     case Nm.Trie.node{+i, +j, +v, +lo, +hi}:
       (a, bc) = w
       (l, r) = bc
-      {\{True: _ => \{None: eh2 => a2 => {==}; \{Some: +w2824 => eh2 => a2 => (+e = {eh2 : {Nm.Node.has(i, j, h, k) == True{} : Bool}}; +ih = {has.hash(i, j, h, k, U32.is_eq(i, h), {==}, e) : {i == h : U32}}; K.ff({Some{w2824} == None{} : Maybe<&2, Lk.Member>}, Equal.trans(Bool, False{}, U32.is_eq(h, Nm.Name.hash(k)), True{}, Equal.sym(Bool, U32.is_eq(h, Nm.Name.hash(k)), False{}, ne), (%ih : {U32.is_eq(_, Nm.Name.hash(k)) == True{} : Bool}; (%has.name(i, j, h, k, e) : {U32.is_eq(i, Nm.Name.hash(_)) == True{} : Bool}; (%a2 : {U32.is_eq(i, _) == True{} : Bool}; Q.eq.same(i))))))); \{}}}; \{False: \{True: _ => eh2 => a2 => wrong(lo, U32.shr(b), h, k, l, ne); \{False: _ => eh2 => a2 => wrong(hi, U32.shr(b), h, k, r, ne); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @v2: Maybe<&2, Lk.Member> -> @eh2: {Nm.Node.has(i, j, h, k) == has2 : Bool} -> @a2: Node(v2, i, j) -> {Nm.Find.if(Lk.Member, has2, zero2, v2, x => Nm.Trie.find(Lk.Member, lo, U32.shr(b), h, k), x => Nm.Trie.find(Lk.Member, hi, U32.shr(b), h, k)) == None{} : Maybe<&2, Lk.Member>}}(Nm.Node.has(i, j, h, k), Nm.Bit.is_zero(b), v, {==}, a)
+      +t1 = Nm.Node.has(i, j, h, k)
+      {\{True: _ => \{None: eh2 => a2 => {==}; \{Some: w2824 => eh2 => a2 => (+e = {eh2 : K.Yes(t1)}; +ih = {has.hash(i, j, h, k, U32.is_eq(i, h), {==}, e) : {i == h : U32}}; K.ff({Some{w2824} == None{} : Maybe<&2, Lk.Member>}, (%ne : {_ == True{} : Bool}; (%ih : K.Yes(U32.is_eq(_, Nm.Name.hash(k))); (%has.name(i, j, h, k, e) : K.Yes(U32.is_eq(i, Nm.Name.hash(_))); (%a2 : K.Yes(U32.is_eq(i, _)); Q.eq.same(i))))))); \{}}}; \{False: \{True: _ => eh2 => a2 => wrong(lo, U32.shr(b), h, k, l, ne); \{False: _ => eh2 => a2 => wrong(hi, U32.shr(b), h, k, r, ne); \{}}}; \{}}} : @has2: Bool -> @zero2: Bool -> @v2: Maybe<&2, Lk.Member> -> @eh2: {t1 == has2 : Bool} -> @a2: Node(v2, i, j) -> {Nm.Find.if(Lk.Member, has2, zero2, v2, x => Nm.Trie.find(Lk.Member, lo, U32.shr(b), h, k), x => Nm.Trie.find(Lk.Member, hi, U32.shr(b), h, k)) == None{} : Maybe<&2, Lk.Member>}}(t1, Nm.Bit.is_zero(b), v, {==}, a)
 
 def side(s: Nt.Side, ms: Members(), w: All(ms)) -> Right(Lk.Homes.side(Lk.Member, s, ms)):
   match s ms w:

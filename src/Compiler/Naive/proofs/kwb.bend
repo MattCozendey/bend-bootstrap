@@ -23,6 +23,10 @@ import ./kwp.bend as Kp
 import ./kwj.bend as Kj
 import ./kwm2.bend as K2
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as Ki
+import ../../../Shared/shared.bend as Sd
+import ./terms.bend as Te
+import ../../Flat/proofs/terms.bend as Te2
 
 # App q f x: the variable x is the next argument of f
 # ---------------------------------------------------
@@ -49,9 +53,9 @@ def cva.eq(-v: Nat, t: Maybe<&2, Bool>) -> {Mk.cva(v, t) == Nv.Call.arg{vof(v, t
       {==}
 
 # the machine's argument is the value of the variable
-def argv.bad(-es: Gh.G, -v: Nat, +sg: Nm.Trie<Nv.Sig>, h: Sigma<&2, &2, Nat, j => {Gh.ng(es, v) == Gh.G.bad{j} : Gh.G}>) -> {Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}} == Gh.val(sg, Gh.ng(es, v)) : Cd.Val}:
+def argv.bad(-es: Gh.G, -v: Nat, +sg: Nm.Trie<Nv.Sig>, h: Sigma<&2, &2, Nat, j => {Gh.ng(es, v) == Gh.G.bad{j} : Gh.G}>) -> {Te.exp.stuck() == Gh.val(sg, Gh.ng(es, v)) : Cd.Val}:
   (+j, e) = h
-  %Equal.sym(Gh.G, Gh.ng(es, v), Gh.G.bad{j}, e) : {Cd.Val.exp{Cd.Code.stuck{}, Cd.Val.nil{}} == Gh.val(sg, _) : Cd.Val}
+  %Equal.sym(Gh.G, Gh.ng(es, v), Gh.G.bad{j}, e) : {Te.exp.stuck() == Gh.val(sg, _) : Cd.Val}
   {==}
 
 def argv.ok(t: Maybe<&2, Bool>, +es: Gh.G, +v: Nat, +sg: Nm.Trie<Nv.Sig>, eg: {List.get(&2, Bool, Gh.tns(es), v) == t : Maybe<&2, Bool>}) -> {L.argv(vof(v, t), Gh.val(sg, es)) == Gh.val(sg, Gh.ng(es, v)) : Cd.Val}:
@@ -61,8 +65,8 @@ def argv.ok(t: Maybe<&2, Bool>, +es: Gh.G, +v: Nat, +sg: Nm.Trie<Nv.Sig>, eg: {L
     case None{}:
       argv.bad(es, v, sg, Gh.ng.none(es, v, eg))
 
-def iok.arg(tree: Bool, dead: Bool, t: Maybe<&2, Bool>, -fx: Bool, er: {Bool.or(Bool.or(tree, dead), Mk.is_sf(t)) == True{} : Bool}, hf: Gh.Imp(Mk.is_sf(t), {fx == True{} : Bool})) ->
-  {Bool.or(tree && tof(t), Bool.or(dead, fx)) == True{} : Bool}:
+def iok.arg(tree: Bool, dead: Bool, t: Maybe<&2, Bool>, -fx: Bool, er: Ki.Yes(Bool.or(Bool.or(tree, dead), Mk.is_sf(t))), hf: Gh.Imp(Mk.is_sf(t), Ki.Yes(fx))) ->
+  Ki.Yes(Bool.or(tree && tof(t), Bool.or(dead, fx))):
   match tree dead t:
     case True{} _ Some{True{}}:
       {==}
@@ -70,18 +74,16 @@ def iok.arg(tree: Bool, dead: Bool, t: Maybe<&2, Bool>, -fx: Bool, er: {Bool.or(
       {==}
     case True{} True{} Some{False{}}:
       {==}
-    case True{} False{} Some{False{}}:
+    case _ False{} Some{False{}}:
       hf
     case False{} True{} _:
       {==}
-    case False{} False{} Some{False{}}:
-      hf
     case False{} False{} Some{True{}}:
-      K.ff({fx == True{} : Bool}, er)
+      Ki.ff(Ki.Yes(fx), er)
     case False{} False{} None{}:
-      K.ff({fx == True{} : Bool}, er)
+      Ki.ff(Ki.Yes(fx), er)
 
-def full.sf(t: Maybe<&2, Bool>, +es: Gh.G, +v: Nat, -ds: List<&2, Bk.Def>, hs: Gh.we(es, ds), eg: {List.get(&2, Bool, Gh.tns(es), v) == t : Maybe<&2, Bool>}) -> Gh.Imp(Mk.is_sf(t), {Gh.full(Gh.ng(es, v)) == True{} : Bool}):
+def full.sf(t: Maybe<&2, Bool>, +es: Gh.G, +v: Nat, -ds: List<&2, Bk.Def>, hs: Gh.we(es, ds), eg: {List.get(&2, Bool, Gh.tns(es), v) == t : Maybe<&2, Bool>}) -> Gh.Imp(Mk.is_sf(t), Ki.Yes(Gh.full(Gh.ng(es, v)))):
   match t:
     case Some{False{}}:
       Gh.ng.full(es, v, ds, hs, eg)
@@ -90,7 +92,7 @@ def full.sf(t: Maybe<&2, Bool>, +es: Gh.G, +v: Nat, -ds: List<&2, Bk.Def>, hs: G
     case None{}:
       {==}
 
-def out.hd(u: Bk.Term, -sg: Nm.Trie<Nv.Sig>, -tn: List<&2, Bool>, -me: Maybe<&2, List<&2, Word(8n)>>, -ds: List<&2, Nv.Pend>) -> {Nv.Term.out(sg, u, tn, me, Some{El.Term.takes(El.Term.head(u))}, ds) == Nv.Term.out(sg, u, tn, me, None{}, ds) : Nv.Out}:
+def out.hd(u: Bk.Term, -sg: Nm.Trie<Nv.Sig>, -tn: List<&2, Bool>, -me: Maybe<&2, List<&2, Word(8n)>>, -ds: List<&2, Nv.Pend>) -> {Nv.Term.out(sg, u, tn, me, Some{Te.takes.head(u)}, ds) == Nv.Term.out(sg, u, tn, me, None{}, ds) : Nv.Out}:
   match u:
     case Bk.Term.Var{_}:
       {==}
@@ -143,7 +145,7 @@ def ZOk(me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val) -> Data:
 def NOk(dl: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.Val, -p: Cd.Val) -> Data:
   match dl me:
     case Nil{} None{}:
-      K.P2({p == Cd.Val.nil{} : Cd.Val}, {Z == Cd.Val.nil{} : Cd.Val})
+      Ki.P2({p == Cd.Val.nil{} : Cd.Val}, {Z == Cd.Val.nil{} : Cd.Val})
     case _ _:
       Gh.Tt()
 
@@ -152,7 +154,7 @@ def nok(p: Pd.Pn, Y: List<&2, Pd.FI>, me: Maybe<&2, List<&2, Word(8n)>>, -Z: Cd.
     case Pd.Pn.args{Nil{}} Nil{} None{}:
       ({==}, hz)
     case Pd.Pn.args{Nil{}} Con{_, _} None{}:
-      K.ff(K.P2({Pd.pl(sg, p, Y) == Cd.Val.nil{} : Cd.Val}, {Z == Cd.Val.nil{} : Cd.Val}), hl)
+      Ki.ff(Ki.P2({Pd.pl(sg, p, Y) == Cd.Val.nil{} : Cd.Val}, {Z == Cd.Val.nil{} : Cd.Val}), hl)
     case Pd.Pn.args{Nil{}} _ Some{_}:
       {==}
     case Pd.Pn.args{Con{Pd.AI{_, _, _}, _}} _ _:
@@ -169,10 +171,12 @@ def arg.k(o: Nv.Out, X: Nv.Out, dl: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Wo
   match o X dl me:
     case Nv.Out{+s, +c, _, _, _} _ Nil{} None{}:
       (+hp1, hz) = hp
+      -t1 = N.St(c, N.en2(Cd.Val.nil{}, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs)
       +l = P.pick(Nv.Call.arg.needs(v, s), vs)
       +c2 = Nv.Call.arg.code(None{}, v, dead, s, t, Nil{}, c)
-      %Equal.sym(Cd.Val, Z, Cd.Val.nil{}, hz) : K.KR(kd, N.St(Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c2}, P.en1(l), fs), N.St(c, N.en2(_, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs))
-      K.kr.trans(kd, N.St(Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c2}, P.en1(l), fs), N.St(c2, N.en2(Cd.Val.nil{}, l, Cd.Val.nil{}), fs), N.St(c, N.en2(Cd.Val.nil{}, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs), (1n, {==}), K.kr.of1(kd, N.St(c2, N.en2(Cd.Val.nil{}, l, Cd.Val.nil{}), fs), N.St(c, N.en2(Cd.Val.nil{}, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs), L.arg.run(None{}, Cd.Val.nil{}, v, dead, s, t, Nil{}, c, kd, vs, Cd.Val.nil{}, w, fs, Equal.trans(Cd.Val, Cd.Val.nil{}, p, w, Equal.sym(Cd.Val, p, Cd.Val.nil{}, hp1), ha))))
+      -t2 = N.St(c2, N.en2(Cd.Val.nil{}, l, Cd.Val.nil{}), fs)
+      %Equal.sym(Cd.Val, Z, Cd.Val.nil{}, hz) : K.KR(kd, N.St(Te2.cut.e(c2), P.en1(l), fs), N.St(c, N.en2(_, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs))
+      K.kr.trans(kd, N.St(Te2.cut.e(c2), P.en1(l), fs), t2, t1, (1n, {==}), K.kr.of1(kd, t2, t1, L.arg.run(None{}, Cd.Val.nil{}, v, dead, s, t, Nil{}, c, kd, vs, Cd.Val.nil{}, w, fs, (%hp1 : {_ == w : Cd.Val}; ha))))
     case Nv.Out{+s, +c, _, _, _} _ Nil{} Some{+k}:
       K.kr.of1(kd, Ka.SO(me, Z, Nv.Out.value(Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, dl, c)), dl, vs, p, fs), N.St(c, N.en2(Z, P.pick(s, vs), N.ar(dead, L.argv(v, vs), w)), fs),
         L.arg.run(me, Z, v, dead, s, t, dl, c, kd, vs, p, w, fs, ha))
@@ -182,28 +186,31 @@ def arg.k(o: Nv.Out, X: Nv.Out, dl: List<&2, Nv.Pend>, me: Maybe<&2, List<&2, Wo
 
 # Eval
 def app.w(d: Bool, +f: Bk.Term, +ws: List<&2, Nat>, +n: Nat, +a: Nat, +b: Nat, +F: Nat, eb: {Nat.add(n, a) == b : Nat}) ->
-  Sigma<&2, &2, Nat, k => {5n+Wt.uw(f, ws, Wt.ifw(d, 2n+a, 2n+Nat.add(n, 2n+a))) == 1n+Nat.add(k, 1n+Wt.uw(f, ws, 3n+Wt.ifw(d, a, b))) : Nat}>:
+  Sigma<&2, &2, Nat, k => {5n+Wt.uw(f, ws, Sd.Nat.if(d, 2n+a, 2n+Nat.add(n, 2n+a))) == 1n+Nat.add(k, 1n+Wt.uw(f, ws, 3n+Sd.Nat.if(d, a, b))) : Nat}>:
   match d:
     case True{}:
-      (2n, Equal.sym(Nat, 4n+Wt.uw(f, ws, 3n+a), 5n+Wt.uw(f, ws, 2n+a), Equal.cong(Nat, Nat, n => 4n+n, Wt.uw(f, ws, 3n+a), 1n+Wt.uw(f, ws, 2n+a), Wt.uw.s(f, ws, 2n+a))))
+      (2n, Equal.sym(Nat, 4n+Wt.uw(f, ws, 3n+a), 5n+Wt.uw(f, ws, 2n+a), (%Wt.uw.s(f, ws, 2n+a) : {4n+Wt.uw(f, ws, 3n+a) == 4n+_ : Nat}; {==})))
     case False{}:
-      (4n, (%eb : {5n+Wt.uw(f, ws, 2n+Nat.add(n, 2n+a)) == 6n+Wt.uw(f, ws, 3n+_) : Nat};
-        (%Equal.sym(Nat, Nat.add(n, 2n+a), 2n+Nat.add(n, a), Equal.trans(Nat, Nat.add(n, 2n+a), 1n+Nat.add(n, 1n+a), 2n+Nat.add(n, a), K.add_succ(n, 1n+a), Equal.cong(Nat, Nat, n => 1n+n, Nat.add(n, 1n+a), 1n+Nat.add(n, a), K.add_succ(n, a)))) :
+      -t1 = Nat.add(n, 2n+a)
+      (4n, (%eb : {5n+Wt.uw(f, ws, 2n+t1) == 6n+Wt.uw(f, ws, 3n+_) : Nat};
+        (%Equal.sym(Nat, t1, 2n+Nat.add(n, a), (%Ki.add.succ(n, a) : {t1 == 1n+_ : Nat}; Ki.add.succ(n, 1n+a))) :
           {5n+Wt.uw(f, ws, 2n+_) == 6n+Wt.uw(f, ws, 3n+Nat.add(n, a)) : Nat};
-          Equal.cong(Nat, Nat, n => 5n+n, Wt.uw(f, ws, 4n+Nat.add(n, a)), 1n+Wt.uw(f, ws, 3n+Nat.add(n, a)), Wt.uw.s(f, ws, 3n+Nat.add(n, a)))
-          : {5n+Wt.uw(f, ws, 2n+Nat.add(n, 2n+a)) == 6n+Wt.uw(f, ws, 3n+Nat.add(n, a)) : Nat})
-        : {5n+Wt.uw(f, ws, 2n+Nat.add(n, 2n+a)) == 6n+Wt.uw(f, ws, 3n+b) : Nat}))
+          %Wt.uw.s(f, ws, 3n+Nat.add(n, a)) : {5n+Wt.uw(f, ws, 4n+Nat.add(n, a)) == 5n+_ : Nat}
+          {==}
+          : {5n+Wt.uw(f, ws, 2n+t1) == 6n+Wt.uw(f, ws, 3n+Nat.add(n, a)) : Nat})
+        : {5n+Wt.uw(f, ws, 2n+t1) == 6n+Wt.uw(f, ws, 3n+b) : Nat}))
 
 def app.same(+ds: List<&2, Bk.Def>, +t: Bk.Term, -t2: Bk.Term, +w: Nat, -w1: Nat, -w2: Nat, e: {t == t2 : Bk.Term}, hw: {w == w1 : Nat}, h: Sigma<&2, &2, Nat, k => {w1 == 1n+Nat.add(k, w2) : Nat}>) -> Cx.Pg<ds, t, w, t2, w2>:
   (+k, hk) = h
-  Cx.Pg.same{e, k, Equal.trans(Nat, w, w1, 1n+Nat.add(k, w2), hw, hk)}
+  Cx.Pg.same{e, k, (%hk : {w == _ : Nat}; hw)}
 
-def mv.app.w(+Y: List<&2, Pd.FI>, +es: Gh.G, +q: Bk.Quan, +f: Bk.Term, +v: Nat, +t: Maybe<&2, Bool>, +p: Pd.Pn, hn: {Pd.not.fl(p) == True{} : Bool}, ek: {El.Term.takes(El.Term.head(f)) == True{} : Bool}) ->
-  {W.WP(Bk.Term.App{q, f, Bk.Term.Var{v}}, Gh.te(es), Pd.ag(p, Y)) == W.WP(f, Gh.te(es), Pd.ag(Pd.Pn.args{Con{Pd.AI{tof(t), q, Gh.ng(es, v)}, Pd.flat(p)}}, Y)) : W.WR}:
+def mv.app.w(+Y: List<&2, Pd.FI>, +es: Gh.G, +q: Bk.Quan, +f: Bk.Term, +v: Nat, +t: Maybe<&2, Bool>, +p: Pd.Pn, hn: Ki.Yes(Pd.not.fl(p)), ek: Ki.Yes(Te.takes.head(f))) ->
+  {W.WP(Te.App.Var(q, f, v), Gh.te(es), Pd.ag(p, Y)) == W.WP(f, Gh.te(es), Pd.ag(Pd.Pn.args{Con{Pd.AI{tof(t), q, Gh.ng(es, v)}, Pd.flat(p)}}, Y)) : W.WR}:
   +p2 = {Pd.Pn.args{Con{Pd.AI{tof(t), q, Gh.ng(es, v)}, Pd.flat(p)}} : Pd.Pn}
-  %Equal.sym(Bool, El.Term.takes(El.Term.head(f)), True{}, ek) : {W.WP.app(_, W.WP(f, Gh.te(es), Con{El.Arg{q, El.Env.sub(Gh.te(es), v)}, Pd.ag(p, Y)}), Bk.Term.App{q, f, Bk.Term.Var{v}}, Gh.te(es), Pd.ag(p, Y)) == W.WP(f, Gh.te(es), Pd.ag(p2, Y)) : W.WR}
-  %Gh.ng.tm(es, v) : {W.WP(f, Gh.te(es), Con{El.Arg{q, _}, Pd.ag(p, Y)}) == W.WP(f, Gh.te(es), Pd.ag(p2, Y)) : W.WR}
-  %Pd.flat.ag(p, Y, hn) : {W.WP(f, Gh.te(es), Con{El.Arg{q, Gh.tm(Gh.ng(es, v))}, _}) == W.WP(f, Gh.te(es), Pd.ag(p2, Y)) : W.WR}
+  -t1 = W.WP(f, Gh.te(es), Pd.ag(p2, Y))
+  %Equal.sym(Bool, Te.takes.head(f), True{}, ek) : {W.WP.app(_, W.WP(f, Gh.te(es), Con{El.Arg{q, El.Env.sub(Gh.te(es), v)}, Pd.ag(p, Y)}), Te.App.Var(q, f, v), Gh.te(es), Pd.ag(p, Y)) == t1 : W.WR}
+  %Gh.ng.tm(es, v) : {W.WP(f, Gh.te(es), Con{El.Arg{q, _}, Pd.ag(p, Y)}) == t1 : W.WR}
+  %Pd.flat.ag(p, Y, hn) : {W.WP(f, Gh.te(es), Con{El.Arg{q, Gh.tm(Gh.ng(es, v))}, _}) == t1 : W.WR}
   {==}
 
 # All nodes

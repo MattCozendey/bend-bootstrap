@@ -22,6 +22,7 @@ import ./turn_of.bend as Of
 # the proof of a law that is used here
 import ./prog_laws.bend as Pr
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
+import ../../../Compiler/Spirv/Build/proofs/terms.bend as Te
 
 # the operations after the engine was asked for the homes as have the same book
 def asks.same(+as: List<&2, Nt.Home>, +h: Op.Ops(), +ds: List<&2, Bk.Def>, e: Op.Same(ds, h)) -> Op.Same(ds, Op.asks(as, h)):
@@ -29,15 +30,17 @@ def asks.same(+as: List<&2, Nt.Home>, +h: Op.Ops(), +ds: List<&2, Bk.Def>, e: Op
   e
 
 # more requests for objects
-def asks.app(as: List<&2, Nt.Home>, +bs: List<&2, Nt.Home>, +h: Op.Ops()) -> {Op.asks(as, Op.asks(bs, h)) == Op.asks(List.append(&2, Nt.Home, as, bs), h) : Op.Ops()}:
+def asks.app(as: List<&2, Nt.Home>, +bs: List<&2, Nt.Home>, +h: Op.Ops()) -> {Op.asks(as, Op.asks(bs, h)) == Op.asks(Te.append.of2(as, bs), h) : Op.Ops()}:
   match as:
     case Nil{}:
       {==}
     case Con{Nt.Home.def{+s, +k}, +rest}:
-      Equal.cong(Op.Ops(), Op.Ops(), x => Con{Op.Op.made{s, k}, x}, Op.asks(rest, Op.asks(bs, h)), Op.asks(List.append(&2, Nt.Home, rest, bs), h), asks.app(rest, bs, h))
+      %asks.app(rest, bs, h) : {Con{Op.Op.made{s, k}, Op.asks(rest, Op.asks(bs, h))} == Con{Op.Op.made{s, k}, _} : Op.Ops()}
+      {==}
     case Con{Nt.Home.rt{}, +rest}:
       asks.app(rest, bs, h)
 
 def fresh(+n: Op.Seed, +h: Op.Ops(), +c: Op.Ops(), +ds: List<&2, Bk.Def>, +same: Op.Same(ds, c), +ts: Tn.Turns(), +rt: Ob.Obj, +er: {rt == La.Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, +eb: {Op.book(c) == Op.book(h) : List<&2, Bk.Def>}, +ec: Of.Asks(c, h)) ->
   La.Ends(En.Compiled.fresh(Op.run(c, n), rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts):
-  {\{Bui.Walk: _ => +hs => +k => +xs => +st => \{Tuple: +as => \{Tuple: +e => \{Tuple: +fair => \{Tuple: +prog => had => (Op.asks(as, c), (En.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, Bui.Edits.new(xs, hs, Nil{}))), hs, k, Ob.Obj.homes(rt, Nil{}), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), En.Picked.empty()}, (Tn.Turn{rt, Bui.Edits.new(xs, hs, Nil{}), En.Engine.users(st), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{})}, (Nil{}, Of.out(n, h, ds, ts, Op.asks(as, c), Nil{}, Lk.Linked.empty(), rt, Bui.Edits.new(xs, hs, Nil{}), En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), hs, k, Ob.Obj.homes(rt, Nil{}), st, {==}, {==}, e, Equal.trans(List<&2, Bk.Def>, Op.book(Op.asks(as, c)), Op.book(c), Op.book(h), Op.asks.book(as, c), eb), Unit{}, er, {\{Tuple: +bs => e2 => (List.append(&2, Nt.Home, as, bs), (%Equal.sym(Op.Ops(), c, Op.asks(bs, h), e2) : {Op.asks(as, _) == Op.asks(List.append(&2, Nt.Home, as, bs), h) : Op.Ops()}; asks.app(as, bs, h))); \{}} : @q2: Of.Asks(c, h) -> Of.Asks(Op.asks(as, c), h)}(ec), (+ss = Ob.Obj.homes(rt, Nil{}); +u = G.Reg.edits(Bui.Edits.new(xs, hs, Nil{}), Tn.Turns.homes(Nil{})); +r = {{\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => r22 => r22; \{}}; \{}}; \{}} : @p3: La.Program(u, hs, ss, Op.Seed.fuel(n), ds) -> La.Reached(u, u, hs, ss, Op.Seed.fuel(n), ds)}(prog) : La.Reached(u, u, hs, ss, Op.Seed.fuel(n), ds)}; (fair, (Unit{}, (Unit{}, (prog, (Nw.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}, Nil{}, Unit{}), Nw.stay(u, u, hs, ss, n, Op.asks(as, c), ds, asks.same(as, c, ds, same), Lk.Step.linked(Of.Step(rt, Bui.Edits.new(xs, hs, Nil{}), Nil{})), k, En.Edits.odd(Bui.Edits.new(xs, hs, Nil{}), Nil{}), r, r, had)))))))))))); \{}}; \{}}; \{}}; \{}}; \{}} : @w2: Bui.Walk<En.Engine> -> @q3: Sigma<&2, &2, List<&2, Nt.Home>, as2 => La.Walked(w2, as2, n, c, ds, Ob.Obj.homes(rt, Nil{}))> -> La.Ends(En.Compiled.walked(w2, rt, Ob.Obj.homes(rt, Nil{})), n, h, ds, ts)}(La.Engine.walk(n, c, Ob.Obj.homes(rt, Nil{})), La.the_walked_program(n, c, ds, same, Ob.Obj.homes(rt, Nil{})))
+  +t2 = Ob.Obj.homes(rt, Nil{})
+  {\{Bui.Walk: _ => +hs => +k => +xs => +st => (+t1 = Bui.Edits.new(xs, hs, Nil{}); +t3 = En.Edits.odd(t1, Nil{}); \{Tuple: +as => (+t4 = Op.asks(as, c); \{Tuple: e => \{Tuple: fair => \{Tuple: +prog => had => (t4, (En.Last{Lk.Step.linked(Lk.Linked.step(Lk.Linked.empty(), rt, t1)), hs, k, t2, t3, En.Picked.empty()}, (Tn.Turn{rt, t1, En.Engine.users(st), t3}, (Nil{}, Of.out(n, h, ds, ts, t4, Nil{}, Lk.Linked.empty(), rt, t1, t3, hs, k, t2, st, {==}, {==}, e, (%eb : {Op.book(t4) == _ : List<&2, Bk.Def>}; Op.asks.book(as, c)), Unit{}, er, {\{Tuple: +bs => e2 => (Te.append.of2(as, bs), (%Equal.sym(Op.Ops(), c, Op.asks(bs, h), e2) : {Op.asks(as, _) == Op.asks(Te.append.of2(as, bs), h) : Op.Ops()}; asks.app(as, bs, h))); \{}} : @q2: Of.Asks(c, h) -> Of.Asks(t4, h)}(ec), (+ss = t2; +u = G.Reg.edits(t1, Tn.Turns.homes(Nil{})); -t5 = La.Reached(u, u, hs, ss, Op.Seed.fuel(n), ds); +r = {{\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => r22 => r22; \{}}; \{}}; \{}} : @p3: La.Program(u, hs, ss, Op.Seed.fuel(n), ds) -> t5}(prog) : t5}; (fair, (Unit{}, (Unit{}, (prog, (Nw.odd(t1, Nil{}, Nil{}, Unit{}), Nw.stay(u, u, hs, ss, n, t4, ds, asks.same(as, c, ds, same), Lk.Step.linked(Of.Step(rt, t1, Nil{})), k, t3, r, r, had)))))))))))); \{}}; \{}}; \{}}); \{}}); \{}} : @w2: Bui.Walk<En.Engine> -> @q3: Sigma<&2, &2, List<&2, Nt.Home>, as2 => La.Walked(w2, as2, n, c, ds, t2)> -> La.Ends(En.Compiled.walked(w2, rt, t2), n, h, ds, ts)}(La.Engine.walk(n, c, t2), La.the_walked_program(n, c, ds, same, t2))

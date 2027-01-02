@@ -53,14 +53,14 @@ def half(x: U32) -> {Me.Bin.eval(Sh.Bin.shr{}, x, 1) == Some{O.Right(x, 1n)} : M
       {==}
 
 # a word that the last dispatch kept: u, which is not 0, is the variable U
-def kept(+i: U32, +d: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +u: U32, +x: U32, +z: U32, nz: {U32.is_ne(u, 0) == True{} : Bool}, hu: R.Is(Ma.V(Ma.U()), vs, m, u), hr: {Me.Read(m, 0, i) == Some{x} : Maybe<&2, U32>},
+def kept(+i: U32, +d: Sh.Exp, +vs: List<&2, U32>, +m: Mm.Buffers, +u: U32, +x: U32, +z: U32, nz: K.Yes(U32.is_ne(u, 0)), hu: R.Is(Ma.V(Ma.U()), vs, m, u), hr: {Me.Read(m, 0, i) == Some{x} : Maybe<&2, U32>},
   hd: R.Is(d, vs, m, z)) -> R.Is(Ma.Kept(i, d), vs, m, x):
   %{(%Equal.sym(Bool, U32.is_ne(u, 0), True{}, nz) : {Bool.pick(U32, _, x, z) == x : U32}; {==}) : {Me.Pick(u, x, z) == x : U32}} : R.Is(Ma.Kept(i, d), vs, m, _)
   R.pick(Ma.V(Ma.U()), Sh.Exp.at{0, Ma.K(i)}, d, vs, m, u, x, z, hu, R.at(0, Ma.K(i), vs, m, i, x, {==}, hr), hd)
 
 # LAW: the start of a dispatch that is not the first one. left: the turns that the host gives after the first;
 # two: the size of a frame, which the code says
-def wakes(+m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +nz: {U32.is_ne(fp, 0) == True{} : Bool}, r2: {Me.Read(m, 0, 2) == Some{left} : Maybe<&2, U32>}, r4: {Me.Read(m, 3, 4) == Some{two} : Maybe<&2, U32>},
+def wakes(+m: Mm.Buffers, +left: U32, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +nz: K.Yes(U32.is_ne(fp, 0)), r2: {Me.Read(m, 0, 2) == Some{left} : Maybe<&2, U32>}, r4: {Me.Read(m, 3, 4) == Some{two} : Maybe<&2, U32>},
   r6: {Me.Read(m, 0, 6) == Some{pc} : Maybe<&2, U32>}, +r7: {Me.Read(m, 0, 7) == Some{fp} : Maybe<&2, U32>}, r8: {Me.Read(m, 0, 8) == Some{alt} : Maybe<&2, U32>}, r9: {Me.Read(m, 0, 9) == Some{sp} : Maybe<&2, U32>}, r10: {Me.Read(m, 0, 10) == Some{acc} : Maybe<&2, U32>}) ->
   {Md.Load(m) == Some{Me.St{Woken(left, pc, fp, alt, sp, two, acc), m}} : Maybe<&2, Me.St>}:
   R.set(e => {R.Then(e, Ma.End(), 0, 0) == Some{Me.St{Woken(left, pc, fp, alt, sp, two, acc), m}} : R.End()}, Ma.Run(), Ma.K(1), Ma.Let(Ma.Left(), Sh.Exp.at{0, Ma.K(2)}, Ma.Let(Ma.Two(), Sh.Exp.at{3, Ma.K(4)}, Ma.Let(Ma.U(), Sh.Exp.at{0, Ma.K(7)}, Ma.Let(Ma.Pc(), Sh.Exp.at{0, Ma.K(6)}, Ma.Let(Ma.Fp(), Ma.Kept(7, Ma.K(64)), Ma.Let(Ma.Alt(), Ma.Kept(8, Ma.Add(Ma.K(64), Ma.Shr(Ma.V(Ma.Two()), 1))), Ma.Let(Ma.Sp(), Sh.Exp.at{0, Ma.K(9)}, Ma.Let(Ma.Acc(), Ma.Kept(10, Ma.K(4294967295)), Ma.End())))))))), 0, 0, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], m, 1, {==},

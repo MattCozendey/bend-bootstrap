@@ -44,28 +44,17 @@ def S.enough_memory_in_sessions(n):
 def S.in_subset_in_sessions(n):
   L.in_subset(n)
 
-def build_of_read(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
-  +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
-  +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) ->
-  {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build.of(o, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)) : List<&2, Word(8n)>}:
-  %Equal.sym(Bool, Bd.Bytes.are_few(p, 0), True{}, few) : {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build.of(o, _, n, Bk.Book.read(p)) : List<&2, Word(8n)>}
-  %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, read) : {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build.of(o, True{}, n, _) : List<&2, Word(8n)>}
-  {==}
-
 def bytes_build_is(o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
   +few: {Bd.Bytes.are_few(p, 0) == True{} : Bool}) ->
   {Bui.Book.build(Bui.Own.runtime(o), n, ds) == Bui.Bytes.build(n, p) : List<&2, Word(8n)>}:
   match o:
     case Bd.Own{}:
-      Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(o), n, ds), Bui.Bytes.build.of(o, Bd.Bytes.are_few(p, 0), n, Bk.Book.read(p)), Bui.Bytes.build(n, p),
-        build_of_read(o, n, p, ds, read, few), Wb.form.build(n, p))
-
-def bytes_module_right(+n: Nat, +p: List<&2, Word(8n)>) -> Sp.Module.Right(Bui.Bytes.build(n, p), p):
-  (+f => +i => +rs => +eng => +tr => h => L.no_wrong_trace(n, f, p, i, rs, eng, tr, h),
-    (L.no_other_failure(n, p),
-      (L.enough_memory(n, p),
-        +f => +i => +rs => +eng => L.in_subset(n, f, p, i, rs, eng))))
+      -t1 = Bui.Book.build(Bui.Own.runtime(o), n, ds)
+      %Wb.form.build(n, p) : {t1 == _ : List<&2, Word(8n)>}
+      %Equal.sym(Bool, Bd.Bytes.are_few(p, 0), True{}, few) : {t1 == Bui.Bytes.build.of(o, _, n, Bk.Book.read(p)) : List<&2, Word(8n)>}
+      %Equal.sym(Maybe<List<&2, Bk.Def>>, Bk.Book.read(p), Some{ds}, read) : {t1 == Bui.Bytes.build.of(o, True{}, n, _) : List<&2, Word(8n)>}
+      {==}
 
 def module_right_of_eq(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2, Bk.Def>,
   +read: {Bk.Book.read(p) == Some{ds} : Maybe<List<&2, Bk.Def>>},
@@ -73,9 +62,9 @@ def module_right_of_eq(+o: Bd.Own, +n: Nat, +p: List<&2, Word(8n)>, +ds: List<&2
   +w: List<&2, Word(8n)>,
   eq: {w == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}) -> Sp.Module.Right(w, p):
   %Equal.sym(List<&2, Word(8n)>, w, Bui.Bytes.build(n, p),
-    Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, ds), Bui.Bytes.build(n, p), eq, bytes_build_is(o, n, p, ds, read, few))) :
+    (%bytes_build_is(o, n, p, ds, read, few) : {w == _ : List<&2, Word(8n)>}; eq)) :
     Sp.Module.Right(_, p)
-  bytes_module_right(n, p)
+  (+f => +i => +rs => +eng => tr => h => L.no_wrong_trace(n, f, p, i, rs, eng, tr, h), (L.no_other_failure(n, p), (L.enough_memory(n, p), f => i => rs => eng => L.in_subset(n, f, p, i, rs, eng))))
 
 def books_agree_refl(ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>) -> Is.Books.agree(ks, ds, ds):
   match ks:
@@ -84,16 +73,12 @@ def books_agree_refl(ks: List<&2, List<&2, Word(8n)>>, -ds: List<&2, Bk.Def>) ->
     case Con{_, rest}:
       ({==}, books_agree_refl(rest, ds))
 
-def books_same_refl(+b: List<&2, Bk.Def>) -> Is.Books.same(b, b):
-  books_agree_refl(Is.Book.names(b, Is.Book.names(b, Nil{})), b)
-
 def build_same_books(+o: Bd.Own, +n: Nat, +b: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, same: Is.Books.same(ds, b)) ->
   {Bui.Book.build(Bui.Own.runtime(o), n, b) == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}:
   +xs : List<&2, Is.Step> = [Is.Step.load{b}]
   +m = Is.Session.module(Is.Session.steps(xs, Is.Session{En.Engine.open(Bui.Own.runtime(o), n), Nil{}}))
-  Equal.trans(List<&2, Word(8n)>, Bui.Book.build(Bui.Own.runtime(o), n, b), m, Bui.Book.build(Bui.Own.runtime(o), n, ds),
-    Equal.sym(List<&2, Word(8n)>, m, Bui.Book.build(Bui.Own.runtime(o), n, b), Is.incremental_equals_fresh(o, n, xs, b, books_same_refl(b))),
-    Is.incremental_equals_fresh(o, n, xs, ds, same))
+  %Is.incremental_equals_fresh(o, n, xs, b, books_agree_refl(Is.Book.names(b, Is.Book.names(b, Nil{})), b)) : {_ == Bui.Book.build(Bui.Own.runtime(o), n, ds) : List<&2, Word(8n)>}
+  Is.incremental_equals_fresh(o, n, xs, ds, same)
 
 def S.incremental_is_right(o, n, xs, p, ds, read, few, same):
   module_right_of_eq(o, n, p, ds, read, few,
@@ -104,6 +89,4 @@ def S.a_client_has_a_right_module(o, n, t, before, after, p, ds, once, done, sma
   +b = Sv.Requests.book(before, Nil{})
   +w = Sv.Client.module(Sv.Server.replies(t, o, n, List.append(&2, Sv.Bytes(), before, Con{Sv.Compile(), after})))
   module_right_of_eq(o, n, p, ds, read, few, w,
-    Equal.trans(List<&2, Word(8n)>, w, Bui.Book.build(Bui.Own.runtime(o), n, b), Bui.Book.build(Bui.Own.runtime(o), n, ds),
-      Sv.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small),
-      build_same_books(o, n, b, ds, same)))
+    (%build_same_books(o, n, b, ds, same) : {w == _ : List<&2, Word(8n)>}; Sv.a_client_has_the_fresh_module(o, n, t, before, after, once, done, small)))

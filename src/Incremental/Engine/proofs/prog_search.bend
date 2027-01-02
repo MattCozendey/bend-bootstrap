@@ -15,6 +15,8 @@ import ./ops.bend as Op
 import ./laws.bend as La
 import ../../../Compiler/Wasm/Build/impl.bend as Bui
 import ../../../Shared/proofs/split.bend as By
+import ../../../Compiler/Drive/proofs/terms.bend as Te
+import ../../../Compiler/Flat/proofs/terms.bend as Te2
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -83,9 +85,9 @@ def loss.all(ks: List<&2, Name()>, +r: En.Loss, +n: Op.Seed, +h: Op.Ops(), a: As
     case Nil{}:
       a
     case Con{+k, +rest}:
-      +c = {Nt.Home.def{Nt.Side.call{}, k} : Nt.Home}
-      +v = {Nt.Home.def{Nt.Side.value{}, k} : Nt.Home}
-      +t = {Nt.Home.def{Nt.Side.tree{}, k} : Nt.Home}
+      +c = {Te2.def.call(k) : Nt.Home}
+      +v = {Te.def.value(k) : Nt.Home}
+      +t = {Te2.def.tree2(k) : Nt.Home}
       +r1 = En.Loss.home(t, r)
       +r2 = En.Loss.home(v, r1)
       loss.all(rest, En.Loss.home(c, r2), n, h, loss.home(c, r2, n, h, loss.home(v, r1, n, h, loss.home(t, r, n, h, a))))
@@ -101,7 +103,7 @@ def next(+f: U32, la: En.Last, +st: Eng(), +ss: List<&2, Nt.Home>, +n: Op.Seed, 
   match la:
     case En.Last{_, +hs, +k, +ps, _, +ch}:
       +r = {En.Loss{Bui.Walk{Bd.Homes.wants(ss, None{}, Nil{}), hs, k, Nil{}, st}, En.Homes.below(En.Homes.minus(ps, En.Homes.list(ss, Lk.Homes.none(Unit)), Nil{}), None{}, hs, Nil{})} : En.Loss}
-      {\{En.Loss: +w => +ls => a2 => (+v = Bui.Walk.go(~Eng(), ~En.Engine.get, U32.to_nat(f), w); asked.eq(State(En.Reach.lose(v, ls, ss)), State(v), n, h, {\{Bui.Walk: _ => +hs3 => +k3 => +ts => +st2 => {\{En.Doubt: _ => +qs => +ds => {\{En.Hold: _ => +hs2 => +k2 => +qs2 => +ts2 => gone(ds, qs2, hs2, k2, ts2, st2); \{}} : @r2: En.Hold -> {State(En.Reach.held(r2, ds, st2)) == st2 : Eng()}}(En.Hold.all(ds, En.Engine.users(st2), En.Hold.go(32n, En.Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs3, k3, qs, ts}))); \{}} : @d2: En.Doubt -> {State(En.Reach.doubt(d2, ss, hs3, k3, ts, st2)) == st2 : Eng()}}(En.Doubt.go(32n, hs3, En.Doubt{ls, Lk.Homes.none(Unit), Nil{}})); \{}} : @w2: Walk() -> {State(En.Reach.lose(w2, ls, ss)) == State(w2) : Eng()}}(v), go.asked(U32.to_nat(f), w, n, h, a2))); \{}} : @r3: En.Loss -> @a2: Asked(Loss.state(r3), n, h) -> Asked(State(En.Loss.reach(f, r3, ss)), n, h)}(En.Loss.all(En.Picked.names(ch), r), loss.all(En.Picked.names(ch), r, n, h, a))
+      {\{En.Loss: +w => +ls => a2 => (+v = Bui.Walk.go(~Eng(), ~En.Engine.get, U32.to_nat(f), w); asked.eq(State(En.Reach.lose(v, ls, ss)), State(v), n, h, {\{Bui.Walk: _ => +hs3 => +k3 => +ts => +st2 => {\{En.Doubt: _ => qs => +ds => {\{En.Hold: _ => hs2 => k2 => qs2 => ts2 => gone(ds, qs2, hs2, k2, ts2, st2); \{}} : @r2: En.Hold -> {State(En.Reach.held(r2, ds, st2)) == st2 : Eng()}}(En.Hold.all(ds, En.Engine.users(st2), En.Hold.go(32n, En.Hold{Bd.Homes.wants(ss, None{}, Nil{}), hs3, k3, qs, ts}))); \{}} : @d2: En.Doubt -> {State(En.Reach.doubt(d2, ss, hs3, k3, ts, st2)) == st2 : Eng()}}(En.Doubt.go(32n, hs3, En.Doubt{ls, Lk.Homes.none(Unit), Nil{}})); \{}} : @w2: Walk() -> {State(En.Reach.lose(w2, ls, ss)) == State(w2) : Eng()}}(v), go.asked(U32.to_nat(f), w, n, h, a2))); \{}} : @r3: En.Loss -> @a2: Asked(Loss.state(r3), n, h) -> Asked(State(En.Loss.reach(f, r3, ss)), n, h)}(En.Loss.all(En.Picked.names(ch), r), loss.all(En.Picked.names(ch), r, n, h, a))
 
 # LAW: the search of the engine only asks for objects
 def La.the_search_only_asks(n, h, ss):

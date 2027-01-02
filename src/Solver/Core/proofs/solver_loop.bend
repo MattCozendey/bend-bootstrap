@@ -6,20 +6,18 @@ import ../../../Compiler/Names/impl.bend as Nm
 import ../../../Compiler/Names/proof.bend as Np
 import ../../../Shared/proofs/kit.bend as K
 import ../../spec.bend as D
-import ../solver_laws.bend as Sl
 import ../solver.bend as V
 import ../solver_spec.bend as Sp
 import ../shelf.bend as Sh
 import ../rest.bend as Y
-import ./solver_closed.bend as Cl
 import ./solver_check.bend as Ck
-import ./solver_hints.bend as H
-import ./solver_names.bend as N
 import ./solver_out.bend as O
 import ./solver_parts.bend as Pa
 import ./solver_reach.bend as Re
 import ./solver_rest.bend as R
 import ./solver_shelf.bend as Sf
+import ../../../Shared/proofs/bools.bend as Bo
+import ./solver_names.bend as N
 
 # The names that Index.reach finds
 # ================================
@@ -57,7 +55,6 @@ def look(+x: Sh.Shelf, b: Bool, m: Re.Found(), +ds: Defs(), +ks: Names(), +n: Na
       same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), b, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
     case True{} None{}:
       same(K.and.i(R.Cover.one(k, Re.Join(more, out), Re.Ks(ds)), b, N.or.l(Th.Names.has(Re.Join(more, out), k), Bool.not(Th.Names.has(Re.Ks(ds), k)), Re.join_has_r(more, out, k, eb)), {==}))
-
 def first_cover(+k: Name(), +z: Names(), +ds: Defs(), g: Re.Cov([k], z, ds)) -> Re.Cov(Con{k, z}, z, ds):
   K.and.i(R.Cover.one(k, z, Re.Ks(ds)), R.Cover(z, z, Re.Ks(ds)), K.and.l(R.Cover.one(k, z, Re.Ks(ds)), True{}, g), Pa.cover_sub(z, z, Re.Ks(ds), O.in_self(z)))
 
@@ -123,6 +120,6 @@ def reach_open(x: Y.Index, +ks: Names()) -> {Y.Index.reach(x, ks) == Y.Reach.go(
 def reached(+x: Sh.Shelf, +ds: Defs(), +p: Sp.Shelf.For<x, ds>, +ks: Names()) -> Reached<ds, ks, Y.Index.reach(Sh.Shelf.x(x), ks)>:
   +n = Nat.add(Re.Len(ks), Re.Ix.n(Sh.Shelf.x(x)))
   %Equal.sym(Maybe<&2, Y.Seen>, Y.Index.reach(Sh.Shelf.x(x), ks), Go(x, n, ks, Nil{}, ds), reach_open(Sh.Shelf.x(x), ks)) : Reached<ds, ks, _>
-  go_reached(x, ds, p, n, ks, Nil{}, ks, K.le.mono(Re.Len(ks), Re.Left(ds, Nil{}), Re.Ix.n(Sh.Shelf.x(x)), Sf.enough(x, ds, p)),
+  go_reached(x, ds, p, n, ks, Nil{}, ks, K.le.mono(Re.Len(ks), Re.Left(ds, Nil{}), Re.Ix.n(Sh.Shelf.x(x)), Sf.enough_go(x, ds, p, ds, {==})),
     none_closed(ds, Re.Join(ks, Nil{}), ds),
     Pa.cover_sub(ks, Re.Join(ks, Nil{}), Re.Ks(ds), Re.in_join_l(ks, ks, Nil{}, O.in_self(ks))), asked_cover(ks, ks, ds, O.in_self(ks)), {==})

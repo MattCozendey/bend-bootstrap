@@ -13,6 +13,8 @@ import ./nums.bend as Nu
 import ./adds.bend as Ad
 import ./words.bend as Wo
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/proofs/numop.bend as Num
+import ../../Flat/proofs/terms.bend as Te
 
 def Is() -> Data:
   Ad.Is()
@@ -36,18 +38,17 @@ def t1(+t: U32, +c: Ad.Cx, -b: Bool, h: Ok(t, c)) -> {Bool.and(L(t, c), b) == b 
   Ad.and(L(t, c), b, b, e, {==})
 
 def t2(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), b)) == b : Bool}:
-  Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), b)), Bool.and(L(t, c), b), b, t1(t, c, Bool.and(L(t, c), b), h), t1(t, c, b, h))
-
-def t3(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b))) == b : Bool}:
-  Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b))), Bool.and(L(t, c), b), b, t2(t, c, Bool.and(L(t, c), b), h), t1(t, c, b, h))
+  %t1(t, c, b, h) : {Bool.and(L(t, c), Bool.and(L(t, c), b)) == _ : Bool}
+  t1(t, c, Bool.and(L(t, c), b), h)
 
 def t4(+t: U32, +c: Ad.Cx, -b: Bool, +h: Ok(t, c)) -> {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))) == b : Bool}:
-  Equal.trans(Bool, Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))), Bool.and(L(t, c), Bool.and(L(t, c), b)), b, t2(t, c, Bool.and(L(t, c), Bool.and(L(t, c), b)), h), t2(t, c, b, h))
+  %t2(t, c, b, h) : {Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), Bool.and(L(t, c), b)))) == _ : Bool}
+  t2(t, c, Bool.and(L(t, c), Bool.and(L(t, c), b)), h)
 
 # the label k is used once
 def l1(-t: U32, +k: Key(), +c: Ad.Cx, -b: Bool, h: Ok(t, c)) -> {Bool.and(Fx.small(Nu.Lab(Ad.Cx.n(c), k)), b) == b : Bool}:
   (_, e) = h
-  Ad.and(Fx.small(Nu.Lab(Ad.Cx.n(c), k)), b, b, Nu.small(Ad.Cx.n(c), k, e), {==})
+  Ad.and(Fx.small(Nu.Lab(Ad.Cx.n(c), k)), b, b, Num.lt.trans(Nu.Lab(Ad.Cx.n(c), k), 33554431, 134217728, Nu.label(Ad.Cx.n(c), k, e), {==}), {==})
 
 def count(n: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.count(n, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match n:
@@ -76,9 +77,11 @@ def ctor(s: Nt.Special, +k: Key(), -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h:
 def fields.if(same: Bool, +n: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.fields.if(same, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match same:
     case True{}:
-      Ad.then(Em.Is.fields.if(same, n, t, ps), Em.Is.count(n, Em.Put.either(ps)), ps, Con{same, us}, Con{same, Con{False{}, us}}, Con{False{}, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.count(n, Em.Put.either(ps)), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.count(n, Em.Put.either(ps)), Em.Put.either(ps), ps, Con{same, Con{False{}, us}}, Con{False{}, Con{False{}, us}}, Con{False{}, us}, c, count(n, Em.Put.either(ps), Con{False{}, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
+      -t1 = Em.Is.count(n, Em.Put.either(ps))
+      Ad.then(Em.Is.fields.if(same, n, t, ps), t1, ps, Con{same, us}, Con{same, Con{False{}, us}}, Con{False{}, us}, c, ({==}, (t2(t, c, Ad.Seen(t1, c), h), ({==}, (0n, {==})))), Ad.then(t1, Em.Put.either(ps), ps, Con{same, Con{False{}, us}}, Con{False{}, Con{False{}, us}}, Con{False{}, us}, c, count(n, Em.Put.either(ps), Con{False{}, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
     case False{}:
-      Ad.then(Em.Is.fields.if(same, n, t, ps), Em.Is.count(n, Em.Put.both(ps)), ps, Con{True{}, us}, Con{True{}, Con{same, us}}, Con{same, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.count(n, Em.Put.both(ps)), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.count(n, Em.Put.both(ps)), Em.Put.both(ps), ps, Con{True{}, Con{same, us}}, Con{same, Con{same, us}}, Con{same, us}, c, count(n, Em.Put.both(ps), Con{same, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
+      -t3 = Em.Is.count(n, Em.Put.both(ps))
+      Ad.then(Em.Is.fields.if(same, n, t, ps), t3, ps, Con{True{}, us}, Con{True{}, Con{same, us}}, Con{same, us}, c, ({==}, (t2(t, c, Ad.Seen(t3, c), h), ({==}, (0n, {==})))), Ad.then(t3, Em.Put.both(ps), ps, Con{True{}, Con{same, us}}, Con{same, Con{same, us}}, Con{same, us}, c, count(n, Em.Put.both(ps), Con{same, us}, c), ({==}, ({==}, ({==}, (0n, {==}))))))
 
 def cell(n: Nat, -k: Key(), -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.cell(n, k, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match n:
@@ -90,7 +93,9 @@ def cell(n: Nat, -k: Key(), -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Is.ce
 def exact.if(same: Bool, s: Nt.Special, +k: Key(), +n: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Is.exact.if(same, s, k, n, t, ps), ps, Con{True{}, us}, Con{False{}, us}, c):
   match same:
     case True{}:
-      Ad.then(Em.Is.exact.if(same, s, k, n, t, ps), Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps)))))), ps, Con{same, us}, Con{False{}, us}, Con{False{}, us}, c, ctor(s, k, Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps)))))), us, t, c, h), Ad.then(Em.Put.get(t, Em.Is.packed(Em.Put.get(t, Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps)))))), Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps))), ps, Con{False{}, us}, Con{same, Con{False{}, Con{False{}, us}}}, Con{False{}, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps))), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.cell(n, k, Em.Put.either(Em.Put.both(ps))), Em.Put.either(Em.Put.both(ps)), ps, Con{same, Con{False{}, Con{False{}, us}}}, Con{False{}, Con{False{}, Con{False{}, us}}}, Con{False{}, us}, c, cell(n, k, Em.Put.either(Em.Put.both(ps)), Con{False{}, Con{False{}, us}}, c), ({==}, ({==}, ({==}, (0n, {==})))))))
+      -t3 = Te.get.packed(t, n, k, ps)
+      -t1 = Em.Put.either(Em.Put.both(ps))
+      Ad.then(Em.Is.exact.if(same, s, k, n, t, ps), t3, ps, Con{same, us}, Con{False{}, us}, Con{False{}, us}, c, ctor(s, k, t3, us, t, c, h), Ad.then(t3, Em.Is.cell(n, k, t1), ps, Con{False{}, us}, Con{same, Con{False{}, Con{False{}, us}}}, Con{False{}, us}, c, ({==}, (t2(t, c, Ad.Seen(Em.Is.cell(n, k, t1), c), h), ({==}, (0n, {==})))), Ad.then(Em.Is.cell(n, k, t1), t1, ps, Con{same, Con{False{}, Con{False{}, us}}}, Con{False{}, Con{False{}, Con{False{}, us}}}, Con{False{}, us}, c, cell(n, k, t1, Con{False{}, Con{False{}, us}}, c), ({==}, ({==}, ({==}, (0n, {==})))))))
     case False{}:
       cell(n, k, ps, us, c)
 def loads(-i: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Put.load(i, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
@@ -99,10 +104,11 @@ def loads(-i: Nat, -ps: Is(), -us: Vs(), -c: Ad.Cx) -> Ad.Adds(Em.Put.load(i, ps
 # the field i of a constructor with a cell or without one
 def field.of(+s: Nt.Special, +i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) ->
   Ad.Adds(Em.Put.tee(t, Em.Is.packed(Em.Put.if(Em.Special.field(s, i, t, Nil{}), Em.Put.get(t, Em.Put.load(i, Nil{})), ps))), ps, Con{True{}, us}, Con{True{}, us}, c):
+  +t3 = t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h)
   +a = Em.Special.field(s, i, t, Nil{})
   +b = Em.Put.get(t, Em.Put.load(i, Nil{}))
   Ad.then(Em.Put.tee(t, Em.Is.packed(Em.Put.if(a, b, ps))), Em.Put.if(a, b, ps), ps, Con{True{}, us}, Con{False{}, us}, Con{True{}, us}, c, ({==}, (t1(t, c, Ad.Seen(Em.Put.if(a, b, ps), c), h), ({==}, (0n, {==})))),
-    Ad.if(a, b, ps, us, c, 0n, 0n, Ad.whole.of(a, Ad.Cx.in(c), {\{Nt.Special.succ: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.wcon: \{Zero: ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Succ: _ => ({==}, (t2(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{}}}; \{Nt.Special.zero: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.wnil: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.u32: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{Nt.Special.none: _ => ({==}, (t1(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{}}}}}}} : @s2: Nt.Special -> @i2: Nat -> Ad.Adds(Em.Special.field(s2, i2, t, Nil{}), Nil{}, Nil{}, Con{True{}, Nil{}}, Ad.Cx.in(c))}(s, i)), Ad.whole.of(b, Ad.Cx.in(c), ({==}, (t1(t, c, True{}, h), ({==}, (0n, {==})))))))
+    Ad.if(a, b, ps, us, c, 0n, 0n, Ad.whole.of(a, Ad.Cx.in(c), {\{Nt.Special.succ: _ => ({==}, (t3, ({==}, (0n, {==})))); \{Nt.Special.wcon: \{Zero: ({==}, (t3, ({==}, (0n, {==})))); \{Succ: _ => ({==}, (t2(t, Ad.Cx.in(c), Ad.Seen(Nil{}, Ad.Cx.in(c)), h), ({==}, (0n, {==})))); \{}}}; \{Nt.Special.zero: _ => ({==}, (t3, ({==}, (0n, {==})))); \{Nt.Special.wnil: _ => ({==}, (t3, ({==}, (0n, {==})))); \{Nt.Special.u32: _ => ({==}, (t3, ({==}, (0n, {==})))); \{Nt.Special.none: _ => ({==}, (t3, ({==}, (0n, {==})))); \{}}}}}}} : @s2: Nt.Special -> @i2: Nat -> Ad.Adds(Em.Special.field(s2, i2, t, Nil{}), Nil{}, Nil{}, Con{True{}, Nil{}}, Ad.Cx.in(c))}(s, i)), Ad.whole.of(b, Ad.Cx.in(c), ({==}, (t1(t, c, True{}, h), ({==}, (0n, {==})))))))
 
 def field(s: Nt.Special, +i: Nat, -ps: Is(), -us: Vs(), +t: U32, +c: Ad.Cx, +h: Ok(t, c)) -> Ad.Adds(Em.Field.put(s, i, t, ps), ps, Con{True{}, us}, Con{True{}, us}, c):
   match s:

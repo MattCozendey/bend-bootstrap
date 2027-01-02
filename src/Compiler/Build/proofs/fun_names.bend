@@ -4,7 +4,7 @@
 import Base
 import ../../Native/impl.bend as Nt
 import ../program.bend as Bp
-import ./kit.bend as K
+import ../../../Shared/proofs/kit.bend as K1
 
 def Name() -> Data:
   List<&2, Word(8n)>
@@ -85,4 +85,4 @@ def Funs.apart(fs: List<&2, Nt.Fun>, +s: Nt.Side, +k: Name()) -> Data:
     case Nil{}:
       Unit
     case Con{f, rest}:
-      K.P2({Fun.is(f, s, k) == False{} : Bool}, Funs.apart(rest, s, k))
+      K1.P2(K1.No(Fun.is(f, s, k)), Funs.apart(rest, s, k))

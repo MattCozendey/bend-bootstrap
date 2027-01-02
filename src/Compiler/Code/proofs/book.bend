@@ -14,6 +14,7 @@ import ./fine.bend as F
 import ./codes.bend as C
 import ./outs.bend as Ou
 import ./terms.bend as Te
+import ../../Naive/proofs/terms.bend as Te2
 
 def out.code(o: Nv.Out, -kd: List<&2, Cd.Def>, -X: List<&2, K.Sort>, h: Ou.OutK(o, kd, X)) -> K.Kd(Nv.Out.code(o), kd, X, K.Sort.term{}):
   match o:
@@ -26,7 +27,7 @@ def defs.k(xs: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>) -> K.Dfs(Nv.Book.code.go
     case Nil{}:
       Unit{}
     case Con{Bk.Def{+k, _, +v, _}, rest}:
-      ({\{Nv.Sig.fun: _ => out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])); \{Nv.Sig.run: out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, Nil{}), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, Nil{})); \{}}} : @g2: Nv.Sig -> K.Df(Nv.Def.code.of(g2, Nv.Sigs.of(ds), k, v), Nv.Book.code(ds))}(Nv.Sig.of(Nv.Term.is_fun(v), Nv.Term.arity(v))), defs.k(rest, ds))
+      ({\{Nv.Sig.fun: _ => out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}]), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, [Nv.Pend.arg{False{}}])); \{Nv.Sig.run: out.code(Nv.Term.out(Nv.Sigs.of(ds), v, Nil{}, Some{k}, None{}, Nil{}), Nv.Book.code(ds), C.E3(), Te.out.k(ds, v, Nil{}, Some{k}, None{}, Nil{})); \{}}} : @g2: Nv.Sig -> K.Df(Nv.Def.code.of(g2, Nv.Sigs.of(ds), k, v), Nv.Book.code(ds))}(Te2.of.is_fun(v)), defs.k(rest, ds))
 
 # each def of the code of a book is right
 def book.k(+ds: List<&2, Bk.Def>) -> K.Dfs(Nv.Book.code(ds), Nv.Book.code(ds)):
@@ -80,7 +81,7 @@ def data.wf(t: Bk.Term, -kd: List<&2, Cd.Def>) -> K.Wf(Sp.Val.of(t), kd, K.Shape
 def begin.wp(+ds: List<&2, Bk.Def>, +i: List<&2, Word(8n)>) -> K.Wp(Sp.Book.begin(ds, i), Nv.Book.code(ds)):
   +m = Pg.Program.name.main()
   ([K.Sort.term{}], K.Sort.term{}, (data.wf(Pg.Program.bytes(i), Nv.Book.code(ds)), Unit{}),
-    (K.Sort.term{}, out.code(Nv.Ref.out(m, Nm.Trie.get(Nv.Sig, m, Nv.Sigs.of(ds))), Nv.Book.code(ds), C.E1(), Te.ref.k(ds, m)), ({==}, {==}, {==})), {==})
+    (K.Sort.term{}, out.code(Nv.Ref.out(m, Te2.get.of(m, ds)), Nv.Book.code(ds), C.E1(), Te.ref.k(ds, m)), ({==}, {==}, {==})), {==})
 
 def Ks.code.fine(ds, i, n, s, h):
   F.run.fine(n, Nv.Book.code(ds), Sp.Book.begin(ds, i), s, book.k(ds), begin.wp(ds, i), h)

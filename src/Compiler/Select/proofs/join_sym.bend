@@ -13,6 +13,7 @@ import ../../Runtime/proofs/gc_spec.bend as Gc
 import ../../Runtime/proofs/gc_heap.bend as Hp
 import ./join_env.bend as E
 import ../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 # Levels
 # ------
@@ -26,7 +27,7 @@ def Is(s: Sl.Sym, +g: Fl.Val, +v: Fl.Val) -> Data:
     case Sl.Sym.atom{+a}:
       {Fl.Atom.val(g, a) == Some{v} : E.Mv()}
     case Sl.Sym.ctor{+k, +as}:
-      K.P2({k == Sl.Name.tuple() : List<&2, Word(8n)>}, Hp.Ex(Fl.Val, +vs => K.P2({Fl.Atom.vals(g, as) == Some{vs} : E.Mv()}, K.P2({v == Tupled(vs) : Fl.Val}, E.T(Fl.Atoms.are_terms(g, as))))))
+      K.P2({k == Sl.Name.tuple() : List<&2, Word(8n)>}, Hp.Ex(Fl.Val, +vs => K.P2({Fl.Atom.vals(g, as) == Some{vs} : E.Mv()}, K.P2({v == Tupled(vs) : Fl.Val}, K.Yes(Fl.Atoms.are_terms(g, as))))))
 
 def Syms() -> Data:
   List<&2, Sl.Sym>
@@ -46,7 +47,7 @@ def envs.ext(env: Syms(), +g: Fl.Val, +g2: Fl.Val, e: Fl.Val, +x: E.Ext(g, g2), 
   match env e:
     case Con{+s, +rest} Fl.Val.con{+v, +e1}:
       (p, q) = h
-      ({\{Sl.Sym.atom: +a => h2 => E.ext.val(g, g2, a, v, x, h2); \{Sl.Sym.ctor: _ => +as => \{Tuple: p2 => \{Tuple: +vs => \{Tuple: q2 => \{Tuple: r => t => (+y = {E.vals.self(as, g, g2, x) : E.Vals(as, g, as, g2)}; (p2, (vs, (E.vals.hold(as, g, as, g2, vs, y, q2), (r, E.terms.hold(as, g, as, g2, y, t)))))); \{}}; \{}}; \{}}; \{}}; \{}}} : @s2: Sl.Sym -> @h2: Is(s2, g, v) -> Is(s2, g2, v)}(s, p), envs.ext(rest, g, g2, e1, x, q))
+      ({\{Sl.Sym.atom: a => h2 => E.ext.val(g, g2, a, v, x, h2); \{Sl.Sym.ctor: _ => +as => \{Tuple: p2 => \{Tuple: +vs => \{Tuple: q2 => \{Tuple: r => t => (+y = {E.vals.self(as, g, g2, x) : E.Vals(as, g, as, g2)}; (p2, (vs, (E.vals.hold(as, g, as, g2, vs, y, q2), (r, E.terms.hold(as, g, as, g2, y, t)))))); \{}}; \{}}; \{}}; \{}}; \{}}} : @s2: Sl.Sym -> @h2: Is(s2, g, v) -> Is(s2, g2, v)}(s, p), envs.ext(rest, g, g2, e1, x, q))
     case Nil{} Fl.Val.con{_, _}:
       Empty.absurd(Envs(env, g2, e), h)
     case Con{_, _} Fl.Val.lab{_}:
@@ -98,7 +99,7 @@ def envs.ext(env: Syms(), +g: Fl.Val, +g2: Fl.Val, e: Fl.Val, +x: E.Ext(g, g2), 
     case Nil{} Fl.Val.nil{}:
       Unit{}
 
-def envs.app(env: Syms(), e: Fl.Val, +more: Syms(), +vs: Fl.Val, +g: Fl.Val, h: Envs(env, g, e), k: Envs(more, g, vs)) -> Envs(List.append(&2, Sl.Sym, env, more), g, Fl.Val.append(e, vs)):
+def envs.app(env: Syms(), e: Fl.Val, +more: Syms(), +vs: Fl.Val, +g: Fl.Val, h: Envs(env, g, e), k: Envs(more, g, vs)) -> Envs(Te.append.of3(env, more), g, Fl.Val.append(e, vs)):
   match env e:
     case Con{_, +rest} Fl.Val.con{_, +e1}:
       (p, q) = h
@@ -106,29 +107,29 @@ def envs.app(env: Syms(), e: Fl.Val, +more: Syms(), +vs: Fl.Val, +g: Fl.Val, h: 
     case Nil{} Fl.Val.con{+v, +e1}:
       Empty.absurd(Envs(more, g, Fl.Val.con{v, Fl.Val.append(e1, vs)}), h)
     case Con{+s, +rest} Fl.Val.lab{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.rfl{}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.opq{}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.tup{_, _, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.ctor{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.nat{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.u32{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.word{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.odd{_}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.fun{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.exp{_, _}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Con{+s, +rest} Fl.Val.nil{}:
-      Empty.absurd(Envs(Con{s, List.append(&2, Sl.Sym, rest, more)}, g, vs), h)
+      Empty.absurd(Envs(Con{s, Te.append.of3(rest, more)}, g, vs), h)
     case Nil{} Fl.Val.lab{_}:
       k
     case Nil{} Fl.Val.rfl{}:
@@ -160,9 +161,9 @@ def May(m: Maybe<&2, Fl.Val>, s: Sl.Sym, +g: Fl.Val) -> Data:
     case Some{+v}:
       Is(s, g, v)
     case None{}:
-      {s == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}
+      {s == Te.atom.imm() : Sl.Sym}
 
-def level.at(env: Syms(), e: Fl.Val, i: Nat, +g: Fl.Val, h: Envs(env, g, e)) -> May(Fl.Val.at(e, i), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, i), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g):
+def level.at(env: Syms(), e: Fl.Val, i: Nat, +g: Fl.Val, h: Envs(env, g, e)) -> May(Fl.Val.at(e, i), Te.default.imm(env, i), g):
   match env e i:
     case Con{_, _} Fl.Val.con{_, _} 0n:
       (p, _) = h
@@ -171,80 +172,55 @@ def level.at(env: Syms(), e: Fl.Val, i: Nat, +g: Fl.Val, h: Envs(env, g, e)) -> 
       (_, q) = h
       level.at(rest, e1, j, g, q)
     case Nil{} Fl.Val.con{_, _} +j:
-      Empty.absurd(May(Fl.Val.at(e, j), Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}), g), h)
+      Empty.absurd(May(Fl.Val.at(e, j), Te.default.imm(env, j), g), h)
     case Con{_, _} Fl.Val.lab{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.rfl{} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.opq{} +j:
       Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{e}}) == Sl.Sym.atom{Fl.Atom.imm{e}} : Sl.Sym}, h)
     case Con{_, _} Fl.Val.tup{_, _, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.ctor{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.nat{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.u32{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.word{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.odd{_} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.fun{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.exp{_, _} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
     case Con{_, _} Fl.Val.nil{} +j:
-      Empty.absurd({Maybe.default(&2, Sl.Sym, List.get(&2, Sl.Sym, env, j), Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}}) == Sl.Sym.atom{Fl.Atom.imm{Fl.Val.opq{}}} : Sl.Sym}, h)
-    case Nil{} Fl.Val.lab{_} 0n:
+      Empty.absurd({Te.default.imm(env, j) == Te.atom.imm() : Sl.Sym}, h)
+    case Nil{} Fl.Val.lab{_} _:
       {==}
-    case Nil{} Fl.Val.rfl{} 0n:
+    case Nil{} Fl.Val.rfl{} _:
       {==}
-    case Nil{} Fl.Val.opq{} 0n:
+    case Nil{} Fl.Val.opq{} _:
       {==}
-    case Nil{} Fl.Val.tup{_, _, _} 0n:
+    case Nil{} Fl.Val.tup{_, _, _} _:
       {==}
-    case Nil{} Fl.Val.ctor{_, _} 0n:
+    case Nil{} Fl.Val.ctor{_, _} _:
       {==}
-    case Nil{} Fl.Val.nat{_} 0n:
+    case Nil{} Fl.Val.nat{_} _:
       {==}
-    case Nil{} Fl.Val.u32{_} 0n:
+    case Nil{} Fl.Val.u32{_} _:
       {==}
-    case Nil{} Fl.Val.word{_, _} 0n:
+    case Nil{} Fl.Val.word{_, _} _:
       {==}
-    case Nil{} Fl.Val.odd{_} 0n:
+    case Nil{} Fl.Val.odd{_} _:
       {==}
-    case Nil{} Fl.Val.fun{_, _} 0n:
+    case Nil{} Fl.Val.fun{_, _} _:
       {==}
-    case Nil{} Fl.Val.exp{_, _} 0n:
+    case Nil{} Fl.Val.exp{_, _} _:
       {==}
-    case Nil{} Fl.Val.nil{} 0n:
+    case Nil{} Fl.Val.nil{} _:
       {==}
-    case Nil{} Fl.Val.lab{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.rfl{} 1n+_:
-      {==}
-    case Nil{} Fl.Val.opq{} 1n+_:
-      {==}
-    case Nil{} Fl.Val.tup{_, _, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.ctor{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.nat{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.u32{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.word{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.odd{_} 1n+_:
-      {==}
-    case Nil{} Fl.Val.fun{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.exp{_, _} 1n+_:
-      {==}
-    case Nil{} Fl.Val.nil{} 1n+_:
-      {==}
-
 def level(a: Fl.Atom, +env: Syms(), +e: Fl.Val, +g: Fl.Val, h: Envs(env, g, e)) -> May(Fl.Atom.val(e, a), Sl.Env.sym(env, a), g):
   match a:
     case Fl.Atom.loc{+i}:
@@ -252,17 +228,13 @@ def level(a: Fl.Atom, +env: Syms(), +e: Fl.Val, +g: Fl.Val, h: Envs(env, g, e)) 
     case Fl.Atom.imm{_}:
       {==}
 
-def level.is(+a: Fl.Atom, +env: Syms(), +e: Fl.Val, +g: Fl.Val, +v: Fl.Val, h: Envs(env, g, e), x: {Fl.Atom.val(e, a) == Some{v} : E.Mv()}) -> Is(Sl.Env.sym(env, a), g, v):
-  %x : May(_, Sl.Env.sym(env, a), g)
-  level(a, env, e, g, h)
-
 # r levels more, which g has at its end
 def envs.locs(r: Nat, vs: Fl.Val, +g: Fl.Val, n: Nat, +l: {Fl.Val.length(g) == n : Nat}, m: {r == Fl.Val.length(vs) : Nat}) -> Envs(Sl.Syms.atoms(Sl.Locs.from(r, n)), Fl.Val.append(g, vs), vs):
   match r vs:
     case 1n+(+p) Fl.Val.con{+v, +vs1}:
       ((%l : {Fl.Val.at(Fl.Val.append(g, vs), _) == Some{v} : E.Mv()}; E.at.app(g, v, vs1)),
         (%E.app.snoc(g, v, vs1) : Envs(Sl.Syms.atoms(Sl.Locs.from(p, 1n+n)), _, vs1);
-        envs.locs(p, vs1, Fl.Val.snoc(g, v), 1n+n, Equal.trans(Nat, Fl.Val.length(Fl.Val.snoc(g, v)), 1n+Fl.Val.length(g), 1n+n, E.len.snoc(g, v), Equal.cong(Nat, Nat, x => 1n+x, Fl.Val.length(g), n, l)), K.succ.inj(p, Fl.Val.length(vs1), m))))
+        envs.locs(p, vs1, Fl.Val.snoc(g, v), 1n+n, (%l : {Fl.Val.length(Fl.Val.snoc(g, v)) == 1n+_ : Nat}; E.len.snoc(g, v)), K.succ.inj(p, Fl.Val.length(vs1), m))))
     case 0n Fl.Val.con{+v, +vs1}:
       K.zero.succ(Envs(Nil{}, Fl.Val.append(g, vs), vs), Fl.Val.length(vs1), m)
     case 0n Fl.Val.lab{_}:
@@ -329,8 +301,9 @@ def atoms.len(as: List<&2, Fl.Atom>, +g: Fl.Val, +vs: Fl.Val, h: {Fl.Atom.vals(g
     case Nil{}:
       Equal.cong(Fl.Val, Nat, x => Fl.Val.length(x), Fl.Val.nil{}, vs, K.some.inj(Fl.Val, Fl.Val.nil{}, vs, h))
     case Con{+a, +as1}:
-      E.cons.some(Fl.Atom.val(g, a), Fl.Atom.vals(g, as1), vs, {1n+List.length(&2, Fl.Atom, as1) == Fl.Val.length(vs) : Nat}, h, x => xs => p => q => r =>
-        (%Equal.sym(Fl.Val, vs, Fl.Val.con{x, xs}, r) : {1n+List.length(&2, Fl.Atom, as1) == Fl.Val.length(_) : Nat}; Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Fl.Atom, as1), Fl.Val.length(xs), atoms.len(as1, g, xs, q))))
+      -t1 = List.length(&2, Fl.Atom, as1)
+      E.cons.some(Fl.Atom.val(g, a), Fl.Atom.vals(g, as1), vs, {1n+t1 == Fl.Val.length(vs) : Nat}, h, x => xs => p => q => r =>
+        (%Equal.sym(Fl.Val, vs, Fl.Val.con{x, xs}, r) : {1n+t1 == Fl.Val.length(_) : Nat}; (%atoms.len(as1, g, xs, q) : {1n+t1 == 1n+_ : Nat}; {==})))
 
 # Frames
 # ------
@@ -373,9 +346,7 @@ def Atms() -> Data:
 
 def nth(as: List<&2, Fl.Atom>, +e: Fl.Val, bs: List<&2, Fl.Atom>, +g: Fl.Val, i: Nat, h: E.Vals(as, e, bs, g)) -> E.Hold(Fl.Atom.val(e, Sl.Atoms.nth(as, i)), g, Sl.Atoms.nth(bs, i)):
   match as bs i:
-    case Nil{} Nil{} 0n:
-      {==}
-    case Nil{} Nil{} 1n+_:
+    case Nil{} Nil{} _:
       {==}
     case Con{+a, _} Con{+b, _} 0n:
       (p, _) = h
@@ -388,12 +359,14 @@ def nth(as: List<&2, Fl.Atom>, +e: Fl.Val, bs: List<&2, Fl.Atom>, +g: Fl.Val, i:
     case Con{_, _} Nil{} +j:
       Empty.absurd(E.Hold(Fl.Atom.val(e, Sl.Atoms.nth(as, j)), g, Sl.Atoms.nth(bs, j)), h)
 
+def hold.nth(+e: Fl.Val, +x: Fl.Atom, +g: Fl.Val, +bs: List<&2, Fl.Atom>, h: E.Vals(([x]), e, bs, g), t: K.Yes(Fl.Atom.is_term(e, x))) -> K.Yes(Fl.Atom.is_term(( g), ( Sl.Atoms.nth(bs, 0n)))):
+  E.term.hold(e, x, g, Sl.Atoms.nth(bs, 0n), nth([x], e, bs, g, 0n, h), t)
+
+
 # the second atom, which holds the size of an array
 def nth.kept(-e: Fl.Val, -g: Fl.Val, as: List<&2, Fl.Atom>, bs: List<&2, Fl.Atom>, i: Nat, h: E.Vals(as, e, bs, g)) -> E.Kept(Sl.Atoms.nth(as, i), Sl.Atoms.nth(bs, i)):
   match as bs i:
-    case Nil{} Nil{} 0n:
-      {==}
-    case Nil{} Nil{} 1n+_:
+    case Nil{} Nil{} _:
       {==}
     case Con{_, _} Con{_, _} 0n:
       match h:
@@ -421,8 +394,9 @@ def two.hold(a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, -f: Fl.Val -> Fl.Val ->
 
 def map.hold(-f: Fl.Val -> Fl.Val, +as: List<&2, Fl.Atom>, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +v: Fl.Val, h: E.Vals(as, e, bs, g), +r: {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(e, as)) == Some{v} : E.Mv()}) ->
   {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(g, bs)) == Some{v} : E.Mv()}:
-  E.opt(Fl.Val, Fl.Atom.vals(e, as), {Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(g, bs)) == Some{v} : E.Mv()},
-    n => E.none.at({Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(g, bs)) == Some{v} : E.Mv()}, v, (%n : {Maybe.map(&2, Fl.Val, Fl.Val, f, _) == Some{v} : E.Mv()}; r)),
+  -t1 = Maybe.map(&2, Fl.Val, Fl.Val, f, Fl.Atom.vals(g, bs))
+  E.opt(Fl.Val, Fl.Atom.vals(e, as), {t1 == Some{v} : E.Mv()},
+    n => E.none.at({t1 == Some{v} : E.Mv()}, v, (%n : {Maybe.map(&2, Fl.Val, Fl.Val, f, _) == Some{v} : E.Mv()}; r)),
     +vs => +y => (%Equal.sym(E.Mv(), Fl.Atom.vals(g, bs), Some{vs}, E.vals.hold(as, e, bs, g, vs, h, y)) : {Maybe.map(&2, Fl.Val, Fl.Val, f, _) == Some{v} : E.Mv()}; (%y : {Maybe.map(&2, Fl.Val, Fl.Val, f, _) == Some{v} : E.Mv()}; r)))
 
 def pick.hold(+r: Nt.Rel, a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, +e: Fl.Val, +g: Fl.Val, +a1: Fl.Atom, +b1: Fl.Atom, +x: Fl.Atom, +y: Fl.Atom, +x1: Fl.Atom, +y1: Fl.Atom, +v: Fl.Val, ha: E.Hold(a, g, a1), hb: E.Hold(b, g, b1),
@@ -430,10 +404,11 @@ def pick.hold(+r: Nt.Rel, a: Maybe<&2, Fl.Val>, b: Maybe<&2, Fl.Val>, +e: Fl.Val
   {Fl.Op.run(Fl.Op.pick{r, a1, b1, x1, y1}, g) == Some{v} : E.Mv()}:
   match a b:
     case Some{+u} Some{+w}:
+      -t1 = Maybe.bind(&2, Bool, Fl.Val, Fl.Rel.run(r, u, w), c => Fl.Atom.val(g, Fl.Pick.atom(c, x1, y1)))
       %Equal.sym(E.Mv(), Fl.Atom.val(g, a1), a, ha) : {Maybe.bind(&2, Bool, Fl.Val, Fl.Rel.maybe(r, _, Fl.Atom.val(g, b1)), c => Fl.Atom.val(g, Fl.Pick.atom(c, x1, y1))) == Some{v} : E.Mv()}
       %Equal.sym(E.Mv(), Fl.Atom.val(g, b1), b, hb) : {Maybe.bind(&2, Bool, Fl.Val, Fl.Rel.maybe(r, a, _), c => Fl.Atom.val(g, Fl.Pick.atom(c, x1, y1))) == Some{v} : E.Mv()}
-      E.opt(Bool, Fl.Rel.run(r, u, w), {Maybe.bind(&2, Bool, Fl.Val, Fl.Rel.run(r, u, w), c => Fl.Atom.val(g, Fl.Pick.atom(c, x1, y1))) == Some{v} : E.Mv()},
-        n => E.none.at({Maybe.bind(&2, Bool, Fl.Val, Fl.Rel.run(r, u, w), c => Fl.Atom.val(g, Fl.Pick.atom(c, x1, y1))) == Some{v} : E.Mv()}, v, (%n : {Maybe.bind(&2, Bool, Fl.Val, _, c => Fl.Atom.val(e, Fl.Pick.atom(c, x, y))) == Some{v} : E.Mv()}; q)),
+      E.opt(Bool, Fl.Rel.run(r, u, w), {t1 == Some{v} : E.Mv()},
+        n => E.none.at({t1 == Some{v} : E.Mv()}, v, (%n : {Maybe.bind(&2, Bool, Fl.Val, _, c => Fl.Atom.val(e, Fl.Pick.atom(c, x, y))) == Some{v} : E.Mv()}; q)),
         +c => +z => (%Equal.sym(Maybe<&2, Bool>, Fl.Rel.run(r, u, w), Some{c}, z) : {Maybe.bind(&2, Bool, Fl.Val, _, c0 => Fl.Atom.val(g, Fl.Pick.atom(c0, x1, y1))) == Some{v} : E.Mv()};
           By.bool(c, c2 => @r2: {Fl.Atom.val(e, Fl.Pick.atom(c2, x, y)) == Some{v} : E.Mv()} -> {Fl.Atom.val(g, Fl.Pick.atom(c2, x1, y1)) == Some{v} : E.Mv()}, r2 => E.hold.of(Fl.Atom.val(e, x), g, x1, v, hx, r2), r2 => E.hold.of(Fl.Atom.val(e, y), g, y1, v, hy, r2))((%z : {Maybe.bind(&2, Bool, Fl.Val, _, c0 => Fl.Atom.val(e, Fl.Pick.atom(c0, x, y))) == Some{v} : E.Mv()}; q))))
     case Some{_} None{}:
@@ -459,20 +434,21 @@ def op.hold(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +v: Fl.Val
     case Fl.Op.pick{+r0, +a, +b, +x, +y}:
       pick.hold(r0, Fl.Atom.val(e, a), Fl.Atom.val(e, b), e, g, Sl.Atoms.nth(bs, 0n), Sl.Atoms.nth(bs, 1n), x, y, Sl.Atoms.nth(bs, 2n), Sl.Atoms.nth(bs, 3n), v, nth([a, b, x, y], e, bs, g, 0n, h), nth([a, b, x, y], e, bs, g, 1n, h), nth([a, b, x, y], e, bs, g, 2n, h), nth([a, b, x, y], e, bs, g, 3n, h), r)
     case Fl.Op.whole{+x}:
-      By.maybe(Fl.Val, Fl.Atom.val(e, x), a2 => @h0: E.Hold(a2, g, Sl.Atoms.nth(bs, 0n)) -> @r2: {Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), a2) == Some{v} : E.Mv()} -> {Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), Fl.Atom.val(g, Sl.Atoms.nth(bs, 0n))) == Some{v} : E.Mv()}, h0 => r2 => E.none.at({Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), Fl.Atom.val(g, Sl.Atoms.nth(bs, 0n))) == Some{v} : E.Mv()}, v, r2), +x2 => h0 => r2 => (%Equal.sym(E.Mv(), Fl.Atom.val(g, Sl.Atoms.nth(bs, 0n)), Some{x2}, h0) : {Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), _) == Some{v} : E.Mv()}; r2))(nth([x], e, bs, g, 0n, h))(r)
+      -t1 = Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), Fl.Atom.val(g, Sl.Atoms.nth(bs, 0n)))
+      By.maybe(Fl.Val, Fl.Atom.val(e, x), a2 => @h0: E.Hold(a2, g, Sl.Atoms.nth(bs, 0n)) -> @r2: {Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), a2) == Some{v} : E.Mv()} -> {t1 == Some{v} : E.Mv()}, h0 => r2 => E.none.at({t1 == Some{v} : E.Mv()}, v, r2), x2 => h0 => r2 => (%Equal.sym(E.Mv(), Fl.Atom.val(g, Sl.Atoms.nth(bs, 0n)), Some{x2}, h0) : {Maybe.map(&2, Fl.Val, Fl.Val, w => Fl.Val.whole(w), _) == Some{v} : E.Mv()}; r2))(nth([x], e, bs, g, 0n, h))(r)
 
 def op.ext(+o: Fl.Op, +g: Fl.Val, +g2: Fl.Val, +v: Fl.Val, x: E.Ext(g, g2), r: {Fl.Op.run(o, g) == Some{v} : E.Mv()}) -> {Fl.Op.run(o, g2) == Some{v} : E.Mv()}:
   %{\{Fl.Op.tup: _ => _ => _ => {==}; \{Fl.Op.con: _ => _ => {==}; \{Fl.Op.whole: _ => {==}; \{Fl.Op.ctor: _ => _ => {==}; \{Fl.Op.fun: _ => _ => {==}; \{Fl.Op.exp: _ => _ => {==}; \{Fl.Op.prim: _ => _ => _ => {==}; \{Fl.Op.pick: _ => _ => _ => _ => _ => {==}; \{}}}}}}}}} : @o2: Fl.Op -> {Sl.Op.on(o2, Sl.Op.atoms(o2)) == o2 : Fl.Op}}(o) : {Fl.Op.run(_, g2) == Some{v} : E.Mv()}
   op.hold(o, g, Sl.Op.atoms(o), g2, v, E.vals.self(Sl.Op.atoms(o), g, g2, x), r)
 
-def second.hold(b: Bool, +e: Fl.Val, +a: Fl.Atom, +g: Fl.Val, +a1: Fl.Atom, h: E.Hold(Fl.Atom.val(e, a), g, a1), +t: E.T(Fl.Second.is_fine(b, e, a))) -> E.T(Fl.Second.is_fine(b, g, a1)):
+def second.hold(b: Bool, +e: Fl.Val, +a: Fl.Atom, +g: Fl.Val, +a1: Fl.Atom, h: E.Hold(Fl.Atom.val(e, a), g, a1), +t: K.Yes(Fl.Second.is_fine(b, e, a))) -> K.Yes(Fl.Second.is_fine(b, g, a1)):
   match b:
     case True{}:
-      By.maybe(Fl.Val, Fl.Atom.val(e, a), m => @+q: {Fl.Atom.val(e, a) == m : E.Mv()} -> @h2: E.Hold(m, g, a1) -> E.T(Fl.Atom.is_number(g, a1)), +q => h2 => K.ff(E.T(Fl.Atom.is_number(g, a1)), (%q : E.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))); t)), +v => +q => h2 => (%Equal.sym(E.Mv(), Fl.Atom.val(g, a1), Some{v}, h2) : E.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))); (%q : E.T(Maybe.is_some(&2, Nt.Number, Fl.Val.number(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))); t)))({==})(h)
+      By.maybe(Fl.Val, Fl.Atom.val(e, a), m => @+q: {Fl.Atom.val(e, a) == m : E.Mv()} -> @h2: E.Hold(m, g, a1) -> K.Yes(Fl.Atom.is_number(g, a1)), +q => h2 => K.ff(K.Yes(Fl.Atom.is_number(g, a1)), (%q : K.Yes(Maybe.is_some(&2, Nt.Number, Fl.Val.number(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))); t)), v => q => h2 => (%Equal.sym(E.Mv(), Fl.Atom.val(g, a1), Some{v}, h2) : K.Yes(Maybe.is_some(&2, Nt.Number, Fl.Val.number(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))); (%q : K.Yes(Maybe.is_some(&2, Nt.Number, Fl.Val.number(Maybe.default(&2, Fl.Val, _, Fl.Val.nil{})))); t)))({==})(h)
     case False{}:
       {==}
 
-def op.fine(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +h: E.Vals(Sl.Op.atoms(o), e, bs, g), +t: E.T(Fl.Op.is_fine(o, e))) -> E.T(Fl.Op.is_fine(Sl.Op.on(o, bs), g)):
+def op.fine(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +h: E.Vals(Sl.Op.atoms(o), e, bs, g), +t: K.Yes(Fl.Op.is_fine(o, e))) -> K.Yes(Fl.Op.is_fine(Sl.Op.on(o, bs), g)):
   match o:
     case Fl.Op.tup{_, +a, +b}:
       K.and.i(Fl.Atom.is_term(g, Sl.Atoms.nth(bs, 0n)), Fl.Atom.is_term(g, Sl.Atoms.nth(bs, 1n)), E.term.hold(e, a, g, Sl.Atoms.nth(bs, 0n), nth([a, b], e, bs, g, 0n, h), K.and.l(Fl.Atom.is_term(e, a), Fl.Atom.is_term(e, b), t)),
@@ -490,7 +466,7 @@ def op.fine(o: Fl.Op, +e: Fl.Val, +bs: List<&2, Fl.Atom>, +g: Fl.Val, +h: E.Vals
     case Fl.Op.pick{+r0, +a, +b, +x, +y}:
       second.hold(Nt.Rel.is_two(r0), e, b, g, Sl.Atoms.nth(bs, 1n), nth([a, b, x, y], e, bs, g, 1n, h), t)
     case Fl.Op.whole{+x}:
-      E.term.hold(e, x, g, Sl.Atoms.nth(bs, 0n), nth([x], e, bs, g, 0n, h), t)
+      hold.nth(e, x, g, bs, h, t)
 
 # Facts
 # -----
@@ -502,7 +478,7 @@ def Knowns(ks: List<&2, Sl.Known>, +g: Fl.Val) -> Data:
     case Con{Sl.Known.op{+i, +o}, rest}:
       K.P2(Hp.Ex(Fl.Val, +v => K.P2({Fl.Val.at(g, i) == Some{v} : E.Mv()}, {Fl.Op.run(o, g) == Some{v} : E.Mv()})), Knowns(rest, g))
     case Con{Sl.Known.u32{+i}, rest}:
-      K.P2(Hp.Ex(U32, +x => {Fl.Val.at(g, i) == Some{Fl.Val.u32{x}} : E.Mv()}), Knowns(rest, g))
+      K.P2(Hp.Ex(U32, x => {Fl.Val.at(g, i) == Some{Fl.Val.u32{x}} : E.Mv()}), Knowns(rest, g))
 
 def knowns.ext(ks: List<&2, Sl.Known>, +g: Fl.Val, +g2: Fl.Val, +x: E.Ext(g, g2), h: Knowns(ks, g)) -> Knowns(ks, g2):
   match ks:

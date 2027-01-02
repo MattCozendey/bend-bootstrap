@@ -8,34 +8,33 @@ import ./word.bend as W
 import ../order.bend as Ord
 import ./split.bend as By
 
-def lt.le(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.is_le(a, b) == True{} : Bool}:
-  By.cmp(U32.cmp(a, b), c => @h2: {Cmp.is_lt(c) == True{} : Bool} -> {Cmp.is_le(c) == True{} : Bool}, h2 => {==}, h2 => K.ff({Cmp.is_le(EQ{}) == True{} : Bool}, h2), h2 => h2)(h)
+def lt.le(+a: U32, +b: U32, h: K.Yes(U32.is_lt(a, b))) -> K.Yes(U32.is_le(a, b)):
+  By.cmp(U32.cmp(a, b), c => @h2: K.Yes(Cmp.is_lt(c)) -> K.Yes(Cmp.is_le(c)), h2 => {==}, h2 => K.ff(K.Yes(Cmp.is_le(EQ{})), h2), h2 => h2)(h)
 
 def u32.eq(a: U32, b: U32, h: {U32.cmp(a, b) == EQ{} : Cmp}) -> {a == b : U32}:
   match a b:
     case U32{+x} U32{+y}:
-      Equal.cong(Word(32n), U32, w => U32{w}, x, y, W.eq.word(32n, x, y, h))
+      %W.eq.word(32n, x, y, h) : {U32{x} == U32{_} : U32}
+      {==}
 
-def le.trans(+a: U32, +b: U32, +c: U32, h: {U32.is_le(a, b) == True{} : Bool}, +g: {U32.is_le(b, c) == True{} : Bool}) -> {U32.is_le(a, c) == True{} : Bool}:
-  By.cmp.of(U32.cmp(a, b), d => @h2: {Cmp.is_le(d) == True{} : Bool} -> {U32.is_le(a, c) == True{} : Bool}, e => h2 => lt.le(a, c, Q.lt.le.trans(a, b, c, (%Equal.sym(Cmp, U32.cmp(a, b), LT{}, e) : {Cmp.is_lt(_) == True{} : Bool}; {==}), g)), e => h2 => (%Equal.sym(U32, a, b, u32.eq(a, b, e)) : {U32.is_le(_, c) == True{} : Bool}; g), e => h2 => K.ff({U32.is_le(a, c) == True{} : Bool}, h2))(h)
+def le.trans(+a: U32, +b: U32, +c: U32, h: K.Yes(U32.is_le(a, b)), +g: K.Yes(U32.is_le(b, c))) -> K.Yes(U32.is_le(a, c)):
+  By.cmp.of(U32.cmp(a, b), d => @h2: K.Yes(Cmp.is_le(d)) -> K.Yes(U32.is_le(a, c)), e => h2 => lt.le(a, c, Q.lt.le.trans(a, b, c, (%Equal.sym(Cmp, U32.cmp(a, b), LT{}, e) : K.Yes(Cmp.is_lt(_)); {==}), g)), e => h2 => (%Equal.sym(U32, a, b, u32.eq(a, b, e)) : K.Yes(U32.is_le(_, c)); g), e => h2 => K.ff(K.Yes(U32.is_le(a, c)), h2))(h)
 
 # Bits
 # ----
 
-def fin.le(c: Cmp, a: Bool, b: Bool, h: {Cmp.is_le(c) == True{} : Bool}, g: {Cmp.is_le(Bool.cmp(a, b)) == True{} : Bool}) -> {Cmp.is_le(Word.cmp.fin(a, b, c)) == True{} : Bool}:
+def fin.le(c: Cmp, a: Bool, b: Bool, h: K.Yes(Cmp.is_le(c)), g: K.Yes(Cmp.is_le(Bool.cmp(a, b)))) -> K.Yes(Cmp.is_le(Word.cmp.fin(a, b, c))):
   match c a b:
     case LT{} _ _:
       {==}
-    case EQ{} True{} True{}:
+    case EQ{} _ True{}:
       {==}
     case EQ{} True{} False{}:
       g
-    case EQ{} False{} True{}:
-      {==}
     case EQ{} False{} False{}:
       {==}
     case GT{} _ _:
-      K.ff({Cmp.is_le(Word.cmp.fin(a, b, c)) == True{} : Bool}, h)
+      K.ff(K.Yes(Cmp.is_le(Word.cmp.fin(a, b, c))), h)
 
 def Ones(n: Nat) -> Word(n):
   match n:
@@ -44,14 +43,14 @@ def Ones(n: Nat) -> Word(n):
     case 1n++p:
       WCon{True{}, Ones(p)}
 
-def ones.word(n: Nat, a: Word(n)) -> {Cmp.is_le(Word.cmp(n, a, Ones(n))) == True{} : Bool}:
+def ones.word(n: Nat, a: Word(n)) -> K.Yes(Cmp.is_le(Word.cmp(n, a, Ones(n)))):
   match n a:
     case 0n WNil{}:
       {==}
     case 1n++p WCon{+x, +t}:
-      fin.le(Word.cmp(p, t, Ones(p)), x, True{}, ones.word(p, t), By.bool(x, a2 => {Cmp.is_le(Bool.cmp(a2, True{})) == True{} : Bool}, {==}, {==}))
+      fin.le(Word.cmp(p, t, Ones(p)), x, True{}, ones.word(p, t), By.bool(x, a2 => K.Yes(Cmp.is_le(Bool.cmp(a2, True{}))), {==}, {==}))
 
-def never.le(a: U32) -> {U32.is_le(a, Ord.Page.never()) == True{} : Bool}:
+def never.le(a: U32) -> K.Yes(U32.is_le(a, Ord.Page.never())):
   match a:
     case U32{x}:
       ones.word(32n, x)
@@ -64,12 +63,12 @@ def min.is(a: U32, b: U32) -> {U32.min(a, b) == Bool.pick(U32, U32.is_lt(a, b), 
     case U32{_} U32{_}:
       {==}
 
-def min.lt(+a: U32, +b: U32, h: {U32.is_lt(a, b) == True{} : Bool}) -> {U32.min(a, b) == a : U32}:
+def min.lt(+a: U32, +b: U32, h: K.Yes(U32.is_lt(a, b))) -> {U32.min(a, b) == a : U32}:
   %Equal.sym(U32, U32.min(a, b), Bool.pick(U32, U32.is_lt(a, b), a, b), min.is(a, b)) : {_ == a : U32}
   %Equal.sym(Bool, U32.is_lt(a, b), True{}, h) : {Bool.pick(U32, _, a, b) == a : U32}
   {==}
 
-def min.no(+a: U32, +b: U32, h: {U32.is_lt(a, b) == False{} : Bool}) -> {U32.min(a, b) == b : U32}:
+def min.no(+a: U32, +b: U32, h: K.No(U32.is_lt(a, b))) -> {U32.min(a, b) == b : U32}:
   %Equal.sym(U32, U32.min(a, b), Bool.pick(U32, U32.is_lt(a, b), a, b), min.is(a, b)) : {_ == b : U32}
   %Equal.sym(Bool, U32.is_lt(a, b), False{}, h) : {Bool.pick(U32, _, a, b) == b : U32}
   {==}
@@ -97,7 +96,7 @@ def eq.lt(-G: Type, h: {EQ{} == LT{} : Cmp}) -> G:
   Empty.absurd(G, (%h : Tag(_); Unit{}))
 
 def gt.lt(-G: Type, h: {GT{} == LT{} : Cmp}) -> G:
-  K.ff(G, Equal.cong(Cmp, Bool, c => Cmp.is_lt(c), GT{}, LT{}, h))
+  K.ff(G, (%h : {Cmp.is_lt(GT{}) == Cmp.is_lt(_) : Bool}; {==}))
 
 # One order after another
 # -----------------------
@@ -166,9 +165,11 @@ def word.flip(n: Nat, a: Word(n), b: Word(n)) -> {Word.cmp(n, b, a) == flip(Word
     case 0n WNil{} WNil{}:
       {==}
     case 1n++p WCon{+x, +t} WCon{+y, +u}:
-      %Equal.sym(Cmp, Word.cmp.fin(y, x, Word.cmp(p, u, t)), Ord.Cmp.or(Word.cmp(p, u, t), v => Bool.cmp(y, x)), fin.or(y, x, Word.cmp(p, u, t))) : {_ == flip(Word.cmp.fin(x, y, Word.cmp(p, t, u))) : Cmp}
-      %Equal.sym(Cmp, Word.cmp.fin(x, y, Word.cmp(p, t, u)), Ord.Cmp.or(Word.cmp(p, t, u), v => Bool.cmp(x, y)), fin.or(x, y, Word.cmp(p, t, u))) : {Ord.Cmp.or(Word.cmp(p, u, t), v => Bool.cmp(y, x)) == flip(_) : Cmp}
-      %Equal.sym(Cmp, Word.cmp(p, u, t), flip(Word.cmp(p, t, u)), word.flip(p, t, u)) : {Ord.Cmp.or(_, v => Bool.cmp(y, x)) == flip(Ord.Cmp.or(Word.cmp(p, t, u), v => Bool.cmp(x, y))) : Cmp}
+      -t2 = Ord.Cmp.or(Word.cmp(p, t, u), v => Bool.cmp(x, y))
+      -t1 = Ord.Cmp.or(Word.cmp(p, u, t), v => Bool.cmp(y, x))
+      %Equal.sym(Cmp, Word.cmp.fin(y, x, Word.cmp(p, u, t)), t1, fin.or(y, x, Word.cmp(p, u, t))) : {_ == flip(Word.cmp.fin(x, y, Word.cmp(p, t, u))) : Cmp}
+      %Equal.sym(Cmp, Word.cmp.fin(x, y, Word.cmp(p, t, u)), t2, fin.or(x, y, Word.cmp(p, t, u))) : {t1 == flip(_) : Cmp}
+      %Equal.sym(Cmp, Word.cmp(p, u, t), flip(Word.cmp(p, t, u)), word.flip(p, t, u)) : {Ord.Cmp.or(_, v => Bool.cmp(y, x)) == flip(t2) : Cmp}
       or.flip(Word.cmp(p, t, u), Bool.cmp(x, y), Bool.cmp(y, x), By.bool(x, a2 => {Bool.cmp(y, a2) == flip(Bool.cmp(a2, y)) : Cmp}, By.bool(y, b2 => {Bool.cmp(b2, True{}) == flip(Bool.cmp(True{}, b2)) : Cmp}, {==}, {==}), By.bool(y, b2 => {Bool.cmp(b2, False{}) == flip(Bool.cmp(False{}, b2)) : Cmp}, {==}, {==})))
 
 def word.trans(n: Nat, a: Word(n), b: Word(n), c: Word(n), h: {Word.cmp(n, a, b) == LT{} : Cmp}, g: {Word.cmp(n, b, c) == LT{} : Cmp}) -> {Word.cmp(n, a, c) == LT{} : Cmp}:
@@ -182,8 +183,8 @@ def word.trans(n: Nat, a: Word(n), b: Word(n), c: Word(n), h: {Word.cmp(n, a, b)
         i => (%W.eq.word(p, t, u, i) : {Word.cmp(p, t, v) == Word.cmp(p, _, v) : Cmp}; {==}),
         i => (%W.eq.word(p, u, v, i) : {Word.cmp(p, t, _) == Word.cmp(p, t, u) : Cmp}; {==}),
         i => j => bool.trans(x, y, z, i, j),
-        Equal.trans(Cmp, Ord.Cmp.or(Word.cmp(p, t, u), w => Bool.cmp(x, y)), Word.cmp.fin(x, y, Word.cmp(p, t, u)), LT{}, Equal.sym(Cmp, Word.cmp.fin(x, y, Word.cmp(p, t, u)), Ord.Cmp.or(Word.cmp(p, t, u), w => Bool.cmp(x, y)), fin.or(x, y, Word.cmp(p, t, u))), h),
-        Equal.trans(Cmp, Ord.Cmp.or(Word.cmp(p, u, v), w => Bool.cmp(y, z)), Word.cmp.fin(y, z, Word.cmp(p, u, v)), LT{}, Equal.sym(Cmp, Word.cmp.fin(y, z, Word.cmp(p, u, v)), Ord.Cmp.or(Word.cmp(p, u, v), w => Bool.cmp(y, z)), fin.or(y, z, Word.cmp(p, u, v))), g))
+        (%fin.or(x, y, Word.cmp(p, t, u)) : {_ == LT{} : Cmp}; h),
+        (%fin.or(y, z, Word.cmp(p, u, v)) : {_ == LT{} : Cmp}; g))
 
 def u32.refl(a: U32) -> {U32.cmp(a, a) == EQ{} : Cmp}:
   match a:
@@ -199,3 +200,12 @@ def u32.trans(a: U32, b: U32, c: U32, h: {U32.cmp(a, b) == LT{} : Cmp}, g: {U32.
   match a b c:
     case U32{x} U32{y} U32{z}:
       word.trans(32n, x, y, z, h, g)
+
+def nat.flip(a: Nat, b: Nat) -> {Nat.cmp(b, a) == flip(Nat.cmp(a, b)) : Cmp}:
+  match a b:
+    case _ 0n:
+      {==}
+    case 0n 1n+_:
+      {==}
+    case 1n+p 1n+q:
+      nat.flip(p, q)

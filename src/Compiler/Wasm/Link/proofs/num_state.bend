@@ -32,6 +32,10 @@ def Count(g: G.Reg()) -> Nat:
     case Con{Nb.Part{_, o}, rest}:
       Nat.add(Lk.Obj.count(o), Count(rest))
 
+def add.Count(o: Ob.Obj, rest: G.Reg()) -> Nat:
+  Nat.add(Lk.Obj.count(o), Count(rest))
+
+
 # the function u of the home h
 def Fun(g: G.Reg(), +h: Nt.Home, +u: Nat) -> E.One():
   E.Of(G.Get(g, h), h, u)

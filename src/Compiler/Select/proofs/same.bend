@@ -13,24 +13,13 @@ import ../../../Shared/proofs/kit.bend as K
 import ../impl.bend as Sl
 import ../../Recode/impl.bend as Rc
 import ../../Recode/proofs/eq.bend as Rq
-import ../../../Shared/proofs/u32.bend as U32
 import ../../Native/proofs/same.bend as Sam
+import ../../../Shared/proofs/numop.bend as Q
 
-def nat(a: Nat, b: Nat, h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : Nat}:
-  match a b:
-    case 0n 0n:
-      {==}
-    case 0n 1n++q:
-      K.ff({0n == 1n+q : Nat}, h)
-    case 1n++p 0n:
-      K.ff({1n+p == 0n : Nat}, h)
-    case 1n++p 1n++q:
-      Equal.cong(Nat, Nat, k => 1n+k, p, q, nat(p, q, h))
-
-def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {a == b : Fl.Atom}:
+def atom(a: Fl.Atom, b: Fl.Atom, +h: K.Yes(Sl.Atom.same(a, b))) -> {a == b : Fl.Atom}:
   match a b:
     case Fl.Atom.loc{+i1} Fl.Atom.loc{+i2}:
-      %nat(i1, i2, h) : {a == Fl.Atom.loc{_} : Fl.Atom}
+      %K.eq.nat(i1, i2, h) : {a == Fl.Atom.loc{_} : Fl.Atom}
       {==}
     case Fl.Atom.loc{_} Fl.Atom.imm{_}:
       K.ff({a == b : Fl.Atom}, h)
@@ -154,7 +143,7 @@ def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {
     case Fl.Atom.imm{Fl.Val.nat{_}} Fl.Atom.imm{Fl.Val.ctor{_, Fl.Val.con{_, _}}}:
       K.ff({a == b : Fl.Atom}, h)
     case Fl.Atom.imm{Fl.Val.nat{+n1}} Fl.Atom.imm{Fl.Val.nat{+n2}}:
-      %nat(n1, n2, h) : {a == Fl.Atom.imm{Fl.Val.nat{_}} : Fl.Atom}
+      %K.eq.nat(n1, n2, h) : {a == Fl.Atom.imm{Fl.Val.nat{_}} : Fl.Atom}
       {==}
     case Fl.Atom.imm{Fl.Val.nat{_}} Fl.Atom.imm{Fl.Val.u32{_}}:
       K.ff({a == b : Fl.Atom}, h)
@@ -207,7 +196,7 @@ def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {
     case Fl.Atom.imm{Fl.Val.u32{_}} Fl.Atom.imm{Fl.Val.nat{_}}:
       K.ff({a == b : Fl.Atom}, h)
     case Fl.Atom.imm{Fl.Val.u32{+x1}} Fl.Atom.imm{Fl.Val.u32{+x2}}:
-      %U32.u32.eq(x1, x2, h) : {a == Fl.Atom.imm{Fl.Val.u32{_}} : Fl.Atom}
+      %Q.eq.of(x1, x2, h) : {a == Fl.Atom.imm{Fl.Val.u32{_}} : Fl.Atom}
       {==}
     case Fl.Atom.imm{Fl.Val.u32{_}} Fl.Atom.imm{Fl.Val.word{_, _}}:
       K.ff({a == b : Fl.Atom}, h)
@@ -234,7 +223,7 @@ def atom(a: Fl.Atom, b: Fl.Atom, +h: {Sl.Atom.same(a, b) == True{} : Bool}) -> {
     case Fl.Atom.imm{Fl.Val.con{_, _}} Fl.Atom.imm{_}:
       K.ff({a == b : Fl.Atom}, h)
 
-def atoms(a: List<&2, Fl.Atom>, b: List<&2, Fl.Atom>, +h: {Sl.Atoms.same(a, b) == True{} : Bool}) -> {a == b : List<&2, Fl.Atom>}:
+def atoms(a: List<&2, Fl.Atom>, b: List<&2, Fl.Atom>, +h: K.Yes(Sl.Atoms.same(a, b))) -> {a == b : List<&2, Fl.Atom>}:
   match a b:
     case Nil{} Nil{}:
       {==}
@@ -247,7 +236,7 @@ def atoms(a: List<&2, Fl.Atom>, b: List<&2, Fl.Atom>, +h: {Sl.Atoms.same(a, b) =
       %atoms(r, s, K.and.r(Sl.Atom.same(x, y), Sl.Atoms.same(r, s), h)) : {a == Con{x, _} : List<&2, Fl.Atom>}
       {==}
 
-def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b : Fl.Op}:
+def op(a: Fl.Op, b: Fl.Op, +h: K.Yes(Sl.Op.same(a, b))) -> {a == b : Fl.Op}:
   match a b:
     case Fl.Op.tup{_, _, _} +q:
       K.ff({a == q : Fl.Op}, h)
@@ -290,9 +279,12 @@ def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b :
     case Fl.Op.prim{_, _, _} Fl.Op.exp{_, _}:
       K.ff({a == b : Fl.Op}, h)
     case Fl.Op.prim{+p1, +a1, +b1} Fl.Op.prim{+p2, +a2, +b2}:
-      %Rq.prim.eq(p1, p2, K.and.l(Rc.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h)) : {a == Fl.Op.prim{_, a2, b2} : Fl.Op}
-      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2), K.and.r(Rc.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h))) : {a == Fl.Op.prim{p1, _, b2} : Fl.Op}
-      %atom(b1, b2, K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2), K.and.r(Rc.Prim.same(p1, p2), Sl.Atom.same(a1, a2) && Sl.Atom.same(b1, b2), h))) : {a == Fl.Op.prim{p1, a1, _} : Fl.Op}
+      -t3 = Sl.Atom.same(b1, b2)
+      +t2 = Sl.Atom.same(a1, a2)
+      +t1 = K.and.r(Rc.Prim.same(p1, p2), t2 && t3, h)
+      %Rq.prim.eq(p1, p2, K.and.l(Rc.Prim.same(p1, p2), t2 && t3, h)) : {a == Fl.Op.prim{_, a2, b2} : Fl.Op}
+      %atom(a1, a2, K.and.l(t2, t3, t1)) : {a == Fl.Op.prim{p1, _, b2} : Fl.Op}
+      %atom(b1, b2, K.and.r(t2, t3, t1)) : {a == Fl.Op.prim{p1, a1, _} : Fl.Op}
       {==}
     case Fl.Op.prim{_, _, _} Fl.Op.pick{_, _, _, _, _}:
       K.ff({a == b : Fl.Op}, h)
@@ -319,10 +311,14 @@ def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b :
     case Fl.Op.pick{Nt.Rel.lt{}, _, _, _, _} Fl.Op.pick{Nt.Rel.eq{}, _, _, _, _}:
       K.ff({a == b : Fl.Op}, h)
     case Fl.Op.pick{Nt.Rel.lt{}, +a1, +b1, +x1, +y1} Fl.Op.pick{Nt.Rel.lt{}, +a2, +b2, +x2, +y2}:
-      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2)), h)) : {a == Fl.Op.pick{Nt.Rel.lt{}, _, b2, x2, y2} : Fl.Op}
-      %atom(b1, b2, K.and.l(Sl.Atom.same(b1, b2), Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2), K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2)), h))) : {a == Fl.Op.pick{Nt.Rel.lt{}, a1, _, x2, y2} : Fl.Op}
-      %atom(x1, x2, K.and.l(Sl.Atom.same(x1, x2), Sl.Atom.same(y1, y2), K.and.r(Sl.Atom.same(b1, b2), Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2), K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2)), h)))) : {a == Fl.Op.pick{Nt.Rel.lt{}, a1, b1, _, y2} : Fl.Op}
-      %atom(y1, y2, K.and.r(Sl.Atom.same(x1, x2), Sl.Atom.same(y1, y2), K.and.r(Sl.Atom.same(b1, b2), Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2), K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Atom.same(x1, x2) && Sl.Atom.same(y1, y2)), h)))) : {a == Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, _} : Fl.Op}
+      +t7 = Sl.Atom.same(b1, b2)
+      -t6 = Sl.Atom.same(y1, y2)
+      +t5 = Sl.Atom.same(x1, x2)
+      +t4 = K.and.r(Sl.Atom.same(a1, a2), t7 && (t5 && t6), h)
+      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), t7 && (t5 && t6), h)) : {a == Fl.Op.pick{Nt.Rel.lt{}, _, b2, x2, y2} : Fl.Op}
+      %atom(b1, b2, K.and.l(t7, t5 && t6, t4)) : {a == Fl.Op.pick{Nt.Rel.lt{}, a1, _, x2, y2} : Fl.Op}
+      %atom(x1, x2, K.and.l(t5, t6, K.and.r(t7, t5 && t6, t4))) : {a == Fl.Op.pick{Nt.Rel.lt{}, a1, b1, _, y2} : Fl.Op}
+      %atom(y1, y2, K.and.r(t5, t6, K.and.r(t7, t5 && t6, t4))) : {a == Fl.Op.pick{Nt.Rel.lt{}, a1, b1, x1, _} : Fl.Op}
       {==}
     case Fl.Op.pick{Nt.Rel.lt{}, _, _, _, _} Fl.Op.pick{Nt.Rel.bit{}, _, _, _, _}:
       K.ff({a == b : Fl.Op}, h)
@@ -333,7 +329,7 @@ def op(a: Fl.Op, b: Fl.Op, +h: {Sl.Op.same(a, b) == True{} : Bool}) -> {a == b :
     case Fl.Op.pick{Nt.Rel.bit{}, _, _, _, _} Fl.Op.pick{Nt.Rel.bit{}, _, _, _, _}:
       K.ff({a == b : Fl.Op}, h)
 
-def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {a == b : Fl.Code}:
+def code(a: Fl.Code, b: Fl.Code, +h: K.Yes(Sl.Code.same(a, b))) -> {a == b : Fl.Code}:
   match a b:
     case Fl.Code.op{+o1, +c1} Fl.Code.op{+o2, +c2}:
       %op(o1, o2, K.and.l(Sl.Op.same(o1, o2), Sl.Code.same(c1, c2), h)) : {a == Fl.Code.op{_, c2} : Fl.Code}
@@ -382,9 +378,11 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.push{_, _, _} Fl.Code.op{_, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.push{+f1, +as1, +c1} Fl.Code.push{+f2, +as2, +c2}:
-      %Sam.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h)) : {a == Fl.Code.push{_, as2, c2} : Fl.Code}
-      %atoms(as1, as2, K.and.l(Sl.Atoms.same(as1, as2), Sl.Code.same(c1, c2), K.and.r(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h))) : {a == Fl.Code.push{f1, _, c2} : Fl.Code}
-      %code(c1, c2, K.and.r(Sl.Atoms.same(as1, as2), Sl.Code.same(c1, c2), K.and.r(Nt.Fn.is_eq(f1, f2), Sl.Atoms.same(as1, as2) && Sl.Code.same(c1, c2), h))) : {a == Fl.Code.push{f1, as1, _} : Fl.Code}
+      -t2 = Sl.Code.same(c1, c2)
+      +t1 = Sl.Atoms.same(as1, as2)
+      %Sam.fn.eq(f1, f2, K.and.l(Nt.Fn.is_eq(f1, f2), t1 && t2, h)) : {a == Fl.Code.push{_, as2, c2} : Fl.Code}
+      %atoms(as1, as2, K.and.l(t1, t2, K.and.r(Nt.Fn.is_eq(f1, f2), t1 && t2, h))) : {a == Fl.Code.push{f1, _, c2} : Fl.Code}
+      %code(c1, c2, K.and.r(t1, t2, K.and.r(Nt.Fn.is_eq(f1, f2), t1 && t2, h))) : {a == Fl.Code.push{f1, as1, _} : Fl.Code}
       {==}
     case Fl.Code.push{_, _, _} Fl.Code.open{_, _}:
       K.ff({a == b : Fl.Code}, h)
@@ -545,12 +543,17 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.arm{_, _, _, _, _, _} Fl.Code.norm{_, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.arm{+a1, +k1, +n1, +h1, +o1, +m1} Fl.Code.arm{+a2, +k2, +n2, +h2, +o2, +m2}:
-      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Nm.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h)) : {a == Fl.Code.arm{_, k2, n2, h2, o2, m2} : Fl.Code}
-      %Np.same.eq(k1, k2, K.and.l(Nm.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Nm.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h))) : {a == Fl.Code.arm{a1, _, n2, h2, o2, m2} : Fl.Code}
-      %nat(n1, n2, K.and.l(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Nm.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Nm.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h)))) : {a == Fl.Code.arm{a1, k1, _, h2, o2, m2} : Fl.Code}
-      %code(h1, h2, K.and.l(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Nm.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Nm.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h))))) : {a == Fl.Code.arm{a1, k1, n1, _, o2, m2} : Fl.Code}
-      %code(o1, o2, K.and.l(Sl.Code.same(o1, o2), Sl.Code.same(m1, m2), K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Nm.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Nm.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h)))))) : {a == Fl.Code.arm{a1, k1, n1, h1, _, m2} : Fl.Code}
-      %code(m1, m2, K.and.r(Sl.Code.same(o1, o2), Sl.Code.same(m1, m2), K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2), K.and.r(Nat.is_eq(n1, n2), Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)), K.and.r(Nm.Name.same(k1, k2), Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2))), K.and.r(Sl.Atom.same(a1, a2), Nm.Name.same(k1, k2) && (Nat.is_eq(n1, n2) && (Sl.Code.same(h1, h2) && (Sl.Code.same(o1, o2) && Sl.Code.same(m1, m2)))), h)))))) : {a == Fl.Code.arm{a1, k1, n1, h1, o1, _} : Fl.Code}
+      +t7 = Nm.Name.same(k1, k2)
+      +t6 = Sl.Code.same(h1, h2)
+      -t5 = Sl.Code.same(m1, m2)
+      +t4 = Sl.Code.same(o1, o2)
+      +t3 = K.and.r(t7, Nat.is_eq(n1, n2) && (t6 && (t4 && t5)), K.and.r(Sl.Atom.same(a1, a2), t7 && (Nat.is_eq(n1, n2) && (t6 && (t4 && t5))), h))
+      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), t7 && (Nat.is_eq(n1, n2) && (t6 && (t4 && t5))), h)) : {a == Fl.Code.arm{_, k2, n2, h2, o2, m2} : Fl.Code}
+      %Np.same.eq(k1, k2, K.and.l(t7, Nat.is_eq(n1, n2) && (t6 && (t4 && t5)), K.and.r(Sl.Atom.same(a1, a2), t7 && (Nat.is_eq(n1, n2) && (t6 && (t4 && t5))), h))) : {a == Fl.Code.arm{a1, _, n2, h2, o2, m2} : Fl.Code}
+      %K.eq.nat(n1, n2, K.and.l(Nat.is_eq(n1, n2), t6 && (t4 && t5), t3)) : {a == Fl.Code.arm{a1, k1, _, h2, o2, m2} : Fl.Code}
+      %code(h1, h2, K.and.l(t6, t4 && t5, K.and.r(Nat.is_eq(n1, n2), t6 && (t4 && t5), t3))) : {a == Fl.Code.arm{a1, k1, n1, _, o2, m2} : Fl.Code}
+      %code(o1, o2, K.and.l(t4, t5, K.and.r(t6, t4 && t5, K.and.r(Nat.is_eq(n1, n2), t6 && (t4 && t5), t3)))) : {a == Fl.Code.arm{a1, k1, n1, h1, _, m2} : Fl.Code}
+      %code(m1, m2, K.and.r(t4, t5, K.and.r(t6, t4 && t5, K.and.r(Nat.is_eq(n1, n2), t6 && (t4 && t5), t3)))) : {a == Fl.Code.arm{a1, k1, n1, h1, o1, _} : Fl.Code}
       {==}
     case Fl.Code.arm{_, _, _, _, _, _} Fl.Code.more{_, _, _}:
       K.ff({a == b : Fl.Code}, h)
@@ -607,9 +610,12 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.num{Nt.Num.u32{}, _, _, _} Fl.Code.num{Nt.Num.nat{}, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.num{Nt.Num.u32{}, +a1, +h1, +m1} Fl.Code.num{Nt.Num.u32{}, +a2, +h2, +m2}:
-      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2), h)) : {a == Fl.Code.num{Nt.Num.u32{}, _, h2, m2} : Fl.Code}
-      %code(h1, h2, K.and.l(Sl.Code.same(h1, h2), Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(a1, a2), Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2), h))) : {a == Fl.Code.num{Nt.Num.u32{}, a1, _, m2} : Fl.Code}
-      %code(m1, m2, K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(a1, a2), Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2), h))) : {a == Fl.Code.num{Nt.Num.u32{}, a1, h1, _} : Fl.Code}
+      -t10 = Sl.Code.same(m1, m2)
+      +t9 = Sl.Code.same(h1, h2)
+      +t8 = K.and.r(Sl.Atom.same(a1, a2), t9 && t10, h)
+      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), t9 && t10, h)) : {a == Fl.Code.num{Nt.Num.u32{}, _, h2, m2} : Fl.Code}
+      %code(h1, h2, K.and.l(t9, t10, t8)) : {a == Fl.Code.num{Nt.Num.u32{}, a1, _, m2} : Fl.Code}
+      %code(m1, m2, K.and.r(t9, t10, t8)) : {a == Fl.Code.num{Nt.Num.u32{}, a1, h1, _} : Fl.Code}
       {==}
     case Fl.Code.num{Nt.Num.u32{}, _, _, _} Fl.Code.num{Nt.Num.word{_}, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
@@ -662,10 +668,14 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.test{_, _, _, _, _} Fl.Code.num{_, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.test{Nt.Rel.eq{}, +a1, +b1, +h1, +m1} Fl.Code.test{Nt.Rel.eq{}, +a2, +b2, +h2, +m2}:
-      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2)), h)) : {a == Fl.Code.test{Nt.Rel.eq{}, _, b2, h2, m2} : Fl.Code}
-      %atom(b1, b2, K.and.l(Sl.Atom.same(b1, b2), Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2)), h))) : {a == Fl.Code.test{Nt.Rel.eq{}, a1, _, h2, m2} : Fl.Code}
-      %code(h1, h2, K.and.l(Sl.Code.same(h1, h2), Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(b1, b2), Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2)), h)))) : {a == Fl.Code.test{Nt.Rel.eq{}, a1, b1, _, m2} : Fl.Code}
-      %code(m1, m2, K.and.r(Sl.Code.same(h1, h2), Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(b1, b2), Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2), K.and.r(Sl.Atom.same(a1, a2), Sl.Atom.same(b1, b2) && (Sl.Code.same(h1, h2) && Sl.Code.same(m1, m2)), h)))) : {a == Fl.Code.test{Nt.Rel.eq{}, a1, b1, h1, _} : Fl.Code}
+      +t14 = Sl.Atom.same(b1, b2)
+      -t13 = Sl.Code.same(m1, m2)
+      +t12 = Sl.Code.same(h1, h2)
+      +t11 = K.and.r(Sl.Atom.same(a1, a2), t14 && (t12 && t13), h)
+      %atom(a1, a2, K.and.l(Sl.Atom.same(a1, a2), t14 && (t12 && t13), h)) : {a == Fl.Code.test{Nt.Rel.eq{}, _, b2, h2, m2} : Fl.Code}
+      %atom(b1, b2, K.and.l(t14, t12 && t13, t11)) : {a == Fl.Code.test{Nt.Rel.eq{}, a1, _, h2, m2} : Fl.Code}
+      %code(h1, h2, K.and.l(t12, t13, K.and.r(t14, t12 && t13, t11))) : {a == Fl.Code.test{Nt.Rel.eq{}, a1, b1, _, m2} : Fl.Code}
+      %code(m1, m2, K.and.r(t12, t13, K.and.r(t14, t12 && t13, t11))) : {a == Fl.Code.test{Nt.Rel.eq{}, a1, b1, h1, _} : Fl.Code}
       {==}
     case Fl.Code.test{Nt.Rel.eq{}, _, _, _, _} Fl.Code.test{Nt.Rel.lt{}, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
@@ -834,89 +844,11 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.stuck{} Fl.Code.stuck{}:
       {==}
-    case Fl.Code.op{_, _} Fl.Code.len{_, _, _}:
+    case _ Fl.Code.len{_, _, _}:
       K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.op{_, _} Fl.Code.at{_, _, _, _, _}:
+    case _ Fl.Code.at{_, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.op{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.push{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.push{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.push{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.open{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.open{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.open{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.split{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.split{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.split{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.unpair{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.unpair{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.unpair{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.pair{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.pair{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.pair{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.data{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.data{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.data{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.rfl{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.rfl{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.rfl{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.mat{_, _, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.mat{_, _, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.mat{_, _, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.norm{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.norm{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.norm{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.arm{_, _, _, _, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.arm{_, _, _, _, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.arm{_, _, _, _, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.more{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.more{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.more{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.num{_, _, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.num{_, _, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.num{_, _, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.test{_, _, _, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.test{_, _, _, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.test{_, _, _, _, _} Fl.Code.put{_, _, _, _, _, _}:
+    case _ Fl.Code.put{_, _, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.len{_, _, _} Fl.Code.op{_, _}:
       K.ff({a == b : Fl.Code}, h)
@@ -945,12 +877,6 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.len{_, _, _} Fl.Code.num{_, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.len{_, _, _} Fl.Code.test{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.len{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.len{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.len{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.len{_, _, _} Fl.Code.ret{_}:
       K.ff({a == b : Fl.Code}, h)
@@ -994,12 +920,6 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.at{_, _, _, _, _} Fl.Code.test{_, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.at{_, _, _, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.at{_, _, _, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.at{_, _, _, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
     case Fl.Code.at{_, _, _, _, _} Fl.Code.ret{_}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.at{_, _, _, _, _} Fl.Code.eval{_}:
@@ -1042,12 +962,6 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.put{_, _, _, _, _, _} Fl.Code.test{_, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.put{_, _, _, _, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.put{_, _, _, _, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.put{_, _, _, _, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
     case Fl.Code.put{_, _, _, _, _, _} Fl.Code.ret{_}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.put{_, _, _, _, _, _} Fl.Code.eval{_}:
@@ -1061,46 +975,4 @@ def code(a: Fl.Code, b: Fl.Code, +h: {Sl.Code.same(a, b) == True{} : Bool}) -> {
     case Fl.Code.put{_, _, _, _, _, _} Fl.Code.min{_, _}:
       K.ff({a == b : Fl.Code}, h)
     case Fl.Code.put{_, _, _, _, _, _} Fl.Code.stuck{}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.ret{_} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.ret{_} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.ret{_} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.eval{_} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.eval{_} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.eval{_} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.app{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.app{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.app{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.apply{_, _, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.apply{_, _, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.apply{_, _, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.jump{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.jump{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.jump{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.min{_, _} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.min{_, _} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.min{_, _} Fl.Code.put{_, _, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.stuck{} Fl.Code.len{_, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.stuck{} Fl.Code.at{_, _, _, _, _}:
-      K.ff({a == b : Fl.Code}, h)
-    case Fl.Code.stuck{} Fl.Code.put{_, _, _, _, _, _}:
       K.ff({a == b : Fl.Code}, h)

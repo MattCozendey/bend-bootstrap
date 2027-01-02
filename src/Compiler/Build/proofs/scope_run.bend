@@ -22,9 +22,11 @@ def run.is(n: Nat, js: List<&2, List<&2, Word(8n)>>, +f: Nm.Trie<Bd.Iface>, +r: 
     case 0n _ +r0:
       {==}
     case 1n+(+p) Con{+k, +rest} +r0:
-      %{\{Bd.Scope: +ns2 => _ => _ => Equal.cong(Maybe<&2, Fc.Info>, Bool, i => Maybe.is_some(&2, Fc.Info, i), Nm.Trie.find(Fc.Info, ns2, Nm.Name.hash(k), Nm.Name.hash(k), k), Nm.Trie.get(Fc.Info, k, ns2), find.is(Fc.Info, k, ns2)); \{}} : @r3: Bd.Scope -> {Bd.Scope.seen(r3, k, Nm.Name.hash(k)) == Bd.Scope.has(r3, k) : Bool}}(r0) : {Bd.Scope.run(p, rest, f, Bd.Scope.see(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, Nm.Name.hash(k), f, r0)) == Bd.Scope.go(p, rest, f, Bd.Scope.look(_, k, f, r0)) : Bd.Scope}
-      %By.bool(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), b => {Bd.Scope.see(b, k, Nm.Name.hash(k), f, r0) == Bd.Scope.look(b, k, f, r0) : Bd.Scope}, {==}, (%find.is(Bd.Iface, k, f) : {Bd.Scope.put(k, Nm.Name.hash(k), Nm.Trie.find(Bd.Iface, f, Nm.Name.hash(k), Nm.Name.hash(k), k), r0) == Bd.Scope.add(k, _, r0) : Bd.Scope}; {\{Some: \{Bd.Iface: _ => _ => \{Bd.Scope: _ => _ => _ => {==}; \{}}; \{}}; \{None: \{Bd.Scope: _ => _ => _ => {==}; \{}}; \{}}} : @i2: Maybe<&2, Bd.Iface> -> @r2: Bd.Scope -> {Bd.Scope.put(k, Nm.Name.hash(k), i2, r2) == Bd.Scope.add(k, i2, r2) : Bd.Scope}}(Nm.Trie.find(Bd.Iface, f, Nm.Name.hash(k), Nm.Name.hash(k), k), r0))) : {Bd.Scope.run(p, rest, f, Bd.Scope.see(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, Nm.Name.hash(k), f, r0)) == Bd.Scope.go(p, rest, f, _) : Bd.Scope}
-      run.is(p, rest, f, Bd.Scope.see(Bd.Scope.seen(r0, k, Nm.Name.hash(k)), k, Nm.Name.hash(k), f, r0))
+      +t1 = Nm.Name.hash(k)
+      +t2 = Bd.Scope.see(Bd.Scope.seen(r0, k, t1), k, t1, f, r0)
+      %{\{Bd.Scope: +ns2 => _ => _ => (%find.is(Fc.Info, k, ns2) : {Maybe.is_some(&2, Fc.Info, Nm.Trie.find(Fc.Info, ns2, t1, t1, k)) == Maybe.is_some(&2, Fc.Info, _) : Bool}; {==}); \{}} : @r3: Bd.Scope -> {Bd.Scope.seen(r3, k, t1) == Bd.Scope.has(r3, k) : Bool}}(r0) : {Bd.Scope.run(p, rest, f, t2) == Bd.Scope.go(p, rest, f, Bd.Scope.look(_, k, f, r0)) : Bd.Scope}
+      %By.bool(Bd.Scope.seen(r0, k, t1), b => {Bd.Scope.see(b, k, t1, f, r0) == Bd.Scope.look(b, k, f, r0) : Bd.Scope}, {==}, (%find.is(Bd.Iface, k, f) : {Bd.Scope.put(k, t1, Nm.Trie.find(Bd.Iface, f, t1, t1, k), r0) == Bd.Scope.add(k, _, r0) : Bd.Scope}; {\{Some: \{Bd.Iface: _ => _ => \{Bd.Scope: _ => _ => _ => {==}; \{}}; \{}}; \{None: \{Bd.Scope: _ => _ => _ => {==}; \{}}; \{}}} : @i2: Maybe<&2, Bd.Iface> -> @r2: Bd.Scope -> {Bd.Scope.put(k, t1, i2, r2) == Bd.Scope.add(k, i2, r2) : Bd.Scope}}(Nm.Trie.find(Bd.Iface, f, t1, t1, k), r0))) : {Bd.Scope.run(p, rest, f, t2) == Bd.Scope.go(p, rest, f, _) : Bd.Scope}
+      run.is(p, rest, f, t2)
     case 1n+(_) Nil{} Bd.Scope{_, _, Nil{}}:
       {==}
     case 1n+(+p) Nil{} Bd.Scope{+ns, +ks, Con{+l, +ls}}:

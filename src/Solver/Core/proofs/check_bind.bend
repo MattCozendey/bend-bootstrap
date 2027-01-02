@@ -1,7 +1,5 @@
 import Base
 import ../../../Book/impl.bend as Bk
-import ../../../Eval/impl.bend as Ev
-import ../../../Shared/proofs/kit.bend as K
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
@@ -16,7 +14,6 @@ import ./store.bend as Sl
 import ./subst.bend as Su
 import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
 import ./check_types.bend as T
 import ./check_job.bend as J
 import ./check_rules.bend as R
@@ -24,6 +21,8 @@ import ./check_cx.bend as X
 import ./check_step.bend as P
 import ./check_want.bend as Wt
 import ./check_quan.bend as Qn
+import ../../../Shared/proofs/kit.bend as Skit
+import ./eval_at.bend as Seval_a
 
 # A binder: its domain is Data when its quantity asks that
 # ========================================================
@@ -32,23 +31,16 @@ import ./check_quan.bend as Qn
 type DataOf<-c: St.Ctx, -cs: FT.Cells(), -q: Bk.Quan, -D: Bk.Term> is Data:
   DataOf{W: Bk.Term, r: MF.Run<St.Ctx.ds(c), D, W>, p: TD.TypedD.data(St.Ctx.ds(c), FT.Ctx(cs), q, FT.Bd(FT.Cells.len(cs), W, 0n))}
 
-def data_here(+q: Bk.Quan, -c: St.Ctx, -cs: FT.Cells(), +D: Bk.Term, e: {Qn.Is.q2(q) == False{} : Bool}) -> DataOf<c, cs, q, D>:
-  DataOf{D, MF.Run.refl{{==}}, Qn.data_unit(q, e, St.Ctx.ds(c), FT.Ctx(cs), FT.Bd(FT.Cells.len(cs), D, 0n))}
-
 def data_enum(-c: St.Ctx, -cs: FT.Cells(), -w: Mg.Rows, -d: U32, +q: Bk.Quan, +D: Bk.Term, p: Wt.Enumed<c, w, d, D>) -> DataOf<c, cs, q, D>:
   match p:
     case Wt.Enumed{+ks, _, eD}:
       DataOf{Bk.Term.Enu{ks}, MF.Run.refl{eD}, Qn.data_any(q, St.Ctx.ds(c), FT.Ctx(cs), Bk.Term.Enu{ks}, R.enu(c, cs, ks))}
-
-def not_false(b: Bool, h: {Bool.not(b) == False{} : Bool}) -> {b == True{} : Bool}:
-  P.not_not(b, h)
-
 def data_free(-c: St.Ctx, -cs: FT.Cells(), -w: Mg.Rows, +d: U32, +e: List<&2, U32>, +q: Bk.Quan, +D: Bk.Term, pd: B.Valued<c, w, d, e, D>, f: Qn.Free<q, Bool.not(S.Ref.is(d, S.K.ENU()))>) -> DataOf<c, cs, q, D>:
   match f:
     case Qn.Free.quan{e}:
-      data_here(q, c, cs, D, e)
+      DataOf{D, MF.Run.refl{{==}}, Qn.data_unit(q, e, St.Ctx.ds(c), FT.Ctx(cs), FT.Bd(FT.Cells.len(cs), D, 0n))}
     case Qn.Free.other{h}:
-      data_enum(c, cs, w, d, q, D, Wt.enum_of(c, w, d, e, D, not_false(S.Ref.is(d, S.K.ENU()), h), pd))
+      data_enum(c, cs, w, d, q, D, Wt.enum_of(c, w, d, e, D, Skit.not_not(S.Ref.is(d, S.K.ENU()), h), pd))
 
 # the soft facts of a domain
 def Dom(-c: St.Ctx, -cs: FT.Cells(), -D: Bk.Term) -> Data:
@@ -73,11 +65,11 @@ def head_of(
   k: @-w2: Mg.Rows -> @+m2: St.M -> @+t: U32 -> @+R0: Bk.Term -> @+e: {Ch.Weak.next(r) == (St.st(m2), t) : S.St & U32} -> @+ok: St.Ok<c, w2, m2> -> @+la: St.Later<w, m, w2, m2> -> @+pt: St.Is(c, w2, t, R0) -> @+tt: Sl.Tight(R0) -> @+q: St.May<m2, Heads<c, D, R0>> -> G
 ) -> G:
   P.ran_use(c, w, m, E.Inst.of(St.st(m), d, e), D2 => Sl.Tight(D2), D2 => {D2 == D : Bk.Term}, G, T.inst_valued(c, w, m, ok, hc, d, e, D, pd),
-    w1 => m1 => +t1 => +D2 => +e1 => +ok1 => +la1 => +p1 => ol1 => +tt1 => +q1 =>
+    w1 => m1 => +t1 => +D2 => e1 => ok1 => la1 => p1 => ol1 => tt1 => +q1 =>
       P.ran_use(c, w1, m1, E.Weak.of(St.st(m1), t1), R0 => Sl.Tight(R0), R0 => MF.Run<St.Ctx.ds(c), D2, R0>, G, El.weak(c, w1, m1, ok1, hc, ba, t1, D2, p1, tt1),
-        w2 => m2 => +t2 => +R0 => +e2 => +ok2 => +la2 => +p2 => ol2 => +tt2 => +q2 =>
+        w2 => m2 => +t2 => +R0 => e2 => ok2 => +la2 => p2 => ol2 => tt2 => +q2 =>
           k(w2, m2, t2, R0,
-            (%Equal.sym(S.St & U32, r, (St.st(m1), t1), Equal.trans(S.St & U32, r, E.Inst.of(St.st(m), d, e), (St.st(m1), t1), er, e1)) : {Ch.Weak.next(_) == (St.st(m2), t2) : S.St & U32};
+            (%Equal.sym(S.St & U32, r, (St.st(m1), t1), (%e1 : {r == _ : S.St & U32}; er)) : {Ch.Weak.next(_) == (St.st(m2), t2) : S.St & U32};
               (%T.weak_next(St.st(m1), t1) : {_ == (St.st(m2), t2) : S.St & U32}; e2)),
             ok2, Sl.later_trans(w, m, w1, m1, w2, m2, la1, la2), p2, tt2,
             B.may_two(m2, {D2 == D : Bk.Term}, MF.Run<St.Ctx.ds(c), D2, R0>, Heads<c, D, R0>, a => b => Heads{D2, a, b}, Sl.may_later(w1, m1, w2, m2, {D2 == D : Bk.Term}, la2, q1), q2))))
@@ -111,22 +103,25 @@ def body_ask(
 ) -> J.Stepped<c, w, m, Ch.Job.bind.dom(Ch.Weak.next(E.Inst.of(St.st(m), d, e)), cx, cx2, t, y), Q>:
   match u:
     case Body{+px, +pd, +so, +p, back}:
-      head_of(c, hc, ba, w, m, ok, d, e, D, pd, J.Stepped<c, w, m, Ch.Job.bind.dom(Ch.Weak.next(E.Inst.of(St.st(m), d, e)), cx, cx2, t, y), Q>, E.Inst.of(St.st(m), d, e), {==},
-        w2 => m2 => +t2 => +R0 => +er => +ok2 => +la => +pr => +tr => +qr =>
-          %Equal.sym(S.St & U32, Ch.Weak.next(E.Inst.of(St.st(m), d, e)), (St.st(m2), t2), er) : J.Stepped<c, w, m, Ch.Job.bind.dom(_, cx, cx2, t, y), Q>
-          J.step_from(c, w, m, w2, m2, la, Ch.Job.both{St.st(m2), Ch.Cx.closed(cx), t2, Ch.Ex.of(S.T2()), cx2, t, y}, Q,
-            J.step(c, w2, m2, ok2, Ch.Job.both{St.st(m2), Ch.Cx.closed(cx), t2, Ch.Ex.of(S.T2()), cx2, t, y}, Q,
+      -t4 = E.Inst.of(St.st(m), d, e)
+      -t1 = J.Holds(c, cs2, J.At(T0, xs2), Y)
+      head_of(c, hc, ba, w, m, ok, d, e, D, pd, J.Stepped<c, w, m, Ch.Job.bind.dom(Ch.Weak.next(t4), cx, cx2, t, y), Q>, t4, {==},
+        w2 => m2 => +t2 => +R0 => er => +ok2 => +la => pr => +tr => +qr =>
+          (-t3: Ch.Job = Ch.Job.both{St.st(m2), Ch.Cx.closed(cx), t2, Ch.Ex.of(S.T2()), cx2, t, y}; %Equal.sym(S.St & U32, Ch.Weak.next(t4), (St.st(m2), t2), er) : J.Stepped<c, w, m, Ch.Job.bind.dom(_, cx, cx2, t, y), Q>
+          J.step_from(c, w, m, w2, m2, la, t3, Q,
+            J.step(c, w2, m2, ok2, t3, Q,
               J.JobIs.both{Ch.Cx.closed(cx), t2, Ch.Ex.of(S.T2()), cs, Nil{}, R0, Th.Term.T2(), cx2, t, y, cs2, xs2, T0, Y, {==},
-                J.Asks{X.cx_closed(c, w2, cx, cs, xs, B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px)), pr, T.tight_covers(R0, tr), P.ty_t2(c, w2, m2, ok2, ba),
+                J.Asks{X.cx_closed(c, w2, cx, cs, xs, B.cx_later(c, w, m, w2, m2, la, cx, cs, xs, px)), pr, Seval_a.covers_tight(R0, tr), P.ty_t2(c, w2, m2, ok2, ba),
                   B.may_two(m2, Dom(c, cs, D), Heads<c, D, R0>, J.Soft<c, cs, J.At(R0, Nil{}), Th.Term.T2()>, s => h => heads_dom(c, P.solid(c, ba), cs, D, R0, tr, s, h), Sl.may_later(w, m, w2, m2, Dom(c, cs, D), la, so), qr)},
                 J.asks_later(c, w, m, w2, m2, la, cx2, t, y, cs2, xs2, T0, Y, p),
-                P.shown(w2, m2, Su.Both<DataOf<c, cs, q, D>, J.Holds(c, cs2, J.At(T0, xs2), Y)>, Q, J.fin_later(w, m, w2, m2, la, Su.Both<DataOf<c, cs, q, D>, J.Holds(c, cs2, J.At(T0, xs2), Y)>, Q, back),
-                  Heads<c, D, R0>, qr, Su.Both<J.Holds(c, cs, J.At(R0, Nil{}), Th.Term.T2()), J.Holds(c, cs2, J.At(T0, xs2), Y)>,
-                  h => p => body_both(c, cs, q, D, R0, tr, h, J.Holds(c, cs2, J.At(T0, xs2), Y), p))})))
+                P.shown(w2, m2, Su.Both<DataOf<c, cs, q, D>, t1>, Q, J.fin_later(w, m, w2, m2, la, Su.Both<DataOf<c, cs, q, D>, t1>, Q, back),
+                  Heads<c, D, R0>, qr, Su.Both<J.Holds(c, cs, J.At(R0, Nil{}), Th.Term.T2()), t1>,
+                  h => p => body_both(c, cs, q, D, R0, tr, h, t1, p))}))))
 
 def bind(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +d: U32, +e: List<&2, U32>, +q: U32, hq: B.IsQuan(q),
   +D: Bk.Term, +cx2: Ch.Cx, +t: U32, +y: Ch.Ex, +cs2: FT.Cells(), +xs2: List<&2, Bk.Term>, +T0: Bk.Term, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   u: Body<c, w, m, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Job.bind(St.st(m), q, cx, d, e, cx2, t, y), Q>:
-  {\{True: eb2 => body_ask(c, hc, ba, w, m, ok, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q, u); \{False: eb2 => body_free(c, w, m, ok, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q, Qn.asks_no(q, hq, Bool.not(S.Ref.is(d, S.K.ENU())), eb2), u); \{}}} : @b2: Bool -> @eb2: {Bool.and(U32.is_gt(q, 1), Bool.not(S.Ref.is(d, S.K.ENU()))) == b2 : Bool} -> J.Stepped<c, w, m, Ch.Job.bind.if(b2, St.st(m), cx, d, e, cx2, t, y), Q>}(Bool.and(U32.is_gt(q, 1), Bool.not(S.Ref.is(d, S.K.ENU()))), {==})
+  +t1 = S.Ref.is(d, S.K.ENU())
+  {\{True: eb2 => body_ask(c, hc, ba, w, m, ok, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q, u); \{False: eb2 => body_free(c, w, m, ok, cx, cs, xs, d, e, Mg.Quan.of(q), D, cx2, t, y, cs2, xs2, T0, Y, Q, {\{Qn.Two: +b0 => +b1 => +e => (%Equal.sym(U32, q, Qn.V2(b0, b1), e) : Qn.Free<Mg.Quan.of(_), Bool.not(t1)>; {\{True: \{True: h2 => Qn.Free.other{h2}; \{False: h2 => Qn.Free.quan{{==}}; \{}}}; \{False: \{True: h2 => Qn.Free.other{h2}; \{False: h2 => Qn.Free.quan{{==}}; \{}}}; \{}}} : @b02: Bool -> @b12: Bool -> @h2: Skit.No(Bool.and(U32.is_gt(Qn.V2(b02, b12), 1), Bool.not(t1))) -> Qn.Free<Mg.Quan.of(Qn.V2(b02, b12)), Bool.not(t1)>}(b0, b1, (%e : Skit.No(Bool.and(U32.is_gt(_, 1), Bool.not(t1))); eb2))); \{}} : @s2: Qn.Two<q> -> Qn.Free<Mg.Quan.of(q), Bool.not(t1)>}(Qn.two(q, hq)), u); \{}}} : @b2: Bool -> @eb2: {Bool.and(U32.is_gt(q, 1), Bool.not(t1)) == b2 : Bool} -> J.Stepped<c, w, m, Ch.Job.bind.if(b2, St.st(m), cx, d, e, cx2, t, y), Q>}(Bool.and(U32.is_gt(q, 1), Bool.not(t1)), {==})

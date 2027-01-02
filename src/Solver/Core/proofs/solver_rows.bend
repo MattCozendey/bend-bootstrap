@@ -1,23 +1,18 @@
 import Base
 import ../../../solver_contract/spec.bend as Contract
-import ../../../Shared/proofs/kit.bend as K
-import ../../../Book/impl.bend as Bk
 import ../../spec.bend as D
-import ../solver_laws.bend as Sl
-import ../proposal.bend as Pr
 import ../solver.bend as V
 import ../search.bend as F
 import ../solver_spec.bend as Sp
 import ./solver_page.bend as P
 import ./solver_say.bend as Y
 import ../../../Shared/proofs/split.bend as By
+import ./solver_reads.bend as So
+import ./maker.bend as Mk
+import ../../../Shared/proofs/kit.bend as K
 
 # What a page says, and of what
 # =============================
-
-def no_say(-G: Type, -y: V.Say, h: {None{} == Some{y} : Maybe<&2, V.Say>}) -> G:
-  K.ff(G, Equal.cong(Maybe<&2, V.Say>, Bool, m => Maybe.is_some(&2, V.Say, m), None{}, Some{y}, h))
-
 def some_eq(+x: V.Say, -y: V.Say, h: {Some{x} == Some{y} : Maybe<&2, V.Say>}) -> {x == y : V.Say}:
   Equal.cong(Maybe<&2, V.Say>, V.Say, m => By.maybe(V.Say, m, m2 => V.Say, x, y2 => y2), Some{x}, Some{y}, h)
 
@@ -27,14 +22,14 @@ type Back<-ys: List<&2, V.Say>, -from: Nat, -at: Nat, -y: V.Say> is Data:
 def back_succ(-ys: List<&2, V.Say>, -from: Nat, -at: Nat, -y: V.Say, x: Back<ys, from, at, y>) -> Back<ys, 1n+from, 1n+at, y>:
   match x:
     case Back{+j, ea, e}:
-      Back{j, Equal.cong(Nat, Nat, n => 1n+n, at, Nat.add(from, j), ea), e}
+      Back{j, (%ea : {1n+at == 1n+_ : Nat}; {==}), e}
 
 def says_back(from: Nat, at: Nat, -ys: List<&2, V.Say>, -y: V.Say, h: {V.Says.at(ys, from, at) == Some{y} : Maybe<&2, V.Say>}) -> Back<ys, from, at, y>:
   match from at:
     case 0n +at:
       Back{at, {==}, h}
     case 1n+f 0n:
-      no_say(Back<ys, 1n+f, 0n, y>, y, h)
+      So.nothing(Back<ys, 1n+f, 0n, y>, y, h)
     case 1n+f 1n+a:
       back_succ(ys, f, a, y, says_back(f, a, ys, y, h))
 
@@ -50,9 +45,9 @@ def of_succ(-x: D.Question, -qs: List<&2, D.Question>, -c: V.Compiled, -room: Bo
 def of_back(m: Nat, qs: List<&2, D.Question>, j: Nat, +c: V.Compiled, +room: Bool, +y: V.Say, h: {List.get(&2, V.Say, V.Says.of(m, qs, c, room), j) == Some{y} : Maybe<&2, V.Say>}) -> Of<qs, c, room, j, y>:
   match m qs j:
     case 0n qs j:
-      no_say(Of<qs, c, room, j, y>, y, h)
+      So.nothing(Of<qs, c, room, j, y>, y, h)
     case 1n+_ Nil{} j:
-      no_say(Of<qs, c, room, j, y>, y, h)
+      So.nothing(Of<qs, c, room, j, y>, y, h)
     case 1n+_ Con{+q, _} 0n:
       Of{q, {==}, some_eq(V.Say.of(c, q, room), y, h)}
     case 1n+m Con{q, rest} 1n+j:
@@ -60,11 +55,9 @@ def of_back(m: Nat, qs: List<&2, D.Question>, j: Nat, +c: V.Compiled, +room: Boo
 
 def at_drop(n: Nat, batch: List<&2, D.Question>, -j: Nat) -> {D.question_at(D.Questions.drop(n, batch), j) == D.question_at(batch, Nat.add(n, j)) : Maybe<&1, D.Question>}:
   match n batch:
-    case 0n Nil{}:
+    case _ Nil{}:
       {==}
     case 0n Con{_, _}:
-      {==}
-    case 1n+_ Nil{}:
       {==}
     case 1n+m Con{_, rest}:
       at_drop(m, rest, j)
@@ -104,40 +97,41 @@ def Stays(-X: Type, i: D.Instance, s: F.Session<X>) -> Type:
 # The work of a page, from the compiled instance c with some fuel to c2 with the fuel that is left: it is still of the
 # instance, and all that c says, c2 says
 type Went<-i: D.Instance, -c: V.Compiled, -fuel: U32, -c2: V.Compiled, -fuel2: U32> is Type:
-  Went{r: Sp.Represents(c2, i), le: {U32.is_le(fuel2, fuel) == True{} : Bool}, more: @q: D.Question -> @room: Bool -> @room2: Bool -> Y.More<V.Say.of(c, q, room), V.Say.of(c2, q, room2)>}
+  Went{r: Sp.Represents(c2, i), le: K.Yes(U32.is_le(fuel2, fuel)), more: @q: D.Question -> @room: Bool -> @room2: Bool -> Y.More<V.Say.of(c, q, room), V.Say.of(c2, q, room2)>}
 
 # What the work r of the core, from c in a session with held, is: the steps after it come to pages of the instance, and the
 # core that stays after it is the one of the instance
-def Ran.Ok(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: V.Compiled, fuel: U32, held: P.Held(X), batch: List<&2, D.Question>, again: Bool, r: V.Paid & V.Stay) -> Type:
-  Sigma<(@-R: (F.Step<X> -> Type) -> (@c2: V.Compiled -> @held2: P.Held(X) -> @fuel2: U32 -> @more: Bool -> Went<i, c, fuel, c2, fuel2> -> R(F.Step{c2, held2, fuel2, more})) -> R(P.Work(~X, ~make, ~edit, ~propose, ~steps, Pair.fst(V.Paid, V.Stay, r), held, batch, again))), _ => Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, r), i>>
+def Ran.Ok(~X: Type, ~ma: Mk.Maker<X>, i: D.Instance, c: V.Compiled, fuel: U32, held: P.Held(X), batch: List<&2, D.Question>, again: Bool, r: V.Paid & V.Stay) -> Type:
+  Sigma<(@-R: (F.Step<X> -> Type) -> (@c2: V.Compiled -> @held2: P.Held(X) -> @fuel2: U32 -> @more: Bool -> Went<i, c, fuel, c2, fuel2> -> R(F.Step{c2, held2, fuel2, more})) -> R(P.Work(~X, ~ma, Pair.fst(V.Paid, V.Stay, r), held, batch, again))), _ => Sp.Stay.Part<Pair.snd(V.Paid, V.Stay, r), i>>
 
 # The work of the core is linear in the core that stays, so a lemma of it gives its value r with what is known of r
-def Ran.By(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, i: D.Instance, c: V.Compiled, fuel: U32, held: P.Held(X), batch: List<&2, D.Question>, again: Bool, st: V.Stay) -> Type:
-  @-G: (V.Paid & V.Stay -> Type) -> (@r: V.Paid & V.Stay -> Ran.Ok(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, batch, again, r) -> G(r)) -> G(V.Compiled.work(c, fuel, batch, again, st))
+def Ran.By(~X: Type, ~ma: Mk.Maker<X>, i: D.Instance, c: V.Compiled, fuel: U32, held: P.Held(X), batch: List<&2, D.Question>, again: Bool, st: V.Stay) -> Type:
+  @-G: (V.Paid & V.Stay -> Type) -> (@r: V.Paid & V.Stay -> Ran.Ok(~X, ~ma, i, c, fuel, held, batch, again, r) -> G(r)) -> G(V.Compiled.work(c, fuel, batch, again, st))
 
 # the page after the work r of the core
-def paid_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, r: V.Paid & V.Stay, -held: P.Held(X), +i: D.Instance, -c: V.Compiled, +fuel: U32, +batch: List<&2, D.Question>, +next: Nat, +again: Bool, +limits: Contract.Limits,
-  hw: Ran.Ok(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, batch, again, r), -R: P.Solved(X) -> Type,
+def paid_is(~X: Type, ~ma: Mk.Maker<X>, r: V.Paid & V.Stay, -held: P.Held(X), +i: D.Instance, -c: V.Compiled, +fuel: U32, +batch: List<&2, D.Question>, +next: Nat, +again: Bool, +limits: Contract.Limits,
+  hw: Ran.Ok(~X, ~ma, i, c, fuel, held, batch, again, r), -R: P.Solved(X) -> Type,
   look: @-c: V.Compiled -> @+left: List<&2, D.Question> -> @+c2: V.Compiled -> @+fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>,
   go: @c2: V.Compiled -> @fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Next(X, batch, c2, s2) -> Stays(X, i, s2) ->
     R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) ->
-  R(F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, r, held, P.Limits.m(limits), P.Limits.room(limits), batch, D.Questions.drop(next, batch), next, again)):
+  R(Mk.paid(~X, ~ma, r, held, P.Limits.m(limits), P.Limits.room(limits), batch, D.Questions.drop(next, batch), next, again)):
   match r limits hw:
     case Tuple{V.Paid{_, _}, st} Contract.Limits{+a, +w, _, _} Tuple{wk, hs}:
-      wk(z => R(P.After(X, z, batch, D.Questions.drop(next, batch), next, again, limits, st)),
-        +c2 => held2 => +fuel2 => more => e => P.after(X, c2, held2, fuel2, more, batch, D.Questions.drop(next, batch), next, again, limits, st, R,
-          {\{Nil: go(P.Seen(c2, D.Questions.drop(next, batch), limits), fuel2, look(c, D.Questions.drop(next, batch), c2, fuel2, e))(F.Session{V.Session{P.Seen(c2, D.Questions.drop(next, batch), limits), batch, batch, 0n, True{}}, held2, st}, True{}, {==}, hs); \{Con: +q => +more2 => go(P.Seen(c2, D.Questions.drop(next, batch), limits), fuel2, look(c, D.Questions.drop(next, batch), c2, fuel2, e))(F.Session{V.Session{P.Seen(c2, D.Questions.drop(next, batch), limits), batch, Con{q, more2}, Nat.add(next, U32.to_nat(a)), again}, held2, st}, again, {==}, hs); \{}}} : @rest2: List<&2, D.Question> -> R(F.Solved.held(X, V.Session.of(rest2, P.Seen(c2, D.Questions.drop(next, batch), limits), batch, Nat.add(next, U32.to_nat(a)), again, P.The(P.Seen(c2, D.Questions.drop(next, batch), limits), D.Questions.drop(next, batch), next, limits), fuel2), held2, st))}(D.Questions.drop(U32.to_nat(a), D.Questions.drop(next, batch)))))
+      +t1 = D.Questions.drop(next, batch)
+      wk(z => R(P.After(X, z, batch, t1, next, again, limits, st)),
+        +c2 => held2 => +fuel2 => more => e => (+t2 = P.Seen(c2, t1, limits); P.after(X, c2, held2, fuel2, more, batch, t1, next, again, limits, st, R,
+          {\{Nil: go(t2, fuel2, look(c, t1, c2, fuel2, e))(F.Session{V.Session{t2, batch, batch, 0n, True{}}, held2, st}, True{}, {==}, hs); \{Con: q => more2 => go(t2, fuel2, look(c, t1, c2, fuel2, e))(F.Session{V.Session{t2, batch, Con{q, more2}, Nat.add(next, U32.to_nat(a)), again}, held2, st}, again, {==}, hs); \{}}} : @rest2: List<&2, D.Question> -> R(F.Solved.held(X, V.Session.of(rest2, t2, batch, Nat.add(next, U32.to_nat(a)), again, P.The(t2, t1, next, limits), fuel2), held2, st))}(D.Questions.drop(U32.to_nat(a), t1)))))
 
 # R holds of each page of a session of the instance, when it holds whatever the work comes to
-def page_is(~X: Type, ~make: List<&2, Bk.Def> -> X, ~edit: X -> Sl.Change -> List<&2, Bk.Def> -> X, ~propose: X -> List<&2, List<&2, Word(8n)>> -> U32 -> X & List<&2, Pr.Proposal>, ~steps: U32 -> U32, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
-  went: @c: V.Compiled -> @held: P.Held(X) -> @again: Bool -> @st: V.Stay -> Sp.Represents(c, i) -> Sp.Stay.Part<st, i> -> Ran.By(~X, ~make, ~edit, ~propose, ~steps, i, c, fuel, held, batch, again, st),
+def page_is(~X: Type, ~ma: Mk.Maker<X>, s: F.Session<X>, +i: D.Instance, +batch: List<&2, D.Question>, -implied: Contract.ImpliedVerdict, h: Sp.Session.Serves(X, s, i, batch, implied), +fuel: U32, +limits: Contract.Limits, -R: P.Solved(X) -> Type,
+  went: @c: V.Compiled -> @held: P.Held(X) -> @again: Bool -> @st: V.Stay -> Sp.Represents(c, i) -> Sp.Stay.Part<st, i> -> Ran.By(~X, ~ma, i, c, fuel, held, batch, again, st),
   look: @-c: V.Compiled -> @+left: List<&2, D.Question> -> @+c2: V.Compiled -> @+fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> Went<i, c, fuel, P.Seen(c2, left, limits), fuel2>,
   go: @c: V.Compiled -> @again: Bool -> @next: Nat -> Sp.Represents(c, i) -> Next(X, batch, c, s) -> @c2: V.Compiled -> @fuel2: U32 -> Went<i, c, fuel, c2, fuel2> -> @s2: F.Session<X> -> @done: Bool -> Next(X, batch, c2, s2) -> Stays(X, i, s2) ->
-    R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, s, fuel, limits)):
+    R(Contract.Solved{P.The(c2, D.Questions.drop(next, batch), next, limits), s2, fuel2, done})) -> R(Mk.page(~X, ~ma, s, fuel, limits)):
   match s h limits:
     case F.Session{V.Session{+c, +asked, +left, +next, +again}, held, st} Tuple{Sp.Serves.Of{+r, +eb, +el}, hs} Contract.Limits{+a, +w, +x, +y}:
-      %Equal.sym(List<&2, D.Question>, left, D.Questions.drop(next, asked), el) : R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, asked, _, next, again}, held, st}, fuel, limits))
-      %Equal.sym(List<&2, D.Question>, asked, batch, eb) : R(F.Solver.page(~X, ~make, ~edit, ~propose, ~steps, F.Session{V.Session{c, _, D.Questions.drop(next, _), next, again}, held, st}, fuel, limits))
-      went(c, held, again, st, r, hs, z => R(F.Solver.page.paid(~X, ~make, ~edit, ~propose, ~steps, z, held, U32.to_nat(a), Bool.not(U32.is_zero(w)), batch, D.Questions.drop(next, batch), next, again)),
-        z => hw => paid_is(~X, ~make, ~edit, ~propose, ~steps, z, held, i, c, fuel, batch, next, again, limits, hw, R, look,
-          go(c, again, next, r, Equal.cong(List<&2, D.Question>, V.Compiled & List<&2, D.Question>, b => Tuple{c, b}, asked, batch, eb))))
+      %Equal.sym(List<&2, D.Question>, left, D.Questions.drop(next, asked), el) : R(Mk.page(~X, ~ma, F.Session{V.Session{c, asked, _, next, again}, held, st}, fuel, limits))
+      %Equal.sym(List<&2, D.Question>, asked, batch, eb) : R(Mk.page(~X, ~ma, F.Session{V.Session{c, _, D.Questions.drop(next, _), next, again}, held, st}, fuel, limits))
+      went(c, held, again, st, r, hs, z => R(Mk.paid(~X, ~ma, z, held, U32.to_nat(a), Bool.not(U32.is_zero(w)), batch, D.Questions.drop(next, batch), next, again)),
+        z => hw => paid_is(~X, ~ma, z, held, i, c, fuel, batch, next, again, limits, hw, R, look,
+          go(c, again, next, r, (%eb : {Tuple{c, asked} == Tuple{c, _} : V.Compiled & List<&2, D.Question>}; {==}))))

@@ -6,6 +6,7 @@ import ../memory.bend as Mm
 import ../lane.bend as Ln
 import ../dispatch.bend as Ds
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/lin.bend as L1
 
 # One lane works, the others only end
 # ===================================
@@ -14,9 +15,6 @@ import ../../../Shared/proofs/split.bend as By
 
 def Lanes() -> Data:
   List<&2, Ln.Lane>
-
-def And(-A: Type, -B: Type) -> Type:
-  Sigma<&1, &1, A, _ => B>
 
 # Quiet lanes
 # -----------
@@ -29,7 +27,7 @@ def Quiet.after(s: Maybe<&2, Ln.Stepped>, bs: Mm.Buffers, go: Ln.Lane -> Type) -
     case Some{Ln.Stepped{None{}, ds}}:
       {ds == bs : Mm.Buffers}
     case Some{Ln.Stepped{Some{l}, ds}}:
-      And({ds == bs : Mm.Buffers}, go(l))
+      Pair({ds == bs : Mm.Buffers}, go(l))
 
 # whatever is in the buffers, the lane ends within k steps, and no step reads or changes them
 def Quiet(k: Nat, +c: Ln.Code, +l: Ln.Lane) -> Type:
@@ -45,7 +43,7 @@ def Quiets(ks: List<&2, Nat>, +c: Ln.Code, ls: Lanes()) -> Type:
     case Nil{} Nil{}:
       Unit
     case Con{k, rest} Con{l, more}:
-      And(Quiet(k, c, l), Quiets(rest, c, more))
+      Pair(Quiet(k, c, l), Quiets(rest, c, more))
     case _ _:
       Empty
 
@@ -116,9 +114,9 @@ def turn(ls: Lanes(), ks: List<&2, Nat>, i: Nat, +c: Ln.Code, +bs: Mm.Buffers, h
     case Con{_, _} Con{0n, +ks} +i Tuple{e, _}:
       Empty.absurd(Turned(c, bs, Sum(ks), At(ls, i, c, bs)), e)
     case Con{+l, +more} Con{1n++p, +ks} 0n Tuple{a, b}:
-      {\{None: e2 => Empty.absurd(Turned(c, bs, 1n+Nat.add(p, Sum(ks)), Ds.Run.unsupported{}), e2); \{Some: \{Ln.Stepped: \{None: +ds => e2 => (ks, (more, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{more, x}, ds, bs, e2), Dv.le.right(p, Sum(ks))), b))); \{Some: +m => +ds => \{Tuple: e2 => g => (Con{p, ks}, (Con{m, more}, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{Con{m, more}, x}, ds, bs, e2), K.le.refl(Nat.add(p, Sum(ks)))), (g, b)))); \{}}; \{}}}; \{}}; \{}}} : @s2: Maybe<&2, Ln.Stepped> -> @h2: Quiet.after(s2, bs, m2 => Quiet(p, c, m2)) -> Turned(c, bs, 1n+Nat.add(p, Sum(ks)), Ds.Run.after(s2, Nil{}, more))}(Ln.Lane.step(l, c, bs), a(bs))
+      {\{None: e2 => Empty.absurd(Turned(c, bs, 1n+Nat.add(p, Sum(ks)), Ds.Run.unsupported{}), e2); \{Some: \{Ln.Stepped: \{None: ds => e2 => (ks, (more, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{more, x}, ds, bs, e2), L1.le.up(p, Sum(ks))), b))); \{Some: +m => ds => \{Tuple: e2 => g => (Con{p, ks}, (Con{m, more}, ((Equal.cong(Mm.Buffers, Ds.Run, x => Ds.Run.on{Con{m, more}, x}, ds, bs, e2), K.le.refl(Nat.add(p, Sum(ks)))), (g, b)))); \{}}; \{}}}; \{}}; \{}}} : @s2: Maybe<&2, Ln.Stepped> -> @h2: Quiet.after(s2, bs, m2 => Quiet(p, c, m2)) -> Turned(c, bs, 1n+Nat.add(p, Sum(ks)), Ds.Run.after(s2, Nil{}, more))}(Ln.Lane.step(l, c, bs), a(bs))
     case Con{+l, +more} Con{1n++p, +ks} 1n++j Tuple{a, b}:
-      {\{Tuple: +js => \{Tuple: +ms => \{Tuple: \{Tuple: e3 => g2 => q2 => (Con{(1n+p), js}, (Con{l, ms}, ((Equal.trans(Ds.Run, At(Con{l, more}, 1n+j, c, bs), Adds(l, At(more, j, c, bs)), Ds.Run.on{Con{l, ms}, bs}, lane.con(List.drop(&2, Ln.Lane, more, j), l, List.take(&2, Ln.Lane, more, j), c, bs), Equal.cong(Ds.Run, Ds.Run, r => Adds(l, r), At(more, j, c, bs), Ds.Run.on{ms, bs}, e3)), (%K.add.succ(1n+p, Sum(js)) : L.Le(_, Nat.add(1n+p, Sum(ks))); K.le.mono(1n+p, 1n+Sum(js), Sum(ks), g2))), (a, q2)))); \{}}; \{}}; \{}}; \{}} : @h3: Turned(c, bs, Sum(ks), At(more, j, c, bs)) -> Turned(c, bs, Nat.add(1n+p, Sum(ks)), At(Con{l, more}, 1n+j, c, bs))}(turn(more, ks, j, c, bs, h, b))
+      {\{Tuple: +js => \{Tuple: +ms => \{Tuple: \{Tuple: e3 => g2 => q2 => (Con{(1n+p), js}, (Con{l, ms}, ((Equal.trans(Ds.Run, At(Con{l, more}, 1n+j, c, bs), Adds(l, At(more, j, c, bs)), Ds.Run.on{Con{l, ms}, bs}, lane.con(List.drop(&2, Ln.Lane, more, j), l, List.take(&2, Ln.Lane, more, j), c, bs), (%e3 : {Adds(l, At(more, j, c, bs)) == Adds(l, _) : Ds.Run}; {==})), (%K.add.succ(1n+p, Sum(js)) : L.Le(_, Nat.add(1n+p, Sum(ks))); K.le.mono(1n+p, 1n+Sum(js), Sum(ks), g2))), (a, q2)))); \{}}; \{}}; \{}}; \{}} : @h3: Turned(c, bs, Sum(ks), At(more, j, c, bs)) -> Turned(c, bs, Nat.add(1n+p, Sum(ks)), At(Con{l, more}, 1n+j, c, bs))}(turn(more, ks, j, c, bs, h, b))
 
 def works(i: Nat, +q: Nat, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(), +bs: Mm.Buffers, k0: Nat, +ks: List<&2, Nat>, h: L.Le(i, List.length(&2, Ln.Lane, ls)),
   +x: L.Goes(k0, c, t, l, bs), +e: L.Le(Nat.add(k0, Sum(ks)), 1n+q), g: Quiets(ks, c, ls)) -> Good(q, c, t, At(Con{l, ls}, i, c, bs)):
@@ -126,9 +124,9 @@ def works(i: Nat, +q: Nat, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(
     case +i 0n:
       Empty.absurd(Good(q, c, t, At(Con{l, ls}, i, c, bs)), x)
     case 0n 1n++p:
-      {\{None: x2 => Empty.absurd(Empty, x2); \{Some: \{Ln.Stepped: \{None: _ => x2 => Inr{(ks, ((x2, K.le.trans(Sum(ks), Nat.add(p, Sum(ks)), q, Dv.le.right(p, Sum(ks)), e)), g))}; \{Some: _ => _ => x2 => Inl{(p, (ks, ((x2, e), g)))}; \{}}}; \{}}; \{}}} : @s2: Maybe<&2, Ln.Stepped> -> @h2: L.After(s2, m => ds => L.Goes(p, c, t, m, ds), t) -> Good(q, c, t, Ds.Run.after(s2, Nil{}, ls))}(Ln.Lane.step(l, c, bs), x)
+      {\{None: x2 => Empty.absurd(Empty, x2); \{Some: \{Ln.Stepped: \{None: _ => x2 => Inr{(ks, ((x2, K.le.trans(Sum(ks), Nat.add(p, Sum(ks)), q, L1.le.up(p, Sum(ks)), e)), g))}; \{Some: _ => _ => x2 => Inl{(p, (ks, ((x2, e), g)))}; \{}}}; \{}}; \{}}} : @s2: Maybe<&2, Ln.Stepped> -> @h2: L.After(s2, m => ds => L.Goes(p, c, t, m, ds), t) -> Good(q, c, t, Ds.Run.after(s2, Nil{}, ls))}(Ln.Lane.step(l, c, bs), x)
     case 1n++j 1n++p:
-      {\{Tuple: +js => \{Tuple: +ms => \{Tuple: \{Tuple: d => g2 => y => (%Equal.sym(Ds.Run, At(Con{l, ls}, 1n+j, c, bs), Adds(l, At(ls, j, c, bs)), lane.con(List.drop(&2, Ln.Lane, ls, j), l, List.take(&2, Ln.Lane, ls, j), c, bs)) : Good(q, c, t, _); %Equal.sym(Ds.Run, At(ls, j, c, bs), Ds.Run.on{ms, bs}, d) : Good(q, c, t, Adds(l, _)); Inl{(1n+p, (js, ((x, K.le.trans(1n+Nat.add(1n+p, Sum(js)), Nat.add(1n+p, Sum(ks)), 1n+q, (%K.add.succ(1n+p, Sum(js)) : L.Le(_, Nat.add(1n+p, Sum(ks))); K.le.mono(1n+p, 1n+Sum(js), Sum(ks), g2)), e)), y)))}); \{}}; \{}}; \{}}; \{}} : @h3: Turned(c, bs, Sum(ks), At(ls, j, c, bs)) -> Good(q, c, t, At(Con{l, ls}, 1n+j, c, bs))}(turn(ls, ks, j, c, bs, h, g))
+      {\{Tuple: +js => \{Tuple: ms => \{Tuple: \{Tuple: d => g2 => y => (%Equal.sym(Ds.Run, At(Con{l, ls}, 1n+j, c, bs), Adds(l, At(ls, j, c, bs)), lane.con(List.drop(&2, Ln.Lane, ls, j), l, List.take(&2, Ln.Lane, ls, j), c, bs)) : Good(q, c, t, _); %Equal.sym(Ds.Run, At(ls, j, c, bs), Ds.Run.on{ms, bs}, d) : Good(q, c, t, Adds(l, _)); Inl{(1n+p, (js, ((x, K.le.trans(1n+Nat.add(1n+p, Sum(js)), Nat.add(1n+p, Sum(ks)), 1n+q, (%K.add.succ(1n+p, Sum(js)) : L.Le(_, Nat.add(1n+p, Sum(ks))); K.le.mono(1n+p, 1n+Sum(js), Sum(ks), g2)), e)), y)))}); \{}}; \{}}; \{}}; \{}} : @h3: Turned(c, bs, Sum(ks), At(ls, j, c, bs)) -> Good(q, c, t, At(Con{l, ls}, 1n+j, c, bs))}(turn(ls, ks, j, c, bs, h, g))
 
 def rests(+q: Nat, +c: Ln.Code, +t: Mm.Buffers, +bs: Mm.Buffers, +n: Nat, +r: Ds.Run, +x: L.End(bs, t), +e: L.Le(n, 1n+q), h: Turned(c, bs, n, r)) -> Good(q, c, t, r):
   match h:
@@ -179,15 +177,12 @@ def ends(k: Nat, +c: Ln.Code, +t: Mm.Buffers, r: Ds.Run, +order: List<&2, Nat>, 
     case +k Ds.Run.unsupported{}:
       Empty.absurd(Done(k, c, t, r, order), g)
     case +k Ds.Run.on{Nil{}, +bs}:
-      (0n, (bs, ((K.le.of_zero(k), {\{Inl: e2 => Empty.absurd(L.End(bs, t), e2); \{Inr: \{Tuple: _ => \{Tuple: \{Tuple: x2 => _ => _ => x2; \{}}; \{}}; \{}}; \{}}} : @g4: Good(k, c, t, Ds.Run.on{Nil{}, bs}) -> L.End(bs, t)}(g)), +f => (%Equal.sym(List<&2, Nat>, List.drop(&2, Nat, order, 0n), order, K.drop.zero(Nat, order)) : {Ds.Run.go.if(f, True{}, Ds.Run.on{Nil{}, bs}, c, order) == Ds.Ran{Ds.Run.on{Nil{}, bs}, f, _} : Ds.Ran}; By.nat(f, f2 => {Ds.Run.go.if(f2, True{}, Ds.Run.on{Nil{}, bs}, c, order) == Ds.Ran{Ds.Run.on{Nil{}, bs}, f2, order} : Ds.Ran}, {==}, p => {==})))))
+      -t1: Ds.Run = Ds.Run.on{Nil{}, bs}
+      (0n, (bs, ((K.le.of_zero(k), {\{Inl: e2 => Empty.absurd(L.End(bs, t), e2); \{Inr: \{Tuple: _ => \{Tuple: \{Tuple: x2 => _ => _ => x2; \{}}; \{}}; \{}}; \{}}} : @g4: Good(k, c, t, t1) -> L.End(bs, t)}(g)), +f => (%Equal.sym(List<&2, Nat>, List.drop(&2, Nat, order, 0n), order, K.drop.zero(Nat, order)) : {Ds.Run.go.if(f, True{}, t1, c, order) == Ds.Ran{t1, f, _} : Ds.Ran}; By.nat(f, f2 => {Ds.Run.go.if(f2, True{}, t1, c, order) == Ds.Ran{t1, f2, order} : Ds.Ran}, {==}, p => {==})))))
     case 0n Ds.Run.on{Con{+l, +ls}, +bs}:
       Empty.absurd(Done(0n, c, t, r, order), none.left(c, t, l, ls, bs, g))
     case 1n++q Ds.Run.on{Con{+l, +ls}, +bs}:
+      +t3 = index.le(order, List.length(&2, Ln.Lane, ls))
       +i = Index(order, List.length(&2, Ln.Lane, ls))
-      {\{Nil: \{Tuple: +s => \{Tuple: +ds => \{Tuple: p2 => g3 => (1n+s, (ds, (p2, g3))); \{}}; \{}}; \{}}; \{Con: _ => _ => \{Tuple: +s => \{Tuple: +ds => \{Tuple: p2 => g3 => (1n+s, (ds, (p2, g3))); \{}}; \{}}; \{}}; \{}}} : @order2: List<&2, Nat> -> @h2: Done(q, c, t, At(Con{l, ls}, Index(order2, List.length(&2, Ln.Lane, ls)), c, bs), Rest(order2)) -> Done(1n+q, c, t, Ds.Run.on{Con{l, ls}, bs}, order2)}(order, ends(q, c, t, At(Con{l, ls}, i, c, bs), Rest(order), {\{Inl: \{Tuple: +k0 => \{Tuple: +ks => \{Tuple: \{Tuple: +x => +e => y => works(i, q, c, t, l, ls, bs, k0, ks, index.le(order, List.length(&2, Ln.Lane, ls)), x, e, y); \{}}; \{}}; \{}}; \{}}; \{Inr: \{Tuple: +ks => \{Tuple: \{Tuple: +x => +e => y => rests(q, c, t, bs, Sum(ks), At(Con{l, ls}, i, c, bs), x, e, turn(Con{l, ls}, ks, i, c, bs, index.le(order, List.length(&2, Ln.Lane, ls)), y)); \{}}; \{}}; \{}}; \{}}} : @g2: Good(1n+q, c, t, Ds.Run.on{Con{l, ls}, bs}) -> Good(q, c, t, At(Con{l, ls}, i, c, bs))}(g)))
-
-# LAW: when the first lane, alone, ends within k0 steps and leaves the buffers t, and the others are quiet, the dispatch does the
-# same in each order
-def any_order(+k0: Nat, +ks: List<&2, Nat>, +c: Ln.Code, +t: Mm.Buffers, +l: Ln.Lane, +ls: Lanes(), +bs: Mm.Buffers, +order: List<&2, Nat>,
-  x: L.Goes(k0, c, t, l, bs), q: Quiets(ks, c, ls)) -> Done(Nat.add(k0, Sum(ks)), c, t, Ds.Run.on{Con{l, ls}, bs}, order):
-  ends(Nat.add(k0, Sum(ks)), c, t, Ds.Run.on{Con{l, ls}, bs}, order, Inl{(k0, (ks, ((x, K.le.refl(Nat.add(k0, Sum(ks)))), q)))})
+      +t2 = At(Con{l, ls}, i, c, bs)
+      {\{Nil: \{Tuple: s => \{Tuple: ds => \{Tuple: p2 => g3 => (1n+s, (ds, (p2, g3))); \{}}; \{}}; \{}}; \{Con: _ => _ => \{Tuple: s => \{Tuple: ds => \{Tuple: p2 => g3 => (1n+s, (ds, (p2, g3))); \{}}; \{}}; \{}}; \{}}} : @order2: List<&2, Nat> -> @h2: Done(q, c, t, At(Con{l, ls}, Index(order2, List.length(&2, Ln.Lane, ls)), c, bs), Rest(order2)) -> Done(1n+q, c, t, Ds.Run.on{Con{l, ls}, bs}, order2)}(order, ends(q, c, t, t2, Rest(order), {\{Inl: \{Tuple: k0 => \{Tuple: ks => \{Tuple: \{Tuple: x => e => y => works(i, q, c, t, l, ls, bs, k0, ks, t3, x, e, y); \{}}; \{}}; \{}}; \{}}; \{Inr: \{Tuple: +ks => \{Tuple: \{Tuple: x => e => y => rests(q, c, t, bs, Sum(ks), t2, x, e, turn(Con{l, ls}, ks, i, c, bs, t3, y)); \{}}; \{}}; \{}}; \{}}} : @g2: Good(1n+q, c, t, Ds.Run.on{Con{l, ls}, bs}) -> Good(q, c, t, t2)}(g)))

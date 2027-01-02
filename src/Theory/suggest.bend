@@ -104,13 +104,6 @@ def Name.is_in(+k: Name(), +seen: Nm.Trie<Unit>) -> Bool:
 def Name.has_def(+k: Name(), +t: Nm.Trie<Bk.Def>) -> Bool:
   Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, k, t))
 
-def Names.has(ks: List<&2, Name()>, +k: Name()) -> Bool:
-  match ks:
-    case Nil{}:
-      False{}
-    case Con{j, rest}:
-      Sd.Name.is_eq(j, k) || Names.has(rest, k)
-
 # Terms
 # -----
 
@@ -272,7 +265,7 @@ def Laws.offers(rest: List<&2, Bk.Def>, +ds: List<&2, Bk.Def>, +seen: Nm.Trie<Un
     case Nil{}:
       rest
     case Con{Bk.Def{+n, T, _, _}, more}:
-      Laws.put(Term.is_law(T) && Bool.not(Names.has(fs, n)), n, ds, seen, Laws.offers(more, ds, seen, fs))
+      Laws.put(Term.is_law(T) && Bool.not(Sd.Names.has(fs, n)), n, ds, seen, Laws.offers(more, ds, seen, fs))
 
 # Checks
 # ------

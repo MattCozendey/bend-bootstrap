@@ -25,6 +25,8 @@ import ./num_moving.bend as V
 import ./num_tiles.bend as Ti
 import ./num_state.bend as St
 import ../../../../Shared/proofs/split.bend as By
+import ../../../../Shared/shared.bend as Sd
+import ./terms.bend as Te
 
 # Functions with a number that fits
 # ---------------------------------
@@ -60,9 +62,9 @@ def tree.fine(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat,
   match d:
     case 0n:
       (_, al) = so
-      +w = {gd : {t == Lk.Pages.leaf(n, Lk.Pages.funcs(t), U32.from_nat(a), y, deep) : Lk.Pages}}
-      %Equal.sym(Lk.Pages, t, Lk.Pages.leaf(n, Lk.Pages.funcs(t), U32.from_nat(a), y, deep), w) : TreeF(0n, _)
-      By.nat(n, n2 => TreeF(0n, Lk.Pages.leaf(n2, Lk.Pages.funcs(t), U32.from_nat(a), y, deep)), (Unit{}, Unit{}), _ => page.fine(Lk.Page.of(Lk.Pages.funcs(t), Lk.Layout.places(y)), Lk.Page.sum(Lk.Page.of(Lk.Pages.funcs(t), Lk.Layout.places(y)), U32.from_nat(a), Lk.Layout.at(y, U32.from_nat(a)), deep), C.page.all(Lk.Pages.funcs(t), Lk.Layout.places(y), f => Me.Fine(f), its.fine(Lk.Pages.funcs(t), deep, g, b, z, s, al))))
+      +w = {gd : {t == Te.leaf.funcs(n, t, a, y, deep) : Lk.Pages}}
+      %Equal.sym(Lk.Pages, t, Te.leaf.funcs(n, t, a, y, deep), w) : TreeF(0n, _)
+      By.nat(n, n2 => TreeF(0n, Te.leaf.funcs(n2, t, a, y, deep)), (Unit{}, Unit{}), _ => page.fine(Te.of.funcs(t, y), Lk.Page.sum(Te.of.funcs(t, y), U32.from_nat(a), Lk.Layout.at(y, U32.from_nat(a)), deep), C.page.all(Lk.Pages.funcs(t), Lk.Layout.places(y), f => Me.Fine(f), its.fine(Lk.Pages.funcs(t), deep, g, b, z, s, al))))
     case 1n++e:
       (_, gs) = gd
       (gl, gh) = gs
@@ -83,9 +85,7 @@ def put.fine(b: Bool, t: Lk.Slot, +i: U32, +r: W.Rest(), h: C.Slot.Holds(t, f =>
 
 def slots.fine(ss: Re.Slots(), ts: Re.Slots(), +i: U32, +r: W.Rest(), h: Fine(ts), +hr: Me.Fines(r)) -> Me.Fines(Lk.Slots.puts(ss, ts, i, r)):
   match ss ts:
-    case Nil{} Nil{}:
-      hr
-    case Con{_, _} Nil{}:
+    case _ Nil{}:
       hr
     case Nil{} Con{+t, +more}:
       (ht, hm) = h
@@ -96,9 +96,7 @@ def slots.fine(ss: Re.Slots(), ts: Re.Slots(), +i: U32, +r: W.Rest(), h: Fine(ts
 
 def tree.puts(d: Nat, +t: Lk.Pages, +u: Lk.Pages, cs: Lk.Changes, +a: U32, +y: Lk.Layout, +r: W.Rest(), h: TreeF(d, u), +hr: Me.Fines(r)) -> Me.Fines(Lk.Pages.puts(d, t, u, cs, a, y, r)):
   match d cs:
-    case 0n Lk.Changes.none{}:
-      hr
-    case 1n+_ Lk.Changes.none{}:
+    case _ Lk.Changes.none{}:
       hr
     case 0n Lk.Changes.page{_}:
       (hs, _) = h
@@ -125,9 +123,9 @@ def plain.fine(d: Nat, +t: Lk.Pages, +n: Nat, +a: Nat, +y: Lk.Layout, +deep: Nat
       x
     case 1n++e:
       (hl, hh) = h
-      %Equal.sym(F.Fns(), Ti.Plain(t), Ti.Then(Ti.Plain(Lk.Pages.lo(t)), Ti.Plain(Lk.Pages.hi(t))), Ti.plain.node(t, Ti.good.is(e, n, a, y, deep, t, g))) : Ol.Fine(_)
-      V.append.all(Ti.Plain(Lk.Pages.lo(t)), Ti.Plain(Lk.Pages.hi(t)), f => Me.Fine(f), plain.fine(e, Lk.Pages.lo(t), n, a, y, deep, Ti.good.lo(e, n, a, y, deep, t, g), hl),
-        plain.fine(e, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), y, deep, Ti.good.hi(e, n, a, y, deep, t, g), hh))
+      %Equal.sym(F.Fns(), Ti.Plain(t), Ti.Then(Ti.Plain(Lk.Pages.lo(t)), Ti.Plain(Lk.Pages.hi(t))), Ti.plain.node(t, V.node.is(e, n, a, y, deep, t, g))) : Ol.Fine(_)
+      V.append.all(Ti.Plain(Lk.Pages.lo(t)), Ti.Plain(Lk.Pages.hi(t)), f => Me.Fine(f), plain.fine(e, Lk.Pages.lo(t), n, a, y, deep, V.node.lo(e, n, a, y, deep, t, g), hl),
+        plain.fine(e, Lk.Pages.hi(t), Nat.sub(n, Lk.Pages.half(e)), Nat.add(a, R.Two(e)), y, deep, V.node.hi(e, n, a, y, deep, t, g), hh))
 
 def funcs.fine(fs: F.Fns(), h: Ol.Fine(fs)) -> Fine(Lk.Funcs.slots(fs, Nil{})):
   match fs:
@@ -142,22 +140,18 @@ def funcs.times(fs: F.Fns(), +z: Lk.Func) -> {C.Slots.times(Lk.Funcs.slots(fs, N
     case Nil{}:
       {==}
     case Con{+f, +rest}:
-      Equal.cong(Nat, Nat, n => C.Hit(Cmp.is_eq(Lk.Func.cmp(z, f)), n), C.Slots.times(Lk.Funcs.slots(rest, Nil{}), z), C.Fns.times(rest, z), funcs.times(rest, z))
+      Equal.cong(Nat, Nat, n => Sd.Nat.inc_if(Cmp.is_eq(Lk.Func.cmp(z, f)), n), C.Slots.times(Lk.Funcs.slots(rest, Nil{}), z), C.Fns.times(rest, z), funcs.times(rest, z))
 
 # the slots of the part of these functions
 def Over(+t: Lk.Pages) -> Re.Slots():
   Lk.Funcs.slots(Lk.Pages.over(t, Nil{}), Nil{})
 
 def over.is(+deep: Nat, +t: Lk.Pages, +n: Nat, +y: Lk.Layout, +g: R.Good(deep, n, 0n, y, deep, t)) -> {Lk.Pages.over(t, Nil{}) == Ti.Plain(t) : F.Fns()}:
-  Equal.trans(F.Fns(), Lk.Pages.over(t, Nil{}), Ti.Then(Ti.Plain(t), Nil{}), Ti.Plain(t), Ti.over(deep, n, 0n, y, deep, t, Nil{}, g), K.app.nil(Lk.Func, Ti.Plain(t)))
+  %K.app.nil(Lk.Func, Ti.Plain(t)) : {Lk.Pages.over(t, Nil{}) == _ : F.Fns()}
+  Ti.over(deep, n, 0n, y, deep, t, Nil{}, g)
 
 def over.fine(+deep: Nat, +t: Lk.Pages, +n: Nat, +y: Lk.Layout, +g: R.Good(deep, n, 0n, y, deep, t), h: TreeF(deep, t)) -> Fine(Over(t)):
   funcs.fine(Lk.Pages.over(t, Nil{}), (%Equal.sym(F.Fns(), Lk.Pages.over(t, Nil{}), Ti.Plain(t), over.is(deep, t, n, y, g)) : Ol.Fine(_); plain.fine(deep, t, n, 0n, y, deep, g, h)))
-
-# FACT: a function is as often in this part as it is without a place
-def over.times(+deep: Nat, +t: Lk.Pages, +n: Nat, +y: Lk.Layout, +z: Lk.Func, +g: R.Good(deep, n, 0n, y, deep, t)) -> {C.Slots.times(Over(t), z) == C.Fns.times(Ti.Plain(t), z) : Nat}:
-  Equal.trans(Nat, C.Slots.times(Over(t), z), C.Fns.times(Lk.Pages.over(t, Nil{}), z), C.Fns.times(Ti.Plain(t), z), funcs.times(Lk.Pages.over(t, Nil{}), z),
-    Equal.cong(F.Fns(), Nat, fs => C.Fns.times(fs, z), Lk.Pages.over(t, Nil{}), Ti.Plain(t), over.is(deep, t, n, y, g)))
 
 # a function without a number is in no slot
 def at.zero(ss: Re.Slots(), +i: U32, +z: Lk.Func, h: {Re.At(ss, i, z) == None{} : Re.Where()}) -> {C.Slots.times(ss, z) == 0n : Nat}:
@@ -165,7 +159,8 @@ def at.zero(ss: Re.Slots(), +i: U32, +z: Lk.Func, h: {Re.At(ss, i, z) == None{} 
     case Nil{}:
       {==}
     case Con{+s, +rest}:
-      {\{Tuple: a => b2 => (%Equal.sym(Bool, St.Slot.is(s, z), False{}, a) : {C.Hit(_, C.Slots.times(rest, z)) == 0n : Nat}; at.zero(rest, U32.inc(i), z, b2)); \{}} : @h3: K.P2({St.Slot.is(s, z) == False{} : Bool}, {St.Slots.where(rest, U32.inc(i), z) == None{} : Re.Where()}) -> {C.Slots.times(Con{s, rest}, z) == 0n : Nat}}(By.bool(St.Slot.is(s, z), b => @h2: {St.Where.if(b, i, St.Slots.where(rest, U32.inc(i), z)) == None{} : Re.Where()} -> K.P2({b == False{} : Bool}, {St.Slots.where(rest, U32.inc(i), z) == None{} : Re.Where()}), h2 => K.none.some(U32, K.P2({True{} == False{} : Bool}, {St.Slots.where(rest, U32.inc(i), z) == None{} : Re.Where()}), i, Equal.sym(Re.Where(), Some{i}, None{}, h2)), h2 => ({==}, h2))(h))
+      -t1 = St.Slots.where(rest, U32.inc(i), z)
+      {\{Tuple: a => b2 => (%Equal.sym(Bool, St.Slot.is(s, z), False{}, a) : {Sd.Nat.inc_if(_, C.Slots.times(rest, z)) == 0n : Nat}; at.zero(rest, U32.inc(i), z, b2)); \{}} : @h3: K.P2(K.No(St.Slot.is(s, z)), {t1 == None{} : Re.Where()}) -> {C.Slots.times(Con{s, rest}, z) == 0n : Nat}}(By.bool(St.Slot.is(s, z), b => @h2: {St.Where.if(b, i, t1) == None{} : Re.Where()} -> K.P2(K.No(b), {t1 == None{} : Re.Where()}), h2 => K.none.some(U32, K.P2(K.No(True{}), {t1 == None{} : Re.Where()}), i, Equal.sym(Re.Where(), Some{i}, None{}, h2)), h2 => ({==}, h2))(h))
 
 def first.none(m: Re.Where(), -n: Re.Where(), h: {E.First(U32, m, n) == None{} : Re.Where()}) -> K.P2({m == None{} : Re.Where()}, {n == None{} : Re.Where()}):
   match m:
@@ -179,4 +174,5 @@ def tat.zero(d: Nat, +t: Lk.Pages, +a: U32, +y: Lk.Layout, +z: Lk.Func, h: {W.TA
     case 0n:
       at.zero(W.Its(t), Lk.Layout.at(y, a), z, h)
     case 1n++e:
-      {\{Tuple: a1 => a2 => (%Equal.sym(Nat, W.TTimes(e, Lk.Pages.lo(t), z), 0n, tat.zero(e, Lk.Pages.lo(t), a, y, z, a1)) : {Nat.add(_, W.TTimes(e, Lk.Pages.hi(t), z)) == 0n : Nat}; tat.zero(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z, a2)); \{}} : @h2: K.P2({W.TAt(e, Lk.Pages.lo(t), a, y, z) == None{} : Re.Where()}, {W.TAt(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z) == None{} : Re.Where()}) -> {W.TTimes(1n+e, t, z) == 0n : Nat}}(first.none(W.TAt(e, Lk.Pages.lo(t), a, y, z), W.TAt(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z), h))
+      -t1 = W.TAt(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z)
+      {\{Tuple: a1 => a2 => (%Equal.sym(Nat, W.TTimes(e, Lk.Pages.lo(t), z), 0n, tat.zero(e, Lk.Pages.lo(t), a, y, z, a1)) : {Nat.add(_, W.TTimes(e, Lk.Pages.hi(t), z)) == 0n : Nat}; tat.zero(e, Lk.Pages.hi(t), U32.add(a, U32.shln(1, e)), y, z, a2)); \{}} : @h2: K.P2({W.TAt(e, Lk.Pages.lo(t), a, y, z) == None{} : Re.Where()}, {t1 == None{} : Re.Where()}) -> {W.TTimes(1n+e, t, z) == 0n : Nat}}(first.none(W.TAt(e, Lk.Pages.lo(t), a, y, z), t1, h))

@@ -18,6 +18,8 @@ import ./run_spec.bend as S
 import ./prog_within.bend as Pw
 import ./step_words.bend as Sw
 import ./step_end.bend as Se
+import ../../../Shared/proofs/arith.bend as A
+import ../../../Shared/proofs/kit.bend as K
 
 # One step more
 # -------------
@@ -27,7 +29,7 @@ def Leads(-j: Nat, -bs: List<&2, Fl.Block>, -r: Fl.Step, -e: Fl.State) -> Data:
   {Fl.State.run(j, bs, r) == Fl.Step.next{e} : Fl.Step}
 
 # a step that is an end leads to no state
-def no.lead(-G: Type, +j: Nat, +bs: List<&2, Fl.Block>, +r: Fl.Step, h: {Rk.is_next(r) == False{} : Bool}, -e: Fl.State, d: Leads(j, bs, r, e)) -> G:
+def no.lead(-G: Type, +j: Nat, +bs: List<&2, Fl.Block>, +r: Fl.Step, h: K.No(Rk.is_next(r)), -e: Fl.State, d: Leads(j, bs, r, e)) -> G:
   Rk.no.next(G, j, bs, r, h, e, d)
 
 def run.last(j: Nat, r: Fl.Step, +bs: List<&2, Fl.Block>, +e: Fl.State, d: Leads(j, bs, r, e)) -> {Fl.State.run(1n+j, bs, r) == Fl.State.step(bs, e) : Fl.Step}:
@@ -53,8 +55,8 @@ def words.last(j: Nat, r: Fl.Step, +x: R.Cx, +bs: List<&2, Fl.Block>, +e: Fl.Sta
     case 1n+(+i) Fl.Step.next{+s}:
       +a = Fs.State.words(s)
       +b = Fs.Run.words(i, bs, Fl.State.step(bs, s))
-      Rk.ever.max(x, a, Fs.Run.words(1n+i, bs, Fl.State.step(bs, s)), Rk.ever.le(x, a, Nat.max(a, b), Rk.max.l(a, b), w),
-        words.last(i, Fl.State.step(bs, s), x, bs, e, d, Rk.ever.le(x, b, Nat.max(a, b), Rk.max.r(a, b), w), we))
+      Rk.ever.max(x, a, Fs.Run.words(1n+i, bs, Fl.State.step(bs, s)), Rk.ever.le(x, a, Nat.max(a, b), A.max.l(a, b), w),
+        words.last(i, Fl.State.step(bs, s), x, bs, e, d, Rk.ever.le(x, b, Nat.max(a, b), A.max.r(a, b), w), we))
     case 1n+_ Fl.Step.done{_}:
       Rk.ever.zero(x)
     case 1n+_ Fl.Step.stuck{}:
@@ -63,7 +65,7 @@ def words.last(j: Nat, r: Fl.Step, +x: R.Cx, +bs: List<&2, Fl.Block>, +e: Fl.Sta
       Rk.ever.zero(x)
 
 # the states of a run of a closed program name only what it has
-def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +bk: Nm.Trie<Bk.Def>, +closed: R.True(Bp.Prog.is_closed(p, bk)), h: S.Step.within(r, bk, p), +e: Fl.State, d: Leads(j, Fs.Prog.blocks(p), r, e)) -> S.Within(e, bk, p):
+def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +bk: Nm.Trie<Bk.Def>, +closed: K.Yes(Bp.Prog.is_closed(p, bk)), h: S.Step.within(r, bk, p), +e: Fl.State, d: Leads(j, Fs.Prog.blocks(p), r, e)) -> S.Within(e, bk, p):
   match j r:
     case 0n Fl.Step.next{+s}:
       %Rk.next.inj(s, e, d) : S.Within(_, bk, p)
@@ -80,7 +82,7 @@ def within.last(j: Nat, r: Fl.Step, +p: Fs.Prog, +bk: Nm.Trie<Bk.Def>, +closed: 
 # The law
 # -------
 
-def runs.next(+p: Fs.Prog, +x: R.Cx, +closed: R.True(Bp.Prog.is_closed(p, S.Env.names(R.Cx.env(x)))), has: S.Has(p, R.Cx.env(x)), +real: N.Real(x), +n: Nat, +q: Nat, +s: Fl.State, h: S.Within(s, S.Env.names(R.Cx.env(x)), p), r: N.Runs(p, x, n, q, s)) -> S.Reaches(p, x, n, q, s):
+def runs.next(+p: Fs.Prog, +x: R.Cx, +closed: K.Yes(Bp.Prog.is_closed(p, S.Env.names(R.Cx.env(x)))), has: S.Has(p, R.Cx.env(x)), +real: N.Real(x), +n: Nat, +q: Nat, +s: Fl.State, h: S.Within(s, S.Env.names(R.Cx.env(x)), p), r: N.Runs(p, x, n, q, s)) -> S.Reaches(p, x, n, q, s):
   (+j, (+e, (d0, (w, g0)))) = r
   +bs = Fs.Prog.blocks(p)
   +d = {d0 : Leads(j, Fs.Prog.blocks(p), Fl.Step.next{s}, e)}

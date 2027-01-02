@@ -13,6 +13,7 @@ import ../../../Shared/proofs/kit.bend as K
 import ../../Code/impl.bend as Cd
 import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
+import ./terms.bend as Te
 
 # What a code knows of a value
 # ----------------------------
@@ -26,6 +27,10 @@ type Know is Data:
   Know.lab{}
   Know.nil{}
   Know.imm{}
+
+def list.at() -> Know:
+  Know.list{Know.at{2n}, Know.nil{}}
+
 
 # x, or y when b holds
 def Two(b: Bool, x: Nat, y: Nat) -> Nat:
@@ -75,6 +80,14 @@ def Atom.know(a: Cd.Atom, env: List<&2, Know>) -> Know:
     case _:
       Know.imm{}
 
+def know.loc(env: List<&2, Know>) -> Know:
+  Atom.know(Cd.Atom.loc{2n}, env)
+
+
+def list.know(a: Cd.Atom, +kn: List<&2, Know>, b: Cd.Atom) -> Know:
+  Know.list{Atom.know(a, kn), Atom.know(b, kn)}
+
+
 def Atoms.know(as: List<&2, Cd.Atom>, +env: List<&2, Know>) -> List<&2, Know>:
   match as:
     case Nil{}:
@@ -84,6 +97,14 @@ def Atoms.know(as: List<&2, Cd.Atom>, +env: List<&2, Know>) -> List<&2, Know>:
 
 def Atom.price(a: Cd.Atom, env: List<&2, Know>, r: Nat) -> Nat:
   Price(Atom.know(a, env), r)
+
+def add.price2(p1: Cd.Atom, +kn: List<&2, Know>, p2: Cd.Atom) -> Nat:
+  Nat.add(Atom.price(p1, kn, 1n), Atom.price(p2, kn, 1n))
+
+
+def add.price(nk: Nat, p1: Cd.Atom, +kn: List<&2, Know>, p2: Cd.Atom) -> Nat:
+  Nat.add(nk, Nat.add(Nat.mul(5n, Atom.price(p1, kn, 1n)), Atom.price(p2, kn, 1n)))
+
 
 # env, then the levels xs
 def Env.with(env: List<&2, Know>, xs: List<&2, Know>) -> List<&2, Know>:
@@ -105,6 +126,10 @@ def Caps.know(xs: List<&2, Know>, last: List<&2, Know>) -> List<&2, Know>:
       Con{Know.at{6n}, Caps.know(rest, last)}
     case Con{Know.list{_, _}, rest}:
       Con{Know.at{6n}, Caps.know(rest, last)}
+
+def know.at(kk: Know) -> List<&2, Know>:
+  Caps.know([kk], [Know.at{2n}])
+
 
 # how many of them are words of the cell
 def Caps.count(xs: List<&2, Know>) -> Nat:
@@ -153,11 +178,11 @@ def Fun.cost(+nw: Nat, x: Nat, m: Nat, y: Nat) -> Nat:
 def Block.cost(c: Cd.Code, +env: List<&2, Know>, nw: Nat, +k: Nat, x: Nat, m: Nat, y: Nat) -> Nat:
   match c:
     case Cd.Code.apply{_, f, p}:
-      Nat.add(13n, Nat.add(k, Nat.add(Atom.price(f, env, 1n), Atom.price(p, env, 1n))))
+      Nat.add(13n, Nat.add(k, add.price2(f, env, p)))
     case Cd.Code.min{a, b}:
-      Nat.add(36n, Nat.add(Nat.mul(2n, k), Nat.add(Atom.price(a, env, 1n), Atom.price(b, env, 1n))))
+      Nat.add(36n, Nat.add(Nat.mul(2n, k), add.price2(a, env, b)))
     case Cd.Code.app{d, f, a}:
-      Nat.add(Two(d, 42n, 50n), Nat.add(k, Nat.add(Nat.mul(5n, Atom.price(f, env, 1n)), Atom.price(a, env, 1n))))
+      Nat.add(Two(d, 42n, 50n), add.price(k, f, env, a))
     case Cd.Code.con{_, _, Cd.Code.con{_, _, Cd.Code.cut{_, Cd.Code.stuck{}}}}:
       13n
     case _:
@@ -273,6 +298,10 @@ def Tree.cost(t: Sl.Tree) -> Nat:
     case _:
       1000n
 
+def cost.named(j: List<&2, Word(8n)>) -> Nat:
+  Tree.cost(Sl.Tree.named(j))
+
+
 # Codes
 # -----
 
@@ -301,7 +330,7 @@ def Code.cost(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, Know>, +k: Nat, +late
     case Cd.Code.push{+f, as, d}:
       +xs = Atoms.know(as, env)
       +fe = Caps.know(xs, [Know.at{2n}])
-      Nat.add(Nat.add(27n, Nat.add(Nat.mul(4n, r), Nat.mul(2n, o))), Nat.add(k, Nat.add(Caps.cost(xs, r, o), Nat.add(Block.cost(f, fe, 2n, 6n, Code.cost(f, 1n, 2n, fe, 6n, False{}), Code.cost(f, 2n, 3n, fe, 6n, False{}), Code.cost(f, 5n, 5n, fe, 6n, False{})), Code.cost(d, r, o, env, 1n+r, True{})))))
+      Nat.add(Te.add.of2(r, o), Nat.add(k, Nat.add(Caps.cost(xs, r, o), Nat.add(Block.cost(f, fe, 2n, 6n, Code.cost(f, 1n, 2n, fe, 6n, False{}), Code.cost(f, 2n, 3n, fe, 6n, False{}), Code.cost(f, 5n, 5n, fe, 6n, False{})), Code.cost(d, r, o, env, 1n+r, True{})))))
     case Cd.Code.clo{+q, +f, as, d}:
       +xs = Atoms.know(as, env)
       +fe = Caps.know(xs, [Know.at{2n}])
@@ -313,11 +342,11 @@ def Code.cost(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, Know>, +k: Nat, +late
       +n = Caps.count(xs)
       Nat.add(Hold.cost(n, r, o, xs), Nat.add(Block.cost(f, fe, 2n, 2n, Code.cost(f, 1n, 2n, fe, 2n, False{}), Code.cost(f, 2n, 3n, fe, 2n, False{}), Code.cost(f, 5n, 5n, fe, 2n, False{})), Code.cost(d, r, o, Env.with(env, [Hold.know(n, r)]), k, Hold.late(n, late))))
     case Cd.Code.pap{_, _, a, d}:
-      Nat.add(Nat.add(27n, Nat.add(Nat.mul(4n, r), Nat.mul(2n, o))), Nat.add(Atom.price(a, env, r), Code.cost(d, r, o, Env.with(env, [Know.loc(r)]), k, True{})))
+      Nat.add(Te.add.of2(r, o), Nat.add(Atom.price(a, env, r), Code.cost(d, r, o, Env.with(env, [Know.loc(r)]), k, True{})))
     case Cd.Code.tup{_, a, b, d}:
       Nat.add(Nat.add(37n, Nat.add(Nat.mul(6n, r), Nat.mul(4n, o))), Nat.add(Atom.price(a, env, r), Nat.add(Atom.price(b, env, r), Code.cost(d, r, o, Env.with(env, [Know.loc(r)]), k, True{}))))
     case Cd.Code.con{+a, +b, d}:
-      Nat.add(Nat.add(6n, Nat.mul(2n, r)), Nat.add(Late(late, r, o), Nat.add(Atom.price(a, env, r), Nat.add(Atom.price(b, env, r), Code.cost(d, r, o, Env.with(env, [Know.list{Atom.know(a, env), Atom.know(b, env)}]), k, False{})))))
+      Nat.add(Nat.add(6n, Nat.mul(2n, r)), Nat.add(Late(late, r, o), Nat.add(Atom.price(a, env, r), Nat.add(Atom.price(b, env, r), Code.cost(d, r, o, Env.with(env, [list.know(a, env, b)]), k, False{})))))
     case Cd.Code.open{a, d}:
       Open.cost(Atom.know(a, env), r, o, late, x => y => l => Code.cost(d, r, o, Env.with(env, [x, y]), k, l))
     case Cd.Code.split{_, a, d}:
@@ -337,11 +366,27 @@ def Code.cost(c: Cd.Code, +r: Nat, +o: Nat, +env: List<&2, Know>, +k: Nat, +late
     case Cd.Code.cut{as, d}:
       Code.cost(d, r, o, Atoms.know(as, env), k, late)
 
+def cost.with(d: Cd.Code, +r: Nat, o: Nat, env: List<&2, Know>, +n: Nat, k: Nat, late: Bool) -> Nat:
+  Code.cost(d, r, o, Env.with(env, [Hold.know(n, r)]), k, Hold.late(n, late))
+
+
+def cost.of4(f: Cd.Code, kn2: List<&2, Know>) -> Nat:
+  Code.cost(f, 5n, 5n, kn2, 2n, False{})
+
+
+def cost.of3(f: Cd.Code, kn2: List<&2, Know>) -> Nat:
+  Code.cost(f, 2n, 3n, kn2, 2n, False{})
+
+
+def cost.of2(f: Cd.Code, kn2: List<&2, Know>) -> Nat:
+  Code.cost(f, 1n, 2n, kn2, 2n, False{})
+
+
 # the main block of a def with the code c, which has the environment list x: a function of nw
 # words
 def Main.cost(+c: Cd.Code, x: Know, nw: Nat) -> Nat:
   +env = {[x] : List<&2, Know>}
-  Block.cost(c, env, nw, 2n, Code.cost(c, 1n, 2n, env, 2n, False{}), Code.cost(c, 2n, 3n, env, 2n, False{}), Code.cost(c, 5n, 5n, env, 2n, False{}))
+  Block.cost(c, env, nw, 2n, cost.of2(c, env), cost.of3(c, env), cost.of4(c, env))
 
 # Slim codes
 # ----------
@@ -386,12 +431,10 @@ def Code.saves(c: Cd.Code) -> Nat:
     case _:
       1n
 
-def Ok(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # at most one captured value
 def One(as: List<&2, Cd.Atom>) -> Data:
-  Ok(Nat.is_lt(List.length(&2, Cd.Atom, as), 2n))
+  K.Yes(Nat.is_lt(List.length(&2, Cd.Atom, as), 2n))
 
 def Code.is_ret(c: Cd.Code) -> Bool:
   match c:
@@ -406,15 +449,15 @@ def Code.is_ret(c: Cd.Code) -> Bool:
 def Slim(c: Cd.Code) -> Data:
   match c:
     case Cd.Code.push{f, as, +d}:
-      K.P2(K.P2(One(as), Ok(Nat.is_lt(Code.saves(d), 4n))), K.P2(Slim(f), Slim(d)))
+      K.P2(K.P2(One(as), K.Yes(Nat.is_lt(Code.saves(d), 4n))), K.P2(Slim(f), Slim(d)))
     case Cd.Code.clo{_, f, as, d}:
-      K.P2(K.P2(One(as), Ok(Code.is_ret(d))), Slim(f))
+      K.P2(K.P2(One(as), K.Yes(Code.is_ret(d))), Slim(f))
     case Cd.Code.exp{f, as, d}:
-      K.P2(K.P2(One(as), Ok(Code.is_ret(d))), Slim(f))
+      K.P2(K.P2(One(as), K.Yes(Code.is_ret(d))), Slim(f))
     case Cd.Code.tup{_, _, _, d}:
-      Ok(Code.is_ret(d))
+      K.Yes(Code.is_ret(d))
     case Cd.Code.pap{_, _, _, d}:
-      Ok(Code.is_ret(d))
+      K.Yes(Code.is_ret(d))
     case Cd.Code.con{_, _, d}:
       Slim(d)
     case Cd.Code.open{_, d}:
@@ -434,6 +477,6 @@ def Slim(c: Cd.Code) -> Data:
     case Cd.Code.more{_, h, m}:
       K.P2(Slim(h), Slim(m))
     case Cd.Code.case{_, _, n, h, m}:
-      K.P2(Ok(Nat.is_lt(n, 16n)), K.P2(Slim(h), Slim(m)))
+      K.P2(K.Yes(Nat.is_lt(n, 16n)), K.P2(Slim(h), Slim(m)))
     case _:
-      Ok(True{})
+      K.Yes(True{})

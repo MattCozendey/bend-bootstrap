@@ -11,36 +11,25 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../../Face/impl.bend as Fc
 import ../../../Shared/proofs/split.bend as By
-
-def Ok(b: Bool) -> Data:
-  {b == True{} : Bool}
+import ../../Build/proofs/terms.bend as Te
 
 # a list of values that fit
 def Flats(vs: Fl.Val) -> Data:
   match vs:
     case Fl.Val.con{a, b}:
-      K.P2(Ok(Fl.Val.is_flat(a)), Flats(b))
+      K.P2(K.Yes(Fl.Val.is_flat(a)), Flats(b))
     case _:
-      Ok(True{})
+      K.Yes(True{})
 
 # what a constant gives fits. in: it is a list
 def Fit(m: Maybe<&2, Fl.Val>, in: Bool) -> Data:
   match m in:
     case None{} _:
-      Ok(True{})
+      K.Yes(True{})
     case Some{x} False{}:
-      Ok(Fl.Val.is_flat(x))
+      K.Yes(Fl.Val.is_flat(x))
     case Some{xs} True{}:
       Flats(xs)
-
-def nat.next(f: Bool, g: Bool, h: Ok(f), e: {Bool.and(f, Bool.not(g)) == False{} : Bool}) -> Ok(g):
-  match f g:
-    case True{} True{}:
-      {==}
-    case True{} False{}:
-      K.ft(Ok(g), e)
-    case False{} _:
-      K.ff(Ok(g), h)
 
 def ctor.fit(-k: List<&2, Word(8n)>, vs: Fl.Val) -> Fit(Fc.Val.flat(Fl.Val.ctor{k, vs}), False{}):
   match vs:
@@ -171,7 +160,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, h: Flats(vs)) ->
     case Nt.Special.zero{} Fl.Val.con{_, _}:
       {==}
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{+n}, Fl.Val.nil{}}:
-      By.bool(Nt.Nat.is_top(n), top => @h2: (@+e: {top == False{} : Bool} -> Ok(Nt.Nat.fits(1n+n))) -> Fit(Fc.Val.flat(Fl.Pack.nat(top, n, k, vs)), False{}), h2 => ctor.fit(k, vs), h2 => h2({==}))(e => nat.next(Nt.Nat.fits(n), Nt.Nat.fits(1n+n), K.p2.fst(Ok(Nt.Nat.fits(n)), Ok(True{}), h), e))
+      By.bool(Nt.Nat.is_top(n), top => @h2: (@+e: K.No(top) -> K.Yes(Nt.Nat.fits(1n+n))) -> Fit(Fc.Val.flat(Fl.Pack.nat(top, n, k, vs)), False{}), h2 => ctor.fit(k, vs), h2 => h2({==}))(e => K.nat.next(Nt.Nat.fits(n), Nt.Nat.fits(1n+n), K.p2.fst(K.Yes(Nt.Nat.fits(n)), K.Yes(True{}), h), e))
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.lab{_}}:
       {==}
     case Nt.Special.succ{} Fl.Val.con{Fl.Val.nat{_}, Fl.Val.rfl{}}:
@@ -271,7 +260,7 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, h: Flats(vs)) ->
     case Nt.Special.wnil{} Fl.Val.con{_, _}:
       {==}
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{+j, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{+n, +w}, Fl.Val.nil{}}}:
-      By.bool(Nat.is_lt(n, 32n), small => @g: (@+e: Ok(small) -> Ok(Nat.is_le(1n+n, 32n))) -> Fit(Fc.Val.flat(Fl.Pack.con(small, j, n, w, k, vs)), False{}), g => By.maybe(Bool, Pg.Program.unbit(j), b => Fit(Fc.Val.flat(Fl.Pack.con.if(b, n, w, k, vs)), False{}), ctor.fit(k, vs), _ => g({==})), g => ctor.fit(k, vs))(e => K.lt.le(n, 32n, e))
+      By.bool(Nat.is_lt(n, 32n), small => @g: (@+e: K.Yes(small) -> K.Yes(Nat.is_le(1n+n, 32n))) -> Fit(Fc.Val.flat(Fl.Pack.con(small, j, n, w, k, vs)), False{}), g => By.maybe(Bool, Pg.Program.unbit(j), b => Fit(Fc.Val.flat(Fl.Pack.con.if(b, n, w, k, vs)), False{}), ctor.fit(k, vs), _ => g({==})), g => ctor.fit(k, vs))(e => K.lt.le(n, 32n, e))
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.lab{_}}}:
       {==}
     case Nt.Special.wcon{} Fl.Val.con{Fl.Val.ctor{_, Fl.Val.nil{}}, Fl.Val.con{Fl.Val.word{_, _}, Fl.Val.rfl{}}}:
@@ -496,13 +485,13 @@ def pack.of(s: Nt.Special, +k: List<&2, Word(8n)>, +vs: Fl.Val, h: Flats(vs)) ->
 def lit.const(v: Cd.Val, in: Bool) -> Fit(Fc.Lit.const(v, in), in):
   match v in:
     case Cd.Val.lab{+k} True{}:
-      By.bool(Sd.Name.is_eq(k, Pg.Program.name.unit()), ok => Fit(Fc.Fields.end(ok), True{}), {==}, {==})
+      By.bool(Te.is_eq.unit(k), ok => Fit(Fc.Fields.end(ok), True{}), {==}, {==})
     case Cd.Val.lab{_} False{}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, +a, +b} True{}:
       {\{None: _ => x2 => y2 => {==}; \{Some: _ => \{None: x2 => y2 => {==}; \{Some: _ => x2 => y2 => (x2, y2); \{}}}; \{}}} : @a2: Maybe<&2, Fl.Val> -> @b2: Maybe<&2, Fl.Val> -> @x2: Fit(a2, False{}) -> @y2: Fit(b2, True{}) -> Fit(Fc.Fields.con(a2, b2), True{})}(Fc.Lit.const(a, False{}), Fc.Lit.const(b, in), lit.const(a, False{}), lit.const(b, in))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.lab{+k}, +b} False{}:
-      By.maybe(Fl.Val, Fc.Lit.const(b, True{}), m => @h: Fit(m, True{}) -> Fit(Maybe.bind(&2, Fl.Val, Fl.Val, m, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), False{}), h => {==}, +vs => h => pack.of(Nt.Special.of(k), k, vs, h))(lit.const(b, True{}))
+      By.maybe(Fl.Val, Fc.Lit.const(b, True{}), m => @h: Fit(m, True{}) -> Fit(Maybe.bind(&2, Fl.Val, Fl.Val, m, vs => Fc.Val.flat(Fl.Val.pack(k, vs))), False{}), h => {==}, vs => h => pack.of(Nt.Special.of(k), k, vs, h))(lit.const(b, True{}))
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.rfl{}, _} False{}:
       {==}
     case Cd.Val.tup{Bk.Quan.Q1{}, Cd.Val.opq{}, _} False{}:

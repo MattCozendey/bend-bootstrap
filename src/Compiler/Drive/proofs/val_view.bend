@@ -15,6 +15,7 @@ import ./val_kit.bend as K
 import ./val_num.bend as N
 import ./val_fields.bend as F
 import ./val_den.bend as V
+import ../../../Shared/proofs/kit.bend as K1
 
 # Constructors
 # ------------
@@ -27,15 +28,15 @@ def S.val.view(E, v, x, h):
       K.is.use(D.K.nat(0n), z => S.View.is(Fl.Val.view(v), E, z), x, h, (Cd.Val.nil{}, {==}, {==}, {==}))
     case Fl.Val.nat{1n+(+n)}:
       K.is.use(D.K.nat(1n+n), z => S.View.is(Fl.Val.view(Fl.Val.nat{1n+n}), E, z), x, h,
-        (D.K.one(D.K.nat(n)), {==}, K.and.i(Ks.Val.is_term(D.K.nat(n)), True{}, V.nat.term(n), {==}), {==}))
+        (D.K.one(D.K.nat(n)), {==}, K1.and.i(Ks.Val.is_term(D.K.nat(n)), True{}, V.nat.term(n), {==}), {==}))
     case Fl.Val.u32{U32{+w}}:
       K.is.use(D.K.u32(U32{w}), z => S.View.is(Fl.Val.view(v), E, z), x, h,
-        (D.K.one(D.K.word(32n, w)), {==}, K.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, V.word.term(32n, w), {==}), {==}))
+        (D.K.one(D.K.word(32n, w)), {==}, K1.and.i(Ks.Val.is_term(D.K.word(32n, w)), True{}, V.word.term(32n, w), {==}), {==}))
     case Fl.Val.word{0n, WNil{}}:
       K.is.use(D.K.word(0n, WNil{}), z => S.View.is(Fl.Val.view(v), E, z), x, h, (Cd.Val.nil{}, {==}, {==}, {==}))
     case Fl.Val.word{1n+(+n), WCon{+b, +w}}:
       K.is.use(D.K.word(1n+n, WCon{b, w}), z => S.View.is(Fl.Val.view(Fl.Val.word{1n+n, WCon{b, w}}), E, z), x, h,
-        (Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w))}, {==}, K.and.i(Ks.Val.is_term(D.K.word(n, w)), True{}, V.word.term(n, w), {==}), {==}))
+        (Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w))}, {==}, K1.and.i(Ks.Val.is_term(D.K.word(n, w)), True{}, V.word.term(n, w), {==}), {==}))
     case Fl.Val.lab{_}:
       Unit{}
     case Fl.Val.rfl{}:
@@ -59,13 +60,13 @@ def S.val.view(E, v, x, h):
 def Back(w: Maybe<&2, Fl.View>, -E: D.Env, -v: Fl.Val) -> Type:
   match w:
     case Some{Fl.View{k, vs}}:
-      @+xs: Cd.Val -> @+g: S.Is(E, vs, xs) -> @+t: R.True(Ks.Val.are_terms(xs)) -> S.Is(E, v, D.K.ctor(k, xs))
+      @+xs: Cd.Val -> @+g: S.Is(E, vs, xs) -> @+t: K1.Yes(Ks.Val.are_terms(xs)) -> S.Is(E, v, D.K.ctor(k, xs))
     case None{}:
       Unit
 
 def back.move(+E: D.Env, +v: Fl.Val, -w: Maybe<&2, Fl.View>, h: {Fl.Val.view(v) == w : Maybe<&2, Fl.View>}) -> Back(w, E, v):
   %h : Back(_, E, v)
-  {\{Fl.Val.ctor: +k => +vs => (xs => g => t => K.ctor.mk(k, D.Val.den(E, vs), xs, g, t)); \{Fl.Val.nat: \{Zero: xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.nat{0n}, D.K.ctor(Nt.Name.zero(), z)), xs, g, {==}); \{Succ: +n => (xs => g => t => K.is.use(D.K.one(D.K.nat(n)), z => S.Is(E, Fl.Val.nat{1n+n}, D.K.ctor(Nt.Name.succ(), z)), xs, g, {==})); \{}}}; \{Fl.Val.u32: \{U32: +w2 => (xs => g => t => K.is.use(D.K.one(D.K.word(32n, w2)), z => S.Is(E, Fl.Val.u32{U32{w2}}, D.K.ctor(Nt.Name.u32(), z)), xs, g, {==})); \{}}; \{Fl.Val.word: \{Zero: \{WNil: xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.word{0n, WNil{}}, D.K.ctor(Pg.Program.name.wnil(), z)), xs, g, {==}); \{}}; \{Succ: +n => \{WCon: +b => +w2 => (xs => g => t => K.is.use(Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w2))}, z => S.Is(E, Fl.Val.word{1n+n, WCon{b, w2}}, D.K.ctor(Pg.Program.name.wcon(), z)), xs, g, {==})); \{}}; \{}}}; \{Fl.Val.lab: _ => Unit{}; \{Fl.Val.rfl: Unit{}; \{Fl.Val.opq: Unit{}; \{Fl.Val.tup: _ => _ => _ => Unit{}; \{Fl.Val.odd: _ => Unit{}; \{Fl.Val.fun: _ => _ => Unit{}; \{Fl.Val.exp: _ => _ => Unit{}; \{Fl.Val.nil: Unit{}; \{Fl.Val.con: _ => _ => Unit{}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> Back(Fl.Val.view(v2), E, v2)}(v)
+  {\{Fl.Val.ctor: k => vs => (xs => g => t => K.ctor.mk(k, D.Val.den(E, vs), xs, g, t)); \{Fl.Val.nat: \{Zero: xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.nat{0n}, D.K.ctor(Nt.Name.zero(), z)), xs, g, {==}); \{Succ: +n => (xs => g => t => K.is.use(D.K.one(D.K.nat(n)), z => S.Is(E, Fl.Val.nat{1n+n}, D.K.ctor(Nt.Name.succ(), z)), xs, g, {==})); \{}}}; \{Fl.Val.u32: \{U32: +w2 => (xs => g => t => K.is.use(D.K.one(D.K.word(32n, w2)), z => S.Is(E, Fl.Val.u32{U32{w2}}, D.K.ctor(Nt.Name.u32(), z)), xs, g, {==})); \{}}; \{Fl.Val.word: \{Zero: \{WNil: xs => g => t => K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.word{0n, WNil{}}, D.K.ctor(Pg.Program.name.wnil(), z)), xs, g, {==}); \{}}; \{Succ: +n => \{WCon: +b => +w2 => (xs => g => t => K.is.use(Cd.Val.con{D.K.bool(b), D.K.one(D.K.word(n, w2))}, z => S.Is(E, Fl.Val.word{1n+n, WCon{b, w2}}, D.K.ctor(Pg.Program.name.wcon(), z)), xs, g, {==})); \{}}; \{}}}; \{Fl.Val.lab: _ => Unit{}; \{Fl.Val.rfl: Unit{}; \{Fl.Val.opq: Unit{}; \{Fl.Val.tup: _ => _ => _ => Unit{}; \{Fl.Val.odd: _ => Unit{}; \{Fl.Val.fun: _ => _ => Unit{}; \{Fl.Val.exp: _ => _ => Unit{}; \{Fl.Val.nil: Unit{}; \{Fl.Val.con: _ => _ => Unit{}; \{}}}}}}}}}}}}}} : @v2: Fl.Val -> Back(Fl.Val.view(v2), E, v2)}(v)
 
 def S.view.val(E, v, k, vs, xs, h, g, t):
   back.move(E, v, Some{Fl.View{k, vs}}, h)(xs, g, t)
@@ -74,12 +75,12 @@ def S.view.val(E, v, k, vs, xs, h, g, t):
 # -----
 
 # the pairs of the fields vs
-def chain.den(+vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +h: S.Is(E, vs, ys), +t: R.True(Ks.Val.are_terms(ys))) -> S.Is(E, Fl.Val.chain(vs), D.K.row(ys)):
+def chain.den(+vs: Fl.Val, +E: D.Env, +ys: Cd.Val, +h: S.Is(E, vs, ys), +t: K1.Yes(Ks.Val.are_terms(ys))) -> S.Is(E, Fl.Val.chain(vs), D.K.row(ys)):
   match vs:
     case Fl.Val.con{+a, +b}:
-      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => @+t: R.True(Ks.Val.are_terms(z)) -> S.Is(E, Fl.Val.tup{Bk.Quan.Q1{}, a, Fl.Val.chain(b)}, D.K.row(z)), ys, h, +y => +z => i => j => +t2 =>
-        K.pair.mk(Bk.Quan.Q1{}, D.Val.den(E, a), D.Val.den(E, Fl.Val.chain(b)), y, D.K.row(z), i, chain.den(b, E, z, j, K.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2)),
-          K.and.i(Ks.Val.is_term(y), Ks.Val.is_term(D.K.row(z)), K.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2), K.row.term(z))))(t)
+      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => @+t: K1.Yes(Ks.Val.are_terms(z)) -> S.Is(E, Fl.Val.tup{Bk.Quan.Q1{}, a, Fl.Val.chain(b)}, D.K.row(z)), ys, h, +y => +z => i => j => +t2 =>
+        K.pair.mk(Bk.Quan.Q1{}, D.Val.den(E, a), D.Val.den(E, Fl.Val.chain(b)), y, D.K.row(z), i, chain.den(b, E, z, j, K1.and.r(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2)),
+          K1.and.i(Ks.Val.is_term(y), Ks.Val.is_term(D.K.row(z)), K1.and.l(Ks.Val.is_term(y), Ks.Val.are_terms(z), t2), K.row.term(z))))(t)
     case Fl.Val.nil{}:
       K.is.use(Cd.Val.nil{}, z => S.Is(E, Fl.Val.chain(vs), D.K.row(z)), ys, h, {==})
     case Fl.Val.odd{_}:
@@ -111,7 +112,7 @@ def Single(w: Maybe<&2, Fl.View>, -x: Cd.Val) -> Data:
     case Some{_}:
       Unit
     case None{}:
-      {R.K.is_pair(x) == False{} : Bool}
+      K1.No(R.K.is_pair(x))
 
 def two.of(w: Maybe<&2, Fl.View>, +E: D.Env, -x: Cd.Val, h: S.View.is(w, E, x), g: Single(w, x)) -> S.Two.is(Fl.View.two(w), E, x):
   match w:
@@ -129,16 +130,16 @@ def is_tup(v: Fl.Val) -> Bool:
     case _:
       False{}
 
-def single.of(v: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, v, x), n: {is_tup(v) == False{} : Bool}) -> Single(Fl.Val.view(v), x):
+def single.of(v: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, v, x), n: K1.No(is_tup(v))) -> Single(Fl.Val.view(v), x):
   match v:
     case Fl.Val.lab{+k}:
-      K.is.use(Cd.Val.lab{k}, z => {R.K.is_pair(z) == False{} : Bool}, x, h, {==})
+      K.is.use(Cd.Val.lab{k}, z => K1.No(R.K.is_pair(z)), x, h, {==})
     case Fl.Val.rfl{}:
-      K.is.use(Cd.Val.rfl{}, z => {R.K.is_pair(z) == False{} : Bool}, x, h, {==})
+      K.is.use(Cd.Val.rfl{}, z => K1.No(R.K.is_pair(z)), x, h, {==})
     case Fl.Val.opq{}:
-      K.is.use(Cd.Val.opq{}, z => {R.K.is_pair(z) == False{} : Bool}, x, h, {==})
+      K.is.use(Cd.Val.opq{}, z => K1.No(R.K.is_pair(z)), x, h, {==})
     case Fl.Val.tup{+q, +a, +b}:
-      K.ft(Single(Fl.Val.view(Fl.Val.tup{q, a, b}), x), n)
+      K1.ft(Single(Fl.Val.view(Fl.Val.tup{q, a, b}), x), n)
     case Fl.Val.ctor{_, _}:
       Unit{}
     case Fl.Val.nat{0n}:
@@ -152,15 +153,15 @@ def single.of(v: Fl.Val, +E: D.Env, -x: Cd.Val, h: S.Is(E, v, x), n: {is_tup(v) 
     case Fl.Val.word{1n+_, WCon{_, _}}:
       Unit{}
     case Fl.Val.odd{_}:
-      K.no.use({R.K.is_pair(x) == False{} : Bool}, x, h)
+      K.no.use(K1.No(R.K.is_pair(x)), x, h)
     case Fl.Val.fun{+f, +vs}:
-      V.fun.parts(E, f, vs, z => {R.K.is_pair(z) == False{} : Bool}, x, h, ys => a => d => c => xs => z => {==}, ys => a => k => e => xs => z => {==})
+      V.fun.parts(E, f, vs, z => K1.No(R.K.is_pair(z)), x, h, ys => a => d => c => xs => z => {==}, ys => a => k => e => xs => z => {==})
     case Fl.Val.exp{+f, +vs}:
-      V.exp.parts(E, f, vs, z => {R.K.is_pair(z) == False{} : Bool}, x, h, ys => a => c => xs => z => {==})
+      V.exp.parts(E, f, vs, z => K1.No(R.K.is_pair(z)), x, h, ys => a => c => xs => z => {==})
     case Fl.Val.nil{}:
-      K.is.use(Cd.Val.nil{}, z => {R.K.is_pair(z) == False{} : Bool}, x, h, {==})
+      K.is.use(Cd.Val.nil{}, z => K1.No(R.K.is_pair(z)), x, h, {==})
     case Fl.Val.con{+a, +b}:
-      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => {R.K.is_pair(z) == False{} : Bool}, x, h, y => z => i => j => {==})
+      K.con.use(D.Val.den(E, a), D.Val.den(E, b), z => K1.No(R.K.is_pair(z)), x, h, y => z => i => j => {==})
 
 def two.all(+v: Fl.Val, +E: D.Env, +x: Cd.Val, +h: S.Is(E, v, x)) -> S.Two.is(Fl.Val.two(v), E, x):
   match v:

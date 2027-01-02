@@ -23,8 +23,28 @@ def wrong.run(+j: Nat, +bs: List<&2, Fl.Block>, +t: Fl.Step, +u: Fl.Step, e: {Fl
 def E1(+a: Fl.Val, rest: Fl.Val) -> Fl.Val:
   Fl.Val.con{a, rest}
 
+def Wrong.get(bs: List<&2, Fl.Block>, h: Nt.Fn, l: Nt.Fn, r: Nt.Fn, ty: Fl.Val, a: Fl.Val, n: Fl.Val, i: Fl.Val, z: Fl.Val, fs: List<&2, Fl.Frame>) -> Data:
+  Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}})
+
+
+def Wrong.State(bs: List<&2, Fl.Block>, h: Nt.Fn, l: Nt.Fn, ty: Fl.Val, a: Fl.Val, fs: List<&2, Fl.Frame>) -> Data:
+  Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}})
+
+
+def Wrong.next(bs: List<&2, Fl.Block>, h: Nt.Fn, l: Nt.Fn, r: Nt.Fn, ty: Fl.Val, a: Fl.Val, n: Fl.Val, i: Fl.Val, v: Fl.Val, z: Fl.Val, fs: List<&2, Fl.Frame>) -> Data:
+  Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}})
+
+
+def ft.next(-bs: List<&2, Fl.Block>, -h: Nt.Fn, -l: Nt.Fn, -ty: Fl.Val, -p: Nat, -v: Fl.Val, -fs: List<&2, Fl.Frame>, h1: {True{} == False{} : Bool}) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}):
+  K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+
+
+def ft.Wrong(-bs: List<&2, Fl.Block>, -h: Nt.Fn, -l: Nt.Fn, -ty: Fl.Val, -v: Fl.Val, -fs: List<&2, Fl.Frame>, h1: {True{} == False{} : Bool}) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}):
+  K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+
+
 def No(+v: Fl.Val) -> Data:
-  {Fl.Val.is_term(v) == False{} : Bool}
+  K.No(Fl.Val.is_term(v))
 
 def None.num(+v: Fl.Val) -> Data:
   {Fl.Val.number(v) == None{} : Maybe<&2, Nt.Number>}
@@ -32,88 +52,88 @@ def None.num(+v: Fl.Val) -> Data:
 # Each value
 # ----------
 
-def get.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +n: Fl.Val, +i: Fl.Val, +z: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(a)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}):
+def get.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +n: Fl.Val, +i: Fl.Val, +z: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(a)) -> Wrong.get(bs, h, l, r, ty, a, n, i, z, fs):
   match a:
     case Fl.Val.lab{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.rfl{}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.opq{}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.tup{_, _, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.ctor{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.nat{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.word{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.u32{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.odd{_}:
       (1n, {==})
     case Fl.Val.fun{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.exp{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.get(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(z, Fl.Val.nil{}))))), fs}}), h1)
+      K.ft(Wrong.get(bs, h, l, r, ty, a, n, i, z, fs), h1)
     case Fl.Val.nil{}:
       (1n, {==})
     case Fl.Val.con{_, _}:
       (1n, {==})
 
-def set.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +n: Fl.Val, +i: Fl.Val, +v: Fl.Val, +z: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(a)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}):
+def set.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +n: Fl.Val, +i: Fl.Val, +v: Fl.Val, +z: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(a)) -> Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs):
   match a:
     case Fl.Val.lab{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.rfl{}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.opq{}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.tup{_, _, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.ctor{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.nat{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.word{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.u32{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.odd{_}:
       (1n, {==})
     case Fl.Val.fun{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.exp{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.set(h, l, r), E1(ty, E1(a, E1(n, E1(i, E1(v, E1(z, Fl.Val.nil{})))))), fs}}), h1)
+      K.ft(Wrong.next(bs, h, l, r, ty, a, n, i, v, z, fs), h1)
     case Fl.Val.nil{}:
       (1n, {==})
     case Fl.Val.con{_, _}:
       (1n, {==})
 
-def size.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(a)) -> Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}):
+def size.array(a: Fl.Val, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn, +ty: Fl.Val, +fs: List<&2, Fl.Frame>, h1: No(a)) -> Wrong.State(bs, h, l, ty, a, fs):
   match a:
     case Fl.Val.lab{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.rfl{}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.opq{}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.tup{_, _, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.ctor{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.nat{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.word{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.u32{_}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.odd{_}:
       (1n, {==})
     case Fl.Val.fun{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.exp{_, _}:
-      K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.size(h, l), E1(ty, E1(a, Fl.Val.nil{})), fs}}), h1)
+      K.ft(Wrong.State(bs, h, l, ty, a, fs), h1)
     case Fl.Val.nil{}:
       (1n, {==})
     case Fl.Val.con{_, _}:
@@ -153,27 +173,27 @@ def new.value(+n: Nat, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn,
     case 0n:
       match v:
         case Fl.Val.lab{_}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.rfl{}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.opq{}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.tup{_, _, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.ctor{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.nat{_}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.word{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.u32{_}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.odd{_}:
           (2n, {==})
         case Fl.Val.fun{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.exp{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{0n}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.Wrong(bs, h, l, ty, v, fs, h1)
         case Fl.Val.nil{}:
           (2n, {==})
         case Fl.Val.con{_, _}:
@@ -181,27 +201,27 @@ def new.value(+n: Nat, +bs: List<&2, Fl.Block>, +h: Nt.Fn, +l: Nt.Fn, +r: Nt.Fn,
     case 1n+(+p):
       match v:
         case Fl.Val.lab{_}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.rfl{}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.opq{}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.tup{_, _, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.ctor{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.nat{_}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.word{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.u32{_}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.odd{_}:
           (2n, {==})
         case Fl.Val.fun{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.exp{_, _}:
-          K.ft(Wrong(bs, Fl.Step.next{Fl.State{Sl.Code.new(h, l), E1(ty, E1(Fl.Val.nat{1n+p}, E1(v, Fl.Val.nil{}))), fs}}), h1)
+          ft.next(bs, h, l, ty, p, v, fs, h1)
         case Fl.Val.nil{}:
           (2n, {==})
         case Fl.Val.con{_, _}:

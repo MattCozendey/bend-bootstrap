@@ -35,10 +35,14 @@ def fair(+s: Lo.Src, +ds: List<&2, Bk.Def>, +f: Lo.Fits(s, ds), +ss: List<&2, Nt
 # FACT: it is the program of the book ds
 def program(+s: Lo.Src, +ds: List<&2, Bk.Def>, +f: Lo.Fits(s, ds), +ss: List<&2, Nt.Home>, +u: Nat, +e: {Op.Seed.fuel(Lo.Src.seed(s)) == u : Nat}) ->
   La.Program(G.Reg.edits(La.Walk.edits(Bd.Book, Lo.Src.walk(s, ss)), Nil{}), La.Walk.table(Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds):
-  %Lo.edits.same(s, ds, f, ss) : La.Program(G.Reg.edits(_, Nil{}), La.Walk.table(Bd.Book, Lo.Src.walk(s, ss)), ss, u, ds)
-  %Lo.table.same(s, ds, f, ss) : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), _, ss, u, ds)
-  %e : La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), La.Walk.table(En.Engine, Lo.Src.engine(s, ss)), ss, _, ds)
-  {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: r => _ => r; \{}}; \{}}; \{}}; \{}} : @q2: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(Lo.Src.engine(s, ss), as, Lo.Src.seed(s), Lo.Src.ops(s), ds, ss)> -> La.Program(G.Reg.edits(La.Walk.edits(En.Engine, Lo.Src.engine(s, ss)), Nil{}), La.Walk.table(En.Engine, Lo.Src.engine(s, ss)), ss, Op.Seed.fuel(Lo.Src.seed(s)), ds)}(walked(s, ds, f, ss))
+  -t2 = La.Walk.table(Bd.Book, Lo.Src.walk(s, ss))
+  -t1 = Lo.Src.engine(s, ss)
+  -t4 = La.Walk.table(En.Engine, t1)
+  -t3 = G.Reg.edits(La.Walk.edits(En.Engine, t1), Nil{})
+  %Lo.edits.same(s, ds, f, ss) : La.Program(G.Reg.edits(_, Nil{}), t2, ss, u, ds)
+  %{{\{Tuple: +ns => \{Tuple: +hs => \{Tuple: +k => \{Tuple: +ts => \{Tuple: +as => \{Tuple: e1 => e2 => (%Equal.sym(Bui.Walk<En.Engine>, t1, Bui.Walk{ns, hs, k, ts, Lo.Src.run(s, as)}, e1) : {La.Walk.table(En.Engine, _) == t2 : Lk.Homes<Bui.Seen>}; %Equal.sym(Bui.Walk<Bd.Book>, Lo.Src.walk(s, ss), Bui.Walk{ns, hs, k, ts, Lo.Src.book(s)}, e2) : {La.Walk.table(En.Engine, Bui.Walk{ns, hs, k, ts, Lo.Src.run(s, as)}) == La.Walk.table(Bd.Book, _) : Lk.Homes<Bui.Seen>}; {==}); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @q2: Lo.Both(t1, Lo.Src.walk(s, ss), s) -> {t4 == t2 : Lk.Homes<Bui.Seen>}}(Lo.walk(s, ds, f, ss)) : {t4 == t2 : Lk.Homes<Bui.Seen>}} : La.Program(t3, _, ss, u, ds)
+  %e : La.Program(t3, t4, ss, _, ds)
+  {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => \{Tuple: r => _ => r; \{}}; \{}}; \{}}; \{}} : @q2: Sigma<&2, &2, List<&2, Nt.Home>, as => La.Walked(t1, as, Lo.Src.seed(s), Lo.Src.ops(s), ds, ss)> -> La.Program(t3, t4, ss, Op.Seed.fuel(Lo.Src.seed(s)), ds)}(walked(s, ds, f, ss))
 
 # A fresh compile
 # ---------------
@@ -107,13 +111,18 @@ def start.is(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +e: Op.Same(ds, h
 
 def plain.step(+n: Op.Seed, +h: Op.Ops(), +q: Ob.Obj, +e: {Rt(En.Engine.runtime(Op.run(h, n)), Bd.Known.plain(En.Engine.known(Op.run(h, n)))) == q : Ob.Obj}) ->
   {Bui.Book.step(En.Engine.runtime(Op.run(h, n)), En.Engine.defs(Op.run(h, n)), Bd.Known.plain(En.Engine.known(Op.run(h, n)))) == Lk.Linked.step(Lk.Linked.empty(), q, La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.bare{n, h}, Ob.Obj.homes(q, Nil{})))) : Lk.Step}:
+  +t4 = Bd.Known.plain(En.Engine.known(Op.run(h, n)))
+  +t2 = En.Engine.defs(Op.run(h, n))
   +rt = En.Engine.runtime(Op.run(h, n))
-  +dt = En.Engine.defs(Op.run(h, n))
-  +kn = Bd.Known.plain(En.Engine.known(Op.run(h, n)))
-  +w = Bui.Program.walk(~Bd.Book, ~Bui.Book.get, dt, Ob.Obj.homes(Rt(rt, kn), Nil{}), Bd.Book{dt, kn})
-  %e : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), _, La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.bare{n, h}, Ob.Obj.homes(_, Nil{})))) : Lk.Step}
-  %{{==} : {Bui.Program.walk(~Bd.Book, ~Bui.Book.get, En.Engine.defs(Op.run(h, n)), Ob.Obj.homes(Rt(rt, kn), Nil{}), Bd.Book{En.Engine.defs(Op.run(h, n)), Bd.Known.plain(En.Engine.known(Op.run(h, n)))}) == Lo.Src.walk(Lo.Src.bare{n, h}, Ob.Obj.homes(Rt(rt, kn), Nil{})) : Bui.Walk<Bd.Book>}} : {Bui.Book.step(rt, dt, kn) == Lk.Linked.step(Lk.Linked.empty(), Rt(rt, kn), La.Walk.edits(Bd.Book, _)) : Lk.Step}
-  Equal.trans(Lk.Step, Bui.Book.step(rt, dt, kn), Bui.Walk.step(w, Rt(rt, kn)), Lk.Linked.step(Lk.Linked.empty(), Rt(rt, kn), La.Walk.edits(Bd.Book, w)), {==}, step.of(w, Rt(rt, kn)))
+  +dt = t2
+  +kn = t4
+  -t3 = Bui.Book.step(rt, dt, kn)
+  +t1 = Ob.Obj.homes(Rt(rt, kn), Nil{})
+  +w = Bui.Program.walk(~Bd.Book, ~Bui.Book.get, dt, t1, Bd.Book{dt, kn})
+  %e : {t3 == Lk.Linked.step(Lk.Linked.empty(), _, La.Walk.edits(Bd.Book, Lo.Src.walk(Lo.Src.bare{n, h}, Ob.Obj.homes(_, Nil{})))) : Lk.Step}
+  %{{==} : {Bui.Program.walk(~Bd.Book, ~Bui.Book.get, t2, t1, Bd.Book{t2, t4}) == Lo.Src.walk(Lo.Src.bare{n, h}, t1) : Bui.Walk<Bd.Book>}} : {t3 == Lk.Linked.step(Lk.Linked.empty(), Rt(rt, kn), La.Walk.edits(Bd.Book, _)) : Lk.Step}
+  %step.of(w, Rt(rt, kn)) : {t3 == _ : Lk.Step}
+  {==}
 
 def La.the_plain_program(n, h, ds, same):
   +e = {same : Op.Same(ds, h)}

@@ -6,7 +6,6 @@ import ../../../Shared/proofs/numop.bend as NO
 import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
 import ../eval.bend as E
@@ -15,7 +14,6 @@ import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
 import ./check_cod.bend as Cd
 import ./check_types.bend as T
@@ -25,10 +23,13 @@ import ./check_cx.bend as X
 import ./check_step.bend as P
 import ./check_want.bend as Wt
 import ./check_quan.bend as Qn
-import ./check_bind.bend as Bi
 import ./check_lam.bend as Lm
 import ./check_value.bend as V
 import ../../../Shared/proofs/split.bend as By
+import ../../../Theory/proofs/act.bend as Ac
+import ./eval_tree.bend as Eva
+import ./subst_join.bend as Ssubst_
+import ../../../Theory/proofs/typed_data.bend as Typ
 
 # Σ against its kind
 # ==================
@@ -45,10 +46,10 @@ def typ_row(-c: St.Ctx, -w: Mg.Rows, -m: St.M, -t: U32, -T0: Bk.Term, +es: List<
     case T.Row1{_, _, _, _, +V, _, _, eq}:
       IsTyp{J.At(V, es), (%eq : {R0 == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}
 
-def typ_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -e: List<&2, U32>, -R0: Bk.Term, h: {S.Ref.is(t, 19) == True{} : Bool}, p: B.Valued<c, w, t, e, R0>) -> IsTyp<R0>:
+def typ_of(-c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +t: U32, -e: List<&2, U32>, -R0: Bk.Term, h: K.Yes(S.Ref.is(t, 19)), p: B.Valued<c, w, t, e, R0>) -> IsTyp<R0>:
   match p:
     case B.Valued{+T0, +es, +pt, _, _, eT}:
-      typ_row(c, w, m, t, T0, es, R0, eT, T.row1(c, w, m, ok, t, T0, pt, 19n, T.kind_is(t, 19, h), {==}))
+      typ_row(c, w, m, t, T0, es, R0, eT, T.row1(c, w, m, ok, t, T0, pt, 19n, Eva.kind_of(t, 19, h), {==}))
 
 def low_kind(+c: St.Ctx, +so: Fr.Solid(St.Ctx.ds(c)), +l: Nat, +Y: Bk.Term, +G: Bk.Term, k: Kinds<c, Y, G>, h: FT.Below(l, Y)) -> FT.Below(l, G):
   match k:
@@ -62,21 +63,31 @@ def sig_go(
 ) -> J.Stepped<c, w, m, Ch.Job.both{St.st(m), cx, a, Ch.Ex.of(Ch.Kind.of(q, g)), Ch.Cx.bind(cx, a, Ch.Cx.e(cx)), b, Ch.Ex.of(g)}, Q>:
   match u:
     case P.ToCheck{+px, +cv, _, +so, back}:
+      +t10 = FT.free.len(cs)
+      +t8 = Th.Term.kindof(Mg.Quan.of(q), G)
+      +t6 = FT.Bd(FT.Cells.len(cs), J.At(A, xs), 0n)
+      +t5 = Mg.Term.below(J.At(A, xs), FT.Cells.len(cs))
+      -t4 = J.At(D, Con{t10, xs})
+      +t3 = Ev.Term.subst(D, xs, 1n)
+      -t7 = Mg.Term.below(t3, FT.Cells.len(cs))
+      +t2: FT.Cell = FT.Cell{t10, J.At(A, xs)}
+      -t1 = J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs)
+      -t11 = J.Holds(c, cs, t1, Y)
       J.step(c, w, m, ok, Ch.Job.both{St.st(m), cx, a, Ch.Ex.of(Ch.Kind.of(q, g)), Ch.Cx.bind(cx, a, Ch.Cx.e(cx)), b, Ch.Ex.of(g)}, Q,
-        J.JobIs.both{cx, a, Ch.Ex.of(Ch.Kind.of(q, g)), cs, xs, A, Th.Term.kindof(Mg.Quan.of(q), G),
-          Ch.Cx.bind(cx, a, Ch.Cx.e(cx)), b, Ch.Ex.of(g), Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, Con{Fr.Term.free(FT.Cells.len(cs)), xs}, D, G, {==},
+        J.JobIs.both{cx, a, Ch.Ex.of(Ch.Kind.of(q, g)), cs, xs, A, t8,
+          Ch.Cx.bind(cx, a, Ch.Cx.e(cx)), b, Ch.Ex.of(g), Con{t2, cs}, Con{t10, xs}, D, G, {==},
           J.Asks{px, pa, T.bind_a(A, D, P.len(xs), cv), P.kind_ty(q, hq, c, w, g, G, T.valued_tight(c, w, g, G, pg, tg), P.ty_t1(c, w, m, ok, ba), P.ty_t2(c, w, m, ok, ba)),
-            B.may_two(m, J.Soft<c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y>, Kinds<c, Y, G>, J.Soft<c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), G)>,
-              s => k => {\{J.Soft: g2 => x => y2 => J.Soft{g2, K.and.l(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(Ev.Term.subst(D, xs, 1n), FT.Cells.len(cs)), x), P.kindof_low(Mg.Quan.of(q), G, FT.Cells.len(cs), low_kind(c, P.solid(c, ba), FT.Cells.len(cs), Y, G, k, y2))}; \{}} : @s2: J.Soft<c, cs, Bk.Term.Sig{Mg.Quan.of(q), J.At(A, xs), Ev.Term.subst(D, xs, 1n)}, Y> -> J.Soft<c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), G)>}(s), so, k)},
+            B.may_two(m, J.Soft<c, cs, t1, Y>, Kinds<c, Y, G>, J.Soft<c, cs, J.At(A, xs), t8>,
+              s => k => {\{J.Soft: g2 => x => y2 => J.Soft{g2, K.and.l(t5, t7, x), P.kindof_low(Mg.Quan.of(q), G, FT.Cells.len(cs), low_kind(c, P.solid(c, ba), FT.Cells.len(cs), Y, G, k, y2))}; \{}} : @s2: J.Soft<c, cs, Bk.Term.Sig{Mg.Quan.of(q), J.At(A, xs), t3}, Y> -> J.Soft<c, cs, J.At(A, xs), t8>}(s), so, k)},
           J.Asks{X.cx_bind(c, w, cx, cs, xs, px, ro, a, Ch.Cx.e(cx), J.At(A, xs), B.Valued{A, xs, pa, X.cx_env(c, w, cx, cs, xs, px), T.bind_a(A, D, P.len(xs), cv), {==}}),
             pb, T.bind_b(A, D, P.len(xs), cv), T.valued_tight(c, w, g, G, pg, tg),
-            B.may_two(m, J.Soft<c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y>, Kinds<c, Y, G>, J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), G>,
-              s => k => {\{J.Soft: g3 => +x2 => y3 => P.soft_bind(c, cs, xs, J.At(A, xs), D, G, g3, K.and.l(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(Ev.Term.subst(D, xs, 1n), FT.Cells.len(cs)), x2), K.and.r(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(Ev.Term.subst(D, xs, 1n), FT.Cells.len(cs)), x2), FT.below_more(FT.Cells.len(cs), G, low_kind(c, P.solid(c, ba), FT.Cells.len(cs), Y, G, k, y3))); \{}} : @s3: J.Soft<c, cs, Bk.Term.Sig{Mg.Quan.of(q), J.At(A, xs), Ev.Term.subst(D, xs, 1n)}, Y> -> J.Soft<c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), G>}(s), so, k)},
-          P.shown(w, m, J.Holds(c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y), Q, back,
-            Su.Both<J.Soft<c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y>, Kinds<c, Y, G>>,
-            B.may_two(m, J.Soft<c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y>, Kinds<c, Y, G>, Su.Both<J.Soft<c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y>, Kinds<c, Y, G>>, a => b => Su.Both{a, b}, so, k),
-            Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), G)), J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), G)>,
-            s => p => {\{Su.Both: \{J.Soft: _ => x3 => y4 => \{Kinds: +g4 => +r => +e => {\{Su.Both: p1 => p2 => R.back(c, P.solid(c, ba), cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y, Bk.Term.Typ{g4}, (%e : MF.Run<St.Ctx.ds(c), Y, _>; r), R.sig(c, cs, xs, Mg.Quan.of(q), A, D, g4, K.and.r(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(Ev.Term.subst(D, xs, 1n), FT.Cells.len(cs)), x3), (%e : FT.Below(FT.Cells.len(cs), _); Fr.run_below(St.Ctx.ds(c), Y, G, r, P.solid(c, ba), FT.Cells.len(cs), y4)), p1, p2)); \{}} : @p3: Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), Bk.Term.Typ{g4})), J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), Bk.Term.Typ{g4})> -> J.Holds(c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y)}((%e : Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), _)), J.Holds(c, Con{FT.Cell{Fr.Term.free(FT.Cells.len(cs)), J.At(A, xs)}, cs}, J.At(D, Con{Fr.Term.free(FT.Cells.len(cs)), xs}), _)>; p)); \{}}; \{}}; \{}} : @s4: Su.Both<J.Soft<c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y>, Kinds<c, Y, G>> -> J.Holds(c, cs, J.At(Bk.Term.Sig{Mg.Quan.of(q), A, D}, xs), Y)}(s))})
+            B.may_two(m, J.Soft<c, cs, t1, Y>, Kinds<c, Y, G>, J.Soft<c, Con{t2, cs}, t4, G>,
+              s => k => {\{J.Soft: g3 => +x2 => y3 => P.soft_bind(c, cs, xs, J.At(A, xs), D, G, g3, K.and.l(t5, t7, x2), K.and.r(t5, t7, x2), FT.below_more(FT.Cells.len(cs), G, low_kind(c, P.solid(c, ba), FT.Cells.len(cs), Y, G, k, y3))); \{}} : @s3: J.Soft<c, cs, Bk.Term.Sig{Mg.Quan.of(q), J.At(A, xs), t3}, Y> -> J.Soft<c, Con{t2, cs}, t4, G>}(s), so, k)},
+          P.shown(w, m, t11, Q, back,
+            Su.Both<J.Soft<c, cs, t1, Y>, Kinds<c, Y, G>>,
+            B.may_two(m, J.Soft<c, cs, t1, Y>, Kinds<c, Y, G>, Su.Both<J.Soft<c, cs, t1, Y>, Kinds<c, Y, G>>, a => b => Su.Both{a, b}, so, k),
+            Su.Both<J.Holds(c, cs, J.At(A, xs), t8), J.Holds(c, Con{t2, cs}, t4, G)>,
+            s => p => {\{Su.Both: \{J.Soft: _ => x3 => y4 => \{Kinds: +g4 => +r => +e => (+t9: Bk.Term = Bk.Term.Typ{g4}; {\{Su.Both: p1 => p2 => R.back(c, P.solid(c, ba), cs, t1, Y, t9, (%e : MF.Run<St.Ctx.ds(c), Y, _>; r), Typ.TypedD.sig{Mg.Quan.of(q), t6, FT.Bd(FT.Cells.len(cs), t3, 1n), FT.Bd(FT.Cells.len(cs), g4, 0n), (%FT.kindof_bound(Mg.Quan.of(q), FT.Cells.len(cs), t9) : Typ.TypedD<St.Ctx.ds(c), FT.Ctx(cs), t6, _>; p1), (%FT.bound_more(FT.Cells.len(cs), g4, (%e : FT.Below(FT.Cells.len(cs), _); Fr.run_below(St.Ctx.ds(c), Y, G, r, P.solid(c, ba), FT.Cells.len(cs), y4))) : Typ.TypedD<St.Ctx.ds(c), Con{t6, FT.Ctx(cs)}, FT.Bd(FT.Cells.len(cs), t3, 1n), Bk.Term.Typ{_}>; %FT.open(FT.Cells.len(cs), t3, K.and.r(t5, t7, x3)) : Typ.TypedD<St.Ctx.ds(c), Con{t6, FT.Ctx(cs)}, _, Bk.Term.Typ{FT.Bd(1n+FT.Cells.len(cs), g4, 0n)}>; R.holds_is(c, Con{t2, cs}, t4, Ev.Term.inst(t3, t10), t9, t9, R.body_is(D, t10, xs), {==}, p2)), {==}, {==}}); \{}} : @p3: Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), t9)), J.Holds(c, Con{t2, cs}, t4, t9)> -> t11}((%e : Su.Both<J.Holds(c, cs, J.At(A, xs), Th.Term.kindof(Mg.Quan.of(q), _)), J.Holds(c, Con{t2, cs}, t4, _)>; p))); \{}}; \{}}; \{}} : @s4: Su.Both<J.Soft<c, cs, t1, Y>, Kinds<c, Y, G>> -> t11}(s))})
 
 def sig_inst(
   +c: St.Ctx, +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, +ro: X.Room(cx), +y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -88,7 +99,7 @@ def sig_inst(
       %Equal.sym(S.St & U32, v, (St.st(m2), g), ev) : J.Stepped<c, w, m, Ch.Sig.kind(_, q, cx, a, b), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Job.both{St.st(m2), cx, a, Ch.Ex.of(Ch.Kind.of(q, g)), Ch.Cx.bind(cx, a, Ch.Cx.e(cx)), b, Ch.Ex.of(g)}, Q,
         sig_go(c, ba, w2, m2, ok, cx, ro, y, cs, xs, Y, Q, q, hq, a, b, A, D, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Sl.is_later(c, w, m, w2, m2, la, b, D, pb), g, G, pg, tg,
-          B.may_two(m2, MF.Run<St.Ctx.ds(c), Y, R0>, {G == R0 : Bk.Term}, Kinds<c, Y, G>, r => +e => {\{IsTyp: g2 => et => Kinds{g2, (%Equal.sym(Bk.Term, G, R0, e) : MF.Run<St.Ctx.ds(c), Y, _>; r), Equal.trans(Bk.Term, G, R0, Bk.Term.Typ{g2}, e, et)}; \{}} : @k2: IsTyp<R0> -> Kinds<c, Y, G>}(kt), Sl.may_later(w, m, w2, m2, MF.Run<St.Ctx.ds(c), Y, R0>, la, r), eG),
+          B.may_two(m2, MF.Run<St.Ctx.ds(c), Y, R0>, {G == R0 : Bk.Term}, Kinds<c, Y, G>, r => +e => {\{IsTyp: g2 => et => Kinds{g2, (%Equal.sym(Bk.Term, G, R0, e) : MF.Run<St.Ctx.ds(c), Y, _>; r), (%et : {G == _ : Bk.Term}; e)}; \{}} : @k2: IsTyp<R0> -> Kinds<c, Y, G>}(kt), Sl.may_later(w, m, w2, m2, MF.Run<St.Ctx.ds(c), Y, R0>, la, r), eG),
           P.check_later(c, w, m, w2, m2, la, cx, y, cs, xs, Bk.Term.Sig{Mg.Quan.of(q), A, D}, Y, Q, u)))
 
 def sig(
@@ -116,21 +127,27 @@ def tup_value(
 ) -> J.Stepped<c, w, m, Ch.Tup.parts(r, cx, a, b, d, p, e), Q>:
   match z:
     case Cd.Tupled{w2, +m2, +x, +X0, er, +ok, +la, px, tx, +eq}:
+      -t6 = Mg.Term.below(J.At(Z, xs), FT.Cells.len(cs))
+      +t5 = Mg.Term.below(J.At(A, xs), FT.Cells.len(cs))
+      -t4 = J.At(Bk.Term.Tup{q, A, Z}, xs)
+      +t3 = Ev.Term.inst(K0, X0)
+      +t2: Bk.Term = Bk.Term.Sig{q, D, K0}
+      -t1: Ch.Job = Ch.Job.both{St.st(m2), cx, a, Ch.Ex.ty{d, e}, cx, b, Ch.Ex.ty{p, Con{x, e}}}
       %Equal.sym(S.St & U32, r, (St.st(m2), x), er) : J.Stepped<c, w, m, Ch.Tup.parts(_, cx, a, b, d, p, e), Q>
-      J.step_from(c, w, m, w2, m2, la, Ch.Job.both{St.st(m2), cx, a, Ch.Ex.ty{d, e}, cx, b, Ch.Ex.ty{p, Con{x, e}}}, Q,
-        {\{Lm.Headed: +pc => +cv => +so => back => J.step(c, w2, m2, ok, Ch.Job.both{St.st(m2), cx, a, Ch.Ex.ty{d, e}, cx, b, Ch.Ex.ty{p, Con{x, e}}}, Q, J.JobIs.both{cx, a, Ch.Ex.ty{d, e}, cs, xs, A, D, cx, b, Ch.Ex.ty{p, Con{x, e}}, cs, xs, Z, Ev.Term.inst(K0, X0), {==}, J.Asks{pc, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Fr.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv), B.valued_later(c, w, m, w2, m2, la, d, e, D, pd), B.may_map(m2, J.Soft<c, cs, J.At(Bk.Term.Tup{q, A, Z}, xs), Bk.Term.Sig{q, D, K0}>, J.Soft<c, cs, J.At(A, xs), D>, s => {\{J.Soft: g => x2 => y => J.Soft{g, K.and.l(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(J.At(Z, xs), FT.Cells.len(cs)), x2), K.and.l(Mg.Term.below(D, FT.Cells.len(cs)), Mg.Term.below(K0, FT.Cells.len(cs)), y)}; \{}} : @s2: J.Soft<c, cs, Bk.Term.Tup{q, J.At(A, xs), J.At(Z, xs)}, Bk.Term.Sig{q, D, K0}> -> J.Soft<c, cs, J.At(A, xs), D>}(s), so)}, J.Asks{pc, Sl.is_later(c, w, m, w2, m2, la, b, Z, pb), Fr.most_r(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv), V.at_valued(c, w2, named, p, e, K0, at_later(c, w, m, w2, m2, la, named, p, e, K0, pk), x, X0, px, tx), B.may_two(m2, J.Soft<c, cs, J.At(Bk.Term.Tup{q, A, Z}, xs), Bk.Term.Sig{q, D, K0}>, {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term}, J.Soft<c, cs, J.At(Z, xs), Ev.Term.inst(K0, X0)>, s => e2 => {\{J.Soft: g2 => +x3 => y2 => J.Soft{g2, K.and.r(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(J.At(Z, xs), FT.Cells.len(cs)), x3), V.low_inst(FT.Cells.len(cs), K0, X0, J.At(A, xs), e2, K.and.r(Mg.Term.below(D, FT.Cells.len(cs)), Mg.Term.below(K0, FT.Cells.len(cs)), y2), K.and.l(Mg.Term.below(J.At(A, xs), FT.Cells.len(cs)), Mg.Term.below(J.At(Z, xs), FT.Cells.len(cs)), x3))}; \{}} : @s3: J.Soft<c, cs, Bk.Term.Tup{q, J.At(A, xs), J.At(Z, xs)}, Bk.Term.Sig{q, D, K0}> -> J.Soft<c, cs, J.At(Z, xs), Ev.Term.inst(K0, X0)>}(s), so, eq)}, P.shown(w2, m2, J.Holds(c, cs, J.At(Bk.Term.Tup{q, A, Z}, xs), Bk.Term.Sig{q, D, K0}), Q, back, {Ev.Term.inst(K0, X0) == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term}, eq, Su.Both<J.Holds(c, cs, J.At(A, xs), D), J.Holds(c, cs, J.At(Z, xs), Ev.Term.inst(K0, X0))>, e2 => p4 => {\{Su.Both: p1 => p2 => R.tup(c, cs, xs, q, A, Z, D, K0, p1, (%e2 : J.Holds(c, cs, J.At(Z, xs), _); p2)); \{}} : @p3: Su.Both<J.Holds(c, cs, J.At(A, xs), D), J.Holds(c, cs, J.At(Z, xs), Ev.Term.inst(K0, X0))> -> J.Holds(c, cs, J.At(Bk.Term.Tup{q, A, Z}, xs), Bk.Term.Sig{q, D, K0})}(p4))}); \{}} : @h2: Lm.Headed<c, w2, m2, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q> -> J.Stepped<c, w2, m2, Ch.Job.both{St.st(m2), cx, a, Ch.Ex.ty{d, e}, cx, b, Ch.Ex.ty{p, Con{x, e}}}, Q>}(Lm.headed_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Tup{q, A, Z}, Bk.Term.Sig{q, D, K0}, Q, h)))
+      J.step_from(c, w, m, w2, m2, la, t1, Q,
+        {\{Lm.Headed: +pc => +cv => +so => back => J.step(c, w2, m2, ok, t1, Q, J.JobIs.both{cx, a, Ch.Ex.ty{d, e}, cs, xs, A, D, cx, b, Ch.Ex.ty{p, Con{x, e}}, cs, xs, Z, t3, {==}, J.Asks{pc, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), K.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv), B.valued_later(c, w, m, w2, m2, la, d, e, D, pd), Ssubst_.may_one(m2, J.Soft<c, cs, t4, t2>, J.Soft<c, cs, J.At(A, xs), D>, s => {\{J.Soft: g => x2 => y => J.Soft{g, K.and.l(t5, t6, x2), K.and.l(Mg.Term.below(D, FT.Cells.len(cs)), Mg.Term.below(K0, FT.Cells.len(cs)), y)}; \{}} : @s2: J.Soft<c, cs, Bk.Term.Tup{q, J.At(A, xs), J.At(Z, xs)}, t2> -> J.Soft<c, cs, J.At(A, xs), D>}(s), so)}, J.Asks{pc, Sl.is_later(c, w, m, w2, m2, la, b, Z, pb), K.most_r(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv), V.at_valued(c, w2, named, p, e, K0, at_later(c, w, m, w2, m2, la, named, p, e, K0, pk), x, X0, px, tx), B.may_two(m2, J.Soft<c, cs, t4, t2>, {t3 == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term}, J.Soft<c, cs, J.At(Z, xs), t3>, s => e2 => {\{J.Soft: g2 => +x3 => y2 => J.Soft{g2, K.and.r(t5, t6, x3), V.low_inst(FT.Cells.len(cs), K0, X0, J.At(A, xs), e2, K.and.r(Mg.Term.below(D, FT.Cells.len(cs)), Mg.Term.below(K0, FT.Cells.len(cs)), y2), K.and.l(t5, t6, x3))}; \{}} : @s3: J.Soft<c, cs, Bk.Term.Tup{q, J.At(A, xs), J.At(Z, xs)}, t2> -> J.Soft<c, cs, J.At(Z, xs), t3>}(s), so, eq)}, P.shown(w2, m2, J.Holds(c, cs, t4, t2), Q, back, {t3 == Ev.Term.inst(K0, J.At(A, xs)) : Bk.Term}, eq, Su.Both<J.Holds(c, cs, J.At(A, xs), D), J.Holds(c, cs, J.At(Z, xs), t3)>, e2 => p4 => {\{Su.Both: p1 => p2 => FT.rule_tup(St.Ctx.ds(c), FT.Ctx(cs), FT.Cells.len(cs), q, J.At(A, xs), J.At(Z, xs), D, K0, p1, (%e2 : J.Holds(c, cs, J.At(Z, xs), _); p2)); \{}} : @p3: Su.Both<J.Holds(c, cs, J.At(A, xs), D), J.Holds(c, cs, J.At(Z, xs), t3)> -> J.Holds(c, cs, t4, t2)}(p4))}); \{}} : @h2: Lm.Headed<c, w2, m2, cx, cs, xs, Bk.Term.Tup{q, A, Z}, t2, Q> -> J.Stepped<c, w2, m2, t1, Q>}(Lm.headed_later(c, w, m, w2, m2, la, cx, cs, xs, Bk.Term.Tup{q, A, Z}, t2, Q, h)))
 
 def tup(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, -m: St.M, +cx: Ch.Cx, -y: Ch.Ex, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +Y: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
   +q: U32, hq: B.IsQuan(q), +a: U32, +b: U32, +A: Bk.Term, +Z: Bk.Term, +pa: St.Is(c, w, a, A), +pb: St.Is(c, w, b, Z), -r: Ch.Sig, g: T.SigGot<c, w, m, r, Y>,
-  u: P.ToCheck<c, w, m, cx, y, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Y, Q>
+  u: P.ToCheck<c, w, m, cx, y, cs, xs, Mg.Tup.of(q, A, Z), Y, Q>
 ) -> J.Stepped<c, w, m, Ch.Tup.sig(r, q, cx, a, b), Q>:
   match g:
     case T.SigGot.no{+w2, +m2, +named, +d, +p, +e, er, +ok, +la}:
       %Equal.sym(Ch.Sig, r, Ch.Sig{St.st(m2), 4, named, d, p, e}, er) : J.Stepped<c, w, m, Ch.Tup.sig(_, q, cx, a, b), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Tup.if(U32.is_eq(q, 4), St.st(m2), named, cx, a, b, d, p, e), Q,
-        (%Qn.not_four(q, hq) : J.Stepped<c, w2, m2, Ch.Tup.if(_, St.st(m2), named, cx, a, b, d, p, e), Q>; J.no(c, w2, m2, ok, Q)))
+        (%{{\{Qn.Two: +b0 => +b1 => e => (%Equal.sym(U32, q, Qn.V2(b0, b1), e) : {False{} == U32.is_eq(_, 4) : Bool}; By.bool(b0, b02 => {False{} == U32.is_eq(Qn.V2(b02, b1), 4) : Bool}, By.bool(b1, b12 => {False{} == U32.is_eq(Qn.V2(True{}, b12), 4) : Bool}, {==}, {==}), By.bool(b1, b12 => {False{} == U32.is_eq(Qn.V2(False{}, b12), 4) : Bool}, {==}, {==}))); \{}} : @s2: Qn.Two<q> -> {False{} == U32.is_eq(q, 4) : Bool}}(Qn.two(q, hq)) : {False{} == U32.is_eq(q, 4) : Bool}} : J.Stepped<c, w2, m2, Ch.Tup.if(_, St.st(m2), named, cx, a, b, d, p, e), Q>; J.no(c, w2, m2, ok, Q)))
     case T.SigGot.yes{+w2, +m2, +r0, +named, +d, +p, +e, +D, +K0, er, +ok, +la, _, pd, +pk, so}:
       %Equal.sym(Ch.Sig, r, Ch.Sig{St.st(m2), r0, named, d, p, e}, er) : J.Stepped<c, w, m, Ch.Tup.sig(_, q, cx, a, b), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Tup.if(U32.is_eq(q, r0), St.st(m2), named, cx, a, b, d, p, e), Q,
-        By.bool.of(U32.is_eq(q, r0), b0 => J.Stepped<c, w2, m2, Ch.Tup.if(b0, St.st(m2), named, cx, a, b, d, p, e), Q>, eb => {\{Lm.Headed: +pc => +cv => +w3211 => +w3212 => tup_value(c, w2, m2, cx, cs, xs, Q, Mg.Quan.of(q), a, b, A, Z, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Sl.is_later(c, w, m, w2, m2, la, b, Z, pb), named, d, p, e, D, K0, pd, pk, Ch.Cx.value(named, St.st(m2), cx, a), V.cx_value(named, c, hc, w2, m2, ok, cx, cs, xs, pc, p, e, K0, pk, a, A, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Fr.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv)), Lm.Headed{pc, cv, w3211, w3212}); \{}} : @h2: Lm.Headed<c, w2, m2, cx, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Bk.Term.Sig{Mg.Quan.of(q), D, K0}, Q> -> J.Stepped<c, w2, m2, Ch.Tup.parts(Ch.Cx.value(named, St.st(m2), cx, a), cx, a, b, d, p, e), Q>}((%Equal.sym(U32, q, r0, NO.eq.of(q, r0, eb)) : Lm.Headed<c, w2, m2, cx, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Bk.Term.Sig{Mg.Quan.of(_), D, K0}, Q>; Lm.check_run(c, ba, w, m, w2, m2, la, cx, y, cs, xs, Bk.Term.Tup{Mg.Quan.of(q), A, Z}, Y, Bk.Term.Sig{Mg.Quan.of(r0), D, K0}, Q, so, u))), eb => J.no(c, w2, m2, ok, Q)))
+        By.bool.of(U32.is_eq(q, r0), b0 => J.Stepped<c, w2, m2, Ch.Tup.if(b0, St.st(m2), named, cx, a, b, d, p, e), Q>, eb => {\{Lm.Headed: +pc => +cv => w3211 => w3212 => tup_value(c, w2, m2, cx, cs, xs, Q, Mg.Quan.of(q), a, b, A, Z, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), Sl.is_later(c, w, m, w2, m2, la, b, Z, pb), named, d, p, e, D, K0, pd, pk, Ch.Cx.value(named, St.st(m2), cx, a), V.cx_value(named, c, hc, w2, m2, ok, cx, cs, xs, pc, p, e, K0, pk, a, A, Sl.is_later(c, w, m, w2, m2, la, a, A, pa), K.most_l(Mg.Term.loose(A), Mg.Term.loose(Z), P.len(xs), cv)), Lm.Headed{pc, cv, w3211, w3212}); \{}} : @h2: Lm.Headed<c, w2, m2, cx, cs, xs, Mg.Tup.of(q, A, Z), Bk.Term.Sig{Mg.Quan.of(q), D, K0}, Q> -> J.Stepped<c, w2, m2, Ch.Tup.parts(Ch.Cx.value(named, St.st(m2), cx, a), cx, a, b, d, p, e), Q>}((%Equal.sym(U32, q, r0, NO.eq.of(q, r0, eb)) : Lm.Headed<c, w2, m2, cx, cs, xs, Mg.Tup.of(q, A, Z), Bk.Term.Sig{Mg.Quan.of(_), D, K0}, Q>; Lm.check_run(c, ba, w, m, w2, m2, la, cx, y, cs, xs, Mg.Tup.of(q, A, Z), Y, Bk.Term.Sig{Mg.Quan.of(r0), D, K0}, Q, so, u))), eb => J.no(c, w2, m2, ok, Q)))

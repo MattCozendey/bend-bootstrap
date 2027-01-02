@@ -3,33 +3,27 @@ import ../../../Book/impl.bend as Bk
 import ../../../Eval/impl.bend as Ev
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as NO
-import ../../../Theory/impl.bend as Th
 import ../../../Theory/proofs/free.bend as Fr
 import ../../../Theory/proofs/free_typed.bend as FT
-import ../../../Theory/proofs/typed_data.bend as TD
 import ../../../Theory/proofs/meta_fits.bend as MF
 import ../store.bend as S
-import ../eval.bend as E
 import ../check.bend as Ch
 import ./meaning.bend as Mg
 import ./state.bend as St
 import ./store.bend as Sl
 import ./subst.bend as Su
-import ./eval.bend as El
 import ./check_base.bend as B
-import ./check_cod.bend as Cd
 import ./check_types.bend as T
 import ./check_job.bend as J
 import ./check_rules.bend as R
-import ./check_cx.bend as X
 import ./check_step.bend as P
-import ./check_want.bend as Wt
 import ./check_quan.bend as Qn
-import ./check_bind.bend as Bi
 import ./check_lam.bend as Lm
 import ./check_let.bend as Le
-import ./check_value.bend as V
 import ./check_rwt.bend as Rw
+import ../../../Theory/proofs/act.bend as Ac
+import ./eval_tree.bend as Eva
+import ../../../Shared/proofs/split.bend as Spl
 
 # The type of a function that is not known by its parts
 # ===================================================
@@ -52,7 +46,7 @@ def all_row(
         T.quan_is(n), B.Valued{X, es, px, pe, T.bind_a(X, Y, List.length(&2, Bk.Term, es), (%eq : Su.Covers(_, es); cv)), {==}},
         B.AtIs{Y, es, py, pe, T.bind_b(X, Y, List.length(&2, Bk.Term, es), (%eq : Su.Covers(_, es); cv)), ko, {==}},
         St.May.yes{
-          %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(n)), Mg.Quan.of(n), T.quan_same(n)) : MF.Run<St.Ctx.ds(c), R, Bk.Term.All{_, Ev.Term.subst(X, es, 0n), Ev.Term.subst(Y, es, 1n)}>
+          %Equal.sym(Bk.Quan, Mg.Quan.of(S.Quan.of(n)), Mg.Quan.of(n), Eva.quan_row(n)) : MF.Run<St.Ctx.ds(c), R, Bk.Term.All{_, Ev.Term.subst(X, es, 0n), Ev.Term.subst(Y, es, 1n)}>
           MF.Run.refl{(%eq : {R == Ev.Term.subst(_, es, 0n) : Bk.Term}; eT)}}}
 
 def all_if(
@@ -60,7 +54,7 @@ def all_if(
 ) -> AllGot<c, w, m, Ch.Fun.if(b, St.st(m), t, e), R>:
   match b p:
     case True{} B.Valued{+T0, +es, pt, pe, cv, eT}:
-      all_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row2(c, w, m, ok, t, T0, pt, 17n, T.kind_is(t, 17, eb), {==}))
+      all_row(c, w, m, ok, t, e, R, T0, es, pe, cv, eT, T.row2(c, w, m, ok, t, T0, pt, 17n, Eva.kind_of(t, 17, eb), {==}))
     case False{} _:
       AllGot.no{w, m, b, S.RFL(), S.RFL(), Nil{}, {==}, ok, Sl.later_refl(w, m)}
 
@@ -104,7 +98,7 @@ def Argd(-c: St.Ctx, -cs: FT.Cells(), -V: Bk.Term, -F: Bk.Term, -q: Bk.Quan, -D:
 
 def call_none(+q: U32, hq: B.IsQuan(q), -c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, -cx: Ch.Cx, -x: U32, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data, -d: U32, -e: List<&2, U32>, -named: Bool, -k: U32) ->
   J.Stepped<c, w, m, Ch.Call.if(U32.is_eq(4, q), St.st(m), cx, x, d, e, Ch.Cod.at{named, k, e}), Q>:
-  %Qn.four_not(q, hq) : J.Stepped<c, w, m, Ch.Call.if(_, St.st(m), cx, x, d, e, Ch.Cod.at{named, k, e}), Q>
+  %{{\{Qn.Two: +b0 => +b1 => e => (%Equal.sym(U32, q, Qn.V2(b0, b1), e) : {False{} == U32.is_eq(4, _) : Bool}; Spl.bool(b0, b02 => {False{} == U32.is_eq(4, Qn.V2(b02, b1)) : Bool}, Spl.bool(b1, b12 => {False{} == U32.is_eq(4, Qn.V2(True{}, b12)) : Bool}, {==}, {==}), Spl.bool(b1, b12 => {False{} == U32.is_eq(4, Qn.V2(False{}, b12)) : Bool}, {==}, {==}))); \{}} : @s2: Qn.Two<q> -> {False{} == U32.is_eq(4, q) : Bool}}(Qn.two(q, hq)) : {False{} == U32.is_eq(4, q) : Bool}} : J.Stepped<c, w, m, Ch.Call.if(_, St.st(m), cx, x, d, e, Ch.Cod.at{named, k, e}), Q>
   J.no(c, w, m, ok, Q)
 
 def call_fun(
@@ -116,9 +110,13 @@ def call_fun(
       %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), 4, d, e, Ch.Cod.at{named, k, e}}, er) : J.Stepped<c, w, m, Ch.Call.fun(_, q, cx, x), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Call.if(U32.is_eq(4, q), St.st(m2), cx, x, d, e, Ch.Cod.at{named, k, e}), Q, call_none(q, hq, c, w2, m2, ok, cx, x, Q, d, e, named, k))
     case AllGot.yes{+w2, +m2, +p, +named, +d, +k, +e, +D, +K0, er, +ok, +la, _, pd, pk, r2} u:
+      +t4: Bk.Term = Bk.Term.All{Mg.Quan.of(q), D, K0}
+      -t3 = Argd(c, cs, J.At(V, xs), J.At(F, xs), Mg.Quan.of(q), D, K0)
+      -t2 = J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs)
+      -t1 = Le.Typ1(c, cs, J.At(F, xs), R0)
       %Equal.sym(Ch.Fun, r, Ch.Fun{St.st(m2), p, d, e, Ch.Cod.at{named, k, e}}, er) : J.Stepped<c, w, m, Ch.Call.fun(_, q, cx, x), Q>
       J.step_from(c, w, m, w2, m2, la, Ch.Call.if(U32.is_eq(p, q), St.st(m2), cx, x, d, e, Ch.Cod.at{named, k, e}), Q,
-        {\{False: eb2 => _ => J.no(c, w2, m2, ok, Q); \{True: eb2 => \{CallIs: _ => px => pa => cv => so => back => J.step(c, w2, m2, ok, Ch.Job.arg{St.st(m2), cx, x, named, d, k, e}, Q, J.JobIs.arg{cx, x, named, d, k, e, cs, xs, Mg.Quan.of(q), J.At(F, xs), V, D, K0, {==}, px, pa, Fr.most_r(Mg.Term.loose(F), Mg.Term.loose(V), P.len(xs), cv), pd, pk, B.may_two(m2, Su.Both<Le.Typ1(c, cs, J.At(F, xs), R0), J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Bk.Term.Rfl{}>>, MF.Run<St.Ctx.ds(c), R0, Bk.Term.All{Mg.Quan.of(q), D, K0}>, Argd(c, cs, J.At(V, xs), J.At(F, xs), Mg.Quan.of(q), D, K0), a3 => +r3 => {\{Su.Both: \{Su.Both: b2 => p2 => \{J.Soft: g => x2 => _ => (+ba2 = Fr.run_below(St.Ctx.ds(c), R0, Bk.Term.All{Mg.Quan.of(q), D, K0}, r3, P.solid(c, ba), FT.Cells.len(cs), b2); Su.Both{J.Soft{g, K.and.r(Mg.Term.below(J.At(F, xs), FT.Cells.len(cs)), Mg.Term.below(J.At(V, xs), FT.Cells.len(cs)), x2), Lm.all_dom(FT.Cells.len(cs), Mg.Quan.of(q), D, K0, ba2)}, Su.Both{Lm.all_cod(FT.Cells.len(cs), Mg.Quan.of(q), D, K0, ba2), R.run(c, P.solid(c, ba), cs, J.At(F, xs), R0, Bk.Term.All{Mg.Quan.of(q), D, K0}, r3, p2)}}); \{}}; \{}}; \{}} : @a2: Su.Both<Le.Typ1(c, cs, J.At(F, xs), R0), J.Soft<c, cs, Bk.Term.App{Mg.Quan.of(q), J.At(F, xs), J.At(V, xs)}, Bk.Term.Rfl{}>> -> Argd(c, cs, J.At(V, xs), J.At(F, xs), Mg.Quan.of(q), D, K0)}(a3), B.may_two(m2, Le.Typ1(c, cs, J.At(F, xs), R0), J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Bk.Term.Rfl{}>, Su.Both<Le.Typ1(c, cs, J.At(F, xs), R0), J.Soft<c, cs, J.At(Bk.Term.App{Mg.Quan.of(q), F, V}, xs), Bk.Term.Rfl{}>>, a3 => b => Su.Both{a3, b}, Sl.may_later(w, m, w2, m2, Le.Typ1(c, cs, J.At(F, xs), R0), la, a), so), (%NO.eq.of(p, q, eb2) : St.May<m2, MF.Run<St.Ctx.ds(c), R0, Bk.Term.All{Mg.Quan.of(_), D, K0}>>; r2)), back}); \{}}; \{}}} : @b02: Bool -> @eb2: {U32.is_eq(p, q) == b02 : Bool} -> @u2: CallIs<c, w2, m2, cx, x, cs, xs, q, F, V, Q> -> J.Stepped<c, w2, m2, Ch.Call.if(b02, St.st(m2), cx, x, d, e, Ch.Cod.at{named, k, e}), Q>}(U32.is_eq(p, q), {==}, call_later(c, w, m, w2, m2, la, cx, x, cs, xs, q, F, V, Q, u)))
+        {\{False: eb2 => _ => J.no(c, w2, m2, ok, Q); \{True: eb2 => \{CallIs: _ => px => pa => cv => so => back => J.step(c, w2, m2, ok, Ch.Job.arg{St.st(m2), cx, x, named, d, k, e}, Q, J.JobIs.arg{cx, x, named, d, k, e, cs, xs, Mg.Quan.of(q), J.At(F, xs), V, D, K0, {==}, px, pa, K.most_r(Mg.Term.loose(F), Mg.Term.loose(V), P.len(xs), cv), pd, pk, B.may_two(m2, Su.Both<t1, J.Soft<c, cs, t2, Bk.Term.Rfl{}>>, MF.Run<St.Ctx.ds(c), R0, t4>, t3, a3 => +r3 => {\{Su.Both: \{Su.Both: b2 => p2 => \{J.Soft: g => x2 => _ => (+ba2 = Fr.run_below(St.Ctx.ds(c), R0, t4, r3, P.solid(c, ba), FT.Cells.len(cs), b2); Su.Both{J.Soft{g, K.and.r(Mg.Term.below(J.At(F, xs), FT.Cells.len(cs)), Mg.Term.below(J.At(V, xs), FT.Cells.len(cs)), x2), Lm.all_dom(FT.Cells.len(cs), Mg.Quan.of(q), D, K0, ba2)}, Su.Both{Lm.all_cod(FT.Cells.len(cs), Mg.Quan.of(q), D, K0, ba2), R.run(c, P.solid(c, ba), cs, J.At(F, xs), R0, t4, r3, p2)}}); \{}}; \{}}; \{}} : @a2: Su.Both<t1, J.Soft<c, cs, Bk.Term.App{Mg.Quan.of(q), J.At(F, xs), J.At(V, xs)}, Bk.Term.Rfl{}>> -> t3}(a3), B.may_two(m2, t1, J.Soft<c, cs, t2, Bk.Term.Rfl{}>, Su.Both<t1, J.Soft<c, cs, t2, Bk.Term.Rfl{}>>, a3 => b => Su.Both{a3, b}, Sl.may_later(w, m, w2, m2, t1, la, a), so), (%NO.eq.of(p, q, eb2) : St.May<m2, MF.Run<St.Ctx.ds(c), R0, Bk.Term.All{Mg.Quan.of(_), D, K0}>>; r2)), back}); \{}}; \{}}} : @b02: Bool -> @eb2: {U32.is_eq(p, q) == b02 : Bool} -> @u2: CallIs<c, w2, m2, cx, x, cs, xs, q, F, V, Q> -> J.Stepped<c, w2, m2, Ch.Call.if(b02, St.st(m2), cx, x, d, e, Ch.Cod.at{named, k, e}), Q>}(U32.is_eq(p, q), {==}, call_later(c, w, m, w2, m2, la, cx, x, cs, xs, q, F, V, Q, u)))
 
 def call_got(
   +c: St.Ctx, +hc: Su.Checks(c), +ba: Sl.Base<c>, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +cx: Ch.Cx, +x: U32, +cs: FT.Cells(), +xs: List<&2, Bk.Term>, +q: U32, +F: Bk.Term, +V: Bk.Term, -Q: Mg.Rows -> St.M -> U32 -> List<&2, U32> -> Data,
@@ -126,8 +124,9 @@ def call_got(
 ) -> J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(Ch.Got.type(St.st(m), t, e)), q, cx, x), Q>:
   match p u:
     case J.NZ.no{h} CallIs{hq, _, _, _, _, _}:
+      -t1 = Ch.Got.type(St.st(m), 0, e)
       %Equal.sym(U32, t, 0, h) : J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(Ch.Got.type(St.st(m), _, e)), q, cx, x), Q>
-      {\{Rw.Idle: +m2 => t2 => e2 => eg => ok2 => la => hf => _ => (%Equal.sym(Ch.Got, Ch.Got.type(St.st(m), 0, e), Ch.Got{St.st(m2), t2, e2}, eg) : J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(_), q, cx, x), Q>; %Equal.sym(Bool, S.Ref.is(t2, 17), False{}, hf) : J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.if(_, St.st(m2), t2, e2), q, cx, x), Q>; J.step_from(c, w, m, w, m2, la, Ch.Call.if(U32.is_eq(4, q), St.st(m2), cx, x, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}), Q, call_none(q, hq, c, w, m2, ok2, cx, x, Q, S.RFL(), Nil{}, False{}, S.RFL()))); \{}} : @p2: Rw.Idle<c, w, m, Ch.Got.type(St.st(m), 0, e)> -> J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(Ch.Got.type(St.st(m), 0, e)), q, cx, x), Q>}(Rw.idle(c, w, m, ok, e, 0, {==}))
+      {\{Rw.Idle: +m2 => t2 => e2 => eg => ok2 => la => hf => _ => (%Equal.sym(Ch.Got, t1, Ch.Got{St.st(m2), t2, e2}, eg) : J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(_), q, cx, x), Q>; %Equal.sym(Bool, S.Ref.is(t2, 17), False{}, hf) : J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.if(_, St.st(m2), t2, e2), q, cx, x), Q>; J.step_from(c, w, m, w, m2, la, Ch.Call.if(U32.is_eq(4, q), St.st(m2), cx, x, S.RFL(), Nil{}, Ch.Cod.at{False{}, S.RFL(), Nil{}}), Q, call_none(q, hq, c, w, m2, ok2, cx, x, Q, S.RFL(), Nil{}, False{}, S.RFL()))); \{}} : @p2: Rw.Idle<c, w, m, t1> -> J.Stepped<c, w, m, Ch.Call.fun(Ch.Fun.got(t1), q, cx, x), Q>}(Rw.idle(c, w, m, ok, e, 0, {==}))
     case J.NZ.yes{J.Inferred{+R0, pr, a}} u:
       call_fun(c, ba, w, m, cx, x, cs, xs, q, F, V, Q, R0, a, Ch.Fun.got(Ch.Got.type(St.st(m), t, e)), all_got(c, w, m, Ch.Got.type(St.st(m), t, e), R0, T.got_type(c, w, m, ok, hc, ba, t, e, R0, pr)), u)
 

@@ -15,25 +15,20 @@ import ../../../../Shared/proofs/kit.bend as K
 import ./leb.bend as L
 import ./fixed.bend as Fx
 import ./code.bend as C
-import ../../../../Shared/proofs/u32.bend as U321
 
 # Lengths
 # -------
 
-def len(bs: List<&2, Word(8n)>) -> Nat:
-  List.length(&2, Word(8n), bs)
-
 # the bytes m are what is left of s
 def Skips(-s: List<&2, Word(8n)>, -m: List<&2, Word(8n)>) -> Data:
-  Sigma<&2, &2, Nat, j => {len(s) == Nat.add(len(m), j) : Nat}>
+  Sigma<&2, &2, Nat, j => {Sd.Name.len(s) == Nat.add(Sd.Name.len(m), j) : Nat}>
 
 def skip.none(+m: List<&2, Word(8n)>) -> Skips(m, m):
-  (0n, Equal.sym(Nat, Nat.add(len(m), 0n), len(m), K.add.zero(len(m))))
+  (0n, Equal.sym(Nat, Nat.add(Sd.Name.len(m), 0n), Sd.Name.len(m), K.add.zero(Sd.Name.len(m))))
 
 def skip.put(-b: Word(8n), -s: List<&2, Word(8n)>, +m: List<&2, Word(8n)>, h: Skips(s, m)) -> Skips(Con{b, s}, m):
   (+j, e) = h
-  (1n+j, Equal.trans(Nat, 1n+len(s), 1n+Nat.add(len(m), j), Nat.add(len(m), 1n+j),
-    Equal.cong(Nat, Nat, n => 1n+n, len(s), Nat.add(len(m), j), e), Equal.sym(Nat, Nat.add(len(m), 1n+j), 1n+Nat.add(len(m), j), K.add.succ(len(m), j))))
+  (1n+j, (%Equal.sym(Nat, Nat.add(Sd.Name.len(m), 1n+j), 1n+Nat.add(Sd.Name.len(m), j), K.add.succ(Sd.Name.len(m), j)) : {1n+Sd.Name.len(s) == _ : Nat}; %e : {1n+Sd.Name.len(s) == 1n+_ : Nat}; {==}))
 
 def skip.one(-b: Word(8n), +m: List<&2, Word(8n)>) -> Skips(Con{b, m}, m):
   skip.put(b, m, m, skip.none(m))
@@ -70,14 +65,7 @@ def skip.sleb(+hi: U32, +lo: U32, +m: List<&2, Word(8n)>) -> Skips(L.Sleb(hi, lo
   skip.sleb.go(10n, hi, lo, m)
 
 def skip.four(+x: U32, +m: List<&2, Word(8n)>) -> Skips(Fx.Four(x, m), m):
-  (4n, K.add.comm(4n, len(m)))
-
-def skip.low(+hi: U32, +x: U32, +m: List<&2, Word(8n)>) -> Skips(Fx.Low(hi, x, m), m):
-  +t = Lb.Leb.signed.go(~Word(8n), ~By.Put, 5n, 0, U32.shrn(hi, 3n), m)
-  skip.put(Sd.Byte.from_u32(Lb.Leb.more(x)), U321.Put(Lb.Leb.more(U32.shrn(x, 7n)), U321.Put(Lb.Leb.more(U32.shrn(x, 14n)), U321.Put(Lb.Leb.more(U32.shrn(x, 21n)), U321.Put(128, t)))), m,
-    skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 7n))), U321.Put(Lb.Leb.more(U32.shrn(x, 14n)), U321.Put(Lb.Leb.more(U32.shrn(x, 21n)), U321.Put(128, t))), m,
-      skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 14n))), U321.Put(Lb.Leb.more(U32.shrn(x, 21n)), U321.Put(128, t)), m,
-        skip.put(Sd.Byte.from_u32(Lb.Leb.more(U32.shrn(x, 21n))), U321.Put(128, t), m, skip.put(Sd.Byte.from_u32(128), t, m, skip.sleb.go(5n, 0, U32.shrn(hi, 3n), m))))))
+  (4n, K.add.comm(4n, Sd.Name.len(m)))
 
 def skip.ten(n: Nat, +hi: U32, +lo: U32, +s: Bool, +m: List<&2, Word(8n)>) -> Skips(Fx.Ten(n, hi, lo, s, m), m):
   match n:
@@ -89,15 +77,15 @@ def skip.ten(n: Nat, +hi: U32, +lo: U32, +s: Bool, +m: List<&2, Word(8n)>) -> Sk
 def skip.mask(k: C.Mask, +m: List<&2, Word(8n)>) -> Skips(C.Mask.bytes(k, m), m):
   match k:
     case C.Mask.ones{}:
-      (1n, K.add.comm(1n, len(m)))
+      (1n, K.add.comm(1n, Sd.Name.len(m)))
     case C.Mask.aligned{}:
-      (1n, K.add.comm(1n, len(m)))
+      (1n, K.add.comm(1n, Sd.Name.len(m)))
     case C.Mask.high{}:
-      (5n, K.add.comm(5n, len(m)))
+      (5n, K.add.comm(5n, Sd.Name.len(m)))
     case C.Mask.no_data{}:
-      (6n, K.add.comm(6n, len(m)))
+      (6n, K.add.comm(6n, Sd.Name.len(m)))
     case C.Mask.no_u{}:
-      (6n, K.add.comm(6n, len(m)))
+      (6n, K.add.comm(6n, Sd.Name.len(m)))
 
 # Steps of the decoder
 # --------------------
@@ -110,7 +98,7 @@ def go(f: Nat, bs: List<&2, Word(8n)>, ys: List<&2, Sx.Wasm.Instr>, st: List<&2,
 # of its bytes, and f more
 def Rd(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>,
   -m: List<&2, Word(8n)>, -zs: List<&2, Sx.Wasm.Instr>, -su: List<&2, Dc.Wasm.Open>) -> Data:
-  Sigma<&2, &2, Nat, g => {go(Nat.add(len(b), f), b, ys, st) == go(Nat.add(len(m), g), m, zs, su) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}>
+  Sigma<&2, &2, Nat, g => {go(Nat.add(Sd.Name.len(b), f), b, ys, st) == go(Nat.add(Sd.Name.len(m), g), m, zs, su) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}>
 
 # one part of the bytes, then the next one
 def then(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>,
@@ -118,7 +106,7 @@ def then(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: Lis
   -r: List<&2, Word(8n)>, -us: List<&2, Sx.Wasm.Instr>, -sv: List<&2, Dc.Wasm.Open>,
   p: Rd(f, b, ys, st, m, zs, su), q: @g: Nat -> Rd(g, m, zs, su, r, us, sv)) -> Rd(f, b, ys, st, r, us, sv):
   (+g, e) = p
-  {\{Tuple: i => d => (i, Equal.trans(Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, go(Nat.add(len(b), f), b, ys, st), go(Nat.add(len(m), g), m, zs, su), go(Nat.add(len(r), i), r, us, sv), e, d)); \{}} : @q2: Rd(g, m, zs, su, r, us, sv) -> Rd(f, b, ys, st, r, us, sv)}(q(g))
+  {\{Tuple: i => d => (i, (%d : {go(Nat.add(Sd.Name.len(b), f), b, ys, st) == _ : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}; e)); \{}} : @q2: Rd(g, m, zs, su, r, us, sv) -> Rd(f, b, ys, st, r, us, sv)}(q(g))
 
 def Tok(-b: Word(8n), -s: List<&2, Word(8n)>, -i: Sx.Wasm.Instr, -m: List<&2, Word(8n)>) -> Data:
   {Dc.Wasm.decode.token(Word.to_nat(8n, b), s) == Some{Dc.Wasm.Decoded{Dc.Wasm.Token.instr{i}, m}} : Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>}
@@ -127,21 +115,22 @@ def Tok(-b: Word(8n), -s: List<&2, Word(8n)>, -i: Sx.Wasm.Instr, -m: List<&2, Wo
 def tok(-b: Word(8n), -s: List<&2, Word(8n)>, +m: List<&2, Word(8n)>, -i: Sx.Wasm.Instr, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, +f: Nat,
   hs: Skips(s, m), ht: Tok(b, s, i, m)) -> Rd(f, Con{b, s}, ys, st, m, Con{i, ys}, st):
   (+j, e) = hs
+  -t1 = go(Nat.add(Sd.Name.len(m), Nat.add(j, f)), m, Con{i, ys}, st)
   (Nat.add(j, f),
     (%Equal.sym(Maybe<&2, Dc.Wasm.Decoded<Dc.Wasm.Token>>, Dc.Wasm.decode.token(Word.to_nat(8n, b), s), Some{Dc.Wasm.Decoded{Dc.Wasm.Token.instr{i}, m}}, ht) :
-      {Dc.Wasm.decode.instrs.then(_, ys, st, r => zs => su => go(Nat.add(len(s), f), r, zs, su)) == go(Nat.add(len(m), Nat.add(j, f)), m, Con{i, ys}, st) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>};
-     %K.add.assoc(len(m), j, f) : {go(Nat.add(len(s), f), m, Con{i, ys}, st) == go(_, m, Con{i, ys}, st) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>};
-     Equal.cong(Nat, Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, n => go(Nat.add(n, f), m, Con{i, ys}, st), len(s), Nat.add(len(m), j), e)
-     : {go(Nat.add(len(Con{b, s}), f), Con{b, s}, ys, st) == go(Nat.add(len(m), Nat.add(j, f)), m, Con{i, ys}, st) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}))
+      {Dc.Wasm.decode.instrs.then(_, ys, st, r => zs => su => go(Nat.add(Sd.Name.len(s), f), r, zs, su)) == t1 : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>};
+     %K.add.assoc(Sd.Name.len(m), j, f) : {go(Nat.add(Sd.Name.len(s), f), m, Con{i, ys}, st) == go(_, m, Con{i, ys}, st) : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>};
+     Equal.cong(Nat, Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>, n => go(Nat.add(n, f), m, Con{i, ys}, st), Sd.Name.len(s), Nat.add(Sd.Name.len(m), j), e)
+     : {go(Nat.add(Sd.Name.len(Con{b, s}), f), Con{b, s}, ys, st) == t1 : Maybe<&2, Dc.Wasm.Decoded<List<&2, Sx.Wasm.Instr>>>}))
 
 # Operations of one byte
 # ----------------------
 
 def absurd(-f: Nat, -b: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, -m: List<&2, Word(8n)>, -zs: List<&2, Sx.Wasm.Instr>, -su: List<&2, Dc.Wasm.Open>,
-  h: {False{} == True{} : Bool}) -> Rd(f, b, ys, st, m, zs, su):
+  h: K.Yes(False{})) -> Rd(f, b, ys, st, m, zs, su):
   K.ff(Rd(f, b, ys, st, m, zs, su), h)
 
-def op(o: C.Op, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: {Maybe.is_some(&2, U32, C.Op.byte(o)) == True{} : Bool}) ->
+def op(o: C.Op, -m: List<&2, Word(8n)>, -ys: List<&2, Sx.Wasm.Instr>, -st: List<&2, Dc.Wasm.Open>, f: Nat, h: K.Yes(Maybe.is_some(&2, U32, C.Op.byte(o)))) ->
   Rd(f, C.Op.put(C.Op.byte(o), m), ys, st, m, Con{C.Op.instr(o), ys}, st):
   match o:
     case C.Op.unreachable{}:

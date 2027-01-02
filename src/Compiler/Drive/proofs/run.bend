@@ -25,9 +25,10 @@ import ../impl.bend as Dr
 import ./den.bend as D
 import ./rel.bend as R
 import ../../../Shared/proofs/split.bend as By
-
-def Alt(-A: Data, -B: Data) -> Data:
-  Sigma<&2, &2, Bool, b => R.Data.if(b, A, B)>
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/shared.bend as Sd
+import ../../../Shared/proofs/divide.bend as Dv
+import ./terms.bend as Te
 
 def Val.with(fd: Bool, u: Cd.Val) -> Cd.Val:
   match fd:
@@ -41,7 +42,7 @@ def Turn.start.if(+fd: Bool, k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: Lis
     case None{}:
       Sp.Book.begin(ds, i)
     case Some{f}:
-      Cd.Step.app(Bw.Defs.code(ds, fd, Nv.Sigs.of(ds)), False{}, Val.with(fd, f), Sp.Val.of(Pg.Program.bytes(i)), Nil{})
+      Cd.Step.app(Bw.code.of(ds, fd), False{}, Val.with(fd, f), Te.of.bytes(i), Nil{})
 
 def Turn.start(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)>) -> Cd.Step:
   Turn.start.if(Bw.Book.found(ds), k, ds, i)
@@ -49,8 +50,7 @@ def Turn.start(k: Maybe<&2, Cd.Val>, +ds: List<&2, Bk.Def>, i: List<&2, Word(8n)
 # the run of x is a turn of a session with its book
 def Real(+x: R.Cx) -> Data:
   Sigma<&2, &2, List<&2, List<&2, Word(8n)>>, js => Sigma<&2, &2, Maybe<&2, Cd.Val>, k => Sigma<&2, &2, List<&2, Word(8n)>, i =>
-    R.P3(Nu.Waits(js, k, D.Env.book(R.Cx.env(x))), {R.Cx.at(x, 0n) == Turn.start(k, D.Env.book(R.Cx.env(x)), i) : Cd.Step},
-      {R.Cx.words(x) == Nu.Start.words(k, i) : Nat})>>>
+    K1.P3(Nu.Waits(js, k, D.Env.book(R.Cx.env(x))), {R.Cx.at(x, 0n) == Turn.start(k, D.Env.book(R.Cx.env(x)), i) : Cd.Step}, {R.Cx.words(x) == Nu.Start.words(k, i) : Nat})>>>
 
 # Lists
 # -----
@@ -109,11 +109,15 @@ def Stack.takes(+E: D.Env, fs: List<&2, Fl.Frame>, g: Bool) -> Bool:
     case Nil{}:
       Bool.not(g)
     case Con{Fl.Frame{+f, _}, rest}:
-      Bool.and(Cd.Bool.is_eq(Fn.waits(E, f), g), Stack.takes(E, rest, Fn.gives(E, f)))
+      Bool.and(Sd.Bool.is_eq(Fn.waits(E, f), g), Stack.takes(E, rest, Fn.gives(E, f)))
 
 # fs are the frames kf of K, and they take a list (g) or a term
 def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
-  R.P2({D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>}, R.True(Stack.takes(E, fs, g)))
+  K1.P2({D.Stack.den(E, fs) == Some{kf} : Maybe<&2, List<&2, Cd.Frame>>}, K1.Yes(Stack.takes(E, fs, g)))
+
+def Below.env(-x: R.Cx, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
+  Below(R.Cx.env(x), False{}, fs, kf)
+
 
 # Starts
 # ------
@@ -121,8 +125,7 @@ def Below(-E: D.Env, -g: Bool, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>)
 # after n steps, K is where a block of the template t starts with the values env on the
 # frames kf; and K held what the block needs, and what it gets (R.Place). l: what it gets
 def Place(-l: D.Fit, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -kf: List<&2, Cd.Frame>) -> Data:
-  R.P3(R.At(x, n, D.Tpl.pos.if(l, t, R.Cx.env(x), env, kf)), R.Held(x, n, 4n, D.Tpl.words(t, R.Cx.env(x), env, kf)),
-    Sigma<&2, &2, Cd.Val, ys => R.P2(R.Is(D.Val.den(R.Cx.env(x), env), ys), R.Held(x, n, 5n, R.Gives(ys, kf)))>)
+  K1.P3(R.At(x, n, D.Tpl.pos.if(l, t, R.Cx.env(x), env, kf)), R.Held(x, n, 4n, D.Tpl.words(t, R.Cx.env(x), env, kf)), Sigma<&2, &2, Cd.Val, ys => K1.P2(R.is.den(x, env, ys), R.Held(x, n, 5n, R.Gives(ys, kf)))>)
 
 # K has the arguments of a call in one list, and held it: the plain code makes this list
 # again from the values that the block of the calls gets. A function that has such a list
@@ -139,8 +142,7 @@ def Called(w: Fl.Way, f: Nt.Fn, -x: R.Cx, -n: Nat) -> Data:
 # the block f, of the template t, starts with the values env on the frames fs, and K is
 # there after n steps
 def Begins(-f: Nt.Fn, -t: Dr.Tpl, -x: R.Cx, -n: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>, -kf: List<&2, Cd.Frame>) -> Data:
-  R.P4({D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}, Below(R.Cx.env(x), Fn.gives(R.Cx.env(x), f), fs, kf),
-    Place(D.Fn.gets(R.Cx.env(x), f), t, x, n, env, kf), Called(R.Tpl.way(t), f, x, n))
+  K1.P4({D.Spec.at(R.Cx.env(x), f) == Some{t} : Maybe<&2, Dr.Tpl>}, Below(R.Cx.env(x), Fn.gives(R.Cx.env(x), f), fs, kf), Place(D.Fn.gets(R.Cx.env(x), f), t, x, n, env, kf), Called(R.Tpl.way(t), f, x, n))
 
 # Ranks
 # -----
@@ -177,6 +179,10 @@ def Rank.of(f: Nt.Fn, t: Dr.Tpl) -> Nat:
     case Dr.Tpl{w, _, _, sl}:
       Nat.add(Way.rank(w), Nat.add(Fn.rank(f), Slow.rank(sl)))
 
+def of.value(+k: List<&2, Word(8n)>, +u: Nat, d: Bool, ds: List<&2, Bool>) -> Nat:
+  Rank.of(Nt.Fn.value(k, u), Dr.Def.part(k, d, u, ds))
+
+
 # a block of the rank r where K is after m steps comes later than one of the rank q where
 # K is after n steps
 def Later(+n: Nat, +m: Nat, q: Nat, r: Nat) -> Bool:
@@ -190,7 +196,11 @@ def Later(+n: Nat, +m: Nat, q: Nat, r: Nat) -> Bool:
 
 # K is at p after more than n steps, and held w words but for c
 def Gets(-x: R.Cx, -n: Nat, -p: Cd.Step, -c: Nat, -w: Nat) -> Data:
-  Sigma<&2, &2, Nat, m => R.P3(R.True(Nat.is_lt(n, m)), {R.Cx.at(x, m) == p : Cd.Step}, R.Held(x, m, c, w))>
+  Sigma<&2, &2, Nat, m => K1.P3(K1.Yes(Nat.is_lt(n, m)), {R.Cx.at(x, m) == p : Cd.Step}, R.Held(x, m, c, w))>
+
+def Gets.ret(-x: R.Cx, -n0: Nat, -v: Cd.Val, -kf: List<&2, Cd.Frame>) -> Data:
+  Gets(x, n0, Cd.Step.ret(v, kf), 4n, R.Hands(v, kf))
+
 
 # the value of the atom a is u in K, and no list
 def Term(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -u: Cd.Val) -> Data:
@@ -200,12 +210,12 @@ def Term(-x: R.Cx, -env: Fl.Val, -a: Fl.Atom, -u: Cd.Val) -> Data:
 # that started after n steps
 def Enters(-g: Nt.Fn, -w: Fl.Way, -x: R.Cx, -n: Nat, -q: Nat, -env: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
   Sigma<&2, &2, Dr.Tpl, t => Sigma<&2, &2, Nat, m => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-    R.P3({R.Tpl.way(t) == w : Fl.Way}, R.True(Later(n, m, q, Rank.of(g, t))), Begins(g, t, x, m, env, fs, kf))>>>
+    K1.P3({R.Tpl.way(t) == w : Fl.Way}, K1.Yes(Later(n, m, q, Rank.of(g, t))), Begins(g, t, x, m, env, fs, kf))>>>
 
 # K gives the value v to the frames fs too: a list with a value (g), or a term
 def Rets(-x: R.Cx, -n: Nat, -v: Fl.Val, -fs: List<&2, Fl.Frame>) -> Data:
   Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf => Sigma<&2, &2, Bool, g =>
-    R.P4(R.Is(D.Val.den(R.Cx.env(x), v), u), R.True(D.Val.fits(D.Fit.sort(g), u)), Below(R.Cx.env(x), g, fs, kf), Gets(x, n, Cd.Step.ret(u, kf), 4n, R.Hands(u, kf)))>>>
+    K1.P4(R.is.den(x, v, u), K1.Yes(D.Val.fits(Dv.one(g), u)), Below(R.Cx.env(x), g, fs, kf), Gets.ret(x, n, u, kf))>>>
 
 # K does something else, but the block of the first frame starts right with v
 def Pops(fs: List<&2, Fl.Frame>, -x: R.Cx, -n: Nat, -q: Nat, -v: Fl.Val) -> Data:
@@ -221,27 +231,25 @@ def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
     case Fl.State{c, +env, +fs}:
       match c:
         case Fl.Code.ret{a}:
-          Sigma<&2, &2, Fl.Val, v => R.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, Alt(Rets(x, n, v, fs), Pops(fs, x, n, q, v)))>
+          Sigma<&2, &2, Fl.Val, v => K1.P2({Fl.Atom.val(env, a) == Some{v} : Maybe<&2, Fl.Val>}, K1.Alt(Rets(x, n, v, fs), Pops(fs, x, n, q, v)))>
         case Fl.Code.eval{a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P3(Term(x, env, a, u), Below(R.Cx.env(x), False{}, fs, kf), Gets(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf)))>>
+            K1.P3(Term(x, env, a, u), Below.env(x, fs, kf), Gets(x, n, Cd.Step.eval(u, kf), 0n, R.Hands(u, kf)))>>
         case Fl.Code.app{d, f, a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P4(Term(x, env, f, u), Term(x, env, a, v), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.app(R.Cx.defs(x), d, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+            K1.P4(Term(x, env, f, u), Term(x, env, a, v), Below.env(x, fs, kf), Gets(x, n, R.app.defs(x, d, u, v, kf), 0n, R.add.Hands(u, v, kf)))>>>
         case Fl.Code.apply{t, f, a}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P5(Term(x, env, f, u), R.Atom.is(R.Cx.env(x), env, a, v), R.True(Ks.Val.are_terms(v)), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+            R.P5(Term(x, env, f, u), R.Atom.is(R.Cx.env(x), env, a, v), K1.Yes(Ks.Val.are_terms(v)), Below.env(x, fs, kf),
+              Gets(x, n, Cd.Step.apply(R.Cx.defs(x), t, u, v, kf), 0n, R.add.Hands(u, v, kf)))>>>
         case Fl.Code.min{a, b}:
           Sigma<&2, &2, Cd.Val, u => Sigma<&2, &2, Cd.Val, v => Sigma<&2, &2, List<&2, Cd.Frame>, kf =>
-            R.P4(Term(x, env, a, u), Term(x, env, b, v), Below(R.Cx.env(x), False{}, fs, kf),
-              Gets(x, n, Cd.Step.min(u, v, kf), 0n, Nat.add(Sp.Val.words(u, False{}), R.Hands(v, kf))))>>>
+            K1.P4(Term(x, env, a, u), Term(x, env, b, v), Below.env(x, fs, kf), Gets(x, n, Cd.Step.min(u, v, kf), 0n, R.add.Hands(u, v, kf)))>>>
         case Fl.Code.jump{g, as}:
-          Sigma<&2, &2, Fl.Val, vs => R.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(g, Fl.Way.run{}, x, n, q, vs, fs))>
+          Sigma<&2, &2, Fl.Val, vs => K1.P2({Fl.Atom.vals(env, as) == Some{vs} : Maybe<&2, Fl.Val>}, Enters(g, Fl.Way.run{}, x, n, q, vs, fs))>
         # an instruction that is stuck, where K is stuck too
         case c0:
-          R.P2({Fl.State.step(Nil{}, Fl.State{c0, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x))
+          K1.P2({Fl.State.step(Nil{}, Fl.State{c0, env, fs}) == Fl.Step.stuck{} : Fl.Step}, R.Stuck(x))
 
 # Blocks
 # ------
@@ -250,8 +258,7 @@ def End.right(e: Fl.State, -x: R.Cx, -n: Nat, -q: Nat) -> Data:
 # steps and has the rank q. On the way it holds at most 8 words more than K did
 def Runs(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State) -> Data:
   Sigma<&2, &2, Nat, j => Sigma<&2, &2, Fl.State, e =>
-    R.P3({Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step},
-      R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s})), End.right(e, x, n, q))>>
+    K1.P3({Fl.State.run(j, Fs.Prog.blocks(p), Fl.Step.next{s}) == Fl.Step.next{e} : Fl.Step}, R.Ever(x, Fs.Run.words(j, Fs.Prog.blocks(p), Fl.Step.next{s})), End.right(e, x, n, q))>>
 
 # the block f of the program p, with the template t and the code c, does what K does. E:
 # the templates of all blocks

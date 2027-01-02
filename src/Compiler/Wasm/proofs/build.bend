@@ -28,6 +28,7 @@ import ../../proofs/core.bend as Co
 import ./modules.bend as Mo
 import ../Build/program.bend as Bup
 import ../Build/impl.bend as Bui
+import ./terms.bend as Te
 
 # Cases
 # -----
@@ -48,9 +49,11 @@ def with.homes(+ds: List<&2, Bk.Def>, -P: Mo.Bytes() -> Type, +n: Nat, +w: Mo.By
 def first.none(-P: Mo.Bytes() -> Type, -q: Mo.Bytes(), h: P(q)) -> P(Bd.Module.first(None{}, v => q)):
   h
 
-def book.all(+ds: List<&2, Bk.Def>, -P: Mo.Bytes() -> Type, +n: Nat, -q: Mo.Bytes(), progs: Progs(ds, P), quick: @no: {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(q)) ->
-  P(Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => q))):
-  {\{Some: +w2 => e3 => with.homes(ds, P, n, w2, Bup.module.prog(n, ds, w2, e3), progs); \{None: e3 => first.none(P, Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => q), {\{Some: +w => e2 => with.homes(ds, P, 0n, w, Bup.module.prog(0n, ds, w, e2), progs); \{None: e2 => first.none(P, q, quick(e2)); \{}}} : @m2: Maybe<&2, Mo.Bytes()> -> @e2: {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == m2 : Maybe<&2, List<&2, Word(8n)>>} -> P(Bd.Module.first(m2, v3 => q))}(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), {==})); \{}}} : @m3: Maybe<&2, Mo.Bytes()> -> @e3: {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)) == m3 : Maybe<&2, List<&2, Word(8n)>>} -> P(Bd.Module.first(m3, u3 => Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => q)))}(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)), {==})
+def book.all(+ds: List<&2, Bk.Def>, -P: Mo.Bytes() -> Type, +n: Nat, -q: Mo.Bytes(), progs: Progs(ds, P), quick: @no: {Te.module.of(ds) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(q)) ->
+  P(Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Te.module.of(ds), v => q))):
+  +t2 = Te.module.of(ds)
+  +t1 = Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds))
+  {\{Some: +w2 => e3 => with.homes(ds, P, n, w2, Bup.module.prog(n, ds, w2, e3), progs); \{None: e3 => first.none(P, Bd.Module.first(t2, v => q), {\{Some: +w => e2 => with.homes(ds, P, 0n, w, Bup.module.prog(0n, ds, w, e2), progs); \{None: e2 => first.none(P, q, quick(e2)); \{}}} : @m2: Maybe<&2, Mo.Bytes()> -> @e2: {t2 == m2 : Maybe<&2, List<&2, Word(8n)>>} -> P(Bd.Module.first(m2, v3 => q))}(t2, {==})); \{}}} : @m3: Maybe<&2, Mo.Bytes()> -> @e3: {t1 == m3 : Maybe<&2, List<&2, Word(8n)>>} -> P(Bd.Module.first(m3, u3 => Bd.Module.first(t2, v => q)))}(t1, {==})
 
 # The forms of a compile
 # ----------------------
@@ -66,18 +69,6 @@ def form.build(+n: Nat, +p: Mo.Bytes()) -> {Bui.Bytes.build.of(Bd.Own{}, Bd.Byte
 def form.rt(+o: Bd.Own) -> {Bui.Own.runtime(o) == Ob.Obj.of(Bd.Own.funs(o)) : Ob.Obj}:
   {==}
 
-def form.plain(+n: Nat, +ds: List<&2, Bk.Def>) -> {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}:
-  {==}
-
-def form.book(+o: Bd.Own, +n: Nat, +ds: List<&2, Bk.Def>) ->
-  {Bd.Module.first(Bui.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Ob.Obj.of(Bd.Own.funs(o)), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(Ob.Obj.of(Bd.Own.funs(o)), Nt.Status.memory()))) ==
-    Bui.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}:
-  %form.rt(o) :
-    {Bd.Module.first(Bui.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(_, Nt.Status.memory()))) == Bui.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
-  %form.plain(n, ds) :
-    {Bd.Module.first(Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Bui.Own.runtime(o), Bd.Defs.of(ds), _), v => Bui.Status.module(Bui.Own.runtime(o), Nt.Status.memory()))) == Bui.Bytes.build.of(o, True{}, n, Some{ds}) : List<&2, Word(8n)>}
-  {==}
-
 def own.is() -> {Rt.Runtime.funs() == Bd.Own.funs(Bd.Own{}) : List<&2, Nt.Fun>}:
   So.same.eq(Rt.Runtime.funs(), Bd.Own.funs(Bd.Own{}), ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, ({==}, Unit{}))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))))
 
@@ -91,22 +82,25 @@ def status.big() -> {Ss.Status.word(False{}) == Nt.Status.memory() : Nt.Wd}:
 
 # the book has 2^26 bytes or more
 def case.big(-P: Mo.Bytes() -> Type, +n: Nat, -r: Maybe<List<&2, Bk.Def>>, h: P(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})))) -> P(Bui.Bytes.build.of(Bd.Own{}, False{}, n, r)):
-  %{(%form.rt(Bd.Own{}) : {Bui.Status.module(_, Nt.Status.memory()) == Bui.Bytes.build.of(Bd.Own{}, False{}, n, r) : List<&2, Word(8n)>}; {==}) : {Bui.Status.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), Nt.Status.memory()) == Bui.Bytes.build.of(Bd.Own{}, False{}, n, r) : List<&2, Word(8n)>}} : P(_)
+  -t1 = Bui.Bytes.build.of(Bd.Own{}, False{}, n, r)
+  %{(%form.rt(Bd.Own{}) : {Bui.Status.module(_, Nt.Status.memory()) == t1 : List<&2, Word(8n)>}; {==}) : {Bui.Status.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), Nt.Status.memory()) == t1 : List<&2, Word(8n)>}} : P(_)
   %own.is() : P(Bui.Status.module(Ob.Obj.of(_), Nt.Status.memory()))
   %status.big() : P(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _))
   h
 
 # the bytes are no book
 def case.none(-P: Mo.Bytes() -> Type, +n: Nat, h: P(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(True{})))) -> P(Bui.Bytes.build.of(Bd.Own{}, True{}, n, None{})):
-  %{(%form.rt(Bd.Own{}) : {Bui.Status.module(_, Nt.Status.none()) == Bui.Bytes.build.of(Bd.Own{}, True{}, n, None{}) : List<&2, Word(8n)>}; Wk.heads.eq(Word(8n), Bui.Status.module(Bui.Own.runtime(Bd.Own{}), Nt.Status.none()), Bui.Bytes.build.of(Bd.Own{}, True{}, n, None{}), {==})) : {Bui.Status.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), Nt.Status.none()) == Bui.Bytes.build.of(Bd.Own{}, True{}, n, None{}) : List<&2, Word(8n)>}} : P(_)
-  %own.is() : P(Bui.Status.module(Ob.Obj.of(_), Nt.Status.none()))
-  %{{==} : {Ss.Status.word(True{}) == Nt.Status.none() : Nt.Wd}} : P(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _))
+  +t2 = Nt.Status.none()
+  +t1 = Bui.Bytes.build.of(Bd.Own{}, True{}, n, None{})
+  %{(%form.rt(Bd.Own{}) : {Bui.Status.module(_, t2) == t1 : List<&2, Word(8n)>}; Wk.heads.eq(Word(8n), Bui.Status.module(Bui.Own.runtime(Bd.Own{}), t2), t1, {==})) : {Bui.Status.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), t2) == t1 : List<&2, Word(8n)>}} : P(_)
+  %own.is() : P(Bui.Status.module(Ob.Obj.of(_), t2))
+  %{{==} : {Ss.Status.word(True{}) == t2 : Nt.Wd}} : P(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _))
   h
 
 # the book ds
 def case.book(-P: Mo.Bytes() -> Type, +n: Nat, +ds: List<&2, Bk.Def>, progs: Progs(ds, P),
   quick: @no: {Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)) == None{} : Maybe<&2, List<&2, Word(8n)>>} -> P(Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})))) -> P(Bui.Bytes.build.of(Bd.Own{}, True{}, n, Some{ds})):
-  %form.book(Bd.Own{}, n, ds) : P(_)
+  %{(%form.rt(Bd.Own{}) : {Bd.Module.first(Bui.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(_, Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(_, Nt.Status.memory()))) == Bui.Bytes.build.of(Bd.Own{}, True{}, n, Some{ds}) : List<&2, Word(8n)>}; %{{==} : {Bd.Known.plain(Bd.Known.of(n, ds)) == Bd.Known.of(0n, ds) : Bd.Known}} : {Bd.Module.first(Bui.Book.module(Bui.Own.runtime(Bd.Own{}), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Bui.Own.runtime(Bd.Own{}), Bd.Defs.of(ds), _), v => Bui.Status.module(Bui.Own.runtime(Bd.Own{}), Nt.Status.memory()))) == Bui.Bytes.build.of(Bd.Own{}, True{}, n, Some{ds}) : List<&2, Word(8n)>}; {==}) : {Bd.Module.first(Bui.Book.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(Ob.Obj.of(Bd.Own.funs(Bd.Own{})), Nt.Status.memory()))) == Bui.Bytes.build.of(Bd.Own{}, True{}, n, Some{ds}) : List<&2, Word(8n)>}} : P(_)
   %own.is() : P(Bd.Module.first(Bui.Book.module(Ob.Obj.of(_), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Ob.Obj.of(_), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(Ob.Obj.of(_), Nt.Status.memory()))))
   %status.big() : P(Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(n, ds)), u => Bd.Module.first(Bui.Book.module(Ob.Obj.of(Rt.Runtime.funs()), Bd.Defs.of(ds), Bd.Known.of(0n, ds)), v => Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), _))))
   book.all(ds, P, n, Bui.Status.module(Ob.Obj.of(Rt.Runtime.funs()), Ss.Status.word(False{})), progs, no => quick(no))

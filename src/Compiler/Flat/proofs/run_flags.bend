@@ -33,9 +33,7 @@ def side.flags(s: Nt.Side, -ns: Nm.Trie<Fc.Info>, -as: List<&2, Bool>, d: Cd.Def
       sites.flags(Ps.Code.sites(c, [Ps.Lv.list{Fl.Atom.imm{Fl.Val.nil{}}, 0n}], 0n), Nt.Home.def{s, k}, 1n)
     case Nt.Side.call{} Cd.Def.fun{_, _, _}:
       Unit{}
-    case Nt.Side.value{} Cd.Def.run{_, _}:
-      Unit{}
-    case Nt.Side.value{} Cd.Def.fun{_, _, _}:
+    case Nt.Side.value{} _:
       Unit{}
     case Nt.Side.tree{} Cd.Def.run{_, _}:
       Unit{}

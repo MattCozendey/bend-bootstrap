@@ -14,6 +14,7 @@ import ../../Code/impl.bend as Cd
 import ../../Naive/impl.bend as Nv
 import ./bytes.bend as By
 import ../../../Shared/proofs/split.bend as Sz
+import ./terms.bend as Te
 
 def Me() -> Data:
   Maybe<&2, List<&2, Word(8n)>>
@@ -25,7 +26,7 @@ def Out.slim(o: Nv.Out) -> Data:
 
 # c soon makes a call. This is so for the codes of a term that no argument waits for
 def Soon(c: Cd.Code) -> Data:
-  By.Ok(Nat.is_lt(By.Code.saves(c), 4n))
+  K.Yes(Nat.is_lt(By.Code.saves(c), 4n))
 
 def Out.soon(o: Nv.Out) -> Data:
   match o:
@@ -37,7 +38,7 @@ def Res.soon(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out) -> Data:
     case Nil{} None{}:
       Out.soon(o)
     case _ _:
-      By.Ok(True{})
+      K.Yes(True{})
 
 def Res(+ds: List<&2, Nv.Pend>, +me: Me(), +o: Nv.Out) -> Data:
   K.P2(Out.slim(o), Res.soon(ds, me, o))
@@ -49,9 +50,9 @@ def Res(+ds: List<&2, Nv.Pend>, +me: Me(), +o: Nv.Out) -> Data:
 def Light(ops: List<&2, Nv.Op>) -> Data:
   match ops:
     case Nil{}:
-      By.Ok(True{})
+      K.Yes(True{})
     case Con{Nv.Op.unpair{_}, _}:
-      By.Ok(False{})
+      K.Yes(False{})
     case Con{_, rest}:
       Light(rest)
 
@@ -98,14 +99,14 @@ def ops.soon(ops: List<&2, Nv.Op>, +c: Cd.Code, l: Light(ops), h: Soon(c)) -> So
     case Nil{}:
       h
     case Con{Nv.Op.open{+a}, +rest}:
-      ops.soon(rest, Cd.Code.open{a, c}, l, Sz.nat(By.Code.saves(c), n => @h2: By.Ok(Nat.is_lt(n, 4n)) -> By.Ok(Nat.is_lt(Nat.max(1n, n), 4n)), h2 => {==}, _ => h2 => h2)(h))
+      ops.soon(rest, Cd.Code.open{a, c}, l, Sz.nat(By.Code.saves(c), n => @h2: K.Yes(Nat.is_lt(n, 4n)) -> K.Yes(Nat.is_lt(Nat.max(1n, n), 4n)), h2 => {==}, _ => h2 => h2)(h))
     case Con{Nv.Op.con{+a, +b}, +rest}:
       ops.soon(rest, Cd.Code.con{a, b, c}, l, {==})
     case Con{Nv.Op.unpair{_}, _}:
       K.ff(Soon(Nv.Ops.code(ops, c)), l)
 
 def wait.soon(+a: List<&2, Bool>, +b: List<&2, Bool>, +f: Cd.Code, +c: Cd.Code) -> Soon(Nv.Code.wait(a, b, f, c)):
-  {\{Nv.Ops: +ops => +x => +n => l2 => ops.soon(ops, Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)}, l2, {==}); \{}} : @o2: Nv.Ops -> @l2: Ops.light(o2) -> Soon(Nv.Code.wait.of(o2, a, b, f, c))}(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), trim.light(a, b, Nv.Mask.gone(a, b), Nv.Atom.e(), 1n, Nil{}, Nil{}, {==}))
+  {\{Nv.Ops: +ops => x => n => l2 => ops.soon(ops, Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)}, l2, {==}); \{}} : @o2: Nv.Ops -> @l2: Ops.light(o2) -> Soon(Nv.Code.wait.of(o2, a, b, f, c))}(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}), trim.light(a, b, Nv.Mask.gone(a, b), Nv.Atom.e(), 1n, Nil{}, Nil{}, {==}))
 
 # Lists and environments
 # ----------------------
@@ -139,7 +140,7 @@ def trim(+me: Me(), +a: List<&2, Bool>, +b: List<&2, Bool>, +e: Cd.Atom, +n: Nat
   ops.enter(me, Nv.Ops.trim(a, b, e, n, Nil{}), ds, p, c, h)
 
 def wait(+a: List<&2, Bool>, +b: List<&2, Bool>, -f: Cd.Code, +c: Cd.Code, hf: By.Slim(f), hc: By.Slim(c), g: Soon(c)) -> By.Slim(Nv.Code.wait(a, b, f, c)):
-  {\{Nv.Ops: ops => +x => +n => ops.code(ops, Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)}, (({==}, {\{Nv.Ops: +ops2 => +a2 => _ => l2 => ops.soon(ops2, Nv.Code.enter(Nil{}, None{}, a2, Nv.Atom.p(), c), l2, {\{Nil: \{None: g; \{Some: _ => g; \{}}}; \{Con: _ => _ => _ => g; \{}}} : @ds2: List<&2, Nv.Pend> -> @me2: Me() -> Soon(Nv.Code.enter(ds2, me2, a2, Nv.Atom.p(), c))}(Nil{}, None{})); \{}} : @o2: Nv.Ops -> @l2: Ops.light(o2) -> Soon(Nv.Ops.enter(None{}, o2, Nil{}, Nv.Atom.p(), c))}(Nv.Ops.trim(b, a, Nv.Atom.e(), n, Nil{}), trim.light(b, a, Nv.Mask.gone(b, a), Nv.Atom.e(), n, Nil{}, Nil{}, {==}))), (hf, trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, hc)))); \{}} : @o3: Nv.Ops -> By.Slim(Nv.Code.wait.of(o3, a, b, f, c))}(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}))
+  {\{Nv.Ops: ops => x => +n => ops.code(ops, Cd.Code.push{f, [x], Nv.Code.trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c)}, (({==}, {\{Nv.Ops: ops2 => +a2 => _ => l2 => ops.soon(ops2, Nv.Code.enter(Nil{}, None{}, a2, Nv.Atom.p(), c), l2, {\{Nil: \{None: g; \{Some: _ => g; \{}}}; \{Con: _ => _ => _ => g; \{}}} : @ds2: List<&2, Nv.Pend> -> @me2: Me() -> Soon(Nv.Code.enter(ds2, me2, a2, Nv.Atom.p(), c))}(Nil{}, None{})); \{}} : @o2: Nv.Ops -> @l2: Ops.light(o2) -> Soon(Nv.Ops.enter(None{}, o2, Nil{}, Nv.Atom.p(), c))}(Nv.Ops.trim(b, a, Nv.Atom.e(), n, Nil{}), trim.light(b, a, Nv.Mask.gone(b, a), Nv.Atom.e(), n, Nil{}, Nil{}, {==}))), (hf, trim(None{}, b, a, Nv.Atom.e(), n, Nil{}, Nv.Atom.p(), c, hc)))); \{}} : @o3: Nv.Ops -> By.Slim(Nv.Code.wait.of(o3, a, b, f, c))}(Nv.Ops.trim(a, b, Nv.Atom.e(), 1n, Nil{}))
 
 def then(-f: Cd.Code, -c: Cd.Code, hf: By.Slim(f), hc: By.Slim(c), g: Soon(c)) -> By.Slim(Nv.Code.then(f, c)):
   (({==}, g), (hf, hc))
@@ -155,7 +156,7 @@ def leaf.with(+ds: List<&2, Nv.Pend>, +me: Me(), o: Nv.Out, h: Out.slim(o), g: O
     case Nv.Out{+s, +c, _, _, _}:
       (i, _) = h
       (j, _) = g
-      value(s, Nv.Pend.leaf(ds, me, c), {\{Nil: \{None: i; \{Some: _ => i; \{}}}; \{Con: +d => +rest => _ => {\{Nv.Ops: ops => +p => _ => ops.code(ops, Cd.Code.push{Cd.Code.apply{Nv.Pend.is_raw(Con{d, rest}), Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, (({==}, j), ({==}, i))); \{}} : @o2: Nv.Ops -> By.Slim(Nv.Pend.leaf.of(o2, Nv.Pend.is_raw(Con{d, rest}), c))}(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{})); \{}}} : @ds2: List<&2, Nv.Pend> -> @me2: Me() -> By.Slim(Nv.Pend.leaf(ds2, me2, c))}(ds, me))
+      value(s, Nv.Pend.leaf(ds, me, c), {\{Nil: \{None: i; \{Some: _ => i; \{}}}; \{Con: +d => +rest => _ => {\{Nv.Ops: ops => p => _ => ops.code(ops, Cd.Code.push{Cd.Code.apply{Nv.Pend.is_raw(Con{d, rest}), Cd.Atom.loc{1n}, Cd.Atom.loc{0n}}, [p], Cd.Code.cut{[Nv.Atom.e()], c}}, (({==}, j), ({==}, i))); \{}} : @o2: Nv.Ops -> By.Slim(Nv.Pend.leaf.of(o2, Nv.Pend.is_raw(Con{d, rest}), c))}(Nv.Pend.args.ops(Con{d, rest}, Nv.Atom.p(), 3n, Nil{})); \{}}} : @ds2: List<&2, Nv.Pend> -> @me2: Me() -> By.Slim(Nv.Pend.leaf(ds2, me2, c))}(ds, me))
 
 def out.leaf(ds: List<&2, Nv.Pend>, me: Me(), o: Nv.Out, h: Out.slim(o), g: Out.soon(o)) -> Res(ds, me, Nv.Out.leaf(ds, me, o)):
   match ds me:
@@ -186,9 +187,9 @@ def lam.bind(+me: Me(), +q: Bk.Quan, +s: List<&2, Bool>, +x: Cd.Atom, +n: Nat, +
 def Few(o: Nv.Mode) -> Data:
   match o:
     case Nv.Mode.case{n}:
-      {Nat.is_lt(n, 16n) == True{} : Bool}
+      K.Yes(Nat.is_lt(n, 16n))
     case _:
-      {True{} == True{} : Bool}
+      K.Yes(True{})
 
 def mat.code(+me: Me(), +o: Nv.Mode, -k: List<&2, Word(8n)>, +ds: List<&2, Nv.Pend>, +sh: List<&2, Bool>, -ch: Cd.Code, +sm: List<&2, Bool>, -cm: Cd.Code, ok: Few(o), h: By.Slim(ch), m: By.Slim(cm)) ->
   By.Slim(Nv.Mat.code(me, o, k, ds, sh, ch, sm, cm)):
@@ -198,7 +199,7 @@ def mat.code(+me: Me(), +o: Nv.Mode, -k: List<&2, Word(8n)>, +ds: List<&2, Nv.Pe
     case Nv.Mode.two{}:
       (trim(me, sh, sm, Nv.Atom.e(), 9n, Nv.Mat.hit(o, ds), Cd.Atom.loc{8n}, ch, h), trim(me, sm, sh, Nv.Atom.e(), 11n, Nv.Mat.miss(o, ds), Cd.Atom.loc{10n}, cm, m))
     case Nv.Mode.case{+n}:
-      (ok, ({\{Nv.Ops: ops => +p => +n2 => ops.code(ops, Nv.Code.trim(me, sh, sm, Nv.Atom.e(), n2, Nv.Mat.hit(o, ds), p, ch), trim(me, sh, sm, Nv.Atom.e(), n2, Nv.Mat.hit(o, ds), p, ch, h)); \{}} : @o2: Nv.Ops -> By.Slim(Nv.Mat.case.code(me, o2, sh, sm, Nv.Mat.hit(o, ds), ch))}(Nv.Ops.rebuild(Nv.Atoms.from(n, 5n, Nil{}), Cd.Atom.loc{4n}, Nat.add(5n, n), Nil{})), trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o, ds), Nv.Atom.p(), cm, m)))
+      (ok, ({\{Nv.Ops: ops => +p => +n2 => ops.code(ops, Nv.Code.trim(me, sh, sm, Nv.Atom.e(), n2, Nv.Mat.hit(o, ds), p, ch), trim(me, sh, sm, Nv.Atom.e(), n2, Nv.Mat.hit(o, ds), p, ch, h)); \{}} : @o2: Nv.Ops -> By.Slim(Nv.Mat.case.code(me, o2, sh, sm, Nv.Mat.hit(o, ds), ch))}(Te.rebuild.from(n)), trim(me, sm, sh, Nv.Atom.e(), 5n, Nv.Mat.miss(o, ds), Nv.Atom.p(), cm, m)))
     case Nv.Mode.unit{}:
       enter(Nv.Mat.hit(o, ds), me, Nv.Atom.e(), Nv.Atom.p(), ch, h)
     case Nv.Mode.none{}:
@@ -207,7 +208,7 @@ def mat.code(+me: Me(), +o: Nv.Mode, -k: List<&2, Word(8n)>, +ds: List<&2, Nv.Pe
 def arg.found(+me: Me(), o: Nv.Ops, -dead: Bool, +s: List<&2, Bool>, +v: List<&2, Bool>, +t: Bool, +ds: List<&2, Nv.Pend>, -c: Cd.Code, h: By.Slim(c)) -> By.Slim(Nv.Call.arg.found(me, o, dead, s, v, t, ds, c)):
   match o:
     case Nv.Ops{+ops, +x, +n}:
-      {\{Nv.Ops: ops2 => +p => +n2 => ops.code(ops2, Cd.Code.con{x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n2}, Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n2, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n2}, c)}}, trim(me, s, v, Nv.Atom.e(), 2n+n2, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n2}, c, h)); \{}} : @o2: Nv.Ops -> By.Slim(Nv.Call.arg.enter(me, o2, dead, s, v, x, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c))}(Nv.Pend.args.ops(ds, Nv.Atom.p(), n, ops))
+      {\{Nv.Ops: ops2 => p => +n2 => ops.code(ops2, Cd.Code.con{x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n2}, Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n2, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n2}, c)}}, trim(me, s, v, Nv.Atom.e(), 2n+n2, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, Cd.Atom.loc{1n+n2}, c, h)); \{}} : @o2: Nv.Ops -> By.Slim(Nv.Call.arg.enter(me, o2, dead, s, v, x, Con{Nv.Pend.arg{t}, Nv.Pend.args(ds)}, c))}(Nv.Pend.args.ops(ds, Nv.Atom.p(), n, ops))
 
 # with no argument that waits, the code soon makes a call
 def Arg.soon(ds: List<&2, Nv.Pend>, c: Cd.Code) -> Data:
@@ -215,7 +216,7 @@ def Arg.soon(ds: List<&2, Nv.Pend>, c: Cd.Code) -> Data:
     case Nil{}:
       Soon(c)
     case Con{_, _}:
-      By.Ok(True{})
+      K.Yes(True{})
 
 def found.soon(+me: Me(), o: Nv.Ops, +dead: Bool, +s: List<&2, Bool>, +v: List<&2, Bool>, +t: Bool, ds: List<&2, Nv.Pend>, +c: Cd.Code, l: Ops.light(o)) -> Arg.soon(ds, Nv.Call.arg.found(me, o, dead, s, v, t, ds, c)):
   match o ds:
@@ -227,7 +228,7 @@ def found.soon(+me: Me(), o: Nv.Ops, +dead: Bool, +s: List<&2, Bool>, +v: List<&
 def arg.out(ds: List<&2, Nv.Pend>, me: Me(), -s: List<&2, Bool>, -c: Cd.Code, h: By.Slim(c), g: Arg.soon(ds, c)) -> Res(ds, me, Nv.Call.arg.out(ds, me, s, c)):
   match ds me:
     case Nil{} None{}:
-      (run(s, Cd.Code.cut{[Nv.Atom.e(), Cd.Atom.nil{}, Cd.Atom.nil{}], c}, h), (g, ({==}, {==})))
+      (run(s, Te.cut.e(c), h), (g, ({==}, {==})))
     case Nil{} Some{_}:
       (value(s, c, h), {==})
     case Con{_, _} _:
@@ -246,22 +247,22 @@ def Both(+o: Nv.Out) -> Data:
 
 def spine.out(+ds: List<&2, Bool>, -k: List<&2, Word(8n)>, -r: Nat, +d: Bool, -s: List<&2, Bool>, -a: Cd.Code, -x: Cd.Code, +h: By.Slim(a), g: By.Slim(x), +ja: Soon(a), jx: Soon(x)) ->
   Both(Nv.Spine.out(ds, k, r, d, s, a, x)):
-  +y = {\{Nil: (({==}, jx), ({==}, g)); \{Con: +e => +rest => (({==}, ja), (spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}), h)); \{}}} : @ds2: List<&2, Bool> -> By.Slim(Nv.Spine.run(ds2, k, d, a, x))}(ds)
+  +y = {\{Nil: (({==}, jx), ({==}, g)); \{Con: e => rest => (({==}, ja), (spine.call(Con{d, Con{e, rest}}, Nv.Atom.e(), 1n, k, Nil{}), h)); \{}}} : @ds2: List<&2, Bool> -> By.Slim(Nv.Spine.run(ds2, k, d, a, x))}(ds)
   ((y, ((({==}, {==}), y), h)), ({\{Nil: {==}; \{Con: _ => _ => {==}; \{}}} : @ds3: List<&2, Bool> -> Soon(Nv.Spine.run(ds3, k, d, a, x))}(ds), ({==}, ja)))
 
 def run.both(-s: List<&2, Bool>, -c: Cd.Code, h: By.Slim(c), g: Soon(c)) -> Both(Nv.Out.run(s, c)):
   (run(s, c, h), (g, ({==}, {==})))
 
 def app.run(+dead: Bool, +sf: List<&2, Bool>, +cf: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, f: By.Slim(cf), g: By.Slim(x), jf: Soon(cf), jx: Soon(x)) ->
-  Both(Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}}, x), cf))):
-  +w = {Cd.Code.app{dead, Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
+  Both(Nv.Out.run(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(Te.app.loc(dead), x), cf))):
+  +w = {Te.app.loc(dead) : Cd.Code}
   run.both(Nv.Mask.or(sf, sx), Nv.Code.wait(sx, sf, Nv.Code.then(w, x), cf), wait(sx, sf, Nv.Code.then(w, x), cf, then(w, x, {==}, g, jx), f, jf), wait.soon(sx, sf, Nv.Code.then(w, x), cf))
 
 def run.out(+dead: Bool, p: Nv.Spine, +sf: List<&2, Bool>, +cf: Cd.Code, +af: Cd.Code, +sx: List<&2, Bool>, +x: Cd.Code, f: By.Slim(cf), a: By.Slim(af), +g: By.Slim(x), jf: Soon(cf), ja: Soon(af), +jx: Soon(x)) ->
   Both(Nv.Call.run.out(dead, p, sf, cf, af, sx, x)):
   match p:
     case Nv.Spine.of{+k, +ds, 1n+r}:
-      spine.out(ds, k, r, dead, Nv.Mask.or(sf, sx), Nv.Spine.args(ds, sf, af, sx, x), x, {\{Nil: (({==}, jx), ({==}, g)); \{Con: _ => _ => wait(sx, sf, Nv.Code.then(Nv.Spine.next(), x), af, then(Nv.Spine.next(), x, {==}, g, jx), a, ja); \{}}} : @ds2: List<&2, Bool> -> By.Slim(Nv.Spine.args(ds2, sf, af, sx, x))}(ds), g, {\{Nil: {==}; \{Con: _ => _ => wait.soon(sx, sf, Nv.Code.then(Nv.Spine.next(), x), af); \{}}} : @ds3: List<&2, Bool> -> Soon(Nv.Spine.args(ds3, sf, af, sx, x))}(ds), jx)
+      spine.out(ds, k, r, dead, Nv.Mask.or(sf, sx), Nv.Spine.args(ds, sf, af, sx, x), x, {\{Nil: (({==}, jx), ({==}, g)); \{Con: _ => _ => wait(sx, sf, Te.then.next(x), af, then(Nv.Spine.next(), x, {==}, g, jx), a, ja); \{}}} : @ds2: List<&2, Bool> -> By.Slim(Nv.Spine.args(ds2, sf, af, sx, x))}(ds), g, {\{Nil: {==}; \{Con: _ => _ => wait.soon(sx, sf, Te.then.next(x), af); \{}}} : @ds3: List<&2, Bool> -> Soon(Nv.Spine.args(ds3, sf, af, sx, x))}(ds), jx)
     case Nv.Spine.of{_, _, 0n}:
       app.run(dead, sf, cf, sx, x, f, g, jf, jx)
     case Nv.Spine.none{}:
@@ -286,7 +287,7 @@ def pick.soon(raw: Bool, -c: Cd.Code, -r: Cd.Code, h: Soon(c), g: Soon(r)) -> So
 def Call.soon(o: Nv.Call, f: Nv.Out) -> Data:
   match o:
     case Nv.Call.arg{_, _}:
-      By.Ok(True{})
+      K.Yes(True{})
     case Nv.Call.run{}:
       Out.soon(f)
 
@@ -294,7 +295,7 @@ def app.out(+me: Me(), o: Nv.Call, +dead: Bool, +ds: List<&2, Nv.Pend>, f: Nv.Ou
   match o f x:
     case Nv.Call.arg{+v, +t} Nv.Out{+s, +c, _, _, _} _:
       (+i, _) = h
-      arg.out(ds, me, Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, ds, c), Sz.maybe(Nat, v, v2 => By.Slim(Nv.Call.arg.code(me, v2, dead, s, t, ds, c)), arg.found(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, s, Nil{}, t, ds, c, i), +i2 => arg.found(me, Nv.Ops.entry(Nv.Mask.rank(s, i2), Nv.Atom.e(), 3n, Nil{}), dead, s, Nv.Mask.one(i2), t, ds, c, i)), Sz.maybe(Nat, v, v3 => Arg.soon(ds, Nv.Call.arg.code(me, v3, dead, s, t, ds, c)), found.soon(me, Nv.Ops{Nil{}, Cd.Atom.bad{}, 3n}, dead, s, Nil{}, t, ds, c, {==}), +i3 => found.soon(me, Nv.Ops.entry(Nv.Mask.rank(s, i3), Nv.Atom.e(), 3n, Nil{}), dead, s, Nv.Mask.one(i3), t, ds, c, entry.light(Nv.Mask.rank(s, i3), Nv.Atom.e(), 3n, Nil{}, {==}))))
+      arg.out(ds, me, Nv.Call.arg.needs(v, s), Nv.Call.arg.code(me, v, dead, s, t, ds, c), Sz.maybe(Nat, v, v2 => By.Slim(Nv.Call.arg.code(me, v2, dead, s, t, ds, c)), arg.found(me, Te.Ops.bad(), dead, s, Nil{}, t, ds, c, i), +i2 => arg.found(me, Te.entry.rank(s, i2), dead, s, Nv.Mask.one(i2), t, ds, c, i)), Sz.maybe(Nat, v, v3 => Arg.soon(ds, Nv.Call.arg.code(me, v3, dead, s, t, ds, c)), found.soon(me, Te.Ops.bad(), dead, s, Nil{}, t, ds, c, {==}), +i3 => found.soon(me, Te.entry.rank(s, i3), dead, s, Nv.Mask.one(i3), t, ds, c, entry.light(Nv.Mask.rank(s, i3), Nv.Atom.e(), 3n, Nil{}, {==}))))
     case Nv.Call.run{} Nv.Out{+sf, +cf, _, +af, +p} Nv.Out{+sx, +cx, +rx, _, _}:
       (+i, h2) = h
       (_, a) = h2
@@ -323,9 +324,10 @@ def ann.out(x: Nv.Out, h: Both(x)) -> Both(Nv.Ann.out(x)):
 
 # a frame that binds the value it waited for
 def let.code(+q: Bk.Quan, +sf: List<&2, Bool>, +cf: Cd.Code, +sv: List<&2, Bool>, +cv: Cd.Code, f: By.Slim(cf), v: By.Slim(cv), g: Soon(cv)) ->
-  Both(Nv.Out.run(Nv.Mask.or(Nv.Mask.tail(sf), sv), Nv.Code.wait(Nv.Mask.tail(sf), sv, Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf), cv))):
-  +w = Nv.Lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf)
-  run.both(Nv.Mask.or(Nv.Mask.tail(sf), sv), Nv.Code.wait(Nv.Mask.tail(sf), sv, w, cv), wait(Nv.Mask.tail(sf), sv, w, cv, lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf, f), v, g), wait.soon(Nv.Mask.tail(sf), sv, w, cv))
+  Both(Nv.Out.run(Nv.Mask.or(Nv.Mask.tail(sf), sv), Nv.Code.wait(Nv.Mask.tail(sf), sv, Te.bind.loc(q, sf, cf), cv))):
+  +t1 = Nv.Mask.tail(sf)
+  +w = Te.bind.loc(q, sf, cf)
+  run.both(Nv.Mask.or(t1, sv), Nv.Code.wait(t1, sv, w, cv), wait(t1, sv, w, cv, lam.bind(None{}, q, sf, Cd.Atom.loc{1n}, 2n, Nil{}, Nv.Atom.p(), cf, f), v, g), wait.soon(t1, sv, w, cv))
 
 def let.out(q: Bk.Quan, v: Nv.Out, f: Nv.Out, h: Both(v), g: Both(f)) -> Both(Nv.Let.out(q, v, f)):
   match q v f:
@@ -377,7 +379,7 @@ def rwt.out(a: Nv.Out, b: Nv.Out, h: Both(a), g: Both(b)) -> Both(Nv.Rwt.out(a, 
       (k, _) = h2
       (g1, _) = g
       (j, _) = g1
-      +w = {Cd.Code.rfl{Cd.Atom.loc{1n}, Cd.Code.cut{[Nv.Atom.e()], cf}} : Cd.Code}
+      +w = {Te.rfl.loc(cf) : Cd.Code}
       run.both(Nv.Mask.or(se, sf), Nv.Code.wait(sf, se, w, ce), wait(sf, se, w, ce, j, i, k), wait.soon(sf, se, w, ce))
 
 def min.out(a: Nv.Out, b: Nv.Out, h: Both(a), g: Both(b)) -> Both(Nv.Min.out(a, b)):
@@ -389,7 +391,7 @@ def min.out(a: Nv.Out, b: Nv.Out, h: Both(a), g: Both(b)) -> Both(Nv.Min.out(a, 
       (g1, g2) = g
       (j, _) = g1
       (l, _) = g2
-      +w = {Cd.Code.min{Cd.Atom.loc{0n}, Cd.Atom.loc{1n}} : Cd.Code}
+      +w = {Te.min.loc() : Cd.Code}
       run.both(Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, Nv.Code.then(w, cb), ca), wait(sb, sa, Nv.Code.then(w, cb), ca, then(w, cb, {==}, j, l), i, k), wait.soon(sb, sa, Nv.Code.then(w, cb), ca))
 
 # Terms
@@ -411,37 +413,37 @@ def term.out(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Me(), +
       +g = Nm.Trie.get(Nv.Sig, k, sg)
       leaf.res(ds, me, Nv.Ref.out(k, g), {\{Some: \{Nv.Sig.fun: _ => (({==}, ({==}, {==})), ({==}, ({==}, {==}))); \{Nv.Sig.run: run.both(Nil{}, Cd.Code.jump{k}, {==}, {==}); \{}}}; \{None: run.both(Nil{}, Cd.Code.stuck{}, {==}, {==}); \{}}} : @g2: Maybe<&2, Nv.Sig> -> Both(Nv.Ref.out(k, g2))}(g))
     case Bk.Term.Ann{+x, _}:
-      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
+      +a = Te.out.of2(sg, x, tn)
       leaf.res(ds, me, Nv.Ann.out(a), ann.out(a, term.out(sg, x, tn, None{}, None{}, Nil{})))
     case Bk.Term.Let{+q, +v, +f}:
       +tn2 = {Con{Cd.Quan.is_dead(q), tn} : List<&2, Bool>}
-      +a = Nv.Term.out(sg, v, tn, None{}, None{}, Nil{})
-      +b = Nv.Term.out(sg, f, tn2, None{}, None{}, Nil{})
+      +a = Te.out.of2(sg, v, tn)
+      +b = Te.out.of2(sg, f, tn2)
       leaf.res(ds, me, Nv.Let.out(q, a, b), let.out(q, a, b, term.out(sg, v, tn, None{}, None{}, Nil{}), term.out(sg, f, tn2, None{}, None{}, Nil{})))
     case Bk.Term.Min{+x, +y}:
-      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
-      +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
+      +a = Te.out.of2(sg, x, tn)
+      +b = Te.out.of2(sg, y, tn)
       leaf.res(ds, me, Nv.Min.out(a, b), min.out(a, b, term.out(sg, x, tn, None{}, None{}, Nil{}), term.out(sg, y, tn, None{}, None{}, Nil{})))
     case Bk.Term.Lam{+q, +b}:
       +ds1 = Nv.Pend.some(ds)
       +ds2 = Nv.Lam.rest(ds1)
       +tn2 = {Con{Nv.Lam.is_raw(Cd.Quan.is_dead(q), ds1), tn} : List<&2, Bool>}
       +a = Nv.Term.out(sg, b, tn2, me, None{}, ds2)
-      {\{Nv.Out: +s => +c => _ => _ => _ => \{Tuple: +i2 => _ => fun.out(ds, me, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(me, q, Nv.Pend.some(ds), s, c), {\{Con: \{Nv.Pend.arg: _ => +rest => Sz.bool(Cd.Quan.is_dead(q), dead2 => By.Slim(Nv.Code.expect(dead2, Cd.Atom.loc{3n}, Cd.Code.open{Cd.Atom.loc{4n}, Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c)})), (lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c, i2), {==}), ({==}, lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c, i2))); \{Nv.Pend.two: +t2 => +rest => lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t2}, rest}, Cd.Atom.loc{8n}, c, i2); \{Nv.Pend.field: _ => +rest => lam.bind(me, q, s, Cd.Atom.loc{3n}, 5n, rest, Cd.Atom.loc{4n}, c, i2); \{Nv.Pend.fields: _ => _ => _ => {==}; \{}}}}}; \{Nil: {==}; \{}}} : @ds22: List<&2, Nv.Pend> -> By.Slim(Nv.Lam.code(me, q, ds22, s, c))}(Nv.Pend.some(ds))); \{}}; \{}} : @b2: Nv.Out -> @h2: Out.slim(b2) -> Res(ds, me, Nv.Lam.out(me, ds, q, b2))}(a, slim(ds2, me, a, term.out(sg, b, tn2, me, None{}, ds2)))
+      {\{Nv.Out: +s => +c => _ => _ => _ => \{Tuple: +i2 => _ => fun.out(ds, me, Cd.Quan.is_dead(q), Nv.Mask.tail(s), Nv.Lam.code(me, q, Nv.Pend.some(ds), s, c), {\{Con: \{Nv.Pend.arg: _ => +rest => (+t1 = lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c, i2); Sz.bool(Cd.Quan.is_dead(q), dead2 => By.Slim(Nv.Code.expect(dead2, Cd.Atom.loc{3n}, Cd.Code.open{Cd.Atom.loc{4n}, Nv.Lam.bind(me, q, s, Cd.Atom.loc{5n}, 7n, rest, Cd.Atom.loc{6n}, c)})), (t1, {==}), ({==}, t1))); \{Nv.Pend.two: t2 => rest => lam.bind(me, q, s, Cd.Atom.loc{5n}, 9n, Con{Nv.Pend.arg{t2}, rest}, Cd.Atom.loc{8n}, c, i2); \{Nv.Pend.field: _ => rest => lam.bind(me, q, s, Cd.Atom.loc{3n}, 5n, rest, Cd.Atom.loc{4n}, c, i2); \{Nv.Pend.fields: _ => _ => _ => {==}; \{}}}}}; \{Nil: {==}; \{}}} : @ds22: List<&2, Nv.Pend> -> By.Slim(Nv.Lam.code(me, q, ds22, s, c))}(Nv.Pend.some(ds))); \{}}; \{}} : @b2: Nv.Out -> @h2: Out.slim(b2) -> Res(ds, me, Nv.Lam.out(me, ds, q, b2))}(a, slim(ds2, me, a, term.out(sg, b, tn2, me, None{}, ds2)))
     case Bk.Term.App{+q, +f, +x}:
       +tk = Nv.Head.takes(hd, f)
       +dead = Cd.Quan.is_dead(q)
       +o = Nv.Call.mode(tk, Bool.or(Nv.Me.tree(me), dead), x, tn)
-      +a = Nv.Term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))
-      {\{Tuple: i6 => j2 => \{Tuple: l => m4 => app.out(me, o, dead, ds, a, Nv.Term.out(sg, x, tn, None{}, None{}, Nil{}), i6, l, j2, m4); \{}}; \{}} : @h6: K.P2(Out.slim(a), Call.soon(o, a)) -> @g3: Both(Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})) -> Res(ds, me, Nv.App.out(me, o, dead, ds, a, Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})))}({\{Nv.Call.arg: _ => _ => \{Tuple: i5 => _ => (i5, {==}); \{}}; \{Nv.Call.run: h5 => h5; \{}}} : @o2: Nv.Call -> @h5: Res(Nv.Call.args(o2, ds), Nv.Call.in_tree(o2, me), a) -> K.P2(Out.slim(a), Call.soon(o2, a))}(o, term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))), term.out(sg, x, tn, None{}, None{}, Nil{}))
+      +a = Te.out.in_tree(sg, f, tn, o, me, tk, ds)
+      {\{Tuple: i6 => j2 => \{Tuple: l => m4 => app.out(me, o, dead, ds, a, Te.out.of2(sg, x, tn), i6, l, j2, m4); \{}}; \{}} : @h6: K.P2(Out.slim(a), Call.soon(o, a)) -> @g3: Both(Te.out.of2(sg, x, tn)) -> Res(ds, me, Nv.App.out(me, o, dead, ds, a, Te.out.of2(sg, x, tn)))}({\{Nv.Call.arg: _ => _ => \{Tuple: i5 => _ => (i5, {==}); \{}}; \{Nv.Call.run: h5 => h5; \{}}} : @o2: Nv.Call -> @h5: Res(Nv.Call.args(o2, ds), Nv.Call.in_tree(o2, me), a) -> K.P2(Out.slim(a), Call.soon(o2, a))}(o, term.out(sg, f, tn, Nv.Call.in_tree(o, me), Some{tk}, Nv.Call.args(o, ds))), term.out(sg, x, tn, None{}, None{}, Nil{}))
     case Bk.Term.Tup{+q, +x, +y}:
-      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
-      +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
+      +a = Te.out.of2(sg, x, tn)
+      +b = Te.out.of2(sg, y, tn)
       leaf.res(ds, me, Nv.Tup.out(q, a, b), tup.out(q, a, b, term.out(sg, x, tn, None{}, None{}, Nil{}), term.out(sg, y, tn, None{}, None{}, Nil{})))
     case Bk.Term.Prj{+h}:
       +ds2 = Nv.Prj.rest(Nv.Pend.some(ds))
       +a = Nv.Term.out(sg, h, tn, me, None{}, ds2)
-      {\{Nv.Out: +s2 => +c2 => _ => _ => _ => \{Tuple: i3 => _ => fun.out(ds, me, False{}, s2, Nv.Prj.code(Nv.Pend.some(ds), c2), {\{Con: \{Nv.Pend.arg: _ => _ => ({==}, i3); \{Nv.Pend.two: _ => _ => i3; \{Nv.Pend.fields: \{Succ: _ => _ => _ => i3; \{Zero: _ => _ => {==}; \{}}}; \{Nv.Pend.field: _ => _ => {==}; \{}}}}}; \{Nil: {==}; \{}}} : @ds23: List<&2, Nv.Pend> -> By.Slim(Nv.Prj.code(ds23, c2))}(Nv.Pend.some(ds))); \{}}; \{}} : @b3: Nv.Out -> @h3: Out.slim(b3) -> Res(ds, me, Nv.Prj.out(me, ds, b3))}(a, slim(ds2, me, a, term.out(sg, h, tn, me, None{}, ds2)))
+      {\{Nv.Out: s2 => +c2 => _ => _ => _ => \{Tuple: i3 => _ => fun.out(ds, me, False{}, s2, Nv.Prj.code(Nv.Pend.some(ds), c2), {\{Con: \{Nv.Pend.arg: _ => _ => ({==}, i3); \{Nv.Pend.two: _ => _ => i3; \{Nv.Pend.fields: \{Succ: _ => _ => _ => i3; \{Zero: _ => _ => {==}; \{}}}; \{Nv.Pend.field: _ => _ => {==}; \{}}}}}; \{Nil: {==}; \{}}} : @ds23: List<&2, Nv.Pend> -> By.Slim(Nv.Prj.code(ds23, c2))}(Nv.Pend.some(ds))); \{}}; \{}} : @b3: Nv.Out -> @h3: Out.slim(b3) -> Res(ds, me, Nv.Prj.out(me, ds, b3))}(a, slim(ds2, me, a, term.out(sg, h, tn, me, None{}, ds2)))
     case Bk.Term.Mat{+k, +h, +m}:
       +ds1 = Nv.Pend.some(ds)
       +o = Nv.Mat.mode(ds1, Nv.Mat.fields(h))
@@ -453,23 +455,23 @@ def term.out(+sg: Nm.Trie<Nv.Sig>, t: Bk.Term, +tn: List<&2, Bool>, +me: Me(), +
     case Bk.Term.Efq{}:
       fun.out(ds, me, False{}, Nil{}, Cd.Code.stuck{}, {==})
     case Bk.Term.Lab{+k}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.lab{k}}), ret.out(Cd.Atom.lab{k}))
+      leaf.res(ds, me, Te.value.lab(k), ret.out(Cd.Atom.lab{k}))
     case Bk.Term.Rfl{}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.rfl{}}), ret.out(Cd.Atom.rfl{}))
+      leaf.res(ds, me, Te.value.rfl(), ret.out(Cd.Atom.rfl{}))
     case Bk.Term.Rwt{+x, _, +y}:
-      +a = Nv.Term.out(sg, x, tn, None{}, None{}, Nil{})
-      +b = Nv.Term.out(sg, y, tn, None{}, None{}, Nil{})
+      +a = Te.out.of2(sg, x, tn)
+      +b = Te.out.of2(sg, y, tn)
       leaf.res(ds, me, Nv.Rwt.out(a, b), rwt.out(a, b, term.out(sg, x, tn, None{}, None{}, Nil{}), term.out(sg, y, tn, None{}, None{}, Nil{})))
     case Bk.Term.Typ{_}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), ret.out(Cd.Atom.opq{}))
+      leaf.res(ds, me, Te.value.ret(), ret.out(Cd.Atom.opq{}))
     case Bk.Term.All{_, _, _}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), ret.out(Cd.Atom.opq{}))
+      leaf.res(ds, me, Te.value.ret(), ret.out(Cd.Atom.opq{}))
     case Bk.Term.Sig{_, _, _}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), ret.out(Cd.Atom.opq{}))
+      leaf.res(ds, me, Te.value.ret(), ret.out(Cd.Atom.opq{}))
     case Bk.Term.Enu{_}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), ret.out(Cd.Atom.opq{}))
+      leaf.res(ds, me, Te.value.ret(), ret.out(Cd.Atom.opq{}))
     case Bk.Term.Eql{_, _, _}:
-      leaf.res(ds, me, Nv.Out.value(Nil{}, Cd.Code.ret{Cd.Atom.opq{}}), ret.out(Cd.Atom.opq{}))
+      leaf.res(ds, me, Te.value.ret(), ret.out(Cd.Atom.opq{}))
 # Defs
 # ----
 

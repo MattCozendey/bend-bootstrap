@@ -14,6 +14,7 @@ import ../../../../Shared/proofs/kit.bend as K
 import ../../../../Shared/proofs/half.bend as H
 import ./code.bend as C
 import ./run.bend as R
+import ../../Link/proofs/terms.bend as Te
 
 # Configurations
 # --------------
@@ -194,24 +195,18 @@ def both(a: Bool, b: Bool) -> {U32.and(Bool.to_u32(a), Bool.to_u32(b)) == Bool.t
   match a b:
     case True{} True{}:
       {==}
-    case True{} False{}:
+    case _ False{}:
       {==}
     case False{} True{}:
       {==}
-    case False{} False{}:
-      {==}
-
 def either(a: Bool, b: Bool) -> {U32.or(Bool.to_u32(a), Bool.to_u32(b)) == Bool.to_u32(Bool.or(a, b)) : U32}:
   match a b:
     case True{} True{}:
       {==}
-    case True{} False{}:
+    case _ False{}:
       {==}
     case False{} True{}:
       {==}
-    case False{} False{}:
-      {==}
-
 def drop(-fx: Ex.Wasm.Fixed, e: Env, -v: Sx.Wasm.Value, -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.drop{}), k}, Con{v, st}, ls, s)) == At(e, k, st, ls, s) : R.Cfg}:
   match e:
@@ -236,7 +231,7 @@ def value() -> Sx.Wasm.Blocktype:
 # if (result i64): the code of a when the test b holds, else that of c
 def if(-fx: Ex.Wasm.Fixed, e: Env, b: Bool, -a: List<&2, Sx.Wasm.Instr>, -c: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{Sx.Wasm.Instr.if{value(), a, c}, k}, Con{T(b), st}, ls, s)) ==
-    At(Env.in(e, 1n, k, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n)), Bool.pick(List<&2, Sx.Wasm.Instr>, b, a, c), st, ls, s) : R.Cfg}:
+    At(Env.in(e, 1n, k, Te.sub.of2(st)), Bool.pick(List<&2, Sx.Wasm.Instr>, b, a, c), st, ls, s) : R.Cfg}:
   match e b:
     case Env{_, _, _, _} True{}:
       {==}
@@ -246,7 +241,7 @@ def if(-fx: Ex.Wasm.Fixed, e: Env, b: Bool, -a: List<&2, Sx.Wasm.Instr>, -c: Lis
 # if with no result
 def when(-fx: Ex.Wasm.Fixed, e: Env, b: Bool, -a: List<&2, Sx.Wasm.Instr>, -c: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(e, Con{Sx.Wasm.Instr.if{Sx.Wasm.Blocktype.empty{}, a, c}, k}, Con{T(b), st}, ls, s)) ==
-    At(Env.in(e, 0n, k, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n)), Bool.pick(List<&2, Sx.Wasm.Instr>, b, a, c), st, ls, s) : R.Cfg}:
+    At(Env.in(e, 0n, k, Te.sub.of2(st)), Bool.pick(List<&2, Sx.Wasm.Instr>, b, a, c), st, ls, s) : R.Cfg}:
   match e b:
     case Env{_, _, _, _} True{}:
       {==}
@@ -266,18 +261,6 @@ def end(-fx: Ex.Wasm.Fixed, e: Env, -q: Nat, -h: Nat, -k: List<&2, Sx.Wasm.Instr
 # the label of a loop of the code a, at the end of which nothing comes, on no stack
 def Round(a: List<&2, Sx.Wasm.Instr>) -> Ex.Wasm.Label:
   Ex.Wasm.Label{0n, Some{a}, Nil{}, 0n, Nil{}}
-
-# loop (result i64): its code runs
-def loop(-fx: Ex.Wasm.Fixed, -a: List<&2, Sx.Wasm.Instr>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -callers: List<&2, Ex.Wasm.Frame>, -cs: List<&2, Nat>) ->
-  {R.Cfg.step(fx, At(Env{Nil{}, 1n, callers, cs}, Con{Sx.Wasm.Instr.loop{value(), a}, Nil{}}, Nil{}, ls, s)) == At(Env{[Round(a)], 1n, callers, cs}, a, Nil{}, ls, s) : R.Cfg}:
-  {==}
-
-# br to it: its code runs again
-def br(-fx: Ex.Wasm.Fixed, +labels: List<&2, Ex.Wasm.Label>, +d: U32, +a: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, +ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, +callers: List<&2, Ex.Wasm.Frame>, +cs: List<&2, Nat>,
-  e: {List.drop(&2, Ex.Wasm.Label, labels, U32.to_nat(d)) == [Round(a)] : List<&2, Ex.Wasm.Label>}) ->
-  {R.Cfg.step(fx, At(Env{labels, 1n, callers, cs}, Con{Sx.Wasm.Instr.br{d}, k}, st, ls, s)) == At(Env{[Round(a)], 1n, callers, cs}, a, Nil{}, ls, s) : R.Cfg}:
-  %Equal.sym(List<&2, Ex.Wasm.Label>, List.drop(&2, Ex.Wasm.Label, labels, U32.to_nat(d)), [Round(a)], e) : {R.Cfg.stepped(Ex.Wasm.step.br(_, 1n, st, ls, s), callers, cs) == At(Env{[Round(a)], 1n, callers, cs}, a, Nil{}, ls, s) : R.Cfg}
-  Equal.cong(List<&2, Sx.Wasm.Value>, R.Cfg, x => At(Env{[Round(a)], 1n, callers, cs}, a, x, ls, s), List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, 0n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))), Nil{}, (%Equal.sym(List<&2, Sx.Wasm.Value>, List.take(&2, Sx.Wasm.Value, st, 0n), Nil{}, K.take.zero(Sx.Wasm.Value, st)) : {List.append(&2, Sx.Wasm.Value, _, List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n))) == Nil{} : List<&2, Sx.Wasm.Value>}; %Equal.sym(Nat, Nat.sub(List.length(&2, Sx.Wasm.Value, st), 0n), List.length(&2, Sx.Wasm.Value, st), K.sub.zero(List.length(&2, Sx.Wasm.Value, st))) : {List.drop(&2, Sx.Wasm.Value, st, _) == Nil{} : List<&2, Sx.Wasm.Value>}; K.drop.all(Sx.Wasm.Value, st)))
 
 # Ends
 # ----
@@ -318,7 +301,7 @@ def taken(-v: Sx.Wasm.Value, st: List<&2, Sx.Wasm.Value>) -> {Ex.Wasm.results(Co
     case Con{_, _}:
       {==}
 
-def ret(-fx: Ex.Wasm.Fixed, e: Env, -v: Sx.Wasm.Value, -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, h: {Env.is_fun(e) == True{} : Bool}) ->
+def ret(-fx: Ex.Wasm.Fixed, e: Env, -v: Sx.Wasm.Value, -k: List<&2, Sx.Wasm.Instr>, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store, h: K.Yes(Env.is_fun(e))) ->
   {R.Cfg.step(fx, At(e, Con{C.Op.instr(C.Op.return{}), k}, Con{v, st}, ls, s)) == Env.gives(e, v, s) : R.Cfg}:
   match e:
     case Env{_, 0n, _, _}:
@@ -331,7 +314,8 @@ def ret(-fx: Ex.Wasm.Fixed, e: Env, -v: Sx.Wasm.Value, -k: List<&2, Sx.Wasm.Inst
 # the end of a function's code
 def last(-fx: Ex.Wasm.Fixed, +callers: List<&2, Ex.Wasm.Frame>, +cs: List<&2, Nat>, -v: Sx.Wasm.Value, +st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, +s: Ex.Wasm.Store) ->
   {R.Cfg.step(fx, At(Env.top(callers, cs), Nil{}, Con{v, st}, ls, s)) == R.Cfg.returned([v], callers, s, cs) : R.Cfg}:
-  Equal.cong(List<&2, Sx.Wasm.Value>, R.Cfg, rs => R.Cfg.returned(rs, callers, s, cs), Ex.Wasm.results(Con{v, st}, 1n), [v], taken(v, st))
+  %taken(v, st) : {R.Cfg.returned(Ex.Wasm.results(Con{v, st}, 1n), callers, s, cs) == R.Cfg.returned(_, callers, s, cs) : R.Cfg}
+  {==}
 
 # the frames of a run that waits for a call, with the code k after it
 def Env.frames(e: Env, k: List<&2, Sx.Wasm.Instr>, st: List<&2, Sx.Wasm.Value>, ls: List<&2, Sx.Wasm.Value>) -> List<&2, Ex.Wasm.Frame>:

@@ -19,9 +19,9 @@ import ../../Runtime/proofs/gc_heap.bend as Hp
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ./find.bend as F
 import ./rel.bend as Re
+import ../../../Shared/proofs/kit.bend as K
+import ./terms.bend as Te
 
-def T(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 # Programs and heaps
 # ------------------
@@ -31,21 +31,49 @@ def T(b: Bool) -> Data:
 type Fix is Data:
   Fix{y: Rt.Layout, q: Gc.Lim, max: Nat, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>}
 
+def Fix.none(y: Rt.Layout, max: Nat, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Fix:
+  Fix{y, Gc.Lim.none{}, max, st, ps}
+
+
 # the blocks, and their functions
 def Fix.bs(x: Fix) -> List<&2, Fl.Block>:
   match x:
     case Fix{_, _, _, st, ps}:
       Fs.Prog.blocks(Fs.Prog{st, ps})
 
+def step.bs(x: Fix, s: Fl.State) -> Fl.Step:
+  Fl.State.step(Fix.bs(x), s)
+
+
+def bs.Fix2(y: Rt.Layout, q: Gc.Lim, max: Nat, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> List<&2, Fl.Block>:
+  Fix.bs(Fix{y, q, max, st, ps})
+
+
+def bs.Fix(y: Rt.Layout, max: Nat, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> List<&2, Fl.Block>:
+  Fix.bs(Fix.none(y, max, st, ps))
+
+
 def Fix.fs(x: Fix) -> List<&2, Nt.Fun>:
   match x:
     case Fix{+y, _, _, +st, +ps}:
       F.Prog.funs(y, st, ps)
 
+def fs.Fix(y: Rt.Layout, q: Gc.Lim, max: Nat, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> List<&2, Nt.Fun>:
+  Fix.fs(Fix{y, q, max, st, ps})
+
+
 def Fix.max(x: Fix) -> Nat:
   match x:
     case Fix{_, _, max, _, _}:
       max
+
+def add.max2(x: Fix) -> Nat:
+  Nat.add(3n, Gc.Steps(Fix.max(x)))
+
+
+def add.max(y: Rt.Layout, q: Gc.Lim, max: Nat, st: List<&2, Fl.Block>, ps: List<&2, Fs.Part>) -> Nat:
+  Nat.add(3n, Gc.Steps(Fix.max(Fix{y, q, max, st, ps})))
+
 
 def Fix.q(x: Fix) -> Gc.Lim:
   match x:
@@ -56,7 +84,7 @@ def Fix.q(x: Fix) -> Gc.Lim:
 def Fix.fine(x: Fix) -> Data:
   match x:
     case Fix{+y, _, _, +st, +ps}:
-      Gc.And(Gc.Layout.fine(y), Gc.And(F.Named(st, ps), T(Fs.Blocks.are_ok(List.append(&2, Fl.Block, st, Fs.Parts.blocks(ps)), Fs.Prog.blocks(Fs.Prog{st, ps})))))
+      Gc.And(Gc.Layout.fine(y), Gc.And(F.Named(st, ps), K.Yes(Fs.Blocks.are_ok(Te.append.of2(st, ps), Fs.Prog.blocks(Fs.Prog{st, ps})))))
 
 # the words of the memory, the registers and the engine, and the cells of the nursery and of
 # the old space
@@ -68,6 +96,34 @@ def Here.state(h: Here) -> Nt.State:
     case Here{m, r, +g, _, _}:
       Hp.State.of(m, r, g)
 
+def exps.state(h: Here, es: List<&2, Nt.Exp>, ls: List<&2, Nt.Wd>) -> Maybe<&2, List<&2, Nt.Wd>>:
+  Nt.State.exps(Here.state(h), es, ls)
+
+
+def ret.none(h: Here) -> Nt.Res:
+  Nt.Res.ret{Nt.Wd.none{}, Here.state(h)}
+
+
+def run.fs(n: Nat, i: Nt.Ins, ls: List<&2, Nt.Wd>, h: Here, x: Fix) -> Nt.Res:
+  Nt.Ins.run(n, i, ls, Here.state(h), Fix.fs(x))
+
+
+def exp.exp(h: Here, env: Sl.Env, a: Fl.Atom, ls: List<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
+  Nt.State.exp(Here.state(h), Sl.Atom.exp(env, a), ls)
+
+
+def ret.state(w: Nt.Wd, j: Here) -> Nt.Res:
+  Nt.Res.ret{w, Here.state(j)}
+
+
+def run.stuck(n: Nat, ls: List<&2, Nt.Wd>, h: Here, fs: List<&2, Nt.Fun>) -> Nt.Res:
+  Nt.Ins.run(n, Sl.Ins.stuck(), ls, Here.state(h), fs)
+
+
+def exp.state(h: Here, z: Nt.Exp, ls: List<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
+  Nt.State.exp(Here.state(h), z, ls)
+
+
 def Here.live(x: Fix, h: Here) -> Data:
   match x h:
     case Fix{+y, +q, +max, _, _} Here{+m, +r, +g, +new, +old}:
@@ -78,6 +134,14 @@ def Here.holds(h: Here, z: Gc.Tree, w: Nt.Wd) -> Data:
   match h:
     case Here{+m, _, _, +new, +old}:
       Ah.Holds(z, m, new, old, w)
+
+def holds.tree(h: Here, fs: List<&2, Fl.Frame>, wk: Nt.Wd) -> Data:
+  Here.holds(h, Re.Frames.tree(fs), wk)
+
+
+def holds.of(h: Here, a0: Fl.Val, v02: Nt.Wd) -> Data:
+  Here.holds(h, Re.Tree.of(a0), v02)
+
 
 # the words ws hold the trees of the list zs
 def Here.all(h: Here, zs: Gc.Tree, ws: List<&2, Nt.Wd>) -> Data:
@@ -143,6 +207,10 @@ def Go.run(+n: Nat, o: Go, +ws: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.
     case Go.goto{w}:
       Gc.Wd.run(n, w, ws, s, fs)
 
+def run.state(n: Nat, o: Go, ws: List<&2, Nt.Wd>, h: Here, x: Fix) -> Nt.Res:
+  Go.run(n, o, ws, Here.state(h), Fix.fs(x))
+
+
 # Ends
 # ----
 #
@@ -163,12 +231,12 @@ def Ends.more(b: Nat, n: Nat, r: Nt.Res) -> Data:
 
 # the state s of Flow makes a Nat that no word holds
 def Is.large(+s: Fl.State) -> Data:
-  Hp.Ex(Nat, k => Gc.And({Nt.Nat.fits(k) == False{} : Bool}, Gc.Le(k, Fs.State.words(s))))
+  Hp.Ex(Nat, k => Gc.And(K.No(Nt.Nat.fits(k)), Gc.Le(k, Fs.State.words(s))))
 
 # there is no more memory: nothing is known of it, or Flow makes a number that is too large
 def Ends.memory(x: Fix, t: Fl.Step, r: Nt.Res) -> Data:
   Gc.And(Hp.Ex(Nt.State, s => {r == Nt.Res.ret{Nt.Status.memory(), s} : Nt.Res}),
-    Gc.Alt({Hp.Lim.is_none(Fix.q(x)) == True{} : Bool},
+    Gc.Alt(K.Yes(Hp.Lim.is_none(Fix.q(x))),
       Hp.Ex(Nat, i => Hp.Ex(Fl.State, u => Gc.And({Fl.State.run(i, Fix.bs(x), t) == Fl.Step.next{u} : Fl.Step}, Is.large(u))))))
 
 # The words that a call asks for
@@ -195,6 +263,10 @@ type Call is Data:
   Call.apply{t: Bool, f: Fl.Val, p: Fl.Val, fs: List<&2, Fl.Frame>}
   # Rt.call: call f with x, whose label is q
   Call.call{t: Bool, q: List<&2, Word(8n)>, f: Fl.Val, x: Fl.Val, fs: List<&2, Fl.Frame>}
+
+def block.fun(g: Nt.Fn, d: Bool, x: Fl.Val, vs: Fl.Val, fs: List<&2, Fl.Frame>) -> Call:
+  Call.block{g, Fl.Way.fun{d}, Fl.Val.con{x, vs}, fs}
+
 
 # the function that is called, and the trees of its words
 def Call.fn(c: Call) -> Nt.Fn:
@@ -235,21 +307,25 @@ def Call.step(+bs: List<&2, Fl.Block>, c: Call) -> Fl.Step:
     case Call.apply{+t, f, p, fs}:
       Fl.Step.apply(bs, t, f, p, fs)
     case Call.call{t, q, f, x, fs}:
-      Fl.Step.apply.if(Sd.Name.is_eq(q, Cd.Name.quan(True{})), t, bs, f, x, fs)
+      Fl.Step.apply.if(Te.is_eq.quan(q), t, bs, f, x, fs)
+
+def run.bs(i: Nat, +x: Fix, c: Call) -> Fl.Step:
+  Fl.State.run(i, Fix.bs(x), Call.step(Fix.bs(x), c))
+
 
 # its values are what the checked steps of Flow make
 def Call.is_good(c: Call) -> Bool:
   match c:
     case Call.done{+v}:
-      Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{})
+      Fl.Val.is_term(v) && Re.is_good.value(v)
     case Call.block{_, w, +vs, fs}:
-      Way.suits(w, vs) && Re.Val.is_good(vs, Re.Place.held{}) && Re.Frames.are_good(fs)
+      Way.suits(w, vs) && Re.is_good.held(vs) && Re.Frames.are_good(fs)
     case Call.eval{+v, fs}:
-      Fl.Val.is_term(v) && Re.Val.is_good(v, Re.Place.value{}) && Re.Frames.are_good(fs)
+      Fl.Val.is_term(v) && Re.is_good.value(v) && Re.Frames.are_good(fs)
     case Call.apply{_, +f, p, fs}:
-      Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}) && Re.Val.is_good(p, Re.Place.value{}) && Re.Frames.are_good(fs)
+      Fl.Val.is_term(f) && Re.is_good.value(f) && Re.is_good.value(p) && Re.Frames.are_good(fs)
     case Call.call{_, _, +f, x, fs}:
-      Fl.Val.is_term(f) && Re.Val.is_good(f, Re.Place.value{}) && Re.Val.is_good(x, Re.Place.value{}) && Re.Frames.are_good(fs)
+      Fl.Val.is_term(f) && Re.is_good.value(f) && Re.is_good.value(x) && Re.Frames.are_good(fs)
 
 # the value v goes to the frames fs
 def Give.call(v: Fl.Val, fs: List<&2, Fl.Frame>) -> Call:
@@ -271,7 +347,7 @@ def Eval.call(data: Bool, v: Fl.Val, fs: List<&2, Fl.Frame>) -> Call:
 def App.call(d: Bool, f: Fl.Val, x: Fl.Val, fs: List<&2, Fl.Frame>) -> Maybe<&2, Call>:
   match f:
     case Fl.Val.fun{g, vs}:
-      Some{Call.block{g, Fl.Way.fun{d}, Fl.Val.con{x, vs}, fs}}
+      Some{block.fun(g, d, x, vs, fs)}
     case _:
       None{}
 
@@ -312,8 +388,8 @@ def Go.suits(o: Go, c: Call) -> Bool:
 
 # the low language makes the call c with the words ws in the heap h: it has p steps left
 def Is.call(+x: Fix, +c: Call, +p: Nat, r: Nt.Res) -> Data:
-  Hp.Ex(Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Here, h => Gc.And({r == Go.run(p, o, ws, Here.state(h), Fix.fs(x)) : Nt.Res},
-    Gc.And(Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, T(Go.suits(o, c))), Gc.And(Here.tight(x, h), Gc.And(Here.all(h, Call.trees(c), ws), T(Call.is_good(c)))))))))
+  Hp.Ex(Go, o => Hp.Ex(List<&2, Nt.Wd>, ws => Hp.Ex(Here, h => Gc.And({r == run.state(p, o, ws, h, x) : Nt.Res},
+    Gc.And(Gc.And({Go.fn(o) == Some{Call.fn(c)} : Maybe<&2, Nt.Fn>}, K.Yes(Go.suits(o, c))), Gc.And(Here.tight(x, h), Gc.And(Here.all(h, Call.trees(c), ws), K.Yes(Call.is_good(c)))))))))
 
 # Flow gets to the end of a block, where s calls c, and the low language makes this call, after
 # at least one step and at most k
@@ -356,7 +432,7 @@ law block:
   for +w: Fl.Way
   for +vs: Fl.Val
   for +fs: List<&2, Fl.Frame>
-  for +good: T(Call.is_good(Call.block{f, w, vs, fs}))
+  for +good: K.Yes(Call.is_good(Call.block{f, w, vs, fs}))
   for +h: Here
   for +live: Here.tight(x, h)
   for +ws: List<&2, Nt.Wd>
@@ -364,7 +440,7 @@ law block:
   for +asks: Call.asks(x, Call.block{f, w, vs, fs})
   for +o: Go
   for +names: {Go.fn(o) == Some{f} : Maybe<&2, Nt.Fn>}
-  for +suits: T(Go.suits(o, Call.block{f, w, vs, fs}))
+  for +suits: K.Yes(Go.suits(o, Call.block{f, w, vs, fs}))
   for +n: Nat
   Ends(x, Nat.add(3n, Gc.Steps(Fix.max(x))), 3n, n, Call.step(Fix.bs(x), Call.block{f, w, vs, fs}), Go.run(n, o, ws, Here.state(h), Fix.fs(x)))
 
@@ -376,6 +452,10 @@ law block:
 # the function u of the runtime with the words ws, in the heap h
 def Helper.run(x: Fix, +n: Nat, u: Nat, +ws: List<&2, Nt.Wd>, h: Here) -> Nt.Res:
   Gc.Fn.run(n, Nt.Fn.rt{u}, ws, Here.state(h), Fix.fs(x))
+
+def run.norm(x: Fix, n: Nat, t: Nt.Wd, h: Here) -> Nt.Res:
+  Helper.run(x, n, Sl.Rt.norm(), [t], h)
+
 
 # the steps that a walk to an old version of a flat array can take
 def Far(+x: Fix) -> Nat:
@@ -449,7 +529,7 @@ law head:
   for +live: Here.live(x, h)
   for +a: Fl.Val
   for +b: Fl.Val
-  for +term: T(Fl.Val.is_term(a))
+  for +term: K.Yes(Fl.Val.is_term(a))
   for +w: Nt.Wd
   for +holds: Here.holds(h, Re.Tree.of(Fl.Val.con{a, b}), w)
   for +n: Nat
@@ -463,7 +543,7 @@ law tail:
   for +live: Here.live(x, h)
   for +a: Fl.Val
   for +b: Fl.Val
-  for +term: T(Fl.Val.is_term(a))
+  for +term: K.Yes(Fl.Val.is_term(a))
   for +w: Nt.Wd
   for +holds: Here.holds(h, Re.Tree.of(Fl.Val.con{a, b}), w)
   for +n: Nat
@@ -479,7 +559,7 @@ law cons:
   for +room: Here.room(h, 2n)
   for +a: Fl.Val
   for +b: Fl.Val
-  for +good: T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.value{}))
+  for +good: K.Yes(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.value{}))
   for +v: Nt.Wd
   for +w: Nt.Wd
   for +one: Here.holds(h, Re.Tree.of(a), v)
@@ -495,10 +575,10 @@ law box:
   for +live: Here.live(x, h)
   for +k: List<&2, Word(8n)>
   for +vs: Fl.Val
-  for +boxed: T(Box.is(Nt.Special.of(k)))
+  for +boxed: K.Yes(Box.is(Nt.Special.of(k)))
   for +all: {Fl.Val.length(vs) == Box.takes(Nt.Special.of(k)) : Nat}
   for +room: Here.room(h, Fl.Val.length(vs))
-  for +good: T(Re.Val.is_good(vs, Re.Place.fields{}))
+  for +good: K.Yes(Re.Val.is_good(vs, Re.Place.fields{}))
   for +ws: List<&2, Nt.Wd>
   for +holds: Here.all(h, Re.Val.tree(vs, True{}), ws)
   for +n: Nat
@@ -512,8 +592,8 @@ law min:
   for +live: Here.live(x, h)
   for +a: Fl.Val
   for +b: Fl.Val
-  for +one: T(Fl.Val.is_term(a))
-  for +two: T(Fl.Val.is_term(b))
+  for +one: K.Yes(Fl.Val.is_term(a))
+  for +two: K.Yes(Fl.Val.is_term(b))
   for +v: Nt.Wd
   for +w: Nt.Wd
   for +ha: Here.holds(h, Re.Tree.of(a), v)
@@ -530,9 +610,9 @@ law split:
   for +live: Here.live(x, h)
   for +room: Here.room(h, Fl.Split.room())
   for +v: Fl.Val
-  for +term: T(Fl.Val.is_term(v))
-  for +good: T(Re.Val.is_good(v, Re.Place.value{}))
-  for +other: {Is.pair(v) == False{} : Bool}
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
+  for +other: K.No(Is.pair(v))
   for +w: Nt.Wd
   for +holds: Here.holds(h, Re.Tree.of(v), w)
   for +n: Nat
@@ -545,10 +625,12 @@ law norm:
   for +live: Here.live(x, h)
   for +room: Here.room(h, Fl.Norm.room())
   for +v: Fl.Val
-  for +term: T(Fl.Val.is_term(v))
-  for +good: T(Re.Val.is_good(v, Re.Place.value{}))
-  for +other: {Maybe.is_some(&2, Fl.View, Fl.Val.view(v)) == False{} : Bool}
+  for +term: K.Yes(Fl.Val.is_term(v))
+  for +good: K.Yes(Re.Val.is_good(v, Re.Place.value{}))
+  for +other: K.No(Maybe.is_some(&2, Fl.View, Fl.Val.view(v)))
   for +w: Nt.Wd
   for +holds: Here.holds(h, Re.Tree.of(v), w)
   for +n: Nat
   Gc.Alt(Ends.more(Helper.steps(x), n, Helper.run(x, n, Sl.Rt.norm(), [w], h)), Gives.maybe(x, Fl.Norm.room(), h, Fl.Val.norm(v), Helper.run(x, n, Sl.Rt.norm(), [w], h)))
+def T(b: Bool) -> Data:
+  {b == True{} : Bool}

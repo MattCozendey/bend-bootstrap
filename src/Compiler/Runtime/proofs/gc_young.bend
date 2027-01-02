@@ -58,7 +58,8 @@ def parts.app(ps: List<&2, Sp.Spot>) -> {Kp.app(Young(ps), Under(ps)) == ps : Li
     case Con{Sp.Spot{_, 0n}, _}:
       {==}
     case Con{Sp.Spot{+a, 1n+(+n)}, +rest}:
-      Equal.cong(List<&2, Sp.Spot>, List<&2, Sp.Spot>, qs => Con{Sp.Spot{a, 1n+n}, qs}, Kp.app(Young(rest), Under(rest)), rest, parts.app(rest))
+      %parts.app(rest) : {Con{Sp.Spot{a, 1n+n}, Kp.app(Young(rest), Under(rest))} == Con{Sp.Spot{a, 1n+n}, _} : List<&2, Sp.Spot>}
+      {==}
 
 def parts.young(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b)) -> Sp.Spots.fit(Young(ps), b, hi):
   match ps h:
@@ -89,17 +90,13 @@ def shut.aged(ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, h: Shut(ps, lo, b)) -> S
     case Con{Sp.Spot{_, 1n+_}, _} g:
       match g:
 
-# the parts together
-def join(+ns: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, +base: Nat, +hi: Nat, fit: Sp.Spots.fit(ns, base, hi), shut: Shut(ps, lo, b), le: Sp.Le(b, base)) -> Sp.Spots.aged(Kp.app(ns, ps), lo, hi, b):
-  Wr.aged.app(ns, ps, lo, b, base, hi, b, fit, shut.aged(ps, lo, b, shut), le)
-
 # the cells ps end below lo
 def fit.out(ps: List<&2, Sp.Spot>, +lo0: Nat, +mid: Nat, +lo: Nat, +hi: Nat, +at: Nat, h: Sp.Spots.fit(ps, lo0, mid), +a: Sp.Le(mid, lo), +b: Sp.Le(mid, at)) -> Sm.Spots.out(ps, lo, hi, at):
   match ps h:
     case Nil{} _:
       Unit{}
     case Con{Sp.Spot{+c, +k}, +rest} Tuple{_, Tuple{+e, f}}:
-      +cm = K.le.trans(c, Nat.add(k, c), mid, L.le.up(k, c), e)
+      +cm = L.trans.up3(c, k, mid, e)
       (Inl{K.le.trans(Nat.add(k, c), mid, lo, e, a)}, (K.le.trans(Nat.add(k, c), mid, at, e, b), fit.out(rest, lo0, c, lo, hi, at, f, K.le.trans(c, mid, lo, cm, a), K.le.trans(c, mid, at, cm, b))))
 
 def shut.out(ps: List<&2, Sp.Spot>, +lo0: Nat, +b: Nat, +lo: Nat, +hi: Nat, +at: Nat, h: Shut(ps, lo0, b), +lb: Sp.Le(b, lo), +ab: Sp.Le(b, at)) -> Sm.Spots.out(ps, lo, hi, at):
@@ -116,12 +113,12 @@ def shut.out(ps: List<&2, Sp.Spot>, +lo0: Nat, +b: Nat, +lo: Nat, +hi: Nat, +at:
 # What the cells of a part may point to
 # -------------------------------------
 
-def shut.below(ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), h: Shut(ps, lo, b), g: Sp.Spots.has(ps, a, k)) -> {Sp.Spots.below(ps, a) == True{} : Bool}:
+def shut.below(ps: List<&2, Sp.Spot>, +lo: Nat, +b: Nat, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), h: Shut(ps, lo, b), g: Sp.Spots.has(ps, a, k)) -> K.Yes(Sp.Spots.below(ps, a)):
   match ps h g:
     case Nil{} _ g0:
       match g0:
     case Con{Sp.Spot{+c, 0n}, _} _ Inl{Tuple{_, e}}:
-      K.ff({Nat.is_lt(a, c) == True{} : Bool}, (%Equal.sym(Nat, 0n, k, e) : Sp.Le(1n, _); some : Sp.Le(1n, 0n)))
+      K.ff(K.Yes(Nat.is_lt(a, c)), (%Equal.sym(Nat, 0n, k, e) : Sp.Le(1n, _); some : Sp.Le(1n, 0n)))
     case Con{Sp.Spot{+c, 0n}, +rest} Tuple{_, f} Inr{t}:
       K.le.lt(a, c, Wr.has.below(rest, lo, c, a, k, f, t))
     case Con{Sp.Spot{_, 1n+_}, _} e _:
@@ -143,7 +140,7 @@ def has.either(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, 
     case Con{Sp.Spot{_, _}, _} Inl{_}:
       Inl{h}
     case Con{Sp.Spot{+b, +j}, +rest} Inr{g}:
-      {\{Inl: e => Inl{Inr{e}}; \{Inr: +w1056 => Inr{w1056}; \{}}} : @h2: Sp.Alt(Sp.Spots.has(rest, a, k), Sp.Spots.has(ps, a, k)) -> Sp.Alt(Sp.Alt(Sp.And({b == a : Nat}, {j == k : Nat}), Sp.Spots.has(rest, a, k)), Sp.Spots.has(ps, a, k))}(has.either(rest, ps, a, k, g))
+      {\{Inl: e => Inl{Inr{e}}; \{Inr: w1056 => Inr{w1056}; \{}}} : @h2: Sp.Alt(Sp.Spots.has(rest, a, k), Sp.Spots.has(ps, a, k)) -> Sp.Alt(Sp.Alt(Sp.And({b == a : Nat}, {j == k : Nat}), Sp.Spots.has(rest, a, k)), Sp.Spots.has(ps, a, k))}(has.either(rest, ps, a, k, g))
 
 # The young ones as the cells that move
 # -------------------------------------
@@ -158,8 +155,10 @@ def turn.cell(+t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: Lis
     case Inl{(f, _)}:
       match f:
     case Inr{Inl{(has, kids)}}:
+      +t1 = Kp.app(ns, ps)
+      -t3 = Sp.Spots.below(t1, a)
       %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, _)
-      Kp.cell.out(t, d, xs, m, ns, ps, a, o, (size, (some, {\{Inl: +g => Inl{(g, ih(a, (%Wr.gen.all(Kp.app(ns, ps), a, Equal.trans(Bool, Sp.Spots.below(Kp.app(ns, ps), a), Sp.Spots.below(ps, a), False{}, Wr.below.app(ns, ps, b, hi, a, fit), Wr.aged.young(ps, lo, b, b, shut.aged(ps, lo, b, shut), a, Wr.has.start(ns, b, hi, a, Sp.Tree.count(xs), fit, g)))) : Sp.Holds.list(xs, m, Nil{}, _, a); kids)))}; \{Inr: +g => Inr{Inl{(g, (%{(%Equal.sym(Bool, Sp.Spots.below(Kp.app(ns, ps), a), True{}, Equal.trans(Bool, Sp.Spots.below(Kp.app(ns, ps), a), Sp.Spots.below(ps, a), True{}, Wr.below.app(ns, ps, b, hi, a, fit), shut.below(ps, lo, b, a, Sp.Tree.count(xs), some, shut, g))) : {Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(Kp.app(ns, ps)), Kp.app(ns, ps)) == Sp.Spots.gen(ps, a) : List<&2, Sp.Spot>}; %Equal.sym(Bool, Sp.Spots.below(ps, a), True{}, shut.below(ps, lo, b, a, Sp.Tree.count(xs), some, shut, g)) : {Sp.Spots.past(Kp.app(ns, ps)) == Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(ps), ps) : List<&2, Sp.Spot>}; past.app(ns, ps, b, hi, fit)) : {Sp.Spots.gen(Kp.app(ns, ps), a) == Sp.Spots.gen(ps, a) : List<&2, Sp.Spot>}} : Sp.Holds.list(xs, m, Nil{}, _, a); kids))}}; \{}}} : @has2: Sp.Alt(Sp.Spots.has(ns, a, Sp.Tree.count(xs)), Sp.Spots.has(ps, a, Sp.Tree.count(xs))) -> Kp.Where(t, xs, m, ns, ps, a)}(has.either(ns, ps, a, Sp.Tree.count(xs), has)))))
+      Kp.cell.out(t, d, xs, m, ns, ps, a, o, (size, (some, {\{Inl: +g => Inl{(g, ih(a, (%Wr.gen.all(t1, a, (%Wr.aged.young(ps, lo, b, b, shut.aged(ps, lo, b, shut), a, Wr.has.start(ns, b, hi, a, Sp.Tree.count(xs), fit, g)) : {t3 == _ : Bool}; Wr.below.app(ns, ps, b, hi, a, fit))) : Sp.Holds.list(xs, m, Nil{}, _, a); kids)))}; \{Inr: +g => (+t2 = shut.below(ps, lo, b, a, Sp.Tree.count(xs), some, shut, g); Inr{Inl{(g, (%{(%Equal.sym(Bool, t3, True{}, (%t2 : {t3 == _ : Bool}; Wr.below.app(ns, ps, b, hi, a, fit))) : {Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(t1), t1) == Sp.Spots.gen(ps, a) : List<&2, Sp.Spot>}; %Equal.sym(Bool, Sp.Spots.below(ps, a), True{}, t2) : {Sp.Spots.past(t1) == Bool.pick(List<&2, Sp.Spot>, _, Sp.Spots.past(ps), ps) : List<&2, Sp.Spot>}; past.app(ns, ps, b, hi, fit)) : {Sp.Spots.gen(t1, a) == Sp.Spots.gen(ps, a) : List<&2, Sp.Spot>}} : Sp.Holds.list(xs, m, Nil{}, _, a); kids))}}); \{}}} : @has2: Sp.Alt(Sp.Spots.has(ns, a, Sp.Tree.count(xs)), Sp.Spots.has(ps, a, Sp.Tree.count(xs))) -> Kp.Where(t, xs, m, ns, ps, a)}(has.either(ns, ps, a, Sp.Tree.count(xs), has)))))
     case Inr{Inr{_}}:
       %Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, ns, ps, _)
       Kp.cell.out(t, d, xs, m, ns, ps, a, o, (size, (some, wh)))
@@ -170,7 +169,7 @@ def turn(x: Sp.Tree, +m: List<&2, Nt.Wd>, +ns: List<&2, Sp.Spot>, +ps: List<&2, 
     case Sp.Tree.leaf{_} Sp.At.word{_} g:
       g
     case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} g:
-      turn.cell(t, d, xs, m, ns, ps, lo, b, hi, fit, shut, w, Kp.cell.inv(t, d, xs, m, Nil{}, Kp.app(ns, ps), w, g), +a => h0 => turn(xs, m, ns, ps, lo, b, hi, fit, shut, Sp.At.list{a}, h0))
+      turn.cell(t, d, xs, m, ns, ps, lo, b, hi, fit, shut, w, Kp.cell.inv(t, d, xs, m, Nil{}, Kp.app(ns, ps), w, g), a => h0 => turn(xs, m, ns, ps, lo, b, hi, fit, shut, Sp.At.list{a}, h0))
     case Sp.Tree.nil{} Sp.At.list{_} _:
       Unit{}
     case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{g, gs}:
@@ -213,12 +212,12 @@ def plain.has(ps: List<&2, Sp.Spot>, +a: Nat, +k: Nat, some: Sp.Le(1n, k), h: Sp
     case Con{Sp.Spot{_, 1n+_}, +rest} Inr{t}:
       Inr{plain.has(rest, a, k, some, t)}
 
-def fit.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, h: Sp.Spots.fit(ps, lo, hi)) -> {Sp.Spots.below(ps, a) == False{} : Bool}:
+def fit.below(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +a: Nat, h: Sp.Spots.fit(ps, lo, hi)) -> K.No(Sp.Spots.below(ps, a)):
   match ps h:
     case Nil{} _:
       {==}
     case Con{Sp.Spot{+c, 0n}, _} Tuple{some, _}:
-      K.ff({Nat.is_lt(a, c) == False{} : Bool}, some)
+      K.ff(K.No(Nat.is_lt(a, c)), some)
     case Con{Sp.Spot{+c, 1n+_}, +rest} Tuple{_, Tuple{_, f}}:
       fit.below(rest, lo, c, a, f)
 
@@ -230,16 +229,14 @@ def fit.aged(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo, 
     case Con{Sp.Spot{+a, +k}, +rest} Tuple{some, Tuple{e, f}}:
       Wr.aged.con(rest, lo, hi, lo, a, k, some, fit.aged(rest, lo, a, f), e)
 
-def Plains(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +ps: List<&2, Sp.Spot>) -> Type:
-  @+new: List<&2, Sp.Spot> -> @+a: Nat -> Sp.Holds.list(xs, m, new, ps, a) -> Sp.Holds.list(xs, m, new, Plain(ps), a)
-
 # LAW: what holds with a mark holds without it
 def plain(x: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +fit: Sp.Spots.fit(Plain(ps), lo, hi), p: Sp.At, h: Sp.Holds.at(x, m, new, ps, p)) -> Sp.Holds.at(x, m, new, Plain(ps), p):
   match x p h:
     case Sp.Tree.leaf{_} Sp.At.word{_} g:
       g
     case Sp.Tree.cell{+t, +d, +xs} Sp.At.word{+w} g:
-      {\{Tuple: +a2 => \{Tuple: +o => \{Tuple: e => \{Tuple: size => \{Tuple: +some => \{Inl: \{Tuple: has => kids => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a2, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _); Kp.cell.out(t, d, xs, m, new, Plain(ps), a2, o, (size, (some, Inl{(has, plain(xs, m, new, ps, lo, hi, fit, Sp.At.list{a2}, kids))})))); \{}}; \{Inr: \{Inl: \{Tuple: has => kids => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a2, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _); Kp.cell.out(t, d, xs, m, new, Plain(ps), a2, o, (size, (some, Inr{Inl{(plain.has(ps, a2, Sp.Tree.count(xs), some, has), (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(Plain(ps), a2), Plain(ps), Wr.gen.all(Plain(ps), a2, fit.below(Plain(ps), lo, hi, a2, fit))) : Sp.Holds.list(xs, m, Nil{}, _, a2); By.bool(Sp.Spots.below(ps, a2), b => @kids2: Sp.Holds.list(xs, m, Nil{}, Bool.pick(List<&2, Sp.Spot>, b, Sp.Spots.past(ps), ps), a2) -> Sp.Holds.list(xs, m, Nil{}, Plain(ps), a2), kids2 => (+qs = Sp.Spots.past(ps); Hp.keep.list(xs, m, Nil{}, qs, m, Nil{}, Plain(ps), (Unit{}, (Kp.same.refl(qs, m), (Kp.more.refl(Nil{}), ((Young(ps), {==}), {==})))), a2, {==}, kids2)), kids2 => plain(xs, m, Nil{}, ps, lo, hi, fit, Sp.At.list{a2}, kids2))(kids) : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(Plain(ps), a2), a2)))}})))); \{}}; \{Inr: +w1058 => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a2, o}, e) : Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), _); Kp.cell.out(t, d, xs, m, new, Plain(ps), a2, o, (size, (some, Inr{Inr{w1058}})))); \{}}}; \{}}}; \{}}; \{}}; \{}}; \{}}; \{}} : @c2: Hp.Ex(Nat, a3 => Hp.Ex(Bool, o2 => Sp.And({w == Nt.Wd.ptr{t, d, a3, o2} : Nt.Wd}, Kp.Cell.in(t, xs, m, new, ps, a3)))) -> Sp.Holds(Sp.Tree.cell{t, d, xs}, m, new, Plain(ps), w)}(Kp.cell.inv(t, d, xs, m, new, ps, w, g))
+      -t1: Sp.Tree = Sp.Tree.cell{t, d, xs}
+      {\{Tuple: +a2 => \{Tuple: +o => \{Tuple: e => \{Tuple: size => \{Tuple: +some => \{Inl: \{Tuple: has => kids => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a2, o}, e) : Sp.Holds(t1, m, new, Plain(ps), _); Kp.cell.out(t, d, xs, m, new, Plain(ps), a2, o, (size, (some, Inl{(has, plain(xs, m, new, ps, lo, hi, fit, Sp.At.list{a2}, kids))})))); \{}}; \{Inr: \{Inl: \{Tuple: has => kids => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a2, o}, e) : Sp.Holds(t1, m, new, Plain(ps), _); Kp.cell.out(t, d, xs, m, new, Plain(ps), a2, o, (size, (some, Inr{Inl{(plain.has(ps, a2, Sp.Tree.count(xs), some, has), (%Equal.sym(List<&2, Sp.Spot>, Sp.Spots.gen(Plain(ps), a2), Plain(ps), Wr.gen.all(Plain(ps), a2, fit.below(Plain(ps), lo, hi, a2, fit))) : Sp.Holds.list(xs, m, Nil{}, _, a2); By.bool(Sp.Spots.below(ps, a2), b => @kids2: Sp.Holds.list(xs, m, Nil{}, Bool.pick(List<&2, Sp.Spot>, b, Sp.Spots.past(ps), ps), a2) -> Sp.Holds.list(xs, m, Nil{}, Plain(ps), a2), kids2 => (+qs = Sp.Spots.past(ps); Hp.keep.list(xs, m, Nil{}, qs, m, Nil{}, Plain(ps), (Unit{}, (Kp.same.refl(qs, m), (Kp.more.refl(Nil{}), ((Young(ps), {==}), {==})))), a2, {==}, kids2)), kids2 => plain(xs, m, Nil{}, ps, lo, hi, fit, Sp.At.list{a2}, kids2))(kids) : Sp.Holds.list(xs, m, Nil{}, Sp.Spots.gen(Plain(ps), a2), a2)))}})))); \{}}; \{Inr: w1058 => (%Equal.sym(Nt.Wd, w, Nt.Wd.ptr{t, d, a2, o}, e) : Sp.Holds(t1, m, new, Plain(ps), _); Kp.cell.out(t, d, xs, m, new, Plain(ps), a2, o, (size, (some, Inr{Inr{w1058}})))); \{}}}; \{}}}; \{}}; \{}}; \{}}; \{}}; \{}} : @c2: Hp.Ex(Nat, a3 => Hp.Ex(Bool, o2 => Sp.And({w == Nt.Wd.ptr{t, d, a3, o2} : Nt.Wd}, Kp.Cell.in(t, xs, m, new, ps, a3)))) -> Sp.Holds(t1, m, new, Plain(ps), w)}(Kp.cell.inv(t, d, xs, m, new, ps, w, g))
     case Sp.Tree.nil{} Sp.At.list{_} _:
       Unit{}
     case Sp.Tree.con{+z, +xs} Sp.At.list{+a} Tuple{g, gs}:
@@ -291,8 +288,9 @@ def size.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>) -> {Mk.Size(Kp.app(k
     case Nil{}:
       {==}
     case Con{Sp.Spot{_, +k}, +rest}:
-      Equal.trans(Nat, Nat.add(k, Mk.Size(Kp.app(rest, ps))), Nat.add(k, Nat.add(Mk.Size(rest), Mk.Size(ps))), Nat.add(Nat.add(k, Mk.Size(rest)), Mk.Size(ps)),
-        Equal.cong(Nat, Nat, n => Nat.add(k, n), Mk.Size(Kp.app(rest, ps)), Nat.add(Mk.Size(rest), Mk.Size(ps)), size.app(rest, ps)), Equal.sym(Nat, Nat.add(Nat.add(k, Mk.Size(rest)), Mk.Size(ps)), Nat.add(k, Nat.add(Mk.Size(rest), Mk.Size(ps))), K.add.assoc(k, Mk.Size(rest), Mk.Size(ps))))
+      %Equal.sym(Nat, Nat.add(Nat.add(k, Mk.Size(rest)), Mk.Size(ps)), Nat.add(k, Nat.add(Mk.Size(rest), Mk.Size(ps))), K.add.assoc(k, Mk.Size(rest), Mk.Size(ps))) : {Nat.add(k, Mk.Size(Kp.app(rest, ps))) == _ : Nat}
+      %size.app(rest, ps) : {Nat.add(k, Mk.Size(Kp.app(rest, ps))) == Nat.add(k, _) : Nat}
+      {==}
 
 def young.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ks, lo, hi)) -> {Young(Kp.app(ks, ps)) == Kp.app(ks, Young(ps)) : List<&2, Sp.Spot>}:
   match ks h:
@@ -301,7 +299,8 @@ def young.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat,
     case Con{Sp.Spot{_, 0n}, _} Tuple{some, _}:
       K.ff({Young(Kp.app(ks, ps)) == Kp.app(ks, Young(ps)) : List<&2, Sp.Spot>}, some)
     case Con{Sp.Spot{+c, 1n+(+n)}, +rest} Tuple{_, Tuple{_, f}}:
-      Equal.cong(List<&2, Sp.Spot>, List<&2, Sp.Spot>, qs => Con{Sp.Spot{c, 1n+n}, qs}, Young(Kp.app(rest, ps)), Kp.app(rest, Young(ps)), young.app(rest, ps, lo, c, f))
+      %young.app(rest, ps, lo, c, f) : {Con{Sp.Spot{c, 1n+n}, Young(Kp.app(rest, ps))} == Con{Sp.Spot{c, 1n+n}, _} : List<&2, Sp.Spot>}
+      {==}
 
 # without a mark all cells are young
 def young.all(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo, hi)) -> {Young(ps) == ps : List<&2, Sp.Spot>}:
@@ -311,7 +310,8 @@ def young.all(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo,
     case Con{Sp.Spot{_, 0n}, _} Tuple{some, _}:
       K.ff({Young(ps) == ps : List<&2, Sp.Spot>}, some)
     case Con{Sp.Spot{+c, 1n+(+n)}, +rest} Tuple{_, Tuple{_, f}}:
-      Equal.cong(List<&2, Sp.Spot>, List<&2, Sp.Spot>, qs => Con{Sp.Spot{c, 1n+n}, qs}, Young(rest), rest, young.all(rest, lo, c, f))
+      %young.all(rest, lo, c, f) : {Con{Sp.Spot{c, 1n+n}, Young(rest)} == Con{Sp.Spot{c, 1n+n}, _} : List<&2, Sp.Spot>}
+      {==}
 
 # the cells that are not young lie between lo and b
 def past.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.aged(ps, lo, hi, b)) -> Sp.Spots.fit(Sp.Spots.past(ps), lo, b):
@@ -323,21 +323,11 @@ def past.fit(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, h: Sp.Spots.age
     case Con{Sp.Spot{+a, 1n+_}, +rest} Tuple{_, f}:
       past.fit(rest, lo, a, b, f)
 
-def size.new(+ns: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +n: Nat, +r: Nat, +b: Nat, +top: Nat, +fit: Sp.Spots.fit(ns, Nat.add(n, r), top), +ag: Sp.Spots.aged(ps, lo, r, b)) -> Sp.Le(Nat.add(Mk.Size(Young(Kp.app(ns, ps))), Nat.add(n, b)), top):
-  %Equal.sym(List<&2, Sp.Spot>, Young(Kp.app(ns, ps)), Kp.app(ns, Young(ps)), young.app(ns, ps, Nat.add(n, r), top, fit)) : Sp.Le(Nat.add(Mk.Size(_), Nat.add(n, b)), top)
-  %Equal.sym(Nat, Mk.Size(Kp.app(ns, Young(ps))), Nat.add(Mk.Size(ns), Mk.Size(Young(ps))), size.app(ns, Young(ps))) : Sp.Le(Nat.add(_, Nat.add(n, b)), top)
-  L.le([Mk.Size(ns), Mk.Size(Young(ps)), n, r, b, top], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{3n}}}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{4n}}, L.V{3n}}], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}, (Mk.size.le(ns, Nat.add(n, r), top, fit), (Mk.size.le(Young(ps), b, r, parts.young(ps, lo, r, b, ag)), {==})))
-
-def size.all(+ps: List<&2, Sp.Spot>, +lo: Nat, +n: Nat, +b: Nat, +top: Nat, +ag: Sp.Spots.aged(ps, lo, top, b), +sz: Sp.Le(Nat.add(Mk.Size(Young(ps)), Nat.add(n, b)), top)) -> Sp.Le(Nat.add(Mk.Size(Young(Plain(ps))), Nat.add(n, lo)), top):
-  %Equal.sym(List<&2, Sp.Spot>, Young(Plain(ps)), Plain(ps), young.all(Plain(ps), lo, top, plain.fit(ps, lo, top, b, ag))) : Sp.Le(Nat.add(Mk.Size(_), Nat.add(n, lo)), top)
-  %Equal.sym(Nat, Mk.Size(Plain(ps)), Nat.add(Mk.Size(Young(ps)), Mk.Size(Sp.Spots.past(ps))), size.app(Young(ps), Sp.Spots.past(ps))) : Sp.Le(Nat.add(_, Nat.add(n, lo)), top)
-  L.le([Mk.Size(Young(ps)), Mk.Size(Sp.Spots.past(ps)), n, lo, b, top], [L.F{L.P{L.V{0n}, L.P{L.V{2n}, L.V{4n}}}, L.V{5n}}, L.F{L.P{L.V{1n}, L.V{3n}}, L.V{4n}}], L.P{L.P{L.V{0n}, L.V{1n}}, L.P{L.V{2n}, L.V{3n}}}, L.V{5n}, (sz, (Mk.size.le(Sp.Spots.past(ps), lo, b, past.fit(ps, lo, top, b, ag)), {==})))
-
 # Old cells past the nursery
 # --------------------------
 
 def over.con(+ps: List<&2, Sp.Spot>, +lo: Nat, +c: Nat, +f: Sp.Spots.fit(ps, lo, c), +l: Nat, +z: Nat, +at: Nat, +a: Sp.Le(z, lo), +k: Nat, +e: Sp.Le(Nat.add(k, c), at), ih: Sp.Spots.fit(ps, lo, c) -> Sp.Le(c, at) -> Sm.Spots.out(ps, l, z, at)) -> Sm.Spots.out(Con{Sp.Spot{c, k}, ps}, l, z, at):
-  (Inr{K.le.trans(z, lo, c, a, Wr.fit.le(ps, lo, c, f))}, (e, ih(f, K.le.trans(c, Nat.add(k, c), at, L.le.up(k, c), e))))
+  (Inr{K.le.trans(z, lo, c, a, Wr.fit.le(ps, lo, c, f))}, (e, ih(f, L.trans.up3(c, k, at, e))))
 
 def fit.over(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, h: Sp.Spots.fit(ps, lo, hi), +l: Nat, +z: Nat, +at: Nat, +a: Sp.Le(z, lo), +b: Sp.Le(hi, at)) -> Sm.Spots.out(ps, l, z, at):
   match ps h:

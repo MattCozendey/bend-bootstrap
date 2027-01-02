@@ -4,6 +4,8 @@ import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
 import ../../../../../Shared/proofs/lin.bend as L
 import ../../../../../Shared/proofs/split.bend as By
+import ../../../../../Shared/proofs/double.bend as Dou
+import ../../../../../Shared/proofs/bools.bend as Bo
 
 # Digits that are lost
 # ====================
@@ -22,6 +24,10 @@ def Jam(b: Bool, m: Nat) -> Nat:
     case False{}:
       m
 
+def Jam.of2(t_spec: Nat, r_spec: Nat) -> Nat:
+  Jam(Bool.not(Nat.is_eq(t_spec, 0n)), r_spec)
+
+
 # n without its last k digits
 def Lose(k: Nat, +n: Nat) -> Nat:
   match k:
@@ -33,29 +39,12 @@ def Lose(k: Nat, +n: Nat) -> Nat:
 # Doubles and halves
 # ------------------
 
-def half.double(+n: Nat) -> Eq(Q.half(Nat.double(n)), n):
-  Q.bit.half(False{}, n)
-
-def odd.double(n: Nat) -> {Q.odd(Nat.double(n)) == False{} : Bool}:
+def odd.double(n: Nat) -> K.No(Q.odd(Nat.double(n))):
   match n:
     case 0n:
       {==}
     case 1n+p:
       odd.double(p)
-
-def odd.more(n: Nat) -> {Q.odd(1n+Nat.double(n)) == True{} : Bool}:
-  match n:
-    case 0n:
-      {==}
-    case 1n+p:
-      odd.more(p)
-
-def times2.add(a: Nat, +b: Nat, +n: Nat) -> Eq(Q.times2(Nat.add(a, b), n), Q.times2(b, Q.times2(a, n))):
-  match a:
-    case 0n:
-      {==}
-    case 1n+p:
-      times2.add(p, b, Nat.double(n))
 
 def halved.add(a: Nat, +b: Nat, +n: Nat) -> Eq(Q.halved(Nat.add(a, b), n), Q.halved(b, Q.halved(a, n))):
   match a:
@@ -72,33 +61,27 @@ def lose.add(a: Nat, +b: Nat, +n: Nat) -> Eq(Lose(Nat.add(a, b), n), Lose(b, Los
       lose.add(p, b, Jam(Q.odd(n), Q.half(n)))
 
 def times2.swap(+a: Nat, +b: Nat, +n: Nat) -> Eq(Q.times2(a, Q.times2(b, n)), Q.times2(b, Q.times2(a, n))):
-  %times2.add(b, a, n) : Eq(_, Q.times2(b, Q.times2(a, n)))
-  %times2.add(a, b, n) : Eq(Q.times2(Nat.add(b, a), n), _)
-  Equal.cong(Nat, Nat, k => Q.times2(k, n), Nat.add(b, a), Nat.add(a, b), K.add.comm(b, a))
-
-def halved.times2(k: Nat, +n: Nat) -> Eq(Q.halved(k, Q.times2(k, n)), n):
-  match k:
-    case 0n:
-      {==}
-    case 1n++p:
-      %Q.times2.out(p, n) : Eq(Q.halved(p, Q.half(_)), n)
-      %Equal.sym(Nat, Q.half(Nat.double(Q.times2(p, n))), Q.times2(p, n), half.double(Q.times2(p, n))) : Eq(Q.halved(p, _), n)
-      halved.times2(p, n)
+  %Dou.times2.add(b, a, n) : Eq(_, Q.times2(b, Q.times2(a, n)))
+  %Dou.times2.add(a, b, n) : Eq(Q.times2(Nat.add(b, a), n), _)
+  %K.add.comm(b, a) : {Q.times2(Nat.add(b, a), n) == Q.times2(_, n) : Nat}
+  {==}
 
 def lose.times2(k: Nat, +n: Nat) -> Eq(Lose(k, Q.times2(k, n)), n):
   match k:
     case 0n:
       {==}
     case 1n++p:
+      -t1 = Nat.double(Q.times2(p, n))
       %Q.times2.out(p, n) : Eq(Lose(p, Jam(Q.odd(_), Q.half(_))), n)
-      %Equal.sym(Nat, Q.half(Nat.double(Q.times2(p, n))), Q.times2(p, n), half.double(Q.times2(p, n))) : Eq(Lose(p, Jam(Q.odd(Nat.double(Q.times2(p, n))), _)), n)
-      %Equal.sym(Bool, Q.odd(Nat.double(Q.times2(p, n))), False{}, odd.double(Q.times2(p, n))) : Eq(Lose(p, Jam(_, Q.times2(p, n))), n)
+      %Equal.sym(Nat, Q.half(t1), Q.times2(p, n), Dou.half.double(Q.times2(p, n))) : Eq(Lose(p, Jam(Q.odd(t1), _)), n)
+      %Equal.sym(Bool, Q.odd(t1), False{}, odd.double(Q.times2(p, n))) : Eq(Lose(p, Jam(_, Q.times2(p, n))), n)
       lose.times2(p, n)
 
 # the same number of digits is lost
 def lose.scale(+a: Nat, +c: Nat, +m: Nat) -> Eq(Lose(Nat.add(c, a), Q.times2(c, m)), Lose(a, m)):
   %Equal.sym(Nat, Lose(Nat.add(c, a), Q.times2(c, m)), Lose(a, Lose(c, Q.times2(c, m))), lose.add(c, a, Q.times2(c, m))) : Eq(_, Lose(a, m))
-  Equal.cong(Nat, Nat, x => Lose(a, x), Lose(c, Q.times2(c, m)), m, lose.times2(c, m))
+  %lose.times2(c, m) : {Lose(a, Lose(c, Q.times2(c, m))) == Lose(a, _) : Nat}
+  {==}
 
 def lose.move(+a: Nat, +b: Nat, +c: Nat, +d: Nat, +m: Nat, +e: Eq(Nat.add(a, d), Nat.add(c, b))) -> Eq(Lose(a, Q.times2(b, m)), Lose(c, Q.times2(d, m))):
   %lose.scale(a, d, Q.times2(b, m)) : Eq(_, Lose(c, Q.times2(d, m)))
@@ -121,9 +104,8 @@ def halved.lose(+k: Nat, a: Nat, +n: Nat) -> Eq(Q.halved(1n+k, Lose(a, n)), Q.ha
       {==}
     case 1n++p:
       %Equal.sym(Nat, Nat.add(k, 1n+p), 1n+Nat.add(k, p), K.add.succ(k, p)) : Eq(Q.halved(1n+k, Lose(p, Jam(Q.odd(n), Q.half(n)))), Q.halved(1n+_, n))
-      Equal.trans(Nat, Q.halved(1n+k, Lose(p, Jam(Q.odd(n), Q.half(n)))), Q.halved(1n+Nat.add(k, p), Jam(Q.odd(n), Q.half(n))), Q.halved(1n+Nat.add(k, p), Q.half(n)),
-        halved.lose(k, p, Jam(Q.odd(n), Q.half(n))),
-        Equal.cong(Nat, Nat, x => Q.halved(Nat.add(k, p), x), Q.half(Jam(Q.odd(n), Q.half(n))), Q.half(Q.half(n)), half.jam(Q.odd(n), Q.half(n))))
+      %half.jam(Q.odd(n), Q.half(n)) : {Q.halved(1n+k, Lose(p, Jam(Q.odd(n), Q.half(n)))) == Q.halved(Nat.add(k, p), _) : Nat}
+      halved.lose(k, p, Jam(Q.odd(n), Q.half(n)))
 
 # How many digits
 # ---------------
@@ -150,28 +132,29 @@ def top.same(k: Nat, j: Nat, +n: Nat, h: Top(k, n), g: Top(j, n)) -> Eq(k, j):
       K.zero.succ(Eq(1n+p, 0n), 0n,
         (%halved.zero(p) : Eq(_, 1n); %g : Eq(Q.halved(p, Q.half(_)), 1n); h : Eq(0n, 1n)))
     case 1n+p 1n+q:
-      Equal.cong(Nat, Nat, x => 1n+x, p, q, top.same(p, q, Q.half(n), h, g))
+      %top.same(p, q, Q.half(n), h, g) : {1n+p == 1n+_ : Nat}
+      {==}
 
 def top.times2(+k: Nat, +j: Nat, +n: Nat, h: Top(k, n)) -> Top(Nat.add(k, j), Q.times2(j, n)):
   %K.add.comm(j, k) : Top(_, Q.times2(j, n))
   %Equal.sym(Nat, Q.halved(Nat.add(j, k), Q.times2(j, n)), Q.halved(k, Q.halved(j, Q.times2(j, n))), halved.add(j, k, Q.times2(j, n))) : Eq(_, 1n)
-  %Equal.sym(Nat, Q.halved(j, Q.times2(j, n)), n, halved.times2(j, n)) : Eq(Q.halved(k, _), 1n)
+  %Equal.sym(Nat, Q.halved(j, Q.times2(j, n)), n, Dou.halved.times2(j, n)) : Eq(Q.halved(k, _), 1n)
   h
 
 def top.lose(+k: Nat, +a: Nat, +n: Nat, h: Top(1n+Nat.add(k, a), n)) -> Top(1n+k, Lose(a, n)):
   %Equal.sym(Nat, Q.halved(1n+k, Lose(a, n)), Q.halved(1n+Nat.add(k, a), n), halved.lose(k, a, n)) : Eq(_, 1n)
   h
 
-def fits.of(k: Nat, +n: Nat, h: Top(k, n)) -> {N.fits(1n+k, n) == True{} : Bool}:
+def fits.of(k: Nat, +n: Nat, h: Top(k, n)) -> K.Yes(N.fits(1n+k, n)):
   match k:
     case 0n:
-      %Equal.sym(Nat, n, 1n, h) : {N.fits(1n, _) == True{} : Bool}
+      %Equal.sym(Nat, n, 1n, h) : K.Yes(N.fits(1n, _))
       {==}
     case 1n++p:
-      %Q.halves(n) : {N.fits(2n+p, _) == True{} : Bool}
+      %Q.halves(n) : K.Yes(N.fits(2n+p, _))
       Q.fits.bit(Q.odd(n), Q.half(n), 1n+p, fits.of(p, Q.half(n), h))
 
-def fits.none(n: Nat, h: {N.fits(0n, n) == True{} : Bool}) -> Eq(n, 0n):
+def fits.none(n: Nat, h: K.Yes(N.fits(0n, n))) -> Eq(n, 0n):
   match n:
     case 0n:
       {==}
@@ -182,7 +165,7 @@ def fits.none(n: Nat, h: {N.fits(0n, n) == True{} : Bool}) -> Eq(n, 0n):
 def Some(-w: Nat, -n: Nat) -> Data:
   Sigma<&2, &2, Nat, k => K.P2(Top(k, n), L.Le(1n+k, w))>
 
-def some(w: Nat, n: Nat, h: {N.fits(w, 1n+n) == True{} : Bool}) -> Some(w, 1n+n):
+def some(w: Nat, n: Nat, h: K.Yes(N.fits(w, 1n+n))) -> Some(w, 1n+n):
   match w n:
     case 0n _:
       K.ff(Some(0n, 1n+n), h)
@@ -204,14 +187,7 @@ def Lost(k: Nat, +n: Nat) -> Bool:
 def jam.odd(b: Bool, +m: Nat) -> {Q.odd(Jam(b, m)) == Bool.or(b, Q.odd(m)) : Bool}:
   match b:
     case True{}:
-      odd.more(Q.half(m))
-    case False{}:
-      {==}
-
-def or.assoc(a: Bool, -b: Bool, -c: Bool) -> {Bool.or(Bool.or(a, b), c) == Bool.or(a, Bool.or(b, c)) : Bool}:
-  match a:
-    case True{}:
-      {==}
+      Q.bit.odd(True{}, Q.half(m))
     case False{}:
       {==}
 
@@ -222,13 +198,15 @@ def lose.is(k: Nat, +n: Nat) -> Eq(Lose(1n+k, n), Jam(Lost(1n+k, n), Q.halved(1n
       %Equal.sym(Bool, Bool.or(Q.odd(n), False{}), Q.odd(n), K.or.f(Q.odd(n))) : Eq(Jam(Q.odd(n), Q.half(n)), Jam(_, Q.half(n)))
       {==}
     case 1n++p:
+      -t2 = Q.odd(Q.half(n))
+      -t1 = Lost(p, Q.half(Q.half(n)))
       %Equal.sym(Nat, Lose(1n+p, Jam(Q.odd(n), Q.half(n))), Jam(Lost(1n+p, Jam(Q.odd(n), Q.half(n))), Q.halved(1n+p, Jam(Q.odd(n), Q.half(n)))), lose.is(p, Jam(Q.odd(n), Q.half(n)))) :
         Eq(_, Jam(Lost(2n+p, n), Q.halved(2n+p, n)))
       %Equal.sym(Nat, Q.half(Jam(Q.odd(n), Q.half(n))), Q.half(Q.half(n)), half.jam(Q.odd(n), Q.half(n))) :
         Eq(Jam(Bool.or(Q.odd(Jam(Q.odd(n), Q.half(n))), Lost(p, _)), Q.halved(p, _)), Jam(Lost(2n+p, n), Q.halved(2n+p, n)))
-      %Equal.sym(Bool, Q.odd(Jam(Q.odd(n), Q.half(n))), Bool.or(Q.odd(n), Q.odd(Q.half(n))), jam.odd(Q.odd(n), Q.half(n))) :
-        Eq(Jam(Bool.or(_, Lost(p, Q.half(Q.half(n)))), Q.halved(p, Q.half(Q.half(n)))), Jam(Lost(2n+p, n), Q.halved(2n+p, n)))
-      %Equal.sym(Bool, Bool.or(Bool.or(Q.odd(n), Q.odd(Q.half(n))), Lost(p, Q.half(Q.half(n)))), Bool.or(Q.odd(n), Bool.or(Q.odd(Q.half(n)), Lost(p, Q.half(Q.half(n))))), or.assoc(Q.odd(n), Q.odd(Q.half(n)), Lost(p, Q.half(Q.half(n))))) :
+      %Equal.sym(Bool, Q.odd(Jam(Q.odd(n), Q.half(n))), Bool.or(Q.odd(n), t2), jam.odd(Q.odd(n), Q.half(n))) :
+        Eq(Jam(Bool.or(_, t1), Q.halved(p, Q.half(Q.half(n)))), Jam(Lost(2n+p, n), Q.halved(2n+p, n)))
+      %Equal.sym(Bool, Bool.or(Bool.or(Q.odd(n), t2), t1), Bool.or(Q.odd(n), Bool.or(t2, t1)), Bo.or.assoc(Q.odd(n), t2, t1)) :
         Eq(Jam(_, Q.halved(p, Q.half(Q.half(n)))), Jam(Lost(2n+p, n), Q.halved(2n+p, n)))
       {==}
 
@@ -260,7 +238,8 @@ def half.sum(b: Nat, +a: Nat) -> Eq(Q.half(Nat.add(Nat.double(b), a)), Nat.add(b
     case 0n:
       {==}
     case 1n+p:
-      Equal.cong(Nat, Nat, x => 1n+x, Q.half(Nat.add(Nat.double(p), a)), Nat.add(p, Q.half(a)), half.sum(p, a))
+      %half.sum(p, a) : {1n+Q.half(Nat.add(Nat.double(p), a)) == 1n+_ : Nat}
+      {==}
 
 def odd.sum(b: Nat, +a: Nat) -> {Q.odd(Nat.add(Nat.double(b), a)) == Q.odd(a) : Bool}:
   match b:
@@ -314,15 +293,15 @@ def halved.next(k: Nat, +a: Nat) -> L.Le(Q.halved(k, 1n+a), 1n+Q.halved(k, a)):
     case 1n++p:
       K.le.trans(Q.halved(p, Q.half(1n+a)), Q.halved(p, 1n+Q.half(a)), 1n+Q.halved(p, Q.half(a)), halved.mono(p, Q.half(1n+a), 1n+Q.half(a), half.next(a)), halved.next(p, Q.half(a)))
 
-def fits.halved(k: Nat, +w: Nat, +n: Nat, h: {N.fits(w, Q.halved(k, n)) == True{} : Bool}) -> {N.fits(Nat.add(k, w), n) == True{} : Bool}:
+def fits.halved(k: Nat, +w: Nat, +n: Nat, h: K.Yes(N.fits(w, Q.halved(k, n)))) -> K.Yes(N.fits(Nat.add(k, w), n)):
   match k:
     case 0n:
       h
     case 1n++p:
-      %Q.halves(n) : {N.fits(1n+Nat.add(p, w), _) == True{} : Bool}
+      %Q.halves(n) : K.Yes(N.fits(1n+Nat.add(p, w), _))
       Q.fits.bit(Q.odd(n), Q.half(n), Nat.add(p, w), fits.halved(p, w, Q.half(n), h))
 
-def halved.fits(k: Nat, +w: Nat, +n: Nat, h: {N.fits(Nat.add(k, w), n) == True{} : Bool}) -> {N.fits(w, Q.halved(k, n)) == True{} : Bool}:
+def halved.fits(k: Nat, +w: Nat, +n: Nat, h: K.Yes(N.fits(Nat.add(k, w), n))) -> K.Yes(N.fits(w, Q.halved(k, n))):
   match k:
     case 0n:
       h

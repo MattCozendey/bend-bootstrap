@@ -3,7 +3,9 @@ import ../../Shared/shared.bend as Sd
 import ../../Book/impl.bend as Bk
 import ../../Eval/impl.bend as Ev
 import ../impl.bend as Th
+import ./act.bend as At
 import ./meta_par.bend as MP
+import ./terms.bend as Te
 
 # A step, read from the term it starts at
 # =======================================
@@ -120,87 +122,91 @@ def From(-ds: List<&2, Bk.Def>, t: Bk.Term, -u: Bk.Term) -> Data:
 
 def from(-ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, p: MP.Step<ds, t, u>) -> From(ds, t, u):
   match p:
-    case MP.Step.var{+i, +et, +eu}:
+    case MP.Step.leaf{At.Leaf.var{+i}, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Var{i}, et) : From(ds, _, u)
       FromVar.same{eu}
-    case MP.Step.ref{+k, +et, +eu}:
+    case MP.Step.leaf{At.Leaf.ref{+k}, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : From(ds, _, u)
       FromRef.same{eu}
-    case MP.Step.ann{+x, +x2, +T, +T2, +px, +pT, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.ann{}}, +x, +x2, +T, +T2, +px, +pT, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : From(ds, _, u)
       FromAnn.same{x2, T2, px, pT, eu}
-    case MP.Step.lett{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.let{+q}}, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Let{q, v, f}, et) : From(ds, _, u)
       FromLet.same{v2, f2, pv, pf, eu}
-    case MP.Step.typ{+q, +q2, +pq, +et, +eu}:
+    case MP.Step.one{MP.R1.typ{}, +q, +q2, +pq, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Typ{q}, et) : From(ds, _, u)
       FromTyp.same{q2, pq, eu}
-    case MP.Step.min{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.min{}}, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : From(ds, _, u)
       FromMin.same{a2, b2, pa, pb, eu}
-    case MP.Step.all{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.all{+q}}, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.All{q, A, B}, et) : From(ds, _, u)
       FromAll.same{A2, B2, pA, pB, eu}
-    case MP.Step.lam{+q, +p, +f, +f2, +pf, +ep, +et, +eu}:
+    case MP.Step.one{MP.R1.lam{+q, +p, +ep}, +f, +f2, +pf, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Lam{q, f}, et) : From(ds, _, u)
       FromLam.same{p, f2, pf, ep, eu}
-    case MP.Step.app{+q, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.app{+q}}, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.App{q, f, x}, et) : From(ds, _, u)
       FromApp.same{f2, x2, pf, px, eu}
-    case MP.Step.sig{+q, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.sig{+q}}, +A, +A2, +B, +B2, +pA, +pB, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Sig{q, A, B}, et) : From(ds, _, u)
       FromSig.same{A2, B2, pA, pB, eu}
-    case MP.Step.tup{+q, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.tup{+q}}, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Tup{q, a, b}, et) : From(ds, _, u)
       FromTup.same{a2, b2, pa, pb, eu}
-    case MP.Step.prj{+h, +h2, +ph, +et, +eu}:
+    case MP.Step.one{MP.R1.prj{}, +h, +h2, +ph, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Prj{h}, et) : From(ds, _, u)
       FromPrj.same{h2, ph, eu}
-    case MP.Step.enu{+ks, +et, +eu}:
+    case MP.Step.form{At.F0.enu{+ks}, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Enu{ks}, et) : From(ds, _, u)
       FromEnu.same{eu}
-    case MP.Step.lab{+k, +et, +eu}:
+    case MP.Step.form{At.F0.lab{+k}, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Lab{k}, et) : From(ds, _, u)
       FromLab.same{eu}
-    case MP.Step.mat{+k, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}:
+    case MP.Step.two{MP.R2.same{At.F2.mat{+k}}, +h, +h2, +m, +m2, +ph, +pm, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Mat{k, h, m}, et) : From(ds, _, u)
       FromMat.same{h2, m2, ph, pm, eu}
-    case MP.Step.efq{+et, +eu}:
+    case MP.Step.form{At.F0.efq{}, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Efq{}, et) : From(ds, _, u)
       FromEfq.same{eu}
-    case MP.Step.eql{+a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}:
+    case MP.Step.three{MP.R3.same{At.F3.eql{}}, +a, +a2, +b, +b2, +T, +T2, +pa, +pb, +pT, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Eql{a, b, T}, et) : From(ds, _, u)
       FromEql.same{a2, b2, T2, pa, pb, pT, eu}
-    case MP.Step.rfl{+et, +eu}:
+    case MP.Step.form{At.F0.rfl{}, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Rfl{}, et) : From(ds, _, u)
       FromRfl.same{eu}
-    case MP.Step.rwt{+e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}:
+    case MP.Step.three{MP.R3.same{At.F3.rwt{}}, +e, +e2, +P, +P2, +f, +f2, +pe, +pP, +pf, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Rwt{e, P, f}, et) : From(ds, _, u)
       FromRwt.same{e2, P2, f2, pe, pP, pf, eu}
     case MP.Step.delta{+k, +n, +T, +o, +eg, +ec, +et}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ref{k}, et) : From(ds, _, u)
       FromRef.delta{n, T, o, eg, ec}
-    case MP.Step.unann{+x, +T, +px, +et}:
+    case MP.Step.to{MP.R0.unann{+T}, +x, +px, +et}:
       %Equal.sym(Bk.Term, t, Bk.Term.Ann{x, T}, et) : From(ds, _, u)
       FromAnn.un{px}
-    case MP.Step.unlet{+q, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
+    case MP.Step.two{MP.R2.unlet{+q}, +v, +v2, +f, +f2, +pv, +pf, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Let{q, v, f}, et) : From(ds, _, u)
       FromLet.un{v2, f2, pv, pf, eu}
-    case MP.Step.beta{+q, +p, +f, +f2, +x, +x2, +pf, +px, +et, +eu}:
+    case MP.Step.two{MP.R2.beta{+q, +p}, +x, +x2, +f, +f2, +px, +pf, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.App{q, Bk.Term.Lam{p, f}, x}, et) : From(ds, _, u)
       FromApp.beta{p, f, f2, x2, pf, px, {==}, eu}
-    case MP.Step.split{+q, +r, +h, +h2, +a, +a2, +b, +b2, +ph, +pa, +pb, +et, +eu}:
-      %Equal.sym(Bk.Term, t, Bk.Term.App{q, Bk.Term.Prj{h}, Bk.Term.Tup{r, a, b}}, et) : From(ds, _, u)
+    case MP.Step.three{MP.R3.split{+q, +r}, +h, +h2, +a, +a2, +b, +b2, +ph, +pa, +pb, +et, +eu}:
+      %Equal.sym(Bk.Term, t, Te.App.Prj(q, h, r, a, b), et) : From(ds, _, u)
       FromApp.split{r, h, h2, a, a2, b, b2, ph, pa, pb, {==}, {==}, eu}
-    case MP.Step.hit{+q, +k, +h, +m, +ph, +et}:
+    case MP.Step.to{MP.R0.hit{+q, +k, +m}, +h, +ph, +et}:
       %Equal.sym(Bk.Term, t, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{k}}, et) : From(ds, _, u)
       FromApp.hit{k, h, m, ph, {==}, {==}}
-    case MP.Step.miss{+q, +j, +k, +h, +m, +m2, +pm, +ne, +et, +eu}:
-      %Equal.sym(Bk.Term, t, Bk.Term.App{q, Bk.Term.Mat{k, h, m}, Bk.Term.Lab{j}}, et) : From(ds, _, u)
+    case MP.Step.one{MP.R1.miss{+q, +j, +k, +h, +ne}, +m, +m2, +pm, +et, +eu}:
+      %Equal.sym(Bk.Term, t, Te.App.Mat(q, k, h, m, j), et) : From(ds, _, u)
       FromApp.miss{j, k, h, m, m2, pm, ne, {==}, {==}, eu}
-    case MP.Step.cast{+P, +f, +pf, +et}:
+    case MP.Step.to{MP.R0.cast{+P}, +f, +pf, +et}:
       %Equal.sym(Bk.Term, t, Bk.Term.Rwt{Bk.Term.Rfl{}, P, f}, et) : From(ds, _, u)
       FromRwt.cast{pf, {==}}
-    case MP.Step.meet{+a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
+    case MP.Step.two{MP.R2.meet{}, +a, +a2, +b, +b2, +pa, +pb, +et, +eu}:
       %Equal.sym(Bk.Term, t, Bk.Term.Min{a, b}, et) : From(ds, _, u)
       FromMin.meet{a2, b2, pa, pb, eu}
+
+# a label steps to itself
+def lab(-ds: List<&2, Bk.Def>, -k: List<&2, Word(8n)>, -u: Bk.Term, s: MP.Step<ds, Bk.Term.Lab{k}, u>) -> {u == Bk.Term.Lab{k} : Bk.Term}:
+  {\{FromLab.same: eu => eu; \{}} : @f: FromLab<ds, k, u> -> {u == Bk.Term.Lab{k} : Bk.Term}}(from(ds, Bk.Term.Lab{k}, u, s))

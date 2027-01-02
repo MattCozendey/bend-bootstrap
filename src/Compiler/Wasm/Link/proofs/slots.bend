@@ -18,6 +18,7 @@ import ./nums.bend as Nu
 import ./low.bend as Lo
 import ./object.bend as Oj
 import ./fits.bend as Fi
+import ../../../../Shared/shared.bend as Sd
 
 # Functions of a module
 # ---------------------
@@ -54,6 +55,10 @@ def Slots.fns(ss: List<&2, Slot>, +n: Nu.Nums) -> List<&2, F.Fn>:
     case Con{s, rest}:
       Con{Lo.Low.fn(Slot.body(s), n), Slots.fns(rest, n)}
 
+def Mod.fns(w: Nat, ss: List<&2, Slot>, n: Nu.Nums, a: Nat, r: Nat, ns: Mp.Bs()) -> M.Mod:
+  Mp.Mod(w, Slots.fns(ss, n), a, r, ns)
+
+
 # Modules
 # -------
 
@@ -71,7 +76,7 @@ type Linked is Data:
 def Linked.mod(l: Linked) -> M.Mod:
   match l:
     case Linked{ss, n, w, a, r, ns}:
-      Mp.Mod(w, Slots.fns(ss, n), a, r, ns)
+      Mod.fns(w, ss, n, a, r, ns)
 
 # two names of one module: Bend compares the parts as they are written, and no byte of them
 def Mods(x: M.Mod, y: M.Mod) -> Data:
@@ -84,8 +89,8 @@ def mods.eq(x: M.Mod, y: M.Mod, h: Mods(x, y)) -> {x == y : M.Mod}:
     case M.Mod{_, _, _, _, _, _} M.Mod{_, _, _, _, _, _}:
       h
 
-def mod.is(+ss: List<&2, Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {Mp.Mod(w, Slots.fns(ss, n), a, r, ns) == Linked.mod(Linked{ss, n, w, a, r, ns}) : M.Mod}:
-  mods.eq(Mp.Mod(w, Slots.fns(ss, n), a, r, ns), Linked.mod(Linked{ss, n, w, a, r, ns}), {==})
+def mod.is(+ss: List<&2, Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: List<&2, Word(8n)>) -> {Mod.fns(w, ss, n, a, r, ns) == Linked.mod(Linked{ss, n, w, a, r, ns}) : M.Mod}:
+  mods.eq(Mod.fns(w, ss, n, a, r, ns), Linked.mod(Linked{ss, n, w, a, r, ns}), {==})
 
 # What the linker guarantees
 # --------------------------
@@ -133,5 +138,5 @@ def Good(l: Linked, +fs: List<&2, Nt.Fun>) -> Data:
   match l:
     case Linked{+ss, +n, +w, +a, +r, +ns}:
       K.P2(Nu.Made(n), K.P2(Placed(fs, ss, n), K.P2(From(ss, fs), K.P2({At(ss, a) == Some{Slot.alloc{}} : Maybe<&2, Slot>}, K.P2({At(ss, r) == Some{Slot.run{}} : Maybe<&2, Slot>},
-        K.P2({N.fits(27n, List.length(&2, Slot, ss)) == True{} : Bool}, K.P2({Fi.Below(fs, w) == True{} : Bool}, K.P2({Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool},
-          K.P2({N.fits(32n, Nat.add(5n, F.len(F.Fns.bytes(Slots.fns(ss, n), Nil{})))) == True{} : Bool}, K.P2({N.fits(32n, Nat.add(11n, F.len(ns))) == True{} : Bool}, {At(ss, 2n+r) == Some{Slot.load{}} : Maybe<&2, Slot>}))))))))))
+        K.P2(K.Yes(N.fits(27n, List.length(&2, Slot, ss))), K.P2(K.Yes(Fi.Below(fs, w)), K.P2(K.Yes(Nat.is_le(w, Nt.Fun.limit())),
+          K.P2(K.Yes(N.fits(32n, Nat.add(5n, Sd.Name.len(F.Fns.bytes(Slots.fns(ss, n), Nil{}))))), K.P2(K.Yes(N.fits(32n, Nat.add(11n, Sd.Name.len(ns)))), {At(ss, 2n+r) == Some{Slot.load{}} : Maybe<&2, Slot>}))))))))))

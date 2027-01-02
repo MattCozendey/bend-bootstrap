@@ -28,11 +28,11 @@ def Mask() -> Data:
 def Cheap(m: Maybe<&2, Cd.Val>, +n: Nat) -> Data:
   match m:
     case Some{+v}:
-      K.P2({Nat.is_le(By.Lit.cost(v, 1n, 2n), n) == True{} : Bool}, K.P2({Nat.is_le(By.Lit.cost(v, 2n, 3n), n) == True{} : Bool}, {Nat.is_le(By.Lit.cost(v, 5n, 5n), n) == True{} : Bool}))
+      K.P2(K.Yes(Nat.is_le(By.Lit.cost(v, 1n, 2n), n)), K.P2(K.Yes(Nat.is_le(By.Lit.cost(v, 2n, 3n), n)), K.Yes(Nat.is_le(By.Lit.cost(v, 5n, 5n), n))))
     case None{}:
       Unit
 
-def cheap(c: Cd.Code, +s: Mask(), +v: Nat, go: Pc.Claims(Nil{}, None{}, False{}, 0n, s, c, v)) -> Cheap(Nv.Code.const(c), v):
+def cheap(c: Cd.Code, +s: Mask(), +v: Nat, go: Pc.Claims.of2(s, c, v)) -> Cheap(Nv.Code.const(c), v):
   match c:
     case Cd.Code.lit{+x}:
       match s:
@@ -104,7 +104,8 @@ def cheap(c: Cd.Code, +s: Mask(), +v: Nat, go: Pc.Claims(Nil{}, None{}, False{},
       Unit{}
 
 def pair.low(+q: Bk.Quan, +z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Nat, +w: Nat, +hx: Cheap(Some{x}, v), +hy: Cheap(Some{y}, w)) -> Pc.Low(False{}, Nil{}, Cd.Code.lit{Cd.Val.tup{q, x, y}}, Nat.add(576n, Nat.add(v, w)), z):
-  +e => +k => +late => he => hk => {\{Pc.Size.small: \{Tuple: x1 => _ => \{Tuple: y1 => _ => L.le([By.Lit.cost(x, 1n, 2n), v, By.Lit.cost(y, 1n, 2n), w, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.W{2n, L.V{4n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n24()}, L.P{L.M{2n, L.V{4n}}, L.P{L.C{Nu.n67()}, L.P{L.V{0n}, L.V{2n}}}}}, L.C{0n}}}, L.P{L.P{L.C{Nu.n576()}, L.P{L.V{1n}, L.V{3n}}}, L.C{Nu.n160()}}, (x1, (y1, (Lo.state.le(k, late, z, hk), {==})))); \{}}; \{}}; \{Pc.Size.mid: \{Tuple: _ => \{Tuple: x1 => _ => \{Tuple: _ => \{Tuple: y1 => _ => L.le([By.Lit.cost(x, 2n, 3n), v, By.Lit.cost(y, 2n, 3n), w, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.W{2n, L.V{4n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n26()}, L.P{L.M{2n, L.V{4n}}, L.P{L.C{Nu.n77()}, L.P{L.V{0n}, L.V{2n}}}}}, L.C{0n}}}, L.P{L.P{L.C{Nu.n576()}, L.P{L.V{1n}, L.V{3n}}}, L.C{Nu.n164()}}, (x1, (y1, (Lo.state.le(k, late, z, hk), {==})))); \{}}; \{}}; \{}}; \{}}; \{Pc.Size.large: \{Tuple: _ => \{Tuple: _ => x1 => \{Tuple: _ => \{Tuple: _ => y1 => L.le([By.Lit.cost(x, 5n, 5n), v, By.Lit.cost(y, 5n, 5n), w, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.W{2n, L.V{4n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n31()}, L.P{L.M{2n, L.V{4n}}, L.P{L.C{Nu.n103()}, L.P{L.V{0n}, L.V{2n}}}}}, L.C{0n}}}, L.P{L.P{L.C{Nu.n576()}, L.P{L.V{1n}, L.V{3n}}}, L.C{Nu.n176()}}, (x1, (y1, (Lo.state.le(k, late, z, hk), {==})))); \{}}; \{}}; \{}}; \{}}; \{}}}} : @z2: Pc.Size -> @hx2: Cheap(Some{x}, v) -> @hy2: Cheap(Some{y}, w) -> {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Nat.add(21n, Nat.add(Pc.Size.r(z2), Pc.Size.o(z2))), Nat.add(Nat.mul(2n, k), Nat.add(Nat.add(53n, Nat.add(Nat.mul(6n, Pc.Size.r(z2)), Nat.mul(4n, Pc.Size.o(z2)))), Nat.add(By.Lit.cost(x, Pc.Size.r(z2), Pc.Size.o(z2)), By.Lit.cost(y, Pc.Size.r(z2), Pc.Size.o(z2)))))), 0n)), Nat.add(Nat.add(576n, Nat.add(v, w)), Pc.Low.pot(False{}, Nil{}, z2))) == True{} : Bool}}(z, hx, hy)
+  +t1: L.E = L.P{L.C{Nu.n576()}, L.P{L.V{1n}, L.V{3n}}}
+  e => +k => +late => he => hk => {\{Pc.Size.small: \{Tuple: x1 => _ => \{Tuple: y1 => _ => L.le([By.Lit.cost(x, 1n, 2n), v, By.Lit.cost(y, 1n, 2n), w, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.W{2n, L.V{4n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n24()}, L.P{L.M{2n, L.V{4n}}, L.P{L.C{Nu.n67()}, L.P{L.V{0n}, L.V{2n}}}}}, L.C{0n}}}, L.P{t1, L.C{Nu.n160()}}, (x1, (y1, (Lo.state.le(k, late, z, hk), {==})))); \{}}; \{}}; \{Pc.Size.mid: \{Tuple: _ => \{Tuple: x1 => _ => \{Tuple: _ => \{Tuple: y1 => _ => L.le([By.Lit.cost(x, 2n, 3n), v, By.Lit.cost(y, 2n, 3n), w, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.W{2n, L.V{4n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n26()}, L.P{L.M{2n, L.V{4n}}, L.P{L.C{Nu.n77()}, L.P{L.V{0n}, L.V{2n}}}}}, L.C{0n}}}, L.P{t1, L.C{Nu.n164()}}, (x1, (y1, (Lo.state.le(k, late, z, hk), {==})))); \{}}; \{}}; \{}}; \{}}; \{Pc.Size.large: \{Tuple: _ => \{Tuple: _ => x1 => \{Tuple: _ => \{Tuple: _ => y1 => L.le([By.Lit.cost(x, 5n, 5n), v, By.Lit.cost(y, 5n, 5n), w, k], [L.F{L.V{0n}, L.V{1n}}, L.F{L.V{2n}, L.V{3n}}, L.W{2n, L.V{4n}, L.C{6n}}], L.P{L.C{Nu.n320()}, L.P{L.P{L.C{Nu.n31()}, L.P{L.M{2n, L.V{4n}}, L.P{L.C{103n}, L.P{L.V{0n}, L.V{2n}}}}}, L.C{0n}}}, L.P{t1, L.C{Nu.n176()}}, (x1, (y1, (Lo.state.le(k, late, z, hk), {==})))); \{}}; \{}}; \{}}; \{}}; \{}}}} : @z2: Pc.Size -> @hx2: Cheap(Some{x}, v) -> @hy2: Cheap(Some{y}, w) -> K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Nat.add(21n, Nat.add(Pc.Size.r(z2), Pc.Size.o(z2))), Nat.add(Nat.mul(2n, k), Nat.add(Nat.add(53n, Nat.add(Nat.mul(6n, Pc.Size.r(z2)), Nat.mul(4n, Pc.Size.o(z2)))), Nat.add(By.Lit.cost(x, Pc.Size.r(z2), Pc.Size.o(z2)), By.Lit.cost(y, Pc.Size.r(z2), Pc.Size.o(z2)))))), 0n)), Nat.add(Nat.add(576n, Nat.add(v, w)), Pc.Low.pot(False{}, Nil{}, z2))))}(z, hx, hy)
 
 def pair.one(raw: Bool, +q: Bk.Quan, +z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Nat, +w: Nat, +hx: Cheap(Some{x}, v), +hy: Cheap(Some{y}, w)) ->
   Pc.Low(raw, Nil{}, Pc.Out.of(raw, Nv.Out.value(Nil{}, Cd.Code.lit{Cd.Val.tup{q, x, y}})), Nat.add(576n, Nat.add(v, w)), z):
@@ -114,10 +115,10 @@ def pair.one(raw: Bool, +q: Bk.Quan, +z: Pc.Size, +x: Cd.Val, +y: Cd.Val, +v: Na
     case True{}:
       Lo.low.up(Nil{}, Cd.Code.lit{Cd.Val.tup{q, x, y}}, Nat.add(576n, Nat.add(v, w)), z, pair.low(q, z, x, y, v, w, hx, hy))
 
-def pair.runs(+q: Bk.Quan, +z: Pc.Size, +sa: Mask(), +ca: Cd.Code, +sb: Mask(), +cb: Cd.Code, +v: Nat, +w: Nat, one: Pc.Claims(Nil{}, None{}, False{}, 0n, sa, ca, v), two: Pc.Claims(Nil{}, None{}, False{}, 0n, sb, cb, w)) ->
+def pair.runs(+q: Bk.Quan, +z: Pc.Size, +sa: Mask(), +ca: Cd.Code, +sb: Mask(), +cb: Cd.Code, +v: Nat, +w: Nat, one: Pc.Claims.of2(sa, ca, v), two: Pc.Claims.of2(sb, cb, w)) ->
   Pc.Low(False{}, Nv.Mask.or(sa, sb), Nv.Code.wait(sb, sa, Nv.Code.then(Cd.Code.pair_b(q), cb), ca), Nat.add(576n, Nat.add(v, w)), z):
   +f = Nv.Code.then(Cd.Code.pair_b(q), cb)
-  Tw.two(z, sb, sa, f, ca, v, w, 231n, 576n, Tw.then.own(sb, Cd.Code.pair_b(q), cb, w, 135n, two, {==}), {==}, {\{Pc.Size.small: \{Tuple: g => _ => g; \{}}; \{Pc.Size.mid: \{Tuple: _ => \{Tuple: g => _ => g; \{}}; \{}}; \{Pc.Size.large: \{Tuple: _ => \{Tuple: _ => g => g; \{}}; \{}}; \{}}}} : @z2: Pc.Size -> @go2: Pc.Claims(Nil{}, None{}, False{}, 0n, sa, ca, v) -> Pc.Claim(Nil{}, None{}, False{}, 0n, sa, ca, v, z2)}(z, one))
+  Tw.two(z, sb, sa, f, ca, v, w, 231n, 576n, Tw.then.own(sb, Cd.Code.pair_b(q), cb, w, 135n, two, {==}), {==}, {\{Pc.Size.small: \{Tuple: g => _ => g; \{}}; \{Pc.Size.mid: \{Tuple: _ => \{Tuple: g => _ => g; \{}}; \{}}; \{Pc.Size.large: \{Tuple: _ => \{Tuple: _ => g => g; \{}}; \{}}; \{}}}} : @z2: Pc.Size -> @go2: Pc.Claims.of2(sa, ca, v) -> Pc.Claim(Nil{}, None{}, False{}, 0n, sa, ca, v, z2)}(z, one))
 
 def pair.two(raw: Bool, +z: Pc.Size, +q: Bk.Quan, +sa: Mask(), +ca: Cd.Code, +ra: Cd.Code, -aa: Cd.Code, -pa: Nv.Spine, +sb: Mask(), +cb: Cd.Code, +rb: Cd.Code, -ab: Cd.Code, -pb: Nv.Spine, +v: Nat, +w: Nat,
   one: Pc.Claims(Nil{}, None{}, False{}, 0n, sa, Pc.Out.of(Bool.or(raw, Cd.Quan.is_dead(q)), Nv.Out{sa, ca, ra, aa, pa}), v), two: Pc.Claims(Nil{}, None{}, False{}, 0n, sb, Pc.Out.of(raw, Nv.Out{sb, cb, rb, ab, pb}), w)) ->
@@ -141,25 +142,12 @@ def pair.any(q: Bk.Quan, a: Maybe<&2, Cd.Val>, b: Maybe<&2, Cd.Val>, +raw: Bool,
       pair.one(raw, q, z, x, y, v, w, ha, hb)
     case Bk.Quan.Q0{} Some{_} Some{_}:
       pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q0{} Some{_} None{}:
+    case _ Some{_} None{}:
       pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q0{} None{} Some{_}:
+    case _ None{} Some{_}:
       pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q0{} None{} None{}:
+    case _ None{} None{}:
       pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q1{} None{} None{}:
-      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q1{} None{} Some{_}:
-      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q1{} Some{_} None{}:
-      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q2{} None{} None{}:
-      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q2{} None{} Some{_}:
-      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-    case Bk.Quan.Q2{} Some{_} None{}:
-      pair.two(raw, z, q, sa, ca, ra, aa, pa, sb, cb, rb, ab, pb, v, w, one, two)
-
 def Ws.tup(z, q, raw, x, y, v, w, one, two, raw_one, raw_two):
   match x y:
     case Nv.Out{+sa, +ca, +ra, +aa, +pa} Nv.Out{+sb, +cb, +rb, +ab, +pb}:

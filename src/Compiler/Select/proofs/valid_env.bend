@@ -9,6 +9,9 @@ import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
 import ./valid.bend as V
+import ../../../Shared/proofs/lin.bend as L
+import ./valid_lax.bend as Svalid_
+import ./terms.bend as Te
 
 # More locals
 # -----------
@@ -108,19 +111,6 @@ def ins.more(c: Nt.Ins, +n: Nat, +m: Nat, +l: V.Le(n, m), -fs: List<&2, Nt.Fun>,
     case Nt.Ins.trap{}:
       h
 
-def le.up(b: Nat, +c: Nat) -> V.Le(c, Nat.add(b, c)):
-  match b:
-    case 0n:
-      K.le.refl(c)
-    case 1n+(+p):
-      K.le.succ(c, Nat.add(p, c), le.up(p, c))
-
-def lt.one(+n: Nat) -> V.T(Nat.is_lt(n, 1n+n)):
-  K.le.lt(n, 1n+n, K.le.refl(n))
-
-def lt.two(+n: Nat) -> V.T(Nat.is_lt(n, 2n+n)):
-  K.le.lt(n, 2n+n, le.up(1n, n))
-
 # Locals and loads
 # ----------------
 
@@ -129,10 +119,10 @@ def exps.locs(p: Nat, +i: Nat, +n: Nat, +es: List<&2, Nt.Exp>, +l: V.Le(Nat.add(
     case 0n:
       h
     case 1n+(+q):
-      (K.le.lt(i, n, K.le.trans(1n+i, 1n+Nat.add(q, i), n, le.up(q, i), l)),
+      (K.le.lt(i, n, K.le.trans(1n+i, 1n+Nat.add(q, i), n, L.le.up(q, i), l)),
         exps.locs(q, 1n+i, n, es, (%Equal.sym(Nat, Nat.add(q, 1n+i), 1n+Nat.add(q, i), K.add.succ(q, i)) : V.Le(_, n); l), h))
 
-def exps.loads(p: Nat, +l: Nat, +i: Nat, +n: Nat, +h: V.T(Nat.is_lt(l, n))) -> V.Exps.ok(Sl.Exp.loads(p, l, i), n):
+def exps.loads(p: Nat, +l: Nat, +i: Nat, +n: Nat, +h: K.Yes(Nat.is_lt(l, n))) -> V.Exps.ok(Sl.Exp.loads(p, l, i), n):
   match p:
     case 0n:
       Unit{}
@@ -211,14 +201,7 @@ def env.of(+es: List<&2, Nt.Exp>, +n: Nat, h: V.Exps.ok(es, n)) -> Env.ok(Sl.Env
 # Atoms
 # -----
 
-def fit.some(b: Bool, w: Nt.Wd, h: V.T(b)) -> V.T(Maybe.is_some(&2, Nt.Wd, Nt.Op.fit(b, w))):
-  match b:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
-def wd.fun(vs: Fl.Val, +w: Nt.Wd, h: V.T(Nt.Wd.is_const(w))) -> V.T(Nt.Wd.is_const(Sl.Wd.fun(vs, w))):
+def wd.fun(vs: Fl.Val, +w: Nt.Wd, h: K.Yes(Nt.Wd.is_const(w))) -> K.Yes(Nt.Wd.is_const(Sl.Wd.fun(vs, w))):
   match vs:
     case Fl.Val.nil{}:
       h
@@ -248,7 +231,7 @@ def wd.fun(vs: Fl.Val, +w: Nt.Wd, h: V.T(Nt.Wd.is_const(w))) -> V.T(Nt.Wd.is_con
       {==}
 
 # the word of a value that has no cell may stand in a code
-def wd.of(v: Fl.Val, h: V.T(Fl.Val.is_flat(v))) -> V.T(Nt.Wd.is_const(Sl.Wd.of(v))):
+def wd.of(v: Fl.Val, h: K.Yes(Fl.Val.is_flat(v))) -> K.Yes(Nt.Wd.is_const(Sl.Wd.of(v))):
   match v:
     case Fl.Val.lab{_}:
       {==}
@@ -261,11 +244,11 @@ def wd.of(v: Fl.Val, h: V.T(Fl.Val.is_flat(v))) -> V.T(Nt.Wd.is_const(Sl.Wd.of(v
     case Fl.Val.ctor{+k, vs}:
       wd.fun(vs, Nt.Wd.ctor{k}, {==})
     case Fl.Val.nat{+n}:
-      fit.some(Nt.Nat.fits(n), Nt.Wd.nat{n}, h)
+      Svalid_.fit.some(Nt.Nat.fits(n), Nt.Wd.nat{n}, h)
     case Fl.Val.u32{U32{_}}:
       {==}
     case Fl.Val.word{+n, w}:
-      fit.some(Nat.is_le(n, 32n), Nt.Wd.word{n, w}, h)
+      Svalid_.fit.some(Nat.is_le(n, 32n), Nt.Wd.word{n, w}, h)
     case Fl.Val.odd{_}:
       {==}
     case Fl.Val.fun{+f, vs}:
@@ -277,14 +260,14 @@ def wd.of(v: Fl.Val, h: V.T(Fl.Val.is_flat(v))) -> V.T(Nt.Wd.is_const(Sl.Wd.of(v
     case Fl.Val.con{_, _}:
       {==}
 
-def atom.ok(a: Fl.Atom, env: Sl.Env, +n: Nat, h: V.T(Fl.Atom.fits(a)), g: Env.ok(env, n)) -> V.Exp.ok(Sl.Atom.exp(env, a), n):
+def atom.ok(a: Fl.Atom, env: Sl.Env, +n: Nat, h: K.Yes(Fl.Atom.fits(a)), g: Env.ok(env, n)) -> V.Exp.ok(Sl.Atom.exp(env, a), n):
   match a:
     case Fl.Atom.loc{i}:
       env.at(env, i, n, g)
     case Fl.Atom.imm{v}:
       wd.of(v, h)
 
-def atoms.ok(as: List<&2, Fl.Atom>, +env: Sl.Env, +n: Nat, h: V.T(Fl.Atoms.fit(as)), +g: Env.ok(env, n)) -> V.Exps.ok(Sl.Atom.exps(env, as), n):
+def atoms.ok(as: List<&2, Fl.Atom>, +env: Sl.Env, +n: Nat, h: K.Yes(Fl.Atoms.fit(as)), +g: Env.ok(env, n)) -> V.Exps.ok(Sl.Atom.exps(env, as), n):
   match as:
     case Nil{}:
       Unit{}
@@ -292,9 +275,10 @@ def atoms.ok(as: List<&2, Fl.Atom>, +env: Sl.Env, +n: Nat, h: V.T(Fl.Atoms.fit(a
       +t = h
       (atom.ok(a, env, n, K.and.l(Fl.Atom.fits(a), Fl.Atoms.fit(rest), t), g), atoms.ok(rest, env, n, K.and.r(Fl.Atom.fits(a), Fl.Atoms.fit(rest), t), g))
 
-def atoms.length(as: List<&2, Fl.Atom>, +env: Sl.Env) -> {List.length(&2, Nt.Exp, Sl.Atom.exps(env, as)) == List.length(&2, Fl.Atom, as) : Nat}:
+def atoms.length(as: List<&2, Fl.Atom>, +env: Sl.Env) -> {Te.length.of2(env, as) == List.length(&2, Fl.Atom, as) : Nat}:
   match as:
     case Nil{}:
       {==}
     case Con{_, +rest}:
-      Equal.cong(Nat, Nat, n => 1n+n, List.length(&2, Nt.Exp, Sl.Atom.exps(env, rest)), List.length(&2, Fl.Atom, rest), atoms.length(rest, env))
+      %atoms.length(rest, env) : {1n+Te.length.of2(env, rest) == 1n+_ : Nat}
+      {==}

@@ -16,11 +16,13 @@ import ./gc_held.bend as Hd
 
 # the same words at two places: the first one, and the others
 def same.first(+p: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +n: List<&2, Nt.Wd>, +b: Nat, h: {Hp.Mem.words(1n+p, n, b) == Hp.Mem.words(1n+p, m, a) : List<&2, Nt.Wd>}) -> {Nt.Mem.get(n, b) == Nt.Mem.get(m, a) : Nt.Wd}:
-  Equal.cong(List<&2, Nt.Wd>, Nt.Wd, ws => Nt.Mem.get(ws, 0n), Hp.Mem.words(1n+p, n, b), Hp.Mem.words(1n+p, m, a), h)
+  %h : {Nt.Mem.get(Hp.Mem.words(1n+p, n, b), 0n) == Nt.Mem.get(_, 0n) : Nt.Wd}
+  {==}
 
 def same.rest(+p: Nat, +m: List<&2, Nt.Wd>, +a: Nat, +n: List<&2, Nt.Wd>, +b: Nat, h: {Hp.Mem.words(1n+p, n, b) == Hp.Mem.words(1n+p, m, a) : List<&2, Nt.Wd>}) ->
   {Hp.Mem.words(p, n, 1n+b) == Hp.Mem.words(p, m, 1n+a) : List<&2, Nt.Wd>}:
-  Equal.cong(List<&2, Nt.Wd>, List<&2, Nt.Wd>, ws => Kp.tail(ws), Hp.Mem.words(1n+p, n, b), Hp.Mem.words(1n+p, m, a), h)
+  %h : {Kp.tail(Hp.Mem.words(1n+p, n, b)) == Kp.tail(_) : List<&2, Nt.Wd>}
+  {==}
 
 # Words that have become others
 # -----------------------------

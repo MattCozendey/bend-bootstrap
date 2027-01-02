@@ -25,44 +25,11 @@ def join.none(us: T.Tab<U32>) -> {Uses.join.spec(us, True{}, T.Tip{}) == us : Ta
     case T.Tip{}:
       {==}
     case T.Bin{v, l, r}:
+      -t1 = Kr.Maybe.sum(True{}, v, None{})
       %Equal.sym(Tab(), Uses.join.spec(l, True{}, T.Tip{}), l, join.none(l)) :
-        {T.Bin{Kr.Maybe.sum(True{}, v, None{}), _, Uses.join.spec(r, True{}, T.Tip{})} == us : Tab()}
+        {T.Bin{t1, _, Uses.join.spec(r, True{}, T.Tip{})} == us : Tab()}
       %Equal.sym(Tab(), Uses.join.spec(r, True{}, T.Tip{}), r, join.none(r)) :
-        {T.Bin{Kr.Maybe.sum(True{}, v, None{}), l, _} == us : Tab()}
-      %Equal.sym(Maybe<&2, U32>, Kr.Maybe.sum(True{}, v, None{}), v, By.maybe(U32, v, x => {Kr.Maybe.sum(True{}, x, None{}) == x : Maybe<&2, U32>}, {==}, _ => {==})) :
+        {T.Bin{t1, l, _} == us : Tab()}
+      %Equal.sym(Maybe<&2, U32>, t1, v, By.maybe(U32, v, x => {Kr.Maybe.sum(True{}, x, None{}) == x : Maybe<&2, U32>}, {==}, _ => {==})) :
         {T.Bin{_, l, r} == us : Tab()}
       {==}
-
-# Uses.join gives what it gave
-def join.same(us: T.Tab<U32>, live: Bool, vs: T.Tab<U32>) -> {Kr.Uses.join(us, live, vs) == Uses.join.spec(us, live, vs) : Tab()}:
-  match us:
-    case T.Tip{}:
-      {==}
-    case T.Bin{v, l, r}:
-      match live:
-        case False{}:
-          match vs:
-            case T.Tip{}:
-              %Equal.sym(Tab(), Kr.Uses.join(l, live, vs), Uses.join.spec(l, live, vs), join.same(l, live, vs)) :
-                {T.Bin{Kr.Maybe.sum(live, v, None{}), _, Kr.Uses.join(r, live, vs)} == Uses.join.spec(us, live, vs) : Tab()}
-              %Equal.sym(Tab(), Kr.Uses.join(r, live, vs), Uses.join.spec(r, live, vs), join.same(r, live, vs)) :
-                {T.Bin{Kr.Maybe.sum(live, v, None{}), Uses.join.spec(l, live, vs), _} == Uses.join.spec(us, live, vs) : Tab()}
-              {==}
-            case T.Bin{v1, l1, r1}:
-              %Equal.sym(Tab(), Kr.Uses.join(l, live, l1), Uses.join.spec(l, live, l1), join.same(l, live, l1)) :
-                {T.Bin{Kr.Maybe.sum(live, v, v1), _, Kr.Uses.join(r, live, r1)} == Uses.join.spec(us, live, vs) : Tab()}
-              %Equal.sym(Tab(), Kr.Uses.join(r, live, r1), Uses.join.spec(r, live, r1), join.same(r, live, r1)) :
-                {T.Bin{Kr.Maybe.sum(live, v, v1), Uses.join.spec(l, live, l1), _} == Uses.join.spec(us, live, vs) : Tab()}
-              {==}
-        case True{}:
-          match vs:
-            case T.Tip{}:
-              %Equal.sym(Tab(), Uses.join.spec(us, live, vs), us, join.none(us)) :
-                {Kr.Uses.join(us, live, vs) == _ : Tab()}
-              {==}
-            case T.Bin{v1, l1, r1}:
-              %Equal.sym(Tab(), Kr.Uses.join(l, live, l1), Uses.join.spec(l, live, l1), join.same(l, live, l1)) :
-                {T.Bin{Kr.Maybe.sum(live, v, v1), _, Kr.Uses.join(r, live, r1)} == Uses.join.spec(us, live, vs) : Tab()}
-              %Equal.sym(Tab(), Kr.Uses.join(r, live, r1), Uses.join.spec(r, live, r1), join.same(r, live, r1)) :
-                {T.Bin{Kr.Maybe.sum(live, v, v1), Uses.join.spec(l, live, l1), _} == Uses.join.spec(us, live, vs) : Tab()}
-              {==}

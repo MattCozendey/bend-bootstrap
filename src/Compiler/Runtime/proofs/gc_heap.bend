@@ -11,6 +11,7 @@ import ../../Native/impl.bend as Nt
 import ../../Select/impl.bend as Sl
 import ../impl.bend as Rt
 import ./gc_spec.bend as Sp
+import ../../../Shared/proofs/kit.bend as K
 
 # some x of A, and a fact on it
 def Ex(-A: Data, -B: @-x: A -> Data) -> Data:
@@ -29,10 +30,18 @@ def Eng.pages(g: Eng) -> Nat:
     case Eng{pages, _, _}:
       pages
 
+def mul.words(g: Eng) -> Nat:
+  Nat.mul(Eng.pages(g), Nt.Page.words())
+
+
 def Eng.max(g: Eng) -> Nat:
   match g:
     case Eng{_, max, _}:
       max
+
+def mul.words2(g: Eng) -> Nat:
+  Nat.mul(Eng.max(g), Nt.Page.words())
+
 
 def Eng.oks(g: Eng) -> List<&2, Bool>:
   match g:
@@ -42,11 +51,19 @@ def Eng.oks(g: Eng) -> List<&2, Bool>:
 def State.of(m: List<&2, Nt.Wd>, r: Sp.Regs, +g: Eng) -> Nt.State:
   Nt.State{m, Sp.Regs.words(r), Eng.pages(g), Eng.max(g), Eng.oks(g)}
 
+def exp.of(ms: List<&2, Nt.Wd>, r: Sp.Regs, g0: Eng, e: Nt.Exp, ls: List<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
+  Nt.State.exp(State.of(ms, r, g0), e, ls)
+
+
 # r with hp at the address a
 def Regs.at(r: Sp.Regs, a: Nat) -> Sp.Regs:
   match r:
     case Sp.Regs{_, lim, from, to, top, full, end, next}:
       Sp.Regs{a, lim, from, to, top, full, end, next}
+
+def at.hp(+r: Sp.Regs) -> Sp.Regs:
+  Regs.at(r, Nat.add(16n, Sp.Regs.hp(r)))
+
 
 # r with the word w in Reg.next
 def Regs.keep(r: Sp.Regs, w: Nt.Wd) -> Sp.Regs:
@@ -59,6 +76,10 @@ def Regs.ended(r: Sp.Regs, a: Nat) -> Sp.Regs:
   match r:
     case Sp.Regs{hp, lim, from, to, top, full, _, next}:
       Sp.Regs{hp, lim, from, to, top, full, a, next}
+
+def ret.num(ok: Bool, m: List<&2, Nt.Wd>, r: Sp.Regs, end: Nat, h: Eng) -> Nt.Res:
+  Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), State.of(m, Regs.ended(r, end), h)}
+
 
 def Regs.lim(r: Sp.Regs) -> Nat:
   match r:
@@ -93,6 +114,10 @@ def Mem.words(n: Nat, +m: List<&2, Nt.Wd>, +a: Nat) -> List<&2, Nt.Wd>:
     case 1n+p:
       Con{Nt.Mem.get(m, a), Mem.words(p, m, 1n+a)}
 
+def words.count(xs: Sp.Tree, n: List<&2, Nt.Wd>, a: Nat) -> List<&2, Nt.Wd>:
+  Mem.words(Sp.Tree.count(xs), n, a)
+
+
 # the cells ps have the same words in the memories m and n
 def Spots.same(ps: List<&2, Sp.Spot>, +m: List<&2, Nt.Wd>, +n: List<&2, Nt.Wd>) -> Data:
   match ps:
@@ -108,6 +133,10 @@ def Spots.apart(ps: List<&2, Sp.Spot>, +a: Nat, +n: Nat) -> Data:
       Unit
     case Con{Sp.Spot{+b, +k}, rest}:
       Sp.And(Sp.Alt(Sp.Le(Nat.add(n, a), b), Sp.Le(Nat.add(k, b), a)), Spots.apart(rest, a, n))
+
+def And.apart(-new: List<&2, Sp.Spot>, -b: Nat, -old: List<&2, Sp.Spot>) -> Data:
+  Sp.And(Spots.apart(new, b, 1n), Spots.apart(old, b, 1n))
+
 
 # qs is some cells, then ps
 def Spots.more(+ps: List<&2, Sp.Spot>, +qs: List<&2, Sp.Spot>) -> Data:
@@ -347,7 +376,7 @@ law apart.hp:
   for +a: Nat
   for +n: Nat
   for +past: Sp.Le(Sp.Regs.hp(r), a)
-  for +room: Sp.Alt(Sp.Le(Nat.add(n, a), Regs.most(y, r)), {Regs.is_small(y, r) == False{} : Bool})
+  for +room: Sp.Alt(Sp.Le(Nat.add(n, a), Regs.most(y, r)), K.No(Regs.is_small(y, r)))
   Sp.And(Sp.Le(Nat.add(2n, Rt.Bottom.frame()), a), Sp.And(Spots.apart(new, a, n), Spots.apart(old, a, n)))
 
 # where Rt.done puts the bytes of the program (Rt.Exp.free)
@@ -411,7 +440,7 @@ law store:
   for +a: Nat
   for +w: Nt.Wd
   for +le: Sp.Lt(a, Sp.Regs.end(r))
-  for +no: {Nat.is_eq(a, Nt.Flat.at()) == False{} : Bool}
+  for +no: K.No(Nat.is_eq(a, Nt.Flat.at()))
   {Nt.State.store(State.of(m, r, g), a, w) == Some{State.of(Nt.Mem.put([w], m, a), r, g)} : Maybe<&2, Nt.State>}
 
 # Laws: registers
@@ -608,11 +637,11 @@ law ensure:
   for +old: List<&2, Sp.Spot>
   for +live: Live(y, q, max, r, g, new, old)
   for +e: Nat
-  for +room: Sp.Alt({Lim.is_none(q) == True{} : Bool}, Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(max, Nt.Page.words())))
+  for +room: Sp.Alt(K.Yes(Lim.is_none(q)), Sp.Le(Nat.add(Nat.mul(Rt.Layout.grow(y), Nt.Page.words()), e), Nat.mul(max, Nt.Page.words())))
   exs h: Eng
   exs ok: Bool
   exs end: Nat
-  Sp.And(Live(y, q, max, Regs.ended(r, end), h, new, old), Sp.Alt(Sp.And({ok == True{} : Bool}, Sp.Le(e, end)), Sp.And({ok == False{} : Bool}, {Lim.is_none(q) == True{} : Bool}))) &
+  Sp.And(Live(y, q, max, Regs.ended(r, end), h, new, old), Sp.Alt(Sp.And(K.Yes(ok), Sp.Le(e, end)), Sp.And(K.No(ok), K.Yes(Lim.is_none(q))))) &
     (@+p: Nat -> Sp.Runs(p, max, Sp.Fn.run(1n+p, Nt.Fn.rt{Rt.Rt.ensure()}, [Nt.Wd.adr{e}], State.of(m, r, g), fs),
       Nt.Res.ret{Bool.pick(Nt.Wd, ok, Nt.Wd.num{0n}, Nt.Wd.none{}), State.of(m, Regs.ended(r, end), h)}))
 

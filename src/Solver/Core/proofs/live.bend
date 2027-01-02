@@ -10,6 +10,11 @@ import ./state.bend as St
 import ./subst.bend as Su
 import ./live_walk.bend as W
 import ./live_run.bend as Lr
+import ./live_ref.bend as Liv
+import ../../../Shared/proofs/kit.bend as Kit
+import ./live_theory.bend as Liv2
+import ./store_keep.bend as Sto
+import ../../../Shared/proofs/double.bend as Dou
 
 # The law of the live check
 # =========================

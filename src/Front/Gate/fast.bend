@@ -17,25 +17,25 @@ import ../../Solver/Core/rest.bend as Y
 def Term.before(t: Bk.Term, +self: List<&2, Word(8n)>, +seen: Nm.Trie<Bool>) -> Bool:
   match t:
     case Bk.Term.Ref{+j}:
-      Fx.Or.else(Sd.Name.is_eq(j, self), u => Y.Marks.has(j, seen))
+      Sd.Bool.or_else(Sd.Name.is_eq(j, self), u => Y.Marks.has(j, seen))
     case Bk.Term.Ann{x, _}:
       Term.before(x, self, seen)
     case Bk.Term.Let{q, v, f}:
-      Fx.And.then(Fx.Or.else(Bool.not(Ev.Quan.live(q)), u => Term.before(v, self, seen)), u => Term.before(f, self, seen))
+      Sd.Bool.then(Sd.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.before(v, self, seen)), u => Term.before(f, self, seen))
     case Bk.Term.Min{a, b}:
-      Fx.And.then(Term.before(a, self, seen), u => Term.before(b, self, seen))
+      Sd.Bool.then(Term.before(a, self, seen), u => Term.before(b, self, seen))
     case Bk.Term.Lam{_, f}:
       Term.before(f, self, seen)
     case Bk.Term.App{q, f, x}:
-      Fx.And.then(Term.before(f, self, seen), u => Fx.Or.else(Bool.not(Ev.Quan.live(q)), u => Term.before(x, self, seen)))
+      Sd.Bool.then(Term.before(f, self, seen), u => Sd.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.before(x, self, seen)))
     case Bk.Term.Tup{q, a, b}:
-      Fx.And.then(Fx.Or.else(Bool.not(Ev.Quan.live(q)), u => Term.before(a, self, seen)), u => Term.before(b, self, seen))
+      Sd.Bool.then(Sd.Bool.or_else(Bool.not(Ev.Quan.live(q)), u => Term.before(a, self, seen)), u => Term.before(b, self, seen))
     case Bk.Term.Prj{h}:
       Term.before(h, self, seen)
     case Bk.Term.Mat{_, h, m}:
-      Fx.And.then(Term.before(h, self, seen), u => Term.before(m, self, seen))
+      Sd.Bool.then(Term.before(h, self, seen), u => Term.before(m, self, seen))
     case Bk.Term.Rwt{e, _, f}:
-      Fx.And.then(Term.before(e, self, seen), u => Term.before(f, self, seen))
+      Sd.Bool.then(Term.before(e, self, seen), u => Term.before(f, self, seen))
     case _:
       True{}
 
@@ -45,9 +45,9 @@ def Defs.order(ds: List<&2, Bk.Def>, +seen: Nm.Trie<Bool>) -> Bool:
     case Nil{}:
       True{}
     case Con{Bk.Def{+k, _, v, _}, rest}:
-      Fx.And.then(Bool.not(Y.Marks.has(k, seen)), u =>
-        Fx.And.then(Bool.not(Fx.Name.is_own(k)), u =>
-          Fx.And.then(Term.before(v, k, seen), u =>
+      Sd.Bool.then(Bool.not(Y.Marks.has(k, seen)), u =>
+        Sd.Bool.then(Bool.not(Fx.Name.is_own(k)), u =>
+          Sd.Bool.then(Term.before(v, k, seen), u =>
             Defs.order(rest, Y.Marks.put(k, seen)))))
 
 # the names of ds marked in s
@@ -64,14 +64,14 @@ def Defs.in_marks(ds: List<&2, Bk.Def>, +s: Nm.Trie<Bool>) -> Bool:
     case Nil{}:
       True{}
     case Con{Bk.Def{k, _, _, _}, rest}:
-      Fx.And.then(Y.Marks.has(k, s), u => Defs.in_marks(rest, s))
+      Sd.Bool.then(Y.Marks.has(k, s), u => Defs.in_marks(rest, s))
 
 # whether q is a whole found question covering all defs of ds
 def Question.fast(k: U32, ds: List<&2, Bk.Def>, q: Maybe<&2, Fx.Question>) -> Bool:
   match q:
     case Some{Fx.Question{+used, ls}}:
-      Fx.And.then(Defs.in_marks(ds, Defs.marks(used, Nm.Trie.empty{})), u =>
-        Fx.And.then(Fx.Book.whole(used), u =>
+      Sd.Bool.then(Defs.in_marks(ds, Defs.marks(used, Nm.Trie.empty{})), u =>
+        Sd.Bool.then(Fx.Book.whole(used), u =>
           Fx.Defs.are_found(k, used, ls)))
     case None{}:
       False{}
@@ -82,5 +82,5 @@ def Book.fast(k: Nat, +ds: List<&2, Bk.Def>) -> Bool:
     case 0n:
       False{}
     case 1n+p:
-      Fx.And.then(Defs.order(ds, Nm.Trie.empty{}), u =>
+      Sd.Bool.then(Defs.order(ds, Nm.Trie.empty{}), u =>
         Question.fast(U32.from_nat(1n+p), ds, Fx.Links.question(Fx.Trie.links(Fx.Defs.of(ds)))))

@@ -10,6 +10,8 @@ import ../rest.bend as Y
 import ../shelf.bend as Sh
 import ../small.bend as Sb
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/bools.bend as Bo
+import ./terms.bend as Te
 
 # The tree of a book
 # ==================
@@ -38,17 +40,6 @@ def Ats() -> Data:
 def Marks(ks: Names()) -> Nm.Trie<Bool>:
   Sb.Names.all(ks, Nm.Trie.empty{})
 
-def or.l(-a: Bool, -b: Bool, h: {a == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  %Equal.sym(Bool, a, True{}, h) : {Bool.or(_, b) == True{} : Bool}
-  {==}
-
-def or.r(a: Bool, -b: Bool, h: {b == True{} : Bool}) -> {Bool.or(a, b) == True{} : Bool}:
-  match a:
-    case True{}:
-      {==}
-    case False{}:
-      h
-
 def is_marked(m: Maybe<&2, Bool>) -> Bool:
   Maybe.is_some(&2, Bool, m)
 
@@ -57,16 +48,17 @@ def marks_put(b: Bool, +j: Name(), +k: Name(), +s: Nm.Trie<Bool>, -r: Bool, ih: 
   match b:
     case True{}:
       %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{b}, s)) == b : Bool}
-      Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{b}, s)), Some{b}, Np.get.same(Bool, j, Some{b}, s))
+      %Np.get.same(Bool, j, Some{b}, s) : {is_marked(Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{b}, s))) == is_marked(_) : Bool}
+      {==}
     case False{}:
-      Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{True{}}, s)), Y.Marks.has(k, s), r,
-        Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, s)), Nm.Trie.get(Bool, k, s),
-          Np.get.other(Bool, k, j, Some{True{}}, s, Np.name.sym(j, k, e))), ih)
+      %ih : {Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{True{}}, s)) == _ : Bool}
+      %Np.get.other(Bool, k, j, Some{True{}}, s, Np.name.sym(j, k, e)) : {is_marked(Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, s))) == is_marked(_) : Bool}
+      {==}
 
 def marks(ks: Names(), +k: Name()) -> {Y.Marks.has(k, Marks(ks)) == Th.Names.has(ks, k) : Bool}:
   match ks:
     case Nil{}:
-      Np.to.get(Bool, m => {is_marked(m) == False{} : Bool}, k, Nm.Trie.empty{}, {==})
+      Np.to.get(Bool, m => K.No(is_marked(m)), k, Nm.Trie.empty{}, {==})
     case Con{+j, +rest}:
       marks_put(Sd.Name.is_eq(j, k), j, k, Marks(rest), Th.Names.has(rest, k), marks(rest, k), {==})
 
@@ -119,7 +111,7 @@ def On(w: Sh.Ways) -> Bool:
       True{}
 
 def IsOn(w: Sh.Ways, p: Way()) -> Data:
-  {On(Walk(p, w)) == True{} : Bool}
+  K.Yes(On(Walk(p, w)))
 
 def here_on(p: Way()) -> IsOn(Sh.Ways.here{}, p):
   match p:
@@ -192,12 +184,12 @@ def all_on(-ways: List<&2, Way()>, +w: Sh.Ways, +p: Way(), i: In<ways, p>) -> Is
       %Equal.sym(List<&2, Way()>, ways, Con{q, rest}, e) : IsOn(Sh.Ways.all(_, w), p)
       put_keeps(q, Sh.Ways.all(rest, w), p, all_on(rest, w, p, i))
 
-def ways_on(ks: Names(), +at: Ats(), +k: Name(), +p: Way(), h: {Th.Names.has(ks, k) == True{} : Bool}, +i: In<Sh.At.get(at, k), p>) -> IsOn(Sh.Ways.of(ks, at), p):
+def ways_on(ks: Names(), +at: Ats(), +k: Name(), +p: Way(), h: K.Yes(Th.Names.has(ks, k)), +i: In<Sh.At.get(at, k), p>) -> IsOn(Sh.Ways.of(ks, at), p):
   match ks:
     case Nil{}:
       K.ff(IsOn(Sh.Ways.none{}, p), h)
     case Con{+j, +rest}:
-      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: {Bool.or(b, Th.Names.has(rest, k)) == True{} : Bool} -> IsOn(Sh.Ways.all(Sh.At.get(at, j), Sh.Ways.of(rest, at)), p), e => h2 => all_on(Sh.At.get(at, j), Sh.Ways.of(rest, at), p, (%Equal.sym(Name(), j, k, Np.name.eq(j, k, e)) : In<Sh.At.get(at, _), p>; i)), e => h2 => all_keeps(Sh.At.get(at, j), Sh.Ways.of(rest, at), p, ways_on(rest, at, k, p, h2, i)))(h)
+      By.bool.of(Sd.Name.is_eq(j, k), b => @h2: K.Yes(Te.or.of2(b, rest, k)) -> IsOn(Sh.Ways.all(Sh.At.get(at, j), Sh.Ways.of(rest, at)), p), e => h2 => all_on(Sh.At.get(at, j), Sh.Ways.of(rest, at), p, (%Equal.sym(Name(), j, k, Np.name.eq(j, k, e)) : In<Sh.At.get(at, _), p>; i)), e => h2 => all_keeps(Sh.At.get(at, j), Sh.Ways.of(rest, at), p, ways_on(rest, at, k, p, h2, i)))(h)
 
 # The table of the ways
 # ---------------------
@@ -208,8 +200,8 @@ type Ext<-at: Ats(), -at2: Ats()> is Data:
   Ext.put{mid: Ats(), k: Name(), ws: List<&2, Way()>, e: {at2 == Sh.At.put(mid, k, ws) : Ats()}, r: Ext<at, mid>}
 
 def put_same(+at: Ats(), +k: Name(), +ws: List<&2, Way()>) -> {Sh.At.get(Sh.At.put(at, k, ws), k) == List.append(&2, Way(), ws, Sh.At.get(at, k)) : List<&2, Way()>}:
-  Equal.cong(Maybe<&2, List<&2, List<&2, Bool>>>, List<&2, Way()>, m => Sh.At.list(m), Nm.Trie.get(List<&2, List<&2, Bool>>, k, Sh.At.put(at, k, ws)), Some{List.append(&2, Way(), ws, Sh.At.get(at, k))},
-    Np.get.same(List<&2, List<&2, Bool>>, k, Some{List.append(&2, Way(), ws, Sh.At.get(at, k))}, at))
+  %Np.get.same(List<&2, List<&2, Bool>>, k, Some{List.append(&2, Way(), ws, Sh.At.get(at, k))}, at) : {Sh.At.list(Nm.Trie.get(List<&2, List<&2, Bool>>, k, Sh.At.put(at, k, ws))) == Sh.At.list(_) : List<&2, Way()>}
+  {==}
 
 def ext_in(-at: Ats(), -at2: Ats(), +j: Name(), +p: Way(), x: Ext<at, at2>, +i: In<Sh.At.get(at, j), p>) -> In<Sh.At.get(at2, j), p>:
   match x:
@@ -217,8 +209,9 @@ def ext_in(-at: Ats(), -at2: Ats(), +j: Name(), +p: Way(), x: Ext<at, at2>, +i: 
       %Equal.sym(Ats(), at2, at, e) : In<Sh.At.get(_, j), p>
       i
     case Ext.put{+mid, +k, +ws, e, +r}:
-      %Equal.sym(Ats(), at2, Sh.At.put(mid, k, ws), e) : In<Sh.At.get(_, j), p>
-      By.bool.of(Sd.Name.is_eq(j, k), b => In<Sh.At.get(Sh.At.put(mid, k, ws), j), p>, +e2 => (%Equal.sym(Name(), j, k, Np.name.eq(j, k, e2)) : In<Sh.At.get(Sh.At.put(mid, k, ws), _), p>; %Equal.sym(List<&2, Way()>, Sh.At.get(Sh.At.put(mid, k, ws), k), List.append(&2, Way(), ws, Sh.At.get(mid, k)), put_same(mid, k, ws)) : In<_, p>; in_app_r(ws, Sh.At.get(mid, k), p, (%Np.name.eq(j, k, e2) : In<Sh.At.get(mid, _), p>; ext_in(at, mid, j, p, r, i)))), +e2 => (%Equal.sym(List<&2, Way()>, Sh.At.get(Sh.At.put(mid, k, ws), j), Sh.At.get(mid, j), Equal.cong(Maybe<&2, List<&2, List<&2, Bool>>>, List<&2, Way()>, m => Sh.At.list(m), Nm.Trie.get(List<&2, List<&2, Bool>>, j, Sh.At.put(mid, k, ws)), Nm.Trie.get(List<&2, List<&2, Bool>>, j, mid), Np.get.other(List<&2, List<&2, Bool>>, j, k, Some{List.append(&2, Way(), ws, Sh.At.get(mid, k))}, mid, e2))) : In<_, p>; ext_in(at, mid, j, p, r, i)))
+      -t1 = Sh.At.put(mid, k, ws)
+      %Equal.sym(Ats(), at2, t1, e) : In<Sh.At.get(_, j), p>
+      By.bool.of(Sd.Name.is_eq(j, k), b => In<Sh.At.get(t1, j), p>, +e2 => (%Equal.sym(Name(), j, k, Np.name.eq(j, k, e2)) : In<Sh.At.get(t1, _), p>; %Equal.sym(List<&2, Way()>, Sh.At.get(t1, k), List.append(&2, Way(), ws, Sh.At.get(mid, k)), put_same(mid, k, ws)) : In<_, p>; in_app_r(ws, Sh.At.get(mid, k), p, (%Np.name.eq(j, k, e2) : In<Sh.At.get(mid, _), p>; ext_in(at, mid, j, p, r, i)))), e2 => (%Equal.sym(List<&2, Way()>, Sh.At.get(t1, j), Sh.At.get(mid, j), (%Np.get.other(List<&2, List<&2, Bool>>, j, k, Some{List.append(&2, Way(), ws, Sh.At.get(mid, k))}, mid, e2) : {Sh.At.list(Nm.Trie.get(List<&2, List<&2, Bool>>, j, t1)) == Sh.At.list(_) : List<&2, Way()>}; {==})) : In<_, p>; ext_in(at, mid, j, p, r, i)))
 
 def ext_two(-a: Ats(), -b: Ats(), -c: Ats(), +x: Ext<a, b>, y: Ext<b, c>) -> Ext<a, c>:
   match y:
@@ -236,7 +229,8 @@ def ext_defs(ds: Defs(), +way: Way(), +at: Ats()) -> Ext<at, Sh.At.defs(ds, way,
     case Nil{}:
       Ext.same{{==}}
     case Con{Bk.Def{+k, _, _, _}, +rest}:
-      ext_two(at, Sh.At.put(at, k, [way]), Sh.At.defs(rest, way, Sh.At.put(at, k, [way])), ext_put(at, k, [way]), ext_defs(rest, way, Sh.At.put(at, k, [way])))
+      +t1 = Sh.At.put(at, k, [way])
+      ext_two(at, t1, Sh.At.defs(rest, way, t1), ext_put(at, k, [way]), ext_defs(rest, way, t1))
 
 def ext_of(t: Sh.Tree, +back: Way(), +at: Ats()) -> Ext<at, Sh.At.of(t, back, at)>:
   match t:
@@ -319,16 +313,16 @@ def NoneIn(ds: Defs(), +ks: Names()) -> Bool:
 def Fit(t: Sh.Tree, +w: Sh.Ways, +ks: Names()) -> Data:
   match t:
     case Sh.Tree.leaf{ds}:
-      {Bool.or(On(w), NoneIn(ds, ks)) == True{} : Bool}
+      K.Yes(Bool.or(On(w), NoneIn(ds, ks)))
     case Sh.Tree.node{l, r}:
       Sigma<&2, &2, Fit(l, Kid(False{}, w), ks), _ => Fit(r, Kid(True{}, w), ks)>
 
-def leaf_fit(ds: Defs(), +ks: Names(), +at: Ats(), +p: Way(), h: AllIn(ds, at, p)) -> {Bool.or(On(Walk(p, Sh.Ways.of(ks, at))), NoneIn(ds, ks)) == True{} : Bool}:
+def leaf_fit(ds: Defs(), +ks: Names(), +at: Ats(), +p: Way(), h: AllIn(ds, at, p)) -> K.Yes(Bool.or(On(Walk(p, Sh.Ways.of(ks, at))), NoneIn(ds, ks))):
   match ds h:
     case Nil{} _:
-      or.r(On(Walk(p, Sh.Ways.of(ks, at))), True{}, {==})
+      Bo.or.r(On(Walk(p, Sh.Ways.of(ks, at))), True{}, {==})
     case Con{+d, +rest} Tuple{i, more}:
-      By.bool.of(Th.Names.has(ks, Sh.Def.name(d)), b => {Bool.or(On(Walk(p, Sh.Ways.of(ks, at))), Bool.and(Bool.not(b), NoneIn(rest, ks))) == True{} : Bool}, e => or.l(On(Walk(p, Sh.Ways.of(ks, at))), False{}, ways_on(ks, at, Sh.Def.name(d), p, e, i)), e => leaf_fit(rest, ks, at, p, more))
+      By.bool.of(Th.Names.has(ks, Sh.Def.name(d)), b => K.Yes(Bool.or(On(Walk(p, Sh.Ways.of(ks, at))), Bool.and(Bool.not(b), NoneIn(rest, ks)))), e => Bo.or.l(On(Walk(p, Sh.Ways.of(ks, at))), False{}, ways_on(ks, at, Sh.Def.name(d), p, e, i)), e => leaf_fit(rest, ks, at, p, more))
 
 def walk_back(back: Way(), +q: Way(), +w: Sh.Ways) -> {Walk(Sh.Way.back(back, q), w) == Walk(q, Walk(Sh.Way.back(back, Nil{}), w)) : Sh.Ways}:
   match back:
@@ -349,8 +343,8 @@ def fit(t: Sh.Tree, +back: Way(), +ks: Names(), +at: Ats(), h: Inv(t, back, at))
 # To take the defs of some names
 # ------------------------------
 
-def none_if(b: Bool, +d: Bk.Def, +rest: Defs(), +ks: Names(), +m: Defs(), +e: {Th.Names.has(ks, Sh.Def.name(d)) == b : Bool}, h: {Bool.and(Bool.not(b), NoneIn(rest, ks)) == True{} : Bool},
-  go: {NoneIn(rest, ks) == True{} : Bool} -> {D.Defs.keep(m, ks) == D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks) : Defs()}) -> {D.Defs.keep(m, ks) == D.Defs.keep(Con{d, List.append(&2, Bk.Def, rest, m)}, ks) : Defs()}:
+def none_if(b: Bool, +d: Bk.Def, +rest: Defs(), +ks: Names(), +m: Defs(), +e: {Th.Names.has(ks, Sh.Def.name(d)) == b : Bool}, h: K.Yes(Bool.and(Bool.not(b), NoneIn(rest, ks))),
+  go: K.Yes(NoneIn(rest, ks)) -> {D.Defs.keep(m, ks) == D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks) : Defs()}) -> {D.Defs.keep(m, ks) == D.Defs.keep(Con{d, List.append(&2, Bk.Def, rest, m)}, ks) : Defs()}:
   match b d:
     case True{} d:
       K.ff({D.Defs.keep(m, ks) == D.Defs.keep(Con{d, List.append(&2, Bk.Def, rest, m)}, ks) : Defs()}, h)
@@ -358,7 +352,7 @@ def none_if(b: Bool, +d: Bk.Def, +rest: Defs(), +ks: Names(), +m: Defs(), +e: {T
       %Equal.sym(Bool, Th.Names.has(ks, k), b, e) : {D.Defs.keep(m, ks) == D.Defs.keep.if(_, d, D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks)) : Defs()}
       go(h)
 
-def none_keep(ds: Defs(), +ks: Names(), +m: Defs(), +h: {NoneIn(ds, ks) == True{} : Bool}) -> {D.Defs.keep(m, ks) == D.Defs.keep(List.append(&2, Bk.Def, ds, m), ks) : Defs()}:
+def none_keep(ds: Defs(), +ks: Names(), +m: Defs(), +h: K.Yes(NoneIn(ds, ks))) -> {D.Defs.keep(m, ks) == D.Defs.keep(List.append(&2, Bk.Def, ds, m), ks) : Defs()}:
   match ds:
     case Nil{}:
       {==}
@@ -370,15 +364,18 @@ def none_tree(t: Sh.Tree, +ks: Names(), +m: Defs(), h: Fit(t, Sh.Ways.none{}, ks
     case Sh.Tree.leaf{ds} h:
       none_keep(ds, ks, m, h)
     case Sh.Tree.node{+l, +r} Tuple{a, b}:
-      Equal.trans(Defs(), D.Defs.keep(m, ks), D.Defs.keep(Sh.Tree.defs(r, m), ks), D.Defs.keep(Sh.Tree.defs(l, Sh.Tree.defs(r, m)), ks), none_tree(r, ks, m, b), none_tree(l, ks, Sh.Tree.defs(r, m), a))
+      %none_tree(l, ks, Sh.Tree.defs(r, m), a) : {D.Defs.keep(m, ks) == _ : Defs()}
+      none_tree(r, ks, m, b)
 
 def part_keep(ds: Defs(), +ks: Names(), +m: Defs()) -> {List.append(&2, Bk.Def, Sh.Defs.part(ds, Marks(ks)), D.Defs.keep(m, ks)) == D.Defs.keep(List.append(&2, Bk.Def, ds, m), ks) : Defs()}:
   match ds:
     case Nil{}:
       {==}
     case Con{Bk.Def{+k, +T, +v, +o}, +rest}:
-      %Equal.sym(Bool, Y.Marks.has(k, Marks(ks)), Th.Names.has(ks, k), marks(ks, k)) : {List.append(&2, Bk.Def, D.Defs.keep.if(_, Bk.Def{k, T, v, o}, Sh.Defs.part(rest, Marks(ks))), D.Defs.keep(m, ks)) == D.Defs.keep(Con{Bk.Def{k, T, v, o}, List.append(&2, Bk.Def, rest, m)}, ks) : Defs()}
-      By.bool(Th.Names.has(ks, k), b => {List.append(&2, Bk.Def, D.Defs.keep.if(b, Bk.Def{k, T, v, o}, Sh.Defs.part(rest, Marks(ks))), D.Defs.keep(m, ks)) == D.Defs.keep.if(b, Bk.Def{k, T, v, o}, D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks)) : Defs()}, Equal.cong(Defs(), Defs(), x => Con{Bk.Def{k, T, v, o}, x}, List.append(&2, Bk.Def, Sh.Defs.part(rest, Marks(ks)), D.Defs.keep(m, ks)), D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks), part_keep(rest, ks, m)), part_keep(rest, ks, m))
+      -t2 = Sh.Defs.part(rest, Marks(ks))
+      -t1: Bk.Def = Bk.Def{k, T, v, o}
+      %Equal.sym(Bool, Y.Marks.has(k, Marks(ks)), Th.Names.has(ks, k), marks(ks, k)) : {List.append(&2, Bk.Def, D.Defs.keep.if(_, t1, t2), D.Defs.keep(m, ks)) == D.Defs.keep(Con{t1, List.append(&2, Bk.Def, rest, m)}, ks) : Defs()}
+      By.bool(Th.Names.has(ks, k), b => {List.append(&2, Bk.Def, D.Defs.keep.if(b, t1, t2), D.Defs.keep(m, ks)) == D.Defs.keep.if(b, t1, D.Defs.keep(List.append(&2, Bk.Def, rest, m), ks)) : Defs()}, (%part_keep(rest, ks, m) : {Con{t1, List.append(&2, Bk.Def, t2, D.Defs.keep(m, ks))} == Con{t1, _} : Defs()}; {==}), part_keep(rest, ks, m))
 
 def take_two(-a: Defs(), -b: Defs(), -c: Defs(), -f: Defs() -> Defs(), e: {a == b : Defs()}, h: {f(b) == c : Defs()}) -> {f(a) == c : Defs()}:
   %Equal.sym(Defs(), a, b, e) : {f(_) == c : Defs()}
@@ -412,7 +409,8 @@ def app_nil(a: Defs()) -> {Onto(a, Nil{}) == a : Defs()}:
     case Nil{}:
       {==}
     case Con{+d, +rest}:
-      Equal.cong(Defs(), Defs(), x => Con{d, x}, Onto(rest, Nil{}), rest, app_nil(rest))
+      %app_nil(rest) : {Con{d, Onto(rest, Nil{})} == Con{d, _} : Defs()}
+      {==}
 
 def Built.defs(x: Sh.Built) -> Defs():
   match x:
@@ -431,19 +429,18 @@ def split_is(n: Nat, ds: Defs()) -> {Split.defs(Sh.Defs.split(n, ds)) == ds : De
     case 1n+_ Nil{}:
       {==}
     case 1n++m Con{+d, +rest}:
-      Equal.trans(Defs(), Split.defs(Sh.Split.put(d, Sh.Defs.split(m, rest))), Con{d, Split.defs(Sh.Defs.split(m, rest))}, ds, {\{Sh.Split: _ => _ => {==}; \{}} : @x2: Sh.Split -> {Split.defs(Sh.Split.put(d, x2)) == Con{d, Split.defs(x2)} : Defs()}}(Sh.Defs.split(m, rest)),
-        Equal.cong(Defs(), Defs(), x => Con{d, x}, Split.defs(Sh.Defs.split(m, rest)), rest, split_is(m, rest)))
+      %split_is(m, rest) : {Split.defs(Sh.Split.put(d, Sh.Defs.split(m, rest))) == Con{d, _} : Defs()}
+      {\{Sh.Split: _ => _ => {==}; \{}} : @x2: Sh.Split -> {Split.defs(Sh.Split.put(d, x2)) == Con{d, Split.defs(x2)} : Defs()}}(Sh.Defs.split(m, rest))
 
 def build_is(n: Nat, ds: Defs()) -> {Built.defs(Sh.Tree.build(n, ds)) == ds : Defs()}:
   match n ds:
-    case 0n Nil{}:
-      {==}
-    case 1n+_ Nil{}:
+    case _ Nil{}:
       {==}
     case 0n Con{+d, +rest}:
-      Equal.trans(Defs(), Built.defs(Sh.Split.leaf(Sh.Defs.split(4n, Con{d, rest}))), Split.defs(Sh.Defs.split(4n, Con{d, rest})), Con{d, rest}, {\{Sh.Split: _ => _ => {==}; \{}} : @x2: Sh.Split -> {Built.defs(Sh.Split.leaf(x2)) == Split.defs(x2) : Defs()}}(Sh.Defs.split(4n, Con{d, rest})), split_is(4n, Con{d, rest}))
+      %split_is(4n, Con{d, rest}) : {Built.defs(Sh.Split.leaf(Sh.Defs.split(4n, Con{d, rest}))) == _ : Defs()}
+      {\{Sh.Split: _ => _ => {==}; \{}} : @x2: Sh.Split -> {Built.defs(Sh.Split.leaf(x2)) == Split.defs(x2) : Defs()}}(Sh.Defs.split(4n, Con{d, rest}))
     case 1n++m Con{+d, +rest}:
-      {\{Sh.Built: +l => +rest2 => e2 => (%Equal.sym(Defs(), Built.defs(Sh.Built.right(l, Sh.Tree.build(m, rest2))), Sh.Tree.defs(l, Built.defs(Sh.Tree.build(m, rest2))), {\{Sh.Built: _ => _ => {==}; \{}} : @x22: Sh.Built -> {Built.defs(Sh.Built.right(l, x22)) == Sh.Tree.defs(l, Built.defs(x22)) : Defs()}}(Sh.Tree.build(m, rest2))) : {_ == Con{d, rest} : Defs()}; %Equal.sym(Defs(), Built.defs(Sh.Tree.build(m, rest2)), rest2, build_is(m, rest2)) : {Sh.Tree.defs(l, _) == Con{d, rest} : Defs()}; e2); \{}} : @x3: Sh.Built -> @e2: {Built.defs(x3) == Con{d, rest} : Defs()} -> {Built.defs(Sh.Built.left(x3, ds => Sh.Tree.build(m, ds))) == Con{d, rest} : Defs()}}(Sh.Tree.build(m, Con{d, rest}), build_is(m, Con{d, rest}))
+      {\{Sh.Built: +l => +rest2 => e2 => (+t1 = Sh.Tree.build(m, rest2); (%Equal.sym(Defs(), Built.defs(Sh.Built.right(l, t1)), Sh.Tree.defs(l, Built.defs(t1)), {\{Sh.Built: _ => _ => {==}; \{}} : @x22: Sh.Built -> {Built.defs(Sh.Built.right(l, x22)) == Sh.Tree.defs(l, Built.defs(x22)) : Defs()}}(t1)) : {_ == Con{d, rest} : Defs()}; %Equal.sym(Defs(), Built.defs(t1), rest2, build_is(m, rest2)) : {Sh.Tree.defs(l, _) == Con{d, rest} : Defs()}; e2)); \{}} : @x3: Sh.Built -> @e2: {Built.defs(x3) == Con{d, rest} : Defs()} -> {Built.defs(Sh.Built.left(x3, ds => Sh.Tree.build(m, ds))) == Con{d, rest} : Defs()}}(Sh.Tree.build(m, Con{d, rest}), build_is(m, Con{d, rest}))
 
 def whole_is(x: Sh.Built) -> {Sh.Tree.defs(Sh.Built.whole(x), Nil{}) == Built.defs(x) : Defs()}:
   match x:
@@ -454,7 +451,8 @@ def whole_is(x: Sh.Built) -> {Sh.Tree.defs(Sh.Built.whole(x), Nil{}) == Built.de
 
 def tree_of(+ds: Defs()) -> {Sh.Tree.defs(Sh.Tree.of(ds), Nil{}) == ds : Defs()}:
   +n = Sh.Depth(32n, U32.is_le(U32.from_nat(List.length(&2, Bk.Def, ds)), 4), U32.from_nat(List.length(&2, Bk.Def, ds)))
-  Equal.trans(Defs(), Sh.Tree.defs(Sh.Built.whole(Sh.Tree.build(n, ds)), Nil{}), Built.defs(Sh.Tree.build(n, ds)), ds, whole_is(Sh.Tree.build(n, ds)), build_is(n, ds))
+  %build_is(n, ds) : {Sh.Tree.defs(Sh.Built.whole(Sh.Tree.build(n, ds)), Nil{}) == _ : Defs()}
+  whole_is(Sh.Tree.build(n, ds))
 
 # A def at the end
 # ----------------
@@ -474,7 +472,8 @@ def app_one(ds: Defs(), +d: Bk.Def, +m: Defs()) -> {Onto(Onto(ds, [d]), m) == On
     case Nil{}:
       {==}
     case Con{+e, +rest}:
-      Equal.cong(Defs(), Defs(), z => Con{e, z}, Onto(Onto(rest, [d]), m), Onto(rest, Con{d, m}), app_one(rest, d, m))
+      %app_one(rest, d, m) : {Con{e, Onto(Onto(rest, [d]), m)} == Con{e, _} : Defs()}
+      {==}
 
 def right_defs(x: Sh.Ended, +l: Sh.Tree, +m: Defs(), +all: Defs(), e: {Sh.Tree.defs(Et(x), m) == all : Defs()}) -> {Sh.Tree.defs(Et(Sh.Ended.right(l, x)), m) == Sh.Tree.defs(l, all) : Defs()}:
   match x:
@@ -490,7 +489,8 @@ def end_defs(t: Sh.Tree, +d: Bk.Def, +m: Defs()) -> {Sh.Tree.defs(Et(Sh.Tree.end
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Nil{}}}:
       By.bool(Sh.Defs.are_less(64n, ds), b2 => {Sh.Tree.defs(Et(Sh.Ended.last(b2, ds, d)), m) == Onto(ds, Con{d, m}) : Defs()}, app_one(ds, d, m), {==})
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.leaf{Con{+e, +rest}}}:
-      Equal.cong(Defs(), Defs(), z => Onto(ds, z), Onto(Onto(Con{e, rest}, [d]), m), Onto(Con{e, rest}, Con{d, m}), app_one(Con{e, rest}, d, m))
+      %app_one(Con{e, rest}, d, m) : {Onto(ds, Onto(Onto(Con{e, rest}, [d]), m)) == Onto(ds, _) : Defs()}
+      {==}
     case Sh.Tree.node{Sh.Tree.leaf{+ds}, Sh.Tree.node{+a, +b}}:
       right_defs(Sh.Tree.end(Sh.Tree.node{a, b}, d), Sh.Tree.leaf{ds}, m, Sh.Tree.defs(Sh.Tree.node{a, b}, Con{d, m}), end_defs(Sh.Tree.node{a, b}, d, m))
     case Sh.Tree.node{Sh.Tree.node{+a, +b}, +r}:
@@ -526,9 +526,3 @@ def end_inv(t: Sh.Tree, +d: Bk.Def, +back: Way(), +at: Ats(), h: Inv(t, back, at
       right_inv(Sh.Tree.end(Sh.Tree.node{a, b}, d), Sh.Tree.leaf{ds}, d, back, at, f, i, y => end_inv(Sh.Tree.node{a, b}, d, Con{True{}, back}, at, g, y))
     case Sh.Tree.node{Sh.Tree.node{+a, +b}, +r} Tuple{f, +g}:
       right_inv(Sh.Tree.end(r, d), Sh.Tree.node{a, b}, d, back, at, f, i, y => end_inv(r, d, Con{True{}, back}, at, g, y))
-
-# FACT: the defs of any names, taken from the shelf of ds, are those of ds
-def taken(+ds: Defs(), +ks: Names()) -> {Sb.Shelf.names(Sh.Shelf.of(ds), ks) == D.Defs.keep(ds, ks) : Defs()}:
-  +t = Sh.Tree.of(ds)
-  +at = Sh.At.of(t, Nil{}, Nm.Trie.empty{})
-  (%tree_of(ds) : {Sh.Tree.take(t, Sh.Ways.of(ks, at), Marks(ks), Nil{}) == D.Defs.keep(_, ks) : Defs()}; tree_take(t, Sh.Ways.of(ks, at), ks, Nil{}, fit(t, Nil{}, ks, at, of_inv(t, Nil{}, Nm.Trie.empty{}))))

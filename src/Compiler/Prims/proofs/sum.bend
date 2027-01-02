@@ -12,6 +12,7 @@ import ./good.bend as G
 import ./plain.bend as P
 import ./bool.bend as B
 import ./word.bend as Wd
+import ../../../Shared/proofs/word.bend as W1
 
 # Word.adc
 # --------
@@ -31,7 +32,7 @@ def con.as(+m: Nat, a: Word(m), b: Word(m), f: Bool, s: Bool, k: Bool) -> List<&
   [W.A.l{Sp.T.nat(m)}, W.A.l{Sp.T.word(m, a)}, W.A.l{Sp.T.word(m, b)}, W.A.l{Sp.T.bool(f)}, W.A.l{con.tag()}, W.A.l{B.two(s, k)}]
 
 def six(k: List<&2, Word(8n)>, a: E.X, b: E.X, c: E.X, d: E.X, e: E.X, f: E.X, r: Bk.Term) -> E.X:
-  E.X.f{k, E.X.arg{Bk.Quan.Q1{}, a, E.X.arg{Bk.Quan.Q1{}, b, E.X.arg{Bk.Quan.Q1{}, c, E.X.arg{Bk.Quan.Q1{}, d, E.X.arg{Bk.Quan.Q1{}, e, E.X.arg{Bk.Quan.Q1{}, f, E.X.nil{}}}}}}}, r}
+  E.X.f{k, E.X.arg{Bk.Quan.Q1{}, a, E.X.arg{Bk.Quan.Q1{}, b, E.X.arg{Bk.Quan.Q1{}, c, E.X.arg{Bk.Quan.Q1{}, d, E.X.arg{Bk.Quan.Q1{}, e, E.arg.Q1(f)}}}}}, r}
 
 # the type of the words of m bits
 def word.type(m: Nat) -> Bk.Term:
@@ -54,7 +55,7 @@ def adc(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: I(ds, n), m: Nat, a: 
       E.cl(ds, n, adc.as(0n, a, a, f0, c), Sp.T.word(0n, a), G.tm(Pm.Prim.word_adc{}, [n, j, l]), Wd.w(0n, a), hb, {==}, {==}, {==})
     case G.I2.mk{+j, +l, +hb, +gf, _} 1n++p WCon{False{}, +s} WCon{+y, +t} False{}:
       +u = B.sum(f, y, c)
-      +k = B.carry(f, y, c)
+      +k = W1.out.next(f, y, c)
       +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(f), E.X.arg{Bk.Quan.Q2{}, Wd.bit(y), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
       +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
       E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
@@ -65,7 +66,7 @@ def adc(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: I(ds, n), m: Nat, a: 
           con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
     case G.I2.mk{+j, +l, +hb, +gf, +gn} 1n++p WCon{False{}, +s} WCon{+y, +t} True{}:
       +u = B.sum(False{}, Bool.not(y), c)
-      +k = B.carry(False{}, Bool.not(y), c)
+      +k = W1.out.next(False{}, Bool.not(y), c)
       +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(False{}), E.X.arg{Bk.Quan.Q2{}, E.f1(l, Wd.bit(y), Sp.T.bool(Bool.not(y))), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
       +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
       E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
@@ -76,7 +77,7 @@ def adc(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: I(ds, n), m: Nat, a: 
           con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
     case G.I2.mk{+j, +l, +hb, +gf, _} 1n++p WCon{True{}, +s} WCon{+y, +t} False{}:
       +u = B.sum(True{}, y, c)
-      +k = B.carry(True{}, y, c)
+      +k = W1.out.next(True{}, y, c)
       +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(True{}), E.X.arg{Bk.Quan.Q2{}, Wd.bit(y), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
       +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
       E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
@@ -87,7 +88,7 @@ def adc(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: I(ds, n), m: Nat, a: 
           con(ds, n, i, p, s, t, f, u, k, adc(ds, n, i, p, s, t, f, k))), {==})
     case G.I2.mk{+j, +l, +hb, +gf, +gn} 1n++p WCon{True{}, +s} WCon{+y, +t} True{}:
       +u = B.sum(f, Bool.not(y), c)
-      +k = B.carry(f, Bool.not(y), c)
+      +k = W1.out.next(f, Bool.not(y), c)
       +fa = {E.X.f{j, E.X.arg{Bk.Quan.Q1{}, Wd.bit(f), E.X.arg{Bk.Quan.Q2{}, E.f1(l, Wd.bit(y), Sp.T.bool(Bool.not(y))), E.X.arg{Bk.Quan.Q2{}, Wd.bit(c), E.X.nil{}}}}, B.two(u, k)} : E.X}
       +r = {Sp.T.word(1n+p, WCon{u, Word.adc(p, s, t, f, k)}) : Bk.Term}
       E.cl(ds, n, adc.as(1n+p, a, b, f, c), r, G.tm(Pm.Prim.word_adc{}, [n, j, l]),
@@ -120,7 +121,7 @@ def go.as(+w: Nat, +m: Nat, a: Word(m), b: Word(w), c: Word(w)) -> List<&2, W.A>
   [W.A.l{Sp.T.nat(w)}, W.A.l{Sp.T.nat(m)}, W.A.l{Sp.T.word(m, a)}, W.A.l{Sp.T.word(w, b)}, W.A.l{Sp.T.word(w, c)}]
 
 def five(k: List<&2, Word(8n)>, a: E.X, b: E.X, c: E.X, d: E.X, e: E.X, r: Bk.Term) -> E.X:
-  E.X.f{k, E.X.arg{Bk.Quan.Q2{}, a, E.X.arg{Bk.Quan.Q1{}, b, E.X.arg{Bk.Quan.Q1{}, c, E.X.arg{Bk.Quan.Q2{}, d, E.X.arg{Bk.Quan.Q1{}, e, E.X.nil{}}}}}}, r}
+  E.X.f{k, E.X.arg{Bk.Quan.Q2{}, a, E.X.arg{Bk.Quan.Q1{}, b, E.X.arg{Bk.Quan.Q1{}, c, E.X.arg{Bk.Quan.Q2{}, d, E.arg.Q1(e)}}}}, r}
 
 def mul_go(+ds: List<&2, Bk.Def>, +n: List<&2, Word(8n)>, +i: G.I2<ds, n, Pm.Prim.word_mul_go{}, Pm.Prim.word_shl{}, Pm.Prim.word_add{}>, +w: Nat, m: Nat, a: Word(m), +b: Word(w), +c: Word(w)) ->
   E.Cl<ds, n, go.as(w, m, a, b, c), Sp.T.word(w, Word.mul.go(w, m, a, b, c))>:

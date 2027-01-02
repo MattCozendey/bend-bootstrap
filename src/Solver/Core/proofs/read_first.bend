@@ -51,6 +51,7 @@ import ./store_loose.bend as Lo
 import ./store_bits.bend as B
 import ./read_token.bend as Rt
 import ./read_new.bend as Be
+import ./read_begin.bend as Rea
 
 # The names of a new reader
 # =========================
@@ -66,6 +67,3 @@ def first_of(-e: Nat, -r: R.Names, h: Be.Added<Con{Nil{}, Kt.Kt.names()}, e, r>)
       First.no{n, eq, z}
     case Be.Added.on{n, l, eq, tb}:
       First.on{n, l, eq, tb}
-
-def first(+letters: Nat, +names: Nat, +hl: {Nat.is_le(letters, 24n) == True{} : Bool}, +hn: {Nat.is_le(names, 24n) == True{} : Bool}) -> First<names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names))>:
-  first_of(names, Kn.Names.add(Kn.Known.names(), C.Names.new(letters, names)), Be.begun(letters, names, hl, hn))

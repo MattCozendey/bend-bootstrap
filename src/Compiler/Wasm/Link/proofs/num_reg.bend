@@ -76,10 +76,9 @@ def Is(g: Reg()) -> Data:
   S.Is(~Nb.Part, ~cmp, g)
 
 def get.set(+g: Reg(), +h: Nt.Home, +q: Ob.Obj, +i: Nt.Home) -> {Get(Reg.set(g, h, q), i) == S.At(Ob.Obj, Lk.Home.cmp(i, h), Some{q}, Get(g, i)) : Obj()}:
-  Equal.trans(Obj(), Get(Reg.set(g, h, q), i), Its(S.At(Nb.Part, cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i)))), S.At(Ob.Obj, Lk.Home.cmp(i, h), Some{q}, Get(g, i)),
-    Equal.cong(Maybe<&2, Nb.Part>, Obj(), m => Its(m), Lk.Sorted.find(~Nb.Part, ~cmp, Reg.set(g, h, q), Key(i)), S.At(Nb.Part, cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i))),
-      S.set.find(~Nb.Part, ~cmp, ~flip, ~trans, ~same, g, Nb.Part{h, q}, Key(i))),
-    its.at(cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i))))
+  %its.at(cmp(Key(i), Nb.Part{h, q}), Some{Nb.Part{h, q}}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i))) : {Get(Reg.set(g, h, q), i) == _ : Obj()}
+  %S.set.find(~Nb.Part, ~cmp, ~flip, ~trans, ~same, g, Nb.Part{h, q}, Key(i)) : {Its(Lk.Sorted.find(~Nb.Part, ~cmp, Reg.set(g, h, q), Key(i))) == Its(_) : Obj()}
+  {==}
 
 # Edits
 # -----
@@ -119,7 +118,9 @@ def get.put(p: Obj(), +g: Reg(), +h: Nt.Home, +i: Nt.Home, e: Is(g)) -> {Get(Reg
     case Some{+q}:
       get.set(g, h, q, i)
     case None{}:
-      Equal.trans(Obj(), Get(Reg.cut(g, h), i), Its(S.At(Nb.Part, cmp(Key(i), Key(h)), None{}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i)))), S.At(Ob.Obj, Lk.Home.cmp(i, h), None{}, Get(g, i)), Equal.cong(Maybe<&2, Nb.Part>, Obj(), m => Its(m), Lk.Sorted.find(~Nb.Part, ~cmp, Reg.cut(g, h), Key(i)), S.At(Nb.Part, cmp(Key(i), Key(h)), None{}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i))), S.cut.find(~Nb.Part, ~cmp, ~flip, ~trans, ~same, g, Key(h), Key(i), e)), its.at(cmp(Key(i), Key(h)), None{}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i))))
+      %its.at(cmp(Key(i), Key(h)), None{}, Lk.Sorted.find(~Nb.Part, ~cmp, g, Key(i))) : {Get(Reg.cut(g, h), i) == _ : Obj()}
+      %S.cut.find(~Nb.Part, ~cmp, ~flip, ~trans, ~same, g, Key(h), Key(i), e) : {Its(Lk.Sorted.find(~Nb.Part, ~cmp, Reg.cut(g, h), Key(i))) == Its(_) : Obj()}
+      {==}
 
 # the object of the home h after the edits es, when it was m
 def After(es: List<&2, Lk.Edit>, +h: Nt.Home, m: Obj()) -> Obj():

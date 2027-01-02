@@ -76,7 +76,3 @@ def trans(
       q
     case Th.Pars.step{m, s, rest}:
       Th.Pars.step{m, s, trans(ds, m, b, c, rest, q)}
-
-# a term converts to itself
-def conv_refl(-ds: List<&2, Bk.Def>, t: Bk.Term) -> Th.Conv<ds, t, t>:
-  Th.Conv{t, Th.Pars.refl{{==}}, Th.Pars.refl{{==}}}

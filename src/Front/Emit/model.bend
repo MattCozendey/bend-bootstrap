@@ -8,6 +8,7 @@ import ./state.bend as S
 import ./data.bend as C
 import ./eta.bend as E
 import ./scope.bend as Sc
+import ../../Shared/shared.bend as Sd
 
 # Models
 # ======
@@ -64,7 +65,7 @@ def Keys.has(ks: List<&2, X.Bytes>, +k: X.Bytes) -> Bool:
     case Nil{}:
       False{}
     case Con{j, r}:
-      E.Bool.or_else(Nm.Name.same(j, k), u => Keys.has(r, k))
+      Sd.Bool.or_else(Nm.Name.same(j, k), u => Keys.has(r, k))
 
 def Hands.add(q: T.Quan, i: U32, A: T.Term, hs: List<&2, Hand>) -> List<&2, Hand>:
   match q:

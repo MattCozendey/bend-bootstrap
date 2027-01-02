@@ -30,7 +30,7 @@ import ../../../../Shared/proofs/split.bend as By
 def Typed.at(f: Nt.Fn, +n: Nat, +cn: V.Cn, +ns: Nu.Nums) -> Data:
   match f:
     case Nt.Fn.def{+s, +k, +u}:
-      K.P2({V.Cn.sig(cn, Nu.Fun(ns, s, k, u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}, {Fx.small(Nu.Fun(ns, s, k, u)) == True{} : Bool})
+      K.P2({V.Cn.sig(cn, Nu.Fun(ns, s, k, u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}, K.Yes(Fx.small(Nu.Fun(ns, s, k, u))))
     case Nt.Fn.rt{u}:
       {V.Cn.sig(cn, U32.from_nat(u)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
 
@@ -47,13 +47,13 @@ def Funs.at(fs: List<&2, Nt.Fun>, +cn: V.Cn, +ns: Nu.Nums) -> Data:
 def Funs(+fs: List<&2, Nt.Fun>, +c: Ad.Cx) -> Data:
   Funs.at(fs, Ad.Cx.cn(c), Ad.Cx.n(c))
 
-def funs(fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat, +c: Ad.Cx, h: Funs(fs, c), v: {Nt.Fun.is_in(fs, f, n) == True{} : Bool}) -> Typed(f, n, c):
+def funs(fs: List<&2, Nt.Fun>, +f: Nt.Fn, +n: Nat, +c: Ad.Cx, h: Funs(fs, c), v: K.Yes(Nt.Fun.is_in(fs, f, n))) -> Typed(f, n, c):
   match fs:
     case Nil{}:
       K.ff(Typed(f, n, c), v)
     case Con{Nt.Fun{+g, +m, +k}, +rest}:
       (hd, tl) = h
-      By.bool.of(Nt.Fn.is_eq(g, f), b => @v2: {Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Nt.Fun.find.if(b, Nt.Fun{g, m, k}, u => Nt.Fun.find(rest, f)), n)) == True{} : Bool} -> Typed(f, n, c), e => v2 => (%Sam.fn.eq(g, f, e) : Typed(_, n, c); %K.eq.nat(m, n, By.bool(Nat.is_eq(m, n), ok => @h2: {Maybe.is_some(&2, Nt.Ins, Nt.Fun.code.if(ok, k)) == True{} : Bool} -> {ok == True{} : Bool}, h2 => {==}, h2 => h2)(v2)) : Typed(g, _, c); hd), e => v2 => funs(rest, f, n, c, tl, v2))(v)
+      By.bool.of(Nt.Fn.is_eq(g, f), b => @v2: {Maybe.is_some(&2, Nt.Ins, Nt.Fun.code(Nt.Fun.find.if(b, Nt.Fun{g, m, k}, u => Nt.Fun.find(rest, f)), n)) == True{} : Bool} -> Typed(f, n, c), e => v2 => (%Sam.fn.eq(g, f, e) : Typed(_, n, c); %K.eq.nat(m, n, By.bool(Nat.is_eq(m, n), ok => @h2: K.Yes(Maybe.is_some(&2, Nt.Ins, Nt.Fun.code.if(ok, k))) -> K.Yes(ok), h2 => {==}, h2 => h2)(v2)) : Typed(g, _, c); hd), e => v2 => funs(rest, f, n, c, tl, v2))(v)
 
 # Types
 # -----
@@ -73,9 +73,9 @@ def Below(fs: List<&2, Nt.Fun>, +w: Nat) -> Bool:
 
 # w: the module has the types of the functions of fewer than w words
 def Types(+c: Ad.Cx, +w: Nat) -> Data:
-  K.P2({Cn.ts(Ad.Cx.cn(c)) == Mp.Types(w) : List<&2, It.Ty>}, {N.fits(32n, 2n+w) == True{} : Bool})
+  K.P2({Cn.ts(Ad.Cx.cn(c)) == Mp.Types(w) : List<&2, It.Ty>}, K.Yes(N.fits(32n, 2n+w)))
 
-def words.at(w: Nat, n: Nat, +i: Nat, h: {Nat.is_lt(n, w) == True{} : Bool}) -> {List.get(&2, It.Ty, Mp.Types.words(w, i), n) == Some{It.Ty{Nat.add(n, i), True{}}} : Maybe<&2, It.Ty>}:
+def words.at(w: Nat, n: Nat, +i: Nat, h: K.Yes(Nat.is_lt(n, w))) -> {List.get(&2, It.Ty, Mp.Types.words(w, i), n) == Some{It.Ty{Nat.add(n, i), True{}}} : Maybe<&2, It.Ty>}:
   match w n:
     case 0n +m:
       K.lt.zero({List.get(&2, It.Ty, Nil{}, m) == Some{It.Ty{Nat.add(m, i), True{}}} : Maybe<&2, It.Ty>}, m, h)
@@ -88,22 +88,26 @@ def words.at(w: Nat, n: Nat, +i: Nat, h: {Nat.is_lt(n, w) == True{} : Bool}) -> 
 def type.nat(+n: Nat) -> {Em.Type.words(n) == U32.from_nat(2n+n) : U32}:
   %Equal.sym(U32, U32.from_nat(n), U32{N.from(32n, n)}, N.u32.from(n)) : {U32.add(2, _) == U32.from_nat(2n+n) : U32}
   %Equal.sym(U32, U32.from_nat(2n+n), U32{N.from(32n, 2n+n)}, N.u32.from(2n+n)) : {U32.add(2, U32{N.from(32n, n)}) == _ : U32}
-  Equal.cong(Word(32n), U32, x => U32{x}, Word.add(32n, N.from(32n, 2n), N.from(32n, n)), N.from(32n, 2n+n), N.add(2n, n, 32n))
+  %N.add(2n, n, 32n) : {U32{Word.add(32n, N.from(32n, 2n), N.from(32n, n))} == U32{_} : U32}
+  {==}
 
 # the type of n words
-def type.at(+c: Ad.Cx, +w: Nat, +n: Nat, h: Types(c, w), +e: {Nat.is_lt(n, w) == True{} : Bool}) -> {V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}:
+def type.at(+c: Ad.Cx, +w: Nat, +n: Nat, h: Types(c, w), +e: K.Yes(Nat.is_lt(n, w))) -> {V.Cn.type(Ad.Cx.cn(c), Em.Type.words(n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}:
   (ht, hw) = h
-  %Equal.sym(U32, Em.Type.words(n), U32.from_nat(2n+n), type.nat(n)) : {V.Cn.type(Ad.Cx.cn(c), _) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
-  %Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Ad.Cx.cn(c), U32.from_nat(2n+n)), Vd.Wasm.at(It.Ty, Cn.ts(Ad.Cx.cn(c)), U32.from_nat(2n+n)), {\{V.Cn: _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: V.Cn -> {V.Cn.type(n2, U32.from_nat(2n+n)) == Vd.Wasm.at(It.Ty, Cn.ts(n2), U32.from_nat(2n+n)) : Maybe<&2, It.Ty>}}(Ad.Cx.cn(c))) : {_ == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
-  %Equal.sym(List<&2, It.Ty>, Cn.ts(Ad.Cx.cn(c)), Mp.Types(w), ht) : {Vd.Wasm.at(It.Ty, _, U32.from_nat(2n+n)) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}
-  Equal.trans(Maybe<&2, It.Ty>, Vd.Wasm.at(It.Ty, Mp.Types(w), U32.from_nat(2n+n)), List.get(&2, It.Ty, Mp.Types.words(w, 0n), n), Some{It.Ty{n, True{}}},
+  -t3: It.Ty = It.Ty{n, True{}}
+  -t2 = List.get(&2, It.Ty, Mp.Types.words(w, 0n), n)
+  -t1 = U32.from_nat(2n+n)
+  %Equal.sym(U32, Em.Type.words(n), t1, type.nat(n)) : {V.Cn.type(Ad.Cx.cn(c), _) == Some{t3} : Maybe<&2, It.Ty>}
+  %Equal.sym(Maybe<&2, It.Ty>, V.Cn.type(Ad.Cx.cn(c), t1), Vd.Wasm.at(It.Ty, Cn.ts(Ad.Cx.cn(c)), t1), {\{V.Cn: _ => _ => _ => _ => _ => _ => _ => {==}; \{}} : @n2: V.Cn -> {V.Cn.type(n2, t1) == Vd.Wasm.at(It.Ty, Cn.ts(n2), t1) : Maybe<&2, It.Ty>}}(Ad.Cx.cn(c))) : {_ == Some{t3} : Maybe<&2, It.Ty>}
+  %Equal.sym(List<&2, It.Ty>, Cn.ts(Ad.Cx.cn(c)), Mp.Types(w), ht) : {Vd.Wasm.at(It.Ty, _, t1) == Some{t3} : Maybe<&2, It.Ty>}
+  Equal.trans(Maybe<&2, It.Ty>, Vd.Wasm.at(It.Ty, Mp.Types(w), t1), t2, Some{t3},
     I.vat(It.Ty, Mp.Types(w), 2n+n, N.fits.le(32n, 2n+n, 2n+w, K.lt.weak(n, w, e), hw)),
-    (%K.add.zero(n) : {List.get(&2, It.Ty, Mp.Types.words(w, 0n), n) == Some{It.Ty{_, True{}}} : Maybe<&2, It.Ty>}; words.at(w, n, 0n, e) : {List.get(&2, It.Ty, Mp.Types.words(w, 0n), n) == Some{It.Ty{n, True{}}} : Maybe<&2, It.Ty>}))
+    (%K.add.zero(n) : {t2 == Some{It.Ty{_, True{}}} : Maybe<&2, It.Ty>}; words.at(w, n, 0n, e) : {t2 == Some{t3} : Maybe<&2, It.Ty>}))
 
 # a function of the program takes n words or more, so this type is there
-def takes(fs: List<&2, Nt.Fun>, +n: Nat, +w: Nat, h: {Nt.Fun.any_takes(fs, n) == True{} : Bool}, +b: {Below(fs, w) == True{} : Bool}) -> {Nat.is_lt(n, w) == True{} : Bool}:
+def takes(fs: List<&2, Nt.Fun>, +n: Nat, +w: Nat, h: K.Yes(Nt.Fun.any_takes(fs, n)), +b: K.Yes(Below(fs, w))) -> K.Yes(Nat.is_lt(n, w)):
   match fs:
     case Nil{}:
-      K.ff({Nat.is_lt(n, w) == True{} : Bool}, h)
+      K.ff(K.Yes(Nat.is_lt(n, w)), h)
     case Con{Nt.Fun{_, +m, _}, +rest}:
-      By.bool(Nat.is_le(n, m), a => @h2: {Bool.or(a, Nt.Fun.any_takes(rest, n)) == True{} : Bool} -> @f: ({a == True{} : Bool} -> {Nat.is_lt(n, w) == True{} : Bool}) -> {Nat.is_lt(n, w) == True{} : Bool}, h2 => f => f({==}), h2 => f => takes(rest, n, w, h2, K.and.r(Nat.is_lt(m, w), Below(rest, w), b)))(h)(e => K.le.lt(n, w, K.le.trans(1n+n, 1n+m, w, e, K.lt.le(m, w, K.and.l(Nat.is_lt(m, w), Below(rest, w), b)))))
+      By.bool(Nat.is_le(n, m), a => @h2: K.Yes(Bool.or(a, Nt.Fun.any_takes(rest, n))) -> @f: (K.Yes(a) -> K.Yes(Nat.is_lt(n, w))) -> K.Yes(Nat.is_lt(n, w)), h2 => f => f({==}), h2 => f => takes(rest, n, w, h2, K.and.r(Nat.is_lt(m, w), Below(rest, w), b)))(h)(e => K.le.lt(n, w, K.le.trans(1n+n, 1n+m, w, e, K.lt.le(m, w, K.and.l(Nat.is_lt(m, w), Below(rest, w), b)))))

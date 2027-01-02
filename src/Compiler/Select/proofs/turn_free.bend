@@ -23,7 +23,7 @@ import ../../../Shared/proofs/split.bend as By
 
 # the tree x has no frame
 def Free(x: Gc.Tree) -> Data:
-  Ss.T(Ts.Tree.is_free(x))
+  K.Yes(Ts.Tree.is_free(x))
 
 def free.two(+x: Gc.Tree, +y: Gc.Tree, hx: Free(x), hy: Free(y)) -> Free(Re.Pair.trees(x, y)):
   K.and.i(Ts.Tree.is_free(x), Bool.and(Ts.Tree.is_free(y), True{}), hx, K.and.i(Ts.Tree.is_free(y), True{}, hy, {==}))
@@ -71,11 +71,11 @@ def free(v: Fl.Val, +in: Bool) -> Free(Re.Val.tree(v, in)):
     case Fl.Val.tup{_, +a, +b} +in0:
       free.two(Re.Val.tree(a, False{}), Re.Val.tree(b, False{}), free(a, False{}), free(b, False{}))
     case Fl.Val.ctor{+k, +vs} +in0:
-      By.nat(Fl.Val.length(vs), n => Free(Re.Ctor.tree(n, k, Fl.Val.is_data(v), Re.Val.tree(vs, True{}))), {==}, _ => free(vs, True{}))
+      By.nat(Fl.Val.length(vs), n => Free(Re.tree.is_data(n, k, v, vs)), {==}, _ => free(vs, True{}))
     case Fl.Val.fun{+f, +vs} +in0:
-      By.nat(Fl.Val.length(vs), n2 => Free(Re.Held.tree(n2, Nt.Wd.fun{f}, Nt.Cell.fun{}, f, Re.Val.tree(vs, True{}))), {==}, _ => free(vs, True{}))
+      By.nat(Fl.Val.length(vs), n2 => Free(Re.tree.fun(n2, f, vs)), {==}, _ => free(vs, True{}))
     case Fl.Val.exp{+f, +vs} +in0:
-      By.nat(Fl.Val.length(vs), n3 => Free(Re.Held.tree(n3, Nt.Wd.exp{f}, Nt.Cell.exp{}, f, Re.Val.tree(vs, True{}))), {==}, _ => free(vs, True{}))
+      By.nat(Fl.Val.length(vs), n3 => Free(Re.tree.exp(n3, f, vs)), {==}, _ => free(vs, True{}))
     case Fl.Val.lab{_} _:
       {==}
     case Fl.Val.rfl{} _:
@@ -127,7 +127,7 @@ def stays.at(x: Gc.Tree, +new: List<&2, Gc.Spot>, +old: List<&2, Gc.Spot>, +m: L
     case Gc.Tree.leaf{_} Gc.At.list{_}:
       match h:
     case Gc.Tree.cell{+t, +d, +xs} Gc.At.word{+w}:
-      cell.stays(t, d, xs, new, old, m, n, stay, w, no, Hk.cell.inv(t, d, xs, m, new, old, w, h), +new0 => +old0 => s0 => +a => e0 => h0 => stays.at(xs, new0, old0, m, n, s0, {\{Nt.Cell.ctor: _ => _ => h2 => h2; \{Nt.Cell.pair: _ => h2 => h2; \{Nt.Cell.con: h2 => h2; \{Nt.Cell.fun: h2 => h2; \{Nt.Cell.exp: h2 => h2; \{Nt.Cell.frame: h2 => K.ff(Free(xs), h2); \{}}}}}}} : @t2: Nt.Cell -> @h2: Free(Gc.Tree.cell{t2, d, xs}) -> Free(xs)}(t, no), Gc.At.list{a}, e0, h0))
+      cell.stays(t, d, xs, new, old, m, n, stay, w, no, Hk.cell.inv(t, d, xs, m, new, old, w, h), new0 => old0 => s0 => a => e0 => h0 => stays.at(xs, new0, old0, m, n, s0, {\{Nt.Cell.ctor: _ => _ => h2 => h2; \{Nt.Cell.pair: _ => h2 => h2; \{Nt.Cell.con: h2 => h2; \{Nt.Cell.fun: h2 => h2; \{Nt.Cell.exp: h2 => h2; \{Nt.Cell.frame: h2 => K.ff(Free(xs), h2); \{}}}}}}} : @t2: Nt.Cell -> @h2: Free(Gc.Tree.cell{t2, d, xs}) -> Free(xs)}(t, no), Gc.At.list{a}, e0, h0))
     case Gc.Tree.cell{_, _, _} Gc.At.list{_}:
       match h:
     case Gc.Tree.nil{} Gc.At.word{_}:

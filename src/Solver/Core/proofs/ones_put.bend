@@ -23,11 +23,19 @@ def put_ok(ones: Nm.Trie<O.One>, -ds: Defs(), +b: U32, +h: U32, +k: Name(), +v: 
 def set_ok(+ones: Nm.Trie<O.One>, -ds: Defs(), +k: Name(), +v: Maybe<&2, O.One>, x: Sp.One.Ok(ds, k, v), ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, Nm.Trie.set(O.One, k, v, ones)):
   put_ok(ones, ds, Nm.Name.hash(k), Nm.Name.hash(k), k, v, x, ok)
 
-def read_ok(+ones: Nm.Trie<O.One>, -ds: Defs(), +k: Name(), +shown: List<&2, Name()>, +ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, O.Ones.read(ones, k, shown)):
-  set_ok(ones, ds, k, Some{O.One.read(Nm.Trie.get(O.One, k, ones), shown)}, {\{None: x2 => Unit{}; \{Some: \{O.One: _ => _ => \{True: x2 => x2; \{False: x2 => Unit{}; \{}}}; \{O.One.kept: x2 => x2; \{}}}; \{}}} : @o2: Maybe<&2, O.One> -> @x2: Sp.One.Ok(ds, k, o2) -> Sp.One.Ok(ds, k, Some{O.One.read(o2, shown)})}(Nm.Trie.get(O.One, k, ones), Ok.get_ok(ones, ds, k, ok)), ok)
+def more_if(o: Maybe<&2, O.One>, -ds: Defs(), +k: Name(), +ks: List<&2, Name()>, +ones: Nm.Trie<O.One>, x: Sp.One.Ok(ds, k, o), ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, O.Ones.more.if(o, k, ks, ones)):
+  match o:
+    case None{}:
+      ok
+    case Some{O.One{+s, +shown, True{}}}:
+      set_ok(ones, ds, k, Some{O.One{s, List.append(&2, Name(), ks, shown), True{}}}, x, ok)
+    case Some{O.One{+s, +shown, False{}}}:
+      set_ok(ones, ds, k, Some{O.One{s, List.append(&2, Name(), ks, shown), False{}}}, Unit{}, ok)
+    case Some{O.One.kept{}}:
+      ok
 
 def more_ok(+ones: Nm.Trie<O.One>, -ds: Defs(), +k: Name(), +ks: List<&2, Name()>, +ok: Sp.Ones.Ok(ds, ones)) -> Sp.Ones.Ok(ds, O.Ones.more(ones, k, ks)):
-  {\{None: x2 => ok; \{Some: \{O.One: +s => +shown => \{True: x2 => set_ok(ones, ds, k, Some{O.One{s, List.append(&2, Name(), ks, shown), True{}}}, x2, ok); \{False: x2 => set_ok(ones, ds, k, Some{O.One{s, List.append(&2, Name(), ks, shown), False{}}}, Unit{}, ok); \{}}}; \{O.One.kept: x2 => ok; \{}}}; \{}}} : @o2: Maybe<&2, O.One> -> @x2: Sp.One.Ok(ds, k, o2) -> Sp.Ones.Ok(ds, O.Ones.more.if(o2, k, ks, ones))}(Nm.Trie.get(O.One, k, ones), Ok.get_ok(ones, ds, k, ok))
+  more_if(Nm.Trie.get(O.One, k, ones), ds, k, ks, ones, Ok.get_ok(ones, ds, k, ok), ok)
 
 # a 1 in the small book s
 def stand_ok(o: Maybe<&2, O.One>, -ds: Defs(), -k: Name(), +s: Nm.Trie<Bool>, y: Sp.One.Ok(ds, k, o), x: Sp.Stood<ds, k, s>) -> Sp.One.Ok(ds, k, Some{O.One.stand(o, s)}):

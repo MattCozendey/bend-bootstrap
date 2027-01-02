@@ -19,11 +19,15 @@ import ./join_sym.bend as Y
 import ./join_got.bend as G
 import ./join_run.bend as Rn
 import ./join_last.bend as La
-
 import ./join_base.bend as Ba
 import ../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
+import ../../Drive/proofs/terms.bend as Te2
 
-def pick(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, +kc: La.Ks(), hc: @t: E.T(b) -> Y.Knowns(kc, g), ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.pick(b, c, d, e, F), Fl.Step.pick(b, Sl.Code.join(z, c, n, env, kc, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
+def wrong.wrong(-p: Fs.Prog) -> Rn.Seg(p, Fl.Step.wrong{}, ( Fl.Step.wrong{})):
+  Rn.seg.wrong(p, Fl.Step.wrong{})
+
+def pick(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, +kc: La.Ks(), hc: @t: K.Yes(b) -> Y.Knowns(kc, g), ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.pick(b, c, d, e, F), Fl.Step.pick(b, Sl.Code.join(z, c, n, env, kc, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match b:
     case True{}:
       ihc(n, env, kc, ws, e, g, F, Ba.inv.knows(kc, G, n, env, ks, ws, e, g, F, i, hc({==})))
@@ -35,29 +39,29 @@ def open(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(
     case Fl.Val.con{+x, +y}:
       ihc(2n+n, Sl.Syms.more(env, 2n, n), ks, ws, Ba.Snoc2(e, x, y), Ba.Snoc2(g, x, y), F, Ba.inv.two(p, G, x, y, n, env, ks, ws, e, g, F, i))
     case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.nil{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def if(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.if(b, Fl.State{c, e, F}), Fl.Step.if(b, Fl.State{Sl.Code.join(z, c, n, env, ks, ws, h, all), g, G})):
   match b:
@@ -69,14 +73,16 @@ def if(b: Bool, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +
 def split(t: Maybe<&2, Fl.Two>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +q0: Bool, +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.split(q0, t, c, e, F), Fl.Step.split(q0, t, Sl.Code.join(z, c, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), g, G)):
   match t:
     case Some{Fl.Two{+q, +x, +y}}:
-      By.bool(Nt.Bool.is_eq(q0, Cd.Quan.is_dead(q)), b => Rn.Seg(p, Fl.Step.if(b, Fl.State{c, Ba.Snoc2(e, x, y), F}), Fl.Step.if(b, Fl.State{Sl.Code.join(z, c, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), Ba.Snoc2(g, x, y), G})), ihc(2n+n, Sl.Syms.more(env, 2n, n), ks, ws, Ba.Snoc2(e, x, y), Ba.Snoc2(g, x, y), F, Ba.inv.two(p, G, x, y, n, env, ks, ws, e, g, F, i)), Rn.seg.stuck(p))
+      By.bool(Te2.is_eq.is_dead(q0, q), b => Rn.Seg(p, Fl.Step.if(b, Fl.State{c, Ba.Snoc2(e, x, y), F}), Fl.Step.if(b, Fl.State{Sl.Code.join(z, c, 2n+n, Sl.Syms.more(env, 2n, n), ks, ws, h, all), Ba.Snoc2(g, x, y), G})), ihc(2n+n, Sl.Syms.more(env, 2n, n), ks, ws, Ba.Snoc2(e, x, y), Ba.Snoc2(g, x, y), F, Ba.inv.two(p, G, x, y, n, env, ks, ws, e, g, F, i)), Rn.seg.stuck(p))
     case None{}:
       Rn.seg.stuck(p)
 
 def unpair(t: Maybe<&2, Fl.Two>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.unpair(t, c, e, F), Fl.Step.unpair(t, Sl.Code.join(z, c, 3n+n, Sl.Syms.more(env, 3n, n), ks, ws, h, all), g, G)):
   match t:
     case Some{Fl.Two{+q, +x, +y}}:
-      ihc(3n+n, Sl.Syms.more(env, 3n, n), ks, ws, Ba.Snoc3(e, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, x, y), Ba.Snoc3(g, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, x, y), F, Ba.inv.three(p, G, Fl.Val.lab{Cd.Name.quan(Cd.Quan.is_dead(q))}, x, y, n, env, ks, ws, e, g, F, i))
+      +t2 = Sl.Syms.more(env, 3n, n)
+      +t1 = Te.lab.quan(q)
+      ihc(3n+n, t2, ks, ws, Ba.Snoc3(e, t1, x, y), Ba.Snoc3(g, t1, x, y), F, (%Ba.app.three(e, t1, x, y) : La.Inv(3n+n, t2, ks, ws, _, Ba.Snoc3(g, t1, x, y), F, G); %Ba.app.three(g, t1, x, y) : La.Inv(3n+n, t2, ks, ws, Fl.Val.append(e, Fl.Val.con{t1, Fl.Val.con{x, Ba.One(y)}}), _, F, G); Ba.inv.app(p, 3n, Fl.Val.con{t1, Fl.Val.con{x, Ba.One(y)}}, G, n, env, ks, ws, e, g, F, i, {==})))
     case None{}:
       Rn.seg.stuck(p)
 
@@ -138,7 +144,7 @@ def mat(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs()
     case Fl.Val.con{_, _}:
       Rn.seg.stuck(p)
 
-def bind(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.bind(v, c, e, F), Fl.Step.bind(v, Sl.Code.join(z, c, 1n+n, Sl.Syms.more(env, 1n, n), ks, ws, h, all), g, G)):
+def bind(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G)) -> Rn.Seg(p, Fl.Step.bind(v, c, e, F), Fl.Step.bind(v, Te.join.more(z, c, n, env, ks, ws, h, all), g, G)):
   match v:
     case Some{+x}:
       ihc(1n+n, Sl.Syms.more(env, 1n, n), ks, ws, Fl.Val.snoc(e, x), Fl.Val.snoc(g, x), F, Ba.inv.one(p, G, x, n, env, ks, ws, e, g, F, i))
@@ -152,55 +158,56 @@ def more(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(
     case Fl.Val.nil{}:
       ihd(n, env, ks, ws, e, g, F, i)
     case Fl.Val.lab{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.rfl{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.opq{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.tup{_, _, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.ctor{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.nat{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.u32{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.word{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.odd{_}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.fun{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
     case Fl.Val.exp{_, _}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
-def found(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.found(v, c, d, e, F), Fl.Step.found(v, Sl.Code.join(z, c, 1n+n, Sl.Syms.more(env, 1n, n), ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
+def found(v: Maybe<&2, Fl.Val>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.found(v, c, d, e, F), Fl.Step.found(v, Te.join.more(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match v:
     case Some{+x}:
       ihc(1n+n, Sl.Syms.more(env, 1n, n), ks, ws, Fl.Val.snoc(e, x), Fl.Val.snoc(g, x), F, Ba.inv.one(p, G, x, n, env, ks, ws, e, g, F, i))
     case None{}:
       ihd(n, env, ks, ws, e, g, F, i)
 
-def array(v: Maybe<&2, Maybe<&2, Fl.Val>>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.array(v, c, d, e, F), Fl.Step.array(v, Sl.Code.join(z, c, 1n+n, Sl.Syms.more(env, 1n, n), ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
+def array(v: Maybe<&2, Maybe<&2, Fl.Val>>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.array(v, c, d, e, F), Fl.Step.array(v, Te.join.more(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match v:
     case Some{+x}:
       found(x, p, z, h, all, G, n, env, ks, ws, e, g, F, i, c, d, ihc, ihd)
     case None{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def test(v: Maybe<&2, Bool>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +c: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.test(v, c, d, e, F), Fl.Step.test(v, Sl.Code.join(z, c, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match v:
     case Some{+b}:
       pick(b, p, z, h, all, G, n, env, ks, ws, e, g, F, i, c, d, ks, t => La.inv.ks(n, env, ks, ws, e, g, F, G, i), ihc, ihd)
     case None{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def arm.of(v: Maybe<&2, Fl.View>, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), iho: Ba.Ih(p, z, o, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.arm.of(v, k, r, c, o, d, e, F), Fl.Step.arm.of(v, k, r, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match v:
     case Some{Fl.View{+j, +vs}}:
-      By.bool(Sd.Name.is_eq(j, k), b => Rn.Seg(p, Fl.Step.arm.if(b, r, vs, c, o, d, e, F), Fl.Step.arm.if(b, r, vs, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)), By.bool.of(Nat.is_eq(r, Fl.Val.length(vs)), b2 => Rn.Seg(p, Fl.Step.arm.hit(b2, vs, c, o, e, F), Fl.Step.arm.hit(b2, vs, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), g, G)), q => ihc(Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, Fl.Val.append(e, vs), Fl.Val.append(g, vs), F, Ba.inv.app(p, r, vs, G, n, env, ks, ws, e, g, F, i, K.eq.nat(r, Fl.Val.length(vs), q))), q => iho(n, env, ks, ws, e, g, F, i)), ihd(n, env, ks, ws, e, g, F, i))
+      -t1 = Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all)
+      By.bool(Sd.Name.is_eq(j, k), b => Rn.Seg(p, Fl.Step.arm.if(b, r, vs, c, o, d, e, F), Fl.Step.arm.if(b, r, vs, t1, Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)), By.bool.of(Te.is_eq.of2(r, vs), b2 => Rn.Seg(p, Fl.Step.arm.hit(b2, vs, c, o, e, F), Fl.Step.arm.hit(b2, vs, t1, Sl.Code.join(z, o, n, env, ks, ws, h, all), g, G)), q => ihc(Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, Fl.Val.append(e, vs), Fl.Val.append(g, vs), F, Ba.inv.app(p, r, vs, G, n, env, ks, ws, e, g, F, i, K.eq.nat(r, Fl.Val.length(vs), q))), q => iho(n, env, ks, ws, e, g, F, i)), ihd(n, env, ks, ws, e, g, F, i))
     case None{}:
-      Rn.seg.wrong(p, Fl.Step.wrong{})
+      wrong.wrong(p)
 
 def arm(v: Fl.Val, +p: Fs.Prog, +z: Nat, +h: Nt.Home, +all: Rn.Bs(), +G: Y.Frs(), +n: Nat, +env: Y.Syms(), +ks: La.Ks(), +ws: La.Hs(), +e: Fl.Val, +g: Fl.Val, +F: Y.Frs(), +i: La.Inv(n, env, ks, ws, e, g, F, G), +k: List<&2, Word(8n)>, +r: Nat, +c: Fl.Code, +o: Fl.Code, +d: Fl.Code, ihc: Ba.Ih(p, z, c, h, all, G), iho: Ba.Ih(p, z, o, h, all, G), ihd: Ba.Ih(p, z, d, h, all, G)) -> Rn.Seg(p, Fl.Step.arm(v, k, r, c, o, d, e, F), Fl.Step.arm(v, k, r, Sl.Code.join(z, c, Nat.add(r, n), Sl.Syms.more(env, r, n), ks, ws, h, all), Sl.Code.join(z, o, n, env, ks, ws, h, all), Sl.Code.join(z, d, n, env, ks, ws, h, all), g, G)):
   match v:

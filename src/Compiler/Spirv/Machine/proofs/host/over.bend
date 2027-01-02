@@ -12,12 +12,14 @@ import ./model.bend as Md
 import ./rest.bend as Re
 import ./live.bend as Li
 import ./low.bend as Lo
+import ../run.bend as Run
+import ../../../Shader/impl.bend as Imp
+import ../operand.bend as Ope
+import ../../../Link/proofs/terms.bend as Te
 
 # From one dispatch to the next one
 # =================================
 
-def Yes(b: Bool) -> Data:
-  {b == True{} : Bool}
 
 def Reads(-m: Mm.Buffers, -b: U32, -i: U32, -x: U32) -> Data:
   {Me.Read(m, b, i) == Some{x} : Maybe<&2, U32>}
@@ -37,34 +39,17 @@ def Keeps(pc: U32, fp: U32, alt: U32, sp: U32, acc: U32) -> List<&2, Lo.Low>:
 def Ends(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32) -> Data:
   Sigma<&2, &2, Mm.Buffers, m5 => K.P2(Re.Saved(m, pc, fp, alt, sp, acc, m5), Lo.Lows(Keeps(pc, fp, alt, sp, acc), m, m5))>
 
-def ends(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +g: Lo.Big(m)) -> Ends(m, pc, fp, alt, sp, acc):
-  +m1 = Sv.Spirv.with_control(m, 6, pc)
-  +w1 = Lo.wrote(m, 6, pc, g, {==})
-  +g1 = Lo.big.move(m, m1, g, W.size(m, 0, 6, pc, m1, 0, w1))
-  +m2 = Sv.Spirv.with_control(m1, 7, fp)
-  +w2 = Lo.wrote(m1, 7, fp, g1, {==})
-  +g2 = Lo.big.move(m1, m2, g1, W.size(m1, 0, 7, fp, m2, 0, w2))
-  +m3 = Sv.Spirv.with_control(m2, 8, alt)
-  +w3 = Lo.wrote(m2, 8, alt, g2, {==})
-  +g3 = Lo.big.move(m2, m3, g2, W.size(m2, 0, 8, alt, m3, 0, w3))
-  +m4 = Sv.Spirv.with_control(m3, 9, sp)
-  +w4 = Lo.wrote(m3, 9, sp, g3, {==})
-  +g4 = Lo.big.move(m3, m4, g3, W.size(m3, 0, 9, sp, m4, 0, w4))
-  +m5 = Sv.Spirv.with_control(m4, 10, acc)
-  +w5 = Lo.wrote(m4, 10, acc, g4, {==})
-  (m5, ((m1, (m2, (m3, (m4, (w1, (w2, (w3, (w4, w5)))))))),
-    (m1, ({==}, (w1, (m2, ({==}, (w2, (m3, ({==}, (w3, (m4, ({==}, (w4, (m5, ({==}, (w5, {==})))))))))))))))))
-
 # a word that a write leaves as it was
-def stays(+m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, +j: U32, +y: U32, w: Re.Wrote(m, i, x, m2), a: Yes(W.Apart(0, i, 0, j)), r: Reads(m, 0, j, y)) -> Reads(m2, 0, j, y):
-  Equal.trans(Maybe<&2, U32>, Me.Read(m2, 0, j), Me.Read(m, 0, j), Some{y}, W.other(m, 0, i, x, m2, 0, j, w, a), r)
+def stays(+m: Mm.Buffers, +i: U32, +x: U32, +m2: Mm.Buffers, +j: U32, +y: U32, w: Re.Wrote(m, i, x, m2), a: K.Yes(W.Apart(0, i, 0, j)), r: Reads(m, 0, j, y)) -> Reads(m2, 0, j, y):
+  %r : {Me.Read(m2, 0, j) == _ : Maybe<&2, U32>}
+  W.other(m, 0, i, x, m2, 0, j, w, a)
 
-def under(+i: U32, +k: U32, g: Yes(U32.is_lt(i, 6)), h: Yes(U32.is_le(6, k))) -> Yes(W.Apart(0, k, 0, i)):
-  %Equal.sym(Bool, U32.is_eq(i, k), False{}, Q.lt.ne(i, k, Q.lt.le.trans(i, 6, k, g, h))) : Yes(Bool.or(Bool.not(True{}), Bool.not(_)))
+def under(+i: U32, +k: U32, g: K.Yes(U32.is_lt(i, 6)), h: K.Yes(U32.is_le(6, k))) -> K.Yes(W.Apart(0, k, 0, i)):
+  %Equal.sym(Bool, U32.is_eq(i, k), False{}, Q.lt.ne(i, k, Q.lt.le.trans(i, 6, k, g, h))) : K.Yes(Bool.or(Bool.not(True{}), Bool.not(_)))
   {==}
 
 # a word below the variables
-def low(+m: Mm.Buffers, +m5: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +i: U32, +x: U32, l: Lo.Lows(Keeps(pc, fp, alt, sp, acc), m, m5), +g: Yes(U32.is_lt(i, 6)), r: Reads(m, 0, i, x)) -> Reads(m5, 0, i, x):
+def low(+m: Mm.Buffers, +m5: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +i: U32, +x: U32, l: Lo.Lows(Keeps(pc, fp, alt, sp, acc), m, m5), +g: K.Yes(U32.is_lt(i, 6)), r: Reads(m, 0, i, x)) -> Reads(m5, 0, i, x):
   (+m1, h1) = l
   (_, h2) = h1
   (w1, h3) = h2
@@ -106,19 +91,19 @@ def Given(t: Nat) -> List<&2, Lo.Low>:
   [Lo.Low{0, 0}, Lo.Low{2, U32.from_nat(t)}]
 
 def ready(+m: Mm.Buffers, +t: Nat, +g: Lo.Big(m)) -> Lo.Lows(Given(t), m, Md.Ready(m, t)):
-  +m1 = Sv.Spirv.with_control(m, 0, 0)
+  +m1 = Te.with_control.of2(m)
   +w1 = Lo.wrote(m, 0, 0, g, {==})
   +g1 = Lo.big.move(m, m1, g, W.size(m, 0, 0, 0, m1, 0, w1))
   (m1, ({==}, (w1, (Md.Ready(m, t), ({==}, (Lo.wrote(m1, 2, U32.from_nat(t), g1, {==}), {==}))))))
 
 # the turns that the host gives
 def turns(+m: Mm.Buffers, +t: Nat, +g: Lo.Big(m)) -> Reads(Md.Ready(m, t), 0, 2, U32.from_nat(t)):
-  +m1 = Sv.Spirv.with_control(m, 0, 0)
+  +m1 = Te.with_control.of2(m)
   W.there(m1, 0, 2, U32.from_nat(t), Md.Ready(m, t), Lo.wrote(m1, 2, U32.from_nat(t), Lo.big.move(m, m1, g, W.size(m, 0, 0, 0, m1, 0, Lo.wrote(m, 0, 0, g, {==}))), {==}))
 
 # a word of control that the host leaves as it was
-def after(+m: Mm.Buffers, +t: Nat, +j: U32, +y: U32, +g: Lo.Big(m), a: Yes(W.Apart(0, 0, 0, j)), b: Yes(W.Apart(0, 2, 0, j)), r: Reads(m, 0, j, y)) -> Reads(Md.Ready(m, t), 0, j, y):
-  +m1 = Sv.Spirv.with_control(m, 0, 0)
+def after(+m: Mm.Buffers, +t: Nat, +j: U32, +y: U32, +g: Lo.Big(m), a: K.Yes(W.Apart(0, 0, 0, j)), b: K.Yes(W.Apart(0, 2, 0, j)), r: Reads(m, 0, j, y)) -> Reads(Md.Ready(m, t), 0, j, y):
+  +m1 = Te.with_control.of2(m)
   +w1 = Lo.wrote(m, 0, 0, g, {==})
   stays(m1, 2, U32.from_nat(t), Md.Ready(m, t), j, y, Lo.wrote(m1, 2, U32.from_nat(t), Lo.big.move(m, m1, g, W.size(m, 0, 0, 0, m1, 0, w1)), {==}), b, stays(m, 0, 0, m1, j, y, w1, a, r))
 
@@ -127,7 +112,7 @@ def Later(ts: List<&2, Nat>, gs: List<&2, Maybe<&2, Nat>>, xs: Md.Bytes(), qs: M
   Md.Rest{Sv.Spirv.rest(Nat, ts), gs, xs, qs}
 
 # LAW: the next dispatch goes on where the last one stopped
-def next(+m: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
+def next(+m: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs: Md.Bytes(), +qs: Md.Bytes(), +pc: U32, +fp: U32, +alt: U32, +sp: U32, +two: U32, +acc: U32, +g: Lo.Big(m), nz: K.Yes(U32.is_ne(fp, 0)), one: Reads(m, 0, 1, 0),
   r4: Reads(m, 3, 4, two), k: Kept(m, pc, fp, alt, sp, acc)) ->
   Li.Live(Md.Next(m, Md.Rest{ts, gs, xs, qs}), Again(m, Sv.Spirv.turn(ts), pc, fp, alt, sp, two, acc), 1n+Sv.Spirv.turn(ts), Later(ts, gs, xs, qs)):
   (k6, k1) = k
@@ -144,3 +129,21 @@ def next(+m: Mm.Buffers, +ts: List<&2, Nat>, +gs: List<&2, Maybe<&2, Nat>>, +xs:
       after(m, t, 6, pc, g, {==}, {==}, k6), after(m, t, 7, fp, g, {==}, {==}, k7), after(m, t, 8, alt, g, {==}, {==}, k8), after(m, t, 9, sp, g, {==}, {==}, k9), after(m, t, 10, acc, g, {==}, {==}, k10))) :
     Li.Live(Md.On(_, 1n+t, r), Again(m, t, pc, fp, alt, sp, two, acc), 1n+t, r)
   (Li.Other{0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, fp, 0, 0, 0, 0}, {==})
+
+def ends(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +g: Lo.Big(m)) -> Ends(m, pc, fp, alt, sp, acc):
+  +m1 = Sv.Spirv.with_control(m, 6, pc)
+  +w1 = Lo.wrote(m, 6, pc, g, {==})
+  +g1 = Lo.big.move(m, m1, g, W.size(m, 0, 6, pc, m1, 0, w1))
+  +m2 = Sv.Spirv.with_control(m1, 7, fp)
+  +w2 = Lo.wrote(m1, 7, fp, g1, {==})
+  +g2 = Lo.big.move(m1, m2, g1, W.size(m1, 0, 7, fp, m2, 0, w2))
+  +m3 = Sv.Spirv.with_control(m2, 8, alt)
+  +w3 = Lo.wrote(m2, 8, alt, g2, {==})
+  +g3 = Lo.big.move(m2, m3, g2, W.size(m2, 0, 8, alt, m3, 0, w3))
+  +m4 = Sv.Spirv.with_control(m3, 9, sp)
+  +w4 = Lo.wrote(m3, 9, sp, g3, {==})
+  +g4 = Lo.big.move(m3, m4, g3, W.size(m3, 0, 9, sp, m4, 0, w4))
+  +m5 = Sv.Spirv.with_control(m4, 10, acc)
+  +w5 = Lo.wrote(m4, 10, acc, g4, {==})
+  (m5, ((m1, (m2, (m3, (m4, (w1, (w2, (w3, (w4, w5)))))))),
+    (m1, ({==}, (w1, (m2, ({==}, (w2, (m3, ({==}, (w3, (m4, ({==}, (w4, (m5, ({==}, (w5, {==})))))))))))))))))

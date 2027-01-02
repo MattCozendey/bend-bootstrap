@@ -13,17 +13,16 @@ import ../../Native/impl.bend as Nt
 import ../impl.bend as Dr
 import ../../Build/proofs/whole.bend as Bw
 import ./den.bend as D
-import ./rel.bend as R
-import ./tab_kit.bend as K
 import ./tab_nat.bend as T
 import ./run_book.bend as B
 import ./run_lists.bend as Li
 import ./run_plain.bend as Px
 import ./run_homes.bend as H
 import ./prog_find.bend as P
-import ./prog_list.bend as L
 import ../../Flow/spec.bend as Fs
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K1
+import ../../../Shared/proofs/bools.bend as Bo
 
 # Two lists
 # ---------
@@ -42,7 +41,7 @@ def Lacks(ss: List<&2, D.Spec>, +f: Nt.Fn) -> Data:
     case Nil{}:
       Unit
     case Con{D.Spec{j, _, _, _}, rest}:
-      R.P2({Nt.Fn.is_eq(j, f) == False{} : Bool}, Lacks(rest, f))
+      K1.P2(K1.No(Nt.Fn.is_eq(j, f)), Lacks(rest, f))
 
 def lacks.none(ss: List<&2, D.Spec>, +f: Nt.Fn, l: Lacks(ss, f)) -> {D.Spec.find(ss, f) == None{} : Maybe<&2, Dr.Tpl>}:
   match ss:
@@ -55,17 +54,18 @@ def lacks.none(ss: List<&2, D.Spec>, +f: Nt.Fn, l: Lacks(ss, f)) -> {D.Spec.find
 
 # after a list that lacks the name
 def find.skip(+as: List<&2, D.Spec>, +bs: List<&2, D.Spec>, +f: Nt.Fn, l: Lacks(as, f)) -> {D.Spec.find(List.append(&2, D.Spec, as, bs), f) == D.Spec.find(bs, f) : Maybe<&2, Dr.Tpl>}:
-  Equal.trans(Maybe<&2, Dr.Tpl>, D.Spec.find(List.append(&2, D.Spec, as, bs), f), D.Tpl.or(D.Spec.find(as, f), z => D.Spec.find(bs, f)), D.Spec.find(bs, f), find.append(as, bs, f),
-    (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(as, f), None{}, lacks.none(as, f, l)) : {D.Tpl.or(_, z => D.Spec.find(bs, f)) == D.Spec.find(bs, f) : Maybe<&2, Dr.Tpl>}; {==}))
+  -t1 = D.Spec.find(bs, f)
+  Equal.trans(Maybe<&2, Dr.Tpl>, D.Spec.find(List.append(&2, D.Spec, as, bs), f), D.Tpl.or(D.Spec.find(as, f), z => t1), t1, find.append(as, bs, f),
+    (%Equal.sym(Maybe<&2, Dr.Tpl>, D.Spec.find(as, f), None{}, lacks.none(as, f, l)) : {D.Tpl.or(_, z => t1) == t1 : Maybe<&2, Dr.Tpl>}; {==}))
 
 # a list of another home lacks the names of h
-def lacks.home(ss: List<&2, D.Spec>, +g: Nt.Home, -lo: Nat, +h: Nt.Home, +v: Nat, +e: {Nt.Home.is_eq(g, h) == False{} : Bool}, n: Li.Named(ss, g, lo)) -> Lacks(ss, Nt.Home.fn(h, v)):
+def lacks.home(ss: List<&2, D.Spec>, +g: Nt.Home, -lo: Nat, +h: Nt.Home, +v: Nat, +e: K1.No(Nt.Home.is_eq(g, h)), n: Li.Named(ss, g, lo)) -> Lacks(ss, Nt.Home.fn(h, v)):
   match ss:
     case Nil{}:
       Unit{}
     case Con{D.Spec{+j, _, _, _}, rest}:
       ((+u, (a, _)), r) = n
-      ((%Equal.sym(Nt.Fn, j, Nt.Home.fn(g, u), a) : {Nt.Fn.is_eq(_, Nt.Home.fn(h, v)) == False{} : Bool}; P.home.other(g, h, u, v, e)), lacks.home(rest, g, lo, h, v, e, r))
+      ((%Equal.sym(Nt.Fn, j, Nt.Home.fn(g, u), a) : K1.No(Nt.Fn.is_eq(_, Nt.Home.fn(h, v))); P.home.other(g, h, u, v, e)), lacks.home(rest, g, lo, h, v, e, r))
 
 # The homes
 # ---------
@@ -85,9 +85,11 @@ def Found(-ss: List<&2, D.Spec>, -f: Nt.Fn, -t: Dr.Tpl) -> Data:
 def homes.find(hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home, +v: Nat, +t: Dr.Tpl, +e: Found(B.Homes.specs(hs, n, ds), Nt.Home.fn(h, v), t)) -> Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t):
   match hs:
     case Nil{}:
-      K.none.some(Dr.Tpl, Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t), t, e)
+      K1.none.some(Dr.Tpl, Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t), t, e)
     case Con{+g, +rest}:
-      By.bool.of(Nt.Home.is_eq(g, h), b => Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t), +q => (+f = Nt.Home.fn(h, v); or.first(D.Spec.find(B.Home.specs(g, n, ds), f), D.Spec.find(B.Homes.specs(rest, n, ds), f), t, Found(B.Home.specs(h, n, ds), f, t), (%find.append(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e), a2 => (%P.home.eq(g, h, q) : Found(B.Home.specs(_, n, ds), f, t); a2), a => homes.find(rest, n, ds, h, v, t, a))), +q => (+f = Nt.Home.fn(h, v); homes.find(rest, n, ds, h, v, t, (%find.skip(B.Home.specs(g, n, ds), B.Homes.specs(rest, n, ds), f, lacks.home(B.Home.specs(g, n, ds), g, H.Home.first(g), h, v, q, H.fine.named(B.Home.specs(g, n, ds), g, H.Home.first(g), H.home.fine(g, n, ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e))))
+      +t2 = B.Homes.specs(rest, n, ds)
+      +t1 = B.Home.specs(g, n, ds)
+      By.bool.of(Nt.Home.is_eq(g, h), b => Found(B.Home.specs(h, n, ds), Nt.Home.fn(h, v), t), +q => (+f = Nt.Home.fn(h, v); or.first(D.Spec.find(t1, f), D.Spec.find(t2, f), t, Found(B.Home.specs(h, n, ds), f, t), (%find.append(t1, t2, f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e), a2 => (%P.home.eq(g, h, q) : Found(B.Home.specs(_, n, ds), f, t); a2), a => homes.find(rest, n, ds, h, v, t, a))), q => (+f = Nt.Home.fn(h, v); homes.find(rest, n, ds, h, v, t, (%find.skip(t1, t2, f, lacks.home(t1, g, H.Home.first(g), h, v, q, H.fine.named(t1, g, H.Home.first(g), H.home.fine(g, n, ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e))))
 
 # The whole list
 # --------------
@@ -98,9 +100,9 @@ def entries.lacks(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, s: Nt.Side, +k: L
     case Nil{} _ _:
       Unit{}
     case Con{_, _} Nt.Side.call{} 0n:
-      K.ff(Lacks(B.Entries.specs(kd, ds), Nt.Fn.def{s, k, 0n}), l)
+      K1.ff(Lacks(B.Entries.specs(kd, ds), Nt.Fn.def{s, k, 0n}), l)
     case Con{+d, rest} Nt.Side.call{} 1n+(+v):
-      (L.and.false(Sd.Name.is_eq(Cd.Def.name(d), k), False{}, {==}), entries.lacks(rest, ds, s, k, 1n+v, l))
+      (Bo.and.fr(Sd.Name.is_eq(Cd.Def.name(d), k), False{}, {==}), entries.lacks(rest, ds, s, k, 1n+v, l))
     case Con{_, rest} Nt.Side.value{} +v:
       ({==}, entries.lacks(rest, ds, s, k, v, l))
     case Con{_, rest} Nt.Side.tree{} +v:
@@ -113,19 +115,12 @@ def entries.rt(kd: List<&2, Cd.Def>, +ds: List<&2, Bk.Def>, +u: Nat) -> Lacks(B.
     case Con{_, rest}:
       ({==}, entries.rt(rest, ds, u))
 
-# but for the calls, a template for a block of a def comes from its home
-def def.find(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +s: Nt.Side, +k: List<&2, Word(8n)>, +u: Nat, +t: Dr.Tpl, l: T.Le(Px.Side.first(s), u), e: Found(H.Tpls(n, ds, hs), Nt.Fn.def{s, k, u}, t)) -> Found(B.Home.specs(Nt.Home.def{s, k}, n, ds), Nt.Fn.def{s, k, u}, t):
-  +f = {Nt.Fn.def{s, k, u} : Nt.Fn}
-  +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
-  homes.find(hs, n, ds, Nt.Home.def{s, k}, u, t,
-    (%find.skip(B.Start.specs(ds), B.Homes.specs(hs, n, ds), f, lacks.home(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), Nt.Home.def{s, k}, u, {==}, H.fine.named(B.Start.specs(ds), Nt.Home.rt{}, Fs.Prog.start(), H.start.fine(ds)))) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
-      (%find.skip(B.Entries.specs(Bw.Book.made(ds), ds), a, f, entries.lacks(Bw.Book.made(ds), ds, s, k, u, l)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)))
-
 # one for a block of the runtime comes from the start
 def rt.find(+n: Nat, +ds: List<&2, Bk.Def>, +hs: List<&2, Nt.Home>, +u: Nat, +t: Dr.Tpl, e: Found(H.Tpls(n, ds, hs), Nt.Fn.rt{u}, t)) -> Found(B.Start.specs(ds), Nt.Fn.rt{u}, t):
+  +t1 = B.Start.specs(ds)
   +f = {Nt.Fn.rt{u} : Nt.Fn}
-  +a = List.append(&2, D.Spec, B.Start.specs(ds), B.Homes.specs(hs, n, ds))
-  or.first(D.Spec.find(B.Start.specs(ds), f), D.Spec.find(B.Homes.specs(hs, n, ds), f), t, Found(B.Start.specs(ds), f, t),
-    (%find.append(B.Start.specs(ds), B.Homes.specs(hs, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
+  +a = B.append.specs(ds, hs, n)
+  or.first(D.Spec.find(t1, f), D.Spec.find(B.Homes.specs(hs, n, ds), f), t, Found(t1, f, t),
+    (%find.append(t1, B.Homes.specs(hs, n, ds), f) : {_ == Some{t} : Maybe<&2, Dr.Tpl>};
       (%find.skip(B.Entries.specs(Bw.Book.made(ds), ds), a, f, entries.rt(Bw.Book.made(ds), ds, u)) : {_ == Some{t} : Maybe<&2, Dr.Tpl>}; e)),
-    b => b, b => K.none.some(Dr.Tpl, Found(B.Start.specs(ds), f, t), t, homes.find(hs, n, ds, Nt.Home.rt{}, u, t, b)))
+    b => b, b => K1.none.some(Dr.Tpl, Found(t1, f, t), t, homes.find(hs, n, ds, Nt.Home.rt{}, u, t, b)))

@@ -89,6 +89,10 @@ def Object(+f: Nat, +ds: List<&2, Bk.Def>, +h: Nt.Home) -> G.Obj():
 def Start(rt: Ob.Obj, f: Nat, +ds: List<&2, Bk.Def>) -> Ob.Obj:
   Lk.Runtime.with(rt, Bd.Start.funs(Op.Fresh(f, ds)))
 
+def step.empty(n: Op.Seed, ds: List<&2, Bk.Def>, es: List<&2, Lk.Edit>) -> Lk.Step:
+  Lk.Linked.step(Lk.Linked.empty(), Start(Op.Seed.runtime(n), 0n, ds), es)
+
+
 def Walk.edits(-S: Data, w: Bui.Walk<S>) -> List<&2, Lk.Edit>:
   match w:
     case Bui.Walk{_, +hs, _, ts, _}:
@@ -106,6 +110,10 @@ def Book.homes(rt: Ob.Obj, +b: Bd.Book) -> G.Reg():
 def Fresh.homes(+rt: Ob.Obj, +f: Nat, +ds: List<&2, Bk.Def>) -> G.Reg():
   Book.homes(Start(rt, f, ds), Op.Fresh.book(f, ds))
 
+def homes.runtime(+n: Op.Seed, ds: List<&2, Bk.Def>) -> G.Reg():
+  Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds)
+
+
 # What an engine keeps of its last program
 # ----------------------------------------
 
@@ -120,8 +128,9 @@ def Unless(b: Bool, p: Data) -> Data:
 # it. When its def did not change since then, the engine has the same object, and the homes
 # that it names are there or have no def
 def Stays(+h: Nt.Home, +o: Ob.Obj, +la: En.Last, +st: En.Engine) -> Data:
-  K.P2({Bui.Seen.obj(Lk.Homes.get(Bui.Seen, h, En.Last.homes(la))) == Some{o} : G.Obj()}, K.P2({En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, En.Last.homes(la)), h, En.Last.homes(la), En.Last.start(la)) == True{} : Bool},
-    Unless(En.Picked.has(En.Last.changes(la), En.Home.name(h)), K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, {En.Homes.are_there(Ob.Obj.homes(o, Nil{}), En.Last.homes(la), En.Engine.defs(st)) == True{} : Bool}))))
+  -t1 = En.Last.homes(la)
+  K.P2({Bui.Seen.obj(Lk.Homes.get(Bui.Seen, h, t1)) == Some{o} : G.Obj()}, K.P2(K.Yes(En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, t1), h, t1, En.Last.start(la))),
+    Unless(En.Picked.has(En.Last.changes(la), En.Home.name(h)), K.P2({En.Engine.object(h, st) == Some{o} : G.Obj()}, K.Yes(En.Homes.are_there(Ob.Obj.homes(o, Nil{}), t1, En.Engine.defs(st)))))))
 
 def Stay(g: G.Reg(), +la: En.Last, +st: En.Engine) -> Data:
   match g:
@@ -136,7 +145,7 @@ def Only(t: Nm.Trie<Bui.Seen>, +s: Nt.Side, +hs: Lk.Homes<Bui.Seen>, +g: G.Reg()
     case Nm.Trie.empty{}:
       Unit
     case Nm.Trie.node{_, +k, _, lo, hi}:
-      K.P2(Unless(Bool.not(Bui.Homes.has(Bui.Seen, Nt.Home.def{s, k}, hs)), {Maybe.is_some(&2, Ob.Obj, G.Get(g, Nt.Home.def{s, k})) == True{} : Bool}), K.P2(Only(lo, s, hs, g), Only(hi, s, hs, g)))
+      K.P2(Unless(Bool.not(Bui.Homes.has(Bui.Seen, Nt.Home.def{s, k}, hs)), K.Yes(Maybe.is_some(&2, Ob.Obj, G.Get(g, Nt.Home.def{s, k})))), K.P2(Only(lo, s, hs, g), Only(hi, s, hs, g)))
 
 # the homes of hs are in the program g
 def Table(hs: Lk.Homes<Bui.Seen>, +g: G.Reg()) -> Data:
@@ -184,14 +193,14 @@ def Had(g: G.Reg(), +st: En.Engine) -> Data:
 # the operations g are h and requests for objects, and the engine has the objects of the program
 # of the book ds then, also when this program is too large
 def Asked(+n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +g: Op.Ops()) -> Data:
-  K.P2(Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(as, h) : Op.Ops()}>, Had(Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds), Op.run(g, n)))
+  K.P2(Sigma<&2, &2, List<&2, Nt.Home>, as => {g == Op.asks(as, h) : Op.Ops()}>, Had(homes.runtime(n, ds), Op.run(g, n)))
 
 # the turn t after the turns us, which gives the patches qs, and the engine with the last
 # program la after the operations g
 def Turned(+qs: List<&2, Lk.Patch>, +st: En.Engine, +ok: Bool, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns(), +g: Op.Ops(), +la: En.Last, +t: Tn.Turn, +us: Tn.Turns()) -> Data:
-  K.P2({st == En.Engine.with(Op.run(g, n), la) : En.Engine}, K.P2({Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
+  K.P2({st == Op.with.run(g, n, la) : En.Engine}, K.P2({Op.book(g) == Op.book(h) : List<&2, Bk.Def>}, K.P2(After(us, ts), K.P2({qs == Tn.Turn.patches(t, us) : List<&2, Lk.Patch>},
     K.P2({ok == Lk.Linked.fits(Tn.Turns.linked(Con{t, us})) : Bool}, K.P2(E.Fair(Tn.Turn.edits(t), Tn.Turns.homes(us)), K.P2(Tn.Chosen(t, us), K.P2(Tn.Right(us),
-      K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == Fresh.homes(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : G.Reg()},
+      K.P2({Tn.Turn.runtime(t) == Start(Op.Seed.runtime(n), Op.Seed.fuel(n), ds) : Ob.Obj}, K.P2({Tn.Turns.homes(Con{t, us}) == homes.runtime(n, ds) : G.Reg()},
         K.P2(Asked(n, h, ds, g), Unless(Bool.not(ok), Kept(n, Con{Op.Op.last{False{}, la}, g}, Con{t, us})))))))))))))
 
 def Ends(c: En.Compiled, +n: Op.Seed, +h: Op.Ops(), +ds: List<&2, Bk.Def>, +ts: Tn.Turns()) -> Data:
@@ -212,7 +221,7 @@ law a_compile_is_a_turn:
 
 # the program of the engine st without the optimizer is this step from nothing
 def Plain(+st: En.Engine, +n: Op.Seed, +ds: List<&2, Bk.Def>, +es: List<&2, Lk.Edit>) -> Data:
-  K.P2({Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))) == Lk.Linked.step(Lk.Linked.empty(), Start(Op.Seed.runtime(n), 0n, ds), es) : Lk.Step},
+  K.P2({Bui.Book.step(En.Engine.runtime(st), En.Engine.defs(st), Bd.Known.plain(En.Engine.known(st))) == step.empty(n, ds, es) : Lk.Step},
     K.P2(E.Fair(es, Nil{}), {G.Reg.edits(es, Nil{}) == Fresh.homes(Op.Seed.runtime(n), 0n, ds) : G.Reg()}))
 
 # LAW: without the optimizer an engine makes the program of a fresh compile too
@@ -314,7 +323,7 @@ def Free(js: List<&2, Nt.Home>, +ds: Nm.Trie<Bk.Def>, +es: Nm.Trie<Bk.Def>) -> D
     case Nil{}:
       Unit
     case Con{+j, rest}:
-      K.P2(Unless(Bool.not(En.Home.is_free(j, ds)), {En.Home.is_free(j, es) == True{} : Bool}), Free(rest, ds, es))
+      K.P2(Unless(Bool.not(En.Home.is_free(j, ds)), K.Yes(En.Home.is_free(j, es))), Free(rest, ds, es))
 
 # LAW: a load or an edit marks each def whose objects go, and each one that names a home that
 # had no def and has one now
@@ -325,7 +334,7 @@ law a_quiet_def_stays:
   for +i: Nt.Home
   for +o: Ob.Obj
   for has: {En.Engine.object(i, Op.run(h, n)) == Some{o} : G.Obj()}
-  for quiet: {En.Picked.has(En.Last.changes(En.Engine.last(Op.run(Con{Op.Op.move{m}, h}, n))), En.Home.name(i)) == False{} : Bool}
+  for quiet: K.No(En.Picked.has(En.Last.changes(En.Engine.last(Op.run(Con{Op.Op.move{m}, h}, n))), En.Home.name(i)))
   K.P2({En.Engine.object(i, Op.run(Con{Op.Op.move{m}, h}, n)) == Some{o} : G.Obj()}, Free(Ob.Obj.homes(o, Nil{}), En.Engine.defs(Op.run(h, n)), En.Engine.defs(Op.run(Con{Op.Op.move{m}, h}, n))))
 
 # E. Programs
@@ -347,7 +356,7 @@ def Reached(gs: G.Reg(), +g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.H
       Unit
     case Con{Nb.Part{+h, +o}, rest}:
       K.P2({Object(f, ds, h) == Some{o} : G.Obj()}, K.P2({Bui.Seen.obj(Lk.Homes.get(Bui.Seen, h, t)) == Some{o} : G.Obj()},
-        K.P2({En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, t), h, t, ss) == True{} : Bool}, K.P2(There(Ob.Obj.homes(o, Nil{}), g, f, ds), Reached(rest, g, t, ss, f, ds)))))
+        K.P2(K.Yes(En.Seen.is_held(Lk.Homes.get(Bui.Seen, h, t), h, t, ss)), K.P2(There(Ob.Obj.homes(o, Nil{}), g, f, ds), Reached(rest, g, t, ss, f, ds)))))
 
 # g is the program of the book ds with the fuel f that starts with the homes ss
 def Program(+g: G.Reg(), +t: Lk.Homes<Bui.Seen>, +ss: List<&2, Nt.Home>, +f: Nat, +ds: List<&2, Bk.Def>) -> Data:
@@ -436,8 +445,8 @@ law a_tested_program:
   for +js: List<&2, Nt.Home>
   for +ps: Lk.Homes<Bui.Seen>
   for +ss: List<&2, Nt.Home>
-  for fine: {En.Homes.are_program(Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))),
-    En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), ss, Op.run(Op.asks(as, h), n)) == True{} : Bool}
+  for fine: K.Yes(En.Homes.are_program(Looked(En.Engine.last(Op.run(h, n)), js), En.Homes.renew(Looked(En.Engine.last(Op.run(h, n)), js), ps, Op.run(Op.asks(as, h), n), En.Last.homes(En.Engine.last(Op.run(h, n)))),
+    En.Last.homes(En.Engine.last(Op.run(h, n))), En.Last.start(En.Engine.last(Op.run(h, n))), ss, Op.run(Op.asks(as, h), n)))
   for +l: Lk.Linked
   for +k: Nat
   for +os: List<&2, Nt.Home>
@@ -454,7 +463,7 @@ def Comes(+t: Tn.Turn, +ts: Tn.Turns()) -> Data:
 
 # the program l has fewer than 2^27 functions
 def Few(+l: Lk.Linked) -> Data:
-  {N.fits(27n, Lk.Linked.count(l)) == True{} : Bool}
+  K.Yes(N.fits(27n, Lk.Linked.count(l)))
 
 # the program of these homes from nothing
 def Alone(+t: Tn.Turn, +ts: Tn.Turns()) -> Lk.Linked:
@@ -472,7 +481,7 @@ law the_turns_new:
   for +t: Tn.Turn
   for +ts: Tn.Turns()
   for comes: Comes(t, ts)
-  {Nb.Parts.are_new(Tn.Turns.homes(Con{t, ts}), [Nb.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}]) == True{} : Bool}
+  K.Yes(Nb.Parts.are_new(Tn.Turns.homes(Con{t, ts}), [Nb.Part{Nt.Home.rt{}, Tn.Turn.runtime(t)}]))
 
 # LAW: from nothing they make the same homes
 law the_turns_homes:
@@ -493,7 +502,7 @@ law the_turns_objects:
   for +ts: Tn.Turns()
   for comes: Comes(t, ts)
   for +h: Nt.Home
-  for side: {E.Def.is(h) == True{} : Bool}
+  for side: K.Yes(E.Def.is(h))
   {Me.Its(Lk.Linked.members(Tn.Turns.linked(Con{t, ts})), h) == G.Get(Tn.Turns.homes(Con{t, ts}), h) : G.Obj()}
 
 # LAW: it has as many functions as they have
@@ -533,8 +542,8 @@ law the_turns_numbers:
   for comes: Comes(t, ts)
   for few: Few(Tn.Turns.linked(Con{t, ts}))
   for +h: Nt.Home
-  for side: {E.Def.is(h) == True{} : Bool}
+  for side: K.Yes(E.Def.is(h))
   for +u: Nat
-  for low: {N.fits(32n, 1n+u) == True{} : Bool}
+  for low: K.Yes(N.fits(32n, 1n+u))
   for +b: Ob.Body
   {Nb.Num.fn(Tn.Turns.linked(Con{t, ts}), h, u) == Sa.Where(Tn.Turns.linked(Con{t, ts}), F.Fn(h, u, b)) : U32}

@@ -30,11 +30,11 @@ import ./store_mat.bend as Mt
 # The number of a name
 # ====================
 
-def small_24(-x: U32, s: B.Shape24<x>) -> {U32.is_lt(x, 16777216) == True{} : Bool}:
+def small_24(-x: U32, s: B.Shape24<x>) -> K.Yes(U32.is_lt(x, 16777216)):
   match s:
     case B.Shape24{b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, e}:
-      %Equal.sym(U32, x, B.W(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23, False{}, False{}, False{}, False{}, False{}, False{}, False{}, False{}), e) : {U32.is_lt(_, 16777216) == True{} : Bool}
+      %Equal.sym(U32, x, B.w.of5(b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20, b21, b22, b23), e) : K.Yes(U32.is_lt(_, 16777216))
       {==}
 
-def name_small(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +k: U32, hk: {Mg.Names.has(St.Ctx.N(c), k) == True{} : Bool}) -> {U32.is_lt(k, 16777216) == True{} : Bool}:
+def name_small(-c: St.Ctx, -w: Mg.Rows, -m: St.M, +ok: St.Ok<c, w, m>, +k: U32, hk: St.Yes.has(c, k)) -> K.Yes(U32.is_lt(k, 16777216)):
   small_24(k, B.shape24(k, Mt.name_fits(c, w, m, ok, k, hk), B.bits(k)))

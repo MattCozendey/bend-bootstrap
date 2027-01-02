@@ -8,13 +8,14 @@ import ../impl.bend as Nt
 import ../../../Shared/shared.bend as Sd
 import ./calc.bend as Nc
 import ../../../Shared/proofs/split.bend as By
+import ../../../Shared/proofs/kit.bend as K
 
 # a cell has fewer than 16 fields
 def Few(w: Nt.Wd) -> Bool:
   Nat.is_lt(Nt.Wd.count(w), 16n)
 
 def ptr(t: Nt.Cell, +d1: Bool, +a1: Nat, +u1: Bool, +d2: Bool, +a2: Nat, +u2: Bool,
-  h: {Few(Nt.Wd.ptr{t, d1, a1, u1}) == True{} : Bool}) -> {Few(Nt.Wd.ptr{t, d2, a2, u2}) == True{} : Bool}:
+  h: K.Yes(Few(Nt.Wd.ptr{t, d1, a1, u1}))) -> K.Yes(Few(Nt.Wd.ptr{t, d2, a2, u2})):
   match t h:
     case Nt.Cell.ctor{_, _} h0: h0
     case Nt.Cell.pair{_} _: {==}
@@ -23,8 +24,8 @@ def ptr(t: Nt.Cell, +d1: Bool, +a1: Nat, +u1: Bool, +d2: Bool, +a2: Nat, +u2: Bo
     case Nt.Cell.exp{} _: {==}
     case Nt.Cell.frame{} _: {==}
 
-def with_u(w: Nt.Wd, +b: Bool, h: {Few(w) == True{} : Bool}) ->
-  {Few(Nt.Wd.with_u(w, b)) == True{} : Bool}:
+def with_u(w: Nt.Wd, +b: Bool, h: K.Yes(Few(w))) ->
+  K.Yes(Few(Nt.Wd.with_u(w, b))):
   match w h:
     case Nt.Wd.ptr{t, _, _, _} h0:
       match t h0:
@@ -57,29 +58,29 @@ def with_u(w: Nt.Wd, +b: Bool, h: {Few(w) == True{} : Bool}) ->
     case Nt.Wd.slot{_, _} _: {==}
     case Nt.Wd.raw{_} _: {==}
 
-def nat(m: Nat) -> {Few(Nt.Wd.nat{m}) == True{} : Bool}:
+def nat(m: Nat) -> K.Yes(Few(Nt.Wd.nat{m})):
   match m:
     case 0n: {==}
     case 1n+_: {==}
 
-def word(m: Nat, +t: Word(m)) -> {Few(Nt.Wd.word{m, t}) == True{} : Bool}:
+def word(m: Nat, +t: Word(m)) -> K.Yes(Few(Nt.Wd.word{m, t})):
   match m:
     case 0n: {==}
     case 1n+_: {==}
 
-def number(num: Nt.Number) -> {Few(Nt.Number.wd(num)) == True{} : Bool}:
+def number(num: Nt.Number) -> K.Yes(Few(Nt.Number.wd(num))):
   match num:
-    case Nt.Number.nat{+m}: By.bool(Nt.Nat.fits(m), ok => {Few(Nt.Wd.nat.if(ok, m)) == True{} : Bool}, nat(m), {==})
+    case Nt.Number.nat{+m}: By.bool(Nt.Nat.fits(m), ok => K.Yes(Few(Nt.Wd.nat.if(ok, m))), nat(m), {==})
     case Nt.Number.u32{U32{_}}: {==}
     case Nt.Number.word{+m, +w0}: word(m, w0)
 
 # the word that there may be has few fields
 def All(m: Maybe<&2, Nt.Wd>) -> Data:
   match m:
-    case Some{w}: {Few(w) == True{} : Bool}
+    case Some{w}: K.Yes(Few(w))
     case None{}: Unit
 
-def fit(b: Bool, -w: Nt.Wd, h: {b == True{} : Bool} -> {Few(w) == True{} : Bool}) -> All(Nt.Op.fit(b, w)):
+def fit(b: Bool, -w: Nt.Wd, h: K.Yes(b) -> K.Yes(Few(w))) -> All(Nt.Op.fit(b, w)):
   match b:
     case True{}: h({==})
     case False{}: Unit{}
@@ -115,7 +116,7 @@ def size.hdr(x: Nt.Wd) -> All(Nt.Hdr.size(x)):
     case Nt.Wd.slot{_, _}: Unit{}
     case Nt.Wd.raw{_}: Unit{}
 
-def value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o)), +x: Nt.Wd, +h: {Few(Nt.Arg.wd(Nt.Op.first(o), a, x)) == True{} : Bool}) -> All(Nt.Op.value(o, a, b)):
+def value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o)), +x: Nt.Wd, +h: K.Yes(Few(Nt.Arg.wd(Nt.Op.first(o), a, x)))) -> All(Nt.Op.value(o, a, b)):
   match o a b h:
     case Nt.Op.prim{p} a0 b0 _: By.maybe(Nt.Number, Nt.Prim.value(p, a0, b0), m => All(Nt.Number.some(m)), Unit{}, r2 => number(r2))
     case Nt.Op.q1{} Nt.Ptr{t, +d, +a0, _} _ _: {\{Nt.Cell.ctor: _ => _ => Unit{}; \{Nt.Cell.pair: _ => {==}; \{Nt.Cell.con: Unit{}; \{Nt.Cell.fun: Unit{}; \{Nt.Cell.exp: Unit{}; \{Nt.Cell.frame: Unit{}; \{}}}}}}} : @t2: Nt.Cell -> All(Nt.Cell.q1(t2, d, a0))}(t)
@@ -127,13 +128,13 @@ def value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o)),
     case Nt.Op.label{} w _ _: By.maybe(List<&2, Word(8n)>, Nt.Wd.name(w), m4 => All(Maybe.map(&2, List<&2, Word(8n)>, Nt.Wd, k2 => Nt.Wd.lab{k2}, m4)), Unit{}, _ => {==})
     case Nt.Op.build{} +k +n _: By.nat(n, n2 => All(Nt.Op.build.of(k, n2)), {==}, +p2 => fit(Nat.is_lt(p2, 15n), Nt.Wd.ptr{Nt.Cell.ctor{k, 1n+p2}, False{}, 0n, False{}}, h2 => h2))
     case Nt.Op.odd{} _ _ _: {==}
-    case Nt.Op.move{} w a0 h0: {\{Nt.Wd.ptr: t3 => +d2 => +b4 => +u3 => h02 => ptr(t3, d2, b4, u3, d2, a0, u3, h02); \{Nt.Wd.ctor: _ => _ => Unit{}; \{Nt.Wd.odd: _ => _ => Unit{}; \{Nt.Wd.lab: _ => _ => Unit{}; \{Nt.Wd.rfl: _ => Unit{}; \{Nt.Wd.opq: _ => Unit{}; \{Nt.Wd.nil: _ => Unit{}; \{Nt.Wd.nat: _ => _ => Unit{}; \{Nt.Wd.word: _ => _ => _ => Unit{}; \{Nt.Wd.u32: _ => _ => Unit{}; \{Nt.Wd.fun: _ => _ => Unit{}; \{Nt.Wd.exp: _ => _ => Unit{}; \{Nt.Wd.none: _ => Unit{}; \{Nt.Wd.hdr: _ => _ => _ => Unit{}; \{Nt.Wd.fwd: _ => _ => Unit{}; \{Nt.Wd.adr: _ => _ => Unit{}; \{Nt.Wd.num: _ => _ => Unit{}; \{Nt.Wd.arr: _ => _ => _ => _ => _ => {==}; \{Nt.Wd.flat: _ => _ => _ => Unit{}; \{Nt.Wd.slot: _ => _ => _ => Unit{}; \{Nt.Wd.raw: _ => _ => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}} : @w2: Nt.Wd -> @+h3: {Few(w2) == True{} : Bool} -> All(Nt.Wd.move(w2, a0))}(w, h0)
+    case Nt.Op.move{} w a0 h0: {\{Nt.Wd.ptr: t3 => +d2 => b4 => +u3 => h02 => ptr(t3, d2, b4, u3, d2, a0, u3, h02); \{Nt.Wd.ctor: _ => _ => Unit{}; \{Nt.Wd.odd: _ => _ => Unit{}; \{Nt.Wd.lab: _ => _ => Unit{}; \{Nt.Wd.rfl: _ => Unit{}; \{Nt.Wd.opq: _ => Unit{}; \{Nt.Wd.nil: _ => Unit{}; \{Nt.Wd.nat: _ => _ => Unit{}; \{Nt.Wd.word: _ => _ => _ => Unit{}; \{Nt.Wd.u32: _ => _ => Unit{}; \{Nt.Wd.fun: _ => _ => Unit{}; \{Nt.Wd.exp: _ => _ => Unit{}; \{Nt.Wd.none: _ => Unit{}; \{Nt.Wd.hdr: _ => _ => _ => Unit{}; \{Nt.Wd.fwd: _ => _ => Unit{}; \{Nt.Wd.adr: _ => _ => Unit{}; \{Nt.Wd.num: _ => _ => Unit{}; \{Nt.Wd.arr: _ => _ => _ => _ => _ => {==}; \{Nt.Wd.flat: _ => _ => _ => Unit{}; \{Nt.Wd.slot: _ => _ => _ => Unit{}; \{Nt.Wd.raw: _ => _ => Unit{}; \{}}}}}}}}}}}}}}}}}}}}}} : @w2: Nt.Wd -> @+h3: K.Yes(Few(w2)) -> All(Nt.Wd.move(w2, a0))}(w, h0)
     case Nt.Op.adr{} w _ _: By.maybe(Nat, Nt.Wd.at(w), m5 => All(Maybe.map(&2, Nat, Nt.Wd, a2 => Nt.Wd.adr{a2}, m5)), Unit{}, _ => {==})
     case Nt.Op.fwd{} _ _ _: {==}
     case Nt.Op.size{} w Nt.Ptr{t, _, _, _} _: {\{Nt.Cell.ctor: _ => _ => {==}; \{Nt.Cell.pair: _ => {==}; \{Nt.Cell.con: {==}; \{Nt.Cell.fun: size.hdr(w); \{Nt.Cell.exp: size.hdr(w); \{Nt.Cell.frame: size.hdr(w); \{}}}}}}} : @t4: Nt.Cell -> All(Nt.Op.size.of(t4, w))}(t)
     case Nt.Op.plus{} _ _ _: {==}
     case Nt.Op.minus{} +a0 +n _: fit(Nat.is_le(n, a0), Nt.Wd.adr{Nat.sub(a0, n)}, _ => {==})
-    case Nt.Op.at{} a0 +n _: {\{Nt.Place: _ => _ => {==}; \{}} : @p3: Nt.Place -> {Few(Nt.Place.adr(p3)) == True{} : Bool}}(Nt.Place.of(n, a0))
+    case Nt.Op.at{} a0 +n _: {\{Nt.Place: _ => _ => {==}; \{}} : @p3: Nt.Place -> K.Yes(Few(Nt.Place.adr(p3)))}(Nt.Place.of(n, a0))
     case Nt.Op.span{} +a0 +n _: fit(Nat.is_le(n, a0), Nt.Wd.num{Nat.sub(a0, n)}, _ => {==})
     case Nt.Op.add{} _ _ _: {==}
     case Nt.Op.mul{} _ _ _: {==}
@@ -152,8 +153,3 @@ def value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o)),
     case Nt.Op.keep{} +w +v h0: fit(Nt.Wd.is_value(w) && Nt.Wd.is_value(v), Nt.Wd.with_u(w, Nt.Wd.u(w) && Nt.Wd.u(v)), _ => with_u(w, Nt.Wd.u(w) && Nt.Wd.u(v), h0))
     case Nt.Op.own{} +w +v h0: fit(Nt.Wd.has_room(w) && Nt.Wd.is_value(v), Nt.Wd.with_u(w, Nt.Wd.u(w) || Nt.Wd.u(v)), _ => with_u(w, Nt.Wd.u(w) || Nt.Wd.u(v), h0))
     case Nt.Op.fresh{} +w _ h0: fit(Nt.Wd.has_room(w), Nt.Wd.with_u(w, True{}), _ => with_u(w, True{}, h0))
-
-# FACT: what o gives has few fields, when its first operand has few
-def calc(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, h: {Few(x) == True{} : Bool}, e: {Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Few(w) == True{} : Bool}:
-  Nc.calc(o, x, y, w, u => v => {Few(u) == True{} : Bool} -> {Few(w) == True{} : Bool}, e,
-    +a => +b => ev => g => (%ev : All(_); value(o, a, b, x, g)))(h)

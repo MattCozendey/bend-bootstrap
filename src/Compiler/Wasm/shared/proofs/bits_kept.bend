@@ -12,9 +12,14 @@ import ../../../../Wasm/shared/exec.bend as Ex
 import ../../../../Shared/proofs/kit.bend as K
 import ./blind.bend as Bl
 import ../../../../Shared/proofs/split.bend as By
+import ./terms.bend as Te
 
 def With(s: Ex.Wasm.Store, b: List<&2, Bool>) -> Ex.Wasm.Store:
   Ex.Wasm.Store.with_bits(s, b)
+
+def binop.With(o: Sx.Wasm.Binop, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, b: List<&2, Bool>) -> Ex.Wasm.Plain:
+  Ex.Wasm.exec.binop(o, st, With(s, b))
+
 
 def Plain.with(p: Ex.Wasm.Plain, b: List<&2, Bool>) -> Ex.Wasm.Plain:
   match p:
@@ -22,6 +27,10 @@ def Plain.with(p: Ex.Wasm.Plain, b: List<&2, Bool>) -> Ex.Wasm.Plain:
       Ex.Wasm.Plain.ok{st, With(s, b)}
     case Ex.Wasm.Plain.trap{s}:
       Ex.Wasm.Plain.trap{With(s, b)}
+
+def with.binop(o: Sx.Wasm.Binop, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, b: List<&2, Bool>) -> Ex.Wasm.Plain:
+  Plain.with(Ex.Wasm.exec.binop(o, st, s), b)
+
 
 def Step.with(t: Ex.Wasm.Step, b: List<&2, Bool>) -> Ex.Wasm.Step:
   match t:
@@ -37,6 +46,10 @@ def Step.with(t: Ex.Wasm.Step, b: List<&2, Bool>) -> Ex.Wasm.Step:
       Ex.Wasm.Step.trap{With(s, b)}
     case Ex.Wasm.Step.throw{a, s}:
       Ex.Wasm.Step.throw{a, With(s, b)}
+
+def with.instr(fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, k: List<&2, Sx.Wasm.Instr>, lb: List<&2, Ex.Wasm.Label>, rn: Nat, st: List<&2, Sx.Wasm.Value>, ls: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, b: List<&2, Bool>) -> Ex.Wasm.Step:
+  Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b)
+
 
 # Instructions of the stack and the store
 # ---------------------------------------
@@ -78,8 +91,8 @@ def How.is_plain(h: Bl.How) -> Bool:
     case _:
       False{}
 
-def dead(-G: Type, -h: Bl.How, e: {h == Bl.How.plain{} : Bl.How}, f: {How.is_plain(h) == False{} : Bool}) -> G:
-  K.ff(G, Equal.trans(Bool, False{}, How.is_plain(h), True{}, Equal.sym(Bool, How.is_plain(h), False{}, f), Equal.cong(Bl.How, Bool, x => How.is_plain(x), h, Bl.How.plain{}, e)))
+def dead(-G: Type, -h: Bl.How, e: {h == Bl.How.plain{} : Bl.How}, f: K.No(How.is_plain(h))) -> G:
+  K.ff(G, (%f : {_ == True{} : Bool}; %e : {How.is_plain(h) == How.is_plain(_) : Bool}; {==}))
 
 def unop(+o: Sx.Wasm.Unop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.unop(o, st) == Bl.How.plain{} : Bl.How}, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.unop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.unop(o, st, s), b) : Ex.Wasm.Plain}:
@@ -106,7 +119,7 @@ def unop(+o: Sx.Wasm.Unop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.unop(o, st) 
       dead({Ex.Wasm.exec.unop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.unop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.unop(o, st), h, {==})
 
 def binop(+o: Sx.Wasm.Binop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.binop(o, st) == Bl.How.plain{} : Bl.How}, +s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}:
+  {binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}:
   match st:
     case Nil{}:
       {==}
@@ -115,69 +128,69 @@ def binop(+o: Sx.Wasm.Binop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.binop(o, s
     case Con{Sx.Wasm.Value.i32{y}, Con{Sx.Wasm.Value.i32{x}, +r}}:
       pushed(Maybe.map(&2, U32, Sx.Wasm.Value, u => Sx.Wasm.Value.i32{u}, Ex.Wasm.op(o, x, y)), r, s, b)
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.i64{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.f32{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.f64{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.v128{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.null{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.func{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.exn{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i32{_}, Con{Sx.Wasm.Value.extern{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.i32{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{y}, Con{Sx.Wasm.Value.i64{x}, +r}}:
       By.maybe(Word(64n), Ex.Wasm.ibinop(64n, o, x, y), m => {Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(With(s, b))), r, With(s, b)) == Plain.with(Ex.Wasm.pushed(Ex.Wasm.got.i64(m, Ex.Wasm.Store.bits(s)), r, s), b) : Ex.Wasm.Plain}, pushed(None{}, r, s, b), w => pushed(Some{Sx.Wasm.Value.i64{w}}, r, s, b))
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.f32{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.f64{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.v128{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.null{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.func{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.exn{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.i64{_}, Con{Sx.Wasm.Value.extern{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.i32{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.i64{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.f32{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.f64{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.v128{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.null{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.func{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.exn{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f32{_}, Con{Sx.Wasm.Value.extern{_}, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.f64{_}, Con{_, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.v128{_}, Con{_, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.null{_}, Con{_, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.func{_}, Con{_, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.exn{_}, Con{_, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
     case Con{Sx.Wasm.Value.extern{_}, Con{_, _}}:
-      dead({Ex.Wasm.exec.binop(o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.binop(o, st, s), b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
+      dead({binop.With(o, st, s, b) == with.binop(o, st, s, b) : Ex.Wasm.Plain}, Bl.How.binop(o, st), h, {==})
 
 def cvtop(+t: Sx.Wasm.Numtype, +o: Sx.Wasm.Cvtop, +st: List<&2, Sx.Wasm.Value>, h: {Bl.How.cvtop(o) == Bl.How.plain{} : Bl.How}, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.cvtop(t, o, st, With(s, b)) == Plain.with(Ex.Wasm.exec.cvtop(t, o, st, s), b) : Ex.Wasm.Plain}:
@@ -228,267 +241,81 @@ def load.int(t: Sx.Wasm.Numtype, k: Nat, +sx: Bool, +m: Mm.Wasm.Mem, +a: Word(64
       loaded(16n, Mm.Wasm.Mem.load(2n, m, a, o), w => Sx.Wasm.Value.i64{Sd.Word.extend(16n, 48n, sx, w)}, st, s, b)
     case Sx.Wasm.Numtype.i64{} 32n:
       loaded(32n, Mm.Wasm.Mem.load(4n, m, a, o), w => Sx.Wasm.Value.i64{Sd.Word.extend(32n, 32n, sx, w)}, st, s, b)
-    case Sx.Wasm.Numtype.i32{} 0n:
+    case _ 0n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 1n:
+    case _ 1n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 2n:
+    case _ 2n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 3n:
+    case _ 3n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 4n:
+    case _ 4n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 5n:
+    case _ 5n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 6n:
+    case _ 6n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 7n:
+    case _ 7n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 9n:
+    case _ 9n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 10n:
+    case _ 10n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 11n:
+    case _ 11n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 12n:
+    case _ 12n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 13n:
+    case _ 13n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 14n:
+    case _ 14n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 15n:
+    case _ 15n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 17n:
+    case _ 17n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 18n:
+    case _ 18n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 19n:
+    case _ 19n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 20n:
+    case _ 20n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 21n:
+    case _ 21n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 22n:
+    case _ 22n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 23n:
+    case _ 23n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 24n:
+    case _ 24n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 25n:
+    case _ 25n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 26n:
+    case _ 26n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 27n:
+    case _ 27n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 28n:
+    case _ 28n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 29n:
+    case _ 29n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 30n:
+    case _ 30n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 31n:
+    case _ 31n:
       {==}
     case Sx.Wasm.Numtype.i32{} 32n:
       {==}
-    case Sx.Wasm.Numtype.i64{} 0n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 1n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 2n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 3n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 4n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 5n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 6n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 7n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 9n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 10n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 11n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 12n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 13n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 14n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 15n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 17n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 18n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 19n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 20n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 21n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 22n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 23n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 24n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 25n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 26n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 27n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 28n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 29n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 30n:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 31n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 0n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 1n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 2n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 3n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 4n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 5n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 6n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 7n:
-      {==}
     case Sx.Wasm.Numtype.f32{} 8n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 9n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 10n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 11n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 12n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 13n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 14n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 15n:
       {==}
     case Sx.Wasm.Numtype.f32{} 16n:
       {==}
-    case Sx.Wasm.Numtype.f32{} 17n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 18n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 19n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 20n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 21n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 22n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 23n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 24n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 25n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 26n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 27n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 28n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 29n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 30n:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 31n:
-      {==}
     case Sx.Wasm.Numtype.f32{} 32n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 0n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 1n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 2n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 3n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 4n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 5n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 6n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 7n:
       {==}
     case Sx.Wasm.Numtype.f64{} 8n:
       {==}
-    case Sx.Wasm.Numtype.f64{} 9n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 10n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 11n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 12n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 13n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 14n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 15n:
-      {==}
     case Sx.Wasm.Numtype.f64{} 16n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 17n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 18n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 19n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 20n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 21n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 22n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 23n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 24n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 25n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 26n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 27n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 28n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 29n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 30n:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 31n:
       {==}
     case Sx.Wasm.Numtype.f64{} 32n:
       {==}
-    case Sx.Wasm.Numtype.i32{} 33n+q:
-      {==}
-    case Sx.Wasm.Numtype.i64{} 33n+q:
-      {==}
-    case Sx.Wasm.Numtype.f32{} 33n+q:
-      {==}
-    case Sx.Wasm.Numtype.f64{} 33n+q:
+    case _ 33n+q:
       {==}
     case _ _:
       {==}
@@ -571,7 +398,7 @@ def load(+t: Sx.Wasm.Numtype, +pack: Maybe<&2, Sx.Wasm.Pack>, ma: Sx.Wasm.Memarg
     case Sx.Wasm.Memarg{+x, _, +o} Con{+a, +r}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          {\{None: {==}; \{Some: \{Mm.Wasm.Mem: +im => +pages => +max => +bytes => load.by(Bool.pick(Nat, im, 0n, Ex.Wasm.load.kind(t, pack)), a, Mm.Wasm.Mem{im, pages, max, bytes}, x, t, pack, o, r, s, b); \{}}; \{}}} : @mem2: Maybe<&2, Mm.Wasm.Mem> -> {Ex.Wasm.load.mem(mem2, x, t, pack, a, o, r, With(s, b)) == Plain.with(Ex.Wasm.load.mem(mem2, x, t, pack, a, o, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x))
+          {\{None: {==}; \{Some: \{Mm.Wasm.Mem: +im => pages => max => bytes => load.by(Bool.pick(Nat, im, 0n, Ex.Wasm.load.kind(t, pack)), a, Mm.Wasm.Mem{im, pages, max, bytes}, x, t, pack, o, r, s, b); \{}}; \{}}} : @mem2: Maybe<&2, Mm.Wasm.Mem> -> {Ex.Wasm.load.mem(mem2, x, t, pack, a, o, r, With(s, b)) == Plain.with(Ex.Wasm.load.mem(mem2, x, t, pack, a, o, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x))
     case Sx.Wasm.Memarg{_, _, _} Nil{}:
       {==}
 
@@ -634,1221 +461,618 @@ def store.at(bits: Maybe<&2, Nat>, v: Sx.Wasm.Value, mem: Maybe<&2, Mm.Wasm.Mem>
       {==}
     case None{} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{0n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{0n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{0n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{0n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{0n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{0n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{0n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{0n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{0n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{1n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.null{_} None{}:
+    case Some{1n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{1n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.func{_} None{}:
+    case Some{1n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{1n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{1n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{1n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{1n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{0n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{1n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{2n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{2n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{2n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{2n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{2n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{2n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{2n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{2n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{2n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{3n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.null{_} None{}:
+    case Some{3n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{3n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.func{_} None{}:
+    case Some{3n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{3n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{3n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{3n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{3n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{1n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{3n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{4n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{4n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{4n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{4n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{4n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{4n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{4n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{4n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{4n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{5n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.null{_} None{}:
+    case Some{5n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{5n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.func{_} None{}:
+    case Some{5n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{5n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{5n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{5n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{5n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{2n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{5n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{6n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{6n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{6n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{6n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{6n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{6n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{6n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{6n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{6n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{7n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.null{_} None{}:
+    case Some{7n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{7n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.func{_} None{}:
+    case Some{7n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{7n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{7n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{7n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{7n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{3n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{4n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{5n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{6n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{7n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{7n} Sx.Wasm.Value.extern{_} _:
       {==}
     case Some{8n} Sx.Wasm.Value.i32{U32{_}} None{}:
       {==}
     case Some{8n} Sx.Wasm.Value.i64{_} None{}:
       {==}
-    case Some{8n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{8n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{8n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{8n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{8n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{8n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{8n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.null{_} None{}:
+    case Some{8n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{9n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.func{_} None{}:
+    case Some{9n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{9n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{9n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{9n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{9n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{8n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{9n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{9n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{9n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{10n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{10n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{10n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{10n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{10n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{10n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{10n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{10n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.null{_} None{}:
+    case Some{10n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{11n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.func{_} None{}:
+    case Some{11n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{11n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{11n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{11n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{11n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{9n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{11n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{11n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{11n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{12n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{12n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{12n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{12n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{12n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{12n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{12n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{12n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.null{_} None{}:
+    case Some{12n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{13n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.func{_} None{}:
+    case Some{13n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{13n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{13n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{13n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{13n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{10n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{13n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{13n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{13n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{14n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{14n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{14n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{14n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{14n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{14n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{14n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{14n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.null{_} None{}:
+    case Some{14n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{15n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.func{_} None{}:
+    case Some{15n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{15n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{15n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{15n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{15n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{11n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{15n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{12n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{15n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{12n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{12n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{13n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{14n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{15n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{15n} Sx.Wasm.Value.extern{_} _:
       {==}
     case Some{16n} Sx.Wasm.Value.i32{U32{_}} None{}:
       {==}
     case Some{16n} Sx.Wasm.Value.i64{_} None{}:
       {==}
-    case Some{16n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{16n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{16n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{16n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{16n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{16n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{16n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.null{_} None{}:
+    case Some{16n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{17n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.func{_} None{}:
+    case Some{17n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{17n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{17n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{17n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{17n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{16n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{17n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{17n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{17n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{18n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{18n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{18n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{18n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{18n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{18n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{18n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{18n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.null{_} None{}:
+    case Some{18n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{19n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.func{_} None{}:
+    case Some{19n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{19n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{19n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{19n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{19n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{17n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{19n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{19n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{19n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{20n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{20n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{20n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{20n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{20n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{20n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{20n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{20n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.null{_} None{}:
+    case Some{20n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{21n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.func{_} None{}:
+    case Some{21n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{21n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{21n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{21n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{21n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{18n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{21n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{21n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{21n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{22n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{22n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{22n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{22n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{22n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{22n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{22n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{22n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.null{_} None{}:
+    case Some{22n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{23n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.func{_} None{}:
+    case Some{23n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{23n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{23n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{23n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{23n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{19n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{23n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{23n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{23n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{24n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{24n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{24n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{24n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{24n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{24n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{24n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{24n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.null{_} None{}:
+    case Some{24n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{25n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.func{_} None{}:
+    case Some{25n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{25n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{25n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{25n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{25n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{20n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{25n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{25n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{25n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{26n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{26n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{26n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{26n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{26n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{26n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{26n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{26n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.null{_} None{}:
+    case Some{26n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{27n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.func{_} None{}:
+    case Some{27n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{27n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{27n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{27n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{27n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{21n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{27n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{27n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{27n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{28n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{28n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{28n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{28n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{28n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{28n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{28n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{28n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.null{_} None{}:
+    case Some{28n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{29n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.func{_} None{}:
+    case Some{29n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{29n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{29n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{29n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{29n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{22n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{29n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{29n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{29n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.i64{_} None{}:
+    case Some{30n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.i64{_} Some{_}:
+    case Some{30n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{30n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{30n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{30n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{30n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{30n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{30n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.null{_} None{}:
+    case Some{30n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{31n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.func{_} None{}:
+    case Some{31n} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{31n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{31n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{31n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{31n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{23n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{31n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{24n} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{31n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{24n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{31n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{24n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{24n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{25n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{26n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{27n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{28n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{29n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{30n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{31n} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-    case Some{32n} Sx.Wasm.Value.i32{U32{_}} None{}:
-      {==}
-    case Some{32n} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{32n} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
     case Some{32n} Sx.Wasm.Value.i64{_} None{}:
       {==}
-    case Some{32n} Sx.Wasm.Value.f32{_} None{}:
+    case Some{32n} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.f32{_} Some{_}:
+    case Some{32n} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.f64{_} None{}:
+    case Some{32n} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.f64{_} Some{_}:
+    case Some{32n} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.v128{_} None{}:
+    case Some{32n} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.v128{_} Some{_}:
+    case Some{32n} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.null{_} None{}:
+    case Some{32n} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.null{_} Some{_}:
+    case Some{33n+q} Sx.Wasm.Value.i32{U32{_}} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.func{_} None{}:
+    case Some{33n+q} Sx.Wasm.Value.i64{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.func{_} Some{_}:
+    case Some{33n+q} Sx.Wasm.Value.f32{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.exn{_} None{}:
+    case Some{33n+q} Sx.Wasm.Value.f64{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.exn{_} Some{_}:
+    case Some{33n+q} Sx.Wasm.Value.v128{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.extern{_} None{}:
+    case Some{33n+q} Sx.Wasm.Value.null{_} _:
       {==}
-    case Some{32n} Sx.Wasm.Value.extern{_} Some{_}:
+    case Some{33n+q} Sx.Wasm.Value.func{_} _:
       {==}
-    case Some{33n+q} Sx.Wasm.Value.i32{U32{_}} None{}:
+    case Some{33n+q} Sx.Wasm.Value.exn{_} _:
       {==}
-    case Some{33n+q} Sx.Wasm.Value.i32{U32{_}} Some{_}:
+    case Some{33n+q} Sx.Wasm.Value.extern{_} _:
       {==}
-    case Some{33n+q} Sx.Wasm.Value.i64{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.i64{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.f32{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.f32{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.f64{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.f64{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.v128{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.v128{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.null{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.null{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.func{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.func{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.exn{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.exn{_} Some{_}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.extern{_} None{}:
-      {==}
-    case Some{33n+q} Sx.Wasm.Value.extern{_} Some{_}:
-      {==}
-
 def store.old(+w: U32, m: Mm.Wasm.Mem, -x: U32, +a: U32, +o: Word(64n), -v: U32, -st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.store.old(w, m, x, a, o, v, st, With(s, b)) == Plain.with(Ex.Wasm.store.old(w, m, x, a, o, v, st, s), b) : Ex.Wasm.Plain}:
   match m:
@@ -1943,7 +1167,7 @@ def store(+bits: Maybe<&2, Nat>, ma: Sx.Wasm.Memarg, st: List<&2, Sx.Wasm.Value>
     case Sx.Wasm.Memarg{+x, _, +o} Con{+v, Con{+a, +r}}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          {\{None: {==}; \{Some: \{Mm.Wasm.Mem: +im => +pages => +max => +bytes => store.by(Bool.pick(Nat, im, 0n, Ex.Wasm.store.kind(bits, v)), v, a, Mm.Wasm.Mem{im, pages, max, bytes}, x, bits, o, r, s, b); \{}}; \{}}} : @mem2: Maybe<&2, Mm.Wasm.Mem> -> {Ex.Wasm.store.mem(mem2, x, bits, v, a, o, r, With(s, b)) == Plain.with(Ex.Wasm.store.mem(mem2, x, bits, v, a, o, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x))
+          {\{None: {==}; \{Some: \{Mm.Wasm.Mem: +im => pages => max => bytes => store.by(Bool.pick(Nat, im, 0n, Ex.Wasm.store.kind(bits, v)), v, a, Mm.Wasm.Mem{im, pages, max, bytes}, x, bits, o, r, s, b); \{}}; \{}}} : @mem2: Maybe<&2, Mm.Wasm.Mem> -> {Ex.Wasm.store.mem(mem2, x, bits, v, a, o, r, With(s, b)) == Plain.with(Ex.Wasm.store.mem(mem2, x, bits, v, a, o, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x))
     case Sx.Wasm.Memarg{_, _, _} Con{_, Nil{}}:
       {==}
     case Sx.Wasm.Memarg{_, _, _} Nil{}:
@@ -1969,8 +1193,9 @@ def grow.of(m: Maybe<&2, Mm.Wasm.Mem>, -x: U32, +lim: Word(64n), +n: Word(64n), 
     case None{}:
       {==}
     case Some{Mm.Wasm.Mem{+im, +pages, +max, +bytes}}:
+      +t1: Mm.Wasm.Mem = Mm.Wasm.Mem{im, pages, max, bytes}
       +new = Word.add(80n, Mm.Wasm.Mem.wide(pages), Mm.Wasm.Mem.wide(n))
-      {\{True: \{Ex.Wasm.Store: ts => ms => gs => es => ds => xs => +ws => bs => grow.grown(Mm.Wasm.Mem.grow(Mm.Wasm.Mem{im, pages, max, bytes}, n, Ex.Wasm.grants(ws)), x, im, st, Ex.Wasm.Store{ts, ms, gs, es, ds, xs, List.drop(&2, Bool, ws, 1n), bs}, b); \{}}; \{False: s2 => grow.grown(Mm.Wasm.Mem.grow(Mm.Wasm.Mem{im, pages, max, bytes}, n, False{}), x, im, st, s2, b); \{}}} : @in2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in2, With(s2, b)), x, Mm.Wasm.Mem{im, pages, max, bytes}, im, n, st) == Plain.with(Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in2, s2), x, Mm.Wasm.Mem{im, pages, max, bytes}, im, n, st), b) : Ex.Wasm.Plain}}(Mm.Wasm.Mem.grow.max(new, max) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.grow.limit(im))) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.wide(lim))), s)
+      {\{True: \{Ex.Wasm.Store: ts => ms => gs => es => ds => xs => +ws => bs => grow.grown(Mm.Wasm.Mem.grow(t1, n, Ex.Wasm.grants(ws)), x, im, st, Ex.Wasm.Store{ts, ms, gs, es, ds, xs, List.drop(&2, Bool, ws, 1n), bs}, b); \{}}; \{False: s2 => grow.grown(Mm.Wasm.Mem.grow(t1, n, False{}), x, im, st, s2, b); \{}}} : @in2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in2, With(s2, b)), x, t1, im, n, st) == Plain.with(Ex.Wasm.exec.memory_grow.done(Ex.Wasm.Store.grow(in2, s2), x, t1, im, n, st), b) : Ex.Wasm.Plain}}(Mm.Wasm.Mem.grow.max(new, max) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.grow.limit(im))) && Cmp.is_le(Word.cmp(80n, new, Mm.Wasm.Mem.wide(lim))), s)
 
 def memory_grow(+lim: Word(64n), +x: U32, st: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.exec.memory_grow(lim, x, st, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow(lim, x, st, s), b) : Ex.Wasm.Plain}:
@@ -1980,7 +1205,7 @@ def memory_grow(+lim: Word(64n), +x: U32, st: List<&2, Sx.Wasm.Value>, s: Ex.Was
     case Con{+n, r}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          {\{Some: \{Mm.Wasm.Mem: \{False: +pages => +max => +bytes => \{Sx.Wasm.Value.i32: +d => (+p = Ex.Wasm.u32(pages); +n2 = U32.add(p, d); {\{True: \{Ex.Wasm.Store: ts2 => ms2 => gs2 => es2 => ds2 => xs2 => +ws2 => bs2 => grow.given(Ex.Wasm.grants(ws2), x, p, n2, max, bytes, r, Ex.Wasm.Store{ts2, ms2, gs2, es2, ds2, xs2, List.drop(&2, Bool, ws2, 1n), bs2}, b); \{}}; \{False: s2 => grow.given(False{}, x, p, n2, max, bytes, r, s2, b); \{}}} : @in2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in2, With(s2, b)), x, p, n2, max, bytes, r) == Plain.with(Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in2, s2), x, p, n2, max, bytes, r), b) : Ex.Wasm.Plain}}(U32.is_ge(n2, p) && U32.is_le(n2, Ex.Wasm.limit32(lim, max)), s)); \{Sx.Wasm.Value.i64: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.i64{w}), r, s, b); \{Sx.Wasm.Value.f32: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.f32{w}), r, s, b); \{Sx.Wasm.Value.f64: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.f64{w}), r, s, b); \{Sx.Wasm.Value.v128: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.v128{w}), r, s, b); \{Sx.Wasm.Value.null: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.null{w}), r, s, b); \{Sx.Wasm.Value.func: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.func{w}), r, s, b); \{Sx.Wasm.Value.exn: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.exn{w}), r, s, b); \{Sx.Wasm.Value.extern: +w => grow.of(Some{Mm.Wasm.Mem{False{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.extern{w}), r, s, b); \{}}}}}}}}}}; \{True: +pages => +max => +bytes => +n2 => grow.of(Some{Mm.Wasm.Mem{True{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(n2), r, s, b); \{}}}; \{}}; \{None: _ => {==}; \{}}} : @m2: Maybe<&2, Mm.Wasm.Mem> -> @n3: Sx.Wasm.Value -> {Ex.Wasm.exec.memory_grow.by(m2, n3, x, lim, r, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow.by(m2, n3, x, lim, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x), n)
+          {\{Some: \{Mm.Wasm.Mem: \{False: +pages => +max => +bytes => (+t1: Mm.Wasm.Mem = Mm.Wasm.Mem{False{}, pages, max, bytes}; \{Sx.Wasm.Value.i32: d => (+p = Ex.Wasm.u32(pages); +n2 = U32.add(p, d); {\{True: \{Ex.Wasm.Store: ts2 => ms2 => gs2 => es2 => ds2 => xs2 => +ws2 => bs2 => grow.given(Ex.Wasm.grants(ws2), x, p, n2, max, bytes, r, Ex.Wasm.Store{ts2, ms2, gs2, es2, ds2, xs2, List.drop(&2, Bool, ws2, 1n), bs2}, b); \{}}; \{False: s2 => grow.given(False{}, x, p, n2, max, bytes, r, s2, b); \{}}} : @in2: Bool -> @s2: Ex.Wasm.Store -> {Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in2, With(s2, b)), x, p, n2, max, bytes, r) == Plain.with(Ex.Wasm.grow32.done(Ex.Wasm.Store.grow(in2, s2), x, p, n2, max, bytes, r), b) : Ex.Wasm.Plain}}(U32.is_ge(n2, p) && U32.is_le(n2, Ex.Wasm.limit32(lim, max)), s)); \{Sx.Wasm.Value.i64: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.i64{w}), r, s, b); \{Sx.Wasm.Value.f32: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.f32{w}), r, s, b); \{Sx.Wasm.Value.f64: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.f64{w}), r, s, b); \{Sx.Wasm.Value.v128: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.v128{w}), r, s, b); \{Sx.Wasm.Value.null: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.null{w}), r, s, b); \{Sx.Wasm.Value.func: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.func{w}), r, s, b); \{Sx.Wasm.Value.exn: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.exn{w}), r, s, b); \{Sx.Wasm.Value.extern: w => grow.of(Some{t1}, x, lim, Ex.Wasm.addr(Sx.Wasm.Value.extern{w}), r, s, b); \{}}}}}}}}}}); \{True: pages => max => bytes => n2 => grow.of(Some{Mm.Wasm.Mem{True{}, pages, max, bytes}}, x, lim, Ex.Wasm.addr(n2), r, s, b); \{}}}; \{}}; \{None: _ => {==}; \{}}} : @m2: Maybe<&2, Mm.Wasm.Mem> -> @n3: Sx.Wasm.Value -> {Ex.Wasm.exec.memory_grow.by(m2, n3, x, lim, r, With(s, b)) == Plain.with(Ex.Wasm.exec.memory_grow.by(m2, n3, x, lim, r, s), b) : Ex.Wasm.Plain}}(Ex.Wasm.at(Mm.Wasm.Mem, ms, x), n)
 
 def end(lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.end(lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.end(lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
@@ -1996,7 +1221,8 @@ def br(lb: List<&2, Ex.Wasm.Label>, -rn: Nat, +st: List<&2, Sx.Wasm.Value>, -ls:
     case Nil{}:
       {==}
     case Con{Ex.Wasm.Label{+n, lp, +k, +h, _}, +r}:
-      By.maybe(List<&2, Sx.Wasm.Instr>, lp, lp2 => {Ex.Wasm.step.br.to(n, lp2, k, h, r, rn, List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), h))), ls, With(s, b)) == Step.with(Ex.Wasm.step.br.to(n, lp2, k, h, r, rn, List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), h))), ls, s), b) : Ex.Wasm.Step}, {==}, _ => {==})
+      -t1 = List.append(&2, Sx.Wasm.Value, List.take(&2, Sx.Wasm.Value, st, n), List.drop(&2, Sx.Wasm.Value, st, Nat.sub(List.length(&2, Sx.Wasm.Value, st), h)))
+      By.maybe(List<&2, Sx.Wasm.Instr>, lp, lp2 => {Ex.Wasm.step.br.to(n, lp2, k, h, r, rn, t1, ls, With(s, b)) == Step.with(Ex.Wasm.step.br.to(n, lp2, k, h, r, rn, t1, ls, s), b) : Ex.Wasm.Step}, {==}, _ => {==})
 
 def block(t: Maybe<&2, Sx.Wasm.Functype>, -lp: Maybe<&2, List<&2, Sx.Wasm.Instr>>, -cs: List<&2, Sx.Wasm.Catch>, -body: List<&2, Sx.Wasm.Instr>, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, -s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.block(t, lp, cs, body, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.block(t, lp, cs, body, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
@@ -2031,7 +1257,7 @@ def invoke(+fx: Ex.Wasm.Fixed, f: Maybe<&2, Sx.Wasm.Func>, tl: Bool, -k: List<&2
     case None{}:
       {==}
     case Some{Sx.Wasm.Func{x, vs, body}}:
-      invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x), vs, body, tl, k, lb, rn, st, ls, s, b)
+      invoke.of(Te.at.types(fx, x), vs, body, tl, k, lb, rn, st, ls, s, b)
 
 def call_indirect(+fx: Ex.Wasm.Fixed, +x: U32, y: U32, +tl: Bool, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, st: List<&2, Sx.Wasm.Value>, -ls: List<&2, Sx.Wasm.Value>, s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
   {Ex.Wasm.step.call_indirect(fx, x, y, tl, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.call_indirect(fx, x, y, tl, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
@@ -2041,7 +1267,7 @@ def call_indirect(+fx: Ex.Wasm.Fixed, +x: U32, y: U32, +tl: Bool, -k: List<&2, S
     case Con{+i, r}:
       match s:
         case Ex.Wasm.Store{+ts, +ms, +gs, +es, +ds, +xs, +ws, +bs}:
-          {\{None: {==}; \{Some: \{Sx.Wasm.Value.i32: _ => {==}; \{Sx.Wasm.Value.i64: _ => {==}; \{Sx.Wasm.Value.f32: _ => {==}; \{Sx.Wasm.Value.f64: _ => {==}; \{Sx.Wasm.Value.v128: _ => {==}; \{Sx.Wasm.Value.null: _ => {==}; \{Sx.Wasm.Value.func: w => {\{None: {==}; \{Some: \{Sx.Wasm.Func: +x2 => +vs => +body => By.bool(Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), x2, y), ok => {Ex.Wasm.step.checked.if(ok, With(s, b), s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x2), vs, body, tl, k, lb, rn, r, ls, s2)) == Step.with(Ex.Wasm.step.checked.if(ok, s, s2 => Ex.Wasm.step.invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x2), vs, body, tl, k, lb, rn, r, ls, s2)), b) : Ex.Wasm.Step}, invoke.of(Ex.Wasm.at(Sx.Wasm.Functype, Ex.Wasm.Fixed.types(fx), x2), vs, body, tl, k, lb, rn, r, ls, s, b), {==}); \{}}; \{}}} : @f2: Maybe<&2, Sx.Wasm.Func> -> {Ex.Wasm.step.checked(fx, f2, y, tl, k, lb, rn, r, ls, With(s, b)) == Step.with(Ex.Wasm.step.checked(fx, f2, y, tl, k, lb, rn, r, ls, s), b) : Ex.Wasm.Step}}(Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), w)); \{Sx.Wasm.Value.exn: _ => {==}; \{Sx.Wasm.Value.extern: _ => {==}; \{}}}}}}}}}}; \{}}} : @m2: Maybe<&2, Sx.Wasm.Value> -> {Ex.Wasm.step.indirect(fx, m2, y, tl, k, lb, rn, r, ls, With(s, b)) == Step.with(Ex.Wasm.step.indirect(fx, m2, y, tl, k, lb, rn, r, ls, s), b) : Ex.Wasm.Step}}(Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, ts, x), Ex.Wasm.addr(i)))
+          {\{None: {==}; \{Some: \{Sx.Wasm.Value.i32: _ => {==}; \{Sx.Wasm.Value.i64: _ => {==}; \{Sx.Wasm.Value.f32: _ => {==}; \{Sx.Wasm.Value.f64: _ => {==}; \{Sx.Wasm.Value.v128: _ => {==}; \{Sx.Wasm.Value.null: _ => {==}; \{Sx.Wasm.Value.func: w => {\{None: {==}; \{Some: \{Sx.Wasm.Func: +x2 => +vs => +body => By.bool(Ex.Wasm.is_same(Ex.Wasm.Fixed.canon(fx), x2, y), ok => {Ex.Wasm.step.checked.if(ok, With(s, b), s2 => Ex.Wasm.step.invoke.of(Te.at.types(fx, x2), vs, body, tl, k, lb, rn, r, ls, s2)) == Step.with(Ex.Wasm.step.checked.if(ok, s, s2 => Ex.Wasm.step.invoke.of(Te.at.types(fx, x2), vs, body, tl, k, lb, rn, r, ls, s2)), b) : Ex.Wasm.Step}, invoke.of(Te.at.types(fx, x2), vs, body, tl, k, lb, rn, r, ls, s, b), {==}); \{}}; \{}}} : @f2: Maybe<&2, Sx.Wasm.Func> -> {Ex.Wasm.step.checked(fx, f2, y, tl, k, lb, rn, r, ls, With(s, b)) == Step.with(Ex.Wasm.step.checked(fx, f2, y, tl, k, lb, rn, r, ls, s), b) : Ex.Wasm.Step}}(Te.at.funcs(fx, w)); \{Sx.Wasm.Value.exn: _ => {==}; \{Sx.Wasm.Value.extern: _ => {==}; \{}}}}}}}}}}; \{}}} : @m2: Maybe<&2, Sx.Wasm.Value> -> {Ex.Wasm.step.indirect(fx, m2, y, tl, k, lb, rn, r, ls, With(s, b)) == Step.with(Ex.Wasm.step.indirect(fx, m2, y, tl, k, lb, rn, r, ls, s), b) : Ex.Wasm.Step}}(Ex.Wasm.table.entry(Ex.Wasm.at(Ex.Wasm.Tab, ts, x), Ex.Wasm.addr(i)))
 
 def plain.eq(+p: Ex.Wasm.Plain, -q: Ex.Wasm.Plain, -k: List<&2, Sx.Wasm.Instr>, -lb: List<&2, Ex.Wasm.Label>, -rn: Nat, -ls: List<&2, Sx.Wasm.Value>, -b: List<&2, Bool>, e: {q == Plain.with(p, b) : Ex.Wasm.Plain}) ->
   {Ex.Wasm.step.plain(q, k, lb, rn, ls) == Step.with(Ex.Wasm.step.plain(p, k, lb, rn, ls), b) : Ex.Wasm.Step}:
@@ -2049,14 +1275,14 @@ def plain.eq(+p: Ex.Wasm.Plain, -q: Ex.Wasm.Plain, -k: List<&2, Sx.Wasm.Instr>, 
   {\{Ex.Wasm.Plain.ok: _ => _ => {==}; \{Ex.Wasm.Plain.trap: _ => {==}; \{}}} : @p2: Ex.Wasm.Plain -> {Ex.Wasm.step.plain(Plain.with(p2, b), k, lb, rn, ls) == Step.with(Ex.Wasm.step.plain(p2, k, lb, rn, ls), b) : Ex.Wasm.Step}}(p)
 
 def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb: List<&2, Ex.Wasm.Label>, +rn: Nat, +st: List<&2, Sx.Wasm.Value>, +ls: List<&2, Sx.Wasm.Value>, h: {Bl.How.of(x, st) == Bl.How.plain{} : Bl.How}, +s: Ex.Wasm.Store, -b: List<&2, Bool>) ->
-  {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}:
+  {Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}:
   match x:
     case Sx.Wasm.Instr.const{_}:
       {==}
     case Sx.Wasm.Instr.unop{_, +o}:
       plain.eq(Ex.Wasm.exec.unop(o, st, s), Ex.Wasm.exec.unop(o, st, With(s, b)), k, lb, rn, ls, b, unop(o, st, h, s, b))
     case Sx.Wasm.Instr.binop{_, +o}:
-      plain.eq(Ex.Wasm.exec.binop(o, st, s), Ex.Wasm.exec.binop(o, st, With(s, b)), k, lb, rn, ls, b, binop(o, st, h, s, b))
+      plain.eq(Ex.Wasm.exec.binop(o, st, s), binop.With(o, st, s, b), k, lb, rn, ls, b, binop(o, st, h, s, b))
     case Sx.Wasm.Instr.eqz{_}:
       plain.eq(Ex.Wasm.exec.eqz(st, s), Ex.Wasm.exec.eqz(st, With(s, b)), k, lb, rn, ls, b, {\{Nil: {==}; \{Con: x2 => r => push(Ex.Wasm.eqz(x2), r, s, b); \{}}} : @+st3: List<&2, Sx.Wasm.Value> -> {Ex.Wasm.exec.eqz(st3, With(s, b)) == Plain.with(Ex.Wasm.exec.eqz(st3, s), b) : Ex.Wasm.Plain}}(st))
     case Sx.Wasm.Instr.relop{_, +o}:
@@ -2086,7 +1312,7 @@ def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb
         case Con{_, _}:
           {==}
     case Sx.Wasm.Instr.global_get{+i}:
-      plain.eq(Ex.Wasm.exec.global_get(i, st, s), Ex.Wasm.exec.global_get(i, st, With(s, b)), k, lb, rn, ls, b, {\{Ex.Wasm.Store: +w758 => +w759 => +gs => +w760 => +w761 => +w762 => +w763 => +w764 => push(Ex.Wasm.at(Sx.Wasm.Value, gs, i), st, Ex.Wasm.Store{w758, w759, gs, w760, w761, w762, w763, w764}, b); \{}} : @+s2: Ex.Wasm.Store -> {Ex.Wasm.exec.global_get(i, st, With(s2, b)) == Plain.with(Ex.Wasm.exec.global_get(i, st, s2), b) : Ex.Wasm.Plain}}(s))
+      plain.eq(Ex.Wasm.exec.global_get(i, st, s), Ex.Wasm.exec.global_get(i, st, With(s, b)), k, lb, rn, ls, b, {\{Ex.Wasm.Store: w758 => w759 => +gs => w760 => w761 => w762 => w763 => w764 => push(Ex.Wasm.at(Sx.Wasm.Value, gs, i), st, Ex.Wasm.Store{w758, w759, gs, w760, w761, w762, w763, w764}, b); \{}} : @+s2: Ex.Wasm.Store -> {Ex.Wasm.exec.global_get(i, st, With(s2, b)) == Plain.with(Ex.Wasm.exec.global_get(i, st, s2), b) : Ex.Wasm.Plain}}(s))
     case Sx.Wasm.Instr.global_set{+i}:
       plain.eq(Ex.Wasm.exec.global_set(i, st, s), Ex.Wasm.exec.global_set(i, st, With(s, b)), k, lb, rn, ls, b, {\{Nil: s3 => {==}; \{Con: _ => _ => \{Ex.Wasm.Store: _ => _ => _ => _ => _ => _ => _ => _ => {==}; \{}}; \{}}} : @st5: List<&2, Sx.Wasm.Value> -> @s3: Ex.Wasm.Store -> {Ex.Wasm.exec.global_set(i, st5, With(s3, b)) == Plain.with(Ex.Wasm.exec.global_set(i, st5, s3), b) : Ex.Wasm.Plain}}(st, s))
     case Sx.Wasm.Instr.load{+t, +pack, +ma}:
@@ -2094,7 +1320,8 @@ def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb
     case Sx.Wasm.Instr.store{_, +bits, +ma}:
       plain.eq(Ex.Wasm.exec.store(bits, ma, st, s), Ex.Wasm.exec.store(bits, ma, st, With(s, b)), k, lb, rn, ls, b, store(bits, ma, st, s, b))
     case Sx.Wasm.Instr.memory_grow{+m}:
-      plain.eq(Ex.Wasm.exec.memory_grow(Ex.Wasm.Fixed.pages(fx), m, st, s), Ex.Wasm.exec.memory_grow(Ex.Wasm.Fixed.pages(fx), m, st, With(s, b)), k, lb, rn, ls, b, memory_grow(Ex.Wasm.Fixed.pages(fx), m, st, s, b))
+      +t1 = Ex.Wasm.Fixed.pages(fx)
+      plain.eq(Ex.Wasm.exec.memory_grow(t1, m, st, s), Ex.Wasm.exec.memory_grow(t1, m, st, With(s, b)), k, lb, rn, ls, b, memory_grow(t1, m, st, s, b))
     case Sx.Wasm.Instr.block{bt, body}:
       block(Ex.Wasm.blocktype(Ex.Wasm.Fixed.types(fx), bt), None{}, Nil{}, body, k, lb, rn, st, ls, s, b)
     case Sx.Wasm.Instr.loop{bt, body}:
@@ -2126,72 +1353,72 @@ def instr(+fx: Ex.Wasm.Fixed, x: Sx.Wasm.Instr, +k: List<&2, Sx.Wasm.Instr>, +lb
     case Sx.Wasm.Instr.return{}:
       br(Nil{}, rn, st, ls, s, b)
     case Sx.Wasm.Instr.call{f}:
-      invoke(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), False{}, k, lb, rn, st, ls, s, b)
+      invoke(fx, Te.at.funcs(fx, f), False{}, k, lb, rn, st, ls, s, b)
     case Sx.Wasm.Instr.return_call{f}:
-      invoke(fx, Ex.Wasm.at(Sx.Wasm.Func, Ex.Wasm.Fixed.funcs(fx), f), True{}, k, lb, rn, st, ls, s, b)
+      invoke(fx, Te.at.funcs(fx, f), True{}, k, lb, rn, st, ls, s, b)
     case Sx.Wasm.Instr.call_indirect{+t, y}:
       call_indirect(fx, t, y, False{}, k, lb, rn, st, ls, s, b)
     case Sx.Wasm.Instr.return_call_indirect{+t, y}:
       call_indirect(fx, t, y, True{}, k, lb, rn, st, ls, s, b)
     case Sx.Wasm.Instr.vec{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.ref_null{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.ref_is_null{}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.ref_as_non_null{}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.ref_func{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_get{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_set{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_size{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_grow{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_fill{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_copy{_, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.table_init{_, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.elem_drop{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.vload{_, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.vload_lane{_, _, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.vstore{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.vstore_lane{_, _, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.memory_size{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.memory_fill{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.memory_copy{_, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.memory_init{_, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.data_drop{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.try_table{_, _, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.br_if{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.br_table{_, _}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.br_on_null{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.br_on_non_null{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.call_ref{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.return_call_ref{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.throw{_}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
     case Sx.Wasm.Instr.throw_ref{}:
-      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == Step.with(Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, s), b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})
+      dead({Ex.Wasm.step.instr(fx, x, k, lb, rn, st, ls, With(s, b)) == with.instr(fx, x, k, lb, rn, st, ls, s, b) : Ex.Wasm.Step}, Bl.How.other{}, h, {==})

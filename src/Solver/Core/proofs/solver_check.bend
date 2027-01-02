@@ -20,8 +20,6 @@ import ./write.bend as Wp
 #
 # What the letters of the core's reply for all defs of a book show.
 
-def one_some(+b: Word(8n), h: {V.Byte.is_one(b) == True{} : Bool}) -> {b == Sd.Byte.from_u32(49) : Word(8n)}:
-  Np.word.eq(8n, b, Sd.Byte.from_u32(49), h)
 
 def Reads(-ds: List<&2, Bk.Def>, -cs: List<&2, List<&2, Word(8n)>>) -> Data:
   {Bk.Book.read(L.Commands.book(cs, Nil{})) == Some{ds} : Maybe<List<&2, Bk.Def>>}
@@ -70,12 +68,6 @@ def Is.reply(-bs: List<&2, Word(8n)>, n: Sl.Sizes, +ds: List<&2, Bk.Def>) -> Dat
 def Letter(+bs: List<&2, Word(8n)>, +j: Nat, +b: Word(8n)) -> Data:
   {L.Bytes.at(V.Bytes.drop(12n, bs), j) == Some{b} : Maybe<&2, Word(8n)>}
 
-def told_of(+n: Sl.Sizes, +ds: List<&2, Bk.Def>, +j: Nat, +bs: List<&2, Word(8n)>, -b: Word(8n), read: Reads(ds, Sl.Commands.whole(n, ds)), eb: Is.reply(bs, n, ds),
-  fits: {V.Index.fits(j) == True{} : Bool}, said: Letter(bs, j, b)) -> Sl.Told<ds, j, b>:
-  Sl.Told{
-    Sl.Commands.whole(n, ds), 0, V.Defs.count(ds), j, read,
-    K.eq.nat(j, U32.to_nat(U32.add(0, U32.from_nat(j))), fits), (%eb : {L.Bytes.at(_, Nat.add(12n, j)) == Some{b} : Maybe<&2, Word(8n)>}; Equal.trans(Maybe<&2, Word(8n)>, L.Bytes.at(bs, Nat.add(12n, j)), L.Bytes.at(V.Bytes.drop(12n, bs), j), Some{b}, at_drop(12n, bs, j), said))}
-
 # Parts of a book
 # ===============
 
@@ -93,11 +85,12 @@ def marks_put(b: Bool, +j: List<&2, Word(8n)>, +k: List<&2, Word(8n)>, +s: Nm.Tr
   match b:
     case True{}:
       %Np.name.eq(j, k, e) : {Y.Marks.has(_, Nm.Trie.set(Bool, j, Some{b}, s)) == b : Bool}
-      Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{b}, s)), Some{b}, Np.get.same(Bool, j, Some{b}, s))
+      %Np.get.same(Bool, j, Some{b}, s) : {is_marked(Nm.Trie.get(Bool, j, Nm.Trie.set(Bool, j, Some{b}, s))) == is_marked(_) : Bool}
+      {==}
     case False{}:
-      Equal.trans(Bool, Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{True{}}, s)), Y.Marks.has(k, s), r,
-        Equal.cong(Maybe<&2, Bool>, Bool, m => is_marked(m), Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, s)), Nm.Trie.get(Bool, k, s),
-          Np.get.other(Bool, k, j, Some{True{}}, s, Np.name.sym(j, k, e))), ih)
+      %ih : {Y.Marks.has(k, Nm.Trie.set(Bool, j, Some{True{}}, s)) == _ : Bool}
+      %Np.get.other(Bool, k, j, Some{True{}}, s, Np.name.sym(j, k, e)) : {is_marked(Nm.Trie.get(Bool, k, Nm.Trie.set(Bool, j, Some{True{}}, s))) == is_marked(_) : Bool}
+      {==}
 
 def marks_empty(+k: List<&2, Word(8n)>) -> {Y.Marks.has(k, Nm.Trie.empty{}) == False{} : Bool}:
   Np.to.get(Bool, m => {is_marked(m) == False{} : Bool}, k, Nm.Trie.empty{}, {==})
