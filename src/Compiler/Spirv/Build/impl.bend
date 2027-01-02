@@ -7,7 +7,6 @@ import ../../Drive/impl.bend as Dr
 import ../../Select/impl.bend as Sl
 import ../../Runtime/impl.bend as Rt
 import ../../Build/impl.bend as Bui
-import ../Machine/impl.bend as Ma
 import ../Code/impl.bend as Cd
 import ../Link/impl.bend as Lk
 
@@ -105,9 +104,6 @@ def Start.walk(+bs: List<&2, Cd.Body>) -> Walk:
 def Book.bodies.of(rs: List<&2, Nt.Fun>, +ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
   Walk.go(1n+Nat.mul(3n, Bui.Trie.size(Bk.Def, ds, 0n)), Start.walk(Funs.bodies(rs, Funs.bodies(Bui.Start.funs(kn), Nil{}))), ds, kn)
 
-def Book.bodies(+ds: Nm.Trie<Bk.Def>, +kn: Bui.Known) -> List<&2, Cd.Body>:
-  Book.bodies.of(Rt.Runtime.funs(), ds, kn)
-
 # Bytes
 # -----
 
@@ -163,9 +159,6 @@ def Locals.most.of(b: Lk.Box) -> U32:
 # a program that ends at once with the status s
 def Status.bytes.of(b: Lk.Box, rs: List<&2, Nt.Fun>, s: Nt.Wd) -> List<&2, Word(8n)>:
   Maybe.default(&2, List<&2, Word(8n)>, Bodies.bytes.of(b, Funs.bodies(rs, Funs.bodies([Nt.Fun{Nt.Fn.rt{Rt.Rt.start()}, 2n, Nt.Ins.ret{Nt.Exp.imm{s}}}], Nil{})), Locals.few()), Nil{})
-
-def Status.bytes(s: Nt.Wd) -> List<&2, Word(8n)>:
-  Status.bytes.of(Lk.Box{}, Rt.Runtime.funs(), s)
 
 # a program that is too large is compiled again without the optimizer; when it is still too large, it
 # is one that runs out of memory at once

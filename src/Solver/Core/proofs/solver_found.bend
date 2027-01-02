@@ -260,22 +260,6 @@ def question(q: D.Question, +names: Nm.Trie<Bool>, +ks: Names(), +at: D.Position
 # The part of a def
 # -----------------
 
-def all_step(b: Bool, +k: Name(), +rest: Names(), +ps: List<&2, V.Part>, +j: Name(), +all: {Bool.and(V.Parts.has(ps, k), V.Parts.all(rest, ps)) == True{} : Bool}, eb: {Sd.Name.is_eq(k, j) == b : Bool}, h: {Bool.or(b, Th.Names.has(rest, j)) == True{} : Bool},
-  ih: {V.Parts.all(rest, ps) == True{} : Bool} -> Has(rest, j) -> {V.Parts.has(ps, j) == True{} : Bool}) -> {V.Parts.has(ps, j) == True{} : Bool}:
-  match b:
-    case True{}:
-      %Np.name.eq(k, j, eb) : {V.Parts.has(ps, _) == b : Bool}
-      Np.and.l(V.Parts.has(ps, k), V.Parts.all(rest, ps), all)
-    case False{}:
-      ih(Np.and.r(V.Parts.has(ps, k), V.Parts.all(rest, ps), all), h)
-
-def all_has(ks: Names(), +ps: List<&2, V.Part>, +j: Name(), +all: {V.Parts.all(ks, ps) == True{} : Bool}, h: Has(ks, j)) -> {V.Parts.has(ps, j) == True{} : Bool}:
-  match ks:
-    case Nil{}:
-      K.ff({V.Parts.has(ps, j) == True{} : Bool}, h)
-    case Con{+k, +rest}:
-      all_step(Sd.Name.is_eq(k, j), k, rest, ps, j, all, {==}, h, a => b => all_has(rest, ps, j, a, b))
-
 # where the proof of a name comes from: a part that has it, or a 1 of its own
 type Home<-i: D.Instance, -w: List<&2, Bk.Term>, -j: Name()> is Type:
   Home{p: V.Part, has: {V.Part.has(p, j) == True{} : Bool}, ok: Sp.Part.Ok(i, w, p)}

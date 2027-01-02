@@ -225,9 +225,5 @@ def typed_shift(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: B
     case TD.TypedD.conv{+U, +p2, +c}:
       TD.TypedD.conv{Ev.Term.shift(U, dn, dk), typed_shift(ds, G, t, U, p2, dn, dk, D, w), TD.FitsD.shift(ds, U, T, c, dn, dk)}
 
-# under the variables of more types xs, and under one of the type X
-def typed_weak(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, +xs: List<&2, Bk.Term>, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds, Ctx.cat(xs, G), Ev.Term.shift(t, MB.Env.len(xs), 0n), Ev.Term.shift(T, MB.Env.len(xs), 0n)>:
-  typed_shift(ds, G, t, T, p, MB.Env.len(xs), 0n, Ctx.cat(xs, G), Ins.here{xs, {==}, {==}, {==}})
-
 def typed_up(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, -T: Bk.Term, +X: Bk.Term, p: TD.TypedD<ds, G, t, T>) -> TD.TypedD<ds, Con{X, G}, Th.Term.up(t), Th.Term.up(T)>:
   typed_shift(ds, G, t, T, p, 1n, 0n, Con{X, G}, Ins.here{Con{X, Nil{}}, {==}, {==}, {==}})

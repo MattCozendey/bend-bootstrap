@@ -259,12 +259,6 @@ def main.get.at(+ds: List<&2, Bk.Def>, +out: List<&2, Bk.Def>, +T: Bk.Term, +j: 
         Equal.sym(Maybe<Bk.Def>, Wk.first(Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds))), Ev.Book.get(ds, Pg.Program.name.main()), Wk.gets(ds, Pg.Program.name.main())),
         Equal.cong(Maybe<&2, Bk.Def>, Maybe<Bk.Def>, x => Wk.first(x), Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)), Some{Bk.Def{j, T, v, o}}, em))))
 
-# main of es is main of ds, as the walk put it down
-def main.get(+ds: List<&2, Bk.Def>, -seen: Nm.Trie<Unit>, +out: List<&2, Bk.Def>, -more: List<&2, List<&2, Word(8n)>>, +T: Bk.Term, +j: List<&2, Word(8n)>, +v: Bk.Term, +o: Bool,
-  em: {Nm.Trie.get(Bk.Def, Pg.Program.name.main(), F.Defs.of(ds)) == Some{Bk.Def{j, T, v, o}} : Maybe<&2, Bk.Def>}, +ew: {F.Used.walk(F.Walk.room(), F.Defs.of(ds)) == F.Walk{seen, out, more, True{}} : F.Walk}) ->
-  {Ev.Book.get(F.Used.book(T, out), Pg.Program.name.main()) == Some{Bk.Def{j, T, v, o}} : Maybe<Bk.Def>}:
-  main.get.at(ds, out, T, j, v, o, em, Wk.whole.used(F.Walk.room(), ds, seen, out, more, ew))
-
 # What the answer gives
 # ---------------------
 

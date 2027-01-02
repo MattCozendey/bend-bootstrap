@@ -19,7 +19,6 @@ import ../../Face/impl.bend as Fc
 import ../../Flat/impl.bend as Fa
 import ../../Flat/proofs/plain.bend as Pl
 import ../../Flat/proofs/good.bend as Gd
-import ../../Flat/proofs/sides.bend as Si
 import ../../Flat/proofs/whole_plain.bend as Wp
 import ../../Build/impl.bend as Bd
 import ../../Build/program.bend as Bp
@@ -69,9 +68,6 @@ def value.bare(n: Nat, +ns: Dr.Infos, +i: Fc.Info, +d: Cd.Def, k: Bare(Fa.Def.va
     case 1n+(+p):
       %Equal.sym(Dr.Opt, Dr.Value.opt(1n+p, ns, i, d), Dr.Blocks.opt(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d)), O.value.eq(p, ns, i, d)) : Bare(Bp.Opt.blocks(_))
       opt.bare(Dr.Def.values(d, i, Dr.Ctx{Dr.Val.home(d), d, ns}, Dr.Oracle.of(1n+p, Fc.Def.size(d)), Dr.Acts.of(Fc.Def.size(d))), u => Fa.Def.value(Dr.Info.ds(i), d), k)
-
-def plain.bare(+s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Bare(Pl.Plain.blocks(s, sg, ns, d)):
-  B.goods(Pl.Plain.blocks(s, sg, ns, d), Gd.Sigs{True{}, sg}, ns, Si.plain.goods(s, sg, ns, d))
 
 def plain.bare.with(+fd: Bool, +s: Nt.Side, +sg: Nm.Trie<Nv.Sig>, +ns: Nm.Trie<Fc.Info>, +d: Bk.Def) -> Bare(Wp.Blocks(fd, s, sg, ns, d)):
   B.goods(Wp.Blocks(fd, s, sg, ns, d), Gd.Sigs{True{}, sg}, ns, Wp.goods(fd, s, sg, ns, d))

@@ -2,8 +2,6 @@
 # ===============================
 
 import Base
-import ../../../Shared/shared.bend as Sd
-import ../../../Book/impl.bend as Bk
 import ../impl.bend as Pm
 import ./kit.bend as K
 
@@ -31,25 +29,3 @@ def nat.eq(a: Nat, b: Nat, +h: {Nat.is_eq(a, b) == True{} : Bool}) -> {a == b : 
       K.ff({1n+p == 0n : Nat}, h)
     case 1n++p 1n++q:
       Equal.cong(Nat, Nat, z => 1n+z, p, q, nat.eq(p, q, h))
-
-def quan.eq(a: Bk.Quan, b: Bk.Quan, h: {Pm.Quan.is_eq(a, b) == True{} : Bool}) -> {a == b : Bk.Quan}:
-  match a b:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      {==}
-    case Bk.Quan.Q0{} Bk.Quan.Q1{}:
-      K.ff({a == b : Bk.Quan}, h)
-    case Bk.Quan.Q0{} Bk.Quan.Q2{}:
-      K.ff({a == b : Bk.Quan}, h)
-    case Bk.Quan.Q1{} Bk.Quan.Q0{}:
-      K.ff({a == b : Bk.Quan}, h)
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      {==}
-    case Bk.Quan.Q1{} Bk.Quan.Q2{}:
-      K.ff({a == b : Bk.Quan}, h)
-    case Bk.Quan.Q2{} Bk.Quan.Q0{}:
-      K.ff({a == b : Bk.Quan}, h)
-    case Bk.Quan.Q2{} Bk.Quan.Q1{}:
-      K.ff({a == b : Bk.Quan}, h)
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      {==}
-

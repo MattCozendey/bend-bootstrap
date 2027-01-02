@@ -48,10 +48,6 @@ def Law.Own() -> Type:
   @+x: Sh.Shelf -> @+ds: Re.Defs() -> Sp.Shelf.For<x, ds> -> @+asked: Re.Names() -> @+real: Nm.Trie<Bool> -> @+ks: Re.Names() -> {Sb.Small.names(asked, real, x) == Some{ks} : Maybe<&2, Re.Names()>} ->
     @+k: Re.Name() -> @+js: Re.Names() -> {Sb.Small.names([k], real, x) == Some{js} : Maybe<&2, Re.Names()>} -> Asked(x, ds, ks, real, k, js)
 
-def Law.Joint() -> Type:
-  @+x: Sh.Shelf -> @+ds: Re.Defs() -> Sp.Shelf.For<x, ds> -> @+asked: Re.Names() -> @+real: Nm.Trie<Bool> -> @+ks: Re.Names() -> {Sb.Small.names(asked, real, x) == Some{ks} : Maybe<&2, Re.Names()>} ->
-    @+k: Re.Name() -> Asked(x, ds, ks, real, k, ks)
-
 # What the names of a term add
 # ----------------------------
 

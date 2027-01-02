@@ -1,7 +1,6 @@
 import Base
 import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
-import ../Program/impl.bend as Pg
 import ../Front/Text/impl.bend as X
 import ../Compiler/Names/impl.bend as Nm
 import ../Compiler/Facts/impl.bend as Fx
@@ -46,10 +45,6 @@ type Meets is Data:
 # does not have it; found: the solver finds n
 type Offer is Data:
   Offer{n: Name(), k: Name(), f: Name(), d: Maybe<&2, Bk.Def>, found: Bool}
-
-# a request: the root, and the bytes of the book
-type Ask is Data:
-  Ask{root: Name(), book: Name()}
 
 # Constants
 # ---------
@@ -317,15 +312,6 @@ def Search.resume(fuel: Nat, s: Search) -> Search:
     case _ s:
       s
 
-def Offers.defs(os: List<&2, Offer>) -> List<&2, Bk.Def>:
-  match os:
-    case Nil{}:
-      os
-    case Con{Offer{_, _, _, Some{d}, True{}}, rest}:
-      Con{d, Offers.defs(rest)}
-    case Con{_, rest}:
-      Offers.defs(rest)
-
 # The answer
 # ----------
 
@@ -351,154 +337,6 @@ def Offers.put(os: List<&2, Offer>) -> Name():
       Name.cat(Found.word(found), Name.cat(n, Name.cat(X.Bytes.of(": "), Name.cat(k, Name.cat(X.Bytes.of(" -> "),
         Name.cat(f, Name.cat(Kind.word(d), Offers.put(rest))))))))
 
-# the token of the tag n, before r (Bk.Book.read)
-def Tok(n: U32, r: Name()) -> Name():
-  Con{Sd.Byte.from_u32(n), Con{Sd.Byte.from_u32(0), r}}
-
-def Nat.put(n: Nat, r: Name()) -> Name():
-  match n:
-    case 0n:
-      Tok(3, r)
-    case 1n+p:
-      Nat.put(p, Tok(4, r))
-
-def Quan.put(q: Bk.Quan, r: Name()) -> Name():
-  match q:
-    case Bk.Quan.Q0{}:
-      Tok(0, r)
-    case Bk.Quan.Q1{}:
-      Tok(1, r)
-    case Bk.Quan.Q2{}:
-      Tok(2, r)
-
-def Bool.put(b: Bool, r: Name()) -> Name():
-  match b:
-    case False{}:
-      Tok(9, r)
-    case True{}:
-      Tok(10, r)
-
-# the bytes of k, the last one first, before r
-def Name.bytes(k: Name(), r: Name()) -> Name():
-  match k:
-    case Nil{}:
-      r
-    case Con{b, rest}:
-      Name.bytes(rest, Con{Sd.Byte.from_u32(6), Con{b, r}})
-
-def Name.put(k: Name(), r: Name()) -> Name():
-  Tok(5, Name.bytes(k, r))
-
-def Names.go(ks: List<&2, Name()>, r: Name()) -> Name():
-  match ks:
-    case Nil{}:
-      r
-    case Con{k, rest}:
-      Names.go(rest, Name.put(k, Tok(8, r)))
-
-def Term.put(t: Bk.Term, r: Name()) -> Name():
-  match t:
-    case Bk.Term.Var{i}:
-      Nat.put(i, Tok(14, r))
-    case Bk.Term.Ref{k}:
-      Name.put(k, Tok(15, r))
-    case Bk.Term.Ann{x, T}:
-      Term.put(x, Term.put(T, Tok(16, r)))
-    case Bk.Term.Let{q, v, f}:
-      Quan.put(q, Term.put(v, Term.put(f, Tok(17, r))))
-    case Bk.Term.Typ{q}:
-      Term.put(q, Tok(18, r))
-    case Bk.Term.Min{a, b}:
-      Term.put(a, Term.put(b, Tok(19, r)))
-    case Bk.Term.All{q, A, B}:
-      Quan.put(q, Term.put(A, Term.put(B, Tok(20, r))))
-    case Bk.Term.Lam{q, f}:
-      Quan.put(q, Term.put(f, Tok(21, r)))
-    case Bk.Term.App{q, f, x}:
-      Quan.put(q, Term.put(f, Term.put(x, Tok(22, r))))
-    case Bk.Term.Sig{q, A, B}:
-      Quan.put(q, Term.put(A, Term.put(B, Tok(23, r))))
-    case Bk.Term.Tup{q, a, b}:
-      Quan.put(q, Term.put(a, Term.put(b, Tok(24, r))))
-    case Bk.Term.Prj{h}:
-      Term.put(h, Tok(25, r))
-    case Bk.Term.Enu{ks}:
-      Tok(7, Names.go(ks, Tok(26, r)))
-    case Bk.Term.Lab{k}:
-      Name.put(k, Tok(27, r))
-    case Bk.Term.Mat{k, h, m}:
-      Name.put(k, Term.put(h, Term.put(m, Tok(28, r))))
-    case Bk.Term.Efq{}:
-      Tok(29, r)
-    case Bk.Term.Eql{a, b, T}:
-      Term.put(a, Term.put(b, Term.put(T, Tok(30, r))))
-    case Bk.Term.Rfl{}:
-      Tok(31, r)
-    case Bk.Term.Rwt{e, P, f}:
-      Term.put(e, Term.put(P, Term.put(f, Tok(32, r))))
-
-def Def.put(d: Bk.Def, r: Name()) -> Name():
-  match d:
-    case Bk.Def{k, T, v, o}:
-      Name.put(k, Term.put(T, Term.put(v, Bool.put(o, Tok(13, r)))))
-
-# the defs, the last one first, before r: Bk.Book.read gives them back in their order
-def Defs.go(ds: List<&2, Bk.Def>, r: Name()) -> Name():
-  match ds:
-    case Nil{}:
-      r
-    case Con{d, rest}:
-      Defs.go(rest, Def.put(d, Tok(12, r)))
-
-def Book.put(ds: List<&2, Bk.Def>) -> Name():
-  Tok(11, Defs.go(ds, Nil{}))
-
-def Defs.drop.if(b: Bool, d: Bk.Def, rest: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  match b:
-    case True{}:
-      rest
-    case False{}:
-      Con{d, rest}
-
-# ds without the def of the name k
-def Defs.drop(ds: List<&2, Bk.Def>, +k: Name()) -> List<&2, Bk.Def>:
-  match ds:
-    case Nil{}:
-      ds
-    case Con{Bk.Def{+j, T, v, o}, rest}:
-      Defs.drop.if(Sd.Name.is_eq(j, k), Bk.Def{j, T, v, o}, Defs.drop(rest, k))
-
-# the body of the def fast, or Unit{}
-def Fast.old(d: Maybe<&2, Bk.Def>) -> Bk.Term:
-  match d:
-    case Some{Bk.Def{_, _, v, _}}:
-      v
-    case None{}:
-      Bk.Term.Tup{Bk.Quan.Q1{}, Bk.Term.Lab{X.Bytes.of("Unit")}, Bk.Term.Lab{Pg.Program.name.unit()}}
-
-def Fast.let(b: Bool, +n: Name(), v: Bk.Term) -> Bk.Term:
-  match b:
-    case True{}:
-      Bk.Term.Let{Bk.Quan.Q0{}, Bk.Term.Ref{n}, v}
-    case False{}:
-      v
-
-# v, with each found law of os as a dead let
-def Fast.body(os: List<&2, Offer>, v: Bk.Term) -> Bk.Term:
-  match os:
-    case Nil{}:
-      v
-    case Con{Offer{+n, _, _, _, found}, rest}:
-      Fast.let(found, n, Fast.body(rest, v))
-
-def Suggest.out(report: Bool, +os: List<&2, Offer>, +es: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>) -> Name():
-  match report:
-    case True{}:
-      Offers.put(os)
-    case False{}:
-      Book.put(List.append(&2, Bk.Def, Defs.drop(es, Fx.Name.fast()),
-        Con{Bk.Def{Fx.Name.fast(), Bk.Term.Ref{X.Bytes.of("Unit")}, Fast.body(os, Fast.old(Nm.Trie.get(Bk.Def, Fx.Name.fast(), t))), report}, Nil{}}))
-
 def Walk.seen(w: Fx.Walk) -> Nm.Trie<Unit>:
   match w:
     case Fx.Walk{seen, _, _, _}:
@@ -513,55 +351,3 @@ def Search.start(+ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +root: Name()) -> S
 def Search.results(s: Search) -> List<&2, Offer>:
   Search{_, _, rev, _} = s
   List.reverse(&2, Offer, rev)
-
-def Search.all(s: Search) -> List<&2, Offer>:
-  Search{t, +os, done, tried} = s
-  Search.results(Search.resume(List.length(&2, Offer, os), Search{t, os, done, tried}))
-
-# The standalone request runs all steps. A session can keep the Search between calls.
-def Suggest.of(report: Bool, +ds: List<&2, Bk.Def>, +t: Nm.Trie<Bk.Def>, +root: Name()) -> Name():
-  +os = Search.all(Search.start(ds, t, root))
-  Suggest.out(report, os, List.append(&2, Bk.Def, ds, Offers.defs(os)), t)
-
-def Suggest.book(report: Bool, +root: Name(), m: Maybe<List<&2, Bk.Def>>) -> Name():
-  match m:
-    case None{}:
-      X.Bytes.of("not a book\n")
-    case Some{+ds}:
-      Suggest.of(report, ds, Fx.Defs.of(ds), root)
-
-# the root, main when it is empty
-def Root.of(k: Name()) -> Name():
-  match k:
-    case Nil{}:
-      Pg.Program.name.main()
-    case Con{_, _}:
-      k
-
-def Ask.read.if(end: Bool, +k: Name(), r: Name(), other: Unit -> Ask) -> Ask:
-  match end:
-    case True{}:
-      Ask{Root.of(Name.rev(k)), r}
-    case False{}:
-      other(Unit{})
-
-# the root's bytes up to a 0, the last one first in k, and the book after it
-def Ask.read(p: Name(), +k: Name()) -> Ask:
-  match p:
-    case Nil{}:
-      Ask{Root.of(Name.rev(k)), p}
-    case Con{+b, +r}:
-      Ask.read.if(Sd.Byte.is_eq(b, Sd.Byte.from_u32(0)), k, r, u => Ask.read(r, Con{b, k}))
-
-def Suggest.ask.of(report: Bool, a: Ask) -> Name():
-  match a:
-    case Ask{+root, book}:
-      Suggest.book(report, root, Bk.Book.read(book))
-
-# the request: a byte, 1 for the text of the offers and else the book; the root; a 0; the book's bytes
-def Suggest.ask(+p: Name()) -> Name():
-  match p:
-    case Nil{}:
-      X.Bytes.of("no request\n")
-    case Con{+m, r}:
-      Suggest.ask.of(Sd.Byte.is_eq(m, Sd.Byte.from_u32(49)), Ask.read(r, Nil{}))

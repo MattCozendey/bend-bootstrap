@@ -1122,14 +1122,6 @@ def tri(+ds: List<&2, Bk.Def>, -t: Bk.Term, -u: Bk.Term, s: MP.Step<ds, t, u>) -
 # The diamond property, and confluence
 # ------------------------------------
 
-# a term that b and c both reach in one step
-type Dia<-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term> is Type:
-  Dia{d: Bk.Term, pb: Th.Par<ds, b, d>, pc: Th.Par<ds, c, d>}
-
-# the diamond property: two steps from one term meet in one step each
-def diamond(+ds: List<&2, Bk.Def>, +a: Bk.Term, -b: Bk.Term, -c: Bk.Term, p: Th.Par<ds, a, b>, q: Th.Par<ds, a, c>) -> Dia<ds, b, c>:
-  Dia{dev(ds, a), tri(ds, a, b, MP.Step.of(ds, a, b, p)), tri(ds, a, c, MP.Step.of(ds, a, c, q))}
-
 # a term that b reaches in a run of steps and c in one step
 type Strip<-ds: List<&2, Bk.Def>, -b: Bk.Term, -c: Bk.Term> is Type:
   Strip{d: Bk.Term, pb: Th.Pars<ds, b, d>, pc: Th.Par<ds, c, d>}

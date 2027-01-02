@@ -1,16 +1,11 @@
 import Base
-import ../../../../../Shared/shared.bend as Sd
 import ../../../../../Shared/num/float.bend as Fl
 import ../../../../../Shared/proofs/kit.bend as K
 import ../../../../../Shared/proofs/num.bend as N
 import ../../../../../Shared/proofs/numop.bend as Q
-import ../../../../../Shared/proofs/word.bend as W
-import ../../../../../Shared/proofs/half.bend as H
 import ../../../../../Shared/proofs/double.bend as D
 import ../../../../../Shared/proofs/divide.bend as Dv
-import ../../../../../Shared/proofs/amount.bend as Am
 import ../../../../../Shared/proofs/sums.bend as Su
-import ../../../Shader/proofs/meaning.bend as Me
 import ../operand.bend as O
 import ../words.bend as Wo
 import ../../../../../Shared/proofs/u32.bend as Uu
@@ -22,9 +17,7 @@ import ./numbers.bend as Nu
 import ./nearest.bend as Ne
 import ./finish.bend as Fi
 import ./length.bend as Le
-import ./half.bend as Ha
 
-import ../../../../../Shared/proofs/nat.bend as Na
 import ./round.bend as Ro
 import ./put.bend as Pu
 
@@ -239,10 +232,3 @@ def round.of(+s: Bool, +q: U32, +m: Nat, +k: Nat, +j: Nat, +x: Nat, +c: Nat, +h:
 def round(+s: Bool, +q: U32, +m: Nat, +k: Nat, +x: Nat, +h: Dg.Top(k, m), +l: L.Le(k, 31n), +fx: Ne.Fits(31n, x), +e: {U32.add(q, Gr.U(k)) == Gr.U(x) : U32}) ->
   {Ro.Round(Ro.Sign(s), U32.sub(q, 65378), Gr.U(m)) == U32{Ne.Near(s, k, m, q)} : U32}:
   round.of(s, q, m, k, Nat.sub(31n, k), x, U32.to_nat(65410), h, sum.is(k, Nat.sub(31n, k), 31n, K.le.sub(k, 31n, l)), fx, e, {==})
-
-def zero(+s: Bool, +e: U32) -> {Ro.Round(Ro.Sign(s), e, 0) == U32{Fl.Float.zero(23n, 8n, s)} : U32}:
-  match s:
-    case True{}:
-      {==}
-    case False{}:
-      {==}

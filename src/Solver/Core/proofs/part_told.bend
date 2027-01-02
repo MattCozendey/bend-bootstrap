@@ -107,8 +107,3 @@ def cut_checks(x: St.Ctx, -ks: Pc.Ks()) -> Su.Checks(Cut(x, ks)):
   match x:
     case St.Ctx{_, N, _, _, _}:
       {==}
-
-def names_ok(-c: St.Ctx, -w: Mg.Rows, -m: St.M, ok: St.Ok<c, w, m>) -> St.NamesOk<St.Ctx.N(c)>:
-  match ok:
-    case St.Ok{no, _, _, _, _, _, _, _, _, _, _, _, _, _, _}:
-      no

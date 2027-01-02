@@ -20,7 +20,6 @@ import ./subst.bend as Su
 import ./check.bend as Cl
 import ./live.bend as Ll
 import ./top_nums.bend as T
-import ./top_places.bend as Tp
 import ../../../Theory/proofs/free.bend as Fr
 import ./store_keep.bend as Sk
 import ./store_grow.bend as Gr
@@ -584,42 +583,10 @@ def of_eq(m: St.M, +k: U32) -> {C.Def.of(St.st(m), k) == C.Found{St.st(m), P.At(
           == C.Found{St.st(m), P.At(S.Def, defs, k)} : C.Found}
       {==}
 
-# the table of the defs, as the book left it
-def any_def(-c: St.Ctx, -w: Mg.Rows, +m: St.M, ok: St.Ok<c, w, m>, hc: Su.Checks(c), +k: U32) -> Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), P.At(S.Def, St.World.defs(St.M.w(m)), k)>:
-  match ok:
-    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.check{_, _, _, _, _, _, +dn, fd, _, _, de}, _}:
-      Tp.defs_any(St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), St.World.defs(St.M.w(m)), dn, k, fd, de)
-    case St.Ok{_, _, _, _, _, _, _, _, _, _, _, _, _, St.Based.read{e, _, _, _, _, _, _, _, _, _}, _}:
-      tt_ff(Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), P.At(S.Def, St.World.defs(St.M.w(m)), k)>, St.Ctx.checks(c), hc, e)
-
 def fst(-A: Data, -B: Data, h: Ar.Both<A, B>) -> A:
   match h:
     case Ar.Both{a, _}:
       a
-
-def begun_checked(+c: St.Ctx, -D: Ar.Tree<S.Def>, -O: Bool, -s: S.St, b: Begun<c, D, O, s>, +hc: Su.Checks(c), +ba: Sl.Base<c>, +uc: St.Uncut(St.Ctx.N(c)), +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +x: S.Def, a: Tp.AnyDef<St.Ctx.N(c), St.Ctx.ds(c), St.Ctx.w0(c), x>) ->
-  Checked<c, D, O, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>:
-  match b a:
-    case Begun{w, +m, e, ok, ed, eo} Tp.AnyDef{k, o}:
-      %ed : Checked<c, _, O, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>
-      %eo : Checked<c, St.World.defs(St.M.w(m)), _, C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), s, Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>
-      %Equal.sym(S.St, s, St.st(m), e) : Checked<c, St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), _, Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Told<c, self>>
-      checked_map(c, St.World.defs(St.M.w(m)), St.World.open(St.M.w(m)), C.Def.mark(Bool.and(U32.is_eq(Def.i(x), self), Bool.not(U32.is_zero(self))), St.st(m), Ar.arr(U32, us), self, Def.t(x), Def.b(x)), Ar.Both<Told<c, self>, Alive(m)>, Told<c, self>, h => fst(Told<c, self>, Alive(m), h),
-        def_checked(c, w, m, ok, hc, ba, us, fu, self, k, x, o, Meant.open{St.uncut_open(St.Ctx.N(c), k, uc), St.shut_no(St.Ctx.N(c), Def.open(x), St.uncut_shut(St.Ctx.N(c), uc))}))
-
-# the def of any number k, for the place self
-# what the facts of all defs may be when the def under the name k is checked
-def FactsOf(-c: St.Ctx, -m: St.M, -k: U32) -> Data:
-  FactsAt<St.Ctx.ds(c), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), St.World.era(St.M.w(m))>
-
-def def_check(
-  +c: St.Ctx, -w: Mg.Rows, +m: St.M, +ok: St.Ok<c, w, m>, +hc: Su.Checks(c), ba: Sl.Base<c>, +uc: St.Uncut(St.Ctx.N(c)), +us: Ar.Tree<U32>, fu: P.Uses<us>, +self: U32, +k: U32, +steps: U32,
-  hl: {Nat.is_le(Nat.add(St.Mark(m), U32.to_nat(steps)), P.Pow(St.Ctx.d(c))) == True{} : Bool}, fs: FactsOf(c, m, k)
-) -> Checked<c, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(C.Def.of(St.st(m), k), Ar.arr(U32, us), self, steps), Told<c, self>>:
-  +x = P.At(S.Def, St.World.defs(St.M.w(m)), k)
-  %Equal.sym(C.Found, C.Def.of(St.st(m), k), C.Found{St.st(m), x}, of_eq(m, k)) : Checked<c, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), C.Def.check(_, Ar.arr(U32, us), self, steps), Told<c, self>>
-  %check_eq(St.st(m), x, Ar.arr(U32, us), self, steps) : Checked<c, St.World.defs(St.M.w(m)), Def.open(P.At(S.Def, St.World.defs(St.M.w(m)), k)), _, Told<c, self>>
-  begun_checked(c, St.World.defs(St.M.w(m)), Def.open(x), C.St.begin(St.st(m), Def.open(x), steps), begin(c, w, m, ok, hc, Def.open(x), steps, hl, St.shut_no(St.Ctx.N(c), Def.open(x), St.uncut_shut(St.Ctx.N(c), uc)), fs), hc, ba, uc, us, fu, self, x, any_def(c, w, m, ok, hc, k))
 
 # A check that said 1
 # -------------------

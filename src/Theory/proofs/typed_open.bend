@@ -5,7 +5,6 @@ import ../impl.bend as Th
 import ./subst.bend as Sb
 import ./meta_subst.bend as MS
 import ./meta_fits.bend as MF
-import ./meta_par.bend as MP
 import ./typed_data.bend as TD
 import ./typed_shift.bend as TS
 import ./typed_subst.bend as TB
@@ -32,10 +31,6 @@ import ./typed_subst.bend as TB
 # a term has each type that its type fits
 def typed_fits(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, +U: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, U>, f: TD.FitsD<ds, U, T>) -> TD.TypedD<ds, G, t, T>:
   TD.TypedD.conv{U, p, f}
-
-# and each one that converts with it
-def typed_conv(-ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, -t: Bk.Term, +U: Bk.Term, -T: Bk.Term, p: TD.TypedD<ds, G, t, U>, c: Th.Conv<ds, U, T>) -> TD.TypedD<ds, G, t, T>:
-  TD.TypedD.conv{U, p, TD.FitsD.conv{TD.ConvD.of(ds, U, T, c)}}
 
 # Contexts
 # --------
@@ -74,14 +69,6 @@ def typed_closed(+ds: List<&2, Bk.Def>, -D: List<&2, Bk.Term>, +t: Bk.Term, +T: 
 # Rules
 # -----
 
-# a let whose body is typed under a variable of the value's type
-def typed_let(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +v: Bk.Term, +V: Bk.Term, +f: Bk.Term, +T: Bk.Term, +pv: TD.TypedD<ds, G, v, V>, pd: TD.TypedD.data(ds, G, q, V), pf: TD.TypedD<ds, Con{V, G}, f, Th.Term.up(T)>) -> TD.TypedD<ds, G, Bk.Term.Let{q, v, f}, T>:
-  TD.TypedD.lett{q, v, V, f, pv, pd, (
-    %Equal.sym(Bk.Term, T, Ev.Term.subst(T, Nil{}, 0n), Sb.subst_nil(T, 0n)) : TD.TypedD<ds, G, Ev.Term.inst(f, v), _>
-    %TB.subst_up(T, v, Nil{}) : TD.TypedD<ds, G, Ev.Term.inst(f, v), _>
-    typed_inst(ds, G, V, v, f, Th.Term.up(T), pf, pv)
-  ), {==}}
-
 # a λ whose body is typed under a variable of the domain A, when what a q binder asks is known of
 # a term W that A reduces to
 def typed_lam(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +p: Bk.Quan, +A: Bk.Term, +W: Bk.Term, +B: Bk.Term, +f: Bk.Term, el: {Ev.Quan.lives_as(p, q) == True{} : Bool}, r0: Th.Pars<ds, A, W>, pd: TD.TypedD.data(ds, G, q, W), pf: TD.TypedD<ds, Con{A, G}, f, B>) -> TD.TypedD<ds, G, Bk.Term.Lam{q, f}, Bk.Term.All{p, A, B}>:
@@ -91,10 +78,6 @@ def typed_lam(+ds: List<&2, Bk.Def>, -G: List<&2, Bk.Term>, +q: Bk.Quan, +p: Bk.
     TD.TypedD.lam{q, p, W, B, f, el, pd, typed_ctx_conv(ds, G, A, W, f, B, pf, c), {==}, {==}},
     TD.FitsD.all{p, W, B, A, B, TD.FitsD.conv{c}, TD.FitsD.conv{TD.ConvD.refl(ds, B)}, {==}, {==}}
   }
-
-# the def is typed in the theory
-def def_typed(+ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +T: Bk.Term, +v: Bk.Term, +o: Bool, pT: TD.TypedD<ds, Nil{}, T, Th.Term.T1()>, pv: TD.TypedD<ds, Nil{}, v, T>, ec: {Th.Term.is_closed(v, 0n) == True{} : Bool}) -> Th.Def.Typed<ds, Bk.Def{k, T, v, o}>:
-  Th.Def.Typed{k, T, v, o, TD.TypedD.th(ds, Nil{}, T, Th.Term.T1(), pT), TD.TypedD.th(ds, Nil{}, v, T, pv), ec, {==}}
 
 # Pairs
 # -----

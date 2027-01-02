@@ -382,15 +382,6 @@ def Gate.laws(+t: Nm.Trie<Bk.Def>, js: List<&2, List<&2, Word(8n)>>) -> List<&2,
     case Con{+j, +rest}:
       Gate.asked(Gate.work(Fx.Trie.steps(t)), js, Fx.Laws.book(t, js))
 
-# the rules that the compiler swaps in the book ds
-def Fast.rules(+ds: List<&2, Bk.Def>) -> List<&2, Sw.Rule>:
-  +t = Fx.Defs.of(ds)
-  Gate.laws(t, Fx.Trie.laws(t))
-
-# the book that the compiler compiles in place of ds
-def Fast.book(+ds: List<&2, Bk.Def>) -> List<&2, Bk.Def>:
-  Book.swap(Fast.rules(ds), ds)
-
 # Later: a retry for enough_memory
 # --------------------------------
 #

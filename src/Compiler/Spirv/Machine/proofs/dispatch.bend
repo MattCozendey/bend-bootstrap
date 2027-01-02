@@ -312,15 +312,6 @@ def quiet.begin(+n: U32, +more: List<&2, Sx.Val>, +turns: Nat, +h: Yes(U32.is_lt
 def less.nat(+a: U32, +b: U32, h: Yes(U32.is_lt(a, b))) -> L.Le(1n+U32.to_nat(a), U32.to_nat(b)):
   K.lt.le(U32.to_nat(a), U32.to_nat(b), (%Nt.lt.to(a, b) : Yes(_); h))
 
-# LAW: each lane but the lane 0 starts, and is quiet
-def others(+words: Nat, +g: U32, +n: U32, +turns: Nat, +h: Yes(U32.is_lt(0, n)), +k: Yes(U32.is_lt(n, g)), +e: L.Le(71n, turns)) ->
-  Sigma<&2, &1, Ln.Lane, l => Od.And({Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), n, Ds.Which.of(n, Groups(g), One()), turns) == Some{l} : Maybe<&2, Ln.Lane>},
-    Od.Quiet(71n, Ds.Code.of(Ck.Tree(words)), l))>:
-  (As.Begin(n, Zeros(), turns),
-    ((%back(n) : {Ds.Lane.start(Ck.Tree(words), Ds.Code.of(Ck.Tree(words)), _, Ds.Which.of(_, Groups(g), One()), turns) == Some{As.Begin(_, Zeros(), turns)} : Maybe<&2, Ln.Lane>};
-      start(words, U32.to_nat(n), g, turns, less.nat(n, g, k))),
-    (%Equal.sym(Ln.Code, Ds.Code.of(Ck.Tree(words)), Ck.Code(), code(words)) : Od.Quiet(71n, _, As.Begin(n, Zeros(), turns)); quiet.begin(n, Zeros(), turns, h, e))))
-
 def nought() -> {U.U(0n) == 0 : U32}:
   {==}
 

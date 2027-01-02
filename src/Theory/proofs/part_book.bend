@@ -238,27 +238,6 @@ def get_keep(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), +hk: {Th.N
 def get_part(+ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +k: Name(), -x: Bk.Def, +e: {Ev.Book.get(D.Defs.keep(ds, ks), k) == Some{x} : Maybe<Bk.Def>}) -> {Ev.Book.get(ds, k) == Some{x} : Maybe<Bk.Def>}:
   Equal.trans(Maybe<Bk.Def>, Ev.Book.get(ds, k), Ev.Book.get(D.Defs.keep(ds, ks), k), Some{x}, get_keep(ds, ks, k, get_has(ds, ks, k, x, e)), e)
 
-def Book.names(ds: List<&2, Bk.Def>) -> List<&2, Name()>:
-  match ds:
-    case Nil{}:
-      ds
-    case Con{Bk.Def{k, _, _, _}, rest}:
-      Con{k, Book.names(rest)}
-
-# each name of ds is in ks
-def Book.in(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>) -> Bool:
-  Th.Names.within(Book.names(ds), ks)
-
-# a book is the part of each list that has all its names
-def keep_all(ds: List<&2, Bk.Def>, +ks: List<&2, Name()>, +h: {Book.in(ds, ks) == True{} : Bool}) -> {ds == D.Defs.keep(ds, ks) : List<&2, Bk.Def>}:
-  match ds:
-    case Nil{}:
-      {==}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest}:
-      %Equal.sym(Bool, Th.Names.has(ks, n), True{}, K.and.l(Th.Names.has(ks, n), Book.in(rest, ks), h)) : {ds == D.Defs.keep.if(_, Bk.Def{n, T, v, o}, D.Defs.keep(rest, ks)) : List<&2, Bk.Def>}
-      %keep_all(rest, ks, K.and.r(Th.Names.has(ks, n), Book.in(rest, ks), h)) : {ds == Con{Bk.Def{n, T, v, o}, _} : List<&2, Bk.Def>}
-      {==}
-
 def within_more(xs: List<&2, Name()>, +js: List<&2, Name()>, +j: Name(), +h: {Th.Names.within(xs, js) == True{} : Bool}) -> {Th.Names.within(xs, Con{j, js}) == True{} : Bool}:
   match xs:
     case Nil{}:
@@ -275,6 +254,3 @@ def within_self(xs: List<&2, Name()>) -> {Th.Names.within(xs, xs) == True{} : Bo
     case Con{+x, +rest}:
       %Equal.sym(Bool, Sd.Name.is_eq(x, x), True{}, Nr.name.refl(x)) : {Bool.and(Bool.or(_, Th.Names.has(rest, x)), Th.Names.within(rest, xs)) == True{} : Bool}
       within_more(rest, rest, x, within_self(rest))
-
-def names_in(+ds: List<&2, Bk.Def>) -> {Book.in(ds, Book.names(ds)) == True{} : Bool}:
-  within_self(Book.names(ds))

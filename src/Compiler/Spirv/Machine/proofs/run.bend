@@ -2,7 +2,6 @@ import Base
 import ../../../../Spirv/shared/memory.bend as Mm
 import ../../Shader/impl.bend as Sh
 import ../../Shader/proofs/meaning.bend as Me
-import ../impl.bend as Ma
 
 # Runs of the machine's code
 # ==========================
@@ -54,13 +53,6 @@ def if.no(-P: End() -> Data, +t: Sh.Exp, +a: Sh.Code, +b: Sh.Code, +d: Sh.Code, 
 # the code a ends with ws and m2, and then comes d
 def then(-P: End() -> Data, +a: End(), +d: Sh.Code, +k: U32, +i: U32, +ws: List<&2, U32>, +m2: Mm.Buffers, h: {a == Some{Me.St{ws, m2}} : End()}, next: P(Run(d, k, i, ws, m2))) -> P(Then(a, d, k, i)):
   %Equal.sym(End(), a, Some{Me.St{ws, m2}}, h) : P(Then(_, d, k, i))
-  next
-
-# the case x of cs
-def switch(-P: End() -> Data, +e: Sh.Exp, +cs: Sh.Code, +d: Sh.Code, +k: U32, +i: U32, +vs: List<&2, U32>, +m: Mm.Buffers, +x: U32, h: Is(e, vs, m, x), next: P(Then(Run(cs, x, 0, vs, m), d, k, i))) ->
-  P(Run(Sh.Code.switch{e, cs, d}, k, i, vs, m)):
-  %Equal.sym(Maybe<&2, U32>, Me.Exp.eval(e, 0, vs, m), Some{x}, h) :
-    P(Maybe.bind(&2, U32, Me.St, _, x => Me.St.then(Me.Code.run(cs, 0, x, 0, vs, m), ws => ds => Me.Code.run(d, 0, k, i, ws, ds))))
   next
 
 # the word j of the buffer b

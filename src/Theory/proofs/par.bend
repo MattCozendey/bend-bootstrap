@@ -1,6 +1,5 @@
 import Base
 import ../../Book/impl.bend as Bk
-import ../../Eval/impl.bend as Ev
 import ../impl.bend as Th
 
 # Reduction: its first facts
@@ -81,20 +80,3 @@ def trans(
 # a term converts to itself
 def conv_refl(-ds: List<&2, Bk.Def>, t: Bk.Term) -> Th.Conv<ds, t, t>:
   Th.Conv{t, Th.Pars.refl{{==}}, Th.Pars.refl{{==}}}
-
-# conversion goes both ways
-def conv_sym(-ds: List<&2, Bk.Def>, -a: Bk.Term, -b: Bk.Term, c: Th.Conv<ds, a, b>) -> Th.Conv<ds, b, a>:
-  match c:
-    case Th.Conv{m, pa, pb}:
-      Th.Conv{m, pb, pa}
-
-# two terms that reduce to one term convert
-def conv_of(
-  -ds: List<&2, Bk.Def>,
-  -a: Bk.Term,
-  -b: Bk.Term,
-  c: Bk.Term,
-  pa: Th.Pars<ds, a, c>,
-  pb: Th.Pars<ds, b, c>
-) -> Th.Conv<ds, a, b>:
-  Th.Conv{c, pa, pb}

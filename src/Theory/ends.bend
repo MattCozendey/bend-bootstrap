@@ -1,9 +1,7 @@
 import Base
-import ../Shared/shared.bend as Sd
 import ../Book/impl.bend as Bk
 import ../Eval/impl.bend as Ev
 import ./live.bend as Lv
-import ./claims.bend as Cl
 
 # Ends
 # ====
@@ -71,8 +69,3 @@ def Defs.are_short(rest: List<&2, Bk.Def>, +i: Nat, +ds: List<&2, Bk.Def>) -> Bo
 
 def Book.is_short(+ds: List<&2, Bk.Def>) -> Bool:
   Defs.are_short(ds, 0n, ds)
-
-def Claim.halts() -> Type:
-  @+ds: List<&2, Bk.Def> -> @book: {Cl.Book.is_live(ds) == True{} : Bool} -> @short: {Book.is_short(ds) == True{} : Bool} ->
-  @+t: Bk.Term -> @live: {Cl.Term.is_live(ds, t) == True{} : Bool} ->
-  Sigma<Nat, n => Sigma<Bk.Term, u => Sigma<{Ev.Eval.steps(n, ds, t) == Some{u} : Maybe<Bk.Term>}, _ => {Ev.Eval.step(ds, u) == None{} : Maybe<Bk.Term>}>>>

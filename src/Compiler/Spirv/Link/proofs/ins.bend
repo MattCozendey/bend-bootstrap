@@ -16,6 +16,7 @@ import ../../../../Shared/proofs/lin.bend as Li
 import ../../Machine/proofs/host/model.bend as Md
 import ../../Machine/proofs/host/awake.bend as Aw
 import ../../Code/impl.bend as Cd
+import ../../Code/proofs/made.bend as Mk
 import ../impl.bend as Lk
 import ./rel.bend as Re
 import ./frames.bend as Fr
@@ -298,412 +299,36 @@ def iwo.drop_ins(+r: Cd.Out, +i: Cd.Instr, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Out.ins(r, i)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
   K.p2.snd(Is.InstrOk(i, n), Is.InstrWordsOk(Ex.Out.xs(r), n), Is.instr_words_ok.ins(r, i, n, h))
 
-def iwo.drop_give(+o: Ma.Op, +x: Cd.Ref, +y: Cd.Ref, +d: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Give(o, x, y, d, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  iwo.drop_ins(r, Cd.Instr{o, x, y, 0, Cd.Word32.k{U32.from_nat(d)}}, n,
-    Is.instr_words_ok.uses(Cd.Put(o, x, y, d, r), d, n, h))
+def iwo.drop_uses(r: Cd.Out, +d: Nat, +n: Re.Nums, h: Is.InstrWordsOk(Ex.Out.xs(Cd.Out.uses(r, d)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
+  match r h:
+    case Cd.Out{_, _, _} h0:
+      h0
 
-def iwo.drop_steps(ss: List<&2, Cd.Step>, +y: U32, +no: U32, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Steps.put(ss, y, no, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match ss h:
+def iwo.drop.on(ms: List<&2, Mk.Mark>, +z: Cd.Out, +n: Re.Nums, h: Is.InstrWordsOk(Ex.Out.xs(Mk.Marks.on(ms, z)), n)) -> Is.InstrWordsOk(Ex.Out.xs(z), n):
+  match ms h:
     case Nil{} h0:
       h0
-    case Con{Cd.Step.hit{+o, +a, +b}, +rest} h0:
-      iwo.drop_steps(rest, y, no, r, n,
-        iwo.drop_ins(Cd.Steps.put(rest, y, no, r), Cd.Instr{Ma.Op.no{o}, a, b, 0, Cd.Far(y, Cd.Steps.put(rest, y, no, r))}, n, h0))
-    case Con{Cd.Step.need{+o, +a, +b}, +rest} h0:
-      iwo.drop_steps(rest, y, no, r, n,
-        iwo.drop_ins(Cd.Steps.put(rest, y, no, r), Cd.Instr{o, a, b, 0, Cd.Far(no, Cd.Steps.put(rest, y, no, r))}, n, h0))
+    case Con{Mk.Mark.ins{+i}, +rest} h0:
+      iwo.drop.on(rest, z, n, iwo.drop_ins(Mk.Marks.on(rest, z), i, n, h0))
+    case Con{Mk.Mark.uses{+d}, +rest} h0:
+      iwo.drop.on(rest, z, n, iwo.drop_uses(Mk.Marks.on(rest, z), d, n, h0))
 
-def iwo.drop_calc(c: Cd.Calc, +d: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Calc.put(c, d, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match c h:
-    case Cd.Calc{+o, +x, +y} h0:
-      iwo.drop_give(o, x, y, d, r, n, h0)
-    case Cd.Calc.two{+o, +x, +y, +p, +z} h0:
-      iwo.drop_give(p, Cd.Ref.local{d}, z, d, r, n,
-        iwo.drop_give(o, x, y, d, Cd.Give(p, Cd.Ref.local{d}, z, d, r), n, h0))
+def iwo.drop.of(+z: Cd.Out, +n: Re.Nums, +o: Cd.Out, m: Mk.Made(z, o), h: Is.InstrWordsOk(Ex.Out.xs(o), n)) -> Is.InstrWordsOk(Ex.Out.xs(z), n):
+  match m:
+    case Tuple{+ms, +e}:
+      iwo.drop.on(ms, z, n, (%Equal.sym(Cd.Out, Mk.Marks.on(ms, z), o, e) : Is.InstrWordsOk(Ex.Out.xs(_), n); h))
 
-def iwo.drop_field(s: Nt.Special, +i: Nat, +x: Cd.Ref, +d: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Field.put(s, i, x, d, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match s h:
-    case Nt.Special.none{} h0:
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n, h0)
-    case Nt.Special.zero{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(s, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(s, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.succ{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(s, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(s, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.wnil{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(s, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(s, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.wcon{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(s, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(s, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-    case Nt.Special.u32{} h0:
-      +cell = Cd.Load.put(x, i, d, r)
-      +gc = Cd.Go(Cd.Out.count(r), cell)
-      +cp = Cd.Calc.put(Cd.Special.field(s, i, x), d, gc)
-      iwo.drop_give(Ma.Op.load{}, x, Cd.Num(i), d, r, n,
-        iwo.drop_ins(cell, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), cell)}, n,
-          iwo.drop_calc(Cd.Special.field(s, i, x), d, gc, n,
-            iwo.drop_ins(cp, Cd.Instr{Ma.Op.kind{}, x, Cd.Packed(), 0, Cd.Far(Cd.Out.count(cell), cp)}, n, h0))))
-
-def iwo.pick(b: Bool, +a: Cd.Out, +b0: Cd.Out, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Bool.pick(Cd.Out, b, a, b0)), n),
-  fa: Is.InstrWordsOk(Ex.Out.xs(a), n) -> Is.InstrWordsOk(Ex.Out.xs(r), n),
-  fb: Is.InstrWordsOk(Ex.Out.xs(b0), n) -> Is.InstrWordsOk(Ex.Out.xs(r), n)) ->
-  Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match b h:
-    case True{} h0:
-      fa(h0)
-    case False{} h0:
-      fb(h0)
-
-def iwo.drop_exp(e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
+def iwo.drop_exp(+e: Nt.Exp, +d: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Exp.put(e, d, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match e h:
-    case Nt.Exp.loc{+i} h0:
-      iwo.drop_give(Ma.Op.move{}, Cd.Ref.local{i}, Cd.Ref.any{}, d, r, n, h0)
-    case Nt.Exp.imm{+w} h0:
-      iwo.drop_give(Ma.Op.move{}, Cd.Wd.ref(w), Cd.Ref.any{}, d, r, n, h0)
-    case Nt.Exp.reg{+i} h0:
-      iwo.drop_give(Ma.Op.move{}, Cd.Ref.reg{U32.add(8, U32.from_nat(i))}, Cd.Ref.any{}, d, r, n, h0)
-    case Nt.Exp.load{+x, +i} h0:
-      +ld1 = Cd.Load.put(Cd.Exp.ref(x, False{}, t), i, d, r)
-      +ld2 = Cd.Load.put(Cd.Ref.local{t}, i, d, r)
-      iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, True{})),
-        Cd.Give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r),
-        Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), ld1, Cd.Exp.put(x, t, t, ld2)),
-        r, n, h0,
-        ha => iwo.drop_give(Ma.Op.move{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, d, r, n, ha),
-        hb => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), ld1, Cd.Exp.put(x, t, t, ld2), r, n, hb,
-          h1 => iwo.drop_give(Ma.Op.load{}, Cd.Exp.ref(x, False{}, t), Cd.Num(i), d, r, n, h1),
-          h2 => iwo.drop_give(Ma.Op.load{}, Cd.Ref.local{t}, Cd.Num(i), d, r, n, iwo.drop_exp(x, t, t, ld2, n, h2))))
-    case Nt.Exp.field{+k, +x, +i} h0:
-      +o = Cd.Field.put(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r)
-      iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, False{})), o, Cd.Exp.put(x, t, t, o), r, n, h0,
-        ha => iwo.drop_field(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r, n, ha),
-        hb => iwo.drop_field(Nt.Special.of(k), i, Cd.Exp.ref(x, False{}, t), d, r, n, iwo.drop_exp(x, t, t, o, n, hb)))
-    case Nt.Exp.byte{+x, +y} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +o = Cd.Give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o))
-      +ho = iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), o, n, h0,
-        hp => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), o, n, hp, z => z, hy => iwo.drop_exp(y, u, u, o, n, hy)),
-        hx => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), o, Cd.Exp.put(y, u, u, o), o, n, iwo.drop_exp(x, t, t, p, n, hx), z => z, hy => iwo.drop_exp(y, u, u, o, n, hy)))
-      iwo.drop_give(Ma.Op.byte{}, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), d, r, n, ho)
-    case Nt.Exp.op{+op, +x, +y} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +q = Cd.Calc.put(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      +hq = iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), q, n, h0,
-        hp => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, hp, z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)),
-        hx => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, iwo.drop_exp(x, t, t, p, n, hx), z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)))
-      iwo.drop_calc(Cd.Op.calc(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), d, r, n, hq)
-    case Nt.Exp.if{+o, +x, +y, +a, +b} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +m0 = Cd.Exp.put(b, d, t, r)
-      +gm = Cd.Go(Cd.Out.count(r), m0)
-      +h1 = Cd.Exp.put(a, d, t, gm)
-      +q = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1)
-      +p = Bool.pick(Cd.Out, Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q))
-      +hq = iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(x, True{})), p, Cd.Exp.put(x, t, t, p), q, n, h0,
-        hp => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, hp, z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)),
-        hx => iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(y, ok)), q, Cd.Exp.put(y, u, u, q), q, n, iwo.drop_exp(x, t, t, p, n, hx), z => z, hy => iwo.drop_exp(y, u, u, q, n, hy)))
-      +hh = iwo.drop_steps(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1, n, hq)
-      +hgm = iwo.drop_exp(a, d, t, gm, n, hh)
-      +hm = iwo.drop_ins(m0, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), m0)}, n, hgm)
-      iwo.drop_exp(b, d, t, r, n, hm)
+  iwo.drop.of(r, n, Cd.Exp.put(e, d, t, r), Mk.exp(r, e, d, t, r, Mk.refl(r)), h)
 
-def iwo.drop_need(+e: Nt.Exp, +ok: Bool, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Exp.need(e, ok, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  iwo.pick(Maybe.is_some(&2, Cd.Ref, Cd.Exp.place(e, ok)), r, Cd.Exp.put(e, t, t, r), r, n, h, z => z, hp => iwo.drop_exp(e, t, t, r, n, hp))
-
-def iwo.drop_args_one(+op: Ma.Op, +x: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Args.one(op, x, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  +p = Cd.Put(op, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, i, r)
-  iwo.drop_ins(r, Cd.Instr{op, Cd.Exp.ref(x, True{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, n, iwo.drop_need(x, True{}, t, p, n, h))
-
-def iwo.drop_args_two(+op: Ma.Op, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Args.two(op, x, y, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  +u = Cd.Exp.next(x, True{}, t)
-  +ok = Cd.Exp.ok2(x, True{}, t)
-  +p = Cd.Put(op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), i, r)
-  +ny = Cd.Exp.need(y, ok, u, p)
-  iwo.drop_ins(r, Cd.Instr{op, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u), 0, Cd.Word32.k{U32.from_nat(i)}}, n,
-    iwo.drop_need(y, ok, u, p, n, iwo.drop_need(x, True{}, t, ny, n, h)))
-
-def iwo.drop_call(es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
+def iwo.drop_call(+es: List<&2, Nt.Exp>, +f: Cd.Ref, +d: Nat, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Call.put(es, f, d, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      +l = Cd.Last(Ma.Op.call{}, Cd.Ref.any{}, f, 0n, Cd.Word32.k{U32.from_nat(d)}, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.call{}, Cd.Ref.any{}, f, 0, Cd.Word32.k{U32.from_nat(d)}}, n, Is.instr_words_ok.uses(l, d, n, h0))
-    case Con{+x, Nil{}} h0:
-      +l = Cd.Last(Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, i, Cd.Word32.k{U32.from_nat(d)}, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.call_one{}, Cd.Exp.ref(x, False{}, t), f, U32.from_nat(i), Cd.Word32.k{U32.from_nat(d)}}, n,
-        Is.instr_words_ok.uses(l, d, n, iwo.drop_need(x, False{}, t, Cd.Out.uses(l, d), n, h0)))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      +r2 = Cd.Call.put([y], f, d, 1n+i, t, r)
-      iwo.drop_call([y], f, d, 1n+i, t, r, n, iwo.drop_args_one(Ma.Op.call_arg{}, x, i, t, r2, n, h0))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +r2 = Cd.Call.put(Con{z, rest}, f, d, 2n+i, t, r)
-      iwo.drop_call(Con{z, rest}, f, d, 2n+i, t, r, n, iwo.drop_args_two(Ma.Op.call_arg_two{}, x, y, i, t, r2, n, h0))
+  iwo.drop.of(r, n, Cd.Call.put(es, f, d, i, t, r), Mk.call(r, es, f, d, i, t, r, Mk.refl(r)), h)
 
-def iwo.drop_jump(es: List<&2, Nt.Exp>, +f: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Jump.put(es, f, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.jump{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, f}, n, h0)
-    case Con{+x, Nil{}} h0:
-      +l = Cd.Last(Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, i, f, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.jump_one{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, U32.from_nat(i), f}, n, iwo.drop_need(x, False{}, t, l, n, h0))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      +u = Cd.Exp.next(x, False{}, t)
-      +l = Cd.Last(Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), i, f, r)
-      +ny = Cd.Exp.need(y, False{}, u, l)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.jump_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), U32.from_nat(i), f}, n,
-        iwo.drop_need(y, False{}, u, l, n, iwo.drop_need(x, False{}, t, ny, n, h0)))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +r2 = Cd.Jump.put(Con{z, rest}, f, 2n+i, t, r)
-      iwo.drop_jump(Con{z, rest}, f, 2n+i, t, r, n, iwo.drop_args_two(Ma.Op.arg_two{}, x, y, i, t, r2, n, h0))
-
-def iwo.drop_goto(es: List<&2, Nt.Exp>, +g: Nt.Exp, +n0: Cd.Word32, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Goto.put(es, g, n0, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      +l = Cd.Last(Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0n, n0, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.goto{}, Cd.Exp.ref(g, False{}, t), Cd.Ref.any{}, 0, n0}, n, iwo.drop_need(g, False{}, t, l, n, h0))
-    case Con{+y, Nil{}} h0:
-      +u = Cd.Exp.next(g, False{}, t)
-      +l = Cd.Last(Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), i, n0, r)
-      +ny = Cd.Exp.need(y, False{}, u, l)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.goto_one{}, Cd.Exp.ref(g, False{}, t), Cd.Exp.ref(y, False{}, u), U32.from_nat(i), n0}, n,
-        iwo.drop_need(y, False{}, u, l, n, iwo.drop_need(g, False{}, t, ny, n, h0)))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      +r2 = Cd.Goto.put([y], g, n0, 1n+i, t, r)
-      iwo.drop_goto([y], g, n0, 1n+i, t, r, n, iwo.drop_args_one(Ma.Op.arg{}, x, i, t, r2, n, h0))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +r2 = Cd.Goto.put(Con{z, rest}, g, n0, 2n+i, t, r)
-      iwo.drop_goto(Con{z, rest}, g, n0, 2n+i, t, r, n, iwo.drop_args_two(Ma.Op.arg_two{}, x, y, i, t, r2, n, h0))
-
-def iwo.drop_exps_need(es: List<&2, Nt.Exp>, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Exps.need(es, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0: h0
-    case Con{+e, +rest} h0:
-      +r2 = Cd.Exps.need(rest, Cd.Exp.next(e, False{}, t), r)
-      iwo.drop_exps_need(rest, Cd.Exp.next(e, False{}, t), r, n, iwo.drop_need(e, False{}, t, r2, n, h0))
-
-def iwo.drop_fields_put(es: List<&2, Nt.Exp>, +i: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Fields.put(es, i, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0: h0
-    case Con{+x, Nil{}} h0:
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.cell{}, Cd.Exp.ref(x, False{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{U32.from_nat(i)}}, n, h0)
-    case Con{+x, Con{+y, +rest}} h0:
-      +u = Cd.Exp.next(x, False{}, t)
-      +v = Cd.Exp.next(y, False{}, u)
-      +r2 = Cd.Fields.put(rest, 2n+i, v, r)
-      iwo.drop_fields_put(rest, 2n+i, v, r, n,
-        iwo.drop_ins(r2, Cd.Instr{Ma.Op.cell_two{}, Cd.Exp.ref(x, False{}, t), Cd.Exp.ref(y, False{}, u), 0, Cd.Word32.k{U32.from_nat(i)}}, n, h0))
-
-def iwo.drop_cell_fields.two.of(+t: Nt.Cell, +x: Nt.Exp, +y: Nt.Exp, +i: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Cell.fields(t, [x, y], i, r)), n),
-  hs: Either<&2, &1,
-    K.P2({t == Nt.Cell.pair{Bk.Quan.Q0{}} : Nt.Cell}, {Cd.Cell.fields(t, [x, y], i, r) == Is.CellFieldsQ0(x, y, i, r) : Cd.Out}),
-    {Cd.Cell.fields(t, [x, y], i, r) == Is.CellFieldsTwo(x, y, i, r) : Cd.Out}>) ->
-  Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match hs:
-    case Inl{Tuple{_, eq}}:
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsQ0(x, y, i, r)), n) = (%eq : Is.InstrWordsOk(Ex.Out.xs(_), n); h)
-      +u = Cd.Exp.next(x, False{}, i)
-      +p1 = Cd.Put(Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0n, r)
-      +p2 = Cd.Put(Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 1n, p1)
-      +ny = Cd.Exp.need(y, True{}, u, p2)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.store{}, Cd.Ref.reg{8}, Cd.Exp.ref(x, False{}, i), 0, Cd.Word32.k{0}}, n,
-        iwo.drop_ins(p1, Cd.Instr{Ma.Op.cell{}, Cd.Exp.ref(y, True{}, u), Cd.Ref.any{}, 0, Cd.Word32.k{1}}, n,
-          iwo.drop_need(y, True{}, u, p2, n, iwo.drop_need(x, False{}, i, ny, n, h1))))
-    case Inr{eq}:
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsTwo(x, y, i, r)), n) = (%eq : Is.InstrWordsOk(Ex.Out.xs(_), n); h)
-      +u = Cd.Exp.next(x, True{}, i)
-      +ok = Cd.Exp.ok2(x, True{}, i)
-      +p1 = Cd.Put(Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0n, r)
-      +ny = Cd.Exp.need(y, ok, u, p1)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.cell_two{}, Cd.Exp.ref(x, True{}, i), Cd.Exp.ref(y, ok, u), 0, Cd.Word32.k{0}}, n,
-        iwo.drop_need(y, ok, u, p1, n, iwo.drop_need(x, True{}, i, ny, n, h1)))
-
-def iwo.drop_cell_fields(+t: Nt.Cell, es: List<&2, Nt.Exp>, +i: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Cell.fields(t, es, i, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match es h:
-    case Nil{} h0:
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsGen(es, i, r)), n) = (%Is.cell_fields.eq.nil(t, i, r) : Is.InstrWordsOk(Ex.Out.xs(_), n); h0)
-      iwo.drop_fields_put(es, 0n, i, r, n, iwo.drop_exps_need(es, i, Cd.Fields.put(es, 0n, i, r), n, h1))
-    case Con{+x, Nil{}} h0:
-      +es0 : List<&2, Nt.Exp> = [x]
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsGen(es0, i, r)), n) = (%Is.cell_fields.eq.one(t, x, i, r) : Is.InstrWordsOk(Ex.Out.xs(_), n); h0)
-      iwo.drop_fields_put(es0, 0n, i, r, n, iwo.drop_exps_need(es0, i, Cd.Fields.put(es0, 0n, i, r), n, h1))
-    case Con{+x, Con{+y, Nil{}}} h0:
-      iwo.drop_cell_fields.two.of(t, x, y, i, r, n, h0, Is.cell_fields.eq.two(t, x, y, i, r))
-    case Con{+x, Con{+y, Con{+z, +rest}}} h0:
-      +es0 : List<&2, Nt.Exp> = es
-      +h1 : Is.InstrWordsOk(Ex.Out.xs(Is.CellFieldsGen(es0, i, r)), n) = (%Is.cell_fields.eq.many(t, x, y, z, rest, i, r) : Is.InstrWordsOk(Ex.Out.xs(_), n); h0)
-      iwo.drop_fields_put(es0, 0n, i, r, n, iwo.drop_exps_need(es0, i, Cd.Fields.put(es0, 0n, i, r), n, h1))
-
-def iwo.drop_grow(+b: U32, +x: Cd.Ref, +d: Nat, +t: Nat, +r: Cd.Out, +n: Re.Nums,
-  h: Is.InstrWordsOk(Ex.Out.xs(Cd.Grow.put(b, x, d, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  +p = U32.add(14, U32.shln(b, 1n))
-  +q = U32.inc(p)
-  +l = Cd.Local(t)
-  +no = Cd.Give(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r)
-  +g0 = Cd.Go(Cd.Out.count(r), no)
-  +reg0 = Cd.Reg.put(p, l, g0)
-  +yes = Cd.Give(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, reg0)
-  +n0 = Cd.Out.count(no)
-  +t1 = Cd.Test(Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, n0, yes)
-  +r2 = Cd.Reg.put(q, Cd.Ref.reg{2}, t1)
-  +ask = Cd.Host.put(Cd.Status.pages(), Cd.Const(b, 0), Cd.Ref.local{1n+t}, r2)
-  +sub1 = Cd.Give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask)
-  +t2 = Cd.Test(Ma.Op.lt{}, Cd.Ref.reg{q}, l, Cd.Out.count(yes), sub1)
-  +t3 = Cd.Test(Ma.Op.lt{}, l, Cd.Const(65536, 0), n0, t2)
-  +add1 = Cd.Give(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, t3)
-  +h1 = iwo.drop_ins(add1, Cd.Instr{Ma.Op.lt{}, x, Cd.Const(65536, 0), 0, Cd.Far(n0, add1)}, n, h)
-  +h2 = iwo.drop_give(Ma.Op.add{}, Cd.Ref.reg{p}, x, t, t3, n, h1)
-  +h3 = iwo.drop_ins(t2, Cd.Instr{Ma.Op.lt{}, l, Cd.Const(65536, 0), 0, Cd.Far(n0, t2)}, n, h2)
-  +h4 = iwo.drop_ins(sub1, Cd.Instr{Ma.Op.lt{}, Cd.Ref.reg{q}, l, 0, Cd.Far(Cd.Out.count(yes), sub1)}, n, h3)
-  +h5 = iwo.drop_give(Ma.Op.sub{}, l, Cd.Ref.reg{q}, 1n+t, ask, n, h4)
-  +h6 = iwo.drop_ins(r2, Cd.Instr{Ma.Op.host{}, Cd.Const(b, 0), Cd.Ref.local{1n+t}, 0, Cd.Word32.k{Cd.Status.pages()}}, n, h5)
-  +h7 = iwo.drop_ins(t1, Cd.Instr{Ma.Op.set{}, Cd.Ref.reg{2}, Cd.Ref.any{}, 0, Cd.Word32.k{q}}, n, h6)
-  +h8 = iwo.drop_ins(yes, Cd.Instr{Ma.Op.no{Ma.Op.lt{}}, Cd.Ref.reg{q}, l, 0, Cd.Far(n0, yes)}, n, h7)
-  +h9 = iwo.drop_give(Ma.Op.move{}, Cd.Ref.reg{p}, Cd.Ref.any{}, d, reg0, n, h8)
-  +h10 = iwo.drop_ins(g0, Cd.Instr{Ma.Op.set{}, l, Cd.Ref.any{}, 0, Cd.Word32.k{p}}, n, h9)
-  +h11 = iwo.drop_ins(no, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(r), no)}, n, h10)
-  iwo.drop_give(Ma.Op.move{}, Cd.None64(), Cd.Ref.any{}, d, r, n, h11)
-
-def iwo.drop_ins_code(c: Nt.Ins, +t: Nat, +r: Cd.Out, +n: Re.Nums,
+def iwo.drop_ins_code(+c: Nt.Ins, +t: Nat, +r: Cd.Out, +n: Re.Nums,
   h: Is.InstrWordsOk(Ex.Out.xs(Cd.Ins.code(c, t, r)), n)) -> Is.InstrWordsOk(Ex.Out.xs(r), n):
-  match c h:
-    case Nt.Ins.let{+e, +d} h0:
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_exp(e, t, t, Cd.Ins.code(d, 1n+t, r), n, h0))
-    case Nt.Ins.if{+o, +x, +y, +a, +b} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +m0 = Cd.Ins.code(b, t, r)
-      +h1 = Cd.Ins.code(a, t, m0)
-      +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1)
-      +ny = Cd.Exp.need(y, ok, u, st)
-      iwo.drop_ins_code(b, t, r, n, iwo.drop_ins_code(a, t, m0, n,
-        iwo.drop_steps(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1, n,
-          iwo.drop_need(y, ok, u, st, n, iwo.drop_need(x, True{}, t, ny, n, h0)))))
-    case Nt.Ins.cell{+ct, +es, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, True{})}, t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n,
-        iwo.drop_give(Ma.Op.new{}, Cd.Const(Cd.Cell.asks(ct), 0), Cd.Ref.const{Cd.Word32.k{Cd.Low8(List.length(&2, Nt.Exp, es))}, Cd.Ptr.high(ct, False{}, True{})}, t, d0, n,
-          iwo.drop_cell_fields(ct, es, t, g0, n, h0)))
-    case Nt.Ins.call{+u, +es, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{u}}, Cd.Word32.k{0}}, t, 0n, t, d0, n, h0))
-    case Nt.Ins.fix{+o, +x, +y, +a, +f, +es, +d} h0:
-      +u = Cd.Exp.next(x, True{}, t)
-      +ok = Cd.Exp.ok2(x, True{}, t)
-      +q0 = Cd.Ins.code(d, 1n+t, r)
-      +p1 = Cd.Put(Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0n, q0)
-      +tr = Cd.Test(Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), Cd.Out.count(q0), p1)
-      +m0 = Cd.Call.put(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, t, 0n, t, tr)
-      +gm = Cd.Go(Cd.Out.count(q0), m0)
-      +h1 = Cd.Exp.put(a, t, t, gm)
-      +st = Cd.Steps.put(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1)
-      +ny = Cd.Exp.need(y, ok, u, st)
-      +hh = iwo.drop_steps(Cd.Test.steps(o, Cd.Exp.ref(x, True{}, t), Cd.Exp.ref(y, ok, u)), Cd.Out.count(h1), Cd.Out.count(m0), h1, n,
-        iwo.drop_need(y, ok, u, st, n, iwo.drop_need(x, True{}, t, ny, n, h0)))
-      +hm = iwo.drop_ins(m0, Cd.Instr{Ma.Op.go{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Far(Cd.Out.count(q0), m0)}, n, iwo.drop_exp(a, t, t, gm, n, hh))
-      +htr = iwo.drop_call(es, Cd.Ref.const{Cd.Word32.fn{Nt.Fn.rt{f}}, Cd.Word32.k{0}}, t, 0n, t, tr, n, hm)
-      +hp1 = iwo.drop_ins(p1, Cd.Instr{Ma.Op.eq{}, Cd.Ref.local{t}, Cd.None64(), 0, Cd.Far(Cd.Out.count(q0), p1)}, n, htr)
-      +hq = iwo.drop_ins(q0, Cd.Instr{Ma.Op.return{}, Cd.Wd.ref(Nt.Status.none()), Cd.Ref.any{}, 0, Cd.Word32.k{0}}, n, hp1)
-      iwo.drop_ins_code(d, 1n+t, r, n, hq)
-    case Nt.Ins.store{+a, +i, +e, +d} h0:
-      +u = Cd.Exp.next(a, False{}, t)
-      +d0 = Cd.Ins.code(d, t, r)
-      +p1 = Cd.Put(Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), i, d0)
-      +ne = Cd.Exp.need(e, True{}, u, p1)
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.store{}, Cd.Exp.ref(a, False{}, t), Cd.Exp.ref(e, True{}, u), 0, Cd.Word32.k{U32.from_nat(i)}}, n,
-          iwo.drop_need(e, True{}, u, p1, n, iwo.drop_need(a, False{}, t, ne, n, h0))))
-    case Nt.Ins.set{+i, +e, +d} h0:
-      +d0 = Cd.Ins.code(d, t, r)
-      +p1 = Cd.Reg.put(U32.add(8, U32.from_nat(i)), Cd.Exp.ref(e, True{}, t), d0)
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.set{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{U32.add(8, U32.from_nat(i))}}, n,
-          iwo.drop_need(e, True{}, t, p1, n, h0)))
-    case Nt.Ins.put{+a, +x, +e, +d} h0:
-      +u = Cd.Exp.next(a, True{}, t)
-      +ok = Cd.Exp.ok2(a, True{}, t)
-      +d0 = Cd.Ins.code(d, t, r)
-      +p2 = Cd.Put(Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0n, d0)
-      +n2 = Cd.Exp.need(e, True{}, 1n+t, p2)
-      +g1 = Cd.Give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok, u), t, n2)
-      +nx = Cd.Exp.need(x, ok, u, g1)
-      +hn2 = iwo.drop_give(Ma.Op.add{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(x, ok, u), t, n2, n,
-        iwo.drop_need(x, ok, u, g1, n, iwo.drop_need(a, True{}, t, nx, n, h0)))
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.put{}, Cd.Ref.local{t}, Cd.Exp.ref(e, True{}, 1n+t), 0, Cd.Word32.k{0}}, n,
-          iwo.drop_need(e, True{}, 1n+t, p2, n, hn2)))
-    case Nt.Ins.grow{+e, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Grow.put(1, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_grow(1, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0, n, iwo.drop_need(e, False{}, t, g0, n, h0)))
-    case Nt.Ins.flat_get{+e, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_give(Ma.Op.flat_get{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, t, d0, n, iwo.drop_need(e, True{}, t, g0, n, h0)))
-    case Nt.Ins.flat_set{+a, +e, +d} h0:
-      +u = Cd.Exp.next(a, True{}, t)
-      +ok = Cd.Exp.ok2(a, True{}, t)
-      +d0 = Cd.Ins.code(d, t, r)
-      +p1 = Cd.Put(Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok, u), 0n, d0)
-      +ne = Cd.Exp.need(e, ok, u, p1)
-      iwo.drop_ins_code(d, t, r, n,
-        iwo.drop_ins(d0, Cd.Instr{Ma.Op.flat_set{}, Cd.Exp.ref(a, True{}, t), Cd.Exp.ref(e, ok, u), 0, Cd.Word32.k{0}}, n,
-          iwo.drop_need(e, ok, u, p1, n, iwo.drop_need(a, True{}, t, ne, n, h0))))
-    case Nt.Ins.flat_grow{+e, +d} h0:
-      +d0 = Cd.Ins.code(d, 1n+t, r)
-      +g0 = Cd.Grow.put(2, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0)
-      iwo.drop_ins_code(d, 1n+t, r, n, iwo.drop_grow(2, Cd.Exp.ref(e, False{}, t), t, 1n+t, d0, n, iwo.drop_need(e, False{}, t, g0, n, h0)))
-    case Nt.Ins.jump{+f, +es} h0:
-      iwo.drop_jump(es, Cd.Word32.fn{f}, 0n, t, r, n, h0)
-    case Nt.Ins.goto{+e, +es} h0:
-      iwo.drop_goto(es, e, Cd.Word32.k{U32.from_nat(List.length(&2, Nt.Exp, es))}, 0n, t, r, n, h0)
-    case Nt.Ins.ret{+e} h0:
-      +p1 = Cd.Put(Ma.Op.return{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0n, r)
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.return{}, Cd.Exp.ref(e, True{}, t), Cd.Ref.any{}, 0, Cd.Word32.k{0}}, n, iwo.drop_need(e, True{}, t, p1, n, h0))
-    case Nt.Ins.trap{} h0:
-      iwo.drop_ins(r, Cd.Instr{Ma.Op.host{}, Cd.Ref.any{}, Cd.Ref.any{}, 0, Cd.Word32.k{6}}, n, h0)
+  iwo.drop.of(r, n, Cd.Ins.code(c, t, r), Mk.ins_code(r, c, t, r, Mk.refl(r)), h)
 
 # Section 2: Generalized `ExecRet` / `ExecOut` & Outcome Combinators
 # ------------------------------------------------------------------

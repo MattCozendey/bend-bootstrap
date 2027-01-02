@@ -22,7 +22,6 @@ import ../../../Theory/proofs/run_type_gen.bend as RG
 import ../../../Theory/proofs/run_type.bend as RT
 import ../../../Theory/proofs/run_rewrite.bend as RW
 import ../../../Theory/proofs/swap_main.bend as SM
-import ../../../Theory/proofs/swap_test.bend as ST
 import ../../Code/impl.bend as Cd
 import ../../Naive/proofs/bytes.bend as By
 import ../../Prims/proofs/kit.bend as Np

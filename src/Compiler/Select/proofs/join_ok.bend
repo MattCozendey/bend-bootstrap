@@ -399,8 +399,3 @@ def room.prog(p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n
 
 def limit() -> {Sl.Join.room() == 262144 : U32}:
   {==}
-
-# LAW: p joined asks for no more words than p does, or than a joined block may
-def room(+p: Fs.Prog, +i: List<&2, Word(8n)>, +rs: List<&2, List<&2, Word(8n)>>) -> Le(Fs.Prog.room(J.Prog.mid(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(262144))):
-  %limit() : Le(Fs.Prog.room(J.Prog.mid(p), i, rs), Nat.max(Fs.Prog.room(p, i, rs), U32.to_nat(_)))
-  room.prog(p, i, rs, U32.to_nat(Sl.Join.room()), le.refl(U32.to_nat(Sl.Join.room())))

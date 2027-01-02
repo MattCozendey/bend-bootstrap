@@ -1758,17 +1758,6 @@ def Prim.id(p: Prim) -> Nat:
     case Prim.flt{f}:
       Nat.add(97n, Flt.id(f))
 
-def Quan.is_eq(p: Bk.Quan, q: Bk.Quan) -> Bool:
-  match p q:
-    case Bk.Quan.Q0{} Bk.Quan.Q0{}:
-      True{}
-    case Bk.Quan.Q1{} Bk.Quan.Q1{}:
-      True{}
-    case Bk.Quan.Q2{} Bk.Quan.Q2{}:
-      True{}
-    case _ _:
-      False{}
-
 # the names in the parts of the term t that run, in the order in which they come,
 # then ns
 def Term.names(t: Bk.Term, ns: List<&2, List<&2, Word(8n)>>) -> List<&2, List<&2, Word(8n)>>:

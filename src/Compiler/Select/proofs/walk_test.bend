@@ -6,7 +6,6 @@
 
 import Base
 import ../../../Shared/proofs/kit.bend as K
-import ../../../Shared/proofs/numop.bend as Q
 import ../../Native/impl.bend as Nt
 import ../../Flow/impl.bend as Fl
 import ../impl.bend as Sl
@@ -20,9 +19,6 @@ import ./sim_node.bend as Nd
 import ./sim_make.bend as Mk
 import ../../Runtime/proofs/arr_hold.bend as Ah
 import ../../Runtime/proofs/arr_spec.bend as A
-import ./sim_num.bend as Su
-import ./sim_seen.bend as Sk
-import ./sim_open.bend as So
 
 def None1() -> Maybe<&2, Nt.Wd>:
   Some{Nt.Wd.none{}}
@@ -65,10 +61,6 @@ def nat.of(v: Fl.Val, h: {Fl.Val.is_num(Nt.Num.nat{}, v) == True{} : Bool}) -> I
     case Fl.Val.con{_, +b}:
       K.ff(Is.nat(v), h)
 
-# whether v is the constructor b of Bool
-def Exact(+b: Bool, +v: Fl.Val) -> Bool:
-  Nt.Label.is(Sv.View.label(Fl.Val.view(v)), Nt.Name.bool(b)) && Nat.is_eq(0n, Sv.View.count(Fl.Val.view(v)))
-
 # The test
 # --------
 
@@ -80,14 +72,6 @@ def T1(+o: Nt.Test, +w: Nt.Wd) -> Maybe<&2, Bool>:
 
 def T2(+r: Nt.Rel, +w: Nt.Wd, +y: Maybe<&2, Nt.Wd>) -> Maybe<&2, Bool>:
   Nt.Exp.test.run(Nt.Test.rel{r}, Some{w}, y)
-
-def Count(+c: U32) -> Maybe<&2, Nt.Wd>:
-  Nt.Wd.fit(Nt.Number.wd(Nt.Number.u32{c}))
-
-# the test of the word wa of the array, and of the words of n, i and z. r: what it gives then
-def Inside(+c: U32, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
-  When(T1(Nt.Test.num{Nt.Num.u32{}}, wn), When(T1(Nt.Test.num{Nt.Num.u32{}}, wi), When(T2(Nt.Rel.eq{}, wn, Count(c)), When(T2(Nt.Rel.lt{}, wi, Some{wn}),
-    Nt.Exp.if.run(T2(Nt.Rel.lt{}, wi, Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{wn}, None1())), When(T1(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, wz), r), When(T1(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, wz), r))))))
 
 # r is what q gives when P is so, else it is nil
 def Says(+r: Maybe<&2, Nt.Wd>, +q: Maybe<&2, Nt.Wd>, -P: Data) -> Data:
@@ -118,30 +102,6 @@ def pick(b: Bool, +t: Maybe<&2, Bool>, +r1: Maybe<&2, Nt.Wd>, +r2: Maybe<&2, Nt.
 def Wu(+u: U32) -> Nt.Wd:
   Sl.Wd.of(Fl.Val.u32{u})
 
-def rel.count(u: U32, c: U32) -> {T2(Nt.Rel.eq{}, Wu(u), Count(c)) == Some{U32.is_eq(u, c)} : Maybe<&2, Bool>}:
-  match u c:
-    case U32{_} U32{_}:
-      {==}
-
-def rel.lt(u: U32, c: U32) -> {T2(Nt.Rel.lt{}, Wu(u), Some{Wu(c)}) == Some{U32.is_lt(u, c)} : Maybe<&2, Bool>}:
-  match u c:
-    case U32{_} U32{_}:
-      {==}
-
-def shr.by(u: U32, c: U32) -> {T2(Nt.Rel.lt{}, Wu(u), Nt.Wd.fit(Nt.Number.wd(Nt.Number.u32{c}))) == Some{U32.is_lt(u, c)} : Maybe<&2, Bool>}:
-  match u c:
-    case U32{_} U32{_}:
-      {==}
-
-def shr.exp(c: U32) -> {Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{Wu(c)}, None1()) == Nt.Wd.fit(Nt.Number.wd(Nt.Number.u32{U32.shr(c)})) : Maybe<&2, Nt.Wd>}:
-  match c:
-    case U32{_}:
-      {==}
-
-def rel.half(+u: U32, +c: U32) -> {T2(Nt.Rel.lt{}, Wu(u), Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{Wu(c)}, None1())) == Some{U32.is_lt(u, U32.shr(c))} : Maybe<&2, Bool>}:
-  %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{Wu(c)}, None1()), Nt.Wd.fit(Nt.Number.wd(Nt.Number.u32{U32.shr(c)})), shr.exp(c)) : {T2(Nt.Rel.lt{}, Wu(u), _) == Some{U32.is_lt(u, U32.shr(c))} : Maybe<&2, Bool>}
-  shr.by(u, U32.shr(c))
-
 def u32.word(u: U32, +b: Sv.Ad) -> {Sv.Val.word(Fl.Val.u32{u}, b) == Wu(u) : Nt.Wd}:
   match u:
     case U32{_}:
@@ -157,174 +117,6 @@ def when.no(+t: Maybe<&2, Bool>, +r: Maybe<&2, Nt.Wd>, no: {t == Some{False{}} :
 # the word of a value
 def Vs(+w: Nt.Wd) -> Data:
   {Nt.Wd.sort(w) == Nt.Sort.value{} : Nt.Sort}
-
-def Sort.is_value(s: Nt.Sort) -> Bool:
-  match s:
-    case Nt.Sort.value{}:
-      True{}
-    case _:
-      False{}
-
-def bad(+w: Nt.Wd, n: {Sort.is_value(Nt.Wd.sort(w)) == False{} : Bool}, h: Vs(w)) -> {False{} == True{} : Bool}:
-  %n : {_ == True{} : Bool}
-  %Equal.sym(Nt.Sort, Nt.Wd.sort(w), Nt.Sort.value{}, h) : {Sort.is_value(_) == True{} : Bool}
-  {==}
-
-def Num.says(+w: Nt.Wd) -> Data:
-  Gc.Alt({T1(Nt.Test.num{Nt.Num.u32{}}, w) == Some{False{}} : Maybe<&2, Bool>}, K.P2({T1(Nt.Test.num{Nt.Num.u32{}}, w) == Some{True{}} : Maybe<&2, Bool>}, Hp.Ex(U32, u => {w == Wu(u) : Nt.Wd})))
-
-def num.says(w: Nt.Wd, h: Vs(w)) -> Num.says(w):
-  match w:
-    case Nt.Wd.ptr{_, _, _, _}:
-      Inl{{==}}
-    case Nt.Wd.ctor{_}:
-      Inl{{==}}
-    case Nt.Wd.odd{_}:
-      Inl{{==}}
-    case Nt.Wd.lab{_}:
-      Inl{{==}}
-    case Nt.Wd.rfl{}:
-      Inl{{==}}
-    case Nt.Wd.opq{}:
-      Inl{{==}}
-    case Nt.Wd.nil{}:
-      Inl{{==}}
-    case Nt.Wd.nat{_}:
-      Inl{{==}}
-    case Nt.Wd.word{_, _}:
-      Inl{{==}}
-    case Nt.Wd.u32{+a}:
-      Inr{({==}, (U32{a}, {==}))}
-    case Nt.Wd.fun{_}:
-      Inl{{==}}
-    case Nt.Wd.exp{_}:
-      Inl{{==}}
-    case Nt.Wd.none{}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.hdr{+a, +b}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.fwd{+a}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.adr{+a}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.num{+a}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.arr{_, _, _, _}:
-      Inl{{==}}
-    case Nt.Wd.flat{+a, +b}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.slot{+a, +b}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-    case Nt.Wd.raw{+a}:
-      K.ff(Num.says(w), bad(w, {==}, h))
-
-def Exact.says(+b: Bool, +w: Nt.Wd) -> Data:
-  Hp.Ex(Bool, q => {T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, w) == Some{q} : Maybe<&2, Bool>})
-
-def exact.says(w: Nt.Wd, +b: Bool, h: Vs(w)) -> Exact.says(b, w):
-  match w:
-    case Nt.Wd.ptr{+a, +e, +c, +uw1791}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.ctor{+a}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.odd{_}:
-      (False{}, {==})
-    case Nt.Wd.lab{+a}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.rfl{}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.opq{}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.nil{}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.nat{+a}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.word{+a, +c}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.u32{+a}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.fun{+a}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.exp{+a}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.none{}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.hdr{+a, +e}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.fwd{+a}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.adr{+a}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.num{+a}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.arr{+a, +e, +c, +uw1792}:
-      (Nt.Label.is(Nt.Wd.label(w), Nt.Name.bool(b)) && Nat.is_eq(0n, Nt.Wd.count(w)), {==})
-    case Nt.Wd.flat{+a, +e}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.slot{+a, +e}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-    case Nt.Wd.raw{+a}:
-      K.ff(Exact.says(b, w), bad(w, {==}, h))
-
-# the numbers of an array of c elements, and what the test says of the word of the Bool
-def Fits(+c: U32, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd) -> Data:
-  Hp.Ex(U32, j => K.P2({wn == Wu(c) : Nt.Wd}, K.P2({wi == Wu(j) : Nt.Wd}, K.P2({U32.is_lt(j, c) == True{} : Bool}, {T1(Nt.Test.exact{Nt.Name.bool(U32.is_lt(j, U32.shr(c))), 0n}, wz) == Some{True{}} : Maybe<&2, Bool>}))))
-
-def F2(+c: U32, +u: U32, +j: U32, +wz: Nt.Wd) -> Data:
-  Fits(c, Wu(u), Wu(j), wz)
-
-# the test of the Bool
-def bool.says.of(+b: Bool, +c: U32, +j: U32, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +lt: {U32.is_lt(j, c) == True{} : Bool}, +e: {U32.is_lt(j, U32.shr(c)) == b : Bool}, +q0: Bool, +eq: {T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, wz) == Some{q0} : Maybe<&2, Bool>}) -> Says(When(T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, wz), r), r, F2(c, c, j, wz)):
-  when(q0, T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, wz), r, r, F2(c, c, j, wz), eq,
-    h => Inr{((j, ({==}, ({==}, (lt, (%Equal.sym(Bool, U32.is_lt(j, U32.shr(c)), b, e) : {T1(Nt.Test.exact{Nt.Name.bool(_), 0n}, wz) == Some{True{}} : Maybe<&2, Bool>}; Equal.trans(Maybe<&2, Bool>, T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, wz), Some{q0}, Some{True{}}, eq, Equal.cong(Bool, Maybe<&2, Bool>, x => Some{x}, q0, True{}, h))))))), {==})})
-
-def bool.says(+b: Bool, +c: U32, +j: U32, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +lt: {U32.is_lt(j, c) == True{} : Bool}, +e: {U32.is_lt(j, U32.shr(c)) == b : Bool}, q: Exact.says(b, wz)) -> Says(When(T1(Nt.Test.exact{Nt.Name.bool(b), 0n}, wz), r), r, F2(c, c, j, wz)):
-  match q:
-    case Tuple{+q0, eq}:
-      bool.says.of(b, c, j, wz, r, lt, e, q0, eq)
-
-def Half2(+u: U32, +j: U32, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
-  Nt.Exp.if.run(T2(Nt.Rel.lt{}, Wu(j), Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{Wu(u)}, None1())), When(T1(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, wz), r), When(T1(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, wz), r))
-
-# the test of the place
-def inside.lt(+c: U32, +j: U32, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +vz: Vs(wz)) -> Says(When(T2(Nt.Rel.lt{}, Wu(j), Some{Wu(c)}), Half2(c, j, wz, r)), r, F2(c, c, j, wz)):
-  when(U32.is_lt(j, c), T2(Nt.Rel.lt{}, Wu(j), Some{Wu(c)}), Half2(c, j, wz, r), r, F2(c, c, j, wz), rel.lt(j, c), +lt =>
-    pick(U32.is_lt(j, U32.shr(c)), T2(Nt.Rel.lt{}, Wu(j), Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{Wu(c)}, None1())), When(T1(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, wz), r), When(T1(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, wz), r), r, F2(c, c, j, wz), rel.half(j, c),
-      +e => bool.says(True{}, c, j, wz, r, lt, e, exact.says(wz, True{}, vz)), +e => bool.says(False{}, c, j, wz, r, lt, e, exact.says(wz, False{}, vz))))
-
-def inside.eq(+c: U32, +u: U32, +j: U32, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +vz: Vs(wz)) -> Says(When(T2(Nt.Rel.eq{}, Wu(u), Count(c)), When(T2(Nt.Rel.lt{}, Wu(j), Some{Wu(u)}), Half2(u, j, wz, r))), r, F2(c, u, j, wz)):
-  when(U32.is_eq(u, c), T2(Nt.Rel.eq{}, Wu(u), Count(c)), When(T2(Nt.Rel.lt{}, Wu(j), Some{Wu(u)}), Half2(u, j, wz, r)), r, F2(c, u, j, wz), rel.count(u, c), h =>
-    (%Equal.sym(U32, u, c, Q.eq.of(u, c, h)) : Says(When(T2(Nt.Rel.lt{}, Wu(j), Some{Wu(_)}), Half2(_, j, wz, r)), r, F2(c, _, j, wz)); inside.lt(c, j, wz, r, vz)))
-
-def when.off(+t: Maybe<&2, Bool>, +r: Maybe<&2, Nt.Wd>, +q: Maybe<&2, Nt.Wd>, -P: Data, no: {t == Some{False{}} : Maybe<&2, Bool>}) -> Says(When(t, r), q, P):
-  Inl{when.no(t, r, no)}
-
-def when.on(+t: Maybe<&2, Bool>, +r: Maybe<&2, Nt.Wd>, +q: Maybe<&2, Nt.Wd>, -P: Data, on: {t == Some{True{}} : Maybe<&2, Bool>}, go: Says(r, q, P)) -> Says(When(t, r), q, P):
-  %Equal.sym(Maybe<&2, Bool>, t, Some{True{}}, on) : Says(When(_, r), q, P)
-  go
-
-def Rest(+c: U32, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>) -> Maybe<&2, Nt.Wd>:
-  When(T2(Nt.Rel.eq{}, wn, Count(c)), When(T2(Nt.Rel.lt{}, wi, Some{wn}),
-    Nt.Exp.if.run(T2(Nt.Rel.lt{}, wi, Nt.Exp.op.run(Nt.Op.prim{Nt.Prim.u32_shr{}}, Some{wn}, None1())), When(T1(Nt.Test.exact{Nt.Name.bool(True{}), 0n}, wz), r), When(T1(Nt.Test.exact{Nt.Name.bool(False{}), 0n}, wz), r))))
-
-def inside.i(+c: U32, +u: U32, +wn: Nt.Wd, +en: {wn == Wu(u) : Nt.Wd}, +wi: Nt.Wd, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +vz: Vs(wz), g: Num.says(wi)) -> Says(When(T1(Nt.Test.num{Nt.Num.u32{}}, wi), Rest(c, wn, wi, wz, r)), r, Fits(c, wn, wi, wz)):
-  match g:
-    case Inl{no}:
-      when.off(T1(Nt.Test.num{Nt.Num.u32{}}, wi), Rest(c, wn, wi, wz, r), r, Fits(c, wn, wi, wz), no)
-    case Inr{Tuple{yes, Tuple{+j, ei}}}:
-      when.on(T1(Nt.Test.num{Nt.Num.u32{}}, wi), Rest(c, wn, wi, wz, r), r, Fits(c, wn, wi, wz), yes,
-        (%Equal.sym(Nt.Wd, wn, Wu(u), en) : Says(Rest(c, _, wi, wz, r), r, Fits(c, _, wi, wz)); %Equal.sym(Nt.Wd, wi, Wu(j), ei) : Says(Rest(c, Wu(u), _, wz, r), r, Fits(c, Wu(u), _, wz)); inside.eq(c, u, j, wz, r, vz)))
-
-def inside.n(+c: U32, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +vi: Vs(wi), +vz: Vs(wz), g: Num.says(wn)) -> Says(Inside(c, wn, wi, wz, r), r, Fits(c, wn, wi, wz)):
-  match g:
-    case Inl{no}:
-      when.off(T1(Nt.Test.num{Nt.Num.u32{}}, wn), When(T1(Nt.Test.num{Nt.Num.u32{}}, wi), Rest(c, wn, wi, wz, r)), r, Fits(c, wn, wi, wz), no)
-    case Inr{Tuple{yes, Tuple{+u, en}}}:
-      when.on(T1(Nt.Test.num{Nt.Num.u32{}}, wn), When(T1(Nt.Test.num{Nt.Num.u32{}}, wi), Rest(c, wn, wi, wz, r)), r, Fits(c, wn, wi, wz), yes, inside.i(c, u, wn, en, wi, wz, r, vz, num.says(wi, vi)))
-
-# LAW: the test gives r when the numbers fit an array of c elements, else nil
-def inside(+c: U32, +wn: Nt.Wd, +wi: Nt.Wd, +wz: Nt.Wd, +r: Maybe<&2, Nt.Wd>, +vn: Vs(wn), +vi: Vs(wi), +vz: Vs(wz)) -> Says(Inside(c, wn, wi, wz, r), r, Fits(c, wn, wi, wz)):
-  inside.n(c, wn, wi, wz, r, vi, vz, num.says(wn, vn))
 
 # Expressions
 # -----------
