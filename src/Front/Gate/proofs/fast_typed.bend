@@ -15,14 +15,14 @@ import ../../../Shared/proofs/split.bend as By
 # the same body or a head in ds).
 
 # every def of ds is covered by a def of ds2 (same name & type, same body or head)
-def Covers(ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>) -> Data:
+def Covers(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>) -> Data:
   match ds:
     case Nil{}:
       Unit
     case Con{Bk.Def{k, T, v, _}, rest}:
       Sigma<&2, &2, Hd.Got<ds2, k, k, T, v>, _ => Covers(rest, ds2)>
 
-def got(ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, c: Covers(ds, ds2), +k: Hd.Name(), +n: Hd.Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Hd.Got<ds2, k, n, T, v>:
+def got(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, c: Covers(ds, ds2), +k: Hd.Name(), +n: Hd.Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Hd.Got<ds2, k, n, T, v>:
   match ds c:
     case Nil{} _:
       Hd.none_some(Hd.Got<ds2, k, n, T, v>, Bk.Def{n, T, v, o}, eg)

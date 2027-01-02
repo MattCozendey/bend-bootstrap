@@ -63,8 +63,58 @@ def export.lt(+x: Nat, +m: Nat, +h: K.Yes(Nat.is_lt(x, m)), +f: K.Yes(N.fits(27n
 def Valid(+fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>) -> Data:
   K.P2(K.Yes(Nt.Fun.all_valid(fs, fs, ds)), K.P2(K.Yes(Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n)), K.Yes(Nt.Fun.is_in(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n))))
 
+# the exports a, r and the two after r are among the m functions
+def exports.valid(+a: Nat, +r: Nat, +m: Nat, +ha: {Nat.is_lt(a, m) == True{} : Bool}, +hl: {Nat.is_lt(2n+r, m) == True{} : Bool}, +f: {N.fits(27n, m) == True{} : Bool}) -> {Mv.Xps.valid(Mp.Exports(a, r), m) == True{} : Bool}:
+  +hs = K.lt.pred(1n+r, m, hl)
+  +hr = K.lt.pred(r, m, hs)
+  +xa = Nat.is_lt(U32.to_nat(U32.from_nat(a)), m)
+  +xr = Nat.is_lt(U32.to_nat(U32.from_nat(r)), m)
+  +xs = Nat.is_lt(U32.to_nat(U32.from_nat(1n+r)), m)
+  +xl = Nat.is_lt(U32.to_nat(U32.from_nat(2n+r)), m)
+  K.and.i(xa, xr && (xs && (xl && True{})), export.lt(a, m, ha, f), K.and.i(xr, xs && (xl && True{}), export.lt(r, m, hr, f), K.and.i(xs, xl && True{}, export.lt(1n+r, m, hs, f), K.and.i(xl, True{}, export.lt(2n+r, m, hl, f), {==}))))
+
+def fine.of(-m: M.Mod, h: {(M.Mod.ok(m) && (Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)))) == True{} : Bool}) -> {In.Mod.fine(m) == True{} : Bool}:
+  h
+
+def limit.fits() -> {N.fits(32n, Nt.Fun.limit()) == True{} : Bool}:
+  N.fits.pred(32n, Nt.Fun.limit(), N.fits.pred(32n, 1n+Nt.Fun.limit(), Va.limit.fits()))
+
+def types.ok(+w: Nat, +h: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}) -> {It.Tys.ok(Mp.Types(w)) == True{} : Bool}:
+  words.ok(w, 0n, Nt.Fun.limit(), (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add.zero(w)) : {Nat.is_le(_, Nt.Fun.limit()) == True{} : Bool}; h : {Nat.is_le(Nat.add(w, 0n), Nt.Fun.limit()) == True{} : Bool}), limit.fits())
+
+# the numbers of a module that has the functions of the program fs, all of them fine
+def join(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), h: Va.Fine(fs, Va.Cn(w, fs, a, r, ns)), +hw: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +hn: {N.fits(27n, List.length(&2, F.Fn, fs)) == True{} : Bool},
+  +hx: {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, fs)) == True{} : Bool}, +hc: {N.fits(32n, 5n+F.len(F.Fns.bytes(fs, Nil{}))) == True{} : Bool}, +hs: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}) -> {In.Mod.fine(Mp.Mod(w, fs, a, r, ns)) == True{} : Bool}:
+  (h1, h2) = h
+  +m = Mp.Mod(w, fs, a, r, ns)
+  +rg = Mp.Regs(Md.Regs.start(Rt.Layout.main()))
+  +xs = Mp.Exports(a, r)
+  +ok = {K.and.i(It.Tys.ok(Mp.Types(w)), F.Fns.ok(fs) && (It.Gls.ok(rg) && It.Xps.ok(xs)), types.ok(w, hw), K.and.i(F.Fns.ok(fs), It.Gls.ok(rg) && It.Xps.ok(xs), h2, {==})) : {M.Mod.ok(m) == True{} : Bool}}
+  +va = {K.and.i(Mv.Fns.valid(fs, Mv.Mod.cn(m)), Mv.Gls.const(rg) && (U32.is_le(U32.from_nat(Rt.Start.pages()), 65536) && Mv.Xps.valid(xs, List.length(&2, F.Fn, fs))), h1, hx) : {Mv.Mod.valid(m) == True{} : Bool}}
+  fine.of(m, K.and.i(M.Mod.ok(m), Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)), ok, K.and.i(Mv.Mod.valid(m), Sc.Secs.fit(M.Mod.secs(m)), va, Si.fit(w, fs, a, r, ns, hw, hn, hc, hs))))
+
+def made(+ss: List<&2, Sl.Slot>, +n: Nu.Nums, +w: Nat, +a: Nat, +r: Nat, +ns: Bs(), +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h1: Nu.Made(n), h2: Sl.Placed(fs, ss, n), h3: Sl.From(ss, fs),
+  h4: {Sl.At(ss, a) == Some{Sl.Slot.alloc{}} : Maybe<&2, Sl.Slot>}, h5: {Sl.At(ss, r) == Some{Sl.Slot.run{}} : Maybe<&2, Sl.Slot>}, +h6: {N.fits(27n, List.length(&2, Sl.Slot, ss)) == True{} : Bool},
+  +h7: {Fi.Below(fs, w) == True{} : Bool}, +h8: {Nat.is_le(w, Nt.Fun.limit()) == True{} : Bool}, +h9: {N.fits(32n, 5n+F.len(F.Fns.bytes(Sl.Slots.fns(ss, n), Nil{}))) == True{} : Bool}, +h10: {N.fits(32n, 11n+F.len(ns)) == True{} : Bool}, +h11: {Sl.At(ss, 2n+r) == Some{Sl.Slot.load{}} : Maybe<&2, Sl.Slot>},
+  v: Valid(fs, ds)) -> {In.Mod.fine(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)) == True{} : Bool}:
+  (v1, v2) = v
+  (v3, v4) = v2
+  +gs = Sl.Slots.fns(ss, n)
+  +cn = Va.Cn(w, gs, a, r, ns)
+  +cx = {Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}} : Ad.Cx}
+  +ht = Va.types(w, gs, a, r, ns, n, h8)
+  +fu = Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6)
+  +j = List.length(&2, Sl.Slot, ss)
+  +e = fns.len(ss, n)
+  +hc = N.fits.part(5n, 32n, F.len(F.Fns.bytes(gs, Nil{})), h9)
+  join(w, gs, a, r, ns, Va.slots(ss, fs, cn, n, ds, w, h3, (h1, (Va.cn.regs(w, gs, a, r, ns), (fu, (ht, h7)))), v1, h7,
+      Va.alloc.fine(w, gs, a, r, ns, n, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n, cx, fu, v3)), Va.run.fine(w, gs, a, r, ns, n, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n, cx, fu, v4)), Va.save.fine(w, gs, a, r, ns, n), Va.load.fine(w, gs, a, r, ns, n), Va.empty.fine(w, gs, a, r, ns, n), hc), h8,
+    (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : {N.fits(27n, _) == True{} : Bool}; h6 : {N.fits(27n, List.length(&2, F.Fn, gs)) == True{} : Bool}),
+    (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : {Mv.Xps.valid(Mp.Exports(a, r), _) == True{} : Bool}; exports.valid(a, r, j, Va.at.lt(ss, a, Sl.Slot.alloc{}, h4), Va.at.lt(ss, 2n+r, Sl.Slot.load{}, h11), h6) : {Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, gs)) == True{} : Bool}),
+    h9, h10)
+
 # a linked module of a valid program is fine
-def fine(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: Sl.Good(l, fs), v: Valid(fs, ds)) -> K.Yes(In.Mod.fine(Sl.Linked.mod(l))):
+def fine(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: Sl.Good(l, fs), v: Valid(fs, ds)) -> {In.Mod.fine(Sl.Linked.mod(l)) == True{} : Bool}:
   match l:
     case Sl.Linked{+ss, +n, +w, +a, +r, +ns}:
       (h1, k2) = h
@@ -72,10 +122,10 @@ def fine(l: Sl.Linked, +fs: List<&2, Nt.Fun>, +ds: List<&2, Nat>, h: Sl.Good(l, 
       (h3, k4) = k3
       (h4, k5) = k4
       (h5, k6) = k5
-      (+h6, k7) = k6
-      (+h7, k8) = k7
-      (+h8, k9) = k8
-      (+h9, k10) = k9
-      (h10, +h11) = k10
-      %Sl.mod.is(ss, n, w, a, r, ns) : K.Yes(In.Mod.fine(_))
-      {\{Tuple: v1 => \{Tuple: v3 => v4 => (+gs = Sl.Slots.fns(ss, n); +cn = Va.Cn(w, gs, a, r, ns); +cx = {Ad.Cx{cn, n, Ad.Lim.none{}, Nil{}} : Ad.Cx}; +ht = Va.types(w, gs, a, r, ns, n, h8); +fu = Va.placed(fs, w, ss, a, r, ns, n, ht, h2, h7, h6); +j = List.length(&2, Sl.Slot, ss); +e = fns.len(ss, n); +hc = N.fits.part(5n, 32n, Sd.Name.len(F.Fns.bytes(gs, Nil{})), h9); {\{Tuple: h12 => h22 => (+m = Mp.Mod(w, gs, a, r, ns); +rg = Mp.Regs(Md.Regs.start(Rt.Layout.main())); +xs2 = Mp.Exports(a, r); +ok = {K.and.i(It.Tys.ok(Mp.Types(w)), F.Fns.ok(gs) && (It.Gls.ok(rg) && It.Xps.ok(xs2)), words.ok(w, 0n, Nt.Fun.limit(), (%Equal.sym(Nat, Nat.add(w, 0n), w, K.add.zero(w)) : K.Yes(Nat.is_le(_, Nt.Fun.limit())); h8 : K.Yes(Nat.is_le(Nat.add(w, 0n), Nt.Fun.limit()))), N.fits.pred(32n, Nt.Fun.limit(), N.fits.pred(32n, 1n+Nt.Fun.limit(), Va.limit.fits()))), K.and.i(F.Fns.ok(gs), It.Gls.ok(rg) && It.Xps.ok(xs2), h22, {==})) : K.Yes(M.Mod.ok(m))}; +va = {K.and.i(Mv.Fns.valid(gs, Mv.Mod.cn(m)), Mv.Gls.const(rg) && (U32.is_le(U32.from_nat(Rt.Start.pages()), 65536) && Mv.Xps.valid(xs2, List.length(&2, F.Fn, gs))), h12, (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : K.Yes(Mv.Xps.valid(Mp.Exports(a, r), _)); (+hs = K.lt.pred(1n+r, j, Va.at.lt(ss, 2n+r, Sl.Slot.load{}, h11)); +hr = K.lt.pred(r, j, hs); +xa = Nat.is_lt(U32.to_nat(U32.from_nat(a)), j); +xr = Nat.is_lt(U32.to_nat(U32.from_nat(r)), j); +xs = Nat.is_lt(U32.to_nat(U32.from_nat(1n+r)), j); +xl = Nat.is_lt(U32.to_nat(U32.from_nat(2n+r)), j); K.and.i(xa, xr && (xs && (xl && True{})), export.lt(a, j, Va.at.lt(ss, a, Sl.Slot.alloc{}, h4), h6), K.and.i(xr, xs && (xl && True{}), export.lt(r, j, hr, h6), K.and.i(xs, xl && True{}, export.lt(1n+r, j, hs, h6), K.and.i(xl, True{}, export.lt(2n+r, j, Va.at.lt(ss, 2n+r, Sl.Slot.load{}, h11), h6), {==}))))) : K.Yes(Mv.Xps.valid(Mp.Exports(a, r), List.length(&2, F.Fn, gs))))) : K.Yes(Mv.Mod.valid(m))}; K.and.i(M.Mod.ok(m), Mv.Mod.valid(m) && Sc.Secs.fit(M.Mod.secs(m)), ok, K.and.i(Mv.Mod.valid(m), Sc.Secs.fit(M.Mod.secs(m)), va, (+n = List.length(&2, F.Fn, gs); +rg = Mp.Regs(Md.Regs.start(Rt.Layout.main())); +c1 = Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{})); +c3 = Sc.List.of(n, It.Nums.bytes(F.Fns.types(gs), Nil{})); +c4 = Sc.Table.bytes(U32.from_nat(n)); +c5 = Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())); +c6 = Sc.List.of(List.length(&2, List<&2, Cod.As>, rg), It.Gls.bytes(rg, Nil{})); +c7 = Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})); +c9 = Sc.Elem.bytes(M.Upto(n, 0n)); +c10 = Sc.List.of(n, F.Fns.bytes(gs, Nil{})); +c0 = F.Sized(M.Name.names(), Mp.Names(ns)); +f0 = {K.and.i(N.fits(32n, Sd.Name.len(c0)), True{}, Si.names.fit(ns, h10), {==}) : K.Yes(Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})))}; +f10 = K.and.i(N.fits(32n, Sd.Name.len(c10)), Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})), Si.code.fit(n, F.Fns.bytes(gs, Nil{}), h9), f0); +f9 = K.and.i(N.fits(32n, Sd.Name.len(c9)), N.fits(32n, Sd.Name.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)})), Si.elem.fit(n, (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : K.Yes(N.fits(27n, _)); h6 : K.Yes(N.fits(27n, List.length(&2, F.Fn, gs))))), f10); +t9 = N.fits(32n, Sd.Name.len(c9)) && (N.fits(32n, Sd.Name.len(c10)) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)}))); +f7 = K.and.i(N.fits(32n, Sd.Name.len(c7)), t9, Si.exports.fit(a, r), f9); +t7 = N.fits(32n, Sd.Name.len(c7)) && t9; +f6 = K.and.i(N.fits(32n, Sd.Name.len(c6)), t7, Si.regs.fit(), f7); +t6 = N.fits(32n, Sd.Name.len(c6)) && t7; +f5 = K.and.i(N.fits(32n, Sd.Name.len(c5)), t6, {==}, f6); +t5 = N.fits(32n, Sd.Name.len(c5)) && t6; +f4 = K.and.i(N.fits(32n, Sd.Name.len(c4)), t5, Si.table.fit(U32.from_nat(n)), f5); +t4 = N.fits(32n, Sd.Name.len(c4)) && t5; +f3 = K.and.i(N.fits(32n, Sd.Name.len(c3)), t4, Si.funcs.fit(n, F.Fns.types(gs), M.types.len(gs), (%Equal.sym(Nat, List.length(&2, F.Fn, gs), j, e) : K.Yes(N.fits(27n, _)); h6 : K.Yes(N.fits(27n, List.length(&2, F.Fn, gs))))), f4); %{{==} : {M.Mod{Mp.Types(w), gs, U32.from_nat(Rt.Start.pages()), Mp.Regs(Md.Regs.start(Rt.Layout.main())), Mp.Exports(a, r), Some{Mp.Names(ns)}} == Mp.Mod(w, gs, a, r, ns) : M.Mod}} : K.Yes(Sc.Secs.fit(M.Mod.secs(_))); %{{==} : {N.fits(32n, Sd.Name.len(Sc.List.of(List.length(&2, It.Ty, Mp.Types(w)), It.Tys.bytes(Mp.Types(w), Nil{})))) && (N.fits(32n, Sd.Name.len(Sc.List.of(List.length(&2, F.Fn, gs), It.Nums.bytes(F.Fns.types(gs), Nil{})))) && (N.fits(32n, Sd.Name.len(Sc.Table.bytes(U32.from_nat(List.length(&2, F.Fn, gs))))) && (N.fits(32n, Sd.Name.len(Sc.Mem.bytes(U32.from_nat(Rt.Start.pages())))) && (N.fits(32n, Sd.Name.len(Sc.List.of(List.length(&2, List<&2, Cod.As>, rg), It.Gls.bytes(rg, Nil{})))) && (N.fits(32n, Sd.Name.len(Sc.List.of(List.length(&2, It.Xp, Mp.Exports(a, r)), It.Xps.bytes(Mp.Exports(a, r), Nil{})))) && (N.fits(32n, Sd.Name.len(Sc.Elem.bytes(M.Upto(List.length(&2, F.Fn, gs), 0n)))) && (N.fits(32n, Sd.Name.len(Sc.List.of(List.length(&2, F.Fn, gs), F.Fns.bytes(gs, Nil{})))) && Sc.Secs.fit(M.names.secs(Some{Mp.Names(ns)}))))))))) == Sc.Secs.fit(M.Mod.secs(M.Mod{Mp.Types(w), gs, U32.from_nat(Rt.Start.pages()), rg, Mp.Exports(a, r), Some{Mp.Names(ns)}})) : Bool}} : K.Yes(_); K.and.i(N.fits(32n, Sd.Name.len(c1)), N.fits(32n, Sd.Name.len(c3)) && t4, Si.types.fit(w, h8), f3))))); \{}} : @h13: Va.Fine(gs, Va.Cn(w, gs, a, r, ns)) -> K.Yes(In.Mod.fine(Mp.Mod(w, gs, a, r, ns)))}(Va.slots(ss, fs, cn, n, ds, w, h3, (h1, (Va.cn.regs(w, gs, a, r, ns), (fu, (ht, h7)))), v1, h7, ((%Equal.sym(Maybe<&2, It.Ty>, Val.Cn.sig(Va.Cn(w, gs, a, r, ns), U32.from_nat(Rt.Rt.alloc())), Some{It.Ty{1n, True{}}}, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.alloc()}, 1n, cx, fu, v3)) : {Bool.and(Typ.Ends.one(Typ.Call.typed(_, [True{}], us => Typ.As.typed([Cod.As.op{Cod.Op.wrap{}}], Va.Cn(w, gs, a, r, ns), False{}, [[It.Width.type(False{})]], us)), False{}), True{}) == True{} : Bool}; {==} : K.Yes(Mv.Fn.valid(Low.Low.fn(Md.Export.alloc(), n), Va.Cn(w, gs, a, r, ns)))), {==}), ((%Equal.sym(Maybe<&2, It.Ty>, Val.Cn.sig(Va.Cn(w, gs, a, r, ns), U32.from_nat(Rt.Rt.run())), Some{It.Ty{2n, True{}}}, Fi.funs(fs, Nt.Fn.rt{Rt.Rt.run()}, 2n, cx, fu, v4)) : {Bool.and(Typ.Ends.one(Typ.Call.typed(_, [True{}, True{}], us => Typ.As.typed([Cod.As.op{Cod.Op.wrap{}}], Va.Cn(w, gs, a, r, ns), False{}, [[It.Width.type(False{})]], us)), False{}), True{}) == True{} : Bool}; {==} : K.Yes(Mv.Fn.valid(Low.Low.fn(Md.Export.run(), n), Va.Cn(w, gs, a, r, ns)))), {==}), ({==}, {==}), ({==}, {==}), ({==}, {==}), hc))); \{}}; \{}} : @v5: Valid(fs, ds) -> K.Yes(In.Mod.fine(Mp.Mod(w, Sl.Slots.fns(ss, n), a, r, ns)))}(v)
+      (h6, k7) = k6
+      (h7, k8) = k7
+      (h8, k9) = k8
+      (h9, k10) = k9
+      (h10, h11) = k10
+      %Sl.mod.is(ss, n, w, a, r, ns) : {In.Mod.fine(_) == True{} : Bool}
+      made(ss, n, w, a, r, ns, fs, ds, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, v)

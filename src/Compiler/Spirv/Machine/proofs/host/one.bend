@@ -150,3 +150,9 @@ def single.of(+s: Nat, +c: Nat, +sc: Nat, +ac: Nat,
   %Equal.sym(Nat, 28n+Nat.add(28n, c), Nat.add(56n, c), Equal.sym(Nat, 56n+c, 56n+c, {==})) : L.Le(71n, _)
   %Equal.sym(Nat, c, sc, ec) : L.Le(71n, Nat.add(56n, _))
   K.le.mono(56n, 15n, sc, K.le.trans(15n, ac, sc, h1, h2))
+def mul.le(n: Nat, +a: Nat, +b: Nat, +h: L.Le(a, b)) -> L.Le(Nat.mul(n, a), Nat.mul(n, b)):
+  match n:
+    case 0n:
+      {==}
+    case 1n++p:
+      K.le.trans(Nat.add(a, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, a)), Nat.add(b, Nat.mul(p, b)), Co.add.le(a, b, Nat.mul(p, a), h), K.le.mono(b, Nat.mul(p, a), Nat.mul(p, b), mul.le(p, a, b, h)))

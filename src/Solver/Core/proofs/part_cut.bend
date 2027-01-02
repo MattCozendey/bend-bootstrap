@@ -93,3 +93,6 @@ def W(T: Bk.Term, ks: Ks()) -> Data:
 def is_cut(-N: Mg.Names, +no: St.NamesOk<N>, +ks: Ks(), -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<N, w, t, T>, h: W(T, ks)) -> Mg.Is<Cuts(N, ks), w, t, T>:
   Ca.carry(N, Cuts(N, ks), Ca.Kept.in{ks}, carried(N, split(N, no), ks), no, w, t, T, p, h)
 
+type Live<-t: U32> is Data:
+  Live{u: U32, e: {u == t : U32}}
+

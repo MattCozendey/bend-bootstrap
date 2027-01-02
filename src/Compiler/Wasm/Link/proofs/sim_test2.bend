@@ -118,7 +118,7 @@ def bits.of(y: Nt.Wd, +x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +b: Bool, +hy: U32
       K.and.f(Te.is_some.of2(x))
     case Nt.Wd.word{+c, +x0}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, y), Se.kind(n, y, hy, ly, m, ry, {==})) : {Bool.and(Te.is_some.of2(x), Ra.Range(_, 18, 32)) == b : Bool}
-      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 18, 32), Nat.is_lt(c, 32n), Kd.same(Ra.Range(Em.Kind.word(c), 18, 32), Nat.is_lt(c, 32n), K.each(~Kd.Room.is, 32n, c, {==}, Kd.size(n, c, x0, Se.Whole.ok(n, y, hy, ly, ry))))) : {Bool.and(Te.is_some.of2(x), _) == b : Bool}
+      %Equal.sym(Bool, Ra.Range(Em.Kind.word(c), 18, 32), Nat.is_lt(c, 32n), Kd.same(Ra.Range(Em.Kind.word(c), 18, 32), Nat.is_lt(c, 32n), K.each(~Kd.Room.is.one, 32n, c, {==}, Kd.size(n, c, x0, Se.Whole.ok(n, y, hy, ly, ry))))) : {Bool.and(Te.is_some.of2(x), _) == b : Bool}
       K.some.inj(Bool, Bool.and(Te.is_some.of2(x), Nat.is_lt(c, 32n)), b, e)
     case Nt.Wd.u32{+x0}:
       %Equal.sym(U32, U32.shrn(hy, 7n), Lk.Wd.kind(n, y), Se.kind(n, y, hy, ly, m, ry, {==})) : {Bool.and(Te.is_some.of2(x), Ra.Range(_, 18, 32)) == b : Bool}

@@ -1233,3 +1233,32 @@ def fields.at(p: Nat, v: Fl.Val, +a: Sv.Ad, +n: Nat, +x: Ss.Fix, +fine: Ss.Fix.f
       K.ff(Packed(x, h, k, Total(vs, Fl.Val.fields(p0, v)), Bound(x, p0), n, Fields.word(x, n, v, a, h, vs, k, m)), term)
     case +p0 Fl.Val.con{_, _}:
       K.ff(Packed(x, h, k, Total(vs, Fl.Val.fields(p0, v)), Bound(x, p0), n, Fields.word(x, n, v, a, h, vs, k, m)), term)
+
+def tree.count(vs: Fl.Val, +good: Ss.T(Re.Val.is_good(vs, Re.Place.fields{}))) -> {Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}:
+  match vs:
+    case Fl.Val.nil{}:
+      {==}
+    case Fl.Val.con{+a, +b}:
+      Equal.cong(Nat, Nat, n => 1n+n, Gc.Tree.count(Re.Val.tree(b, True{})), Fl.Val.length(b), tree.count(b, Rk.field.rest(a, b, good)))
+    case Fl.Val.lab{_}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.rfl{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.opq{}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.tup{_, _, _}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.ctor{_, _}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.nat{_}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.u32{_}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.word{_, _}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.odd{_}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.fun{_, _}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)
+    case Fl.Val.exp{_, _}:
+      K.ff({Gc.Tree.count(Re.Val.tree(vs, True{})) == Fl.Val.length(vs) : Nat}, good)

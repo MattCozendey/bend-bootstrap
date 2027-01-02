@@ -261,3 +261,6 @@ def exp.use(t: Maybe<&2, Dr.Tpl>, +kd: List<&2, Cd.Def>, +l: D.Fit, +vs: Fl.Val,
       no.use(G(x), x, h)
     case None{} _:
       no.use(G(x), x, h)
+
+def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
+  Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_t(_); Unit{} : Empty))

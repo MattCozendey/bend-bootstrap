@@ -122,7 +122,7 @@ def closed_shift.law(g: At.G) -> At.Law:
     case At.G{d, c, _, _, _, _, _}:
       At.Law{Nil{}, Con{At.Act.shift{d, Con{At.Off.add{c}, Nil{}}}, Nil{}}, Con{At.Cond.closed{Nil{}}, Nil{}}}
 
-def closed_shift.leaf(+g: At.G, +n: Nat, +l: At.Leaf, +hh: At.Of(closed_shift.law(g), n, At.Leaf.tm(l))) -> At.Is(closed_shift.law(g), n, At.Leaf.tm(l)):
+def closed_shift.leaf(+g: At.G, +n: Nat, +l: At.Leaf, hh: At.Of(closed_shift.law(g), n, At.Leaf.tm(l))) -> At.Is(closed_shift.law(g), n, At.Leaf.tm(l)):
   match g l:
     case At.G{+d, +c, _, _, _, _, _} At.Leaf.var{+p0}:
       +h = {K.and.l(Th.Term.is_closed(Bk.Term.Var{p0}, n), True{}, hh) : K.Yes(Th.Term.is_closed(Bk.Term.Var{p0}, n))}
@@ -141,7 +141,7 @@ def closed_subst.law(g: At.G) -> At.Law:
     case At.G{c, _, _, _, e, _, _}:
       At.Law{Nil{}, Con{At.Act.subst{e, Con{At.Off.add{c}, Nil{}}}, Nil{}}, Con{At.Cond.closed{Nil{}}, Nil{}}}
 
-def closed_subst.leaf(+g: At.G, +n: Nat, +l: At.Leaf, +hh: At.Of(closed_subst.law(g), n, At.Leaf.tm(l))) -> At.Is(closed_subst.law(g), n, At.Leaf.tm(l)):
+def closed_subst.leaf(+g: At.G, +n: Nat, +l: At.Leaf, hh: At.Of(closed_subst.law(g), n, At.Leaf.tm(l))) -> At.Is(closed_subst.law(g), n, At.Leaf.tm(l)):
   match g l:
     case At.G{+c, _, _, _, +e, _, _} At.Leaf.var{+p0}:
       +h = {K.and.l(Th.Term.is_closed(Bk.Term.Var{p0}, n), True{}, hh) : K.Yes(Th.Term.is_closed(Bk.Term.Var{p0}, n))}
@@ -171,7 +171,7 @@ def shift_shift.law(g: At.G) -> At.Law:
     case At.G{+k, +d, +c, _, _, _, _}:
       At.Law{Con{At.Act.shift{k, Nil{}}, Con{At.Act.shift{d, Con{At.Off.add{c}, Con{At.Off.add{k}, Nil{}}}}, Nil{}}}, Con{At.Act.shift{d, Con{At.Off.add{c}, Nil{}}}, Con{At.Act.shift{k, Nil{}}, Nil{}}}, Nil{}}
 
-def shift_shift.leaf(+g: At.G, +b: Nat, +l: At.Leaf, -_h: At.Of(shift_shift.law(g), b, At.Leaf.tm(l))) -> At.Is(shift_shift.law(g), b, At.Leaf.tm(l)):
+def shift_shift.leaf(+g: At.G, +b: Nat, +l: At.Leaf, _h: At.Of(shift_shift.law(g), b, At.Leaf.tm(l))) -> At.Is(shift_shift.law(g), b, At.Leaf.tm(l)):
   match g l:
     case At.G{+k, +d, +c, _, _, _, _} At.Leaf.var{+p0}:
       shift_shift.var(Nat.is_lt(p0, b), p0, k, b, d, c, {==})
@@ -193,7 +193,7 @@ def shift_merge.law(g: At.G) -> At.Law:
     case At.G{+c, +d, +k, _, _, _, _}:
       At.Law{Con{At.Act.shift{Nat.add(c, d), Nil{}}, Con{At.Act.shift{k, Con{At.Off.add{c}, Nil{}}}, Nil{}}}, Con{At.Act.shift{Nat.add(Nat.add(c, d), k), Nil{}}, Nil{}}, Nil{}}
 
-def shift_merge.leaf(+g: At.G, +b: Nat, +l: At.Leaf, -_h: At.Of(shift_merge.law(g), b, At.Leaf.tm(l))) -> At.Is(shift_merge.law(g), b, At.Leaf.tm(l)):
+def shift_merge.leaf(+g: At.G, +b: Nat, +l: At.Leaf, _h: At.Of(shift_merge.law(g), b, At.Leaf.tm(l))) -> At.Is(shift_merge.law(g), b, At.Leaf.tm(l)):
   match g l:
     case At.G{+c, +d, +k, _, _, _, _} At.Leaf.var{+p0}:
       By.bool(Nat.is_lt(p0, b), lt => @+h: {lt == Nat.is_lt(p0, b) : Bool} -> {Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(Ev.Term.shift.at(lt, p0, Nat.add(c, d)), Nat.add(b, c)), Ev.Term.shift.at(lt, p0, Nat.add(c, d)), k)} == Bk.Term.Var{Ev.Term.shift.at(lt, p0, Nat.add(Nat.add(c, d), k))} : Bk.Term}, +h => (%S.lt_add(p0, b, c, h) : {Bk.Term.Var{Ev.Term.shift.at(_, p0, k)} == Bk.Term.Var{p0} : Bk.Term}; {==}), h => (%ge_add_in(p0, b, c, d, h) : {Bk.Term.Var{Ev.Term.shift.at(_, Nat.add(p0, Nat.add(c, d)), k)} == Bk.Term.Var{Nat.add(p0, Nat.add(Nat.add(c, d), k))} : Bk.Term}; %K.add.assoc(p0, Nat.add(c, d), k) : {Bk.Term.Var{Nat.add(Nat.add(p0, Nat.add(c, d)), k)} == Bk.Term.Var{_} : Bk.Term}; {==}))({==})
@@ -209,7 +209,7 @@ def subst_shift.law(g: At.G) -> At.Law:
     case At.G{+k, +d, _, _, +e, _, _}:
       At.Law{Con{At.Act.shift{k, Nil{}}, Con{At.Act.subst{e, Con{At.Off.add{d}, Con{At.Off.add{k}, Nil{}}}}, Nil{}}}, Con{At.Act.subst{e, Con{At.Off.add{d}, Nil{}}}, Con{At.Act.shift{k, Nil{}}, Nil{}}}, Nil{}}
 
-def subst_shift.leaf(+g: At.G, +c: Nat, +l: At.Leaf, -_h: At.Of(subst_shift.law(g), c, At.Leaf.tm(l))) -> At.Is(subst_shift.law(g), c, At.Leaf.tm(l)):
+def subst_shift.leaf(+g: At.G, +c: Nat, +l: At.Leaf, _h: At.Of(subst_shift.law(g), c, At.Leaf.tm(l))) -> At.Is(subst_shift.law(g), c, At.Leaf.tm(l)):
   match g l:
     case At.G{+k, +d, _, _, +e, _, _} At.Leaf.var{+p0}:
       -t3 = Ev.Term.shift(Ev.Env.sub(e, Nat.sub(Nat.add(p0, k), Nat.add(Nat.add(c, d), k))), Nat.add(Nat.add(c, d), k), 0n)
@@ -229,7 +229,7 @@ def unshift_at.law(g: At.G) -> At.Law:
     case At.G{+k, +d, _, _, _, x, _}:
       At.Law{Con{At.Act.shift{Nat.add(k, d), Nil{}}, Nil{}}, Con{At.Act.shift{1n+Nat.add(k, d), Nil{}}, Con{At.Act.subst{Con{x, Nil{}}, Con{At.Off.add{k}, Nil{}}}, Nil{}}}, Nil{}}
 
-def unshift_at.leaf(+g: At.G, +b: Nat, +l: At.Leaf, -_h: At.Of(unshift_at.law(g), b, At.Leaf.tm(l))) -> At.Is(unshift_at.law(g), b, At.Leaf.tm(l)):
+def unshift_at.leaf(+g: At.G, +b: Nat, +l: At.Leaf, _h: At.Of(unshift_at.law(g), b, At.Leaf.tm(l))) -> At.Is(unshift_at.law(g), b, At.Leaf.tm(l)):
   match g l:
     case At.G{+k, +d, _, _, _, +x, _} At.Leaf.var{+p0}:
       By.bool(Nat.is_lt(p0, b), lt => @+h: {lt == Nat.is_lt(p0, b) : Bool} -> {Bk.Term.Var{Ev.Term.shift.at(lt, p0, Nat.add(k, d))} == Ev.Term.lift(Con{x, Nil{}}, Nat.add(b, k), Ev.Term.shift.at(lt, p0, 1n+Nat.add(k, d))) : Bk.Term}, +h => S.lift_lt(Con{x, Nil{}}, Nat.add(b, k), p0, S.lt_add(p0, b, k, h)), h => (%Equal.sym(Nat, Nat.add(p0, 1n+Nat.add(k, d)), 1n+Nat.add(p0, Nat.add(k, d)), K.add.succ(p0, Nat.add(k, d))) : {Bk.Term.Var{Nat.add(p0, Nat.add(k, d))} == Ev.Term.lift(Con{x, Nil{}}, Nat.add(b, k), _) : Bk.Term}; S.lift_gt(x, Nat.add(b, k), Nat.add(p0, Nat.add(k, d)), ge_add_in(p0, b, k, d, h))))({==})
@@ -245,7 +245,7 @@ def shift_inst.at.law(g: At.G) -> At.Law:
     case At.G{+d, +c, _, _, _, +v, _}:
       At.Law{Con{At.Act.subst{Con{v, Nil{}}, Nil{}}, Con{At.Act.shift{d, Con{At.Off.add{c}, Nil{}}}, Nil{}}}, Con{At.Act.shift{d, Con{At.Off.add{c}, Con{At.Off.up{}, Nil{}}}}, Con{At.Act.subst{Con{Ev.Term.shift(v, d, c), Nil{}}, Nil{}}, Nil{}}}, Nil{}}
 
-def shift_inst.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, -_h: At.Of(shift_inst.at.law(g), k, At.Leaf.tm(l))) -> At.Is(shift_inst.at.law(g), k, At.Leaf.tm(l)):
+def shift_inst.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, _h: At.Of(shift_inst.at.law(g), k, At.Leaf.tm(l))) -> At.Is(shift_inst.at.law(g), k, At.Leaf.tm(l)):
   match g l:
     case At.G{+d, +c, _, _, _, +v, _} At.Leaf.var{+p0}:
       -t3 = Ev.Term.shift(Ev.Term.shift(v, k, 0n), d, Nat.add(k, c))
@@ -261,7 +261,7 @@ def inst_subst.at.law(g: At.G) -> At.Law:
     case At.G{+d, _, _, _, +e, +x, _}:
       At.Law{Con{At.Act.subst{Con{x, Nil{}}, Nil{}}, Con{At.Act.subst{e, Con{At.Off.add{d}, Nil{}}}, Nil{}}}, Con{At.Act.subst{e, Con{At.Off.add{d}, Con{At.Off.up{}, Nil{}}}}, Con{At.Act.subst{Con{Ev.Term.subst(x, e, d), Nil{}}, Nil{}}, Nil{}}}, Nil{}}
 
-def inst_subst.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, -_h: At.Of(inst_subst.at.law(g), k, At.Leaf.tm(l))) -> At.Is(inst_subst.at.law(g), k, At.Leaf.tm(l)):
+def inst_subst.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, _h: At.Of(inst_subst.at.law(g), k, At.Leaf.tm(l))) -> At.Is(inst_subst.at.law(g), k, At.Leaf.tm(l)):
   match g l:
     case At.G{+d, _, _, _, +e, +x, _} At.Leaf.var{+p0}:
       -t5 = Ev.Term.subst(Ev.Term.shift(x, k, 0n), e, Nat.add(k, d))
@@ -308,7 +308,7 @@ def bound_shift.law(g: At.G) -> At.Law:
     case At.G{+lo, +n, +k, +c, _, _, _}:
       At.Law{Con{At.Act.shift{k, Nil{}}, Con{At.Act.bound{lo, n, Con{At.Off.add{c}, Con{At.Off.add{k}, Nil{}}}}, Nil{}}}, Con{At.Act.bound{lo, n, Con{At.Off.add{c}, Nil{}}}, Con{At.Act.shift{k, Nil{}}, Nil{}}}, Nil{}}
 
-def bound_shift.leaf(+g: At.G, +b: Nat, +l: At.Leaf, -_h: At.Of(bound_shift.law(g), b, At.Leaf.tm(l))) -> At.Is(bound_shift.law(g), b, At.Leaf.tm(l)):
+def bound_shift.leaf(+g: At.G, +b: Nat, +l: At.Leaf, _h: At.Of(bound_shift.law(g), b, At.Leaf.tm(l))) -> At.Is(bound_shift.law(g), b, At.Leaf.tm(l)):
   match g l:
     case At.G{+lo, +n, +k, +c, _, _, _} At.Leaf.var{+p0}:
       shift_shift.var(Nat.is_lt(p0, b), p0, k, b, n, c, {==})
@@ -324,7 +324,7 @@ def bound_inst.at.law(g: At.G) -> At.Law:
     case At.G{+lo, +n, +c, _, _, +v, _}:
       At.Law{Con{At.Act.subst{Con{v, Nil{}}, Nil{}}, Con{At.Act.bound{lo, n, Con{At.Off.add{c}, Nil{}}}, Nil{}}}, Con{At.Act.bound{lo, n, Con{At.Off.add{c}, Con{At.Off.up{}, Nil{}}}}, Con{At.Act.subst{Con{At.Term.bound(v, lo, n, c), Nil{}}, Nil{}}, Nil{}}}, Nil{}}
 
-def bound_inst.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, -_h: At.Of(bound_inst.at.law(g), k, At.Leaf.tm(l))) -> At.Is(bound_inst.at.law(g), k, At.Leaf.tm(l)):
+def bound_inst.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, _h: At.Of(bound_inst.at.law(g), k, At.Leaf.tm(l))) -> At.Is(bound_inst.at.law(g), k, At.Leaf.tm(l)):
   match g l:
     case At.G{+lo, +n, +c, _, _, +v, _} At.Leaf.var{+p0}:
       -t3 = At.Term.bound(Ev.Term.shift(v, k, 0n), lo, n, Nat.add(k, c))
@@ -356,7 +356,7 @@ def go_inst(b: At.Act, +f: Bk.Term, +v: Bk.Term, +c: Nat) -> {At.go(b, Ev.Term.i
 def closed_more.law(d: Nat) -> At.Imp:
   At.Imp{Nil{}, Con{At.Cond.closed{Nil{}}, Nil{}}, At.Cond.closed{Con{At.Off.add{d}, Nil{}}}}
 
-def closed_more.leaf(+d: Nat, +x: Nat, +l: At.Leaf, +h: At.Given(closed_more.law(d), x, At.Leaf.tm(l))) -> At.Has(closed_more.law(d), x, At.Leaf.tm(l)):
+def closed_more.leaf(+d: Nat, +x: Nat, +l: At.Leaf, h: At.Given(closed_more.law(d), x, At.Leaf.tm(l))) -> At.Has(closed_more.law(d), x, At.Leaf.tm(l)):
   match l:
     case At.Leaf.var{+i}:
       Equal.sym(Bool, True{}, Nat.is_lt(i, Nat.add(x, d)), S.lt_add(i, x, d, Equal.sym(Bool, Nat.is_lt(i, x), True{}, K.and.l(Nat.is_lt(i, x), True{}, h))))

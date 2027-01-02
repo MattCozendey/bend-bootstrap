@@ -77,17 +77,41 @@ def Ended(-e: R.End, -s: Ex.Wasm.Store, -ds: Do.Asks(), +g: Nat, +a: Nat, -v: Wm
   Either<&2, &2, K.P2({v == Wm.Wasm.Call.not_done{} : Wm.Wasm.Call}, K.Yes(Nat.is_lt(g, a))),
     Sigma<&2, &2, Cn.Bits(), b => Sigma<&2, &2, Nat, u => K.P2({v == Ml.End.call(e, Bo.With(s, b), ds, u) : Wm.Wasm.Call}, K.P2(K.Yes(Nat.is_le(u, g)), K.Yes(Nat.is_le(u, a))))>>>
 
-def ended.of(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, ho: K.Yes(Bo.End.ours(e)), x: R.Ends(fx, c, e, s, ds, a)) -> Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
+# Fuel
+# ----
+
+def le.not(a: Nat, b: Nat, h: {Nat.is_le(a, b) == False{} : Bool}) -> {Nat.is_lt(b, a) == True{} : Bool}:
+  match a b:
+    case 0n +b0:
+      K.ft({Nat.is_lt(b0, 0n) == True{} : Bool}, Equal.trans(Bool, True{}, Nat.is_le(0n, b0), False{}, Equal.sym(Bool, Nat.is_le(0n, b0), True{}, K.le.of_zero(b0)), h))
+    case 1n+_ 0n:
+      {==}
+    case 1n+x 1n+y:
+      le.not(x, y, h)
+
+def ended.at(+j: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, +eb: {Nat.is_le(1n+j, g) == True{} : Bool}, +hl: Ml.Long(j, fx, c), +ha: {Nat.is_le(1n+j, a) == True{} : Bool}, h: Bo.Off(Ml.Real.steps(1n+j, fx, c), e, s, ds)) ->
+  Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
+  (+b, h1) = h
+  Inr{(b, (1n+j, ((%K.le.sub(1n+j, g, eb) : {Ml.resume(_, 0n, fx, c) == Ml.End.call(e, Bo.With(s, b), ds, 1n+j) : Wm.Wasm.Call};
+    %K.add.zero(j) : {Ml.resume(Nat.add(1n+j, Nat.sub(g, 1n+j)), 0n, fx, c) == Ml.End.call(e, Bo.With(s, b), ds, 1n+_) : Wm.Wasm.Call};
+    Ml.done(j, fx, c, e, Bo.With(s, b), ds, hl, h1, Nat.sub(g, 1n+j), 0n)
+    : {Ml.resume(g, 0n, fx, c) == Ml.End.call(e, Bo.With(s, b), ds, 1n+j) : Wm.Wasm.Call}), (eb, ha))))}
+
+def ended.if(b: Bool, +j: Nat, +g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, +eb: {Nat.is_le(1n+j, g) == b : Bool}, +ho: {Bo.End.ours(e) == True{} : Bool}, +hl: R.Long(j, fx, c), +ha: {Nat.is_le(1n+j, a) == True{} : Bool}, +h: {R.Cfg.steps(1n+j, fx, c) == R.Cfg.off{e, s, ds} : R.Cfg}) ->
+  Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
+  match b:
+    case True{}:
+      ended.at(j, g, fx, c, e, s, ds, a, eb, Bo.long(j, fx, c, hl), ha, Bo.ends(1n+j, fx, c, e, s, ds, ho, h))
+    case False{}:
+      +l = {le.not(1n+j, g, eb) : {Nat.is_lt(g, 1n+j) == True{} : Bool}}
+      +lj = {K.lt.le(g, 1n+j, l) : {Nat.is_le(g, j) == True{} : Bool}}
+      Inl{(Ml.not_done(g, fx, c, Ml.shorter(g, Nat.sub(j, g), fx, c, (%Equal.sym(Nat, Nat.add(g, Nat.sub(j, g)), j, K.le.sub(g, j, lj)) : Ml.Long(_, fx, c); Bo.long(j, fx, c, hl) : Ml.Long(Nat.add(g, Nat.sub(j, g)), fx, c))), 0n), K.lt.le.lt(g, 1n+j, a, l, ha))}
+
+def ended.of(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, ho: {Bo.End.ours(e) == True{} : Bool}, x: R.Ends(fx, c, e, s, ds, a)) -> Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):
   (+j, q) = x
   (q1, h) = q
-  (+hl, +ha) = q1
-  +t8 = Bo.long(j, fx, c, hl)
-  +t7 = Ml.Real.steps(j, fx, c)
-  -t6 = Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c))
-  -t4 = Nat.add(j, 0n)
-  -t3 = Ml.resume(Nat.sub(g, 1n+j), 1n+t4, fx, Ml.Real.step(fx, t7))
-  +t2 = Ml.Real.steps(1n+j, fx, c)
-  By.bool.of(Nat.is_le(1n+j, g), b => t6, +eb => {\{Tuple: +b2 => h1 => (-t5 = Bo.With(s, b2); (-t1 = Ml.End.call(e, t5, ds, 1n+t4); Inr{(b2, (1n+j, ((%K.le.sub(1n+j, g, eb) : {Ml.resume(_, 0n, fx, c) == Ml.End.call(e, t5, ds, 1n+j) : Wm.Wasm.Call}; %K.add.zero(j) : {Ml.resume(Nat.add(1n+j, Nat.sub(g, 1n+j)), 0n, fx, c) == Ml.End.call(e, t5, ds, 1n+_) : Wm.Wasm.Call}; (%K.add.succ(j, Nat.sub(g, 1n+j)) : {Ml.resume(_, 0n, fx, c) == t1 : Wm.Wasm.Call}; %Equal.trans(Wm.Wasm.Call, Ml.resume(1n+Nat.sub(g, 1n+j), t4, fx, t7), t3, t1, Ml.go.step(fx, t7, t8, Nat.sub(g, 1n+j), t4), (%Ml.step.last(j, fx, c) : {Ml.resume(Nat.sub(g, 1n+j), 1n+t4, fx, _) == t1 : Wm.Wasm.Call}; %Equal.sym(R.Cfg, t2, R.Cfg.off{e, t5, ds}, h1) : {Ml.resume(Nat.sub(g, 1n+j), 1n+t4, fx, _) == t1 : Wm.Wasm.Call}; {==} : {t3 == t1 : Wm.Wasm.Call})) : {Ml.resume(Nat.add(j, 1n+Nat.sub(g, 1n+j)), 0n, fx, c) == _ : Wm.Wasm.Call}; Ml.go.steps(j, fx, c, t8, 1n+Nat.sub(g, 1n+j), 0n)) : {Ml.resume(g, 0n, fx, c) == Ml.End.call(e, t5, ds, 1n+j) : Wm.Wasm.Call}), (eb, ha))))})); \{}} : @h2: Bo.Off(t2, e, s, ds) -> t6}({\{Inl: x => K.ft(Bo.Off(t2, e, s, ds), (%ho : {_ == False{} : Bool}; x)); \{Inr: \{Tuple: j2 => \{Tuple: d => \{Tuple: b => \{Tuple: p => \{Tuple: g => f => Bo.near.off.of(d, j2, fx, t2, b, e, s, ds, p, g, f); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}} : @n5: Bo.Nearly(fx, R.Cfg.off{e, s, ds}, t2) -> Bo.Off(t2, e, s, ds)}((%h : Bo.Nearly(fx, _, t2); Bo.nearly.steps(1n+j, fx, c, c, Bo.start.of(fx, c, Bo.with.same(c))) : Bo.Nearly(fx, R.Cfg.off{e, s, ds}, t2)))), eb => (+l = {K.le.false.lt(1n+j, g, eb) : K.Yes(Nat.is_lt(g, 1n+j))}; +lj = {K.lt.le(g, 1n+j, l) : K.Yes(Nat.is_le(g, j))}; Inl{(Ml.not_done(g, fx, c, Ml.shorter(g, Nat.sub(j, g), fx, c, (%Equal.sym(Nat, Nat.add(g, Nat.sub(j, g)), j, K.le.sub(g, j, lj)) : Ml.Long(_, fx, c); t8 : Ml.Long(Nat.add(g, Nat.sub(j, g)), fx, c))), 0n), K.lt.le.lt(g, 1n+j, a, l, ha))}))
+  (hl, ha) = q1
+  ended.if(Nat.is_le(1n+j, g), j, g, fx, c, e, s, ds, a, {==}, ho, hl, ha, h)
 
 # the run ends in our code (ho)
 def ended(+g: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +ds: Do.Asks(), +a: Nat, ho: K.Yes(Bo.End.ours(e)), +hc: K.Yes(R.Cfg.is_on(c)), p: R.Goes(fx, c, R.Cfg.off{e, s, ds}, a, 0n)) -> Ended(e, s, ds, g, a, Ml.resume(g, 0n, fx, c)):

@@ -153,3 +153,12 @@ def value(o: Nt.Op, a: Nt.Arg.Of(Nt.Op.first(o)), b: Nt.Arg.Of(Nt.Op.second(o)),
     case Nt.Op.keep{} +w +v h0: fit(Nt.Wd.is_value(w) && Nt.Wd.is_value(v), Nt.Wd.with_u(w, Nt.Wd.u(w) && Nt.Wd.u(v)), _ => with_u(w, Nt.Wd.u(w) && Nt.Wd.u(v), h0))
     case Nt.Op.own{} +w +v h0: fit(Nt.Wd.has_room(w) && Nt.Wd.is_value(v), Nt.Wd.with_u(w, Nt.Wd.u(w) || Nt.Wd.u(v)), _ => with_u(w, Nt.Wd.u(w) || Nt.Wd.u(v), h0))
     case Nt.Op.fresh{} +w _ h0: fit(Nt.Wd.has_room(w), Nt.Wd.with_u(w, True{}), _ => with_u(w, True{}, h0))
+
+def all.get(-m: Maybe<&2, Nt.Wd>, -w: Nt.Wd, e: {m == Some{w} : Maybe<&2, Nt.Wd>}, a: All(m)) -> {Few(w) == True{} : Bool}:
+  %e : All(_)
+  a
+
+# FACT: what o gives has few fields, when its first operand has few
+def calc(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd, h: {Few(x) == True{} : Bool}, e: {Nt.Op.calc(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Few(w) == True{} : Bool}:
+  Nc.calc(o, x, y, w, u => v => {Few(u) == True{} : Bool} -> {Few(w) == True{} : Bool}, e,
+    +a => +b => ev => g => all.get(Nt.Op.value(o, a, b), w, ev, value(o, a, b, x, g)))(h)

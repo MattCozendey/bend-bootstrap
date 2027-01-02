@@ -265,3 +265,5 @@ def Runs(-p: Fs.Prog, -x: R.Cx, -n: Nat, -q: Nat, -s: Fl.State) -> Data:
 def Block.right(-p: Fs.Prog, -E: D.Env, -f: Nt.Fn, -t: Dr.Tpl, -c: Fl.Code) -> Type:
   @+x: R.Cx -> @+n: Nat -> @+env: Fl.Val -> @+fs: List<&2, Fl.Frame> -> @+kf: List<&2, Cd.Frame> ->
     @e: {R.Cx.env(x) == E : D.Env} -> @+b: Begins(f, t, x, n, env, fs, kf) -> @+r: Real(x) -> Runs(p, x, n, Rank.of(f, t), Fl.State{c, env, fs})
+def Alt(-A: Data, -B: Data) -> Data:
+  Sigma<&2, &2, Bool, b => R.Data.if(b, A, B)>

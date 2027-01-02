@@ -194,3 +194,6 @@ def words.put.set(ws: List<&2, Nt.Wd>, +k: Nat, +m: Mm.Buffers, +b: U32, +q: Nat
   +f31q = {N.fits.more(29n, 2n, Q.times2(13n, q), f29q) : K.Yes(N.fits(31n, Q.times2(13n, q)))}
   +hfk = N.fits.le(31n, Nat.add(k, i), Q.times2(13n, q), L.le([Nat.add(k, i), Q.times2(13n, q)], [L.f.P()], L.V{0n}, L.V{1n}, (hki, {==})), f31q)
   words.put.set.go(ws, k, m, b, q, l0, h0, m2, n, w, i, p, sz, fq, f31q, hfk, hki, hf, hr, h)
+def fits.u32.nat(+n: Nat) -> {Nt.Nat.fits(n) == N.fits(32n, n) : Bool}:
+  %Equal.sym(U32, U32.from_nat(n), Gr.U(n), N.u32.from(n)) : {Nat.is_eq(U32.to_nat(_), n) == N.fits(32n, n) : Bool}
+  {==}

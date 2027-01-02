@@ -20,7 +20,8 @@ def arg.enter(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +dead: Bool, +s: Li
   K.Kd(Nv.Call.arg.enter(me, o, dead, s, v, x, ps, c), kd, C.E3(), K.Sort.term{}):
   match o:
     case Nv.Ops{+ops, +p, +n}:
-      (+X, he, +hz, ha, +hn) = t
+      (+X, he, +hz, ha, hn_c) = t
+      +hn = {hn_c : {O.len(X) == n : Nat}}
       +L = {K.Sort.list{} : K.Sort}
       +Y1 = K.Sorts.snoc(X, L)
       +n1 = O.len.snoc2(X, L, n, hn)
@@ -28,7 +29,7 @@ def arg.enter(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +dead: Bool, +s: Li
       +c2 = Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n, ps, Cd.Atom.loc{1n+n}, c)
       +e0 = O.as.ext(Nv.Atom.e(), kd, X1, X, L, hz, O.as.ext(Nv.Atom.e(), kd, C.E3(), X1, L, hy, {==}))
       +z0 = O.as.ext(Nv.Atom.all(), kd, X1, X, L, hz, O.as.ext(Nv.Atom.all(), kd, C.E3(), X1, L, hy, {==}))
-      O.ex.kd(ops, kd, C.E3(), X, Cd.Code.con{x, p, Te.con.flag(dead, n, c2)}, K.Sort.term{}, he,
+      O.ex.kd(ops, kd, C.E3(), X, Cd.Code.con{x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2}}, K.Sort.term{}, he,
         (O.as.ext(x, kd, X1, X, K.Sort.term{}, hz, hx), ha, {==}, O.at.new2(X, L, n, hn),
           C.trim.kd(ps, me, s, v, Nv.Atom.e(), 2n+n, Cd.Atom.loc{1n+n}, c, kd, Y2, K.Sort.term{}, O.as.snocs([L, L], Nv.Atom.e(), kd, X, L, e0), O.len.snoc2(Y1, L, 1n+n, n1),
             C.pv.of(ps, me, kd, Y2, Cd.Atom.loc{1n+n}, O.at.new2(Y1, L, 1n+n, n1), O.as.snocs([L, L], Nv.Atom.all(), kd, X, L, z0)), k)))

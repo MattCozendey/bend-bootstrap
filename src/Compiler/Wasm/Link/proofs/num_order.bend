@@ -94,7 +94,7 @@ def u32.same.r(+a: U32, +b: U32, -c: U32, h: {U32.cmp(a, b) == EQ{} : Cmp}) -> {
   %Ord1.u32.eq(a, b, h) : {U32.cmp(c, _) == U32.cmp(c, a) : Cmp}
   {==}
 
-def name.trans(i: Name(), j: Name(), k: Name(), h: {Lk.Name.cmp(i, j) == LT{} : Cmp}, g: {Lk.Name.cmp(j, k) == LT{} : Cmp}) -> {Lk.Name.cmp(i, k) == LT{} : Cmp}:
+def name.trans(+i: Name(), +j: Name(), +k: Name(), h: {Lk.Name.cmp(i, j) == LT{} : Cmp}, g: {Lk.Name.cmp(j, k) == LT{} : Cmp}) -> {Lk.Name.cmp(i, k) == LT{} : Cmp}:
   match i j k:
     case Nil{} _ Con{_, _}:
       {==}
@@ -177,3 +177,32 @@ def home.trans(h: Nt.Home, i: Nt.Home, j: Nt.Home, x: {Lk.Home.cmp(h, i) == LT{}
       Ord1.or.trans(Lk.Name.cmp(a, b), Lk.Name.cmp(b, c), Lk.Name.cmp(a, c), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(t)), Nat.cmp(Lk.Side.rank(t), Lk.Side.rank(u)), Nat.cmp(Lk.Side.rank(s), Lk.Side.rank(u)),
         p => q => name.trans(a, b, c, p, q), p => (%Swalk_s.name.eq(a, b, p) : {Lk.Name.cmp(a, c) == Lk.Name.cmp(_, c) : Cmp}; {==}), p => name.same.r(b, c, a, p),
         p => q => nat.trans(Lk.Side.rank(s), Lk.Side.rank(t), Lk.Side.rank(u), p, q), x, y)
+
+def bits(u: U32) -> Word(32n):
+  match u:
+    case U32{w}:
+      w
+
+# a byte is the lowest 8 bits of its number
+def byte.low(+a: Word(8n)) -> {Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))) == a : Word(8n)}:
+  %Equal.sym(Word(32n), Sd.Word.pad(8n, 24n, a), Wo.cat(8n, 24n, a, Word.zero(24n)), Wo.pad.cat(8n, 24n, a)) : {Sd.Word.low(8n, 24n, _) == a : Word(8n)}
+  Wo.low.cat(8n, 24n, a, Word.zero(24n))
+
+def byte.eq(+a: Word(8n), +b: Word(8n), h: {Sd.Byte.to_u32(a) == Sd.Byte.to_u32(b) : U32}) -> {a == b : Word(8n)}:
+  Equal.trans(Word(8n), a, Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), b, Equal.sym(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), a, byte.low(a)),
+    Equal.trans(Word(8n), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(a))), Sd.Word.low(8n, 24n, bits(Sd.Byte.to_u32(b))), b,
+      Equal.cong(U32, Word(8n), u => Sd.Word.low(8n, 24n, bits(u)), Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), h), byte.low(b)))
+
+def name.eq(j: Name(), k: Name(), h: {Lk.Name.cmp(j, k) == EQ{} : Cmp}) -> {j == k : Name()}:
+  match j k:
+    case Nil{} Nil{}:
+      {==}
+    case Nil{} Con{_, _}:
+      lt.eq({j == k : Name()}, h)
+    case Con{_, _} Nil{}:
+      gt.eq({j == k : Name()}, h)
+    case Con{+a, +r} Con{+b, +s}:
+      +g = {h : {Ord.Cmp.or(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), u => Lk.Name.cmp(r, s)) == EQ{} : Cmp}}
+      %byte.eq(a, b, Ord1.u32.eq(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b), or.eq.l(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), Lk.Name.cmp(r, s), g))) : {j == Con{_, s} : Name()}
+      %name.eq(r, s, or.eq.r(U32.cmp(Sd.Byte.to_u32(a), Sd.Byte.to_u32(b)), Lk.Name.cmp(r, s), g)) : {j == Con{a, _} : Name()}
+      {==}

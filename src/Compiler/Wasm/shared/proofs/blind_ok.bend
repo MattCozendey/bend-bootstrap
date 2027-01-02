@@ -602,3 +602,20 @@ def near.off.of(d: R.Cfg, +j: Nat, -fx: Ex.Wasm.Fixed, +r: R.Cfg, +b: Cn.Bits(),
       K.ft(Off(r, e, s, cs), Equal.sym(Bool, False{}, True{}, (%p : {R.Cfg.is_on(R.Cfg.off{e, s, cs}) == R.Cfg.is_on(_) : Bool}; {==})))
     case R.Cfg.off{+e2, +s2, +cs2}:
       By.nat(j, j2 => @g2: {Ml.Real.steps(j2, fx, r) == R.Cfg.off{e, With(s, b), cs} : R.Cfg} -> @h2: K.Yes(Bool.or(Sd.Nat.is_zero(j2), False{})) -> Off(r, e, s, cs), g2 => h2 => (b, g2), i => g2 => h2 => K.ff(Off(r, e, s, cs), h2))((%Equal.sym(R.Cfg, R.Cfg.off{e, s, cs}, d, p) : {Ml.Real.steps(j, fx, r) == Cfg.with(_, b) : R.Cfg}; g : {Ml.Real.steps(j, fx, r) == Cfg.with(R.Cfg.off{e, s, cs}, b) : R.Cfg}))(h)
+
+def nearly.off(+fx: Ex.Wasm.Fixed, +r: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, h: {End.ours(e) == True{} : Bool}, n: Nearly(fx, R.Cfg.off{e, s, cs}, r)) -> Off(r, e, s, cs):
+  match n:
+    case Inl{x}:
+      K.ft(Off(r, e, s, cs), Equal.trans(Bool, True{}, End.ours(e), False{}, Equal.sym(Bool, End.ours(e), True{}, h), x))
+    case Inr{x}:
+      (+j, n1) = x
+      (+d, n2) = n1
+      (+b, n3) = n2
+      (p, n4) = n3
+      (g, f) = n4
+      near.off.of(d, j, fx, r, b, e, s, cs, p, g, f)
+
+# it ends so, but for the engine's bits
+def ends(+n: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +ho: {End.ours(e) == True{} : Bool}, h: {R.Cfg.steps(n, fx, c) == R.Cfg.off{e, s, cs} : R.Cfg}) -> Off(Ml.Real.steps(n, fx, c), e, s, cs):
+  nearly.off(fx, Ml.Real.steps(n, fx, c), e, s, cs, ho,
+    (%h : Nearly(fx, _, Ml.Real.steps(n, fx, c)); nearly.steps(n, fx, c, c, start.of(fx, c, with.same(c))) : Nearly(fx, R.Cfg.off{e, s, cs}, Ml.Real.steps(n, fx, c))))

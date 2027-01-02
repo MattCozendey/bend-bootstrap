@@ -66,19 +66,51 @@ def quan(v: Cd.Val) -> Bk.Quan:
     case _:
       Bk.Quan.Q1{}
 
+# the component that runs, and the frame that waits. dead: only the second one runs
+def live.ok(dead: Bool, +q: Bk.Quan, +sy: Dr.Sym, +sz: Dr.Sym, +t2: Dr.Tab, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.eval{a}, e, fs, t, o), x, env, r, n),
+  +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +p2: D.Rho(), +g: R.Grown(r, p2), +tb: R.TabOk(t2, x, env, p2), +y: Cd.Val, +z: Cd.Val, +i: R.Is(D.Sym.den(R.Cx.defs(x), p2, sy), y), +j: R.Is(D.Sym.den(R.Cx.defs(x), p2, sz), z),
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.eval.tup(dead, q, y, z, gs) : Cd.Step}) -> R.Right(Dr.Eval.live(Se.at(Cd.Code.eval{a}, e, fs, t, o), dead, q, sy, sz, t2), x, env):
+  match dead:
+    case True{}:
+      St.go.frame(Cd.Code.eval{a}, e, fs, t, o, x, env, r, n, h, Cd.Code.pair_b(q), [sy], Dr.Mark.one{}, Cd.Code.eval{Cd.Atom.loc{0n}}, [sz], t2, p2, g, tb, gs, p, Sy.one(y), Sy.syms.one(sy, R.Cx.defs(x), p2, y, i), Sy.one(z), Sy.syms.one(sz, R.Cx.defs(x), p2, z, j), k)
+    case False{}:
+      St.go.frame(Cd.Code.eval{a}, e, fs, t, o, x, env, r, n, h, Cd.Code.pair_a(q), [sz], Dr.Mark.one{}, Cd.Code.eval{Cd.Atom.loc{0n}}, [sy], t2, p2, g, tb, gs, p, Sy.one(z), Sy.syms.one(sz, R.Cx.defs(x), p2, z, j), Sy.one(y), Sy.syms.one(sy, R.Cx.defs(x), p2, y, i), k)
+
+# pt: the components of the pair, which has the quantity q
+def parts.ok(pt: Dr.Parts, +q: Bk.Quan, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.eval{a}, e, fs, t, o), x, env, r, n),
+  +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.eval{a}, xs, gs}} : Cd.Step}, +v: Cd.Val, +d: R.Is(Cd.Atom.val(R.Cx.defs(x), xs, a), v), +s: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, a)), v),
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.eval(v, gs) : Cd.Step}, +w: R.True(Ks.Val.is_term(v)),
+  l: A.Parts.is(pt, Dr.Atom.sym(e, a), x, env, r, v), +qe: {q == quan(v) : Bk.Quan}) -> R.Act.is(Dr.Eval.parts(pt, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a), q), x, env):
+  match pt:
+    case Dr.Parts.ok{_, +sy, +sz, +t2}:
+      (+p2, l1) = l
+      (+q0, l2) = l1
+      (+y, l3) = l2
+      (+z, l4) = l3
+      (+g, l5) = l4
+      (+tb, l6) = l5
+      (+ev, l7) = l6
+      (_, l8) = l7
+      (i, j) = l8
+      live.ok(Cd.Quan.is_dead(q), q, sy, sz, t2, a, e, fs, t, o, x, env, r, n, h, gs, p, p2, g, tb, y, z, i, j,
+        (%Equal.sym(Bk.Quan, q, q0, Equal.trans(Bk.Quan, q, quan(v), q0, qe, Equal.cong(Cd.Val, Bk.Quan, u => quan(u), v, Cd.Val.tup{q0, y, z}, ev))) : {R.Cx.at(x, 1n+n) == Cd.Step.eval.tup(Cd.Quan.is_dead(_), _, y, z, gs) : Cd.Step};
+          (%ev : {R.Cx.at(x, 1n+n) == Cd.Step.eval(_, gs) : Cd.Step}; k : {R.Cx.at(x, 1n+n) == Cd.Step.eval(Cd.Val.tup{q0, y, z}, gs) : Cd.Step})))
+    case Dr.Parts.no{}:
+      Unit{}
+    case Dr.Parts.ask{_, _}:
+      eval.tail(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w)
+
 # A name
 # ------
 
 # open: the optimizer has built the pair itself
 def pair.if(open: Bool, +l: Dr.Look, +a: Cd.Atom, +e: List<&2, Dr.Sym>, +fs: List<&2, Dr.Fr>, +t: Dr.Tab, +o: Dr.Mode, +x: R.Cx, +env: Fl.Val, +r: D.Rho(), +n: Nat, +h: R.StOk(Se.at(Cd.Code.eval{a}, e, fs, t, o), x, env, r, n),
-  +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.eval{a}, xs, gs}} : Cd.Step}, +v: Cd.Val, +d: R.Is(R.val.defs(x, xs, a), v), +s: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, a)), v),
-  +k: {R.Cx.at(x, 1n+n) == Cd.Step.eval(v, gs) : Cd.Step}, +w: K1.Yes(Ks.Val.is_term(v)),
-  q: A.Parts.is(Dr.Look.parts(l, t), Dr.Atom.sym(e, a), x, env, r, v), qe: @c: K1.Yes(open) -> {Dr.Look.quan(l) == quan(v) : Bk.Quan}) -> R.Act.is(Dr.Eval.pair(open, l, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a)), x, env):
+  +xs: Cd.Val, +gs: List<&2, Cd.Frame>, +p: St.Below(fs, x, r, gs), +k0: {R.Cx.at(x, n) == Cd.Step.next{Cd.State{Cd.Code.eval{a}, xs, gs}} : Cd.Step}, +v: Cd.Val, +d: R.Is(Cd.Atom.val(R.Cx.defs(x), xs, a), v), +s: R.Is(D.Sym.den(R.Cx.defs(x), r, Dr.Atom.sym(e, a)), v),
+  +k: {R.Cx.at(x, 1n+n) == Cd.Step.eval(v, gs) : Cd.Step}, +w: R.True(Ks.Val.is_term(v)),
+  q: A.Parts.is(Dr.Look.parts(l, t), Dr.Atom.sym(e, a), x, env, r, v), qe: @c: {open == True{} : Bool} -> {Dr.Look.quan(l) == quan(v) : Bk.Quan}) -> R.Act.is(Dr.Eval.pair(open, l, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a)), x, env):
   match open:
     case True{}:
-      -t3 = R.Cx.at(x, 1n+n)
-      +t1 = Dr.Look.quan(l)
-      {\{Dr.Parts.ok: _ => +sy => +sz => +t2 => \{Tuple: +p2 => \{Tuple: +q0 => \{Tuple: +y => \{Tuple: +z => \{Tuple: +g => \{Tuple: +tb => \{Tuple: +ev => \{Tuple: _ => \{Tuple: +i => +j => By.bool(Cd.Quan.is_dead(t1), dead => @+k2: {t3 == Cd.Step.eval.tup(dead, t1, y, z, gs) : Cd.Step} -> R.Right(Dr.Eval.live(Se.at(Cd.Code.eval{a}, e, fs, t, o), dead, t1, sy, sz, t2), x, env), +k2 => St.go.frame(Cd.Code.eval{a}, e, fs, t, o, x, env, r, n, h, Cd.Code.pair_b(t1), [sy], Dr.Mark.one{}, Cd.Code.eval{Cd.Atom.loc{0n}}, [sz], t2, p2, g, tb, gs, p, Sy.one(y), Sy.syms.one(sy, R.Cx.defs(x), p2, y, i), Sy.one(z), Sy.syms.one(sz, R.Cx.defs(x), p2, z, j), k2), k2 => St.go.frame(Cd.Code.eval{a}, e, fs, t, o, x, env, r, n, h, Cd.Code.pair_a(t1), [sz], Dr.Mark.one{}, Cd.Code.eval{Cd.Atom.loc{0n}}, [sy], t2, p2, g, tb, gs, p, Sy.one(z), Sy.syms.one(sz, R.Cx.defs(x), p2, z, j), Sy.one(y), Sy.syms.one(sy, R.Cx.defs(x), p2, y, i), k2))((%Equal.sym(Bk.Quan, t1, q0, (%ev : {t1 == quan(_) : Bk.Quan}; qe({==}))) : {t3 == Cd.Step.eval.tup(Cd.Quan.is_dead(_), _, y, z, gs) : Cd.Step}; (%ev : {t3 == Cd.Step.eval(_, gs) : Cd.Step}; k : {t3 == Cd.Step.eval(Cd.Val.tup{q0, y, z}, gs) : Cd.Step}))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Dr.Parts.no: l9 => Unit{}; \{Dr.Parts.ask: _ => _ => l9 => eval.tail(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w); \{}}}} : @pt2: Dr.Parts -> @l9: A.Parts.is(pt2, Dr.Atom.sym(e, a), x, env, r, v) -> R.Act.is(Dr.Eval.parts(pt2, Se.at(Cd.Code.eval{a}, e, fs, t, o), Dr.Atom.sym(e, a), t1), x, env)}(Dr.Look.parts(l, t), q)
+      parts.ok(Dr.Look.parts(l, t), Dr.Look.quan(l), a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w, q, qe({==}))
     case False{}:
       eval.tail(a, e, fs, t, o, x, env, r, n, h, xs, gs, p, k0, v, d, s, k, w)
 

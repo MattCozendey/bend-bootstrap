@@ -187,37 +187,73 @@ def loc.step(+n: Nat, +ns: List<&2, Nat>, +i: Nat, +j: Nat, +ys: Cd.Val, +x: Cd.
   +s = {K1.some.inj(Cd.Val, y, x, (%q : {_ == Some{x} : Maybe<&2, Cd.Val>}; (%ej : R.Is(D.Rho.at(D.Rho.of(ys), _), x); a))) : {y == x : Cd.Val}}
   ((%s : K1.Yes(D.Val.fits(n, _)); f), (%Equal.sym(Cd.Val, drop(1n+i, ys), z, K1.p2.snd(t1, {drop(1n+i, ys) == z : Cd.Val}, p)) : K1.Yes(D.Vals.fit.of(ns, _)); g))
 
+def nil.long(-v: Fl.Val, +n: Nat, +x: Cd.Val, -kd: List<&2, Cd.Def>, ev: {v == Fl.Val.nil{} : Fl.Val}, en: {n == 0n : Nat}, a: R.Is(D.Imm.den(kd, v), x)) -> R.True(D.Val.is_long(n, x)):
+  %Equal.sym(Nat, n, 0n, en) : R.True(D.Val.is_long(_, x))
+  %B.some.inj(Cd.Val, Cd.Val.nil{}, x, (%ev : R.Is(D.Imm.den(kd, _), x); a)) : R.True(D.Val.is_long(0n, _))
+  {==}
+
+def nil.plain(-v: Fl.Val, ev: {v == Fl.Val.nil{} : Fl.Val}) -> R.True(Re.Imm.is_plain(v)):
+  %Equal.sym(Fl.Val, v, Fl.Val.nil{}, ev) : R.True(Re.Imm.is_plain(_))
+  {==}
+
+def fits.long(n: Nat, -x: Cd.Val, h: R.True(Nat.is_lt(0n, n)), f: R.True(D.Val.fits(n, x))) -> R.True(D.Val.is_long(n, x)):
+  match n:
+    case 0n:
+      B.ff(R.True(D.Val.is_long(0n, x)), h)
+    case 1n+_:
+      f
+
+def list.done(+x: Cd.Val, +Y: Cd.Val, +rest: List<&2, Ps.Lv>, +i: Nat, +j: Nat, +n: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, d: R.Is(D.Val.den(E, env), ys), hn: R.True(Nat.is_lt(0n, n)), a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
+  h: R.P2(R.True(D.Val.fits(n, x)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys)))), k: R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys))) -> Re.Lvs.are(rest, E, env, Y)) ->
+  Re.Lvs.are(Con{Ps.Lv.list{Fl.Atom.loc{j}, n}, rest}, E, env, Cd.Val.con{x, Y}):
+  (f, g) = h
+  ((den.at(ys, env, j, E, x, d, a), fits.long(n, x, hn, f)), k(g))
+
+# a constant that is a term stands for one
+def imm.term(+E: D.Env, +v: Fl.Val, +x: Cd.Val, h: R.Is(D.Imm.den(D.Env.defs(E), v), x), t: R.True(Fl.Val.is_term(v))) -> R.True(Ks.Val.is_term(x)):
+  %V.val.term(E, v, x, V.val.imm(E, v, x, h)) : R.True(_)
+  t
+
+# Captured values
+# ---------------
+
+def loc.done(+x: Cd.Val, +Y: Cd.Val, +rest: List<&2, Ps.Lv>, +i: Nat, +j: Nat, -n: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, d: R.Is(D.Val.den(E, env), ys), a: R.Is(D.Rho.at(D.Rho.of(ys), j), x),
+  h: R.P2(R.True(D.Val.fits(0n, x)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys)))), k: R.True(D.Vals.fit.of(Ps.Held.sizes(rest), drop(1n+i, ys))) -> Re.Lvs.are(rest, E, env, Y)) ->
+  Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Cd.Val.con{x, Y}):
+  (f, g) = h
+  ((den.at(ys, env, j, E, x, d, a), f), k(g))
+
 # LEMMA: the values from i on stand for the levels xs, which the block captured
-def caught.are(xs: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, -X: Cd.Val, +d: R.Is(D.Val.den(E, env), ys), t: K1.Yes(D.Vals.fit.of(Ps.Held.sizes(xs), drop(i, ys))), hc: Sh.Caught(xs, i),
+def caught.are(xs: List<&2, Ps.Lv>, +i: Nat, +E: D.Env, +env: Fl.Val, +ys: Cd.Val, -X: Cd.Val, +d: R.Is(D.Val.den(E, env), ys), t: R.True(D.Vals.fit.of(Ps.Held.sizes(xs), drop(i, ys))), hc: Sh.Caught(xs, i),
   e: R.Is(D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(xs)), X)) -> Re.Lvs.are(xs, E, env, X):
   match xs:
     case Nil{}:
-      %K1.some.inj(Cd.Val, Cd.Val.nil{}, X, e) : Re.Lvs.are(xs, E, env, _)
+      %B.some.inj(Cd.Val, Cd.Val.nil{}, X, e) : Re.Lvs.are(xs, E, env, _)
       Unit{}
     case Con{Ps.Lv.term{Fl.Atom.loc{+j}}, +rest}:
       (+ej, +k) = hc
-      +t1 = Ps.Held.sizes(rest)
       +kd = D.Env.defs(E)
       +r = D.Rho.of(ys)
-      +f = {fit.first(drop(i, ys), 0n, t1, t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(0n, y)), K1.Yes(D.Vals.fit.of(t1, z)))>>}
+      +f = {fit.first(drop(i, ys), 0n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(0n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
       Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        x => Y => a => b => {\{Tuple: f2 => g2 => ((den.at(ys, env, j, E, x, d, a), f2), caught.are(rest, 1n+i, E, env, ys, Y, d, g2, k, b)); \{}} : @h2: K1.P2(K1.Yes(D.Val.fits(0n, x)), K1.Yes(D.Vals.fit.of(t1, drop(1n+i, ys)))) -> Re.Lvs.are(Con{Ps.Lv.term{Fl.Atom.loc{j}}, rest}, E, env, Cd.Val.con{x, Y})}(loc.step(0n, t1, i, j, ys, x, ej, a, f)))
+        x => Y => a => b => loc.done(x, Y, rest, i, j, 0n, E, env, ys, d, a, loc.step(0n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f), g => caught.are(rest, 1n+i, E, env, ys, Y, d, g, k, b)))
     case Con{Ps.Lv.term{Fl.Atom.imm{+v}}, +rest}:
       ((hp, ht), +k) = hc
       Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        +x => Y => a => b => (((a, hp), (%V.val.term(E, v, x, V.val.imm(E, v, x, a)) : K1.Yes(_); ht)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
+        x => Y => a => b => (((a, hp), imm.term(E, v, x, a, ht)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
     case Con{Ps.Lv.list{Fl.Atom.loc{+j}, +n}, +rest}:
-      (+ej, (hn, +k)) = hc
-      +t2 = Ps.Held.sizes(rest)
+      (+ej, (hn, k_c)) = hc
+      +k = {k_c : Sh.Caught(rest, 1n+i)}
       +kd = D.Env.defs(E)
       +r = D.Rho.of(ys)
-      +f = {fit.first(drop(i, ys), n, t2, t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => K1.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, K1.Yes(D.Val.fits(n, y)), K1.Yes(D.Vals.fit.of(t2, z)))>>}
+      +f = {fit.first(drop(i, ys), n, Ps.Held.sizes(rest), t) : Sigma<&2, &2, Cd.Val, y => Sigma<&2, &2, Cd.Val, z => R.P3({drop(i, ys) == Cd.Val.con{y, z} : Cd.Val}, R.True(D.Val.fits(n, y)), R.True(D.Vals.fit.of(Ps.Held.sizes(rest), z)))>>}
       Cy.con.use(D.Rho.at(r, j), D.Syms.den(kd, r, Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        +x => Y => a => b => {\{Tuple: f3 => g3 => ((den.at(ys, env, j, E, x, d, a), By.nat(n, n2 => @h22: K1.Yes(Nat.is_lt(0n, n2)) -> @f22: K1.Yes(D.Val.fits(n2, x)) -> K1.Yes(D.Val.is_long(n2, x)), h22 => f22 => K1.ff(K1.Yes(D.Val.is_long(0n, x)), h22), _ => h22 => f22 => f22)(hn)(f3)), caught.are(rest, 1n+i, E, env, ys, Y, d, g3, k, b)); \{}} : @h3: K1.P2(K1.Yes(D.Val.fits(n, x)), K1.Yes(D.Vals.fit.of(t2, drop(1n+i, ys)))) -> Re.Lvs.are(Con{Ps.Lv.list{Fl.Atom.loc{j}, n}, rest}, E, env, Cd.Val.con{x, Y})}(loc.step(n, t2, i, j, ys, x, ej, a, f)))
+        x => Y => a => b => list.done(x, Y, rest, i, j, n, E, env, ys, d, hn, a, loc.step(n, Ps.Held.sizes(rest), i, j, ys, x, ej, a, f), g => caught.are(rest, 1n+i, E, env, ys, Y, d, g, k, b)))
     case Con{Ps.Lv.list{Fl.Atom.imm{+v}, +n}, +rest}:
-      (+ev, (+en, +k)) = hc
+      (+ev, (+en, k_cc)) = hc
+      +k = {k_cc : Sh.Caught(rest, i)}
       Cy.con.use(D.Imm.den(D.Env.defs(E), v), D.Syms.den(D.Env.defs(E), D.Rho.of(ys), Ps.Syms.of(rest)), Z => Re.Lvs.are(xs, E, env, Z), X, e,
-        +x => Y => a => b => (((a, (%Equal.sym(Fl.Val, v, Fl.Val.nil{}, ev) : K1.Yes(Re.Imm.is_plain(_)); {==})), (%Equal.sym(Nat, n, 0n, en) : K1.Yes(D.Val.is_long(_, x)); %K1.some.inj(Cd.Val, Cd.Val.nil{}, x, (%ev : R.Is(D.Imm.den(D.Env.defs(E), _), x); a)) : K1.Yes(D.Val.is_long(0n, _)); {==})), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
+        x => Y => a => b => (((a, nil.plain(v, ev)), nil.long(v, n, x, D.Env.defs(E), ev, en, a)), caught.are(rest, i, E, env, ys, Y, d, t, k, b)))
     case Con{Ps.Lv.con{+j, +a, +b}, +rest}:
       Empty.absurd(Re.Lvs.are(Con{Ps.Lv.con{j, a, b}, rest}, E, env, X), hc)
 

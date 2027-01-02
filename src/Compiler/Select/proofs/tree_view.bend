@@ -42,8 +42,23 @@ def Deep(+w: Nt.Wd) -> Data:
 def View(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +w: Nt.Wd) -> Data:
   Gc.Alt(Deep(w), Flat(x, h, v, w))
 
-def view(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h), +v: Fl.Val, +term: K.Yes(Fl.Val.is_term(v)), +good: K.Yes(Re.is_good.value(v)), +w: Nt.Wd, +holds: Ss.holds.of(h, v, w)) -> View(x, h, v, w):
-  {\{Tuple: +ds => +f => {\{Inl: w1833 => Inl{w1833}; \{Inr: \{Tuple: +p => \{Tuple: +s => \{Tuple: +k => \{Tuple: u => \{Tuple: ew => arr => Inr{(ds, (f, (p, (s, (k, (u, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr))))))))}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}} : @q2: An.Shape(ds, w, Re.Tree.of(v)) -> View(x, h, v, w)}(Nd.shape.here(h, Re.Tree.of(v), w, ds, Ss.Fix.max(x), Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), Mk.tree.whole(v), holds)); \{}} : @i2: Hp.Ex(List<&2, A.Blk>, ds2 => Nd.Flats(x, h, ds2)) -> View(x, h, v, w)}(Nd.flats(x, h, live))
+def view.of(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds), q: An.Shape(ds, w, Re.Tree.of(v))) -> View(x, h, v, w):
+  match q:
+    case Inl{_}:
+      q
+    case Inr{Tuple{+p, Tuple{+s, Tuple{+k, Tuple{+u, Tuple{ew, arr}}}}}}:
+      Inr{(ds, (f, (p, (s, (k, (u, (ew, Fa.open(x, h, ds, f, v, term, good, p, s, k, arr))))))))}
+
+def view.at(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, h, ds)) -> View(x, h, v, w):
+  view.of(x, h, v, term, good, w, ds, f, Nd.shape.here(h, Re.Tree.of(v), w, ds, Ss.Fix.max(x), Nd.flats.is(x, h, ds, f), Nd.flats.most(x, h, ds, f), Mk.tree.whole(v), holds))
+
+def view.ds(+x: Ss.Fix, +h: Ss.Here, +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w), i: Hp.Ex(List<&2, A.Blk>, ds => Nd.Flats(x, h, ds))) -> View(x, h, v, w):
+  match i:
+    case Tuple{+ds, f}:
+      view.at(x, h, v, term, good, w, holds, ds, f)
+
+def view(+x: Ss.Fix, +h: Ss.Here, live: Ss.Here.live(x, h), +v: Fl.Val, +term: Ss.T(Fl.Val.is_term(v)), +good: Ss.T(Re.Val.is_good(v, Re.Place.value{})), +w: Nt.Wd, +holds: Ss.Here.holds(h, Re.Tree.of(v), w)) -> View(x, h, v, w):
+  view.ds(x, h, v, term, good, w, holds, Nd.flats(x, h, live))
 
 # the runtime's count of a flat array
 def count(+p: Nat, +s: Nat, +k: Nat, +u: Bool, +y: Nt.Wd) -> {Nt.Op.run(Nt.Op.count{}, Nt.Wd.arr{p, s, k, u}, y) == Some{Tn.Wn(W.Size(k))} : Maybe<&2, Nt.Wd>}:

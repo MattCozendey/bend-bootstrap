@@ -167,3 +167,8 @@ def max.is(a: U32, b: U32) -> {U32.max(a, b) == Bool.pick(U32, U32.is_lt(a, b), 
   match a b:
     case U32{_} U32{_}:
       {==}
+
+def u32.eq(a: U32, b: U32, h: {U32.is_eq(a, b) == True{} : Bool}) -> {a == b : U32}:
+  match a b:
+    case U32{+x} U32{+y}:
+      Equal.cong(Word(32n), U32, w => U32{w}, x, y, W.eq.word(32n, x, y, W.is_eq.cmp(Word.cmp(32n, x, y), h)))

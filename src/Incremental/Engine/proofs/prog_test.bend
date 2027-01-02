@@ -332,19 +332,26 @@ def odd.at(gs: G.Reg(), +h: Nt.Home, +o: Ob.Obj, e: {G.Get(gs, h) == Some{o} : G
       (a, b) = d
       -t1 = K.Yes(Bool.or(Lk.Home.keeps(h, o), En.Homes.are_in(os, h)))
       By.cmp.of(Lk.Home.cmp(h, i), c => @e2: {G.Its(Lk.Sorted.find.if(Nb.Part, c, Nb.Part{i, q}, u => Lk.Sorted.find(~Nb.Part, ~G.cmp, rest, G.Key(h)))) == Some{o} : G.Obj()} -> t1, ec => e2 => K.none.some(Ob.Obj, t1, o, e2), ec => e2 => (%K.some.inj(Ob.Obj, q, o, e2) : K.Yes(Bool.or(Lk.Home.keeps(h, _), En.Homes.are_in(os, h))); %Equal.sym(Nt.Home, h, i, O.home.eq(h, i, ec)) : K.Yes(Bool.or(Lk.Home.keeps(_, q), En.Homes.are_in(os, _))); a), ec => e2 => odd.at(rest, h, o, e2, os, b))(e)
+def T(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+# b: whether the home i has an edit
+def odd.of(b: Bool, +c: H.Cx, +g: H.Given(c), +i: Nt.Home, +o: Ob.Obj, eb: {Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)) == b : Bool}, +e: {Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Hs(c))) == Some{o} : G.Obj()}, ed: {E.Edited(Es(c), i) == E.Edited.if(b, Lk.Edit{i, Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Was(c))), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Hs(c)))}, None{}) : E.Edit()}) -> T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i))):
+  match b:
+    case True{}:
+      odd.new(Es(c), En.Last.odd(H.Last(c)), i, i, Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Was(c))), o, (%e : {E.Edited(Es(c), i) == Some{Lk.Edit{i, Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Was(c))), _}} : E.Edit()}; ed))
+    case False{}:
+      +old = {Equal.trans(G.Obj(), G.Get(H.Reg(c), i), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Was(c))), Some{o}, Equal.sym(G.Obj(), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Was(c))), G.Get(H.Reg(c), i), H.was(c, i, g)), Equal.trans(G.Obj(), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Was(c))), Bui.Seen.obj(Lk.Homes.get(Bui.Seen, i, H.Hs(c))), Some{o}, same(En.Homes.are_in(H.Us(c), i), c, g, i, {==}, eb), e)) : {G.Get(H.Reg(c), i) == Some{o} : G.Obj()}}
+      Pn.or.case(Lk.Home.keeps(i, o), En.Homes.are_in(En.Last.odd(H.Last(c)), i), T(Bool.or(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i))), odd.at(H.Reg(c), i, o, old, En.Last.odd(H.Last(c)), H.odd(c, g)), x => Po.in.l(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i), x),
+        x => Po.in.r(Lk.Home.keeps(i, o), En.Homes.are_in(En.Edits.odd(Es(c), En.Last.odd(H.Last(c))), i), odd.keep(Es(c), En.Last.odd(H.Last(c)), i, x)))
 
 def odd(gs: G.Reg(), +c: H.Cx, +g: H.Given(c), h: S.All(Nb.Part, gs, x => S.Has(~Nb.Part, ~G.cmp, Prog(c), x))) -> Tn.Odd(gs, En.Edits.odd(Es(c), En.Last.odd(H.Last(c)))):
   match gs:
     case Nil{}:
       Unit{}
     case Con{Nb.Part{+i, +o}, +rest}:
-      (+a, b) = h
-      -t5 = H.obj.get(i, c)
-      +t4 = one.seen(c, i, o, one(c, g, i, o, Po.get.has(Prog(c), i, o, a)))
-      +t3 = Lk.Home.keeps(i, o)
-      +t2 = En.Last.odd(H.Last(c))
-      -t1 = En.Homes.are_in(En.Edits.odd(Es(c), t2), i)
-      (By.bool.of(Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)), b2 => @ed: {E.Edited(Es(c), i) == E.Edited.if(b2, Edit.obj(i, c), None{}) : E.Edit()} -> K.Yes(Bool.or(t3, t1)), eb => ed => odd.new(Es(c), t2, i, i, t5, o, (%t4 : {E.Edited(Es(c), i) == Some{Lk.Edit{i, t5, _}} : E.Edit()}; ed)), eb => ed => (+old = {Equal.trans(G.Obj(), G.Get(H.Reg(c), i), t5, Some{o}, Equal.sym(G.Obj(), t5, G.Get(H.Reg(c), i), H.was(c, i, g)), (%t4 : {t5 == _ : G.Obj()}; same(En.Homes.are_in(H.Us(c), i), c, g, i, {==}, eb))) : {G.Get(H.Reg(c), i) == Some{o} : G.Obj()}}; Pn.or.case(t3, En.Homes.are_in(t2, i), K.Yes(Bool.or(t3, t1)), odd.at(H.Reg(c), i, o, old, t2, {\{Tuple: _ => \{Tuple: _ => \{Tuple: a => _ => a; \{}}; \{}}; \{}} : @k2: La.Kept.in(Con{H.One(c), H.Rest(c)}, H.Last(c), H.Old(c)) -> Tn.Odd(Tn.Turns.homes(Con{H.One(c), H.Rest(c)}), t2)}(H.given.kept(c, g))), x2 => Bo.or.l(t3, t1, x2), x2 => Bo.or.r(t3, t1, odd.keep(Es(c), t2, i, x2)))))(edited(H.Us(c), c, Nil{}, i)), odd(rest, c, g, b))
+      (a, b) = h
+      (odd.of(Bool.and(En.Homes.are_in(H.Us(c), i), Has(c, i)), c, g, i, o, {==}, one.seen(c, i, o, one(c, g, i, o, Po.get.has(Prog(c), i, o, a))), edited(H.Us(c), c, Nil{}, i)), odd(rest, c, g, b))
 
 # The law
 # -------

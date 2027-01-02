@@ -444,8 +444,10 @@ def isqrt.step.go(+p: Nat, +n: Nat, +b0: Bool, +b1: Bool, +hi: Word(Nat.double(p
   (+r, ih1) = ih
   (+t, ih2) = ih1
   (+eqw, ih3) = ih2
-  (isq, +fr) = ih3
-  (+e0, +l0) = isq
+  (isq, fr_c) = ih3
+  (+e0, l0_c) = isq
+  +fr = {fr_c : {Cmp.is_eq(Nat.cmp(Word.to_nat(p, Sd.Word.from_nat(p, r)), r)) == True{} : Bool}}
+  +l0 = {l0_c : {Cmp.is_le(Nat.cmp(t, Nat.double(r))) == True{} : Bool}}
   -t5 = N.from(n, Q.bit(False{}, r))
   -t4 = Fl.Float.isqrt.step(n, b0, b1, (N.from(n, r), N.from(n, t)))
   -t3 = N.from(n, Q.bit(True{}, Nat.double(r)))

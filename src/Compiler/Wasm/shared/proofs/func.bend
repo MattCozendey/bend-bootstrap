@@ -50,6 +50,8 @@ def take(c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {Dc.Wasm.decode.take(
 # the bytes c after their number, then r
 def Sized(+c: List<&2, Word(8n)>, r: List<&2, Word(8n)>) -> List<&2, Word(8n)>:
   L.Uleb(U32.from_nat(Sd.Name.len(c)), P.app(c, r))
+def len(bs: List<&2, Word(8n)>) -> Nat:
+  List.length(&2, Word(8n), bs)
 
 def len.app(+c: List<&2, Word(8n)>, +r: List<&2, Word(8n)>) -> {Sd.Name.len(P.app(c, r)) == Nat.add(Sd.Name.len(c), Sd.Name.len(r)) : Nat}:
   K.len.app(Word(8n), c, r)

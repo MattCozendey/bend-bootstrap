@@ -262,3 +262,23 @@ def La.one_program(f, ds, ss, g, t, e, u, one, two):
   match one two:
     case Tuple{ig, Tuple{tg, Tuple{sg, rg}}} Tuple{ie, Tuple{te, Tuple{se, re}}}:
       one.of(f, ds, ss, g, t, e, u, ig, tg, sg, rg, ie, te, se, re)
+
+def T(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def in.r(a: Bool, -b: Bool, h: T(b)) -> T(Bool.or(a, b)):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+# The homes of a list
+# -------------------
+
+def in.l(a: Bool, -b: Bool, h: T(a)) -> T(Bool.or(a, b)):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      K.ff(T(Bool.or(a, b)), h)

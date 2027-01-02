@@ -68,16 +68,23 @@ def low(+m: Mm.Buffers, +m5: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32
   %e : Reads(_, 0, i, x)
   stays(m4, 10, acc, m6, i, x, w5, under(i, 10, g, {==}), stays(m3, 9, sp, m4, i, x, w4, under(i, 9, g, {==}), stays(m2, 8, alt, m3, i, x, w3, under(i, 8, g, {==}), stays(m1, 7, fp, m2, i, x, w2, under(i, 7, g, {==}), stays(m, 6, pc, m1, i, x, w1, under(i, 6, g, {==}), r)))))
 
+def saved.of(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m5: Mm.Buffers, +m1: Mm.Buffers, +m2: Mm.Buffers, +m3: Mm.Buffers, +m4: Mm.Buffers, +w1: Re.Wrote(m, 6, pc, m1), +w2: Re.Wrote(m1, 7, fp, m2), +w3: Re.Wrote(m2, 8, alt, m3), +w4: Re.Wrote(m3, 9, sp, m4),
+  +w5: Re.Wrote(m4, 10, acc, m5)) -> Kept(m5, pc, fp, alt, sp, acc):
+  (stays(m4, 10, acc, m5, 6, pc, w5, {==}, stays(m3, 9, sp, m4, 6, pc, w4, {==}, stays(m2, 8, alt, m3, 6, pc, w3, {==}, stays(m1, 7, fp, m2, 6, pc, w2, {==}, W.there(m, 0, 6, pc, m1, w1))))),
+    (stays(m4, 10, acc, m5, 7, fp, w5, {==}, stays(m3, 9, sp, m4, 7, fp, w4, {==}, stays(m2, 8, alt, m3, 7, fp, w3, {==}, W.there(m1, 0, 7, fp, m2, w2)))),
+      (stays(m4, 10, acc, m5, 8, alt, w5, {==}, stays(m3, 9, sp, m4, 8, alt, w4, {==}, W.there(m2, 0, 8, alt, m3, w3))),
+        (stays(m4, 10, acc, m5, 9, sp, w5, {==}, W.there(m3, 0, 9, sp, m4, w4)), W.there(m4, 0, 10, acc, m5, w5)))))
+
 def saved(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +m5: Mm.Buffers, h: Re.Saved(m, pc, fp, alt, sp, acc, m5)) -> Kept(m5, pc, fp, alt, sp, acc):
   (+m1, h1) = h
   (+m2, h2) = h1
   (+m3, h3) = h2
   (+m4, h4) = h3
   (w1, h5) = h4
-  (+w2, h6) = h5
-  (+w3, h7) = h6
-  (+w4, +w5) = h7
-  (stays(m4, 10, acc, m5, 6, pc, w5, {==}, stays(m3, 9, sp, m4, 6, pc, w4, {==}, stays(m2, 8, alt, m3, 6, pc, w3, {==}, stays(m1, 7, fp, m2, 6, pc, w2, {==}, W.there(m, 0, 6, pc, m1, w1))))), (stays(m4, 10, acc, m5, 7, fp, w5, {==}, stays(m3, 9, sp, m4, 7, fp, w4, {==}, stays(m2, 8, alt, m3, 7, fp, w3, {==}, W.there(m1, 0, 7, fp, m2, w2)))), (stays(m4, 10, acc, m5, 8, alt, w5, {==}, stays(m3, 9, sp, m4, 8, alt, w4, {==}, W.there(m2, 0, 8, alt, m3, w3))), (stays(m4, 10, acc, m5, 9, sp, w5, {==}, W.there(m3, 0, 9, sp, m4, w4)), W.there(m4, 0, 10, acc, m5, w5)))))
+  (w2, h6) = h5
+  (w3, h7) = h6
+  (w4, w5) = h7
+  saved.of(m, pc, fp, alt, sp, acc, m5, m1, m2, m3, m4, w1, w2, w3, w4, w5)
 
 # The start of the next one
 # -------------------------
@@ -147,3 +154,5 @@ def ends(+m: Mm.Buffers, +pc: U32, +fp: U32, +alt: U32, +sp: U32, +acc: U32, +g:
   +w5 = Lo.wrote(m4, 10, acc, g4, {==})
   (m5, ((m1, (m2, (m3, (m4, (w1, (w2, (w3, (w4, w5)))))))),
     (m1, ({==}, (w1, (m2, ({==}, (w2, (m3, ({==}, (w3, (m4, ({==}, (w4, (m5, ({==}, (w5, {==})))))))))))))))))
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}

@@ -21,6 +21,7 @@ import ./turns.bend as Tu
 import ./one.bend as On
 import ./run.bend as R
 import ../../../../../Shared/proofs/split.bend as By
+import ../../../../../Shared/proofs/divide.bend as Dv
 
 # The run of the host is that of the model: the proof
 # ===================================================
@@ -53,32 +54,93 @@ def Ih(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Sv.Spirv.Outcome) -> Type:
   @+k: Nat -> @+lt: L.Le(1n+k, n) -> @+ds: Mm.Buffers -> @+order: List<&2, Nat> -> @+ts: List<&2, Nat> -> @+gs: Sr.Grows() -> @+xs: M.Bytes() -> @+qs: M.Bytes() -> @+f: Nat -> @+e: {M.Steps(k, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == M.Cfg.end{o} : M.Cfg} -> @+enough: L.Le(Lw.Bound(k, g), f) ->
     {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}
 
+def cancel(a: Nat, +b: Nat, +c: Nat, h: L.Le(Nat.add(a, b), Nat.add(a, c))) -> L.Le(b, c):
+  match a:
+    case 0n:
+      h
+    case 1n+p:
+      cancel(p, b, c, h)
+
+def rest.le(+a: Nat, +b: Nat, +f: Nat, +h: L.Le(Nat.add(a, b), f)) -> L.Le(b, Nat.sub(f, a)):
+  cancel(a, b, Nat.sub(f, a), (%Equal.sym(Nat, Nat.add(a, Nat.sub(f, a)), f, rest(a, b, f, h)) : L.Le(Nat.add(a, b), _); h))
+
+def end.is(+k: Nat, +o: Sv.Spirv.Outcome, +p: Sv.Spirv.Outcome, +most: U32, +d: M.Cfg, g: {d == M.Cfg.end{o} : M.Cfg}, +e: {M.Steps(k, d, most) == M.Cfg.end{p} : M.Cfg}) -> {o == p : Sv.Spirv.Outcome}:
+  Equal.cong(M.Cfg, Sv.Spirv.Outcome, c => Ended(c, o), M.Cfg.end{o}, M.Cfg.end{p}, Equal.trans(M.Cfg, M.Cfg.end{o}, M.Steps(k, M.Cfg.end{o}, most), M.Cfg.end{p},
+    Equal.sym(M.Cfg, M.Steps(k, M.Cfg.end{o}, most), M.Cfg.end{o}, Tu.ended(k, o, most)), (%g : {M.Steps(k, _, most) == M.Cfg.end{p} : M.Cfg}; e)))
+
+def ends.rel(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Sv.Spirv.Outcome, +k: Nat, +lt: L.Le(1n+k, n), +os: List<&2, Nat>, +ts: List<&2, Nat>, +y: Sv.Spirv.Next, +d: M.Cfg, +f: Nat, +e: {M.Steps(k, d, most) == M.Cfg.end{o} : M.Cfg}, +enough: L.Le(Lw.Bound(k, g), f),
+  ih: Ih(n, words, g, most, o), h: Sr.Rel(Lw.Host(words, g, most), os, ts, y, d)) -> {Sv.Spirv.go(f, y, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}:
+  match h:
+    case Inl{+b}:
+      Tu.not_bad({Sv.Spirv.go(f, y, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}, k, most, M.Cfg.end{o}, (%b : {M.Steps(k, _, most) == M.Cfg.end{o} : M.Cfg}; e), {==})
+    case Inr{Inl{(+p, (+a, +b))}}:
+      %Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.Next.end{p}, a) : {Sv.Spirv.go(f, _, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}
+      Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(f, Sv.Spirv.Next.end{p}, Lw.Host(words, g, most)), p, o, Fu.ended(f, p, Lw.Host(words, g, most)), end.is(k, p, o, most, d, b, e))
+    case Inr{Inr{(+ds, (+gs, (+xs, (+qs, (+a, +b)))))}}:
+      %Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, os, ts, gs, xs, qs), a) : {Sv.Spirv.go(f, _, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}
+      ih(k)(lt)(ds)(os)(ts)(gs)(xs)(qs)(f)((%b : {M.Steps(k, _, most) == M.Cfg.end{o} : M.Cfg}; e))(enough)
+
+def split(+u: Nat, +f: Nat) -> {Nat.add(u, 1n+f) == Nat.add(1n+u, f) : Nat}:
+  K.add.succ(u, f)
+
+def less(m: Nat) -> L.Le(Nat.mul(K.pred(m), 71n), Nat.mul(m, 71n)):
+  match m:
+    case 0n:
+      {==}
+    case 1n++p:
+      Dv.le.right(71n, Nat.mul(p, 71n))
+def sum(+u: Nat, +x: Nat, +c: Nat, +jc: Nat, +p: Nat, +q: Nat, +jq: Nat, +kq: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.add(c, jc)), +h3: L.Le(p, q), +h4: L.Le(jc, jq)) ->
+  L.Le(Nat.add(1n+u, kq), Nat.add(1n+Nat.add(28n+Nat.add(28n, c), q), Nat.add(jq, kq))):
+  Li.le([u, x, c, jc, p, q, jq, kq], [Li.F{Li.V{0n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{1n}}}, Li.V{4n}}}, Li.F{Li.V{1n}, Li.P{Li.V{2n}, Li.V{3n}}}, Li.F{Li.V{4n}, Li.V{5n}}, Li.F{Li.V{3n}, Li.V{6n}}], Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{7n}}, Li.P{Li.P{Li.C{1n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{2n}}}, Li.V{5n}}}, Li.P{Li.V{6n}, Li.V{7n}}}, (h1, (h2, (h3, (h4, {==})))))
+
+# c: what a turn costs; q: 71 for each lane
+def sums(+u: Nat, +x: Nat, +c: Nat, +j: Nat, +k: Nat, +p: Nat, +q: Nat, +h1: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, x)), p)), +h2: L.Le(x, Nat.mul(1n+j, c)), +h3: L.Le(p, q)) ->
+  L.Le(Nat.add(1n+u, Nat.mul(k, 1n+Nat.add(28n+Nat.add(28n, c), q))), Nat.mul(1n+Nat.add(j, k), 1n+Nat.add(28n+Nat.add(28n, c), q))):
+  +t : Nat = 1n+Nat.add(28n+Nat.add(28n, c), q)
+  %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t), Nat.add(Nat.mul(j, t), Nat.mul(k, t)), Li.mul.add(j, k, t)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), Nat.add(t, _))
+  sum(u, x, c, Nat.mul(j, c), p, q, Nat.mul(j, t), Nat.mul(k, t), h1, h2, h3, On.mul.le(j, c, t, Li.le([c, q], [], Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{0n}}}, Li.V{1n}}}, {==})))
+
+# a dispatch of j turns takes no more than what the bound has for it
+def bound(+g: U32, +j: Nat, +k: Nat, +u: Nat, +h: L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)))) -> L.Le(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g)):
+  +t : Nat = 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n))
+  %Equal.sym(Nat, Lw.Bound(k, g), Nat.mul(k, t), bound.def(k, g)) : L.Le(Nat.add(1n+u, _), Lw.Bound(1n+Nat.add(j, k), g))
+  %Equal.sym(Nat, Lw.Bound(1n+Nat.add(j, k), g), Nat.mul(1n+Nat.add(j, k), t), bound.def(1n+Nat.add(j, k), g)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), _)
+  sums(u, T.Cost(j), T.Cost(1n), j, k, Nat.mul(K.pred(U32.to_nat(g)), 71n), Nat.mul(U32.to_nat(g), 71n), h, On.cost(j, j, K.le.succ(j, j, K.le.refl(j))), less(U32.to_nat(g)))
+
+def ends.step(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Sv.Spirv.Outcome, +j: Nat, +k: Nat, +lt: L.Le(1n+k, n), +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +f: Nat, +enough: L.Le(Lw.Bound(1n+Nat.add(j, k), g), f), ih: Ih(n, words, g, most, o),
+  +u: Nat, +y: Sv.Spirv.Next, +d: M.Cfg, +os: List<&2, Nat>, p: K.P2(L.Le(u, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n))), K.P2(Sr.Rel(Lw.Host(words, g, most), os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(Lw.Host(words, g, most))) == M.Cfg.end{o} : M.Cfg})),
+  go: @+f2: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f2), x, Lw.Host(words, g, most)) == Sv.Spirv.go(f2, y, Lw.Host(words, g, most)) : Sv.Spirv.Outcome}) -> {Sv.Spirv.go(f, x, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}:
+  match p:
+    case (+le, (rel, e)):
+      +all = K.le.trans(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g), f, bound(g, j, k, u, le), enough)
+      +f2 = Nat.sub(f, 1n+u)
+      %rest(1n+u, Lw.Bound(k, g), f, all) : {Sv.Spirv.go(_, x, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}
+      %split(u, f2) : {Sv.Spirv.go(_, x, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}
+      Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(Nat.add(u, 1n+f2), x, Lw.Host(words, g, most)), Sv.Spirv.go(f2, y, Lw.Host(words, g, most)), o, go(f2),
+        ends.rel(n, words, g, most, o, k, lt, os, ts, y, d, f2, (%R.most.is(words, g, most) : {M.Steps(k, d, _) == M.Cfg.end{o} : M.Cfg}; e), rest.le(1n+u, Lw.Bound(k, g), f, all), ih, rel))
+
 def ends.next(+n: Nat, +words: Nat, +g: U32, +most: U32, +o: Sv.Spirv.Outcome, +j: Nat, +k: Nat, +lt: L.Le(1n+k, n), +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +f: Nat, +enough: L.Le(Lw.Bound(1n+Nat.add(j, k), g), f), ih: Ih(n, words, g, most, o),
-  h: R.Joined(T.add.pred(j, g), Lw.Host(words, g, most), ts, x, k, M.Cfg.end{o})) -> {Sv.Spirv.go(f, x, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}:
+  h: R.Joined(Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), Lw.Host(words, g, most), ts, x, k, M.Cfg.end{o})) -> {Sv.Spirv.go(f, x, Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}:
   match h:
     case (+u, (+y, (+d, (+os, (p, go))))):
-      match p:
-        case (+le, (rel, +e)):
-          +t4 = R.most.is(words, g, most)
-          +t1 = Lw.Host(words, g, most)
-          +all = K.le.trans(Nat.add(1n+u, Lw.Bound(k, g)), Lw.Bound(1n+Nat.add(j, k), g), f, (+t : Nat = 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n)); %Equal.sym(Nat, Lw.Bound(k, g), Nat.mul(k, t), bound.def(k, g)) : L.Le(Nat.add(1n+u, _), Lw.Bound(1n+Nat.add(j, k), g)); %Equal.sym(Nat, Lw.Bound(1n+Nat.add(j, k), g), Nat.mul(1n+Nat.add(j, k), t), bound.def(1n+Nat.add(j, k), g)) : L.Le(Nat.add(1n+u, Nat.mul(k, t)), _); +t2 : Nat = 1n+Nat.add(28n+Nat.add(28n, T.Cost(1n)), Nat.mul(U32.to_nat(g), 71n)); %Equal.sym(Nat, Nat.mul(Nat.add(j, k), t2), Nat.add(Nat.mul(j, t2), Nat.mul(k, t2)), Li.mul.add(j, k, t2)) : L.Le(Nat.add(1n+u, Nat.mul(k, t2)), Nat.add(t2, _)); Li.le([u, T.Cost(j), T.Cost(1n), Nat.mul(j, T.Cost(1n)), Nat.mul(K.pred(U32.to_nat(g)), 71n), Nat.mul(U32.to_nat(g), 71n), Nat.mul(j, t2), Nat.mul(k, t2)], [Li.F{Li.V{0n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{1n}}}, Li.V{4n}}}, Li.f.V6(), Li.F{Li.V{4n}, Li.V{5n}}, Li.F{Li.V{3n}, Li.V{6n}}], Li.P{Li.P{Li.C{1n}, Li.V{0n}}, Li.V{7n}}, Li.P{Li.P{Li.C{1n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{2n}}}, Li.V{5n}}}, Li.P{Li.V{6n}, Li.V{7n}}}, (le, (On.cost(j, j, K.le.succ(j, j, K.le.refl(j))), (By.nat(U32.to_nat(g), m => L.Le(Nat.mul(K.pred(m), 71n), Nat.mul(m, 71n)), {==}, p2 => Li.le.up(71n, Nat.mul(p2, 71n))), (Li.le.times(j, T.Cost(1n), t2, Li.le([T.Cost(1n), Nat.mul(U32.to_nat(g), 71n)], [], Li.V{0n}, Li.P{Li.C{1n}, Li.P{Li.P{Li.C{28n}, Li.P{Li.C{28n}, Li.V{0n}}}, Li.V{1n}}}, {==})), {==})))))), enough)
-          +f2 = Nat.sub(f, 1n+u)
-          -t3 = Sv.Spirv.go(f2, y, t1)
-          %rest(1n+u, Lw.Bound(k, g), f, all) : {Sv.Spirv.go(_, x, t1) == o : Sv.Spirv.Outcome}
-          %K.add.succ(u, f2) : {Sv.Spirv.go(_, x, t1) == o : Sv.Spirv.Outcome}
-          Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(Nat.add(u, 1n+f2), x, t1), t3, o, go(f2),
-            {\{Inl: b => Tu.not_bad({t3 == o : Sv.Spirv.Outcome}, k, most, M.Cfg.end{o}, (%b : {M.Steps(k, _, most) == M.Cfg.end{o} : M.Cfg}; (%t4 : {M.Steps(k, d, _) == M.Cfg.end{o} : M.Cfg}; e)), {==}); \{Inr: \{Inl: \{Tuple: +p3 => \{Tuple: a => b => (%Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.Next.end{p3}, a) : {Sv.Spirv.go(f2, _, t1) == o : Sv.Spirv.Outcome}; (%Equal.trans(M.Cfg, M.Cfg.end{p3}, M.Steps(k, M.Cfg.end{p3}, most), M.Cfg.end{o}, Equal.sym(M.Cfg, M.Steps(k, M.Cfg.end{p3}, most), M.Cfg.end{p3}, Tu.ended(k, p3, most)), (%b : {M.Steps(k, _, most) == M.Cfg.end{o} : M.Cfg}; (%t4 : {M.Steps(k, d, _) == M.Cfg.end{o} : M.Cfg}; e))) : {Sv.Spirv.go(f2, Sv.Spirv.Next.end{p3}, t1) == Ended(_, p3) : Sv.Spirv.Outcome}; Fu.ended(f2, p3, t1))); \{}}; \{}}; \{Inr: \{Tuple: +ds => \{Tuple: +gs => \{Tuple: +xs => \{Tuple: +qs => \{Tuple: a => b => (%Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.dispatch(t1, ds, os, ts, gs, xs, qs), a) : {Sv.Spirv.go(f2, _, t1) == o : Sv.Spirv.Outcome}; ih(k)(lt)(ds)(os)(ts)(gs)(xs)(qs)(f2)((%b : {M.Steps(k, _, most) == M.Cfg.end{o} : M.Cfg}; (%t4 : {M.Steps(k, d, _) == M.Cfg.end{o} : M.Cfg}; e)))(Li.le.cancel(1n+u, Lw.Bound(k, g), Nat.sub(f, 1n+u), (%Equal.sym(Nat, Nat.add(1n+u, Nat.sub(f, 1n+u)), f, rest(1n+u, Lw.Bound(k, g), f, all)) : L.Le(Nat.add(1n+u, Lw.Bound(k, g)), _); all)))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}}; \{}}} : @h2: Sr.Rel(t1, os, ts, y, d) -> {t3 == o : Sv.Spirv.Outcome}}(rel))
+      ends.step(n, words, g, most, o, j, k, lt, ts, x, f, enough, ih, u, y, d, os, p, go)
 
-def ends.at(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: K.Yes(U32.is_lt(0, g)), +o: Sv.Spirv.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, g), f), ih: Ih(n, words, g, most, o),
+def ends.whole(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +o: Sv.Spirv.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, g), f), ih: Ih(n, words, g, most, o),
+  +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +j: Nat, +s: Me.St, +k: Nat,
+  p1: K.P2(L.Le(j, 1n+Sv.Spirv.turn(ts)), {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>}),
+  p2: K.P2({n == 1n+Nat.add(j, k) : Nat}, {M.Steps(k, M.Over(Some{s}, R.Later(ts, gs, xs, qs), most), most) == M.Cfg.end{o} : M.Cfg})) -> {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}:
+  match p1 p2:
+    case Tuple{+a, +run} Tuple{+d, +e}:
+      ends.next(n, words, g, most, o, j, k, (%Equal.sym(Nat, n, 1n+Nat.add(j, k), d) : L.Le(1n+k, _); Dv.le.right(j, k)), Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), f,
+        (%d : L.Le(Lw.Bound(_, g), f); enough), ih, R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, M.Cfg.end{o}, one, a, run, e))
+
+def ends.at(+n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +o: Sv.Spirv.Outcome, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +f: Nat, +enough: L.Le(Lw.Bound(n, g), f), ih: Ih(n, words, g, most, o),
   h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, M.Cfg.end{o})) -> {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}:
   match h:
     case (_, Inr{(_, on)}):
       K.ff({Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == o : Sv.Spirv.Outcome}, on)
     case (+one, Inl{(+j, (+s, (+k, (p1, p2))))}):
-      match p1 p2:
-        case Tuple{+a, +run} Tuple{+d, +e}:
-          ends.next(n, words, g, most, o, j, k, (%Equal.sym(Nat, n, 1n+Nat.add(j, k), d) : L.Le(1n+k, _); Li.le.up(j, k)), Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), f,
-            (%d : L.Le(Lw.Bound(_, g), f); enough), ih, R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, M.Cfg.end{o}, one, a, run, e))
+      ends.whole(n, words, g, most, few, some, o, ds, order, ts, gs, xs, qs, f, enough, ih, one, j, s, k, p1, p2)
 
 def model(+n: Nat, +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +most: U32, +o: Sv.Spirv.Outcome, +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == M.Cfg.end{o} : M.Cfg}) ->
   R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, M.Cfg.end{o}):
@@ -111,30 +173,71 @@ def on.good(c: M.Cfg, on: K.Yes(Tu.is_on(c))) -> K.No(Tu.is_bad(c)):
 def Goes(+f: Nat, +words: Nat, +g: U32, +most: U32, +c: M.Cfg) -> Type:
   @+n: Nat -> @+ds: Mm.Buffers -> @+order: List<&2, Nat> -> @+ts: List<&2, Nat> -> @+gs: Sr.Grows() -> @+xs: M.Bytes() -> @+qs: M.Bytes() -> @+e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == c : M.Cfg} -> @+long: L.Le(Lw.Long(f, ts), n) -> {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}
 
-def goes.next(+f: Nat, +words: Nat, +g: U32, +most: U32, +c: M.Cfg, +on: K.Yes(Tu.is_on(c)), +b: Nat, +k: Nat, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +long: L.Le(Lw.Long(f, ts), k), ih: Goes(f, words, g, most, c), h: R.Joined(b, Lw.Host(words, g, most), ts, x, k, c)) ->
+def not_end(-G: Type, +k: Nat, +o: Sv.Spirv.Outcome, +most: U32, +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), e: {M.Steps(k, M.Cfg.end{o}, most) == c : M.Cfg}) -> G:
+  K.ff(G, Equal.trans(Bool, False{}, Tu.is_on(c), True{}, Equal.cong(M.Cfg, Bool, x => Tu.is_on(x), M.Cfg.end{o}, c,
+    Equal.trans(M.Cfg, M.Cfg.end{o}, M.Steps(k, M.Cfg.end{o}, most), c, Equal.sym(M.Cfg, M.Steps(k, M.Cfg.end{o}, most), M.Cfg.end{o}, Tu.ended(k, o, most)), e)), on))
+
+def goes.rel(+f: Nat, +words: Nat, +g: U32, +most: U32, +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +k: Nat, +os: List<&2, Nat>, +ts: List<&2, Nat>, +y: Sv.Spirv.Next, +d: M.Cfg, +e: {M.Steps(k, d, most) == c : M.Cfg}, +long: L.Le(Lw.Long(f, ts), k),
+  ih: Goes(f, words, g, most, c), h: Sr.Rel(Lw.Host(words, g, most), os, ts, y, d)) -> {Sv.Spirv.go(f, y, Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
+  match h:
+    case Inl{+b}:
+      Tu.not_bad({Sv.Spirv.go(f, y, Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}, k, most, c, (%b : {M.Steps(k, _, most) == c : M.Cfg}; e), on.good(c, on))
+    case Inr{Inl{(+p, (_, +b))}}:
+      not_end({Sv.Spirv.go(f, y, Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}, k, p, most, c, on, (%b : {M.Steps(k, _, most) == c : M.Cfg}; e))
+    case Inr{Inr{(+ds, (+gs, (+xs, (+qs, (+a, +b)))))}}:
+      %Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, os, ts, gs, xs, qs), a) : {Sv.Spirv.go(f, _, Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}
+      ih(k)(ds)(os)(ts)(gs)(xs)(qs)((%b : {M.Steps(k, _, most) == c : M.Cfg}; e))(long)
+
+# fewer steps than those of the dispatch and f more
+def fewer(+f: Nat, +u: Nat, +x: Sv.Spirv.Next, +h: Sv.Spirv.Host, +e: {Sv.Spirv.go(Nat.add(u, 1n+f), x, h) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}, m: {Sv.Spirv.go(1n+f, x, h) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome} | {Sv.Spirv.go(Nat.add(1n+f, u), x, h) == Sv.Spirv.go(1n+f, x, h) : Sv.Spirv.Outcome}) ->
+  {Sv.Spirv.go(1n+f, x, h) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
+  match m:
+    case Inl{a}:
+      a
+    case Inr{+a}:
+      Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(1n+f, x, h), Sv.Spirv.go(Nat.add(1n+f, u), x, h), Sv.Spirv.Outcome.not_done{}, Equal.sym(Sv.Spirv.Outcome, Sv.Spirv.go(Nat.add(1n+f, u), x, h), Sv.Spirv.go(1n+f, x, h), a),
+        (%K.add.comm(u, 1n+f) : {Sv.Spirv.go(_, x, h) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}; e))
+
+def goes.step(+f: Nat, +words: Nat, +g: U32, +most: U32, +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +b: Nat, +k: Nat, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +long: L.Le(Lw.Long(f, ts), k), ih: Goes(f, words, g, most, c),
+  +u: Nat, +y: Sv.Spirv.Next, +d: M.Cfg, +os: List<&2, Nat>, p: K.P2(L.Le(u, b), K.P2(Sr.Rel(Lw.Host(words, g, most), os, ts, y, d), {M.Steps(k, d, Sv.Spirv.Host.most(Lw.Host(words, g, most))) == c : M.Cfg})),
+  go: @+f2: Nat -> {Sv.Spirv.go(Nat.add(u, 1n+f2), x, Lw.Host(words, g, most)) == Sv.Spirv.go(f2, y, Lw.Host(words, g, most)) : Sv.Spirv.Outcome}) ->
+  {Sv.Spirv.go(1n+f, x, Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
+  match p:
+    case (_, (rel, e)):
+      fewer(f, u, x, Lw.Host(words, g, most), Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(Nat.add(u, 1n+f), x, Lw.Host(words, g, most)), Sv.Spirv.go(f, y, Lw.Host(words, g, most)), Sv.Spirv.Outcome.not_done{}, go(f),
+        goes.rel(f, words, g, most, c, on, k, os, ts, y, d, (%R.most.is(words, g, most) : {M.Steps(k, d, _) == c : M.Cfg}; e), long, ih, rel)), Fu.more(1n+f, u, x, Lw.Host(words, g, most)))
+
+def goes.next(+f: Nat, +words: Nat, +g: U32, +most: U32, +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +b: Nat, +k: Nat, +ts: List<&2, Nat>, +x: Sv.Spirv.Next, +long: L.Le(Lw.Long(f, ts), k), ih: Goes(f, words, g, most, c), h: R.Joined(b, Lw.Host(words, g, most), ts, x, k, c)) ->
   {Sv.Spirv.go(1n+f, x, Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
   match h:
     case (+u, (+y, (+d, (+os, (p, go))))):
-      match p:
-        case (+_, (rel, +e)):
-          +t5 = R.most.is(words, g, most)
-          -t2: Sv.Spirv.Outcome = Sv.Spirv.Outcome.not_done{}
-          +t1 = Lw.Host(words, g, most)
-          -t4 = Sv.Spirv.go(1n+f, x, t1)
-          -t3 = Sv.Spirv.go(f, y, t1)
-          {\{Inl: a2 => a2; \{Inr: a2 => (%a2 : {_ == t2 : Sv.Spirv.Outcome}; (%K.add.comm(u, 1n+f) : {Sv.Spirv.go(_, x, t1) == t2 : Sv.Spirv.Outcome}; Equal.trans(Sv.Spirv.Outcome, Sv.Spirv.go(Nat.add(u, 1n+f), x, t1), t3, t2, go(f), {\{Inl: b2 => Tu.not_bad({t3 == t2 : Sv.Spirv.Outcome}, k, most, c, (%b2 : {M.Steps(k, _, most) == c : M.Cfg}; (%t5 : {M.Steps(k, d, _) == c : M.Cfg}; e)), on.good(c, on)); \{Inr: \{Inl: \{Tuple: +p2 => \{Tuple: _ => b2 => K.ff({t3 == t2 : Sv.Spirv.Outcome}, (%on : {False{} == _ : Bool}; %Equal.trans(M.Cfg, M.Cfg.end{p2}, M.Steps(k, M.Cfg.end{p2}, most), c, Equal.sym(M.Cfg, M.Steps(k, M.Cfg.end{p2}, most), M.Cfg.end{p2}, Tu.ended(k, p2, most)), (%b2 : {M.Steps(k, _, most) == c : M.Cfg}; (%t5 : {M.Steps(k, d, _) == c : M.Cfg}; e))) : {Tu.is_on(M.Cfg.end{p2}) == Tu.is_on(_) : Bool}; {==})); \{}}; \{}}; \{Inr: \{Tuple: +ds => \{Tuple: +gs => \{Tuple: +xs => \{Tuple: +qs => \{Tuple: a => b2 => (%Equal.sym(Sv.Spirv.Next, y, Sv.Spirv.dispatch(t1, ds, os, ts, gs, xs, qs), a) : {Sv.Spirv.go(f, _, t1) == t2 : Sv.Spirv.Outcome}; ih(k)(ds)(os)(ts)(gs)(xs)(qs)((%b2 : {M.Steps(k, _, most) == c : M.Cfg}; (%t5 : {M.Steps(k, d, _) == c : M.Cfg}; e)))(long)); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}}; \{}}} : @h2: Sr.Rel(t1, os, ts, y, d) -> {t3 == t2 : Sv.Spirv.Outcome}}(rel)))); \{}}} : @m2: {t4 == t2 : Sv.Spirv.Outcome} | {Sv.Spirv.go(Nat.add(1n+f, u), x, t1) == t4 : Sv.Spirv.Outcome} -> {t4 == t2 : Sv.Spirv.Outcome}}(Fu.more(1n+f, u, x, t1))
+      goes.step(f, words, g, most, c, on, b, k, ts, x, long, ih, u, y, d, os, p, go)
 
-def goes.at(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: K.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: K.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c), h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, c)) ->
+def long.rest(+t: Nat, +l: Nat, +j: Nat, +k: Nat, +a: L.Le(2n+Nat.add(t, l), 1n+Nat.add(j, k)), +b: L.Le(j, 1n+t)) -> L.Le(l, k):
+  Li.le([t, l, j, k], [Li.F{Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.P{Li.C{1n}, Li.P{Li.V{2n}, Li.V{3n}}}}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.V{0n}}}], Li.V{1n}, Li.V{3n}, (a, (b, {==})))
+
+def goes.whole(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c),
+  +one: {Sv.Spirv.control(Mm.Buffers.settle(ds), 1) == 0 : U32}, +j: Nat, +s: Me.St, +k: Nat,
+  p1: K.P2(L.Le(j, 1n+Sv.Spirv.turn(ts)), {S.Shader.run(Ma.Machine.shader(), j, 0, M.Ready(Mm.Buffers.settle(ds), Sv.Spirv.turn(ts))) == Some{s} : Maybe<&2, Me.St>}),
+  p2: K.P2({n == 1n+Nat.add(j, k) : Nat}, {M.Steps(k, M.Over(Some{s}, R.Later(ts, gs, xs, qs), most), most) == c : M.Cfg})) ->
+  {Sv.Spirv.go(1n+f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
+  match p1 p2:
+    case Tuple{+a, +run} Tuple{+d, +e}:
+      goes.next(f, words, g, most, c, on, Nat.add(Nat.add(28n, Nat.add(28n, T.Cost(j))), Nat.mul(K.pred(U32.to_nat(g)), 71n)), k, Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
+        long.rest(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts)), j, k, (%d : L.Le(2n+Nat.add(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts))), _); long), a), ih,
+        R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, c, one, a, run, e))
+
+# l: the steps of the model after this dispatch
+def long.not(+t: Nat, +l: Nat, +n: Nat, +a: L.Le(2n+Nat.add(t, l), n), +b: L.Le(n, 1n+t)) -> L.Le(1n, 0n):
+  Li.le([t, l, n], [Li.F{Li.P{Li.C{2n}, Li.P{Li.V{0n}, Li.V{1n}}}, Li.V{2n}}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (a, (b, {==})))
+
+def goes.at(+f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: R.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: R.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +long: L.Le(Lw.Long(1n+f, ts), n), ih: Goes(f, words, g, most, c), h: R.Goes(n, Sv.Spirv.turn(ts), Mm.Buffers.settle(ds), R.Later(ts, gs, xs, qs), most, c)) ->
   {Sv.Spirv.go(1n+f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:
   match h:
     case (_, Inr{(b, _)}):
-      K.ff({Sv.Spirv.go(1n+f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}, Li.le([Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts)), n], [Li.F{Li.p.C2(), Li.V{2n}}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.V{0n}}}], Li.C{1n}, Li.C{0n}, (long, (b, {==}))))
+      K.ff({Sv.Spirv.go(1n+f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}, long.not(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts)), n, long, b))
     case (+one, Inl{(+j, (+s, (+k, (p1, p2))))}):
-      match p1 p2:
-        case Tuple{+a, +run} Tuple{+d, +e}:
-          goes.next(f, words, g, most, c, on, T.add.pred(j, g), k, Sv.Spirv.rest(Nat, ts), Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs),
-            Li.le([Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts)), j, k], [Li.F{Li.p.C2(), Li.p.C10()}, Li.F{Li.V{2n}, Li.P{Li.C{1n}, Li.V{0n}}}], Li.V{1n}, Li.V{3n}, ((%d : L.Le(2n+Nat.add(Sv.Spirv.turn(ts), Lw.Long(f, Sv.Spirv.rest(Nat, ts))), _); long), (a, {==}))), ih,
-            R.both(words, g, most, few, some, ds, order, ts, gs, xs, qs, j, s, k, c, one, a, run, e))
+      goes.whole(f, n, words, g, most, few, some, c, on, ds, order, ts, gs, xs, qs, long, ih, one, j, s, k, p1, p2)
 
 def goes(f: Nat, +n: Nat, +words: Nat, +g: U32, +most: U32, +few: L.Le(Lw.Single(), words), +some: K.Yes(U32.is_lt(0, g)), +c: M.Cfg, +on: K.Yes(Tu.is_on(c)), +ds: Mm.Buffers, +order: List<&2, Nat>, +ts: List<&2, Nat>, +gs: Sr.Grows(), +xs: M.Bytes(), +qs: M.Bytes(), +e: {M.Steps(n, M.Next(Mm.Buffers.settle(ds), M.Rest{ts, gs, xs, qs}), most) == c : M.Cfg}, +long: L.Le(Lw.Long(f, ts), n)) ->
   {Sv.Spirv.go(f, Sv.Spirv.dispatch(Lw.Host(words, g, most), ds, order, ts, gs, xs, qs), Lw.Host(words, g, most)) == Sv.Spirv.Outcome.not_done{} : Sv.Spirv.Outcome}:

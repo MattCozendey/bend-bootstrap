@@ -41,6 +41,11 @@ def blks.refl(ds: List<&2, A.Blk>) -> A.Blks.after(ds, ds):
     case Con{x, +rest}:
       (blk.refl(x, A.Dir.end(rest)), blks.refl(rest))
 
+# versions that are there stay
+def sees.up(+v: A.Old, +rest: List<&2, A.Old>, +fs: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, new: A.Olds.fresh(A.Old.adr(v), rest, p), +at: {A.Vers.at(rest, A.Els.undo(fs, v), p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Vers.at(Con{v, rest}, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
+  %Equal.sym(Bool, Nat.is_eq(A.Old.adr(v), a), False{}, Ae.vers.fresh(rest, A.Els.undo(fs, v), p, a, ea, A.Old.adr(v), new, at)) : {A.Pick(_, fs, A.Vers.at(rest, A.Els.undo(fs, v), p, a)) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
+  at
+
 def olds.sees(+es: List<&2, A.Row()>, +us: List<&2, A.Old>, vs: List<&2, A.Old>, +fs: List<&2, A.Row()>, +p: Nat, +a: Nat, +ea: List<&2, A.Row()>, h: A.Olds.after(es, us, vs, fs, p), +at: {A.Vers.at(us, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Vers.at(vs, fs, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
   match vs h:
     case Nil{} Tuple{e, g}:
@@ -51,10 +56,8 @@ def olds.sees(+es: List<&2, A.Row()>, +us: List<&2, A.Old>, vs: List<&2, A.Old>,
       %e : {A.Vers.at(vs, _, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
       %g : {A.Vers.at(_, es, p, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
       at
-    case Con{+v, +rest} Inr{Tuple{new, +more}}:
-      +t1 = olds.sees(es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at)
-      %Equal.sym(Bool, Nat.is_eq(A.Old.adr(v), a), False{}, Ae.vers.fresh(rest, A.Els.undo(fs, v), p, a, ea, A.Old.adr(v), new, t1)) : {A.Pick(_, fs, A.Vers.at(rest, A.Els.undo(fs, v), p, a)) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}
-      t1
+    case Con{+v, +rest} Inr{Tuple{new, more}}:
+      sees.up(v, rest, fs, p, a, ea, new, olds.sees(es, us, rest, A.Els.undo(fs, v), p, a, ea, more, at))
 
 def blk.sees(x: A.Blk, y: A.Blk, +b: Nat, +a: Nat, +ea: List<&2, A.Row()>, h: A.Blk.after(x, y, b), at: {A.Blk.at(x, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}) -> {A.Blk.at(y, b, a) == Some{ea} : Maybe<&2, List<&2, A.Row()>>}:
   match x y h:

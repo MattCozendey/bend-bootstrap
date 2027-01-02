@@ -136,3 +136,8 @@ def turns(n: Nat, k: Nat, +a: Sh.Code, +t: Sh.Exp, +b: Sh.Code, +c: Sh.Code, h: 
       +y = S.Shader.cost(a, t, b, c, p)
       +w = Nat.mul(1n+m, z)
       K.le.trans(S.Shader.cost(a, t, b, c, 1n+p), Nat.add(y, z), Nat.add(z, w), (+r = C.Code.cost(c, 1n); +d = Lo.Loop.cost(1n, t, b, r); +z2 = S.Shader.cost(a, t, b, c, p); K.le.trans(S.Shader.cost(a, t, b, c, 1n+p), Nat.add(z2, d), Nat.add(z2, S.Shader.cost(a, t, b, c, 1n)), code.by(a, 1n+Lo.Loop.cost(1n+p, t, b, r), 1n+Lo.Loop.cost(p, t, b, r), d, loop.next(p, t, b, r)), K.le.mono(z2, d, S.Shader.cost(a, t, b, c, 1n), code.low(a, d, 1n+d, K.le.succ(d, d, K.le.refl(d)))))), (%K.add.comm(z, y) : L.Le(_, Nat.add(z, w)); K.le.mono(z, y, w, turns(m, p, a, t, b, c, h))))
+
+def add.le(+x: Nat, +y: Nat, +d: Nat, h: L.Le(x, y)) -> L.Le(Nat.add(x, d), Nat.add(y, d)):
+  %K.add.comm(d, x) : L.Le(_, Nat.add(y, d))
+  %K.add.comm(d, y) : L.Le(Nat.add(d, x), _)
+  K.le.mono(d, x, y, h)

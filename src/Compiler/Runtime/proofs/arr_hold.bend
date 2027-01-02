@@ -799,14 +799,17 @@ def input.each(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +
   +most = live.most(y, q, max, r, g, new, old, live)
   {\{Tuple: +e3 => \{Tuple: +a2 => \{Tuple: t => \{Tuple: i2 => \{Tuple: u => v => (e3, (a2, (t, ({\{Hp.Turned.goes: _ => m2 => _ => _ => _ => _ => \{Tuple: +z2 => \{Tuple: live2 => \{Tuple: p2 => \{Tuple: one => \{Tuple: b => \{Tuple: room => \{Tuple: l => \{Tuple: \{Tuple: +es => \{Tuple: +flat2 => sims => low => (live2, (Inr{(es, (dir.in(m2, es, max, most, flat2), (z2, (kept.rep(max, most, Nt.Mem.get(m, Nt.Flat.at()), ds, es, x, z, z2, pure, flat, rep, sims), p2))))}, (one, (b, (room, (l, ((es, flat2), low))))))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{}}; \{Hp.Turned.full: _ => h0 => h0; \{}}} : @e2: Hp.Turned -> @h2: Ke.Input.is(y, q, max, ds, z, bs, a2, e2) -> Input.is(y, q, max, x, bs, a2, e2)}(e3, i2), (u, v))))); \{}}; \{}}; \{}}; \{}}; \{}} : @h3: Gin.Inputs(y, fs, q, max, m, r, g, z, bs, ds) -> Inputs(y, fs, q, max, m, r, g, x, bs)}(Ke.input(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, z, p, Ak.rep.valid(ds, x, z, pure, rep), bs, fits, asks.less(q, x, z, Sp.words.of2(bs), rep.less(ds, x, z, rep), asks)))
 
-# LAW: gc_kept.bend, input
-def input(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.in.of(y, fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), flats: Flats(m, max), +x: Sp.Tree, +pure: Ak.Pure(x), holds: Holds(x, m, new, old, Sp.Regs.next(r)), +bs: List<&2, Word(8n)>, +fits: K.Yes(Te2.fits.of2(bs)), +asks: Sp.Lim.asks(q, x, Sp.words.of2(bs))) -> Inputs(y, fs, q, max, m, r, g, x, bs):
-  (+ds, +flat) = flats
+def input.of(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +ds0: List<&2, A.Blk>, +flat: A.Flat.is(Nt.Mem.get(m, Nt.Flat.at()), ds0, max), +x: Sp.Tree, +pure: Ak.Pure(x), holds: Holds(x, m, new, old, Sp.Regs.next(r)), +bs: List<&2, Word(8n)>, +fits: {Nt.Nat.fits(List.length(&2, Word(8n), bs)) == True{} : Bool}, +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs)))) -> Inputs(y, fs, q, max, m, r, g, x, bs):
   match holds:
     case Inl{p}:
-      input.each(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, x, pure, x, rep.refl(ds, x), p, bs, fits, asks)
-    case Inr{Tuple{+ds2, Tuple{dir, Tuple{+z, Tuple{+rep, p}}}}}:
-      input.each(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds2, arrays.same(m, max, live.most(y, q, max, r, g, new, old, live), ds, ds2, flat, dir), x, pure, z, rep, p, bs, fits, asks)
+      input.each(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds0, flat, x, pure, x, rep.refl(ds0, x), p, bs, fits, asks)
+    case Inr{Tuple{+ds, Tuple{dir, Tuple{+z, Tuple{+rep, p}}}}}:
+      input.each(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, arrays.same(m, max, live.most(y, q, max, r, g, new, old, live), ds0, ds, flat, dir), x, pure, z, rep, p, bs, fits, asks)
+
+# LAW: gc_kept.bend, input
+def input(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +fs: List<&2, Nt.Fun>, +linked: Sp.Funs.in(Rt.Runtime.funs.of(y), fs), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), flats: Flats(m, max), +x: Sp.Tree, +pure: Ak.Pure(x), holds: Holds(x, m, new, old, Sp.Regs.next(r)), +bs: List<&2, Word(8n)>, +fits: {Nt.Nat.fits(List.length(&2, Word(8n), bs)) == True{} : Bool}, +asks: Sp.Lim.asks(q, x, Sp.Alloc.words(List.length(&2, Word(8n), bs)))) -> Inputs(y, fs, q, max, m, r, g, x, bs):
+  (+ds, flat) = flats
+  input.of(y, fine, fs, linked, q, max, m, r, g, new, old, live, ds, flat, x, pure, holds, bs, fits, asks)
 
 # The memory of arrays
 # --------------------
@@ -867,3 +870,28 @@ def arr.in(z: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<
 # a flat array is such a cell, of Data
 def arr.shape(+ds: List<&2, A.Blk>, +a: Nat, +s: Nat, +k: Nat, +t: Nt.Cell, +d: Bool, +xs: Sp.Tree, +h: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs})) -> Sp.And({t == Cell.flat(k) : Nt.Cell}, K.Yes(d)):
   (arr.kind(ds, a, s, k, t, d, xs, h), {\{Tuple: +g => \{Tuple: +es => \{Tuple: _ => \{Tuple: _ => \{Tuple: _ => e => Equal.trans(Bool, d, Tree.data(A.Els.tree(g, k, s, es)), True{}, Equal.cong(Sp.Tree, Bool, z => Tree.data(z), Sp.Tree.cell{t, d, xs}, A.Els.tree(g, k, s, es), e), Sz.nat(k, k2 => K.Yes(Tree.data(A.Els.tree(g, k2, s, es))), {==}, _ => {==})); \{}}; \{}}; \{}}; \{}}; \{}} : @h2: A.Arr(ds, a, s, k, Sp.Tree.cell{t, d, xs}) -> K.Yes(d)}(h))
+
+def listed.of(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Holds.each(xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a))) -> Listed(xs, m, new, old, a):
+  match h:
+    case Inl{p}:
+      Inl{listed.raw(xs, m, new, old, a, p)}
+    case Inr{Tuple{+ds, Tuple{d, Tuple{+y, Tuple{+r, p}}}}}:
+      Inr{(ds, (d, (y, (r, listed.raw(y, m, new, old, a, (%Equal.sym(Nat, Sp.Tree.count(y), Sp.Tree.count(xs), less.count(xs, y, rep.less(ds, xs, y, r))) : Sp.Holds.all(y, m, new, old, Hp.Mem.words(_, m, a)); p))))))}
+
+def list.in(+xs: Sp.Tree, +m: List<&2, Nt.Wd>, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +a: Nat, h: Holds.list(xs, m, new, old, a)) -> Listed(xs, m, new, old, a):
+  listed.of(xs, m, new, old, a, all.each(xs, m, new, old, Hp.Mem.words(Sp.Tree.count(xs), m, a), words.hold(xs, m, new, old, a, h)))
+
+def up.listed(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +ub: Bool, +xs: Sp.Tree,
+  +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs)), h: Listed(xs, m, new, old, Sp.Regs.hp(r))) ->
+  Holds(Sp.Tree.cell{t, d, xs}, m, Hp.New.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), ub}):
+  match h:
+    case Inl{p}:
+      Inl{up.raw(y, fine, q, max, m, r, g, new, old, live, t, d, ub, xs, Sp.Tree.count(xs), {==}, size, some, p)}
+    case Inr{Tuple{+ds, Tuple{dir, Tuple{+ys, Tuple{+rep, p}}}}}:
+      Inr{(ds, (dir, (Sp.Tree.cell{t, d, ys}, (rep.cell(ds, t, d, xs, ys, rep), up.raw(y, fine, q, max, m, r, g, new, old, live, t, d, ub, ys, Sp.Tree.count(xs), less.count(xs, ys, rep.less(ds, xs, ys, rep)), size, some, p)))))}
+
+# LAW: gc_heap.bend, up.holds
+def up.holds(+y: Rt.Layout, +fine: Sp.Layout.fine(y), +q: Sp.Lim, +max: Nat, +m: List<&2, Nt.Wd>, +r: Sp.Regs, +g: Hp.Eng, +new: List<&2, Sp.Spot>, +old: List<&2, Sp.Spot>, +live: Hp.Live(y, q, max, r, g, new, old), +t: Nt.Cell, +d: Bool, +ub: Bool, +xs: Sp.Tree,
+  h: Holds.list(xs, m, new, old, Sp.Regs.hp(r)), +size: {Nt.Op.size.of(t, Nt.Mem.get(m, Sp.Regs.hp(r))) == Some{Nt.Wd.num{Sp.Tree.count(xs)}} : Maybe<&2, Nt.Wd>}, +some: Sp.Le(1n, Sp.Tree.count(xs))) ->
+  Holds(Sp.Tree.cell{t, d, xs}, m, Hp.New.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, new), Hp.Old.add(Hp.Regs.is_small(y, r), Sp.Spot{Sp.Regs.hp(r), Sp.Tree.count(xs)}, old), Nt.Wd.ptr{t, d, Sp.Regs.hp(r), ub}):
+  up.listed(y, fine, q, max, m, r, g, new, old, live, t, d, ub, xs, size, some, list.in(xs, m, new, old, Sp.Regs.hp(r), h))

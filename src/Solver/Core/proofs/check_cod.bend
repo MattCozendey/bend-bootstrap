@@ -36,7 +36,7 @@ def lacks_subst.law(g: At.G) -> At.Law:
     case At.G{_, _, _, _, +es, a, b}:
       At.Law{Con{At.Act.subst{Con{a, es}, Nil{}}, Nil{}}, Con{At.Act.subst{Con{b, es}, Nil{}}, Nil{}}, Con{At.Cond.lacks{Nil{}}, Nil{}}}
 
-def lacks_subst.leaf(+g: At.G, +d: Nat, +l: At.Leaf, +hh: At.Of(lacks_subst.law(g), d, At.Leaf.tm(l))) -> At.Is(lacks_subst.law(g), d, At.Leaf.tm(l)):
+def lacks_subst.leaf(+g: At.G, +d: Nat, +l: At.Leaf, hh: At.Of(lacks_subst.law(g), d, At.Leaf.tm(l))) -> At.Is(lacks_subst.law(g), d, At.Leaf.tm(l)):
   match g l:
     case At.G{_, _, _, _, +es, +a, +b} At.Leaf.var{+i}:
       -t1 = Ev.Term.lift(Con{b, es}, d, i)

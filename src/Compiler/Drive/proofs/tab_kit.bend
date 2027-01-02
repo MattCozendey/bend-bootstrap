@@ -322,3 +322,16 @@ def and.r(a: Bool, -b: Bool, h: R.True(Bool.and(a, b))) -> R.True(b):
       h
     case False{}:
       Empty.absurd(R.True(b), (%Equal.sym(Bool, False{}, True{}, h) : is_t(_); Unit{} : Empty))
+
+def or_else(-A: Data, m: Maybe<&2, A>, d: A) -> A:
+  match m:
+    case Some{x}:
+      x
+    case None{}:
+      d
+
+def some.inj(-A: Data, -x: A, -y: A, h: {Some{x} == Some{y} : Maybe<&2, A>}) -> {x == y : A}:
+  Equal.cong(Maybe<&2, A>, A, m => or_else(A, m, x), Some{x}, Some{y}, h)
+
+def ff(-G: Type, e: {False{} == True{} : Bool}) -> G:
+  Empty.absurd(G, (%Equal.sym(Bool, False{}, True{}, e) : is_t(_); Unit{} : Empty))

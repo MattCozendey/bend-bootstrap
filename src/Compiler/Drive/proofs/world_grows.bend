@@ -91,3 +91,21 @@ def own.find(td: List<&2, Dr.Todo>, +n: Nat, -t: Dr.Tpl, -cx: Dr.Ctx, -E: D.Env,
     case Con{Dr.Todo{+v, +t2}, +rest}:
       (o, os) = h
       {\{True: e3 => q2 => k2 => (%K1.some.inj(Dr.Tpl, t2, t, e3) : W.Own(E, Dr.Ctx.fn(cx, n), _); %K1.eq.nat(v, n, q2) : W.Own(E, Dr.Ctx.fn(cx, _), t2); o); \{False: e3 => q2 => k2 => k2(e3); \{}}} : @b2: Bool -> @e3: {W.Todos.find.if(b2, t2, z => W.Todos.find(rest, n)) == Some{t} : Maybe<&2, Dr.Tpl>} -> @q2: {Nat.is_eq(v, n) == b2 : Bool} -> @k2: (@e3: {W.Todos.find(rest, n) == Some{t} : Maybe<&2, Dr.Tpl>} -> W.Own(E, Dr.Ctx.fn(cx, n), t)) -> W.Own(E, Dr.Ctx.fn(cx, n), t)}(Nat.is_eq(v, n), e, {==}, e2 => own.find(rest, n, t, cx, E, e2, os))
+
+# Numbers
+# -------
+
+def nat.eq(m: Nat, n: Nat, h: R.True(Nat.is_eq(m, n))) -> {m == n : Nat}:
+  match m:
+    case 0n:
+      match n:
+        case 0n:
+          {==}
+        case 1n+np:
+          Empty.absurd({0n == 1n+np : Nat}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+    case 1n+mp:
+      match n:
+        case 0n:
+          Empty.absurd({1n+mp == 0n : Nat}, {(%h : {\{False: Unit; \{True: Empty; \{}}} : Bool -> Type}(_); Unit{}) : Empty})
+        case 1n+np:
+          (%nat.eq(mp, np, h) : {1n+mp == 1n+_ : Nat}; {==})

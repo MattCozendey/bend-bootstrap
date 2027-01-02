@@ -126,7 +126,7 @@ def bound_none.law(g: At.G) -> At.Law:
     case At.G{lo, _, _, _, _, _, _}:
       At.Law{Nil{}, Con{At.Act.bound{lo, 0n, Nil{}}, Nil{}}, Nil{}}
 
-def bound_none.leaf(+g: At.G, +d: Nat, +l: At.Leaf, -_h: At.Of(bound_none.law(g), d, At.Leaf.tm(l))) -> At.Is(bound_none.law(g), d, At.Leaf.tm(l)):
+def bound_none.leaf(+g: At.G, +d: Nat, +l: At.Leaf, _h: At.Of(bound_none.law(g), d, At.Leaf.tm(l))) -> At.Is(bound_none.law(g), d, At.Leaf.tm(l)):
   match g l:
     case At.G{+lo, _, _, _, _, _, _} At.Leaf.var{+p0}:
       S.shift_zero.at(Nat.is_lt(p0, d), p0)
@@ -142,7 +142,7 @@ def bound_same.law(g: At.G) -> At.Law:
     case At.G{+lo, n, _, _, _, _, _}:
       At.Law{Nil{}, Con{At.Act.bound{lo, n, Nil{}}, Nil{}}, Con{At.Cond.closed{Nil{}}, Con{At.Cond.below{lo}, Nil{}}}}
 
-def bound_same.leaf(+g: At.G, +d: Nat, +l: At.Leaf, +hh: At.Of(bound_same.law(g), d, At.Leaf.tm(l))) -> At.Is(bound_same.law(g), d, At.Leaf.tm(l)):
+def bound_same.leaf(+g: At.G, +d: Nat, +l: At.Leaf, hh: At.Of(bound_same.law(g), d, At.Leaf.tm(l))) -> At.Is(bound_same.law(g), d, At.Leaf.tm(l)):
   match g l:
     case At.G{+lo, +n, _, _, _, _, _} At.Leaf.var{+p0}:
       +hc = {K.and.l(Th.Term.is_closed(Bk.Term.Var{p0}, d), Bool.and(Mg.Term.below(Bk.Term.Var{p0}, lo), True{}), hh) : K.Yes(Th.Term.is_closed(Bk.Term.Var{p0}, d))}
@@ -162,7 +162,7 @@ def bound_open.at.law(g: At.G) -> At.Law:
     case At.G{+lo, +n, _, _, _, _, _}:
       At.Law{Con{At.Act.subst{Con{Term.free(Nat.add(lo, n)), Nil{}}, Nil{}}, Con{At.Act.bound{lo, 1n+n, Nil{}}, Nil{}}}, Con{At.Act.bound{lo, n, Con{At.Off.up{}, Nil{}}}, Nil{}}, Con{At.Cond.below{Nat.add(lo, n)}, Nil{}}}
 
-def bound_open.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, +hh: At.Of(bound_open.at.law(g), k, At.Leaf.tm(l))) -> At.Is(bound_open.at.law(g), k, At.Leaf.tm(l)):
+def bound_open.at.leaf(+g: At.G, +k: Nat, +l: At.Leaf, hh: At.Of(bound_open.at.law(g), k, At.Leaf.tm(l))) -> At.Is(bound_open.at.law(g), k, At.Leaf.tm(l)):
   match g l:
     case At.G{+lo, +n, _, _, _, _, _} At.Leaf.var{+p0}:
       -t3: Bk.Term = Bk.Term.Var{Ev.Term.shift.at(Nat.is_lt(k, 1n+k), k, n)}

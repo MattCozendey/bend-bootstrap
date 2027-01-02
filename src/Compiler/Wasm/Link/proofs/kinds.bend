@@ -84,8 +84,16 @@ def No.live(n: Nat) -> Bool:
 def Con.is(+n: Nat) -> Bool:
   Same(Ra.Range(Em.Kind.word(n), 19, 32), Nat.is_lt(0n, n))
 
+def Con.is.one(n: Nat) -> Bool:
+  Con.is(n)
+
+
 def Room.is(+n: Nat) -> Bool:
   Same(Ra.Range(Em.Kind.word(n), 18, 32), Nat.is_lt(n, 32n))
+
+def Room.is.one(n: Nat) -> Bool:
+  Room.is(n)
+
 
 # the first word of a cell is not the mark of a moved one
 def bit1(x: U32) -> Bool:

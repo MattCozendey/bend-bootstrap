@@ -319,33 +319,84 @@ def two.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +rest: Lis
   %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(_, 0n), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1)))
   L.le([x, u, v, d, w, r0, one, r1, t0], [L.F{L.P{L.P{L.C{320n}, L.p.P14()}, L.V{2n}}, L.p.V2()}, L.F{L.P{L.V{3n}, L.P{L.V{5n}, L.V{6n}}}, L.P{L.C{512n}, L.V{7n}}}, L.F{L.V{8n}, L.V{1n}}], L.P{L.C{320n}, L.P{L.P{L.P{L.V{6n}, L.V{0n}}, L.C{0n}}, L.P{L.V{2n}, L.V{8n}}}}, L.P{L.P{L.C{512n}, L.V{4n}}, L.V{7n}}, (cost, ({\{None: \{False: \{Nil: \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{Con: _ => \{Nil: \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{Con: _ => _ => \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{}}}; \{}}}; \{True: +s0 => +z0 => tree2 => K.ff(K.Yes(Nat.is_le(Nat.add(Pc.Size.pick(z0, 164n, 187n, 256n), Nat.add(Pc.Pot(Con{t2, rest}, None{}, True{}, s0, z0), Pc.Path.pay(True{}, 1n, z0))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, None{}, True{}, Nv.Mask.tail(s0), z0)))), tree2); \{}}}; \{Some: _ => \{False: \{Nil: \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{Con: _ => \{Nil: \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{Con: _ => _ => \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{}}}; \{}}}; \{True: \{Nil: \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{Con: _ => \{Nil: \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{Con: _ => _ => \{Pc.Size.small: tree2 => {==}; \{Pc.Size.mid: tree2 => {==}; \{Pc.Size.large: tree2 => {==}; \{}}}}; \{}}}; \{}}}; \{}}}; \{}}} : @me2: Pc.Me() -> @path2: Bool -> @s2: List<&2, Bool> -> @z2: Pc.Size -> @tree2: K.Yes(Ws.Path.ok(path2, me2)) -> K.Yes(Nat.is_le(Nat.add(Pc.Size.pick(z2, 164n, 187n, 256n), Nat.add(Pc.Pot(Con{t2, rest}, me2, path2, s2, z2), Pc.Path.pay(path2, 1n, z2))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.two{t}, rest}, me2, path2, Nv.Mask.tail(s2), z2))))}(me, path, s, z, tree), (charge.tail(s), {==}))))
 
+def sum.field(path: Bool, z: Pc.Size, -s: List<&2, Bool>, +me: Pc.Me(), +t: Bool, +u: Bool, +f: Nat, +rest: List<&2, Nv.Pend>) ->
+  {Nat.is_le(Nat.add(Pc.Size.pick(z, 65n, 73n, 97n), Nat.add(Pc.Pot(Con{Nv.Pend.fields{f, u}, rest}, me, path, s, z), Pc.Path.pay(path, 1n, z))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, u}, rest}}, me, path, Nv.Mask.tail(s), z))) == True{} : Bool}:
+  match path z:
+    case False{} Pc.Size.small{}:
+      {==}
+    case False{} Pc.Size.mid{}:
+      {==}
+    case False{} Pc.Size.large{}:
+      {==}
+    case True{} Pc.Size.small{}:
+      {==}
+    case True{} Pc.Size.mid{}:
+      {==}
+    case True{} Pc.Size.large{}:
+      {==}
+# a list in the environment takes 7 bytes at most
+def list.seven(x: By.Know, z: Pc.Size, h: Pc.Is.list(x, z)) -> {Nat.is_le(By.Price(x, Pc.Size.r(z)), 8n) == True{} : Bool}:
+  match x z:
+    case By.Know.at{+w} Pc.Size.small{}:
+      K.le.trans(w, 7n, 8n, h, {==})
+    case By.Know.at{+w} Pc.Size.mid{}:
+      K.le.trans(w, 7n, 8n, h, {==})
+    case By.Know.at{+w} Pc.Size.large{}:
+      K.le.trans(w, 7n, 8n, h, {==})
+    case By.Know.list{_, _} Pc.Size.small{}:
+      {==}
+    case By.Know.list{_, _} Pc.Size.mid{}:
+      {==}
+    case By.Know.list{_, _} Pc.Size.large{}:
+      {==}
+    case By.Know.nil{} Pc.Size.small{}:
+      {==}
+    case By.Know.nil{} Pc.Size.mid{}:
+      {==}
+    case By.Know.nil{} Pc.Size.large{}:
+      {==}
+    case By.Know.lab{} +z0:
+      K.ff({Nat.is_le(By.Price(x, Pc.Size.r(z0)), 8n) == True{} : Bool}, h)
+    case By.Know.imm{} +z0:
+      K.ff({Nat.is_le(By.Price(x, Pc.Size.r(z0)), 8n) == True{} : Bool}, h)
+
+# the code of a λ that takes a field of a constructor
+def field.cost(+p: By.Know, +q: Bk.Quan, +z: Pc.Size, +me: Pc.Me(), +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +t: Bool, +e: By.Know, +a: By.Know, +k: Nat, +g: Nat, +m: Nat, +he: Pc.Is.env(Nv.Mask.tail(s), e, z), +he7: {Nat.is_le(By.Price(e, Pc.Size.r(z)), 8n) == True{} : Bool}, +hp: Pc.Is.list(p, z), go: Go(rest, me, s, c, a, k, g, m, z)) ->
+  {Nat.is_le(Nat.add(g, Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, rest}, s, c), z, [e, p, a], k, False{})), Nat.add(Pc.Size.pick(z, 65n, 73n, 97n), m)) == True{} : Bool}:
+  +r = Pc.Size.r(z)
+  +c1 = Nv.Lam.bind(me, q, s, Cd.Atom.loc{3n}, 5n, rest, Cd.Atom.loc{4n}, c)
+  %by.r(z, 57n, 8n) : L.Le(Nat.add(g, Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, rest}, s, c), z, [e, p, a], k, False{})), Nat.add(_, m))
+  +m1 = Nat.add(Nat.add(27n, Nat.mul(2n, r)), m)
+  +h8 = {W.eight(p, z, hp) : L.Le(W.P(p, z), 8n)}
+  +all = {W.open(z, 1n, c1, [e, p, a], k, g, m1, W.head{}, hp, +x => +u => +hx => hu =>
+    L.le([Nat.add(g, Pc.Cost(c1, z, [e, p, a, x, u], k, False{})), r, W.P(x, z), m], [L.F{L.V{0n}, L.P{L.P{L.P{L.C{27n}, L.M{2n, L.V{1n}}}, L.M{2n, L.V{2n}}}, L.V{3n}}}], L.V{0n}, L.P{L.M{2n, L.V{2n}}, L.P{L.P{L.C{27n}, L.M{2n, L.V{1n}}}, L.V{3n}}},
+      (bind(q, s, z, me, rest, c, [e, p, a, x, u], 3n, 5n, 4n, k, g, m, {==}, he, hx, hu, he7, go), {==}))) :
+    L.Le(Nat.add(g, Pc.Cost(Cd.Code.open{Nv.Atom.p(), c1}, z, [e, p, a], k, False{})), Nat.add(Nat.add(Nat.add(14n, Nat.mul(6n, r)), Nat.mul(2n, W.P(p, z))), m1))}
+  L.le([Nat.add(g, Pc.Cost(Cd.Code.open{Nv.Atom.p(), c1}, z, [e, p, a], k, False{})), r, m, W.P(p, z)], [L.F{L.V{0n}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.V{1n}}}, L.M{2n, L.V{3n}}}, L.P{L.P{L.C{27n}, L.M{2n, L.V{1n}}}, L.V{2n}}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.V{0n}, L.P{L.P{L.C{57n}, L.M{8n, L.V{1n}}}, L.V{2n}}, (all, (h8, {==})))
+
 # the claim for the code of a λ: a field
-def field.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +f: Nat, +j: Bool, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, tree: K.Yes(Ws.Path.ok(path, me)), h: K.P2(K.P2(Pc.Is.env(Nv.Mask.tail(s), e, z), Pc.Is.list(p, z)), Pc.p2.P2(a, z, path, k, late)), kid: Pc.Claim(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z)) ->
-  K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Pc.Fields.all(f, z)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z)))):
+def field.of(+me: Pc.Me(), +path: Bool, +n: Nat, +q: Bk.Quan, +t: Bool, +f: Nat, +j: Bool, +rest: List<&2, Nv.Pend>, +s: List<&2, Bool>, +c: Cd.Code, +w: Nat, +z: Pc.Size, +e: By.Know, +p: By.Know, +a: By.Know, +k: Nat, late: Bool, tree: Pc.Ok(Ws.Path.ok(path, me)), h: K.P2(K.P2(Pc.Is.env(Nv.Mask.tail(s), e, z), Pc.Is.list(p, z)), K.P2(K.P2({Nat.is_le(By.Price(a, Pc.Size.r(z)), Pc.A.most(path)) == True{} : Bool}, {Nat.is_le(k, 6n) == True{} : Bool}), {late == False{} : Bool})), kid: Pc.Claim(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z)) ->
+  {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Pc.Fields.all(f, z)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, late), Pc.Charge(Nv.Mask.tail(s))))), Nat.add(Nat.add(512n, w), Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z))) == True{} : Bool}:
   (h1, h2) = h
-  (he0, +hp) = h1
+  (he0, hp) = h1
   (h3, hl) = h2
   (ha, hk) = h3
-  +t4 = Nv.Mask.tail(s)
-  +t3: L.E = L.P{L.C{27n}, L.M{2n, L.V{1n}}}
-  +t1: Nv.Pend = Nv.Pend.fields{f, j}
-  +t2 = Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{t1, rest}}, s, c)
   +he = he0
-  +v = Pc.Cost(t2, z, [e, p, a], k, False{})
-  +g = Beside(Con{t1, rest}, path, n, s, z)
-  +m = Nat.add(w, Pc.Pot(Con{t1, rest}, me, path, s, z))
+  +v = Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, False{})
+  +g = Beside(Con{Nv.Pend.fields{f, j}, rest}, path, n, s, z)
+  +m = Nat.add(w, Pc.Pot(Con{Nv.Pend.fields{f, j}, rest}, me, path, s, z))
   +one = Pc.Path.pay(path, 1n, z)
   +x = Pc.Path.pay(path, n, z)
   +u = Pc.Charge(s)
-  +t0 = Pc.Charge(t4)
+  +t0 = Pc.Charge(Nv.Mask.tail(s))
   +d = Pc.Size.pick(z, 65n, 73n, 97n)
-  +r0 = Pc.Pot(Con{t1, rest}, me, path, s, z)
-  +r1 = Pc.Pot(Con{Nv.Pend.field{t}, Con{t1, rest}}, me, path, t4, z)
-  +cost = {(+r = Pc.Size.r(z); +c1 = Nv.Lam.bind(me, q, s, Cd.Atom.loc{3n}, 5n, Con{t1, rest}, Cd.Atom.loc{4n}, c); %by.r(z, 57n, 8n) : L.Le(Nat.add(g, Pc.Cost(t2, z, [e, p, a], k, False{})), Nat.add(_, m)); +m1 = Nat.add(Nat.add(27n, Nat.mul(2n, r)), m); +h8 = {W.eight(p, z, hp) : L.Le(W.P(p, z), 8n)}; +all = {W.open(z, 1n, c1, [e, p, a], k, g, m1, W.head{}, hp, +x2 => +u2 => hx => hu => L.le([Nat.add(g, Pc.Cost(c1, z, [e, p, a, x2, u2], k, False{})), r, W.P(x2, z), m], [L.F{L.V{0n}, L.P{L.P{t3, L.M{2n, L.V{2n}}}, L.V{3n}}}], L.V{0n}, L.P{L.M{2n, L.V{2n}}, L.P{t3, L.V{3n}}}, (bind(q, s, z, me, Con{t1, rest}, c, [e, p, a, x2, u2], 3n, 5n, 4n, k, g, m, {==}, he, hx, hu, Sweight.list.price(e, z, env.list(t4, e, z, he)), go.of(Con{t1, rest}, me, path, n, s, c, w, z, a, k, ha, hk, kid)), {==}))) : L.Le(Nat.add(g, Pc.Cost(Cd.Code.open{Nv.Atom.p(), c1}, z, [e, p, a], k, False{})), Nat.add(Nat.add(Nat.add(14n, Nat.mul(6n, r)), Nat.mul(2n, W.P(p, z))), m1))}; L.le([Nat.add(g, Pc.Cost(Cd.Code.open{Nv.Atom.p(), c1}, z, [e, p, a], k, False{})), r, m, W.P(p, z)], [L.F{L.V{0n}, L.P{L.P{L.P{L.C{14n}, L.M{6n, L.V{1n}}}, L.M{2n, L.V{3n}}}, L.P{t3, L.V{2n}}}}, L.W{2n, L.V{3n}, L.C{8n}}], L.V{0n}, L.P{L.P{L.C{57n}, L.M{8n, L.V{1n}}}, L.V{2n}}, (all, (h8, {==})))) : K.Yes(Nat.is_le(Nat.add(g, v), Nat.add(d, m)))}
-  %Equal.sym(Bool, late, False{}, hl) : K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Pc.Fields.all(f, z)), Nat.add(Pc.Cost(t2, z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1)))
-  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : K.Yes(Nat.is_le(Nat.add(320n, Nat.add(Nat.add(_, Pc.Fields.all(f, z)), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1)))
+  +r0 = Pc.Pot(Con{Nv.Pend.fields{f, j}, rest}, me, path, s, z)
+  +r1 = Pc.Pot(Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, me, path, Nv.Mask.tail(s), z)
+  +cost = {field.cost(p, q, z, me, Con{Nv.Pend.fields{f, j}, rest}, s, c, t, e, a, k, g, m, he, list.seven(e, z, env.list(Nv.Mask.tail(s), e, z, he)), hp, go.of(Con{Nv.Pend.fields{f, j}, rest}, me, path, n, s, c, w, z, a, k, ha, hk, kid)) : {Nat.is_le(Nat.add(g, v), Nat.add(d, m)) == True{} : Bool}}
+  %Equal.sym(Bool, late, False{}, hl) : {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(Pc.Path.pay(path, 1n+n, z), Pc.Fields.all(f, z)), Nat.add(Pc.Cost(Nv.Lam.code(me, q, Con{Nv.Pend.field{t}, Con{Nv.Pend.fields{f, j}, rest}}, s, c), z, [e, p, a], k, _), t0))), Nat.add(Nat.add(512n, w), r1)) == True{} : Bool}
+  %Equal.sym(Nat, Pc.Path.pay(path, 1n+n, z), Nat.add(one, x), pay.more(path, n, z)) : {Nat.is_le(Nat.add(320n, Nat.add(Nat.add(_, Pc.Fields.all(f, z)), Nat.add(v, t0))), Nat.add(Nat.add(512n, w), r1)) == True{} : Bool}
   +y = Pc.Fields.all(f, z)
-  L.le([x, y, u, v, d, w, r0, one, r1, t0], [L.F{L.P{L.P{L.C{320n}, L.p.P3()}, L.V{3n}}, L.p.V5()}, L.F{L.P{L.V{4n}, L.P{L.V{6n}, L.V{7n}}}, L.P{L.C{512n}, L.V{8n}}}, L.F{L.V{9n}, L.V{2n}}], L.P{L.C{320n}, L.P{L.P{L.P{L.V{7n}, L.V{0n}}, L.V{1n}}, L.P{L.V{3n}, L.V{9n}}}}, L.P{L.P{L.C{512n}, L.V{5n}}, L.V{8n}}, (cost, ({\{False: \{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}}; \{True: \{Pc.Size.small: {==}; \{Pc.Size.mid: {==}; \{Pc.Size.large: {==}; \{}}}}; \{}}} : @path2: Bool -> @z2: Pc.Size -> K.Yes(Nat.is_le(Nat.add(Pc.Size.pick(z2, 65n, 73n, 97n), Nat.add(Pc.Pot(Con{t1, rest}, me, path2, s, z2), Pc.Path.pay(path2, 1n, z2))), Nat.add(512n, Pc.Pot(Con{Nv.Pend.field{t}, Con{t1, rest}}, me, path2, t4, z2))))}(path, z), (charge.tail(s), {==}))))
+  L.le([x, y, u, v, d, w, r0, one, r1, t0], [L.F{L.P{L.P{L.C{320n}, L.P{L.P{L.V{0n}, L.V{1n}}, L.V{2n}}}, L.V{3n}}, L.P{L.V{4n}, L.P{L.V{5n}, L.V{6n}}}}, L.F{L.P{L.V{4n}, L.P{L.V{6n}, L.V{7n}}}, L.P{L.C{512n}, L.V{8n}}}, L.F{L.V{9n}, L.V{2n}}], L.P{L.C{320n}, L.P{L.P{L.P{L.V{7n}, L.V{0n}}, L.V{1n}}, L.P{L.V{3n}, L.V{9n}}}}, L.P{L.P{L.C{512n}, L.V{5n}}, L.V{8n}}, (cost, (sum.field(path, z, s, me, t, j, f, rest), (charge.tail(s), {==}))))
 
 def nil.seven(z: Pc.Size) -> K.Yes(Nat.is_le(By.Price(By.Know.nil{}, Pc.Size.r(z)), 8n)):
   match z:

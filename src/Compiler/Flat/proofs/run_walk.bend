@@ -209,14 +209,22 @@ def trim.known(o: Nv.Ops, +k: List<&2, Word(8n)>, +ps: List<&2, Nv.Pend>, +p: Cd
       Kn.ex.kd(ops, kd, X, Y, Cd.Code.cut{[a, p, Nv.Atom.all()], c}, False{}, he,
         C.cut.three(a, p, Nv.Atom.all(), c, kd, Y, E, P, Z, False{}, N.see(a, kd, Y, E, ha), N.see(p, kd, Y, P, O.as.ext(p, kd, X, Y, P, y, hp)), N.see(Nv.Atom.all(), kd, Y, Z, O.as.ext(Nv.Atom.all(), kd, X, Y, Z, y, hz)), kc))
 
+def pl.list(xs: List<&2, El.Arg>) -> K.True(K.Sh.is_list(Some{Pl(xs)})):
+  match xs:
+    case Nil{}:
+      {==}
+    case Con{El.Arg{_, _}, _}:
+      {==}
+
 # a stuck value in front of the arguments xs, and then c, the code of the function
 def enter.known(o: Nv.Ops, +k: List<&2, Word(8n)>, +q: Bk.Quan, +y0: Bk.Term, +s: List<&2, Bool>, +v: List<&2, Bool>, +ps: List<&2, Nv.Pend>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +xs: List<&2, El.Arg>, +w: List<&2, Bool>, +ew: {M.count(Nv.Mask.or(s, v)) == M.count(w) : Nat},
   h: Kn.Tr(kd, [Kn.Fs(M.count(w)), Pl(xs), K.Sh.nil{}], [Kn.Fs(M.count(w)), Pl(xs), K.Sh.nil{}], o, K.Sh.bad{}), kc: Ou.Fits(c, kd, [Kn.Fs(M.count(s)), Pl(Con{El.Arg{q, y0}, xs}), K.Sh.nil{}])) ->
   Ou.Fits(Nv.Call.arg.enter(Some{k}, Nv.Ops{O.oo(o), Nv.Atom.p(), O.on(o)}, Cd.Quan.is_dead(q), s, v, O.oa(o), Con{Nv.Pend.arg{True{}}, ps}, c), kd, [Kn.Fs(M.count(w)), Pl(xs), K.Sh.nil{}]):
   match o:
     case Nv.Ops{+ops, +x, +n}:
-      (+X, (he, (+y, (+hx, +hn)))) = h
+      (+X, (he, (+y, (+hx, hn_c)))) = h
       (gc, kc2) = kc
+      +hn = {hn_c : {K.Shs.length(X) == n : Nat}}
       +E0 = Kn.Fs(M.count(w))
       +X0 = {[E0, Pl(xs), K.Sh.nil{}] : List<&2, K.Sh>}
       +qs = {Con{Nv.Pend.arg{True{}}, ps} : List<&2, Nv.Pend>}
@@ -227,17 +235,17 @@ def enter.known(o: Nv.Ops, +k: List<&2, Word(8n)>, +q: Bk.Quan, +y0: Bk.Term, +s
       +Y2 = K.Shs.append(Y1, [D])
       +n1 = O.len.app(X, [G], n, hn)
       +c2 = Nv.Code.trim(Some{k}, s, v, Nv.Atom.e(), 2n+n, qs, Cd.Atom.loc{1n+n}, c)
-      +d = {Cd.Code.con{x, Nv.Atom.p(), Te.con.flag(dead, n, c2)} : Cd.Code}
+      +d = {Cd.Code.con{x, Nv.Atom.p(), Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2}} : Cd.Code}
       +e2 = {O.as.app(Nv.Atom.e(), kd, Y1, [D], E0, O.as.app(Nv.Atom.e(), kd, X, [G], E0, O.as.ext(Nv.Atom.e(), kd, X0, X, E0, y, {==}))) : O.As(Nv.Atom.e(), kd, Y2, E0)}
       +z2 = {O.as.app(Nv.Atom.all(), kd, Y1, [D], K.Sh.nil{}, O.as.app(Nv.Atom.all(), kd, X, [G], K.Sh.nil{}, O.as.ext(Nv.Atom.all(), kd, X0, X, K.Sh.nil{}, y, {==}))) : O.As(Nv.Atom.all(), kd, Y2, K.Sh.nil{})}
       (Equal.trans(Bool, Ps.Code.gives(Nv.Ops.code(ops, d)), Ps.Code.gives(c2), False{},
-          (%C.gives.con(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, A.trim.noret(Some{k}, s, v, 2n+n, qs, Cd.Atom.loc{1n+n}, c)) : {Ps.Code.gives(Nv.Ops.code(ops, d)) == _ : Bool}; C.gives.ops(ops, d, Unit{})),
-          (%gc : {Ps.Code.gives(c2) == _ : Bool}; C.gives.trim(Some{k}, s, v, Nv.Atom.e(), 2n+n, qs, Cd.Atom.loc{1n+n}, c))),
+          Equal.trans(Bool, Ps.Code.gives(Nv.Ops.code(ops, d)), Ps.Code.gives(d), Ps.Code.gives(c2), C.gives.ops(ops, d, Unit{}), C.gives.con(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, A.trim.noret(Some{k}, s, v, 2n+n, qs, Cd.Atom.loc{1n+n}, c))),
+          Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), False{}, C.gives.trim(Some{k}, s, v, Nv.Atom.e(), 2n+n, qs, Cd.Atom.loc{1n+n}, c), gc)),
         Kn.ex.kd(ops, kd, X0, X, d, False{}, he,
-          O.con.kd(x, Nv.Atom.p(), Te.con.flag(dead, n, c2), kd, X, Y1, False{}, K.Sh.bad{}, Pl(xs), hx, {==}, O.as.ext(Nv.Atom.p(), kd, X0, X, Pl(xs), y, {==}), {\{Nil: {==}; \{Con: \{El.Arg: _ => _ => _ => {==}; \{}}; \{}}} : @xs2: List<&2, El.Arg> -> K1.Yes(K.Sh.is_list(Some{Pl(xs2)}))}(xs), {==},
+          O.con.kd(x, Nv.Atom.p(), Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2}, kd, X, Y1, False{}, K.Sh.bad{}, Pl(xs), hx, {==}, O.as.ext(Nv.Atom.p(), kd, X0, X, Pl(xs), y, {==}), pl.list(xs), {==},
             O.con.kd(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, kd, Y1, Y2, False{}, K.Sh.lab{Cd.Name.quan(dead)}, G, {==}, {==}, O.at.new(X, [G], 0n, n, G, hn, {==}), {==}, {==},
               trim.known(Nv.Ops.trim(s, v, Nv.Atom.e(), 2n+n, Nil{}), k, ps, Cd.Atom.loc{1n+n}, c, kd, Y2, Kn.Fs(M.count(s)), D, K.Sh.nil{},
-                Kn.tr.trim.go(s, v, Nv.Mask.gone(s, v), kd, Nv.Atom.e(), 2n+n, Nil{}, Nil{}, Y2, Y2, {==}, {==}, O.len.app(Y1, [D], 1n+n, n1), (%Equal.sym(Nat, M.count(Nv.Mask.or(s, v)), M.count(w), ew) : O.As(Nv.Atom.e(), kd, Y2, Kn.Fs(_)); e2), Unit{}),
+                Kn.tr.trim(s, v, kd, Nv.Atom.e(), 2n+n, Nil{}, Y2, Y2, {==}, O.len.app(Y1, [D], 1n+n, n1), (%Equal.sym(Nat, M.count(Nv.Mask.or(s, v)), M.count(w), ew) : O.As(Nv.Atom.e(), kd, Y2, Kn.Fs(_)); e2)),
                 O.at.new(Y1, [D], 0n, 1n+n, D, n1, {==}), z2, kc2)))))
 
 # the arguments ps are single ones, so the code only takes the variable from its list

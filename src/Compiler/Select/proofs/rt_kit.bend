@@ -219,3 +219,14 @@ def not.flat(a: Nat, low: Gc.Le(4n, a)) -> K.No(Nat.is_eq(a, Nt.Flat.at())):
       K.ff(K.No(Nat.is_eq(1n, Nt.Flat.at())), low)
     case 2n+_:
       {==}
+
+def run.set(n: Nat, +i: Nat, +e: Nt.Exp, +d: Nt.Ins, +ls: List<&2, Nt.Wd>, +s: Nt.State, +fs: List<&2, Nt.Fun>, +w: Nt.Wd, h: {Nt.State.exp(s, e, ls) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {Nt.Ins.run(n, Nt.Ins.set{i, e, d}, ls, s, fs) == Nt.Ins.run(n, d, ls, Nt.State.set(s, i, w), fs) : Nt.Res}:
+  match n:
+    case 0n:
+      Sr.res.word(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(0n, d, ls, Nt.State.set(s, i, w), fs), h)
+    case 1n+(+p):
+      Sr.res.word(Nt.State.exp(s, e, ls), w, w => Nt.Ins.run(1n+p, d, ls, Nt.State.set(s, i, w), fs), h)
+
+def field.rest(+a: Fl.Val, +b: Fl.Val, good: Ss.T(Re.Val.is_good(Fl.Val.con{a, b}, Re.Place.fields{}))) -> Ss.T(Re.Val.is_good(b, Re.Place.fields{})):
+  K.and.r(Fl.Val.is_term(a) && Re.Val.is_good(a, Re.Place.value{}), Re.Val.is_good(b, Re.Place.fields{}), good)

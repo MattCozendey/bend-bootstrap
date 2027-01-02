@@ -365,3 +365,6 @@ def Out.spine(o: Nv.Out) -> Nv.Spine:
 # the bytes that the nodes of the term t may take
 def Room(t: Bk.Term) -> Nat:
   Nat.mul(64n, Pg.Form.size.term(t))
+
+def Ok(b: Bool) -> Data:
+  {b == True{} : Bool}

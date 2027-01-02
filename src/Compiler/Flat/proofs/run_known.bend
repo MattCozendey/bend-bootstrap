@@ -173,6 +173,11 @@ def tr.trim.go(a: List<&2, Bool>, b: List<&2, Bool>, r: Nat, +kd: List<&2, Cd.De
     case Con{False{}, +a2} Con{False{}, +b2} 1n+(+r2):
       tr.trim.go(a2, b2, 1n+r2, kd, e, n, ops, xs, X0, X, er, he, hn, hb, hw)
 
+# LEMMA: the part a of the list e, which has the variables of a and of b
+def tr.trim(+a: List<&2, Bool>, +b: List<&2, Bool>, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>,
+  he: Ex(ops, kd, X0, X), hn: {K.Shs.length(X) == n : Nat}, hb: O.As(e, kd, X, Fs(M.count(Nv.Mask.or(a, b))))) -> Tr(kd, X0, X, Nv.Ops.trim(a, b, e, n, ops), Fs(M.count(a))):
+  tr.trim.go(a, b, Nv.Mask.gone(a, b), kd, e, n, ops, Nil{}, X0, X, {==}, he, hn, hb, Unit{})
+
 # an entry of the list of m values
 def tr.entry(p: Nat, m: Nat, +kd: List<&2, Cd.Def>, +e: Cd.Atom, +n: Nat, +ops: List<&2, Nv.Op>, +X0: List<&2, K.Sh>, +X: List<&2, K.Sh>, lt: K1.Yes(Nat.is_lt(p, m)),
   he: Ex(ops, kd, X0, X), +hn: {K.Shs.length(X) == n : Nat}, hb: O.As(e, kd, X, Fs(m))) -> Tr(kd, X0, X, Nv.Ops.entry(p, e, n, ops), K.Sh.bad{}):

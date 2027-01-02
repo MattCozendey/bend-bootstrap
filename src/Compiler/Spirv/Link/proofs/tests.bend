@@ -1044,7 +1044,8 @@ def shape.kind(+hi: U32, +k: U32, +f: U32, hs: HiShape(hi, k, f)) -> {O.Right(hi
 def shape.and.flags(+hi: U32, +k: U32, +f: U32, +m: U32, hs: HiShape(hi, k, f), +hm: N.Yes.fits2(m)) ->
   {U32.and(hi, m) == U32.and(f, m) : U32}:
   (ehi, h1) = hs
-  (hk, +hf) = h1
+  (hk, hf_c) = h1
+  +hf = {hf_c : {Cmp.is_eq(Nat.cmp(Word.to_nat(7n, Sd.Word.from_nat(7n, U32.to_nat(f))), U32.to_nat(f))) == True{} : Bool}}
   %Equal.sym(U32, hi, Wo.High(k, f), ehi) : {U32.and(_, m) == U32.and(f, m) : U32}
   +wk = N.from(25n, U32.to_nat(k))
   -t1 = Word.and(25n, wk, Word.zero(25n))
@@ -1062,7 +1063,8 @@ def shape.and.mask(+hi: U32, +k: U32, +f: U32, +mk: U32, +mf: U32, hs: HiShape(h
   +hmk: N.Yes.fits(mk), +hmf: N.Yes.fits2(mf)) ->
   {U32.and(hi, Wo.High(mk, mf)) == Wo.High(U32.and(k, mk), U32.and(f, mf)) : U32}:
   (ehi, h1) = hs
-  (+hk, +hf) = h1
+  (+hk, hf_c) = h1
+  +hf = {hf_c : {Cmp.is_eq(Nat.cmp(Word.to_nat(7n, Sd.Word.from_nat(7n, U32.to_nat(f))), U32.to_nat(f))) == True{} : Bool}}
   -t3 = Wo.High(U32.and(k, mk), U32.and(f, mf))
   %Equal.sym(U32, hi, Wo.High(k, f), ehi) : {U32.and(_, Wo.High(mk, mf)) == t3 : U32}
   +wk = N.from(25n, U32.to_nat(k))

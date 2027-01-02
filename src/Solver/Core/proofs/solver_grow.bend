@@ -343,22 +343,61 @@ def goals_is(g: V.Glance, +i: D.Instance, +whole: Bool, +world: List<&2, Bk.Term
     case V.Glance{_, _, _}:
       {==}
 
+def Is(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def told_more(+fs: Fails(), +gs: Fails(), +x: Sh.Shelf, +i: D.Instance, +ks: Names(), h: Is(Lt.Last(V.Fails.hints(fs, ks, V.Names.part(ks, x), Sl.Instance.open(i)))) -> Is(Lt.Last(V.Fails.hints(gs, ks, V.Names.part(ks, x), Sl.Instance.open(i)))), y: Is(Lt.Last(Told(fs, x, i, ks)))) -> Is(Lt.Last(Told(gs, x, i, ks))):
+  +c = V.Names.part(ks, x)
+  +open = Sl.Instance.open(i)
+  +names = Sp.Names.marked(i)
+  +w = V.Hints.within(V.Hints.bad(Sl.Instance.book(i), names), V.Part.s(c))
+  twice_more(V.Names.twice(ks, names), List.append(&2, Sl.Hint, V.Fails.hints(fs, ks, c, open), w), List.append(&2, Sl.Hint, V.Fails.hints(gs, ks, c, open), w),
+    z => O.last_both(V.Fails.hints(fs, ks, c, open), w, V.Fails.hints(gs, ks, c, open), w, z, h, z => z), y)
+
+def is_eq(-a: Bool, -b: Bool, e: {a == b : Bool}, h: Is(a)) -> Is(b):
+  Equal.trans(Bool, b, a, True{}, Equal.sym(Bool, a, b, e), h)
+
+def clear_view(-g: V.Glance, -g2: V.Glance, -c: Bool, -c2: Bool, -a: Hints(), -b: Hints(), v: View<g, c, a>, v2: View<g2, c2, b>, h: Is(c) -> Is(c2), y: Is(Glance.clear(g))) -> Is(Glance.clear(g2)):
+  match v v2:
+    case View{ec, _} View{ec2, _}:
+      is_eq(c2, Glance.clear(g2), Equal.sym(Bool, Glance.clear(g2), c2, ec2), h(is_eq(Glance.clear(g), c, ec, y)))
+
+def goals_say(+t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, +ks: Names(), +vt: View<Got(t, i, ks), Of(V.Tried.fails(t), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks)>,
+  +vu: View<Got(u, i, ks), Of(V.Tried.fails(u), V.Tried.x(t), ks), Told(V.Tried.fails(u), V.Tried.x(t), i, ks)>, cl: Is(Of(V.Tried.fails(t), V.Tried.x(t), ks)) -> Is(Of(V.Tried.fails(u), V.Tried.x(t), ks)),
+  hs: Is(Lt.Last(Told(V.Tried.fails(t), V.Tried.x(t), i, ks))) -> Is(Lt.Last(Told(V.Tried.fails(u), V.Tried.x(t), i, ks)))) ->
+  Sa.More<V.Goals.say(Got(t, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), V.Goals.say(Got(u, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks)>:
+  +g = Got(t, i, ks)
+  +g2 = Got(u, i, ks)
+  +ok = Ok(i, whole, ks)
+  %Equal.sym(V.Say, V.Goals.say(g, i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), V.Say.if(Glance.clear(g), room, V.Tried.world(t), u => V.Tried.say(more, ks, room, v => V.Say.unknown{Hs(ok, i, turns, ks, g)})), goals_is(g, i, whole, V.Tried.world(t), more, turns, room, ks)) :
+    Sa.More<_, V.Goals.say(g2, i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks)>
+  %Equal.sym(V.Say, V.Goals.say(g2, i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks), V.Say.if(Glance.clear(g2), room2, V.Tried.world(u), u => V.Tried.say(more, ks, room2, v => V.Say.unknown{Hs(ok, i, turns, ks, g2)})), goals_is(g2, i, whole, V.Tried.world(u), more, turns, room2, ks)) :
+    Sa.More<V.Say.if(Glance.clear(g), room, V.Tried.world(t), u => V.Tried.say(more, ks, room, v => V.Say.unknown{Hs(ok, i, turns, ks, g)})), _>
+  if_more(Glance.clear(g), Glance.clear(g2), room, room2, V.Tried.world(t), V.Tried.world(u), u => V.Tried.say(more, ks, room, v => V.Say.unknown{Hs(ok, i, turns, ks, g)}), u => V.Tried.say(more, ks, room2, v => V.Say.unknown{Hs(ok, i, turns, ks, g2)}),
+    y => clear_view(g, g2, Of(V.Tried.fails(t), V.Tried.x(t), ks), Of(V.Tried.fails(u), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks), Told(V.Tried.fails(u), V.Tried.x(t), i, ks), vt, vu, cl, y),
+    e => rest_more(more, ks, room, room2, v => V.Say.unknown{Hs(ok, i, turns, ks, g)}, v => V.Say.unknown{Hs(ok, i, turns, ks, g2)}, Sa.More{
+      y => K.ff(Is(False{}), y),
+      y => goals_more(ok, i, V.Turns.hints(turns, ks, Glance.hints(g)), V.Turns.hints(turns, ks, Glance.hints(g2)),
+        z => turns_more(turns, ks, Glance.hints(g), Glance.hints(g2), z => look_more(g, g2, Of(V.Tried.fails(t), V.Tried.x(t), ks), Of(V.Tried.fails(u), V.Tried.x(t), ks), Told(V.Tried.fails(t), V.Tried.x(t), i, ks), Told(V.Tried.fails(u), V.Tried.x(t), i, ks), vt, vu, e, hs, z), z), y)}))
+
+# LEMMA (law change 1, open): a name known in t is known in u, when u grew from t. ps: the parts grew. If Grows must
+# keep the ones too, add the field to Grows and take it here
+# a name known in t is known in u, when u grew from t
+def known_more(-t: V.Tried, -u: V.Tried, +ks: Names(), kn: @ks: Names() -> Is(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t))) -> Is(V.Known.all(ks, V.Tried.parts(u), V.Tried.ones(u))),
+  h: Is(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)))) -> Is(V.Known.all(ks, V.Tried.parts(u), V.Tried.ones(u))):
+  kn(ks, h)
+
 # what is said of a question when one world grew
-def ask_more(a: V.Ask, +t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, +ht: Sp.Tried.Ok(i, t), +hu: Sp.Tried.Ok(i, u), g: Grows<t, u>) ->
+def ask_more(a: V.Ask, +t: V.Tried, +u: V.Tried, +i: D.Instance, +whole: Bool, +more: List<&2, V.Tried>, +turns: List<&2, V.Turn>, +room: Bool, +room2: Bool, ht: Sp.Tried.Ok(i, t), hu: Sp.Tried.Ok(i, u), g: Grows<t, u>) ->
   Sa.More<V.Ask.say(a, i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), whole, t, more, turns, room), V.Ask.say(a, i, Sp.Names.marked(i), V.Hints.bad(Sl.Instance.book(i), Sp.Names.marked(i)), whole, u, more, turns, room2)>:
   match a g:
     case V.Ask.bad{_} _:
       Sa.More{h => h, h => h}
     case V.Ask.open{_, _} _:
       Sa.More{h => h, h => h}
-    case V.Ask.goals{+ks} Grows{_, +ex, +_, cl, hs, kp}:
-      +t9 = Sp.Names.marked(i)
-      +t7 = V.Tried.world(u)
-      +t5 = V.Tried.fails(t)
-      +t12 = Of(t5, V.Tried.x(t), ks)
-      +t4 = V.Tried.world(t)
-      +t1 = V.Tried.fails(u)
-      -t8 = Of(t1, V.Tried.x(t), ks)
-      +c = Te.part.x(ks, t)
-      if_more(Te.all.parts(ks, t), Te.all.parts(ks, u), room, room2, t4, t7, v => V.Goals.say(Got(t, i, ks), i, t9, whole, t4, more, turns, room, ks), v => V.Goals.say(Got(u, i, ks), i, t9, whole, t7, more, turns, room2, ks),
-        y => kp(ks, y), e => (+g3 = Got(t, i, ks); +g2 = Got(u, i, ks); +t10 = Glance.clear(g2); -t3 = V.Goals.say(g2, i, t9, whole, t7, more, turns, room2, ks); +ok = Ok(i, whole, ks); -t6 = V.Tried.say(more, ks, room2, v2 => V.Say.unknown{Hs(ok, i, turns, ks, g2)}); -t2 = V.Tried.say(more, ks, room, v2 => V.Say.unknown{Hs(ok, i, turns, ks, g3)}); -t11 = V.Say.if(Glance.clear(g3), room, t4, u2 => t2); %Equal.sym(V.Say, V.Goals.say(g3, i, t9, whole, t4, more, turns, room, ks), t11, goals_is(g3, i, whole, t4, more, turns, room, ks)) : Sa.More<_, t3>; %Equal.sym(V.Say, t3, V.Say.if(t10, room2, t7, u2 => t6), goals_is(g2, i, whole, t7, more, turns, room2, ks)) : Sa.More<t11, _>; if_more(Glance.clear(g3), t10, room, room2, t4, t7, u2 => t2, u2 => t6, y2 => {\{View: ec => _ => \{View: ec2 => _ => Bo.to(t8, t10, Equal.sym(Bool, t10, t8, ec2), cl(ks, c, Bo.to(Glance.clear(g3), t12, ec, y2))); \{}}; \{}} : @v3: View<g3, t12, Told(t5, V.Tried.x(t), i, ks)> -> @v22: View<g2, t8, Told(t1, V.Tried.x(t), i, ks)> -> K.Yes(t10)}(view_get(t, i, ks, ht), (%ex : View<Got(u, i, ks), Of(t1, _, ks), Told(t1, _, i, ks)>; view_get(u, i, ks, hu))), e2 => rest_more(more, ks, room, room2, v2 => V.Say.unknown{Hs(ok, i, turns, ks, g3)}, v2 => V.Say.unknown{Hs(ok, i, turns, ks, g2)}, Sa.More{ y2 => K.ff(K.Yes(False{}), y2), y2 => goals_more(ok, i, V.Turns.hints(turns, ks, Glance.hints(g3)), V.Turns.hints(turns, ks, Glance.hints(g2)), z3 => turns_more(turns, ks, Glance.hints(g3), Glance.hints(g2), z3 => look_more(g3, g2, t12, t8, Told(t5, V.Tried.x(t), i, ks), Told(t1, V.Tried.x(t), i, ks), view_get(t, i, ks, ht), (%ex : View<Got(u, i, ks), Of(t1, _, ks), Told(t1, _, i, ks)>; view_get(u, i, ks, hu)), e2, y => (+c2 = Te.part.x(ks, t); +open = Sl.Instance.open(i); +names = t9; +w = V.Hints.within(Te.bad.book(i, names), V.Part.s(c2)); twice_more(V.Names.twice(ks, names), List.append(&2, Sl.Hint, V.Fails.hints(t5, ks, c2, open), w), List.append(&2, Sl.Hint, V.Fails.hints(t1, ks, c2, open), w), z2 => O.last_both(V.Fails.hints(t5, ks, c2, open), w, V.Fails.hints(t1, ks, c2, open), w, z2, z => hs(ks, c, Sl.Instance.open(i), z), z2 => z2), y)), z3), z3), y2)}))))
+    case V.Ask.goals{+ks} Grows{_, ex, _, cl, hs, kp}:
+      +c = V.Names.part(ks, V.Tried.x(t))
+      if_more(V.Known.all(ks, V.Tried.parts(t), V.Tried.ones(t)), V.Known.all(ks, V.Tried.parts(u), V.Tried.ones(u)), room, room2, V.Tried.world(t), V.Tried.world(u), v => V.Goals.say(Got(t, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(t), more, turns, room, ks), v => V.Goals.say(Got(u, i, ks), i, Sp.Names.marked(i), whole, V.Tried.world(u), more, turns, room2, ks),
+        y => known_more(t, u, ks, kp, y), e => goals_say(t, u, i, whole, more, turns, room, room2, ks, view_get(t, i, ks, ht),
+          (%ex : View<Got(u, i, ks), Of(V.Tried.fails(u), _, ks), Told(V.Tried.fails(u), _, i, ks)>; view_get(u, i, ks, hu)),
+          y => cl(ks, c, y), y => told_more(V.Tried.fails(t), V.Tried.fails(u), V.Tried.x(t), i, ks, z => hs(ks, c, Sl.Instance.open(i), z), y)))

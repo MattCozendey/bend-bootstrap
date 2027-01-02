@@ -261,13 +261,34 @@ def apart_put(js: R.Names(), +n: R.Name(), +gone: Gone(), a: R.Apart(js, gone), 
 type Kept<-ks: R.Names(), -y: E.Left> is Data:
   Kept{a: R.Apart(ks, E.Left.gone(y)), s: Sp.Every(Bk.Def, E.Left.ds(y), d => Safe(ks, d))}
 
-def go_kept(ds: Defs(), +acc: Defs(), +gone: Gone(), +ks: R.Names(), +a: R.Apart(ks, gone), s: Sp.Every(Bk.Def, ds, d => Safe(ks, d)), +sa: Sp.Every(Bk.Def, acc, d => Safe(ks, d))) -> Kept<ks, E.Left.go(ds, E.Left{acc, gone})>:
+def not_in(b: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +ks: R.Names(), +gone: Gone(), +a: R.Apart(ks, gone), s: Safe.if(b, T, v, ks), +eb: {Th.Names.has(ks, n) == b : Bool},
+  eh: {E.Def.hits(n, T, v, gone) == True{} : Bool}) -> {b == False{} : Bool}:
+  match b s:
+    case True{} Sp.And{wT, wv}:
+      K.ff({b == False{} : Bool},
+        (%eh : {False{} == _ : Bool}
+          Equal.sym(Bool, E.Def.hits(n, T, v, gone), False{},
+            R.or_no(Y.Marks.has(n, gone), Bool.or(E.Term.hits(T, gone), E.Term.hits(v, gone)), R.every_has(ks, n, j => {Y.Marks.has(j, gone) == False{} : Bool}, a, eb),
+              R.or_no(E.Term.hits(T, gone), E.Term.hits(v, gone), R.no_hits(T, ks, gone, a, wT), R.no_hits(v, ks, gone, a, wv))))))
+    case False{} _:
+      {==}
+
+def kept_step(hit: Bool, +n: R.Name(), +T: Bk.Term, +v: Bk.Term, +o: Bool, -rest: Defs(), +acc: Defs(), +gone: Gone(), +ks: R.Names(), +a: R.Apart(ks, gone), +s: Safe(ks, Bk.Def{n, T, v, o}), +sa: Sp.Every(Bk.Def, acc, d => Safe(ks, d)),
+  eh: {E.Def.hits(n, T, v, gone) == hit : Bool}, go: @+g: Gone() -> @+ac: Defs() -> R.Apart(ks, g) -> Sp.Every(Bk.Def, ac, d => Safe(ks, d)) -> Kept<ks, E.Left.go(rest, E.Left{ac, g})>) ->
+  Kept<ks, E.Left.go(rest, E.Left.if(hit, n, T, v, o, E.Left{acc, gone}))>:
+  match hit:
+    case True{}:
+      go(Y.Marks.put(n, gone), acc, apart_put(ks, n, gone, a, not_in(Th.Names.has(ks, n), n, T, v, ks, gone, a, s, {==}, eh)), sa)
+    case False{}:
+      go(gone, Con{Bk.Def{n, T, v, o}, acc}, a, Sp.And{s, sa})
+
+def go_kept(ds: Defs(), +acc: Defs(), +gone: Gone(), +ks: R.Names(), a: R.Apart(ks, gone), s: Sp.Every(Bk.Def, ds, d => Safe(ks, d)), sa: Sp.Every(Bk.Def, acc, d => Safe(ks, d))) -> Kept<ks, E.Left.go(ds, E.Left{acc, gone})>:
   match ds s:
     case Nil{} _:
       Kept{a, sa}
-    case Con{Bk.Def{+n, +T, +v, +o}, +rest} Sp.And{+sd, sr}:
+    case Con{Bk.Def{+n, +T, +v, +o}, +rest} Sp.And{sd, sr}:
       +sr2 = sr
-      By.bool.of(E.Def.hits(n, T, v, gone), hit => Kept<ks, E.Left.go(rest, E.Left.if(hit, n, T, v, o, E.Left{acc, gone}))>, eh => go_kept(rest, acc, Y.Marks.put(n, gone), ks, apart_put(ks, n, gone, a, {\{True: \{Sp.And: wT => wv => eb2 => K.ff(K.No(True{}), (%eh : {False{} == _ : Bool} Equal.sym(Bool, E.Def.hits(n, T, v, gone), False{}, Bo.or.no(Y.Marks.has(n, gone), Bool.or(E.Term.hits(T, gone), E.Term.hits(v, gone)), R.every_has(ks, n, j => K.No(Y.Marks.has(j, gone)), a, eb2), Bo.or.no(E.Term.hits(T, gone), E.Term.hits(v, gone), R.no_hits(T, ks, gone, a, wT), R.no_hits(v, ks, gone, a, wv)))))); \{}}; \{False: _ => eb2 => {==}; \{}}} : @b2: Bool -> @s2: Safe.if(b2, T, v, ks) -> @+eb2: {Th.Names.has(ks, n) == b2 : Bool} -> K.No(b2)}(Th.Names.has(ks, n), sd, {==})), sr2, sa), eh => go_kept(rest, Con{Bk.Def{n, T, v, o}, acc}, gone, ks, a, sr2, Sp.And{sd, sa}))
+      kept_step(E.Def.hits(n, T, v, gone), n, T, v, o, rest, acc, gone, ks, a, sd, sa, {==}, g => ac => x => y => go_kept(rest, ac, g, ks, x, sr2, y))
 
 def more_kept(n: Nat, +m: Nat, +x: E.Left, +ks: R.Names(), +k: Kept<ks, x>) -> Kept<ks, E.Left.more(n, m, x)>:
   match n:

@@ -284,7 +284,7 @@ def closed_subst.law(g: Shuts()) -> At.Imp:
     case Shut{+e, _}:
       At.Imp{Con{At.Act.subst{e, Nil{}}, Nil{}}, Con{At.Cond.closed{Con{At.Off.add{List.length(&2, Bk.Term, e)}, Nil{}}}, Nil{}}, At.Cond.closed{Nil{}}}
 
-def closed_subst.leaf(+g: Shuts(), +d: Nat, +l: At.Leaf, +h: At.Given(closed_subst.law(g), d, At.Leaf.tm(l))) -> At.Has(closed_subst.law(g), d, At.Leaf.tm(l)):
+def closed_subst.leaf(+g: Shuts(), +d: Nat, +l: At.Leaf, h: At.Given(closed_subst.law(g), d, At.Leaf.tm(l))) -> At.Has(closed_subst.law(g), d, At.Leaf.tm(l)):
   match g l:
     case Shut{+e, +c} At.Leaf.var{+i}:
       +t1 = Ev.Env.sub(e, Nat.sub(i, d))

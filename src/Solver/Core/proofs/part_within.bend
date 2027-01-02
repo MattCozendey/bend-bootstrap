@@ -71,7 +71,7 @@ def Names.k(-ds: List<&2, Bk.Def>, x: Names(ds)) -> PK.Kept:
     case Name{ks, _}:
       Is(ks)
 
-def Names.body(+ds: List<&2, Bk.Def>, +x: Names(ds), -u: Bk.Term, +s: MP.Body<ds, u>, +d: Nat, +h: PK.Ok(Names.k(ds, x), MP.Body.ref(ds, u, s), d)) -> PK.Ok(Names.k(ds, x), u, d):
+def Names.body(+ds: List<&2, Bk.Def>, +x: Names(ds), -u: Bk.Term, +s: MP.Body<ds, u>, +d: Nat, h: PK.Ok(Names.k(ds, x), MP.Body.ref(ds, u, s), d)) -> PK.Ok(Names.k(ds, x), u, d):
   match x s:
     case Name{+ks, +hw} MP.Body{+k, _, +T, _, +eg, _}:
       +hg : K.Yes(Wv.In(Ev.Book.get(ds, k), ks)) = (%Equal.sym(Maybe<Bk.Def>, Ev.Book.get(ds, k), Ev.Book.get(D.Defs.keep(ds, ks), k), Pb.get_keep(ds, ks, k, h)) : K.Yes(Wv.In(_, ks)); Wv.in_get(D.Defs.keep(ds, ks), ks, k, hw))

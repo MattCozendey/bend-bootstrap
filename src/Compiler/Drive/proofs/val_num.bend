@@ -17,6 +17,7 @@ import ./val_spec.bend as S
 import ../../../Shared/proofs/split.bend as By
 import ../../../Shared/proofs/kit.bend as K1
 import ./terms.bend as Te
+import ./val_kit.bend as K
 
 def S.val.number(E, z):
   match z:
@@ -308,3 +309,14 @@ def Field(-p: Nt.Prim, -k: List<&2, Word(8n)>, -z: Nt.Number) -> Data:
 # z is the constructor WCon of its first bit and of the other n bits
 def Bits(-n: Nat, -z: Nt.Number) -> Data:
   Sigma<&2, &2, Bool, c => Sigma<&2, &2, Nt.Number, y => K1.P4({Nt.Rel.run(Nt.Rel.bit{}, z, z) == Some{c} : Maybe<&2, Bool>}, {Nt.Prim.run(Nt.Prim.word_tail{n}, z, z) == Some{y} : Maybe<&2, Nt.Number>}, Of(y, Nt.Num.word{n}), R.View(D.K.num(z), Pg.Program.name.wcon(), 2n, Cd.Val.con{D.K.bool(c), D.K.one(D.K.num(y))}))>>
+
+def eq.nat(a: Nat, b: Nat, h: R.True(Nat.is_eq(a, b))) -> {a == b : Nat}:
+  match a b:
+    case 0n 0n:
+      {==}
+    case 0n 1n+(+q):
+      K.ff({0n == 1n+q : Nat}, h)
+    case 1n+(+p) 0n:
+      K.ff({1n+p == 0n : Nat}, h)
+    case 1n+(+p) 1n+(+q):
+      Equal.cong(Nat, Nat, n => 1n+n, p, q, eq.nat(p, q, h))

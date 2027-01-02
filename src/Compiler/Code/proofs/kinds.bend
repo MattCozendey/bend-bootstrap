@@ -267,3 +267,5 @@ def Dfs(ds: List<&2, Cd.Def>, +kd: List<&2, Cd.Def>) -> Data:
       Unit
     case Con{d, rest}:
       K.P2(Df(d, kd), Dfs(rest, kd))
+def P2(-A: Data, -B: Data) -> Data:
+  Sigma<&2, &2, A, {_ => B : @-x: A -> Data}>

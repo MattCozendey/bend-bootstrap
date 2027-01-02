@@ -6,6 +6,7 @@ import ../../../Shared/shared.bend as Sd
 import ../../Code/impl.bend as Cd
 import ../../../Shared/proofs/kit.bend as Kt
 import ./rel.bend as R
+import ../../Naive/proofs/kit.bend as K
 
 # Facts
 # -----
@@ -52,4 +53,14 @@ def or_else(-A: Data, m: Maybe<&2, A>, d: A) -> A:
 def snd(-A: Data, -B: Data, p: R.P2(A, B)) -> B:
   (_, y) = p
   y
+
+# a < b, when 1 + a <= b
+def lt.of(a: Nat, b: Nat, h: Le(1n+a, b)) -> Lt(a, b):
+  match a b:
+    case _ 0n:
+      K.ff(Lt(a, 0n), h)
+    case 0n 1n+_:
+      {==}
+    case 1n+p 1n+q:
+      lt.of(p, q, h)
 

@@ -220,3 +220,22 @@ def slots(ss: Ss(), +fs: List<&2, Nt.Fun>, +cn: V.Cn, +n: Nu.Nums, +ds: List<&2,
       +f = Lo.Low.fn(Oj.Filler(), n)
       +fs2 = Sl.Slots.fns(rest, n)
       fine.con(f, fs2, cn, he, slots(rest, fs, cn, n, ds, w, hf, hh, hv, hb, ha, hr, hs, hl, he, snd.Yes(f, fs2, s)))
+
+def empty.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Oj.Filler(), n), Cn(w, fs, a, r, ns)):
+  ({==}, {==})
+
+def load.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Md.Export.load(), n), Cn(w, fs, a, r, ns)):
+  ({==}, {==})
+
+# the code of save and load names no function
+def save.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums) -> Bo.Fine(Lo.Low.fn(Md.Export.save(), n), Cn(w, fs, a, r, ns)):
+  ({==}, {==})
+
+def run.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.run())) == Some{It.Ty{2n, True{}}} : Maybe<&2, It.Ty>}) -> Bo.Fine(Lo.Low.fn(Md.Export.run(), n), Cn(w, fs, a, r, ns)):
+  ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.run())), Some{It.Ty{2n, True{}}}, h) :
+      {Bool.and(T.Ends.one(T.Call.typed(_, [True{}, True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, [[It.Width.type(False{})]], us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.run(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})
+
+# the code of alloc and run
+def alloc.fine(+w: Nat, +fs: List<&2, F.Fn>, +a: Nat, +r: Nat, +ns: Bs(), +n: Nu.Nums, h: {V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.alloc())) == Some{It.Ty{1n, True{}}} : Maybe<&2, It.Ty>}) -> Bo.Fine(Lo.Low.fn(Md.Export.alloc(), n), Cn(w, fs, a, r, ns)):
+  ((%Equal.sym(Maybe<&2, It.Ty>, V.Cn.sig(Cn(w, fs, a, r, ns), U32.from_nat(Rt.Rt.alloc())), Some{It.Ty{1n, True{}}}, h) :
+      {Bool.and(T.Ends.one(T.Call.typed(_, [True{}], us => T.As.typed([C.As.op{C.Op.wrap{}}], Cn(w, fs, a, r, ns), False{}, [[It.Width.type(False{})]], us)), False{}), True{}) == True{} : Bool}; {==} : {Mv.Fn.valid(Lo.Low.fn(Md.Export.alloc(), n), Cn(w, fs, a, r, ns)) == True{} : Bool}), {==})

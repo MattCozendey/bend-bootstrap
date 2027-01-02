@@ -473,6 +473,7 @@ def leaf(k: Nat, -A: Mg.Names, -B: Mg.Names, +o: Kept, +p: Carry<A, B, o>, +t: U
     case 24n+j:
       Mg.View0{ok, {==}, {==}}
 
+
 def made1(k: Nat, -A: Mg.Names, -B: Mg.Names, -m: U32, -a: U32, -X: Bk.Term, e5: {Mg.Names.get(B, 5) == Mg.Names.get(A, 5) : Mg.Name}, e4: {Mg.Names.get(B, 4) == Mg.Names.get(A, 4) : Mg.Name}) -> {Mg.Made1(A, k, m, a, X) == Mg.Made1(B, k, m, a, X) : Bk.Term}:
   match k:
     case 0n:
@@ -551,7 +552,7 @@ def leaf_is(-B: Mg.Names, -w: Mg.Rows, -t: U32, -T: Bk.Term, -L: Bk.Term, f: {Mg
 def carry_go(-A: Mg.Names, -B: Mg.Names, +o: Kept, +p: Carry<A, B, o>, +no: St.NamesOk<A>, -w: Mg.Rows, -t: U32, -T: Bk.Term, i: Mg.Is<A, w, t, T>, +lt: Mg.Live<t>, h: K.Yes(In(o, T))) -> Mg.Is<B, w, t, T>:
   match i:
     case Mg.Is.leaf{f, ok, +eq, cu}:
-      leaf_is(B, w, t, T, Mg.Leaf(A, Mg.Knd(t), S.Ref.at(t)), f, eq, Mg.live(t, lt, t => K.Yes(Mg.Leaf.ok(A, Mg.Knd(t), t)) -> K.No(Mg.Leaf.cut(A, Mg.Knd(t), t)) -> Ok(o, Mg.Leaf(A, Mg.Knd(t), S.Ref.at(t))) -> Mg.View0<B, t, Mg.Knd(t), Mg.Leaf(A, Mg.Knd(t), S.Ref.at(t))>, u => leaf(Mg.Knd(u), A, B, o, p, u))(ok, cu, (%eq : K.Yes(In(o, _)); h)))
+      leaf_is(B, w, t, T, Mg.Leaf(A, Mg.Knd(t), S.Ref.at(t)), f, eq, Mg.live(t, lt, t => K.Yes(Mg.Leaf.ok(A, Mg.Knd(t), t)) -> K.No(Mg.Leaf.cut(A, Mg.Knd(t), t)) -> Ok(o, Mg.Leaf(A, Mg.Knd(t), S.Ref.at(t))) -> Mg.View0<B, t, Mg.Knd(t), Mg.Leaf(A, Mg.Knd(t), S.Ref.at(t))>, u => ok2 => leaf(Mg.Knd(u), A, B, o, p, u, ok2))(ok, cu, (%eq : K.Yes(In(o, _)); h)))
     case Mg.Is.a{+m, +a, +b, +c, +X, f, r, x, +eq}:
       Mg.Is.a{m, a, b, c, X, f, r, carry_go(A, B, o, p, no, w, a, X, x, Mg.Live{a, {==}}, Mg.live(t, lt, t => Ok(o, Mg.Made1(A, Mg.Knd(t), m, a, X)) -> Ok(o, X), u => part1(o, Mg.Knd(u), A, m, a, X))((%eq : K.Yes(In(o, _)); h))),
         (%Mg.live(t, lt, t => {Mg.Made1(A, Mg.Knd(t), m, a, X) == Mg.Made1(B, Mg.Knd(t), m, a, X) : Bk.Term}, u => made1(Mg.Knd(u), A, B, m, a, X, get(A, B, o, p, 5, has_5(A, no)), get(A, B, o, p, 4, has_4(A, no)))) : {T == _ : Bk.Term}; eq)}

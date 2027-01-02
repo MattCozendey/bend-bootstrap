@@ -116,3 +116,16 @@ def not_done(+f: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +h: Long(f, fx, c), +n: Nat
   %K.add.zero(f) : {resume(_, n, fx, c) == t1 : Wm.Wasm.Call}
   Equal.trans(Wm.Wasm.Call, resume(Nat.add(f, 0n), n, fx, c), resume(0n, Nat.add(f, n), fx, Real.steps(f, fx, c)), t1,
     go.steps(f, fx, c, h, 0n, n), {\{R.Cfg.on: _ => _ => _ => h2 => {==}; \{R.Cfg.off: w937 => w938 => w939 => h2 => K.ff({resume(0n, Nat.add(f, n), fx, R.Cfg.off{w937, w938, w939}) == t1 : Wm.Wasm.Call}, h2); \{}}} : @c2: R.Cfg -> @h2: K.Yes(R.Cfg.is_on(c2)) -> {resume(0n, Nat.add(f, n), fx, c2) == t1 : Wm.Wasm.Call}}(Real.steps(f, fx, c), h))
+
+# with that much fuel, the model gives the end, and counts the steps
+def done(+j: Nat, +fx: Ex.Wasm.Fixed, +c: R.Cfg, +e: R.End, +s: Ex.Wasm.Store, +cs: List<&2, Nat>, +hl: Long(j, fx, c), +h: {Real.steps(1n+j, fx, c) == R.Cfg.off{e, s, cs} : R.Cfg}, +f: Nat, +n: Nat) ->
+  {resume(Nat.add(1n+j, f), n, fx, c) == End.call(e, s, cs, 1n+Nat.add(j, n)) : Wm.Wasm.Call}:
+  %K.add.succ(j, f) : {resume(_, n, fx, c) == End.call(e, s, cs, 1n+Nat.add(j, n)) : Wm.Wasm.Call}
+  Equal.trans(Wm.Wasm.Call, resume(Nat.add(j, 1n+f), n, fx, c), resume(1n+f, Nat.add(j, n), fx, Real.steps(j, fx, c)), End.call(e, s, cs, 1n+Nat.add(j, n)),
+    go.steps(j, fx, c, hl, 1n+f, n),
+    Equal.trans(Wm.Wasm.Call, resume(1n+f, Nat.add(j, n), fx, Real.steps(j, fx, c)), resume(f, 1n+Nat.add(j, n), fx, Real.step(fx, Real.steps(j, fx, c))), End.call(e, s, cs, 1n+Nat.add(j, n)),
+      go.step(fx, Real.steps(j, fx, c), hl, f, Nat.add(j, n)),
+      (%step.last(j, fx, c) : {resume(f, 1n+Nat.add(j, n), fx, _) == End.call(e, s, cs, 1n+Nat.add(j, n)) : Wm.Wasm.Call};
+       %Equal.sym(R.Cfg, Real.steps(1n+j, fx, c), R.Cfg.off{e, s, cs}, h) : {resume(f, 1n+Nat.add(j, n), fx, _) == End.call(e, s, cs, 1n+Nat.add(j, n)) : Wm.Wasm.Call};
+       {==}
+       : {resume(f, 1n+Nat.add(j, n), fx, Real.step(fx, Real.steps(j, fx, c))) == End.call(e, s, cs, 1n+Nat.add(j, n)) : Wm.Wasm.Call})))

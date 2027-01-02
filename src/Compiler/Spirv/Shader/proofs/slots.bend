@@ -15,6 +15,8 @@ import ./env.bend as E
 import ../../../../Shared/proofs/split.bend as By
 import ../../../../Shared/proofs/numop.bend as Q
 import ../../../../Shared/f32.bend as Zf32
+import ../../../../Spirv/shared/proofs/alone.bend as Al
+import ../../../../Shared/proofs/u32.bend as U
 
 # A new value for one variable
 # ============================
@@ -78,15 +80,50 @@ def Var.ok(ss: List<&2, U32>, +j: U32, +i: U32) -> Bool:
       False{}
     case Con{_, rest}:
       Bool.pick(Bool, U32.is_eq(j, i), True{}, Var.ok(rest, U32.inc(j), i))
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def in.tail(b: Bool, h: Yes(b), c: Bool) -> Yes(Bool.pick(Bool, c, True{}, b)):
+  match c:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def put.over(+f: F.Fix, +vals: F.Vals(), +vt: F.Vals(), +s: U32, +v: U32, +rest: List<&2, U32>, +ws: List<&2, U32>, +i: U32, +x: U32, a: E.Slot(vt, s, v), g: Yes(Apart(s, rest)), +t: U32,
+  p: K.P2(F.Has(f, vals, Sh.Ids.var(F.Fix.ids(f), i), Sp.Var(t, Tt.Ty.word())), Sigma<&2, &2, U32, u => E.Slot(vt, t, u)>), q: E.Slots(rest, ws, Tr.Tree.set(Sx.Val, vt, t, Sp.Lit(x))),
+  +k: Yes(In(t, rest))) -> Put(f, vals, vt, Con{s, rest}, Con{v, ws}, i, x):
+  (t, (p, ((slot.keep(vt, s, t, v, Sp.Lit(x), a, apart.in(rest, s, t, g, k)), q), in.tail(In(t, rest), k, U32.is_eq(s, t)))))
+
+def put.skip(+f: F.Fix, +vals: F.Vals(), +vt: F.Vals(), +s: U32, +v: U32, +rest: List<&2, U32>, +ws: List<&2, U32>, +i: U32, +x: U32, h: Put(f, vals, vt, rest, ws, i, x), a: E.Slot(vt, s, v),
+  g: Yes(Apart(s, rest))) -> Put(f, vals, vt, Con{s, rest}, Con{v, ws}, i, x):
+  match h:
+    case (+t, (p, (q, k))):
+      put.over(f, vals, vt, s, v, rest, ws, i, x, a, g, t, p, q, k)
+
+def in.head(+s: U32, -more: Bool) -> Yes(Bool.pick(Bool, U32.is_eq(s, s), True{}, more)):
+  %Equal.sym(Bool, U32.is_eq(s, s), True{}, Al.u32.same(s)) : Yes(Bool.pick(Bool, _, True{}, more))
+  {==}
+
+def put.pick(b: Bool, +f: F.Fix, +vals: F.Vals(), +vt: F.Vals(), +s: U32, +v: U32, +rest: List<&2, U32>, +vs: List<&2, U32>, +ws: List<&2, U32>, +j: U32, +i: U32, +x: U32, -more: Bool,
+  e: {U32.is_eq(j, i) == b : Bool}, a: F.Has(f, vals, Sh.Ids.var(F.Fix.ids(f), j), Sp.Var(s, Tt.Ty.word())), +c: E.Slot(vt, s, v), d: E.Slots(rest, vs, vt), +g: Yes(Apart(s, rest)),
+  o: Yes(Bool.pick(Bool, b, True{}, more)), go: @y: Yes(more) -> @z: E.Slots(rest, vs, vt) -> Put(f, vals, vt, rest, ws, i, x)) ->
+  Put(f, vals, vt, Con{s, rest}, Bool.pick(List<&2, U32>, b, Con{x, vs}, Con{v, ws}), i, x):
+  match b:
+    case True{}:
+      (s, (((%U.u32.eq(j, i, e) : F.Has(f, vals, Sh.Ids.var(F.Fix.ids(f), _), Sp.Var(s, Tt.Ty.word())); a), (v, c)),
+        ((T.set(Sx.Val, s, Sp.Lit(x), vt), slots.keep(rest, vs, vt, s, Sp.Lit(x), d, g)), in.head(s, In(s, rest)))))
+    case False{}:
+      put.skip(f, vals, vt, s, v, rest, ws, i, x, go(o)(d), c, g)
 
 def put.go(ss: List<&2, U32>, vs: List<&2, U32>, +j: U32, +f: F.Fix, +vals: F.Vals(), +vt: F.Vals(), +i: U32, +x: U32, h: F.Vars(ss, j, f, vals), g: E.Slots(ss, vs, vt),
-  o: K.Yes(Var.ok(ss, j, i)), +d: K.Yes(Distinct(ss))) -> Put(f, vals, vt, ss, Me.With(U32, vs, i, j, x), i, x):
+  o: Yes(Var.ok(ss, j, i)), +d: Yes(Distinct(ss))) -> Put(f, vals, vt, ss, Me.With(U32, vs, i, j, x), i, x):
   match ss vs h g:
     case Nil{} Nil{} _ _:
-      K.ft(Put(f, vals, vt, ss, ss, i, x), Equal.sym(Bool, False{}, True{}, o))
-    case Con{+s, +rest} Con{+v, +more} Tuple{(a, _), b} Tuple{+c, +e}:
-      -t1 = Me.With(U32, more, i, U32.inc(j), x)
-      By.bool.of(U32.is_eq(j, i), b2 => @o2: K.Yes(Bool.pick(Bool, b2, True{}, Var.ok(rest, U32.inc(j), i))) -> Put(f, vals, vt, Con{s, rest}, Bool.pick(List<&2, U32>, b2, Con{x, more}, Con{v, t1}), i, x), e2 => o2 => (s, (((%Q.eq.of(j, i, e2) : F.Has(f, vals, Sh.Ids.var(F.Fix.ids(f), _), Sp.Var(s, Tt.Ty.word())); a), (v, c)), ((T.set(Sx.Val, s, Sp.Lit(x), vt), slots.keep(rest, more, vt, s, Sp.Lit(x), e, K.and.l(Apart(s, rest), Distinct(rest), d))), (%Equal.sym(Bool, U32.is_eq(s, s), True{}, Q.eq.same(s)) : K.Yes(Bool.pick(Bool, _, True{}, In(s, rest))); {==})))), e2 => o2 => {\{Tuple: +t => \{Tuple: p => \{Tuple: q => +k => (t, (p, ((slot.keep(vt, s, t, v, Sp.Lit(x), c, apart.in(rest, s, t, K.and.l(Apart(s, rest), Distinct(rest), d), k)), q), By.bool(U32.is_eq(s, t), c2 => K.Yes(Bool.pick(Bool, c2, True{}, In(t, rest))), {==}, k)))); \{}}; \{}}; \{}} : @h2: Put(f, vals, vt, rest, t1, i, x) -> Put(f, vals, vt, Con{s, rest}, Con{v, t1}, i, x)}(put.go(rest, more, U32.inc(j), f, vals, vt, i, x, b, e, o2, K.and.r(Apart(s, rest), Distinct(rest), d))))(o)
+      T.clash(Put(f, vals, vt, ss, ss, i, x), Equal.sym(Bool, False{}, True{}, o))
+    case Con{+s, +rest} Con{+v, +more} Tuple{(a, _), b} Tuple{c, e}:
+      put.pick(U32.is_eq(j, i), f, vals, vt, s, v, rest, more, Me.With(U32, more, i, U32.inc(j), x), j, i, x, Var.ok(rest, U32.inc(j), i), {==}, a, c, e,
+        Al.and.l(Apart(s, rest), Distinct(rest), d), o, y => z => put.go(rest, more, U32.inc(j), f, vals, vt, i, x, b, z, y, Al.and.r(Apart(s, rest), Distinct(rest), d)))
     case Nil{} Con{_, _} _ z:
       Empty.absurd(Put(f, vals, vt, ss, Me.With(U32, vs, i, j, x), i, x), z)
     case Con{_, _} Nil{} _ z:

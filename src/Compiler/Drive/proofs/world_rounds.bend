@@ -17,6 +17,7 @@ import ../../../Shared/proofs/split.bend as By
 import ../../../Shared/proofs/kit.bend as K1
 import ../../../Shared/proofs/arith.bend as A1
 import ./terms.bend as Te
+import ../../Naive/proofs/kit.bend as K
 
 # Numbers
 # -------
@@ -206,11 +207,62 @@ def All.fits(r: Dr.Blocks, -cx: Dr.Ctx, -lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs
     case Dr.Blocks{None{}, _, _}:
       Unit
 
+def le.lt(u: Nat, v: Nat, h: R.True(Nat.is_le(u, v))) -> R.True(Nat.is_lt(u, 1n+v)):
+  Ki.lt.of(u, 1n+v, h)
+
+def down.end(fresh: List<&2, Dr.Todo>, -done: List<&2, Dr.Todo>, +m: Nat, +u: Nat, +d: R.True(W.Todos.go_down(fresh, m, u)), +q: {Nat.is_lt(u, m) == False{} : Bool}) -> {List.append(&2, Dr.Todo, fresh, done) == done : List<&2, Dr.Todo>}:
+  match fresh:
+    case Nil{}:
+      {==}
+    case Con{Dr.Todo{+v, _}, +rest}:
+      K.ft({List.append(&2, Dr.Todo, fresh, done) == done : List<&2, Dr.Todo>}, Equal.trans(Bool, True{}, Nat.is_lt(u, m), False{},
+        (%Equal.sym(Nat, m, 1n+v, G.nat.eq(m, 1n+v, K.and.l(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d))) : {True{} == Nat.is_lt(u, _) : Bool}; Equal.sym(Bool, Nat.is_lt(u, 1n+v), True{}, le.lt(u, v, down.le(rest, v, u, K.and.r(Nat.is_eq(m, 1n+v), W.Todos.go_down(rest, v, u), d))))), q))
+
+# the templates that a round writes, then the older ones
+def new.rev(w: Dr.World, +u: Nat, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>, +e: {W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, +d: R.True(W.Todos.go_down(fresh, Dr.World.count(w), u))) ->
+  {Dr.Todos.rev(Dr.Todos.new(w, u), done) == W.World.todos(w) : List<&2, Dr.Todo>}:
+  match w:
+    case Dr.World{+m, _, +td, _, _}:
+      %Equal.sym(List<&2, Dr.Todo>, td, List.append(&2, Dr.Todo, fresh, done), e) : {Dr.Todos.rev(Dr.Todos.rev(List.take(&2, Dr.Todo, _, Nat.sub(m, u)), Nil{}), done) == _ : List<&2, Dr.Todo>}
+      %Equal.sym(List<&2, Dr.Todo>, List.take(&2, Dr.Todo, List.append(&2, Dr.Todo, fresh, done), Nat.sub(m, u)), fresh, take.fresh(fresh, done, m, u, d)) :
+        {Dr.Todos.rev(Dr.Todos.rev(_, Nil{}), done) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}
+      rev.append(fresh, Nil{}, done)
+
+def next.down(+fresh: List<&2, Dr.Todo>, +w: Dr.World, +w2: Dr.World, +lo: Nat, e: {W.World.todos(w2) == List.append(&2, Dr.Todo, fresh, W.World.todos(w)) : List<&2, Dr.Todo>},
+  d2: R.True(W.Todos.go_down(W.World.todos(w2), Dr.World.count(w2), lo)), d: R.True(W.Todos.go_down(W.World.todos(w), Dr.World.count(w), lo))) -> R.True(W.Todos.go_down(fresh, Dr.World.count(w2), Dr.World.count(w))):
+  down.diff(fresh, W.World.todos(w), Dr.World.count(w2), Dr.World.count(w), lo, (%e : R.True(W.Todos.go_down(_, Dr.World.count(w2), lo)); d2), d)
+
+# w: the world before the round
+def round.next(r: Dr.Blocks, +w: Dr.World, -cx: Dr.Ctx, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, -bs0: List<&2, Fl.Block>, f: Good(w, t, lo), g: W.World.grows(w0, w), h: Step.fits(r, W.World.todos(w), cx, lo, t, w, bs0)) ->
+  Round.fits(r, Dr.World.count(w), cx, lo, t, w0, bs0):
+  match r:
+    case Dr.Blocks{Some{+bs}, +w2, _}:
+      (+f2, h1) = h
+      (g2, m) = h1
+      Ki.sig.use(List<&2, Dr.Todo>, p => {W.World.todos(w2) == List.append(&2, Dr.Todo, p, W.World.todos(w)) : List<&2, Dr.Todo>}, Round.fits(Dr.Blocks{Some{bs}, w2, Dr.Chooser{Dr.Oracle.bad{}, Nil{}}}, Dr.World.count(w), cx, lo, t, w0, bs0), g2,
+        fresh => e => (fresh, (W.World.todos(w), (e, (next.down(fresh, w, w2, lo, e, good.down(w2, t, lo, f2), good.down(w, t, lo, f)), (f2, (G.grows.trans(w0, w, w2, g, (fresh, e)), m)))))))
+    case Dr.Blocks{None{}, _, _}:
+      Unit{}
+
+def round.of(more: Bool, +p: Nat, +cx: Dr.Ctx, +u: Nat, +bs: List<&2, Fl.Block>, +w: Dr.World, +h: Dr.Chooser, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, +fresh: List<&2, Dr.Todo>, +done: List<&2, Dr.Todo>,
+  +e: {W.World.todos(w) == List.append(&2, Dr.Todo, fresh, done) : List<&2, Dr.Todo>}, +d: R.True(W.Todos.go_down(fresh, Dr.World.count(w), u)), +f: Good(w, t, lo), g: W.World.grows(w0, w), m: Made.at(bs, done, w, cx, lo, bs0),
+  q: {Nat.is_lt(u, Dr.World.count(w)) == more : Bool}, ih: @+r: Dr.Blocks -> @h: Round.fits(r, Dr.World.count(w), cx, lo, t, w0, bs0) -> All.fits(Dr.Rounds.run(p, cx, Dr.World.count(w), r), cx, lo, t, w0, bs0)) ->
+  All.fits(Dr.Rounds.if(more, bs, w, h, bs2 => +w2 => h2 => Dr.Rounds.run(p, cx, Dr.World.count(w2), Dr.Todos.run(Dr.Todos.new(w2, u), cx, bs2, w2, h2))), cx, lo, t, w0, bs0):
+  match more:
+    case True{}:
+      ih(Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), round.next(Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), w, cx, lo, t, w0, bs0, f, g,
+        (%new.rev(w, u, fresh, done, e, d) : Step.fits(Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, h), _, cx, lo, t, w, bs0); todos.run(Dr.Todos.new(w, u), cx, bs, w, h, lo, t, w, bs0, done, f, G.grows.refl(w), m))))
+    case False{}:
+      (f, (g, (%Equal.sym(List<&2, Dr.Todo>, W.World.todos(w), done, Equal.trans(List<&2, Dr.Todo>, W.World.todos(w), List.append(&2, Dr.Todo, fresh, done), done, e, down.end(fresh, done, Dr.World.count(w), u, d, q))) :
+        Made.at(bs, _, w, cx, lo, bs0); m)))
+
 def rounds.go(n: Nat, +cx: Dr.Ctx, +u: Nat, r: Dr.Blocks, +lo: Nat, -t: Dr.Tpl, -w0: Dr.World, +bs0: List<&2, Fl.Block>, h: Round.fits(r, u, cx, lo, t, w0, bs0)) -> All.fits(Dr.Rounds.run(n, cx, u, r), cx, lo, t, w0, bs0):
   match n r:
     case 0n Dr.Blocks{Some{_}, _, _}:
       Unit{}
-    case _ Dr.Blocks{None{}, _, _}:
+    case 0n Dr.Blocks{None{}, _, _}:
+      Unit{}
+    case 1n+_ Dr.Blocks{None{}, _, _}:
       Unit{}
     case 1n+(+p) Dr.Blocks{Some{+bs}, +w, +c}:
       (+fresh, h1) = h
@@ -218,11 +270,8 @@ def rounds.go(n: Nat, +cx: Dr.Ctx, +u: Nat, r: Dr.Blocks, +lo: Nat, -t: Dr.Tpl, 
       (+e, h3) = h2
       (+d, h4) = h3
       (+f, h5) = h4
-      (+g, +m) = h5
-      +t3 = W.World.todos(w)
-      +t2 = Dr.Todos.run(Dr.Todos.new(w, u), cx, bs, w, c)
-      -t1 = Te.append.of3(fresh, done)
-      By.bool.of(Nat.is_lt(u, Dr.World.count(w)), more => All.fits(Dr.Rounds.if(more, bs, w, c, bs2 => +w2 => h22 => Dr.Rounds.run(p, cx, Dr.World.count(w2), Dr.Todos.run(Dr.Todos.new(w2, u), cx, bs2, w2, h22))), cx, lo, t, w0, bs0), q => rounds.go(p, cx, Dr.World.count(w), t2, lo, t, w0, bs0, {\{Dr.Blocks: \{Some: bs3 => +w22 => _ => \{Tuple: +f2 => \{Tuple: g2 => m3 => Ki.sig.use(List<&2, Dr.Todo>, p2 => {W.World.todos(w22) == List.append(&2, Dr.Todo, p2, t3) : List<&2, Dr.Todo>}, Round.fits(Dr.Blocks{Some{bs3}, w22, Dr.Chooser{Dr.Oracle.bad{}, Nil{}}}, Dr.World.count(w), cx, lo, t, w0, bs0), g2, fresh3 => e3 => (fresh3, (t3, (e3, (down.diff(fresh3, t3, Dr.World.count(w22), Dr.World.count(w), lo, (%e3 : K1.Yes(W.Todos.go_down(_, Dr.World.count(w22), lo)); good.down(w22, t, lo, f2)), good.down(w, t, lo, f)), (f2, (G.grows.trans(w0, w, w22, g, (fresh3, e3)), m3))))))); \{}}; \{}}; \{None: _ => _ => h6 => Unit{}; \{}}}; \{}} : @r2: Dr.Blocks -> @h6: Step.fits(r2, t3, cx, lo, t, w, bs0) -> Round.fits(r2, Dr.World.count(w), cx, lo, t, w0, bs0)}(t2, (%{\{Dr.World: +m2 => _ => td => _ => _ => e2 => d3 => (%Equal.sym(List<&2, Dr.Todo>, td, t1, e2) : {Dr.Todos.rev(Dr.Todos.rev(List.take(&2, Dr.Todo, _, Nat.sub(m2, u)), Nil{}), done) == _ : List<&2, Dr.Todo>}; %Equal.sym(List<&2, Dr.Todo>, List.take(&2, Dr.Todo, t1, Nat.sub(m2, u)), fresh, take.fresh(fresh, done, m2, u, d3)) : {Dr.Todos.rev(Dr.Todos.rev(_, Nil{}), done) == t1 : List<&2, Dr.Todo>}; rev.append(fresh, Nil{}, done)); \{}} : @w3: Dr.World -> @+e2: {W.World.todos(w3) == t1 : List<&2, Dr.Todo>} -> @+d3: K1.Yes(W.Todos.go_down(fresh, Dr.World.count(w3), u)) -> {Dr.Todos.rev(Dr.Todos.new(w3, u), done) == W.World.todos(w3) : List<&2, Dr.Todo>}}(w, e, d) : Step.fits(t2, _, cx, lo, t, w, bs0); todos.run(Dr.Todos.new(w, u), cx, bs, w, c, lo, t, w, bs0, done, f, G.grows.refl(w), m)))), q => (f, (g, (%Equal.sym(List<&2, Dr.Todo>, t3, done, Equal.trans(List<&2, Dr.Todo>, t3, t1, done, e, {\{Nil: d2 => {==}; \{Con: \{Dr.Todo: +v => w1604 => +rest => +d2 => K1.ft({List.append(&2, Dr.Todo, Con{Dr.Todo{v, w1604}, rest}, done) == done : List<&2, Dr.Todo>}, (%q : {True{} == _ : Bool}; (%Equal.sym(Nat, Dr.World.count(w), 1n+v, K1.eq.nat(Dr.World.count(w), 1n+v, K1.and.l(Nat.is_eq(Dr.World.count(w), 1n+v), W.Todos.go_down(rest, v, u), d2))) : {True{} == Nat.is_lt(u, _) : Bool}; Equal.sym(Bool, Nat.is_lt(u, 1n+v), True{}, K1.le.lt(u, 1n+v, down.le(rest, v, u, K1.and.r(Nat.is_eq(Dr.World.count(w), 1n+v), W.Todos.go_down(rest, v, u), d2))))))); \{}}; \{}}} : @fresh2: List<&2, Dr.Todo> -> @+d2: K1.Yes(W.Todos.go_down(fresh2, Dr.World.count(w), u)) -> {Te.append.of3(fresh2, done) == done : List<&2, Dr.Todo>}}(fresh, d))) : Made.at(bs, _, w, cx, lo, bs0); m))))
+      (g, m) = h5
+      round.of(Nat.is_lt(u, Dr.World.count(w)), p, cx, u, bs, w, c, lo, t, w0, bs0, fresh, done, e, d, f, g, m, {==}, r2 => k => rounds.go(p, cx, Dr.World.count(w), r2, lo, t, w0, bs0, k))
 
 # The law
 # -------

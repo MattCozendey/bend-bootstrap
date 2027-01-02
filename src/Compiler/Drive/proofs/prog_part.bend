@@ -209,3 +209,10 @@ def flat.tree.with(fd: Bool, b: Bool, +n: Maybe<&2, Nat>, +v: Bk.Term, +sg: Nm.T
       K1.ff(O.Takes(Fa.Def.tree(ns, Cd.Def.whole(Nv.Def.code.of(Nv.Sig.of(b, n), sg, k, v))), Nt.Fn.tree(k), 1n), h)
     case False{} False{}:
       K1.ff(O.Takes(Fa.Def.tree(ns, Nv.Def.code.of(Nv.Sig.of(fd, n), sg, k, v)), Nt.Fn.tree(k), 1n), h)
+
+# the object for the code of the function k takes the list of the arguments
+def tree.takes(+n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +v: Bk.Term, e: {Gh.bod(El.Book.get(ds, k)) == Some{v} : Maybe<Bk.Term>}, f: A.Is_fun(ds, k)) -> O.Takes(Bp.Def.blocks(Bd.Known.of(n, ds), Nt.Side.tree{}, Cf.core(k, v)), Nt.Fn.tree(k), 1n):
+  %Equal.sym(Cd.Def, Cf.code(ds, k, v), Wp.Def.with(Bw.Book.found(ds), Nv.Def.code(Nv.Sigs.of(ds), Cf.core(k, v))), code.with(Bw.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) :
+    O.Takes(Fa.Def.tree(A.Known.infos(None{}, Names.at(k, v), ds), _), Nt.Fn.tree(k), 1n)
+  flat.tree.with(Bw.Book.found(ds), Nv.Term.is_fun(v), Nv.Term.arity(v), v, Nv.Sigs.of(ds), A.Known.infos(None{}, Names.at(k, v), ds), k,
+    (%Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), Sg.sgm(Gh.bod(El.Book.get(ds, k))), Sg.sgm(Some{v}), Sg.sig.get(ds, k), Equal.cong(Maybe<Bk.Term>, Maybe<&2, Nv.Sig>, m => Sg.sgm(m), Gh.bod(El.Book.get(ds, k)), Some{v}, e)) : R.True(Pl.Sig.is_fun(_)); f))

@@ -6,6 +6,7 @@ import ../../../Shared/proofs/split.bend as By
 import ../../../Shared/proofs/kit.bend as K
 import ../../../Shared/proofs/numop.bend as Q
 import ../../../Shared/proofs/bools.bend as Bo
+import ../../../Shared/proofs/word.bend as W
 
 # A lane that is alone with the buffers
 # =====================================
@@ -408,3 +409,27 @@ def settle.load(+b: Mm.Buffer, +w: U32, +s: Mm.Self) -> {Mm.Buffer.settle(Buffer
 
 def load.own(+b: Mm.Buffer, +w: U32, +l: U32, +n: Nat, +k: Mm.Clock, +h: K.Yes(Buffer.own(l, b))) -> K.Yes(Buffer.own(l, Buffer.read_by(b, w, Mm.Self{l, n, k}))):
   buffer.with_cell(b, w, Cell.read_by(Mm.Buffer.cell(b, w), Mm.Self{l, n, k}), l, h, {\{Mm.Cell: +w2 => +rs => _ => +u => _ => _ => +h2 => (+g = K.and.l(Stamps.own(l, w2) && Stamps.own(l, rs), Use.strict(u), h2); +t = Mm.Self.stamp(rs, Mm.Self{l, n, k}, True{}); K.and.i(Stamps.own(l, w2) && Stamps.own(l, Mm.Cell.reads.with(rs, t)), Use.strict(u), K.and.i(Stamps.own(l, w2), Stamps.own(l, Mm.Cell.reads.with(rs, t)), K.and.l(Stamps.own(l, w2), Stamps.own(l, rs), g), reads.own(rs, l, t, K.and.r(Stamps.own(l, w2), Stamps.own(l, rs), g), stamp.own(rs, l, n, k))), K.and.r(Stamps.own(l, w2) && Stamps.own(l, rs), Use.strict(u), h2))); \{}} : @c2: Mm.Cell -> @+h2: K.Yes(Cell.own(l, c2)) -> K.Yes(Cell.own(l, Cell.read_by(c2, Mm.Self{l, n, k})))}(Mm.Buffer.cell(b, w), buffer.cell(b, w, l, h)))
+def Yes(b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def and.r(a: Bool, b: Bool, h: Yes(Bool.and(a, b))) -> Yes(b):
+  match a:
+    case True{}:
+      h
+    case False{}:
+      T.clash(Yes(b), Equal.sym(Bool, a, True{}, h))
+
+# Bools
+# -----
+
+def and.l(a: Bool, b: Bool, h: Yes(Bool.and(a, b))) -> Yes(a):
+  match a:
+    case True{}:
+      {==}
+    case False{}:
+      h
+
+def u32.same(a: U32) -> Yes(U32.is_eq(a, a)):
+  match a:
+    case U32{w}:
+      Equal.cong(Cmp, Bool, c => Cmp.is_eq(c), Word.cmp(32n, w, w), EQ{}, W.cmp.same(32n, w))

@@ -77,3 +77,10 @@ def set.of(h: Ss.Here) -> {Nt.State.set(Ss.Here.state(h), Nt.Reg.hp(), Next.wd(h
   match h:
     case Ss.Here{+m, +r, +g, _, _}:
       Hp.set.hp(m, r, g, 8n+Gc.Regs.hp(r))
+
+# LAW: the step, in any code
+def hop.run(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +h: Ss.Here, +live: Ss.Here.live(x, h), +room: Ss.Here.room(h, 8n), +n: Nat, +c: Nt.Ins, +ls: List<&2, Nt.Wd>) ->
+  {Nt.Ins.run(n, Nt.Ins.set{Nt.Reg.hp(), Aw.Next.exp(), c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)) == Nt.Ins.run(n, c, ls, Ss.Here.state(Hop(h)), Ss.Fix.fs(x)) : Nt.Res}:
+  Equal.trans(Nt.Res, Nt.Ins.run(n, Nt.Ins.set{Nt.Reg.hp(), Aw.Next.exp(), c}, ls, Ss.Here.state(h), Ss.Fix.fs(x)), Nt.Ins.run(n, c, ls, Nt.State.set(Ss.Here.state(h), Nt.Reg.hp(), Next.wd(h)), Ss.Fix.fs(x)), Nt.Ins.run(n, c, ls, Ss.Here.state(Hop(h)), Ss.Fix.fs(x)),
+    Rk.run.set(n, Nt.Reg.hp(), Aw.Next.exp(), c, ls, Ss.Here.state(h), Ss.Fix.fs(x), Next.wd(h), next.of(h, ls, hp.fits(x, fine, h, live, room))),
+    Equal.cong(Nt.State, Nt.Res, s => Nt.Ins.run(n, c, ls, s, Ss.Fix.fs(x)), Nt.State.set(Ss.Here.state(h), Nt.Reg.hp(), Next.wd(h)), Ss.Here.state(Hop(h)), set.of(h)))

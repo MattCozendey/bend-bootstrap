@@ -713,3 +713,7 @@ def live(-t: U32, lt: Live<t>, -P: U32 -> Type, f: @+u: U32 -> P(u)) -> P(t):
     case Live{+u, +e}:
       %e : P(_)
       f(u)
+
+def Most(a: Nat, b: Nat) -> Nat:
+  Nat.max(a, b)
+

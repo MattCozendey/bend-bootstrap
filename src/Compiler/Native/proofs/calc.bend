@@ -84,3 +84,23 @@ def prim.calc(+p: Nt.Prim, +w: Nt.Wd, +v: Nt.Wd, +x: Nt.Number, +y: Nt.Number, +
     %to(Nt.Arg.Of(t1), Nt.Wd.as(t1, v), Nt.Number.as(t1, y), Some{b}, {\{Nt.Arg.none: _ => {==}; \{Nt.Arg.any: h0 => as.number(Nt.Arg.any{}, v, y, h0); \{Nt.Arg.nat: h0 => as.number(Nt.Arg.nat{}, v, y, h0); \{Nt.Arg.u32: h0 => as.number(Nt.Arg.u32{}, v, y, h0); \{Nt.Arg.word: h0 => as.number(Nt.Arg.word{}, v, y, h0); \{Nt.Arg.number: h0 => as.number(Nt.Arg.number{}, v, y, h0); \{Nt.Arg.adr: h0 => as.number(Nt.Arg.adr{}, v, y, h0); \{Nt.Arg.num: h0 => as.number(Nt.Arg.num{}, v, y, h0); \{Nt.Arg.lab: h0 => as.number(Nt.Arg.lab{}, v, y, h0); \{Nt.Arg.ptr: h0 => as.number(Nt.Arg.ptr{}, v, y, h0); \{Nt.Arg.arr: h0 => as.number(Nt.Arg.arr{}, v, y, h0); \{}}}}}}}}}}}} : @t2: Nt.Arg -> @h2: Second(Nt.Arg.is_word(t2), y, Nt.Wd.number(v)) -> {Nt.Wd.as(t2, v) == Nt.Number.as(t2, y) : Maybe<&2, Nt.Arg.Of(t2)>}}(t1, hy), eb) : {Maybe.bind(&2, Nt.Arg.Of(t1), Nt.Wd, _, d => Nt.Op.value(Nt.Op.prim{p}, a, d)) == Some{t4} : Maybe<&2, Nt.Wd>}
     %Equal.sym(Maybe<&2, Nt.Number>, Nt.Prim.value(p, a, b), Some{z}, e) : {Nt.Number.some(_) == Some{t4} : Maybe<&2, Nt.Wd>}
     {==})
+
+# a word of no shape is none, whatever it is
+def as.none(t: Nt.Arg, -y1: Nt.Wd, -y2: Nt.Wd, h: {Nt.Arg.is_word(t) == False{} : Bool}) -> {Nt.Wd.as(t, y1) == Nt.Wd.as(t, y2) : Maybe<&2, Nt.Arg.Of(t)>}:
+  match t h:
+    case Nt.Arg.none{} _: {==}
+    case Nt.Arg.any{} h0: K.ft({Nt.Wd.as(Nt.Arg.any{}, y1) == Nt.Wd.as(Nt.Arg.any{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.any{})>}, h0)
+    case Nt.Arg.nat{} h0: K.ft({Nt.Wd.as(Nt.Arg.nat{}, y1) == Nt.Wd.as(Nt.Arg.nat{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.nat{})>}, h0)
+    case Nt.Arg.u32{} h0: K.ft({Nt.Wd.as(Nt.Arg.u32{}, y1) == Nt.Wd.as(Nt.Arg.u32{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.u32{})>}, h0)
+    case Nt.Arg.word{} h0: K.ft({Nt.Wd.as(Nt.Arg.word{}, y1) == Nt.Wd.as(Nt.Arg.word{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.word{})>}, h0)
+    case Nt.Arg.number{} h0: K.ft({Nt.Wd.as(Nt.Arg.number{}, y1) == Nt.Wd.as(Nt.Arg.number{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.number{})>}, h0)
+    case Nt.Arg.adr{} h0: K.ft({Nt.Wd.as(Nt.Arg.adr{}, y1) == Nt.Wd.as(Nt.Arg.adr{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.adr{})>}, h0)
+    case Nt.Arg.num{} h0: K.ft({Nt.Wd.as(Nt.Arg.num{}, y1) == Nt.Wd.as(Nt.Arg.num{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.num{})>}, h0)
+    case Nt.Arg.lab{} h0: K.ft({Nt.Wd.as(Nt.Arg.lab{}, y1) == Nt.Wd.as(Nt.Arg.lab{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.lab{})>}, h0)
+    case Nt.Arg.ptr{} h0: K.ft({Nt.Wd.as(Nt.Arg.ptr{}, y1) == Nt.Wd.as(Nt.Arg.ptr{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.ptr{})>}, h0)
+    case Nt.Arg.arr{} h0: K.ft({Nt.Wd.as(Nt.Arg.arr{}, y1) == Nt.Wd.as(Nt.Arg.arr{}, y2) : Maybe<&2, Nt.Arg.Of(Nt.Arg.arr{})>}, h0)
+
+# FACT: an operation with one operand does not read a second one
+def alone(+o: Nt.Op, +x: Nt.Wd, -y1: Nt.Wd, -y2: Nt.Wd, h: {Nt.Op.is_two(o) == False{} : Bool}) -> {Nt.Op.run(o, x, y1) == Nt.Op.run(o, x, y2) : Maybe<&2, Nt.Wd>}:
+  %as.none(Nt.Op.second(o), y1, y2, h) : {Nt.Op.run(o, x, y1) == Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.bind(&2, Nt.Arg.Of(Nt.Op.first(o)), Nt.Wd, Nt.Wd.as(Nt.Op.first(o), x), a => Maybe.bind(&2, Nt.Arg.Of(Nt.Op.second(o)), Nt.Wd, _, b => Nt.Op.value(o, a, b))), w => Nt.Wd.fit(w)) : Maybe<&2, Nt.Wd>}
+  {==}

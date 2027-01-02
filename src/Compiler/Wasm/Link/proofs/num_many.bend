@@ -357,10 +357,17 @@ def pages.once(+deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages, +z: Lk.Func, +dp:
   one(deep, deep, g, b, 0n, w, p, z, hd, hp, {==}, s,
     {\{Tuple: i => _ => (%Pg.each(g, F.H(z), F.U(z), z, f => Pg.In0(deep, b, w, f), Pg.whole.each(g, deep, b, w, hw), Pg.now.is(z, g, n)) : {Of(t1, z) == C.One(_) : Nat}; C.sorted.times(t1, z, i)); \{}} : @a2: Pg.At0(deep, g, b, p, t1) -> {Of(t1, z) == 1n : Nat}}(Pg.sound.at(deep, deep, g, b, 0n, w, p, hd, hp, s)))
 
+def once.now(+g: G.Reg(), +z: Lk.Func, +gi: G.Is(g), +n: Pg.Now(g, z)) -> {Of(Funcs(g), z) == 1n : Nat}:
+  %Equal.sym(Lk.Func, z, F.Fn(F.H(z), F.U(z), F.B(z)), F.own.eq(z, Pg.now.own(z, g, n))) : {Of(Funcs(g), _) == 1n : Nat}
+  once(g, F.H(z), F.U(z), F.B(z), z, gi, Pg.now.is(z, g, n))
+
+def once.both(+deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages, +z: Lk.Func, +gi: G.Is(g), +dp: Hs.Deep(deep), +s: St.Sound(deep, deep, g, b, 0n, w), hw: St.Whole(g, deep, b, w), +n: Pg.Now(g, z)) -> {Of(Ti.Flat(deep, w), z) == Of(Funcs(g), z) : Nat}:
+  Equal.trans(Nat, Of(Ti.Flat(deep, w), z), 1n, Of(Funcs(g), z), pages.once(deep, g, b, w, z, dp, s, hw, n), Equal.sym(Nat, Of(Funcs(g), z), 1n, once.now(g, z, gi, n)))
+
 def once.all(zs: Fns(), +deep: Nat, +g: G.Reg(), +b: U32, +w: Lk.Pages, +gi: G.Is(g), +dp: Hs.Deep(deep), +s: St.Sound(deep, deep, g, b, 0n, w), +hw: St.Whole(g, deep, b, w), h: S.All(Lk.Func, zs, z => Pg.Now(g, z))) -> Same(Ti.Flat(deep, w), Funcs(g), zs):
   match zs:
     case Nil{}:
       Unit{}
     case Con{+z, +rest}:
-      (+hz, hr) = h
-      (Equal.trans(Nat, Of(Ti.Flat(deep, w), z), 1n, Of(Funcs(g), z), pages.once(deep, g, b, w, z, dp, s, hw, hz), Equal.sym(Nat, Of(Funcs(g), z), 1n, (%Equal.sym(Lk.Func, z, F.Fn(F.H(z), F.U(z), F.B(z)), F.own.eq(z, Pg.now.own(z, g, hz))) : {Of(Funcs(g), _) == 1n : Nat}; once(g, F.H(z), F.U(z), F.B(z), z, gi, Pg.now.is(z, g, hz))))), once.all(rest, deep, g, b, w, gi, dp, s, hw, hr))
+      (hz, hr) = h
+      (once.both(deep, g, b, w, z, gi, dp, s, hw, hz), once.all(rest, deep, g, b, w, gi, dp, s, hw, hr))

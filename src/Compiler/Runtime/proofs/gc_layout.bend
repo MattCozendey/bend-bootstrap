@@ -199,3 +199,19 @@ def fixed.le(+y: Rt.Layout, +k: U32, +h: K.Yes(Fixed.test(y)), g: K.Yes(U32.is_l
 
 def Sp.layout():
   (fine.main(), fixed.le(Rt.Layout.main(), 1050000, {==}, {==}))
+
+def le.up(b: Nat, +c: Nat) -> Sp.Le(c, Nat.add(b, c)):
+  match b:
+    case 0n:
+      K.le.refl(c)
+    case 1n+(+p):
+      K.le.succ(c, Nat.add(p, c), le.up(p, c))
+
+def le.right(a: Nat, b: Nat, +c: Nat, h: Sp.Le(a, b)) -> Sp.Le(Nat.add(a, c), Nat.add(b, c)):
+  match a b:
+    case 0n +b0:
+      le.up(b0, c)
+    case 1n+(+p) 0n:
+      K.ff(Sp.Le(Nat.add(1n+p, c), c), h)
+    case 1n+p 1n+q:
+      le.right(p, q, c, h)

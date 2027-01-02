@@ -49,7 +49,7 @@ def named(ds: List<&2, Bk.Def>, +k: Pb.Name(), +d: Bk.Def, e: {Ev.Book.get(ds, k
 def Parts(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>) -> Data:
   Part<ds, ds2>
 
-def gets(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, +pt: Parts(ds, ds2), +k: Pb.Name(), +n: Pb.Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Hd.Got<ds2, k, n, T, v>:
+def gets(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, pt: Parts(ds, ds2), +k: Pb.Name(), +n: Pb.Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Hd.Got<ds2, k, n, T, v>:
   +d = Hd.Def.or(Ev.Book.get(ds, k), Bk.Def{n, T, Bk.Term.Efq{}, False{}})
   +t1: Bk.Def = Bk.Def{n, T, Hd.Def.body(d), Def.flag(d)}
   +ed = Equal.cong(Maybe<Bk.Def>, Bk.Def, m => Hd.Def.or(m, Bk.Def{n, T, Bk.Term.Efq{}, False{}}), Ev.Book.get(ds, k), Some{Bk.Def{n, T, v, o}}, eg)

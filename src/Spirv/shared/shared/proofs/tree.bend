@@ -139,3 +139,6 @@ def same(-V: Data, k: U32, +x: V, t: Tr.Tree<V>, h: {Tr.Tree.get(V, t, k) == Som
   match k:
     case U32{w}:
       same.go(V, 32n, w, x, t, h)
+
+def clash(-G: Type, h: {True{} == False{} : Bool}) -> G:
+  Empty.absurd(G, (%h : Is(_); Unit{}))

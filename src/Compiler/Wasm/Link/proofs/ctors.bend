@@ -717,7 +717,7 @@ def wcon(x: Nt.Wd, +n: Nu.Nums, +m: Nu.Made(n), +o: Re.Ok(n, x), v: K.Yes(is_see
     case Nt.Wd.word{0n, WNil{}}:
       {==}
     case Nt.Wd.word{1n++c, WCon{+b0, +x0}}:
-      Kd.same(Ra.Range(Em.Kind.word(1n+c), 19, 32), Nat.is_lt(0n, 1n+c), K.each(~Kd.Con.is, 32n, 1n+c, {==}, Kd.size(n, 1n+c, WCon{b0, x0}, o)))
+      Kd.same(Ra.Range(Em.Kind.word(1n+c), 19, 32), Nat.is_lt(0n, 1n+c), K.each(~Kd.Con.is.one, 32n, 1n+c, {==}, Kd.size(n, 1n+c, WCon{b0, x0}, o)))
     case Nt.Wd.u32{_}:
       {==}
     case Nt.Wd.fun{_}:

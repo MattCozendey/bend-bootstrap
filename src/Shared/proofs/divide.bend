@@ -382,3 +382,7 @@ def top.most(+k: Nat, +a: Nat, e: {32n == k : Nat}, h: K.Yes(N.fits(32n, a))) ->
 # FACT: by 2^32, in place of 0
 def over(+a: Nat, +c: Nat, +h: K.Yes(Nat.is_le(1n+a, 1n+c))) -> K.P2({Nat.div(a, 1n+c) == 0n : Nat}, {Nat.mod(a, 1n+c) == a : Nat}):
   divmod.of(a, 0n, c, a, ({==}, h))
+
+def le.right(+a: Nat, +b: Nat) -> {Nat.is_le(b, Nat.add(a, b)) == True{} : Bool}:
+  %K.add.comm(b, a) : {Nat.is_le(b, _) == True{} : Bool}
+  K.le.add(b, a)

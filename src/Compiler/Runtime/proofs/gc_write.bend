@@ -121,14 +121,18 @@ def aged.app(ks: List<&2, Sp.Spot>, +ps: List<&2, Sp.Spot>, +lo: Nat, +mid: Nat,
     case Con{Sp.Spot{+a, +k}, +rest} Tuple{some, Tuple{e, f}}:
       aged.con(Kp.app(rest, ps), lo, hi, b, a, k, some, aged.app(rest, ps, lo, mid, base, a, b, f, g, t), e)
 
+# where a cell lies
+def has.up(+ps: List<&2, Sp.Spot>, +lo: Nat, +mid: Nat, +hi: Nat, +a: Nat, +k: Nat, +h: Sp.Spots.fit(ps, lo, mid), +g: Sp.Spots.has(ps, a, k), t: Sp.Le(mid, hi)) -> Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)):
+  (has.start(ps, lo, mid, a, k, h, g), K.le.trans(Nat.add(k, a), mid, hi, has.end(ps, lo, mid, a, k, h, g), t))
+
 def aged.has(ps: List<&2, Sp.Spot>, +lo: Nat, +hi: Nat, +b: Nat, +a: Nat, +k: Nat, +some: Sp.Le(1n, k), h: Sp.Spots.aged(ps, lo, hi, b), g: Sp.Spots.has(ps, a, k)) -> Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)):
   match ps h g:
     case Nil{} _ g0:
       match g0:
     case Con{Sp.Spot{_, 0n}, _} _ Inl{Tuple{_, e}}:
       K.ff(Sp.And(Sp.Le(lo, a), Sp.Le(Nat.add(k, a), hi)), (%Equal.sym(Nat, 0n, k, e) : Sp.Le(1n, _); some : Sp.Le(1n, 0n)))
-    case Con{Sp.Spot{+c, 0n}, +rest} Tuple{_, Tuple{e, +f}} Inr{+t}:
-      (has.start(rest, lo, c, a, k, f, t), K.le.trans(Nat.add(k, a), c, hi, has.end(rest, lo, c, a, k, f, t), e))
+    case Con{Sp.Spot{+c, 0n}, +rest} Tuple{_, Tuple{e, f}} Inr{t}:
+      has.up(rest, lo, c, hi, a, k, f, t, e)
     case Con{Sp.Spot{+c, 1n+(_)}, +rest} Tuple{e, f} Inl{Tuple{i, j}}:
       %i : Sp.And(Sp.Le(lo, _), Sp.Le(Nat.add(k, _), hi))
       %j : Sp.And(Sp.Le(lo, c), Sp.Le(Nat.add(_, c), hi))

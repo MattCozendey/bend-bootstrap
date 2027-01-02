@@ -75,7 +75,7 @@ def same(-P: Bk.Def -> Data, +a: Bk.Def, -b: Bk.Def, e: {Some{a} == Some{b} : Ma
   %e : P(Def.or(_, a))
   h
 
-def got(ds: List<&2, Bk.Def>, ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name(), +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Got<ds2, k, n, T, v>:
+def got(+ds: List<&2, Bk.Def>, +ds2: List<&2, Bk.Def>, h: Heads(ds, ds2), +k: Name(), +n: Name(), +T: Bk.Term, -v: Bk.Term, -o: Bool, +eg: {Ev.Book.get(ds, k) == Some{Bk.Def{n, T, v, o}} : Maybe<Bk.Def>}) -> Got<ds2, k, n, T, v>:
   match ds ds2 h:
     case Nil{} ds2 _:
       none_some(Got<ds2, k, n, T, v>, Bk.Def{n, T, v, o}, eg)

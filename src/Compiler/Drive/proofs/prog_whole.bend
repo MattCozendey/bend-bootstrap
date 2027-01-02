@@ -50,6 +50,8 @@ import ../../Select/proofs/terms.bend as Te3
 import ../../Naive/proofs/terms.bend as Te4
 import ../../Wasm/Build/proofs/terms.bend as Te5
 import ../../Flat/proofs/terms.bend as Te6
+import ./val_num.bend as Nu
+import ./val_kit.bend as K
 
 # Sizes
 # -----
@@ -247,38 +249,94 @@ def call.jump(q: Maybe<Bk.Term>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>
         (%Equal.sym(Maybe<&2, Bk.Def>, Te.get.of(k, ds), Some{Cf.core(k, v)}, b) : O.Takes(Side.blocks(_, Nt.Side.call{}, Bd.Known.of(n, ds)), Nt.Fn.call(k), m);
           (%K1.eq.nat(List.length(&2, Bool, t3), m, (%b : K1.Yes(Pl.Info.takes(D.Info.made(_, ds), m)); c)) : O.Takes(Bp.Def.blocks(Bd.Known.of(n, ds), Nt.Side.call{}, Cf.core(k, v)), Nt.Fn.call(k), _); (%T.args.same(ds, k, v, b) : O.Takes(t4, Nt.Fn.call(k), List.length(&2, Bool, _)); %Equal.sym(List<&2, Word(8n)>, k, Cd.Def.name(t2), Pro.name.ok(ds, k, v)) : O.Takes(t4, Nt.Fn.call(_), List.length(&2, Bool, t6)); O.call.entry(n, t1, t2, T.Infos.at(ds, k, v), (%Pro.name.ok(ds, k, v) : O.Takes(Fa.Def.call(t5, t6, t2), Nt.Fn.call(_), List.length(&2, Bool, t6)); (%Equal.sym(List<&2, Bool>, t6, t3, T.args.same(ds, k, v, b)) : O.Takes(Fa.Def.call(t5, _, t2), Nt.Fn.call(k), List.length(&2, Bool, _)); (%Equal.sym(Cd.Def, t2, Who.Def.with(Who2.Book.found(ds), Cf.code.of(ds, k, v)), T.code.with(Who2.Book.found(ds), Nv.Sigs.of(ds), Cf.core(k, v))) : O.Takes(Fa.Def.call(t5, t3, _), Nt.Fn.call(k), List.length(&2, Bool, t3)); T.flat.call.with(Who2.Book.found(ds), Nv.Term.is_fun(v), Nv.Term.arity(v), v, Nv.Sigs.of(ds), t5, k)))))))))
 
-def jump.ok(+f: Nt.Fn, +m: Nat, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(st, hs, n, ds), +has: K1.Yes(has.of(hs, n, ds, s, k)), +names: K1.Yes(Fs.Blocks.are_of(blocks.def(s, k, n, ds), Nt.Home.def{s, k}, 0n)), h: A.Lands(f, m, blocks.def(s, k, n, ds), ds), w: K1.Yes(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> All.takes(st, hs, n, ds, f, m):
-  match h:
-    case (True{}, +t):
-      {\{Tuple: +i => +e => (%e : All.takes(st, hs, n, ds, _, m); def.takes(st, hs, n, ds, s, k, i, m, g, has, (%Equal.sym(Nt.Fn, Nt.Home.fn(Nt.Home.def{s, k}, i), f, e) : O.Takes(blocks.def(s, k, n, ds), _, m); t))); \{}} : @u2: Sigma<&2, &2, Nat, u2 => {Nt.Home.fn(Nt.Home.def{s, k}, u2) == f : Nt.Fn}> -> All.takes(st, hs, n, ds, f, m)}(own.name(blocks.def(s, k, n, ds), Nt.Home.def{s, k}, 0n, f, m, names, t))
+# the block that joins two lists
+def join.jump(-st: List<&2, Fl.Block>, -hs: List<&2, Nt.Home>, -n: Nat, -ds: List<&2, Bk.Def>, +m: Nat, o: R.True(Nat.is_eq(m, 3n))) -> All.takes(st, hs, n, ds, Nt.Fn.rt{67n}, m):
+  %Equal.sym(Nat, m, 3n, Nu.eq.nat(m, 3n, o)) : All.takes(st, hs, n, ds, Nt.Fn.rt{67n}, _)
+  {==}
+
+def join.both(+f: Nt.Fn, -st: List<&2, Fl.Block>, -hs: List<&2, Nt.Home>, -n: Nat, -ds: List<&2, Bk.Def>, +m: Nat, p: R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(m, 3n)))) -> All.takes(st, hs, n, ds, f, m):
+  (e, o) = p
+  %Equal.sym(Nt.Fn, f, Nt.Fn.rt{67n}, e) : All.takes(st, hs, n, ds, _, m)
+  join.jump(st, hs, n, ds, m, o)
+
+# the home of f has a def in the book, and the program is closed: so it has a part
+def known.has(b: Bool, -c: Bool, e: {b == True{} : Bool}, h: R.True(Bool.or(Bool.not(b), c))) -> R.True(c):
+  match b:
+    case True{}:
+      h
+    case False{}:
+      K.ff(R.True(c), e)
+
+# the code of the function k
+def tree.jump(q: Maybe<Bk.Term>, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +k: List<&2, Word(8n)>, +m: Nat, g: Named(st, hs, n, ds), +e: {Gh.bod(El.Book.get(ds, k)) == q : Maybe<Bk.Term>}, +b: {Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)) == Cf.core.of(q, k) : Maybe<&2, Bk.Def>},
+  o: R.True(Nat.is_eq(m, 1n)), c: A.Is_fun(ds, k), w: R.True(H.Fn.in(Nt.Fn.tree(k), Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> All.takes(st, hs, n, ds, Nt.Fn.tree(k), m):
+  match q:
+    case None{}:
+      K.ff(All.takes(st, hs, n, ds, Nt.Fn.tree(k), m), (%Equal.trans(Maybe<&2, Nv.Sig>, Nm.Trie.get(Nv.Sig, k, Nv.Sigs.of(ds)), Sg.sgm(Gh.bod(El.Book.get(ds, k))), q, Sg.sig.get(ds, k), Equal.cong(Maybe<Bk.Term>, Maybe<&2, Nv.Sig>, z => Sg.sgm(z), Gh.bod(El.Book.get(ds, k)), q, e)) :
+        R.True(Pl.Sig.is_fun(_)); c))
+    case Some{+v}:
+      def.takes(st, hs, n, ds, Nt.Side.tree{}, k, 0n, m, g, known.has(Maybe.is_some(&2, Bk.Def, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds))), Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{Nt.Side.tree{}, k}), Equal.cong(Maybe<&2, Bk.Def>, Bool, z => Maybe.is_some(&2, Bk.Def, z), Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, b), w),
+        (%Equal.sym(Maybe<&2, Bk.Def>, Nm.Trie.get(Bk.Def, k, Bd.Defs.of(ds)), Some{Cf.core(k, v)}, b) : O.Takes(Side.blocks(_, Nt.Side.tree{}, Bd.Known.of(n, ds)), Nt.Fn.tree(k), m);
+          (%Equal.sym(Nat, m, 1n, Nu.eq.nat(m, 1n, o)) : O.Takes(Bp.Def.blocks(Bd.Known.of(n, ds), Nt.Side.tree{}, Cf.core(k, v)), Nt.Fn.tree(k), _); T.tree.takes(n, ds, k, v, e, c))))
+
+def tree.at(+f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +m: Nat, g: Named(st, hs, n, ds), +e: {f == Nt.Fn.tree(j) : Nt.Fn}, o: R.True(Nat.is_eq(m, 1n)), c: A.Is_fun(ds, j), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) ->
+  All.takes(st, hs, n, ds, f, m):
+  %Equal.sym(Nt.Fn, f, Nt.Fn.tree(j), e) : All.takes(st, hs, n, ds, _, m)
+  tree.jump(Gh.bod(El.Book.get(ds, j)), st, hs, n, ds, j, m, g, {==}, Cf.get(ds, j), o, c, (%e : R.True(H.Fn.in(_, Bd.Defs.of(ds), Parts.of(hs, n, ds))); w))
+
+def tree.both(+f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +m: Nat, g: Named(st, hs, n, ds), p: Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) ->
+  All.takes(st, hs, n, ds, f, m):
+  (+j, q) = p
+  (e, r) = q
+  (o, c) = r
+  tree.at(f, st, hs, n, ds, j, m, g, e, o, c, w)
+
+def last.jump(+f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +m: Nat, g: Named(st, hs, n, ds),
+  p: N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(m, 3n)))), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> All.takes(st, hs, n, ds, f, m):
+  match p:
+    case (True{}, q):
+      tree.both(f, st, hs, n, ds, m, g, q, w)
     case (False{}, q):
-      match q:
-        case (True{}, q5):
-          (+j2, q2) = q5
-          (+e5, c) = q2
-          %Equal.sym(Nt.Fn, f, Nt.Fn.call(j2), e5) : All.takes(st, hs, n, ds, _, m)
-          call.jump(Gh.bod(El.Book.get(ds, j2)), st, hs, n, ds, j2, m, g, {==}, Cf.get(ds, j2), c, (%e5 : K1.Yes(H.Fn.in(_, Bd.Defs.of(ds), Parts.of(hs, n, ds))); w))
-        case (False{}, q5):
-          match q5:
-            case (True{}, q4):
-              (+j22, q3) = q4
-              (+e3, r) = q3
-              (o2, c2_c_c) = r
-              +t4 = Te.get.of(j22, ds)
-              -t3 = Te4.get.of(j22, ds)
-              -t2 = Nt.Fn.tree(j22)
-              -t1 = Sg.sgm(Gh.bod(El.Book.get(ds, j22)))
-              +c2_c = {c2_c_c : {Pl.Sig.is_fun(t3) == True{} : Bool}}
-              +c2 = {c2_c : {Pl.Sig.is_fun(t3) == True{} : Bool}}
-              %Equal.sym(Nt.Fn, f, t2, e3) : All.takes(st, hs, n, ds, _, m)
-              {\{None: e2 => b2 => K1.ff(All.takes(st, hs, n, ds, t2, m), (%Equal.trans(Maybe<&2, Nv.Sig>, t3, t1, None{}, Sg.sig.get(ds, j22), (%e2 : {t1 == Sg.sgm(_) : Maybe<&2, Nv.Sig>}; {==})) : K1.Yes(Pl.Sig.is_fun(_)); c2)); \{Some: +v => e2 => +b2 => (+t5 = A.Known.infos(None{}, T.Names.at(j22, v), ds); def.takes(st, hs, n, ds, Nt.Side.tree{}, j22, 0n, m, g, K1.or_no(Maybe.is_some(&2, Bk.Def, t4), Fs.Parts.has(Parts.of(hs, n, ds), Te6.def.tree2(j22)), (%e3 : K1.Yes(H.Fn.in(_, Bd.Defs.of(ds), Parts.of(hs, n, ds))); w), (%b2 : {Maybe.is_some(&2, Bk.Def, t4) == Maybe.is_some(&2, Bk.Def, _) : Bool}; {==})), (%Equal.sym(Maybe<&2, Bk.Def>, t4, Some{Cf.core(j22, v)}, b2) : O.Takes(Side.blocks(_, Nt.Side.tree{}, Bd.Known.of(n, ds)), t2, m); (%Equal.sym(Nat, m, 1n, K1.eq.nat(m, 1n, o2)) : O.Takes(Bp.Def.blocks(Bd.Known.of(n, ds), Nt.Side.tree{}, Cf.core(j22, v)), t2, _); (%Equal.sym(Cd.Def, Cf.code(ds, j22, v), Who.Def.with(Who2.Book.found(ds), Cf.code.of(ds, j22, v)), T.code.with(Who2.Book.found(ds), Nv.Sigs.of(ds), Cf.core(j22, v))) : O.Takes(Fa.Def.tree(t5, _), t2, 1n); T.flat.tree.with(Who2.Book.found(ds), Nv.Term.is_fun(v), Nv.Term.arity(v), v, Nv.Sigs.of(ds), t5, j22, (%Equal.trans(Maybe<&2, Nv.Sig>, t3, t1, Sg.sgm(Some{v}), Sg.sig.get(ds, j22), (%e2 : {t1 == Sg.sgm(_) : Maybe<&2, Nv.Sig>}; {==})) : K1.Yes(Pl.Sig.is_fun(_)); c2))))))); \{}}} : @q22: Maybe<Bk.Term> -> @+e2: {Gh.bod(El.Book.get(ds, j22)) == q22 : Maybe<Bk.Term>} -> @+b2: {t4 == Cf.core.of(q22, j22) : Maybe<&2, Bk.Def>} -> All.takes(st, hs, n, ds, t2, m)}(Gh.bod(El.Book.get(ds, j22)), {==}, Cf.get(ds, j22))
-            case (False{}, q4):
-              (e4, o_c_c) = q4
-              +o_c = {o_c_c : {Cmp.is_eq(Nat.cmp(m, 3n)) == True{} : Bool}}
-              +o = {o_c : {Cmp.is_eq(Nat.cmp(m, 3n)) == True{} : Bool}}
-              %Equal.sym(Nt.Fn, f, Nt.Fn.rt{67n}, e4) : All.takes(st, hs, n, ds, _, m)
-              %Equal.sym(Nat, m, 3n, K1.eq.nat(m, 3n, o)) : All.takes(st, hs, n, ds, Nt.Fn.rt{67n}, _)
-              {==}
+      join.both(f, st, hs, n, ds, m, q)
+
+def call.at(+f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +j: List<&2, Word(8n)>, +m: Nat, g: Named(st, hs, n, ds), +e: {f == Nt.Fn.call(j) : Nt.Fn}, c: A.Calls(ds, j, m), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) ->
+  All.takes(st, hs, n, ds, f, m):
+  %Equal.sym(Nt.Fn, f, Nt.Fn.call(j), e) : All.takes(st, hs, n, ds, _, m)
+  call.jump(Gh.bod(El.Book.get(ds, j)), st, hs, n, ds, j, m, g, {==}, Cf.get(ds, j), c, (%e : R.True(H.Fn.in(_, Bd.Defs.of(ds), Parts.of(hs, n, ds))); w))
+
+def call.both(+f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +m: Nat, g: Named(st, hs, n, ds), p: Sigma<&2, &2, List<&2, Word(8n)>, j => R.P2({f == Nt.Fn.call(j) : Nt.Fn}, A.Calls(ds, j, m))>, w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) ->
+  All.takes(st, hs, n, ds, f, m):
+  (+j, q) = p
+  (e, c) = q
+  call.at(f, st, hs, n, ds, j, m, g, e, c, w)
+
+def other.jump(+f: Nt.Fn, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +m: Nat, g: Named(st, hs, n, ds),
+  p: N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P2({f == Nt.Fn.call(j) : Nt.Fn}, A.Calls(ds, j, m))>,
+    N.Alt(Sigma<&2, &2, List<&2, Word(8n)>, j => R.P3({f == Nt.Fn.tree(j) : Nt.Fn}, R.True(Nat.is_eq(m, 1n)), A.Is_fun(ds, j))>, R.P2({f == Nt.Fn.rt{67n} : Nt.Fn}, R.True(Nat.is_eq(m, 3n))))), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> All.takes(st, hs, n, ds, f, m):
+  match p:
+    case (True{}, q):
+      call.both(f, st, hs, n, ds, m, g, q, w)
+    case (False{}, q):
+      last.jump(f, st, hs, n, ds, m, g, q, w)
+
+# Codes
+# -----
+
+# a jump of the object for the side s of the def k
+def own.jump(-f: Nt.Fn, +m: Nat, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(st, hs, n, ds), +has: R.True(Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{s, k})), +names: R.True(Fs.Blocks.are_of(Home.blocks(Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n)), u: Sigma<&2, &2, Nat, u => {Nt.Home.fn(Nt.Home.def{s, k}, u) == f : Nt.Fn}>, t: O.Takes(Home.blocks(Nt.Home.def{s, k}, n, ds), f, m)) -> All.takes(st, hs, n, ds, f, m):
+  (+i, +e) = u
+  %e : All.takes(st, hs, n, ds, _, m)
+  def.takes(st, hs, n, ds, s, k, i, m, g, has, (%Equal.sym(Nt.Fn, Nt.Home.fn(Nt.Home.def{s, k}, i), f, e) : O.Takes(Home.blocks(Nt.Home.def{s, k}, n, ds), _, m); t))
+
+def own.both(+f: Nt.Fn, +m: Nat, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(st, hs, n, ds), +has: R.True(Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{s, k})), +names: R.True(Fs.Blocks.are_of(Home.blocks(Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n)), +t: O.Takes(Home.blocks(Nt.Home.def{s, k}, n, ds), f, m)) -> All.takes(st, hs, n, ds, f, m):
+  own.jump(f, m, st, hs, n, ds, s, k, g, has, names, own.name(Home.blocks(Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n, f, m, names, t), t)
+
+def jump.ok(+f: Nt.Fn, +m: Nat, +st: List<&2, Fl.Block>, +hs: List<&2, Nt.Home>, +n: Nat, +ds: List<&2, Bk.Def>, +s: Nt.Side, +k: List<&2, Word(8n)>, +g: Named(st, hs, n, ds), +has: R.True(Fs.Parts.has(Parts.of(hs, n, ds), Nt.Home.def{s, k})), +names: R.True(Fs.Blocks.are_of(Home.blocks(Nt.Home.def{s, k}, n, ds), Nt.Home.def{s, k}, 0n)), h: A.Lands(f, m, Home.blocks(Nt.Home.def{s, k}, n, ds), ds), w: R.True(H.Fn.in(f, Bd.Defs.of(ds), Parts.of(hs, n, ds)))) -> All.takes(st, hs, n, ds, f, m):
+  match h:
+    case (True{}, t):
+      own.both(f, m, st, hs, n, ds, s, k, g, has, names, t)
+    case (False{}, q):
+      other.jump(f, st, hs, n, ds, m, g, q, w)
 
 # Fs.Code.jumps takes the three parts from the left
 def arm.ok(+a: Bool, +b: Bool, +c: Bool, +i: Bool, +j: Bool, -k: Bool, +w: K1.Yes(Bool.and(a, Bool.and(b, c))), f: K1.Yes(a) -> K1.Yes(i), g: K1.Yes(b) -> K1.Yes(j), h: K1.Yes(c) -> K1.Yes(k)) -> K1.Yes(Bool.and(Bool.and(i, j), k)):

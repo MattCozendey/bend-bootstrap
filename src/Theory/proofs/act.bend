@@ -977,7 +977,7 @@ def loose_closed.law(g: G) -> Imp:
     case G{_, _, _, _, _, _, _}:
       Imp{Nil{}, Con{Cond.loose{Nil{}}, Nil{}}, Cond.closed{Nil{}}}
 
-def loose_closed.leaf(+g: G, +d: Nat, +l: Leaf, +h: Given(loose_closed.law(g), d, Leaf.tm(l))) -> Has(loose_closed.law(g), d, Leaf.tm(l)):
+def loose_closed.leaf(+g: G, +d: Nat, +l: Leaf, h: Given(loose_closed.law(g), d, Leaf.tm(l))) -> Has(loose_closed.law(g), d, Leaf.tm(l)):
   match g l:
     case G{_, _, _, _, _, _, _} Leaf.var{+i}:
       K.le.lt(i, d, K.and.l(Nat.is_le(1n+i, d), True{}, h))
@@ -992,7 +992,7 @@ def lacks_high.law(g: G) -> Imp:
     case G{_, _, _, _, _, _, _}:
       Imp{Nil{}, Con{Cond.loose{Nil{}}, Nil{}}, Cond.lacks{Nil{}}}
 
-def lacks_high.leaf(+g: G, +d: Nat, +l: Leaf, +h: Given(lacks_high.law(g), d, Leaf.tm(l))) -> Has(lacks_high.law(g), d, Leaf.tm(l)):
+def lacks_high.leaf(+g: G, +d: Nat, +l: Leaf, h: Given(lacks_high.law(g), d, Leaf.tm(l))) -> Has(lacks_high.law(g), d, Leaf.tm(l)):
   match g l:
     case G{_, _, _, _, _, _, _} Leaf.var{+i}:
       %Equal.sym(Bool, Nat.is_eq(i, d), False{}, K.lt.ne(i, d, K.le.lt(i, d, K.and.l(Nat.is_le(1n+i, d), True{}, h)))) : K.Yes(Bool.not(_))

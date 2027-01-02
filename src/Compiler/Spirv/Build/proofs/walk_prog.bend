@@ -719,7 +719,8 @@ def walk.go.step(+p: Nat, +ds: Nm.Trie<Bk.Def>, +kn: Bd.Known, +bs0: List<&2, Cd
     DoneRes(ds, kn, bs0, Sb.Walk.go(p, w2, ds, kn))) ->
   DoneRes(ds, kn, bs0, Sb.Walk.go(p, w2, ds, kn)):
   match rr:
-    case Tuple{+hs2, Tuple{+seen2, Tuple{rinv2, Tuple{+g2, +subq}}}}:
+    case Tuple{+hs2, Tuple{+seen2, Tuple{rinv2, Tuple{+g2, subq_c}}}}:
+      +subq = {subq_c : DefsSub(q, seen2)}
       +s_sub = grow.seen(hs, seen, Nil{}, hs2, seen2, Walk.ns(w2), g2)
       +hprog = {\{Tuple: _ => \{Tuple: _ => \{Tuple: _ => p2 => p2; \{}}; \{}}; \{}} : @g3: Grow(hs, seen, Nil{}, hs2, seen2, Walk.ns(w2)) -> K.Yes(Bool.or(is.nil(Nt.Home, Walk.ns(w2)), Bool.or(Bool.not(is.nil(Nt.Home, Nil{})), Nat.is_lt(We.count(hs), We.count(hs2)))))}(g2)
       +ap02 : AllPending(Sb.Bodies.homes(bs0, Nil{}), seen2, Walk.ns(w2)) = pending.shift(Sb.Bodies.homes(bs0, Nil{}), seen, q, seen2, Walk.ns(w2), s_sub, subq, ap0)

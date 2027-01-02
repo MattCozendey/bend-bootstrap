@@ -41,6 +41,12 @@ type Sh is Data:
   # it is the list of the value a and the list b, which the code made itself
   Sh.con{a: Sh, b: Sh}
 
+def True(-b: Bool) -> Data:
+  {b == True{} : Bool}
+
+def False(-b: Bool) -> Data:
+  {b == False{} : Bool}
+
 def Sh.is_term(s: Maybe<&2, Sh>) -> Bool:
   match s:
     case Some{Sh.term{}}:
@@ -393,3 +399,8 @@ law start.kinds:
   for +ds: List<&2, Bk.Def>
   for +k: List<&2, Word(8n)>
   Root(Nv.Book.start(Nv.Sigs.of(ds), k), Bw.Book.made(ds), Sh.term{})
+def P2(-A: Data, -B: Data) -> Data:
+  Sigma<&2, &2, A, {_ => B : @-x: A -> Data}>
+
+def P3(-A: Data, -B: Data, -C: Data) -> Data:
+  P2(A, P2(B, C))

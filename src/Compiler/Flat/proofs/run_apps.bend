@@ -35,35 +35,42 @@ def ops.noret(ops: List<&2, Nv.Op>, +c: Cd.Code, h: C.NoRet(c)) -> C.NoRet(Nv.Op
 
 def trim.noret(+me: Maybe<&2, List<&2, Word(8n)>>, +a: List<&2, Bool>, +b: List<&2, Bool>, +n: Nat, +ps: List<&2, Nv.Pend>, +p: Cd.Atom, +c: Cd.Code) -> C.NoRet(Nv.Code.trim(me, a, b, Nv.Atom.e(), n, ps, p, c)):
   {\{Nv.Ops: +ops => +a2 => _ => ops.noret(ops, Nv.Code.enter(ps, me, a2, p, c), C.enter.noret(ps, me, a2, p, c)); \{}} : @o2: Nv.Ops -> C.NoRet(Nv.Ops.enter(me, o2, ps, p, c))}(Nv.Ops.trim(a, b, Nv.Atom.e(), n, Nil{}))
+def arg.size(ps: List<&2, Nv.Pend>, -t: Bool, -x: K.Sh, -p: K.Sh, -d: List<&2, Word(8n)>, hx: K.True(K.Sh.is_term(Some{x})), hp: L.Le(K.Sh.list{C.cnt(ps)}, p)) ->
+  L.Le(K.Sh.list{C.cnt(Con{Nv.Pend.arg{t}, ps})}, K.Sh.con{K.Sh.lab{d}, K.Sh.con{x, p}}):
+  match ps:
+    case Nil{}:
+      ({==}, (hx, hp))
+    case Con{_, _}:
+      ({==}, (hx, hp))
 
 # x: the variable's value, in front of the pending list that o makes
 def arg.enter(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +dead: Bool, +s: List<&2, Bool>, +v: List<&2, Bool>, +x: Cd.Atom, +t: Bool, +ps: List<&2, Nv.Pend>, +c: Cd.Code, +kd: List<&2, Cd.Def>, +X0: List<&2, K.Sh>, +X1: List<&2, K.Sh>, +sx: K.Sh,
-  h: O.Tr(kd, X0, X1, o, K.Sh.list{C.cnt(ps)}), +tx: K1.Yes(K.Sh.is_term(Some{sx})), +hx: O.As(x, kd, X1, sx), +he: O.As(Nv.Atom.e(), kd, X1, M.Wk(Nv.Mask.or(s, v))), +hz: O.As(Nv.Atom.all(), kd, X1, K.Sh.list{C.all(me)}),
+  h: O.Tr(kd, X0, X1, o, K.Sh.list{C.cnt(ps)}), +tx: K.True(K.Sh.is_term(Some{sx})), +hx: O.As(x, kd, X1, sx), +he: O.As(Nv.Atom.e(), kd, X1, M.Wk(Nv.Mask.or(s, v))), +hz: O.As(Nv.Atom.all(), kd, X1, K.Sh.list{C.all(me)}),
   k: Ou.Fits(c, kd, C.Env(s, Con{Nv.Pend.arg{t}, ps}, me))) -> Ou.Fits(Nv.Call.arg.enter(me, o, dead, s, v, x, Con{Nv.Pend.arg{t}, ps}, c), kd, X0):
   match o:
     case Nv.Ops{+ops, +p, +n}:
-      (+X, (hi, (+y, ((+sp, (+hp, +lp)), +hn)))) = h
+      (+X, (hi, (+y, ((+sp, (+hp, +lp)), hn_c)))) = h
       (gc, kc) = k
-      +t1: K.Sh = K.Sh.lab{Cd.Name.quan(dead)}
+      +hn = {hn_c : {K.Shs.length(X) == n : Nat}}
       +qs = {Con{Nv.Pend.arg{t}, ps} : List<&2, Nv.Pend>}
       +A = {K.Sh.con{sx, sp} : K.Sh}
-      +D = {K.Sh.con{t1, A} : K.Sh}
+      +D = {K.Sh.con{K.Sh.lab{Cd.Name.quan(dead)}, A} : K.Sh}
       +Y1 = K.Shs.append(X, [A])
       +Y2 = K.Shs.append(Y1, [D])
       +n1 = O.len.app(X, [A], n, hn)
       +c2 = Nv.Code.trim(me, s, v, Nv.Atom.e(), 2n+n, qs, Cd.Atom.loc{1n+n}, c)
-      +d = {Cd.Code.con{x, p, Te.con.flag(dead, n, c2)} : Cd.Code}
+      +d = {Cd.Code.con{x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2}} : Cd.Code}
       +w = M.Wk(Nv.Mask.or(s, v))
       +lz = {K.Sh.list{C.all(me)} : K.Sh}
-      +gd = {Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), False{}, C.gives.trim(me, s, v, Nv.Atom.e(), 2n+n, qs, Cd.Atom.loc{1n+n}, c), gc) : K1.No(Ps.Code.gives(c2))}
+      +gd = {Equal.trans(Bool, Ps.Code.gives(c2), Ps.Code.gives(c), False{}, C.gives.trim(me, s, v, Nv.Atom.e(), 2n+n, qs, Cd.Atom.loc{1n+n}, c), gc) : {Ps.Code.gives(c2) == False{} : Bool}}
       (Equal.trans(Bool, Ps.Code.gives(Nv.Ops.code(ops, d)), Ps.Code.gives(c2), False{},
-          (%C.gives.con(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, trim.noret(me, s, v, 2n+n, qs, Cd.Atom.loc{1n+n}, c)) : {Ps.Code.gives(Nv.Ops.code(ops, d)) == _ : Bool}; C.gives.ops(ops, d, Unit{})), gd),
+          Equal.trans(Bool, Ps.Code.gives(Nv.Ops.code(ops, d)), Ps.Code.gives(d), Ps.Code.gives(c2), C.gives.ops(ops, d, Unit{}), C.gives.con(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, trim.noret(me, s, v, 2n+n, qs, Cd.Atom.loc{1n+n}, c))), gd),
         O.ex.kd(ops, kd, X0, X, d, False{}, hi,
-          O.con.kd(x, p, Te.con.flag(dead, n, c2), kd, X, Y1, False{}, sx, sp, O.as.ext(x, kd, X1, X, sx, y, hx), tx, hp, L.list.le(Some{K.Sh.list{C.cnt(ps)}}, Some{sp}, lp, {==}), {==},
-            O.con.kd(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, kd, Y1, Y2, False{}, t1, A, {==}, {==}, O.at.new(X, [A], 0n, n, A, hn, {==}), {==}, {==},
+          O.con.kd(x, p, Cd.Code.con{Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2}, kd, X, Y1, False{}, sx, sp, O.as.ext(x, kd, X1, X, sx, y, hx), tx, hp, L.list.le(Some{K.Sh.list{C.cnt(ps)}}, Some{sp}, lp, {==}), {==},
+            O.con.kd(Nv.Atom.flag(dead), Cd.Atom.loc{n}, c2, kd, Y1, Y2, False{}, K.Sh.lab{Cd.Name.quan(dead)}, A, {==}, {==}, O.at.new(X, [A], 0n, n, A, hn, {==}), {==}, {==},
               C.trim.kd(qs, me, s, v, Nv.Atom.e(), 2n+n, Cd.Atom.loc{1n+n}, c, kd, Y2, False{},
                 O.as.app(Nv.Atom.e(), kd, Y1, [D], w, O.as.app(Nv.Atom.e(), kd, X, [A], w, O.as.ext(Nv.Atom.e(), kd, X1, X, w, y, he))), O.len.app(Y1, [D], 1n+n, n1),
-                ((D, (O.at.new(Y1, [D], 0n, 1n+n, D, n1, {==}), {\{Nil: hp2 => ({==}, (tx, hp2)); \{Con: _ => _ => hp2 => ({==}, (tx, hp2)); \{}}} : @ps2: List<&2, Nv.Pend> -> @hp2: L.Le(K.Sh.list{C.cnt(ps2)}, sp) -> L.Le(K.Sh.list{C.cnt(Con{Nv.Pend.arg{t}, ps2})}, K.Sh.con{t1, K.Sh.con{sx, sp}})}(ps, lp))),
+                ((D, (O.at.new(Y1, [D], 0n, 1n+n, D, n1, {==}), arg.size(ps, t, sx, sp, Cd.Name.quan(dead), tx, lp))),
                   N.see(Nv.Atom.all(), kd, Y2, lz, O.as.app(Nv.Atom.all(), kd, Y1, [D], lz, O.as.app(Nv.Atom.all(), kd, X, [A], lz, O.as.ext(Nv.Atom.all(), kd, X1, X, lz, y, hz))))), kc)))))
 
 def arg.found(+me: Maybe<&2, List<&2, Word(8n)>>, o: Nv.Ops, +dead: Bool, +s: List<&2, Bool>, +v: List<&2, Bool>, +t: Bool, +ps: List<&2, Nv.Pend>, +c: Cd.Code, +kd: List<&2, Cd.Def>,

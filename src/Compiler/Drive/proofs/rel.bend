@@ -866,3 +866,7 @@ def P2(-A: Data, -B: Data) -> Data:
 
 def P3(-A: Data, -B: Data, -C: Data) -> Data:
   P2(A, P2(B, C))
+
+def Data.if(b: Bool, A: Data, B: Data) -> Data:
+  K1.Data.if(b, A, B)
+

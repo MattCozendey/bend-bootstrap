@@ -75,25 +75,51 @@ def Ls(+j: Jb.Job, +w: Nt.Wd) -> List<&2, Nt.Wd>:
 def Then(+x: Ss.Fix, +j: Jb.Job, +q: Nat, +r: Nt.Res) -> Nt.Res:
   Nt.Res.then(r, w => s => Nt.Ins.run(q, After(), Ls(j, w), s, Ss.Fix.fs(x)))
 
+def le.len(+e: Nat, +l: Nat, +q: Nat, +one: Gc.Le(1n, e), +steps: Jb.Steps(e, l, 1n+q)) -> Gc.Le(l, q):
+  L.le([e, l, q], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.P{L.P{L.V{0n}, L.V{0n}}, L.V{1n}}, L.P{L.C{2n}, L.V{2n}}}], L.V{1n}, L.V{2n}, (one, (one, (steps, {==}))))
+
+def le.room(+e: Nat, +r: Nat, +one: Gc.Le(1n, e)) -> Gc.Le(Nat.add(8n, r), Jb.Room(e, r)):
+  L.le([e, r], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], L.P{L.C{8n}, L.V{1n}}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}}, (one, (one, (one, (one, {==})))))
+
+def le.eight(+e: Nat, +r: Nat, +one: Gc.Le(1n, e)) -> Gc.Le(8n, Jb.Room(e, r)):
+  L.le([e, r], [L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}, L.F{L.C{1n}, L.V{0n}}], L.C{8n}, L.P{L.C{5n}, L.P{L.P{L.P{L.V{0n}, L.V{0n}}, L.P{L.V{0n}, L.V{0n}}}, L.V{1n}}}, (one, (one, (one, (one, {==})))))
+
+# there is a new version, in the heap m
+def some(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, +m: Ss.Here, +live: Ss.Here.live(x, m), +after: Ss.Here.after(0n, Jb.J.h(j), m), +a: Nat, +k: Nat, +holds: Ss.Here.holds(m, Re.Tree.of(z), Nt.Wd.arr{a, 0n, k, True{}})) ->
+  Jb.Want(x, j, Tk.Run(x, 1n+q, After(), Ls(j, Nt.Wd.arr{a, 0n, k, True{}}), m)):
+  +w = {Nt.Wd.arr{a, 0n, k, True{}} : Nt.Wd}
+  +ls = Ls(j, w)
+  +h = Jb.J.h(j)
+  +r = Tup.Path.room(Jb.J.ps(j))
+  +room = {Sh.room.after(0n, h, m, after, 8n, Jb.room.le(h, 8n, Jb.J.room(j), le.eight(Jb.J.e(j), r, one), Jb.ok.room(x, j, ok))) : Ss.Here.room(m, 8n)}
+  Tk.one(p => Jb.Want(x, j, p), x, 1n+q, False{}, Nt.Test.none{}, Rt.L(5n), Rt.Tree.split(6n), Next(), ls, m, w, Tk.loc(m, 5n, ls, w, {==}), {==},
+    Tk.res.same(p => Jb.Want(x, j, p), Tk.Run(x, 1n+q, Next(), ls, m), Tk.Run(x, 1n+q, Up(), ls, Th.Hop(m)), Th.hop.run(x, fine, m, live, room, 1n+q, Up(), ls),
+      Tk.go(p => Jb.Want(x, j, p), x, q, Rt.Rt.tree.up(), [Rt.L(5n), Rt.L(4n)], ls, Th.Hop(m), [w, Jb.J.p(j)], Rk.exps.two(Th.Hop(m), Rt.L(5n), Rt.L(4n), ls, w, Jb.J.p(j), Tk.loc(Th.Hop(m), 5n, ls, w, {==}), Tk.loc(Th.Hop(m), 4n, ls, Jb.J.p(j), {==})),
+        Td.back(x, fine, j, ok, Th.Hop(m), 8n, Th.hop.live(x, fine, m, live, room), Rk.after.join(0n, 8n, h, m, Th.Hop(m), after, Th.hop.after(m)), le.room(Jb.J.e(j), r, one), z, fz, w, Th.hop.holds(m, Re.Tree.of(z), w, holds), q,
+          le.len(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), q, one, (%eq : Jb.Steps(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), _); Jb.ok.steps(x, j, ok))), e))))
+
+def ok.at(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +k: Ss.Here, +live: Ss.Here.live(x, k), +after: Ss.Here.after(0n, Jb.J.h(j), k)) -> Jb.Ok(x, Jb.J.at(j, k)):
+  +h = Jb.J.h(j)
+  (live, (Sh.keep(0n, h, k, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok)), (Sh.keep(0n, h, k, after, Re.Tree.of(Jb.J.y(j)), Jb.J.u(j), Jb.ok.y(x, j, ok)), (Sh.keep(0n, h, k, after, Tup.Path.tree(Jb.J.ps(j)), Jb.J.p(j), Jb.ok.p(x, j, ok)),
+    (Jb.ok.fv(x, j, ok), (Jb.ok.fy(x, j, ok), (Jb.ok.fp(x, j, ok), (Jb.ok.fe(x, j, ok), (Jb.ok.fn(x, j, ok), (Jb.ok.fi(x, j, ok), (Jb.ok.steps(x, j, ok), (Jb.ok.big(x, j, ok), Sh.room.after(0n, h, k, after, Jb.J.room(j), Jb.ok.room(x, j, ok))))))))))))))
+
+def none(+x: Ss.Fix, +j: Jb.Job, +ok: Jb.Ok(x, j), +q: Nat, +eq: {Jb.J.q(j) == q : Nat}, split: Se.Split(x, j), +m: Ss.Here, +live: Ss.Here.live(x, m), +after: Ss.Here.after(0n, Jb.J.h(j), m)) ->
+  Jb.Want(x, j, Tk.Run(x, q, After(), Ls(j, Nt.Wd.none{}), m)):
+  +ls = Ls(j, Nt.Wd.none{})
+  +o = Tup.Plug.maybe(Jb.J.ps(j), Jb.J.write(j))
+  Tk.one(p => Jb.Want(x, j, p), x, q, True{}, Nt.Test.none{}, Rt.L(5n), Rt.Tree.split(6n), Next(), ls, m, Nt.Wd.none{}, Tk.loc(m, 5n, ls, Nt.Wd.none{}, {==}), {==},
+    (%eq : Jb.Want(x, j, Tk.Run(x, _, Rt.Tree.split(6n), ls, m));
+      Jb.finds.after(x, 0n, Jb.J.room(j), Jb.J.room(j), Jb.J.h(j), m, o, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(6n), ls, m), after, K.le.refl(Jb.J.room(j)), split(m)(ok.at(x, j, ok, m, live, after)))))
+
 def tried(+x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +q: Nat, +eq: {Jb.J.q(j) == 1n+q : Nat}, +one: Gc.Le(1n, Jb.J.e(j)), +z: Fl.Val, +fz: Tk.Fine(z), +e: {Jb.J.write(j) == Some{z} : Maybe<&2, Fl.Val>}, split: Se.Split(x, j), +r: Nt.Res, t: Rn.Tried(x, Jb.J.h(j), Re.Tree.of(z), r)) ->
   Jb.Want(x, j, Then(x, j, 1n+q, r)):
   match t:
-    case Tuple{+m, Tuple{Tuple{live, after_c_c}, Inl{er}}}:
-      +after_c = {after_c_c : Ss.Here.after(0n, Jb.J.h(j), m)}
-      +after = {after_c : Ss.Here.after(0n, Jb.J.h(j), m)}
-      %Equal.sym(Nt.Res, r, Ss.ret.none(m), er) : Jb.Want(x, j, Then(x, j, 1n+q, _))
-      +ls = Ls(j, Nt.Wd.none{})
-      +o = Tup.Plug.maybe(Jb.J.ps(j), Jb.J.write(j))
-      Tk.one(p => Jb.Want(x, j, p), x, 1n+q, True{}, Nt.Test.none{}, Rt.L(5n), Rt.Tree.split(6n), Next(), ls, m, Nt.Wd.none{}, Tk.loc(m, 5n, ls, Nt.Wd.none{}, {==}), {==}, (%eq : Jb.Want(x, j, Tk.Run(x, _, Rt.Tree.split(6n), ls, m)); Jb.finds.after(x, 0n, Jb.J.room(j), Jb.J.room(j), Jb.J.h(j), m, o, Tk.Run(x, Jb.J.q(j), Rt.Tree.split(6n), ls, m), after, K.le.refl(Jb.J.room(j)), split(m)((+h = Jb.J.h(j); (live, (Sh.keep(0n, h, m, after, Re.Tree.of(Jb.J.v(j)), Jb.J.w(j), Jb.ok.v(x, j, ok)), (Sh.keep(0n, h, m, after, Re.Tree.of(Jb.J.y(j)), Jb.J.u(j), Jb.ok.y(x, j, ok)), (Sh.keep(0n, h, m, after, Tup.Path.tree(Jb.J.ps(j)), Jb.J.p(j), Jb.ok.p(x, j, ok)), (Jb.ok.fv(x, j, ok), (Jb.ok.fy(x, j, ok), (Jb.ok.fp(x, j, ok), (Jb.ok.fe(x, j, ok), (Jb.ok.fn(x, j, ok), (Jb.ok.fi(x, j, ok), (Jb.ok.steps(x, j, ok), (Jb.ok.big(x, j, ok), Sh.room.after(0n, h, m, after, Jb.J.room(j), Jb.ok.room(x, j, ok)))))))))))))))))))
-    case Tuple{+m, Tuple{Tuple{+live, +after}, Inr{Tuple{+a, Tuple{+k, Tuple{er, holds}}}}}}:
-      +t1: L.Hy = L.F{L.C{1n}, L.V{0n}}
+    case Tuple{+m, Tuple{Tuple{live, after}, Inl{er}}}:
+      %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.none{}, Ss.Here.state(m)}, er) : Jb.Want(x, j, Then(x, j, 1n+q, _))
+      none(x, j, ok, 1n+q, eq, split, m, live, after)
+    case Tuple{+m, Tuple{Tuple{live, after}, Inr{Tuple{+a, Tuple{+k, Tuple{er, holds}}}}}}:
       %Equal.sym(Nt.Res, r, Nt.Res.ret{Nt.Wd.arr{a, 0n, k, True{}}, Ss.Here.state(m)}, er) : Jb.Want(x, j, Then(x, j, 1n+q, _))
-      +w = {Nt.Wd.arr{a, 0n, k, True{}} : Nt.Wd}
-      +ls = Ls(j, w)
-      +h = Jb.J.h(j)
-      +r2 = Tup.Path.room(Jb.J.ps(j))
-      +room = {Sh.room.after(0n, h, m, after, 8n, Jb.room.le(h, 8n, Jb.J.room(j), L.le([Jb.J.e(j), r2], [t1, t1, t1, t1], L.C{8n}, L.P{L.C{5n}, L.P{L.p.P7(), L.V{1n}}}, (one, (one, (one, (one, {==}))))), Jb.ok.room(x, j, ok))) : Ss.Here.room(m, 8n)}
-      Tk.one(p => Jb.Want(x, j, p), x, 1n+q, False{}, Nt.Test.none{}, Rt.L(5n), Rt.Tree.split(6n), Next(), ls, m, w, Tk.loc(m, 5n, ls, w, {==}), {==}, Tk.res.same(p => Jb.Want(x, j, p), Tk.Run(x, 1n+q, Next(), ls, m), Tk.Run(x, 1n+q, Up(), ls, Th.Hop(m)), (%Th.set.of(m) : {Nt.Ins.run(1n+q, Nt.Ins.set{Nt.Reg.hp(), Aw.Next.exp(), Up()}, ls, Ss.Here.state(m), Ss.Fix.fs(x)) == Nt.Ins.run(1n+q, Up(), ls, _, Ss.Fix.fs(x)) : Nt.Res}; Sr.run.set(1n+q, Nt.Reg.hp(), Aw.Next.exp(), Up(), ls, Ss.Here.state(m), Ss.Fix.fs(x), Th.Next.wd(m), Th.next.of(m, ls, Th.hp.fits(x, fine, m, live, room)))), Tk.go(p => Jb.Want(x, j, p), x, q, Rt.Rt.tree.up(), [Rt.L(5n), Rt.L(4n)], ls, Th.Hop(m), [w, Jb.J.p(j)], Rk.exps.two(Th.Hop(m), Rt.L(5n), Rt.L(4n), ls, w, Jb.J.p(j), Tk.loc(Th.Hop(m), 5n, ls, w, {==}), Tk.loc(Th.Hop(m), 4n, ls, Jb.J.p(j), {==})), Td.back(x, fine, j, ok, Th.Hop(m), 8n, Th.hop.live(x, fine, m, live, room), Rk.after.join(0n, 8n, h, m, Th.Hop(m), after, Th.hop.after(m)), L.le([Jb.J.e(j), r2], [t1, t1, t1, t1], L.P{L.C{8n}, L.V{1n}}, L.P{L.C{5n}, L.P{L.p.P7(), L.V{1n}}}, (one, (one, (one, (one, {==}))))), z, fz, w, Th.hop.holds(m, Re.Tree.of(z), w, holds), q, L.le([Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), q], [t1, t1, L.F{L.p.P6(), L.P{L.C{2n}, L.V{2n}}}], L.V{1n}, L.V{2n}, (one, (one, ((%eq : Jb.Steps(Jb.J.e(j), Tup.Path.len(Jb.J.ps(j)), _); Jb.ok.steps(x, j, ok)), {==})))), e))))
+      some(x, fine, j, ok, q, eq, one, z, fz, e, m, live, after, a, k, holds)
 
 def at(q: Nat, +x: Ss.Fix, +fine: Ss.Fix.fine(x), +j: Jb.Job, +ok: Jb.Ok(x, j), +ds: List<&2, A.Blk>, +f: Nd.Flats(x, Jb.J.h(j), ds), +p: Nat, +s: Nat, +k: Nat, +uw: Bool, +sh: A.Sh, +es: List<&2, A.Row()>, +t: W.Tr, +sees: A.Dir.sees(ds, p, sh, es), +good: As2.Set.good(sh, k, Jb.J.i(j), s, es), +ev: {Jb.J.v(j) == W.Tr.val(t) : Fl.Val}, +ist: K.Yes(W.Tr.is(k, t)), +tree: {Re.Tree.of(W.Tr.val(t)) == A.Els.tree(sh, k, s, es) : Gc.Tree},
   +ew: {Jb.J.w(j) == Nt.Wd.arr{p, s, k, uw} : Nt.Wd}, +en: {Jb.J.n(j) == W.Size(k) : Nat}, +lt: Tn.Lt(Jb.J.i(j), W.Size(k)), +kept: Wx.Kept(Jb.J.y(j), Jb.J.u(j)), split: Se.Split(x, j), +eq: {Jb.J.q(j) == q : Nat}) -> Jb.Want(x, j, Tk.Run(x, q, Se.Set.code(), Jb.Args(j), Jb.J.h(j))):

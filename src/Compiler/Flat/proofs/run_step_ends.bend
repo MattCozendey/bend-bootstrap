@@ -150,12 +150,11 @@ def app.end(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Va
         two.step(R.val.defs(x, xs, a), R.val.defs(x, xs, a2), u, v, u => v => R.app.defs(x, d, u, v, kf), i, j),
         two.words(R.val.defs(x, xs, a), R.val.defs(x, xs, a2), u, v, kf, i, j))))))))
 
-def app.right(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K1.P3(K1.No(g), K1.Yes(K.Sh.is_term(Re.sh.defs(a, x, ls))), K1.Yes(K.Sh.is_term(Re.sh.defs(a2, x, ls)))),
+def app.right(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K.P3(K.False(g), K.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_term(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls))))),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.app{d, a, a2}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.app{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}):
   (+gf, (+kt, +kt2)) = k
-  +t1: Fl.State = Fl.State{Fl.Code.app{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}
-  here.use(Cd.Code.app{d, a, a2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, t1), h, m => xs => kf => l => e => i => s => b =>
-    Kt.end(p, x, n0, q, t1,
+  here.use(Cd.Code.app{d, a, a2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{Fl.Code.app{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}), h, m => xs => kf => l => e => i => s => b =>
+    Kt.end(p, x, n0, q, Fl.State{Fl.Code.app{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs},
       app.end(d, a, a2, x, n0, env, C.Atom.at(ls, a), C.Atom.at(ls, a2), fs, m, xs, kf, l, e, below.term(g, x, fs, kf, gf, b), term.at(a, ls, xs, x, env, i, kt), term.at(a2, ls, xs, x, env, i, kt2))))
 
 def apply.end(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Val, -b: Fl.Atom, -b2: Fl.Atom, -fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: K1.Yes(Nat.is_le(n0, m)),
@@ -169,15 +168,22 @@ def apply.end(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.
         two.step(R.val.defs(x, xs, a), R.val.defs(x, xs, a2), u, v, u => v => Cd.Step.apply(R.Cx.defs(x), d, u, v, kf), i, j),
         two.words(R.val.defs(x, xs, a), R.val.defs(x, xs, a2), u, v, kf, i, j)))))))))
 
-def apply.right(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K1.P3(K1.No(g), K1.Yes(K.Sh.is_term(Re.sh.defs(a, x, ls))), K1.Yes(K.Sh.is_list(Re.sh.defs(a2, x, ls)))),
+def atom.list(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +E: D.Env, +env: Fl.Val, +h: Re.Lvs.are(ls, E, env, xs), k: R.True(K.Sh.is_list(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls))))) ->
+  Has(x => R.True(Ks.Val.are_terms(x)), Cd.Atom.val(D.Env.defs(E), xs, a), Fl.Atom.val(env, C.Atom.at(ls, a)), E):
+  list.use(K.Atom.sh(a, D.Env.defs(E), Re.Lvs.shs(ls)), Has(x => R.True(Ks.Val.are_terms(x)), Cd.Atom.val(D.Env.defs(E), xs, a), Fl.Atom.val(env, C.Atom.at(ls, a)), E), k,
+    s => e => k2 => level.has(Ps.Atom.lv(ls, a), E, env, x => R.True(Ks.Val.are_terms(x)), Cd.Atom.val(D.Env.defs(E), xs, a), s, Se.atom.known(a, ls, xs, E, env, s, h, e),
+      x => q => i => Se.level.list(Ps.Atom.lv(ls, a), E, env, x, s, q, k2, i)))
+
+def list.at(+a: Cd.Atom, +ls: List<&2, Ps.Lv>, +xs: Cd.Val, +x: R.Cx, +env: Fl.Val, +i: Re.Lvs.are(ls, R.Cx.env(x), env, xs), k: R.True(K.Sh.is_list(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls))))) ->
+  Holds(y => R.True(Ks.Val.are_terms(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, C.Atom.at(ls, a)):
+  holds.of(y => R.True(Ks.Val.are_terms(y)), Cd.Atom.val(R.Cx.defs(x), xs, a), x, env, C.Atom.at(ls, a), atom.list(a, ls, xs, R.Cx.env(x), env, i, k))
+
+def apply.right(+d: Bool, +a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K.P3(K.False(g), K.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_list(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls))))),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.apply{d, a, a2}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.apply{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}):
   (+gf, (+kt, +kt2)) = k
-  +t3 = D.Env.defs(R.Cx.env(x))
-  +t1 = C.Atom.at(ls, a2)
-  +t2: Fl.State = Fl.State{Fl.Code.apply{d, C.Atom.at(ls, a), t1}, env, fs}
-  here.use(Cd.Code.apply{d, a, a2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, t2), h, m => +xs => kf => l => e => i => s => b =>
-    Kt.end(p, x, n0, q, t2,
-      apply.end(d, a, a2, x, n0, env, C.Atom.at(ls, a), t1, fs, m, xs, kf, l, e, below.term(g, x, fs, kf, gf, b), term.at(a, ls, xs, x, env, i, kt), holds.of(y => K1.Yes(Ks.Val.are_terms(y)), R.val.defs(x, xs, a2), x, env, t1, list.use(K.Atom.sh(a2, t3, Re.Lvs.shs(ls)), Has(x2 => K1.Yes(Ks.Val.are_terms(x2)), Cd.Atom.val(t3, xs, a2), Fl.Atom.val(env, t1), R.Cx.env(x)), kt2, s2 => e2 => k2 => level.has(Ps.Atom.lv(ls, a2), R.Cx.env(x), env, x2 => K1.Yes(Ks.Val.are_terms(x2)), Cd.Atom.val(t3, xs, a2), s2, Se.atom.known(a2, ls, xs, R.Cx.env(x), env, s2, i, e2), x2 => q2 => i2 => Se.level.list(Ps.Atom.lv(ls, a2), R.Cx.env(x), env, x2, s2, q2, k2, i2)))))))
+  here.use(Cd.Code.apply{d, a, a2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{Fl.Code.apply{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}), h, m => xs => kf => l => e => i => s => b =>
+    Kt.end(p, x, n0, q, Fl.State{Fl.Code.apply{d, C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs},
+      apply.end(d, a, a2, x, n0, env, C.Atom.at(ls, a), C.Atom.at(ls, a2), fs, m, xs, kf, l, e, below.term(g, x, fs, kf, gf, b), term.at(a, ls, xs, x, env, i, kt), list.at(a2, ls, xs, x, env, i, kt2))))
 
 def min.end(+a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Val, -b: Fl.Atom, -b2: Fl.Atom, -fs: List<&2, Fl.Frame>, +m: Nat, +xs: Cd.Val, +kf: List<&2, Cd.Frame>, l: K1.Yes(Nat.is_le(n0, m)),
   +e: {R.Cx.at(x, m) == Cd.Step.next{Cd.State{Cd.Code.min{a, a2}, xs, kf}} : Cd.Step}, w: N.Below.env(x, fs, kf), h: Holds(y => K1.Yes(Ks.Val.is_term(y)), R.val.defs(x, xs, a), x, env, b),
@@ -190,12 +196,11 @@ def min.end(+a: Cd.Atom, +a2: Cd.Atom, +x: R.Cx, +n0: Nat, -env: Fl.Val, -b: Fl.
         two.step(R.val.defs(x, xs, a), R.val.defs(x, xs, a2), u, v, u => v => Cd.Step.min(u, v, kf), i, j),
         two.words(R.val.defs(x, xs, a), R.val.defs(x, xs, a2), u, v, kf, i, j))))))))
 
-def min.right(+a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K1.P3(K1.No(g), K1.Yes(K.Sh.is_term(Re.sh.defs(a, x, ls))), K1.Yes(K.Sh.is_term(Re.sh.defs(a2, x, ls)))),
+def min.right(+a: Cd.Atom, +a2: Cd.Atom, -p: Fs.Prog, +x: R.Cx, +ls: List<&2, Ps.Lv>, -n: Nat, +g: Bool, k: K.P3(K.False(g), K.True(K.Sh.is_term(K.Atom.sh(a, R.Cx.defs(x), Re.Lvs.shs(ls)))), K.True(K.Sh.is_term(K.Atom.sh(a2, R.Cx.defs(x), Re.Lvs.shs(ls))))),
   +n0: Nat, -q: Nat, +env: Fl.Val, +fs: List<&2, Fl.Frame>, h: C.Here(Cd.Code.min{a, a2}, ls, n, g, x, n0, env, fs)) -> N.Runs(p, x, n0, q, Fl.State{Fl.Code.min{C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}):
   (+gf, (+kt, +kt2)) = k
-  +t1: Fl.State = Fl.State{Fl.Code.min{C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}
-  here.use(Cd.Code.min{a, a2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, t1), h, m => xs => kf => l => e => i => s => b =>
-    Kt.end(p, x, n0, q, t1,
+  here.use(Cd.Code.min{a, a2}, ls, n, g, x, n0, env, fs, N.Runs(p, x, n0, q, Fl.State{Fl.Code.min{C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs}), h, m => xs => kf => l => e => i => s => b =>
+    Kt.end(p, x, n0, q, Fl.State{Fl.Code.min{C.Atom.at(ls, a), C.Atom.at(ls, a2)}, env, fs},
       min.end(a, a2, x, n0, env, C.Atom.at(ls, a), C.Atom.at(ls, a2), fs, m, xs, kf, l, e, below.term(g, x, fs, kf, gf, b), term.at(a, ls, xs, x, env, i, kt), term.at(a2, ls, xs, x, env, i, kt2))))
 
 # K is stuck

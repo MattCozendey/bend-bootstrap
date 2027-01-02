@@ -22,4 +22,7 @@ def carried(-N: Mg.Names, s: Pc.Split<N>) -> Ca.Carry<Sn.Shuts(N), N, Ca.Kept.al
 # what a term means under the names with the mark, it means under the names
 def is_unshut(-N: Mg.Names, +no: St.NamesOk<N>, -w: Mg.Rows, +t: U32, -T: Bk.Term, p: Mg.Is<Sn.Shuts(N), w, t, T>) -> Mg.Is<N, w, t, T>:
   Ca.carry(Sn.Shuts(N), N, Ca.Kept.all{}, carried(N, Pc.split(N, no)), Sn.names_shut(N, no), w, t, T, p, {==})
+def has_unshut(-N: Mg.Names, s: Pc.Split<N>, -x: U32, h: {Mg.Names.has(Sn.Shuts(N), x) == True{} : Bool}) -> {Mg.Names.has(N, x) == True{} : Bool}:
+  %Equal.sym(Nat, List.length(&2, Mg.Name, N), List.length(&2, Mg.Name, Sn.Shuts(N)), Sn.len_shut(N, s)) : {Bool.and(Bool.not(U32.is_zero(x)), Nat.is_lt(U32.to_nat(x), _)) == True{} : Bool}
+  h
 

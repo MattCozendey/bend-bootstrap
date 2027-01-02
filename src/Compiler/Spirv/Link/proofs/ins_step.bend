@@ -1853,57 +1853,391 @@ def scrub.test.run.eq(use: Bool, +o: Nt.Test, +xw: Nt.Wd, +yw: Nt.Wd, +yw2: Nt.W
     scrub.test.run(o, xw, yw2, hx),
     {\{True: _ => ey => (%Equal.sym(Nt.Wd, yw2, yw, ey) : {Nt.Test.run(o, xw, _) == t1 : Maybe<&2, Bool>}; {==}); \{False: ef => _ => Equal.cong(Maybe<&2, Bool>, Maybe<&2, Bool>, r => Nt.Test.run.if(Nt.Test.is_ok(o, Nt.Wd.sort(xw)), r), Nt.Test.calc(o, xw, yw2), Nt.Test.calc(o, xw, yw), test.calc.ignore_y(o, xw, yw2, yw, ef)); \{}}} : @use2: Bool -> @eu2: {TestCodeUsesY(o) == use2 : Bool} -> @hu2: Bool.pick(Data, use2, {yw2 == yw : Nt.Wd}, Unit) -> {Nt.Test.run(o, xw, yw2) == t1 : Maybe<&2, Bool>}}(use, eu, hu))
 
+def scrub.exp.run.if.branch(res: Bool, +o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp,
+  +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  +et: {Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)) == Some{res} : Maybe<&2, Bool>},
+  hb: {Bool.pick(Maybe<&2, Nt.Wd>, res, Nt.Exp.run(a, vs, ws, gs, pg), Nt.Exp.run(b, vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>},
+  fa: {Nt.Exp.run(a, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}),
+  fb: {Nt.Exp.run(b, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool})) ->
+  K.P2({Nt.Exp.if.run(Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)),
+    Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  match res et hb:
+    case True{} et0 hb0:
+      +ra = fa(hb0)
+      +eva_s = K.p2.fst({Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == res : Bool}, ra)
+      +hw = K.p2.snd({Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == res : Bool}, ra)
+      ((%Equal.sym(Maybe<&2, Bool>, Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)), Some{res}, et0) :
+        {Nt.Exp.if.run(_, Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}; eva_s), hw)
+    case False{} et0 hb0:
+      +rb = fb(hb0)
+      +evb_s = K.p2.fst({Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}, rb)
+      +hw = K.p2.snd({Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}, rb)
+      ((%Equal.sym(Maybe<&2, Bool>, Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)), Some{res}, et0) :
+        {Nt.Exp.if.run(_, Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}; evb_s), hw)
+
+def scrub.exp.run.if.of(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp,
+  +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  +xw: Nt.Wd, +yw: Nt.Wd, +res: Bool, +hx: {Cn.Few(xw) == True{} : Bool},
+  +evx_s: {Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+  +ht: {Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
+  +hbr: {Bool.pick(Maybe<&2, Nt.Wd>, res, Nt.Exp.run(a, vs, ws, gs, pg), Nt.Exp.run(b, vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>},
+  fa: {Nt.Exp.run(a, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}),
+  fb: {Nt.Exp.run(b, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}),
+  sy: Sigma<&2, &2, Nt.Wd, yw2 =>
+    K.P2({Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg) == Some{yw2} : Maybe<&2, Nt.Wd>},
+      Bool.pick(Data, TestCodeUsesY(o), {yw2 == yw : Nt.Wd}, Unit))>) ->
+  K.P2({Nt.Exp.if.run(Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)),
+    Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+yw2, (evy2, hy2)) = sy
+  +et_run : {Nt.Test.run(ScrubTest(o), xw, yw2) == Some{res} : Maybe<&2, Bool>} =
+    Equal.trans(Maybe<&2, Bool>, Nt.Test.run(ScrubTest(o), xw, yw2), Nt.Test.run(o, xw, yw), Some{res},
+      scrub.test.run.eq(TestCodeUsesY(o), o, xw, yw, yw2, hx, {==}, hy2), ht)
+  +et : {Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)) == Some{res} : Maybe<&2, Bool>} =
+    (%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Some{xw}, evx_s) : {Nt.Exp.test.run(ScrubTest(o), _, Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)) == Some{res} : Maybe<&2, Bool>};
+     %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg), Some{yw2}, evy2) : {Nt.Exp.test.run(ScrubTest(o), Some{xw}, _) == Some{res} : Maybe<&2, Bool>}; et_run)
+  scrub.exp.run.if.branch(res, o, x, y, a, b, vs, ws, gs, pg, w, et, hbr, fa, fb)
+
+def scrub.exp.run.if(+o: Nt.Test, +x: Nt.Exp, +y: Nt.Exp, +a: Nt.Exp, +b: Nt.Exp,
+  +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  fx: @+xw: Nt.Wd -> {Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}),
+  fy: @+yw: Nt.Wd -> {Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {Cn.Few(yw) == True{} : Bool}),
+  fa: {Nt.Exp.run(a, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}),
+  fb: {Nt.Exp.run(b, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>} -> K.P2({Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}),
+  sif: Sigma<&2, &2, Nt.Wd, xw => Sigma<&2, &2, Nt.Wd, yw => Sigma<&2, &2, Bool, res =>
+    K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+      K.P2({Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
+        K.P2({Nt.Test.run(o, xw, yw) == Some{res} : Maybe<&2, Bool>},
+          {Bool.pick(Maybe<&2, Nt.Wd>, res, Nt.Exp.run(a, vs, ws, gs, pg), Nt.Exp.run(b, vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>})))>>>) ->
+  K.P2({Nt.Exp.if.run(Nt.Exp.test.run(ScrubTest(o), Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(TestCodeUsesY(o), y), vs, ws, gs, pg)),
+    Nt.Exp.run(ScrubExp(a), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(b), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+xw, (+yw, (+res, (evx, (evy, (ht, hbr)))))) = sif
+  +rx = fx(xw)(evx)
+  +evx_s = K.p2.fst({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, rx)
+  +hx = K.p2.snd({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, rx)
+  +evy_s = K.p2.fst({Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {Cn.Few(yw) == True{} : Bool}, fy(yw)(evy))
+  scrub.exp.run.if.of(o, x, y, a, b, vs, ws, gs, pg, w, xw, yw, res, hx, evx_s, ht, hbr, fa, fb,
+    scrub.unused.run(TestCodeUsesY(o), y, vs, ws, gs, pg, yw, evy_s))
+
+def op.fit.out(ok: Bool, +w: Nt.Wd, +r: Nt.Wd, h: {Nt.Op.fit(ok, w) == Some{r} : Maybe<&2, Nt.Wd>}) ->
+  K.P2({ok == True{} : Bool}, {w == r : Nt.Wd}):
+  match ok h:
+    case True{} h0: ({==}, K.some.inj(Nt.Wd, w, r, h0))
+    case False{} h0: K.none.some(Nt.Wd, K.P2({False{} == True{} : Bool}, {w == r : Nt.Wd}), r, h0)
+
+def wd.fit.eq(w: Nt.Wd, +r: Nt.Wd, h: {Nt.Wd.fit(w) == Some{r} : Maybe<&2, Nt.Wd>}) -> {w == r : Nt.Wd}:
+  match w h:
+    case Nt.Wd.ptr{t, d, +a, u} h0: K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.ptr{t, d, a, u} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a), Nt.Wd.ptr{t, d, a, u}, r, h0))
+    case Nt.Wd.nat{+m} h0: K.p2.snd({Nt.Nat.fits(m) == True{} : Bool}, {Nt.Wd.nat{m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(m), Nt.Wd.nat{m}, r, h0))
+    case Nt.Wd.word{+m, w0} h0: K.p2.snd({Nat.is_le(m, 32n) == True{} : Bool}, {Nt.Wd.word{m, w0} == r : Nt.Wd}, op.fit.out(Nat.is_le(m, 32n), Nt.Wd.word{m, w0}, r, h0))
+    case Nt.Wd.num{+m} h0: K.p2.snd({Nt.Nat.fits(m) == True{} : Bool}, {Nt.Wd.num{m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(m), Nt.Wd.num{m}, r, h0))
+    case Nt.Wd.adr{+a} h0: K.p2.snd({Nt.Nat.fits(a) == True{} : Bool}, {Nt.Wd.adr{a} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits(a), Nt.Wd.adr{a}, r, h0))
+    case Nt.Wd.slot{+a, +m} h0: K.p2.snd({(Nt.Nat.fits8(a) && Nt.Nat.fits(m)) == True{} : Bool}, {Nt.Wd.slot{a, m} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a) && Nt.Nat.fits(m), Nt.Wd.slot{a, m}, r, h0))
+    case Nt.Wd.fwd{+a} h0: K.p2.snd({Nt.Nat.fits8(a) == True{} : Bool}, {Nt.Wd.fwd{a} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a), Nt.Wd.fwd{a}, r, h0))
+    case Nt.Wd.arr{+a, +s, +k, u} h0: K.p2.snd({(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k)) == True{} : Bool}, {Nt.Wd.arr{a, s, k, u} == r : Nt.Wd}, op.fit.out(Nt.Nat.fits8(a) && Nt.Flat.fits(s, k), Nt.Wd.arr{a, s, k, u}, r, h0))
+    case Nt.Wd.ctor{+k} h0: K.some.inj(Nt.Wd, Nt.Wd.ctor{k}, r, h0)
+    case Nt.Wd.odd{+k} h0: K.some.inj(Nt.Wd, Nt.Wd.odd{k}, r, h0)
+    case Nt.Wd.lab{+k} h0: K.some.inj(Nt.Wd, Nt.Wd.lab{k}, r, h0)
+    case Nt.Wd.rfl{} h0: K.some.inj(Nt.Wd, Nt.Wd.rfl{}, r, h0)
+    case Nt.Wd.opq{} h0: K.some.inj(Nt.Wd, Nt.Wd.opq{}, r, h0)
+    case Nt.Wd.nil{} h0: K.some.inj(Nt.Wd, Nt.Wd.nil{}, r, h0)
+    case Nt.Wd.u32{+w0} h0: K.some.inj(Nt.Wd, Nt.Wd.u32{w0}, r, h0)
+    case Nt.Wd.fun{+f} h0: K.some.inj(Nt.Wd, Nt.Wd.fun{f}, r, h0)
+    case Nt.Wd.exp{+f} h0: K.some.inj(Nt.Wd, Nt.Wd.exp{f}, r, h0)
+    case Nt.Wd.none{} h0: K.some.inj(Nt.Wd, Nt.Wd.none{}, r, h0)
+    case Nt.Wd.hdr{+m, +f} h0: K.some.inj(Nt.Wd, Nt.Wd.hdr{m, f}, r, h0)
+    case Nt.Wd.flat{+fws, +fpg} h0: K.some.inj(Nt.Wd, Nt.Wd.flat{fws, fpg}, r, h0)
+    case Nt.Wd.raw{+bs} h0: K.some.inj(Nt.Wd, Nt.Wd.raw{bs}, r, h0)
+
+def op.run.count_ok.of(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, mc: Maybe<&2, Nt.Wd>, +w: Nt.Wd,
+  +hx: {Cn.Few(x) == True{} : Bool},
+  ec: {Nt.Op.calc(o, x, y) == mc : Maybe<&2, Nt.Wd>},
+  h: {Maybe.bind(&2, Nt.Wd, Nt.Wd, mc, w0 => Nt.Wd.fit(w0)) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {Cn.Few(w) == True{} : Bool}:
+  match mc ec h:
+    case Some{+w0} ec0 h0:
+      %wd.fit.eq(w0, w, h0) : {Cn.Few(_) == True{} : Bool}
+      Cn.calc(o, x, y, w0, hx, ec0)
+    case None{} _ h0: K.none.some(Nt.Wd, {Cn.Few(w) == True{} : Bool}, w, h0)
+
+def op.run.count_ok(+o: Nt.Op, +x: Nt.Wd, +y: Nt.Wd, +w: Nt.Wd,
+  +hx: {Cn.Few(x) == True{} : Bool},
+  h: {Nt.Op.run(o, x, y) == Some{w} : Maybe<&2, Nt.Wd>}) -> {Cn.Few(w) == True{} : Bool}:
+  op.run.count_ok.of(o, x, y, Nt.Op.calc(o, x, y), w, hx, {==}, h)
+
+def prim.alone(p: Nt.Prim, h: {PrimCodeUsesY(p) == False{} : Bool}) -> {Nt.Prim.is_two(p) == False{} : Bool}:
+  match p h:
+    case Nt.Prim.nat_add{} h0: h0
+    case Nt.Prim.nat_sub{} h0: h0
+    case Nt.Prim.nat_mul{} h0: h0
+    case Nt.Prim.nat_double{} h0: h0
+    case Nt.Prim.nat_pred{} h0: h0
+    case Nt.Prim.nat_div{} h0: h0
+    case Nt.Prim.nat_mod{} h0: h0
+    case Nt.Prim.u32_add{} h0: h0
+    case Nt.Prim.u32_sub{} h0: h0
+    case Nt.Prim.u32_mul{} h0: h0
+    case Nt.Prim.u32_div{} h0: h0
+    case Nt.Prim.u32_mod{} h0: h0
+    case Nt.Prim.u32_and{} h0: h0
+    case Nt.Prim.u32_or{} h0: h0
+    case Nt.Prim.u32_xor{} h0: h0
+    case Nt.Prim.u32_not{} h0: h0
+    case Nt.Prim.u32_inc{} h0: h0
+    case Nt.Prim.u32_shl{} h0: h0
+    case Nt.Prim.u32_shr{} h0: h0
+    case Nt.Prim.u32_shln{} h0: h0
+    case Nt.Prim.u32_shrn{} h0: h0
+    case Nt.Prim.u32_to_nat{} h0: h0
+    case Nt.Prim.u32_count{_} h0: h0
+    case Nt.Prim.u32_from_nat{} h0: h0
+    case Nt.Prim.u32_fit{_} h0: h0
+    case Nt.Prim.word_u32{_} h0: h0
+    case Nt.Prim.word_nat{_} h0: h0
+    case Nt.Prim.u32_word{} h0: h0
+    case Nt.Prim.word_tail{_} h0: h0
+    case Nt.Prim.f32{+o} h0: K.ft({Nt.Prim.is_two(Nt.Prim.f32{o}) == False{} : Bool}, h0)
+
+def op.alone(o: Nt.Op, h: {OpCodeUsesY(o) == False{} : Bool}) -> {Nt.Op.is_two(o) == False{} : Bool}:
+  match o h:
+    case Nt.Op.q1{} h0: h0
+    case Nt.Op.succ{} h0: h0
+    case Nt.Op.cons{} h0: h0
+    case Nt.Op.snoc{} h0: h0
+    case Nt.Op.to_u32{} h0: h0
+    case Nt.Op.label{} h0: h0
+    case Nt.Op.build{} h0: h0
+    case Nt.Op.odd{} h0: h0
+    case Nt.Op.data{} h0: h0
+    case Nt.Op.prim{p} h0: prim.alone(p, h0)
+    case Nt.Op.move{} h0: h0
+    case Nt.Op.adr{} h0: h0
+    case Nt.Op.fwd{} h0: h0
+    case Nt.Op.size{} h0: h0
+    case Nt.Op.plus{} h0: h0
+    case Nt.Op.minus{} h0: h0
+    case Nt.Op.at{} h0: h0
+    case Nt.Op.span{} h0: h0
+    case Nt.Op.add{} h0: h0
+    case Nt.Op.sub{} h0: h0
+    case Nt.Op.half{} h0: h0
+    case Nt.Op.words{} h0: h0
+    case Nt.Op.slot{} h0: h0
+    case Nt.Op.left{} h0: h0
+    case Nt.Op.right{} h0: h0
+    case Nt.Op.from{} h0: h0
+    case Nt.Op.count{} h0: h0
+    case Nt.Op.arr{} h0: h0
+    case Nt.Op.num{} h0: h0
+    case Nt.Op.mul{} h0: h0
+    case Nt.Op.u32_of_num{} h0: h0
+    case Nt.Op.share{} h0: h0
+    case Nt.Op.keep{} h0: h0
+    case Nt.Op.own{} h0: h0
+    case Nt.Op.fresh{} h0: h0
+
+def scrub.op.run.eq(use: Bool, +o: Nt.Op, +xw: Nt.Wd, +yw: Nt.Wd, +yw2: Nt.Wd,
+  eu: {OpCodeUsesY(o) == use : Bool},
+  hu: Bool.pick(Data, use, {yw2 == yw : Nt.Wd}, Unit)) ->
+  {Nt.Op.run(o, xw, yw2) == Nt.Op.run(o, xw, yw) : Maybe<&2, Nt.Wd>}:
+  match use eu hu:
+    case True{} _ ey: %Equal.sym(Nt.Wd, yw2, yw, ey) : {Nt.Op.run(o, xw, _) == Nt.Op.run(o, xw, yw) : Maybe<&2, Nt.Wd>}; {==}
+    case False{} ef _: Nc.alone(o, xw, yw2, yw, op.alone(o, ef))
+
+def scrub.exp.run.op.of(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  +xw: Nt.Wd, +yw: Nt.Wd, +hx: {Cn.Few(xw) == True{} : Bool},
+  +evx_s: {Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+  +hop: {Nt.Op.run(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>},
+  sy: Sigma<&2, &2, Nt.Wd, yw2 =>
+    K.P2({Nt.Exp.run(ScrubUnused(OpCodeUsesY(o), y), vs, ws, gs, pg) == Some{yw2} : Maybe<&2, Nt.Wd>},
+      Bool.pick(Data, OpCodeUsesY(o), {yw2 == yw : Nt.Wd}, Unit))>) ->
+  K.P2({Nt.Exp.op.run(o, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(OpCodeUsesY(o), y), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+yw2, (evy2, hy2)) = sy
+  +eop : {Nt.Op.run(o, xw, yw2) == Some{w} : Maybe<&2, Nt.Wd>} =
+    Equal.trans(Maybe<&2, Nt.Wd>, Nt.Op.run(o, xw, yw2), Nt.Op.run(o, xw, yw), Some{w},
+      scrub.op.run.eq(OpCodeUsesY(o), o, xw, yw, yw2, {==}, hy2), hop)
+  ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Some{xw}, evx_s) : {Nt.Exp.op.run(o, _, Nt.Exp.run(ScrubUnused(OpCodeUsesY(o), y), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>};
+    %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubUnused(OpCodeUsesY(o), y), vs, ws, gs, pg), Some{yw2}, evy2) : {Nt.Exp.op.run(o, Some{xw}, _) == Some{w} : Maybe<&2, Nt.Wd>}; eop),
+   op.run.count_ok(o, xw, yw, w, hx, hop))
+
+def scrub.exp.run.op(+o: Nt.Op, +x: Nt.Exp, +y: Nt.Exp, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  fx: @+xw: Nt.Wd -> {Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}),
+  fy: @+yw: Nt.Wd -> {Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {Cn.Few(yw) == True{} : Bool}),
+  sxy: Sigma<&2, &2, Nt.Wd, xw => Sigma<&2, &2, Nt.Wd, yw =>
+    K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+      K.P2({Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
+        {Nt.Op.run(o, xw, yw) == Some{w} : Maybe<&2, Nt.Wd>}))>>) ->
+  K.P2({Nt.Exp.op.run(o, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubUnused(OpCodeUsesY(o), y), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+xw, (+yw, (evx, (evy, hop)))) = sxy
+  +rx = fx(xw)(evx)
+  +evx_s = K.p2.fst({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, rx)
+  +hx = K.p2.snd({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, rx)
+  +evy_s = K.p2.fst({Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {Cn.Few(yw) == True{} : Bool}, fy(yw)(evy))
+  scrub.exp.run.op.of(o, x, y, vs, ws, gs, pg, w, xw, yw, hx, evx_s, hop,
+    scrub.unused.run(OpCodeUsesY(o), y, vs, ws, gs, pg, yw, evy_s))
+
+def scrub.exp.run.byte.go(+x: Nt.Exp, +y: Nt.Exp, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  +xw: Nt.Wd, +yw: Nt.Wd,
+  +evx_s: {Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+  +evy_s: {Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
+  +hb: {Nt.Exp.byte.run(ws, pg, Some{xw}, Some{yw}) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  K.P2({Nt.Exp.byte.run(ws, pg, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Some{xw}, evx_s) : {Nt.Exp.byte.run(ws, pg, _, Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>};
+    %Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg), Some{yw}, evy_s) : {Nt.Exp.byte.run(ws, pg, Some{xw}, _) == Some{w} : Maybe<&2, Nt.Wd>}; hb),
+   exp.byte.run.count_ok(ws, pg, xw, yw, w, hb))
+
+def scrub.exp.run.byte(+x: Nt.Exp, +y: Nt.Exp, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  fx: @+xw: Nt.Wd -> {Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}),
+  fy: @+yw: Nt.Wd -> {Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {Cn.Few(yw) == True{} : Bool}),
+  sxy: Sigma<&2, &2, Nt.Wd, xw => Sigma<&2, &2, Nt.Wd, yw =>
+    K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>},
+      K.P2({Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>},
+        {Nt.Exp.byte.run(ws, pg, Some{xw}, Some{yw}) == Some{w} : Maybe<&2, Nt.Wd>}))>>) ->
+  K.P2({Nt.Exp.byte.run(ws, pg, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg)) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+xw, (+yw, (evx, (evy, hb)))) = sxy
+  +evx_s = K.p2.fst({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, fx(xw)(evx))
+  +evy_s = K.p2.fst({Nt.Exp.run(ScrubExp(y), vs, ws, gs, pg) == Some{yw} : Maybe<&2, Nt.Wd>}, {Cn.Few(yw) == True{} : Bool}, fy(yw)(evy))
+  scrub.exp.run.byte.go(x, y, vs, ws, gs, pg, w, xw, yw, evx_s, evy_s, hb)
+
+def exp.field.if.count_ok(ok: Bool, +ws: List<&2, Nt.Wd>, +pg: Nat, xw: Nt.Wd, +i: Nat, +w: Nt.Wd,
+  ha: AllCountOk(ws), h: {Nt.Exp.field.if(ok, ws, pg, xw, i) == Some{w} : Maybe<&2, Nt.Wd>}) ->
+  {Cn.Few(w) == True{} : Bool}:
+  match ok xw h:
+    case True{} Nt.Wd.ptr{t, d, a, u} h0: mem.load.count_ok(ws, pg, Nt.Wd.ptr{t, d, a, u}, i, w, ha, h0)
+    case True{} Nt.Wd.ctor{k} h0: wd.part.count_ok(Nt.Wd.ctor{k}, i, w, h0)
+    case True{} Nt.Wd.odd{k} h0: wd.part.count_ok(Nt.Wd.odd{k}, i, w, h0)
+    case True{} Nt.Wd.lab{k} h0: wd.part.count_ok(Nt.Wd.lab{k}, i, w, h0)
+    case True{} Nt.Wd.rfl{} h0: wd.part.count_ok(Nt.Wd.rfl{}, i, w, h0)
+    case True{} Nt.Wd.opq{} h0: wd.part.count_ok(Nt.Wd.opq{}, i, w, h0)
+    case True{} Nt.Wd.nil{} h0: wd.part.count_ok(Nt.Wd.nil{}, i, w, h0)
+    case True{} Nt.Wd.nat{m} h0: wd.part.count_ok(Nt.Wd.nat{m}, i, w, h0)
+    case True{} Nt.Wd.word{m, x} h0: wd.part.count_ok(Nt.Wd.word{m, x}, i, w, h0)
+    case True{} Nt.Wd.u32{x} h0: wd.part.count_ok(Nt.Wd.u32{x}, i, w, h0)
+    case True{} Nt.Wd.fun{f} h0: wd.part.count_ok(Nt.Wd.fun{f}, i, w, h0)
+    case True{} Nt.Wd.exp{f} h0: wd.part.count_ok(Nt.Wd.exp{f}, i, w, h0)
+    case True{} Nt.Wd.none{} h0: wd.part.count_ok(Nt.Wd.none{}, i, w, h0)
+    case True{} Nt.Wd.hdr{m, f} h0: wd.part.count_ok(Nt.Wd.hdr{m, f}, i, w, h0)
+    case True{} Nt.Wd.fwd{a} h0: wd.part.count_ok(Nt.Wd.fwd{a}, i, w, h0)
+    case True{} Nt.Wd.adr{a} h0: wd.part.count_ok(Nt.Wd.adr{a}, i, w, h0)
+    case True{} Nt.Wd.num{m} h0: wd.part.count_ok(Nt.Wd.num{m}, i, w, h0)
+    case True{} Nt.Wd.arr{a, s, k, u} h0: wd.part.count_ok(Nt.Wd.arr{a, s, k, u}, i, w, h0)
+    case True{} Nt.Wd.flat{fws, fpg} h0: wd.part.count_ok(Nt.Wd.flat{fws, fpg}, i, w, h0)
+    case True{} Nt.Wd.slot{a, m} h0: wd.part.count_ok(Nt.Wd.slot{a, m}, i, w, h0)
+    case True{} Nt.Wd.raw{bs} h0: wd.part.count_ok(Nt.Wd.raw{bs}, i, w, h0)
+    case False{} _ h0: K.none.some(Nt.Wd, {Cn.Few(w) == True{} : Bool}, w, h0)
+
+def scrub.exp.run.field(+k: Re.Bs(), +x: Nt.Exp, +i: Nat, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  +hws: AllCountOk(ws),
+  fx: @+xw: Nt.Wd -> {Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}),
+  sx: Sigma<&2, &2, Nt.Wd, xw => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Nt.Exp.field.run(ws, pg, k, Some{xw}, i) == Some{w} : Maybe<&2, Nt.Wd>})>) ->
+  K.P2({Nt.Exp.field.run(ws, pg, k, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), i) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+xw, (evx, +hf)) = sx
+  +evx_s = K.p2.fst({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, fx(xw)(evx))
+  ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Some{xw}, evx_s) : {Nt.Exp.field.run(ws, pg, k, _, i) == Some{w} : Maybe<&2, Nt.Wd>}; hf),
+   exp.field.if.count_ok(Nt.Label.is(Nt.Wd.label(xw), k) && Nat.is_lt(i, Nt.Wd.count(xw)), ws, pg, xw, i, w, hws, hf))
+
+def scrub.exp.run.load(+x: Nt.Exp, +i: Nat, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +w: Nt.Wd,
+  +hws: AllCountOk(ws),
+  fx: @+xw: Nt.Wd -> {Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>} ->
+    K.P2({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}),
+  sx: Sigma<&2, &2, Nt.Wd, xw => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Nt.Mem.load(ws, pg, xw, i) == Some{w} : Maybe<&2, Nt.Wd>})>) ->
+  K.P2({Nt.Exp.load.run(ws, pg, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), i) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
+  (+xw, (evx, +hl)) = sx
+  +evx_s = K.p2.fst({Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg) == Some{xw} : Maybe<&2, Nt.Wd>}, {Cn.Few(xw) == True{} : Bool}, fx(xw)(evx))
+  ((%Equal.sym(Maybe<&2, Nt.Wd>, Nt.Exp.run(ScrubExp(x), vs, ws, gs, pg), Some{xw}, evx_s) : {Nt.Exp.load.run(ws, pg, _, i) == Some{w} : Maybe<&2, Nt.Wd>}; hl),
+   mem.load.count_ok(ws, pg, xw, i, w, hws, hl))
+
+def wd.is_const.count_ok.ptr(t: Nt.Cell, +d: Bool, +a: Nat, +u: Bool,
+  hc: {Nt.Wd.is_const(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}) ->
+  {Cn.Few(Nt.Wd.ptr{t, d, a, u}) == True{} : Bool}:
+  match t hc:
+    case Nt.Cell.ctor{_, +m} +hc0:
+      K.and.r(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), K.and.l(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a), hc0))
+    case Nt.Cell.pair{_} _: {==}
+    case Nt.Cell.con{} _: {==}
+    case Nt.Cell.fun{} _: {==}
+    case Nt.Cell.exp{} _: {==}
+    case Nt.Cell.frame{} _: {==}
+
+def wd.is_const.count_ok(w: Nt.Wd, hc: {Nt.Wd.is_const(w) == True{} : Bool}) -> {Cn.Few(w) == True{} : Bool}:
+  match w hc:
+    case Nt.Wd.ptr{t, +d, +a, +u} hc0: wd.is_const.count_ok.ptr(t, d, a, u, hc0)
+    case Nt.Wd.nat{0n} _: {==}
+    case Nt.Wd.nat{1n+_} _: {==}
+    case Nt.Wd.word{0n, _} _: {==}
+    case Nt.Wd.word{1n+_, _} _: {==}
+    case Nt.Wd.ctor{_} _: {==}
+    case Nt.Wd.odd{_} _: {==}
+    case Nt.Wd.lab{_} _: {==}
+    case Nt.Wd.rfl{} _: {==}
+    case Nt.Wd.opq{} _: {==}
+    case Nt.Wd.nil{} _: {==}
+    case Nt.Wd.u32{_} _: {==}
+    case Nt.Wd.fun{_} _: {==}
+    case Nt.Wd.exp{_} _: {==}
+    case Nt.Wd.none{} _: {==}
+    case Nt.Wd.hdr{_, _} _: {==}
+    case Nt.Wd.fwd{_} _: {==}
+    case Nt.Wd.adr{_} _: {==}
+    case Nt.Wd.num{_} _: {==}
+    case Nt.Wd.arr{_, _, _, _} _: {==}
+    case Nt.Wd.flat{_, _} _: {==}
+    case Nt.Wd.slot{_, _} _: {==}
+    case Nt.Wd.raw{_} _: {==}
+
 def scrub.exp.run(e: Nt.Exp, +vs: List<&2, Nt.Wd>, +ws: List<&2, Nt.Wd>, +gs: List<&2, Nt.Wd>, +pg: Nat, +nv: Nat, +w: Nt.Wd,
   +hvs: AllCountOk(vs), +hws: AllCountOk(ws), +hgs: AllCountOk(gs),
-  +hv: K.Yes(Nt.Exp.is_valid(e, nv)),
+  +hv: {Nt.Exp.is_valid(e, nv) == True{} : Bool},
   ev: {Nt.Exp.run(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}) ->
-  K.P2({run.ScrubExp(e, vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(w))):
+  K.P2({Nt.Exp.run(ScrubExp(e), vs, ws, gs, pg) == Some{w} : Maybe<&2, Nt.Wd>}, {Cn.Few(w) == True{} : Bool}):
   match e hv ev:
     case Nt.Exp.loc{+i} _ +ev0: (ev0, all_count_ok.get(vs, i, w, hvs, ev0))
     case Nt.Exp.imm{+w0} +hv0 +ev0:
-      (ev0, (%K.some.inj(Nt.Wd, w0, w, ev0) : K.Yes(Cn.Few(_)); {\{Nt.Wd.ptr: t => +d => +a2 => +u => hc0 => {\{Nt.Cell.ctor: _ => +m => hc02 => K.and.r(Nat.is_lt(0n, m), Nat.is_lt(m, 16n), K.and.l(Nat.is_lt(0n, m) && Nat.is_lt(m, 16n), Nt.Nat.fits8(a2), hc02)); \{Nt.Cell.pair: _ => _ => {==}; \{Nt.Cell.con: _ => {==}; \{Nt.Cell.fun: _ => {==}; \{Nt.Cell.exp: _ => {==}; \{Nt.Cell.frame: _ => {==}; \{}}}}}}} : @t2: Nt.Cell -> @hc2: K.Yes(Nt.Wd.is_const(Nt.Wd.ptr{t2, d, a2, u})) -> K.Yes(Cn.Few(Nt.Wd.ptr{t2, d, a2, u}))}(t, hc0); \{Nt.Wd.nat: \{Zero: _ => {==}; \{Succ: _ => _ => {==}; \{}}}; \{Nt.Wd.word: \{Zero: _ => _ => {==}; \{Succ: _ => _ => _ => {==}; \{}}}; \{Nt.Wd.ctor: _ => _ => {==}; \{Nt.Wd.odd: _ => _ => {==}; \{Nt.Wd.lab: _ => _ => {==}; \{Nt.Wd.rfl: _ => {==}; \{Nt.Wd.opq: _ => {==}; \{Nt.Wd.nil: _ => {==}; \{Nt.Wd.u32: _ => _ => {==}; \{Nt.Wd.fun: _ => _ => {==}; \{Nt.Wd.exp: _ => _ => {==}; \{Nt.Wd.none: _ => {==}; \{Nt.Wd.hdr: _ => _ => _ => {==}; \{Nt.Wd.fwd: _ => _ => {==}; \{Nt.Wd.adr: _ => _ => {==}; \{Nt.Wd.num: _ => _ => {==}; \{Nt.Wd.arr: _ => _ => _ => _ => _ => {==}; \{Nt.Wd.flat: _ => _ => _ => {==}; \{Nt.Wd.slot: _ => _ => _ => {==}; \{Nt.Wd.raw: _ => _ => {==}; \{}}}}}}}}}}}}}}}}}}}}}} : @w2: Nt.Wd -> @hc3: K.Yes(Nt.Wd.is_const(w2)) -> K.Yes(Cn.Few(w2))}(w0, hv0)))
+      (ev0, (%K.some.inj(Nt.Wd, w0, w, ev0) : {Cn.Few(_) == True{} : Bool}; wd.is_const.count_ok(w0, hv0)))
     case Nt.Exp.reg{+i} _ +ev0: (ev0, all_count_ok.get(gs, i, w, hgs, ev0))
     case Nt.Exp.load{+x, +i} +hv0 ev0:
-      -t1 = run.ScrubExp(x, vs, ws, gs, pg)
-      {\{Tuple: +xw2 => \{Tuple: evx2 => +hl => (+evx_s = K.p2.fst({t1 == Some{xw2} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw2)), scrub.exp.run(x, vs, ws, gs, pg, nv, xw2, hvs, hws, hgs, hv0, evx2)); ((%Equal.sym(Maybe<&2, Nt.Wd>, t1, Some{xw2}, evx_s) : {Nt.Exp.load.run(ws, pg, _, i) == Some{w} : Maybe<&2, Nt.Wd>}; hl), mem.load.count_ok(ws, pg, xw2, i, w, hws, hl))); \{}}; \{}} : @sx2: Sigma<&2, &2, Nt.Wd, xw3 => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw3} : Maybe<&2, Nt.Wd>}, {Nt.Mem.load(ws, pg, xw3, i) == Some{w} : Maybe<&2, Nt.Wd>})> -> K.P2({Nt.Exp.load.run(ws, pg, t1, i) == Some{w} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(w)))}(Ex.exp.load.some(Nt.Exp.run(x, vs, ws, gs, pg), ws, pg, i, w, ev0))
+      scrub.exp.run.load(x, i, vs, ws, gs, pg, w, hws,
+        +xw => evx => scrub.exp.run(x, vs, ws, gs, pg, nv, xw, hvs, hws, hgs, hv0, evx),
+        Ex.exp.load.some(Nt.Exp.run(x, vs, ws, gs, pg), ws, pg, i, w, ev0))
     case Nt.Exp.field{+k, +x, +i} +hv0 ev0:
-      -t4 = run.ScrubExp(x, vs, ws, gs, pg)
-      {\{Tuple: +xw4 => \{Tuple: evx3 => +hf => (+evx_s2 = K.p2.fst({t4 == Some{xw4} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw4)), scrub.exp.run(x, vs, ws, gs, pg, nv, xw4, hvs, hws, hgs, hv0, evx3)); ((%Equal.sym(Maybe<&2, Nt.Wd>, t4, Some{xw4}, evx_s2) : {Nt.Exp.field.run(ws, pg, k, _, i) == Some{w} : Maybe<&2, Nt.Wd>}; hf), {\{True: \{Nt.Wd.ptr: t3 => d2 => a3 => u2 => h0 => mem.load.count_ok(ws, pg, Nt.Wd.ptr{t3, d2, a3, u2}, i, w, hws, h0); \{Nt.Wd.ctor: k2 => h0 => wd.part.count_ok(Nt.Wd.ctor{k2}, i, w, h0); \{Nt.Wd.odd: k2 => h0 => wd.part.count_ok(Nt.Wd.odd{k2}, i, w, h0); \{Nt.Wd.lab: k2 => h0 => wd.part.count_ok(Nt.Wd.lab{k2}, i, w, h0); \{Nt.Wd.rfl: h0 => wd.part.count_ok(Nt.Wd.rfl{}, i, w, h0); \{Nt.Wd.opq: h0 => wd.part.count_ok(Nt.Wd.opq{}, i, w, h0); \{Nt.Wd.nil: h0 => wd.part.count_ok(Nt.Wd.nil{}, i, w, h0); \{Nt.Wd.nat: m2 => h0 => wd.part.count_ok(Nt.Wd.nat{m2}, i, w, h0); \{Nt.Wd.word: m2 => x2 => h0 => wd.part.count_ok(Nt.Wd.word{m2, x2}, i, w, h0); \{Nt.Wd.u32: x2 => h0 => wd.part.count_ok(Nt.Wd.u32{x2}, i, w, h0); \{Nt.Wd.fun: f => h0 => wd.part.count_ok(Nt.Wd.fun{f}, i, w, h0); \{Nt.Wd.exp: f => h0 => wd.part.count_ok(Nt.Wd.exp{f}, i, w, h0); \{Nt.Wd.none: h0 => wd.part.count_ok(Nt.Wd.none{}, i, w, h0); \{Nt.Wd.hdr: m2 => f => h0 => wd.part.count_ok(Nt.Wd.hdr{m2, f}, i, w, h0); \{Nt.Wd.fwd: a3 => h0 => wd.part.count_ok(Nt.Wd.fwd{a3}, i, w, h0); \{Nt.Wd.adr: a3 => h0 => wd.part.count_ok(Nt.Wd.adr{a3}, i, w, h0); \{Nt.Wd.num: m2 => h0 => wd.part.count_ok(Nt.Wd.num{m2}, i, w, h0); \{Nt.Wd.arr: a3 => s => k2 => u2 => h0 => wd.part.count_ok(Nt.Wd.arr{a3, s, k2, u2}, i, w, h0); \{Nt.Wd.flat: fws => fpg => h0 => wd.part.count_ok(Nt.Wd.flat{fws, fpg}, i, w, h0); \{Nt.Wd.slot: a3 => m2 => h0 => wd.part.count_ok(Nt.Wd.slot{a3, m2}, i, w, h0); \{Nt.Wd.raw: bs => h0 => wd.part.count_ok(Nt.Wd.raw{bs}, i, w, h0); \{}}}}}}}}}}}}}}}}}}}}}}; \{False: _ => h0 => K.none.some(Nt.Wd, K.Yes(Cn.Few(w)), w, h0); \{}}} : @ok2: Bool -> @xw22: Nt.Wd -> @h2: {Nt.Exp.field.if(ok2, ws, pg, xw22, i) == Some{w} : Maybe<&2, Nt.Wd>} -> K.Yes(Cn.Few(w))}(Nt.Label.is(Nt.Wd.label(xw4), k) && Nat.is_lt(i, Nt.Wd.count(xw4)), xw4, hf))); \{}}; \{}} : @sx3: Sigma<&2, &2, Nt.Wd, xw5 => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw5} : Maybe<&2, Nt.Wd>}, {Nt.Exp.field.run(ws, pg, k, Some{xw5}, i) == Some{w} : Maybe<&2, Nt.Wd>})> -> K.P2({Nt.Exp.field.run(ws, pg, k, t4, i) == Some{w} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(w)))}(Ex.exp.field.some(Nt.Exp.run(x, vs, ws, gs, pg), ws, pg, k, i, w, ev0))
+      scrub.exp.run.field(k, x, i, vs, ws, gs, pg, w, hws,
+        +xw => evx => scrub.exp.run(x, vs, ws, gs, pg, nv, xw, hvs, hws, hgs, hv0, evx),
+        Ex.exp.field.some(Nt.Exp.run(x, vs, ws, gs, pg), ws, pg, k, i, w, ev0))
     case Nt.Exp.byte{+x, +y} +hv0 ev0:
-      -t6 = run.ScrubExp(x, vs, ws, gs, pg)
-      -t5 = run.ScrubExp(y, vs, ws, gs, pg)
       +hvx = K.and.l(Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)
       +hvy = K.and.r(Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)
-      {\{Tuple: +xw6 => \{Tuple: +yw2 => \{Tuple: evx4 => \{Tuple: evy2 => +hb => (+evx_s3 = K.p2.fst({t6 == Some{xw6} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw6)), scrub.exp.run(x, vs, ws, gs, pg, nv, xw6, hvs, hws, hgs, hvx, evx4)); +evy_s = K.p2.fst({t5 == Some{yw2} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(yw2)), scrub.exp.run(y, vs, ws, gs, pg, nv, yw2, hvs, hws, hgs, hvy, evy2)); ((%Equal.sym(Maybe<&2, Nt.Wd>, t6, Some{xw6}, evx_s3) : {Nt.Exp.byte.run(ws, pg, _, t5) == Some{w} : Maybe<&2, Nt.Wd>}; %Equal.sym(Maybe<&2, Nt.Wd>, t5, Some{yw2}, evy_s) : {Nt.Exp.byte.run(ws, pg, Some{xw6}, _) == Some{w} : Maybe<&2, Nt.Wd>}; hb), exp.byte.run.count_ok(ws, pg, xw6, yw2, w, hb))); \{}}; \{}}; \{}}; \{}} : @sxy2: Sigma<&2, &2, Nt.Wd, xw7 => Sigma<&2, &2, Nt.Wd, yw3 => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw7} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw3} : Maybe<&2, Nt.Wd>}, {Nt.Exp.byte.run(ws, pg, Some{xw7}, Some{yw3}) == Some{w} : Maybe<&2, Nt.Wd>}))>> -> K.P2({Nt.Exp.byte.run(ws, pg, t6, t5) == Some{w} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(w)))}(Ex.exp.byte.some(Nt.Exp.run(x, vs, ws, gs, pg), Nt.Exp.run(y, vs, ws, gs, pg), ws, pg, w, ev0))
+      scrub.exp.run.byte(x, y, vs, ws, gs, pg, w,
+        +xw => evx => scrub.exp.run(x, vs, ws, gs, pg, nv, xw, hvs, hws, hgs, hvx, evx),
+        +yw => evy => scrub.exp.run(y, vs, ws, gs, pg, nv, yw, hvs, hws, hgs, hvy, evy),
+        Ex.exp.byte.some(Nt.Exp.run(x, vs, ws, gs, pg), Nt.Exp.run(y, vs, ws, gs, pg), ws, pg, w, ev0))
     case Nt.Exp.op{+o, +x, +y} +hv0 ev0:
-      +t11 = OpCodeUsesY(o)
-      -t8 = run.ScrubExp(x, vs, ws, gs, pg)
-      -t7 = Nt.Exp.run(ScrubUnused(t11, y), vs, ws, gs, pg)
-      -t9 = K.P2({Nt.Exp.op.run(o, t8, t7) == Some{w} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(w)))
       +hv1 = K.and.l(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)
       +hvx = K.and.r(Nt.Op.is_valid(o), Nt.Exp.is_valid(x, nv), hv1)
       +hvy = K.and.r(Nt.Op.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv0)
-      {\{Tuple: +xw8 => \{Tuple: +yw4 => (-t12 = Nt.Op.run(o, xw8, yw4); \{Tuple: evx5 => \{Tuple: evy3 => +hop => (+rx = scrub.exp.run(x, vs, ws, gs, pg, nv, xw8, hvs, hws, hgs, hvx, evx5); +evx_s4 = K.p2.fst({t8 == Some{xw8} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw8)), rx); +hx = K.p2.snd({t8 == Some{xw8} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw8)), rx); +evy_s2 = K.p2.fst({run.ScrubExp(y, vs, ws, gs, pg) == Some{yw4} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(yw4)), scrub.exp.run(y, vs, ws, gs, pg, nv, yw4, hvs, hws, hgs, hvy, evy3)); {\{Tuple: +yw23 => (-t10 = Nt.Op.run(o, xw8, yw23); \{Tuple: evy22 => hy2 => (+eop : {t10 == Some{w} : Maybe<&2, Nt.Wd>} = Equal.trans(Maybe<&2, Nt.Wd>, t10, t12, Some{w}, {\{True: _ => ey => (%Equal.sym(Nt.Wd, yw23, yw4, ey) : {Nt.Op.run(o, xw8, _) == t12 : Maybe<&2, Nt.Wd>}; {==}); \{False: ef => _ => (%{\{Nt.Arg.none: _ => {==}; \{Nt.Arg.any: h0 => K.ft({Nt.Wd.as(Nt.Arg.any{}, yw23) == Nt.Wd.as(Nt.Arg.any{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.any{})>}, h0); \{Nt.Arg.nat: h0 => K.ft({Nt.Wd.as(Nt.Arg.nat{}, yw23) == Nt.Wd.as(Nt.Arg.nat{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.nat{})>}, h0); \{Nt.Arg.u32: h0 => K.ft({Nt.Wd.as(Nt.Arg.u32{}, yw23) == Nt.Wd.as(Nt.Arg.u32{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.u32{})>}, h0); \{Nt.Arg.word: h0 => K.ft({Nt.Wd.as(Nt.Arg.word{}, yw23) == Nt.Wd.as(Nt.Arg.word{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.word{})>}, h0); \{Nt.Arg.number: h0 => K.ft({Nt.Wd.as(Nt.Arg.number{}, yw23) == Nt.Wd.as(Nt.Arg.number{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.number{})>}, h0); \{Nt.Arg.adr: h0 => K.ft({Nt.Wd.as(Nt.Arg.adr{}, yw23) == Nt.Wd.as(Nt.Arg.adr{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.adr{})>}, h0); \{Nt.Arg.num: h0 => K.ft({Nt.Wd.as(Nt.Arg.num{}, yw23) == Nt.Wd.as(Nt.Arg.num{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.num{})>}, h0); \{Nt.Arg.lab: h0 => K.ft({Nt.Wd.as(Nt.Arg.lab{}, yw23) == Nt.Wd.as(Nt.Arg.lab{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.lab{})>}, h0); \{Nt.Arg.ptr: h0 => K.ft({Nt.Wd.as(Nt.Arg.ptr{}, yw23) == Nt.Wd.as(Nt.Arg.ptr{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.ptr{})>}, h0); \{Nt.Arg.arr: h0 => K.ft({Nt.Wd.as(Nt.Arg.arr{}, yw23) == Nt.Wd.as(Nt.Arg.arr{}, yw4) : Maybe<&2, Nt.Arg.Of(Nt.Arg.arr{})>}, h0); \{}}}}}}}}}}}} : @t2: Nt.Arg -> @h2: K.No(Nt.Arg.is_word(t2)) -> {Nt.Wd.as(t2, yw23) == Nt.Wd.as(t2, yw4) : Maybe<&2, Nt.Arg.Of(t2)>}}(Nt.Op.second(o), ({\{Nt.Op.q1: h03 => h03; \{Nt.Op.succ: h03 => h03; \{Nt.Op.cons: h03 => h03; \{Nt.Op.snoc: h03 => h03; \{Nt.Op.to_u32: h03 => h03; \{Nt.Op.label: h03 => h03; \{Nt.Op.build: h03 => h03; \{Nt.Op.odd: h03 => h03; \{Nt.Op.data: h03 => h03; \{Nt.Op.prim: p => h03 => {\{Nt.Prim.nat_add: h02 => h02; \{Nt.Prim.nat_sub: h02 => h02; \{Nt.Prim.nat_mul: h02 => h02; \{Nt.Prim.nat_double: h02 => h02; \{Nt.Prim.nat_pred: h02 => h02; \{Nt.Prim.nat_div: h02 => h02; \{Nt.Prim.nat_mod: h02 => h02; \{Nt.Prim.u32_add: h02 => h02; \{Nt.Prim.u32_sub: h02 => h02; \{Nt.Prim.u32_mul: h02 => h02; \{Nt.Prim.u32_div: h02 => h02; \{Nt.Prim.u32_mod: h02 => h02; \{Nt.Prim.u32_and: h02 => h02; \{Nt.Prim.u32_or: h02 => h02; \{Nt.Prim.u32_xor: h02 => h02; \{Nt.Prim.u32_not: h02 => h02; \{Nt.Prim.u32_inc: h02 => h02; \{Nt.Prim.u32_shl: h02 => h02; \{Nt.Prim.u32_shr: h02 => h02; \{Nt.Prim.u32_shln: h02 => h02; \{Nt.Prim.u32_shrn: h02 => h02; \{Nt.Prim.u32_to_nat: h02 => h02; \{Nt.Prim.u32_count: _ => h02 => h02; \{Nt.Prim.u32_from_nat: h02 => h02; \{Nt.Prim.u32_fit: _ => h02 => h02; \{Nt.Prim.word_u32: _ => h02 => h02; \{Nt.Prim.word_nat: _ => h02 => h02; \{Nt.Prim.u32_word: h02 => h02; \{Nt.Prim.word_tail: _ => h02 => h02; \{Nt.Prim.f32: o2 => h02 => K.ft(K.No(Nt.Prim.is_two(Nt.Prim.f32{o2})), h02); \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @p2: Nt.Prim -> @h22: K.No(PrimCodeUsesY(p2)) -> K.No(Nt.Prim.is_two(p2))}(p, h03); \{Nt.Op.move: h03 => h03; \{Nt.Op.adr: h03 => h03; \{Nt.Op.fwd: h03 => h03; \{Nt.Op.size: h03 => h03; \{Nt.Op.plus: h03 => h03; \{Nt.Op.minus: h03 => h03; \{Nt.Op.at: h03 => h03; \{Nt.Op.span: h03 => h03; \{Nt.Op.add: h03 => h03; \{Nt.Op.sub: h03 => h03; \{Nt.Op.half: h03 => h03; \{Nt.Op.words: h03 => h03; \{Nt.Op.slot: h03 => h03; \{Nt.Op.left: h03 => h03; \{Nt.Op.right: h03 => h03; \{Nt.Op.from: h03 => h03; \{Nt.Op.count: h03 => h03; \{Nt.Op.arr: h03 => h03; \{Nt.Op.num: h03 => h03; \{Nt.Op.mul: h03 => h03; \{Nt.Op.u32_of_num: h03 => h03; \{Nt.Op.share: h03 => h03; \{Nt.Op.keep: h03 => h03; \{Nt.Op.own: h03 => h03; \{Nt.Op.fresh: h03 => h03; \{}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}} : @o3: Nt.Op -> @h3: K.No(OpCodeUsesY(o3)) -> K.No(Nt.Op.is_two(o3))}(o, ef))) : {t10 == Maybe.bind(&2, Nt.Wd, Nt.Wd, Maybe.bind(&2, Nt.Arg.Of(Nt.Op.first(o)), Nt.Wd, Nt.Wd.as(Nt.Op.first(o), xw8), a => Maybe.bind(&2, Nt.Arg.Of(Nt.Op.second(o)), Nt.Wd, _, b => Nt.Op.value(o, a, b))), w => Nt.Wd.fit(w)) : Maybe<&2, Nt.Wd>}; {==}); \{}}} : @use2: Bool -> @eu2: {t11 == use2 : Bool} -> @hu2: Bool.pick(Data, use2, {yw23 == yw4 : Nt.Wd}, Unit) -> {t10 == t12 : Maybe<&2, Nt.Wd>}}(t11, {==}, hy2), hop); ((%Equal.sym(Maybe<&2, Nt.Wd>, t8, Some{xw8}, evx_s4) : {Nt.Exp.op.run(o, _, t7) == Some{w} : Maybe<&2, Nt.Wd>}; %Equal.sym(Maybe<&2, Nt.Wd>, t7, Some{yw23}, evy22) : {Nt.Exp.op.run(o, Some{xw8}, _) == Some{w} : Maybe<&2, Nt.Wd>}; eop), {\{Some: +w03 => ec0 => h04 => (%Sops_ba.fit.eq(w03, w, h04) : K.Yes(Cn.Few(_)); Nc.calc(o, xw8, yw4, w03, u => v => K.Yes(Cn.Few(u)) -> K.Yes(Cn.Few(w03)), ec0, a => b => ev => g => (%ev : Cn.All(_); Cn.value(o, a, b, xw8, g)))(hx)); \{None: _ => h04 => K.none.some(Nt.Wd, K.Yes(Cn.Few(w)), w, h04); \{}}} : @mc2: Maybe<&2, Nt.Wd> -> @ec2: {Nt.Op.calc(o, xw8, yw4) == mc2 : Maybe<&2, Nt.Wd>} -> @h23: {Maybe.bind(&2, Nt.Wd, Nt.Wd, mc2, w02 => Nt.Wd.fit(w02)) == Some{w} : Maybe<&2, Nt.Wd>} -> K.Yes(Cn.Few(w))}(Nt.Op.calc(o, xw8, yw4), {==}, hop))); \{}}); \{}} : @sy2: Sigma<&2, &2, Nt.Wd, yw22 => K.P2({t7 == Some{yw22} : Maybe<&2, Nt.Wd>}, Bool.pick(Data, t11, {yw22 == yw4 : Nt.Wd}, Unit))> -> t9}(scrub.unused.run(t11, y, vs, ws, gs, pg, yw4, evy_s2))); \{}}; \{}}); \{}}; \{}} : @sxy3: Sigma<&2, &2, Nt.Wd, xw9 => Sigma<&2, &2, Nt.Wd, yw5 => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw9} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw5} : Maybe<&2, Nt.Wd>}, {Nt.Op.run(o, xw9, yw5) == Some{w} : Maybe<&2, Nt.Wd>}))>> -> t9}(Ex.exp.op.some(o, Nt.Exp.run(x, vs, ws, gs, pg), Nt.Exp.run(y, vs, ws, gs, pg), w, ev0))
+      scrub.exp.run.op(o, x, y, vs, ws, gs, pg, w,
+        +xw => evx => scrub.exp.run(x, vs, ws, gs, pg, nv, xw, hvs, hws, hgs, hvx, evx),
+        +yw => evy => scrub.exp.run(y, vs, ws, gs, pg, nv, yw, hvs, hws, hgs, hvy, evy),
+        Ex.exp.op.some(o, Nt.Exp.run(x, vs, ws, gs, pg), Nt.Exp.run(y, vs, ws, gs, pg), w, ev0))
     case Nt.Exp.if{+o, +x, +y, +a, +b} +hv0 ev0:
-      -t23 = K.Yes(Cn.Few(w))
-      -t22 = run.ScrubExp(x, vs, ws, gs, pg)
-      +t21 = Nt.Exp.is_valid(a, nv)
-      -t20 = Nt.Exp.run(TestCodeUsesY.of2(o, y), vs, ws, gs, pg)
-      +t19 = Nt.Exp.is_valid(y, nv)
-      +t18 = Nt.Test.is_valid(o)
-      -t17 = run.ScrubExp(b, vs, ws, gs, pg)
-      -t16 = run.ScrubExp(a, vs, ws, gs, pg)
-      +t15 = Nt.Exp.is_valid(x, nv)
-      -t14 = Nt.Exp.test.run(ScrubTest(o), run.ScrubExp(x, vs, ws, gs, pg), Nt.Exp.run(TestCodeUsesY.of2(o, y), vs, ws, gs, pg))
-      -t13 = K.P2({Nt.Exp.if.run(t14, t16, t17) == Some{w} : Maybe<&2, Nt.Wd>}, t23)
-      +hv1 = K.and.l(((t18 && t15) && t19) && t21, Nt.Exp.is_valid(b, nv), hv0)
-      +hvb = K.and.r(((t18 && t15) && t19) && t21, Nt.Exp.is_valid(b, nv), hv0)
-      +hv2 = K.and.l((t18 && t15) && t19, t21, hv1)
-      +hva = K.and.r((t18 && t15) && t19, t21, hv1)
-      +hv3 = K.and.l(t18 && t15, t19, hv2)
-      +hvy = K.and.r(t18 && t15, t19, hv2)
-      +hvx = K.and.r(t18, t15, hv3)
-      {\{Tuple: +xw10 => \{Tuple: +yw6 => \{Tuple: +res => \{Tuple: evx6 => \{Tuple: evy4 => \{Tuple: ht => hbr => (+rx2 = scrub.exp.run(x, vs, ws, gs, pg, nv, xw10, hvs, hws, hgs, hvx, evx6); +evx_s5 = K.p2.fst({t22 == Some{xw10} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw10)), rx2); +hx2 = K.p2.snd({t22 == Some{xw10} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(xw10)), rx2); +evy_s3 = K.p2.fst({run.ScrubExp(y, vs, ws, gs, pg) == Some{yw6} : Maybe<&2, Nt.Wd>}, K.Yes(Cn.Few(yw6)), scrub.exp.run(y, vs, ws, gs, pg, nv, yw6, hvs, hws, hgs, hvy, evy4)); {\{Tuple: +yw24 => \{Tuple: evy23 => hy22 => (+et_run : {Nt.Test.run(ScrubTest(o), xw10, yw24) == Some{res} : Maybe<&2, Bool>} = Equal.trans(Maybe<&2, Bool>, Nt.Test.run(ScrubTest(o), xw10, yw24), Nt.Test.run(o, xw10, yw6), Some{res}, scrub.test.run.eq(TestCodeUsesY(o), o, xw10, yw6, yw24, hx2, {==}, hy22), ht); +et : {t14 == Some{res} : Maybe<&2, Bool>} = (%Equal.sym(Maybe<&2, Nt.Wd>, t22, Some{xw10}, evx_s5) : {Nt.Exp.test.run(ScrubTest(o), _, t20) == Some{res} : Maybe<&2, Bool>}; %Equal.sym(Maybe<&2, Nt.Wd>, t20, Some{yw24}, evy23) : {Nt.Exp.test.run(ScrubTest(o), Some{xw10}, _) == Some{res} : Maybe<&2, Bool>}; et_run); {\{True: et0 => hb0 => (+ra = scrub.exp.run(a, vs, ws, gs, pg, nv, w, hvs, hws, hgs, hva, hb0); +eva_s = K.p2.fst({t16 == Some{w} : Maybe<&2, Nt.Wd>}, t23, ra); +hw = K.p2.snd({t16 == Some{w} : Maybe<&2, Nt.Wd>}, t23, ra); ((%Equal.sym(Maybe<&2, Bool>, t14, Some{True{}}, et0) : {Nt.Exp.if.run(_, t16, t17) == Some{w} : Maybe<&2, Nt.Wd>}; eva_s), hw)); \{False: et0 => hb0 => (+rb = scrub.exp.run(b, vs, ws, gs, pg, nv, w, hvs, hws, hgs, hvb, hb0); +evb_s = K.p2.fst({t17 == Some{w} : Maybe<&2, Nt.Wd>}, t23, rb); +hw = K.p2.snd({t17 == Some{w} : Maybe<&2, Nt.Wd>}, t23, rb); ((%Equal.sym(Maybe<&2, Bool>, t14, Some{False{}}, et0) : {Nt.Exp.if.run(_, t16, t17) == Some{w} : Maybe<&2, Nt.Wd>}; evb_s), hw)); \{}}} : @res2: Bool -> @+et2: {t14 == Some{res2} : Maybe<&2, Bool>} -> @hb2: {Te.pick.run(res2, a, vs, ws, gs, pg, b) == Some{w} : Maybe<&2, Nt.Wd>} -> t13}(res, et, hbr)); \{}}; \{}} : @sy22: Sigma<&2, &2, Nt.Wd, yw222 => K.P2({t20 == Some{yw222} : Maybe<&2, Nt.Wd>}, Bool.pick(Data, TestCodeUsesY(o), {yw222 == yw6 : Nt.Wd}, Unit))> -> t13}(scrub.unused.run(TestCodeUsesY(o), y, vs, ws, gs, pg, yw6, evy_s3))); \{}}; \{}}; \{}}; \{}}; \{}}; \{}} : @sif2: Sigma<&2, &2, Nt.Wd, xw11 => Sigma<&2, &2, Nt.Wd, yw7 => Sigma<&2, &2, Bool, res3 => K.P2({Nt.Exp.run(x, vs, ws, gs, pg) == Some{xw11} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Exp.run(y, vs, ws, gs, pg) == Some{yw7} : Maybe<&2, Nt.Wd>}, K.P2({Nt.Test.run(o, xw11, yw7) == Some{res3} : Maybe<&2, Bool>}, {Te.pick.run(res3, a, vs, ws, gs, pg, b) == Some{w} : Maybe<&2, Nt.Wd>})))>>> -> t13}(Ex.exp.if.some(o, Nt.Exp.run(x, vs, ws, gs, pg), Nt.Exp.run(y, vs, ws, gs, pg), Nt.Exp.run(a, vs, ws, gs, pg), Nt.Exp.run(b, vs, ws, gs, pg), w, ev0))
+      +hv1 = K.and.l(((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv)) && Nt.Exp.is_valid(a, nv), Nt.Exp.is_valid(b, nv), hv0)
+      +hvb = K.and.r(((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv)) && Nt.Exp.is_valid(a, nv), Nt.Exp.is_valid(b, nv), hv0)
+      +hv2 = K.and.l((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv), Nt.Exp.is_valid(a, nv), hv1)
+      +hva = K.and.r((Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv)) && Nt.Exp.is_valid(y, nv), Nt.Exp.is_valid(a, nv), hv1)
+      +hv3 = K.and.l(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv2)
+      +hvy = K.and.r(Nt.Test.is_valid(o) && Nt.Exp.is_valid(x, nv), Nt.Exp.is_valid(y, nv), hv2)
+      +hvx = K.and.r(Nt.Test.is_valid(o), Nt.Exp.is_valid(x, nv), hv3)
+      scrub.exp.run.if(o, x, y, a, b, vs, ws, gs, pg, w,
+        +xw => evx => scrub.exp.run(x, vs, ws, gs, pg, nv, xw, hvs, hws, hgs, hvx, evx),
+        +yw => evy => scrub.exp.run(y, vs, ws, gs, pg, nv, yw, hvs, hws, hgs, hvy, evy),
+        eva => scrub.exp.run(a, vs, ws, gs, pg, nv, w, hvs, hws, hgs, hva, eva),
+        evb => scrub.exp.run(b, vs, ws, gs, pg, nv, w, hvs, hws, hgs, hvb, evb),
+        Ex.exp.if.some(o, Nt.Exp.run(x, vs, ws, gs, pg), Nt.Exp.run(y, vs, ws, gs, pg), Nt.Exp.run(a, vs, ws, gs, pg), Nt.Exp.run(b, vs, ws, gs, pg), w, ev0))
 
 # Extracting Ex.TestOk and Ex.ExpOk from InstrWordsOk
 def instr_words_ok.steps.join(xs: List<&2, Cd.Step>, +ys: List<&2, Cd.Step>, +h: U32, +k: U32, +r: Cd.Out, +n: Re.Nums) ->
